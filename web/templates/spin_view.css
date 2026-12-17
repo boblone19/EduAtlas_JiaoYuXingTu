@@ -1,0 +1,20 @@
+/* 转一转（可能性）：布局样式。由 build_math_web.py 拼在 vendor/spinner.css 后面，
+ * 只有挂了 unit_spin.json 的册才注入。卡片和按钮复用 .net-card / .net-btn 那套。 */
+
+  .spin-board{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:2px}
+  .spin-board svg{display:block;margin:0 auto;max-width:100%}
+  .spin-hit{font-size:15px;padding:2px 0 6px}
+  .spin-hit b{font-size:19px;font-variant-numeric:tabular-nums}
+  .spin-hit .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;
+                 vertical-align:1px;border:1px solid rgba(0,0,0,.18)}
+  .spin-bar{height:7px;border-radius:4px;background:#eef1f6;overflow:hidden;margin-top:5px}
+  .spin-bar i{display:block;height:100%;border-radius:4px;transition:width .25s}
+  .spin-line{padding:7px 0 8px;border-bottom:1px dashed var(--line)}
+  .spin-line:last-of-type{border-bottom:0}
+  .spin-line .top{display:flex;justify-content:space-between;font-size:13.5px}
+  .spin-line .top b{font-variant-numeric:tabular-nums}
+  .spin-line .theo{font-size:12px;color:var(--dim)}
+  .spin-sets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .spin-set{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+            background:#fff;color:var(--dim);cursor:pointer}
+  .spin-set.on{background:var(--brand-soft);border-color:#c7d2fe;color:var(--brand);font-weight:600}

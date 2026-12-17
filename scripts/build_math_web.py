@@ -38,16 +38,25 @@ def read_json(p: Path) -> dict:
 
 def apply_net(book: str, index: dict) -> int:
     """把手写的 unit_net.json 挂到对应单元上（只有挂了 net 的单元才出现「摆一摆」页签）。"""
-    path = KNOW / book / "unit_net.json"
+    return _apply_instrument(book, index, "unit_net.json", "net")
+
+
+def apply_spin(book: str, index: dict) -> int:
+    """把手写的 unit_spin.json 挂到对应单元上（只有挂了 spin 的单元才出现「转一转」页签）。"""
+    return _apply_instrument(book, index, "unit_spin.json", "spin")
+
+
+def _apply_instrument(book: str, index: dict, filename: str, key: str) -> int:
+    path = KNOW / book / filename
     if not path.exists():
         return 0
     data = read_json(path)
     by_uid = {u["unit_id"]: u for u in index["units_detail"]}
     n = 0
-    for uid, net in data.items():
+    for uid, conf in data.items():
         if uid.startswith("_") or uid not in by_uid:
             continue
-        by_uid[uid]["net"] = net
+        by_uid[uid][key] = conf
         n += 1
     return n
 
@@ -65,10 +74,16 @@ def build_book(book: str) -> dict | None:
         index["drills"] = {}
         index["stats"]["drills"] = 0
 
-    # 器材：只有挂了 net 的册才内联 boxNet（11 KB），其余册这两处留空
+    # 器材：只有挂了数据的册才内联对应器材（boxNet 11 KB / spinner 4 KB），其余册这几处留空
     has_net = apply_net(book, index) > 0
     js_net = (VENDOR / "boxnet.js").read_text(encoding="utf-8") if has_net else ""
     css_net = (VENDOR / "boxnet.css").read_text(encoding="utf-8") if has_net else ""
+    has_spin = apply_spin(book, index) > 0
+    # 器材 + 视图代码一起才完整：视图依赖 spinner()，所以两段拼在一个 script 里
+    js_spin = ((VENDOR / "spinner.js").read_text(encoding="utf-8") + "\n"
+               + (TPL / "spin_view.js").read_text(encoding="utf-8")) if has_spin else ""
+    css_spin = ((VENDOR / "spinner.css").read_text(encoding="utf-8") + "\n"
+                + (TPL / "spin_view.css").read_text(encoding="utf-8")) if has_spin else ""
 
     tpl = (TPL / "math.html").read_text(encoding="utf-8")
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
@@ -77,6 +92,8 @@ def build_book(book: str) -> dict | None:
             .replace("{{JS_COMMON}}", common)
             .replace("{{JS_NET}}", js_net)
             .replace("{{CSS_NET}}", css_net)
+            .replace("{{JS_SPIN}}", js_spin)
+            .replace("{{CSS_SPIN}}", css_spin)
             .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -133,7 +150,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
 <header>
   <h1>数学 12 册</h1>
   <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。
-     五下「长方体和正方体」还多一个「摆一摆」：能点棱剪开看展开图。
+     五下「长方体和正方体」还多一个「摆一摆」：能点棱剪开看展开图；五上「可能性」多一个「转一转」：转盘转起来记账。
      · <a href="../search.html" style="color:#fff;text-decoration:underline">搜一搜 24 册</a></p>
   <p><a class="back" href="../index.html">← 全部科目</a> · <a class="back" href="../chn/index.html">语文 12 册</a></p>
 </header>

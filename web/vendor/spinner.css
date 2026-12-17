@@ -1,0 +1,21 @@
+/* spinner 用到的样式（从技能 base.css 摘出）
+ * 技能的原值是给 1080 高白板投影用的，这里按 520px 画布缩了一档；
+ * 变量只在 .spin-board 里给，不碰页面自己的 :root。 */
+.spin-board { --ink: #23272E; --surface: #FFFFFF; --metal: #D5DBE2; }
+.bd-ink { fill: none; stroke: #23272E; stroke-width: 2.4px; stroke-linejoin: round; }
+.bd-label {
+  font: 600 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  paint-order: stroke; stroke: #FFFFFF; stroke-width: 5px; stroke-linejoin: round; fill: #1F2D3D;
+}
+.nm-flat { stroke: none; }   /* 图中名称不带白边，靠位置避开线条 */
+.nm-spin-red { fill: #E5483A; } .nm-spin-yellow { fill: #F6D33C; }
+.nm-spin-green { fill: #3E9F52; } .nm-spin-blue { fill: #3B95DB; }
+.nm-spin-off { fill-opacity: 0.3; }
+.nm-needle { fill: #23272E; stroke: #FFFFFF; stroke-width: 3px; stroke-linejoin: round; }
+.nm-hub { fill: #D5DBE2; stroke: #23272E; stroke-width: 2px; }
+.bd-fill-cat-1 { fill: #B2DDFF; stroke: #2D55B2; stroke-width: 2px; }
+.bd-fill-cat-2 { fill: #FFDAB0; stroke: #C2410C; stroke-width: 2px; }
+.bd-fill-cat-3 { fill: #C8ECC4; stroke: #3E7A34; stroke-width: 2px; }
+.bd-fill-cat-4 { fill: #E4D3F5; stroke: #7B4FA8; stroke-width: 2px; }
+.bd-fill-cat-5 { fill: #FBE3A2; stroke: #A16207; stroke-width: 2px; }
+.bd-fill-cat-6 { fill: #F7CCD6; stroke: #B33A5B; stroke-width: 2px; }

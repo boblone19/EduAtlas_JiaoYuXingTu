@@ -170,6 +170,9 @@
   .net-faces .sum{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink)}
   .net-faces .sum b{color:var(--brand);font-size:16px}
   .net-tip{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.7}
+
+  /* 转一转：可能性（器材样式来自 {{CSS_SPIN}} 的注入；卡片和按钮复用上面 net-* 那套） */
+{{CSS_SPIN}}
 </style>
 </head>
 <body>
@@ -191,6 +194,7 @@
 </footer>
 <script>{{JS_COMMON}}</script>
 <script>{{JS_NET}}</script>
+<script>{{JS_SPIN}}</script>
 <script id="data" type="application/json">{{DATA_JSON}}</script>
 <script>
 var DATA = JSON.parse(document.getElementById('data').textContent);
@@ -282,8 +286,10 @@ function renderPanel(uid){
 
   var tabs = el('div','tabs');
   var tabList = [['map','想一想'], ['list','细目'], ['drill','算一算']];
+  if(u.spin) tabList.push(['spin','转一转']);
   if(u.net) tabList.push(['net','摆一摆']);
   if(VIEW === 'net' && !u.net) VIEW = 'map';
+  if(VIEW === 'spin' && !u.spin) VIEW = 'map';
   tabList.forEach(function(t){
     var b = el('button','tab' + (VIEW === t[0] ? ' on' : ''), t[1]);
     b.onclick = function(){ VIEW = t[0]; renderPanel(uid); };
@@ -296,6 +302,7 @@ function renderPanel(uid){
   if(VIEW === 'map') renderMap(u, body);
   else if(VIEW === 'drill') renderDrill(u, body);
   else if(VIEW === 'net') renderNet(u, body);
+  else if(VIEW === 'spin') renderSpin(u, body);
   else renderList(u, body);
 
   // 每个视图底部都标一次教材页，方便家长翻书核对
