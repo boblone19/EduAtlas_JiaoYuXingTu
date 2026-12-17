@@ -1,0 +1,19 @@
+/* boxNet 用到的样式（从技能 base.css 摘出，只留这 11 条）
+ * 颜色和线宽写死：技能的原值是给 1080 高白板投影用的，这里按 520px 画布缩了一档；
+ * 也不用 var(--…)，免得和页面自己的设计变量撞名。
+ * 生成：python scripts/vendor_boxnet.py（不要手改） */
+
+.bd-fill-subject { fill: #B2DDFF; stroke: #2D55B2; stroke-width: 2.4px; }
+.bd-fill-observe { fill: #FFDAB0; stroke: #FE752D; stroke-width: 2.4px; }
+.bd-fill-subject.bd-rcm-face-up { fill: #D9EEFF; }
+.bd-fill-subject.bd-rcm-face-side { fill: #94BFEE; }
+.bd-main { fill: none; stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round; }
+.bd-aux { fill: none; stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; }
+.bd-ink { fill: none; stroke: #23272E; stroke-width: 2.4px; stroke-linecap: round; stroke-linejoin: round; }
+.bd-thin { stroke-width: 1.5px; stroke-linejoin: round; }
+.bd-dash { stroke-dasharray: 7px 5px; stroke-linecap: butt; }
+.bd-observe { stroke: #FE752D; }
+.bd-label {
+  font: 600 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  paint-order: stroke; stroke: #FFFFFF; stroke-width: 5px; stroke-linejoin: round; fill: #1F2D3D;
+}

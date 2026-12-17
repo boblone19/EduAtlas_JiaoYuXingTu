@@ -16,7 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived" / "math"
+KNOW = ROOT / "data" / "knowledge"
 TPL = ROOT / "web" / "templates"
+VENDOR = ROOT / "web" / "vendor"
 OUT = ROOT / "output" / "web" / "math"
 
 BOOK_NAME = {
@@ -34,6 +36,22 @@ def read_json(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def apply_net(book: str, index: dict) -> int:
+    """把手写的 unit_net.json 挂到对应单元上（只有挂了 net 的单元才出现「摆一摆」页签）。"""
+    path = KNOW / book / "unit_net.json"
+    if not path.exists():
+        return 0
+    data = read_json(path)
+    by_uid = {u["unit_id"]: u for u in index["units_detail"]}
+    n = 0
+    for uid, net in data.items():
+        if uid.startswith("_") or uid not in by_uid:
+            continue
+        by_uid[uid]["net"] = net
+        n += 1
+    return n
+
+
 def build_book(book: str) -> dict | None:
     idx_path = DERIVED / book / "knowledge_index.json"
     if not idx_path.exists():
@@ -46,11 +64,19 @@ def build_book(book: str) -> dict | None:
     else:
         index["drills"] = {}
         index["stats"]["drills"] = 0
+
+    # 器材：只有挂了 net 的册才内联 boxNet（11 KB），其余册这两处留空
+    has_net = apply_net(book, index) > 0
+    js_net = (VENDOR / "boxnet.js").read_text(encoding="utf-8") if has_net else ""
+    css_net = (VENDOR / "boxnet.css").read_text(encoding="utf-8") if has_net else ""
+
     tpl = (TPL / "math.html").read_text(encoding="utf-8")
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{BOOK_TITLE}}", f"数学 {BOOK_NAME[book]}")
             .replace("{{JS_COMMON}}", common)
+            .replace("{{JS_NET}}", js_net)
+            .replace("{{CSS_NET}}", css_net)
             .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -107,6 +133,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
 <header>
   <h1>数学 12 册</h1>
   <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。
+     五下「长方体和正方体」还多一个「摆一摆」：能点棱剪开看展开图。
      · <a href="../search.html" style="color:#fff;text-decoration:underline">搜一搜 24 册</a></p>
   <p><a class="back" href="../index.html">← 全部科目</a> · <a class="back" href="../chn/index.html">语文 12 册</a></p>
 </header>

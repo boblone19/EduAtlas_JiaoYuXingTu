@@ -69,6 +69,7 @@ python scripts/gen_math_outline.py           # 导出目录总表 docs/math-unit
 python scripts/build_math_knowledge.py --all # 知识点层：挂 12 册 unit_goals.json 里的 225 条单元目标
 python scripts/extract_math_drills.py        # 口算题池：教材里印全的算式 + 程序核对的答案
 python scripts/build_math_web.py --all       # 数学网页：output/web/math/（12 册书架 + 单册单元导航）
+python scripts/vendor_boxnet.py             # 抽「长方体展开图」器材到 web/vendor/（只在改器材时跑）
 ```
 
 ## 当前阶段
@@ -90,6 +91,8 @@ M0 骨架、M1 单册内容层、M2 三形态打样、M3 语文 12 册内容层�
 - **12 册 / 102 单元 / 424 例题 / 67 课时 / 225 条单元目标 / 452 道口算题**，可核对的目录总表在 `docs/math-units.md`。
 - 网页入口 **`output/web/index.html`（选科目）→ `output/web/math/index.html`**。每册一页：左栏单元，右栏可切
   **「想一想」**（单元脑图：单元 → 课时 → 例题 → 练习板块）、**「细目」**（四块平铺，带页码）、**「算一算」**（8 题一轮的口算）。
+- **五下「长方体和正方体」多一个「摆一摆」**：一个能点的长方体，点一条棱就剪开（12 条里要剪 7 条），剪对了才展得平，
+  展开后逐个面报面积、加起来 94 平方单位。器材只抽了 `boxNet` 一件（11.4 KB），只注入这一册（D-036）。
 - 单元分三类：编号单元、无序号综合实践（曹冲称象的故事 / 数字编码 / 欢乐购物街……）、复习（复习与关联 / 总复习），见 D-027。
 - 例题靠版面上那圈「徽章」图形识别（一~二年级 27px 空心圆、五~六年级 37px 实心圆），不再用字号硬卡（D-026）。
 - 知识点就用教材自己的编排（课时 / 例题 / 练习板块），不另造知识点名，见 D-028。
