@@ -9,14 +9,38 @@
     "printed_start": 7,
     "printed_end": 23
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g5a:u2:g1",
+      "type": "skill",
+      "text": "会笔算小数乘法，包括小数乘小数。",
+      "from": "例1（p7）「买 3 个需要多少钱」、例2（p8）「0.72×60」、例4（p10）「0.56×0.04」"
+    },
+    {
+      "id": "mg:math-g5a:u2:g2",
+      "type": "skill",
+      "text": "会用乘法运算律做小数乘法的简便计算。",
+      "from": "例6（p15）「0.25×4.78×4　0.65×202」"
+    },
+    {
+      "id": "mg:math-g5a:u2:g3",
+      "type": "skill",
+      "text": "用小数乘法和估算解决购物、计价问题。",
+      "from": "例7（p18）「妈妈带 100 元去超市购物」、例8（p19）「出租车的计价标准」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g5a-u2:topic",
       "type": "topic",
       "label": "小数乘法",
       "page": 7,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:ex:1",
@@ -24,7 +48,12 @@
       "label": "例1",
       "text": "买 3个 需要多少钱？",
       "page": 7,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:ex:2",
@@ -32,7 +61,12 @@
       "label": "例2",
       "text": "0.72×60=",
       "page": 8,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:ex:3",
@@ -40,7 +74,12 @@
       "label": "例3",
       "text": "五（ 1）班校园试验田的形状是一个长 4.2m、宽 0.8m的长方形，这块",
       "page": 9,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:ex:4",
@@ -48,7 +87,12 @@
       "label": "例4",
       "text": "0.56×0.04=",
       "page": 10,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:ex:5",
@@ -56,7 +100,12 @@
       "label": "例5",
       "text": "校园试验田里收了一些花生。五（ 1）班的花生产量为 3.9kg，五（ 2）班",
       "page": 14,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:ex:6",
@@ -64,7 +113,12 @@
       "label": "例6",
       "text": "0 .25×4.78×4 0 .65×202",
       "page": 15,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:ex:7",
@@ -72,7 +126,12 @@
       "label": "例7",
       "text": "妈妈带 100元去超市购物。她买了",
       "page": 18,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:ex:8",
@@ -80,7 +139,12 @@
       "label": "例8",
       "text": "右面是某地出租车的计价标准。李 计价标准",
       "page": 19,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:pr:1",
@@ -88,7 +152,12 @@
       "label": "做一做",
       "block": "try",
       "page": 8,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:pr:2",
@@ -96,7 +165,12 @@
       "label": "试一试",
       "block": "try",
       "page": 9,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:pr:3",
@@ -104,7 +178,12 @@
       "label": "做一做",
       "block": "try",
       "page": 10,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:pr:4",
@@ -112,7 +191,12 @@
       "label": "做一做",
       "block": "try",
       "page": 10,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:pr:5",
@@ -120,7 +204,12 @@
       "label": "练习二",
       "block": "exercise",
       "page": 11,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:pr:6",
@@ -128,7 +217,12 @@
       "label": "做一做",
       "block": "try",
       "page": 15,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:pr:7",
@@ -136,7 +230,12 @@
       "label": "做一做",
       "block": "try",
       "page": 16,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:pr:8",
@@ -144,7 +243,12 @@
       "label": "练习三",
       "block": "exercise",
       "page": 16,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:pr:9",
@@ -152,7 +256,12 @@
       "label": "做一做",
       "block": "try",
       "page": 20,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:pr:10",
@@ -160,7 +269,12 @@
       "label": "整理和复习",
       "block": "review",
       "page": 21,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g5a-u2:pr:11",
@@ -168,7 +282,12 @@
       "label": "练习四",
       "block": "exercise",
       "page": 22,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u2:g1",
+        "mg:math-g5a:u2:g2",
+        "mg:math-g5a:u2:g3"
+      ]
     }
   ],
   "stats": {

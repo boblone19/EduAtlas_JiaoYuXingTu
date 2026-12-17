@@ -9,14 +9,24 @@
     "printed_start": 1,
     "printed_end": 9
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g2b:u1:g1",
+      "type": "activity",
+      "text": "在「时间在哪里」的活动里认时间、量一量一分钟能做多少事。",
+      "from": "单元名「时间在哪里」（p1–9）、p4「试一试」、p8「做一做」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g2b-u1:topic",
       "type": "topic",
       "label": "时间在哪里",
       "page": 1,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g2b:u1:g1"
+      ]
     },
     {
       "id": "km:math-g2b-u1:pr:1",
@@ -24,7 +34,10 @@
       "label": "试一试",
       "block": "try",
       "page": 4,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2b:u1:g1"
+      ]
     },
     {
       "id": "km:math-g2b-u1:pr:2",
@@ -32,7 +45,10 @@
       "label": "做一做",
       "block": "try",
       "page": 8,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2b:u1:g1"
+      ]
     }
   ],
   "stats": {

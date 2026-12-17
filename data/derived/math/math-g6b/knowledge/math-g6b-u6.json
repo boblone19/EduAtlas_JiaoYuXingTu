@@ -9,14 +9,31 @@
     "printed_start": 65,
     "printed_end": 70
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g6b:u6:g1",
+      "type": "concept",
+      "text": "用「抽屉原理」说明「总有至少」的结论。",
+      "from": "例1（p67）「4 支铅笔放进 3 个笔筒」、例2（p68）「7 本书放进 3 个抽屉」"
+    },
+    {
+      "id": "mg:math-g6b:u6:g2",
+      "type": "skill",
+      "text": "用最不利的情况推算，解决摸球问题。",
+      "from": "例3（p69）「红球和蓝球各 4 个，摸出的球一定有 2 个同色」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g6b-u6:topic",
       "type": "topic",
       "label": "自行车里的数学",
       "page": 65,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g6b:u6:g1",
+        "mg:math-g6b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u6:ex:1",
@@ -24,7 +41,11 @@
       "label": "例1",
       "text": "把 4支铅笔放进 3个笔筒中，不管怎",
       "page": 67,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g6b:u6:g1",
+        "mg:math-g6b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u6:ex:2",
@@ -32,7 +53,11 @@
       "label": "例2",
       "text": "把 7本书放进 3个抽屉，不管怎么放，总有 1个抽屉里至少放进 3本书。",
       "page": 68,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g6b:u6:g1",
+        "mg:math-g6b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u6:ex:3",
@@ -40,7 +65,11 @@
       "label": "例3",
       "text": "盒子里有同样大小的红球和蓝球各 4个，要想摸出的球一定有 2个同",
       "page": 69,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g6b:u6:g1",
+        "mg:math-g6b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u6:pr:1",
@@ -48,7 +77,11 @@
       "label": "做一做",
       "block": "try",
       "page": 67,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u6:g1",
+        "mg:math-g6b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u6:pr:2",
@@ -56,7 +89,11 @@
       "label": "做一做",
       "block": "try",
       "page": 68,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u6:g1",
+        "mg:math-g6b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u6:pr:3",
@@ -64,7 +101,11 @@
       "label": "做一做",
       "block": "try",
       "page": 69,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u6:g1",
+        "mg:math-g6b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u6:pr:4",
@@ -72,7 +113,11 @@
       "label": "练习十三",
       "block": "exercise",
       "page": 70,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u6:g1",
+        "mg:math-g6b:u6:g2"
+      ]
     }
   ],
   "stats": {

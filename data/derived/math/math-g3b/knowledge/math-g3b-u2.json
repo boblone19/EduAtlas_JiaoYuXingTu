@@ -9,14 +9,38 @@
     "printed_start": 10,
     "printed_end": 38
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g3b:u2:g1",
+      "type": "skill",
+      "text": "会口算整十、整百数除以一位数和几百几十除以一位数。",
+      "from": "课时 1「口算除法」（p10）、例1（p10）「60 张平均分给 3 人」、例3（p11）「口算 120÷3」"
+    },
+    {
+      "id": "mg:math-g3b:u2:g2",
+      "type": "skill",
+      "text": "会笔算一位数除两、三位数，包括商中间或末尾有 0 的情况。",
+      "from": "课时 2「笔算除法」（p15）、例1（p15）、例3（p17）、例4（p22）「0÷5=」"
+    },
+    {
+      "id": "mg:math-g3b:u2:g3",
+      "type": "skill",
+      "text": "会用除法估算解决问题。",
+      "from": "例4（p12）「3 天一共骑行 283 千米」、例10（p32）「每小时行驶 60 千米」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g3b-u2:topic",
       "type": "topic",
       "label": "除数是一位数的除法",
       "page": 10,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:sec:1",
@@ -24,7 +48,12 @@
       "label": "1. 口算除法",
       "title": "口算除法",
       "page": 10,
-      "evidence": "section"
+      "evidence": "section",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:sec:2",
@@ -32,7 +61,12 @@
       "label": "2. 笔算除法",
       "title": "笔算除法",
       "page": 15,
-      "evidence": "section"
+      "evidence": "section",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:1",
@@ -40,7 +74,12 @@
       "label": "例1",
       "text": "把 60张彩色手工纸平均分给 3人，每人分得多少张？",
       "page": 10,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:2",
@@ -48,7 +87,12 @@
       "label": "例2",
       "text": "把 69张彩色手工纸平均分给 3人，每人分得多少张？",
       "page": 10,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:3",
@@ -56,7 +100,12 @@
       "label": "例3",
       "text": "口算 120÷3。 1个百除以 3，商不",
       "page": 11,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:4",
@@ -64,7 +113,12 @@
       "label": "例4",
       "text": "李叔叔骑自行车旅行， 3天一共骑行 283千米。李叔叔平均每",
       "page": 12,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:1",
@@ -72,7 +126,12 @@
       "label": "例1",
       "text": "学校派出 36名志愿者去 2个社区为居民普及垃圾分类知识，",
       "page": 15,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:2",
@@ -80,7 +139,12 @@
       "label": "例2",
       "text": "在读书节活动中， 2个年级的同学一共交了 256篇读后感，平",
       "page": 16,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:3",
@@ -88,7 +152,12 @@
       "label": "例3",
       "text": "学校的石榴树结了 148个石榴，平均分给 6个年级。每个年级",
       "page": 17,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:4",
@@ -96,7 +165,12 @@
       "label": "例4",
       "text": "0÷5= 0÷2= 0÷4=",
       "page": 22,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:5",
@@ -104,7 +178,12 @@
       "label": "例5",
       "text": "促 销",
       "page": 22,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:6",
@@ -112,7 +191,12 @@
       "label": "例6",
       "text": "一根短跳绳 5元，一根长跳绳 8元。",
       "page": 24,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:7",
@@ -120,7 +204,12 @@
       "label": "例7",
       "text": "某超市一周卖出 2箱保温杯，每箱 4个。每个保温杯售价",
       "page": 27,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:8",
@@ -128,7 +217,12 @@
       "label": "例8",
       "text": "三年级女生进行集体舞表演。老师将参加表演的 60人平均",
       "page": 28,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:9",
@@ -136,7 +230,12 @@
       "label": "例9",
       "text": "王师傅买了 4棵树苗，共花了 300元。如果按照同样的价钱",
       "page": 31,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:ex:10",
@@ -144,7 +243,12 @@
       "label": "例10",
       "text": "张叔叔开货车从 A城到 B城。货车每小时行驶 60千米， 3小",
       "page": 32,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:1",
@@ -152,7 +256,12 @@
       "label": "做一做",
       "block": "try",
       "page": 10,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:2",
@@ -160,7 +269,12 @@
       "label": "试一试",
       "block": "try",
       "page": 11,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:3",
@@ -168,7 +282,12 @@
       "label": "做一做",
       "block": "try",
       "page": 11,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:4",
@@ -176,7 +295,12 @@
       "label": "做一做",
       "block": "try",
       "page": 12,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:5",
@@ -184,7 +308,12 @@
       "label": "练习二",
       "block": "exercise",
       "page": 13,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:6",
@@ -192,7 +321,12 @@
       "label": "做一做",
       "block": "try",
       "page": 16,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:7",
@@ -200,7 +334,12 @@
       "label": "做一做",
       "block": "try",
       "page": 17,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:8",
@@ -208,7 +347,12 @@
       "label": "做一做",
       "block": "try",
       "page": 18,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:9",
@@ -216,7 +360,12 @@
       "label": "练习三",
       "block": "exercise",
       "page": 19,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:10",
@@ -224,7 +373,12 @@
       "label": "做一做",
       "block": "try",
       "page": 23,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:11",
@@ -232,7 +386,12 @@
       "label": "做一做",
       "block": "try",
       "page": 24,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:12",
@@ -240,7 +399,12 @@
       "label": "练习四",
       "block": "exercise",
       "page": 25,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:13",
@@ -248,7 +412,12 @@
       "label": "做一做",
       "block": "try",
       "page": 29,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:14",
@@ -256,7 +425,12 @@
       "label": "练习五",
       "block": "exercise",
       "page": 29,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:15",
@@ -264,7 +438,12 @@
       "label": "做一做",
       "block": "try",
       "page": 33,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:16",
@@ -272,7 +451,12 @@
       "label": "练习六",
       "block": "exercise",
       "page": 33,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:17",
@@ -280,7 +464,12 @@
       "label": "整理和复习",
       "block": "review",
       "page": 35,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3b-u2:pr:18",
@@ -288,7 +477,12 @@
       "label": "练习七",
       "block": "exercise",
       "page": 37,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3b:u2:g1",
+        "mg:math-g3b:u2:g2",
+        "mg:math-g3b:u2:g3"
+      ]
     }
   ],
   "stats": {

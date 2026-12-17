@@ -75,11 +75,13 @@ def card(book: str) -> str:
 
 def math_stats() -> dict:
     """数学的「知识点」= 单元 + 课时 + 例题 + 练习板块（四类点之和）。"""
-    total = {"units": 0, "examples": 0, "sections": 0, "practices": 0}
+    total = {"units": 0, "examples": 0, "sections": 0, "practices": 0, "goals": 0, "drills": 0}
     for p in sorted(MATH_DERIVED.glob("*/knowledge_index.json")):
         st = read_json(p)["stats"]
         for k in total:
             total[k] += st.get(k, 0)
+    total["drills"] = sum(sum(len(v["items"]) for v in read_json(p)["units"].values())
+                          for p in sorted(MATH_DERIVED.glob("*/drills.json")))
     total["points"] = total["units"] + total["examples"] + total["sections"] + total["practices"]
     return total
 
@@ -171,13 +173,14 @@ body {{ background: #faf8f5; }}
     </a>
     <a class="book" href="math/index.html">
       <h2>数学 <em>12 册</em></h2>
-      <div class="meta">一册一页：单元目标 · 课时 · 例题 · 练习板块 · 单元脑图</div>
+      <div class="meta">一册一页：单元目标 · 课时 · 例题 · 练习板块 · 单元脑图 · 口算</div>
       <div class="nums">
         <span><b>{ms['units']}</b>单元</span>
         <span><b>{ms['examples']}</b>例题</span>
-        <span><b>{ms['sections']}</b>课时</span>
+        <span><b>{ms['goals']}</b>条目标</span>
+        <span><b>{ms['drills']}</b>道口算</span>
       </div>
-      <div class="flag">一年级上册已打通（含手写单元目标）；其余 11 册单元目标待写</div>
+      <div class="flag">12 册单元目标全部写完，每单元都能玩「想一想」和「算一算」</div>
     </a>
   </div>
 </div>

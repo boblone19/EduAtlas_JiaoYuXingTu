@@ -9,14 +9,24 @@
     "printed_start": 91,
     "printed_end": 102
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g2a:u8:g1",
+      "type": "review",
+      "text": "把表内乘除法、长度单位、分类整理串起来复习。",
+      "from": "单元名「复习与关联」（p91）、p96「练一练」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g2a-u8:topic",
       "type": "topic",
       "label": "复习与关联",
       "page": 91,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g2a:u8:g1"
+      ]
     },
     {
       "id": "km:math-g2a-u8:pr:1",
@@ -24,7 +34,10 @@
       "label": "复习与关联",
       "block": "review",
       "page": 91,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u8:g1"
+      ]
     },
     {
       "id": "km:math-g2a-u8:pr:2",
@@ -32,7 +45,10 @@
       "label": "练一练",
       "block": "exercise",
       "page": 96,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u8:g1"
+      ]
     }
   ],
   "stats": {

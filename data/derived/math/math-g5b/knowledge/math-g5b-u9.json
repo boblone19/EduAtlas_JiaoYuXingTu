@@ -9,14 +9,31 @@
     "printed_start": 104,
     "printed_end": 111
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g5b:u9:g1",
+      "type": "skill",
+      "text": "会看单式折线统计图，看出数量的增减变化。",
+      "from": "例1（p104）「1998—2021 年全国总人口数」"
+    },
+    {
+      "id": "mg:math-g5b:u9:g2",
+      "type": "skill",
+      "text": "认识复式折线统计图，会比较两组数据的变化。",
+      "from": "例2（p107）「出生人口数和死亡人口数的变化」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g5b-u9:topic",
       "type": "topic",
       "label": "折线统计图",
       "page": 104,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g5b:u9:g1",
+        "mg:math-g5b:u9:g2"
+      ]
     },
     {
       "id": "km:math-g5b-u9:ex:1",
@@ -24,7 +41,11 @@
       "label": "例1",
       "text": "下面是 1998—2021年全国总人口数统计情况。",
       "page": 104,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5b:u9:g1",
+        "mg:math-g5b:u9:g2"
+      ]
     },
     {
       "id": "km:math-g5b-u9:ex:2",
@@ -32,7 +53,11 @@
       "label": "例2",
       "text": "下面是 1998—2021年全国出生人口数和死亡人口数的变化情况。",
       "page": 107,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5b:u9:g1",
+        "mg:math-g5b:u9:g2"
+      ]
     },
     {
       "id": "km:math-g5b-u9:pr:1",
@@ -40,7 +65,11 @@
       "label": "做一做",
       "block": "try",
       "page": 105,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5b:u9:g1",
+        "mg:math-g5b:u9:g2"
+      ]
     },
     {
       "id": "km:math-g5b-u9:pr:2",
@@ -48,7 +77,11 @@
       "label": "做一做",
       "block": "try",
       "page": 108,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5b:u9:g1",
+        "mg:math-g5b:u9:g2"
+      ]
     },
     {
       "id": "km:math-g5b-u9:pr:3",
@@ -56,7 +89,11 @@
       "label": "练习二十六",
       "block": "exercise",
       "page": 109,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5b:u9:g1",
+        "mg:math-g5b:u9:g2"
+      ]
     }
   ],
   "stats": {

@@ -9,14 +9,38 @@
     "printed_start": 55,
     "printed_end": 67
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g2a:u5:g1",
+      "type": "concept",
+      "text": "认识长度单位厘米和米，会用尺子量物体的长度。",
+      "from": "例1（p56）「厘米是一个统一的长度单位」、例2（p57）「量出黑板的长度」"
+    },
+    {
+      "id": "mg:math-g2a:u5:g2",
+      "type": "concept",
+      "text": "认识线段，知道线段是直的、有两个端点，能量出线段的长度。",
+      "from": "例3（p61）「拉直的一根线，可以看作一条线段」"
+    },
+    {
+      "id": "mg:math-g2a:u5:g3",
+      "type": "skill",
+      "text": "会用厘米、米判断和估计物体大约有多长。",
+      "from": "例4（p63）「国旗杆的高度是 13 厘米还是 13 米」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g2a-u5:topic",
       "type": "topic",
       "label": "厘米和米",
       "page": 55,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:ex:1",
@@ -24,7 +48,12 @@
       "label": "例1",
       "text": "“厘米”是一个统一的长度单位。厘米可以用“ cm”",
       "page": 56,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:ex:2",
@@ -32,7 +61,12 @@
       "label": "例2",
       "text": "量出黑板的长度。",
       "page": 57,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:ex:3",
@@ -40,7 +74,12 @@
       "label": "例3",
       "text": "拉直的一根线，可以看作一条线段。",
       "page": 61,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:ex:4",
@@ -48,7 +87,12 @@
       "label": "例4",
       "text": "学校里国旗杆的高度是 13厘米还是 13米？",
       "page": 63,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:pr:1",
@@ -56,7 +100,12 @@
       "label": "做一做",
       "block": "try",
       "page": 57,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:pr:2",
@@ -64,7 +113,12 @@
       "label": "做一做",
       "block": "try",
       "page": 58,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:pr:3",
@@ -72,7 +126,12 @@
       "label": "练一练",
       "block": "exercise",
       "page": 59,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:pr:4",
@@ -80,7 +139,12 @@
       "label": "试一试",
       "block": "try",
       "page": 61,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:pr:5",
@@ -88,7 +152,12 @@
       "label": "做一做",
       "block": "try",
       "page": 62,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:pr:6",
@@ -96,7 +165,12 @@
       "label": "做一做",
       "block": "try",
       "page": 63,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:pr:7",
@@ -104,7 +178,12 @@
       "label": "练一练",
       "block": "exercise",
       "page": 64,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:pr:8",
@@ -112,7 +191,12 @@
       "label": "整理和复习",
       "block": "review",
       "page": 65,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     },
     {
       "id": "km:math-g2a-u5:pr:9",
@@ -120,7 +204,12 @@
       "label": "练一练",
       "block": "exercise",
       "page": 66,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u5:g1",
+        "mg:math-g2a:u5:g2",
+        "mg:math-g2a:u5:g3"
+      ]
     }
   ],
   "stats": {

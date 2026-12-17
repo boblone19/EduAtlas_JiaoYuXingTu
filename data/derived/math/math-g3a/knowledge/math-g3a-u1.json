@@ -9,14 +9,31 @@
     "printed_start": 1,
     "printed_end": 5
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g3a:u1:g1",
+      "type": "concept",
+      "text": "从不同位置观察同一个物体，看到的形状可能不同。",
+      "from": "例1（p1）「下面右边的三幅图分别是谁看到的」、例2（p2）"
+    },
+    {
+      "id": "mg:math-g3a:u1:g2",
+      "type": "skill",
+      "text": "把长方体纸盒剪开平铺，认识它的展开图。",
+      "from": "例3（p3）「把长方体纸盒剪开，平铺在桌面上」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g3a-u1:topic",
       "type": "topic",
       "label": "观察物体",
       "page": 1,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g3a:u1:g1",
+        "mg:math-g3a:u1:g2"
+      ]
     },
     {
       "id": "km:math-g3a-u1:ex:1",
@@ -24,7 +41,11 @@
       "label": "例1",
       "text": "下面右边的三幅图分别是谁看到的？",
       "page": 1,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3a:u1:g1",
+        "mg:math-g3a:u1:g2"
+      ]
     },
     {
       "id": "km:math-g3a-u1:ex:2",
@@ -32,7 +53,11 @@
       "label": "例2",
       "text": "说一说，猜一猜。",
       "page": 2,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3a:u1:g1",
+        "mg:math-g3a:u1:g2"
+      ]
     },
     {
       "id": "km:math-g3a-u1:ex:3",
@@ -40,7 +65,11 @@
       "label": "例3",
       "text": "把长方体纸盒剪开，平铺在桌面上。",
       "page": 3,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3a:u1:g1",
+        "mg:math-g3a:u1:g2"
+      ]
     },
     {
       "id": "km:math-g3a-u1:pr:1",
@@ -48,7 +77,11 @@
       "label": "做一做",
       "block": "try",
       "page": 2,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3a:u1:g1",
+        "mg:math-g3a:u1:g2"
+      ]
     },
     {
       "id": "km:math-g3a-u1:pr:2",
@@ -56,7 +89,11 @@
       "label": "做一做",
       "block": "try",
       "page": 4,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3a:u1:g1",
+        "mg:math-g3a:u1:g2"
+      ]
     },
     {
       "id": "km:math-g3a-u1:pr:3",
@@ -64,7 +101,11 @@
       "label": "练习一",
       "block": "exercise",
       "page": 4,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3a:u1:g1",
+        "mg:math-g3a:u1:g2"
+      ]
     }
   ],
   "stats": {

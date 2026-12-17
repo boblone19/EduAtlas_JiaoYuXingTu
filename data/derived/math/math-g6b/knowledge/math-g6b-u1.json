@@ -9,14 +9,31 @@
     "printed_start": 2,
     "printed_end": 7
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g6b:u1:g1",
+      "type": "concept",
+      "text": "认识负数，知道负数表示与正数相反意义的量。",
+      "from": "例1（p2）「六个城市的气温预报」、例2（p3）「电子账单」"
+    },
+    {
+      "id": "mg:math-g6b:u1:g2",
+      "type": "skill",
+      "text": "会在数轴上表示正数、0 和负数。",
+      "from": "例3（p4）「以树为起点，分别向东、西两个相反的方向行走」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g6b-u1:topic",
       "type": "topic",
       "label": "负数",
       "page": 2,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g6b:u1:g1",
+        "mg:math-g6b:u1:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u1:ex:1",
@@ -24,7 +41,11 @@
       "label": "例1",
       "text": "下面是中央气象台 2022年 1月 21日下午发布的六个城市的气温预",
       "page": 2,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g6b:u1:g1",
+        "mg:math-g6b:u1:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u1:ex:2",
@@ -32,7 +53,11 @@
       "label": "例2",
       "text": "下面是李叔叔手机里的一部分电子账单。你能看懂这份账单吗？",
       "page": 3,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g6b:u1:g1",
+        "mg:math-g6b:u1:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u1:ex:3",
@@ -40,7 +65,11 @@
       "label": "例3",
       "text": "下图中的四名同学以树为起点，分别向东、西两个相反的方向行走了",
       "page": 4,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g6b:u1:g1",
+        "mg:math-g6b:u1:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u1:pr:1",
@@ -48,7 +77,11 @@
       "label": "做一做",
       "block": "try",
       "page": 4,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u1:g1",
+        "mg:math-g6b:u1:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u1:pr:2",
@@ -56,7 +89,11 @@
       "label": "做一做",
       "block": "try",
       "page": 5,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u1:g1",
+        "mg:math-g6b:u1:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u1:pr:3",
@@ -64,7 +101,11 @@
       "label": "练习一",
       "block": "exercise",
       "page": 6,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u1:g1",
+        "mg:math-g6b:u1:g2"
+      ]
     }
   ],
   "stats": {

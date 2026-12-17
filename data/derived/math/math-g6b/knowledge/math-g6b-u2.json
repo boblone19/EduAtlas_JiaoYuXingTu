@@ -9,14 +9,31 @@
     "printed_start": 8,
     "printed_end": 14
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g6b:u2:g1",
+      "type": "skill",
+      "text": "会算折扣、成数、税率、利率四类百分数问题。",
+      "from": "例1（p8）「打八五折」、例2（p9）「节电二成五」、例3（p10）「按 3% 缴纳增值税」、例4（p11）「整存整取」"
+    },
+    {
+      "id": "mg:math-g6b:u2:g2",
+      "type": "skill",
+      "text": "会比较不同商场的促销方式，判断哪种更便宜。",
+      "from": "例5（p12）「A 商场打五五折，B 商场每满…」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g6b-u2:topic",
       "type": "topic",
       "label": "百分数（二）",
       "page": 8,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u2:ex:1",
@@ -24,7 +41,11 @@
       "label": "例1",
       "text": "（1） \u0001爸爸要给小雨买一辆自行车，原价 280元，现在打八五折出售。",
       "page": 8,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u2:ex:2",
@@ -32,7 +53,11 @@
       "label": "例2",
       "text": "某工厂去年用电 350万千瓦时，今年比去年节电二成五，今年用电",
       "page": 9,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u2:ex:3",
@@ -40,7 +65,11 @@
       "label": "例3",
       "text": "某小规模纳税企业要按应纳税销售额的 3%缴纳增值税。该企业 10月份",
       "page": 10,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u2:ex:4",
@@ -48,7 +77,11 @@
       "label": "例4",
       "text": "王奶奶把 5000 元按整存整取存",
       "page": 11,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u2:ex:5",
@@ -56,7 +89,11 @@
       "label": "例5",
       "text": "某品牌的裙子搞促销活动，在 A商场打五五折销售，在 B商场按“每满",
       "page": 12,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u2:pr:1",
@@ -64,7 +101,11 @@
       "label": "做一做",
       "block": "try",
       "page": 8,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u2:pr:2",
@@ -72,7 +113,11 @@
       "label": "做一做",
       "block": "try",
       "page": 9,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u2:pr:3",
@@ -80,7 +125,11 @@
       "label": "做一做",
       "block": "try",
       "page": 10,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u2:pr:4",
@@ -88,7 +137,11 @@
       "label": "做一做",
       "block": "try",
       "page": 11,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u2:pr:5",
@@ -96,7 +149,11 @@
       "label": "做一做",
       "block": "try",
       "page": 12,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     },
     {
       "id": "km:math-g6b-u2:pr:6",
@@ -104,7 +161,11 @@
       "label": "练习二",
       "block": "exercise",
       "page": 13,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g6b:u2:g1",
+        "mg:math-g6b:u2:g2"
+      ]
     }
   ],
   "stats": {

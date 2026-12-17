@@ -17,7 +17,20 @@
         "printed_start": 1,
         "printed_end": 5
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u1:g1",
+          "type": "concept",
+          "text": "从不同位置观察同一个物体，看到的形状可能不同。",
+          "from": "例1（p1）「下面右边的三幅图分别是谁看到的」、例2（p2）"
+        },
+        {
+          "id": "mg:math-g3a:u1:g2",
+          "type": "skill",
+          "text": "把长方体纸盒剪开平铺，认识它的展开图。",
+          "from": "例3（p3）「把长方体纸盒剪开，平铺在桌面上」"
+        }
+      ],
       "stats": {
         "example": 3,
         "practice": 3,
@@ -29,7 +42,11 @@
           "type": "topic",
           "label": "观察物体",
           "page": 1,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:ex:1",
@@ -37,7 +54,11 @@
           "label": "例1",
           "text": "下面右边的三幅图分别是谁看到的？",
           "page": 1,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:ex:2",
@@ -45,7 +66,11 @@
           "label": "例2",
           "text": "说一说，猜一猜。",
           "page": 2,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:ex:3",
@@ -53,7 +78,11 @@
           "label": "例3",
           "text": "把长方体纸盒剪开，平铺在桌面上。",
           "page": 3,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:pr:1",
@@ -61,7 +90,11 @@
           "label": "做一做",
           "block": "try",
           "page": 2,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:pr:2",
@@ -69,7 +102,11 @@
           "label": "做一做",
           "block": "try",
           "page": 4,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:pr:3",
@@ -77,7 +114,11 @@
           "label": "练习一",
           "block": "exercise",
           "page": 4,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         }
       ]
     },
@@ -91,7 +132,26 @@
         "printed_start": 6,
         "printed_end": 19
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u2:g1",
+          "type": "skill",
+          "text": "会按运算顺序计算含两步的混合运算式题。",
+          "from": "例1（p6）「公交车上原来有 24 人」、例2（p7）「一共有多少盒酸奶」"
+        },
+        {
+          "id": "mg:math-g3a:u2:g2",
+          "type": "skill",
+          "text": "会用小括号改变运算顺序。",
+          "from": "例4（p12）「剪 96 张窗花」、例5（p13）"
+        },
+        {
+          "id": "mg:math-g3a:u2:g3",
+          "type": "skill",
+          "text": "用两步计算解决实际问题。",
+          "from": "例6（p14）「72 颗、56 颗，8 颗穿一条」、例3（p8）"
+        }
+      ],
       "stats": {
         "example": 6,
         "practice": 8,
@@ -103,7 +163,12 @@
           "type": "topic",
           "label": "混合运算",
           "page": 6,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:1",
@@ -111,7 +176,12 @@
           "label": "例1",
           "text": "公交车上原来有 24人，到站后，下去 13人，上来 18人。现在",
           "page": 6,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:2",
@@ -119,7 +189,12 @@
           "label": "例2",
           "text": "下面一共有多少盒酸奶？",
           "page": 7,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:3",
@@ -127,7 +202,12 @@
           "label": "例3",
           "text": "刘阿姨摘了两篮桃子。一共能装几盒？",
           "page": 8,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:4",
@@ -135,7 +215,12 @@
           "label": "例4",
           "text": "剪纸小组要剪 96张窗花。第一天剪了 14张，第二天剪了",
           "page": 12,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:5",
@@ -143,7 +228,12 @@
           "label": "例5",
           "text": "在劳动课上，小明做了 8朵花，小红做的比小明少 3朵，",
           "page": 13,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:6",
@@ -151,7 +241,12 @@
           "label": "例6",
           "text": "红珠子有 72颗，黄珠子有 56颗， 8颗同色的珠子穿一条",
           "page": 14,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:1",
@@ -159,7 +254,12 @@
           "label": "做一做",
           "block": "try",
           "page": 7,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:2",
@@ -167,7 +267,12 @@
           "label": "做一做",
           "block": "try",
           "page": 7,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:3",
@@ -175,7 +280,12 @@
           "label": "做一做",
           "block": "try",
           "page": 8,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:4",
@@ -183,7 +293,12 @@
           "label": "练习二",
           "block": "exercise",
           "page": 9,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:5",
@@ -191,7 +306,12 @@
           "label": "做一做",
           "block": "try",
           "page": 15,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:6",
@@ -199,7 +319,12 @@
           "label": "练习三",
           "block": "exercise",
           "page": 16,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:7",
@@ -207,7 +332,12 @@
           "label": "整理和复习",
           "block": "review",
           "page": 18,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:8",
@@ -215,7 +345,12 @@
           "label": "练习四",
           "block": "exercise",
           "page": 19,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         }
       ]
     },
@@ -229,7 +364,20 @@
         "printed_start": 20,
         "printed_end": 30
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u3:g1",
+          "type": "concept",
+          "text": "认识毫米、分米、千米，知道 1 厘米 = 10 毫米、1 千米 = 1000 米。",
+          "from": "例1（p22）、例2（p25）「3 千米 =（ ）米」"
+        },
+        {
+          "id": "mg:math-g3a:u3:g2",
+          "type": "skill",
+          "text": "会进行长度单位之间的换算，会估测一段路有多远。",
+          "from": "例2（p25）、例3（p26）「从你家到学校大约有多远」"
+        }
+      ],
       "stats": {
         "example": 3,
         "practice": 8,
@@ -241,7 +389,11 @@
           "type": "topic",
           "label": "毫米、分米和千米",
           "page": 20,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:ex:1",
@@ -249,7 +401,11 @@
           "label": "例1",
           "text": "厘米",
           "page": 22,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:ex:2",
@@ -257,7 +413,11 @@
           "label": "例2",
           "text": "3千米 =（ ）米 想： 1千米是 1000米， 3千米是（ ）",
           "page": 25,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:ex:3",
@@ -265,7 +425,11 @@
           "label": "例3",
           "text": "从你家到学校大约有多远？怎么估计呢？",
           "page": 26,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:1",
@@ -273,7 +437,11 @@
           "label": "做一做",
           "block": "try",
           "page": 21,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:2",
@@ -281,7 +449,11 @@
           "label": "做一做",
           "block": "try",
           "page": 22,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:3",
@@ -289,7 +461,11 @@
           "label": "练习五",
           "block": "exercise",
           "page": 23,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:4",
@@ -297,7 +473,11 @@
           "label": "做一做",
           "block": "try",
           "page": 25,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:5",
@@ -305,7 +485,11 @@
           "label": "做一做",
           "block": "try",
           "page": 26,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:6",
@@ -313,7 +497,11 @@
           "label": "练习六",
           "block": "exercise",
           "page": 27,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:7",
@@ -321,7 +509,11 @@
           "label": "整理和复习",
           "block": "review",
           "page": 29,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:8",
@@ -329,7 +521,11 @@
           "label": "练习七",
           "block": "exercise",
           "page": 29,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         }
       ]
     },
@@ -343,7 +539,14 @@
         "printed_start": 31,
         "printed_end": 38
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u4:g1",
+          "type": "activity",
+          "text": "在「曹冲称象」的故事里体会用等量代换称出很重的东西。",
+          "from": "单元名「曹冲称象的故事」（p31–38），活动页无编号例题"
+        }
+      ],
       "stats": {
         "topic": 1
       },
@@ -353,7 +556,10 @@
           "type": "topic",
           "label": "曹冲称象的故事",
           "page": 31,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u4:g1"
+          ]
         }
       ]
     },
@@ -367,7 +573,26 @@
         "printed_start": 39,
         "printed_end": 56
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u5:g1",
+          "type": "skill",
+          "text": "会口算整十、整百数乘一位数和简单的两位数乘一位数。",
+          "from": "课时 1「口算乘法」（p40）、例1（p40）「每人 20 元，3 人」、例2（p40）「每人 12 元」"
+        },
+        {
+          "id": "mg:math-g3a:u5:g2",
+          "type": "skill",
+          "text": "会笔算多位数乘一位数，包括进位和因数中间、末尾有 0 的情况。",
+          "from": "课时 2「笔算乘法」（p43）、例1（p43）、例5（p50）「604 个座位」、例6（p50）「每套 280 元」"
+        },
+        {
+          "id": "mg:math-g3a:u5:g3",
+          "type": "skill",
+          "text": "用乘法估算解决「钱够不够」这类问题。",
+          "from": "例7（p51）「987 名学生…8 元/人门票」"
+        }
+      ],
       "stats": {
         "example": 9,
         "practice": 15,
@@ -380,7 +605,12 @@
           "type": "topic",
           "label": "多位数乘一位数",
           "page": 39,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:sec:1",
@@ -388,7 +618,12 @@
           "label": "1. 口算乘法",
           "title": "口算乘法",
           "page": 40,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:sec:2",
@@ -396,7 +631,12 @@
           "label": "2. 笔算乘法",
           "title": "笔算乘法",
           "page": 43,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:1",
@@ -404,7 +644,12 @@
           "label": "例1",
           "text": "坐过山车每人 20元， 3人需要多少钱？",
           "page": 40,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:2",
@@ -412,7 +657,12 @@
           "label": "例2",
           "text": "坐碰碰车每人 12元， 3人需要多少钱？",
           "page": 40,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:1",
@@ -420,7 +670,12 @@
           "label": "例1",
           "text": "一盒彩笔 24支， 2盒彩笔一共多少支？",
           "page": 43,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:2",
@@ -428,7 +683,12 @@
           "label": "例2",
           "text": "一套连环画 16本，王老师买了 3套，一共是多少本？",
           "page": 44,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:3",
@@ -436,7 +696,12 @@
           "label": "例3",
           "text": "9箱矿泉水一共有多少瓶？",
           "page": 45,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:4",
@@ -444,7 +709,12 @@
           "label": "例4",
           "text": "7个盘子里一共有多少个桃子？",
           "page": 49,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:5",
@@ -452,7 +722,12 @@
           "label": "例5",
           "text": "运动场的看台分为 8个区，每个区有 604个座位。运动场一共",
           "page": 50,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:6",
@@ -460,7 +735,12 @@
           "label": "例6",
           "text": "学校图书室买了 3套科普丛书，每套 280元。一共花了多少钱？",
           "page": 50,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:7",
@@ -468,7 +748,12 @@
           "label": "例7",
           "text": "学校组织 987名学生去植 8元/人门票 8元/人门票",
           "page": 51,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:1",
@@ -476,7 +761,12 @@
           "label": "做一做",
           "block": "try",
           "page": 40,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:2",
@@ -484,7 +774,12 @@
           "label": "练习八",
           "block": "exercise",
           "page": 41,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:3",
@@ -492,7 +787,12 @@
           "label": "试一试",
           "block": "try",
           "page": 43,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:4",
@@ -500,7 +800,12 @@
           "label": "做一做",
           "block": "try",
           "page": 43,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:5",
@@ -508,7 +813,12 @@
           "label": "试一试",
           "block": "try",
           "page": 44,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:6",
@@ -516,7 +826,12 @@
           "label": "做一做",
           "block": "try",
           "page": 44,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:7",
@@ -524,7 +839,12 @@
           "label": "试一试",
           "block": "try",
           "page": 45,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:8",
@@ -532,7 +852,12 @@
           "label": "做一做",
           "block": "try",
           "page": 45,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:9",
@@ -540,7 +865,12 @@
           "label": "练习九",
           "block": "exercise",
           "page": 46,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:10",
@@ -548,7 +878,12 @@
           "label": "做一做",
           "block": "try",
           "page": 49,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:11",
@@ -556,7 +891,12 @@
           "label": "做一做",
           "block": "try",
           "page": 50,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:12",
@@ -564,7 +904,12 @@
           "label": "做一做",
           "block": "try",
           "page": 51,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:13",
@@ -572,7 +917,12 @@
           "label": "练习十",
           "block": "exercise",
           "page": 52,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:14",
@@ -580,7 +930,12 @@
           "label": "整理和复习",
           "block": "review",
           "page": 55,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:15",
@@ -588,7 +943,12 @@
           "label": "练习十一",
           "block": "exercise",
           "page": 56,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         }
       ]
     },
@@ -602,7 +962,14 @@
         "printed_start": 57,
         "printed_end": 60
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u6:g1",
+          "type": "activity",
+          "text": "认识身份证号、邮政编码里数字编码的规则，会给自己的信息编一个码。",
+          "from": "单元名「数字编码」（p57–60）、p59「试一试」"
+        }
+      ],
       "stats": {
         "practice": 1,
         "topic": 1
@@ -613,7 +980,10 @@
           "type": "topic",
           "label": "数字编码",
           "page": 57,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u6:g1"
+          ]
         },
         {
           "id": "km:math-g3a-u6:pr:1",
@@ -621,7 +991,10 @@
           "label": "试一试",
           "block": "try",
           "page": 59,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u6:g1"
+          ]
         }
       ]
     },
@@ -635,7 +1008,20 @@
         "printed_start": 61,
         "printed_end": 72
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u7:g1",
+          "type": "concept",
+          "text": "认识线段、射线、直线，知道它们的区别。",
+          "from": "课时 1「线段、射线、直线」（p61）、例1（p62）「小明上学有几条路」、例2（p63）"
+        },
+        {
+          "id": "mg:math-g3a:u7:g2",
+          "type": "concept",
+          "text": "认识角，知道角的各部分名称，会用三角尺画直角、比角的大小。",
+          "from": "课时 2「角的认识」（p66）、例1（p66）、例2（p67）「可以用三角尺画直角」、例3（p68）"
+        }
+      ],
       "stats": {
         "example": 5,
         "practice": 9,
@@ -648,7 +1034,11 @@
           "type": "topic",
           "label": "线和角",
           "page": 61,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:sec:1",
@@ -656,7 +1046,11 @@
           "label": "1. 线段、射线、直线",
           "title": "线段、射线、直线",
           "page": 61,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:sec:2",
@@ -664,7 +1058,11 @@
           "label": "2. 角的认识",
           "title": "角的认识",
           "page": 66,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:ex:1",
@@ -672,7 +1070,11 @@
           "label": "例1",
           "text": "小明上学有几条路？ 邮局",
           "page": 62,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:ex:2",
@@ -680,7 +1082,11 @@
           "label": "例2",
           "text": "怎样比较右面两条线段的长短？ B",
           "page": 63,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:ex:1",
@@ -688,7 +1094,11 @@
           "label": "例1",
           "text": "先画一个点，再以这个点为顶点，借助尺子向不同的方向画",
           "page": 66,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:ex:2",
@@ -696,7 +1106,11 @@
           "label": "例2",
           "text": "可以用三角尺画直角。",
           "page": 67,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:ex:3",
@@ -704,7 +1118,11 @@
           "label": "例3",
           "text": "用三角尺上的直角比一比。",
           "page": 68,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:1",
@@ -712,7 +1130,11 @@
           "label": "做一做",
           "block": "try",
           "page": 62,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:2",
@@ -720,7 +1142,11 @@
           "label": "做一做",
           "block": "try",
           "page": 64,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:3",
@@ -728,7 +1154,11 @@
           "label": "练习十二",
           "block": "exercise",
           "page": 64,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:4",
@@ -736,7 +1166,11 @@
           "label": "做一做",
           "block": "try",
           "page": 67,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:5",
@@ -744,7 +1178,11 @@
           "label": "做一做",
           "block": "try",
           "page": 68,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:6",
@@ -752,7 +1190,11 @@
           "label": "做一做",
           "block": "try",
           "page": 68,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:7",
@@ -760,7 +1202,11 @@
           "label": "练习十三",
           "block": "exercise",
           "page": 69,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:8",
@@ -768,7 +1214,11 @@
           "label": "整理和复习",
           "block": "review",
           "page": 71,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:9",
@@ -776,7 +1226,11 @@
           "label": "练习十四",
           "block": "exercise",
           "page": 72,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         }
       ]
     },
@@ -790,7 +1244,32 @@
         "printed_start": 73,
         "printed_end": 91
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u8:g1",
+          "type": "concept",
+          "text": "认识几分之一、几分之几，会读、会写分数，知道分数各部分的名称。",
+          "from": "课时 1「初步认识分数」（p74）、例1（p74）、例2（p74）"
+        },
+        {
+          "id": "mg:math-g3a:u8:g2",
+          "type": "skill",
+          "text": "会比较同分母分数的大小。",
+          "from": "例5（p77）「涂一涂，比一比」"
+        },
+        {
+          "id": "mg:math-g3a:u8:g3",
+          "type": "skill",
+          "text": "会算同分母分数的加、减法。",
+          "from": "课时 2「分数的简单计算」（p81）、例1（p81）「弟弟吃了它的 1/8」、例2（p82）"
+        },
+        {
+          "id": "mg:math-g3a:u8:g4",
+          "type": "skill",
+          "text": "会求一个整体的几分之一、几分之几是多少。",
+          "from": "课时 3「进一步认识分数」（p85）、例1（p85）「圈出每盒苹果的 1/2」、例2（p85）「24 瓶平均分成 3 份」、例3（p87）"
+        }
+      ],
       "stats": {
         "example": 10,
         "practice": 14,
@@ -803,7 +1282,13 @@
           "type": "topic",
           "label": "分数的初步认识",
           "page": 73,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:sec:1",
@@ -811,7 +1296,13 @@
           "label": "1. 初步认识分数",
           "title": "初步认识分数",
           "page": 74,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:sec:2",
@@ -819,7 +1310,13 @@
           "label": "2. 分数的简单计算",
           "title": "分数的简单计算",
           "page": 81,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:sec:3",
@@ -827,7 +1324,13 @@
           "label": "3. 进一步认识分数",
           "title": "进一步认识分数",
           "page": 85,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:1",
@@ -835,7 +1338,13 @@
           "label": "例1",
           "text": "用下面形状的纸折一折、涂一涂，分别表示出它们的 12。",
           "page": 74,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:2",
@@ -843,7 +1352,13 @@
           "label": "例2",
           "text": "拿一张正方形纸折一折、涂一涂，表示出它的 14。",
           "page": 74,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:3",
@@ -851,7 +1366,13 @@
           "label": "例3",
           "text": "数一数。",
           "page": 76,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:4",
@@ -859,7 +1380,13 @@
           "label": "例4",
           "text": "把 1分米平均分成 10份。",
           "page": 76,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:5",
@@ -867,7 +1394,13 @@
           "label": "例5",
           "text": "（ 1）涂一涂，比一比。",
           "page": 77,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:1",
@@ -875,7 +1408,13 @@
           "label": "例1",
           "text": "一个西瓜，弟弟吃了它的 18，哥哥吃了它的 28。",
           "page": 81,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:2",
@@ -883,7 +1422,13 @@
           "label": "例2",
           "text": "一张彩纸，用去它的 43，剩下它的几分之几？",
           "page": 82,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:1",
@@ -891,7 +1436,13 @@
           "label": "例1",
           "text": "圈出下面每盒苹果的 12 。",
           "page": 85,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:2",
@@ -899,7 +1450,13 @@
           "label": "例2",
           "text": "一箱矿泉水 24瓶，平均分成 3份。",
           "page": 85,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:3",
@@ -907,7 +1464,13 @@
           "label": "例3",
           "text": "航模小组有 12名学生，其中 13是女生， 32 是男生。男、女生",
           "page": 87,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:1",
@@ -915,7 +1478,13 @@
           "label": "试一试",
           "block": "try",
           "page": 75,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:2",
@@ -923,7 +1492,13 @@
           "label": "做一做",
           "block": "try",
           "page": 75,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:3",
@@ -931,7 +1506,13 @@
           "label": "做一做",
           "block": "try",
           "page": 76,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:4",
@@ -939,7 +1520,13 @@
           "label": "做一做",
           "block": "try",
           "page": 78,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:5",
@@ -947,7 +1534,13 @@
           "label": "练习十五",
           "block": "exercise",
           "page": 78,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:6",
@@ -955,7 +1548,13 @@
           "label": "做一做",
           "block": "try",
           "page": 81,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:7",
@@ -963,7 +1562,13 @@
           "label": "做一做",
           "block": "try",
           "page": 82,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:8",
@@ -971,7 +1576,13 @@
           "label": "练习十六",
           "block": "exercise",
           "page": 83,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:9",
@@ -979,7 +1590,13 @@
           "label": "试一试",
           "block": "try",
           "page": 85,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:10",
@@ -987,7 +1604,13 @@
           "label": "做一做",
           "block": "try",
           "page": 86,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:11",
@@ -995,7 +1618,13 @@
           "label": "做一做",
           "block": "try",
           "page": 87,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:12",
@@ -1003,7 +1632,13 @@
           "label": "练习十七",
           "block": "exercise",
           "page": 88,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:13",
@@ -1011,7 +1646,13 @@
           "label": "整理和复习",
           "block": "review",
           "page": 90,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:14",
@@ -1019,7 +1660,13 @@
           "label": "练习十八",
           "block": "exercise",
           "page": 91,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         }
       ]
     },
@@ -1033,7 +1680,14 @@
         "printed_start": 92,
         "printed_end": 109
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u9:g1",
+          "type": "review",
+          "text": "把混合运算、多位数乘一位数、长度单位、线和角、分数串起来复习。",
+          "from": "单元名「复习与关联」（p92）、p97「练习十九」"
+        }
+      ],
       "stats": {
         "practice": 2,
         "topic": 1
@@ -1044,7 +1698,10 @@
           "type": "topic",
           "label": "复习与关联",
           "page": 92,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u9:g1"
+          ]
         },
         {
           "id": "km:math-g3a-u9:pr:1",
@@ -1052,7 +1709,10 @@
           "label": "复习与关联",
           "block": "review",
           "page": 92,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u9:g1"
+          ]
         },
         {
           "id": "km:math-g3a-u9:pr:2",
@@ -1060,7 +1720,10 @@
           "label": "练习十九",
           "block": "exercise",
           "page": 97,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u9:g1"
+          ]
         }
       ]
     }
@@ -1071,7 +1734,7 @@
     "examples": 36,
     "sections": 7,
     "practices": 60,
-    "goals": 0
+    "goals": 19
   },
   "units_detail": [
     {
@@ -1085,14 +1748,31 @@
         "printed_start": 1,
         "printed_end": 5
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u1:g1",
+          "type": "concept",
+          "text": "从不同位置观察同一个物体，看到的形状可能不同。",
+          "from": "例1（p1）「下面右边的三幅图分别是谁看到的」、例2（p2）"
+        },
+        {
+          "id": "mg:math-g3a:u1:g2",
+          "type": "skill",
+          "text": "把长方体纸盒剪开平铺，认识它的展开图。",
+          "from": "例3（p3）「把长方体纸盒剪开，平铺在桌面上」"
+        }
+      ],
       "points": [
         {
           "id": "km:math-g3a-u1:topic",
           "type": "topic",
           "label": "观察物体",
           "page": 1,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:ex:1",
@@ -1100,7 +1780,11 @@
           "label": "例1",
           "text": "下面右边的三幅图分别是谁看到的？",
           "page": 1,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:ex:2",
@@ -1108,7 +1792,11 @@
           "label": "例2",
           "text": "说一说，猜一猜。",
           "page": 2,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:ex:3",
@@ -1116,7 +1804,11 @@
           "label": "例3",
           "text": "把长方体纸盒剪开，平铺在桌面上。",
           "page": 3,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:pr:1",
@@ -1124,7 +1816,11 @@
           "label": "做一做",
           "block": "try",
           "page": 2,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:pr:2",
@@ -1132,7 +1828,11 @@
           "label": "做一做",
           "block": "try",
           "page": 4,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u1:pr:3",
@@ -1140,7 +1840,11 @@
           "label": "练习一",
           "block": "exercise",
           "page": 4,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u1:g1",
+            "mg:math-g3a:u1:g2"
+          ]
         }
       ],
       "stats": {
@@ -1160,14 +1864,38 @@
         "printed_start": 6,
         "printed_end": 19
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u2:g1",
+          "type": "skill",
+          "text": "会按运算顺序计算含两步的混合运算式题。",
+          "from": "例1（p6）「公交车上原来有 24 人」、例2（p7）「一共有多少盒酸奶」"
+        },
+        {
+          "id": "mg:math-g3a:u2:g2",
+          "type": "skill",
+          "text": "会用小括号改变运算顺序。",
+          "from": "例4（p12）「剪 96 张窗花」、例5（p13）"
+        },
+        {
+          "id": "mg:math-g3a:u2:g3",
+          "type": "skill",
+          "text": "用两步计算解决实际问题。",
+          "from": "例6（p14）「72 颗、56 颗，8 颗穿一条」、例3（p8）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-g3a-u2:topic",
           "type": "topic",
           "label": "混合运算",
           "page": 6,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:1",
@@ -1175,7 +1903,12 @@
           "label": "例1",
           "text": "公交车上原来有 24人，到站后，下去 13人，上来 18人。现在",
           "page": 6,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:2",
@@ -1183,7 +1916,12 @@
           "label": "例2",
           "text": "下面一共有多少盒酸奶？",
           "page": 7,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:3",
@@ -1191,7 +1929,12 @@
           "label": "例3",
           "text": "刘阿姨摘了两篮桃子。一共能装几盒？",
           "page": 8,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:4",
@@ -1199,7 +1942,12 @@
           "label": "例4",
           "text": "剪纸小组要剪 96张窗花。第一天剪了 14张，第二天剪了",
           "page": 12,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:5",
@@ -1207,7 +1955,12 @@
           "label": "例5",
           "text": "在劳动课上，小明做了 8朵花，小红做的比小明少 3朵，",
           "page": 13,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:ex:6",
@@ -1215,7 +1968,12 @@
           "label": "例6",
           "text": "红珠子有 72颗，黄珠子有 56颗， 8颗同色的珠子穿一条",
           "page": 14,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:1",
@@ -1223,7 +1981,12 @@
           "label": "做一做",
           "block": "try",
           "page": 7,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:2",
@@ -1231,7 +1994,12 @@
           "label": "做一做",
           "block": "try",
           "page": 7,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:3",
@@ -1239,7 +2007,12 @@
           "label": "做一做",
           "block": "try",
           "page": 8,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:4",
@@ -1247,7 +2020,12 @@
           "label": "练习二",
           "block": "exercise",
           "page": 9,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:5",
@@ -1255,7 +2033,12 @@
           "label": "做一做",
           "block": "try",
           "page": 15,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:6",
@@ -1263,7 +2046,12 @@
           "label": "练习三",
           "block": "exercise",
           "page": 16,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:7",
@@ -1271,7 +2059,12 @@
           "label": "整理和复习",
           "block": "review",
           "page": 18,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u2:pr:8",
@@ -1279,7 +2072,12 @@
           "label": "练习四",
           "block": "exercise",
           "page": 19,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u2:g1",
+            "mg:math-g3a:u2:g2",
+            "mg:math-g3a:u2:g3"
+          ]
         }
       ],
       "stats": {
@@ -1299,14 +2097,31 @@
         "printed_start": 20,
         "printed_end": 30
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u3:g1",
+          "type": "concept",
+          "text": "认识毫米、分米、千米，知道 1 厘米 = 10 毫米、1 千米 = 1000 米。",
+          "from": "例1（p22）、例2（p25）「3 千米 =（ ）米」"
+        },
+        {
+          "id": "mg:math-g3a:u3:g2",
+          "type": "skill",
+          "text": "会进行长度单位之间的换算，会估测一段路有多远。",
+          "from": "例2（p25）、例3（p26）「从你家到学校大约有多远」"
+        }
+      ],
       "points": [
         {
           "id": "km:math-g3a-u3:topic",
           "type": "topic",
           "label": "毫米、分米和千米",
           "page": 20,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:ex:1",
@@ -1314,7 +2129,11 @@
           "label": "例1",
           "text": "厘米",
           "page": 22,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:ex:2",
@@ -1322,7 +2141,11 @@
           "label": "例2",
           "text": "3千米 =（ ）米 想： 1千米是 1000米， 3千米是（ ）",
           "page": 25,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:ex:3",
@@ -1330,7 +2153,11 @@
           "label": "例3",
           "text": "从你家到学校大约有多远？怎么估计呢？",
           "page": 26,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:1",
@@ -1338,7 +2165,11 @@
           "label": "做一做",
           "block": "try",
           "page": 21,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:2",
@@ -1346,7 +2177,11 @@
           "label": "做一做",
           "block": "try",
           "page": 22,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:3",
@@ -1354,7 +2189,11 @@
           "label": "练习五",
           "block": "exercise",
           "page": 23,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:4",
@@ -1362,7 +2201,11 @@
           "label": "做一做",
           "block": "try",
           "page": 25,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:5",
@@ -1370,7 +2213,11 @@
           "label": "做一做",
           "block": "try",
           "page": 26,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:6",
@@ -1378,7 +2225,11 @@
           "label": "练习六",
           "block": "exercise",
           "page": 27,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:7",
@@ -1386,7 +2237,11 @@
           "label": "整理和复习",
           "block": "review",
           "page": 29,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u3:pr:8",
@@ -1394,7 +2249,11 @@
           "label": "练习七",
           "block": "exercise",
           "page": 29,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u3:g1",
+            "mg:math-g3a:u3:g2"
+          ]
         }
       ],
       "stats": {
@@ -1414,14 +2273,24 @@
         "printed_start": 31,
         "printed_end": 38
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u4:g1",
+          "type": "activity",
+          "text": "在「曹冲称象」的故事里体会用等量代换称出很重的东西。",
+          "from": "单元名「曹冲称象的故事」（p31–38），活动页无编号例题"
+        }
+      ],
       "points": [
         {
           "id": "km:math-g3a-u4:topic",
           "type": "topic",
           "label": "曹冲称象的故事",
           "page": 31,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u4:g1"
+          ]
         }
       ],
       "stats": {
@@ -1439,14 +2308,38 @@
         "printed_start": 39,
         "printed_end": 56
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u5:g1",
+          "type": "skill",
+          "text": "会口算整十、整百数乘一位数和简单的两位数乘一位数。",
+          "from": "课时 1「口算乘法」（p40）、例1（p40）「每人 20 元，3 人」、例2（p40）「每人 12 元」"
+        },
+        {
+          "id": "mg:math-g3a:u5:g2",
+          "type": "skill",
+          "text": "会笔算多位数乘一位数，包括进位和因数中间、末尾有 0 的情况。",
+          "from": "课时 2「笔算乘法」（p43）、例1（p43）、例5（p50）「604 个座位」、例6（p50）「每套 280 元」"
+        },
+        {
+          "id": "mg:math-g3a:u5:g3",
+          "type": "skill",
+          "text": "用乘法估算解决「钱够不够」这类问题。",
+          "from": "例7（p51）「987 名学生…8 元/人门票」"
+        }
+      ],
       "points": [
         {
           "id": "km:math-g3a-u5:topic",
           "type": "topic",
           "label": "多位数乘一位数",
           "page": 39,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:sec:1",
@@ -1454,7 +2347,12 @@
           "label": "1. 口算乘法",
           "title": "口算乘法",
           "page": 40,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:sec:2",
@@ -1462,7 +2360,12 @@
           "label": "2. 笔算乘法",
           "title": "笔算乘法",
           "page": 43,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:1",
@@ -1470,7 +2373,12 @@
           "label": "例1",
           "text": "坐过山车每人 20元， 3人需要多少钱？",
           "page": 40,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:2",
@@ -1478,7 +2386,12 @@
           "label": "例2",
           "text": "坐碰碰车每人 12元， 3人需要多少钱？",
           "page": 40,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:1",
@@ -1486,7 +2399,12 @@
           "label": "例1",
           "text": "一盒彩笔 24支， 2盒彩笔一共多少支？",
           "page": 43,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:2",
@@ -1494,7 +2412,12 @@
           "label": "例2",
           "text": "一套连环画 16本，王老师买了 3套，一共是多少本？",
           "page": 44,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:3",
@@ -1502,7 +2425,12 @@
           "label": "例3",
           "text": "9箱矿泉水一共有多少瓶？",
           "page": 45,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:4",
@@ -1510,7 +2438,12 @@
           "label": "例4",
           "text": "7个盘子里一共有多少个桃子？",
           "page": 49,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:5",
@@ -1518,7 +2451,12 @@
           "label": "例5",
           "text": "运动场的看台分为 8个区，每个区有 604个座位。运动场一共",
           "page": 50,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:6",
@@ -1526,7 +2464,12 @@
           "label": "例6",
           "text": "学校图书室买了 3套科普丛书，每套 280元。一共花了多少钱？",
           "page": 50,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:ex:7",
@@ -1534,7 +2477,12 @@
           "label": "例7",
           "text": "学校组织 987名学生去植 8元/人门票 8元/人门票",
           "page": 51,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:1",
@@ -1542,7 +2490,12 @@
           "label": "做一做",
           "block": "try",
           "page": 40,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:2",
@@ -1550,7 +2503,12 @@
           "label": "练习八",
           "block": "exercise",
           "page": 41,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:3",
@@ -1558,7 +2516,12 @@
           "label": "试一试",
           "block": "try",
           "page": 43,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:4",
@@ -1566,7 +2529,12 @@
           "label": "做一做",
           "block": "try",
           "page": 43,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:5",
@@ -1574,7 +2542,12 @@
           "label": "试一试",
           "block": "try",
           "page": 44,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:6",
@@ -1582,7 +2555,12 @@
           "label": "做一做",
           "block": "try",
           "page": 44,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:7",
@@ -1590,7 +2568,12 @@
           "label": "试一试",
           "block": "try",
           "page": 45,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:8",
@@ -1598,7 +2581,12 @@
           "label": "做一做",
           "block": "try",
           "page": 45,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:9",
@@ -1606,7 +2594,12 @@
           "label": "练习九",
           "block": "exercise",
           "page": 46,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:10",
@@ -1614,7 +2607,12 @@
           "label": "做一做",
           "block": "try",
           "page": 49,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:11",
@@ -1622,7 +2620,12 @@
           "label": "做一做",
           "block": "try",
           "page": 50,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:12",
@@ -1630,7 +2633,12 @@
           "label": "做一做",
           "block": "try",
           "page": 51,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:13",
@@ -1638,7 +2646,12 @@
           "label": "练习十",
           "block": "exercise",
           "page": 52,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:14",
@@ -1646,7 +2659,12 @@
           "label": "整理和复习",
           "block": "review",
           "page": 55,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         },
         {
           "id": "km:math-g3a-u5:pr:15",
@@ -1654,7 +2672,12 @@
           "label": "练习十一",
           "block": "exercise",
           "page": 56,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u5:g1",
+            "mg:math-g3a:u5:g2",
+            "mg:math-g3a:u5:g3"
+          ]
         }
       ],
       "stats": {
@@ -1675,14 +2698,24 @@
         "printed_start": 57,
         "printed_end": 60
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u6:g1",
+          "type": "activity",
+          "text": "认识身份证号、邮政编码里数字编码的规则，会给自己的信息编一个码。",
+          "from": "单元名「数字编码」（p57–60）、p59「试一试」"
+        }
+      ],
       "points": [
         {
           "id": "km:math-g3a-u6:topic",
           "type": "topic",
           "label": "数字编码",
           "page": 57,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u6:g1"
+          ]
         },
         {
           "id": "km:math-g3a-u6:pr:1",
@@ -1690,7 +2723,10 @@
           "label": "试一试",
           "block": "try",
           "page": 59,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u6:g1"
+          ]
         }
       ],
       "stats": {
@@ -1709,14 +2745,31 @@
         "printed_start": 61,
         "printed_end": 72
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u7:g1",
+          "type": "concept",
+          "text": "认识线段、射线、直线，知道它们的区别。",
+          "from": "课时 1「线段、射线、直线」（p61）、例1（p62）「小明上学有几条路」、例2（p63）"
+        },
+        {
+          "id": "mg:math-g3a:u7:g2",
+          "type": "concept",
+          "text": "认识角，知道角的各部分名称，会用三角尺画直角、比角的大小。",
+          "from": "课时 2「角的认识」（p66）、例1（p66）、例2（p67）「可以用三角尺画直角」、例3（p68）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-g3a-u7:topic",
           "type": "topic",
           "label": "线和角",
           "page": 61,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:sec:1",
@@ -1724,7 +2777,11 @@
           "label": "1. 线段、射线、直线",
           "title": "线段、射线、直线",
           "page": 61,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:sec:2",
@@ -1732,7 +2789,11 @@
           "label": "2. 角的认识",
           "title": "角的认识",
           "page": 66,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:ex:1",
@@ -1740,7 +2801,11 @@
           "label": "例1",
           "text": "小明上学有几条路？ 邮局",
           "page": 62,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:ex:2",
@@ -1748,7 +2813,11 @@
           "label": "例2",
           "text": "怎样比较右面两条线段的长短？ B",
           "page": 63,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:ex:1",
@@ -1756,7 +2825,11 @@
           "label": "例1",
           "text": "先画一个点，再以这个点为顶点，借助尺子向不同的方向画",
           "page": 66,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:ex:2",
@@ -1764,7 +2837,11 @@
           "label": "例2",
           "text": "可以用三角尺画直角。",
           "page": 67,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:ex:3",
@@ -1772,7 +2849,11 @@
           "label": "例3",
           "text": "用三角尺上的直角比一比。",
           "page": 68,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:1",
@@ -1780,7 +2861,11 @@
           "label": "做一做",
           "block": "try",
           "page": 62,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:2",
@@ -1788,7 +2873,11 @@
           "label": "做一做",
           "block": "try",
           "page": 64,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:3",
@@ -1796,7 +2885,11 @@
           "label": "练习十二",
           "block": "exercise",
           "page": 64,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:4",
@@ -1804,7 +2897,11 @@
           "label": "做一做",
           "block": "try",
           "page": 67,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:5",
@@ -1812,7 +2909,11 @@
           "label": "做一做",
           "block": "try",
           "page": 68,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:6",
@@ -1820,7 +2921,11 @@
           "label": "做一做",
           "block": "try",
           "page": 68,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:7",
@@ -1828,7 +2933,11 @@
           "label": "练习十三",
           "block": "exercise",
           "page": 69,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:8",
@@ -1836,7 +2945,11 @@
           "label": "整理和复习",
           "block": "review",
           "page": 71,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         },
         {
           "id": "km:math-g3a-u7:pr:9",
@@ -1844,7 +2957,11 @@
           "label": "练习十四",
           "block": "exercise",
           "page": 72,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u7:g1",
+            "mg:math-g3a:u7:g2"
+          ]
         }
       ],
       "stats": {
@@ -1865,14 +2982,45 @@
         "printed_start": 73,
         "printed_end": 91
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u8:g1",
+          "type": "concept",
+          "text": "认识几分之一、几分之几，会读、会写分数，知道分数各部分的名称。",
+          "from": "课时 1「初步认识分数」（p74）、例1（p74）、例2（p74）"
+        },
+        {
+          "id": "mg:math-g3a:u8:g2",
+          "type": "skill",
+          "text": "会比较同分母分数的大小。",
+          "from": "例5（p77）「涂一涂，比一比」"
+        },
+        {
+          "id": "mg:math-g3a:u8:g3",
+          "type": "skill",
+          "text": "会算同分母分数的加、减法。",
+          "from": "课时 2「分数的简单计算」（p81）、例1（p81）「弟弟吃了它的 1/8」、例2（p82）"
+        },
+        {
+          "id": "mg:math-g3a:u8:g4",
+          "type": "skill",
+          "text": "会求一个整体的几分之一、几分之几是多少。",
+          "from": "课时 3「进一步认识分数」（p85）、例1（p85）「圈出每盒苹果的 1/2」、例2（p85）「24 瓶平均分成 3 份」、例3（p87）"
+        }
+      ],
       "points": [
         {
           "id": "km:math-g3a-u8:topic",
           "type": "topic",
           "label": "分数的初步认识",
           "page": 73,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:sec:1",
@@ -1880,7 +3028,13 @@
           "label": "1. 初步认识分数",
           "title": "初步认识分数",
           "page": 74,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:sec:2",
@@ -1888,7 +3042,13 @@
           "label": "2. 分数的简单计算",
           "title": "分数的简单计算",
           "page": 81,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:sec:3",
@@ -1896,7 +3056,13 @@
           "label": "3. 进一步认识分数",
           "title": "进一步认识分数",
           "page": 85,
-          "evidence": "section"
+          "evidence": "section",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:1",
@@ -1904,7 +3070,13 @@
           "label": "例1",
           "text": "用下面形状的纸折一折、涂一涂，分别表示出它们的 12。",
           "page": 74,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:2",
@@ -1912,7 +3084,13 @@
           "label": "例2",
           "text": "拿一张正方形纸折一折、涂一涂，表示出它的 14。",
           "page": 74,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:3",
@@ -1920,7 +3098,13 @@
           "label": "例3",
           "text": "数一数。",
           "page": 76,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:4",
@@ -1928,7 +3112,13 @@
           "label": "例4",
           "text": "把 1分米平均分成 10份。",
           "page": 76,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:5",
@@ -1936,7 +3126,13 @@
           "label": "例5",
           "text": "（ 1）涂一涂，比一比。",
           "page": 77,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:1",
@@ -1944,7 +3140,13 @@
           "label": "例1",
           "text": "一个西瓜，弟弟吃了它的 18，哥哥吃了它的 28。",
           "page": 81,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:2",
@@ -1952,7 +3154,13 @@
           "label": "例2",
           "text": "一张彩纸，用去它的 43，剩下它的几分之几？",
           "page": 82,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:1",
@@ -1960,7 +3168,13 @@
           "label": "例1",
           "text": "圈出下面每盒苹果的 12 。",
           "page": 85,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:2",
@@ -1968,7 +3182,13 @@
           "label": "例2",
           "text": "一箱矿泉水 24瓶，平均分成 3份。",
           "page": 85,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:ex:3",
@@ -1976,7 +3196,13 @@
           "label": "例3",
           "text": "航模小组有 12名学生，其中 13是女生， 32 是男生。男、女生",
           "page": 87,
-          "evidence": "example"
+          "evidence": "example",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:1",
@@ -1984,7 +3210,13 @@
           "label": "试一试",
           "block": "try",
           "page": 75,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:2",
@@ -1992,7 +3224,13 @@
           "label": "做一做",
           "block": "try",
           "page": 75,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:3",
@@ -2000,7 +3238,13 @@
           "label": "做一做",
           "block": "try",
           "page": 76,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:4",
@@ -2008,7 +3252,13 @@
           "label": "做一做",
           "block": "try",
           "page": 78,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:5",
@@ -2016,7 +3266,13 @@
           "label": "练习十五",
           "block": "exercise",
           "page": 78,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:6",
@@ -2024,7 +3280,13 @@
           "label": "做一做",
           "block": "try",
           "page": 81,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:7",
@@ -2032,7 +3294,13 @@
           "label": "做一做",
           "block": "try",
           "page": 82,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:8",
@@ -2040,7 +3308,13 @@
           "label": "练习十六",
           "block": "exercise",
           "page": 83,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:9",
@@ -2048,7 +3322,13 @@
           "label": "试一试",
           "block": "try",
           "page": 85,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:10",
@@ -2056,7 +3336,13 @@
           "label": "做一做",
           "block": "try",
           "page": 86,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:11",
@@ -2064,7 +3350,13 @@
           "label": "做一做",
           "block": "try",
           "page": 87,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:12",
@@ -2072,7 +3364,13 @@
           "label": "练习十七",
           "block": "exercise",
           "page": 88,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:13",
@@ -2080,7 +3378,13 @@
           "label": "整理和复习",
           "block": "review",
           "page": 90,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         },
         {
           "id": "km:math-g3a-u8:pr:14",
@@ -2088,7 +3392,13 @@
           "label": "练习十八",
           "block": "exercise",
           "page": 91,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u8:g1",
+            "mg:math-g3a:u8:g2",
+            "mg:math-g3a:u8:g3",
+            "mg:math-g3a:u8:g4"
+          ]
         }
       ],
       "stats": {
@@ -2109,14 +3419,24 @@
         "printed_start": 92,
         "printed_end": 109
       },
-      "goals": [],
+      "goals": [
+        {
+          "id": "mg:math-g3a:u9:g1",
+          "type": "review",
+          "text": "把混合运算、多位数乘一位数、长度单位、线和角、分数串起来复习。",
+          "from": "单元名「复习与关联」（p92）、p97「练习十九」"
+        }
+      ],
       "points": [
         {
           "id": "km:math-g3a-u9:topic",
           "type": "topic",
           "label": "复习与关联",
           "page": 92,
-          "evidence": "toc"
+          "evidence": "toc",
+          "goals": [
+            "mg:math-g3a:u9:g1"
+          ]
         },
         {
           "id": "km:math-g3a-u9:pr:1",
@@ -2124,7 +3444,10 @@
           "label": "复习与关联",
           "block": "review",
           "page": 92,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u9:g1"
+          ]
         },
         {
           "id": "km:math-g3a-u9:pr:2",
@@ -2132,7 +3455,10 @@
           "label": "练习十九",
           "block": "exercise",
           "page": 97,
-          "evidence": "practice"
+          "evidence": "practice",
+          "goals": [
+            "mg:math-g3a:u9:g1"
+          ]
         }
       ],
       "stats": {

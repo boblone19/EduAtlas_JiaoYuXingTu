@@ -9,14 +9,24 @@
     "printed_start": 49,
     "printed_end": 54
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g2a:u4:g1",
+      "type": "activity",
+      "text": "在「校园小导游」活动里用学过的数学知识介绍校园，练习把话说清楚。",
+      "from": "单元名「校园小导游」（p49–54）、p50「做一做」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g2a-u4:topic",
       "type": "topic",
       "label": "校园小导游",
       "page": 49,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g2a:u4:g1"
+      ]
     },
     {
       "id": "km:math-g2a-u4:pr:1",
@@ -24,7 +34,10 @@
       "label": "做一做",
       "block": "try",
       "page": 50,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g2a:u4:g1"
+      ]
     }
   ],
   "stats": {

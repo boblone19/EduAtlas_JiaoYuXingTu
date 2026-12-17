@@ -9,14 +9,24 @@
     "printed_start": 112,
     "printed_end": 114
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g5b:u10:g1",
+      "type": "concept",
+      "text": "会用天平找次品，知道把物品尽量平均分成 3 份称的次数最少。",
+      "from": "例1（p112）「3 瓶钙片，其中 1 瓶少了 3 片」、例2（p112）「8 个零件里有 1 个次品」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g5b-u10:topic",
       "type": "topic",
       "label": "数学广角——找次品",
       "page": 112,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g5b:u10:g1"
+      ]
     },
     {
       "id": "km:math-g5b-u10:ex:1",
@@ -24,7 +34,10 @@
       "label": "例1",
       "text": "有 3瓶钙片，其中 1瓶少了 3片，看作次品。",
       "page": 112,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5b:u10:g1"
+      ]
     },
     {
       "id": "km:math-g5b-u10:ex:2",
@@ -32,7 +45,10 @@
       "label": "例2",
       "text": "8个零件里有 1个是次品（次品重一些）。假如用天平称，至少称几次",
       "page": 112,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5b:u10:g1"
+      ]
     },
     {
       "id": "km:math-g5b-u10:pr:1",
@@ -40,7 +56,10 @@
       "label": "练习二十七",
       "block": "exercise",
       "page": 114,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5b:u10:g1"
+      ]
     }
   ],
   "stats": {

@@ -9,14 +9,31 @@
     "printed_start": 69,
     "printed_end": 76
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g1b:u6:g1",
+      "type": "skill",
+      "text": "用减法求两个数量相差多少。",
+      "from": "例1（p70）「一班 12 面，二班 9 面」"
+    },
+    {
+      "id": "mg:math-g1b:u6:g2",
+      "type": "skill",
+      "text": "听懂「多几」「少几」的说法，会选择加法或减法。",
+      "from": "例2（p71）「三班比一班多得了 3 面」、例3（p73）"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g1b-u6:topic",
       "type": "topic",
       "label": "数量间的加减关系",
       "page": 69,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g1b:u6:g1",
+        "mg:math-g1b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g1b-u6:ex:1",
@@ -24,7 +41,11 @@
       "label": "例1",
       "text": "一班得了 12面小红旗，二班得了 9面小红旗。一班",
       "page": 70,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g1b:u6:g1",
+        "mg:math-g1b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g1b-u6:ex:2",
@@ -32,7 +53,11 @@
       "label": "例2",
       "text": "（ 1）一班得了 12面小红旗，三班比一班多得了 3面",
       "page": 71,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g1b:u6:g1",
+        "mg:math-g1b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g1b-u6:ex:3",
@@ -40,7 +65,11 @@
       "label": "例3",
       "text": "我参加了 14次 我参加的比",
       "page": 73,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g1b:u6:g1",
+        "mg:math-g1b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g1b-u6:pr:1",
@@ -48,7 +77,11 @@
       "label": "做一做",
       "block": "try",
       "page": 74,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g1b:u6:g1",
+        "mg:math-g1b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g1b-u6:pr:2",
@@ -56,7 +89,11 @@
       "label": "整理和复习",
       "block": "review",
       "page": 75,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g1b:u6:g1",
+        "mg:math-g1b:u6:g2"
+      ]
     },
     {
       "id": "km:math-g1b-u6:pr:3",
@@ -64,7 +101,11 @@
       "label": "练一练",
       "block": "exercise",
       "page": 75,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g1b:u6:g1",
+        "mg:math-g1b:u6:g2"
+      ]
     }
   ],
   "stats": {

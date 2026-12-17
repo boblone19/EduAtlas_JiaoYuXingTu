@@ -9,14 +9,24 @@
     "printed_start": 83,
     "printed_end": 93
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g1b:u8:g1",
+      "type": "review",
+      "text": "把 100 以内数的认识和加减法、图形、数量关系串起来复习。",
+      "from": "单元名「复习与关联」（p83）、p87「练一练」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g1b-u8:topic",
       "type": "topic",
       "label": "复习与关联",
       "page": 83,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g1b:u8:g1"
+      ]
     },
     {
       "id": "km:math-g1b-u8:pr:1",
@@ -24,7 +34,10 @@
       "label": "复习与关联",
       "block": "review",
       "page": 83,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g1b:u8:g1"
+      ]
     },
     {
       "id": "km:math-g1b-u8:pr:2",
@@ -32,7 +45,10 @@
       "label": "练一练",
       "block": "exercise",
       "page": 87,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g1b:u8:g1"
+      ]
     }
   ],
   "stats": {

@@ -39,6 +39,13 @@ def build_book(book: str) -> dict | None:
     if not idx_path.exists():
         return None
     index = read_json(idx_path)
+    drills_path = DERIVED / book / "drills.json"
+    if drills_path.exists():
+        index["drills"] = read_json(drills_path)["units"]
+        index["stats"]["drills"] = sum(len(v["items"]) for v in index["drills"].values())
+    else:
+        index["drills"] = {}
+        index["stats"]["drills"] = 0
     tpl = (SRC / "math.html").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{BOOK_TITLE}}", f"数学 {BOOK_NAME[book]}")
@@ -57,7 +64,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
             cards.append(f'''    <a class="card" href="{book}/index.html">
       <div class="g">{name}</div>
       <div class="n">{stats["units"]} 单元 · {stats["sections"]} 课时</div>
-      <div class="n">{stats["examples"]} 例题 · {stats["goals"]} 条目标</div>
+      <div class="n">{stats["examples"]} 例题 · {stats["goals"]} 条目标 · {stats["drills"]} 道口算</div>
       <span class="tag ok">可浏览</span>
     </a>''')
         else:
@@ -97,7 +104,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
 <body>
 <header>
   <h1>数学 12 册</h1>
-  <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）和「细目」（课时、例题、练习板块）。</p>
+  <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。</p>
   <p><a class="back" href="../index.html">← 全部科目</a> · <a class="back" href="../chn/index.html">语文 12 册</a></p>
 </header>
 <main>
@@ -105,7 +112,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
 {chr(10).join(cards)}
   </div>
 </main>
-<footer>12 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标目前只有一年级上册 16 条手写对齐教材，其余册留空不凑数。</footer>
+<footer>12 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标 12 册 225 条，都写了依据（哪个课时标题、哪道例题）。口算题的算式来自教材正文，答案由程序按算式计算，不是教材印刷的答案。</footer>
 </body>
 </html>
 '''

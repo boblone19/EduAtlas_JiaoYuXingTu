@@ -9,14 +9,38 @@
     "printed_start": 6,
     "printed_end": 19
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g3a:u2:g1",
+      "type": "skill",
+      "text": "会按运算顺序计算含两步的混合运算式题。",
+      "from": "例1（p6）「公交车上原来有 24 人」、例2（p7）「一共有多少盒酸奶」"
+    },
+    {
+      "id": "mg:math-g3a:u2:g2",
+      "type": "skill",
+      "text": "会用小括号改变运算顺序。",
+      "from": "例4（p12）「剪 96 张窗花」、例5（p13）"
+    },
+    {
+      "id": "mg:math-g3a:u2:g3",
+      "type": "skill",
+      "text": "用两步计算解决实际问题。",
+      "from": "例6（p14）「72 颗、56 颗，8 颗穿一条」、例3（p8）"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g3a-u2:topic",
       "type": "topic",
       "label": "混合运算",
       "page": 6,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:ex:1",
@@ -24,7 +48,12 @@
       "label": "例1",
       "text": "公交车上原来有 24人，到站后，下去 13人，上来 18人。现在",
       "page": 6,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:ex:2",
@@ -32,7 +61,12 @@
       "label": "例2",
       "text": "下面一共有多少盒酸奶？",
       "page": 7,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:ex:3",
@@ -40,7 +74,12 @@
       "label": "例3",
       "text": "刘阿姨摘了两篮桃子。一共能装几盒？",
       "page": 8,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:ex:4",
@@ -48,7 +87,12 @@
       "label": "例4",
       "text": "剪纸小组要剪 96张窗花。第一天剪了 14张，第二天剪了",
       "page": 12,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:ex:5",
@@ -56,7 +100,12 @@
       "label": "例5",
       "text": "在劳动课上，小明做了 8朵花，小红做的比小明少 3朵，",
       "page": 13,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:ex:6",
@@ -64,7 +113,12 @@
       "label": "例6",
       "text": "红珠子有 72颗，黄珠子有 56颗， 8颗同色的珠子穿一条",
       "page": 14,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:pr:1",
@@ -72,7 +126,12 @@
       "label": "做一做",
       "block": "try",
       "page": 7,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:pr:2",
@@ -80,7 +139,12 @@
       "label": "做一做",
       "block": "try",
       "page": 7,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:pr:3",
@@ -88,7 +152,12 @@
       "label": "做一做",
       "block": "try",
       "page": 8,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:pr:4",
@@ -96,7 +165,12 @@
       "label": "练习二",
       "block": "exercise",
       "page": 9,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:pr:5",
@@ -104,7 +178,12 @@
       "label": "做一做",
       "block": "try",
       "page": 15,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:pr:6",
@@ -112,7 +191,12 @@
       "label": "练习三",
       "block": "exercise",
       "page": 16,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:pr:7",
@@ -120,7 +204,12 @@
       "label": "整理和复习",
       "block": "review",
       "page": 18,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     },
     {
       "id": "km:math-g3a-u2:pr:8",
@@ -128,7 +217,12 @@
       "label": "练习四",
       "block": "exercise",
       "page": 19,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g3a:u2:g1",
+        "mg:math-g3a:u2:g2",
+        "mg:math-g3a:u2:g3"
+      ]
     }
   ],
   "stats": {

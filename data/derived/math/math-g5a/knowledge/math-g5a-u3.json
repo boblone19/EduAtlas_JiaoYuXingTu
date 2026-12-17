@@ -9,14 +9,31 @@
     "printed_start": 24,
     "printed_end": 38
   },
-  "goals": [],
+  "goals": [
+    {
+      "id": "mg:math-g5a:u3:g1",
+      "type": "skill",
+      "text": "会笔算小数除法，包括除数是小数的除法。",
+      "from": "例1（p24）「4 名同学兑换了 22 元」、例2（p25）「3÷4」、例5（p32）「12.6÷0.28」"
+    },
+    {
+      "id": "mg:math-g5a:u3:g2",
+      "type": "skill",
+      "text": "会求商的近似数，知道什么时候要「进一」或「去尾」。",
+      "from": "例3（p26）「平均每秒跑多少米」、例6（p35）「32 元买了 2.7kg 红小豆」"
+    }
+  ],
   "points": [
     {
       "id": "km:math-g5a-u3:topic",
       "type": "topic",
       "label": "小数除法",
       "page": 24,
-      "evidence": "toc"
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:ex:1",
@@ -24,7 +41,11 @@
       "label": "例1",
       "text": "（1）在回收废旧纸张的环保活动中，第一小组的 4名同学兑换了 22元，",
       "page": 24,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:ex:2",
@@ -32,7 +53,11 @@
       "label": "例2",
       "text": "3÷4=",
       "page": 25,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:ex:3",
@@ -40,7 +65,11 @@
       "label": "例3",
       "text": "王鹏跑 400m用时 75秒，他平均每秒跑多少米？",
       "page": 26,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:ex:4",
@@ -48,7 +77,11 @@
       "label": "例4",
       "text": "奶奶编中国结，编一个要用 0.85m",
       "page": 31,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:ex:5",
@@ -56,7 +89,11 @@
       "label": "例5",
       "text": "12.6÷0.28=",
       "page": 32,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:ex:6",
@@ -64,7 +101,11 @@
       "label": "例6",
       "text": "妈妈用 32元买了一袋 2.7kg的红小豆，",
       "page": 35,
-      "evidence": "example"
+      "evidence": "example",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:pr:1",
@@ -72,7 +113,11 @@
       "label": "做一做",
       "block": "try",
       "page": 25,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:pr:2",
@@ -80,7 +125,11 @@
       "label": "做一做",
       "block": "try",
       "page": 25,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:pr:3",
@@ -88,7 +137,11 @@
       "label": "试一试",
       "block": "try",
       "page": 26,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:pr:4",
@@ -96,7 +149,11 @@
       "label": "做一做",
       "block": "try",
       "page": 27,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:pr:5",
@@ -104,7 +161,11 @@
       "label": "练习五",
       "block": "exercise",
       "page": 28,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:pr:6",
@@ -112,7 +173,11 @@
       "label": "做一做",
       "block": "try",
       "page": 31,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:pr:7",
@@ -120,7 +185,11 @@
       "label": "做一做",
       "block": "try",
       "page": 32,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:pr:8",
@@ -128,7 +197,11 @@
       "label": "练习六",
       "block": "exercise",
       "page": 33,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:pr:9",
@@ -136,7 +209,11 @@
       "label": "做一做",
       "block": "try",
       "page": 35,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:pr:10",
@@ -144,7 +221,11 @@
       "label": "整理和复习",
       "block": "review",
       "page": 36,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     },
     {
       "id": "km:math-g5a-u3:pr:11",
@@ -152,7 +233,11 @@
       "label": "练习七",
       "block": "exercise",
       "page": 37,
-      "evidence": "practice"
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g5a:u3:g1",
+        "mg:math-g5a:u3:g2"
+      ]
     }
   ],
   "stats": {
