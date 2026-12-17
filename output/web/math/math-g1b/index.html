@@ -134,7 +134,7 @@
   .wb-ask{text-align:center;color:var(--dim);font-size:13px;margin-bottom:16px}
   .wb-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
   .wb-opt{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 6px;
-          font:inherit;font-size:18px;cursor:pointer}
+          font:inherit;font-size:21px;letter-spacing:.5px;cursor:pointer}
   .wb-opt:hover:not(:disabled){border-color:var(--brand)}
   .wb-opt.ok{background:#d1fae5;border-color:#6ee7b7;color:#065f46}
   .wb-opt.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
@@ -319,19 +319,20 @@
         return;
       }
       var it = pool[i];
+      var big = typeof opts.bigSubject === "function" ? opts.bigSubject(it) : opts.bigSubject;
       var bar = document.createElement("div");
       bar.className = "wb-bar";
       bar.textContent = "第 " + (i + 1) + " / " + pool.length + " 题　·　答对 " + right;
       host.appendChild(bar);
 
       var q = document.createElement("div");
-      q.className = "wb-q" + (opts.bigSubject ? " big" : "");
+      q.className = "wb-q" + (big ? " big" : "");
       q.textContent = it.prompt;
       host.appendChild(q);
 
       var ask = document.createElement("div");
       ask.className = "wb-ask";
-      ask.textContent = opts.ask || "";
+      ask.textContent = (typeof opts.ask === "function" ? opts.ask(it) : opts.ask) || "";
       host.appendChild(ask);
 
       var box = document.createElement("div");
@@ -363,19 +364,16 @@
   }
 
   /* ---------------- 面板 ---------------- */
-  function openPanel(cfg) {
-    // cfg: {subject, book, ref?, title, ask, makeOptions, jumpHref(item), bigSubject}
-    var items = list({ subject: cfg.subject, book: cfg.book });
+  /* 蒙层 + 标题 + 内容区：按册面板和跨册面板共用这一层壳 */
+  function makeShell(title) {
     var mask = document.createElement("div");
     mask.className = "wb-mask";
-
     var box = document.createElement("div");
     box.className = "wb-box";
-
     var head = document.createElement("div");
     head.className = "wb-head";
     var h = document.createElement("h3");
-    h.textContent = cfg.title;
+    h.textContent = title;
     head.appendChild(h);
     var x = document.createElement("button");
     x.className = "wb-x";
@@ -383,11 +381,9 @@
     x.onclick = close;
     head.appendChild(x);
     box.appendChild(head);
-
     var body = document.createElement("div");
     body.className = "wb-body";
     box.appendChild(body);
-
     mask.appendChild(box);
     document.body.appendChild(mask);
     mask.addEventListener("click", function (e) { if (e.target === mask) close(); });
@@ -398,6 +394,14 @@
       document.removeEventListener("keydown", onEsc);
       if (mask.parentNode) mask.parentNode.removeChild(mask);
     }
+    return { body: body, close: close };
+  }
+
+  function openPanel(cfg) {
+    // cfg: {subject, book, ref?, title, ask, makeOptions, jumpHref(item), bigSubject}
+    var items = list({ subject: cfg.subject, book: cfg.book });
+    var shell = makeShell(cfg.title);
+    var body = shell.body, close = shell.close;
 
     function renderList() {
       items = list({ subject: cfg.subject, book: cfg.book });
@@ -492,6 +496,159 @@
     return { close: close, refresh: renderList };
   }
 
+  /* ---------------- 跨册汇总 ---------------- */
+  /* 门户页没有各科题库，重练只能按答案的形状造干扰项：
+     纯数字 → 加减 1、加减 10；带声调的拼音 → 同音节换声调；还不够就从别的错题答案里借。 */
+  var TONE = (function () {
+    var sets = [["a", "ā", "á", "ǎ", "à"], ["e", "ē", "é", "ě", "è"], ["i", "ī", "í", "ǐ", "ì"],
+                ["o", "ō", "ó", "ǒ", "ò"], ["u", "ū", "ú", "ǔ", "ù"], ["ü", "ǖ", "ǘ", "ǚ", "ǜ"]], m = {};
+    sets.forEach(function (s) {
+      for (var i = 1; i < s.length; i++) m[s[i]] = s;
+    });
+    return m;
+  })();
+
+  function tonesOf(py) {
+    for (var i = 0; i < py.length; i++) {
+      var s = TONE[py[i]];
+      if (s) {
+        return [1, 2, 3, 4].map(function (k) { return py.slice(0, i) + s[k] + py.slice(i + 1); });
+      }
+    }
+    return [];
+  }
+
+  function numOptions(ans) {
+    var v = parseFloat(ans);
+    if (!isFinite(v)) return [];
+    var d = (String(ans).split(".")[1] || "").length, out = [];
+    [v + 1, v - 1, v + 10, v - 10].forEach(function (c) {
+      var s = c.toFixed(d);
+      if (c > 0 && s !== ans && out.indexOf(s) < 0) out.push(s);
+    });
+    return out.slice(0, 3);
+  }
+
+  function defaultOptions(it) {
+    var ans = String(it.answer);
+    var opts = /^-?\d+(\.\d+)?$/.test(ans) ? numOptions(ans) : tonesOf(ans);
+    if (opts.length < 3) {
+      list({}).forEach(function (r) {
+        var a = String(r.answer);
+        if (a !== ans && opts.indexOf(a) < 0 && opts.length < 3) opts.push(a);
+      });
+    }
+    return [ans].concat(opts.slice(0, 3));
+  }
+
+  function openAll(cfg) {
+    cfg = cfg || {};
+    var name = cfg.bookName || function (s, b) { return b; };
+    var shell = makeShell(cfg.title || "错题本 · 全部册次");
+    var body = shell.body;
+    var items = [];
+
+    function renderList() {
+      items = list({});
+      body.innerHTML = "";
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.className = "wb-empty";
+        empty.textContent = "还没有错题。去任意一册做几道（认字辨调、算一算），做错的会自动记到这里。";
+        body.appendChild(empty);
+        return;
+      }
+
+      // 先按「册」数一遍，给家长一个总览
+      var order = [], by = {};
+      items.forEach(function (r) {
+        var k = r.subject + "|" + r.book;
+        if (!by[k]) { by[k] = 0; order.push(k); }
+        by[k]++;
+      });
+      var tip = document.createElement("div");
+      tip.className = "wb-tip";
+      tip.textContent = "共 " + items.length + " 道，分散在 " + order.length + " 册：" +
+        order.map(function (k) {
+          var q = k.split("|");
+          return name(q[0], q[1]) + " " + by[k] + " 道";
+        }).join(" · ");
+      body.appendChild(tip);
+
+      var table = document.createElement("div");
+      table.className = "wb-list";
+      items.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "wb-row";
+        var main = document.createElement("div");
+        main.className = "wb-main";
+        var tag = document.createElement("span");
+        tag.className = "wb-tag";
+        tag.textContent = name(r.subject, r.book);
+        var p = document.createElement("b");
+        p.textContent = r.prompt;
+        var ans = document.createElement("span");
+        ans.className = "wb-ans";
+        ans.textContent = r.answer;
+        var meta = document.createElement("span");
+        meta.className = "wb-meta";
+        meta.textContent = (r.page ? "p" + r.page + " · " : "") + relTime(r.ts);
+        main.appendChild(tag); main.appendChild(p); main.appendChild(ans); main.appendChild(meta);
+        row.appendChild(main);
+
+        var right = document.createElement("div");
+        right.className = "wb-right";
+        var n = document.createElement("span");
+        n.className = "wb-n";
+        n.textContent = "×" + (r.n || 1);
+        right.appendChild(n);
+        if (cfg.jumpHref) {
+          var go = document.createElement("a");
+          go.className = "wb-go";
+          go.href = cfg.jumpHref(r);
+          go.textContent = "去看看";
+          right.appendChild(go);
+        }
+        row.appendChild(right);
+        table.appendChild(row);
+      });
+      body.appendChild(table);
+
+      var acts = document.createElement("div");
+      acts.className = "wb-acts";
+      var rp = document.createElement("button");
+      rp.className = "wb-btn";
+      rp.textContent = "混着重练 " + Math.min(8, items.length) + " 道";
+      rp.onclick = function () {
+        body.innerHTML = "";
+        replay(items, {
+          host: body,
+          ask: function (x) { return x.subject === "chn" ? "这个字念什么？" : "这道题等于多少？"; },
+          makeOptions: cfg.makeOptions || defaultOptions,
+          bigSubject: function (x) { return x.subject === "chn"; },
+          onBack: renderList
+        });
+      };
+      acts.appendChild(rp);
+
+      var cl = document.createElement("button");
+      cl.className = "wb-btn ghost";
+      cl.textContent = "清空全部错题";
+      cl.onclick = function () {
+        if (window.confirm("清空所有册次的错题（" + items.length + " 道），清空后无法恢复，确定吗？")) {
+          clear({});
+          renderList();
+          if (cfg.onChange) cfg.onChange();
+        }
+      };
+      acts.appendChild(cl);
+      body.appendChild(acts);
+    }
+
+    renderList();
+    return { close: shell.close, refresh: renderList };
+  }
+
   function badgeHost(host, filter) {
     var b = document.createElement("button");
     b.className = "wb-badge";
@@ -508,7 +665,8 @@
 
   window.WrongBook = {
     add: add, list: list, count: count, clear: clear,
-    openPanel: openPanel, badge: badgeHost, replay: replay, available: available
+    openPanel: openPanel, openAll: openAll, badge: badgeHost,
+    replay: replay, defaultOptions: defaultOptions, available: available
   };
 })();
 </script>
@@ -628,154 +786,6 @@ function renderPanel(uid){
   p.appendChild(el('div','src-line',
     '对应教材：第 ' + u.pages.printed_start + '–' + u.pages.printed_end +
     ' 页（教材印刷页码，可翻书逐条核对）'));
-}
-
-/* 摆一摆：长方体展开图。点一条棱剪开（再点接上），剪够 7 条、6 个面还连成一片才展得平。
-   器材是 interactive-teaching 的 boxNet（web/vendor/boxnet.js，只给带 net 数据的单元注入）；
-   尺寸和页码来自 data/knowledge/<book>/unit_net.json，默认对齐教材那张展开图。 */
-function renderNet(u, box){
-  var net = u.net, SZ = net.size || [5, 4, 3];
-  var st = u._net = u._net || {cut: [], t: 0};      // 切页签回来不丢进度
-
-  var wrap = el('div','net-wrap'), board = el('div','net-board');
-  var svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox', '0 0 520 470');   // 有 viewBox 才能窄屏等比缩，不被裁
-  svg.setAttribute('width', 520);
-  svg.setAttribute('height', 470);
-  svg.style.width = '100%';
-  svg.style.maxWidth = '520px';
-  board.appendChild(svg);
-  var side = el('div','net-side');
-  wrap.appendChild(board); wrap.appendChild(side);
-  box.appendChild(wrap);
-
-  var card = el('div','net-card');
-  var sCut = el('div','net-stat'), sKeep = el('div','net-stat'), sPiece = el('div','net-stat');
-  [['已剪开的棱', sCut], ['还连着的棱', sKeep], ['连成几片', sPiece]].forEach(function(p){
-    p[1].appendChild(el('span', null, p[0]));
-    p[1].appendChild(el('b'));
-    card.appendChild(p[1]);
-  });
-  var msg = el('div','net-msg warn');
-  card.appendChild(msg);
-
-  var ctrl = el('div','net-card');
-  var row = el('div','net-row', '展开进度 ');
-  var pct = el('b', null, '0%');
-  row.appendChild(pct);
-  var range = el('input','net-range');
-  range.type = 'range'; range.min = 0; range.max = 100; range.value = 0;
-  var btns = el('div','net-btns');
-  var bOpen = el('button','net-btn primary','展开');
-  var bReset = el('button','net-btn','重置');
-  var bAns = el('button','net-btn','看标准剪法');
-  btns.appendChild(bOpen); btns.appendChild(bReset); btns.appendChild(bAns);
-  ctrl.appendChild(row); ctrl.appendChild(range); ctrl.appendChild(btns);
-
-  var faceCard = el('div','net-card net-faces');
-  side.appendChild(card); side.appendChild(ctrl); side.appendChild(faceCard);
-
-  var EDGES = NET_EDGES.map(function(e){ return e[0] + e[1]; });
-  var GOOD = (function(){                            // 792 种「剪 7 条」里挑第一种能展成一片的
-    for(var m = 0; m < 4096; m++){
-      var n = 0, cut = [];
-      for(var i = 0; i < 12; i++) if(m & (1 << i)){ n++; cut.push(EDGES[i]); }
-      if(n !== 7) continue;
-      if(boxNetModel(cut).ok) return cut;
-    }
-    return [];
-  })();
-
-  var AREA = [['上',SZ[0],SZ[1]], ['下',SZ[0],SZ[1]], ['前',SZ[0],SZ[2]],
-              ['后',SZ[0],SZ[2]], ['左',SZ[1],SZ[2]], ['右',SZ[1],SZ[2]]];
-  var SUM = 2 * (SZ[0]*SZ[1] + SZ[0]*SZ[2] + SZ[1]*SZ[2]);
-
-  function draw(){
-    while(svg.firstChild) svg.removeChild(svg.firstChild);
-    var r = boxNet(svg, 260, 205, {size: SZ, unit: net.unit || 23, cut: st.cut, t: st.t, names: true});
-    paint(r);
-    return r;
-  }
-
-  function paint(r){
-    sCut.lastChild.textContent = st.cut.length + ' 条';
-    sKeep.lastChild.textContent = r.uncut + ' 条';
-    sPiece.lastChild.textContent = r.pieces + ' 片';
-    msg.className = 'net-msg';
-    if(!st.cut.length){
-      msg.className += ' warn';
-      msg.textContent = '还没动剪刀。点一条棱试试——12 条里要剪开 7 条。';
-    } else if(r.ok){
-      msg.className += ' ok';
-      msg.textContent = '剪对了：6 个面还连成一片，可以展平。';
-    } else if(r.pieces > 1){
-      msg.className += ' bad';
-      msg.textContent = '散成 ' + r.pieces + ' 片了，盒子会有面掉下来。接上几条棱再试。';
-    } else {
-      msg.className += ' warn';
-      msg.textContent = '还连着 ' + r.uncut + ' 条棱，多于 5 条，展不平。再剪开 ' + (r.uncut - 5) + ' 条。';
-    }
-    range.value = Math.round(st.t * 100);
-    pct.textContent = Math.round(st.t * 100) + '%';
-    bOpen.disabled = !r.ok;
-    faceCard.innerHTML = '';
-    if(st.t > 0.02){
-      AREA.forEach(function(a){
-        faceCard.appendChild(el('div', null, a[0] + '面 · ' + a[1] + ' × ' + a[2] + ' = ' + a[1]*a[2]));
-      });
-      var s = el('div','sum');
-      s.appendChild(document.createTextNode('6 个面加起来 '));
-      s.appendChild(el('b', null, String(SUM)));
-      s.appendChild(document.createTextNode(' 平方单位'));
-      faceCard.appendChild(s);
-    } else {
-      faceCard.appendChild(el('div','net-tip','展开后这里会列出 6 个面的面积，并加起来。'));
-    }
-  }
-
-  function toggleEdge(name){
-    var i = st.cut.indexOf(name);
-    if(i >= 0) st.cut.splice(i, 1); else st.cut.push(name);
-    if(!boxNetModel(st.cut).ok && st.t > 0) st.t = 0;
-    draw();
-  }
-
-  svg.addEventListener('click', function(e){
-    var n = e.target;
-    while(n && n !== svg){
-      if(n.getAttribute && n.getAttribute('data-edge')){ toggleEdge(n.getAttribute('data-edge')); return; }
-      n = n.parentNode;
-    }
-  });
-
-  range.oninput = function(){
-    if(!boxNetModel(st.cut).ok){ range.value = Math.round(st.t * 100); return; }
-    st.t = Number(range.value) / 100;
-    draw();
-  };
-
-  bOpen.onclick = function(){
-    if(!boxNetModel(st.cut).ok) return;
-    var from = st.t, t0 = null, DUR = 420, stop = false;
-    function step(now){
-      if(stop) return;                               // 兜底已推到 1，晚到的帧不许改回去
-      if(t0 === null) t0 = now;
-      var k = Math.max(0, Math.min(1, (now - t0) / DUR));
-      st.t = from + (1 - from) * k;
-      draw();
-      if(k < 1 && !stop) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-    setTimeout(function(){ stop = true; if(st.t < 1){ st.t = 1; draw(); } }, DUR + 120);
-  };
-
-  bReset.onclick = function(){ st.cut = []; st.t = 0; draw(); };
-  bAns.onclick = function(){ st.cut = GOOD.slice(); st.t = 0; draw(); };
-
-  draw();
-  box.appendChild(el('div','net-tip',
-    '教材 p' + (net.page || '?') + ' 那张展开图就是这种剪法。点棱剪开、再点接上；'
-    + '灰虚线是背后看不见的棱，橙线是剪开的。想不出来时再点「看标准剪法」。'));
 }
 
 /* 算一算：题面来自教材里印全的算式（a op b = c，c 已用程序核对过），

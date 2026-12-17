@@ -32,6 +32,15 @@ BOOK_NAME = {
 }
 BOOKS = list(BOOK_NAME)
 
+MATH_BOOK_NAME = {
+    "math-g1a": ("一年级", "上册"), "math-g1b": ("一年级", "下册"),
+    "math-g2a": ("二年级", "上册"), "math-g2b": ("二年级", "下册"),
+    "math-g3a": ("三年级", "上册"), "math-g3b": ("三年级", "下册"),
+    "math-g4a": ("四年级", "上册"), "math-g4b": ("四年级", "下册"),
+    "math-g5a": ("五年级", "上册"), "math-g5b": ("五年级", "下册"),
+    "math-g6a": ("六年级", "上册"), "math-g6b": ("六年级", "下册"),
+}
+
 EXTRA_CSS = """
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 8px; }
 .book {
@@ -47,6 +56,9 @@ EXTRA_CSS = """
 .book .flag { display: inline-block; margin-top: 12px; font-size: 12px; color: #a8763a;
   background: #fdf3e4; border: 1px solid #f0dcc0; border-radius: 999px; padding: 3px 10px; }
 .section-title { margin: 34px 0 10px; font-size: 16px; color: var(--muted); letter-spacing: 2px; }
+.wb-tag { font-size: 11.5px; color: var(--muted); background: var(--paper-2); border: 1px solid var(--line);
+  border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.hero .wb-slot { margin-top: 14px; }
 """
 
 
@@ -158,6 +170,7 @@ body {{ background: #faf8f5; }}
       <div class="stat"><b>24</b><span>册</span></div>
       <div class="stat"><b>{total_points + ms['points']}</b><span>知识点</span></div>
     </div>
+    <div id="wb-slot" class="wb-slot"></div>
   </div>
   <div class="section-title">选一个科目</div>
   <div class="shelf">
@@ -194,9 +207,45 @@ body {{ background: #faf8f5; }}
     </a>
   </div>
 </div>
+<!--WB_JS-->
+<!--WB_INIT-->
 </body>
 </html>
 """
+    wb_js = (TPL / "wrongbook.js").read_text(encoding="utf-8")
+    book_map = {
+        "chn": {k: g + t for k, (g, t) in BOOK_NAME.items()},
+        "math": {k: g + t for k, (g, t) in MATH_BOOK_NAME.items()},
+    }
+    wb_init = """<script>
+(function () {
+  var BOOKS = __BOOKS__, SUBJ = { chn: '语文', math: '数学' };
+  function bookName(s, b) { return (SUBJ[s] || s) + ' · ' + ((BOOKS[s] || {})[b] || b); }
+  function jumpHref(r) {
+    if (r.subject === 'math')
+      return 'math/' + r.book + '/index.html?u=' + encodeURIComponent(r.ref || '') + '&tab=drill';
+    return 'chn/' + r.book + '/lesson.html?l=' + encodeURIComponent(r.ref || '') + '&tab=game';
+  }
+  function open() {
+    WrongBook.openAll({ bookName: bookName, jumpHref: jumpHref, onChange: paint });
+  }
+  function paint() {
+    var slot = document.getElementById('wb-slot');
+    if (!slot) return;
+    var n = WrongBook.count({});
+    slot.innerHTML = '';
+    var b = document.createElement('button');
+    b.className = 'wb-badge' + (n ? ' on' : '');
+    b.textContent = '错题本 ' + n + ' 道';
+    b.onclick = open;
+    slot.appendChild(b);
+  }
+  paint();
+  window.__wbPaint = paint;      // 给自测脚本用：塞完假数据可以重画徽标
+})();
+</script>""".replace("__BOOKS__", json.dumps(book_map, ensure_ascii=False))
+    portal = (portal.replace("<!--WB_JS-->", "<script>\n" + wb_js + "\n</script>")
+                    .replace("<!--WB_INIT-->", wb_init))
     (OUT / "index.html").write_text(portal, encoding="utf-8")
     print(f"-> output/web/index.html（科目门户）  {(OUT / 'index.html').stat().st_size / 1024:.0f} KB")
 

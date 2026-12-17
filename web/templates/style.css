@@ -533,7 +533,8 @@ svg.map .edge { fill: none; stroke-width: 2; opacity: 0.55; }
 .wb-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
 .wb-opt {
   border: 1.5px solid var(--line); background: #fff;
-  border-radius: 12px; padding: 12px 6px; font-size: 17px;
+  border-radius: 12px; padding: 12px 6px;
+  font-size: 21px; letter-spacing: 0.5px;      /* 拼音只差声调符号，字号小了分不出来 */
 }
 .wb-opt:hover:not(:disabled) { border-color: var(--sun); }
 .wb-opt.ok { background: #e8f6f0; border-color: var(--grass); color: #2f6f5b; }

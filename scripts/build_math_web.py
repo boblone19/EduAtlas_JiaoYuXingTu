@@ -76,7 +76,9 @@ def build_book(book: str) -> dict | None:
 
     # 器材：只有挂了数据的册才内联对应器材（boxNet 11 KB / spinner 4 KB），其余册这几处留空
     has_net = apply_net(book, index) > 0
-    js_net = (VENDOR / "boxnet.js").read_text(encoding="utf-8") if has_net else ""
+    # 器材 + 视图代码一起才完整：视图依赖 boxNet()，所以两段拼在一个 script 里
+    js_net = ((VENDOR / "boxnet.js").read_text(encoding="utf-8") + "\n"
+              + (TPL / "net_view.js").read_text(encoding="utf-8")) if has_net else ""
     css_net = (VENDOR / "boxnet.css").read_text(encoding="utf-8") if has_net else ""
     has_spin = apply_spin(book, index) > 0
     # 器材 + 视图代码一起才完整：视图依赖 spinner()，所以两段拼在一个 script 里
