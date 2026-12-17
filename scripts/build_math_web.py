@@ -47,8 +47,10 @@ def build_book(book: str) -> dict | None:
         index["drills"] = {}
         index["stats"]["drills"] = 0
     tpl = (TPL / "math.html").read_text(encoding="utf-8")
+    common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{BOOK_TITLE}}", f"数学 {BOOK_NAME[book]}")
+            .replace("{{JS_COMMON}}", common)
             .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -104,7 +106,8 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
 <body>
 <header>
   <h1>数学 12 册</h1>
-  <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。</p>
+  <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。
+     · <a href="../search.html" style="color:#fff;text-decoration:underline">搜一搜 24 册</a></p>
   <p><a class="back" href="../index.html">← 全部科目</a> · <a class="back" href="../chn/index.html">语文 12 册</a></p>
 </header>
 <main>

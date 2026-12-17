@@ -117,7 +117,7 @@ def main() -> None:
       <div class="stat"><b>{total_points}</b><span>知识点</span></div>
     </div>
   </div>
-  <div class="section-title"><a href="../index.html">← 全部科目</a></div>
+  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 24 册</a></div>
   <div class="section-title">选一册开始</div>
   <div class="shelf">
 {cards}
@@ -181,6 +181,16 @@ body {{ background: #faf8f5; }}
         <span><b>{ms['drills']}</b>道口算</span>
       </div>
       <div class="flag">12 册单元目标全部写完，每单元都能玩「想一想」和「算一算」</div>
+    </a>
+    <a class="book" href="search.html" style="grid-column: 1 / -1">
+      <h2>搜一搜 <em>24 册一起找</em></h2>
+      <div class="meta">生字 · 词语 · 课题 · 单元 · 例题 · 单元目标，一个框找全</div>
+      <div class="nums">
+        <span><b>{total_lessons}</b>课</span>
+        <span><b>{ms['units']}</b>单元</span>
+        <span>找到就点进去</span>
+      </div>
+      <div class="flag">不用一册册点开翻了</div>
     </a>
   </div>
 </div>

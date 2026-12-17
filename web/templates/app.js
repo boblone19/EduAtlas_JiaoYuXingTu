@@ -65,6 +65,67 @@
     return [];
   }
 
+  /* ============================ 错题本 ============================ */
+  var _pyPool = null;
+  var _paintBadge = null;
+
+  function pinyinPool() {
+    if (_pyPool) return _pyPool;
+    var set = {};
+    Object.keys(D.lessons || {}).forEach(function (k) {
+      (((D.lessons[k] || {}).knowledge || {}).points || []).forEach(function (p) {
+        if (p.pinyin) set[p.pinyin] = 1;
+      });
+    });
+    _pyPool = Object.keys(set);
+    return _pyPool;
+  }
+
+  /* 重练时的四个选项：同音节的另三个声调为主，不够再从整册读音里取 */
+  function makeCharOptions(item) {
+    var opts = otherTones(item.answer);
+    if (opts.length < 3) {
+      shuffle(pinyinPool()).some(function (py) {
+        if (py !== item.answer && opts.indexOf(py) < 0) opts.push(py);
+        return opts.length >= 3;
+      });
+    }
+    return shuffle([item.answer].concat(opts.slice(0, 3)));
+  }
+
+  function openWrongBook() {
+    if (!window.WrongBook) return;
+    WrongBook.openPanel({
+      subject: "chn",
+      book: D.bookId,
+      title: "错题本 · " + (D.bookName || ""),
+      ask: "这个字念什么？",
+      makeOptions: makeCharOptions,
+      bigSubject: true,
+      jumpHref: function (r) {
+        return "lesson.html?l=" + encodeURIComponent(r.ref) + "&tab=game";
+      }
+    });
+  }
+
+  function mountWrongBook() {
+    var slot = document.getElementById("wb-slot");
+    if (!slot || !window.WrongBook) return;
+    _paintBadge = WrongBook.badge(slot, {
+      subject: "chn", book: D.bookId, onClick: openWrongBook
+    }).paint;
+  }
+
+  function noteWrong(q, mine, content) {
+    if (!window.WrongBook) return;
+    WrongBook.add({
+      subject: "chn", book: D.bookId, ref: content.lesson_id || "",
+      kind: q.kind, prompt: q.prompt, answer: q.answer, mine: mine,
+      page: (content.source_pages || {}).printed_start || null
+    });
+    if (_paintBadge) _paintBadge();
+  }
+
   /* ============================ 首页 ============================ */
   function renderIndex() {
     var stats = D.stats || {};
@@ -284,6 +345,7 @@
           } else {
             state.streak = 0;
             state.wrong.push({ q: q.prompt, answer: q.answer, mine: o });
+            noteWrong(q, o, content);
           }
           paintBar();
           setTimeout(function () { state.i++; next(); }, right ? 620 : 1100);
@@ -674,6 +736,7 @@
   /* ============================ 启动 ============================ */
   document.addEventListener("DOMContentLoaded", function () {
     var page = document.body.dataset.page;
+    mountWrongBook();
     if (page === "index") renderIndex();
     if (page === "lesson") setupLesson();
   });

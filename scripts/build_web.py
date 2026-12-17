@@ -67,7 +67,8 @@ def main() -> None:
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     css = read(TPL / "style.css")
-    js = read(TPL / "app.js")
+    # 错题本模块两个科目共用，先内联它，再内联语文自己的交互
+    js = read(TPL / "wrongbook.js") + "\n" + read(TPL / "app.js")
     out_dir.mkdir(parents=True, exist_ok=True)
     short = BOOK_NAME.get(book, book).replace("语文 ", "")
 

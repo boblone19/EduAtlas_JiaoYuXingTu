@@ -94,6 +94,52 @@
   .quiz .tagline b{color:var(--brand)}
   footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
   a{color:var(--brand)}
+  .src-line{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);
+            color:var(--dim);font-size:12px}
+
+  /* ---------- 错题本（本页不带语文那份 CSS，这里给一套蓝色系的） ---------- */
+  .wb-slot{display:flex;gap:8px;margin-top:12px}
+  .wb-badge{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;
+            font:inherit;font-size:13.5px;padding:6px 14px;border-radius:999px;cursor:pointer}
+  .wb-badge.on{background:#fff;color:var(--brand);border-color:#fff;font-weight:600}
+  .wb-mask{position:fixed;inset:0;z-index:60;background:rgba(31,35,40,.45);
+           display:flex;align-items:center;justify-content:center;padding:20px}
+  .wb-box{background:#fff;border-radius:14px;width:min(620px,100%);max-height:86vh;
+          display:flex;flex-direction:column;box-shadow:0 18px 48px rgba(0,0,0,.25)}
+  .wb-head{display:flex;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}
+  .wb-head h3{margin:0;font-size:16px}
+  .wb-x{margin-left:auto;border:0;background:#f3f4f6;width:30px;height:30px;border-radius:50%;
+        color:var(--dim);font-size:18px;line-height:1;cursor:pointer}
+  .wb-body{padding:15px 20px 20px;overflow:auto}
+  .wb-tip{font-size:12.5px;color:var(--dim);margin-bottom:10px}
+  .wb-list{display:flex;flex-direction:column;gap:8px}
+  .wb-row{display:flex;align-items:center;gap:10px;background:#f9fafb;border:1px solid var(--line);
+          border-radius:10px;padding:9px 12px}
+  .wb-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
+  .wb-main b{font-size:16px}
+  .wb-ans{color:#047857;font-size:14px}
+  .wb-mine{color:#b91c1c;font-size:12.5px;text-decoration:line-through}
+  .wb-meta{color:var(--dim);font-size:11.5px}
+  .wb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .wb-n{font-size:12px;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:2px 8px}
+  .wb-go{font-size:12px;color:var(--brand);white-space:nowrap}
+  .wb-acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .wb-btn{border:0;background:var(--brand);color:#fff;font:inherit;font-size:14px;
+          padding:9px 18px;border-radius:999px;cursor:pointer}
+  .wb-btn.ghost{background:transparent;color:var(--dim);border:1px solid var(--line)}
+  .wb-empty{color:var(--dim);font-size:13.5px;line-height:1.8;padding:16px 4px}
+  .wb-bar{font-size:12.5px;color:var(--dim);margin-bottom:8px}
+  .wb-q{font-size:40px;text-align:center;margin:8px 0 2px;letter-spacing:1px}
+  .wb-q.big{font-size:46px}
+  .wb-ask{text-align:center;color:var(--dim);font-size:13px;margin-bottom:16px}
+  .wb-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+  .wb-opt{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 6px;
+          font:inherit;font-size:18px;cursor:pointer}
+  .wb-opt:hover:not(:disabled){border-color:var(--brand)}
+  .wb-opt.ok{background:#d1fae5;border-color:#6ee7b7;color:#065f46}
+  .wb-opt.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+  .wb-opt:disabled{cursor:default}
+  .wb-done{text-align:center;font-size:15px;padding:12px 0}
 </style>
 </head>
 <body>
@@ -101,6 +147,7 @@
   <h1>数学 四年级上册</h1>
   <p>数学 · 单元导航：每一单元先看「要学什么」，再看教材把它拆成哪几个课时、哪几道例题。</p>
   <div class="stats" id="stats"></div>
+  <div id="wb-slot" class="wb-slot"></div>
 </header>
 <main>
   <div class="layout">
@@ -112,6 +159,326 @@
   数据来自教材抽取：单元、课时、例题、练习板块的页码都是教材印刷页码，可逐条翻书核对。
   本页不联网、不需要服务器，双击即可打开。
 </footer>
+<script>/* 错题本 · 语文和数学共用（纯本地，localStorage；file:// 下可用，同一台机器的所有页面共享）
+   存储形状：{ "<科目>|<册>|<课或单元>|<类型>|<题面>": {subject,book,ref,kind,prompt,answer,mine,page,n,ts} }
+   同一道题反复错只累加次数，不重复占位。隐私模式或存储被禁时降级成内存（本次会话有效）。 */
+(function () {
+  "use strict";
+
+  var KEY = "es.wrong.v1";
+  var LIMIT = 300;                 // 总量上限，超了淘汰最久没碰的
+  var mem = {};                    // 降级用
+  var ok = null;
+
+  function available() {
+    if (ok !== null) return ok;
+    try {
+      localStorage.setItem("__es_probe", "1");
+      localStorage.removeItem("__es_probe");
+      ok = true;
+    } catch (e) { ok = false; }
+    return ok;
+  }
+
+  function readAll() {
+    if (!available()) return mem;
+    try {
+      var raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+
+  function writeAll(obj) {
+    if (!available()) { mem = obj; return; }
+    try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) { mem = obj; }
+  }
+
+  function keyOf(r) {
+    return [r.subject, r.book, r.ref || "", r.kind || "", r.prompt].join("|");
+  }
+
+  function add(rec) {
+    if (!rec || !rec.prompt) return;
+    var all = readAll(), k = keyOf(rec), now = Date.now();
+    if (all[k]) {
+      all[k].n = (all[k].n || 1) + 1;
+      all[k].ts = now;
+      if (rec.mine) all[k].mine = rec.mine;
+    } else {
+      all[k] = {
+        subject: rec.subject, book: rec.book, ref: rec.ref || "", kind: rec.kind || "",
+        prompt: rec.prompt, answer: rec.answer, mine: rec.mine || "",
+        page: rec.page || null, n: 1, ts: now
+      };
+    }
+    var keys = Object.keys(all);
+    if (keys.length > LIMIT) {
+      keys.sort(function (a, b) { return all[a].ts - all[b].ts; });
+      keys.slice(0, keys.length - LIMIT).forEach(function (k2) { delete all[k2]; });
+    }
+    writeAll(all);
+  }
+
+  function list(filter) {
+    filter = filter || {};
+    var all = readAll();
+    return Object.keys(all).map(function (k) { return all[k]; })
+      .filter(function (r) {
+        if (filter.subject && r.subject !== filter.subject) return false;
+        if (filter.book && r.book !== filter.book) return false;
+        if (filter.ref && r.ref !== filter.ref) return false;
+        return true;
+      })
+      .sort(function (a, b) { return b.ts - a.ts; });
+  }
+
+  function count(filter) { return list(filter).length; }
+
+  function clear(filter) {
+    if (!filter || !Object.keys(filter).length) { writeAll({}); return; }
+    var all = readAll();
+    list(filter).forEach(function (r) { delete all[keyOf(r)]; });
+    writeAll(all);
+  }
+
+  function relTime(ts) {
+    var d = Math.floor((Date.now() - ts) / 1000);
+    if (d < 60) return "刚刚";
+    if (d < 3600) return Math.floor(d / 60) + " 分钟前";
+    if (d < 86400) return Math.floor(d / 3600) + " 小时前";
+    if (d < 86400 * 30) return Math.floor(d / 86400) + " 天前";
+    var t = new Date(ts);
+    return (t.getMonth() + 1) + " 月 " + t.getDate() + " 日";
+  }
+
+  /* ---------------- 四选一重练引擎（两个科目共用） ---------------- */
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function replay(items, opts) {
+    var host = opts.host;
+    var pool = shuffle(items).slice(0, 8);
+    var i = 0, right = 0;
+    host.innerHTML = "";
+
+    function step() {
+      host.innerHTML = "";
+      if (i >= pool.length) {
+        var box = document.createElement("div");
+        box.className = "wb-done";
+        box.textContent = "重练结束：答对 " + right + " / " + pool.length + " 题";
+        host.appendChild(box);
+        var again = document.createElement("button");
+        again.className = "wb-btn";
+        again.textContent = "再来一遍";
+        again.onclick = function () { i = 0; right = 0; pool = shuffle(items).slice(0, 8); step(); };
+        host.appendChild(again);
+        var back = document.createElement("button");
+        back.className = "wb-btn ghost";
+        back.textContent = "回到错题清单";
+        back.onclick = function () { opts.onBack(); };
+        host.appendChild(back);
+        return;
+      }
+      var it = pool[i];
+      var bar = document.createElement("div");
+      bar.className = "wb-bar";
+      bar.textContent = "第 " + (i + 1) + " / " + pool.length + " 题　·　答对 " + right;
+      host.appendChild(bar);
+
+      var q = document.createElement("div");
+      q.className = "wb-q" + (opts.bigSubject ? " big" : "");
+      q.textContent = it.prompt;
+      host.appendChild(q);
+
+      var ask = document.createElement("div");
+      ask.className = "wb-ask";
+      ask.textContent = opts.ask || "";
+      host.appendChild(ask);
+
+      var box = document.createElement("div");
+      box.className = "wb-opts";
+      var locked = false;
+      shuffle(opts.makeOptions(it)).forEach(function (o) {
+        var b = document.createElement("button");
+        b.className = "wb-opt";
+        b.textContent = o;
+        b.onclick = function () {
+          if (locked) return;
+          locked = true;
+          var good = o === String(it.answer);
+          b.classList.add(good ? "ok" : "bad");
+          Array.prototype.forEach.call(box.children, function (x) {
+            x.disabled = true;
+            if (x.textContent === String(it.answer)) x.classList.add("ok");
+          });
+          if (good) right++;
+          else add({ subject: it.subject, book: it.book, ref: it.ref, kind: it.kind, prompt: it.prompt, answer: it.answer, mine: o, page: it.page });
+          i++;
+          setTimeout(step, good ? 520 : 1100);
+        };
+        box.appendChild(b);
+      });
+      host.appendChild(box);
+    }
+    step();
+  }
+
+  /* ---------------- 面板 ---------------- */
+  function openPanel(cfg) {
+    // cfg: {subject, book, ref?, title, ask, makeOptions, jumpHref(item), bigSubject}
+    var items = list({ subject: cfg.subject, book: cfg.book });
+    var mask = document.createElement("div");
+    mask.className = "wb-mask";
+
+    var box = document.createElement("div");
+    box.className = "wb-box";
+
+    var head = document.createElement("div");
+    head.className = "wb-head";
+    var h = document.createElement("h3");
+    h.textContent = cfg.title;
+    head.appendChild(h);
+    var x = document.createElement("button");
+    x.className = "wb-x";
+    x.textContent = "×";
+    x.onclick = close;
+    head.appendChild(x);
+    box.appendChild(head);
+
+    var body = document.createElement("div");
+    body.className = "wb-body";
+    box.appendChild(body);
+
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    mask.addEventListener("click", function (e) { if (e.target === mask) close(); });
+    document.addEventListener("keydown", onEsc);
+
+    function onEsc(e) { if (e.key === "Escape") close(); }
+    function close() {
+      document.removeEventListener("keydown", onEsc);
+      if (mask.parentNode) mask.parentNode.removeChild(mask);
+    }
+
+    function renderList() {
+      items = list({ subject: cfg.subject, book: cfg.book });
+      body.innerHTML = "";
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.className = "wb-empty";
+        empty.textContent = cfg.emptyText || "这里还没有错题。做错的题会自动记到这里，下次打开还在。";
+        body.appendChild(empty);
+        return;
+      }
+      var tip = document.createElement("div");
+      tip.className = "wb-tip";
+      tip.textContent = "共 " + items.length + " 道（同一道题反复错只算一条，右侧是错的次数）";
+      body.appendChild(tip);
+
+      var table = document.createElement("div");
+      table.className = "wb-list";
+      items.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "wb-row";
+
+        var main = document.createElement("div");
+        main.className = "wb-main";
+        var p = document.createElement("b");
+        p.textContent = r.prompt;
+        main.appendChild(p);
+        var ans = document.createElement("span");
+        ans.className = "wb-ans";
+        ans.textContent = r.answer;
+        main.appendChild(ans);
+        if (r.mine && r.mine !== r.answer) {
+          var mine = document.createElement("span");
+          mine.className = "wb-mine";
+          mine.textContent = "你选过 " + r.mine;
+          main.appendChild(mine);
+        }
+        var meta = document.createElement("span");
+        meta.className = "wb-meta";
+        meta.textContent = (r.page ? "教材 p" + r.page + " · " : "") + relTime(r.ts);
+        main.appendChild(meta);
+        row.appendChild(main);
+
+        var right = document.createElement("div");
+        right.className = "wb-right";
+        var n = document.createElement("span");
+        n.className = "wb-n";
+        n.textContent = "×" + (r.n || 1);
+        n.title = "错了 " + (r.n || 1) + " 次";
+        right.appendChild(n);
+        if (cfg.jumpHref) {
+          var go = document.createElement("a");
+          go.className = "wb-go";
+          go.href = cfg.jumpHref(r);
+          go.textContent = "去看看";
+          right.appendChild(go);
+        }
+        row.appendChild(right);
+        table.appendChild(row);
+      });
+      body.appendChild(table);
+
+      var acts = document.createElement("div");
+      acts.className = "wb-acts";
+      var rp = document.createElement("button");
+      rp.className = "wb-btn";
+      rp.textContent = "重练这 " + Math.min(8, items.length) + " 道";
+      rp.onclick = function () {
+        body.innerHTML = "";
+        replay(items, {
+          host: body, ask: cfg.ask, makeOptions: cfg.makeOptions, bigSubject: cfg.bigSubject,
+          onBack: renderList
+        });
+      };
+      acts.appendChild(rp);
+
+      var cl = document.createElement("button");
+      cl.className = "wb-btn ghost";
+      cl.textContent = "清空本册错题";
+      cl.onclick = function () {
+        if (window.confirm("清空这一册的全部错题（" + items.length + " 条），清空后无法恢复，确定吗？")) {
+          clear({ subject: cfg.subject, book: cfg.book });
+          renderList();
+          if (cfg.onChange) cfg.onChange();
+        }
+      };
+      acts.appendChild(cl);
+      body.appendChild(acts);
+    }
+
+    renderList();
+    return { close: close, refresh: renderList };
+  }
+
+  function badgeHost(host, filter) {
+    var b = document.createElement("button");
+    b.className = "wb-badge";
+    b.onclick = filter.onClick;
+    function paint() {
+      var n = count({ subject: filter.subject, book: filter.book });
+      b.textContent = "错题 " + n + " 道";
+      b.classList.toggle("on", n > 0);
+    }
+    paint();
+    host.appendChild(b);
+    return { paint: paint };
+  }
+
+  window.WrongBook = {
+    add: add, list: list, count: count, clear: clear,
+    openPanel: openPanel, badge: badgeHost, replay: replay, available: available
+  };
+})();
+</script>
 <script id="data" type="application/json">{"book_id": "math-g4a", "version": 1, "subject": "math", "title": "义务教育教科书·数学_四年级上册", "grade": 4, "semester": "a", "page_count": 123, "units": [{"unit_id": "math-g4a-u1", "index": 1, "no_cn": "一", "kind": "unit", "name": "万以上数的认识", "pages": {"printed_start": 1, "printed_end": 23}, "goals": [{"id": "mg:math-g4a:u1:g1", "type": "concept", "text": "认识万级、亿级的数位和计数单位，会读、会写亿以内的数。", "from": "例1（p4）「读出下面各数」、例3（p6）「永乐大钟…二十三万」、例5（p12）「写出下面各数」"}, {"id": "mg:math-g4a:u1:g2", "type": "skill", "text": "会把整万、整亿的数改写成用「万」「亿」作单位的数。", "from": "例7（p16）「为了读、写方便，会把整万或整亿的数改写」"}, {"id": "mg:math-g4a:u1:g3", "type": "skill", "text": "会按要求求一个数的近似数。", "from": "例8（p17）「在日常生活中，人们经常使用近似数」"}], "stats": {"example": 8, "practice": 14, "topic": 1}, "points": [{"id": "km:math-g4a-u1:topic", "type": "topic", "label": "万以上数的认识", "page": 1, "evidence": "toc", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:1", "type": "example", "label": "例1", "text": "读出下面各数。", "page": 4, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:2", "type": "example", "label": "例2", "text": "读出下面各数。", "page": 4, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:3", "type": "example", "label": "例3", "text": "北京大钟寺的永乐大钟内外共铸了 二十三万", "page": 6, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:4", "type": "example", "label": "例4", "text": "全球人口约……", "page": 11, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:5", "type": "example", "label": "例5", "text": "写出下面各数。", "page": 12, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:6", "type": "example", "label": "例6", "text": "下面是 2024年全国主要农产品的产量（单位： t）。", "page": 15, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:7", "type": "example", "label": "例7", "text": "有时为了读、写方便，会把整万或整亿的数改写成用“万”", "page": 16, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:8", "type": "example", "label": "例8", "text": "在日常生活中，人们经常使用近似数。", "page": 17, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 3, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 5, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 6, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:4", "type": "practice", "label": "练习一", "block": "exercise", "page": 8, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 11, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 12, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:7", "type": "practice", "label": "练习二", "block": "exercise", "page": 13, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 15, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:9", "type": "practice", "label": "做一做", "block": "try", "page": 16, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:10", "type": "practice", "label": "试一试", "block": "try", "page": 17, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:11", "type": "practice", "label": "做一做", "block": "try", "page": 17, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:12", "type": "practice", "label": "练习三", "block": "exercise", "page": 18, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:13", "type": "practice", "label": "整理和复习", "block": "review", "page": 21, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:14", "type": "practice", "label": "练习四", "block": "exercise", "page": 22, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}]}, {"unit_id": "math-g4a-u2", "index": 2, "no_cn": "一", "kind": "unit", "name": "亿有多大", "pages": {"printed_start": 24, "printed_end": 27}, "goals": [{"id": "mg:math-g4a:u2:g1", "type": "activity", "text": "通过数一数、量一量、算一算，体会「一亿有多大」。", "from": "单元名「亿有多大」（p24–27），活动页无编号例题"}], "stats": {"topic": 1}, "points": [{"id": "km:math-g4a-u2:topic", "type": "topic", "label": "亿有多大", "page": 24, "evidence": "toc", "goals": ["mg:math-g4a:u2:g1"]}]}, {"unit_id": "math-g4a-u3", "index": 3, "no_cn": "二", "kind": "unit", "name": "角的度量", "pages": {"printed_start": 28, "printed_end": 38}, "goals": [{"id": "mg:math-g4a:u3:g1", "type": "concept", "text": "认识锐角、直角、钝角、平角和周角，知道它们之间的关系。", "from": "例1（p29）「锐角、直角、钝角、平角和周角之间有什么关系」"}, {"id": "mg:math-g4a:u3:g2", "type": "skill", "text": "会用量角器量角的度数，会画指定度数的角。", "from": "例2（p31）「怎样用量角器量出…度数」、例3（p32）「画一个 60° 的角」"}], "stats": {"example": 3, "practice": 6, "topic": 1}, "points": [{"id": "km:math-g4a-u3:topic", "type": "topic", "label": "角的度量", "page": 28, "evidence": "toc", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:ex:1", "type": "example", "label": "例1", "text": "锐角、直角、钝角、平角和周角之间有什么关系？", "page": 29, "evidence": "example", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:ex:2", "type": "example", "label": "例2", "text": "怎样用量角器量出第 29页∠ 1的度数？", "page": 31, "evidence": "example", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:ex:3", "type": "example", "label": "例3", "text": "画一个 60°的角。", "page": 32, "evidence": "example", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 29, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 31, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 32, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:4", "type": "practice", "label": "练习五", "block": "exercise", "page": 33, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:5", "type": "practice", "label": "整理和复习", "block": "review", "page": 36, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:6", "type": "practice", "label": "练习六", "block": "exercise", "page": 37, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}]}, {"unit_id": "math-g4a-u4", "index": 4, "no_cn": "三", "kind": "unit", "name": "多位数乘两位数", "pages": {"printed_start": 39, "printed_end": 57}, "goals": [{"id": "mg:math-g4a:u4:g1", "type": "skill", "text": "会口算两位数乘整十数。", "from": "课时 1「口算乘法」（p39）、例1（p39）「每筐有 16 盒草莓」、例2（p40）「10 袋有多少个橙子」"}, {"id": "mg:math-g4a:u4:g2", "type": "skill", "text": "会笔算两位数乘两位数（含进位）。", "from": "课时 2「笔算乘法」（p43）、例1（p43）「12 册，买了 13 套」、例2（p44）「48 个班，每班 37 人」、例3（p48）「106×63」"}, {"id": "mg:math-g4a:u4:g3", "type": "skill", "text": "用估算判断钱够不够。", "from": "例6（p53）「18 套服装，带了 2600 元」"}], "stats": {"example": 8, "practice": 18, "section": 2, "topic": 1}, "points": [{"id": "km:math-g4a-u4:topic", "type": "topic", "label": "多位数乘两位数", "page": 39, "evidence": "toc", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:sec:1", "type": "section", "label": "1. 口算乘法", "title": "口算乘法", "page": 39, "evidence": "section", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:sec:2", "type": "section", "label": "2. 笔算乘法", "title": "笔算乘法", "page": 43, "evidence": "section", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:1", "type": "example", "label": "例1", "text": "每筐有 16盒草莓。", "page": 39, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:2", "type": "example", "label": "例2", "text": "（ 1）每袋有 6个橙子， 10袋有多少个橙子？", "page": 40, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:1", "type": "example", "label": "例1", "text": "一套书有 12册，学校买了 13套。一共有多少册？", "page": 43, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:2", "type": "example", "label": "例2", "text": "某小学有 48个班，平均每班有 37人。午餐时要为每人发一盒", "page": 44, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:3", "type": "example", "label": "例3", "text": "106×63=", "page": 48, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:4", "type": "example", "label": "例4", "text": "观察下面两组题，说一说你发现了什么。", "page": 49, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:5", "type": "example", "label": "例5", "text": "用计算器计算下面各题，你发现了什么规律？", "page": 50, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:6", "type": "example", "label": "例6", "text": "张老师要为学校舞蹈队选购 18套相同的服装，她带了 2600", "page": 53, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 39, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:2", "type": "practice", "label": "试一试", "block": "try", "page": 40, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 40, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:4", "type": "practice", "label": "练习七", "block": "exercise", "page": 41, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:5", "type": "practice", "label": "试一试", "block": "try", "page": 43, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 43, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:7", "type": "practice", "label": "试一试", "block": "try", "page": 44, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 44, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:9", "type": "practice", "label": "练习八", "block": "exercise", "page": 45, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:10", "type": "practice", "label": "试一试", "block": "try", "page": 48, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:11", "type": "practice", "label": "做一做", "block": "try", "page": 48, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:12", "type": "practice", "label": "做一做", "block": "try", "page": 49, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:13", "type": "practice", "label": "做一做", "block": "try", "page": 50, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:14", "type": "practice", "label": "练习九", "block": "exercise", "page": 51, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:15", "type": "practice", "label": "做一做", "block": "try", "page": 54, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:16", "type": "practice", "label": "练习十", "block": "exercise", "page": 54, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:17", "type": "practice", "label": "整理和复习", "block": "review", "page": 55, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:18", "type": "practice", "label": "练习十一", "block": "exercise", "page": 56, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}]}, {"unit_id": "math-g4a-u5", "index": 5, "no_cn": "四", "kind": "unit", "name": "加法模型和乘法模型", "pages": {"printed_start": 58, "printed_end": 69}, "goals": [{"id": "mg:math-g4a:u5:g1", "type": "concept", "text": "认识「总量等于各部分之和」的加法模型。", "from": "例1（p58）「借阅图书的人数」、例3（p62）「购物的小票」"}, {"id": "mg:math-g4a:u5:g2", "type": "concept", "text": "认识「总量等于每份数乘份数」的乘法模型。", "from": "例2（p59）「书店进行促销活动」、例4（p63）「水果店促销」"}, {"id": "mg:math-g4a:u5:g3", "type": "skill", "text": "用「路程 = 速度 × 时间」解决行程问题。", "from": "例5（p66）「我上学用了 9 分钟」、例6（p67）「8:30 出发，11:30 到达」"}], "stats": {"example": 6, "practice": 8, "topic": 1}, "points": [{"id": "km:math-g4a-u5:topic", "type": "topic", "label": "加法模型和乘法模型", "page": 58, "evidence": "toc", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:1", "type": "example", "label": "例1", "text": "学校图书馆星期一借阅图书的人数如下表。", "page": 58, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:2", "type": "example", "label": "例2", "text": "全民阅读日，书店进行促销活动。", "page": 59, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:3", "type": "example", "label": "例3", "text": "右图是王阿姨去超市购物的小票，从小票 X X生活超市", "page": 62, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:4", "type": "example", "label": "例4", "text": "水果店正在进行促销活动。", "page": 63, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:5", "type": "example", "label": "例5", "text": "我上学用了 9分钟。 我也用了 9分钟。", "page": 66, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:6", "type": "example", "label": "例6", "text": "早上 8：30，李叔叔开车从甲地出发， 11：30到达乙地。下", "page": 67, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 60, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:2", "type": "practice", "label": "练习十二", "block": "exercise", "page": 61, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 62, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 63, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:5", "type": "practice", "label": "练习十三", "block": "exercise", "page": 64, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 67, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:7", "type": "practice", "label": "做一做", "block": "try", "page": 68, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:8", "type": "practice", "label": "练习十四", "block": "exercise", "page": 69, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}]}, {"unit_id": "math-g4a-u6", "index": 6, "no_cn": "五", "kind": "unit", "name": "平行四边形和梯形", "pages": {"printed_start": 70, "printed_end": 87}, "goals": [{"id": "mg:math-g4a:u6:g1", "type": "concept", "text": "认识平行与垂直，会用三角尺、直尺画垂线和平行线。", "from": "例1（p70）「任意画两条直线，会有哪几种情况」、例2（p72）「画出互相垂直的两条直线」、例4（p74）"}, {"id": "mg:math-g4a:u6:g2", "type": "concept", "text": "知道从直线外一点到这条直线所画的垂直线段最短。", "from": "例3（p73）「从直线外一点 A…量一量所画线段的长度」"}, {"id": "mg:math-g4a:u6:g3", "type": "concept", "text": "认识平行四边形和梯形的特征，知道它们之间的关系。", "from": "例6（p78）「平行四边形的边和角有什么特点」、例7（p80）「观察下面的梯形」、例8（p81）"}], "stats": {"example": 8, "practice": 10, "topic": 1}, "points": [{"id": "km:math-g4a-u6:topic", "type": "topic", "label": "平行四边形和梯形", "page": 70, "evidence": "toc", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:1", "type": "example", "label": "例1", "text": "在方格纸上任意画两条直线，会有哪几种情况？", "page": 70, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:2", "type": "example", "label": "例2", "text": "你能画出互相垂直的两条直线吗？", "page": 72, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:3", "type": "example", "label": "例3", "text": "从直线外一点 A，到这条直线画几条线段。量一量所画线段的", "page": 73, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:4", "type": "example", "label": "例4", "text": "画一画，比一比。", "page": 74, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:5", "type": "example", "label": "例5", "text": "以右面的两条线段作为长方形的长和宽，画出", "page": 75, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:6", "type": "example", "label": "例6", "text": "平行四边形的边和角有什么特点？量一量，比一比。", "page": 78, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:7", "type": "example", "label": "例7", "text": "观察下面的梯形，你发现了什么？", "page": 80, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:8", "type": "example", "label": "例8", "text": "下面的图形有哪些共同的特点？它们之间又有哪些不同之处？", "page": 81, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 71, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 73, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 74, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 75, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:5", "type": "practice", "label": "练习十五", "block": "exercise", "page": 76, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 79, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:7", "type": "practice", "label": "做一做", "block": "try", "page": 81, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:8", "type": "practice", "label": "练习十六", "block": "exercise", "page": 82, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:9", "type": "practice", "label": "整理和复习", "block": "review", "page": 85, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:10", "type": "practice", "label": "练习十七", "block": "exercise", "page": 86, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}]}, {"unit_id": "math-g4a-u7", "index": 7, "no_cn": "六", "kind": "unit", "name": "条形统计图", "pages": {"printed_start": 88, "printed_end": 101}, "goals": [{"id": "mg:math-g4a:u7:g1", "type": "skill", "text": "会看条形统计图，能读出数据、比较多少。", "from": "例1（p88）「A 市 8 月的天气情况」、例2（p90）「最喜欢的图书」"}, {"id": "mg:math-g4a:u7:g2", "type": "concept", "text": "认识一格表示多个单位的条形统计图。", "from": "例3（p96）「某地区城乡人口数统计图」"}], "stats": {"example": 3, "practice": 5, "topic": 1}, "points": [{"id": "km:math-g4a-u7:topic", "type": "topic", "label": "条形统计图", "page": 88, "evidence": "toc", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:ex:1", "type": "example", "label": "例1", "text": "下面是 A市 8月的天气情况。", "page": 88, "evidence": "example", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:ex:2", "type": "example", "label": "例2", "text": "下面是四年级同学最喜欢的图书的统计情况。", "page": 90, "evidence": "example", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:ex:3", "type": "example", "label": "例3", "text": "下面是某地区城乡人口数统计图。", "page": 96, "evidence": "example", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 89, "evidence": "practice", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 91, "evidence": "practice", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:pr:3", "type": "practice", "label": "练习十八", "block": "exercise", "page": 92, "evidence": "practice", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 97, "evidence": "practice", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:pr:5", "type": "practice", "label": "练习十九", "block": "exercise", "page": 98, "evidence": "practice", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}]}, {"unit_id": "math-g4a-u8", "index": 8, "no_cn": null, "kind": "practice", "name": "寻找宝藏", "pages": {"printed_start": 102, "printed_end": 107}, "goals": [{"id": "mg:math-g4a:u8:g1", "type": "activity", "text": "在「寻找宝藏」的活动里用方向和位置描述路线、找到目标。", "from": "单元名「寻找宝藏」（p102–107），活动页无编号例题"}], "stats": {"topic": 1}, "points": [{"id": "km:math-g4a-u8:topic", "type": "topic", "label": "寻找宝藏", "page": 102, "evidence": "toc", "goals": ["mg:math-g4a:u8:g1"]}]}, {"unit_id": "math-g4a-u9", "index": 9, "no_cn": "七", "kind": "review", "name": "复习与关联", "pages": {"printed_start": 108, "printed_end": 122}, "goals": [{"id": "mg:math-g4a:u9:g1", "type": "review", "text": "把大数、角的度量、乘法、平行四边形和梯形、统计图串起来复习。", "from": "单元名「复习与关联」（p108）、p114「练习二十」"}], "stats": {"practice": 2, "topic": 1}, "points": [{"id": "km:math-g4a-u9:topic", "type": "topic", "label": "复习与关联", "page": 108, "evidence": "toc", "goals": ["mg:math-g4a:u9:g1"]}, {"id": "km:math-g4a-u9:pr:1", "type": "practice", "label": "复习与关联", "block": "review", "page": 108, "evidence": "practice", "goals": ["mg:math-g4a:u9:g1"]}, {"id": "km:math-g4a-u9:pr:2", "type": "practice", "label": "练习二十", "block": "exercise", "page": 114, "evidence": "practice", "goals": ["mg:math-g4a:u9:g1"]}]}], "stats": {"units": 9, "numbered_units": 7, "examples": 36, "sections": 2, "practices": 63, "goals": 19, "drills": 46}, "units_detail": [{"unit_id": "math-g4a-u1", "book_id": "math-g4a", "index": 1, "no_cn": "一", "kind": "unit", "name": "万以上数的认识", "pages": {"printed_start": 1, "printed_end": 23}, "goals": [{"id": "mg:math-g4a:u1:g1", "type": "concept", "text": "认识万级、亿级的数位和计数单位，会读、会写亿以内的数。", "from": "例1（p4）「读出下面各数」、例3（p6）「永乐大钟…二十三万」、例5（p12）「写出下面各数」"}, {"id": "mg:math-g4a:u1:g2", "type": "skill", "text": "会把整万、整亿的数改写成用「万」「亿」作单位的数。", "from": "例7（p16）「为了读、写方便，会把整万或整亿的数改写」"}, {"id": "mg:math-g4a:u1:g3", "type": "skill", "text": "会按要求求一个数的近似数。", "from": "例8（p17）「在日常生活中，人们经常使用近似数」"}], "points": [{"id": "km:math-g4a-u1:topic", "type": "topic", "label": "万以上数的认识", "page": 1, "evidence": "toc", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:1", "type": "example", "label": "例1", "text": "读出下面各数。", "page": 4, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:2", "type": "example", "label": "例2", "text": "读出下面各数。", "page": 4, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:3", "type": "example", "label": "例3", "text": "北京大钟寺的永乐大钟内外共铸了 二十三万", "page": 6, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:4", "type": "example", "label": "例4", "text": "全球人口约……", "page": 11, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:5", "type": "example", "label": "例5", "text": "写出下面各数。", "page": 12, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:6", "type": "example", "label": "例6", "text": "下面是 2024年全国主要农产品的产量（单位： t）。", "page": 15, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:7", "type": "example", "label": "例7", "text": "有时为了读、写方便，会把整万或整亿的数改写成用“万”", "page": 16, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:ex:8", "type": "example", "label": "例8", "text": "在日常生活中，人们经常使用近似数。", "page": 17, "evidence": "example", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 3, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 5, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 6, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:4", "type": "practice", "label": "练习一", "block": "exercise", "page": 8, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 11, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 12, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:7", "type": "practice", "label": "练习二", "block": "exercise", "page": 13, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 15, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:9", "type": "practice", "label": "做一做", "block": "try", "page": 16, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:10", "type": "practice", "label": "试一试", "block": "try", "page": 17, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:11", "type": "practice", "label": "做一做", "block": "try", "page": 17, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:12", "type": "practice", "label": "练习三", "block": "exercise", "page": 18, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:13", "type": "practice", "label": "整理和复习", "block": "review", "page": 21, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}, {"id": "km:math-g4a-u1:pr:14", "type": "practice", "label": "练习四", "block": "exercise", "page": 22, "evidence": "practice", "goals": ["mg:math-g4a:u1:g1", "mg:math-g4a:u1:g2", "mg:math-g4a:u1:g3"]}], "stats": {"example": 8, "practice": 14, "topic": 1}}, {"unit_id": "math-g4a-u2", "book_id": "math-g4a", "index": 2, "no_cn": "一", "kind": "unit", "name": "亿有多大", "pages": {"printed_start": 24, "printed_end": 27}, "goals": [{"id": "mg:math-g4a:u2:g1", "type": "activity", "text": "通过数一数、量一量、算一算，体会「一亿有多大」。", "from": "单元名「亿有多大」（p24–27），活动页无编号例题"}], "points": [{"id": "km:math-g4a-u2:topic", "type": "topic", "label": "亿有多大", "page": 24, "evidence": "toc", "goals": ["mg:math-g4a:u2:g1"]}], "stats": {"topic": 1}}, {"unit_id": "math-g4a-u3", "book_id": "math-g4a", "index": 3, "no_cn": "二", "kind": "unit", "name": "角的度量", "pages": {"printed_start": 28, "printed_end": 38}, "goals": [{"id": "mg:math-g4a:u3:g1", "type": "concept", "text": "认识锐角、直角、钝角、平角和周角，知道它们之间的关系。", "from": "例1（p29）「锐角、直角、钝角、平角和周角之间有什么关系」"}, {"id": "mg:math-g4a:u3:g2", "type": "skill", "text": "会用量角器量角的度数，会画指定度数的角。", "from": "例2（p31）「怎样用量角器量出…度数」、例3（p32）「画一个 60° 的角」"}], "points": [{"id": "km:math-g4a-u3:topic", "type": "topic", "label": "角的度量", "page": 28, "evidence": "toc", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:ex:1", "type": "example", "label": "例1", "text": "锐角、直角、钝角、平角和周角之间有什么关系？", "page": 29, "evidence": "example", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:ex:2", "type": "example", "label": "例2", "text": "怎样用量角器量出第 29页∠ 1的度数？", "page": 31, "evidence": "example", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:ex:3", "type": "example", "label": "例3", "text": "画一个 60°的角。", "page": 32, "evidence": "example", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 29, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 31, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 32, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:4", "type": "practice", "label": "练习五", "block": "exercise", "page": 33, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:5", "type": "practice", "label": "整理和复习", "block": "review", "page": 36, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}, {"id": "km:math-g4a-u3:pr:6", "type": "practice", "label": "练习六", "block": "exercise", "page": 37, "evidence": "practice", "goals": ["mg:math-g4a:u3:g1", "mg:math-g4a:u3:g2"]}], "stats": {"example": 3, "practice": 6, "topic": 1}}, {"unit_id": "math-g4a-u4", "book_id": "math-g4a", "index": 4, "no_cn": "三", "kind": "unit", "name": "多位数乘两位数", "pages": {"printed_start": 39, "printed_end": 57}, "goals": [{"id": "mg:math-g4a:u4:g1", "type": "skill", "text": "会口算两位数乘整十数。", "from": "课时 1「口算乘法」（p39）、例1（p39）「每筐有 16 盒草莓」、例2（p40）「10 袋有多少个橙子」"}, {"id": "mg:math-g4a:u4:g2", "type": "skill", "text": "会笔算两位数乘两位数（含进位）。", "from": "课时 2「笔算乘法」（p43）、例1（p43）「12 册，买了 13 套」、例2（p44）「48 个班，每班 37 人」、例3（p48）「106×63」"}, {"id": "mg:math-g4a:u4:g3", "type": "skill", "text": "用估算判断钱够不够。", "from": "例6（p53）「18 套服装，带了 2600 元」"}], "points": [{"id": "km:math-g4a-u4:topic", "type": "topic", "label": "多位数乘两位数", "page": 39, "evidence": "toc", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:sec:1", "type": "section", "label": "1. 口算乘法", "title": "口算乘法", "page": 39, "evidence": "section", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:sec:2", "type": "section", "label": "2. 笔算乘法", "title": "笔算乘法", "page": 43, "evidence": "section", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:1", "type": "example", "label": "例1", "text": "每筐有 16盒草莓。", "page": 39, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:2", "type": "example", "label": "例2", "text": "（ 1）每袋有 6个橙子， 10袋有多少个橙子？", "page": 40, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:1", "type": "example", "label": "例1", "text": "一套书有 12册，学校买了 13套。一共有多少册？", "page": 43, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:2", "type": "example", "label": "例2", "text": "某小学有 48个班，平均每班有 37人。午餐时要为每人发一盒", "page": 44, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:3", "type": "example", "label": "例3", "text": "106×63=", "page": 48, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:4", "type": "example", "label": "例4", "text": "观察下面两组题，说一说你发现了什么。", "page": 49, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:5", "type": "example", "label": "例5", "text": "用计算器计算下面各题，你发现了什么规律？", "page": 50, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:ex:6", "type": "example", "label": "例6", "text": "张老师要为学校舞蹈队选购 18套相同的服装，她带了 2600", "page": 53, "evidence": "example", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 39, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:2", "type": "practice", "label": "试一试", "block": "try", "page": 40, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 40, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:4", "type": "practice", "label": "练习七", "block": "exercise", "page": 41, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:5", "type": "practice", "label": "试一试", "block": "try", "page": 43, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 43, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:7", "type": "practice", "label": "试一试", "block": "try", "page": 44, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 44, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:9", "type": "practice", "label": "练习八", "block": "exercise", "page": 45, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:10", "type": "practice", "label": "试一试", "block": "try", "page": 48, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:11", "type": "practice", "label": "做一做", "block": "try", "page": 48, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:12", "type": "practice", "label": "做一做", "block": "try", "page": 49, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:13", "type": "practice", "label": "做一做", "block": "try", "page": 50, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:14", "type": "practice", "label": "练习九", "block": "exercise", "page": 51, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:15", "type": "practice", "label": "做一做", "block": "try", "page": 54, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:16", "type": "practice", "label": "练习十", "block": "exercise", "page": 54, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:17", "type": "practice", "label": "整理和复习", "block": "review", "page": 55, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}, {"id": "km:math-g4a-u4:pr:18", "type": "practice", "label": "练习十一", "block": "exercise", "page": 56, "evidence": "practice", "goals": ["mg:math-g4a:u4:g1", "mg:math-g4a:u4:g2", "mg:math-g4a:u4:g3"]}], "stats": {"example": 8, "practice": 18, "section": 2, "topic": 1}}, {"unit_id": "math-g4a-u5", "book_id": "math-g4a", "index": 5, "no_cn": "四", "kind": "unit", "name": "加法模型和乘法模型", "pages": {"printed_start": 58, "printed_end": 69}, "goals": [{"id": "mg:math-g4a:u5:g1", "type": "concept", "text": "认识「总量等于各部分之和」的加法模型。", "from": "例1（p58）「借阅图书的人数」、例3（p62）「购物的小票」"}, {"id": "mg:math-g4a:u5:g2", "type": "concept", "text": "认识「总量等于每份数乘份数」的乘法模型。", "from": "例2（p59）「书店进行促销活动」、例4（p63）「水果店促销」"}, {"id": "mg:math-g4a:u5:g3", "type": "skill", "text": "用「路程 = 速度 × 时间」解决行程问题。", "from": "例5（p66）「我上学用了 9 分钟」、例6（p67）「8:30 出发，11:30 到达」"}], "points": [{"id": "km:math-g4a-u5:topic", "type": "topic", "label": "加法模型和乘法模型", "page": 58, "evidence": "toc", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:1", "type": "example", "label": "例1", "text": "学校图书馆星期一借阅图书的人数如下表。", "page": 58, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:2", "type": "example", "label": "例2", "text": "全民阅读日，书店进行促销活动。", "page": 59, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:3", "type": "example", "label": "例3", "text": "右图是王阿姨去超市购物的小票，从小票 X X生活超市", "page": 62, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:4", "type": "example", "label": "例4", "text": "水果店正在进行促销活动。", "page": 63, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:5", "type": "example", "label": "例5", "text": "我上学用了 9分钟。 我也用了 9分钟。", "page": 66, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:ex:6", "type": "example", "label": "例6", "text": "早上 8：30，李叔叔开车从甲地出发， 11：30到达乙地。下", "page": 67, "evidence": "example", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 60, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:2", "type": "practice", "label": "练习十二", "block": "exercise", "page": 61, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 62, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 63, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:5", "type": "practice", "label": "练习十三", "block": "exercise", "page": 64, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 67, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:7", "type": "practice", "label": "做一做", "block": "try", "page": 68, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}, {"id": "km:math-g4a-u5:pr:8", "type": "practice", "label": "练习十四", "block": "exercise", "page": 69, "evidence": "practice", "goals": ["mg:math-g4a:u5:g1", "mg:math-g4a:u5:g2", "mg:math-g4a:u5:g3"]}], "stats": {"example": 6, "practice": 8, "topic": 1}}, {"unit_id": "math-g4a-u6", "book_id": "math-g4a", "index": 6, "no_cn": "五", "kind": "unit", "name": "平行四边形和梯形", "pages": {"printed_start": 70, "printed_end": 87}, "goals": [{"id": "mg:math-g4a:u6:g1", "type": "concept", "text": "认识平行与垂直，会用三角尺、直尺画垂线和平行线。", "from": "例1（p70）「任意画两条直线，会有哪几种情况」、例2（p72）「画出互相垂直的两条直线」、例4（p74）"}, {"id": "mg:math-g4a:u6:g2", "type": "concept", "text": "知道从直线外一点到这条直线所画的垂直线段最短。", "from": "例3（p73）「从直线外一点 A…量一量所画线段的长度」"}, {"id": "mg:math-g4a:u6:g3", "type": "concept", "text": "认识平行四边形和梯形的特征，知道它们之间的关系。", "from": "例6（p78）「平行四边形的边和角有什么特点」、例7（p80）「观察下面的梯形」、例8（p81）"}], "points": [{"id": "km:math-g4a-u6:topic", "type": "topic", "label": "平行四边形和梯形", "page": 70, "evidence": "toc", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:1", "type": "example", "label": "例1", "text": "在方格纸上任意画两条直线，会有哪几种情况？", "page": 70, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:2", "type": "example", "label": "例2", "text": "你能画出互相垂直的两条直线吗？", "page": 72, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:3", "type": "example", "label": "例3", "text": "从直线外一点 A，到这条直线画几条线段。量一量所画线段的", "page": 73, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:4", "type": "example", "label": "例4", "text": "画一画，比一比。", "page": 74, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:5", "type": "example", "label": "例5", "text": "以右面的两条线段作为长方形的长和宽，画出", "page": 75, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:6", "type": "example", "label": "例6", "text": "平行四边形的边和角有什么特点？量一量，比一比。", "page": 78, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:7", "type": "example", "label": "例7", "text": "观察下面的梯形，你发现了什么？", "page": 80, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:ex:8", "type": "example", "label": "例8", "text": "下面的图形有哪些共同的特点？它们之间又有哪些不同之处？", "page": 81, "evidence": "example", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 71, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 73, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 74, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 75, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:5", "type": "practice", "label": "练习十五", "block": "exercise", "page": 76, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 79, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:7", "type": "practice", "label": "做一做", "block": "try", "page": 81, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:8", "type": "practice", "label": "练习十六", "block": "exercise", "page": 82, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:9", "type": "practice", "label": "整理和复习", "block": "review", "page": 85, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}, {"id": "km:math-g4a-u6:pr:10", "type": "practice", "label": "练习十七", "block": "exercise", "page": 86, "evidence": "practice", "goals": ["mg:math-g4a:u6:g1", "mg:math-g4a:u6:g2", "mg:math-g4a:u6:g3"]}], "stats": {"example": 8, "practice": 10, "topic": 1}}, {"unit_id": "math-g4a-u7", "book_id": "math-g4a", "index": 7, "no_cn": "六", "kind": "unit", "name": "条形统计图", "pages": {"printed_start": 88, "printed_end": 101}, "goals": [{"id": "mg:math-g4a:u7:g1", "type": "skill", "text": "会看条形统计图，能读出数据、比较多少。", "from": "例1（p88）「A 市 8 月的天气情况」、例2（p90）「最喜欢的图书」"}, {"id": "mg:math-g4a:u7:g2", "type": "concept", "text": "认识一格表示多个单位的条形统计图。", "from": "例3（p96）「某地区城乡人口数统计图」"}], "points": [{"id": "km:math-g4a-u7:topic", "type": "topic", "label": "条形统计图", "page": 88, "evidence": "toc", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:ex:1", "type": "example", "label": "例1", "text": "下面是 A市 8月的天气情况。", "page": 88, "evidence": "example", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:ex:2", "type": "example", "label": "例2", "text": "下面是四年级同学最喜欢的图书的统计情况。", "page": 90, "evidence": "example", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:ex:3", "type": "example", "label": "例3", "text": "下面是某地区城乡人口数统计图。", "page": 96, "evidence": "example", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 89, "evidence": "practice", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 91, "evidence": "practice", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:pr:3", "type": "practice", "label": "练习十八", "block": "exercise", "page": 92, "evidence": "practice", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 97, "evidence": "practice", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}, {"id": "km:math-g4a-u7:pr:5", "type": "practice", "label": "练习十九", "block": "exercise", "page": 98, "evidence": "practice", "goals": ["mg:math-g4a:u7:g1", "mg:math-g4a:u7:g2"]}], "stats": {"example": 3, "practice": 5, "topic": 1}}, {"unit_id": "math-g4a-u8", "book_id": "math-g4a", "index": 8, "no_cn": null, "kind": "practice", "name": "寻找宝藏", "pages": {"printed_start": 102, "printed_end": 107}, "goals": [{"id": "mg:math-g4a:u8:g1", "type": "activity", "text": "在「寻找宝藏」的活动里用方向和位置描述路线、找到目标。", "from": "单元名「寻找宝藏」（p102–107），活动页无编号例题"}], "points": [{"id": "km:math-g4a-u8:topic", "type": "topic", "label": "寻找宝藏", "page": 102, "evidence": "toc", "goals": ["mg:math-g4a:u8:g1"]}], "stats": {"topic": 1}}, {"unit_id": "math-g4a-u9", "book_id": "math-g4a", "index": 9, "no_cn": "七", "kind": "review", "name": "复习与关联", "pages": {"printed_start": 108, "printed_end": 122}, "goals": [{"id": "mg:math-g4a:u9:g1", "type": "review", "text": "把大数、角的度量、乘法、平行四边形和梯形、统计图串起来复习。", "from": "单元名「复习与关联」（p108）、p114「练习二十」"}], "points": [{"id": "km:math-g4a-u9:topic", "type": "topic", "label": "复习与关联", "page": 108, "evidence": "toc", "goals": ["mg:math-g4a:u9:g1"]}, {"id": "km:math-g4a-u9:pr:1", "type": "practice", "label": "复习与关联", "block": "review", "page": 108, "evidence": "practice", "goals": ["mg:math-g4a:u9:g1"]}, {"id": "km:math-g4a-u9:pr:2", "type": "practice", "label": "练习二十", "block": "exercise", "page": 114, "evidence": "practice", "goals": ["mg:math-g4a:u9:g1"]}], "stats": {"practice": 2, "topic": 1}}], "drills": {"math-g4a-u4": {"name": "三、多位数乘两位数", "items": [{"q": "16 × 3", "a": "48", "page": 39}, {"q": "10 × 3", "a": "30", "page": 39}, {"q": "6 × 3", "a": "18", "page": 39}, {"q": "30 + 18", "a": "48", "page": 39}, {"q": "6 × 9", "a": "54", "page": 40}, {"q": "10 × 6", "a": "60", "page": 40}, {"q": "54 + 6", "a": "60", "page": 40}, {"q": "6 × 10", "a": "60", "page": 40}, {"q": "12 × 2", "a": "24", "page": 40}, {"q": "24 × 10", "a": "240", "page": 40}, {"q": "12 × 10", "a": "120", "page": 43}, {"q": "12 × 3", "a": "36", "page": 43}, {"q": "120 + 36", "a": "156", "page": 43}, {"q": "6 × 7", "a": "42", "page": 48}, {"q": "6 × 5", "a": "30", "page": 48}, {"q": "2 + 1", "a": "3", "page": 48}, {"q": "46 × 75", "a": "3450", "page": 48}, {"q": "6 × 2", "a": "12", "page": 49}, {"q": "20 × 4", "a": "80", "page": 49}, {"q": "6 × 20", "a": "120", "page": 49}, {"q": "10 × 4", "a": "40", "page": 49}, {"q": "6 × 200", "a": "1200", "page": 49}, {"q": "5 × 4", "a": "20", "page": 49}, {"q": "11 × 11", "a": "121", "page": 50}, {"q": "111 × 111", "a": "12321", "page": 50}, {"q": "15 × 14", "a": "210", "page": 52}, {"q": "108 × 18", "a": "1944", "page": 53}, {"q": "130 × 18", "a": "2340", "page": 53}, {"q": "200 × 18", "a": "3600", "page": 53}, {"q": "24 × 3", "a": "72", "page": 55}, {"q": "32 × 15", "a": "480", "page": 56}, {"q": "31 × 39", "a": "1209", "page": 57}, {"q": "99 × 25", "a": "2475", "page": 57}, {"q": "52 × 58", "a": "3016", "page": 57}, {"q": "999 × 25", "a": "24975", "page": 57}, {"q": "63 × 67", "a": "4221", "page": 57}]}, "math-g4a-u5": {"name": "四、加法模型和乘法模型", "items": [{"q": "15 + 32", "a": "47", "page": 58}, {"q": "24 + 50", "a": "74", "page": 58}, {"q": "47 + 74", "a": "121", "page": 58}, {"q": "18 × 3", "a": "54", "page": 62}, {"q": "9 × 4", "a": "36", "page": 62}, {"q": "480 ÷ 6", "a": "80", "page": 66}, {"q": "675 ÷ 9", "a": "75", "page": 66}, {"q": "90 × 3", "a": "270", "page": 68}]}, "math-g4a-u9": {"name": "七、复习与关联", "items": [{"q": "43 × 7", "a": "301", "page": 115}, {"q": "75 × 40", "a": "3000", "page": 115}]}}}</script>
 <script>
 var DATA = JSON.parse(document.getElementById('data').textContent);
@@ -160,7 +527,36 @@ function renderNav(){
   return def.unit_id;
 }
 
-var VIEW = 'map';   // map = 想一想（脑图）, list = 细目
+var VIEW = 'map';   // map = 想一想（脑图）, list = 细目, drill = 算一算（口算）
+
+/* ---------------- 错题本 ---------------- */
+var _paintWrong = null;
+
+function wbNote(unit, it, mine){
+  if(!window.WrongBook) return;
+  WrongBook.add({
+    subject:'math', book:DATA.book_id, ref:unit.unit_id, kind:'drill',
+    prompt:it.q, answer:String(it.a), mine:String(mine), page:it.page || null
+  });
+  if(_paintWrong) _paintWrong();
+}
+
+function openWrongBook(){
+  if(!window.WrongBook) return;
+  WrongBook.openPanel({
+    subject:'math', book:DATA.book_id,
+    title:'口算错题 · ' + (DATA.title || '').replace(/^义务教育教科书·/, ''),
+    ask:'这道题等于多少？',
+    makeOptions:function(it){ return options(it.answer); },
+    jumpHref:function(r){ return 'index.html?u=' + encodeURIComponent(r.ref) + '&tab=drill'; }
+  });
+}
+
+function mountWrongBook(){
+  var slot = document.getElementById('wb-slot');
+  if(!slot || !window.WrongBook) return;
+  _paintWrong = WrongBook.badge(slot, {subject:'math', book:DATA.book_id, onClick:openWrongBook}).paint;
+}
 
 function renderPanel(uid){
   var u = DATA.units_detail.filter(function(x){return x.unit_id === uid})[0];
@@ -185,6 +581,11 @@ function renderPanel(uid){
   if(VIEW === 'map') renderMap(u, body);
   else if(VIEW === 'drill') renderDrill(u, body);
   else renderList(u, body);
+
+  // 每个视图底部都标一次教材页，方便家长翻书核对
+  p.appendChild(el('div','src-line',
+    '对应教材：第 ' + u.pages.printed_start + '–' + u.pages.printed_end +
+    ' 页（教材印刷页码，可翻书逐条核对）'));
 }
 
 /* 算一算：题面来自教材里印全的算式（a op b = c，c 已用程序核对过），
@@ -305,6 +706,7 @@ function renderDrill(u, box){
             opts.querySelectorAll('.opt').forEach(function(x){
               if(x.textContent === ans) x.classList.add('ok');
             });
+            wbNote(u, it, v);
           }
           line.innerHTML = '';
           line.appendChild(el('span', null,
@@ -471,6 +873,7 @@ function renderList(u, p){
 }
 
 renderStats();
+mountWrongBook();
 var want = new URLSearchParams(location.search);   // ?tab=drill&u=u3 可直接进某单元某页签
 if(want.get('tab')) VIEW = want.get('tab');
 var first = renderNav();
