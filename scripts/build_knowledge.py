@@ -340,8 +340,10 @@ def main() -> None:
     all_write: list[str] = []
     for l in lessons:
         uk = unit_key(l)
-        reads = {c for c, _ in read_chars_of(l)} | set(l.get("garden_vocab") or [])
-        writes = {c for c, _ in write_chars_of(l)} | set(l.get("garden_write") or [])
+        reads = {c for c, _ in read_chars_of(l)}
+        writes = {c for c, _ in write_chars_of(l)}
+        garden_r = set(l.get("garden_vocab") or [])
+        garden_w = set(l.get("garden_write") or [])
         py = set()
         for b in l["blocks"]:
             if b["kind"] == "pinyin_letter" and len(b.get("pinyin", "")) == 4:
@@ -359,8 +361,8 @@ def main() -> None:
         if l["type"] in ("literacy", "reading") and "园地" not in l["title"] and "读书吧" not in l["title"]:
             slot["titles"].append(l["title"])
         if uk != "u10":
-            all_read += sorted(reads)
-            all_write += sorted(writes)
+            all_read += sorted(reads | garden_r)      # 全册统计含园地「识字加油站」
+            all_write += sorted(writes | garden_w)
 
     # 附录单元用全册汇总数（字表就是全册清单）
     per_unit.setdefault("u10", {"read": set(), "write": set(), "pinyin": set(), "titles": []})
