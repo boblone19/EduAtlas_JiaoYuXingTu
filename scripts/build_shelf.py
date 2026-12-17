@@ -175,7 +175,7 @@ def main() -> None:
     <div>
       <h1>小学语文 <span>学习乐园</span></h1>
       <p>一年级到六年级，12 册教材全部接上知识点。<br>
-         每一课都有「玩一玩」（认字辨调）、「想一想」（课文脑图）、「学一学」（知识扩展）；二年级起多一个「辨一辨」（同音字选字）。双击打开就能用，不用联网。</p>
+         每一课都有「玩一玩」（认字辨调）、「想一想」（课文脑图）、「学一学」（知识扩展）；每册还多一个「辨一辨」（同音字选字）。双击打开就能用，不用联网。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>{len(BOOKS)}</b><span>册</span></div>
@@ -236,7 +236,7 @@ body {{ background: #faf8f5; }}
         <span><b>{total_lessons}</b>课目</span>
         <span><b>{total_points}</b>知识点</span>
       </div>
-      <div class="flag">12 册全部打通，三种形态都能玩，10 册还能辨同音字</div>
+      <div class="flag">12 册全部打通，三种形态都能玩，12 册还能辨同音字</div>
     </a>
     <a class="book" href="math/index.html">
       <h2>数学 <em>12 册</em></h2>
