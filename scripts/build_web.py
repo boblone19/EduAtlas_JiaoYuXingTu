@@ -26,7 +26,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "web" / "src"
 
-BOOK_NAME = {"chn-g1a": "语文 一年级上册"}
+BOOK_NAME = {
+    "chn-g1a": "语文 一年级上册", "chn-g1b": "语文 一年级下册",
+    "chn-g2a": "语文 二年级上册", "chn-g2b": "语文 二年级下册",
+    "chn-g3a": "语文 三年级上册", "chn-g3b": "语文 三年级下册",
+    "chn-g4a": "语文 四年级上册", "chn-g4b": "语文 四年级下册",
+    "chn-g5a": "语文 五年级上册", "chn-g5b": "语文 五年级下册",
+    "chn-g6a": "语文 六年级上册", "chn-g6b": "语文 六年级下册",
+}
+BOOKS = list(BOOK_NAME)
 
 
 def read(p: Path) -> str:
@@ -61,13 +69,15 @@ def main() -> None:
     css = read(SRC / "style.css")
     js = read(SRC / "app.js")
     out_dir.mkdir(parents=True, exist_ok=True)
+    short = BOOK_NAME.get(book, book).replace("语文 ", "")
 
     for tpl_name, title in (
         ("index.html", f"{BOOK_NAME.get(book, book)} · 学习乐园"),
         ("lesson.html", f"一课一页 · {BOOK_NAME.get(book, book)}"),
     ):
         html = read(SRC / tpl_name)
-        html = html.replace("{{TITLE}}", title).replace("{{CSS}}", css).replace("{{JS}}", js).replace("{{DATA}}", payload)
+        html = (html.replace("{{TITLE}}", title).replace("{{BOOK_SHORT}}", short)
+                .replace("{{CSS}}", css).replace("{{JS}}", js).replace("{{DATA}}", payload))
         (out_dir / tpl_name).write_text(html, encoding="utf-8")
         print(f"-> {(out_dir / tpl_name).relative_to(ROOT)}  {(out_dir / tpl_name).stat().st_size / 1024:.0f} KB")
 

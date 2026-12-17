@@ -26,6 +26,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TAXONOMY = ROOT / "data" / "knowledge" / "kp_taxonomy.json"
 
+BOOK = "chn-g1a"      # main() 会按命令行参数改写
+
 CJK = re.compile(r"[\u4e00-\u9fff]")
 TONE_MARKS = {"\u0304", "\u0301", "\u030c", "\u0300"}  # ˉ ˊ ˇ ˋ
 SHENGMU = {"b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h", "j", "q", "x",
@@ -301,7 +303,7 @@ def build_lesson(lesson: dict, unit_id: str, goals: list[dict], extras: list[dic
     stats = Counter(p["type"] for p in points)
     return {
         "lesson_id": lid,
-        "book_id": "chn-g1a",
+        "book_id": BOOK,
         "unit_id": unit_id,
         "unit": lesson["unit"],
         "title": lesson["title"],
@@ -324,14 +326,20 @@ def unit_key(lesson: dict) -> str:
 
 
 def main() -> None:
+    global BOOK
     book = sys.argv[1] if len(sys.argv) > 1 else "chn-g1a"
+    BOOK = book
     base = ROOT / "data" / "derived" / "chn" / book
     kdir = ROOT / "data" / "knowledge" / book
     out_dir = base / "knowledge"
 
     taxonomy = read_json(TAXONOMY)
-    goals_doc = read_json(kdir / "unit_goals.json")
-    extras_doc = read_json(kdir / "extra_cards.json")
+    goals_path = kdir / "unit_goals.json"
+    extras_path = kdir / "extra_cards.json"
+    if not goals_path.exists():
+        raise SystemExit(f"{book}: 缺少 {goals_path.relative_to(ROOT)}，先跑 scripts/gen_unit_goals.py")
+    goals_doc = read_json(goals_path)
+    extras_doc = read_json(extras_path) if extras_path.exists() else {"lessons": {}}
     lessons = [read_json(p) for p in sorted((base / "lessons").glob("*.json"))]
 
     # ---- 先算全册统计，用于填充单元目标里的 {read_count} 等占位

@@ -480,7 +480,7 @@ svg.map .edge { fill: none; stroke-width: 2; opacity: 0.55; }
   <main id="units"></main>
 
   <footer class="foot">
-    <div>内容来源：《义务教育教科书·语文 一年级上册》文本层抽取结果（印刷页 2–110 全覆盖，抽取告警 0）。</div>
+    <div>内容来源：《义务教育教科书·语文 一年级上册》文本层抽取结果，页码与教材印刷页一一对应。</div>
     <div>「会认字 / 会写字 / 拼音字母」以教材为准；标 ? 的注音来自字典，供参考。</div>
     <div>扩展卡为教材之外补充内容，已标注来源与出处，供家长和老师核对。</div>
   </footer>
@@ -562,7 +562,7 @@ svg.map .edge { fill: none; stroke-width: 2; opacity: 0.55; }
       [stats.lessons, "课目"],
       [stats.points, "知识点"],
       [stats.read_char_unique, "会认字"],
-      [stats.with_extras, "示范课有扩展卡"]
+      [stats.write_char_unique, "会写字"]
     ].forEach(function (pair) {
       var s = el("div", "stat");
       s.appendChild(el("b", null, pair[0]));
