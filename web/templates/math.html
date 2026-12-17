@@ -173,6 +173,9 @@
 
   /* 转一转：可能性（器材样式来自 {{CSS_SPIN}} 的注入；卡片和按钮复用上面 net-* 那套） */
 {{CSS_SPIN}}
+
+  /* 旋转：方格纸上绕点转（样式来自 {{CSS_ROT}} 的注入） */
+{{CSS_ROT}}
 </style>
 </head>
 <body>
@@ -195,6 +198,7 @@
 <script>{{JS_COMMON}}</script>
 <script>{{JS_NET}}</script>
 <script>{{JS_SPIN}}</script>
+<script>{{JS_ROT}}</script>
 <script id="data" type="application/json">{{DATA_JSON}}</script>
 <script>
 var DATA = JSON.parse(document.getElementById('data').textContent);
@@ -286,10 +290,12 @@ function renderPanel(uid){
 
   var tabs = el('div','tabs');
   var tabList = [['map','想一想'], ['list','细目'], ['drill','算一算']];
+  if(u.rot) tabList.push(['rot','旋转']);
   if(u.spin) tabList.push(['spin','转一转']);
   if(u.net) tabList.push(['net','摆一摆']);
   if(VIEW === 'net' && !u.net) VIEW = 'map';
   if(VIEW === 'spin' && !u.spin) VIEW = 'map';
+  if(VIEW === 'rot' && !u.rot) VIEW = 'map';
   tabList.forEach(function(t){
     var b = el('button','tab' + (VIEW === t[0] ? ' on' : ''), t[1]);
     b.onclick = function(){ VIEW = t[0]; renderPanel(uid); };
@@ -303,6 +309,7 @@ function renderPanel(uid){
   else if(VIEW === 'drill') renderDrill(u, body);
   else if(VIEW === 'net') renderNet(u, body);
   else if(VIEW === 'spin') renderSpin(u, body);
+  else if(VIEW === 'rot') renderRot(u, body);
   else renderList(u, body);
 
   // 每个视图底部都标一次教材页，方便家长翻书核对

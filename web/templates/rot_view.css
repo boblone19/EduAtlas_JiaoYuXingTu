@@ -1,0 +1,29 @@
+/* 旋转（M4.10）：方格纸上的布局与配色。只在挂了 unit_rot.json 的册注入。
+ * 卡片、按钮、滑块复用 .net-card / .net-btn / .net-range（跟另外两件器材同一套）。 */
+
+.rot-wrap { display: grid; grid-template-columns: 1fr 246px; gap: 16px; align-items: start; }
+@media (max-width: 840px) { .rot-wrap { grid-template-columns: 1fr; } }
+.rot-board { background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 2px; }
+.rot-board svg { display: block; margin: 0 auto; max-width: 100%; background: #fff; border-radius: 10px; }
+
+.rot-grid { stroke: #e9eef6; stroke-width: 1; }
+.rot-axis { stroke: #ccd6e6; stroke-width: 1.6; }
+.rot-fill-src { fill: #B2DDFF; fill-opacity: 0.72; stroke: none; }
+.rot-fill-img { fill: #FFDAB0; fill-opacity: 0.66; stroke: none; }
+.rot-edge-src { fill: none; stroke: #2D55B2; stroke-width: 2.6; stroke-linejoin: round; }
+.rot-edge-img { fill: none; stroke: #EA700B; stroke-width: 2.4; stroke-dasharray: 7 5; stroke-linejoin: round; }
+.rot-link { fill: none; stroke: #9aa7bb; stroke-width: 1.4; stroke-dasharray: 4 4; }
+.rot-link.on { stroke: #EA700B; }
+.rot-arc { fill: none; stroke: #EA700B; stroke-width: 2.2; }
+.rot-o { fill: #1F2D3D; }
+.rot-lab-img { fill: #C2410C; }
+
+.rot-deg { font-size: 15px; padding: 2px 0 6px; }
+.rot-deg b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.rot-deg span { color: var(--dim); font-size: 12.5px; }
+.rot-map .rot-line { display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 13px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.rot-map .rot-line:last-of-type { border-bottom: 0; }
+.rot-map .rot-line b { color: #C2410C; font-variant-numeric: tabular-nums; }
+.rot-map .rot-line i { color: #b9bfc9; font-style: normal; }
+.rot-note { font-size: 12px; color: var(--dim); line-height: 1.7; margin-top: 8px; }
