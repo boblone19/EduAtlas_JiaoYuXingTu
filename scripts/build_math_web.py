@@ -61,6 +61,11 @@ def apply_rot(book: str, index: dict) -> int:
     return _apply_instrument(book, index, "unit_rot.json", "rot")
 
 
+def apply_circ(book: str, index: dict) -> int:
+    """把手写的 unit_circ.json 挂到对应单元上（只有挂了 circ 的单元才出现「拼一拼」页签）。"""
+    return _apply_instrument(book, index, "unit_circ.json", "circ")
+
+
 def _apply_instrument(book: str, index: dict, filename: str, key: str) -> int:
     path = KNOW / book / filename
     if not path.exists():
@@ -105,6 +110,9 @@ def build_book(book: str) -> dict | None:
     has_rot = apply_rot(book, index) > 0
     js_rot = (TPL / "rot_view.js").read_text(encoding="utf-8") if has_rot else ""
     css_rot = (TPL / "rot_view.css").read_text(encoding="utf-8") if has_rot else ""
+    has_circ = apply_circ(book, index) > 0
+    js_circ = (TPL / "circ_view.js").read_text(encoding="utf-8") if has_circ else ""
+    css_circ = (TPL / "circ_view.css").read_text(encoding="utf-8") if has_circ else ""
 
     tpl = (TPL / "math.html").read_text(encoding="utf-8")
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
@@ -117,6 +125,8 @@ def build_book(book: str) -> dict | None:
             .replace("{{CSS_SPIN}}", css_spin)
             .replace("{{JS_ROT}}", js_rot)
             .replace("{{CSS_ROT}}", css_rot)
+            .replace("{{JS_CIRC}}", js_circ)
+            .replace("{{CSS_CIRC}}", css_circ)
             .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -173,8 +183,8 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
 <header>
   <h1>数学 12 册</h1>
   <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。
-     五下「长方体和正方体」还多一个「摆一摆」：能点棱剪开看展开图；五上「可能性」多一个「转一转」：转盘转起来记账；
-     五上「图形的运动」多一个「旋转」：方格纸上绕点 O 转，看每个点转到哪去了。
+     五下「长方体和正方体」还多一个「摆一摆」：能点棱剪开看展开图，下面还排着「11 种展开图」；五上「可能性」多一个「转一转」：转盘转起来记账；
+     五上「图形的运动」多一个「旋转」：方格纸上绕点 O 转；六上「圆」多一个「拼一拼」：把圆等分拼成长方形，看 πr² 是怎么来的。
      · <a href="../search.html" style="color:#fff;text-decoration:underline">搜一搜 24 册</a></p>
   <p><a class="back" href="../index.html">← 全部科目</a> · <a class="back" href="../chn/index.html">语文 12 册</a></p>
 </header>

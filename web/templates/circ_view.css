@@ -1,0 +1,40 @@
+/* 拼一拼（圆的面积）的样式：左图右卡，卡片复用 net-* 那套观感，类名独立。 */
+
+.circ-wrap { display: grid; grid-template-columns: 1fr 252px; gap: 16px; align-items: start; }
+@media (max-width: 840px) { .circ-wrap { grid-template-columns: 1fr; } }
+.circ-board { background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 2px; }
+.circ-board svg { display: block; margin: 0 auto; max-width: 100%; }
+
+.circ-side { display: grid; gap: 10px; }
+.circ-card { background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
+.circ-stat { display: flex; justify-content: space-between; font-size: 13.5px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.circ-stat:last-of-type { border-bottom: 0; }
+.circ-stat b { font-variant-numeric: tabular-nums; }
+.circ-reply { font-size: 13px; line-height: 1.65; color: var(--dim); margin-top: 8px; }
+
+.circ-row { font-size: 13px; color: var(--dim); margin: 2px 0 5px; }
+.circ-row b { color: var(--ink); }
+.circ-range { width: 100%; accent-color: var(--brand); margin-top: 4px; }
+.circ-ticks { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--dim); }
+.circ-ticks span { cursor: pointer; padding: 1px 7px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.circ-ticks span:hover { background: #eef2ff; }
+.circ-ticks span.on { background: var(--brand); color: #fff; }
+
+.circ-line { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 3px 0; }
+.circ-line b { color: var(--brand); font-variant-numeric: tabular-nums; }
+.circ-note { font-size: 12px; color: var(--dim); line-height: 1.7; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.circ-tip { font-size: 12px; color: var(--dim); margin-top: 10px; line-height: 1.7; }
+
+/* SVG */
+.circ-ring { fill: #fff; stroke: #23272E; stroke-width: 1.6px; }
+.circ-src { fill: #B2DDFF; stroke: #2D55B2; stroke-width: 1px; }
+.circ-src.alt { fill: #FFDAB0; stroke: #EA700B; }
+.circ-dot { fill: #23272E; }
+.circ-lab {
+  font: 600 14px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  fill: #1F2D3D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round;
+}
+.circ-lab.mid { text-anchor: middle; }
+.circ-box { fill: none; stroke: #94A3B8; stroke-width: 1.4px; stroke-dasharray: 6px 5px; }
+.circ-fit { fill: #B2DDFF; stroke: #5C87C7; stroke-width: 0.8px; }
+.circ-fit.alt { fill: #FFDAB0; stroke: #DE9459; }
