@@ -1,0 +1,23 @@
+# 忽略原始教材 PDF（1.62 GB，不适合进版本库）
+raw_material/**/*.pdf
+raw_material/**/*.PDF
+
+# 可重建的中间件与缓存
+data/cache/
+*.tmp
+*.partial
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# 系统与编辑器
+Thumbs.db
+desktop.ini
+.DS_Store
+.idea/
+.vscode/
+*.log
