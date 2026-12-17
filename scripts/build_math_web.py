@@ -66,6 +66,11 @@ def apply_circ(book: str, index: dict) -> int:
     return _apply_instrument(book, index, "unit_circ.json", "circ")
 
 
+def apply_cyl(book: str, index: dict) -> int:
+    """把手写的 unit_cyl.json 挂到对应单元上（只有挂了 cyl 的单元才出现「卷一卷」页签）。"""
+    return _apply_instrument(book, index, "unit_cyl.json", "cyl")
+
+
 def _apply_instrument(book: str, index: dict, filename: str, key: str) -> int:
     path = KNOW / book / filename
     if not path.exists():
@@ -113,6 +118,9 @@ def build_book(book: str) -> dict | None:
     has_circ = apply_circ(book, index) > 0
     js_circ = (TPL / "circ_view.js").read_text(encoding="utf-8") if has_circ else ""
     css_circ = (TPL / "circ_view.css").read_text(encoding="utf-8") if has_circ else ""
+    has_cyl = apply_cyl(book, index) > 0
+    js_cyl = (TPL / "cyl_view.js").read_text(encoding="utf-8") if has_cyl else ""
+    css_cyl = (TPL / "cyl_view.css").read_text(encoding="utf-8") if has_cyl else ""
 
     tpl = (TPL / "math.html").read_text(encoding="utf-8")
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
@@ -127,6 +135,8 @@ def build_book(book: str) -> dict | None:
             .replace("{{CSS_ROT}}", css_rot)
             .replace("{{JS_CIRC}}", js_circ)
             .replace("{{CSS_CIRC}}", css_circ)
+            .replace("{{JS_CYL}}", js_cyl)
+            .replace("{{CSS_CYL}}", css_cyl)
             .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)

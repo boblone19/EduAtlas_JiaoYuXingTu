@@ -1,0 +1,42 @@
+/* 卷一卷（圆柱的侧面展开）的样式：左图右卡，类名独立，观感与 net 和 circ 那两套一致。 */
+
+.cyl-wrap { display: grid; grid-template-columns: 1fr 252px; gap: 16px; align-items: start; }
+@media (max-width: 840px) { .cyl-wrap { grid-template-columns: 1fr; } }
+.cyl-board { background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 2px; }
+.cyl-board svg { display: block; margin: 0 auto; max-width: 100%; }
+
+.cyl-side { display: grid; gap: 10px; }
+.cyl-card { background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
+.cyl-stat { display: flex; justify-content: space-between; font-size: 13.5px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.cyl-stat:last-of-type { border-bottom: 0; }
+.cyl-stat b { font-variant-numeric: tabular-nums; }
+.cyl-reply { font-size: 13px; line-height: 1.65; color: var(--dim); margin-top: 8px; }
+
+.cyl-row { font-size: 13px; color: var(--dim); margin: 2px 0 5px; }
+.cyl-row b { color: var(--ink); }
+.cyl-range { width: 100%; accent-color: var(--brand); margin-top: 4px; }
+.cyl-ticks { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--dim); }
+.cyl-ticks span { cursor: pointer; padding: 1px 7px; border-radius: 6px; }
+.cyl-ticks span:hover { background: #eef2ff; }
+
+.cyl-line { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; padding: 4px 0; }
+.cyl-line span { color: var(--dim); }
+.cyl-line b { color: var(--brand); font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.cyl-note { font-size: 12px; color: var(--dim); line-height: 1.7; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.cyl-tip { font-size: 12px; color: var(--dim); margin-top: 10px; line-height: 1.7; }
+
+/* SVG */
+.cyl-body { fill: #EAF2FB; stroke: #23272E; stroke-width: 1.6px; }
+.cyl-top { fill: #F5FAFF; stroke: #23272E; stroke-width: 1.6px; }
+.cyl-back { fill: none; stroke: #94A3B8; stroke-width: 1.2px; stroke-dasharray: 5px 4px; }
+.cyl-front { fill: none; stroke: #23272E; stroke-width: 1.6px; }
+.cyl-paper { fill: #FFE9B8; stroke: none; }
+.cyl-paperEdge { fill: none; stroke: #D8A24A; stroke-width: 1.2px; }
+.cyl-rib { stroke: #EFD9A2; stroke-width: 1px; }
+.cyl-mark { stroke: #94A3B8; stroke-width: 1px; stroke-dasharray: 4px 3px; }
+.cyl-lab {
+  font: 600 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  fill: #1F2D3D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round;
+}
+.cyl-lab.mid { text-anchor: middle; }
+.cyl-lab.dim { fill: #64748B; font-weight: 500; }
