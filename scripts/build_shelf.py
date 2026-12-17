@@ -82,15 +82,21 @@ def card(book: str) -> str:
     flag = ""
     if st["read_char_unique"] < 10:
         flag = '<div class="flag">教材本册没有识字表，会认字为 0 是事实</div>'
+    # 「辨一辨」只有书末带词语表的册次才有题，卡片据实写，不写「即将上线」
+    hp = DERIVED / book / "homophone.json"
+    n_homo = sum(len(v) for v in read_json(hp).values()) if hp.exists() else 0
+    forms = "四形态：玩一玩 · 想一想 · 学一学 · 辨一辨" if n_homo else \
+            "三形态：玩一玩 · 想一想 · 学一学"
+    homo_line = f'<div class="flag">辨一辨 {n_homo} 道同音字题</div>' if n_homo else ""
     return f"""      <a class="book" href="{book}/index.html">
         <h2>{grade}<em>{term}</em></h2>
-        <div class="meta">三形态：玩一玩 · 想一想 · 学一学</div>
+        <div class="meta">{forms}</div>
         <div class="nums">
           <span><b>{st['lessons']}</b>课目</span>
           <span><b>{st['points']}</b>知识点</span>
           <span><b>{st['read_char_unique']}</b>会认字</span>
           <span><b>{st['write_char_unique']}</b>会写字</span>
-        </div>{flag}
+        </div>{homo_line}{flag}
       </a>"""
 
 
@@ -169,7 +175,7 @@ def main() -> None:
     <div>
       <h1>小学语文 <span>学习乐园</span></h1>
       <p>一年级到六年级，12 册教材全部接上知识点。<br>
-         每一课都有「玩一玩」（认字辨调）、「想一想」（课文脑图）、「学一学」（知识扩展），双击打开就能用，不用联网。</p>
+         每一课都有「玩一玩」（认字辨调）、「想一想」（课文脑图）、「学一学」（知识扩展）；二年级起多一个「辨一辨」（同音字选字）。双击打开就能用，不用联网。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>{len(BOOKS)}</b><span>册</span></div>
@@ -230,7 +236,7 @@ body {{ background: #faf8f5; }}
         <span><b>{total_lessons}</b>课目</span>
         <span><b>{total_points}</b>知识点</span>
       </div>
-      <div class="flag">12 册全部打通，三种形态都能玩</div>
+      <div class="flag">12 册全部打通，三种形态都能玩，10 册还能辨同音字</div>
     </a>
     <a class="book" href="math/index.html">
       <h2>数学 <em>12 册</em></h2>

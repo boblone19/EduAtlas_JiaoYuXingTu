@@ -100,7 +100,9 @@
       book: D.bookId,
       title: "错题本 · " + (D.bookName || ""),
       ask: "这个字念什么？",
-      makeOptions: makeCharOptions,
+      makeOptions: function (it) {
+        return it.kind === "同音字" ? makeHomoOptions(it) : makeCharOptions(it);
+      },
       bigSubject: true,
       jumpHref: function (r) {
         return "lesson.html?l=" + encodeURIComponent(r.ref) + "&tab=game";
@@ -124,6 +126,21 @@
       page: (content.source_pages || {}).printed_start || null
     });
     if (_paintBadge) _paintBadge();
+  }
+
+  /* 错题本重练：同音字题得拿回当初那几个同音字，才能还原「真的要分清楚」的选择。
+     按题面回查本册的题目；查不到（跨册的旧错题）就只留答案和你当时选的那个。 */
+  function makeHomoOptions(it) {
+    var lessons = D.lessons || {};
+    for (var k in lessons) {
+      var arr = lessons[k].homo || [];
+      for (var j = 0; j < arr.length; j++) {
+        var h = arr[j];
+        var p = h.w.slice(0, h.i) + "□" + h.w.slice(h.i + 1) + "（" + h.py + "）";
+        if (p === it.prompt) return h.o.slice();
+      }
+    }
+    return [it.answer, it.mine];
   }
 
   /* ============================ 首页 ============================ */
@@ -201,7 +218,7 @@
   function currentTab() {
     var m = /[?&]tab=([^&]+)/.exec(location.search);
     var t = m ? m[1] : "game";
-    return ["game", "map", "explore"].indexOf(t) >= 0 ? t : "game";
+    return ["game", "map", "explore", "homo"].indexOf(t) >= 0 ? t : "game";
   }
 
   function setupLesson() {
@@ -242,7 +259,19 @@
     renderMap($("#panel-map"), content, knowledge, goals);
     renderExplore($("#panel-explore"), content, knowledge, goals, pack.extras || []);
 
-    show(currentTab());
+    // 「辨一辨」只有词语表里配得出同音字的课才有；没题的课直接把页签藏掉
+    var homoTab = document.getElementById("tab-homo");
+    var homos = pack.homo || [];
+    if (homos.length && homoTab) {
+      homoTab.hidden = false;
+      renderHomo($("#panel-homo"), content, homos);
+    } else if (homoTab) {
+      homoTab.hidden = true;
+    }
+
+    var tab = currentTab();
+    if (tab === "homo" && !homos.length) tab = "game";
+    show(tab);
   }
 
   /* ---------------- 玩一玩：认字辨调 ---------------- */
@@ -392,6 +421,127 @@
       stage.appendChild(box);
     }
 
+    next();
+  }
+
+  /* ---------------- 辨一辨：同音字选字 ----------------
+     词来自书末词语表、音来自书末字表（scripts/gen_homophone.py）：读完整个词、
+     认准那个音，再从几个「读音一样、写法不一样」的字里挑一个。 */
+  function renderHomo(panel, content, items) {
+    if (!items || !items.length) {
+      panel.appendChild(el("div", "empty",
+        "这节课的词语表里没有能配上同音字的词。可以点「玩一玩」练认字辨调。"));
+      return;
+    }
+
+    var bar = el("div", "game-bar");
+    var counter = el("span");
+    var prog = el("div", "progress");
+    var fill = el("i");
+    prog.appendChild(fill);
+    var score = el("span");
+    bar.appendChild(counter); bar.appendChild(prog); bar.appendChild(score);
+    panel.appendChild(bar);
+
+    var stage = el("div", "stage");
+    panel.appendChild(stage);
+    var ask = el("div", "homo-ask",
+      "这个词里少了一个字。方框上标着它的读音，该写哪一个？");
+    panel.insertBefore(ask, stage);
+
+    var state = { i: 0, ok: 0, qs: [] };
+
+    function pick() {
+      var pool = shuffle(items.slice());
+      return pool.slice(0, Math.min(8, pool.length));
+    }
+
+    function paintBar() {
+      counter.innerHTML = "第 <b>" + Math.min(state.i + 1, state.qs.length) + "</b> / " + state.qs.length + " 题";
+      fill.style.width = (state.i / state.qs.length * 100) + "%";
+      score.innerHTML = "答对 <b>" + state.ok + "</b>";
+    }
+
+    function next() {
+      if (state.i >= state.qs.length) return finish();
+      var q = state.qs[state.i];
+      paintBar();
+      stage.innerHTML = "";
+
+      /* 词条：一个字一个字排，缺的那个位置是一个虚线框，框上方标拼音 */
+      var word = el("div", "homo-word");
+      for (var k = 0; k < q.w.length; k++) {
+        if (k === q.i) {
+          var box = el("span", "homo-box");
+          box.appendChild(el("em", null, q.py));
+          box.appendChild(el("i", null, ""));
+          word.appendChild(box);
+        } else {
+          word.appendChild(el("span", null, q.w[k]));
+        }
+      }
+      stage.appendChild(word);
+      var tip = el("div", "homo-tip", "读一读，把这个字填进方框");
+      stage.appendChild(tip);
+
+      var boxEl = word.querySelector(".homo-box i");
+      var opts = el("div", "options homo-opts");
+      var locked = false;
+      shuffle(q.o.slice()).forEach(function (o) {
+        var b = el("button", "opt", o);
+        b.addEventListener("click", function () {
+          if (locked) return;
+          locked = true;
+          var right = o === q.a;
+          b.classList.add(right ? "right" : "wrong");
+          Array.prototype.forEach.call(opts.children, function (x) {
+            x.disabled = true;
+            if (x.textContent === q.a) x.classList.add("right");
+            else if (x !== b) x.classList.add("dim");
+          });
+          boxEl.textContent = q.a;
+          box.classList.add(right ? "right" : "wrong");
+          tip.textContent = "整词是「" + q.w + "」";
+          if (right) {
+            state.ok++;
+          } else {
+            noteWrong({
+              kind: "同音字",
+              prompt: q.w.slice(0, q.i) + "□" + q.w.slice(q.i + 1) + "（" + q.py + "）",
+              answer: q.a
+            }, o, content);
+          }
+          paintBar();
+          setTimeout(function () { state.i++; next(); }, right ? 620 : 1200);
+        });
+        opts.appendChild(b);
+      });
+      stage.appendChild(opts);
+    }
+
+    function finish() {
+      var rate = state.ok / state.qs.length;
+      var stars = rate >= 0.9 ? 3 : rate >= 0.7 ? 2 : 1;
+      fill.style.width = "100%";
+      ask.hidden = true;
+      stage.innerHTML = "";
+      var box = el("div", "result");
+      box.appendChild(el("div", "stars", "★".repeat(stars) + "☆".repeat(3 - stars)));
+      box.appendChild(el("h2", null,
+        stars === 3 ? "全对了！" : stars === 2 ? "不错，再练一遍" : "慢慢来，多读几遍"));
+      box.appendChild(el("p", null, "答对 " + state.ok + " / " + state.qs.length + " 题"));
+      var again = el("button", "big-btn", "再来一轮");
+      again.addEventListener("click", function () {
+        state = { i: 0, ok: 0, qs: [] };
+        state.qs = pick();
+        ask.hidden = false;
+        next();
+      });
+      box.appendChild(again);
+      stage.appendChild(box);
+    }
+
+    state.qs = pick();
     next();
   }
 

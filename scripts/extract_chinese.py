@@ -651,6 +651,10 @@ def parse_vocab_tables(doc: pymupdf.Document) -> dict:
                     slot = tables[cur_table].get(pick(x0, row_anchors[i]) or "")
                     if slot is not None:
                         slot["chars"] += list(text)
+                        # 词语表的一个格子就是一个词（「妈妈」「四海为家」），
+                        # chars 是拍平的字序、丢了词边界；words 把整词留一份，出「同音字选字」题要用。
+                        if cur_table == "词语表" and 2 <= len(text) <= 4:
+                            slot.setdefault("words", []).append(text)
                     continue
                 if not PINYIN_LINE_RE.match(text):
                     continue
@@ -659,11 +663,14 @@ def parse_vocab_tables(doc: pymupdf.Document) -> dict:
                 if target is not None:
                     target.setdefault("_py", []).append(text)
 
-    for tab in tables.values():
+    for tab_name, tab in tables.items():
         for slot in tab.values():
+            words = slot.pop("words", None)
             seq = slot.pop("_py", [])
             # 注音与字一一对应才采用，长度不符说明这一组漏字或有跨栏，宁可留给字典补音
             slot["py"] = {c: p for c, p in zip(slot["chars"], seq)} if len(seq) == len(slot["chars"]) else {}
+            if tab_name == "词语表":
+                slot["words"] = words or []
     return tables
 
 
@@ -711,6 +718,11 @@ def attach_vocab_tables(lesson: dict, tables: dict, mapping: dict) -> dict:
         py = {c: decode(raw, mapping)[0] for c, raw in les["py"].items()}
         if py:
             lesson[f"{field}_pinyin"] = py
+    # 词语表的词（不分园地）：一个词一个格子，这里是原样的词，不是拍平的字。
+    if gno is None:
+        wt = pick_table_group(tables.get("词语表", {}), typ, seq, None)
+        if wt and wt.get("words"):
+            lesson["vocab_words"] = wt["words"]
     return lesson
 
 

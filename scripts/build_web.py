@@ -47,13 +47,17 @@ def main() -> None:
     out_dir = ROOT / "output" / "web" / "chn" / book
 
     index = json.loads(read(base / "knowledge_index.json"))
+    # 同音字选字题（scripts/gen_homophone.py 生成）：词来自书末词语表，音来自书末字表
+    homo_path = base / "homophone.json"
+    homo = json.loads(read(homo_path)) if homo_path.exists() else {}
     lessons = {}
     for p in sorted((base / "lessons").glob("*.json")):
         content = json.loads(read(p))
         lid = content["lesson_id"]
         kpath = base / "knowledge" / f"{lid}.json"
         knowledge = json.loads(read(kpath)) if kpath.exists() else {"points": [], "unit_id": ""}
-        lessons[lid] = {"content": content, "knowledge": knowledge, "extras": knowledge.get("extras", [])}
+        lessons[lid] = {"content": content, "knowledge": knowledge, "extras": knowledge.get("extras", []),
+                        "homo": homo.get(lid) or []}
 
     data = {
         "bookId": book,
