@@ -63,6 +63,7 @@ def main() -> None:
     kinds: Counter = Counter()
     no_body = []
     py_cover = []
+    vocab_tot = vocab_hit = 0
     for l in lessons:
         ks = Counter(b["kind"] for b in l["blocks"])
         kinds.update(ks)
@@ -70,14 +71,21 @@ def main() -> None:
             no_body.append(f"{l['lesson_id']}（{l['title']}）")
         tot = hit = 0
         for b in l["blocks"]:
+            is_vocab = b["kind"] == "vocab"
             for c in b.get("char_pinyin", []):
-                if is_cjk(c["ch"]):
+                if not is_cjk(c["ch"]):
+                    continue
+                if is_vocab:
+                    vocab_tot += 1
+                    vocab_hit += 1 if c["pinyin"] else 0
+                else:
                     tot += 1
                     hit += 1 if c["pinyin"] else 0
         if tot:
             py_cover.append((l["lesson_id"], l["title"], hit / tot, tot))
     py_cover.sort(key=lambda x: x[2])
     overall = (sum(p[2] * p[3] for p in py_cover) / sum(p[3] for p in py_cover)) if py_cover else 0
+    vocab_rate = (vocab_hit / vocab_tot) if vocab_tot else 0.0
 
     warn = [(l["lesson_id"], w) for l in lessons for w in l["warnings"]]
 
@@ -90,7 +98,8 @@ def main() -> None:
         f"- 印刷页覆盖：第 2–{last_end} 页",
         f"- 页码空洞：{'、'.join(gaps) if gaps else '无'}",
         f"- 结构问题：{len(problems)} 项",
-        f"- 正文拼音覆盖率：**{overall:.1%}**",
+        f"- 正文拼音覆盖率：**{overall:.1%}**（汉字 {sum(p[3] for p in py_cover)} 个）",
+        f"- 会认字条拼音覆盖率：**{vocab_rate:.1%}**（汉字 {vocab_tot} 个）",
         f"- 抽取告警：{len(warn)} 条",
         "",
         "## 块类型分布",

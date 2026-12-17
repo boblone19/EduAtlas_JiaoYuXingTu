@@ -7,15 +7,26 @@
 - 素材体检报告：[`docs/inventory.md`](docs/inventory.md)
 - 素材清单：`data/manifest.csv`
 
+## 现在就能用
+
+直接双击 **`output/web/chn-g1a/index.html`**：语文一年级上册 49 课，每课三个页签——
+
+- **玩一玩**：认字辨调，四个选项是同音节的四个声调，8 题一轮
+- **想一想**：一课一张脑图（目标 / 课文 / 会认字 / 会写字 / 拼音 / 我能做到 / 小知识），点节点看详情
+- **学一学**：单元目标 + 本课知识点 + 课文练习原文 + 扩展卡
+
+不需要联网、不需要装东西、不需要起服务器。
+
 ## 目录
 
 ```
 raw_material/   原始教材 PDF（只读，不进版本库）
-docs/           项目说明、决策记录、体检报告
-data/           manifest.csv、derived/ 结构化产物、cache/ 缓存
+docs/           项目说明、决策记录、质检报告
+data/           manifest.csv、derived/ 结构化产物与知识点、knowledge/ 知识规则与扩展卡、cache/ 缓存
 scripts/        处理脚本
+web/src/        活动层模板（HTML/CSS/JS，不含数据）
 assets/         从教材裁出的媒体资源
-output/         交付物（游戏、脑图、扩展卡片）
+output/         review/ Markdown 校对稿、web/ 可直接打开的学习页
 ```
 
 ## 起步
@@ -27,10 +38,13 @@ python scripts/build_manifest.py            # 扫描素材，生成清单与体�
 python scripts/build_pinyin_map.py          # 推导拼音声调字母映射表（约 4 分钟）
 python scripts/extract_chinese.py chn-g1a   # 抽取一册语文：课级 JSON + Markdown 校对稿
 python scripts/validate_lessons.py chn-g1a  # 质检：页码覆盖、拼音覆盖率、告警
+python scripts/build_knowledge.py chn-g1a   # 知识点层：挂教材单元目标、教材拼音优先
+python scripts/build_web.py chn-g1a         # 打包成两个自包含 HTML
 ```
 
 ## 当前阶段
 
-M0 骨架完成，M1 单册打样完成：`chn-g1a`（一年级上册）已产出 49 条课目 JSON，
-印刷页 2–110 全覆盖，正文拼音覆盖率 97.6%，抽取告警 0（见 `docs/qc-chn-g1a.md`）。
-下一步 M2：在同一册上做出游戏、脑图、知识扩展各一个最小样例。
+M0 骨架、M1 单册内容层、M2 三形态打样均已完成。`chn-g1a` 产出 49 条课目、
+785 个知识点（会认字 342、会写字 110），印刷页 2–110 全覆盖，抽取告警 0（见 `docs/qc-chn-g1a.md`）。
+
+下一步 M3：把同一套脚本扩到语文 12 册，先看三年级的跨栏排版会不会破规则。

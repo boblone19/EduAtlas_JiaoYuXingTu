@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "note": "知识点类型体系。类型只增不改名；新增类型必须同时给出 label/desc/evidence，活动层按 type 决定能玩什么。",
+  "types": {
+    "read_char": {
+      "label": "会认字",
+      "desc": "能认读、读准字音，见到字能说出读音",
+      "evidence": "教材课后「会认字」条 / 识字表",
+      "activity": ["char_pinyin_match", "tone_choice"]
+    },
+    "write_char": {
+      "label": "会写字",
+      "desc": "能按笔顺规则书写，注意间架结构",
+      "evidence": "教材田字格描红 / 写字表",
+      "activity": ["stroke_trace"],
+      "limitation": "笔画与笔顺不在文本层，活动层先做认读，书写待接笔顺数据"
+    },
+    "pinyin_letter": {
+      "label": "拼音字母",
+      "desc": "读准音、认清形，能读四声",
+      "evidence": "四线三格字母表",
+      "activity": ["tone_choice"]
+    },
+    "pinyin_syllable": {
+      "label": "音节拼读",
+      "desc": "声母+韵母拼成音节，含两拼/三拼音节",
+      "evidence": "拼音课的拼读练习",
+      "activity": ["tone_choice"]
+    },
+    "text": {
+      "label": "课文朗读",
+      "desc": "正确、流利地朗读，部分要求背诵",
+      "evidence": "课后练习「朗读课文」「背诵课文」",
+      "activity": ["read_aloud"]
+    },
+    "skill": {
+      "label": "学习方法",
+      "desc": "从课后练习提炼的语文要素，如数自然段、辨读音、观察",
+      "evidence": "课后练习提示语",
+      "activity": ["quiz"]
+    },
+    "culture": {
+      "label": "文化与习惯",
+      "desc": "识字文化、读书习惯、爱国与生活常识",
+      "evidence": "注释、语文园地、快乐读书吧、入学教育",
+      "activity": ["card"]
+    }
+  },
+  "extension_hooks": {
+    "goals": "每条知识点可挂 unit_goals 里的目标 id，数组，允许一挂多",
+    "aliases": "同一知识点的其他说法（同义标签），用于跨册合并",
+    "merge_key": "跨册去重键，如 char:天 / pinyin:a；同键知识点可在后续册次合并成一张学习轨迹",
+    "curriculum": "预留字段：将来对接课标编号时写在此，不改已有结构"
+  }
+}

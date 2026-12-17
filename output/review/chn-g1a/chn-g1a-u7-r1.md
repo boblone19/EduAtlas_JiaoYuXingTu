@@ -102,7 +102,7 @@ tā děng a děng a děng dào huā dōu luò guāng le yě méi
 看见花生。
 kàn jiàn huā shēng
 
-**会认字**：小松鼠感到很奇
+**会认字**：小 松 鼠 感 到 很 奇
 
 怪，自言自语地说：“ 是
 guài zì yán zì yǔ de shuō shì

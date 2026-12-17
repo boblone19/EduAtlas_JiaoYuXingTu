@@ -1,0 +1,679 @@
+/* 语文学习乐园 · 活动层（纯网页，数据全部内联，双击即可用，无需服务器） */
+(function () {
+  "use strict";
+
+  var D = window.__DATA__ || {};
+  var TYPE_LABEL = {
+    read_char: "会认字",
+    write_char: "会写字",
+    pinyin_letter: "拼音字母",
+    pinyin_syllable: "音节拼读",
+    text: "朗读",
+    skill: "方法",
+    culture: "文化",
+    orientation: "入学教育",
+    literacy: "识字",
+    pinyin: "汉语拼音",
+    reading: "阅读",
+    appendix: "附录"
+  };
+  var TYPE_COLOR = {
+    read_char: "#47a889",
+    write_char: "#5b8def",
+    pinyin_letter: "#f2a03d",
+    pinyin_syllable: "#f2a03d",
+    text: "#9b7ede",
+    skill: "#e2707a",
+    culture: "#8a9a5b"
+  };
+  var TONE_TABLE = { a: "āáǎà", o: "ōóǒò", e: "ēéěè", i: "īíǐì", u: "ūúǔù", ü: "ǖǘǚǜ" };
+  var TONE_NAME = ["一声", "二声", "三声", "四声"];
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function deTone(s) {
+    var map = {};
+    Object.keys(TONE_TABLE).forEach(function (base) {
+      Array.from(TONE_TABLE[base]).forEach(function (v, i) { map[v] = [base, i]; });
+    });
+    return map[s] || null;
+  }
+  /* 同一音节的其他三个声调，用于「辨调」干扰项 */
+  function otherTones(py) {
+    for (var i = 0; i < py.length; i++) {
+      var hit = deTone(py.charAt(i));
+      if (hit) {
+        var base = hit[0], idx = hit[1];
+        return Array.from(TONE_TABLE[base])
+          .filter(function (_, k) { return k !== idx; })
+          .map(function (v) { return py.slice(0, i) + v + py.slice(i + 1); });
+      }
+    }
+    return [];
+  }
+
+  /* ============================ 首页 ============================ */
+  function renderIndex() {
+    var stats = D.stats || {};
+    var box = $("#hero-stats");
+    [
+      [stats.lessons, "课目"],
+      [stats.points, "知识点"],
+      [stats.read_char_unique, "会认字"],
+      [stats.with_extras, "示范课有扩展卡"]
+    ].forEach(function (pair) {
+      var s = el("div", "stat");
+      s.appendChild(el("b", null, pair[0]));
+      s.appendChild(el("i", null, pair[1]));
+      box.appendChild(s);
+    });
+
+    var host = $("#units");
+    D.units.forEach(function (u) {
+      var lessons = u.lessons.map(function (id) { return D.index[id]; }).filter(Boolean);
+      if (!lessons.length) return;
+      var sec = el("section", "unit");
+      var head = el("div", "unit-head");
+      head.appendChild(el("h2", null, u.name || u.unit_id));
+      head.appendChild(el("em", null, lessons.length + " 课"));
+      sec.appendChild(head);
+
+      if (u.goals && u.goals.length) {
+        var ul = el("ul", "goals");
+        u.goals.forEach(function (g) { ul.appendChild(el("li", null, g.text)); });
+        sec.appendChild(ul);
+      }
+
+      var grid = el("div", "cards");
+      lessons.forEach(function (l, i) {
+        var card = el("article", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "no", String(i + 1)));
+        top.appendChild(el("h3", null, l.title));
+        card.appendChild(top);
+
+        var chips = el("div", "card-meta");
+        var chip = el("span", "chip " + l.type, TYPE_LABEL[l.type] || l.type);
+        chips.appendChild(chip);
+        var pts = el("span");
+        pts.innerHTML = "知识点 <b>" + l.points + "</b>";
+        chips.appendChild(pts);
+        if (l.extras) {
+          var ex = el("span");
+          ex.innerHTML = "扩展 <b>" + l.extras + "</b>";
+          chips.appendChild(ex);
+        }
+        card.appendChild(chips);
+
+        var acts = el("div", "actions");
+        [["game", "玩一玩", "primary"], ["map", "想一想", ""], ["explore", "学一学", ""]].forEach(function (a) {
+          var link = el("a", a[2], a[1]);
+          link.href = "lesson.html?l=" + encodeURIComponent(l.lesson_id) + "&tab=" + a[0];
+          acts.appendChild(link);
+        });
+        card.appendChild(acts);
+        grid.appendChild(card);
+      });
+      sec.appendChild(grid);
+      host.appendChild(sec);
+    });
+  }
+
+  /* ============================ 课目页 ============================ */
+  function currentLessonId() {
+    var m = /[?&]l=([^&]+)/.exec(location.search);
+    return m ? decodeURIComponent(m[1]) : (D.lessonOrder || [])[0];
+  }
+  function currentTab() {
+    var m = /[?&]tab=([^&]+)/.exec(location.search);
+    var t = m ? m[1] : "game";
+    return ["game", "map", "explore"].indexOf(t) >= 0 ? t : "game";
+  }
+
+  function setupLesson() {
+    var id = currentLessonId();
+    var pack = D.lessons[id];
+    var host = $("#lesson");
+    if (!pack) {
+      host.appendChild(el("p", "empty", "没有找到这节课的数据：" + id));
+      return;
+    }
+    var content = pack.content, knowledge = pack.knowledge;
+    var summary = D.index[id] || {};
+
+    $(".topbar .title").textContent = content.title;
+    $(".topbar .unitname").textContent = content.unit + " · 印刷页 " +
+      content.source_pages.printed_start + "–" + content.source_pages.printed_end;
+    document.title = content.title + " · " + D.bookName;
+
+    var tabs = document.querySelectorAll(".tabs button");
+    function show(tab) {
+      Array.prototype.forEach.call(tabs, function (b) {
+        b.classList.toggle("on", b.dataset.tab === tab);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll(".panel"), function (p) {
+        p.classList.toggle("on", p.dataset.panel === tab);
+      });
+      var url = location.pathname + "?l=" + encodeURIComponent(id) + "&tab=" + tab;
+      try { history.replaceState(null, "", url); } catch (e) { /* file:// 下可能被拒，忽略 */ }
+    }
+    Array.prototype.forEach.call(tabs, function (b) {
+      b.addEventListener("click", function () { show(b.dataset.tab); });
+    });
+
+    var unit = (D.units || []).filter(function (u) { return u.unit_id === knowledge.unit_id; })[0];
+    var goals = unit ? unit.goals : [];
+
+    renderGame($("#panel-game"), content, knowledge);
+    renderMap($("#panel-map"), content, knowledge, goals);
+    renderExplore($("#panel-explore"), content, knowledge, goals, pack.extras || []);
+
+    show(currentTab());
+  }
+
+  /* ---------------- 玩一玩：认字辨调 ---------------- */
+  function buildQuestions(content, knowledge) {
+    var chars = [], seen = {};
+    knowledge.points.forEach(function (p) {
+      if (p.type !== "read_char" && p.type !== "write_char") return;
+      if (!p.pinyin || seen[p.label]) return;
+      seen[p.label] = 1;
+      chars.push({ ch: p.label, py: p.pinyin, ref: p.pinyin_source === "dict" });
+    });
+    var taught = chars.filter(function (c) { return !c.ref; });
+    var pool = shuffle(taught).concat(shuffle(chars.filter(function (c) { return c.ref; })));
+
+    var qs = pool.slice(0, Math.min(8, pool.length)).map(function (c) {
+      var distract = otherTones(c.py);
+      var others = shuffle(pool.filter(function (o) { return o.py !== c.py; }));
+      for (var i = 0; i < others.length && distract.length < 3; i++) {
+        if (distract.indexOf(others[i].py) < 0) distract.push(others[i].py);
+      }
+      var options = shuffle([c.py].concat(distract.slice(0, 3)));
+      return { kind: "char", prompt: c.ch, ask: "这个字念什么？", answer: c.py, options: options, ref: c.ref };
+    });
+
+    if (!qs.length) {
+      knowledge.points.forEach(function (p) {
+        if (p.type !== "pinyin_letter" || !p.tones || p.tones.length !== 4) return;
+        var idx = Math.floor(Math.random() * 4);
+        qs.push({
+          kind: "tone",
+          prompt: p.label,
+          ask: "哪个是「" + p.label + "」的" + TONE_NAME[idx] + "？",
+          answer: p.tones[idx],
+          options: shuffle(p.tones.slice()),
+          ref: false
+        });
+      });
+      qs = shuffle(qs).slice(0, 8);
+    }
+    return qs;
+  }
+
+  function renderGame(panel, content, knowledge) {
+    var qs = buildQuestions(content, knowledge);
+    if (!qs.length) {
+      panel.appendChild(el("div", "empty",
+        "这节课只有拼音字母，字母认读需要听声音，M2 暂不做语音题。" +
+        "可以先点「想一想」看这节课的脑图，或回到首页换一节有生字的课。"));
+      return;
+    }
+
+    var bar = el("div", "game-bar");
+    var counter = el("span");
+    var prog = el("div", "progress");
+    var fill = el("i");
+    prog.appendChild(fill);
+    var score = el("span");
+    var streak = el("span");
+    bar.appendChild(counter); bar.appendChild(prog); bar.appendChild(score); bar.appendChild(streak);
+    panel.appendChild(bar);
+
+    var stage = el("div", "stage");
+    panel.appendChild(stage);
+
+    var state = { i: 0, ok: 0, streak: 0, best: 0, wrong: [] };
+
+    function paintBar() {
+      counter.innerHTML = "第 <b>" + Math.min(state.i + 1, qs.length) + "</b> / " + qs.length + " 题";
+      fill.style.width = (state.i / qs.length * 100) + "%";
+      score.innerHTML = "答对 <b>" + state.ok + "</b>";
+      streak.innerHTML = state.streak > 1 ? "连对 <b>" + state.streak + "</b> 🔥" : "";
+    }
+
+    function next() {
+      if (state.i >= qs.length) return finish();
+      var q = qs[state.i];
+      paintBar();
+      stage.innerHTML = "";
+      stage.appendChild(el("div", "ask", q.ask));
+      stage.appendChild(el("div", "subject" + (q.kind === "tone" ? " py" : ""), q.prompt));
+      stage.appendChild(el("div", "hint", q.ref ? "这个字的注音来自字典（教材未标注），供参考" : ""));
+
+      var opts = el("div", "options");
+      var locked = false;
+      q.options.forEach(function (o) {
+        var b = el("button", "opt", o);
+        b.addEventListener("click", function () {
+          if (locked) return;
+          locked = true;
+          var right = o === q.answer;
+          b.classList.add(right ? "right" : "wrong");
+          Array.prototype.forEach.call(opts.children, function (x) {
+            x.disabled = true;
+            if (x.textContent === q.answer) x.classList.add("right");
+            else if (x !== b) x.classList.add("dim");
+          });
+          if (right) {
+            state.ok++; state.streak++;
+            state.best = Math.max(state.best, state.streak);
+          } else {
+            state.streak = 0;
+            state.wrong.push({ q: q.prompt, answer: q.answer, mine: o });
+          }
+          paintBar();
+          setTimeout(function () { state.i++; next(); }, right ? 620 : 1100);
+        });
+        opts.appendChild(b);
+      });
+      stage.appendChild(opts);
+    }
+
+    function finish() {
+      var rate = state.ok / qs.length;
+      var stars = rate >= 0.9 ? 3 : rate >= 0.7 ? 2 : 1;
+      fill.style.width = "100%";
+      stage.innerHTML = "";
+      var box = el("div", "result");
+      box.appendChild(el("div", "stars", "★".repeat(stars) + "☆".repeat(3 - stars)));
+      box.appendChild(el("h2", null, stars === 3 ? "太棒了！" : stars === 2 ? "不错，再练一遍" : "慢慢来，多读几遍"));
+      box.appendChild(el("p", null, "答对 " + state.ok + " / " + qs.length + " 题 · 最高连对 " + state.best));
+
+      if (state.wrong.length) {
+        var recap = el("div", "recap");
+        recap.appendChild(el("div", null, "看一看这几题："));
+        state.wrong.forEach(function (w) {
+          var row = el("div");
+          row.innerHTML = "<b>" + w.q + "</b><span class='ok'>" + w.answer + "</span>" +
+            " <span>（你选了 " + w.mine + "）</span>";
+          recap.appendChild(row);
+        });
+        box.appendChild(recap);
+      }
+
+      var again = el("button", "big-btn", "再来一次");
+      again.addEventListener("click", function () {
+        state = { i: 0, ok: 0, streak: 0, best: 0, wrong: [] };
+        qs = buildQuestions(content, knowledge);
+        next();
+      });
+      box.appendChild(again);
+      var toMap = el("button", "big-btn ghost", "去想一想");
+      toMap.addEventListener("click", function () {
+        document.querySelector('.tabs button[data-tab="map"]').click();
+      });
+      box.appendChild(toMap);
+      stage.appendChild(box);
+    }
+
+    next();
+  }
+
+  /* ---------------- 想一想：脑图 ---------------- */
+  function renderMap(panel, content, knowledge, goals) {
+    var branches = [];
+    var bodyIdx = 0;
+
+    if (goals && goals.length) {
+      branches.push({
+        label: "学习目标", color: "#f2a03d",
+        children: goals.map(function (g) {
+          return { label: short(g.text, 16), detail: "<b>目标</b>：" + g.text, w: 268 };
+        })
+      });
+    }
+
+    var bodies = content.blocks.filter(function (b) { return b.kind === "body"; });
+    if (bodies.length) {
+      branches.push({
+        label: "课文", color: "#9b7ede",
+        children: bodies.map(function (b) {
+          bodyIdx++;
+          var isPara = bodies.length > 1;
+          return {
+            label: short(b.text, 14),
+            detail: "<b>" + (isPara ? "第 " + bodyIdx + " 段" : "课文") + "</b>：" + b.text +
+              (b.pinyin ? "<br><span style='color:#9b9'>" + b.pinyin + "</span>" : ""),
+            w: 268
+          };
+        })
+      });
+    }
+    var displays = content.blocks.filter(function (b) { return b.kind === "display"; });
+    if (!bodies.length && displays.length) {
+      branches.push({
+        label: "课文", color: "#9b7ede",
+        children: displays.map(function (b) {
+          return { label: b.text, detail: "<b>课文</b>：" + b.text, w: 200 };
+        })
+      });
+    }
+
+    var reads = knowledge.points.filter(function (p) { return p.type === "read_char"; });
+    if (reads.length) {
+      branches.push({
+        label: "会认字", color: "#47a889", strip: true,
+        children: reads.map(function (p) {
+          return { label: p.label, detail: p.label + " " + p.pinyin };
+        })
+      });
+    }
+    var writes = knowledge.points.filter(function (p) { return p.type === "write_char"; });
+    if (writes.length) {
+      branches.push({
+        label: "会写字", color: "#5b8def", strip: true,
+        children: writes.map(function (p) {
+          return { label: p.label, detail: p.label + " " + p.pinyin };
+        })
+      });
+    }
+    var py = knowledge.points.filter(function (p) { return p.type === "pinyin_letter"; });
+    if (py.length) {
+      branches.push({
+        label: "拼音", color: "#f2a03d",
+        children: py.map(function (p) {
+          return {
+            label: p.tones && p.tones.length ? p.label + " " + p.tones.join("") : p.label,
+            w: 200,
+            detail: p.tones && p.tones.length
+              ? "<b>" + p.label + "</b> 的四声：" + p.tones.join(" ")
+              : "<b>" + p.label + "</b>（本课字母）"
+          };
+        })
+      });
+    }
+    var skills = knowledge.points.filter(function (p) { return p.type === "skill" || p.type === "text"; });
+    if (skills.length) {
+      branches.push({
+        label: "我能做到", color: "#e2707a",
+        children: skills.map(function (p) {
+          return {
+            label: p.label, w: 220,
+            detail: "<b>" + p.label + "</b>" + (p.from ? "：" + p.from : "") +
+              (p.chars ? "（全文 " + p.chars + " 字）" : "")
+          };
+        })
+      });
+    }
+    var culture = knowledge.points.filter(function (p) { return p.type === "culture"; });
+    if (culture.length) {
+      branches.push({
+        label: "小知识", color: "#8a9a5b",
+        children: culture.map(function (p) {
+          return { label: p.label, detail: "<b>" + p.label + "</b>" + (p.from ? "：" + p.from : ""), w: 220 };
+        })
+      });
+    }
+
+    panel.appendChild(buildSvg(content.title, branches));
+    var legend = el("div", "legend");
+    legend.innerHTML = "<span><i style='background:#47a889'></i>会认字</span>" +
+      "<span><i style='background:#5b8def'></i>会写字</span>" +
+      "<span><i style='background:#f2a03d'></i>目标 / 拼音</span>" +
+      "<span><i style='background:#9b7ede'></i>课文</span>" +
+      "<span><i style='background:#e2707a'></i>方法</span>" +
+      "<span>点任意节点看详情</span>";
+    panel.appendChild(legend);
+    var inspector = el("div", "inspector", "点一下图上的节点，这里会显示它的完整内容。");
+    panel.appendChild(inspector);
+    panel.__inspect = inspector;
+  }
+
+  function short(s, n) {
+    s = s.replace(/\s+/g, " ").trim();
+    return s.length > n ? s.slice(0, n) + "…" : s;
+  }
+
+  function buildSvg(title, branches) {
+    var PAD = 24, GAP_Y = 12, X0 = 18, W_ROOT = 148, W_BRANCH = 116, W_LEAF = 262;
+    var X_ROOT = X0, X_BRANCH = X0 + W_ROOT + 54, X_LEAF = X_BRANCH + W_BRANCH + 56;
+
+    /* 「会认字 / 会写字」这类同级同质的字，画成一整条字带，而不是一棵 20 个叶子的树：
+       叶子太多会把图拉成一条长蛇，字带一行就能读完，点一下还能看每个字的拼音。 */
+    function stripLines(b) {
+      var chars = b.children.map(function (c) { return c.label; });
+      var per = chars.length > 13 ? Math.ceil(chars.length / 2) : chars.length;
+      var lines = [];
+      for (var i = 0; i < chars.length; i += per) lines.push(chars.slice(i, i + per).join(" "));
+      return lines;
+    }
+    function labelW(c) { return c.w || W_LEAF; }
+    function leafH(c) { return labelW(c) > 240 ? 40 : 34; }
+    function branchSize(b) {
+      if (b.strip) {
+        var lines = stripLines(b);
+        var longest = Math.max.apply(null, lines.map(function (l) { return l.split(" ").length; }));
+        return { w: Math.min(400, Math.max(120, longest * 30 + 24)), h: lines.length * 36 + 12 };
+      }
+      return {
+        w: Math.max.apply(null, b.children.map(labelW).concat([W_LEAF])),
+        h: b.children.reduce(function (s, c) { return s + leafH(c) + GAP_Y; }, -GAP_Y)
+      };
+    }
+
+    var sizes = branches.map(branchSize);
+    var contentW = Math.max.apply(null, sizes.map(function (s) { return s.w; }).concat([W_LEAF]));
+    var width = X_LEAF + contentW + PAD;
+    var total = sizes.reduce(function (s, sz) { return s + Math.max(40, sz.h) + GAP_Y * 3; }, 0);
+    var height = Math.max(total + PAD * 2, 240);
+
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "map");
+    svg.setAttribute("width", width);
+    svg.setAttribute("height", height);
+    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+
+    function box(x, y, w, h, fill, stroke, lines, sub, opts) {
+      opts = opts || {};
+      var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", "node");
+      var r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      r.setAttribute("x", x); r.setAttribute("y", y);
+      r.setAttribute("width", w); r.setAttribute("height", h);
+      r.setAttribute("rx", 12);
+      r.setAttribute("fill", fill);
+      r.setAttribute("stroke", stroke);
+      r.setAttribute("stroke-width", "1.5");
+      g.appendChild(r);
+      var fs = opts.fontSize || 13.5;
+      var lh = opts.lineHeight || (fs + 6);
+      var startY = y + h / 2 + fs * 0.36 - (lines.length - 1) * lh / 2;
+      lines.forEach(function (text, i) {
+        var t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", x + w / 2);
+        t.setAttribute("y", startY + i * lh);
+        t.setAttribute("text-anchor", "middle");
+        t.setAttribute("font-size", fs);
+        if (opts.kai) t.setAttribute("font-family", "'KaiTi', serif");
+        if (opts.letterSpacing) t.setAttribute("letter-spacing", opts.letterSpacing);
+        t.setAttribute("fill", "#2e2a26");
+        t.textContent = text;
+        g.appendChild(t);
+      });
+      if (sub) {
+        var t2 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t2.setAttribute("x", x + w / 2);
+        t2.setAttribute("y", y + h - 9);
+        t2.setAttribute("text-anchor", "middle");
+        t2.setAttribute("font-size", "11");
+        t2.setAttribute("fill", "#7a7168");
+        t2.textContent = sub;
+        g.appendChild(t2);
+      }
+      return g;
+    }
+    function curve(x1, y1, x2, y2, color) {
+      var mx = (x1 + x2) / 2;
+      var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", "M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2);
+      p.setAttribute("class", "edge");
+      p.setAttribute("stroke", color);
+      svg.appendChild(p);
+    }
+
+    var rootH = 62;
+    var rootY = height / 2 - rootH / 2;
+    var rootG = box(X_ROOT, rootY, W_ROOT, rootH, "#fff3e0", "#f2a03d", [title], "本课脑图", { fontSize: 15 });
+    bindIcon(rootG, "<b>" + title + "</b> · 本课脑图");
+    svg.appendChild(rootG);
+
+    var y = PAD;
+    branches.forEach(function (b, bi) {
+      var sz = sizes[bi];
+      var h = Math.max(40, sz.h);
+      var by = y + h / 2;
+      curve(X_ROOT + W_ROOT, rootY + rootH / 2, X_BRANCH, by, b.color);
+      var bg = box(X_BRANCH, by - 20, W_BRANCH, 40, tint(b.color), b.color, [b.label]);
+      bindIcon(bg, "<b>" + b.label + "</b>（" + b.children.length + " 项）");
+      svg.appendChild(bg);
+
+      if (b.strip) {
+        var detail = "<b>" + b.label + "</b>（" + b.children.length + "）：" +
+          b.children.map(function (c) { return c.detail; }).join("、");
+        curve(X_BRANCH + W_BRANCH, by, X_LEAF, by, b.color);
+        var sg = box(X_LEAF, y + h / 2 - sz.h / 2, sz.w, sz.h, "#ffffff", "#e8dcca", stripLines(b), null,
+          { fontSize: 22, kai: true, lineHeight: 36, letterSpacing: "2" });
+        bindIcon(sg, detail);
+        svg.appendChild(sg);
+      } else {
+        var cy0 = y;
+        b.children.forEach(function (c) {
+          var ch = leafH(c);
+          curve(X_BRANCH + W_BRANCH, by, X_LEAF, cy0 + ch / 2, b.color);
+          var cg = box(X_LEAF, cy0, labelW(c), ch, "#ffffff", "#e8dcca", [c.label], c.sub || null);
+          bindIcon(cg, c.detail || c.label);
+          svg.appendChild(cg);
+          cy0 += ch + GAP_Y;
+        });
+      }
+      y += h + GAP_Y * 3;
+    });
+
+    function bindIcon(g, detail) {
+      g.addEventListener("click", function () {
+        var boxEl = svg.parentNode.parentNode.querySelector(".inspector");
+        if (boxEl) boxEl.innerHTML = detail;
+      });
+    }
+
+    var wrap = el("div", "map-wrap");
+    wrap.appendChild(svg);
+    return wrap;
+  }
+
+  function tint(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return "rgba(" + r + "," + g + "," + b + ",0.14)";
+  }
+
+  /* ---------------- 学一学 ---------------- */
+  function renderExplore(panel, content, knowledge, goals, extras) {
+    if (goals && goals.length) {
+      panel.appendChild(sectionTitle("这节课要达成", goals.length + " 条目标 · 来自教材单元编排"));
+      var ol = el("ol", "goal-list");
+      goals.forEach(function (g) { ol.appendChild(el("li", null, g.text)); });
+      panel.appendChild(ol);
+    }
+
+    var groups = [
+      ["read_char", "会认字"],
+      ["write_char", "会写字"],
+      ["pinyin_letter", "拼音字母"]
+    ];
+    groups.forEach(function (pair) {
+      var pts = knowledge.points.filter(function (p) { return p.type === pair[0]; });
+      if (!pts.length) return;
+      panel.appendChild(sectionTitle(pair[1], pts.length + " 个"));
+      var grid = el("div", "kp-grid");
+      pts.forEach(function (p) {
+        var box = el("div", "kp");
+        box.appendChild(el("div", "ch", p.label));
+        if (p.tones && p.tones.length) {
+          box.appendChild(el("div", "py", p.tones.join(" ")));
+        } else if (p.pinyin) {
+          box.appendChild(el("div", "py" + (p.pinyin_source === "dict" ? " ref" : ""), p.pinyin));
+        }
+        grid.appendChild(box);
+      });
+      panel.appendChild(grid);
+      if (pair[0] === "read_char") {
+        panel.appendChild(el("div", "empty",
+          "带 ? 的注音来自字典：教材这一课的生字条没有印拼音，或用的是变调注音。", ""));
+      }
+    });
+
+    var prompts = content.blocks.filter(function (b) { return b.kind === "prompt"; });
+    var words = content.blocks.filter(function (b) {
+      return b.kind === "vocab" && (b.items || []).some(function (i) { return i.length > 1; });
+    });
+    if (prompts.length || words.length) {
+      panel.appendChild(sectionTitle("课文练习", "教材原文"));
+      prompts.forEach(function (b) {
+        panel.appendChild(el("div", "ask-line", "· " + b.text));
+      });
+      words.forEach(function (b) {
+        panel.appendChild(el("div", "ask-line",
+          "· 读一读词语：" + (b.items || []).join("　") + (b.pinyin ? "（" + b.pinyin + "）" : "")));
+      });
+    }
+
+    panel.appendChild(sectionTitle("知识扩展", extras.length ? extras.length + " 张卡片 · 教材之外" : "本课暂未编写"));
+    if (!extras.length) {
+      panel.appendChild(el("div", "empty",
+        "M2 只给三节示范课（a o e / 天地人 / 秋天）写满了扩展卡，其余课目先留空——" +
+        "扩展内容要人写、要核对，不能自动生成。这一课可以先用「玩一玩」和「想一想」。"));
+    } else {
+      var grid = el("div", "ex-grid");
+      extras.forEach(function (c) {
+        var box = el("div", "ex");
+        box.appendChild(el("span", "tag", c.tag));
+        box.appendChild(el("h4", null, c.title));
+        box.appendChild(el("p", null, c.body));
+        box.appendChild(el("div", "ask", "问一问：" + c.ask));
+        grid.appendChild(box);
+      });
+      panel.appendChild(grid);
+      panel.appendChild(el("div", "empty",
+        "以上为扩展内容，不是教材原文；教材之外的史实、自然知识已按小学低年级表述改写。"));
+    }
+  }
+
+  function sectionTitle(text, sub) {
+    var h = el("div", "section-title");
+    h.appendChild(el("span", null, text));
+    if (sub) h.appendChild(el("em", null, sub));
+    return h;
+  }
+
+  /* ============================ 启动 ============================ */
+  document.addEventListener("DOMContentLoaded", function () {
+    var page = document.body.dataset.page;
+    if (page === "index") renderIndex();
+    if (page === "lesson") setupLesson();
+  });
+})();

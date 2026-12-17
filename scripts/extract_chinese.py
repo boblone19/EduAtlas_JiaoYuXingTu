@@ -35,6 +35,7 @@ FOOTER_MARK = "仅供个人学习使用"
 PAGE_NO_RE = re.compile(r"^\d{1,3}$")
 UNIT_RE = re.compile(r"^第([一二三四五六七八])单元[·•]\s*(.+)$")
 APPENDIX_RE = re.compile(r"(识字表|写字表|笔画名称表|常用偏旁名称表|后记)$")
+CJK_ONLY = re.compile(r"[\u4e00-\u9fff]+")
 
 
 # ---------------------------------------------------------------- 基础工具
@@ -70,7 +71,12 @@ def decode(raw: str, mapping: dict[str, str]) -> tuple[str, list[str]]:
 # ---------------------------------------------------------------- 版面解析
 
 def cluster_lines(spans: list[dict], tol: float = 8.0) -> list[dict]:
-    """按 y 聚类成行，行内按 x 排序。"""
+    """按 y 聚类成行，行内按 x 排序。
+
+    注：曾试过加「同行字号必须接近」的护栏，想拆开「正文练习 + 小字说明」被粘成一句的情况，
+    但实测会把四线格里的音节行拆碎（34 课受影响），收益远小于风险，故回退。
+    小字说明被并入上一句的问题记在 DECISIONS D-013，属已知外观瑕疵，内容本身无误。
+    """
     spans = sorted(spans, key=lambda s: (round(s["bbox"][1]), s["bbox"][0]))
     lines: list[list[dict]] = []
     for sp in spans:
@@ -339,7 +345,7 @@ def extract_lesson(doc, entry: dict, unit: str, offset: int, mapping: dict) -> d
                      "_x0": ln["x0"], "_x1": ln["x1"]}
             if kind == "title_candidate":
                 block["text"] = clean_title(block["text"])
-            if kind in ("body", "title", "display", "write_char", "pinyin_title", "pinyin_letter"):
+            if kind in ("body", "title", "display", "write_char", "vocab", "pinyin_title", "pinyin_letter"):
                 cells, missing = attach_pinyin(ln, data["py"], mapping)
                 if kind == "pinyin_letter":
                     # 四线格里是纯拼音（含声调符号），整体解码即可
@@ -356,7 +362,12 @@ def extract_lesson(doc, entry: dict, unit: str, offset: int, mapping: dict) -> d
                 if missing:
                     warnings.append(f"第 {printed} 页出现未登记拼音编码：{''.join(sorted(set(missing)))}")
             if kind == "vocab":
-                block["items"] = [c for c in ln["text"].split() if c]
+                items = [c for c in ln["text"].split() if c]
+                # 会认字条里每个字单独排版，文本层可能不带空格，形如「秋气了树叶黄片从来飞」。
+                # 只含汉字、无空格、且整体长度 > 1 的，按单字拆分；词语条目（含空格）不动。
+                if len(items) == 1 and len(items[0]) > 1 and CJK_ONLY.fullmatch(items[0]):
+                    items = list(items[0])
+                block["items"] = items
             blocks.append(block)
 
     # 先定标题，再合并正文：被降级的「嫌疑课题」也要参与段落合并

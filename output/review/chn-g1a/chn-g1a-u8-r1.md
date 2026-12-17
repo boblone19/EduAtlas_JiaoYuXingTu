@@ -16,7 +16,7 @@
 
 **会认字**：哥哥 姐姐 弟弟 妹妹
 
-**会认字**：爷奶叔姐妹
+**会认字**：爷 奶 叔 姐 妹
 
 （田字格写字：爸妈）
 *〔作者/出处〕字词句运用*
@@ -99,19 +99,19 @@ lǎo hóu zi tīng jiàn le pǎo guò lái yí kàn yě gēn zhe jiào
 起来：“ 糟啦，糟啦！月亮掉在井里啦！”
 qǐ lái zāo la zāo la yuè liang diào zài jǐng lǐ la
 
-**会认字**：附近的猴子听见
+**会认字**：附 近 的 猴 子 听 见
 
 了，都跑过来看。大家跟着叫起来：“ 糟啦，糟啦！月亮掉在井里啦！咱们快把它捞上来！”
 le dōu pǎo guò lái kàn dà jiā gēn zhe jiào qǐ lái zāo la zāo la yuè liang diào zài jǐng lǐ la zán men kuài bǎ tā lāo shàng lái
 
 <sub>① 本文选自陈鹤琴等编 《儿童故事》，有改动。</sub>
 
-**会认字**：猴子们爬上了井旁边
+**会认字**：猴 子 们 爬 上 了 井 旁 边
 
 的大树。老猴子倒挂在树上，拉住大猴子的脚。大猴子也倒挂着，拉住另一只猴子的脚。猴子们就这样一只拉一只，一直挂到井里头，小猴子挂在最下边。
 de dà shù lǎo hóu zi dào guà zài shù shàng lā zhù dà hóu zi de jiǎo dà hóu zi yě dào guà zhe lā zhù lìng yì zhī hóu zi de jiǎo hóu zi men jiù zhè yàng yì zhī lā yì zhī yì zhí guà dào jǐng lǐ tou xiǎo hóu zi guà zài zuì xià biān
 
-**会认字**：小猴子伸手去捞月
+**会认字**：小 猴 子 伸 手 去 捞 月
 
 亮，手刚碰到水，月亮就不见了。
 liang shǒu gāng pèng dào shuǐ yuè liang jiù bú jiàn le

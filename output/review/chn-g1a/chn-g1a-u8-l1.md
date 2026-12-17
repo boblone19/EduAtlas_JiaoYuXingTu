@@ -16,7 +16,7 @@ wǒ zài xiǎo xiǎo de chuán lǐ zuò
 只看见闪闪的星星蓝蓝的天。
 zhǐ kàn jiàn shǎn shǎn de xīng xing lán lán de tiān
 
-**会认字**：船弯儿两头在里看见闪
+**会认字**：船 弯 儿 两 头 在 里 看 见 闪
 
 （田字格写字：月儿头里见 见 见）
 <sub>① 本文作者叶圣陶。</sub>
