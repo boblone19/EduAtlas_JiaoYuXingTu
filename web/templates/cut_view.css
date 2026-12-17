@@ -1,0 +1,48 @@
+/* 切拼（圆柱的体积）的样式：左图右卡，类名独立，观感与 cyl 和 circ 那几套一致。 */
+
+.cut-wrap { display: grid; grid-template-columns: 1fr 252px; gap: 16px; align-items: start; }
+@media (max-width: 840px) { .cut-wrap { grid-template-columns: 1fr; } }
+.cut-board { background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 2px; }
+.cut-board svg { display: block; margin: 0 auto; max-width: 100%; }
+
+.cut-side { display: grid; gap: 10px; }
+.cut-card { background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
+.cut-stat { display: flex; justify-content: space-between; font-size: 13.5px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.cut-stat:last-of-type { border-bottom: 0; }
+.cut-stat b { font-variant-numeric: tabular-nums; }
+.cut-reply { font-size: 13px; line-height: 1.65; color: var(--dim); margin-top: 8px; }
+
+.cut-row { font-size: 13px; color: var(--dim); margin: 0 0 6px; }
+.cut-row b { color: var(--ink); }
+.cut-row2 { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.cut-segs { display: flex; gap: 6px; }
+.cut-seg {
+  flex: 1; padding: 5px 0; font: inherit; font-size: 12.5px; cursor: pointer;
+  background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+}
+.cut-seg:hover { background: #eef2ff; }
+.cut-seg.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.cut-range { width: 100%; accent-color: var(--brand); margin-top: 4px; }
+.cut-ticks { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--dim); }
+.cut-ticks span { cursor: pointer; padding: 1px 6px; border-radius: 6px; }
+.cut-ticks span:hover { background: #eef2ff; }
+
+.cut-line { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; padding: 4px 0; }
+.cut-line span { color: var(--dim); }
+.cut-line b { color: var(--brand); font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.cut-note { font-size: 12px; color: var(--dim); line-height: 1.7; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.cut-tip { font-size: 12px; color: var(--dim); margin-top: 10px; line-height: 1.7; }
+
+/* SVG：弧面是圆柱原来的外表面（蓝），切开的面是新的（黄）——一眼看得出哪些是切出来的 */
+.cut-arc { fill: #EAF2FB; stroke: #23272E; stroke-width: 1.2px; stroke-linejoin: round; }
+.cut-rad { fill: #FBEFD2; stroke: #D3A95F; stroke-width: 0.9px; stroke-linejoin: round; }
+.cut-top { fill: #F3F8FE; stroke: #A9B7C9; stroke-width: 0.7px; stroke-linejoin: round; }
+.cut-bot { fill: #DCE8F5; stroke: #8FA0B4; stroke-width: 0.8px; stroke-linejoin: round; }
+.cut-seam { stroke: #7C8CA0; stroke-width: 0.9px; }
+
+.cut-lab {
+  font: 600 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  fill: #1F2D3D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round;
+}
+.cut-lab.mid { text-anchor: middle; }
+.cut-lab.dim { fill: #64748B; font-weight: 500; }

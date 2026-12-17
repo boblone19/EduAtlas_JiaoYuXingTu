@@ -35,7 +35,7 @@ BOOKS = list(BOOK_NAME)
 # 门户和册卡片都用这一份，新增器材只改这里。
 INSTRUMENTS = [
     ("rot", "旋转"), ("spin", "转一转"), ("net", "摆一摆"),
-    ("circ", "拼一拼"), ("cyl", "卷一卷"),
+    ("circ", "拼一拼"), ("cyl", "卷一卷"), ("cut", "切拼"),
 ]
 
 
@@ -76,6 +76,11 @@ def apply_circ(book: str, index: dict) -> int:
 def apply_cyl(book: str, index: dict) -> int:
     """把手写的 unit_cyl.json 挂到对应单元上（只有挂了 cyl 的单元才出现「卷一卷」页签）。"""
     return _apply_instrument(book, index, "unit_cyl.json", "cyl")
+
+
+def apply_cut(book: str, index: dict) -> int:
+    """把手写的 unit_cut.json 挂到对应单元上（只有挂了 cut 的单元才出现「切拼」页签）。"""
+    return _apply_instrument(book, index, "unit_cut.json", "cut")
 
 
 def _apply_instrument(book: str, index: dict, filename: str, key: str) -> int:
@@ -128,6 +133,9 @@ def build_book(book: str) -> dict | None:
     has_cyl = apply_cyl(book, index) > 0
     js_cyl = (TPL / "cyl_view.js").read_text(encoding="utf-8") if has_cyl else ""
     css_cyl = (TPL / "cyl_view.css").read_text(encoding="utf-8") if has_cyl else ""
+    has_cut = apply_cut(book, index) > 0
+    js_cut = (TPL / "cut_view.js").read_text(encoding="utf-8") if has_cut else ""
+    css_cut = (TPL / "cut_view.css").read_text(encoding="utf-8") if has_cut else ""
 
     tpl = (TPL / "math.html").read_text(encoding="utf-8")
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
@@ -144,12 +152,15 @@ def build_book(book: str) -> dict | None:
             .replace("{{CSS_CIRC}}", css_circ)
             .replace("{{JS_CYL}}", js_cyl)
             .replace("{{CSS_CYL}}", css_cyl)
+            .replace("{{JS_CUT}}", js_cut)
+            .replace("{{CSS_CUT}}", css_cut)
             .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "index.html").write_text(html, encoding="utf-8")
 
-    has = {"net": has_net, "spin": has_spin, "rot": has_rot, "circ": has_circ, "cyl": has_cyl}
+    has = {"net": has_net, "spin": has_spin, "rot": has_rot, "circ": has_circ,
+           "cyl": has_cyl, "cut": has_cut}
     tools = [name for key, name in INSTRUMENTS if has[key]]
     index["stats"]["instruments"] = len(tools)
     index["stats"]["tools"] = tools
