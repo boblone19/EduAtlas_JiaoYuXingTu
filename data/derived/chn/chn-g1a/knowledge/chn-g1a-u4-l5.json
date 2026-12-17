@@ -3,7 +3,7 @@
   "book_id": "chn-g1a",
   "unit_id": "u4",
   "unit": "第三单元·汉语拼音",
-  "title": "y w",
+  "title": "y",
   "type": "pinyin",
   "pages": {
     "printed_start": 40,
@@ -18,24 +18,24 @@
   ],
   "points": [
     {
+      "id": "kp:chn-g1a-u4-l5:read:鱼",
+      "type": "read_char",
+      "label": "鱼",
+      "pinyin": "yú",
+      "pinyin_source": "textbook",
+      "merge_key": "char:鱼",
+      "page": 40,
+      "evidence": "vocab_table"
+    },
+    {
       "id": "kp:chn-g1a-u4-l5:read:鸭",
       "type": "read_char",
       "label": "鸭",
       "pinyin": "yā",
       "pinyin_source": "textbook",
       "merge_key": "char:鸭",
-      "page": 41,
-      "evidence": "vocab"
-    },
-    {
-      "id": "kp:chn-g1a-u4-l5:read:子",
-      "type": "read_char",
-      "label": "子",
-      "pinyin": "zi",
-      "pinyin_source": "textbook",
-      "merge_key": "char:子",
-      "page": 41,
-      "evidence": "vocab"
+      "page": 40,
+      "evidence": "vocab_table"
     },
     {
       "id": "kp:chn-g1a-u4-l5:read:乌",
@@ -44,8 +44,8 @@
       "pinyin": "wū",
       "pinyin_source": "textbook",
       "merge_key": "char:乌",
-      "page": 41,
-      "evidence": "vocab"
+      "page": 40,
+      "evidence": "vocab_table"
     },
     {
       "id": "kp:chn-g1a-u4-l5:read:鸦",
@@ -54,50 +54,8 @@
       "pinyin": "yā",
       "pinyin_source": "textbook",
       "merge_key": "char:鸦",
-      "page": 41,
-      "evidence": "vocab"
-    },
-    {
-      "id": "kp:chn-g1a-u4-l5:read:蚂",
-      "type": "read_char",
-      "label": "蚂",
-      "pinyin": "mǎ",
-      "pinyin_source": "textbook",
-      "merge_key": "char:蚂",
-      "page": 41,
-      "evidence": "vocab"
-    },
-    {
-      "id": "kp:chn-g1a-u4-l5:read:蚁",
-      "type": "read_char",
-      "label": "蚁",
-      "pinyin": "yǐ",
-      "pinyin_source": "textbook",
-      "merge_key": "char:蚁",
-      "page": 41,
-      "evidence": "vocab"
-    },
-    {
-      "id": "kp:chn-g1a-u4-l5:read:鱼",
-      "type": "read_char",
-      "label": "鱼",
-      "pinyin": "yú",
-      "pinyin_source": "textbook",
-      "merge_key": "char:鱼",
-      "page": 41,
-      "evidence": "vocab"
-    },
-    {
-      "id": "kp:chn-g1a-u4-l5:py:yw",
-      "type": "pinyin_letter",
-      "label": "y w",
-      "tones": [],
-      "merge_key": "pinyin:yw",
       "page": 40,
-      "evidence": "pinyin_title",
-      "goals": [
-        "ug.chn-g1a.u4.1"
-      ]
+      "evidence": "vocab_table"
     },
     {
       "id": "kp:chn-g1a-u4-l5:py:w",
@@ -136,7 +94,7 @@
     {
       "id": "kp:chn-g1a-u4-l5:text:read",
       "type": "text",
-      "label": "朗读《y w》",
+      "label": "朗读《y》",
       "merge_key": "text:chn-g1a-u4-l5",
       "page": 41,
       "chars": 52,
@@ -167,11 +125,13 @@
   ],
   "stats": {
     "culture": 1,
-    "pinyin_letter": 3,
-    "read_char": 7,
+    "pinyin_letter": 2,
+    "read_char": 4,
     "skill": 1,
     "text": 1
   },
   "extras": [],
-  "warnings": []
+  "warnings": [
+    "标题以正文为准：目录「yw」/ 正文「y」"
+  ]
 }

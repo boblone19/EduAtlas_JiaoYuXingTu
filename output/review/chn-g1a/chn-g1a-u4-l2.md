@@ -28,13 +28,13 @@ zài yì qǐ
 小黄鸡，小黑鸡，
 xiǎo huáng jī xiǎo hēi jī
 
-欢欢喜喜在一起 。
+欢欢喜喜在一起。
 huān huān xǐ xǐ zài yì qǐ
 
 刨刨土，捉捉虫，
 páo pao tǔ zhuō zhuo chóng
 
-青草地上做游戏 。
+青草地上做游戏。
 qīng cǎo dì shàng zuò yóu xì
 
 <sub>① 本文作者李秀英。</sub>

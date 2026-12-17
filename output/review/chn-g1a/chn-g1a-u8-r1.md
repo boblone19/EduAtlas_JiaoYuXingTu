@@ -10,11 +10,11 @@
 
 <sub>一下我的家人……</sub>
 
-**会认字**：爷爷 奶奶 姥爷 姥姥
+**会认字**：爷爷 奶奶姥爷 姥姥
 
-**会认字**：叔叔 姑姑 爸爸 妈妈 舅舅 姨妈
+**会认字**：叔叔 姑姑爸爸 妈妈舅舅 姨妈
 
-**会认字**：哥哥 姐姐 弟弟 妹妹
+**会认字**：哥哥 姐姐弟弟 妹妹
 
 **会认字**：爷 奶 叔 姐 妹
 
@@ -56,13 +56,15 @@ bǎi chǐ gān tóu gèng jìn yí bù
 
 *〔作者/出处〕口语交际*
 
-用多大的声音说话
-yòng duō dà de shēng yīn shuō huà
+**会认字**：用 多 大 的 声 音 说 话
 
-什么时候要大声说话？什么时候要小声说话？想一想，试一试。
-shén me shí hou yào dà shēng shuō huà shén me shí hou yào xiǎo shēng shuō huà xiǎng yi xiǎng shì yi shì
+什么时候要大声说话？什么时候要小声
+shén me shí hou yào dà shēng shuō huà shén me shí hou yào xiǎo shēng
 
-<sub>请问，这里有人吗？ 老师，我在教室里</sub>
+说话？想一想，试一试。
+shuō huà xiǎng yi xiǎng shì yi shì
+
+<sub>请问，这里有人吗？老师，我在教室里</sub>
 
 <sub>捡到一块橡皮。</sub>
 
@@ -84,7 +86,7 @@ hóu zi lāo yuè liang
 有只小猴子在井边玩。他往井里一看，
 yǒu zhī xiǎo hóu zi zài jǐng biān wán tā wǎng jǐng lǐ yí kàn
 
-里面有个月亮。小猴子叫起来：“ 糟啦，糟啦！月亮掉在井里啦！”
+里面有个月亮。小猴子叫起来：“糟啦，糟啦！月亮掉在井里啦！”
 lǐ miàn yǒu gè yuè liang xiǎo hóu zi jiào qǐ lái zāo la zāo la yuè liang diào zài jǐng lǐ la
 
 大猴子听见了，跑过来一看，跟着叫起
@@ -101,7 +103,7 @@ qǐ lái zāo la zāo la yuè liang diào zài jǐng lǐ la
 
 **会认字**：附 近 的 猴 子 听 见
 
-了，都跑过来看。大家跟着叫起来：“ 糟啦，糟啦！月亮掉在井里啦！咱们快把它捞上来！”
+了，都跑过来看。大家跟着叫起来：“糟啦，糟啦！月亮掉在井里啦！咱们快把它捞上来！”
 le dōu pǎo guò lái kàn dà jiā gēn zhe jiào qǐ lái zāo la zāo la yuè liang diào zài jǐng lǐ la zán men kuài bǎ tā lāo shàng lái
 
 <sub>① 本文选自陈鹤琴等编 《儿童故事》，有改动。</sub>
@@ -119,5 +121,5 @@ liang shǒu gāng pèng dào shuǐ yuè liang jiù bú jiàn le
 老猴子一抬头，看见
 lǎo hóu zi yì tái tóu kàn jiàn
 
-月亮还在天上。他喘着气说：“ 不用捞了，不用捞了！月亮还好好地挂在天上呢！”
+月亮还在天上。他喘着气说：“不用捞了，不用捞了！月亮还好好地挂在天上呢！”
 yuè liang hái zài tiān shàng tā chuǎn zhe qì shuō bú yòng lāo le bú yòng lāo le yuè liang hái hǎo hǎo de guà zài tiān shàng ne

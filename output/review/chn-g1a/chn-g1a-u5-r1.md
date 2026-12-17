@@ -12,11 +12,11 @@
 
 **会认字**：晚上 明天 下个月 明年
 
-<sub>日</sub>
+*〔作者/出处〕日*
 
 **会认字**：晚 昨 今 明 个 这 去 年
 
-（田字格写字：个去）
+（田字格写字：个去 去 去）
 *〔作者/出处〕用拼音*
 
 *[练习]* 读一读，把音节读准。
@@ -36,6 +36,12 @@
 拼音格：diébèizidiūshǒujuàn
 
 *[练习]* 秋游的时候，你想带些什么？
+
+拼音格：màozishuǐhúpíngguǒ
+
+拼音格：tiàoqímiànbāoshuǐcǎibǐ
+
+拼音格：bǐnggānyǔsǎnwàngyuǎnjìng
 
 *[练习]* 读一读，记一记，再说一说你的名字里
 
@@ -59,15 +65,11 @@
 
 *[练习]* 读一读，说一说。
 
-**会认字**：上 车
+上车
 
-**会认字**：火 车
+火车
 
-（田字格写字：车坐车）
-**会认字**：马 车 车 站
-
-**会认字**：汽 车 车 厢
-
+（田字格写字：车坐车马车站汽车厢）
 *[练习]* 拼一拼，写一写。
 
 **会认字**：门 生 题 野
@@ -96,11 +98,17 @@ lì lì jiē xīn kǔ
 小鸟念书①
 xiǎo niǎo niàn shū
 
-老师教大家念书。老师念一句，我们跟着念一句。窗外的风吹着，淅淅沙沙。窗外的鸟叫着，叽叽喳喳。
-lǎo shī jiāo dà jiā niàn shū lǎo shī niàn yí jù wǒ men gēn zhe niàn yí jù chuāng wài de fēng chuī zhe xī xi shā shā chuāng wài de niǎo jiào zhe jī ji zhā zhā
+老师教大家念书。老师念一句，我们跟
+lǎo shī jiāo dà jiā niàn shū lǎo shī niàn yí jù wǒ men gēn
 
-老师说：“ 风也在教小鸟念书吗？” 我们仔细地听。窗外的风念着：“ 淅淅沙沙。” 窗外的鸟念着：“ 叽叽喳喳。”
-lǎo shī shuō fēng yě zài jiāo xiǎo niǎo niàn shū ma wǒ men zǐ xì de tīng chuāng wài de fēng niàn zhe xī xi shā shā chuāng wài de niǎo niàn zhe jī ji zhā zhā
+着念一句。窗外的风吹着，淅淅沙沙。窗外的鸟叫着，叽叽喳喳。
+zhe niàn yí jù chuāng wài de fēng chuī zhe xī xi shā shā chuāng wài de niǎo jiào zhe jī ji zhā zhā
+
+老师说：“风也在教小鸟念书吗？”我们
+lǎo shī shuō fēng yě zài jiāo xiǎo niǎo niàn shū ma wǒ men
+
+仔细地听。窗外的风念着：“淅淅沙沙。”窗外的鸟念着：“叽叽喳喳。”
+zǐ xì de tīng chuāng wài de fēng niàn zhe xī xi shā shā chuāng wài de niǎo niàn zhe jī ji zhā zhā
 
 我们都笑了。哈哈！小鸟念错啦！
 wǒ men dōu xiào le hā hā xiǎo niǎo niàn cuò la

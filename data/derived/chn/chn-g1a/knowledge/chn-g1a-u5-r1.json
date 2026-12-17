@@ -97,76 +97,6 @@
       "evidence": "vocab"
     },
     {
-      "id": "kp:chn-g1a-u5-r1:read:上",
-      "type": "read_char",
-      "label": "上",
-      "pinyin": "shàng",
-      "pinyin_source": "dict",
-      "merge_key": "char:上",
-      "page": 58,
-      "evidence": "vocab"
-    },
-    {
-      "id": "kp:chn-g1a-u5-r1:read:车",
-      "type": "read_char",
-      "label": "车",
-      "pinyin": "chē",
-      "pinyin_source": "dict",
-      "merge_key": "char:车",
-      "page": 58,
-      "evidence": "vocab"
-    },
-    {
-      "id": "kp:chn-g1a-u5-r1:read:火",
-      "type": "read_char",
-      "label": "火",
-      "pinyin": "huǒ",
-      "pinyin_source": "dict",
-      "merge_key": "char:火",
-      "page": 58,
-      "evidence": "vocab"
-    },
-    {
-      "id": "kp:chn-g1a-u5-r1:read:马",
-      "type": "read_char",
-      "label": "马",
-      "pinyin": "mǎ",
-      "pinyin_source": "dict",
-      "merge_key": "char:马",
-      "page": 58,
-      "evidence": "vocab"
-    },
-    {
-      "id": "kp:chn-g1a-u5-r1:read:站",
-      "type": "read_char",
-      "label": "站",
-      "pinyin": "zhàn",
-      "pinyin_source": "dict",
-      "merge_key": "char:站",
-      "page": 58,
-      "evidence": "vocab"
-    },
-    {
-      "id": "kp:chn-g1a-u5-r1:read:汽",
-      "type": "read_char",
-      "label": "汽",
-      "pinyin": "qì",
-      "pinyin_source": "textbook",
-      "merge_key": "char:汽",
-      "page": 58,
-      "evidence": "vocab"
-    },
-    {
-      "id": "kp:chn-g1a-u5-r1:read:厢",
-      "type": "read_char",
-      "label": "厢",
-      "pinyin": "xiāng",
-      "pinyin_source": "textbook",
-      "merge_key": "char:厢",
-      "page": 58,
-      "evidence": "vocab"
-    },
-    {
       "id": "kp:chn-g1a-u5-r1:read:门",
       "type": "read_char",
       "label": "门",
@@ -243,12 +173,48 @@
       "evidence": "write_char"
     },
     {
+      "id": "kp:chn-g1a-u5-r1:write:马",
+      "type": "write_char",
+      "label": "马",
+      "pinyin": "mǎ",
+      "merge_key": "char:马",
+      "page": 58,
+      "evidence": "write_char"
+    },
+    {
+      "id": "kp:chn-g1a-u5-r1:write:站",
+      "type": "write_char",
+      "label": "站",
+      "pinyin": "zhàn",
+      "merge_key": "char:站",
+      "page": 58,
+      "evidence": "write_char"
+    },
+    {
+      "id": "kp:chn-g1a-u5-r1:write:汽",
+      "type": "write_char",
+      "label": "汽",
+      "pinyin": "qì",
+      "merge_key": "char:汽",
+      "page": 58,
+      "evidence": "write_char"
+    },
+    {
+      "id": "kp:chn-g1a-u5-r1:write:厢",
+      "type": "write_char",
+      "label": "厢",
+      "pinyin": "xiāng",
+      "merge_key": "char:厢",
+      "page": 58,
+      "evidence": "write_char"
+    },
+    {
       "id": "kp:chn-g1a-u5-r1:text:read",
       "type": "text",
       "label": "朗读《语文园地四》",
       "merge_key": "text:chn-g1a-u5-r1",
       "page": 58,
-      "chars": 117,
+      "chars": 121,
       "evidence": "body",
       "goals": [
         "ug.chn-g1a.u5.4"
@@ -284,9 +250,9 @@
       "id": "kp:chn-g1a-u5-r1:culture:source",
       "type": "culture",
       "label": "课文出处",
-      "from": "日",
+      "from": "① 本文作者胡木仁，选作课文时有改动。",
       "merge_key": "culture:source",
-      "page": 56,
+      "page": 59,
       "evidence": "note"
     },
     {
@@ -300,10 +266,10 @@
   ],
   "stats": {
     "culture": 2,
-    "read_char": 19,
+    "read_char": 12,
     "skill": 2,
     "text": 1,
-    "write_char": 4
+    "write_char": 8
   },
   "extras": [],
   "warnings": []

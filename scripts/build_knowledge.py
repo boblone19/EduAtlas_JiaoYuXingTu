@@ -79,9 +79,15 @@ def skill_of(text: str) -> str | None:
 def read_chars_of(lesson: dict) -> list[tuple[str, int]]:
     """课后「会认字」条里的单字。返回 [(字, 页码)]。
 
-    只认整条都是单字的块：像「一 一片片 一会儿 一群」这种是词语条，
+    优先用书末识字表（`vocab_table`）：那是全册权威清单，页内块常常漏字。
+    回退到页内块时只认整条都是单字的：像「一 一片片 一会儿 一群」这种是词语条，
     里面的「一」不算本课生字，否则会把变调的「一」混进生字表。
     """
+    page = lesson["source_pages"]["printed_start"]
+    table = [c for c in (lesson.get("vocab_table") or []) if len(c) == 1 and CJK.match(c)]
+    if table:
+        return [(c, page) for c in table]
+
     out: list[tuple[str, int]] = []
     for b in lesson["blocks"]:
         if b["kind"] != "vocab":
@@ -95,6 +101,11 @@ def read_chars_of(lesson: dict) -> list[tuple[str, int]]:
 
 
 def write_chars_of(lesson: dict) -> list[tuple[str, int]]:
+    page = lesson["source_pages"]["printed_start"]
+    table = [c for c in (lesson.get("write_table") or []) if len(c) == 1 and CJK.match(c)]
+    if table:
+        return [(c, page) for c in table]
+
     out: list[tuple[str, int]] = []
     for b in lesson["blocks"]:
         if b["kind"] != "write_char":
@@ -102,6 +113,16 @@ def write_chars_of(lesson: dict) -> list[tuple[str, int]]:
         for ch in b["text"]:
             if CJK.match(ch):
                 out.append((ch, b["page"]))
+    return out
+
+
+def table_pinyin(lesson: dict) -> dict[str, str]:
+    """识字表/写字表自带的注音，比页内配对更可靠。"""
+    out: dict[str, str] = {}
+    for key in ("vocab_table_pinyin", "write_table_pinyin"):
+        for ch, py in (lesson.get(key) or {}).items():
+            if py:
+                out.setdefault(ch, py)
     return out
 
 
@@ -128,10 +149,12 @@ def build_lesson(lesson: dict, unit_id: str, goals: list[dict], extras: list[dic
         points.append(point)
 
     taught = collect_char_pinyin(lesson)
+    tabled = table_pinyin(lesson)
 
-    # 会认字：课后「会认字」条（识字课为田字格外的生字，阅读课为条状生字）
+    # 会认字：书末识字表为准（无表则回退课后「会认字」条）
     for item, page in read_chars_of(lesson):
-        py, src = taught.get(item, ""), "textbook"
+        py = tabled.get(item) or taught.get(item) or ""
+        src, ev = ("textbook", "vocab_table") if tabled.get(item) else ("textbook", "vocab")
         if not py:
             py, src = dict_pinyin(item), "dict"
         add({
@@ -142,19 +165,19 @@ def build_lesson(lesson: dict, unit_id: str, goals: list[dict], extras: list[dic
             "pinyin_source": src,
             "merge_key": f"char:{item}",
             "page": page,
-            "evidence": "vocab",
+            "evidence": ev,
         })
 
-    # 会写字：田字格
+    # 会写字：书末写字表为准（无表则回退田字格）
     for ch, page in write_chars_of(lesson):
         add({
             "id": f"kp:{lid}:write:{ch}",
             "type": "write_char",
             "label": ch,
-            "pinyin": taught.get(ch) or dict_pinyin(ch),
+            "pinyin": tabled.get(ch) or taught.get(ch) or dict_pinyin(ch),
             "merge_key": f"char:{ch}",
             "page": page,
-            "evidence": "write_char",
+            "evidence": "write_table" if ch in tabled else "write_char",
         })
 
     # 拼音：课题（无声调）+ 四线格字母行（四声）
@@ -266,7 +289,10 @@ def build_lesson(lesson: dict, unit_id: str, goals: list[dict], extras: list[dic
 
 def unit_key(lesson: dict) -> str:
     """lesson_id 的 u<数字> 段就是单元键（单元序号含入学教育，u2 = 第一单元）。"""
-    return re.match(r"^chn-g1a-(u\d+)-", lesson["lesson_id"]).group(1)
+    m = re.search(r"-(u\d+)-", lesson["lesson_id"])
+    if not m:
+        raise SystemExit(f"lesson_id 缺少单元段：{lesson['lesson_id']}")
+    return m.group(1)
 
 
 def main() -> None:

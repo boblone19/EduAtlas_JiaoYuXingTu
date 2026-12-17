@@ -36,15 +36,21 @@ pip install -r requirements.txt
 python scripts/normalize_names.py --apply   # 统一原始教材文件名（可先不加 --apply 预演）
 python scripts/build_manifest.py            # 扫描素材，生成清单与体检报告
 python scripts/build_pinyin_map.py          # 推导拼音声调字母映射表（约 4 分钟）
-python scripts/extract_chinese.py chn-g1a   # 抽取一册语文：课级 JSON + Markdown 校对稿
-python scripts/validate_lessons.py chn-g1a  # 质检：页码覆盖、拼音覆盖率、告警
-python scripts/build_knowledge.py chn-g1a   # 知识点层：挂教材单元目标、教材拼音优先
-python scripts/build_web.py chn-g1a         # 打包成两个自包含 HTML
+python scripts/extract_chinese.py chn-g1a    # 抽取一册语文：课级 JSON + Markdown 校对稿
+python scripts/extract_chinese.py --all      # 语文 12 册全量重跑
+python scripts/validate_lessons.py chn-g1a   # 质检：页码覆盖、拼音覆盖率、告警
+python scripts/validate_lessons.py --all     # 12 册汇总 → docs/qc-chn-summary.md
+python scripts/build_knowledge.py chn-g1a    # 知识点层：生字以书末三表为准、挂教材单元目标
+python scripts/build_web.py chn-g1a          # 打包成两个自包含 HTML
 ```
 
 ## 当前阶段
 
-M0 骨架、M1 单册内容层、M2 三形态打样均已完成。`chn-g1a` 产出 49 条课目、
-785 个知识点（会认字 342、会写字 110），印刷页 2–110 全覆盖，抽取告警 0（见 `docs/qc-chn-g1a.md`）。
+M0 骨架、M1 单册内容层、M2 三形态打样、**M3 语文 12 册内容层**均已完成。
 
-下一步 M3：把同一套脚本扩到语文 12 册，先看三年级的跨栏排版会不会破规则。
+- `chn-g1a`：49 课目、**808 个知识点**（会认字去重 325、会写字去重 128，均取自书末识字表/写字表），
+  印刷页 2–110 全覆盖，3 节课有知识扩展卡。
+- 语文 12 册：**页码空洞 0、结构问题 0**，告警共 3 条（全是目录/正文标题不一致），
+  数字见 `docs/qc-chn-summary.md`。低年级拼音覆盖率高、六年级接近 0 都符合教材实际（只有一年级全文注音、六上没有识字表）。
+
+下一步：把 12 册都接上知识点层与网页，或先做数学/英语的跨科验证。

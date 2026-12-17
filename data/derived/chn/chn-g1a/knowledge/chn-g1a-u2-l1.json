@@ -22,10 +22,10 @@
       "type": "read_char",
       "label": "天",
       "pinyin": "tiān",
-      "pinyin_source": "dict",
+      "pinyin_source": "textbook",
       "merge_key": "char:天",
       "page": 8,
-      "evidence": "vocab",
+      "evidence": "vocab_table",
       "goals": [
         "ug.chn-g1a.u2.1"
       ]
@@ -35,10 +35,10 @@
       "type": "read_char",
       "label": "地",
       "pinyin": "dì",
-      "pinyin_source": "dict",
+      "pinyin_source": "textbook",
       "merge_key": "char:地",
       "page": 8,
-      "evidence": "vocab",
+      "evidence": "vocab_table",
       "goals": [
         "ug.chn-g1a.u2.1"
       ]
@@ -48,10 +48,10 @@
       "type": "read_char",
       "label": "人",
       "pinyin": "rén",
-      "pinyin_source": "dict",
+      "pinyin_source": "textbook",
       "merge_key": "char:人",
       "page": 8,
-      "evidence": "vocab",
+      "evidence": "vocab_table",
       "goals": [
         "ug.chn-g1a.u2.1"
       ]
@@ -61,10 +61,10 @@
       "type": "read_char",
       "label": "你",
       "pinyin": "nǐ",
-      "pinyin_source": "dict",
+      "pinyin_source": "textbook",
       "merge_key": "char:你",
       "page": 8,
-      "evidence": "vocab",
+      "evidence": "vocab_table",
       "goals": [
         "ug.chn-g1a.u2.1"
       ]
@@ -74,10 +74,10 @@
       "type": "read_char",
       "label": "我",
       "pinyin": "wǒ",
-      "pinyin_source": "dict",
+      "pinyin_source": "textbook",
       "merge_key": "char:我",
       "page": 8,
-      "evidence": "vocab",
+      "evidence": "vocab_table",
       "goals": [
         "ug.chn-g1a.u2.1"
       ]
@@ -87,17 +87,90 @@
       "type": "read_char",
       "label": "他",
       "pinyin": "tā",
-      "pinyin_source": "dict",
+      "pinyin_source": "textbook",
       "merge_key": "char:他",
       "page": 8,
-      "evidence": "vocab",
+      "evidence": "vocab_table",
       "goals": [
         "ug.chn-g1a.u2.1"
+      ]
+    },
+    {
+      "id": "kp:chn-g1a-u2-l1:write:天",
+      "type": "write_char",
+      "label": "天",
+      "pinyin": "tiān",
+      "merge_key": "char:天",
+      "page": 8,
+      "evidence": "write_table",
+      "goals": [
+        "ug.chn-g1a.u2.3"
+      ]
+    },
+    {
+      "id": "kp:chn-g1a-u2-l1:write:地",
+      "type": "write_char",
+      "label": "地",
+      "pinyin": "dì",
+      "merge_key": "char:地",
+      "page": 8,
+      "evidence": "write_table",
+      "goals": [
+        "ug.chn-g1a.u2.3"
+      ]
+    },
+    {
+      "id": "kp:chn-g1a-u2-l1:write:人",
+      "type": "write_char",
+      "label": "人",
+      "pinyin": "rén",
+      "merge_key": "char:人",
+      "page": 8,
+      "evidence": "write_table",
+      "goals": [
+        "ug.chn-g1a.u2.3"
+      ]
+    },
+    {
+      "id": "kp:chn-g1a-u2-l1:write:你",
+      "type": "write_char",
+      "label": "你",
+      "pinyin": "nǐ",
+      "merge_key": "char:你",
+      "page": 8,
+      "evidence": "write_table",
+      "goals": [
+        "ug.chn-g1a.u2.3"
+      ]
+    },
+    {
+      "id": "kp:chn-g1a-u2-l1:write:我",
+      "type": "write_char",
+      "label": "我",
+      "pinyin": "wǒ",
+      "merge_key": "char:我",
+      "page": 8,
+      "evidence": "write_table",
+      "goals": [
+        "ug.chn-g1a.u2.3"
+      ]
+    },
+    {
+      "id": "kp:chn-g1a-u2-l1:write:他",
+      "type": "write_char",
+      "label": "他",
+      "pinyin": "tā",
+      "merge_key": "char:他",
+      "page": 8,
+      "evidence": "write_table",
+      "goals": [
+        "ug.chn-g1a.u2.3"
       ]
     }
   ],
   "stats": {
-    "read_char": 6
+    "read_char": 6,
+    "write_char": 6
   },
   "extras": [
     {

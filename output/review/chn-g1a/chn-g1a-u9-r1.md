@@ -43,10 +43,11 @@
 
 小小小先中间后两边。
 
-（田字格写字：水 水 水）
+（田字格写字：水）
 *〔作者/出处〕日积月累*
 
-（田字格写字：风）
+**会认字**：风
+
 *〔作者/出处〕[唐] 李 峤*
 
 解落三秋叶，
@@ -63,11 +64,13 @@ rù zhú wàn gān xié
 
 *〔作者/出处〕口语交际*
 
-我会想办法
-wǒ huì xiǎng bàn fǎ
+**会认字**：我 会 想 办 法
 
-小兔要把南瓜运回家，可以用哪些办法呢？快来帮它想想吧。
-xiǎo tù yào bǎ nán guā yùn huí jiā kě yǐ yòng nǎ xiē bàn fǎ ne kuài lái bāng tā xiǎng xiang ba
+小兔要把南瓜运回家，可以用哪些办法
+xiǎo tù yào bǎ nán guā yùn huí jiā kě yǐ yòng nǎ xiē bàn fǎ
+
+呢？快来帮它想想吧。
+ne kuài lái bāng tā xiǎng xiang ba
 
 ?
 

@@ -4,11 +4,17 @@
 
 **课题**：秋天
 
-天气凉了，树叶黄了，一片片叶子从树上落下来。
-tiān qì liáng le shù yè huáng le yí piàn piàn yè zi cóng shù shàng luò xià lái
+天气凉了，树叶黄了，一片片叶
+tiān qì liáng le shù yè huáng le yí piàn piàn yè
 
-天那么蓝，那么高。一群大雁往南飞，一会儿排成个“ 人” 字，一会儿排成个“ 一” 字。
-tiān nà me lán nà me gāo yì qún dà yàn wǎng nán fēi yí huìr pái chéng gè rén zì yí huìr pái chéng gè yī zì
+子从树上落下来。
+zi cóng shù shàng luò xià lái
+
+天那么蓝，那么高。一群大雁往南
+tiān nà me lán nà me gāo yì qún dà yàn wǎng nán
+
+飞，一会儿排成个“ 人” 字，一会儿排成个“ 一” 字。
+fēi yí huìr pái chéng gè rén zì yí huìr pái chéng gè yī zì
 
 啊！秋天来了！
 à qiū tiān lái le
@@ -22,8 +28,10 @@ tiān nà me lán nà me gāo yì qún dà yàn wǎng nán fēi yí huìr pái c
 
 *[练习]* 数一数，课文一共有
 
+<sub>jJgFzKrWnduSn自然段的前面</sub>
+
 *[练习]* 几个自然段？有两个空格。
 
-*[练习]* 读一读下面的词语，注意“ 一” 的读音。
+*[练习]* 读一读下面的词语，注意“一”的读音。
 
-**会认字**：一 一片片 一会儿 一群
+**会认字**：一 一 片 片 一 会 儿 一 群

@@ -7,6 +7,17 @@
 3. 拼音一律经 data/pinyin_map.json 还原；出现未登记的编码字母时，
    不静默保留乱码，而是在 warnings 里点名，并把原文留在 pinyin_raw。
 
+跨册通用性（v0.2）
+------------------
+各册、各年级的排版差异比预想大，脚本里的阈值一律相对「本课正文字号」，
+不写死磅数：
+- 正文字号按课内所有行的汉字数加权取众数（标题字少，压不过正文）；
+- 课题 ≈ 正文 ×1.45，展示大字 ≈ ×1.9，田字格 ≈ 正文 ×1.15 且字字等距，
+  练习提示 ≈ ×0.7，注释 ≈ ×0.65；
+- 目录有两种版式：一上「课号 / 课题 / 页码」三行式，三年级以后
+  「课号 课题…………页码」点引导线式，解析器两种都吃；
+- 三年级起有略读课文（*）、口语交际、习作，各有独立的编号前缀。
+
 用法
 ----
     python scripts/extract_chinese.py chn-g1a
@@ -19,7 +30,6 @@ import json
 import re
 import statistics
 import sys
-import unicodedata
 from pathlib import Path
 
 import pymupdf
@@ -31,24 +41,35 @@ DERIVED = ROOT / "data" / "derived"
 REVIEW = ROOT / "output" / "review"
 
 PY_FONT = "HanyuXi"
+DOT_FONT = "Kenten"          # 着重号（字下小圆点），文本层里是数字 3，必须剔除
 FOOTER_MARK = "仅供个人学习使用"
 PAGE_NO_RE = re.compile(r"^\d{1,3}$")
-UNIT_RE = re.compile(r"^第([一二三四五六七八])单元[·•]\s*(.+)$")
-APPENDIX_RE = re.compile(r"(识字表|写字表|笔画名称表|常用偏旁名称表|后记)$")
+LEADER_RE = re.compile(r"^(?P<title>.*?)[.．·]{3,}\s*(?P<page>\d{1,3})\s*$")
+UNIT_RE = re.compile(r"^第([一二三四五六七八九十]+)单元\s*(?:[·•]\s*(.+?))?\s*(?:[.．·]{3,}\s*\d{1,3})?$")
+INLINE_NO_RE = re.compile(r"^(\d{1,2})\s*(?:[*＊]\s*)?(.*)$")
+APPENDIX_NAMES = ("识字表", "写字表", "词语表", "笔画名称表", "常用偏旁名称表", "后记")
+APPENDIX_RE = re.compile("(" + "|".join(APPENDIX_NAMES) + ")$")
+# 目录里的分区标签：它们本身不是课，只决定紧随其后那条内容是哪种课
+SECTION_LABELS = ("阅读", "口语交际", "习作", "写话", "综合性学习", "语文园地", "快乐读书吧")
+ACTIVITY_LABELS = ("口语交际", "习作", "写话", "综合性学习")
 CJK_ONLY = re.compile(r"[\u4e00-\u9fff]+")
 
 
 # ---------------------------------------------------------------- 基础工具
 
 def clean(s: str) -> str:
-    """去掉全角空格等排版填充，压缩多余空白。"""
-    s = s.replace("\u2002", " ").replace("\u2003", " ").replace("\t", " ")
+    """去掉全角空格、零宽字符等排版填充，压缩多余空白。"""
+    s = re.sub(r"[\u2002\u2003\u2009\u00a0\u200b\u200c\u200d\t]", " ", s)
     return re.sub(r"[ ]{2,}", " ", s).strip()
 
 
+def norm_toc(s: str) -> str:
+    """目录行归一：去掉所有排版空白，便于匹配引导线。"""
+    return re.sub(r"[\u2002\u2003\u2009\u00a0\t ]", "", s)
+
+
 def strip_tone(s: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", s)
-                   if unicodedata.category(c) != "Mn")
+    return "".join(c for c in s if not ("\u0300" <= c <= "\u036f"))
 
 
 def is_cjk(ch: str) -> bool:
@@ -150,7 +171,52 @@ def attach_pinyin(line: dict, py_spans: list[dict], mapping: dict) -> tuple[list
     return out, missing_all
 
 
-def classify(line: dict, page_area: float) -> str:
+def body_size_of(lines: list[dict], default: float = 14.0) -> float:
+    """本课正文字号：按汉字数加权取众数（标题字太少，压不过正文）。"""
+    weight: dict[float, int] = {}
+    for ln in lines:
+        if any(PY_FONT in f for f in ln["fonts"]):
+            continue
+        n = sum(1 for c in ln["text"] if is_cjk(c))
+        if n < 4:
+            continue
+        key = round(ln["size"], 1)
+        weight[key] = weight.get(key, 0) + n
+    if not weight:
+        return default
+    return max(weight.items(), key=lambda kv: kv[1])[0]
+
+
+def is_grid(line: dict) -> bool:
+    """判断是否「田字格」：每个字是独立 span，且字与字之间留出格距。"""
+    spans = [s for s in line["spans"] if s["text"].strip()]
+    if len(spans) < 2:
+        return False
+    if not all(len(s["text"].strip()) == 1 and is_cjk(s["text"].strip()) for s in spans):
+        return False
+    gaps = [b["bbox"][0] - a["bbox"][2] for a, b in zip(spans, spans[1:])]
+    return statistics.median(gaps) > line["size"] * 0.22
+
+
+def pinyin_coverage(line: dict, py_spans: list[dict]) -> float:
+    """行内汉字有多少比例带注音（用来认出生字条）。"""
+    cells = [c for c in char_cells(line) if is_cjk(c["ch"])]
+    if not cells:
+        return 0.0
+    hit = 0
+    for cell in cells:
+        cx = (cell["x0"] + cell["x1"]) / 2
+        for p in py_spans:
+            px0, py0, px1, py1 = p["bbox"]
+            if line["y0"] - 24 <= py0 <= line["y0"] - 1 and px1 >= cell["x0"] - 2 \
+                    and px0 <= cell["x1"] + 2 and abs((px0 + px1) / 2 - cx) <= max(
+                        6.0, (cell["x1"] - cell["x0"]) * 0.8):
+                hit += 1
+                break
+    return hit / len(cells)
+
+
+def classify(line: dict, body: float, py_cov: float) -> str:
     text, size, fonts = line["text"], line["size"], line["fonts"]
     if not text:
         return "empty"
@@ -159,110 +225,241 @@ def classify(line: dict, page_area: float) -> str:
     if any("Futura" in f for f in fonts):
         return "lesson_no"        # 课题左侧的课次数字，单独识别，不混进标题
     if any(PY_FONT in f for f in fonts):
-        if size >= 50:
-            return "pinyin_title"     # 拼音课的课题，本身是拼音
-        if size >= 18:
-            return "pinyin_letter"    # 四线格里的字母与声调练习
-        return "pinyin_annot"         # 汉字上方的注音，已随字采集，行本身丢弃
+        cjk_in_line = sum(1 for c in text if is_cjk(c))
+        if cjk_in_line == 0:
+            # 整行没有汉字，才是真正的拼音行：课题、四线格、字上注音
+            if size >= body * 2.0:
+                return "pinyin_title"     # 拼音课的课题，本身是拼音
+            if size >= body * 0.75:
+                return "pinyin_letter"    # 四线格里的字母与声调练习
+            return "pinyin_annot"         # 汉字上方的注音，已随字采集，行本身丢弃
+        # 汉字与注音混排（高年级注释里的生僻字注音）：按普通文本行继续判定
     if PAGE_NO_RE.match(text) and line["y0"] > 650:
         return "page_number"
     if "单元" in text and line["y0"] < 45:
         return "header"
+    cjk = [c for c in text if is_cjk(c)]
+    others = [c for c in text if not is_cjk(c) and not c.isspace()]
     # 页首大字号只是「嫌疑课题」，最终由 extract_lesson 与目录比对确认
-    if size >= 27 and 88 <= line["y0"] <= 135:
+    if size >= body * 1.42 and 78 <= line["y0"] <= 150:
         return "title_candidate"
-    if size >= 50:
-        return "display"          # 特大号字（识字课的独字展示）
-    if 14 <= size < 18:
+    # 特大号字：识字课把单个字放得很大做展示，一般不超过 3 个字
+    if size >= body * 1.9 and others == [] and 1 <= len(cjk) <= 3:
+        return "display"
+    # 生字条：整行都是汉字、字数不多。两个判据任一成立即可——
+    # ① 每个字上方都印了注音（低年级全文注音册）；② 条目之间留了空格（表格化排版）。
+    # 古诗行虽然也是纯汉字，但没有空格也没有逐字注音，不会被误收。
+    if others == [] and 1 <= len(cjk) <= 16 and body * 0.75 <= size <= body * 1.6:
+        if py_cov >= 0.55:
+            return "vocab"
+        if 2 <= len(cjk) <= 14 and " " in text.strip() and size <= body * 1.1:
+            return "vocab"
+    # 田字格「会写字」：无注音、字号明显大于正文的纯汉字短行。
+    # 不能用「字与字之间有格距」判，描红字常被画成一串紧邻的 span。
+    if others == [] and 2 <= len(cjk) <= 10 and size > body * 1.1:
+        return "write_char"
+    if size >= body * 0.9:
+        return "body"
+    if size >= body * 0.66:
         # 短到只有「汉乐府」「〔唐〕李白」这种，是作者/出处行，不是练习指令
         if len(text) <= 8 and not re.search(r"[。？，：]", text):
             return "byline"
         return "prompt"           # 课后练习提示 / 题干
-    if size < 13:
-        return "note"             # 注释、图注、版权说明
-    cjk = [c for c in text if is_cjk(c)]
-    others = [c for c in text if not is_cjk(c) and not c.isspace()]
-    if 23 <= size <= 30 and others == [] and 1 <= len(cjk) <= 3:
-        return "write_char"       # 田字格里的大字：无标点、字数极少
-    # 会认字/写字表：整行只有汉字与空格，字号与正文相近但更小
-    if others == [] and 1 <= len(cjk) <= 14 and size <= 22:
-        return "vocab"
-    return "body"
+    # 字号明显小于正文：注释、图注、版权说明
+    return "note"
 
 
-def extract_page(page: pymupdf.Page, pdf_index: int) -> dict:
+def read_page(page: pymupdf.Page, pdf_index: int) -> dict:
+    """读一页：剔除旋转文字、着重号与空 span，返回聚类后的行。"""
     d = page.get_text("dict")
-    spans = [s for b in d["blocks"] if b["type"] == 0 for line in b["lines"] for s in line["spans"]]
+    spans, printed = [], None
+    for b in d["blocks"]:
+        if b["type"] != 0:
+            continue
+        for line in b["lines"]:
+            if line.get("dir", (1, 0))[0] < 0.7:
+                continue                      # 竖排边栏（单元侧标 / 页码标签）
+            for s in line["spans"]:
+                if DOT_FONT in s["font"] or s["size"] < 4.5:
+                    continue                  # 着重号在文本层里是数字 3
+                if not s["text"].strip():
+                    continue
+                spans.append(s)
     py_spans = [s for s in spans if PY_FONT in s["font"]]
     # 课次数字用的是 Futura，紧贴课题同一行；提前剔除，否则会把整行标题一起判成课号
     body = [s for s in spans if "Futura" not in s["font"]]
     lines = cluster_lines(body)
-    printed = None
-    out = []
-    for ln in lines:
-        kind = classify(ln, 0)
-        if kind == "footer":
-            continue
-        if kind == "page_number":
-            printed = int(ln["text"])
-            continue
-        if kind in ("header", "empty", "lesson_no", "pinyin_annot"):
-            continue
-        out.append((kind, ln))
-    return {"pdf_index": pdf_index, "printed": printed, "items": out, "py": py_spans}
+    # 页眉左侧的单元标签（「阅读」「习作」按字拉开排版）会被当成大字，剔掉；
+    # 页边竖排的标签同理。课题在 y≈50，不受影响。
+    right = page.rect.width * 0.86
+    lines = [ln for ln in lines
+             if not (ln["x0"] > right and len(ln["text"]) <= 4)
+             and not (ln["y0"] < 46 and len(ln["text"]) <= 4)]
+    return {"pdf_index": pdf_index, "printed": printed, "lines": lines, "py": py_spans}
 
 
-# ---------------------------------------------------------------- 目录
+def printed_page_no(page: pymupdf.Page) -> int | None:
+    """取页面底部印的页码。目录页不印页码，用它把目录与正文分开。"""
+    for b in page.get_text("dict")["blocks"]:
+        if b["type"] != 0:
+            continue
+        for line in b["lines"]:
+            text = clean("".join(s["text"] for s in line["spans"]))
+            if PAGE_NO_RE.match(text) and line["bbox"][1] > 650:
+                return int(text)
+    return None
+
 
 def parse_toc(doc: pymupdf.Document) -> tuple[list[dict], int]:
-    """从目录页解析单元与条目。返回 (条目列表, 页码偏移)。"""
-    entries, unit = [], None
-    pending_title, pending_no, pending_marker = None, None, None
+    """从目录页解析单元与条目。返回 (条目列表, 页码偏移)。
 
-    for pno in range(min(8, doc.page_count)):
+    兼容两种版式：
+    - 三行式（一上）：课号 / 课题 / 页码 各占一行；
+    - 引导线式（二上起）：课号 课题…………页码 同一行。
+
+    目录是双栏排版，文本层的先后顺序与阅读顺序不一致（四下的「母鸡」「白鹅」
+    会出现在「第四单元」标题之前）。所以这里不按扫描顺序定单元归属，而是：
+    先把单元标题本身也当成一个带页码的条目，全部按页码排序，
+    再让每个条目归属「页码不超过它、且离它最近的单元标题」。
+    """
+    stream: list[dict] = []          # 单元标题与课目混排的原始流，保留扫描序号
+    repairs: list[str] = []          # 目录文本粘连等修补记录
+    pend: dict = {"no": None, "title": None, "marker": None, "label": None, "skim": False}
+
+    def reset() -> None:
+        pend.update({"no": None, "title": None, "marker": None, "label": None, "skim": False})
+
+    def emit(title: str, page: int) -> None:
+        # 页内粘连：「习作：我学会了语文园地」这类把下一条吸进了标题
+        if "语文园地" in title[1:] and not title.startswith("语文园地"):
+            repairs.append(f"目录标题粘连：{title}")
+            title = title.split("语文园地")[0]
+        label = pend["label"]
+        for key in ("口语交际", "综合性学习", "习作例文", "习作", "写话"):
+            if title.startswith(key):
+                label = "习作" if key == "习作例文" else key
+                title = title[len(key):].lstrip("：: ")
+                break
+        stream.append({
+            "kind": "entry", "no": pend["no"], "title": title, "page": page,
+            "marker": pend["marker"], "label": label, "skim": pend["skim"],
+            "order": len(stream),
+        })
+        reset()
+
+    # 目录页从「目录」二字所在页开始，最多连续 4 页；
+    # 不能无条件扫前 10 页——一上的首页印着单元名，会被误当成目录。
+    toc_start = next((p for p in range(min(10, doc.page_count))
+                      if "目录" in doc[p].get_text("text")), None)
+    toc_pages = []
+    if toc_start is not None:
+        for p in range(toc_start, min(toc_start + 5, doc.page_count)):
+            if printed_page_no(doc[p]) is not None:
+                break                  # 出现页脚页码，说明已经离开目录、进入正文
+            toc_pages.append(p)
+    for pno in toc_pages:
         raw = doc[pno].get_text("text")
-        if "目录" not in raw and "单元" not in raw:
-            continue
         for token in raw.splitlines():
-            t = clean(token)
+            t = norm_toc(token)
             if not t or FOOTER_MARK in t or t == "目录":
                 continue
             m = UNIT_RE.match(t)
             if m:
-                unit = f"第{m.group(1)}单元·{m.group(2)}"
-                pending_title = None
+                name = f"第{m.group(1)}单元"
+                if m.group(2):
+                    name += f"·{m.group(2)}"
+                stream.append({"kind": "unit", "name": name, "page": None,
+                               "order": len(stream)})
+                reset()
                 continue
-            if t == "我上学了":
-                unit = "入学教育"
-                pending_title = None
+            if t in ("我上学了",):
+                stream.append({"kind": "unit", "name": "入学教育", "page": None,
+                               "order": len(stream)})
+                reset()
                 continue
+            # 附录三表
             if APPENDIX_RE.search(t) and not t[0].isdigit():
-                unit = "附录"
-                pending_title = t
-                continue
-            if t == "◎":
-                pending_marker = "◎"
-                pending_no = None      # 园地/读书吧不继承上一课的序号
-                continue
-            if PAGE_NO_RE.match(t):
-                if pending_title is None:
-                    pending_no = int(t)
+                m = LEADER_RE.match(t)
+                page = int(m["page"]) if m else None
+                name = APPENDIX_RE.search(t).group(1)
+                if page is None:
+                    pend["title"] = name
+                    pend["marker"] = "附录"
                 else:
-                    entries.append({
-                        "unit": unit or "未分组",
-                        "no": pending_no,
-                        "title": pending_title,
-                        "page": int(t),
-                        "marker": pending_marker,
-                    })
-                    pending_title, pending_no, pending_marker = None, None, None
+                    stream.append({"kind": "unit", "name": "附录", "page": None,
+                                   "order": len(stream)})
+                    pend["marker"] = "附录"
+                    emit(name, page)
                 continue
-            pending_title = t
+            # 纯数字：没有待定课题时是课号，有则是页码
+            if PAGE_NO_RE.match(t):
+                if pend["title"]:
+                    if pend["marker"] == "附录":
+                        stream.append({"kind": "unit", "name": "附录", "page": None,
+                                       "order": len(stream)})
+                    emit(pend["title"], int(t))
+                else:
+                    pend["no"] = int(t)
+                continue
 
-    if pending_title and pending_marker is None:
-        pass  # 目录末尾的孤立标题，忽略
+            m = LEADER_RE.match(t)
+            title_raw = m["title"] if m else t
+            page = int(m["page"]) if m else None
+            marker = "◎" if "◎" in title_raw else pend["marker"]
+            if "◎" in title_raw:
+                pend["marker"] = "◎"
+            skim = "*" in title_raw or "＊" in title_raw
+            title_raw = title_raw.replace("◎", "").replace("*", "").replace("＊", "")
+            no = pend["no"]
+            if re.match(r"^\d{1,2}(?![\d.])", title_raw):
+                m2 = INLINE_NO_RE.match(title_raw)
+                no, title_raw = int(m2.group(1)), m2.group(2)
+            title_raw = clean(title_raw)
 
-    # 目录页排版打乱了顺序（如「我上学了」出现在第二单元之后），按页码重排
+            # 分区标签行：只登记「接下来是哪种课」
+            if title_raw in SECTION_LABELS and page is None:
+                pend["label"] = title_raw
+                continue
+            if not title_raw:
+                continue
+            if page is None:
+                # 尚未拿到页码：先攒着课题（可能是下一行才给页码）
+                pend["title"] = f"{pend['title']} {title_raw}".strip() if pend["title"] else title_raw
+                pend["no"] = no
+                pend["skim"] = skim
+                continue
+
+            # 有页码：整条成型
+            if pend["title"]:
+                title_raw = f"{pend['title']}{title_raw}"
+            label = pend["label"]
+            last = next((x for x in reversed(stream) if x["kind"] == "entry"), None)
+            if no is None and marker is None and label not in ACTIVITY_LABELS and last:
+                # 无课号、无 ◎ 的缩进子条目：古诗二首下的单篇、习作下的例文
+                last.setdefault("parts", []).append({"title": title_raw, "page": page})
+                pend.update({"title": None, "no": None, "label": None, "marker": None})
+                continue
+            pend["no"] = no
+            pend["marker"] = marker
+            pend["label"] = label
+            pend["skim"] = skim or pend["skim"]
+            emit(title_raw, page)
+
+    # 单元标题补页码：取它后面最近一条课目的页码（同栏紧邻）
+    for i, item in enumerate(stream):
+        if item["kind"] == "unit" and item["page"] is None:
+            nxt = next((x["page"] for x in stream[i + 1:] if x.get("page")), None)
+            item["page"] = nxt if nxt is not None else 10 ** 6
+
+    stream.sort(key=lambda x: (x["page"], x["order"]))
+    entries, unit = [], "未分组"
+    for item in stream:
+        if item["kind"] == "unit":
+            unit = item["name"]
+            continue
+        entries.append({k: v for k, v in item.items() if k != "order"} | {"unit": unit})
+
+    # 目录文本层把「我上学了」排在第二单元之后，页码排序后自会归位
     entries.sort(key=lambda e: e["page"])
 
     # 页码偏移：印刷页码 -> PDF 索引
@@ -275,7 +472,131 @@ def parse_toc(doc: pymupdf.Document) -> tuple[list[dict], int]:
         if nums:
             offsets.append(pno - max(nums))
     offset = int(statistics.median(offsets)) if offsets else 0
+    if repairs:
+        print(f"  目录修补 {len(repairs)} 处：{'；'.join(repairs[:3])}")
     return entries, offset
+
+
+# ---------------------------------------------------------------- 附录生字表
+
+TABLE_HEAD_RE = re.compile(r"^([识写词])\s*([字语])\s*表$")
+GROUP_RE = re.compile(r"^(\d{1,2})\s*(.*)$")
+PINYIN_LINE_RE = re.compile(r"^[A-Za-z]{1,7}$")
+SECTION_NAMES = ("识字", "汉语拼音", "阅读", "课文")
+
+
+def parse_vocab_tables(doc: pymupdf.Document) -> dict:
+    """解析书末「识字表 / 写字表 / 词语表」，按板块 + 课号分组。
+
+    这三张表是整册生字的权威清单：识字表=会认字，写字表=会写字（都带注音），
+    词语表=课文词语。高年级课后不再逐课列生字条，全靠它们。
+    低年级课号按板块重新编号（识字 1–8、汉语拼音 1–14、阅读 1–10），
+    所以键是「板块#课号」；三年级以后没有板块标头，键就是课号本身。
+
+    返回 {表名: {键: {"chars": [...], "py": {字: 编码}}}}。
+    """
+    tables: dict[str, dict] = {}
+    cur_table = cur_key = last_char = None
+    section = ""
+
+    def bucket(key: str) -> dict:
+        return tables[cur_table].setdefault(key, {"chars": [], "py": {}})
+
+    # 三张表都在书末；表名可能印在页首也可能印在页脚（四下写字表就在页脚），
+    # 所以先看整页有没有表名，再决定这页算哪张表。
+    for pno in range(int(doc.page_count * 0.65), doc.page_count):
+        text = doc[pno].get_text("text")
+        if FOOTER_MARK not in text:
+            continue
+        raw = [clean(x) for x in text.splitlines()]
+        raw = [x for x in raw if x]
+        head = next(((i, m) for i, t in enumerate(raw)
+                     if (m := TABLE_HEAD_RE.match(t))), None)
+        if head is None:
+            if cur_table is None:      # 表可能跨页，续页不重复印表名
+                continue
+            head_idx = -1
+        else:
+            head_idx, m = head
+            cur_table = f"{m.group(1)}{m.group(2)}表"
+            tables.setdefault(cur_table, {})
+            cur_key, last_char, section = None, None, ""
+        # 页脚页码：本页最后一个「纯数字」行
+        page_no_idx = None
+        for i in range(len(raw) - 1, -1, -1):
+            if PAGE_NO_RE.match(raw[i]):
+                page_no_idx = i
+                break
+        for i, t in enumerate(raw):
+            if i in (head_idx, page_no_idx):
+                continue
+            if t.startswith("①") or FOOTER_MARK in t:
+                continue
+            if t in SECTION_NAMES:
+                section, cur_key = t, None
+                continue
+            if t.startswith("语文园地"):
+                cur_key = f"{section}#garden"
+                bucket(cur_key)
+                last_char = None
+                continue
+            m2 = GROUP_RE.match(t)
+            if m2 and (m2.group(2) or len(t) <= 2):
+                cur_key = f"{section}#{m2.group(1)}"
+                chars = [c for c in m2.group(2) if is_cjk(c)]
+                bucket(cur_key)["chars"] += chars
+                last_char = chars[-1] if chars else None
+                continue
+            if cur_key is None:
+                continue
+            if len(t) == 1 and is_cjk(t):
+                bucket(cur_key)["chars"].append(t)
+                last_char = t
+                continue
+            if PINYIN_LINE_RE.match(t) and last_char is not None:
+                bucket(cur_key)["py"][last_char] = t
+                continue
+            if all(is_cjk(c) for c in t):
+                bucket(cur_key)["chars"] += list(t)
+                last_char = t[-1]
+    return tables
+
+
+SECTION_OF_TYPE = {"literacy": ("识字",), "pinyin": ("汉语拼音",),
+                   "reading": ("阅读", "课文"), "activity": ("口语交际", "习作")}
+
+
+def pick_table_group(table: dict, les_type: str, seq) -> dict | None:
+    """按课的类型挑板块，再按「板块内连续课次」取组。
+
+    课本课次（no）在低年级是分单元重编的，而附录表按板块连续编号，
+    所以对齐用的是 section_seq（识字 1–8、汉语拼音 1–14、阅读 1–10）。
+    """
+    if not isinstance(seq, int) or not table:
+        return None
+    for sec in SECTION_OF_TYPE.get(les_type, ()) + ("",):
+        g = table.get(f"{sec}#{seq}") if sec else table.get(f"#{seq}")
+        if g and g["chars"]:
+            return g
+    return None
+
+
+def attach_vocab_tables(lesson: dict, tables: dict, mapping: dict) -> dict:
+    """把附录表里同一课的生字挂到课上（含注音，便于出题）。"""
+    seq, typ = lesson.get("section_seq"), lesson.get("type")
+    les = pick_table_group(tables.get("写字表", {}), typ, seq)
+    if les:
+        lesson["write_table"] = les["chars"]
+        py = {c: decode(raw, mapping)[0] for c, raw in les["py"].items()}
+        if py:
+            lesson["write_table_pinyin"] = py
+    les = pick_table_group(tables.get("识字表", {}), typ, seq)
+    if les:
+        lesson["vocab_table"] = les["chars"]
+        py = {c: decode(raw, mapping)[0] for c, raw in les["py"].items()}
+        if py:
+            lesson["vocab_table_pinyin"] = py
+    return lesson
 
 
 # ---------------------------------------------------------------- 组装
@@ -283,8 +604,9 @@ def parse_toc(doc: pymupdf.Document) -> tuple[list[dict], int]:
 def build_units(entries: list[dict], total_pages: int) -> list[dict]:
     """给每个条目算页码范围，并分配稳定 ID 片段。
 
-    ID 规则：课文 l{n}、语文园地 r{n}、快乐读书吧 b{n}。
-    三者编号互不干扰，避免「语文园地一」被编成第 5 课。
+    ID 规则：课文 l{n}、语文园地 r{n}、快乐读书吧 b{n}、
+    口语交际 o{n}、习作/写话 w{n}、附录 a{n}。
+    各自编号互不干扰，避免「语文园地一」被编成第 5 课。
     """
     for e in entries:
         e["title"] = re.sub(r"^[\d\s◎]+", "", e["title"]).strip()
@@ -297,10 +619,14 @@ def build_units(entries: list[dict], total_pages: int) -> list[dict]:
     for e in entries:
         u = units.setdefault(e["unit"], {"name": e["unit"], "lessons": []})
         prefix = "l"
-        if e["marker"] == "◎":
-            prefix = "b" if "读书吧" in e["title"] else "r"
-        elif e["unit"] == "附录":
+        if e["marker"] == "附录" or e["unit"] == "附录":
             prefix = "a"
+        elif e.get("label") in ("口语交际",):
+            prefix = "o"
+        elif e.get("label") in ("习作", "写话", "综合性学习"):
+            prefix = "w"
+        elif e["marker"] == "◎":
+            prefix = "b" if "读书吧" in e["title"] else "r"
         key = (e["unit"], prefix)
         counters[key] = counters.get(key, 0) + 1
         seq = e["no"] if (e["no"] is not None and prefix == "l") else counters[key]
@@ -311,36 +637,49 @@ def build_units(entries: list[dict], total_pages: int) -> list[dict]:
 def lesson_type(unit: str, entry: dict) -> str:
     if unit == "入学教育":
         return "orientation"
+    if entry.get("label") in ACTIVITY_LABELS:
+        return "activity"
     if "拼音" in unit:
         return "pinyin"
     if "识字" in unit:
         return "literacy"
     if "阅读" in unit:
         return "reading"
-    if unit == "附录":
+    if unit == "附录" or entry.get("marker") == "附录":
         return "appendix"
+    if re.match(r"^第[一二三四五六七八九十]+单元$", unit):
+        return "reading"          # 三年级以后单元名里不再写「·阅读」
     return "other"
 
 
 def clean_title(text: str) -> str:
-    """课题清洗：去掉脚注序号与汉字之间的排版空格。"""
+    """课题清洗：去掉课号、略读星号、脚注序号、粘连的「注释」标签与排版空格。"""
     text = re.sub(r"[①②③④⑤⑥⑦⑧⑨⑩]", "", text)
+    text = re.sub(r"^[\d\s*＊]+", "", text)
     text = re.sub(r"(?<=[\u4e00-\u9fff])[\s]+(?=[\u4e00-\u9fff])", "", text)
+    text = re.sub(r"(?<=[\u4e00-\u9fff])注释$", "", text)
     return text.strip()
 
 
 def extract_lesson(doc, entry: dict, unit: str, offset: int, mapping: dict) -> dict:
     blocks, warnings = [], []
-    page_title = None
+    pages = []
     for printed in range(entry["page"], entry["page_end"] + 1):
         pdf_index = printed + offset
         if not (0 <= pdf_index < doc.page_count):
             continue
-        page = doc[pdf_index]
-        data = extract_page(page, pdf_index)
-        if data["printed"] is not None and data["printed"] != printed:
-            warnings.append(f"第 {printed} 页页码标记为 {data['printed']}，偏移可能不一致")
-        for kind, ln in data["items"]:
+        data = read_page(doc[pdf_index], pdf_index)
+        pages.append((printed, data))
+
+    # 正文字号先全课统计，再回头分类，避免同一册里识字课大字把阈值带偏
+    body = body_size_of([ln for _, d in pages for ln in d["lines"]])
+
+    for printed, data in pages:
+        for ln in data["lines"]:
+            py_cov = pinyin_coverage(ln, data["py"])
+            kind = classify(ln, body, py_cov)
+            if kind in ("footer", "header", "empty", "lesson_no", "pinyin_annot", "page_number"):
+                continue
             block = {"kind": kind, "text": ln["text"], "page": printed,
                      "_x0": ln["x0"], "_x1": ln["x1"]}
             if kind == "title_candidate":
@@ -446,12 +785,17 @@ def extract_lesson(doc, entry: dict, unit: str, offset: int, mapping: dict) -> d
     return {
         "lesson_id": lesson_id,
         "unit": unit,
-        "no": entry["seq"],
+        "no": entry.get("no"),          # 课本上的课次；语文园地/习作等为 null
+        "seq": entry["seq"],            # 同类条目在单元内的序号，用于排序与显示
+        "id_prefix": entry["id_part"][0],
         "title": title,
         "toc_title": entry["title"],
         "type": lesson_type(unit, entry),
+        "skimming": bool(entry.get("skim")),
+        "parts": entry.get("parts", []),
         "source_pages": {"printed_start": entry["page"], "printed_end": entry["page_end"]},
         "pdf_pages": [entry["page"] + offset, entry["page_end"] + offset],
+        "body_size": body,
         "blocks": deduped,
         "warnings": warnings,
     }
@@ -465,10 +809,13 @@ GRADE_CN = {1: "一", 2: "二", 3: "三", 4: "四", 5: "五", 6: "六"}
 def render_md(lesson: dict, book: dict) -> str:
     stage = f"{GRADE_CN.get(book['grade'], book['grade'])}年级{'上' if book['semester'] == 'a' else '下'}册"
     lines = [f"# {lesson['title']}", ""]
+    tag = "（略读）" if lesson.get("skimming") else ""
     lines.append(f"> `{lesson['lesson_id']}` · {stage} · {lesson['unit']} · "
                  f"课本第 {lesson['source_pages']['printed_start']}–"
-                 f"{lesson['source_pages']['printed_end']} 页 · 类型 {lesson['type']}")
+                 f"{lesson['source_pages']['printed_end']} 页 · 类型 {lesson['type']}{tag}")
     lines.append("")
+    if lesson.get("parts"):
+        lines += ["〔本课含〕" + "、".join(p["title"] for p in lesson["parts"]), ""]
     for b in lesson["blocks"]:
         k, t = b["kind"], b["text"]
         if k == "title":
@@ -503,8 +850,18 @@ def render_md(lesson: dict, book: dict) -> str:
 # ---------------------------------------------------------------- 主流程
 
 def main() -> None:
+    import collections
     import csv
     book_id = sys.argv[1] if len(sys.argv) > 1 else "chn-g1a"
+    if book_id == "--all":
+        books = [f"chn-g{ga}{ab}" for ga in range(1, 7) for ab in ("a", "b")]
+        for b in books:
+            sys.argv = [sys.argv[0], b]
+            try:
+                main()
+            except Exception as exc:  # 单册失败不阻断其余册次
+                print(f"{b}: 失败 {type(exc).__name__}: {exc}")
+        return
     row = next(r for r in csv.DictReader(MANIFEST.open(encoding="utf-8-sig"))
                if r["canonical_id"] == book_id)
     mapping = json.loads(PY_MAP.read_text(encoding="utf-8"))["mapping"]
@@ -530,6 +887,25 @@ def main() -> None:
             e["_book"], e["_unit_no"] = book_id, uni_no[u["name"]]
             lessons.append(extract_lesson(doc, e, u["name"], offset, mapping))
 
+    # 附录三表：按「板块 + 板块内连续课次」把全册生字挂到各课
+    # 课本课次在低年级分单元重编（识字 1–4、识字 1–4…），附录表却是连续编号，
+    # 所以这里再给每课算一个 section_seq：同类课文按全书顺序连续计数。
+    counters: dict[str, int] = {}
+    for les in lessons:
+        if les["id_prefix"] != "l":
+            les["section_seq"] = None
+            continue
+        counters[les["type"]] = counters.get(les["type"], 0) + 1
+        les["section_seq"] = counters[les["type"]]
+    tables = parse_vocab_tables(doc)
+    for les in lessons:
+        attach_vocab_tables(les, tables, mapping)
+    hit_v = sum(1 for l in lessons if l.get("vocab_table"))
+    hit_w = sum(1 for l in lessons if l.get("write_table"))
+    print(f"  附录表对齐：识字表 {hit_v}/{len(lessons)} 课，写字表 {hit_w}/{len(lessons)} 课")
+    (out_dir / "vocab_tables.json").write_text(
+        json.dumps(tables, ensure_ascii=False, indent=1), encoding="utf-8")
+
     meta = {
         "canonical_id": book_id,
         "subject": row["subject"],
@@ -541,7 +917,7 @@ def main() -> None:
         "source_sha256": row["sha256"],
         "page_count": int(row["pages"]),
         "page_offset": offset,
-        "extractor": "extract_chinese.py@0.1",
+        "extractor": "extract_chinese.py@0.2",
     }
     (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "toc.json").write_text(json.dumps(units, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -552,11 +928,13 @@ def main() -> None:
         (rev_dir / f"{les['lesson_id']}.md").write_text(
             render_md(les, meta), encoding="utf-8")
 
+    kinds = collections.Counter(b["kind"] for l in lessons for b in l["blocks"])
     warn = sum(len(l["warnings"]) for l in lessons)
     blocks = sum(len(l["blocks"]) for l in lessons)
-    print(f"课数目 {len(lessons)}，块 {blocks}，告警 {warn}")
-    print(f"-> {out_dir.relative_to(ROOT)}")
-    print(f"-> {rev_dir.relative_to(ROOT)}")
+    types = collections.Counter(l["type"] for l in lessons)
+    print(f"课数目 {len(lessons)}（{dict(types)}），块 {blocks}，告警 {warn}")
+    print(f"块类型 {dict(kinds.most_common())}")
+    print(f"-> {out_dir.relative_to(ROOT)} | {rev_dir.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

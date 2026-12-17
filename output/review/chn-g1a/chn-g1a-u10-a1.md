@@ -22,20 +22,23 @@ rì yuè shān chuān shuǐ huǒ tián hé
 
 *〔作者/出处〕汉语拼音*
 
-3 爸妈 4 大马路土
+3爸妈4大马路土
 bà mā dà mǎ lù tǔ
 
 **会认字**：语 文 园 地 二 本 学 校 班 级 姓 名 王
 
-5 哥弟画花 8 桌纸读书6 打棋积木 9 鱼鸭乌鸦7 字词句子
+5哥弟画花8桌纸读书6打棋积木9鱼鸭乌鸦7字词句子
 gē dì huà huā zhuō zhǐ dú shū dǎ qí jī mù yú yā wū yā zì cí jù zǐ
 
 **会认字**：语 文 园 地 三 午 星 期 语 文 数 写 会
 
 <sub>① 识字表中蓝色的字此前已作为生字认读，此处作为多音字学习，不计入生字总数。</sub>
 
-10 白菜西瓜果13 蓝云草原11 小桥流柳14 冰自行车
-bái cài xī guā guǒ lán yún cǎo yuán xiǎo qiáo liú liǔ bīng zì xíng chē
+10 白菜西瓜果13 蓝云草原
+bái cài xī guā guǒ lán yún cǎo yuán
+
+11 小桥流柳14 冰自行车
+xiǎo qiáo liú liǔ bīng zì xíng chē
 
 12 开雪夜色美
 kāi xuě yè sè měi
@@ -82,11 +85,10 @@ chuán wān ér liǎng tóu zài lǐ kàn jiàn shǎn
 6 影前常黑狗左右它好朋友7 件有和做也办到又才能
 yǐng qián cháng hēi gǒu zuǒ yòu tā hǎo péng yǒu jiàn yǒu hé zuò yě bàn dào yòu cái néng
 
-**会认字**：语 文 园 地 七 爷 奶 叔 姐 妹
+语文园地七爷奶叔姐妹
+yé nǎi shū jiě mèi
 
-8 比尾巴谁长短把伞兔最公9 喝只处找着许石出法放进高10 点数彩半空问回答方久更长
-bǐ wěi bā shuí cháng duǎn bǎ sǎn tù zuì gōng hē zhī chù zhǎo zháo xǔ shí chū fǎ fàng jìn gāo diǎn shǔ cǎi bàn kōng wèn huí dá fāng jiǔ gèng zhǎng
+8 比尾巴谁长短把伞兔最公9 喝只处找着许石出法放进高10 点数彩半空问回答方久更长语文园地八牛羊爪元拼音
+bǐ wěi bā shuí cháng duǎn bǎ sǎn tù zuì gōng hē zhī chù zhǎo zháo xǔ shí chū fǎ fàng jìn gāo diǎn shǔ cǎi bàn kōng wèn huí dá fāng jiǔ gèng zhǎng niú yáng zhuǎ yuán pīn yīn
 
-**会认字**：语 文 园 地 八 牛 羊 爪 元 拼 音
-
-（共280 个生字）
+*[练习]* （共280 个生字）
