@@ -366,7 +366,8 @@ def main() -> None:
         slot["read"] |= reads
         slot["write"] |= writes
         slot["pinyin"] |= py
-        if l["type"] in ("literacy", "reading") and "园地" not in l["title"] and "读书吧" not in l["title"]:
+        if (l["type"] in ("literacy", "reading") and "园地" not in l["title"]
+                and "读书吧" not in l["title"] and not l.get("skimming")):
             slot["titles"].append(l["title"])
         if uk != "u10":
             all_read += sorted(reads | garden_r)      # 全册统计含园地「识字加油站」
