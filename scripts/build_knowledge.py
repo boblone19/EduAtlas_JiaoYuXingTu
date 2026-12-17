@@ -340,8 +340,8 @@ def main() -> None:
     all_write: list[str] = []
     for l in lessons:
         uk = unit_key(l)
-        reads = {c for c, _ in read_chars_of(l)}
-        writes = {c for c, _ in write_chars_of(l)}
+        reads = {c for c, _ in read_chars_of(l)} | set(l.get("garden_vocab") or [])
+        writes = {c for c, _ in write_chars_of(l)} | set(l.get("garden_write") or [])
         py = set()
         for b in l["blocks"]:
             if b["kind"] == "pinyin_letter" and len(b.get("pinyin", "")) == 4:
