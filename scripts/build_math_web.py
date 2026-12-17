@@ -36,6 +36,7 @@ BOOKS = list(BOOK_NAME)
 INSTRUMENTS = [
     ("rot", "旋转"), ("spin", "转一转"), ("net", "摆一摆"),
     ("circ", "拼一拼"), ("cyl", "卷一卷"), ("cut", "切拼"),
+    ("cone", "倒三次"),
 ]
 
 
@@ -81,6 +82,11 @@ def apply_cyl(book: str, index: dict) -> int:
 def apply_cut(book: str, index: dict) -> int:
     """把手写的 unit_cut.json 挂到对应单元上（只有挂了 cut 的单元才出现「切拼」页签）。"""
     return _apply_instrument(book, index, "unit_cut.json", "cut")
+
+
+def apply_cone(book: str, index: dict) -> int:
+    """把手写的 unit_cone.json 挂到对应单元上（只有挂了 cone 的单元才出现「倒三次」页签）。"""
+    return _apply_instrument(book, index, "unit_cone.json", "cone")
 
 
 def _apply_instrument(book: str, index: dict, filename: str, key: str) -> int:
@@ -136,6 +142,9 @@ def build_book(book: str) -> dict | None:
     has_cut = apply_cut(book, index) > 0
     js_cut = (TPL / "cut_view.js").read_text(encoding="utf-8") if has_cut else ""
     css_cut = (TPL / "cut_view.css").read_text(encoding="utf-8") if has_cut else ""
+    has_cone = apply_cone(book, index) > 0
+    js_cone = (TPL / "cone_view.js").read_text(encoding="utf-8") if has_cone else ""
+    css_cone = (TPL / "cone_view.css").read_text(encoding="utf-8") if has_cone else ""
 
     tpl = (TPL / "math.html").read_text(encoding="utf-8")
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
@@ -154,13 +163,15 @@ def build_book(book: str) -> dict | None:
             .replace("{{CSS_CYL}}", css_cyl)
             .replace("{{JS_CUT}}", js_cut)
             .replace("{{CSS_CUT}}", css_cut)
+            .replace("{{JS_CONE}}", js_cone)
+            .replace("{{CSS_CONE}}", css_cone)
             .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "index.html").write_text(html, encoding="utf-8")
 
     has = {"net": has_net, "spin": has_spin, "rot": has_rot, "circ": has_circ,
-           "cyl": has_cyl, "cut": has_cut}
+           "cyl": has_cyl, "cut": has_cut, "cone": has_cone}
     tools = [name for key, name in INSTRUMENTS if has[key]]
     index["stats"]["instruments"] = len(tools)
     index["stats"]["tools"] = tools

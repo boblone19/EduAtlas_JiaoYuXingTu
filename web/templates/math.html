@@ -202,6 +202,9 @@
 
   /* 切拼：圆柱切成扇形柱拼成长方体（样式来自 {{CSS_CUT}} 的注入） */
 {{CSS_CUT}}
+
+  /* 倒三次：等底等高的圆锥倒进圆柱（样式来自 {{CSS_CONE}} 的注入） */
+{{CSS_CONE}}
 </style>
 </head>
 <body>
@@ -228,6 +231,7 @@
 <script>{{JS_CIRC}}</script>
 <script>{{JS_CYL}}</script>
 <script>{{JS_CUT}}</script>
+<script>{{JS_CONE}}</script>
 <script id="data" type="application/json">{{DATA_JSON}}</script>
 <script>
 var DATA = JSON.parse(document.getElementById('data').textContent);
@@ -325,12 +329,14 @@ function renderPanel(uid){
   if(u.circ) tabList.push(['circ','拼一拼']);
   if(u.cyl) tabList.push(['cyl','卷一卷']);
   if(u.cut) tabList.push(['cut','切拼']);
+  if(u.cone) tabList.push(['cone','倒三次']);
   if(VIEW === 'net' && !u.net) VIEW = 'map';
   if(VIEW === 'spin' && !u.spin) VIEW = 'map';
   if(VIEW === 'rot' && !u.rot) VIEW = 'map';
   if(VIEW === 'circ' && !u.circ) VIEW = 'map';
   if(VIEW === 'cyl' && !u.cyl) VIEW = 'map';
   if(VIEW === 'cut' && !u.cut) VIEW = 'map';
+  if(VIEW === 'cone' && !u.cone) VIEW = 'map';
   tabList.forEach(function(t){
     var b = el('button','tab' + (VIEW === t[0] ? ' on' : ''), t[1]);
     b.onclick = function(){ VIEW = t[0]; renderPanel(uid); };
@@ -348,6 +354,7 @@ function renderPanel(uid){
   else if(VIEW === 'circ') renderCirc(u, body);
   else if(VIEW === 'cyl') renderCyl(u, body);
   else if(VIEW === 'cut') renderCut(u, body);
+  else if(VIEW === 'cone') renderCone(u, body);
   else renderList(u, body);
 
   // 每个视图底部都标一次教材页，方便家长翻书核对
@@ -586,6 +593,7 @@ function instrOf(u){
   if(u.circ) out.push({key:'circ', name:'拼一拼', what:'把圆剪成小扇形拼成长方形，得出 πr²',     page:u.circ.page});
   if(u.cyl)  out.push({key:'cyl',  name:'卷一卷', what:'把缠在圆柱上的一圈纸剪开摊平，看长就是底面周长', page:u.cyl.page});
   if(u.cut)  out.push({key:'cut',  name:'切拼',   what:'把圆柱的底面分成扇形、切开拼成长方体，得出 V = Sh', page:u.cut.page});
+  if(u.cone) out.push({key:'cone', name:'倒三次', what:'等底等高的圆锥装满沙子倒进圆柱，三次正好满', page:u.cone.page});
   instrAnchor(u, out);
   return out;
 }

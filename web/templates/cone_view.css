@@ -1,0 +1,55 @@
+/* 倒三次（圆锥的体积）的样式：左图右卡，类名独立，观感与 net / circ / cyl 三套一致。 */
+
+.cone-wrap { display: grid; grid-template-columns: 1fr 258px; gap: 16px; align-items: start; }
+@media (max-width: 840px) { .cone-wrap { grid-template-columns: 1fr; } }
+.cone-board { background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 2px; }
+.cone-board svg { display: block; margin: 0 auto; max-width: 100%; }
+
+.cone-side { display: grid; gap: 10px; }
+.cone-card { background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
+.cone-stat { display: flex; justify-content: space-between; font-size: 13.5px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.cone-stat:last-of-type { border-bottom: 0; }
+.cone-stat b { font-variant-numeric: tabular-nums; }
+.cone-reply { font-size: 13px; line-height: 1.65; color: var(--dim); margin-top: 8px; }
+
+.cone-row { font-size: 13px; color: var(--ink); margin: 2px 0 8px; line-height: 1.5; }
+.cone-guess { display: flex; gap: 6px; }
+.cone-gbtn {
+  flex: 1; font: inherit; font-size: 13px; padding: 6px 0; cursor: pointer;
+  background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 9px;
+}
+.cone-gbtn:hover { border-color: #B9C6DA; }
+.cone-gbtn.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+.cone-gbtn.done { color: #B6C0CF; }
+
+.cone-act { display: flex; gap: 8px; margin-top: 10px; }
+.cone-btn {
+  font: inherit; font-size: 14px; padding: 8px 0; cursor: pointer; border-radius: 10px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink); flex: 1;
+}
+.cone-btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; flex: 2; }
+.cone-btn.primary:disabled { background: #C9D6EC; border-color: #C9D6EC; color: #fff; cursor: default; }
+.cone-btn.ghost { flex: 1; color: var(--dim); }
+
+.cone-line { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; padding: 4px 0; }
+.cone-line span { color: var(--dim); }
+.cone-line b { color: var(--brand); font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.cone-note { font-size: 12px; color: var(--dim); line-height: 1.7; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.cone-tip { font-size: 12px; color: var(--dim); margin-top: 10px; line-height: 1.7; }
+
+/* SVG：沙子暖黄、容器是透明的塑料／玻璃（只画轮廓，沙子透出来） */
+.cone-inner { fill: #EAF0F8; stroke: none; }
+.cone-sand { fill: #F2D9A8; stroke: none; }
+.cone-sandface { fill: #F8E8C6; stroke: #D8B267; stroke-width: 1px; }
+.cone-wall { fill: none; stroke: #3A4250; stroke-width: 1.7px; stroke-linejoin: round; }
+.cone-rim { fill: none; stroke: #3A4250; stroke-width: 1.7px; }
+.cone-rimIn { fill: none; stroke: #B4C2D2; stroke-width: 1px; }
+.cone-stream { fill: none; stroke: #E2BE80; stroke-width: 3.6px; stroke-linecap: round; }
+.cone-drop { fill: #DDB676; }
+.cone-mark { stroke: #94A3B8; stroke-width: 1px; stroke-dasharray: 4px 3px; }
+.cone-lab {
+  font: 600 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  fill: #1F2D3D; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round;
+}
+.cone-lab.mid { text-anchor: middle; }
+.cone-lab.dim { fill: #64748B; font-weight: 500; }
