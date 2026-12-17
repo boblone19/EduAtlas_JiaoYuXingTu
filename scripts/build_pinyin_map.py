@@ -36,6 +36,32 @@ OUT = ROOT / "data" / "pinyin_map.json"
 # 只接受「字与拼音正上下对齐」的配对，容差取字号的 1.2 倍
 Y_TOLERANCE = 22
 
+# 证据二：教材四线格的声调表。
+# 一年级上册 p21「a o e」与 p23「i u ü」的四线格按「一声/二声/三声/四声」四列排布，
+# 文本层的编码与之逐格对应（已渲染页面核对字形）：
+#     a: Q W A S    o: T Y G H    e: E R D F
+#     i: U I J K    u: O P L M    ü: N B V C
+# 汉字注音只覆盖到部分字母（jü 按省写规则作 ju，ü 很少出现），
+# 靠投票补不全，四线格这张表正好补齐。
+GRID_TABLE = {
+    "a": "QWAS",
+    "o": "TYGH",
+    "e": "ERDF",
+    "i": "UIJK",
+    "u": "OPLM",
+    "ü": "NBVC",
+}
+TONE_MARKS = ["\u0304", "\u0301", "\u030c", "\u0300"]  # 一 二 三 四声
+
+
+def grid_mapping() -> dict[str, str]:
+    out = {}
+    for vowel, codes in GRID_TABLE.items():
+        for mark, code in zip(TONE_MARKS, codes):
+            base = "u\u0308" if vowel == "ü" else vowel
+            out[code] = unicodedata.normalize("NFC", base + mark)
+    return out
+
 
 def strip_tone(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", s)
@@ -106,38 +132,62 @@ def main() -> None:
                 if rr != bb:
                     votes[rr][tt] += 1
 
-    mapping, conflicts = {}, []
-    for raw, counter in sorted(votes.items()):
-        top, n = counter.most_common(1)[0]
-        total = sum(counter.values())
-        mapping[raw] = top
-        if n / total < 0.9:
-            conflicts.append({"code": raw, "top": top, "ratio": round(n / total, 3),
-                              "dist": dict(counter.most_common(4))})
-        print(f"  {raw} -> {top}   {n}/{total} ({n / total:.1%})")
+    # 合并：四线格给全 24 个编码，投票结果用于交叉验证
+    grid = grid_mapping()
+    mapping, conflicts, agree = {}, [], 0
+    for code, uni in sorted(grid.items()):
+        mapping[code] = uni
+        if code in votes:
+            top, n = votes[code].most_common(1)[0]
+            total = sum(votes[code].values())
+            if top == uni:
+                agree += 1
+            else:
+                conflicts.append({"code": code, "from_grid": uni, "from_votes": top,
+                                  "ratio": round(n / total, 3)})
+    extra = set(votes) - set(grid)
+    for code in extra:
+        top, n = votes[code].most_common(1)[0]
+        conflicts.append({"code": code, "from_grid": None, "from_votes": top,
+                          "ratio": round(n / sum(votes[code].values()), 3)})
 
-    # 解码校验：把原始拼音还原，看是否落在该字所有读音里
-    right = wrong = 0
+    for code in sorted(mapping):
+        vote = votes.get(code)
+        detail = f"投票 {vote.most_common(1)[0][1]}/{sum(vote.values())}" if vote else "仅四线格"
+        print(f"  {code} -> {mapping[code]}   ({detail})")
+
+    # 解码校验。注意：教材按变调注音（"一片片" 的「一」标 yí），
+    # 而 pypinyin 默认给本调 yī，所以「声调不一致」不等于解码错，需分开统计。
+    exact = tone_diff = bad = 0
     samples = []
     for ch, raw in all_pairs:
         decoded = "".join(mapping.get(c, c) for c in raw)
         readings = {p[0] for p in pinyin(ch, style=Style.TONE, heteronym=True, errors="ignore")}
         if decoded in readings:
-            right += 1
+            exact += 1
+        elif strip_tone(decoded) in {strip_tone(r) for r in readings}:
+            tone_diff += 1
         else:
-            wrong += 1
-            if len(samples) < 12:
+            bad += 1
+            if len(samples) < 10:
                 samples.append({"char": ch, "raw": raw, "decoded": decoded,
                                 "readings": sorted(readings)[:4]})
-    acc = right / (right + wrong) if right + wrong else 0
+    total_pairs = exact + tone_diff + bad
+    acc = exact / total_pairs if total_pairs else 0
 
     payload = {
         "mapping": mapping,
+        "sources": {
+            "grid": "教材四线格声调表（一年级上册 p21 a o e / p23 i u ü），已渲染核对字形",
+            "votes": "12 册汉字注音与 pypinyin 反向对齐投票",
+            "grid_vote_agree": agree,
+        },
         "stats": {
             **stats,
             "books": len(books),
-            "decode_right": right,
-            "decode_wrong": wrong,
+            "decode_exact": exact,
+            "decode_tone_diff": tone_diff,
+            "decode_bad": bad,
             "decode_accuracy": round(acc, 4),
         },
         "conflicts": conflicts,
@@ -148,8 +198,9 @@ def main() -> None:
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"\n配对 {stats['pairs']} 组，可对齐 {stats['aligned']} 组")
-    print(f"映射 {len(mapping)} 个字母，低置信冲突 {len(conflicts)} 个")
-    print(f"整串还原正确率 {acc:.2%}（{right}/{right + wrong}）")
+    print(f"映射 {len(mapping)} 个字母，与四线格冲突 {len(conflicts)} 处")
+    print(f"逐字还原：完全一致 {exact}，声调不一致（变调/多音字）{tone_diff}，字母不符 {bad}")
+    print(f"完全一致率 {acc:.2%}")
     for s in samples:
         print(f"  未命中样例: {s['char']} {s['raw']} -> {s['decoded']}，实际读音 {s['readings']}")
     print(f"\n-> {OUT.relative_to(ROOT)}")

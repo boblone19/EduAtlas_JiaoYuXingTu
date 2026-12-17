@@ -24,8 +24,13 @@ output/         交付物（游戏、脑图、扩展卡片）
 pip install -r requirements.txt
 python scripts/normalize_names.py --apply   # 统一原始教材文件名（可先不加 --apply 预演）
 python scripts/build_manifest.py            # 扫描素材，生成清单与体检报告
+python scripts/build_pinyin_map.py          # 推导拼音声调字母映射表（约 4 分钟）
+python scripts/extract_chinese.py chn-g1a   # 抽取一册语文：课级 JSON + Markdown 校对稿
+python scripts/validate_lessons.py chn-g1a  # 质检：页码覆盖、拼音覆盖率、告警
 ```
 
 ## 当前阶段
 
-M0 完成（骨架 + 清单）。下一步 M1：以 `chn-g2a` 为样本打通「内容层」到课级 JSON。
+M0 骨架完成，M1 单册打样完成：`chn-g1a`（一年级上册）已产出 49 条课目 JSON，
+印刷页 2–110 全覆盖，正文拼音覆盖率 97.6%，抽取告警 0（见 `docs/qc-chn-g1a.md`）。
+下一步 M2：在同一册上做出游戏、脑图、知识扩展各一个最小样例。
