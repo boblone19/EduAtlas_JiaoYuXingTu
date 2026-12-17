@@ -45,6 +45,7 @@ python scripts/validate_lessons.py chn-g1a   # 质检：页码覆盖、拼音覆
 python scripts/validate_lessons.py --all     # 12 册汇总 → docs/qc-chn-summary.md
 python scripts/build_knowledge.py chn-g1a    # 知识点层：生字以书末三表为准、挂教材单元目标
 python scripts/gen_unit_goals.py --all       # 其余 11 册的单元目标（按教材目录自动生成）
+python scripts/gen_extra_cards.py --all      # 知识扩展卡：按本册字表聚类出「同音字」卡
 python scripts/build_web.py chn-g1a          # 打包成两个自包含 HTML
 python scripts/build_shelf.py                # 生成 12 册书架 output/web/index.html
 ```
@@ -53,11 +54,14 @@ python scripts/build_shelf.py                # 生成 12 册书架 output/web/in
 
 M0 骨架、M1 单册内容层、M2 三形态打样、M3 语文 12 册内容层、**M4 知识点层与网页全部铺开**均已完成。
 
-- **12 册合计 517 课目 / 7238 知识点**，书架入口 `output/web/index.html`，每册的两个 HTML 都能直接双击打开。
+- **12 册合计 517 课目 / 7238 知识点 / 324 张扩展卡（覆盖 313 课）**，书架入口 `output/web/index.html`，每册的两个 HTML 都能直接双击打开。
 - `chn-g1a`：45 课目（附录三表已排除）、545 个知识点；会认字去重 **280**、会写字去重 **100**，
-  与书上印的「共280个生字」「共100个字」完全对上；印刷页 2–110 全覆盖，3 节课有知识扩展卡。
+  与书上印的「共280个生字」「共100个字」完全对上；印刷页 2–110 全覆盖，3 节课有手写示范卡。
 - 语文 12 册：**页码空洞 0、结构问题 0**，告警共 3 条（全是目录/正文标题不一致），
   数字见 `docs/qc-chn-summary.md`。低年级拼音覆盖率高、六年级接近 0 都符合教材实际（只有一年级全文注音、六上没有识字表）。
 - 单元目标：`chn-g1a` 手写对齐教参，其余 11 册按教材目录结构自动生成（见 D-023），只写能从版面证实的事实。
+- 略读课文：目录印 `*` 的册次直接用目录；五下/六上/六下目录不印，用正文首页课题旁的 `*` 补判（D-024），共补出 19 课。
+- 知识扩展卡：先做「本册同音字」这一类——同音节不同字聚成一张卡，标出每个字出现在哪一课（D-025）；
+  一上原有的 3 节手写卡（拼音小史 / 汉字字源 / 节气）保留不变。
 
 下一步：数学 / 英语同链路验证，或给一上补课标编号（`curriculum` 字段）。

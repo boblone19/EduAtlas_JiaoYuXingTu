@@ -642,11 +642,11 @@
       });
     }
 
-    panel.appendChild(sectionTitle("知识扩展", extras.length ? extras.length + " 张卡片 · 教材之外" : "本课暂未编写"));
+    panel.appendChild(sectionTitle("知识扩展", extras.length ? extras.length + " 张卡片 · 逐张标注来源" : "本课暂无"));
     if (!extras.length) {
       panel.appendChild(el("div", "empty",
-        "M2 只给三节示范课（a o e / 天地人 / 秋天）写满了扩展卡，其余课目先留空——" +
-        "扩展内容要人写、要核对，不能自动生成。这一课可以先用「玩一玩」和「想一想」。"));
+        "这一课的扩展卡还没写。现在只有生字多、同音字扎堆的课配了「同音字·本册」卡，" +
+        "其余可以先用「玩一玩」和「想一想」。"));
     } else {
       var grid = el("div", "ex-grid");
       extras.forEach(function (c) {
@@ -659,7 +659,8 @@
       });
       panel.appendChild(grid);
       panel.appendChild(el("div", "empty",
-        "以上为扩展内容，不是教材原文；教材之外的史实、自然知识已按小学低年级表述改写。"));
+        "卡片来源见卡片内说明：「同音字·本册」卡是从这本书的书末字表聚类出来的，不是课外内容；" +
+        "标了教材以外的，是补的背景知识，已按小学生能懂的说法写。"));
     }
   }
 

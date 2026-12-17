@@ -964,6 +964,49 @@ def render_md(lesson: dict, book: dict) -> str:
 
 # ---------------------------------------------------------------- 主流程
 
+def detect_skimming_star(doc, lesson: dict, offset: int) -> bool:
+    """正文首页的课题旁若印着 `*`，这节课就是略读课文。
+
+    目录里不印星号的册次（五下/六上/六下）靠这条兜底：教材把 `*` 排在课题行上，
+    但它在文本流里是独立 span，会被当成正文块或在过滤器里丢掉，所以这里回到坐标判定。
+    只在原判定为 False 时调用，不会把已有 True 改回去。
+    """
+    if lesson.get("skimming") or lesson.get("id_prefix") != "l":
+        return bool(lesson.get("skimming"))
+    pno = lesson["source_pages"]["printed_start"] + offset
+    if not (0 <= pno < doc.page_count):
+        return False
+    page = doc[pno]
+    spans = []
+    for block in page.get_text("dict")["blocks"]:
+        for line in block.get("lines", []):
+            for span in line["spans"]:
+                t = span["text"].strip()
+                if t:
+                    spans.append((t, span["bbox"]))
+    title_key = re.sub(r"[\s·．]", "", lesson["title"])[:3]
+    title_y = None
+    for t, (x0, y0, x1, y1) in spans:
+        norm = re.sub(r"[\s·．]", "", t)
+        if title_key and (norm.startswith(title_key) or title_key.startswith(norm[:2])):
+            title_y = (y0 + y1) / 2
+            break
+    for t, (x0, y0, x1, y1) in spans:
+        if "*" not in t and "＊" not in t:
+            continue
+        y = (y0 + y1) / 2
+        if y < page.rect.height * 0.45:       # 星号印在课题行，课题在页面上半部
+            return True
+        if title_y is not None and abs(y - title_y) <= 40:
+            return True
+    # 最后兜底：块里已经抓到「3*」这种「课号+星号」
+    for b in lesson["blocks"]:
+        t = b["text"].strip()
+        if t.endswith("*") and len(t) <= 4 and b["page"] == lesson["source_pages"]["printed_start"]:
+            return True
+    return False
+
+
 def main() -> None:
     import collections
     import csv
@@ -1001,6 +1044,15 @@ def main() -> None:
         for e in u["lessons"]:
             e["_book"], e["_unit_no"] = book_id, uni_no[u["name"]]
             lessons.append(extract_lesson(doc, e, u["name"], offset, mapping))
+
+    # 目录没印 `*` 的册次：用正文首页的星号补判略读
+    filled = 0
+    for les in lessons:
+        if not les.get("skimming") and detect_skimming_star(doc, les, offset):
+            les["skimming"] = True
+            filled += 1
+    if filled:
+        print(f"  略读补判：正文星号认领 {filled} 课（目录未印 *）")
 
     # 附录三表：按「板块 + 板块内连续课次」把全册生字挂到各课
     # 课本课次在低年级分单元重编（识字 1–4、识字 1–4…），附录表却是连续编号，

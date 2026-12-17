@@ -12,7 +12,8 @@
   "goals": [
     "ug.chn-g6a.u8.1",
     "ug.chn-g6a.u8.2",
-    "ug.chn-g6a.u8.3"
+    "ug.chn-g6a.u8.3",
+    "ug.chn-g6a.u8.4"
   ],
   "points": [
     {
@@ -123,7 +124,8 @@
       "chars": 1104,
       "evidence": "body",
       "goals": [
-        "ug.chn-g6a.u8.1"
+        "ug.chn-g6a.u8.1",
+        "ug.chn-g6a.u8.2"
       ]
     },
     {
@@ -135,7 +137,7 @@
       "page": 113,
       "evidence": "prompt",
       "goals": [
-        "ug.chn-g6a.u8.3"
+        "ug.chn-g6a.u8.4"
       ]
     },
     {
@@ -147,7 +149,7 @@
       "page": 113,
       "evidence": "prompt",
       "goals": [
-        "ug.chn-g6a.u8.3"
+        "ug.chn-g6a.u8.4"
       ]
     }
   ],
@@ -156,6 +158,15 @@
     "text": 1,
     "write_char": 11
   },
-  "extras": [],
+  "extras": [
+    {
+      "id": "ex.chn-g6a-u8-l1.homo",
+      "tag": "同音字·本册",
+      "title": "读音一样，写字不一样",
+      "body": "下面这些字在本册里读音完全相同，字形和意思却不同，抄写和听写时最容易张冠李戴：\n· 郑 zhèng：本册同音 政（《开国大典》）\n· 猬 wèi：本册同音 谓（《宇宙生命之谜》）\n（来源：本册书末字表的注音聚类，不是课外补充。）",
+      "ask": "每个字各写一个词，写完读给爸爸妈妈听，说说它们为什么不一样。",
+      "source": "textbook"
+    }
+  ],
   "warnings": []
 }
