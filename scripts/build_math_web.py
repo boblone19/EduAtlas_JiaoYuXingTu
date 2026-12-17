@@ -37,8 +37,18 @@ def read_json(p: Path) -> dict:
 
 
 def apply_net(book: str, index: dict) -> int:
-    """把手写的 unit_net.json 挂到对应单元上（只有挂了 net 的单元才出现「摆一摆」页签）。"""
-    return _apply_instrument(book, index, "unit_net.json", "net")
+    """把手写的 unit_net.json 挂到对应单元上（只有挂了 net 的单元才出现「摆一摆」页签）。
+
+    顺带挂上整册共用的 net_atlas.json（正方体 11 种展开图形状，见 scripts/gen_net_atlas.py）：
+    它不属于某个单元，所以放在 index 顶层，页面上接在「摆一摆」下面。
+    """
+    n = _apply_instrument(book, index, "unit_net.json", "net")
+    atlas = KNOW / book / "net_atlas.json"
+    if n and atlas.exists():
+        data = read_json(atlas)
+        data.pop("_说明", None)
+        index["net_atlas"] = data
+    return n
 
 
 def apply_spin(book: str, index: dict) -> int:
@@ -84,7 +94,8 @@ def build_book(book: str) -> dict | None:
     # 器材 + 视图代码一起才完整：视图依赖 boxNet()，所以两段拼在一个 script 里
     js_net = ((VENDOR / "boxnet.js").read_text(encoding="utf-8") + "\n"
               + (TPL / "net_view.js").read_text(encoding="utf-8")) if has_net else ""
-    css_net = (VENDOR / "boxnet.css").read_text(encoding="utf-8") if has_net else ""
+    css_net = ((VENDOR / "boxnet.css").read_text(encoding="utf-8") + "\n"
+               + (TPL / "net_view.css").read_text(encoding="utf-8")) if has_net else ""
     has_spin = apply_spin(book, index) > 0
     # 器材 + 视图代码一起才完整：视图依赖 spinner()，所以两段拼在一个 script 里
     js_spin = ((VENDOR / "spinner.js").read_text(encoding="utf-8") + "\n"

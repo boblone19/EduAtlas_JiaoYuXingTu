@@ -148,4 +148,109 @@ function renderNet(u, box){
   box.appendChild(el('div','net-tip',
     '教材 p' + (net.page || '?') + ' 那张展开图就是这种剪法。点棱剪开、再点接上；'
     + '灰虚线是背后看不见的棱，橙线是剪开的。想不出来时再点「看标准剪法」。'));
+
+  renderAtlas(box);
+}
+
+/* 教材五下 p43 练习十第 2 题：正方体能展开成多少种不同的形状？
+ * 数据来自 data/knowledge/<book>/net_atlas.json —— scripts/gen_net_atlas.py 把 792 种「剪 7 条」
+ * 全枚举一遍，能展平的按格子坐标做 8 种旋转翻转 + 平移归一化去重，得到形状。 */
+function renderAtlas(box){
+  var ATL = (typeof DATA !== 'undefined' && DATA.net_atlas) || null;
+  if(!ATL || !ATL.shapes || !ATL.shapes.length) return;
+  var KIND = {'1-4-1':'一四一型', '2-3-1':'二三一型', '3-3':'三三型', '2-2-2':'阶梯型'};
+
+  var card = el('div','net-card atl-card');
+  var head = el('div','atl-head');
+  var row = el('div','net-row');
+  row.appendChild(el('b', null, '教材 p' + (ATL.page || '?') + ' 练习十第 2 题：'));
+  row.appendChild(document.createTextNode('正方体能展开成多少种不同的形状？'));
+  var btn = el('button','net-btn primary','看这 ' + ATL.shapes.length + ' 种');
+  head.appendChild(row); head.appendChild(btn);
+  card.appendChild(head);
+
+  var grid = el('div','atl-grid');
+  grid.style.display = 'none';
+  ATL.shapes.forEach(function(sp, i){
+    var item = el('div','atl-item');
+    var fig = el('div','atl-fig');
+    fig.appendChild(atlasSvg(sp));
+    item.appendChild(fig);
+    item.appendChild(el('div','atl-no', (i + 1) + ' / ' + ATL.shapes.length));
+    item.appendChild(el('div','atl-kind', KIND[sp.kind] || sp.kind));
+    grid.appendChild(item);
+  });
+  card.appendChild(grid);
+
+  var note = el('div','atl-note');
+  var tally = {};
+  ATL.shapes.forEach(function(sp){ tally[sp.kind] = (tally[sp.kind] || 0) + 1; });
+  var parts = ['1-4-1','2-3-1','3-3','2-2-2'].filter(function(k){ return tally[k]; })
+    .map(function(k){ return (KIND[k] || k) + ' ' + tally[k] + ' 种'; });
+  note.appendChild(document.createTextNode('按形状分：' + parts.join('、') + '。' + (ATL.labels_note || '')));
+  if(ATL.enum && ATL.enum.cut_total){
+    note.appendChild(el('br'));
+    note.appendChild(document.createTextNode('怎么数出来的：12 条棱里选 7 条剪开，一共 ' + ATL.enum.cut_total
+      + ' 种剪法；其中 ' + ATL.enum.cut_ok + ' 种能剪成一片；把转一转、翻个面能重合的算同一种，就剩 '
+      + ATL.shapes.length + ' 种。'));
+  }
+  note.appendChild(el('br'));
+  note.appendChild(el('span','warn','「' + ATL.shapes.length + ' 种」是算出来的数学结论，不是教材答案'));
+  note.appendChild(document.createTextNode('——教材只问不答，让孩子自己剪纸盒去凑。'
+    + '想看「这么剪到底对不对」，回到上面那台能剪的盒子试一遍。'));
+  card.appendChild(note);
+
+  btn.onclick = function(){
+    var open = grid.style.display !== 'none';
+    grid.style.display = open ? 'none' : 'grid';
+    btn.textContent = open ? '看这 ' + ATL.shapes.length + ' 种' : '收起来';
+    btn.className = open ? 'net-btn primary' : 'net-btn';
+  };
+  box.appendChild(card);
+}
+
+function atlasSvg(sp){
+  var NS = 'http://www.w3.org/2000/svg', S = 22, P = 3;
+  var w = sp.w * S + P * 2, h = sp.h * S + P * 2;
+  var s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  s.setAttribute('width', w);
+  s.setAttribute('height', h);
+
+  // 每格四条边：两条相邻格共用的那条是折痕（画细一点），只属于一个格的是外形（画粗）
+  var outer = {}, inner = {}, pending = {};
+  function addEdge(a, b, c, d){
+    var k = [a, b, c, d].join(','), rk = [c, d, a, b].join(',');
+    if(pending[rk]){ delete pending[rk]; inner[k] = [a, b, c, d]; return; }
+    pending[k] = true;
+    outer[k] = [a, b, c, d];
+  }
+  sp.cells.forEach(function(c){
+    var i = c[0], j = c[1];
+    addEdge(i, j, i + 1, j);
+    addEdge(i + 1, j, i + 1, j + 1);
+    addEdge(i, j + 1, i + 1, j + 1);
+    addEdge(i, j, i, j + 1);
+    var r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', P + i * S);
+    r.setAttribute('y', P + j * S);
+    r.setAttribute('width', S);
+    r.setAttribute('height', S);
+    r.setAttribute('class', 'atl-cell');
+    s.appendChild(r);
+  });
+  function line(cls, list){
+    Object.keys(list).forEach(function(k){
+      var e = list[k], l = document.createElementNS(NS, 'line');
+      l.setAttribute('x1', P + e[0] * S);
+      l.setAttribute('y1', P + e[1] * S);
+      l.setAttribute('x2', P + e[2] * S);
+      l.setAttribute('y2', P + e[3] * S);
+      l.setAttribute('class', cls);
+      s.appendChild(l);
+    });
+  }
+  line('atl-fold', inner);
+  line('atl-outline', outer);
+  return s;
 }
