@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{BOOK_TITLE}} · 单元导航</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#fff; --ink:#1f2328; --dim:#6b7280; --line:#e5e7eb;
+    --brand:#2563eb; --brand-soft:#eef2ff;
+    --topic:#0ea5e9; --section:#8b5cf6; --example:#f59e0b; --practice:#10b981; --goal:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  header{background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;padding:26px 20px 22px}
+  header h1{margin:0 0 6px;font-size:22px;font-weight:600}
+  header p{margin:0;opacity:.9;font-size:14px}
+  .stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+  .stat{background:rgba(255,255,255,.16);border-radius:10px;padding:8px 14px;font-size:14px}
+  .stat b{font-size:19px;margin-right:4px}
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+  .layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+  @media(max-width:760px){.layout{grid-template-columns:1fr}}
+  .units{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+         position:sticky;top:16px}
+  @media(max-width:760px){.units{position:static}}
+  .unit-btn{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
+            padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+  .unit-btn:last-child{border-bottom:0}
+  .unit-btn:hover{background:#f3f4f6}
+  .unit-btn.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
+  .unit-btn .no{color:var(--dim);font-size:13px;margin-right:4px}
+  .unit-btn .meta{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  h2{margin:0 0 4px;font-size:20px}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:16px}
+  h3{font-size:15px;margin:22px 0 10px;color:var(--dim);font-weight:600;letter-spacing:.02em}
+  h3:first-of-type{margin-top:14px}
+  .goals{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .goals li{border-left:3px solid var(--goal);background:#fff5f5;border-radius:0 8px 8px 0;
+            padding:10px 12px;font-size:15px}
+  .goals li .why{display:block;color:var(--dim);font-size:12px;margin-top:4px}
+  .tree{list-style:none;margin:0;padding:0}
+  .tree>li{position:relative;padding:8px 0 8px 18px;border-left:1px dashed var(--line);margin-left:6px}
+  .tree>li:last-child{border-left-color:transparent}
+  .tree>li::before{content:"";position:absolute;left:-4px;top:18px;width:7px;height:7px;border-radius:50%;
+                   background:var(--section)}
+  .tree .t{font-weight:600;font-size:15px}
+  .tree .p{color:var(--dim);font-size:12px;margin-left:6px}
+  .exs{display:grid;gap:10px}
+  .ex{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fffdf7}
+  .ex .h{display:flex;gap:8px;align-items:baseline;font-weight:600;color:#b45309}
+  .ex .p{color:var(--dim);font-size:12px}
+  .ex .txt{color:#374151;font-size:14px;margin-top:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:#ecfdf5;color:#065f46;border-radius:999px;padding:4px 12px;font-size:13px;
+        border:1px solid #d1fae5}
+  .chip b{font-weight:600}
+  .chip.review{background:#eff6ff;color:#1d4ed8;border-color:#dbeafe}
+  .chip.try{background:#fef3c7;color:#92400e;border-color:#fde68a}
+  .empty{color:var(--dim);font-size:14px;padding:8px 0}
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
+  a{color:var(--brand)}
+</style>
+</head>
+<body>
+<header>
+  <h1>{{BOOK_TITLE}}</h1>
+  <p>数学 · 单元导航：每一单元先看「要学什么」，再看教材把它拆成哪几个课时、哪几道例题。</p>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <div class="layout">
+    <nav class="units" id="units"></nav>
+    <section class="panel" id="panel"></section>
+  </div>
+</main>
+<footer>
+  数据来自教材抽取：单元、课时、例题、练习板块的页码都是教材印刷页码，可逐条翻书核对。
+  本页不联网、不需要服务器，双击即可打开。
+</footer>
+<script id="data" type="application/json">{{DATA_JSON}}</script>
+<script>
+var DATA = JSON.parse(document.getElementById('data').textContent);
+var TYPE_NAME = {topic:'单元主题', section:'课时', example:'例题', practice:'练习板块'};
+
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text != null) e.textContent = text;
+  return e;
+}
+
+function renderStats(){
+  var s = DATA.stats, box = document.getElementById('stats');
+  [['单元', s.units], ['课时', s.sections], ['例题', s.examples], ['练习板块', s.practices], ['单元目标', s.goals]]
+    .forEach(function(pair){
+      var d = el('div','stat');
+      d.appendChild(el('b', null, pair[1]));
+      d.appendChild(document.createTextNode(pair[0]));
+      box.appendChild(d);
+    });
+}
+
+function renderNav(){
+  var box = document.getElementById('units');
+  // 默认选中第一个有内容的单元：开篇的「数学游戏」是纯活动页，先看它没意义
+  var def = DATA.units.filter(function(u){return u.stats.example || u.stats.section})[0] || DATA.units[0];
+  DATA.units.forEach(function(u, i){
+    var b = el('button','unit-btn' + (u.unit_id === def.unit_id ? ' on' : ''));
+    b.dataset.uid = u.unit_id;
+    var no = u.no_cn ? u.no_cn + ' · ' : (u.kind==='practice' ? '实践 · ' : '');
+    b.appendChild(el('span','no', no));
+    b.appendChild(document.createTextNode(u.name));
+    var parts = [];
+    if(u.stats.section) parts.push('课时 ' + u.stats.section);
+    if(u.stats.example) parts.push('例题 ' + u.stats.example);
+    parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
+    b.appendChild(el('span','meta', parts.join(' · ')));
+    b.onclick = function(){
+      document.querySelectorAll('.unit-btn').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
+      renderPanel(u.unit_id);
+    };
+    box.appendChild(b);
+  });
+  return def.unit_id;
+}
+
+function renderPanel(uid){
+  var u = DATA.units_detail.filter(function(x){return x.unit_id === uid})[0];
+  var p = document.getElementById('panel');
+  p.innerHTML = '';
+  p.appendChild(el('h2', null, (u.no_cn ? u.no_cn + '、' : '') + u.name));
+  p.appendChild(el('div','sub',
+    '印刷页 ' + u.pages.printed_start + '–' + u.pages.printed_end +
+    ' · 课时 ' + (u.stats.section||0) + ' · 例题 ' + (u.stats.example||0) +
+    ' · 练习板块 ' + (u.stats.practice||0)));
+
+  if(u.goals && u.goals.length){
+    p.appendChild(el('h3', null, '这一单元要学会什么'));
+    var ul = el('ul','goals');
+    u.goals.forEach(function(g){
+      var li = el('li', null, g.text);
+      if(g.from) li.appendChild(el('span','why','依据：' + g.from));
+      ul.appendChild(li);
+    });
+    p.appendChild(ul);
+  } else {
+    p.appendChild(el('h3', null, '这一单元要学会什么'));
+    p.appendChild(el('div','empty','本单元还没有写单元目标（数学目前只有一年级上册手写对齐教材）。'));
+  }
+
+  var secs = u.points.filter(function(x){return x.type === 'section'});
+  p.appendChild(el('h3', null, '教材把它排成几个课时'));
+  if(secs.length){
+    var ol = el('ol','tree');
+    secs.forEach(function(s){
+      var li = el('li');
+      li.appendChild(el('span','t', s.title));
+      li.appendChild(el('span','p','p' + s.page));
+      ol.appendChild(li);
+    });
+    p.appendChild(ol);
+  } else {
+    p.appendChild(el('div','empty','本单元的课时标题没印（这套教材只有部分册次印「1. …」这种课时标题），下面直接按例题看。'));
+  }
+
+  var exs = u.points.filter(function(x){return x.type === 'example'});
+  p.appendChild(el('h3', null, '例题'));
+  if(exs.length){
+    var box = el('div','exs');
+    exs.forEach(function(e){
+      var card = el('div','ex');
+      var h = el('div','h');
+      h.appendChild(el('span', null, e.label));
+      h.appendChild(el('span','p','p' + e.page));
+      card.appendChild(h);
+      if(e.text) card.appendChild(el('div','txt', e.text));
+      box.appendChild(card);
+    });
+    p.appendChild(box);
+  } else {
+    p.appendChild(el('div','empty','这个单元没有编号例题（复习或游戏单元）。'));
+  }
+
+  var prs = u.points.filter(function(x){return x.type === 'practice'});
+  p.appendChild(el('h3', null, '练习板块'));
+  if(prs.length){
+    var chips = el('div','chips');
+    prs.forEach(function(x){
+      var c = el('span','chip' + (x.block === 'review' ? ' review' : x.block === 'try' ? ' try' : ''));
+      c.appendChild(el('b', null, x.label));
+      c.appendChild(document.createTextNode(' p' + x.page));
+      chips.appendChild(c);
+    });
+    p.appendChild(chips);
+  } else {
+    p.appendChild(el('div','empty','这个单元没有做一做/练习板块。'));
+  }
+}
+
+renderStats();
+var first = renderNav();
+if(first) renderPanel(first);
+</script>
+</body>
+</html>

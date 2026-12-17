@@ -30,7 +30,7 @@ MANIFEST = ROOT / "data" / "manifest.csv"
 DERIVED = ROOT / "data" / "derived" / "math"
 
 CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
-PRACTICE_RE = re.compile(r"^(做一做|练一练|练习\s*[一二三四五六七八九十\d]+|整理和复习|复习与关联)")
+PRACTICE_RE = re.compile(r"^(做一做|试一试|练一练|练习\s*[一二三四五六七八九十\d]+|整理和复习|复习与关联)")
 FOOTER_RE = re.compile(r"仅供个人学习使用|未经授权|人民教育出版社")
 
 
@@ -40,7 +40,13 @@ def read_manifest(book_id: str) -> dict:
 
 
 def spans_of(page) -> list[tuple[float, float, str, float]]:
+    """页内文本 span：(行中心 y, 左 x, 文本, 字号)。
+
+    教材里有大量**重描**：同一个字在同一坐标被画两遍（课时标题、加粗的算式符号都这样）。
+    不去重就会拼出「1.1.11～～ 55的认识的认识」「12÷÷2=6」这种鬼话，所以按坐标+文本去重。
+    """
     out = []
+    seen: set[tuple[int, int, str]] = set()
     for block in page.get_text("dict")["blocks"]:
         for line in block.get("lines", []):
             for span in line["spans"]:
@@ -48,6 +54,10 @@ def spans_of(page) -> list[tuple[float, float, str, float]]:
                 if not t or FOOTER_RE.search(t):
                     continue
                 x0, y0, x1, y1 = span["bbox"]
+                key = (round(x0), round((y0 + y1) / 2), t)
+                if key in seen:
+                    continue
+                seen.add(key)
                 out.append(((y0 + y1) / 2, x0, t, span["size"]))
     return out
 
@@ -160,12 +170,20 @@ def example_badges(page) -> list[tuple[float, float]]:
     return out
 
 
-def in_badge(badges, x: float, y: float) -> bool:
-    return any(x0 - 2 <= x <= x1 + 2 and y0 - 2 <= y <= y1 + 2 for x0, x1, y0, y1 in badges)
+def badge_index(badges, x: float, y: float) -> int | None:
+    for i, (x0, x1, y0, y1) in enumerate(badges):
+        if x0 - 2 <= x <= x1 + 2 and y0 - 2 <= y <= y1 + 2:
+            return i
+    return None
 
 
 def unit_span_blocks(doc, start_pdf: int, end_pdf: int, body: float) -> list[dict]:
-    """单元区间内的「例题 / 做一做 / 练习」标记，按页序。"""
+    """单元区间内的「课时标题 / 例题 / 做一做 / 练习」标记，按页序。
+
+    例题号只认**文本**号（落在徽章图形里的 1–2 位数字）。一~二年级的例题号被画成曲线、
+    抽不出文本，只能靠「徽章」数量数——但一~二年级的插图里到处是 20–42px 的圆（气球、苹果、钟面），
+    按图形数会把每页数出十几个假例题（试过：一上 423 个）。所以宁可少收，也不虚报。
+    """
     items: list[dict] = []
     last_ex = 0
     for pno in range(start_pdf, end_pdf + 1):
@@ -173,24 +191,44 @@ def unit_span_blocks(doc, start_pdf: int, end_pdf: int, body: float) -> list[dic
         h = page.rect.height
         badges = example_badges(page)
         rows = cluster_rows(spans_of(page))
-        for row in rows:
-            joined = "".join(t for _, t, _, _ in row)
-            m = PRACTICE_RE.match(joined.strip())
-            if m:
-                items.append({"kind": "practice", "label": m.group(1).replace(" ", ""),
-                              "page": pno, "text": joined.strip()[:60]})
+        for j, row in enumerate(rows):
+            joined = join_row(row)
+            stripped = joined.strip()
+
+            # 课时标题：「2. 1~5的加、减法」这种，字号明显大于正文，且以「数字.」开头
+            if (len(row) and row[0][3] >= body * 1.15
+                    and re.match(r"^\d{1,2}\s*[.．、]\s*[0-9\u4e00-\u9fff～~]", stripped)
+                    and len(stripped) <= 24):
+                m2 = re.match(r"^(\d{1,2})\s*[.．、]\s*(.+)$", stripped)
+                title = re.sub(r"\s*([～~])\s*", r"\1", m2.group(2).strip())
+                items.append({"kind": "section", "label": m2.group(1).strip(),
+                              "text": title, "page": pno})
                 continue
+
+            m = PRACTICE_RE.match(stripped)
+            if m:
+                label = m.group(1).replace(" ", "")
+                items.append({"kind": "practice",
+                              "block": "review" if "复习" in label else
+                                       "exercise" if label.startswith("练习") or label == "练一练" else "try",
+                              "label": label, "page": pno, "text": stripped[:60]})
+                continue
+
             # 例题号：数字落在徽章图形里（练习题号只是紧挨着色点，不会落进去）。
             # 再加一道序号门：例题号必须接着上一个往下数（或在课时开头重新从 1 起），
             # 这样统计图里「65」这类写在圆圈里的数字就不会被当成例题（见 D-026）。
-            for x, t, y, size in row:
+            for i, (x, t, y, size) in enumerate(row):
                 if not re.fullmatch(r"\d{1,2}", t):
                     continue
-                if in_badge(badges, x + size * 0.5, y):
+                if badge_index(badges, x + size * 0.5, y) is not None:
                     n = int(t)
                     if h * 0.06 < y < h * 0.93 and 1 <= n <= 25 and (n == last_ex + 1 or n == 1):
                         last_ex = n
-                        items.append({"kind": "example", "label": t, "page": pno, "x": round(x)})
+                        stem = join_row(row[i + 1:]) if i + 1 < len(row) else ""
+                        if not stem and j + 1 < len(rows):
+                            stem = join_row(rows[j + 1])
+                        items.append({"kind": "example", "label": t, "printed": True,
+                                      "page": pno, "text": stem[:90]})
                 break
     return items
 
@@ -259,10 +297,14 @@ def run_book(book: str) -> None:
     for i, u in enumerate(units):
         uid = f"{book}-u{i + 1}"
         marks = unit_span_blocks(doc, u["pdf_page"], u["pdf_end"], body)
-        examples = [{"label": m["label"], "page": m["page"] - offset,
-                     "pdf_page": m["page"]} for m in marks if m["kind"] == "example"]
-        practices = [{"label": m["label"], "page": m["page"] - offset,
-                      "pdf_page": m["page"]} for m in marks if m["kind"] == "practice"]
+        examples = [{"label": m["label"], "printed": m["printed"], "page": m["page"] - offset,
+                     "pdf_page": m["page"], "text": m.get("text", "")}
+                    for m in marks if m["kind"] == "example"]
+        practices = [{"label": m["label"], "block": m["block"], "page": m["page"] - offset,
+                      "pdf_page": m["page"], "text": m.get("text", "")}
+                     for m in marks if m["kind"] == "practice"]
+        sections = [{"no": m["label"], "title": m["text"], "page": m["page"] - offset}
+                    for m in marks if m["kind"] == "section"]
         total_ex += len(examples)
 
         # 原文按「印刷页」分段落盘，供知识点层回查（页码锚点保留）
@@ -290,7 +332,9 @@ def run_book(book: str) -> None:
                       "pdf_start": u["pdf_page"], "pdf_end": u["pdf_end"]},
             "examples": examples,
             "practices": practices,
+            "sections": sections,
             "stats": {"examples": len(examples), "practices": len(practices),
+                      "sections": len(sections),
                       "pages": u["printed_end"] - u["page"] + 1, "chars": char_count},
         }
         (out / "units" / f"{uid}.json").write_text(

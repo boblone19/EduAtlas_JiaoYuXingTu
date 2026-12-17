@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数学 三年级下册 · 单元导航</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#fff; --ink:#1f2328; --dim:#6b7280; --line:#e5e7eb;
+    --brand:#2563eb; --brand-soft:#eef2ff;
+    --topic:#0ea5e9; --section:#8b5cf6; --example:#f59e0b; --practice:#10b981; --goal:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  header{background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;padding:26px 20px 22px}
+  header h1{margin:0 0 6px;font-size:22px;font-weight:600}
+  header p{margin:0;opacity:.9;font-size:14px}
+  .stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+  .stat{background:rgba(255,255,255,.16);border-radius:10px;padding:8px 14px;font-size:14px}
+  .stat b{font-size:19px;margin-right:4px}
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+  .layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+  @media(max-width:760px){.layout{grid-template-columns:1fr}}
+  .units{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+         position:sticky;top:16px}
+  @media(max-width:760px){.units{position:static}}
+  .unit-btn{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
+            padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+  .unit-btn:last-child{border-bottom:0}
+  .unit-btn:hover{background:#f3f4f6}
+  .unit-btn.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
+  .unit-btn .no{color:var(--dim);font-size:13px;margin-right:4px}
+  .unit-btn .meta{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  h2{margin:0 0 4px;font-size:20px}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:16px}
+  h3{font-size:15px;margin:22px 0 10px;color:var(--dim);font-weight:600;letter-spacing:.02em}
+  h3:first-of-type{margin-top:14px}
+  .goals{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .goals li{border-left:3px solid var(--goal);background:#fff5f5;border-radius:0 8px 8px 0;
+            padding:10px 12px;font-size:15px}
+  .goals li .why{display:block;color:var(--dim);font-size:12px;margin-top:4px}
+  .tree{list-style:none;margin:0;padding:0}
+  .tree>li{position:relative;padding:8px 0 8px 18px;border-left:1px dashed var(--line);margin-left:6px}
+  .tree>li:last-child{border-left-color:transparent}
+  .tree>li::before{content:"";position:absolute;left:-4px;top:18px;width:7px;height:7px;border-radius:50%;
+                   background:var(--section)}
+  .tree .t{font-weight:600;font-size:15px}
+  .tree .p{color:var(--dim);font-size:12px;margin-left:6px}
+  .exs{display:grid;gap:10px}
+  .ex{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fffdf7}
+  .ex .h{display:flex;gap:8px;align-items:baseline;font-weight:600;color:#b45309}
+  .ex .p{color:var(--dim);font-size:12px}
+  .ex .txt{color:#374151;font-size:14px;margin-top:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:#ecfdf5;color:#065f46;border-radius:999px;padding:4px 12px;font-size:13px;
+        border:1px solid #d1fae5}
+  .chip b{font-weight:600}
+  .chip.review{background:#eff6ff;color:#1d4ed8;border-color:#dbeafe}
+  .chip.try{background:#fef3c7;color:#92400e;border-color:#fde68a}
+  .empty{color:var(--dim);font-size:14px;padding:8px 0}
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
+  a{color:var(--brand)}
+</style>
+</head>
+<body>
+<header>
+  <h1>数学 三年级下册</h1>
+  <p>数学 · 单元导航：每一单元先看「要学什么」，再看教材把它拆成哪几个课时、哪几道例题。</p>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <div class="layout">
+    <nav class="units" id="units"></nav>
+    <section class="panel" id="panel"></section>
+  </div>
+</main>
+<footer>
+  数据来自教材抽取：单元、课时、例题、练习板块的页码都是教材印刷页码，可逐条翻书核对。
+  本页不联网、不需要服务器，双击即可打开。
+</footer>
+<script id="data" type="application/json">{"book_id": "math-g3b", "version": 1, "subject": "math", "title": "义务教育教科书·数学_三年级下册", "grade": 3, "semester": "b", "page_count": 110, "units": [{"unit_id": "math-g3b-u1", "index": 1, "no_cn": "一", "kind": "unit", "name": "生活中的运动现象", "pages": {"printed_start": 1, "printed_end": 9}, "goals": [], "stats": {"example": 1, "practice": 5, "topic": 1}, "points": [{"id": "km:math-g3b-u1:topic", "type": "topic", "label": "生活中的运动现象", "page": 1, "evidence": "toc"}, {"id": "km:math-g3b-u1:ex:1", "type": "example", "label": "例1", "text": "下面哪些图形是轴对称图形？", "page": 3, "evidence": "example"}, {"id": "km:math-g3b-u1:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 3, "evidence": "practice"}, {"id": "km:math-g3b-u1:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 4, "evidence": "practice"}, {"id": "km:math-g3b-u1:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 6, "evidence": "practice"}, {"id": "km:math-g3b-u1:pr:4", "type": "practice", "label": "试一试", "block": "try", "page": 7, "evidence": "practice"}, {"id": "km:math-g3b-u1:pr:5", "type": "practice", "label": "练习一", "block": "exercise", "page": 8, "evidence": "practice"}]}, {"unit_id": "math-g3b-u2", "index": 2, "no_cn": "二", "kind": "unit", "name": "除数是一位数的除法", "pages": {"printed_start": 10, "printed_end": 38}, "goals": [], "stats": {"example": 14, "practice": 18, "section": 2, "topic": 1}, "points": [{"id": "km:math-g3b-u2:topic", "type": "topic", "label": "除数是一位数的除法", "page": 10, "evidence": "toc"}, {"id": "km:math-g3b-u2:sec:1", "type": "section", "label": "1. 口算除法", "title": "口算除法", "page": 10, "evidence": "section"}, {"id": "km:math-g3b-u2:sec:2", "type": "section", "label": "2. 笔算除法", "title": "笔算除法", "page": 15, "evidence": "section"}, {"id": "km:math-g3b-u2:ex:1", "type": "example", "label": "例1", "text": "把 60张彩色手工纸平均分给 3人，每人分得多少张？", "page": 10, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:2", "type": "example", "label": "例2", "text": "把 69张彩色手工纸平均分给 3人，每人分得多少张？", "page": 10, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:3", "type": "example", "label": "例3", "text": "口算 120÷3。 1个百除以 3，商不", "page": 11, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:4", "type": "example", "label": "例4", "text": "李叔叔骑自行车旅行， 3天一共骑行 283千米。李叔叔平均每", "page": 12, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:1", "type": "example", "label": "例1", "text": "学校派出 36名志愿者去 2个社区为居民普及垃圾分类知识，", "page": 15, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:2", "type": "example", "label": "例2", "text": "在读书节活动中， 2个年级的同学一共交了 256篇读后感，平", "page": 16, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:3", "type": "example", "label": "例3", "text": "学校的石榴树结了 148个石榴，平均分给 6个年级。每个年级", "page": 17, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:4", "type": "example", "label": "例4", "text": "0÷5= 0÷2= 0÷4=", "page": 22, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:5", "type": "example", "label": "例5", "text": "促 销", "page": 22, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:6", "type": "example", "label": "例6", "text": "一根短跳绳 5元，一根长跳绳 8元。", "page": 24, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:7", "type": "example", "label": "例7", "text": "某超市一周卖出 2箱保温杯，每箱 4个。每个保温杯售价", "page": 27, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:8", "type": "example", "label": "例8", "text": "三年级女生进行集体舞表演。老师将参加表演的 60人平均", "page": 28, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:9", "type": "example", "label": "例9", "text": "王师傅买了 4棵树苗，共花了 300元。如果按照同样的价钱", "page": 31, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:10", "type": "example", "label": "例10", "text": "张叔叔开货车从 A城到 B城。货车每小时行驶 60千米， 3小", "page": 32, "evidence": "example"}, {"id": "km:math-g3b-u2:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 10, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:2", "type": "practice", "label": "试一试", "block": "try", "page": 11, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 11, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 12, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:5", "type": "practice", "label": "练习二", "block": "exercise", "page": 13, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 16, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:7", "type": "practice", "label": "做一做", "block": "try", "page": 17, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 18, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:9", "type": "practice", "label": "练习三", "block": "exercise", "page": 19, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:10", "type": "practice", "label": "做一做", "block": "try", "page": 23, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:11", "type": "practice", "label": "做一做", "block": "try", "page": 24, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:12", "type": "practice", "label": "练习四", "block": "exercise", "page": 25, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:13", "type": "practice", "label": "做一做", "block": "try", "page": 29, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:14", "type": "practice", "label": "练习五", "block": "exercise", "page": 29, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:15", "type": "practice", "label": "做一做", "block": "try", "page": 33, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:16", "type": "practice", "label": "练习六", "block": "exercise", "page": 33, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:17", "type": "practice", "label": "整理和复习", "block": "review", "page": 35, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:18", "type": "practice", "label": "练习七", "block": "exercise", "page": 37, "evidence": "practice"}]}, {"unit_id": "math-g3b-u3", "index": 3, "no_cn": "三", "kind": "unit", "name": "长方形和正方形", "pages": {"printed_start": 39, "printed_end": 51}, "goals": [], "stats": {"example": 3, "practice": 9, "topic": 1}, "points": [{"id": "km:math-g3b-u3:topic", "type": "topic", "label": "长方形和正方形", "page": 39, "evidence": "toc"}, {"id": "km:math-g3b-u3:ex:1", "type": "example", "label": "例1", "text": "长方形和正方形各有什么特点？", "page": 40, "evidence": "example"}, {"id": "km:math-g3b-u3:ex:2", "type": "example", "label": "例2", "text": "计算下面长方形和正方形的周长。", "page": 44, "evidence": "example"}, {"id": "km:math-g3b-u3:ex:3", "type": "example", "label": "例3", "text": "用 16张边长是 1分米的正方形纸拼长方形或正方形。怎样", "page": 45, "evidence": "example"}, {"id": "km:math-g3b-u3:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 40, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:2", "type": "practice", "label": "练习八", "block": "exercise", "page": 42, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 44, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 44, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 45, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:6", "type": "practice", "label": "练习九", "block": "exercise", "page": 46, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:7", "type": "practice", "label": "试一试", "block": "try", "page": 49, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:8", "type": "practice", "label": "整理和复习", "block": "review", "page": 50, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:9", "type": "practice", "label": "练习十", "block": "exercise", "page": 51, "evidence": "practice"}]}, {"unit_id": "math-g3b-u4", "index": 4, "no_cn": "四", "kind": "unit", "name": "图形的面积", "pages": {"printed_start": 52, "printed_end": 64}, "goals": [], "stats": {"example": 3, "practice": 9, "topic": 1}, "points": [{"id": "km:math-g3b-u4:topic", "type": "topic", "label": "图形的面积", "page": 52, "evidence": "toc"}, {"id": "km:math-g3b-u4:ex:1", "type": "example", "label": "例1", "text": "（ 1） 一个长方形长 5厘米，宽 3厘米。你能求出它的面积吗？", "page": 56, "evidence": "example"}, {"id": "km:math-g3b-u4:ex:2", "type": "example", "label": "例2", "text": "利用数学书封面的面积，估计一下你的课桌面的面积。", "page": 57, "evidence": "example"}, {"id": "km:math-g3b-u4:ex:3", "type": "example", "label": "例3", "text": "4平方米 =（ ）平方分米 600平方厘米 =（ ）平方分米", "page": 59, "evidence": "example"}, {"id": "km:math-g3b-u4:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 53, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 54, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:3", "type": "practice", "label": "练习十一", "block": "exercise", "page": 55, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 57, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 57, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 59, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:7", "type": "practice", "label": "练习十二", "block": "exercise", "page": 60, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:8", "type": "practice", "label": "整理和复习", "block": "review", "page": 62, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:9", "type": "practice", "label": "练习十三", "block": "exercise", "page": 63, "evidence": "practice"}]}, {"unit_id": "math-g3b-u5", "index": 5, "no_cn": "五", "kind": "unit", "name": "数据的收集与整理", "pages": {"printed_start": 65, "printed_end": 76}, "goals": [], "stats": {"example": 3, "practice": 6, "topic": 1}, "points": [{"id": "km:math-g3b-u5:topic", "type": "topic", "label": "数据的收集与整理", "page": 65, "evidence": "toc"}, {"id": "km:math-g3b-u5:ex:1", "type": "example", "label": "例1", "text": "三（ 1）班要组织同学们去春游，有几个备选地点，如何选择？", "page": 65, "evidence": "example"}, {"id": "km:math-g3b-u5:ex:2", "type": "example", "label": "例2", "text": "三（ 1）班同学最喜欢的运动项目如下表。（每人限选一项。）", "page": 67, "evidence": "example"}, {"id": "km:math-g3b-u5:ex:3", "type": "example", "label": "例3", "text": "体育老师想了解三（ 1）班同学们跳绳的达标情况。", "page": 69, "evidence": "example"}, {"id": "km:math-g3b-u5:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 66, "evidence": "practice"}, {"id": "km:math-g3b-u5:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 68, "evidence": "practice"}, {"id": "km:math-g3b-u5:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 70, "evidence": "practice"}, {"id": "km:math-g3b-u5:pr:4", "type": "practice", "label": "练习十四", "block": "exercise", "page": 71, "evidence": "practice"}, {"id": "km:math-g3b-u5:pr:5", "type": "practice", "label": "整理和复习", "block": "review", "page": 73, "evidence": "practice"}, {"id": "km:math-g3b-u5:pr:6", "type": "practice", "label": "练习十五", "block": "exercise", "page": 74, "evidence": "practice"}]}, {"unit_id": "math-g3b-u6", "index": 6, "no_cn": null, "kind": "practice", "name": "年、月、日的秘密", "pages": {"printed_start": 77, "printed_end": 85}, "goals": [], "stats": {"practice": 2, "topic": 1}, "points": [{"id": "km:math-g3b-u6:topic", "type": "topic", "label": "年、月、日的秘密", "page": 77, "evidence": "toc"}, {"id": "km:math-g3b-u6:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 83, "evidence": "practice"}, {"id": "km:math-g3b-u6:pr:2", "type": "practice", "label": "试一试", "block": "try", "page": 85, "evidence": "practice"}]}, {"unit_id": "math-g3b-u7", "index": 7, "no_cn": "六", "kind": "unit", "name": "小数的初步认识", "pages": {"printed_start": 86, "printed_end": 94}, "goals": [], "stats": {"example": 4, "practice": 6, "topic": 1}, "points": [{"id": "km:math-g3b-u7:topic", "type": "topic", "label": "小数的初步认识", "page": 86, "evidence": "toc"}, {"id": "km:math-g3b-u7:ex:1", "type": "example", "label": "例1", "text": "我身高 1米 3分米， 某动物园购买儿童", "page": 87, "evidence": "example"}, {"id": "km:math-g3b-u7:ex:2", "type": "example", "label": "例2", "text": "小刚身高 1米 34厘米，只用“米”作单位怎样表示呢？", "page": 88, "evidence": "example"}, {"id": "km:math-g3b-u7:ex:3", "type": "example", "label": "例3", "text": "下面是四名男生的跳高成绩，请给他们排出名次。", "page": 89, "evidence": "example"}, {"id": "km:math-g3b-u7:ex:4", "type": "example", "label": "例4", "text": "商品名称 橡皮 铅笔 卷笔刀 水彩笔 笔袋 笔记本", "page": 90, "evidence": "example"}, {"id": "km:math-g3b-u7:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 88, "evidence": "practice"}, {"id": "km:math-g3b-u7:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 89, "evidence": "practice"}, {"id": "km:math-g3b-u7:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 90, "evidence": "practice"}, {"id": "km:math-g3b-u7:pr:4", "type": "practice", "label": "练习十六", "block": "exercise", "page": 91, "evidence": "practice"}, {"id": "km:math-g3b-u7:pr:5", "type": "practice", "label": "整理和复习", "block": "review", "page": 93, "evidence": "practice"}, {"id": "km:math-g3b-u7:pr:6", "type": "practice", "label": "练习十七", "block": "exercise", "page": 94, "evidence": "practice"}]}, {"unit_id": "math-g3b-u8", "index": 8, "no_cn": "七", "kind": "review", "name": "复习与关联", "pages": {"printed_start": 95, "printed_end": 109}, "goals": [], "stats": {"practice": 2, "section": 1, "topic": 1}, "points": [{"id": "km:math-g3b-u8:topic", "type": "topic", "label": "复习与关联", "page": 95, "evidence": "toc"}, {"id": "km:math-g3b-u8:sec:4", "type": "section", "label": "4. 5m", "title": "5m", "page": 95, "evidence": "section"}, {"id": "km:math-g3b-u8:pr:1", "type": "practice", "label": "复习与关联", "block": "review", "page": 95, "evidence": "practice"}, {"id": "km:math-g3b-u8:pr:2", "type": "practice", "label": "练习十八", "block": "exercise", "page": 99, "evidence": "practice"}]}], "stats": {"units": 8, "numbered_units": 6, "examples": 28, "sections": 3, "practices": 57, "goals": 0}, "units_detail": [{"unit_id": "math-g3b-u1", "book_id": "math-g3b", "index": 1, "no_cn": "一", "kind": "unit", "name": "生活中的运动现象", "pages": {"printed_start": 1, "printed_end": 9}, "goals": [], "points": [{"id": "km:math-g3b-u1:topic", "type": "topic", "label": "生活中的运动现象", "page": 1, "evidence": "toc"}, {"id": "km:math-g3b-u1:ex:1", "type": "example", "label": "例1", "text": "下面哪些图形是轴对称图形？", "page": 3, "evidence": "example"}, {"id": "km:math-g3b-u1:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 3, "evidence": "practice"}, {"id": "km:math-g3b-u1:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 4, "evidence": "practice"}, {"id": "km:math-g3b-u1:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 6, "evidence": "practice"}, {"id": "km:math-g3b-u1:pr:4", "type": "practice", "label": "试一试", "block": "try", "page": 7, "evidence": "practice"}, {"id": "km:math-g3b-u1:pr:5", "type": "practice", "label": "练习一", "block": "exercise", "page": 8, "evidence": "practice"}], "stats": {"example": 1, "practice": 5, "topic": 1}}, {"unit_id": "math-g3b-u2", "book_id": "math-g3b", "index": 2, "no_cn": "二", "kind": "unit", "name": "除数是一位数的除法", "pages": {"printed_start": 10, "printed_end": 38}, "goals": [], "points": [{"id": "km:math-g3b-u2:topic", "type": "topic", "label": "除数是一位数的除法", "page": 10, "evidence": "toc"}, {"id": "km:math-g3b-u2:sec:1", "type": "section", "label": "1. 口算除法", "title": "口算除法", "page": 10, "evidence": "section"}, {"id": "km:math-g3b-u2:sec:2", "type": "section", "label": "2. 笔算除法", "title": "笔算除法", "page": 15, "evidence": "section"}, {"id": "km:math-g3b-u2:ex:1", "type": "example", "label": "例1", "text": "把 60张彩色手工纸平均分给 3人，每人分得多少张？", "page": 10, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:2", "type": "example", "label": "例2", "text": "把 69张彩色手工纸平均分给 3人，每人分得多少张？", "page": 10, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:3", "type": "example", "label": "例3", "text": "口算 120÷3。 1个百除以 3，商不", "page": 11, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:4", "type": "example", "label": "例4", "text": "李叔叔骑自行车旅行， 3天一共骑行 283千米。李叔叔平均每", "page": 12, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:1", "type": "example", "label": "例1", "text": "学校派出 36名志愿者去 2个社区为居民普及垃圾分类知识，", "page": 15, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:2", "type": "example", "label": "例2", "text": "在读书节活动中， 2个年级的同学一共交了 256篇读后感，平", "page": 16, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:3", "type": "example", "label": "例3", "text": "学校的石榴树结了 148个石榴，平均分给 6个年级。每个年级", "page": 17, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:4", "type": "example", "label": "例4", "text": "0÷5= 0÷2= 0÷4=", "page": 22, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:5", "type": "example", "label": "例5", "text": "促 销", "page": 22, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:6", "type": "example", "label": "例6", "text": "一根短跳绳 5元，一根长跳绳 8元。", "page": 24, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:7", "type": "example", "label": "例7", "text": "某超市一周卖出 2箱保温杯，每箱 4个。每个保温杯售价", "page": 27, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:8", "type": "example", "label": "例8", "text": "三年级女生进行集体舞表演。老师将参加表演的 60人平均", "page": 28, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:9", "type": "example", "label": "例9", "text": "王师傅买了 4棵树苗，共花了 300元。如果按照同样的价钱", "page": 31, "evidence": "example"}, {"id": "km:math-g3b-u2:ex:10", "type": "example", "label": "例10", "text": "张叔叔开货车从 A城到 B城。货车每小时行驶 60千米， 3小", "page": 32, "evidence": "example"}, {"id": "km:math-g3b-u2:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 10, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:2", "type": "practice", "label": "试一试", "block": "try", "page": 11, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 11, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 12, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:5", "type": "practice", "label": "练习二", "block": "exercise", "page": 13, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 16, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:7", "type": "practice", "label": "做一做", "block": "try", "page": 17, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 18, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:9", "type": "practice", "label": "练习三", "block": "exercise", "page": 19, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:10", "type": "practice", "label": "做一做", "block": "try", "page": 23, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:11", "type": "practice", "label": "做一做", "block": "try", "page": 24, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:12", "type": "practice", "label": "练习四", "block": "exercise", "page": 25, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:13", "type": "practice", "label": "做一做", "block": "try", "page": 29, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:14", "type": "practice", "label": "练习五", "block": "exercise", "page": 29, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:15", "type": "practice", "label": "做一做", "block": "try", "page": 33, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:16", "type": "practice", "label": "练习六", "block": "exercise", "page": 33, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:17", "type": "practice", "label": "整理和复习", "block": "review", "page": 35, "evidence": "practice"}, {"id": "km:math-g3b-u2:pr:18", "type": "practice", "label": "练习七", "block": "exercise", "page": 37, "evidence": "practice"}], "stats": {"example": 14, "practice": 18, "section": 2, "topic": 1}}, {"unit_id": "math-g3b-u3", "book_id": "math-g3b", "index": 3, "no_cn": "三", "kind": "unit", "name": "长方形和正方形", "pages": {"printed_start": 39, "printed_end": 51}, "goals": [], "points": [{"id": "km:math-g3b-u3:topic", "type": "topic", "label": "长方形和正方形", "page": 39, "evidence": "toc"}, {"id": "km:math-g3b-u3:ex:1", "type": "example", "label": "例1", "text": "长方形和正方形各有什么特点？", "page": 40, "evidence": "example"}, {"id": "km:math-g3b-u3:ex:2", "type": "example", "label": "例2", "text": "计算下面长方形和正方形的周长。", "page": 44, "evidence": "example"}, {"id": "km:math-g3b-u3:ex:3", "type": "example", "label": "例3", "text": "用 16张边长是 1分米的正方形纸拼长方形或正方形。怎样", "page": 45, "evidence": "example"}, {"id": "km:math-g3b-u3:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 40, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:2", "type": "practice", "label": "练习八", "block": "exercise", "page": 42, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 44, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 44, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 45, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:6", "type": "practice", "label": "练习九", "block": "exercise", "page": 46, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:7", "type": "practice", "label": "试一试", "block": "try", "page": 49, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:8", "type": "practice", "label": "整理和复习", "block": "review", "page": 50, "evidence": "practice"}, {"id": "km:math-g3b-u3:pr:9", "type": "practice", "label": "练习十", "block": "exercise", "page": 51, "evidence": "practice"}], "stats": {"example": 3, "practice": 9, "topic": 1}}, {"unit_id": "math-g3b-u4", "book_id": "math-g3b", "index": 4, "no_cn": "四", "kind": "unit", "name": "图形的面积", "pages": {"printed_start": 52, "printed_end": 64}, "goals": [], "points": [{"id": "km:math-g3b-u4:topic", "type": "topic", "label": "图形的面积", "page": 52, "evidence": "toc"}, {"id": "km:math-g3b-u4:ex:1", "type": "example", "label": "例1", "text": "（ 1） 一个长方形长 5厘米，宽 3厘米。你能求出它的面积吗？", "page": 56, "evidence": "example"}, {"id": "km:math-g3b-u4:ex:2", "type": "example", "label": "例2", "text": "利用数学书封面的面积，估计一下你的课桌面的面积。", "page": 57, "evidence": "example"}, {"id": "km:math-g3b-u4:ex:3", "type": "example", "label": "例3", "text": "4平方米 =（ ）平方分米 600平方厘米 =（ ）平方分米", "page": 59, "evidence": "example"}, {"id": "km:math-g3b-u4:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 53, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 54, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:3", "type": "practice", "label": "练习十一", "block": "exercise", "page": 55, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 57, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 57, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 59, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:7", "type": "practice", "label": "练习十二", "block": "exercise", "page": 60, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:8", "type": "practice", "label": "整理和复习", "block": "review", "page": 62, "evidence": "practice"}, {"id": "km:math-g3b-u4:pr:9", "type": "practice", "label": "练习十三", "block": "exercise", "page": 63, "evidence": "practice"}], "stats": {"example": 3, "practice": 9, "topic": 1}}, {"unit_id": "math-g3b-u5", "book_id": "math-g3b", "index": 5, "no_cn": "五", "kind": "unit", "name": "数据的收集与整理", "pages": {"printed_start": 65, "printed_end": 76}, "goals": [], "points": [{"id": "km:math-g3b-u5:topic", "type": "topic", "label": "数据的收集与整理", "page": 65, "evidence": "toc"}, {"id": "km:math-g3b-u5:ex:1", "type": "example", "label": "例1", "text": "三（ 1）班要组织同学们去春游，有几个备选地点，如何选择？", "page": 65, "evidence": "example"}, {"id": "km:math-g3b-u5:ex:2", "type": "example", "label": "例2", "text": "三（ 1）班同学最喜欢的运动项目如下表。（每人限选一项。）", "page": 67, "evidence": "example"}, {"id": "km:math-g3b-u5:ex:3", "type": "example", "label": "例3", "text": "体育老师想了解三（ 1）班同学们跳绳的达标情况。", "page": 69, "evidence": "example"}, {"id": "km:math-g3b-u5:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 66, "evidence": "practice"}, {"id": "km:math-g3b-u5:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 68, "evidence": "practice"}, {"id": "km:math-g3b-u5:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 70, "evidence": "practice"}, {"id": "km:math-g3b-u5:pr:4", "type": "practice", "label": "练习十四", "block": "exercise", "page": 71, "evidence": "practice"}, {"id": "km:math-g3b-u5:pr:5", "type": "practice", "label": "整理和复习", "block": "review", "page": 73, "evidence": "practice"}, {"id": "km:math-g3b-u5:pr:6", "type": "practice", "label": "练习十五", "block": "exercise", "page": 74, "evidence": "practice"}], "stats": {"example": 3, "practice": 6, "topic": 1}}, {"unit_id": "math-g3b-u6", "book_id": "math-g3b", "index": 6, "no_cn": null, "kind": "practice", "name": "年、月、日的秘密", "pages": {"printed_start": 77, "printed_end": 85}, "goals": [], "points": [{"id": "km:math-g3b-u6:topic", "type": "topic", "label": "年、月、日的秘密", "page": 77, "evidence": "toc"}, {"id": "km:math-g3b-u6:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 83, "evidence": "practice"}, {"id": "km:math-g3b-u6:pr:2", "type": "practice", "label": "试一试", "block": "try", "page": 85, "evidence": "practice"}], "stats": {"practice": 2, "topic": 1}}, {"unit_id": "math-g3b-u7", "book_id": "math-g3b", "index": 7, "no_cn": "六", "kind": "unit", "name": "小数的初步认识", "pages": {"printed_start": 86, "printed_end": 94}, "goals": [], "points": [{"id": "km:math-g3b-u7:topic", "type": "topic", "label": "小数的初步认识", "page": 86, "evidence": "toc"}, {"id": "km:math-g3b-u7:ex:1", "type": "example", "label": "例1", "text": "我身高 1米 3分米， 某动物园购买儿童", "page": 87, "evidence": "example"}, {"id": "km:math-g3b-u7:ex:2", "type": "example", "label": "例2", "text": "小刚身高 1米 34厘米，只用“米”作单位怎样表示呢？", "page": 88, "evidence": "example"}, {"id": "km:math-g3b-u7:ex:3", "type": "example", "label": "例3", "text": "下面是四名男生的跳高成绩，请给他们排出名次。", "page": 89, "evidence": "example"}, {"id": "km:math-g3b-u7:ex:4", "type": "example", "label": "例4", "text": "商品名称 橡皮 铅笔 卷笔刀 水彩笔 笔袋 笔记本", "page": 90, "evidence": "example"}, {"id": "km:math-g3b-u7:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 88, "evidence": "practice"}, {"id": "km:math-g3b-u7:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 89, "evidence": "practice"}, {"id": "km:math-g3b-u7:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 90, "evidence": "practice"}, {"id": "km:math-g3b-u7:pr:4", "type": "practice", "label": "练习十六", "block": "exercise", "page": 91, "evidence": "practice"}, {"id": "km:math-g3b-u7:pr:5", "type": "practice", "label": "整理和复习", "block": "review", "page": 93, "evidence": "practice"}, {"id": "km:math-g3b-u7:pr:6", "type": "practice", "label": "练习十七", "block": "exercise", "page": 94, "evidence": "practice"}], "stats": {"example": 4, "practice": 6, "topic": 1}}, {"unit_id": "math-g3b-u8", "book_id": "math-g3b", "index": 8, "no_cn": "七", "kind": "review", "name": "复习与关联", "pages": {"printed_start": 95, "printed_end": 109}, "goals": [], "points": [{"id": "km:math-g3b-u8:topic", "type": "topic", "label": "复习与关联", "page": 95, "evidence": "toc"}, {"id": "km:math-g3b-u8:sec:4", "type": "section", "label": "4. 5m", "title": "5m", "page": 95, "evidence": "section"}, {"id": "km:math-g3b-u8:pr:1", "type": "practice", "label": "复习与关联", "block": "review", "page": 95, "evidence": "practice"}, {"id": "km:math-g3b-u8:pr:2", "type": "practice", "label": "练习十八", "block": "exercise", "page": 99, "evidence": "practice"}], "stats": {"practice": 2, "section": 1, "topic": 1}}]}</script>
+<script>
+var DATA = JSON.parse(document.getElementById('data').textContent);
+var TYPE_NAME = {topic:'单元主题', section:'课时', example:'例题', practice:'练习板块'};
+
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text != null) e.textContent = text;
+  return e;
+}
+
+function renderStats(){
+  var s = DATA.stats, box = document.getElementById('stats');
+  [['单元', s.units], ['课时', s.sections], ['例题', s.examples], ['练习板块', s.practices], ['单元目标', s.goals]]
+    .forEach(function(pair){
+      var d = el('div','stat');
+      d.appendChild(el('b', null, pair[1]));
+      d.appendChild(document.createTextNode(pair[0]));
+      box.appendChild(d);
+    });
+}
+
+function renderNav(){
+  var box = document.getElementById('units');
+  // 默认选中第一个有内容的单元：开篇的「数学游戏」是纯活动页，先看它没意义
+  var def = DATA.units.filter(function(u){return u.stats.example || u.stats.section})[0] || DATA.units[0];
+  DATA.units.forEach(function(u, i){
+    var b = el('button','unit-btn' + (u.unit_id === def.unit_id ? ' on' : ''));
+    b.dataset.uid = u.unit_id;
+    var no = u.no_cn ? u.no_cn + ' · ' : (u.kind==='practice' ? '实践 · ' : '');
+    b.appendChild(el('span','no', no));
+    b.appendChild(document.createTextNode(u.name));
+    var parts = [];
+    if(u.stats.section) parts.push('课时 ' + u.stats.section);
+    if(u.stats.example) parts.push('例题 ' + u.stats.example);
+    parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
+    b.appendChild(el('span','meta', parts.join(' · ')));
+    b.onclick = function(){
+      document.querySelectorAll('.unit-btn').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
+      renderPanel(u.unit_id);
+    };
+    box.appendChild(b);
+  });
+  return def.unit_id;
+}
+
+function renderPanel(uid){
+  var u = DATA.units_detail.filter(function(x){return x.unit_id === uid})[0];
+  var p = document.getElementById('panel');
+  p.innerHTML = '';
+  p.appendChild(el('h2', null, (u.no_cn ? u.no_cn + '、' : '') + u.name));
+  p.appendChild(el('div','sub',
+    '印刷页 ' + u.pages.printed_start + '–' + u.pages.printed_end +
+    ' · 课时 ' + (u.stats.section||0) + ' · 例题 ' + (u.stats.example||0) +
+    ' · 练习板块 ' + (u.stats.practice||0)));
+
+  if(u.goals && u.goals.length){
+    p.appendChild(el('h3', null, '这一单元要学会什么'));
+    var ul = el('ul','goals');
+    u.goals.forEach(function(g){
+      var li = el('li', null, g.text);
+      if(g.from) li.appendChild(el('span','why','依据：' + g.from));
+      ul.appendChild(li);
+    });
+    p.appendChild(ul);
+  } else {
+    p.appendChild(el('h3', null, '这一单元要学会什么'));
+    p.appendChild(el('div','empty','本单元还没有写单元目标（数学目前只有一年级上册手写对齐教材）。'));
+  }
+
+  var secs = u.points.filter(function(x){return x.type === 'section'});
+  p.appendChild(el('h3', null, '教材把它排成几个课时'));
+  if(secs.length){
+    var ol = el('ol','tree');
+    secs.forEach(function(s){
+      var li = el('li');
+      li.appendChild(el('span','t', s.title));
+      li.appendChild(el('span','p','p' + s.page));
+      ol.appendChild(li);
+    });
+    p.appendChild(ol);
+  } else {
+    p.appendChild(el('div','empty','本单元的课时标题没印（这套教材只有部分册次印「1. …」这种课时标题），下面直接按例题看。'));
+  }
+
+  var exs = u.points.filter(function(x){return x.type === 'example'});
+  p.appendChild(el('h3', null, '例题'));
+  if(exs.length){
+    var box = el('div','exs');
+    exs.forEach(function(e){
+      var card = el('div','ex');
+      var h = el('div','h');
+      h.appendChild(el('span', null, e.label));
+      h.appendChild(el('span','p','p' + e.page));
+      card.appendChild(h);
+      if(e.text) card.appendChild(el('div','txt', e.text));
+      box.appendChild(card);
+    });
+    p.appendChild(box);
+  } else {
+    p.appendChild(el('div','empty','这个单元没有编号例题（复习或游戏单元）。'));
+  }
+
+  var prs = u.points.filter(function(x){return x.type === 'practice'});
+  p.appendChild(el('h3', null, '练习板块'));
+  if(prs.length){
+    var chips = el('div','chips');
+    prs.forEach(function(x){
+      var c = el('span','chip' + (x.block === 'review' ? ' review' : x.block === 'try' ? ' try' : ''));
+      c.appendChild(el('b', null, x.label));
+      c.appendChild(document.createTextNode(' p' + x.page));
+      chips.appendChild(c);
+    });
+    p.appendChild(chips);
+  } else {
+    p.appendChild(el('div','empty','这个单元没有做一做/练习板块。'));
+  }
+}
+
+renderStats();
+var first = renderNav();
+if(first) renderPanel(first);
+</script>
+</body>
+</html>

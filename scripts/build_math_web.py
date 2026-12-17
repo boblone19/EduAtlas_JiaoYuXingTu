@@ -1,0 +1,132 @@
+"""把数学知识点层打成可直接双击打开的网页。
+
+产物
+- output/web/math/index.html                      数学书架（12 册，做过的能点进去）
+- output/web/math/<book>/index.html               单册单元导航（数据内联，离线可用）
+
+用法
+    python scripts/build_math_web.py [book_id ...]
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DERIVED = ROOT / "data" / "derived" / "math"
+SRC = ROOT / "web" / "src"
+OUT = ROOT / "output" / "web" / "math"
+
+BOOK_NAME = {
+    "math-g1a": "一年级上册", "math-g1b": "一年级下册",
+    "math-g2a": "二年级上册", "math-g2b": "二年级下册",
+    "math-g3a": "三年级上册", "math-g3b": "三年级下册",
+    "math-g4a": "四年级上册", "math-g4b": "四年级下册",
+    "math-g5a": "五年级上册", "math-g5b": "五年级下册",
+    "math-g6a": "六年级上册", "math-g6b": "六年级下册",
+}
+BOOKS = list(BOOK_NAME)
+
+
+def read_json(p: Path) -> dict:
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def build_book(book: str) -> dict | None:
+    idx_path = DERIVED / book / "knowledge_index.json"
+    if not idx_path.exists():
+        return None
+    index = read_json(idx_path)
+    tpl = (SRC / "math.html").read_text(encoding="utf-8")
+    html = (tpl
+            .replace("{{BOOK_TITLE}}", f"数学 {BOOK_NAME[book]}")
+            .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
+    out_dir = OUT / book
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    return index["stats"]
+
+
+def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
+    cards = []
+    for book, stats in rows:
+        name = BOOK_NAME[book]
+        if stats:
+            cards.append(f'''    <a class="card" href="{book}/index.html">
+      <div class="g">{name}</div>
+      <div class="n">{stats["units"]} 单元 · {stats["sections"]} 课时</div>
+      <div class="n">{stats["examples"]} 例题 · 目标 {stats["goals"]}</div>
+      <span class="tag ok">可浏览</span>
+    </a>''')
+        else:
+            cards.append(f'''    <div class="card off">
+      <div class="g">{name}</div>
+      <div class="n">内容层已备</div>
+      <div class="n">知识点层待做</div>
+      <span class="tag">未做</span>
+    </div>''')
+    html = f'''<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数学 12 册 · 单元导航</title>
+<style>
+  body{{margin:0;background:#f7f8fa;color:#1f2328;
+       font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}}
+  header{{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;padding:30px 20px}}
+  header h1{{margin:0 0 6px;font-size:22px;font-weight:600}}
+  header p{{margin:0;opacity:.9;font-size:14px}}
+  main{{max-width:960px;margin:0 auto;padding:20px 16px 60px}}
+  .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
+  .card{{display:block;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;
+        text-decoration:none;color:inherit;position:relative}}
+  .card:hover{{border-color:#93c5fd;box-shadow:0 4px 14px rgba(37,99,235,.12)}}
+  .card.off{{opacity:.62}}
+  .card .g{{font-size:17px;font-weight:600;margin-bottom:6px}}
+  .card .n{{color:#6b7280;font-size:13px}}
+  .tag{{position:absolute;top:12px;right:12px;font-size:11px;color:#6b7280;background:#f3f4f6;
+        border-radius:999px;padding:2px 8px}}
+  .tag.ok{{color:#065f46;background:#d1fae5}}
+  footer{{max-width:960px;margin:0 auto;padding:0 16px 40px;color:#6b7280;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>数学 12 册</h1>
+  <p>先点一册进去看单元导航。语文 12 册的完整形态（玩一玩 / 想一想 / 学一学）在上一级书架。</p>
+</header>
+<main>
+  <div class="grid">
+{chr(10).join(cards)}
+  </div>
+</main>
+<footer>数学单元导航目前只做了一年级上册：单元目标手写对齐教材，课时、例题、练习板块的页码全部来自教材抽取。</footer>
+</body>
+</html>
+'''
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "index.html").write_text(html, encoding="utf-8")
+
+
+def main() -> None:
+    only = sys.argv[1:]
+    if only and only[0] != "--all":
+        for b in only:
+            s = build_book(b)
+            print(f"{b}: {'ok ' + str(s) if s else '跳过（无知识点层）'}")
+        return
+    rows = []
+    for b in BOOKS:
+        s = build_book(b)
+        rows.append((b, s))
+        if s:
+            print(f"{b}: 单元 {s['units']} · 课时 {s['sections']} · 例题 {s['examples']} · 目标 {s['goals']}")
+    build_shelf(rows)
+    print(f"写出 {OUT / 'index.html'}")
+
+
+if __name__ == "__main__":
+    main()

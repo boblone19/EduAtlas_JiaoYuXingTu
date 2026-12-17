@@ -102,6 +102,17 @@ def main() -> None:
   <div class="shelf">
 {cards}
   </div>
+  <div class="section-title">数学</div>
+  <a class="book" href="math/index.html">
+    <h2>数学 <em>12 册</em></h2>
+    <div class="meta">单元导航：单元目标 · 课时 · 例题 · 练习板块</div>
+    <div class="nums">
+      <span><b>102</b>单元</span>
+      <span><b>424</b>例题</span>
+      <span><b>1</b>册有单元目标</span>
+    </div>
+    <div class="flag">一年级上册已打通；其余 11 册内容层已备、单元目标待写</div>
+  </a>
 </div>
 </body>
 </html>
