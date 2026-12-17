@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived" / "math"
-SRC = ROOT / "web" / "src"
+TPL = ROOT / "web" / "templates"
 OUT = ROOT / "output" / "web" / "math"
 
 BOOK_NAME = {
@@ -46,7 +46,7 @@ def build_book(book: str) -> dict | None:
     else:
         index["drills"] = {}
         index["stats"]["drills"] = 0
-    tpl = (SRC / "math.html").read_text(encoding="utf-8")
+    tpl = (TPL / "math.html").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{BOOK_TITLE}}", f"数学 {BOOK_NAME[book]}")
             .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))

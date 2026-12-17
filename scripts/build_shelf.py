@@ -20,7 +20,7 @@ DERIVED = ROOT / "data" / "derived" / "chn"
 MATH_DERIVED = ROOT / "data" / "derived" / "math"
 OUT = ROOT / "output" / "web"
 CHN_OUT = OUT / "chn"
-SRC = ROOT / "web" / "src"
+TPL = ROOT / "web" / "templates"
 
 BOOK_NAME = {
     "chn-g1a": ("一年级", "上册"), "chn-g1b": ("一年级", "下册"),
@@ -90,7 +90,7 @@ def main() -> None:
     cards = "\n".join(card(b) for b in BOOKS)
     total_points = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["points"] for b in BOOKS)
     total_lessons = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["lessons"] for b in BOOKS)
-    css = (SRC / "style.css").read_text(encoding="utf-8") + EXTRA_CSS
+    css = (TPL / "style.css").read_text(encoding="utf-8") + EXTRA_CSS
     ms = math_stats()
 
     html = f"""<!doctype html>

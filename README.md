@@ -23,13 +23,13 @@
 ## 目录
 
 ```
-raw_material/   原始教材 PDF（只读，不进版本库）
-docs/           项目说明、决策记录、质检报告
-data/           manifest.csv、derived/ 结构化产物与知识点、knowledge/ 知识规则与扩展卡、cache/ 缓存
-scripts/        处理脚本
-web/src/        活动层模板（HTML/CSS/JS，不含数据）
-assets/         从教材裁出的媒体资源
-output/         review/ Markdown 校对稿、web/ 可直接打开的学习页
+raw_material/    原始教材 PDF（只读，不进版本库）
+docs/            项目说明、决策记录、质检报告
+data/            manifest.csv、derived/ 结构化产物与知识点、knowledge/ 知识规则与扩展卡、cache/ 缓存
+scripts/         处理脚本
+web/templates/   活动层模板（HTML/CSS/JS，不含数据）
+assets/          从教材裁出的媒体资源
+output/          review/ Markdown 校对稿、web/ 可直接打开的学习页
 ```
 
 ## 起步

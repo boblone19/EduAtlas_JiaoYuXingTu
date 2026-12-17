@@ -322,13 +322,13 @@ extras[]   知识扩展卡（教材之外，标注来源）
 ## 9. 目录结构与铁律
 
 ```
-raw_material/   原始 PDF。内容只读；文件名统一模板管理，不手工改、不就地覆盖
-docs/           SPEC.md、DECISIONS.md、inventory.md / qc-*.md（自动生成）
-data/           manifest.csv（权威清单）、derived/（结构化产物）、knowledge/（手工维护的知识规则与扩展卡）、cache/（可删中间件）
-scripts/        处理脚本，每个脚本要能独立重跑且幂等
-web/src/        活动层源文件（模板 + CSS + JS，不含数据）
-assets/         从教材裁出的插图等媒体资源
-output/         交付物：review/（Markdown 校对稿）、web/（可直接双击打开）
+raw_material/     原始 PDF。内容只读；文件名统一模板管理，不手工改、不就地覆盖
+docs/             SPEC.md、DECISIONS.md、inventory.md / qc-*.md（自动生成）
+data/             manifest.csv（权威清单）、derived/（结构化产物）、knowledge/（手工维护的知识规则与扩展卡）、cache/（可删中间件）
+scripts/          处理脚本，每个脚本要能独立重跑且幂等
+web/templates/    活动层模板（页面母版 + CSS + JS，不含数据；改了必须重跑构建才生效）
+assets/           从教材裁出的插图等媒体资源
+output/           交付物：review/（Markdown 校对稿）、web/（可直接双击打开）
                 web/index.html            科目门户（语文 / 数学）
                 web/chn/                  语文：12 册书架 chn/index.html + chn/<book>/{index,lesson}.html
                 web/math/                 数学：12 册书架 math/index.html + math/<book>/index.html

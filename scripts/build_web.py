@@ -4,7 +4,7 @@
 - data/derived/chn/<book>/lessons/*.json        内容层
 - data/derived/chn/<book>/knowledge/*.json      知识点层
 - data/derived/chn/<book>/knowledge_index.json  全册索引 + 单元目标
-- web/src/{style.css,app.js,index.html,lesson.html}
+- web/templates/{style.css,app.js,index.html,lesson.html}
 
 输出
 - output/web/chn/<book>/index.html    课目总览
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "web" / "src"
+TPL = ROOT / "web" / "templates"
 
 BOOK_NAME = {
     "chn-g1a": "语文 一年级上册", "chn-g1b": "语文 一年级下册",
@@ -66,8 +66,8 @@ def main() -> None:
     }
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
-    css = read(SRC / "style.css")
-    js = read(SRC / "app.js")
+    css = read(TPL / "style.css")
+    js = read(TPL / "app.js")
     out_dir.mkdir(parents=True, exist_ok=True)
     short = BOOK_NAME.get(book, book).replace("语文 ", "")
 
@@ -75,7 +75,7 @@ def main() -> None:
         ("index.html", f"{BOOK_NAME.get(book, book)} · 学习乐园"),
         ("lesson.html", f"一课一页 · {BOOK_NAME.get(book, book)}"),
     ):
-        html = read(SRC / tpl_name)
+        html = read(TPL / tpl_name)
         html = (html.replace("{{TITLE}}", title).replace("{{BOOK_SHORT}}", short)
                 .replace("{{CSS}}", css).replace("{{JS}}", js).replace("{{DATA}}", payload))
         (out_dir / tpl_name).write_text(html, encoding="utf-8")
