@@ -84,6 +84,8 @@ def read_chars_of(lesson: dict) -> list[tuple[str, int]]:
     里面的「一」不算本课生字，否则会把变调的「一」混进生字表。
     """
     page = lesson["source_pages"]["printed_start"]
+    if lesson.get("garden_no") is not None:
+        return []          # 语文园地只看识字加油站（garden_vocab），不从页内杂块里捞字
     table = [c for c in (lesson.get("vocab_table") or []) if len(c) == 1 and CJK.match(c)]
     if table:
         return [(c, page) for c in table]
@@ -102,9 +104,16 @@ def read_chars_of(lesson: dict) -> list[tuple[str, int]]:
 
 def write_chars_of(lesson: dict) -> list[tuple[str, int]]:
     page = lesson["source_pages"]["printed_start"]
+    if lesson.get("garden_no") is not None:
+        return []          # 语文园地只看 garden_write
     table = [c for c in (lesson.get("write_table") or []) if len(c) == 1 and CJK.match(c)]
     if table:
         return [(c, page) for c in table]
+
+    # 没有写字表组时：只有正课（识字/阅读）的田字格才算会写字，
+    # 入学教育、快乐读书吧里的「大字展示」不是写字任务
+    if lesson.get("id_prefix") != "l" or lesson["type"] not in ("literacy", "reading"):
+        return []
 
     out: list[tuple[str, int]] = []
     for b in lesson["blocks"]:
@@ -119,7 +128,8 @@ def write_chars_of(lesson: dict) -> list[tuple[str, int]]:
 def table_pinyin(lesson: dict) -> dict[str, str]:
     """识字表/写字表自带的注音，比页内配对更可靠。"""
     out: dict[str, str] = {}
-    for key in ("vocab_table_pinyin", "write_table_pinyin"):
+    for key in ("vocab_table_pinyin", "write_table_pinyin",
+                "garden_vocab_pinyin", "garden_write_pinyin"):
         for ch, py in (lesson.get(key) or {}).items():
             if py:
                 out.setdefault(ch, py)
@@ -152,11 +162,12 @@ def build_lesson(lesson: dict, unit_id: str, goals: list[dict], extras: list[dic
     tabled = table_pinyin(lesson)
 
     # 会认字：书末识字表为准（无表则回退课后「会认字」条）
+    from_table = bool(lesson.get("vocab_table"))
     for item, page in read_chars_of(lesson):
         py = tabled.get(item) or taught.get(item) or ""
-        src, ev = ("textbook", "vocab_table") if tabled.get(item) else ("textbook", "vocab")
+        src = "textbook" if py else "dict"
         if not py:
-            py, src = dict_pinyin(item), "dict"
+            py = dict_pinyin(item)
         add({
             "id": f"kp:{lid}:read:{item}",
             "type": "read_char",
@@ -165,10 +176,11 @@ def build_lesson(lesson: dict, unit_id: str, goals: list[dict], extras: list[dic
             "pinyin_source": src,
             "merge_key": f"char:{item}",
             "page": page,
-            "evidence": ev,
+            "evidence": "vocab_table" if from_table else "vocab",
         })
 
     # 会写字：书末写字表为准（无表则回退田字格）
+    from_table_w = bool(lesson.get("write_table"))
     for ch, page in write_chars_of(lesson):
         add({
             "id": f"kp:{lid}:write:{ch}",
@@ -177,8 +189,24 @@ def build_lesson(lesson: dict, unit_id: str, goals: list[dict], extras: list[dic
             "pinyin": tabled.get(ch) or taught.get(ch) or dict_pinyin(ch),
             "merge_key": f"char:{ch}",
             "page": page,
-            "evidence": "write_table" if ch in tabled else "write_char",
+            "evidence": "write_table" if from_table_w else "write_char",
         })
+
+    # 语文园地「识字加油站」：教材要求认的字，但不是课文生字，用独立 evidence 标出来
+    for field, typ_, ev in (("garden_vocab", "read_char", "garden_vocab"),
+                            ("garden_write", "write_char", "garden_write")):
+        for ch in lesson.get(field) or []:
+            if len(ch) != 1 or not CJK.match(ch):
+                continue
+            add({
+                "id": f"kp:{lid}:{typ_}:{ch}",
+                "type": typ_,
+                "label": ch,
+                "pinyin": tabled.get(ch) or taught.get(ch) or dict_pinyin(ch),
+                "merge_key": f"char:{ch}",
+                "page": lesson["source_pages"]["printed_start"],
+                "evidence": ev,
+            })
 
     # 拼音：课题（无声调）+ 四线格字母行（四声）
     for b in lesson["blocks"]:
@@ -360,9 +388,13 @@ def main() -> None:
             {"id": g["id"], "type": g["type"], "text": g["text"].format(**fmt)} for g in spec["goals"]
         ]
 
-    # ---- 逐课生成
+    # ---- 逐课生成（附录三表本身就是生字清单，不再当课文出知识点）
+    for stale in out_dir.glob("*.json"):
+        stale.unlink()
     index_lessons = []
     for l in lessons:
+        if l["type"] == "appendix":
+            continue
         uk = unit_key(l)
         extras = extras_doc["lessons"].get(l["lesson_id"], [])
         doc = build_lesson(l, uk, resolved_goals.get(uk, []), extras)
@@ -380,7 +412,7 @@ def main() -> None:
             "extras": len(extras),
         })
 
-    by_type = Counter(l["type"] for l in lessons)
+    by_type = Counter(i["type"] for i in index_lessons)
     total_points = sum(i["points"] for i in index_lessons)
     index = {
         "book_id": book,
@@ -398,7 +430,7 @@ def main() -> None:
         ],
         "lessons": index_lessons,
         "stats": {
-            "lessons": len(lessons),
+            "lessons": len(index_lessons),
             "by_type": dict(by_type),
             "points": total_points,
             "read_char_unique": len(set(all_read)),

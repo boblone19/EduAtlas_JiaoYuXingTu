@@ -483,6 +483,86 @@ TABLE_HEAD_RE = re.compile(r"^([识写词])\s*([字语])\s*表$")
 GROUP_RE = re.compile(r"^(\d{1,2})\s*(.*)$")
 PINYIN_LINE_RE = re.compile(r"^[A-Za-z]{1,7}$")
 SECTION_NAMES = ("识字", "汉语拼音", "阅读", "课文")
+GARDEN_RE = re.compile(r"^语文园地([一二三四五六七八九十]{1,3})?$")
+COPYRIGHT_HINTS = ("义务教育教科", "人民教育出版社", "仅供个人", "ISBN",
+                   "定价", "开本", "印张", "版权所有")
+CN_DIGITS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5,
+             "六": 6, "七": 7, "八": 8, "九": 9}
+
+
+def cn_number(text: str | None) -> int | None:
+    """「四」→4、「十一」→11、「十二」→12。"""
+    if not text:
+        return None
+    if text == "十":
+        return 10
+    if "十" in text:
+        head, _, tail = text.partition("十")
+        tens = CN_DIGITS.get(head, 1) if head else 1
+        return tens * 10 + (CN_DIGITS.get(tail, 0) if tail else 0)
+    return CN_DIGITS.get(text)
+
+
+def table_cells(page, y_max: float) -> list[list[tuple[str, float]]]:
+    """把一页重排成「视觉行 → 单元格」，返回 [[(文本, x0), ...], ...]。
+
+    教材附录表是表格排版，PDF 文本流顺序并不等于视觉顺序：一上第 106 页把左栏顶部的
+    「汉语拼音 10–14」整段排到了全页最后，照文本流读就会把它们错挂到「识字」板块。
+    所以按坐标先聚行（行内按 x 排序），再按间距切单元格。
+    y_max 以上的内容（页脚版权行、印刷页码）直接扔掉。
+    """
+    spans = []
+    for b in page.get_text("dict")["blocks"]:
+        for line in b.get("lines", []):
+            for s in line.get("spans", []):
+                txt = clean(s["text"]).strip()
+                if txt and s["bbox"][3] < y_max:
+                    spans.append((s["bbox"][1], s["bbox"][0], s["bbox"][2], txt))
+    spans.sort()
+    rows, cur, cy = [], [], None
+    for y0, x0, x1, txt in spans:
+        if cy is None or abs(y0 - cy) <= 7:
+            cur.append((x0, x1, txt))
+            cy = y0 if cy is None else cy
+        else:
+            rows.append(cur)
+            cur, cy = [(x0, x1, txt)], y0
+    if cur:
+        rows.append(cur)
+
+    out = []
+    for r in rows:
+        r.sort(key=lambda t: t[0])
+        cells, buf, first, last = [], "", None, None
+        for x0, x1, txt in r:
+            if last is not None and x0 - last > 6:
+                cells.append((buf, first))
+                buf, first = "", None
+            if first is None:
+                first = x0
+            buf += txt
+            last = x1
+        if buf:
+            cells.append((buf, first))
+        out.append(cells)
+    return out
+
+
+def split_leading_no(cells: list[tuple[str, float]]) -> list[tuple[str, float]]:
+    """把「10俭」「1天地人」这类粘连单元格拆成「课号 + 字」。
+
+    表格里课号与第一个字常挨得极近（<6pt），按间距切格会粘在一起，
+    不拆就会漏掉整课、字还会串到上一课去。
+    """
+    out = []
+    for text, x0 in cells:
+        m = re.match(r"^(\d{1,2})\s*([^\d].*)$", text)
+        if m and is_cjk(m.group(2)[0]):
+            out.append((m.group(1), x0))
+            out.append((m.group(2), x0 + 7))
+        else:
+            out.append((text, x0))
+    return out
 
 
 def parse_vocab_tables(doc: pymupdf.Document) -> dict:
@@ -491,74 +571,99 @@ def parse_vocab_tables(doc: pymupdf.Document) -> dict:
     这三张表是整册生字的权威清单：识字表=会认字，写字表=会写字（都带注音），
     词语表=课文词语。高年级课后不再逐课列生字条，全靠它们。
     低年级课号按板块重新编号（识字 1–8、汉语拼音 1–14、阅读 1–10），
-    所以键是「板块#课号」；三年级以后没有板块标头，键就是课号本身。
+    所以键是「板块#课号」；三年级以后没有板块标头，键就是「#课号」。
+    语文园地的字单独成组，键是「#garden<N>」（N 取「语文园地四」里的四）。
 
     返回 {表名: {键: {"chars": [...], "py": {字: 编码}}}}。
     """
     tables: dict[str, dict] = {}
-    cur_table = cur_key = last_char = None
+    cur_table = None
     section = ""
+    garden_ct = 0
+    anchors: list[tuple[float, str]] = []   # 跨页保留：园地标签有时印在内容之后/下一页开头
 
-    def bucket(key: str) -> dict:
-        return tables[cur_table].setdefault(key, {"chars": [], "py": {}})
+    def pick(x0: float, anchor_list) -> str | None:
+        key = None
+        for ax, ak in anchor_list:
+            if x0 >= ax - 3:
+                key = ak
+        return key
 
-    # 三张表都在书末；表名可能印在页首也可能印在页脚（四下写字表就在页脚），
-    # 所以先看整页有没有表名，再决定这页算哪张表。
-    for pno in range(int(doc.page_count * 0.65), doc.page_count):
-        text = doc[pno].get_text("text")
-        if FOOTER_MARK not in text:
+    for pno in range(int(doc.page_count * 0.55), doc.page_count):
+        page = doc[pno]
+        raw = page.get_text("text")
+        if FOOTER_MARK not in raw and "表" not in raw:
             continue
-        raw = [clean(x) for x in text.splitlines()]
-        raw = [x for x in raw if x]
-        head = next(((i, m) for i, t in enumerate(raw)
-                     if (m := TABLE_HEAD_RE.match(t))), None)
-        if head is None:
-            if cur_table is None:      # 表可能跨页，续页不重复印表名
+        rows = table_cells(page, page.rect.height * 0.9)
+
+        # 第一遍：把表名/板块/课号/园地标签认出来，定出每一行的锚点
+        row_anchors: list[list[tuple[float, str]]] = []
+        keep: list[list[tuple[str, float]]] = []
+        for cells in rows:
+            joined = re.sub(r"\s", "", "".join(t for t, _ in cells))
+            if not joined:
                 continue
-            head_idx = -1
-        else:
-            head_idx, m = head
-            cur_table = f"{m.group(1)}{m.group(2)}表"
-            tables.setdefault(cur_table, {})
-            cur_key, last_char, section = None, None, ""
-        # 页脚页码：本页最后一个「纯数字」行
-        page_no_idx = None
-        for i in range(len(raw) - 1, -1, -1):
-            if PAGE_NO_RE.match(raw[i]):
-                page_no_idx = i
-                break
-        for i, t in enumerate(raw):
-            if i in (head_idx, page_no_idx):
+            if "笔画名称表" in joined or "偏旁名称表" in joined:
+                cur_table = None                     # 笔画/偏旁表不是生字表，停止收字
                 continue
-            if t.startswith("①") or FOOTER_MARK in t:
+            m = TABLE_HEAD_RE.match(joined.rstrip("①②③④⑤⑥⑦⑧⑨⑩"))
+            if m:                                    # 换表（表名可能在页首也可能在页脚）
+                cur_table = f"{m.group(1)}{m.group(2)}表"
+                tables.setdefault(cur_table, {})
+                section, garden_ct, anchors = "", 0, []
                 continue
-            if t in SECTION_NAMES:
-                section, cur_key = t, None
+            if cur_table is None:
                 continue
-            if t.startswith("语文园地"):
-                cur_key = f"{section}#garden"
-                bucket(cur_key)
-                last_char = None
+            if any(h in joined for h in COPYRIGHT_HINTS):   # 版权页/版权行
                 continue
-            m2 = GROUP_RE.match(t)
-            if m2 and (m2.group(2) or len(t) <= 2):
-                cur_key = f"{section}#{m2.group(1)}"
-                chars = [c for c in m2.group(2) if is_cjk(c)]
-                bucket(cur_key)["chars"] += chars
-                last_char = chars[-1] if chars else None
+            if re.search(r"共\s*\d+\s*个(生字|字)", joined):   # 表尾统计行
                 continue
-            if cur_key is None:
-                continue
-            if len(t) == 1 and is_cjk(t):
-                bucket(cur_key)["chars"].append(t)
-                last_char = t
-                continue
-            if PINYIN_LINE_RE.match(t) and last_char is not None:
-                bucket(cur_key)["py"][last_char] = t
-                continue
-            if all(is_cjk(c) for c in t):
-                bucket(cur_key)["chars"] += list(t)
-                last_char = t[-1]
+            cells = split_leading_no(cells)
+            marks = [c for c in cells
+                     if re.fullmatch(r"\d{1,2}", c[0])
+                     or GARDEN_RE.match(c[0]) or c[0] in SECTION_NAMES]
+            if marks:
+                anchors = []
+                for text, x0 in marks:
+                    if text in SECTION_NAMES:
+                        section, anchors = text, []
+                    elif GARDEN_RE.match(text):
+                        n = cn_number(GARDEN_RE.match(text).group(1)) or (garden_ct + 1)
+                        garden_ct = max(garden_ct, n)
+                        key = f"#garden{n}"
+                        tables[cur_table].setdefault(key, {"chars": [], "py": {}})
+                        anchors.append((x0, key))
+                    else:
+                        key = f"{section}#{int(text)}"
+                        tables[cur_table].setdefault(key, {"chars": [], "py": {}})
+                        anchors.append((x0, key))
+            keep.append(cells)
+            row_anchors.append(list(anchors))
+
+        # 第二遍：字按本行锚点归组；注音行自己没有课号又排在字行上方，
+        # 所以借用「下一行」的锚点，否则会整体错位到上一组。
+        for i, cells in enumerate(keep):
+            nxt = row_anchors[i + 1] if i + 1 < len(row_anchors) else None
+            for text, x0 in cells:
+                if text in SECTION_NAMES or GARDEN_RE.match(text) or re.fullmatch(r"\d{1,2}", text):
+                    continue
+                if all(is_cjk(c) for c in text):
+                    slot = tables[cur_table].get(pick(x0, row_anchors[i]) or "")
+                    if slot is not None:
+                        slot["chars"] += list(text)
+                    continue
+                if not PINYIN_LINE_RE.match(text):
+                    continue
+                anchor_list = nxt if (nxt and any(x0 >= ax - 3 for ax, _ in nxt)) else row_anchors[i]
+                target = tables[cur_table].get(pick(x0, anchor_list) or "")
+                if target is not None:
+                    target.setdefault("_py", []).append(text)
+
+    for tab in tables.values():
+        for slot in tab.values():
+            seq = slot.pop("_py", [])
+            # 注音与字一一对应才采用，长度不符说明这一组漏字或有跨栏，宁可留给字典补音
+            slot["py"] = {c: p for c, p in zip(slot["chars"], seq)} if len(seq) == len(slot["chars"]) else {}
     return tables
 
 
@@ -566,13 +671,19 @@ SECTION_OF_TYPE = {"literacy": ("识字",), "pinyin": ("汉语拼音",),
                    "reading": ("阅读", "课文"), "activity": ("口语交际", "习作")}
 
 
-def pick_table_group(table: dict, les_type: str, seq) -> dict | None:
+def pick_table_group(table: dict, les_type: str, seq, garden_no=None) -> dict | None:
     """按课的类型挑板块，再按「板块内连续课次」取组。
 
     课本课次（no）在低年级是分单元重编的，而附录表按板块连续编号，
     所以对齐用的是 section_seq（识字 1–8、汉语拼音 1–14、阅读 1–10）。
+    语文园地没有课次，按「语文园地几」取 #garden<N>。
     """
-    if not isinstance(seq, int) or not table:
+    if not table:
+        return None
+    if garden_no is not None:
+        g = table.get(f"#garden{garden_no}")
+        return g if g and g["chars"] else None
+    if not isinstance(seq, int):
         return None
     for sec in SECTION_OF_TYPE.get(les_type, ()) + ("",):
         g = table.get(f"{sec}#{seq}") if sec else table.get(f"#{seq}")
@@ -582,20 +693,24 @@ def pick_table_group(table: dict, les_type: str, seq) -> dict | None:
 
 
 def attach_vocab_tables(lesson: dict, tables: dict, mapping: dict) -> dict:
-    """把附录表里同一课的生字挂到课上（含注音，便于出题）。"""
+    """把附录表里同一课的生字挂到课上（含注音，便于出题）。
+
+    语文园地（识字加油站）的字单独放 garden_* 字段：它们确实是教材要求认的字，
+    但不属于课文生字，混进 vocab_table 会让「本册共 N 个生字」和书上印的数字对不上。
+    """
     seq, typ = lesson.get("section_seq"), lesson.get("type")
-    les = pick_table_group(tables.get("写字表", {}), typ, seq)
-    if les:
-        lesson["write_table"] = les["chars"]
+    gno = lesson.get("garden_no") if lesson.get("id_prefix") == "r" else None
+    pairs = (("写字表", "write_table"), ("识字表", "vocab_table"))
+    for name, field in pairs:
+        if gno is not None:
+            field = "garden_write" if field == "write_table" else "garden_vocab"
+        les = pick_table_group(tables.get(name, {}), typ, seq, gno)
+        if not les:
+            continue
+        lesson[field] = les["chars"]
         py = {c: decode(raw, mapping)[0] for c, raw in les["py"].items()}
         if py:
-            lesson["write_table_pinyin"] = py
-    les = pick_table_group(tables.get("识字表", {}), typ, seq)
-    if les:
-        lesson["vocab_table"] = les["chars"]
-        py = {c: decode(raw, mapping)[0] for c, raw in les["py"].items()}
-        if py:
-            lesson["vocab_table_pinyin"] = py
+            lesson[f"{field}_pinyin"] = py
     return lesson
 
 
@@ -897,6 +1012,15 @@ def main() -> None:
             continue
         counters[les["type"]] = counters.get(les["type"], 0) + 1
         les["section_seq"] = counters[les["type"]]
+
+    # 语文园地：按全书顺序给编号，再优先用课题里的「语文园地X」，好对上表内 #garden<N>
+    gno = 0
+    for les in lessons:
+        if les["id_prefix"] != "r":
+            continue
+        gno += 1
+        m = re.match(r"^语文园地\s*([一二三四五六七八九十]+)", les["title"])
+        les["garden_no"] = cn_number(m.group(1)) if m else gno
     tables = parse_vocab_tables(doc)
     for les in lessons:
         attach_vocab_tables(les, tables, mapping)

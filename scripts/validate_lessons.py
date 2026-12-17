@@ -37,8 +37,16 @@ def is_cjk(ch: str) -> bool:
 
 
 def lesson_chars(les: dict) -> tuple[set, set, str]:
-    """一课的会认字 / 会写字，优先用书末附录表（更权威）。"""
+    """一课的会认字 / 会写字，优先用书末附录表（更权威）。
+
+    语文园地「识字加油站」的字在 garden_vocab / garden_write 里，也算本册生字
+    （教材的「共280个生字」就包含它们），但不属于课文生字。
+    """
     read, write = set(), set()
+    if les.get("garden_no") is not None:
+        read = set(les.get("garden_vocab") or [])
+        write = set(les.get("garden_write") or [])
+        return read, write, "garden/garden"
     if les.get("vocab_table"):
         read = set(les["vocab_table"])
         src_r = "table"
@@ -57,6 +65,8 @@ def lesson_chars(les: dict) -> tuple[set, set, str]:
         src_w = "table"
     else:
         src_w = "blocks"
+    if les.get("id_prefix") != "l" and not les.get("vocab_table") and not les.get("write_table"):
+        read, write = set(), set()      # 入学教育/快乐读书吧里的展示字不算生字
     return read, write, f"{src_r}/{src_w}"
 
 
