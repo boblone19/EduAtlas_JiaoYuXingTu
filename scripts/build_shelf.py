@@ -59,7 +59,16 @@ EXTRA_CSS = """
 .wb-tag { font-size: 11.5px; color: var(--muted); background: var(--paper-2); border: 1px solid var(--line);
   border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 .hero .wb-slot { margin-top: 14px; }
+.tools { grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: 14px; }
+.tcard { padding: 16px 18px; }
+.tcard h2 { font-size: 19px; margin-bottom: 6px; }
+.tcard h2 em { font-size: 13px; color: var(--muted); margin-left: 8px; letter-spacing: 0; }
+.tcard .meta { margin-bottom: 8px; }
+.tcard .note { color: #a8763a; font-size: 13px; line-height: 1.65; }
 """
+
+# 能动手的器材清单只在 build_math_web.py 维护一份，这里直接引用，避免两处漏改。
+from build_math_web import INSTRUMENTS  # noqa: E402  （同目录脚本，导入无副作用）
 
 
 def read_json(p: Path) -> dict:
@@ -98,12 +107,51 @@ def math_stats() -> dict:
     return total
 
 
+def math_instruments() -> list[dict]:
+    """扫 data/knowledge/math-*/unit_<key>.json，得到「哪一册的哪个单元有哪件器材」。
+
+    门户的「能动手的地方」直接用它生成链接，不手写清单——加一件器材、改一个页码，页面自己跟上。
+    """
+    out = []
+    for book_dir in sorted((ROOT / "data" / "knowledge").glob("math-*")):
+        book = book_dir.name
+        idx_p = MATH_DERIVED / book / "knowledge_index.json"
+        if not idx_p.exists():
+            continue
+        by_uid = {u["unit_id"]: u for u in read_json(idx_p)["units_detail"]}
+        for key, name in INSTRUMENTS:
+            conf_p = book_dir / f"unit_{key}.json"
+            if not conf_p.exists():
+                continue
+            for uid, conf in read_json(conf_p).items():
+                if uid.startswith("_") or uid not in by_uid:
+                    continue
+                out.append({
+                    "book": book, "unit": uid, "key": key, "name": name,
+                    "unit_name": by_uid[uid]["name"],
+                    "page": conf.get("page"),
+                    "note": conf.get("note", ""),
+                })
+    return out
+
+
+def tool_card(t: dict) -> str:
+    grade, term = MATH_BOOK_NAME[t["book"]]
+    return f"""    <a class="book tcard" href="math/{t['book']}/index.html?u={t['unit']}&tab={t['key']}">
+      <h2>{t['name']}<em>{grade}{term} · {t['unit_name']}</em></h2>
+      <div class="meta">教材第 {t['page']} 页</div>
+      <div class="note">{t['note']}</div>
+    </a>"""
+
+
 def main() -> None:
     cards = "\n".join(card(b) for b in BOOKS)
     total_points = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["points"] for b in BOOKS)
     total_lessons = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["lessons"] for b in BOOKS)
     css = (TPL / "style.css").read_text(encoding="utf-8") + EXTRA_CSS
     ms = math_stats()
+    tools = math_instruments()
+    tool_cards = "\n".join(tool_card(t) for t in tools)
 
     html = f"""<!doctype html>
 <html lang="zh-CN">
@@ -193,7 +241,7 @@ body {{ background: #faf8f5; }}
         <span><b>{ms['goals']}</b>条目标</span>
         <span><b>{ms['drills']}</b>道口算</span>
       </div>
-      <div class="flag">12 册单元目标全部写完，每单元都能玩「想一想」和「算一算」</div>
+      <div class="flag">12 册单元目标全部写完，每单元都能玩「想一想」和「算一算」，其中 {len(tools)} 处还能动手</div>
     </a>
     <a class="book" href="search.html" style="grid-column: 1 / -1">
       <h2>搜一搜 <em>24 册一起找</em></h2>
@@ -205,6 +253,10 @@ body {{ background: #faf8f5; }}
       </div>
       <div class="flag">不用一册册点开翻了</div>
     </a>
+  </div>
+  <div class="section-title" id="tools">能动手的地方（{len(tools)} 处）</div>
+  <div class="shelf tools">
+{tool_cards}
   </div>
 </div>
 <!--WB_JS-->

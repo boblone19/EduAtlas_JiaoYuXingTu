@@ -31,6 +31,13 @@ BOOK_NAME = {
 }
 BOOKS = list(BOOK_NAME)
 
+# 能动手的器材：key 与 unit_<key>.json 对应，名字与页面上的页签名一致。
+# 门户和册卡片都用这一份，新增器材只改这里。
+INSTRUMENTS = [
+    ("rot", "旋转"), ("spin", "转一转"), ("net", "摆一摆"),
+    ("circ", "拼一拼"), ("cyl", "卷一卷"),
+]
+
 
 def read_json(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
@@ -141,6 +148,11 @@ def build_book(book: str) -> dict | None:
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "index.html").write_text(html, encoding="utf-8")
+
+    has = {"net": has_net, "spin": has_spin, "rot": has_rot, "circ": has_circ, "cyl": has_cyl}
+    tools = [name for key, name in INSTRUMENTS if has[key]]
+    index["stats"]["instruments"] = len(tools)
+    index["stats"]["tools"] = tools
     return index["stats"]
 
 
@@ -149,11 +161,15 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
     for book, stats in rows:
         name = BOOK_NAME[book]
         if stats:
+            tools = stats.get("tools") or []
+            tag = (f'<span class="tag tool">能动手 {len(tools)} 件</span>' if tools
+                   else '<span class="tag ok">可浏览</span>')
+            tool_line = (f'\n      <div class="n tool">{" · ".join(tools)}</div>' if tools else '')
             cards.append(f'''    <a class="card" href="{book}/index.html">
       <div class="g">{name}</div>
       <div class="n">{stats["units"]} 单元 · {stats["sections"]} 课时</div>
-      <div class="n">{stats["examples"]} 例题 · {stats["goals"]} 条目标 · {stats["drills"]} 道口算</div>
-      <span class="tag ok">可浏览</span>
+      <div class="n">{stats["examples"]} 例题 · {stats["goals"]} 条目标 · {stats["drills"]} 道口算</div>{tool_line}
+      {tag}
     </a>''')
         else:
             cards.append(f'''    <div class="card off">
@@ -174,6 +190,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
   header{{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;padding:30px 20px}}
   header h1{{margin:0 0 6px;font-size:22px;font-weight:600}}
   header p{{margin:0;opacity:.9;font-size:14px}}
+  header p + p{{margin-top:8px}}
   main{{max-width:960px;margin:0 auto;padding:20px 16px 60px}}
   .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
   .card{{display:block;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;
@@ -185,6 +202,8 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
   .tag{{position:absolute;top:12px;right:12px;font-size:11px;color:#6b7280;background:#f3f4f6;
         border-radius:999px;padding:2px 8px}}
   .tag.ok{{color:#065f46;background:#d1fae5}}
+  .tag.tool{{color:#92400e;background:#fef3c7}}
+  .card .n.tool{{color:#b45309;font-weight:600}}
   footer{{max-width:960px;margin:0 auto;padding:0 16px 40px;color:#6b7280;font-size:12px}}
   a.back{{color:#fff;opacity:.9}}
 </style>
@@ -194,9 +213,11 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
   <h1>数学 12 册</h1>
   <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。
      五下「长方体和正方体」还多一个「摆一摆」：能点棱剪开看展开图，下面还排着「11 种展开图」；五上「可能性」多一个「转一转」：转盘转起来记账；
-     五上「图形的运动」多一个「旋转」：方格纸上绕点 O 转；六上「圆」多一个「拼一拼」：把圆等分拼成长方形，看 πr² 是怎么来的。
-     · <a href="../search.html" style="color:#fff;text-decoration:underline">搜一搜 24 册</a></p>
-  <p><a class="back" href="../index.html">← 全部科目</a> · <a class="back" href="../chn/index.html">语文 12 册</a></p>
+     五上「图形的运动」多一个「旋转」：方格纸上绕点 O 转；六上「圆」多一个「拼一拼」：把圆等分拼成长方形，看 πr² 是怎么来的；
+     六下「圆柱与圆锥」多一个「卷一卷」：缠在筒上的一圈纸剪开摊平，长就是底面周长。</p>
+  <p><a class="back" href="../index.html">← 全部科目</a> · <a class="back" href="../chn/index.html">语文 12 册</a>
+     · <a class="back" href="../search.html">搜一搜 24 册</a>
+     · <a class="back" href="../index.html#tools">5 件能动手的器材</a></p>
 </header>
 <main>
   <div class="grid">
