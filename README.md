@@ -22,7 +22,8 @@ output/         交付物（游戏、脑图、扩展卡片）
 
 ```bash
 pip install -r requirements.txt
-python scripts/build_manifest.py   # 扫描素材，生成清单与体检报告
+python scripts/normalize_names.py --apply   # 统一原始教材文件名（可先不加 --apply 预演）
+python scripts/build_manifest.py            # 扫描素材，生成清单与体检报告
 ```
 
 ## 当前阶段

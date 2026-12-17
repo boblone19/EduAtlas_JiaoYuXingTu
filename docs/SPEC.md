@@ -100,15 +100,26 @@
 
 ## 8. 命名与清单规范
 
-- 册次 ID：`<subject>-g<grade><a|b>`，subject ∈ `chn|math|eng`，例 `chn-g2a`、`eng-g5b`。
-- 文件名一律 ASCII + 小写 + 连字符；中文只出现在内容字段里。
-- `data/manifest.csv` 是 `canonical_id → 原文件` 的唯一权威映射，**由脚本生成，不手改**。
-- 原始 PDF 保持下载时的原名不动（改名的收益抵不上追溯成本的损失）。
+**原始教材（`raw_material/`）** 统一成同一套模板，三科一致：
+
+```
+义务教育教科书·<科目>_<年级><上|下>册.pdf
+例：义务教育教科书·语文_二年级上册.pdf / 义务教育教科书·英语_五年级下册.pdf
+```
+
+下载时带的前缀（`（根据2022年版课程标准修订）`）、UUID 尾缀、时间戳一律去掉；其中**版本信息不丢，移到清单的 `edition` 字段**。改名由 `scripts/normalize_names.py` 完成，每条改名连同 SHA-256 记入 `data/rename_log.csv`，因此「新文件名 == 原文件」永远可证。
+
+**派生内容（`data/`、`assets/`、`output/`）** 一律 ASCII 小写 + 连字符：
+
+- 册次 ID：`<subject>-g<grade><a|b>`，subject ∈ `chn|math|eng`，例 `chn-g2a`、`eng-g5b`
+- 文件名：`chn-g2a-u1-l1.json` 这类结构，中文只出现在内容字段里
+
+**清单**：`data/manifest.csv` 是 `canonical_id → 文件` 的唯一权威映射，**由脚本生成，不手改**。任何时候以 SHA-256 为准，不以文件名为准。
 
 ## 9. 目录结构与铁律
 
 ```
-raw_material/   原始 PDF。只读，永不修改、永不重命名、永不就地覆盖
+raw_material/   原始 PDF。内容只读；文件名统一模板管理，不手工改、不就地覆盖
 docs/           SPEC.md、DECISIONS.md、inventory.md（自动生成）
 data/           manifest.csv（权威清单）、derived/（结构化产物）、cache/（可删中间件）
 scripts/        处理脚本，每个脚本要能独立重跑且幂等
@@ -122,7 +133,7 @@ output/         交付物（游戏/脑图/扩展卡片）
 
 | 阶段 | 交付 | 验收标准 |
 | --- | --- | --- |
-| M0 骨架 | 目录、SPEC、决策记录、素材清单 | `manifest.csv` 32 册无重复，报告可复现 |
+| M0 骨架 | 目录、SPEC、决策记录、素材清单、命名统一 | `manifest.csv` 32 册无重复，文件名三科同模板，报告可复现 |
 | M1 单册打样 | 1 册（建议 `chn-g2a`）结构化到底 | 每课 JSON 通过 schema 校验，页码可回溯，抽检准确率 ≥ 99% |
 | M2 三形态打样 | 同一册出游戏 / 脑图 / 扩展各 1 个 | 孩子能独立玩完一轮，不需要成人读说明书 |
 | M3 扩册 | 同科 12 册 → 跨科 | 新增一册只需跑脚本 + 抽检，不改代码 |

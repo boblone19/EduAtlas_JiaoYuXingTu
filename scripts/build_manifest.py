@@ -85,17 +85,40 @@ def classify(row: dict) -> str:
     return "image-only"    # 等同于扫描件，走视觉理解/OCR
 
 
+def load_rename_log() -> dict[str, str]:
+    """读取改名记录：sha256 -> 下载时的原始文件名。
+
+    改名后文件名不再携带「2022年版课程标准修订」这类版本信息，
+    靠这张表把它补回到清单的 edition 字段里。
+    """
+    log = ROOT / "data" / "rename_log.csv"
+    if not log.exists():
+        return {}
+    with log.open(encoding="utf-8-sig", newline="") as f:
+        return {r["sha256"]: r["old_name"] for r in csv.DictReader(f)}
+
+
+def infer_edition(stem: str, original: str = "") -> str:
+    text = f"{stem} {original}"
+    if "2022年版课程标准修订" in text:
+        return "2022课标修订"
+    return ""
+
+
 def main() -> None:
     files = sorted(RAW.rglob("*.pdf"))
+    log = load_rename_log()
     rows = []
     for path in files:
         meta = parse_meta(path)
+        digest = sha256(path)
         row = {
             **meta,
             "title": path.stem,
+            "edition": infer_edition(path.stem, log.get(digest, "")),
             "rel_path": path.relative_to(ROOT).as_posix(),
             "size_mb": round(path.stat().st_size / (1024 * 1024), 2),
-            "sha256": sha256(path),
+            "sha256": digest,
             "status": "raw",
             **probe_pdf(path),
         }
@@ -104,8 +127,8 @@ def main() -> None:
         print(f"  {row['canonical_id'] or '??':12s} {row['pages']:>4}p  "
               f"text_ratio={row['text_ratio']:.2f}  {row['text_layer']}")
 
-    fields = ["canonical_id", "subject", "grade", "semester", "title", "rel_path",
-              "size_mb", "pages", "text_chars", "median_chars_per_page",
+    fields = ["canonical_id", "subject", "grade", "semester", "title", "edition",
+              "rel_path", "size_mb", "pages", "text_chars", "median_chars_per_page",
               "pages_with_text", "text_ratio", "images", "images_per_page",
               "text_layer", "status", "sha256"]
     OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
