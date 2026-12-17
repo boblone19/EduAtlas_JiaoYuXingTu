@@ -60,6 +60,26 @@
   .chip.review{background:#eff6ff;color:#1d4ed8;border-color:#dbeafe}
   .chip.try{background:#fef3c7;color:#92400e;border-color:#fde68a}
   .empty{color:var(--dim);font-size:14px;padding:8px 0}
+  /* 想一想：单元脑图 */
+  .tabs{display:inline-flex;background:#f3f4f6;border-radius:999px;padding:3px;margin-bottom:14px}
+  .tab{border:0;background:none;font:inherit;font-size:14px;color:var(--dim);padding:5px 16px;
+       border-radius:999px;cursor:pointer}
+  .tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .map, .map ul{list-style:none;margin:0;padding:0}
+  .map ul{margin-left:22px;padding-left:20px;border-left:2px solid #e0e7ff}
+  .map li{position:relative;padding:5px 0}
+  .map ul li::before{content:"";position:absolute;left:-20px;top:20px;width:20px;height:2px;background:#e0e7ff}
+  .bub{display:inline-block;border-radius:10px;padding:6px 12px;font-size:14px;line-height:1.5;
+        border:1px solid var(--line);background:#fff;max-width:640px}
+  .bub i{font-style:normal;color:var(--dim);font-size:12px;margin-left:6px}
+  .bub.root{background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;border:0;font-size:16px;
+            font-weight:600;padding:10px 18px;box-shadow:0 4px 14px rgba(37,99,235,.25)}
+  .bub.root i{color:rgba(255,255,255,.85)}
+  .bub.sec{background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6;font-weight:600}
+  .bub.ex{background:#fffbeb;border-color:#fde68a}
+  .bub.pr{background:#ecfdf5;border-color:#d1fae5;color:#065f46;font-size:13px}
+  .bub.goal{background:#fff5f5;border-color:#fecaca;color:#991b1b;font-size:13px}
+  .bub.note{background:#f9fafb;border-style:dashed;color:var(--dim);font-size:13px}
   footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
   a{color:var(--brand)}
 </style>
@@ -128,6 +148,8 @@ function renderNav(){
   return def.unit_id;
 }
 
+var VIEW = 'map';   // map = 想一想（脑图）, list = 细目
+
 function renderPanel(uid){
   var u = DATA.units_detail.filter(function(x){return x.unit_id === uid})[0];
   var p = document.getElementById('panel');
@@ -138,6 +160,105 @@ function renderPanel(uid){
     ' · 课时 ' + (u.stats.section||0) + ' · 例题 ' + (u.stats.example||0) +
     ' · 练习板块 ' + (u.stats.practice||0)));
 
+  var tabs = el('div','tabs');
+  [['map','想一想'], ['list','细目']].forEach(function(t){
+    var b = el('button','tab' + (VIEW === t[0] ? ' on' : ''), t[1]);
+    b.onclick = function(){ VIEW = t[0]; renderPanel(uid); };
+    tabs.appendChild(b);
+  });
+  p.appendChild(tabs);
+
+  var body = el('div');
+  p.appendChild(body);
+  if(VIEW === 'map') renderMap(u, body); else renderList(u, body);
+}
+
+/* 想一想：把单元画成一张脑图——单元 → 课时 → 例题 → 练习板块。
+   课时标题不是每册都印；没印的册次退化成「单元 → 例题 / 练习」两层。 */
+function renderMap(u, box){
+  var secs = u.points.filter(function(x){return x.type === 'section'});
+  var exs = u.points.filter(function(x){return x.type === 'example'});
+  var prs = u.points.filter(function(x){return x.type === 'practice'});
+
+  var map = el('ul','map');
+  var root = el('li');
+  var rootB = el('span','bub root', (u.no_cn ? u.no_cn + '、' : '') + u.name);
+  rootB.appendChild(el('i', null, 'p' + u.pages.printed_start + '–' + u.pages.printed_end));
+  root.appendChild(rootB);
+
+  var branch = el('ul');
+  root.appendChild(branch);
+
+  function bubble(cls, text, page, extra){
+    var li = el('li');
+    var b = el('span','bub ' + cls, text);
+    if(page != null) b.appendChild(el('i', null, 'p' + page));
+    li.appendChild(b);
+    if(extra) li.appendChild(extra);
+    return li;
+  }
+
+  if(secs.length){
+    secs.forEach(function(s, i){
+      var end = (i + 1 < secs.length) ? secs[i + 1].page : u.pages.printed_end + 1;
+      var kids = el('ul');
+      exs.filter(function(e){return e.page >= s.page && e.page < end}).forEach(function(e){
+        kids.appendChild(bubble('ex', e.label + (e.text ? '  ' + e.text : ''), e.page));
+      });
+      var prIn = prs.filter(function(x){return x.page >= s.page && x.page < end});
+      if(prIn.length){
+        var li = el('li');
+        var chip = el('span','bub pr', '练习：' + prIn.map(function(x){return x.label + ' p' + x.page}).join(' · '));
+        li.appendChild(chip);
+        kids.appendChild(li);
+      }
+      var liSec = bubble('sec', s.title, s.page, kids.children.length ? kids : null);
+      if(!kids.children.length){
+        var noteLi = el('li');
+        noteLi.appendChild(el('span','bub note','本课时没有编号例题'));
+        kids.appendChild(noteLi);
+        liSec.appendChild(kids);
+      }
+      branch.appendChild(liSec);
+    });
+  } else {
+    if(exs.length){
+      var cold = el('li');
+      cold.appendChild(el('span','bub sec','例题'));
+      var kids2 = el('ul');
+      exs.forEach(function(e){
+        kids2.appendChild(bubble('ex', e.label + (e.text ? '  ' + e.text : ''), e.page));
+      });
+      cold.appendChild(kids2);
+      branch.appendChild(cold);
+    }
+    if(prs.length){
+      var cold2 = el('li');
+      cold2.appendChild(el('span','bub sec','练习板块'));
+      var kids3 = el('ul');
+      prs.forEach(function(x){ kids3.appendChild(bubble('pr', x.label, x.page)); });
+      cold2.appendChild(kids3);
+      branch.appendChild(cold2);
+    }
+  }
+
+  if(u.goals && u.goals.length){
+    var gg = el('li');
+    gg.appendChild(el('span','bub sec','要学会什么'));
+    var gk = el('ul');
+    u.goals.forEach(function(g){
+      var li = el('li');
+      li.appendChild(el('span','bub goal', g.text));
+      gk.appendChild(li);
+    });
+    gg.appendChild(gk);
+    branch.appendChild(gg);
+  }
+  map.appendChild(root);
+  box.appendChild(map);
+}
+
+function renderList(u, p){
   if(u.goals && u.goals.length){
     p.appendChild(el('h3', null, '这一单元要学会什么'));
     var ul = el('ul','goals');

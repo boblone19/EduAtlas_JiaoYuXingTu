@@ -61,6 +61,10 @@ def build_unit(book: str, unit: dict, detail: dict, goals: list[dict]) -> dict:
             continue
         # 题干末尾偶尔把页脚页码粘进来（「5-3= 2 5」），页码不带进孩子看的文本
         text = re.sub(r"\s+" + str(e["page"]) + r"\s*$", "", e.get("text", "")).strip()
+        # 算式后面还挂着一两个孤立数字（页面上插图里的数），不是算式的一部分，一起剥掉
+        tail = re.match(r"(.*=\s*\d+)\s+\d{1,2}$", text)
+        if tail:
+            text = tail.group(1)
         points.append({
             "id": f"km:{uid}:ex:{e['label']}", "type": "example",
             "label": f"例{e['label']}", "text": text, "page": e["page"],

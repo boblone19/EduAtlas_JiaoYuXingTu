@@ -7,8 +7,8 @@
 - web/src/{style.css,app.js,index.html,lesson.html}
 
 输出
-- output/web/<book>/index.html    课目总览
-- output/web/<book>/lesson.html   单课三形态（玩一玩 / 想一想 / 学一学）
+- output/web/chn/<book>/index.html    课目总览
+- output/web/chn/<book>/lesson.html   单课三形态（玩一玩 / 想一想 / 学一学）
 
 为什么内联：file:// 下浏览器禁止 fetch 本地 JSON（CORS），拆文件会变成「必须起服务器」，
 和「家长双击就能用」的目标冲突。全册 49 课打包后约 900 KB，可接受。
@@ -44,7 +44,7 @@ def read(p: Path) -> str:
 def main() -> None:
     book = sys.argv[1] if len(sys.argv) > 1 else "chn-g1a"
     base = ROOT / "data" / "derived" / "chn" / book
-    out_dir = ROOT / "output" / "web" / book
+    out_dir = ROOT / "output" / "web" / "chn" / book
 
     index = json.loads(read(base / "knowledge_index.json"))
     lessons = {}

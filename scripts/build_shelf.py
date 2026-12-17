@@ -1,4 +1,7 @@
-"""生成 12 册的「书架」入口页：output/web/index.html
+"""生成两层入口页：
+
+- output/web/chn/index.html   语文书架（12 册）
+- output/web/index.html       科目门户（语文 / 数学）
 
 单文件、双击即用；点卡片进某册的 index.html（同目录相对链接，不需要服务器）。
 数据全部来自各册 knowledge_index.json 的 stats，不手写数字。
@@ -14,7 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived" / "chn"
+MATH_DERIVED = ROOT / "data" / "derived" / "math"
 OUT = ROOT / "output" / "web"
+CHN_OUT = OUT / "chn"
 SRC = ROOT / "web" / "src"
 
 BOOK_NAME = {
@@ -68,11 +73,23 @@ def card(book: str) -> str:
       </a>"""
 
 
+def math_stats() -> dict:
+    """数学的「知识点」= 单元 + 课时 + 例题 + 练习板块（四类点之和）。"""
+    total = {"units": 0, "examples": 0, "sections": 0, "practices": 0}
+    for p in sorted(MATH_DERIVED.glob("*/knowledge_index.json")):
+        st = read_json(p)["stats"]
+        for k in total:
+            total[k] += st.get(k, 0)
+    total["points"] = total["units"] + total["examples"] + total["sections"] + total["practices"]
+    return total
+
+
 def main() -> None:
     cards = "\n".join(card(b) for b in BOOKS)
     total_points = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["points"] for b in BOOKS)
     total_lessons = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["lessons"] for b in BOOKS)
     css = (SRC / "style.css").read_text(encoding="utf-8") + EXTRA_CSS
+    ms = math_stats()
 
     html = f"""<!doctype html>
 <html lang="zh-CN">
@@ -98,29 +115,77 @@ def main() -> None:
       <div class="stat"><b>{total_points}</b><span>知识点</span></div>
     </div>
   </div>
+  <div class="section-title"><a href="../index.html">← 全部科目</a></div>
   <div class="section-title">选一册开始</div>
   <div class="shelf">
 {cards}
   </div>
-  <div class="section-title">数学</div>
-  <a class="book" href="math/index.html">
-    <h2>数学 <em>12 册</em></h2>
-    <div class="meta">单元导航：单元目标 · 课时 · 例题 · 练习板块</div>
-    <div class="nums">
-      <span><b>102</b>单元</span>
-      <span><b>424</b>例题</span>
-      <span><b>1</b>册有单元目标</span>
-    </div>
-    <div class="flag">一年级上册已打通；其余 11 册内容层已备、单元目标待写</div>
-  </a>
 </div>
 </body>
 </html>
 """
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "index.html").write_text(html, encoding="utf-8")
-    print(f"-> output/web/index.html  {(OUT / 'index.html').stat().st_size / 1024:.0f} KB")
+    CHN_OUT.mkdir(parents=True, exist_ok=True)
+    (CHN_OUT / "index.html").write_text(html, encoding="utf-8")
+    print(f"-> output/web/chn/index.html  {(CHN_OUT / 'index.html').stat().st_size / 1024:.0f} KB")
     print(f"12 册：{total_lessons} 课目，{total_points} 知识点")
+
+    portal = f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小学课本学习工具</title>
+<style>
+{css}
+body {{ background: #faf8f5; }}
+.wrap {{ max-width: 900px; }}
+.shelf {{ grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }}
+.book .nums span {{ text-align: left; }}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>小学课本 <span>学习工具</span></h1>
+      <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
+         全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>2</b><span>科目</span></div>
+      <div class="stat"><b>24</b><span>册</span></div>
+      <div class="stat"><b>{total_points + ms['points']}</b><span>知识点</span></div>
+    </div>
+  </div>
+  <div class="section-title">选一个科目</div>
+  <div class="shelf">
+    <a class="book" href="chn/index.html">
+      <h2>语文 <em>12 册</em></h2>
+      <div class="meta">一册一页：玩一玩 · 想一想 · 学一学</div>
+      <div class="nums">
+        <span><b>12</b>册</span>
+        <span><b>{total_lessons}</b>课目</span>
+        <span><b>{total_points}</b>知识点</span>
+      </div>
+      <div class="flag">12 册全部打通，三种形态都能玩</div>
+    </a>
+    <a class="book" href="math/index.html">
+      <h2>数学 <em>12 册</em></h2>
+      <div class="meta">一册一页：单元目标 · 课时 · 例题 · 练习板块 · 单元脑图</div>
+      <div class="nums">
+        <span><b>{ms['units']}</b>单元</span>
+        <span><b>{ms['examples']}</b>例题</span>
+        <span><b>{ms['sections']}</b>课时</span>
+      </div>
+      <div class="flag">一年级上册已打通（含手写单元目标）；其余 11 册单元目标待写</div>
+    </a>
+  </div>
+</div>
+</body>
+</html>
+"""
+    (OUT / "index.html").write_text(portal, encoding="utf-8")
+    print(f"-> output/web/index.html（科目门户）  {(OUT / 'index.html').stat().st_size / 1024:.0f} KB")
 
 
 if __name__ == "__main__":

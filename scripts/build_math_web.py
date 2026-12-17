@@ -57,7 +57,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
             cards.append(f'''    <a class="card" href="{book}/index.html">
       <div class="g">{name}</div>
       <div class="n">{stats["units"]} 单元 · {stats["sections"]} 课时</div>
-      <div class="n">{stats["examples"]} 例题 · 目标 {stats["goals"]}</div>
+      <div class="n">{stats["examples"]} 例题 · {stats["goals"]} 条目标</div>
       <span class="tag ok">可浏览</span>
     </a>''')
         else:
@@ -91,19 +91,21 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
         border-radius:999px;padding:2px 8px}}
   .tag.ok{{color:#065f46;background:#d1fae5}}
   footer{{max-width:960px;margin:0 auto;padding:0 16px 40px;color:#6b7280;font-size:12px}}
+  a.back{{color:#fff;opacity:.9}}
 </style>
 </head>
 <body>
 <header>
   <h1>数学 12 册</h1>
-  <p>先点一册进去看单元导航。语文 12 册的完整形态（玩一玩 / 想一想 / 学一学）在上一级书架。</p>
+  <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）和「细目」（课时、例题、练习板块）。</p>
+  <p><a class="back" href="../index.html">← 全部科目</a> · <a class="back" href="../chn/index.html">语文 12 册</a></p>
 </header>
 <main>
   <div class="grid">
 {chr(10).join(cards)}
   </div>
 </main>
-<footer>数学单元导航目前只做了一年级上册：单元目标手写对齐教材，课时、例题、练习板块的页码全部来自教材抽取。</footer>
+<footer>12 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标目前只有一年级上册 16 条手写对齐教材，其余册留空不凑数。</footer>
 </body>
 </html>
 '''
