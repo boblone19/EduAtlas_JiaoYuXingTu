@@ -146,7 +146,7 @@ function renderNet(u, box){
 
   draw();
   box.appendChild(el('div','net-tip',
-    '教材 p' + (net.page || '?') + ' 那张展开图就是这种剪法。点棱剪开、再点接上；'
+    '教材 p' + (net.page || '?') + '：一个长方体纸盒展开后是什么形状？剪法就是这种。点棱剪开、再点接上；'
     + '灰虚线是背后看不见的棱，橙线是剪开的。想不出来时再点「看标准剪法」。'));
 
   renderAtlas(box);

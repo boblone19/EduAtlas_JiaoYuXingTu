@@ -165,7 +165,7 @@ function renderSpin(u, box){
   st.angle = homeAngle();
   paintSets(); paintHit(); paintStat(); draw();
   box.appendChild(el('div','net-tip',
-    '教材 p' + (sp.page || '?') + ' 这个单元讲「可能性」。盘面是本项目按教材思路配的，不是教材印的那张图：'
+    '教材 p' + (sp.page || '?') + ' 练习十九第 1 题：转动指针，停在哪种颜色上的可能性大？盘面是本项目按教材思路配的，不是教材印的那张图：'
     + '先猜一猜「哪种颜色最容易转到」，再连着转 30 次，看次数跟你猜的一样不一样。'
     + '7 等份那个盘，红占 3 份，本来就不公平；4 等份各 1 份，才公平。'));
 }
