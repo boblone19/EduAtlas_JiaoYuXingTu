@@ -186,8 +186,8 @@ def main() -> None:
 <title>小学课本学习工具</title>
 <style>
 {css}
-body {{ background: #faf8f5; }}
 .wrap {{ max-width: 900px; }}
+.book .flag.on {{ color: #b4691f; font-weight: 600; }}
 .shelf {{ grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }}
 .book .nums span {{ text-align: left; }}
 </style>
@@ -249,7 +249,7 @@ body {{ background: #faf8f5; }}
         <span><b>3</b>科混合</span>
         <span><b>0</b>上传</span>
       </div>
-      <div class="flag">不知道今天从哪开始的时候，点这里</div>
+      <div class="flag" id="wk-flag">不知道今天从哪开始的时候，点这里</div>
     </a>
     <a class="book" href="search.html" style="grid-column: 1 / -1">
       <h2>搜一搜 <em>32 册一起找</em></h2>
@@ -265,6 +265,7 @@ body {{ background: #faf8f5; }}
 </div>
 <!--WB_JS-->
 <!--WB_INIT-->
+<!--WK_JS-->
 </body>
 </html>
 """
@@ -303,8 +304,36 @@ body {{ background: #faf8f5; }}
   window.__wbPaint = paint;      // 给自测脚本用：塞完假数据可以重画徽标
 })();
 </script>""".replace("__BOOKS__", json.dumps(book_map, ensure_ascii=False))
+    wk_js = """<script>
+(function () {
+  var KEY = 'es.today.hist.v1';
+  var el = document.getElementById('wk-flag');
+  if (!el) return;
+  function dayKey(d) {
+    var m = d.getMonth() + 1, x = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (x < 10 ? '0' : '') + x;
+  }
+  var all;
+  try { all = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return; }
+  if (!Array.isArray(all)) return;
+  var rounds = 0, n = 0, ok = 0, i, j, d, k, r;
+  for (i = 0; i < 7; i++) {
+    d = new Date(); d.setDate(d.getDate() - i);
+    k = dayKey(d);
+    for (j = 0; j < all.length; j++) {
+      r = all[j];
+      if (r && r.d === k) { rounds++; n += r.n || 0; ok += r.ok || 0; }
+    }
+  }
+  if (!rounds) return;   // 没练过就不改这句话——门户上摆一个「0」只会让人泄气
+  el.textContent = '这一周 ' + rounds + ' 次 · ' + n + ' 道 · 答对 ' + ok + ' 道（'
+    + (n ? Math.round(ok / n * 100) : 0) + '%）';
+  el.className = 'flag on';
+})();
+</script>"""
     portal = (portal.replace("<!--WB_JS-->", "<script>\n" + wb_js + "\n</script>")
-                    .replace("<!--WB_INIT-->", wb_init))
+                    .replace("<!--WB_INIT-->", wb_init)
+                    .replace("<!--WK_JS-->", wk_js))
     (OUT / "index.html").write_text(portal, encoding="utf-8")
     print(f"-> output/web/index.html（科目门户）  {(OUT / 'index.html').stat().st_size / 1024:.0f} KB")
 
