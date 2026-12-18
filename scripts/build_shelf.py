@@ -1,7 +1,7 @@
 """生成两层入口页：
 
 - output/web/chn/index.html   语文书架（12 册）
-- output/web/index.html       科目门户（语文 / 数学）
+- output/web/index.html       科目门户（语文 / 数学 / 英语）
 
 单文件、双击即用；点卡片进某册的 index.html（同目录相对链接，不需要服务器）。
 数据全部来自各册 knowledge_index.json 的 stats，不手写数字。
@@ -39,6 +39,13 @@ MATH_BOOK_NAME = {
     "math-g4a": ("四年级", "上册"), "math-g4b": ("四年级", "下册"),
     "math-g5a": ("五年级", "上册"), "math-g5b": ("五年级", "下册"),
     "math-g6a": ("六年级", "上册"), "math-g6b": ("六年级", "下册"),
+}
+
+EN_BOOK_NAME = {
+    "en-g3a": ("三年级", "上册"), "en-g3b": ("三年级", "下册"),
+    "en-g4a": ("四年级", "上册"), "en-g4b": ("四年级", "下册"),
+    "en-g5a": ("五年级", "上册"), "en-g5b": ("五年级", "下册"),
+    "en-g6a": ("六年级", "上册"), "en-g6b": ("六年级", "下册"),
 }
 
 EXTRA_CSS = """
@@ -116,6 +123,18 @@ def math_stats() -> dict:
     return total
 
 
+def en_stats() -> dict:
+    """英语：做完的册才算数（现在只有三上），没做的册在英语书架上照实写着。"""
+    total = {"books": 0, "units": 0, "sentences": 0, "words": 0}
+    for p in sorted((ROOT / "data" / "derived" / "en").glob("*/meta.json")):
+        m = read_json(p)
+        total["books"] += 1
+        total["units"] += m.get("units", 0)
+        total["sentences"] += m.get("sentences", 0)
+        total["words"] += m.get("words", 0)
+    return total
+
+
 def math_instruments() -> list[dict]:
     """扫 data/knowledge/math-*/unit_<key>.json，得到「哪一册的哪个单元有哪件器材」。
 
@@ -159,6 +178,7 @@ def main() -> None:
     total_lessons = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["lessons"] for b in BOOKS)
     css = (TPL / "style.css").read_text(encoding="utf-8") + EXTRA_CSS
     ms = math_stats()
+    es = en_stats()
     tools = math_instruments()
     tool_cards = "\n".join(tool_card(t) for t in tools)
 
@@ -223,8 +243,8 @@ body {{ background: #faf8f5; }}
          全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>2</b><span>科目</span></div>
-      <div class="stat"><b>24</b><span>册</span></div>
+      <div class="stat"><b>3</b><span>科目</span></div>
+      <div class="stat"><b>{len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME)}</b><span>册</span></div>
       <div class="stat"><b>{total_points + ms['points']}</b><span>知识点</span></div>
     </div>
     <div id="wb-slot" class="wb-slot"></div>
@@ -252,6 +272,17 @@ body {{ background: #faf8f5; }}
       </div>
       <div class="flag">12 册单元目标全部写完，每单元都能玩「想一想」和「算一算」，其中 {len(tools)} 处还能动手</div>
     </a>
+    <a class="book" href="en/index.html">
+      <h2>英语 <em>8 册</em></h2>
+      <div class="meta">一册一页：课文句子 · 单元词表 · 练一练</div>
+      <div class="nums">
+        <span><b>{es['books']}</b>册已做</span>
+        <span><b>{es['units']}</b>单元</span>
+        <span><b>{es['sentences']}</b>句话</span>
+        <span><b>{es['words']}</b>个词</span>
+      </div>
+      <div class="flag">先打样三年级上册；其余 7 册素材已在 raw_material，按同一套抽取逐册跑</div>
+    </a>
     <a class="book" href="search.html" style="grid-column: 1 / -1">
       <h2>搜一搜 <em>24 册一起找</em></h2>
       <div class="meta">生字 · 词语 · 课题 · 单元 · 例题 · 单元目标，一个框找全</div>
@@ -277,14 +308,17 @@ body {{ background: #faf8f5; }}
     book_map = {
         "chn": {k: g + t for k, (g, t) in BOOK_NAME.items()},
         "math": {k: g + t for k, (g, t) in MATH_BOOK_NAME.items()},
+        "en": {k: g + t for k, (g, t) in EN_BOOK_NAME.items()},
     }
     wb_init = """<script>
 (function () {
-  var BOOKS = __BOOKS__, SUBJ = { chn: '语文', math: '数学' };
+  var BOOKS = __BOOKS__, SUBJ = { chn: '语文', math: '数学', en: '英语' };
   function bookName(s, b) { return (SUBJ[s] || s) + ' · ' + ((BOOKS[s] || {})[b] || b); }
   function jumpHref(r) {
     if (r.subject === 'math')
       return 'math/' + r.book + '/index.html?u=' + encodeURIComponent(r.ref || '') + '&tab=drill';
+    if (r.subject === 'en')
+      return 'en/' + r.book + '/index.html?u=' + encodeURIComponent(r.ref || '') + '&tab=quiz';
     return 'chn/' + r.book + '/lesson.html?l=' + encodeURIComponent(r.ref || '') + '&tab=game';
   }
   function open() {
@@ -313,3 +347,4 @@ body {{ background: #faf8f5; }}
 
 if __name__ == "__main__":
     main()
+

@@ -642,8 +642,8 @@ body { background: #faf8f5; }
          全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>2</b><span>科目</span></div>
-      <div class="stat"><b>24</b><span>册</span></div>
+      <div class="stat"><b>3</b><span>科目</span></div>
+      <div class="stat"><b>32</b><span>册</span></div>
       <div class="stat"><b>8547</b><span>知识点</span></div>
     </div>
     <div id="wb-slot" class="wb-slot"></div>
@@ -670,6 +670,17 @@ body { background: #faf8f5; }
         <span><b>532</b>道口算</span>
       </div>
       <div class="flag">12 册单元目标全部写完，每单元都能玩「想一想」和「算一算」，其中 7 处还能动手</div>
+    </a>
+    <a class="book" href="en/index.html">
+      <h2>英语 <em>8 册</em></h2>
+      <div class="meta">一册一页：课文句子 · 单元词表 · 练一练</div>
+      <div class="nums">
+        <span><b>1</b>册已做</span>
+        <span><b>10</b>单元</span>
+        <span><b>226</b>句话</span>
+        <span><b>111</b>个词</span>
+      </div>
+      <div class="flag">先打样三年级上册；其余 7 册素材已在 raw_material，按同一套抽取逐册跑</div>
     </a>
     <a class="book" href="search.html" style="grid-column: 1 / -1">
       <h2>搜一搜 <em>24 册一起找</em></h2>
@@ -1203,11 +1214,13 @@ body { background: #faf8f5; }
 </script>
 <script>
 (function () {
-  var BOOKS = {"chn": {"chn-g1a": "一年级上册", "chn-g1b": "一年级下册", "chn-g2a": "二年级上册", "chn-g2b": "二年级下册", "chn-g3a": "三年级上册", "chn-g3b": "三年级下册", "chn-g4a": "四年级上册", "chn-g4b": "四年级下册", "chn-g5a": "五年级上册", "chn-g5b": "五年级下册", "chn-g6a": "六年级上册", "chn-g6b": "六年级下册"}, "math": {"math-g1a": "一年级上册", "math-g1b": "一年级下册", "math-g2a": "二年级上册", "math-g2b": "二年级下册", "math-g3a": "三年级上册", "math-g3b": "三年级下册", "math-g4a": "四年级上册", "math-g4b": "四年级下册", "math-g5a": "五年级上册", "math-g5b": "五年级下册", "math-g6a": "六年级上册", "math-g6b": "六年级下册"}}, SUBJ = { chn: '语文', math: '数学' };
+  var BOOKS = {"chn": {"chn-g1a": "一年级上册", "chn-g1b": "一年级下册", "chn-g2a": "二年级上册", "chn-g2b": "二年级下册", "chn-g3a": "三年级上册", "chn-g3b": "三年级下册", "chn-g4a": "四年级上册", "chn-g4b": "四年级下册", "chn-g5a": "五年级上册", "chn-g5b": "五年级下册", "chn-g6a": "六年级上册", "chn-g6b": "六年级下册"}, "math": {"math-g1a": "一年级上册", "math-g1b": "一年级下册", "math-g2a": "二年级上册", "math-g2b": "二年级下册", "math-g3a": "三年级上册", "math-g3b": "三年级下册", "math-g4a": "四年级上册", "math-g4b": "四年级下册", "math-g5a": "五年级上册", "math-g5b": "五年级下册", "math-g6a": "六年级上册", "math-g6b": "六年级下册"}, "en": {"en-g3a": "三年级上册", "en-g3b": "三年级下册", "en-g4a": "四年级上册", "en-g4b": "四年级下册", "en-g5a": "五年级上册", "en-g5b": "五年级下册", "en-g6a": "六年级上册", "en-g6b": "六年级下册"}}, SUBJ = { chn: '语文', math: '数学', en: '英语' };
   function bookName(s, b) { return (SUBJ[s] || s) + ' · ' + ((BOOKS[s] || {})[b] || b); }
   function jumpHref(r) {
     if (r.subject === 'math')
       return 'math/' + r.book + '/index.html?u=' + encodeURIComponent(r.ref || '') + '&tab=drill';
+    if (r.subject === 'en')
+      return 'en/' + r.book + '/index.html?u=' + encodeURIComponent(r.ref || '') + '&tab=quiz';
     return 'chn/' + r.book + '/lesson.html?l=' + encodeURIComponent(r.ref || '') + '&tab=game';
   }
   function open() {

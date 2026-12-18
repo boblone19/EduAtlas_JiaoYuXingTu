@@ -1,0 +1,150 @@
+# -*- coding: utf-8 -*-
+"""把英语单册数据打包成一个双击就能打开的网页（数据内联，离线可用）。
+
+产出 output/web/en/<book>/index.html
+数据源      data/derived/en/<book>/{meta.json, units.json, units/*.json}
+共用模块    web/templates/wrongbook.js（与语文数学共用同一个错题本）
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DERIVED = ROOT / "data" / "derived" / "en"
+TPL = ROOT / "web" / "templates"
+OUT = ROOT / "output" / "web" / "en"
+
+PREFIX = {"en-g3a": "三年级上册"}
+
+ALL_BOOKS = [
+    ("en-g3a", "三年级", "上册"), ("en-g3b", "三年级", "下册"),
+    ("en-g4a", "四年级", "上册"), ("en-g4b", "四年级", "下册"),
+    ("en-g5a", "五年级", "上册"), ("en-g5b", "五年级", "下册"),
+    ("en-g6a", "六年级", "上册"), ("en-g6b", "六年级", "下册"),
+]
+
+
+def read_json(p: Path) -> dict:
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def build(book: str) -> None:
+    src = DERIVED / book
+    meta = read_json(src / "meta.json")
+    units = read_json(src / "units.json")["units"]
+
+    full = []
+    for u in units:
+        d = read_json(src / "units" / f"{u['unit_id']}.json")
+        full.append({
+            "unit_id": d["unit_id"], "no": d["no"], "name": d["name"], "theme": d.get("theme", ""),
+            "pages": d["pages"], "objectives": d["objectives"],
+            "sentences": d["sentences"], "words": d["words"],
+        })
+
+    payload = {
+        "book_id": book,
+        "title": meta["title"],
+        "units": full,
+        "stats": {"sentences": meta["sentences"], "words": meta["words"]},
+    }
+
+    stage = PREFIX.get(book, "")
+    html = (TPL / "en.html").read_text(encoding="utf-8")
+    html = html.replace("{{TITLE}}", f"英语 {stage} · 课本学习页")
+    html = html.replace("{{H1}}", f"英语 {stage}")
+    html = html.replace("{{SUB}}", "按单元看课文句子和词表；练一练是把本单元的词打乱认一遍。")
+    html = html.replace("{{FOOTER}}",
+        "句子和词表都从教材 PDF 的文本层抽出来的（英语这套是矢量排的，不用识图）："
+        "句子按书上顺序排、标印刷页码；词表取书末 Vocabulary，按单元分组。"
+        "角色名在书上与图排在一起，没有硬配成对话，免得编出一份假的。"
+        "错题本存在本机浏览器里，不上传。")
+    html = html.replace("{{WRONGBOOK}}", (TPL / "wrongbook.js").read_text(encoding="utf-8"))
+    html = html.replace("{{DATA}}", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+
+    out = OUT / book
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(html, encoding="utf-8")
+    size = (out / "index.html").stat().st_size / 1024
+    print(f"{book}: {len(full)} 单元 · {meta['sentences']} 句 · {meta['words']} 词 → {size:.0f} KB")
+
+
+def build_shelf() -> None:
+    """英语书架：做完的册能点进去，没做的册子照实写「素材已有，还没做」。"""
+    done = {}
+    for bid, g, t in ALL_BOOKS:
+        m = DERIVED / bid / "meta.json"
+        if m.exists():
+            d = read_json(m)
+            done[bid] = {"units": d["units"], "sentences": d["sentences"], "words": d["words"]}
+    cards = []
+    for bid, g, t in ALL_BOOKS:
+        name = f"{g}{t}"
+        if bid in done:
+            d = done[bid]
+            cards.append(
+                f'<a class="bcard" href="{bid}/index.html"><h3>英语 {name}</h3>'
+                f'<div class="rows"><span><b>{d["units"]}</b> 单元</span>'
+                f'<span><b>{d["sentences"]}</b> 句话</span>'
+                f'<span><b>{d["words"]}</b> 个词</span></div>'
+                f'<div class="tag">课文 · 单词 · 练一练</div></a>')
+        else:
+            cards.append(
+                f'<div class="bcard off"><h3>英语 {name}</h3>'
+                f'<div class="rows"><span>素材已有，还没做</span></div>'
+                f'<div class="tag">抽取脚本按 8 册写，一册能跑通就能批量</div></div>')
+    html = f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英语 · 课本学习页</title>
+<style>
+  :root{{--ink:#1f2937;--dim:#6b7280;--line:#e5e7eb;--brand:#2563eb;--bg:#f7f8fa}}
+  *{{box-sizing:border-box}}
+  body{{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}}
+  header{{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;padding:26px 16px 22px}}
+  .wrap{{max-width:1000px;margin:0 auto}}
+  header h1{{margin:0 0 6px;font-size:24px}}
+  header p{{margin:0;color:#dbeafe;font-size:13px}}
+  main{{max-width:1000px;margin:20px auto 48px;padding:0 16px}}
+  .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}}
+  .bcard{{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;
+         padding:16px 18px;text-decoration:none;color:inherit}}
+  .bcard:hover{{border-color:#93c5fd;box-shadow:0 4px 14px rgba(37,99,235,.08)}}
+  .bcard h3{{margin:0 0 8px;font-size:17px}}
+  .rows{{display:flex;gap:12px;color:var(--dim);font-size:13px;flex-wrap:wrap}}
+  .rows b{{color:var(--brand);font-size:16px;margin-right:1px}}
+  .tag{{margin-top:8px;font-size:12px;color:var(--dim)}}
+  .off{{opacity:.62}}
+  .off:hover{{border-color:var(--line);box-shadow:none}}
+  footer{{max-width:1000px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}}
+</style></head>
+<body>
+<header><div class="wrap">
+  <h1>英语 · 课本学习页</h1>
+  <p>按单元看课文句子和词表；练一练是把本单元的词打乱认一遍。和语文数学一样：双击就能开，不联网。</p>
+</div></header>
+<main><div class="grid">
+{chr(10).join(cards)}
+</div></main>
+<footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。目前做完 1 册，
+其余 7 册素材已在 raw_material/english，抽取脚本按 8 册写，逐册跑即可。</footer>
+</body></html>
+"""
+    out = OUT / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+    print(f"英语书架 → {out}  {(out.stat().st_size / 1024):.0f} KB · 已完成 {len(done)} 册")
+
+
+def main() -> None:
+    books = sys.argv[1:] or sorted(p.name for p in DERIVED.iterdir() if p.is_dir())
+    for b in books:
+        build(b)
+    build_shelf()
+
+
+if __name__ == "__main__":
+    main()
