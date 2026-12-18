@@ -243,7 +243,7 @@ def main() -> None:
     </a>
     <a class="book" href="today.html" style="grid-column: 1 / -1">
       <h2>今天练 <em>10 道</em></h2>
-      <div class="meta">语文 · 数学 · 英语混着出，一轮 10 道；答错的自动进错题本</div>
+      <div class="meta">语文 · 数学 · 英语混着出，一轮 10 道；答错的进错题本，下一轮先考错过的</div>
       <div class="nums">
         <span><b>1</b>屏做完</span>
         <span><b>3</b>科混合</span>

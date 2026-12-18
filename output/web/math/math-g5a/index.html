@@ -535,6 +535,16 @@ button { font-family: inherit; }
 
   function count(filter) { return list(filter).length; }
 
+  /* 按单条删：答对了就把这道从错题本里拿掉，错题本才会缩，不是只增 */
+  function remove(rec) {
+    if (!rec || !rec.prompt) return false;
+    var all = readAll(), k = keyOf(rec);
+    if (!all[k]) return false;
+    delete all[k];
+    writeAll(all);
+    return true;
+  }
+
   function clear(filter) {
     if (!filter || !Object.keys(filter).length) { writeAll({}); return; }
     var all = readAll();
@@ -932,7 +942,7 @@ button { font-family: inherit; }
   }
 
   window.WrongBook = {
-    add: add, list: list, count: count, clear: clear,
+    add: add, list: list, count: count, clear: clear, remove: remove,
     openPanel: openPanel, openAll: openAll, badge: badgeHost,
     replay: replay, defaultOptions: defaultOptions, available: available
   };

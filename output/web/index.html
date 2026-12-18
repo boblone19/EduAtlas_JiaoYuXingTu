@@ -678,7 +678,7 @@ svg.map .edge { fill: none; stroke-width: 2; opacity: 0.55; }
     </a>
     <a class="book" href="today.html" style="grid-column: 1 / -1">
       <h2>今天练 <em>10 道</em></h2>
-      <div class="meta">语文 · 数学 · 英语混着出，一轮 10 道；答错的自动进错题本</div>
+      <div class="meta">语文 · 数学 · 英语混着出，一轮 10 道；答错的进错题本，下一轮先考错过的</div>
       <div class="nums">
         <span><b>1</b>屏做完</span>
         <span><b>3</b>科混合</span>
@@ -773,6 +773,16 @@ svg.map .edge { fill: none; stroke-width: 2; opacity: 0.55; }
   }
 
   function count(filter) { return list(filter).length; }
+
+  /* 按单条删：答对了就把这道从错题本里拿掉，错题本才会缩，不是只增 */
+  function remove(rec) {
+    if (!rec || !rec.prompt) return false;
+    var all = readAll(), k = keyOf(rec);
+    if (!all[k]) return false;
+    delete all[k];
+    writeAll(all);
+    return true;
+  }
 
   function clear(filter) {
     if (!filter || !Object.keys(filter).length) { writeAll({}); return; }
@@ -1171,7 +1181,7 @@ svg.map .edge { fill: none; stroke-width: 2; opacity: 0.55; }
   }
 
   window.WrongBook = {
-    add: add, list: list, count: count, clear: clear,
+    add: add, list: list, count: count, clear: clear, remove: remove,
     openPanel: openPanel, openAll: openAll, badge: badgeHost,
     replay: replay, defaultOptions: defaultOptions, available: available
   };
