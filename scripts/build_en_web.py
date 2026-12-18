@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -38,18 +39,112 @@ def read_json(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+# ---- 句子填空 ---------------------------------------------------------------
+# 只挖词表里的单词（不含短语），句子被挖词后给中文意思，语义就锁死了：
+# 「I'd like a ______ .（三明治）」只有 sandwich 一个答案。
+# 不给中文的话「I like ___ days.」填 sunny / rainy / windy 都通，孩子选对了反而判错。
+TOKEN = re.compile(r"[A-Za-z][A-Za-z'’\-]*")
+FUNC = set("""the a an is am are it its this that these those my your his her our their
+and or to of for in on at with like not no yes do does be i you he she we they them""".split())
+
+
+def norm_forms(w: str) -> set[str]:
+    w = w.lower().strip().strip(".,!?;:\"'’“”")
+    out = {w}
+    if w.endswith("ies") and len(w) > 4:
+        out.add(w[:-3] + "y")
+    if w.endswith("es") and len(w) > 3:
+        out.add(w[:-2])
+    if w.endswith("s") and len(w) > 2:
+        out.add(w[:-1])
+    if w.endswith("ing") and len(w) > 5:          # borrowing → borrow
+        out.add(w[:-3])
+        out.add(w[:-3] + "e")
+    if w.endswith("ed") and len(w) > 4:           # used → use
+        out.add(w[:-2])
+        out.add(w[:-1])
+    return out
+
+
+def make_cloze(unit: dict, pool: list[dict], limit: int = 10) -> list[dict]:
+    forms: dict[str, dict] = {}
+    words = [w for w in unit["words"] if w.get("zh")]
+    for w in words:
+        head = w["w"].strip()
+        if not head or " " in head:          # 短语（pencil case / how many）不挖
+            continue
+        for f in norm_forms(head):
+            forms.setdefault(f, w)
+
+    out, used = [], set()
+    for s in unit["sentences"]:
+        if len(out) >= limit:
+            break
+        if re.search(r"[\u3000\t]| {2,}", s["t"]):   # 表格填空抽出来的句子，挖空后只剩一串空白
+            continue
+        for m in TOKEN.finditer(s["t"]):
+            tok = m.group(0)
+            if tok.lower() in FUNC:
+                continue
+            hit = None
+            for f in norm_forms(tok):
+                if f in forms and f not in FUNC:
+                    hit = forms[f]
+                    break
+            if not hit or hit["w"].lower() in used:
+                continue
+            # 干扰项：先本单元、再全册（中文已经锁死答案，跨单元不会变成多解），首字母不同优先。
+            # 必须排除句子里已经出现的词 —— 否则「We have ______, maths and PE.」的选项里
+            # 摆着 maths 和 PE，孩子会以为该挑「没出现过的那个」，等于误导。
+            present = {t.lower() for t in TOKEN.findall(s["t"])}
+            cand = [w for w in words + pool if w.get("zh") and w["w"].lower() != hit["w"].lower()
+                    and w["zh"] != hit["zh"] and w["w"].lower() not in FUNC
+                    and not (norm_forms(w["w"]) & present)]
+            seen, others = set(), []
+            for w in cand:
+                if w["w"][:1].lower() != hit["w"][:1].lower() and w["w"].lower() not in seen:
+                    seen.add(w["w"].lower())
+                    others.append(w["w"])
+                if len(others) >= 3:
+                    break
+            for w in cand:
+                if len(others) >= 3:
+                    break
+                if w["w"].lower() not in seen:
+                    seen.add(w["w"].lower())
+                    others.append(w["w"])
+            if len(others) < 3:
+                continue
+            out.append({
+                "q": s["t"][:m.start()] + "______" + s["t"][m.end():],
+                "a": hit["w"],
+                "zh": hit["zh"],
+                "o": others[:3],
+                "p": s["p"],
+            })
+            used.add(hit["w"].lower())
+            break                              # 一句只出一题
+    return out
+
+
 def build(book: str) -> None:
     src = DERIVED / book
     meta = read_json(src / "meta.json")
     units = read_json(src / "units.json")["units"]
 
     full = []
-    for u in units:
-        d = read_json(src / "units" / f"{u['unit_id']}.json")
+    n_cloze = 0
+    data = [read_json(src / "units" / f"{u['unit_id']}.json") for u in units]
+    pool: list[dict] = []
+    for d in data:
+        pool += [w for w in d["words"] if w.get("zh")]
+    for d in data:
+        cz = make_cloze(d, pool)
+        n_cloze += len(cz)
         full.append({
             "unit_id": d["unit_id"], "no": d["no"], "name": d["name"], "theme": d.get("theme", ""),
             "pages": d["pages"], "objectives": d["objectives"],
-            "sentences": d["sentences"], "words": d["words"],
+            "sentences": d["sentences"], "words": d["words"], "cloze": cz,
         })
 
     payload = {
@@ -63,7 +158,8 @@ def build(book: str) -> None:
     html = (TPL / "en.html").read_text(encoding="utf-8")
     html = html.replace("{{TITLE}}", f"英语 {stage} · 课本学习页")
     html = html.replace("{{H1}}", f"英语 {stage}")
-    html = html.replace("{{SUB}}", "按单元看课文句子和词表；练一练是把本单元的词打乱认一遍。")
+    html = html.replace("{{SUB}}", "按单元看课文句子和词表；练一练分「认词」和「填空」两种，"
+                                   "认词是看中文挑英文，填空是从课文句子里挖掉一个词。")
     html = html.replace("{{FOOTER}}",
         "句子和词表都从教材 PDF 的文本层抽出来的（英语这套是矢量排的，不用识图）："
         "句子按书上顺序排、标印刷页码；词表取书末 Vocabulary，按单元分组。"
@@ -76,7 +172,7 @@ def build(book: str) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")
     size = (out / "index.html").stat().st_size / 1024
-    print(f"{book}: {len(full)} 单元 · {meta['sentences']} 句 · {meta['words']} 词 → {size:.0f} KB")
+    print(f"{book}: {len(full)} 单元 · {meta['sentences']} 句 · {meta['words']} 词 · {n_cloze} 道填空 → {size:.0f} KB")
 
 
 def build_shelf() -> None:

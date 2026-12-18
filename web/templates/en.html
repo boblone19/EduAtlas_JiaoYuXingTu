@@ -28,6 +28,13 @@
   .panel h2{margin:0 0 4px;font-size:20px}
   .panel .sub{color:var(--dim);font-size:13px;margin-bottom:14px}
   .tabs{display:inline-flex;background:#f3f4f6;border-radius:999px;padding:3px;margin-bottom:14px}
+.subtabs{display:inline-flex;gap:6px;margin:2px 0 10px}
+.subtabs button{font:inherit;font-size:13px;padding:5px 14px;border-radius:999px;border:1px solid #dbe3ef;
+  background:#fff;color:var(--dim);cursor:pointer}
+.subtabs button.on{background:#eef4ff;border-color:#bcd0f7;color:#2563eb;font-weight:600}
+.quiz .line{font-size:19px;line-height:1.9;margin:10px 0 6px}
+.quiz .blank{display:inline-block;min-width:88px;border-bottom:2px solid #93afff;margin:0 3px;text-align:center;
+  color:#2563eb;font-weight:600}
   .tabs button{border:0;background:none;font:inherit;padding:6px 16px;border-radius:999px;cursor:pointer;color:var(--dim)}
   .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
   ul.goals{margin:0 0 14px;padding-left:18px;color:#374151}
@@ -89,6 +96,7 @@ var chips = document.getElementById('chips');
 });
 
 var VIEW = 'text';
+var QT = 'word';          // 练一练的题型：认词 / 填空
 var cur = DATA.units[0];
 
 function drawUnits(){
@@ -129,7 +137,16 @@ function drawPanel(){
   p.appendChild(body);
   if(VIEW === 'text') drawText(body);
   else if(VIEW === 'words') drawWords(body);
-  else drawQuiz(body);
+  else {
+    var sub = el('div','subtabs');
+    [['word','认词'], ['cloze','填空']].forEach(function(t){
+      var b = el('button', QT === t[0] ? 'on' : '', t[1]);
+      b.onclick = function(){ QT = t[0]; drawPanel(); };
+      sub.appendChild(b);
+    });
+    body.appendChild(sub);
+    if(QT === 'cloze') drawCloze(body); else drawQuiz(body);
+  }
 }
 
 function drawText(box){
@@ -249,6 +266,81 @@ function drawQuiz(box){
   start();
 }
 
+/* 填空：从课文句子里挖掉一个词，括号给中文。中文锁住语义，所以四个选项里只有一个是对的——
+   不给中文的话「I like ___ days.」填 sunny / rainy / windy 都通，孩子选对了反而判错。 */
+function drawCloze(box){
+  var items = cur.cloze || [];
+  var wrap = el('div','quiz');
+  box.appendChild(wrap);
+  if(items.length < 2){
+    wrap.appendChild(el('div','empty','这一单元能挖空的句子不够（词表里的词得真的出现在课文句子里），先做认词。'));
+    return;
+  }
+
+  function start(){
+    wrap.innerHTML = '';
+    var list = shuffle(items.slice()).slice(0, 8);
+    var i = 0, right = 0;
+    var bar = el('div','bar');
+    var lineEl = el('div','line');
+    var hint = el('div','hint','把括号里中文对应的英文填进空里。能挖几道取决于词表里的词有没有出现在课文句子里，有的单元只有三四道。');
+    var opts = el('div','opts');
+    var tag = el('div','tagline');
+    wrap.appendChild(el('div','bar','本单元 ' + items.length + ' 道填空 · 本轮 ' + list.length + ' 题'));
+    wrap.appendChild(bar); wrap.appendChild(lineEl); wrap.appendChild(hint);
+    wrap.appendChild(opts); wrap.appendChild(tag);
+
+    function fill(text, cls){
+      var sp = lineEl.querySelector('.blank');
+      if(sp){ sp.textContent = text; if(cls) sp.className = 'blank ' + cls; }
+    }
+
+    function step(){
+      if(i >= list.length){ drawDone(); return; }
+      var it = list[i], ans = it.a;
+      bar.textContent = '第 ' + (i + 1) + ' / ' + list.length + ' 题';
+      lineEl.innerHTML = '';
+      var parts = it.q.split('______');
+      lineEl.appendChild(document.createTextNode(parts[0] || ''));
+      lineEl.appendChild(el('span','blank','______'));
+      if(parts[1]) lineEl.appendChild(document.createTextNode(parts[1]));
+      var tip = el('span', null, '（' + it.zh + '）');
+      tip.style.color = '#6b7280';
+      lineEl.appendChild(tip);
+      opts.innerHTML = ''; tag.innerHTML = '';
+      shuffle([ans].concat(it.o)).forEach(function(v){
+        var b = el('button','opt', v);
+        b.onclick = function(){
+          opts.querySelectorAll('.opt').forEach(function(x){ x.disabled = true; });
+          if(v === ans){ b.classList.add('ok'); fill(ans); right++; }
+          else {
+            b.classList.add('bad');
+            fill(v);
+            opts.querySelectorAll('.opt').forEach(function(x){ if(x.textContent === ans) x.classList.add('ok'); });
+            tag.textContent = '这句在教材 p' + it.p + '，答案是 ' + ans + '。';
+            noteWrongCloze(it, v, ans);
+          }
+          i++;
+          setTimeout(step, v === ans ? 650 : 1700);
+        };
+        opts.appendChild(b);
+      });
+    }
+
+    function drawDone(){
+      lineEl.textContent = '做完啦';
+      hint.textContent = ''; opts.innerHTML = ''; bar.textContent = ''; tag.innerHTML = '';
+      tag.appendChild(el('b', null, '答对 ' + right + ' / ' + list.length));
+      var again = el('button','opt','再来一轮');
+      again.style.maxWidth = '160px';
+      again.onclick = start;
+      wrap.appendChild(again);
+    }
+    step();
+  }
+  start();
+}
+
 /* 错题：走共用的错题本，选项一起存下来，门户那边重练也能用 */
 function noteWrong(it, mine, ans){
   if(!window.WrongBook) return;
@@ -256,6 +348,16 @@ function noteWrong(it, mine, ans){
     subject: 'en', book: DATA.book_id, ref: cur.unit_id, kind: 'word',
     prompt: it.zh, answer: ans, mine: mine, page: cur.pages.printed_start,
     opts: distractors(it, 3)
+  });
+  if(badge) badge.paint();
+}
+
+function noteWrongCloze(it, mine, ans){
+  if(!window.WrongBook) return;
+  WrongBook.add({
+    subject: 'en', book: DATA.book_id, ref: cur.unit_id, kind: 'cloze',
+    prompt: it.q, answer: ans, mine: mine, page: it.p,
+    opts: it.o
   });
   if(badge) badge.paint();
 }
@@ -268,8 +370,8 @@ function mountBadge(){
     onClick: function(){
       WrongBook.openPanel({
         subject:'en', book:DATA.book_id,
-        title:'单词错题 · ' + (DATA.title || ''),
-        ask:'这个词的英文是？',
+        title:'英语错题 · ' + (DATA.title || ''),
+        ask:'选正确的英文',
         makeOptions:function(it){ return it.opts ? shuffle(it.opts.concat([it.answer])) : [it.answer]; },
         jumpHref:function(r){ return 'index.html?u=' + encodeURIComponent(r.ref) + '&tab=quiz'; }
       });
@@ -285,7 +387,8 @@ mountBadge();
 (function(){
   var q = new URLSearchParams(location.search);
   var u = q.get('u'), t = q.get('tab');
-  if(t) VIEW = t;
+  if(t === 'cloze'){ VIEW = 'quiz'; QT = 'cloze'; }
+  else if(t) VIEW = t;
   if(u){
     var hit = DATA.units.filter(function(x){ return x.unit_id === u; })[0];
     if(hit) cur = hit;
