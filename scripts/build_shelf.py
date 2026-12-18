@@ -256,14 +256,14 @@ def main() -> None:
     </a>
     <a class="book" href="en/index.html">
       <h2>英语 <em>8 册</em></h2>
-      <div class="meta">一册一页：课文句子 · 单元词表 · 练一练</div>
+      <div class="meta">一册一页：课文句子 · 单元词表 · 练一练（五下、六下无中文词表）</div>
       <div class="nums">
         <span><b>{es['books']}</b>册已做</span>
         <span><b>{es['units']}</b>单元</span>
         <span><b>{es['sentences']}</b>句话</span>
         <span><b>{es['words']}</b>个词</span>
       </div>
-      <div class="flag">{es['books']} 册全通；五下、六下书末词表没有中文，只做课文和排序</div>
+      <div class="flag">{es['books']} 册全通；另有一页「1–2 年级怎么起步」，给家长排每天听什么、说什么</div>
     </a>
     <a class="book" href="today.html" style="grid-column: 1 / -1">
       <h2>今天练 <em>10 道</em></h2>

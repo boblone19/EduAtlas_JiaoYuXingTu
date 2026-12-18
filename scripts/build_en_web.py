@@ -212,6 +212,20 @@ def build(book: str) -> None:
           f"{n_cloze} 道填空 · {n_order} 句可排 → {size:.0f} KB")
 
 
+def build_prep() -> None:
+    """1–2 年级家长指南：这一页不是教材内容，是「今天放什么、说什么」的安排表。
+
+    内容写在 web/templates/prep.html 里（纯静态、不用数据），这里只把 tokens.css 灌进去，
+    保证它和英语 8 册用同一套纸色底子和同一个科目主色。
+    """
+    tokens = (TPL / "tokens.css").read_text(encoding="utf-8")
+    html = (TPL / "prep.html").read_text(encoding="utf-8").replace("{{TOKENS}}", tokens)
+    out = OUT / "prep.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+    print(f"1–2 年级家长指南 → {out}  {(out.stat().st_size / 1024):.0f} KB")
+
+
 def build_shelf() -> None:
     """英语书架：做完的册能点进去，没做的册子照实写「素材已有，还没做」。"""
     done = {}
@@ -271,11 +285,16 @@ def build_shelf() -> None:
   .off{{opacity:.62}}
   .off:hover{{border-color:var(--line);box-shadow:none}}
   footer{{max-width:1000px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:12px;line-height:1.9}}
+  .entry{{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:999px;
+          background:var(--card);border:1.5px solid var(--brand-line);color:var(--brand);
+          text-decoration:none;font-size:13.5px;box-shadow:var(--shadow)}}
+  .entry:hover{{border-color:var(--brand)}}
 </style></head>
 <body class="subj-en">
 <header><div class="wrap">
   <h1>英语 <em>8 册</em></h1>
   <p>8 册都能点开：教材的句子和词表都是抽出来的，双击就开，不联网。五下、六下书末词表没有中文，只做排序题。</p>
+  <a class="entry" href="prep.html">1–2 年级还没有课文：每天 20 分钟怎么起步 →</a>
 </div></header>
 <main><div class="grid">
 {chr(10).join(cards)}
@@ -291,10 +310,16 @@ def build_shelf() -> None:
 
 
 def main() -> None:
-    books = sys.argv[1:] or sorted(p.name for p in DERIVED.iterdir() if p.is_dir())
+    args = sys.argv[1:]
+    if args and args[0] == "--prep":      # 只重建书架和预备页，不动 8 册
+        build_prep()
+        build_shelf()
+        return
+    books = args or sorted(p.name for p in DERIVED.iterdir() if p.is_dir())
     for b in books:
         build(b)
     build_shelf()
+    build_prep()
 
 
 if __name__ == "__main__":
