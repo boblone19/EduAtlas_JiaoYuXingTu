@@ -58,27 +58,29 @@
   <div class="hint" style="padding-top:14px">
     <a href="index.html" style="color:#9a9188">← 全部科目</a> ·
     <a href="chn/index.html" style="color:#9a9188">语文 12 册</a> ·
-    <a href="math/index.html" style="color:#9a9188">数学 12 册</a>
+    <a href="math/index.html" style="color:#9a9188">数学 12 册</a> ·
+    <a href="en/index.html" style="color:#9a9188">英语 6 册</a>
   </div>
 
   <div class="hero">
-    <h1>搜一搜 <span>24 册一起找</span></h1>
-    <p>搜生字、词语、课题、单元名、例题、单元目标。找到就能点进去，直达那一课或那个单元。</p>
+    <h1>搜一搜 <span>30 册一起找</span></h1>
+    <p>搜生字、词语、课题、单元名、例题、单元目标，也搜英语的单词和课文句子。找到就能点进去，直达那一课或那个单元。</p>
   </div>
 
   <div class="sbox">
-    <input id="q" type="search" placeholder="试试：分数　青　毫米　长方体的体积　可能性" autocomplete="off">
+    <input id="q" type="search" placeholder="试试：分数　青　毫米　可能性　mooncake　How are you" autocomplete="off">
     <button id="go">搜一搜</button>
   </div>
   <div class="hint" id="hint">
-    也可以直接点：<b>分数</b> · <b>毫米</b> · <b>可能性</b> · <b>观察物体</b> · <b>青</b>
+    也可以直接点：<b>分数</b> · <b>毫米</b> · <b>可能性</b> · <b>青</b> · <b>mooncake</b>
   </div>
 
   <div class="sum" id="sum"></div>
   <div id="out"></div>
 
   <footer class="foot" style="margin-top:44px">
-    <div>索引来自 24 册教材抽取结果：语文 12 册的生字、词语、课题，数学 12 册的单元、课时、例题、目标。</div>
+    <div>索引来自 30 册教材抽取结果：语文 12 册的生字、词语、课题，数学 12 册的单元、课时、例题、目标，
+      英语 6 册的单元、单词、课文句子（英语搜英文，两个字母以内不搜）。</div>
     <div>本页是静态文件，不联网、不记录搜索词。</div>
   </footer>
 </div>
@@ -100,7 +102,10 @@
     "math-g3a": "数学 三年级上册", "math-g3b": "数学 三年级下册",
     "math-g4a": "数学 四年级上册", "math-g4b": "数学 四年级下册",
     "math-g5a": "数学 五年级上册", "math-g5b": "数学 五年级下册",
-    "math-g6a": "数学 六年级上册", "math-g6b": "数学 六年级下册"
+    "math-g6a": "数学 六年级上册", "math-g6b": "数学 六年级下册",
+  "en-g3a": "英语 三年级上册", "en-g3b": "英语 三年级下册",
+  "en-g4a": "英语 四年级上册", "en-g4b": "英语 四年级下册",
+  "en-g5a": "英语 五年级上册", "en-g6a": "英语 六年级上册"
   };
 
   // 建一次扁平索引：每条带 hay（搜索串）与原文分段，用于打分和摘录
@@ -119,6 +124,15 @@
       title: r.n, where: BOOK[r.b] || r.b,
       page: r.p ? "p" + r.p[0] + "–" + r.p[1] : "",
       fields: [["n", r.n], ["s", r.s || ""], ["e", r.e || ""], ["g", r.g || ""]]
+    });
+  });
+  (IDX.en || []).forEach(function (r) {
+    var base = "en/" + r.b + "/index.html?u=" + encodeURIComponent(r.u) + "&tab=";
+    ROWS.push({
+      kind: "en", book: r.b, href: base + "text", wordsHref: base + "words",
+      title: r.n, where: BOOK[r.b] || r.b,
+      page: r.p ? "p" + r.p[0] + "–" + r.p[1] : "",
+      fields: [["n", r.n], ["k", r.th || ""], ["w", r.w || ""], ["s", r.s || ""]]
     });
   });
   ROWS.forEach(function (r) {
@@ -150,7 +164,16 @@
       "</mark>" + esc(text.slice(i + q.length, b)) + tail;
   }
 
+  // 英语里一个字母、一个 the 会命中几乎每个单元，那不算搜索结果
+  var EN_STOP = { the:1, and:1, you:1, are:1, for:1, but:1, not:1, all:1, can:1, get:1,
+                  has:1, have:1, was:1, were:1, this:1, that:1, what:1, your:1, his:1, her:1,
+                  its:1, they:1, them:1, with:1, from:1, she:1, him:1, how:1, who:1, why:1 };
+  function enSkip(q) {
+    return q.length < 3 || EN_STOP[q] === 1;
+  }
+
   function score(row, q) {
+    if (row.kind === "en" && enSkip(q)) return 0;
     var s = 0;
     row.fields.forEach(function (f) {
       var v = (f[1] || "").toLowerCase();
@@ -166,7 +189,7 @@
 
   function bestSnippet(row, q) {
     // 先找「内容字段」里的命中（比标题更有信息量），标题命中放在最后
-    var order = ["k", "s", "w", "g", "e", "u", "t", "n"];
+    var order = ["w", "k", "s", "g", "e", "u", "t", "n"];
     for (var i = 0; i < order.length; i++) {
       var f = row.fields.filter(function (x) { return x[0] === order[i]; })[0];
       if (f && f[1] && f[1].toLowerCase().indexOf(q) >= 0) return snippet(f[1], q);
@@ -206,7 +229,7 @@
     hits = hits.slice(0, 80);
     sum.textContent = "找到 " + total + " 条" + (total > 80 ? "，先显示前 80 条" : "") + "（按相关度排）";
 
-    [["chn", "语文", "#f2a03d"], ["math", "数学", "#5b8def"]].forEach(function (g) {
+    [["chn", "语文", "#f2a03d"], ["math", "数学", "#5b8def"], ["en", "英语", "#7c5cff"]].forEach(function (g) {
       var rows = hits.filter(function (x) { return x.r.kind === g[0]; });
       if (!rows.length) return;
       var sec = document.createElement("section");
@@ -220,6 +243,10 @@
         var a = document.createElement("a");
         a.className = "hit";
         a.href = x.r.href;
+        if (x.r.kind === "en") {
+      // 搜的是词（不带空格的短串）就落「单词」页签，搜的是句子就落「课文」
+      if (q.indexOf(" ") < 0 && q.length <= 14) a.href = x.r.wordsHref;
+    }
         var snip = bestSnippet(x.r, q);
         a.innerHTML =
           "<div class='top'><span class='ttl'>" + esc(x.r.title) + "</span>" +
