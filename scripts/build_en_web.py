@@ -20,12 +20,13 @@ OUT = ROOT / "output" / "web" / "en"
 PREFIX = {
     "en-g3a": "三年级上册", "en-g3b": "三年级下册",
     "en-g4a": "四年级上册", "en-g4b": "四年级下册",
-    "en-g5a": "五年级上册", "en-g6a": "六年级上册",
+    "en-g5a": "五年级上册", "en-g5b": "五年级下册",
+    "en-g6a": "六年级上册", "en-g6b": "六年级下册",
 }
 
-# 版式和其余 6 册不一样：没有单元目标页，书末也没有 Vocabulary（只有字母序 Word List，无中文）。
-# 抽不出「课文 / 词表 / 练一练」这三样，照实写在书架上，不硬凑。
-UNSUPPORTED = {"en-g5b", "en-g6b"}
+# 五下、六下没有单元目标页，书末 Word List 只有英文没有中文。
+# 认词和填空都以中文释义为锚，这两册出不了题；改给它们做「排序」——只要英文句子（见 D-054）。
+UNSUPPORTED: set[str] = set()
 
 ALL_BOOKS = [
     ("en-g3a", "三年级", "上册"), ("en-g3b", "三年级", "下册"),
@@ -127,24 +128,49 @@ def make_cloze(unit: dict, pool: list[dict], limit: int = 10) -> list[dict]:
     return out
 
 
+# ---- 句子排序 ---------------------------------------------------------------
+# 把一句拆成词块让孩子拼回去。这条题型**不需要中文**，所以没有中文词表的五下、六下也能用。
+# 词数限 4–12：少于 4 块是「Yes, I am.」这种，没排的价值；多于 12 块孩子扛不住。
+# 4 块留着，是因为低年级的 `Is this your pen?` 正好考疑问句语序——短，但正是难点。
+def make_order(unit: dict, limit: int = 14) -> list[dict]:
+    out = []
+    for s in unit["sentences"]:
+        t = s["t"].strip()
+        if re.search(r"[\u3000\t]| {2,}", t):        # 表格排版抽出来的，词块会带一串空白
+            continue
+        if "..." in t:
+            continue
+        w = t.split(" ")
+        if not (4 <= len(w) <= 12):
+            continue
+        if t.count('"') % 2:                          # 引号不配对，切开后看着像缺了半句
+            continue
+        out.append({"a": t, "w": w, "p": s["p"]})
+        if len(out) >= limit:
+            break
+    return out
+
+
 def build(book: str) -> None:
     src = DERIVED / book
     meta = read_json(src / "meta.json")
     units = read_json(src / "units.json")["units"]
 
     full = []
-    n_cloze = 0
+    n_cloze = n_order = 0
     data = [read_json(src / "units" / f"{u['unit_id']}.json") for u in units]
     pool: list[dict] = []
     for d in data:
         pool += [w for w in d["words"] if w.get("zh")]
     for d in data:
         cz = make_cloze(d, pool)
+        od = make_order(d)
         n_cloze += len(cz)
+        n_order += len(od)
         full.append({
             "unit_id": d["unit_id"], "no": d["no"], "name": d["name"], "theme": d.get("theme", ""),
             "pages": d["pages"], "objectives": d["objectives"],
-            "sentences": d["sentences"], "words": d["words"], "cloze": cz,
+            "sentences": d["sentences"], "words": d["words"], "cloze": cz, "order": od,
         })
 
     payload = {
@@ -155,16 +181,25 @@ def build(book: str) -> None:
     }
 
     stage = PREFIX.get(book, "")
+    has_words = bool(meta.get("words"))
+    if has_words:
+        sub = ("按单元看课文句子和词表；练一练分「认词」「填空」「排序」三种——"
+               "认词是看中文挑英文，填空是从课文句子里挖掉一个词，排序是把打乱的词块拼回原句。")
+        footer = ("句子和词表都从教材 PDF 的文本层抽出来的（英语这套是矢量排的，不用识图）："
+                  "句子按书上顺序排、标印刷页码；词表取书末 Vocabulary，按单元分组。"
+                  "角色名在书上与图排在一起，没有硬配成对话，免得编出一份假的。"
+                  "错题本存在本机浏览器里，不上传；排序题不进错题本（它是拼的不是选的）。")
+    else:
+        sub = ("按单元看课文句子；练一练只有「排序」——这册书末词表只有按字母排的英文，"
+               "没有中文释义，认词和填空都出不了题，排序只要英文句子，所以能用。")
+        footer = ("这册的书末 Word List 只有英文没有中文，所以没有词卡、也没有认词和填空。"
+                  "句子按坐标聚类切的（多栏并排 + 对话框拆行，文本层顺序不是阅读序，见 D-054），"
+                  "可能夹杂四五句练习指令，和另外几册一样。错题本存在本机浏览器里，不上传。")
     html = (TPL / "en.html").read_text(encoding="utf-8")
     html = html.replace("{{TITLE}}", f"英语 {stage} · 课本学习页")
     html = html.replace("{{H1}}", f"英语 {stage}")
-    html = html.replace("{{SUB}}", "按单元看课文句子和词表；练一练分「认词」和「填空」两种，"
-                                   "认词是看中文挑英文，填空是从课文句子里挖掉一个词。")
-    html = html.replace("{{FOOTER}}",
-        "句子和词表都从教材 PDF 的文本层抽出来的（英语这套是矢量排的，不用识图）："
-        "句子按书上顺序排、标印刷页码；词表取书末 Vocabulary，按单元分组。"
-        "角色名在书上与图排在一起，没有硬配成对话，免得编出一份假的。"
-        "错题本存在本机浏览器里，不上传。")
+    html = html.replace("{{SUB}}", sub)
+    html = html.replace("{{FOOTER}}", footer)
     html = html.replace("{{WRONGBOOK}}", (TPL / "wrongbook.js").read_text(encoding="utf-8"))
     html = html.replace("{{DATA}}", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
 
@@ -172,7 +207,8 @@ def build(book: str) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")
     size = (out / "index.html").stat().st_size / 1024
-    print(f"{book}: {len(full)} 单元 · {meta['sentences']} 句 · {meta['words']} 词 · {n_cloze} 道填空 → {size:.0f} KB")
+    print(f"{book}: {len(full)} 单元 · {meta['sentences']} 句 · {meta['words']} 词 · "
+          f"{n_cloze} 道填空 · {n_order} 句可排 → {size:.0f} KB")
 
 
 def build_shelf() -> None:
@@ -188,12 +224,15 @@ def build_shelf() -> None:
         name = f"{g}{t}"
         if bid in done:
             d = done[bid]
+            wordbit = (f'<span><b>{d["words"]}</b> 个词</span>' if d["words"]
+                       else '<span>书末无中文词表</span>')
+            tagline = ('课文 · 单词 · 认词 / 填空 / 排序' if d["words"]
+                       else '课文 · 排序')
             cards.append(
                 f'<a class="bcard" href="{bid}/index.html"><h3>英语 {name}</h3>'
                 f'<div class="rows"><span><b>{d["units"]}</b> 单元</span>'
-                f'<span><b>{d["sentences"]}</b> 句话</span>'
-                f'<span><b>{d["words"]}</b> 个词</span></div>'
-                f'<div class="tag">课文 · 单词 · 练一练</div></a>')
+                f'<span><b>{d["sentences"]}</b> 句话</span>{wordbit}</div>'
+                f'<div class="tag">{tagline}</div></a>')
         elif bid in UNSUPPORTED:
             cards.append(
                 f'<div class="bcard off"><h3>英语 {name}</h3>'
@@ -234,13 +273,13 @@ def build_shelf() -> None:
 <body>
 <header><div class="wrap">
   <h1>英语 · 课本学习页</h1>
-  <p>按单元看课文句子和词表；练一练是把本单元的词打乱认一遍。和语文数学一样：双击就能开，不联网。</p>
+  <p>8 册都能点开：教材的句子和词表都是抽出来的，双击就开，不联网。五下、六下书末词表没有中文，只做排序题。</p>
 </div></header>
 <main><div class="grid">
 {chr(10).join(cards)}
 </div></main>
-<footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。已做完 {len(done)} 册；
-五下、六下两册版式不同（没有单元目标页，书末只有字母序 Word List，没有中文释义），暂未支持。</footer>
+<footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。8 册已全部做完。
+五下、六下没有单元目标页和带中文的词表，只有句子层做得干净，所以那两册只有认句子和排序。</footer>
 </body></html>
 """
     out = OUT / "index.html"

@@ -206,7 +206,7 @@ def main() -> None:
       <div class="stat"><b>{total_points}</b><span>知识点</span></div>
     </div>
   </div>
-  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 24 册</a></div>
+  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 32 册</a></div>
   <div class="section-title">选一册开始</div>
   <div class="shelf">
 {cards}
@@ -281,10 +281,10 @@ body {{ background: #faf8f5; }}
         <span><b>{es['sentences']}</b>句话</span>
         <span><b>{es['words']}</b>个词</span>
       </div>
-      <div class="flag">{es['books']} 册已通，课文 / 单词 / 练一练三页签都能用；五下、六下版式不同，暂未支持</div>
+      <div class="flag">{es['books']} 册全通；五下、六下书末词表没有中文，只做课文和排序</div>
     </a>
     <a class="book" href="search.html" style="grid-column: 1 / -1">
-      <h2>搜一搜 <em>24 册一起找</em></h2>
+      <h2>搜一搜 <em>32 册一起找</em></h2>
       <div class="meta">生字 · 词语 · 课题 · 单元 · 例题 · 单元目标，一个框找全</div>
       <div class="nums">
         <span><b>{total_lessons}</b>课</span>

@@ -35,6 +35,17 @@
 .quiz .line{font-size:19px;line-height:1.9;margin:10px 0 6px}
 .quiz .blank{display:inline-block;min-width:88px;border-bottom:2px solid #93afff;margin:0 3px;text-align:center;
   color:#2563eb;font-weight:600}
+.quiz .slots{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:10px;min-height:54px;
+  border:1px dashed #dbe3ef;border-radius:12px;background:#fbfcfe}
+.quiz .slots.ok{border-color:#86efac;background:#f0fdf4}
+.quiz .slots.bad{border-color:#fca5a5;background:#fef2f2}
+.quiz .slot{display:inline-block;min-width:52px;padding:7px 12px;border-radius:9px;font-size:17px;
+  text-align:center;color:transparent;background:#eef2f8}
+.quiz .slot.filled{color:#2563eb;background:#eef4ff;border:1px solid #bcd0f7;cursor:pointer;font-weight:600}
+.quiz .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.quiz .chip{font:inherit;font-size:17px;padding:8px 14px;border-radius:10px;border:1px solid #dbe3ef;
+  background:#fff;cursor:pointer;color:var(--ink)}
+.quiz .chip:hover{border-color:#93afff;background:#f6f9ff}
   .tabs button{border:0;background:none;font:inherit;padding:6px 16px;border-radius:999px;cursor:pointer;color:var(--dim)}
   .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
   ul.goals{margin:0 0 14px;padding-left:18px;color:#374151}
@@ -91,7 +102,9 @@ var poolAll = [];
 DATA.units.forEach(function(u){ u.words.forEach(function(w){ if(w.zh) poolAll.push(w); }); });
 
 var chips = document.getElementById('chips');
-[['单元', DATA.units.length], ['课文句子', DATA.stats.sentences], ['单词', DATA.stats.words]].forEach(function(x){
+var chipRows = [['单元', DATA.units.length], ['课文句子', DATA.stats.sentences]];
+if(DATA.stats.words) chipRows.push(['单词', DATA.stats.words]);   // 没有词表的册不显示「0 单词」
+chipRows.forEach(function(x){
   var c = el('div','chip'); c.appendChild(el('b', null, x[1])); c.appendChild(document.createTextNode(x[0])); chips.appendChild(c);
 });
 
@@ -105,8 +118,8 @@ function drawUnits(){
   DATA.units.forEach(function(u){
     var b = el('button', u.unit_id === cur.unit_id ? 'on' : '');
     b.appendChild(document.createTextNode('Unit ' + u.no + '  ' + u.name));
-    b.appendChild(el('i', null, u.theme + ' · p' + u.pages.printed_start + '–' + u.pages.printed_end +
-      ' · ' + u.words.length + ' 词'));
+    b.appendChild(el('i', null, (u.theme ? u.theme + ' · ' : '') + 'p' + u.pages.printed_start + '–' + u.pages.printed_end +
+      (u.words.length ? ' · ' + u.words.length + ' 词' : '')));
     b.onclick = function(){ cur = u; drawUnits(); drawPanel(); };
     box.appendChild(b);
   });
@@ -116,8 +129,9 @@ function drawPanel(){
   var p = document.getElementById('panel');
   p.innerHTML = '';
   p.appendChild(el('h2', null, 'Unit ' + cur.no + '  ' + cur.name));
-  p.appendChild(el('div','sub', cur.theme + ' · 印刷页 ' + cur.pages.printed_start + '–' + cur.pages.printed_end +
-    ' · ' + cur.words.length + ' 个词 · ' + cur.sentences.length + ' 句话'));
+  var sub0 = (cur.theme ? cur.theme + ' · ' : '') + '印刷页 ' + cur.pages.printed_start + '–' + cur.pages.printed_end +
+    (cur.words.length ? ' · ' + cur.words.length + ' 个词' : ' · 本册无词表') + ' · ' + cur.sentences.length + ' 句话';
+  p.appendChild(el('div','sub', sub0));
 
   if(cur.objectives.length){
     var ul = el('ul','goals');
@@ -138,14 +152,23 @@ function drawPanel(){
   if(VIEW === 'text') drawText(body);
   else if(VIEW === 'words') drawWords(body);
   else {
+    // 五下、六下没有带中文的词表，认词和填空都以中文为锚，出不了题；这两册只有排序能用
+    var QTABS = (cur.words && cur.words.length)
+      ? [['word','认词'], ['cloze','填空'], ['order','排序']]
+      : [['order','排序']];
+    var hasQt = false;
+    QTABS.forEach(function(t){ if(t[0] === QT) hasQt = true; });
+    if(!hasQt) QT = QTABS[0][0];
     var sub = el('div','subtabs');
-    [['word','认词'], ['cloze','填空']].forEach(function(t){
+    QTABS.forEach(function(t){
       var b = el('button', QT === t[0] ? 'on' : '', t[1]);
       b.onclick = function(){ QT = t[0]; drawPanel(); };
       sub.appendChild(b);
     });
     body.appendChild(sub);
-    if(QT === 'cloze') drawCloze(body); else drawQuiz(body);
+    if(QT === 'cloze') drawCloze(body);
+    else if(QT === 'order') drawOrder(body);
+    else drawQuiz(body);
   }
 }
 
@@ -163,7 +186,10 @@ function drawText(box){
 }
 
 function drawWords(box){
-  if(!cur.words.length){ box.appendChild(el('div','empty','这一单元的词表没抽到。')); return; }
+  if(!cur.words.length){
+    box.appendChild(el('div','empty','这册书末只有按字母排的 Word List，没有中文释义，所以没有词卡可看。右边的「练一练」做排序题。'));
+    return;
+  }
   var g = el('div','words');
   cur.words.forEach(function(w){
     var d = el('div','word');
@@ -341,6 +367,89 @@ function drawCloze(box){
   start();
 }
 
+/* 排序：把一个句子的词块打乱，孩子点着拼回去。这套题不要中文释义，
+   所以五下、六下（书末词表只有英文）也能用。判定就是词序对不对。
+   它是「拼」不是「选」，错的题**不进错题本**——错题本的重练界面是四选一，
+   排序题塞进去会被降级成「点一下看答案」，没有练习价值。 */
+function drawOrder(box){
+  var items = cur.order || [];
+  var wrap = el('div','quiz');
+  box.appendChild(wrap);
+  if(items.length < 2){
+    wrap.appendChild(el('div','empty','这一单元没有够长的句子可以打乱（排序题要 4–12 个词）。'));
+    return;
+  }
+
+  function start(){
+    wrap.innerHTML = '';
+    var list = shuffle(items.slice()).slice(0, 8);
+    var i = 0, right = 0;
+    var bar = el('div','bar');
+    var hint = el('div','hint','把打乱的词块按正确顺序点一遍；点已排好的词块可以退回去重放。');
+    var slotArea = el('div','slots');
+    var chipArea = el('div','chips');
+    var tag = el('div','tagline');
+    wrap.appendChild(el('div','bar','本单元 ' + items.length + ' 句可排 · 本轮 ' + list.length + ' 题'));
+    wrap.appendChild(bar); wrap.appendChild(hint);
+    wrap.appendChild(slotArea); wrap.appendChild(chipArea); wrap.appendChild(tag);
+
+    function step(){
+      if(i >= list.length){ done(); return; }
+      var it = list[i], ans = it.w;
+      var pool = shuffle(ans.slice());
+      if(pool.join(' ') === ans.join(' ')) pool = pool.slice().reverse();
+      var placed = [];                      // 存 pool 的下标，按放置顺序
+      bar.textContent = '第 ' + (i + 1) + ' / ' + list.length + ' 题';
+      tag.textContent = '';
+      slotArea.className = 'slots';
+      render();
+
+      function render(){
+        slotArea.innerHTML = ''; chipArea.innerHTML = '';
+        ans.forEach(function(_, k){          // 空位和词块一样多，孩子能看出还差几块
+          var s = el('span','slot', placed[k] !== undefined ? pool[placed[k]] : '');
+          if(placed[k] !== undefined){
+            s.classList.add('filled');
+            s.onclick = function(){ placed.splice(k, 1); render(); };
+          }
+          slotArea.appendChild(s);
+        });
+        pool.forEach(function(v, k){
+          if(placed.indexOf(k) >= 0) return;
+          var b = el('button','chip', v);
+          b.onclick = function(){
+            placed.push(k); render();
+            if(placed.length === ans.length) judge();
+          };
+          chipArea.appendChild(b);
+        });
+      }
+
+      function judge(){
+        var mine = placed.map(function(k){ return pool[k]; }).join(' ');
+        var okAll = mine === ans.join(' ');
+        slotArea.classList.add(okAll ? 'ok' : 'bad');
+        if(okAll){ right++; tag.textContent = '对了 · 教材 p' + it.p; }
+        else tag.textContent = '应该是：' + it.a + '（教材 p' + it.p + '）排序题不进错题本，点「再来一轮」重做。';
+        i++;
+        setTimeout(step, okAll ? 1000 : 2800);
+      }
+    }
+
+    function done(){
+      slotArea.innerHTML = ''; chipArea.innerHTML = '';
+      bar.textContent = ''; hint.textContent = ''; tag.innerHTML = '';
+      tag.appendChild(el('b', null, '排对 ' + right + ' / ' + list.length));
+      var again = el('button','opt','再来一轮');
+      again.style.maxWidth = '160px';
+      again.onclick = start;
+      wrap.appendChild(again);
+    }
+    step();
+  }
+  start();
+}
+
 /* 错题：走共用的错题本，选项一起存下来，门户那边重练也能用 */
 function noteWrong(it, mine, ans){
   if(!window.WrongBook) return;
@@ -387,7 +496,7 @@ mountBadge();
 (function(){
   var q = new URLSearchParams(location.search);
   var u = q.get('u'), t = q.get('tab');
-  if(t === 'cloze'){ VIEW = 'quiz'; QT = 'cloze'; }
+  if(t === 'cloze' || t === 'order' || t === 'word'){ VIEW = 'quiz'; QT = t; }
   else if(t) VIEW = t;
   if(u){
     var hit = DATA.units.filter(function(x){ return x.unit_id === u; })[0];

@@ -23,7 +23,7 @@ OUT = ROOT / "output" / "web"
 
 BOOKS = ["g1a", "g1b", "g2a", "g2b", "g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b"]
 # 英语只收已打通版式的 6 册；五下、六下没有内容层（见 D-051）
-EN_BOOKS = ["g3a", "g3b", "g4a", "g4b", "g5a", "g6a"]
+EN_BOOKS = ["g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b"]
 
 
 def read_json(p: Path) -> dict:

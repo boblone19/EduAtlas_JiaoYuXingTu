@@ -156,7 +156,7 @@ def extract(fn: str, book_id: str, name: str):
             end = min(end, us[k + 1][2] + OFFSET)
 
         uid = f"{book_id}-u{n}"
-        sents, secs = [], []
+        sents, secs, seen = [], [], set()
         for p1 in range(start, end):
             page = doc[p1 - 1]
             cut = None
@@ -164,6 +164,10 @@ def extract(fn: str, book_id: str, name: str):
                 bar = [y for x, y, t in spans(page) if norm(t) in BARS]
                 cut = min(bar) if bar else None
             for s in read_page(page, cut):
+                key = (s, p1)                               # 同一句在同一页抽出两遍（气泡文字有描边副本）
+                if key in seen:
+                    continue
+                seen.add(key)
                 sents.append({"t": s, "p": p1 - OFFSET})
             for s in sections_of(page):
                 if s not in secs:
