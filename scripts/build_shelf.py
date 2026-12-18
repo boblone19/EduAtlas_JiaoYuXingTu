@@ -88,8 +88,8 @@ def card(book: str) -> str:
     # 「辨一辨」只有书末带词语表的册次才有题，卡片据实写，不写「即将上线」
     hp = DERIVED / book / "homophone.json"
     n_homo = sum(len(v) for v in read_json(hp).values()) if hp.exists() else 0
-    forms = "四形态：玩一玩 · 想一想 · 学一学 · 辨一辨" if n_homo else \
-            "三形态：玩一玩 · 想一想 · 学一学"
+    forms = "四形态：学一学 · 想一想 · 玩一玩 · 辨一辨" if n_homo else \
+            "三形态：学一学 · 想一想 · 玩一玩"
     homo_line = f'<div class="flag">辨一辨 {n_homo} 道同音字题</div>' if n_homo else ""
     return f"""      <a class="book" href="{book}/index.html">
         <h2>{grade}<em>{term}</em></h2>
@@ -101,6 +101,22 @@ def card(book: str) -> str:
           <span><b>{st['write_char_unique']}</b>会写字</span>
         </div>{homo_line}{flag}
       </a>"""
+
+
+def chn_chars() -> dict:
+    """12 册的会认字 / 会写字去重总数（同一个字在多册出现只算一次）。
+
+    卡片上写的是「学完这 12 册认识多少字」，不是 12 册的点位相加，
+    所以这里按 label 去重，不读 stats 里的逐册 unique 再相加。
+    """
+    r, w = set(), set()
+    for p in sorted((ROOT / "data" / "derived" / "chn").glob("*/knowledge/*.json")):
+        for pt in read_json(p)["points"]:
+            if pt["type"] == "read_char":
+                r.add(pt["label"])
+            elif pt["type"] == "write_char":
+                w.add(pt["label"])
+    return {"read": len(r), "write": len(w)}
 
 
 def math_stats() -> dict:
@@ -138,6 +154,7 @@ def main() -> None:
     css = (TPL / "style.css").read_text(encoding="utf-8") + EXTRA_CSS
     ms = math_stats()
     es = en_stats()
+    cc = chn_chars()
     tools = math_instruments()
 
     html = f"""<!doctype html>
@@ -156,7 +173,7 @@ def main() -> None:
     <div>
       <h1>小学语文 <span>学习乐园</span></h1>
       <p>一年级到六年级，12 册教材全部接上知识点。<br>
-         每一课都有「玩一玩」（认字辨调）、「想一想」（课文脑图）、「学一学」（知识扩展）；每册还多一个「辨一辨」（同音字选字）。双击打开就能用，不用联网。</p>
+         每一课都按「学一学」（教材要求与知识点）、「想一想」（课文知识树）、「玩一玩」（认字辨调）的顺序走；每册还多一个「辨一辨」（同音字选字）。双击打开就能用，不用联网。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>{len(BOOKS)}</b><span>册</span></div>
@@ -217,13 +234,14 @@ def main() -> None:
   <div class="shelf">
     <a class="book" href="chn/index.html">
       <h2>语文 <em>12 册</em></h2>
-      <div class="meta">一册一页：玩一玩 · 想一想 · 学一学</div>
+      <div class="meta">一册一页：学一学 · 想一想 · 玩一玩</div>
       <div class="nums">
-        <span><b>12</b>册</span>
+        <span><b>{cc['read']}</b>会认字</span>
+        <span><b>{cc['write']}</b>会写字</span>
         <span><b>{total_lessons}</b>课目</span>
         <span><b>{total_points}</b>知识点</span>
       </div>
-      <div class="flag">12 册全部打通，三种形态都能玩，12 册还能辨同音字</div>
+      <div class="flag">12 册全部打通；三种形态逐课都能用，有词语表的册还多一个辨一辨</div>
     </a>
     <a class="book" href="math/index.html">
       <h2>数学 <em>12 册</em></h2>

@@ -211,10 +211,10 @@
   }
   function currentTab() {
     var m = /[?&]tab=([^&]+)/.exec(location.search);
-    var t = m ? m[1] : "game";
-    return ["game", "map", "explore", "homo"].indexOf(t) >= 0 ? t : "game";
+    var t = m ? m[1] : "explore";
+    return ["explore", "map", "game", "homo"].indexOf(t) >= 0 ? t : "explore";
   }
-  var curLesson = "", curTab = "game";
+  var curLesson = "", curTab = "explore";
 
   /* ============================ 右栏：当前这一课 ============================ */
   function renderLesson() {
@@ -256,12 +256,12 @@
       renderHomo($("#panel-homo"), content, homos);
     } else if (homoTab) {
       homoTab.hidden = true;
-      if (curTab === "homo") curTab = "game";
+      if (curTab === "homo") curTab = "explore";
     }
   }
 
   function showTab(tab) {
-    if (["game", "map", "explore", "homo"].indexOf(tab) < 0) tab = "game";
+    if (["explore", "map", "game", "homo"].indexOf(tab) < 0) tab = "explore";
     curTab = tab;
     Array.prototype.forEach.call(document.querySelectorAll("#l-tabs button"), function (b) {
       b.classList.toggle("on", b.dataset.tab === tab);

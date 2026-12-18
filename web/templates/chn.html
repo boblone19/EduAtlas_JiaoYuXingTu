@@ -13,8 +13,8 @@
   <div>
     <div class="crumb"><a href="../index.html">← 语文 12 册</a> · <a href="../../index.html">全部科目</a></div>
     <h1>语文 <span>{{BOOK_SHORT}}</span></h1>
-    <p>教材抽取出来的数据做的三件小工具：<b>玩一玩</b>（认字辨调）、<b>想一想</b>（课文脑图）、<b>学一学</b>（知识扩展）。<br>
-       左边挑一课，右边直接玩；有同音字的那一课还多一个<b>辨一辨</b>。不联网，也不用安装。</p>
+    <p>教材抽取出来的数据做的三件小工具：<b>学一学</b>（教材要求与知识点）、<b>想一想</b>（课文知识树）、<b>玩一玩</b>（认字辨调）。<br>
+       左边挑一课，右边按「先看、再理、后练」的顺序走；有同音字的那一课还多一个<b>辨一辨</b>。不联网，也不用安装。</p>
   </div>
   <div>
     <div class="stats" id="stats"></div>
@@ -29,16 +29,16 @@
       <h2 id="l-title">…</h2>
       <div class="lsub" id="l-sub"></div>
       <div class="tabs" id="l-tabs">
-        <button data-tab="game">玩一玩</button>
-        <button data-tab="map">想一想</button>
         <button data-tab="explore">学一学</button>
+        <button data-tab="map">想一想</button>
+        <button data-tab="game">玩一玩</button>
         <button data-tab="homo" hidden>辨一辨</button>
       </div>
     </div>
     <div id="lesson">
-      <section class="panel" data-panel="game" id="panel-game"></section>
-      <section class="panel" data-panel="map" id="panel-map"></section>
       <section class="panel" data-panel="explore" id="panel-explore"></section>
+      <section class="panel" data-panel="map" id="panel-map"></section>
+      <section class="panel" data-panel="game" id="panel-game"></section>
       <section class="panel" data-panel="homo" id="panel-homo"></section>
     </div>
   </section>
