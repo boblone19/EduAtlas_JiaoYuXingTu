@@ -28,8 +28,14 @@ RAW = ROOT / "raw_material" / "english"
 DERIVED = ROOT / "data" / "derived" / "en"
 
 # 册次 → (文件名, 印刷页偏移)。偏移 = PDF 页号 − 印刷页号
+# 五下 / 六下 版式不同（没有单元目标页、没有书末 Vocabulary），暂不支持，见 D-051。
 BOOKS = {
     "en-g3a": ("义务教育教科书·英语_三年级上册.pdf", 7),
+    "en-g3b": ("义务教育教科书·英语_三年级下册.pdf", 7),
+    "en-g4a": ("义务教育教科书·英语_四年级上册.pdf", 7),
+    "en-g4b": ("义务教育教科书·英语_四年级下册.pdf", 7),
+    "en-g5a": ("义务教育教科书·英语_五年级上册.pdf", 7),
+    "en-g6a": ("义务教育教科书·英语_六年级上册.pdf", 7),
 }
 
 # 栏目名（版式里是独立一行的小标题，不是课文）
@@ -45,6 +51,7 @@ SECTION_WORDS = [
 ]
 SECTION_SET = {s.lower().replace("'", "’") for s in SECTION_WORDS}
 
+CTRL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f]")   # PDF 文本层里的控制符（\x07 会显示成方框）
 OBJ = re.compile(r"Objectives\s*&\s*Tasks of Unit\s*(\d+)")
 UNIT_LINE = re.compile(r"^Unit\s*(\d+)$")
 OBJ_ITEM = re.compile(r"^(\d)\.\s*(.+)$")
@@ -66,11 +73,27 @@ def read_contents(doc) -> list[dict]:
             if re.fullmatch(r"\d{1,2}", lines[k]) and k + 1 < len(lines):
                 no = int(lines[k])
                 title = lines[k + 1]
-                theme = lines[k + 2] if k + 2 < len(lines) else ""
+                j = k + 2
+                # 标题会跨行：三下 U3「What's the weather / like?」、U5「How many kites are / there?」。
+                # 续行的特征是小写起头，或以 ? , ; 收尾——主题行不会长这样。
+                while j < len(lines) and (lines[j][:1].islower() or lines[j].endswith(("?", ",", ";"))):
+                    title = title + " " + lines[j]
+                    j += 1
+                # 主题也会跨行（四下 U2「School / subjects」、六上 U3「A traditional / festival」），
+                # 它后面一定紧跟目标行「1. …」，所以收到第一个目标行 / 下一个单元号为止。
+                parts, m = [], j
+                while m < len(lines) and len(parts) < 3:
+                    if re.match(r"^\d\.", lines[m]) or re.fullmatch(r"\d{1,2}", lines[m]):
+                        break
+                    if re.match(r"^(Let['’]s Know More|Assessment)", lines[m]):
+                        break
+                    parts.append(lines[m])
+                    m += 1
+                theme = " ".join(parts)
                 if 1 <= no <= 20 and WORD.search(title) and len(title) <= 40:
                     out.append({"no": no, "title": title, "theme": theme})
-                    k += 3
-                    continue
+                k = m
+                continue
             k += 1
         if out:
             return out
@@ -151,7 +174,7 @@ def read_unit(doc, u: dict, offset: int) -> dict:
         text = doc[pg - 1].get_text()
         printed = pg - offset
         for raw in text.splitlines():
-            s = raw.strip()
+            s = CTRL.sub("", raw).strip()
             if not s:
                 continue
             if s.startswith("Objectives"):                 # 目标区标题，不是课文
@@ -165,6 +188,11 @@ def read_unit(doc, u: dict, offset: int) -> dict:
             if s.lower() in SECTION_SET:
                 if s not in sections:
                     sections.append(s)
+                continue
+            # 目标会跨行：三下 U3「Tell someone what weather you like or / don't like」
+            if (pg == u["pdf_start"] and objectives and s[:1].islower()
+                    and not objectives[-1].endswith(".") and WORD.search(s) and not CJK.search(s)):
+                objectives[-1] = objectives[-1].rstrip() + " " + s
                 continue
             if is_sentence(s) and s not in seen:
                 seen.add(s)
@@ -212,7 +240,7 @@ def read_vocab(doc) -> dict[int, list[dict]]:
         if re.search(r"^\s*Word List\s*$", text, re.M):     # 到 Word List 就停，别把附录吃进来
             break
         for raw in text.splitlines():
-            s = raw.strip()
+            s = CTRL.sub("", raw).strip()
             if not s:
                 continue
             m = re.match(r"^Unit\s*(\d+)$", s)
@@ -223,10 +251,16 @@ def read_vocab(doc) -> dict[int, list[dict]]:
                 continue
             if cur is None:
                 continue
+            if re.fullmatch(r"(Vocabulary|Word List|Structures|Phonics|Contents)", s):
+                continue                          # 页脚/附录名，别当成词条
             if CJK.search(s):
                 if pending:
                     groups[cur].append({"w": pending, "zh": s})
                     pending = None
+                elif groups[cur]:
+                    # 释义会跨行：`fine / 健康的； / 美好的`、`the / 这个；那个 / （特指）`
+                    prev = groups[cur][-1]
+                    prev["zh"] = prev["zh"] + s
                 continue
             # 英文行：可能带 (pl. xxx) 之类的括注
             if WORD.search(s):
@@ -285,3 +319,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

@@ -158,12 +158,23 @@ function drawWords(box){
 }
 
 /* 练一练：看中文，选英文。干扰项先取本单元的词（同一个话题，如动物、颜色），不够再从全册补，
-   而且优先挑首字母不同的，免得一眼就猜出来。 */
+   而且优先挑首字母不同的，免得一眼就猜出来。功能词（the / like / it）不进干扰项——
+   「晴朗的」配 the、like，孩子不认识也能排除，那不算题。 */
+var FUNC = {'the':1,'a':1,'an':1,'is':1,'am':1,'are':1,'it':1,'its':1,"it's":1,'isn':1,
+  'this':1,'that':1,'these':1,'those':1,'my':1,'your':1,'his':1,'her':1,'our':1,'their':1,
+  'and':1,'or':1,'to':1,'of':1,'for':1,'in':1,'on':1,'at':1,'with':1,'like':1,'not':1,
+  'no':1,'yes':1,'do':1,'does':1,'be':1,'i':1,'you':1,'he':1,'she':1,'we':1,'they':1,'them':1};
+
 function distractors(w, n){
   var mine = [], same = [], other = [];
-  cur.words.forEach(function(x){ if(x.zh && x.w !== w.w) mine.push(x.w); });
+  cur.words.forEach(function(x){
+    if(!x.zh || x.w === w.w || FUNC[x.w.toLowerCase()]) return;
+    mine.push(x.w);
+  });
+  if(!mine.length)                       // 这一单元全是功能词时，退回不过滤
+    cur.words.forEach(function(x){ if(x.zh && x.w !== w.w) mine.push(x.w); });
   poolAll.forEach(function(x){
-    if(x.w === w.w || cur.words.indexOf(x) >= 0) return;
+    if(x.w === w.w || cur.words.indexOf(x) >= 0 || FUNC[x.w.toLowerCase()]) return;
     (x.w[0].toLowerCase() === w.w[0].toLowerCase() ? same : other).push(x.w);
   });
   shuffle(mine); shuffle(other); shuffle(same);

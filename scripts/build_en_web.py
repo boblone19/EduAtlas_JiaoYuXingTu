@@ -16,7 +16,15 @@ DERIVED = ROOT / "data" / "derived" / "en"
 TPL = ROOT / "web" / "templates"
 OUT = ROOT / "output" / "web" / "en"
 
-PREFIX = {"en-g3a": "三年级上册"}
+PREFIX = {
+    "en-g3a": "三年级上册", "en-g3b": "三年级下册",
+    "en-g4a": "四年级上册", "en-g4b": "四年级下册",
+    "en-g5a": "五年级上册", "en-g6a": "六年级上册",
+}
+
+# 版式和其余 6 册不一样：没有单元目标页，书末也没有 Vocabulary（只有字母序 Word List，无中文）。
+# 抽不出「课文 / 词表 / 练一练」这三样，照实写在书架上，不硬凑。
+UNSUPPORTED = {"en-g5b", "en-g6b"}
 
 ALL_BOOKS = [
     ("en-g3a", "三年级", "上册"), ("en-g3b", "三年级", "下册"),
@@ -90,6 +98,12 @@ def build_shelf() -> None:
                 f'<span><b>{d["sentences"]}</b> 句话</span>'
                 f'<span><b>{d["words"]}</b> 个词</span></div>'
                 f'<div class="tag">课文 · 单词 · 练一练</div></a>')
+        elif bid in UNSUPPORTED:
+            cards.append(
+                f'<div class="bcard off"><h3>英语 {name}</h3>'
+                f'<div class="rows"><span>版式不同，暂未支持</span></div>'
+                f'<div class="tag">这册没有单元目标页，书末也只有字母序 Word List（没中文），'
+                f'抽不出可练的词</div></div>')
         else:
             cards.append(
                 f'<div class="bcard off"><h3>英语 {name}</h3>'
@@ -129,8 +143,8 @@ def build_shelf() -> None:
 <main><div class="grid">
 {chr(10).join(cards)}
 </div></main>
-<footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。目前做完 1 册，
-其余 7 册素材已在 raw_material/english，抽取脚本按 8 册写，逐册跑即可。</footer>
+<footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。已做完 {len(done)} 册；
+五下、六下两册版式不同（没有单元目标页，书末只有字母序 Word List，没有中文释义），暂未支持。</footer>
 </body></html>
 """
     out = OUT / "index.html"

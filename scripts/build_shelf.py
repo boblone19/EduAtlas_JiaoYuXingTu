@@ -281,7 +281,7 @@ body {{ background: #faf8f5; }}
         <span><b>{es['sentences']}</b>句话</span>
         <span><b>{es['words']}</b>个词</span>
       </div>
-      <div class="flag">先打样三年级上册；其余 7 册素材已在 raw_material，按同一套抽取逐册跑</div>
+      <div class="flag">{es['books']} 册已通，课文 / 单词 / 练一练三页签都能用；五下、六下版式不同，暂未支持</div>
     </a>
     <a class="book" href="search.html" style="grid-column: 1 / -1">
       <h2>搜一搜 <em>24 册一起找</em></h2>

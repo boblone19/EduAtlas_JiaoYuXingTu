@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英语 四年级下册 · 课本学习页</title>
+<style>
+  :root{--ink:#1f2937;--dim:#6b7280;--line:#e5e7eb;--brand:#2563eb;--bg:#f7f8fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;padding:22px 16px 18px}
+  .wrap{max-width:1080px;margin:0 auto}
+  header h1{margin:0 0 4px;font-size:22px;letter-spacing:.5px}
+  header p{margin:0;color:#dbeafe;font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{background:rgba(255,255,255,.16);border-radius:10px;padding:6px 12px;font-size:13px}
+  .chip b{font-size:17px;margin-right:2px}
+  main{max-width:1080px;margin:18px auto 40px;padding:0 16px;
+       display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+  aside{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  aside button{display:block;width:100%;text-align:left;border:0;background:none;cursor:pointer;
+               padding:10px 14px;border-bottom:1px solid #f3f4f6;font:inherit;color:var(--ink)}
+  aside button:hover{background:#f8fafc}
+  aside button.on{background:#eff6ff;box-shadow:inset 3px 0 0 var(--brand)}
+  aside button i{display:block;font-style:normal;font-size:12px;color:var(--dim);margin-top:2px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .panel h2{margin:0 0 4px;font-size:20px}
+  .panel .sub{color:var(--dim);font-size:13px;margin-bottom:14px}
+  .tabs{display:inline-flex;background:#f3f4f6;border-radius:999px;padding:3px;margin-bottom:14px}
+  .tabs button{border:0;background:none;font:inherit;padding:6px 16px;border-radius:999px;cursor:pointer;color:var(--dim)}
+  .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  ul.goals{margin:0 0 14px;padding-left:18px;color:#374151}
+  ul.goals li{margin:2px 0}
+  .sent{list-style:none;margin:0;padding:0}
+  .sent li{padding:7px 0 7px 46px;position:relative;border-bottom:1px dashed #f1f5f9;font-size:16px}
+  .sent li em{position:absolute;left:0;top:8px;font-style:normal;font-size:12px;color:var(--dim)}
+  .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .word{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfcfd}
+  .word b{display:block;font-size:17px;font-weight:600;letter-spacing:.3px}
+  .word span{font-size:13px;color:var(--dim)}
+  .quiz .bar{color:var(--dim);font-size:13px;margin-bottom:10px}
+  .quiz .q{font-size:26px;font-weight:600;margin:8px 0 6px}
+  .quiz .hint{color:var(--dim);font-size:13px;margin-bottom:14px}
+  .quiz .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px}
+  .quiz .opt{font:inherit;font-size:18px;padding:12px 10px;border-radius:12px;border:1px solid #dbe3ef;
+             background:#fff;cursor:pointer;letter-spacing:.3px}
+  .quiz .opt:hover{border-color:#93c5fd}
+  .quiz .opt.ok{background:#d1fae5;border-color:#6ee7b7;color:#065f46}
+  .quiz .opt.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+  .quiz .tagline{margin-top:12px;font-size:13px;color:var(--dim);min-height:20px}
+  .empty{color:var(--dim);font-size:14px}
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
+  .wb-slot{display:flex;gap:8px;margin-top:12px}
+  .wb-slot button{border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:999px;
+                  padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}
+  @media (max-width:820px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>英语 四年级下册</h1>
+    <p>按单元看课文句子和词表；练一练是把本单元的词打乱认一遍。</p>
+    <div class="chips" id="chips"></div>
+    <div class="wb-slot" id="wb-slot"></div>
+  </div>
+</header>
+<main>
+  <aside id="units"></aside>
+  <section class="panel" id="panel"></section>
+</main>
+<footer>句子和词表都从教材 PDF 的文本层抽出来的（英语这套是矢量排的，不用识图）：句子按书上顺序排、标印刷页码；词表取书末 Vocabulary，按单元分组。角色名在书上与图排在一起，没有硬配成对话，免得编出一份假的。错题本存在本机浏览器里，不上传。</footer>
+<script>/* 错题本 · 语文和数学共用（纯本地，localStorage；file:// 下可用，同一台机器的所有页面共享）
+   存储形状：{ "<科目>|<册>|<课或单元>|<类型>|<题面>": {subject,book,ref,kind,prompt,answer,mine,page,n,ts} }
+   同一道题反复错只累加次数，不重复占位。隐私模式或存储被禁时降级成内存（本次会话有效）。 */
+(function () {
+  "use strict";
+
+  var KEY = "es.wrong.v1";
+  var LIMIT = 300;                 // 总量上限，超了淘汰最久没碰的
+  var mem = {};                    // 降级用
+  var ok = null;
+
+  function available() {
+    if (ok !== null) return ok;
+    try {
+      localStorage.setItem("__es_probe", "1");
+      localStorage.removeItem("__es_probe");
+      ok = true;
+    } catch (e) { ok = false; }
+    return ok;
+  }
+
+  function readAll() {
+    if (!available()) return mem;
+    try {
+      var raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+
+  function writeAll(obj) {
+    if (!available()) { mem = obj; return; }
+    try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) { mem = obj; }
+  }
+
+  function keyOf(r) {
+    return [r.subject, r.book, r.ref || "", r.kind || "", r.prompt].join("|");
+  }
+
+  function add(rec) {
+    if (!rec || !rec.prompt) return;
+    var all = readAll(), k = keyOf(rec), now = Date.now();
+    if (all[k]) {
+      all[k].n = (all[k].n || 1) + 1;
+      all[k].ts = now;
+      if (rec.mine) all[k].mine = rec.mine;
+    } else {
+      all[k] = {
+        subject: rec.subject, book: rec.book, ref: rec.ref || "", kind: rec.kind || "",
+        prompt: rec.prompt, answer: rec.answer, mine: rec.mine || "",
+        page: rec.page || null, opts: rec.opts || null, n: 1, ts: now
+      };
+    }
+    var keys = Object.keys(all);
+    if (keys.length > LIMIT) {
+      keys.sort(function (a, b) { return all[a].ts - all[b].ts; });
+      keys.slice(0, keys.length - LIMIT).forEach(function (k2) { delete all[k2]; });
+    }
+    writeAll(all);
+  }
+
+  function list(filter) {
+    filter = filter || {};
+    var all = readAll();
+    return Object.keys(all).map(function (k) { return all[k]; })
+      .filter(function (r) {
+        if (filter.subject && r.subject !== filter.subject) return false;
+        if (filter.book && r.book !== filter.book) return false;
+        if (filter.ref && r.ref !== filter.ref) return false;
+        return true;
+      })
+      .sort(function (a, b) { return b.ts - a.ts; });
+  }
+
+  function count(filter) { return list(filter).length; }
+
+  function clear(filter) {
+    if (!filter || !Object.keys(filter).length) { writeAll({}); return; }
+    var all = readAll();
+    list(filter).forEach(function (r) { delete all[keyOf(r)]; });
+    writeAll(all);
+  }
+
+  function relTime(ts) {
+    var d = Math.floor((Date.now() - ts) / 1000);
+    if (d < 60) return "刚刚";
+    if (d < 3600) return Math.floor(d / 60) + " 分钟前";
+    if (d < 86400) return Math.floor(d / 3600) + " 小时前";
+    if (d < 86400 * 30) return Math.floor(d / 86400) + " 天前";
+    var t = new Date(ts);
+    return (t.getMonth() + 1) + " 月 " + t.getDate() + " 日";
+  }
+
+  /* ---------------- 四选一重练引擎（两个科目共用） ---------------- */
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function replay(items, opts) {
+    var host = opts.host;
+    var pool = shuffle(items).slice(0, 8);
+    var i = 0, right = 0;
+    host.innerHTML = "";
+
+    function step() {
+      host.innerHTML = "";
+      if (i >= pool.length) {
+        var box = document.createElement("div");
+        box.className = "wb-done";
+        box.textContent = "重练结束：答对 " + right + " / " + pool.length + " 题";
+        host.appendChild(box);
+        var again = document.createElement("button");
+        again.className = "wb-btn";
+        again.textContent = "再来一遍";
+        again.onclick = function () { i = 0; right = 0; pool = shuffle(items).slice(0, 8); step(); };
+        host.appendChild(again);
+        var back = document.createElement("button");
+        back.className = "wb-btn ghost";
+        back.textContent = "回到错题清单";
+        back.onclick = function () { opts.onBack(); };
+        host.appendChild(back);
+        return;
+      }
+      var it = pool[i];
+      var big = typeof opts.bigSubject === "function" ? opts.bigSubject(it) : opts.bigSubject;
+      var bar = document.createElement("div");
+      bar.className = "wb-bar";
+      bar.textContent = "第 " + (i + 1) + " / " + pool.length + " 题　·　答对 " + right;
+      host.appendChild(bar);
+
+      var q = document.createElement("div");
+      q.className = "wb-q" + (big ? " big" : "");
+      q.textContent = it.prompt;
+      host.appendChild(q);
+
+      var ask = document.createElement("div");
+      ask.className = "wb-ask";
+      ask.textContent = (typeof opts.ask === "function" ? opts.ask(it) : opts.ask) || "";
+      host.appendChild(ask);
+
+      var box = document.createElement("div");
+      box.className = "wb-opts";
+      var locked = false;
+      shuffle(opts.makeOptions(it)).forEach(function (o) {
+        var b = document.createElement("button");
+        b.className = "wb-opt";
+        b.textContent = o;
+        b.onclick = function () {
+          if (locked) return;
+          locked = true;
+          var good = o === String(it.answer);
+          b.classList.add(good ? "ok" : "bad");
+          Array.prototype.forEach.call(box.children, function (x) {
+            x.disabled = true;
+            if (x.textContent === String(it.answer)) x.classList.add("ok");
+          });
+          if (good) right++;
+          else add({ subject: it.subject, book: it.book, ref: it.ref, kind: it.kind, prompt: it.prompt, answer: it.answer, mine: o, page: it.page, opts: it.opts });
+          i++;
+          setTimeout(step, good ? 520 : 1100);
+        };
+        box.appendChild(b);
+      });
+      host.appendChild(box);
+    }
+    step();
+  }
+
+  /* ---------------- 面板 ---------------- */
+  /* 蒙层 + 标题 + 内容区：按册面板和跨册面板共用这一层壳 */
+  function makeShell(title) {
+    var mask = document.createElement("div");
+    mask.className = "wb-mask";
+    var box = document.createElement("div");
+    box.className = "wb-box";
+    var head = document.createElement("div");
+    head.className = "wb-head";
+    var h = document.createElement("h3");
+    h.textContent = title;
+    head.appendChild(h);
+    var x = document.createElement("button");
+    x.className = "wb-x";
+    x.textContent = "×";
+    x.onclick = close;
+    head.appendChild(x);
+    box.appendChild(head);
+    var body = document.createElement("div");
+    body.className = "wb-body";
+    box.appendChild(body);
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    mask.addEventListener("click", function (e) { if (e.target === mask) close(); });
+    document.addEventListener("keydown", onEsc);
+
+    function onEsc(e) { if (e.key === "Escape") close(); }
+    function close() {
+      document.removeEventListener("keydown", onEsc);
+      if (mask.parentNode) mask.parentNode.removeChild(mask);
+    }
+    return { body: body, close: close };
+  }
+
+  function openPanel(cfg) {
+    // cfg: {subject, book, ref?, title, ask, makeOptions, jumpHref(item), bigSubject}
+    var items = list({ subject: cfg.subject, book: cfg.book });
+    var shell = makeShell(cfg.title);
+    var body = shell.body, close = shell.close;
+
+    function renderList() {
+      items = list({ subject: cfg.subject, book: cfg.book });
+      body.innerHTML = "";
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.className = "wb-empty";
+        empty.textContent = cfg.emptyText || "这里还没有错题。做错的题会自动记到这里，下次打开还在。";
+        body.appendChild(empty);
+        return;
+      }
+      var tip = document.createElement("div");
+      tip.className = "wb-tip";
+      tip.textContent = "共 " + items.length + " 道（同一道题反复错只算一条，右侧是错的次数）";
+      body.appendChild(tip);
+
+      var table = document.createElement("div");
+      table.className = "wb-list";
+      items.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "wb-row";
+
+        var main = document.createElement("div");
+        main.className = "wb-main";
+        var p = document.createElement("b");
+        p.textContent = r.prompt;
+        main.appendChild(p);
+        var ans = document.createElement("span");
+        ans.className = "wb-ans";
+        ans.textContent = r.answer;
+        main.appendChild(ans);
+        if (r.mine && r.mine !== r.answer) {
+          var mine = document.createElement("span");
+          mine.className = "wb-mine";
+          mine.textContent = "你选过 " + r.mine;
+          main.appendChild(mine);
+        }
+        var meta = document.createElement("span");
+        meta.className = "wb-meta";
+        meta.textContent = (r.page ? "教材 p" + r.page + " · " : "") + relTime(r.ts);
+        main.appendChild(meta);
+        row.appendChild(main);
+
+        var right = document.createElement("div");
+        right.className = "wb-right";
+        var n = document.createElement("span");
+        n.className = "wb-n";
+        n.textContent = "×" + (r.n || 1);
+        n.title = "错了 " + (r.n || 1) + " 次";
+        right.appendChild(n);
+        if (cfg.jumpHref) {
+          var go = document.createElement("a");
+          go.className = "wb-go";
+          go.href = cfg.jumpHref(r);
+          go.textContent = "去看看";
+          right.appendChild(go);
+        }
+        row.appendChild(right);
+        table.appendChild(row);
+      });
+      body.appendChild(table);
+
+      var acts = document.createElement("div");
+      acts.className = "wb-acts";
+      var rp = document.createElement("button");
+      rp.className = "wb-btn";
+      rp.textContent = "重练这 " + Math.min(8, items.length) + " 道";
+      rp.onclick = function () {
+        body.innerHTML = "";
+        replay(items, {
+          host: body, ask: cfg.ask, makeOptions: cfg.makeOptions, bigSubject: cfg.bigSubject,
+          onBack: renderList
+        });
+      };
+      acts.appendChild(rp);
+
+      var cl = document.createElement("button");
+      cl.className = "wb-btn ghost";
+      cl.textContent = "清空本册错题";
+      cl.onclick = function () {
+        if (window.confirm("清空这一册的全部错题（" + items.length + " 条），清空后无法恢复，确定吗？")) {
+          clear({ subject: cfg.subject, book: cfg.book });
+          renderList();
+          if (cfg.onChange) cfg.onChange();
+        }
+      };
+      acts.appendChild(cl);
+      body.appendChild(acts);
+    }
+
+    renderList();
+    return { close: close, refresh: renderList };
+  }
+
+  /* ---------------- 跨册汇总 ---------------- */
+  /* 门户页没有各科题库，重练只能按答案的形状造干扰项：
+     纯数字 → 加减 1、加减 10；带声调的拼音 → 同音节换声调；还不够就从别的错题答案里借。 */
+  var TONE = (function () {
+    var sets = [["a", "ā", "á", "ǎ", "à"], ["e", "ē", "é", "ě", "è"], ["i", "ī", "í", "ǐ", "ì"],
+                ["o", "ō", "ó", "ǒ", "ò"], ["u", "ū", "ú", "ǔ", "ù"], ["ü", "ǖ", "ǘ", "ǚ", "ǜ"]], m = {};
+    sets.forEach(function (s) {
+      for (var i = 1; i < s.length; i++) m[s[i]] = s;
+    });
+    return m;
+  })();
+
+  function tonesOf(py) {
+    for (var i = 0; i < py.length; i++) {
+      var s = TONE[py[i]];
+      if (s) {
+        return [1, 2, 3, 4].map(function (k) { return py.slice(0, i) + s[k] + py.slice(i + 1); });
+      }
+    }
+    return [];
+  }
+
+  function numOptions(ans) {
+    var v = parseFloat(ans);
+    if (!isFinite(v)) return [];
+    var d = (String(ans).split(".")[1] || "").length, out = [];
+    [v + 1, v - 1, v + 10, v - 10].forEach(function (c) {
+      var s = c.toFixed(d);
+      if (c > 0 && s !== ans && out.indexOf(s) < 0) out.push(s);
+    });
+    return out.slice(0, 3);
+  }
+
+  function defaultOptions(it) {
+    var ans = String(it.answer);
+    var opts = /^-?\d+(\.\d+)?$/.test(ans) ? numOptions(ans) : tonesOf(ans);
+    if (opts.length < 3) {
+      list({}).forEach(function (r) {
+        var a = String(r.answer);
+        if (a !== ans && opts.indexOf(a) < 0 && opts.length < 3) opts.push(a);
+      });
+    }
+    return [ans].concat(opts.slice(0, 3));
+  }
+
+  function openAll(cfg) {
+    cfg = cfg || {};
+    var name = cfg.bookName || function (s, b) { return b; };
+    var shell = makeShell(cfg.title || "错题本 · 全部册次");
+    var body = shell.body;
+    var items = [];
+
+    function renderList() {
+      items = list({});
+      body.innerHTML = "";
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.className = "wb-empty";
+        empty.textContent = "还没有错题。去任意一册做几道（认字辨调、算一算），做错的会自动记到这里。";
+        body.appendChild(empty);
+        return;
+      }
+
+      // 先按「册」数一遍，给家长一个总览
+      var order = [], by = {};
+      items.forEach(function (r) {
+        var k = r.subject + "|" + r.book;
+        if (!by[k]) { by[k] = 0; order.push(k); }
+        by[k]++;
+      });
+      var tip = document.createElement("div");
+      tip.className = "wb-tip";
+      tip.textContent = "共 " + items.length + " 道，分散在 " + order.length + " 册：" +
+        order.map(function (k) {
+          var q = k.split("|");
+          return name(q[0], q[1]) + " " + by[k] + " 道";
+        }).join(" · ");
+      body.appendChild(tip);
+
+      var table = document.createElement("div");
+      table.className = "wb-list";
+      items.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "wb-row";
+        var main = document.createElement("div");
+        main.className = "wb-main";
+        var tag = document.createElement("span");
+        tag.className = "wb-tag";
+        tag.textContent = name(r.subject, r.book);
+        var p = document.createElement("b");
+        p.textContent = r.prompt;
+        var ans = document.createElement("span");
+        ans.className = "wb-ans";
+        ans.textContent = r.answer;
+        var meta = document.createElement("span");
+        meta.className = "wb-meta";
+        meta.textContent = (r.page ? "p" + r.page + " · " : "") + relTime(r.ts);
+        main.appendChild(tag); main.appendChild(p); main.appendChild(ans); main.appendChild(meta);
+        row.appendChild(main);
+
+        var right = document.createElement("div");
+        right.className = "wb-right";
+        var n = document.createElement("span");
+        n.className = "wb-n";
+        n.textContent = "×" + (r.n || 1);
+        right.appendChild(n);
+        if (cfg.jumpHref) {
+          var go = document.createElement("a");
+          go.className = "wb-go";
+          go.href = cfg.jumpHref(r);
+          go.textContent = "去看看";
+          right.appendChild(go);
+        }
+        row.appendChild(right);
+        table.appendChild(row);
+      });
+      body.appendChild(table);
+
+      var acts = document.createElement("div");
+      acts.className = "wb-acts";
+      var rp = document.createElement("button");
+      rp.className = "wb-btn";
+      rp.textContent = "混着重练 " + Math.min(8, items.length) + " 道";
+      rp.onclick = function () {
+        body.innerHTML = "";
+        replay(items, {
+          host: body,
+          ask: function (x) { return x.subject === "chn" ? "这个字念什么？" : "这道题等于多少？"; },
+          makeOptions: cfg.makeOptions || defaultOptions,
+          bigSubject: function (x) { return x.subject === "chn"; },
+          onBack: renderList
+        });
+      };
+      acts.appendChild(rp);
+
+      var cl = document.createElement("button");
+      cl.className = "wb-btn ghost";
+      cl.textContent = "清空全部错题";
+      cl.onclick = function () {
+        if (window.confirm("清空所有册次的错题（" + items.length + " 道），清空后无法恢复，确定吗？")) {
+          clear({});
+          renderList();
+          if (cfg.onChange) cfg.onChange();
+        }
+      };
+      acts.appendChild(cl);
+      body.appendChild(acts);
+    }
+
+    renderList();
+    return { close: shell.close, refresh: renderList };
+  }
+
+  function badgeHost(host, filter) {
+    var b = document.createElement("button");
+    b.className = "wb-badge";
+    b.onclick = filter.onClick;
+    function paint() {
+      var n = count({ subject: filter.subject, book: filter.book });
+      b.textContent = "错题 " + n + " 道";
+      b.classList.toggle("on", n > 0);
+    }
+    paint();
+    host.appendChild(b);
+    return { paint: paint };
+  }
+
+  window.WrongBook = {
+    add: add, list: list, count: count, clear: clear,
+    openPanel: openPanel, openAll: openAll, badge: badgeHost,
+    replay: replay, defaultOptions: defaultOptions, available: available
+  };
+})();
+</script>
+<script>
+var DATA = {"book_id":"en-g4b","title":"义务教育教科书·英语 三年级上册","units":[{"unit_id":"en-g4b-u1","no":1,"name":"It’s on your head","theme":"Positions","pages":{"printed_start":1,"printed_end":5},"objectives":["Ask about the position of something","Describe things’ positions","Put your things in order"],"sentences":[{"t":"Where’s my water bottle?","p":1},{"t":"Where’s my new cap?","p":1},{"t":"Yes, it is.","p":1},{"t":"Here you are.","p":1},{"t":"Thank you, Mum.","p":1},{"t":"Lingling, where’s your ruler?","p":2},{"t":"It’s in my pencil case.","p":2},{"t":"Peter, where’s your cap?","p":2},{"t":"It’s on my head.","p":2},{"t":"It’s under the chair.","p":2},{"t":"Where’s the cat?","p":2},{"t":"Look and say.","p":3},{"t":"Dino is between the boxes.","p":3},{"t":"Where’s Dino?","p":3},{"t":"Let’s write.","p":4},{"t":"Don’t hide in there.","p":4},{"t":"It’s dangerous.","p":4},{"t":"I’m not here!","p":4},{"t":"Tim and Dino are playing hide-and-seek.","p":4},{"t":"And they sing a happy tune.","p":5},{"t":"The other usually follows.","p":5},{"t":"It’s on your head.","p":5}],"words":[{"w":"on","zh":"在……上面"},{"w":"where","zh":"在哪里"},{"w":"where’s=where is","zh":""},{"w":"in","zh":"在……里面"},{"w":"under","zh":"在……下面"},{"w":"put","zh":"放；放置"},{"w":"between","zh":"在……之间"},{"w":"beside","zh":"在……旁边"},{"w":"behind","zh":"在……后面"},{"w":"window","zh":"窗户"},{"w":"door","zh":"门"},{"w":"fly","zh":"飞；放飞"},{"w":"brown","zh":"棕色的；棕色"}]},{"unit_id":"en-g4b-u2","no":2,"name":"What classes do you have this morning?","theme":"School subjects","pages":{"printed_start":6,"printed_end":10},"objectives":["Name school subjects","Talk about classes you have","Join a club you like"],"sentences":[{"t":"PE today. I like all the subjects.","p":6},{"t":"Good morning, Jerry.","p":6},{"t":"Good morning, Mingming.","p":6},{"t":"We have Chinese, maths and PE.","p":7},{"t":"I like English.","p":7},{"t":"What subject do you like, Lingling?","p":7},{"t":"Look, think and say.","p":8},{"t":"I have art and PE.","p":9},{"t":"What subject do you like?","p":9},{"t":"Chinese poems.","p":9},{"t":"Good job, Dino.","p":9},{"t":"Hello, Tim and Dino.","p":9},{"t":"Let’s write.","p":9},{"t":"Do you like drawing and painting?","p":9},{"t":"205 on Thursdays.","p":9},{"t":"Hello, Mr Lin.","p":9},{"t":"Rowing up, up, up.","p":10},{"t":"What classes do you have this morning?","p":10},{"t":"Finish the questionnaire and join a club.","p":10},{"t":"How many classes do you have in a day?","p":10},{"t":"I have                                                                   .","p":10},{"t":"What subject do you like best?","p":10},{"t":"I like                                                                     .","p":10},{"t":"What do you do in English classes?","p":10},{"t":"Do you listen and speak?","p":10},{"t":"Do you chant and sing?","p":10},{"t":"Do you play and act?","p":10},{"t":", join the English Club now.","p":10},{"t":"We do everything in English!","p":10}],"words":[{"w":"English","zh":"英语"},{"w":"maths","zh":"数学"},{"w":"Chinese","zh":"语文；中文；中国的"},{"w":"PE","zh":"体育"},{"w":"subject","zh":"学科；课程"},{"w":"every","zh":"每个；每一"},{"w":"us","zh":"我们（宾格）"},{"w":"meet","zh":"碰头；见面"}]},{"unit_id":"en-g4b-u3","no":3,"name":"Today is Wednesday","theme":"Plans","pages":{"printed_start":11,"printed_end":15},"objectives":["Ask about days of the week","Talk about your weekly plan"],"sentences":[{"t":"What day is it today?","p":11},{"t":"It’s my birthday.","p":11},{"t":"I’m happy today.","p":11},{"t":"It’s Wednesday. Great!","p":11},{"t":"I can play football today.","p":11},{"t":"It’s Tuesday.","p":11},{"t":"Today is Friday.","p":11},{"t":"Today is Wednesday.","p":11},{"t":"Today is Saturday.","p":11},{"t":"It’s Monday.","p":12},{"t":"Make a plan for your weekend.","p":13},{"t":"I go to the park on Saturday morning.","p":13},{"t":"Sorry, I can’t.","p":14},{"t":"No, it isn’t. Tomorrow is Saturday.","p":14},{"t":"We can go to the park.","p":14},{"t":"Look! It’s Saturday now.","p":14},{"t":"Vicky wears a vest.","p":15},{"t":"She takes a test.","p":15},{"t":"Vicky plays the violin.","p":15},{"t":"She tries her best.","p":15},{"t":"Let’s sing.","p":15}],"words":[{"w":"today","zh":"今天"},{"w":"tomorrow","zh":"明天"},{"w":"Sunday","zh":"星期日"},{"w":"Monday","zh":"星期一"},{"w":"Tuesday","zh":"星期二"},{"w":"Wednesday","zh":"星期三"},{"w":"Thursday","zh":"星期四"},{"w":"Friday","zh":"星期五"},{"w":"Saturday","zh":"星期六"},{"w":"park","zh":"公园；停放"},{"w":"sorry","zh":"抱歉"},{"w":"look","zh":"看"},{"w":"now","zh":"现在"}]},{"unit_id":"en-g4b-u4","no":4,"name":"Class One gets 54 points","theme":"Teamwork","pages":{"printed_start":21,"printed_end":25},"objectives":["Count from 1 to 100","Add numbers","Talk about numbers in life"],"sentences":[{"t":"I’m No. 23.","p":21},{"t":"I’m No.11.","p":21},{"t":"Class One!","p":21},{"t":"There is a basketball match between Class One and Class Two.","p":21},{"t":"Class Two!","p":21},{"t":"Class One gets 54 points.","p":21},{"t":"Class Two gets 52 points.","p":21},{"t":"Thank you.","p":21},{"t":"I’m No.16.","p":21},{"t":"This is one hundred.","p":22},{"t":"It’s fifty-six.","p":22},{"t":"It’s twenty-eight.","p":22},{"t":"Let’s play a game.","p":22},{"t":"We know the total. It’s one hundred.","p":23},{"t":"The missing number is                  .","p":23},{"t":"Read, think and write.","p":23},{"t":"There is a book corner in our classroom. How many books are there?","p":24},{"t":"Let’s write.","p":24},{"t":"You get one hundred and ten.","p":24},{"t":"How many students are there?","p":24},{"t":"Ready, go!","p":24},{"t":"The walls are white.","p":25},{"t":"The windows are white.","p":25},{"t":"Mr White likes white.","p":25},{"t":"So does Mrs White.","p":25},{"t":"Work in groups. Put a number (10, 20, 30, 40, 50, 60, 70) in each circle.","p":25},{"t":"The sum of the three circles on each line is 100. See which group wins.","p":25}],"words":[{"w":"get","zh":"取得；得到"},{"w":"point","zh":"得分"},{"w":"match","zh":"体育比赛；竞赛"},{"w":"twenty-one","zh":"二十一"},{"w":"thirty","zh":"三十"},{"w":"forty","zh":"四十"},{"w":"fifty","zh":"五十"},{"w":"sixty","zh":"六十"},{"w":"seventy","zh":"七十"},{"w":"eighty","zh":"八十"},{"w":"ninety","zh":"九十"},{"w":"one hundred","zh":"一百"},{"w":"great","zh":"极棒的；极好的"},{"w":"science","zh":"科学"},{"w":"interesting","zh":"有趣的"}]},{"unit_id":"en-g4b-u5","no":5,"name":"She helps students","theme":"People","pages":{"printed_start":26,"printed_end":30},"objectives":["Name common activities","Talk about people’s activities and duties"],"sentences":[{"t":"Miss Li is our teacher.","p":26},{"t":"We all love her.","p":26},{"t":"She teaches English.","p":26},{"t":"Tuesdays and Wednesdays.","p":27},{"t":"Look and say.","p":28},{"t":"I fly a kite.","p":28},{"t":"Anne flies a kite.","p":28},{"t":"I help Mrs Zhou.","p":28},{"t":"Mrs Zhou together.","p":28},{"t":"I teach English.","p":28},{"t":"Let’s write.","p":29},{"t":"He               breakfast.","p":29},{"t":"Mr Chen is on duty. He works hard.","p":29},{"t":"Miss Lin helps people in need.","p":29},{"t":"Rex has six boxes.","p":30},{"t":"In them are six axes.","p":30},{"t":"To take out the six axes.","p":30},{"t":"She helps students.","p":30},{"t":"Write and say.","p":30}],"words":[{"w":"help","zh":"帮助"},{"w":"teach","zh":"教"},{"w":"read","zh":"阅读；读"},{"w":"all","zh":"全部；每一个"},{"w":"love","zh":"爱；喜爱"},{"w":"her","zh":"她（宾格）；她的"},{"w":"cook","zh":"烹调；煮"},{"w":"learn","zh":"学习"},{"w":"people","zh":"人；人们"},{"w":"hard","zh":"努力地"},{"w":"but","zh":"但是"}]},{"unit_id":"en-g4b-u6","no":6,"name":"What’s your favourite season?","theme":"Seasons","pages":{"printed_start":31,"printed_end":35},"objectives":["Name four seasons","Talk about seasons","Describe your favourite season"],"sentences":[{"t":"I’m from Changsha.","p":31},{"t":"It’s hot in Sanya.","p":31},{"t":"I’m from Kunming.","p":31},{"t":"I’m from Beijing.","p":31},{"t":"My favourite season is winter.","p":32},{"t":"What’s your favourite season?","p":32},{"t":"My favourite season is spring. It’s warm.","p":32},{"t":"Look, match and talk.","p":33},{"t":"It’s sunny. It’s hot.","p":33},{"t":"Be careful!","p":34},{"t":"Dino go to the beach.","p":34},{"t":"Winter is snowy.","p":34},{"t":"Let’s sing.","p":35},{"t":"Yeats, Yeats!","p":35},{"t":"You’re young.","p":35},{"t":"Time’s long.","p":35}],"words":[{"w":"favourite","zh":"最喜欢的"},{"w":"season","zh":"季节"},{"w":"from","zh":"来自；从"},{"w":"spring","zh":"春天"},{"w":"warm","zh":"暖和的；温暖的"},{"w":"summer","zh":"夏天"},{"w":"autumn","zh":"秋天"},{"w":"cool","zh":"凉爽的"},{"w":"winter","zh":"冬天"},{"w":"beach","zh":"海滩；沙滩"},{"w":"careful","zh":"小心的"},{"w":"dear","zh":"亲爱的"},{"w":"snow","zh":"雪；下雪"}]},{"unit_id":"en-g4b-u7","no":7,"name":"What can you see?","theme":"Places where we live","pages":{"printed_start":41,"printed_end":45},"objectives":["Name things in the place where you live","Describe what you can see"],"sentences":[{"t":"I can see a river.","p":41},{"t":"What can you see?","p":41},{"t":"I can see white clouds.","p":41},{"t":"What a beautiful place!","p":41},{"t":"I can see stars.","p":43},{"t":"I can see colourful flowers.","p":43},{"t":"I can see the blue sky.","p":43},{"t":"Think and say.","p":43},{"t":"There are many trees and flowers.","p":44},{"t":"Let’s write.","p":44},{"t":"I can see the moon.","p":44},{"t":"Look, write and say. What can you see?","p":45},{"t":"Bees buzz in the garden.","p":45},{"t":"Buzz, buzz, buzz.","p":45},{"t":"A zebra lives in the zoo.","p":45},{"t":"Zebra, zebra, zebra.","p":45},{"t":"I can see                          . There are many beautiful                          .","p":45},{"t":"I can see the sun.","p":45}],"words":[{"w":"cloud","zh":"云"},{"w":"the sun","zh":"太阳"},{"w":"sky","zh":"天空"},{"w":"river","zh":"江；河"},{"w":"boat","zh":"小船"},{"w":"place","zh":"地方"},{"w":"mountain","zh":"高山；山脉"},{"w":"lake","zh":"湖"},{"w":"sea","zh":"海；海洋"},{"w":"the moon","zh":"月亮"},{"w":"so","zh":"如此；这么"}]},{"unit_id":"en-g4b-u8","no":8,"name":"He is cleaning the window","theme":"Working together","pages":{"printed_start":46,"printed_end":50},"objectives":["Talk about what someone is doing","Describe how people work together","Be a volunteer and clean up some public places drinking water."],"sentences":[{"t":"Lingling’s father is exercising.","p":46},{"t":"It’s a Sunday morning.","p":46},{"t":"The cat is sleeping.","p":46},{"t":"Look! What is Dongdong doing?","p":46},{"t":"Make a sentence.","p":47},{"t":"He is cleaning the window.","p":47},{"t":"What is he doing?","p":47},{"t":"Look and say.","p":48},{"t":"Everyone is having a good time.","p":48},{"t":"The man is singing. The woman is...","p":48},{"t":"Thank you.","p":49},{"t":"You’re welcome.","p":49},{"t":"Do you want to join them?","p":49},{"t":"What is he/she doing?","p":50},{"t":"We wait for a train.","p":50},{"t":"We’re drawing and painting.","p":50}],"words":[{"w":"clean","zh":"（把……）弄干净；打扫；洁净的"},{"w":"exercise","zh":"运动；锻炼"},{"w":"sleep","zh":"睡觉"},{"w":"drink","zh":"喝；饮"},{"w":"water","zh":"水"},{"w":"sweep","zh":"打扫；清扫"},{"w":"walk","zh":"走；行走"},{"w":"grass","zh":"草；草地"},{"w":"dirty","zh":"脏的"},{"w":"busy","zh":"忙碌的"}]},{"unit_id":"en-g4b-u9","no":9,"name":"The Dragon Boat Festival","theme":"A traditional festival","pages":{"printed_start":51,"printed_end":55},"objectives":["Name activities of the Dragon Boat Festival","Talk about traditions of the Dragon Boat","Make zongzi"],"sentences":[{"t":"Qu Yuan.","p":51},{"t":"It is the Dragon Boat Festival.","p":51},{"t":"They are having a dragon boat race.","p":51},{"t":"They are eating zongzi.","p":51},{"t":"What are they doing?","p":51},{"t":"They are making zongzi.","p":52},{"t":"Make a mind map and say.","p":53},{"t":"China. It’s a day to remember a Chinese poet...","p":53},{"t":"Who is Qu Yuan?","p":54},{"t":"People do it to remember Qu Yuan.","p":54},{"t":"Oh, I see.","p":54},{"t":"Dragon Boat Festival.","p":54},{"t":"What are you doing, Tim?","p":54},{"t":"Let’s write.","p":54},{"t":"Let’s make zongzi.","p":55},{"t":"And sit by the sea.","p":55},{"t":"And have some tea.","p":55}],"words":[{"w":"dragon","zh":"龙"},{"w":"festival","zh":"节日"},{"w":"Dragon Boat Festival","zh":"端午节"},{"w":"do","zh":"做；助动词"},{"w":"race","zh":"竞赛"},{"w":"remember","zh":"纪念"},{"w":"make","zh":"制作；制定"},{"w":"about","zh":"关于"},{"w":"country","zh":"国家"},{"w":"month","zh":"月；月份"},{"w":"show","zh":"展示；表现出"}]},{"unit_id":"en-g4b-u10","no":10,"name":"What does that sign mean?","theme":"Signs and rules","pages":{"printed_start":56,"printed_end":60},"objectives":["Ask about the meaning of a sign","Talk about signs you see in daily life","Tell someone to follow a sign"],"sentences":[{"t":"It’s green now.","p":56},{"t":"Let’s go.","p":56},{"t":"What does that sign mean?","p":56},{"t":"It means “No swimming”.","p":57},{"t":"Do not pick flowers.","p":57},{"t":"No swimming.","p":57},{"t":"No fishing.","p":57},{"t":"No smoking.","p":57},{"t":"No spitting.","p":57},{"t":"Do not use a mobile phone.","p":57},{"t":"It means “No smoking”.","p":57},{"t":"Look, think and say. What does it mean?","p":58},{"t":"It’s Saturday. Tim and Dino go to a park. There are beautiful flowers there.","p":59},{"t":"Dino wants to pick one. But they see a sign. It means “Do not pick flowers”.","p":59},{"t":"“No pets”. “Am I a pet?” Dino asks. “No. You’re my friend!” Tim answers.","p":59},{"t":"Let’s write.","p":59},{"t":"We can swim there.","p":59},{"t":"You can’t swim here.","p":59},{"t":"Look at that sign.","p":59},{"t":"Dino sees a sign in the park.","p":59},{"t":"It means “                      ”.","p":59},{"t":"There is a sign in the cinema.","p":59},{"t":"Tim says to Dino, “You’re my                       !”","p":59},{"t":"Tim, there is a park.","p":59},{"t":"Mr Li washes a sweater.","p":60},{"t":"Mrs Li bakes some bread.","p":60},{"t":"They work with pleasure.","p":60},{"t":"What signs can you see in these places? Draw and write.","p":60}],"words":[{"w":"sign","zh":"标志；指示牌"},{"w":"mean","zh":"意思是"},{"w":"light","zh":"灯"},{"w":"must","zh":"必须"},{"w":"stop","zh":"停止；停下"},{"w":"wait","zh":"等；等候"},{"w":"use","zh":"用；使用"},{"w":"phone","zh":"电话"},{"w":"smoke","zh":"吸烟"},{"w":"spit","zh":"吐口水；吐唾沫"},{"w":"pick","zh":"摘"}]}],"stats":{"sentences":213,"words":116}};
+
+function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls;
+  if(text != null) e.textContent = text; return e; }
+function randInt(lo, hi){ return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = randInt(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+var poolAll = [];
+DATA.units.forEach(function(u){ u.words.forEach(function(w){ if(w.zh) poolAll.push(w); }); });
+
+var chips = document.getElementById('chips');
+[['单元', DATA.units.length], ['课文句子', DATA.stats.sentences], ['单词', DATA.stats.words]].forEach(function(x){
+  var c = el('div','chip'); c.appendChild(el('b', null, x[1])); c.appendChild(document.createTextNode(x[0])); chips.appendChild(c);
+});
+
+var VIEW = 'text';
+var cur = DATA.units[0];
+
+function drawUnits(){
+  var box = document.getElementById('units');
+  box.innerHTML = '';
+  DATA.units.forEach(function(u){
+    var b = el('button', u.unit_id === cur.unit_id ? 'on' : '');
+    b.appendChild(document.createTextNode('Unit ' + u.no + '  ' + u.name));
+    b.appendChild(el('i', null, u.theme + ' · p' + u.pages.printed_start + '–' + u.pages.printed_end +
+      ' · ' + u.words.length + ' 词'));
+    b.onclick = function(){ cur = u; drawUnits(); drawPanel(); };
+    box.appendChild(b);
+  });
+}
+
+function drawPanel(){
+  var p = document.getElementById('panel');
+  p.innerHTML = '';
+  p.appendChild(el('h2', null, 'Unit ' + cur.no + '  ' + cur.name));
+  p.appendChild(el('div','sub', cur.theme + ' · 印刷页 ' + cur.pages.printed_start + '–' + cur.pages.printed_end +
+    ' · ' + cur.words.length + ' 个词 · ' + cur.sentences.length + ' 句话'));
+
+  if(cur.objectives.length){
+    var ul = el('ul','goals');
+    cur.objectives.forEach(function(o){ ul.appendChild(el('li', null, o)); });
+    p.appendChild(ul);
+  }
+
+  var tabs = el('div','tabs');
+  [['text','课文'], ['words','单词'], ['quiz','练一练']].forEach(function(t){
+    var b = el('button', VIEW === t[0] ? 'on' : '', t[1]);
+    b.onclick = function(){ VIEW = t[0]; drawPanel(); };
+    tabs.appendChild(b);
+  });
+  p.appendChild(tabs);
+
+  var body = el('div');
+  p.appendChild(body);
+  if(VIEW === 'text') drawText(body);
+  else if(VIEW === 'words') drawWords(body);
+  else drawQuiz(body);
+}
+
+function drawText(box){
+  if(!cur.sentences.length){ box.appendChild(el('div','empty','这一单元没有抽到干净的句子。')); return; }
+  box.appendChild(el('div','hint','按书上的顺序排；左边是印刷页码，可以翻书对上。角色名在书上和图排在一起，这里没有硬配对话。'));
+  var ul = el('ul','sent');
+  cur.sentences.forEach(function(s){
+    var li = el('li');
+    li.appendChild(el('em', null, 'p' + s.p));
+    li.appendChild(document.createTextNode(s.t));
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+}
+
+function drawWords(box){
+  if(!cur.words.length){ box.appendChild(el('div','empty','这一单元的词表没抽到。')); return; }
+  var g = el('div','words');
+  cur.words.forEach(function(w){
+    var d = el('div','word');
+    d.appendChild(el('b', null, w.w));
+    d.appendChild(el('span', null, w.zh || '（缩写／同义写法，书上没有单独释义）'));
+    g.appendChild(d);
+  });
+  box.appendChild(g);
+}
+
+/* 练一练：看中文，选英文。干扰项先取本单元的词（同一个话题，如动物、颜色），不够再从全册补，
+   而且优先挑首字母不同的，免得一眼就猜出来。功能词（the / like / it）不进干扰项——
+   「晴朗的」配 the、like，孩子不认识也能排除，那不算题。 */
+var FUNC = {'the':1,'a':1,'an':1,'is':1,'am':1,'are':1,'it':1,'its':1,"it's":1,'isn':1,
+  'this':1,'that':1,'these':1,'those':1,'my':1,'your':1,'his':1,'her':1,'our':1,'their':1,
+  'and':1,'or':1,'to':1,'of':1,'for':1,'in':1,'on':1,'at':1,'with':1,'like':1,'not':1,
+  'no':1,'yes':1,'do':1,'does':1,'be':1,'i':1,'you':1,'he':1,'she':1,'we':1,'they':1,'them':1};
+
+function distractors(w, n){
+  var mine = [], same = [], other = [];
+  cur.words.forEach(function(x){
+    if(!x.zh || x.w === w.w || FUNC[x.w.toLowerCase()]) return;
+    mine.push(x.w);
+  });
+  if(!mine.length)                       // 这一单元全是功能词时，退回不过滤
+    cur.words.forEach(function(x){ if(x.zh && x.w !== w.w) mine.push(x.w); });
+  poolAll.forEach(function(x){
+    if(x.w === w.w || cur.words.indexOf(x) >= 0 || FUNC[x.w.toLowerCase()]) return;
+    (x.w[0].toLowerCase() === w.w[0].toLowerCase() ? same : other).push(x.w);
+  });
+  shuffle(mine); shuffle(other); shuffle(same);
+  var out = [];
+  mine.concat(other, same).forEach(function(v){
+    if(out.length < n && out.indexOf(v) < 0) out.push(v);
+  });
+  return out;
+}
+
+function drawQuiz(box){
+  var pool = cur.words.filter(function(w){ return w.zh; });
+  var wrap = el('div','quiz');
+  box.appendChild(wrap);
+  if(pool.length < 4){
+    wrap.appendChild(el('div','empty','这一单元能出的词不到 4 个（不够凑四个选项），这一册的练一练先不出题。'));
+    return;
+  }
+
+  function start(){
+    wrap.innerHTML = '';
+    var items = shuffle(pool.slice()).slice(0, 8);
+    var i = 0, right = 0;
+    var bar = el('div','bar');
+    var qEl = el('div','q');
+    var hint = el('div','hint','下面哪个是它对应的英文？');
+    var opts = el('div','opts');
+    var line = el('div','tagline');
+    wrap.appendChild(el('div','bar','本单元 ' + pool.length + ' 个词 · 本轮 ' + items.length + ' 题'));
+    wrap.appendChild(bar); wrap.appendChild(qEl); wrap.appendChild(hint);
+    wrap.appendChild(opts); wrap.appendChild(line);
+
+    function step(){
+      if(i >= items.length){
+        qEl.textContent = '做完啦';
+        hint.textContent = '';
+        opts.innerHTML = '';
+        bar.textContent = '';
+        line.innerHTML = '';
+        line.appendChild(el('b', null, '答对 ' + right + ' / ' + items.length));
+        var again = el('button','opt','再来一轮');
+        again.style.maxWidth = '160px';
+        again.onclick = start;
+        wrap.appendChild(again);
+        return;
+      }
+      var it = items[i], ans = it.w;
+      bar.textContent = '第 ' + (i + 1) + ' / ' + items.length + ' 题';
+      qEl.textContent = it.zh;
+      opts.innerHTML = '';
+      line.innerHTML = '';
+      shuffle([ans].concat(distractors(it, 3))).forEach(function(v){
+        var b = el('button','opt', v);
+        b.onclick = function(){
+          opts.querySelectorAll('.opt').forEach(function(x){ x.disabled = true; });
+          if(v === ans){ b.classList.add('ok'); right++; }
+          else {
+            b.classList.add('bad');
+            opts.querySelectorAll('.opt').forEach(function(x){ if(x.textContent === ans) x.classList.add('ok'); });
+            noteWrong(it, v, ans);
+          }
+          line.textContent = '这个词在教材 Unit ' + cur.no + '（p' + cur.pages.printed_start + '–' +
+            cur.pages.printed_end + '）的词表里。';
+          i++;
+          setTimeout(step, v === ans ? 550 : 1500);
+        };
+        opts.appendChild(b);
+      });
+    }
+    step();
+  }
+  start();
+}
+
+/* 错题：走共用的错题本，选项一起存下来，门户那边重练也能用 */
+function noteWrong(it, mine, ans){
+  if(!window.WrongBook) return;
+  WrongBook.add({
+    subject: 'en', book: DATA.book_id, ref: cur.unit_id, kind: 'word',
+    prompt: it.zh, answer: ans, mine: mine, page: cur.pages.printed_start,
+    opts: distractors(it, 3)
+  });
+  if(badge) badge.paint();
+}
+
+var badge = null;
+function mountBadge(){
+  if(!window.WrongBook) return;
+  badge = WrongBook.badge(document.getElementById('wb-slot'), {
+    subject: 'en', book: DATA.book_id,
+    onClick: function(){
+      WrongBook.openPanel({
+        subject:'en', book:DATA.book_id,
+        title:'单词错题 · ' + (DATA.title || ''),
+        ask:'这个词的英文是？',
+        makeOptions:function(it){ return it.opts ? shuffle(it.opts.concat([it.answer])) : [it.answer]; },
+        jumpHref:function(r){ return 'index.html?u=' + encodeURIComponent(r.ref) + '&tab=quiz'; }
+      });
+    }
+  });
+}
+
+drawUnits();
+drawPanel();
+mountBadge();
+
+// 深链：?u=en-g3a-u3&tab=words
+(function(){
+  var q = new URLSearchParams(location.search);
+  var u = q.get('u'), t = q.get('tab');
+  if(t) VIEW = t;
+  if(u){
+    var hit = DATA.units.filter(function(x){ return x.unit_id === u; })[0];
+    if(hit) cur = hit;
+  }
+  if(u || t){ drawUnits(); drawPanel(); }
+})();
+</script>
+<script>/* 错题本 · 语文和数学共用（纯本地，localStorage；file:// 下可用，同一台机器的所有页面共享）
+   存储形状：{ "<科目>|<册>|<课或单元>|<类型>|<题面>": {subject,book,ref,kind,prompt,answer,mine,page,n,ts} }
+   同一道题反复错只累加次数，不重复占位。隐私模式或存储被禁时降级成内存（本次会话有效）。 */
+(function () {
+  "use strict";
+
+  var KEY = "es.wrong.v1";
+  var LIMIT = 300;                 // 总量上限，超了淘汰最久没碰的
+  var mem = {};                    // 降级用
+  var ok = null;
+
+  function available() {
+    if (ok !== null) return ok;
+    try {
+      localStorage.setItem("__es_probe", "1");
+      localStorage.removeItem("__es_probe");
+      ok = true;
+    } catch (e) { ok = false; }
+    return ok;
+  }
+
+  function readAll() {
+    if (!available()) return mem;
+    try {
+      var raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+
+  function writeAll(obj) {
+    if (!available()) { mem = obj; return; }
+    try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) { mem = obj; }
+  }
+
+  function keyOf(r) {
+    return [r.subject, r.book, r.ref || "", r.kind || "", r.prompt].join("|");
+  }
+
+  function add(rec) {
+    if (!rec || !rec.prompt) return;
+    var all = readAll(), k = keyOf(rec), now = Date.now();
+    if (all[k]) {
+      all[k].n = (all[k].n || 1) + 1;
+      all[k].ts = now;
+      if (rec.mine) all[k].mine = rec.mine;
+    } else {
+      all[k] = {
+        subject: rec.subject, book: rec.book, ref: rec.ref || "", kind: rec.kind || "",
+        prompt: rec.prompt, answer: rec.answer, mine: rec.mine || "",
+        page: rec.page || null, opts: rec.opts || null, n: 1, ts: now
+      };
+    }
+    var keys = Object.keys(all);
+    if (keys.length > LIMIT) {
+      keys.sort(function (a, b) { return all[a].ts - all[b].ts; });
+      keys.slice(0, keys.length - LIMIT).forEach(function (k2) { delete all[k2]; });
+    }
+    writeAll(all);
+  }
+
+  function list(filter) {
+    filter = filter || {};
+    var all = readAll();
+    return Object.keys(all).map(function (k) { return all[k]; })
+      .filter(function (r) {
+        if (filter.subject && r.subject !== filter.subject) return false;
+        if (filter.book && r.book !== filter.book) return false;
+        if (filter.ref && r.ref !== filter.ref) return false;
+        return true;
+      })
+      .sort(function (a, b) { return b.ts - a.ts; });
+  }
+
+  function count(filter) { return list(filter).length; }
+
+  function clear(filter) {
+    if (!filter || !Object.keys(filter).length) { writeAll({}); return; }
+    var all = readAll();
+    list(filter).forEach(function (r) { delete all[keyOf(r)]; });
+    writeAll(all);
+  }
+
+  function relTime(ts) {
+    var d = Math.floor((Date.now() - ts) / 1000);
+    if (d < 60) return "刚刚";
+    if (d < 3600) return Math.floor(d / 60) + " 分钟前";
+    if (d < 86400) return Math.floor(d / 3600) + " 小时前";
+    if (d < 86400 * 30) return Math.floor(d / 86400) + " 天前";
+    var t = new Date(ts);
+    return (t.getMonth() + 1) + " 月 " + t.getDate() + " 日";
+  }
+
+  /* ---------------- 四选一重练引擎（两个科目共用） ---------------- */
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function replay(items, opts) {
+    var host = opts.host;
+    var pool = shuffle(items).slice(0, 8);
+    var i = 0, right = 0;
+    host.innerHTML = "";
+
+    function step() {
+      host.innerHTML = "";
+      if (i >= pool.length) {
+        var box = document.createElement("div");
+        box.className = "wb-done";
+        box.textContent = "重练结束：答对 " + right + " / " + pool.length + " 题";
+        host.appendChild(box);
+        var again = document.createElement("button");
+        again.className = "wb-btn";
+        again.textContent = "再来一遍";
+        again.onclick = function () { i = 0; right = 0; pool = shuffle(items).slice(0, 8); step(); };
+        host.appendChild(again);
+        var back = document.createElement("button");
+        back.className = "wb-btn ghost";
+        back.textContent = "回到错题清单";
+        back.onclick = function () { opts.onBack(); };
+        host.appendChild(back);
+        return;
+      }
+      var it = pool[i];
+      var big = typeof opts.bigSubject === "function" ? opts.bigSubject(it) : opts.bigSubject;
+      var bar = document.createElement("div");
+      bar.className = "wb-bar";
+      bar.textContent = "第 " + (i + 1) + " / " + pool.length + " 题　·　答对 " + right;
+      host.appendChild(bar);
+
+      var q = document.createElement("div");
+      q.className = "wb-q" + (big ? " big" : "");
+      q.textContent = it.prompt;
+      host.appendChild(q);
+
+      var ask = document.createElement("div");
+      ask.className = "wb-ask";
+      ask.textContent = (typeof opts.ask === "function" ? opts.ask(it) : opts.ask) || "";
+      host.appendChild(ask);
+
+      var box = document.createElement("div");
+      box.className = "wb-opts";
+      var locked = false;
+      shuffle(opts.makeOptions(it)).forEach(function (o) {
+        var b = document.createElement("button");
+        b.className = "wb-opt";
+        b.textContent = o;
+        b.onclick = function () {
+          if (locked) return;
+          locked = true;
+          var good = o === String(it.answer);
+          b.classList.add(good ? "ok" : "bad");
+          Array.prototype.forEach.call(box.children, function (x) {
+            x.disabled = true;
+            if (x.textContent === String(it.answer)) x.classList.add("ok");
+          });
+          if (good) right++;
+          else add({ subject: it.subject, book: it.book, ref: it.ref, kind: it.kind, prompt: it.prompt, answer: it.answer, mine: o, page: it.page, opts: it.opts });
+          i++;
+          setTimeout(step, good ? 520 : 1100);
+        };
+        box.appendChild(b);
+      });
+      host.appendChild(box);
+    }
+    step();
+  }
+
+  /* ---------------- 面板 ---------------- */
+  /* 蒙层 + 标题 + 内容区：按册面板和跨册面板共用这一层壳 */
+  function makeShell(title) {
+    var mask = document.createElement("div");
+    mask.className = "wb-mask";
+    var box = document.createElement("div");
+    box.className = "wb-box";
+    var head = document.createElement("div");
+    head.className = "wb-head";
+    var h = document.createElement("h3");
+    h.textContent = title;
+    head.appendChild(h);
+    var x = document.createElement("button");
+    x.className = "wb-x";
+    x.textContent = "×";
+    x.onclick = close;
+    head.appendChild(x);
+    box.appendChild(head);
+    var body = document.createElement("div");
+    body.className = "wb-body";
+    box.appendChild(body);
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    mask.addEventListener("click", function (e) { if (e.target === mask) close(); });
+    document.addEventListener("keydown", onEsc);
+
+    function onEsc(e) { if (e.key === "Escape") close(); }
+    function close() {
+      document.removeEventListener("keydown", onEsc);
+      if (mask.parentNode) mask.parentNode.removeChild(mask);
+    }
+    return { body: body, close: close };
+  }
+
+  function openPanel(cfg) {
+    // cfg: {subject, book, ref?, title, ask, makeOptions, jumpHref(item), bigSubject}
+    var items = list({ subject: cfg.subject, book: cfg.book });
+    var shell = makeShell(cfg.title);
+    var body = shell.body, close = shell.close;
+
+    function renderList() {
+      items = list({ subject: cfg.subject, book: cfg.book });
+      body.innerHTML = "";
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.className = "wb-empty";
+        empty.textContent = cfg.emptyText || "这里还没有错题。做错的题会自动记到这里，下次打开还在。";
+        body.appendChild(empty);
+        return;
+      }
+      var tip = document.createElement("div");
+      tip.className = "wb-tip";
+      tip.textContent = "共 " + items.length + " 道（同一道题反复错只算一条，右侧是错的次数）";
+      body.appendChild(tip);
+
+      var table = document.createElement("div");
+      table.className = "wb-list";
+      items.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "wb-row";
+
+        var main = document.createElement("div");
+        main.className = "wb-main";
+        var p = document.createElement("b");
+        p.textContent = r.prompt;
+        main.appendChild(p);
+        var ans = document.createElement("span");
+        ans.className = "wb-ans";
+        ans.textContent = r.answer;
+        main.appendChild(ans);
+        if (r.mine && r.mine !== r.answer) {
+          var mine = document.createElement("span");
+          mine.className = "wb-mine";
+          mine.textContent = "你选过 " + r.mine;
+          main.appendChild(mine);
+        }
+        var meta = document.createElement("span");
+        meta.className = "wb-meta";
+        meta.textContent = (r.page ? "教材 p" + r.page + " · " : "") + relTime(r.ts);
+        main.appendChild(meta);
+        row.appendChild(main);
+
+        var right = document.createElement("div");
+        right.className = "wb-right";
+        var n = document.createElement("span");
+        n.className = "wb-n";
+        n.textContent = "×" + (r.n || 1);
+        n.title = "错了 " + (r.n || 1) + " 次";
+        right.appendChild(n);
+        if (cfg.jumpHref) {
+          var go = document.createElement("a");
+          go.className = "wb-go";
+          go.href = cfg.jumpHref(r);
+          go.textContent = "去看看";
+          right.appendChild(go);
+        }
+        row.appendChild(right);
+        table.appendChild(row);
+      });
+      body.appendChild(table);
+
+      var acts = document.createElement("div");
+      acts.className = "wb-acts";
+      var rp = document.createElement("button");
+      rp.className = "wb-btn";
+      rp.textContent = "重练这 " + Math.min(8, items.length) + " 道";
+      rp.onclick = function () {
+        body.innerHTML = "";
+        replay(items, {
+          host: body, ask: cfg.ask, makeOptions: cfg.makeOptions, bigSubject: cfg.bigSubject,
+          onBack: renderList
+        });
+      };
+      acts.appendChild(rp);
+
+      var cl = document.createElement("button");
+      cl.className = "wb-btn ghost";
+      cl.textContent = "清空本册错题";
+      cl.onclick = function () {
+        if (window.confirm("清空这一册的全部错题（" + items.length + " 条），清空后无法恢复，确定吗？")) {
+          clear({ subject: cfg.subject, book: cfg.book });
+          renderList();
+          if (cfg.onChange) cfg.onChange();
+        }
+      };
+      acts.appendChild(cl);
+      body.appendChild(acts);
+    }
+
+    renderList();
+    return { close: close, refresh: renderList };
+  }
+
+  /* ---------------- 跨册汇总 ---------------- */
+  /* 门户页没有各科题库，重练只能按答案的形状造干扰项：
+     纯数字 → 加减 1、加减 10；带声调的拼音 → 同音节换声调；还不够就从别的错题答案里借。 */
+  var TONE = (function () {
+    var sets = [["a", "ā", "á", "ǎ", "à"], ["e", "ē", "é", "ě", "è"], ["i", "ī", "í", "ǐ", "ì"],
+                ["o", "ō", "ó", "ǒ", "ò"], ["u", "ū", "ú", "ǔ", "ù"], ["ü", "ǖ", "ǘ", "ǚ", "ǜ"]], m = {};
+    sets.forEach(function (s) {
+      for (var i = 1; i < s.length; i++) m[s[i]] = s;
+    });
+    return m;
+  })();
+
+  function tonesOf(py) {
+    for (var i = 0; i < py.length; i++) {
+      var s = TONE[py[i]];
+      if (s) {
+        return [1, 2, 3, 4].map(function (k) { return py.slice(0, i) + s[k] + py.slice(i + 1); });
+      }
+    }
+    return [];
+  }
+
+  function numOptions(ans) {
+    var v = parseFloat(ans);
+    if (!isFinite(v)) return [];
+    var d = (String(ans).split(".")[1] || "").length, out = [];
+    [v + 1, v - 1, v + 10, v - 10].forEach(function (c) {
+      var s = c.toFixed(d);
+      if (c > 0 && s !== ans && out.indexOf(s) < 0) out.push(s);
+    });
+    return out.slice(0, 3);
+  }
+
+  function defaultOptions(it) {
+    var ans = String(it.answer);
+    var opts = /^-?\d+(\.\d+)?$/.test(ans) ? numOptions(ans) : tonesOf(ans);
+    if (opts.length < 3) {
+      list({}).forEach(function (r) {
+        var a = String(r.answer);
+        if (a !== ans && opts.indexOf(a) < 0 && opts.length < 3) opts.push(a);
+      });
+    }
+    return [ans].concat(opts.slice(0, 3));
+  }
+
+  function openAll(cfg) {
+    cfg = cfg || {};
+    var name = cfg.bookName || function (s, b) { return b; };
+    var shell = makeShell(cfg.title || "错题本 · 全部册次");
+    var body = shell.body;
+    var items = [];
+
+    function renderList() {
+      items = list({});
+      body.innerHTML = "";
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.className = "wb-empty";
+        empty.textContent = "还没有错题。去任意一册做几道（认字辨调、算一算），做错的会自动记到这里。";
+        body.appendChild(empty);
+        return;
+      }
+
+      // 先按「册」数一遍，给家长一个总览
+      var order = [], by = {};
+      items.forEach(function (r) {
+        var k = r.subject + "|" + r.book;
+        if (!by[k]) { by[k] = 0; order.push(k); }
+        by[k]++;
+      });
+      var tip = document.createElement("div");
+      tip.className = "wb-tip";
+      tip.textContent = "共 " + items.length + " 道，分散在 " + order.length + " 册：" +
+        order.map(function (k) {
+          var q = k.split("|");
+          return name(q[0], q[1]) + " " + by[k] + " 道";
+        }).join(" · ");
+      body.appendChild(tip);
+
+      var table = document.createElement("div");
+      table.className = "wb-list";
+      items.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "wb-row";
+        var main = document.createElement("div");
+        main.className = "wb-main";
+        var tag = document.createElement("span");
+        tag.className = "wb-tag";
+        tag.textContent = name(r.subject, r.book);
+        var p = document.createElement("b");
+        p.textContent = r.prompt;
+        var ans = document.createElement("span");
+        ans.className = "wb-ans";
+        ans.textContent = r.answer;
+        var meta = document.createElement("span");
+        meta.className = "wb-meta";
+        meta.textContent = (r.page ? "p" + r.page + " · " : "") + relTime(r.ts);
+        main.appendChild(tag); main.appendChild(p); main.appendChild(ans); main.appendChild(meta);
+        row.appendChild(main);
+
+        var right = document.createElement("div");
+        right.className = "wb-right";
+        var n = document.createElement("span");
+        n.className = "wb-n";
+        n.textContent = "×" + (r.n || 1);
+        right.appendChild(n);
+        if (cfg.jumpHref) {
+          var go = document.createElement("a");
+          go.className = "wb-go";
+          go.href = cfg.jumpHref(r);
+          go.textContent = "去看看";
+          right.appendChild(go);
+        }
+        row.appendChild(right);
+        table.appendChild(row);
+      });
+      body.appendChild(table);
+
+      var acts = document.createElement("div");
+      acts.className = "wb-acts";
+      var rp = document.createElement("button");
+      rp.className = "wb-btn";
+      rp.textContent = "混着重练 " + Math.min(8, items.length) + " 道";
+      rp.onclick = function () {
+        body.innerHTML = "";
+        replay(items, {
+          host: body,
+          ask: function (x) { return x.subject === "chn" ? "这个字念什么？" : "这道题等于多少？"; },
+          makeOptions: cfg.makeOptions || defaultOptions,
+          bigSubject: function (x) { return x.subject === "chn"; },
+          onBack: renderList
+        });
+      };
+      acts.appendChild(rp);
+
+      var cl = document.createElement("button");
+      cl.className = "wb-btn ghost";
+      cl.textContent = "清空全部错题";
+      cl.onclick = function () {
+        if (window.confirm("清空所有册次的错题（" + items.length + " 道），清空后无法恢复，确定吗？")) {
+          clear({});
+          renderList();
+          if (cfg.onChange) cfg.onChange();
+        }
+      };
+      acts.appendChild(cl);
+      body.appendChild(acts);
+    }
+
+    renderList();
+    return { close: shell.close, refresh: renderList };
+  }
+
+  function badgeHost(host, filter) {
+    var b = document.createElement("button");
+    b.className = "wb-badge";
+    b.onclick = filter.onClick;
+    function paint() {
+      var n = count({ subject: filter.subject, book: filter.book });
+      b.textContent = "错题 " + n + " 道";
+      b.classList.toggle("on", n > 0);
+    }
+    paint();
+    host.appendChild(b);
+    return { paint: paint };
+  }
+
+  window.WrongBook = {
+    add: add, list: list, count: count, clear: clear,
+    openPanel: openPanel, openAll: openAll, badge: badgeHost,
+    replay: replay, defaultOptions: defaultOptions, available: available
+  };
+})();
+</script>
+</body>
+</html>
