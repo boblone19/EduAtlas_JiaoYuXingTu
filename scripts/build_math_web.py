@@ -44,6 +44,34 @@ def read_json(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def math_instruments() -> list[dict]:
+    """扫 data/knowledge/math-*/unit_<key>.json，得到「哪一册的哪个单元有哪件器材」。
+
+    数学书架页的「能动手的地方」直接用它生成链接，不手写清单——加一件器材、改一个页码，页面自己跟上。
+    """
+    out = []
+    for book_dir in sorted(KNOW.glob("math-*")):
+        book = book_dir.name
+        idx_p = DERIVED / book / "knowledge_index.json"
+        if not idx_p.exists():
+            continue
+        by_uid = {u["unit_id"]: u for u in read_json(idx_p)["units_detail"]}
+        for key, name in INSTRUMENTS:
+            conf_p = book_dir / f"unit_{key}.json"
+            if not conf_p.exists():
+                continue
+            for uid, conf in read_json(conf_p).items():
+                if uid.startswith("_") or uid not in by_uid:
+                    continue
+                out.append({
+                    "book": book, "unit": uid, "key": key, "name": name,
+                    "unit_name": by_uid[uid]["name"],
+                    "page": conf.get("page"),
+                    "note": conf.get("note", ""),
+                })
+    return out
+
+
 def apply_net(book: str, index: dict) -> int:
     """把手写的 unit_net.json 挂到对应单元上（只有挂了 net 的单元才出现「摆一摆」页签）。
 
@@ -189,6 +217,14 @@ def build_book(book: str) -> dict | None:
 
 
 def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
+    instruments = math_instruments()
+    tool_cards = "\n".join(
+        f'''    <a class="card tcard" href="{t['book']}/index.html?u={t['unit']}&tab={t['key']}">
+      <div class="g">{t['name']}</div>
+      <div class="n">{BOOK_NAME[t['book']]} · {t['unit_name']}</div>
+      <div class="n">教材第 {t['page']} 页</div>
+      <div class="note">{t['note']}</div>
+    </a>''' for t in instruments)
     cards = []
     for book, stats in rows:
         name = BOOK_NAME[book]
@@ -236,6 +272,14 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
   .tag.ok{{color:#065f46;background:#d1fae5}}
   .tag.tool{{color:#92400e;background:#fef3c7}}
   .card .n.tool{{color:#b45309;font-weight:600}}
+  .tools{{margin-top:36px}}
+  .tools h2{{font-size:18px;font-weight:600;margin:0 0 6px}}
+  .tools h2 b{{color:#b45309}}
+  .tools .lede{{margin:0 0 14px;color:#6b7280;font-size:13px}}
+  .tcard{{border-color:#fde68a;background:#fffdf5}}
+  .tcard:hover{{border-color:#f59e0b;box-shadow:0 4px 14px rgba(180,83,9,.16)}}
+  .tcard .g{{color:#b45309}}
+  .tcard .note{{color:#78716c;font-size:12px;line-height:1.55;margin-top:6px}}
   footer{{max-width:960px;margin:0 auto;padding:0 16px 40px;color:#6b7280;font-size:12px}}
   a.back{{color:#fff;opacity:.9}}
 </style>
@@ -244,16 +288,21 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
 <header>
   <h1>数学 12 册</h1>
   <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。
-     五下「长方体和正方体」还多一个「摆一摆」：能点棱剪开看展开图，下面还排着「11 种展开图」；五上「可能性」多一个「转一转」：转盘转起来记账；
-     五上「图形的运动」多一个「旋转」：方格纸上绕点 O 转；六上「圆」多一个「拼一拼」：把圆等分拼成长方形，看 πr² 是怎么来的；
-     六下「圆柱与圆锥」多一个「卷一卷」：缠在筒上的一圈纸剪开摊平，长就是底面周长。</p>
+     另有 {len(instruments)} 处还能动手——剪开、转盘、旋转、拼圆、卷纸，都挂在对应单元的页签上，见下面的「能动手的地方」。</p>
   <p><a class="back" href="../index.html">← 全部科目</a> · <a class="back" href="../chn/index.html">语文 12 册</a>
-     · <a class="back" href="../search.html">搜一搜 24 册</a>
-     · <a class="back" href="../index.html#tools">5 件能动手的器材</a></p>
+     · <a class="back" href="../search.html">搜一搜 32 册</a>
+     · <a class="back" href="#tools">↓ 跳到能动手的地方</a></p>
 </header>
 <main>
   <div class="grid">
 {chr(10).join(cards)}
+  </div>
+  <div class="tools" id="tools">
+    <h2>能动手的地方 <b>{len(instruments)}</b> 处</h2>
+    <p class="lede">不是看动画，是能拖着玩的：点开就落在那一册、那个单元的页签上，旁边写着教材页码，可以翻书对着看。</p>
+    <div class="grid">
+{tool_cards}
+    </div>
   </div>
 </main>
 <footer>12 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标 12 册 225 条，都写了依据（哪个课时标题、哪道例题）。口算题分两种：教材正文里印全的算式直接收（标页码，可翻书对上）；分数和百分数单元的算式是竖排分数线、抽不成文字，按本单元教过的题型用程序生成（标「生成」）。两种题的答案都由程序算，不是教材印刷的答案。</footer>
