@@ -190,6 +190,12 @@ def main() -> None:
 .book .flag.on {{ color: #b4691f; font-weight: 600; }}
 .shelf {{ grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }}
 .book .nums span {{ text-align: left; }}
+/* 手机上让 hero 竖排：不然统计胶囊会被右侧「错题本」挤成 2+1 */
+@media (max-width: 620px) {{
+  .hero {{ display: block; }}
+  .stats {{ margin-top: 14px; }}
+  .stat {{ flex: 1 1 calc(33.333% - 7px); min-width: 0; }}
+}}
 </style>
 </head>
 <body>

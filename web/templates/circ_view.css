@@ -1,7 +1,7 @@
 /* 拼一拼（圆的面积）的样式：左图右卡，卡片复用 net-* 那套观感，类名独立。 */
 
 .circ-wrap { display: grid; grid-template-columns: 1fr 252px; gap: 16px; align-items: start; }
-@media (max-width: 840px) { .circ-wrap { grid-template-columns: 1fr; } }
+@media (max-width: 820px) { .circ-wrap { grid-template-columns: 1fr; } }
 .circ-board { background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 2px; }
 .circ-board svg { display: block; margin: 0 auto; max-width: 100%; }
 

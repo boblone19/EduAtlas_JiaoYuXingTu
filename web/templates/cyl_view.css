@@ -1,7 +1,7 @@
 /* 卷一卷（圆柱的侧面展开）的样式：左图右卡，类名独立，观感与 net 和 circ 那两套一致。 */
 
 .cyl-wrap { display: grid; grid-template-columns: 1fr 252px; gap: 16px; align-items: start; }
-@media (max-width: 840px) { .cyl-wrap { grid-template-columns: 1fr; } }
+@media (max-width: 820px) { .cyl-wrap { grid-template-columns: 1fr; } }
 .cyl-board { background: #fbfcfe; border: 1px solid var(--line); border-radius: 12px; padding: 2px; }
 .cyl-board svg { display: block; margin: 0 auto; max-width: 100%; }
 
