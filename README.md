@@ -78,7 +78,14 @@ python scripts/vendor_spinner.py            # 抽「转盘」器材到 web/vendo
 
 ```bash
 python scripts/extract_english.py            # 英语：课文句子 / 单元词表 / 单元目标（PDF 有文本层，不 OCR）
+python scripts/extract_english2.py           # 五下、六下：另一套版式，按 span 坐标聚类切句
 python scripts/build_en_web.py               # 英语网页：output/web/en/（8 册书架 + 单册三页签）
+```
+
+```bash
+python scripts/build_search.py               # 跨册检索：output/web/search.html
+python scripts/build_today.py                # 今天练 10 道：output/web/today.html（要最后跑，依赖三科数据）
+python scripts/build_shelf.py                # 门户：output/web/index.html
 ```
 
 ## 当前阶段
@@ -147,9 +154,13 @@ M0 骨架、M1 单册内容层、M2 三形态打样、M3 语文 12 册内容层�
 
 ## 跨册检索、错题本、教材页码（M4.6）
 
-- **搜一搜**：`output/web/search.html`，构建时把语文 517 课 + 数学 102 单元 + 英语 60 单元压成约 144 KB 索引
-  内联进页面（页面 237 KB），纯子串 + 字段权重匹配，结果按科目分组、带页码、可直达；
+- **搜一搜**：`output/web/search.html`，构建时把语文 517 课 + 数学 102 单元 + 英语 81 单元压成 159 KB 索引
+  内联进页面（页面 252 KB），纯子串 + 字段权重匹配，结果按科目分组、带页码、可直达；
   支持 `?q=分数`、`?q=mooncake` 这种深链（D-033、D-052）。
+- **今天练 10 道**：`output/web/today.html`，不知道今天从哪开始的时候点这个。三科混着出 10 道
+  （数学 4 · 语文 4 · 英语 2），答完给分数，答错的自带进错题本。2839 道题
+  （语文辨字 2094 / 数学口算 432 / 英语填空 313），单文件 325 KB。
+  题目全部来自已有数据，不新造；支持 `?start=1` 直接开局（D-056）。
 - **英语进检索的两条限制**：两个字母以内不搜（`a`、`it` 命中每个单元），功能词（the / and / you…）也不搜；
   搜不带空格的短串落「单词」页签，搜句子落「课文」页签（D-052）。
 - **错题本**：两科共用一个模块 `web/templates/wrongbook.js`，存 `localStorage`（键 `es.wrong.v1`）。
