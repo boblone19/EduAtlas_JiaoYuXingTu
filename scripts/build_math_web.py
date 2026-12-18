@@ -187,7 +187,8 @@ def build_book(book: str) -> dict | None:
     tpl = (TPL / "math.html").read_text(encoding="utf-8")
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
     html = (tpl
-            .replace("{{BOOK_TITLE}}", f"数学 {BOOK_NAME[book]}")
+            .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
+            .replace("{{BOOK_TITLE}}", f"数学 <em>{BOOK_NAME[book]}</em>")
             .replace("{{JS_COMMON}}", common)
             .replace("{{JS_NET}}", js_net)
             .replace("{{CSS_NET}}", css_net)
@@ -217,6 +218,7 @@ def build_book(book: str) -> dict | None:
 
 
 def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
+    tokens = (TPL / "tokens.css").read_text(encoding="utf-8")
     instruments = math_instruments()
     tool_cards = "\n".join(
         f'''    <a class="card tcard" href="{t['book']}/index.html?u={t['unit']}&tab={t['key']}">
@@ -253,45 +255,47 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>数学 12 册 · 单元导航</title>
 <style>
-  body{{margin:0;background:#f7f8fa;color:#1f2328;
-       font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}}
-  header{{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;padding:30px 20px}}
-  header h1{{margin:0 0 6px;font-size:22px;font-weight:600}}
-  header p{{margin:0;opacity:.9;font-size:14px}}
-  header p + p{{margin-top:8px}}
-  main{{max-width:960px;margin:0 auto;padding:20px 16px 60px}}
-  .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
-  .card{{display:block;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;
-        text-decoration:none;color:inherit;position:relative}}
-  .card:hover{{border-color:#93c5fd;box-shadow:0 4px 14px rgba(37,99,235,.12)}}
+{tokens}
+  *{{box-sizing:border-box}}
+  body{{font-size:16px;line-height:1.7}}
+  header{{padding:34px 20px 4px}}
+  header h1{{margin:0 0 6px;font-size:30px;font-weight:700;letter-spacing:.5px}}
+  header h1 em{{font-style:normal;color:var(--brand)}}
+  header p{{margin:0;color:var(--muted);font-size:14px;line-height:1.7}}
+  header .links{{margin-top:10px;font-size:13px;color:var(--muted)}}
+  header .links a{{color:var(--brand)}}
+  main{{max-width:960px;margin:0 auto;padding:22px 16px 60px}}
+  .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}}
+  .card{{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+        padding:18px 20px;text-decoration:none;color:inherit;position:relative;box-shadow:var(--shadow)}}
+  .card:hover{{border-color:var(--brand-line);box-shadow:0 4px 14px rgba(46,42,38,.12)}}
   .card.off{{opacity:.62}}
-  .card .g{{font-size:17px;font-weight:600;margin-bottom:6px}}
-  .card .n{{color:#6b7280;font-size:13px}}
-  .tag{{position:absolute;top:12px;right:12px;font-size:11px;color:#6b7280;background:#f3f4f6;
-        border-radius:999px;padding:2px 8px}}
-  .tag.ok{{color:#065f46;background:#d1fae5}}
-  .tag.tool{{color:#92400e;background:#fef3c7}}
-  .card .n.tool{{color:#b45309;font-weight:600}}
-  .tools{{margin-top:36px}}
-  .tools h2{{font-size:18px;font-weight:600;margin:0 0 6px}}
-  .tools h2 b{{color:#b45309}}
-  .tools .lede{{margin:0 0 14px;color:#6b7280;font-size:13px}}
-  .tcard{{border-color:#fde68a;background:#fffdf5}}
-  .tcard:hover{{border-color:#f59e0b;box-shadow:0 4px 14px rgba(180,83,9,.16)}}
-  .tcard .g{{color:#b45309}}
-  .tcard .note{{color:#78716c;font-size:12px;line-height:1.55;margin-top:6px}}
-  footer{{max-width:960px;margin:0 auto;padding:0 16px 40px;color:#6b7280;font-size:12px}}
-  a.back{{color:#fff;opacity:.9}}
+  .card .g{{font-size:18px;font-weight:600;margin-bottom:6px}}
+  .card .n{{color:var(--muted);font-size:13px;line-height:1.7}}
+  .tag{{position:absolute;top:14px;right:14px;font-size:11px;color:var(--muted);background:var(--paper-2);
+        border-radius:999px;padding:2px 9px}}
+  .tag.ok{{color:var(--ok);background:var(--ok-bg)}}
+  .tag.tool{{color:var(--brand-deep);background:var(--brand-soft)}}
+  .card .n.tool{{color:var(--brand);font-weight:600}}
+  .tools{{margin-top:40px}}
+  .tools h2{{font-size:20px;font-weight:600;margin:0 0 6px}}
+  .tools h2 b{{color:var(--brand)}}
+  .tools .lede{{margin:0 0 16px;color:var(--muted);font-size:13px}}
+  .tcard{{border-color:var(--brand-line)}}
+  .tcard:hover{{border-color:var(--brand);box-shadow:0 4px 14px rgba(30,99,176,.16)}}
+  .tcard .g{{color:var(--brand)}}
+  .tcard .note{{color:var(--muted);font-size:12px;line-height:1.55;margin-top:6px}}
+  footer{{max-width:960px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:12px;line-height:1.9}}
 </style>
 </head>
-<body>
+<body class="subj-math">
 <header>
-  <h1>数学 12 册</h1>
+  <h1>数学 <em>12 册</em></h1>
   <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。
      另有 {len(instruments)} 处还能动手——剪开、转盘、旋转、拼圆、卷纸，都挂在对应单元的页签上，见下面的「能动手的地方」。</p>
-  <p><a class="back" href="../index.html">← 全部科目</a> · <a class="back" href="../chn/index.html">语文 12 册</a>
-     · <a class="back" href="../search.html">搜一搜 32 册</a>
-     · <a class="back" href="#tools">↓ 跳到能动手的地方</a></p>
+  <div class="links"><a href="../index.html">← 全部科目</a> · <a href="../chn/index.html">语文 12 册</a>
+     · <a href="../search.html">搜一搜 32 册</a>
+     · <a href="#tools">↓ 跳到能动手的地方</a></div>
 </header>
 <main>
   <div class="grid">

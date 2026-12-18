@@ -196,8 +196,9 @@ def build(book: str) -> None:
                   "句子按坐标聚类切的（多栏并排 + 对话框拆行，文本层顺序不是阅读序，见 D-054），"
                   "可能夹杂四五句练习指令，和另外几册一样。错题本存在本机浏览器里，不上传。")
     html = (TPL / "en.html").read_text(encoding="utf-8")
+    html = html.replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
     html = html.replace("{{TITLE}}", f"英语 {stage} · 课本学习页")
-    html = html.replace("{{H1}}", f"英语 {stage}")
+    html = html.replace("{{H1}}", f"英语 <em>{stage}</em>")
     html = html.replace("{{SUB}}", sub)
     html = html.replace("{{FOOTER}}", footer)
     html = html.replace("{{WRONGBOOK}}", (TPL / "wrongbook.js").read_text(encoding="utf-8"))
@@ -244,35 +245,36 @@ def build_shelf() -> None:
                 f'<div class="bcard off"><h3>英语 {name}</h3>'
                 f'<div class="rows"><span>素材已有，还没做</span></div>'
                 f'<div class="tag">抽取脚本按 8 册写，一册能跑通就能批量</div></div>')
+    tokens = (TPL / "tokens.css").read_text(encoding="utf-8")
     html = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>英语 · 课本学习页</title>
 <style>
-  :root{{--ink:#1f2937;--dim:#6b7280;--line:#e5e7eb;--brand:#2563eb;--bg:#f7f8fa}}
+{tokens}
   *{{box-sizing:border-box}}
-  body{{margin:0;background:var(--bg);color:var(--ink);
-       font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}}
-  header{{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;padding:26px 16px 22px}}
+  body{{font-size:15px;line-height:1.65}}
+  header{{padding:32px 16px 4px}}
   .wrap{{max-width:1000px;margin:0 auto}}
-  header h1{{margin:0 0 6px;font-size:24px}}
-  header p{{margin:0;color:#dbeafe;font-size:13px}}
-  main{{max-width:1000px;margin:20px auto 48px;padding:0 16px}}
-  .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}}
-  .bcard{{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;
-         padding:16px 18px;text-decoration:none;color:inherit}}
-  .bcard:hover{{border-color:#93c5fd;box-shadow:0 4px 14px rgba(37,99,235,.08)}}
-  .bcard h3{{margin:0 0 8px;font-size:17px}}
-  .rows{{display:flex;gap:12px;color:var(--dim);font-size:13px;flex-wrap:wrap}}
-  .rows b{{color:var(--brand);font-size:16px;margin-right:1px}}
-  .tag{{margin-top:8px;font-size:12px;color:var(--dim)}}
+  header h1{{margin:0 0 6px;font-size:30px}}
+  header h1 em{{font-style:normal;color:var(--brand)}}
+  header p{{margin:0;color:var(--muted);font-size:14px;line-height:1.7}}
+  main{{max-width:1000px;margin:22px auto 48px;padding:0 16px}}
+  .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}}
+  .bcard{{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+         padding:18px 20px;text-decoration:none;color:inherit;box-shadow:var(--shadow)}}
+  .bcard:hover{{border-color:var(--brand-line);box-shadow:0 4px 14px rgba(46,42,38,.12)}}
+  .bcard h3{{margin:0 0 8px;font-size:18px}}
+  .rows{{display:flex;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}}
+  .rows b{{color:var(--brand);font-size:17px;margin-right:2px}}
+  .tag{{margin-top:8px;font-size:12px;color:var(--muted)}}
   .off{{opacity:.62}}
   .off:hover{{border-color:var(--line);box-shadow:none}}
-  footer{{max-width:1000px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}}
+  footer{{max-width:1000px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:12px;line-height:1.9}}
 </style></head>
-<body>
+<body class="subj-en">
 <header><div class="wrap">
-  <h1>英语 · 课本学习页</h1>
+  <h1>英语 <em>8 册</em></h1>
   <p>8 册都能点开：教材的句子和词表都是抽出来的，双击就开，不联网。五下、六下书末词表没有中文，只做排序题。</p>
 </div></header>
 <main><div class="grid">

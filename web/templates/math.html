@@ -5,20 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{BOOK_TITLE}} · 单元导航</title>
 <style>
+{{TOKENS}}
   :root{
-    --bg:#f7f8fa; --card:#fff; --ink:#1f2328; --dim:#6b7280; --line:#e5e7eb;
-    --brand:#2563eb; --brand-soft:#eef2ff;
+    /* 中性层（纸、墨、线、圆角、字体）由 tokens.css 提供；
+       这里只留数学自己的语义色：内容类型靠颜色区分，是信息，不是装饰。 */
     --topic:#0ea5e9; --section:#8b5cf6; --example:#f59e0b; --practice:#10b981; --goal:#ef4444;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-       font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-  header{background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;padding:26px 20px 22px}
-  header h1{margin:0 0 6px;font-size:22px;font-weight:600}
-  header p{margin:0;opacity:.9;font-size:14px}
-  .stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
-  .stat{background:rgba(255,255,255,.16);border-radius:10px;padding:8px 14px;font-size:14px}
-  .stat b{font-size:19px;margin-right:4px}
+  body{font-size:16px;line-height:1.7}
+  header{padding:32px 20px 4px}
+  header h1{margin:0 0 6px;font-size:30px;font-weight:700;letter-spacing:.5px}
+  header h1 em{font-style:normal;color:var(--brand)}
+  header p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+  header .links{margin-top:10px;font-size:13px;color:var(--muted)}
+  header .links a{color:var(--brand)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+        padding:8px 14px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
+  .stat b{font-size:18px;color:var(--brand);margin-right:3px}
   main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
   .layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
   @media(max-width:760px){.layout{grid-template-columns:1fr}}
@@ -28,7 +32,7 @@
   .unit-btn{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
             padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
   .unit-btn:last-child{border-bottom:0}
-  .unit-btn:hover{background:#f3f4f6}
+  .unit-btn:hover{background:var(--line-soft)}
   .unit-btn.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
   .unit-btn .no{color:var(--dim);font-size:13px;margin-right:4px}
   .unit-btn .meta{display:block;color:var(--dim);font-size:12px;margin-top:2px}
@@ -52,51 +56,51 @@
   .ex{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fffdf7}
   .ex .h{display:flex;gap:8px;align-items:baseline;font-weight:600;color:#b45309}
   .ex .p{color:var(--dim);font-size:12px}
-  .ex .txt{color:#374151;font-size:14px;margin-top:4px}
+  .ex .txt{color:var(--ink);font-size:14px;margin-top:4px}
   .ex-go{margin-left:auto;font:inherit;font-size:12px;line-height:1.6;padding:1px 9px;
-         border:1px solid #bfdbfe;border-radius:999px;background:#eff6ff;color:#1d4ed8;cursor:pointer}
-  .ex-go:hover{background:#dbeafe}
+         border:1px solid var(--brand-line);border-radius:999px;background:var(--brand-soft);color:var(--brand-deep);cursor:pointer}
+  .ex-go:hover{background:var(--brand-line)}
   .sec-go{margin-left:6px;font:inherit;font-size:12px;line-height:1.6;padding:1px 9px;
-          border:1px solid #bfdbfe;border-radius:999px;background:#eff6ff;color:#1d4ed8;cursor:pointer}
-  .sec-go:hover{background:#dbeafe}
+          border:1px solid var(--brand-line);border-radius:999px;background:var(--brand-soft);color:var(--brand-deep);cursor:pointer}
+  .sec-go:hover{background:var(--brand-line)}
   .chip-go{margin-left:6px;font:inherit;font-size:12px;line-height:1.5;padding:0 7px;
            border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;
            opacity:.72;cursor:pointer}
   .chip-go:hover{opacity:1}
-  .ins-bar{margin:0 0 14px;padding:11px 13px;border:1px solid #dbeafe;border-radius:12px;background:#f6faff}
-  .ins-h{font-weight:600;color:#1d4ed8;margin-bottom:6px}
+  .ins-bar{margin:0 0 14px;padding:11px 13px;border:1px solid var(--brand-line);border-radius:12px;background:#f6faff}
+  .ins-h{font-weight:600;color:var(--brand-deep);margin-bottom:6px}
   .ins-row{display:flex;gap:10px;align-items:baseline;padding:3px 0}
-  .ins-go{font:inherit;font-size:14px;padding:3px 12px;border:1px solid #2d55b2;border-radius:999px;
-          background:#2d55b2;color:#fff;cursor:pointer;flex:none}
+  .ins-go{font:inherit;font-size:14px;padding:3px 12px;border:1px solid var(--brand-deep);border-radius:999px;
+          background:var(--brand);color:#fff;cursor:pointer;flex:none}
   .ins-go:hover{background:#25459a}
-  .ins-what{color:#374151;font-size:13px}
+  .ins-what{color:var(--ink);font-size:13px}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{background:#ecfdf5;color:#065f46;border-radius:999px;padding:4px 12px;font-size:13px;
         border:1px solid #d1fae5}
   .chip b{font-weight:600}
-  .chip.review{background:#eff6ff;color:#1d4ed8;border-color:#dbeafe}
+  .chip.review{background:var(--brand-soft);color:var(--brand-deep);border-color:var(--brand-line)}
   .chip.try{background:#fef3c7;color:#92400e;border-color:#fde68a}
   .empty{color:var(--dim);font-size:14px;padding:8px 0}
   /* 想一想：单元脑图 */
-  .tabs{display:inline-flex;background:#f3f4f6;border-radius:999px;padding:3px;margin-bottom:14px}
+  .tabs{display:inline-flex;background:var(--line-soft);border-radius:999px;padding:3px;margin-bottom:14px}
   .tab{border:0;background:none;font:inherit;font-size:14px;color:var(--dim);padding:5px 16px;
        border-radius:999px;cursor:pointer}
   .tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
   .map, .map ul{list-style:none;margin:0;padding:0}
-  .map ul{margin-left:22px;padding-left:20px;border-left:2px solid #e0e7ff}
+  .map ul{margin-left:22px;padding-left:20px;border-left:2px solid var(--brand-soft)}
   .map li{position:relative;padding:5px 0}
-  .map ul li::before{content:"";position:absolute;left:-20px;top:20px;width:20px;height:2px;background:#e0e7ff}
+  .map ul li::before{content:"";position:absolute;left:-20px;top:20px;width:20px;height:2px;background:var(--brand-soft)}
   .bub{display:inline-block;border-radius:10px;padding:6px 12px;font-size:14px;line-height:1.5;
         border:1px solid var(--line);background:#fff;max-width:640px}
   .bub i{font-style:normal;color:var(--dim);font-size:12px;margin-left:6px}
-  .bub.root{background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;border:0;font-size:16px;
+  .bub.root{background:linear-gradient(135deg,var(--brand),var(--brand-deep));color:#fff;border:0;font-size:16px;
             font-weight:600;padding:10px 18px;box-shadow:0 4px 14px rgba(37,99,235,.25)}
   .bub.root i{color:rgba(255,255,255,.85)}
   .bub.sec{background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6;font-weight:600}
   .bub.ex{background:#fffbeb;border-color:#fde68a}
   .bub.pr{background:#ecfdf5;border-color:#d1fae5;color:#065f46;font-size:13px}
   .bub.goal{background:#fff5f5;border-color:#fecaca;color:#991b1b;font-size:13px}
-  .bub.note{background:#f9fafb;border-style:dashed;color:var(--dim);font-size:13px}
+  .bub.note{background:var(--paper);border-style:dashed;color:var(--dim);font-size:13px}
   /* 算一算 */
   .quiz{padding:4px 0}
   .quiz .bar{color:var(--dim);font-size:13px;margin-bottom:10px}
@@ -121,21 +125,22 @@
 
   /* ---------- 错题本（本页不带语文那份 CSS，这里给一套蓝色系的） ---------- */
   .wb-slot{display:flex;gap:8px;margin-top:12px}
-  .wb-badge{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;
-            font:inherit;font-size:13.5px;padding:6px 14px;border-radius:999px;cursor:pointer}
-  .wb-badge.on{background:#fff;color:var(--brand);border-color:#fff;font-weight:600}
-  .wb-mask{position:fixed;inset:0;z-index:60;background:rgba(31,35,40,.45);
+  .wb-badge{border:1.5px solid var(--line);background:var(--card);color:var(--muted);
+            font:inherit;font-size:13.5px;padding:5px 14px;border-radius:999px;cursor:pointer;
+            box-shadow:var(--shadow)}
+  .wb-badge.on{background:var(--brand-soft);color:var(--brand-deep);border-color:var(--brand-line);font-weight:600}
+  .wb-mask{position:fixed;inset:0;z-index:60;background:rgba(46,42,38,.45);
            display:flex;align-items:center;justify-content:center;padding:20px}
   .wb-box{background:#fff;border-radius:14px;width:min(620px,100%);max-height:86vh;
           display:flex;flex-direction:column;box-shadow:0 18px 48px rgba(0,0,0,.25)}
   .wb-head{display:flex;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}
   .wb-head h3{margin:0;font-size:16px}
-  .wb-x{margin-left:auto;border:0;background:#f3f4f6;width:30px;height:30px;border-radius:50%;
+  .wb-x{margin-left:auto;border:0;background:var(--line-soft);width:30px;height:30px;border-radius:50%;
         color:var(--dim);font-size:18px;line-height:1;cursor:pointer}
   .wb-body{padding:15px 20px 20px;overflow:auto}
   .wb-tip{font-size:12.5px;color:var(--dim);margin-bottom:10px}
   .wb-list{display:flex;flex-direction:column;gap:8px}
-  .wb-row{display:flex;align-items:center;gap:10px;background:#f9fafb;border:1px solid var(--line);
+  .wb-row{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);
           border-radius:10px;padding:9px 12px}
   .wb-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
   .wb-main b{font-size:16px}
@@ -167,10 +172,10 @@
 {{CSS_NET}}
   .net-wrap{display:grid;grid-template-columns:1fr 246px;gap:16px;align-items:start}
   @media(max-width:840px){.net-wrap{grid-template-columns:1fr}}
-  .net-board{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:2px}
+  .net-board{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:2px}
   .net-board svg{display:block;margin:0 auto;max-width:100%}
   .net-side{display:grid;gap:10px}
-  .net-card{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+  .net-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
   .net-stat{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
   .net-stat:last-of-type{border-bottom:0}
   .net-stat b{font-variant-numeric:tabular-nums}
@@ -186,7 +191,7 @@
            background:#fff;color:var(--ink);cursor:pointer}
   .net-btn:hover{border-color:var(--brand);color:var(--brand)}
   .net-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
-  .net-btn.primary:hover{background:#1d4ed8;color:#fff}
+  .net-btn.primary:hover{background:var(--brand-deep);color:#fff}
   .net-btn:disabled{opacity:.45;cursor:not-allowed}
   .net-faces{font-size:13px;line-height:1.9;color:var(--dim)}
   .net-faces .sum{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink)}
@@ -212,7 +217,7 @@
 {{CSS_CONE}}
 </style>
 </head>
-<body>
+<body class="subj-math">
 <header>
   <h1>{{BOOK_TITLE}}</h1>
   <p>数学 · 单元导航：每一单元先看「要学什么」，再看教材把它拆成哪几个课时、哪几道例题。</p>
