@@ -553,10 +553,22 @@
     var branches = [];
 
     if (goals && goals.length) {
-      branches.push({
-        label: "学习目标", color: "var(--sun)",
-        children: goals.map(function (g) { return { full: g.text }; })
-      });
+      var els = goals.filter(function (g) { return g.type === "element"; });
+      var rest = goals.filter(function (g) { return g.type !== "element"; });
+      if (els.length) {
+        branches.push({
+          label: "教材要求", color: "var(--sun)",
+          children: els.map(function (g) {
+            return { full: g.text, note: g.page ? "单元扉页 p" + g.page : "单元扉页" };
+          })
+        });
+      }
+      if (rest.length) {
+        branches.push({
+          label: "单元编排", color: "var(--olive)",
+          children: rest.map(function (g) { return { full: g.text }; })
+        });
+      }
     }
 
     var bodies = content.blocks.filter(function (b) { return b.kind === "body"; });
@@ -692,10 +704,23 @@
 
   /* ---------------- 学一学 ---------------- */
   function renderExplore(panel, content, knowledge, goals, extras) {
-    if (goals && goals.length) {
-      panel.appendChild(sectionTitle("这节课要达成", goals.length + " 条目标 · 来自教材单元编排"));
+    var els = (goals || []).filter(function (g) { return g.type === "element"; });
+    var rest = (goals || []).filter(function (g) { return g.type !== "element"; });
+    if (els.length) {
+      panel.appendChild(sectionTitle("教材要求这一单元做到", els.length + " 条 · 单元扉页原文"));
+      var box = el("div", "goal-els");
+      els.forEach(function (g) {
+        var row = el("div", "goal-el");
+        row.appendChild(el("span", "t", g.text));
+        if (g.page) row.appendChild(el("span", "p", "p" + g.page));
+        box.appendChild(row);
+      });
+      panel.appendChild(box);
+    }
+    if (rest.length) {
+      panel.appendChild(sectionTitle("这一单元的编排", rest.length + " 条 · 按教材目录推的"));
       var ol = el("ol", "goal-list");
-      goals.forEach(function (g) { ol.appendChild(el("li", null, g.text)); });
+      rest.forEach(function (g) { ol.appendChild(el("li", null, g.text)); });
       panel.appendChild(ol);
     }
 

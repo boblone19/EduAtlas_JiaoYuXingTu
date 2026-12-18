@@ -498,6 +498,23 @@ button { font-family: inherit; cursor: pointer; }
 .goal-list { margin: 0; padding-left: 20px; font-size: 14px; line-height: 2; }
 .goal-list li::marker { color: var(--sun); }
 
+/* 教材要求（单元扉页 ◎ 原文）：这是老师备课的依据，比推导出来的编排更该被看见 */
+.goal-els { margin: 0 0 4px; }
+.goal-el {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  background: var(--card);
+  border-left: 4px solid var(--sun);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+.goal-el .t { flex: 1 1 auto; min-width: 0; }
+.goal-el .p { flex: 0 0 auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
 .ask-line {
   background: var(--card);
   border-left: 4px solid var(--sun);
@@ -666,7 +683,9 @@ body[data-page="book"] .hero {
   margin: 0 auto;
   padding: 6px 20px 40px;
 }
-@media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+/* minmax(0,1fr) 而不是 1fr：1fr 的最小值是 auto（= 内容 min-content），
+   左栏里一行长文本就能把列撑到 390，整页跟着横向溢出 20px。 */
+@media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 
 .units {
   background: var(--card);
@@ -1836,10 +1855,22 @@ body[data-page="book"] .hero {
     var branches = [];
 
     if (goals && goals.length) {
-      branches.push({
-        label: "学习目标", color: "var(--sun)",
-        children: goals.map(function (g) { return { full: g.text }; })
-      });
+      var els = goals.filter(function (g) { return g.type === "element"; });
+      var rest = goals.filter(function (g) { return g.type !== "element"; });
+      if (els.length) {
+        branches.push({
+          label: "教材要求", color: "var(--sun)",
+          children: els.map(function (g) {
+            return { full: g.text, note: g.page ? "单元扉页 p" + g.page : "单元扉页" };
+          })
+        });
+      }
+      if (rest.length) {
+        branches.push({
+          label: "单元编排", color: "var(--olive)",
+          children: rest.map(function (g) { return { full: g.text }; })
+        });
+      }
     }
 
     var bodies = content.blocks.filter(function (b) { return b.kind === "body"; });
@@ -1975,10 +2006,23 @@ body[data-page="book"] .hero {
 
   /* ---------------- 学一学 ---------------- */
   function renderExplore(panel, content, knowledge, goals, extras) {
-    if (goals && goals.length) {
-      panel.appendChild(sectionTitle("这节课要达成", goals.length + " 条目标 · 来自教材单元编排"));
+    var els = (goals || []).filter(function (g) { return g.type === "element"; });
+    var rest = (goals || []).filter(function (g) { return g.type !== "element"; });
+    if (els.length) {
+      panel.appendChild(sectionTitle("教材要求这一单元做到", els.length + " 条 · 单元扉页原文"));
+      var box = el("div", "goal-els");
+      els.forEach(function (g) {
+        var row = el("div", "goal-el");
+        row.appendChild(el("span", "t", g.text));
+        if (g.page) row.appendChild(el("span", "p", "p" + g.page));
+        box.appendChild(row);
+      });
+      panel.appendChild(box);
+    }
+    if (rest.length) {
+      panel.appendChild(sectionTitle("这一单元的编排", rest.length + " 条 · 按教材目录推的"));
       var ol = el("ol", "goal-list");
-      goals.forEach(function (g) { ol.appendChild(el("li", null, g.text)); });
+      rest.forEach(function (g) { ol.appendChild(el("li", null, g.text)); });
       panel.appendChild(ol);
     }
 

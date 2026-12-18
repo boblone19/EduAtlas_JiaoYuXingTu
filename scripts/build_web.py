@@ -50,6 +50,20 @@ def main() -> None:
     out_dir = ROOT / "output" / "web" / "chn" / book
 
     index = json.loads(read(base / "knowledge_index.json"))
+    # 单元扉页的 ◎ 语文要素（scripts/extract_chn_elements.py 从 PDF 抽的原文）。
+    # 一二年级教材不明示要素，抽不到就留空，页面退回模板目标，不编造。
+    elem_path = base / "unit_elements.json"
+    elems = json.loads(read(elem_path)).get("units", {}) if elem_path.exists() else {}
+    for u in index["units"]:
+        e = elems.get(u.get("name") or "")
+        if not e:
+            continue
+        u["element"] = [
+            {"id": f"el.{book}.{u['unit_id']}.{k + 1}", "type": "element",
+             "text": t, "page": e.get("printed_page")}
+            for k, t in enumerate(e["items"])
+        ]
+        u["goals"] = u["element"] + u.get("goals", [])
     # 同音字选字题（scripts/gen_homophone.py 生成）：词来自书末词语表，音来自书末字表
     homo_path = base / "homophone.json"
     homo = json.loads(read(homo_path)) if homo_path.exists() else {}

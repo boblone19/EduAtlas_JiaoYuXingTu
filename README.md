@@ -22,9 +22,14 @@
 每一课三个页签：
 
 - **玩一玩**：认字辨调，四个选项是同音节的四个声调，8 题一轮
-- **想一想**：一课一棵知识树（单元目标 / 课文 / 会认字 / 会写字 / 拼音 / 我能做到 / 小知识），
+- **想一想**：一课一棵知识树（教材要求 / 单元编排 / 课文 / 会认字 / 会写字 / 拼音 / 我能做到 / 小知识），
   缩进列表 + 类目着色，文字能选中、能 Ctrl+F；会认字会写字排成「字 + 拼音」胶囊行（D-064）
-- **学一学**：单元目标 + 本课知识点 + 课文练习原文 + 扩展卡
+- **学一学**：教材要求 + 单元编排 + 本课知识点 + 课文练习原文 + 扩展卡
+
+「教材要求」是**单元扉页 ◎ 后面那两句话的原文**（如四上第一单元「边读边想象画面，加深对课文内容的理解」），
+带印刷页码；「单元编排」是按教材目录推出来的（这一单元有几篇课文、多少生字、有没有园地/习作），
+两者分开列，因为前者是老师备课的依据，后者只是把目录摊开（D-066）。
+一二年级四册教材本身不写语文要素，那四册只有「单元编排」，不补造。
 
 答错的题会进**错题本**：页顶显示「错题 N 道」，点开能看清单（正确答案、自己选过什么、教材页码、错了几次），
 可以「重练这 N 道」，家长也可以按册清空。数据存在本机浏览器里，不上传、不联网。
@@ -58,6 +63,7 @@ python scripts/validate_lessons.py chn-g1a   # 质检：页码覆盖、拼音覆
 python scripts/validate_lessons.py --all     # 12 册汇总 → docs/qc-chn-summary.md
 python scripts/build_knowledge.py chn-g1a    # 知识点层：生字以书末三表为准、挂教材单元目标
 python scripts/gen_unit_goals.py --all       # 其余 11 册的单元目标（按教材目录自动生成）
+python scripts/extract_chn_elements.py       # 单元扉页 ◎ 语文要素原文（三年级起才有，一二年级留空）
 python scripts/gen_extra_cards.py --all      # 知识扩展卡：按本册字表聚类出「同音字」卡
 python scripts/build_web.py chn-g1a          # 打包成两个自包含 HTML
 python scripts/build_shelf.py                # 生成语文书架 output/web/chn/index.html + 科目门户 output/web/index.html

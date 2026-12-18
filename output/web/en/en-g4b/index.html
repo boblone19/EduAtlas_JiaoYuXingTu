@@ -157,7 +157,7 @@ button { font-family: inherit; }
   .wb-slot{display:flex;gap:8px;margin-top:12px}
   .wb-slot button{border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-deep);border-radius:999px;
                   padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}
-  @media (max-width:820px){main{grid-template-columns:1fr} aside{max-height:34vh;overflow-y:auto}}
+  @media (max-width:820px){main{grid-template-columns:minmax(0,1fr)} aside{max-height:34vh;overflow-y:auto}}
   /* 手机：页头压薄、三个统计排两行，单元列表尽早出现在首屏 */
   @media (max-width:620px){
     header{padding:24px 16px 2px}
