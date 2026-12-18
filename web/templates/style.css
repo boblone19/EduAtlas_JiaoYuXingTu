@@ -397,42 +397,72 @@ button { font-family: inherit; cursor: pointer; }
 }
 .big-btn.ghost { background: var(--card); color: var(--ink); border-color: var(--line); margin-left: 8px; }
 
-/* ---------------- 脑图 ---------------- */
-.map-wrap {
-  background: var(--card);
+/* ---------------- 想一想：知识树 ----------------
+   缩进列表 + 左边一条竖线，条目按类目着色。原来是手绘 SVG，理由见 D-064。 */
+.tree { margin: 6px 0 2px; }
+.map, .map ul { list-style: none; margin: 0; padding: 0; }
+.map ul {
+  margin-left: 15px;
+  padding-left: 20px;
+  border-left: 2px solid var(--line);
+}
+.map li { position: relative; padding: 4px 0; }
+.map ul > li::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 21px;
+  width: 20px;
+  height: 2px;
+  background: var(--line);
+}
+.bub {
+  display: inline-block;
+  max-width: 100%;
+  padding: 6px 13px;
   border: 1.5px solid var(--line);
-  border-radius: 24px;
-  box-shadow: var(--shadow);
-  padding: 8px;
-  overflow-x: auto;
-}
-svg.map { display: block; }
-svg.map text { font-family: var(--font); }
-svg.map .node { cursor: pointer; }
-svg.map .node:hover circle,
-svg.map .node:hover rect { filter: brightness(0.97); }
-svg.map .edge { fill: none; stroke-width: 2; opacity: 0.55; }
-.legend {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--muted);
-  padding: 12px 8px 2px;
-}
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
-.inspector {
-  margin-top: 14px;
-  background: var(--paper-2);
-  border: 1.5px dashed var(--line);
-  border-radius: 14px;
-  padding: 14px 18px;
+  border-radius: 11px;
+  background: var(--card);
   font-size: 13.5px;
-  line-height: 1.9;
-  color: var(--muted);
-  min-height: 58px;
+  line-height: 1.65;
 }
-.inspector b { color: var(--ink); }
+.bub i { font-style: normal; font-size: 11.5px; color: var(--muted); margin-left: 8px; }
+.bub.root {
+  background: #b4691f;
+  border-color: #b4691f;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 8px 16px;
+  letter-spacing: 0.5px;
+}
+.bub.br { border-color: var(--c); color: var(--c); font-weight: 600; }
+/* 长条目要能折行，短条目不该被拉成一条通栏；fit-content + max-width 两头都照顾 */
+.bub.leaf { display: block; width: fit-content; }
+.bub.leaf small { color: var(--muted); font-size: 11.5px; margin-right: 2px; }
+.bub.leaf em { display: block; font-style: normal; color: var(--muted); font-size: 12px; margin-top: 1px; }
+/* 胶囊行不做缩进列表（几十个字会拉成一条长蛇），但要和上面的树枝对齐成"同一个分支下" */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 2px 15px;
+  padding-left: 20px;
+  border-left: 2px solid var(--line);
+}
+.ch {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 5px 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.ch b { font-family: var(--kai); font-size: 18px; font-weight: 600; line-height: 1.25; }
+.ch em { font-style: normal; font-size: 10.5px; color: var(--muted); line-height: 1.3; }
 
 /* ---------------- 学一学 ---------------- */
 .section-title {

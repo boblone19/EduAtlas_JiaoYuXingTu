@@ -544,32 +544,30 @@
     next();
   }
 
-  /* ---------------- 想一想：脑图 ---------------- */
+  /* ---------------- 想一想：知识树 ----------------
+     原来是手绘 SVG（buildSvg）：画布 828px 写死、长句截成「…」要点击才看得全，
+     手机上还把整页撑到 828 宽（scrollWidth 实测），左栏跟着被挤出屏幕。
+     改成和数学同一套缩进列表：文字能折行、能选中、能 Ctrl+F，宽度跟着容器走。
+     「会认字 / 会写字」几十个短词不做缩进（会拉成一条长蛇），排成能换行的胶囊行。 */
   function renderMap(panel, content, knowledge, goals) {
     var branches = [];
-    var bodyIdx = 0;
 
     if (goals && goals.length) {
       branches.push({
-        label: "学习目标", color: "#f2a03d",
-        children: goals.map(function (g) {
-          return { label: short(g.text, 16), detail: "<b>目标</b>：" + g.text, w: 268 };
-        })
+        label: "学习目标", color: "var(--sun)",
+        children: goals.map(function (g) { return { full: g.text }; })
       });
     }
 
     var bodies = content.blocks.filter(function (b) { return b.kind === "body"; });
     if (bodies.length) {
       branches.push({
-        label: "课文", color: "#9b7ede",
-        children: bodies.map(function (b) {
-          bodyIdx++;
-          var isPara = bodies.length > 1;
+        label: "课文", color: "var(--grape)",
+        children: bodies.map(function (b, i) {
           return {
-            label: short(b.text, 14),
-            detail: "<b>" + (isPara ? "第 " + bodyIdx + " 段" : "课文") + "</b>：" + b.text +
-              (b.pinyin ? "<br><span style='color:#9b9'>" + b.pinyin + "</span>" : ""),
-            w: 268
+            full: b.text,
+            sub: b.pinyin || "",
+            note: bodies.length > 1 ? "第 " + (i + 1) + " 段" : "课文"
           };
         })
       });
@@ -577,42 +575,33 @@
     var displays = content.blocks.filter(function (b) { return b.kind === "display"; });
     if (!bodies.length && displays.length) {
       branches.push({
-        label: "课文", color: "#9b7ede",
-        children: displays.map(function (b) {
-          return { label: b.text, detail: "<b>课文</b>：" + b.text, w: 200 };
-        })
+        label: "课文", color: "var(--grape)",
+        children: displays.map(function (b) { return { full: b.text }; })
       });
     }
 
     var reads = knowledge.points.filter(function (p) { return p.type === "read_char"; });
     if (reads.length) {
       branches.push({
-        label: "会认字", color: "#47a889", strip: true,
-        children: reads.map(function (p) {
-          return { label: p.label, detail: p.label + " " + p.pinyin };
-        })
+        label: "会认字", color: "var(--grass)", strip: true,
+        children: reads.map(function (p) { return { ch: p.label, pinyin: p.pinyin || "" }; })
       });
     }
     var writes = knowledge.points.filter(function (p) { return p.type === "write_char"; });
     if (writes.length) {
       branches.push({
-        label: "会写字", color: "#5b8def", strip: true,
-        children: writes.map(function (p) {
-          return { label: p.label, detail: p.label + " " + p.pinyin };
-        })
+        label: "会写字", color: "var(--sky)", strip: true,
+        children: writes.map(function (p) { return { ch: p.label, pinyin: p.pinyin || "" }; })
       });
     }
     var py = knowledge.points.filter(function (p) { return p.type === "pinyin_letter"; });
     if (py.length) {
       branches.push({
-        label: "拼音", color: "#f2a03d",
+        label: "拼音", color: "var(--sun)",
         children: py.map(function (p) {
           return {
-            label: p.tones && p.tones.length ? p.label + " " + p.tones.join("") : p.label,
-            w: 200,
-            detail: p.tones && p.tones.length
-              ? "<b>" + p.label + "</b> 的四声：" + p.tones.join(" ")
-              : "<b>" + p.label + "</b>（本课字母）"
+            full: p.label,
+            sub: p.tones && p.tones.length ? "四声：" + p.tones.join(" ") : "本课字母"
           };
         })
       });
@@ -620,12 +609,11 @@
     var skills = knowledge.points.filter(function (p) { return p.type === "skill" || p.type === "text"; });
     if (skills.length) {
       branches.push({
-        label: "我能做到", color: "#e2707a",
+        label: "我能做到", color: "var(--berry)",
         children: skills.map(function (p) {
           return {
-            label: p.label, w: 220,
-            detail: "<b>" + p.label + "</b>" + (p.from ? "：" + p.from : "") +
-              (p.chars ? "（全文 " + p.chars + " 字）" : "")
+            full: p.label + (p.from && !sameText(p.from, p.label) ? "：" + p.from : ""),
+            sub: p.chars ? "全文 " + p.chars + " 字" : ""
           };
         })
       });
@@ -633,173 +621,73 @@
     var culture = knowledge.points.filter(function (p) { return p.type === "culture"; });
     if (culture.length) {
       branches.push({
-        label: "小知识", color: "#8a9a5b",
+        label: "小知识", color: "var(--olive)",
         children: culture.map(function (p) {
-          return { label: p.label, detail: "<b>" + p.label + "</b>" + (p.from ? "：" + p.from : ""), w: 220 };
+          return { full: p.label + (p.from && !sameText(p.from, p.label) ? "：" + p.from : "") };
         })
       });
     }
 
-    panel.appendChild(buildSvg(content.title, branches));
-    var legend = el("div", "legend");
-    legend.innerHTML = "<span><i style='background:#47a889'></i>会认字</span>" +
-      "<span><i style='background:#5b8def'></i>会写字</span>" +
-      "<span><i style='background:#f2a03d'></i>目标 / 拼音</span>" +
-      "<span><i style='background:#9b7ede'></i>课文</span>" +
-      "<span><i style='background:#e2707a'></i>方法</span>" +
-      "<span>点任意节点看详情</span>";
-    panel.appendChild(legend);
-    var inspector = el("div", "inspector", "点一下图上的节点，这里会显示它的完整内容。");
-    panel.appendChild(inspector);
-    panel.__inspect = inspector;
+    if (!branches.length) {
+      panel.appendChild(el("p", "empty", "这节课还没有可展示的知识点。"));
+      return;
+    }
+
+    panel.appendChild(buildTree(content.title, branches));
   }
 
-  function short(s, n) {
-    s = s.replace(/\s+/g, " ").trim();
-    return s.length > n ? s.slice(0, n) + "…" : s;
+  /* 一棵树只有一个根（本课标题），根下是若干带色的类目，类目下才是条目。
+     类目的颜色只写在 --c 上，边框和文字共用，不重复写色值。 */
+  /* 抽取时有些点的 label 和 from 是同一句话（「朗读课文」vs「朗读课文。」），
+     拼起来会变成「朗读课文：朗读课文。」。比之前先去掉标点和空白。 */
+  function sameText(a, b) {
+    function norm(s) { return String(s || "").replace(/[\s。．.；;，,、！!？?：:]/g, ""); }
+    return norm(a) === norm(b);
   }
 
-  function buildSvg(title, branches) {
-    var PAD = 24, GAP_Y = 12, X0 = 18, W_ROOT = 148, W_BRANCH = 116, W_LEAF = 262;
-    var X_ROOT = X0, X_BRANCH = X0 + W_ROOT + 54, X_LEAF = X_BRANCH + W_BRANCH + 56;
+  function buildTree(title, branches) {
+    var wrap = el("div", "tree");
+    var root = el("ul", "map");
+    var rootLi = el("li");
+    rootLi.appendChild(el("span", "bub root", title));
 
-    /* 「会认字 / 会写字」这类同级同质的字，画成一整条字带，而不是一棵 20 个叶子的树：
-       叶子太多会把图拉成一条长蛇，字带一行就能读完，点一下还能看每个字的拼音。 */
-    function stripLines(b) {
-      var chars = b.children.map(function (c) { return c.label; });
-      var per = chars.length > 13 ? Math.ceil(chars.length / 2) : chars.length;
-      var lines = [];
-      for (var i = 0; i < chars.length; i += per) lines.push(chars.slice(i, i + per).join(" "));
-      return lines;
-    }
-    function labelW(c) { return c.w || W_LEAF; }
-    function leafH(c) { return labelW(c) > 240 ? 40 : 34; }
-    function branchSize(b) {
-      if (b.strip) {
-        var lines = stripLines(b);
-        var longest = Math.max.apply(null, lines.map(function (l) { return l.split(" ").length; }));
-        return { w: Math.min(400, Math.max(120, longest * 30 + 24)), h: lines.length * 36 + 12 };
-      }
-      return {
-        w: Math.max.apply(null, b.children.map(labelW).concat([W_LEAF])),
-        h: b.children.reduce(function (s, c) { return s + leafH(c) + GAP_Y; }, -GAP_Y)
-      };
-    }
-
-    var sizes = branches.map(branchSize);
-    var contentW = Math.max.apply(null, sizes.map(function (s) { return s.w; }).concat([W_LEAF]));
-    var width = X_LEAF + contentW + PAD;
-    var total = sizes.reduce(function (s, sz) { return s + Math.max(40, sz.h) + GAP_Y * 3; }, 0);
-    var height = Math.max(total + PAD * 2, 240);
-
-    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("class", "map");
-    svg.setAttribute("width", width);
-    svg.setAttribute("height", height);
-    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
-
-    function box(x, y, w, h, fill, stroke, lines, sub, opts) {
-      opts = opts || {};
-      var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      g.setAttribute("class", "node");
-      var r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      r.setAttribute("x", x); r.setAttribute("y", y);
-      r.setAttribute("width", w); r.setAttribute("height", h);
-      r.setAttribute("rx", 12);
-      r.setAttribute("fill", fill);
-      r.setAttribute("stroke", stroke);
-      r.setAttribute("stroke-width", "1.5");
-      g.appendChild(r);
-      var fs = opts.fontSize || 13.5;
-      var lh = opts.lineHeight || (fs + 6);
-      var startY = y + h / 2 + fs * 0.36 - (lines.length - 1) * lh / 2;
-      lines.forEach(function (text, i) {
-        var t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        t.setAttribute("x", x + w / 2);
-        t.setAttribute("y", startY + i * lh);
-        t.setAttribute("text-anchor", "middle");
-        t.setAttribute("font-size", fs);
-        if (opts.kai) t.setAttribute("font-family", "'KaiTi', serif");
-        if (opts.letterSpacing) t.setAttribute("letter-spacing", opts.letterSpacing);
-        t.setAttribute("fill", "#2e2a26");
-        t.textContent = text;
-        g.appendChild(t);
-      });
-      if (sub) {
-        var t2 = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        t2.setAttribute("x", x + w / 2);
-        t2.setAttribute("y", y + h - 9);
-        t2.setAttribute("text-anchor", "middle");
-        t2.setAttribute("font-size", "11");
-        t2.setAttribute("fill", "#7a7168");
-        t2.textContent = sub;
-        g.appendChild(t2);
-      }
-      return g;
-    }
-    function curve(x1, y1, x2, y2, color) {
-      var mx = (x1 + x2) / 2;
-      var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      p.setAttribute("d", "M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2);
-      p.setAttribute("class", "edge");
-      p.setAttribute("stroke", color);
-      svg.appendChild(p);
-    }
-
-    var rootH = 62;
-    var rootY = height / 2 - rootH / 2;
-    var rootG = box(X_ROOT, rootY, W_ROOT, rootH, "#fff3e0", "#f2a03d", [title], "本课脑图", { fontSize: 15 });
-    bindIcon(rootG, "<b>" + title + "</b> · 本课脑图");
-    svg.appendChild(rootG);
-
-    var y = PAD;
-    branches.forEach(function (b, bi) {
-      var sz = sizes[bi];
-      var h = Math.max(40, sz.h);
-      var by = y + h / 2;
-      curve(X_ROOT + W_ROOT, rootY + rootH / 2, X_BRANCH, by, b.color);
-      var bg = box(X_BRANCH, by - 20, W_BRANCH, 40, tint(b.color), b.color, [b.label]);
-      bindIcon(bg, "<b>" + b.label + "</b>（" + b.children.length + " 项）");
-      svg.appendChild(bg);
+    var level1 = el("ul");
+    branches.forEach(function (b) {
+      var li = el("li");
+      var head = el("span", "bub br", b.label);
+      head.style.setProperty("--c", b.color);
+      head.appendChild(el("i", null, b.children.length + " 项"));
+      li.appendChild(head);
 
       if (b.strip) {
-        var detail = "<b>" + b.label + "</b>（" + b.children.length + "）：" +
-          b.children.map(function (c) { return c.detail; }).join("、");
-        curve(X_BRANCH + W_BRANCH, by, X_LEAF, by, b.color);
-        var sg = box(X_LEAF, y + h / 2 - sz.h / 2, sz.w, sz.h, "#ffffff", "#e8dcca", stripLines(b), null,
-          { fontSize: 22, kai: true, lineHeight: 36, letterSpacing: "2" });
-        bindIcon(sg, detail);
-        svg.appendChild(sg);
-      } else {
-        var cy0 = y;
+        var chips = el("div", "chips");
         b.children.forEach(function (c) {
-          var ch = leafH(c);
-          curve(X_BRANCH + W_BRANCH, by, X_LEAF, cy0 + ch / 2, b.color);
-          var cg = box(X_LEAF, cy0, labelW(c), ch, "#ffffff", "#e8dcca", [c.label], c.sub || null);
-          bindIcon(cg, c.detail || c.label);
-          svg.appendChild(cg);
-          cy0 += ch + GAP_Y;
+          var one = el("span", "ch");
+          one.appendChild(el("b", null, c.ch));
+          if (c.pinyin) one.appendChild(el("em", null, c.pinyin));
+          chips.appendChild(one);
         });
+        li.appendChild(chips);
+      } else {
+        var kids = el("ul");
+        b.children.forEach(function (c) {
+          var k = el("li");
+          var leaf = el("span", "bub leaf");
+          if (c.note) leaf.appendChild(el("small", null, c.note + " "));
+          leaf.appendChild(document.createTextNode(c.full));
+          if (c.sub) leaf.appendChild(el("em", null, c.sub));
+          k.appendChild(leaf);
+          kids.appendChild(k);
+        });
+        li.appendChild(kids);
       }
-      y += h + GAP_Y * 3;
+      level1.appendChild(li);
     });
 
-    function bindIcon(g, detail) {
-      g.addEventListener("click", function () {
-        var boxEl = svg.parentNode.parentNode.querySelector(".inspector");
-        if (boxEl) boxEl.innerHTML = detail;
-      });
-    }
-
-    var wrap = el("div", "map-wrap");
-    wrap.appendChild(svg);
+    rootLi.appendChild(level1);
+    root.appendChild(rootLi);
+    wrap.appendChild(root);
     return wrap;
-  }
-
-  function tint(hex) {
-    var n = parseInt(hex.slice(1), 16);
-    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-    return "rgba(" + r + "," + g + "," + b + ",0.14)";
   }
 
   /* ---------------- 学一学 ---------------- */
