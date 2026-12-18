@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>搜一搜 · 24 册课本</title>
+<title>搜一搜 · 32 册课本</title>
 <style>
 :root {
   --paper: #fff8ee;
@@ -404,42 +404,72 @@ button { font-family: inherit; cursor: pointer; }
 }
 .big-btn.ghost { background: var(--card); color: var(--ink); border-color: var(--line); margin-left: 8px; }
 
-/* ---------------- 脑图 ---------------- */
-.map-wrap {
-  background: var(--card);
+/* ---------------- 想一想：知识树 ----------------
+   缩进列表 + 左边一条竖线，条目按类目着色。原来是手绘 SVG，理由见 D-064。 */
+.tree { margin: 6px 0 2px; }
+.map, .map ul { list-style: none; margin: 0; padding: 0; }
+.map ul {
+  margin-left: 15px;
+  padding-left: 20px;
+  border-left: 2px solid var(--line);
+}
+.map li { position: relative; padding: 4px 0; }
+.map ul > li::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 21px;
+  width: 20px;
+  height: 2px;
+  background: var(--line);
+}
+.bub {
+  display: inline-block;
+  max-width: 100%;
+  padding: 6px 13px;
   border: 1.5px solid var(--line);
-  border-radius: 24px;
-  box-shadow: var(--shadow);
-  padding: 8px;
-  overflow-x: auto;
-}
-svg.map { display: block; }
-svg.map text { font-family: var(--font); }
-svg.map .node { cursor: pointer; }
-svg.map .node:hover circle,
-svg.map .node:hover rect { filter: brightness(0.97); }
-svg.map .edge { fill: none; stroke-width: 2; opacity: 0.55; }
-.legend {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--muted);
-  padding: 12px 8px 2px;
-}
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
-.inspector {
-  margin-top: 14px;
-  background: var(--paper-2);
-  border: 1.5px dashed var(--line);
-  border-radius: 14px;
-  padding: 14px 18px;
+  border-radius: 11px;
+  background: var(--card);
   font-size: 13.5px;
-  line-height: 1.9;
-  color: var(--muted);
-  min-height: 58px;
+  line-height: 1.65;
 }
-.inspector b { color: var(--ink); }
+.bub i { font-style: normal; font-size: 11.5px; color: var(--muted); margin-left: 8px; }
+.bub.root {
+  background: #b4691f;
+  border-color: #b4691f;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 8px 16px;
+  letter-spacing: 0.5px;
+}
+.bub.br { border-color: var(--c); color: var(--c); font-weight: 600; }
+/* 长条目要能折行，短条目不该被拉成一条通栏；fit-content + max-width 两头都照顾 */
+.bub.leaf { display: block; width: fit-content; }
+.bub.leaf small { color: var(--muted); font-size: 11.5px; margin-right: 2px; }
+.bub.leaf em { display: block; font-style: normal; color: var(--muted); font-size: 12px; margin-top: 1px; }
+/* 胶囊行不做缩进列表（几十个字会拉成一条长蛇），但要和上面的树枝对齐成"同一个分支下" */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 2px 15px;
+  padding-left: 20px;
+  border-left: 2px solid var(--line);
+}
+.ch {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 5px 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.ch b { font-family: var(--kai); font-size: 18px; font-weight: 600; line-height: 1.25; }
+.ch em { font-style: normal; font-size: 10.5px; color: var(--muted); line-height: 1.3; }
 
 /* ---------------- 学一学 ---------------- */
 .section-title {
@@ -763,6 +793,54 @@ body[data-page="book"] .hero {
 .hit .snip { margin-top: 6px; color: var(--muted); font-size: 13.5px; line-height: 1.7; word-break: break-all; }
 .hit .snip mark { background: #ffe9c7; color: var(--ink); border-radius: 4px; padding: 0 2px; }
 .empty { color: var(--muted); font-size: 14px; padding: 30px 0; line-height: 2; }
+
+/* ---------------- 按册看 ----------------
+   搜索要你先想到一个词，可有时候人是反过来的：「这册都包含什么」。
+   同一份索引换个排法：32 册 → 单元 → 课，点开一册就看见整册目录。 */
+.tabs2 { display: inline-flex; background: var(--paper-2); border-radius: 999px; padding: 3px; margin: 16px 0 2px; }
+.tabs2 button {
+  border: 0; background: none; font: inherit; font-size: 14px;
+  color: var(--muted); padding: 7px 18px; border-radius: 999px; cursor: pointer;
+}
+.tabs2 button.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
+
+.bks { display: grid; grid-template-columns: repeat(auto-fill, minmax(206px, 1fr)); gap: 8px; }
+.bk { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; }
+/* 展开的那一册占满整行，其余册自己重排 */
+.bk.open { grid-column: 1 / -1; }
+.bk-h {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  border: 0; background: none; font: inherit; cursor: pointer;
+  padding: 11px 16px; text-align: left;
+}
+.bk-h:hover { background: var(--paper-2); }
+.bk-h .nm { font-size: 15.5px; font-weight: 600; white-space: nowrap; }
+/* 「一年级上册」和「45 课」都不许折行，窄屏宁可让单位那截缩一点 */
+.bk-h .ct { color: var(--muted); font-size: 12.5px; white-space: nowrap; margin-left: auto; }
+.bk-h i { margin-left: 8px; font-style: normal; color: var(--muted); font-size: 12px; transition: transform 0.15s; }
+.bk.open .bk-h i { transform: rotate(180deg); }
+.bk-b { display: none; border-top: 1.5px solid var(--line); padding: 10px 14px 12px; }
+.bk.open .bk-b { display: block; }
+.bk-open { display: inline-block; margin: 2px 0 8px; font-size: 12.5px; color: var(--sun); text-decoration: none; }
+.bk-open:hover { text-decoration: underline; }
+.ub-t { font-size: 12px; color: var(--muted); margin: 10px 0 6px; letter-spacing: 0.03em; }
+.ub { display: flex; flex-direction: column; gap: 2px; }
+.it {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 6px 8px; border-radius: 9px; text-decoration: none; color: inherit;
+}
+.it:hover { background: var(--paper-2); }
+.it .tt { font-size: 14.5px; }
+.it .sb { color: var(--muted); font-size: 12px; }
+.it .pg { margin-left: auto; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+@media (max-width: 620px) {
+  .bks { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .bk-h { padding: 10px 12px; gap: 6px; }
+  .bk-h .nm { font-size: 14.5px; }
+  .bk-h .ct { font-size: 11.5px; }
+  .bk-b { padding: 8px 10px 10px; }
+  .it .sb { display: none; }
+}
 </style>
 </head>
 <body>
@@ -776,7 +854,13 @@ body[data-page="book"] .hero {
 
   <div class="hero">
     <h1>搜一搜 <span>32 册一起找</span></h1>
-    <p>搜生字、词语、课题、单元名、例题、单元目标，也搜英语的单词和课文句子。找到就能点进去，直达那一课或那个单元。</p>
+    <p>搜生字、词语、课题、单元名、例题、单元目标，也搜英语的单词和课文句子。找到就能点进去，直达那一课或那个单元。<br>
+      想不起来搜什么的时候，切到「按册看」：一册一册摊开，整册目录都在那儿。</p>
+  </div>
+
+  <div class="tabs2" id="tabs">
+    <button class="on" data-v="search">搜一搜</button>
+    <button data-v="books">按册看 32 册</button>
   </div>
 
   <div class="sbox">
@@ -822,12 +906,18 @@ body[data-page="book"] .hero {
   };
 
   // 建一次扁平索引：每条带 hay（搜索串）与原文分段，用于打分和摘录
+  // 只有一页时写「p8」而不是「p8–8」
+  function pg(p) {
+    if (!p) return "";
+    return p[0] === p[1] ? "p" + p[0] : "p" + p[0] + "–" + p[1];
+  }
   var ROWS = [];
   IDX.chn.forEach(function (r) {
     ROWS.push({
       kind: "chn", book: r.b, href: "chn/" + r.b + "/index.html?l=" + encodeURIComponent(r.l) + "&tab=explore",
       title: r.t, where: BOOK[r.b] || r.b,
-      page: r.p ? "p" + r.p[0] + "–" + r.p[1] : "",
+      page: pg(r.p),
+      unit: r.u || "",
       fields: [["t", r.t], ["k", r.k || ""], ["w", r.w || ""], ["u", r.u || ""]]
     });
   });
@@ -835,7 +925,7 @@ body[data-page="book"] .hero {
     ROWS.push({
       kind: "math", book: r.b, href: "math/" + r.b + "/index.html?u=" + encodeURIComponent(r.u) + "&tab=list",
       title: r.n, where: BOOK[r.b] || r.b,
-      page: r.p ? "p" + r.p[0] + "–" + r.p[1] : "",
+      page: pg(r.p),
       fields: [["n", r.n], ["s", r.s || ""], ["e", r.e || ""], ["g", r.g || ""]]
     });
   });
@@ -844,7 +934,8 @@ body[data-page="book"] .hero {
     ROWS.push({
       kind: "en", book: r.b, href: base + "text", wordsHref: base + "words",
       title: r.n, where: BOOK[r.b] || r.b,
-      page: r.p ? "p" + r.p[0] + "–" + r.p[1] : "",
+      page: pg(r.p),
+      theme: r.th || "",
       fields: [["n", r.n], ["k", r.th || ""], ["w", r.w || ""], ["s", r.s || ""]]
     });
   });
@@ -972,6 +1063,105 @@ body[data-page="book"] .hero {
     });
   }
 
+  /* ---------------- 按册看 ----------------
+     搜索要人先想到一个词；有时候顺序是反的——「这一册到底包含什么」。
+     同一份索引换个排法：32 册 → 单元 → 课，点开一册就看见整册目录。 */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function shortName(b) {
+    return (BOOK[b] || b).replace(/^(语文|数学|英语)\s*/, "");
+  }
+  function byBook(rows) {
+    var order = [], map = {};
+    rows.forEach(function (r) {
+      if (!map[r.book]) { map[r.book] = []; order.push(r.book); }
+      map[r.book].push(r);
+    });
+    return order.map(function (b) { return { book: b, rows: map[b] }; });
+  }
+  function itemEl(r, sub) {
+    var a = el("a", "it");
+    a.href = r.href;
+    a.appendChild(el("span", "tt", r.title));
+    if (sub) a.appendChild(el("span", "sb", sub));
+    if (r.page) a.appendChild(el("span", "pg", r.page));
+    return a;
+  }
+  function bookCard(book, rows, unitLabel, subOf) {
+    var box = el("div", "bk");
+    var head = el("button", "bk-h");
+    head.appendChild(el("span", "nm", shortName(book)));
+    head.appendChild(el("span", "ct", rows.length + " " + unitLabel));
+    head.appendChild(el("i", null, "▾"));
+    head.addEventListener("click", function () { box.classList.toggle("open"); });
+    box.appendChild(head);
+
+    var body = el("div", "bk-b");
+    var jump = el("a", "bk-open", "打开这一册 →");
+    /* book 是 "chn-g1a" 这种带科目前缀的 id，目录结构是 chn/chn-g1a/index.html */
+    jump.href = book.slice(0, book.indexOf("-")) + "/" + book + "/index.html";
+    body.appendChild(jump);
+
+    var curUnit = null, list = null;
+    rows.forEach(function (r) {
+      if (r.unit !== undefined) {
+        /* 语文按单元分组：单元名一变就开一组 */
+        if (r.unit !== curUnit) {
+          curUnit = r.unit;
+          if (curUnit) body.appendChild(el("div", "ub-t", curUnit));
+          list = el("div", "ub");
+          body.appendChild(list);
+        }
+      } else if (!list) {
+        list = el("div", "ub");
+        body.appendChild(list);
+      }
+      list.appendChild(itemEl(r, subOf ? subOf(r) : ""));
+    });
+
+    box.appendChild(body);
+    return box;
+  }
+
+  function booksView() {
+    out.innerHTML = "";
+    sum.textContent = "";
+    [["chn", "语文", "#f2a03d", "课"], ["math", "数学", "#5b8def", "单元"],
+     ["en", "英语", "#7c5cff", "单元"]].forEach(function (g) {
+      var rows = ROWS.filter(function (r) { return r.kind === g[0]; });
+      if (!rows.length) return;
+      var books = byBook(rows);
+
+      var sec = el("section", "group");
+      var h = el("h2");
+      h.innerHTML = "<i style='background:" + g[2] + "'></i>" + g[1] + " · " + books.length + " 册";
+      sec.appendChild(h);
+
+      var subOf = g[0] === "en" ? function (r) { return r.theme || ""; } : null;
+      var grid = el("div", "bks");
+      books.forEach(function (b) { grid.appendChild(bookCard(b.book, b.rows, g[3], subOf)); });
+      sec.appendChild(grid);
+      out.appendChild(sec);
+    });
+  }
+
+  var tabs = document.getElementById("tabs");
+  var sbox = document.querySelector(".sbox");
+  var view = "search";
+  tabs.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || b.dataset.v === view) return;
+    view = b.dataset.v;
+    Array.prototype.forEach.call(tabs.children, function (x) { x.classList.toggle("on", x === b); });
+    sbox.style.display = view === "books" ? "none" : "";
+    hint.style.display = view === "books" ? "none" : "";
+    if (view === "books") booksView(); else render(qEl.value);
+  });
+
   var timer = null;
   qEl.addEventListener("input", function () {
     clearTimeout(timer);
@@ -986,8 +1176,13 @@ body[data-page="book"] .hero {
 
   var preset = new URLSearchParams(location.search).get("q");
   if (preset) { qEl.value = preset; render(preset); }
+  // ?view=books 直达「按册看」，便于门户或书签直接落到这个视图
+  if (new URLSearchParams(location.search).get("view") === "books") {
+    tabs.querySelector('[data-v="books"]').click();
+  }
   qEl.focus();
 })();
 </script>
 </body>
 </html>
+
