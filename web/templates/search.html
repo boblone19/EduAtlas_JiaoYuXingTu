@@ -113,7 +113,7 @@
   var ROWS = [];
   IDX.chn.forEach(function (r) {
     ROWS.push({
-      kind: "chn", book: r.b, href: "chn/" + r.b + "/lesson.html?l=" + encodeURIComponent(r.l) + "&tab=explore",
+      kind: "chn", book: r.b, href: "chn/" + r.b + "/index.html?l=" + encodeURIComponent(r.l) + "&tab=explore",
       title: r.t, where: BOOK[r.b] || r.b,
       page: r.p ? "p" + r.p[0] + "–" + r.p[1] : "",
       fields: [["t", r.t], ["k", r.k || ""], ["w", r.w || ""], ["u", r.u || ""]]

@@ -602,6 +602,110 @@ svg.map .edge { fill: none; stroke-width: 2; opacity: 0.55; }
 .wb-opt:disabled { cursor: default; opacity: 0.9; }
 .wb-done { text-align: center; font-size: 15px; padding: 12px 0; }
 
+/* ---------------- 一册一页：左栏课目录 + 右栏内容 ----------------
+   语文原来是一册两页（目录页 + 课页），两页各背一份全量数据；
+   改成和数学、英语同一套骨架：左边一直能看见整册的课，右边换内容不换页。 */
+.crumb { font-size: 12.5px; margin-bottom: 10px; }
+.crumb a { color: var(--muted); text-decoration: none; }
+.crumb a:hover { color: var(--sun); }
+
+/* 首页 hero 原来套在 .wrap 里，一册一页后它直接挂在 body 下，得自己定宽度 */
+body[data-page="book"] .hero {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 38px 20px 18px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 6px 20px 40px;
+}
+@media (max-width: 840px) { .layout { grid-template-columns: 1fr; } }
+
+.units {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}
+@media (max-width: 840px) {
+  .units { position: static; max-height: 320px; }
+}
+.units .uhead {
+  padding: 8px 14px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-bottom: 1.5px solid var(--line);
+  border-top: 1.5px solid var(--line);
+  letter-spacing: 0.03em;
+  position: sticky;
+  top: 0;
+}
+.units .uhead:first-child { border-top: 0; }
+
+.lbtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 9px 14px 9px 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.lbtn:hover { background: var(--line-soft); }
+.lbtn.on { background: #fbebd4; box-shadow: inset 3px 0 0 var(--sun); font-weight: 600; }
+.lbtn .no {
+  display: inline;
+  width: auto; height: auto;
+  background: none; border-radius: 0;
+  color: var(--muted); font-size: 11.5px; margin-right: 6px; font-weight: 400;
+}
+.lbtn .meta { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+
+.lesson-stage {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 24px 26px;
+  min-height: 380px;
+}
+.lhead { border-bottom: 1.5px solid var(--line); padding-bottom: 6px; }
+.lhead h2 {
+  margin: 0 0 5px;
+  font-size: 24px;
+  font-family: var(--kai);
+  letter-spacing: 0.5px;
+}
+.lhead .lsub { font-size: 12.5px; color: var(--muted); }
+.lhead .tabs { margin: 12px 0 8px; display: inline-flex; }
+/* 游戏区原来自己就是一张卡片（border + 光晕）；外层已经有卡片了，里面这层退成纯内容，
+   否则一册一页里是「卡片套卡片」，右下角那团橙色光晕也会跑到外框边上 */
+.lesson-stage .stage {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 4px 0 0;
+}
+.lesson-stage .stage::after { content: none; }
+.foot { max-width: 1080px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+
+
 
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 8px; }
 .book {

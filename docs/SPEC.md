@@ -333,7 +333,7 @@ extras[]   知识扩展卡（教材之外，标注来源）
 | 英语的两条限制 | **两个字母以内不搜**（`a`、`it` 会命中几乎每个单元）；`the / and / you / are …` 这类功能词也不搜。否则「搜 you 出来 60 条」不是检索 |
 | 摘要优先级 | 词表 > 生字串 > 句子/板块 > 目标 > 例题。一个词命中时先给「词 + 释义」，比给主题名有用 |
 | 结果 | 按科目分组（语文暖色、数学蓝、英语紫），最多 80 条，带页码「p73–91」 |
-| 直达 | `chn/<book>/lesson.html?l=<lesson_id>&tab=explore`、`math/<book>/index.html?u=<unit_id>&tab=list`、`en/<book>/index.html?u=<unit_id>&tab=text`（搜的是不带空格的短串则落 `tab=words`，直接看词卡）；页面支持 `?q=` 深链 |
+| 直达 | `chn/<book>/index.html?l=<lesson_id>&tab=explore`、`math/<book>/index.html?u=<unit_id>&tab=list`、`en/<book>/index.html?u=<unit_id>&tab=text`（搜的是不带空格的短串则落 `tab=words`，直接看词卡）；页面支持 `?q=` 深链 |
 | 边界 | 索引只存在于产物里，不留中间 JSON；数据层改了必须重跑 `build_search.py` |
 
 ### 5.2 错题本（M4.6）

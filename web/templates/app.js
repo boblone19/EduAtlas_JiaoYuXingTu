@@ -105,7 +105,7 @@
       },
       bigSubject: true,
       jumpHref: function (r) {
-        return "lesson.html?l=" + encodeURIComponent(r.ref) + "&tab=game";
+        return "index.html?l=" + encodeURIComponent(r.ref) + "&tab=game";
       }
     });
   }
@@ -143,10 +143,11 @@
     return [it.answer, it.mine];
   }
 
-  /* ============================ 首页 ============================ */
-  function renderIndex() {
+  /* ============================ 左栏：课目录 ============================ */
+  function renderStats() {
     var stats = D.stats || {};
-    var box = $("#hero-stats");
+    var box = $("#stats");
+    if (!box) return;
     [
       [stats.lessons, "课目"],
       [stats.points, "知识点"],
@@ -158,56 +159,49 @@
       s.appendChild(el("i", null, pair[1]));
       box.appendChild(s);
     });
+  }
 
+  /* 左栏按单元分组列课。一册 43–49 课要能一屏扫完，所以每行只放课名 + 一行小字，
+     不堆「知识点 / 扩展」这些细节——它们在右栏标题下面还有一次。 */
+  function renderSide(curId) {
     var host = $("#units");
+    if (!host) return;
+    host.innerHTML = "";
     D.units.forEach(function (u) {
       var lessons = u.lessons.map(function (id) { return D.index[id]; }).filter(Boolean);
       if (!lessons.length) return;
-      var sec = el("section", "unit");
-      var head = el("div", "unit-head");
-      head.appendChild(el("h2", null, u.name || u.unit_id));
-      head.appendChild(el("em", null, lessons.length + " 课"));
-      sec.appendChild(head);
-
-      if (u.goals && u.goals.length) {
-        var ul = el("ul", "goals");
-        u.goals.forEach(function (g) { ul.appendChild(el("li", null, g.text)); });
-        sec.appendChild(ul);
-      }
-
-      var grid = el("div", "cards");
+      host.appendChild(el("div", "uhead", (u.name || u.unit_id) + " · " + lessons.length + " 课"));
       lessons.forEach(function (l, i) {
-        var card = el("article", "card");
-        var top = el("div", "card-top");
-        top.appendChild(el("span", "no", String(i + 1)));
-        top.appendChild(el("h3", null, l.title));
-        card.appendChild(top);
-
-        var chips = el("div", "card-meta");
-        var chip = el("span", "chip " + l.type, TYPE_LABEL[l.type] || l.type);
-        chips.appendChild(chip);
-        var pts = el("span");
-        pts.innerHTML = "知识点 <b>" + l.points + "</b>";
-        chips.appendChild(pts);
-        if (l.extras) {
-          var ex = el("span");
-          ex.innerHTML = "扩展 <b>" + l.extras + "</b>";
-          chips.appendChild(ex);
-        }
-        card.appendChild(chips);
-
-        var acts = el("div", "actions");
-        [["game", "玩一玩", "primary"], ["map", "想一想", ""], ["explore", "学一学", ""]].forEach(function (a) {
-          var link = el("a", a[2], a[1]);
-          link.href = "lesson.html?l=" + encodeURIComponent(l.lesson_id) + "&tab=" + a[0];
-          acts.appendChild(link);
-        });
-        card.appendChild(acts);
-        grid.appendChild(card);
+        var b = el("button", "lbtn" + (l.lesson_id === curId ? " on" : ""));
+        b.dataset.id = l.lesson_id;
+        b.appendChild(el("span", "no", String(i + 1)));
+        b.appendChild(document.createTextNode(l.title));
+        b.appendChild(el("span", "meta", (TYPE_LABEL[l.type] || l.type) + " · 知识点 " + l.points));
+        b.onclick = function () { goLesson(l.lesson_id); };
+        host.appendChild(b);
       });
-      sec.appendChild(grid);
-      host.appendChild(sec);
     });
+  }
+
+  function goLesson(id, tab) {
+    if (!D.lessons[id]) return;
+    curLesson = id;
+    if (tab) curTab = tab;
+    Array.prototype.forEach.call(document.querySelectorAll(".lbtn"), function (b) {
+      b.classList.toggle("on", b.dataset.id === id);
+    });
+    renderLesson();
+    showTab(curTab);
+    var on = document.querySelector(".lbtn.on");
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest" });
+    // 换了课但视口还停在上一课的中段，人会以为没反应——把右栏顶回来
+    var st = document.querySelector(".lesson-stage");
+    if (st) {
+      var r = st.getBoundingClientRect();
+      if (r.top < 0) window.scrollTo(0, window.scrollY + r.top - 12);
+    }
+    var url = location.pathname + "?l=" + encodeURIComponent(id) + "&tab=" + curTab;
+    try { history.replaceState(null, "", url); } catch (e) { /* file:// 下可能被拒，忽略 */ }
   }
 
   /* ============================ 课目页 ============================ */
@@ -220,36 +214,31 @@
     var t = m ? m[1] : "game";
     return ["game", "map", "explore", "homo"].indexOf(t) >= 0 ? t : "game";
   }
+  var curLesson = "", curTab = "game";
 
-  function setupLesson() {
-    var id = currentLessonId();
+  /* ============================ 右栏：当前这一课 ============================ */
+  function renderLesson() {
+    var id = curLesson;
     var pack = D.lessons[id];
     var host = $("#lesson");
     if (!pack) {
-      host.appendChild(el("p", "empty", "没有找到这节课的数据：" + id));
+      host.innerHTML = '<p class="empty">没有找到这节课的数据：' + id + '</p>';
       return;
     }
     var content = pack.content, knowledge = pack.knowledge;
     var summary = D.index[id] || {};
 
-    $(".topbar .title").textContent = content.title;
-    $(".topbar .unitname").textContent = content.unit + " · 印刷页 " +
-      content.source_pages.printed_start + "–" + content.source_pages.printed_end;
+    $("#l-title").textContent = content.title;
+    var bits = [content.unit,
+                "印刷页 " + content.source_pages.printed_start + "–" + content.source_pages.printed_end];
+    if (summary.points) bits.push(summary.points + " 个知识点");
+    if (summary.extras) bits.push("扩展 " + summary.extras);
+    $("#l-sub").textContent = bits.join(" · ");
     document.title = content.title + " · " + D.bookName;
 
-    var tabs = document.querySelectorAll(".tabs button");
-    function show(tab) {
-      Array.prototype.forEach.call(tabs, function (b) {
-        b.classList.toggle("on", b.dataset.tab === tab);
-      });
-      Array.prototype.forEach.call(document.querySelectorAll(".panel"), function (p) {
-        p.classList.toggle("on", p.dataset.panel === tab);
-      });
-      var url = location.pathname + "?l=" + encodeURIComponent(id) + "&tab=" + tab;
-      try { history.replaceState(null, "", url); } catch (e) { /* file:// 下可能被拒，忽略 */ }
-    }
-    Array.prototype.forEach.call(tabs, function (b) {
-      b.addEventListener("click", function () { show(b.dataset.tab); });
+    ["game", "map", "explore", "homo"].forEach(function (t) {
+      var p = $("#panel-" + t);
+      if (p) p.innerHTML = "";
     });
 
     var unit = (D.units || []).filter(function (u) { return u.unit_id === knowledge.unit_id; })[0];
@@ -260,18 +249,28 @@
     renderExplore($("#panel-explore"), content, knowledge, goals, pack.extras || []);
 
     // 「辨一辨」只有词语表里配得出同音字的课才有；没题的课直接把页签藏掉
-    var homoTab = document.getElementById("tab-homo");
+    var homoTab = document.querySelector('#l-tabs button[data-tab="homo"]');
     var homos = pack.homo || [];
     if (homos.length && homoTab) {
       homoTab.hidden = false;
       renderHomo($("#panel-homo"), content, homos);
     } else if (homoTab) {
       homoTab.hidden = true;
+      if (curTab === "homo") curTab = "game";
     }
+  }
 
-    var tab = currentTab();
-    if (tab === "homo" && !homos.length) tab = "game";
-    show(tab);
+  function showTab(tab) {
+    if (["game", "map", "explore", "homo"].indexOf(tab) < 0) tab = "game";
+    curTab = tab;
+    Array.prototype.forEach.call(document.querySelectorAll("#l-tabs button"), function (b) {
+      b.classList.toggle("on", b.dataset.tab === tab);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#lesson .panel"), function (p) {
+      p.classList.toggle("on", p.dataset.panel === tab);
+    });
+    var url = location.pathname + "?l=" + encodeURIComponent(curLesson) + "&tab=" + tab;
+    try { history.replaceState(null, "", url); } catch (e) { /* file:// 下可能被拒，忽略 */ }
   }
 
   /* ---------------- 玩一玩：认字辨调 ---------------- */
@@ -319,7 +318,7 @@
     if (!qs.length) {
       panel.appendChild(el("div", "empty",
         "这节课只有拼音字母，字母认读需要听声音，M2 暂不做语音题。" +
-        "可以先点「想一想」看这节课的脑图，或回到首页换一节有生字的课。"));
+        "可以先点「想一想」看这节课的脑图，或在左边换一节有生字的课。"));
       return;
     }
 
@@ -885,9 +884,15 @@
 
   /* ============================ 启动 ============================ */
   document.addEventListener("DOMContentLoaded", function () {
-    var page = document.body.dataset.page;
+    if (document.body.dataset.page !== "book") return;
     mountWrongBook();
-    if (page === "index") renderIndex();
-    if (page === "lesson") setupLesson();
+    curLesson = currentLessonId();
+    curTab = currentTab();
+    renderStats();
+    renderSide(curLesson);
+    Array.prototype.forEach.call(document.querySelectorAll("#l-tabs button"), function (b) {
+      b.onclick = function () { showTab(b.dataset.tab); };
+    });
+    goLesson(curLesson, curTab);
   });
 })();

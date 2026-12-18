@@ -284,7 +284,7 @@ def main() -> None:
       return 'math/' + r.book + '/index.html?u=' + encodeURIComponent(r.ref || '') + '&tab=drill';
     if (r.subject === 'en')
       return 'en/' + r.book + '/index.html?u=' + encodeURIComponent(r.ref || '') + '&tab=quiz';
-    return 'chn/' + r.book + '/lesson.html?l=' + encodeURIComponent(r.ref || '') + '&tab=game';
+    return 'chn/' + r.book + '/index.html?l=' + encodeURIComponent(r.ref || '') + '&tab=game';
   }
   function open() {
     WrongBook.openAll({ bookName: bookName, jumpHref: jumpHref, onChange: paint });

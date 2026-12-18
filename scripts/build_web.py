@@ -4,11 +4,14 @@
 - data/derived/chn/<book>/lessons/*.json        内容层
 - data/derived/chn/<book>/knowledge/*.json      知识点层
 - data/derived/chn/<book>/knowledge_index.json  全册索引 + 单元目标
-- web/templates/{style.css,app.js,index.html,lesson.html}
+- web/templates/{style.css,app.js,chn.html}
 
 输出
-- output/web/chn/<book>/index.html    课目总览
-- output/web/chn/<book>/lesson.html   单课三形态（玩一玩 / 想一想 / 学一学）
+- output/web/chn/<book>/index.html    一册一页：左栏课目录 + 右栏三形态（玩一玩 / 想一想 / 学一学）
+
+为什么一册一页：原来是「目录页 + 课页」两页，但两页注入的是同一份全量数据，
+每册两个 492 KB 的文件，分页没省下任何东西，反而多一次跳转、目录页和课页各有一套骨架。
+现在和数学、英语一样，一册一个文件，左栏一直能看见整册的课。
 
 为什么内联：file:// 下浏览器禁止 fetch 本地 JSON（CORS），拆文件会变成「必须起服务器」，
 和「家长双击就能用」的目标冲突。全册 49 课打包后约 900 KB，可接受。
@@ -76,15 +79,12 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     short = BOOK_NAME.get(book, book).replace("语文 ", "")
 
-    for tpl_name, title in (
-        ("index.html", f"{BOOK_NAME.get(book, book)} · 学习乐园"),
-        ("lesson.html", f"一课一页 · {BOOK_NAME.get(book, book)}"),
-    ):
-        html = read(TPL / tpl_name)
-        html = (html.replace("{{TITLE}}", title).replace("{{BOOK_SHORT}}", short)
-                .replace("{{CSS}}", css).replace("{{JS}}", js).replace("{{DATA}}", payload))
-        (out_dir / tpl_name).write_text(html, encoding="utf-8")
-        print(f"-> {(out_dir / tpl_name).relative_to(ROOT)}  {(out_dir / tpl_name).stat().st_size / 1024:.0f} KB")
+    html = read(TPL / "chn.html")
+    html = (html.replace("{{TITLE}}", f"{BOOK_NAME.get(book, book)} · 学习乐园")
+            .replace("{{BOOK_SHORT}}", short).replace("{{CSS}}", css)
+            .replace("{{JS}}", js).replace("{{DATA}}", payload))
+    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    print(f"-> {(out_dir / 'index.html').relative_to(ROOT)}  {(out_dir / 'index.html').stat().st_size / 1024:.0f} KB")
 
     print(f"{book}: 打包 {len(lessons)} 课，数据 {len(payload) / 1024:.0f} KB")
 

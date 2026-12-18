@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body class="subj-chn" data-page="book">
+<header class="hero">
+  <div>
+    <div class="crumb"><a href="../index.html">← 语文 12 册</a> · <a href="../../index.html">全部科目</a></div>
+    <h1>语文 <span>{{BOOK_SHORT}}</span></h1>
+    <p>教材抽取出来的数据做的三件小工具：<b>玩一玩</b>（认字辨调）、<b>想一想</b>（课文脑图）、<b>学一学</b>（知识扩展）。<br>
+       左边挑一课，右边直接玩；有同音字的那一课还多一个<b>辨一辨</b>。不联网，也不用安装。</p>
+  </div>
+  <div>
+    <div class="stats" id="stats"></div>
+    <div id="wb-slot" class="wb-slot"></div>
+  </div>
+</header>
+
+<main class="layout">
+  <nav class="units" id="units"></nav>
+  <section class="lesson-stage">
+    <div class="lhead">
+      <h2 id="l-title">…</h2>
+      <div class="lsub" id="l-sub"></div>
+      <div class="tabs" id="l-tabs">
+        <button data-tab="game">玩一玩</button>
+        <button data-tab="map">想一想</button>
+        <button data-tab="explore">学一学</button>
+        <button data-tab="homo" hidden>辨一辨</button>
+      </div>
+    </div>
+    <div id="lesson">
+      <section class="panel" data-panel="game" id="panel-game"></section>
+      <section class="panel" data-panel="map" id="panel-map"></section>
+      <section class="panel" data-panel="explore" id="panel-explore"></section>
+      <section class="panel" data-panel="homo" id="panel-homo"></section>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div>内容来源：《义务教育教科书·语文 {{BOOK_SHORT}}》文本层抽取结果，页码与教材印刷页一一对应。</div>
+  <div>「会认字 / 会写字 / 拼音字母」以教材为准；标 ? 的注音来自字典，供参考。</div>
+  <div>扩展卡为教材之外补充内容，已标注来源与出处，供家长和老师核对。</div>
+</footer>
+<script>window.__DATA__ = {{DATA}};</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>
