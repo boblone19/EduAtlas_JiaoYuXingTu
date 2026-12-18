@@ -112,10 +112,20 @@ def build_book(book: str) -> dict | None:
     drills_path = DERIVED / book / "drills.json"
     if drills_path.exists():
         index["drills"] = read_json(drills_path)["units"]
-        index["stats"]["drills"] = sum(len(v["items"]) for v in index["drills"].values())
     else:
         index["drills"] = {}
-        index["stats"]["drills"] = 0
+
+    # 分数 / 百分数单元：教材把分数印成竖排分数线，抽不出算式，改按题型生成（gen=True）
+    gen_path = DERIVED / book / "drills_gen.json"
+    if gen_path.exists():
+        for uid, gu in read_json(gen_path)["units"].items():
+            slot = index["drills"].get(uid)
+            if slot is None:
+                slot = index["drills"][uid] = {"name": gu["name"], "items": []}
+            slot["items"] = gu["items"] + slot["items"]
+            slot["gen"] = len(gu["items"])
+            slot["note"] = "本单元的算式在书上是竖排分数线，抽不成文字；带「生成」标记的题按本单元教过的题型出，答案由程序算出。"
+    index["stats"]["drills"] = sum(len(v["items"]) for v in index["drills"].values())
 
     # 器材：只有挂了数据的册才内联对应器材（boxNet 11 KB / spinner 4 KB），其余册这几处留空
     has_net = apply_net(book, index) > 0
@@ -246,7 +256,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
 {chr(10).join(cards)}
   </div>
 </main>
-<footer>12 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标 12 册 225 条，都写了依据（哪个课时标题、哪道例题）。口算题的算式来自教材正文，答案由程序按算式计算，不是教材印刷的答案。</footer>
+<footer>12 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标 12 册 225 条，都写了依据（哪个课时标题、哪道例题）。口算题分两种：教材正文里印全的算式直接收（标页码，可翻书对上）；分数和百分数单元的算式是竖排分数线、抽不成文字，按本单元教过的题型用程序生成（标「生成」）。两种题的答案都由程序算，不是教材印刷的答案。</footer>
 </body>
 </html>
 '''

@@ -667,7 +667,7 @@ body { background: #faf8f5; }
         <span><b>102</b>单元</span>
         <span><b>424</b>例题</span>
         <span><b>225</b>条目标</span>
-        <span><b>452</b>道口算</span>
+        <span><b>532</b>道口算</span>
       </div>
       <div class="flag">12 册单元目标全部写完，每单元都能玩「想一想」和「算一算」，其中 7 处还能动手</div>
     </a>
@@ -771,7 +771,7 @@ body { background: #faf8f5; }
       all[k] = {
         subject: rec.subject, book: rec.book, ref: rec.ref || "", kind: rec.kind || "",
         prompt: rec.prompt, answer: rec.answer, mine: rec.mine || "",
-        page: rec.page || null, n: 1, ts: now
+        page: rec.page || null, opts: rec.opts || null, n: 1, ts: now
       };
     }
     var keys = Object.keys(all);
@@ -882,7 +882,7 @@ body { background: #faf8f5; }
             if (x.textContent === String(it.answer)) x.classList.add("ok");
           });
           if (good) right++;
-          else add({ subject: it.subject, book: it.book, ref: it.ref, kind: it.kind, prompt: it.prompt, answer: it.answer, mine: o, page: it.page });
+          else add({ subject: it.subject, book: it.book, ref: it.ref, kind: it.kind, prompt: it.prompt, answer: it.answer, mine: o, page: it.page, opts: it.opts });
           i++;
           setTimeout(step, good ? 520 : 1100);
         };

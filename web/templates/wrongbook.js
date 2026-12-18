@@ -47,7 +47,7 @@
       all[k] = {
         subject: rec.subject, book: rec.book, ref: rec.ref || "", kind: rec.kind || "",
         prompt: rec.prompt, answer: rec.answer, mine: rec.mine || "",
-        page: rec.page || null, n: 1, ts: now
+        page: rec.page || null, opts: rec.opts || null, n: 1, ts: now
       };
     }
     var keys = Object.keys(all);
@@ -158,7 +158,7 @@
             if (x.textContent === String(it.answer)) x.classList.add("ok");
           });
           if (good) right++;
-          else add({ subject: it.subject, book: it.book, ref: it.ref, kind: it.kind, prompt: it.prompt, answer: it.answer, mine: o, page: it.page });
+          else add({ subject: it.subject, book: it.book, ref: it.ref, kind: it.kind, prompt: it.prompt, answer: it.answer, mine: o, page: it.page, opts: it.opts });
           i++;
           setTimeout(step, good ? 520 : 1100);
         };

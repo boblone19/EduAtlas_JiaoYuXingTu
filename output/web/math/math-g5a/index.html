@@ -109,6 +109,11 @@
   .quiz .opt.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
   .quiz .tagline{margin-top:12px;font-size:13px;color:var(--dim);min-height:20px}
   .quiz .tagline b{color:var(--brand)}
+  /* 真分数：分子在上、分母在下，中间一条分数线（分数单元的口算要用） */
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+      position:relative;top:-0.12em;margin:0 3px;line-height:1.02}
+  .fr i{font-style:normal;border-bottom:2px solid currentColor;padding:0 4px}
+  .fr b{font-weight:inherit;padding:0 4px}
   footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
   a{color:var(--brand)}
   .src-line{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);
@@ -415,7 +420,7 @@
       all[k] = {
         subject: rec.subject, book: rec.book, ref: rec.ref || "", kind: rec.kind || "",
         prompt: rec.prompt, answer: rec.answer, mine: rec.mine || "",
-        page: rec.page || null, n: 1, ts: now
+        page: rec.page || null, opts: rec.opts || null, n: 1, ts: now
       };
     }
     var keys = Object.keys(all);
@@ -526,7 +531,7 @@
             if (x.textContent === String(it.answer)) x.classList.add("ok");
           });
           if (good) right++;
-          else add({ subject: it.subject, book: it.book, ref: it.ref, kind: it.kind, prompt: it.prompt, answer: it.answer, mine: o, page: it.page });
+          else add({ subject: it.subject, book: it.book, ref: it.ref, kind: it.kind, prompt: it.prompt, answer: it.answer, mine: o, page: it.page, opts: it.opts });
           i++;
           setTimeout(step, good ? 520 : 1100);
         };
@@ -1363,7 +1368,8 @@ function wbNote(unit, it, mine){
   if(!window.WrongBook) return;
   WrongBook.add({
     subject:'math', book:DATA.book_id, ref:unit.unit_id, kind:'drill',
-    prompt:it.q, answer:String(it.a), mine:String(mine), page:it.page || null
+    prompt:it.q, answer:String(it.a), mine:String(mine), page:it.page || null,
+    opts:it.o || null      // 分数题的干扰项是算好的，重练时不能再让 options() 瞎造
   });
   if(_paintWrong) _paintWrong();
 }
@@ -1374,7 +1380,7 @@ function openWrongBook(){
     subject:'math', book:DATA.book_id,
     title:'口算错题 · ' + (DATA.title || '').replace(/^义务教育教科书·/, ''),
     ask:'这道题等于多少？',
-    makeOptions:function(it){ return options(it.answer); },
+    makeOptions:function(it){ return it.opts ? shuffle(it.opts.concat([it.answer])) : options(it.answer); },
     jumpHref:function(r){ return 'index.html?u=' + encodeURIComponent(r.ref) + '&tab=drill'; }
   });
 }
@@ -1497,6 +1503,19 @@ function options(ans){
   return shuffle(set.concat([k])).map(function(v){ return fmtScaled(v, d); });
 }
 
+/* 分数、百分数的选项由 Python 侧算好（`o`），前端不再瞎造——造出来往往一眼假。
+   没有 o 的（纯整数口算）仍走 options()。 */
+function choicesFor(it){
+  return (it.o && it.o.length) ? shuffle(it.o.concat([it.a])) : options(it.a);
+}
+
+/* 把 `3/8` 写成上下两层的真分数；题面和选项都这么显示，孩子看得懂。 */
+function fracHTML(text){
+  return String(text)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/(\d+)\/(\d+)/g, '<span class="fr"><i>$1</i><b>$2</b></span>');
+}
+
 function renderDrill(u, box){
   var pool = (DATA.drills || {})[u.unit_id];
   var wrap = el('div','quiz');
@@ -1520,8 +1539,12 @@ function renderDrill(u, box){
     var qEl = el('div','q');
     var opts = el('div','opts');
     var line = el('div','tagline');
-    wrap.appendChild(el('div','bar','本单元教材原题 ' + pool.items.length + ' 道 · 本轮 ' + items.length + ' 题' +
-      (extraN ? '，其中 ' + extraN + ' 道是同类型加练' : '，全部来自教材')));
+    var genN = pool.gen || 0, origN = pool.items.length - genN;
+    var head = genN
+      ? '教材原题 ' + origN + ' 道 · 按本单元题型生成 ' + genN + ' 道 · 本轮 ' + items.length + ' 题'
+      : '本单元教材原题 ' + origN + ' 道 · 本轮 ' + items.length + ' 题' +
+        (extraN ? '，其中 ' + extraN + ' 道是同类型加练' : '，全部来自教材');
+    wrap.appendChild(el('div','bar', head));
     wrap.appendChild(bar);
     wrap.appendChild(qEl);
     wrap.appendChild(opts);
@@ -1542,25 +1565,29 @@ function renderDrill(u, box){
       }
       var it = items[i], ans = String(it.a);
       bar.textContent = '第 ' + (i + 1) + ' / ' + items.length + ' 题';
-      qEl.textContent = it.q + ' = ?';
+      // 生成题的题干本身常常是一个问句（「打八折…百分之几出售？」），就别再补「= ?」
+      qEl.innerHTML = fracHTML(it.q) + (/[？?]\s*$/.test(it.q) ? '' : ' = ?');
       opts.innerHTML = '';
       line.innerHTML = '';
-      options(ans).forEach(function(v){
-        var b = el('button','opt', v);
+      choicesFor(it).forEach(function(v){
+        var b = el('button','opt');
+        b.dataset.v = v;
+        b.innerHTML = fracHTML(v);
         b.onclick = function(){
           opts.querySelectorAll('.opt').forEach(function(x){ x.disabled = true; });
           if(v === ans){ b.classList.add('ok'); right++; }
           else {
             b.classList.add('bad');
             opts.querySelectorAll('.opt').forEach(function(x){
-              if(x.textContent === ans) x.classList.add('ok');
+              if(x.dataset.v === ans) x.classList.add('ok');
             });
             wbNote(u, it, v);
           }
           line.innerHTML = '';
           line.appendChild(el('span', null,
-            it.extra ? '这道是加练题：教材没印这道，答案由程序算出。'
-                     : '这道算式印在教材 p' + it.page + '；答案由程序算出，不是教材印的答案。'));
+            it.gen ? '这道题按本单元教过的题型生成，答案由程序算出，不是教材原题。'
+                   : it.extra ? '这道是加练题：教材没印这道，答案由程序算出。'
+                   : '这道算式印在教材 p' + it.page + '；答案由程序算出，不是教材印的答案。'));
           i++;
           setTimeout(step, v === ans ? 550 : 1400);
         };

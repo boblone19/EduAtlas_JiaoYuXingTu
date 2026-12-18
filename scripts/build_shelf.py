@@ -109,6 +109,9 @@ def math_stats() -> dict:
             total[k] += st.get(k, 0)
     total["drills"] = sum(sum(len(v["items"]) for v in read_json(p)["units"].values())
                           for p in sorted(MATH_DERIVED.glob("*/drills.json")))
+    # 分数 / 百分数单元的口算不在 drills.json 里（教材印的是竖排分数线），按题型另外生成
+    total["drills"] += sum(sum(len(v["items"]) for v in read_json(p)["units"].values())
+                           for p in sorted(MATH_DERIVED.glob("*/drills_gen.json")))
     total["points"] = total["units"] + total["examples"] + total["sections"] + total["practices"]
     return total
 
