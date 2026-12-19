@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小学数学：225 条单元目标排开是什么形状</title>
+<style>
+{{TOKENS}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper,#f6f2e9);color:var(--ink,#22201c);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1440px;margin:0 auto;padding:38px 20px 72px}
+  .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#1e63b0);text-transform:uppercase}
+  h1{margin:0 0 10px;font-size:30px;line-height:1.28;letter-spacing:-.01em}
+  .lede{margin:0 0 22px;max-width:62ch;font-size:15px;color:#57534c}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;padding:0;list-style:none}
+  .stats li{padding:7px 13px;border:1px solid var(--brand-line,#cfd9e6);border-radius:999px;
+            background:#fffdf8;font-size:13px;color:#3f3b35}
+  .stats b{color:var(--brand,#1e63b0);font-weight:650}
+
+  .chart{position:relative;margin:0 0 8px;padding:8px 0 0;overflow-x:auto;overflow-y:hidden}
+  .scrollhint{display:none;margin:4px 0 12px;font-size:12px;color:#8a8275}
+  .chart svg{display:block;width:100%;min-width:1180px;height:auto}
+  .chart .tip{position:absolute;z-index:5;max-width:300px;padding:10px 13px;border-radius:10px;
+              background:#fffdf8;border:1px solid #d9d2c4;box-shadow:0 8px 22px rgba(60,50,30,.16);
+              font-size:12.5px;line-height:1.55;color:#33302b;pointer-events:none;opacity:0;
+              transition:opacity .12s}
+  .chart .tip.on{opacity:1}
+  .chart .tip .t{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.06em;color:#8a8275}
+  .chart .tip .q{display:block;margin-top:6px;color:#4a4640}
+  .chart .tip .m{display:block;margin-top:6px;font-size:11px;color:#8a8275}
+
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 34px;font-size:12.5px;color:#57534c}
+  .legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;vertical-align:1px}
+
+  h2{margin:0 0 4px;font-size:19px}
+  .sub{margin:0 0 18px;font-size:13px;color:#7a7367}
+
+  .chains{display:grid;gap:1px;background:#e2dbcd;border:1px solid #e2dbcd;border-radius:10px;overflow:hidden}
+  .chain{display:grid;grid-template-columns:132px 62px 1fr;gap:14px;align-items:center;
+         padding:10px 14px;background:#fffdf8;font-size:13px}
+  .chain .nm{font-weight:600}
+  .chain .ct{color:#8a8275;font-size:12px}
+  .dots{display:grid;grid-template-columns:repeat(12,20px);gap:3px;justify-content:start}
+  .dots span{height:9px;border-radius:2px;background:#ece6d9}
+  .dots span.on{background:var(--brand,#1e63b0)}
+  .dots span.hi{background:#e08b3c}
+
+  details{margin:26px 0 0;font-size:13px;color:#57534c}
+  summary{cursor:pointer;color:#7a7367}
+  details ul{margin:10px 0 0;padding-left:20px}
+  details li{margin:3px 0}
+
+  footer{margin:40px 0 0;padding-top:18px;border-top:1px solid #e2dbcd;font-size:12px;color:#8a8275}
+  footer p{margin:4px 0}
+
+  @media (max-width:620px){
+    .wrap{padding:26px 16px 56px}
+    h1{font-size:22px}
+    .lede{font-size:14px}
+    .chart svg{min-width:980px}
+    .scrollhint{display:block}
+    .chain{grid-template-columns:1fr;gap:6px}
+    .dots{grid-template-columns:repeat(12,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">概念地图 · 小学数学</p>
+  <h1>小学六年的数学，按 12 册排开是什么形状</h1>
+  <p class="lede">教材里一共抽出 225 条单元目标，其中 191 条是知识与技能，画在这里；另外 34 条是活动页和复习页，见页面底部。每一条都是教材原话，不是我们改写的。高度是册次（越往上年级越高），横向是主题，竖线把同一主题在相邻册次的概念连起来，虚线表示中间隔着几册没讲到。点一下任意一个点，看它出自哪一册、哪一页。</p>
+  <ul class="stats" id="stats"></ul>
+
+  <div class="chart" id="chart">
+    <svg id="map" viewBox="0 0 1700 792" role="img" aria-label="小学数学概念按册次与主题排布的可视化"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+  <p class="scrollhint">图比较宽，左右滑动可以看全部 20 个主题。</p>
+  <div class="legend" id="legend"></div>
+
+  <h2>每一条链走过哪些册</h2>
+  <p class="sub">这 19 条是教材里真实存在的主题链，不是我们拼出来的。橙色格表示该册这个概念条数最多。</p>
+  <div class="chains" id="chains"></div>
+
+  <details>
+    <summary>另有 26 条没有上链：活动页与复习页</summary>
+    <ul id="offchain"></ul>
+  </details>
+
+  <footer>
+    <p>数据：人教版小学数学 12 册的单元目标原文（<code>data/derived/concepts.json</code>）。</p>
+    <p>口径：主题归属按 102 个单元显式指定，不靠关键词猜。页码是教材印刷页，不是 PDF 页。未标页码的 3 条是整页活动，本来就没有例题号。</p>
+    <p>这不是课程标准，也不是教材答案——它只说明这套教材把什么概念、按什么顺序放进了哪一册。</p>
+  </footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+(function(){
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("map");
+  const chart = document.getElementById("chart");
+  const tip = document.getElementById("tip");
+
+  function el(tag, attrs){
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  const gGrid = el("g", {});
+  const gBands = el("g", {});
+  const gLinks = el("g", {});
+  const gDots = el("g", {});
+  const gLabels = el("g", {});
+  svg.append(gGrid, gBands, gLinks, gDots, gLabels);
+
+  // 主题带底色（交替，铺在最底层）
+  DATA.themes.forEach(function(T){
+    if (T.band){
+      gGrid.appendChild(el("rect", {
+        x: T.x, y: DATA.padTop - 22, width: T.w,
+        height: DATA.H - DATA.padBottom - DATA.padTop + 30,
+        fill: "#f8f3e7"
+      }));
+    }
+  });
+
+  // 层：水平参考线 + 左侧册次
+  DATA.layers.forEach(function(L){
+    gGrid.appendChild(el("line", {
+      x1: DATA.padLeft - 6, y1: L.y, x2: DATA.W - DATA.padRight, y2: L.y,
+      stroke: "#e6dfd1", "stroke-width": 1, "stroke-dasharray": "2 5"
+    }));
+    const t = el("text", {
+      x: DATA.padLeft - 16, y: L.y + 6, "text-anchor": "end",
+      "font-size": 17, fill: "#6f6858"
+    });
+    t.textContent = L.label;
+    gLabels.appendChild(t);
+  });
+
+  // 主题带：极淡竖分隔 + 底部标签
+  DATA.themes.forEach(function(T){
+    if (T.sep){
+      gBands.appendChild(el("line", {
+        x1: T.x, y1: DATA.padTop - 10, x2: T.x, y2: DATA.H - DATA.padBottom + 6,
+        stroke: "#eee7d9", "stroke-width": 1
+      }));
+    }
+    const ly = DATA.H - DATA.padBottom + 40;
+    const t = el("text", {
+      x: T.cx, y: ly,
+      "text-anchor": "middle", "font-size": 12.5, fill: "#6f6858",
+      transform: "rotate(-40 " + T.cx + " " + ly + ")"
+    });
+    t.textContent = T.name;
+    gLabels.appendChild(t);
+  });
+
+  // 连线：同主题、相邻层、x 最近
+  const byTheme = {};
+  DATA.points.forEach(function(p){ (byTheme[p.t] = byTheme[p.t] || []).push(p); });
+  Object.keys(byTheme).forEach(function(k){
+    const arr = byTheme[k];
+    const layersOf = {};
+    arr.forEach(function(p){ (layersOf[p.li] = layersOf[p.li] || []).push(p); });
+    const idx = Object.keys(layersOf).map(Number).sort(function(a,b){return a-b;});
+    for (let i = 0; i < idx.length - 1; i++){
+      const cur = layersOf[idx[i]], nxt = layersOf[idx[i+1]];
+      cur.forEach(function(a){
+        let best = null, bd = 1e9;
+        nxt.forEach(function(b){
+          const d = Math.abs(a.x - b.x);
+          if (d < bd){ bd = d; best = b; }
+        });
+        if (best){
+          const gap = idx[i + 1] - idx[i];
+          const attrs = {x1: a.x, y1: a.y, x2: best.x, y2: best.y,
+                         stroke: "#1e63b0", "stroke-width": 1,
+                         "stroke-opacity": gap > 1 ? .22 : .17};
+          if (gap > 1) attrs["stroke-dasharray"] = "3 4";
+          gLinks.appendChild(el("line", attrs));
+        }
+      });
+    }
+  });
+
+  // 点
+  const COLOR = {concept: "#1e63b0", skill: "#e08b3c"};
+  DATA.points.forEach(function(p){
+    const c = el("circle", {
+      cx: p.x, cy: p.y, r: p.r, fill: COLOR[p.ty] || "#8a8275",
+      stroke: "#fffdf8", "stroke-width": 1.6, style: "cursor:pointer"
+    });
+    c.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
+    c.addEventListener("mousemove", function(ev){ moveTip(ev); });
+    c.addEventListener("mouseleave", hideTip);
+    c.addEventListener("click", function(ev){ showTip(p, ev); });
+    gDots.appendChild(c);
+  });
+
+  function showTip(p, ev){
+    let rest = p.text;
+    if (rest.indexOf(p.name) === 0){
+      rest = rest.slice(p.name.length).replace(/^[，,；;。\s]+/, "");
+    }
+    tip.innerHTML = '<span class="t">' + p.book + ' · ' + p.unit + '</span>'
+      + '<b>' + p.name + '</b>'
+      + (rest ? '<span class="q">' + rest + '</span>' : '')
+      + '<span class="m">' + (p.pg ? "教材 p" + p.pg : "整页活动，无例题号") + ' · ' + p.tyCn + '</span>';
+    tip.classList.add("on");
+    moveTip(ev);
+  }
+  function moveTip(ev){
+    const box = chart.getBoundingClientRect();
+    let x = ev.clientX - box.left + 14;
+    let y = ev.clientY - box.top + 14;
+    if (x + 310 > box.width) x = ev.clientX - box.left - 310;
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  }
+  function hideTip(){ tip.classList.remove("on"); }
+
+  // 顶部统计
+  const st = document.getElementById("stats");
+  [
+    ["<b>" + DATA.points.length + "</b> 条上链", 0],
+    ["<b>" + DATA.themes.length + "</b> 个主题", 0],
+    ["跨 <b>" + DATA.layers.length + "</b> 册", 0],
+    ["最长一条：<b>" + DATA.longest.name + " " + DATA.longest.n + " 条</b>", 0]
+  ].forEach(function(a){
+    const li = document.createElement("li");
+    li.innerHTML = a[0];
+    st.appendChild(li);
+  });
+
+  // 图例
+  const lg = document.getElementById("legend");
+  lg.innerHTML = '<span><i style="background:#1e63b0"></i>概念（concept）：什么是这样</span>'
+    + '<span><i style="background:#e08b3c"></i>技能（skill）：能做什么</span>'
+    + '<span><i style="background:#fffdf8;border:1px solid #d9d2c4"></i>点越大，这条目标里含的独立动作越多</span>';
+
+  // 链清单
+  const ch = document.getElementById("chains");
+  DATA.themes.forEach(function(T){
+    const row = document.createElement("div");
+    row.className = "chain";
+    const dots = [];
+    for (let i = 0; i < 12; i++){
+      let cls = "off";
+      if (T.counts[i] > 0) cls = (T.counts[i] === T.maxCount) ? "hi" : "on";
+      dots.push('<span class="' + cls + '"></span>');
+    }
+    row.innerHTML = '<span class="nm">' + T.name + '</span>'
+      + '<span class="ct">' + T.n + ' 条</span>'
+      + '<span class="dots">' + dots.join("") + '</span>';
+    ch.appendChild(row);
+  });
+
+  // 未上链
+  const oc = document.getElementById("offchain");
+  DATA.offchain.forEach(function(p){
+    const li = document.createElement("li");
+    li.textContent = p.book + " · " + p.unit + " · " + p.text;
+    oc.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>
