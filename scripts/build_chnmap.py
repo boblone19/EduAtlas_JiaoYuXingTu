@@ -90,6 +90,11 @@ for name in BASE_ORDER:
     by_name[name] = {"name": name, "items": [], "n": 0}
     KIND[name] = "base"
 
+# 教材把「认识 43 个生字，会写 24 个字」写成**一句话**，抽取时整句 type 标成 read_char，
+# 于是「会写」跟着落进识字列。这里从原句里把「会写 N 个字」拆出来喂给写字列——
+# 数字是原文里的，只拆不改，原句照样留在识字列。
+WRITE_RE = re.compile(r"会写\s*(\d+)\s*个字")
+
 for bid, lab in LOW_BOOKS:
     d = _idx_cache.get(bid) or json.loads(
         (DER / bid / "knowledge_index.json").read_text(encoding="utf-8"))
@@ -100,13 +105,27 @@ for bid, lab in LOW_BOOKS:
                        lessons[0] if lessons else None)
         href = ("chn/%s/index.html?l=%s" % (bid, first_l)) if first_l \
                else ("chn/%s/index.html" % bid)
-        for name, f in BASE:
-            hits = [g["text"] for g in (u.get("goals") or []) if f(g)]
+        goals = u.get("goals") or []
+        py_hits = [g["text"] for g in goals if g["type"].startswith("pinyin")]
+        rd_hits = [g["text"] for g in goals if g["type"] == "read_char"]
+        wr_hits = [g["text"] for g in goals if g["type"] == "write_char"]
+        wr_split = []
+        for t in rd_hits:
+            m = WRITE_RE.search(t)
+            if m:
+                wr_split.append({"n": int(m.group(1)), "src": t})
+        wr_all = list(wr_hits) + [
+            "会写 %d 个字（原句：「%s」）" % (s["n"], s["src"]) for s in wr_split]
+
+        for name, hits in (("拼音", py_hits), ("识字", rd_hits), ("写字", wr_all)):
             if not hits:
                 continue
+            if name == "写字" and wr_split:
+                n_txt = "会写 %d 个字" % sum(s["n"] for s in wr_split)
+            else:
+                n_txt = hits[0] if len(hits) == 1 else "%s 等 %d 条" % (hits[0], len(hits))
             by_name[name]["items"].append({
-                "b": lab, "u": u["name"], "i": 0,
-                "n": hits[0] if len(hits) == 1 else "%s 等 %d 条" % (hits[0], len(hits)),
+                "b": lab, "u": u["name"], "i": 0, "n": n_txt,
                 "all": hits, "p": None, "bid": bid, "l": first_l,
                 "base": 1, "href": href,
             })
