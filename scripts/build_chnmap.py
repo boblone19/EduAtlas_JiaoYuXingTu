@@ -16,7 +16,9 @@ TPL = os.path.join(ROOT, "web", "templates", "chnmap.html")
 TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
 OUT = os.path.join(ROOT, "output", "web", "chnmap.html")
 
-LAYERS = ["3上", "3下", "4上", "4下", "5上", "5下", "6上", "6下"]
+LOW = ["1上", "1下", "2上", "2下"]      # 一二年级：教材没有单元要素页，只画类别条
+HIGH = ["3上", "3下", "4上", "4下", "5上", "5下", "6上", "6下"]
+LAYERS = LOW + HIGH                     # 纵轴 12 层，低段 4 层只有类别带
 LIDX = {k: i for i, k in enumerate(LAYERS)}
 
 COL = 20
@@ -25,6 +27,8 @@ BAND_PAD = 12
 MIN_W = 88
 ZONE_GAP = 20
 LAYER_GAP = 62
+BAND_W = 108        # 左侧「一二年级」类别带宽度
+BAND_GAP = 30
 PAD_TOP, PAD_BOTTOM, PAD_LEFT, PAD_RIGHT = 54, 122, 68, 26
 
 H = PAD_TOP + (len(LAYERS) - 1) * LAYER_GAP + PAD_BOTTOM
@@ -43,7 +47,7 @@ order.sort(key=lambda n: 0)  # 保持 LINES 里的语义顺序，不按次数打
 
 points = []
 themes = []
-x = PAD_LEFT
+x = PAD_LEFT + BAND_W + BAND_GAP
 zones = []
 
 for zi, kind in enumerate(("read", "write")):
@@ -96,6 +100,24 @@ longest = max(themes, key=lambda t: t["n"])
 
 sk_payload = build_buckets()      # 第二视图的数据（12 册三桶，口径在 chn_buckets.py）
 
+# 左侧「一二年级」类别带：这四册没有单元要素页，画不出能力线点，
+# 但它们的单元目标是有类别的（概念 / 识字 / 说 / 写 / 其他），画成四根堆叠横条。
+SEG_ORDER = [("con", "#b4691f"), ("lit", "#dfb183"), ("oral", "#a3b072"),
+             ("compose", "#4c5a2d"), ("other", "#c9cfb8")]
+BAND_MAX = float(sk_payload["maxTotal"])
+band_rows = []
+for i, bk in enumerate(sk_payload["books"][:len(LOW)]):
+    segs, acc = [], 0.0
+    for key, col in SEG_ORDER:
+        n = bk.get(key, 0)
+        if not n:
+            continue
+        seg_w = BAND_W * n / BAND_MAX
+        segs.append({"x": round(PAD_LEFT + acc, 1), "w": round(seg_w, 1), "c": col, "n": n})
+        acc += seg_w
+    band_rows.append({"label": bk["label"], "total": bk["total"], "segs": segs,
+                      "detail": "概念 %d · 识字 %d · 说 %d · 写 %d · 其他 %d" % (
+                          bk["con"], bk["lit"], bk["oral"], bk["compose"], bk["other"])})
 payload = {
     "W": round(W), "H": H,
     "padTop": PAD_TOP, "padBottom": PAD_BOTTOM, "padLeft": PAD_LEFT, "padRight": PAD_RIGHT,
@@ -103,6 +125,8 @@ payload = {
     "lines": themes,
     "zones": zones,
     "points": points,
+    "lowband": {"x": PAD_LEFT, "w": BAND_W,
+                "rows": [dict(r, y=H - PAD_BOTTOM - i * LAYER_GAP) for i, r in enumerate(band_rows)]},
     "longest": {"name": longest["name"], "n": longest["n"]},
 }
 
