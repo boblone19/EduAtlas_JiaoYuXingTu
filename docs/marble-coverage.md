@@ -10,10 +10,11 @@
 | 分数 · 小数 · 百分数 | 59 | 59 | 51 | 6 | 2 | 97% | 86% | 97% |
 | 数数与基数 | 18 | 18 | 9 | 6 | 3 | 83% | 50% | 83% |
 | 几何 | 74 | 64 | 49 | 4 | 21 | 72% | 66% | 78% |
+| 数学思维 | 50 | 50 | 12 | 36 | 2 | 96% | 24% | 96% |
 
 「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看：Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。
 
-待判 8 个域：数学思维 50 条、乘除 49 条、数的表示与位值 47 条、数据与统计 44 条、加减 43 条、代数 31 条、比与比例 18 条、概率 14 条。
+待判 7 个域：乘除 49 条、数的表示与位值 47 条、数据与统计 44 条、加减 43 条、代数 31 条、比与比例 18 条、概率 14 条。
 
 这里的条数是**该域全部条目**（含 11–13 岁段），所以比第一层「小学段」的数字大；多出来的是初中段条目，判定时同样一条不切——切了就等于预设「我们不需要」。
 
@@ -185,4 +186,65 @@
 - 缺 **Geometry notation and sketching** → 却教了 **Properties of triangles and quadrilaterals**
 - 缺 **Understanding angles (age 11+)** → 却教了 **Angle sums in triangles and polygons**
 - **Regular and irregular polygons**（形有）→ **Classifying shapes by properties**（有）
+
+---
+
+## 数学思维：50 条，教材讲了 96%，概念化 24%
+
+三态：**有** 12 / **形有** 36 / **无** 2。教材覆盖度 =（有+形有）/ 50 = 96%；概念化率 = 有 / 50 = 24%。
+
+6 岁前那 2 条单独记：有 1、形有 1、无 0。这批不因为「6 岁才入学」被排除。
+
+### 形有 36 条
+
+- **Using objects to model real problems**（4–7 岁）  1上 用圆片、小棒摆一摆再算，教材有这个动作，但没写成「用实物表示问题」
+- **Making Sense of Problems**（5–7 岁）  每个「解决问题」板块都有「知道了什么？要解决什么？」三步，未成概念
+- **Spotting mathematical patterns**（5–7 岁）  1上 有 3+2 与 2+3 得数相同的练习，但「交换顺序总数不变」没写成概念
+- **Early Maths Vocabulary**（5–7 岁）  数数、比较、描述图形与位置的词教材都用，但词汇本身不作为教学内容
+- **Real-World to Maths Connections**（5–7 岁）  情境图 → 算式 → 说一说是 1上 每节课的固定环节，概念层未单列
+- **Hands-On Problem Solving**（5–7 岁）  1上 用手指、小棒、圆片帮忙解题，教材有，未成概念
+- **Formulating mathematical problems**（5–8 岁）  1上起每个练习都有「你还能提出什么数学问题」，教材有，未成概念
+- **Explaining Mathematical Reasoning**（6–8 岁）  「说一说你是怎么想的」是教材固定栏目，未成概念
+- **Connecting maths to real life**（6–8 岁）  用线段图、算式表示实际问题（2上 起有线段图），未成概念
+- **Numbers on a number line**（6–7 岁）  1上 直尺上的数、1下 百数表、2上 数线，工具都在用，未成「选工具」的概念
+- **Generalising Patterns**（6–8 岁）  2上 背口诀时找规律（相邻口诀差几），教材有引导，未成概念
+- **Precise Maths Communication**（6–8 岁）  说清算式里各部分的意思、带单位，教材有要求，未成概念
+- **Connecting Representations**（6–8 岁）  实物—图形—算式三种表示的互译，教材在做，未成概念
+- **Shape patterns**（6–7 岁）  用运算性质与位值规律简化计算（2下 万以内加减的规律），未成概念
+- **Understanding fractions (age 7+)**（7–8 岁）  精确用语（位值、分数、单位）在 3上、3下 都有要求，未成概念
+- **Justifying mathematical reasoning**（7–8 岁）  3上 起有「为什么这样算」「错在哪里」的追问，未成概念
+- **Understanding fractions**（7–8 岁）  三位数与分数在情境、图、算式之间转换，教材在做，未成概念
+- **Choosing the right strategy**（7–9 岁）  3上 起有「估算还是精算」的选择，未成「策略选择」概念
+- **Shape patterns (age 7+)**（7–8 岁）  用位值规律做三位数运算（3上 多位数乘一位数的规律），未成概念
+- **Extending Table Patterns**（7–8 岁）  2上 起有「用已背的口诀推没背的」，未成概念
+- **Mathematical Precision**（8–9 岁）  分数小数词汇、角的名称、带单位，教材有要求，未成概念
+- **Modelling with multiplication and fractions**（8–9 岁）  用乘法、面积、分数、单位换算建模，教材有情境，未成「建模」概念
+- **Justifying mathematical reasoning (age 8+)**（8–9 岁）  「说说你的理由」「他错在哪」教材有，未成概念
+- **Choosing mathematical tools**（8–9 岁）  心算、笔算、画图之间选择，教材隐含，未成概念
+- **Connecting multiplication, fraction and decimal representations**（8–9 岁）  乘法—分数—小数三种表示的互译，教材分散在各单元，未成概念
+- **Times tables (age 8+)**（8–9 岁）  口诀规律与等价分数的推广（3上 分数初步），未成概念
+- **Using Mathematical Structure**（8–9 岁）  小数点移动的位值规律（4下）、分配律拆数（4下 运算律），教材有，未成概念
+- **Precise Maths Vocabulary**（9–10 岁）  质数因数倍数、角的类型、多边形名称（5下），术语散落，未成概念
+- **Understanding fractions (age 9+)**（9–10 岁）  多步论证与批评他人推理（5下 分数单元有「说说你的想法」），未成概念
+- **Choosing representations strategically**（9–10 岁）  心算、笔算、量角器、计算器之间选择，教材不教计算器，其余隐含
+- **Connecting multiplication, fraction, decimal and percentage representations**（9–10 岁）  分数—小数—百分数三种表示互译（5下、6上），教材在做，未成概念
+- **Reasoning with Equivalences**（9–10 岁）  用等价关系做推理（通分、约分的根据是分数基本性质），教材有，未成概念
+- **Understanding fractions (age 10+)**（10–11 岁）  表达式、坐标网格、表格之间的互译（6上），教材有，未成概念
+- **Constructing mathematical arguments**（10–11 岁）  形式化的多步论证（6上 起有「为什么」追问），未成概念
+- **Advanced Maths Vocabulary**（10–11 岁）  比、比例、代数式、体积、坐标的术语（6上、6下），未成概念
+- **Choosing Maths Tools**（10–11 岁）  心算、笔算、代数式、计算器之间选择，教材不教计算器，其余隐含
+
+### 无 2 条
+
+- **Using a calculator well**（8–11 岁）人教版小学不教计算器，教材明确要求笔算与估算
+- **Generalising with repeated reasoning**（10–11 岁）写第 n 项的代数规则，小学不教；6下 只到「探索规律」的具体推算
+
+### 前置断层
+
+两端都落在本域的硬前置边 40 条：真断层 0、半断层 4。
+
+- **Modelling with multiplication and fractions**（形有）→ **Real-World Maths Modelling**（有）
+- **Making Sense of Problems**（形有）→ **Guided Multi-Step Problem Solving**（有）
+- **Using Mathematical Structure**（形有）→ **Fractions, Decimals & Percentages**（有）
+- **Connecting maths to real life**（形有）→ **Working with money**（有）
 
