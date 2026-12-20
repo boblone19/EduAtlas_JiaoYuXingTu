@@ -201,6 +201,12 @@ button { font-family: inherit; }
   .note:first-of-type{border-top:none}
   .note b{font-weight:600;color:var(--brand,#b4691f)}
   .note span{color:#5f5a51}
+  .notesintro{margin:2px 0 4px;font-size:12.5px;line-height:1.7;color:#8a8275}
+  /* 读数块搬进 .notes 外壳后，去掉卡片自身的底和框，只留编号 + 分隔线，与另两张的 .note 观感一致 */
+  .notes .sk-reads{gap:0;margin:6px 0 2px}
+  .notes .sk-reads li{padding:8px 0;background:none;border:none;border-radius:0;
+                      border-top:1px solid rgba(0,0,0,.055)}
+  .notes .sk-reads li:first-child{border-top:none}
 
   @media (max-width:820px){
     .sk-col .sk-stack{width:34px}
@@ -232,6 +238,12 @@ button { font-family: inherit; }
     <div class="note"><b>拼音</b><span>只有 1上 三个点——第二、三、四单元，八课拼音装在这三个单元里（声母韵母、拼读、整体认读）。之后教材不再设拼音单元，但每个生字都注音：这一列到 1上 就断，不等于三年级以后不碰拼音。</span></div><div class="note"><b>识字</b><span>一个点 = 一个单元的「认识 N 个生字」，<b>不是 N 个字</b>；78 条铺在 1上–5下。6上、6下 一条都没有：不是不认字，是那两册的单元目标不再写这句。把点数当识字量、或者把各点数字相加当全册字数，都会算重。</span></div><div class="note"><b>写字</b><span>和识字列是<b>同一句教材话拆出来的</b>：「认识 43 个生字，会写 24 个字」——认识的数进识字列，会写的数进写字列。两列点数几乎一样，正是因为每单元两句话都出现；混成一列会把「会写」重复算一遍。</span></div><div class="note"><b>想象画面</b><span>3上→4上 连着四册，5上、5下 两年没有，6上 又回来一条（从所读的内容想开去）。空档不是漏抽——那两年教材的要素给的是别的（提高阅读速度、古典名著）。</span></div><div class="note"><b>体会感情与人物</b><span>16 条，是 16 条线里最长的。3上 没有：那一册的要素在教「新鲜感的词句」和「预测」，情感体会从 3下 才写进要素。一路铺到 6下，而且越往后越细——从「体会感情」到「通过动作、语言、神态体会内心」。</span></div><div class="note"><b>理解词句</b><span>1上 一条、3上到 5下 几条，6上、6下 <b>一条都没有</b>。六年级的要素全部转向篇章（中心意思、详略、用具体事例说明观点）——不是不学词句，是它不再单独作为一条要素出现。</span></div><div class="note"><b>留心观察</b><span>3上 到 4上 就结束，之后再不出现。教材的「观察」只有三个单元：3上 第五单元（体会作者的观察）、3下 第一单元（把观察到的东西写清楚）、4上 第三单元（连续观察、写观察日记）。五年级起换成「体会作者怎么表达」。</span></div><div class="note"><b>阅读策略</b><span>几乎每册一条，因为教材每学期设一个<b>策略单元</b>：3上 预测、3上 带着问题默读、4上 提问、4上 批注、4下 提问并试着解决、5上 提高阅读速度、5下 古典名著、6上 按目的选方法。它们不是「同一件事越来越难」，是八个彼此不同的方法，所以这一列没有「递进」可读。</span></div><div class="note"><b>查资料</b><span>叫「查资料」却排在<b>读区</b>：因为这一步先要把资料读进来。它一半的落点在写（编小诗集、介绍世界遗产、写研究报告、写策划书），但教材把它写成读的要求（「收集、整理资料」），所以归在读，不归在写。</span></div><div class="note"><b>写景写物</b><span>只有 3下、4下、5上 六条，之后不再写景写物。六年级的写换了分法：不再按「写什么」分，而按「怎么写」分（围绕中心意思、详略、用具体事例说明观点）。</span></div><div class="note"><b>实用写作</b><span>八个点就是<b>八种文体，每种只出现一次</b>：留言条（2上）→ 日记（3上）→ 书信（4上）→ 读后感、研究报告（5下）→ 倡议书（6上）→ 作品梗概、策划书（6下）。这一列读的是「又学了一种新格式」，不是同一种能力越来越强。</span></div><div class="note"><b>谋篇布局</b><span>5上 才真正开始：列提纲、分段表述、围绕中心选材。2上 那两个点（开头空两格、用「早上」「过了一会儿」按时序）讲的是<b>格式与顺序</b>，是归纳出来的，原本的要素里没有「结构」这层意思。</span></div>
   </div>
 
+  <div class="notes" id="reads">
+    <p class="noteshead">图上看不出来的四件事</p>
+    <p class="notesintro">这四条不是看图看出来的，是脚本从同一批目标里算出来的，每条都用 <code>assert</code> 守着——数字一变脚本就报错，不让结论和数字脱节。</p>
+    <ul class="sk-reads" id="skReads"></ul>
+  </div>
+
   <h2>每一条线走过哪些册</h2>
   <p class="sub">格子深表示这一册这条线出现得多。<b>最上三行是先决</b>（拼音 / 识字 / 写字），<b>最左四列是 1上–2下</b>——除先决三行外基本是空的：那四册没有「语文要素」页，只有归纳出的 13 条，散在下面四行的少数几列里；其余空白格是那一册确实没提这条能力。</p>
   <div class="chainhead" id="chainhead" hidden></div>
@@ -248,18 +260,11 @@ button { font-family: inherit; }
     <p><b>范围</b>：识字、写字两列画到 <b>5下</b>；下面这组字数<b>只算一二年级四册</b>，因为要和课标对一二年级的「认识 1600 个左右、会写 800 个」比。<b>字数口径</b>：图上每个点只说「这一单元要求多少」，不能相加当全册量。四册单元目标相加 1301 / 716，按字去重后是 <b>1632 / 800</b>（含语文园地、课文与书后识字表）；课标对一二年级是「认识 1600 个左右、会写 800 个」——写数 800 正好对上，认字多出的 32 个在园地。单册看：1上 目标只加到 <b>177 / 82</b>，与识字表自报的 280 / 100 差 103 / 18，全在园地。</p>
     <p>口径：128 条要素逐条人工指定归属，不用关键词自动分——「体会文章的思想感情」和「体会作者是怎样留心观察的」只差几个字，机器分不准。低段这 13 条与先决三列的点同样是逐条读目标、逐条判归属，不按关键词凑。一条只归一条线，不重复计入。</p>
     <p>这不是课程标准，也不是教材答案——它只说明这套教材把什么能力、按什么顺序放进了哪一册。</p>
+    <p class="sk-src">
+      读数数据：<code>data/derived/chn/chn-*/knowledge_index.json</code> 里每个单元的 <code>goals</code>，按 <code>type</code> 归六段（<code>read_char</code>+<code>write_char</code> → 识字写字；<code>pinyin_*</code> → 拼音；<code>skill</code> 按标题再分语言知识 / 口语交际 / 写话；<code>text</code>+<code>culture</code> → 朗读背诵）。归桶口径在 <code>scripts/chn_buckets.py</code>。<br>
+      一二年级的口语交际与写话教材目录不列，是从正文页核出来的（D-079）；单元要素原文只三年级起才有（D-074）——两条口径都写在 <code>docs/DECISIONS.md</code>。
+    </p>
   </footer>
-</section>
-
-<section id="v2" class="block2">
-  <h2 class="xsec">图后面那四条读数</h2>
-  <p class="lede">这四条不是看图看出来的，是脚本从同一批目标里算出来的，每条都用 <code>assert</code> 守着——数字一变脚本就报错，不让结论和数字脱节。</p>
-  <ul class="sk-reads" id="skReads"></ul>
-
-  <p class="sk-src">
-    数据：<code>data/derived/chn/chn-*/knowledge_index.json</code> 里每个单元的 <code>goals</code>，按 <code>type</code> 归六段（<code>read_char</code>+<code>write_char</code> → 识字写字；<code>pinyin_*</code> → 拼音；<code>skill</code> 按标题再分语言知识 / 口语交际 / 写话；<code>text</code>+<code>culture</code> → 朗读背诵）。归桶口径在 <code>scripts/chn_buckets.py</code>。<br>
-    一二年级的口语交际与写话教材目录不列，是从正文页核出来的（D-079）；单元要素原文只三年级起才有（D-074）——两条口径都写在 <code>docs/DECISIONS.md</code>。
-  </p>
 </section>
 </div>
 
@@ -464,7 +469,7 @@ const DATA = {"W": 1686, "H": 858, "padTop": 54, "padBottom": 122, "padLeft": 68
 </script>
 <script>
 /* ---------- 第二块：四条读数（数字由 chn_buckets.py 用 assert 守住） ---------- */
-var SK = {"books": [{"id": "chn-g1a", "label": "一上", "href": "chn/chn-g1a/index.html", "con": 16, "lit": 18, "method": 14, "oral": 4, "compose": 0, "other": 10, "total": 48, "pinyin": 6, "write": 5, "split": false}, {"id": "chn-g1b", "label": "一下", "href": "chn/chn-g1b/index.html", "con": 17, "lit": 8, "method": 4, "oral": 4, "compose": 0, "other": 0, "total": 29, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g2a", "label": "二上", "href": "chn/chn-g2a/index.html", "con": 16, "lit": 8, "method": 7, "oral": 4, "compose": 3, "other": 0, "total": 31, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g2b", "label": "二下", "href": "chn/chn-g2b/index.html", "con": 16, "lit": 8, "method": 8, "oral": 4, "compose": 4, "other": 0, "total": 32, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g3a", "label": "三上", "href": "chn/chn-g3a/index.html", "con": 21, "lit": 8, "method": 12, "oral": 4, "compose": 8, "other": 0, "total": 41, "pinyin": 0, "write": 0, "split": true}, {"id": "chn-g3b", "label": "三下", "href": "chn/chn-g3b/index.html", "con": 21, "lit": 8, "method": 11, "oral": 4, "compose": 7, "other": 0, "total": 40, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g4a", "label": "四上", "href": "chn/chn-g4a/index.html", "con": 21, "lit": 8, "method": 12, "oral": 4, "compose": 8, "other": 0, "total": 41, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g4b", "label": "四下", "href": "chn/chn-g4b/index.html", "con": 21, "lit": 8, "method": 12, "oral": 4, "compose": 8, "other": 0, "total": 41, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g5a", "label": "五上", "href": "chn/chn-g5a/index.html", "con": 20, "lit": 8, "method": 11, "oral": 3, "compose": 8, "other": 0, "total": 39, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g5b", "label": "五下", "href": "chn/chn-g5b/index.html", "con": 20, "lit": 7, "method": 11, "oral": 4, "compose": 7, "other": 0, "total": 38, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g6a", "label": "六上", "href": "chn/chn-g6a/index.html", "con": 20, "lit": 0, "method": 11, "oral": 3, "compose": 8, "other": 0, "total": 31, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g6b", "label": "六下", "href": "chn/chn-g6b/index.html", "con": 17, "lit": 0, "method": 8, "oral": 3, "compose": 5, "other": 0, "total": 25, "pinyin": 0, "write": 0, "split": false}], "maxTotal": 48, "reads": ["一上是 12 册里唯一「识字压过概念」的一册：识字 <b>18</b> 条（拼音 6、写字 5），概念只有 <b>16</b> 条。这一册几乎全在搭工具——认字、写字、把声母韵母读准，还没开始读整篇的东西。", "二下到三上，表达类（说 + 写）从 <b>8</b> 条跳到 <b>12</b> 条。三上这 12 条里，<b>8</b> 条是习作、<b>4</b> 条是口语交际——教材从这一册起在单元扉页上直接写要求（「体会习作的乐趣」），而一二年级的说法只散在园地和正文页里。", "六上、六下识字目标是 <b>0</b> 条：教材不再单列「会认多少字、会写多少字」，最后两册只剩阅读和习作。所以米色那一段不是消失了，是教材认为工具那一层已经交完货了。", "把「方法」拆成「说」和「写」之后，两条完全不同的曲线露出来了：<b>口语交际 45 条</b>，从一上就开始、每册稳定 3–4 条，一路平着走到六下——它在做的是「把话说清楚」这件长期的事；<b>写话习作 66 条</b>，二上才第一次出现（3 条），三上一下跳到 8 条、之后每册 7–8 条压住不放。说是一直在铺，写是三年级突然加码。"], "sum": {"con": 226, "lit": 89, "oral": 45, "compose": 66, "other": 10, "total": 436}};
+var SK = {"books": [{"id": "chn-g1a", "label": "一上", "href": "chn/chn-g1a/index.html", "con": 16, "lit": 18, "method": 14, "oral": 4, "compose": 0, "other": 10, "total": 48, "pinyin": 6, "write": 5, "split": false}, {"id": "chn-g1b", "label": "一下", "href": "chn/chn-g1b/index.html", "con": 17, "lit": 8, "method": 4, "oral": 4, "compose": 0, "other": 0, "total": 29, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g2a", "label": "二上", "href": "chn/chn-g2a/index.html", "con": 16, "lit": 8, "method": 7, "oral": 4, "compose": 3, "other": 0, "total": 31, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g2b", "label": "二下", "href": "chn/chn-g2b/index.html", "con": 16, "lit": 8, "method": 8, "oral": 4, "compose": 4, "other": 0, "total": 32, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g3a", "label": "三上", "href": "chn/chn-g3a/index.html", "con": 21, "lit": 8, "method": 12, "oral": 4, "compose": 8, "other": 0, "total": 41, "pinyin": 0, "write": 0, "split": true}, {"id": "chn-g3b", "label": "三下", "href": "chn/chn-g3b/index.html", "con": 21, "lit": 8, "method": 11, "oral": 4, "compose": 7, "other": 0, "total": 40, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g4a", "label": "四上", "href": "chn/chn-g4a/index.html", "con": 21, "lit": 8, "method": 12, "oral": 4, "compose": 8, "other": 0, "total": 41, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g4b", "label": "四下", "href": "chn/chn-g4b/index.html", "con": 21, "lit": 8, "method": 12, "oral": 4, "compose": 8, "other": 0, "total": 41, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g5a", "label": "五上", "href": "chn/chn-g5a/index.html", "con": 20, "lit": 8, "method": 11, "oral": 3, "compose": 8, "other": 0, "total": 39, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g5b", "label": "五下", "href": "chn/chn-g5b/index.html", "con": 20, "lit": 7, "method": 11, "oral": 4, "compose": 7, "other": 0, "total": 38, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g6a", "label": "六上", "href": "chn/chn-g6a/index.html", "con": 20, "lit": 0, "method": 11, "oral": 3, "compose": 8, "other": 0, "total": 31, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g6b", "label": "六下", "href": "chn/chn-g6b/index.html", "con": 17, "lit": 0, "method": 8, "oral": 3, "compose": 5, "other": 0, "total": 25, "pinyin": 0, "write": 0, "split": false}], "maxTotal": 48, "reads": ["一上是 12 册里唯一「识字压过概念」的一册：识字 <b>18</b> 条（拼音 6、写字 5），概念只有 <b>16</b> 条。这一册几乎全在搭工具——认字、写字、把声母韵母读准，还没开始读整篇的东西。", "二下到三上，表达类（说 + 写）从 <b>8</b> 条跳到 <b>12</b> 条。三上这 12 条里，<b>8</b> 条是习作、<b>4</b> 条是口语交际——教材从这一册起在单元扉页上直接写要求（「体会习作的乐趣」），而一二年级的说法只散在园地和正文页里。", "六上、六下识字目标是 <b>0</b> 条：那两册的单元目标只剩阅读、习作与口语交际三类。字的功夫并没有停，是被并进了写——不再「先认会再写」，而是「在写里用字」。", "把「方法」拆成「说」和「写」之后，两条完全不同的曲线露出来了：<b>口语交际 45 条</b>，从一上就开始、每册稳定 3–4 条，一路平着走到六下——它在做的是「把话说清楚」这件长期的事；<b>写话习作 66 条</b>，二上才第一次出现（3 条），三上一下跳到 8 条、之后每册 7–8 条压住不放。说是一直在铺，写是三年级突然加码。"], "sum": {"con": 226, "lit": 89, "oral": 45, "compose": 66, "other": 10, "total": 436}};
 
 (function(){
   var q = function (id) { return document.getElementById(id); };
@@ -473,10 +478,10 @@ var SK = {"books": [{"id": "chn-g1a", "label": "一上", "href": "chn/chn-g1a/in
   }).join('');
 })();
 
-/* ---------- 锚点：#buckets 直接落到第二块 ---------- */
+/* ---------- 锚点：#buckets 直接落到那四条读数 ---------- */
 (function(){
-  if (location.hash === '#buckets' || location.hash === '#v2') {
-    var t = document.getElementById('v2');
+  if (location.hash === '#buckets' || location.hash === '#v2' || location.hash === '#reads') {
+    var t = document.getElementById('reads');
     if (t) setTimeout(function () { t.scrollIntoView({ block: 'start' }); }, 30);
   }
 })();
