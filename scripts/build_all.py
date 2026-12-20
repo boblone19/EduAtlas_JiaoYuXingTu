@@ -1,0 +1,131 @@
+# -*- coding: utf-8 -*-
+"""一条命令从数据重建整站：按依赖顺序跑全部 build_*.py，再跑三道校验。
+
+为什么要有这个：数据重抽之后，各 build_*.py 得逐个手动跑。漏跑谁，谁的页面就停在旧数上
+——首页「会认字 2904」那次就是这样（D-105）。这里把顺序和校验固定下来，只可能漏一次。
+
+顺序的依赖（不是随意排的）：
+  chn_lines.json → chnmap        语文能力线先归好，地图才画得出
+  knowledge_index → web/shelf    语文册页与书架都读全册索引
+  chains.json    → math_web      数学册页要注入「这条线前后还有哪些单元」
+  concepts.json  → map / map3d   两张概念图同源
+  build_manifest 放最后          它统计的是别人产出的文件
+
+跑法：
+  python scripts/build_all.py           常规全量（不含慢步骤）
+  python scripts/build_all.py --full    连拼音表一起（约 3 分钟，只有抽取层用得到）
+  python scripts/build_all.py --only map,map3d
+  python scripts/build_all.py --no-check
+  python scripts/build_all.py --list
+"""
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+STEPS = [
+    ("数据·语文能力线", "scripts/build_chn_lines.py"),
+    ("数据·语文知识点", "scripts/build_knowledge.py"),
+    ("数据·数学知识点", "scripts/build_math_knowledge.py"),
+    ("数据·三科概念", "scripts/build_concepts.py"),
+    ("数据·跨册链条", "scripts/build_chains.py"),
+    ("页面·语文册页", "scripts/build_web.py"),
+    ("页面·数学册页", "scripts/build_math_web.py"),
+    ("页面·英语册页", "scripts/build_en_web.py"),
+    ("页面·主题网格", "scripts/build_map.py"),
+    ("页面·立体星图", "scripts/build_map3d.py"),
+    ("页面·语文地图", "scripts/build_chnmap.py"),
+    ("页面·英语地图", "scripts/build_enmap.py"),
+    ("页面·搜一搜", "scripts/build_search.py"),
+    ("页面·今天练", "scripts/build_today.py"),
+    ("页面·门户书架", "scripts/build_shelf.py"),
+    ("清单·库存", "scripts/build_manifest.py"),
+]
+
+# 约 3 分钟，产出 data/pinyin_map.json 只给抽取层（extract_chinese.py）用，
+# 网页构建不读它，所以不进常规流程。
+SLOW = [
+    ("数据·拼音表（慢）", "scripts/build_pinyin_map.py"),
+]
+
+CHECKS = [
+    ("内部链接", "data/cache/linkcheck.py"),
+    ("地图点链接", "data/cache/_chk_points.py"),
+    ("首页数字", "scripts/check_home_stats.py"),
+]
+
+TAIL = 12   # 失败时打印输出末尾几行
+
+
+def run(label, rel):
+    t = time.time()
+    p = subprocess.run([sys.executable, str(ROOT / rel)], cwd=str(ROOT),
+                       capture_output=True, text=True, errors="replace")
+    dt = time.time() - t
+    out = (p.stdout or "") + (p.stderr or "")
+    lines = [ln for ln in out.strip().splitlines() if ln.strip()]
+    last = lines[-1] if lines else ""
+    ok = p.returncode == 0
+    mark = "OK  " if ok else "FAIL"
+    print("  [%s] %-12s %5.1fs  %s" % (mark, label, dt, last[:96]))
+    if not ok:
+        print("  ---- %s 最后 %d 行 ----" % (rel, TAIL))
+        for ln in lines[-TAIL:]:
+            print("  | " + ln)
+    return ok, dt
+
+
+def main():
+    argv = sys.argv[1:]
+    if "--list" in argv:
+        for label, rel in STEPS + SLOW:
+            print("%-16s %s" % (label, rel))
+        return 0
+
+    steps = list(STEPS)
+    if "--full" in argv:
+        steps += SLOW
+    only = None
+    for a in argv:
+        if a.startswith("--only"):
+            only = a.split("=", 1)[1] if "=" in a else argv[argv.index(a) + 1]
+    if only:
+        keys = [k.strip() for k in only.replace("scripts/", "").split(",") if k.strip()]
+        picked = [(l, r) for l, r in steps
+                  if any(k in r.replace("scripts/", "").replace(".py", "") for k in keys)]
+        if not picked:
+            print("没有匹配的步骤：%s" % only)
+            return 2
+        steps = picked
+
+    print("构建 %d 步（项目根 %s）" % (len(steps), ROOT))
+    t0 = time.time()
+    spent = []
+    for label, rel in steps:
+        ok, dt = run(label, rel)
+        spent.append((label, dt))
+        if not ok:
+            print("\n停在第 %d 步：%s（%s）" % (len(spent), label, rel))
+            print("上面的页面没有被这一步之后的步骤更新过，先修这个。")
+            return 1
+
+    if "--no-check" not in argv:
+        print("\n校验")
+        for label, rel in CHECKS:
+            ok, dt = run(label, rel)
+            spent.append(("校验·" + label, dt))
+            if not ok:
+                print("\n校验没过：%s。页面能打开，但上面的数或链接有假的。" % label)
+                return 1
+
+    total = time.time() - t0
+    slowest = max(spent, key=lambda x: x[1])
+    print("\n全部通过 · %d 步 · %.1fs（最慢 %s %.1fs）"
+          % (len(spent), total, slowest[0], slowest[1]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

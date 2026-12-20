@@ -75,6 +75,19 @@ python scripts/build_shelf.py                # 生成语文书架 output/web/chn
 python scripts/build_search.py               # 生成跨册检索页 output/web/search.html（24 册一份索引）
 ```
 
+**改完数据只想重建整站**，用总控，不要逐个敲：
+
+```bash
+python scripts/build_all.py            # 16 步构建 + 3 道校验，约 20 秒
+python scripts/build_all.py --full     # 连拼音表一起（约 3 分钟，只有抽取层用得到）
+python scripts/build_all.py --only map,map3d
+```
+
+它按依赖顺序跑（`chn_lines` → 语文地图，`chains` → 数学册页，`concepts` → 两张概念图），
+任何一步非零退出就停在那儿、打印该步输出末尾，不再往下跑——**避免一半页面是新数据、一半是旧的**。
+末尾三道校验：内部链接（`linkcheck.py`）、地图点链接（`_chk_points.py`）、首页字数（`check_home_stats.py`），
+都按退出码判定，不合格就报错。
+
 > 顺序：改模板或数据后 **先跑各册 build_web / build_math_web，最后跑 build_shelf 和 build_search**——
 > 后两个要汇总各册数字，早跑会写进旧数字。
 

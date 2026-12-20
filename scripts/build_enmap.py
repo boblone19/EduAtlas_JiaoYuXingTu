@@ -167,7 +167,7 @@ print("单元 %d | 话题 %d（多次 %d / 单次 %d）| 画布 %d × %d"
 print("\n反复出现的：")
 for t in multi:
     print("  %-24s %d 次  %s" % (t, len(by_theme[t]),
-                                 ",".join(LAYERS[LIDX[u["book"]]] for u in by_theme[t])))
+                                 ",".join(LAYERS[u["li"]] for u in by_theme[t])))
 print("\n只讲一次的 %d 条：" % len(single))
 for i in range(0, len(single), 4):
     print("   " + " / ".join(single[i:i + 4]))
