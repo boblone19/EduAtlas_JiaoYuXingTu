@@ -1,0 +1,140 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>过程能力层 · 教材天天在练的动作</title><style>/* 全站视觉底子 —— 三科共用一份，只在这里定义。
+ *
+ * 分工：
+ *   中性层（纸色、墨色、灰、线、圆角、阴影、字体）全站一样；
+ *   科目差异只有一组品牌色（--brand / --brand-soft / --brand-line / --brand-deep），
+ *   由 body 上的 .subj-chn / .subj-math / .subj-en 切换。
+ *
+ * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
+ * 页面自己的样式表写在它后面，需要时可以直接覆盖。
+ *
+ * 为什么是纸色而不是白/冷灰：这是给小学生和家长用的课本工具，
+ * 暖色 + 硬阴影更像一本摊开的书，冷灰 + 蓝渐变是后台管理系统的语言。
+ */
+
+:root {
+  /* —— 纸与墨 —— */
+  --paper: #fff8ee;        /* 页面底 */
+  --paper-2: #fdf1e0;      /* 次级底（表头、代码块、选中行） */
+  --card: #ffffff;         /* 卡片 */
+  --ink: #2e2a26;          /* 正文 */
+  --muted: #7a7168;        /* 次要文字 */
+  --line: #ecdfca;         /* 分隔线、卡片边框 */
+  --line-soft: #f4ebdc;    /* 更弱的分隔线（列表行之间） */
+
+  /* —— 形状 —— */
+  --radius: 18px;          /* 大卡片 */
+  --radius-sm: 12px;       /* 小卡、按钮、输入框 */
+  --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
+
+  /* —— 字体 ——
+     拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
+     以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
+  --font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
+          "Hiragino Sans GB", sans-serif;
+  --kai: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", serif;
+
+  /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
+     做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
+  --bg: var(--paper);
+  --dim: var(--muted);
+
+  /* —— 语义色：对/错，三科一样 —— */
+  --ok: #2f7a44;
+  --ok-bg: #f2fbf4;
+  --ok-line: #a8d8b6;
+  --bad: #a33;
+  --bad-bg: #fdf3f3;
+  --bad-line: #e8a1a1;
+
+  /* 默认语文，避免漏加 class 时没有品牌色可用 */
+  --brand: #b4691f;
+  --brand-soft: #fdf3e4;
+  --brand-line: #f0dcc0;
+  --brand-deep: #8a4d12;
+}
+
+/* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
+   都压在同一明度带里，才不会把纸色搅花。 */
+.subj-chn  { --brand: #b4691f; --brand-soft: #fdf3e4; --brand-line: #f0dcc0; --brand-deep: #8a4d12; }
+.subj-math { --brand: #1e63b0; --brand-soft: #eaf1fa; --brand-line: #c9dcf2; --brand-deep: #154a86; }
+.subj-en   { --brand: #0f766e; --brand-soft: #e6f4f2; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(242, 160, 61, .14) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
+   现在只有纸色、大字、一行灰说明，和语文一致。 */
+.page-head { padding: 34px 0 8px; }
+.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .5px; font-weight: 700; }
+.page-head h1 em { font-style: normal; color: var(--brand); }
+.page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.page-head .links a { color: var(--brand); }
+
+body{margin:0;background:var(--paper);color:#241f1a;font:15px/1.7 -apple-system,"Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:36px 28px 72px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:38px 0 12px}
+.lead{color:#6b5f52;margin:0 0 8px}.hint{font-size:13px;color:#8a7c6c;margin:10px 0 24px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{font-size:12px;color:#8a7c6c;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:#fbf3e6}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+tr:last-child td{border-bottom:0}
+.k{font-weight:600;color:#1e63b0;width:44px}.nm{width:34%}.d{color:#8a7c6c;font-size:12.5px}
+.pt{color:#a8967f;font-size:12px;margin-top:4px}
+.bar{width:24%;position:relative;padding-top:22px!important}
+.b{height:12px;background:linear-gradient(90deg,#1e63b0,#4a90d9);border-radius:6px;min-width:8px}
+.v{position:absolute;top:2px;left:0;font-size:12px;color:#1e63b0;font-weight:600}
+.bk{width:52px;color:#6b5f52;text-align:center}.mp{width:26%;color:#6b5f52;font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gb{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+display:flex;align-items:center;gap:4px;font-size:12px;color:#6b5f52}
+.gb span{width:66px;flex:none}
+.gb i{display:block;flex:1;height:14px;background:#1e63b0;border-radius:3px}
+.foot{margin-top:36px;font-size:12px;color:#8a7c6c;border-top:1px solid var(--line);padding-top:14px}
+</style></head><body><div class="wrap">
+<h1>过程能力层</h1>
+<p class="lead">教材天天在练、但进不了「一个概念一个知识点」的那些动作。</p>
+<p class="hint">不手写、不补写：只数 12 册数学教材原文里的固定句式，逐页统计。次数 = 命中页数；册数 = 12 册里命中的册数。对应 Marble 一列只为说明「数学思维域 24% 概念化」的去处，不计入任何覆盖率。</p>
+<table><tr><th>编号</th><th>能力与教材原句式</th><th>命中页数</th><th>册</th><th>对应 Marble 条目</th></tr>
+<tr><td class="k">P1</td><td class="nm">读懂题意<div class="d">把情境转成「已知什么、要求什么」</div><div class="pt">知道了什么·要解决什么问题·阅读与理解</div></td><td class="bar"><div class="b" style="width:9.4%"></div><span class="v">16 页</span></td><td class="bk">5/12</td><td class="mp">Making Sense of Problems；Real-World to Maths Connections</td></tr>
+<tr><td class="k">P2</td><td class="nm">计划与选策略<div class="d">先想怎么算，再动手；在几种办法里挑一种</div><div class="pt">怎样解答·分析与解答·怎样计算</div></td><td class="bar"><div class="b" style="width:41.2%"></div><span class="v">70 页</span></td><td class="bk">11/12</td><td class="mp">Choosing the right strategy；Choosing mathematical tools；Choosing Maths Tools</td></tr>
+<tr><td class="k">P3</td><td class="nm">检验与反思<div class="d">算完回头查一遍，说清哪一步容易错</div><div class="pt">解答正确吗·回顾与反思·检验一下·验算</div></td><td class="bar"><div class="b" style="width:28.2%"></div><span class="v">48 页</span></td><td class="bk">8/12</td><td class="mp">—</td></tr>
+<tr><td class="k">P4</td><td class="nm">说清思路<div class="d">用自己的话说「我是怎么想的」，并说明理由</div><div class="pt">怎样想的·为什么·说一说你的想法</div></td><td class="bar"><div class="b" style="width:57.1%"></div><span class="v">97 页</span></td><td class="bk">12/12</td><td class="mp">Explaining Mathematical Reasoning；Justifying mathematical reasoning；Justifying mathematical reasoning (age 8+)；Constructing mathematical arguments；Precise Maths Communication</td></tr>
+<tr><td class="k">P5</td><td class="nm">动手与画图<div class="d">摆一摆、画一画、涂一涂，把关系变成看得见的东西</div><div class="pt">摆一摆·画一画·涂一涂·画图</div></td><td class="bar"><div class="b" style="width:67.6%"></div><span class="v">115 页</span></td><td class="bk">12/12</td><td class="mp">Using objects to model real problems；Hands-On Problem Solving；Connecting Representations</td></tr>
+<tr><td class="k">P6</td><td class="nm">估一估<div class="d">不算出精确值也能判断大概是多少、够不够</div><div class="pt">估一估·估算·大约</div></td><td class="bar"><div class="b" style="width:70.6%"></div><span class="v">120 页</span></td><td class="bk">12/12</td><td class="mp">—</td></tr>
+<tr><td class="k">P7</td><td class="nm">找简便<div class="d">同一个结果，找更省事的那条路</div><div class="pt">简便</div></td><td class="bar"><div class="b" style="width:20.0%"></div><span class="v">34 页</span></td><td class="bk">9/12</td><td class="mp">Using Mathematical Structure</td></tr>
+<tr><td class="k">P8</td><td class="nm">发现规律<div class="d">从几个例子里看出共同点，再往下推</div><div class="pt">你发现了什么·规律·类推·照样子</div></td><td class="bar"><div class="b" style="width:100.0%"></div><span class="v">170 页</span></td><td class="bk">12/12</td><td class="mp">Spotting mathematical patterns；Generalising Patterns；Shape patterns；Shape patterns (age 7+)；Extending Table Patterns</td></tr>
+<tr><td class="k">P9</td><td class="nm">提出问题<div class="d">学完一个情境，自己再编一道题</div><div class="pt">提出数学问题·提出其他数学问题·你还能提出</div></td><td class="bar"><div class="b" style="width:48.2%"></div><span class="v">82 页</span></td><td class="bk">12/12</td><td class="mp">Formulating mathematical problems</td></tr>
+<tr><td class="k">P10</td><td class="nm">举例与说理<div class="d">举一个例子证明，或者举一个反例推翻</div><div class="pt">举例·举个例子·举一反三</div></td><td class="bar"><div class="b" style="width:12.9%"></div><span class="v">22 页</span></td><td class="bk">5/12</td><td class="mp">Reasoning with Equivalences；Mathematical Precision</td></tr>
+<tr><td class="k">P11</td><td class="nm">合作与交流<div class="d">和同伴说、听别人说、把话说到别人听懂</div><div class="pt">小组合作·互相交流·和同伴说一说·同桌</div></td><td class="bar"><div class="b" style="width:17.6%"></div><span class="v">30 页</span></td><td class="bk">9/12</td><td class="mp">Early Maths Vocabulary；Precise Maths Vocabulary；Advanced Maths Vocabulary</td></tr>
+<tr><td class="k">P12</td><td class="nm">整理与结构化<div class="d">把一单元学到的连成网，自己画知识结构图</div><div class="pt">知识结构图·成长小档案·本单元结束了·你还有什么</div></td><td class="bar"><div class="b" style="width:74.1%"></div><span class="v">126 页</span></td><td class="bk">12/12</td><td class="mp">Understanding fractions；Understanding fractions (age 7+)；Understanding fractions (age 8+)；Understanding fractions (age 9+)；Understanding fractions (age 10+)</td></tr>
+</table>
+<h2>逐册热度</h2>
+<p class="hint">每格一块砖，深浅是该册该能力的命中页数（越深越密）。</p>
+<div class="grid"><div class="gb"><span>一年级上册</span><i style="opacity:0.03"></i><i style="opacity:0.10"></i><i style="opacity:0.03"></i><i style="opacity:0.17"></i><i style="opacity:0.60"></i><i style="opacity:0.03"></i><i style="opacity:0.00"></i><i style="opacity:0.53"></i><i style="opacity:0.20"></i><i style="opacity:0.00"></i><i style="opacity:0.17"></i><i style="opacity:0.17"></i></div>
+<div class="gb"><span>一年级下册</span><i style="opacity:0.00"></i><i style="opacity:0.20"></i><i style="opacity:0.00"></i><i style="opacity:0.20"></i><i style="opacity:0.53"></i><i style="opacity:0.10"></i><i style="opacity:0.00"></i><i style="opacity:0.37"></i><i style="opacity:0.17"></i><i style="opacity:0.00"></i><i style="opacity:0.10"></i><i style="opacity:0.27"></i></div>
+<div class="gb"><span>二年级上册</span><i style="opacity:0.00"></i><i style="opacity:0.00"></i><i style="opacity:0.00"></i><i style="opacity:0.13"></i><i style="opacity:0.37"></i><i style="opacity:0.20"></i><i style="opacity:0.07"></i><i style="opacity:0.50"></i><i style="opacity:0.17"></i><i style="opacity:0.00"></i><i style="opacity:0.10"></i><i style="opacity:0.27"></i></div>
+<div class="gb"><span>二年级下册</span><i style="opacity:0.00"></i><i style="opacity:0.10"></i><i style="opacity:0.23"></i><i style="opacity:0.23"></i><i style="opacity:0.37"></i><i style="opacity:0.47"></i><i style="opacity:0.00"></i><i style="opacity:0.30"></i><i style="opacity:0.33"></i><i style="opacity:0.00"></i><i style="opacity:0.13"></i><i style="opacity:0.20"></i></div>
+<div class="gb"><span>三年级上册</span><i style="opacity:0.00"></i><i style="opacity:0.17"></i><i style="opacity:0.00"></i><i style="opacity:0.23"></i><i style="opacity:0.27"></i><i style="opacity:0.57"></i><i style="opacity:0.03"></i><i style="opacity:0.27"></i><i style="opacity:0.37"></i><i style="opacity:0.00"></i><i style="opacity:0.00"></i><i style="opacity:0.47"></i></div>
+<div class="gb"><span>三年级下册</span><i style="opacity:0.00"></i><i style="opacity:0.03"></i><i style="opacity:0.33"></i><i style="opacity:0.27"></i><i style="opacity:0.30"></i><i style="opacity:0.27"></i><i style="opacity:0.13"></i><i style="opacity:0.30"></i><i style="opacity:0.33"></i><i style="opacity:0.00"></i><i style="opacity:0.00"></i><i style="opacity:0.53"></i></div>
+<div class="gb"><span>四年级上册</span><i style="opacity:0.00"></i><i style="opacity:0.03"></i><i style="opacity:0.13"></i><i style="opacity:0.23"></i><i style="opacity:0.20"></i><i style="opacity:0.37"></i><i style="opacity:0.03"></i><i style="opacity:0.60"></i><i style="opacity:0.13"></i><i style="opacity:0.13"></i><i style="opacity:0.03"></i><i style="opacity:0.50"></i></div>
+<div class="gb"><span>四年级下册</span><i style="opacity:0.07"></i><i style="opacity:0.37"></i><i style="opacity:0.30"></i><i style="opacity:0.30"></i><i style="opacity:0.20"></i><i style="opacity:0.17"></i><i style="opacity:0.40"></i><i style="opacity:0.60"></i><i style="opacity:0.27"></i><i style="opacity:0.10"></i><i style="opacity:0.03"></i><i style="opacity:0.33"></i></div>
+<div class="gb"><span>五年级上册</span><i style="opacity:0.00"></i><i style="opacity:0.37"></i><i style="opacity:0.13"></i><i style="opacity:0.23"></i><i style="opacity:0.27"></i><i style="opacity:0.40"></i><i style="opacity:0.10"></i><i style="opacity:0.97"></i><i style="opacity:0.13"></i><i style="opacity:0.00"></i><i style="opacity:0.10"></i><i style="opacity:0.50"></i></div>
+<div class="gb"><span>五年级下册</span><i style="opacity:0.23"></i><i style="opacity:0.40"></i><i style="opacity:0.27"></i><i style="opacity:0.37"></i><i style="opacity:0.27"></i><i style="opacity:0.20"></i><i style="opacity:0.13"></i><i style="opacity:0.57"></i><i style="opacity:0.33"></i><i style="opacity:0.20"></i><i style="opacity:0.20"></i><i style="opacity:0.33"></i></div>
+<div class="gb"><span>六年级上册</span><i style="opacity:0.03"></i><i style="opacity:0.30"></i><i style="opacity:0.00"></i><i style="opacity:0.43"></i><i style="opacity:0.27"></i><i style="opacity:0.60"></i><i style="opacity:0.17"></i><i style="opacity:0.33"></i><i style="opacity:0.10"></i><i style="opacity:0.07"></i><i style="opacity:0.13"></i><i style="opacity:0.47"></i></div>
+<div class="gb"><span>六年级下册</span><i style="opacity:0.17"></i><i style="opacity:0.27"></i><i style="opacity:0.17"></i><i style="opacity:0.43"></i><i style="opacity:0.20"></i><i style="opacity:0.63"></i><i style="opacity:0.07"></i><i style="opacity:0.33"></i><i style="opacity:0.20"></i><i style="opacity:0.23"></i><i style="opacity:0.00"></i><i style="opacity:0.17"></i></div></div>
+<div class="foot">数据：data/derived/process_layer.json · 生成脚本：scripts/build_process_layer.py · 12 册人教版 2024 课标修订版 · 印刷页 = PDF 索引 − 4</div>
+</div></body></html>
