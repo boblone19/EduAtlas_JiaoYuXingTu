@@ -18,6 +18,8 @@ import collections
 import json
 import os
 
+from en_vocab import stat as vocab_stat
+
 ROOT = r"D:\Bob\Documents\Github\elementary-school"
 EN = os.path.join(ROOT, "data", "derived", "en")
 TPL = os.path.join(ROOT, "web", "templates", "enmap.html")
@@ -132,6 +134,15 @@ html = tpl.replace("{{TOKENS}}", tokens).replace(
 # 话题数会随归并变（57 -> 55），正文里的两个数字从数据来
 html = (html.replace("{{N_MULTI}}", str(len(multi)))
             .replace("{{N_SINGLE}}", str(len(single))))
+# 词这一层的数字：650 个词只有 8 个回来，这条注释的分量比图本身还重
+_v = vocab_stat()
+html = (html.replace("{{V_TOKENS}}", str(_v["tokens"]))
+            .replace("{{V_UNIQUE}}", str(_v["unique"]))
+            .replace("{{V_REPEAT}}", str(len(_v["repeated"])))
+            .replace("{{V_AVG}}", str(_v["perUnit"]["avg"]))
+            .replace("{{V_MIN}}", str(_v["perUnit"]["min"]))
+            .replace("{{V_MAX}}", str(_v["perUnit"]["max"]))
+            .replace("{{V_NOTE}}", _v["note"]))
 html = html.replace('viewBox="0 0 1000 700"', 'viewBox="0 0 %d %d"' % (W, H))
 
 with open(OUT, "w", encoding="utf-8") as f:

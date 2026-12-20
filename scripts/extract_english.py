@@ -307,7 +307,7 @@ def main() -> None:
         (out_dir / "meta.json").write_text(
             json.dumps({
                 "book_id": book, "subject": "english",
-                "title": "义务教育教科书·英语 三年级上册",
+                "title": fname.replace(".pdf", "").replace("_", " "),
                 "pdf_pages": doc.page_count, "printed_offset": offset,
                 "units": len(units),
                 "sentences": sum(m["n_sentences"] for m in manifest),
