@@ -45,11 +45,31 @@ def theme_of(c):
         words = re.findall(r"[A-Za-z']+", c["text"] or "")
         first = words[0].lower() if words else ""
         return "英语·" + EN_VERB.get(first, "其他")
+    if c.get("sup"):
+        return UNIT_THEME.get(c["unit_id"]) or NAME2THEME.get(c.get("unit_name")) or "数学·综合实践"
     return "数学·" + UNIT_THEME[c["unit_id"]]
 
 
 data = json.load(open(SRC, encoding="utf-8"))
 cs = [c for c in data["concepts"] if c["grade"] and c["semester"] in ("a", "b")]
+
+NAME2THEME = {}
+for c in cs:
+    if c["subject"] == "math" and c.get("unit_name"):
+        NAME2THEME.setdefault(c["unit_name"], UNIT_THEME.get(c["unit_id"], "数学·综合实践"))
+
+# 补录（concepts_supplement.json）也进图：它们同样是教材原话，带着印刷页，
+# 而且第一层的先修边很多要经过它们（分与合、乘除互逆这类），不放进来会断一截
+SUP = os.path.join(ROOT, "data", "derived", "concepts_supplement.json")
+for c in json.load(open(SUP, encoding="utf-8"))["concepts"]:
+    if c["subject"] != "math":
+        continue
+    c = dict(c)
+    c["text"] = c.get("source") or c["name"]
+    c["unit_index"] = c.get("unit_index") or 0
+    c["printed_page"] = c.get("printed_page")
+    c["sup"] = True
+    cs.append(c)
 
 groups = collections.OrderedDict()
 for c in cs:
@@ -84,6 +104,7 @@ for g in order:
         # 半径不落在单一壳上，往内填 26%，正面看才有"团"的体积感
         r = rr * (0.74 + 0.26 * ((h32(c["id"]) % 100) / 100.0))
         points.append({
+            "id": c["id"],
             "x": r * math.cos(theta), "z": r * math.sin(theta), "y": y,
             "g": g, "li": li, "s": c["subject"],
             "n": c["name"], "t": c["text"], "u": c["unit_name"] or "",
@@ -91,7 +112,7 @@ for g in order:
         })
     step += span
 
-# 边：同组、相邻册次、角度最近（用索引，不按 dict 值查，避免重复点错位）
+# 边有两种，来源不同，不能混：seq = 教材顺序（同主题相邻册次），pre = Marble 先修（迁来的）
 by_g = collections.defaultdict(list)
 for i, p in enumerate(points):
     by_g[p["g"]].append((i, p))
@@ -116,20 +137,48 @@ for g, arr in by_g.items():
             # 按实际弧长判（V 形下底圈半径小，光看角度会误杀）
             if gap * min(ra, rb) > 58:
                 continue
+            # 数学的顺序线由先修线接管，画两套只会糊
+            if a["s"] == "math" or b["s"] == "math":
+                continue
             links.append([ai, bj])
+
+# 先修边：Marble dependencies 迁到我校概念上（build_unlock_graph.py）
+UNL = os.path.join(ROOT, "data", "derived", "unlock_edges.json")
+unlock = json.load(open(UNL, encoding="utf-8"))
+IX = {p["id"]: i for i, p in enumerate(points)}
+pre = []
+miss = 0
+for e in unlock["edges"]:
+    a, b = IX.get(e["a"]), IX.get(e["b"])
+    if a is None or b is None:
+        miss += 1
+        continue
+    pre.append([a, b, 1 if e["w"] == "hard" else 0])
+CNT = [[0, 0, 0, 0] for _ in points]
+for p in points:
+    n = unlock["nodes"].get(p["id"])
+    if n:
+        CNT[IX[p["id"]]] = [n["pre"], n["post"], n["preAll"], n["postAll"]]
+    del p["id"]
 
 subj_count = collections.Counter(c["subject"] for c in cs)
 payload = {
     "points": points,
     "links": links,
+    "pre": pre,
+    "cnt": CNT,
     "groups": [{"name": g, "n": len(groups[g])} for g in order],
     "stats": {
         "total": len(cs),
         "links": len(links),
+        "pre": len(pre),
+        "preHard": sum(1 for e in pre if e[2]),
+        "preMiss": miss,
         "groups": len(order),
         "math": subj_count.get("math", 0),
         "chn": subj_count.get("chn", 0),
         "en": subj_count.get("en", 0),
+        "sup": sum(1 for c in cs if c.get("sup")),
     },
 }
 
@@ -138,9 +187,9 @@ html = tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
 with open(OUT, "w", encoding="utf-8") as f:
     f.write(html)
 
-print("点 %d | 边 %d | 组 %d | 数学 %d / 语文 %d / 英语 %d" % (
-    len(points), len(links), len(order), payload["stats"]["math"],
-    payload["stats"]["chn"], payload["stats"]["en"]))
+print("点 %d | 顺序边 %d | 先修边 %d（hard %d，落空 %d）| 组 %d | 数学 %d / 语文 %d / 英语 %d" % (
+    len(points), len(links), len(pre), payload["stats"]["preHard"], miss, len(order),
+    payload["stats"]["math"], payload["stats"]["chn"], payload["stats"]["en"]))
 print("\n分组（按大小）:")
 for g in order:
     print("  %-16s %3d 条" % (g, len(groups[g])))

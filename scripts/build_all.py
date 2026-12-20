@@ -31,6 +31,7 @@ STEPS = [
     ("数据·数学知识点", "scripts/build_math_knowledge.py"),
     ("数据·三科概念", "scripts/build_concepts.py"),
     ("数据·跨册链条", "scripts/build_chains.py"),
+    ("数据·先修解锁图", "scripts/build_unlock_graph.py"),
     ("页面·语文册页", "scripts/build_web.py"),
     ("页面·数学册页", "scripts/build_math_web.py"),
     ("页面·英语册页", "scripts/build_en_web.py"),

@@ -59,7 +59,35 @@
   .tip .q{display:block;margin-top:6px;color:#a8b1bd}
   .tip .m{display:block;margin-top:7px;font-size:10.5px;color:#5f6a79}
 
+  /* 右侧「这一条的前后」面板 —— 对应 Marble 点一个点后看到的 builds on / unlocks */
+  .panel{position:fixed;right:2.4vw;top:9vh;width:330px;max-height:78vh;overflow:auto;
+         padding:16px 18px 18px;border-radius:14px;background:rgba(15,18,23,.93);
+         border:1px solid #242a35;box-shadow:0 18px 48px rgba(0,0,0,.6);
+         font-size:12.5px;line-height:1.62;color:#b9c2cf;
+         opacity:0;transform:translateX(12px);pointer-events:none;transition:.18s}
+  .panel.on{opacity:1;transform:none;pointer-events:auto}
+  .panel .cap{font-size:10.5px;letter-spacing:.1em;color:#6f7a8a;display:flex;justify-content:space-between;
+              padding-right:18px}
+  .panel h3{margin:6px 0 4px;font-size:15px;line-height:1.45;color:#f2efe6;font-weight:600}
+  .panel .meta{color:#7f8998;font-size:11.5px}
+  .panel .nums{display:flex;gap:8px;margin:13px 0 4px}
+  .panel .nums div{flex:1;padding:8px 10px;border-radius:9px;background:#12161c;border:1px solid #212734}
+  .panel .nums span{display:block;font-size:19px;color:#f2efe6;font-variant-numeric:tabular-nums;line-height:1.1}
+  .panel .nums i{font-style:normal;font-size:10.5px;color:#6f7a8a}
+  .panel .num-up span{color:#ffb46a}
+  .panel .num-dn span{color:#5fd3b4}
+  .panel .sec{margin-top:13px;font-size:10.5px;letter-spacing:.08em;color:#6f7a8a}
+  .panel ul{margin:6px 0 0;padding:0;list-style:none}
+  .panel li{padding:5px 0;border-top:1px solid #1b212a;color:#c9d0da}
+  .panel li em{font-style:normal;float:right;color:#6f7a8a;font-size:11px;margin-left:8px}
+  .panel li.sm{color:#7f8998}
+  .panel .close{position:absolute;right:10px;top:8px;cursor:pointer;color:#7f8998;font-size:17px;
+                line-height:1;padding:2px 5px;border-radius:6px}
+  .panel .close:hover{color:#f2efe6;background:#1b212a}
+  .panel .empty{color:#6f7a8a;padding:4px 0}
+
   @media (max-width:820px){
+    .panel{left:6vw;right:6vw;width:auto;top:auto;bottom:4vh;max-height:50vh}
     .hud{left:6vw;top:8vh;transform:none;max-width:80vw}
     h1{font-size:33px}
     .lede{display:none}
@@ -76,10 +104,12 @@
 <div class="levels" id="levels"></div>
 
 <div class="hud">
-  <p class="kicker">概念星图 · 三科 507 条</p>
+  <p class="kicker" id="kicker">概念星图</p>
   <h1>小学六年，<br>什么<em>先</em>什么<em>后</em></h1>
-  <p class="lede">每个点是一条教材单元目标的原话。高度是<b>册次</b>，颜色是科目，同一主题的点占同一段弧、上下相连。拖动可以转过来看。</p>
+  <p class="lede">每个点是一条教材单元目标的原话。高度是<b>册次</b>，颜色是科目。数学的连线是<b>先修</b>——从 Marble 的 3,796 条前置关系迁到人教版的概念上；单点一条，能看到它前面要会什么、后面能解锁什么。</p>
 </div>
+
+<aside class="panel" id="panel"></aside>
 
 <div class="legend" id="legend"></div>
 <div class="hint"><kbd>拖动</kbd> 旋转 · <kbd>滚轮</kbd> 缩放 · <kbd>悬停</kbd> 看原文</div>
@@ -109,6 +139,39 @@ const DATA = /*__DATA__*/null;
   let W = 0, H = 0, cx = 0, cy = 0, dpr = 1;
   let drag = null, dirty = true, hoverP = null, lastProj = [];
   const hidden = {math: false, chn: false, en: false};
+
+  // ---- 先修图：out[i] = i 解锁谁，inc[i] = 谁会解锁 i ----
+  const PRE = DATA.pre || [];
+  const CNT = DATA.cnt || [];
+  const out = [], inc = [];
+  DATA.points.forEach(() => { out.push([]); inc.push([]); });
+  PRE.forEach(e => { out[e[0]].push(e[1]); inc[e[1]].push(e[0]); });
+
+  let focus = -1;      // 悬停或钉住的点
+  let pinned = -1;
+  let upSet = new Set(), dnSet = new Set(), edgeOn = new Set();
+
+  function reach(start, adj){
+    const seen = new Set(); const st = adj[start].slice();
+    while (st.length){
+      const v = st.pop();
+      if (seen.has(v)) continue;
+      seen.add(v);
+      for (const w of adj[v]) if (!seen.has(w)) st.push(w);
+    }
+    return seen;
+  }
+  function setFocus(i){
+    focus = i;
+    upSet = new Set(); dnSet = new Set(); edgeOn = new Set();
+    if (i >= 0){
+      upSet = reach(i, inc);
+      dnSet = reach(i, out);
+      inc[i].forEach(a => edgeOn.add(a + ">" + i));
+      out[i].forEach(b => edgeOn.add(i + ">" + b));
+    }
+    dirty = true;
+  }
 
   function shade(hex, f){
     const n = parseInt(hex.slice(1), 16);
@@ -180,6 +243,7 @@ const DATA = /*__DATA__*/null;
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
+    // 教材顺序线（只有语文、英语有）——淡到只当底色
     ctx.lineWidth = 1;
     ctx.strokeStyle = "rgba(150,175,220,0.09)";
     ctx.beginPath();
@@ -191,11 +255,35 @@ const DATA = /*__DATA__*/null;
     }
     ctx.stroke();
 
+    // 先修线：没人点时淡成雾；点一条就只亮它自己的上下游
+    const on = focus >= 0;
+    for (let pass = 0; pass < (on ? 2 : 1); pass++){
+      ctx.beginPath();
+      for (let i = 0; i < PRE.length; i++){
+        const e = PRE[i];
+        const lit = on && edgeOn.has(e[0] + ">" + e[1]);
+        if (on && lit !== (pass === 1)) continue;
+        const a = proj[e[0]], b = proj[e[1]];
+        if (hidden[a.p.s] || hidden[b.p.s]) continue;
+        if (a.k < 0.5 && b.k < 0.5) continue;
+        ctx.moveTo(a.px, a.py); ctx.lineTo(b.px, b.py);
+      }
+      if (pass === 1){
+        ctx.strokeStyle = "rgba(255,180,106,.72)";   // 往上游：先会这些
+        ctx.lineWidth = 1.35;
+      } else {
+        ctx.strokeStyle = on ? "rgba(95,211,180,.55)" : "rgba(140,170,215,.055)";  // 往下游：解锁这些
+        ctx.lineWidth = on ? 1.3 : 1;
+      }
+      ctx.stroke();
+    }
+
     // 雾：每个点一层大柔光，密集处自然发亮
     ctx.globalAlpha = 0.30;
     for (let i = 0; i < proj.length; i++){
       const q = proj[i];
       if (hidden[q.p.s]) continue;
+      if (on && !(q.i === focus || upSet.has(q.i) || dnSet.has(q.i))) continue;
       const hr = 34 * q.k;
       ctx.drawImage(HALO[q.p.s], q.px - hr, q.py - hr, hr * 2, hr * 2);
     }
@@ -206,19 +294,27 @@ const DATA = /*__DATA__*/null;
       const q = order[i];
       if (hidden[q.p.s]) continue;
       const r = Math.max(1.5, 1.9 + 4.6 * (q.k - 0.72) * 2.2);
-      ctx.globalAlpha = Math.min(1, Math.max(0.22, 0.28 + (q.k - 0.55) * 1.5));
-      ctx.drawImage(SPR[q.p.s], q.px - r, q.py - r, r * 2, r * 2);
+      let al = Math.min(1, Math.max(0.22, 0.28 + (q.k - 0.55) * 1.5));
+      if (on){
+        if (q.i === focus) al = 1;
+        else if (upSet.has(q.i)) al = 0.95;
+        else if (dnSet.has(q.i)) al = 0.95;
+        else al = 0.08;
+      }
+      const rr = (on && q.i !== focus && (upSet.has(q.i) || dnSet.has(q.i))) ? r * 1.22 : r;
+      ctx.globalAlpha = al;
+      ctx.drawImage(SPR[q.p.s], q.px - rr, q.py - rr, rr * 2, rr * 2);
     }
     ctx.globalAlpha = 1;
 
-    if (hoverP){
+    if (focus >= 0){
       for (let i = 0; i < proj.length; i++){
-        if (proj[i].p === hoverP){
+        if (proj[i].i === focus){
           const q = proj[i];
-          ctx.strokeStyle = "rgba(255,255,255,.85)";
+          ctx.strokeStyle = "rgba(255,255,255,.9)";
           ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.arc(q.px, q.py, Math.max(3.5, 1.9 + 4.6 * (q.k - 0.72) * 2.2) + 7, 0, 6.2832);
+          ctx.arc(q.px, q.py, Math.max(3.5, 1.9 + 4.6 * (q.k - 0.72) * 2.2) + 8, 0, 6.2832);
           ctx.stroke();
           break;
         }
@@ -253,10 +349,13 @@ const DATA = /*__DATA__*/null;
     const p = q.p;
     let rest = p.t || "";
     if (rest.indexOf(p.n) === 0) rest = rest.slice(p.n.length).replace(/^[，,；;。\s]+/, "");
+    const c = CNT[q.i] || [0, 0, 0, 0];
     tip.innerHTML = '<span class="t">' + NAME[p.s] + " · " + p.b + " · " + p.u + "</span>"
       + "<b>" + p.n + "</b>"
       + (rest ? '<span class="q">' + rest + "</span>" : "")
-      + '<span class="m">' + (p.p ? "教材 p" + p.p : "整页活动，无例题号") + "</span>";
+      + '<span class="m">' + (p.s === "math"
+          ? "先会 " + c[2] + " 条 · 解锁 " + c[3] + " 条"
+          : "教材 p" + p.p) + "</span>";
     tip.classList.add("on");
     const tw = 300;
     let tx = mx + 16, ty = my + 16;
@@ -266,35 +365,78 @@ const DATA = /*__DATA__*/null;
     tip.style.top = ty + "px";
   }
 
+  // ---- 点开一条：Marble 的 builds on / unlocks ----
+  const panelEl = document.getElementById("panel");
+  function showPanel(i){
+    const p = DATA.points[i];
+    const c = CNT[i] || [0, 0, 0, 0];
+    const card = j => {
+      const q = DATA.points[j], cc = CNT[j] || [0, 0, 0, 0];
+      return "<li>" + q.n + "<em>" + q.b + (q.s === "math" ? " · 解锁 " + cc[3] : "") + "</em></li>";
+    };
+    const ups = inc[i].slice().sort((a, b) => DATA.points[a].li - DATA.points[b].li);
+    const dns = out[i].slice().sort((a, b) => DATA.points[a].li - DATA.points[b].li);
+    const more = (arr, n) => arr.length > n
+      ? '<li class="sm">… 还有 ' + (arr.length - n) + " 条</li>" : "";
+    panelEl.innerHTML =
+        '<span class="close" id="pclose">×</span>'
+      + '<div class="cap"><span>' + NAME[p.s] + " · " + p.b + "</span><span>"
+      + (p.p ? "p" + p.p : "活动页") + "</span></div>"
+      + "<h3>" + p.n + "</h3>"
+      + '<div class="meta">' + (p.u || "") + "</div>"
+      + '<div class="nums">'
+      + '<div class="num-up"><span>' + (p.s === "math" ? c[2] : "—") + "</span><i>先会这些</i></div>"
+      + '<div class="num-dn"><span>' + (p.s === "math" ? c[3] : "—") + "</span><i>能解锁这些</i></div>"
+      + "</div>"
+      + (ups.length
+          ? '<div class="sec">直接用到（' + ups.length + "）</div><ul>" + ups.slice(0, 10).map(card).join("") + more(ups, 10) + "</ul>"
+          : (p.s === "math" ? '<div class="sec">直接用到</div><div class="empty">没有前置 —— 这是起点</div>' : ""))
+      + (dns.length
+          ? '<div class="sec">直接解锁（' + dns.length + "）</div><ul>" + dns.slice(0, 10).map(card).join("") + more(dns, 10) + "</ul>"
+          : (p.s === "math" ? '<div class="sec">直接解锁</div><div class="empty">没有后继 —— 这是终点</div>' : ""))
+      + (p.s !== "math" ? '<div class="empty">语文、英语还没有先修图，只有教材顺序</div>' : "");
+    panelEl.classList.add("on");
+    const cb = document.getElementById("pclose");
+    if (cb) cb.onclick = () => { pinned = -1; panelEl.classList.remove("on"); setFocus(-1); };
+  }
+
   cv.addEventListener("pointerdown", e => {
-    drag = {x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch};
+    drag = {x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, moved: 0, idx: (pick(e.clientX, e.clientY) || {}).i};
     cv.classList.add("drag");
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   });
 
   cv.addEventListener("pointermove", e => {
     if (drag){
+      drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y));
       yaw = drag.yaw + (e.clientX - drag.x) * 0.006;
       pitch = Math.max(-0.55, Math.min(0.78, drag.pitch + (e.clientY - drag.y) * 0.004));
       dirty = true;
       tip.classList.remove("on");
-      hoverP = null;
       return;
     }
     const q = pick(e.clientX, e.clientY);
     if (!q){
+      if (!pinned && focus >= 0) setFocus(-1);
       if (hoverP){ hoverP = null; tip.classList.remove("on"); dirty = true; }
       return;
     }
-    if (q.p !== hoverP){ hoverP = q.p; dirty = true; }
+    if (q.p !== hoverP){ hoverP = q.p; if (pinned < 0) setFocus(q.i); else dirty = true; }
     showTip(q, e.clientX, e.clientY);
   });
 
   function endDrag(){ drag = null; cv.classList.remove("drag"); }
-  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointerup", () => {
+    if (drag && drag.moved < 6 && drag.idx !== undefined){
+      if (pinned === drag.idx){ pinned = -1; panelEl.classList.remove("on"); setFocus(-1); }
+      else { pinned = drag.idx; setFocus(pinned); showPanel(pinned); }
+    }
+    endDrag();
+  });
   cv.addEventListener("pointercancel", endDrag);
   cv.addEventListener("pointerleave", () => {
-    endDrag(); hoverP = null; tip.classList.remove("on"); dirty = true;
+    endDrag(); hoverP = null; tip.classList.remove("on");
+    if (pinned < 0) setFocus(-1); else setFocus(pinned);
   });
   cv.addEventListener("wheel", e => {
     e.preventDefault();
@@ -303,15 +445,17 @@ const DATA = /*__DATA__*/null;
   }, {passive: false});
 
   const st = DATA.stats;
+  document.getElementById("kicker").textContent =
+      "概念星图 · 三科 " + st.total + " 条" + (st.sup ? "（含补录 " + st.sup + "）" : "");
   const legendEl = document.getElementById("legend");
   legendEl.innerHTML =
       '<div data-k="math"><i style="background:' + COLOR.math + '"></i>数学 <b>' + st.math + "</b> 条</div>"
     + '<div data-k="chn"><i style="background:' + COLOR.chn  + '"></i>语文 <b>' + st.chn  + "</b> 条</div>"
     + '<div data-k="en"><i style="background:' + COLOR.en   + '"></i>英语 <b>' + st.en   + "</b> 条</div>"
-    + '<div class="hintline">' + st.groups + " 组 · " + st.links + " 条跨册连线</div>"
-    + '<div class="hintline">点科目名，可以只留一科</div>'
-    + '<div class="hintline enmiss">英语只有 8 册（教材从三年级起）：最下面四层 1上–2下 没有英语点。'
-    + '那两年课标叫预备级，只做听说，没有单元目标可画</div>';
+    + '<div class="hintline">数学先修边 <b>' + st.pre + "</b> 条（硬 " + st.preHard + " / 软 "
+    + (st.pre - st.preHard) + "），从 Marble 的 3,796 条迁来</div>"
+    + '<div class="hintline">语文、英语 ' + st.links + " 条是教材顺序线</div>"
+    + '<div class="hintline">点科目名，可以只留一科 · 点一个点，看它前面和后面</div>';
 
   legendEl.querySelectorAll("div[data-k]").forEach(el => {
     el.addEventListener("click", () => {
@@ -320,7 +464,9 @@ const DATA = /*__DATA__*/null;
       el.classList.toggle("off", hidden[k]);
       hoverP = null;
       tip.classList.remove("on");
-      dirty = true;
+      pinned = -1;
+      panelEl.classList.remove("on");
+      setFocus(-1);
     });
   });
 
@@ -344,9 +490,9 @@ const DATA = /*__DATA__*/null;
       dirty = true;
     }
     if (dirty){
-      const proj = DATA.points.map(p => {
+      const proj = DATA.points.map((p, i) => {
         const q = project(p.x, p.y, p.z);
-        q.p = p;
+        q.p = p; q.i = i;
         return q;
       });
       lastProj = proj;
@@ -358,6 +504,24 @@ const DATA = /*__DATA__*/null;
 
   window.addEventListener("resize", resize);
   resize();
+
+  // #i12 / #q加法的含义 这样的锚点可以直接指到某一个点（截图、分享都靠它）
+  function applyHash(){
+    const h = decodeURIComponent(location.hash.slice(1));
+    let i = -1;
+    const m = /^i(\d+)$/.exec(h);
+    if (m) i = +m[1];
+    else if (/^q/.test(h)){
+      const s = h.slice(1);
+      i = DATA.points.findIndex(p => p.n.indexOf(s) >= 0);
+    }
+    if (i >= 0 && i < DATA.points.length){
+      pinned = i; setFocus(i); showPanel(i);
+    }
+  }
+  window.addEventListener("hashchange", applyHash);
+  applyHash();
+
   requestAnimationFrame(frame);
 })();
 </script>
