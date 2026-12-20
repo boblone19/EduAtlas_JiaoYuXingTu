@@ -26,9 +26,18 @@ TPL = os.path.join(ROOT, "web", "templates", "enmap.html")
 TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
 OUT = os.path.join(ROOT, "output", "web", "enmap.html")
 
-LAYERS = ["3上", "3下", "4上", "4下", "5上", "5下", "6上", "6下"]
+LAYERS = ["1上", "1下", "3上", "3下", "4上", "4下", "5上", "5下", "6上", "6下"]
 BOOKS = ["en-g3a", "en-g3b", "en-g4a", "en-g4b", "en-g5a", "en-g5b", "en-g6a", "en-g6b"]
-LIDX = {b: i for i, b in enumerate(BOOKS)}
+LIDX = {b: i + 2 for i, b in enumerate(BOOKS)}     # 横轴最左两格留给 1上/1下 的预备层
+
+# 1上/1下 不是教材（英语教材从三年级起）。这两格是我们补的预备层，
+# 只放两件事：字母和音标。图上画空心点，点进去是 en/prep/ 那张说明页。
+PREP = [
+    {"book": "en-p1a", "li": 0, "no": 1, "name": "字母表：26 个字母怎么读、怎么写",
+     "theme": "Alphabet", "href": "en/prep/index.html#p1a"},
+    {"book": "en-p1b", "li": 1, "no": 1, "name": "自然拼读：44 个音怎么念、见词怎么读",
+     "theme": "Phonics", "href": "en/prep/index.html#p1b"},
+]
 
 PAD_LEFT, PAD_TOP, PAD_BOTTOM, PAD_RIGHT = 196, 48, 56, 34
 COLW = 96
@@ -36,7 +45,8 @@ ROWH = 21
 ZONE_GAP = 30
 
 # ---- 读数据 ----
-units = []
+units = [dict(p, uid=p["book"] + "-u1", page=None, raw=p["theme"],
+              fromContents=False, prep=True) for p in PREP]
 for bid in BOOKS:
     th = json.load(open(os.path.join(EN, bid, "themes.json"), encoding="utf-8"))
     uj = json.load(open(os.path.join(EN, bid, "units.json"), encoding="utf-8"))
@@ -101,12 +111,14 @@ for zone, names in enumerate((multi, single)):
                 "book": u["book"], "unit": u["uid"], "no": u["no"],
                 "name": u["name"], "pg": u["page"], "theme": name,
                 "raw": u["raw"], "hollow": 1 if not u["fromContents"] else 0,
-                "href": "en/%s/index.html?u=%s" % (u["book"], u["uid"]),
+                "prep": 1 if u.get("prep") else 0,
+                "href": u.get("href") or ("en/%s/index.html?u=%s" % (u["book"], u["uid"])),
             })
         y += ROWH
 
 H = round(y + PAD_BOTTOM)
-W = PAD_LEFT + len(BOOKS) * COLW + PAD_RIGHT
+NCOL = 2 + len(BOOKS)
+W = PAD_LEFT + NCOL * COLW + PAD_RIGHT
 
 links = []
 for t in themes:
@@ -117,7 +129,7 @@ for t in themes:
 
 payload = {
     "W": W, "H": H, "padLeft": PAD_LEFT, "padTop": PAD_TOP,
-    "cols": [{"label": LAYERS[i], "x": PAD_LEFT + i * COLW + COLW / 2.0} for i in range(len(BOOKS))],
+    "cols": [{"label": LAYERS[i], "x": PAD_LEFT + i * COLW + COLW / 2.0} for i in range(NCOL)],
     "rows": themes, "points": points, "links": links, "seps": separators,
     "stats": {
         "units": len(units), "themes": len(themes),
