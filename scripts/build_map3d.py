@@ -1,0 +1,160 @@
+# -*- coding: utf-8 -*-
+"""生成 output/web/map3d.html —— 三科 507 条概念的可旋转 3D 星图
+
+与 map.html 的区别：那张是网格（能读出空格），这张是立体团（能看出形状）。
+- 高度 = 册次（12 层）
+- 角度 = 主题/功能分组，组内均匀展开（同一主题占一段弧）
+- 半径 = 固定壳 + 微抖动
+- 点 = 三科着色，球体由离屏精灵绘制
+- 边 = 同组相邻册次的连线（不是编出来的依赖，是教材里的顺序）
+"""
+import json, os, math, hashlib, collections, re
+
+ROOT = r"D:\Bob\Documents\Github\elementary-school"
+SRC = os.path.join(ROOT, "data", "derived", "concepts.json")
+TPL = os.path.join(ROOT, "web", "templates", "map3d.html")
+OUT = os.path.join(ROOT, "output", "web", "map3d.html")
+
+LAYERS = [(1, "a"), (1, "b"), (2, "a"), (2, "b"), (3, "a"), (3, "b"),
+          (4, "a"), (4, "b"), (5, "a"), (5, "b"), (6, "a"), (6, "b")]
+LABEL = ["%d%s" % (g, "上" if s == "a" else "下") for g, s in LAYERS]
+LIDX = {k: i for i, k in enumerate(LAYERS)}
+
+# 数学：按单元名匹配主题（顺序敏感）
+MATH_RULES = [
+    ("比和比例", ["比和比例", "正比例", "反比例", "比例", "按比"]),
+    ("百分数", ["百分数", "折扣", "利率", "成数"]),
+    ("分数", ["分数"]),
+    ("小数", ["小数"]),
+    ("因数与倍数", ["因数和倍数", "因数", "倍数"]),
+    ("式与方程", ["用字母表示", "方程", "等式"]),
+    ("圆", ["圆"]),
+    ("体积与容积", ["长方体", "正方体", "体积", "容积", "圆柱", "圆锥"]),
+    ("面积", ["面积", "平行四边形", "梯形"]),
+    ("周长", ["周长"]),
+    ("图形的运动", ["图形的运动", "运动现象"]),
+    ("位置与方向", ["确定位置", "位置"]),
+    ("统计", ["统计", "分类与整理", "平均数", "数据"]),
+    ("可能性", ["可能性"]),
+    ("常见的量", ["厘米", "毫米", "千米", "年月日", "时间", "购物", "角分", "称象", "尺子"]),
+    ("运算与数量关系", ["混合运算", "运算律", "四则运算", "模型"]),
+    ("乘除法", ["乘法", "除法"]),
+    ("加减法", ["加法", "减法"]),
+    ("图形的认识", ["观察物体", "观察简单", "线和角", "角的度量", "长方形和正方形",
+                    "三角形", "认识立体图形", "认识平面图形"]),
+    ("数的认识", ["数的认识", "数的意义", "认识", "负数", "复习"]),
+]
+
+EN_VERB = {
+    "greet": "打招呼", "ask": "提问", "talk": "谈论", "tell": "讲述",
+    "name": "指认", "describe": "描述", "make": "制作", "read": "读",
+    "say": "说", "introduce": "介绍", "count": "数", "share": "分享",
+    "write": "写", "spell": "写", "listen": "听", "practise": "练习",
+    "compare": "比较", "use": "使用", "discuss": "讨论", "have": "句型",
+    "be": "句型", "understand": "理解", "show": "演示",
+}
+
+
+def h32(s):
+    return int(hashlib.md5(s.encode("utf-8")).hexdigest()[:8], 16)
+
+
+def theme_of(c):
+    subj = c["subject"]
+    if subj == "chn":
+        return "语文·阅读" if c["type"] == "reading" else (
+            "语文·习作" if c["type"] == "writing" else "语文·其他")
+    if subj == "en":
+        words = re.findall(r"[A-Za-z']+", c["text"] or "")
+        first = words[0].lower() if words else ""
+        return "英语·" + EN_VERB.get(first, "其他")
+    name = c["unit_name"] or ""
+    for t, kws in MATH_RULES:
+        if any(k in name for k in kws):
+            return "数学·" + t
+    return "数学·综合实践"
+
+
+data = json.load(open(SRC, encoding="utf-8"))
+cs = [c for c in data["concepts"] if c["grade"] and c["semester"] in ("a", "b")]
+
+groups = collections.OrderedDict()
+for c in cs:
+    groups.setdefault(theme_of(c), []).append(c)
+
+# 按组大小降序，大组先占扇区
+order = sorted(groups.keys(), key=lambda g: (-len(groups[g]), g))
+total = len(cs)
+
+points = []
+step = 0.0
+for g in order:
+    items = groups[g]
+    span = 2 * math.pi * len(items) / total
+    items.sort(key=lambda c: (LIDX[(c["grade"], c["semester"])], c["unit_index"] or 0, c["id"]))
+    for i, c in enumerate(items):
+        theta = step + span * (i + 0.5) / len(items)
+        li = LIDX[(c["grade"], c["semester"])]
+        y = (li - 5.5) * 48.0
+        # 椭球：赤道宽、两极窄，避免成一根直筒
+        rr = 306 * math.sqrt(max(0.30, 1 - 0.52 * (y / 264.0) ** 2))
+        r = rr + (h32(c["id"]) % 34) - 17
+        points.append({
+            "x": r * math.cos(theta), "z": r * math.sin(theta), "y": y,
+            "g": g, "li": li, "s": c["subject"],
+            "n": c["name"], "t": c["text"], "u": c["unit_name"] or "",
+            "b": LABEL[li], "p": c["printed_page"], "ty": c["type"],
+        })
+    step += span
+
+# 边：同组、相邻册次、角度最近（用索引，不按 dict 值查，避免重复点错位）
+by_g = collections.defaultdict(list)
+for i, p in enumerate(points):
+    by_g[p["g"]].append((i, p))
+links = []
+for g, arr in by_g.items():
+    per = collections.defaultdict(list)
+    for i, p in arr:
+        per[p["li"]].append((i, p))
+    idxs = sorted(per.keys())
+    for i in range(len(idxs) - 1):
+        cur = sorted(per[idxs[i]], key=lambda t: math.atan2(t[1]["z"], t[1]["x"]))
+        nxt = sorted(per[idxs[i + 1]], key=lambda t: math.atan2(t[1]["z"], t[1]["x"]))
+        for ai, a in cur:
+            ta = math.atan2(a["z"], a["x"])
+            bj, b = min(nxt, key=lambda t: min(abs(math.atan2(t[1]["z"], t[1]["x"]) - ta),
+                                               2 * math.pi - abs(math.atan2(t[1]["z"], t[1]["x"]) - ta)))
+            tb = math.atan2(b["z"], b["x"])
+            gap = abs(tb - ta)
+            gap = min(gap, 2 * math.pi - gap)
+            if gap > 0.26:          # 角度错太远就不连，免得出长斜线
+                continue
+            links.append([ai, bj])
+
+subj_count = collections.Counter(c["subject"] for c in cs)
+payload = {
+    "points": points,
+    "links": links,
+    "groups": [{"name": g, "n": len(groups[g])} for g in order],
+    "stats": {
+        "total": len(cs),
+        "links": len(links),
+        "groups": len(order),
+        "math": subj_count.get("math", 0),
+        "chn": subj_count.get("chn", 0),
+        "en": subj_count.get("en", 0),
+    },
+}
+
+tpl = open(TPL, encoding="utf-8").read()
+html = tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
+with open(OUT, "w", encoding="utf-8") as f:
+    f.write(html)
+
+print("点 %d | 边 %d | 组 %d | 数学 %d / 语文 %d / 英语 %d" % (
+    len(points), len(links), len(order), payload["stats"]["math"],
+    payload["stats"]["chn"], payload["stats"]["en"]))
+print("\n分组（按大小）:")
+for g in order:
+    print("  %-16s %3d 条" % (g, len(groups[g])))
+print("\n写出 %s (%d 字节)" % (OUT, os.path.getsize(OUT)))

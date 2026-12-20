@@ -64,11 +64,13 @@
     .chain{grid-template-columns:1fr;gap:6px}
     .dots{grid-template-columns:repeat(12,1fr)}
   }
+  .to3d{margin-left:10px;color:#b4691f;text-decoration:none;border-bottom:1px solid rgba(180,105,31,.35)}
+  .to3d:hover{border-bottom-color:#b4691f}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <p class="kicker">概念地图 · 小学数学</p>
+  <p class="kicker">概念地图 · 小学数学 <a class="to3d" href="map3d.html">看三科立体星图 →</a></p>
   <h1>小学六年的数学，按 12 册排开是什么形状</h1>
   <p class="lede">教材里一共抽出 225 条单元目标，其中 191 条是知识与技能，画在这里；另外 34 条是活动页和复习页，见页面底部。每一条都是教材原话，不是我们改写的。高度是册次（越往上年级越高），横向是主题，竖线把同一主题在相邻册次的概念连起来，虚线表示中间隔着几册没讲到。点一下任意一个点，看它出自哪一册、哪一页。</p>
   <ul class="stats" id="stats"></ul>
