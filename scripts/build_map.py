@@ -12,7 +12,7 @@ TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
 OUT = os.path.join(ROOT, "output", "web", "map.html")
 
 # ---------- 主题映射与册次顺序抽到 unit_theme.py，网格图 / 星图 / 链条三处共用 ----------
-from unit_theme import UNIT_THEME, LAYERS, LAYER_LABEL
+from unit_theme import UNIT_THEME, LAYERS, LAYER_LABEL, THEME_ORDER, THEME_NOTE
 
 COL = 20          # 带内列距（两层错开后排成两行）
 ROW_OFF = 10      # 同层两行之间的上下偏移
@@ -112,6 +112,12 @@ html = tpl.replace("{{TOKENS}}", tokens).replace(
 html = (html.replace("{{N_THEME}}", str(len(themes)))
             .replace("{{N_CHAIN}}", str(len(themes)))
             .replace("{{N_OFF}}", str(len(offchain))))
+
+# 「只看图会问的几件事」：只给写了 THEME_NOTE 的主题出条，按 THEME_ORDER 顺序
+notes = "".join(
+    '<div class="note"><b>%s</b><span>%s</span></div>' % (th, THEME_NOTE[th])
+    for th in THEME_ORDER if th in THEME_NOTE)
+html = html.replace("{{NOTES}}", notes)
 
 # viewBox 按实际宽度修正
 html = html.replace('viewBox="0 0 1700 792"', 'viewBox="0 0 %d %d"' % (payload["W"], H))

@@ -118,8 +118,20 @@ button { font-family: inherit; }
   .chart .tip .q{display:block;margin-top:6px;color:#4a4640}
   .chart .tip .m{display:block;margin-top:6px;font-size:11px;color:#8a8275}
 
-  .legend{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 34px;font-size:12.5px;color:#57534c}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 30px;font-size:12.5px;color:#57534c}
   .legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;vertical-align:1px}
+
+  .notes{margin:0 0 34px;padding:16px 18px 12px;border:1px solid #e2dbcd;border-radius:12px;background:#fffdf8}
+  .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:#8a8275}
+  .note{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:7px 0;font-size:13px;line-height:1.68;
+        border-top:1px solid rgba(0,0,0,.055)}
+  .note:first-of-type{border-top:none}
+  .note b{font-weight:600;color:var(--brand,#1e63b0)}
+  .note span{color:#5f5a51}
+  @media (max-width:820px){
+    .notes{padding:14px 14px 10px}
+    .note{grid-template-columns:1fr;gap:1px}
+  }
 
   h2{margin:0 0 4px;font-size:19px}
   .sub{margin:0 0 18px;font-size:13px;color:#7a7367}
@@ -170,6 +182,11 @@ button { font-family: inherit; }
   </div>
   <p class="scrollhint">图比较宽，左右滑动可以看全部 23 个主题。</p>
   <div class="legend" id="legend"></div>
+
+  <div class="notes" id="notes">
+    <p class="noteshead">只看图会问的几件事</p>
+    <div class="note"><b>乘除法</b><span>只含整数乘除。小数乘除归在小数、分数乘除归在分数——教材按「数的类型」编单元，不按「运算」编，所以「乘法六年怎么长」要看三列。</span></div><div class="note"><b>数的认识</b><span>跨 6 册，一圈一圈往外扩：1上 20 以内 → 1下 100 以内 → 2下 万以内 → 4上 万以上与亿 → 6上、6下 负数。每扩一圈就重认一遍读写和比大小。负数上下两册各登记一次，是同一条目标。</span></div><div class="note"><b>分数</b><span>3上 只是初步认识，中间空掉 4上、4下、5上 三册，5下 才回到分数（意义和性质、加减法），6上 是分数乘除。</span></div><div class="note"><b>平面图形</b><span>1下 认长方形正方形三角形圆，4上 平行与垂直 + 平行四边形梯形，4下 三角形的边角关系。</span></div><div class="note"><b>小数</b><span>3下 初步认识 → 4下 意义性质和加减 → 5上 乘除。这条线没有断档，而且小数乘除就在这里，不在「乘除法」那一列。</span></div><div class="note"><b>观察物体</b><span>全是「从不同方向看同一个物」，不教新图形。3上 那单元里还混着「长方体纸盒剪开认识展开图」，一并归在这里。</span></div><div class="note"><b>运算与数量关系</b><span>前半是运算规则（混合运算 → 四则运算 → 运算律），只有 4上 那一条是数量关系（加法模型、乘法模型）。</span></div><div class="note"><b>线与角</b><span>3上 线段射线直线与直角，4上 量角与锐角钝角平角周角。</span></div><div class="note"><b>体积与容积</b><span>五下「长方体」、六下「圆柱与圆锥」的图形认识部分也在这里——教材是拿这两个图形讲体积的，不是漏了认识图形。</span></div><div class="note"><b>常见的量</b><span>图上只有长度单位（2上 厘米米 → 3上 毫米分米千米）。时间、质量、钱在教材里是活动页，不进这张图。</span></div><div class="note"><b>立体图形</b><span>只有一年级这一处。教材没有独立的立体图形认识链，长方体和圆柱的认识都跟体积捆在一起教了。</span></div>
+  </div>
 
   <h2>每一条链走过哪些册</h2>
   <p class="sub">这 23 条是教材里真实存在的主题链，不是我们拼出来的。橙色格表示该册这个概念条数最多。</p>
