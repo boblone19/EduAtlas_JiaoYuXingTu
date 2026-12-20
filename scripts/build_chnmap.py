@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
-"""生成 output/web/chnmap.html —— 小学语文 128 条单元要素按「能力线 × 册次」排开
+"""生成 output/web/chnmap.html —— 小学语文按两条轴排开
 
-数学那张是「主题 × 册次」，这张是「能力 × 册次」：口径不同，形状也不同。
-只画有数据的三上–六下 8 层，一二年级教材不设单元要素，空着不补。
+视图①「能力线 × 册次」：128 条单元要素原文，只画三上–六下 8 层，一二年级教材不设单元要素页。
+视图②「概念 / 识字 / 方法」：436 条单元目标按类别堆叠，12 册全含（含一二年级）。
+两条轴性质不同，放在同一页用视图切换，但各自独立成块、数据分两次注入。
 """
 import json, os, collections
 
 from chn_lines import LINES, KIND
+from chn_buckets import build_payload as build_buckets
 
 ROOT = r"D:\Bob\Documents\Github\elementary-school"
 SRC = os.path.join(ROOT, "data", "derived", "chn_lines.json")
@@ -92,6 +94,8 @@ W = x - ZONE_GAP + PAD_RIGHT
 
 longest = max(themes, key=lambda t: t["n"])
 
+sk_payload = build_buckets()      # 第二视图的数据（12 册三桶，口径在 chn_buckets.py）
+
 payload = {
     "W": round(W), "H": H,
     "padTop": PAD_TOP, "padBottom": PAD_BOTTOM, "padLeft": PAD_LEFT, "padRight": PAD_RIGHT,
@@ -106,6 +110,7 @@ tpl = open(TPL, encoding="utf-8").read()
 tokens = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
 html = tpl.replace("{{TOKENS}}", tokens).replace(
     "/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
+html = html.replace("/*__SK__*/null", json.dumps(sk_payload, ensure_ascii=False))
 html = html.replace('viewBox="0 0 1700 700"', 'viewBox="0 0 %d %d"' % (payload["W"], H))
 
 with open(OUT, "w", encoding="utf-8") as f:

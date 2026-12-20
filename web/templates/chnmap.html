@@ -68,11 +68,65 @@
   }
   .back{color:#8a8275;text-decoration:none;border-bottom:1px solid rgba(138,130,117,.35);font-size:12px}
   .back:hover{color:#57534c}
+  /* ============ 视图切换 + 第二视图：概念 / 识字 / 方法 ============ */
+  .viewsw{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+  .viewsw button{appearance:none;cursor:pointer;padding:8px 15px;border-radius:999px;
+    border:1px solid var(--brand-line,#e3d3ba);background:#fffdf8;color:#6d675b;
+    font:inherit;font-size:13px;line-height:1.35;transition:.15s}
+  .viewsw button:hover{border-color:var(--brand,#b4691f);color:#3f3b35}
+  .viewsw button.on{background:var(--brand,#b4691f);border-color:var(--brand,#b4691f);color:#fff}
+  .viewsw button em{font-style:normal;opacity:.68;margin-left:7px;font-size:11.5px}
+
+  .sk-plot{display:grid;grid-template-columns:46px 1fr;gap:10px}
+  .sk-yaxis{position:relative}
+  .sk-yaxis span{position:absolute;right:0;transform:translateY(50%);font-size:11px;color:#a3927a}
+  .sk-cols{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;border-bottom:1.5px solid #d8cbb4}
+  .sk-col{position:relative;display:flex;align-items:flex-end;justify-content:center;height:100%;
+          text-decoration:none;color:inherit;padding:0 5px}
+  .sk-col .sk-total{position:absolute;left:0;right:0;bottom:100%;margin-bottom:2px;text-align:center;
+                    font-size:12px;color:#8a8275;font-variant-numeric:tabular-nums}
+  .sk-col .sk-stack{width:56px;display:flex;flex-direction:column;max-width:100%}
+  .sk-col .sk-seg{width:100%}
+  .sk-col .sk-seg.m{background:#8a9a5b;border-radius:4px 4px 0 0}
+  .sk-col .sk-seg.l{background:#dfb183}
+  .sk-col .sk-seg.c{background:#b4691f}
+  .sk-col:hover .sk-stack{filter:brightness(1.06) saturate(1.05)}
+  .sk-col.split{border-left:1.5px dashed #c2ad8c;margin-left:-1px}
+  .sk-xaxis{display:grid;grid-template-columns:46px 1fr;gap:10px;margin-top:10px}
+  .sk-labs{display:grid;grid-template-columns:repeat(12,1fr)}
+  .sk-labs span{text-align:center;font-size:12px;color:#5d574d}
+  .sk-labs span.now{font-weight:650;color:var(--brand,#b4691f)}
+  .sk-mark{display:grid;grid-template-columns:46px 1fr;gap:10px;margin:12px 0 0}
+  .sk-mark .bar{display:grid;grid-template-columns:repeat(12,1fr)}
+  .sk-mark .bar span{grid-column:5 / -1;border-top:1px dashed #c2ad8c;padding-top:7px;
+                     font-size:12px;line-height:1.6;color:#8a6a3c}
+  .sk-reads{display:grid;gap:12px;margin:0 0 30px;padding:0;list-style:none}
+  .sk-reads li{padding:14px 16px;background:#fffdf8;border:1px solid #e9e0d1;border-radius:10px;
+               font-size:13.5px;line-height:1.75;color:#403c36}
+  .sk-reads b{color:var(--brand,#b4691f);font-weight:650}
+  .sk-reads .n{display:inline-block;width:20px;height:20px;margin-right:8px;border-radius:50%;
+               background:#f3e6d2;color:#9a6a2b;font-size:11.5px;line-height:20px;text-align:center;
+               vertical-align:1px}
+  .sk-src{margin:0 0 30px;padding-top:16px;border-top:1px dashed #ded3c0;font-size:12.5px;line-height:1.9;color:#8a8275}
+  .sk-src code{font-size:12px;color:#6d675b}
+
+  @media (max-width:820px){
+    .sk-col .sk-stack{width:34px}
+    .sk-plot,.sk-xaxis,.sk-mark{grid-template-columns:30px 1fr}
+    .sk-labs span{font-size:11px}
+    .sk-wrap{overflow-x:auto}
+    .sk-cols,.sk-labs,.sk-mark .bar{min-width:640px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <p class="kicker">概念地图 · 语文 <a class="back" href="chnskills.html">概念 · 识字 · 方法那张 →</a> · <a class="back" href="map.html">数学那张 →</a> · <a class="back" href="enmap.html">英语那张 →</a> · <a class="back" href="map3d.html">三科星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
+  <p class="kicker">概念地图 · 语文 <a class="back" href="map.html">数学那张 →</a> · <a class="back" href="enmap.html">英语那张 →</a> · <a class="back" href="map3d.html">三科星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
+  <nav class="viewsw">
+    <button type="button" class="on" data-v="1">① 能力线<em>128 条 · 三上—六下</em></button>
+    <button type="button" data-v="2">② 概念 / 识字 / 方法<em>436 条 · 一上—六下</em></button>
+  </nav>
+<section id="v1">
   <h1>小学六年的语文，按 16 条能力线排开是什么形状</h1>
   <p class="lede">三到六年级的教材，每个单元扉页上有 <b>2 条「语文要素」</b>，一共 128 条，全部是教材原话。这里把它们按能力归成 16 条线：高度是册次，横向是能力线，竖线把同一条线在相邻册次连起来，虚线表示中间隔着几册没讲到。点一个点看那条要素的原文，再点一下就去那一册的那一课。</p>
   <p class="scope">这张图从<b>三年级</b>开始，不是漏了低段。一二年级教材以识字写字为主，单元扉页不设「语文要素」这一栏，所以 1 上到 2 下四册没有可画的东西——<b>空着就是空着，不补</b>。另外，<b>每条线里的先后是教材顺序，不是「必须先学前一个」</b>。</p>
@@ -95,6 +149,48 @@
     <p>口径：128 条逐条人工指定归属，不用关键词自动分——「体会文章的思想感情」和「体会作者是怎样留心观察的」只差几个字，机器分不准。一条要素只归一条线，不重复计入。</p>
     <p>这不是课程标准，也不是教材答案——它只说明这套教材把什么能力、按什么顺序放进了哪一册。</p>
   </footer>
+</section>
+
+<section id="v2" hidden>
+  <h1>12 册 436 条单元目标，按「概念 · 识字 · 方法」排开</h1>
+  <p class="lede">视图① 那张只画了三到六年级，因为一二年级的教材没有「单元扉页」那一栏可画。这一张换一种问法：不看教材写了哪几句话，看每册的目标里有多少在读内容、多少在学认字、多少在学怎么说怎么写——这个问法 12 册都答得上来，一二年级也在图上。</p>
+  <p class="scope">三桶怎么分：<b>概念</b>是「读什么、知道什么」（课文学习、语文园地、快乐读书吧）；<b>识字</b>是「认字写字和拼音」（会认字、会写字、声母韵母、音节）；<b>方法</b>是「怎么做」（口语交际、写话习作，以及一上那份手写目标里的拼音辨析、朗读变调这类）。一上的目标是人写的（对齐教参口径），其余 11 册按教材目录结构自动生成——两类口径在同一张图上，所以一上的<b>方法</b>比后面几册高，看比值时要知道这一层差别。</p>
+  <ul class="stats">
+    <li><b>436</b> 条单元目标</li>
+    <li>概念 <b>226</b> · 识字 <b>89</b> · 方法 <b>121</b></li>
+    <li>12 册 · 108 个单元</li>
+  </ul>
+
+  <div class="sk-wrap">
+    <div class="sk-plot">
+      <div class="sk-yaxis" id="skYaxis"></div>
+      <div class="sk-cols" id="skCols"></div>
+    </div>
+    <div class="sk-xaxis">
+      <div></div>
+      <div class="sk-labs" id="skLabs"></div>
+    </div>
+    <div class="sk-mark">
+      <div></div>
+      <div class="bar"><span>从这一册起，教材有单元扉页了 —— ◎ 后面那两句话，就是图上「方法」突然变厚的地方</span></div>
+    </div>
+  </div>
+
+  <div class="legend" style="margin:22px 0 30px">
+    <span><i style="background:#b4691f"></i>概念：读什么、知道什么</span>
+    <span><i style="background:#dfb183"></i>识字：认字、写字、拼音</span>
+    <span><i style="background:#8a9a5b"></i>方法：口语交际、写话习作、朗读辨析</span>
+    <span>柱顶数字是这一册的目标条数；点一列可进那一册。</span>
+  </div>
+
+  <h2>图上能直接读出来的三件事</h2>
+  <ul class="sk-reads" id="skReads"></ul>
+
+  <p class="sk-src">
+    数据：<code>data/derived/chn/chn-*/knowledge_index.json</code> 里每个单元的 <code>goals</code>，按 <code>type</code> 归三桶（<code>text</code>+<code>culture</code> → 概念；<code>read_char</code>+<code>write_char</code>+<code>pinyin_*</code> → 识字；<code>skill</code> → 方法）。归桶口径在 <code>scripts/chn_buckets.py</code>，这一页和独立页 <a href="chnskills.html">chnskills.html</a> 用的是同一份。<br>
+    一二年级的口语交际与写话教材目录不列，是从正文页核出来的（D-079）；单元要素原文只三年级起才有（D-074）——两条口径都写在 <code>docs/DECISIONS.md</code>。
+  </p>
+</section>
 </div>
 
 <script>
@@ -268,6 +364,64 @@ const DATA = /*__DATA__*/null;
       + '<span class="dots">' + cells.join("") + '</span>';
     ch.appendChild(row);
   });
+})();
+</script>
+<script>
+/* ---------- 第二视图：概念 / 识字 / 方法（12 册堆叠柱） ---------- */
+var SK = /*__SK__*/null;
+
+(function(){
+  var UNIT = 7.2, MAX = SK.maxTotal;
+  var q = function (id) { return document.getElementById(id); };
+
+  var axis = '';
+  for (var v = 0; v <= MAX; v += 10)
+    axis += '<span style="bottom:' + (v * UNIT) + 'px">' + v + '</span>';
+  q('skYaxis').style.height = (MAX * UNIT) + 'px';
+  q('skYaxis').innerHTML = axis;
+
+  var cols = '', labs = '';
+  SK.books.forEach(function (b) {
+    var tip = b.label + ' · 共 ' + b.total + ' 条\n'
+            + '概念 ' + b.con + ' · 识字 ' + b.lit + ' · 方法 ' + b.method
+            + (b.pinyin ? '\n其中拼音 ' + b.pinyin + ' 条、写字 ' + b.write + ' 条' : '')
+            + (b.oral || b.compose ? '\n口语交际 ' + (b.oral || 0) + ' · 写话习作 ' + (b.compose || 0) : '');
+    cols += '<a class="sk-col' + (b.split ? ' split' : '') + '" href="' + b.href + '" title="' + tip + '">'
+          +   '<span class="sk-total">' + b.total + '</span>'
+          +   '<span class="sk-stack">'
+          +     '<span class="sk-seg m" style="height:' + (b.method * UNIT) + 'px"></span>'
+          +     '<span class="sk-seg l" style="height:' + (b.lit * UNIT) + 'px"></span>'
+          +     '<span class="sk-seg c" style="height:' + (b.con * UNIT) + 'px"></span>'
+          +   '</span>'
+          + '</a>';
+    labs += '<span class="' + (b.split ? 'now' : '') + '">' + b.label + '</span>';
+  });
+  q('skCols').style.height = (MAX * UNIT) + 'px';
+  q('skCols').innerHTML = cols;
+  q('skLabs').innerHTML = labs;
+  q('skReads').innerHTML = SK.reads.map(function (r, i) {
+    return '<li><span class="n">' + (i + 1) + '</span>' + r + '</li>';
+  }).join('');
+})();
+
+/* ---------- 视图切换（#v2 可直接落地） ---------- */
+(function(){
+  var btns = document.querySelectorAll('.viewsw button');
+  var v1 = document.getElementById('v1'), v2 = document.getElementById('v2');
+  function show(v) {
+    v1.hidden = (v !== '1');
+    v2.hidden = (v !== '2');
+    btns.forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
+    try { history.replaceState(null, '', v === '2' ? '#v2' : location.pathname); } catch (e) {}
+    if (v === '2') window.scrollTo(0, 0);
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () { show(b.dataset.v); });
+  });
+  if (location.hash === '#v2') {
+    show('2');
+    setTimeout(function () { window.scrollTo(0, 0); }, 0);   // 抵掉浏览器自己往 #v2 的锚点滚动
+  }
 })();
 </script>
 </body>
