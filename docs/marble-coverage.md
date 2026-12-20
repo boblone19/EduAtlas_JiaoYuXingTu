@@ -4,13 +4,16 @@
 
 ## 总览
 
-| 域 | 基准条数 | 有 | 形有 | 无 | 教材覆盖度 | 概念化率 |
-|---|---:|---:|---:|---:|---:|---:|
-| 测量 | 67 | 39 | 17 | 11 | 84% | 58% |
-| 分数 · 小数 · 百分数 | 59 | 51 | 6 | 2 | 97% | 86% |
-| 数数与基数 | 18 | 9 | 6 | 3 | 83% | 50% |
+| 域 | 基准条数 | 其中小学段 | 有 | 形有 | 无 | 全量覆盖 | 全量概念化 | 小学段覆盖 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 测量 | 67 | 67 | 39 | 17 | 11 | 84% | 58% | 84% |
+| 分数 · 小数 · 百分数 | 59 | 59 | 51 | 6 | 2 | 97% | 86% | 97% |
+| 数数与基数 | 18 | 18 | 9 | 6 | 3 | 83% | 50% | 83% |
+| 几何 | 74 | 64 | 49 | 4 | 21 | 72% | 66% | 78% |
 
-待判 9 个域：几何 74 条、数学思维 50 条、乘除 49 条、数的表示与位值 47 条、数据与统计 44 条、加减 43 条、代数 31 条、比与比例 18 条、概率 14 条。
+「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看：Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。
+
+待判 8 个域：数学思维 50 条、乘除 49 条、数的表示与位值 47 条、数据与统计 44 条、加减 43 条、代数 31 条、比与比例 18 条、概率 14 条。
 
 这里的条数是**该域全部条目**（含 11–13 岁段），所以比第一层「小学段」的数字大；多出来的是初中段条目，判定时同样一条不切——切了就等于预设「我们不需要」。
 
@@ -130,4 +133,56 @@
 - **Counting in 2s**（形有）→ **Counting big collections in groups**（有）
 - **Counting in 2s**（形有）→ **Counting Within 1,000**（有）
 - **Counting in 2s**（形有）→ **Counting forwards and backwards (age 6+)**（有）
+
+---
+
+## 几何：74 条，教材讲了 72%，概念化 66%
+
+三态：**有** 49 / **形有** 4 / **无** 21。教材覆盖度 =（有+形有）/ 74 = 72%；概念化率 = 有 / 74 = 66%。
+
+只看小学段（年龄上界 ≤13）的 64 条：有 46 / 形有 4 / 无 14，覆盖 **78%**、概念化 **72%**；另外 10 条落在 14–15 岁（初中），本就不在小学教材范围。
+
+6 岁前那 7 条单独记：有 5、形有 1、无 1。这批不因为「6 岁才入学」被排除。
+
+### 形有 4 条
+
+- **Patterns & Sequences**（3–7 岁）  2024 版删掉了旧版 1下「找规律」单元；2下 有余数除法里有「按规律排列」，未成概念
+- **Congruent shapes and objects by matching**（6–11 岁）  教材有「完全重合」的叠合比较（轴对称、平移处），但小学不用「全等」这个词，也没成概念
+- **Regular and irregular polygons**（9–12 岁）  教材只认正三角形、正方形，没有「正多边形/不规则多边形」这个分类层
+- **Tessellations and transformation patterns**（11–12 岁）  5上 u7「有趣的密铺」是活动单元（纯 activity，概念层 0 条）
+
+### 无 21 条
+
+- **Positional Language**（3–6 岁）上下、前后、里外这类位置词，人教版 1–2 年级没有位置单元（1上、1下、2上、2下 目录都没有），位置内容到 6上「位置与方向」才出现。【学前默认经验】
+- **Turns & Directions**（5–7 岁）左转右转、转半圈这类转向，1–2 年级教材不编，要到 3下「生活中的运动现象」才碰旋转
+- **Position, direction, and movement**（6–8 岁）3 年级没有位置与方向单元；教材到 6上 才讲数对与「方向+距离」。Marble 把它当作角与直角的前置，我方 3上 直接认角，属顺序差异
+- **Rotational symmetry**（8–12 岁）旋转对称（中心对称）人教版小学不编，初中才讲
+- **Why objects suit their uses**（8–9 岁）「为什么轮子是圆的」这类结构与用途的解释，教材不做
+- **Approximating objects with shapes**（9–10 岁）用几何体近似实物（这个盒子约是个长方体），教材不单列这层
+- **Shapes on a coordinate grid**（11–12 岁）给顶点坐标求面积这类，人教版小学不做
+- **Coordinate Transformations**（11–14 岁）坐标变换，初中内容
+- **Diagonals of quadrilaterals**（11–12 岁）对角线，初中内容，小学不碰
+- **Drawing triangles accurately**（11–13 岁）尺规精确作三角形，初中内容。它被 Marble 当作「哪些三角形可能」的前提，我方 4下 就用三边关系判断，属顺序差异，不是缺前提
+- **Geometry notation and sketching**（11–13 岁）△ABC、∠A 这类几何记号，初中才系统引入。Marble 把它当作三角形四边形性质的前置
+- **Understanding angles (age 11+)**（11–13 岁）初中的角（对顶角、邻补角）。Marble 把它当作多边形内角和的前置
+- **Symmetry of 3-D solids**（11–13 岁）立体的对称面，初中内容
+- **3-D shapes (age 11+)**（11–13 岁）初中立体几何（棱柱、棱锥、球的截面）
+- **Drawing perspective views**（12–13 岁）透视作图，初中美术/几何，数学教材不编
+- **Similarity and enlargement**（12–14 岁）相似与放大，初中内容
+- **Congruent triangles**（12–14 岁）全等三角形，初中内容
+- **Ruler and compass constructions**（12–14 岁）尺规作图，初中内容
+- **Angles with parallel lines**（12–14 岁）平行线性质（同位角、内错角），初中内容
+- **Applying Pythagoras' theorem**（13–14 岁）勾股定理，初中内容
+- **Trigonometry basics**（13–15 岁）三角比，初中后期/高中
+
+### 前置断层
+
+两端都落在本域的硬前置边 103 条：真断层 5、半断层 1。
+
+- 缺 **Drawing triangles accurately** → 却教了 **Which triangles are possible**
+- 缺 **Position, direction, and movement** → 却教了 **Understanding angles**
+- 缺 **Position, direction, and movement** → 却教了 **Right Angles & Turns**
+- 缺 **Geometry notation and sketching** → 却教了 **Properties of triangles and quadrilaterals**
+- 缺 **Understanding angles (age 11+)** → 却教了 **Angle sums in triangles and polygons**
+- **Regular and irregular polygons**（形有）→ **Classifying shapes by properties**（有）
 

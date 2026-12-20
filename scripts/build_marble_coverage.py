@@ -90,9 +90,14 @@ for dm in cov["domains"]:
     halfs = [e for e in hard_in
              if st[e["topicId"]] == "has" and st[e["prerequisiteId"]] == "form"]
     pre = [x for x in items if x.get("pre6")]
+    pri = [x for x in items if x["age"][1] <= 13]
+    pcnt = {s: sum(1 for x in pri if x["state"] == s) for s in STATE_CN}
+    pcover = (pcnt["has"] + pcnt["form"]) / float(len(pri)) if pri else 0
+    pconcept = pcnt["has"] / float(len(pri)) if pri else 0
     res.append({"domain": D, "cn": dm.get("cn") or DOMAIN_CN.get(D, D), "items": items,
                 "n": n, "cnt": cnt, "cover": cover, "concept": concept,
                 "hard": hard_in, "breaks": breaks, "halfs": halfs, "pre": pre, "nm": nm,
+                "pn": len(pri), "pcnt": pcnt, "pcover": pcover, "pconcept": pconcept,
                 "used": len({o for x in items for o in x["ours"]})})
 if bad:
     raise SystemExit("判定表有问题：\n  " + "\n  ".join(bad))
@@ -112,12 +117,15 @@ A("> 基准面：Marble `data/topics.json` 里 Mathematics 某 domain 的**全�
 A("")
 A("## 总览")
 A("")
-A("| 域 | 基准条数 | 有 | 形有 | 无 | 教材覆盖度 | 概念化率 |")
-A("|---|---:|---:|---:|---:|---:|---:|")
+A("| 域 | 基准条数 | 其中小学段 | 有 | 形有 | 无 | 全量覆盖 | 全量概念化 | 小学段覆盖 |")
+A("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
 for r in res:
-    A("| %s | %d | %d | %d | %d | %.0f%% | %.0f%% |"
-      % (r["cn"], r["n"], r["cnt"]["has"], r["cnt"]["form"], r["cnt"]["none"],
-         r["cover"] * 100, r["concept"] * 100))
+    A("| %s | %d | %d | %d | %d | %d | %.0f%% | %.0f%% | %.0f%% |"
+      % (r["cn"], r["n"], r["pn"], r["cnt"]["has"], r["cnt"]["form"], r["cnt"]["none"],
+         r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
+A("")
+A("「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看："
+  "Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。")
 A("")
 if todo:
     A("待判 %d 个域：%s。" % (len(todo), "、".join("%s %d 条" % (DOMAIN_CN[d], n) for d, n in todo)))
@@ -136,6 +144,12 @@ for r in res:
       "教材覆盖度 =（有+形有）/ %d = %.0f%%；概念化率 = 有 / %d = %.0f%%。"
       % (cnt["has"], cnt["form"], cnt["none"], n, r["cover"] * 100, n, r["concept"] * 100))
     A("")
+    if r["pn"] != n:
+        A("只看小学段（年龄上界 ≤13）的 %d 条：有 %d / 形有 %d / 无 %d，覆盖 **%.0f%%**、概念化 **%.0f%%**；"
+          "另外 %d 条落在 14–15 岁（初中），本就不在小学教材范围。"
+          % (r["pn"], r["pcnt"]["has"], r["pcnt"]["form"], r["pcnt"]["none"],
+             r["pcover"] * 100, r["pconcept"] * 100, n - r["pn"]))
+        A("")
     if r["pre"]:
         pc = {s: sum(1 for x in r["pre"] if x["state"] == s) for s in STATE_CN}
         A("6 岁前那 %d 条单独记：有 %d、形有 %d、无 %d。这批不因为「6 岁才入学」被排除。"
@@ -240,13 +254,19 @@ tabs = "".join('<button class="tab%s" data-t="d-%s">%s<span>%d</span></button>'
                % (" on" if i == 0 else "", r["domain"].replace(" ", "-").replace("&", ""), r["cn"], r["n"])
                for i, r in enumerate(res))
 secs = "\n".join(section(r, i == 0) for i, r in enumerate(res))
-over = "".join('<tr><td>%s</td><td class="ct">%d</td><td>%s</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td></tr>'
-               % (r["cn"], r["n"], "已判", r["cover"] * 100, r["concept"] * 100) for r in res)
-over += "".join('<tr class="todo"><td>%s</td><td class="ct">%d</td><td>待判</td><td class="ct">—</td><td class="ct">—</td></tr>'
+over = "".join('<tr><td>%s</td><td class="ct">%d</td><td class="ct">%d</td><td>%s</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td></tr>'
+               % (r["cn"], r["n"], r["pn"], "已判", r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100) for r in res)
+over += "".join('<tr class="todo"><td>%s</td><td class="ct">%d</td><td class="ct">—</td><td>待判</td><td class="ct">—</td><td class="ct">—</td><td class="ct">—</td></tr>'
                 % (DOMAIN_CN[d], n) for d, n in todo)
 
 r0 = res[0]
-h1 = "、".join("%s %d 条成概念 %.0f%%" % (r["cn"], r["n"], r["concept"] * 100) for r in res)
+if len(res) <= 3:
+    h1 = "、".join("%s %d 条成概念 %.0f%%" % (r["cn"], r["n"], r["concept"] * 100) for r in res)
+else:
+    lo = min(res, key=lambda r: r["concept"])
+    hi = max(res, key=lambda r: r["concept"])
+    h1 = ("%d 个领域走完，概念化从 %.0f%%（%s）到 %.0f%%（%s），还有 %d 个待判"
+          % (len(res), lo["concept"] * 100, lo["cn"], hi["concept"] * 100, hi["cn"], len(todo)))
 
 tokens_css = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
 
@@ -319,8 +339,10 @@ __TOKENS__
   <b>这是我们自己的洞，不是教材的</b>；<b>无</b>＝教材不编或不教。</p>
 
   <h2>12 个领域走到哪<span class="n">已判 __JD__ 个 · 待判 __TD__ 个</span></h2>
-  <table><thead><tr><th>领域</th><th class="ct">基准条数</th><th>状态</th><th class="ct">教材覆盖</th><th class="ct">概念化</th></tr></thead>
+  <table><thead><tr><th>领域</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
   <tbody>__OVER__</tbody></table>
+  <p class="sub">「小学段」＝年龄上界 ≤13 的条目，第一层用的是这个子集。有些域深到 15 岁，
+  全量口径会把初中条目也算成我们的缺口，所以两个数要分开读。</p>
 
   <nav class="tabs">__TABS__</nav>
 __SECS__
