@@ -133,7 +133,7 @@ const DATA = /*__DATA__*/null;
   const LB    = ["1上","1下","2上","2下","3上","3下","4上","4下","5上","5下","6上","6下"];
   const D = 1700, LY = 5.5, YSTEP = 48;
 
-  let yaw = 0.38, pitch = 0.12, zoom = 1, baseZoom = 1;
+  let yaw = 0.38, pitch = 0.16, zoom = 1, baseZoom = 1;
   // 自转：速度按"一圈约两分钟"给，够慢才看得出层，快一点就只剩花
   let auto = true, lastT = 0;
   const SPIN = 0.0018, SPIN_MS = 33;
@@ -308,14 +308,15 @@ const DATA = /*__DATA__*/null;
       ctx.stroke();
     }
 
-    // 雾：每个点一层大柔光，密集处自然发亮
-    ctx.globalAlpha = 0.30;
+    // 雾：每个点一层柔光，密集处自然发亮。半径别给太大——34px 的柔光在
+    // 低册次那种不到 30px 的点距下会糊成一团，反而看不出"这里有几个点"。
+    ctx.globalAlpha = 0.27;
     for (let i = 0; i < proj.length; i++){
       const q = proj[i];
       if (hidden[q.p.s]) continue;
       if (on && q.i !== focus &&
           !((distIn.get(q.i) || 99) <= 2) && !((distOut.get(q.i) || 99) <= 2)) continue;
-      const hr = 34 * q.k;
+      const hr = 28 * q.k;
       ctx.drawImage(HALO[q.p.s], q.px - hr, q.py - hr, hr * 2, hr * 2);
     }
     ctx.globalAlpha = 1;

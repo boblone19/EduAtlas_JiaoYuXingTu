@@ -89,6 +89,7 @@ while any(pools.values()):
 total = len(cs)
 
 points = []
+TH, R, Y = [], [], []          # 松弛时用极坐标算，最后再转回 x/z
 step = 0.0
 for g in order:
     items = groups[g]
@@ -97,12 +98,18 @@ for g in order:
     for i, c in enumerate(items):
         theta = step + span * (i + 0.5) / len(items)
         li = LIDX[(c["grade"], c["semester"])]
-        y = (li - 5.5) * 48.0
+        h = h32(c["id"])
+        # 一个 (组, 层) 的小簇里，点在角度上只差一个槽位（2π/551≈0.0114 弧度），
+        # 低册次环半径只有 80 出头 —— 两点实际相距不到 1 个单位。
+        # 只靠半径抖动分不开：环的正前/正后方，半径方向几乎不投影，几颗球会叠成一颗。
+        # 所以每层给 ±11 的高度抖动（高度永远投影得出来），再交给下面的最小间距松弛。
+        y = (li - 5.5) * 48.0 + (((h >> 9) % 1000) / 1000.0 - 0.5) * 22.0
         # V 形：低册次收成一尖，高册次铺开（Marble 也是这个形状）
         t = li / 11.0
         rr = 96 + 214 * (t ** 0.85)
-        # 半径不落在单一壳上，往内填 26%，正面看才有"团"的体积感
-        r = rr * (0.74 + 0.26 * ((h32(c["id"]) % 100) / 100.0))
+        # 半径也不落在单一壳上，往内填 26%，正面看才有"团"的体积感
+        r = rr * (0.74 + 0.26 * ((h % 100) / 100.0))
+        TH.append(theta); R.append(r); Y.append(y)
         points.append({
             "id": c["id"],
             "x": r * math.cos(theta), "z": r * math.sin(theta), "y": y,
@@ -111,6 +118,60 @@ for g in order:
             "b": LABEL[li], "p": c["printed_page"], "ty": c["type"],
         })
     step += span
+
+# 最小间距松弛：让点自己保持距离，而不是靠调参碰运气。
+# 同一层内两两相斥，直到没有一对小于 MIN_SEP 或迭代用完。
+# 三个方向不等权：高度最便宜（层内还有 22 的空档，动了也读得出册次），
+# 半径次之（±8%，V 形轮廓不变），角度最贵（它决定点属于哪个主题的哪一段弧，动了会串组）。
+MIN_SEP = 11.0
+Y_BAND = 11.0
+BY = Y[:]
+BR = R[:]
+band = collections.defaultdict(list)
+for i, p in enumerate(points):
+    band[p["li"]].append(i)
+for ids in band.values():
+    ids.sort(key=lambda i: TH[i] % (2 * math.pi))
+moves = 0
+for it in range(28):
+    before = moves
+    for ids in band.values():
+        m = len(ids)
+        for a in range(m):
+            ia = ids[a]
+            for b in range(a + 1, min(m, a + 16)):
+                ib = ids[b]
+                dt = (TH[ib] - TH[ia] + math.pi) % (2 * math.pi) - math.pi
+                rm = 0.5 * (R[ia] + R[ib])
+                tan, dr, dy = dt * rm, R[ib] - R[ia], Y[ib] - Y[ia]
+                d = math.sqrt(tan * tan + dr * dr + dy * dy)
+                if d >= MIN_SEP or d < 1e-6:
+                    continue
+                push = (MIN_SEP - d) * 0.5
+                ut, ur, uy = tan / d, dr / d, dy / d
+                # 谁已经在"墙"上，就把推力让给还动的方向
+                wt, wr, wy = 0.35, 0.35, 1.3
+                if abs(Y[ia] - BY[ia]) >= Y_BAND - 1e-6 and uy < 0: wy = 0
+                if abs(Y[ib] - BY[ib]) >= Y_BAND - 1e-6 and uy > 0: wy = 0
+                tot = abs(ut) * wt + abs(ur) * wr + abs(uy) * wy
+                if tot < 1e-6:
+                    continue
+                k = push / tot
+                dth = ut * wt * k / rm
+                TH[ia] -= dth; TH[ib] += dth
+                dR = ur * wr * k
+                R[ia] = min(BR[ia] * 1.08, max(BR[ia] * 0.92, R[ia] - dR))
+                R[ib] = min(BR[ib] * 1.08, max(BR[ib] * 0.92, R[ib] + dR))
+                dY = uy * wy * k
+                Y[ia] = min(BY[ia] + Y_BAND, max(BY[ia] - Y_BAND, Y[ia] - dY))
+                Y[ib] = min(BY[ib] + Y_BAND, max(BY[ib] - Y_BAND, Y[ib] + dY))
+                moves += 1
+    if moves == before:
+        break
+for i, p in enumerate(points):
+    p["x"] = R[i] * math.cos(TH[i])
+    p["z"] = R[i] * math.sin(TH[i])
+    p["y"] = Y[i]
 
 # 边有两种，来源不同，不能混：seq = 教材顺序（同主题相邻册次），pre = Marble 先修（迁来的）
 by_g = collections.defaultdict(list)
