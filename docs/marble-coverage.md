@@ -11,10 +11,11 @@
 | 数数与基数 | 18 | 18 | 9 | 6 | 3 | 83% | 50% | 83% |
 | 几何 | 74 | 64 | 49 | 4 | 21 | 72% | 66% | 78% |
 | 数学思维 | 50 | 50 | 12 | 36 | 2 | 96% | 24% | 96% |
+| 乘除 | 49 | 49 | 39 | 6 | 4 | 92% | 80% | 92% |
 
 「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看：Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。
 
-待判 7 个域：乘除 49 条、数的表示与位值 47 条、数据与统计 44 条、加减 43 条、代数 31 条、比与比例 18 条、概率 14 条。
+待判 6 个域：数的表示与位值 47 条、数据与统计 44 条、加减 43 条、代数 31 条、比与比例 18 条、概率 14 条。
 
 这里的条数是**该域全部条目**（含 11–13 岁段），所以比第一层「小学段」的数字大；多出来的是初中段条目，判定时同样一条不切——切了就等于预设「我们不需要」。
 
@@ -247,4 +248,38 @@
 - **Making Sense of Problems**（形有）→ **Guided Multi-Step Problem Solving**（有）
 - **Using Mathematical Structure**（形有）→ **Fractions, Decimals & Percentages**（有）
 - **Connecting maths to real life**（形有）→ **Working with money**（有）
+
+---
+
+## 乘除：49 条，教材讲了 92%，概念化 80%
+
+三态：**有** 39 / **形有** 6 / **无** 4。教材覆盖度 =（有+形有）/ 49 = 92%；概念化率 = 有 / 49 = 80%。
+
+### 形有 6 条
+
+- **Arrays for multiplication**（5–8 岁）  2上 乘法单元用圆片、小棒排成方阵来数，但概念层没抽「阵列模型」（横×竖）这一件工具
+- **Patterns in Times Tables**（8–10 岁）  2上 口诀表有横竖对照找规律的活动，但概念层没有「用运算性质解释口诀表规律」。与数学思维域 Patterns 同源，此处不重复补
+- **Shape patterns**（8–10 岁）  2下 有余数除法「按规律排列」的题（我方 g2b-u2-g3 含解这类题），但「给规则生成规律、描述规则外的特征」不编。与数学思维域 Patterns 同源
+- **Square and cube numbers**（9–11 岁）  a³、a² 记号在 5下 体积公式、6上 圆面积里出现，但「平方数、立方数」作为数列概念不编
+- **Odd and even number rules**（9–12 岁）  奇偶数定义在 5下 p9，但「奇+奇=偶」这类运算规律只在练习里推断，未成节
+- **Using inverse operations**（11–12 岁）  4下 p5 整节「乘、除法的意义和各部分间的关系」明写「除法是乘法的逆运算」，练习里有验算。概念层 math-g4b-u1 只抽了运算顺序、0 的规律、租船三条，这一节整段漏抽
+
+### 无 4 条
+
+- **All times tables to 12×12**（8–10 岁）人教版口诀止于 9×9。12×12 是英美传统（十二进制残留），我国教材不编
+- **Dividing by two-digit numbers**（10–12 岁）2024 版 4上 全册无除法计算单元（逐页核过，「除」只出现在 p49 积的变化规律）。旧版 4上 第六单元「除数是两位数的除法」被删。整数除法只到除数一位数（3下），之后直接进 5上 小数除法
+- **Factor algorithms and spreadsheets**（10–11 岁）教材不教电子表格，也没有「带判断的逐步算法」这类表达。计算是手算 + 竖式
+- **Sign Rules for Multiplication**（11–13 岁）负数 6上、6下 只到「认识、比较、在数轴上表示」，不做负数乘除。符号法则是初中
+
+### 前置断层
+
+两端都落在本域的硬前置边 65 条：真断层 5、半断层 2。
+
+- 缺 **All times tables to 12×12** → 却教了 **Factors, multiples, and primes**
+- 缺 **All times tables to 12×12** → 却教了 **Short division with remainders**
+- 缺 **All times tables to 12×12** → 却教了 **Factor Pairs & Commutativity**
+- 缺 **Dividing by two-digit numbers** → 却教了 **Division with Decimals**
+- 缺 **Dividing by two-digit numbers** → 却教了 **Multi-step problems: choosing operations**
+- **Arrays for multiplication**（形有）→ **What Multiplication Means**（有）
+- **Square and cube numbers**（形有）→ **Problem solving with factors, multiples, squares, and cubes**（有）
 
