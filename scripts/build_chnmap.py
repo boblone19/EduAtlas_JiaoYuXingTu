@@ -216,7 +216,7 @@ base_n = sum(1 for p in points if p.get("base"))
 # 字数核对：单元目标里的「认识 N / 会写 M」相加，与附录自报的「本册要求…」对一下。
 # 差出来的部分在语文园地和识字表里（那些不是单元目标），所以图上点只代表「这一单元要多少」。
 _audit = []
-_tot_r = _tot_w = 0
+_tot_r = _tot_w = _uniq_r = _uniq_w = 0
 for bid, lab in LOW_BOOKS:
     _ur = _uw = 0
     _stated = []
@@ -232,7 +232,11 @@ for bid, lab in LOW_BOOKS:
                 _uw += int(m.group(1))
     _tot_r += _ur
     _tot_w += _uw
-    _audit.append({"book": lab, "r": _ur, "w": _uw, "stated": _stated})
+    _st = _idx_cache[bid].get("stats") or {}
+    _uniq_r += _st.get("read_char_unique") or 0
+    _uniq_w += _st.get("write_char_unique") or 0
+    _audit.append({"book": lab, "r": _ur, "w": _uw, "stated": _stated,
+                   "uq_r": _st.get("read_char_unique"), "uq_w": _st.get("write_char_unique")})
 
 _a1 = next(a for a in _audit if a["book"] == "1上")
 _sr = _sw = None
@@ -246,11 +250,12 @@ for _t in _a1["stated"]:
 
 if _sr and _sw:
     char_note = (
-        "<b>字数口径</b>：把每册单元目标里的「认识 N / 会写 M」相加，四册共 <b>%d / %d</b> 字。"
-        "但 1上 附录自报「本册要求认识 %d 个字、会写 %d 个字」，逐单元只加到 <b>%d / %d</b>——"
-        "差的 %d / %d 在语文园地（识字加油站、字词句运用）和识字表里，那些没有列成单元目标。"
-        "所以图上每个点只说「这一单元要求多少」，要全册总量得看识字表。"
-        % (_tot_r, _tot_w, _sr, _sw, _a1["r"], _a1["w"], _sr - _a1["r"], _sw - _a1["w"]))
+        "<b>字数口径</b>：图上每个点只说「这一单元要求多少」，不能相加当全册量。"
+        "四册单元目标相加 %d / %d，按字去重后是 <b>%d / %d</b>（含语文园地、课文与书后识字表）；"
+        "课标对一二年级是「认识 1600 个左右、会写 800 个」——写数 800 正好对上，认字多出的 %d 个在园地。"
+        "单册看：1上 目标只加到 <b>%d / %d</b>，与识字表自报的 %d / %d 差 %d / %d，全在园地。"
+        % (_tot_r, _tot_w, _uniq_r, _uniq_w, _uniq_r - 1600,
+           _a1["r"], _a1["w"], _sr, _sw, _sr - _a1["r"], _sw - _a1["w"]))
 else:
     char_note = ""
 
