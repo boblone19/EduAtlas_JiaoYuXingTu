@@ -106,6 +106,8 @@ button { font-family: inherit; }
   .chart svg{display:block;width:100%;min-width:1000px;height:auto}
   .legend{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0 30px;font-size:12.5px;color:#57534c}
   .legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px;vertical-align:1px}
+  .legend i.hatch{width:12px;height:12px;border-radius:2px;vertical-align:0;
+                  background:repeating-linear-gradient(45deg,#fff8ee 0 2px,transparent 2px 5px),#1e63b0}
   .notes{margin:0 0 30px;padding:16px 18px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);
          background:var(--card)}
   .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted)}
@@ -123,31 +125,37 @@ button { font-family: inherit; }
 <body class="subj-math">
 <div class="wrap">
   <p class="kicker">对照 · 小学数学 × Marble taxonomy</p>
-  <h1>同样六年，Marble 切成 451 条，我们切成 191 条</h1>
+  <h1>同样六年，Marble 切成 451 条，我们切成 213 条</h1>
   <p class="lede">两个体系不是同一种东西：Marble 按「可教的一个想法」切，一条能单独教、单独测；
-  我们按教材的单元目标切，一条是一册书一个单元里的一句话。所以条数差 2.36 倍是粒度差，不是谁更全。
-  真正要比的是：<b>扣掉这个粒度差之后，哪一块谁切得更细</b>。</p>
-  <p class="scope">口径三条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble domain，
+  我们按教材的单元目标切，一条是一册书一个单元里的一句话。所以条数差 2.12 倍是粒度差，不是谁更全。
+  真正要比的是：<b>扣掉这个粒度差之后，哪一块谁切得更细</b>。我们的 213 条里，
+  有 <b>22 条是从教材的活动单元里补回来的</b>——那几块教材编成了活动页，当初整块记成一条 activity，
+  里面的知识点一条都没进图。</p>
+  <p class="scope">口径四条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble domain，
   挂法按 Marble 的切法（小数并进 Fractions、运算律进 Mathematical Thinking），不按教材的切法；
   <b>②</b> Marble 侧只取年龄整段落在 5–13 岁的 451 条（本项目 1–6 年级 = 6–12 岁，前后各放宽 1 岁）；
-  <b>③</b> 本项目只算进图的 191 条，activity / review 不入。</p>
+  <b>③</b> 本项目算 <b>213 条 = 进图 191 + 补录 22</b>，activity / review 本身仍不入；
+  <b>④</b> 补录的粒度与 <code>concepts.json</code> 一致——一个板块一条，不按 Marble 的 micro-topic 拆细。</p>
   <ul class="stats">
     <li>Marble 数学全量 <b>514</b> 条</li>
     <li>小学段可比 <b>451</b> 条</li>
-    <li>本项目 <b>191</b> 条</li>
-    <li>粒度换算率 <b>2.36</b></li>
+    <li>本项目 <b>213</b> 条<span style="color:#8a8275">（进图 191 + 补录 22）</span></li>
+    <li>粒度换算率 <b>2.12</b></li>
   </ul>
 
   <div class="chart">
     <svg viewBox="0 0 1120 764" role="img" aria-label="12 个 domain 的双条对照">
+<defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#fff8ee" stroke-width="2.4" opacity=".75"/></pattern></defs>
 <text x="0" y="38" font-size="13.5" font-weight="600" fill="#2e2a26">Measurement</text>
-<text x="0" y="57" font-size="11.5" fill="#7a7168">它 61　·　我 22</text>
+<text x="0" y="57" font-size="11.5" fill="#7a7168">它 61　·　我 44（含补录 22）</text>
 <rect x="258" y="30" width="452.0" height="11" rx="3" fill="#b9cde5"/>
-<rect x="258" y="45" width="163.0" height="11" rx="3" fill="#1e63b0"/>
+<rect x="258" y="45" width="326.0" height="11" rx="3" fill="#1e63b0"/>
+<rect x="421.0" y="45" width="163.0" height="11" rx="3" fill="url(#hsup)"/>
+<line x1="421.0" y1="45" x2="421.0" y2="56" stroke="#fff8ee" stroke-width="1.5"/>
 <text x="716" y="39" font-size="11.5" fill="#9a9284">61</text>
-<text x="427" y="54" font-size="11.5" fill="#6f89ab">22</text>
-<rect x="760" y="28" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
-<text x="808" y="43" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +9</text>
+<text x="590" y="54" font-size="11.5" fill="#6f89ab">44</text>
+<rect x="760" y="28" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="43" text-anchor="middle" font-size="11.5" fill="#154a86">更细 32</text>
 <text x="0" y="96" font-size="13.5" font-weight="600" fill="#2e2a26">Fractions</text>
 <text x="0" y="115" font-size="11.5" fill="#7a7168">它 59　·　我 34</text>
 <rect x="258" y="88" width="437.2" height="11" rx="3" fill="#b9cde5"/>
@@ -155,7 +163,7 @@ button { font-family: inherit; }
 <text x="701" y="97" font-size="11.5" fill="#9a9284">59</text>
 <text x="516" y="112" font-size="11.5" fill="#6f89ab">34</text>
 <rect x="760" y="86" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
-<text x="808" y="101" text-anchor="middle" font-size="11.5" fill="#154a86">更细 21</text>
+<text x="808" y="101" text-anchor="middle" font-size="11.5" fill="#154a86">更细 13</text>
 <line x1="0" y1="74" x2="1120" y2="74" stroke="#ecdfca"/>
 <text x="0" y="154" font-size="13.5" font-weight="600" fill="#2e2a26">Geometry</text>
 <text x="0" y="173" font-size="11.5" fill="#7a7168">它 57　·　我 34</text>
@@ -164,7 +172,7 @@ button { font-family: inherit; }
 <text x="686" y="155" font-size="11.5" fill="#9a9284">57</text>
 <text x="516" y="170" font-size="11.5" fill="#6f89ab">34</text>
 <rect x="760" y="144" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
-<text x="808" y="159" text-anchor="middle" font-size="11.5" fill="#154a86">更细 23</text>
+<text x="808" y="159" text-anchor="middle" font-size="11.5" fill="#154a86">更细 15</text>
 <line x1="0" y1="132" x2="1120" y2="132" stroke="#ecdfca"/>
 <text x="0" y="212" font-size="13.5" font-weight="600" fill="#2e2a26">Multiplication &amp; Division</text>
 <text x="0" y="231" font-size="11.5" fill="#7a7168">它 49　·　我 26</text>
@@ -173,7 +181,7 @@ button { font-family: inherit; }
 <text x="627" y="213" font-size="11.5" fill="#9a9284">49</text>
 <text x="457" y="228" font-size="11.5" fill="#6f89ab">26</text>
 <rect x="760" y="202" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
-<text x="808" y="217" text-anchor="middle" font-size="11.5" fill="#154a86">更细 12</text>
+<text x="808" y="217" text-anchor="middle" font-size="11.5" fill="#154a86">更细 6</text>
 <line x1="0" y1="190" x2="1120" y2="190" stroke="#ecdfca"/>
 <text x="0" y="270" font-size="13.5" font-weight="600" fill="#2e2a26">Mathematical Thinking</text>
 <text x="0" y="289" font-size="11.5" fill="#7a7168">它 48　·　我 12</text>
@@ -182,7 +190,7 @@ button { font-family: inherit; }
 <text x="620" y="271" font-size="11.5" fill="#9a9284">48</text>
 <text x="353" y="286" font-size="11.5" fill="#6f89ab">12</text>
 <rect x="760" y="260" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
-<text x="808" y="275" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +20</text>
+<text x="808" y="275" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +23</text>
 <line x1="0" y1="248" x2="1120" y2="248" stroke="#ecdfca"/>
 <text x="0" y="325" font-size="13" font-weight="600" fill="#2e2a26">Number Representation</text>
 <text x="0" y="341" font-size="13" font-weight="600" fill="#2e2a26">&amp; Place Value</text>
@@ -191,8 +199,8 @@ button { font-family: inherit; }
 <rect x="258" y="335" width="163.0" height="11" rx="3" fill="#1e63b0"/>
 <text x="583" y="329" font-size="11.5" fill="#9a9284">43</text>
 <text x="427" y="344" font-size="11.5" fill="#6f89ab">22</text>
-<rect x="760" y="318" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
-<text x="808" y="333" text-anchor="middle" font-size="11.5" fill="#154a86">更细 9</text>
+<rect x="760" y="318" width="96" height="22" rx="11" fill="#f4ebdc" stroke="#ecdfca"/>
+<text x="808" y="333" text-anchor="middle" font-size="11.5" fill="#7a7168">相当</text>
 <line x1="0" y1="306" x2="1120" y2="306" stroke="#ecdfca"/>
 <text x="0" y="386" font-size="13.5" font-weight="600" fill="#2e2a26">Data &amp; Statistics</text>
 <text x="0" y="405" font-size="11.5" fill="#7a7168">它 40　·　我 11</text>
@@ -201,7 +209,7 @@ button { font-family: inherit; }
 <text x="560" y="387" font-size="11.5" fill="#9a9284">40</text>
 <text x="346" y="402" font-size="11.5" fill="#6f89ab">11</text>
 <rect x="760" y="376" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
-<text x="808" y="391" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +14</text>
+<text x="808" y="391" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +17</text>
 <line x1="0" y1="364" x2="1120" y2="364" stroke="#ecdfca"/>
 <text x="0" y="444" font-size="13.5" font-weight="600" fill="#2e2a26">Addition &amp; Subtraction</text>
 <text x="0" y="463" font-size="11.5" fill="#7a7168">它 36　·　我 14</text>
@@ -210,7 +218,7 @@ button { font-family: inherit; }
 <text x="531" y="445" font-size="11.5" fill="#9a9284">36</text>
 <text x="368" y="460" font-size="11.5" fill="#6f89ab">14</text>
 <rect x="760" y="434" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
-<text x="808" y="449" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +3</text>
+<text x="808" y="449" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +6</text>
 <line x1="0" y1="422" x2="1120" y2="422" stroke="#ecdfca"/>
 <text x="0" y="502" font-size="13.5" font-weight="600" fill="#2e2a26">Algebra</text>
 <text x="0" y="521" font-size="11.5" fill="#7a7168">它 19　·　我 3</text>
@@ -219,7 +227,7 @@ button { font-family: inherit; }
 <text x="405" y="503" font-size="11.5" fill="#9a9284">19</text>
 <text x="286" y="518" font-size="11.5" fill="#6f89ab">3</text>
 <rect x="760" y="492" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
-<text x="808" y="507" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +12</text>
+<text x="808" y="507" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +13</text>
 <line x1="0" y1="480" x2="1120" y2="480" stroke="#ecdfca"/>
 <text x="0" y="560" font-size="13.5" font-weight="600" fill="#2e2a26">Ratio &amp; Proportion</text>
 <text x="0" y="579" font-size="11.5" fill="#7a7168">它 15　·　我 11</text>
@@ -228,23 +236,23 @@ button { font-family: inherit; }
 <text x="375" y="561" font-size="11.5" fill="#9a9284">15</text>
 <text x="346" y="576" font-size="11.5" fill="#6f89ab">11</text>
 <rect x="760" y="550" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
-<text x="808" y="565" text-anchor="middle" font-size="11.5" fill="#154a86">更细 11</text>
+<text x="808" y="565" text-anchor="middle" font-size="11.5" fill="#154a86">更细 8</text>
 <line x1="0" y1="538" x2="1120" y2="538" stroke="#ecdfca"/>
-<text x="0" y="618" font-size="13.5" font-weight="600" fill="#2e2a26">Probability</text>
-<text x="0" y="637" font-size="11.5" fill="#7a7168">它 12　·　我 2</text>
+<text x="0" y="618" font-size="13.5" font-weight="600" fill="#2e2a26">Counting &amp; Cardinality</text>
+<text x="0" y="637" font-size="11.5" fill="#7a7168">它 12　·　我 0</text>
 <rect x="258" y="610" width="88.9" height="11" rx="3" fill="#b9cde5"/>
-<rect x="258" y="625" width="14.8" height="11" rx="3" fill="#1e63b0"/>
 <text x="353" y="619" font-size="11.5" fill="#9a9284">12</text>
-<text x="279" y="634" font-size="11.5" fill="#6f89ab">2</text>
 <rect x="760" y="608" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
-<text x="808" y="623" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +7</text>
+<text x="808" y="623" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
 <line x1="0" y1="596" x2="1120" y2="596" stroke="#ecdfca"/>
-<text x="0" y="676" font-size="13.5" font-weight="600" fill="#2e2a26">Counting &amp; Cardinality</text>
-<text x="0" y="695" font-size="11.5" fill="#7a7168">它 12　·　我 0</text>
+<text x="0" y="676" font-size="13.5" font-weight="600" fill="#2e2a26">Probability</text>
+<text x="0" y="695" font-size="11.5" fill="#7a7168">它 12　·　我 2</text>
 <rect x="258" y="668" width="88.9" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="683" width="14.8" height="11" rx="3" fill="#1e63b0"/>
 <text x="353" y="677" font-size="11.5" fill="#9a9284">12</text>
+<text x="279" y="692" font-size="11.5" fill="#6f89ab">2</text>
 <rect x="760" y="666" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
-<text x="808" y="681" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<text x="808" y="681" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +8</text>
 <line x1="0" y1="654" x2="1120" y2="654" stroke="#ecdfca"/>
 <line x1="258" y1="712" x2="710" y2="712" stroke="#d9cdb8"/>
 <line x1="258.0" y1="712" x2="258.0" y2="717" stroke="#d9cdb8"/>
@@ -266,17 +274,22 @@ button { font-family: inherit; }
   <div class="legend">
     <span><i style="background:#b9cde5"></i>Marble（小学段）</span>
     <span><i style="background:#1e63b0"></i>本项目</span>
+    <span><i class="hatch"></i>斜纹那段 = 活动页补录</span>
     <span>徽章「缺 +n」= 按我们的粒度，这块还少 n 条；「更细 n」= 这块我们比它多切了 n 条</span>
   </div>
 
   <div class="notes">
-    <p class="noteshead">图上看不出来的三件事</p>
-    <div class="note"><b>测量那一行</b><span>看着只差 9 条，其实被口径挡掉了一大块：时间（认钟表、年月日）、
-      人民币（元角分）、质量（克千克吨）在教材里编成了活动单元，抽取时按 activity 处理，没进图。
-      这几样补成概念以后，测量这块会从「缺」翻成「更细」。</span></div>
+    <p class="noteshead">图上看不出来的四件事</p>
+    <div class="note"><b>测量那一行</b><span>补录前写「缺 9 条」，那 9 条根本不是教材没教——时间（认钟表、年月日、24 时计时法）、
+      人民币（元角分、换钱找零）、质量（克千克吨、读秤）、长度测量（身体尺）在教材里编成了活动单元，
+      抽取时整块记成一条 activity，里面一条知识点都没进图。按原页补回 22 条以后，
+      这一行从「缺 9」翻成「更细 32」。<b>第一层到这里定稿。</b></span></div>
     <div class="note"><b>分数这一行</b><span>结论完全取决于小数放哪：本图按 Marble 的切法把小数并进 Fractions，
       于是 34 比 59、判「我们更细」；若按教材口径让小数独立成一线，立刻变成 19 比 59、判「它细得多」。
       同一个领域，两个相反结论。</span></div>
+    <div class="note"><b>补录的粒度</b><span>22 条是按「一个板块一条」补的，和 <code>concepts.json</code> 一样粗。
+      若按 Marble 的 micro-topic 拆，光时间一块就能拆出二三十条，测量会一路「更细」到失真；
+      反过来若只补到单元级（4 条），测量仍会显示「缺」。粒度选在课时目标这一层，是为了让两边还能比。</span></div>
     <div class="note"><b>结构差异</b><span>Marble 的 514 条之间有 1,213 条前置边（hard/soft + 一句理由），
       同一个概念可以跨年龄反复出现；我们一条概念绑一册教材的一条目标，没有前置边，
       先后关系只能从册次读。所以这张图只能比「切得细不细」，比不了「先学什么后学什么」——那是第二层。</span></div>
@@ -285,7 +298,9 @@ button { font-family: inherit; }
   <footer>
     数据：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1 的
     <code>data/topics.json</code>（数学 514 条，ODbL-1.0 / CC-BY-SA-4.0）；本项目
-    <code>data/derived/concepts.json</code>。映射表 <code>data/derived/marble_map.json</code>，
+    <code>data/derived/concepts.json</code>（191 条）与其补录层
+    <code>data/derived/concepts_supplement.json</code>（22 条，每条带印刷页页码）。
+    映射表 <code>data/derived/marble_map.json</code>，
     生成脚本 <code>scripts/build_marble_compare.py</code> + <code>scripts/build_marble_html.py</code>。
     这张图只做领域级对照，不做逐条匹配——两边的「一条」不是同一个东西。
   </footer>

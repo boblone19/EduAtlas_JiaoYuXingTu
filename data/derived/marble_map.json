@@ -104,28 +104,39 @@
   },
   "blind_spots": [
     {
-      "what": "时间（认钟表、年月日、经过时间）",
-      "our_form": "activity",
-      "evidence": ["math-g2b-u5", "math-g3b-u2"],
-      "why": "教材把它编成「时间在哪里」「年、月、日的秘密」两个活动单元，抽取时按活动页处理，没进概念图。"
+      "what": "时间（认钟表、时分秒、年月日、24 时计时法、经过时间）",
+      "units": ["math-g2b-u1", "math-g3b-u6"],
+      "domain": "Measurement",
+      "supplemented": 10,
+      "why": "教材把它编成「时间在哪里」（2下 第一单元）和「年、月、日的秘密」（3下 第六单元）两个活动单元，抽取时整个单元记为 activity，知识点没进概念图。"
     },
     {
-      "what": "人民币（元角分、算钱找钱）",
-      "our_form": "activity",
-      "evidence": ["math-g1b-u5"],
-      "why": "「欢乐购物街」是模拟购物活动，同样没进概念图。"
+      "what": "人民币（元角分、换钱、付钱找零）",
+      "units": ["math-g1b-u7"],
+      "domain": "Measurement",
+      "supplemented": 4,
+      "why": "「欢乐购物街」是模拟购物活动单元，整块按 activity 处理。"
     },
     {
-      "what": "质量（克、千克、吨）",
-      "our_form": "activity",
-      "evidence": ["math-g3a-u2"],
-      "why": "「曹冲称象的故事」承载等量代换与质量单位，按活动页处理。"
+      "what": "质量（克、千克、吨、读秤、量感、斤两）",
+      "units": ["math-g3a-u4"],
+      "domain": "Measurement",
+      "supplemented": 5,
+      "why": "「曹冲称象的故事」承载质量单位与等量代换，按活动页处理。"
     },
     {
-      "what": "方向与位置里「用方向和距离确定位置」以外的路线描述",
-      "our_form": "activity",
-      "evidence": ["math-g4a-u6"],
-      "why": "「寻找宝藏」是活动单元，只在「位置与方向」列留下 2 条。"
+      "what": "长度测量（量身体、身体尺、统一单位的必要）",
+      "units": ["math-g2a-u6"],
+      "domain": "Measurement",
+      "supplemented": 3,
+      "why": "「身体上的尺子」是活动单元；「常见的量」那一列只收进了 2上 的厘米和米、3上 的毫米分米千米，没有收这一块。"
+    }
+  ],
+  "not_supplemented": [
+    {
+      "what": "位置与路线（用方向和距离描述路线）",
+      "units": ["math-g4a-u8"],
+      "why": "「寻找宝藏」属 Geometry，不影响测量这块的定稿，留到第二层一起看。"
     }
   ]
 }

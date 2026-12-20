@@ -49,16 +49,30 @@ main = [c for c in data["concepts"]
         and UNIT_THEME[c["unit_id"]] != "综合实践"]
 by_theme = collections.Counter(UNIT_THEME[c["unit_id"]] for c in main)
 
+# ---- 补录层：活动单元里被整块记成 activity 的知识点 ----
+SUPP = os.path.join(ROOT, "data", "derived", "concepts_supplement.json")
+sup_all = json.load(open(SUPP, encoding="utf-8"))["concepts"] if os.path.exists(SUPP) else []
+sup = [c for c in sup_all if UNIT_THEME.get(c["unit_id"]) not in (None, "综合实践")]
+if len(sup) != len(sup_all):
+    raise SystemExit("补录里有单元没进 UNIT_THEME，或挂到了综合实践")
+
 # ---- 映射并计数 ----
-missing = sorted(set(by_theme) - set(themes))
+missing = sorted((set(by_theme) | {UNIT_THEME[c["unit_id"]] for c in sup}) - set(themes))
 if missing:
     raise SystemExit("有主题没在 marble_map.json 里挂 domain：%s" % missing)
-our = collections.Counter()
+our_orig = collections.Counter()
 for t, n in by_theme.items():
-    our[themes[t]["domain"]] += n
+    our_orig[themes[t]["domain"]] += n
+our_sup = collections.Counter()
+for c in sup:
+    our_sup[themes[UNIT_THEME[c["unit_id"]]]["domain"]] += 1
+our = collections.Counter()
+for d in set(our_orig) | set(our_sup):
+    our[d] = our_orig.get(d, 0) + our_sup.get(d, 0)
 mar = collections.Counter(x["domain"] for x in mpri)
 
-RATE = len(mpri) / float(len(main))          # 整体粒度换算率
+N_OUR_ORIG, N_OUR_SUP = len(main), len(sup)
+RATE = len(mpri) / float(N_OUR_ORIG + N_OUR_SUP)   # 补录后才是完整口径
 rows = []
 for d in sorted(set(list(mar) + list(our)), key=lambda k: -mar.get(k, 0)):
     m, o = mar.get(d, 0), our.get(d, 0)
@@ -83,8 +97,9 @@ for d in sorted(set(list(mar) + list(our)), key=lambda k: -mar.get(k, 0)):
     else:
         verdict = "我细得多"
     gap = (m - o * RATE) if (o and m) else (m or -o)
-    rows.append({"domain": d, "mar": m, "our": o, "want": want,
-                 "gap": gap, "dev": dev,
+    rows.append({"domain": d, "mar": m, "our": o,
+                 "orig": our_orig.get(d, 0), "sup": our_sup.get(d, 0),
+                 "want": want, "gap": gap, "dev": dev,
                  "ratio": (m / o if o else None), "verdict": verdict})
 
 # 该 domain 里中心度最高的 3 条，给例子
@@ -99,21 +114,32 @@ def our_books(d):
     books = sorted({c["book_id"] for c in main if UNIT_THEME[c["unit_id"]] in ts})
     return ts, books
 
+
+# 补录进某个 domain 的条目，按单元分组
+def sup_by_unit(d):
+    out = collections.OrderedDict()
+    for c in sup:
+        if themes[UNIT_THEME[c["unit_id"]]]["domain"] != d:
+            continue
+        out.setdefault(c["unit_id"], []).append(c)
+    return out
+
 L = []
 A = L.append
 
 A("# Marble 数学 taxonomy × 本项目小学数学：第一层对照")
 A("")
 A("> 数据：Marble `os-taxonomy` v1 的 `data/topics.json`（数学 514 条）+ 本项目 "
-  "`data/derived/concepts.json`。")
+  "`data/derived/concepts.json`（%d 条）与其补录层 `data/derived/concepts_supplement.json`（%d 条）。"
+  % (N_OUR_ORIG, N_OUR_SUP))
 A("> 生成脚本 `scripts/build_marble_compare.py`，映射表 `data/derived/marble_map.json`。"
   "改映射不用改脚本。")
 A("")
 A("## 结论（一句话）")
 A("")
-A("扣掉整体粒度差（它比我细 2.36 倍）之后：**几何、分数、乘除这三块教材切得比 Marble 更细；"
-  "数学思维、统计、代数、概率这四块明显更粗；测量看着粗，主要是时间、钱、质量被编成了活动页、"
-  "没进图**。")
+A("扣掉整体粒度差（它比我细 %.2f 倍）之后：**数学思维、统计、代数、概率这四块明显比我们细；"
+  "比例、几何、测量、分数这几块是我们比它细**。补录活动页之前，测量那一行显示「缺 9」，"
+  "补录后翻成「更细 32」——那个缺口从头到尾就是口径挡出来的，不是教材没教。" % RATE)
 A("")
 A("## 0. 先看口径，否则表会读错")
 A("")
@@ -121,25 +147,30 @@ A("| | 条数 | 说明 |")
 A("|---|---:|---|")
 A("| Marble 数学（全部） | %d | 12 个 domain，年龄 3–15 岁 |" % len(mall))
 A("| Marble 数学（小学段） | %d | ageRange 整段落在 5–13 岁，与本项目 6–12 岁对齐 |" % len(mpri))
-A("| 本项目小学数学 | %d | 进图的 concept + skill；activity / review 不入 |" % len(main))
-A("| 整体粒度换算率 | **%.2f** | Marble 一条 ≈ 本项目 %.2f 条 |" % (RATE, 1 / RATE))
+A("| 本项目（进图） | %d | concept + skill；「综合实践」里的 2 条与 activity / review 不入 |" % N_OUR_ORIG)
+A("| 本项目（补录） | %d | 活动单元里被整块记成 activity 的知识点，按原页补回（见第 3 节） |" % N_OUR_SUP)
+A("| 本项目（合计） | **%d** | 本表用它做分母 |" % (N_OUR_ORIG + N_OUR_SUP))
+A("| 整体粒度换算率 | **%.2f** | Marble 一条 ≈ 本项目 %.2f 条（补录前是 %.2f） |"
+  % (RATE, 1 / RATE, len(mpri) / float(N_OUR_ORIG)))
 A("")
 A("三条口径选择（改任何一条，下面的结论会翻，见第 4 节）：")
 A("① 每个教材主题只挂一个 Marble domain，挂法按 **Marble 的切法**（小数并进 Fractions、"
   "运算律进 Mathematical Thinking），不按教材的切法；")
 A("② Marble 侧取 5–13 岁整段落入的条目，前后各放宽 1 岁，因为它的 ageRange 是近似区间；")
-A("③ 我方只算进图的 %d 条，「综合实践」里的 2 条与 activity / review 不入。" % len(main))
+A("③ 我方用 **%d 条 = 进图 %d + 补录 %d**；补录条目同样是「一个板块一条」的教材目标粒度，"
+  "没有按 Marble 的 micro-topic 拆细。" % (N_OUR_ORIG + N_OUR_SUP, N_OUR_ORIG, N_OUR_SUP))
 A("")
 A("## 1. 领域密度矩阵")
 A("")
-A("「折算」= 我方条数 × %.2f，即**如果按 Marble 的粒度切，这个领域该有多少条**。"
+A("「折算」= 合计条数 × %.2f，即**如果按 Marble 的粒度切，这个领域该有多少条**。"
   "缺口为正 = 它在这里比我们细（我们缺），为负 = 我们比它细。" % RATE)
 A("")
-A("| Marble domain | Marble（小学段） | 本项目 | 折算 | 缺口 | 判定 |")
-A("|---|---:|---:|---:|---:|---|")
+A("| Marble domain | Marble（小学段） | 进图 | 补录 | 合计 | 折算 | 缺口 | 判定 |")
+A("|---|---:|---:|---:|---:|---:|---:|---|")
 for r in rows:
-    A("| %s | %d | %d | %.0f | %+.0f | %s |"
-      % (r["domain"], r["mar"], r["our"], r["want"], r["gap"], r["verdict"]))
+    A("| %s | %d | %d | %d | %d | %.0f | %+.0f | %s |"
+      % (r["domain"], r["mar"], r["orig"], r["sup"], r["our"],
+         r["want"], r["gap"], r["verdict"]))
 A("")
 A("按缺口排序（只看两边都有的）：")
 A("")
@@ -187,35 +218,64 @@ for r in sorted(both, key=lambda r: -abs(r["dev"])):
       % (r["domain"], r["mar"], r["our"], r["ratio"], r["dev"] * 100,
          "；".join(top3(r["domain"])), "、".join(ts), len(books)))
 A("")
-A("## 3. 活动页盲区（这张表最容易读错的地方）")
+A("## 3. 补录层：活动页里的知识点，与被它挡住的测量")
 A("")
-A("教材把下面这几样编成了**活动单元**，抽取时按 activity 处理，没进概念图——"
-  "所以它们在本项目这一列是 0 条，在 Marble 那边是几十条：")
+A("教材把下面这几样编成了**活动单元**（整块活动页、无编号例题），抽取时整个单元记成一条"
+  " activity，于是里面的知识点一条都没进概念图。补录层按单元原页把它们补回来，"
+  "**粒度与 `concepts.json` 一致：一个板块一条**，不按 Marble 的 micro-topic 拆细。"
+  "原页页码已逐条核对过，写进每条的 `source`。")
 A("")
-A("| 内容 | 教材里的位置 | Marble 落在 | 为什么是 0 |")
-A("|---|---|---|---|")
+A("| 内容 | 教材里的位置 | 落进 | 补录 | 为什么当初是 0 |")
+A("|---|---|---|---:|---|")
 for b in cfg["blind_spots"]:
-    d = "Measurement" if "时间" in b["what"] or "质量" in b["what"] or "人民币" in b["what"] else "Geometry"
-    A("| %s | %s | %s | %s |"
-      % (b["what"], "、".join(b["evidence"]), d, b["why"]))
+    A("| %s | %s | %s | %d | %s |"
+      % (b["what"], "、".join(b["units"]), b["domain"], b["supplemented"], b["why"]))
 A("")
-A("**结论**：Measurement 那个 +%.0f 的缺口里，有相当一部分是这道口径挡出来的，"
-  "不是教材没教。时间、钱、质量若补成概念，这个缺口会从正翻负。"
-  % [r for r in rows if r["domain"] == "Measurement"][0]["gap"])
+A("补录后这一块的账（测量是全部补录的去处）：")
 A("")
-A("## 4. 口径敏感项：三处会翻结论的选择")
+_m = [r for r in rows if r["domain"] == "Measurement"][0]
+_RATE_BEFORE = len(mpri) / float(N_OUR_ORIG)
+_gap_before = _m["mar"] - _m["orig"] * _RATE_BEFORE
+A("- 测量：进图 %d + 补录 %d = **%d 条**；按 %.2f 折算 %d 条，对 Marble 的 %d 条，"
+  "缺口 **%+.0f**。补录前是 **%+.0f**（口径 %.2f、%d 条）。同一个领域、同一批 Marble 条目，"
+  "差别全在「活动页里的知识点算不算数」。**从「缺」翻成「更细」。**"
+  % (_m["orig"], _m["sup"], _m["our"], RATE, _m["want"], _m["mar"], _m["gap"],
+     _gap_before, _RATE_BEFORE, _m["orig"]))
+A("")
+A("补录了什么（按单元）：")
+A("")
+for uid, items in sup_by_unit("Measurement").items():
+    A("- **%s**（%s，%d 条）：" % (items[0]["unit_name"], uid, len(items)))
+    for c in items:
+        A("  - %s　`p%s`" % (c["name"], c["printed_page"]))
+A("")
+if cfg.get("not_supplemented"):
+    A("这次没补的：")
+    A("")
+    for b in cfg["not_supplemented"]:
+        A("- %s（%s）——%s" % (b["what"], "、".join(b["units"]), b["why"]))
+    A("")
+A("**结论**：测量那一行补录前写「缺 9」，补录后写「更细 %d」。同一个领域、同一份数据，"
+  "差别全在「活动页里的知识点算不算数」。**第一层到这里定稿：测量不再是待办项。**"
+  % round(-_m["gap"]))
+A("")
+A("## 4. 口径敏感项：四处会翻结论的选择")
 A("")
 _fr = [r for r in rows if r["domain"] == "Fractions"][0]
 A("1. **小数归 Fractions**（本表最大的一个选择）。Marble 把小数并进分数家族"
-  "（decimal 命中 Fractions 14 条）。本表按它的切法算，Fractions 是 34 vs %d，"
-  "判「我细得多」。**若按教材口径让小数独立成一线，Fractions 立刻变成 19 vs %d，"
+  "（decimal 命中 Fractions 14 条）。本表按它的切法算，Fractions 是 %d vs %d（它 / 我），"
+  "判「%s」。**若按教材口径让小数独立成一线，Fractions 立刻变成 %d vs 19，"
   "判「它细得多」——同一个领域，结论 180 度反转。**"
-  % (_fr["mar"], _fr["mar"]))
+  % (_fr["mar"], _fr["our"], _fr["verdict"], _fr["mar"]))
 A("2. **运算与数量关系归 Mathematical Thinking**。教材这一列讲的是运算规则，"
   "Marble 把 order of operations、结合律交换律放进 Mathematical Thinking。"
   "若判它不属于这个 domain，Mathematical Thinking 会变成 48 vs 0——「只有它有」。")
-A("3. **活动页不计入**。见第 3 节。时间、钱、质量三样进来后，Measurement 与 "
-  "Data & Statistics 的缺口会被吃掉大半。")
+A("3. **活动页补不补**。见第 3 节。补录前测量「缺 9」，补录后「更细 %d」，"
+  "同时整体换算率从 %.2f 降到 %.2f（分母多了 %d 条），其余各行也跟着小幅移动。"
+  % (round(-_m["gap"]), len(mpri) / float(N_OUR_ORIG), RATE, N_OUR_SUP))
+A("4. **补录的粒度**。本表按「一个板块一条」（22 条）。若按 Marble 的 micro-topic 拆，"
+  "时间一块就能拆出二三十条，测量会一路「更细」到失真；"
+  "反过来若只补到单元级（4 条），测量仍会显示「缺」。**22 条是照着课时目标定的。**")
 A("")
 A("## 5. 结构差异（数字之外，两条）")
 A("")
@@ -232,8 +292,8 @@ A("- **它按「可教的一个想法」命名，我们按教材原句命名**�
 A("")
 A("## 6. 下一步（第二层）")
 A("")
-A("1. 把第 3 节那 4 处活动页补成概念（时间、钱、质量、路线），重跑本脚本——"
-  "看 Measurement 的缺口还剩多少。**这一步做完，第一层的结论才算定稿。**")
+A("1. ~~把活动页补成概念~~（已完成，22 条，见第 3 节）。剩「寻找宝藏」的路线描述没补，"
+  "它属几何，不影响测量。")
 A("2. 对齐年龄轴：Marble 的 ageRange 换成中国册次（6–7 岁 = 1上），"
   "做「同一册次两边各有多少条」的对照，看教得早还是晚。")
 A("3. 只对第 1 节缺口最大的三个 domain（Mathematical Thinking、Data & Statistics、Algebra）"
