@@ -1,11 +1,11 @@
 # Marble 数学 taxonomy × 本项目小学数学：第一层对照
 
-> 数据：Marble `os-taxonomy` v1 的 `data/topics.json`（数学 514 条）+ 本项目 `data/derived/concepts.json`（191 条）与其补录层 `data/derived/concepts_supplement.json`（22 条）。
+> 数据：Marble `os-taxonomy` v1 的 `data/topics.json`（数学 514 条）+ 本项目 `data/derived/concepts.json`（191 条）与其补录层 `data/derived/concepts_supplement.json`（25 条）。
 > 生成脚本 `scripts/build_marble_compare.py`，映射表 `data/derived/marble_map.json`。改映射不用改脚本。
 
 ## 结论（一句话）
 
-扣掉整体粒度差（它比我细 2.12 倍）之后：**数学思维、统计、代数、概率这四块明显比我们细；比例、几何、测量、分数这几块是我们比它细**。补录活动页之前，测量那一行显示「缺 9」，补录后翻成「更细 32」——那个缺口从头到尾就是口径挡出来的，不是教材没教。
+扣掉整体粒度差（它比我细 2.09 倍）之后：**数学思维、统计、代数、概率这四块明显比我们细；比例、几何、测量、分数这几块是我们比它细**。补录活动页之前，测量那一行显示「缺 9」，补录后翻成「更细 32」——那个缺口从头到尾就是口径挡出来的，不是教材没教。
 
 ## 0. 先看口径，否则表会读错
 
@@ -14,33 +14,33 @@
 | Marble 数学（全部） | 514 | 12 个 domain，年龄 3–15 岁 |
 | Marble 数学（小学段） | 451 | ageRange 整段落在 5–13 岁，与本项目 6–12 岁对齐 |
 | 本项目（进图） | 191 | concept + skill；「综合实践」里的 2 条与 activity / review 不入 |
-| 本项目（补录） | 22 | 活动单元里被整块记成 activity 的知识点，按原页补回（见第 3 节） |
-| 本项目（合计） | **213** | 本表用它做分母 |
-| 整体粒度换算率 | **2.12** | Marble 一条 ≈ 本项目 0.47 条（补录前是 2.36） |
+| 本项目（补录） | 25 | 活动单元里被整块记成 activity 的知识点，按原页补回（见第 3 节） |
+| 本项目（合计） | **216** | 本表用它做分母 |
+| 整体粒度换算率 | **2.09** | Marble 一条 ≈ 本项目 0.48 条（补录前是 2.36） |
 
 三条口径选择（改任何一条，下面的结论会翻，见第 4 节）：
 ① 每个教材主题只挂一个 Marble domain，挂法按 **Marble 的切法**（小数并进 Fractions、运算律进 Mathematical Thinking），不按教材的切法；
 ② Marble 侧取 5–13 岁整段落入的条目，前后各放宽 1 岁，因为它的 ageRange 是近似区间；
-③ 我方用 **213 条 = 进图 191 + 补录 22**；补录条目同样是「一个板块一条」的教材目标粒度，没有按 Marble 的 micro-topic 拆细。
+③ 我方用 **216 条 = 进图 191 + 补录 25**；补录条目同样是「一个板块一条」的教材目标粒度，没有按 Marble 的 micro-topic 拆细。
 
 ## 1. 领域密度矩阵
 
-「折算」= 合计条数 × 2.12，即**如果按 Marble 的粒度切，这个领域该有多少条**。缺口为正 = 它在这里比我们细（我们缺），为负 = 我们比它细。
+「折算」= 合计条数 × 2.09，即**如果按 Marble 的粒度切，这个领域该有多少条**。缺口为正 = 它在这里比我们细（我们缺），为负 = 我们比它细。
 
 | Marble domain | Marble（小学段） | 进图 | 补录 | 合计 | 折算 | 缺口 | 判定 |
 |---|---:|---:|---:|---:|---:|---:|---|
-| Measurement（测量） | 61 | 22 | 22 | 44 | 93 | -32 | 我细得多 |
-| Fractions（分数） | 59 | 34 | 0 | 34 | 72 | -13 | 我略细 |
-| Geometry（几何） | 57 | 34 | 0 | 34 | 72 | -15 | 我略细 |
-| Multiplication & Division（乘除） | 49 | 26 | 0 | 26 | 55 | -6 | 我略细 |
+| Measurement（测量） | 61 | 22 | 25 | 47 | 98 | -37 | 我细得多 |
+| Fractions（分数） | 59 | 34 | 0 | 34 | 71 | -12 | 我略细 |
+| Geometry（几何） | 57 | 34 | 0 | 34 | 71 | -14 | 我略细 |
+| Multiplication & Division（乘除） | 49 | 26 | 0 | 26 | 54 | -5 | 我略细 |
 | Mathematical Thinking（数学思维） | 48 | 12 | 0 | 12 | 25 | +23 | 它细得多 |
-| Number Representation & Place Value（数的表示与位值） | 43 | 22 | 0 | 22 | 47 | -4 | 相当 |
+| Number Representation & Place Value（数的表示与位值） | 43 | 22 | 0 | 22 | 46 | -3 | 相当 |
 | Data & Statistics（数据与统计） | 40 | 11 | 0 | 11 | 23 | +17 | 它细得多 |
-| Addition & Subtraction（加减） | 36 | 14 | 0 | 14 | 30 | +6 | 它略细 |
+| Addition & Subtraction（加减） | 36 | 14 | 0 | 14 | 29 | +7 | 它略细 |
 | Algebra（代数） | 19 | 3 | 0 | 3 | 6 | +13 | 它细得多 |
 | Ratio & Proportion（比与比例） | 15 | 11 | 0 | 11 | 23 | -8 | 我细得多 |
-| Probability（概率） | 12 | 2 | 0 | 2 | 4 | +8 | 它细得多 |
 | Counting & Cardinality（数数与基数） | 12 | 0 | 0 | 0 | 0 | +12 | 只有它有 |
+| Probability（概率） | 12 | 2 | 0 | 2 | 4 | +8 | 它细得多 |
 
 按缺口排序（只看两边都有的）：
 
@@ -48,13 +48,12 @@
 - **Data & Statistics（数据与统计） +17**（40 vs 11，我们缺）
 - **Algebra（代数） +13**（19 vs 3，我们缺）
 - **Probability（概率） +8**（12 vs 2，我们缺）
-- **Addition & Subtraction（加减） +6**（36 vs 14，我们缺）
-- **Number Representation & Place Value（数的表示与位值） -4**（43 vs 22，我们细）
-- **Multiplication & Division（乘除） -6**（49 vs 26，我们细）
+- **Addition & Subtraction（加减） +7**（36 vs 14，我们缺）
+- **Multiplication & Division（乘除） -5**（49 vs 26，我们细）
 - **Ratio & Proportion（比与比例） -8**（15 vs 11，我们细）
-- **Fractions（分数） -13**（59 vs 34，我们细）
-- **Geometry（几何） -15**（57 vs 34，我们细）
-- **Measurement（测量） -32**（61 vs 44，我们细）
+- **Fractions（分数） -12**（59 vs 34，我们细）
+- **Geometry（几何） -14**（57 vs 34，我们细）
+- **Measurement（测量） -37**（61 vs 47，我们细）
 
 ## 2. 三类清单
 
@@ -70,16 +69,16 @@ Counting & Cardinality 判成「只有它有」是口径造成的：我们的数
 
 ### 2.3 两边都有，但相对整体粒度偏离 ≥ 25%
 
-「倍数」是原始条数比；「偏离」是扣掉整体粒度差（2.12 倍）之后还剩多少。
+「倍数」是原始条数比；「偏离」是扣掉整体粒度差（2.09 倍）之后还剩多少。
 
 | domain | 它 / 我 | 倍数 | 偏离 | 它那一侧最核心的三条 | 我这一侧的主题 |
 |---|---:|---:|---:|---|---|
-| Algebra（代数） | 19 / 3 | 6.3× | +199% | Coordinates in All Four Quadrants；What a symbol stands for；Using Simple Formulae | 式与方程（1 册） |
-| Probability（概率） | 12 / 2 | 6.0× | +183% | Simulating chance events；Experimental probability；Complementary events | 可能性（1 册） |
-| Mathematical Thinking（数学思维） | 48 / 12 | 4.0× | +89% | Real-World Mathematical Modelling；Advanced Multi-Step Problems；Understanding fractions (age 10+) | 运算与数量关系（3 册） |
-| Data & Statistics（数据与统计） | 40 / 11 | 3.6× | +72% | Pictograms and tally charts；Data Display Vocabulary；Sorting Data into Categories | 统计（5 册） |
-| Ratio & Proportion（比与比例） | 15 / 11 | 1.4× | -36% | Area from scale drawings；Scale drawings and maps；Scale and similar shapes | 百分数、比和比例（2 册） |
-| Measurement（测量） | 61 / 44 | 1.4× | -35% | Days, Weeks, Months & Years；Measuring length and height (age 5+)；Choosing measurement units | 常见的量、周长、面积、体积与容积（6 册） |
+| Algebra（代数） | 19 / 3 | 6.3× | +203% | Coordinates in All Four Quadrants；What a symbol stands for；Using Simple Formulae | 式与方程（1 册） |
+| Probability（概率） | 12 / 2 | 6.0× | +187% | Simulating chance events；Experimental probability；Complementary events | 可能性（1 册） |
+| Mathematical Thinking（数学思维） | 48 / 12 | 4.0× | +92% | Real-World Mathematical Modelling；Advanced Multi-Step Problems；Understanding fractions (age 10+) | 运算与数量关系（3 册） |
+| Data & Statistics（数据与统计） | 40 / 11 | 3.6× | +74% | Pictograms and tally charts；Data Display Vocabulary；Sorting Data into Categories | 统计（5 册） |
+| Measurement（测量） | 61 / 47 | 1.3× | -38% | Days, Weeks, Months & Years；Measuring length and height (age 5+)；Choosing measurement units | 常见的量、周长、面积、体积与容积（6 册） |
+| Ratio & Proportion（比与比例） | 15 / 11 | 1.4× | -35% | Area from scale drawings；Scale drawings and maps；Scale and similar shapes | 百分数、比和比例（2 册） |
 
 ## 3. 补录层：活动页里的知识点，与被它挡住的测量
 
@@ -94,7 +93,7 @@ Counting & Cardinality 判成「只有它有」是口径造成的：我们的数
 
 补录后这一块的账（测量是全部补录的去处）：
 
-- 测量：进图 22 + 补录 22 = **44 条**；按 2.12 折算 93 条，对 Marble 的 61 条，缺口 **-32**。补录前是 **+9**（口径 2.36、22 条）。同一个领域、同一批 Marble 条目，差别全在「活动页里的知识点算不算数」。**从「缺」翻成「更细」。**
+- 测量：进图 22 + 补录 25 = **47 条**；按 2.09 折算 98 条，对 Marble 的 61 条，缺口 **-37**。补录前是 **+9**（口径 2.36、22 条）。同一个领域、同一批 Marble 条目，差别全在「活动页里的知识点算不算数」。**从「缺」翻成「更细」。**
 
 补录了什么（按单元）：
 
@@ -125,18 +124,22 @@ Counting & Cardinality 判成「只有它有」是口径造成的：我们的数
   - 会算经过的天数（保质期到哪天、假期有多少天）　`p79`
   - 知道 1 日 = 24 时（地球自转一圈），会用 24 时计时法记时间　`p81`
   - 会把普通计时法和 24 时计时法互相改写，并算出营业了多长时间　`p81`
+- **长方体和正方体**（math-g5b-u3，3 条）：
+  - 认识容积：容器所能容纳物体的体积叫容积，计量液体的体积常用升（L）和毫升（mL）　`p38`
+  - 知道 1 L = 1 dm³、1 mL = 1 cm³、1 L = 1000 mL　`p38`
+  - 会用量筒、烧杯量液体的体积，会估计常见容器的容量（一纸杯约有多少毫升）　`p38`
 
 这次没补的：
 
 - 位置与路线（用方向和距离描述路线）（math-g4a-u8）——「寻找宝藏」属 Geometry，不影响测量这块的定稿，留到第二层一起看。
 
-**结论**：测量那一行补录前写「缺 9」，补录后写「更细 32」。同一个领域、同一份数据，差别全在「活动页里的知识点算不算数」。**第一层到这里定稿：测量不再是待办项。**
+**结论**：测量那一行补录前写「缺 9」，补录后写「更细 37」。同一个领域、同一份数据，差别全在「活动页里的知识点算不算数」。**第一层到这里定稿：测量不再是待办项。**
 
 ## 4. 口径敏感项：四处会翻结论的选择
 
 1. **小数归 Fractions**（本表最大的一个选择）。Marble 把小数并进分数家族（decimal 命中 Fractions 14 条）。本表按它的切法算，Fractions 是 59 vs 34（它 / 我），判「我略细」。**若按教材口径让小数独立成一线，Fractions 立刻变成 59 vs 19，判「它细得多」——同一个领域，结论 180 度反转。**
 2. **运算与数量关系归 Mathematical Thinking（数学思维）**。教材这一列讲的是运算规则，Marble 把 order of operations、结合律交换律放进数学思维。若判它不属于这个 domain，数学思维会变成 48 vs 0——「只有它有」。
-3. **活动页补不补**。见第 3 节。补录前测量「缺 9」，补录后「更细 32」，同时整体换算率从 2.36 降到 2.12（分母多了 22 条），其余各行也跟着小幅移动。
+3. **活动页补不补**。见第 3 节。补录前测量「缺 9」，补录后「更细 37」，同时整体换算率从 2.36 降到 2.09（分母多了 25 条），其余各行也跟着小幅移动。
 4. **补录的粒度**。本表按「一个板块一条」（22 条）。若按 Marble 的 micro-topic 拆，时间一块就能拆出二三十条，测量会一路「更细」到失真；反过来若只补到单元级（4 条），测量仍会显示「缺」。**22 条是照着课时目标定的。**
 
 ## 5. 结构差异（数字之外，两条）
