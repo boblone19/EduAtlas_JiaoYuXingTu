@@ -213,6 +213,47 @@ longest = max(themes, key=lambda t: t["n"])
 derived_n = sum(1 for p in points if p["dv"])
 base_n = sum(1 for p in points if p.get("base"))
 
+# 字数核对：单元目标里的「认识 N / 会写 M」相加，与附录自报的「本册要求…」对一下。
+# 差出来的部分在语文园地和识字表里（那些不是单元目标），所以图上点只代表「这一单元要多少」。
+_audit = []
+_tot_r = _tot_w = 0
+for bid, lab in LOW_BOOKS:
+    _ur = _uw = 0
+    _stated = []
+    for u in _idx_cache[bid]["units"]:
+        for g in (u.get("goals") or []):
+            _t = g["text"]
+            if "本册" in _t:
+                _stated.append(_t)
+                continue
+            for m in READ_RE.finditer(_t):
+                _ur += int(m.group(1))
+            for m in WRITE_RE.finditer(_t):
+                _uw += int(m.group(1))
+    _tot_r += _ur
+    _tot_w += _uw
+    _audit.append({"book": lab, "r": _ur, "w": _uw, "stated": _stated})
+
+_a1 = next(a for a in _audit if a["book"] == "1上")
+_sr = _sw = None
+for _t in _a1["stated"]:
+    _m = re.search(r"认识\s*(\d+)", _t)
+    if _m:
+        _sr = int(_m.group(1))
+    _m = re.search(r"会写\s*(\d+)", _t)
+    if _m:
+        _sw = int(_m.group(1))
+
+if _sr and _sw:
+    char_note = (
+        "<b>字数口径</b>：把每册单元目标里的「认识 N / 会写 M」相加，四册共 <b>%d / %d</b> 字。"
+        "但 1上 附录自报「本册要求认识 %d 个字、会写 %d 个字」，逐单元只加到 <b>%d / %d</b>——"
+        "差的 %d / %d 在语文园地（识字加油站、字词句运用）和识字表里，那些没有列成单元目标。"
+        "所以图上每个点只说「这一单元要求多少」，要全册总量得看识字表。"
+        % (_tot_r, _tot_w, _sr, _sw, _a1["r"], _a1["w"], _sr - _a1["r"], _sw - _a1["w"]))
+else:
+    char_note = ""
+
 payload = {
     "W": round(W), "H": H,
     "padTop": PAD_TOP, "padBottom": PAD_BOTTOM, "padLeft": PAD_LEFT, "padRight": PAD_RIGHT,
@@ -233,6 +274,7 @@ html = tpl.replace("{{TOKENS}}", tokens).replace(
 # 第二块只留四条读数，数字仍由 chn_buckets.py 的 assert 守着
 html = html.replace("/*__SK__*/null",
                     json.dumps(build_buckets(), ensure_ascii=False))
+html = html.replace("{{CHAR_NOTE}}", char_note)
 # 22 列比原来宽 470px，等比缩会把这 13px 的层标签缩到 8px；固定一个接近 1:1 的宽度，让容器去滚
 html = html.replace('viewBox="0 0 1700 700"',
                     'style="width:%dpx" viewBox="0 0 %d %d"' % (int(W * 0.75), payload["W"], H))
