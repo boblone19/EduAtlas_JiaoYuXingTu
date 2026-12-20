@@ -15,10 +15,11 @@
 | 数的表示与位值 | 47 | 43 | 33 | 7 | 7 | 85% | 70% | 93% |
 | 数据与统计 | 44 | 40 | 10 | 11 | 23 | 48% | 23% | 52% |
 | 加减 | 43 | 43 | 30 | 10 | 3 | 93% | 70% | 93% |
+| 代数 | 31 | 20 | 6 | 8 | 17 | 45% | 19% | 55% |
 
 「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看：Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。
 
-待判 3 个域：代数 31 条、比与比例 18 条、概率 14 条。
+待判 2 个域：比与比例 18 条、概率 14 条。
 
 这里的条数是**该域全部条目**（含 11–13 岁段），所以比第一层「小学段」的数字大；多出来的是初中段条目，判定时同样一条不切——切了就等于预设「我们不需要」。
 
@@ -417,4 +418,52 @@
 - **Numbers up to 10 into pairs**（形有）→ **Number bonds to 9**（有）
 - **Representing Addition and Subtraction**（形有）→ **Addition and subtraction word problems**（有）
 - **What the equals sign means**（形有）→ **Unknown in Addition & Subtraction**（有）
+
+---
+
+## 代数：31 条，教材讲了 45%，概念化 19%
+
+三态：**有** 6 / **形有** 8 / **无** 17。教材覆盖度 =（有+形有）/ 31 = 45%；概念化率 = 有 / 31 = 19%。
+
+只看小学段（年龄上界 ≤13）的 20 条：有 6 / 形有 5 / 无 9，覆盖 **55%**、概念化 **30%**；另外 11 条落在 14–15 岁（初中），本就不在小学教材范围。
+
+6 岁前那 1 条单独记：有 0、形有 0、无 1。这批不因为「6 岁才入学」被排除。
+
+### 形有 8 条
+
+- **Describing growing number patterns**（6–9 岁）  6下 p81「用小棒摆六边形：6、6+5、6+5+5……」就是在描述等差递增并说规则，但概念层没有「等差模式」这条（g5a-u5-g3 只写「能从图形排列里找出规律」）
+- **Coordinates in All Four Quadrants**（10–13 岁）  5上「确定位置」用数对（第一象限）表示座位，6上 u1 用方向和距离；四象限（含负坐标）是初中
+- **Nth-Term Rules**（11–14 岁）  6下 p81 第 4 题「摆 n 个六边形需要几根小棒」就是第 n 项表达（6+5(n−1)），但教材不给「公差、零项、第 n 项」这套工具，概念层也没有
+- **Generating Sequences**（11–14 岁）  同上一处：6下 p81 有「按这个规律摆 150 个需要几根」，但「项到项的规则 vs 位置到项的规则」不教
+- **Algebraic Notation**（11–13 岁）  5上 u5 与 6下 p80「数与字母、字母与字母相乘，书写时应注意什么」在讲省略乘号，但 a²、a/b、系数、括号这一整套记号没成概念
+- **Solving Linear Equations**（11–14 岁）  2024 版取消了 5上「简易方程」单元（5上 全册无「方程」二字）。方程的定义与解法整体挪到 6下 总复习 p80–81：p80 给定义与「等式的性质」，p81 有解方程练习（x−0.25、4+0.7x=102、x+2/5x=42）。教材有形，概念层一条没有
+- **Collecting Like Terms**（11–13 岁）  6下 p81「x + 2/5x = 42」需要先合并，但「合并同类项」不教术语、不成方法
+- **Expressions & Equations Vocabulary**（11–13 岁）  6下 p80 明问「方程与等式有什么区别和联系」「你能举例说明等式的性质吗」——这正是这条的内容，但概念层「式与方程」主题在数学里一条都没抽到
+
+### 无 17 条
+
+- **Finding the repeating unit**（4–7 岁）识别重复单元（ABAB 里的 AB）。2024 版 1–2 年级没有「找规律」单元（旧版 1下 有，已删），全册也没有重复模式的专门教学
+- **Following number algorithms**（8–11 岁）流程图式的算法（含判断分支）人教版不教。5下 u10「找次品」有策略，但不是流程图
+- **Number Pattern Relationships**（10–12 岁）两个模式对应项、组成有序数对画图，小学不教
+- **Equations with Two Unknowns**（10–11 岁）两个未知数的方程（a+b=10 找数对）人教版小学不涉及
+- **Systematic Listing**（10–12 岁）系统列举组合（搭配问题）旧版在 3上 数学广角，2024 版删除数学广角后不编
+- **Designing number algorithms**（10–12 岁）设计含分支与循环的算法，人教版不教
+- **Numbers on a number line**（11–14 岁）不等式与数轴上的解集属初中
+- **Expanding Single Brackets**（11–13 岁）代数去括号（3(2x+5)=6x+15）小学不教。分配律只用于数值计算
+- **Modelling with Expressions, Tables & Graphs**（11–13 岁）在文字、式子、表格、图象之间来回转，小学不教（6上 有正比例图象，但那是比例，不是代数建模）
+- **Linear Function Graphs**（12–14 岁）一次函数 y=mx+c 与图象，初中内容
+- **Plotting Linear Graphs**（12–14 岁）列表描点画一次函数图象，初中内容
+- **Simple formulae**（12–14 岁）公式变形换主元（由 V=Sh 求 h 以外的主元），小学不教
+- **Factorising Expressions**（12–13 岁）提公因式分解，初中内容
+- **Real-Life & Distance-Time Graphs**（13–14 岁）路程—时间图、变化率图，初中内容。5下 折线统计图只做「看趋势」
+- **Quadratic Graphs**（13–14 岁）二次函数图象，初中高段
+- **Simultaneous Equations**（13–14 岁）二元一次方程组，初中内容
+- **Expanding Double Brackets**（13–14 岁）两个二项式相乘，初中内容
+
+### 前置断层
+
+两端都落在本域的硬前置边 27 条：真断层 0、半断层 2。
+
+- **Algebraic Notation**（形有）→ **Substituting into Formulae**（有）
+- **Describing growing number patterns**（形有）→ **Linear number sequences**（有）
 
