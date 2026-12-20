@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marble 测量 × 我方：概念覆盖</title>
+<title>Marble × 我方：概念覆盖</title>
 <style>
 /* 全站视觉底子 —— 三科共用一份，只在这里定义。
  *
@@ -94,46 +94,48 @@ button { font-family: inherit; }
   body{background:var(--paper)}
   .wrap{max-width:1080px;margin:0 auto;padding:34px 20px 70px}
   .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
-  h1{margin:0 0 12px;font-size:29px;line-height:1.32;letter-spacing:-.01em}
+  h1{margin:0 0 12px;font-size:28px;line-height:1.34;letter-spacing:-.01em}
   .lede{margin:0 0 18px;max-width:66ch;font-size:15px;color:#57534c}
   .lede b{color:#3f3b35}
-  .rule{margin:0 0 24px;padding-left:13px;border-left:2px solid var(--brand);
+  .rule{margin:0 0 22px;padding-left:13px;border-left:2px solid var(--brand);
         font-size:13px;line-height:1.85;color:#6d675b;max-width:68ch}
   .rule b{color:#3f3b35;font-weight:600}
-  .kpi{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px;padding:0;list-style:none}
-  .kpi li{padding:7px 13px;border:1px solid var(--brand-line);border-radius:999px;
-          background:var(--card);font-size:13px;color:#3f3b35}
-  .kpi b{font-weight:650;color:#1e63b0}
-  .bar{display:flex;height:22px;margin:0 0 6px;border-radius:4px;overflow:hidden}
+  h2{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
+  h3{font-size:15px;margin:28px 0 6px}
+  h2 .n,h3 .n{color:#8a8275;font-weight:400;font-size:12.5px;margin-left:8px}
+  .sub{margin:0 0 10px;font-size:13px;color:#6d675b;max-width:72ch}
+  .bar{display:flex;height:20px;margin:10px 0 6px;border-radius:4px;overflow:hidden}
   .bar .seg{display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
-  .bar .seg b{font-weight:600}
-  .bar .has{background:#1e63b0}
-  .bar .form{background:#d08a2c}
-  .bar .none{background:#c9c0b2;color:#4a453d}
-  .scale{display:flex;justify-content:space-between;font-size:11.5px;color:#8a8275;margin:0 0 30px}
-  h2{font-size:17px;margin:34px 0 8px;letter-spacing:-.01em}
-  h2 .n{color:#8a8275;font-weight:400;font-size:14px;margin-left:6px}
-  .sub{margin:0 0 12px;font-size:13px;color:#6d675b;max-width:72ch}
-  table{width:100%;border-collapse:collapse;font-size:12.8px;background:var(--card);
+  .bar .has{background:#1e63b0}.bar .form{background:#d08a2c}.bar .none{background:#c9c0b2;color:#4a453d}
+  .scale{display:flex;justify-content:space-between;font-size:11.5px;color:#8a8275;margin:0 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:12.6px;background:var(--card);
         border:1px solid var(--line);border-radius:6px;overflow:hidden}
-  th{text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.04em;color:#8a8275;
+  th{text-align:left;font-weight:600;font-size:11.3px;letter-spacing:.04em;color:#8a8275;
      padding:8px 10px;border-bottom:1px solid var(--line);background:#fdf8f0}
-  td{padding:9px 10px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:top;line-height:1.6}
+  td{padding:8px 10px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:top;line-height:1.6}
   tr:last-child td{border-bottom:none}
-  td.nm{width:30%;font-weight:600;color:#2e2a26}
-  td.nm .age{display:block;font-weight:400;font-size:11.5px;color:#8a8275;margin-top:2px}
-  td.ours{width:26%;color:#154a86}
+  td.nm{width:31%;font-weight:600;color:#2e2a26}
+  td.nm .age{display:block;font-weight:400;font-size:11.3px;color:#8a8275;margin-top:2px}
+  td.ours{width:25%;color:#154a86}
   td.why{color:#5f5a51}
+  td.ct{text-align:right;font-variant-numeric:tabular-nums;color:#57534c}
   tr.s-form td.nm{box-shadow:inset 3px 0 0 #d08a2c}
   tr.s-none td.nm{box-shadow:inset 3px 0 0 #c9c0b2}
   tr.s-has td.nm{box-shadow:inset 3px 0 0 #1e63b0}
-  .breaks{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.9;color:#5f5a51}
+  tr.todo td{color:#a39b8c;background:#fdfaf4}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 0;padding:0 0 0;border-bottom:1px solid var(--line)}
+  .tab{appearance:none;border:none;background:none;cursor:pointer;padding:9px 13px;font:inherit;
+       font-size:13.5px;color:#7a7364;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab span{margin-left:7px;font-size:11.5px;color:#a39b8c;font-variant-numeric:tabular-nums}
+  .tab.on{color:#1e63b0;border-bottom-color:#1e63b0;font-weight:600}
+  .dom{padding-top:6px}
+  .breaks{margin:0 0 10px;padding-left:18px;font-size:12.8px;line-height:1.9;color:#5f5a51}
   .breaks b{color:#8a4d12}
-  .card{margin:0 0 30px;padding:16px 18px 8px;border:1px solid var(--line);border-radius:var(--radius-sm);
+  .card{margin:0 0 26px;padding:15px 18px 6px;border:1px solid var(--line);border-radius:var(--radius-sm);
         background:var(--card)}
-  .card p{margin:0 0 8px;font-size:13px;line-height:1.8;color:#5f5a51}
-  .card .k{font-size:12px;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
-  footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);
+  .card p{margin:0 0 8px;font-size:12.8px;line-height:1.8;color:#5f5a51}
+  .card .k{font-size:11.8px;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
          font-size:12px;line-height:1.8;color:#8a8275}
   footer a{color:var(--brand)}
 </style>
@@ -141,27 +143,25 @@ button { font-family: inherit; }
 <body class="subj-math">
 <div class="wrap">
   <p class="kicker">对照 · 小学数学 × Marble taxonomy · 第二层</p>
-  <h1>Marble 的测量 67 条，教材讲了 84%，我们把它变成概念的只有 58%</h1>
-  <p class="lede">这一层不看年龄——年龄只说明「什么时候教」，概念才说明「教没教」。
-  基准是 Marble 在这个领域里的<b>全部 67 条</b>，一条不切；然后逐条问我方：有没有？</p>
+  <h1>以 Marble 的概念为基准，不按年龄：测量 67 条成概念 58%、分数 · 小数 · 百分数 59 条成概念 86%</h1>
+  <p class="lede">年龄只说明「什么时候教」，概念才说明「教没教」。基准是 Marble 每个领域里的
+  <b>全部条目</b>，一条不切；然后逐条问我方：有没有？</p>
   <p class="rule">判定只有三种，中间态最重要：<b>有</b>＝我方有对应概念（可一条对多条）；
-  <b>形有</b>＝教材里有这个内容，但概念层是空的（活动页、开篇、单元目标里）——
+  <b>形有</b>＝教材里有这个内容，但概念层是空的（活动页、开篇、练习里）——
   <b>这是我们自己的洞，不是教材的</b>；<b>无</b>＝教材不编或不教。</p>
-  <ul class="kpi">
-    <li>基准 <b>67</b> 条</li>
-    <li>有 <b>39</b></li>
-    <li>形有 <b>17</b></li>
-    <li>无 <b>11</b></li>
-    <li>教材覆盖度 <b>84%</b></li>
-    <li>概念化率 <b>58%</b></li>
-  </ul>
-  <div class="bar"><span class="seg has" style="width:58.21%"><b>39</b></span><span class="seg form" style="width:25.37%"><b>17</b></span><span class="seg none" style="width:16.42%"><b>11</b></span></div>
-  <div class="scale"><span>0</span><span>有 39 · 形有 17 · 无 11</span><span>67</span></div>
 
-  <h2>形有<span class="n">17 条 · 教材有、概念层空</span></h2>
-  <p class="sub">这些是最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-  <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead>
-  <tbody><tr class="s-form"><td class="nm">Measurable Attributes of Objects<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">「长度、质量、容量都是可测量的属性」这层元认识，教材不单列，靠单元标题隐含</td></tr>
+  <h2>12 个领域走到哪<span class="n">已判 2 个 · 待判 10 个</span></h2>
+  <table><thead><tr><th>领域</th><th class="ct">基准条数</th><th>状态</th><th class="ct">教材覆盖</th><th class="ct">概念化</th></tr></thead>
+  <tbody><tr><td>测量</td><td class="ct">67</td><td>已判</td><td class="ct">84%</td><td class="ct">58%</td></tr><tr><td>分数 · 小数 · 百分数</td><td class="ct">59</td><td>已判</td><td class="ct">97%</td><td class="ct">86%</td></tr><tr class="todo"><td>几何</td><td class="ct">74</td><td>待判</td><td class="ct">—</td><td class="ct">—</td></tr><tr class="todo"><td>数学思维</td><td class="ct">50</td><td>待判</td><td class="ct">—</td><td class="ct">—</td></tr><tr class="todo"><td>乘除</td><td class="ct">49</td><td>待判</td><td class="ct">—</td><td class="ct">—</td></tr><tr class="todo"><td>数的表示与位值</td><td class="ct">47</td><td>待判</td><td class="ct">—</td><td class="ct">—</td></tr><tr class="todo"><td>数据与统计</td><td class="ct">44</td><td>待判</td><td class="ct">—</td><td class="ct">—</td></tr><tr class="todo"><td>加减</td><td class="ct">43</td><td>待判</td><td class="ct">—</td><td class="ct">—</td></tr><tr class="todo"><td>代数</td><td class="ct">31</td><td>待判</td><td class="ct">—</td><td class="ct">—</td></tr><tr class="todo"><td>比与比例</td><td class="ct">18</td><td>待判</td><td class="ct">—</td><td class="ct">—</td></tr><tr class="todo"><td>数数与基数</td><td class="ct">18</td><td>待判</td><td class="ct">—</td><td class="ct">—</td></tr><tr class="todo"><td>概率</td><td class="ct">14</td><td>待判</td><td class="ct">—</td><td class="ct">—</td></tr></tbody></table>
+
+  <nav class="tabs"><button class="tab on" data-t="d-Measurement">测量<span>67</span></button><button class="tab" data-t="d-Fractions">分数 · 小数 · 百分数<span>59</span></button></nav>
+<section id="d-Measurement" class="dom">
+<h2>测量<span class="n">67 条 · 教材覆盖 84% · 概念化 58%</span></h2>
+<div class="bar"><span class="seg has" style="width:58.21%"><b>39</b></span><span class="seg form" style="width:25.37%"><b>17</b></span><span class="seg none" style="width:16.42%"><b>11</b></span></div>
+<div class="scale"><span>0</span><span>有 39 · 形有 17 · 无 11</span><span>67</span></div>
+<h3>形有<span class="n">17 条 · 教材有、概念层空</span></h3>
+<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Measurable Attributes of Objects<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">「长度、质量、容量都是可测量的属性」这层元认识，教材不单列，靠单元标题隐含</td></tr>
 <tr class="s-form"><td class="nm">Comparing Lengths &amp; Heights<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">1上 p5 开篇游戏只出现「我最高」一句，未成教学点，不足以补录成概念；我方最早的长度概念是 2上 认识厘米</td></tr>
 <tr class="s-form"><td class="nm">Choosing measurement units<span class="age">6–8 岁</span></td><td class="ours">g3a「建立 1 克、1 千克、1 …」</td><td class="why">只有质量「选合适单位」成了概念；长度与容量的选单位没单列</td></tr>
 <tr class="s-form"><td class="nm">Measuring length<span class="age">6–8 岁</span></td><td class="ours">g2a「认识长度单位厘米和米」</td><td class="why">「三个物体比长短并排序」教材 1上 有，未成概念</td></tr>
@@ -178,11 +178,9 @@ button { font-family: inherit; }
 <tr class="s-form"><td class="nm">Perimeter of Compound Shapes<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">组合图形只做面积（5上），周长没做</td></tr>
 <tr class="s-form"><td class="nm">Volume as additive<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">体积可加只在排水法里隐含，未单列为概念</td></tr>
 <tr class="s-form"><td class="nm">Solving problems with measurement conversions<span class="age">10–12 岁</span></td><td class="ours">g3a「会进行长度单位之间的换算」</td><td class="why">换算会，但「多步换算+计算」的合成问题没单列</td></tr></tbody></table>
-
-  <h2>无<span class="n">11 条 · 教材不编或不教</span></h2>
-  <p class="sub">要分两类看：<b>该补的缺口</b>（容量比较、周长、点图）和<b>不必补的差异</b>（罗马数字钟面、英制单位、守恒）。</p>
-  <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead>
-  <tbody><tr class="s-none"><td class="nm">Ordering Events in Time<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">按时间顺序排事件，教材不单列；2下 时间单元只做认钟与时长。【学前默认经验】教材假定入学前已有</td></tr>
+<h3>无<span class="n">11 条 · 教材不编或不教</span></h3>
+<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Ordering Events in Time<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">按时间顺序排事件，教材不单列；2下 时间单元只做认钟与时长。【学前默认经验】教材假定入学前已有</td></tr>
 <tr class="s-none"><td class="nm">Comparing Capacity<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">容量的直接比较，教材没有；容量到 5下 才以「容积」出现。【学前默认经验】倒水、装沙这类比较教材假定已有，所以 5下 直接从「容积」讲起</td></tr>
 <tr class="s-none"><td class="nm">Time comparison words<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">快慢、先后这类时间比较词，教材不单列。【学前默认经验】教材假定入学前已有</td></tr>
 <tr class="s-none"><td class="nm">Measuring &amp; Plotting Lengths<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">教材没有测量点图（line plot），测量数据走条形统计图</td></tr>
@@ -193,10 +191,8 @@ button { font-family: inherit; }
 <tr class="s-none"><td class="nm">Measurement Line Plots<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">同 line plot，教材没有</td></tr>
 <tr class="s-none"><td class="nm">Metric &amp; Imperial Conversion<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">英制单位（英寸、英尺、品脱）教材不教，不必补</td></tr>
 <tr class="s-none"><td class="nm">Volume with fraction lengths<span class="age">11–12 岁</span></td><td class="ours">—</td><td class="why">分数边长的体积，教材没有</td></tr></tbody></table>
-
-  <h2>有<span class="n">39 条 · 已经对上的</span></h2>
-  <table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead>
-  <tbody><tr class="s-has"><td class="nm">Measuring mass and weight (age 4+)<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">g3a「认识质量单位克和千克，知道 …」、g3a「会读秤上的刻度（指针指到几就…」</td><td class="why">3上 克与千克 + 读秤；比 Marble 晚 2 年，但概念在</td></tr>
+<h3>有<span class="n">39 条 · 已经对上的</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">Measuring mass and weight (age 4+)<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">g3a「认识质量单位克和千克，知道 …」、g3a「会读秤上的刻度（指针指到几就…」</td><td class="why">3上 克与千克 + 读秤；比 Marble 晚 2 年，但概念在</td></tr>
 <tr class="s-has"><td class="nm">Days, Weeks, Months &amp; Years<span class="age">5–8 岁</span></td><td class="ours">g3b「知道一年有 12 个月，大月…」、g3b「会算经过的天数（保质期到哪天…」</td><td class="why">3下 年月日：12 个月、大小月、经过天数</td></tr>
 <tr class="s-has"><td class="nm">Measuring length and height (age 5+)<span class="age">5–7 岁</span></td><td class="ours">g2a「认识长度单位厘米和米」、g2a「会用尺量出身高、肩宽、腰围、…」</td><td class="why">2上 认识厘米米、量身体；非标准单位走身体尺</td></tr>
 <tr class="s-has"><td class="nm">Capacity and volume<span class="age">5–7 岁</span></td><td class="ours">g5b「认识容积：容器所能容纳物体的…」、g5b「知道 1 L = 1 dm³…」</td><td class="why">5下 p38「容积和容积单位」，按原页补录 2 条（容积定义 + 1L=1dm³ / 1L=1000mL）</td></tr>
@@ -235,26 +231,109 @@ button { font-family: inherit; }
 <tr class="s-has"><td class="nm">Surface area using nets<span class="age">11–13 岁</span></td><td class="ours">g5b「会算长方体、正方体的表面积」</td><td class="why">5下 表面积；3上 有纸盒剪开平铺</td></tr>
 <tr class="s-has"><td class="nm">Area by splitting shapes<span class="age">11–12 岁</span></td><td class="ours">g5a「会用公式算平行四边形、三角形…」、g5a「会用分割、添补的方法算组合图…」</td><td class="why">5上 梯形面积（分割法）+ 组合图形</td></tr>
 <tr class="s-has"><td class="nm">Discounts and GST<span class="age">11–12 岁</span></td><td class="ours">g6a「会算折扣、利息、增长率这类百…」、g6b「会算折扣、成数、税率、利率四…」</td><td class="why">6上/6下 折扣；GST 是澳洲税，不计</td></tr></tbody></table>
-
-  <h2>前置断层<span class="n">教了结论，没教前提</span></h2>
-  <div class="card">
-    <p class="k">Marble 的硬前置边里，两端都落在这个领域的有 60 条</p>
-    <p>这是年龄轴给不了的度量：它不问「谁先教」，只问「缺了哪一环」。
-    不过 Marble 的边是按它自己的教学逻辑画的，一条断层说明「这一环我们没写下来」，
-    不等于「孩子一定不会」——别把它读成硬约束。</p>
-    <p><b>真断层 4 条</b>（终点我有、起点我无）：</p>
-    <ul class="breaks"><li>缺 <b>Comparing Capacity</b> → 却教了 <b>Capacity and volume</b></li><li>缺 <b>Comparing Capacity</b> → 却教了 <b>Estimating capacity</b></li><li>缺 <b>Ordering Events in Time</b> → 却教了 <b>Days, Weeks, Months &amp; Years</b></li><li>缺 <b>Time comparison words</b> → 却教了 <b>Comparing and ordering durations</b></li></ul>
-    <p><b>半断层 5 条</b>（终点我有、起点只是形有，补录后自动消失）：</p>
-    <ul class="breaks"><li><b>Calculating with measurements</b>（形有）→ <b>Reading between scale marks</b>（有）</li><li><b>Choosing measurement units</b>（形有）→ <b>Reading between scale marks</b>（有）</li><li><b>Comparing Lengths &amp; Heights</b>（形有）→ <b>Measuring length and height (age 5+)</b>（有）</li><li><b>Measurable Attributes of Objects</b>（形有）→ <b>Measuring mass and weight (age 4+)</b>（有）</li><li><b>Perimeters of polygons</b>（形有）→ <b>Area and perimeter of rectangles</b>（有）</li></ul>
-  </div>
+<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
+<div class="card"><p class="k">两端都落在本域的硬前置边 60 条</p>
+<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
+<p><b>真断层 4 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>Ordering Events in Time</b> → 却教了 <b>Days, Weeks, Months &amp; Years</b></li><li>缺 <b>Time comparison words</b> → 却教了 <b>Comparing and ordering durations</b></li><li>缺 <b>Comparing Capacity</b> → 却教了 <b>Capacity and volume</b></li><li>缺 <b>Comparing Capacity</b> → 却教了 <b>Estimating capacity</b></li></ul>
+<p><b>半断层 5 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Calculating with measurements</b>（形有）→ <b>Reading between scale marks</b>（有）</li><li><b>Choosing measurement units</b>（形有）→ <b>Reading between scale marks</b>（有）</li><li><b>Measurable Attributes of Objects</b>（形有）→ <b>Measuring mass and weight (age 4+)</b>（有）</li><li><b>Perimeters of polygons</b>（形有）→ <b>Area and perimeter of rectangles</b>（有）</li><li><b>Comparing Lengths &amp; Heights</b>（形有）→ <b>Measuring length and height (age 5+)</b>（有）</li></ul>
+</div></section>
+<section id="d-Fractions" class="dom" hidden>
+<h2>分数 · 小数 · 百分数<span class="n">59 条 · 教材覆盖 97% · 概念化 86%</span></h2>
+<div class="bar"><span class="seg has" style="width:86.44%"><b>51</b></span><span class="seg form" style="width:10.17%"><b>6</b></span><span class="seg none" style="width:3.39%"><b>2</b></span></div>
+<div class="scale"><span>0</span><span>有 51 · 形有 6 · 无 2</span><span>59</span></div>
+<h3>形有<span class="n">6 条 · 教材有、概念层空</span></h3>
+<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Decomposing a shape into more equal shares<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">3上 有平均分成几份，但没有「把 1/4 再分成 1/8」这种再分割的讲法</td></tr>
+<tr class="s-form"><td class="nm">Fractions on a number line<span class="age">7–10 岁</span></td><td class="ours">—</td><td class="why">5下 p48 练习十一「用直线上的点表示各分数」有，但只是练习题，未成概念</td></tr>
+<tr class="s-form"><td class="nm">Equivalent fractions on a number line<span class="age">7–10 岁</span></td><td class="ours">—</td><td class="why">同上；数轴上的等值分数没合起来讲</td></tr>
+<tr class="s-form"><td class="nm">Fractions as sums of unit fractions<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">5下 p46 教了分数单位（2/3 的分数单位是 1/3），但没写「几个单位分数合成的和式」</td></tr>
+<tr class="s-form"><td class="nm">Area with Fractions<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">6上 分数乘法有长方形面积情境，但「分数边长的面积」没单列为概念</td></tr>
+<tr class="s-form"><td class="nm">Multiplication as scaling<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">5上 有「乘数大于 1 / 小于 1，积与原数比」的规律（小数乘法），分数语境没单列</td></tr></tbody></table>
+<h3>无<span class="n">2 条 · 教材不编或不教</span></h3>
+<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Four operations with positive and negative fractions &amp; mixed numbers<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">正负数分数四则，初中内容；小学 6下 只到认识负数与数轴</td></tr>
+<tr class="s-none"><td class="nm">Decimals and fractions (age 11+)<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">11–13 岁段落在初中（有理数）</td></tr></tbody></table>
+<h3>有<span class="n">51 条 · 已经对上的</span></h3>
+<table><thead><tr><th>Marble 的一条</th><th>我方概念</th><th>说明</th></tr></thead><tbody><tr class="s-has"><td class="nm">What Is a Half?<span class="age">5–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">3上 p74「认识几分之一」从「一半」引入；6 岁前只有生活经验，未成概念</td></tr>
+<tr class="s-has"><td class="nm">Finding halves and quarters (age 5+)<span class="age">5–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">3上 折纸找出 1/2、1/4</td></tr>
+<tr class="s-has"><td class="nm">Fractions of amounts<span class="age">6–9 岁</span></td><td class="ours">g3a「会求一个整体的几分之一、几分…」</td><td class="why">3上 p85 求一个整体的几分之一、几分之几</td></tr>
+<tr class="s-has"><td class="nm">Basic Fraction Notation<span class="age">6–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">3上 p75 分数线、分母、分子与读写</td></tr>
+<tr class="s-has"><td class="nm">Partitioning shapes into equal shares<span class="age">6–8 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">3上 折、分图形（平均分）</td></tr>
+<tr class="s-has"><td class="nm">Halves, quarters and eighths<span class="age">6–9 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」</td><td class="why">3上 折出 1/2、1/4、1/8</td></tr>
+<tr class="s-has"><td class="nm">Tenths<span class="age">7–9 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">4下 小数的意义：0.1 就是 1/10</td></tr>
+<tr class="s-has"><td class="nm">Fractions of a whole<span class="age">7–9 岁</span></td><td class="ours">g3a「认识几分之一、几分之几」、g5b「理解分数的意义」</td><td class="why">3上 几分之几 → 5下 单位「1」与分数的意义</td></tr>
+<tr class="s-has"><td class="nm">Simple Fraction Sums<span class="age">7–9 岁</span></td><td class="ours">g3a「会算同分母分数的加、减法」</td><td class="why">3上 p81 同分母分数加减</td></tr>
+<tr class="s-has"><td class="nm">Comparing fractions<span class="age">7–9 岁</span></td><td class="ours">g3a「会比较同分母分数的大小」</td><td class="why">3上 p77 比较同分母分数大小</td></tr>
+<tr class="s-has"><td class="nm">Decimal equivalents of tenths and hundredths<span class="age">8–10 岁</span></td><td class="ours">g4b「理解小数的意义」、g5b「会进行分数和小数的互化」</td><td class="why">4下 十分位百分位 → 5下 分数小数互化</td></tr>
+<tr class="s-has"><td class="nm">Hundredths<span class="age">8–10 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">4下 百分位与两位小数</td></tr>
+<tr class="s-has"><td class="nm">Decimal Notation<span class="age">8–10 岁</span></td><td class="ours">g3b「认识小数」、g4b「理解小数的意义」</td><td class="why">3下 认识小数 → 4下 小数的意义</td></tr>
+<tr class="s-has"><td class="nm">Comparing decimals with matching precision (up to two places)<span class="age">8–11 岁</span></td><td class="ours">g3b「会比较小数的大小」</td><td class="why">3下 p90 比较小数大小</td></tr>
+<tr class="s-has"><td class="nm">Dividing by 10 and 100<span class="age">8–10 岁</span></td><td class="ours">g4b「知道小数点移动怎样引起小数大…」</td><td class="why">4下 小数点移动引起大小变化</td></tr>
+<tr class="s-has"><td class="nm">Fraction-Decimal Equivalents<span class="age">8–10 岁</span></td><td class="ours">g5b「会进行分数和小数的互化」</td><td class="why">5下 p77 分数和小数的互化</td></tr>
+<tr class="s-has"><td class="nm">Adding Fractions (Same Denominator)<span class="age">8–10 岁</span></td><td class="ours">g3a「会算同分母分数的加、减法」、g5b「会算同分母分数的加、减法」</td><td class="why">3上 同分母加法 → 5下 同分母加减</td></tr>
+<tr class="s-has"><td class="nm">Fractions of a whole (age 8+)<span class="age">8–11 岁</span></td><td class="ours">g5b「理解分数的意义」</td><td class="why">5下 分数的意义（单位「1」）</td></tr>
+<tr class="s-has"><td class="nm">Comparing fractions (age 8+)<span class="age">8–10 岁</span></td><td class="ours">g3a「会比较同分母分数的大小」、g5b「会约分、通分」</td><td class="why">同分母比 → 通分后比</td></tr>
+<tr class="s-has"><td class="nm">Decimals and fractions<span class="age">8–9 岁</span></td><td class="ours">g3b「认识小数」、g4b「理解小数的意义」</td><td class="why">小数与十分之几、百分之几对应</td></tr>
+<tr class="s-has"><td class="nm">Rounding tenths to whole numbers<span class="age">8–10 岁</span></td><td class="ours">g4b「会用四舍五入求小数的近似数」</td><td class="why">4下 四舍五入求小数近似数</td></tr>
+<tr class="s-has"><td class="nm">Fractions of amounts (harder)<span class="age">8–10 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」</td><td class="why">6上 求一个数的几分之几是多少</td></tr>
+<tr class="s-has"><td class="nm">Equivalent fractions (age 9+)<span class="age">9–11 岁</span></td><td class="ours">g5b「理解分数的基本性质」、g5b「会约分、通分」</td><td class="why">5下 分数的基本性质、约分通分</td></tr>
+<tr class="s-has"><td class="nm">Converting tenths to hundredths<span class="age">9–12 岁</span></td><td class="ours">g5b「会约分、通分」、g5b「会进行分数和小数的互化」</td><td class="why">通分到百分位、互化</td></tr>
+<tr class="s-has"><td class="nm">Thousandths and their decimal equivalents<span class="age">9–11 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">4下 千分位与三位小数</td></tr>
+<tr class="s-has"><td class="nm">Comparing Decimals<span class="age">9–11 岁</span></td><td class="ours">g3b「会比较小数的大小」</td><td class="why">比较小数大小</td></tr>
+<tr class="s-has"><td class="nm">Multiplying fractions<span class="age">9–12 岁</span></td><td class="ours">g6a「会算分数乘整数、分数乘分数」</td><td class="why">6上 分数乘整数、分数乘分数</td></tr>
+<tr class="s-has"><td class="nm">Percentage and decimal equivalents<span class="age">9–11 岁</span></td><td class="ours">g6a「理解百分数的意义」</td><td class="why">6上 百分数与小数互化</td></tr>
+<tr class="s-has"><td class="nm">Understanding Percentages<span class="age">9–11 岁</span></td><td class="ours">g6a「理解百分数的意义」</td><td class="why">6上 p82 百分数的意义</td></tr>
+<tr class="s-has"><td class="nm">Adding fractions (different denominators)<span class="age">9–11 岁</span></td><td class="ours">g5b「会算异分母分数的加、减法」</td><td class="why">5下 p93 异分母分数加减</td></tr>
+<tr class="s-has"><td class="nm">Fraction Addition Concepts<span class="age">9–11 岁</span></td><td class="ours">g5b「会算同分母分数的加、减法」、g5b「会算异分母分数的加、减法」</td><td class="why">5下 同分母、异分母加减（先通分再加）</td></tr>
+<tr class="s-has"><td class="nm">Mixed numbers and improper fractions<span class="age">9–11 岁</span></td><td class="ours">g5b「认识真分数和假分数」</td><td class="why">5下 p53 真分数、假分数、带分数</td></tr>
+<tr class="s-has"><td class="nm">Comparing fractions (age 9+)<span class="age">9–12 岁</span></td><td class="ours">g5b「会约分、通分」</td><td class="why">通分后比较</td></tr>
+<tr class="s-has"><td class="nm">Decimals to three places<span class="age">9–12 岁</span></td><td class="ours">g4b「理解小数的意义」</td><td class="why">4下 三位小数</td></tr>
+<tr class="s-has"><td class="nm">Rounding hundredths to whole numbers or tenths<span class="age">9–11 岁</span></td><td class="ours">g4b「会用四舍五入求小数的近似数」</td><td class="why">4下 四舍五入</td></tr>
+<tr class="s-has"><td class="nm">Adding and subtracting mixed numbers<span class="age">9–11 岁</span></td><td class="ours">g5b「会算同分母分数的加、减法」、g5b「会算异分母分数的加、减法」</td><td class="why">5下 分数加减含带分数</td></tr>
+<tr class="s-has"><td class="nm">Addition and subtraction word problems<span class="age">9–11 岁</span></td><td class="ours">g5b「会解决「喝果汁」这类分数实际…」</td><td class="why">5下 p99「喝果汁」这类分数实际问题</td></tr>
+<tr class="s-has"><td class="nm">Fractions of a whole (age 9+)<span class="age">9–12 岁</span></td><td class="ours">g5b「理解分数的意义」</td><td class="why">5下 分数的意义</td></tr>
+<tr class="s-has"><td class="nm">Advanced Fraction Terminology<span class="age">9–11 岁</span></td><td class="ours">g5b「认识真分数和假分数」、g5b「会约分、通分」</td><td class="why">真分数、假分数、带分数、最简分数</td></tr>
+<tr class="s-has"><td class="nm">Decimals and fractions (age 10+)<span class="age">10–13 岁</span></td><td class="ours">g5b「会进行分数和小数的互化」</td><td class="why">5下 分数小数互化</td></tr>
+<tr class="s-has"><td class="nm">Simplifying Fractions<span class="age">10–13 岁</span></td><td class="ours">g5b「会约分、通分」</td><td class="why">5下 p60 约分</td></tr>
+<tr class="s-has"><td class="nm">Fractions of a whole (age 10+)<span class="age">10–12 岁</span></td><td class="ours">g5b「理解分数的意义」</td><td class="why">5下 分数的意义</td></tr>
+<tr class="s-has"><td class="nm">Real-world fraction multiplication<span class="age">10–12 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」</td><td class="why">6上 求一个数的几分之几（实际问题）</td></tr>
+<tr class="s-has"><td class="nm">Dividing fractions (unit fractions)<span class="age">10–13 岁</span></td><td class="ours">g6a「会算分数除法」</td><td class="why">6上 分数除法</td></tr>
+<tr class="s-has"><td class="nm">Multiplying fractions (age 10+)<span class="age">10–13 岁</span></td><td class="ours">g6a「会算分数乘整数、分数乘分数」</td><td class="why">6上 分数乘法</td></tr>
+<tr class="s-has"><td class="nm">Dividing unit fractions and whole numbers<span class="age">10–11 岁</span></td><td class="ours">g6a「会算分数除法」</td><td class="why">6上 分数除以整数</td></tr>
+<tr class="s-has"><td class="nm">Adding Fractions (Unlike Denominators)<span class="age">10–13 岁</span></td><td class="ours">g5b「会算异分母分数的加、减法」</td><td class="why">5下 异分母分数加减</td></tr>
+<tr class="s-has"><td class="nm">Dividing by Fractions<span class="age">10–12 岁</span></td><td class="ours">g6a「会算分数除法」、g6a「认识倒数」</td><td class="why">6上 p32-33 倒数与除以分数</td></tr>
+<tr class="s-has"><td class="nm">Fraction Word Problems<span class="age">10–13 岁</span></td><td class="ours">g6a「会用「求一个数的几分之几是多…」、g6a「会解决「已知一个数的几分之几…」</td><td class="why">6上 分数乘除实际问题</td></tr>
+<tr class="s-has"><td class="nm">Multiplying fractions (age 11+)<span class="age">11–12 岁</span></td><td class="ours">g6a「会算分数乘整数、分数乘分数」</td><td class="why">6上 分数乘法</td></tr>
+<tr class="s-has"><td class="nm">Dividing fractions<span class="age">11–13 岁</span></td><td class="ours">g6a「会算分数除法」</td><td class="why">6上 分数除法</td></tr></tbody></table>
+<h3>前置断层<span class="n">教了结论，没教前提</span></h3>
+<div class="card"><p class="k">两端都落在本域的硬前置边 80 条</p>
+<p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
+<p><b>真断层 0 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>（无）</li></ul>
+<p><b>半断层 5 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Fractions as sums of unit fractions</b>（形有）→ <b>Mixed numbers and improper fractions</b>（有）</li><li><b>Fractions as sums of unit fractions</b>（形有）→ <b>Multiplying fractions</b>（有）</li><li><b>Fractions as sums of unit fractions</b>（形有）→ <b>Fraction Addition Concepts</b>（有）</li><li><b>Equivalent fractions on a number line</b>（形有）→ <b>Equivalent fractions (age 9+)</b>（有）</li><li><b>Fractions on a number line</b>（形有）→ <b>Simple Fraction Sums</b>（有）</li></ul>
+</div></section>
 
   <footer>
-    基准：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1
-    Mathematics × Measurement 全部 67 条（含 6 岁前的 6 条）。
-    判定表 <code>data/derived/marble_coverage.json</code>（唯一权威源，逐条可核），
-    生成脚本 <code>scripts/build_marble_coverage.py</code>。
-    这是第二层的<b>试点：只有测量一个领域</b>，另外 11 个领域按同一口径待判。
+    基准：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1，
+    Mathematics 各 domain 全部条目（含 6 岁前）。判定表 <code>data/derived/marble_coverage.json</code>
+    （唯一权威源，逐条可核），生成脚本 <code>scripts/build_marble_coverage.py</code>。
+    另有 10 个领域待判，全判完才谈「我方完整度是多少」。
   </footer>
 </div>
+<script>
+document.querySelectorAll('.tab').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
+    document.querySelectorAll('.dom').forEach(function (s) { s.hidden = true; });
+    b.classList.add('on');
+    document.getElementById(b.dataset.t).hidden = false;
+  });
+});
+(function () {
+  var h = location.hash.slice(1);
+  if (!h) return;
+  document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x.dataset.t === h); });
+  document.querySelectorAll('.dom').forEach(function (s) { s.hidden = (s.id !== h); });
+})();
+</script>
 </body>
 </html>

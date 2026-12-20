@@ -1,29 +1,27 @@
-# Marble 测量 67 条 × 我方：概念覆盖（第二层试点）
+# Marble 数学 × 我方：概念覆盖（第二层，逐域）
 
-> 基准面：Marble `data/topics.json` 里 Mathematics × Measurement 的**全部 67 条**，不按年龄切。判定表 `data/derived/marble_coverage.json`（唯一权威源，脚本只读不算）；生成脚本 `scripts/build_marble_coverage.py`。
+> 基准面：Marble `data/topics.json` 里 Mathematics 某 domain 的**全部条目**，不按年龄切。判定表 `data/derived/marble_coverage.json`（唯一权威源，脚本只读不算）；生成脚本 `scripts/build_marble_coverage.py`。
 
-## 结论（一句话）
+## 总览
 
-教材讲到 56 条（39 有 + 17 形有），占 **84%**；真正被抽成概念的只有 39 条，**概念化率 58%**。缺口主要不是教材没教，而是 **17 条「形有」**——教材有内容、我们的概念层是空的。
+| 域 | 基准条数 | 有 | 形有 | 无 | 教材覆盖度 | 概念化率 |
+|---|---:|---:|---:|---:|---:|---:|
+| 测量 | 67 | 39 | 17 | 11 | 84% | 58% |
+| 分数 · 小数 · 百分数 | 59 | 51 | 6 | 2 | 97% | 86% |
 
-## 1. 三态口径
+待判 10 个域：几何 74 条、数学思维 50 条、乘除 49 条、数的表示与位值 47 条、数据与统计 44 条、加减 43 条、代数 31 条、比与比例 18 条、数数与基数 18 条、概率 14 条。
 
-| 态 | 含义 | 谁的问题 | 本域 |
-|---|---|---|---:|
-| **有** | 我方有对应概念（可 1:N，一条 Marble 对我方多条） | — | 39 |
-| **形有** | 教材里有这个内容，但概念层是空的（活动页、开篇、单元目标里） | **我们自己的抽取缺口** | 17 |
-| **无** | 教材不编，或不教 | 教材缺口（要判该不该有） | 11 |
+这里的条数是**该域全部条目**（含 11–13 岁段），所以比第一层「小学段」的数字大；多出来的是初中段条目，判定时同样一条不切——切了就等于预设「我们不需要」。
 
-- **教材覆盖度** = （有 + 形有）/ 67 = **84%**
-- **概念化率** = 有 / 67 = **58%** ← 我们自己把教材内容变成概念的比例
+---
 
-两个数必须分开看：只报前者会掩盖我们的空洞，只报后者会抹掉教材的真实缺口。
+## 测量：67 条，教材讲了 84%，概念化 58%
 
-6 岁前（ageRangeStart ≤ 4）那 6 条单独记：有 1、形有 2、无 3。这批不因为「中国 6 岁才入学」被排除在外——年龄不是完整性维度。
+三态：**有** 39 / **形有** 17 / **无** 11。教材覆盖度 =（有+形有）/ 67 = 84%；概念化率 = 有 / 67 = 58%。
 
-## 2. 形有：17 条，我们自己漏掉的
+6 岁前那 6 条单独记：有 1、形有 2、无 3。这批不因为「6 岁才入学」被排除。
 
-这些是本轮最该动手的：教材里明明有，抽取时没成概念。按「能不能马上补」排序：
+### 形有 17 条
 
 - **Measurable Attributes of Objects**（4–7 岁）  「长度、质量、容量都是可测量的属性」这层元认识，教材不单列，靠单元标题隐含
 - **Comparing Lengths & Heights**（4–6 岁）  1上 p5 开篇游戏只出现「我最高」一句，未成教学点，不足以补录成概念；我方最早的长度概念是 2上 认识厘米
@@ -43,9 +41,7 @@
 - **Volume as additive**（10–11 岁）  体积可加只在排水法里隐含，未单列为概念
 - **Solving problems with measurement conversions**（10–12 岁）→ g3a「会进行长度单位之间的换算」  换算会，但「多步换算+计算」的合成问题没单列
 
-## 3. 无：11 条，教材不编或不教
-
-要分开两类看——**该补的缺口**和**不必补的差异**：
+### 无 11 条
 
 - **Ordering Events in Time**（4–6 岁）按时间顺序排事件，教材不单列；2下 时间单元只做认钟与时长。【学前默认经验】教材假定入学前已有
 - **Comparing Capacity**（4–7 岁）容量的直接比较，教材没有；容量到 5下 才以「容积」出现。【学前默认经验】倒水、装沙这类比较教材假定已有，所以 5下 直接从「容积」讲起
@@ -59,31 +55,47 @@
 - **Metric & Imperial Conversion**（9–11 岁）英制单位（英寸、英尺、品脱）教材不教，不必补
 - **Volume with fraction lengths**（11–12 岁）分数边长的体积，教材没有
 
-## 4. 前置断层：教了结论，没教前提
+### 前置断层
 
-Marble 的硬前置边里，两端都落在这个 domain 的有 **60 条**。其中：
+两端都落在本域的硬前置边 60 条：真断层 4、半断层 5。
 
-- **4 条真断层**：终点我方「有」，起点我方「无」——链子断在前一环。
-- **5 条半断层**：终点「有」，起点「形有」——前提在教材里，但没抽成概念。
-
-真断层逐条（按 Marble 的 centrality 不重要，按链条读）：
-
-- 缺 **Comparing Capacity** → 却教了 **Capacity and volume**
-- 缺 **Comparing Capacity** → 却教了 **Estimating capacity**
 - 缺 **Ordering Events in Time** → 却教了 **Days, Weeks, Months & Years**
 - 缺 **Time comparison words** → 却教了 **Comparing and ordering durations**
-
-半断层（补上「形有」就自动消失的）：
-
+- 缺 **Comparing Capacity** → 却教了 **Capacity and volume**
+- 缺 **Comparing Capacity** → 却教了 **Estimating capacity**
 - **Calculating with measurements**（形有）→ **Reading between scale marks**（有）
 - **Choosing measurement units**（形有）→ **Reading between scale marks**（有）
-- **Comparing Lengths & Heights**（形有）→ **Measuring length and height (age 5+)**（有）
 - **Measurable Attributes of Objects**（形有）→ **Measuring mass and weight (age 4+)**（有）
 - **Perimeters of polygons**（形有）→ **Area and perimeter of rectangles**（有）
+- **Comparing Lengths & Heights**（形有）→ **Measuring length and height (age 5+)**（有）
 
-## 5. 下一步
+---
 
-1. 把第 2 节里能补的「形有」补成概念（像 D-115 那样按原页补，写进 `concepts_supplement.json`），补完重跑本脚本，看概念化率涨到多少。
-2. 另外 11 个 domain 按同一口径推进：每域一张判定表，逐域接进 `marble_coverage.json`。
-3. 全 12 域判完，才谈「Marble 是基准，我方完整度是多少」——现在这个数只对测量成立。
+## 分数 · 小数 · 百分数：59 条，教材讲了 97%，概念化 86%
+
+三态：**有** 51 / **形有** 6 / **无** 2。教材覆盖度 =（有+形有）/ 59 = 97%；概念化率 = 有 / 59 = 86%。
+
+### 形有 6 条
+
+- **Decomposing a shape into more equal shares**（6–8 岁）  3上 有平均分成几份，但没有「把 1/4 再分成 1/8」这种再分割的讲法
+- **Fractions on a number line**（7–10 岁）  5下 p48 练习十一「用直线上的点表示各分数」有，但只是练习题，未成概念
+- **Equivalent fractions on a number line**（7–10 岁）  同上；数轴上的等值分数没合起来讲
+- **Fractions as sums of unit fractions**（8–10 岁）  5下 p46 教了分数单位（2/3 的分数单位是 1/3），但没写「几个单位分数合成的和式」
+- **Area with Fractions**（10–11 岁）  6上 分数乘法有长方形面积情境，但「分数边长的面积」没单列为概念
+- **Multiplication as scaling**（10–11 岁）  5上 有「乘数大于 1 / 小于 1，积与原数比」的规律（小数乘法），分数语境没单列
+
+### 无 2 条
+
+- **Four operations with positive and negative fractions & mixed numbers**（11–13 岁）正负数分数四则，初中内容；小学 6下 只到认识负数与数轴
+- **Decimals and fractions (age 11+)**（11–13 岁）11–13 岁段落在初中（有理数）
+
+### 前置断层
+
+两端都落在本域的硬前置边 80 条：真断层 0、半断层 5。
+
+- **Fractions as sums of unit fractions**（形有）→ **Mixed numbers and improper fractions**（有）
+- **Fractions as sums of unit fractions**（形有）→ **Multiplying fractions**（有）
+- **Fractions as sums of unit fractions**（形有）→ **Fraction Addition Concepts**（有）
+- **Equivalent fractions on a number line**（形有）→ **Equivalent fractions (age 9+)**（有）
+- **Fractions on a number line**（形有）→ **Simple Fraction Sums**（有）
 

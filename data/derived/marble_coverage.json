@@ -1,75 +1,1641 @@
 {
-  "version": 1,
-  "domain": "Measurement",
-  "note": "以 Marble 的 concept 为基准逐条判我方覆盖。三态：has=我方有对应概念（ours 指向 concepts.json 或 concepts_supplement.json 的 id，可 1:N）；form=教材有形、概念层缺（有原页证据）；none=教材不编或不教。判定表是唯一权威源，脚本只读不算。",
-  "items": [
-    {"id": "mt_NtJYlJdUe9", "name": "Measurable Attributes of Objects", "age": [4, 7], "pre6": true, "state": "form", "ours": [], "note": "「长度、质量、容量都是可测量的属性」这层元认识，教材不单列，靠单元标题隐含"},
-    {"id": "mt_-vvVxpOHG2", "name": "Ordering Events in Time", "age": [4, 6], "pre6": true, "state": "none", "ours": [], "note": "按时间顺序排事件，教材不单列；2下 时间单元只做认钟与时长。【学前默认经验】教材假定入学前已有"},
-    {"id": "mt_uhuxX8sg9f", "name": "Comparing Lengths & Heights", "age": [4, 6], "pre6": true, "state": "form", "ours": [], "note": "1上 p5 开篇游戏只出现「我最高」一句，未成教学点，不足以补录成概念；我方最早的长度概念是 2上 认识厘米"},
-    {"id": "mt_zkFbMLpu3U", "name": "Comparing Capacity", "age": [4, 7], "pre6": true, "state": "none", "ours": [], "note": "容量的直接比较，教材没有；容量到 5下 才以「容积」出现。【学前默认经验】倒水、装沙这类比较教材假定已有，所以 5下 直接从「容积」讲起"},
-    {"id": "mt_-P1kdZhHbL", "name": "Measuring mass and weight (age 4+)", "age": [4, 7], "pre6": true, "state": "has", "ours": ["c:sup-math-g3a-u4-s1", "c:sup-math-g3a-u4-s3"], "note": "3上 克与千克 + 读秤；比 Marble 晚 2 年，但概念在"},
-    {"id": "mt_TcG90kS8nu", "name": "Time comparison words", "age": [4, 6], "pre6": true, "state": "none", "ours": [], "note": "快慢、先后这类时间比较词，教材不单列。【学前默认经验】教材假定入学前已有"},
-
-    {"id": "mt_bj1YCgNWUx", "name": "Days, Weeks, Months & Years", "age": [5, 8], "state": "has", "ours": ["c:sup-math-g3b-u6-s1", "c:sup-math-g3b-u6-s3"], "note": "3下 年月日：12 个月、大小月、经过天数"},
-    {"id": "mt_KaF0SQvaiu", "name": "Measuring length and height (age 5+)", "age": [5, 7], "state": "has", "ours": ["c:mg-math-g2a-u5-g1", "c:sup-math-g2a-u6-s1"], "note": "2上 认识厘米米、量身体；非标准单位走身体尺"},
-    {"id": "mt_4lp_b5Pzik", "name": "Capacity and volume", "age": [5, 7], "state": "has", "ours": ["c:sup-math-g5b-u3-s1", "c:sup-math-g5b-u3-s2"], "note": "5下 p38「容积和容积单位」，按原页补录 2 条（容积定义 + 1L=1dm³ / 1L=1000mL）"},
-    {"id": "mt_zd0YkB3xNj", "name": "Measuring mass and weight", "age": [5, 7], "state": "has", "ours": ["c:sup-math-g3a-u4-s1", "c:sup-math-g3a-u4-s3", "c:sup-math-g3a-u4-s5"], "note": "3上 克千克吨、读秤、估测"},
-    {"id": "mt_cPZwlUk8Nd", "name": "Coin Values", "age": [5, 7], "state": "has", "ours": ["c:sup-math-g1b-u7-s1"], "note": "1下 认识元角分与面额"},
-    {"id": "mt__N55B7u7HD", "name": "Measuring and recording durations", "age": [5, 7], "state": "has", "ours": ["c:sup-math-g2b-u1-s2", "c:sup-math-g2b-u1-s5"], "note": "2下 时分秒、1时=60分、算经过时间"},
-    {"id": "mt_0XxyaQLRhn", "name": "Telling Time: Hours and Half Hours", "age": [5, 7], "state": "has", "ours": ["c:sup-math-g2b-u1-s1"], "note": "2下 认钟面整时；比 Marble 晚，但概念在"},
-    {"id": "mt_DOe893F6gN", "name": "Choosing measurement units", "age": [6, 8], "state": "form", "ours": ["c:sup-math-g3a-u4-s4"], "note": "只有质量「选合适单位」成了概念；长度与容量的选单位没单列"},
-    {"id": "mt_skYly2Qm01", "name": "Measuring length", "age": [6, 8], "state": "form", "ours": ["c:mg-math-g2a-u5-g1"], "note": "「三个物体比长短并排序」教材 1上 有，未成概念"},
-    {"id": "mt_BFJ-ch_8QU", "name": "Comparing and ordering measurements", "age": [6, 7], "state": "form", "ours": ["c:mg-math-g2a-u5-g3"], "note": "长度有估计，质量与容量的比较排序没有对应概念"},
-    {"id": "mt_EXlmTURK_o", "name": "Time Units and Calendar Facts", "age": [6, 9], "state": "has", "ours": ["c:sup-math-g2b-u1-s2", "c:sup-math-g3b-u6-s4"], "note": "时分秒换算 + 1日=24时"},
-    {"id": "mt_6J1wmCWf41", "name": "Money Addition & Subtraction", "age": [6, 8], "state": "has", "ours": ["c:sup-math-g1b-u7-s4"], "note": "1下 购物算总价、付钱、找零"},
-    {"id": "mt_AF2BeFQwfX", "name": "Adding money and giving change", "age": [6, 9], "state": "has", "ours": ["c:sup-math-g1b-u7-s3", "c:sup-math-g1b-u7-s4"], "note": "1下 大面额换小额 + 找零"},
-    {"id": "mt_HNOPGJYiRK", "name": "Telling time to 5 minutes", "age": [6, 8], "state": "has", "ours": ["c:sup-math-g2b-u1-s3"], "note": "2下 读几时几分，分针数小格"},
-    {"id": "mt_pbuhUQJjtt", "name": "Money notation and units", "age": [6, 8], "state": "has", "ours": ["c:sup-math-g1b-u7-s1"], "note": "人民币符号与写法；外币符号不计"},
-    {"id": "mt_6XCURuNwPw", "name": "Comparing and ordering durations", "age": [6, 9], "state": "has", "ours": ["c:sup-math-g2b-u1-s5"], "note": "2下 算经过时间，可比较长短"},
-    {"id": "mt_OzRZ89GrQW", "name": "Estimating Lengths", "age": [6, 9], "state": "has", "ours": ["c:mg-math-g2a-u5-g3", "c:sup-math-g2a-u6-s2"], "note": "2上 估计物体多长 + 身体尺估测"},
-    {"id": "mt_bnwHo5wfCD", "name": "Comparing mass and capacity indirectly", "age": [6, 8], "state": "form", "ours": ["c:sup-math-g3a-u4-s5"], "note": "质量有「用已知质量物品估测」，容量的间接比较没有"},
-    {"id": "mt_e4x3l2JeLI", "name": "Measuring length (age 7+)", "age": [7, 9], "state": "has", "ours": ["c:mg-math-g2a-u5-g1"], "note": "2上 会用尺量；工具选择未单列"},
-    {"id": "mt_y1n0Zwhoca", "name": "Area (age 8+)", "age": [7, 9], "state": "has", "ours": ["c:mg-math-g3b-u4-g1", "c:mg-math-g5a-u6-g3"], "note": "3下 面积单位 + 数方格"},
-    {"id": "mt_6oxQPNLHNv", "name": "Calculating with measurements", "age": [7, 10], "state": "form", "ours": ["c:mg-math-g3a-u3-g2"], "note": "换算成了概念；「带单位的加减计算」没单列"},
-    {"id": "mt_mayItsxMUu", "name": "Measuring & Plotting Lengths", "age": [7, 8], "state": "none", "ours": [], "note": "教材没有测量点图（line plot），测量数据走条形统计图"},
-    {"id": "mt_wE7-Gs9ENL", "name": "Measuring Perimeters", "age": [7, 10], "state": "has", "ours": ["c:mg-math-g3b-u3-g2"], "note": "3下 长方形正方形周长"},
-    {"id": "mt_4emC463IyW", "name": "Calculating elapsed duration", "age": [7, 9], "state": "has", "ours": ["c:sup-math-g2b-u1-s5", "c:sup-math-g3b-u6-s5"], "note": "2下 经过时间 + 3下 营业时间"},
-    {"id": "mt_UNzojLkNdm", "name": "Time to the nearest minute", "age": [7, 9], "state": "has", "ours": ["c:sup-math-g2b-u1-s3"], "note": "2下 读到分"},
-    {"id": "mt_DLcEzmmj2r", "name": "Addition and subtraction word problems (lengths)", "age": [7, 9], "state": "form", "ours": [], "note": "长度情境的加减问题教材有，未作为测量概念单列（只在数的应用里）"},
-    {"id": "mt_4m8BimI4G5", "name": "a.m. and p.m. times", "age": [7, 10], "state": "has", "ours": ["c:sup-math-g3b-u6-s5"], "note": "3下 普通计时法与 24 时计时法互改"},
-    {"id": "mt_6_O6THdEDK", "name": "Giving Change", "age": [7, 8], "state": "has", "ours": ["c:sup-math-g1b-u7-s4"], "note": "1下 找零"},
-    {"id": "mt_xWg0lI_gG4", "name": "Comparing lengths by measuring", "age": [7, 8], "state": "form", "ours": [], "note": "「量完再求长多少」没单列；1下 求相差是纯数的情境"},
-    {"id": "mt_5J2quSTspi", "name": "Roman-numeral clock faces", "age": [7, 8], "state": "none", "ours": [], "note": "教材不教罗马数字钟面，不必补"},
-    {"id": "mt_e7tLi9SCIE", "name": "Smaller units for accuracy", "age": [7, 9], "state": "has", "ours": ["c:mg-math-g3a-u3-g1"], "note": "3上 毫米、分米、千米"},
-    {"id": "mt_tVvZVWO5d6", "name": "Using a calendar", "age": [7, 9], "state": "has", "ours": ["c:sup-math-g3b-u6-s1", "c:sup-math-g3b-u6-s3"], "note": "3下 年月日与经过天数；读年历未单列"},
-    {"id": "mt_GzcJEVkNRn", "name": "Area of rectangles by multiplication", "age": [8, 10], "state": "has", "ours": ["c:mg-math-g3b-u4-g2"], "note": "3下 长方形面积公式"},
-    {"id": "mt_AQo4u7O4sM", "name": "Area and the distributive property", "age": [8, 10], "state": "form", "ours": [], "note": "分配律在 4下 运算律里有了，但「用拼摆讲面积分配」没连起来"},
-    {"id": "mt_WtcFrxGOgw", "name": "Perimeters of polygons", "age": [8, 11], "state": "form", "ours": ["c:mg-math-g3b-u3-g2"], "note": "只有长方形正方形周长；多边形周长未单列"},
-    {"id": "mt_d8al9JcajP", "name": "Converting whole-number metric and time units", "age": [8, 10], "state": "has", "ours": ["c:mg-math-g3a-u3-g2", "c:mg-math-g3b-u4-g3", "c:sup-math-g5b-u3-s2"], "note": "长度、面积、时间换算 + 质量 1kg=1000g + 容量 1L=1000mL（5下 p38 补录）齐了"},
-    {"id": "mt_eiB3-6pu6a", "name": "Area and perimeter of rectangles", "age": [8, 11], "state": "has", "ours": ["c:mg-math-g3b-u3-g2", "c:mg-math-g3b-u4-g2"], "note": "3下 周长与面积公式"},
-    {"id": "mt_ghK1mnEstc", "name": "Halves and quarters (age 8+)", "age": [8, 9], "state": "none", "ours": [], "note": "「测量数据精确到半单位/四分之一单位」，教材不做"},
-    {"id": "mt_mFJ-2ZF6Tk", "name": "Estimating, comparing and calculating measures and money", "age": [8, 11], "state": "form", "ours": ["c:sup-math-g3a-u4-s4", "c:sup-math-g3a-u4-s5"], "note": "估测与选单位有；「估算—比较—计算」合成一条的层没单列"},
-    {"id": "mt_NSC3LT_-ch", "name": "Estimating capacity", "age": [8, 11], "state": "has", "ours": ["c:sup-math-g5b-u3-s3"], "note": "5下 p38 用量筒烧杯量、估计一纸杯约多少毫升，按原页补录 1 条"},
-    {"id": "mt_IL86kadLSS", "name": "Finding start or finish times", "age": [8, 10], "state": "form", "ours": ["c:sup-math-g2b-u1-s5"], "note": "只有正向算经过时间；已知时长反推起止时刻未单列"},
-    {"id": "mt_eMtV6tBSJm", "name": "Area of compound shapes", "age": [8, 11], "state": "has", "ours": ["c:mg-math-g5a-u6-g2"], "note": "5上 分割与添补算组合图形面积"},
-    {"id": "mt_WfrE_4r-kY", "name": "12-hour and 24-hour time", "age": [8, 11], "state": "has", "ours": ["c:sup-math-g3b-u6-s4", "c:sup-math-g3b-u6-s5"], "note": "3下 两种计时法互改"},
-    {"id": "mt_ZtACVRIqmM", "name": "Length stays the same when moved or bent", "age": [8, 11], "state": "none", "ours": [], "note": "长度守恒是发展心理学的点，教材不单列，不必补"},
-    {"id": "mt_dLJu-KoJAM", "name": "Liquid volume stays the same during pouring", "age": [8, 11], "state": "none", "ours": [], "note": "容量守恒同上，教材不单列"},
-    {"id": "mt_5HV4mbgSGH", "name": "Measurement word problems with fractions and decimals", "age": [9, 10], "state": "form", "ours": [], "note": "分数小数解决问题教材有，但没挂到测量情境上"},
-    {"id": "mt_Qe2PsFmSAH", "name": "Comparing best buys", "age": [9, 13], "state": "has", "ours": ["c:mg-math-g6b-u2-g2"], "note": "6下 比较不同商场的促销方式（归在比与比例域）"},
-    {"id": "mt_42QD6nYjiZ", "name": "Measurement Line Plots", "age": [9, 10], "state": "none", "ours": [], "note": "同 line plot，教材没有"},
-    {"id": "mt_p6MhZJYYPN", "name": "Metric & Imperial Conversion", "age": [9, 11], "state": "none", "ours": [], "note": "英制单位（英寸、英尺、品脱）教材不教，不必补"},
-    {"id": "mt_d7XktBQPxm", "name": "Counting Unit Cubes", "age": [9, 11], "state": "has", "ours": ["c:mg-math-g5b-u3-g3"], "note": "5下 体积与体积单位"},
-    {"id": "mt_n0AlyLQwC9", "name": "Perimeter of Compound Shapes", "age": [9, 11], "state": "form", "ours": [], "note": "组合图形只做面积（5上），周长没做"},
-    {"id": "mt_SOM6Imm2sO", "name": "Reading between scale marks", "age": [9, 10], "state": "has", "ours": ["c:sup-math-g3a-u4-s3"], "note": "3上 读秤刻度，含指针落在两格之间"},
-    {"id": "mt_ML5t7n2-U8", "name": "Area of Triangles & Parallelograms", "age": [10, 13], "state": "has", "ours": ["c:mg-math-g5a-u6-g1"], "note": "5上 平行四边形、三角形、梯形面积"},
-    {"id": "mt_5TBUFnCy5-", "name": "Volume as additive", "age": [10, 11], "state": "form", "ours": [], "note": "体积可加只在排水法里隐含，未单列为概念"},
-    {"id": "mt_SqhXQhAEUf", "name": "Solving problems with measurement conversions", "age": [10, 12], "state": "form", "ours": ["c:mg-math-g3a-u3-g2"], "note": "换算会，但「多步换算+计算」的合成问题没单列"},
-    {"id": "mt_nTL-owFJTF", "name": "Volume of cuboids", "age": [10, 12], "state": "has", "ours": ["c:mg-math-g5b-u3-g3"], "note": "5下 长方体正方体体积公式"},
-    {"id": "mt_w1_convdec1", "name": "Converting metric units with decimals", "age": [10, 12], "state": "has", "ours": ["c:mg-math-g4b-u4-g4"], "note": "4下 小数与单位换算"},
-    {"id": "mt_tegkuJA5gM", "name": "Surface area using nets", "age": [11, 13], "state": "has", "ours": ["c:mg-math-g5b-u3-g2"], "note": "5下 表面积；3上 有纸盒剪开平铺"},
-    {"id": "mt_i2-QaXbyzB", "name": "Area by splitting shapes", "age": [11, 12], "state": "has", "ours": ["c:mg-math-g5a-u6-g1", "c:mg-math-g5a-u6-g2"], "note": "5上 梯形面积（分割法）+ 组合图形"},
-    {"id": "mt_IlDaxVr60U", "name": "Volume with fraction lengths", "age": [11, 12], "state": "none", "ours": [], "note": "分数边长的体积，教材没有"},
-    {"id": "mt_oMkQQ2O-ML", "name": "Discounts and GST", "age": [11, 12], "state": "has", "ours": ["c:mg-math-g6a-u7-g2", "c:mg-math-g6b-u2-g1"], "note": "6上/6下 折扣；GST 是澳洲税，不计"}
-  ]
+ "version": 2,
+ "note": "以 Marble 的 concept 为基准逐条判我方覆盖。三态：has=我方有对应概念（ours 指向 concepts.json 或 concepts_supplement.json 的 id，可 1:N）；form=教材有形、概念层缺（有原页证据）；none=教材不编或不教。判定表是唯一权威源，脚本只读不算。",
+ "domains": [
+  {
+   "domain": "Measurement",
+   "cn": "测量",
+   "items": [
+    {
+     "id": "mt_NtJYlJdUe9",
+     "name": "Measurable Attributes of Objects",
+     "age": [
+      4,
+      7
+     ],
+     "pre6": true,
+     "state": "form",
+     "ours": [],
+     "note": "「长度、质量、容量都是可测量的属性」这层元认识，教材不单列，靠单元标题隐含"
+    },
+    {
+     "id": "mt_-vvVxpOHG2",
+     "name": "Ordering Events in Time",
+     "age": [
+      4,
+      6
+     ],
+     "pre6": true,
+     "state": "none",
+     "ours": [],
+     "note": "按时间顺序排事件，教材不单列；2下 时间单元只做认钟与时长。【学前默认经验】教材假定入学前已有"
+    },
+    {
+     "id": "mt_uhuxX8sg9f",
+     "name": "Comparing Lengths & Heights",
+     "age": [
+      4,
+      6
+     ],
+     "pre6": true,
+     "state": "form",
+     "ours": [],
+     "note": "1上 p5 开篇游戏只出现「我最高」一句，未成教学点，不足以补录成概念；我方最早的长度概念是 2上 认识厘米"
+    },
+    {
+     "id": "mt_zkFbMLpu3U",
+     "name": "Comparing Capacity",
+     "age": [
+      4,
+      7
+     ],
+     "pre6": true,
+     "state": "none",
+     "ours": [],
+     "note": "容量的直接比较，教材没有；容量到 5下 才以「容积」出现。【学前默认经验】倒水、装沙这类比较教材假定已有，所以 5下 直接从「容积」讲起"
+    },
+    {
+     "id": "mt_-P1kdZhHbL",
+     "name": "Measuring mass and weight (age 4+)",
+     "age": [
+      4,
+      7
+     ],
+     "pre6": true,
+     "state": "has",
+     "ours": [
+      "c:sup-math-g3a-u4-s1",
+      "c:sup-math-g3a-u4-s3"
+     ],
+     "note": "3上 克与千克 + 读秤；比 Marble 晚 2 年，但概念在"
+    },
+    {
+     "id": "mt_TcG90kS8nu",
+     "name": "Time comparison words",
+     "age": [
+      4,
+      6
+     ],
+     "pre6": true,
+     "state": "none",
+     "ours": [],
+     "note": "快慢、先后这类时间比较词，教材不单列。【学前默认经验】教材假定入学前已有"
+    },
+    {
+     "id": "mt_bj1YCgNWUx",
+     "name": "Days, Weeks, Months & Years",
+     "age": [
+      5,
+      8
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g3b-u6-s1",
+      "c:sup-math-g3b-u6-s3"
+     ],
+     "note": "3下 年月日：12 个月、大小月、经过天数"
+    },
+    {
+     "id": "mt_KaF0SQvaiu",
+     "name": "Measuring length and height (age 5+)",
+     "age": [
+      5,
+      7
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g2a-u5-g1",
+      "c:sup-math-g2a-u6-s1"
+     ],
+     "note": "2上 认识厘米米、量身体；非标准单位走身体尺"
+    },
+    {
+     "id": "mt_4lp_b5Pzik",
+     "name": "Capacity and volume",
+     "age": [
+      5,
+      7
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g5b-u3-s1",
+      "c:sup-math-g5b-u3-s2"
+     ],
+     "note": "5下 p38「容积和容积单位」，按原页补录 2 条（容积定义 + 1L=1dm³ / 1L=1000mL）"
+    },
+    {
+     "id": "mt_zd0YkB3xNj",
+     "name": "Measuring mass and weight",
+     "age": [
+      5,
+      7
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g3a-u4-s1",
+      "c:sup-math-g3a-u4-s3",
+      "c:sup-math-g3a-u4-s5"
+     ],
+     "note": "3上 克千克吨、读秤、估测"
+    },
+    {
+     "id": "mt_cPZwlUk8Nd",
+     "name": "Coin Values",
+     "age": [
+      5,
+      7
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g1b-u7-s1"
+     ],
+     "note": "1下 认识元角分与面额"
+    },
+    {
+     "id": "mt__N55B7u7HD",
+     "name": "Measuring and recording durations",
+     "age": [
+      5,
+      7
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g2b-u1-s2",
+      "c:sup-math-g2b-u1-s5"
+     ],
+     "note": "2下 时分秒、1时=60分、算经过时间"
+    },
+    {
+     "id": "mt_0XxyaQLRhn",
+     "name": "Telling Time: Hours and Half Hours",
+     "age": [
+      5,
+      7
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g2b-u1-s1"
+     ],
+     "note": "2下 认钟面整时；比 Marble 晚，但概念在"
+    },
+    {
+     "id": "mt_DOe893F6gN",
+     "name": "Choosing measurement units",
+     "age": [
+      6,
+      8
+     ],
+     "state": "form",
+     "ours": [
+      "c:sup-math-g3a-u4-s4"
+     ],
+     "note": "只有质量「选合适单位」成了概念；长度与容量的选单位没单列"
+    },
+    {
+     "id": "mt_skYly2Qm01",
+     "name": "Measuring length",
+     "age": [
+      6,
+      8
+     ],
+     "state": "form",
+     "ours": [
+      "c:mg-math-g2a-u5-g1"
+     ],
+     "note": "「三个物体比长短并排序」教材 1上 有，未成概念"
+    },
+    {
+     "id": "mt_BFJ-ch_8QU",
+     "name": "Comparing and ordering measurements",
+     "age": [
+      6,
+      7
+     ],
+     "state": "form",
+     "ours": [
+      "c:mg-math-g2a-u5-g3"
+     ],
+     "note": "长度有估计，质量与容量的比较排序没有对应概念"
+    },
+    {
+     "id": "mt_EXlmTURK_o",
+     "name": "Time Units and Calendar Facts",
+     "age": [
+      6,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g2b-u1-s2",
+      "c:sup-math-g3b-u6-s4"
+     ],
+     "note": "时分秒换算 + 1日=24时"
+    },
+    {
+     "id": "mt_6J1wmCWf41",
+     "name": "Money Addition & Subtraction",
+     "age": [
+      6,
+      8
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g1b-u7-s4"
+     ],
+     "note": "1下 购物算总价、付钱、找零"
+    },
+    {
+     "id": "mt_AF2BeFQwfX",
+     "name": "Adding money and giving change",
+     "age": [
+      6,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g1b-u7-s3",
+      "c:sup-math-g1b-u7-s4"
+     ],
+     "note": "1下 大面额换小额 + 找零"
+    },
+    {
+     "id": "mt_HNOPGJYiRK",
+     "name": "Telling time to 5 minutes",
+     "age": [
+      6,
+      8
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g2b-u1-s3"
+     ],
+     "note": "2下 读几时几分，分针数小格"
+    },
+    {
+     "id": "mt_pbuhUQJjtt",
+     "name": "Money notation and units",
+     "age": [
+      6,
+      8
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g1b-u7-s1"
+     ],
+     "note": "人民币符号与写法；外币符号不计"
+    },
+    {
+     "id": "mt_6XCURuNwPw",
+     "name": "Comparing and ordering durations",
+     "age": [
+      6,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g2b-u1-s5"
+     ],
+     "note": "2下 算经过时间，可比较长短"
+    },
+    {
+     "id": "mt_OzRZ89GrQW",
+     "name": "Estimating Lengths",
+     "age": [
+      6,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g2a-u5-g3",
+      "c:sup-math-g2a-u6-s2"
+     ],
+     "note": "2上 估计物体多长 + 身体尺估测"
+    },
+    {
+     "id": "mt_bnwHo5wfCD",
+     "name": "Comparing mass and capacity indirectly",
+     "age": [
+      6,
+      8
+     ],
+     "state": "form",
+     "ours": [
+      "c:sup-math-g3a-u4-s5"
+     ],
+     "note": "质量有「用已知质量物品估测」，容量的间接比较没有"
+    },
+    {
+     "id": "mt_e4x3l2JeLI",
+     "name": "Measuring length (age 7+)",
+     "age": [
+      7,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g2a-u5-g1"
+     ],
+     "note": "2上 会用尺量；工具选择未单列"
+    },
+    {
+     "id": "mt_y1n0Zwhoca",
+     "name": "Area (age 8+)",
+     "age": [
+      7,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3b-u4-g1",
+      "c:mg-math-g5a-u6-g3"
+     ],
+     "note": "3下 面积单位 + 数方格"
+    },
+    {
+     "id": "mt_6oxQPNLHNv",
+     "name": "Calculating with measurements",
+     "age": [
+      7,
+      10
+     ],
+     "state": "form",
+     "ours": [
+      "c:mg-math-g3a-u3-g2"
+     ],
+     "note": "换算成了概念；「带单位的加减计算」没单列"
+    },
+    {
+     "id": "mt_mayItsxMUu",
+     "name": "Measuring & Plotting Lengths",
+     "age": [
+      7,
+      8
+     ],
+     "state": "none",
+     "ours": [],
+     "note": "教材没有测量点图（line plot），测量数据走条形统计图"
+    },
+    {
+     "id": "mt_wE7-Gs9ENL",
+     "name": "Measuring Perimeters",
+     "age": [
+      7,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3b-u3-g2"
+     ],
+     "note": "3下 长方形正方形周长"
+    },
+    {
+     "id": "mt_4emC463IyW",
+     "name": "Calculating elapsed duration",
+     "age": [
+      7,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g2b-u1-s5",
+      "c:sup-math-g3b-u6-s5"
+     ],
+     "note": "2下 经过时间 + 3下 营业时间"
+    },
+    {
+     "id": "mt_UNzojLkNdm",
+     "name": "Time to the nearest minute",
+     "age": [
+      7,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g2b-u1-s3"
+     ],
+     "note": "2下 读到分"
+    },
+    {
+     "id": "mt_DLcEzmmj2r",
+     "name": "Addition and subtraction word problems (lengths)",
+     "age": [
+      7,
+      9
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "长度情境的加减问题教材有，未作为测量概念单列（只在数的应用里）"
+    },
+    {
+     "id": "mt_4m8BimI4G5",
+     "name": "a.m. and p.m. times",
+     "age": [
+      7,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g3b-u6-s5"
+     ],
+     "note": "3下 普通计时法与 24 时计时法互改"
+    },
+    {
+     "id": "mt_6_O6THdEDK",
+     "name": "Giving Change",
+     "age": [
+      7,
+      8
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g1b-u7-s4"
+     ],
+     "note": "1下 找零"
+    },
+    {
+     "id": "mt_xWg0lI_gG4",
+     "name": "Comparing lengths by measuring",
+     "age": [
+      7,
+      8
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "「量完再求长多少」没单列；1下 求相差是纯数的情境"
+    },
+    {
+     "id": "mt_5J2quSTspi",
+     "name": "Roman-numeral clock faces",
+     "age": [
+      7,
+      8
+     ],
+     "state": "none",
+     "ours": [],
+     "note": "教材不教罗马数字钟面，不必补"
+    },
+    {
+     "id": "mt_e7tLi9SCIE",
+     "name": "Smaller units for accuracy",
+     "age": [
+      7,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u3-g1"
+     ],
+     "note": "3上 毫米、分米、千米"
+    },
+    {
+     "id": "mt_tVvZVWO5d6",
+     "name": "Using a calendar",
+     "age": [
+      7,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g3b-u6-s1",
+      "c:sup-math-g3b-u6-s3"
+     ],
+     "note": "3下 年月日与经过天数；读年历未单列"
+    },
+    {
+     "id": "mt_GzcJEVkNRn",
+     "name": "Area of rectangles by multiplication",
+     "age": [
+      8,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3b-u4-g2"
+     ],
+     "note": "3下 长方形面积公式"
+    },
+    {
+     "id": "mt_AQo4u7O4sM",
+     "name": "Area and the distributive property",
+     "age": [
+      8,
+      10
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "分配律在 4下 运算律里有了，但「用拼摆讲面积分配」没连起来"
+    },
+    {
+     "id": "mt_WtcFrxGOgw",
+     "name": "Perimeters of polygons",
+     "age": [
+      8,
+      11
+     ],
+     "state": "form",
+     "ours": [
+      "c:mg-math-g3b-u3-g2"
+     ],
+     "note": "只有长方形正方形周长；多边形周长未单列"
+    },
+    {
+     "id": "mt_d8al9JcajP",
+     "name": "Converting whole-number metric and time units",
+     "age": [
+      8,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u3-g2",
+      "c:mg-math-g3b-u4-g3",
+      "c:sup-math-g5b-u3-s2"
+     ],
+     "note": "长度、面积、时间换算 + 质量 1kg=1000g + 容量 1L=1000mL（5下 p38 补录）齐了"
+    },
+    {
+     "id": "mt_eiB3-6pu6a",
+     "name": "Area and perimeter of rectangles",
+     "age": [
+      8,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3b-u3-g2",
+      "c:mg-math-g3b-u4-g2"
+     ],
+     "note": "3下 周长与面积公式"
+    },
+    {
+     "id": "mt_ghK1mnEstc",
+     "name": "Halves and quarters (age 8+)",
+     "age": [
+      8,
+      9
+     ],
+     "state": "none",
+     "ours": [],
+     "note": "「测量数据精确到半单位/四分之一单位」，教材不做"
+    },
+    {
+     "id": "mt_mFJ-2ZF6Tk",
+     "name": "Estimating, comparing and calculating measures and money",
+     "age": [
+      8,
+      11
+     ],
+     "state": "form",
+     "ours": [
+      "c:sup-math-g3a-u4-s4",
+      "c:sup-math-g3a-u4-s5"
+     ],
+     "note": "估测与选单位有；「估算—比较—计算」合成一条的层没单列"
+    },
+    {
+     "id": "mt_NSC3LT_-ch",
+     "name": "Estimating capacity",
+     "age": [
+      8,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g5b-u3-s3"
+     ],
+     "note": "5下 p38 用量筒烧杯量、估计一纸杯约多少毫升，按原页补录 1 条"
+    },
+    {
+     "id": "mt_IL86kadLSS",
+     "name": "Finding start or finish times",
+     "age": [
+      8,
+      10
+     ],
+     "state": "form",
+     "ours": [
+      "c:sup-math-g2b-u1-s5"
+     ],
+     "note": "只有正向算经过时间；已知时长反推起止时刻未单列"
+    },
+    {
+     "id": "mt_eMtV6tBSJm",
+     "name": "Area of compound shapes",
+     "age": [
+      8,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5a-u6-g2"
+     ],
+     "note": "5上 分割与添补算组合图形面积"
+    },
+    {
+     "id": "mt_WfrE_4r-kY",
+     "name": "12-hour and 24-hour time",
+     "age": [
+      8,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g3b-u6-s4",
+      "c:sup-math-g3b-u6-s5"
+     ],
+     "note": "3下 两种计时法互改"
+    },
+    {
+     "id": "mt_ZtACVRIqmM",
+     "name": "Length stays the same when moved or bent",
+     "age": [
+      8,
+      11
+     ],
+     "state": "none",
+     "ours": [],
+     "note": "长度守恒是发展心理学的点，教材不单列，不必补"
+    },
+    {
+     "id": "mt_dLJu-KoJAM",
+     "name": "Liquid volume stays the same during pouring",
+     "age": [
+      8,
+      11
+     ],
+     "state": "none",
+     "ours": [],
+     "note": "容量守恒同上，教材不单列"
+    },
+    {
+     "id": "mt_5HV4mbgSGH",
+     "name": "Measurement word problems with fractions and decimals",
+     "age": [
+      9,
+      10
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "分数小数解决问题教材有，但没挂到测量情境上"
+    },
+    {
+     "id": "mt_Qe2PsFmSAH",
+     "name": "Comparing best buys",
+     "age": [
+      9,
+      13
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6b-u2-g2"
+     ],
+     "note": "6下 比较不同商场的促销方式（归在比与比例域）"
+    },
+    {
+     "id": "mt_42QD6nYjiZ",
+     "name": "Measurement Line Plots",
+     "age": [
+      9,
+      10
+     ],
+     "state": "none",
+     "ours": [],
+     "note": "同 line plot，教材没有"
+    },
+    {
+     "id": "mt_p6MhZJYYPN",
+     "name": "Metric & Imperial Conversion",
+     "age": [
+      9,
+      11
+     ],
+     "state": "none",
+     "ours": [],
+     "note": "英制单位（英寸、英尺、品脱）教材不教，不必补"
+    },
+    {
+     "id": "mt_d7XktBQPxm",
+     "name": "Counting Unit Cubes",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u3-g3"
+     ],
+     "note": "5下 体积与体积单位"
+    },
+    {
+     "id": "mt_n0AlyLQwC9",
+     "name": "Perimeter of Compound Shapes",
+     "age": [
+      9,
+      11
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "组合图形只做面积（5上），周长没做"
+    },
+    {
+     "id": "mt_SOM6Imm2sO",
+     "name": "Reading between scale marks",
+     "age": [
+      9,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:sup-math-g3a-u4-s3"
+     ],
+     "note": "3上 读秤刻度，含指针落在两格之间"
+    },
+    {
+     "id": "mt_ML5t7n2-U8",
+     "name": "Area of Triangles & Parallelograms",
+     "age": [
+      10,
+      13
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5a-u6-g1"
+     ],
+     "note": "5上 平行四边形、三角形、梯形面积"
+    },
+    {
+     "id": "mt_5TBUFnCy5-",
+     "name": "Volume as additive",
+     "age": [
+      10,
+      11
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "体积可加只在排水法里隐含，未单列为概念"
+    },
+    {
+     "id": "mt_SqhXQhAEUf",
+     "name": "Solving problems with measurement conversions",
+     "age": [
+      10,
+      12
+     ],
+     "state": "form",
+     "ours": [
+      "c:mg-math-g3a-u3-g2"
+     ],
+     "note": "换算会，但「多步换算+计算」的合成问题没单列"
+    },
+    {
+     "id": "mt_nTL-owFJTF",
+     "name": "Volume of cuboids",
+     "age": [
+      10,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u3-g3"
+     ],
+     "note": "5下 长方体正方体体积公式"
+    },
+    {
+     "id": "mt_w1_convdec1",
+     "name": "Converting metric units with decimals",
+     "age": [
+      10,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g4b-u4-g4"
+     ],
+     "note": "4下 小数与单位换算"
+    },
+    {
+     "id": "mt_tegkuJA5gM",
+     "name": "Surface area using nets",
+     "age": [
+      11,
+      13
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u3-g2"
+     ],
+     "note": "5下 表面积；3上 有纸盒剪开平铺"
+    },
+    {
+     "id": "mt_i2-QaXbyzB",
+     "name": "Area by splitting shapes",
+     "age": [
+      11,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5a-u6-g1",
+      "c:mg-math-g5a-u6-g2"
+     ],
+     "note": "5上 梯形面积（分割法）+ 组合图形"
+    },
+    {
+     "id": "mt_IlDaxVr60U",
+     "name": "Volume with fraction lengths",
+     "age": [
+      11,
+      12
+     ],
+     "state": "none",
+     "ours": [],
+     "note": "分数边长的体积，教材没有"
+    },
+    {
+     "id": "mt_oMkQQ2O-ML",
+     "name": "Discounts and GST",
+     "age": [
+      11,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u7-g2",
+      "c:mg-math-g6b-u2-g1"
+     ],
+     "note": "6上/6下 折扣；GST 是澳洲税，不计"
+    }
+   ]
+  },
+  {
+   "domain": "Fractions",
+   "cn": "分数 · 小数 · 百分数",
+   "items": [
+    {
+     "id": "mt_-hTTat0mBR",
+     "name": "What Is a Half?",
+     "age": [
+      5,
+      8
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u8-g1"
+     ],
+     "note": "3上 p74「认识几分之一」从「一半」引入；6 岁前只有生活经验，未成概念"
+    },
+    {
+     "id": "mt_g3W0mdADVu",
+     "name": "Finding halves and quarters (age 5+)",
+     "age": [
+      5,
+      8
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u8-g1"
+     ],
+     "note": "3上 折纸找出 1/2、1/4"
+    },
+    {
+     "id": "mt_cFltwUQi-d",
+     "name": "Fractions of amounts",
+     "age": [
+      6,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u8-g4"
+     ],
+     "note": "3上 p85 求一个整体的几分之一、几分之几"
+    },
+    {
+     "id": "mt_hyvHv2BCwb",
+     "name": "Decomposing a shape into more equal shares",
+     "age": [
+      6,
+      8
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "3上 有平均分成几份，但没有「把 1/4 再分成 1/8」这种再分割的讲法"
+    },
+    {
+     "id": "mt_vKcxX6iNOA",
+     "name": "Basic Fraction Notation",
+     "age": [
+      6,
+      8
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u8-g1"
+     ],
+     "note": "3上 p75 分数线、分母、分子与读写"
+    },
+    {
+     "id": "mt_Xp-rj46S2w",
+     "name": "Partitioning shapes into equal shares",
+     "age": [
+      6,
+      8
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u8-g1"
+     ],
+     "note": "3上 折、分图形（平均分）"
+    },
+    {
+     "id": "mt_gC-6JXAG5S",
+     "name": "Halves, quarters and eighths",
+     "age": [
+      6,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u8-g1"
+     ],
+     "note": "3上 折出 1/2、1/4、1/8"
+    },
+    {
+     "id": "mt_YzM5goBctT",
+     "name": "Tenths",
+     "age": [
+      7,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g4b-u4-g1"
+     ],
+     "note": "4下 小数的意义：0.1 就是 1/10"
+    },
+    {
+     "id": "mt_ndGqFPWyen",
+     "name": "Fractions of a whole",
+     "age": [
+      7,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u8-g1",
+      "c:mg-math-g5b-u5-g1"
+     ],
+     "note": "3上 几分之几 → 5下 单位「1」与分数的意义"
+    },
+    {
+     "id": "mt_Kr3IyA6m-O",
+     "name": "Fractions on a number line",
+     "age": [
+      7,
+      10
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "5下 p48 练习十一「用直线上的点表示各分数」有，但只是练习题，未成概念"
+    },
+    {
+     "id": "mt_Ep7TDFuYUa",
+     "name": "Equivalent fractions on a number line",
+     "age": [
+      7,
+      10
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "同上；数轴上的等值分数没合起来讲"
+    },
+    {
+     "id": "mt_a1FdAsRKOF",
+     "name": "Simple Fraction Sums",
+     "age": [
+      7,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u8-g3"
+     ],
+     "note": "3上 p81 同分母分数加减"
+    },
+    {
+     "id": "mt_IfEgu0X449",
+     "name": "Comparing fractions",
+     "age": [
+      7,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u8-g2"
+     ],
+     "note": "3上 p77 比较同分母分数大小"
+    },
+    {
+     "id": "mt_TqDq6jyOmL",
+     "name": "Decimal equivalents of tenths and hundredths",
+     "age": [
+      8,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g4b-u4-g1",
+      "c:mg-math-g5b-u5-g5"
+     ],
+     "note": "4下 十分位百分位 → 5下 分数小数互化"
+    },
+    {
+     "id": "mt_doX1BhmFgk",
+     "name": "Hundredths",
+     "age": [
+      8,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g4b-u4-g1"
+     ],
+     "note": "4下 百分位与两位小数"
+    },
+    {
+     "id": "mt_W17Kbwm0-u",
+     "name": "Decimal Notation",
+     "age": [
+      8,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3b-u7-g1",
+      "c:mg-math-g4b-u4-g1"
+     ],
+     "note": "3下 认识小数 → 4下 小数的意义"
+    },
+    {
+     "id": "mt_09sySPqM9Z",
+     "name": "Fractions as sums of unit fractions",
+     "age": [
+      8,
+      10
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "5下 p46 教了分数单位（2/3 的分数单位是 1/3），但没写「几个单位分数合成的和式」"
+    },
+    {
+     "id": "mt_IegHBHERVa",
+     "name": "Comparing decimals with matching precision (up to two places)",
+     "age": [
+      8,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3b-u7-g2"
+     ],
+     "note": "3下 p90 比较小数大小"
+    },
+    {
+     "id": "mt_kDMKJ5Ztt6",
+     "name": "Dividing by 10 and 100",
+     "age": [
+      8,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g4b-u4-g3"
+     ],
+     "note": "4下 小数点移动引起大小变化"
+    },
+    {
+     "id": "mt_DRlbMok2lT",
+     "name": "Fraction-Decimal Equivalents",
+     "age": [
+      8,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u5-g5"
+     ],
+     "note": "5下 p77 分数和小数的互化"
+    },
+    {
+     "id": "mt_CBHwluE6Lp",
+     "name": "Adding Fractions (Same Denominator)",
+     "age": [
+      8,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u8-g3",
+      "c:mg-math-g5b-u7-g1"
+     ],
+     "note": "3上 同分母加法 → 5下 同分母加减"
+    },
+    {
+     "id": "mt_AYzE1EAvI0",
+     "name": "Fractions of a whole (age 8+)",
+     "age": [
+      8,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u5-g1"
+     ],
+     "note": "5下 分数的意义（单位「1」）"
+    },
+    {
+     "id": "mt_HnKbuCliNS",
+     "name": "Comparing fractions (age 8+)",
+     "age": [
+      8,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3a-u8-g2",
+      "c:mg-math-g5b-u5-g4"
+     ],
+     "note": "同分母比 → 通分后比"
+    },
+    {
+     "id": "mt_wB-GBDkoNr",
+     "name": "Decimals and fractions",
+     "age": [
+      8,
+      9
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3b-u7-g1",
+      "c:mg-math-g4b-u4-g1"
+     ],
+     "note": "小数与十分之几、百分之几对应"
+    },
+    {
+     "id": "mt_Fl7b8q9pI1",
+     "name": "Rounding tenths to whole numbers",
+     "age": [
+      8,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g4b-u4-g5"
+     ],
+     "note": "4下 四舍五入求小数近似数"
+    },
+    {
+     "id": "mt_3y7xKP9MjU",
+     "name": "Fractions of amounts (harder)",
+     "age": [
+      8,
+      10
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u2-g3"
+     ],
+     "note": "6上 求一个数的几分之几是多少"
+    },
+    {
+     "id": "mt_ebPelt-qAl",
+     "name": "Equivalent fractions (age 9+)",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u5-g3",
+      "c:mg-math-g5b-u5-g4"
+     ],
+     "note": "5下 分数的基本性质、约分通分"
+    },
+    {
+     "id": "mt_NaqEP8xDhZ",
+     "name": "Converting tenths to hundredths",
+     "age": [
+      9,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u5-g4",
+      "c:mg-math-g5b-u5-g5"
+     ],
+     "note": "通分到百分位、互化"
+    },
+    {
+     "id": "mt_kdWoAel3Zl",
+     "name": "Thousandths and their decimal equivalents",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g4b-u4-g1"
+     ],
+     "note": "4下 千分位与三位小数"
+    },
+    {
+     "id": "mt_933BohS9BH",
+     "name": "Comparing Decimals",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g3b-u7-g2"
+     ],
+     "note": "比较小数大小"
+    },
+    {
+     "id": "mt_TgHxujL81r",
+     "name": "Multiplying fractions",
+     "age": [
+      9,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u2-g1"
+     ],
+     "note": "6上 分数乘整数、分数乘分数"
+    },
+    {
+     "id": "mt_4ubP_RMg9o",
+     "name": "Percentage and decimal equivalents",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u7-g1"
+     ],
+     "note": "6上 百分数与小数互化"
+    },
+    {
+     "id": "mt_ZM9mhHsyYZ",
+     "name": "Understanding Percentages",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u7-g1"
+     ],
+     "note": "6上 p82 百分数的意义"
+    },
+    {
+     "id": "mt_-V7EnqU7gG",
+     "name": "Adding fractions (different denominators)",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u7-g2"
+     ],
+     "note": "5下 p93 异分母分数加减"
+    },
+    {
+     "id": "mt_VgOePicFYK",
+     "name": "Fraction Addition Concepts",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u7-g1",
+      "c:mg-math-g5b-u7-g2"
+     ],
+     "note": "5下 同分母、异分母加减（先通分再加）"
+    },
+    {
+     "id": "mt_o_p-3tCxiM",
+     "name": "Mixed numbers and improper fractions",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u5-g2"
+     ],
+     "note": "5下 p53 真分数、假分数、带分数"
+    },
+    {
+     "id": "mt_SXbZ3bC9z7",
+     "name": "Comparing fractions (age 9+)",
+     "age": [
+      9,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u5-g4"
+     ],
+     "note": "通分后比较"
+    },
+    {
+     "id": "mt_sA2OvTiech",
+     "name": "Decimals to three places",
+     "age": [
+      9,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g4b-u4-g1"
+     ],
+     "note": "4下 三位小数"
+    },
+    {
+     "id": "mt_Ii1hV4V5ql",
+     "name": "Rounding hundredths to whole numbers or tenths",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g4b-u4-g5"
+     ],
+     "note": "4下 四舍五入"
+    },
+    {
+     "id": "mt_70qDTI14td",
+     "name": "Adding and subtracting mixed numbers",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u7-g1",
+      "c:mg-math-g5b-u7-g2"
+     ],
+     "note": "5下 分数加减含带分数"
+    },
+    {
+     "id": "mt_ZLqYE7la4Z",
+     "name": "Addition and subtraction word problems",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u7-g4"
+     ],
+     "note": "5下 p99「喝果汁」这类分数实际问题"
+    },
+    {
+     "id": "mt_HJA2Oz-Zh1",
+     "name": "Fractions of a whole (age 9+)",
+     "age": [
+      9,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u5-g1"
+     ],
+     "note": "5下 分数的意义"
+    },
+    {
+     "id": "mt_w1_advfract",
+     "name": "Advanced Fraction Terminology",
+     "age": [
+      9,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u5-g2",
+      "c:mg-math-g5b-u5-g4"
+     ],
+     "note": "真分数、假分数、带分数、最简分数"
+    },
+    {
+     "id": "mt_4K1dr204Hi",
+     "name": "Decimals and fractions (age 10+)",
+     "age": [
+      10,
+      13
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u5-g5"
+     ],
+     "note": "5下 分数小数互化"
+    },
+    {
+     "id": "mt_b7T-CjOYUR",
+     "name": "Simplifying Fractions",
+     "age": [
+      10,
+      13
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u5-g4"
+     ],
+     "note": "5下 p60 约分"
+    },
+    {
+     "id": "mt_4Km38F4L-6",
+     "name": "Fractions of a whole (age 10+)",
+     "age": [
+      10,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u5-g1"
+     ],
+     "note": "5下 分数的意义"
+    },
+    {
+     "id": "mt_gx6KQK5-Kx",
+     "name": "Area with Fractions",
+     "age": [
+      10,
+      11
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "6上 分数乘法有长方形面积情境，但「分数边长的面积」没单列为概念"
+    },
+    {
+     "id": "mt_VKW8lOcFaw",
+     "name": "Multiplication as scaling",
+     "age": [
+      10,
+      11
+     ],
+     "state": "form",
+     "ours": [],
+     "note": "5上 有「乘数大于 1 / 小于 1，积与原数比」的规律（小数乘法），分数语境没单列"
+    },
+    {
+     "id": "mt_lvaSGHwvQ5",
+     "name": "Real-world fraction multiplication",
+     "age": [
+      10,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u2-g3"
+     ],
+     "note": "6上 求一个数的几分之几（实际问题）"
+    },
+    {
+     "id": "mt_ifPDOYvUqm",
+     "name": "Dividing fractions (unit fractions)",
+     "age": [
+      10,
+      13
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u3-g2"
+     ],
+     "note": "6上 分数除法"
+    },
+    {
+     "id": "mt_AabJisinfi",
+     "name": "Multiplying fractions (age 10+)",
+     "age": [
+      10,
+      13
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u2-g1"
+     ],
+     "note": "6上 分数乘法"
+    },
+    {
+     "id": "mt_rCMdwG-YOE",
+     "name": "Dividing unit fractions and whole numbers",
+     "age": [
+      10,
+      11
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u3-g2"
+     ],
+     "note": "6上 分数除以整数"
+    },
+    {
+     "id": "mt_14T5yPXUq_",
+     "name": "Adding Fractions (Unlike Denominators)",
+     "age": [
+      10,
+      13
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g5b-u7-g2"
+     ],
+     "note": "5下 异分母分数加减"
+    },
+    {
+     "id": "mt_1PAWhRhpdg",
+     "name": "Dividing by Fractions",
+     "age": [
+      10,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u3-g2",
+      "c:mg-math-g6a-u3-g1"
+     ],
+     "note": "6上 p32-33 倒数与除以分数"
+    },
+    {
+     "id": "mt_e7filQgayF",
+     "name": "Fraction Word Problems",
+     "age": [
+      10,
+      13
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u2-g3",
+      "c:mg-math-g6a-u3-g3"
+     ],
+     "note": "6上 分数乘除实际问题"
+    },
+    {
+     "id": "mt_J339bO7qLe",
+     "name": "Multiplying fractions (age 11+)",
+     "age": [
+      11,
+      12
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u2-g1"
+     ],
+     "note": "6上 分数乘法"
+    },
+    {
+     "id": "mt_gNUE4B3vuk",
+     "name": "Four operations with positive and negative fractions & mixed numbers",
+     "age": [
+      11,
+      13
+     ],
+     "state": "none",
+     "ours": [],
+     "note": "正负数分数四则，初中内容；小学 6下 只到认识负数与数轴"
+    },
+    {
+     "id": "mt_SBkTGjiZjZ",
+     "name": "Decimals and fractions (age 11+)",
+     "age": [
+      11,
+      13
+     ],
+     "state": "none",
+     "ours": [],
+     "note": "11–13 岁段落在初中（有理数）"
+    },
+    {
+     "id": "mt_9Y96vxG_LH",
+     "name": "Dividing fractions",
+     "age": [
+      11,
+      13
+     ],
+     "state": "has",
+     "ours": [
+      "c:mg-math-g6a-u3-g2"
+     ],
+     "note": "6上 分数除法"
+    }
+   ]
+  }
+ ]
 }
