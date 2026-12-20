@@ -285,6 +285,16 @@ def main() -> None:
       </div>
       <div class="flag">不用一册册点开翻了</div>
     </a>
+    <a class="book" href="map.html" style="grid-column: 1 / -1">
+      <h2>概念地图 <em>三科排开</em></h2>
+      <div class="meta">数学按 20 个主题、语文按 16 条能力线，各自把 12 册竖着排开；三科 507 条还有一张能转的立体星图</div>
+      <div class="nums">
+        <span><b>191</b>条数学</span>
+        <span><b>128</b>条语文</span>
+        <span><b>507</b>条星图</span>
+      </div>
+      <div class="flag">看的是「什么先学、什么后学」——不是课程标准，也不是标准答案</div>
+    </a>
   </div>
 </div>
 <!--WB_JS-->

@@ -767,6 +767,33 @@ body[data-page="book"] .hero {
 
 
 
+/* ===== 单元能力线（语文）：这一课的要素落在哪条线上、全六年第几次 ===== */
+.chline {
+  margin: 9px 0 13px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fffaf2;
+  border: 1px solid #efdfc6;
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.clrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.clrow + .clrow { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #f1e5d3; }
+.clname { font-weight: 650; color: #8a4f14; }
+.clpos { font-size: 11.5px; color: #a08a6d; letter-spacing: .02em; }
+.clk { font-size: 11.5px; color: #b3a48e; margin-left: 4px; }
+.clgo {
+  color: #7a5b33;
+  text-decoration: none;
+  border-bottom: 1px dotted #dcbe92;
+}
+.clgo:hover { color: #8a4f14; border-bottom-color: #b4691f; }
+.clend { font-style: normal; font-size: 11.5px; color: #b3a48e; }
+@media (max-width: 640px) {
+  .chline { font-size: 12px; line-height: 1.75; padding: 8px 10px; }
+}
+.clsep { color: #bfa98a; }
+
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 8px; }
 .book {
   display: block; padding: 20px 22px; background: #fff; border: 1px solid var(--line);
