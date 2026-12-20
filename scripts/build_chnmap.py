@@ -69,26 +69,15 @@ for e in _low_raw["items"]:
                 else "chn/%s/index.html" % e["book"],
     })
 
-# 先决三层：拼音 / 识字 / 写字。它们不是能力线，是读写之前要先有的工具，
-# 所以单列一组、只落在 1上–2下 四层、画成方块（不是圆点）。数量直接数 goals，不估。
+# 先决三层：拼音 / 识字 / 写字。它们**同样是教材要求**（每个单元都写着要认几个字、写几个字），
+# 只是排在读写之前。所以用**同一种圆点**、同一套连线规则，一个单元一个点，
+# 只靠「列的分组 + 区标题 + 底色」说明它们的层级，不靠形状。
 BASE = [
     ("拼音", lambda g: g["type"].startswith("pinyin")),
     ("识字", lambda g: g["type"] == "read_char"),
     ("写字", lambda g: g["type"] == "write_char"),
 ]
-base_rows = []
-for bid, lab in LOW_BOOKS:
-    d = _idx_cache.get(bid) or json.loads(
-        (DER / bid / "knowledge_index.json").read_text(encoding="utf-8"))
-    _idx_cache[bid] = d
-    for name, f in BASE:
-        hits = []
-        for u in d["units"]:
-            for g in (u.get("goals") or []):
-                if f(g):
-                    hits.append({"u": u["name"], "t": g["text"]})
-        if hits:
-            base_rows.append({"line": name, "b": lab, "bid": bid, "hits": hits})
+BASE_ORDER = [n for n, _ in BASE]
 
 data = json.loads(SRC.read_text(encoding="utf-8"))
 by_name = {l["name"]: l for l in data["lines"]}
@@ -97,72 +86,53 @@ missing = sorted(set(by_name) - set(KIND))
 if missing:
     raise SystemExit("有能力线没标读/写：%s" % missing)
 
+for name in BASE_ORDER:
+    by_name[name] = {"name": name, "items": [], "n": 0}
+    KIND[name] = "base"
+
+for bid, lab in LOW_BOOKS:
+    d = _idx_cache.get(bid) or json.loads(
+        (DER / bid / "knowledge_index.json").read_text(encoding="utf-8"))
+    _idx_cache[bid] = d
+    for u in d["units"]:
+        lessons = u.get("lessons") or []
+        first_l = next((x for x in lessons if re.search(r"-l\d+$", x)),
+                       lessons[0] if lessons else None)
+        href = ("chn/%s/index.html?l=%s" % (bid, first_l)) if first_l \
+               else ("chn/%s/index.html" % bid)
+        for name, f in BASE:
+            hits = [g["text"] for g in (u.get("goals") or []) if f(g)]
+            if not hits:
+                continue
+            by_name[name]["items"].append({
+                "b": lab, "u": u["name"], "i": 0,
+                "n": hits[0] if len(hits) == 1 else "%s 等 %d 条" % (hits[0], len(hits)),
+                "all": hits, "p": None, "bid": bid, "l": first_l,
+                "base": 1, "href": href,
+            })
+
+for name in BASE_ORDER:
+    by_name[name]["n"] = len(by_name[name]["items"])
+    if not by_name[name]["items"]:
+        raise SystemExit("先决列「%s」一条都没有" % name)
+
 for r in low_rows:
     by_name[r["line"]]["items"].append(r)
 
 # 区顺序：先决（3 列）→ 读（8 列）→ 写（8 列）
-order = ([n for n in LINES if KIND[n] == "read"]
+order = (BASE_ORDER
+         + [n for n in LINES if KIND[n] == "read"]
          + [n for n in LINES if KIND[n] == "write"])
-BASE_ORDER = [n for n, _ in BASE]
 
 points = []
 themes = []
 x = PAD_LEFT
 zones = []
-base_bars = []
 
 for zi, kind in enumerate(("base", "read", "write")):
-    if kind == "base":
-        names = BASE_ORDER
-    else:
-        names = [n for n in order if KIND[n] == kind]
+    names = [n for n in order if KIND[n] == kind]
     zx = x
     for name in names:
-        if kind == "base":
-            arr = [r for r in base_rows if r["line"] == name]
-            per = collections.Counter(r["b"] for r in arr)
-            counts = [per.get(LAYERS[k], 0) for k in range(len(LAYERS))]
-            width = BASE_W
-            nsum = sum(len(r["hits"]) for r in arr)
-            themes.append({
-                "name": name, "x": x, "cx": x + width / 2.0, "w": width,
-                "n": nsum, "counts": counts,
-                "maxCount": max([len(r["hits"]) for r in arr]) if arr else 1,
-                "sep": name != names[0], "kind": kind,
-                "labelY": (H - PAD_BOTTOM + 28) if (names.index(name) % 2 == 0)
-                          else (H - PAD_BOTTOM + 76),
-            })
-            # 连着几册都有的（识字），拉一根淡柱 —— 一眼看出「这件事贯穿了哪几册」
-            lis = [k for k in range(len(LAYERS)) if per.get(LAYERS[k])]
-            if len(lis) > 1:
-                base_bars.append({
-                    "x": round(x + width / 2.0, 1),
-                    "y0": H - PAD_BOTTOM - min(lis) * LAYER_GAP,
-                    "y1": H - PAD_BOTTOM - max(lis) * LAYER_GAP,
-                })
-            for li in range(len(LAYERS)):
-                layer_hits = [r for r in arr if r["b"] == LAYERS[li]]
-                if not layer_hits:
-                    continue
-                r0 = layer_hits[0]
-                units = []
-                for h in r0["hits"]:
-                    if h["u"] not in units:
-                        units.append(h["u"])
-                points.append({
-                    "x": round(x + width / 2.0, 1), "y": H - PAD_BOTTOM - li * LAYER_GAP,
-                    "sq": min(12, 5 + len(r0["hits"]) * 0.9),
-                    "t": len(themes) - 1, "li": li, "kind": "base",
-                    "book": r0["b"],
-                    "unit": (units[0] + (" 等 %d 个单元" % len(units))) if len(units) > 1 else units[0],
-                    "line": name,
-                    "text": "%d 条目标，%d 个单元" % (len(r0["hits"]), len(units)),
-                    "detail": [h["t"] for h in r0["hits"]],
-                    "all": [], "pg": None, "pos": 0, "total": len(r0["hits"]),
-                    "zw": 0, "dv": 0, "basis": "", "href": "",
-                })
-            x += width
-            continue
         arr = by_name[name]["items"]
         per = collections.Counter(i["b"] for i in arr)
         max_n = max(per.values()) if per else 1
@@ -195,6 +165,7 @@ for zi, kind in enumerate(("base", "read", "write")):
                     "pos": (arr.index(it) + 1), "total": by_name[name]["n"],
                     "zw": 1 if kind == "write" else 0,
                     "dv": it.get("derived", 0),
+                    "base": it.get("base", 0),
                     "basis": it.get("basis", ""),
                     "href": it.get("href") or (
                         ("chn/%s/index.html?l=%s" % (it["bid"], it["l"])) if it.get("l") else ""),
@@ -203,7 +174,7 @@ for zi, kind in enumerate(("base", "read", "write")):
     zy = (H - PAD_BOTTOM - 3 * LAYER_GAP - 26) if kind == "base" else (PAD_TOP - 26)
     zh = (3 * LAYER_GAP + 52) if kind == "base" else (H - PAD_BOTTOM - PAD_TOP + 40)
     zones.append({
-        "name": {"base": "先决",
+        "name": {"base": "先决 · 读写之前要先有的",
                  "read": "读 · 读懂别人写的",
                  "write": "写 · 自己写出来"}[kind],
         "x": zx, "w": x - zx, "y": zy, "h": zh, "titleY": zy - 14,
@@ -215,7 +186,7 @@ W = x - ZONE_GAP + PAD_RIGHT
 
 longest = max(themes, key=lambda t: t["n"])
 derived_n = sum(1 for p in points if p["dv"])
-base_n = sum(1 for p in points if p.get("kind") == "base")
+base_n = sum(1 for p in points if p.get("base"))
 
 payload = {
     "W": round(W), "H": H,
@@ -224,7 +195,6 @@ payload = {
     "lines": themes,
     "zones": zones,
     "points": points,
-    "bars": base_bars,
     "longest": {"name": longest["name"], "n": longest["n"]},
     "lowN": derived_n,
     "baseN": base_n,
@@ -246,7 +216,7 @@ html = html.replace('role="img" aria-label="小学语文 128 条单元要素按�
 
 OUT.write_text(html, encoding="utf-8")
 
-print("点 %d 条（先决 %d 个方块 / 能力线 %d 次 / 归纳 %d 条）| 列 %d | 画布 %d × %d" % (
+print("点 %d 条（先决 %d / 能力线 %d / 归纳 %d）| 列 %d | 画布 %d × %d" % (
     len(points), base_n, len(points) - base_n - derived_n, derived_n, len(themes), payload["W"], H))
 for t in themes:
     bells = ",".join(LAYERS[i] for i in range(len(LAYERS)) if t["counts"][i])
