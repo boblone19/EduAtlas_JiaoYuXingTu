@@ -27,9 +27,6 @@
   .legend i{width:11px;height:11px;border-radius:50%;display:inline-block;transition:transform .15s}
   .legend div.off i{transform:scale(.72)}
   .legend b{color:#dfe4ec;font-weight:600;font-variant-numeric:tabular-nums}
-  .legend .hintline{margin-top:12px;color:#5f6a79;font-size:11px}
-  .legend .enmiss{max-width:250px;margin-top:13px;padding-top:11px;border-top:1px solid #262c36;
-    line-height:1.75;color:#6b7686}
 
   .hint{position:fixed;right:3vw;bottom:5vh;font-size:12px;color:#5f6a79}
   .hint kbd{font:inherit;color:#9aa3b0}
@@ -491,13 +488,7 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
   legendEl.innerHTML =
       '<div data-k="math"><i style="background:' + COLOR.math + '"></i>数学 <b>' + st.math + "</b> 条</div>"
     + '<div data-k="chn"><i style="background:' + COLOR.chn  + '"></i>语文 <b>' + st.chn  + "</b> 条</div>"
-    + '<div data-k="en"><i style="background:' + COLOR.en   + '"></i>英语 <b>' + st.en   + "</b> 条</div>"
-    + '<div class="hintline">数学先修边 <b>' + st.pre + "</b> 条：一对一 " + (st.preDirect || "—")
-    + " / 1:N 摊开 " + (st.pre - (st.preDirect || 0)) + "</div>"
-    + '<div class="hintline">默认不画线 · 点一个点才连它<b>直接</b>的上下游（虚线=先会，实线=解锁）</div>'
-    + '<div class="hintline">被间接影响的点只是变暗，不连线；「显示全部连线」看全貌</div>'
-    + '<div class="hintline">语文、英语 ' + st.links + " 条是教材顺序线</div>"
-    + '<div class="hintline">点科目名可以只留一科；右下「显示全部连线」只画一对一的</div>';
+    + '<div data-k="en"><i style="background:' + COLOR.en   + '"></i>英语 <b>' + st.en   + "</b> 条</div>";
 
   legendEl.querySelectorAll("div[data-k]").forEach(el => {
     el.addEventListener("click", () => {
