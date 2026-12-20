@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小学英语：81 个单元按话题排开是什么形状</title>
+<style>
+{{TOKENS}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper,#f6f2e9);color:var(--ink,#22201c);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:38px 20px 72px}
+  .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#0f766e);text-transform:uppercase}
+  h1{margin:0 0 10px;font-size:30px;line-height:1.28;letter-spacing:-.01em}
+  .lede{margin:0 0 22px;max-width:62ch;font-size:15px;color:#57534c}
+  .scope{margin:0 0 24px;max-width:62ch;padding-left:13px;border-left:2px solid var(--brand,#0f766e);
+         font-size:13.5px;line-height:1.8;color:#6d675b}
+  .scope b{color:#3f3b35;font-weight:600}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;padding:0;list-style:none}
+  .stats li{padding:7px 13px;border:1px solid #cfe0dc;border-radius:999px;
+            background:#fffdf8;font-size:13px;color:#3f3b35}
+  .stats b{color:var(--brand,#0f766e);font-weight:650}
+
+  .chart{position:relative;margin:0 0 8px;padding:8px 0 0;overflow-x:auto;overflow-y:hidden}
+  .scrollhint{display:none;margin:4px 0 12px;font-size:12px;color:#8a8275}
+  .chart svg{display:block;width:100%;min-width:900px;height:auto}
+  .chart .tip{position:absolute;z-index:5;max-width:320px;padding:10px 13px;border-radius:10px;
+              background:#fffdf8;border:1px solid #d9d2c4;box-shadow:0 8px 22px rgba(60,50,30,.16);
+              font-size:12.5px;line-height:1.55;color:#33302b;pointer-events:none;opacity:0;
+              transition:opacity .12s}
+  .chart .tip.on{opacity:1}
+  .chart .tip .t{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.06em;color:#8a8275}
+  .chart .tip .q{display:block;margin-top:6px;color:#4a4640}
+  .chart .tip .m{display:block;margin-top:6px;font-size:11px;color:#8a8275}
+
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 30px;font-size:12.5px;color:#57534c}
+  .legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;vertical-align:1px}
+  .legend i.hollow{background:#fffdf8;border:2px solid var(--brand,#0f766e);width:11px;height:11px}
+
+  .notes{margin:0 0 34px;padding:16px 18px 12px;border:1px solid #d9e6e2;border-radius:12px;background:#fffdf8}
+  .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:#8a8275}
+  .note{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:7px 0;font-size:13px;line-height:1.68;
+        border-top:1px solid rgba(0,0,0,.055)}
+  .note:first-of-type{border-top:none}
+  .note b{font-weight:600;color:var(--brand,#0f766e)}
+  .note span{color:#5f5a51}
+
+  footer{margin:40px 0 0;padding-top:18px;border-top:1px solid #e0e5e2;font-size:12px;color:#8a8275}
+  footer p{margin:4px 0}
+
+  @media (max-width:620px){
+    .wrap{padding:26px 16px 56px}
+    h1{font-size:22px}
+    .lede{font-size:14px}
+    .scope{font-size:12.5px;line-height:1.75}
+    .chart svg{min-width:860px}
+    .scrollhint{display:block}
+    .note{grid-template-columns:1fr;gap:1px}
+  }
+  .back{color:#8a8275;text-decoration:none;border-bottom:1px solid rgba(138,130,117,.35);font-size:12px}
+  .back:hover{color:#57534c}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">概念地图 · 英语 <a class="back" href="map.html">数学那张 →</a> · <a class="back" href="chnmap.html">语文那张 →</a> · <a class="back" href="map3d.html">三科星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
+  <h1>小学英语的 81 个单元，按话题排开是什么形状</h1>
+  <p class="lede">英语的单元结构和数学、语文都不一样：<b>一个单元就是一个话题</b>（Teachers / Pets / Shopping），不是一个单元里装几条知识点。所以这张图不是「知识点 × 册次」，是「话题 × 册次」——横向是 8 册，纵向是这套教材用过的全部话题，点是一个单元，同一条话题在相邻册次之间连线。点一个点看那个单元的标题和页码，再点一下就去那一册。</p>
+  <p class="scope">图上分两区：<b>上面 {{N_MULTI}} 条话题讲过不止一次</b>，读的是「哪条线真的回来了」；<b>下面 {{N_SINGLE}} 条只讲一次</b>，读的是「每册新开了哪些话题」。<b>空心点</b>是 5 下、6 下 的单元——那两册教材是另一套版式，目录里没有话题栏，话题是按单元标题定的，不跟其他册的教材原话混在一起。英语从三年级开始，没有 1、2 年级，所以横轴从 3 上起。</p>
+  <ul class="stats" id="stats"></ul>
+
+  <div class="chart" id="chart">
+    <svg id="map" viewBox="0 0 1000 700" role="img" aria-label="小学英语 81 个单元按册次与话题排布的可视化"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+  <p class="scrollhint">图比较宽，左右滑动可以看全部 8 册。</p>
+  <div class="legend" id="legend"></div>
+
+  <div class="notes">
+    <p class="noteshead">只看图会问的几件事</p>
+    <div class="note"><b>为什么只有 8 册</b><span>英语从三年级开课，1、2 年级那四册不存在。想看低年级的英语预备内容，门户里有单独一页讲家长的安排。</span></div>
+    <div class="note"><b>Festivals 讲了 6 次</b><span>3下 儿童节 → 4下 端午 → 5上 春节 → 6上 中秋 → 6上 节日 → 6下 国际儿童节。这是英语里最长的一条线，和数学的「乘除法」一样，是教材真正反复回来的东西。</span></div>
+    <div class="note"><b>话题名做过归并</b><span>教材自己写法不统一：4下 写「A traditional festival」、6下 写「Festivals」，同一件事。不归并就会散成两条互不相干的线，看不出「六年讲了六次」。归并只做同一件事的不同说法，不做上位归并——Fruit（水果）和 Food（食物）不并。</span></div>
+    <div class="note"><b>字母不在图上</b><span>Aa–Zz 全在 3上 的前六个单元里排完，是一个单元内的事，不跨册，画在这张图上只会是一个点。这一点写在每册页的单元目标里。</span></div>
+    <div class="note"><b>「词」这一层还没进图</b><span>这张图只到单元这一层，没画每个单元里学了哪些单词。要画得先把 8 册的词表抽成结构化数据。</span></div>
+  </div>
+
+  <footer>
+    <p>数据：《义务教育教科书·英语》三上至六下 8 册 81 个单元，话题取自各册目录页的 <code>Themes/Topics</code> 栏（5下、6下 除外，见上）；单元标题与页码取自考材正文（<code>data/derived/en/*/themes.json</code>）。</p>
+    <p>这不是课程标准，也不是教材答案——它只说明这套教材把什么话题、按什么顺序放进了哪一册。同一条话题里的先后是教材顺序，不是「必须先学前一个」。</p>
+  </footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+(function(){
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("map");
+  const tip = document.getElementById("tip");
+  const BRAND = "#0f766e";
+
+  function el(tag, attrs){
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  const gCols = el("g", {}), gRows = el("g", {}), gLinks = el("g", {}),
+        gDots = el("g", {}), gText = el("g", {});
+  svg.append(gCols, gRows, gLinks, gDots, gText);
+
+  // 列底：交替浅色，8 册一眼数得清
+  DATA.cols.forEach(function(C, i){
+    if (i % 2 === 0){
+      gCols.appendChild(el("rect", {
+        x: C.x - 48, y: 20, width: 96, height: DATA.H - 56,
+        fill: "#f1f6f4"
+      }));
+    }
+    const t = el("text", {
+      x: C.x, y: 18, "text-anchor": "middle",
+      "font-size": 15, fill: "#4e5f5b", "font-weight": 600
+    });
+    t.textContent = C.label;
+    gText.appendChild(t);
+  });
+
+  // 分区标题 + 分隔
+  DATA.seps.forEach(function(S){
+    const t = el("text", {
+      x: DATA.padLeft - 8, y: S.y, "text-anchor": "start",
+      "font-size": 12, fill: "#8a8275", "letter-spacing": ".02em",
+      stroke: "#f6f2e9", "stroke-width": 3.5, "paint-order": "stroke"
+    });
+    t.textContent = S.text;
+    gText.appendChild(t);
+  });
+  DATA.rows.forEach(function(R){
+    if (R.zone === 0){
+      gRows.appendChild(el("line", {
+        x1: DATA.padLeft - 6, y1: R.y, x2: DATA.W - 20, y2: R.y,
+        stroke: "#eef3f1", "stroke-width": 1
+      }));
+      const t = el("text", {
+        x: DATA.padLeft - 14, y: R.y + 4.5, "text-anchor": "end",
+        "font-size": 12, fill: "#4a5754"
+      });
+      t.textContent = R.name;
+      gText.appendChild(t);
+    } else {
+      const t = el("text", {
+        x: DATA.padLeft - 14, y: R.y + 4.5, "text-anchor": "end",
+        "font-size": 12, fill: "#8b9694"
+      });
+      t.textContent = R.name;
+      gText.appendChild(t);
+    }
+  });
+
+  // 连线
+  DATA.links.forEach(function(L){
+    const attrs = {
+      x1: L.x1, y1: L.y1, x2: L.x2, y2: L.y2,
+      stroke: BRAND, "stroke-width": 1.3,
+      "stroke-opacity": L.gap > 1 ? .30 : .42
+    };
+    if (L.gap > 1) attrs["stroke-dasharray"] = "3 4";
+    gLinks.appendChild(el("line", attrs));
+  });
+
+  // 点
+  DATA.points.forEach(function(p){
+    const multi = DATA.rows[p.row].n > 1;
+    const attrs = {
+      cx: p.x, cy: p.y, r: p.r,
+      fill: p.hollow ? "#fffdf8" : (multi ? BRAND : "#7fb3ac"),
+      stroke: p.hollow ? BRAND : "#fffdf8",
+      "stroke-width": p.hollow ? 1.9 : 1.5,
+      style: "cursor:pointer"
+    };
+    const c = el("circle", attrs);
+    c.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
+    c.addEventListener("mousemove", moveTip);
+    c.addEventListener("mouseleave", hideTip);
+    c.addEventListener("click", function(){ if (p.href) location.href = p.href; });
+    gDots.appendChild(c);
+  });
+
+  function showTip(p, ev){
+    const R = DATA.rows[p.row];
+    tip.innerHTML = '<span class="t">' + DATA.cols[p.li].label + ' · Unit ' + p.no + '</span>'
+      + '<b>' + p.name + '</b>'
+      + '<span class="q">话题：' + R.name
+      + (R.raws && R.raws.length ? '（教材写「' + p.raw + '」）' : '') + '</span>'
+      + '<span class="m">教材 p' + p.pg
+      + ' · 这个话题讲过 ' + R.n + ' 次'
+      + (p.hollow ? ' · 话题按标题定，教材没有话题栏' : '')
+      + ' · 点一下去看这一册</span>';
+    tip.classList.add("on");
+    moveTip(ev);
+  }
+  function moveTip(ev){
+    const box = tip.parentNode.getBoundingClientRect();
+    let x = ev.clientX - box.left + 14;
+    let y = ev.clientY - box.top + 14;
+    if (x + tip.offsetWidth > box.width - 8) x = ev.clientX - box.left - tip.offsetWidth - 14;
+    if (y + tip.offsetHeight > box.height - 8) y = ev.clientY - box.top - tip.offsetHeight - 14;
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  }
+  function hideTip(){ tip.classList.remove("on"); }
+
+  // 统计条
+  const S = DATA.stats;
+  document.getElementById("stats").innerHTML = [
+    ['<b>' + S.units + '</b> 个单元', '都在这张图上'],
+    ['<b>' + S.themes + '</b> 个话题', S.multi + ' 条讲过不止一次'],
+    ['最长一条：<b>' + S.top.name + ' ' + S.top.n + ' 次</b>', ''],
+    ['<b>' + S.manual + '</b> 个空心点', '话题按标题定']
+  ].map(function(a){
+    return '<li>' + a[0] + (a[1] ? ' <span style="color:#8a8275">· ' + a[1] + '</span>' : '') + '</li>';
+  }).join("");
+
+  // 图例
+  document.getElementById("legend").innerHTML = [
+    '<span><i style="background:' + BRAND + '"></i>话题讲过不止一次（上面那区）</span>',
+    '<span><i style="background:#7fb3ac"></i>只讲一次（下面那区）</span>',
+    '<span><i class="hollow"></i>空心 = 5下 6下，话题按单元标题定</span>',
+    '<span>悬停看点，教材原文写法会单独标出</span>'
+  ].join("");
+})();
+</script>
+</body>
+</html>

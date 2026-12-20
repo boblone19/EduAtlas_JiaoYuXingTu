@@ -90,6 +90,8 @@ ALIAS = {
     "Places where we live": "Places",
     "Cities in China": "Places",
     "Places in the world": "Places",
+    "Places near school": "Places",       # 5下「邮局在我学校附近」，同一条「地方」线
+    "Age": "Numbers",                     # 3上「How old are you?」同时数 1–10，接 3下 的 13–20
 }
 
 

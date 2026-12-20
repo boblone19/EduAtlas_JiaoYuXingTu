@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小学英语：81 个单元按话题排开是什么形状</title>
+<style>
+/* 全站视觉底子 —— 三科共用一份，只在这里定义。
+ *
+ * 分工：
+ *   中性层（纸色、墨色、灰、线、圆角、阴影、字体）全站一样；
+ *   科目差异只有一组品牌色（--brand / --brand-soft / --brand-line / --brand-deep），
+ *   由 body 上的 .subj-chn / .subj-math / .subj-en 切换。
+ *
+ * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
+ * 页面自己的样式表写在它后面，需要时可以直接覆盖。
+ *
+ * 为什么是纸色而不是白/冷灰：这是给小学生和家长用的课本工具，
+ * 暖色 + 硬阴影更像一本摊开的书，冷灰 + 蓝渐变是后台管理系统的语言。
+ */
+
+:root {
+  /* —— 纸与墨 —— */
+  --paper: #fff8ee;        /* 页面底 */
+  --paper-2: #fdf1e0;      /* 次级底（表头、代码块、选中行） */
+  --card: #ffffff;         /* 卡片 */
+  --ink: #2e2a26;          /* 正文 */
+  --muted: #7a7168;        /* 次要文字 */
+  --line: #ecdfca;         /* 分隔线、卡片边框 */
+  --line-soft: #f4ebdc;    /* 更弱的分隔线（列表行之间） */
+
+  /* —— 形状 —— */
+  --radius: 18px;          /* 大卡片 */
+  --radius-sm: 12px;       /* 小卡、按钮、输入框 */
+  --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
+
+  /* —— 字体 ——
+     拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
+     以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
+  --font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
+          "Hiragino Sans GB", sans-serif;
+  --kai: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", serif;
+
+  /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
+     做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
+  --bg: var(--paper);
+  --dim: var(--muted);
+
+  /* —— 语义色：对/错，三科一样 —— */
+  --ok: #2f7a44;
+  --ok-bg: #f2fbf4;
+  --ok-line: #a8d8b6;
+  --bad: #a33;
+  --bad-bg: #fdf3f3;
+  --bad-line: #e8a1a1;
+
+  /* 默认语文，避免漏加 class 时没有品牌色可用 */
+  --brand: #b4691f;
+  --brand-soft: #fdf3e4;
+  --brand-line: #f0dcc0;
+  --brand-deep: #8a4d12;
+}
+
+/* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
+   都压在同一明度带里，才不会把纸色搅花。 */
+.subj-chn  { --brand: #b4691f; --brand-soft: #fdf3e4; --brand-line: #f0dcc0; --brand-deep: #8a4d12; }
+.subj-math { --brand: #1e63b0; --brand-soft: #eaf1fa; --brand-line: #c9dcf2; --brand-deep: #154a86; }
+.subj-en   { --brand: #0f766e; --brand-soft: #e6f4f2; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(242, 160, 61, .14) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
+   现在只有纸色、大字、一行灰说明，和语文一致。 */
+.page-head { padding: 34px 0 8px; }
+.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .5px; font-weight: 700; }
+.page-head h1 em { font-style: normal; color: var(--brand); }
+.page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.page-head .links a { color: var(--brand); }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper,#f6f2e9);color:var(--ink,#22201c);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:38px 20px 72px}
+  .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#0f766e);text-transform:uppercase}
+  h1{margin:0 0 10px;font-size:30px;line-height:1.28;letter-spacing:-.01em}
+  .lede{margin:0 0 22px;max-width:62ch;font-size:15px;color:#57534c}
+  .scope{margin:0 0 24px;max-width:62ch;padding-left:13px;border-left:2px solid var(--brand,#0f766e);
+         font-size:13.5px;line-height:1.8;color:#6d675b}
+  .scope b{color:#3f3b35;font-weight:600}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;padding:0;list-style:none}
+  .stats li{padding:7px 13px;border:1px solid #cfe0dc;border-radius:999px;
+            background:#fffdf8;font-size:13px;color:#3f3b35}
+  .stats b{color:var(--brand,#0f766e);font-weight:650}
+
+  .chart{position:relative;margin:0 0 8px;padding:8px 0 0;overflow-x:auto;overflow-y:hidden}
+  .scrollhint{display:none;margin:4px 0 12px;font-size:12px;color:#8a8275}
+  .chart svg{display:block;width:100%;min-width:900px;height:auto}
+  .chart .tip{position:absolute;z-index:5;max-width:320px;padding:10px 13px;border-radius:10px;
+              background:#fffdf8;border:1px solid #d9d2c4;box-shadow:0 8px 22px rgba(60,50,30,.16);
+              font-size:12.5px;line-height:1.55;color:#33302b;pointer-events:none;opacity:0;
+              transition:opacity .12s}
+  .chart .tip.on{opacity:1}
+  .chart .tip .t{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.06em;color:#8a8275}
+  .chart .tip .q{display:block;margin-top:6px;color:#4a4640}
+  .chart .tip .m{display:block;margin-top:6px;font-size:11px;color:#8a8275}
+
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 30px;font-size:12.5px;color:#57534c}
+  .legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;vertical-align:1px}
+  .legend i.hollow{background:#fffdf8;border:2px solid var(--brand,#0f766e);width:11px;height:11px}
+
+  .notes{margin:0 0 34px;padding:16px 18px 12px;border:1px solid #d9e6e2;border-radius:12px;background:#fffdf8}
+  .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:#8a8275}
+  .note{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:7px 0;font-size:13px;line-height:1.68;
+        border-top:1px solid rgba(0,0,0,.055)}
+  .note:first-of-type{border-top:none}
+  .note b{font-weight:600;color:var(--brand,#0f766e)}
+  .note span{color:#5f5a51}
+
+  footer{margin:40px 0 0;padding-top:18px;border-top:1px solid #e0e5e2;font-size:12px;color:#8a8275}
+  footer p{margin:4px 0}
+
+  @media (max-width:620px){
+    .wrap{padding:26px 16px 56px}
+    h1{font-size:22px}
+    .lede{font-size:14px}
+    .scope{font-size:12.5px;line-height:1.75}
+    .chart svg{min-width:860px}
+    .scrollhint{display:block}
+    .note{grid-template-columns:1fr;gap:1px}
+  }
+  .back{color:#8a8275;text-decoration:none;border-bottom:1px solid rgba(138,130,117,.35);font-size:12px}
+  .back:hover{color:#57534c}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">概念地图 · 英语 <a class="back" href="map.html">数学那张 →</a> · <a class="back" href="chnmap.html">语文那张 →</a> · <a class="back" href="map3d.html">三科星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
+  <h1>小学英语的 81 个单元，按话题排开是什么形状</h1>
+  <p class="lede">英语的单元结构和数学、语文都不一样：<b>一个单元就是一个话题</b>（Teachers / Pets / Shopping），不是一个单元里装几条知识点。所以这张图不是「知识点 × 册次」，是「话题 × 册次」——横向是 8 册，纵向是这套教材用过的全部话题，点是一个单元，同一条话题在相邻册次之间连线。点一个点看那个单元的标题和页码，再点一下就去那一册。</p>
+  <p class="scope">图上分两区：<b>上面 17 条话题讲过不止一次</b>，读的是「哪条线真的回来了」；<b>下面 38 条只讲一次</b>，读的是「每册新开了哪些话题」。<b>空心点</b>是 5 下、6 下 的单元——那两册教材是另一套版式，目录里没有话题栏，话题是按单元标题定的，不跟其他册的教材原话混在一起。英语从三年级开始，没有 1、2 年级，所以横轴从 3 上起。</p>
+  <ul class="stats" id="stats"></ul>
+
+  <div class="chart" id="chart">
+    <svg id="map" viewBox="0 0 998 1325" role="img" aria-label="小学英语 81 个单元按册次与话题排布的可视化"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+  <p class="scrollhint">图比较宽，左右滑动可以看全部 8 册。</p>
+  <div class="legend" id="legend"></div>
+
+  <div class="notes">
+    <p class="noteshead">只看图会问的几件事</p>
+    <div class="note"><b>为什么只有 8 册</b><span>英语从三年级开课，1、2 年级那四册不存在。想看低年级的英语预备内容，门户里有单独一页讲家长的安排。</span></div>
+    <div class="note"><b>Festivals 讲了 6 次</b><span>3下 儿童节 → 4下 端午 → 5上 春节 → 6上 中秋 → 6上 节日 → 6下 国际儿童节。这是英语里最长的一条线，和数学的「乘除法」一样，是教材真正反复回来的东西。</span></div>
+    <div class="note"><b>话题名做过归并</b><span>教材自己写法不统一：4下 写「A traditional festival」、6下 写「Festivals」，同一件事。不归并就会散成两条互不相干的线，看不出「六年讲了六次」。归并只做同一件事的不同说法，不做上位归并——Fruit（水果）和 Food（食物）不并。</span></div>
+    <div class="note"><b>字母不在图上</b><span>Aa–Zz 全在 3上 的前六个单元里排完，是一个单元内的事，不跨册，画在这张图上只会是一个点。这一点写在每册页的单元目标里。</span></div>
+    <div class="note"><b>「词」这一层还没进图</b><span>这张图只到单元这一层，没画每个单元里学了哪些单词。要画得先把 8 册的词表抽成结构化数据。</span></div>
+  </div>
+
+  <footer>
+    <p>数据：《义务教育教科书·英语》三上至六下 8 册 81 个单元，话题取自各册目录页的 <code>Themes/Topics</code> 栏（5下、6下 除外，见上）；单元标题与页码取自考材正文（<code>data/derived/en/*/themes.json</code>）。</p>
+    <p>这不是课程标准，也不是教材答案——它只说明这套教材把什么话题、按什么顺序放进了哪一册。同一条话题里的先后是教材顺序，不是「必须先学前一个」。</p>
+  </footer>
+</div>
+
+<script>
+const DATA = {"W": 998, "H": 1325, "padLeft": 196, "padTop": 48, "cols": [{"label": "3上", "x": 244.0}, {"label": "3下", "x": 340.0}, {"label": "4上", "x": 436.0}, {"label": "4下", "x": 532.0}, {"label": "5上", "x": 628.0}, {"label": "5下", "x": 724.0}, {"label": "6上", "x": 820.0}, {"label": "6下", "x": 916.0}], "rows": [{"name": "Festivals", "y": 66, "n": 6, "counts": [0, 1, 0, 1, 1, 0, 2, 1], "zone": 0, "books": ["en-g3b", "en-g4b", "en-g5a", "en-g6a", "en-g6a", "en-g6b"], "raws": ["A traditional festival", "Children’s Day"]}, {"name": "Places", "y": 87, "n": 4, "counts": [0, 0, 0, 1, 0, 1, 1, 1], "zone": 0, "books": ["en-g4b", "en-g5b", "en-g6a", "en-g6b"], "raws": ["Cities in China", "Places in the world", "Places near school", "Places where we live"]}, {"name": "Jobs", "y": 108, "n": 3, "counts": [0, 1, 1, 1, 0, 0, 0, 0], "zone": 0, "books": ["en-g3b", "en-g4a", "en-g4b"], "raws": ["People"]}, {"name": "Rules", "y": 129, "n": 3, "counts": [0, 0, 1, 1, 0, 1, 0, 0], "zone": 0, "books": ["en-g4a", "en-g4b", "en-g5b"], "raws": ["School rules", "Signs and rules"]}, {"name": "Helping each other", "y": 150, "n": 3, "counts": [0, 0, 0, 2, 1, 0, 0, 0], "zone": 0, "books": ["en-g4b", "en-g4b", "en-g5a"], "raws": ["Teamwork", "Working together"]}, {"name": "Animals", "y": 171, "n": 2, "counts": [1, 0, 1, 0, 0, 0, 0, 0], "zone": 0, "books": ["en-g3a", "en-g4a"], "raws": []}, {"name": "Birthdays", "y": 192, "n": 2, "counts": [1, 0, 0, 0, 0, 1, 0, 0], "zone": 0, "books": ["en-g3a", "en-g5b"], "raws": ["Birthdays and dates"]}, {"name": "Greetings", "y": 213, "n": 2, "counts": [1, 1, 0, 0, 0, 0, 0, 0], "zone": 0, "books": ["en-g3a", "en-g3b"], "raws": []}, {"name": "Numbers", "y": 234, "n": 2, "counts": [1, 1, 0, 0, 0, 0, 0, 0], "zone": 0, "books": ["en-g3a", "en-g3b"], "raws": ["Age"]}, {"name": "Food", "y": 255, "n": 2, "counts": [0, 1, 1, 0, 0, 0, 0, 0], "zone": 0, "books": ["en-g3b", "en-g4a"], "raws": ["Fruit and vegetables"]}, {"name": "Self-care", "y": 276, "n": 2, "counts": [0, 1, 0, 0, 0, 0, 0, 1], "zone": 0, "books": ["en-g3b", "en-g6b"], "raws": ["Taking care of yourself"]}, {"name": "Daily life", "y": 297, "n": 2, "counts": [0, 0, 1, 0, 0, 0, 1, 0], "zone": 0, "books": ["en-g4a", "en-g6a"], "raws": ["Daily plan"]}, {"name": "Plans", "y": 318, "n": 2, "counts": [0, 0, 0, 1, 0, 1, 0, 0], "zone": 0, "books": ["en-g4b", "en-g5b"], "raws": ["Future plans"]}, {"name": "Describing people", "y": 339, "n": 2, "counts": [0, 0, 0, 0, 1, 1, 0, 0], "zone": 0, "books": ["en-g5a", "en-g5b"], "raws": ["Teachers"]}, {"name": "Feelings", "y": 360, "n": 2, "counts": [0, 0, 0, 0, 1, 0, 0, 1], "zone": 0, "books": ["en-g5a", "en-g6b"], "raws": []}, {"name": "Healthy diet", "y": 381, "n": 2, "counts": [0, 0, 0, 0, 1, 0, 1, 0], "zone": 0, "books": ["en-g5a", "en-g6a"], "raws": ["Healthy lifestyles"]}, {"name": "The environment", "y": 402, "n": 2, "counts": [0, 0, 0, 0, 0, 0, 1, 1], "zone": 0, "books": ["en-g6a", "en-g6b"], "raws": ["Green life"]}, {"name": "Body", "y": 471, "n": 1, "counts": [1, 0, 0, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g3a"], "raws": []}, {"name": "Colours", "y": 492, "n": 1, "counts": [1, 0, 0, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g3a"], "raws": []}, {"name": "Family", "y": 513, "n": 1, "counts": [1, 0, 0, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g3a"], "raws": []}, {"name": "Fruit", "y": 534, "n": 1, "counts": [1, 0, 0, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g3a"], "raws": []}, {"name": "Names", "y": 555, "n": 1, "counts": [1, 0, 0, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g3a"], "raws": []}, {"name": "School things", "y": 576, "n": 1, "counts": [1, 0, 0, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g3a"], "raws": []}, {"name": "Clothes", "y": 597, "n": 1, "counts": [0, 1, 0, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g3b"], "raws": []}, {"name": "Time", "y": 618, "n": 1, "counts": [0, 1, 0, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g3b"], "raws": []}, {"name": "Transport", "y": 639, "n": 1, "counts": [0, 1, 0, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g3b"], "raws": []}, {"name": "Weather", "y": 660, "n": 1, "counts": [0, 1, 0, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g3b"], "raws": []}, {"name": "Home", "y": 681, "n": 1, "counts": [0, 0, 1, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g4a"], "raws": []}, {"name": "Nature", "y": 702, "n": 1, "counts": [0, 0, 1, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g4a"], "raws": []}, {"name": "Peer interaction", "y": 723, "n": 1, "counts": [0, 0, 1, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g4a"], "raws": []}, {"name": "School", "y": 744, "n": 1, "counts": [0, 0, 1, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g4a"], "raws": []}, {"name": "Sports", "y": 765, "n": 1, "counts": [0, 0, 1, 0, 0, 0, 0, 0], "zone": 1, "books": ["en-g4a"], "raws": []}, {"name": "Positions", "y": 786, "n": 1, "counts": [0, 0, 0, 1, 0, 0, 0, 0], "zone": 1, "books": ["en-g4b"], "raws": []}, {"name": "School subjects", "y": 807, "n": 1, "counts": [0, 0, 0, 1, 0, 0, 0, 0], "zone": 1, "books": ["en-g4b"], "raws": []}, {"name": "Seasons", "y": 828, "n": 1, "counts": [0, 0, 0, 1, 0, 0, 0, 0], "zone": 1, "books": ["en-g4b"], "raws": []}, {"name": "Chores", "y": 849, "n": 1, "counts": [0, 0, 0, 0, 1, 0, 0, 0], "zone": 1, "books": ["en-g5a"], "raws": []}, {"name": "Hobbies", "y": 870, "n": 1, "counts": [0, 0, 0, 0, 1, 0, 0, 0], "zone": 1, "books": ["en-g5a"], "raws": []}, {"name": "Modern world", "y": 891, "n": 1, "counts": [0, 0, 0, 0, 1, 0, 0, 0], "zone": 1, "books": ["en-g5a"], "raws": []}, {"name": "Pets", "y": 912, "n": 1, "counts": [0, 0, 0, 0, 1, 0, 0, 0], "zone": 1, "books": ["en-g5a"], "raws": []}, {"name": "Shopping", "y": 933, "n": 1, "counts": [0, 0, 0, 0, 1, 0, 0, 0], "zone": 1, "books": ["en-g5a"], "raws": []}, {"name": "Asking the way", "y": 954, "n": 1, "counts": [0, 0, 0, 0, 0, 1, 0, 0], "zone": 1, "books": ["en-g5b"], "raws": []}, {"name": "Cards and wishes", "y": 975, "n": 1, "counts": [0, 0, 0, 0, 0, 1, 0, 0], "zone": 1, "books": ["en-g5b"], "raws": []}, {"name": "Doing research", "y": 996, "n": 1, "counts": [0, 0, 0, 0, 0, 1, 0, 0], "zone": 1, "books": ["en-g5b"], "raws": []}, {"name": "Making things", "y": 1017, "n": 1, "counts": [0, 0, 0, 0, 0, 1, 0, 0], "zone": 1, "books": ["en-g5b"], "raws": []}, {"name": "Order and ranking", "y": 1038, "n": 1, "counts": [0, 0, 0, 0, 0, 1, 0, 0], "zone": 1, "books": ["en-g5b"], "raws": []}, {"name": "Where you went", "y": 1059, "n": 1, "counts": [0, 0, 0, 0, 0, 1, 0, 0], "zone": 1, "books": ["en-g5b"], "raws": []}, {"name": "Where you were", "y": 1080, "n": 1, "counts": [0, 0, 0, 0, 0, 1, 0, 0], "zone": 1, "books": ["en-g5b"], "raws": []}, {"name": "Caring for elderly people", "y": 1101, "n": 1, "counts": [0, 0, 0, 0, 0, 0, 1, 0], "zone": 1, "books": ["en-g6a"], "raws": []}, {"name": "Comparison", "y": 1122, "n": 1, "counts": [0, 0, 0, 0, 0, 0, 1, 0], "zone": 1, "books": ["en-g6a"], "raws": []}, {"name": "Natural disasters", "y": 1143, "n": 1, "counts": [0, 0, 0, 0, 0, 0, 1, 0], "zone": 1, "books": ["en-g6a"], "raws": []}, {"name": "Solving problems", "y": 1164, "n": 1, "counts": [0, 0, 0, 0, 0, 0, 1, 0], "zone": 1, "books": ["en-g6a"], "raws": []}, {"name": "Family outings", "y": 1185, "n": 1, "counts": [0, 0, 0, 0, 0, 0, 0, 1], "zone": 1, "books": ["en-g6b"], "raws": []}, {"name": "Stories", "y": 1206, "n": 1, "counts": [0, 0, 0, 0, 0, 0, 0, 1], "zone": 1, "books": ["en-g6b"], "raws": []}, {"name": "The Earth and space", "y": 1227, "n": 1, "counts": [0, 0, 0, 0, 0, 0, 0, 1], "zone": 1, "books": ["en-g6b"], "raws": []}, {"name": "Wishes", "y": 1248, "n": 1, "counts": [0, 0, 0, 0, 0, 0, 0, 1], "zone": 1, "books": ["en-g6b"], "raws": []}], "points": [{"x": 340.0, "y": 66, "r": 5.2, "row": 0, "li": 1, "book": "en-g3b", "unit": "en-g3b-u8", "no": 8, "name": "Children’s Day", "pg": 46, "theme": "Festivals", "raw": "Children’s Day", "hollow": 0, "href": "en/en-g3b/index.html?u=en-g3b-u8"}, {"x": 532.0, "y": 66, "r": 5.2, "row": 0, "li": 3, "book": "en-g4b", "unit": "en-g4b-u9", "no": 9, "name": "The Dragon Boat Festival", "pg": 51, "theme": "Festivals", "raw": "A traditional festival", "hollow": 0, "href": "en/en-g4b/index.html?u=en-g4b-u9"}, {"x": 628.0, "y": 66, "r": 5.2, "row": 0, "li": 4, "book": "en-g5a", "unit": "en-g5a-u10", "no": 10, "name": "The Spring Festival", "pg": 56, "theme": "Festivals", "raw": "A traditional festival", "hollow": 0, "href": "en/en-g5a/index.html?u=en-g5a-u10"}, {"x": 820.0, "y": 66, "r": 5.2, "row": 0, "li": 6, "book": "en-g6a", "unit": "en-g6a-u3", "no": 3, "name": "The Mid-Autumn Festival", "pg": 11, "theme": "Festivals", "raw": "A traditional festival", "hollow": 0, "href": "en/en-g6a/index.html?u=en-g6a-u3"}, {"x": 826.5, "y": 66, "r": 5.2, "row": 0, "li": 6, "book": "en-g6a", "unit": "en-g6a-u10", "no": 10, "name": "Festivals bring families together", "pg": 56, "theme": "Festivals", "raw": "Festivals", "hollow": 0, "href": "en/en-g6a/index.html?u=en-g6a-u10"}, {"x": 916.0, "y": 66, "r": 5.2, "row": 0, "li": 7, "book": "en-g6b", "unit": "en-g6b-u8", "no": 8, "name": "International Children’s Day", "pg": 37, "theme": "Festivals", "raw": "Festivals", "hollow": 1, "href": "en/en-g6b/index.html?u=en-g6b-u8"}, {"x": 532.0, "y": 87, "r": 5.2, "row": 1, "li": 3, "book": "en-g4b", "unit": "en-g4b-u7", "no": 7, "name": "What can you see?", "pg": 41, "theme": "Places", "raw": "Places where we live", "hollow": 0, "href": "en/en-g4b/index.html?u=en-g4b-u7"}, {"x": 724.0, "y": 87, "r": 5.2, "row": 1, "li": 5, "book": "en-g5b", "unit": "en-g5b-u7", "no": 7, "name": "There’s a post office near my school", "pg": 33, "theme": "Places", "raw": "Places near school", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u7"}, {"x": 820.0, "y": 87, "r": 5.2, "row": 1, "li": 6, "book": "en-g6a", "unit": "en-g6a-u1", "no": 1, "name": "What did you do during the holidays?", "pg": 1, "theme": "Places", "raw": "Cities in China", "hollow": 0, "href": "en/en-g6a/index.html?u=en-g6a-u1"}, {"x": 916.0, "y": 87, "r": 5.2, "row": 1, "li": 7, "book": "en-g6b", "unit": "en-g6b-u9", "no": 9, "name": "Look at these beautiful places in the world", "pg": 41, "theme": "Places", "raw": "Places in the world", "hollow": 1, "href": "en/en-g6b/index.html?u=en-g6b-u9"}, {"x": 340.0, "y": 108, "r": 5.2, "row": 2, "li": 1, "book": "en-g3b", "unit": "en-g3b-u10", "no": 10, "name": "Is she a driver?", "pg": 56, "theme": "Jobs", "raw": "Jobs", "hollow": 0, "href": "en/en-g3b/index.html?u=en-g3b-u10"}, {"x": 436.0, "y": 108, "r": 5.2, "row": 2, "li": 2, "book": "en-g4a", "unit": "en-g4a-u10", "no": 10, "name": "What’s her job?", "pg": 56, "theme": "Jobs", "raw": "Jobs", "hollow": 0, "href": "en/en-g4a/index.html?u=en-g4a-u10"}, {"x": 532.0, "y": 108, "r": 5.2, "row": 2, "li": 3, "book": "en-g4b", "unit": "en-g4b-u5", "no": 5, "name": "She helps students", "pg": 26, "theme": "Jobs", "raw": "People", "hollow": 0, "href": "en/en-g4b/index.html?u=en-g4b-u5"}, {"x": 436.0, "y": 129, "r": 5.2, "row": 3, "li": 2, "book": "en-g4a", "unit": "en-g4a-u8", "no": 8, "name": "Don’t talk in the library", "pg": 46, "theme": "Rules", "raw": "School rules", "hollow": 0, "href": "en/en-g4a/index.html?u=en-g4a-u8"}, {"x": 532.0, "y": 129, "r": 5.2, "row": 3, "li": 3, "book": "en-g4b", "unit": "en-g4b-u10", "no": 10, "name": "What does that sign mean?", "pg": 56, "theme": "Rules", "raw": "Signs and rules", "hollow": 0, "href": "en/en-g4b/index.html?u=en-g4b-u10"}, {"x": 724.0, "y": 129, "r": 5.2, "row": 3, "li": 5, "book": "en-g5b", "unit": "en-g5b-u4", "no": 4, "name": "Don’t talk here", "pg": 17, "theme": "Rules", "raw": "Rules", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u4"}, {"x": 532.0, "y": 150, "r": 5.2, "row": 4, "li": 3, "book": "en-g4b", "unit": "en-g4b-u4", "no": 4, "name": "Class One gets 54 points", "pg": 21, "theme": "Helping each other", "raw": "Teamwork", "hollow": 0, "href": "en/en-g4b/index.html?u=en-g4b-u4"}, {"x": 538.5, "y": 150, "r": 5.2, "row": 4, "li": 3, "book": "en-g4b", "unit": "en-g4b-u8", "no": 8, "name": "He is cleaning the window", "pg": 46, "theme": "Helping each other", "raw": "Working together", "hollow": 0, "href": "en/en-g4b/index.html?u=en-g4b-u8"}, {"x": 628.0, "y": 150, "r": 5.2, "row": 4, "li": 4, "book": "en-g5a", "unit": "en-g5a-u4", "no": 4, "name": "Can I use your pencil, please?", "pg": 21, "theme": "Helping each other", "raw": "Helping each other", "hollow": 0, "href": "en/en-g5a/index.html?u=en-g5a-u4"}, {"x": 244.0, "y": 171, "r": 5.2, "row": 5, "li": 0, "book": "en-g3a", "unit": "en-g3a-u8", "no": 8, "name": "What’s this?", "pg": 46, "theme": "Animals", "raw": "Animals", "hollow": 0, "href": "en/en-g3a/index.html?u=en-g3a-u8"}, {"x": 436.0, "y": 171, "r": 5.2, "row": 5, "li": 2, "book": "en-g4a", "unit": "en-g4a-u4", "no": 4, "name": "Look at the elephant", "pg": 21, "theme": "Animals", "raw": "Animals", "hollow": 0, "href": "en/en-g4a/index.html?u=en-g4a-u4"}, {"x": 244.0, "y": 192, "r": 5.2, "row": 6, "li": 0, "book": "en-g3a", "unit": "en-g3a-u10", "no": 10, "name": "Happy birthday!", "pg": 56, "theme": "Birthdays", "raw": "Birthdays", "hollow": 0, "href": "en/en-g3a/index.html?u=en-g3a-u10"}, {"x": 724.0, "y": 192, "r": 5.2, "row": 6, "li": 5, "book": "en-g5b", "unit": "en-g5b-u5", "no": 5, "name": "When’s your birthday?", "pg": 21, "theme": "Birthdays", "raw": "Birthdays and dates", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u5"}, {"x": 244.0, "y": 213, "r": 5.2, "row": 7, "li": 0, "book": "en-g3a", "unit": "en-g3a-u1", "no": 1, "name": "Hello!", "pg": 1, "theme": "Greetings", "raw": "Greetings", "hollow": 0, "href": "en/en-g3a/index.html?u=en-g3a-u1"}, {"x": 340.0, "y": 213, "r": 5.2, "row": 7, "li": 1, "book": "en-g3b", "unit": "en-g3b-u1", "no": 1, "name": "How are you?", "pg": 1, "theme": "Greetings", "raw": "Greetings", "hollow": 0, "href": "en/en-g3b/index.html?u=en-g3b-u1"}, {"x": 244.0, "y": 234, "r": 5.2, "row": 8, "li": 0, "book": "en-g3a", "unit": "en-g3a-u3", "no": 3, "name": "How old are you?", "pg": 11, "theme": "Numbers", "raw": "Age", "hollow": 0, "href": "en/en-g3a/index.html?u=en-g3a-u3"}, {"x": 340.0, "y": 234, "r": 5.2, "row": 8, "li": 1, "book": "en-g3b", "unit": "en-g3b-u5", "no": 5, "name": "How many kites are there?", "pg": 26, "theme": "Numbers", "raw": "Numbers", "hollow": 0, "href": "en/en-g3b/index.html?u=en-g3b-u5"}, {"x": 340.0, "y": 255, "r": 5.2, "row": 9, "li": 1, "book": "en-g3b", "unit": "en-g3b-u6", "no": 6, "name": "There is an egg here", "pg": 31, "theme": "Food", "raw": "Fruit and vegetables", "hollow": 0, "href": "en/en-g3b/index.html?u=en-g3b-u6"}, {"x": 436.0, "y": 255, "r": 5.2, "row": 9, "li": 2, "book": "en-g4a", "unit": "en-g4a-u3", "no": 3, "name": "I like dumplings", "pg": 11, "theme": "Food", "raw": "Food", "hollow": 0, "href": "en/en-g4a/index.html?u=en-g4a-u3"}, {"x": 340.0, "y": 276, "r": 5.2, "row": 10, "li": 1, "book": "en-g3b", "unit": "en-g3b-u7", "no": 7, "name": "Wash your hands", "pg": 41, "theme": "Self-care", "raw": "Self-care", "hollow": 0, "href": "en/en-g3b/index.html?u=en-g3b-u7"}, {"x": 916.0, "y": 276, "r": 5.2, "row": 10, "li": 7, "book": "en-g6b", "unit": "en-g6b-u3", "no": 3, "name": "We should learn to take care of ourselves", "pg": 9, "theme": "Self-care", "raw": "Taking care of yourself", "hollow": 1, "href": "en/en-g6b/index.html?u=en-g6b-u3"}, {"x": 436.0, "y": 297, "r": 5.2, "row": 11, "li": 2, "book": "en-g4a", "unit": "en-g4a-u2", "no": 2, "name": "What time do you get up?", "pg": 6, "theme": "Daily life", "raw": "Daily life", "hollow": 0, "href": "en/en-g4a/index.html?u=en-g4a-u2"}, {"x": 820.0, "y": 297, "r": 5.2, "row": 11, "li": 6, "book": "en-g6a", "unit": "en-g6a-u2", "no": 2, "name": "Beibei always gets up early", "pg": 6, "theme": "Daily life", "raw": "Daily plan", "hollow": 0, "href": "en/en-g6a/index.html?u=en-g6a-u2"}, {"x": 532.0, "y": 318, "r": 5.2, "row": 12, "li": 3, "book": "en-g4b", "unit": "en-g4b-u3", "no": 3, "name": "Today is Wednesday", "pg": 11, "theme": "Plans", "raw": "Plans", "hollow": 0, "href": "en/en-g4b/index.html?u=en-g4b-u3"}, {"x": 724.0, "y": 318, "r": 5.2, "row": 12, "li": 5, "book": "en-g5b", "unit": "en-g5b-u1", "no": 1, "name": "We’re going to read stories", "pg": 1, "theme": "Plans", "raw": "Future plans", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u1"}, {"x": 628.0, "y": 339, "r": 5.2, "row": 13, "li": 4, "book": "en-g5a", "unit": "en-g5a-u1", "no": 1, "name": "What does she look like?", "pg": 1, "theme": "Describing people", "raw": "Teachers", "hollow": 0, "href": "en/en-g5a/index.html?u=en-g5a-u1"}, {"x": 724.0, "y": 339, "r": 5.2, "row": 13, "li": 5, "book": "en-g5b", "unit": "en-g5b-u9", "no": 9, "name": "He’s kind to children", "pg": 41, "theme": "Describing people", "raw": "Describing people", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u9"}, {"x": 628.0, "y": 360, "r": 5.2, "row": 14, "li": 4, "book": "en-g5a", "unit": "en-g5a-u9", "no": 9, "name": "I’m sorry", "pg": 51, "theme": "Feelings", "raw": "Feelings", "hollow": 0, "href": "en/en-g5a/index.html?u=en-g5a-u9"}, {"x": 916.0, "y": 360, "r": 5.2, "row": 14, "li": 7, "book": "en-g6b", "unit": "en-g6b-u7", "no": 7, "name": "I’m not afraid!", "pg": 33, "theme": "Feelings", "raw": "Feelings", "hollow": 1, "href": "en/en-g6b/index.html?u=en-g6b-u7"}, {"x": 628.0, "y": 381, "r": 5.2, "row": 15, "li": 4, "book": "en-g5a", "unit": "en-g5a-u2", "no": 2, "name": "I’d like a sandwich", "pg": 6, "theme": "Healthy diet", "raw": "Healthy diet", "hollow": 0, "href": "en/en-g5a/index.html?u=en-g5a-u2"}, {"x": 820.0, "y": 381, "r": 5.2, "row": 15, "li": 6, "book": "en-g6a", "unit": "en-g6a-u5", "no": 5, "name": "I will bring a bottle of orange juice", "pg": 26, "theme": "Healthy diet", "raw": "Healthy lifestyles", "hollow": 0, "href": "en/en-g6a/index.html?u=en-g6a-u5"}, {"x": 820.0, "y": 402, "r": 5.2, "row": 16, "li": 6, "book": "en-g6a", "unit": "en-g6a-u7", "no": 7, "name": "We shouldn’t waste water", "pg": 41, "theme": "The environment", "raw": "Green life", "hollow": 0, "href": "en/en-g6a/index.html?u=en-g6a-u7"}, {"x": 916.0, "y": 402, "r": 5.2, "row": 16, "li": 7, "book": "en-g6b", "unit": "en-g6b-u4", "no": 4, "name": "Planting trees is good for us", "pg": 17, "theme": "The environment", "raw": "The environment", "hollow": 1, "href": "en/en-g6b/index.html?u=en-g6b-u4"}, {"x": 244.0, "y": 471, "r": 5.2, "row": 17, "li": 0, "book": "en-g3a", "unit": "en-g3a-u6", "no": 6, "name": "Touch your head", "pg": 31, "theme": "Body", "raw": "Body", "hollow": 0, "href": "en/en-g3a/index.html?u=en-g3a-u6"}, {"x": 244.0, "y": 492, "r": 5.2, "row": 18, "li": 0, "book": "en-g3a", "unit": "en-g3a-u7", "no": 7, "name": "What colour is it?", "pg": 41, "theme": "Colours", "raw": "Colours", "hollow": 0, "href": "en/en-g3a/index.html?u=en-g3a-u7"}, {"x": 244.0, "y": 513, "r": 5.2, "row": 19, "li": 0, "book": "en-g3a", "unit": "en-g3a-u4", "no": 4, "name": "This is my family", "pg": 21, "theme": "Family", "raw": "Family", "hollow": 0, "href": "en/en-g3a/index.html?u=en-g3a-u4"}, {"x": 244.0, "y": 534, "r": 5.2, "row": 20, "li": 0, "book": "en-g3a", "unit": "en-g3a-u9", "no": 9, "name": "I like apples", "pg": 51, "theme": "Fruit", "raw": "Fruit", "hollow": 0, "href": "en/en-g3a/index.html?u=en-g3a-u9"}, {"x": 244.0, "y": 555, "r": 5.2, "row": 21, "li": 0, "book": "en-g3a", "unit": "en-g3a-u2", "no": 2, "name": "What’s your name?", "pg": 6, "theme": "Names", "raw": "Names", "hollow": 0, "href": "en/en-g3a/index.html?u=en-g3a-u2"}, {"x": 244.0, "y": 576, "r": 5.2, "row": 22, "li": 0, "book": "en-g3a", "unit": "en-g3a-u5", "no": 5, "name": "Is this your pen?", "pg": 26, "theme": "School things", "raw": "School things", "hollow": 0, "href": "en/en-g3a/index.html?u=en-g3a-u5"}, {"x": 340.0, "y": 597, "r": 5.2, "row": 23, "li": 1, "book": "en-g3b", "unit": "en-g3b-u4", "no": 4, "name": "Do you like the dress?", "pg": 21, "theme": "Clothes", "raw": "Clothes", "hollow": 0, "href": "en/en-g3b/index.html?u=en-g3b-u4"}, {"x": 340.0, "y": 618, "r": 5.2, "row": 24, "li": 1, "book": "en-g3b", "unit": "en-g3b-u2", "no": 2, "name": "What time is it?", "pg": 6, "theme": "Time", "raw": "Time", "hollow": 0, "href": "en/en-g3b/index.html?u=en-g3b-u2"}, {"x": 340.0, "y": 639, "r": 5.2, "row": 25, "li": 1, "book": "en-g3b", "unit": "en-g3b-u9", "no": 9, "name": "I go there by bus", "pg": 51, "theme": "Transport", "raw": "Transport", "hollow": 0, "href": "en/en-g3b/index.html?u=en-g3b-u9"}, {"x": 340.0, "y": 660, "r": 5.2, "row": 26, "li": 1, "book": "en-g3b", "unit": "en-g3b-u3", "no": 3, "name": "What’s the weather like?", "pg": 11, "theme": "Weather", "raw": "Weather", "hollow": 0, "href": "en/en-g3b/index.html?u=en-g3b-u3"}, {"x": 436.0, "y": 681, "r": 5.2, "row": 27, "li": 2, "book": "en-g4a", "unit": "en-g4a-u9", "no": 9, "name": "Welcome to my home!", "pg": 51, "theme": "Home", "raw": "Home", "hollow": 0, "href": "en/en-g4a/index.html?u=en-g4a-u9"}, {"x": 436.0, "y": 702, "r": 5.2, "row": 28, "li": 2, "book": "en-g4a", "unit": "en-g4a-u6", "no": 6, "name": "What are those?", "pg": 31, "theme": "Nature", "raw": "Nature", "hollow": 0, "href": "en/en-g4a/index.html?u=en-g4a-u6"}, {"x": 436.0, "y": 723, "r": 5.2, "row": 29, "li": 2, "book": "en-g4a", "unit": "en-g4a-u7", "no": 7, "name": "Whose watch is this?", "pg": 41, "theme": "Peer interaction", "raw": "Peer interaction", "hollow": 0, "href": "en/en-g4a/index.html?u=en-g4a-u7"}, {"x": 436.0, "y": 744, "r": 5.2, "row": 30, "li": 2, "book": "en-g4a", "unit": "en-g4a-u1", "no": 1, "name": "This is our school", "pg": 1, "theme": "School", "raw": "School", "hollow": 0, "href": "en/en-g4a/index.html?u=en-g4a-u1"}, {"x": 436.0, "y": 765, "r": 5.2, "row": 31, "li": 2, "book": "en-g4a", "unit": "en-g4a-u5", "no": 5, "name": "Can you play basketball?", "pg": 26, "theme": "Sports", "raw": "Sports", "hollow": 0, "href": "en/en-g4a/index.html?u=en-g4a-u5"}, {"x": 532.0, "y": 786, "r": 5.2, "row": 32, "li": 3, "book": "en-g4b", "unit": "en-g4b-u1", "no": 1, "name": "It’s on your head", "pg": 1, "theme": "Positions", "raw": "Positions", "hollow": 0, "href": "en/en-g4b/index.html?u=en-g4b-u1"}, {"x": 532.0, "y": 807, "r": 5.2, "row": 33, "li": 3, "book": "en-g4b", "unit": "en-g4b-u2", "no": 2, "name": "What classes do you have this morning?", "pg": 6, "theme": "School subjects", "raw": "School subjects", "hollow": 0, "href": "en/en-g4b/index.html?u=en-g4b-u2"}, {"x": 532.0, "y": 828, "r": 5.2, "row": 34, "li": 3, "book": "en-g4b", "unit": "en-g4b-u6", "no": 6, "name": "What’s your favourite season?", "pg": 31, "theme": "Seasons", "raw": "Seasons", "hollow": 0, "href": "en/en-g4b/index.html?u=en-g4b-u6"}, {"x": 628.0, "y": 849, "r": 5.2, "row": 35, "li": 4, "book": "en-g5a", "unit": "en-g5a-u7", "no": 7, "name": "What chores do you do at home?", "pg": 41, "theme": "Chores", "raw": "Chores", "hollow": 0, "href": "en/en-g5a/index.html?u=en-g5a-u7"}, {"x": 628.0, "y": 870, "r": 5.2, "row": 36, "li": 4, "book": "en-g5a", "unit": "en-g5a-u8", "no": 8, "name": "What’s your hobby?", "pg": 46, "theme": "Hobbies", "raw": "Hobbies", "hollow": 0, "href": "en/en-g5a/index.html?u=en-g5a-u8"}, {"x": 628.0, "y": 891, "r": 5.2, "row": 37, "li": 4, "book": "en-g5a", "unit": "en-g5a-u3", "no": 3, "name": "I can email my friends with the computer", "pg": 11, "theme": "Modern world", "raw": "Modern world", "hollow": 0, "href": "en/en-g5a/index.html?u=en-g5a-u3"}, {"x": 628.0, "y": 912, "r": 5.2, "row": 38, "li": 4, "book": "en-g5a", "unit": "en-g5a-u5", "no": 5, "name": "May I have a pet?", "pg": 26, "theme": "Pets", "raw": "Pets", "hollow": 0, "href": "en/en-g5a/index.html?u=en-g5a-u5"}, {"x": 628.0, "y": 933, "r": 5.2, "row": 39, "li": 4, "book": "en-g5a", "unit": "en-g5a-u6", "no": 6, "name": "Which one do you want?", "pg": 31, "theme": "Shopping", "raw": "Shopping", "hollow": 0, "href": "en/en-g5a/index.html?u=en-g5a-u6"}, {"x": 724.0, "y": 954, "r": 5.2, "row": 40, "li": 5, "book": "en-g5b", "unit": "en-g5b-u8", "no": 8, "name": "Can you show me the way to the Xinhua Hotel?", "pg": 37, "theme": "Asking the way", "raw": "Asking the way", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u8"}, {"x": 724.0, "y": 975, "r": 5.2, "row": 41, "li": 5, "book": "en-g5b", "unit": "en-g5b-u6", "no": 6, "name": "I’ll make a beautiful card", "pg": 25, "theme": "Cards and wishes", "raw": "Cards and wishes", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u6"}, {"x": 724.0, "y": 996, "r": 5.2, "row": 42, "li": 5, "book": "en-g5b", "unit": "en-g5b-u2", "no": 2, "name": "We’re going to do some research", "pg": 5, "theme": "Doing research", "raw": "Doing research", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u2"}, {"x": 724.0, "y": 1017, "r": 5.2, "row": 43, "li": 5, "book": "en-g5b", "unit": "en-g5b-u3", "no": 3, "name": "Let’s make a kite", "pg": 9, "theme": "Making things", "raw": "Making things", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u3"}, {"x": 724.0, "y": 1038, "r": 5.2, "row": 44, "li": 5, "book": "en-g5b", "unit": "en-g5b-u11", "no": 11, "name": "Who was first?", "pg": 53, "theme": "Order and ranking", "raw": "Order and ranking", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u11"}, {"x": 724.0, "y": 1059, "r": 5.2, "row": 45, "li": 5, "book": "en-g5b", "unit": "en-g5b-u12", "no": 12, "name": "Where did you go?", "pg": 57, "theme": "Where you went", "raw": "Where you went", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u12"}, {"x": 724.0, "y": 1080, "r": 5.2, "row": 46, "li": 5, "book": "en-g5b", "unit": "en-g5b-u10", "no": 10, "name": "Where were you yesterday?", "pg": 49, "theme": "Where you were", "raw": "Where you were", "hollow": 1, "href": "en/en-g5b/index.html?u=en-g5b-u10"}, {"x": 820.0, "y": 1101, "r": 5.2, "row": 47, "li": 6, "book": "en-g6a", "unit": "en-g6a-u6", "no": 6, "name": "What can I do?", "pg": 31, "theme": "Caring for elderly people", "raw": "Caring for elderly people", "hollow": 0, "href": "en/en-g6a/index.html?u=en-g6a-u6"}, {"x": 820.0, "y": 1122, "r": 5.2, "row": 48, "li": 6, "book": "en-g6a", "unit": "en-g6a-u8", "no": 8, "name": "This bird is bigger than the first one", "pg": 46, "theme": "Comparison", "raw": "Comparison", "hollow": 0, "href": "en/en-g6a/index.html?u=en-g6a-u8"}, {"x": 820.0, "y": 1143, "r": 5.2, "row": 49, "li": 6, "book": "en-g6a", "unit": "en-g6a-u4", "no": 4, "name": "It will be sunny and cool tomorrow", "pg": 21, "theme": "Natural disasters", "raw": "Natural disasters", "hollow": 0, "href": "en/en-g6a/index.html?u=en-g6a-u4"}, {"x": 820.0, "y": 1164, "r": 5.2, "row": 50, "li": 6, "book": "en-g6a", "unit": "en-g6a-u9", "no": 9, "name": "I don’t feel well", "pg": 51, "theme": "Solving problems", "raw": "Solving problems", "hollow": 0, "href": "en/en-g6a/index.html?u=en-g6a-u9"}, {"x": 916.0, "y": 1185, "r": 5.2, "row": 51, "li": 7, "book": "en-g6b", "unit": "en-g6b-u1", "no": 1, "name": "A family outing", "pg": 1, "theme": "Family outings", "raw": "Family outings", "hollow": 1, "href": "en/en-g6b/index.html?u=en-g6b-u1"}, {"x": 916.0, "y": 1206, "r": 5.2, "row": 52, "li": 7, "book": "en-g6b", "unit": "en-g6b-u2", "no": 2, "name": "Some stories are more interesting", "pg": 5, "theme": "Stories", "raw": "Stories", "hollow": 1, "href": "en/en-g6b/index.html?u=en-g6b-u2"}, {"x": 916.0, "y": 1227, "r": 5.2, "row": 53, "li": 7, "book": "en-g6b", "unit": "en-g6b-u5", "no": 5, "name": "Our Earth looks like this in space", "pg": 21, "theme": "The Earth and space", "raw": "The Earth and space", "hollow": 1, "href": "en/en-g6b/index.html?u=en-g6b-u5"}, {"x": 916.0, "y": 1248, "r": 5.2, "row": 54, "li": 7, "book": "en-g6b", "unit": "en-g6b-u6", "no": 6, "name": "Anne wanted to dance", "pg": 25, "theme": "Wishes", "raw": "Wishes", "hollow": 1, "href": "en/en-g6b/index.html?u=en-g6b-u6"}], "links": [{"x1": 340.0, "y1": 66, "x2": 532.0, "y2": 66, "gap": 2}, {"x1": 532.0, "y1": 66, "x2": 628.0, "y2": 66, "gap": 1}, {"x1": 628.0, "y1": 66, "x2": 820.0, "y2": 66, "gap": 2}, {"x1": 820.0, "y1": 66, "x2": 826.5, "y2": 66, "gap": 0}, {"x1": 826.5, "y1": 66, "x2": 916.0, "y2": 66, "gap": 1}, {"x1": 532.0, "y1": 87, "x2": 724.0, "y2": 87, "gap": 2}, {"x1": 724.0, "y1": 87, "x2": 820.0, "y2": 87, "gap": 1}, {"x1": 820.0, "y1": 87, "x2": 916.0, "y2": 87, "gap": 1}, {"x1": 340.0, "y1": 108, "x2": 436.0, "y2": 108, "gap": 1}, {"x1": 436.0, "y1": 108, "x2": 532.0, "y2": 108, "gap": 1}, {"x1": 436.0, "y1": 129, "x2": 532.0, "y2": 129, "gap": 1}, {"x1": 532.0, "y1": 129, "x2": 724.0, "y2": 129, "gap": 2}, {"x1": 532.0, "y1": 150, "x2": 538.5, "y2": 150, "gap": 0}, {"x1": 538.5, "y1": 150, "x2": 628.0, "y2": 150, "gap": 1}, {"x1": 244.0, "y1": 171, "x2": 436.0, "y2": 171, "gap": 2}, {"x1": 244.0, "y1": 192, "x2": 724.0, "y2": 192, "gap": 5}, {"x1": 244.0, "y1": 213, "x2": 340.0, "y2": 213, "gap": 1}, {"x1": 244.0, "y1": 234, "x2": 340.0, "y2": 234, "gap": 1}, {"x1": 340.0, "y1": 255, "x2": 436.0, "y2": 255, "gap": 1}, {"x1": 340.0, "y1": 276, "x2": 916.0, "y2": 276, "gap": 6}, {"x1": 436.0, "y1": 297, "x2": 820.0, "y2": 297, "gap": 4}, {"x1": 532.0, "y1": 318, "x2": 724.0, "y2": 318, "gap": 2}, {"x1": 628.0, "y1": 339, "x2": 724.0, "y2": 339, "gap": 1}, {"x1": 628.0, "y1": 360, "x2": 916.0, "y2": 360, "gap": 3}, {"x1": 628.0, "y1": 381, "x2": 820.0, "y2": 381, "gap": 2}, {"x1": 820.0, "y1": 402, "x2": 916.0, "y2": 402, "gap": 1}], "seps": [{"y": 40, "text": "17 条话题讲过不止一次 —— 上面这些线才是「真的回来了」"}, {"y": 445, "text": "38 条话题只讲一次 —— 每册新开的话题都在这儿"}], "stats": {"units": 81, "themes": 55, "multi": 17, "single": 38, "top": {"name": "Festivals", "n": 6}, "manual": 21}};
+
+(function(){
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("map");
+  const tip = document.getElementById("tip");
+  const BRAND = "#0f766e";
+
+  function el(tag, attrs){
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  const gCols = el("g", {}), gRows = el("g", {}), gLinks = el("g", {}),
+        gDots = el("g", {}), gText = el("g", {});
+  svg.append(gCols, gRows, gLinks, gDots, gText);
+
+  // 列底：交替浅色，8 册一眼数得清
+  DATA.cols.forEach(function(C, i){
+    if (i % 2 === 0){
+      gCols.appendChild(el("rect", {
+        x: C.x - 48, y: 20, width: 96, height: DATA.H - 56,
+        fill: "#f1f6f4"
+      }));
+    }
+    const t = el("text", {
+      x: C.x, y: 18, "text-anchor": "middle",
+      "font-size": 15, fill: "#4e5f5b", "font-weight": 600
+    });
+    t.textContent = C.label;
+    gText.appendChild(t);
+  });
+
+  // 分区标题 + 分隔
+  DATA.seps.forEach(function(S){
+    const t = el("text", {
+      x: DATA.padLeft - 8, y: S.y, "text-anchor": "start",
+      "font-size": 12, fill: "#8a8275", "letter-spacing": ".02em",
+      stroke: "#f6f2e9", "stroke-width": 3.5, "paint-order": "stroke"
+    });
+    t.textContent = S.text;
+    gText.appendChild(t);
+  });
+  DATA.rows.forEach(function(R){
+    if (R.zone === 0){
+      gRows.appendChild(el("line", {
+        x1: DATA.padLeft - 6, y1: R.y, x2: DATA.W - 20, y2: R.y,
+        stroke: "#eef3f1", "stroke-width": 1
+      }));
+      const t = el("text", {
+        x: DATA.padLeft - 14, y: R.y + 4.5, "text-anchor": "end",
+        "font-size": 12, fill: "#4a5754"
+      });
+      t.textContent = R.name;
+      gText.appendChild(t);
+    } else {
+      const t = el("text", {
+        x: DATA.padLeft - 14, y: R.y + 4.5, "text-anchor": "end",
+        "font-size": 12, fill: "#8b9694"
+      });
+      t.textContent = R.name;
+      gText.appendChild(t);
+    }
+  });
+
+  // 连线
+  DATA.links.forEach(function(L){
+    const attrs = {
+      x1: L.x1, y1: L.y1, x2: L.x2, y2: L.y2,
+      stroke: BRAND, "stroke-width": 1.3,
+      "stroke-opacity": L.gap > 1 ? .30 : .42
+    };
+    if (L.gap > 1) attrs["stroke-dasharray"] = "3 4";
+    gLinks.appendChild(el("line", attrs));
+  });
+
+  // 点
+  DATA.points.forEach(function(p){
+    const multi = DATA.rows[p.row].n > 1;
+    const attrs = {
+      cx: p.x, cy: p.y, r: p.r,
+      fill: p.hollow ? "#fffdf8" : (multi ? BRAND : "#7fb3ac"),
+      stroke: p.hollow ? BRAND : "#fffdf8",
+      "stroke-width": p.hollow ? 1.9 : 1.5,
+      style: "cursor:pointer"
+    };
+    const c = el("circle", attrs);
+    c.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
+    c.addEventListener("mousemove", moveTip);
+    c.addEventListener("mouseleave", hideTip);
+    c.addEventListener("click", function(){ if (p.href) location.href = p.href; });
+    gDots.appendChild(c);
+  });
+
+  function showTip(p, ev){
+    const R = DATA.rows[p.row];
+    tip.innerHTML = '<span class="t">' + DATA.cols[p.li].label + ' · Unit ' + p.no + '</span>'
+      + '<b>' + p.name + '</b>'
+      + '<span class="q">话题：' + R.name
+      + (R.raws && R.raws.length ? '（教材写「' + p.raw + '」）' : '') + '</span>'
+      + '<span class="m">教材 p' + p.pg
+      + ' · 这个话题讲过 ' + R.n + ' 次'
+      + (p.hollow ? ' · 话题按标题定，教材没有话题栏' : '')
+      + ' · 点一下去看这一册</span>';
+    tip.classList.add("on");
+    moveTip(ev);
+  }
+  function moveTip(ev){
+    const box = tip.parentNode.getBoundingClientRect();
+    let x = ev.clientX - box.left + 14;
+    let y = ev.clientY - box.top + 14;
+    if (x + tip.offsetWidth > box.width - 8) x = ev.clientX - box.left - tip.offsetWidth - 14;
+    if (y + tip.offsetHeight > box.height - 8) y = ev.clientY - box.top - tip.offsetHeight - 14;
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  }
+  function hideTip(){ tip.classList.remove("on"); }
+
+  // 统计条
+  const S = DATA.stats;
+  document.getElementById("stats").innerHTML = [
+    ['<b>' + S.units + '</b> 个单元', '都在这张图上'],
+    ['<b>' + S.themes + '</b> 个话题', S.multi + ' 条讲过不止一次'],
+    ['最长一条：<b>' + S.top.name + ' ' + S.top.n + ' 次</b>', ''],
+    ['<b>' + S.manual + '</b> 个空心点', '话题按标题定']
+  ].map(function(a){
+    return '<li>' + a[0] + (a[1] ? ' <span style="color:#8a8275">· ' + a[1] + '</span>' : '') + '</li>';
+  }).join("");
+
+  // 图例
+  document.getElementById("legend").innerHTML = [
+    '<span><i style="background:' + BRAND + '"></i>话题讲过不止一次（上面那区）</span>',
+    '<span><i style="background:#7fb3ac"></i>只讲一次（下面那区）</span>',
+    '<span><i class="hollow"></i>空心 = 5下 6下，话题按单元标题定</span>',
+    '<span>悬停看点，教材原文写法会单独标出</span>'
+  ].join("");
+})();
+</script>
+</body>
+</html>

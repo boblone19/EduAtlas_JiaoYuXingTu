@@ -72,6 +72,7 @@ EXTRA_CSS = """
 
 # 能动手的器材清单只在 build_math_web.py 维护一份（那才是器材的家），门户这里只借个数。
 from build_math_web import math_instruments  # noqa: E402  （同目录脚本，导入无副作用）
+from unit_theme import UNIT_THEME, THEME_ORDER  # noqa: E402  （主题归属的唯一来源）
 
 
 def read_json(p: Path) -> dict:
@@ -287,11 +288,12 @@ def main() -> None:
     </a>
     <a class="book" href="map.html" style="grid-column: 1 / -1">
       <h2>概念地图 <em>三科排开</em></h2>
-      <div class="meta">数学按 20 个主题、语文按 16 条能力线，各自把 12 册竖着排开；三科 507 条还有一张能转的立体星图</div>
+      <div class="meta">数学按 __N_THEME__ 个主题、语文按 __N_CHN_LINE__ 条能力线、英语按 __N_EN_THEME__ 个话题，各自把册次竖着排开；三科 __N_ALL__ 条还有一张能转的立体星图</div>
       <div class="nums">
-        <span><b>191</b>条数学</span>
-        <span><b>128</b>条语文</span>
-        <span><b>507</b>条星图</span>
+        <span><b>__N_MATH__</b>条数学</span>
+        <span><b>__N_CHN__</b>条语文</span>
+        <span><b>__N_EN__</b>个英语单元</span>
+        <span><b>__N_ALL__</b>条星图</span>
       </div>
       <div class="flag">看的是「什么先学、什么后学」——不是课程标准，也不是标准答案</div>
     </a>
@@ -368,6 +370,33 @@ def main() -> None:
     portal = (portal.replace("<!--WB_JS-->", "<script>\n" + wb_js + "\n</script>")
                     .replace("<!--WB_INIT-->", wb_init)
                     .replace("<!--WK_JS-->", wk_js))
+    # 三张概念地图上的数字都从数据来（主题数、话题数会随拆分/归并变，写死就会错）
+    _base = ROOT / "data" / "derived"
+    _c = read_json(_base / "concepts.json")["concepts"]
+    _en_themes, _en_units = set(), 0
+    for _b in sorted((_base / "en").iterdir()):
+        _f = _b / "themes.json"
+        if _f.exists():
+            _t = read_json(_f)["units"]
+            _en_units += len(_t)
+            _en_themes |= {v for v in _t.values() if v}
+    # 数学要和 map.html 上的「191 条上链」对齐：只算知识与技能，且不含「综合实践」那 34 条活动页
+    _n_math = sum(1 for c in _c
+                  if c["subject"] == "math" and c["type"] in ("concept", "skill")
+                  and UNIT_THEME.get(c["unit_id"]) != "综合实践")
+    _chn_lines = read_json(_base / "chn_lines.json")
+    _n_chn = sum(l["n"] for l in _chn_lines["lines"])
+    # 主题数要和 map.html 上的一致：进图的那批，不含「综合实践」
+    _n_theme = len({UNIT_THEME[c["unit_id"]] for c in _c
+                    if c["subject"] == "math" and c["type"] in ("concept", "skill")}
+                   & set(THEME_ORDER))
+    portal = (portal.replace("__N_MATH__", str(_n_math))
+                    .replace("__N_CHN__", str(_n_chn))
+                    .replace("__N_CHN_LINE__", str(len(_chn_lines["lines"])))
+                    .replace("__N_THEME__", str(_n_theme))
+                    .replace("__N_EN__", str(_en_units))
+                    .replace("__N_EN_THEME__", str(len(_en_themes)))
+                    .replace("__N_ALL__", str(len(_c))))
     (OUT / "index.html").write_text(portal, encoding="utf-8")
     print(f"-> output/web/index.html（科目门户）  {(OUT / 'index.html').stat().st_size / 1024:.0f} KB")
 
