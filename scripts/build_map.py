@@ -155,10 +155,12 @@ assert len(_g1a_num) == 4 and len(_g1a_geo) == 1, "一上的单元结构变了�
 _per_book = collections.Counter(p["li"] for p in points)
 _li_of = dict((l, i) for i, l in enumerate(LAYER_LABEL))
 _busy = max(_per_book, key=lambda i: _per_book[i])
-_thin = min(_per_book, key=lambda i: _per_book[i])
+_thin_n = min(_per_book.values())
+_thin_labs = [LAYER_LABEL[i] for i in sorted(_per_book) if _per_book[i] == _thin_n]
 _top3 = _th_units.most_common(3)
 _n_unit = sum(_th_units.values())
 assert LAYER_LABEL[_busy] == "4下", "最挤的一册变了，读数要重写"
+assert _thin_labs == ["1上", "2上", "2下"], "最稀的册变了（原来是三册并列），读数要重写"
 
 reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for a, b in [
     ("只教一次",
@@ -171,9 +173,10 @@ reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for 
      % (_n_unit, " / ".join("%s %d" % (t, n) for t, n in _top3),
         sum(n for _, n in _top3), len(_th_units) - 3)),
     ("负担不均",
-     "%s 一册 %d 条，是最稀的 %s（%d 条）的近两倍——四年级下学期这一册本身最重。"
+     "%s 一册 %d 条，是最稀的%s（%s，各 %d 条）的近两倍——四年级下学期这一册本身最重。"
      "但条数不等于难度：六上六下只有 %d、%d 条，一条却往往顶低年级几条。"
-     % (LAYER_LABEL[_busy], _per_book[_busy], LAYER_LABEL[_thin], _per_book[_thin],
+     % (LAYER_LABEL[_busy], _per_book[_busy],
+        "三册" if len(_thin_labs) > 1 else "一册", "、".join(_thin_labs), _thin_n,
         _per_book[_li_of["6上"]], _per_book[_li_of["6下"]])),
     ("一年级",
      "一上 7 个单元里 %d 个是认数与加减（20 以内），图形只有 %d 个，"

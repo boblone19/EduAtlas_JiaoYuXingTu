@@ -52,6 +52,15 @@ EN_BOOK_NAME = {
 
 EXTRA_CSS = """
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 8px; }
+.shape { display: grid; grid-template-columns: repeat(auto-fit, minmax(238px, 1fr)); gap: 14px; margin: 10px 0 12px; }
+.shape-col { padding: 18px 20px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+.shape-col h3 { margin: 0 0 10px; font-size: 15px; }
+.shape-col h3 a { color: inherit; }
+.shape-col h3 em { font-style: normal; font-weight: 400; font-size: 12px; color: #8a8275; margin-left: 8px; }
+.shape-col ul { margin: 0; padding-left: 17px; font-size: 13px; line-height: 1.85; color: #4a453d; }
+.shape-col li { margin-bottom: 5px; }
+.shape-col li b { color: #2f2b26; }
+.shape-note { margin: 0 0 26px; font-size: 12.8px; line-height: 1.85; color: #6d675b; }
 .book {
   display: block; padding: 20px 22px; background: #fff; border: 1px solid var(--line);
   border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .12s ease, box-shadow .12s ease;
@@ -72,7 +81,7 @@ EXTRA_CSS = """
 
 # 能动手的器材清单只在 build_math_web.py 维护一份（那才是器材的家），门户这里只借个数。
 from build_math_web import math_instruments  # noqa: E402  （同目录脚本，导入无副作用）
-from unit_theme import UNIT_THEME, THEME_ORDER  # noqa: E402  （主题归属的唯一来源）
+from unit_theme import UNIT_THEME, THEME_ORDER, book_of  # noqa: E402  （主题归属的唯一来源）
 
 
 def read_json(p: Path) -> dict:
@@ -298,6 +307,35 @@ def main() -> None:
       <div class="flag">看的是「什么先学、什么后学」——不是课程标准，也不是标准答案</div>
     </a>
   </div>
+
+  <div class="section-title">三张图：横轴不同，纵轴相同</div>
+  <div class="shape">
+    <div class="shape-col">
+      <h3><a href="map.html">数学</a> <em>__N_THEME__ 列</em></h3>
+      <ul>
+        <li>横轴是<b>主题</b>，按教材里第一次出现的顺序排：数的认识 → 立体图形 → 加减法 → … → 比和比例。</li>
+        <li>__M_UNITS__ 个知识单元，其中 <b>__M_ONCE__ 条主题只在一册出现过</b>（周长、圆、比和比例都是）。</li>
+        <li>__M_BUSY__ 条最挤，__M_THIN__ 条最稀——<b>条数不等于难度</b>，六年级一条常顶低年级几条。</li>
+      </ul>
+    </div>
+    <div class="shape-col">
+      <h3><a href="chnmap.html">语文</a> <em>19 列</em></h3>
+      <ul>
+        <li>横轴是<b>能力线</b>：左 3 列是先决（拼音 / 识字 / 写字），后面 16 条是读与写。</li>
+        <li>识字、写字两列铺到 <b>5下（__C_LIT__ 册）</b>；6上、6下 的单元目标里不再写识字数。</li>
+        <li>16 条读写线里，<b>「留心观察」到 4上 就结束</b>——教材的「观察」只有三个单元。</li>
+      </ul>
+    </div>
+    <div class="shape-col">
+      <h3><a href="enmap.html">英语</a> <em>__N_EN_THEME__ 条话题</em></h3>
+      <ul>
+        <li>横轴是<b>话题</b>：纵轴 8 册（另加两个预备格），__N_EN__ 个教材单元装进 __N_EN_THEME__ 条话题，图上还多 1 条预备级话题。</li>
+        <li>每册 <b>__E_STD__ 格</b>（5下 12、6下 9 是例外）——英语按「每学期 10 个话题」切平，比另两科匀。</li>
+        <li>一半以上的单元在讲<b>已经出现过的话题</b>，而且回来的那些几乎都隔了一册以上。</li>
+      </ul>
+    </div>
+  </div>
+  <p class="shape-note">三张的<b>纵轴都是册次</b>（1上 在最下面、6下 在最上面），所以能并排看；<b>横轴各是各的</b>——数学是主题、语文是能力线、英语是话题。所以同一根竖线在三张图上不是一个意思：在数学上是「同一个主题出现在哪几册」，在语文上是「同一条能力线」，在英语上是「同一条话题」。</p>
 </div>
 <!--WB_JS-->
 <!--WB_INIT-->
@@ -373,12 +411,13 @@ def main() -> None:
     # 三张概念地图上的数字都从数据来（主题数、话题数会随拆分/归并变，写死就会错）
     _base = ROOT / "data" / "derived"
     _c = read_json(_base / "concepts.json")["concepts"]
-    _en_themes, _en_units = set(), 0
+    _en_themes, _en_units, _en_per = set(), 0, {}
     for _b in sorted((_base / "en").iterdir()):
         _f = _b / "themes.json"
         if _f.exists():
             _t = read_json(_f)["units"]
             _en_units += len(_t)
+            _en_per[_b.name] = len(_t)
             _en_themes |= {v for v in _t.values() if v}
     # 数学要和 map.html 上的「191 条上链」对齐：只算知识与技能，且不含「综合实践」那 34 条活动页
     _n_math = sum(1 for c in _c
@@ -397,6 +436,41 @@ def main() -> None:
                     .replace("__N_EN__", str(_en_units))
                     .replace("__N_EN_THEME__", str(len(_en_themes)))
                     .replace("__N_ALL__", str(len(_c))))
+
+    # ---------- 首页「三张图，横轴不同，纵轴相同」 ----------
+    # 数字全现算：图上改了这里跟着变。三条 assert 只守最容易悄悄变的那几个。
+    import collections as _col
+    _mu = _col.Counter(t for t in UNIT_THEME.values() if t != "综合实践")
+    _mb = _col.defaultdict(set)
+    for _u, _t in UNIT_THEME.items():
+        if _t != "综合实践":
+            _mb[_t].add(book_of(_u))
+    _m_once = sum(1 for _t in _mb if len(_mb[_t]) == 1)
+    _m_units = sum(_mu.values())
+    _mper = _col.Counter((c["grade"], c["semester"]) for c in _c
+                         if c["subject"] == "math" and c["type"] in ("concept", "skill")
+                         and UNIT_THEME.get(c["unit_id"]) != "综合实践")
+    _m_busy, _m_busy_n = _mper.most_common(1)[0]
+    _m_thin_n = min(_mper.values())
+    _sem = {"a": "上", "b": "下"}
+    _m_thin_labs = ["%d%s" % (g, _sem.get(s, s)) for (g, s), n in sorted(_mper.items())
+                    if n == _m_thin_n]
+    _lit_books = sum(1 for _b in BOOKS
+                     if any(g["type"] == "read_char"
+                            for _u in read_json(DERIVED / _b / "knowledge_index.json")["units"]
+                            for g in (_u.get("goals") or [])))
+    _en_std = _col.Counter(_en_per.values()).most_common(1)[0][0]
+    assert _m_units == 78 and _m_once == 8, "数学的形状变了，首页那三句要重写"
+    assert _m_busy == (4, "b") and _m_busy_n == 24, "4下 不再是最挤的一册"
+    assert _m_thin_labs == ["1上", "2上", "2下"], "最稀的三册变了"
+    assert _lit_books == 10, "识字列不再覆盖 10 册"
+
+    portal = (portal.replace("__M_UNITS__", str(_m_units))
+                    .replace("__M_ONCE__", str(_m_once))
+                    .replace("__M_BUSY__", "%d%s %d" % (_m_busy[0], _sem[_m_busy[1]], _m_busy_n))
+                    .replace("__M_THIN__", "%s 各 %d" % ("、".join(_m_thin_labs), _m_thin_n))
+                    .replace("__C_LIT__", str(_lit_books))
+                    .replace("__E_STD__", str(_en_std)))
     (OUT / "index.html").write_text(portal, encoding="utf-8")
     print(f"-> output/web/index.html（科目门户）  {(OUT / 'index.html').stat().st_size / 1024:.0f} KB")
 

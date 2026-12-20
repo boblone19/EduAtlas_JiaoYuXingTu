@@ -213,7 +213,14 @@ for zi, kind in enumerate(("base", "read", "write")):
         "name": {"base": "先决 · 读写之前要先有的",
                  "read": "读 · 读懂别人写的",
                  "write": "写 · 自己写出来"}[kind],
-        "x": zx, "w": x - zx, "y": zy, "h": zh, "titleY": zy - 14,
+        "x": zx, "w": x - zx, "y": zy, "h": zh,
+        # 三个区标题统一钉在顶部同一行：先决区只覆盖到 5下，标题若跟着框顶走，
+        # 就和读、写两个标题错开一大截，看上去像「先决」是五六年级的事。
+        "titleY": PAD_TOP - 40,
+        # 先决区框到 5下 为止，上面 6上、6下 那两行的空白是事实（那两册不列识字数），
+        # 补一句淡字，免得看成「框画漏了」。
+        "note": "6上、6下 不列识字写字" if kind == "base" else "",
+        "noteY": zy - 30,
         "fill": {"base": "#f6efe1", "read": "#faf4e8", "write": "#f3f7ee"}[kind],
     })
     x += ZONE_GAP

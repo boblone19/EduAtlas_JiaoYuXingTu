@@ -41,10 +41,12 @@ PREP = [
      "theme": "Listening & Speaking", "href": "en/prep.html"},
 ]
 
-PAD_LEFT, PAD_TOP, PAD_BOTTOM, PAD_RIGHT = 196, 48, 56, 34
-COLW = 96
-ROWH = 21
-ZONE_GAP = 30
+# 版面：纵轴是册次（1上 在最下、6下 在最上），横轴是话题——和语文、数学那两张同一个朝向。
+# 话题比册多得多（56 对 10），所以列窄、行高，话题名竖排在底下。
+PAD_LEFT, PAD_TOP, PAD_BOTTOM, PAD_RIGHT = 78, 46, 158, 34
+COLW = 30
+ROWH = 64
+ZONE_GAP = 26
 
 # ---- 读数据 ----
 units = [dict(p, uid=p["book"] + "-u1", page=None, raw=p["theme"],
@@ -79,63 +81,74 @@ single = sorted([t for t, a in by_theme.items() if len(a) == 1],
                 key=lambda t: (by_theme[t][0]["li"], t))
 order = multi + single
 
-y = PAD_TOP
+# 图上比教材多一条话题：预备级那两格（1上/1下）共用「Listening & Speaking」。
+# 分区标题和统计条要分清「教材 17 条」和「图上 18 条」，否则和下面读数打架。
+_prep_only = [t for t in multi if all(u.get("prep") for u in by_theme[t])]
+_multi_ment = [t for t in multi if t not in _prep_only]
+assert len(_multi_ment) == 17 and len(_prep_only) == 1, "预备级那条话题变了，标题要重写"
+
+# ---- 版面：纵轴册次（1上 最下、6下 最上），横轴话题；左边一区是「回来过的」，右边是「只讲一次的」----
+ROWY = [round(PAD_TOP + (len(LAYERS) - 1 - i) * ROWH, 1) for i in range(len(LAYERS))]  # 册 i 的行中线
+H = round(PAD_TOP + len(LAYERS) * ROWH + PAD_BOTTOM)
+
+x = PAD_LEFT
 themes, points, separators = [], [], []
 for zone, names in enumerate((multi, single)):
     if zone == 1:
-        y += ZONE_GAP
+        x += ZONE_GAP
     separators.append({
-        "y": y - 8,
-        "text": ("%d 条话题讲过不止一次 —— 上面这些线才是「真的回来了」" % len(multi))
+        "x": round(x, 1), "zone": zone,
+        "text": ("讲过不止一次的 %d 条话题%s —— 左边这一段才是「真的回来了」"
+                 % (len(_multi_ment),
+                    "（另 1 条预备级）" if _prep_only else ""))
                 if zone == 0 else
-                ("%d 条话题只讲一次 —— 每册新开的话题都在这儿" % len(single)),
+                ("只讲一次的 %d 条 —— 每册新开的话题都在这儿" % len(single)),
     })
-    y += 18
     for name in names:
         arr = by_theme[name]
         cnt = [0] * len(LAYERS)
         for u in arr:
             cnt[u["li"]] += 1
+        cx = x + COLW / 2.0
         themes.append({
-            "name": name, "y": y, "n": len(arr), "counts": cnt,
+            "name": name, "x": round(cx, 1), "n": len(arr), "counts": cnt,
             "zone": zone, "books": [u["book"] for u in arr],
             "raws": sorted({u["raw"] for u in arr if u["raw"] != name}),
         })
-        # 同一册同一话题下若有两个单元，左右错开
+        # 同一册同一话题下若有两个单元，上下错开
         per = collections.Counter()
         for u in arr:
             k = per[u["li"]]
             per[u["li"]] += 1
-            x = PAD_LEFT + u["li"] * COLW + COLW / 2.0 + (k * 13 - 6.5 if k else 0)
+            y = ROWY[u["li"]] + (k * 14 - 7 if k else 0)
             points.append({
-                "x": round(x, 1), "y": y, "r": 5.2,
-                "row": len(themes) - 1, "li": u["li"],
+                "x": round(cx, 1), "y": round(y, 1), "r": 5.2,
+                "col": len(themes) - 1, "li": u["li"],
                 "book": u["book"], "unit": u["uid"], "no": u["no"],
                 "name": u["name"], "pg": u["page"], "theme": name,
                 "raw": u["raw"], "hollow": 1 if not u["fromContents"] else 0,
                 "prep": 1 if u.get("prep") else 0,
                 "href": u.get("href") or ("en/%s/index.html?u=%s" % (u["book"], u["uid"])),
             })
-        y += ROWH
+        x += COLW
 
-H = round(y + PAD_BOTTOM)
-NCOL = 2 + len(BOOKS)
-W = PAD_LEFT + NCOL * COLW + PAD_RIGHT
+W = round(x + PAD_RIGHT)
 
 links = []
-for t in themes:
-    ps = [p for p in points if p["row"] == themes.index(t)]
+for ci, t in enumerate(themes):
+    ps = [p for p in points if p["col"] == ci]
     for a, b in zip(ps, ps[1:]):
         links.append({"x1": a["x"], "y1": a["y"], "x2": b["x"], "y2": b["y"],
                       "gap": b["li"] - a["li"]})
 
 payload = {
-    "W": W, "H": H, "padLeft": PAD_LEFT, "padTop": PAD_TOP,
-    "cols": [{"label": LAYERS[i], "x": PAD_LEFT + i * COLW + COLW / 2.0} for i in range(NCOL)],
-    "rows": themes, "points": points, "links": links, "seps": separators,
+    "W": W, "H": H, "padLeft": PAD_LEFT, "padTop": PAD_TOP, "padBottom": PAD_BOTTOM,
+    "cols": themes,
+    "rows": [{"label": LAYERS[i], "y": ROWY[i], "li": i} for i in range(len(LAYERS))],
+    "points": points, "links": links, "seps": separators,
     "stats": {
         "units": len(units), "themes": len(themes),
-        "multi": len(multi), "single": len(single),
+        "multi": len(_multi_ment), "single": len(single),
         "top": {"name": multi[0], "n": len(by_theme[multi[0]])} if multi else None,
         "manual": sum(1 for u in units if not u["fromContents"]),
     },
@@ -198,18 +211,19 @@ reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for 
      % (len(_multi2), len(_inbook), _inbook_txt)),
     ("越开越少",
      "3上 10 个单元全是新话题，到 6下 只剩 %d 个新的。前四册开 %d 条新话题（%d 个单元），"
-     "后四册只开 %d 条（%d 个单元）——后四册有 %d 个单元在还旧账。这条曲线图上是一条横带，看不出来。"
+     "后四册只开 %d 条（%d 个单元）——后四册有 %d 个单元在还旧账。图上只看得出「越往上越稀」，稀到什么程度得算。"
      % (_new[9], _front_new, _front_u, _back_new, _back_u, _back_u - _back_new)),
     ("一册十格",
      "除了 5下 12 个、6下 9 个，其余六册都是 10 个单元——英语是按「每学期 10 个话题」切平的，"
-     "所以图上门每一行都很匀。数学那张不是：一册 7–10 个单元，单元本身还有大有小。"),
+     "所以图上每一行都是十来个点，横着看过去很匀。数学那张不是：一册 7–10 个单元，"
+     "行的高低一样但格子疏密差得多。"),
 ])
 tpl = open(TPL, encoding="utf-8").read()
 tokens = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
 html = tpl.replace("{{TOKENS}}", tokens).replace(
     "/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
 # 话题数会随归并变（57 -> 55），正文里的两个数字从数据来
-html = (html.replace("{{N_MULTI}}", str(len(multi)))
+html = (html.replace("{{N_MULTI}}", str(len(_multi_ment)))
             .replace("{{N_SINGLE}}", str(len(single))))
 html = html.replace("{{READS}}", reads)
 # 词这一层的数字：650 个词只有 8 个回来，这条注释的分量比图本身还重

@@ -220,6 +220,14 @@ const DATA = /*__DATA__*/null;
     });
     t.textContent = Z.name;
     gBands.appendChild(t);
+    if (Z.note) {
+      const n = el("text", {
+        x: Z.x + Z.w / 2, y: Z.noteY, "text-anchor": "middle",
+        "font-size": 12, fill: "#a99b86"
+      });
+      n.textContent = Z.note;
+      gBands.appendChild(n);
+    }
   });
 
   // 层：水平参考线 + 左侧册次
