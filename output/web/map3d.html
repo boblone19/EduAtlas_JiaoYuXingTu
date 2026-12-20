@@ -167,7 +167,8 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
     focus = i;
     distIn = new Map(); distOut = new Map();
     upSet = new Set(); dnSet = new Set();
-    if (i >= 0){
+    // 只有"点开了"才算关系：悬停只出一个提示框和一点点放大，不连线、不压暗别人
+    if (i >= 0 && pinned >= 0){
       distIn = levels(i, inc);
       distOut = levels(i, out);
       upSet = new Set(distIn.keys());
@@ -255,7 +256,7 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
     ctx.fillRect(0, 0, W, H);
 
     // 教材顺序线（语文、英语）：默认也不画，跟先修线一起由「显示全部连线」控制
-    const on = focus >= 0;
+    const on = pinned >= 0;   // 只有点开了才画关系线；悬停不算
     if (!on && showAll){
       ctx.lineWidth = 1;
       ctx.strokeStyle = "rgba(150,175,220,0.10)";
@@ -337,8 +338,7 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
       let rr = r;
       if (on){
         if (q.i === focus){
-          // 钉住的球跟着动画长大（selGrow 1→1.9），只是悬停的长到 1.35 就够
-          al = 1; rr = r * (q.i === pinned ? selGrow : 1.35);
+          al = 1; rr = r * selGrow;      // 点开的那颗随着补间长到 1.9
         } else {
           const dUp = distIn.get(q.i), dDn = distOut.get(q.i);
           const d = dUp !== undefined ? dUp : dDn;
@@ -349,6 +349,8 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
             if (d <= 2) rr = r * 1.2;
           }
         }
+      } else if (q.i === focus){
+        rr = r * 1.3;                       // 只是指着它：长一点点，不连线、不压暗别人
       }
       ctx.globalAlpha = al;
       ctx.drawImage(SPR[q.p.s], q.px - rr, q.py - rr, rr * 2, rr * 2);
@@ -357,10 +359,10 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
 
     if (focus >= 0){
       for (let i = 0; i < proj.length; i++){
-        if (proj[i].i === focus){
-          const q = proj[i];
-          const g = q.i === pinned ? selGrow : 1.35;
-          const base = Math.max(1.5, 1.9 + 4.6 * (q.k - 0.72) * 2.2) * g;
+        if (proj[i].i !== focus) continue;
+        const q = proj[i];
+        const base = Math.max(1.5, 1.9 + 4.6 * (q.k - 0.72) * 2.2) * (pinned >= 0 ? selGrow : 1.3);
+        if (pinned >= 0){
           ctx.strokeStyle = "rgba(255,255,255,.9)";
           ctx.lineWidth = 1.4;
           ctx.beginPath();
@@ -372,8 +374,15 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
           ctx.beginPath();
           ctx.arc(q.px, q.py, base + 17, 0, 6.2832);
           ctx.stroke();
-          break;
+        } else {
+          // 悬停只给一根很淡的细环，表示"这颗可以点"，不表示"它有关系线"
+          ctx.strokeStyle = "rgba(255,255,255,.30)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(q.px, q.py, base + 6, 0, 6.2832);
+          ctx.stroke();
         }
+        break;
       }
     }
 
