@@ -46,6 +46,7 @@
   .chainhead{display:grid;grid-template-columns:140px 58px 1fr;gap:14px;align-items:center;
              padding:0 14px 7px;font-size:11.5px;color:#a3927a;letter-spacing:.04em}
   .chainhead .dots span{height:auto;background:none;text-align:center;line-height:1}
+  .chain.low{background:#fbf5e9}
   .chain .nm{font-weight:600}
   .chain .ct{color:#8a8275;font-size:12px}
   .dots{display:grid;grid-template-columns:repeat(var(--cols,12),22px);gap:4px;justify-content:start}
@@ -121,16 +122,16 @@
 <div class="wrap">
   <p class="kicker">概念地图 · 语文 <a class="back" href="map.html">数学那张 →</a> · <a class="back" href="enmap.html">英语那张 →</a> · <a class="back" href="map3d.html">三科星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
 <section id="v1">
-  <h1>小学六年的语文，按 16 条能力线排开是什么形状</h1>
-  <p class="lede">三到六年级的教材，每个单元扉页上有 <b>2 条「语文要素」</b>，一共 128 条，全部是教材原话。这里把它们按能力归成 16 条线：高度是册次，横向是能力线，竖线把同一条线在相邻册次连起来，虚线表示中间隔着几册没讲到。点一个点看那条要素的原文，再点一下就去那一册的那一课。左边那条窄带是<b>一二年级</b>——那四册没有「语文要素」栏，画不成线，只按类别堆成四根横条。</p>
-  <p class="scope">纵轴是<b>全部 12 册</b>，从 1 上排到 6 下。但 16 条能力线只从<b>三年级</b>起——一二年级教材以识字写字为主，单元扉页不设「语文要素」这一栏，没有可画的东西，<b>空着就是空着，不补</b>。那四册不是空白：左边窄带里每册一根堆叠横条（<b>概念 / 识字 / 说 / 写 / 其他</b>），右边的数字是这一册的目标总条数，悬停看明细。另外，<b>每条线里的先后是教材顺序，不是「必须先学前一个」</b>。</p>
+  <h1>小学六年的语文，22 组要求排开是什么形状</h1>
+  <p class="lede">右两区是三到六年级：每个单元扉页上有 <b>2 条「语文要素」</b>，共 <b>128 条</b>，全部是教材原话，归成 <b>16 条能力线</b>。左一区是一二年级：那四册的单元扉页不写要素，用 <b>单元目标</b>按 <b>6 类</b>归（识字写字 / 拼音 / 语言知识 / 朗读背诵 / 口语交际 / 写话），一个单元一类一个点，共 96 个点。两种数据来源不同，但画法一样——同一层高、同一种圆点、相邻册之间连线；点开看原文，再点一下去那一课或那一单元。</p>
+  <p class="scope">纵轴是<b>全部 12 册</b>，从 1 上排到 6 下。<b>左边 6 列只有下面四层有点</b>（1上–2下），<b>右边 16 列只有上面八层有点</b>（3上–6下）——不是漏画，是两段教材写的东西本来就不一样：一二年级扉页没有「语文要素」这一栏，三年级起才有。<b>两套数据不合并</b>：要素说的是「要练成什么能力」，目标说的是「这一单元要做什么」，混在一条线上会读错。另外，<b>每条线里的先后是教材顺序，不是「必须先学前一个」</b>。</p>
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
     <svg id="map" viewBox="0 0 1700 700" role="img" aria-label="小学语文 128 条单元要素按册次与能力线排布的可视化"></svg>
     <div class="tip" id="tip"></div>
   </div>
-  <p class="scrollhint">图比较宽，左右滑动可以看全部 16 条能力线。</p>
+  <p class="scrollhint">图比较宽，左右滑动可以看全部 22 列（左 6 列一二年级 + 右 16 条能力线）。</p>
   <div class="legend" id="legend"></div>
 
   <h2>每一条线走过哪些册</h2>
@@ -139,47 +140,20 @@
   <div class="chains" id="chains"></div>
 
   <footer>
-    <p>数据：《义务教育教科书·语文》三上至六下 12 册中 8 册的单元扉页「◎ 语文要素」原文（<code>data/derived/chn_lines.json</code>）。</p>
+    <p><b>右两区</b>：《义务教育教科书·语文》三上至六下 8 册的单元扉页「◎ 语文要素」原文（<code>data/derived/chn_lines.json</code>）。</p>
+    <p><b>左一区</b>：一二年级 4 册的单元目标（<code>data/derived/chn/chn-g*/knowledge_index.json</code> 的 <code>goals</code>），按 6 类归、一个单元一类一个点。那四册扉页不写要素，所以两套数据分开画。</p>
     <p>口径：128 条逐条人工指定归属，不用关键词自动分——「体会文章的思想感情」和「体会作者是怎样留心观察的」只差几个字，机器分不准。一条要素只归一条线，不重复计入。</p>
     <p>这不是课程标准，也不是教材答案——它只说明这套教材把什么能力、按什么顺序放进了哪一册。</p>
   </footer>
 </section>
 
 <section id="v2" class="block2">
-  <h2 class="xsec">同样 12 册，换成「概念 · 识字 · 说 · 写」各占多少</h2>
-  <p class="lede">上图左边那四根窄条就是一二年级，这一块把它们和后面 8 册并排放大：每册一根柱，柱顶数字是这一册的目标总条数，颜色段是四类各占多少。问法换了——不看教材写了哪几句能力要素，看每册的目标里有多少在读内容、多少在学认字、多少在学怎么说怎么写。这个问法 12 册都答得上来。</p>
-  <p class="scope">怎么分：<b>概念</b>是「读什么、知道什么」（课文学习、语文园地、快乐读书吧）；<b>识字</b>是「认字写字和拼音」（会认字、会写字、声母韵母、音节）；剩下的都是<b>怎么做</b>，再拆三段——<b>说</b>是口语交际，<b>写</b>是写话与习作，<b>其他方法</b>是一上那份手写目标里的拼音辨析、朗读变调这类。一上的目标是人写的（对齐教参口径），其余 11 册按教材目录结构自动生成——所以一上那段浅色「其他方法」只有它有，看比值时要知道这一层差别。</p>
-  <ul class="stats" id="skStats"></ul>
-
-  <div class="sk-wrap">
-    <div class="sk-plot">
-      <div class="sk-yaxis" id="skYaxis"></div>
-      <div class="sk-cols" id="skCols"></div>
-    </div>
-    <div class="sk-xaxis">
-      <div></div>
-      <div class="sk-labs" id="skLabs"></div>
-    </div>
-    <div class="sk-mark">
-      <div></div>
-      <div class="bar"><span>从这一册起，教材有单元扉页了 —— ◎ 后面那两句话，就是图上深绿「写」突然变厚的地方</span></div>
-    </div>
-  </div>
-
-  <div class="legend" style="margin:22px 0 30px">
-    <span><i style="background:#b4691f"></i>概念：读什么、知道什么</span>
-    <span><i style="background:#dfb183"></i>识字：认字、写字、拼音</span>
-    <span><i style="background:#a3b072"></i>说：口语交际</span>
-    <span><i style="background:#4c5a2d"></i>写：写话、习作</span>
-    <span><i style="background:#c9cfb8"></i>其他方法：拼音辨析、朗读变调</span>
-    <span>柱顶数字是这一册的目标条数；点一列可进那一册。</span>
-  </div>
-
-  <h2>图上能直接读出来的四件事</h2>
+  <h2 class="xsec">图后面那四条读数</h2>
+  <p class="lede">这四条不是看图看出来的，是脚本从同一批目标里算出来的，每条都用 <code>assert</code> 守着——数字一变脚本就报错，不让结论和数字脱节。</p>
   <ul class="sk-reads" id="skReads"></ul>
 
   <p class="sk-src">
-    数据：<code>data/derived/chn/chn-*/knowledge_index.json</code> 里每个单元的 <code>goals</code>，按 <code>type</code> 归四段（<code>text</code>+<code>culture</code> → 概念；<code>read_char</code>+<code>write_char</code>+<code>pinyin_*</code> → 识字；<code>skill</code> 再按标题分说 / 写 / 其他）。归桶口径在 <code>scripts/chn_buckets.py</code>。<br>
+    数据：<code>data/derived/chn/chn-*/knowledge_index.json</code> 里每个单元的 <code>goals</code>，按 <code>type</code> 归六段（<code>read_char</code>+<code>write_char</code> → 识字写字；<code>pinyin_*</code> → 拼音；<code>skill</code> 按标题再分语言知识 / 口语交际 / 写话；<code>text</code>+<code>culture</code> → 朗读背诵）。归桶口径在 <code>scripts/chn_buckets.py</code>。<br>
     一二年级的口语交际与写话教材目录不列，是从正文页核出来的（D-079）；单元要素原文只三年级起才有（D-074）——两条口径都写在 <code>docs/DECISIONS.md</code>。
   </p>
 </section>
@@ -209,57 +183,15 @@ const DATA = /*__DATA__*/null;
   svg.append(gBase, gGrid, gBands, gLinks, gDots, gLabels);
 
   // 一二年级：这四册没有「单元要素」页，画不出能力线点，但目标是有类别的。
-  // 左侧一条窄带，四册各一根堆叠横条（概念 / 识字 / 说 / 写 / 其他），右边标总条数。
-  const LB = DATA.lowband;
-  if (LB){
-    gBase.appendChild(el("rect", {
-      x: LB.x - 10, y: DATA.padTop - 26, width: LB.w + 20,
-      height: DATA.H - DATA.padBottom - DATA.padTop + 40,
-      fill: "#f7f0e3", rx: 8
-    }));
-    const bt = el("text", {
-      x: LB.x + LB.w / 2, y: DATA.padTop - 36, "text-anchor": "middle",
-      "font-size": 13, "letter-spacing": ".14em", fill: "#a3927a"
-    });
-    bt.textContent = "一二年级";
-    gBands.appendChild(bt);
-
-    LB.rows.forEach(function(R){
-      const g = el("g", {style: "cursor:default"});
-      R.segs.forEach(function(S){
-        g.appendChild(el("rect", {
-          x: S.x, y: R.y - 7, width: S.w, height: 14, fill: S.c, rx: 1.5, stroke: "#fffdf8", "stroke-width": 0.8
-        }));
-      });
-      const ti = el("title", {});
-      ti.textContent = R.label + " · " + R.detail + "（共 " + R.total + " 条）";
-      g.appendChild(ti);
-      gBands.appendChild(g);
-
-      const num = el("text", {
-        x: LB.x + LB.w + 9, y: R.y + 4.5, "font-size": 12.5, fill: "#6f6858"
-      });
-      num.textContent = R.total;
-      gLabels.appendChild(num);
-    });
-
-    gBands.appendChild(el("line", {
-      x1: LB.x + LB.w + 21, y1: DATA.padTop - 12,
-      x2: LB.x + LB.w + 21, y2: DATA.H - DATA.padBottom + 8,
-      stroke: "#e0d0b4", "stroke-width": 1, "stroke-dasharray": "4 5"
-    }));
-  }
-
-  // 读 / 写 两个大区（底色成块，比逐列交替更容易看出分界）
+  // 三个区（底色成块，比逐列交替更容易看出分界）
   DATA.zones.forEach(function(Z){
     gGrid.appendChild(el("rect", {
-      x: Z.x, y: DATA.padTop - 26, width: Z.w,
-      height: DATA.H - DATA.padBottom - DATA.padTop + 40,
+      x: Z.x, y: Z.y, width: Z.w, height: Z.h,
       fill: Z.fill, rx: 8
     }));
     const t = el("text", {
-      x: Z.x + Z.w / 2, y: DATA.padTop - 36, "text-anchor": "middle",
-      "font-size": 13, "letter-spacing": ".18em", fill: "#a3927a"
+      x: Z.x + Z.w / 2, y: Z.titleY, "text-anchor": "middle",
+      "font-size": 16, "letter-spacing": ".14em", fill: "#7d6850"
     });
     t.textContent = Z.name;
     gBands.appendChild(t);
@@ -325,7 +257,7 @@ const DATA = /*__DATA__*/null;
   // 点
   DATA.points.forEach(function(p){
     const c = el("circle", {
-      cx: p.x, cy: p.y, r: p.r, fill: p.zw ? "#6f8a55" : "#b4691f",
+      cx: p.x, cy: p.y, r: p.low ? 4.3 : p.r, fill: p.low ? "#c99a62" : (p.zw ? "#6f8a55" : "#b4691f"),
       stroke: "#fffdf8", "stroke-width": 1.6, style: "cursor:pointer"
     });
     c.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
@@ -341,10 +273,16 @@ const DATA = /*__DATA__*/null;
   }
 
   function showTip(p, ev){
+    const body = (p.low && p.all && p.all.length > 1)
+      ? p.all.map(function(s){ return "· " + s; }).join("<br>")
+      : p.text;
+    const meta = p.low
+      ? "单元目标（不是要素）" + (p.href ? " · 点一下去看这一单元的第一课" : "")
+      : ("教材 p" + p.pg + " · 这条线第 " + p.pos + "/" + p.total + " 次"
+         + (p.href ? " · 点一下去看这一课" : ""));
     tip.innerHTML = '<span class="t">' + p.book + ' · ' + p.unit + ' · ' + p.line + '</span>'
-      + '<b>' + p.text + '</b>'
-      + '<span class="m">教材 p' + p.pg + ' · 这条线第 ' + p.pos + '/' + p.total + ' 次'
-      + (p.href ? ' · 点一下去看这一课' : '') + '</span>';
+      + '<b>' + body + '</b>'
+      + '<span class="m">' + meta + '</span>';
     tip.classList.add("on");
     moveTip(ev);
   }
@@ -360,11 +298,13 @@ const DATA = /*__DATA__*/null;
 
   // 顶部统计
   const st = document.getElementById("stats");
-  const longest = DATA.lines.slice().sort(function(a,b){ return b.n - a.n; })[0];
+  const longest = DATA.lines.filter(function(t){ return t.kind !== "low"; })
+                            .sort(function(a,b){ return b.n - a.n; })[0];
+  const hiN = DATA.points.filter(function(p){ return !p.low; }).length;
   [
-    "<b>" + DATA.points.length + "</b> 条要素",
-    "<b>" + DATA.lines.length + "</b> 条能力线",
-    "纵轴 <b>" + DATA.layers.length + "</b> 册（1上–6下）",
+    "<b>" + hiN + "</b> 条要素（三上–六下）",
+    "<b>" + DATA.lowN + "</b> 条目标（1上–2下，归 6 类）",
+    "<b>" + DATA.lines.length + "</b> 列 · 纵轴 <b>" + DATA.layers.length + "</b> 册",
     "最长一条：<b>" + longest.name + " " + longest.n + " 次</b>"
   ].forEach(function(html){
     const li = document.createElement("li");
@@ -374,10 +314,10 @@ const DATA = /*__DATA__*/null;
 
   // 图例
   document.getElementById("legend").innerHTML =
-      '<span><i style="background:#b4691f"></i>读的要素：读懂文章</span>'
-    + '<span><i style="background:#6f8a55"></i>写的要素：写出来</span>'
-    + '<span>虚线 = 中间隔着几册没讲到</span>'
-    + '<span>左带 = 一二年级四册（没有能力线，按类别堆叠）</span>';
+      '<span><i style="background:#b4691f"></i>读的能力线（三上–六下）</span>'
+    + '<span><i style="background:#6f8a55"></i>写的能力线（三上–六下）</span>'
+    + '<span><i style="background:#c99a62"></i>一二年级：单元目标，一个单元一类一个点</span>'
+    + '<span>虚线 = 中间隔着几册没讲到</span>';
 
   // 密度表
   const head = document.getElementById("chainhead");
@@ -391,7 +331,7 @@ const DATA = /*__DATA__*/null;
   ch.style.setProperty("--cols", DATA.layers.length);
   DATA.lines.forEach(function(T){
     const row = document.createElement("div");
-    row.className = "chain";
+    row.className = "chain" + (T.kind === "low" ? " low" : "");
     const cells = [];
     for (let i = 0; i < DATA.layers.length; i++){
       const n = T.counts[i] || 0;
@@ -405,44 +345,11 @@ const DATA = /*__DATA__*/null;
 })();
 </script>
 <script>
-/* ---------- 第二视图：概念 / 识字 / 方法（12 册堆叠柱） ---------- */
+/* ---------- 第二块：四条读数（数字由 chn_buckets.py 用 assert 守住） ---------- */
 var SK = /*__SK__*/null;
 
 (function(){
-  var UNIT = 7.2, MAX = SK.maxTotal;
   var q = function (id) { return document.getElementById(id); };
-
-  var axis = '';
-  for (var v = 0; v <= MAX; v += 10)
-    axis += '<span style="bottom:' + (v * UNIT) + 'px">' + v + '</span>';
-  q('skYaxis').style.height = (MAX * UNIT) + 'px';
-  q('skYaxis').innerHTML = axis;
-
-  var cols = '', labs = '';
-  SK.books.forEach(function (b) {
-    var tip = b.label + ' · 共 ' + b.total + ' 条\n'
-            + '概念 ' + b.con + ' · 识字 ' + b.lit + '\n'
-            + '口语交际 ' + b.oral + ' · 写话习作 ' + b.compose + (b.other ? ' · 其他方法 ' + b.other : '')
-            + (b.pinyin ? '\n其中拼音 ' + b.pinyin + ' 条、写字 ' + b.write + ' 条' : '');
-    var seg = function (cls, n) { return n ? '<span class="sk-seg ' + cls + '" style="height:' + (n * UNIT) + 'px"></span>' : ''; };
-    cols += '<a class="sk-col' + (b.split ? ' split' : '') + '" href="' + b.href + '" title="' + tip + '">'
-          +   '<span class="sk-total">' + b.total + '</span>'
-          +   '<span class="sk-stack">'
-          +     seg('other', b.other) + seg('compose', b.compose) + seg('oral', b.oral)
-          +     seg('l', b.lit) + seg('c', b.con)
-          +   '</span>'
-          + '</a>';
-    labs += '<span class="' + (b.split ? 'now' : '') + '">' + b.label + '</span>';
-  });
-  q('skCols').style.height = (MAX * UNIT) + 'px';
-  q('skCols').innerHTML = cols;
-  q('skLabs').innerHTML = labs;
-  q('skStats').innerHTML =
-      '<li><b>' + SK.sum.total + '</b> 条单元目标</li>'
-    + '<li>概念 <b>' + SK.sum.con + '</b> · 识字 <b>' + SK.sum.lit + '</b></li>'
-    + '<li>说 <b>' + SK.sum.oral + '</b> · 写 <b>' + SK.sum.compose + '</b>'
-      + (SK.sum.other ? ' · 其他 ' + SK.sum.other : '') + '</li>'
-    + '<li>12 册 · 108 个单元</li>';
   q('skReads').innerHTML = SK.reads.map(function (r, i) {
     return '<li><span class="n">' + (i + 1) + '</span>' + r + '</li>';
   }).join('');
