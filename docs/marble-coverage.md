@@ -16,10 +16,11 @@
 | 数据与统计 | 44 | 40 | 10 | 11 | 23 | 48% | 23% | 52% |
 | 加减 | 43 | 43 | 30 | 10 | 3 | 93% | 70% | 93% |
 | 代数 | 31 | 20 | 6 | 8 | 17 | 45% | 19% | 55% |
+| 比与比例 | 18 | 15 | 9 | 7 | 2 | 89% | 50% | 87% |
 
 「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看：Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。
 
-待判 2 个域：比与比例 18 条、概率 14 条。
+待判 1 个域：概率 14 条。
 
 这里的条数是**该域全部条目**（含 11–13 岁段），所以比第一层「小学段」的数字大；多出来的是初中段条目，判定时同样一条不切——切了就等于预设「我们不需要」。
 
@@ -466,4 +467,44 @@
 
 - **Algebraic Notation**（形有）→ **Substituting into Formulae**（有）
 - **Describing growing number patterns**（形有）→ **Linear number sequences**（有）
+
+---
+
+## 比与比例：18 条，教材讲了 89%，概念化 50%
+
+三态：**有** 9 / **形有** 7 / **无** 2。教材覆盖度 =（有+形有）/ 18 = 89%；概念化率 = 有 / 18 = 50%。
+
+只看小学段（年龄上界 ≤13）的 15 条：有 6 / 形有 7 / 无 2，覆盖 **87%**、概念化 **40%**；另外 3 条落在 14–15 岁（初中），本就不在小学教材范围。
+
+### 形有 7 条
+
+- **Percentages (age 9+)**（9–11 岁）  这一条要的是比与比例的整套词汇：ratio、proportion、percentage、scale、part-to-part、part-to-whole、out of，并区分部分-部分与部分-整体。人教版：百分数意义在 6上 u7 成条（g6a-u7-g1），比例 6下 成条，但「部分-部分 / 部分-整体」这组区分、以及「比」本身的定义，全 12 册一处都没有
+- **Scale and similar shapes**（10–13 岁）  6下 p57-59「图形的放大与缩小」成节：按 2:1 放大后比较内角、边长、周长「什么变了什么没变」，p61 还问「面积与边长是按相同的比变化的吗」。教材有形，概念层没有「相似」「相似比」这条
+- **Ratio Tables and Double Number Lines**（10–13 岁）  正比例 p44-45 就是用表格与图象表示对应关系（含「小明买的米数是小丽的 2 倍，花的钱是几倍」），表格有了；双数轴（double number line）人教版不用
+- **One Quantity as a Fraction**（11–13 岁）  5下 u5 有「分数与除法」整节（a÷b = a/b，「求一个数是另一个数的几分之几」），但概念层只抽了分数的意义、真假分数、基本性质、约分通分、互化，没有这一条
+- **Ratio Notation**（11–13 岁）  比号记法 a:b 全程在用（比例尺 1:5000000、模型 1:10），p52 还要求「一般把比例尺写成前项或后项是 1」——这就是化简比，但只作为比例尺的书写约定出现。比的定义、前项后项、最简单的整数比：全 12 册无一处正式给出
+- **Proportional Reasoning Vocabulary**（11–13 岁）  比例、正比例、反比例、比例尺这些词 6下 都有并成条（g6b-u5-g1/g2/g3）；rate、unit rate、scale factor、part-to-part 这一组没有对应词，也没有「比」与「比值的区别」
+- **Area from scale drawings**（12–13 岁）  6下 p61 练习第 2 题问「观察三角形 A 和 B，它们的面积有什么变化？面积与边长是按相同的比变化的吗」——问题在，但教材不给「面积因子 = 长度比的平方」这个结论，也不成节
+
+### 无 2 条
+
+- **Bar Models for Ratios**（9–12 岁）条形模型 / 线段图表示比与部分-整体。人教版不用这套表征：比例关系用「表格 + 图象」（6下 p44-45），线段图只用于分数应用题
+- **Dividing Quantities by Ratio**（11–13 岁）★ 2024 版把 6上「比」整单元删掉了（6上 目录：确定位置 / 分数乘法 / 分数除法 / 生活中的负数 / 圆 / 体育中的数学 / 百分数 / 水是生命之源 / 复习与关联）。按比分配原本是旧版 6上 u4「比的应用」唯一的落点，随之消失。6下 p59-60「用比例解决问题」是正比例、反比例解法，不是把总量按比拆份。全 6下 搜「分配」只在整理和复习 p76 出现一次
+
+### 前置断层
+
+两端都落在本域的硬前置边 30 条：真断层 3、半断层 9。
+
+- 缺 **Bar Models for Ratios** → 却教了 **Unequal Sharing with Fractions**
+- 缺 **Bar Models for Ratios** → 却教了 **Ratio Problems**
+- 缺 **Dividing Quantities by Ratio** → 却教了 **Proportion**
+- **Proportional Reasoning Vocabulary**（形有）→ **Scale drawings and maps**（有）
+- **Proportional Reasoning Vocabulary**（形有）→ **Proportion**（有）
+- **Proportional Reasoning Vocabulary**（形有）→ **Compound Units**（有）
+- **Percentages (age 9+)**（形有）→ **Unequal Sharing with Fractions**（有）
+- **Percentages (age 9+)**（形有）→ **Ratio Problems**（有）
+- **Percentages (age 9+)**（形有）→ **Calculating Percentages**（有）
+- **Ratio Tables and Double Number Lines**（形有）→ **Proportion**（有）
+- **Ratio Notation**（形有）→ **Scale drawings and maps**（有）
+- **Ratio Notation**（形有）→ **Proportion**（有）
 
