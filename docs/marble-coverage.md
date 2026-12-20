@@ -13,10 +13,11 @@
 | 数学思维 | 50 | 50 | 12 | 36 | 2 | 96% | 24% | 96% |
 | 乘除 | 49 | 49 | 39 | 6 | 4 | 92% | 80% | 92% |
 | 数的表示与位值 | 47 | 43 | 33 | 7 | 7 | 85% | 70% | 93% |
+| 数据与统计 | 44 | 40 | 10 | 11 | 23 | 48% | 23% | 52% |
 
 「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看：Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。
 
-待判 5 个域：数据与统计 44 条、加减 43 条、代数 31 条、比与比例 18 条、概率 14 条。
+待判 4 个域：加减 43 条、代数 31 条、比与比例 18 条、概率 14 条。
 
 这里的条数是**该域全部条目**（含 11–13 岁段），所以比第一层「小学段」的数字大；多出来的是初中段条目，判定时同样一条不切——切了就等于预设「我们不需要」。
 
@@ -321,4 +322,62 @@
 - **Place Value × 10 Pattern**（形有）→ **Rounding Large Numbers**（有）
 - **Place Value × 10 Pattern**（形有）→ **Place Value × 10 and / 10**（有）
 - **Place Value × 10 Pattern**（形有）→ **Reading and writing numbers (age 9+)**（有）
+
+---
+
+## 数据与统计：44 条，教材讲了 48%，概念化 23%
+
+三态：**有** 10 / **形有** 11 / **无** 23。教材覆盖度 =（有+形有）/ 44 = 48%；概念化率 = 有 / 44 = 23%。
+
+只看小学段（年龄上界 ≤13）的 40 条：有 10 / 形有 11 / 无 19，覆盖 **52%**、概念化 **25%**；另外 4 条落在 14–15 岁（初中），本就不在小学教材范围。
+
+### 形有 11 条
+
+- **Pictograms and tally charts**（5–7 岁）  2上 p1「我边数边画」「3 个 5 个 4 个」就是象形表示，3下 p66 有「正」字记录法。但概念层只抽了「会按给定的标准分类」，画图与计数记录没成概念
+- **Data Display Vocabulary**（6–8 岁）  数据、记录、统计表、类别这些词教材都在用，但「统计词汇」作为一层概念没抽
+- **Sorting data by two attributes**（6–9 岁）  3下 p67 有复式统计表（男生/女生 × 运动项目），p72「把两个表合成一个表」；二维分类成了活动，没成概念。Venn 图在 3上 数学广角（集合），不进统计
+- **Comparing results from two groups**（6–8 岁）  3下 p72 有男女生两组对比、p67 复式表内比较，但「先预测另一组是否相同，再去收集验证」这个动作教材不做
+- **Choosing displays for a purpose**（7–9 岁）  5下 p105「条形统计图便于了解数据的大小及差异，折线统计图便于了解变化趋势」正是这条，但这是总复习里的一句对比，没在概念层成条
+- **Carrying out a statistical investigation**（8–10 岁）  3下 u5 整个单元就是一次完整统计：春游去哪 → 举手/问卷调查 → 正字记录 → 统计表 → 看多数人去哪。流程齐备，但概念层只抽了「会用调查投票收集」「会用表格整理」两条，中间与收尾都没进图
+- **Statistical Analysis Vocabulary**（9–11 岁）  11 条统计概念里只有「平均数」成条；频数、极差教材在用但没成术语概念；众数、中位数我方不教
+- **Pie charts**（10–13 岁）  2024 版没有扇形统计图单元（全 12 册搜「扇形统计图」只有 6下 p95 一句）。但 6下 p96 出现「男生 55% 女生 45%」的占比扇形图并被要求读图——扇形图从「必学单元」降为「总复习里的一张图」。p95 那句「还学过……扇形统计图」是文本沿用旧版（旧版 6上 第七单元）
+- **Planning a statistical investigation**（10–12 岁）  同 kxeuXm6EyC：3下、6下 都有完整统计活动（6下 p95「设计一张调查表」），但「规划一次统计」没成概念
+- **What was measured, and how**（11–13 岁）  3下 p65「班里每名同学都要参加，每人只能选一个」就是在交代测量口径，但「先说清 n、测什么、怎么测」没成概念
+- **Statistical questions**（11–13 岁）  3下 p65「有几个备选地点，如何选择」本身就是一个统计问题（答案要靠收集数据），但「统计问题与非统计问题的区别」教材不讲
+
+### 无 23 条
+
+- **Finding the mode**（7–10 岁）众数在 2022 课标修订版里被删除（旧版 5下 有「众数」一节）。逐页核 5下 全册无「众数」
+- **Finding the median**（9–11 岁）中位数同样在 2022 课标修订版里被删除。核 5下 全册无「中位数」
+- **Stem-and-leaf plots**（9–10 岁）茎叶图人教版小学不教，初中也不作重点。我国统计图教学集中在条形、折线、（旧版）扇形三种
+- **Comparing displays and distributions**（9–11 岁）「描述分布的形状与变异」不进小学。小学只到「哪种图看着方便」
+- **Stacked-bar graphs**（10–13 岁）堆积条形图人教版不教。复式条形是并列，不是堆叠
+- **Line plots with fractions**（10–11 岁）点图（line plot）人教版不用，测量数据走条形统计图
+- **Validating and describing categorical data**（10–11 岁）教材不教用电子表格/软件做统计。全部手绘
+- **Average distance from the mean**（11–12 岁）平均绝对偏差（MAD）属初中统计
+- **Writing a data summary**（11–12 岁）写一份完整的数据摘要（n、测什么、怎么测、中心、离散）属初中
+- **Describing distributions**（11–13 岁）用中心、离散、形状描述分布，初中内容
+- **Box plots**（11–14 岁）箱线图小学不教，初中也不在核心
+- **Quartiles and interquartile range**（11–14 岁）四分位数与四分位距属初中统计
+- **Histograms**（11–13 岁）直方图（等宽分组、条形相接）初中内容。小学的分组数据仍用统计表（3下 p69 跳绳等级）
+- **Comparing data sets digitally**（11–12 岁）用软件做对比图，教材不涉及
+- **Averages and range**（11–13 岁）我方只有平均数（4下），不进入「用集中量 + 离散量描述分布」。极差在小学不单列
+- **Dot plots**（11–12 岁）点图不教
+- **Critiquing statistics in the media**（11–13 岁）批判媒体统计（截断纵轴、夸大图形）人教版不编
+- **Populations, samples and fair sampling**（11–13 岁）总体、样本、随机抽样属初中
+- **Comparing two populations**（12–13 岁）用随机样本比较两个总体，初中内容
+- **How samples vary**（12–14 岁）抽样变异性属初中
+- **How far apart two groups are**（12–13 岁）两组分布差距的两种读法（视觉重叠与量差），初中
+- **Estimating from a sample**（12–13 岁）用样本估计总体（比例、总数、均值）属初中
+- **Scatter Graphs & Correlation**（13–14 岁）散点图与相关性属初中高段
+
+### 前置断层
+
+两端都落在本域的硬前置边 56 条：真断层 0、半断层 5。
+
+- **Pictograms and tally charts**（形有）→ **Collecting data for a question**（有）
+- **Pictograms and tally charts**（形有）→ **Scaled picture and bar graphs**（有）
+- **Data Display Vocabulary**（形有）→ **Bar graphs**（有）
+- **Data Display Vocabulary**（形有）→ **Line graphs**（有）
+- **Data Display Vocabulary**（形有）→ **Scaled picture and bar graphs**（有）
 
