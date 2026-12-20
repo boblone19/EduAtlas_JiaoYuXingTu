@@ -217,6 +217,44 @@
   var curLesson = "", curTab = "explore";
 
   /* ============================ 右栏：当前这一课 ============================ */
+  /* 单元能力线：这一单元的语文要素落在哪条线上、是全六年第几次、前后在哪一册 */
+  function renderLines(unit) {
+    var box = $("#l-lines");
+    if (!box) return;
+    var recs = (unit && unit.lines) || [];
+    box.innerHTML = "";
+    if (!recs.length) { box.hidden = true; return; }
+    box.hidden = false;
+
+    function chip(o) {
+      var a = document.createElement("a");
+      a.className = "clgo";
+      a.href = o.l ? "../" + o.bid + "/index.html?l=" + encodeURIComponent(o.l)
+                   : "../" + o.bid + "/index.html";
+      a.textContent = o.b + o.u;
+      a.title = (o.n || "") + (o.p ? "（印刷页 " + o.p + "）" : "");
+      return a;
+    }
+
+    recs.forEach(function (r) {
+      var row = el("div", "clrow");
+      row.appendChild(el("span", "clname", r.line));
+      row.appendChild(el("span", "clpos", "第 " + r.pos + "/" + r.total + " 次"));
+      [["上次", r.prev], ["下次", r.next]].forEach(function (pair) {
+        row.appendChild(el("span", "clk", pair[0]));
+        if (!pair[1] || !pair[1].length) {
+          row.appendChild(el("em", "clend", pair[0] === "上次" ? "第一次" : "最后一次"));
+          return;
+        }
+        pair[1].slice(0, 2).forEach(function (o, i) {
+          if (i) row.appendChild(el("span", "clsep", "、"));
+          row.appendChild(chip(o));
+        });
+      });
+      box.appendChild(row);
+    });
+  }
+
   function renderLesson() {
     var id = curLesson;
     var pack = D.lessons[id];
@@ -243,6 +281,7 @@
 
     var unit = (D.units || []).filter(function (u) { return u.unit_id === knowledge.unit_id; })[0];
     var goals = unit ? unit.goals : [];
+    renderLines(unit);
 
     renderGame($("#panel-game"), content, knowledge);
     renderMap($("#panel-map"), content, knowledge, goals);

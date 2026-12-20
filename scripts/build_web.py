@@ -54,6 +54,12 @@ def main() -> None:
     # 一二年级教材不明示要素，抽不到就留空，页面退回模板目标，不编造。
     elem_path = base / "unit_elements.json"
     elems = json.loads(read(elem_path)).get("units", {}) if elem_path.exists() else {}
+    # 能力线（scripts/build_chn_lines.py 生成）：单元要素按 16 条能力线归并后的前后位置。
+    # 一二年级没有要素，这一格自然为空，不补。
+    lines_path = ROOT / "data" / "derived" / "chn_lines.json"
+    line_book = {}
+    if lines_path.exists():
+        line_book = json.loads(read(lines_path)).get("by_book", {}).get(book, {})
     for u in index["units"]:
         e = elems.get(u.get("name") or "")
         if not e:
@@ -64,6 +70,8 @@ def main() -> None:
             for k, t in enumerate(e["items"])
         ]
         u["goals"] = u["element"] + u.get("goals", [])
+    for u in index["units"]:
+        u["lines"] = line_book.get(u.get("name") or "", [])
     # 同音字选字题（scripts/gen_homophone.py 生成）：词来自书末词语表，音来自书末字表
     homo_path = base / "homophone.json"
     homo = json.loads(read(homo_path)) if homo_path.exists() else {}
