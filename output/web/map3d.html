@@ -131,6 +131,8 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
   const D = 1700, LY = 5.5, YSTEP = 48;
 
   let yaw = 0.38, pitch = 0.16, zoom = 1, baseZoom = 1;
+  // 选中一个点时的"拉近"：镜头推近一点、把这点挪到画面空处、球自身也长大
+  let zoomT = 1, zoomBack = 1, panX = 0, panY = 0, panTX = 0, panTY = 0, selGrow = 1;
   // 自转：速度按"一圈约两分钟"给，够慢才看得出层，快一点就只剩花
   let auto = true, lastT = 0;
   const SPIN = 0.0018, SPIN_MS = 33;
@@ -222,6 +224,7 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
     cx = W * (wide ? 0.60 : 0.5);
     cy = H * (wide ? 0.505 : 0.655);
     baseZoom = wide ? 1 : Math.min(0.74, (W - 30) / 740);
+    panX = panTX = panY = panTY = 0;   // 尺寸变了，之前为某个点算的平移作废
     dirty = true;
   }
 
@@ -233,12 +236,19 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
     const y2 = y * cpit - z1 * spit;
     const z2 = y * spit + z1 * cpit;
     const k = (D / (D + z2)) * zoom * baseZoom;
-    return {px: cx + x1 * k, py: cy - y2 * k, k: k, z: z2};
+    return {px: cx + panX + x1 * k, py: cy + panY - y2 * k, k: k, z: z2};
   }
+
+  // 选中时把点送到的位置：桌面版夹在左标题栏与右卡片之间的空处
+  function anchorX(){
+    if (W <= 820) return W * 0.5;
+    return ((W * 0.052 + 340) + (W - W * 0.024 - 330)) / 2;
+  }
+  function anchorY(){ return H * (W > 820 ? 0.47 : 0.36); }
 
   function render(proj){
     ctx.clearRect(0, 0, W, H);
-    const bg = ctx.createRadialGradient(cx, cy, 30, cx, cy, Math.max(W, H) * 0.75);
+    const bg = ctx.createRadialGradient(cx + panX, cy + panY, 30, cx + panX, cy + panY, Math.max(W, H) * 0.75);
     bg.addColorStop(0, "rgba(32,45,68,.45)");
     bg.addColorStop(1, "rgba(10,11,13,0)");
     ctx.fillStyle = bg;
@@ -327,7 +337,8 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
       let rr = r;
       if (on){
         if (q.i === focus){
-          al = 1; rr = r * 1.5;
+          // 钉住的球跟着动画长大（selGrow 1→1.9），只是悬停的长到 1.35 就够
+          al = 1; rr = r * (q.i === pinned ? selGrow : 1.35);
         } else {
           const dUp = distIn.get(q.i), dDn = distOut.get(q.i);
           const d = dUp !== undefined ? dUp : dDn;
@@ -348,10 +359,18 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
       for (let i = 0; i < proj.length; i++){
         if (proj[i].i === focus){
           const q = proj[i];
+          const g = q.i === pinned ? selGrow : 1.35;
+          const base = Math.max(1.5, 1.9 + 4.6 * (q.k - 0.72) * 2.2) * g;
           ctx.strokeStyle = "rgba(255,255,255,.9)";
           ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.arc(q.px, q.py, Math.max(3.5, 1.9 + 4.6 * (q.k - 0.72) * 2.2) + 8, 0, 6.2832);
+          ctx.arc(q.px, q.py, base + 8, 0, 6.2832);
+          ctx.stroke();
+          // 再套一圈很淡的外环，选中时"亮一下"，不刺眼
+          ctx.strokeStyle = "rgba(255,255,255,.16)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(q.px, q.py, base + 17, 0, 6.2832);
           ctx.stroke();
           break;
         }
@@ -364,7 +383,7 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
       const el = spans[i];
       if (!el) continue;
       el.style.top = q.py + "px";
-      el.style.left = (cx - 392) + "px";
+      el.style.left = (cx + panX - 392) + "px";
       el.style.opacity = q.k > 0.88 ? 0.85 : 0.42;
       el.textContent = LB[i];
     }
@@ -434,7 +453,25 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
       + (p.s !== "math" ? '<div class="empty">语文、英语还没有先修图，只有教材顺序</div>' : "");
     panelEl.classList.add("on");
     const cb = document.getElementById("pclose");
-    if (cb) cb.onclick = () => { pinned = -1; panelEl.classList.remove("on"); setFocus(-1); };
+    if (cb) cb.onclick = () => { doPin(-1); panelEl.classList.remove("on"); };
+  }
+
+  // 钉住/松开：钉住时镜头推近 1.3 倍、把这个点送到画面空处（panX/panY 由 frame 每帧逼近），
+  // 松开时退回原来的缩放与位置。跟 Marble 点一个概念后"凑近看"是同一件事。
+  function doPin(i){
+    if (i === pinned) return;
+    if (i >= 0 && pinned < 0){          // 从"没选"到"选"：记下原缩放，推近 1.3 倍
+      zoomBack = zoomT;
+      zoomT = Math.min(2.4, zoomT * 1.3);
+    }
+    pinned = i;
+    if (i < 0){
+      zoomT = zoomBack;
+      panTX = 0; panTY = 0;
+      setFocus(-1);
+    } else {
+      setFocus(i);
+    }
   }
 
   cv.addEventListener("pointerdown", e => {
@@ -465,8 +502,8 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
   function endDrag(){ drag = null; cv.classList.remove("drag"); }
   cv.addEventListener("pointerup", () => {
     if (drag && drag.moved < 6 && drag.idx !== undefined){
-      if (pinned === drag.idx){ pinned = -1; panelEl.classList.remove("on"); setFocus(-1); }
-      else { pinned = drag.idx; setFocus(pinned); showPanel(pinned); }
+      if (pinned === drag.idx){ doPin(-1); panelEl.classList.remove("on"); }
+      else { doPin(drag.idx); showPanel(drag.idx); }
     }
     endDrag();
   });
@@ -478,6 +515,8 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
   cv.addEventListener("wheel", e => {
     e.preventDefault();
     zoom = Math.max(0.55, Math.min(2.4, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+    zoomT = zoom;                  // 手动缩放优先，别让补间把滚轮的动作拉回去
+    if (pinned >= 0) zoomBack = zoom;
     dirty = true;
   }, {passive: false});
 
@@ -497,9 +536,8 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
       el.classList.toggle("off", hidden[k]);
       hoverP = null;
       tip.classList.remove("on");
-      pinned = -1;
       panelEl.classList.remove("on");
-      setFocus(-1);
+      doPin(-1);
     });
   });
 
@@ -524,12 +562,43 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
   for (let i = 0; i < 12; i++) lv.appendChild(document.createElement("span"));
 
   function frame(ts){
-    // 自转只在没人操作、页面可见时走：悬停时转会让提示框里的点跑掉
-    if (auto && !drag && !hoverP && !document.hidden && ts - lastT > SPIN_MS){
+    // 补间按时间算，不按帧数：掉帧/后台标签页回来时不会卡在半路
+    const dt = Math.min(120, Math.max(8, ts - (frame.t || ts)));
+    frame.t = ts;
+    const e = 1 - Math.pow(0.86, dt / 16.7);
+
+    // 自转只在没人操作、页面可见时走：悬停时转会让提示框里的点跑掉；
+    // 钉住一个点后也停 —— 镜头正对着它看，再转就看不成了。
+    if (auto && !drag && !hoverP && pinned < 0 && !document.hidden && ts - lastT > SPIN_MS){
       yaw += SPIN;
       lastT = ts;
       dirty = true;
     }
+
+    // 镜头补间：目标每帧重算（点会随平移/缩放移动），所以这里只做"往目标靠一步"，
+    // 靠到 0.4px / 0.0008 倍就吸附，避免永远差一点导致每帧都重画。
+    if (pinned >= 0){
+      const p = DATA.points[pinned];
+      const q = project(p.x, p.y, p.z);
+      panTX = panX + (anchorX() - q.px);
+      panTY = panY + (anchorY() - q.py);
+    }
+    if (Math.abs(zoomT - zoom) > 0.0008 || Math.abs(panTX - panX) > 0.4 || Math.abs(panTY - panY) > 0.4){
+      zoom += (zoomT - zoom) * e;
+      panX += (panTX - panX) * e;
+      panY += (panTY - panY) * e;
+      if (Math.abs(zoomT - zoom) < 0.0008) zoom = zoomT;
+      if (Math.abs(panTX - panX) < 0.4) panX = panTX;
+      if (Math.abs(panTY - panY) < 0.4) panY = panTY;
+      dirty = true;
+    }
+    const gT = pinned >= 0 ? 1.9 : 1;
+    if (Math.abs(gT - selGrow) > 0.002){
+      selGrow += (gT - selGrow) * e;
+      if (Math.abs(gT - selGrow) < 0.002) selGrow = gT;
+      dirty = true;
+    }
+
     if (dirty){
       const proj = DATA.points.map((p, i) => {
         const q = project(p.x, p.y, p.z);
@@ -557,7 +626,7 @@ const DATA = {"points": [{"x": 142.5778814107654, "z": 0.5565376825333013, "y": 
       i = DATA.points.findIndex(p => p.n.indexOf(s) >= 0);
     }
     if (i >= 0 && i < DATA.points.length){
-      pinned = i; setFocus(i); showPanel(i);
+      doPin(i); showPanel(i);
     }
   }
   window.addEventListener("hashchange", applyHash);
