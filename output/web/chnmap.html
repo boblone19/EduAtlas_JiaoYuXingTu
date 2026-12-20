@@ -152,14 +152,9 @@ button { font-family: inherit; }
   }
   .back{color:#8a8275;text-decoration:none;border-bottom:1px solid rgba(138,130,117,.35);font-size:12px}
   .back:hover{color:#57534c}
-  /* ============ 视图切换 + 第二视图：概念 / 识字 / 方法 ============ */
-  .viewsw{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
-  .viewsw button{appearance:none;cursor:pointer;padding:8px 15px;border-radius:999px;
-    border:1px solid var(--brand-line,#e3d3ba);background:#fffdf8;color:#6d675b;
-    font:inherit;font-size:13px;line-height:1.35;transition:.15s}
-  .viewsw button:hover{border-color:var(--brand,#b4691f);color:#3f3b35}
-  .viewsw button.on{background:var(--brand,#b4691f);border-color:var(--brand,#b4691f);color:#fff}
-  .viewsw button em{font-style:normal;opacity:.68;margin-left:7px;font-size:11.5px}
+  /* ============ 第二块：概念 / 识字 / 说 / 写 ============ */
+  .xsec{margin:0 0 10px;font-size:22px;line-height:1.35}
+  .block2{margin-top:58px;padding-top:34px;border-top:1px solid #e3d3ba}
 
   .sk-plot{display:grid;grid-template-columns:46px 1fr;gap:10px}
   .sk-yaxis{position:relative}
@@ -209,14 +204,10 @@ button { font-family: inherit; }
 <body>
 <div class="wrap">
   <p class="kicker">概念地图 · 语文 <a class="back" href="map.html">数学那张 →</a> · <a class="back" href="enmap.html">英语那张 →</a> · <a class="back" href="map3d.html">三科星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
-  <nav class="viewsw">
-    <button type="button" class="on" data-v="1">① 能力线<em>128 条 · 三上—六下</em></button>
-    <button type="button" data-v="2">② 概念 / 识字 / 说 / 写<em>436 条 · 一上—六下</em></button>
-  </nav>
 <section id="v1">
   <h1>小学六年的语文，按 16 条能力线排开是什么形状</h1>
   <p class="lede">三到六年级的教材，每个单元扉页上有 <b>2 条「语文要素」</b>，一共 128 条，全部是教材原话。这里把它们按能力归成 16 条线：高度是册次，横向是能力线，竖线把同一条线在相邻册次连起来，虚线表示中间隔着几册没讲到。点一个点看那条要素的原文，再点一下就去那一册的那一课。</p>
-  <p class="scope">这张图从<b>三年级</b>开始，不是漏了低段。一二年级教材以识字写字为主，单元扉页不设「语文要素」这一栏，所以 1 上到 2 下四册没有可画的东西——<b>空着就是空着，不补</b>。另外，<b>每条线里的先后是教材顺序，不是「必须先学前一个」</b>。</p>
+  <p class="scope">这张图从<b>三年级</b>开始，不是漏了低段。一二年级教材以识字写字为主，单元扉页不设「语文要素」这一栏，所以 1 上到 2 下四册没有可画的东西——<b>空着就是空着，不补</b>。一二年级在<b>页面下半部分</b>那块图上（换成按类别排，12 册都在）。另外，<b>每条线里的先后是教材顺序，不是「必须先学前一个」</b>。</p>
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
@@ -238,9 +229,9 @@ button { font-family: inherit; }
   </footer>
 </section>
 
-<section id="v2" hidden>
-  <h1>12 册 436 条单元目标，按「概念 · 识字 · 说 · 写」排开</h1>
-  <p class="lede">视图① 那张只画了三到六年级，因为一二年级的教材没有「单元扉页」那一栏可画。这一张换一种问法：不看教材写了哪几句话，看每册的目标里有多少在读内容、多少在学认字、多少在学怎么说怎么写——这个问法 12 册都答得上来，一二年级也在图上。</p>
+<section id="v2" class="block2">
+  <h2 class="xsec">一二年级去哪了：换成「概念 · 识字 · 说 · 写」再排一次</h2>
+  <p class="lede">上面那张只画了三到六年级，因为一二年级的教材没有「单元扉页」那一栏可画。这一块换一种问法：不看教材写了哪几句话，看每册的目标里有多少在读内容、多少在学认字、多少在学怎么说怎么写——这个问法 12 册都答得上来，一二年级就在下面。</p>
   <p class="scope">怎么分：<b>概念</b>是「读什么、知道什么」（课文学习、语文园地、快乐读书吧）；<b>识字</b>是「认字写字和拼音」（会认字、会写字、声母韵母、音节）；剩下的都是<b>怎么做</b>，再拆三段——<b>说</b>是口语交际，<b>写</b>是写话与习作，<b>其他方法</b>是一上那份手写目标里的拼音辨析、朗读变调这类。一上的目标是人写的（对齐教参口径），其余 11 册按教材目录结构自动生成——所以一上那段浅色「其他方法」只有它有，看比值时要知道这一层差别。</p>
   <ul class="stats" id="skStats"></ul>
 
@@ -272,7 +263,7 @@ button { font-family: inherit; }
   <ul class="sk-reads" id="skReads"></ul>
 
   <p class="sk-src">
-    数据：<code>data/derived/chn/chn-*/knowledge_index.json</code> 里每个单元的 <code>goals</code>，按 <code>type</code> 归四段（<code>text</code>+<code>culture</code> → 概念；<code>read_char</code>+<code>write_char</code>+<code>pinyin_*</code> → 识字；<code>skill</code> → 方法）。归桶口径在 <code>scripts/chn_buckets.py</code>，这一页和独立页 <a href="chnskills.html">chnskills.html</a> 用的是同一份。<br>
+    数据：<code>data/derived/chn/chn-*/knowledge_index.json</code> 里每个单元的 <code>goals</code>，按 <code>type</code> 归四段（<code>text</code>+<code>culture</code> → 概念；<code>read_char</code>+<code>write_char</code>+<code>pinyin_*</code> → 识字；<code>skill</code> 再按标题分说 / 写 / 其他）。归桶口径在 <code>scripts/chn_buckets.py</code>。<br>
     一二年级的口语交际与写话教材目录不列，是从正文页核出来的（D-079）；单元要素原文只三年级起才有（D-074）——两条口径都写在 <code>docs/DECISIONS.md</code>。
   </p>
 </section>
@@ -495,23 +486,11 @@ var SK = {"books": [{"id": "chn-g1a", "label": "一上", "href": "chn/chn-g1a/in
   }).join('');
 })();
 
-/* ---------- 视图切换（#v2 可直接落地） ---------- */
+/* ---------- 锚点：#buckets 直接落到第二块 ---------- */
 (function(){
-  var btns = document.querySelectorAll('.viewsw button');
-  var v1 = document.getElementById('v1'), v2 = document.getElementById('v2');
-  function show(v) {
-    v1.hidden = (v !== '1');
-    v2.hidden = (v !== '2');
-    btns.forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
-    try { history.replaceState(null, '', v === '2' ? '#v2' : location.pathname); } catch (e) {}
-    if (v === '2') window.scrollTo(0, 0);
-  }
-  btns.forEach(function (b) {
-    b.addEventListener('click', function () { show(b.dataset.v); });
-  });
-  if (location.hash === '#v2') {
-    show('2');
-    setTimeout(function () { window.scrollTo(0, 0); }, 0);   // 抵掉浏览器自己往 #v2 的锚点滚动
+  if (location.hash === '#buckets' || location.hash === '#v2') {
+    var t = document.getElementById('v2');
+    if (t) setTimeout(function () { t.scrollIntoView({ block: 'start' }); }, 30);
   }
 })();
 </script>

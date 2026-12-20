@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """语文 12 册单元目标分三桶：概念 / 识字 / 方法
 
-被 build_chnmap.py（概念地图·语文的第二视图）和 build_chnskills.py（独立页）共用。
-一份口径，两处渲染 —— 免得两边的数字对不上。
+被 build_chnmap.py 使用（概念地图·语文页面的下半部分）。一份口径一处渲染，
+图和读数的数字不会漂。
 
     概念 ← text, culture                                    （读什么、知道什么）
     识字 ← read_char, write_char, pinyin_letter, pinyin_syllable
