@@ -30,13 +30,15 @@ LAYERS = ["1上", "1下", "3上", "3下", "4上", "4下", "5上", "5下", "6上"
 BOOKS = ["en-g3a", "en-g3b", "en-g4a", "en-g4b", "en-g5a", "en-g5b", "en-g6a", "en-g6b"]
 LIDX = {b: i + 2 for i, b in enumerate(BOOKS)}     # 横轴最左两格留给 1上/1下 的预备层
 
-# 1上/1下 不是教材（英语教材从三年级起）。这两格是我们补的预备层，
-# 只放两件事：字母和音标。图上画空心点，点进去是 en/prep/ 那张说明页。
+# 1上/1下 不是教材（英语教材从三年级起）。这两格指向已有的家长指南 en/prep.html：
+# 课标把 1–2 年级定为「预备级，以视听说为主」，所以这两年做的是同一件事，图上就是一个话题讲两次。
 PREP = [
-    {"book": "en-p1a", "li": 0, "no": 1, "name": "字母表：26 个字母怎么读、怎么写",
-     "theme": "Alphabet", "href": "en/prep/index.html#p1a"},
-    {"book": "en-p1b", "li": 1, "no": 1, "name": "自然拼读：44 个音怎么念、见词怎么读",
-     "theme": "Phonics", "href": "en/prep/index.html#p1b"},
+    {"book": "en-p1a", "li": 0, "no": 1,
+     "name": "预备级第一年：每天 15 分钟听、每周 3 次看图读、每天 5 句指令",
+     "theme": "Listening & Speaking", "href": "en/prep.html"},
+    {"book": "en-p1b", "li": 1, "no": 1,
+     "name": "预备级第二年：同一套做法往下走，两级都「以视听说为主」",
+     "theme": "Listening & Speaking", "href": "en/prep.html"},
 ]
 
 PAD_LEFT, PAD_TOP, PAD_BOTTOM, PAD_RIGHT = 196, 48, 56, 34
