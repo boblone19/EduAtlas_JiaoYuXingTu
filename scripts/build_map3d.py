@@ -82,8 +82,17 @@ groups = collections.OrderedDict()
 for c in cs:
     groups.setdefault(theme_of(c), []).append(c)
 
-# 按组大小降序，大组先占扇区
+# 按组大小降序取，再按科目轮转排布——否则数学 20 个组挤在一起，画面是三大色块
 order = sorted(groups.keys(), key=lambda g: (-len(groups[g]), g))
+pools = collections.OrderedDict()
+for g in order:
+    pools.setdefault(g.split("·")[0], []).append(g)
+order = []
+while any(pools.values()):
+    for k in list(pools.keys()):
+        if pools[k]:
+            order.append(pools[k].pop(0))
+
 total = len(cs)
 
 points = []
@@ -96,9 +105,11 @@ for g in order:
         theta = step + span * (i + 0.5) / len(items)
         li = LIDX[(c["grade"], c["semester"])]
         y = (li - 5.5) * 48.0
-        # 椭球：赤道宽、两极窄，避免成一根直筒
-        rr = 306 * math.sqrt(max(0.30, 1 - 0.52 * (y / 264.0) ** 2))
-        r = rr + (h32(c["id"]) % 34) - 17
+        # V 形：低册次收成一尖，高册次铺开（Marble 也是这个形状）
+        t = li / 11.0
+        rr = 96 + 214 * (t ** 0.85)
+        # 半径不落在单一壳上，往内填 26%，正面看才有"团"的体积感
+        r = rr * (0.74 + 0.26 * ((h32(c["id"]) % 100) / 100.0))
         points.append({
             "x": r * math.cos(theta), "z": r * math.sin(theta), "y": y,
             "g": g, "li": li, "s": c["subject"],
@@ -127,7 +138,10 @@ for g, arr in by_g.items():
             tb = math.atan2(b["z"], b["x"])
             gap = abs(tb - ta)
             gap = min(gap, 2 * math.pi - gap)
-            if gap > 0.26:          # 角度错太远就不连，免得出长斜线
+            ra = math.hypot(a["x"], a["z"])
+            rb = math.hypot(b["x"], b["z"])
+            # 按实际弧长判（V 形下底圈半径小，光看角度会误杀）
+            if gap * min(ra, rb) > 58:
                 continue
             links.append([ai, bj])
 
