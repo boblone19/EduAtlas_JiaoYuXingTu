@@ -14,10 +14,11 @@
 | 乘除 | 49 | 49 | 39 | 6 | 4 | 92% | 80% | 92% |
 | 数的表示与位值 | 47 | 43 | 33 | 7 | 7 | 85% | 70% | 93% |
 | 数据与统计 | 44 | 40 | 10 | 11 | 23 | 48% | 23% | 52% |
+| 加减 | 43 | 43 | 30 | 10 | 3 | 93% | 70% | 93% |
 
 「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看：Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。
 
-待判 4 个域：加减 43 条、代数 31 条、比与比例 18 条、概率 14 条。
+待判 3 个域：代数 31 条、比与比例 18 条、概率 14 条。
 
 这里的条数是**该域全部条目**（含 11–13 岁段），所以比第一层「小学段」的数字大；多出来的是初中段条目，判定时同样一条不切——切了就等于预设「我们不需要」。
 
@@ -380,4 +381,40 @@
 - **Data Display Vocabulary**（形有）→ **Bar graphs**（有）
 - **Data Display Vocabulary**（形有）→ **Line graphs**（有）
 - **Data Display Vocabulary**（形有）→ **Scaled picture and bar graphs**（有）
+
+---
+
+## 加减：43 条，教材讲了 93%，概念化 70%
+
+三态：**有** 30 / **形有** 10 / **无** 3。教材覆盖度 =（有+形有）/ 43 = 93%；概念化率 = 有 / 43 = 70%。
+
+6 岁前那 7 条单独记：有 5、形有 2、无 0。这批不因为「6 岁才入学」被排除。
+
+### 形有 10 条
+
+- **Numbers up to 10 into pairs**（4–7 岁）  1上 u3「6～10 的认识」有分与合（6 可以分成 1 和 5……），但概念层只抽了「认识 6～9 各数」「会算 6～9 的加减法」。数的组成没成概念（与计数域 Seeing parts within 10 是同一处洞）
+- **Representing Addition and Subtraction**（4–6 岁）  1上 每道例题都先给情境图再列式，1上 u3 还有「能看图讲一件带数量的事」，但「用实物、图、心象表示加减」这层没成概念
+- **What the equals sign means**（6–8 岁）  「= 表示左右同样多」1上 就隐含，但「判断等式真假」（3+4=8 对不对）人教版不编这类题
+- **Three-number word problems**（6–7 岁）  1下、2上 都有连加连减（三个数），概念层只抽到「用连减解决能装满几袋」（g1b-u4-g3），连加没成概念
+- **Adding Three Small Numbers**（6–8 岁）  同 Three-number word problems：1上 u6 有「凑十」连加（3+7+2），结合律分组没成概念
+- **Addition and subtraction strategies (age 7+)**（7–9 岁）  「说一说你是怎么算的」是人教版固定栏目，但「用位值和运算性质解释算法为什么对」没成概念。与数学思维域同一处洞
+- **Mental addition and subtraction of 3-digit numbers**（7–9 岁）  2下 u4 有「整百、整千数加减法」（与位值域 izien3ZX51 同一节），概念层没抽。三位数加一位/整十的心算散在练习里
+- **Adding numbers**（7–8 岁）  「四个两位数相加」属连加，概念层没抽（同 Three-number word problems）
+- **Checking Answers by Rounding**（9–11 岁）  估算检验散在 2下、3上 的「估一估」里，但「用近似数回代检验答案」没成概念
+- **Mental addition and subtraction (age 9+)**（9–10 岁）  大数心算（拆位、凑整）在人教版是练习层，没成概念
+
+### 无 3 条
+
+- **Numbers on a number line**（7–8 岁）人教版做加减不用数轴：用凑十、破十、竖式、计数器的算珠。数轴只用于认识数与负数
+- **Fluent addition and subtraction (age 9+)**（9–12 岁）五位以上整数的加减竖式人教版不设单元：整数加减笔算止于「万以内」（2下 u5，四位）。4上 之后不再编整数加减，直接进小数加减（4下 u6）
+- **Adding and Subtracting Integers**（11–13 岁）负数加减属初中（七年级有理数运算）。小学只到「认识负数、在数轴上表示、比较大小」
+
+### 前置断层
+
+两端都落在本域的硬前置边 56 条：真断层 1、半断层 3。
+
+- 缺 **Fluent addition and subtraction (age 9+)** → 却教了 **Adding and subtracting (age 9+)**
+- **Numbers up to 10 into pairs**（形有）→ **Number bonds to 9**（有）
+- **Representing Addition and Subtraction**（形有）→ **Addition and subtraction word problems**（有）
+- **What the equals sign means**（形有）→ **Unknown in Addition & Subtraction**（有）
 
