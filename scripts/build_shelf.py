@@ -288,7 +288,7 @@ def main() -> None:
     </a>
     <a class="book" href="map.html" style="grid-column: 1 / -1">
       <h2>概念地图 <em>三科排开</em></h2>
-      <div class="meta">数学按 __N_THEME__ 个主题、语文按 __N_CHN_LINE__ 条能力线、英语按 __N_EN_THEME__ 个话题，各自把册次竖着排开；三科 __N_ALL__ 条还有一张能转的立体星图</div>
+      <div class="meta">数学按 __N_THEME__ 个主题、语文按 __N_CHN_LINE__ 条能力线、英语按 __N_EN_THEME__ 个话题，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 __N_ALL__ 条还有一张能转的立体星图</div>
       <div class="nums">
         <span><b>__N_MATH__</b>条数学</span>
         <span><b>__N_CHN__</b>条语文</span>

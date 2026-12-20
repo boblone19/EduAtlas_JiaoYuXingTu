@@ -100,6 +100,7 @@ python scripts/build_en_web.py               # 英语网页：output/web/en/（8
 ```bash
 python scripts/build_search.py               # 跨册检索：output/web/search.html
 python scripts/build_today.py                # 今天练 10 道：output/web/today.html（要最后跑，依赖三科数据）
+python scripts/build_chnskills.py            # 语文概念·识字·方法那张：output/web/chnskills.html
 python scripts/build_shelf.py                # 门户：output/web/index.html
 ```
 
@@ -227,6 +228,15 @@ M0 骨架、M1 单册内容层、M2 三形态打样、M3 语文 12 册内容层�
 底下还有一张 16 × 8 的密度表，空白格就是那一册确实没提这条能力。
 生成：`python scripts/build_chnmap.py`。**只画 8 册**——一二年级不设单元要素，
 画 4 行空白没有信息量，不如把话写在页头。
+
+**`output/web/chnskills.html`**：语文的第二条轴，问的问题不同——不是「教材写了哪些要素」，
+而是「这 436 条单元目标里，多少在读内容、多少在认字、多少在学怎么说怎么写」。
+12 册竖着排，每册一根柱切三段：**概念**（课文、语文园地、快乐读书吧）**226** /
+**识字**（会认字、会写字、声母韵母、音节）**89** / **方法**（口语交际、写话习作）**121**。
+一二年级也在图上——它们不是没有要求，是那些要求散在课文和园地里，不写在单元扉页。
+生成：`python scripts/build_chnskills.py`。图上的三条读数是脚本用 `assert` 守住的
+（一上是 12 册里唯一「识字压过概念」的一册、二下到三上方法类从 8 跳到 12、六上六下识字为 0），
+数据变了就报错，不让结论和数字脱节。取舍见 D-080。
 
 **`output/web/enmap.html`**：英语那张不一样，是「话题 × 册次」。英语**一个单元就是一个话题**
 （Teachers / Pets / Shopping），不是一个单元里装几条知识点，所以纵轴是话题、横轴是 8 册、

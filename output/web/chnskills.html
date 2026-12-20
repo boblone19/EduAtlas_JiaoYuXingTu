@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小学语文 12 册：436 条单元目标按「概念 / 识字 / 方法」排开</title>
+<style>
+/* 全站视觉底子 —— 三科共用一份，只在这里定义。
+ *
+ * 分工：
+ *   中性层（纸色、墨色、灰、线、圆角、阴影、字体）全站一样；
+ *   科目差异只有一组品牌色（--brand / --brand-soft / --brand-line / --brand-deep），
+ *   由 body 上的 .subj-chn / .subj-math / .subj-en 切换。
+ *
+ * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
+ * 页面自己的样式表写在它后面，需要时可以直接覆盖。
+ *
+ * 为什么是纸色而不是白/冷灰：这是给小学生和家长用的课本工具，
+ * 暖色 + 硬阴影更像一本摊开的书，冷灰 + 蓝渐变是后台管理系统的语言。
+ */
+
+:root {
+  /* —— 纸与墨 —— */
+  --paper: #fff8ee;        /* 页面底 */
+  --paper-2: #fdf1e0;      /* 次级底（表头、代码块、选中行） */
+  --card: #ffffff;         /* 卡片 */
+  --ink: #2e2a26;          /* 正文 */
+  --muted: #7a7168;        /* 次要文字 */
+  --line: #ecdfca;         /* 分隔线、卡片边框 */
+  --line-soft: #f4ebdc;    /* 更弱的分隔线（列表行之间） */
+
+  /* —— 形状 —— */
+  --radius: 18px;          /* 大卡片 */
+  --radius-sm: 12px;       /* 小卡、按钮、输入框 */
+  --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
+
+  /* —— 字体 ——
+     拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
+     以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
+  --font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
+          "Hiragino Sans GB", sans-serif;
+  --kai: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", serif;
+
+  /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
+     做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
+  --bg: var(--paper);
+  --dim: var(--muted);
+
+  /* —— 语义色：对/错，三科一样 —— */
+  --ok: #2f7a44;
+  --ok-bg: #f2fbf4;
+  --ok-line: #a8d8b6;
+  --bad: #a33;
+  --bad-bg: #fdf3f3;
+  --bad-line: #e8a1a1;
+
+  /* 默认语文，避免漏加 class 时没有品牌色可用 */
+  --brand: #b4691f;
+  --brand-soft: #fdf3e4;
+  --brand-line: #f0dcc0;
+  --brand-deep: #8a4d12;
+}
+
+/* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
+   都压在同一明度带里，才不会把纸色搅花。 */
+.subj-chn  { --brand: #b4691f; --brand-soft: #fdf3e4; --brand-line: #f0dcc0; --brand-deep: #8a4d12; }
+.subj-math { --brand: #1e63b0; --brand-soft: #eaf1fa; --brand-line: #c9dcf2; --brand-deep: #154a86; }
+.subj-en   { --brand: #0f766e; --brand-soft: #e6f4f2; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(242, 160, 61, .14) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
+   现在只有纸色、大字、一行灰说明，和语文一致。 */
+.page-head { padding: 34px 0 8px; }
+.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .5px; font-weight: 700; }
+.page-head h1 em { font-style: normal; color: var(--brand); }
+.page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.page-head .links a { color: var(--brand); }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper,#f6f2e9);color:var(--ink,#22201c);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:38px 20px 72px}
+  .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#b4691f);text-transform:uppercase}
+  .kicker a{color:inherit;text-decoration:none;border-bottom:1px solid #e3d3ba}
+  .kicker a:hover{border-bottom-color:var(--brand,#b4691f)}
+  h1{margin:0 0 10px;font-size:29px;line-height:1.3;letter-spacing:-.01em}
+  .lede{margin:0 0 20px;max-width:64ch;font-size:15px;color:#57534c}
+  .scope{margin:0 0 22px;max-width:64ch;padding-left:13px;border-left:2px solid var(--brand,#b4691f);
+         font-size:13.5px;line-height:1.8;color:#6d675b}
+  .scope b{color:#3f3b35;font-weight:600}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px;padding:0;list-style:none}
+  .stats li{padding:7px 13px;border:1px solid var(--brand-line,#e3d3ba);border-radius:999px;
+            background:#fffdf8;font-size:13px;color:#3f3b35}
+  .stats b{color:var(--brand,#b4691f);font-weight:650}
+
+  .chart{margin:0 0 6px}
+  .plot{display:grid;grid-template-columns:46px 1fr;gap:10px}
+  .yaxis{position:relative}
+  .yaxis span{position:absolute;right:0;transform:translateY(50%);font-size:11px;color:#a3927a}
+  .cols{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;border-bottom:1.5px solid #d8cbb4}
+  .col{position:relative;display:flex;align-items:flex-end;justify-content:center;height:100%;
+       text-decoration:none;color:inherit;padding:0 5px}
+  .col .total{position:absolute;left:0;right:0;bottom:100%;margin-bottom:2px;text-align:center;
+              font-size:12px;color:#8a8275;font-variant-numeric:tabular-nums}
+  .col .stack{width:56px;display:flex;flex-direction:column;max-width:100%}
+  .col .seg{width:100%}
+  .col .seg.m{background:#8a9a5b;border-radius:4px 4px 0 0}
+  .col .seg.l{background:#dfb183}
+  .col .seg.c{background:#b4691f}
+  .col:hover .stack{filter:brightness(1.06) saturate(1.05)}
+  .col.split{border-left:1.5px dashed #c2ad8c;margin-left:-1px}
+  .xaxis{display:grid;grid-template-columns:46px 1fr;gap:10px;margin-top:10px}
+  .xaxis .labs{display:grid;grid-template-columns:repeat(12,1fr)}
+  .xaxis .labs span{text-align:center;font-size:12px;color:#5d574d}
+  .xaxis .labs span.now{font-weight:650;color:var(--brand,#b4691f)}
+  .markline{display:grid;grid-template-columns:46px 1fr;gap:10px;margin:12px 0 0}
+  .markline .bar{display:grid;grid-template-columns:repeat(12,1fr)}
+  .markline .bar span{grid-column:5 / -1;border-top:1px dashed #c2ad8c;padding-top:7px;
+                      font-size:12px;line-height:1.6;color:#8a6a3c}
+
+  .legend{display:flex;flex-wrap:wrap;gap:18px;margin:22px 0 34px;font-size:12.5px;color:#57534c}
+  .legend i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;vertical-align:0}
+
+  h2{margin:0 0 12px;font-size:19px}
+  .reads{display:grid;gap:12px;margin:0 0 34px;padding:0;list-style:none}
+  .reads li{padding:14px 16px;background:#fffdf8;border:1px solid #e9e0d1;border-radius:10px;
+            font-size:13.5px;line-height:1.75;color:#403c36}
+  .reads b{color:var(--brand,#b4691f);font-weight:650}
+  .reads .n{display:inline-block;width:20px;height:20px;margin-right:8px;border-radius:50%;
+            background:#f3e6d2;color:#9a6a2b;font-size:11.5px;line-height:20px;text-align:center;
+            vertical-align:1px}
+  .src{margin:0;padding-top:16px;border-top:1px dashed #ded3c0;font-size:12.5px;line-height:1.9;color:#8a8275}
+  .src code{font-size:12px;color:#6d675b}
+
+  @media (max-width:820px){
+    .col .stack{width:34px}
+    .plot,.xaxis,.markline{grid-template-columns:30px 1fr}
+    .xaxis .labs span{font-size:11px}
+    .chart{overflow-x:auto}
+    .cols,.xaxis .labs,.markline .bar{min-width:640px}
+  }
+</style>
+</head>
+<body class="subj-chn">
+<div class="wrap">
+  <p class="kicker">语文 12 册 · <a href="chnmap.html">16 条能力线</a> · <a href="map.html">数学</a> · <a href="enmap.html">英语</a> · <a href="map3d.html">三科星图</a></p>
+  <h1>12 册 436 条单元目标，按「概念 · 识字 · 方法」排开</h1>
+  <p class="lede">这是另一条轴。能力线那张（chnmap）问的是「教材自己写了哪些要素、反复回来几次」，
+     这张问的是「每册的目标里，有多少是在读内容、多少是在学认字、多少是在学怎么说怎么写」。
+     教材不写单元扉页的一二年级也在图上——它们不是空白，只是那些要求散在课文和园地里。</p>
+  <p class="scope">
+    三桶怎么分：<b>概念</b>是「读什么、知道什么」（课文学习、语文园地、快乐读书吧）；
+    <b>识字</b>是「认字写字和拼音」（会认字、会写字、声母韵母、音节）；
+    <b>方法</b>是「怎么做」（口语交际、写话习作，以及一上那份手写目标里的拼音辨析、朗读变调这类）。
+    一上的目标是人写的（对齐教参口径），其余 11 册按教材目录结构自动生成——两类口径在同一张图上，
+    所以一上的「方法」比后面几册高，看比值时要知道这一层差别。
+  </p>
+  <ul class="stats">
+    <li><b>436</b> 条单元目标</li>
+    <li>概念 <b>226</b> · 识字 <b>89</b> · 方法 <b>121</b></li>
+    <li>12 册 · 108 个单元</li>
+  </ul>
+
+  <div class="chart">
+    <div class="plot">
+      <div class="yaxis" id="yaxis"></div>
+      <div class="cols" id="cols"></div>
+    </div>
+    <div class="xaxis">
+      <div></div>
+      <div class="labs" id="labs"></div>
+    </div>
+    <div class="markline">
+      <div></div>
+      <div class="bar"><span>从这一册起，教材有单元扉页了 —— ◎ 后面那两句话，就是图上「方法」突然变厚的地方</span></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#b4691f"></i>概念：读什么、知道什么</span>
+    <span><i style="background:#dfb183"></i>识字：认字、写字、拼音</span>
+    <span><i style="background:#8a9a5b"></i>方法：口语交际、写话习作、朗读辨析</span>
+    <span>柱顶数字是这一册的目标条数；点一列可进那一册。</span>
+  </div>
+
+  <h2>图上能直接读出来的三件事</h2>
+  <ul class="reads" id="reads"></ul>
+
+  <p class="src">
+    数据：<code>data/derived/chn/chn-*/knowledge_index.json</code> 里每个单元的 <code>goals</code>，
+    按 <code>type</code> 归三桶（<code>text</code>+<code>culture</code> → 概念；
+    <code>read_char</code>+<code>write_char</code>+<code>pinyin_*</code> → 识字；<code>skill</code> → 方法）。<br>
+    生成：<code>python scripts/build_chnskills.py</code>。
+    一二年级的口语交际与写话教材目录不列，是从正文页核出来的（D-079）；
+    单元要素原文只三年级起才有（D-074）——两条口径都写在 <code>docs/DECISIONS.md</code>。
+  </p>
+</div>
+<script>
+var DATA = {"books": [{"id": "chn-g1a", "label": "一上", "href": "chn/chn-g1a/index.html", "con": 16, "lit": 18, "method": 14, "total": 48, "pinyin": 6, "write": 5, "oral": 4, "compose": 0, "split": false}, {"id": "chn-g1b", "label": "一下", "href": "chn/chn-g1b/index.html", "con": 17, "lit": 8, "method": 4, "total": 29, "pinyin": 0, "write": 0, "oral": 4, "compose": 0, "split": false}, {"id": "chn-g2a", "label": "二上", "href": "chn/chn-g2a/index.html", "con": 16, "lit": 8, "method": 7, "total": 31, "pinyin": 0, "write": 0, "oral": 4, "compose": 3, "split": false}, {"id": "chn-g2b", "label": "二下", "href": "chn/chn-g2b/index.html", "con": 16, "lit": 8, "method": 8, "total": 32, "pinyin": 0, "write": 0, "oral": 4, "compose": 4, "split": false}, {"id": "chn-g3a", "label": "三上", "href": "chn/chn-g3a/index.html", "con": 21, "lit": 8, "method": 12, "total": 41, "pinyin": 0, "write": 0, "oral": 4, "compose": 8, "split": true}, {"id": "chn-g3b", "label": "三下", "href": "chn/chn-g3b/index.html", "con": 21, "lit": 8, "method": 11, "total": 40, "pinyin": 0, "write": 0, "oral": 4, "compose": 7, "split": false}, {"id": "chn-g4a", "label": "四上", "href": "chn/chn-g4a/index.html", "con": 21, "lit": 8, "method": 12, "total": 41, "pinyin": 0, "write": 0, "oral": 4, "compose": 8, "split": false}, {"id": "chn-g4b", "label": "四下", "href": "chn/chn-g4b/index.html", "con": 21, "lit": 8, "method": 12, "total": 41, "pinyin": 0, "write": 0, "oral": 4, "compose": 8, "split": false}, {"id": "chn-g5a", "label": "五上", "href": "chn/chn-g5a/index.html", "con": 20, "lit": 8, "method": 11, "total": 39, "pinyin": 0, "write": 0, "oral": 3, "compose": 8, "split": false}, {"id": "chn-g5b", "label": "五下", "href": "chn/chn-g5b/index.html", "con": 20, "lit": 7, "method": 11, "total": 38, "pinyin": 0, "write": 0, "oral": 4, "compose": 7, "split": false}, {"id": "chn-g6a", "label": "六上", "href": "chn/chn-g6a/index.html", "con": 20, "lit": 0, "method": 11, "total": 31, "pinyin": 0, "write": 0, "oral": 3, "compose": 8, "split": false}, {"id": "chn-g6b", "label": "六下", "href": "chn/chn-g6b/index.html", "con": 17, "lit": 0, "method": 8, "total": 25, "pinyin": 0, "write": 0, "oral": 3, "compose": 5, "split": false}], "maxTotal": 48, "reads": ["一上是 12 册里唯一「识字压过概念」的一册：识字 <b>18</b> 条（拼音 6、写字 5），概念只有 <b>16</b> 条。这一册几乎全在搭工具——认字、写字、把声母韵母读准，还没开始读整篇的东西。", "二下到三上，方法类从 <b>8</b> 条跳到 <b>12</b> 条。三上这 12 条里，<b>8</b> 条是习作、<b>4</b> 条是口语交际——教材从这一册起在单元扉页上直接写要求（「体会习作的乐趣」），而一二年级的说法只散在园地和正文页里。", "六上、六下识字目标是 <b>0</b> 条：教材不再单列「会认多少字、会写多少字」，最后两册只剩阅读和习作。所以蓝色那一段不是消失了，是教材认为工具那一层已经交完货了。"]};
+
+var UNIT = 7.2, MAX = DATA.maxTotal;
+var q = function (id) { return document.getElementById(id); };
+
+/* y 轴刻度：每 10 条一格 */
+var axis = '';
+for (var v = 0; v <= MAX; v += 10) {
+  axis += '<span style="bottom:' + (v * UNIT) + 'px">' + v + '</span>';
+}
+q('yaxis').style.height = (MAX * UNIT) + 'px';
+q('yaxis').innerHTML = axis;
+
+var cols = '', labs = '';
+DATA.books.forEach(function (b) {
+  var tip = b.label + ' · 共 ' + b.total + ' 条\n'
+          + '概念 ' + b.con + ' · 识字 ' + b.lit + ' · 方法 ' + b.method
+          + (b.pinyin ? '\n其中拼音 ' + b.pinyin + ' 条、写字 ' + b.write + ' 条' : '')
+          + (b.oral || b.compose ? '\n口语交际 ' + (b.oral || 0) + ' · 写话习作 ' + (b.compose || 0) : '');
+  cols += '<a class="col' + (b.split ? ' split' : '') + '" href="' + b.href + '" title="' + tip + '">'
+        +   '<span class="total">' + b.total + '</span>'
+        +   '<span class="stack">'
+        +     '<span class="seg m" style="height:' + (b.method * UNIT) + 'px"></span>'
+        +     '<span class="seg l" style="height:' + (b.lit * UNIT) + 'px"></span>'
+        +     '<span class="seg c" style="height:' + (b.con * UNIT) + 'px"></span>'
+        +   '</span>'
+        + '</a>';
+  labs += '<span class="' + (b.split ? 'now' : '') + '">' + b.label + '</span>';
+});
+q('cols').style.height = (MAX * UNIT) + 'px';
+q('cols').innerHTML = cols;
+q('labs').innerHTML = labs;
+
+q('reads').innerHTML = DATA.reads.map(function (r, i) {
+  return '<li><span class="n">' + (i + 1) + '</span>' + r + '</li>';
+}).join('');
+</script>
+</body>
+</html>
