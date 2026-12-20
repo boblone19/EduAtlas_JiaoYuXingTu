@@ -42,6 +42,14 @@ def build_book(book: str) -> dict:
     lessons = [read_json(p) for p in sorted((DERIVED / book / "lessons").glob("*.json"))]
     units: OrderedDict[str, dict] = OrderedDict()
 
+    # 一二年级教材目录不列「口语交际」「写话」，这两类要从正文页取（scripts/scan_oral_write.py）
+    oral_by_unit: dict[str, list] = {}
+    oral_doc = DERIVED / book / "oral_write.json"
+    if oral_doc.exists():
+        for it in read_json(oral_doc)["items"]:
+            if it.get("unit_no"):
+                oral_by_unit.setdefault("u%d" % it["unit_no"], []).append(it)
+
     for l in lessons:
         if l["type"] == "appendix":
             continue
@@ -103,6 +111,10 @@ def build_book(book: str) -> dict:
         reader = [l["title"] for l in ls if l["id_prefix"] == "b"]
         if reader:
             add("culture", f"快乐读书吧《{'》《'.join(reader)}》：读整本书，每天读一点，记下喜欢的地方")
+
+        # 目录不列的那两类：标题与要点都抄教材原文，不用模板句
+        for it in oral_by_unit.get(uk, []):
+            add("skill", "%s《%s》：%s" % (it["kind"], it["title"], "；".join(it["needs"])))
 
         out[uk] = {"name": name, "goals": goals}
 
