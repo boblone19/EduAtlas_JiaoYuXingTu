@@ -12,7 +12,8 @@ TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
 OUT = os.path.join(ROOT, "output", "web", "map.html")
 
 # ---------- 主题映射与册次顺序抽到 unit_theme.py，网格图 / 星图 / 链条三处共用 ----------
-from unit_theme import UNIT_THEME, LAYERS, LAYER_LABEL, THEME_ORDER, THEME_NOTE
+from unit_theme import (UNIT_THEME, LAYERS, LAYER_LABEL, THEME_ORDER, THEME_NOTE,
+                        book_of)
 
 COL = 20          # 带内列距（两层错开后排成两行）
 ROW_OFF = 10      # 同层两行之间的上下偏移
@@ -117,13 +118,69 @@ html = tpl.replace("{{TOKENS}}", tokens).replace(
 # 主题数会随拆分变（20 -> 23），正文里的数字一律从数据来，别再写死
 html = (html.replace("{{N_THEME}}", str(len(themes)))
             .replace("{{N_CHAIN}}", str(len(themes)))
-            .replace("{{N_OFF}}", str(len(offchain))))
+            .replace("{{N_OFF}}", str(len(offchain)))
+            .replace("{{N_MAIN}}", str(len(points)))
+            .replace("{{N_GOAL}}", str(len(points) + len(offchain))))
 
 # 「只看图会问的几件事」：只给写了 THEME_NOTE 的主题出条，按 THEME_ORDER 顺序
 notes = "".join(
     '<div class="note"><b>%s</b><span>%s</span></div>' % (th, THEME_NOTE[th])
     for th in THEME_ORDER if th in THEME_NOTE)
 html = html.replace("{{NOTES}}", notes)
+
+# ---------- 图上看不出来的四件事 ----------
+# 逐列图注回答「这一列装了什么」，这一块回答「整张图的形状是怎么来的」。
+# 每条都由 UNIT_THEME 算出来，key 关系用 assert 守住：数据一变脚本就报错，
+# 不让图上的话和数脱节（和语文那张图下方那几条读数是同一套做法）。
+_th_units = collections.Counter(t for t in UNIT_THEME.values() if t != "综合实践")
+_th_books = collections.defaultdict(set)
+for _u, _t in UNIT_THEME.items():
+    if _t != "综合实践":
+        _th_books[_t].add(book_of(_u))
+_once = sorted((t for t in _th_books if len(_th_books[t]) == 1),
+               key=lambda t: sorted(_th_books[t])[0])
+_g1a = [u for u in UNIT_THEME if book_of(u) == "math-g1a"]
+NUM = ("数的认识", "加减法", "乘除法", "运算与数量关系")
+GEO = ("平面图形", "立体图形", "线与角", "观察物体",
+       "图形的运动", "周长", "面积", "体积与容积", "圆")
+_g1a_num = [u for u in _g1a if UNIT_THEME[u] in NUM]
+_g1a_geo = [u for u in _g1a if UNIT_THEME[u] in GEO]
+
+assert _th_units["立体图形"] == 1, "立体图形不止一个单元了，「只教过一次」这句要重写"
+assert _th_units["数的认识"] == 9 and len(_th_books["数的认识"]) == 6, "数的认识的口径变了"
+assert len(_once) == 8, "只在一册出现的主题数变了，读数要重算"
+assert len(_g1a_num) == 4 and len(_g1a_geo) == 1, "一上的单元结构变了，读数要重写"
+
+# 每册的条数（只算画进主图的点）：用来看负担分布
+_per_book = collections.Counter(p["li"] for p in points)
+_li_of = dict((l, i) for i, l in enumerate(LAYER_LABEL))
+_busy = max(_per_book, key=lambda i: _per_book[i])
+_thin = min(_per_book, key=lambda i: _per_book[i])
+_top3 = _th_units.most_common(3)
+_n_unit = sum(_th_units.values())
+assert LAYER_LABEL[_busy] == "4下", "最挤的一册变了，读数要重写"
+
+reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for a, b in [
+    ("只教一次",
+     "23 条线里 %d 条只在一册出现过：%s。它们不是「贯穿六年的能力」，"
+     "更像「安排在某一个学期的一件事」——图上看着单薄，是教材就这么排的，不是漏抽。"
+     % (len(_once), "、".join(_once))),
+    ("三成单元",
+     "%d 个知识单元里，前三条线（%s）就占了 %d 个，接近三成；其余 %d 条线分七成。"
+     "所以这图不是均匀的网格——左边几列又高又密，右边很多列只有一个格。"
+     % (_n_unit, " / ".join("%s %d" % (t, n) for t, n in _top3),
+        sum(n for _, n in _top3), len(_th_units) - 3)),
+    ("负担不均",
+     "%s 一册 %d 条，是最稀的 %s（%d 条）的近两倍——四年级下学期这一册本身最重。"
+     "但条数不等于难度：六上六下只有 %d、%d 条，一条却往往顶低年级几条。"
+     % (LAYER_LABEL[_busy], _per_book[_busy], LAYER_LABEL[_thin], _per_book[_thin],
+        _per_book[_li_of["6上"]], _per_book[_li_of["6下"]])),
+    ("一年级",
+     "一上 7 个单元里 %d 个是认数与加减（20 以内），图形只有 %d 个，"
+     "另外 2 个是综合实践。低年级的重心在数，不在形——这张图最下面那几格的密度就是这么来的。"
+     % (len(_g1a_num), len(_g1a_geo))),
+])
+html = html.replace("{{READS}}", reads)
 
 # viewBox 按实际宽度修正
 html = html.replace('viewBox="0 0 1700 792"', 'viewBox="0 0 %d %d"' % (payload["W"], H))
