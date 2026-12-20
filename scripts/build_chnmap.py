@@ -41,6 +41,12 @@ H = PAD_TOP + (len(LAYERS) - 1) * LAYER_GAP + PAD_BOTTOM
 # 这里用 data/derived/chn/low_elements.json —— 从单元目标**归纳**出的 13 条「要素式」表述，
 # 归到同样的 16 条能力线上，画法与三到六年级一致，用**空心点**标明「不是教材原文」。
 LOW_BOOKS = [("chn-g1a", "1上"), ("chn-g1b", "1下"), ("chn-g2a", "2上"), ("chn-g2b", "2下")]
+HIGH_BOOKS = [("chn-g3a", "3上"), ("chn-g3b", "3下"), ("chn-g4a", "4上"), ("chn-g4b", "4下"),
+              ("chn-g5a", "5上"), ("chn-g5b", "5下"), ("chn-g6a", "6上"), ("chn-g6b", "6下")]
+# 先决三列（拼音/识字/写字）画到**有数据的所有册**：
+# 三至五年级的单元目标里也写着「认识本单元 20 个生字，会写 23 个字」，一直写到 5下，
+# 6上/6下 才是真的没有。以前只画 LOW_BOOKS，图上就读成「三年级起不识字了」。
+BOOKS12 = LOW_BOOKS + HIGH_BOOKS
 _low_meta = dict(LOW_BOOKS)
 _low_raw = json.loads((DER / "low_elements.json").read_text(encoding="utf-8"))
 _idx_cache = {}
@@ -96,7 +102,7 @@ for name in BASE_ORDER:
 WRITE_RE = re.compile(r"会写\s*(\d+)\s*个字")
 READ_RE = re.compile(r"认识[^\d，。]{0,8}(\d+)\s*个(?:生)?字")
 
-for bid, lab in LOW_BOOKS:
+for bid, lab in BOOKS12:
     d = _idx_cache.get(bid) or json.loads(
         (DER / bid / "knowledge_index.json").read_text(encoding="utf-8"))
     _idx_cache[bid] = d
@@ -154,6 +160,11 @@ themes = []
 x = PAD_LEFT
 zones = []
 
+# 先决区到底盖几层，取决于识字/写字实际画到哪一册（现在是 5下）：
+# 写死 3 层的话，五上五下那两层的点会跑到底色框外面去。
+_base_top = max((LIDX[it["b"]] for n in BASE_ORDER for it in by_name[n]["items"]), default=0)
+_base_top = max(_base_top, LIDX.get("5下", 0))
+
 for zi, kind in enumerate(("base", "read", "write")):
     names = [n for n in order if KIND[n] == kind]
     zx = x
@@ -196,8 +207,8 @@ for zi, kind in enumerate(("base", "read", "write")):
                         ("chn/%s/index.html?l=%s" % (it["bid"], it["l"])) if it.get("l") else ""),
                 })
         x += width
-    zy = (H - PAD_BOTTOM - 3 * LAYER_GAP - 26) if kind == "base" else (PAD_TOP - 26)
-    zh = (3 * LAYER_GAP + 52) if kind == "base" else (H - PAD_BOTTOM - PAD_TOP + 40)
+    zy = (H - PAD_BOTTOM - _base_top * LAYER_GAP - 26) if kind == "base" else (PAD_TOP - 26)
+    zh = (_base_top * LAYER_GAP + 52) if kind == "base" else (H - PAD_BOTTOM - PAD_TOP + 40)
     zones.append({
         "name": {"base": "先决 · 读写之前要先有的",
                  "read": "读 · 读懂别人写的",
@@ -250,6 +261,8 @@ for _t in _a1["stated"]:
 
 if _sr and _sw:
     char_note = (
+        "<b>范围</b>：识字、写字两列画到 <b>5下</b>；下面这组字数<b>只算一二年级四册</b>，"
+        "因为要和课标对一二年级的「认识 1600 个左右、会写 800 个」比。"
         "<b>字数口径</b>：图上每个点只说「这一单元要求多少」，不能相加当全册量。"
         "四册单元目标相加 %d / %d，按字去重后是 <b>%d / %d</b>（含语文园地、课文与书后识字表）；"
         "课标对一二年级是「认识 1600 个左右、会写 800 个」——写数 800 正好对上，认字多出的 %d 个在园地。"
@@ -272,6 +285,50 @@ payload = {
     "lowNote": _low_raw["note"],
 }
 
+# ---------- 只看图会问的几件事 · 一列一句 ----------
+# 门槛与数学、英语两张一样：只写「只看图会误读」的列。名字和内容对得上的
+# （写人 / 写事 / 编故事 / 介绍与说明 / 表达真情实感 / 把握主要内容 / 看清文章怎么写）
+# 一律不写——写了只会把图注堆成说明书。
+_N_READ = len(by_name["识字"]["items"])
+_N_WRITE = len(by_name["写字"]["items"])
+LINE_NOTE = {
+    "拼音": "只有 1上 三个点——第二、三、四单元，八课拼音装在这三个单元里（声母韵母、拼读、整体认读）。"
+           "之后教材不再设拼音单元，但每个生字都注音：这一列到 1上 就断，不等于三年级以后不碰拼音。",
+    "识字": "一个点 = 一个单元的「认识 N 个生字」，<b>不是 N 个字</b>；%d 条铺在 1上–5下。"
+           "6上、6下 一条都没有：不是不认字，是那两册的单元目标不再写这句。"
+           "把点数当识字量、或者把各点数字相加当全册字数，都会算重。" % _N_READ,
+    "写字": "和识字列是<b>同一句教材话拆出来的</b>：「认识 43 个生字，会写 24 个字」——认识的数进识字列，"
+           "会写的数进写字列。两列点数几乎一样，正是因为每单元两句话都出现；"
+           "混成一列会把「会写」重复算一遍。",
+    "想象画面": "3上→4上 连着四册，5上、5下 两年没有，6上 又回来一条（从所读的内容想开去）。"
+             "空档不是漏抽——那两年教材的要素给的是别的（提高阅读速度、古典名著）。",
+    "体会感情与人物": "16 条，是 16 条线里最长的。3上 没有：那一册的要素在教「新鲜感的词句」和「预测」，"
+                 "情感体会从 3下 才写进要素。一路铺到 6下，而且越往后越细——"
+                 "从「体会感情」到「通过动作、语言、神态体会内心」。",
+    "理解词句": "1上 一条、3上到 5下 几条，6上、6下 <b>一条都没有</b>。六年级的要素全部转向篇章"
+             "（中心意思、详略、用具体事例说明观点）——不是不学词句，是它不再单独作为一条要素出现。",
+    "留心观察": "3上 到 4上 就结束，之后再不出现。教材的「观察」只有三个单元："
+             "3上 第五单元（体会作者的观察）、3下 第一单元（把观察到的东西写清楚）、"
+             "4上 第三单元（连续观察、写观察日记）。五年级起换成「体会作者怎么表达」。",
+    "阅读策略": "几乎每册一条，因为教材每学期设一个<b>策略单元</b>：3上 预测、3上 带着问题默读、"
+             "4上 提问、4上 批注、4下 提问并试着解决、5上 提高阅读速度、5下 古典名著、6上 按目的选方法。"
+             "它们不是「同一件事越来越难」，是八个彼此不同的方法，所以这一列没有「递进」可读。",
+    "查资料": "叫「查资料」却排在<b>读区</b>：因为这一步先要把资料读进来。它一半的落点在写"
+           "（编小诗集、介绍世界遗产、写研究报告、写策划书），但教材把它写成读的要求"
+           "（「收集、整理资料」），所以归在读，不归在写。",
+    "写景写物": "只有 3下、4下、5上 六条，之后不再写景写物。六年级的写换了分法：不再按「写什么」分，"
+             "而按「怎么写」分（围绕中心意思、详略、用具体事例说明观点）。",
+    "实用写作": "八个点就是<b>八种文体，每种只出现一次</b>：留言条（2上）→ 日记（3上）→ 书信（4上）→ "
+             "读后感、研究报告（5下）→ 倡议书（6上）→ 作品梗概、策划书（6下）。"
+             "这一列读的是「又学了一种新格式」，不是同一种能力越来越强。",
+    "谋篇布局": "5上 才真正开始：列提纲、分段表述、围绕中心选材。2上 那两个点（开头空两格、"
+             "用「早上」「过了一会儿」按时序）讲的是<b>格式与顺序</b>，是归纳出来的，"
+             "原本的要素里没有「结构」这层意思。",
+}
+line_notes = "".join(
+    '<div class="note"><b>%s</b><span>%s</span></div>' % (n, LINE_NOTE[n])
+    for n in order if n in LINE_NOTE)
+
 tpl = TPL.read_text(encoding="utf-8")
 tokens = TOKENS.read_text(encoding="utf-8") if TOKENS.exists() else ""
 html = tpl.replace("{{TOKENS}}", tokens).replace(
@@ -280,6 +337,9 @@ html = tpl.replace("{{TOKENS}}", tokens).replace(
 html = html.replace("/*__SK__*/null",
                     json.dumps(build_buckets(), ensure_ascii=False))
 html = html.replace("{{CHAR_NOTE}}", char_note)
+html = html.replace("{{LINE_NOTES}}", line_notes)
+html = (html.replace("{{N_READ}}", str(_N_READ))
+            .replace("{{N_WRITE}}", str(_N_WRITE)))
 # 22 列比原来宽 470px，等比缩会把这 13px 的层标签缩到 8px；固定一个接近 1:1 的宽度，让容器去滚
 html = html.replace('viewBox="0 0 1700 700"',
                     'style="width:%dpx" viewBox="0 0 %d %d"' % (int(W * 0.75), payload["W"], H))
