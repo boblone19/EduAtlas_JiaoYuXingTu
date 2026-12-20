@@ -84,15 +84,15 @@
     <svg id="map" viewBox="0 0 1700 792" role="img" aria-label="小学数学概念按册次与主题排布的可视化"></svg>
     <div class="tip" id="tip"></div>
   </div>
-  <p class="scrollhint">图比较宽，左右滑动可以看全部 20 个主题。</p>
+  <p class="scrollhint">图比较宽，左右滑动可以看全部 {{N_THEME}} 个主题。</p>
   <div class="legend" id="legend"></div>
 
   <h2>每一条链走过哪些册</h2>
-  <p class="sub">这 19 条是教材里真实存在的主题链，不是我们拼出来的。橙色格表示该册这个概念条数最多。</p>
+  <p class="sub">这 {{N_CHAIN}} 条是教材里真实存在的主题链，不是我们拼出来的。橙色格表示该册这个概念条数最多。</p>
   <div class="chains" id="chains"></div>
 
   <details>
-    <summary>另有 26 条没有上链：活动页与复习页</summary>
+    <summary>另有 {{N_OFF}} 条没有上链：活动页与复习页</summary>
     <ul id="offchain"></ul>
   </details>
 

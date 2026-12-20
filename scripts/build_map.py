@@ -108,6 +108,10 @@ tpl = open(TPL, encoding="utf-8").read()
 tokens = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
 html = tpl.replace("{{TOKENS}}", tokens).replace(
     "/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
+# 主题数会随拆分变（20 -> 23），正文里的数字一律从数据来，别再写死
+html = (html.replace("{{N_THEME}}", str(len(themes)))
+            .replace("{{N_CHAIN}}", str(len(themes)))
+            .replace("{{N_OFF}}", str(len(offchain))))
 
 # viewBox 按实际宽度修正
 html = html.replace('viewBox="0 0 1700 792"', 'viewBox="0 0 %d %d"' % (payload["W"], H))
