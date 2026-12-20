@@ -141,6 +141,69 @@ payload = {
     },
 }
 
+# ---------- 图上看不出来的四件事 ----------
+# 与数学那张（build_map.py 的 READS）同一套做法：分成两块回答不同的问题——
+# 上面 5 条 note 答「这一条话题怎么回事」，这里答「整张图的形状是怎么来的」。
+# 口径统一用**教材里的 81 个单元**，图上最左两格预备级不算（它不是单元，是两年同一件事）。
+_ment = [u for u in units if not u.get("prep")]
+_bt = collections.defaultdict(list)
+for u in _ment:
+    _bt[u["theme"]].append(u)
+_multi2 = [t for t, a in _bt.items() if len(a) > 1]
+_single2 = [t for t, a in _bt.items() if len(a) == 1]
+_cross = [t for t in _multi2 if len({u["li"] for u in _bt[t]}) > 1]
+_same = [t for t in _multi2 if len({u["li"] for u in _bt[t]}) == 1]
+# 同一册内部出现两次的话题（与「只在本册重复」是两件事，别混）
+_inbook = {}
+for _t, _a in _bt.items():
+    _c = collections.Counter(u["li"] for u in _a)
+    if max(_c.values()) > 1:
+        _inbook[_t] = [u for u in _a if _c[u["li"]] > 1]
+_n_units = collections.Counter(u["li"] for u in _ment)
+_seen, _new = set(), collections.Counter()
+for u in sorted(_ment, key=lambda u: (u["li"], u["no"])):
+    if u["theme"] not in _seen:
+        _seen.add(u["theme"])
+        _new[u["li"]] += 1
+_half = len(_new) // 2                         # 前四册 / 后四册（li 2–5 / 6–9）
+_front_new = sum(_new[i] for i in range(2, 2 + _half))
+_back_new = sum(_new[i] for i in range(2 + _half, 2 + 2 * _half))
+_front_u = sum(_n_units[i] for i in range(2, 2 + _half))
+_back_u = sum(_n_units[i] for i in range(2 + _half, 2 + 2 * _half))
+
+assert len(_ment) == 81 and len(_bt) == 55, "教材单元/话题数变了，读数要重算"
+assert len(_multi2) == 17 and len(_single2) == 38, "多次/单次的分法变了"
+assert len(_same) == 0, "出现了「只在本册重复、不跨册」的话题，第 2 条要重写"
+assert set(_inbook) == {"Festivals", "Helping each other"}, "当册内重复两次的话题变了"
+# 当册重复的那几个单元，写成「6上 第 3 单元」这样，免得文案与数据脱节
+_parts = []
+for _t, _a in _inbook.items():
+    _c2 = collections.Counter(u["li"] for u in _a)
+    _parts.append("%s（%s）" % (_t, " / ".join(
+        "%s 第 %d 单元" % (LAYERS[u["li"]], u["no"]) for u in _a if _c2[u["li"]] > 1)))
+_inbook_txt = "；".join(_parts)
+assert _new[2] == _n_units[2] == 10, "3上 不再是 10 个单元 10 个新话题"
+assert max(_n_units.values()) == 12 and _n_units[2 + _half + 1] == 12, "5下 不再是唯一 12 单元的册"
+
+reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for a, b in [
+    ("一半在还账",
+     "55 条话题里 %d 条只讲一次（装 %d 个单元），回来的 %d 条装下其余 %d 个单元——"
+     "一半以上的单元在讲已经出现过的话题。图上分了两区，但「%d 对 %d」这个比例得算才看得见。"
+     % (len(_single2), len(_single2), len(_multi2),
+        len(_ment) - len(_single2), len(_ment) - len(_single2), len(_single2))),
+    ("隔册回来",
+     "回来的 %d 条全部隔了至少一册，没有一条是「只在本册重复」的——"
+     "所以这套教材的复习基本是下个学期再开一次，而不是当册巩固；图上连线越长，隔得越久。"
+     "当册内就重复的只有 %d 条：%s。"
+     % (len(_multi2), len(_inbook), _inbook_txt)),
+    ("越开越少",
+     "3上 10 个单元全是新话题，到 6下 只剩 %d 个新的。前四册开 %d 条新话题（%d 个单元），"
+     "后四册只开 %d 条（%d 个单元）——后四册有 %d 个单元在还旧账。这条曲线图上是一条横带，看不出来。"
+     % (_new[9], _front_new, _front_u, _back_new, _back_u, _back_u - _back_new)),
+    ("一册十格",
+     "除了 5下 12 个、6下 9 个，其余六册都是 10 个单元——英语是按「每学期 10 个话题」切平的，"
+     "所以图上门每一行都很匀。数学那张不是：一册 7–10 个单元，单元本身还有大有小。"),
+])
 tpl = open(TPL, encoding="utf-8").read()
 tokens = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
 html = tpl.replace("{{TOKENS}}", tokens).replace(
@@ -148,6 +211,7 @@ html = tpl.replace("{{TOKENS}}", tokens).replace(
 # 话题数会随归并变（57 -> 55），正文里的两个数字从数据来
 html = (html.replace("{{N_MULTI}}", str(len(multi)))
             .replace("{{N_SINGLE}}", str(len(single))))
+html = html.replace("{{READS}}", reads)
 # 词这一层的数字：650 个词只有 8 个回来，这条注释的分量比图本身还重
 _v = vocab_stat()
 html = (html.replace("{{V_TOKENS}}", str(_v["tokens"]))
