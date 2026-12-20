@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "taxonomy": {
+    "repo": "https://github.com/withmarbleapp/os-taxonomy",
+    "file": "data/topics.json",
+    "version_tag": "v1",
+    "subject": "Mathematics",
+    "license": "ODbL-1.0 / CC-BY-SA-4.0"
+  },
+  "note": "每个教材主题只挂一个 Marble domain，挂法是「按 Marble 的切法」，不是按教材的切法——这样两边数的是同一种东西。教材自己的分法（小数独立成一列、运算与数量关系合成一列）写在 note 里。",
+  "themes": {
+    "数的认识": {
+      "domain": "Number Representation & Place Value",
+      "note": "整数读写、比大小、近似、负数。Marble 里 negative number 也在这个 domain。"
+    },
+    "加减法": {
+      "domain": "Addition & Subtraction",
+      "note": "只含整数加减；Marble 这个 domain 还含「加减作为合并/拿走」的意义，我们这部分在教材里归到单元目标里。"
+    },
+    "乘除法": {
+      "domain": "Multiplication & Division",
+      "note": ""
+    },
+    "因数与倍数": {
+      "domain": "Multiplication & Division",
+      "note": "教材单设一列；Marble 把 factor / multiple / prime 放在乘除法里（factor 命中 6 条、multiple 6 条、prime 2 条）。"
+    },
+    "运算与数量关系": {
+      "domain": "Mathematical Thinking",
+      "note": "混合运算、四则运算、运算律——Marble 把 order of operations、结合律交换律分配律放在 Mathematical Thinking 与 Algebra（这个 domain 里 order of operations 有 2 条）。数量关系那 1 条严格说该进 Algebra，条数太少不改口径。"
+    },
+    "分数": {
+      "domain": "Fractions",
+      "note": ""
+    },
+    "小数": {
+      "domain": "Fractions",
+      "note": "教材把小数当独立一线（3下→4下→5上）；Marble 把小数的读写、计算、转换并进 Fractions（decimal 命中 Fractions 14 条、Number Representation 6 条）。这里按 Marble 口径并入 Fractions。"
+    },
+    "百分数": {
+      "domain": "Ratio & Proportion",
+      "note": "Marble 的 percent 主要落 Ratio & Proportion（5 条）与 Mathematical Thinking（7 条）。"
+    },
+    "比和比例": {
+      "domain": "Ratio & Proportion",
+      "note": ""
+    },
+    "式与方程": {
+      "domain": "Algebra",
+      "note": ""
+    },
+    "常见的量": {
+      "domain": "Measurement",
+      "note": "图上只含长度单位（2上 厘米米 → 3上 毫米分米千米）。时间、质量、钱在教材里是活动页，没被记成概念——见 blind_spots。"
+    },
+    "周长": {
+      "domain": "Measurement",
+      "note": ""
+    },
+    "面积": {
+      "domain": "Measurement",
+      "note": ""
+    },
+    "体积与容积": {
+      "domain": "Measurement",
+      "note": ""
+    },
+    "统计": {
+      "domain": "Data & Statistics",
+      "note": ""
+    },
+    "可能性": {
+      "domain": "Probability",
+      "note": ""
+    },
+    "平面图形": {
+      "domain": "Geometry",
+      "note": ""
+    },
+    "立体图形": {
+      "domain": "Geometry",
+      "note": ""
+    },
+    "线与角": {
+      "domain": "Geometry",
+      "note": ""
+    },
+    "观察物体": {
+      "domain": "Geometry",
+      "note": ""
+    },
+    "图形的运动": {
+      "domain": "Geometry",
+      "note": ""
+    },
+    "位置与方向": {
+      "domain": "Geometry",
+      "note": ""
+    },
+    "圆": {
+      "domain": "Geometry",
+      "note": ""
+    }
+  },
+  "blind_spots": [
+    {
+      "what": "时间（认钟表、年月日、经过时间）",
+      "our_form": "activity",
+      "evidence": ["math-g2b-u5", "math-g3b-u2"],
+      "why": "教材把它编成「时间在哪里」「年、月、日的秘密」两个活动单元，抽取时按活动页处理，没进概念图。"
+    },
+    {
+      "what": "人民币（元角分、算钱找钱）",
+      "our_form": "activity",
+      "evidence": ["math-g1b-u5"],
+      "why": "「欢乐购物街」是模拟购物活动，同样没进概念图。"
+    },
+    {
+      "what": "质量（克、千克、吨）",
+      "our_form": "activity",
+      "evidence": ["math-g3a-u2"],
+      "why": "「曹冲称象的故事」承载等量代换与质量单位，按活动页处理。"
+    },
+    {
+      "what": "方向与位置里「用方向和距离确定位置」以外的路线描述",
+      "our_form": "activity",
+      "evidence": ["math-g4a-u6"],
+      "why": "「寻找宝藏」是活动单元，只在「位置与方向」列留下 2 条。"
+    }
+  ]
+}
