@@ -6,14 +6,14 @@
 
 | 域 | 基准条数 | 其中小学段 | 有 | 形有 | 无 | 全量覆盖 | 全量概念化 | 小学段覆盖 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 测量 | 67 | 67 | 39 | 17 | 11 | 84% | 58% | 84% |
-| 分数 · 小数 · 百分数 | 59 | 59 | 51 | 6 | 2 | 97% | 86% | 97% |
+| 测量 | 67 | 67 | 41 | 15 | 11 | 84% | 61% | 84% |
+| 分数 · 小数 · 百分数 | 59 | 59 | 53 | 4 | 2 | 97% | 90% | 97% |
 | 数数与基数 | 18 | 18 | 9 | 6 | 3 | 83% | 50% | 83% |
 | 几何 | 74 | 64 | 49 | 4 | 21 | 72% | 66% | 78% |
 | 数学思维 | 50 | 50 | 12 | 36 | 2 | 96% | 24% | 96% |
 | 乘除 | 49 | 49 | 40 | 5 | 4 | 92% | 82% | 92% |
 | 数的表示与位值 | 47 | 43 | 35 | 5 | 7 | 85% | 74% | 93% |
-| 数据与统计 | 44 | 40 | 10 | 11 | 23 | 48% | 23% | 52% |
+| 数据与统计 | 44 | 40 | 12 | 9 | 23 | 48% | 27% | 52% |
 | 加减 | 43 | 43 | 32 | 8 | 3 | 93% | 74% | 93% |
 | 代数 | 31 | 20 | 7 | 7 | 17 | 45% | 23% | 55% |
 | 比与比例 | 18 | 15 | 11 | 5 | 2 | 89% | 61% | 87% |
@@ -23,13 +23,13 @@
 
 ---
 
-## 测量：67 条，教材讲了 84%，概念化 58%
+## 测量：67 条，教材讲了 84%，概念化 61%
 
-三态：**有** 39 / **形有** 17 / **无** 11。教材覆盖度 =（有+形有）/ 67 = 84%；概念化率 = 有 / 67 = 58%。
+三态：**有** 41 / **形有** 15 / **无** 11。教材覆盖度 =（有+形有）/ 67 = 84%；概念化率 = 有 / 67 = 61%。
 
 6 岁前那 6 条单独记：有 1、形有 2、无 3。这批不因为「6 岁才入学」被排除。
 
-### 形有 17 条
+### 形有 15 条
 
 - **Measurable Attributes of Objects**（4–7 岁）  「长度、质量、容量都是可测量的属性」这层元认识，教材不单列，靠单元标题隐含
 - **Comparing Lengths & Heights**（4–6 岁）  1上 p5 开篇游戏只出现「我最高」一句，未成教学点，不足以补录成概念；我方最早的长度概念是 2上 认识厘米
@@ -41,12 +41,10 @@
 - **Addition and subtraction word problems (lengths)**（7–9 岁）  长度情境的加减问题教材有，未作为测量概念单列（只在数的应用里）
 - **Comparing lengths by measuring**（7–8 岁）  「量完再求长多少」没单列；1下 求相差是纯数的情境
 - **Area and the distributive property**（8–10 岁）  分配律在 4下 运算律里有了，但「用拼摆讲面积分配」没连起来
-- **Perimeters of polygons**（8–11 岁）→ g3b「会算长方形、正方形的周长」  只有长方形正方形周长；多边形周长未单列
 - **Estimating, comparing and calculating measures and money**（8–11 岁）→ g3a「建立 1 克、1 千克、1 …」、g3a「会用已知质量的物品当标准去估…」  估测与选单位有；「估算—比较—计算」合成一条的层没单列
 - **Finding start or finish times**（8–10 岁）→ g2b「会算一件事经过了多长时间（从…」  只有正向算经过时间；已知时长反推起止时刻未单列
 - **Measurement word problems with fractions and decimals**（9–10 岁）  分数小数解决问题教材有，但没挂到测量情境上
 - **Perimeter of Compound Shapes**（9–11 岁）  组合图形只做面积（5上），周长没做
-- **Volume as additive**（10–11 岁）  体积可加只在排水法里隐含，未单列为概念
 - **Solving problems with measurement conversions**（10–12 岁）→ g3a「会进行长度单位之间的换算」  换算会，但「多步换算+计算」的合成问题没单列
 
 ### 无 11 条
@@ -65,7 +63,7 @@
 
 ### 前置断层
 
-两端都落在本域的硬前置边 60 条：真断层 4、半断层 5。
+两端都落在本域的硬前置边 60 条：真断层 4、半断层 4。
 
 - 缺 **Ordering Events in Time** → 却教了 **Days, Weeks, Months & Years**
 - 缺 **Time comparison words** → 却教了 **Comparing and ordering durations**
@@ -74,21 +72,18 @@
 - **Calculating with measurements**（形有）→ **Reading between scale marks**（有）
 - **Choosing measurement units**（形有）→ **Reading between scale marks**（有）
 - **Measurable Attributes of Objects**（形有）→ **Measuring mass and weight (age 4+)**（有）
-- **Perimeters of polygons**（形有）→ **Area and perimeter of rectangles**（有）
 - **Comparing Lengths & Heights**（形有）→ **Measuring length and height (age 5+)**（有）
 
 ---
 
-## 分数 · 小数 · 百分数：59 条，教材讲了 97%，概念化 86%
+## 分数 · 小数 · 百分数：59 条，教材讲了 97%，概念化 90%
 
-三态：**有** 51 / **形有** 6 / **无** 2。教材覆盖度 =（有+形有）/ 59 = 97%；概念化率 = 有 / 59 = 86%。
+三态：**有** 53 / **形有** 4 / **无** 2。教材覆盖度 =（有+形有）/ 59 = 97%；概念化率 = 有 / 59 = 90%。
 
-### 形有 6 条
+### 形有 4 条
 
 - **Decomposing a shape into more equal shares**（6–8 岁）  3上 有平均分成几份，但没有「把 1/4 再分成 1/8」这种再分割的讲法
-- **Fractions on a number line**（7–10 岁）  5下 p48 练习十一「用直线上的点表示各分数」有，但只是练习题，未成概念
 - **Equivalent fractions on a number line**（7–10 岁）  同上；数轴上的等值分数没合起来讲
-- **Fractions as sums of unit fractions**（8–10 岁）  5下 p46 教了分数单位（2/3 的分数单位是 1/3），但没写「几个单位分数合成的和式」
 - **Area with Fractions**（10–11 岁）  6上 分数乘法有长方形面积情境，但「分数边长的面积」没单列为概念
 - **Multiplication as scaling**（10–11 岁）  5上 有「乘数大于 1 / 小于 1，积与原数比」的规律（小数乘法），分数语境没单列
 
@@ -99,13 +94,9 @@
 
 ### 前置断层
 
-两端都落在本域的硬前置边 80 条：真断层 0、半断层 5。
+两端都落在本域的硬前置边 80 条：真断层 0、半断层 1。
 
-- **Fractions as sums of unit fractions**（形有）→ **Mixed numbers and improper fractions**（有）
-- **Fractions as sums of unit fractions**（形有）→ **Multiplying fractions**（有）
-- **Fractions as sums of unit fractions**（形有）→ **Fraction Addition Concepts**（有）
 - **Equivalent fractions on a number line**（形有）→ **Equivalent fractions (age 9+)**（有）
-- **Fractions on a number line**（形有）→ **Simple Fraction Sums**（有）
 
 ---
 
@@ -318,20 +309,18 @@
 
 ---
 
-## 数据与统计：44 条，教材讲了 48%，概念化 23%
+## 数据与统计：44 条，教材讲了 48%，概念化 27%
 
-三态：**有** 10 / **形有** 11 / **无** 23。教材覆盖度 =（有+形有）/ 44 = 48%；概念化率 = 有 / 44 = 23%。
+三态：**有** 12 / **形有** 9 / **无** 23。教材覆盖度 =（有+形有）/ 44 = 48%；概念化率 = 有 / 44 = 27%。
 
-只看小学段（年龄上界 ≤13）的 40 条：有 10 / 形有 11 / 无 19，覆盖 **52%**、概念化 **25%**；另外 4 条落在 14–15 岁（初中），本就不在小学教材范围。
+只看小学段（年龄上界 ≤13）的 40 条：有 12 / 形有 9 / 无 19，覆盖 **52%**、概念化 **30%**；另外 4 条落在 14–15 岁（初中），本就不在小学教材范围。
 
-### 形有 11 条
+### 形有 9 条
 
 - **Pictograms and tally charts**（5–7 岁）  正字计数与统计表教材都有（3下 p66「1个『正』字有（ ）画，代表（ ）人」），已补录 c:sup-math-g3b-u5-s1；但象形图（pictogram，一格一图）人教版不用，仍判形有
 - **Data Display Vocabulary**（6–8 岁）  数据、记录、统计表、类别这些词教材都在用，但「统计词汇」作为一层概念没抽
-- **Sorting data by two attributes**（6–9 岁）  3下 p67 有复式统计表（男生/女生 × 运动项目），p72「把两个表合成一个表」；二维分类成了活动，没成概念。Venn 图在 3上 数学广角（集合），不进统计
 - **Comparing results from two groups**（6–8 岁）  3下 p72 有男女生两组对比、p67 复式表内比较，但「先预测另一组是否相同，再去收集验证」这个动作教材不做
 - **Choosing displays for a purpose**（7–9 岁）  5下 p105「条形统计图便于了解数据的大小及差异，折线统计图便于了解变化趋势」正是这条，但这是总复习里的一句对比，没在概念层成条
-- **Carrying out a statistical investigation**（8–10 岁）  3下 u5 整个单元就是一次完整统计：春游去哪 → 举手/问卷调查 → 正字记录 → 统计表 → 看多数人去哪。流程齐备，但概念层只抽了「会用调查投票收集」「会用表格整理」两条，中间与收尾都没进图
 - **Statistical Analysis Vocabulary**（9–11 岁）  11 条统计概念里只有「平均数」成条；频数、极差教材在用但没成术语概念；众数、中位数我方不教
 - **Pie charts**（10–13 岁）  2024 版没有扇形统计图单元（全 12 册搜「扇形统计图」只有 6下 p95 一句）。但 6下 p96 出现「男生 55% 女生 45%」的占比扇形图并被要求读图——扇形图从「必学单元」降为「总复习里的一张图」。p95 那句「还学过……扇形统计图」是文本沿用旧版（旧版 6上 第七单元）
 - **Planning a statistical investigation**（10–12 岁）  同 kxeuXm6EyC：3下、6下 都有完整统计活动（6下 p95「设计一张调查表」），但「规划一次统计」没成概念
@@ -366,9 +355,10 @@
 
 ### 前置断层
 
-两端都落在本域的硬前置边 56 条：真断层 0、半断层 5。
+两端都落在本域的硬前置边 56 条：真断层 0、半断层 6。
 
 - **Pictograms and tally charts**（形有）→ **Collecting data for a question**（有）
+- **Pictograms and tally charts**（形有）→ **Carrying out a statistical investigation**（有）
 - **Pictograms and tally charts**（形有）→ **Scaled picture and bar graphs**（有）
 - **Data Display Vocabulary**（形有）→ **Bar graphs**（有）
 - **Data Display Vocabulary**（形有）→ **Line graphs**（有）
