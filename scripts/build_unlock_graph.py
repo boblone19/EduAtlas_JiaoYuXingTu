@@ -28,23 +28,30 @@ for d in cov["domains"]:
             m2o[x["id"]] = list(x["ours"])
 
 # ---- 迁边 ----
-best = {}
+# dup = 这一条边是那条 Marble 边展开出来的第几条（1 = 一对一，2 以上 = 1:N 摊开）。
+# 页面按 dup 调透明度：摊得越开越淡，否则一个概念对四个 Marble 条目会把密度虚放四倍。
+best = {}          # (a,b) -> (w, src_key, dup)
+src_count = {}     # src_key -> 展开条数
 for e in deps:
     t, p = e["topicId"], e["prerequisiteId"]
     if t not in m2o or p not in m2o:
         continue
     w = RANK.get(e.get("strength") or "soft", 1)
-    for a in m2o[p]:
-        for b in m2o[t]:
-            if a == b:
-                continue
-            k = (a, b)
-            if k not in best or w > best[k]:
-                best[k] = w
+    key = p + "|" + t
+    pairs = [(a, b) for a in m2o[p] for b in m2o[t] if a != b]
+    if not pairs:
+        continue
+    src_count[key] = len(pairs)
+    for a, b in pairs:
+        k = (a, b)
+        old = best.get(k)
+        # 同一条我方边若有多条来源，优先硬边，其次取展开条数少的（更贴近一对一）
+        if old is None or (w, -len(pairs)) > (old[0], -old[2]):
+            best[k] = (w, key, len(pairs))
 
 # ---- 去环：拓扑排序，剔掉回边 ----
 graph = collections.defaultdict(list)
-for (a, b), w in best.items():
+for (a, b), (w, _, _) in best.items():
     graph[a].append((b, w))
 
 
@@ -96,8 +103,8 @@ def back(a, b):
 
 
 # 先剔方向与教材冲突的：Marble 说 b 先修 a，但教材里 b 在更晚的册次 —— 迁移产物，不当先修
-backward = [{"a": a, "b": b, "w": "hard" if w == 2 else "soft", "back": back(a, b)}
-            for (a, b), w in list(best.items()) if back(a, b) < 0]
+backward = [{"a": a, "b": b, "w": "hard" if v[0] == 2 else "soft", "back": back(a, b)}
+            for (a, b), v in list(best.items()) if back(a, b) < 0]
 for e in backward:
     del best[(e["a"], e["b"])]
 
@@ -109,22 +116,21 @@ while True:
     if not cycles:
         break
     # 每次只剔一条：环里"倒退最多"的那条；同分先剔 soft。剔完重建图再找。
-    cand = None
     cyc_edges = []
     for comp in cycles:
         s = set(comp)
-        for (a, b), w in best.items():
+        for (a, b), v in best.items():
             if a in s and b in s:
-                cyc_edges.append(((a, b), w))
+                cyc_edges.append(((a, b), v))
     if not cyc_edges:
         break
-    (a, b), w = max(cyc_edges, key=lambda t: (back(t[0][0], t[0][1]), -t[1]))
+    (a, b), v = max(cyc_edges, key=lambda t: (back(t[0][0], t[0][1]), -t[1][0]))
     del best[(a, b)]
-    conflicts.append({"a": a, "b": b, "w": "hard" if w == 2 else "soft",
+    conflicts.append({"a": a, "b": b, "w": "hard" if v[0] == 2 else "soft",
                       "back": back(a, b)})
     graph = collections.defaultdict(list)
-    for (x, y), w2 in best.items():
-        graph[x].append((y, w2))
+    for (x, y), v2 in best.items():
+        graph[x].append((y, v2[0]))
     if guard > 400:
         break
 dropped = len(conflicts)
@@ -166,18 +172,20 @@ for v in set(list(succ) + [b for s in succ.values() for b in s]):
         "postAll": len(closure(v, succ, memo_s)),
     }
 
-edges = [{"a": a, "b": b, "w": "hard" if w == 2 else "soft"}
-         for (a, b), w in sorted(best.items())]
+edges = [{"a": a, "b": b, "w": "hard" if v[0] == 2 else "soft", "dup": v[2]}
+         for (a, b), v in sorted(best.items())]
 
 payload = {
     "version": 1,
-    "note": "边由 Marble dependencies.json 迁来：只迁两端都判为 has 的条目（D-136）。w=hard 为「必须先会」，soft 为「通常会先会」。已剔环 %d 条。" % dropped,
+    "note": "边由 Marble dependencies.json 迁来：只迁两端都判为 has 的条目（D-136）。w=hard 为「必须先会」，soft 为「通常会先会」。dup=同一条 Marble 边摊成了几条我方边，1 为一对一。已剔方向冲突 %d 条、成环 %d 条。" % (len(backward), dropped),
     "stats": {
         "marbleTopicsUsed": len(m2o),
         "ourNodes": len({o for v in m2o.values() for o in v}),
         "edges": len(edges),
         "hard": sum(1 for e in edges if e["w"] == "hard"),
         "soft": sum(1 for e in edges if e["w"] == "soft"),
+        "direct": sum(1 for e in edges if e["dup"] == 1),
+        "expanded": sum(1 for e in edges if e["dup"] > 1),
         "inGraph": len(nodes),
         "cyclesDropped": dropped,
         "backwardDropped": len(backward),
@@ -193,6 +201,7 @@ json.dump(payload, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=
 s = payload["stats"]
 print("Marble 条目 %d → 我方点 %d；边 %d（hard %d / soft %d）" % (
     s["marbleTopicsUsed"], s["ourNodes"], s["edges"], s["hard"], s["soft"]))
+print("其中一对一 %d 条，1:N 摊开 %d 条" % (s["direct"], s["expanded"]))
 print("剔掉：方向与教材相反 %d 条；成环 %d 条" % (len(backward), dropped))
 print("入图 %d 点：无前置 %d、无后继 %d" % (s["inGraph"], s["roots"], s["leaves"]))
 

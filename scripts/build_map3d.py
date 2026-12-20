@@ -153,7 +153,7 @@ for e in unlock["edges"]:
     if a is None or b is None:
         miss += 1
         continue
-    pre.append([a, b, 1 if e["w"] == "hard" else 0])
+    pre.append([a, b, 1 if e["w"] == "hard" else 0, e.get("dup", 1)])
 CNT = [[0, 0, 0, 0] for _ in points]
 for p in points:
     n = unlock["nodes"].get(p["id"])
@@ -173,6 +173,7 @@ payload = {
         "links": len(links),
         "pre": len(pre),
         "preHard": sum(1 for e in pre if e[2]),
+        "preDirect": sum(1 for e in pre if e[3] == 1),
         "preMiss": miss,
         "groups": len(order),
         "math": subj_count.get("math", 0),

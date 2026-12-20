@@ -39,6 +39,7 @@
         padding:5px 13px;cursor:pointer;transition:.15s}
   .spin:hover{color:#dfe4ec;border-color:#3a4250}
   .spin.off{color:#4d5663;border-color:#1c212a}
+  .spin.alt{bottom:calc(5vh + 64px)}
 
   .back{position:fixed;right:3vw;top:4vh;font-size:12px;color:#6f7a8a;
         display:flex;border:1px solid #232833;border-radius:999px;overflow:hidden}
@@ -113,6 +114,7 @@
 
 <div class="legend" id="legend"></div>
 <div class="hint"><kbd>拖动</kbd> 旋转 · <kbd>滚轮</kbd> 缩放 · <kbd>悬停</kbd> 看原文</div>
+<button class="spin alt" id="allbtn" type="button">显示全部连线</button>
 <button class="spin" id="spin" type="button">暂停自转</button>
 <nav class="back"><a href="index.html">← 全部科目</a><a href="map.html">数学那张</a><a href="chnmap.html">语文那张</a><a href="enmap.html">英语那张</a></nav>
 <div class="tip" id="tip"></div>
@@ -149,26 +151,28 @@ const DATA = /*__DATA__*/null;
 
   let focus = -1;      // 悬停或钉住的点
   let pinned = -1;
-  let upSet = new Set(), dnSet = new Set(), edgeOn = new Set();
+  let upSet = new Set(), dnSet = new Set(), distIn = new Map(), distOut = new Map();
+  let showAll = false; // 默认一条线都不画
 
-  function reach(start, adj){
-    const seen = new Set(); const st = adj[start].slice();
-    while (st.length){
-      const v = st.pop();
-      if (seen.has(v)) continue;
-      seen.add(v);
-      for (const w of adj[v]) if (!seen.has(w)) st.push(w);
+  function levels(start, adj){
+    const d = new Map([[start, 0]]);
+    const q = [start];
+    while (q.length){
+      const v = q.shift(), dv = d.get(v) + 1;
+      for (const w of adj[v]) if (!d.has(w)){ d.set(w, dv); q.push(w); }
     }
-    return seen;
+    d.delete(start);
+    return d;
   }
   function setFocus(i){
     focus = i;
-    upSet = new Set(); dnSet = new Set(); edgeOn = new Set();
+    distIn = new Map(); distOut = new Map();
+    upSet = new Set(); dnSet = new Set();
     if (i >= 0){
-      upSet = reach(i, inc);
-      dnSet = reach(i, out);
-      inc[i].forEach(a => edgeOn.add(a + ">" + i));
-      out[i].forEach(b => edgeOn.add(i + ">" + b));
+      distIn = levels(i, inc);
+      distOut = levels(i, out);
+      upSet = new Set(distIn.keys());
+      dnSet = new Set(distOut.keys());
     }
     dirty = true;
   }
@@ -243,38 +247,64 @@ const DATA = /*__DATA__*/null;
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // 教材顺序线（只有语文、英语有）——淡到只当底色
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(150,175,220,0.09)";
-    ctx.beginPath();
-    for (let i = 0; i < DATA.links.length; i++){
-      const a = proj[DATA.links[i][0]], b = proj[DATA.links[i][1]];
-      if (hidden[a.p.s] || hidden[b.p.s]) continue;
-      if (a.k < 0.55 && b.k < 0.55) continue;
-      ctx.moveTo(a.px, a.py); ctx.lineTo(b.px, b.py);
-    }
-    ctx.stroke();
-
-    // 先修线：没人点时淡成雾；点一条就只亮它自己的上下游
+    // 教材顺序线（语文、英语）：默认也不画，跟先修线一起由「显示全部连线」控制
     const on = focus >= 0;
-    for (let pass = 0; pass < (on ? 2 : 1); pass++){
+    if (!on && showAll){
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(150,175,220,0.10)";
+      ctx.beginPath();
+      for (let i = 0; i < DATA.links.length; i++){
+        const a = proj[DATA.links[i][0]], b = proj[DATA.links[i][1]];
+        if (hidden[a.p.s] || hidden[b.p.s]) continue;
+        if (a.k < 0.55 && b.k < 0.55) continue;
+        ctx.moveTo(a.px, a.py); ctx.lineTo(b.px, b.py);
+      }
+      ctx.stroke();
+    }
+
+    // 先修线：默认一条不画。点一条点，才画它自己的上下游——
+    // 按跳数分层、按 dup 折价（dup>1 是 1:N 摊开的，本来就不该画得一样亮）。
+    if (on){
+      const col = COLOR[DATA.points[focus].s];
+      const paint = (dir, r, dup, a, b, alphaMul) => {
+        const pa = proj[a], pb = proj[b];
+        if (hidden[pa.p.s] || hidden[pb.p.s]) return;
+        if (pa.k < 0.5 && pb.k < 0.5) return;
+        const base = r === 1 ? 0.95 : Math.max(0.10, 0.92 - 0.26 * (r - 1));
+        const dupW = dup === 1 ? 1 : (dup === 2 ? 0.55 : 0.32);
+        const al = base * dupW * alphaMul;
+        ctx.beginPath();
+        ctx.setLineDash(dir === "up" ? [3, 4] : []);
+        ctx.strokeStyle = rgba(col, al);
+        ctx.lineWidth = r === 1 ? 1.7 : 1.15;
+        ctx.moveTo(pa.px, pa.py);
+        ctx.lineTo(pb.px, pb.py);
+        ctx.stroke();
+      };
+      for (let i = 0; i < PRE.length; i++){
+        const e = PRE[i], a = e[0], b = e[1], dup = e[3] || 1;
+        // 只画直接关系。间接影响到的点会变暗（见下面的点亮度），不画线——
+        // 一条 120 条全量解锁的点要是把闭包全画出来，整张图就是一张蜘蛛网。
+        let dir = null;
+        if (b === focus) dir = "up";
+        else if (a === focus) dir = "dn";
+        else continue;
+        paint(dir, 1, dup, a, b, 1);
+      }
+      ctx.setLineDash([]);
+    } else if (showAll){
+      // 想看全景时才画，而且只画一对一的（dup==1），否则 480 条摊开的边会把密度骗人
       ctx.beginPath();
       for (let i = 0; i < PRE.length; i++){
         const e = PRE[i];
-        const lit = on && edgeOn.has(e[0] + ">" + e[1]);
-        if (on && lit !== (pass === 1)) continue;
+        if ((e[3] || 1) > 1) continue;
         const a = proj[e[0]], b = proj[e[1]];
         if (hidden[a.p.s] || hidden[b.p.s]) continue;
         if (a.k < 0.5 && b.k < 0.5) continue;
         ctx.moveTo(a.px, a.py); ctx.lineTo(b.px, b.py);
       }
-      if (pass === 1){
-        ctx.strokeStyle = "rgba(255,180,106,.72)";   // 往上游：先会这些
-        ctx.lineWidth = 1.35;
-      } else {
-        ctx.strokeStyle = on ? "rgba(95,211,180,.55)" : "rgba(140,170,215,.055)";  // 往下游：解锁这些
-        ctx.lineWidth = on ? 1.3 : 1;
-      }
+      ctx.strokeStyle = "rgba(150,175,220,.13)";
+      ctx.lineWidth = 1;
       ctx.stroke();
     }
 
@@ -283,7 +313,8 @@ const DATA = /*__DATA__*/null;
     for (let i = 0; i < proj.length; i++){
       const q = proj[i];
       if (hidden[q.p.s]) continue;
-      if (on && !(q.i === focus || upSet.has(q.i) || dnSet.has(q.i))) continue;
+      if (on && q.i !== focus &&
+          !((distIn.get(q.i) || 99) <= 2) && !((distOut.get(q.i) || 99) <= 2)) continue;
       const hr = 34 * q.k;
       ctx.drawImage(HALO[q.p.s], q.px - hr, q.py - hr, hr * 2, hr * 2);
     }
@@ -295,13 +326,21 @@ const DATA = /*__DATA__*/null;
       if (hidden[q.p.s]) continue;
       const r = Math.max(1.5, 1.9 + 4.6 * (q.k - 0.72) * 2.2);
       let al = Math.min(1, Math.max(0.22, 0.28 + (q.k - 0.55) * 1.5));
+      let rr = r;
       if (on){
-        if (q.i === focus) al = 1;
-        else if (upSet.has(q.i)) al = 0.95;
-        else if (dnSet.has(q.i)) al = 0.95;
-        else al = 0.08;
+        if (q.i === focus){
+          al = 1; rr = r * 1.5;
+        } else {
+          const dUp = distIn.get(q.i), dDn = distOut.get(q.i);
+          const d = dUp !== undefined ? dUp : dDn;
+          if (d === undefined){
+            al = 0.065;                     // 不相干的点压到几乎看不见
+          } else {
+            al = Math.max(0.26, 0.97 - 0.13 * (d - 1));   // 越远越淡，一眼能看出层次
+            if (d <= 2) rr = r * 1.2;
+          }
+        }
       }
-      const rr = (on && q.i !== focus && (upSet.has(q.i) || dnSet.has(q.i))) ? r * 1.22 : r;
       ctx.globalAlpha = al;
       ctx.drawImage(SPR[q.p.s], q.px - rr, q.py - rr, rr * 2, rr * 2);
     }
@@ -452,10 +491,12 @@ const DATA = /*__DATA__*/null;
       '<div data-k="math"><i style="background:' + COLOR.math + '"></i>数学 <b>' + st.math + "</b> 条</div>"
     + '<div data-k="chn"><i style="background:' + COLOR.chn  + '"></i>语文 <b>' + st.chn  + "</b> 条</div>"
     + '<div data-k="en"><i style="background:' + COLOR.en   + '"></i>英语 <b>' + st.en   + "</b> 条</div>"
-    + '<div class="hintline">数学先修边 <b>' + st.pre + "</b> 条（硬 " + st.preHard + " / 软 "
-    + (st.pre - st.preHard) + "），从 Marble 的 3,796 条迁来</div>"
+    + '<div class="hintline">数学先修边 <b>' + st.pre + "</b> 条：一对一 " + (st.preDirect || "—")
+    + " / 1:N 摊开 " + (st.pre - (st.preDirect || 0)) + "</div>"
+    + '<div class="hintline">默认不画线 · 点一个点才连它<b>直接</b>的上下游（虚线=先会，实线=解锁）</div>'
+    + '<div class="hintline">被间接影响的点只是变暗，不连线；「显示全部连线」看全貌</div>'
     + '<div class="hintline">语文、英语 ' + st.links + " 条是教材顺序线</div>"
-    + '<div class="hintline">点科目名，可以只留一科 · 点一个点，看它前面和后面</div>';
+    + '<div class="hintline">点科目名可以只留一科；右下「显示全部连线」只画一对一的</div>';
 
   legendEl.querySelectorAll("div[data-k]").forEach(el => {
     el.addEventListener("click", () => {
@@ -478,6 +519,14 @@ const DATA = /*__DATA__*/null;
   }
   spinBtn.addEventListener("click", () => { auto = !auto; syncSpin(); dirty = true; });
   syncSpin();
+
+  const allBtn = document.getElementById("allbtn");
+  function syncAll(){
+    allBtn.textContent = showAll ? "隐藏全部连线" : "显示全部连线";
+    allBtn.classList.toggle("off", !showAll);
+  }
+  allBtn.addEventListener("click", () => { showAll = !showAll; syncAll(); dirty = true; });
+  syncAll();
 
   const lv = document.getElementById("levels");
   for (let i = 0; i < 12; i++) lv.appendChild(document.createElement("span"));
