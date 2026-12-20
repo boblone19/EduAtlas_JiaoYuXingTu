@@ -119,9 +119,12 @@ button { font-family: inherit; }
               font-size:12px;color:#8a8275;font-variant-numeric:tabular-nums}
   .col .stack{width:56px;display:flex;flex-direction:column;max-width:100%}
   .col .seg{width:100%}
-  .col .seg.m{background:#8a9a5b;border-radius:4px 4px 0 0}
-  .col .seg.l{background:#dfb183}
+  .col .stack .seg:first-child{border-radius:4px 4px 0 0}
   .col .seg.c{background:#b4691f}
+  .col .seg.l{background:#dfb183}
+  .col .seg.oral{background:#a3b072}
+  .col .seg.compose{background:#4c5a2d}
+  .col .seg.other{background:#c9cfb8}
   .col:hover .stack{filter:brightness(1.06) saturate(1.05)}
   .col.split{border-left:1.5px dashed #c2ad8c;margin-left:-1px}
   .xaxis{display:grid;grid-template-columns:46px 1fr;gap:10px;margin-top:10px}
@@ -159,22 +162,19 @@ button { font-family: inherit; }
 <body class="subj-chn">
 <div class="wrap">
   <p class="kicker">语文 12 册 · <a href="chnmap.html#v2">概念地图 · 语文 的第二视图</a> · <a href="map.html">数学</a> · <a href="enmap.html">英语</a> · <a href="map3d.html">三科星图</a></p>
-  <h1>12 册 436 条单元目标，按「概念 · 识字 · 方法」排开</h1>
+  <h1>12 册 436 条单元目标，按「概念 · 识字 · 说 · 写」排开</h1>
   <p class="lede">这是另一条轴。能力线那张（chnmap）问的是「教材自己写了哪些要素、反复回来几次」，
      这张问的是「每册的目标里，有多少是在读内容、多少是在学认字、多少是在学怎么说怎么写」。
      教材不写单元扉页的一二年级也在图上——它们不是空白，只是那些要求散在课文和园地里。</p>
   <p class="scope">
-    三桶怎么分：<b>概念</b>是「读什么、知道什么」（课文学习、语文园地、快乐读书吧）；
+    怎么分：<b>概念</b>是「读什么、知道什么」（课文学习、语文园地、快乐读书吧）；
     <b>识字</b>是「认字写字和拼音」（会认字、会写字、声母韵母、音节）；
-    <b>方法</b>是「怎么做」（口语交际、写话习作，以及一上那份手写目标里的拼音辨析、朗读变调这类）。
-    一上的目标是人写的（对齐教参口径），其余 11 册按教材目录结构自动生成——两类口径在同一张图上，
-    所以一上的「方法」比后面几册高，看比值时要知道这一层差别。
+    剩下的都是「怎么做」，再拆三段——<b>说</b>是口语交际，<b>写</b>是写话与习作，
+    <b>其他方法</b>是一上那份手写目标里的拼音辨析、朗读变调这类。
+    一上的目标是人写的（对齐教参口径），其余 11 册按教材目录结构自动生成——所以浅色那段只有一上有，
+    看比值时要知道这一层差别。
   </p>
-  <ul class="stats">
-    <li><b>436</b> 条单元目标</li>
-    <li>概念 <b>226</b> · 识字 <b>89</b> · 方法 <b>121</b></li>
-    <li>12 册 · 108 个单元</li>
-  </ul>
+  <ul class="stats" id="stats"></ul>
 
   <div class="chart">
     <div class="plot">
@@ -187,18 +187,20 @@ button { font-family: inherit; }
     </div>
     <div class="markline">
       <div></div>
-      <div class="bar"><span>从这一册起，教材有单元扉页了 —— ◎ 后面那两句话，就是图上「方法」突然变厚的地方</span></div>
+      <div class="bar"><span>从这一册起，教材有单元扉页了 —— ◎ 后面那两句话，就是图上深绿「写」突然变厚的地方</span></div>
     </div>
   </div>
 
   <div class="legend">
     <span><i style="background:#b4691f"></i>概念：读什么、知道什么</span>
     <span><i style="background:#dfb183"></i>识字：认字、写字、拼音</span>
-    <span><i style="background:#8a9a5b"></i>方法：口语交际、写话习作、朗读辨析</span>
+    <span><i style="background:#a3b072"></i>说：口语交际</span>
+    <span><i style="background:#4c5a2d"></i>写：写话、习作</span>
+    <span><i style="background:#c9cfb8"></i>其他方法：拼音辨析、朗读变调</span>
     <span>柱顶数字是这一册的目标条数；点一列可进那一册。</span>
   </div>
 
-  <h2>图上能直接读出来的三件事</h2>
+  <h2>图上能直接读出来的四件事</h2>
   <ul class="reads" id="reads"></ul>
 
   <p class="src">
@@ -211,7 +213,7 @@ button { font-family: inherit; }
   </p>
 </div>
 <script>
-var DATA = {"books": [{"id": "chn-g1a", "label": "一上", "href": "chn/chn-g1a/index.html", "con": 16, "lit": 18, "method": 14, "total": 48, "pinyin": 6, "write": 5, "oral": 4, "compose": 0, "split": false}, {"id": "chn-g1b", "label": "一下", "href": "chn/chn-g1b/index.html", "con": 17, "lit": 8, "method": 4, "total": 29, "pinyin": 0, "write": 0, "oral": 4, "compose": 0, "split": false}, {"id": "chn-g2a", "label": "二上", "href": "chn/chn-g2a/index.html", "con": 16, "lit": 8, "method": 7, "total": 31, "pinyin": 0, "write": 0, "oral": 4, "compose": 3, "split": false}, {"id": "chn-g2b", "label": "二下", "href": "chn/chn-g2b/index.html", "con": 16, "lit": 8, "method": 8, "total": 32, "pinyin": 0, "write": 0, "oral": 4, "compose": 4, "split": false}, {"id": "chn-g3a", "label": "三上", "href": "chn/chn-g3a/index.html", "con": 21, "lit": 8, "method": 12, "total": 41, "pinyin": 0, "write": 0, "oral": 4, "compose": 8, "split": true}, {"id": "chn-g3b", "label": "三下", "href": "chn/chn-g3b/index.html", "con": 21, "lit": 8, "method": 11, "total": 40, "pinyin": 0, "write": 0, "oral": 4, "compose": 7, "split": false}, {"id": "chn-g4a", "label": "四上", "href": "chn/chn-g4a/index.html", "con": 21, "lit": 8, "method": 12, "total": 41, "pinyin": 0, "write": 0, "oral": 4, "compose": 8, "split": false}, {"id": "chn-g4b", "label": "四下", "href": "chn/chn-g4b/index.html", "con": 21, "lit": 8, "method": 12, "total": 41, "pinyin": 0, "write": 0, "oral": 4, "compose": 8, "split": false}, {"id": "chn-g5a", "label": "五上", "href": "chn/chn-g5a/index.html", "con": 20, "lit": 8, "method": 11, "total": 39, "pinyin": 0, "write": 0, "oral": 3, "compose": 8, "split": false}, {"id": "chn-g5b", "label": "五下", "href": "chn/chn-g5b/index.html", "con": 20, "lit": 7, "method": 11, "total": 38, "pinyin": 0, "write": 0, "oral": 4, "compose": 7, "split": false}, {"id": "chn-g6a", "label": "六上", "href": "chn/chn-g6a/index.html", "con": 20, "lit": 0, "method": 11, "total": 31, "pinyin": 0, "write": 0, "oral": 3, "compose": 8, "split": false}, {"id": "chn-g6b", "label": "六下", "href": "chn/chn-g6b/index.html", "con": 17, "lit": 0, "method": 8, "total": 25, "pinyin": 0, "write": 0, "oral": 3, "compose": 5, "split": false}], "maxTotal": 48, "reads": ["一上是 12 册里唯一「识字压过概念」的一册：识字 <b>18</b> 条（拼音 6、写字 5），概念只有 <b>16</b> 条。这一册几乎全在搭工具——认字、写字、把声母韵母读准，还没开始读整篇的东西。", "二下到三上，方法类从 <b>8</b> 条跳到 <b>12</b> 条。三上这 12 条里，<b>8</b> 条是习作、<b>4</b> 条是口语交际——教材从这一册起在单元扉页上直接写要求（「体会习作的乐趣」），而一二年级的说法只散在园地和正文页里。", "六上、六下识字目标是 <b>0</b> 条：教材不再单列「会认多少字、会写多少字」，最后两册只剩阅读和习作。所以米色那一段不是消失了，是教材认为工具那一层已经交完货了。"]};
+var DATA = {"books": [{"id": "chn-g1a", "label": "一上", "href": "chn/chn-g1a/index.html", "con": 16, "lit": 18, "method": 14, "oral": 4, "compose": 0, "other": 10, "total": 48, "pinyin": 6, "write": 5, "split": false}, {"id": "chn-g1b", "label": "一下", "href": "chn/chn-g1b/index.html", "con": 17, "lit": 8, "method": 4, "oral": 4, "compose": 0, "other": 0, "total": 29, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g2a", "label": "二上", "href": "chn/chn-g2a/index.html", "con": 16, "lit": 8, "method": 7, "oral": 4, "compose": 3, "other": 0, "total": 31, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g2b", "label": "二下", "href": "chn/chn-g2b/index.html", "con": 16, "lit": 8, "method": 8, "oral": 4, "compose": 4, "other": 0, "total": 32, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g3a", "label": "三上", "href": "chn/chn-g3a/index.html", "con": 21, "lit": 8, "method": 12, "oral": 4, "compose": 8, "other": 0, "total": 41, "pinyin": 0, "write": 0, "split": true}, {"id": "chn-g3b", "label": "三下", "href": "chn/chn-g3b/index.html", "con": 21, "lit": 8, "method": 11, "oral": 4, "compose": 7, "other": 0, "total": 40, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g4a", "label": "四上", "href": "chn/chn-g4a/index.html", "con": 21, "lit": 8, "method": 12, "oral": 4, "compose": 8, "other": 0, "total": 41, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g4b", "label": "四下", "href": "chn/chn-g4b/index.html", "con": 21, "lit": 8, "method": 12, "oral": 4, "compose": 8, "other": 0, "total": 41, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g5a", "label": "五上", "href": "chn/chn-g5a/index.html", "con": 20, "lit": 8, "method": 11, "oral": 3, "compose": 8, "other": 0, "total": 39, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g5b", "label": "五下", "href": "chn/chn-g5b/index.html", "con": 20, "lit": 7, "method": 11, "oral": 4, "compose": 7, "other": 0, "total": 38, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g6a", "label": "六上", "href": "chn/chn-g6a/index.html", "con": 20, "lit": 0, "method": 11, "oral": 3, "compose": 8, "other": 0, "total": 31, "pinyin": 0, "write": 0, "split": false}, {"id": "chn-g6b", "label": "六下", "href": "chn/chn-g6b/index.html", "con": 17, "lit": 0, "method": 8, "oral": 3, "compose": 5, "other": 0, "total": 25, "pinyin": 0, "write": 0, "split": false}], "maxTotal": 48, "reads": ["一上是 12 册里唯一「识字压过概念」的一册：识字 <b>18</b> 条（拼音 6、写字 5），概念只有 <b>16</b> 条。这一册几乎全在搭工具——认字、写字、把声母韵母读准，还没开始读整篇的东西。", "二下到三上，表达类（说 + 写）从 <b>8</b> 条跳到 <b>12</b> 条。三上这 12 条里，<b>8</b> 条是习作、<b>4</b> 条是口语交际——教材从这一册起在单元扉页上直接写要求（「体会习作的乐趣」），而一二年级的说法只散在园地和正文页里。", "六上、六下识字目标是 <b>0</b> 条：教材不再单列「会认多少字、会写多少字」，最后两册只剩阅读和习作。所以米色那一段不是消失了，是教材认为工具那一层已经交完货了。", "把「方法」拆成「说」和「写」之后，两条完全不同的曲线露出来了：<b>口语交际 45 条</b>，从一上就开始、每册稳定 3–4 条，一路平着走到六下——它在做的是「把话说清楚」这件长期的事；<b>写话习作 66 条</b>，二上才第一次出现（3 条），三上一下跳到 8 条、之后每册 7–8 条压住不放。说是一直在铺，写是三年级突然加码。"], "sum": {"con": 226, "lit": 89, "oral": 45, "compose": 66, "other": 10, "total": 436}};
 
 var UNIT = 7.2, MAX = DATA.maxTotal;
 var q = function (id) { return document.getElementById(id); };
@@ -227,15 +229,15 @@ q('yaxis').innerHTML = axis;
 var cols = '', labs = '';
 DATA.books.forEach(function (b) {
   var tip = b.label + ' · 共 ' + b.total + ' 条\n'
-          + '概念 ' + b.con + ' · 识字 ' + b.lit + ' · 方法 ' + b.method
-          + (b.pinyin ? '\n其中拼音 ' + b.pinyin + ' 条、写字 ' + b.write + ' 条' : '')
-          + (b.oral || b.compose ? '\n口语交际 ' + (b.oral || 0) + ' · 写话习作 ' + (b.compose || 0) : '');
+          + '概念 ' + b.con + ' · 识字 ' + b.lit + '\n'
+          + '口语交际 ' + b.oral + ' · 写话习作 ' + b.compose + (b.other ? ' · 其他方法 ' + b.other : '')
+          + (b.pinyin ? '\n其中拼音 ' + b.pinyin + ' 条、写字 ' + b.write + ' 条' : '');
+  var seg = function (cls, n) { return n ? '<span class="seg ' + cls + '" style="height:' + (n * UNIT) + 'px"></span>' : ''; };
   cols += '<a class="col' + (b.split ? ' split' : '') + '" href="' + b.href + '" title="' + tip + '">'
         +   '<span class="total">' + b.total + '</span>'
         +   '<span class="stack">'
-        +     '<span class="seg m" style="height:' + (b.method * UNIT) + 'px"></span>'
-        +     '<span class="seg l" style="height:' + (b.lit * UNIT) + 'px"></span>'
-        +     '<span class="seg c" style="height:' + (b.con * UNIT) + 'px"></span>'
+        +     seg('other', b.other) + seg('compose', b.compose) + seg('oral', b.oral)
+        +     seg('l', b.lit) + seg('c', b.con)
         +   '</span>'
         + '</a>';
   labs += '<span class="' + (b.split ? 'now' : '') + '">' + b.label + '</span>';
@@ -243,6 +245,13 @@ DATA.books.forEach(function (b) {
 q('cols').style.height = (MAX * UNIT) + 'px';
 q('cols').innerHTML = cols;
 q('labs').innerHTML = labs;
+
+q('stats').innerHTML =
+    '<li><b>' + DATA.sum.total + '</b> 条单元目标</li>'
+  + '<li>概念 <b>' + DATA.sum.con + '</b> · 识字 <b>' + DATA.sum.lit + '</b></li>'
+  + '<li>说 <b>' + DATA.sum.oral + '</b> · 写 <b>' + DATA.sum.compose + '</b>'
+    + (DATA.sum.other ? ' · 其他 ' + DATA.sum.other : '') + '</li>'
+  + '<li>12 册 · 108 个单元</li>';
 
 q('reads').innerHTML = DATA.reads.map(function (r, i) {
   return '<li><span class="n">' + (i + 1) + '</span>' + r + '</li>';
