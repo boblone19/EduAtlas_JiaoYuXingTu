@@ -20,6 +20,10 @@ KNOW = ROOT / "data" / "knowledge"
 TPL = ROOT / "web" / "templates"
 VENDOR = ROOT / "web" / "vendor"
 OUT = ROOT / "output" / "web" / "math"
+CHAINS = ROOT / "data" / "derived" / "chains.json"
+# 链条是按册切好的：每册只注入自己那几百字节，不让 72 KB 全表进每一页
+CHAINS_DATA = (json.loads(CHAINS.read_text(encoding="utf-8"))["by_book"]
+               if CHAINS.exists() else {})
 
 BOOK_NAME = {
     "math-g1a": "一年级上册", "math-g1b": "一年级下册",
@@ -185,6 +189,9 @@ def build_book(book: str) -> dict | None:
     css_cone = (TPL / "cone_view.css").read_text(encoding="utf-8") if has_cone else ""
 
     tpl = (TPL / "math.html").read_text(encoding="utf-8")
+    chain_book = CHAINS_DATA.get(book, {})
+    data_json = json.dumps(index, ensure_ascii=False).replace("</", "<\\/")
+    chains_json = json.dumps(chain_book, ensure_ascii=False).replace("</", "<\\/")
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
@@ -204,7 +211,8 @@ def build_book(book: str) -> dict | None:
             .replace("{{CSS_CUT}}", css_cut)
             .replace("{{JS_CONE}}", js_cone)
             .replace("{{CSS_CONE}}", css_cone)
-            .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
+            .replace("{{DATA_JSON}}", data_json)
+            .replace("{{CHAINS_JSON}}", chains_json))
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "index.html").write_text(html, encoding="utf-8")

@@ -10,6 +10,8 @@
 """
 import json, os, math, hashlib, collections, re
 
+from unit_theme import UNIT_THEME
+
 ROOT = r"D:\Bob\Documents\Github\elementary-school"
 SRC = os.path.join(ROOT, "data", "derived", "concepts.json")
 TPL = os.path.join(ROOT, "web", "templates", "map3d.html")
@@ -19,31 +21,6 @@ LAYERS = [(1, "a"), (1, "b"), (2, "a"), (2, "b"), (3, "a"), (3, "b"),
           (4, "a"), (4, "b"), (5, "a"), (5, "b"), (6, "a"), (6, "b")]
 LABEL = ["%d%s" % (g, "上" if s == "a" else "下") for g, s in LAYERS]
 LIDX = {k: i for i, k in enumerate(LAYERS)}
-
-# 数学：按单元名匹配主题（顺序敏感）
-MATH_RULES = [
-    ("比和比例", ["比和比例", "正比例", "反比例", "比例", "按比"]),
-    ("百分数", ["百分数", "折扣", "利率", "成数"]),
-    ("分数", ["分数"]),
-    ("小数", ["小数"]),
-    ("因数与倍数", ["因数和倍数", "因数", "倍数"]),
-    ("式与方程", ["用字母表示", "方程", "等式"]),
-    ("圆", ["圆"]),
-    ("体积与容积", ["长方体", "正方体", "体积", "容积", "圆柱", "圆锥"]),
-    ("面积", ["面积", "平行四边形", "梯形"]),
-    ("周长", ["周长"]),
-    ("图形的运动", ["图形的运动", "运动现象"]),
-    ("位置与方向", ["确定位置", "位置"]),
-    ("统计", ["统计", "分类与整理", "平均数", "数据"]),
-    ("可能性", ["可能性"]),
-    ("常见的量", ["厘米", "毫米", "千米", "年月日", "时间", "购物", "角分", "称象", "尺子"]),
-    ("运算与数量关系", ["混合运算", "运算律", "四则运算", "模型"]),
-    ("乘除法", ["乘法", "除法"]),
-    ("加减法", ["加法", "减法"]),
-    ("图形的认识", ["观察物体", "观察简单", "线和角", "角的度量", "长方形和正方形",
-                    "三角形", "认识立体图形", "认识平面图形"]),
-    ("数的认识", ["数的认识", "数的意义", "认识", "负数", "复习"]),
-]
 
 EN_VERB = {
     "greet": "打招呼", "ask": "提问", "talk": "谈论", "tell": "讲述",
@@ -68,11 +45,7 @@ def theme_of(c):
         words = re.findall(r"[A-Za-z']+", c["text"] or "")
         first = words[0].lower() if words else ""
         return "英语·" + EN_VERB.get(first, "其他")
-    name = c["unit_name"] or ""
-    for t, kws in MATH_RULES:
-        if any(k in name for k in kws):
-            return "数学·" + t
-    return "数学·综合实践"
+    return "数学·" + UNIT_THEME[c["unit_id"]]
 
 
 data = json.load(open(SRC, encoding="utf-8"))
