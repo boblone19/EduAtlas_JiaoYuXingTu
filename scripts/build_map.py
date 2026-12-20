@@ -48,8 +48,14 @@ by_theme = collections.defaultdict(list)
 for c in main:
     by_theme[c["_theme"]].append(c)
 
-# 主题按条数降序
-theme_order = sorted(by_theme.keys(), key=lambda t: (-len(by_theme[t]), t))
+# 主题按教材先出现的顺序排（THEME_ORDER，从 UNIT_THEME 反推），不按条数。
+# 按条数降序会让「乘除法」跑到「数的认识」左边——一上 u2 就在认 20 以内的数，
+# 两位数乘除要到二上，列序要跟教材走，不跟条数走。
+_ti = {t: i for i, t in enumerate(THEME_ORDER)}
+_extra = sorted(t for t in by_theme if t not in _ti)
+if _extra:
+    raise SystemExit("有主题没进 THEME_ORDER：%s" % _extra)
+theme_order = sorted(by_theme.keys(), key=lambda t: _ti[t])
 
 points = []
 themes = []
@@ -128,7 +134,7 @@ with open(OUT, "w", encoding="utf-8") as f:
 
 print("主图 %d 条 | 未上链 %d 条 | 主题 %d 个" % (len(points), len(offchain), len(themes)))
 print("画布 %d × %d" % (payload["W"], H))
-print("\n主题（按条数）:")
+print("\n主题（按教材顺序）:")
 for t in themes:
     bells = ",".join(LAYER_LABEL[i] for i in range(len(LAYERS)) if t["counts"][i])
     print("  %-10s %2d 条 | 最大单册 %d | %s" % (t["name"], t["n"], t["maxCount"], bells))

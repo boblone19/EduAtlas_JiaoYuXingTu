@@ -64,12 +64,8 @@ THEME_NOTE = {
 }
 
 
-THEME_ORDER = [
-    "乘除法", "数的认识", "分数", "平面图形", "小数", "观察物体", "加减法",
-    "运算与数量关系", "线与角", "统计", "图形的运动", "体积与容积", "比和比例",
-    "面积", "常见的量", "百分数", "周长", "因数与倍数", "圆", "式与方程",
-    "位置与方向", "立体图形", "可能性",
-]
+# 主题列的顺序不在这里手写，改成从 UNIT_THEME 反推（见文件末尾 THEME_ORDER）：
+# 每个主题第一次出现在哪一册哪一单元，就排在哪儿——顺序天然跟着教材走，加单元不用再维护。
 
 # 原「图形的认识」是一个 10 单元的大口袋：一年级认球、三年级看观察物体、
 # 四年级量角、五年级拆长方体全挤在一列，于是「观察物体（三）」的「前面讲过」
@@ -104,3 +100,28 @@ def label_of(book_id):
 
 def theme_of(unit_id):
     return UNIT_THEME[unit_id]
+
+
+# ---- 主题列的顺序：按教材先出现的顺序 ----
+# 原来这里是一张手写的表，只用来给图注排序；而 map.html 的列实际按「条数降序」画，
+# 于是乘除法（条数最多）落在最左、数的认识第二列——读起来像「先学乘除、再认数」，
+# 与教材从一年级认数起的编排相反。
+# 改成从 UNIT_THEME 反推：主题第一次出现在哪一册、哪一单元，就排在那个位置。
+# 手写表要随新增单元维护，反推不会错——顺序是算出来的，不是记出来的。
+def _first_seen():
+    out = {}
+    for uid, th in UNIT_THEME.items():
+        if th == "综合实践":          # 活动页不进主题列（build_map 也把它剔出去了）
+            continue
+        key = (layer_of(book_of(uid)), int(uid.rsplit("-u", 1)[1]))
+        if th not in out or key < out[th]:
+            out[th] = key
+    return out
+
+
+THEME_ORDER = [t for t, _ in sorted(_first_seen().items(), key=lambda kv: kv[1])]
+
+# 漏一个主题就会在图上凭空少一列，且不会报错——所以在这里直接断言
+assert len(THEME_ORDER) == len(set(UNIT_THEME.values()) - {"综合实践"}), \
+    "主题顺序漏了：%s" % (set(UNIT_THEME.values()) - {"综合实践"} - set(THEME_ORDER))
+
