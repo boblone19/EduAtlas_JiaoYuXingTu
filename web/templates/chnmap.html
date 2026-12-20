@@ -122,27 +122,27 @@
 <div class="wrap">
   <p class="kicker">概念地图 · 语文 <a class="back" href="map.html">数学那张 →</a> · <a class="back" href="enmap.html">英语那张 →</a> · <a class="back" href="map3d.html">三科星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
 <section id="v1">
-  <h1>小学六年的语文，22 组要求排开是什么形状</h1>
-  <p class="lede">右两区是三到六年级：每个单元扉页上有 <b>2 条「语文要素」</b>，共 <b>128 条</b>，全部是教材原话，归成 <b>16 条能力线</b>。左一区是一二年级：那四册的单元扉页不写要素，用 <b>单元目标</b>按 <b>6 类</b>归（识字写字 / 拼音 / 语言知识 / 朗读背诵 / 口语交际 / 写话），一个单元一类一个点，共 96 个点。两种数据来源不同，但画法一样——同一层高、同一种圆点、相邻册之间连线；点开看原文，再点一下去那一课或那一单元。</p>
-  <p class="scope">纵轴是<b>全部 12 册</b>，从 1 上排到 6 下。<b>左边 6 列只有下面四层有点</b>（1上–2下），<b>右边 16 列只有上面八层有点</b>（3上–6下）——不是漏画，是两段教材写的东西本来就不一样：一二年级扉页没有「语文要素」这一栏，三年级起才有。<b>两套数据不合并</b>：要素说的是「要练成什么能力」，目标说的是「这一单元要做什么」，混在一条线上会读错。另外，<b>每条线里的先后是教材顺序，不是「必须先学前一个」</b>。</p>
+  <h1>小学六年的语文，16 条能力线排开是什么形状</h1>
+  <p class="lede">三到六年级：每个单元扉页上有 <b>2 条「语文要素」</b>，共 <b>128 条</b>，全部是教材原话，归成 <b>16 条能力线</b>。一二年级那四册的扉页<b>根本没有「语文要素」这一栏</b>，所以从那儿 <b>140 条单元目标</b>里归纳出 <b>13 条「要素式」表述</b>，也放进这同 16 条线——画成<b>空心点</b>，表示这是本项目从目标里总结的、不是教材原文。点开看归纳出的那一句，下面写着它依据的原目标；再点一下去那一单元的第一课。</p>
+  <p class="scope">纵轴是<b>全部 12 册</b>，从 1 上排到 6 下。<b>上面八层（3上–6下）都是实心点</b>，来自教材扉页原文；<b>下面四层（1上–2下）只有空心点</b>——那几册没有要素栏，能归纳的只有 13 条，很多单元的目标是「认识 28 个生字」「正确流利地朗读」，不属于这 16 条线，<b>没有硬塞进来</b>。所以下面四层稀，是数据的样子，不是漏画。另外，<b>每条线里的先后是教材顺序，不是「必须先学前一个」</b>。</p>
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
-    <svg id="map" viewBox="0 0 1700 700" role="img" aria-label="小学语文 128 条单元要素按册次与能力线排布的可视化"></svg>
+    <svg id="map" viewBox="0 0 1700 700" role="img" aria-label="小学语文 12 册的单元要素与归纳出的要素按册次与能力线排布的可视化"></svg>
     <div class="tip" id="tip"></div>
   </div>
-  <p class="scrollhint">图比较宽，左右滑动可以看全部 22 列（左 6 列一二年级 + 右 16 条能力线）。</p>
+  <p class="scrollhint">图比较宽，左右滑动可以看全部 16 条能力线。</p>
   <div class="legend" id="legend"></div>
 
   <h2>每一条线走过哪些册</h2>
-  <p class="sub">格子深表示这一册这条线出现得多。<b>最左四格是 1上–2下</b>，整列空——那四册没有「语文要素」页，不是漏画；其余空白格是那一册确实没提这条能力。</p>
+  <p class="sub">格子深表示这一册这条线出现得多。<b>最左四格是 1上–2下</b>，基本是空的——那四册没有「语文要素」页，只有归纳出的 13 条，散在下面四行的少数几列里；其余空白格是那一册确实没提这条能力。</p>
   <div class="chainhead" id="chainhead" hidden></div>
   <div class="chains" id="chains"></div>
 
   <footer>
-    <p><b>右两区</b>：《义务教育教科书·语文》三上至六下 8 册的单元扉页「◎ 语文要素」原文（<code>data/derived/chn_lines.json</code>）。</p>
-    <p><b>左一区</b>：一二年级 4 册的单元目标（<code>data/derived/chn/chn-g*/knowledge_index.json</code> 的 <code>goals</code>），按 6 类归、一个单元一类一个点。那四册扉页不写要素，所以两套数据分开画。</p>
-    <p>口径：128 条逐条人工指定归属，不用关键词自动分——「体会文章的思想感情」和「体会作者是怎样留心观察的」只差几个字，机器分不准。一条要素只归一条线，不重复计入。</p>
+    <p><b>三上–六下（实心点）</b>：《义务教育教科书·语文》8 册的单元扉页「◎ 语文要素」原文（<code>data/derived/chn_lines.json</code>），128 条，一句不改。</p>
+    <p><b>1上–2下（空心点）</b>：那四册的扉页不写要素——<code>unit_elements.json</code> 里 <code>source</code> 是 <code>pdf_unit_opener</code>、<code>units</code> 是空的。这 13 条是本项目从 140 条单元目标里<b>归纳</b>的，存在 <code>data/derived/chn/low_elements.json</code>，每条都带 <code>basis</code> 指回目标原文。识字写字、拼音、朗读背诵、口语交际这几类不属这 16 条线，没往里塞。</p>
+    <p>口径：128 条要素逐条人工指定归属，不用关键词自动分——「体会文章的思想感情」和「体会作者是怎样留心观察的」只差几个字，机器分不准。低段这 13 条同样是逐条读目标、逐条判归属，不按关键词凑。一条只归一条线，不重复计入。</p>
     <p>这不是课程标准，也不是教材答案——它只说明这套教材把什么能力、按什么顺序放进了哪一册。</p>
   </footer>
 </section>
@@ -254,11 +254,14 @@ const DATA = /*__DATA__*/null;
     }
   });
 
-  // 点
+  // 点：实心 = 教材扉页原文；空心（浅橙心 + 橙圈）= 本项目从单元目标归纳
   DATA.points.forEach(function(p){
+    const dv = !!p.dv;
     const c = el("circle", {
-      cx: p.x, cy: p.y, r: p.low ? 4.3 : p.r, fill: p.low ? "#c99a62" : (p.zw ? "#6f8a55" : "#b4691f"),
-      stroke: "#fffdf8", "stroke-width": 1.6, style: "cursor:pointer"
+      cx: p.x, cy: p.y, r: dv ? 5.2 : p.r,
+      fill: dv ? "#f8e3c4" : (p.zw ? "#6f8a55" : "#b4691f"),
+      stroke: dv ? "#b8792e" : "#fffdf8", "stroke-width": dv ? 2.2 : 1.6,
+      style: "cursor:pointer"
     });
     c.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
     c.addEventListener("mousemove", function(ev){ moveTip(ev); });
@@ -273,13 +276,16 @@ const DATA = /*__DATA__*/null;
   }
 
   function showTip(p, ev){
-    const body = (p.low && p.all && p.all.length > 1)
-      ? p.all.map(function(s){ return "· " + s; }).join("<br>")
-      : p.text;
-    const meta = p.low
-      ? "单元目标（不是要素）" + (p.href ? " · 点一下去看这一单元的第一课" : "")
-      : ("教材 p" + p.pg + " · 这条线第 " + p.pos + "/" + p.total + " 次"
-         + (p.href ? " · 点一下去看这一课" : ""));
+    const body = p.text;
+    let meta;
+    if (p.dv){
+      meta = "一二年级 · 本项目归纳，<b>不是教材原文</b>";
+      if (p.basis) meta += '<br>依据目标：「' + p.basis + '」';
+      if (p.href) meta += "<br>点一下去看这一单元的第一课";
+    } else {
+      meta = "教材 p" + p.pg + " · 这条线第 " + p.pos + "/" + p.total + " 次"
+           + (p.href ? " · 点一下去看这一课" : "");
+    }
     tip.innerHTML = '<span class="t">' + p.book + ' · ' + p.unit + ' · ' + p.line + '</span>'
       + '<b>' + body + '</b>'
       + '<span class="m">' + meta + '</span>';
@@ -298,12 +304,11 @@ const DATA = /*__DATA__*/null;
 
   // 顶部统计
   const st = document.getElementById("stats");
-  const longest = DATA.lines.filter(function(t){ return t.kind !== "low"; })
-                            .sort(function(a,b){ return b.n - a.n; })[0];
-  const hiN = DATA.points.filter(function(p){ return !p.low; }).length;
+  const longest = DATA.lines.slice().sort(function(a,b){ return b.n - a.n; })[0];
+  const hiN = DATA.points.filter(function(p){ return !p.dv; }).length;
   [
-    "<b>" + hiN + "</b> 条要素（三上–六下）",
-    "<b>" + DATA.lowN + "</b> 条目标（1上–2下，归 6 类）",
+    "<b>" + hiN + "</b> 条要素（三上–六下，教材原文）",
+    "<b>" + DATA.lowN + "</b> 条（1上–2下，从单元目标归纳）",
     "<b>" + DATA.lines.length + "</b> 列 · 纵轴 <b>" + DATA.layers.length + "</b> 册",
     "最长一条：<b>" + longest.name + " " + longest.n + " 次</b>"
   ].forEach(function(html){
@@ -314,9 +319,9 @@ const DATA = /*__DATA__*/null;
 
   // 图例
   document.getElementById("legend").innerHTML =
-      '<span><i style="background:#b4691f"></i>读的能力线（三上–六下）</span>'
-    + '<span><i style="background:#6f8a55"></i>写的能力线（三上–六下）</span>'
-    + '<span><i style="background:#c99a62"></i>一二年级：单元目标，一个单元一类一个点</span>'
+      '<span><i style="background:#b4691f"></i>读的线 · 教材原文</span>'
+    + '<span><i style="background:#6f8a55"></i>写的线 · 教材原文</span>'
+    + '<span><i style="background:#fffdf8;border:2.3px solid #c99a62;box-sizing:border-box;border-radius:50%"></i>一二年级：从单元目标归纳，不是教材原文</span>'
     + '<span>虚线 = 中间隔着几册没讲到</span>';
 
   // 密度表
@@ -331,7 +336,7 @@ const DATA = /*__DATA__*/null;
   ch.style.setProperty("--cols", DATA.layers.length);
   DATA.lines.forEach(function(T){
     const row = document.createElement("div");
-    row.className = "chain" + (T.kind === "low" ? " low" : "");
+    row.className = "chain";
     const cells = [];
     for (let i = 0; i < DATA.layers.length; i++){
       const n = T.counts[i] || 0;
