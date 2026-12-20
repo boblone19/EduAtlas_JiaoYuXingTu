@@ -94,6 +94,7 @@ for name in BASE_ORDER:
 # 于是「会写」跟着落进识字列。这里从原句里把「会写 N 个字」拆出来喂给写字列——
 # 数字是原文里的，只拆不改，原句照样留在识字列。
 WRITE_RE = re.compile(r"会写\s*(\d+)\s*个字")
+READ_RE = re.compile(r"认识[^\d，。]{0,8}(\d+)\s*个(?:生)?字")
 
 for bid, lab in LOW_BOOKS:
     d = _idx_cache.get(bid) or json.loads(
@@ -122,6 +123,11 @@ for bid, lab in LOW_BOOKS:
                 continue
             if name == "写字" and wr_split:
                 n_txt = "会写 %d 个字" % sum(s["n"] for s in wr_split)
+            elif name == "识字":
+                # 识字点只说「认多少」，把「会写 N 个字」留给写字列——两个维度不混在一句里
+                parts = ["认识 %s 个字" % m.group(1)
+                         for m in (READ_RE.search(t) for t in rd_hits) if m]
+                n_txt = "、".join(parts) if parts else hits[0]
             else:
                 n_txt = hits[0] if len(hits) == 1 else "%s 等 %d 条" % (hits[0], len(hits))
             by_name[name]["items"].append({

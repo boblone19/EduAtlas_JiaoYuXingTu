@@ -285,7 +285,7 @@ const DATA = /*__DATA__*/null;
     let meta;
     if (p.base){
       const d = (p.all || []).filter(function(s){ return s !== p.text; });
-      meta = "先决 · 教材要求（「会写 N 个字」是从识字那句里按原文拆出的）"
+      meta = "先决 · 教材原句（「会写 N 个字」已单列到右边写字点，这里只留识字那部分）"
            + (d.length ? "<br>" + d.slice(0, 4).map(function(s){ return "· " + s; }).join("<br>") : "")
            + (d.length > 4 ? "<br>· ……共 " + d.length + " 条" : "")
            + (p.href ? "<br>点一下去看这一单元的第一课" : "");
