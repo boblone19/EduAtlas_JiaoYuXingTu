@@ -46,7 +46,7 @@
   .chainhead{display:grid;grid-template-columns:140px 58px 1fr;gap:14px;align-items:center;
              padding:0 14px 7px;font-size:11.5px;color:#a3927a;letter-spacing:.04em}
   .chainhead .dots span{height:auto;background:none;text-align:center;line-height:1}
-  .chain.low{background:#fbf5e9}
+  .chain.base{background:#faf4e6}
   .chain .nm{font-weight:600}
   .chain .ct{color:#8a8275;font-size:12px}
   .dots{display:grid;grid-template-columns:repeat(var(--cols,12),22px);gap:4px;justify-content:start}
@@ -122,20 +122,20 @@
 <div class="wrap">
   <p class="kicker">概念地图 · 语文 <a class="back" href="map.html">数学那张 →</a> · <a class="back" href="enmap.html">英语那张 →</a> · <a class="back" href="map3d.html">三科星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
 <section id="v1">
-  <h1>小学六年的语文，16 条能力线排开是什么形状</h1>
-  <p class="lede">三到六年级：每个单元扉页上有 <b>2 条「语文要素」</b>，共 <b>128 条</b>，全部是教材原话，归成 <b>16 条能力线</b>。一二年级那四册的扉页<b>根本没有「语文要素」这一栏</b>，所以从那儿 <b>140 条单元目标</b>里归纳出 <b>13 条「要素式」表述</b>，也放进这同 16 条线——画成<b>空心点</b>，表示这是本项目从目标里总结的、不是教材原文。点开看归纳出的那一句，下面写着它依据的原目标；再点一下去那一单元的第一课。</p>
-  <p class="scope">纵轴是<b>全部 12 册</b>，从 1 上排到 6 下。<b>上面八层（3上–6下）都是实心点</b>，来自教材扉页原文；<b>下面四层（1上–2下）只有空心点</b>——那几册没有要素栏，能归纳的只有 13 条，很多单元的目标是「认识 28 个生字」「正确流利地朗读」，不属于这 16 条线，<b>没有硬塞进来</b>。所以下面四层稀，是数据的样子，不是漏画。另外，<b>每条线里的先后是教材顺序，不是「必须先学前一个」</b>。</p>
+  <h1>小学六年的语文：三层先决、16 条能力线，排开是什么形状</h1>
+  <p class="lede"><b>左边三列是「先决」</b>：拼音、识字、写字——它们不是读写的成果，是读写之前要先有的工具，所以用<b>方块</b>表示，方块大小 = 该册这一类的目标条数，只落在 1上–2下。真正的能力从三年级起才写进教材扉页：每个单元 <b>2 条「语文要素」</b>，共 <b>128 条</b>，全是教材原话，归成 <b>16 条能力线</b>（读 8 条 + 写 8 条）。一二年级那四册扉页<b>没有「要素」这一栏</b>，所以从 140 条单元目标里归纳出 <b>13 条</b>，也放进这同 16 条线——画成<b>浅橙空心圆</b>，表示这是本项目从目标里总结的、不是教材原文；点开看归纳的那一句和它依据的原目标。</p>
+  <p class="scope">纵轴是<b>全部 12 册</b>，从 1 上排到 6 下。<b>上面八层（3上–6下）都是实心圆</b>，来自教材扉页原文；<b>下面四层（1上–2下）只有方块和空心圆</b>——那几册没有要素栏，能归纳的只有 13 条，很多单元的目标是「认识 28 个生字」「正确流利地朗读」，不属于这 16 条线，<b>没有硬塞进来</b>。但<b>不是「先学完先决才读书」</b>：拼音只在 1上 三个单元、写字的方法目标也只在 1上，识字四册都有，而 1上 同时已经在练「想象画面」「理解词句」——工具和能力是并着长起来的。另外，<b>每条线里的先后是教材顺序，不是「必须先学前一个」</b>。</p>
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
     <svg id="map" viewBox="0 0 1700 700" role="img" aria-label="小学语文 12 册的单元要素与归纳出的要素按册次与能力线排布的可视化"></svg>
     <div class="tip" id="tip"></div>
   </div>
-  <p class="scrollhint">图比较宽，左右滑动可以看全部 16 条能力线。</p>
+  <p class="scrollhint">图比较宽，左右滑动可以看全部 19 列（左 3 列先决 + 16 条能力线）。</p>
   <div class="legend" id="legend"></div>
 
   <h2>每一条线走过哪些册</h2>
-  <p class="sub">格子深表示这一册这条线出现得多。<b>最左四格是 1上–2下</b>，基本是空的——那四册没有「语文要素」页，只有归纳出的 13 条，散在下面四行的少数几列里；其余空白格是那一册确实没提这条能力。</p>
+  <p class="sub">格子深表示这一册这条线出现得多。<b>最上三行是先决</b>（拼音 / 识字 / 写字），<b>最左四格是 1上–2下</b>，基本是空的——那四册没有「语文要素」页，只有归纳出的 13 条，散在下面四行的少数几列里；其余空白格是那一册确实没提这条能力。</p>
   <div class="chainhead" id="chainhead" hidden></div>
   <div class="chains" id="chains"></div>
 
@@ -254,20 +254,37 @@ const DATA = /*__DATA__*/null;
     }
   });
 
-  // 点：实心 = 教材扉页原文；空心（浅橙心 + 橙圈）= 本项目从单元目标归纳
+  // 先决里连着几册的（识字），先铺一根淡柱
+  (DATA.bars || []).forEach(function(b){
+    gDots.appendChild(el("line", {
+      x1: b.x, y1: b.y0, x2: b.x, y2: b.y1,
+      stroke: "#e6cca6", "stroke-width": 7, "stroke-linecap": "round"
+    }));
+  });
+
+  // 点：实心圆 = 教材扉页原文；浅橙空心圆 = 本项目从单元目标归纳；方块 = 先决条件
   DATA.points.forEach(function(p){
     const dv = !!p.dv;
-    const c = el("circle", {
-      cx: p.x, cy: p.y, r: dv ? 5.2 : p.r,
-      fill: dv ? "#f8e3c4" : (p.zw ? "#6f8a55" : "#b4691f"),
-      stroke: dv ? "#b8792e" : "#fffdf8", "stroke-width": dv ? 2.2 : 1.6,
-      style: "cursor:pointer"
-    });
-    c.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
-    c.addEventListener("mousemove", function(ev){ moveTip(ev); });
-    c.addEventListener("mouseleave", hideTip);
-    c.addEventListener("click", function(){ go(p); });
-    gDots.appendChild(c);
+    let node;
+    if (p.sq){
+      node = el("rect", {
+        x: Math.round((p.x - p.sq / 2) * 10) / 10, y: Math.round((p.y - p.sq / 2) * 10) / 10,
+        width: p.sq, height: p.sq, rx: 1.8,
+        fill: "#c19457", stroke: "#fffdf8", "stroke-width": 1.2, style: "cursor:pointer"
+      });
+    } else {
+      node = el("circle", {
+        cx: p.x, cy: p.y, r: dv ? 5.2 : p.r,
+        fill: dv ? "#f8e3c4" : (p.zw ? "#6f8a55" : "#b4691f"),
+        stroke: dv ? "#b8792e" : "#fffdf8", "stroke-width": dv ? 2.2 : 1.6,
+        style: "cursor:pointer"
+      });
+    }
+    node.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
+    node.addEventListener("mousemove", function(ev){ moveTip(ev); });
+    node.addEventListener("mouseleave", hideTip);
+    node.addEventListener("click", function(){ go(p); });
+    gDots.appendChild(node);
   });
 
   function go(p){
@@ -278,7 +295,12 @@ const DATA = /*__DATA__*/null;
   function showTip(p, ev){
     const body = p.text;
     let meta;
-    if (p.dv){
+    if (p.kind === "base"){
+      const d = p.detail || [];
+      meta = "「" + p.line + "」不是能力线，是读写之前要先有的工具"
+           + "<br>" + d.slice(0, 5).map(function(s){ return "· " + s; }).join("<br>")
+           + (d.length > 5 ? "<br>· ……共 " + d.length + " 条" : "");
+    } else if (p.dv){
       meta = "一二年级 · 本项目归纳，<b>不是教材原文</b>";
       if (p.basis) meta += '<br>依据目标：「' + p.basis + '」';
       if (p.href) meta += "<br>点一下去看这一单元的第一课";
@@ -304,8 +326,9 @@ const DATA = /*__DATA__*/null;
 
   // 顶部统计
   const st = document.getElementById("stats");
-  const longest = DATA.lines.slice().sort(function(a,b){ return b.n - a.n; })[0];
-  const hiN = DATA.points.filter(function(p){ return !p.dv; }).length;
+  const longest = DATA.lines.filter(function(t){ return t.kind !== "base"; })
+                            .slice().sort(function(a,b){ return b.n - a.n; })[0];
+  const hiN = DATA.points.filter(function(p){ return !p.dv && p.kind !== "base"; }).length;
   [
     "<b>" + hiN + "</b> 条要素（三上–六下，教材原文）",
     "<b>" + DATA.lowN + "</b> 条（1上–2下，从单元目标归纳）",
@@ -319,9 +342,10 @@ const DATA = /*__DATA__*/null;
 
   // 图例
   document.getElementById("legend").innerHTML =
-      '<span><i style="background:#b4691f"></i>读的线 · 教材原文</span>'
+      '<span><i style="background:#c19457;border-radius:2px"></i>先决：拼音 / 识字 / 写字（不是能力线，方块大小 = 该册目标条数）</span>'
+    + '<span><i style="background:#b4691f"></i>读的线 · 教材原文</span>'
     + '<span><i style="background:#6f8a55"></i>写的线 · 教材原文</span>'
-    + '<span><i style="background:#fffdf8;border:2.3px solid #c99a62;box-sizing:border-box;border-radius:50%"></i>一二年级：从单元目标归纳，不是教材原文</span>'
+    + '<span><i style="background:#f8e3c4;border:2.2px solid #b8792e;box-sizing:border-box;border-radius:50%"></i>一二年级：从单元目标归纳，不是教材原文</span>'
     + '<span>虚线 = 中间隔着几册没讲到</span>';
 
   // 密度表
@@ -336,7 +360,7 @@ const DATA = /*__DATA__*/null;
   ch.style.setProperty("--cols", DATA.layers.length);
   DATA.lines.forEach(function(T){
     const row = document.createElement("div");
-    row.className = "chain";
+    row.className = "chain" + (T.kind === "base" ? " base" : "");
     const cells = [];
     for (let i = 0; i < DATA.layers.length; i++){
       const n = T.counts[i] || 0;
