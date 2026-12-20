@@ -29,38 +29,38 @@
 
 | Marble domain | Marble（小学段） | 进图 | 补录 | 合计 | 折算 | 缺口 | 判定 |
 |---|---:|---:|---:|---:|---:|---:|---|
-| Measurement | 61 | 22 | 22 | 44 | 93 | -32 | 我细得多 |
-| Fractions | 59 | 34 | 0 | 34 | 72 | -13 | 我略细 |
-| Geometry | 57 | 34 | 0 | 34 | 72 | -15 | 我略细 |
-| Multiplication & Division | 49 | 26 | 0 | 26 | 55 | -6 | 我略细 |
-| Mathematical Thinking | 48 | 12 | 0 | 12 | 25 | +23 | 它细得多 |
-| Number Representation & Place Value | 43 | 22 | 0 | 22 | 47 | -4 | 相当 |
-| Data & Statistics | 40 | 11 | 0 | 11 | 23 | +17 | 它细得多 |
-| Addition & Subtraction | 36 | 14 | 0 | 14 | 30 | +6 | 它略细 |
-| Algebra | 19 | 3 | 0 | 3 | 6 | +13 | 它细得多 |
-| Ratio & Proportion | 15 | 11 | 0 | 11 | 23 | -8 | 我细得多 |
-| Probability | 12 | 2 | 0 | 2 | 4 | +8 | 它细得多 |
-| Counting & Cardinality | 12 | 0 | 0 | 0 | 0 | +12 | 只有它有 |
+| Measurement（测量） | 61 | 22 | 22 | 44 | 93 | -32 | 我细得多 |
+| Fractions（分数） | 59 | 34 | 0 | 34 | 72 | -13 | 我略细 |
+| Geometry（几何） | 57 | 34 | 0 | 34 | 72 | -15 | 我略细 |
+| Multiplication & Division（乘除） | 49 | 26 | 0 | 26 | 55 | -6 | 我略细 |
+| Mathematical Thinking（数学思维） | 48 | 12 | 0 | 12 | 25 | +23 | 它细得多 |
+| Number Representation & Place Value（数的表示与位值） | 43 | 22 | 0 | 22 | 47 | -4 | 相当 |
+| Data & Statistics（数据与统计） | 40 | 11 | 0 | 11 | 23 | +17 | 它细得多 |
+| Addition & Subtraction（加减） | 36 | 14 | 0 | 14 | 30 | +6 | 它略细 |
+| Algebra（代数） | 19 | 3 | 0 | 3 | 6 | +13 | 它细得多 |
+| Ratio & Proportion（比与比例） | 15 | 11 | 0 | 11 | 23 | -8 | 我细得多 |
+| Probability（概率） | 12 | 2 | 0 | 2 | 4 | +8 | 它细得多 |
+| Counting & Cardinality（数数与基数） | 12 | 0 | 0 | 0 | 0 | +12 | 只有它有 |
 
 按缺口排序（只看两边都有的）：
 
-- **Mathematical Thinking +23**（48 vs 12，我们缺）
-- **Data & Statistics +17**（40 vs 11，我们缺）
-- **Algebra +13**（19 vs 3，我们缺）
-- **Probability +8**（12 vs 2，我们缺）
-- **Addition & Subtraction +6**（36 vs 14，我们缺）
-- **Number Representation & Place Value -4**（43 vs 22，我们细）
-- **Multiplication & Division -6**（49 vs 26，我们细）
-- **Ratio & Proportion -8**（15 vs 11，我们细）
-- **Fractions -13**（59 vs 34，我们细）
-- **Geometry -15**（57 vs 34，我们细）
-- **Measurement -32**（61 vs 44，我们细）
+- **Mathematical Thinking（数学思维） +23**（48 vs 12，我们缺）
+- **Data & Statistics（数据与统计） +17**（40 vs 11，我们缺）
+- **Algebra（代数） +13**（19 vs 3，我们缺）
+- **Probability（概率） +8**（12 vs 2，我们缺）
+- **Addition & Subtraction（加减） +6**（36 vs 14，我们缺）
+- **Number Representation & Place Value（数的表示与位值） -4**（43 vs 22，我们细）
+- **Multiplication & Division（乘除） -6**（49 vs 26，我们细）
+- **Ratio & Proportion（比与比例） -8**（15 vs 11，我们细）
+- **Fractions（分数） -13**（59 vs 34，我们细）
+- **Geometry（几何） -15**（57 vs 34，我们细）
+- **Measurement（测量） -32**（61 vs 44，我们细）
 
 ## 2. 三类清单
 
 ### 2.1 只有它有
 
-- **Counting & Cardinality** 12 条。例：Rote counting to 100、Counting objects to 20、Comparing groups: more or fewer
+- **Counting & Cardinality（数数与基数）** 12 条。例：Rote counting to 100、Counting objects to 20、Comparing groups: more or fewer
 
 Counting & Cardinality 判成「只有它有」是口径造成的：我们的数数、比多少写在「数的认识」的单元目标里（1上 20 以内、1下 100 以内），没有单列成一个主题；Marble 把「数到 100」「两组比多少」拆成了 12 条独立想法。
 
@@ -74,12 +74,12 @@ Counting & Cardinality 判成「只有它有」是口径造成的：我们的数
 
 | domain | 它 / 我 | 倍数 | 偏离 | 它那一侧最核心的三条 | 我这一侧的主题 |
 |---|---:|---:|---:|---|---|
-| Algebra | 19 / 3 | 6.3× | +199% | Coordinates in All Four Quadrants；What a symbol stands for；Using Simple Formulae | 式与方程（1 册） |
-| Probability | 12 / 2 | 6.0× | +183% | Simulating chance events；Experimental probability；Complementary events | 可能性（1 册） |
-| Mathematical Thinking | 48 / 12 | 4.0× | +89% | Real-World Mathematical Modelling；Advanced Multi-Step Problems；Understanding fractions (age 10+) | 运算与数量关系（3 册） |
-| Data & Statistics | 40 / 11 | 3.6× | +72% | Pictograms and tally charts；Data Display Vocabulary；Sorting Data into Categories | 统计（5 册） |
-| Ratio & Proportion | 15 / 11 | 1.4× | -36% | Area from scale drawings；Scale drawings and maps；Scale and similar shapes | 百分数、比和比例（2 册） |
-| Measurement | 61 / 44 | 1.4× | -35% | Days, Weeks, Months & Years；Measuring length and height (age 5+)；Choosing measurement units | 常见的量、周长、面积、体积与容积（6 册） |
+| Algebra（代数） | 19 / 3 | 6.3× | +199% | Coordinates in All Four Quadrants；What a symbol stands for；Using Simple Formulae | 式与方程（1 册） |
+| Probability（概率） | 12 / 2 | 6.0× | +183% | Simulating chance events；Experimental probability；Complementary events | 可能性（1 册） |
+| Mathematical Thinking（数学思维） | 48 / 12 | 4.0× | +89% | Real-World Mathematical Modelling；Advanced Multi-Step Problems；Understanding fractions (age 10+) | 运算与数量关系（3 册） |
+| Data & Statistics（数据与统计） | 40 / 11 | 3.6× | +72% | Pictograms and tally charts；Data Display Vocabulary；Sorting Data into Categories | 统计（5 册） |
+| Ratio & Proportion（比与比例） | 15 / 11 | 1.4× | -36% | Area from scale drawings；Scale drawings and maps；Scale and similar shapes | 百分数、比和比例（2 册） |
+| Measurement（测量） | 61 / 44 | 1.4× | -35% | Days, Weeks, Months & Years；Measuring length and height (age 5+)；Choosing measurement units | 常见的量、周长、面积、体积与容积（6 册） |
 
 ## 3. 补录层：活动页里的知识点，与被它挡住的测量
 
@@ -134,8 +134,8 @@ Counting & Cardinality 判成「只有它有」是口径造成的：我们的数
 
 ## 4. 口径敏感项：四处会翻结论的选择
 
-1. **小数归 Fractions**（本表最大的一个选择）。Marble 把小数并进分数家族（decimal 命中 Fractions 14 条）。本表按它的切法算，Fractions 是 34 vs 59，判「我略细」。**若按教材口径让小数独立成一线，Fractions 立刻变成 19 vs 59，判「它细得多」——同一个领域，结论 180 度反转。**
-2. **运算与数量关系归 Mathematical Thinking**。教材这一列讲的是运算规则，Marble 把 order of operations、结合律交换律放进 Mathematical Thinking。若判它不属于这个 domain，Mathematical Thinking 会变成 48 vs 0——「只有它有」。
+1. **小数归 Fractions**（本表最大的一个选择）。Marble 把小数并进分数家族（decimal 命中 Fractions 14 条）。本表按它的切法算，Fractions 是 59 vs 34（它 / 我），判「我略细」。**若按教材口径让小数独立成一线，Fractions 立刻变成 59 vs 19，判「它细得多」——同一个领域，结论 180 度反转。**
+2. **运算与数量关系归 Mathematical Thinking（数学思维）**。教材这一列讲的是运算规则，Marble 把 order of operations、结合律交换律放进数学思维。若判它不属于这个 domain，数学思维会变成 48 vs 0——「只有它有」。
 3. **活动页补不补**。见第 3 节。补录前测量「缺 9」，补录后「更细 32」，同时整体换算率从 2.36 降到 2.12（分母多了 22 条），其余各行也跟着小幅移动。
 4. **补录的粒度**。本表按「一个板块一条」（22 条）。若按 Marble 的 micro-topic 拆，时间一块就能拆出二三十条，测量会一路「更细」到失真；反过来若只补到单元级（4 条），测量仍会显示「缺」。**22 条是照着课时目标定的。**
 
@@ -148,5 +148,5 @@ Counting & Cardinality 判成「只有它有」是口径造成的：我们的数
 
 1. ~~把活动页补成概念~~（已完成，22 条，见第 3 节）。剩「寻找宝藏」的路线描述没补，它属几何，不影响测量。
 2. 对齐年龄轴：Marble 的 ageRange 换成中国册次（6–7 岁 = 1上），做「同一册次两边各有多少条」的对照，看教得早还是晚。
-3. 只对第 1 节缺口最大的三个 domain（Mathematical Thinking、Data & Statistics、Algebra）做逐条抽样比对，20–30 对，标定换算率。
+3. 只对第 1 节缺口最大的三个 domain（数学思维、数据与统计、代数）做逐条抽样比对，20–30 对，标定换算率。
 

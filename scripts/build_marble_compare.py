@@ -28,6 +28,23 @@ CFG = os.path.join(ROOT, "data", "derived", "marble_map.json")
 CONCEPTS = os.path.join(ROOT, "data", "derived", "concepts.json")
 OUT = os.path.join(ROOT, "docs", "marble-compare.md")
 
+# Marble 的 12 个数学 domain 中文名。图与表里英文后面都跟这个——
+# 读的人不必先在脑子里翻译一层，才能对上教材里的「测量」「分数」「统计」。
+DOMAIN_CN = {
+    "Measurement": "测量",
+    "Fractions": "分数",
+    "Geometry": "几何",
+    "Multiplication & Division": "乘除",
+    "Mathematical Thinking": "数学思维",
+    "Number Representation & Place Value": "数的表示与位值",
+    "Data & Statistics": "数据与统计",
+    "Addition & Subtraction": "加减",
+    "Algebra": "代数",
+    "Ratio & Proportion": "比与比例",
+    "Counting & Cardinality": "数数与基数",
+    "Probability": "概率",
+}
+
 if not os.path.exists(MARBLE):
     raise SystemExit(
         "缺 Marble 数据。先跑：\n"
@@ -97,10 +114,15 @@ for d in sorted(set(list(mar) + list(our)), key=lambda k: -mar.get(k, 0)):
     else:
         verdict = "我细得多"
     gap = (m - o * RATE) if (o and m) else (m or -o)
-    rows.append({"domain": d, "mar": m, "our": o,
+    rows.append({"domain": d, "cn": DOMAIN_CN.get(d, ""), "mar": m, "our": o,
                  "orig": our_orig.get(d, 0), "sup": our_sup.get(d, 0),
                  "want": want, "gap": gap, "dev": dev,
                  "ratio": (m / o if o else None), "verdict": verdict})
+
+def dn(d):
+    """英文 domain 名 + 中文——表里第一次出现时不让人猜。"""
+    return "%s（%s）" % (d, DOMAIN_CN.get(d, "?"))
+
 
 # 该 domain 里中心度最高的 3 条，给例子
 def top3(d):
@@ -169,7 +191,7 @@ A("| Marble domain | Marble（小学段） | 进图 | 补录 | 合计 | 折算 |
 A("|---|---:|---:|---:|---:|---:|---:|---|")
 for r in rows:
     A("| %s | %d | %d | %d | %d | %.0f | %+.0f | %s |"
-      % (r["domain"], r["mar"], r["orig"], r["sup"], r["our"],
+      % (dn(r["domain"]), r["mar"], r["orig"], r["sup"], r["our"],
          r["want"], r["gap"], r["verdict"]))
 A("")
 A("按缺口排序（只看两边都有的）：")
@@ -180,7 +202,7 @@ for r in sorted(both, key=lambda r: -r["gap"]):
         continue
     tag = "我们缺" if r["gap"] > 0 else "我们细"
     A("- **%s %+.0f**（%d vs %d，%s）"
-      % (r["domain"], r["gap"], r["mar"], r["our"], tag))
+      % (dn(r["domain"]), r["gap"], r["mar"], r["our"], tag))
 A("")
 A("## 2. 三类清单")
 A("")
@@ -190,7 +212,7 @@ only_them = [r for r in rows if r["our"] == 0]
 if not only_them:
     A("（无——12 个 domain 在本项目都有对应主题）")
 for r in only_them:
-    A("- **%s** %d 条。例：%s" % (r["domain"], r["mar"], "、".join(top3(r["domain"]))))
+    A("- **%s** %d 条。例：%s" % (dn(r["domain"]), r["mar"], "、".join(top3(r["domain"]))))
 A("")
 A("Counting & Cardinality 判成「只有它有」是口径造成的：我们的数数、比多少写在"
   "「数的认识」的单元目标里（1上 20 以内、1下 100 以内），没有单列成一个主题；"
@@ -202,7 +224,7 @@ only_our = [r for r in rows if r["mar"] == 0]
 if not only_our:
     A("（无。但「只有我有」在领域层看不出来——教材特有的东西散在主题里，见 2.3 的反向项）")
 for r in only_our:
-    A("- **%s** %d 条" % (r["domain"], r["our"]))
+    A("- **%s** %d 条" % (dn(r["domain"]), r["our"]))
 A("")
 A("### 2.3 两边都有，但相对整体粒度偏离 ≥ 25%")
 A("")
@@ -215,7 +237,7 @@ for r in sorted(both, key=lambda r: -abs(r["dev"])):
         continue
     ts, books = our_books(r["domain"])
     A("| %s | %d / %d | %.1f× | %+.0f%% | %s | %s（%d 册） |"
-      % (r["domain"], r["mar"], r["our"], r["ratio"], r["dev"] * 100,
+      % (dn(r["domain"]), r["mar"], r["our"], r["ratio"], r["dev"] * 100,
          "；".join(top3(r["domain"])), "、".join(ts), len(books)))
 A("")
 A("## 3. 补录层：活动页里的知识点，与被它挡住的测量")
@@ -267,9 +289,9 @@ A("1. **小数归 Fractions**（本表最大的一个选择）。Marble 把小�
   "判「%s」。**若按教材口径让小数独立成一线，Fractions 立刻变成 %d vs 19，"
   "判「它细得多」——同一个领域，结论 180 度反转。**"
   % (_fr["mar"], _fr["our"], _fr["verdict"], _fr["mar"]))
-A("2. **运算与数量关系归 Mathematical Thinking**。教材这一列讲的是运算规则，"
-  "Marble 把 order of operations、结合律交换律放进 Mathematical Thinking。"
-  "若判它不属于这个 domain，Mathematical Thinking 会变成 48 vs 0——「只有它有」。")
+A("2. **运算与数量关系归 Mathematical Thinking（数学思维）**。教材这一列讲的是运算规则，"
+  "Marble 把 order of operations、结合律交换律放进数学思维。"
+  "若判它不属于这个 domain，数学思维会变成 48 vs 0——「只有它有」。")
 A("3. **活动页补不补**。见第 3 节。补录前测量「缺 9」，补录后「更细 %d」，"
   "同时整体换算率从 %.2f 降到 %.2f（分母多了 %d 条），其余各行也跟着小幅移动。"
   % (round(-_m["gap"]), len(mpri) / float(N_OUR_ORIG), RATE, N_OUR_SUP))
@@ -296,7 +318,7 @@ A("1. ~~把活动页补成概念~~（已完成，22 条，见第 3 节）。剩�
   "它属几何，不影响测量。")
 A("2. 对齐年龄轴：Marble 的 ageRange 换成中国册次（6–7 岁 = 1上），"
   "做「同一册次两边各有多少条」的对照，看教得早还是晚。")
-A("3. 只对第 1 节缺口最大的三个 domain（Mathematical Thinking、Data & Statistics、Algebra）"
+A("3. 只对第 1 节缺口最大的三个 domain（数学思维、数据与统计、代数）"
   "做逐条抽样比对，20–30 对，标定换算率。")
 A("")
 
@@ -304,7 +326,8 @@ A("")
 if __name__ == "__main__":
     open(OUT, "w", encoding="utf-8").write("\n".join(L) + "\n")
     print("写出 %s（%d 行）" % (OUT, len(L)))
-    print("Marble 小学段 %d | 本项目 %d | 换算率 %.2f" % (len(mpri), len(main), RATE))
+    print("Marble 小学段 %d | 本项目 %d（进图 %d + 补录 %d）| 换算率 %.2f"
+          % (len(mpri), N_OUR_ORIG + N_OUR_SUP, N_OUR_ORIG, N_OUR_SUP, RATE))
     for r in rows:
         print("  %-38s %3d / %3d  折算 %5.0f  缺口 %+5.0f  %s"
               % (r["domain"], r["mar"], r["our"], r["want"], r["gap"], r["verdict"]))

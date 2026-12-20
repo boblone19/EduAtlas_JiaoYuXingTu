@@ -1908,3 +1908,23 @@ D-085 的「三区并排」）
   改成先并集再减。Python 里这不是「优先级可疑」，是明确的错误，只是不会抛异常。
 - **该推翻的情形**：①补录如果哪天写回 `concepts.json`，`concepts_supplement.json` 必须删，
   否则双计；②若按 micro-topic 重切补录，RATE 与全部 12 行都要重算；③「寻找宝藏」补进来后几何那行要改。
+## D-116 Marble domain 加中文名，图与表不再要求读者先翻译
+
+- **问题**：对照图左列只有英文（`Number Representation & Place Value`、`Ratio & Proportion`），
+  读者要先在心里翻成「位值」「比与比例」才能对上教材里的「测量」「分数」「统计」。多一层翻译就多一层错读。
+- **做法**：`build_marble_compare.py` 顶部加 `DOMAIN_CN`（12 条），`dn()` 统一输出「英文（中文）」；
+  `rows` 每条带 `cn` 字段，`build_marble_html.py` 直接复用，不另写一份译名。
+  **一处定义，md 与 html 同时生效。**
+- **译名口径（与 D-114 正文已有叫法一致）**：Measurement 测量 / Fractions 分数 / Geometry 几何 /
+  Multiplication & Division 乘除 / Mathematical Thinking 数学思维 /
+  Number Representation & Place Value 数的表示与位值 / Data & Statistics 数据与统计 /
+  Addition & Subtraction 加减 / Algebra 代数 / Ratio & Proportion 比与比例 /
+  Counting & Cardinality 数数与基数 / Probability 概率。
+- **图上的排法**：左列改两行——英文（13.5 / 600）+ 中文（12.5 / 灰）。原来那行「它 61 · 我 44」删掉：
+  两个数字在条形末端已经各写了一遍，重复占位。补录条数并进中文行「测量（补录 22）」。
+  长名（NumberRep）英文折两行、中文落到第三行，行高 58 仍装得下。
+- **顺手修的两处口径不一致**：①脚本末尾打印「本项目 %d」用的是 `len(main)`（191），
+  但同一行又印 `RATE`（按 213 算）——已改为「213（进图 191 + 补录 22）」；
+  ②第 4 节、第 6 节里仍裸写 `Mathematical Thinking`，改成「数学思维」与中文并列。
+- **该推翻的情形**：若 Marble 发布 v2 改动 domain 名或增删 domain，`DOMAIN_CN` 要同步；
+  缺项会显示「?」，`dn()` 不静默返回英文——宁可难看，不可悄悄漏译。

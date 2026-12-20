@@ -48,6 +48,7 @@ M_LIGHT = "#b9cde5"
 M_DARK = "#1e63b0"
 INK = "#2e2a26"
 MUTED = "#7a7168"
+SUB = "#4a453d"
 LINE = "#ecdfca"
 
 svg = []
@@ -70,21 +71,22 @@ for i, r in enumerate(rows):
     y = TOP + i * ROW_H
     ml = r["mar"] * UNIT
     ol = r["our"] * UNIT
-    # 左标签（长名折两行，计数行跟着下移）
+    # 左标签：英文 domain 名 + 中文名（中文行带上补录条数），计数不用再写一遍——
+    # 两条的尾巴数字就在条末端
     nm = wrap_name(r["domain"])
+    sub = r["cn"] + ("（补录 %d）" % r["sup"] if r["sup"] else "")
     if len(nm) == 1:
         A('<text x="0" y="%d" font-size="13.5" font-weight="600" fill="%s">%s</text>'
-          % (y + 16, INK, esc(nm[0])))
-        cy = y + 35
+          % (y + 14, INK, esc(nm[0])))
+        A('<text x="0" y="%d" font-size="12.5" fill="%s">%s</text>'
+          % (y + 32, SUB, esc(sub)))
     else:
-        A('<text x="0" y="%d" font-size="13" font-weight="600" fill="%s">%s</text>'
-          % (y + 13, INK, esc(nm[0])))
-        A('<text x="0" y="%d" font-size="13" font-weight="600" fill="%s">%s</text>'
-          % (y + 29, INK, esc(nm[1])))
-        cy = y + 47
-    A('<text x="0" y="%d" font-size="11.5" fill="%s">它 %d　·　我 %d%s</text>'
-      % (cy, MUTED, r["mar"], r["our"],
-         "（含补录 %d）" % r["sup"] if r["sup"] else ""))
+        A('<text x="0" y="%d" font-size="12.5" font-weight="600" fill="%s">%s</text>'
+          % (y + 11, INK, esc(nm[0])))
+        A('<text x="0" y="%d" font-size="12.5" font-weight="600" fill="%s">%s</text>'
+          % (y + 26, INK, esc(nm[1])))
+        A('<text x="0" y="%d" font-size="12.5" fill="%s">%s</text>'
+          % (y + 43, SUB, esc(sub)))
     # 两条
     A('<rect x="%d" y="%d" width="%.1f" height="11" rx="3" fill="%s"/>'
       % (BAR_X, y + 8, max(ml, 2), M_LIGHT))
