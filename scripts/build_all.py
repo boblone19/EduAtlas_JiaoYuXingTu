@@ -48,6 +48,7 @@ STEPS = [
     ("页面·今天练", "scripts/build_today.py"),
     ("页面·门户书架", "scripts/build_shelf.py"),
     ("清单·库存", "scripts/build_manifest.py"),
+    ("清单·6岁前对照指南", "scripts/build_pre6_guide.py"),
 ]
 
 # 约 3 分钟，产出 data/pinyin_map.json 只给抽取层（extract_chinese.py）用，
