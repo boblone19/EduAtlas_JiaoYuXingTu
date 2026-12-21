@@ -16,7 +16,10 @@ OUT = os.path.join(ROOT, "data", "derived", "chains.json")
 LIMIT = 4          # 前 / 后各最多列几条，多了页面读不动
 
 data = json.load(open(SRC, encoding="utf-8"))
-cs = [c for c in data["concepts"] if c["subject"] == "math"]
+# 只做小学 12 册：chains.json 的 layer 是 LAYERS 的下标（一年级上=0…六年级下=11），
+# 七年级单元没有下标，硬塞会让 layer_of 抛 ValueError。初中链条等「初中要不要上图」定了再加。
+cs = [c for c in data["concepts"]
+      if c["subject"] == "math" and (c.get("grade") or 0) <= 6]
 
 units = {}
 for c in cs:

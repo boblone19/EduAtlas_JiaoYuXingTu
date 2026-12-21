@@ -440,15 +440,19 @@ def main() -> None:
     # ---------- 首页「三张图，横轴不同，纵轴相同」 ----------
     # 数字全现算：图上改了这里跟着变。三条 assert 只守最容易悄悄变的那几个。
     import collections as _col
-    _mu = _col.Counter(t for t in UNIT_THEME.values() if t != "综合实践")
+    # 只数小学 12 册：UNIT_THEME 里已登记七年级单元，但首页三句讲的是小学这张图。
+    _pb = {"math-g%da" % _g for _g in range(1, 7)} | {"math-g%db" % _g for _g in range(1, 7)}
+    _ut = {_u: _t for _u, _t in UNIT_THEME.items() if book_of(_u) in _pb}
+    _mu = _col.Counter(t for t in _ut.values() if t != "综合实践")
     _mb = _col.defaultdict(set)
-    for _u, _t in UNIT_THEME.items():
+    for _u, _t in _ut.items():
         if _t != "综合实践":
             _mb[_t].add(book_of(_u))
     _m_once = sum(1 for _t in _mb if len(_mb[_t]) == 1)
     _m_units = sum(_mu.values())
     _mper = _col.Counter((c["grade"], c["semester"]) for c in _c
                          if c["subject"] == "math" and c["type"] in ("concept", "skill")
+                         and (c["grade"] or 0) <= 6
                          and UNIT_THEME.get(c["unit_id"]) != "综合实践")
     _m_busy, _m_busy_n = _mper.most_common(1)[0]
     _m_thin_n = min(_mper.values())

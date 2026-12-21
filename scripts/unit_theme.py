@@ -45,6 +45,12 @@ UNIT_THEME = {
     "math-g6b-u1": "数的认识", "math-g6b-u2": "百分数", "math-g6b-u3": "百分数",
     "math-g6b-u4": "体积与容积", "math-g6b-u5": "比和比例", "math-g6b-u6": "比和比例",
     "math-g6b-u7": "综合实践",
+    # 七上（人教 2024 版）。主题沿用小学那套列名，不新开列：不开新列才不会把小学那张图重排。
+    # 第 6 章「几何图形初步」主体是立体图形认识＋展开图＋三视图，线与角在 6.2/6.3 只是载体，
+    # 归「立体图形」是粗分组，不表示它等于一年级的「认识球和圆柱」。
+    "math-g7a-u1": "数的认识", "math-g7a-u2": "运算与数量关系",
+    "math-g7a-u3": "式与方程", "math-g7a-u4": "式与方程", "math-g7a-u5": "式与方程",
+    "math-g7a-u6": "立体图形",
 }
 
 # 图上容易看错的几条，逐条写清口径。不写在图注里，是因为这些不是「怎么看图」，
@@ -114,6 +120,12 @@ def _first_seen():
     out = {}
     for uid, th in UNIT_THEME.items():
         if th == "综合实践":          # 活动页不进主题列（build_map 也把它剔出去了）
+            continue
+        # 七年级单元（math-g7a-u*）不在 LAYERS 的 12 册里，layer_of 会 ValueError。
+        # 它们用的主题（数的认识/式与方程…）在小学早就出现过，跳过不影响列顺序；
+        # 真要新开一列，必须先决定「初中要不要上图」，而不是在这里偷偷插一个下标。
+        if book_of(uid) not in ("math-g%da" % g for g in range(1, 7)) and \
+                book_of(uid) not in ("math-g%db" % g for g in range(1, 7)):
             continue
         key = (layer_of(book_of(uid)), int(uid.rsplit("-u", 1)[1]))
         if th not in out or key < out[th]:

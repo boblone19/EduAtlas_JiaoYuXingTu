@@ -57,7 +57,11 @@ def theme_of(c):
 
 
 data = json.load(open(SRC, encoding="utf-8"))
-cs = [c for c in data["concepts"] if c["grade"] and c["semester"] in ("a", "b")]
+# 星系图/网格图仍按小学 12 册（一年级上–六年级下）渲染：LAYERS/LIDX/主题列都只登记了这 12 册，
+# 七年级概念已进 concepts.json（264 条里的 39 条），要上图必须先重排星环（册次=起始年龄 6–15）与主题列。
+# 这里显式过滤，不做静默截断：过滤掉的是「还上图不了」的部分，不是「不存在」的部分。
+cs = [c for c in data["concepts"]
+      if c["grade"] and c["grade"] <= 6 and c["semester"] in ("a", "b")]
 
 NAME2THEME = {}
 for c in cs:

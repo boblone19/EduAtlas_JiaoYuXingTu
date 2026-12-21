@@ -20,10 +20,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根�
 OUT_JSON = os.path.join(ROOT, "data", "derived", "concepts.json")
 OUT_CSV = os.path.join(ROOT, "data", "derived", "concepts.csv")
 
-AGE = {1: (6, 7), 2: (7, 8), 3: (8, 9), 4: (9, 10), 5: (10, 11), 6: (11, 12)}
+# 初中三册按同一「入学 6 周岁、每年级一岁」的口径往外推：12–13 / 13–14 / 14–15。
+# 不加这一段，七年级概念的 age_start/age_end 会是 None，桥里 mid_unbridged（age_end≥12）就对不上。
+AGE = {1: (6, 7), 2: (7, 8), 3: (8, 9), 4: (9, 10), 5: (10, 11), 6: (11, 12),
+       7: (12, 13), 8: (13, 14), 9: (14, 15)}
 PAGE_PATS = (r"[（(]\s*p\.?\s*(\d+)", r"p\.?\s*(\d+)", r"第\s*(\d+)\s*页", r"P(\d+)")
 SEM_CN = {"a": "上", "b": "下"}
-GR_CN = "一二三四五六"          # 册次写法统一成「三年级上」，不用「3上」
+GR_CN = "一二三四五六七八九"          # 册次写法统一成「三年级上」，不用「3上」
 
 
 def lab(g, sem):

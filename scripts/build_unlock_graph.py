@@ -21,11 +21,23 @@ RANK = {"hard": 2, "soft": 1}
 cov = json.load(open(COV, encoding="utf-8"))
 deps = json.load(open(DEP, encoding="utf-8"))["dependencies"]
 
+# ours 里可能指到七年级概念（七上已入库）。这张关系图只服务小学 12 册星系，
+# 优先保留小学概念；一条 Marble 条目若只由七年级概念支撑，就先不进图，等初中上图再接。
+_PRIMARY = set()
+for _p in (os.path.join(ROOT, "data", "derived", "concepts.json"),
+           os.path.join(ROOT, "data", "derived", "concepts_supplement.json")):
+    if os.path.exists(_p):
+        for _c in json.load(open(_p, encoding="utf-8"))["concepts"]:
+            if (_c.get("grade") or 0) <= 6:
+                _PRIMARY.add(_c["id"])
+
 m2o = {}
 for d in cov["domains"]:
     for x in d["items"]:
         if x["state"] == "has" and x["ours"]:
-            m2o[x["id"]] = list(x["ours"])
+            keep = [o for o in x["ours"] if o in _PRIMARY]
+            if keep:
+                m2o[x["id"]] = keep
 
 # ---- 迁边 ----
 # dup = 这一条边是那条 Marble 边展开出来的第几条（1 = 一对一，2 以上 = 1:N 摊开）。
@@ -87,8 +99,12 @@ def tarjan(g):
 
 
 # 册次序：用来判断一条边是不是"教材往回过"（低册次依赖高册次 = 迁移产物，不是真先修）
-cs = json.load(open(os.path.join(ROOT, "data", "derived", "concepts.json"), encoding="utf-8"))["concepts"]
-sup = json.load(open(os.path.join(ROOT, "data", "derived", "concepts_supplement.json"), encoding="utf-8"))["concepts"]
+# 只用小学 12 册：这张关系图是星系图上「先会 / 解锁」那几种线的数据源，星系仍是 12 册布局，
+# 混进七年级节点会让 edges 里出现画不出来的端点（实测多 10 个 g7 节点、diff 上千行）。
+cs = [c for c in json.load(open(os.path.join(ROOT, "data", "derived", "concepts.json"), encoding="utf-8"))["concepts"]
+      if (c.get("grade") or 0) <= 6]
+sup = [c for c in json.load(open(os.path.join(ROOT, "data", "derived", "concepts_supplement.json"), encoding="utf-8"))["concepts"]
+       if (c.get("grade") or 0) <= 6]
 ORDER = {}
 for c in cs + sup:
     if c.get("subject") == "math":

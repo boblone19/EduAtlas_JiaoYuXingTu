@@ -58,6 +58,14 @@ if _extra:
     raise SystemExit("有主题没进 THEME_ORDER：%s" % _extra)
 theme_order = sorted(by_theme.keys(), key=lambda t: _ti[t])
 
+PRIMARY_MAX_GRADE = 6
+by_theme = {t: [c for c in v if (c.get("grade") or 0) <= PRIMARY_MAX_GRADE]
+            for t, v in by_theme.items()}
+by_theme = {t: v for t, v in by_theme.items() if v}
+# 星系图/网格图仍按小学 12 册（一年级上–六年级下）渲染：LAYERS/LIDX/主题列都只登记了这 12 册，
+# 七年级概念已进 concepts.json（264 条里的 39 条），要上图必须先重排星环（册次=起始年龄 6–15）与主题列。
+# 这里显式过滤，不做静默截断：过滤掉的是「还上图不了」的部分，不是「不存在」的部分。
+
 points = []
 themes = []
 x = PAD_LEFT
@@ -132,9 +140,13 @@ html = html.replace("{{NOTES}}", notes)
 # 逐列图注回答「这一列装了什么」，这一块回答「整张图的形状是怎么来的」。
 # 每条都由 UNIT_THEME 算出来，key 关系用 assert 守住：数据一变脚本就报错，
 # 不让图上的话和数脱节（和语文那张图下方那几条读数是同一套做法）。
-_th_units = collections.Counter(t for t in UNIT_THEME.values() if t != "综合实践")
+# 这里的读数只统计小学 12 册：UNIT_THEME 已经登记了七年级单元（主题列沿用小学名），
+# 但网格图还没扩册，若把七年级算进来，「立体图形只有一年级教过一次」这类读数字都会失真。
+_PRIMARY_BOOKS = {"math-g%da" % g for g in range(1, 7)} | {"math-g%db" % g for g in range(1, 7)}
+_unit_theme_primary = {u: t for u, t in UNIT_THEME.items() if book_of(u) in _PRIMARY_BOOKS}
+_th_units = collections.Counter(t for t in _unit_theme_primary.values() if t != "综合实践")
 _th_books = collections.defaultdict(set)
-for _u, _t in UNIT_THEME.items():
+for _u, _t in _unit_theme_primary.items():
     if _t != "综合实践":
         _th_books[_t].add(book_of(_u))
 _once = sorted((t for t in _th_books if len(_th_books[t]) == 1),
