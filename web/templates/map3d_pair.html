@@ -152,8 +152,10 @@ function sprite(size, r,g2,b, core){
   const x = c.getContext("2d"), m = size/2;
   const gd = x.createRadialGradient(m,m,0,m,m,m);
   gd.addColorStop(0,   `rgba(255,255,255,${core})`);
-  gd.addColorStop(0.16,`rgba(${r},${g2},${b},${0.86*core})`);
-  gd.addColorStop(0.44,`rgba(${r},${g2},${b},${0.20*core})`);
+  // D-202：芯从 0.16 收到 0.10、光晕从 0.44 收到 0.30，同样的贴图读起来更"点"一点。
+  // 原来 0.16 的白芯铺得太开，小尺寸下整颗星就是一团糊白
+  gd.addColorStop(0.10,`rgba(${r},${g2},${b},${0.88*core})`);
+  gd.addColorStop(0.30,`rgba(${r},${g2},${b},${0.24*core})`);
   gd.addColorStop(1,   `rgba(${r},${g2},${b},0)`);
   x.fillStyle = gd; x.beginPath(); x.arc(m,m,m,0,6.2832); x.fill();
   return c;
@@ -161,9 +163,13 @@ function sprite(size, r,g2,b, core){
 const SPR = G.map(g=>{
   // core 是星点中心那团白；两盘的星点密度不同，白芯要分开给（见 build_pair 的 coreK）
   const core = g.coreK == null ? 0.95 : g.coreK;
-  g.sp = g.palette.map(pc=>sprite(48, pc.rgb[0], pc.rgb[1], pc.rgb[2], core));
+  // D-202：精灵贴图 48 → 160。飞进星团后星点要放大到 24–60 CSS px（DPR2 就是 120 设备像素），
+  // 48 的贴图拉到两倍以上必然糊，这是"实体模糊"的主因，不是抗锯齿的问题。
+  // 一张 160² 的 RGBA 才 100KB，每盘最多 4 张，代价可以忽略。
+  g.sp = g.palette.map(pc=>sprite(160, pc.rgb[0], pc.rgb[1], pc.rgb[2], core));
   g.fog = g.palette.map(pc=>{
-    const size = 192, c = document.createElement("canvas"); c.width=c.height=size;
+    // 团雾同理：192 的贴图在飞进去时会被画到 400+ 设备像素，改 384
+    const size = 384, c = document.createElement("canvas"); c.width=c.height=size;
     const x = c.getContext("2d"), m = size/2;
     const gd = x.createRadialGradient(m,m,0,m,m,m);
     gd.addColorStop(0,   `rgba(${pc.rgb[0]},${pc.rgb[1]},${pc.rgb[2]},0.24)`);
@@ -551,6 +557,14 @@ function drawStars(g){
     if(pinCell>=0 && p.c!==pinCell) dim *= 0.5;
     c.globalAlpha = (p.k===0 ? 1 : 0.9) * dim;
     c.drawImage(g.sp[p.w], q.x-sz, q.y-sz, sz*2, sz*2);
+    // D-202：贴图的光晕再怎么高清，缩小之后都是一团雾。补一颗实心核：
+    // 直径取整到设备像素（0.8–2.2px），这样星在缩略尺度上也是个"点"，不是"糊"
+    if(sz > 1.1){
+      const r0 = Math.min(2.2, Math.max(0.8, sz*0.13));
+      c.globalAlpha = Math.min(1, 0.92*dim);
+      c.fillStyle = "rgba(255,255,255,1)";
+      c.beginPath(); c.arc(q.x, q.y, r0, 0, 6.2832); c.fill();
+    }
     // 孤星：金实环 = 教材编了但 Marble 没有；青虚环 = Marble 有但我们没编；
     // 绿细环 = 学前有（教材不编、中国学前指南有目标，不算缺口）
     // 默认只给"耳语级"的环，鼠标压上去金环才亮；211 个青环全亮会把云变成点阵
