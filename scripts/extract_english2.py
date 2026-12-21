@@ -11,11 +11,12 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "raw_material" / "english"
+RAW = ROOT / "raw_material" / "elementary-school" / "english"
 OUT = ROOT / "data" / "derived" / "en"
 
-BOOKS = [("义务教育教科书·英语_五年级下册.pdf", "en-g5b", "五年级下册"),
-         ("义务教育教科书·英语_六年级下册.pdf", "en-g6b", "六年级下册")]
+# 出版社前缀（人教版_ / 湘少版_ …）不写死，第二列是目录里的册次
+BOOKS = [("五年级下册", "en-g5b", "五年级下册"),
+         ("六年级下册", "en-g6b", "六年级下册")]
 
 OFFSET = 7          # 印刷页 = PDF 页 − 7
 CJK = re.compile(r"[\u4e00-\u9fff]")
@@ -139,7 +140,11 @@ def contents(doc):
 
 
 def extract(fn: str, book_id: str, name: str):
-    doc = pymupdf.open(RAW / fn)
+    # 与 extract_english.py 一致：现行派生数据基于湘少版（89 页那套）
+    cands = sorted(RAW.glob(f"湘少版_*英语_{fn}.pdf")) or sorted(RAW.glob(f"*英语_{fn}.pdf"))
+    if not cands:
+        raise SystemExit(f"找不到 湘少版_*英语_{fn}.pdf（看 raw_material/elementary-school/english）")
+    doc = pymupdf.open(cands[0])
     us = contents(doc)
     if not us:
         raise SystemExit(f"{book_id}: Contents 解析不出单元")

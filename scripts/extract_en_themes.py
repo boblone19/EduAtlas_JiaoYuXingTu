@@ -26,7 +26,7 @@ import pymupdf as fitz
 
 ROOT = Path(__file__).resolve().parents[1]
 EN = ROOT / "data" / "derived" / "en"
-PDF_DIR = ROOT / "raw_material" / "english"
+PDF_DIR = ROOT / "raw_material" / "elementary-school" / "english"
 
 CN = {"3": "三", "4": "四", "5": "五", "6": "六"}
 SEM = {"a": "上", "b": "下"}
@@ -144,10 +144,12 @@ def parse_contents(doc, names: dict[int, str]) -> dict[str, str]:
 def pdf_of(book_id: str) -> Path:
     tag = book_id.replace("en-g", "")
     key = "%s年级%s册" % (CN[tag[0]], SEM[tag[1]])
-    cands = [p for p in PDF_DIR.glob("*.pdf") if key in p.name]
+    # 同册次有人教社与湘少版两本，派生数据按湘少版建（与 extract_english.py 一致）
+    cands = [p for p in PDF_DIR.glob(f"湘少版_*{key}.pdf")] or \
+            [p for p in PDF_DIR.glob("*.pdf") if key in p.name]
     if not cands:
         raise SystemExit("%s: 找不到 %s 的 PDF" % (book_id, key))
-    return cands[0]
+    return sorted(cands)[0]
 
 
 def main() -> None:

@@ -15,6 +15,7 @@
 
 产出：data/derived/process_layer.json、docs/process-layer.md、output/web/process.html
 """
+import glob
 import json
 import os
 import re
@@ -22,8 +23,8 @@ import sys
 
 import pymupdf
 
-ROOT = r"D:\Bob\Documents\Github\elementary-school"
-RAW = os.path.join(ROOT, "raw_material", "math")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW = os.path.join(ROOT, "raw_material", "elementary-school", "mathematics")
 BOOKS = [
     ("一年级上册", 1, "a"), ("一年级下册", 1, "b"),
     ("二年级上册", 2, "a"), ("二年级下册", 2, "b"),
@@ -72,8 +73,11 @@ def scan():
     pages = {}
     texts = {}
     for name, g, s in BOOKS:
-        p = os.path.join(RAW, "义务教育教科书·数学_%s.pdf" % name)
-        d = pymupdf.open(p)
+        cands = sorted(glob.glob(os.path.join(RAW, "*数学_%s.pdf" % name)),
+                       key=lambda p: (not os.path.basename(p).startswith("人教版"), p))
+        if not cands:
+            raise SystemExit("找不到 *数学_%s.pdf（看 raw_material/elementary-school/mathematics）" % name)
+        d = pymupdf.open(cands[0])
         texts[name] = [d[i].get_text().replace("\n", "") for i in range(d.page_count)]
         pages[name] = d.page_count
     return texts, pages

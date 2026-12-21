@@ -24,19 +24,34 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "raw_material" / "english"
+RAW = ROOT / "raw_material" / "elementary-school" / "english"
 DERIVED = ROOT / "data" / "derived" / "en"
 
-# 册次 → (文件名, 印刷页偏移)。偏移 = PDF 页号 − 印刷页号
+# 册次 → (年级册次, 印刷页偏移)。偏移 = PDF 页号 − 印刷页号
+# 文件名带出版社前缀（人教版_ / 湘少版_ …），运行时按 "*英语_<册次>.pdf" 取，不写死前缀
 # 五下 / 六下 版式不同（没有单元目标页、没有书末 Vocabulary），暂不支持，见 D-051。
 BOOKS = {
-    "en-g3a": ("义务教育教科书·英语_三年级上册.pdf", 7),
-    "en-g3b": ("义务教育教科书·英语_三年级下册.pdf", 7),
-    "en-g4a": ("义务教育教科书·英语_四年级上册.pdf", 7),
-    "en-g4b": ("义务教育教科书·英语_四年级下册.pdf", 7),
-    "en-g5a": ("义务教育教科书·英语_五年级上册.pdf", 7),
-    "en-g6a": ("义务教育教科书·英语_六年级上册.pdf", 7),
+    "en-g3a": ("三年级上册", 7),
+    "en-g3b": ("三年级下册", 7),
+    "en-g4a": ("四年级上册", 7),
+    "en-g4b": ("四年级下册", 7),
+    "en-g5a": ("五年级上册", 7),
+    "en-g6a": ("六年级上册", 7),
 }
+
+
+# 现行派生数据（data/derived/en）是按湘少版建的：8 册各 89 页，Unit 1 Hello! 那套。
+# 人教社 2024 修订版（102 页、Unit 1 Greetings）同期在库里但未抽取；改这个值会推翻现有派生数据。
+PUBLISHER = "湘少版"
+
+
+def open_book(volume: str) -> Path:
+    """按册次定位 PDF。出版社由 PUBLISHER 决定，不写死整条文件名。"""
+    cands = sorted(RAW.glob(f"{PUBLISHER}_*英语_{volume}.pdf")) or \
+        sorted(RAW.glob(f"*英语_{volume}.pdf"))
+    if not cands:
+        raise SystemExit(f"找不到 {PUBLISHER}_*英语_{volume}.pdf（看 raw_material/elementary-school/english）")
+    return cands[0]
 
 # 栏目名（版式里是独立一行的小标题，不是课文）
 SECTION_WORDS = [
@@ -273,8 +288,8 @@ def read_vocab(doc) -> dict[int, list[dict]]:
 
 
 def main() -> None:
-    for book, (fname, offset) in BOOKS.items():
-        doc = pymupdf.open(RAW / fname)
+    for book, (volume, offset) in BOOKS.items():
+        doc = pymupdf.open(open_book(volume))
         contents = read_contents(doc)
         starts = unit_pages(doc)
         units = split_units(doc, starts, offset, contents)
@@ -307,7 +322,7 @@ def main() -> None:
         (out_dir / "meta.json").write_text(
             json.dumps({
                 "book_id": book, "subject": "english",
-                "title": fname.replace(".pdf", "").replace("_", " "),
+                "title": f"义务教育教科书·英语 {volume}",
                 "pdf_pages": doc.page_count, "printed_offset": offset,
                 "units": len(units),
                 "sentences": sum(m["n_sentences"] for m in manifest),

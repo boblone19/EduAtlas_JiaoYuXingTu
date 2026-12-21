@@ -26,7 +26,7 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
-PDF_DIR = ROOT / "raw_material" / "chinese"
+PDF_DIR = ROOT / "raw_material" / "elementary-school" / "chinese"
 OUT = ROOT / "data" / "derived" / "chn"
 
 BOOKS = {
@@ -57,7 +57,8 @@ def page_of(page) -> int | None:
 
 
 def parse_book(book: str) -> dict:
-    pdf = PDF_DIR / f"义务教育教科书·语文_{BOOKS[book]}.pdf"
+    # 文件名带出版社前缀（人教版_ / 湘教版_ …），用 glob 取，别写死前缀
+    pdf = next(iter(sorted(PDF_DIR.glob(f"*语文_{BOOKS[book]}.pdf"))))
     doc = pymupdf.open(pdf)
     units: dict[str, dict] = {}
     try:

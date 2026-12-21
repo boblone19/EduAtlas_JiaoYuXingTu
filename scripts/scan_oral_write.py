@@ -19,7 +19,7 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "raw_material" / "chinese"
+RAW = ROOT / "raw_material" / "elementary-school" / "chinese"
 DER = ROOT / "data" / "derived" / "chn"
 
 # (PDF 页，栏目，标题，教材原文要点)
