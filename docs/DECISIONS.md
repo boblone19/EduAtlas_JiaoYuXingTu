@@ -3203,3 +3203,13 @@ Marble 侧 age_end ≥12 的另立 `mid_unbridged`（87 条），不算结构差
 
 本次回填 13 条 `has` + 2 条 `form`：`mid_unbridged` 80→67，课标 `both` 102→152、`kb_only` 75→34，`need` 仍为 1。课标 both 一次跳 50 条是因为第四学段首次有了足量概念可配，不是阈值放宽——`kb_unmatched` 也从 43 降到 34，两边同时收敛才算真覆盖。
 
+## D-177 八上不含勾股与一次函数，缺口不许「跨册猜补」
+
+2024 版人教八上是第 13–18 章：三角形、全等三角形、轴对称、整式的乘法、因式分解、分式。勾股定理与一次函数整体在八下。
+
+因此 `Applying Pythagoras' theorem`、`Linear Function Graphs`、`Plotting Linear Graphs`、`Real-Life & Distance-Time Graphs`、`Quadratic Graphs` 这 5 条在八上**一条都不能判 has**，即便章节名看起来「像」。判读规则补一条：**只有在对应册的目录里找到能指向具体例题或概念 id 的落点，才允许判 has；找不到落点就留 none，并在 note 里写「等某册」**。跨册猜补是最容易造假的环节。
+
+本册回填 6 条 has（含把七上误判 form 的 `Ruler and compass constructions` 结案），`mid_unbridged` 67→61。
+
+`kb_only` 反向从 34 升到 40 不算退步：新概念里有 6 条配上了教材但没有强匹配的课标条目。看这条线以 `kb_unmatched`（34→22）为准。
+
