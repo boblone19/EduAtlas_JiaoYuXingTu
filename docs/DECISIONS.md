@@ -3229,3 +3229,19 @@ Marble 侧 age_end ≥12 的另立 `mid_unbridged`（87 条），不算结构差
 
 本册回填 13 条 has + 1 条 form，`mid_unbridged` 61→48，课标 `kb_unmatched` 22→18。
 
+## D-180 一条条目跨四册才结案：Coordinate Transformations
+
+`Coordinate Transformations`（11–14 岁）的判定链：七下判 form（只有平移，缺轴对称与旋转）→ 八上改 note 仍 form（补了轴对称，缺旋转）→ 九上 28.1 旋转、28.2 关于原点对称到位，升 has。前后跨四册。
+
+这条链能走通，靠的是每次判 form 都把「缺的是哪一册的哪一块」写进 note。**如果只写「教材未覆盖」，第三次翻案时就无法确认旋转补没补。** 因此规定：判 form 必须写清缺口的册次与章名，写不出就不许判 form（只能判 none 并写「等某册」）。
+
+同册的反例：`Rotational symmetry`（8–12）名字里有 rotation，但九上 28.2 讲的是中心对称图形（180°），28.1 正文没有「旋转对称」一词，故压住判 form。**名字相似不等于内容覆盖。**
+
+本册回填 3 条 has + 1 条 form，`mid_unbridged` 48→45。
+
+## D-181 概率初步在九下，九上不能替它结案
+
+人教 2024 版九上是第 25–30 章：一元二次方程、二次函数、反比例函数、旋转、圆、直线与圆的位置关系。概率初步在九下。
+
+故 9 条概率条目（Simple Probability、Complementary events、Tree diagrams、Sets & Venn 等）在九上一条都不能判 has，与 D-177「八上不含勾股与一次函数」同理。`need` 仍为 1。
+
