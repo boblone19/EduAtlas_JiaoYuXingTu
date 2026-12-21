@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星系群 · 人教版 × Marble</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#04060c;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;color:#e6eefc}
+  #cv{position:fixed;inset:0;display:block;cursor:grab;touch-action:none}
+  #cv.drag{cursor:grabbing}
+  #cv.enter{cursor:pointer}
+  .hud{position:fixed;z-index:5;pointer-events:none}
+  #top{left:22px;top:18px}
+  #title{font-size:15px;letter-spacing:.18em;color:#9fb6e8;font-weight:600}
+  #sub{margin-top:5px;font-size:11px;letter-spacing:.05em;color:#4f6280}
+  #chips{right:20px;top:18px;display:flex;gap:8px;pointer-events:auto}
+  .chip{font-size:12.5px;padding:6px 12px;border-radius:20px;cursor:pointer;
+    border:1px solid rgba(140,170,230,.22);background:rgba(11,17,30,.72);
+    color:#94a8c4;backdrop-filter:blur(8px);transition:.18s;user-select:none;white-space:nowrap}
+  .chip:hover{border-color:rgba(160,200,255,.5);color:#dfe9ff}
+  .chip.on{background:rgba(28,50,92,.9);border-color:rgba(120,180,255,.55);color:#dcebff}
+  #hint{left:50%;bottom:14px;transform:translateX(-50%);font-size:11.5px;color:#42546e;
+    letter-spacing:.05em;text-align:center;line-height:1.7}
+  #legend{position:fixed;left:50%;bottom:46px;transform:translateX(-50%);z-index:6;
+    display:flex;gap:18px;align-items:center;font-size:11.5px;color:#7f93ae;
+    background:rgba(8,13,22,.72);border:1px solid rgba(110,150,210,.18);
+    border-radius:999px;padding:7px 16px;backdrop-filter:blur(8px);pointer-events:none}
+  #legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  #legend .ring{width:8px;height:8px;border-radius:50%;background:none;border:1px solid #ffc478}
+  #legend .dash{width:8px;height:8px;border-radius:50%;background:none;border:1px dashed #7fd8e8}
+  #tip{position:fixed;z-index:20;max-width:320px;padding:9px 12px;border-radius:9px;
+    background:rgba(7,12,20,.94);border:1px solid rgba(110,160,220,.26);
+    font-size:12.5px;line-height:1.6;color:#dce8f6;pointer-events:none;display:none;
+    box-shadow:0 8px 30px rgba(0,0,0,.6);backdrop-filter:blur(10px)}
+  #tip .t{color:#7387a4;font-size:11px;margin-top:3px}
+  #zoomctl{position:fixed;right:20px;bottom:20px;z-index:6;display:flex;flex-direction:column;gap:6px}
+  #zoomctl button{width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:15px;
+    background:rgba(11,17,30,.8);border:1px solid rgba(140,170,230,.22);color:#94a8c4}
+  #zoomctl button:hover{color:#dfe9ff;border-color:rgba(160,200,255,.5)}
+  #backnav{position:fixed;left:20px;bottom:18px;z-index:6;display:flex;
+    border:1px solid rgba(140,170,230,.22);border-radius:999px;overflow:hidden;
+    background:rgba(9,14,26,.72);backdrop-filter:blur(8px);font-size:12px}
+  #backnav a{padding:6px 13px;color:#8fa4c8;text-decoration:none;transition:.15s;white-space:nowrap}
+  #backnav a + a{border-left:1px solid rgba(140,170,230,.16)}
+  #backnav a:hover{color:#dfe9ff;background:rgba(40,70,130,.45)}
+  @media (max-width:760px){
+    #top{left:12px;top:12px}#title{font-size:12.5px}#sub{display:none}
+    #chips{right:10px;top:52px;gap:5px}
+    .chip{padding:5px 9px;font-size:11px}
+    #legend{font-size:10px;gap:9px;padding:6px 10px;bottom:58px;width:calc(100% - 20px);
+      justify-content:center;flex-wrap:wrap;border-radius:14px}
+    #hint{display:none}
+    #zoomctl{right:10px;bottom:104px}
+    #backnav{left:10px;bottom:12px;font-size:11.5px}
+    #backnav a{padding:5px 10px}
+    #backnav a + a{display:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud" id="top">
+  <div id="title">星系群 · 人教版 × Marble</div>
+  <div id="sub">两个星系 · 两套时间轴 · 点一朵盘进入它的细节</div>
+</div>
+<div class="hud" id="chips"></div>
+<div id="legend"></div>
+<div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材编了但 Marble 没有，青虚环＝Marble 有但我们没编</div>
+<div id="tip"></div>
+<div id="zoomctl"><button id="zin">＋</button><button id="zout">－</button><button id="zrst">⌂</button></div>
+<nav id="backnav"><a href="map3d.html">人教版星系</a><a href="map3d-marble.html">Marble 星系</a><a href="index.html">全部科目</a></nav>
+<script>
+const DATA = /*__DATA__*/null;
+const G = DATA.gal, META = DATA.meta;
+
+const Q = new URLSearchParams(location.search);
+const DEP = 7, OUTER = 596;
+let yaw = Q.has("yaw") ? +Q.get("yaw") : 0.30;
+let pitch = Q.has("pitch") ? +Q.get("pitch") : -0.62;
+let zoom = Q.has("zoom") ? +Q.get("zoom") : 1;
+let panX = 0, panY = 0;
+const D = 3400;                       // 两朵盘并列，相机要退得更远
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let W=0,H=0,DPR=1,cx0=0,cy0=0;
+
+/* 每朵盘的环距：12 圈与 11 圈都撑到同一个外径 */
+G.forEach(g=>{ g.n = g.ruler.length; g.dr = (OUTER - 96)/(g.n - 1); g.px = 0; g.py = 0; });
+
+/* 点的世界坐标 = 星团中心 + 相对偏移（盘内局部坐标，两盘共用一套投影） */
+G.forEach(g=>{
+  g.cells.forEach(c=>{ c.wx = c.x; });
+  g.pts.forEach(p=>{
+    const c = g.cells[p.c];
+    p.wx = c.x + p.ox;
+    p.wy = c.y + p.oy;
+    p.wz = c.z + p.oz;
+  });
+});
+
+/* ============ 精灵 ============ */
+function sprite(size, r,g2,b, core){
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const x = c.getContext("2d"), m = size/2;
+  const gd = x.createRadialGradient(m,m,0,m,m,m);
+  gd.addColorStop(0,   `rgba(255,255,255,${core})`);
+  gd.addColorStop(0.16,`rgba(${r},${g2},${b},${0.86*core})`);
+  gd.addColorStop(0.44,`rgba(${r},${g2},${b},${0.20*core})`);
+  gd.addColorStop(1,   `rgba(${r},${g2},${b},0)`);
+  x.fillStyle = gd; x.beginPath(); x.arc(m,m,m,0,6.2832); x.fill();
+  return c;
+}
+const SPR = G.map(g=>{
+  g.sp = g.palette.map(pc=>sprite(48, pc.rgb[0], pc.rgb[1], pc.rgb[2], 0.95));
+  g.fog = g.palette.map(pc=>{
+    const size = 192, c = document.createElement("canvas"); c.width=c.height=size;
+    const x = c.getContext("2d"), m = size/2;
+    const gd = x.createRadialGradient(m,m,0,m,m,m);
+    gd.addColorStop(0,   `rgba(${pc.rgb[0]},${pc.rgb[1]},${pc.rgb[2]},0.24)`);
+    gd.addColorStop(0.34,`rgba(${pc.rgb[0]},${pc.rgb[1]},${pc.rgb[2]},0.10)`);
+    gd.addColorStop(0.66,`rgba(${pc.rgb[0]},${pc.rgb[1]},${pc.rgb[2]},0.032)`);
+    gd.addColorStop(1,   `rgba(${pc.rgb[0]},${pc.rgb[1]},${pc.rgb[2]},0)`);
+    x.fillStyle = gd; x.beginPath(); x.arc(m,m,m,0,6.2832); x.fill();
+    return c;
+  });
+  return g;
+});
+
+/* ============ 状态 ============ */
+let spin = false;          // 默认不转：这张图是用来对读两套标尺的
+let hoverPt = null, hoverG = -1;
+let camZ = 1, camZT = 1, panXT = 0, panYT = 0;
+
+let sc = 1;
+/* 两朵盘用同一套相机、同一套投影，横向错开在"屏幕像素"上加，不参与旋转 —— 
+   否则旋转会把一朵推近、一朵推远，两盘一大一小、一高一低，两把标尺就没法对读了 */
+function proj(x,y,z,ox,oy){
+  const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  const X = x*cy - z*sy;
+  let Z = x*sy + z*cy;
+  const Y = y*cp - Z*sp;
+  Z = y*sp + Z*cp;
+  const dep = Z + D;
+  const s = sc*camZ*(D/dep);
+  return {x: cx0 + X*s + panX + (ox||0)*camZ, y: cy0 + Y*s + panY + (oy||0)*camZ, s, dep};
+}
+
+function resize(){
+  DPR = Math.min(devicePixelRatio||1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR; cv.style.width = W+"px"; cv.style.height = H+"px";
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  cx0 = W/2; cy0 = H*(W<760? 0.5 : 0.475) + (W<760? 10 : 16);
+  fit();
+}
+function fit(){
+  // 单盘的包围盒（含透视），投影是手写的，必须逐点带 dep
+  const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  let mx=0.001, my=0.001;
+  for(let i=0;i<96;i++){
+    for(const yy of [-30, 30]){
+      const a = i/96*6.2832;
+      const x = Math.cos(a)*OUTER, y = yy, z = Math.sin(a)*OUTER;
+      const X = x*cy - z*sy; let Z = x*sy + z*cy;
+      const Y = y*cp - Z*sp; Z = y*sp + Z*cp;
+      const dep = Math.max(Z + D, 300);
+      mx = Math.max(mx, Math.abs(X)*D/dep);
+      my = Math.max(my, Math.abs(Y)*D/dep);
+    }
+  }
+  const padX = W<760 ? 14 : 58;
+  const stack = W < 760;                      // 竖屏：两朵盘上下叠，并排只剩 90px 就没法看了
+  g_stack = stack;
+  const slot = (W - padX*2)/4;                // 横排：每朵盘可用的屏幕半径
+  const padT = stack ? 58 : 0, padB = stack ? 126 : 0;
+  const slotV = (H - padT - padB)/4;
+  sc = stack ? Math.min((W - padX*2 - 26)/2/mx, slotV*0.94/my)
+             : Math.min(slot*0.96/mx, (H - 150)/2/my);
+  const halfH = sc*mx, halfV = sc*my;
+  if(stack){
+    const gap = Math.min(halfV*0.34, 34);
+    const d = 2*halfV + gap;                  // 两盘心距
+    cy0 = padT + (H - padT - padB)/2;
+    G.forEach(g=>{ g.px = 0; g.py = g.side * d/2; g.bb = null; });
+  } else {
+    G.forEach(g=>{ g.px = g.side * Math.min(slot*1.02, halfH + 34); g.py = 0; g.bb = null; });
+  }
+}
+let g_stack = false;
+addEventListener("resize", resize);
+
+/* ============ 绘制 ============ */
+function drawRings(g){
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const rgb = g.palette[0].rgb.join(",");
+  for(let li=0; li<g.n; li++){
+    const r = 96 + li*g.dr;
+    c.beginPath();
+    for(let i=0;i<=96;i++){
+      const t = i/96*6.2832;
+      const p = proj(Math.cos(t)*r, 0, Math.sin(t)*r, g.px,g.py);
+      i? c.lineTo(p.x,p.y) : c.moveTo(p.x,p.y);
+    }
+    c.strokeStyle = `rgba(${rgb},${(0.085*(1 - li/(g.n-1)*0.52)).toFixed(3)})`; c.lineWidth = 1; c.stroke();
+  }
+  c.restore();
+}
+
+/* 银心：两朵盘各有一颗，内圈那点空就不像"缺了一块" */
+function drawCore(g){
+  const p = proj(0,0,0, g.px,g.py);
+  const r = sc*OUTER*0.42;
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const pc = g.palette[0].rgb;
+  const gd = c.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+  gd.addColorStop(0,   `rgba(255,255,255,${0.30*(hoverG>=0&&hoverG!==g.i?0.4:1)})`);
+  gd.addColorStop(0.12,`rgba(${pc.join(",")},${0.20*(hoverG>=0&&hoverG!==g.i?0.4:1)})`);
+  gd.addColorStop(0.45,`rgba(${pc.join(",")},0.055)`);
+  gd.addColorStop(1,   `rgba(${pc.join(",")},0)`);
+  c.fillStyle = gd; c.beginPath(); c.arc(p.x,p.y,r,0,6.2832); c.fill();
+  c.restore();
+}
+
+function drawFog(g){
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const zf = 1/(1+2.6*Math.max(camZ-1,0));
+  g.cells.forEach(cell=>{
+    const p = proj(cell.wx, cell.y, cell.z, g.px,g.py);
+    const size = cell.fr*p.s*2.1;
+    if(size < 2) return;
+    // 两朵盘同屏，雾必须收一点，否则中间那道缝会被雾糊掉
+    c.globalAlpha = 0.42*zf*(hoverG>=0 && hoverG!==g.i ? 0.45 : 1);
+    c.drawImage(g.fog[cell.w], p.x-size/2, p.y-size/2, size, size);
+  });
+  c.restore(); c.globalAlpha = 1;
+}
+
+function drawStars(g){
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const power = g.k==="mb";        // Marble 的孤星多一倍，默认要更淡
+  const list = g.pts.map(p=>({p, q: proj(p.wx, p.wy, p.wz, g.px,g.py)})).sort((a,b)=> b.q.dep - a.q.dep);
+  const lit = hoverPt;
+  list.forEach(({p,q})=>{
+    const base = p.k===0 ? 4.6 : p.k===1 ? 3.6 : 2.6;
+    const sz = base * q.s;
+    if(sz < 0.35) return;
+    const dim = (hoverG>=0 && hoverG!==g.i) ? 0.32 : 1;
+    c.globalAlpha = (p.k===0 ? 1 : 0.9) * dim;
+    c.drawImage(g.sp[p.w], q.x-sz, q.y-sz, sz*2, sz*2);
+    // 孤星：金实环 = 教材编了但 Marble 没有；青虚环 = Marble 有但我们没编
+    // 默认只给"耳语级"的环，鼠标压上去金环才亮；211 个青环全亮会把云变成点阵
+    if(p.f && sz > 1.2){
+      const hot = (p === lit);
+      c.globalAlpha = (hot ? 0.95 : (power? 0.13 : 0.24)) * dim;
+      c.beginPath(); c.arc(q.x, q.y, sz + (hot? 4 : power? 2.2 : 2.6), 0, 6.2832);
+      if(p.f===1){ c.strokeStyle = "rgba(255,196,120,1)"; c.lineWidth = hot?1.6:1; c.setLineDash([]); }
+      else { c.strokeStyle = "rgba(127,216,232,1)"; c.lineWidth = 1; c.setLineDash([2.2,2.2]); }
+      c.stroke(); c.setLineDash([]);
+    }
+  });
+  c.restore(); c.globalAlpha = 1;
+}
+
+function bbox(g){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<=48;i++){
+    const a = i/48*6.2832;
+    const p = proj(Math.cos(a)*OUTER, 0, Math.sin(a)*OUTER, g.px,g.py);
+    x0=Math.min(x0,p.x); x1=Math.max(x1,p.x); y0=Math.min(y0,p.y); y1=Math.max(y1,p.y);
+  }
+  return {x0,y0,x1,y1};
+}
+
+function drawRuler(g){
+  const c = ctx; const b = bbox(g); g.bb = b;
+  const stack = g_stack;
+  const left = stack ? true : g.side < 0;
+  // 标尺放在各自盘的外侧：左盘放左边，右盘放右边；竖排时都靠左
+  const tx = stack ? 46 : (left ? Math.max(34, b.x0 - 20) : Math.min(W-34, b.x1 + 20));
+  const y0 = Math.max(b.y0 + 20, 78), y1 = Math.min(b.y1 - 20, H-118);
+  if(!(y1 > y0 + 60)) return;
+  const rgb = g.palette[0].rgb.join(",");
+  // 先立一条轴：只有短刻度的散点读不出"这是一根标尺"
+  c.fillStyle = `rgba(${rgb},0.22)`;
+  c.fillRect(tx-0.5, y0, 1, y1-y0);
+  const step = stack ? 2 : 1;                  // 窄屏隔一格标一个字，否则糊成一片
+  for(let li=0; li<g.n; li++){
+    const y = y0 + (y1-y0)*li/(g.n-1);
+    c.fillStyle = `rgba(${rgb},0.30)`;
+    if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
+    if(li % step) continue;
+    c.font = (stack?10:11)+"px system-ui"; c.textAlign = left ? "right" : "left";
+    c.fillStyle = "rgba(120,142,176,0.62)";
+    c.fillText(g.ruler[li], left ? tx-13 : tx+13, y+4);
+  }
+  // 星系名 + 口径 + 进入提示（压在星点上，必须带一层暗描边才读得清）
+  const mid = (b.x0+b.x1)/2;
+  c.textAlign = "center";
+  c.shadowColor = "rgba(2,5,10,0.92)"; c.shadowBlur = 8;
+  if(stack){
+    // 竖排时两盘上下紧挨，名字放盘内顶部，别跑到外面去撞另一盘
+    c.font = "600 13px system-ui";
+    c.fillStyle = g.palette[0].c;
+    c.fillText(g.title, Math.max(70, Math.min(W-70, mid)), b.y0 + 30);
+    c.font = "10.5px system-ui"; c.fillStyle = "rgba(126,146,176,0.8)";
+    c.fillText(g.sub + " · 点一下进入 →", Math.max(70, Math.min(W-70, mid)), b.y0 + 47);
+    c.shadowBlur = 0;
+    return;
+  }
+  c.font = "600 15px system-ui";
+  c.fillStyle = g.palette[0].c;
+  c.fillText(g.title, Math.max(80, Math.min(W-80, mid)), b.y0 - 34);
+  c.font = "11px system-ui"; c.fillStyle = "rgba(122,142,172,0.75)";
+  c.fillText(g.sub, Math.max(80, Math.min(W-80, mid)), b.y0 - 17);
+  c.font = "11px system-ui"; c.fillStyle = "rgba(90,110,140,0.62)";
+  c.fillText(g.axis, Math.max(80, Math.min(W-80, mid)), b.y1 + 22);
+  c.fillStyle = "rgba(125,175,235,0.62)";
+  c.fillText("点击进入 →", Math.max(80, Math.min(W-80, mid)), b.y1 + 39);
+  c.shadowBlur = 0;
+}
+
+let last = performance.now();
+function frame(t){
+  const dt = Math.min((t-last)/16.7, 3); last = t;
+  if(spin && drag===null) yaw += 0.0009*dt;
+  camZ += (camZT-camZ)*0.10*dt;
+  panX += (panXT-panX)*0.12*dt; panY += (panYT-panY)*0.12*dt;
+
+  const g0 = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, Math.max(W,H)*0.8);
+  g0.addColorStop(0, "#080e1a"); g0.addColorStop(0.45,"#050810"); g0.addColorStop(1,"#020409");
+  ctx.fillStyle = g0; ctx.fillRect(0,0,W,H);
+
+  try{
+    G.forEach(g=>{ if(!NO.has("ring")) drawRings(g); });
+    G.forEach(g=>{ if(!NO.has("core")) drawCore(g); });
+    G.forEach(g=>{ if(!NO.has("fog")) drawFog(g); });
+    G.forEach(g=>{ if(!NO.has("stars")) drawStars(g); });
+    if(!NO.has("label")) G.forEach(drawRuler);
+  } catch(err){
+    ctx.save();
+    ctx.fillStyle = "#ff5b5b"; ctx.font = "14px monospace"; ctx.textAlign = "left";
+    ctx.fillText("ERR " + (err && err.message), 20, 30);
+    ctx.fillText(String((err && err.stack || "").split("\n")[1] || ""), 20, 50);
+    ctx.restore();
+  }
+  if(Q.has("dbg")){
+    ctx.save();
+    ctx.fillStyle = "#0f0"; ctx.font = "12px monospace"; ctx.textAlign = "left";
+    ctx.fillText(`W${W|0} H${H|0} sc${sc.toFixed(3)} cam${camZ.toFixed(2)} cx${cx0|0} cy${cy0|0}`, 24, H-56);
+    ctx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ============ 交互 ============ */
+const NO = new Set((Q.get("no")||"").split(","));
+let drag = null;
+cv.addEventListener("pointerdown", e=>{
+  drag = {x:e.clientX, y:e.clientY, yaw, pitch, px:panX, py:panY, moved:0, btn:e.button};
+  cv.setPointerCapture(e.pointerId); cv.classList.add("drag");
+});
+cv.addEventListener("pointermove", e=>{
+  if(drag){
+    const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+    drag.moved = Math.max(drag.moved, Math.hypot(dx,dy));
+    if(drag.btn===2 || e.shiftKey){ panXT = drag.px+dx; panYT = drag.py+dy; }
+    else { yaw = drag.yaw + dx*0.006; pitch = Math.max(-1.35, Math.min(1.35, drag.pitch - dy*0.005)); }
+    return;
+  }
+  hover(e.clientX, e.clientY);
+});
+cv.addEventListener("pointerup", e=>{
+  const wasDrag = drag && drag.moved > 6;
+  cv.classList.remove("drag"); drag = null;
+  if(wasDrag) return;
+  click(e.clientX, e.clientY);
+});
+cv.addEventListener("contextmenu", e=>e.preventDefault());
+cv.addEventListener("wheel", e=>{
+  e.preventDefault();
+  zoomBy(Math.exp(-e.deltaY*0.0012));
+}, {passive:false});
+function zoomBy(k){ camZT = Math.max(0.4, Math.min(6, camZT*k)); }
+
+function hit(x,y){
+  // 先认星点（只认有名字可读的孤星与恒星，其余按盘走）
+  let best=null, bd=1e9;
+  G.forEach(g=>{
+    g.pts.forEach(p=>{
+      const q = proj(p.wx, p.wy, p.wz, g.px,g.py);
+      const d = Math.hypot(q.x-x, q.y-y);
+      const lim = (p.k===0?8:6)*Math.max(camZ,0.85);
+      if(d<lim && d<bd){ bd=d; best={g,p,q}; }
+    });
+  });
+  if(best) return best;
+  for(const g of G){
+    const b = g.bb || bbox(g);
+    if(x>=b.x0-8 && x<=b.x1+8 && y>=b.y0-8 && y<=b.y1+8) return {g};
+  }
+  return null;
+}
+const tip = document.getElementById("tip");
+function hover(x,y){
+  const h = hit(x,y);
+  hoverPt = h && h.p ? h.p : null;
+  hoverG = h ? h.g.i : -1;
+  if(hoverPt){
+    const p = hoverPt, g = h.g;
+    const tag = p.f===1 ? "教材编了 · Marble 没有" : p.f===2 ? "Marble 有 · 教材没编" : (p.k===0?"恒星":"行星");
+    tip.innerHTML = `<div>${esc(p.n)}</div><div class="t">${g.title} · ${tag}</div>`;
+    tip.style.display = "block";
+    tip.style.left = Math.min(x+16, W-330)+"px";
+    tip.style.top = Math.min(y+14, H-70)+"px";
+    cv.style.cursor = "pointer"; cv.classList.add("enter");
+  } else if(h){
+    tip.innerHTML = `<div>${h.g.title}</div><div class="t">${h.g.sub} · ${h.g.axis} · 点一下进入</div>`;
+    tip.style.display = "block";
+    tip.style.left = Math.min(x+16, W-330)+"px";
+    tip.style.top = Math.min(y+14, H-70)+"px";
+    cv.style.cursor = "pointer"; cv.classList.add("enter");
+  } else {
+    tip.style.display = "none"; cv.classList.remove("enter"); cv.style.cursor = "";
+  }
+}
+function esc(s){ return String(s).replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m])); }
+
+function click(x,y){
+  const h = hit(x,y);
+  if(h && h.g) location.href = h.g.enter;
+}
+
+/* ============ 顶栏 / 图例 ============ */
+const chips = document.getElementById("chips");
+function buildChips(){
+  chips.innerHTML = "";
+  const sp = document.createElement("div");
+  sp.className = "chip" + (spin?" on":"");
+  sp.textContent = "自转";
+  sp.onclick = ()=>{ spin = !spin; buildChips(); };
+  chips.appendChild(sp);
+}
+const legend = document.getElementById("legend");
+function buildLegend(){
+  const m = META;
+  legend.innerHTML =
+    `<span><i style="background:#6f9dff"></i>共同 ${m.cn.common} ↔ ${m.mb.common}</span>`+
+    `<span><span class="ring" style="margin-right:6px"></span>教材独有 ${m.cn.ownOnly}</span>`+
+    `<span><span class="dash" style="margin-right:6px"></span>Marble 独有 ${m.mb.theirOnly}</span>`;
+}
+document.getElementById("zin").onclick  = ()=>zoomBy(1.35);
+document.getElementById("zout").onclick = ()=>zoomBy(1/1.35);
+document.getElementById("zrst").onclick = ()=>{ camZT=1; panXT=0; panYT=0; };
+addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ camZT=1; panXT=0; panYT=0; }
+});
+
+function boot(){
+  G.forEach((g,i)=>g.i=i);
+  resize(); buildChips(); buildLegend();
+  requestAnimationFrame(frame);
+}
+boot();
+</script>
+</body>
+</html>

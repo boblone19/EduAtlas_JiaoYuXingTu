@@ -94,7 +94,7 @@ for c in cs:
     ui = uk2i[(c["subject"], unit_key(c))]
     name = c["name"]
     pts.append({"u": ui, "s": c["subject"], "k": KIND[c["subject"]].get(c["type"], 2),
-                "n": name, "p": c.get("printed_page"),
+                "n": name, "p": c.get("printed_page"), "i": c["id"],
                 "cl": [x for x in (c.get("clauses") or []) if x and x != name][:4]})
     id2i[c["id"]] = len(pts) - 1
 

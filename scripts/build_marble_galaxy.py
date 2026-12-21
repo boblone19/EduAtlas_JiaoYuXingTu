@@ -132,10 +132,7 @@ def main():
                 "ev": len(t.get("evidence") or []),
                 "id": t["id"],
             })
-
     ix = {p["id"]: i for i, p in enumerate(pts)}
-    for p in pts:
-        del p["id"]
 
     edges = []
     xedges = []

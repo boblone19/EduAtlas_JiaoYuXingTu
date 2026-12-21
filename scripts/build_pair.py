@@ -1,0 +1,240 @@
+# -*- coding: utf-8 -*-
+"""星系群：人教版星系 与 Marble 星系 同屏并列（第一版）
+
+只做三件事（其余留给单星系页）：
+  1. 两朵盘并排，同一套投影、同一套相机
+  2. 两套标尺各自标清（左=册次，右=起始年龄），并写明"两个轴不同义"
+  3. "孤星"着色：我方独有 43 条（金）+ 他们独有 211 条（青虚环，默认很淡，悬停才亮）
+
+点一朵盘 → 跳到那张单星系页（map3d.html / map3d-marble.html）。
+
+数据源（只读）：
+  output/web/map3d.html        人教版 payload（551 点 / 224 单元 / 12 册）
+  output/web/map3d-marble.html Marble payload（841 点 / 153 星团 / 年龄 3–13）
+  data/derived/marble_coverage.json  state 三态（has/form/none），用来判"他们独有"
+产物：output/web/map3d-pair.html
+"""
+import json, io, os, re, math, collections
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC_CN = os.path.join(ROOT, "output/web/map3d.html")
+SRC_MB = os.path.join(ROOT, "output/web/map3d-marble.html")
+COV = os.path.join(ROOT, "data/derived/marble_coverage.json")
+TPL = os.path.join(ROOT, "web/templates/map3d_pair.html")
+OUT = os.path.join(ROOT, "output/web/map3d-pair.html")
+
+R0 = 96.0                                  # 内圈留一段真空给银心
+DR_CN, DR_MB = 45.45, 50.0                 # 12 圈与 11 圈都撑到同一个外径 596
+DEP = 7.0
+
+
+def payload(path):
+    s = io.open(path, encoding="utf-8").read()
+    m = re.search(r"const DATA = (\{.*?\});\n", s, re.S)
+    if not m:
+        raise SystemExit("找不到 payload：%s" % path)
+    return json.loads(m.group(1))
+
+
+def h(n):
+    x = math.sin(n * 127.1 + 311.7) * 43758.5453
+    return x - math.floor(x)
+
+
+# ============ 人教版侧：科目扇区 → 册次半径 → 单元 ============
+def build_cn():
+    d = payload(SRC_CN)
+    U, P = d["units"], d["pts"]
+    subj = ["math", "chn", "en"]
+    GAP = 0.085
+    tot = {s: sum(1 for p in P if p["s"] == s) or 1 for s in subj}
+    sweep = math.pi * 2 - GAP * 3
+    sec, acc = {}, 0.0
+    for k, s in enumerate(subj):
+        span = sweep * tot[s] / len(P)
+        sec[s] = (acc + GAP * k + GAP * 0.5, span)
+        acc += span
+    order = sorted(range(len(U)), key=lambda i: (U[i]["li"], U[i]["bid"] + U[i]["name"]))
+    cells = []
+    for k, s in enumerate(subj):
+        a0s, span = sec[s]
+        lst = [i for i in order if U[i]["s"] == s]
+        tt = sum(max(U[i]["n"], 1) for i in lst) or 1
+        cur = a0s
+        for i in lst:
+            w = span * max(U[i]["n"], 1) / tt
+            u = U[i]
+            a = cur + w * 0.94 / 2
+            r = R0 + u["li"] * DR_CN + (h(i * 3.3) - 0.5) * 7
+            cells.append({
+                "x": math.cos(a) * r, "y": (h(i * 7.7) - 0.5) * DEP, "z": math.sin(a) * r,
+                "r": r, "a": a, "li": u["li"], "w": k,
+                "fr": min(max(max(w * r, 8) * 0.62, 16), 62) * 2.35,
+                "nm": u["name"], "bk": d["books"][u["li"]]["label"], "n": u["n"], "pt": [],
+            })
+            cur += w
+    # 单元 → 点（保持主图那套"按星型分圈"的散布）
+    cell_pts = [[] for _ in cells]
+    for pi, p in enumerate(P):
+        cell_pts[p["u"]].append(pi)
+    pts = []
+    for ci, c in enumerate(cells):
+        arr = cell_pts[ci]
+        n = len(arr)
+        if not n:
+            continue
+        R = max(c["fr"] * 0.72, 7)
+        byk = [[], [], []]
+        for pi in arr:
+            byk[P[pi]["k"]].append(pi)
+        for kk, a2 in enumerate(byk):
+            for j, pi in enumerate(a2):
+                ang = h(pi) * 6.28 if len(a2) == 1 else (j / len(a2)) * 6.283 + h(pi * 1.7) * 0.5
+                rr = R * (0.34 + 0.66 * math.sqrt((j + 0.6) / len(a2))) * (0.72 + 0.42 * h(pi * 2.9))
+                pts.append({"c": ci, "ox": math.cos(ang) * rr, "oz": math.sin(ang) * rr,
+                            "oy": (h(pi * 5.1) - 0.5) * 4, "n": P[pi]["n"],
+                            "k": P[pi]["k"], "w": subj.index(P[pi]["s"]),
+                            "f": 0, "id": P[pi].get("i"), "s": P[pi]["s"]})
+    return d, cells, pts
+
+
+# ============ Marble 侧：科目半圆 → 归并的旋臂 → 域×年龄星团 ============
+def build_mb():
+    d = payload(SRC_MB)
+    C, P = d["cells"], d["pts"]
+    GAP, AGAP, TW = 0.17, 0.085, 0.072
+    nsub = len(d["subj"])
+    arms = []
+    for si in range(nsub):
+        base, span = si * math.pi + GAP / 2 if nsub == 2 else si * (math.pi * 2 / nsub), \
+                     (math.pi - GAP) if nsub == 2 else (math.pi * 2 / nsub - GAP)
+        mp = {}
+        for c in C:
+            if c["s"] != si:
+                continue
+            e = mp.setdefault(c["ar"], {"ar": c["ar"], "name": c["am"], "n": 0})
+            e["n"] += c["n"]
+        lst = sorted(mp.values(), key=lambda x: x["ar"])
+        tt = sum(x["n"] for x in lst) or 1
+        usable = span - AGAP * (len(lst) - 1)
+        cur = base
+        for a in lst:
+            w = usable * a["n"] / tt
+            a.update(si=si, a0=cur, a1=cur + w * 0.96, mid=cur + w * 0.48)
+            arms.append(a)
+            cur += w + AGAP
+    dom = {}
+    for c in C:
+        key = (c["s"], c["d"])
+        if key not in dom:
+            arm = next(a for a in arms if a["si"] == c["s"] and a["ar"] == c["ar"])
+            w = (arm["a1"] - arm["a0"]) / max(c["dn"], 1)
+            a0 = arm["a0"] + w * c["dr"]
+            dom[key] = (a0 + w * 0.45, w * 0.9)
+    cells = []
+    for i, c in enumerate(C):
+        mid, dw = dom[(c["s"], c["d"])]
+        li = c["ag"] - 3
+        a = mid + li * TW
+        r = R0 + li * DR_MB + (h(i * 3.3) - 0.5) * 7
+        cells.append({"x": math.cos(a) * r, "y": (h(i * 7.7) - 0.5) * DEP, "z": math.sin(a) * r,
+                      "r": r, "a": a, "li": li, "w": c["s"],
+                      "fr": min(max(dw * r * 0.52, 9), 26) * 1.65,
+                      "nm": c["dc"] + " · " + str(c["ag"]) + " 岁", "bk": str(c["ag"]) + " 岁",
+                      "n": c["n"], "pt": [], "ag": c["ag"]})
+    # 点的偏心（沿用 Marble 页那套按类型分圈）
+    by = [[] for _ in cells]
+    for pi, p in enumerate(P):
+        by[p["c"]].append(pi)
+    pts = []
+    for ci, arr in enumerate(by):
+        if not arr:
+            continue
+        cc = cells[ci]
+        R = max(cc["fr"] * 0.62, 5)
+        byt = [[] for _ in range(5)]
+        for pi in arr:
+            byt[P[pi]["t"]].append(pi)
+        for tt2, a2 in enumerate(byt):
+            for j, pi in enumerate(a2):
+                ang = h(pi) * 6.28 if len(a2) == 1 else (j / len(a2)) * 6.283 + h(pi * 1.7) * 0.5
+                rr = R * (0.32 + 0.68 * math.sqrt((j + 0.7) / len(a2))) * (0.75 + 0.4 * h(pi * 2.9))
+                pts.append({"c": ci, "ox": math.cos(ang) * rr, "oz": math.sin(ang) * rr,
+                            "oy": (h(pi * 5.1) - 0.5) * 4, "n": P[pi]["n"],
+                            "k": 0 if P[pi]["t"] == 0 else 1, "w": P[pi]["s"],
+                            "cv": P[pi]["cv"], "f": 0, "id": P[pi]["id"], "s": None})
+    return d, cells, pts
+
+
+def main():
+    dcn, ccn, pcn = build_cn()
+    dmb, cmb, pmb = build_mb()
+
+    # ---- 孤星判定 ----
+    cov = json.load(io.open(COV, encoding="utf-8"))
+    rows = [it for D in cov["domains"] for it in D["items"]]
+    has_ids, un_ids, all_rows = set(), set(), set()
+    for r in rows:
+        all_rows.add(r["id"])
+        if r.get("state") == "has":
+            has_ids.add(r["id"])
+            for o in r.get("ours") or []:
+                un_ids.add(o)
+    # 我方：数学点里没有 Marble 对应的（活动/复习页不算"独有知识"，只标概念与技能）
+    own_only = 0
+    for p in pcn:
+        if p["s"] != "math":
+            continue
+        if p["id"] in un_ids:
+            continue
+        p["f"] = 1 if p["k"] in (0, 1) else 0     # 0 恒星=概念, 1 行星=技能
+        own_only += p["f"]
+    # 他们：只在判定表里有的（= 数学 514）；form 有形无概念 / none 不编不教
+    # 英语 327 条没有对照表，不参与"独有"判定，否则会把整片英语星云错标成孤星
+    their_only = 0
+    for p in pmb:
+        if p["id"] in all_rows and p["id"] not in has_ids:
+            p["f"] = 2
+            their_only += 1
+
+    gal = [
+        {"k": "cn", "title": "人教版小学", "sub": "3 科 · 12 册 · 551 星点",
+         "axis": "半径 = 册次", "side": -1, "enter": "map3d.html",
+         "palette": [{"c": "#6f9dff", "rgb": [111, 157, 255]},
+                     {"c": "#ffa15c", "rgb": [255, 161, 92]},
+                     {"c": "#45c8a8", "rgb": [69, 200, 168]}],
+         "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn},
+        {"k": "mb", "title": "Marble 星系", "sub": "数学 514 + 英语 327 · 外部对照",
+         "axis": "半径 = 起始年龄", "side": 1, "enter": "map3d-marble.html",
+         "palette": [{"c": "#6fd6e8", "rgb": [111, 214, 232]},
+                     {"c": "#a89cf2", "rgb": [168, 156, 242]}],
+         "ruler": [str(a) + " 岁" for a in range(3, 14)], "cells": cmb, "pts": pmb},
+    ]
+    out = {
+        "meta": {
+            "cn": {"pts": len(pcn), "cells": len(ccn), "math": sum(1 for p in pcn if p["s"] == "math"),
+                   "common": sum(1 for p in pcn if p["s"] == "math" and p["id"] in un_ids),
+                   "ownOnly": own_only},
+            "mb": {"pts": len(pmb), "cells": len(cmb),
+                   "common": sum(1 for p in pmb if p["id"] in has_ids),
+                   "theirOnly": their_only},
+        },
+        "gal": gal,
+    }
+    # has 的行数（303）与"有对应的星点数"（195）不是一个口径：1 个我方点常对多条 Marble 概念
+    out["meta"]["mb"]["hasRows"] = sum(1 for r in rows if r.get("state") == "has")
+
+    tpl = io.open(TPL, encoding="utf-8").read()
+    html = tpl.replace("/*__DATA__*/null", json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    io.open(OUT, "w", encoding="utf-8").write(html)
+
+    m = out["meta"]
+    print("人教版 %d 点 / %d 单元（数学 %d：共同 %d · 独有 %d）"
+          % (m["cn"]["pts"], m["cn"]["cells"], m["cn"]["math"], m["cn"]["common"], m["cn"]["ownOnly"]))
+    print("Marble %d 点 / %d 星团（数学 514：共同 %d 条 has · 独有 %d）"
+          % (m["mb"]["pts"], m["mb"]["cells"], m["mb"]["common"], m["mb"]["theirOnly"]))
+    print("写出 %s (%d 字节)" % (OUT, len(html.encode("utf-8"))))
+
+
+if __name__ == "__main__":
+    main()
