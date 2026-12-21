@@ -64,13 +64,17 @@ def build_payload():
     cs.sort(key=lambda c: (LIDX[(c["grade"], c["semester"])], c.get("unit_index") or 0, c["id"]))
 
     # ---- 单元 ----
+    # 英语的单元名是教材原文（What time is it?），界面要中文 → 译名表统一管，缺了就用原文
+    gloss = load("en_gloss.json")
     units, uk2i = [], {}
     for c in cs:
         k = (c["subject"], unit_key(c))
         if k not in uk2i:
             uk2i[k] = len(units)
+            uname = c.get("unit_name") or LABEL[LIDX[(c["grade"], c["semester"])]]
             units.append({"s": c["subject"], "li": LIDX[(c["grade"], c["semester"])],
-                          "name": c.get("unit_name") or LABEL[LIDX[(c["grade"], c["semester"])]],
+                          "name": uname,
+                          "zh": gloss["units"].get(uname, "") if c["subject"] == "en" else "",
                           "bid": c["book_id"], "n": 0, "ex": 0, "pr": 0})
         units[uk2i[k]]["n"] += 1
 
@@ -101,6 +105,7 @@ def build_payload():
         name = c["name"]
         pts.append({"u": ui, "s": c["subject"], "k": KIND[c["subject"]].get(c["type"], 2),
                     "n": name, "p": c.get("printed_page"), "i": c["id"],
+                    "zh": gloss["pts"].get(c["id"], "") if c["subject"] == "en" else "",
                     "cl": [x for x in (c.get("clauses") or []) if x and x != name][:4]})
         id2i[c["id"]] = len(pts) - 1
 

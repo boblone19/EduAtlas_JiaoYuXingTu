@@ -68,7 +68,8 @@ def build_cn():
                 "x": math.cos(a) * r, "y": (h(i * 7.7) - 0.5) * DEP, "z": math.sin(a) * r,
                 "r": r, "a": a, "li": u["li"], "w": k,
                 "fr": min(max(max(w * r, 8) * 0.62, 16), 62) * 2.35,
-                "nm": u["name"], "bk": d["books"][u["li"]]["label"], "n": u["n"], "pt": [],
+                "nm": u.get("zh") or u["name"], "nmEn": u["name"] if u.get("zh") else "",
+                "bk": d["books"][u["li"]]["label"], "n": u["n"], "pt": [],
             })
             cur += w
     # 单元 → 点（保持主图那套"按星型分圈"的散布）
@@ -91,6 +92,7 @@ def build_cn():
                 rr = R * (0.34 + 0.66 * math.sqrt((j + 0.6) / len(a2))) * (0.72 + 0.42 * h(pi * 2.9))
                 pts.append({"c": ci, "ox": math.cos(ang) * rr, "oz": math.sin(ang) * rr,
                             "oy": (h(pi * 5.1) - 0.5) * 4, "n": P[pi]["n"],
+                            "zh": P[pi].get("zh", ""),
                             "k": P[pi]["k"], "w": subj.index(P[pi]["s"]),
                             "f": 0, "id": P[pi].get("i"), "s": P[pi]["s"],
                             "p": P[pi].get("p"), "u": c["nm"], "bk": c["bk"]})

@@ -710,11 +710,12 @@ function showCellCard(g, ci){
   card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
     <h3>${esc(cell.nm)}</h3>
     <div class="meta">${esc(g.title)} · ${esc(cell.bk)}${esc(age)} · ${cell.pts.length} 星点</div>
+    ${cell.nmEn ? `<div class="meta" style="color:#5f7784;margin-top:-2px">${esc(cell.nmEn)}</div>` : ""}
     <div class="k">星 型</div>
     <div>${Object.keys(byT).sort((a,b)=>+a-+b).map(t=>
       `<span class="pill">${esc(g.kinds[+t]||"星点")} ${byT[t]}</span>`).join("")}</div>
     <div class="k">全 部 星 点 · 带 印 刷 页</div>
-    <ul>${list.map(pi=>`<li>${esc(g.pts[pi].n.slice(0,44))}${g.pts[pi].p ? `<span class="pg">p${g.pts[pi].p}</span>` : ""}</li>`).join("")}</ul>`;
+    <ul>${list.map(pi=>`<li>${esc((g.pts[pi].zh || g.pts[pi].n).slice(0,44))}${g.pts[pi].p ? `<span class="pg">p${g.pts[pi].p}</span>` : ""}</li>`).join("")}</ul>`;
   card.style.display = "block";
 }
 
@@ -733,7 +734,7 @@ function showRingCard(g, li){
     html += `<div class="k">${esc(c.nm)} · ${c.pts.length} 点</div><ul>`;
     c.pts.forEach(pi=>{
       const p = g.pts[pi];
-      html += `<li>${esc(p.n.slice(0,44))}${p.p ? `<span class="pg">p${p.p}</span>` : ""}</li>`;
+      html += `<li>${esc((p.zh || p.n).slice(0,44))}${p.p ? `<span class="pg">p${p.p}</span>` : ""}</li>`;
     });
     html += `</ul>`;
   });
@@ -743,14 +744,15 @@ function showRingCard(g, li){
 function showStarCard(g, p){
   const pre = (g.edges||[]).filter(e=>e[1]===p.i).map(e=>e[0]);
   const post = (g.edges||[]).filter(e=>e[0]===p.i).map(e=>e[1]);
-  const nm = i => `<li>${esc(g.pts[i].n.slice(0,46))}</li>`;
+  const nm = i => `<li>${esc(g.pts[i].zh || g.pts[i].n.slice(0,46))}</li>`;
   const xs = (g.xedges||[]).filter(x=>x.a===p.i);
   const cell = g.cells[p.c];
   const extra = (p.p ? ` · 教材 p${p.p}` : "")
               + (p.a1 !== undefined ? ` · ${p.a1}${p.a2!==p.a1?"–"+p.a2:""} 岁` : "");
   card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
-    <h3>${esc(p.n)}</h3>
+    <h3>${esc(p.zh || p.n)}</h3>
     <div class="meta">${esc(g.title)} · ${esc(cell.bk)} · ${esc(kindName(g,p))}${extra}</div>
+    ${p.zh ? `<div class="meta" style="color:#5f7784;margin-top:-2px">${esc(p.n)}</div>` : ""}
     <div class="k">引 力 · 先 会（${pre.length}）</div>
     ${pre.length ? `<ul>${pre.slice(0,10).map(nm).join("")}</ul>`
                  : `<div style="color:#5f7784;font-size:12px">没有直接先修，属起点</div>`}
@@ -955,7 +957,7 @@ function hover(x,y){
   if(hoverPt){
     const p = hoverPt, g = h.g;
     const tag = p.f===1 ? "教材编了 · Marble 没有" : p.f===2 ? "Marble 有 · 教材没编" : kindName(g,p);
-    tip.innerHTML = `<div>${esc(p.n)}</div><div class="t">${esc(g.title)} · ${esc(g.cells[p.c].bk)} · ${esc(tag)}</div>`;
+    tip.innerHTML = `<div>${esc(p.zh || p.n)}</div><div class="t">${esc(g.title)} · ${esc(g.cells[p.c].bk)} · ${esc(tag)}</div>`;
     tip.style.display = "block"; placed(x,y);
     cv.style.cursor = "pointer"; cv.classList.add("enter");
   } else if(h && h.cell){
