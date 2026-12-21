@@ -5,10 +5,10 @@
 纵轴该是话题，横轴是册次，一个单元一个点。
 
 话题从哪来：
-- 6 册（3上、3下、4上、4下、5上、6上）的目录页有 `Themes/Topics` 栏，直接抽。
+- 6 册（三年级上、三年级下、四年级上、四年级下、五年级上、六年级上）的目录页有 `Themes/Topics` 栏，直接抽。
   目录版式是「单元号 / 标题（可能折行）/ 话题（可能折行）/ 1. 目标 ...」，
   标题用 units.json 里已知的单元名去对齐，剩下的就是话题。
-- 5下、6下 这两册是另一套版式，目录只有单元号和标题，没有话题栏，也没有目标页。
+- 五年级下、六年级下 这两册是另一套版式，目录只有单元号和标题，没有话题栏，也没有目标页。
   （meta.json 里当初就记着：「这套版式没有单元目标页，也没有带中文释义的词表」。）
   这 21 个单元的话题由 MANUAL 人工给，按单元标题定，与教材同类话题用同一套词。
 
@@ -33,7 +33,7 @@ SEM = {"a": "上", "b": "下"}
 
 AUTO_BOOKS = ["en-g3a", "en-g3b", "en-g4a", "en-g4b", "en-g5a", "en-g6a"]
 
-# 5下、6下 目录没有话题栏，按单元标题人工定。
+# 五年级下、六年级下 目录没有话题栏，按单元标题人工定。
 # 用词尽量与教材自己那 60 个话题同一套（Body / Greetings / Places / Festivals ...），
 # 好在图上和前面几册连得上。
 MANUAL = {
@@ -65,8 +65,8 @@ MANUAL = {
 }
 
 
-# 教材自己写的话题名不统一：同一个「节日」在 4下有「A traditional festival」、
-# 在 6下有「Festivals」。不归并，图上就会散成两条互不相干的线，
+# 教材自己写的话题名不统一：同一个「节日」在 四年级下有「A traditional festival」、
+# 在 六年级下有「Festivals」。不归并，图上就会散成两条互不相干的线，
 # 看不出「六年里节日讲了六次」——而那正是这张图要说的事。
 #
 # 归并只做一件事：**同一件事的不同说法**。不做上位归并——
@@ -82,16 +82,16 @@ ALIAS = {
     "Birthdays and dates": "Birthdays",
     "Future plans": "Plans",
     "Daily plan": "Daily life",
-    "People": "Jobs",                     # 4下 u5「She helps students」讲的就是职业
+    "People": "Jobs",                     # 四年级下 u5「She helps students」讲的就是职业
     "Teamwork": "Helping each other",
     "Working together": "Helping each other",
-    "Teachers": "Describing people",       # 5上 u1 是「描述老师长什么样」
+    "Teachers": "Describing people",       # 五年级上 u1 是「描述老师长什么样」
     "Fruit and vegetables": "Food",
     "Places where we live": "Places",
     "Cities in China": "Places",
     "Places in the world": "Places",
-    "Places near school": "Places",       # 5下「邮局在我学校附近」，同一条「地方」线
-    "Age": "Numbers",                     # 3上「How old are you?」同时数 1–10，接 3下 的 13–20
+    "Places near school": "Places",       # 五年级下「邮局在我学校附近」，同一条「地方」线
+    "Age": "Numbers",                     # 三年级上「How old are you?」同时数 1–10，接 三年级下 的 13–20
 }
 
 

@@ -25,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import build_galaxy, build_marble_galaxy          # D-150：直接取数据，不再读两个单页的内联 payload
 COV = os.path.join(ROOT, "data/derived/marble_coverage.json")
+GUIDE = os.path.join(ROOT, "data/derived/pre6_guide.json")
 TPL = os.path.join(ROOT, "web/templates/map3d_pair.html")
 OUT = os.path.join(ROOT, "output/web/map3d-pair.html")
 
@@ -242,6 +243,13 @@ def main():
     # ---- 孤星判定 ----
     cov = json.load(io.open(COV, encoding="utf-8"))
     rows = [it for D in cov["domains"] for it in D["items"]]
+    # 学前有（strong/part）且教材「无」的 Marble id：教材不编、中国学前指南有目标，不算缺口。
+    # 教材「形有」的那 16 条不进来——它们在教材里有内容，只是我们没抽成概念，
+    # 那仍然是我们自己的洞，标成"学前有"会把洞藏起来。
+    gd = json.load(io.open(GUIDE, encoding="utf-8"))
+    _st = {r["id"]: r.get("state") for r in rows}
+    gmap = {r["id"]: r for r in gd["items"]
+            if r["verdict"] in ("strong", "part") and _st.get(r["id"]) == "none"}
     has_ids, un_ids, all_rows = set(), set(), set()
     for r in rows:
         all_rows.add(r["id"])
@@ -260,11 +268,17 @@ def main():
         own_only += p["f"]
     # 他们：只在判定表里有的（= 数学 514）；form 有形无概念 / none 不编不教
     # 英语 327 条没有对照表，不参与"独有"判定，否则会把整片英语星云错标成孤星
-    their_only = 0
+    # f=3 = 学前有：教材不编，但《3—6岁指南》数学认知有目标 —— 不算"他们独有"的缺口，
+    # 单独一种环，免得读者把这 4 条当成我们漏了的东西（口径同 marble-cover 第四态）
+    their_only = pre_only = 0
     for p in pmb:
         if p["id"] in all_rows and p["id"] not in has_ids:
-            p["f"] = 2
-            their_only += 1
+            if p["id"] in gmap:
+                p["f"] = 3
+                pre_only += 1
+            else:
+                p["f"] = 2
+                their_only += 1
 
     # 两朵盘的口径行要同构：都写"各科多少条"，不写"3 科"这种只有一边成立的话
     st = dcn["stats"]
@@ -315,7 +329,7 @@ def main():
                    "ownOnly": own_only},
             "mb": {"pts": len(pmb), "cells": len(cmb),
                    "common": sum(1 for p in pmb if p["id"] in has_ids),
-                   "theirOnly": their_only},
+                   "theirOnly": their_only, "preOnly": pre_only},
         },
         "gal": gal,
     }
@@ -330,9 +344,9 @@ def main():
     print("人教版 %d 点 / %d 单元（数学 %d：共同 %d · 独有 %d）| 引力 %d 条（落空 %d）| 旋臂 %d · 递进星桥 %d"
           % (m["cn"]["pts"], m["cn"]["cells"], m["cn"]["math"], m["cn"]["common"],
              m["cn"]["ownOnly"], len(ecn), miss_cn, len(arms), len(helix)))
-    print("Marble %d 点 / %d 星团（数学 514：共同 %d 条 has · 独有 %d）| 引力 %d 条 · 跨科索 %d 条"
+    print("Marble %d 点 / %d 星团（数学 514：共同 %d 条 has · 独有 %d · 学前有 %d）| 引力 %d 条 · 跨科索 %d 条"
           % (m["mb"]["pts"], m["mb"]["cells"], m["mb"]["common"], m["mb"]["theirOnly"],
-             len(emb), len(xmb)))
+             m["mb"]["preOnly"], len(emb), len(xmb)))
     print("写出 %s (%d 字节)" % (OUT, len(html.encode("utf-8"))))
 
 

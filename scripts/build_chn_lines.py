@@ -12,10 +12,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根�
 OUT = os.path.join(ROOT, "data", "derived", "chn_lines.json")
 
 BOOKS = ["chn-g%d%s" % (g, s) for g in range(1, 7) for s in "ab"]
+CN = "一二三四五六"                      # 册次写法统一成「一年级上」，不用「1上」
 LABEL = {}
 for g in range(1, 7):
-    LABEL["chn-g%da" % g] = "%d上" % g
-    LABEL["chn-g%db" % g] = "%d下" % g
+    LABEL["chn-g%da" % g] = "%s年级上" % CN[g - 1]
+    LABEL["chn-g%db" % g] = "%s年级下" % CN[g - 1]
 
 seq = collections.OrderedDict((k, []) for k in LINES)
 missing, extra = [], []
@@ -79,7 +80,7 @@ for name in LINES:
 
 payload = {
     "note": "语文单元要素按能力线归并。来源：教材单元扉页 ◎ 引导语原文；"
-            "一二年级教材不明示要素，故 1上-2下 为空，不补。",
+            "一二年级教材不明示要素，故 一年级上-二年级下 为空，不补。",
     "lines": lines,
     "by_book": by_book,
 }

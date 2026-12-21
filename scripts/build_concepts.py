@@ -23,6 +23,11 @@ OUT_CSV = os.path.join(ROOT, "data", "derived", "concepts.csv")
 AGE = {1: (6, 7), 2: (7, 8), 3: (8, 9), 4: (9, 10), 5: (10, 11), 6: (11, 12)}
 PAGE_PATS = (r"[（(]\s*p\.?\s*(\d+)", r"p\.?\s*(\d+)", r"第\s*(\d+)\s*页", r"P(\d+)")
 SEM_CN = {"a": "上", "b": "下"}
+GR_CN = "一二三四五六"          # 册次写法统一成「三年级上」，不用「3上」
+
+
+def lab(g, sem):
+    return "%s年级%s" % (GR_CN[(g or 1) - 1], SEM_CN.get(sem, ""))
 
 
 def find_page(s):
@@ -114,7 +119,7 @@ def collect_en():
             uid = u.get("unit_id")
             pgs = u.get("pages") or {}
             ps, pe = pgs.get("printed_start"), pgs.get("printed_end")
-            label = "%s%s 第%s单元「%s」" % (grade, SEM_CN.get(sem, ""), u.get("no"), u.get("name") or "")
+            label = "%s 第%s单元「%s」" % (lab(grade, sem), u.get("no"), u.get("name") or "")
             src = "%s p%s–%s" % (label, ps, pe) if ps else label
             for i, o in enumerate(u.get("objectives") or [], 1):
                 o = (o or "").strip()
@@ -153,7 +158,7 @@ def collect_chn():
                 kind = "reading" if i == 1 else ("writing" if i == 2 else "other")
                 rec = base("c:%s-u%d-i%d" % (bid, ui, i), "chn", it, it, kind,
                            bid, grade, sem, pg,
-                           "%s%s %s 单元扉页（p%s）" % (grade, SEM_CN.get(sem, ""), uname, pg),
+                           "%s %s 单元扉页（p%s）" % (lab(grade, sem), uname, pg),
                            "%s:%s:%d" % (bid, uname, i), None, uname, ui)
                 out.append(rec)
     return out

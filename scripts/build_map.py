@@ -159,8 +159,8 @@ _thin_n = min(_per_book.values())
 _thin_labs = [LAYER_LABEL[i] for i in sorted(_per_book) if _per_book[i] == _thin_n]
 _top3 = _th_units.most_common(3)
 _n_unit = sum(_th_units.values())
-assert LAYER_LABEL[_busy] == "4下", "最挤的一册变了，读数要重写"
-assert _thin_labs == ["1上", "2上", "2下"], "最稀的册变了（原来是三册并列），读数要重写"
+assert LAYER_LABEL[_busy] == "四年级下", "最挤的一册变了，读数要重写"
+assert _thin_labs == ["一年级上", "二年级上", "二年级下"], "最稀的册变了（原来是三册并列），读数要重写"
 
 reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for a, b in [
     ("只教一次",
@@ -177,7 +177,7 @@ reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for 
      "但条数不等于难度：六上六下只有 %d、%d 条，一条却往往顶低年级几条。"
      % (LAYER_LABEL[_busy], _per_book[_busy],
         "三册" if len(_thin_labs) > 1 else "一册", "、".join(_thin_labs), _thin_n,
-        _per_book[_li_of["6上"]], _per_book[_li_of["6下"]])),
+        _per_book[_li_of["六年级上"]], _per_book[_li_of["六年级下"]])),
     ("一年级",
      "一上 7 个单元里 %d 个是认数与加减（20 以内），图形只有 %d 个，"
      "另外 2 个是综合实践。低年级的重心在数，不在形——这张图最下面那几格的密度就是这么来的。"

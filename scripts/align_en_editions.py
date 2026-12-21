@@ -199,7 +199,7 @@ MANIFEST = load_manifest()
 
 
 def probe_in_books(edition: str, pattern: str) -> list[str]:
-    """在某一版教材正文里搜关键词，返回 ['3下 p28（≈U2 My class）', ...]。
+    """在某一版教材正文里搜关键词，返回 ['三年级下 p28（≈U2 My class）', ...]。
 
     单元定位只对人教社可靠（单元扉页 pdf 页码已抽）；湘少版没有扉页页码，只报册与页。
     """

@@ -70,7 +70,7 @@ for th in THEME_ORDER:
         next_all = [x for x in arr[i + 1:] if x["layer"] > u["layer"]]
         # 先按册次（近的在前），同一册里再按名字相近。主题已经拆到 23 个粒度，
         # 靠相似度掩盖混线的需要没有了；顺序就该是教材顺序，否则「后面还会」
-        # 会写成「5下 … 5上 …」，读者以为排错了。
+        # 会写成「五年级下 … 五年级上 …」，读者以为排错了。
         prev_all.sort(key=lambda x: (-x["layer"], -sim(x["name"], u["name"])))
         next_all.sort(key=lambda x: (x["layer"], -sim(x["name"], u["name"])))
         sib = [x for x in arr if x["book"] == u["book"] and x["uid"] != u["uid"]]

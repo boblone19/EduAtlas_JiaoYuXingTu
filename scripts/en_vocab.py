@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """英语 6 册的词汇复现统计。
 
-为什么要单独算：英语 8 册里 5下、6下 没有带中文释义的词表（另一套版式），
+为什么要单独算：英语 8 册里 五年级下、六年级下 没有带中文释义的词表（另一套版式），
 其余 6 册的词表早就抽在 data/derived/en/<book>/units/<uid>.json 的 words 字段里，
 但从没被用起来过。这张统计回答一个具体问题：**一个词学完之后，还会不会再出现？**
 
@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EN = ROOT / "data" / "derived" / "en"
 BOOKS = ["en-g3a", "en-g3b", "en-g4a", "en-g4b", "en-g5a", "en-g6a"]
-LAYERS = dict(zip(BOOKS, ["3上", "3下", "4上", "4下", "5上", "6上"]))
+LAYERS = dict(zip(BOOKS, ["三年级上", "三年级下", "四年级上", "四年级下", "五年级上", "六年级上"]))
 
 
 def key(w: str) -> str:
@@ -60,7 +60,7 @@ def stat() -> dict:
 
     return {
         "books": BOOKS,
-        "note": "5下、6下 是另一套版式，书末没有带中文释义的词表，未计入",
+        "note": "五年级下、六年级下 是另一套版式，书末没有带中文释义的词表，未计入",
         "tokens": tokens,
         "unique": len(occ),
         "perUnit": {

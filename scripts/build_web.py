@@ -45,7 +45,16 @@ def read(p: Path) -> str:
 
 
 def main() -> None:
-    book = sys.argv[1] if len(sys.argv) > 1 else "chn-g1a"
+    # 不带参数 = 重建全部 12 册（以前默认只建 chn-g1a，其余 11 册停在旧数据上，
+    # 改一次册次写法/要素就会只更新一册，页面之间口径不一致）。
+    arg = sys.argv[1] if len(sys.argv) > 1 else ""
+    books = [arg] if arg and arg != "all" else [
+        "chn-g%d%s" % (g, s) for g in range(1, 7) for s in "ab"]
+    for b in books:
+        build_one(b)
+
+
+def build_one(book: str) -> None:
     base = ROOT / "data" / "derived" / "chn" / book
     out_dir = ROOT / "output" / "web" / "chn" / book
 

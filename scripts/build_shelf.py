@@ -322,20 +322,20 @@ def main() -> None:
       <h3><a href="chnmap.html">语文</a> <em>19 列</em></h3>
       <ul>
         <li>横轴是<b>能力线</b>：左 3 列是先决（拼音 / 识字 / 写字），后面 16 条是读与写。</li>
-        <li>识字、写字两列铺到 <b>5下（__C_LIT__ 册）</b>；6上、6下 的单元目标里不再写识字数。</li>
-        <li>16 条读写线里，<b>「留心观察」到 4上 就结束</b>——教材的「观察」只有三个单元。</li>
+        <li>识字、写字两列铺到 <b>五年级下（__C_LIT__ 册）</b>；六年级上、六年级下 的单元目标里不再写识字数。</li>
+        <li>16 条读写线里，<b>「留心观察」到 四年级上 就结束</b>——教材的「观察」只有三个单元。</li>
       </ul>
     </div>
     <div class="shape-col">
       <h3><a href="enmap.html">英语</a> <em>__N_EN_THEME__ 条话题</em></h3>
       <ul>
         <li>横轴是<b>话题</b>：纵轴 8 册（另加两个预备格），__N_EN__ 个教材单元装进 __N_EN_THEME__ 条话题，图上还多 1 条预备级话题。</li>
-        <li>每册 <b>__E_STD__ 格</b>（5下 12、6下 9 是例外）——英语按「每学期 10 个话题」切平，比另两科匀。</li>
+        <li>每册 <b>__E_STD__ 格</b>（五年级下 12、六年级下 9 是例外）——英语按「每学期 10 个话题」切平，比另两科匀。</li>
         <li>一半以上的单元在讲<b>已经出现过的话题</b>，而且回来的那些几乎都隔了一册以上。</li>
       </ul>
     </div>
   </div>
-  <p class="shape-note">三张的<b>纵轴都是册次</b>（1上 在最下面、6下 在最上面），所以能并排看；<b>横轴各是各的</b>——数学是主题、语文是能力线、英语是话题。所以同一根竖线在三张图上不是一个意思：在数学上是「同一个主题出现在哪几册」，在语文上是「同一条能力线」，在英语上是「同一条话题」。</p>
+  <p class="shape-note">三张的<b>纵轴都是册次</b>（一年级上 在最下面、六年级下 在最上面），所以能并排看；<b>横轴各是各的</b>——数学是主题、语文是能力线、英语是话题。所以同一根竖线在三张图上不是一个意思：在数学上是「同一个主题出现在哪几册」，在语文上是「同一条能力线」，在英语上是「同一条话题」。</p>
 </div>
 <!--WB_JS-->
 <!--WB_INIT-->
@@ -453,7 +453,7 @@ def main() -> None:
     _m_busy, _m_busy_n = _mper.most_common(1)[0]
     _m_thin_n = min(_mper.values())
     _sem = {"a": "上", "b": "下"}
-    _m_thin_labs = ["%d%s" % (g, _sem.get(s, s)) for (g, s), n in sorted(_mper.items())
+    _m_thin_labs = ["%s年级%s" % ("一二三四五六"[g - 1], _sem.get(s, s)) for (g, s), n in sorted(_mper.items())
                     if n == _m_thin_n]
     _lit_books = sum(1 for _b in BOOKS
                      if any(g["type"] == "read_char"
@@ -461,13 +461,13 @@ def main() -> None:
                             for g in (_u.get("goals") or [])))
     _en_std = _col.Counter(_en_per.values()).most_common(1)[0][0]
     assert _m_units == 78 and _m_once == 8, "数学的形状变了，首页那三句要重写"
-    assert _m_busy == (4, "b") and _m_busy_n == 24, "4下 不再是最挤的一册"
-    assert _m_thin_labs == ["1上", "2上", "2下"], "最稀的三册变了"
+    assert _m_busy == (4, "b") and _m_busy_n == 24, "四年级下 不再是最挤的一册"
+    assert _m_thin_labs == ["一年级上", "二年级上", "二年级下"], "最稀的三册变了"
     assert _lit_books == 10, "识字列不再覆盖 10 册"
 
     portal = (portal.replace("__M_UNITS__", str(_m_units))
                     .replace("__M_ONCE__", str(_m_once))
-                    .replace("__M_BUSY__", "%d%s %d" % (_m_busy[0], _sem[_m_busy[1]], _m_busy_n))
+                    .replace("__M_BUSY__", "%s年级%s %d" % ("一二三四五六"[_m_busy[0] - 1], _sem[_m_busy[1]], _m_busy_n))
                     .replace("__M_THIN__", "%s 各 %d" % ("、".join(_m_thin_labs), _m_thin_n))
                     .replace("__C_LIT__", str(_lit_books))
                     .replace("__E_STD__", str(_en_std)))

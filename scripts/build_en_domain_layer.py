@@ -41,7 +41,7 @@ def grade_label(book_id: str, edition: str) -> str:
     """en-g3a / en-rm-g6b -> 三上 / 六下。"""
     tag = book_id.split("-")[-1]          # g3a
     g, sem = int(tag[1]), tag[2]
-    return f"{CN[g]}{'上' if sem == 'a' else '下'}"
+    return f"{CN[g]}年级{'上' if sem == 'a' else '下'}"
 
 
 def tokens(text: str) -> set[str]:

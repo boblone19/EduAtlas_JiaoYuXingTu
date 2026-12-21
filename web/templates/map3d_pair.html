@@ -39,6 +39,7 @@
   #legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
   #legend .ring{width:8px;height:8px;border-radius:50%;background:none;border:1px solid #ffc478}
   #legend .dash{width:8px;height:8px;border-radius:50%;background:none;border:1px dashed #7fd8e8}
+  #legend .gring{width:8px;height:8px;border-radius:50%;background:none;border:1px solid #7ed6a0}
   #tip{position:fixed;z-index:20;max-width:320px;padding:9px 12px;border-radius:9px;
     background:rgba(7,12,20,.94);border:1px solid rgba(110,160,220,.26);
     font-size:12.5px;line-height:1.6;color:#dce8f6;pointer-events:none;display:none;
@@ -100,7 +101,7 @@
 </div>
 <div class="hud" id="chips"></div>
 <div id="legend"></div>
-<div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材编了但 Marble 没有，青虚环＝Marble 有但我们没编</div>
+<div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有</div>
 <div id="tip"></div>
 <div id="card"></div>
 <div id="zoomctl"><button id="zin">＋</button><button id="zout">－</button><button id="zrst">⌂</button></div>
@@ -439,7 +440,8 @@ function drawStars(g){
     if(pinCell>=0 && p.c!==pinCell) dim *= 0.5;
     c.globalAlpha = (p.k===0 ? 1 : 0.9) * dim;
     c.drawImage(g.sp[p.w], q.x-sz, q.y-sz, sz*2, sz*2);
-    // 孤星：金实环 = 教材编了但 Marble 没有；青虚环 = Marble 有但我们没编
+    // 孤星：金实环 = 教材编了但 Marble 没有；青虚环 = Marble 有但我们没编；
+    // 绿细环 = 学前有（教材不编、中国学前指南有目标，不算缺口）
     // 默认只给"耳语级"的环，鼠标压上去金环才亮；211 个青环全亮会把云变成点阵
     if(p.f && showGhost && sz > 1.2){
       const hot = (p === lit);
@@ -448,6 +450,7 @@ function drawStars(g){
       c.globalAlpha = (hot ? 0.95 : base) * ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
       c.beginPath(); c.arc(q.x, q.y, sz + (hot? 4 : power? 2.2 : 2.6), 0, 6.2832);
       if(p.f===1){ c.strokeStyle = "rgba(255,196,120,1)"; c.lineWidth = hot?1.6:1; c.setLineDash([]); }
+      else if(p.f===3){ c.strokeStyle = "rgba(126,214,160,1)"; c.lineWidth = hot?1.6:1.1; c.setLineDash([]); }
       else { c.strokeStyle = "rgba(127,216,232,1)"; c.lineWidth = 1; c.setLineDash([2.2,2.2]); }
       c.stroke(); c.setLineDash([]);
     }
@@ -527,28 +530,44 @@ function drawRuler(g){
   const stack = g_stack;
   const left = stack ? true : g.side < 0;
   // 标尺放在各自盘的外侧：左盘放左边，右盘放右边；竖排时都靠左
-  const tx = stack ? 46 : (left ? Math.max(34, b.x0 - 20) : Math.min(W-34, b.x1 + 20));
+  let tx = stack ? 46 : (left ? Math.max(34, b.x0 - 20) : Math.min(W-34, b.x1 + 20));
   const y0 = Math.max(b.y0 + 20, 78), y1 = Math.min(b.y1 - 20, H-118);
   if(!(y1 > y0 + 60)) return;
   const rgb = g.palette[0].rgb.join(",");
-  // 先立一条轴：只有短刻度的散点读不出"这是一根标尺"
-  c.fillStyle = `rgba(${rgb},0.22)`;
-  c.fillRect(tx-0.5, y0, 1, y1-y0);
   const step = stack ? 2 : 1;                  // 窄屏隔一格标一个字，否则糊成一片
+  const baseF = stack ? 10 : 11;
+  // 刻度文本先算出来再定量长：「一年级上 · 6 岁」比旧的「1上」宽得多，
+  // 左边距只有 60 来像素，不夹一下就会被画布切掉半截（2026-12-21 改册次写法后暴露）
+  const items = [];
   for(let li=0; li<g.n; li++){
     const y = y0 + (y1-y0)*li/(g.n-1);
-    c.fillStyle = `rgba(${rgb},0.30)`;
-    if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
-    if(li % step) continue;
     const on = (focusRing === li && g.i === focus);
     // 年龄是两套时间轴唯一能对读的量：全景下选中才标（挤），飞进去之后每格都标（有地方）
     const showAge = g.age && g.age[li] && (on || (focus >= 0 && g.i === focus));
     const txt = g.ruler[li] + (showAge ? " · " + g.age[li] + " 岁" : "");
-    c.font = (on ? "600 " : "") + (stack?10:11)+"px system-ui"; c.textAlign = left ? "right" : "left";
-    c.fillStyle = on ? "rgba(196,220,255,0.98)" : "rgba(120,142,176,0.62)";
-    c.fillText(txt, left ? tx-13 : tx+13, y+4);
-    g.lab.push({x: left ? tx-13 : tx+13, y: y+4, li});
+    items.push({y: y, on: on, txt: txt, li: li});
   }
+  c.font = baseF + "px system-ui";
+  let mw = 0; items.forEach(it=>{ if(it.li % step === 0) mw = Math.max(mw, c.measureText(it.txt).width); });
+  if(left){
+    // 右对齐、锚点在 tx-13：要保证 tx-13-mw 不越界，最多把轴往里推，不许推出盘心
+    tx = Math.max(tx, Math.min(mw + 17, W * 0.46));
+  } else {
+    tx = Math.min(tx, Math.max(W - mw - 17, W * 0.54));
+  }
+  // 先立一条轴：只有短刻度的散点读不出"这是一根标尺"
+  c.fillStyle = `rgba(${rgb},0.22)`;
+  c.fillRect(tx-0.5, y0, 1, y1-y0);
+  items.forEach(it=>{
+    const y = it.y, on = it.on;
+    c.fillStyle = `rgba(${rgb},0.30)`;
+    if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
+    if(it.li % step) return;
+    c.font = (on ? "600 " : "") + baseF + "px system-ui"; c.textAlign = left ? "right" : "left";
+    c.fillStyle = on ? "rgba(196,220,255,0.98)" : "rgba(120,142,176,0.62)";
+    c.fillText(it.txt, left ? tx-13 : tx+13, y+4);
+    g.lab.push({x: left ? tx-13 : tx+13, y: y+4, li: it.li});
+  });
   // 星系名 + 口径 + 进入提示（压在星点上，必须带一层暗描边才读得清）
   const mid = (b.x0+b.x1)/2;
   c.textAlign = "center";
@@ -797,7 +816,7 @@ function crumb(){
 }
 function hint(){
   hintEl.innerHTML = focus<0
-    ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材编了但 Marble 没有，青虚环＝Marble 有但我们没编"
+    ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有"
     : (focusCell<0
         ? "点子星云就地展开 · 点一颗星看它直接的上下游 · 点标尺刻度只看这一册 · Esc 退回两朵并排"
         : "实线＝强依赖 · 虚线＝弱关联 · 卡里列先会（它靠谁）/ 解锁（谁靠它） · Esc 退回星系 ·「← 星系群」回到两朵并排");
@@ -956,7 +975,9 @@ function hover(x,y){
   hoverCell = h ? (h.cell ? h.cell.idx : (h.p ? h.p.c : -1)) : -1;
   if(hoverPt){
     const p = hoverPt, g = h.g;
-    const tag = p.f===1 ? "教材编了 · Marble 没有" : p.f===2 ? "Marble 有 · 教材没编" : kindName(g,p);
+    const tag = p.f===1 ? "教材编了 · Marble 没有"
+              : p.f===2 ? "Marble 有 · 教材没编"
+              : p.f===3 ? "Marble 有 · 教材不编 · 学前指南有目标" : kindName(g,p);
     tip.innerHTML = `<div>${esc(p.zh || p.n)}</div><div class="t">${esc(g.title)} · ${esc(g.cells[p.c].bk)} · ${esc(tag)}</div>`;
     tip.style.display = "block"; placed(x,y);
     cv.style.cursor = "pointer"; cv.classList.add("enter");
@@ -1056,6 +1077,7 @@ function buildLegend(){
       `<span><i style="background:#6f9dff"></i>共同 ${m.cn.common} ↔ ${m.mb.common}</span>`+
       `<span><span class="ring" style="margin-right:6px"></span>教材独有 ${m.cn.ownOnly}</span>`+
       `<span><span class="dash" style="margin-right:6px"></span>Marble 独有 ${m.mb.theirOnly}</span>`+
+      `<span><span class="gring" style="margin-right:6px"></span>学前有 ${m.mb.preOnly}</span>`+
     `</div><div class="row">`+ gv(G[0], "人教版") + gv(G[1], "Marble") + `</div>`;
 }
 document.getElementById("zin").onclick  = ()=>zoomBy(1.35);

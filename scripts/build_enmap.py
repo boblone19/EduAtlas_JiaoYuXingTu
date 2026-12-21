@@ -7,7 +7,7 @@
 
 数据来源 data/derived/en/<book>/themes.json（见 scripts/extract_en_themes.py）：
   units = 归并后的话题名，raw = 教材目录上的原话。
-5下、6下 那两册的教材没有话题栏（另一套版式），话题是按单元标题人工定的，
+五年级下、六年级下 那两册的教材没有话题栏（另一套版式），话题是按单元标题人工定的，
 图上用**空心点**标出来，不跟教材原话混在一起。
 
 分两个区：
@@ -26,11 +26,11 @@ TPL = os.path.join(ROOT, "web", "templates", "enmap.html")
 TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
 OUT = os.path.join(ROOT, "output", "web", "enmap.html")
 
-LAYERS = ["1上", "1下", "3上", "3下", "4上", "4下", "5上", "5下", "6上", "6下"]
+LAYERS = ["一年级上", "一年级下", "三年级上", "三年级下", "四年级上", "四年级下", "五年级上", "五年级下", "六年级上", "六年级下"]
 BOOKS = ["en-g3a", "en-g3b", "en-g4a", "en-g4b", "en-g5a", "en-g5b", "en-g6a", "en-g6b"]
-LIDX = {b: i + 2 for i, b in enumerate(BOOKS)}     # 横轴最左两格留给 1上/1下 的预备层
+LIDX = {b: i + 2 for i, b in enumerate(BOOKS)}     # 横轴最左两格留给 一年级上/一年级下 的预备层
 
-# 1上/1下 不是教材（英语教材从三年级起）。这两格指向已有的家长指南 en/prep.html：
+# 一年级上/一年级下 不是教材（英语教材从三年级起）。这两格指向已有的家长指南 en/prep.html：
 # 课标把 1–2 年级定为「预备级，以视听说为主」，所以这两年做的是同一件事，图上就是一个话题讲两次。
 PREP = [
     {"book": "en-p1a", "li": 0, "no": 1,
@@ -41,7 +41,7 @@ PREP = [
      "theme": "Listening & Speaking", "href": "en/prep.html"},
 ]
 
-# 版面：纵轴是册次（1上 在最下、6下 在最上），横轴是话题——和语文、数学那两张同一个朝向。
+# 版面：纵轴是册次（一年级上 在最下、六年级下 在最上），横轴是话题——和语文、数学那两张同一个朝向。
 # 话题比册多得多（56 对 10），所以列窄、行高，话题名竖排在底下。
 PAD_LEFT, PAD_TOP, PAD_BOTTOM, PAD_RIGHT = 78, 46, 158, 34
 COLW = 30
@@ -81,13 +81,13 @@ single = sorted([t for t, a in by_theme.items() if len(a) == 1],
                 key=lambda t: (by_theme[t][0]["li"], t))
 order = multi + single
 
-# 图上比教材多一条话题：预备级那两格（1上/1下）共用「Listening & Speaking」。
+# 图上比教材多一条话题：预备级那两格（一年级上/一年级下）共用「Listening & Speaking」。
 # 分区标题和统计条要分清「教材 17 条」和「图上 18 条」，否则和下面读数打架。
 _prep_only = [t for t in multi if all(u.get("prep") for u in by_theme[t])]
 _multi_ment = [t for t in multi if t not in _prep_only]
 assert len(_multi_ment) == 17 and len(_prep_only) == 1, "预备级那条话题变了，标题要重写"
 
-# ---- 版面：纵轴册次（1上 最下、6下 最上），横轴话题；左边一区是「回来过的」，右边是「只讲一次的」----
+# ---- 版面：纵轴册次（一年级上 最下、六年级下 最上），横轴话题；左边一区是「回来过的」，右边是「只讲一次的」----
 ROWY = [round(PAD_TOP + (len(LAYERS) - 1 - i) * ROWH, 1) for i in range(len(LAYERS))]  # 册 i 的行中线
 H = round(PAD_TOP + len(LAYERS) * ROWH + PAD_BOTTOM)
 
@@ -188,15 +188,15 @@ assert len(_ment) == 81 and len(_bt) == 55, "教材单元/话题数变了，读�
 assert len(_multi2) == 17 and len(_single2) == 38, "多次/单次的分法变了"
 assert len(_same) == 0, "出现了「只在本册重复、不跨册」的话题，第 2 条要重写"
 assert set(_inbook) == {"Festivals", "Helping each other"}, "当册内重复两次的话题变了"
-# 当册重复的那几个单元，写成「6上 第 3 单元」这样，免得文案与数据脱节
+# 当册重复的那几个单元，写成「六年级上 第 3 单元」这样，免得文案与数据脱节
 _parts = []
 for _t, _a in _inbook.items():
     _c2 = collections.Counter(u["li"] for u in _a)
     _parts.append("%s（%s）" % (_t, " / ".join(
         "%s 第 %d 单元" % (LAYERS[u["li"]], u["no"]) for u in _a if _c2[u["li"]] > 1)))
 _inbook_txt = "；".join(_parts)
-assert _new[2] == _n_units[2] == 10, "3上 不再是 10 个单元 10 个新话题"
-assert max(_n_units.values()) == 12 and _n_units[2 + _half + 1] == 12, "5下 不再是唯一 12 单元的册"
+assert _new[2] == _n_units[2] == 10, "三年级上 不再是 10 个单元 10 个新话题"
+assert max(_n_units.values()) == 12 and _n_units[2 + _half + 1] == 12, "五年级下 不再是唯一 12 单元的册"
 
 reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for a, b in [
     ("一半在还账",
@@ -210,11 +210,11 @@ reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for 
      "当册内就重复的只有 %d 条：%s。"
      % (len(_multi2), len(_inbook), _inbook_txt)),
     ("越开越少",
-     "3上 10 个单元全是新话题，到 6下 只剩 %d 个新的。前四册开 %d 条新话题（%d 个单元），"
+     "三年级上 10 个单元全是新话题，到 六年级下 只剩 %d 个新的。前四册开 %d 条新话题（%d 个单元），"
      "后四册只开 %d 条（%d 个单元）——后四册有 %d 个单元在还旧账。图上只看得出「越往上越稀」，稀到什么程度得算。"
      % (_new[9], _front_new, _front_u, _back_new, _back_u, _back_u - _back_new)),
     ("一册十格",
-     "除了 5下 12 个、6下 9 个，其余六册都是 10 个单元——英语是按「每学期 10 个话题」切平的，"
+     "除了 五年级下 12 个、六年级下 9 个，其余六册都是 10 个单元——英语是按「每学期 10 个话题」切平的，"
      "所以图上每一行都是十来个点，横着看过去很匀。数学那张不是：一册 7–10 个单元，"
      "行的高低一样但格子疏密差得多。"),
 ])

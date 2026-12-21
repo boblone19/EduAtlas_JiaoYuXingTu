@@ -2984,3 +2984,30 @@ Pictograms and tally charts ↔ 目标2「简单的记录表、统计图」，Se
 
 **不做**：Marble 英语 3–5 岁那批（音素、blending）不进这张表——指南五领域里没有英语，
 中国幼儿园也不设英语课，那是母语读写 vs 外语的结构差异。
+
+---
+
+## D-162 册次写法统一为「一年级上」，pair 页补「学前有」第四态
+
+**背景**：项目里到处都是「1上 / 3下」这类册次缩写，读起来要翻译一次；同时 D-161 落地后
+`marble-cover.html` 有了四态，但星系群 `map3d-pair.html` 仍只认三种，4 条「学前有」的 Marble
+条目在孤星里被算成「Marble 有但我们没编」。
+
+**册次口径**：统一 `X年级上 / X年级下`（`一年级上` 而不是 `1上`）。正则
+`(?<![0-9A-Za-z\u4e00-\u9fff])([1-6])([上下])` → `X年级Y`，对 `data/derived`、`scripts`、`web`、
+`docs` 原文替换（不 dump JSON，保格式与键序），共 2241 处。`docs/DECISIONS.md` 自身跳过——
+旧条目的原写法保留，不回头改写历史。
+
+**连带修掉的两个管线洞**：
+- `build_web.py` 原来默认只建 `chn-g1a` 一册，其余 11 册停在上一次的旧页面；改成不带参数即建全 12 册。
+- `build_marble_coverage.py` 根本不在 `build_all.py` 里，覆盖率页一直是手工产物；已补成第 24 步。
+
+**pair 第四态**：`f` 取值扩到 `0 共同 / 1 教材独有 / 2 Marble 独有 / 3 学前有`。
+`build_pair.py` 读 `pre6_guide.json`，只把 `verdict ∈ strong/part` **且** 覆盖判定仍为 `none` 的
+条目升成 `f=3`（能从 `none` 升，不碰 `form`），画**绿细实环**，图例加「学前有 N」，
+`meta.mb.preOnly` 输出。数字：`Marble 独有` 211 → 207，`学前有 4`。
+
+**标尺防裁切**：`一年级上` 比 `1上` 宽一截，左盘竖排标尺被画布左缘切掉。`drawRuler` 改成先按
+实际字体 `measureText` 量最宽刻度，再把轴位夹到 `mw+17` 以内（右侧对称）。
+
+**状态**：`build_all.py` 24 步全绿；`output/web` 册次旧写法残留 0。

@@ -42,6 +42,7 @@ STEPS = [
     ("页面·立体星图（星系版）", "scripts/build_galaxy.py"),
     ("页面·Marble 单盘（存档）", "scripts/build_marble_galaxy.py"),
     ("页面·教育星图（星系群）", "scripts/build_pair.py"),
+    ("页面·Marble 覆盖率", "scripts/build_marble_coverage.py"),
     ("页面·语文地图", "scripts/build_chnmap.py"),
     ("页面·英语地图", "scripts/build_enmap.py"),
     ("页面·搜一搜", "scripts/build_search.py"),

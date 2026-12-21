@@ -34,7 +34,8 @@ DER = os.path.join(ROOT, "data", "derived")
 
 LAYERS = [(1, "a"), (1, "b"), (2, "a"), (2, "b"), (3, "a"), (3, "b"),
           (4, "a"), (4, "b"), (5, "a"), (5, "b"), (6, "a"), (6, "b")]
-LABEL = ["%d%s" % (g, "上" if s == "a" else "下") for g, s in LAYERS]
+CN = "一二三四五六"
+LABEL = ["%s年级%s" % (CN[g - 1], "上" if s == "a" else "下") for g, s in LAYERS]
 LIDX = {k: i for i, k in enumerate(LAYERS)}
 
 KIND = {
