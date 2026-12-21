@@ -133,8 +133,15 @@ def build_payload():
                             "per": per, "total": L.get("total", 0)})
 
     sub = collections.Counter(p["s"] for p in pts)
+    # 年级 ↔ 年龄对照（用户口径），只用来和 Marble 的年龄轴对读，不参与任何判定
+    age = {}
+    try:
+        for b in load("grade_age.json")["books"]:
+            age[b["li"]] = b["age"]
+    except Exception:
+        pass
     return {
-        "books": [{"li": i, "label": LABEL[i]} for i in range(12)],
+        "books": [{"li": i, "label": LABEL[i], "age": age.get(i, "")} for i in range(12)],
         "units": units, "pts": pts, "pre": pre, "chains": chains, "bridges": bridges,
         "stats": {"pts": len(pts), "units": len(units), "pre": len(pre), "preMiss": miss,
                   "chains": len(chains), "bridges": len(bridges),

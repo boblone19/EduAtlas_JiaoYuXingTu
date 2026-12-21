@@ -270,6 +270,7 @@ def main():
                      {"c": "#45c8a8", "rgb": [69, 200, 168]}],
          "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
          "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn,
+         "age": [b.get("age", "") for b in dcn["books"]],
          "subj": [{"w": 0, "name": "数学"}, {"w": 1, "name": "语文"}, {"w": 2, "name": "英语"}]},
         {"k": "mb", "title": "Marble 星系", "sub": "数学 514 + 英语 327 · 外部对照",
          "axis": "星环 = 起始年龄（3–13 岁）", "side": 1, "enter": "map3d-marble.html",
