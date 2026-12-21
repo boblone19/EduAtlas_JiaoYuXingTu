@@ -39,10 +39,10 @@
 | --- | --- | --- | ---: | --- | --- |
 | 小学 | 语文 | `elementary-school/chinese/` | 12 | 人教版 | 一上 ~ 六下，完整 |
 | 小学 | 数学 | `elementary-school/mathematics/` | 12 | 人教版 | 一上 ~ 六下，完整 |
-| 小学 | 英语 | `elementary-school/english/` | 16 | 人教版 8 / 湘少版 8 | 三年级起点，三上 ~ 六下，两套并行 |
+| 小学 | 英语 | `elementary-school/english/` | 16 | 人教版 8 / 湘少版 8 | 三上 ~ 六下，两套并行（英语自三年级起开设，一、二年级无教材） |
 | 初中 | 语文 | `junior-high-school/chinese/` | 6 | 人教版 | 七上 ~ 九下，完整 |
 | 初中 | 数学 | `junior-high-school/mathematics/` | 12 | 人教版 6 / 湘教版 6 | 七上 ~ 九下，两套并行 |
-| 初中 | 英语 | `junior-high-school/english/` | 5 | 人教版 | 七上 ~ 八下 + 九上，缺九下 |
+| 初中 | 英语 | `junior-high-school/english/` | 5 | 人教版 | 七上 ~ 八下 + 九上（九年级下册无教材） |
 | 初中 | 物理 | `junior-high-school/physics/` | 3 | 人教版 | 八上、八下、九全一册，完整 |
 | 初中 | 化学 | `junior-high-school/chemistry/` | 2 | 人教版 | 九上、九下，完整 |
 | 高中 | 语文 | `senior-high-school/chinese/` | 5 | 人教版 | 必修上下 + 选择性必修上中下 |
@@ -52,6 +52,19 @@
 | 高中 | 化学 | `senior-high-school/chemistry/` | 5 | 人教版 | 必修 1-2 + 选择性必修 1-3 |
 
 合计与逐册页数、文本层体检结果见 `docs/inventory.md`（由脚本生成，勿手改）。
+
+### 两个和「册数是否完整」有关的常识，别当成缺失
+
+- **小学英语从三年级起开设**，一、二年级本就没有英语教材；人教、湘少都只出 3~6 年级。
+- **初中英语九年级只有上册**（九下用于中考复习，不是教材册次）。
+
+### 英语两套并存的三点注意
+
+1. 小学英语 `人教版 8 册` **不是同一个系列**：三上~六上是「精通」，五下、六下是「PEP（三年级起点）」。
+   做跨教材对齐时不能把人教社当成一条连续年级线。
+2. 现行派生数据（`data/derived/en/`）**按湘少版抽取**，清单里 `eng-g3a` 指湘少版、`eng-g3a-rm` 指人教社。
+   要换源先跑 `scripts/extract_en_rm.py` 抽人教社，别直接改 `PUBLISHER`。
+3. 两套的领域对齐结论见 `docs/en-editions-merge.md`（40 个领域：共有 28、仅湘少 9、仅人教 3）。
 
 ## 与清单的关系
 
