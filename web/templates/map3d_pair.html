@@ -420,6 +420,32 @@ function drawFog(g){
   c.restore(); c.globalAlpha = 1;
 }
 
+// 借来的星团（湘教版补充册）：这些单元不属于人教版自己编的那条线。
+// 只在鼠标压上去、或这个团被点开时才画虚环——常亮会在斜视角下跟"册次标尺"的线性刻度错位，
+// 让人把"八下"读成"三年级"；静态识别交给图例和卡片里的「借自湘教版」文字。
+function drawBorrowed(g){
+  if(!g.cells || g.i!==focus) return;
+  const c = ctx;
+  g.cells.forEach((cell, ci)=>{
+    if(!cell.br) return;
+    if(ci!==focusCell && ci!==hoverCell) return;
+    if(filterSub>=0 && cell.w!==filterSub) return;
+    const p = proj(cell.wx, cell.y, cell.z, g.px, g.py);
+    const rad = cell.fr * p.s * 1.02;          // 贴着星团雾的外缘，别比雾还大
+    if(rad < 6) return;
+    c.save();
+    c.globalAlpha = 0.55;
+    c.strokeStyle = "rgba(240,196,110,0.9)";
+    c.lineWidth = 1; c.setLineDash([3,3.4]);
+    c.beginPath(); c.arc(p.x, p.y, rad, 0, 6.2832); c.stroke();
+    c.setLineDash([]);
+    c.font = "10px system-ui"; c.textAlign = "center";
+    c.fillStyle = "rgba(240,205,140,0.95)";
+    c.fillText("借", p.x, p.y - rad - 3);
+    c.restore();
+  });
+}
+
 function drawStars(g){
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
   const power = g.k==="mb";        // Marble 的孤星多一倍，默认要更淡
@@ -728,7 +754,7 @@ function showCellCard(g, ci){
   const age = (g.age && g.age[cell.li]) ? ` · ≈ ${g.age[cell.li]} 岁` : "";
   card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
     <h3>${esc(cell.nm)}</h3>
-    <div class="meta">${esc(g.title)} · ${esc(cell.bk)}${esc(age)} · ${cell.pts.length} 星点</div>
+    <div class="meta">${esc(g.title)} · ${esc(cell.bk)}${esc(age)} · ${cell.pts.length} 星点${cell.br?' · <b style="color:#f0c46e">借自湘教版</b>（非人教版）':''}</div>
     ${cell.nmEn ? `<div class="meta" style="color:#5f7784;margin-top:-2px">${esc(cell.nmEn)}</div>` : ""}
     <div class="k">星 型</div>
     <div>${Object.keys(byT).sort((a,b)=>+a-+b).map(t=>
@@ -750,7 +776,7 @@ function showRingCard(g, li){
     <h3>星环 · ${esc(g.ruler[li])}${esc(age)}</h3>
     <div class="meta">${esc(g.title)}${subName ? " · 只看" + esc(subName) : ""} · ${cells.length} 子星云 · ${tot} 星点</div>`;
   cells.forEach(c=>{
-    html += `<div class="k">${esc(c.nm)} · ${c.pts.length} 点</div><ul>`;
+    html += `<div class="k">${esc(c.nm)} · ${c.pts.length} 点${c.br?' · 借自湘教版':''}</div><ul>`;
     c.pts.forEach(pi=>{
       const p = g.pts[pi];
       html += `<li>${esc((p.zh || p.n).slice(0,44))}${p.p ? `<span class="pg">p${p.p}</span>` : ""}</li>`;
@@ -767,7 +793,8 @@ function showStarCard(g, p){
   const xs = (g.xedges||[]).filter(x=>x.a===p.i);
   const cell = g.cells[p.c];
   const extra = (p.p ? ` · 教材 p${p.p}` : "")
-              + (p.a1 !== undefined ? ` · ${p.a1}${p.a2!==p.a1?"–"+p.a2:""} 岁` : "");
+              + (p.a1 !== undefined ? ` · ${p.a1}${p.a2!==p.a1?"–"+p.a2:""} 岁` : "")
+              + (p.br ? ` · <b style="color:#f0c46e">借自湘教版</b>` : "");
   card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
     <h3>${esc(p.zh || p.n)}</h3>
     <div class="meta">${esc(g.title)} · ${esc(cell.bk)} · ${esc(kindName(g,p))}${extra}</div>
@@ -858,6 +885,7 @@ function frame(t){
     order.forEach(g=>{ if(!NO.has("arms")) drawArms(g); });
     order.forEach(g=>{ if(!NO.has("core")) drawCore(g); });
     order.forEach(g=>{ if(!NO.has("fog")) drawFog(g); });
+    if(!NO.has("borrow")) order.forEach(drawBorrowed);
     if(focus>=0 && !NO.has("halo")) drawCellHalo(G[focus]);
     if(focus>=0 && !NO.has("helix")) drawHelix(G[focus]);
     order.forEach(g=>{ if(!NO.has("stars")) drawStars(g); });
@@ -983,7 +1011,7 @@ function hover(x,y){
     cv.style.cursor = "pointer"; cv.classList.add("enter");
   } else if(h && h.cell){
     const c = h.cell;
-    tip.innerHTML = `<div>${esc(c.nm)}</div><div class="t">${esc(h.g.title)} · ${esc(c.bk)} · ${c.pts.length} 星点 · 点一下展开</div>`;
+    tip.innerHTML = `<div>${esc(c.nm)}</div><div class="t">${esc(h.g.title)} · ${esc(c.bk)} · ${c.pts.length} 星点${c.br?' · 借自湘教版':''} · 点一下展开</div>`;
     tip.style.display = "block"; placed(x,y);
     cv.style.cursor = "pointer"; cv.classList.add("enter");
   } else if(h && focus < 0){
@@ -1078,6 +1106,8 @@ function buildLegend(){
       `<span><span class="ring" style="margin-right:6px"></span>教材独有 ${m.cn.ownOnly}</span>`+
       `<span><span class="dash" style="margin-right:6px"></span>Marble 独有 ${m.mb.theirOnly}</span>`+
       `<span><span class="gring" style="margin-right:6px"></span>学前有 ${m.mb.preOnly}</span>`+
+      // 借来的：湘教版补充册只补人教缺的节，性质是"中国侧有"，不是"人教版这一版有"
+      (m.cn.borrowed ? `<span><span class="ring" style="border-color:#f0c46e;border-style:dashed;margin-right:6px"></span>借 · 湘教版 ${m.cn.borrowed} 条</span>` : "")+
     `</div><div class="row">`+ gv(G[0], "人教版") + gv(G[1], "Marble") + `</div>`;
 }
 document.getElementById("zin").onclick  = ()=>zoomBy(1.35);

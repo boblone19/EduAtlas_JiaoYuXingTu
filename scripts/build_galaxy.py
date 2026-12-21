@@ -11,8 +11,8 @@ D-150：隐喻升 v2，"星桥"改名"旋臂"、"星轨"改名"递进星桥"（�
 **不再读 map3d.html 里内联的 payload**（这样单页 HTML 挪走/删掉都不影响星系群构建）。
 
 层级（只立数据支持得住的那几层）：
-  大星云 = 科目（3）
-  星环   = 册（12）
+  大星云 = 科目（3）+ 初中数学（D-190：同一根径向轴上多立一条，数据层 subject 不变）
+  星环   = 册（18：一年级上–九年级下，半径=册次=起始年龄 6–15）
   子星云 = 单元（math 102 / chn / en）
   恒星   = 单元目标里的核心概念（math concept；chn reading/writing；en function）
   行星   = 技能（math skill）
@@ -32,17 +32,29 @@ from _redirect import STUB_DIR, write_stub
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
 DER = os.path.join(ROOT, "data", "derived")
 
-LAYERS = [(1, "a"), (1, "b"), (2, "a"), (2, "b"), (3, "a"), (3, "b"),
-          (4, "a"), (4, "b"), (5, "a"), (5, "b"), (6, "a"), (6, "b")]
-CN = "一二三四五六"
+# D-190：星环从 12 册扩到 18 册（一年级上–九年级下），初中数学接在同一根径向轴上。
+# 只延长轴、不改学科：初中数学在视图层另立一条"大星云"，数据层 subject 仍是 math。
+LAYERS = [(g, s) for g in range(1, 10) for s in ("a", "b")]
+CN = "一二三四五六七八九"
 LABEL = ["%s年级%s" % (CN[g - 1], "上" if s == "a" else "下") for g, s in LAYERS]
 LIDX = {k: i for i, k in enumerate(LAYERS)}
+PRIMARY_MAX_GRADE = 6
 
 KIND = {
     "math": {"concept": 0, "skill": 1, "activity": 2, "review": 2},
     "chn": {"reading": 0, "writing": 0, "other": 2},
     "en": {"function": 0},
 }
+
+# 借来的证据：湘教版补充册（只抽人教没有的节）。书 id 里带 -hn 后缀。
+BORROWED_BOOKS = {"math-g8b-hn", "math-g9b-hn"}
+
+
+def nebula_of(c):
+    """视图层的大星云键：学科 + 学段。数据层不动 subject（D-190）。"""
+    if c["subject"] != "math":
+        return c["subject"]
+    return "math" if (c.get("grade") or 0) <= PRIMARY_MAX_GRADE else "math-jhs"
 
 
 def load(name):
@@ -56,11 +68,10 @@ def unit_key(c):
 
 
 def build_payload():
-# 星系图/网格图仍按小学 12 册（一年级上–六年级下）渲染：LAYERS/LIDX/主题列都只登记了这 12 册，
-# 七年级概念已进 concepts.json（264 条里的 39 条），要上图必须先重排星环（册次=起始年龄 6–15）与主题列。
-# 这里显式过滤，不做静默截断：过滤掉的是「还上图不了」的部分，不是「不存在」的部分。
+    # D-190：18 册全上（小学 12 + 初中 6）。七年级起只有数学有概念，语文英语本来就只到六年级，
+    # 所以外圈会是"只有一条大星云"的窄环——那正是数据现状，不补假点。
     cs = [c for c in load("concepts.json")["concepts"]
-          if c["grade"] and c["grade"] <= 6 and c["semester"] in ("a", "b")]
+          if c["grade"] and c["grade"] <= 9 and c["semester"] in ("a", "b")]
     for c in load("concepts_supplement.json")["concepts"]:
         c = dict(c)
         c["sup"] = True
@@ -77,6 +88,8 @@ def build_payload():
             uk2i[k] = len(units)
             uname = c.get("unit_name") or LABEL[LIDX[(c["grade"], c["semester"])]]
             units.append({"s": c["subject"], "li": LIDX[(c["grade"], c["semester"])],
+                          "nb": nebula_of(c),
+                          "br": 1 if c["book_id"] in BORROWED_BOOKS else 0,
                           "name": uname,
                           "zh": gloss["units"].get(uname, "") if c["subject"] == "en" else "",
                           "bid": c["book_id"], "n": 0, "ex": 0, "pr": 0})
@@ -107,7 +120,9 @@ def build_payload():
     for c in cs:
         ui = uk2i[(c["subject"], unit_key(c))]
         name = c["name"]
-        pts.append({"u": ui, "s": c["subject"], "k": KIND[c["subject"]].get(c["type"], 2),
+        pts.append({"u": ui, "s": c["subject"], "nb": nebula_of(c),
+                    "br": 1 if c["book_id"] in BORROWED_BOOKS else 0,
+                    "k": KIND[c["subject"]].get(c["type"], 2),
                     "n": name, "p": c.get("printed_page"), "i": c["id"],
                     "zh": gloss["pts"].get(c["id"], "") if c["subject"] == "en" else "",
                     "cl": [x for x in (c.get("clauses") or []) if x and x != name][:4]})
@@ -155,6 +170,7 @@ def build_payload():
                             "per": per, "total": L.get("total", 0)})
 
     sub = collections.Counter(p["s"] for p in pts)
+    nb = collections.Counter(p["nb"] for p in pts)
     # 年级 ↔ 年龄对照（用户口径），只用来和 Marble 的年龄轴对读，不参与任何判定
     age = {}
     try:
@@ -163,12 +179,16 @@ def build_payload():
     except Exception:
         pass
     return {
-        "books": [{"li": i, "label": LABEL[i], "age": age.get(i, "")} for i in range(12)],
+        "books": [{"li": i, "label": LABEL[i], "age": age.get(i, "")} for i in range(len(LAYERS))],
         "units": units, "pts": pts, "pre": pre, "chains": chains, "bridges": bridges,
         "stats": {"pts": len(pts), "units": len(units), "pre": len(pre), "preMiss": miss,
                   "preSeed": nseed,
                   "chains": len(chains), "bridges": len(bridges),
                   "math": sub.get("math", 0), "chn": sub.get("chn", 0), "en": sub.get("en", 0),
+                  # D-190：数学分小学/初中两段报数，"借湘教"单独报，免得混进人教版自己编的数里
+                  "mathPri": nb.get("math", 0), "mathJhs": nb.get("math-jhs", 0),
+                  "borrowed": sum(1 for p in pts if p["br"]),
+                  "booksPri": 12, "booksJhs": 6,
                   "star": sum(1 for p in pts if p["k"] == 0),
                   "planet": sum(1 for p in pts if p["k"] == 1),
                   "dwarf": sum(1 for p in pts if p["k"] == 2),
@@ -198,8 +218,9 @@ def main():
     print("星点 %d（恒星 %d / 行星 %d / 小行星 %d）| 单元 %d | 引力边 %d（落空 %d）| 递进星桥 %d | 旋臂 %d" % (
         st["pts"], st["star"], st["planet"], st["dwarf"], st["units"], st["pre"], st["preMiss"],
         st["chains"], st["bridges"]))
-    print("例题 %d / 做一做 %d | 三科 %d/%d/%d | 写出 %s (%d 字节)" % (
-        st["ex"], st["pr"], st["math"], st["chn"], st["en"], out, os.path.getsize(out)))
+    print("例题 %d / 做一做 %d | 数学 %d（小学 %d · 初中 %d，其中借湘教 %d）语文 %d 英语 %d | 写出 %s (%d 字节)" % (
+        st["ex"], st["pr"], st["math"], st["mathPri"], st["mathJhs"], st["borrowed"],
+        st["chn"], st["en"], out, os.path.getsize(out)))
     print("旧地址映射表 → _legacy/_redirects/（原地址已 404，只留档）")
 
 

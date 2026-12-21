@@ -21,15 +21,17 @@ RANK = {"hard": 2, "soft": 1}
 cov = json.load(open(COV, encoding="utf-8"))
 deps = json.load(open(DEP, encoding="utf-8"))["dependencies"]
 
-# ours 里可能指到七年级概念（七上已入库）。这张关系图只服务小学 12 册星系，
-# 优先保留小学概念；一条 Marble 条目若只由七年级概念支撑，就先不进图，等初中上图再接。
+# D-190：初中概念也进图了（18 册），所以这里不再过滤学段——
+# 一张先修图如果只收小学，跨学段的边（分数→分式、正比例→一次函数）会被静默丢掉。
 _PRIMARY = set()
+_STAGE = {}        # 概念 id -> 0 小学 / 1 初中；跨学段边要按这个收紧
 for _p in (os.path.join(ROOT, "data", "derived", "concepts.json"),
            os.path.join(ROOT, "data", "derived", "concepts_supplement.json")):
     if os.path.exists(_p):
         for _c in json.load(open(_p, encoding="utf-8"))["concepts"]:
-            if (_c.get("grade") or 0) <= 6:
+            if (_c.get("grade") or 0) <= 9:
                 _PRIMARY.add(_c["id"])
+                _STAGE[_c["id"]] = 0 if (_c.get("grade") or 0) <= 6 else 1
 
 m2o = {}
 for d in cov["domains"]:
@@ -44,15 +46,31 @@ for d in cov["domains"]:
 # 页面按 dup 调透明度：摊得越开越淡，否则一个概念对四个 Marble 条目会把密度虚放四倍。
 best = {}          # (a,b) -> (w, src_key, dup)
 src_count = {}     # src_key -> 展开条数
+both_many = set()  # 两端都是 1:N 的 Marble 边：n×m 摊开会造出大量"看似相关"的假先修
+cross_many = set()  # 跨学段但两端不都唯一的边：整条不摊
 for e in deps:
     t, p = e["topicId"], e["prerequisiteId"]
     if t not in m2o or p not in m2o:
+        continue
+    # D-190：两端映射都不唯一的边直接不摊。1:N × 1:M 会得到 n×m 条，其中大多数毫无关系
+    # （实测「知道什么是平均分 → 会画数轴」「乘法口诀求商 → 说无理数意义」这种）。
+    # 至少一端一对一，才说明这条 Marble 依赖在本方有明确落点，才值得迁。
+    if len(m2o[p]) > 1 and len(m2o[t]) > 1:
+        both_many.add(p + "|" + t)
         continue
     w = RANK.get(e.get("strength") or "soft", 1)
     key = p + "|" + t
     pairs = [(a, b) for a in m2o[p] for b in m2o[t] if a != b]
     if not pairs:
         continue
+    # D-190：跨学段的边只留两端都一对一的。跨学段本身是很强的断言（"四年级这个点解锁九年级那个点"），
+    # 一旦某端是 1:N，展开就会给出「平均分 → 会画数轴」「乘法口诀求商 → 说无理数意义」这种假先修。
+    # 同学段内保留 1:N（教材内部本来就稠，摊开还看得懂），跨学段收紧到一对一。
+    if any(_STAGE.get(a) != _STAGE.get(b) for a, b in pairs) and (len(m2o[p]) > 1 or len(m2o[t]) > 1):
+        cross_many.add(key)
+        pairs = [(a, b) for a, b in pairs if _STAGE.get(a) == _STAGE.get(b)]
+        if not pairs:
+            continue
     src_count[key] = len(pairs)
     for a, b in pairs:
         k = (a, b)
@@ -99,12 +117,11 @@ def tarjan(g):
 
 
 # 册次序：用来判断一条边是不是"教材往回过"（低册次依赖高册次 = 迁移产物，不是真先修）
-# 只用小学 12 册：这张关系图是星系图上「先会 / 解锁」那几种线的数据源，星系仍是 12 册布局，
-# 混进七年级节点会让 edges 里出现画不出来的端点（实测多 10 个 g7 节点、diff 上千行）。
+# D-190 起包含初中 18 册：`(grade-1)*2 + 上下` 对七–九年级自然成立（12…17），初中的边才判得出方向。
 cs = [c for c in json.load(open(os.path.join(ROOT, "data", "derived", "concepts.json"), encoding="utf-8"))["concepts"]
-      if (c.get("grade") or 0) <= 6]
+      if (c.get("grade") or 0) <= 9]
 sup = [c for c in json.load(open(os.path.join(ROOT, "data", "derived", "concepts_supplement.json"), encoding="utf-8"))["concepts"]
-       if (c.get("grade") or 0) <= 6]
+       if (c.get("grade") or 0) <= 9]
 ORDER = {}
 for c in cs + sup:
     if c.get("subject") == "math":
@@ -205,6 +222,7 @@ payload = {
         "inGraph": len(nodes),
         "cyclesDropped": dropped,
         "backwardDropped": len(backward),
+        "bothSidedDropped": len(both_many),
         "roots": sum(1 for v in nodes.values() if v["pre"] == 0),
         "leaves": sum(1 for v in nodes.values() if v["post"] == 0),
     },
@@ -218,7 +236,8 @@ s = payload["stats"]
 print("Marble 条目 %d → 我方点 %d；边 %d（hard %d / soft %d）" % (
     s["marbleTopicsUsed"], s["ourNodes"], s["edges"], s["hard"], s["soft"]))
 print("其中一对一 %d 条，1:N 摊开 %d 条" % (s["direct"], s["expanded"]))
-print("剔掉：方向与教材相反 %d 条；成环 %d 条" % (len(backward), dropped))
+print("剔掉：方向与教材相反 %d 条；成环 %d 条；两端都不唯一（n×m 假边）%d 条"
+      % (len(backward), dropped, len(both_many)))
 print("入图 %d 点：无前置 %d、无后继 %d" % (s["inGraph"], s["roots"], s["leaves"]))
 
 top = sorted(nodes.items(), key=lambda kv: -kv[1]["postAll"])[:8]

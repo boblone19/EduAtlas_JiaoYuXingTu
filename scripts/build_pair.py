@@ -30,7 +30,8 @@ TPL = os.path.join(ROOT, "web/templates/map3d_pair.html")
 OUT = os.path.join(ROOT, "output/web/map3d-pair.html")
 
 R0 = 96.0                                  # 内圈留一段真空给银心
-DR_CN, DR_MB = 45.45, 50.0                 # 12 圈与 11 圈都撑到同一个外径 596
+OUTER = 596.0                              # 两盘都撑到同一个外径（环距由册付数自适应算出来）
+DR_MB = 50.0                               # Marble 盘 11 圈（3–13 岁）
 DEP = 7.0
 
 
@@ -39,35 +40,51 @@ def h(n):
     return x - math.floor(x)
 
 
-# ============ 人教版侧：科目扇区 → 册次半径 → 单元 ============
+# ============ 人教版侧：星云扇区 → 册次半径 → 单元 ============
+# D-190：初中数学在这一盘里另立一条大星云（"就好比一个新的学科"），但**半径不分裂**——
+# 它接在 12–15 岁的外圈，和小学数学共用同一根径向轴。数据层的 subject 仍是 math，
+# 这里用的是 build_galaxy 派生出来的 nb（学科+学段），所以课标桥、Marble 对照都不受影响。
+NEB_ORDER = ["math", "math-jhs", "chn", "en"]
+NEB_NAME = {"math": "小学数学", "math-jhs": "初中数学", "chn": "语文", "en": "英语"}
+
+
 def build_cn():
     d = build_galaxy.build_payload()
     U, P = d["units"], d["pts"]
-    subj = ["math", "chn", "en"]
+    NB = NEB_ORDER
+    nbook = len(d["books"])                       # 18 册
+    dr = (OUTER - R0) / (nbook - 1)               # 环距随册数自适应，与模板 g.dr 同一公式
+    jit = dr * 0.09                               # 抖动按环距缩放，18 环时不至于骑到隔壁环上
+
     GAP = 0.085
-    tot = {s: sum(1 for p in P if p["s"] == s) or 1 for s in subj}
-    sweep = math.pi * 2 - GAP * 3
+    cnt = {k: sum(1 for p in P if p["nb"] == k) for k in NB}
+    wsum = sum(math.sqrt(v) for v in cnt.values()) or 1
+    # 扇区角宽按 sqrt(星点数)：小学 225 / 初中 197 几乎等量，四等分会把语英挤成细条
+    sweep = math.pi * 2 - GAP * len(NB)
     sec, acc = {}, 0.0
-    for k, s in enumerate(subj):
-        span = sweep * tot[s] / len(P)
-        sec[s] = (acc + GAP * k + GAP * 0.5, span)
+    for k, key in enumerate(NB):
+        span = sweep * math.sqrt(cnt[key]) / wsum
+        sec[key] = (acc + GAP * k + GAP * 0.5, span)
         acc += span
+
     order = sorted(range(len(U)), key=lambda i: (U[i]["li"], U[i]["bid"] + U[i]["name"]))
     cells, u2c = [], {}
-    for k, s in enumerate(subj):
-        a0s, span = sec[s]
-        lst = [i for i in order if U[i]["s"] == s]
+    for k, key in enumerate(NB):
+        a0s, span = sec[key]
+        lst = [i for i in order if U[i]["nb"] == key]
+        if not lst:
+            continue
         tt = sum(max(U[i]["n"], 1) for i in lst) or 1
         cur = a0s
         for i in lst:
             w = span * max(U[i]["n"], 1) / tt
             u = U[i]
             a = cur + w * 0.94 / 2
-            r = R0 + u["li"] * DR_CN + (h(i * 3.3) - 0.5) * 7
+            r = R0 + u["li"] * dr + (h(i * 3.3) - 0.5) * jit
             u2c[i] = len(cells)               # 单元序号 ≠ 星团序号：星团是按 (册, 名) 排的
             cells.append({
                 "x": math.cos(a) * r, "y": (h(i * 7.7) - 0.5) * DEP, "z": math.sin(a) * r,
-                "r": r, "a": a, "li": u["li"], "w": k,
+                "r": r, "a": a, "li": u["li"], "w": k, "br": u.get("br", 0),
                 "fr": min(max(max(w * r, 8) * 0.62, 16), 62) * 2.35,
                 "nm": u.get("zh") or u["name"], "nmEn": u["name"] if u.get("zh") else "",
                 "bk": d["books"][u["li"]]["label"], "n": u["n"], "pt": [],
@@ -92,11 +109,11 @@ def build_cn():
                 ang = h(pi) * 6.28 if len(a2) == 1 else (j / len(a2)) * 6.283 + h(pi * 1.7) * 0.5
                 rr = R * (0.34 + 0.66 * math.sqrt((j + 0.6) / len(a2))) * (0.72 + 0.42 * h(pi * 2.9))
                 pts.append({"c": ci, "ox": math.cos(ang) * rr, "oz": math.sin(ang) * rr,
-                            "oy": (h(pi * 5.1) - 0.5) * 4, "n": P[pi]["n"],
-                            "zh": P[pi].get("zh", ""),
-                            "k": P[pi]["k"], "w": subj.index(P[pi]["s"]),
-                            "f": 0, "id": P[pi].get("i"), "s": P[pi]["s"],
-                            "p": P[pi].get("p"), "u": c["nm"], "bk": c["bk"]})
+                    "oy": (h(pi * 5.1) - 0.5) * 4, "n": P[pi]["n"],
+                    "zh": P[pi].get("zh", ""),
+                    "k": P[pi]["k"], "w": NB.index(P[pi]["nb"]), "br": P[pi].get("br", 0),
+                    "f": 0, "id": P[pi].get("i"), "s": P[pi]["s"],
+                    "p": P[pi].get("p"), "u": c["nm"], "bk": c["bk"]})
     # 引力：主图的 pre 是按主图 pts 下标写的，这里按 id 重新映射到 pair 的下标
     ix = {p["id"]: i for i, p in enumerate(pts)}
     cid = [p.get("i") for p in d["pts"]]
@@ -109,7 +126,8 @@ def build_cn():
         edges.append([ia, ib, e[2]])
 
     # ---- 旋臂：12 条过程能力 × 册（原"星桥"）。数据只到"册"，所以画"穿过哪几环、多粗"，
-    #      并且**只落在数学扇区里**——这 12 条能力是从 12 册数学 PDF 逐页数句式得到的。
+    #      并且**只落在小学数学扇区里**——这 12 条能力是从小学 12 册数学 PDF 逐页数句式得到的，
+    #      初中六册没做过这套句式统计，所以旋臂不外推到 12 环以外（不外推 = 不编）
     a0m, spanm = sec["math"]
     lo, hi = a0m + spanm * 0.07, a0m + spanm * 0.93
     arms = []
@@ -124,7 +142,7 @@ def build_cn():
         p3 = []
         for li in range(lis[0], lis[-1] + 1):
             a2 = min(max(base + tw * (li - lis[0]), a0m + spanm * 0.04), a0m + spanm * 0.96)
-            r = R0 + li * DR_CN
+            r = R0 + li * dr
             p3.append([round(math.cos(a2) * r, 1),
                        round((h(j * 9.1 + li) - 0.5) * DEP * 0.5, 1),
                        round(math.sin(a2) * r, 1), per.get(li, 0), li])
@@ -139,9 +157,9 @@ def build_cn():
         if len(cis) >= 2:
             helix.append({"name": ch["name"], "c": cis})
 
-    # 大星云（科目）的扇区几何：臂雾、科目筛选、面包屑都要用它
+    # 大星云的扇区几何：臂雾、星云筛选、面包屑都要用它
     secs = [{"w": k, "a0": round(sec[s][0], 4), "a1": round(sec[s][0] + sec[s][1], 4)}
-            for k, s in enumerate(subj)]
+            for k, s in enumerate(NB) if cnt[s]]
 
     return d, cells, pts, edges, miss, arms, helix, secs
 
@@ -282,13 +300,16 @@ def main():
 
     # 两朵盘的口径行要同构：都写"各科多少条"，不写"3 科"这种只有一边成立的话
     st = dcn["stats"]
-    cn_sub = "数学 %d + 语文 %d + 英语 %d · %d 册" % (st["math"], st["chn"], st["en"], len(dcn["books"]))
+    # D-190：数学分小学/初中报数，借湘教的单列——这样"人教版自己编了多少"和"中国侧有没有这块"
+    # 是两个数，不混成一个
+    cn_sub = "小学数学 %d + 初中数学 %d（借湘教 %d）· 语文 %d · 英语 %d · %d 册" % (
+        st["mathPri"], st["mathJhs"], st["borrowed"], st["chn"], st["en"], len(dcn["books"]))
     mb_sub = " + ".join("%s %d" % (s["cn"], s["n"]) for s in dmb["subj"]) + " · 外部对照"
     # 人教版这根轴上"册次"和"起始年龄"是一一对应的（见 data/derived/grade_age.json），
     # 所以轴名把两件事一起写出来——右盘只有年龄，两盘才读得成同一把尺
     cn_ages = [b["age"] for b in dcn["books"] if b.get("age")]
     cn_axis = ("星环 = 册次 = 起始年龄（%s–%s 岁）"
-               % (cn_ages[0].split("–")[0], cn_ages[-1].split("–")[-1])) if cn_ages else "星环 = 册次（12 环）"
+               % (cn_ages[0].split("–")[0], cn_ages[-1].split("–")[-1])) if cn_ages else "星环 = 册次（18 环）"
 
     # 每盘自己的引力清点：缺口要写成 0，而不是让读者在图上找不到就当没有
     def grav_of(edges, npts, xedges):
@@ -300,17 +321,22 @@ def main():
                 "x": len(xedges), "pts": len(deg), "tot": npts}
 
     gal = [
-        {"k": "cn", "title": "星系-中国小学人教版", "sub": cn_sub,
+        # 盘名去掉"小学"：这一盘现在装的是人教版小学 12 册 + 初中 6 册，体系还是"人教版"，
+        # 学段交给大星云表达（D-190）。名字里留"小学"就成了名实不符
+        {"k": "cn", "title": "星系-中国 人教版（小学 · 初中）", "sub": cn_sub,
          "axis": cn_axis, "side": -1, "enter": "_legacy/map3d.html",
          "kinds": ["恒星 · 概念", "行星 · 技能", "小行星 · 知识点"],
-         "palette": [{"c": "#6f9dff", "rgb": [111, 157, 255]},
+         # 小学数学与初中数学同属冷色，但初中那条往紫里偏一档：
+         # 纯靠深浅分，星点是叠加发光的，深蓝会被读成"点更淡"，反而像数据更少
+         "palette": [{"c": "#7fb2ff", "rgb": [127, 178, 255]},
+                     {"c": "#8f7bff", "rgb": [143, 123, 255]},
                      {"c": "#ffa15c", "rgb": [255, 161, 92]},
                      {"c": "#45c8a8", "rgb": [69, 200, 168]}],
          "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
          "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn,
          "grav": grav_of(ecn, len(pcn), []),
          "age": [b.get("age", "") for b in dcn["books"]],
-         "subj": [{"w": 0, "name": "数学"}, {"w": 1, "name": "语文"}, {"w": 2, "name": "英语"}]},
+         "subj": [{"w": k, "name": NEB_NAME[s]} for k, s in enumerate(NEB_ORDER)]},
         {"k": "mb", "title": "星系-海外小学 Marble版", "sub": mb_sub,
          "axis": "星环 = 起始年龄（3–13 岁）", "side": 1, "enter": "_legacy/map3d-marble.html",
          "kinds": ["恒星 · 概念", "行星 · 程序", "小行星 · 表征",
@@ -325,6 +351,10 @@ def main():
     out = {
         "meta": {
             "cn": {"pts": len(pcn), "cells": len(ccn), "math": sum(1 for p in pcn if p["s"] == "math"),
+                   "mathPri": sum(1 for p in pcn if p["w"] == 0),
+                   "mathJhs": sum(1 for p in pcn if p["w"] == 1),
+                   "borrowed": sum(1 for p in pcn if p.get("br")),
+                   "cross": sum(1 for a, b, h in ecn if pcn[a]["w"] != pcn[b]["w"]),
                    "common": sum(1 for p in pcn if p["s"] == "math" and p["id"] in un_ids),
                    "ownOnly": own_only},
             "mb": {"pts": len(pmb), "cells": len(cmb),
@@ -341,9 +371,11 @@ def main():
     io.open(OUT, "w", encoding="utf-8").write(html)
 
     m = out["meta"]
-    print("人教版 %d 点 / %d 单元（数学 %d：共同 %d · 独有 %d）| 引力 %d 条（落空 %d）| 旋臂 %d · 递进星桥 %d"
-          % (m["cn"]["pts"], m["cn"]["cells"], m["cn"]["math"], m["cn"]["common"],
-             m["cn"]["ownOnly"], len(ecn), miss_cn, len(arms), len(helix)))
+    print("人教版 %d 点 / %d 单元（小学数学 %d · 初中数学 %d · 借湘教 %d：共同 %d · 独有 %d）"
+          % (m["cn"]["pts"], m["cn"]["cells"], m["cn"]["mathPri"], m["cn"]["mathJhs"],
+             m["cn"]["borrowed"], m["cn"]["common"], m["cn"]["ownOnly"]))
+    print("  引力 %d 条（落空 %d，其中跨星云 %d 条）| 旋臂 %d · 递进星桥 %d"
+          % (len(ecn), miss_cn, m["cn"]["cross"], len(arms), len(helix)))
     print("Marble %d 点 / %d 星团（数学 514：共同 %d 条 has · 独有 %d · 学前有 %d）| 引力 %d 条 · 跨科索 %d 条"
           % (m["mb"]["pts"], m["mb"]["cells"], m["mb"]["common"], m["mb"]["theirOnly"],
              m["mb"]["preOnly"], len(emb), len(xmb)))

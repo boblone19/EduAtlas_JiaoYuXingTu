@@ -78,7 +78,7 @@
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div class="hud" id="top"><div id="title">星系-中国小学人教版</div><div id="sub">3 科 · 12 册 · 551 星点 · 半径 = 册次</div><div id="crumb"></div></div>
+<div class="hud" id="top"><div id="title">星系-中国 人教版（小学 · 初中）</div><div id="sub"></div><div id="crumb"></div></div>
 <div class="hud" id="chips"></div>
 <div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点星团进入单元 · 点恒星看引力</div>
 <div id="tip"></div>
@@ -87,6 +87,13 @@
 <nav id="backnav"><a href="../map3d-pair.html">← 星系群</a><a href="../index.html">全部科目</a><a href="../mathematics.html">数学那张</a><a href="../chnmap.html">语文那张</a><a href="../enmap.html">英语那张</a></nav>
 <script>
 const DATA = /*__DATA__*/null;
+// 口径行不再写死在 HTML 里：册数/星点数会随数据变（D-190 接了初中），写死就会说谎
+(function(){
+  const st = DATA.stats || {};
+  const el = document.getElementById("sub");
+  if(el) el.textContent = `小学数学 ${st.mathPri||0} + 初中数学 ${st.mathJhs||0}（借湘教 ${st.borrowed||0}）`
+    + ` · 语文 ${st.chn||0} · 英语 ${st.en||0} · ${DATA.books.length} 册 · 半径 = 册次`;
+})();
 
 /* ============ 主题色 ============ */
 const SUBJ = {
@@ -104,6 +111,8 @@ const GEO = {
   DEP: 7,                     // 盘厚
   SPREAD: 2.35,               // 单元雾半径系数
 };
+// D-190：册数从 12 变 18（初中接在同一根径向轴上），环距按册数收，外径保持不变
+GEO.DR = 550 / Math.max(DATA.books.length - 1, 1);
 let yaw = Q.has("yaw") ? +Q.get("yaw") : 0.62;
 let pitch = Q.has("pitch") ? +Q.get("pitch") : -0.56;
 let zoom = Q.has("zoom") ? +Q.get("zoom") : 1;
