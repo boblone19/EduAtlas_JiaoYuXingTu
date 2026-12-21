@@ -29,12 +29,17 @@ DOMAIN_RANGE = {
 }
 # 2025 版页眉带「2022年版2025年修订」，放宽 2022 版那条正则
 base.HEADER = re.compile(r"^[!Il|1]?\s*义务教育数学课程标准.*?[)）]\s*")
+# 2025 版把页脚注释排进正文流里，OCR 会当成正文并打断条目（p.63 的 ④ 就被切断了）。
+# 这几条是全书的页脚注释开头，命中就丢行；比按字号/位置判稳。
+FOOTNOTE = re.compile(r"^[\[【（(]?[0-9]?\s*(在尺规作图中|本标准中多边形|这些定理不要求|标有)")
 
 
 def load():
     out = []
     for bp in sorted(int(f[1:-5]) for f in os.listdir(OCRD) if f.endswith(".json")):
-        out.append(json.load(open(os.path.join(OCRD, "p%d.json" % bp), encoding="utf-8")))
+        page = json.load(open(os.path.join(OCRD, "p%d.json" % bp), encoding="utf-8"))
+        page["lines"] = [r for r in page["lines"] if not FOOTNOTE.match(r["txt"].strip())]
+        out.append(page)
     return out
 
 
@@ -121,6 +126,11 @@ def main():
                                   "text": rest, "kind": "item", "unnumbered": True})
                     continue
             if base.ITEM_CN.match(t):
+                # 同 2022 版：跨行尾巴「18)。」会被当成「编号 18」的条目
+                rest = base.ITEM_CN.sub("", t).strip(" （）。")
+                if items and len(rest) < 6 and len(t) <= 8:
+                    items[-1]["text"] += t
+                    continue
                 items.append({"part": part, "domain": domain, "band": band,
                               "topic": topic, "subtopic": None, "page": bp,
                               "text": t, "kind": "item"})

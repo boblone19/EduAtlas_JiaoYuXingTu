@@ -64,6 +64,8 @@ SPLIT = re.compile(
 # 综合与实践不分主题、按学段成块，靠这句话定学段
 BAND_INTRO = re.compile(r"^第([一二三四])学段综合与实践")
 SKIP_PAGES = {17}          # 课程内容总表（领域×学段），没有条目
+# 页脚注释（正文流里以这些字开头）。2022 版带「1」编号，2025 版带「[1]」。
+FOOTNOTE = re.compile(r"^[\[【（(]?[0-9]?\s*(在尺规作图中|本标准中多边形|这些定理不要求|标有)")
 
 
 def band_of(txt):
@@ -87,7 +89,11 @@ def clean(s):
 def load():
     out = []
     for bp in sorted(int(f[1:-5]) for f in os.listdir(OCRD) if f.endswith(".json")):
-        out.append(json.load(open(os.path.join(OCRD, "p%d.json" % bp), encoding="utf-8")))
+        page = json.load(open(os.path.join(OCRD, "p%d.json" % bp), encoding="utf-8"))
+        # 页脚注释被排进正文流，会被当成正文并打断条目（2025 版 ④ 就被切断了）。
+        # 这几条是全书的页脚注释开头，命中就丢行；两版共用同一套剔除口径。
+        page["lines"] = [r for r in page["lines"] if not FOOTNOTE.match(r["txt"].strip())]
+        out.append(page)
     return out
 
 
@@ -217,6 +223,12 @@ def main():
                                   "text": rest, "kind": "item", "unnumbered": True})
                     continue
             if ITEM_CN.match(t):
+                # 「（例18)。」这类跨行尾巴会被 ITEM_CN 当成「编号 18」的条目（cs-026 就是这么来的）。
+                # 去掉编号后不足 6 个字，一律当续行接上一条。
+                rest = ITEM_CN.sub("", t).strip(" （）。")
+                if items and len(rest) < 6 and len(t) <= 8:
+                    items[-1]["text"] += t
+                    continue
                 items.append({"part": part, "domain": domain, "band": band,
                               "topic": topic, "subtopic": None, "page": bp,
                               "text": t, "kind": "item"})
