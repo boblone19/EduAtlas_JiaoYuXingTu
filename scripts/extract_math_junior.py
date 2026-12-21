@@ -121,9 +121,20 @@ def parse_toc(doc) -> tuple[list[dict], int, int]:
         m_ch = re.match(r"^第([一二三四五六七八九十]{1,3})章", name)
         m_sec = re.match(r"^(\d{1,2})\.(\d{1,2})", name)
         if m_ch:
-            cur = {"no": CN.get(m_ch.group(1)), "name": re.sub(r"^第.{1,3}章", "", name),
-                   "page": page, "kind": "chapter", "sections": []}
+            rest = re.sub(r"^第.{1,3}章", "", name)
+            cur = {"no": CN.get(m_ch.group(1)), "name": rest, "page": page,
+                   "kind": "chapter", "sections": []}
             chapters.append(cur)
+            # 旧版九下的目录一行里塞十几条，行聚类会把「第二十六章 反比例函数」和紧随的
+            # 「２６．１ 反比例函数」并成一行，章名里就嵌了一节——首跑时每章的第一节
+            # 整节丢失（26.1/27.1/28.1/29.1）。这里按第一个「数字.数字」把章名劈开。
+            m2 = re.search(r"(\d{1,2})\.(\d{1,2})", rest)
+            if m2 and m2.start() > 0:
+                cur["name"] = rest[:m2.start()]
+                cur["sections"].append({"ch": int(m2.group(1)), "sec": int(m2.group(2)),
+                                        "no": m2.group(0),
+                                        "name": rest[m2.start() + len(m2.group(0)):],
+                                        "page": page, "kind": "section"})
             continue
         if m_sec and cur is not None:
             cur["sections"].append({"ch": int(m_sec.group(1)), "sec": int(m_sec.group(2)),
