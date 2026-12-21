@@ -42,6 +42,8 @@ STEPS = [
     ("页面·立体星图（星系版）", "scripts/build_galaxy.py"),
     ("页面·Marble 单盘（存档）", "scripts/build_marble_galaxy.py"),
     ("页面·教育星图（星系群）", "scripts/build_pair.py"),
+    # 覆盖率页第二列（我方最接近的概念）在 6 岁前那段要显示《指南》概念，先把它归并出来
+    ("清单·6岁前×指南概念", "scripts/build_pre6_concepts.py"),
     ("页面·Marble 覆盖率", "scripts/build_marble_coverage.py"),
     # 第一层「同样六年」那张同尺对照：以前不在流程里，页面上还留着 216 条这种过期数字
     ("页面·Marble 六年同尺", "scripts/build_marble_html.py"),

@@ -23,6 +23,9 @@ MARBLE = os.path.join(ROOT, "data", "cache", "marble", "topics.json")
 DEPS = os.path.join(ROOT, "data", "cache", "marble", "dependencies.json")
 COV = os.path.join(ROOT, "data", "derived", "marble_coverage.json")
 GUIDE = os.path.join(ROOT, "data", "derived", "pre6_guide.json")
+# 《3—6岁指南》里被撞上的目标句，已经收成「概念」（短名 + 原文 + 罩住的条目）。
+# 有了它，覆盖率页第二列（我方最接近的概念）在学前段就不再是「—」。
+CONC = os.path.join(ROOT, "data", "derived", "pre6_concepts.json")
 CONCEPTS = os.path.join(ROOT, "data", "derived", "concepts.json")
 SUPP = os.path.join(ROOT, "data", "derived", "concepts_supplement.json")
 OUT_MD = os.path.join(ROOT, "docs", "marble-coverage.md")
@@ -44,6 +47,12 @@ cov = json.load(open(COV, encoding="utf-8"))
 gd = json.load(open(GUIDE, encoding="utf-8"))
 gmap = {r["id"]: r for r in gd["items"]}
 gtg = gd["targets"]
+gc = json.load(open(CONC, encoding="utf-8"))
+gconc = {}                       # marble 条目 id -> 它落到的《指南》概念
+for _c in gc["concepts"]:
+    for _m in _c["marbles"]:
+        gconc[_m["id"]] = _c
+GTG_SHORT = {"G1": "目标1", "G2": "目标2", "G3": "目标3"}
 gdom = {}
 for _d in cov["domains"]:
     for _it in _d["items"]:
@@ -300,14 +309,42 @@ def age_txt(x):
     return rng + ("　·　6 岁前" if x.get("pre6") else "")
 
 
+def conc_cell(c):
+    """我方这一列对学前条目怎么写：教材没有，但《指南》有目标句——那就是我们这边最接近的概念。
+    写成「学前·目标2｜量的属性：大小·多少·高矮·长短（3~4岁）」，不带原文（原文进第三列）。"""
+    return ('<i class="pt">学前·%s</i>%s<span class="age">%s</span>'
+            % (GTG_SHORT.get(c["target"], c["target"]), esc(c["name"]), esc(c["band"])))
+
+
+def note_html(x):
+    """第三列：教材那边的情形 + （有概念时）《指南》原文。
+    判定表里的 note 是「教材情形｜【学前指南】…原文…」这种拼法，这里把后半换成干净的原文引用，
+    免得同一个概念在第二列、第三列各说一遍还说法不同。"""
+    n = x["note"]
+    i = n.find("｜【")
+    if i < 0:
+        return esc(n)
+    head = esc(n[:i])
+    c = gconc.get(x["id"])
+    if c and c.get("quote"):
+        return head + ('<span class="gq">《指南》原文：「%s」</span>' % esc(c["quote"]))
+    return head + esc(n[i + 1:])
+
+
 def rows_html(xs):
     out = []
     for x in xs:
-        ours = "、".join(short_ours(i) for i in x["ours"]) if x["ours"] else "—"
+        c = gconc.get(x["id"])
+        if x["ours"]:
+            ours = "、".join(esc(short_ours(i)) for i in x["ours"])
+        elif c:
+            ours = conc_cell(c)
+        else:
+            ours = "—"
         out.append(
             '<tr class="s-%s"><td class="nm">%s<span class="age">%s</span></td>'
             '<td class="ours">%s</td><td class="why">%s</td></tr>'
-            % (x["state"], esc(x["name"]), age_txt(x), esc(ours), esc(x["note"])))
+            % (x["state"], esc(x["name"]), age_txt(x), ours, note_html(x)))
     return "\n".join(out)
 
 
@@ -367,45 +404,48 @@ tabs = "".join('<button class="tab%s" data-t="d-%s">%s<i>%d–%d 岁</i><span>%d
                % (" on" if i == 0 else "", r["domain"].replace(" ", "-").replace("&", ""),
                   r["cn"], r["alo"], r["ahi"], r["n"])
                for i, r in enumerate(res))
-tabs += ('<button class="tab" data-t="d-pre6">6 岁前 × 学前指南<i>3–6 岁</i><span>%d</span></button>'
-         % len(gd["items"]))
+tabs += ('<button class="tab" data-t="d-pre6">6 岁前 ×《指南》概念<i>3–6 岁</i><span>%d</span></button>'
+         % len(gc["concepts"]))
 
 
 def guide_section():
+    """这一页不再是「25 条谁强谁弱」的判定表，而是 12 条《指南》概念本身：
+    每条写清目标、年龄段、原文，以及它罩住了哪几条 Marble 条目。
+    判定（强/部分）只作为每条 Marble 条目后面的小标签，不再是这张表的主轴——
+    主轴换成了「概念」，因为补不补、补什么，要看的是概念。"""
+    cs = gc["concepts"]
+    n_items = sum(len(c["marbles"]) for c in cs)
     h = ['<section id="d-pre6" class="dom" hidden>']
-    g_ok = [x for x in gd["items"] if x["verdict"] != "none"]
-    h.append('<h2>6 岁前 25 条对《3—6岁儿童学习与发展指南》<span class="n">'
-             '指南有目标 %d（强 %d · 部分 %d）· 两边都无 %d</span></h2>'
-             % (len(g_ok), sum(1 for x in g_ok if x["verdict"] == "strong"),
-                sum(1 for x in g_ok if x["verdict"] == "part"),
-                sum(1 for x in gd["items"] if x["verdict"] == "none")))
-    h.append('<p class="sub">人教版小学教材从 1 年级（6 岁）起编，Marble 有一批条目从 3–5 岁就起，'
-             '所以覆盖率页上它们显示成「无」。但判断「缺不缺」不能只拿小学教材对—'
-             '中国这套课程在学前也有官方目标：教育部《3—6岁儿童学习与发展指南》(2012) 科学领域下的'
-             '「数学认知」，三条目标，逐条按 3~4 / 4~5 / 5~6 岁给了典型表现。</p>')
-    h.append('<p class="sub">把 25 条逐条对上去：<b>%d 条指南有目标</b>（其中强对应 %d 条），'
-             '这些不是我们的缺口，是「入学前就该有、教材默认孩子带着进来」；'
+    h.append('<h2>6 岁前：Marble 的 %d 条，落到《3—6岁儿童学习与发展指南》的 %d 条概念<span class="n">'
+             '教材不编 · 指南有目标 · 两边都无 %d 条</span></h2>'
+             % (gc["coverage"]["items_in"], len(cs), gc["coverage"]["items_in"] - n_items))
+    h.append('<p class="sub">人教版从一年级（6 岁）起编，Marble 有一批条目 3–5 岁就起，'
+             '所以覆盖率页上它们曾显示成「无」。但「缺不缺」不能只拿小学教材对——'
+             '中国这套课程在学前也有官方目标：教育部《3—6岁儿童学习与发展指南》(2012) 科学领域'
+             '「数学认知」三条目标，按 3~4 / 4~5 / 5~6 岁给了典型表现。</p>')
+    h.append('<p class="sub">把撞上的 %d 条 Marble 条目逐条对上去，去重后是 <b>%d 条概念</b>：'
+             '这些就是各域「我方最接近的概念」列里 6 岁前那些小节的内容来源，'
+             '它们是「入学前就该有、教材默认孩子带着进来」的起点，不是教材缺口。'
              '剩下 <b>%d 条两边都不列</b>——指南的数学认知只到「10 以内加减 + 简单记录表」，'
              '跳数、估算、乘法阵列、事件时间排序本就不在学前目标里。</p>'
-             % (len(g_ok), sum(1 for x in g_ok if x["verdict"] == "strong"),
-                sum(1 for x in gd["items"] if x["verdict"] == "none")))
-    h.append('<table class="gt"><thead><tr><th>Marble 的一条</th><th>教材</th><th>指南 · 目标与原文</th><th>判定</th></tr></thead><tbody>')
-    for x in sorted(gd["items"], key=lambda x: (x["age"][0], x["name"])):
-        st = _st0.get(x["id"], "none")
-        if x["verdict"] == "none":
-            gt, q, v, cls = "—", '<span class="why">指南三目标里也没有这一条</span>', "无", "s-none"
-        else:
-            gt = "%s · %s" % (gtg[x["target"]]["name"].split(" ")[0], x["band"])
-            q = '「%s」' % esc(x["quote"])
-            v = GV[x["verdict"]]
-            cls = "s-guide" if st == "none" else "s-" + st
-        h.append('<tr class="%s"><td class="nm">%s<span class="age">%s · %s</span></td>'
-                 '<td class="ours">%s</td><td class="why"><b>%s</b><br>%s</td><td class="ct">%s</td></tr>'
-                 % (cls, esc(x["name"]), age_txt(x), esc(gdom.get(x["id"], "—")),
-                    STATE_CN[st], gt, q, v))
+             % (gc["coverage"]["items_in"], len(cs), gc["coverage"]["items_in"] - n_items))
+    h.append('<table class="gt gtp"><thead><tr><th>《指南》概念</th><th>目标 · 年龄</th>'
+             '<th>原文</th><th>罩住的 Marble 条目</th></tr></thead><tbody>')
+    VTAG = {"strong": "强", "part": "部分"}
+    for c in cs:
+        ms = "".join('<li>%s<i class="v %s">%s</i></li>'
+                     % (esc(m["name"]), m["verdict"], VTAG.get(m["verdict"], m["verdict"]))
+                     for m in sorted(c["marbles"], key=lambda m: m["name"]))
+        h.append('<tr class="s-guide"><td class="nm">%s<span class="age">%s</span></td>'
+                 '<td class="ct">%s<br>%s</td><td class="why">「%s」</td>'
+                 '<td class="why"><ul class="ml">%s</ul></td></tr>'
+                 % (esc(c["name"]), esc(c["kind"] == "advice" and "教育建议" or "典型表现"),
+                    GTG_SHORT.get(c["target"], c["target"]), esc(c["band"]),
+                    esc(c["quote"] or "（只在教育建议里出现，没有单独一句）"), ms))
     h.append('</tbody></table>')
-    h.append('<p class="sub">逐条判定理由（「部分」为什么只算部分）见 '
-             '<code>docs/pre6-guide-mapping.md</code>，与这里同源于 <code>data/derived/pre6_guide.json</code>。</p>')
+    h.append('<p class="sub">逐条判定理由见 <code>docs/pre6-guide-mapping.md</code>；'
+             '概念层同源于 <code>data/derived/pre6_concepts.json</code>'
+             '（由 <code>scripts/build_pre6_concepts.py</code> 从 <code>pre6_guide.json</code> 归并）。</p>')
     h.append('</section>')
     return "\n".join(h)
 
@@ -464,6 +504,16 @@ __TOKENS__
   td.nm{width:31%;font-weight:600;color:#2e2a26}
   td.nm .age{display:block;font-weight:400;font-size:11.3px;color:#8a8275;margin-top:2px}
   td.ours{width:25%;color:#154a86}
+  /* 学前段：教材没有、但《指南》有目标句——第二列给概念，不是「—」 */
+  td.ours i.pt{font-style:normal;font-size:11px;line-height:1;padding:3px 6px;border-radius:999px;
+    background:#e9f2ea;color:#2f7d5f;margin-right:6px;white-space:nowrap;vertical-align:1px}
+  td.ours .age{display:block;font-size:11.3px;color:#8a8275;margin-top:3px}
+  td.why .gq{display:block;margin-top:5px;color:#3f6b58;font-size:12.4px}
+  td.why ul.ml{margin:0;padding-left:16px}
+  td.why ul.ml li{margin:2px 0}
+  td.why i.v{font-style:normal;font-size:10.5px;padding:1px 5px;border-radius:999px;margin-left:5px}
+  td.why i.v.strong{background:#e4efe7;color:#2f7d5f}
+  td.why i.v.part{background:#faeedd;color:#a2701f}
   td.why{color:#5f5a51}
   td.ct{text-align:right;font-variant-numeric:tabular-nums;color:#57534c}
   tr.s-form td.nm{box-shadow:inset 3px 0 0 #d08a2c}
@@ -474,6 +524,11 @@ __TOKENS__
   table.gt th:nth-child(2),table.gt td:nth-child(2){width:10%;white-space:nowrap}
   table.gt th:nth-child(3),table.gt td:nth-child(3){width:auto}
   table.gt th:nth-child(4),table.gt td:nth-child(4){width:64px;text-align:center;white-space:nowrap;color:#57534c}
+  /* 概念索引这张表第四列放的是条目清单，不能挤成 64px */
+  table.gtp th:nth-child(1),table.gtp td:nth-child(1){width:24%}
+  table.gtp th:nth-child(2),table.gtp td:nth-child(2){width:11%}
+  table.gtp th:nth-child(3),table.gtp td:nth-child(3){width:34%}
+  table.gtp th:nth-child(4),table.gtp td:nth-child(4){width:31%;text-align:left;white-space:normal}
   tr.s-has td.nm{box-shadow:inset 3px 0 0 #1e63b0}
   tr.todo td{color:#a39b8c;background:#fdfaf4}
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 0;padding:0 0 0;border-bottom:1px solid var(--line)}
