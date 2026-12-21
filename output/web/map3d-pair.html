@@ -16,6 +16,13 @@
   #top{left:22px;top:18px}
   #title{font-size:15px;letter-spacing:.18em;color:#9fb6e8;font-weight:600}
   #sub{margin-top:5px;font-size:11px;letter-spacing:.05em;color:#4f6280}
+  #crumb{margin-top:6px;display:none;align-items:center;gap:9px;font-size:12px;color:#8298b8}
+  #crumb.on{display:flex}
+  #crumb a{color:#7fb0f0;text-decoration:none;padding:2px 9px;border-radius:20px;
+    border:1px solid rgba(110,150,214,.3);background:rgba(12,20,34,.7);font-size:11.5px}
+  #crumb a:hover{border-color:rgba(150,195,255,.6);color:#dcebff}
+  #crumb b{color:#cfdcf0;font-weight:500;letter-spacing:.06em}
+  #crumb i{color:#4b5f7c;font-size:11px;font-style:normal}
   #chips{right:20px;top:18px;display:flex;gap:8px;pointer-events:auto}
   .chip{font-size:12.5px;padding:6px 12px;border-radius:20px;cursor:pointer;
     border:1px solid rgba(140,170,230,.22);background:rgba(11,17,30,.72);
@@ -48,8 +55,11 @@
   #backnav a:hover{color:#dfe9ff;background:rgba(40,70,130,.45)}
   @media (max-width:760px){
     #top{left:12px;top:12px}#title{font-size:12.5px}#sub{display:none}
-    #chips{right:10px;top:52px;gap:5px}
-    .chip{padding:5px 9px;font-size:11px}
+    #crumb{margin-top:5px;font-size:11px;gap:6px;white-space:nowrap;max-width:calc(100vw - 24px)}
+    #crumb i{display:none}
+    #crumb b{font-size:11.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+    #chips{right:10px;top:auto;bottom:214px;gap:6px;flex-direction:column;align-items:flex-end}
+    .chip{padding:5px 10px;font-size:11.5px}
     #legend{font-size:10px;gap:9px;padding:6px 10px;bottom:58px;width:calc(100% - 20px);
       justify-content:center;flex-wrap:wrap;border-radius:14px}
     #hint{display:none}
@@ -64,7 +74,8 @@
 <canvas id="cv"></canvas>
 <div class="hud" id="top">
   <div id="title">星系群 · 人教版 × Marble</div>
-  <div id="sub">两个星系 · 两套时间轴 · 点一朵盘进入它的细节</div>
+  <div id="sub">两个星系 · 两套时间轴 · 点一朵盘飞进去看细节</div>
+  <div id="crumb"></div>
 </div>
 <div class="hud" id="chips"></div>
 <div id="legend"></div>
@@ -131,8 +142,10 @@ const SPR = G.map(g=>{
 
 /* ============ 状态 ============ */
 let spin = false;          // 默认不转：这张图是用来对读两套标尺的
+let focus = -1;            // -1 = 星系群（两朵并排）；0/1 = 已飞进某一朵
 let hoverPt = null, hoverG = -1;
-let camZ = 1, camZT = 1, panXT = 0, panYT = 0;
+let camZ = 1, camZT = 1, panXT = 0, panYT = 0, panUX = 0, panUY = 0;
+const FOCUS_Z = 1.45;      // 飞进去的落点：盘约占屏高七成，另一朵留一条暗弧在边上
 
 let sc = 1;
 /* 两朵盘用同一套相机、同一套投影，横向错开在"屏幕像素"上加，不参与旋转 —— 
@@ -155,6 +168,7 @@ function resize(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   cx0 = W/2; cy0 = H*(W<760? 0.5 : 0.475) + (W<760? 10 : 16);
   fit();
+  if(focus>=0) camZT = focusZoom;             // 转屏后重新贴合
 }
 function fit(){
   // 单盘的包围盒（含透视），投影是手写的，必须逐点带 dep
@@ -180,6 +194,10 @@ function fit(){
   sc = stack ? Math.min((W - padX*2 - 26)/2/mx, slotV*0.94/my)
              : Math.min(slot*0.96/mx, (H - 150)/2/my);
   const halfH = sc*mx, halfV = sc*my;
+  // 飞进去要放大多少倍：直接按"这张盘单独铺满屏幕"反算，手机竖屏也就不会冲出框
+  const scSolo = Math.min((W - padX*2 - (stack?26:0))/2/mx, (H - (stack?184:150))/2/my);
+  // 竖屏时并排的每朵盘已经吃满全宽，再放大会裁边，只给 6% 并把盘右移让开标尺
+  focusZoom = stack ? 1.06 : Math.max(1.06, Math.min(2.8, scSolo/sc));
   if(stack){
     const gap = Math.min(halfV*0.34, 34);
     const d = 2*halfV + gap;                  // 两盘心距
@@ -189,12 +207,12 @@ function fit(){
     G.forEach(g=>{ g.px = g.side * Math.min(slot*1.02, halfH + 34); g.py = 0; g.bb = null; });
   }
 }
-let g_stack = false;
+let g_stack = false, focusZoom = 1.45;
 addEventListener("resize", resize);
 
 /* ============ 绘制 ============ */
 function drawRings(g){
-  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = g.a;
   const rgb = g.palette[0].rgb.join(",");
   for(let li=0; li<g.n; li++){
     const r = 96 + li*g.dr;
@@ -213,7 +231,7 @@ function drawRings(g){
 function drawCore(g){
   const p = proj(0,0,0, g.px,g.py);
   const r = sc*OUTER*0.42;
-  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = g.a;
   const pc = g.palette[0].rgb;
   const gd = c.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
   gd.addColorStop(0,   `rgba(255,255,255,${0.30*(hoverG>=0&&hoverG!==g.i?0.4:1)})`);
@@ -226,13 +244,13 @@ function drawCore(g){
 
 function drawFog(g){
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
-  const zf = 1/(1+2.6*Math.max(camZ-1,0));
+  const zf = focus>=0 ? 1 : 1/(1+2.6*Math.max(camZ-1,0));   // 飞进去后没有同屏拥挤，雾恢复满
   g.cells.forEach(cell=>{
     const p = proj(cell.wx, cell.y, cell.z, g.px,g.py);
     const size = cell.fr*p.s*2.1;
     if(size < 2) return;
     // 两朵盘同屏，雾必须收一点，否则中间那道缝会被雾糊掉
-    c.globalAlpha = 0.42*zf*(hoverG>=0 && hoverG!==g.i ? 0.45 : 1);
+    c.globalAlpha = 0.42*zf*(hoverG>=0 && hoverG!==g.i ? 0.45 : 1)*g.a;
     c.drawImage(g.fog[cell.w], p.x-size/2, p.y-size/2, size, size);
   });
   c.restore(); c.globalAlpha = 1;
@@ -247,14 +265,16 @@ function drawStars(g){
     const base = p.k===0 ? 4.6 : p.k===1 ? 3.6 : 2.6;
     const sz = base * q.s;
     if(sz < 0.35) return;
-    const dim = (hoverG>=0 && hoverG!==g.i) ? 0.32 : 1;
+    const dim = ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
     c.globalAlpha = (p.k===0 ? 1 : 0.9) * dim;
     c.drawImage(g.sp[p.w], q.x-sz, q.y-sz, sz*2, sz*2);
     // 孤星：金实环 = 教材编了但 Marble 没有；青虚环 = Marble 有但我们没编
     // 默认只给"耳语级"的环，鼠标压上去金环才亮；211 个青环全亮会把云变成点阵
     if(p.f && sz > 1.2){
       const hot = (p === lit);
-      c.globalAlpha = (hot ? 0.95 : (power? 0.13 : 0.24)) * dim;
+      // 飞进去之后没有同屏的拥挤，环可以回到正常可读的亮度
+      const base = focus>=0 ? (power? 0.34 : 0.50) : (power? 0.13 : 0.24);
+      c.globalAlpha = (hot ? 0.95 : base) * ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
       c.beginPath(); c.arc(q.x, q.y, sz + (hot? 4 : power? 2.2 : 2.6), 0, 6.2832);
       if(p.f===1){ c.strokeStyle = "rgba(255,196,120,1)"; c.lineWidth = hot?1.6:1; c.setLineDash([]); }
       else { c.strokeStyle = "rgba(127,216,232,1)"; c.lineWidth = 1; c.setLineDash([2.2,2.2]); }
@@ -275,6 +295,7 @@ function bbox(g){
 }
 
 function drawRuler(g){
+  if(focus>=0 && g.i!==focus) return;        // 飞进去之后只留这一朵的标尺
   const c = ctx; const b = bbox(g); g.bb = b;
   const stack = g_stack;
   const left = stack ? true : g.side < 0;
@@ -300,13 +321,22 @@ function drawRuler(g){
   const mid = (b.x0+b.x1)/2;
   c.textAlign = "center";
   c.shadowColor = "rgba(2,5,10,0.92)"; c.shadowBlur = 8;
+  if(focus >= 0){
+    // 飞进去之后名字已在面包屑里，盘上只留"这根半径是什么"和下一步
+    c.font = "11px system-ui"; c.fillStyle = "rgba(120,140,170,0.66)";
+    c.fillText(g.axis, Math.max(80, Math.min(W-80, mid)), b.y1 + 22);
+    c.fillStyle = "rgba(125,175,235,0.68)";
+    c.fillText("点一下进入明细 →", Math.max(80, Math.min(W-80, mid)), b.y1 + 39);
+    c.shadowBlur = 0;
+    return;
+  }
   if(stack){
     // 竖排时两盘上下紧挨，名字放盘内顶部，别跑到外面去撞另一盘
     c.font = "600 13px system-ui";
     c.fillStyle = g.palette[0].c;
     c.fillText(g.title, Math.max(70, Math.min(W-70, mid)), b.y0 + 30);
     c.font = "10.5px system-ui"; c.fillStyle = "rgba(126,146,176,0.8)";
-    c.fillText(g.sub + " · 点一下进入 →", Math.max(70, Math.min(W-70, mid)), b.y0 + 47);
+    c.fillText(g.sub + " · 点一下飞进去 →", Math.max(70, Math.min(W-70, mid)), b.y0 + 47);
     c.shadowBlur = 0;
     return;
   }
@@ -318,26 +348,57 @@ function drawRuler(g){
   c.font = "11px system-ui"; c.fillStyle = "rgba(90,110,140,0.62)";
   c.fillText(g.axis, Math.max(80, Math.min(W-80, mid)), b.y1 + 22);
   c.fillStyle = "rgba(125,175,235,0.62)";
-  c.fillText("点击进入 →", Math.max(80, Math.min(W-80, mid)), b.y1 + 39);
+  c.fillText("点一下飞进去 →", Math.max(80, Math.min(W-80, mid)), b.y1 + 39);
   c.shadowBlur = 0;
+}
+
+/* ============ 飞进去 / 退出来 ============ */
+function setFocus(i){
+  focus = i;
+  panUX = panUY = 0;
+  if(i < 0){ camZT = 1; panXT = 0; panYT = 0; }
+  else { camZT = focusZoom; panXT = 0; panYT = 0; panUX = g_stack ? 20 : 0; }
+  G.forEach(g=>{ g.aT = (i<0 || g.i===i) ? 1 : 0.075; });
+  crumb();
+  hint();
+  buildChips();
+}
+const crumbEl = document.getElementById("crumb"), subEl = document.getElementById("sub"), hintEl = document.getElementById("hint");
+function crumb(){
+  if(focus < 0){ crumbEl.className = ""; crumbEl.innerHTML = ""; subEl.style.display = ""; return; }
+  const g = G[focus];
+  subEl.style.display = "none";
+  crumbEl.className = "on";
+  crumbEl.innerHTML = `<a href="#" id="cback">← 星系群</a><b>${esc(g.title)}</b><i>${esc(g.axis)} · ${esc(g.sub)}</i>`;
+  document.getElementById("cback").onclick = e=>{ e.preventDefault(); setFocus(-1); };
+}
+function hint(){
+  hintEl.innerHTML = focus<0
+    ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材编了但 Marble 没有，青虚环＝Marble 有但我们没编"
+    : "点盘进入明细 · 拖动旋转 · Esc 或「← 星系群」退回两朵并排（另一朵压暗留在边上）";
 }
 
 let last = performance.now();
 function frame(t){
   const dt = Math.min((t-last)/16.7, 3); last = t;
   if(spin && drag===null) yaw += 0.0009*dt;
-  camZ += (camZT-camZ)*0.10*dt;
-  panX += (panXT-panX)*0.12*dt; panY += (panYT-panY)*0.12*dt;
+  camZ += (camZT-camZ)*0.085*dt;
+  // 飞进去时盘心钉在屏幕正中：补偿量随 camZ 变化，才不会有"漂"的感觉
+  let tX = panXT, tY = panYT;
+  if(focus>=0){ const g=G[focus]; tX = -g.px*camZ + panUX; tY = -g.py*camZ + panUY; }
+  panX += (tX-panX)*0.12*dt; panY += (tY-panY)*0.12*dt;
+  G.forEach(g=>{ g.a += (g.aT-g.a)*0.14*dt; });
+  const order = focus<0 ? G : G.slice().sort((a,b)=>(a.i===focus?1:0)-(b.i===focus?1:0));
 
   const g0 = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, Math.max(W,H)*0.8);
   g0.addColorStop(0, "#080e1a"); g0.addColorStop(0.45,"#050810"); g0.addColorStop(1,"#020409");
   ctx.fillStyle = g0; ctx.fillRect(0,0,W,H);
 
   try{
-    G.forEach(g=>{ if(!NO.has("ring")) drawRings(g); });
-    G.forEach(g=>{ if(!NO.has("core")) drawCore(g); });
-    G.forEach(g=>{ if(!NO.has("fog")) drawFog(g); });
-    G.forEach(g=>{ if(!NO.has("stars")) drawStars(g); });
+    order.forEach(g=>{ if(!NO.has("ring")) drawRings(g); });
+    order.forEach(g=>{ if(!NO.has("core")) drawCore(g); });
+    order.forEach(g=>{ if(!NO.has("fog")) drawFog(g); });
+    order.forEach(g=>{ if(!NO.has("stars")) drawStars(g); });
     if(!NO.has("label")) G.forEach(drawRuler);
   } catch(err){
     ctx.save();
@@ -366,7 +427,10 @@ cv.addEventListener("pointermove", e=>{
   if(drag){
     const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
     drag.moved = Math.max(drag.moved, Math.hypot(dx,dy));
-    if(drag.btn===2 || e.shiftKey){ panXT = drag.px+dx; panYT = drag.py+dy; }
+    if(drag.btn===2 || e.shiftKey){
+      if(focus>=0){ panUX = drag.px+dx; panUY = drag.py+dy; }   // 飞进去后右拖改的是屏幕内平移
+      else { panXT = drag.px+dx; panYT = drag.py+dy; }
+    }
     else { yaw = drag.yaw + dx*0.006; pitch = Math.max(-1.35, Math.min(1.35, drag.pitch - dy*0.005)); }
     return;
   }
@@ -383,12 +447,13 @@ cv.addEventListener("wheel", e=>{
   e.preventDefault();
   zoomBy(Math.exp(-e.deltaY*0.0012));
 }, {passive:false});
-function zoomBy(k){ camZT = Math.max(0.4, Math.min(6, camZT*k)); }
+function zoomBy(k){ camZT = Math.max(focus>=0?0.55:0.4, Math.min(6, camZT*k)); }
 
 function hit(x,y){
   // 先认星点（只认有名字可读的孤星与恒星，其余按盘走）
   let best=null, bd=1e9;
   G.forEach(g=>{
+    if(focus>=0 && g.i!==focus) return;        // 压到 8% 的那朵不接鼠标
     g.pts.forEach(p=>{
       const q = proj(p.wx, p.wy, p.wz, g.px,g.py);
       const d = Math.hypot(q.x-x, q.y-y);
@@ -398,6 +463,7 @@ function hit(x,y){
   });
   if(best) return best;
   for(const g of G){
+    if(focus>=0 && g.i!==focus) continue;
     const b = g.bb || bbox(g);
     if(x>=b.x0-8 && x<=b.x1+8 && y>=b.y0-8 && y<=b.y1+8) return {g};
   }
@@ -417,7 +483,7 @@ function hover(x,y){
     tip.style.top = Math.min(y+14, H-70)+"px";
     cv.style.cursor = "pointer"; cv.classList.add("enter");
   } else if(h){
-    tip.innerHTML = `<div>${h.g.title}</div><div class="t">${h.g.sub} · ${h.g.axis} · 点一下进入</div>`;
+    tip.innerHTML = `<div>${h.g.title}</div><div class="t">${h.g.sub} · ${h.g.axis} · ${focus>=0?"点一下进入明细":"点一下飞进去"}</div>`;
     tip.style.display = "block";
     tip.style.left = Math.min(x+16, W-330)+"px";
     tip.style.top = Math.min(y+14, H-70)+"px";
@@ -430,13 +496,22 @@ function esc(s){ return String(s).replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",
 
 function click(x,y){
   const h = hit(x,y);
-  if(h && h.g) location.href = h.g.enter;
+  if(!h || !h.g) return;
+  if(focus < 0){ setFocus(h.g.i); return; }        // 第一下：飞进去，另一朵压到 8%
+  if(h.g.i === focus){ location.href = h.g.enter; } // 第二下：进那张单星系页看明细
 }
 
 /* ============ 顶栏 / 图例 ============ */
 const chips = document.getElementById("chips");
 function buildChips(){
   chips.innerHTML = "";
+  if(focus>=0){
+    const go = document.createElement("div");
+    go.className = "chip on";
+    go.textContent = "进入明细 →";
+    go.onclick = ()=>{ location.href = G[focus].enter; };
+    chips.appendChild(go);
+  }
   const sp = document.createElement("div");
   sp.className = "chip" + (spin?" on":"");
   sp.textContent = "自转";
@@ -453,14 +528,19 @@ function buildLegend(){
 }
 document.getElementById("zin").onclick  = ()=>zoomBy(1.35);
 document.getElementById("zout").onclick = ()=>zoomBy(1/1.35);
-document.getElementById("zrst").onclick = ()=>{ camZT=1; panXT=0; panYT=0; };
+document.getElementById("zrst").onclick = ()=>{ camZT = focus>=0?FOCUS_Z:1; panXT=0; panYT=0; panUX=0; panUY=0; };
 addEventListener("keydown", e=>{
-  if(e.key==="Escape"){ camZT=1; panXT=0; panYT=0; }
+  if(e.key==="Escape"){
+    if(focus>=0) setFocus(-1);
+    else { camZT=1; panXT=0; panYT=0; }
+  }
 });
 
 function boot(){
-  G.forEach((g,i)=>g.i=i);
-  resize(); buildChips(); buildLegend();
+  G.forEach((g,i)=>{ g.i=i; g.a=1; g.aT=1; });
+  resize(); buildChips(); buildLegend(); hint();
+  // ?fz=0 / ?fz=1 直接以"飞进去"的状态打开，方便截图与分享
+  if(Q.has("fz")) setFocus(+Q.get("fz"));
   requestAnimationFrame(frame);
 }
 boot();
