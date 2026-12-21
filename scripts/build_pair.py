@@ -133,7 +133,11 @@ def build_cn():
         if len(cis) >= 2:
             helix.append({"name": ch["name"], "c": cis})
 
-    return d, cells, pts, edges, miss, arms, helix
+    # 大星云（科目）的扇区几何：臂雾、科目筛选、面包屑都要用它
+    secs = [{"w": k, "a0": round(sec[s][0], 4), "a1": round(sec[s][0] + sec[s][1], 4)}
+            for k, s in enumerate(subj)]
+
+    return d, cells, pts, edges, miss, arms, helix, secs
 
 
 # ============ Marble 侧：科目半圆 → 归并的旋臂 → 域×年龄星团 ============
@@ -218,12 +222,17 @@ def build_mb():
         if i is None:
             continue
         xedges.append({"a": i, "dir": x["dir"], "s": x["s"], "n": x["n"], "r": x["r"]})
-    return d, cells, pts, edges, xedges
+    secs = []
+    for si in range(nsub):
+        aa = [a for a in arms if a["si"] == si]
+        secs.append({"w": si, "a0": round(min(a["a0"] for a in aa), 4),
+                     "a1": round(max(a["a1"] for a in aa), 4)})
+    return d, cells, pts, edges, xedges, secs
 
 
 def main():
-    dcn, ccn, pcn, ecn, miss_cn, arms, helix = build_cn()
-    dmb, cmb, pmb, emb, xmb = build_mb()
+    dcn, ccn, pcn, ecn, miss_cn, arms, helix, secs_cn = build_cn()
+    dmb, cmb, pmb, emb, xmb, secs_mb = build_mb()
 
     # ---- 孤星判定 ----
     cov = json.load(io.open(COV, encoding="utf-8"))
@@ -260,7 +269,8 @@ def main():
                      {"c": "#ffa15c", "rgb": [255, 161, 92]},
                      {"c": "#45c8a8", "rgb": [69, 200, 168]}],
          "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
-         "edges": ecn, "arms": arms, "helix": helix},
+         "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn,
+         "subj": [{"w": 0, "name": "数学"}, {"w": 1, "name": "语文"}, {"w": 2, "name": "英语"}]},
         {"k": "mb", "title": "Marble 星系", "sub": "数学 514 + 英语 327 · 外部对照",
          "axis": "星环 = 起始年龄（3–13 岁）", "side": 1, "enter": "map3d-marble.html",
          "kinds": ["恒星 · 概念", "行星 · 程序", "小行星 · 表征",
@@ -268,7 +278,8 @@ def main():
          "palette": [{"c": "#6fd6e8", "rgb": [111, 214, 232]},
                      {"c": "#a89cf2", "rgb": [168, 156, 242]}],
          "ruler": [str(a) + " 岁" for a in range(3, 14)], "cells": cmb, "pts": pmb,
-         "edges": emb, "xedges": xmb},
+         "edges": emb, "xedges": xmb, "sec": secs_mb,
+         "subj": [{"w": i, "name": s["cn"]} for i, s in enumerate(dmb["subj"])]},
     ]
     out = {
         "meta": {

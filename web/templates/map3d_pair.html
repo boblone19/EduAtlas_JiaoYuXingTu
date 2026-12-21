@@ -172,6 +172,9 @@ const SPR = G.map(g=>{
 /* ============ 状态 ============ */
 let spin = false;          // 默认不转：这张图是用来对读两套标尺的
 let showArms = true;       // 旋臂（12 条过程能力）默认淡显，可关：它是最容易被读成"假线"的一层
+let showGhost = true;      // 孤星（教材 × Marble 覆盖差）
+let filterSub = -1;        // -1 = 全部科目；否则 = 大星云（科目）序号
+let focusRing = -1;        // 选中的星环（册 / 年龄圈），-1 = 没选；点标尺刻度就是选它
 let focus = -1;            // -1 = 星系群（两朵并排）；0/1 = 已飞进某一朵
 let focusCell = -1;        // 展开中的星团（-1 = 还在星系全景）
 let pinned = -1;           // 选中的星点（只有它才画引力）
@@ -257,7 +260,8 @@ addEventListener("resize", resize);
 /* ============ 绘制 ============ */
 function drawRings(g){
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = g.a;
-  const rgb = g.palette[0].rgb.join(",");
+  const picking = focusRing>=0 && g.i===focus;
+  const rgb = g.palette[(filterSub>=0 && g.i===focus) ? filterSub : 0].rgb.join(",");
   for(let li=0; li<g.n; li++){
     const r = 96 + li*g.dr;
     c.beginPath();
@@ -266,7 +270,10 @@ function drawRings(g){
       const p = proj(Math.cos(t)*r, 0, Math.sin(t)*r, g.px,g.py);
       i? c.lineTo(p.x,p.y) : c.moveTo(p.x,p.y);
     }
-    c.strokeStyle = `rgba(${rgb},${(0.085*(1 - li/(g.n-1)*0.52)).toFixed(3)})`; c.lineWidth = 1; c.stroke();
+    const sel = picking && focusRing===li;
+    const base = 0.085*(1 - li/(g.n-1)*0.52);
+    c.strokeStyle = `rgba(${rgb},${(sel ? 0.34 : base*(picking?0.42:1)).toFixed(3)})`;
+    c.lineWidth = sel ? 1.7 : 1; c.stroke();
   }
   c.restore();
 }
@@ -278,8 +285,10 @@ let armHits = [], hoverArm = -1;
 function drawArms(g){
   armHits = [];
   if(!showArms || !g.arms || !g.arms.length) return;
+  if(focus < 0) return;                          // 星系群全景一条线都不画
   if(focus>=0 && g.i!==focus) return;
   if(focusCell>=0) return;                       // 进了子星云就让位给星团
+  if(filterSub>=0 && filterSub!==0) return;      // 旋臂是数学侧的过程能力，筛别的科就不画
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round";
   const rgb = g.palette[0].rgb.join(",");
   g.arms.forEach((a,j)=>{
@@ -358,6 +367,38 @@ function drawCore(g){
   c.restore();
 }
 
+/* 臂雾：大星云（科目）的弥散光。它是纯视觉层，所以刻意做成"没有边界"——
+   按半径逐段铺很宽的弧，同一扇区叠三遍（角度一层层收窄），靠叠加出柔和的浓淡，
+   绝不出现一条能看出来的边。META 那类星云气也归这一层 */
+function drawArmFog(g){
+  if(!g.sec || !g.sec.length) return;
+  if(focus>=0 && g.i!==focus) return;
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const dim = (focus>=0 ? 1 : 0.62) * (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
+  g.sec.forEach(s=>{
+    if(filterSub>=0 && s.w!==filterSub) return;
+    const rgb = g.palette[s.w].rgb.join(",");
+    const span = s.a1 - s.a0;
+    for(let p=0; p<3; p++){
+      const k = 0.46 + 0.27*p;                 // 0.46 / 0.73 / 1.00 —— 越窄越往中间叠
+      const a0 = s.a0 + span*(1-k)/2, a1 = s.a0 + span*(1+k)/2;
+      const alpha = 0.0085 * dim;
+      const rEnd = OUTER*(1 - 0.05*p);
+      for(let r=96; r<=rEnd; r+=34){
+        c.beginPath();
+        for(let i=0;i<=12;i++){
+          const a = a0 + (a1-a0)*i/12;
+          const q = proj(Math.cos(a)*r, 0, Math.sin(a)*r, g.px, g.py);
+          i ? c.lineTo(q.x,q.y) : c.moveTo(q.x,q.y);
+        }
+        c.strokeStyle = `rgba(${rgb},${alpha})`;
+        c.lineWidth = 46; c.stroke();
+      }
+    }
+  });
+  c.restore();
+}
+
 function drawFog(g){
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
   const zf = focus>=0 ? 1/(1+0.10*Math.max(camZ-1,0)) : 1/(1+2.6*Math.max(camZ-1,0));
@@ -369,7 +410,8 @@ function drawFog(g){
     if(size < 2) return;
     // 进了星团：本团亮起来，其余压暗（留一点上下文，不把盘面抽空）
     c.globalAlpha = (inCell ? (hero ? 0.55 : 0.10) : 0.42)*zf
-                    *(hoverG>=0 && hoverG!==g.i ? 0.45 : 1)*g.a;
+                    *(hoverG>=0 && hoverG!==g.i ? 0.45 : 1)*g.a
+                    *(filterSub>=0 && cell.w!==filterSub ? 0.18 : 1);
     c.drawImage(g.fog[cell.w], p.x-size/2, p.y-size/2, size, size);
   });
   c.restore(); c.globalAlpha = 1;
@@ -390,12 +432,14 @@ function drawStars(g){
     if(sz < 0.35) return;
     let dim = ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
     if(inCell) dim *= (p.c===focusCell ? 1 : 0.16);
+    if(filterSub>=0 && p.w!==filterSub) dim *= 0.14;
+    if(focusRing>=0 && g.i===focus && g.cells[p.c].li!==focusRing) dim *= 0.18;
     if(pinCell>=0 && p.c!==pinCell) dim *= 0.5;
     c.globalAlpha = (p.k===0 ? 1 : 0.9) * dim;
     c.drawImage(g.sp[p.w], q.x-sz, q.y-sz, sz*2, sz*2);
     // 孤星：金实环 = 教材编了但 Marble 没有；青虚环 = Marble 有但我们没编
     // 默认只给"耳语级"的环，鼠标压上去金环才亮；211 个青环全亮会把云变成点阵
-    if(p.f && sz > 1.2){
+    if(p.f && showGhost && sz > 1.2){
       const hot = (p === lit);
       // 飞进去之后没有同屏的拥挤，环可以回到正常可读的亮度
       const base = focus>=0 ? (power? 0.34 : 0.50) : (power? 0.13 : 0.24);
@@ -477,6 +521,7 @@ function bbox(g){
 function drawRuler(g){
   if(focus>=0 && g.i!==focus) return;        // 飞进去之后只留这一朵的标尺
   const c = ctx; const b = bbox(g); g.bb = b;
+  g.lab = [];                                  // 标尺刻度的可点区，点一下 = 只看这一册
   const stack = g_stack;
   const left = stack ? true : g.side < 0;
   // 标尺放在各自盘的外侧：左盘放左边，右盘放右边；竖排时都靠左
@@ -493,9 +538,11 @@ function drawRuler(g){
     c.fillStyle = `rgba(${rgb},0.30)`;
     if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
     if(li % step) continue;
-    c.font = (stack?10:11)+"px system-ui"; c.textAlign = left ? "right" : "left";
-    c.fillStyle = "rgba(120,142,176,0.62)";
+    const on = (focusRing === li && g.i === focus);
+    c.font = (on ? "600 " : "") + (stack?10:11)+"px system-ui"; c.textAlign = left ? "right" : "left";
+    c.fillStyle = on ? "rgba(196,220,255,0.98)" : "rgba(120,142,176,0.62)";
     c.fillText(g.ruler[li], left ? tx-13 : tx+13, y+4);
+    g.lab.push({x: left ? tx-13 : tx+13, y: y+4, li});
   }
   // 星系名 + 口径 + 进入提示（压在星点上，必须带一层暗描边才读得清）
   const mid = (b.x0+b.x1)/2;
@@ -538,6 +585,7 @@ function drawRuler(g){
 function setFocus(i){
   focus = i;
   focusCell = -1; pinned = -1; cellDX = cellDY = 0; cellZT = 1;
+  filterSub = -1; focusRing = -1;            // 两盘的 w（科目序号）含义不同，换盘必须清掉
   panUX = panUY = 0;
   if(i < 0){ camZT = 1; panXT = 0; panYT = 0; }
   else { camZT = focusZoom; panXT = 0; panYT = 0; panUX = g_stack ? 20 : 0; }
@@ -583,6 +631,7 @@ function cellOffsets(g, ci){
 
 function enterCell(gi, ci, cam){
   const g = G[gi];
+  if(focusRing>=0 && g.cells[ci].li!==focusRing) focusRing = -1;   // 点开的团不在被筛的那一环上，自动解筛
   focusCell = ci; pinned = -1;
   cellOffsets(g, ci);
   if(cam){
@@ -687,10 +736,23 @@ function crumb(){
   const g = G[focus];
   subEl.style.display = "none";
   crumbEl.className = "on";
-  const cell = focusCell >= 0 ? `<i>›</i><b>${esc(g.cells[focusCell].nm)}</b>` : "";
-  crumbEl.innerHTML = `<a href="#" id="cback">← 星系群</a><b>${esc(g.title)}</b>`
-                    + `<i>${esc(g.axis)} · ${esc(g.sub)}</i>` + cell;
+  // 三级可回退：星系群 › 星系 › 科目（大星云）› 星环（册）› 子星云（单元）
+  const parts = [`<a href="#" id="cback">← 星系群</a>`, `<b>${esc(g.title)}</b>`];
+  if(filterSub >= 0){
+    const nm = ((g.subj||[]).find(s=>s.w===filterSub)||{}).name || "";
+    parts.push(`<i>›</i><a href="#" id="csub">${esc(nm)}</a>`);
+  }
+  if(focusRing >= 0 && g.ruler[focusRing]){
+    parts.push(`<i>›</i><a href="#" id="cring">${esc(g.ruler[focusRing])}</a>`);
+  }
+  if(focusCell >= 0) parts.push(`<i>›</i><b>${esc(g.cells[focusCell].nm)}</b>`);
+  parts.push(`<i>${esc(g.axis)} · ${esc(g.sub)}</i>`);
+  crumbEl.innerHTML = parts.join("");
   document.getElementById("cback").onclick = e=>{ e.preventDefault(); setFocus(-1); };
+  const cs = document.getElementById("csub");
+  if(cs) cs.onclick = e=>{ e.preventDefault(); filterSub = -1; crumb(); buildChips(); };
+  const cr = document.getElementById("cring");
+  if(cr) cr.onclick = e=>{ e.preventDefault(); focusRing = -1; crumb(); buildChips(); };
 }
 function hint(){
   hintEl.innerHTML = focus<0
@@ -732,6 +794,7 @@ function frame(t){
 
   try{
     order.forEach(g=>{ if(!NO.has("ring")) drawRings(g); });
+    order.forEach(g=>{ if(!NO.has("armfog")) drawArmFog(g); });
     order.forEach(g=>{ if(!NO.has("arms")) drawArms(g); });
     order.forEach(g=>{ if(!NO.has("core")) drawCore(g); });
     order.forEach(g=>{ if(!NO.has("fog")) drawFog(g); });
@@ -796,6 +859,8 @@ function hit(x,y){
     if(focus>=0 && g.i!==focus) return;        // 压到 8% 的那朵不接鼠标
     g.pts.forEach((p,i)=>{
       if(focusCell>=0 && p.c!==focusCell) return;
+      if(filterSub>=0 && p.w!==filterSub) return;
+      if(focusRing>=0 && g.i===focus && g.cells[p.c].li!==focusRing) return;
       const q = proj.apply(null, ptPos(g,i).concat([g.px,g.py]));
       const d = Math.hypot(q.x-x, q.y-y);
       const lim = (p.k===0?8:6.5)*Math.max(camZ,0.85);
@@ -809,6 +874,8 @@ function hit(x,y){
     if(focus>=0 && g.i!==focus) return;
     if(!(focus>=0)) return;                    // 星系群全景下点盘就是飞进去，不必先认团
     g.cells.forEach(cell=>{
+      if(filterSub>=0 && cell.w!==filterSub) return;
+      if(focusRing>=0 && cell.li!==focusRing) return;
       const p = proj(cell.wx, cell.y, cell.z, g.px,g.py);
       const d = Math.hypot(p.x-x, p.y-y);
       const lim = Math.min(Math.max(cell.fr*p.s*1.15, 12), 72);   // 别让一团雾把半个屏幕都当成可点区
@@ -868,6 +935,17 @@ function hover(x,y){
 function esc(s){ return String(s).replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m])); }
 
 function click(x,y){
+  // 点标尺刻度 = 只看这一册（再点一次取消）——"标签层"的最小可用版本
+  if(focus>=0){
+    const g = G[focus];
+    for(const L of (g.lab||[])){
+      if(Math.abs(y-L.y) < 10 && Math.abs(x-L.x) < 46){
+        focusRing = (focusRing===L.li ? -1 : L.li);
+        if(focusRing>=0 && focusCell>=0 && g.cells[focusCell].li!==focusRing) exitCell();
+        crumb(); buildChips(); return;
+      }
+    }
+  }
   const h = hit(x,y);
   if(!h){ pinned = -1; closeCard(); return; }
   if(focus < 0){ setFocus(h.g.i); return; }        // 第一下：飞进去，另一朵压到 8%
@@ -892,6 +970,19 @@ function buildChips(){
     go.textContent = "进入明细 →";
     go.onclick = ()=>{ location.href = G[focus].enter; };
     chips.appendChild(go);
+    // 大星云（科目）筛选：只亮这一科，其余压暗
+    const all = document.createElement("div");
+    all.className = "chip" + (filterSub<0 ? " on" : "");
+    all.textContent = "全部";
+    all.onclick = ()=>{ filterSub = -1; buildChips(); crumb(); };
+    chips.appendChild(all);
+    (G[focus].subj||[]).forEach(s=>{
+      const d = document.createElement("div");
+      d.className = "chip" + (filterSub===s.w ? " on" : "");
+      d.textContent = s.name;
+      d.onclick = ()=>{ filterSub = (filterSub===s.w ? -1 : s.w); buildChips(); crumb(); };
+      chips.appendChild(d);
+    });
   }
   const sp = document.createElement("div");
   sp.className = "chip" + (spin?" on":"");
@@ -904,6 +995,13 @@ function buildChips(){
     am.textContent = "旋臂";
     am.onclick = ()=>{ showArms = !showArms; buildChips(); };
     chips.appendChild(am);
+  }
+  if(focus>=0 && G[focus].k==="mb"){
+    const gh = document.createElement("div");
+    gh.className = "chip" + (showGhost?" on":"");
+    gh.textContent = "孤星";
+    gh.onclick = ()=>{ showGhost = !showGhost; buildChips(); };
+    chips.appendChild(gh);
   }
 }
 const legend = document.getElementById("legend");
