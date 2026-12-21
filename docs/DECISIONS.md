@@ -3118,3 +3118,10 @@ cs-055 句末被认成逗号（原文是句号）。页码一律书页，PDF 索
 
 **没做**：初中 137 条全部 `out_of_scope`——教材概念层只有 g1–g6，7–9 年级没入库，桥在初中段是断的；
 Marble 侧 age_end ≥12 的另立 `mid_unbridged`（87 条），不算结构差。要接初中，得先建 7–9 年级概念层。
+
+## D-166 桥的两端取数口径 + 三条测量 need 的补丁卡
+
+- 桥接层 `build_marble_curriculum_map.py` 改为**同时读** `concepts.json` 与 `concepts_supplement.json`（按 id 去重）。理由：补录层也是教材原话，且 `marble_coverage.json` 的 `ours` 早就引用 `c:sup-*` id，只读主表会让引用悬空，并把「六下复习带到过的等式性质」误判成教材没编。重跑后小学 68 条 = both 65 / kb_only 2 / kb_unmatched 1（cs-024 由 unmatched 变 kb_only）。
+- 修正两条人工判读：cs-008 原写「挂到数学思维域 `Extending Patterns`」是**错的**（Marble 无此条目）。真实条目是 `Patterns & Sequences`（3–7 岁）与 `Finding the repeating unit`（4–7 岁，state=none），我方二下「按规律排列」同血脉但年龄落在 7–8，属 **Marble 段位错位**，不挂、不补。
+- 三条 `need`（均在 Measurement 域）逐条拆解落 `docs/need-measurement-patches.md`，并确立判定规则：`need` 只表示「课标要、教材层没落实」，须再分 A 教材真没编 / B 教材编了概念层没抽 / C Marble 段位错位。三条实为 1A + 1A&B + 1C。
+- 关键新证据：质量单位在 **三上第 4 单元「曹冲称象的故事」p32**（「克（g）、千克（kg）是生活中常用的表示物体质量的单位」），容积单位在 **五下第 3 单元「长方体和正方体」p38**（「升（L）和 毫升（mL）」「1L=1dm³」），两者教材都编了，但 `concepts.json` 225 条数学概念里**一条都没有** → 卡 2 的主要动作是补抽取，不是补课。2024 新人教版把质量单位放在三上，旧版二下「克和千克」已不在，查二下单元表查不到不算漏册。
