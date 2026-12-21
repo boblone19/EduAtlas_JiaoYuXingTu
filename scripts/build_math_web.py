@@ -238,6 +238,37 @@ def build_book(book: str) -> dict | None:
     return index["stats"]
 
 
+SEGJS = r"""<script>
+/* ?seg=prim|jhs|all：只换「看哪一段」，不生成三份 HTML。
+   首页「小学数学 12 册」进 ?seg=prim、「初中数学 6 册」进 ?seg=jhs，
+   直接打 math/ 的老书签没有参数，就是全部 18 册，跟以前一样。 */
+(function () {
+  var q = (new URLSearchParams(location.search).get("seg") || "all").toLowerCase();
+  if (q !== "prim" && q !== "jhs") q = "all";
+  var T = {
+    prim: ["数学", "12 册", "现在是小学一至六年级这 12 册；初中六册另有一张卡，切换看上面。", "数学 12 册 · 单元导航"],
+    jhs:  ["初中数学", "6 册", "现在是初中七至九年级这 6 册（人教七上–九下）；小学 12 册切换看上面。", "初中数学 6 册 · 单元导航"],
+    all:  ["数学", "18 册", "小学 12 册 + 初中 6 册（人教七上–九下），中间隔开排，别把「六下」和「七上」读成一条线。", "数学 18 册 · 单元导航"]
+  }[q];
+  Array.prototype.forEach.call(document.querySelectorAll("[data-seg]"), function (el) {
+    if (q !== "all" && el.getAttribute("data-seg") !== q) el.style.display = "none";
+  });
+  document.getElementById("h1t").textContent = T[0];
+  document.getElementById("h1n").textContent = T[1];
+  document.getElementById("segline").textContent = T[2];
+  document.title = T[3];
+  Array.prototype.forEach.call(document.querySelectorAll(".seglinks a[data-s]"), function (a) {
+    if (a.getAttribute("data-s") === q) a.className = "on";
+  });
+})();
+</script>"""
+
+
+def seg_of(book: str) -> str:
+    """学段：一年级上–六年级下 = prim，七上–九下 = jhs。math/index.html?seg= 用它筛。"""
+    return "prim" if book.split("-g")[1][0] in "123456" else "jhs"
+
+
 def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
     tokens = (TPL / "tokens.css").read_text(encoding="utf-8")
     instruments = math_instruments()
@@ -256,18 +287,20 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
             tag = (f'<span class="tag tool">能动手 {len(tools)} 件</span>' if tools
                    else '<span class="tag ok">可浏览</span>')
             tool_line = (f'\n      <div class="n tool">{" · ".join(tools)}</div>' if tools else '')
+            # 初中六册没有口算题（教材正文不出算式），写「0 道口算」只是噪音
+            drill_note = f' · {stats["drills"]} 道口算' if stats.get("drills") else ''
             # 借湘教的那一章：八下的「数据的分析」已经并进 g8b，九下的「概率」单列一页
             hn = ""
             if book == "math-g9b":
-                hn = '\n      <div class="n hn">另：「概率」在湘教版里独立成章，<a href="math-g9b-hn/index.html">单独一页</a></div>'
-            cards.append(f'''    <a class="card" href="{book}/index.html">
+                hn = '\n      <div class="n hn">另：「概率」在湘教版里独立成章，单列一页（见本页末尾）</div>'
+            cards.append(f'''    <a class="card" data-seg="{seg_of(book)}" href="{book}/index.html">
       <div class="g">{name}</div>
       <div class="n">{stats["units"]} 单元 · {stats["sections"]} 课时</div>
-      <div class="n">{stats["examples"]} 例题 · {stats["goals"]} 条目标 · {stats["drills"]} 道口算</div>{tool_line}{hn}
+      <div class="n">{stats["examples"]} 例题 · {stats["goals"]} 条目标{drill_note}</div>{tool_line}{hn}
       {tag}
     </a>''')
         else:
-            cards.append(f'''    <div class="card off">
+            cards.append(f'''    <div class="card off" data-seg="{seg_of(book)}">
       <div class="g">{name}</div>
       <div class="n">内容层已备</div>
       <div class="n">知识点层待做</div>
@@ -307,6 +340,8 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
   .tag.ok{{color:var(--ok);background:var(--ok-bg)}}
   .tag.tool{{color:var(--brand-deep);background:var(--brand-soft)}}
   .card .n.tool{{color:var(--brand);font-weight:600}}
+  .booknote{{margin:18px 0 0;font-size:13px;line-height:1.8;color:var(--muted)}}
+  .booknote a{{color:var(--brand)}}
   .tools{{margin-top:40px}}
   .tools h2{{font-size:20px;font-weight:600;margin:0 0 6px}}
   .tools h2 b{{color:var(--brand)}}
@@ -319,27 +354,34 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
   .card .n.hn a{{color:var(--brand)}}
   .sep{{grid-column:1/-1;margin:16px 0 -4px;font-size:13px;letter-spacing:2px;color:var(--muted);
        border-bottom:1px solid var(--line);padding-bottom:6px}}
+  .seglinks a.on{{color:#fff;background:var(--brand);border-radius:999px;padding:1px 9px;text-decoration:none}}
   footer{{max-width:960px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:12px;line-height:1.9}}
 </style>
 </head>
 <body class="subj-math">
 <header>
-  <h1>数学 <em>18 册</em></h1>
+  <h1><span id="h1t">数学</span> <em id="h1n">18 册</em></h1>
   <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。
-     另有 {len(instruments)} 处还能动手——剪开、转盘、旋转、拼圆、卷纸，都挂在对应单元的页签上，见下面的「能动手的地方」。
-     小学 12 册 + 初中 6 册（人教七上–九下），中间隔开排，别把「六下」和「七上」读成一条线。</p>
-  <div class="links"><a href="../index.html">← 全部科目</a> · <a href="../chn/index.html">小学语文 12 册</a>
+     <span data-seg="prim">另有 {len(instruments)} 处还能动手——剪开、转盘、旋转、拼圆、卷纸，都挂在对应单元的页签上，见下面的「能动手的地方」。</span>
+     <span id="segline">小学 12 册 + 初中 6 册（人教七上–九下），中间隔开排，别把「六下」和「七上」读成一条线。</span></p>
+  <div class="links seglinks"><a href="../index.html">← 全部科目</a> ·
+     <a href="index.html?seg=prim" data-s="prim">小学 12 册</a> ·
+     <a href="index.html?seg=jhs" data-s="jhs">初中 6 册</a> ·
+     <a href="index.html?seg=all" data-s="all">全部 18 册</a>
+     · <a href="../chn/index.html">小学语文 12 册</a>
      · <a href="../search.html">搜一搜</a>
-     · <a href="#tools">↓ 跳到能动手的地方</a></div>
+     <span data-seg="prim">· <a href="#tools">↓ 跳到能动手的地方</a></span></div>
 </header>
 <main>
   <div class="grid">
-  <div class="sep">小学 · 一至六年级（12 册）</div>
+  <div class="sep" data-seg="prim">小学 · 一至六年级（12 册）</div>
 {chr(10).join(prim)}
-  <div class="sep">初中 · 七至九年级（6 册）</div>
+  <div class="sep" data-seg="jhs">初中 · 七至九年级（6 册）</div>
 {chr(10).join(jhs)}
   </div>
-  <div class="tools" id="tools">
+  <p class="booknote" data-seg="jhs">九下的「概率」在湘教版里独立成章、单列一页：<a href="math-g9b-hn/index.html">打开「概率」这一章 →</a>
+     （这一页不进 18 册的册号与统计，只补人教九下缺的那一块。）</p>
+  <div class="tools" id="tools" data-seg="prim">
     <h2>能动手的地方 <b>{len(instruments)}</b> 处</h2>
     <p class="lede">不是看动画，是能拖着玩的：点开就落在那一册、那个单元的页签上，旁边写着教材页码，可以翻书对着看。</p>
     <div class="grid">
@@ -348,6 +390,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
   </div>
 </main>
 <footer>18 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标 18 册 {tot_goals} 条（小学 12 册 225 条 + 初中 6 册 {tot_goals - 225} 条），共 {tot_units} 个单元，都写了依据（哪个课时标题、哪道例题）。八下第 6 单元「数据的分析」按湘教版补，九下的「概率」在湘教版里独立成章、单列一页。口算题分两种：教材正文里印全的算式直接收（标页码，可翻书对上）；分数和百分数单元的算式是竖排分数线、抽不成文字，按本单元教过的题型用程序生成（标「生成」）。两种题的答案都由程序算，不是教材印刷的答案。</footer>
+{SEGJS}
 </body>
 </html>
 '''

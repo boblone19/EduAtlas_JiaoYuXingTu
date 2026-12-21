@@ -361,8 +361,8 @@ function renderChain(u){
   head.appendChild(el('span','chain-t', c.theme));
   head.appendChild(el('span','chain-n',
     c.total > 1
-      ? '全 12 册共 ' + c.total + ' 处讲到它 · 这是第 ' + c.pos + ' 处'
-      : '全 12 册只有这一处讲到它'));
+      ? '全 18 册共 ' + c.total + ' 处讲到它 · 这是第 ' + c.pos + ' 处'
+      : '全 18 册只有这一处讲到它'));
   box.appendChild(head);
 
   function row(label, list, cls, more){
@@ -755,7 +755,7 @@ function renderList(u, p){
     p.appendChild(ul);
   } else {
     p.appendChild(el('h3', null, '这一单元要学会什么'));
-    p.appendChild(el('div','empty','这个单元没有写单元目标（数学 12 册共 225 条，实践/复习单元有时确实没有可写的目标）。'));
+    p.appendChild(el('div','empty','这个单元没有写单元目标（数学 18 册共 410 条，实践/复习单元有时确实没有可写的目标）。'));
   }
 
   var secs = u.points.filter(function(x){return x.type === 'section'});

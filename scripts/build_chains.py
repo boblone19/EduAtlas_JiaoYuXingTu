@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
-"""生成 data/derived/chains.json —— 20 个主题在 12 册里的前后链条。
+"""生成 data/derived/chains.json —— 23 个主题在 18 册（小学 12 + 初中 6）里的前后链条。
 
 册页面靠它回答一个问题：「这一单元，以前在哪册出现过，以后还会在哪册出现」。
 只做数学：语文的单元要素很少字面重复、英语没有跨册依赖，硬连就是编。
 活动页与复习页（综合实践）不进链条，与 mathematics.html 口径一致。
+
+初中为什么能进来：`LAYERS` 已扩到 18 项（一上=0 … 九下=17），
+`layer_of("math-g7a") == 12`，所以「前/后」只要比 layer 就能跨学段接上——
+六下「扇形统计图」的下一段就是七下「数据的收集与整理」，中间不用写特例。
 """
 import json, os, collections
 
@@ -16,10 +20,10 @@ OUT = os.path.join(ROOT, "data", "derived", "chains.json")
 LIMIT = 4          # 前 / 后各最多列几条，多了页面读不动
 
 data = json.load(open(SRC, encoding="utf-8"))
-# 只做小学 12 册：chains.json 的 layer 是 LAYERS 的下标（一年级上=0…六年级下=11），
-# 七年级单元没有下标，硬塞会让 layer_of 抛 ValueError。初中链条等「初中要不要上图」定了再加。
-cs = [c for c in data["concepts"]
-      if c["subject"] == "math" and (c.get("grade") or 0) <= 6]
+# 18 册全收：layer 是 LAYERS 的下标（一年级上=0 … 九年级下=17），初中六册已是 12–17。
+# 借湘教版的两章（math-g8b-hn / math-g9b-hn）也在 concepts 里，同样进链——
+# 它们是「数据的分析」「概率」在本套教材里的那一段，不接上反而断链。
+cs = [c for c in data["concepts"] if c["subject"] == "math"]
 
 units = {}
 for c in cs:

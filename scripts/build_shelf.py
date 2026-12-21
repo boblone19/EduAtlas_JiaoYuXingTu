@@ -162,31 +162,20 @@ def en_stats() -> dict:
     return total
 
 
-# 初中数学六册：卡片直接读各自的知识点索引，跟小学那 12 册同一套口径（单元 / 目标 / 例题）
+# 初中数学六册：跟小学那 12 册同一套口径（单元 / 目标 / 例题），
+# 但门户上只放一张「初中数学 6 册」卡——六张册卡在 math/index.html?seg=jhs 里。
 JHS_BOOKS = {"math-g7a": "七年级上", "math-g7b": "七年级下",
              "math-g8a": "八年级上", "math-g8b": "八年级下",
              "math-g9a": "九年级上", "math-g9b": "九年级下"}
 
 
-def jhs_cards() -> str:
-    out = []
-    for b, nm in JHS_BOOKS.items():
+def jhs_stats() -> dict:
+    total = {"units": 0, "goals": 0, "examples": 0}
+    for b in JHS_BOOKS:
         st = read_json(MATH_DERIVED / b / "knowledge_index.json")["stats"]
-        flag = ""
-        if b == "math-g8b":
-            flag = '<div class="flag">第 6 单元「数据的分析」借湘教版</div>'
-        elif b == "math-g9b":
-            flag = '<div class="flag">4 单元 + 「概率」借湘教版（单列一页）</div>'
-        out.append(f"""    <a class="book" href="math/{b}/index.html">
-      <h2>{nm} <em>{st['units']} 单元</em></h2>
-      <div class="meta">{st['goals']} 条单元目标 · {st['examples']} 道例题</div>
-      <div class="nums">
-        <span><b>{st['units']}</b>单元</span>
-        <span><b>{st['goals']}</b>条目标</span>
-        <span><b>{st['examples']}</b>例题</span>
-      </div>{flag}
-    </a>""")
-    return "\n".join(out)
+        for k in total:
+            total[k] += st.get(k, 0)
+    return total
 
 
 def main() -> None:
@@ -199,7 +188,7 @@ def main() -> None:
     es = en_stats()
     cc = chn_chars()
     tools = math_instruments()
-    jhs = jhs_cards()
+    jhs = jhs_stats()
     # 搜一搜索引收的是 18 册（借册单页 hn 不进索引），单元数是 len(units) 之和，
     # 不等于 math_stats 的 stats.units（那份含 hn 两页，138）。
     search_units = sum(len(read_json(MATH_DERIVED / b / "knowledge_index.json")["units"])
@@ -291,7 +280,7 @@ def main() -> None:
       </div>
       <div class="flag">12 册全部打通；三种形态逐课都能用，有词语表的册还多一个辨一辨</div>
     </a>
-    <a class="book" href="math/index.html">
+    <a class="book" href="math/index.html?seg=prim">
       <h2>小学数学 <em>12 册</em></h2>
       <div class="meta">一册一页：单元目标 · 课时 · 例题 · 练习板块 · 单元脑图 · 口算</div>
       <div class="nums">
@@ -301,6 +290,17 @@ def main() -> None:
         <span><b>{msp['drills']}</b>道口算</span>
       </div>
       <div class="flag">12 册单元目标全部写完，每单元都能玩「想一想」和「算一算」，其中 {len(tools)} 处还能动手</div>
+    </a>
+    <a class="book" href="math/index.html?seg=jhs">
+      <h2>初中数学 <em>6 册</em></h2>
+      <div class="meta">七上–九下 · 同一套页签（单元目标 · 课时 · 例题 · 单元脑图）</div>
+      <div class="nums">
+        <span><b>{jhs['units']}</b>单元</span>
+        <span><b>{jhs['examples']}</b>例题</span>
+        <span><b>{jhs['goals']}</b>条目标</span>
+        <span><b>18</b>册同一根线</span>
+      </div>
+      <div class="flag">八下「数据的分析」、九下「概率」借湘教版补位；点进去只看初中六册，册卡就在那一页</div>
     </a>
     <a class="book" href="en/index.html">
       <h2>小学英语 <em>8 册</em></h2>
@@ -313,8 +313,6 @@ def main() -> None:
       </div>
       <div class="flag">{es['books']} 册全通；另有一页「1–2 年级怎么起步」，给家长排每天听什么、说什么</div>
     </a>
-    <div class="section-title" style="grid-column: 1 / -1; margin: 10px 0 0">初中 · 数学 <span style="letter-spacing:0">（人教版 七上–九下，6 册）</span></div>
-{jhs}
     <a class="book" href="today.html" style="grid-column: 1 / -1">
       <h2>今天练 <em>10 道</em></h2>
       <div class="meta">语文 · 数学 · 英语混着出，一轮 10 道；答错的进错题本，下一轮先考错过的</div>
