@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>搜一搜 · 32 册课本</title>
+<title>搜一搜 · 38 册课本（小学三科 + 初中数学）</title>
 <style>
 {{CSS}}
 .hero { display: block; padding: 34px 0 6px; }
@@ -54,7 +54,7 @@
 
 /* ---------------- 按册看 ----------------
    搜索要你先想到一个词，可有时候人是反过来的：「这册都包含什么」。
-   同一份索引换个排法：32 册 → 单元 → 课，点开一册就看见整册目录。 */
+   同一份索引换个排法：38 册 → 单元 → 课，点开一册就看见整册目录。 */
 .tabs2 { display: inline-flex; background: var(--paper-2); border-radius: 999px; padding: 3px; margin: 16px 0 2px; }
 .tabs2 button {
   border: 0; background: none; font: inherit; font-size: 14px;
@@ -105,20 +105,20 @@
 <div class="wrap">
   <div class="hint" style="padding-top:14px">
     <a href="index.html" style="color:#9a9188">← 全部科目</a> ·
-    <a href="chn/index.html" style="color:#9a9188">语文 12 册</a> ·
-    <a href="math/index.html" style="color:#9a9188">数学 12 册</a> ·
-    <a href="en/index.html" style="color:#9a9188">英语 8 册</a>
+    <a href="chn/index.html" style="color:#9a9188">小学语文 12 册</a> ·
+    <a href="math/index.html" style="color:#9a9188">数学 18 册</a> ·
+    <a href="en/index.html" style="color:#9a9188">小学英语 8 册</a>
   </div>
 
   <div class="hero">
-    <h1>搜一搜 <span>32 册一起找</span></h1>
+    <h1>搜一搜 <span>38 册一起找</span></h1>
     <p>搜生字、词语、课题、单元名、例题、单元目标，也搜英语的单词和课文句子。找到就能点进去，直达那一课或那个单元。<br>
       想不起来搜什么的时候，切到「按册看」：一册一册摊开，整册目录都在那儿。</p>
   </div>
 
   <div class="tabs2" id="tabs">
     <button class="on" data-v="search">搜一搜</button>
-    <button data-v="books">按册看 32 册</button>
+    <button data-v="books">按册看 38 册</button>
   </div>
 
   <div class="sbox">
@@ -133,7 +133,7 @@
   <div id="out"></div>
 
   <footer class="foot" style="margin-top:44px">
-    <div>索引来自 32 册教材抽取结果：语文 12 册的生字、词语、课题，数学 12 册的单元、课时、例题、目标，
+    <div>索引来自 38 册教材抽取结果：小学语文 12 册的生字、词语、课题，数学 18 册（小学 12 + 初中 6）的单元、课时、例题、目标，
       英语 8 册的单元、单词、课文句子（英语搜英文，两个字母以内不搜；五下、六下没有中文词表，只收句子）。</div>
     <div>本页是静态文件，不联网、不记录搜索词。</div>
   </footer>
@@ -157,6 +157,9 @@
     "math-g4a": "数学 四年级上册", "math-g4b": "数学 四年级下册",
     "math-g5a": "数学 五年级上册", "math-g5b": "数学 五年级下册",
     "math-g6a": "数学 六年级上册", "math-g6b": "数学 六年级下册",
+    "math-g7a": "七年级上册", "math-g7b": "七年级下册",
+    "math-g8a": "八年级上册", "math-g8b": "八年级下册",
+    "math-g9a": "九年级上册", "math-g9b": "九年级下册",
   "en-g3a": "英语 三年级上册", "en-g3b": "英语 三年级下册",
   "en-g4a": "英语 四年级上册", "en-g4b": "英语 四年级下册",
   "en-g5a": "英语 五年级上册", "en-g5b": "英语 五年级下册",
@@ -323,7 +326,7 @@
 
   /* ---------------- 按册看 ----------------
      搜索要人先想到一个词；有时候顺序是反的——「这一册到底包含什么」。
-     同一份索引换个排法：32 册 → 单元 → 课，点开一册就看见整册目录。 */
+     同一份索引换个排法：38 册 → 单元 → 课，点开一册就看见整册目录。 */
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -388,9 +391,13 @@
   function booksView() {
     out.innerHTML = "";
     sum.textContent = "";
-    [["chn", "语文", "#f2a03d", "课"], ["math", "数学", "#5b8def", "单元"],
-     ["en", "英语", "#7c5cff", "单元"]].forEach(function (g) {
-      var rows = ROWS.filter(function (r) { return r.kind === g[0]; });
+    /* 数学分小学 / 初中两组：初中六册（g7a–g9b）与小学同属 "math"，但要分开摊开看 */
+    var isJhs = function (r) { return /^math-g[789]/.test(r.book); };
+    [["chn", "小学语文", "#f2a03d", "课", null],
+     ["math", "小学数学", "#5b8def", "单元", function (r) { return !isJhs(r); }],
+     ["math", "初中数学", "#3f6fd8", "单元", isJhs],
+     ["en", "小学英语", "#7c5cff", "单元", null]].forEach(function (g) {
+      var rows = ROWS.filter(function (r) { return r.kind === g[0] && (!g[4] || g[4](r)); });
       if (!rows.length) return;
       var books = byBook(rows);
 

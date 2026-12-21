@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数学 <em>七年级下册</em> · 单元导航</title>
+<style>
+/* 全站视觉底子 —— 三科共用一份，只在这里定义。
+ *
+ * 分工：
+ *   中性层（纸色、墨色、灰、线、圆角、阴影、字体）全站一样；
+ *   科目差异只有一组品牌色（--brand / --brand-soft / --brand-line / --brand-deep），
+ *   由 body 上的 .subj-chn / .subj-math / .subj-en 切换。
+ *
+ * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
+ * 页面自己的样式表写在它后面，需要时可以直接覆盖。
+ *
+ * 为什么是纸色而不是白/冷灰：这是给小学生和家长用的课本工具，
+ * 暖色 + 硬阴影更像一本摊开的书，冷灰 + 蓝渐变是后台管理系统的语言。
+ */
+
+:root {
+  /* —— 纸与墨 —— */
+  --paper: #fff8ee;        /* 页面底 */
+  --paper-2: #fdf1e0;      /* 次级底（表头、代码块、选中行） */
+  --card: #ffffff;         /* 卡片 */
+  --ink: #2e2a26;          /* 正文 */
+  --muted: #7a7168;        /* 次要文字 */
+  --line: #ecdfca;         /* 分隔线、卡片边框 */
+  --line-soft: #f4ebdc;    /* 更弱的分隔线（列表行之间） */
+
+  /* —— 形状 —— */
+  --radius: 18px;          /* 大卡片 */
+  --radius-sm: 12px;       /* 小卡、按钮、输入框 */
+  --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
+
+  /* —— 字体 ——
+     拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
+     以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
+  --font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
+          "Hiragino Sans GB", sans-serif;
+  --kai: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", serif;
+
+  /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
+     做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
+  --bg: var(--paper);
+  --dim: var(--muted);
+
+  /* —— 语义色：对/错，三科一样 —— */
+  --ok: #2f7a44;
+  --ok-bg: #f2fbf4;
+  --ok-line: #a8d8b6;
+  --bad: #a33;
+  --bad-bg: #fdf3f3;
+  --bad-line: #e8a1a1;
+
+  /* 默认语文，避免漏加 class 时没有品牌色可用 */
+  --brand: #b4691f;
+  --brand-soft: #fdf3e4;
+  --brand-line: #f0dcc0;
+  --brand-deep: #8a4d12;
+}
+
+/* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
+   都压在同一明度带里，才不会把纸色搅花。 */
+.subj-chn  { --brand: #b4691f; --brand-soft: #fdf3e4; --brand-line: #f0dcc0; --brand-deep: #8a4d12; }
+.subj-math { --brand: #1e63b0; --brand-soft: #eaf1fa; --brand-line: #c9dcf2; --brand-deep: #154a86; }
+.subj-en   { --brand: #0f766e; --brand-soft: #e6f4f2; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(242, 160, 61, .14) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
+   现在只有纸色、大字、一行灰说明，和语文一致。 */
+.page-head { padding: 34px 0 8px; }
+.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .5px; font-weight: 700; }
+.page-head h1 em { font-style: normal; color: var(--brand); }
+.page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.page-head .links a { color: var(--brand); }
+
+  :root{
+    /* 中性层（纸、墨、线、圆角、字体）由 tokens.css 提供；
+       这里只留数学自己的语义色：内容类型靠颜色区分，是信息，不是装饰。 */
+    --topic:#0ea5e9; --section:#8b5cf6; --example:#f59e0b; --practice:#10b981; --goal:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{font-size:16px;line-height:1.7}
+  header{padding:32px 20px 4px}
+  header h1{margin:0 0 6px;font-size:30px;font-weight:700;letter-spacing:.5px}
+  header h1 em{font-style:normal;color:var(--brand)}
+  header p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+  header .links{margin-top:10px;font-size:13px;color:var(--muted)}
+  header .links a{color:var(--brand)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+        padding:8px 14px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
+  .stat b{font-size:18px;color:var(--brand);margin-right:3px}
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+  .layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+  @media(max-width: 820px){.layout{grid-template-columns:minmax(0,1fr)}}
+  .units{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+         position:sticky;top:16px}
+  @media(max-width: 820px){.units{position:static;max-height:34vh;overflow-y:auto}}
+  .unit-btn{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
+            padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+  .unit-btn:last-child{border-bottom:0}
+  .unit-btn:hover{background:var(--line-soft)}
+  .unit-btn.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
+  .unit-btn .no{color:var(--dim);font-size:13px;margin-right:4px}
+  .unit-btn .meta{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  h2{margin:0 0 4px;font-size:20px}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:16px}
+
+/* 这条线：同一个主题在别册出现过哪几次。数据来自 data/derived/chains.json */
+.chain{margin:0 0 18px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.018)}
+.chain-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.chain-t{font-weight:700;font-size:14px}
+.chain-t::before{content:"这条线 · ";font-weight:400;color:var(--dim);font-size:11.5px;letter-spacing:.06em}
+.chain-n{color:var(--dim);font-size:12.5px;font-variant-numeric:tabular-nums}
+.chain-r{display:flex;gap:10px;margin-top:7px;align-items:flex-start}
+.chain-k{flex:0 0 auto;width:5.2em;font-size:11.5px;color:var(--dim);padding-top:4px}
+.chain-l{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.chain-i{display:inline-flex;align-items:baseline;gap:6px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);font-size:12.5px;text-decoration:none;color:var(--ink);transition:.14s}
+.chain-i:hover{border-color:var(--brand);color:var(--brand)}
+.chain-b{font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums}
+.chain-x{color:var(--dim)}
+.chain-more{align-self:center;font-size:12px;color:var(--dim)}
+.chain-r.future .chain-i{opacity:.78}
+@media (max-width:620px){.chain{padding:11px 12px}.chain-r{flex-direction:column;gap:4px}.chain-k{width:auto;padding-top:0}}
+
+  h3{font-size:15px;margin:22px 0 10px;color:var(--dim);font-weight:600;letter-spacing:.02em}
+  h3:first-of-type{margin-top:14px}
+  .goals{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .goals li{border-left:3px solid var(--goal);background:#fff5f5;border-radius:0 8px 8px 0;
+            padding:10px 12px;font-size:15px}
+  .goals li .why{display:block;color:var(--dim);font-size:12px;margin-top:4px}
+  .tree{list-style:none;margin:0;padding:0}
+  .tree>li{position:relative;padding:8px 0 8px 18px;border-left:1px dashed var(--line);margin-left:6px}
+  .tree>li:last-child{border-left-color:transparent}
+  .tree>li::before{content:"";position:absolute;left:-4px;top:18px;width:7px;height:7px;border-radius:50%;
+                   background:var(--section)}
+  .tree .t{font-weight:600;font-size:15px}
+  .tree .p{color:var(--dim);font-size:12px;margin-left:6px}
+  .exs{display:grid;gap:10px}
+  .ex{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fffdf7}
+  .ex .h{display:flex;gap:8px;align-items:baseline;font-weight:600;color:#b45309}
+  .ex .p{color:var(--dim);font-size:12px}
+  .ex .txt{color:var(--ink);font-size:14px;margin-top:4px}
+  .ex-go{margin-left:auto;font:inherit;font-size:12px;line-height:1.6;padding:1px 9px;
+         border:1px solid var(--brand-line);border-radius:999px;background:var(--brand-soft);color:var(--brand-deep);cursor:pointer}
+  .ex-go:hover{background:var(--brand-line)}
+  .sec-go{margin-left:6px;font:inherit;font-size:12px;line-height:1.6;padding:1px 9px;
+          border:1px solid var(--brand-line);border-radius:999px;background:var(--brand-soft);color:var(--brand-deep);cursor:pointer}
+  .sec-go:hover{background:var(--brand-line)}
+  .chip-go{margin-left:6px;font:inherit;font-size:12px;line-height:1.5;padding:0 7px;
+           border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;
+           opacity:.72;cursor:pointer}
+  .chip-go:hover{opacity:1}
+  .ins-bar{margin:0 0 14px;padding:11px 13px;border:1px solid var(--brand-line);border-radius:12px;background:#f6faff}
+  .ins-h{font-weight:600;color:var(--brand-deep);margin-bottom:6px}
+  .ins-row{display:flex;gap:10px;align-items:baseline;padding:3px 0}
+  .ins-go{font:inherit;font-size:14px;padding:3px 12px;border:1px solid var(--brand-deep);border-radius:999px;
+          background:var(--brand);color:#fff;cursor:pointer;flex:none}
+  .ins-go:hover{background:#25459a}
+  .ins-what{color:var(--ink);font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:#ecfdf5;color:#065f46;border-radius:999px;padding:4px 12px;font-size:13px;
+        border:1px solid #d1fae5}
+  .chip b{font-weight:600}
+  .chip.review{background:var(--brand-soft);color:var(--brand-deep);border-color:var(--brand-line)}
+  .chip.try{background:#fef3c7;color:#92400e;border-color:#fde68a}
+  .empty{color:var(--dim);font-size:14px;padding:8px 0}
+  /* 想一想：单元脑图 */
+  .tabs{display:inline-flex;background:var(--line-soft);border-radius:999px;padding:3px;margin-bottom:14px}
+  .tab{border:0;background:none;font:inherit;font-size:14px;color:var(--dim);padding:5px 16px;
+       border-radius:999px;cursor:pointer}
+  .tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .map, .map ul{list-style:none;margin:0;padding:0}
+  .map ul{margin-left:22px;padding-left:20px;border-left:2px solid var(--brand-soft)}
+  .map li{position:relative;padding:5px 0}
+  .map ul li::before{content:"";position:absolute;left:-20px;top:20px;width:20px;height:2px;background:var(--brand-soft)}
+  .bub{display:inline-block;border-radius:10px;padding:6px 12px;font-size:14px;line-height:1.5;
+        border:1px solid var(--line);background:#fff;max-width:640px}
+  .bub i{font-style:normal;color:var(--dim);font-size:12px;margin-left:6px}
+  .bub.root{background:linear-gradient(135deg,var(--brand),var(--brand-deep));color:#fff;border:0;font-size:16px;
+            font-weight:600;padding:10px 18px;box-shadow:0 4px 14px rgba(37,99,235,.25)}
+  .bub.root i{color:rgba(255,255,255,.85)}
+  .bub.sec{background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6;font-weight:600}
+  .bub.ex{background:#fffbeb;border-color:#fde68a}
+  .bub.pr{background:#ecfdf5;border-color:#d1fae5;color:#065f46;font-size:13px}
+  .bub.goal{background:#fff5f5;border-color:#fecaca;color:#991b1b;font-size:13px}
+  .bub.note{background:var(--paper);border-style:dashed;color:var(--dim);font-size:13px}
+  /* 算一算 */
+  .quiz{padding:4px 0}
+  .quiz .bar{color:var(--dim);font-size:13px;margin-bottom:10px}
+  .quiz .q{font-size:34px;font-weight:600;letter-spacing:2px;margin:10px 0 18px}
+  .quiz .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:520px}
+  .quiz .opt{font:inherit;font-size:20px;padding:12px 0;border-radius:12px;border:1px solid #dbe3ef;
+             background:#fff;cursor:pointer}
+  .quiz .opt:hover{border-color:#93c5fd}
+  .quiz .opt.ok{background:#d1fae5;border-color:#6ee7b7;color:#065f46}
+  .quiz .opt.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+  .quiz .tagline{margin-top:12px;font-size:13px;color:var(--dim);min-height:20px}
+  .quiz .tagline b{color:var(--brand)}
+  /* 真分数：分子在上、分母在下，中间一条分数线（分数单元的口算要用） */
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+      position:relative;top:-0.12em;margin:0 3px;line-height:1.02}
+  .fr i{font-style:normal;border-bottom:2px solid currentColor;padding:0 4px}
+  .fr b{font-weight:inherit;padding:0 4px}
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
+  a{color:var(--brand)}
+  .src-line{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);
+            color:var(--dim);font-size:12px}
+
+  /* ---------- 错题本（本页不带语文那份 CSS，这里给一套蓝色系的） ---------- */
+  .wb-slot{display:flex;gap:8px;margin-top:12px}
+  .wb-badge{border:1.5px solid var(--line);background:var(--card);color:var(--muted);
+            font:inherit;font-size:13.5px;padding:5px 14px;border-radius:999px;cursor:pointer;
+            box-shadow:var(--shadow)}
+  .wb-badge.on{background:var(--brand-soft);color:var(--brand-deep);border-color:var(--brand-line);font-weight:600}
+  .wb-mask{position:fixed;inset:0;z-index:60;background:rgba(46,42,38,.45);
+           display:flex;align-items:center;justify-content:center;padding:20px}
+  .wb-box{background:#fff;border-radius:14px;width:min(620px,100%);max-height:86vh;
+          display:flex;flex-direction:column;box-shadow:0 18px 48px rgba(0,0,0,.25)}
+  .wb-head{display:flex;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}
+  .wb-head h3{margin:0;font-size:16px}
+  .wb-x{margin-left:auto;border:0;background:var(--line-soft);width:30px;height:30px;border-radius:50%;
+        color:var(--dim);font-size:18px;line-height:1;cursor:pointer}
+  .wb-body{padding:15px 20px 20px;overflow:auto}
+  .wb-tip{font-size:12.5px;color:var(--dim);margin-bottom:10px}
+  .wb-list{display:flex;flex-direction:column;gap:8px}
+  .wb-row{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);
+          border-radius:10px;padding:9px 12px}
+  .wb-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}
+  .wb-main b{font-size:16px}
+  .wb-ans{color:#047857;font-size:14px}
+  .wb-mine{color:#b91c1c;font-size:12.5px;text-decoration:line-through}
+  .wb-meta{color:var(--dim);font-size:11.5px}
+  .wb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .wb-n{font-size:12px;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:2px 8px}
+  .wb-go{font-size:12px;color:var(--brand);white-space:nowrap}
+  .wb-acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .wb-btn{border:0;background:var(--brand);color:#fff;font:inherit;font-size:14px;
+          padding:9px 18px;border-radius:999px;cursor:pointer}
+  .wb-btn.ghost{background:transparent;color:var(--dim);border:1px solid var(--line)}
+  .wb-empty{color:var(--dim);font-size:13.5px;line-height:1.8;padding:16px 4px}
+  .wb-bar{font-size:12.5px;color:var(--dim);margin-bottom:8px}
+  .wb-q{font-size:40px;text-align:center;margin:8px 0 2px;letter-spacing:1px}
+  .wb-q.big{font-size:46px}
+  .wb-ask{text-align:center;color:var(--dim);font-size:13px;margin-bottom:16px}
+  .wb-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+  .wb-opt{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 6px;
+          font:inherit;font-size:21px;letter-spacing:.5px;cursor:pointer}
+  .wb-opt:hover:not(:disabled){border-color:var(--brand)}
+  .wb-opt.ok{background:#d1fae5;border-color:#6ee7b7;color:#065f46}
+  .wb-opt.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+  .wb-opt:disabled{cursor:default}
+  .wb-done{text-align:center;font-size:15px;padding:12px 0}
+
+  /* 摆一摆：长方体展开图（器材样式来自  的注入，类名统一 bd-*） */
+
+  .net-wrap{display:grid;grid-template-columns:1fr 246px;gap:16px;align-items:start}
+  @media(max-width: 820px){.net-wrap{grid-template-columns:minmax(0,1fr)}}
+  /* 手机：页头压薄、六个统计排两行，让单元列表尽早出现在首屏 */
+  @media(max-width: 620px){
+    header{padding:24px 16px 2px}
+    header h1{font-size:26px}
+    .stat{flex:1 1 calc(33.333% - 7px);padding:7px 9px;font-size:12px}
+    .stat b{font-size:17px}
+    .panel{padding:16px 14px}
+  }
+  .net-board{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:2px}
+  .net-board svg{display:block;margin:0 auto;max-width:100%}
+  .net-side{display:grid;gap:10px}
+  .net-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+  .net-stat{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .net-stat:last-of-type{border-bottom:0}
+  .net-stat b{font-variant-numeric:tabular-nums}
+  .net-msg{font-size:13px;line-height:1.6;padding:8px 10px;border-radius:8px;margin-top:7px}
+  .net-msg.ok{background:#ecfdf5;color:#065f46}
+  .net-msg.warn{background:#fffbeb;color:#92400e}
+  .net-msg.bad{background:#fef2f2;color:#991b1b}
+  .net-row{font-size:13px;color:var(--dim);margin:2px 0 5px}
+  .net-row b{color:var(--ink)}
+  .net-range{width:100%;accent-color:var(--brand)}
+  .net-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .net-btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);
+           background:#fff;color:var(--ink);cursor:pointer}
+  .net-btn:hover{border-color:var(--brand);color:var(--brand)}
+  .net-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .net-btn.primary:hover{background:var(--brand-deep);color:#fff}
+  .net-btn:disabled{opacity:.45;cursor:not-allowed}
+  .net-faces{font-size:13px;line-height:1.9;color:var(--dim)}
+  .net-faces .sum{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink)}
+  .net-faces .sum b{color:var(--brand);font-size:16px}
+  .net-tip{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.7}
+
+  /* 转一转：可能性（器材样式来自  的注入；卡片和按钮复用上面 net-* 那套） */
+
+
+  /* 旋转：方格纸上绕点转（样式来自  的注入） */
+
+
+  /* 拼一拼：把圆等分拼成长方形（样式来自  的注入） */
+
+
+  /* 卷一卷：圆柱侧面摊平成长方形（样式来自  的注入） */
+
+
+  /* 切拼：圆柱切成扇形柱拼成长方体（样式来自  的注入） */
+
+
+  /* 倒三次：等底等高的圆锥倒进圆柱（样式来自  的注入） */
+
+</style>
+</head>
+<body class="subj-math">
+<header>
+  <h1>数学 <em>七年级下册</em></h1>
+  <p>数学 · 单元导航：每一单元先看「要学什么」，再看教材把它拆成哪几个课时、哪几道例题。</p>
+  <div class="stats" id="stats"></div>
+  <div id="wb-slot" class="wb-slot"></div>
+</header>
+<main>
+  <div class="layout">
+    <nav class="units" id="units"></nav>
+    <section class="panel" id="panel"></section>
+  </div>
+</main>
+<footer>
+  数据来自教材抽取：单元、课时、例题、练习板块的页码都是教材印刷页码，可逐条翻书核对。
+  本页不联网、不需要服务器，双击即可打开。
+</footer>
+<script>/* 错题本 · 语文和数学共用（纯本地，localStorage；file:// 下可用，同一台机器的所有页面共享）
+   存储形状：{ "<科目>|<册>|<课或单元>|<类型>|<题面>": {subject,book,ref,kind,prompt,answer,mine,page,n,ts} }
+   同一道题反复错只累加次数，不重复占位。隐私模式或存储被禁时降级成内存（本次会话有效）。 */
+(function () {
+  "use strict";
+
+  var KEY = "es.wrong.v1";
+  var LIMIT = 300;                 // 总量上限，超了淘汰最久没碰的
+  var mem = {};                    // 降级用
+  var ok = null;
+
+  function available() {
+    if (ok !== null) return ok;
+    try {
+      localStorage.setItem("__es_probe", "1");
+      localStorage.removeItem("__es_probe");
+      ok = true;
+    } catch (e) { ok = false; }
+    return ok;
+  }
+
+  function readAll() {
+    if (!available()) return mem;
+    try {
+      var raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+
+  function writeAll(obj) {
+    if (!available()) { mem = obj; return; }
+    try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) { mem = obj; }
+  }
+
+  function keyOf(r) {
+    return [r.subject, r.book, r.ref || "", r.kind || "", r.prompt].join("|");
+  }
+
+  function add(rec) {
+    if (!rec || !rec.prompt) return;
+    var all = readAll(), k = keyOf(rec), now = Date.now();
+    if (all[k]) {
+      all[k].n = (all[k].n || 1) + 1;
+      all[k].ts = now;
+      if (rec.mine) all[k].mine = rec.mine;
+    } else {
+      all[k] = {
+        subject: rec.subject, book: rec.book, ref: rec.ref || "", kind: rec.kind || "",
+        prompt: rec.prompt, answer: rec.answer, mine: rec.mine || "",
+        page: rec.page || null, opts: rec.opts || null, n: 1, ts: now
+      };
+    }
+    var keys = Object.keys(all);
+    if (keys.length > LIMIT) {
+      keys.sort(function (a, b) { return all[a].ts - all[b].ts; });
+      keys.slice(0, keys.length - LIMIT).forEach(function (k2) { delete all[k2]; });
+    }
+    writeAll(all);
+  }
+
+  function list(filter) {
+    filter = filter || {};
+    var all = readAll();
+    return Object.keys(all).map(function (k) { return all[k]; })
+      .filter(function (r) {
+        if (filter.subject && r.subject !== filter.subject) return false;
+        if (filter.book && r.book !== filter.book) return false;
+        if (filter.ref && r.ref !== filter.ref) return false;
+        return true;
+      })
+      .sort(function (a, b) { return b.ts - a.ts; });
+  }
+
+  function count(filter) { return list(filter).length; }
+
+  /* 按单条删：答对了就把这道从错题本里拿掉，错题本才会缩，不是只增 */
+  function remove(rec) {
+    if (!rec || !rec.prompt) return false;
+    var all = readAll(), k = keyOf(rec);
+    if (!all[k]) return false;
+    delete all[k];
+    writeAll(all);
+    return true;
+  }
+
+  function clear(filter) {
+    if (!filter || !Object.keys(filter).length) { writeAll({}); return; }
+    var all = readAll();
+    list(filter).forEach(function (r) { delete all[keyOf(r)]; });
+    writeAll(all);
+  }
+
+  function relTime(ts) {
+    var d = Math.floor((Date.now() - ts) / 1000);
+    if (d < 60) return "刚刚";
+    if (d < 3600) return Math.floor(d / 60) + " 分钟前";
+    if (d < 86400) return Math.floor(d / 3600) + " 小时前";
+    if (d < 86400 * 30) return Math.floor(d / 86400) + " 天前";
+    var t = new Date(ts);
+    return (t.getMonth() + 1) + " 月 " + t.getDate() + " 日";
+  }
+
+  /* ---------------- 四选一重练引擎（两个科目共用） ---------------- */
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function replay(items, opts) {
+    var host = opts.host;
+    var pool = shuffle(items).slice(0, 8);
+    var i = 0, right = 0;
+    host.innerHTML = "";
+
+    function step() {
+      host.innerHTML = "";
+      if (i >= pool.length) {
+        var box = document.createElement("div");
+        box.className = "wb-done";
+        box.textContent = "重练结束：答对 " + right + " / " + pool.length + " 题";
+        host.appendChild(box);
+        var again = document.createElement("button");
+        again.className = "wb-btn";
+        again.textContent = "再来一遍";
+        again.onclick = function () { i = 0; right = 0; pool = shuffle(items).slice(0, 8); step(); };
+        host.appendChild(again);
+        var back = document.createElement("button");
+        back.className = "wb-btn ghost";
+        back.textContent = "回到错题清单";
+        back.onclick = function () { opts.onBack(); };
+        host.appendChild(back);
+        return;
+      }
+      var it = pool[i];
+      var big = typeof opts.bigSubject === "function" ? opts.bigSubject(it) : opts.bigSubject;
+      var bar = document.createElement("div");
+      bar.className = "wb-bar";
+      bar.textContent = "第 " + (i + 1) + " / " + pool.length + " 题　·　答对 " + right;
+      host.appendChild(bar);
+
+      var q = document.createElement("div");
+      q.className = "wb-q" + (big ? " big" : "");
+      q.textContent = it.prompt;
+      host.appendChild(q);
+
+      var ask = document.createElement("div");
+      ask.className = "wb-ask";
+      ask.textContent = (typeof opts.ask === "function" ? opts.ask(it) : opts.ask) || "";
+      host.appendChild(ask);
+
+      var box = document.createElement("div");
+      box.className = "wb-opts";
+      var locked = false;
+      shuffle(opts.makeOptions(it)).forEach(function (o) {
+        var b = document.createElement("button");
+        b.className = "wb-opt";
+        b.textContent = o;
+        b.onclick = function () {
+          if (locked) return;
+          locked = true;
+          var good = o === String(it.answer);
+          b.classList.add(good ? "ok" : "bad");
+          Array.prototype.forEach.call(box.children, function (x) {
+            x.disabled = true;
+            if (x.textContent === String(it.answer)) x.classList.add("ok");
+          });
+          if (good) right++;
+          else add({ subject: it.subject, book: it.book, ref: it.ref, kind: it.kind, prompt: it.prompt, answer: it.answer, mine: o, page: it.page, opts: it.opts });
+          i++;
+          setTimeout(step, good ? 520 : 1100);
+        };
+        box.appendChild(b);
+      });
+      host.appendChild(box);
+    }
+    step();
+  }
+
+  /* ---------------- 面板 ---------------- */
+  /* 蒙层 + 标题 + 内容区：按册面板和跨册面板共用这一层壳 */
+  function makeShell(title) {
+    var mask = document.createElement("div");
+    mask.className = "wb-mask";
+    var box = document.createElement("div");
+    box.className = "wb-box";
+    var head = document.createElement("div");
+    head.className = "wb-head";
+    var h = document.createElement("h3");
+    h.textContent = title;
+    head.appendChild(h);
+    var x = document.createElement("button");
+    x.className = "wb-x";
+    x.textContent = "×";
+    x.onclick = close;
+    head.appendChild(x);
+    box.appendChild(head);
+    var body = document.createElement("div");
+    body.className = "wb-body";
+    box.appendChild(body);
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    mask.addEventListener("click", function (e) { if (e.target === mask) close(); });
+    document.addEventListener("keydown", onEsc);
+
+    function onEsc(e) { if (e.key === "Escape") close(); }
+    function close() {
+      document.removeEventListener("keydown", onEsc);
+      if (mask.parentNode) mask.parentNode.removeChild(mask);
+    }
+    return { body: body, close: close };
+  }
+
+  function openPanel(cfg) {
+    // cfg: {subject, book, ref?, title, ask, makeOptions, jumpHref(item), bigSubject}
+    var items = list({ subject: cfg.subject, book: cfg.book });
+    var shell = makeShell(cfg.title);
+    var body = shell.body, close = shell.close;
+
+    function renderList() {
+      items = list({ subject: cfg.subject, book: cfg.book });
+      body.innerHTML = "";
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.className = "wb-empty";
+        empty.textContent = cfg.emptyText || "这里还没有错题。做错的题会自动记到这里，下次打开还在。";
+        body.appendChild(empty);
+        return;
+      }
+      var tip = document.createElement("div");
+      tip.className = "wb-tip";
+      tip.textContent = "共 " + items.length + " 道（同一道题反复错只算一条，右侧是错的次数）";
+      body.appendChild(tip);
+
+      var table = document.createElement("div");
+      table.className = "wb-list";
+      items.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "wb-row";
+
+        var main = document.createElement("div");
+        main.className = "wb-main";
+        var p = document.createElement("b");
+        p.textContent = r.prompt;
+        main.appendChild(p);
+        var ans = document.createElement("span");
+        ans.className = "wb-ans";
+        ans.textContent = r.answer;
+        main.appendChild(ans);
+        if (r.mine && r.mine !== r.answer) {
+          var mine = document.createElement("span");
+          mine.className = "wb-mine";
+          mine.textContent = "你选过 " + r.mine;
+          main.appendChild(mine);
+        }
+        var meta = document.createElement("span");
+        meta.className = "wb-meta";
+        meta.textContent = (r.page ? "教材 p" + r.page + " · " : "") + relTime(r.ts);
+        main.appendChild(meta);
+        row.appendChild(main);
+
+        var right = document.createElement("div");
+        right.className = "wb-right";
+        var n = document.createElement("span");
+        n.className = "wb-n";
+        n.textContent = "×" + (r.n || 1);
+        n.title = "错了 " + (r.n || 1) + " 次";
+        right.appendChild(n);
+        if (cfg.jumpHref) {
+          var go = document.createElement("a");
+          go.className = "wb-go";
+          go.href = cfg.jumpHref(r);
+          go.textContent = "去看看";
+          right.appendChild(go);
+        }
+        row.appendChild(right);
+        table.appendChild(row);
+      });
+      body.appendChild(table);
+
+      var acts = document.createElement("div");
+      acts.className = "wb-acts";
+      var rp = document.createElement("button");
+      rp.className = "wb-btn";
+      rp.textContent = "重练这 " + Math.min(8, items.length) + " 道";
+      rp.onclick = function () {
+        body.innerHTML = "";
+        replay(items, {
+          host: body, ask: cfg.ask, makeOptions: cfg.makeOptions, bigSubject: cfg.bigSubject,
+          onBack: renderList
+        });
+      };
+      acts.appendChild(rp);
+
+      var cl = document.createElement("button");
+      cl.className = "wb-btn ghost";
+      cl.textContent = "清空本册错题";
+      cl.onclick = function () {
+        if (window.confirm("清空这一册的全部错题（" + items.length + " 条），清空后无法恢复，确定吗？")) {
+          clear({ subject: cfg.subject, book: cfg.book });
+          renderList();
+          if (cfg.onChange) cfg.onChange();
+        }
+      };
+      acts.appendChild(cl);
+      body.appendChild(acts);
+    }
+
+    renderList();
+    return { close: close, refresh: renderList };
+  }
+
+  /* ---------------- 跨册汇总 ---------------- */
+  /* 门户页没有各科题库，重练只能按答案的形状造干扰项：
+     纯数字 → 加减 1、加减 10；带声调的拼音 → 同音节换声调；还不够就从别的错题答案里借。 */
+  var TONE = (function () {
+    var sets = [["a", "ā", "á", "ǎ", "à"], ["e", "ē", "é", "ě", "è"], ["i", "ī", "í", "ǐ", "ì"],
+                ["o", "ō", "ó", "ǒ", "ò"], ["u", "ū", "ú", "ǔ", "ù"], ["ü", "ǖ", "ǘ", "ǚ", "ǜ"]], m = {};
+    sets.forEach(function (s) {
+      for (var i = 1; i < s.length; i++) m[s[i]] = s;
+    });
+    return m;
+  })();
+
+  function tonesOf(py) {
+    for (var i = 0; i < py.length; i++) {
+      var s = TONE[py[i]];
+      if (s) {
+        return [1, 2, 3, 4].map(function (k) { return py.slice(0, i) + s[k] + py.slice(i + 1); });
+      }
+    }
+    return [];
+  }
+
+  function numOptions(ans) {
+    var v = parseFloat(ans);
+    if (!isFinite(v)) return [];
+    var d = (String(ans).split(".")[1] || "").length, out = [];
+    [v + 1, v - 1, v + 10, v - 10].forEach(function (c) {
+      var s = c.toFixed(d);
+      if (c > 0 && s !== ans && out.indexOf(s) < 0) out.push(s);
+    });
+    return out.slice(0, 3);
+  }
+
+  function defaultOptions(it) {
+    var ans = String(it.answer);
+    var opts = /^-?\d+(\.\d+)?$/.test(ans) ? numOptions(ans) : tonesOf(ans);
+    if (opts.length < 3) {
+      list({}).forEach(function (r) {
+        var a = String(r.answer);
+        if (a !== ans && opts.indexOf(a) < 0 && opts.length < 3) opts.push(a);
+      });
+    }
+    return [ans].concat(opts.slice(0, 3));
+  }
+
+  function openAll(cfg) {
+    cfg = cfg || {};
+    var name = cfg.bookName || function (s, b) { return b; };
+    var shell = makeShell(cfg.title || "错题本 · 全部册次");
+    var body = shell.body;
+    var items = [];
+
+    function renderList() {
+      items = list({});
+      body.innerHTML = "";
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.className = "wb-empty";
+        empty.textContent = "还没有错题。去任意一册做几道（认字辨调、算一算），做错的会自动记到这里。";
+        body.appendChild(empty);
+        return;
+      }
+
+      // 先按「册」数一遍，给家长一个总览
+      var order = [], by = {};
+      items.forEach(function (r) {
+        var k = r.subject + "|" + r.book;
+        if (!by[k]) { by[k] = 0; order.push(k); }
+        by[k]++;
+      });
+      var tip = document.createElement("div");
+      tip.className = "wb-tip";
+      tip.textContent = "共 " + items.length + " 道，分散在 " + order.length + " 册：" +
+        order.map(function (k) {
+          var q = k.split("|");
+          return name(q[0], q[1]) + " " + by[k] + " 道";
+        }).join(" · ");
+      body.appendChild(tip);
+
+      var table = document.createElement("div");
+      table.className = "wb-list";
+      items.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "wb-row";
+        var main = document.createElement("div");
+        main.className = "wb-main";
+        var tag = document.createElement("span");
+        tag.className = "wb-tag";
+        tag.textContent = name(r.subject, r.book);
+        var p = document.createElement("b");
+        p.textContent = r.prompt;
+        var ans = document.createElement("span");
+        ans.className = "wb-ans";
+        ans.textContent = r.answer;
+        var meta = document.createElement("span");
+        meta.className = "wb-meta";
+        meta.textContent = (r.page ? "p" + r.page + " · " : "") + relTime(r.ts);
+        main.appendChild(tag); main.appendChild(p); main.appendChild(ans); main.appendChild(meta);
+        row.appendChild(main);
+
+        var right = document.createElement("div");
+        right.className = "wb-right";
+        var n = document.createElement("span");
+        n.className = "wb-n";
+        n.textContent = "×" + (r.n || 1);
+        right.appendChild(n);
+        if (cfg.jumpHref) {
+          var go = document.createElement("a");
+          go.className = "wb-go";
+          go.href = cfg.jumpHref(r);
+          go.textContent = "去看看";
+          right.appendChild(go);
+        }
+        row.appendChild(right);
+        table.appendChild(row);
+      });
+      body.appendChild(table);
+
+      var acts = document.createElement("div");
+      acts.className = "wb-acts";
+      var rp = document.createElement("button");
+      rp.className = "wb-btn";
+      rp.textContent = "混着重练 " + Math.min(8, items.length) + " 道";
+      rp.onclick = function () {
+        body.innerHTML = "";
+        replay(items, {
+          host: body,
+          ask: function (x) { return x.subject === "chn" ? "这个字念什么？" : "这道题等于多少？"; },
+          makeOptions: cfg.makeOptions || defaultOptions,
+          bigSubject: function (x) { return x.subject === "chn"; },
+          onBack: renderList
+        });
+      };
+      acts.appendChild(rp);
+
+      var cl = document.createElement("button");
+      cl.className = "wb-btn ghost";
+      cl.textContent = "清空全部错题";
+      cl.onclick = function () {
+        if (window.confirm("清空所有册次的错题（" + items.length + " 道），清空后无法恢复，确定吗？")) {
+          clear({});
+          renderList();
+          if (cfg.onChange) cfg.onChange();
+        }
+      };
+      acts.appendChild(cl);
+      body.appendChild(acts);
+    }
+
+    renderList();
+    return { close: shell.close, refresh: renderList };
+  }
+
+  function badgeHost(host, filter) {
+    var b = document.createElement("button");
+    b.className = "wb-badge";
+    b.onclick = filter.onClick;
+    function paint() {
+      var n = count({ subject: filter.subject, book: filter.book });
+      b.textContent = "错题 " + n + " 道";
+      b.classList.toggle("on", n > 0);
+    }
+    paint();
+    host.appendChild(b);
+    return { paint: paint };
+  }
+
+  window.WrongBook = {
+    add: add, list: list, count: count, clear: clear, remove: remove,
+    openPanel: openPanel, openAll: openAll, badge: badgeHost,
+    replay: replay, defaultOptions: defaultOptions, available: available
+  };
+})();
+</script>
+<script></script>
+<script></script>
+<script></script>
+<script></script>
+<script></script>
+<script></script>
+<script></script>
+<script id="data" type="application/json">{"book_id": "math-g7b", "version": 1, "subject": "math", "title": "人教版_义务教育教科书·数学_七年级下册", "grade": 7, "semester": "b", "page_count": 196, "units": [{"unit_id": "math-g7b-u1", "index": 1, "no_cn": null, "kind": "chapter", "name": "相交线与平行线", "pages": {"printed_start": 1, "printed_end": 39}, "goals": [{"id": "mg:math-g7b:u1:g1", "type": "concept", "text": "能说出对顶角、邻补角，会用「对顶角相等」求未知角。", "from": "例1（p3）两直线相交 ∠1=40° 求其余角"}, {"id": "mg:math-g7b:u1:g2", "type": "skill", "text": "会过一点画已知直线的垂线，能说出垂线段最短与点到直线的距离。", "from": "例2（p5）过点 P 画射线 AB、线段 AB 的垂线"}, {"id": "mg:math-g7b:u1:g3", "type": "concept", "text": "能识别同位角、内错角、同旁内角。", "from": "例3（p7）直线 DE、BC 被 AB 所截"}, {"id": "mg:math-g7b:u1:g4", "type": "skill", "text": "会用平行线的判定（同位角相等、内错角相等、同旁内角互补）说明两直线平行。", "from": "例1（p14）同一平面内垂直于同一条直线的两直线平行"}, {"id": "mg:math-g7b:u1:g5", "type": "skill", "text": "会用平行线的性质求角、说明角相等。", "from": "例2（p16）梯形铁片残余部分、例3（p17）a∥b 且 ∠1=∠3、例4（p18）∠1=∠2 求 ∠ABC"}, {"id": "mg:math-g7b:u1:g6", "type": "concept", "text": "能说出定义、命题、定理、证明，会按「已知…求证…」写一步推理。", "from": "例（p23）已知 a⊥b、b∥c，求证 a⊥c"}, {"id": "mg:math-g7b:u1:g7", "type": "skill", "text": "会画平移后的图形，能说出平移的性质（对应点连线平行且相等）。", "from": "例（p27）把三角形 ABC 平移，使点 A 移到 A′"}], "stats": {"example": 9, "section": 4, "topic": 1}, "points": [{"id": "km:math-g7b-u1:topic", "type": "topic", "label": "相交线与平行线", "page": 1, "evidence": "toc", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:sec:7.1", "type": "section", "label": "7.1. 相交线", "title": "相交线", "page": 2, "evidence": "section", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:sec:7.2", "type": "section", "label": "7.2. 平行线", "title": "平行线", "page": 11, "evidence": "section", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:sec:7.3", "type": "section", "label": "7.3. 定义、命题、定理", "title": "定义、命题、定理", "page": 22, "evidence": "section", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:sec:7.4", "type": "section", "label": "7.4. 平移", "title": "平移", "page": 26, "evidence": "section", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 如图７．１３，直线犪，犫相交，∠１＝４０°， b", "page": 3, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 如图７．１８，过点犘画出射线犃犅或线段犃犅的垂线．", "page": 5, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 如图７．１１３，直线犇犈，犅犆被直线犃犅 A", "page": 7, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 在同一平面内，如果两条直线都垂直于同一条 b c", "page": 14, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 图７．２１１是一块梯形铁片的残余部分 ，量得∠犃＝１００°，∠犅＝", "page": 16, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 如图７．２１２，已知直线犪∥犫，∠１＝∠３，那 2 1 3", "page": 17, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:4", "type": "example", "label": "例4", "text": "例４ 如图７．２１３，∠１＝∠２，∠３＝５０°，∠犃犅犆等于", "page": 18, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:", "type": "example", "label": "例", "text": "例 如图７．３１，已知直线犪⊥犫，犫∥犮，求证犪⊥犮． b c", "page": 23, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:", "type": "example", "label": "例", "text": "例 如图７．４４，平移三角形犃犅犆，使点犃移动到点犃′，画出平移后的", "page": 27, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}]}, {"unit_id": "math-g7b-u2", "index": 2, "no_cn": null, "kind": "chapter", "name": "实数", "pages": {"printed_start": 39, "printed_end": 63}, "goals": [{"id": "mg:math-g7b:u2:g1", "type": "concept", "text": "会求一个数的平方根与算术平方根，能说出两者的区别与开方运算。", "from": "例1（p40）求平方根、例2（p41）判断有无平方根、例3（p42）求算术平方根"}, {"id": "mg:math-g7b:u2:g2", "type": "skill", "text": "会用平方根解决面积与边长的实际问题，会用计算器求根。", "from": "例4（p44）用计算器求值、例5（p45）面积 400 cm² 求边长"}, {"id": "mg:math-g7b:u2:g3", "type": "skill", "text": "会求一个数的立方根，能说出立方根与平方根的区别。", "from": "例1（p49）求立方根、例2（p50）求各式的值"}, {"id": "mg:math-g7b:u2:g4", "type": "concept", "text": "能说出无理数、实数的意义，会把实数分类，知道实数与数轴上的点一一对应。", "from": "8.3 正文（p52–p55）与「为什么 √2 不是有理数」（p58）"}, {"id": "mg:math-g7b:u2:g5", "type": "skill", "text": "会在实数范围内求相反数、绝对值，会进行实数的简单运算与近似计算。", "from": "例1（p55）写 −√6、π−3.14 的相反数、例2（p56）计算、例3（p56）结果保留两位小数"}], "stats": {"example": 10, "section": 3, "topic": 1}, "points": [{"id": "km:math-g7b-u2:topic", "type": "topic", "label": "实数", "page": 39, "evidence": "toc", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:sec:8.1", "type": "section", "label": "8.1. 平方根", "title": "平方根", "page": 40, "evidence": "section", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:sec:8.2", "type": "section", "label": "8.2. 立方根", "title": "立方根", "page": 48, "evidence": "section", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:sec:8.3", "type": "section", "label": "8.3. 实数及其简单运算", "title": "实数及其简单运算", "page": 52, "evidence": "section", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 求下列各数的平方根：", "page": 40, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 下列各数有平方根吗？如果有，求它的平方根；如果没有，说明", "page": 41, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:3", "type": "example", "label": "例3", "text": "例３ 求下列各数的算术平方根：", "page": 42, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:4", "type": "example", "label": "例4", "text": "例４ 用计算器求下列各式的值：", "page": 44, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:5", "type": "example", "label": "例5", "text": "例５ 小丽想用一块面积为４００ｃｍ２", "page": 45, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 求下列各数的立方根：", "page": 49, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 求下列各式的值：", "page": 50, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:1", "type": "example", "label": "例1", "text": "例１ （１）分别写出－槡６，π－３．１４的相反数；", "page": 55, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 计算：", "page": 56, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:3", "type": "example", "label": "例3", "text": "例３ 计算（结果保留小数点后两位）： 数去代替无理数时，直接", "page": 56, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}]}, {"unit_id": "math-g7b-u3", "index": 3, "no_cn": null, "kind": "chapter", "name": "平面直角坐标系", "pages": {"printed_start": 63, "printed_end": 87}, "goals": [{"id": "mg:math-g7b:u3:g1", "type": "skill", "text": "会画平面直角坐标系，会由点写坐标、由坐标描点。", "from": "例1（p65）在坐标系中描出各点"}, {"id": "mg:math-g7b:u3:g2", "type": "concept", "text": "能说出各象限内点的坐标特征与坐标轴上点的坐标特征。", "from": "例2（p67）长方形 ABCD 的顶点坐标"}, {"id": "mg:math-g7b:u3:g3", "type": "skill", "text": "会用方位角与距离描述地理位置，会把位置关系转成坐标。", "from": "例1（p73）海警舰艇观测海岛"}, {"id": "mg:math-g7b:u3:g4", "type": "skill", "text": "会用坐标表示平移，能说出平移前后坐标的变化规律。", "from": "例2（p76）长方形 A′B′C′D′、例3（p78）三角形平移后任意一点的坐标"}], "stats": {"example": 5, "section": 2, "topic": 1}, "points": [{"id": "km:math-g7b-u3:topic", "type": "topic", "label": "平面直角坐标系", "page": 63, "evidence": "toc", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:sec:9.1", "type": "section", "label": "9.1. 用坐标描述平面内点的位置", "title": "用坐标描述平面内点的位置", "page": 64, "evidence": "section", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:sec:9.2", "type": "section", "label": "9.2. 坐标方法的简单应用", "title": "坐标方法的简单应用", "page": 72, "evidence": "section", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 在平面直角坐标系中描出下列各点：", "page": 65, "evidence": "example", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 在平面直角坐标系中，长方形犃犅犆犇的顶点坐标分别为犃（－３，２），", "page": 67, "evidence": "example", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 某海警舰艇编队在巡航时，舰艇观察员观测到一座东西向的海岛，", "page": 73, "evidence": "example", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:ex:2", "type": "example", "label": "例2", "text": "例２ （１）如图９．２７，长方形犃′犅′犆′犇′ yAĄ DĄ", "page": 76, "evidence": "example", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:ex:3", "type": "example", "label": "例3", "text": "例３ 如图９．２１０，将三角形犃犅犆平移，得到三角形犃１犅１犆１，其中任意一点", "page": 78, "evidence": "example", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}]}, {"unit_id": "math-g7b-u4", "index": 4, "no_cn": null, "kind": "chapter", "name": "二元一次方程组", "pages": {"printed_start": 87, "printed_end": 120}, "goals": [{"id": "mg:math-g7b:u4:g1", "type": "concept", "text": "能说出二元一次方程、二元一次方程组及其解的意义，会检验一组数是不是解。", "from": "10.1 正文（p88–p90，本节未编号例题）"}, {"id": "mg:math-g7b:u4:g2", "type": "skill", "text": "会用代入消元法解二元一次方程组。", "from": "例1（p92）、例2（p92）、例3（p93）"}, {"id": "mg:math-g7b:u4:g3", "type": "skill", "text": "会用加减消元法解二元一次方程组。", "from": "例5（p96）、例6（p96）"}, {"id": "mg:math-g7b:u4:g4", "type": "skill", "text": "会用二元一次方程组解决实际问题（含古代算题、揽件送件）。", "from": "例4（p94）快递送件揽件、例7（p97）《九章算术》"}, {"id": "mg:math-g7b:u4:g5", "type": "skill", "text": "会解三元一次方程组，会用方程组处理含待定系数与数位的问题。", "from": "例1（p108）解三元一次方程组、例2（p109）y=ax²+bx+c 待定系数、例3（p110）三位数数位关系"}], "stats": {"example": 10, "section": 3, "topic": 1}, "points": [{"id": "km:math-g7b-u4:topic", "type": "topic", "label": "二元一次方程组", "page": 87, "evidence": "toc", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:sec:10.1", "type": "section", "label": "10.1. 二元一次方程组的概念", "title": "二元一次方程组的概念", "page": 88, "evidence": "section", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:sec:10.2", "type": "section", "label": "10.2. 消元———解二元一次方程组", "title": "消元———解二元一次方程组", "page": 91, "evidence": "section", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:sec:10.3", "type": "section", "label": "10.3. 实际问题与二元一次方程组", "title": "实际问题与二元一次方程组", "page": 101, "evidence": "section", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 用代入法解方程组", "page": 92, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 用代入法解方程组", "page": 92, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:3", "type": "example", "label": "例3", "text": "例３ 用代入法解方程组", "page": 93, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:4", "type": "example", "label": "例4", "text": "例４ 快递员把货物送到客户手中称为送件，帮客户寄出货物称为揽件．某快", "page": 94, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:5", "type": "example", "label": "例5", "text": "例５ 用加减法解方程组", "page": 96, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:6", "type": "example", "label": "例6", "text": "例６ 用加减法解方程组", "page": 96, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:7", "type": "example", "label": "例7", "text": "例７ 我国古代数学著作《九章算术》中记载了这样一道题：", "page": 97, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 解三元一次方程组", "page": 108, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 在等式狔＝犪狓２＋犫狓＋犮中，当狓＝－１时，狔＝０；当狓＝２时，狔＝３；", "page": 109, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:3", "type": "example", "label": "例3", "text": "例３ 一个三位数，各数位上的数的和为１４，百位上的数的２倍减去十位", "page": 110, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}]}, {"unit_id": "math-g7b-u5", "index": 5, "no_cn": null, "kind": "chapter", "name": "不等式与不等式组", "pages": {"printed_start": 120, "printed_end": 150}, "goals": [{"id": "mg:math-g7b:u5:g1", "type": "concept", "text": "会用不等式表示不等关系，能说出不等式的解与解集。", "from": "例1（p121）用不等式表示不等关系"}, {"id": "mg:math-g7b:u5:g2", "type": "concept", "text": "会用不等式的性质比较两个式子的大小，并说明依据。", "from": "例2（p125）已知 a>b 比较两式"}, {"id": "mg:math-g7b:u5:g3", "type": "skill", "text": "会用不等式的性质解简单不等式，会在数轴上表示解集。", "from": "例3（p126）、例1（p131）解不等式并在数轴表示解集"}, {"id": "mg:math-g7b:u5:g4", "type": "skill", "text": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）。", "from": "例2（p133）20 道竞赛题、例3（p133）万元产值能耗、例4（p134）两超市比价"}, {"id": "mg:math-g7b:u5:g5", "type": "skill", "text": "会解一元一次不等式组，会用数轴求公共部分，会求整数解。", "from": "例1（p139）解不等式组、例2（p140）求满足两不等式的整数值"}, {"id": "mg:math-g7b:u5:g6", "type": "skill", "text": "会用不等式解决带几何约束的实际问题。", "from": "例4（p127）长方体鱼缸的容积约束"}], "stats": {"example": 10, "section": 3, "topic": 1}, "points": [{"id": "km:math-g7b-u5:topic", "type": "topic", "label": "不等式与不等式组", "page": 120, "evidence": "toc", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:sec:11.1", "type": "section", "label": "11.1. 不等式", "title": "不等式", "page": 121, "evidence": "section", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:sec:11.2", "type": "section", "label": "11.2. 一元一次不等式", "title": "一元一次不等式", "page": 131, "evidence": "section", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:sec:11.3", "type": "section", "label": "11.3. 一元一次不等式组", "title": "一元一次不等式组", "page": 138, "evidence": "section", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 用不等式表示下列不等关系：", "page": 121, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:2", "type": "example", "label": "例2", "text": "例２ 已知犪＞犫，比较下列两个式子的大小，并说明依据．", "page": 125, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:3", "type": "example", "label": "例3", "text": "例３ 利用不等式的性质解下列不等式：", "page": 126, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:4", "type": "example", "label": "例4", "text": "例４ 如图１１．１５，一个长方体形状的鱼缸", "page": 127, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 解下列不等式，并在数轴上表示解集：", "page": 131, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:2", "type": "example", "label": "例2", "text": "例２ 七年级举办古诗词知识竞赛，共有２０道题，每一题答对得１０分，", "page": 133, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:3", "type": "example", "label": "例3", "text": "例３ 某市去年万元地区生产总值能耗为 量 （折算为标准煤 ），", "page": 133, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:4", "type": "example", "label": "例4", "text": "例４ 甲、乙两超市以同样价格出售同样的商品，并且又各自推出不同的", "page": 134, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 解下列不等式组：", "page": 139, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:2", "type": "example", "label": "例2", "text": "例２狓取哪些整数值时，不等式５狓＋２＞３（狓－１）与１２狓－１≤７－２３狓都", "page": 140, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}]}, {"unit_id": "math-g7b-u6", "index": 6, "no_cn": null, "kind": "chapter", "name": "数据的收集、整理与描述", "pages": {"printed_start": 150, "printed_end": 193}, "goals": [{"id": "mg:math-g7b:u6:g1", "type": "concept", "text": "能说出全面调查与抽样调查，会按问题特点选择调查方式。", "from": "12.1 正文（p151–p158，本节以调查案例为主，未编号例题）"}, {"id": "mg:math-g7b:u6:g2", "type": "concept", "text": "能说出总体、个体、样本、样本容量，会判断抽样是否合理。", "from": "12.1 正文（p151–p158）"}, {"id": "mg:math-g7b:u6:g3", "type": "skill", "text": "会读、会画扇形统计图、条形统计图、折线统计图，并从图中读出结论。", "from": "例1（p160）体重指数 BMI、例2（p163）进出口总额"}, {"id": "mg:math-g7b:u6:g4", "type": "skill", "text": "会整理频数分布、画频数分布直方图，能说出频数与频率。", "from": "例3（p168）100 根大麦穗长的分布"}], "stats": {"example": 3, "section": 2, "topic": 1}, "points": [{"id": "km:math-g7b-u6:topic", "type": "topic", "label": "数据的收集、整理与描述", "page": 150, "evidence": "toc", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}, {"id": "km:math-g7b-u6:sec:12.1", "type": "section", "label": "12.1. 统计调查", "title": "统计调查", "page": 151, "evidence": "section", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}, {"id": "km:math-g7b-u6:sec:12.2", "type": "section", "label": "12.2. 用统计图描述数据", "title": "用统计图描述数据", "page": 160, "evidence": "section", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}, {"id": "km:math-g7b-u6:ex:1", "type": "example", "label": "例1", "text": "例１ 体重指数（ＢＭＩ）是衡量人体胖瘦程度的常用指标 （ＢＭＩ＝身高体重２）．", "page": 160, "evidence": "example", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}, {"id": "km:math-g7b-u6:ex:2", "type": "example", "label": "例2", "text": "例２ 表１２．２３是２０１３—２０２２年我国货物出口总额与进口总额的数据．请", "page": 163, "evidence": "example", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}, {"id": "km:math-g7b-u6:ex:3", "type": "example", "label": "例3", "text": "例３ 为了考察某种大麦穗长的分布情况，在一块试验田里抽取了１００根", "page": 168, "evidence": "example", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}]}], "stats": {"units": 6, "numbered_units": 0, "examples": 47, "sections": 17, "practices": 0, "goals": 31, "drills": 0}, "units_detail": [{"unit_id": "math-g7b-u1", "book_id": "math-g7b", "index": 1, "no_cn": null, "kind": "chapter", "name": "相交线与平行线", "pages": {"printed_start": 1, "printed_end": 39}, "goals": [{"id": "mg:math-g7b:u1:g1", "type": "concept", "text": "能说出对顶角、邻补角，会用「对顶角相等」求未知角。", "from": "例1（p3）两直线相交 ∠1=40° 求其余角"}, {"id": "mg:math-g7b:u1:g2", "type": "skill", "text": "会过一点画已知直线的垂线，能说出垂线段最短与点到直线的距离。", "from": "例2（p5）过点 P 画射线 AB、线段 AB 的垂线"}, {"id": "mg:math-g7b:u1:g3", "type": "concept", "text": "能识别同位角、内错角、同旁内角。", "from": "例3（p7）直线 DE、BC 被 AB 所截"}, {"id": "mg:math-g7b:u1:g4", "type": "skill", "text": "会用平行线的判定（同位角相等、内错角相等、同旁内角互补）说明两直线平行。", "from": "例1（p14）同一平面内垂直于同一条直线的两直线平行"}, {"id": "mg:math-g7b:u1:g5", "type": "skill", "text": "会用平行线的性质求角、说明角相等。", "from": "例2（p16）梯形铁片残余部分、例3（p17）a∥b 且 ∠1=∠3、例4（p18）∠1=∠2 求 ∠ABC"}, {"id": "mg:math-g7b:u1:g6", "type": "concept", "text": "能说出定义、命题、定理、证明，会按「已知…求证…」写一步推理。", "from": "例（p23）已知 a⊥b、b∥c，求证 a⊥c"}, {"id": "mg:math-g7b:u1:g7", "type": "skill", "text": "会画平移后的图形，能说出平移的性质（对应点连线平行且相等）。", "from": "例（p27）把三角形 ABC 平移，使点 A 移到 A′"}], "points": [{"id": "km:math-g7b-u1:topic", "type": "topic", "label": "相交线与平行线", "page": 1, "evidence": "toc", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:sec:7.1", "type": "section", "label": "7.1. 相交线", "title": "相交线", "page": 2, "evidence": "section", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:sec:7.2", "type": "section", "label": "7.2. 平行线", "title": "平行线", "page": 11, "evidence": "section", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:sec:7.3", "type": "section", "label": "7.3. 定义、命题、定理", "title": "定义、命题、定理", "page": 22, "evidence": "section", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:sec:7.4", "type": "section", "label": "7.4. 平移", "title": "平移", "page": 26, "evidence": "section", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 如图７．１３，直线犪，犫相交，∠１＝４０°， b", "page": 3, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 如图７．１８，过点犘画出射线犃犅或线段犃犅的垂线．", "page": 5, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 如图７．１１３，直线犇犈，犅犆被直线犃犅 A", "page": 7, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 在同一平面内，如果两条直线都垂直于同一条 b c", "page": 14, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 图７．２１１是一块梯形铁片的残余部分 ，量得∠犃＝１００°，∠犅＝", "page": 16, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 如图７．２１２，已知直线犪∥犫，∠１＝∠３，那 2 1 3", "page": 17, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:4", "type": "example", "label": "例4", "text": "例４ 如图７．２１３，∠１＝∠２，∠３＝５０°，∠犃犅犆等于", "page": 18, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:", "type": "example", "label": "例", "text": "例 如图７．３１，已知直线犪⊥犫，犫∥犮，求证犪⊥犮． b c", "page": 23, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}, {"id": "km:math-g7b-u1:ex:", "type": "example", "label": "例", "text": "例 如图７．４４，平移三角形犃犅犆，使点犃移动到点犃′，画出平移后的", "page": 27, "evidence": "example", "goals": ["mg:math-g7b:u1:g1", "mg:math-g7b:u1:g2", "mg:math-g7b:u1:g3", "mg:math-g7b:u1:g4", "mg:math-g7b:u1:g5", "mg:math-g7b:u1:g6", "mg:math-g7b:u1:g7"]}], "stats": {"example": 9, "section": 4, "topic": 1}}, {"unit_id": "math-g7b-u2", "book_id": "math-g7b", "index": 2, "no_cn": null, "kind": "chapter", "name": "实数", "pages": {"printed_start": 39, "printed_end": 63}, "goals": [{"id": "mg:math-g7b:u2:g1", "type": "concept", "text": "会求一个数的平方根与算术平方根，能说出两者的区别与开方运算。", "from": "例1（p40）求平方根、例2（p41）判断有无平方根、例3（p42）求算术平方根"}, {"id": "mg:math-g7b:u2:g2", "type": "skill", "text": "会用平方根解决面积与边长的实际问题，会用计算器求根。", "from": "例4（p44）用计算器求值、例5（p45）面积 400 cm² 求边长"}, {"id": "mg:math-g7b:u2:g3", "type": "skill", "text": "会求一个数的立方根，能说出立方根与平方根的区别。", "from": "例1（p49）求立方根、例2（p50）求各式的值"}, {"id": "mg:math-g7b:u2:g4", "type": "concept", "text": "能说出无理数、实数的意义，会把实数分类，知道实数与数轴上的点一一对应。", "from": "8.3 正文（p52–p55）与「为什么 √2 不是有理数」（p58）"}, {"id": "mg:math-g7b:u2:g5", "type": "skill", "text": "会在实数范围内求相反数、绝对值，会进行实数的简单运算与近似计算。", "from": "例1（p55）写 −√6、π−3.14 的相反数、例2（p56）计算、例3（p56）结果保留两位小数"}], "points": [{"id": "km:math-g7b-u2:topic", "type": "topic", "label": "实数", "page": 39, "evidence": "toc", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:sec:8.1", "type": "section", "label": "8.1. 平方根", "title": "平方根", "page": 40, "evidence": "section", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:sec:8.2", "type": "section", "label": "8.2. 立方根", "title": "立方根", "page": 48, "evidence": "section", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:sec:8.3", "type": "section", "label": "8.3. 实数及其简单运算", "title": "实数及其简单运算", "page": 52, "evidence": "section", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 求下列各数的平方根：", "page": 40, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 下列各数有平方根吗？如果有，求它的平方根；如果没有，说明", "page": 41, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:3", "type": "example", "label": "例3", "text": "例３ 求下列各数的算术平方根：", "page": 42, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:4", "type": "example", "label": "例4", "text": "例４ 用计算器求下列各式的值：", "page": 44, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:5", "type": "example", "label": "例5", "text": "例５ 小丽想用一块面积为４００ｃｍ２", "page": 45, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 求下列各数的立方根：", "page": 49, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 求下列各式的值：", "page": 50, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:1", "type": "example", "label": "例1", "text": "例１ （１）分别写出－槡６，π－３．１４的相反数；", "page": 55, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 计算：", "page": 56, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}, {"id": "km:math-g7b-u2:ex:3", "type": "example", "label": "例3", "text": "例３ 计算（结果保留小数点后两位）： 数去代替无理数时，直接", "page": 56, "evidence": "example", "goals": ["mg:math-g7b:u2:g1", "mg:math-g7b:u2:g2", "mg:math-g7b:u2:g3", "mg:math-g7b:u2:g4", "mg:math-g7b:u2:g5"]}], "stats": {"example": 10, "section": 3, "topic": 1}}, {"unit_id": "math-g7b-u3", "book_id": "math-g7b", "index": 3, "no_cn": null, "kind": "chapter", "name": "平面直角坐标系", "pages": {"printed_start": 63, "printed_end": 87}, "goals": [{"id": "mg:math-g7b:u3:g1", "type": "skill", "text": "会画平面直角坐标系，会由点写坐标、由坐标描点。", "from": "例1（p65）在坐标系中描出各点"}, {"id": "mg:math-g7b:u3:g2", "type": "concept", "text": "能说出各象限内点的坐标特征与坐标轴上点的坐标特征。", "from": "例2（p67）长方形 ABCD 的顶点坐标"}, {"id": "mg:math-g7b:u3:g3", "type": "skill", "text": "会用方位角与距离描述地理位置，会把位置关系转成坐标。", "from": "例1（p73）海警舰艇观测海岛"}, {"id": "mg:math-g7b:u3:g4", "type": "skill", "text": "会用坐标表示平移，能说出平移前后坐标的变化规律。", "from": "例2（p76）长方形 A′B′C′D′、例3（p78）三角形平移后任意一点的坐标"}], "points": [{"id": "km:math-g7b-u3:topic", "type": "topic", "label": "平面直角坐标系", "page": 63, "evidence": "toc", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:sec:9.1", "type": "section", "label": "9.1. 用坐标描述平面内点的位置", "title": "用坐标描述平面内点的位置", "page": 64, "evidence": "section", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:sec:9.2", "type": "section", "label": "9.2. 坐标方法的简单应用", "title": "坐标方法的简单应用", "page": 72, "evidence": "section", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 在平面直角坐标系中描出下列各点：", "page": 65, "evidence": "example", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 在平面直角坐标系中，长方形犃犅犆犇的顶点坐标分别为犃（－３，２），", "page": 67, "evidence": "example", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 某海警舰艇编队在巡航时，舰艇观察员观测到一座东西向的海岛，", "page": 73, "evidence": "example", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:ex:2", "type": "example", "label": "例2", "text": "例２ （１）如图９．２７，长方形犃′犅′犆′犇′ yAĄ DĄ", "page": 76, "evidence": "example", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}, {"id": "km:math-g7b-u3:ex:3", "type": "example", "label": "例3", "text": "例３ 如图９．２１０，将三角形犃犅犆平移，得到三角形犃１犅１犆１，其中任意一点", "page": 78, "evidence": "example", "goals": ["mg:math-g7b:u3:g1", "mg:math-g7b:u3:g2", "mg:math-g7b:u3:g3", "mg:math-g7b:u3:g4"]}], "stats": {"example": 5, "section": 2, "topic": 1}}, {"unit_id": "math-g7b-u4", "book_id": "math-g7b", "index": 4, "no_cn": null, "kind": "chapter", "name": "二元一次方程组", "pages": {"printed_start": 87, "printed_end": 120}, "goals": [{"id": "mg:math-g7b:u4:g1", "type": "concept", "text": "能说出二元一次方程、二元一次方程组及其解的意义，会检验一组数是不是解。", "from": "10.1 正文（p88–p90，本节未编号例题）"}, {"id": "mg:math-g7b:u4:g2", "type": "skill", "text": "会用代入消元法解二元一次方程组。", "from": "例1（p92）、例2（p92）、例3（p93）"}, {"id": "mg:math-g7b:u4:g3", "type": "skill", "text": "会用加减消元法解二元一次方程组。", "from": "例5（p96）、例6（p96）"}, {"id": "mg:math-g7b:u4:g4", "type": "skill", "text": "会用二元一次方程组解决实际问题（含古代算题、揽件送件）。", "from": "例4（p94）快递送件揽件、例7（p97）《九章算术》"}, {"id": "mg:math-g7b:u4:g5", "type": "skill", "text": "会解三元一次方程组，会用方程组处理含待定系数与数位的问题。", "from": "例1（p108）解三元一次方程组、例2（p109）y=ax²+bx+c 待定系数、例3（p110）三位数数位关系"}], "points": [{"id": "km:math-g7b-u4:topic", "type": "topic", "label": "二元一次方程组", "page": 87, "evidence": "toc", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:sec:10.1", "type": "section", "label": "10.1. 二元一次方程组的概念", "title": "二元一次方程组的概念", "page": 88, "evidence": "section", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:sec:10.2", "type": "section", "label": "10.2. 消元———解二元一次方程组", "title": "消元———解二元一次方程组", "page": 91, "evidence": "section", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:sec:10.3", "type": "section", "label": "10.3. 实际问题与二元一次方程组", "title": "实际问题与二元一次方程组", "page": 101, "evidence": "section", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 用代入法解方程组", "page": 92, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 用代入法解方程组", "page": 92, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:3", "type": "example", "label": "例3", "text": "例３ 用代入法解方程组", "page": 93, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:4", "type": "example", "label": "例4", "text": "例４ 快递员把货物送到客户手中称为送件，帮客户寄出货物称为揽件．某快", "page": 94, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:5", "type": "example", "label": "例5", "text": "例５ 用加减法解方程组", "page": 96, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:6", "type": "example", "label": "例6", "text": "例６ 用加减法解方程组", "page": 96, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:7", "type": "example", "label": "例7", "text": "例７ 我国古代数学著作《九章算术》中记载了这样一道题：", "page": 97, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 解三元一次方程组", "page": 108, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 在等式狔＝犪狓２＋犫狓＋犮中，当狓＝－１时，狔＝０；当狓＝２时，狔＝３；", "page": 109, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}, {"id": "km:math-g7b-u4:ex:3", "type": "example", "label": "例3", "text": "例３ 一个三位数，各数位上的数的和为１４，百位上的数的２倍减去十位", "page": 110, "evidence": "example", "goals": ["mg:math-g7b:u4:g1", "mg:math-g7b:u4:g2", "mg:math-g7b:u4:g3", "mg:math-g7b:u4:g4", "mg:math-g7b:u4:g5"]}], "stats": {"example": 10, "section": 3, "topic": 1}}, {"unit_id": "math-g7b-u5", "book_id": "math-g7b", "index": 5, "no_cn": null, "kind": "chapter", "name": "不等式与不等式组", "pages": {"printed_start": 120, "printed_end": 150}, "goals": [{"id": "mg:math-g7b:u5:g1", "type": "concept", "text": "会用不等式表示不等关系，能说出不等式的解与解集。", "from": "例1（p121）用不等式表示不等关系"}, {"id": "mg:math-g7b:u5:g2", "type": "concept", "text": "会用不等式的性质比较两个式子的大小，并说明依据。", "from": "例2（p125）已知 a>b 比较两式"}, {"id": "mg:math-g7b:u5:g3", "type": "skill", "text": "会用不等式的性质解简单不等式，会在数轴上表示解集。", "from": "例3（p126）、例1（p131）解不等式并在数轴表示解集"}, {"id": "mg:math-g7b:u5:g4", "type": "skill", "text": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）。", "from": "例2（p133）20 道竞赛题、例3（p133）万元产值能耗、例4（p134）两超市比价"}, {"id": "mg:math-g7b:u5:g5", "type": "skill", "text": "会解一元一次不等式组，会用数轴求公共部分，会求整数解。", "from": "例1（p139）解不等式组、例2（p140）求满足两不等式的整数值"}, {"id": "mg:math-g7b:u5:g6", "type": "skill", "text": "会用不等式解决带几何约束的实际问题。", "from": "例4（p127）长方体鱼缸的容积约束"}], "points": [{"id": "km:math-g7b-u5:topic", "type": "topic", "label": "不等式与不等式组", "page": 120, "evidence": "toc", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:sec:11.1", "type": "section", "label": "11.1. 不等式", "title": "不等式", "page": 121, "evidence": "section", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:sec:11.2", "type": "section", "label": "11.2. 一元一次不等式", "title": "一元一次不等式", "page": 131, "evidence": "section", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:sec:11.3", "type": "section", "label": "11.3. 一元一次不等式组", "title": "一元一次不等式组", "page": 138, "evidence": "section", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 用不等式表示下列不等关系：", "page": 121, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:2", "type": "example", "label": "例2", "text": "例２ 已知犪＞犫，比较下列两个式子的大小，并说明依据．", "page": 125, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:3", "type": "example", "label": "例3", "text": "例３ 利用不等式的性质解下列不等式：", "page": 126, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:4", "type": "example", "label": "例4", "text": "例４ 如图１１．１５，一个长方体形状的鱼缸", "page": 127, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 解下列不等式，并在数轴上表示解集：", "page": 131, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:2", "type": "example", "label": "例2", "text": "例２ 七年级举办古诗词知识竞赛，共有２０道题，每一题答对得１０分，", "page": 133, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:3", "type": "example", "label": "例3", "text": "例３ 某市去年万元地区生产总值能耗为 量 （折算为标准煤 ），", "page": 133, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:4", "type": "example", "label": "例4", "text": "例４ 甲、乙两超市以同样价格出售同样的商品，并且又各自推出不同的", "page": 134, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 解下列不等式组：", "page": 139, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}, {"id": "km:math-g7b-u5:ex:2", "type": "example", "label": "例2", "text": "例２狓取哪些整数值时，不等式５狓＋２＞３（狓－１）与１２狓－１≤７－２３狓都", "page": 140, "evidence": "example", "goals": ["mg:math-g7b:u5:g1", "mg:math-g7b:u5:g2", "mg:math-g7b:u5:g3", "mg:math-g7b:u5:g4", "mg:math-g7b:u5:g5", "mg:math-g7b:u5:g6"]}], "stats": {"example": 10, "section": 3, "topic": 1}}, {"unit_id": "math-g7b-u6", "book_id": "math-g7b", "index": 6, "no_cn": null, "kind": "chapter", "name": "数据的收集、整理与描述", "pages": {"printed_start": 150, "printed_end": 193}, "goals": [{"id": "mg:math-g7b:u6:g1", "type": "concept", "text": "能说出全面调查与抽样调查，会按问题特点选择调查方式。", "from": "12.1 正文（p151–p158，本节以调查案例为主，未编号例题）"}, {"id": "mg:math-g7b:u6:g2", "type": "concept", "text": "能说出总体、个体、样本、样本容量，会判断抽样是否合理。", "from": "12.1 正文（p151–p158）"}, {"id": "mg:math-g7b:u6:g3", "type": "skill", "text": "会读、会画扇形统计图、条形统计图、折线统计图，并从图中读出结论。", "from": "例1（p160）体重指数 BMI、例2（p163）进出口总额"}, {"id": "mg:math-g7b:u6:g4", "type": "skill", "text": "会整理频数分布、画频数分布直方图，能说出频数与频率。", "from": "例3（p168）100 根大麦穗长的分布"}], "points": [{"id": "km:math-g7b-u6:topic", "type": "topic", "label": "数据的收集、整理与描述", "page": 150, "evidence": "toc", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}, {"id": "km:math-g7b-u6:sec:12.1", "type": "section", "label": "12.1. 统计调查", "title": "统计调查", "page": 151, "evidence": "section", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}, {"id": "km:math-g7b-u6:sec:12.2", "type": "section", "label": "12.2. 用统计图描述数据", "title": "用统计图描述数据", "page": 160, "evidence": "section", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}, {"id": "km:math-g7b-u6:ex:1", "type": "example", "label": "例1", "text": "例１ 体重指数（ＢＭＩ）是衡量人体胖瘦程度的常用指标 （ＢＭＩ＝身高体重２）．", "page": 160, "evidence": "example", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}, {"id": "km:math-g7b-u6:ex:2", "type": "example", "label": "例2", "text": "例２ 表１２．２３是２０１３—２０２２年我国货物出口总额与进口总额的数据．请", "page": 163, "evidence": "example", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}, {"id": "km:math-g7b-u6:ex:3", "type": "example", "label": "例3", "text": "例３ 为了考察某种大麦穗长的分布情况，在一块试验田里抽取了１００根", "page": 168, "evidence": "example", "goals": ["mg:math-g7b:u6:g1", "mg:math-g7b:u6:g2", "mg:math-g7b:u6:g3", "mg:math-g7b:u6:g4"]}], "stats": {"example": 3, "section": 2, "topic": 1}}], "drills": {}}</script>
+<script id="chains" type="application/json">{}</script>
+<script>
+var DATA = JSON.parse(document.getElementById('data').textContent);
+var CHAINS = JSON.parse(document.getElementById('chains').textContent);
+var TYPE_NAME = {topic:'单元主题', section:'课时', example:'例题', practice:'练习板块'};
+
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text != null) e.textContent = text;
+  return e;
+}
+
+function renderStats(){
+  var s = DATA.stats, box = document.getElementById('stats');
+  [['单元', s.units], ['课时', s.sections], ['例题', s.examples], ['练习板块', s.practices], ['单元目标', s.goals], ['口算题', s.drills || 0]]
+    .forEach(function(pair){
+      var d = el('div','stat');
+      d.appendChild(el('b', null, pair[1]));
+      d.appendChild(document.createTextNode(pair[0]));
+      box.appendChild(d);
+    });
+}
+
+function renderNav(){
+  var box = document.getElementById('units');
+  // 默认选中第一个有内容的单元：开篇的「数学游戏」是纯活动页，先看它没意义
+  var def = DATA.units.filter(function(u){return u.stats.example || u.stats.section})[0] || DATA.units[0];
+  DATA.units.forEach(function(u, i){
+    var b = el('button','unit-btn' + (u.unit_id === def.unit_id ? ' on' : ''));
+    b.dataset.uid = u.unit_id;
+    var no = u.no_cn ? u.no_cn + ' · ' : (u.kind==='practice' ? '实践 · ' : '');
+    b.appendChild(el('span','no', no));
+    b.appendChild(document.createTextNode(u.name));
+    var parts = [];
+    if(u.stats.section) parts.push('课时 ' + u.stats.section);
+    if(u.stats.example) parts.push('例题 ' + u.stats.example);
+    parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
+    b.appendChild(el('span','meta', parts.join(' · ')));
+    b.onclick = function(){
+      document.querySelectorAll('.unit-btn').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
+      renderPanel(u.unit_id);
+    };
+    box.appendChild(b);
+  });
+  return def.unit_id;
+}
+
+var VIEW = 'map';   // map = 想一想（脑图）, list = 细目, drill = 算一算（口算）
+
+/* ---------------- 错题本 ---------------- */
+var _paintWrong = null;
+
+function wbNote(unit, it, mine){
+  if(!window.WrongBook) return;
+  WrongBook.add({
+    subject:'math', book:DATA.book_id, ref:unit.unit_id, kind:'drill',
+    prompt:it.q, answer:String(it.a), mine:String(mine), page:it.page || null,
+    opts:it.o || null      // 分数题的干扰项是算好的，重练时不能再让 options() 瞎造
+  });
+  if(_paintWrong) _paintWrong();
+}
+
+function openWrongBook(){
+  if(!window.WrongBook) return;
+  WrongBook.openPanel({
+    subject:'math', book:DATA.book_id,
+    title:'口算错题 · ' + (DATA.title || '').replace(/^义务教育教科书·/, ''),
+    ask:'这道题等于多少？',
+    makeOptions:function(it){ return it.opts ? shuffle(it.opts.concat([it.answer])) : options(it.answer); },
+    jumpHref:function(r){ return 'index.html?u=' + encodeURIComponent(r.ref) + '&tab=drill'; }
+  });
+}
+
+function mountWrongBook(){
+  var slot = document.getElementById('wb-slot');
+  if(!slot || !window.WrongBook) return;
+  _paintWrong = WrongBook.badge(slot, {subject:'math', book:DATA.book_id, onClick:openWrongBook}).paint;
+}
+
+/* 这条线：把「这一单元以前在哪册、以后在哪册」摊开。
+   数据只写「同主题在别的册出现过」，不是前置依赖——不许说成「要先学」。 */
+function renderChain(u){
+  var c = CHAINS[u.unit_id];
+  if(!c) return null;
+  var box = el('div','chain');
+  var head = el('div','chain-h');
+  head.appendChild(el('span','chain-t', c.theme));
+  head.appendChild(el('span','chain-n',
+    c.total > 1
+      ? '全 12 册共 ' + c.total + ' 处讲到它 · 这是第 ' + c.pos + ' 处'
+      : '全 12 册只有这一处讲到它'));
+  box.appendChild(head);
+
+  function row(label, list, cls, more){
+    if((!list || !list.length) && !more) return null;
+    var r = el('div','chain-r' + (cls ? ' ' + cls : ''));
+    r.appendChild(el('span','chain-k', label));
+    var wrap = el('div','chain-l');
+    (list || []).forEach(function(x){
+      var a = el('a','chain-i');
+      a.href = '../' + x.bid + '/index.html?u=' + encodeURIComponent(x.u) + '&tab=map';
+      a.title = (x.n || '') + (x.p ? ' · 教材第 ' + x.p + ' 页' : '');
+      a.appendChild(el('span','chain-b', x.b));
+      a.appendChild(el('span','chain-x', x.n || ('第 ' + x.p + ' 页')));
+      wrap.appendChild(a);
+    });
+    if(more > 0) wrap.appendChild(el('span','chain-more','另 ' + more + ' 处'));
+    r.appendChild(wrap);
+    return r;
+  }
+  var morePrev = Math.max(0, c.pos - 1 - c.prev.length);
+  var moreNext = Math.max(0, c.total - c.pos - c.sib.length - c.next.length);
+  var a = row('前面讲过', c.prev, '', morePrev),
+      b = row('这一册还有', c.sib),
+      d = row('后面还会', c.next, 'future', moreNext);
+  if(a) box.appendChild(a);
+  if(b) box.appendChild(b);
+  if(d) box.appendChild(d);
+  if(!a && !b && !d) box.appendChild(el('div','chain-n','这一册是它唯一出现的地方'));
+  return box;
+}
+
+function renderPanel(uid){
+  var u = DATA.units_detail.filter(function(x){return x.unit_id === uid})[0];
+  var p = document.getElementById('panel');
+  p.innerHTML = '';
+  p.appendChild(el('h2', null, (u.no_cn ? u.no_cn + '、' : '') + u.name));
+  p.appendChild(el('div','sub',
+    '印刷页 ' + u.pages.printed_start + '–' + u.pages.printed_end +
+    ' · 课时 ' + (u.stats.section||0) + ' · 例题 ' + (u.stats.example||0) +
+    ' · 练习板块 ' + (u.stats.practice||0)));
+
+  var chainBox = renderChain(u);
+  if(chainBox) p.appendChild(chainBox);
+
+  var tabs = el('div','tabs');
+  var tabList = [['map','想一想'], ['list','细目'], ['drill','算一算']];
+  if(u.rot) tabList.push(['rot','旋转']);
+  if(u.spin) tabList.push(['spin','转一转']);
+  if(u.net) tabList.push(['net','摆一摆']);
+  if(u.circ) tabList.push(['circ','拼一拼']);
+  if(u.cyl) tabList.push(['cyl','卷一卷']);
+  if(u.cut) tabList.push(['cut','切拼']);
+  if(u.cone) tabList.push(['cone','倒三次']);
+  if(VIEW === 'net' && !u.net) VIEW = 'map';
+  if(VIEW === 'spin' && !u.spin) VIEW = 'map';
+  if(VIEW === 'rot' && !u.rot) VIEW = 'map';
+  if(VIEW === 'circ' && !u.circ) VIEW = 'map';
+  if(VIEW === 'cyl' && !u.cyl) VIEW = 'map';
+  if(VIEW === 'cut' && !u.cut) VIEW = 'map';
+  if(VIEW === 'cone' && !u.cone) VIEW = 'map';
+  tabList.forEach(function(t){
+    var b = el('button','tab' + (VIEW === t[0] ? ' on' : ''), t[1]);
+    b.onclick = function(){ VIEW = t[0]; renderPanel(uid); };
+    tabs.appendChild(b);
+  });
+  p.appendChild(tabs);
+
+  var body = el('div');
+  p.appendChild(body);
+  if(VIEW === 'map') renderMap(u, body);
+  else if(VIEW === 'drill') renderDrill(u, body);
+  else if(VIEW === 'net') renderNet(u, body);
+  else if(VIEW === 'spin') renderSpin(u, body);
+  else if(VIEW === 'rot') renderRot(u, body);
+  else if(VIEW === 'circ') renderCirc(u, body);
+  else if(VIEW === 'cyl') renderCyl(u, body);
+  else if(VIEW === 'cut') renderCut(u, body);
+  else if(VIEW === 'cone') renderCone(u, body);
+  else renderList(u, body);
+
+  // 每个视图底部都标一次教材页，方便家长翻书核对
+  p.appendChild(el('div','src-line',
+    '对应教材：第 ' + u.pages.printed_start + '–' + u.pages.printed_end +
+    ' 页（教材印刷页码，可翻书逐条核对）'));
+}
+
+/* 算一算：题面来自教材里印全的算式（a op b = c，c 已用程序核对过），
+   答案由程序计算，不是教材印刷的答案；题不足 8 道时用同类型加练补齐，角标写「加练」。 */
+function decPlaces(s){ s = String(s); var i = s.indexOf('.'); return i < 0 ? 0 : s.length - i - 1; }
+function toScaled(s, D){ return Math.round(parseFloat(s) * Math.pow(10, D)); }
+function fmtScaled(k, D){
+  if(!D) return String(k);
+  var neg = k < 0, s = String(Math.abs(k));
+  while(s.length <= D) s = '0' + s;
+  return (neg ? '-' : '') + s.slice(0, s.length - D) + '.' + s.slice(s.length - D);
+}
+function randInt(lo, hi){ return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+
+function makeExtra(tpl){
+  var m = /^(\d+(?:\.\d+)?)\s*([+\-×÷])\s*(\d+(?:\.\d+)?)$/.exec(tpl.q);
+  if(!m) return null;
+  var A = m[1], op = m[2], B = m[3];
+  var d = Math.max(decPlaces(A), decPlaces(B));
+  var x, y, ans;
+  if(op === '+' || op === '-'){
+    var D = d;
+    x = randInt(2, Math.max(10, toScaled(A, D) + 3));
+    y = randInt(1, Math.max(9, toScaled(B, D) + 3));
+    if(op === '-'){ if(y >= x) return null; ans = x - y; }
+    else ans = x + y;
+    return {q: fmtScaled(x, D) + ' ' + op + ' ' + fmtScaled(y, D), a: fmtScaled(ans, D), extra: true};
+  }
+  if(op === '×'){
+    x = randInt(1, Math.max(6, toScaled(A, d)));
+    y = randInt(1, Math.max(6, toScaled(B, d)));
+    return {q: fmtScaled(x, d) + ' × ' + fmtScaled(y, d), a: fmtScaled(x * y, 2 * d), extra: true};
+  }
+  if(op === '÷'){
+    // 先定除数和商，再乘出被除数，保证除得尽
+    y = randInt(2, Math.max(2, toScaled(B, d)));
+    var q = randInt(1, Math.max(2, toScaled(A, d)));
+    return {q: fmtScaled(y * q, d) + ' ÷ ' + fmtScaled(y, d), a: String(q), extra: true};
+  }
+  return null;
+}
+
+function shuffle(arr){
+  for(var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1)), t = arr[i];
+    arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function options(ans){
+  var s = String(ans), d = decPlaces(s), k = toScaled(s, d), set = [];
+  [k + 1, k - 1, k + 2, k - 2, k + 10, k - 10].forEach(function(v){
+    if(v >= 0 && v !== k && set.indexOf(v) < 0 && set.length < 3) set.push(v);
+  });
+  while(set.length < 3){
+    var v = randInt(0, Math.max(10, k + 10));
+    if(v !== k && set.indexOf(v) < 0) set.push(v);
+  }
+  return shuffle(set.concat([k])).map(function(v){ return fmtScaled(v, d); });
+}
+
+/* 分数、百分数的选项由 Python 侧算好（`o`），前端不再瞎造——造出来往往一眼假。
+   没有 o 的（纯整数口算）仍走 options()。 */
+function choicesFor(it){
+  return (it.o && it.o.length) ? shuffle(it.o.concat([it.a])) : options(it.a);
+}
+
+/* 把 `3/8` 写成上下两层的真分数；题面和选项都这么显示，孩子看得懂。 */
+function fracHTML(text){
+  return String(text)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/(\d+)\/(\d+)/g, '<span class="fr"><i>$1</i><b>$2</b></span>');
+}
+
+function renderDrill(u, box){
+  var pool = (DATA.drills || {})[u.unit_id];
+  var wrap = el('div','quiz');
+  box.appendChild(wrap);
+
+  function start(){
+    wrap.innerHTML = '';
+    if(!pool || !pool.items.length){
+      wrap.appendChild(el('div','empty','这一单元教材里没有印全的算式（图形、位置、统计这类单元本来就没有），口算游戏先不出题。'));
+      return;
+    }
+    var items = shuffle(pool.items.slice()).slice(0, 8);
+    var extraN = 0, tries = 0;
+    while(items.length < 8 && tries++ < 200){          // 加练偶尔抽到不合法的组合，重抽
+      var g = makeExtra(pool.items[randInt(0, pool.items.length - 1)]);
+      if(g){ items.push(g); extraN++; }
+    }
+
+    var i = 0, right = 0;
+    var bar = el('div','bar');
+    var qEl = el('div','q');
+    var opts = el('div','opts');
+    var line = el('div','tagline');
+    var genN = pool.gen || 0, origN = pool.items.length - genN;
+    var head = genN
+      ? '教材原题 ' + origN + ' 道 · 按本单元题型生成 ' + genN + ' 道 · 本轮 ' + items.length + ' 题'
+      : '本单元教材原题 ' + origN + ' 道 · 本轮 ' + items.length + ' 题' +
+        (extraN ? '，其中 ' + extraN + ' 道是同类型加练' : '，全部来自教材');
+    wrap.appendChild(el('div','bar', head));
+    wrap.appendChild(bar);
+    wrap.appendChild(qEl);
+    wrap.appendChild(opts);
+    wrap.appendChild(line);
+
+    function step(){
+      if(i >= items.length){
+        qEl.textContent = '做完啦';
+        opts.innerHTML = '';
+        bar.textContent = '';
+        line.innerHTML = '';
+        line.appendChild(el('b', null, '答对 ' + right + ' / ' + items.length));
+        var again = el('button','opt','再来一轮');
+        again.style.maxWidth = '160px';
+        again.onclick = start;
+        wrap.appendChild(again);
+        return;
+      }
+      var it = items[i], ans = String(it.a);
+      bar.textContent = '第 ' + (i + 1) + ' / ' + items.length + ' 题';
+      // 生成题的题干本身常常是一个问句（「打八折…百分之几出售？」），就别再补「= ?」
+      qEl.innerHTML = fracHTML(it.q) + (/[？?]\s*$/.test(it.q) ? '' : ' = ?');
+      opts.innerHTML = '';
+      line.innerHTML = '';
+      choicesFor(it).forEach(function(v){
+        var b = el('button','opt');
+        b.dataset.v = v;
+        b.innerHTML = fracHTML(v);
+        b.onclick = function(){
+          opts.querySelectorAll('.opt').forEach(function(x){ x.disabled = true; });
+          if(v === ans){ b.classList.add('ok'); right++; }
+          else {
+            b.classList.add('bad');
+            opts.querySelectorAll('.opt').forEach(function(x){
+              if(x.dataset.v === ans) x.classList.add('ok');
+            });
+            wbNote(u, it, v);
+          }
+          line.innerHTML = '';
+          line.appendChild(el('span', null,
+            it.gen ? '这道题按本单元教过的题型生成，答案由程序算出，不是教材原题。'
+                   : it.extra ? '这道是加练题：教材没印这道，答案由程序算出。'
+                   : '这道算式印在教材 p' + it.page + '；答案由程序算出，不是教材印的答案。'));
+          i++;
+          setTimeout(step, v === ans ? 550 : 1400);
+        };
+        opts.appendChild(b);
+      });
+    }
+    step();
+  }
+  start();
+}
+
+/* 想一想：把单元画成一张脑图——单元 → 课时 → 例题 → 练习板块。
+   课时标题不是每册都印；没印的册次退化成「单元 → 例题 / 练习」两层。 */
+function renderMap(u, box){
+  var secs = u.points.filter(function(x){return x.type === 'section'});
+  var exs = u.points.filter(function(x){return x.type === 'example'});
+  var prs = u.points.filter(function(x){return x.type === 'practice'});
+
+  var map = el('ul','map');
+  var root = el('li');
+  var rootB = el('span','bub root', (u.no_cn ? u.no_cn + '、' : '') + u.name);
+  rootB.appendChild(el('i', null, 'p' + u.pages.printed_start + '–' + u.pages.printed_end));
+  root.appendChild(rootB);
+
+  var branch = el('ul');
+  root.appendChild(branch);
+
+  function bubble(cls, text, page, extra){
+    var li = el('li');
+    var b = el('span','bub ' + cls, text);
+    if(page != null) b.appendChild(el('i', null, 'p' + page));
+    li.appendChild(b);
+    if(extra) li.appendChild(extra);
+    return li;
+  }
+
+  if(secs.length){
+    secs.forEach(function(s, i){
+      var end = (i + 1 < secs.length) ? secs[i + 1].page : u.pages.printed_end + 1;
+      var kids = el('ul');
+      exs.filter(function(e){return e.page >= s.page && e.page < end}).forEach(function(e){
+        kids.appendChild(bubble('ex', e.label + (e.text ? '  ' + e.text : ''), e.page));
+      });
+      var prIn = prs.filter(function(x){return x.page >= s.page && x.page < end});
+      if(prIn.length){
+        var li = el('li');
+        var chip = el('span','bub pr', '练习：' + prIn.map(function(x){return x.label + ' p' + x.page}).join(' · '));
+        li.appendChild(chip);
+        kids.appendChild(li);
+      }
+      var liSec = bubble('sec', s.title, s.page, kids.children.length ? kids : null);
+      if(!kids.children.length){
+        var noteLi = el('li');
+        noteLi.appendChild(el('span','bub note','本课时没有编号例题'));
+        kids.appendChild(noteLi);
+        liSec.appendChild(kids);
+      }
+      branch.appendChild(liSec);
+    });
+  } else {
+    if(exs.length){
+      var cold = el('li');
+      cold.appendChild(el('span','bub sec','例题'));
+      var kids2 = el('ul');
+      exs.forEach(function(e){
+        kids2.appendChild(bubble('ex', e.label + (e.text ? '  ' + e.text : ''), e.page));
+      });
+      cold.appendChild(kids2);
+      branch.appendChild(cold);
+    }
+    if(prs.length){
+      var cold2 = el('li');
+      cold2.appendChild(el('span','bub sec','练习板块'));
+      var kids3 = el('ul');
+      prs.forEach(function(x){ kids3.appendChild(bubble('pr', x.label, x.page)); });
+      cold2.appendChild(kids3);
+      branch.appendChild(cold2);
+    }
+  }
+
+  if(u.goals && u.goals.length){
+    var gg = el('li');
+    gg.appendChild(el('span','bub sec','要学会什么'));
+    var gk = el('ul');
+    u.goals.forEach(function(g){
+      var li = el('li');
+      li.appendChild(el('span','bub goal', g.text));
+      gk.appendChild(li);
+    });
+    gg.appendChild(gk);
+    branch.appendChild(gg);
+  }
+  map.appendChild(root);
+  box.appendChild(map);
+}
+
+/* 本单元带了哪几件能动手的器材，以及各自对应的教材页。
+   顺序与页签一致（旋转 → 转一转 → 摆一摆 → 拼一拼）。 */
+function instrOf(u){
+  var out = [];
+  if(u.rot)  out.push({key:'rot',  name:'旋转',   what:'在方格纸上把三角尺绕点 O 转 90°',      page:u.rot.page});
+  if(u.spin) out.push({key:'spin', name:'转一转', what:'连转 30 次，看哪种颜色真的更容易停',   page:u.spin.page});
+  if(u.net)  out.push({key:'net',  name:'摆一摆', what:'沿棱剪开，把长方体的 6 个面摊平',        page:u.net.page});
+  if(u.circ) out.push({key:'circ', name:'拼一拼', what:'把圆剪成小扇形拼成长方形，得出 πr²',     page:u.circ.page});
+  if(u.cyl)  out.push({key:'cyl',  name:'卷一卷', what:'把缠在圆柱上的一圈纸剪开摊平，看长就是底面周长', page:u.cyl.page});
+  if(u.cut)  out.push({key:'cut',  name:'切拼',   what:'把圆柱的底面分成扇形、切开拼成长方体，得出 V = Sh', page:u.cut.page});
+  if(u.cone) out.push({key:'cone', name:'倒三次', what:'等底等高的圆锥装满沙子倒进圆柱，三次正好满', page:u.cone.page});
+  instrAnchor(u, out);
+  return out;
+}
+
+/* 每件器材在细目里挂到哪一行：优先后页码相同的例题，其次页码相同的练习板块，
+   再次页码落在该课时范围内的课时行。挂不上就只在顶部条出现。 */
+function instrAnchor(u, ins){
+  var secs = u.points.filter(function(x){ return x.type === 'section'; });
+  ins.forEach(function(it){
+    var ex = u.points.filter(function(x){ return x.type === 'example' && x.page === it.page; })[0];
+    if(ex){ it.on = 'ex'; it.target = ex; return; }
+    var pr = u.points.filter(function(x){ return x.type === 'practice' && x.page === it.page; })[0];
+    if(pr){ it.on = 'pr'; it.target = pr; return; }
+    for(var i = 0; i < secs.length; i++){
+      var hi = secs[i+1] ? secs[i+1].page : u.pages.printed_end + 1;
+      if(it.page >= secs[i].page && it.page < hi){ it.on = 'sec'; it.target = secs[i]; return; }
+    }
+    it.on = 'bar';
+  });
+}
+
+function instrBtn(it, uid, cls, text){
+  var b = el('button', cls, text);
+  b.onclick = function(){ VIEW = it.key; renderPanel(uid); };
+  return b;
+}
+
+function renderList(u, p){
+  var ins = instrOf(u);
+  if(ins.length){
+    var bar = el('div','ins-bar');
+    bar.appendChild(el('div','ins-h','这个单元可以动手'));
+    ins.forEach(function(it){
+      var row = el('div','ins-row');
+      var b = el('button','ins-go', it.name + ' →');
+      b.onclick = function(){ VIEW = it.key; renderPanel(u.unit_id); };
+      row.appendChild(b);
+      row.appendChild(el('span','ins-what', it.what + '（教材 p' + (it.page || '?') + '）'));
+      bar.appendChild(row);
+    });
+    p.appendChild(bar);
+  }
+
+  if(u.goals && u.goals.length){
+    p.appendChild(el('h3', null, '这一单元要学会什么'));
+    var ul = el('ul','goals');
+    u.goals.forEach(function(g){
+      var li = el('li', null, g.text);
+      if(g.from) li.appendChild(el('span','why','依据：' + g.from));
+      ul.appendChild(li);
+    });
+    p.appendChild(ul);
+  } else {
+    p.appendChild(el('h3', null, '这一单元要学会什么'));
+    p.appendChild(el('div','empty','这个单元没有写单元目标（数学 12 册共 225 条，实践/复习单元有时确实没有可写的目标）。'));
+  }
+
+  var secs = u.points.filter(function(x){return x.type === 'section'});
+  p.appendChild(el('h3', null, '教材把它排成几个课时'));
+  if(secs.length){
+    var ol = el('ol','tree');
+    secs.forEach(function(s){
+      var li = el('li');
+      li.appendChild(el('span','t', s.title));
+      li.appendChild(el('span','p','p' + s.page));
+      ins.filter(function(it){ return it.on === 'sec' && it.target === s; }).forEach(function(it){
+        li.appendChild(instrBtn(it, u.unit_id, 'sec-go', it.name + ' →'));
+      });
+      ol.appendChild(li);
+    });
+    p.appendChild(ol);
+  } else {
+    p.appendChild(el('div','empty','本单元的课时标题没印（这套教材只有部分册次印「1. …」这种课时标题），下面直接按例题看。'));
+  }
+
+  var exs = u.points.filter(function(x){return x.type === 'example'});
+  p.appendChild(el('h3', null, '例题'));
+  if(exs.length){
+    var box = el('div','exs');
+    exs.forEach(function(e){
+      var card = el('div','ex');
+      var h = el('div','h');
+      h.appendChild(el('span', null, e.label));
+      h.appendChild(el('span','p','p' + e.page));
+      if(ins.length){
+        ins.filter(function(it){ return it.on === 'ex' && it.target === e; }).forEach(function(it){
+          h.appendChild(instrBtn(it, u.unit_id, 'ex-go', '动手：' + it.name));
+        });
+      }
+      card.appendChild(h);
+      if(e.text) card.appendChild(el('div','txt', e.text));
+      box.appendChild(card);
+    });
+    p.appendChild(box);
+  } else {
+    p.appendChild(el('div','empty','这个单元没有编号例题（复习或游戏单元）。'));
+  }
+
+  var prs = u.points.filter(function(x){return x.type === 'practice'});
+  p.appendChild(el('h3', null, '练习板块'));
+  if(prs.length){
+    var chips = el('div','chips');
+    prs.forEach(function(x){
+      var c = el('span','chip' + (x.block === 'review' ? ' review' : x.block === 'try' ? ' try' : ''));
+      c.appendChild(el('b', null, x.label));
+      c.appendChild(document.createTextNode(' p' + x.page));
+      ins.filter(function(it){ return it.on === 'pr' && it.target === x; }).forEach(function(it){
+        c.appendChild(instrBtn(it, u.unit_id, 'chip-go', it.name + ' →'));
+      });
+      chips.appendChild(c);
+    });
+    p.appendChild(chips);
+  } else {
+    p.appendChild(el('div','empty','这个单元没有做一做/练习板块。'));
+  }
+}
+
+renderStats();
+mountWrongBook();
+var want = new URLSearchParams(location.search);   // ?tab=drill&u=u3 可直接进某单元某页签
+if(want.get('tab')) VIEW = want.get('tab');
+var first = renderNav();
+var pick = want.get('u');
+if(pick){
+  var btn = document.querySelector('.unit-btn[data-uid="' + pick + '"]');
+  if(btn){ document.querySelectorAll('.unit-btn').forEach(function(x){x.classList.remove('on')});
+           btn.classList.add('on'); first = pick; }
+}
+if(first) renderPanel(first);
+</script>
+</body>
+</html>

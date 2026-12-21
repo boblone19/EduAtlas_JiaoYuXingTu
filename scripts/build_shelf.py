@@ -129,10 +129,15 @@ def chn_chars() -> dict:
     return {"read": len(r), "write": len(w)}
 
 
-def math_stats() -> dict:
-    """数学的「知识点」= 单元 + 课时 + 例题 + 练习板块（四类点之和）。"""
+def math_stats(pattern: str = "math-g*") -> dict:
+    """数学的「知识点」= 单元 + 课时 + 例题 + 练习板块（四类点之和）。
+
+    pattern 用来分学段：门户上「小学数学 12 册」那张卡必须只算小学六册
+    （传 "math-g[1-6]*"），否则初中六册的数会混进 12 册的卡，卡上写 12 册、
+    数字却是 18 册的。全部册的合计另算一次，给顶上「知识点」总计数。
+    """
     total = {"units": 0, "examples": 0, "sections": 0, "practices": 0, "goals": 0, "drills": 0}
-    for p in sorted(MATH_DERIVED.glob("*/knowledge_index.json")):
+    for p in sorted(MATH_DERIVED.glob(f"{pattern}/knowledge_index.json")):
         st = read_json(p)["stats"]
         for k in total:
             total[k] += st.get(k, 0)
@@ -157,15 +162,48 @@ def en_stats() -> dict:
     return total
 
 
+# 初中数学六册：卡片直接读各自的知识点索引，跟小学那 12 册同一套口径（单元 / 目标 / 例题）
+JHS_BOOKS = {"math-g7a": "七年级上", "math-g7b": "七年级下",
+             "math-g8a": "八年级上", "math-g8b": "八年级下",
+             "math-g9a": "九年级上", "math-g9b": "九年级下"}
+
+
+def jhs_cards() -> str:
+    out = []
+    for b, nm in JHS_BOOKS.items():
+        st = read_json(MATH_DERIVED / b / "knowledge_index.json")["stats"]
+        flag = ""
+        if b == "math-g8b":
+            flag = '<div class="flag">第 6 单元「数据的分析」借湘教版</div>'
+        elif b == "math-g9b":
+            flag = '<div class="flag">4 单元 + 「概率」借湘教版（单列一页）</div>'
+        out.append(f"""    <a class="book" href="math/{b}/index.html">
+      <h2>{nm} <em>{st['units']} 单元</em></h2>
+      <div class="meta">{st['goals']} 条单元目标 · {st['examples']} 道例题</div>
+      <div class="nums">
+        <span><b>{st['units']}</b>单元</span>
+        <span><b>{st['goals']}</b>条目标</span>
+        <span><b>{st['examples']}</b>例题</span>
+      </div>{flag}
+    </a>""")
+    return "\n".join(out)
+
+
 def main() -> None:
     cards = "\n".join(card(b) for b in BOOKS)
     total_points = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["points"] for b in BOOKS)
     total_lessons = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["lessons"] for b in BOOKS)
     css = (TPL / "style.css").read_text(encoding="utf-8") + EXTRA_CSS
-    ms = math_stats()
+    ms = math_stats()                      # 18 册合计（顶上的知识点总数要用）
+    msp = math_stats("math-g[1-6]*")        # 小学 12 册口径（小学数学那张卡）
     es = en_stats()
     cc = chn_chars()
     tools = math_instruments()
+    jhs = jhs_cards()
+    # 搜一搜索引收的是 18 册（借册单页 hn 不进索引），单元数是 len(units) 之和，
+    # 不等于 math_stats 的 stats.units（那份含 hn 两页，138）。
+    search_units = sum(len(read_json(MATH_DERIVED / b / "knowledge_index.json")["units"])
+                       for b in list(MATH_BOOK_NAME) + list(JHS_BOOKS))
 
     html = f"""<!doctype html>
 <html lang="zh-CN">
@@ -191,7 +229,7 @@ def main() -> None:
       <div class="stat"><b>{total_points}</b><span>知识点</span></div>
     </div>
   </div>
-  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 32 册</a></div>
+  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 38 册</a></div>
   <div class="section-title">选一册开始</div>
   <div class="shelf">
 {cards}
@@ -210,7 +248,7 @@ def main() -> None:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小学课本学习工具</title>
+<title>课本学习工具（小学三科 + 初中数学）</title>
 <style>
 {css}
 .wrap {{ max-width: 900px; }}
@@ -229,13 +267,13 @@ def main() -> None:
 <div class="wrap">
   <div class="hero">
     <div>
-      <h1>小学课本 <span>学习工具</span></h1>
+      <h1>课本 <span>学习工具</span></h1>
       <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
-         全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+         小学三科（语文 · 数学 · 英语）加上初中数学六册，全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>3</b><span>科目</span></div>
-      <div class="stat"><b>{len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME)}</b><span>册</span></div>
+      <div class="stat"><b>{len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS)}</b><span>册</span></div>
       <div class="stat"><b>{total_points + ms['points']}</b><span>知识点</span></div>
     </div>
     <div id="wb-slot" class="wb-slot"></div>
@@ -243,7 +281,7 @@ def main() -> None:
   <div class="section-title">选一个科目</div>
   <div class="shelf">
     <a class="book" href="chn/index.html">
-      <h2>语文 <em>12 册</em></h2>
+      <h2>小学语文 <em>12 册</em></h2>
       <div class="meta">一册一页：学一学 · 想一想 · 玩一玩</div>
       <div class="nums">
         <span><b>{cc['read']}</b>会认字</span>
@@ -254,18 +292,18 @@ def main() -> None:
       <div class="flag">12 册全部打通；三种形态逐课都能用，有词语表的册还多一个辨一辨</div>
     </a>
     <a class="book" href="math/index.html">
-      <h2>数学 <em>12 册</em></h2>
+      <h2>小学数学 <em>12 册</em></h2>
       <div class="meta">一册一页：单元目标 · 课时 · 例题 · 练习板块 · 单元脑图 · 口算</div>
       <div class="nums">
-        <span><b>{ms['units']}</b>单元</span>
-        <span><b>{ms['examples']}</b>例题</span>
-        <span><b>{ms['goals']}</b>条目标</span>
-        <span><b>{ms['drills']}</b>道口算</span>
+        <span><b>{msp['units']}</b>单元</span>
+        <span><b>{msp['examples']}</b>例题</span>
+        <span><b>{msp['goals']}</b>条目标</span>
+        <span><b>{msp['drills']}</b>道口算</span>
       </div>
       <div class="flag">12 册单元目标全部写完，每单元都能玩「想一想」和「算一算」，其中 {len(tools)} 处还能动手</div>
     </a>
     <a class="book" href="en/index.html">
-      <h2>英语 <em>8 册</em></h2>
+      <h2>小学英语 <em>8 册</em></h2>
       <div class="meta">一册一页：课文句子 · 单元词表 · 练一练（五下、六下无中文词表）</div>
       <div class="nums">
         <span><b>{es['books']}</b>册已做</span>
@@ -275,6 +313,8 @@ def main() -> None:
       </div>
       <div class="flag">{es['books']} 册全通；另有一页「1–2 年级怎么起步」，给家长排每天听什么、说什么</div>
     </a>
+    <div class="section-title" style="grid-column: 1 / -1; margin: 10px 0 0">初中 · 数学 <span style="letter-spacing:0">（人教版 七上–九下，6 册）</span></div>
+{jhs}
     <a class="book" href="today.html" style="grid-column: 1 / -1">
       <h2>今天练 <em>10 道</em></h2>
       <div class="meta">语文 · 数学 · 英语混着出，一轮 10 道；答错的进错题本，下一轮先考错过的</div>
@@ -286,11 +326,11 @@ def main() -> None:
       <div class="flag" id="wk-flag">不知道今天从哪开始的时候，点这里</div>
     </a>
     <a class="book" href="search.html" style="grid-column: 1 / -1">
-      <h2>搜一搜 <em>32 册一起找</em></h2>
+      <h2>搜一搜 <em>38 册一起找</em></h2>
       <div class="meta">生字 · 词语 · 课题 · 单元 · 例题 · 单元目标，一个框找全</div>
       <div class="nums">
         <span><b>{total_lessons}</b>课</span>
-        <span><b>{ms['units']}</b>单元</span>
+        <span><b>{search_units}</b>单元</span>
         <span>找到就点进去</span>
       </div>
       <div class="flag">不用一册册点开翻了</div>
@@ -314,7 +354,8 @@ def main() -> None:
       <h3><a href="mathematics.html">数学</a> <em>__N_THEME__ 列</em></h3>
       <ul>
         <li>横轴是<b>主题</b>，按教材里第一次出现的顺序排：数的认识 → 立体图形 → 加减法 → … → 比和比例。</li>
-        <li>（小学 12 册口径）__M_UNITS__ 个知识单元，其中 <b>__M_ONCE__ 条主题只在一册出现过</b>（周长、比和比例、因数与倍数都是）。</li>
+        <li>（先看小学 12 册）__M_UNITS__ 个知识单元，其中 <b>__M_ONCE__ 条主题只在一册出现过</b>（周长、比和比例、因数与倍数都是）。</li>
+        <li>初中六册（七上–九下）接在同一根横轴下面：18 册共 <b>136 个单元</b>、仍是 23 条主题，图上用虚线标了小学/初中的学段分界。</li>
         <li>__M_BUSY__ 条最挤，__M_THIN__ 条最稀——<b>条数不等于难度</b>，六年级一条常顶低年级几条。</li>
       </ul>
     </div>

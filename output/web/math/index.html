@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>数学 12 册 · 单元导航</title>
+<title>数学 18 册 · 单元导航</title>
 <style>
 /* 全站视觉底子 —— 三科共用一份，只在这里定义。
  *
@@ -119,20 +119,26 @@ button { font-family: inherit; }
   .tcard:hover{border-color:var(--brand);box-shadow:0 4px 14px rgba(30,99,176,.16)}
   .tcard .g{color:var(--brand)}
   .tcard .note{color:var(--muted);font-size:12px;line-height:1.55;margin-top:6px}
+  .card .n.hn{margin-top:6px;color:var(--brand-deep);font-size:12px}
+  .card .n.hn a{color:var(--brand)}
+  .sep{grid-column:1/-1;margin:16px 0 -4px;font-size:13px;letter-spacing:2px;color:var(--muted);
+       border-bottom:1px solid var(--line);padding-bottom:6px}
   footer{max-width:960px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:12px;line-height:1.9}
 </style>
 </head>
 <body class="subj-math">
 <header>
-  <h1>数学 <em>12 册</em></h1>
+  <h1>数学 <em>18 册</em></h1>
   <p>点一册进去：左栏选单元，右栏可以切「想一想」（单元脑图）、「细目」（课时、例题、练习板块）、「算一算」（口算）。
-     另有 7 处还能动手——剪开、转盘、旋转、拼圆、卷纸，都挂在对应单元的页签上，见下面的「能动手的地方」。</p>
-  <div class="links"><a href="../index.html">← 全部科目</a> · <a href="../chn/index.html">语文 12 册</a>
-     · <a href="../search.html">搜一搜 32 册</a>
+     另有 7 处还能动手——剪开、转盘、旋转、拼圆、卷纸，都挂在对应单元的页签上，见下面的「能动手的地方」。
+     小学 12 册 + 初中 6 册（人教七上–九下），中间隔开排，别把「六下」和「七上」读成一条线。</p>
+  <div class="links"><a href="../index.html">← 全部科目</a> · <a href="../chn/index.html">小学语文 12 册</a>
+     · <a href="../search.html">搜一搜</a>
      · <a href="#tools">↓ 跳到能动手的地方</a></div>
 </header>
 <main>
   <div class="grid">
+  <div class="sep">小学 · 一至六年级（12 册）</div>
     <a class="card" href="math-g1a/index.html">
       <div class="g">一年级上册</div>
       <div class="n">7 单元 · 6 课时</div>
@@ -209,6 +215,44 @@ button { font-family: inherit; }
       <div class="n tool">卷一卷 · 切拼 · 倒三次</div>
       <span class="tag tool">能动手 3 件</span>
     </a>
+  <div class="sep">初中 · 七至九年级（6 册）</div>
+    <a class="card" href="math-g7a/index.html">
+      <div class="g">七年级上册</div>
+      <div class="n">6 单元 · 15 课时</div>
+      <div class="n">64 例题 · 39 条目标 · 0 道口算</div>
+      <span class="tag ok">可浏览</span>
+    </a>
+    <a class="card" href="math-g7b/index.html">
+      <div class="g">七年级下册</div>
+      <div class="n">6 单元 · 17 课时</div>
+      <div class="n">47 例题 · 31 条目标 · 0 道口算</div>
+      <span class="tag ok">可浏览</span>
+    </a>
+    <a class="card" href="math-g8a/index.html">
+      <div class="g">八年级上册</div>
+      <div class="n">6 单元 · 19 课时</div>
+      <div class="n">64 例题 · 37 条目标 · 0 道口算</div>
+      <span class="tag ok">可浏览</span>
+    </a>
+    <a class="card" href="math-g8b/index.html">
+      <div class="g">八年级下册</div>
+      <div class="n">6 单元 · 18 课时</div>
+      <div class="n">64 例题 · 35 条目标 · 0 道口算</div>
+      <span class="tag ok">可浏览</span>
+    </a>
+    <a class="card" href="math-g9a/index.html">
+      <div class="g">九年级上册</div>
+      <div class="n">6 单元 · 18 课时</div>
+      <div class="n">39 例题 · 29 条目标 · 0 道口算</div>
+      <span class="tag ok">可浏览</span>
+    </a>
+    <a class="card" href="math-g9b/index.html">
+      <div class="g">九年级下册</div>
+      <div class="n">4 单元 · 10 课时</div>
+      <div class="n">30 例题 · 14 条目标 · 0 道口算</div>
+      <div class="n hn">另：「概率」在湘教版里独立成章，<a href="math-g9b-hn/index.html">单独一页</a></div>
+      <span class="tag ok">可浏览</span>
+    </a>
   </div>
   <div class="tools" id="tools">
     <h2>能动手的地方 <b>7</b> 处</h2>
@@ -259,6 +303,6 @@ button { font-family: inherit; }
     </div>
   </div>
 </main>
-<footer>12 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标 12 册 225 条，都写了依据（哪个课时标题、哪道例题）。口算题分两种：教材正文里印全的算式直接收（标页码，可翻书对上）；分数和百分数单元的算式是竖排分数线、抽不成文字，按本单元教过的题型用程序生成（标「生成」）。两种题的答案都由程序算，不是教材印刷的答案。</footer>
+<footer>18 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标 18 册 410 条（小学 12 册 225 条 + 初中 6 册 185 条），共 136 个单元，都写了依据（哪个课时标题、哪道例题）。八下第 6 单元「数据的分析」按湘教版补，九下的「概率」在湘教版里独立成章、单列一页。口算题分两种：教材正文里印全的算式直接收（标页码，可翻书对上）；分数和百分数单元的算式是竖排分数线、抽不成文字，按本单元教过的题型用程序生成（标「生成」）。两种题的答案都由程序算，不是教材印刷的答案。</footer>
 </body>
 </html>
