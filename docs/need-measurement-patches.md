@@ -26,16 +26,16 @@
 
 ## 三、候选逐条判读
 
-| Marble 条目 | 年龄 | 课标依据 | 判读 |
-| --- | --- | --- | --- |
-| Measuring length | 6–8 | cs-031 | **不补**：教材二上 u5「厘米和米」+ u6「身体上的尺子」已编；活动层 ca-005（课标 p43）就是出处。Marble 切片口径差 |
-| Calculating with measurements | 7–10 | cs-035 + ca-010 | **不补课**：长度有 cs-035、质量有 ca-008（p47，教材三上 u4 已编）、容积小学无课标。只补一句话规则 |
-| Comparing and ordering measurements | 6–7 | cs-031 | **补概念条**：教材有估测，「排序／传递性比较」没成条 |
-| Comparing mass and capacity indirectly | 6–8 | cs-015 | **补课（1 个活动）**：见卡 A |
-| Estimating, comparing and calculating measures and money | 8–11 | cs-015 | **不补**：money 有 ca-002 + 教材一下 u7 人民币；measures 估测有 g3a-u4-s5 |
-| Solving problems with measurement conversions | 10–12 | cs-035 + ca-010 | **补课（1 个专题）**：见卡 B |
+| Marble 条目 | 年龄 | 课标依据 | 判读 | 数据已回填 |
+| --- | --- | --- | --- | --- |
+| Measuring length | 6–8 | cs-031 | **不补**：教材二上 u5「厘米和米」+ u6「身体上的尺子」已编；活动层 ca-005（课标 p43）就是出处。Marble 切片口径差 | state=has |
+| Calculating with measurements | 7–10 | cs-035 + ca-010 | **不补课**：长度有 cs-035、质量有 ca-008（p47，教材三上 u4 已编）、容积小学无课标。只补一句话规则 | state=has（附注：容积属教材自选） |
+| Comparing and ordering measurements | 6–7 | cs-031 | **补概念条**：教材有估测，「排序／传递性比较」没成条 | state=has |
+| Comparing mass and capacity indirectly | 6–8 | cs-015 | **补课（1 个活动）**：见卡 A | state=has（概念条已入库，课时待排） |
+| Estimating, comparing and calculating measures and money | 8–11 | cs-015 | **不补**：money 有 ca-002 + 教材一下 u7 人民币；measures 估测有 g3a-u4-s5 | state=has |
+| Solving problems with measurement conversions | 10–12 | cs-035 + ca-010 | **补课（1 个专题）**：见卡 B | **仍为 form＝唯一的真 need** |
 
-真补课 2 条，补概念条 1 条，其余 3 条不补。
+真补课 2 条，补概念条 1 条，其余 3 条不补。判读写回 `marble_coverage.json` 后，对位页 `need` 从 5 条落到 **1 条**（只剩 `Solving problems with measurement conversions`），`both` 从 199 升到 204 —— 这条仍为 form 是**故意的**：它的补课动作只存在于课时包和 `patch:true` 的补录概念里，教材还没落实，数据不该替它说已经落实。
 
 ---
 

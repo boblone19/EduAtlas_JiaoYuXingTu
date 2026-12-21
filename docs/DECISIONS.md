@@ -3156,3 +3156,10 @@ Marble 侧 age_end ≥12 的另立 `mid_unbridged`（87 条），不算结构差
 - 第三条的来源行写明「由 cs-035 与 ca-010 拆出、教材无对应原文」，避免以后被当成教材原话引用。
 - `build_all` 全量 27 步通过（83.9s）：星系群 `map3d-pair.html` 中国盘 `pts 554`（551+3），数学 272；校验内部链接 121 条 0 失效、首页数字一致。
 - 对位页判定未变（need 5 / both 199），因为三条是**教材侧**概念条：它们让「教材有这个动作」在数据里成立，但不改变 Marble 条目的 state 判定。要改 need 必须回 `marble_coverage.json` 人工改 state——下一轮再做。
+
+## D-171 判定回填 coverage：need 5 → 1
+
+- 把 `MARBLE_MANUAL` 的判读写回 `marble_coverage.json`（6 条测量类条目）：5 条 state `form`→`has` 并补 `ours` 与说明，`Solving problems with measurement conversions` **保留 form**——它的补课动作只在课时包与 `patch:true` 的补录概念里，教材未落实，数据不能替它宣布已完成。
+- 新增 1 条概念 `c:sup-math-g2a-u5-s1`（三物排序／借第三物间接比较，二上 u5，`printed_page:null`，source 写明「教材在用未成条，本条为抽象化」）。补录层 47 → 48。
+- 重建后：对位页 `need 1 / both 204 / marble_only 118 / mid_unbridged 87 / covered_no_kb 104`；课标侧 220 条不变（both 75 / kb_only 4 / kb_unmatched 4 / out_of_scope 137）。星系群中国盘 `pts 555`、数学 273。
+- 数据与课时包自此对齐：唯一 need 与卡 B 是同一件事，卡 A/A2 已从 need 转成 has 并可在星系里当已落实内容引用。

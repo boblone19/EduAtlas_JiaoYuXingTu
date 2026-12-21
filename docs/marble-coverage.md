@@ -11,7 +11,7 @@
 | 几何 | 3–15 岁 | 74 | 64 | 49 | 4 | 2 | 19 | 72% | 66% | 78% |
 | 数数与基数 | 4–9 岁 | 18 | 18 | 9 | 6 | 0 | 3 | 83% | 50% | 83% |
 | 数学思维 | 4–12 岁 | 50 | 50 | 12 | 36 | 0 | 2 | 96% | 24% | 96% |
-| 测量 | 4–13 岁 | 67 | 67 | 41 | 15 | 1 | 10 | 84% | 61% | 84% |
+| 测量 | 4–13 岁 | 67 | 67 | 46 | 10 | 1 | 10 | 84% | 69% | 84% |
 | 加减 | 4–13 岁 | 43 | 43 | 32 | 8 | 0 | 3 | 93% | 74% | 93% |
 | 代数 | 4–14 岁 | 31 | 20 | 7 | 7 | 1 | 16 | 45% | 23% | 55% |
 | 分数 · 小数 · 百分数 | 5–13 岁 | 59 | 59 | 53 | 4 | 0 | 2 | 97% | 90% | 97% |
@@ -212,29 +212,24 @@
 
 ---
 
-## 测量（4–13 岁）：67 条，教材讲了 84%，概念化 61%
+## 测量（4–13 岁）：67 条，教材讲了 84%，概念化 69%
 
-四态：**有** 41 / **形有** 15 / **学前有** 1 / **无** 10。教材覆盖度 =（有+形有）/ 67 = 84%；概念化率 = 有 / 67 = 61%。
+四态：**有** 46 / **形有** 10 / **学前有** 1 / **无** 10。教材覆盖度 =（有+形有）/ 67 = 84%；概念化率 = 有 / 67 = 69%。
 
 6 岁前那 6 条单独记：有 1、形有 2、学前有 1、无 2。这批不因为「6 岁才入学」被排除——学前指南里有目标的记为学前有，不再算我们的缺口。
 
-### 形有 15 条
+### 形有 10 条
 
 - **Measurable Attributes of Objects**（4–7 岁）  「长度、质量、容量都是可测量的属性」这层元认识，教材不单列，靠单元标题隐含｜【学前指南】科学·数学认知 目标2（4~5岁）：「能感知和区分物体的粗细、厚薄、轻重等量方面的特点，并能用相应的词语描述。」——课程里这层有出处，缺口只在我们的概念层。
 - **Comparing Lengths & Heights**（4–6 岁）  一年级上 p5 开篇游戏只出现「我最高」一句，未成教学点，不足以补录成概念；我方最早的长度概念是 二年级上 认识厘米｜【学前指南】科学·数学认知 目标2（3~4岁）：「能感知和区分物体的大小、多少、高矮长短等量方面的特点，并能用相应的词表示。」——课程里这层有出处，缺口只在我们的概念层。
 - **Choosing measurement units**（6–8 岁）→ g3a「建立 1 克、1 千克、1 …」  只有质量「选合适单位」成了概念；长度与容量的选单位没单列
-- **Measuring length**（6–8 岁）→ g2a「认识长度单位厘米和米」  「三个物体比长短并排序」教材 一年级上 有，未成概念
-- **Comparing and ordering measurements**（6–7 岁）→ g2a「会用厘米、米判断和估计物体大…」  长度有估计，质量与容量的比较排序没有对应概念
-- **Comparing mass and capacity indirectly**（6–8 岁）→ g3a「会用已知质量的物品当标准去估…」  质量有「用已知质量物品估测」，容量的间接比较没有
-- **Calculating with measurements**（7–10 岁）→ g3a「会进行长度单位之间的换算」  换算成了概念；「带单位的加减计算」没单列
 - **Addition and subtraction word problems (lengths)**（7–9 岁）  长度情境的加减问题教材有，未作为测量概念单列（只在数的应用里）
 - **Comparing lengths by measuring**（7–8 岁）  「量完再求长多少」没单列；一年级下 求相差是纯数的情境
 - **Area and the distributive property**（8–10 岁）  分配律在 四年级下 运算律里有了，但「用拼摆讲面积分配」没连起来
-- **Estimating, comparing and calculating measures and money**（8–11 岁）→ g3a「建立 1 克、1 千克、1 …」、g3a「会用已知质量的物品当标准去估…」  估测与选单位有；「估算—比较—计算」合成一条的层没单列
 - **Finding start or finish times**（8–10 岁）→ g2b「会算一件事经过了多长时间（从…」  只有正向算经过时间；已知时长反推起止时刻未单列
 - **Measurement word problems with fractions and decimals**（9–10 岁）  分数小数解决问题教材有，但没挂到测量情境上
 - **Perimeter of Compound Shapes**（9–11 岁）  组合图形只做面积（五年级上），周长没做
-- **Solving problems with measurement conversions**（10–12 岁）→ g3a「会进行长度单位之间的换算」  换算会，但「多步换算+计算」的合成问题没单列
+- **Solving problems with measurement conversions**（10–12 岁）→ g3a「会进行长度单位之间的换算」、g5a「在多步实际问题里先判断同类量…」  换算程序有（g3a-u3-g2）；「混单位多步题的决策＋量级检查」只在补课条目 c:sup-math-g5a-u3-s1（patch:true，未进教材）→ 保留 form，这是唯一真 need。课时包 docs/lesson-pack-B-unit-decision.md
 
 ### 学前有 1 条
 
@@ -257,14 +252,16 @@
 
 ### 前置断层
 
-两端都落在本域的硬前置边 60 条：真断层 2、半断层 4。
+两端都落在本域的硬前置边 60 条：真断层 2、半断层 6。
 
 - 缺 **Ordering Events in Time** → 却教了 **Days, Weeks, Months & Years**
 - 缺 **Time comparison words** → 却教了 **Comparing and ordering durations**
-- **Calculating with measurements**（形有）→ **Reading between scale marks**（有）
+- **Choosing measurement units**（形有）→ **Calculating with measurements**（有）
+- **Choosing measurement units**（形有）→ **Comparing and ordering measurements**（有）
 - **Choosing measurement units**（形有）→ **Reading between scale marks**（有）
 - **Measurable Attributes of Objects**（形有）→ **Measuring mass and weight (age 4+)**（有）
 - **Comparing Lengths & Heights**（形有）→ **Measuring length and height (age 5+)**（有）
+- **Comparing Lengths & Heights**（形有）→ **Measuring length**（有）
 
 ---
 
