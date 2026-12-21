@@ -380,12 +380,12 @@ td{padding:7px 10px;border-bottom:1px solid rgba(0,0,0,.05);vertical-align:top;l
 <p class="kicker">基准 · 中国课标 × 海外 Marble</p>
 <h1>课标内容要求 <span style="color:#a39b8c">↔</span> Marble 数学条目</h1>
 <p class="lede">课标要什么、Marble 切到哪、教材编没编——三边对齐才知道「该不该补」。这张表里
-课标 206 条逐个给出命中教材概念（含命中词，可复核）、能落到哪些 Marble 条目，以及判定。</p>
+课标 %d 条逐个给出命中教材概念（含命中词，可复核）、能落到哪些 Marble 条目，以及判定。</p>
 <p class="rule">桥只有一条：课标条目 —术语→ 教材概念 —人工判定→ Marble 条目。
 所以「Marble 无」的意思是<b>教材概念层没落到 Marble 条目</b>，不等于 Marble 真没有；
 Marble 那边 state=has 才算教材真的编了。</p>
 
-<h2>课标条目（206）</h2>
+<h2>课标条目（%d）</h2>
 <div class="chips" id="f">
   <button class="chip on" data-v="">全部</button>
   <button class="chip" data-v="both">both 有对应</button>
@@ -418,7 +418,9 @@ document.querySelectorAll('#f .chip').forEach(function(b){
 </script></body></html>
 """
     html = (html.replace("__TOKENS__", tokens).replace("__TRS__", "".join(trs))
-            .replace("__MTRS__", "".join(mtrs)))
+            .replace("__MTRS__", "".join(mtrs))
+            .replace("%d 条逐个给出", "%d 条逐个给出" % len(rows))
+            .replace("课标条目（%d）", "课标条目（%d）" % len(rows)))
     os.makedirs(os.path.dirname(OUT_HTML), exist_ok=True)
     open(OUT_HTML, "w", encoding="utf-8").write(html)
     print("写出 %s（%d 字节）" % (OUT_HTML, len(html.encode("utf-8"))))
@@ -428,3 +430,4 @@ document.querySelectorAll('#f .chip').forEach(function(b){
 
 if __name__ == "__main__":
     main()
+
