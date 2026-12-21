@@ -27,6 +27,7 @@ OUT = ROOT / "data" / "derived" / "en-rm"
 
 PUBLISHER = "人教版"
 
+# 兼容旧调用：册次 -> 年级册次文案（discover() 会从文件名重新解析，不依赖这张表）
 BOOKS = {
     "en-rm-g3a": "三年级上册", "en-rm-g3b": "三年级下册",
     "en-rm-g4a": "四年级上册", "en-rm-g4b": "四年级下册",
@@ -36,13 +37,36 @@ BOOKS = {
 
 PURE_NUM = re.compile(r"^\d{1,3}$")
 UNIT_HEAD = re.compile(r"^Unit\s*(\d{1,2})\b\s*(.*)$")
+VOLUME_RE = re.compile(r"([三四五六])年级\s*([上下])册")
+SERIES_CN = {"三": 3, "四": 4, "五": 5, "六": 6}
 
 
-def open_book(volume: str) -> Path:
-    cands = sorted(RAW.glob(f"{PUBLISHER}_*英语_{volume}.pdf"))
-    if not cands:
-        raise SystemExit(f"找不到 {PUBLISHER}_*英语_{volume}.pdf")
-    return cands[0]
+def discover() -> list[dict]:
+    """扫 raw_material 里的「人教版 …英语…X年级Y册」，自动分配 book_id。
+
+    PEP 册必须靠文件名区分，否则会和精通同册次撞 book_id：
+      精通：人教版_义务教育教科书·英语_三年级上册.pdf        -> en-rm-g3a
+      PEP ：人教版PEP_义务教育教科书·英语（三年级起点）_三年级下册.pdf -> en-pep-g3b
+    """
+    found: list[dict] = []
+    for p in sorted(RAW.glob("*人教版*英语*.pdf")):
+        m = VOLUME_RE.search(p.stem)
+        if not m:
+            continue
+        g, sem = SERIES_CN[m.group(1)], ("a" if m.group(2) == "上" else "b")
+        is_pep = "PEP" in p.name or "三年级起点" in p.name
+        prefix = "en-pep" if is_pep else "en-rm"
+        found.append({
+            "book": f"{prefix}-g{g}{sem}",
+            "volume": f"{m.group(1)}年级{m.group(2)}册",
+            "path": p,
+            "hint": "PEP" if is_pep else "精通",
+        })
+    ids = [f["book"] for f in found]
+    dup = {i for i in ids if ids.count(i) > 1}
+    if dup:
+        raise SystemExit(f"book_id 撞号（同册次有两本不同系列，文件名需带 PEP 标记）: {sorted(dup)}")
+    return found
 
 
 def detect_series(doc) -> str:
@@ -140,8 +164,7 @@ def unit_goal(doc, no: int, name: str) -> tuple[str, int]:
     return "", 0
 
 
-def extract(book: str) -> tuple[dict, list[dict]]:
-    path = open_book(BOOKS[book])
+def extract(book: str, path: Path, volume: str, hint: str) -> tuple[dict, list[dict]]:
     with pymupdf.open(path) as doc:
         cp = find_contents(doc)
         if cp is None:
@@ -166,8 +189,9 @@ def extract(book: str) -> tuple[dict, list[dict]]:
             "book_id": book,
             "subject": "english",
             "publisher": PUBLISHER,
-            "series": series,
-            "volume": BOOKS[book],
+            "series": series or hint,
+            "series_hint": hint,
+            "volume": volume,
             "title": path.stem,
             "source_pdf": path.relative_to(ROOT).as_posix(),
             "pdf_pages": doc.page_count,
@@ -184,10 +208,16 @@ def extract(book: str) -> tuple[dict, list[dict]]:
 
 
 def main() -> None:
-    targets = sys.argv[1:] or list(BOOKS)
-    for book in targets:
-        meta, units = extract(book)
-        print(f"\n{book}  [{meta['series'] or '?'}]  {meta['pdf_pages']}p  {len(units)} 单元")
+    books = discover()
+    want = set(sys.argv[1:])
+    if want:
+        books = [b for b in books if b["book"] in want]
+    if not books:
+        raise SystemExit("没有可抽的人教版册（检查 raw_material/elementary-school/english 下文件名）")
+    for b in books:
+        meta, units = extract(b["book"], b["path"], b["volume"], b["hint"])
+        print(f"\n{meta['book_id']}  [{meta['series'] or '?'}]  {meta['pdf_pages']}p  "
+              f"{len(units)} 单元  · {meta['title']}")
         for u in units:
             pg = u["pages"]["printed_start"]
             print(f"  U{u['no']:<2} {u['name'][:26]:28s} p{pg if pg else '?':<4} {u['goal'][:52]}")

@@ -1,0 +1,4161 @@
+{
+ "schema": "en-domain-layer/1",
+ "note": "领域层：两套教材共用一张领域表；单元挂 edition，不按教材复制领域节点。",
+ "stats": {
+  "units": {
+   "湘少版": 81,
+   "人教社": 46
+  },
+  "series": [
+   "人教社PEP",
+   "人教社精通",
+   "湘少版"
+  ],
+  "domains": {
+   "total": 40,
+   "both": 28,
+   "xiangshao_only": 9,
+   "renjiao_only": 3
+  },
+  "edges": {
+   "member": 156,
+   "same_content": 16,
+   "same_content_high": 11,
+   "same_content_medium": 5
+  },
+  "problems": []
+ },
+ "nodes": [
+  {
+   "id": "en:dom:greeting",
+   "kind": "domain",
+   "code": "greeting",
+   "name": "问候与告别",
+   "cluster": "人际",
+   "unit_count": {
+    "湘少版": 2,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:self_intro",
+   "kind": "domain",
+   "code": "self_intro",
+   "name": "自我介绍与姓名",
+   "cluster": "人际",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:family",
+   "kind": "domain",
+   "code": "family",
+   "name": "家庭与亲属",
+   "cluster": "人际",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:friend",
+   "kind": "domain",
+   "code": "friend",
+   "name": "朋友·同学·互助",
+   "cluster": "人际",
+   "unit_count": {
+    "湘少版": 4,
+    "人教社": 2
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:feeling",
+   "kind": "domain",
+   "code": "feeling",
+   "name": "情绪·心愿·祝福",
+   "cluster": "人与自我",
+   "unit_count": {
+    "湘少版": 4,
+    "人教社": 2
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:body",
+   "kind": "domain",
+   "code": "body",
+   "name": "身体与外貌",
+   "cluster": "人与自我",
+   "unit_count": {
+    "湘少版": 3,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:number",
+   "kind": "domain",
+   "code": "number",
+   "name": "数字·年龄·数量",
+   "cluster": "基础概念",
+   "unit_count": {
+    "湘少版": 2,
+    "人教社": 0
+   },
+   "coverage": "湘少版"
+  },
+  {
+   "id": "en:dom:colour",
+   "kind": "domain",
+   "code": "colour",
+   "name": "颜色",
+   "cluster": "基础概念",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:school",
+   "kind": "domain",
+   "code": "school",
+   "name": "学校·教室·文具",
+   "cluster": "校园",
+   "unit_count": {
+    "湘少版": 2,
+    "人教社": 2
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:class",
+   "kind": "domain",
+   "code": "class",
+   "name": "班级·课堂行为",
+   "cluster": "校园",
+   "unit_count": {
+    "湘少版": 0,
+    "人教社": 3
+   },
+   "coverage": "人教社"
+  },
+  {
+   "id": "en:dom:subject",
+   "kind": "domain",
+   "code": "subject",
+   "name": "学科与课程",
+   "cluster": "校园",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:routine",
+   "kind": "domain",
+   "code": "routine",
+   "name": "时间·作息·自理",
+   "cluster": "生活",
+   "unit_count": {
+    "湘少版": 5,
+    "人教社": 2
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:house",
+   "kind": "domain",
+   "code": "house",
+   "name": "家居·家务·整理",
+   "cluster": "生活",
+   "unit_count": {
+    "湘少版": 2,
+    "人教社": 2
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:sport",
+   "kind": "domain",
+   "code": "sport",
+   "name": "运动·爱好·课余",
+   "cluster": "生活",
+   "unit_count": {
+    "湘少版": 2,
+    "人教社": 5
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:travel",
+   "kind": "domain",
+   "code": "travel",
+   "name": "出行·假期·出游计划",
+   "cluster": "生活",
+   "unit_count": {
+    "湘少版": 3,
+    "人教社": 2
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:shopping",
+   "kind": "domain",
+   "code": "shopping",
+   "name": "购物",
+   "cluster": "生活",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 0
+   },
+   "coverage": "湘少版"
+  },
+  {
+   "id": "en:dom:food",
+   "kind": "domain",
+   "code": "food",
+   "name": "食物·饮料·饮食",
+   "cluster": "生活",
+   "unit_count": {
+    "湘少版": 4,
+    "人教社": 2
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:fruit",
+   "kind": "domain",
+   "code": "fruit",
+   "name": "水果与蔬菜",
+   "cluster": "生活",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:health",
+   "kind": "domain",
+   "code": "health",
+   "name": "健康与自理",
+   "cluster": "生活",
+   "unit_count": {
+    "湘少版": 4,
+    "人教社": 0
+   },
+   "coverage": "湘少版"
+  },
+  {
+   "id": "en:dom:toy",
+   "kind": "domain",
+   "code": "toy",
+   "name": "玩具与物品",
+   "cluster": "生活",
+   "unit_count": {
+    "湘少版": 0,
+    "人教社": 1
+   },
+   "coverage": "人教社"
+  },
+  {
+   "id": "en:dom:clothes",
+   "kind": "domain",
+   "code": "clothes",
+   "name": "衣服",
+   "cluster": "生活",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:place",
+   "kind": "domain",
+   "code": "place",
+   "name": "地点·城市·世界",
+   "cluster": "世界",
+   "unit_count": {
+    "湘少版": 6,
+    "人教社": 4
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:transport",
+   "kind": "domain",
+   "code": "transport",
+   "name": "交通工具",
+   "cluster": "世界",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:direction",
+   "kind": "domain",
+   "code": "direction",
+   "name": "方位·问路",
+   "cluster": "世界",
+   "unit_count": {
+    "湘少版": 2,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:job",
+   "kind": "domain",
+   "code": "job",
+   "name": "职业·工作场所",
+   "cluster": "世界",
+   "unit_count": {
+    "湘少版": 3,
+    "人教社": 2
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:animal",
+   "kind": "domain",
+   "code": "animal",
+   "name": "动物与宠物",
+   "cluster": "自然",
+   "unit_count": {
+    "湘少版": 3,
+    "人教社": 3
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:weather",
+   "kind": "domain",
+   "code": "weather",
+   "name": "天气与季节",
+   "cluster": "自然",
+   "unit_count": {
+    "湘少版": 2,
+    "人教社": 3
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:nature",
+   "kind": "domain",
+   "code": "nature",
+   "name": "植物与自然",
+   "cluster": "自然",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:earth",
+   "kind": "domain",
+   "code": "earth",
+   "name": "地球与太空",
+   "cluster": "自然",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 0
+   },
+   "coverage": "湘少版"
+  },
+  {
+   "id": "en:dom:environment",
+   "kind": "domain",
+   "code": "environment",
+   "name": "环保与灾害",
+   "cluster": "自然",
+   "unit_count": {
+    "湘少版": 3,
+    "人教社": 0
+   },
+   "coverage": "湘少版"
+  },
+  {
+   "id": "en:dom:calendar",
+   "kind": "domain",
+   "code": "calendar",
+   "name": "月份·日期·活动日",
+   "cluster": "时间",
+   "unit_count": {
+    "湘少版": 2,
+    "人教社": 3
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:festival",
+   "kind": "domain",
+   "code": "festival",
+   "name": "节日·庆祝·生日",
+   "cluster": "时间",
+   "unit_count": {
+    "湘少版": 8,
+    "人教社": 2
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:rules",
+   "kind": "domain",
+   "code": "rules",
+   "name": "规则·秩序·礼仪",
+   "cluster": "社会",
+   "unit_count": {
+    "湘少版": 4,
+    "人教社": 2
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:help",
+   "kind": "domain",
+   "code": "help",
+   "name": "关爱他人·合作",
+   "cluster": "社会",
+   "unit_count": {
+    "湘少版": 4,
+    "人教社": 0
+   },
+   "coverage": "湘少版"
+  },
+  {
+   "id": "en:dom:hero",
+   "kind": "domain",
+   "code": "hero",
+   "name": "榜样人物",
+   "cluster": "社会",
+   "unit_count": {
+    "湘少版": 0,
+    "人教社": 1
+   },
+   "coverage": "人教社"
+  },
+  {
+   "id": "en:dom:compare",
+   "kind": "domain",
+   "code": "compare",
+   "name": "比较·排序·今昔变化",
+   "cluster": "认知",
+   "unit_count": {
+    "湘少版": 4,
+    "人教社": 5
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:plan",
+   "kind": "domain",
+   "code": "plan",
+   "name": "计划与安排",
+   "cluster": "认知",
+   "unit_count": {
+    "湘少版": 3,
+    "人教社": 1
+   },
+   "coverage": "both"
+  },
+  {
+   "id": "en:dom:problem",
+   "kind": "domain",
+   "code": "problem",
+   "name": "解决问题",
+   "cluster": "认知",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 0
+   },
+   "coverage": "湘少版"
+  },
+  {
+   "id": "en:dom:research",
+   "kind": "domain",
+   "code": "research",
+   "name": "探究·动手·科技",
+   "cluster": "认知",
+   "unit_count": {
+    "湘少版": 3,
+    "人教社": 0
+   },
+   "coverage": "湘少版"
+  },
+  {
+   "id": "en:dom:story",
+   "kind": "domain",
+   "code": "story",
+   "name": "故事与阅读表达",
+   "cluster": "认知",
+   "unit_count": {
+    "湘少版": 1,
+    "人教社": 0
+   },
+   "coverage": "湘少版"
+  },
+  {
+   "id": "en:unit:en-g3a-u1",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3a",
+   "grade": "三上",
+   "unit_no": 1,
+   "name": "Hello!",
+   "label": "Greetings",
+   "goal": "Greet people / Say your name / Read letters Aa, Bb, Cc",
+   "pages": {
+    "printed_start": 1,
+    "printed_end": 5
+   },
+   "source_pdf": "",
+   "domains": [
+    "greeting"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3a-u2",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3a",
+   "grade": "三上",
+   "unit_no": 2,
+   "name": "What’s your name?",
+   "label": "Names",
+   "goal": "Ask someone’s name / Say goodbye / Read letters Dd, Ee, Ff, Gg",
+   "pages": {
+    "printed_start": 6,
+    "printed_end": 10
+   },
+   "source_pdf": "",
+   "domains": [
+    "self_intro"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3a-u3",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3a",
+   "grade": "三上",
+   "unit_no": 3,
+   "name": "How old are you?",
+   "label": "Numbers",
+   "goal": "Ask someone’s age / Count from 1 to 10 / Read letters Hh, Ii, Jj, Kk",
+   "pages": {
+    "printed_start": 11,
+    "printed_end": 15
+   },
+   "source_pdf": "",
+   "domains": [
+    "number"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3a-u4",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3a",
+   "grade": "三上",
+   "unit_no": 4,
+   "name": "This is my family",
+   "label": "Family",
+   "goal": "Name family members / Ask about the relations in a family / Read letters Ll, Mm, Nn, Oo, Pp",
+   "pages": {
+    "printed_start": 21,
+    "printed_end": 25
+   },
+   "source_pdf": "",
+   "domains": [
+    "family"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3a-u5",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3a",
+   "grade": "三上",
+   "unit_no": 5,
+   "name": "Is this your pen?",
+   "label": "School things",
+   "goal": "Name school things / Ask about the ownership of something / Read letters Qq, Rr, Ss, Tt",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 30
+   },
+   "source_pdf": "",
+   "domains": [
+    "school"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3a-u6",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3a",
+   "grade": "三上",
+   "unit_no": 6,
+   "name": "Touch your head",
+   "label": "Body",
+   "goal": "Name body parts / Listen and act with your body / Read letters Uu, Vv, Ww, Xx, Yy, Zz",
+   "pages": {
+    "printed_start": 31,
+    "printed_end": 35
+   },
+   "source_pdf": "",
+   "domains": [
+    "body"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3a-u7",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3a",
+   "grade": "三上",
+   "unit_no": 7,
+   "name": "What colour is it?",
+   "label": "Colours",
+   "goal": "Name some colours / Talk about colours of things",
+   "pages": {
+    "printed_start": 41,
+    "printed_end": 45
+   },
+   "source_pdf": "",
+   "domains": [
+    "colour"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3a-u8",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3a",
+   "grade": "三上",
+   "unit_no": 8,
+   "name": "What’s this?",
+   "label": "Animals",
+   "goal": "Name some animals / Talk about animals",
+   "pages": {
+    "printed_start": 46,
+    "printed_end": 50
+   },
+   "source_pdf": "",
+   "domains": [
+    "animal"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3a-u9",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3a",
+   "grade": "三上",
+   "unit_no": 9,
+   "name": "I like apples",
+   "label": "Fruit",
+   "goal": "Name some fruit / Talk about fruit you like or don’t like",
+   "pages": {
+    "printed_start": 51,
+    "printed_end": 55
+   },
+   "source_pdf": "",
+   "domains": [
+    "fruit"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3a-u10",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3a",
+   "grade": "三上",
+   "unit_no": 10,
+   "name": "Happy birthday!",
+   "label": "Birthdays",
+   "goal": "Say “Happy birthday” / Understand the culture of birthdays / Show thanks when taking gifts",
+   "pages": {
+    "printed_start": 56,
+    "printed_end": 60
+   },
+   "source_pdf": "",
+   "domains": [
+    "festival",
+    "calendar"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3b-u1",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3b",
+   "grade": "三下",
+   "unit_no": 1,
+   "name": "How are you?",
+   "label": "Greetings",
+   "goal": "Greet people / Ask who someone is / Return something to the owner",
+   "pages": {
+    "printed_start": 1,
+    "printed_end": 5
+   },
+   "source_pdf": "",
+   "domains": [
+    "greeting"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3b-u2",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3b",
+   "grade": "三下",
+   "unit_no": 2,
+   "name": "What time is it?",
+   "label": "Time",
+   "goal": "Ask what time it is / Tell the time / Make a timetable",
+   "pages": {
+    "printed_start": 6,
+    "printed_end": 10
+   },
+   "source_pdf": "",
+   "domains": [
+    "routine"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3b-u3",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3b",
+   "grade": "三下",
+   "unit_no": 3,
+   "name": "What’s the weather like?",
+   "label": "Weather",
+   "goal": "Talk about the weather / Tell someone what weather you like or don’t like",
+   "pages": {
+    "printed_start": 11,
+    "printed_end": 15
+   },
+   "source_pdf": "",
+   "domains": [
+    "weather"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3b-u4",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3b",
+   "grade": "三下",
+   "unit_no": 4,
+   "name": "Do you like the dress?",
+   "label": "Clothes",
+   "goal": "Name some clothes / Talk about clothes",
+   "pages": {
+    "printed_start": 21,
+    "printed_end": 25
+   },
+   "source_pdf": "",
+   "domains": [
+    "clothes"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3b-u5",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3b",
+   "grade": "三下",
+   "unit_no": 5,
+   "name": "How many kites are there?",
+   "label": "Numbers",
+   "goal": "Count from 13 to 20 / Ask the number of things",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 30
+   },
+   "source_pdf": "",
+   "domains": [
+    "number"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3b-u6",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3b",
+   "grade": "三下",
+   "unit_no": 6,
+   "name": "There is an egg here",
+   "label": "Food",
+   "goal": "Name some fruit and vegetables / Talk about fruit and vegetables",
+   "pages": {
+    "printed_start": 31,
+    "printed_end": 35
+   },
+   "source_pdf": "",
+   "domains": [
+    "food"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3b-u7",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3b",
+   "grade": "三下",
+   "unit_no": 7,
+   "name": "Wash your hands",
+   "label": "Self-care",
+   "goal": "Name some body parts / Talk about good habits / Tell people to do something",
+   "pages": {
+    "printed_start": 41,
+    "printed_end": 45
+   },
+   "source_pdf": "",
+   "domains": [
+    "routine",
+    "health"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3b-u8",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3b",
+   "grade": "三下",
+   "unit_no": 8,
+   "name": "Children’s Day",
+   "label": "Festivals",
+   "goal": "Talk about Children’s Day / Make a plan for Children’s Day",
+   "pages": {
+    "printed_start": 46,
+    "printed_end": 50
+   },
+   "source_pdf": "",
+   "domains": [
+    "festival"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3b-u9",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3b",
+   "grade": "三下",
+   "unit_no": 9,
+   "name": "I go there by bus",
+   "label": "Transport",
+   "goal": "Name some transport / Talk about where you go and how",
+   "pages": {
+    "printed_start": 51,
+    "printed_end": 55
+   },
+   "source_pdf": "",
+   "domains": [
+    "transport"
+   ]
+  },
+  {
+   "id": "en:unit:en-g3b-u10",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g3b",
+   "grade": "三下",
+   "unit_no": 10,
+   "name": "Is she a driver?",
+   "label": "Jobs",
+   "goal": "Name some jobs / Talk about jobs",
+   "pages": {
+    "printed_start": 56,
+    "printed_end": 60
+   },
+   "source_pdf": "",
+   "domains": [
+    "job"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4a-u1",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4a",
+   "grade": "四上",
+   "unit_no": 1,
+   "name": "This is our school",
+   "label": "School",
+   "goal": "Name school parts / Introduce your school",
+   "pages": {
+    "printed_start": 1,
+    "printed_end": 5
+   },
+   "source_pdf": "",
+   "domains": [
+    "school"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4a-u2",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4a",
+   "grade": "四上",
+   "unit_no": 2,
+   "name": "What time do you get up?",
+   "label": "Daily life",
+   "goal": "Ask someone’s daily routine / Talk about your daily routine",
+   "pages": {
+    "printed_start": 6,
+    "printed_end": 10
+   },
+   "source_pdf": "",
+   "domains": [
+    "routine"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4a-u3",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4a",
+   "grade": "四上",
+   "unit_no": 3,
+   "name": "I like dumplings",
+   "label": "Food",
+   "goal": "Name some food / Talk about food you like / Have a healthy diet",
+   "pages": {
+    "printed_start": 11,
+    "printed_end": 15
+   },
+   "source_pdf": "",
+   "domains": [
+    "food"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4a-u4",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4a",
+   "grade": "四上",
+   "unit_no": 4,
+   "name": "Look at the elephant",
+   "label": "Animals",
+   "goal": "Describe and recognize animals / Talk about animals you like / Make cards for animals",
+   "pages": {
+    "printed_start": 21,
+    "printed_end": 25
+   },
+   "source_pdf": "",
+   "domains": [
+    "animal"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4a-u5",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4a",
+   "grade": "四上",
+   "unit_no": 5,
+   "name": "Can you play basketball?",
+   "label": "Sports",
+   "goal": "Ask someone’s sports ability / Talk about sports you can do",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 30
+   },
+   "source_pdf": "",
+   "domains": [
+    "sport"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4a-u6",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4a",
+   "grade": "四上",
+   "unit_no": 6,
+   "name": "What are those?",
+   "label": "Nature",
+   "goal": "Ask about things in nature / Describe things in nature / Make a book",
+   "pages": {
+    "printed_start": 31,
+    "printed_end": 35
+   },
+   "source_pdf": "",
+   "domains": [
+    "nature"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4a-u7",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4a",
+   "grade": "四上",
+   "unit_no": 7,
+   "name": "Whose watch is this?",
+   "label": "Peer interaction",
+   "goal": "Ask about the ownership of something / Help to find the owner",
+   "pages": {
+    "printed_start": 41,
+    "printed_end": 45
+   },
+   "source_pdf": "",
+   "domains": [
+    "friend"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4a-u8",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4a",
+   "grade": "四上",
+   "unit_no": 8,
+   "name": "Don’t talk in the library",
+   "label": "Rules",
+   "goal": "Talk about your school rules / Make some school rules / Tell someone to follow school rules",
+   "pages": {
+    "printed_start": 46,
+    "printed_end": 50
+   },
+   "source_pdf": "",
+   "domains": [
+    "rules"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4a-u9",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4a",
+   "grade": "四上",
+   "unit_no": 9,
+   "name": "Welcome to my home!",
+   "label": "Home",
+   "goal": "Name rooms in a home / Introduce your home",
+   "pages": {
+    "printed_start": 51,
+    "printed_end": 55
+   },
+   "source_pdf": "",
+   "domains": [
+    "house"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4a-u10",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4a",
+   "grade": "四上",
+   "unit_no": 10,
+   "name": "What’s her job?",
+   "label": "Jobs",
+   "goal": "Ask someone’s job / Talk about jobs / Tell someone your dream job",
+   "pages": {
+    "printed_start": 56,
+    "printed_end": 60
+   },
+   "source_pdf": "",
+   "domains": [
+    "job"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4b-u1",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4b",
+   "grade": "四下",
+   "unit_no": 1,
+   "name": "It’s on your head",
+   "label": "Positions",
+   "goal": "Ask about the position of something / Describe things’ positions / Put your things in order",
+   "pages": {
+    "printed_start": 1,
+    "printed_end": 5
+   },
+   "source_pdf": "",
+   "domains": [
+    "direction"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4b-u2",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4b",
+   "grade": "四下",
+   "unit_no": 2,
+   "name": "What classes do you have this morning?",
+   "label": "School subjects",
+   "goal": "Name school subjects / Talk about classes you have / Join a club you like",
+   "pages": {
+    "printed_start": 6,
+    "printed_end": 10
+   },
+   "source_pdf": "",
+   "domains": [
+    "subject"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4b-u3",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4b",
+   "grade": "四下",
+   "unit_no": 3,
+   "name": "Today is Wednesday",
+   "label": "Plans",
+   "goal": "Ask about days of the week / Talk about your weekly plan",
+   "pages": {
+    "printed_start": 11,
+    "printed_end": 15
+   },
+   "source_pdf": "",
+   "domains": [
+    "travel",
+    "plan"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4b-u4",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4b",
+   "grade": "四下",
+   "unit_no": 4,
+   "name": "Class One gets 54 points",
+   "label": "Helping each other",
+   "goal": "Count from 1 to 100 / Add numbers / Talk about numbers in life",
+   "pages": {
+    "printed_start": 21,
+    "printed_end": 25
+   },
+   "source_pdf": "",
+   "domains": [
+    "friend",
+    "help"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4b-u5",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4b",
+   "grade": "四下",
+   "unit_no": 5,
+   "name": "She helps students",
+   "label": "Jobs",
+   "goal": "Name common activities / Talk about people’s activities and duties",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 30
+   },
+   "source_pdf": "",
+   "domains": [
+    "job"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4b-u6",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4b",
+   "grade": "四下",
+   "unit_no": 6,
+   "name": "What’s your favourite season?",
+   "label": "Seasons",
+   "goal": "Name four seasons / Talk about seasons / Describe your favourite season",
+   "pages": {
+    "printed_start": 31,
+    "printed_end": 35
+   },
+   "source_pdf": "",
+   "domains": [
+    "weather"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4b-u7",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4b",
+   "grade": "四下",
+   "unit_no": 7,
+   "name": "What can you see?",
+   "label": "Places",
+   "goal": "Name things in the place where you live / Describe what you can see",
+   "pages": {
+    "printed_start": 41,
+    "printed_end": 45
+   },
+   "source_pdf": "",
+   "domains": [
+    "place"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4b-u8",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4b",
+   "grade": "四下",
+   "unit_no": 8,
+   "name": "He is cleaning the window",
+   "label": "Helping each other",
+   "goal": "Talk about what someone is doing / Describe how people work together / Be a volunteer and clean up some public places drinking water.",
+   "pages": {
+    "printed_start": 46,
+    "printed_end": 50
+   },
+   "source_pdf": "",
+   "domains": [
+    "friend",
+    "help"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4b-u9",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4b",
+   "grade": "四下",
+   "unit_no": 9,
+   "name": "The Dragon Boat Festival",
+   "label": "Festivals",
+   "goal": "Name activities of the Dragon Boat Festival / Talk about traditions of the Dragon Boat / Make zongzi",
+   "pages": {
+    "printed_start": 51,
+    "printed_end": 55
+   },
+   "source_pdf": "",
+   "domains": [
+    "festival"
+   ]
+  },
+  {
+   "id": "en:unit:en-g4b-u10",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g4b",
+   "grade": "四下",
+   "unit_no": 10,
+   "name": "What does that sign mean?",
+   "label": "Rules",
+   "goal": "Ask about the meaning of a sign / Talk about signs you see in daily life / Tell someone to follow a sign",
+   "pages": {
+    "printed_start": 56,
+    "printed_end": 60
+   },
+   "source_pdf": "",
+   "domains": [
+    "rules"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5a-u1",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5a",
+   "grade": "五上",
+   "unit_no": 1,
+   "name": "What does she look like?",
+   "label": "Describing people",
+   "goal": "Talk about what someone looks like / Describe people around you / Introduce your teachers",
+   "pages": {
+    "printed_start": 1,
+    "printed_end": 5
+   },
+   "source_pdf": "",
+   "domains": [
+    "body"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5a-u2",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5a",
+   "grade": "五上",
+   "unit_no": 2,
+   "name": "I’d like a sandwich",
+   "label": "Healthy diet",
+   "goal": "Talk about what food and drinks you’d like / Order food and drinks / Plan a healthy diet",
+   "pages": {
+    "printed_start": 6,
+    "printed_end": 10
+   },
+   "source_pdf": "",
+   "domains": [
+    "food",
+    "health"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5a-u3",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5a",
+   "grade": "五上",
+   "unit_no": 3,
+   "name": "I can email my friends with the computer",
+   "label": "Modern world",
+   "goal": "Talk about the uses of a computer / Talk about the pros and cons of e-products / Use computers properly",
+   "pages": {
+    "printed_start": 11,
+    "printed_end": 15
+   },
+   "source_pdf": "",
+   "domains": [
+    "research"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5a-u4",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5a",
+   "grade": "五上",
+   "unit_no": 4,
+   "name": "Can I use your pencil, please?",
+   "label": "Helping each other",
+   "goal": "Borrow things from others / Ask for help in a polite way",
+   "pages": {
+    "printed_start": 21,
+    "printed_end": 25
+   },
+   "source_pdf": "",
+   "domains": [
+    "friend",
+    "help"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5a-u5",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5a",
+   "grade": "五上",
+   "unit_no": 5,
+   "name": "May I have a pet?",
+   "label": "Pets",
+   "goal": "Talk about pets / Introduce animals and their features / Make a request for a pet",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 30
+   },
+   "source_pdf": "",
+   "domains": [
+    "animal"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5a-u6",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5a",
+   "grade": "五上",
+   "unit_no": 6,
+   "name": "Which one do you want?",
+   "label": "Shopping",
+   "goal": "Talk about what you want to buy / Make the right choices while shopping / Reuse something",
+   "pages": {
+    "printed_start": 31,
+    "printed_end": 35
+   },
+   "source_pdf": "",
+   "domains": [
+    "shopping"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5a-u7",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5a",
+   "grade": "五上",
+   "unit_no": 7,
+   "name": "What chores do you do at home?",
+   "label": "Chores",
+   "goal": "Name daily chores / Talk about what chores you do at home / Share skills of doing chores",
+   "pages": {
+    "printed_start": 41,
+    "printed_end": 45
+   },
+   "source_pdf": "",
+   "domains": [
+    "house"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5a-u8",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5a",
+   "grade": "五上",
+   "unit_no": 8,
+   "name": "What’s your hobby?",
+   "label": "Hobbies",
+   "goal": "Talk about your hobbies / Share stories about hobbies",
+   "pages": {
+    "printed_start": 46,
+    "printed_end": 50
+   },
+   "source_pdf": "",
+   "domains": [
+    "sport"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5a-u9",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5a",
+   "grade": "五上",
+   "unit_no": 9,
+   "name": "I’m sorry",
+   "label": "Feelings",
+   "goal": "Say how you feel / Share stories about feelings / Deal with bad feelings",
+   "pages": {
+    "printed_start": 51,
+    "printed_end": 55
+   },
+   "source_pdf": "",
+   "domains": [
+    "feeling"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5a-u10",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5a",
+   "grade": "五上",
+   "unit_no": 10,
+   "name": "The Spring Festival",
+   "label": "Festivals",
+   "goal": "Talk about the Spring Festival / Introduce what you do during the Spring / Wish people a happy New Year",
+   "pages": {
+    "printed_start": 56,
+    "printed_end": 60
+   },
+   "source_pdf": "",
+   "domains": [
+    "festival"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u1",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 1,
+   "name": "We’re going to read stories",
+   "label": "Plans",
+   "goal": "",
+   "pages": {
+    "printed_start": 1,
+    "printed_end": 4
+   },
+   "source_pdf": "",
+   "domains": [
+    "travel",
+    "plan"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u2",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 2,
+   "name": "We’re going to do some research",
+   "label": "Doing research",
+   "goal": "",
+   "pages": {
+    "printed_start": 5,
+    "printed_end": 8
+   },
+   "source_pdf": "",
+   "domains": [
+    "research"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u3",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 3,
+   "name": "Let’s make a kite",
+   "label": "Making things",
+   "goal": "",
+   "pages": {
+    "printed_start": 9,
+    "printed_end": 12
+   },
+   "source_pdf": "",
+   "domains": [
+    "research",
+    "plan"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u4",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 4,
+   "name": "Don’t talk here",
+   "label": "Rules",
+   "goal": "",
+   "pages": {
+    "printed_start": 17,
+    "printed_end": 20
+   },
+   "source_pdf": "",
+   "domains": [
+    "rules"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u5",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 5,
+   "name": "When’s your birthday?",
+   "label": "Birthdays",
+   "goal": "",
+   "pages": {
+    "printed_start": 21,
+    "printed_end": 24
+   },
+   "source_pdf": "",
+   "domains": [
+    "festival",
+    "calendar"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u6",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 6,
+   "name": "I’ll make a beautiful card",
+   "label": "Cards and wishes",
+   "goal": "",
+   "pages": {
+    "printed_start": 25,
+    "printed_end": 28
+   },
+   "source_pdf": "",
+   "domains": [
+    "feeling"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u7",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 7,
+   "name": "There’s a post office near my school",
+   "label": "Places",
+   "goal": "",
+   "pages": {
+    "printed_start": 33,
+    "printed_end": 36
+   },
+   "source_pdf": "",
+   "domains": [
+    "place"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u8",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 8,
+   "name": "Can you show me the way to the Xinhua Hotel?",
+   "label": "Asking the way",
+   "goal": "",
+   "pages": {
+    "printed_start": 37,
+    "printed_end": 40
+   },
+   "source_pdf": "",
+   "domains": [
+    "direction"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u9",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 9,
+   "name": "He’s kind to children",
+   "label": "Describing people",
+   "goal": "",
+   "pages": {
+    "printed_start": 41,
+    "printed_end": 44
+   },
+   "source_pdf": "",
+   "domains": [
+    "body"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u10",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 10,
+   "name": "Where were you yesterday?",
+   "label": "Where you were",
+   "goal": "",
+   "pages": {
+    "printed_start": 49,
+    "printed_end": 52
+   },
+   "source_pdf": "",
+   "domains": [
+    "place",
+    "compare"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u11",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 11,
+   "name": "Who was first?",
+   "label": "Order and ranking",
+   "goal": "",
+   "pages": {
+    "printed_start": 53,
+    "printed_end": 56
+   },
+   "source_pdf": "",
+   "domains": [
+    "compare",
+    "rules"
+   ]
+  },
+  {
+   "id": "en:unit:en-g5b-u12",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g5b",
+   "grade": "五下",
+   "unit_no": 12,
+   "name": "Where did you go?",
+   "label": "Where you went",
+   "goal": "",
+   "pages": {
+    "printed_start": 57,
+    "printed_end": 60
+   },
+   "source_pdf": "",
+   "domains": [
+    "place",
+    "compare"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6a-u1",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6a",
+   "grade": "六上",
+   "unit_no": 1,
+   "name": "What did you do during the holidays?",
+   "label": "Places",
+   "goal": "Talk about what you did during the holidays / Introduce your hometown or cities in China",
+   "pages": {
+    "printed_start": 1,
+    "printed_end": 5
+   },
+   "source_pdf": "",
+   "domains": [
+    "place"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6a-u2",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6a",
+   "grade": "六上",
+   "unit_no": 2,
+   "name": "Beibei always gets up early",
+   "label": "Daily life",
+   "goal": "Use frequency words to talk about your daily life / Make a daily plan / Have good habits",
+   "pages": {
+    "printed_start": 6,
+    "printed_end": 10
+   },
+   "source_pdf": "",
+   "domains": [
+    "routine"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6a-u3",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6a",
+   "grade": "六上",
+   "unit_no": 3,
+   "name": "The Mid-Autumn Festival",
+   "label": "Festivals",
+   "goal": "Talk about activities of the Mid-Autumn / Tell stories about the Mid-Autumn Festival",
+   "pages": {
+    "printed_start": 11,
+    "printed_end": 15
+   },
+   "source_pdf": "",
+   "domains": [
+    "festival"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6a-u4",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6a",
+   "grade": "六上",
+   "unit_no": 4,
+   "name": "It will be sunny and cool tomorrow",
+   "label": "Natural disasters",
+   "goal": "Talk about the weather in the future / Say what you can do in good and bad weather",
+   "pages": {
+    "printed_start": 21,
+    "printed_end": 25
+   },
+   "source_pdf": "",
+   "domains": [
+    "environment"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6a-u5",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6a",
+   "grade": "六上",
+   "unit_no": 5,
+   "name": "I will bring a bottle of orange juice",
+   "label": "Healthy diet",
+   "goal": "Describe things with quantifiers / Talk about the happy and healthy life",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 30
+   },
+   "source_pdf": "",
+   "domains": [
+    "food",
+    "health"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6a-u6",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6a",
+   "grade": "六上",
+   "unit_no": 6,
+   "name": "What can I do?",
+   "label": "Caring for elderly people",
+   "goal": "Xiaoxiao says, “I can make tea or coffee for them.” / Lingling says, “Mum makes cakes for them. I can help her.” / Anne says, “I can sing a make them happy.” / Peter asks himself, “What can rooms.” / Mingming says, “I can help them on the road.” them. I can help them to learn new things.” people",
+   "pages": {
+    "printed_start": 31,
+    "printed_end": 35
+   },
+   "source_pdf": "",
+   "domains": [
+    "help"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6a-u7",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6a",
+   "grade": "六上",
+   "unit_no": 7,
+   "name": "We shouldn’t waste water",
+   "label": "The environment",
+   "goal": "Talk about what you should and shouldn’t do to protect the environment / Practise the 3R’s in your daily life",
+   "pages": {
+    "printed_start": 41,
+    "printed_end": 45
+   },
+   "source_pdf": "",
+   "domains": [
+    "environment"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6a-u8",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6a",
+   "grade": "六上",
+   "unit_no": 8,
+   "name": "This bird is bigger than the first one",
+   "label": "Comparison",
+   "goal": "Compare things and describe them / Tell some traditional stories",
+   "pages": {
+    "printed_start": 46,
+    "printed_end": 50
+   },
+   "source_pdf": "",
+   "domains": [
+    "compare"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6a-u9",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6a",
+   "grade": "六上",
+   "unit_no": 9,
+   "name": "I don’t feel well",
+   "label": "Solving problems",
+   "goal": "Describe your health condition accurately / Discuss what to do when you don’t feel well",
+   "pages": {
+    "printed_start": 51,
+    "printed_end": 55
+   },
+   "source_pdf": "",
+   "domains": [
+    "problem"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6a-u10",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6a",
+   "grade": "六上",
+   "unit_no": 10,
+   "name": "Festivals bring families together",
+   "label": "Festivals",
+   "goal": "Talk about the Spring Festival and Christmas / Discuss the traditions of different festivals",
+   "pages": {
+    "printed_start": 56,
+    "printed_end": 60
+   },
+   "source_pdf": "",
+   "domains": [
+    "festival"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6b-u1",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6b",
+   "grade": "六下",
+   "unit_no": 1,
+   "name": "A family outing",
+   "label": "Family outings",
+   "goal": "",
+   "pages": {
+    "printed_start": 1,
+    "printed_end": 4
+   },
+   "source_pdf": "",
+   "domains": [
+    "travel"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6b-u2",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6b",
+   "grade": "六下",
+   "unit_no": 2,
+   "name": "Some stories are more interesting",
+   "label": "Stories",
+   "goal": "",
+   "pages": {
+    "printed_start": 5,
+    "printed_end": 8
+   },
+   "source_pdf": "",
+   "domains": [
+    "story"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6b-u3",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6b",
+   "grade": "六下",
+   "unit_no": 3,
+   "name": "We should learn to take care of ourselves",
+   "label": "Self-care",
+   "goal": "",
+   "pages": {
+    "printed_start": 9,
+    "printed_end": 12
+   },
+   "source_pdf": "",
+   "domains": [
+    "routine",
+    "health"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6b-u4",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6b",
+   "grade": "六下",
+   "unit_no": 4,
+   "name": "Planting trees is good for us",
+   "label": "The environment",
+   "goal": "",
+   "pages": {
+    "printed_start": 17,
+    "printed_end": 20
+   },
+   "source_pdf": "",
+   "domains": [
+    "environment"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6b-u5",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6b",
+   "grade": "六下",
+   "unit_no": 5,
+   "name": "Our Earth looks like this in space",
+   "label": "The Earth and space",
+   "goal": "",
+   "pages": {
+    "printed_start": 21,
+    "printed_end": 24
+   },
+   "source_pdf": "",
+   "domains": [
+    "earth"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6b-u6",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6b",
+   "grade": "六下",
+   "unit_no": 6,
+   "name": "Anne wanted to dance",
+   "label": "Wishes",
+   "goal": "",
+   "pages": {
+    "printed_start": 25,
+    "printed_end": 28
+   },
+   "source_pdf": "",
+   "domains": [
+    "feeling"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6b-u7",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6b",
+   "grade": "六下",
+   "unit_no": 7,
+   "name": "I’m not afraid!",
+   "label": "Feelings",
+   "goal": "",
+   "pages": {
+    "printed_start": 33,
+    "printed_end": 36
+   },
+   "source_pdf": "",
+   "domains": [
+    "feeling"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6b-u8",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6b",
+   "grade": "六下",
+   "unit_no": 8,
+   "name": "International Children’s Day",
+   "label": "Festivals",
+   "goal": "",
+   "pages": {
+    "printed_start": 37,
+    "printed_end": 40
+   },
+   "source_pdf": "",
+   "domains": [
+    "festival"
+   ]
+  },
+  {
+   "id": "en:unit:en-g6b-u9",
+   "kind": "unit",
+   "edition": "湘少版",
+   "series": "湘少版",
+   "book": "en-g6b",
+   "grade": "六下",
+   "unit_no": 9,
+   "name": "Look at these beautiful places in the world",
+   "label": "Places",
+   "goal": "",
+   "pages": {
+    "printed_start": 41,
+    "printed_end": 44
+   },
+   "source_pdf": "",
+   "domains": [
+    "place"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3a-u1",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3a",
+   "grade": "三上",
+   "unit_no": 1,
+   "name": "Greetings",
+   "label": "Greetings",
+   "goal": "Greet people politely and you will make more friends.",
+   "pages": {
+    "printed_start": 2,
+    "printed_end": 13
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级上册.pdf",
+   "domains": [
+    "greeting"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3a-u2",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3a",
+   "grade": "三上",
+   "unit_no": 2,
+   "name": "School things",
+   "label": "School things",
+   "goal": "A pencil and a dream can take you anywhere.",
+   "pages": {
+    "printed_start": 14,
+    "printed_end": 25
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级上册.pdf",
+   "domains": [
+    "school"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3a-u3",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3a",
+   "grade": "三上",
+   "unit_no": 3,
+   "name": "Toys",
+   "label": "Toys",
+   "goal": "The more we share, the more we have.",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 41
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级上册.pdf",
+   "domains": [
+    "toy"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3a-u4",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3a",
+   "grade": "三上",
+   "unit_no": 4,
+   "name": "Friends",
+   "label": "Friends",
+   "goal": "A life without friends is a life without the sun.",
+   "pages": {
+    "printed_start": 42,
+    "printed_end": 53
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级上册.pdf",
+   "domains": [
+    "friend"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3a-u5",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3a",
+   "grade": "三上",
+   "unit_no": 5,
+   "name": "Drinks and fruits",
+   "label": "Drinks and fruits",
+   "goal": "An apple a day keeps the doctor away.",
+   "pages": {
+    "printed_start": 54,
+    "printed_end": 65
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级上册.pdf",
+   "domains": [
+    "food",
+    "fruit"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3a-u6",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3a",
+   "grade": "三上",
+   "unit_no": 6,
+   "name": "Food",
+   "label": "Food",
+   "goal": "Eat to live, not live to eat.",
+   "pages": {
+    "printed_start": 66,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级上册.pdf",
+   "domains": [
+    "food"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3b-u1",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3b",
+   "grade": "三下",
+   "unit_no": 1,
+   "name": "My classroom",
+   "label": "My classroom",
+   "goal": "A clean classroom makes you happy and healthy.",
+   "pages": {
+    "printed_start": 2,
+    "printed_end": 13
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级下册.pdf",
+   "domains": [
+    "school",
+    "class"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3b-u2",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3b",
+   "grade": "三下",
+   "unit_no": 2,
+   "name": "My class",
+   "label": "My class",
+   "goal": "The future of the world is in my classroom today.",
+   "pages": {
+    "printed_start": 14,
+    "printed_end": 25
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级下册.pdf",
+   "domains": [
+    "class",
+    "friend"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3b-u3",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3b",
+   "grade": "三下",
+   "unit_no": 3,
+   "name": "My family",
+   "label": "My family",
+   "goal": "FAMILY: Father And Mother, I Love You!",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 41
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级下册.pdf",
+   "domains": [
+    "family"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3b-u4",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3b",
+   "grade": "三下",
+   "unit_no": 4,
+   "name": "Clothes",
+   "label": "Clothes",
+   "goal": "Keep your clothes clean.",
+   "pages": {
+    "printed_start": 42,
+    "printed_end": 53
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级下册.pdf",
+   "domains": [
+    "clothes"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3b-u5",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3b",
+   "grade": "三下",
+   "unit_no": 5,
+   "name": "Animals",
+   "label": "Animals",
+   "goal": "Live in harmony with animals and make the world more beautiful.",
+   "pages": {
+    "printed_start": 54,
+    "printed_end": 65
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级下册.pdf",
+   "domains": [
+    "animal"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g3b-u6",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g3b",
+   "grade": "三下",
+   "unit_no": 6,
+   "name": "Colours",
+   "label": "Colours",
+   "goal": "Colours are the smiles of nature.",
+   "pages": {
+    "printed_start": 66,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_三年级下册.pdf",
+   "domains": [
+    "colour"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4a-u1",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4a",
+   "grade": "四上",
+   "unit_no": 1,
+   "name": "Sports",
+   "label": "Sports",
+   "goal": "Sports make us happy and healthy.",
+   "pages": {
+    "printed_start": 2,
+    "printed_end": 13
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级上册.pdf",
+   "domains": [
+    "sport"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4a-u2",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4a",
+   "grade": "四上",
+   "unit_no": 2,
+   "name": "Hobbies",
+   "label": "Hobbies",
+   "goal": "Good hobbies make life colourful.",
+   "pages": {
+    "printed_start": 14,
+    "printed_end": 25
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级上册.pdf",
+   "domains": [
+    "sport"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4a-u3",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4a",
+   "grade": "四上",
+   "unit_no": 3,
+   "name": "Weather",
+   "label": "Weather",
+   "goal": "Prepare for the storm and enjoy the rainbow.",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 41
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级上册.pdf",
+   "domains": [
+    "weather"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4a-u4",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4a",
+   "grade": "四上",
+   "unit_no": 4,
+   "name": "Fun activities",
+   "label": "Fun activities",
+   "goal": "Rain or shine, let’s enjoy the day!",
+   "pages": {
+    "printed_start": 42,
+    "printed_end": 53
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级上册.pdf",
+   "domains": [
+    "sport"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4a-u5",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4a",
+   "grade": "四上",
+   "unit_no": 5,
+   "name": "Animals",
+   "label": "Animals",
+   "goal": "",
+   "pages": {
+    "printed_start": 54,
+    "printed_end": 65
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级上册.pdf",
+   "domains": [
+    "animal"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4a-u6",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4a",
+   "grade": "四上",
+   "unit_no": 6,
+   "name": "My day",
+   "label": "My day",
+   "goal": "Time waits for no one.",
+   "pages": {
+    "printed_start": 66,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级上册.pdf",
+   "domains": [
+    "routine"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4b-u1",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4b",
+   "grade": "四下",
+   "unit_no": 1,
+   "name": "Transport",
+   "label": "Transport",
+   "goal": "We all have a lot of childhood memories of going to school.",
+   "pages": {
+    "printed_start": 2,
+    "printed_end": 13
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级下册.pdf",
+   "domains": [
+    "transport"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4b-u2",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4b",
+   "grade": "四下",
+   "unit_no": 2,
+   "name": "School subjects",
+   "label": "School subjects",
+   "goal": "Learning different subjects is seeing the world in different ways.",
+   "pages": {
+    "printed_start": 14,
+    "printed_end": 25
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级下册.pdf",
+   "domains": [
+    "subject"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4b-u3",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4b",
+   "grade": "四下",
+   "unit_no": 3,
+   "name": "After-school activities",
+   "label": "After-school activities",
+   "goal": "Good habits make us better.",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 41
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级下册.pdf",
+   "domains": [
+    "sport",
+    "plan"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4b-u4",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4b",
+   "grade": "四下",
+   "unit_no": 4,
+   "name": "Weekend activities",
+   "label": "Weekend activities",
+   "goal": "A weekend well spent will bring a week of content.",
+   "pages": {
+    "printed_start": 42,
+    "printed_end": 53
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级下册.pdf",
+   "domains": [
+    "sport"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4b-u5",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4b",
+   "grade": "四下",
+   "unit_no": 5,
+   "name": "Special days",
+   "label": "Special days",
+   "goal": "The world is your playground when you are on a special day.",
+   "pages": {
+    "printed_start": 54,
+    "printed_end": 65
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级下册.pdf",
+   "domains": [
+    "calendar",
+    "festival"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g4b-u6",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g4b",
+   "grade": "四下",
+   "unit_no": 6,
+   "name": "Asking for directions",
+   "label": "Asking for directions",
+   "goal": "",
+   "pages": {
+    "printed_start": 66,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_四年级下册.pdf",
+   "domains": [
+    "direction"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5a-u1",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g5a",
+   "grade": "五上",
+   "unit_no": 1,
+   "name": "Around the world",
+   "label": "Around the world",
+   "goal": "The world is yours to explore.",
+   "pages": {
+    "printed_start": 2,
+    "printed_end": 13
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级上册.pdf",
+   "domains": [
+    "place"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5a-u2",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g5a",
+   "grade": "五上",
+   "unit_no": 2,
+   "name": "Jobs",
+   "label": "Jobs",
+   "goal": "Hard work pays off.",
+   "pages": {
+    "printed_start": 14,
+    "printed_end": 25
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级上册.pdf",
+   "domains": [
+    "job"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5a-u3",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g5a",
+   "grade": "五上",
+   "unit_no": 3,
+   "name": "Workplaces",
+   "label": "Workplaces",
+   "goal": "A good harvest comes from hard work.",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 41
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级上册.pdf",
+   "domains": [
+    "job"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5a-u4",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g5a",
+   "grade": "五上",
+   "unit_no": 4,
+   "name": "Putting things in order",
+   "label": "Putting things in order",
+   "goal": "A tidy desk, a tidy mind.",
+   "pages": {
+    "printed_start": 42,
+    "printed_end": 53
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级上册.pdf",
+   "domains": [
+    "house",
+    "rules"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5a-u5",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g5a",
+   "grade": "五上",
+   "unit_no": 5,
+   "name": "A tidy house",
+   "label": "A tidy house",
+   "goal": "A tidy space, a happy place.",
+   "pages": {
+    "printed_start": 54,
+    "printed_end": 65
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级上册.pdf",
+   "domains": [
+    "house"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5a-u6",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g5a",
+   "grade": "五上",
+   "unit_no": 6,
+   "name": "Be yourself",
+   "label": "Be yourself",
+   "goal": "",
+   "pages": {
+    "printed_start": 66,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级上册.pdf",
+   "domains": [
+    "feeling",
+    "self_intro"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5b-u1",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社PEP",
+   "book": "en-rm-g5b",
+   "grade": "五下",
+   "unit_no": 1,
+   "name": "My day",
+   "label": "My day",
+   "goal": "",
+   "pages": {
+    "printed_start": null,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级下册.pdf",
+   "domains": [
+    "routine"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5b-u2",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社PEP",
+   "book": "en-rm-g5b",
+   "grade": "五下",
+   "unit_no": 2,
+   "name": "My favourite season",
+   "label": "My favourite season",
+   "goal": "",
+   "pages": {
+    "printed_start": null,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级下册.pdf",
+   "domains": [
+    "weather"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5b-u3",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社PEP",
+   "book": "en-rm-g5b",
+   "grade": "五下",
+   "unit_no": 3,
+   "name": "My school calendar",
+   "label": "My school calendar",
+   "goal": "",
+   "pages": {
+    "printed_start": null,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级下册.pdf",
+   "domains": [
+    "calendar"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5b-u4",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社PEP",
+   "book": "en-rm-g5b",
+   "grade": "五下",
+   "unit_no": 4,
+   "name": "When is the art show?",
+   "label": "When is the art show?",
+   "goal": "",
+   "pages": {
+    "printed_start": null,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级下册.pdf",
+   "domains": [
+    "calendar",
+    "compare"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5b-u5",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社PEP",
+   "book": "en-rm-g5b",
+   "grade": "五下",
+   "unit_no": 5,
+   "name": "Whose dog is it?",
+   "label": "Whose dog is it?",
+   "goal": "",
+   "pages": {
+    "printed_start": null,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级下册.pdf",
+   "domains": [
+    "animal"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g5b-u6",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社PEP",
+   "book": "en-rm-g5b",
+   "grade": "五下",
+   "unit_no": 6,
+   "name": "Work quietly!",
+   "label": "Work quietly!",
+   "goal": "",
+   "pages": {
+    "printed_start": null,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_五年级下册.pdf",
+   "domains": [
+    "rules",
+    "class"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g6a-u1",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g6a",
+   "grade": "六上",
+   "unit_no": 1,
+   "name": "Travelling",
+   "label": "Travelling",
+   "goal": "Do not read only one page.",
+   "pages": {
+    "printed_start": 2,
+    "printed_end": 13
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_六年级上册.pdf",
+   "domains": [
+    "travel",
+    "place"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g6a-u2",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g6a",
+   "grade": "六上",
+   "unit_no": 2,
+   "name": "My feelings",
+   "label": "My feelings",
+   "goal": "Ask for help when you feel bad.",
+   "pages": {
+    "printed_start": 14,
+    "printed_end": 25
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_六年级上册.pdf",
+   "domains": [
+    "feeling"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g6a-u3",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g6a",
+   "grade": "六上",
+   "unit_no": 3,
+   "name": "Planting and growing",
+   "label": "Planting and growing",
+   "goal": "You reap what you sow.",
+   "pages": {
+    "printed_start": 26,
+    "printed_end": 41
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_六年级上册.pdf",
+   "domains": [
+    "nature"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g6a-u4",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g6a",
+   "grade": "六上",
+   "unit_no": 4,
+   "name": "Seasons",
+   "label": "Seasons",
+   "goal": "Each season has its own beauty.",
+   "pages": {
+    "printed_start": 42,
+    "printed_end": 53
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_六年级上册.pdf",
+   "domains": [
+    "weather"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g6a-u5",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g6a",
+   "grade": "六上",
+   "unit_no": 5,
+   "name": "Celebration days",
+   "label": "Celebration days",
+   "goal": "Don’t count the days; make the days count.",
+   "pages": {
+    "printed_start": 54,
+    "printed_end": 65
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_六年级上册.pdf",
+   "domains": [
+    "festival"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g6a-u6",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社精通",
+   "book": "en-rm-g6a",
+   "grade": "六上",
+   "unit_no": 6,
+   "name": "Heroes",
+   "label": "Heroes",
+   "goal": "Heroes are made, not born.",
+   "pages": {
+    "printed_start": 66,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_六年级上册.pdf",
+   "domains": [
+    "hero"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g6b-u1",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社PEP",
+   "book": "en-rm-g6b",
+   "grade": "六下",
+   "unit_no": 1,
+   "name": "How tall are you?",
+   "label": "How tall are you?",
+   "goal": "",
+   "pages": {
+    "printed_start": null,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_六年级下册.pdf",
+   "domains": [
+    "body",
+    "compare"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g6b-u2",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社PEP",
+   "book": "en-rm-g6b",
+   "grade": "六下",
+   "unit_no": 2,
+   "name": "Last weekend",
+   "label": "Last weekend",
+   "goal": "",
+   "pages": {
+    "printed_start": null,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_六年级下册.pdf",
+   "domains": [
+    "travel",
+    "compare"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g6b-u3",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社PEP",
+   "book": "en-rm-g6b",
+   "grade": "六下",
+   "unit_no": 3,
+   "name": "Where did you go?",
+   "label": "Where did you go?",
+   "goal": "",
+   "pages": {
+    "printed_start": null,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_六年级下册.pdf",
+   "domains": [
+    "place",
+    "compare"
+   ]
+  },
+  {
+   "id": "en:unit:en-rm-g6b-u4",
+   "kind": "unit",
+   "edition": "人教社",
+   "series": "人教社PEP",
+   "book": "en-rm-g6b",
+   "grade": "六下",
+   "unit_no": 4,
+   "name": "Then and now",
+   "label": "Then and now",
+   "goal": "",
+   "pages": {
+    "printed_start": null,
+    "printed_end": null
+   },
+   "source_pdf": "raw_material/elementary-school/english/人教版_义务教育教科书·英语_六年级下册.pdf",
+   "domains": [
+    "compare",
+    "place"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "en:mem:en:unit:en-g3a-u1|greeting",
+   "kind": "member",
+   "from": "en:unit:en-g3a-u1",
+   "to": "en:dom:greeting"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3a-u2|self_intro",
+   "kind": "member",
+   "from": "en:unit:en-g3a-u2",
+   "to": "en:dom:self_intro"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3a-u3|number",
+   "kind": "member",
+   "from": "en:unit:en-g3a-u3",
+   "to": "en:dom:number"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3a-u4|family",
+   "kind": "member",
+   "from": "en:unit:en-g3a-u4",
+   "to": "en:dom:family"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3a-u5|school",
+   "kind": "member",
+   "from": "en:unit:en-g3a-u5",
+   "to": "en:dom:school"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3a-u6|body",
+   "kind": "member",
+   "from": "en:unit:en-g3a-u6",
+   "to": "en:dom:body"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3a-u7|colour",
+   "kind": "member",
+   "from": "en:unit:en-g3a-u7",
+   "to": "en:dom:colour"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3a-u8|animal",
+   "kind": "member",
+   "from": "en:unit:en-g3a-u8",
+   "to": "en:dom:animal"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3a-u9|fruit",
+   "kind": "member",
+   "from": "en:unit:en-g3a-u9",
+   "to": "en:dom:fruit"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3a-u10|festival",
+   "kind": "member",
+   "from": "en:unit:en-g3a-u10",
+   "to": "en:dom:festival"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3a-u10|calendar",
+   "kind": "member",
+   "from": "en:unit:en-g3a-u10",
+   "to": "en:dom:calendar"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3b-u1|greeting",
+   "kind": "member",
+   "from": "en:unit:en-g3b-u1",
+   "to": "en:dom:greeting"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3b-u2|routine",
+   "kind": "member",
+   "from": "en:unit:en-g3b-u2",
+   "to": "en:dom:routine"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3b-u3|weather",
+   "kind": "member",
+   "from": "en:unit:en-g3b-u3",
+   "to": "en:dom:weather"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3b-u4|clothes",
+   "kind": "member",
+   "from": "en:unit:en-g3b-u4",
+   "to": "en:dom:clothes"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3b-u5|number",
+   "kind": "member",
+   "from": "en:unit:en-g3b-u5",
+   "to": "en:dom:number"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3b-u6|food",
+   "kind": "member",
+   "from": "en:unit:en-g3b-u6",
+   "to": "en:dom:food"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3b-u7|routine",
+   "kind": "member",
+   "from": "en:unit:en-g3b-u7",
+   "to": "en:dom:routine"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3b-u7|health",
+   "kind": "member",
+   "from": "en:unit:en-g3b-u7",
+   "to": "en:dom:health"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3b-u8|festival",
+   "kind": "member",
+   "from": "en:unit:en-g3b-u8",
+   "to": "en:dom:festival"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3b-u9|transport",
+   "kind": "member",
+   "from": "en:unit:en-g3b-u9",
+   "to": "en:dom:transport"
+  },
+  {
+   "id": "en:mem:en:unit:en-g3b-u10|job",
+   "kind": "member",
+   "from": "en:unit:en-g3b-u10",
+   "to": "en:dom:job"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4a-u1|school",
+   "kind": "member",
+   "from": "en:unit:en-g4a-u1",
+   "to": "en:dom:school"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4a-u2|routine",
+   "kind": "member",
+   "from": "en:unit:en-g4a-u2",
+   "to": "en:dom:routine"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4a-u3|food",
+   "kind": "member",
+   "from": "en:unit:en-g4a-u3",
+   "to": "en:dom:food"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4a-u4|animal",
+   "kind": "member",
+   "from": "en:unit:en-g4a-u4",
+   "to": "en:dom:animal"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4a-u5|sport",
+   "kind": "member",
+   "from": "en:unit:en-g4a-u5",
+   "to": "en:dom:sport"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4a-u6|nature",
+   "kind": "member",
+   "from": "en:unit:en-g4a-u6",
+   "to": "en:dom:nature"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4a-u7|friend",
+   "kind": "member",
+   "from": "en:unit:en-g4a-u7",
+   "to": "en:dom:friend"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4a-u8|rules",
+   "kind": "member",
+   "from": "en:unit:en-g4a-u8",
+   "to": "en:dom:rules"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4a-u9|house",
+   "kind": "member",
+   "from": "en:unit:en-g4a-u9",
+   "to": "en:dom:house"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4a-u10|job",
+   "kind": "member",
+   "from": "en:unit:en-g4a-u10",
+   "to": "en:dom:job"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u1|direction",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u1",
+   "to": "en:dom:direction"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u2|subject",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u2",
+   "to": "en:dom:subject"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u3|travel",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u3",
+   "to": "en:dom:travel"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u3|plan",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u3",
+   "to": "en:dom:plan"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u4|friend",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u4",
+   "to": "en:dom:friend"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u4|help",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u4",
+   "to": "en:dom:help"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u5|job",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u5",
+   "to": "en:dom:job"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u6|weather",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u6",
+   "to": "en:dom:weather"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u7|place",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u7",
+   "to": "en:dom:place"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u8|friend",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u8",
+   "to": "en:dom:friend"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u8|help",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u8",
+   "to": "en:dom:help"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u9|festival",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u9",
+   "to": "en:dom:festival"
+  },
+  {
+   "id": "en:mem:en:unit:en-g4b-u10|rules",
+   "kind": "member",
+   "from": "en:unit:en-g4b-u10",
+   "to": "en:dom:rules"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u1|body",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u1",
+   "to": "en:dom:body"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u2|food",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u2",
+   "to": "en:dom:food"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u2|health",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u2",
+   "to": "en:dom:health"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u3|research",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u3",
+   "to": "en:dom:research"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u4|friend",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u4",
+   "to": "en:dom:friend"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u4|help",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u4",
+   "to": "en:dom:help"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u5|animal",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u5",
+   "to": "en:dom:animal"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u6|shopping",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u6",
+   "to": "en:dom:shopping"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u7|house",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u7",
+   "to": "en:dom:house"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u8|sport",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u8",
+   "to": "en:dom:sport"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u9|feeling",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u9",
+   "to": "en:dom:feeling"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5a-u10|festival",
+   "kind": "member",
+   "from": "en:unit:en-g5a-u10",
+   "to": "en:dom:festival"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u1|travel",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u1",
+   "to": "en:dom:travel"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u1|plan",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u1",
+   "to": "en:dom:plan"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u2|research",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u2",
+   "to": "en:dom:research"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u3|research",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u3",
+   "to": "en:dom:research"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u3|plan",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u3",
+   "to": "en:dom:plan"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u4|rules",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u4",
+   "to": "en:dom:rules"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u5|festival",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u5",
+   "to": "en:dom:festival"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u5|calendar",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u5",
+   "to": "en:dom:calendar"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u6|feeling",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u6",
+   "to": "en:dom:feeling"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u7|place",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u7",
+   "to": "en:dom:place"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u8|direction",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u8",
+   "to": "en:dom:direction"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u9|body",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u9",
+   "to": "en:dom:body"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u10|place",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u10",
+   "to": "en:dom:place"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u10|compare",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u10",
+   "to": "en:dom:compare"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u11|compare",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u11",
+   "to": "en:dom:compare"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u11|rules",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u11",
+   "to": "en:dom:rules"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u12|place",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u12",
+   "to": "en:dom:place"
+  },
+  {
+   "id": "en:mem:en:unit:en-g5b-u12|compare",
+   "kind": "member",
+   "from": "en:unit:en-g5b-u12",
+   "to": "en:dom:compare"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6a-u1|place",
+   "kind": "member",
+   "from": "en:unit:en-g6a-u1",
+   "to": "en:dom:place"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6a-u2|routine",
+   "kind": "member",
+   "from": "en:unit:en-g6a-u2",
+   "to": "en:dom:routine"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6a-u3|festival",
+   "kind": "member",
+   "from": "en:unit:en-g6a-u3",
+   "to": "en:dom:festival"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6a-u4|environment",
+   "kind": "member",
+   "from": "en:unit:en-g6a-u4",
+   "to": "en:dom:environment"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6a-u5|food",
+   "kind": "member",
+   "from": "en:unit:en-g6a-u5",
+   "to": "en:dom:food"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6a-u5|health",
+   "kind": "member",
+   "from": "en:unit:en-g6a-u5",
+   "to": "en:dom:health"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6a-u6|help",
+   "kind": "member",
+   "from": "en:unit:en-g6a-u6",
+   "to": "en:dom:help"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6a-u7|environment",
+   "kind": "member",
+   "from": "en:unit:en-g6a-u7",
+   "to": "en:dom:environment"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6a-u8|compare",
+   "kind": "member",
+   "from": "en:unit:en-g6a-u8",
+   "to": "en:dom:compare"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6a-u9|problem",
+   "kind": "member",
+   "from": "en:unit:en-g6a-u9",
+   "to": "en:dom:problem"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6a-u10|festival",
+   "kind": "member",
+   "from": "en:unit:en-g6a-u10",
+   "to": "en:dom:festival"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6b-u1|travel",
+   "kind": "member",
+   "from": "en:unit:en-g6b-u1",
+   "to": "en:dom:travel"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6b-u2|story",
+   "kind": "member",
+   "from": "en:unit:en-g6b-u2",
+   "to": "en:dom:story"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6b-u3|routine",
+   "kind": "member",
+   "from": "en:unit:en-g6b-u3",
+   "to": "en:dom:routine"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6b-u3|health",
+   "kind": "member",
+   "from": "en:unit:en-g6b-u3",
+   "to": "en:dom:health"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6b-u4|environment",
+   "kind": "member",
+   "from": "en:unit:en-g6b-u4",
+   "to": "en:dom:environment"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6b-u5|earth",
+   "kind": "member",
+   "from": "en:unit:en-g6b-u5",
+   "to": "en:dom:earth"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6b-u6|feeling",
+   "kind": "member",
+   "from": "en:unit:en-g6b-u6",
+   "to": "en:dom:feeling"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6b-u7|feeling",
+   "kind": "member",
+   "from": "en:unit:en-g6b-u7",
+   "to": "en:dom:feeling"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6b-u8|festival",
+   "kind": "member",
+   "from": "en:unit:en-g6b-u8",
+   "to": "en:dom:festival"
+  },
+  {
+   "id": "en:mem:en:unit:en-g6b-u9|place",
+   "kind": "member",
+   "from": "en:unit:en-g6b-u9",
+   "to": "en:dom:place"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3a-u1|greeting",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3a-u1",
+   "to": "en:dom:greeting"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3a-u2|school",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3a-u2",
+   "to": "en:dom:school"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3a-u3|toy",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3a-u3",
+   "to": "en:dom:toy"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3a-u4|friend",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3a-u4",
+   "to": "en:dom:friend"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3a-u5|food",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3a-u5",
+   "to": "en:dom:food"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3a-u5|fruit",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3a-u5",
+   "to": "en:dom:fruit"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3a-u6|food",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3a-u6",
+   "to": "en:dom:food"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3b-u1|school",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3b-u1",
+   "to": "en:dom:school"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3b-u1|class",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3b-u1",
+   "to": "en:dom:class"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3b-u2|class",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3b-u2",
+   "to": "en:dom:class"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3b-u2|friend",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3b-u2",
+   "to": "en:dom:friend"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3b-u3|family",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3b-u3",
+   "to": "en:dom:family"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3b-u4|clothes",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3b-u4",
+   "to": "en:dom:clothes"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3b-u5|animal",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3b-u5",
+   "to": "en:dom:animal"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g3b-u6|colour",
+   "kind": "member",
+   "from": "en:unit:en-rm-g3b-u6",
+   "to": "en:dom:colour"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4a-u1|sport",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4a-u1",
+   "to": "en:dom:sport"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4a-u2|sport",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4a-u2",
+   "to": "en:dom:sport"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4a-u3|weather",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4a-u3",
+   "to": "en:dom:weather"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4a-u4|sport",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4a-u4",
+   "to": "en:dom:sport"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4a-u5|animal",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4a-u5",
+   "to": "en:dom:animal"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4a-u6|routine",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4a-u6",
+   "to": "en:dom:routine"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4b-u1|transport",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4b-u1",
+   "to": "en:dom:transport"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4b-u2|subject",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4b-u2",
+   "to": "en:dom:subject"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4b-u3|sport",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4b-u3",
+   "to": "en:dom:sport"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4b-u3|plan",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4b-u3",
+   "to": "en:dom:plan"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4b-u4|sport",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4b-u4",
+   "to": "en:dom:sport"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4b-u5|calendar",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4b-u5",
+   "to": "en:dom:calendar"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4b-u5|festival",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4b-u5",
+   "to": "en:dom:festival"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g4b-u6|direction",
+   "kind": "member",
+   "from": "en:unit:en-rm-g4b-u6",
+   "to": "en:dom:direction"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5a-u1|place",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5a-u1",
+   "to": "en:dom:place"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5a-u2|job",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5a-u2",
+   "to": "en:dom:job"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5a-u3|job",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5a-u3",
+   "to": "en:dom:job"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5a-u4|house",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5a-u4",
+   "to": "en:dom:house"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5a-u4|rules",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5a-u4",
+   "to": "en:dom:rules"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5a-u5|house",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5a-u5",
+   "to": "en:dom:house"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5a-u6|feeling",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5a-u6",
+   "to": "en:dom:feeling"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5a-u6|self_intro",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5a-u6",
+   "to": "en:dom:self_intro"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5b-u1|routine",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5b-u1",
+   "to": "en:dom:routine"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5b-u2|weather",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5b-u2",
+   "to": "en:dom:weather"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5b-u3|calendar",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5b-u3",
+   "to": "en:dom:calendar"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5b-u4|calendar",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5b-u4",
+   "to": "en:dom:calendar"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5b-u4|compare",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5b-u4",
+   "to": "en:dom:compare"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5b-u5|animal",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5b-u5",
+   "to": "en:dom:animal"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5b-u6|rules",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5b-u6",
+   "to": "en:dom:rules"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g5b-u6|class",
+   "kind": "member",
+   "from": "en:unit:en-rm-g5b-u6",
+   "to": "en:dom:class"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6a-u1|travel",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6a-u1",
+   "to": "en:dom:travel"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6a-u1|place",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6a-u1",
+   "to": "en:dom:place"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6a-u2|feeling",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6a-u2",
+   "to": "en:dom:feeling"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6a-u3|nature",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6a-u3",
+   "to": "en:dom:nature"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6a-u4|weather",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6a-u4",
+   "to": "en:dom:weather"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6a-u5|festival",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6a-u5",
+   "to": "en:dom:festival"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6a-u6|hero",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6a-u6",
+   "to": "en:dom:hero"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6b-u1|body",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6b-u1",
+   "to": "en:dom:body"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6b-u1|compare",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6b-u1",
+   "to": "en:dom:compare"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6b-u2|travel",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6b-u2",
+   "to": "en:dom:travel"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6b-u2|compare",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6b-u2",
+   "to": "en:dom:compare"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6b-u3|place",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6b-u3",
+   "to": "en:dom:place"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6b-u3|compare",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6b-u3",
+   "to": "en:dom:compare"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6b-u4|compare",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6b-u4",
+   "to": "en:dom:compare"
+  },
+  {
+   "id": "en:mem:en:unit:en-rm-g6b-u4|place",
+   "kind": "member",
+   "from": "en:unit:en-rm-g6b-u4",
+   "to": "en:dom:place"
+  },
+  {
+   "id": "en:same:en:unit:en-g3a-u1|en:unit:en-rm-g3a-u1",
+   "kind": "same_content",
+   "from": "en:unit:en-g3a-u1",
+   "to": "en:unit:en-rm-g3a-u1",
+   "domain": "greeting",
+   "confidence": "high",
+   "basis": "同一主题标签「Greetings」"
+  },
+  {
+   "id": "en:same:en:unit:en-g3a-u5|en:unit:en-rm-g3a-u2",
+   "kind": "same_content",
+   "from": "en:unit:en-g3a-u5",
+   "to": "en:unit:en-rm-g3a-u2",
+   "domain": "school",
+   "confidence": "high",
+   "basis": "同一主题标签「School things」"
+  },
+  {
+   "id": "en:same:en:unit:en-g3a-u7|en:unit:en-rm-g3b-u6",
+   "kind": "same_content",
+   "from": "en:unit:en-g3a-u7",
+   "to": "en:unit:en-rm-g3b-u6",
+   "domain": "colour",
+   "confidence": "high",
+   "basis": "同一主题标签「Colours」"
+  },
+  {
+   "id": "en:same:en:unit:en-g3a-u8|en:unit:en-rm-g3b-u5",
+   "kind": "same_content",
+   "from": "en:unit:en-g3a-u8",
+   "to": "en:unit:en-rm-g3b-u5",
+   "domain": "animal",
+   "confidence": "high",
+   "basis": "同一主题标签「Animals」"
+  },
+  {
+   "id": "en:same:en:unit:en-g3b-u3|en:unit:en-rm-g4a-u3",
+   "kind": "same_content",
+   "from": "en:unit:en-g3b-u3",
+   "to": "en:unit:en-rm-g4a-u3",
+   "domain": "weather",
+   "confidence": "high",
+   "basis": "同一主题标签「Weather」"
+  },
+  {
+   "id": "en:same:en:unit:en-g3b-u4|en:unit:en-rm-g3b-u4",
+   "kind": "same_content",
+   "from": "en:unit:en-g3b-u4",
+   "to": "en:unit:en-rm-g3b-u4",
+   "domain": "clothes",
+   "confidence": "high",
+   "basis": "同一主题标签「Clothes」"
+  },
+  {
+   "id": "en:same:en:unit:en-g3b-u6|en:unit:en-rm-g3a-u6",
+   "kind": "same_content",
+   "from": "en:unit:en-g3b-u6",
+   "to": "en:unit:en-rm-g3a-u6",
+   "domain": "food",
+   "confidence": "high",
+   "basis": "同一主题标签「Food」"
+  },
+  {
+   "id": "en:same:en:unit:en-g4a-u4|en:unit:en-rm-g4a-u5",
+   "kind": "same_content",
+   "from": "en:unit:en-g4a-u4",
+   "to": "en:unit:en-rm-g4a-u5",
+   "domain": "animal",
+   "confidence": "high",
+   "basis": "同一主题标签「Animals」"
+  },
+  {
+   "id": "en:same:en:unit:en-g4a-u5|en:unit:en-rm-g4a-u1",
+   "kind": "same_content",
+   "from": "en:unit:en-g4a-u5",
+   "to": "en:unit:en-rm-g4a-u1",
+   "domain": "sport",
+   "confidence": "high",
+   "basis": "同一主题标签「Sports」"
+  },
+  {
+   "id": "en:same:en:unit:en-g4b-u2|en:unit:en-rm-g4b-u2",
+   "kind": "same_content",
+   "from": "en:unit:en-g4b-u2",
+   "to": "en:unit:en-rm-g4b-u2",
+   "domain": "subject",
+   "confidence": "high",
+   "basis": "同一主题标签「School subjects」"
+  },
+  {
+   "id": "en:same:en:unit:en-g4b-u5|en:unit:en-rm-g5a-u2",
+   "kind": "same_content",
+   "from": "en:unit:en-g4b-u5",
+   "to": "en:unit:en-rm-g5a-u2",
+   "domain": "job",
+   "confidence": "high",
+   "basis": "同一主题标签「Jobs」"
+  },
+  {
+   "id": "en:same:en:unit:en-g6b-u7|en:unit:en-rm-g6a-u2",
+   "kind": "same_content",
+   "from": "en:unit:en-g6b-u7",
+   "to": "en:unit:en-rm-g6a-u2",
+   "domain": "feeling",
+   "confidence": "medium",
+   "basis": "词元重合 0.17（弱对齐，需人工确认）"
+  },
+  {
+   "id": "en:same:en:unit:en-g5b-u11|en:unit:en-rm-g5a-u4",
+   "kind": "same_content",
+   "from": "en:unit:en-g5b-u11",
+   "to": "en:unit:en-rm-g5a-u4",
+   "domain": "rules",
+   "confidence": "medium",
+   "basis": "词元重合 0.14（弱对齐，需人工确认）"
+  },
+  {
+   "id": "en:same:en:unit:en-g3b-u2|en:unit:en-rm-g4a-u6",
+   "kind": "same_content",
+   "from": "en:unit:en-g3b-u2",
+   "to": "en:unit:en-rm-g4a-u6",
+   "domain": "routine",
+   "confidence": "medium",
+   "basis": "词元重合 0.11（弱对齐，需人工确认）"
+  },
+  {
+   "id": "en:same:en:unit:en-g3a-u4|en:unit:en-rm-g3b-u3",
+   "kind": "same_content",
+   "from": "en:unit:en-g3a-u4",
+   "to": "en:unit:en-rm-g3b-u3",
+   "domain": "family",
+   "confidence": "medium",
+   "basis": "词元重合 0.09（弱对齐，需人工确认）"
+  },
+  {
+   "id": "en:same:en:unit:en-g6a-u1|en:unit:en-rm-g6b-u3",
+   "kind": "same_content",
+   "from": "en:unit:en-g6a-u1",
+   "to": "en:unit:en-rm-g6b-u3",
+   "domain": "place",
+   "confidence": "medium",
+   "basis": "词元重合 0.08（弱对齐，需人工确认）"
+  }
+ ]
+}
