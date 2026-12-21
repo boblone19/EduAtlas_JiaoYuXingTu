@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """生成 output/web/_legacy/map3d.html —— 三科概念的"星系星图"（人教版单盘 · 参照系）
 D-152：这个单盘已退到 `output/web/_legacy/`，**对外唯一入口是 `map3d-pair.html`**（星系群）。
-原 `output/web/map3d.html` 现在只落一张跳转壳（见 `_redirect.write_stub`）。
+原 `output/web/map3d.html` 的跳转壳已收进 `_legacy/_redirects/` 存档（D-154），原地址不再存在。
 
 D-144：星系版升为主图，V 形锥体退场（`build_map3d.py` → `map3d-cone.html`）。
 D-150：隐喻升 v2，"星桥"改名"旋臂"、"星轨"改名"递进星桥"（语义与画法见 docs/galaxy-design.md）。
@@ -27,7 +27,7 @@ D-150：隐喻升 v2，"星桥"改名"旋臂"、"星轨"改名"递进星桥"（�
   · 概念级的跨学科联动：没有，旋臂只能到"册 ↔ 能力"
 """
 import json, os, collections
-from _redirect import write_stub
+from _redirect import STUB_DIR, write_stub
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
 DER = os.path.join(ROOT, "data", "derived")
@@ -165,11 +165,13 @@ def main():
     open(out, "w", encoding="utf-8").write(
         tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False)))
 
-    # 原地址 + 更早的 map3d-galaxy.html，一律跳到星系群页
-    write_stub(os.path.join(ROOT, "output", "web", "map3d.html"), "map3d-pair.html",
-               "人教版单盘已并入教育星图（星系群 · 人教版 × Marble）")
-    write_stub(os.path.join(ROOT, "output", "web", "map3d-galaxy.html"), "map3d-pair.html",
-               "星系星图已并入教育星图（星系群 · 人教版 × Marble）")
+    # 旧地址映射表存档（D-154 起不在 output/web/ 根上，原地址已 404，壳只留档）
+    write_stub(os.path.join(ROOT, STUB_DIR, "map3d.html"), "../../map3d-pair.html",
+               "人教版单盘已并入教育星图（星系群 · 中国小学人教版 × 海外小学 Marble版）",
+               label="map3d-pair.html")
+    write_stub(os.path.join(ROOT, STUB_DIR, "map3d-galaxy.html"), "../../map3d-pair.html",
+               "星系星图已并入教育星图（星系群 · 中国小学人教版 × 海外小学 Marble版）",
+               label="map3d-pair.html")
 
     st = payload["stats"]
     print("星点 %d（恒星 %d / 行星 %d / 小行星 %d）| 单元 %d | 引力边 %d（落空 %d）| 递进星桥 %d | 旋臂 %d" % (
@@ -177,7 +179,7 @@ def main():
         st["chains"], st["bridges"]))
     print("例题 %d / 做一做 %d | 三科 %d/%d/%d | 写出 %s (%d 字节)" % (
         st["ex"], st["pr"], st["math"], st["chn"], st["en"], out, os.path.getsize(out)))
-    print("跳转壳 map3d.html / map3d-galaxy.html → map3d-pair.html")
+    print("旧地址映射表 → _legacy/_redirects/（原地址已 404，只留档）")
 
 
 if __name__ == "__main__":

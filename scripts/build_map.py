@@ -193,10 +193,10 @@ with open(OUT, "w", encoding="utf-8") as f:
     f.write(html)
 
 # D-153：map.html 改名 mathematics.html（"map" 一个词同时指数学网格图和所有地图，读不出是什么）。
-# 旧地址留一张跳转壳，别让书签和旧链接 404。
-from _redirect import write_stub
-write_stub(os.path.join(ROOT, "output", "web", "map.html"), "mathematics.html",
-           "数学概念地图已改名为 mathematics.html")
+# D-154：跳转壳不再落在 output/web/ 根上，统一收进 _legacy/_redirects/ 当"旧地址映射表"存档。
+from _redirect import STUB_DIR, write_stub
+write_stub(os.path.join(ROOT, STUB_DIR, "map.html"), "../../mathematics.html",
+           "数学概念地图已改名为 mathematics.html", label="mathematics.html")
 
 print("主图 %d 条 | 未上链 %d 条 | 主题 %d 个" % (len(points), len(offchain), len(themes)))
 print("画布 %d × %d" % (payload["W"], H))

@@ -2806,3 +2806,31 @@ linkcheck：内部链接 115 · 失效 0。
 **校验**：`python scripts/build_all.py` 22 步全过（含内部链接 119 条 0 失效、地图点链接、首页数字）。
 `build_all` 的步骤里补上了 `build_marble_galaxy.py` 与 `build_pair.py`——它们是产物，不该靠人手补跑
 （锥体仍是手动，写进了 `--list` 之外的说明）。
+
+## D-154 五张跳转壳撤出 `output/web/` 根，收进 `_legacy/_redirects/`（2026-12-21）
+
+用户要求"遗留的 4 个跳转壳迁移到 _legacy"。
+
+**不能直接放进 `_legacy/` 根上**：`_legacy/map3d.html` 和 `_legacy/map3d-marble.html` 是**真正的单盘存档页**
+（153 KB / 193 KB），同名跳转壳会把它们覆盖掉。所以 5 张壳统一收进 `_legacy/_redirects/`，
+保留原文件名，指向站内页面写 `../../xxx.html`（壳自己在下两层）。
+
+清单（4 张是用户点到的，第 5 张 `map3d-cone.html` 一起收）：
+`map.html` · `map3d.html` · `map3d-marble.html` · `map3d-galaxy.html` · `map3d-cone.html`
+
+**代价说清楚**：壳不在根上以后，**这些旧地址就是 404**，不再"接住旧书签"。
+换来的是 `output/web/` 根上只剩 10 个真页面（`index` / `mathematics` / `chnmap` / `enmap` /
+`map3d-pair` / `marble` / `marble-cover` / `process` / `search` / `today`），一眼能看清这个站有什么。
+如果以后想恢复兜底，把 `STUB_DIR` 改回 `output/web` 并在 `write_stub` 的 url 去掉 `../` 即可，
+四个脚本的调用点都在 `write_stub(...)` 一行里。
+
+**改动**
+- `_redirect.py`：新增 `STUB_DIR` 常量（`output/web/_legacy/_redirects`）+ `label` 参数
+  （链接文案不再显示带 `../` 的路径）。
+- `build_map.py` / `build_galaxy.py` / `build_marble_galaxy.py` / `build_map3d.py` 四处调用点改路径与 url。
+- 根上的 5 个旧壳 `git rm` 掉（不是覆盖）。
+- 文档：`README.md`（两处）、`docs/galaxy-design.md` 产物表、`output/web/_legacy/README.md` 同步。
+
+**校验**：`build_all.py` 22 步全过，内部链接 120 条 0 失效（壳里的 `../../` 也算进去了）。
+实测：根上 `map.html` / `map3d.html` / `map3d-marble.html` / `map3d-galaxy.html` / `map3d-cone.html` 全 404；
+`_legacy/_redirects/map.html` → `mathematics.html`、`_redirects/map3d.html` → `map3d-pair.html` 跳转正常。

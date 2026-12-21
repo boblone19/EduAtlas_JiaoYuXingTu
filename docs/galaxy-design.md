@@ -16,7 +16,7 @@
 | `output/web/map3d-pair.html` | **唯一入口 · 星系群**：两套课程体系同屏，飞进去可就地展开、就地看引力、就地摊逐点页码清单 | `scripts/build_pair.py` |
 | `output/web/_legacy/map3d.html` | 人教版单星系（**存档参照系**，D-152 退场，无入口只留链接） | `scripts/build_galaxy.py` |
 | `output/web/_legacy/map3d-marble.html` | Marble 单星系（**存档参照系**，D-152 退场） | `scripts/build_marble_galaxy.py` |
-| `output/web/map3d.html` / `map3d-marble.html` / `map3d-galaxy.html` | 约 570 B 跳转壳 → `map3d-pair.html`，旧链接兜底，**无功能** | `scripts/_redirect.py` |
+| `output/web/_legacy/_redirects/` | 5 张约 600 B 的跳转壳（`map` / `map3d` / `map3d-marble` / `map3d-galaxy` / `map3d-cone`），**旧地址映射表存档**，原地址已不存在 | `scripts/_redirect.py` |
 | `output/web/map3d-cone.html`（壳）· `_legacy/map3d-cone.html` | 旧的 V 形锥体版，**已退场**，只留档 | `scripts/build_map3d.py` |
 
 **两个星系的名字**（D-153 定，全站统一）：

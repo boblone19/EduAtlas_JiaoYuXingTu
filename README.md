@@ -199,7 +199,7 @@ M0 骨架、M1 单册内容层、M2 三形态打样、M3 语文 12 册内容层�
 **`output/web/mathematics.html`**（双击即用、无依赖、无网络）：数学 191 条知识与技能按 **高度 = 册次、
 横向 = 23 个主题**排开，同主题相邻册次之间连竖线，跨过没讲到的册用虚线。
 （D-153 前叫 `map.html`——"map" 同时指数学网格图和语文/英语两张地图，读不出是哪一张，已改名；
-旧地址 `map.html` 留跳转壳。）
+旧地址映射表存在 `output/web/_legacy/_redirects/map.html`，原地址已不存在。）
 
 - 生成：`python scripts/build_concepts.py`（三科概念）→ `python scripts/build_map.py`（成图）。
 - 主题归属按 **102 个单元显式指定**（`scripts/unit_theme.py` 是唯一来源，`build_map.py` /
@@ -238,11 +238,11 @@ M0 骨架、M1 单册内容层、M2 三形态打样、M3 语文 12 册内容层�
 **默认不画任何连线**：点一团星云进单元（散成小太阳系，旋臂和递进星桥一起亮），再点一颗星才画它的
 直接上下游（虚线=先会，实线=解锁），间接受影响的不连线。全景下不画彗星和旋臂——
 224 条拖尾会读成划痕、12 能力 × 12 册会读成蜘蛛网（D-143）。
-**它是参照系，不是入口**：原地址 `output/web/map3d.html` 现在只剩一张跳转壳指向星系群页。
+**它是参照系，不是入口**：原地址 `output/web/map3d.html` 已不存在，旧地址映射表在 `_legacy/_redirects/`。
 旧的 V 形锥体版更早已退场（D-144），留档在 `output/web/_legacy/map3d-cone.html`
 （`python scripts/build_map3d.py`，D-153 也挪进了 `_legacy/`），只为对照，不再挂任何入口。
 
-**`output/web/_legacy/map3d-marble.html`**：**星系-海外小学 Marble版 单盘**（D-145 建，D-152 退为存档，原地址留跳转壳）。
+**`output/web/_legacy/map3d-marble.html`**：**星系-海外小学 Marble版 单盘**（D-145 建，D-152 退为存档，旧地址映射表在 `_legacy/_redirects/`）。
 同一个比喻往上抬一层后，「星系 = 一套课程体系 + 它自己的时间轴」，所以人教版和 Marble 是两个星系，
 数学在两边各是一片星云——但**两边的轴不同义**：我们是册次，Marble 只有起始年龄 3–13 岁。
 因此这张图**半径 = 起始年龄**（11 圈），旋臂 = 按学习方向归并的 4 组域 + 英语 2 组（归并是本项目做的，

@@ -9,8 +9,17 @@
 | `map3d-cone.html` | 更早的 V 形锥体版（507 点，D-144 就退场了），纯对照 | `scripts/build_map3d.py` |
 
 原地址 `output/web/map3d.html`、`output/web/map3d-marble.html`、`output/web/map3d-cone.html`、
-更早的 `output/web/map3d-galaxy.html` 现在各是一张 0 秒跳转壳（`scripts/_redirect.py` 写），
-跳到 `map3d-pair.html`。
+更早的 `output/web/map3d-galaxy.html`、以及改名前的 `output/web/map.html`：**这些地址现在都不存在了**。
+它们各留了一张跳转壳，收在 `_redirects/` 里（`scripts/_redirect.py` 写），只为记下"旧地址去哪里了"。
+
+## `_redirects/` 为什么不放在本目录根上
+
+`_legacy/map3d.html` 是**真正的单盘存档页**（153 KB），再放一个同名跳转壳会把它覆盖掉。
+所以 5 张壳单独进 `_redirects/`：`map.html`、`map3d.html`、`map3d-marble.html`、
+`map3d-galaxy.html`、`map3d-cone.html`。它们指向站内页面时写的是 `../../xxx.html`（壳自己在下两层）。
+
+D-154 之前这 5 张壳是放在 `output/web/` 根上的（能真的接住旧书签），撤下来之后旧链接就是 404。
+**换来的是根目录只剩 10 个真页面**，一眼能看清这个站有什么。
 
 ## 为什么还留着
 

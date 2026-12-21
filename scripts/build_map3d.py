@@ -254,10 +254,10 @@ html = tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:
     f.write(html)
-# 旧地址兜底：锥体本来就没入口，但历史上被直接贴过链接
-from _redirect import write_stub
-write_stub(os.path.join(ROOT, "output", "web", "map3d-cone.html"), "map3d-pair.html",
-           "V 形锥体版已退场，正跳教育星图")
+# 旧地址映射表存档：锥体本来就没入口，但历史上被直接贴过链接（D-154 起壳不在根上）
+from _redirect import STUB_DIR, write_stub
+write_stub(os.path.join(ROOT, STUB_DIR, "map3d-cone.html"), "../../map3d-pair.html",
+           "V 形锥体版已退场，正跳教育星图", label="map3d-pair.html")
 
 print("点 %d | 顺序边 %d | 先修边 %d（hard %d，落空 %d）| 组 %d | 数学 %d / 语文 %d / 英语 %d" % (
     len(points), len(links), len(pre), payload["stats"]["preHard"], miss, len(order),
