@@ -106,7 +106,8 @@ button { font-family: inherit; }
   .sub{margin:0 0 10px;font-size:13px;color:#6d675b;max-width:72ch}
   .bar{display:flex;height:20px;margin:10px 0 6px;border-radius:4px;overflow:hidden}
   .bar .seg{display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
-  .bar .has{background:#1e63b0}.bar .form{background:#d08a2c}.bar .none{background:#c9c0b2;color:#4a453d}
+  .bar .has{background:#1e63b0}.bar .form{background:#d08a2c}.bar .guide{background:#2f7d5f}
+  .bar .none{background:#c9c0b2;color:#4a453d}
   .scale{display:flex;justify-content:space-between;font-size:11.5px;color:#8a8275;margin:0 0 8px}
   table{width:100%;border-collapse:collapse;font-size:12.6px;background:var(--card);
         border:1px solid var(--line);border-radius:6px;overflow:hidden}
@@ -121,6 +122,12 @@ button { font-family: inherit; }
   td.ct{text-align:right;font-variant-numeric:tabular-nums;color:#57534c}
   tr.s-form td.nm{box-shadow:inset 3px 0 0 #d08a2c}
   tr.s-none td.nm{box-shadow:inset 3px 0 0 #c9c0b2}
+  tr.s-guide td.nm{box-shadow:inset 3px 0 0 #2f7d5f}
+  table.gt{table-layout:fixed}
+  table.gt th:first-child,table.gt td:first-child{width:30%}
+  table.gt th:nth-child(2),table.gt td:nth-child(2){width:10%;white-space:nowrap}
+  table.gt th:nth-child(3),table.gt td:nth-child(3){width:auto}
+  table.gt th:nth-child(4),table.gt td:nth-child(4){width:64px;text-align:center;white-space:nowrap;color:#57534c}
   tr.s-has td.nm{box-shadow:inset 3px 0 0 #1e63b0}
   tr.todo td{color:#a39b8c;background:#fdfaf4}
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 0;padding:0 0 0;border-bottom:1px solid var(--line)}
@@ -145,12 +152,13 @@ button { font-family: inherit; }
 <body class="subj-math">
 <div class="wrap">
   <p class="kicker">对照 · 小学数学 × Marble taxonomy · 第二层</p>
-  <h1>以 Marble 的概念为基准，不按年龄：12 个领域走完，概念化从 14%（概率）到 90%（分数 · 小数 · 百分数），还有 0 个待判</h1>
+  <h1>以 Marble 的概念为基准，不按年龄：12 个领域全部判完，概念化从 14%（概率）到 90%（分数 · 小数 · 百分数）——没有待判的领域了</h1>
   <p class="lede">年龄只说明「什么时候教」，概念才说明「教没教」。基准是 Marble 每个领域里的
   <b>全部条目</b>，一条不切；然后逐条问我方：有没有？</p>
-  <p class="rule">判定只有三种，中间态最重要：<b>有</b>＝我方有对应概念（可一条对多条）；
+  <p class="rule">判定四种，中间两态最重要：<b>有</b>＝我方有对应概念（可一条对多条）；
   <b>形有</b>＝教材里有这个内容，但概念层是空的（活动页、开篇、练习里）——
-  <b>这是我们自己的洞，不是教材的</b>；<b>无</b>＝教材不编或不教。</p>
+  <b>这是我们自己的洞，不是教材的</b>；<b>学前有</b>＝教材不编、但《3—6岁儿童学习与发展指南》
+  数学认知里有这条目标——<b>不是缺口</b>；<b>无</b>＝教材和指南都不列。</p>
 
   <h2>12 个领域走到哪<span class="n">已判 12 个 · 待判 0 个</span></h2>
   <table><thead><tr><th>领域</th><th class="ct">年龄</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
@@ -160,22 +168,24 @@ button { font-family: inherit; }
   <p class="sub">「小学段」＝年龄上界 ≤13 的条目，第一层用的是这个子集。有些域深到 15 岁，
   全量口径会把初中条目也算成我们的缺口，所以两个数要分开读。</p>
 
-  <nav class="tabs"><button class="tab on" data-t="d-Geometry">几何<i>3–15 岁</i><span>74</span></button><button class="tab" data-t="d-Counting--Cardinality">数数与基数<i>4–9 岁</i><span>18</span></button><button class="tab" data-t="d-Mathematical-Thinking">数学思维<i>4–12 岁</i><span>50</span></button><button class="tab" data-t="d-Measurement">测量<i>4–13 岁</i><span>67</span></button><button class="tab" data-t="d-Addition--Subtraction">加减<i>4–13 岁</i><span>43</span></button><button class="tab" data-t="d-Algebra">代数<i>4–14 岁</i><span>31</span></button><button class="tab" data-t="d-Fractions">分数 · 小数 · 百分数<i>5–13 岁</i><span>59</span></button><button class="tab" data-t="d-Multiplication--Division">乘除<i>5–13 岁</i><span>49</span></button><button class="tab" data-t="d-Number-Representation--Place-Value">数的表示与位值<i>5–14 岁</i><span>47</span></button><button class="tab" data-t="d-Data--Statistics">数据与统计<i>5–14 岁</i><span>44</span></button><button class="tab" data-t="d-Probability">概率<i>6–14 岁</i><span>14</span></button><button class="tab" data-t="d-Ratio--Proportion">比与比例<i>9–14 岁</i><span>18</span></button></nav>
+  <nav class="tabs"><button class="tab on" data-t="d-Geometry">几何<i>3–15 岁</i><span>74</span></button><button class="tab" data-t="d-Counting--Cardinality">数数与基数<i>4–9 岁</i><span>18</span></button><button class="tab" data-t="d-Mathematical-Thinking">数学思维<i>4–12 岁</i><span>50</span></button><button class="tab" data-t="d-Measurement">测量<i>4–13 岁</i><span>67</span></button><button class="tab" data-t="d-Addition--Subtraction">加减<i>4–13 岁</i><span>43</span></button><button class="tab" data-t="d-Algebra">代数<i>4–14 岁</i><span>31</span></button><button class="tab" data-t="d-Fractions">分数 · 小数 · 百分数<i>5–13 岁</i><span>59</span></button><button class="tab" data-t="d-Multiplication--Division">乘除<i>5–13 岁</i><span>49</span></button><button class="tab" data-t="d-Number-Representation--Place-Value">数的表示与位值<i>5–14 岁</i><span>47</span></button><button class="tab" data-t="d-Data--Statistics">数据与统计<i>5–14 岁</i><span>44</span></button><button class="tab" data-t="d-Probability">概率<i>6–14 岁</i><span>14</span></button><button class="tab" data-t="d-Ratio--Proportion">比与比例<i>9–14 岁</i><span>18</span></button><button class="tab" data-t="d-pre6">6 岁前 × 学前指南<i>3–6 岁</i><span>25</span></button></nav>
 <section id="d-Geometry" class="dom">
 <h2>几何<span class="n">3–15 岁 · 74 条 · 教材覆盖 72% · 概念化 66%</span></h2>
-<div class="bar"><span class="seg has" style="width:66.22%"><b>49</b></span><span class="seg form" style="width:5.41%"><b>4</b></span><span class="seg none" style="width:28.38%"><b>21</b></span></div>
-<div class="scale"><span>0</span><span>有 49 · 形有 4 · 无 21</span><span>74</span></div>
+<div class="bar"><span class="seg has" style="width:66.22%"><b>49</b></span><span class="seg form" style="width:5.41%"><b>4</b></span><span class="seg guide" style="width:2.70%"><b>2</b></span><span class="seg none" style="width:25.68%"><b>19</b></span></div>
+<div class="scale"><span>0</span><span>有 49 · 形有 4 · 学前有 2 · 无 19</span><span>74</span></div>
 <h3>形有<span class="n">4 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Patterns &amp; Sequences<span class="age">3–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">2024 版删掉了旧版 1下「找规律」单元；2下 有余数除法里有「按规律排列」，未成概念</td></tr>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Patterns &amp; Sequences<span class="age">3–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">2024 版删掉了旧版 1下「找规律」单元；2下 有余数除法里有「按规律排列」，未成概念｜【学前指南】科学·数学认知 目标1（5~6岁）：「能发现事物简单的排列规律，并尝试创造新的排列规律。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
 <tr class="s-form"><td class="nm">Congruent shapes and objects by matching<span class="age">6–11 岁</span></td><td class="ours">—</td><td class="why">教材有「完全重合」的叠合比较（轴对称、平移处），但小学不用「全等」这个词，也没成概念</td></tr>
 <tr class="s-form"><td class="nm">Regular and irregular polygons<span class="age">9–12 岁</span></td><td class="ours">—</td><td class="why">教材只认正三角形、正方形，没有「正多边形/不规则多边形」这个分类层</td></tr>
 <tr class="s-form"><td class="nm">Tessellations and transformation patterns<span class="age">11–12 岁</span></td><td class="ours">—</td><td class="why">5上 u7「有趣的密铺」是活动单元（纯 activity，概念层 0 条）</td></tr></tbody></table>
-<h3>无<span class="n">21 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Positional Language<span class="age">3–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">上下、前后、里外这类位置词，人教版 1–2 年级没有位置单元（1上、1下、2上、2下 目录都没有），位置内容到 6上「位置与方向」才出现。【学前默认经验】</td></tr>
-<tr class="s-none"><td class="nm">Turns &amp; Directions<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">左转右转、转半圈这类转向，1–2 年级教材不编，要到 3下「生活中的运动现象」才碰旋转</td></tr>
-<tr class="s-none"><td class="nm">Position, direction, and movement<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">3 年级没有位置与方向单元；教材到 6上 才讲数对与「方向+距离」。Marble 把它当作角与直角的前置，我方 3上 直接认角，属顺序差异</td></tr>
+<h3>学前有<span class="n">2 条 · 教材不编、《3—6岁指南》有目标</span></h3>
+<p class="sub">这批不算缺口：入学前就该有，教材默认孩子带着它进来。不补成「教材概念」，但要记得它是这一块的起点。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>教材不编，指南怎么说</th></tr></thead><tbody><tr class="s-guide"><td class="nm">Positional Language<span class="age">3–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">上下、前后、里外这类位置词，人教版 1–2 年级没有位置单元（1上、1下、2上、2下 目录都没有），位置内容到 6上「位置与方向」才出现｜【学前指南】科学·数学认知 目标3（3~4岁）：「能感知物体基本的空间位置与方位，理解上下、前后、里外等方位词。」——教材不编，学前有目标，不是我们的缺口。</td></tr>
+<tr class="s-guide"><td class="nm">Turns &amp; Directions<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">左转右转、转半圈这类转向，1–2 年级教材不编，要到 3下「生活中的运动现象」才碰旋转｜【学前指南】科学·数学认知 目标3（5~6岁）：「能辨别自己的左右。／能使用上下、前后、里外、中间、旁边等方位词描述物体的位置和运动方向。」——教材不编，学前有目标，不是我们的缺口。</td></tr></tbody></table>
+<h3>无<span class="n">19 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Position, direction, and movement<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">3 年级没有位置与方向单元；教材到 6上 才讲数对与「方向+距离」。Marble 把它当作角与直角的前置，我方 3上 直接认角，属顺序差异</td></tr>
 <tr class="s-none"><td class="nm">Rotational symmetry<span class="age">8–12 岁</span></td><td class="ours">—</td><td class="why">旋转对称（中心对称）人教版小学不编，初中才讲</td></tr>
 <tr class="s-none"><td class="nm">Why objects suit their uses<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">「为什么轮子是圆的」这类结构与用途的解释，教材不做</td></tr>
 <tr class="s-none"><td class="nm">Approximating objects with shapes<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">用几何体近似实物（这个盒子约是个长方体），教材不单列这层</td></tr>
@@ -253,17 +263,17 @@ button { font-family: inherit; }
 <section id="d-Counting--Cardinality" class="dom" hidden>
 <h2>数数与基数<span class="n">4–9 岁 · 18 条 · 教材覆盖 83% · 概念化 50%</span></h2>
 <div class="bar"><span class="seg has" style="width:50.00%"><b>9</b></span><span class="seg form" style="width:33.33%"><b>6</b></span><span class="seg none" style="width:16.67%"><b>3</b></span></div>
-<div class="scale"><span>0</span><span>有 9 · 形有 6 · 无 3</span><span>18</span></div>
+<div class="scale"><span>0</span><span>有 9 · 形有 6 · 学前有 0 · 无 3</span><span>18</span></div>
 <h3>形有<span class="n">6 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">One More Each Time<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">1上 p22「5 添上 1 是 6」有这道例题，但「每次多 1」没写成概念</td></tr>
-<tr class="s-form"><td class="nm">Subitising to 5<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">1上 情境图（1 个太阳、2 只小鸟）直接给数量，隐含目测数群，但没有「不数、一眼看出」的教学</td></tr>
-<tr class="s-form"><td class="nm">Estimating quantities in visible collections<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">教材 1下、2上 有「估一估有多少」的活动页，未单列为概念</td></tr>
-<tr class="s-form"><td class="nm">Comparing groups: more or fewer<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">1上 p17「比多少」用一一对应比较，概念层未单列（1上 u1 开篇游戏里的「男生多 1 个」也不进图）</td></tr>
-<tr class="s-form"><td class="nm">Counting in 2s<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">2上 乘法口诀（2、5、10 的乘法）里体现跳数，但没有「2 个 2 个数」的跳数概念</td></tr>
-<tr class="s-form"><td class="nm">Seeing parts within 10<span class="age">5–6 岁</span></td><td class="ours">—</td><td class="why">1上 有数的组成（6 可以分成 5 和 1），概念层未单列——这是 1上 概念层最明显的一个洞</td></tr></tbody></table>
-<h3>无<span class="n">3 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">One More Each Time<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">1上 p22「5 添上 1 是 6」有这道例题，但「每次多 1」没写成概念｜【学前指南】科学·数学认知 目标2（4~5岁）：「能通过实际操作理解数与数之间的关系，如5比4多1；2和3合在一起是5。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
+<tr class="s-form"><td class="nm">Subitising to 5<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">1上 情境图（1 个太阳、2 只小鸟）直接给数量，隐含目测数群，但没有「不数、一眼看出」的教学｜【学前指南】科学·数学认知 目标2（3~4岁）：「能手口一致地点数5个以内的物体，并能说出总数。能按数取物。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
+<tr class="s-form"><td class="nm">Estimating quantities in visible collections<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">教材 1下、2上 有「估一估有多少」的活动页，未单列为概念｜【两边都无】《3—6岁儿童学习与发展指南》数学认知三目标里也没有这一条——不算缺口，是两边都不单列。</td></tr>
+<tr class="s-form"><td class="nm">Comparing groups: more or fewer<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">1上 p17「比多少」用一一对应比较，概念层未单列（1上 u1 开篇游戏里的「男生多 1 个」也不进图）｜【学前指南】科学·数学认知 目标2（3~4岁）：「能通过一一对应的方法比较两组物体的多少。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
+<tr class="s-form"><td class="nm">Counting in 2s<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">2上 乘法口诀（2、5、10 的乘法）里体现跳数，但没有「2 个 2 个数」的跳数概念｜【两边都无】《3—6岁儿童学习与发展指南》数学认知三目标里也没有这一条——不算缺口，是两边都不单列。</td></tr>
+<tr class="s-form"><td class="nm">Seeing parts within 10<span class="age">5–6 岁</span></td><td class="ours">—</td><td class="why">1上 有数的组成（6 可以分成 5 和 1），概念层未单列——这是 1上 概念层最明显的一个洞｜【学前指南】科学·数学认知 目标2（4~5岁）：「能通过实际操作理解数与数之间的关系，如5比4多1；2和3合在一起是5。」——课程里这层有出处，缺口只在我们的概念层。</td></tr></tbody></table>
+<h3>无<span class="n">3 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Counting forwards and backwards<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">3 个 3 个数，人教版不教这种跳数；3 的乘法另走乘法口诀</td></tr>
 <tr class="s-none"><td class="nm">Skip Counting (4s, 8s, 50s, 100s)<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">4、8、50、100 的跳数，人教版不单教</td></tr>
 <tr class="s-none"><td class="nm">Counting in 6s<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">6、7、9 只在乘法口诀里出现；25、1000 的跳数人教版不教</td></tr></tbody></table>
@@ -286,16 +296,16 @@ button { font-family: inherit; }
 <section id="d-Mathematical-Thinking" class="dom" hidden>
 <h2>数学思维<span class="n">4–12 岁 · 50 条 · 教材覆盖 96% · 概念化 24%</span></h2>
 <div class="bar"><span class="seg has" style="width:24.00%"><b>12</b></span><span class="seg form" style="width:72.00%"><b>36</b></span><span class="seg none" style="width:4.00%"><b>2</b></span></div>
-<div class="scale"><span>0</span><span>有 12 · 形有 36 · 无 2</span><span>50</span></div>
+<div class="scale"><span>0</span><span>有 12 · 形有 36 · 学前有 0 · 无 2</span><span>50</span></div>
 <h3>形有<span class="n">36 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Using objects to model real problems<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">1上 用圆片、小棒摆一摆再算，教材有这个动作，但没写成「用实物表示问题」</td></tr>
-<tr class="s-form"><td class="nm">Making Sense of Problems<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">每个「解决问题」板块都有「知道了什么？要解决什么？」三步，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Spotting mathematical patterns<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">1上 有 3+2 与 2+3 得数相同的练习，但「交换顺序总数不变」没写成概念</td></tr>
-<tr class="s-form"><td class="nm">Early Maths Vocabulary<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">数数、比较、描述图形与位置的词教材都用，但词汇本身不作为教学内容</td></tr>
-<tr class="s-form"><td class="nm">Real-World to Maths Connections<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">情境图 → 算式 → 说一说是 1上 每节课的固定环节，概念层未单列</td></tr>
-<tr class="s-form"><td class="nm">Hands-On Problem Solving<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">1上 用手指、小棒、圆片帮忙解题，教材有，未成概念</td></tr>
-<tr class="s-form"><td class="nm">Formulating mathematical problems<span class="age">5–8 岁</span></td><td class="ours">—</td><td class="why">1上起每个练习都有「你还能提出什么数学问题」，教材有，未成概念</td></tr>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Using objects to model real problems<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">1上 用圆片、小棒摆一摆再算，教材有这个动作，但没写成「用实物表示问题」｜【学前指南】科学·数学认知 目标2（教育建议）：「借助实际情境和操作（如合并或拿取）理解“加”和“减”的实际意义。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
+<tr class="s-form"><td class="nm">Making Sense of Problems<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">每个「解决问题」板块都有「知道了什么？要解决什么？」三步，未成概念｜【学前指南】科学·数学认知 目标1（5~6岁）：「能发现生活中许多问题都可以用数学的方法来解决，体验解决问题的乐趣。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
+<tr class="s-form"><td class="nm">Spotting mathematical patterns<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">1上 有 3+2 与 2+3 得数相同的练习，但「交换顺序总数不变」没写成概念｜【学前指南】科学·数学认知 目标1（5~6岁）：「能发现事物简单的排列规律，并尝试创造新的排列规律。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
+<tr class="s-form"><td class="nm">Early Maths Vocabulary<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">数数、比较、描述图形与位置的词教材都用，但词汇本身不作为教学内容｜【学前指南】科学·数学认知 目标2（3~4岁）：「……并能用相应的词表示。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
+<tr class="s-form"><td class="nm">Real-World to Maths Connections<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">情境图 → 算式 → 说一说是 1上 每节课的固定环节，概念层未单列｜【学前指南】科学·数学认知 目标1（5~6岁）：「能发现生活中许多问题都可以用数学的方法来解决，体验解决问题的乐趣。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
+<tr class="s-form"><td class="nm">Hands-On Problem Solving<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">1上 用手指、小棒、圆片帮忙解题，教材有，未成概念｜【学前指南】科学·数学认知 目标2（5~6岁）：「能通过实物操作或其它方法进行10以内的加减运算。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
+<tr class="s-form"><td class="nm">Formulating mathematical problems<span class="age">5–8 岁</span></td><td class="ours">—</td><td class="why">1上起每个练习都有「你还能提出什么数学问题」，教材有，未成概念｜【学前指南】科学·数学认知 目标1（5~6岁）：「能发现生活中许多问题都可以用数学的方法来解决……」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
 <tr class="s-form"><td class="nm">Explaining Mathematical Reasoning<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">「说一说你是怎么想的」是教材固定栏目，未成概念</td></tr>
 <tr class="s-form"><td class="nm">Connecting maths to real life<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">用线段图、算式表示实际问题（2上 起有线段图），未成概念</td></tr>
 <tr class="s-form"><td class="nm">Numbers on a number line<span class="age">6–7 岁</span></td><td class="ours">—</td><td class="why">1上 直尺上的数、1下 百数表、2上 数线，工具都在用，未成「选工具」的概念</td></tr>
@@ -325,8 +335,8 @@ button { font-family: inherit; }
 <tr class="s-form"><td class="nm">Constructing mathematical arguments<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">形式化的多步论证（6上 起有「为什么」追问），未成概念</td></tr>
 <tr class="s-form"><td class="nm">Advanced Maths Vocabulary<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">比、比例、代数式、体积、坐标的术语（6上、6下），未成概念</td></tr>
 <tr class="s-form"><td class="nm">Choosing Maths Tools<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">心算、笔算、代数式、计算器之间选择，教材不教计算器，其余隐含</td></tr></tbody></table>
-<h3>无<span class="n">2 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
+<h3>无<span class="n">2 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Using a calculator well<span class="age">8–11 岁</span></td><td class="ours">—</td><td class="why">人教版小学不教计算器，教材明确要求笔算与估算</td></tr>
 <tr class="s-none"><td class="nm">Generalising with repeated reasoning<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">写第 n 项的代数规则，小学不教；6下 只到「探索规律」的具体推算</td></tr></tbody></table>
 <h3>有<span class="n">12 条 · 已经对上的</span></h3>
@@ -350,12 +360,12 @@ button { font-family: inherit; }
 </div></section>
 <section id="d-Measurement" class="dom" hidden>
 <h2>测量<span class="n">4–13 岁 · 67 条 · 教材覆盖 84% · 概念化 61%</span></h2>
-<div class="bar"><span class="seg has" style="width:61.19%"><b>41</b></span><span class="seg form" style="width:22.39%"><b>15</b></span><span class="seg none" style="width:16.42%"><b>11</b></span></div>
-<div class="scale"><span>0</span><span>有 41 · 形有 15 · 无 11</span><span>67</span></div>
+<div class="bar"><span class="seg has" style="width:61.19%"><b>41</b></span><span class="seg form" style="width:22.39%"><b>15</b></span><span class="seg guide" style="width:1.49%"><b>1</b></span><span class="seg none" style="width:14.93%"><b>10</b></span></div>
+<div class="scale"><span>0</span><span>有 41 · 形有 15 · 学前有 1 · 无 10</span><span>67</span></div>
 <h3>形有<span class="n">15 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Measurable Attributes of Objects<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">「长度、质量、容量都是可测量的属性」这层元认识，教材不单列，靠单元标题隐含</td></tr>
-<tr class="s-form"><td class="nm">Comparing Lengths &amp; Heights<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">1上 p5 开篇游戏只出现「我最高」一句，未成教学点，不足以补录成概念；我方最早的长度概念是 2上 认识厘米</td></tr>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Measurable Attributes of Objects<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">「长度、质量、容量都是可测量的属性」这层元认识，教材不单列，靠单元标题隐含｜【学前指南】科学·数学认知 目标2（4~5岁）：「能感知和区分物体的粗细、厚薄、轻重等量方面的特点，并能用相应的词语描述。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
+<tr class="s-form"><td class="nm">Comparing Lengths &amp; Heights<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">1上 p5 开篇游戏只出现「我最高」一句，未成教学点，不足以补录成概念；我方最早的长度概念是 2上 认识厘米｜【学前指南】科学·数学认知 目标2（3~4岁）：「能感知和区分物体的大小、多少、高矮长短等量方面的特点，并能用相应的词表示。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
 <tr class="s-form"><td class="nm">Choosing measurement units<span class="age">6–8 岁</span></td><td class="ours">g3a「建立 1 克、1 千克、1 …」</td><td class="why">只有质量「选合适单位」成了概念；长度与容量的选单位没单列</td></tr>
 <tr class="s-form"><td class="nm">Measuring length<span class="age">6–8 岁</span></td><td class="ours">g2a「认识长度单位厘米和米」</td><td class="why">「三个物体比长短并排序」教材 1上 有，未成概念</td></tr>
 <tr class="s-form"><td class="nm">Comparing and ordering measurements<span class="age">6–7 岁</span></td><td class="ours">g2a「会用厘米、米判断和估计物体大…」</td><td class="why">长度有估计，质量与容量的比较排序没有对应概念</td></tr>
@@ -369,11 +379,13 @@ button { font-family: inherit; }
 <tr class="s-form"><td class="nm">Measurement word problems with fractions and decimals<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">分数小数解决问题教材有，但没挂到测量情境上</td></tr>
 <tr class="s-form"><td class="nm">Perimeter of Compound Shapes<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">组合图形只做面积（5上），周长没做</td></tr>
 <tr class="s-form"><td class="nm">Solving problems with measurement conversions<span class="age">10–12 岁</span></td><td class="ours">g3a「会进行长度单位之间的换算」</td><td class="why">换算会，但「多步换算+计算」的合成问题没单列</td></tr></tbody></table>
-<h3>无<span class="n">11 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Ordering Events in Time<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">按时间顺序排事件，教材不单列；2下 时间单元只做认钟与时长。【学前默认经验】教材假定入学前已有</td></tr>
-<tr class="s-none"><td class="nm">Comparing Capacity<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">容量的直接比较，教材没有；容量到 5下 才以「容积」出现。【学前默认经验】倒水、装沙这类比较教材假定已有，所以 5下 直接从「容积」讲起</td></tr>
-<tr class="s-none"><td class="nm">Time comparison words<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">快慢、先后这类时间比较词，教材不单列。【学前默认经验】教材假定入学前已有</td></tr>
+<h3>学前有<span class="n">1 条 · 教材不编、《3—6岁指南》有目标</span></h3>
+<p class="sub">这批不算缺口：入学前就该有，教材默认孩子带着它进来。不补成「教材概念」，但要记得它是这一块的起点。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>教材不编，指南怎么说</th></tr></thead><tbody><tr class="s-guide"><td class="nm">Comparing Capacity<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">容量的直接比较，教材没有；容量到 5下 才以「容积」出现｜【学前指南】科学·数学认知 目标2（3~4岁）：「能感知和区分物体的大小、多少、高矮长短等量方面的特点……」——教材不编，学前有目标，不是我们的缺口。</td></tr></tbody></table>
+<h3>无<span class="n">10 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Ordering Events in Time<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">按时间顺序排事件，教材不单列；2下 时间单元只做认钟与时长｜【两边都无】《3—6岁儿童学习与发展指南》数学认知三目标里也没有这一条——不算缺口，是两边都不单列。</td></tr>
+<tr class="s-none"><td class="nm">Time comparison words<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">快慢、先后这类时间比较词，教材不单列｜【两边都无】《3—6岁儿童学习与发展指南》数学认知三目标里也没有这一条——不算缺口，是两边都不单列。</td></tr>
 <tr class="s-none"><td class="nm">Measuring &amp; Plotting Lengths<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">教材没有测量点图（line plot），测量数据走条形统计图</td></tr>
 <tr class="s-none"><td class="nm">Roman-numeral clock faces<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">教材不教罗马数字钟面，不必补</td></tr>
 <tr class="s-none"><td class="nm">Halves and quarters (age 8+)<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">「测量数据精确到半单位/四分之一单位」，教材不做</td></tr>
@@ -427,16 +439,16 @@ button { font-family: inherit; }
 <h3>前置断层<span class="n">教了结论，没教前提</span></h3>
 <div class="card"><p class="k">两端都落在本域的硬前置边 60 条</p>
 <p>它不问「谁先教」，只问「缺了哪一环」。一条断层只说明「这一环我们没写下来」，不等于孩子一定不会，更不等于教材漏教。</p>
-<p><b>真断层 4 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>Ordering Events in Time</b> → 却教了 <b>Days, Weeks, Months &amp; Years</b></li><li>缺 <b>Time comparison words</b> → 却教了 <b>Comparing and ordering durations</b></li><li>缺 <b>Comparing Capacity</b> → 却教了 <b>Capacity and volume</b></li><li>缺 <b>Comparing Capacity</b> → 却教了 <b>Estimating capacity</b></li></ul>
+<p><b>真断层 2 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>Ordering Events in Time</b> → 却教了 <b>Days, Weeks, Months &amp; Years</b></li><li>缺 <b>Time comparison words</b> → 却教了 <b>Comparing and ordering durations</b></li></ul>
 <p><b>半断层 4 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Calculating with measurements</b>（形有）→ <b>Reading between scale marks</b>（有）</li><li><b>Choosing measurement units</b>（形有）→ <b>Reading between scale marks</b>（有）</li><li><b>Measurable Attributes of Objects</b>（形有）→ <b>Measuring mass and weight (age 4+)</b>（有）</li><li><b>Comparing Lengths &amp; Heights</b>（形有）→ <b>Measuring length and height (age 5+)</b>（有）</li></ul>
 </div></section>
 <section id="d-Addition--Subtraction" class="dom" hidden>
 <h2>加减<span class="n">4–13 岁 · 43 条 · 教材覆盖 93% · 概念化 74%</span></h2>
 <div class="bar"><span class="seg has" style="width:74.42%"><b>32</b></span><span class="seg form" style="width:18.60%"><b>8</b></span><span class="seg none" style="width:6.98%"><b>3</b></span></div>
-<div class="scale"><span>0</span><span>有 32 · 形有 8 · 无 3</span><span>43</span></div>
+<div class="scale"><span>0</span><span>有 32 · 形有 8 · 学前有 0 · 无 3</span><span>43</span></div>
 <h3>形有<span class="n">8 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Representing Addition and Subtraction<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">1上 每道例题都先给情境图再列式，1上 u3 还有「能看图讲一件带数量的事」，但「用实物、图、心象表示加减」这层没成概念</td></tr>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Representing Addition and Subtraction<span class="age">4–6 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">1上 每道例题都先给情境图再列式，1上 u3 还有「能看图讲一件带数量的事」，但「用实物、图、心象表示加减」这层没成概念｜【学前指南】科学·数学认知 目标2（5~6岁）：「借助实际情境和操作（如合并或拿取）理解“加”和“减”的实际意义。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
 <tr class="s-form"><td class="nm">Three-number word problems<span class="age">6–7 岁</span></td><td class="ours">—</td><td class="why">1下、2上 都有连加连减（三个数），概念层只抽到「用连减解决能装满几袋」（g1b-u4-g3），连加没成概念</td></tr>
 <tr class="s-form"><td class="nm">Adding Three Small Numbers<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">同 Three-number word problems：1上 u6 有「凑十」连加（3+7+2），结合律分组没成概念</td></tr>
 <tr class="s-form"><td class="nm">Addition and subtraction strategies (age 7+)<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">「说一说你是怎么算的」是人教版固定栏目，但「用位值和运算性质解释算法为什么对」没成概念。与数学思维域同一处洞</td></tr>
@@ -444,8 +456,8 @@ button { font-family: inherit; }
 <tr class="s-form"><td class="nm">Adding numbers<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">「四个两位数相加」属连加，概念层没抽（同 Three-number word problems）</td></tr>
 <tr class="s-form"><td class="nm">Checking Answers by Rounding<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">估算检验散在 2下、3上 的「估一估」里，但「用近似数回代检验答案」没成概念</td></tr>
 <tr class="s-form"><td class="nm">Mental addition and subtraction (age 9+)<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">大数心算（拆位、凑整）在人教版是练习层，没成概念</td></tr></tbody></table>
-<h3>无<span class="n">3 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
+<h3>无<span class="n">3 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Numbers on a number line<span class="age">7–8 岁</span></td><td class="ours">—</td><td class="why">人教版做加减不用数轴：用凑十、破十、竖式、计数器的算珠。数轴只用于认识数与负数</td></tr>
 <tr class="s-none"><td class="nm">Fluent addition and subtraction (age 9+)<span class="age">9–12 岁</span></td><td class="ours">—</td><td class="why">五位以上整数的加减竖式人教版不设单元：整数加减笔算止于「万以内」（2下 u5，四位）。4上 之后不再编整数加减，直接进小数加减（4下 u6）</td></tr>
 <tr class="s-none"><td class="nm">Adding and Subtracting Integers<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">负数加减属初中（七年级有理数运算）。小学只到「认识负数、在数轴上表示、比较大小」</td></tr></tbody></table>
@@ -490,8 +502,8 @@ button { font-family: inherit; }
 </div></section>
 <section id="d-Algebra" class="dom" hidden>
 <h2>代数<span class="n">4–14 岁 · 31 条 · 教材覆盖 45% · 概念化 23%</span></h2>
-<div class="bar"><span class="seg has" style="width:22.58%"><b>7</b></span><span class="seg form" style="width:22.58%"><b>7</b></span><span class="seg none" style="width:54.84%"><b>17</b></span></div>
-<div class="scale"><span>0</span><span>有 7 · 形有 7 · 无 17</span><span>31</span></div>
+<div class="bar"><span class="seg has" style="width:22.58%"><b>7</b></span><span class="seg form" style="width:22.58%"><b>7</b></span><span class="seg guide" style="width:3.23%"><b>1</b></span><span class="seg none" style="width:51.61%"><b>16</b></span></div>
+<div class="scale"><span>0</span><span>有 7 · 形有 7 · 学前有 1 · 无 16</span><span>31</span></div>
 <h3>形有<span class="n">7 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Describing growing number patterns<span class="age">6–9 岁</span></td><td class="ours">—</td><td class="why">6下 p81「用小棒摆六边形：6、6+5、6+5+5……」就是在描述等差递增并说规则，但概念层没有「等差模式」这条（g5a-u5-g3 只写「能从图形排列里找出规律」）</td></tr>
@@ -501,10 +513,12 @@ button { font-family: inherit; }
 <tr class="s-form"><td class="nm">Solving Linear Equations<span class="age">11–14 岁</span></td><td class="ours">—</td><td class="why">2024 版取消 5上「简易方程」单元（5上 全册无「方程」二字），定义与解法只在 6下 总复习 p80-81 以复习栏目出现（已补录 c:sup-math-g6b-u7-s1）。按「复习页不抵新授单元」的既有口径保持形有</td></tr>
 <tr class="s-form"><td class="nm">Collecting Like Terms<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">6下 p81「x + 2/5x = 42」需要先合并，但「合并同类项」不教术语、不成方法</td></tr>
 <tr class="s-form"><td class="nm">Expressions &amp; Equations Vocabulary<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">6下 p80 明问「方程与等式有什么区别和联系」「你能举例说明等式的性质吗」——但这是整理和复习栏目，不是新授单元（与扇形统计图、方程降格同一口径）。已按复习栏目补录 c:sup-math-g6b-u7-s1，state 保持形有</td></tr></tbody></table>
-<h3>无<span class="n">17 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Finding the repeating unit<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">识别重复单元（ABAB 里的 AB）。2024 版 1–2 年级没有「找规律」单元（旧版 1下 有，已删），全册也没有重复模式的专门教学</td></tr>
-<tr class="s-none"><td class="nm">Following number algorithms<span class="age">8–11 岁</span></td><td class="ours">—</td><td class="why">流程图式的算法（含判断分支）人教版不教。5下 u10「找次品」有策略，但不是流程图</td></tr>
+<h3>学前有<span class="n">1 条 · 教材不编、《3—6岁指南》有目标</span></h3>
+<p class="sub">这批不算缺口：入学前就该有，教材默认孩子带着它进来。不补成「教材概念」，但要记得它是这一块的起点。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>教材不编，指南怎么说</th></tr></thead><tbody><tr class="s-guide"><td class="nm">Finding the repeating unit<span class="age">4–7 岁　·　6 岁前</span></td><td class="ours">—</td><td class="why">识别重复单元（ABAB 里的 AB）。2024 版 1–2 年级没有「找规律」单元（旧版 1下 有，已删），全册也没有重复模式的专门教学｜【学前指南】科学·数学认知 目标1（5~6岁）：「能发现事物简单的排列规律，并尝试创造新的排列规律。」——教材不编，学前有目标，不是我们的缺口。</td></tr></tbody></table>
+<h3>无<span class="n">16 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Following number algorithms<span class="age">8–11 岁</span></td><td class="ours">—</td><td class="why">流程图式的算法（含判断分支）人教版不教。5下 u10「找次品」有策略，但不是流程图</td></tr>
 <tr class="s-none"><td class="nm">Number Pattern Relationships<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">两个模式对应项、组成有序数对画图，小学不教</td></tr>
 <tr class="s-none"><td class="nm">Equations with Two Unknowns<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">两个未知数的方程（a+b=10 找数对）人教版小学不涉及</td></tr>
 <tr class="s-none"><td class="nm">Systematic Listing<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">系统列举组合（搭配问题）旧版在 3上 数学广角，2024 版删除数学广角后不编</td></tr>
@@ -537,15 +551,15 @@ button { font-family: inherit; }
 <section id="d-Fractions" class="dom" hidden>
 <h2>分数 · 小数 · 百分数<span class="n">5–13 岁 · 59 条 · 教材覆盖 97% · 概念化 90%</span></h2>
 <div class="bar"><span class="seg has" style="width:89.83%"><b>53</b></span><span class="seg form" style="width:6.78%"><b>4</b></span><span class="seg none" style="width:3.39%"><b>2</b></span></div>
-<div class="scale"><span>0</span><span>有 53 · 形有 4 · 无 2</span><span>59</span></div>
+<div class="scale"><span>0</span><span>有 53 · 形有 4 · 学前有 0 · 无 2</span><span>59</span></div>
 <h3>形有<span class="n">4 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Decomposing a shape into more equal shares<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">3上 有平均分成几份，但没有「把 1/4 再分成 1/8」这种再分割的讲法</td></tr>
 <tr class="s-form"><td class="nm">Equivalent fractions on a number line<span class="age">7–10 岁</span></td><td class="ours">—</td><td class="why">同上；数轴上的等值分数没合起来讲</td></tr>
 <tr class="s-form"><td class="nm">Area with Fractions<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">6上 分数乘法有长方形面积情境，但「分数边长的面积」没单列为概念</td></tr>
 <tr class="s-form"><td class="nm">Multiplication as scaling<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">5上 有「乘数大于 1 / 小于 1，积与原数比」的规律（小数乘法），分数语境没单列</td></tr></tbody></table>
-<h3>无<span class="n">2 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
+<h3>无<span class="n">2 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Four operations with positive and negative fractions &amp; mixed numbers<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">正负数分数四则，初中内容；小学 6下 只到认识负数与数轴</td></tr>
 <tr class="s-none"><td class="nm">Decimals and fractions (age 11+)<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">11–13 岁段落在初中（有理数）</td></tr></tbody></table>
 <h3>有<span class="n">53 条 · 已经对上的</span></h3>
@@ -611,16 +625,16 @@ button { font-family: inherit; }
 <section id="d-Multiplication--Division" class="dom" hidden>
 <h2>乘除<span class="n">5–13 岁 · 49 条 · 教材覆盖 92% · 概念化 82%</span></h2>
 <div class="bar"><span class="seg has" style="width:81.63%"><b>40</b></span><span class="seg form" style="width:10.20%"><b>5</b></span><span class="seg none" style="width:8.16%"><b>4</b></span></div>
-<div class="scale"><span>0</span><span>有 40 · 形有 5 · 无 4</span><span>49</span></div>
+<div class="scale"><span>0</span><span>有 40 · 形有 5 · 学前有 0 · 无 4</span><span>49</span></div>
 <h3>形有<span class="n">5 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Arrays for multiplication<span class="age">5–8 岁</span></td><td class="ours">—</td><td class="why">2上 乘法单元用圆片、小棒排成方阵来数，但概念层没抽「阵列模型」（横×竖）这一件工具</td></tr>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Arrays for multiplication<span class="age">5–8 岁</span></td><td class="ours">—</td><td class="why">2上 乘法单元用圆片、小棒排成方阵来数，但概念层没抽「阵列模型」（横×竖）这一件工具｜【两边都无】《3—6岁儿童学习与发展指南》数学认知三目标里也没有这一条——不算缺口，是两边都不单列。</td></tr>
 <tr class="s-form"><td class="nm">Patterns in Times Tables<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">2上 口诀表有横竖对照找规律的活动，但概念层没有「用运算性质解释口诀表规律」。与数学思维域 Patterns 同源，此处不重复补</td></tr>
 <tr class="s-form"><td class="nm">Shape patterns<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">2下 有余数除法「按规律排列」的题（我方 g2b-u2-g3 含解这类题），但「给规则生成规律、描述规则外的特征」不编。与数学思维域 Patterns 同源</td></tr>
 <tr class="s-form"><td class="nm">Square and cube numbers<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">a³、a² 记号在 5下 体积公式、6上 圆面积里出现，但「平方数、立方数」作为数列概念不编</td></tr>
 <tr class="s-form"><td class="nm">Odd and even number rules<span class="age">9–12 岁</span></td><td class="ours">—</td><td class="why">奇偶数定义在 5下 p9，但「奇+奇=偶」这类运算规律只在练习里推断，未成节</td></tr></tbody></table>
-<h3>无<span class="n">4 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
+<h3>无<span class="n">4 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">All times tables to 12×12<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">人教版口诀止于 9×9。12×12 是英美传统（十二进制残留），我国教材不编</td></tr>
 <tr class="s-none"><td class="nm">Dividing by two-digit numbers<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">2024 版 4上 全册无除法计算单元（逐页核过，「除」只出现在 p49 积的变化规律）。旧版 4上 第六单元「除数是两位数的除法」被删。整数除法只到除数一位数（3下），之后直接进 5上 小数除法</td></tr>
 <tr class="s-none"><td class="nm">Factor algorithms and spreadsheets<span class="age">10–11 岁</span></td><td class="ours">—</td><td class="why">教材不教电子表格，也没有「带判断的逐步算法」这类表达。计算是手算 + 竖式</td></tr>
@@ -675,7 +689,7 @@ button { font-family: inherit; }
 <section id="d-Number-Representation--Place-Value" class="dom" hidden>
 <h2>数的表示与位值<span class="n">5–14 岁 · 47 条 · 教材覆盖 85% · 概念化 74%</span></h2>
 <div class="bar"><span class="seg has" style="width:74.47%"><b>35</b></span><span class="seg form" style="width:10.64%"><b>5</b></span><span class="seg none" style="width:14.89%"><b>7</b></span></div>
-<div class="scale"><span>0</span><span>有 35 · 形有 5 · 无 7</span><span>47</span></div>
+<div class="scale"><span>0</span><span>有 35 · 形有 5 · 学前有 0 · 无 7</span><span>47</span></div>
 <h3>形有<span class="n">5 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Representing numbers to 120<span class="age">6–9 岁</span></td><td class="ours">—</td><td class="why">1下 100 以内数的认识有数线图（直尺、数轴），但「把数放到数轴上、用不同表征表示同一个数」没成概念。概念层只有「会按顺序排一排」</td></tr>
@@ -683,8 +697,8 @@ button { font-family: inherit; }
 <tr class="s-form"><td class="nm">10 or 100 More or Less<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">2下 u4 有「整百、整千数加减法」一节，但概念层 math-g2b-u4 只抽了计数单位、读写、算盘、比大小四条，这一节没进图</td></tr>
 <tr class="s-form"><td class="nm">1000 More or Less<span class="age">8–9 岁</span></td><td class="ours">—</td><td class="why">同 mt_izien3ZX51：2下 u4「整百、整千数加减法」教材有，概念层漏抽</td></tr>
 <tr class="s-form"><td class="nm">Counting forwards and backwards (age 9+)<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">4上 讲大数时有一千一千、一万一万地数（数位顺序表填空），但「按 10 的幂跳数」没成概念</td></tr></tbody></table>
-<h3>无<span class="n">7 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
+<h3>无<span class="n">7 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Renaming two-digit numbers<span class="age">6–9 岁</span></td><td class="ours">—</td><td class="why">人教版只做标准分解（34 就是 3 个十和 4 个一），不做「34 = 2 个十 14 个一」这类非标准换名。后者是 base-ten blocks 体系特有练法，我国用计数器与算盘代替</td></tr>
 <tr class="s-none"><td class="nm">Roman numerals to 1000<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">人教版小学不教罗马数字。2022 课标把「数学文化」放在阅读材料里，不作为计算内容</td></tr>
 <tr class="s-none"><td class="nm">Square and cube numbers<span class="age">11–14 岁</span></td><td class="ours">—</td><td class="why">整数幂与方根属初中。小学见到 a²、a³ 只作面积体积公式的记号，不当数运算</td></tr>
@@ -737,10 +751,10 @@ button { font-family: inherit; }
 <section id="d-Data--Statistics" class="dom" hidden>
 <h2>数据与统计<span class="n">5–14 岁 · 44 条 · 教材覆盖 48% · 概念化 27%</span></h2>
 <div class="bar"><span class="seg has" style="width:27.27%"><b>12</b></span><span class="seg form" style="width:20.45%"><b>9</b></span><span class="seg none" style="width:52.27%"><b>23</b></span></div>
-<div class="scale"><span>0</span><span>有 12 · 形有 9 · 无 23</span><span>44</span></div>
+<div class="scale"><span>0</span><span>有 12 · 形有 9 · 学前有 0 · 无 23</span><span>44</span></div>
 <h3>形有<span class="n">9 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
-<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Pictograms and tally charts<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">正字计数与统计表教材都有（3下 p66「1个『正』字有（ ）画，代表（ ）人」），已补录 c:sup-math-g3b-u5-s1；但象形图（pictogram，一格一图）人教版不用，仍判形有</td></tr>
+<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Pictograms and tally charts<span class="age">5–7 岁</span></td><td class="ours">—</td><td class="why">正字计数与统计表教材都有（3下 p66「1个『正』字有（ ）画，代表（ ）人」），已补录 c:sup-math-g3b-u5-s1；但象形图（pictogram，一格一图）人教版不用，仍判形有｜【学前指南】科学·数学认知 目标2（5~6岁）：「能用简单的记录表、统计图等表示简单的数量关系。」——课程里这层有出处，缺口只在我们的概念层。</td></tr>
 <tr class="s-form"><td class="nm">Data Display Vocabulary<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">数据、记录、统计表、类别这些词教材都在用，但「统计词汇」作为一层概念没抽</td></tr>
 <tr class="s-form"><td class="nm">Comparing results from two groups<span class="age">6–8 岁</span></td><td class="ours">—</td><td class="why">3下 p72 有男女生两组对比、p67 复式表内比较，但「先预测另一组是否相同，再去收集验证」这个动作教材不做</td></tr>
 <tr class="s-form"><td class="nm">Choosing displays for a purpose<span class="age">7–9 岁</span></td><td class="ours">—</td><td class="why">5下 p105「条形统计图便于了解数据的大小及差异，折线统计图便于了解变化趋势」正是这条，但这是总复习里的一句对比，没在概念层成条</td></tr>
@@ -749,8 +763,8 @@ button { font-family: inherit; }
 <tr class="s-form"><td class="nm">Planning a statistical investigation<span class="age">10–12 岁</span></td><td class="ours">—</td><td class="why">同 kxeuXm6EyC：3下、6下 都有完整统计活动（6下 p95「设计一张调查表」），但「规划一次统计」没成概念</td></tr>
 <tr class="s-form"><td class="nm">What was measured, and how<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">3下 p65「班里每名同学都要参加，每人只能选一个」就是在交代测量口径，但「先说清 n、测什么、怎么测」没成概念</td></tr>
 <tr class="s-form"><td class="nm">Statistical questions<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">3下 p65「有几个备选地点，如何选择」本身就是一个统计问题（答案要靠收集数据），但「统计问题与非统计问题的区别」教材不讲</td></tr></tbody></table>
-<h3>无<span class="n">23 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
+<h3>无<span class="n">23 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Finding the mode<span class="age">7–10 岁</span></td><td class="ours">—</td><td class="why">众数在 2022 课标修订版里被删除（旧版 5下 有「众数」一节）。逐页核 5下 全册无「众数」</td></tr>
 <tr class="s-none"><td class="nm">Finding the median<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">中位数同样在 2022 课标修订版里被删除。核 5下 全册无「中位数」</td></tr>
 <tr class="s-none"><td class="nm">Stem-and-leaf plots<span class="age">9–10 岁</span></td><td class="ours">—</td><td class="why">茎叶图人教版小学不教，初中也不作重点。我国统计图教学集中在条形、折线、（旧版）扇形三种</td></tr>
@@ -796,14 +810,14 @@ button { font-family: inherit; }
 <section id="d-Probability" class="dom" hidden>
 <h2>概率<span class="n">6–14 岁 · 14 条 · 教材覆盖 36% · 概念化 14%</span></h2>
 <div class="bar"><span class="seg has" style="width:14.29%"><b>2</b></span><span class="seg form" style="width:21.43%"><b>3</b></span><span class="seg none" style="width:64.29%"><b>9</b></span></div>
-<div class="scale"><span>0</span><span>有 2 · 形有 3 · 无 9</span><span>14</span></div>
+<div class="scale"><span>0</span><span>有 2 · 形有 3 · 学前有 0 · 无 9</span><span>14</span></div>
 <h3>形有<span class="n">3 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Simple Chance Experiments<span class="age">8–10 岁</span></td><td class="ours">—</td><td class="why">5上 p100-102 有三次成形实验：全班每人掷一次硬币并统计、盒中摸棋子每次放回摇匀重复 20 次、8 个小组汇总（红 123 次 / 黄 37 次）并「打开盒子验证判断」。教材有形，概念层只有「知道可能性有大小」「会用数量多少判断」，做实验、记录、汇总这三步一条没抽</td></tr>
 <tr class="s-form"><td class="nm">Equally Likely Outcomes<span class="age">8–11 岁</span></td><td class="ours">—</td><td class="why">5上 p98-99 出现「通过掷硬币确定谁开球比较公平」——「公平」就是等可能，但「等可能」这个词和判断方法（每个结果机会一样 / 转盘扇面一样大）没有成概念。p103 反倒全是不等可能的转盘与卡片</td></tr>
 <tr class="s-form"><td class="nm">Experimental probability<span class="age">10–13 岁</span></td><td class="ours">—</td><td class="why">5上 p102「摸出红球的次数比黄球多得多，我推测盒子里红球多」——这是相对频率当概率估计的雏形，且 p102 还追问「小亮认为黄多是因为摸到黄多，他的判断正确吗」。教材有形，概念层没有「频率」「用频率估计概率」这条</td></tr></tbody></table>
-<h3>无<span class="n">9 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
+<h3>无<span class="n">9 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Probability as a Fraction<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">5上 整个可能性单元没有出现一个分数表示概率。人教版把「用分数表示概率」放到初中（九年级概率初步）</td></tr>
 <tr class="s-none"><td class="nm">Independent and dependent events<span class="age">9–13 岁</span></td><td class="ours">—</td><td class="why">教材有「每次摸出后放回去摇匀」这个操作（保证前后独立），但从不讲独立与相依，也不做「有放回 / 无放回」的对比</td></tr>
 <tr class="s-none"><td class="nm">Complementary events<span class="age">10–13 岁</span></td><td class="ours">—</td><td class="why">互斥事件概率和为 1、P(非A)=1−P(A)，小学不教</td></tr>
@@ -825,7 +839,7 @@ button { font-family: inherit; }
 <section id="d-Ratio--Proportion" class="dom" hidden>
 <h2>比与比例<span class="n">9–14 岁 · 18 条 · 教材覆盖 89% · 概念化 61%</span></h2>
 <div class="bar"><span class="seg has" style="width:61.11%"><b>11</b></span><span class="seg form" style="width:27.78%"><b>5</b></span><span class="seg none" style="width:11.11%"><b>2</b></span></div>
-<div class="scale"><span>0</span><span>有 11 · 形有 5 · 无 2</span><span>18</span></div>
+<div class="scale"><span>0</span><span>有 11 · 形有 5 · 学前有 0 · 无 2</span><span>18</span></div>
 <h3>形有<span class="n">5 条 · 教材有、概念层空</span></h3>
 <p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody><tr class="s-form"><td class="nm">Percentages (age 9+)<span class="age">9–11 岁</span></td><td class="ours">—</td><td class="why">百分数意义 6上 u7 成条、比例 6下 成条；但「部分-部分 / 部分-整体」这组区分、以及「比」本身的意义，全 12 册无新授，只在 6下 p83-84 整理和复习以填表形式要求回忆（已补录 c:sup-math-g6b-u7-s2）</td></tr>
@@ -833,8 +847,8 @@ button { font-family: inherit; }
 <tr class="s-form"><td class="nm">Ratio Notation<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">比号记法 a:b 全程在用（比例尺 1:5000000、模型 1:10），p52 要求「一般把比例尺写成前项或后项是 1」（化简比的应用）。但比的定义、前项后项、最简单的整数比：全 12 册无新授，只到 6下 p83-84 整理和复习以「填表回忆」形式出现（已补录 c:sup-math-g6b-u7-s2）</td></tr>
 <tr class="s-form"><td class="nm">Proportional Reasoning Vocabulary<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">比例、正比例、反比例、比例尺这些词 6下 都有并成条（g6b-u5-g1/g2/g3）；rate、unit rate、scale factor、part-to-part 这一组没有对应词，也没有「比」与「比值的区别」</td></tr>
 <tr class="s-form"><td class="nm">Area from scale drawings<span class="age">12–13 岁</span></td><td class="ours">—</td><td class="why">6下 p61 练习第 2 题问「观察三角形 A 和 B，它们的面积有什么变化？面积与边长是按相同的比变化的吗」——问题在，但教材不给「面积因子 = 长度比的平方」这个结论，也不成节</td></tr></tbody></table>
-<h3>无<span class="n">2 条 · 教材不编或不教</span></h3>
-<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>
+<h3>无<span class="n">2 条 · 教材不编、指南也没有</span></h3>
+<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>
 <table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody><tr class="s-none"><td class="nm">Bar Models for Ratios<span class="age">9–12 岁</span></td><td class="ours">—</td><td class="why">条形模型 / 线段图表示比与部分-整体。人教版不用这套表征：比例关系用「表格 + 图象」（6下 p44-45），线段图只用于分数应用题</td></tr>
 <tr class="s-none"><td class="nm">Dividing Quantities by Ratio<span class="age">11–13 岁</span></td><td class="ours">—</td><td class="why">★ 2024 版把 6上「比」整单元删掉了（6上 目录：确定位置 / 分数乘法 / 分数除法 / 生活中的负数 / 圆 / 体育中的数学 / 百分数 / 水是生命之源 / 复习与关联）。按比分配原本是旧版 6上 u4「比的应用」唯一的落点，随之消失。6下 p59-60「用比例解决问题」是正比例、反比例解法，不是把总量按比拆份。全 6下 搜「分配」只在整理和复习 p76 出现一次</td></tr></tbody></table>
 <h3>有<span class="n">11 条 · 已经对上的</span></h3>
@@ -855,6 +869,39 @@ button { font-family: inherit; }
 <p><b>真断层 3 条</b>（终点我有、起点我无）：</p><ul class="breaks"><li>缺 <b>Bar Models for Ratios</b> → 却教了 <b>Unequal Sharing with Fractions</b></li><li>缺 <b>Bar Models for Ratios</b> → 却教了 <b>Ratio Problems</b></li><li>缺 <b>Dividing Quantities by Ratio</b> → 却教了 <b>Proportion</b></li></ul>
 <p><b>半断层 10 条</b>（终点我有、起点只是形有）：</p><ul class="breaks"><li><b>Proportional Reasoning Vocabulary</b>（形有）→ <b>Scale drawings and maps</b>（有）</li><li><b>Proportional Reasoning Vocabulary</b>（形有）→ <b>Proportion</b>（有）</li><li><b>Proportional Reasoning Vocabulary</b>（形有）→ <b>Compound Units</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Scale and similar shapes</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Unequal Sharing with Fractions</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Ratio Problems</b>（有）</li><li><b>Percentages (age 9+)</b>（形有）→ <b>Calculating Percentages</b>（有）</li><li><b>Ratio Tables and Double Number Lines</b>（形有）→ <b>Proportion</b>（有）</li><li><b>Ratio Notation</b>（形有）→ <b>Scale drawings and maps</b>（有）</li><li><b>Ratio Notation</b>（形有）→ <b>Proportion</b>（有）</li></ul>
 </div></section>
+<section id="d-pre6" class="dom" hidden>
+<h2>6 岁前 25 条对《3—6岁儿童学习与发展指南》<span class="n">指南有目标 20（强 10 · 部分 10）· 两边都无 5</span></h2>
+<p class="sub">人教版小学教材从 1 年级（6 岁）起编，Marble 有一批条目从 3–5 岁就起，所以覆盖率页上它们显示成「无」。但判断「缺不缺」不能只拿小学教材对—中国这套课程在学前也有官方目标：教育部《3—6岁儿童学习与发展指南》(2012) 科学领域下的「数学认知」，三条目标，逐条按 3~4 / 4~5 / 5~6 岁给了典型表现。</p>
+<p class="sub">把 25 条逐条对上去：<b>20 条指南有目标</b>（其中强对应 10 条），这些不是我们的缺口，是「入学前就该有、教材默认孩子带着进来」；剩下 <b>5 条两边都不列</b>——指南的数学认知只到「10 以内加减 + 简单记录表」，跳数、估算、乘法阵列、事件时间排序本就不在学前目标里。</p>
+<table class="gt"><thead><tr><th>Marble 的一条</th><th>教材</th><th>指南 · 目标与原文</th><th>判定</th></tr></thead><tbody>
+<tr class="s-form"><td class="nm">Patterns &amp; Sequences<span class="age">3–7 岁 · 几何</span></td><td class="ours">形有</td><td class="why"><b>目标1 · 5~6岁</b><br>「能发现事物简单的排列规律，并尝试创造新的排列规律。」</td><td class="ct">强</td></tr>
+<tr class="s-guide"><td class="nm">Positional Language<span class="age">3–6 岁 · 几何</span></td><td class="ours">无</td><td class="why"><b>目标3 · 3~4岁</b><br>「能感知物体基本的空间位置与方位，理解上下、前后、里外等方位词。」</td><td class="ct">强</td></tr>
+<tr class="s-guide"><td class="nm">Comparing Capacity<span class="age">4–7 岁 · 测量</span></td><td class="ours">无</td><td class="why"><b>目标2 · 3~4岁</b><br>「能感知和区分物体的大小、多少、高矮长短等量方面的特点……」</td><td class="ct">部分</td></tr>
+<tr class="s-form"><td class="nm">Comparing Lengths &amp; Heights<span class="age">4–6 岁 · 测量</span></td><td class="ours">形有</td><td class="why"><b>目标2 · 3~4岁</b><br>「能感知和区分物体的大小、多少、高矮长短等量方面的特点，并能用相应的词表示。」</td><td class="ct">强</td></tr>
+<tr class="s-none"><td class="nm">Estimating quantities in visible collections<span class="age">4–6 岁 · 数数与基数</span></td><td class="ours">形有</td><td class="why"><b>—</b><br><span class="why">指南三目标里也没有这一条</span></td><td class="ct">无</td></tr>
+<tr class="s-guide"><td class="nm">Finding the repeating unit<span class="age">4–7 岁 · 代数</span></td><td class="ours">无</td><td class="why"><b>目标1 · 5~6岁</b><br>「能发现事物简单的排列规律，并尝试创造新的排列规律。」</td><td class="ct">强</td></tr>
+<tr class="s-form"><td class="nm">Measurable Attributes of Objects<span class="age">4–7 岁 · 测量</span></td><td class="ours">形有</td><td class="why"><b>目标2 · 4~5岁</b><br>「能感知和区分物体的粗细、厚薄、轻重等量方面的特点，并能用相应的词语描述。」</td><td class="ct">强</td></tr>
+<tr class="s-form"><td class="nm">One More Each Time<span class="age">4–6 岁 · 数数与基数</span></td><td class="ours">形有</td><td class="why"><b>目标2 · 4~5岁</b><br>「能通过实际操作理解数与数之间的关系，如5比4多1；2和3合在一起是5。」</td><td class="ct">强</td></tr>
+<tr class="s-none"><td class="nm">Ordering Events in Time<span class="age">4–6 岁 · 测量</span></td><td class="ours">无</td><td class="why"><b>—</b><br><span class="why">指南三目标里也没有这一条</span></td><td class="ct">无</td></tr>
+<tr class="s-form"><td class="nm">Representing Addition and Subtraction<span class="age">4–6 岁 · 加减</span></td><td class="ours">形有</td><td class="why"><b>目标2 · 5~6岁</b><br>「借助实际情境和操作（如合并或拿取）理解“加”和“减”的实际意义。」</td><td class="ct">强</td></tr>
+<tr class="s-form"><td class="nm">Subitising to 5<span class="age">4–6 岁 · 数数与基数</span></td><td class="ours">形有</td><td class="why"><b>目标2 · 3~4岁</b><br>「能手口一致地点数5个以内的物体，并能说出总数。能按数取物。」</td><td class="ct">部分</td></tr>
+<tr class="s-none"><td class="nm">Time comparison words<span class="age">4–6 岁 · 测量</span></td><td class="ours">无</td><td class="why"><b>—</b><br><span class="why">指南三目标里也没有这一条</span></td><td class="ct">无</td></tr>
+<tr class="s-form"><td class="nm">Using objects to model real problems<span class="age">4–7 岁 · 数学思维</span></td><td class="ours">形有</td><td class="why"><b>目标2 · 教育建议</b><br>「借助实际情境和操作（如合并或拿取）理解“加”和“减”的实际意义。」</td><td class="ct">部分</td></tr>
+<tr class="s-none"><td class="nm">Arrays for multiplication<span class="age">5–8 岁 · 乘除</span></td><td class="ours">形有</td><td class="why"><b>—</b><br><span class="why">指南三目标里也没有这一条</span></td><td class="ct">无</td></tr>
+<tr class="s-form"><td class="nm">Comparing groups: more or fewer<span class="age">5–7 岁 · 数数与基数</span></td><td class="ours">形有</td><td class="why"><b>目标2 · 3~4岁</b><br>「能通过一一对应的方法比较两组物体的多少。」</td><td class="ct">强</td></tr>
+<tr class="s-none"><td class="nm">Counting in 2s<span class="age">5–7 岁 · 数数与基数</span></td><td class="ours">形有</td><td class="why"><b>—</b><br><span class="why">指南三目标里也没有这一条</span></td><td class="ct">无</td></tr>
+<tr class="s-form"><td class="nm">Early Maths Vocabulary<span class="age">5–7 岁 · 数学思维</span></td><td class="ours">形有</td><td class="why"><b>目标2 · 3~4岁</b><br>「……并能用相应的词表示。」</td><td class="ct">部分</td></tr>
+<tr class="s-form"><td class="nm">Formulating mathematical problems<span class="age">5–8 岁 · 数学思维</span></td><td class="ours">形有</td><td class="why"><b>目标1 · 5~6岁</b><br>「能发现生活中许多问题都可以用数学的方法来解决……」</td><td class="ct">部分</td></tr>
+<tr class="s-form"><td class="nm">Hands-On Problem Solving<span class="age">5–7 岁 · 数学思维</span></td><td class="ours">形有</td><td class="why"><b>目标2 · 5~6岁</b><br>「能通过实物操作或其它方法进行10以内的加减运算。」</td><td class="ct">部分</td></tr>
+<tr class="s-form"><td class="nm">Making Sense of Problems<span class="age">5–7 岁 · 数学思维</span></td><td class="ours">形有</td><td class="why"><b>目标1 · 5~6岁</b><br>「能发现生活中许多问题都可以用数学的方法来解决，体验解决问题的乐趣。」</td><td class="ct">部分</td></tr>
+<tr class="s-form"><td class="nm">Pictograms and tally charts<span class="age">5–7 岁 · 数据与统计</span></td><td class="ours">形有</td><td class="why"><b>目标2 · 5~6岁</b><br>「能用简单的记录表、统计图等表示简单的数量关系。」</td><td class="ct">强</td></tr>
+<tr class="s-form"><td class="nm">Real-World to Maths Connections<span class="age">5–7 岁 · 数学思维</span></td><td class="ours">形有</td><td class="why"><b>目标1 · 5~6岁</b><br>「能发现生活中许多问题都可以用数学的方法来解决，体验解决问题的乐趣。」</td><td class="ct">部分</td></tr>
+<tr class="s-form"><td class="nm">Seeing parts within 10<span class="age">5–6 岁 · 数数与基数</span></td><td class="ours">形有</td><td class="why"><b>目标2 · 4~5岁</b><br>「能通过实际操作理解数与数之间的关系，如5比4多1；2和3合在一起是5。」</td><td class="ct">强</td></tr>
+<tr class="s-form"><td class="nm">Spotting mathematical patterns<span class="age">5–7 岁 · 数学思维</span></td><td class="ours">形有</td><td class="why"><b>目标1 · 5~6岁</b><br>「能发现事物简单的排列规律，并尝试创造新的排列规律。」</td><td class="ct">部分</td></tr>
+<tr class="s-guide"><td class="nm">Turns &amp; Directions<span class="age">5–7 岁 · 几何</span></td><td class="ours">无</td><td class="why"><b>目标3 · 5~6岁</b><br>「能辨别自己的左右。／能使用上下、前后、里外、中间、旁边等方位词描述物体的位置和运动方向。」</td><td class="ct">部分</td></tr>
+</tbody></table>
+<p class="sub">逐条判定理由（「部分」为什么只算部分）见 <code>docs/pre6-guide-mapping.md</code>，与这里同源于 <code>data/derived/pre6_guide.json</code>。</p>
+</section>
 
   <footer>
     基准：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1，

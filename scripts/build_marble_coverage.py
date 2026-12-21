@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
-"""第二层：以 Marble 的 concept 为基准，逐条判我方覆盖（三态），逐域推进。
+"""第二层：以 Marble 的 concept 为基准，逐条判我方覆盖（四态），逐域推进。
 
 读 data/derived/marble_coverage.json（唯一权威判定表，多域）→
   docs/marble-coverage.md         报告
   output/web/marble-cover.html    页面（按域切换）
 
-三态：has 我方有对应 / form 教材有形概念层缺 / none 教材不编或不教。
+四态：has 我方有对应 / form 教材有形概念层缺 / guide 教材不编但《3—6岁指南》有目标 / none 两边都不列。
+guide 只对 6 岁前条目成立（指南只覆盖 3–6 岁），且只从 none 里升上来：
+教材已经编了的（has/form）就按教材算，不能因为有学前目标就把我们自己的概念层洞抹掉。
 """
 import io
 import json
@@ -20,6 +22,7 @@ sys.path.insert(0, HERE)
 MARBLE = os.path.join(ROOT, "data", "cache", "marble", "topics.json")
 DEPS = os.path.join(ROOT, "data", "cache", "marble", "dependencies.json")
 COV = os.path.join(ROOT, "data", "derived", "marble_coverage.json")
+GUIDE = os.path.join(ROOT, "data", "derived", "pre6_guide.json")
 CONCEPTS = os.path.join(ROOT, "data", "derived", "concepts.json")
 SUPP = os.path.join(ROOT, "data", "derived", "concepts_supplement.json")
 OUT_MD = os.path.join(ROOT, "docs", "marble-coverage.md")
@@ -34,9 +37,17 @@ DOMAIN_CN = {
     "Algebra": "代数", "Ratio & Proportion": "比与比例",
     "Counting & Cardinality": "数数与基数", "Probability": "概率",
 }
-STATE_CN = {"has": "有", "form": "形有", "none": "无"}
+STATE_CN = {"has": "有", "form": "形有", "guide": "学前有", "none": "无"}
+STATE_ORDER = ("has", "form", "guide", "none")
 
 cov = json.load(open(COV, encoding="utf-8"))
+gd = json.load(open(GUIDE, encoding="utf-8"))
+gmap = {r["id"]: r for r in gd["items"]}
+gtg = gd["targets"]
+gdom = {}
+for _d in cov["domains"]:
+    for _it in _d["items"]:
+        gdom[_it["id"]] = _d.get("cn") or DOMAIN_CN.get(_d["domain"], _d["domain"])
 mt = {x["id"]: x for x in json.load(open(MARBLE, encoding="utf-8"))["topics"]
       if x["subject"] == "Mathematics"}
 mine = {}
@@ -64,13 +75,22 @@ for dm in cov["domains"]:
     for it in items:
         if it["id"] not in mt:
             bad.append("Marble 里没有这个 id：%s" % it["id"])
-        if it["state"] not in STATE_CN:
+        if it["state"] not in ("has", "form", "none"):
             bad.append("state 非法：%s（%s）" % (it["state"], it["name"]))
         if it["state"] == "has" and not it["ours"]:
             bad.append("判「有」但没指我方 id：%s" % it["name"])
         for o in it["ours"]:
             if o not in mine:
                 bad.append("我方没有这个 id：%s（%s）" % (o, it["name"]))
+        # 四态：只有「教材没有、但学前指南有目标」的 6 岁前条目才升成 guide
+        it["st0"] = it["state"]
+        g = gmap.get(it["id"])
+        if g and g["verdict"] in ("strong", "part"):
+            if not (it.get("pre6") or it["age"][0] <= 5):
+                bad.append("指南只覆盖 3–6 岁，这条不该进学前对照：%s（%d–%d 岁）"
+                           % (it["name"], it["age"][0], it["age"][1]))
+            if it["state"] == "none":
+                it["state"] = "guide"
     extra = sorted(set(x["id"] for x in mt.values() if x["domain"] == D)
                    - set(it["id"] for it in items))
     if extra:
@@ -127,12 +147,16 @@ A("")
 A("域按**起始年龄**排（小的在前），同龄按跨度、再按条数。这个顺序不是 Marble 给的，是这里定的："
   "它读起来等于「孩子几岁会撞上这一块」。")
 A("")
-A("| 域 | 年龄 | 基准条数 | 其中小学段 | 有 | 形有 | 无 | 全量覆盖 | 全量概念化 | 小学段覆盖 |")
-A("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+A("| 域 | 年龄 | 基准条数 | 其中小学段 | 有 | 形有 | 学前有 | 无 | 全量覆盖 | 全量概念化 | 小学段覆盖 |")
+A("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
 for r in res:
-    A("| %s | %d–%d 岁 | %d | %d | %d | %d | %d | %.0f%% | %.0f%% | %.0f%% |"
+    A("| %s | %d–%d 岁 | %d | %d | %d | %d | %d | %d | %.0f%% | %.0f%% | %.0f%% |"
       % (r["cn"], r["alo"], r["ahi"], r["n"], r["pn"], r["cnt"]["has"], r["cnt"]["form"],
-         r["cnt"]["none"], r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
+         r["cnt"]["guide"], r["cnt"]["none"], r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
+A("")
+A("四态：**有**＝我方有概念；**形有**＝教材有内容、概念层空（我们自己的洞）；"
+  "**学前有**＝教材不编，但《3—6岁儿童学习与发展指南》数学认知里有这条目标（不是缺口）；"
+  "**无**＝教材和指南都不列。`学前有`只可能出现在 6 岁前的条目上——指南只覆盖 3–6 岁。")
 A("")
 A("「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看："
   "Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。")
@@ -144,6 +168,38 @@ if todo:
       "多出来的是初中段条目，判定时同样一条不切——切了就等于预设「我们不需要」。")
     A("")
 
+GV = {"strong": "强", "part": "部分", "none": "无"}
+_g = [x for x in gd["items"] if x["verdict"] != "none"]
+A("## 6 岁前：25 条对《3—6岁儿童学习与发展指南》")
+A("")
+A("教材从 1 年级（6 岁）开始编，Marble 有一批条目从 3–5 岁就起。判它们「缺失」之前，"
+  "得先问一句中国这套课程在这个年龄有没有目标——答案是教育部 2012 年那份指南，"
+  "数学认知列在科学领域下，三条目标。")
+A("")
+A("**结果：%d 条指南有目标（强 %d / 部分 %d），%d 条两边都不列。**"
+  "有目标的那批不是缺口，是「入学前就该有、教材默认孩子带着进来」。"
+  % (len(_g), sum(1 for x in _g if x["verdict"] == "strong"),
+     sum(1 for x in _g if x["verdict"] == "part"),
+     sum(1 for x in gd["items"] if x["verdict"] == "none")))
+A("")
+A("| Marble 条目 | 年龄 | 领域 | 教材 | 指南目标 · 年龄档 | 指南原文 | 判定 |")
+A("|---|---|---|---|---|---|---|")
+_st0 = {x["id"]: x.get("st0", x["state"]) for r in res for x in r["items"]}
+for x in sorted(gd["items"], key=lambda x: (x["age"][0], x["name"])):
+    if x["verdict"] == "none":
+        A("| %s | %d–%d 岁 | %s | %s | — | — | 无 |"
+          % (x["name"], x["age"][0], x["age"][1], gdom.get(x["id"], "—"),
+             STATE_CN[_st0.get(x["id"], "none")]))
+    else:
+        A("| %s | %d–%d 岁 | %s | %s | %s · %s | 「%s」 | %s |"
+          % (x["name"], x["age"][0], x["age"][1], gdom.get(x["id"], "—"),
+             STATE_CN[_st0.get(x["id"], "none")],
+             gtg[x["target"]]["name"].split(" ")[0], x["band"], x["quote"], GV[x["verdict"]]))
+A("")
+A("逐条判定的理由、以及「部分」为什么只算部分，见 `docs/pre6-guide-mapping.md`"
+  "（由 `scripts/build_pre6_guide.py` 从同一份 `pre6_guide.json` 生成，两边不会漂）。")
+A("")
+
 for r in res:
     n, cnt = r["n"], r["cnt"]
     A("---")
@@ -151,20 +207,21 @@ for r in res:
     A("## %s（%d–%d 岁）：%d 条，教材讲了 %.0f%%，概念化 %.0f%%"
       % (r["cn"], r["alo"], r["ahi"], n, r["cover"] * 100, r["concept"] * 100))
     A("")
-    A("三态：**有** %d / **形有** %d / **无** %d。"
+    A("四态：**有** %d / **形有** %d / **学前有** %d / **无** %d。"
       "教材覆盖度 =（有+形有）/ %d = %.0f%%；概念化率 = 有 / %d = %.0f%%。"
-      % (cnt["has"], cnt["form"], cnt["none"], n, r["cover"] * 100, n, r["concept"] * 100))
+      % (cnt["has"], cnt["form"], cnt["guide"], cnt["none"], n, r["cover"] * 100, n, r["concept"] * 100))
     A("")
     if r["pn"] != n:
-        A("只看小学段（年龄上界 ≤13）的 %d 条：有 %d / 形有 %d / 无 %d，覆盖 **%.0f%%**、概念化 **%.0f%%**；"
-          "另外 %d 条落在 14–15 岁（初中），本就不在小学教材范围。"
-          % (r["pn"], r["pcnt"]["has"], r["pcnt"]["form"], r["pcnt"]["none"],
+        A("只看小学段（年龄上界 ≤13）的 %d 条：有 %d / 形有 %d / 学前有 %d / 无 %d，"
+          "覆盖 **%.0f%%**、概念化 **%.0f%%**；另外 %d 条落在 14–15 岁（初中），本就不在小学教材范围。"
+          % (r["pn"], r["pcnt"]["has"], r["pcnt"]["form"], r["pcnt"]["guide"], r["pcnt"]["none"],
              r["pcover"] * 100, r["pconcept"] * 100, n - r["pn"]))
         A("")
     if r["pre"]:
         pc = {s: sum(1 for x in r["pre"] if x["state"] == s) for s in STATE_CN}
-        A("6 岁前那 %d 条单独记：有 %d、形有 %d、无 %d。这批不因为「6 岁才入学」被排除。"
-          % (len(r["pre"]), pc["has"], pc["form"], pc["none"]))
+        A("6 岁前那 %d 条单独记：有 %d、形有 %d、学前有 %d、无 %d。"
+          "这批不因为「6 岁才入学」被排除——学前指南里有目标的记为学前有，不再算我们的缺口。"
+          % (len(r["pre"]), pc["has"], pc["form"], pc["guide"], pc["none"]))
         A("")
     A("### 形有 %d 条" % cnt["form"])
     A("")
@@ -172,6 +229,15 @@ for r in res:
         o = ("→ " + "、".join(short_ours(i) for i in x["ours"])) if x["ours"] else ""
         A("- **%s**（%d–%d 岁）%s  %s" % (x["name"], x["age"][0], x["age"][1], o, x["note"]))
     A("")
+    if cnt["guide"]:
+        A("### 学前有 %d 条" % cnt["guide"])
+        A("")
+        A("教材不编，但《3—6岁儿童学习与发展指南》有目标。这批**不算教材缺口**，"
+          "也不能当成「我们不需要」——它是「入学前就要有」的内容，教材默认孩子带着它进来。")
+        A("")
+        for x in [y for y in r["items"] if y["state"] == "guide"]:
+            A("- **%s**（%d–%d 岁）%s" % (x["name"], x["age"][0], x["age"][1], x["note"]))
+        A("")
     A("### 无 %d 条" % cnt["none"])
     A("")
     for x in [y for y in r["items"] if y["state"] == "none"]:
@@ -191,9 +257,10 @@ for r in res:
 open(OUT_MD, "w", encoding="utf-8").write("\n".join(L) + "\n")
 print("写出 %s（%d 行）" % (OUT_MD, len(L)))
 for r in res:
-    print("%-22s %d 条：有 %d / 形有 %d / 无 %d；覆盖 %.0f%%，概念化 %.0f%%；断层 真%d/半%d"
-          % (r["domain"], r["n"], r["cnt"]["has"], r["cnt"]["form"], r["cnt"]["none"],
-             r["cover"] * 100, r["concept"] * 100, len(r["breaks"]), len(r["halfs"])))
+    print("%-22s %d 条：有 %d / 形有 %d / 学前有 %d / 无 %d；覆盖 %.0f%%，概念化 %.0f%%；断层 真%d/半%d"
+          % (r["domain"], r["n"], r["cnt"]["has"], r["cnt"]["form"], r["cnt"]["guide"],
+             r["cnt"]["none"], r["cover"] * 100, r["concept"] * 100,
+             len(r["breaks"]), len(r["halfs"])))
 print("待判 %d 域：%s" % (len(todo), "、".join(d for d, _ in todo)))
 
 
@@ -203,7 +270,9 @@ def esc(s):
 
 
 def age_txt(x):
-    return "%d–%d 岁" % (x["age"][0], x["age"][1]) + ("　·　6 岁前" if x.get("pre6") else "")
+    a, b = x["age"][0], x["age"][1]
+    rng = ("%d 岁" % a) if a == b else ("%d–%d 岁" % (a, b))
+    return rng + ("　·　6 岁前" if x.get("pre6") else "")
 
 
 def rows_html(xs):
@@ -219,7 +288,9 @@ def rows_html(xs):
 
 def barhtml(r):
     out = []
-    for s in ("has", "form", "none"):
+    for s in STATE_ORDER:
+        if not r["cnt"][s]:
+            continue
         w = r["cnt"][s] / float(r["n"]) * 100
         out.append('<span class="seg %s" style="width:%.2f%%"><b>%d</b></span>' % (s, w, r["cnt"][s]))
     return "".join(out)
@@ -238,14 +309,20 @@ def section(r, first):
     h.append('<h2>%s<span class="n">%d–%d 岁 · %d 条 · 教材覆盖 %.0f%% · 概念化 %.0f%%</span></h2>'
              % (r["cn"], r["alo"], r["ahi"], r["n"], r["cover"] * 100, r["concept"] * 100))
     h.append('<div class="bar">%s</div>' % barhtml(r))
-    h.append('<div class="scale"><span>0</span><span>有 %d · 形有 %d · 无 %d</span><span>%d</span></div>'
-             % (r["cnt"]["has"], r["cnt"]["form"], r["cnt"]["none"], r["n"]))
+    h.append('<div class="scale"><span>0</span><span>有 %d · 形有 %d · 学前有 %d · 无 %d</span><span>%d</span></div>'
+             % (r["cnt"]["has"], r["cnt"]["form"], r["cnt"]["guide"], r["cnt"]["none"], r["n"]))
     h.append('<h3>形有<span class="n">%d 条 · 教材有、概念层空</span></h3>' % r["cnt"]["form"])
     h.append('<p class="sub">最该动手的一批：内容就在教材里，漏在我们自己的抽取上。</p>')
     h.append('<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>差在哪</th></tr></thead><tbody>%s</tbody></table>'
              % rows_html([x for x in r["items"] if x["state"] == "form"]))
-    h.append('<h3>无<span class="n">%d 条 · 教材不编或不教</span></h3>' % r["cnt"]["none"])
-    h.append('<p class="sub">分两类看：该补的缺口，和不必补的差异。</p>')
+    if r["cnt"]["guide"]:
+        h.append('<h3>学前有<span class="n">%d 条 · 教材不编、《3—6岁指南》有目标</span></h3>' % r["cnt"]["guide"])
+        h.append('<p class="sub">这批不算缺口：入学前就该有，教材默认孩子带着它进来。'
+                 '不补成「教材概念」，但要记得它是这一块的起点。</p>')
+        h.append('<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>教材不编，指南怎么说</th></tr></thead><tbody>%s</tbody></table>'
+                 % rows_html([x for x in r["items"] if x["state"] == "guide"]))
+    h.append('<h3>无<span class="n">%d 条 · 教材不编、指南也没有</span></h3>' % r["cnt"]["none"])
+    h.append('<p class="sub">两套都不列：一半是结构差异（Marble 把成人建模拆到 5 岁），一半是该补的缺口。</p>')
     h.append('<table><thead><tr><th>Marble 的一条</th><th>我方最接近的概念</th><th>为什么不在这里</th></tr></thead><tbody>%s</tbody></table>'
              % rows_html([x for x in r["items"] if x["state"] == "none"]))
     h.append('<h3>有<span class="n">%d 条 · 已经对上的</span></h3>' % r["cnt"]["has"])
@@ -265,7 +342,50 @@ tabs = "".join('<button class="tab%s" data-t="d-%s">%s<i>%d–%d 岁</i><span>%d
                % (" on" if i == 0 else "", r["domain"].replace(" ", "-").replace("&", ""),
                   r["cn"], r["alo"], r["ahi"], r["n"])
                for i, r in enumerate(res))
-secs = "\n".join(section(r, i == 0) for i, r in enumerate(res))
+tabs += ('<button class="tab" data-t="d-pre6">6 岁前 × 学前指南<i>3–6 岁</i><span>%d</span></button>'
+         % len(gd["items"]))
+
+
+def guide_section():
+    h = ['<section id="d-pre6" class="dom" hidden>']
+    g_ok = [x for x in gd["items"] if x["verdict"] != "none"]
+    h.append('<h2>6 岁前 25 条对《3—6岁儿童学习与发展指南》<span class="n">'
+             '指南有目标 %d（强 %d · 部分 %d）· 两边都无 %d</span></h2>'
+             % (len(g_ok), sum(1 for x in g_ok if x["verdict"] == "strong"),
+                sum(1 for x in g_ok if x["verdict"] == "part"),
+                sum(1 for x in gd["items"] if x["verdict"] == "none")))
+    h.append('<p class="sub">人教版小学教材从 1 年级（6 岁）起编，Marble 有一批条目从 3–5 岁就起，'
+             '所以覆盖率页上它们显示成「无」。但判断「缺不缺」不能只拿小学教材对—'
+             '中国这套课程在学前也有官方目标：教育部《3—6岁儿童学习与发展指南》(2012) 科学领域下的'
+             '「数学认知」，三条目标，逐条按 3~4 / 4~5 / 5~6 岁给了典型表现。</p>')
+    h.append('<p class="sub">把 25 条逐条对上去：<b>%d 条指南有目标</b>（其中强对应 %d 条），'
+             '这些不是我们的缺口，是「入学前就该有、教材默认孩子带着进来」；'
+             '剩下 <b>%d 条两边都不列</b>——指南的数学认知只到「10 以内加减 + 简单记录表」，'
+             '跳数、估算、乘法阵列、事件时间排序本就不在学前目标里。</p>'
+             % (len(g_ok), sum(1 for x in g_ok if x["verdict"] == "strong"),
+                sum(1 for x in gd["items"] if x["verdict"] == "none")))
+    h.append('<table class="gt"><thead><tr><th>Marble 的一条</th><th>教材</th><th>指南 · 目标与原文</th><th>判定</th></tr></thead><tbody>')
+    for x in sorted(gd["items"], key=lambda x: (x["age"][0], x["name"])):
+        st = _st0.get(x["id"], "none")
+        if x["verdict"] == "none":
+            gt, q, v, cls = "—", '<span class="why">指南三目标里也没有这一条</span>', "无", "s-none"
+        else:
+            gt = "%s · %s" % (gtg[x["target"]]["name"].split(" ")[0], x["band"])
+            q = '「%s」' % esc(x["quote"])
+            v = GV[x["verdict"]]
+            cls = "s-guide" if st == "none" else "s-" + st
+        h.append('<tr class="%s"><td class="nm">%s<span class="age">%s · %s</span></td>'
+                 '<td class="ours">%s</td><td class="why"><b>%s</b><br>%s</td><td class="ct">%s</td></tr>'
+                 % (cls, esc(x["name"]), age_txt(x), esc(gdom.get(x["id"], "—")),
+                    STATE_CN[st], gt, q, v))
+    h.append('</tbody></table>')
+    h.append('<p class="sub">逐条判定理由（「部分」为什么只算部分）见 '
+             '<code>docs/pre6-guide-mapping.md</code>，与这里同源于 <code>data/derived/pre6_guide.json</code>。</p>')
+    h.append('</section>')
+    return "\n".join(h)
+
+
+secs = "\n".join(section(r, i == 0) for i, r in enumerate(res)) + "\n" + guide_section()
 over = "".join('<tr><td>%s</td><td class="ct">%d–%d 岁</td><td class="ct">%d</td><td class="ct">%d</td><td>%s</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td></tr>'
                % (r["cn"], r["alo"], r["ahi"], r["n"], r["pn"], "已判", r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100) for r in res)
 over += "".join('<tr class="todo"><td>%s</td><td class="ct">—</td><td class="ct">%d</td><td class="ct">—</td><td>待判</td><td class="ct">—</td><td class="ct">—</td><td class="ct">—</td></tr>'
@@ -277,8 +397,9 @@ if len(res) <= 3:
 else:
     lo = min(res, key=lambda r: r["concept"])
     hi = max(res, key=lambda r: r["concept"])
-    h1 = ("%d 个领域走完，概念化从 %.0f%%（%s）到 %.0f%%（%s），还有 %d 个待判"
-          % (len(res), lo["concept"] * 100, lo["cn"], hi["concept"] * 100, hi["cn"], len(todo)))
+    h1 = ("%d 个领域全部判完，概念化从 %.0f%%（%s）到 %.0f%%（%s）"
+          % (len(res), lo["concept"] * 100, lo["cn"], hi["concept"] * 100, hi["cn"])
+          + ("，还有 %d 个待判" % len(todo) if todo else "——没有待判的领域了"))
 
 tokens_css = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
 
@@ -306,7 +427,8 @@ __TOKENS__
   .sub{margin:0 0 10px;font-size:13px;color:#6d675b;max-width:72ch}
   .bar{display:flex;height:20px;margin:10px 0 6px;border-radius:4px;overflow:hidden}
   .bar .seg{display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
-  .bar .has{background:#1e63b0}.bar .form{background:#d08a2c}.bar .none{background:#c9c0b2;color:#4a453d}
+  .bar .has{background:#1e63b0}.bar .form{background:#d08a2c}.bar .guide{background:#2f7d5f}
+  .bar .none{background:#c9c0b2;color:#4a453d}
   .scale{display:flex;justify-content:space-between;font-size:11.5px;color:#8a8275;margin:0 0 8px}
   table{width:100%;border-collapse:collapse;font-size:12.6px;background:var(--card);
         border:1px solid var(--line);border-radius:6px;overflow:hidden}
@@ -321,6 +443,12 @@ __TOKENS__
   td.ct{text-align:right;font-variant-numeric:tabular-nums;color:#57534c}
   tr.s-form td.nm{box-shadow:inset 3px 0 0 #d08a2c}
   tr.s-none td.nm{box-shadow:inset 3px 0 0 #c9c0b2}
+  tr.s-guide td.nm{box-shadow:inset 3px 0 0 #2f7d5f}
+  table.gt{table-layout:fixed}
+  table.gt th:first-child,table.gt td:first-child{width:30%}
+  table.gt th:nth-child(2),table.gt td:nth-child(2){width:10%;white-space:nowrap}
+  table.gt th:nth-child(3),table.gt td:nth-child(3){width:auto}
+  table.gt th:nth-child(4),table.gt td:nth-child(4){width:64px;text-align:center;white-space:nowrap;color:#57534c}
   tr.s-has td.nm{box-shadow:inset 3px 0 0 #1e63b0}
   tr.todo td{color:#a39b8c;background:#fdfaf4}
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 0;padding:0 0 0;border-bottom:1px solid var(--line)}
@@ -348,9 +476,10 @@ __TOKENS__
   <h1>以 Marble 的概念为基准，不按年龄：__H1__</h1>
   <p class="lede">年龄只说明「什么时候教」，概念才说明「教没教」。基准是 Marble 每个领域里的
   <b>全部条目</b>，一条不切；然后逐条问我方：有没有？</p>
-  <p class="rule">判定只有三种，中间态最重要：<b>有</b>＝我方有对应概念（可一条对多条）；
+  <p class="rule">判定四种，中间两态最重要：<b>有</b>＝我方有对应概念（可一条对多条）；
   <b>形有</b>＝教材里有这个内容，但概念层是空的（活动页、开篇、练习里）——
-  <b>这是我们自己的洞，不是教材的</b>；<b>无</b>＝教材不编或不教。</p>
+  <b>这是我们自己的洞，不是教材的</b>；<b>学前有</b>＝教材不编、但《3—6岁儿童学习与发展指南》
+  数学认知里有这条目标——<b>不是缺口</b>；<b>无</b>＝教材和指南都不列。</p>
 
   <h2>12 个领域走到哪<span class="n">已判 __JD__ 个 · 待判 __TD__ 个</span></h2>
   <table><thead><tr><th>领域</th><th class="ct">年龄</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
