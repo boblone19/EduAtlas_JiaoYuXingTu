@@ -476,6 +476,9 @@ function drawFog(g){
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
   const zf = focus>=0 ? 1/(1+0.10*Math.max(camZ-1,0)) : 1/(1+2.6*Math.max(camZ-1,0));
   const inCell = focusCell>=0 && g.i===focus;
+  // D-199：团雾的底噪系数按盘给。人教版 271 个团、半径最大 145px，0.42 会把旋臂糊成亮条
+  // （p99 94 vs Marble 78、局部亮点只有 320 vs 912）；Marble 团小点散，0.42 正好
+  const CF = g.cellFog == null ? 0.42 : g.cellFog;
   g.cells.forEach(cell=>{
     const p = proj(cell.wx, cell.y, cell.z, g.px,g.py);
     const hero = inCell && cell.idx===focusCell;
@@ -484,7 +487,7 @@ function drawFog(g){
     const size = cell.fr*p.s*(hero?2.9:2.1)*(cell.pre?1.5:1);
     if(size < 2) return;
     // 进了星团：本团亮起来，其余压暗（留一点上下文，不把盘面抽空）
-    c.globalAlpha = (inCell ? (hero ? 0.55 : 0.10) : 0.42)*zf
+    c.globalAlpha = (inCell ? (hero ? 0.55 : 0.10) : CF)*zf
                     *(hoverG>=0 && hoverG!==g.i ? 0.45 : 1)*g.a
                     *(cell.pre ? 1.6 : 1)
                     *(filterSub>=0 && cell.w!==filterSub ? 0.18 : 1);

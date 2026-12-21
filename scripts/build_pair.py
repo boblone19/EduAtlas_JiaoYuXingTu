@@ -153,7 +153,9 @@ def build_cn():
                 cells.append({
                     "x": math.cos(a) * r, "y": (h(i * 7.7) - 0.5) * DEP, "z": math.sin(a) * r,
                     "r": r, "a": a, "li": u["li"], "w": k, "br": u.get("br", 0),
-                    "fr": min(max(max(w * r, 8) * 0.62, 16), 62) * 2.35,
+                    # 团半径上限：原来 62*2.35=146px，外圈一册里十几个团叠在一起就把旋臂糊成亮条
+                    # （D-199 实测：p99 94、局部亮点 320，Marble 是 78 / 912）。收到 70px 和 Marble 对齐
+                    "fr": min(max(max(w * r, 8) * 0.62, 16), 29.8) * 2.35,
                     "nm": u.get("zh") or u["name"], "nmEn": u["name"] if u.get("zh") else "",
                     "bk": d["books"][u["li"]]["label"], "n": u["n"], "pt": [],
                     "dm": DOM_CN.get(dom, "") if dom else "",
@@ -477,7 +479,11 @@ def main():
          # （取盘面区域的平均亮度与 99 分位对齐，不是凭眼睛调）。
          "gain": 0.68,
          # 星点中心那团白：只压白芯，不压周围，暗处不会跟着变黑
-         "coreK": 0.56,
+         # D-199：0.56 是为了配合原来的大团雾，雾收小之后白芯可以放回来，
+         # 否则整盘"没有亮点"（p99.9 137，Marble 175）。0.90 是朝 Marble 靠的第一步
+         "coreK": 0.90,
+         # 团雾底噪：0.42 → 0.28（模板 drawFog 的 CF），两边各有各的值
+         "cellFog": 0.28,
 "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
          "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn, "bands": bands_cn,
          "grav": grav_of(ecn, len(pcn),
