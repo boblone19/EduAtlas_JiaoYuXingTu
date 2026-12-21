@@ -153,7 +153,8 @@ def page_rows(doc, pno: int):
     return [join_row(r).strip() for r in cluster_rows(spans_of(doc[pno]))]
 
 
-def scan_section(doc, pdf_start: int, pdf_end: int, body_size: float) -> dict:
+def scan_section(doc, pdf_start: int, pdf_end: int, body_size: float,
+                 loose_example: bool = False) -> dict:
     """一节之内的例题与练习题标记。只认行首出现的「例N」「练习」这类词。"""
     examples, practices, chars = [], [], 0
     for pno in range(pdf_start, pdf_end + 1):
@@ -171,7 +172,14 @@ def scan_section(doc, pdf_start: int, pdf_end: int, body_size: float) -> dict:
             if m:
                 examples.append({"label": m.group(1), "page": pno, "text": text[:90]})
                 continue
+            # 湘教版的无编号例题写成「例某工厂生产了…」，例后既没空格也没编号；
+            # UNNUMBERED_RE 要求「例 + 空白」，这里补一条「例 + 非空白非数字」。
             m = UNNUMBERED_RE.match(text)
+            # 湘教版的无编号例题写成「例某工厂生产了…」，例后既没空格也没编号。
+            # 但人教版正文折行后也会出现「例函数关系…」（「反比例函数」被折断），
+            # 所以这条只在补充册里开（loose_example=True），默认关。
+            if not m and loose_example:
+                m = re.match(r"^例[^\s\d如]", text)
             if m:
                 examples.append({"label": None, "page": pno, "text": text[:90]})
                 continue

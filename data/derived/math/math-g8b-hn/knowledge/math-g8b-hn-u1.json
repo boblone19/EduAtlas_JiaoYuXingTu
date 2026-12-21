@@ -1,0 +1,201 @@
+{
+  "unit_id": "math-g8b-hn-u1",
+  "book_id": "math-g8b-hn",
+  "index": 1,
+  "no_cn": null,
+  "kind": "chapter",
+  "name": "数据分析",
+  "pages": {
+    "printed_start": 167,
+    "printed_end": 175
+  },
+  "goals": [
+    {
+      "id": "mg:math-g8b-hn:u1:g1",
+      "type": "concept",
+      "text": "能说明用简单随机样本的平均数与方差估计总体平均数、总体方差为什么合理。",
+      "from": "4.6（p167）议一议：简单随机抽样每个个体同等机会被取到"
+    },
+    {
+      "id": "mg:math-g8b-hn:u1:g2",
+      "type": "skill",
+      "text": "会用样本平均数与样本方差估计总体的平均数与方差，并据此判断两批产品哪批更稳定。",
+      "from": "4.6 例（p167–p169）甲车间 100 个零件（250.6 g、26.82）与乙车间（249.38 g、31.1756）；练习钉子（p169）；习题4.6 第2题 A/B 养殖场鸡蛋（p170）"
+    },
+    {
+      "id": "mg:math-g8b-hn:u1:g3",
+      "type": "skill",
+      "text": "会用样本频率估计总体频率（次品率、收视率等）。",
+      "from": "4.7 例1（p171）次品率估计 3%、例2（p171–p172）收视率估计 32.93%"
+    },
+    {
+      "id": "mg:math-g8b-hn:u1:g4",
+      "type": "skill",
+      "text": "会在平面直角坐标系中画散点图，用一条趋势直线描述两个变量的相关趋势，并用它作预测。",
+      "from": "4.7 身高—体重散点图（p172）与趋势图 y≈-90.439+0.882x（p173）；习题4.7 第3题 居民人均可支配收入（p174）"
+    },
+    {
+      "id": "mg:math-g8b-hn:u1:g5",
+      "type": "skill",
+      "text": "能说出统计的基本过程（收集数据→整理→表示→分析→决策），并据此设计一个可行的调查方案。",
+      "from": "4.7 统计过程流程图（p173）；习题4.6 温故而知新第3题「请你设计一个可行的方案」（p170）"
+    },
+    {
+      "id": "mg:math-g8b-hn:u1:g6",
+      "type": "skill",
+      "text": "会用电子表格函数（AVERAGE/MEDIAN/MODE/VARP）求一组数据的平均数、中位数、众数与方差。",
+      "from": "现代技术应用 用计算机求数据的数字特征（p175）"
+    }
+  ],
+  "points": [
+    {
+      "id": "km:math-g8b-hn-u1:topic",
+      "type": "topic",
+      "label": "数据分析",
+      "page": 167,
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g8b-hn:u1:g1",
+        "mg:math-g8b-hn:u1:g2",
+        "mg:math-g8b-hn:u1:g3",
+        "mg:math-g8b-hn:u1:g4",
+        "mg:math-g8b-hn:u1:g5",
+        "mg:math-g8b-hn:u1:g6"
+      ]
+    },
+    {
+      "id": "km:math-g8b-hn-u1:sec:4.6",
+      "type": "section",
+      "label": "4.6. 总体的平均数与方差的估计",
+      "title": "总体的平均数与方差的估计",
+      "page": 167,
+      "evidence": "section",
+      "goals": [
+        "mg:math-g8b-hn:u1:g1",
+        "mg:math-g8b-hn:u1:g2",
+        "mg:math-g8b-hn:u1:g3",
+        "mg:math-g8b-hn:u1:g4",
+        "mg:math-g8b-hn:u1:g5",
+        "mg:math-g8b-hn:u1:g6"
+      ]
+    },
+    {
+      "id": "km:math-g8b-hn-u1:sec:4.7",
+      "type": "section",
+      "label": "4.7. 统计的简单应用",
+      "title": "统计的简单应用",
+      "page": 171,
+      "evidence": "section",
+      "goals": [
+        "mg:math-g8b-hn:u1:g1",
+        "mg:math-g8b-hn:u1:g2",
+        "mg:math-g8b-hn:u1:g3",
+        "mg:math-g8b-hn:u1:g4",
+        "mg:math-g8b-hn:u1:g5",
+        "mg:math-g8b-hn:u1:g6"
+      ]
+    },
+    {
+      "id": "km:math-g8b-hn-u1:ex:",
+      "type": "example",
+      "label": "例",
+      "text": "例 某工厂有甲、乙两个车间，准备生产一批某种型号的机械零件 .为确",
+      "page": 167,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b-hn:u1:g1",
+        "mg:math-g8b-hn:u1:g2",
+        "mg:math-g8b-hn:u1:g3",
+        "mg:math-g8b-hn:u1:g4",
+        "mg:math-g8b-hn:u1:g5",
+        "mg:math-g8b-hn:u1:g6"
+      ]
+    },
+    {
+      "id": "km:math-g8b-hn-u1:ex:1",
+      "type": "example",
+      "label": "例1",
+      "text": "例1 某工厂生产了一批产品，用简单随机抽样方法从这批产品中抽取 100",
+      "page": 171,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b-hn:u1:g1",
+        "mg:math-g8b-hn:u1:g2",
+        "mg:math-g8b-hn:u1:g3",
+        "mg:math-g8b-hn:u1:g4",
+        "mg:math-g8b-hn:u1:g5",
+        "mg:math-g8b-hn:u1:g6"
+      ]
+    },
+    {
+      "id": "km:math-g8b-hn-u1:ex:2",
+      "type": "example",
+      "label": "例2",
+      "text": "例2 在除夕夜，全国收看《春节联欢晚会》的观众户数占全国观众总户",
+      "page": 171,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b-hn:u1:g1",
+        "mg:math-g8b-hn:u1:g2",
+        "mg:math-g8b-hn:u1:g3",
+        "mg:math-g8b-hn:u1:g4",
+        "mg:math-g8b-hn:u1:g5",
+        "mg:math-g8b-hn:u1:g6"
+      ]
+    },
+    {
+      "id": "km:math-g8b-hn-u1:pr:1",
+      "type": "practice",
+      "label": "习题",
+      "block": "practice",
+      "page": 170,
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g8b-hn:u1:g1",
+        "mg:math-g8b-hn:u1:g2",
+        "mg:math-g8b-hn:u1:g3",
+        "mg:math-g8b-hn:u1:g4",
+        "mg:math-g8b-hn:u1:g5",
+        "mg:math-g8b-hn:u1:g6"
+      ]
+    },
+    {
+      "id": "km:math-g8b-hn-u1:pr:2",
+      "type": "practice",
+      "label": "做一做",
+      "block": "practice",
+      "page": 172,
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g8b-hn:u1:g1",
+        "mg:math-g8b-hn:u1:g2",
+        "mg:math-g8b-hn:u1:g3",
+        "mg:math-g8b-hn:u1:g4",
+        "mg:math-g8b-hn:u1:g5",
+        "mg:math-g8b-hn:u1:g6"
+      ]
+    },
+    {
+      "id": "km:math-g8b-hn-u1:pr:3",
+      "type": "practice",
+      "label": "习题",
+      "block": "practice",
+      "page": 174,
+      "evidence": "practice",
+      "goals": [
+        "mg:math-g8b-hn:u1:g1",
+        "mg:math-g8b-hn:u1:g2",
+        "mg:math-g8b-hn:u1:g3",
+        "mg:math-g8b-hn:u1:g4",
+        "mg:math-g8b-hn:u1:g5",
+        "mg:math-g8b-hn:u1:g6"
+      ]
+    }
+  ],
+  "stats": {
+    "example": 3,
+    "practice": 3,
+    "section": 2,
+    "topic": 1
+  }
+}

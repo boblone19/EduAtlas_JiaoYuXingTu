@@ -17,7 +17,7 @@
 | 分数 · 小数 · 百分数 | 5–13 岁 | 59 | 59 | 53 | 4 | 0 | 2 | 97% | 90% | 97% |
 | 乘除 | 5–13 岁 | 49 | 49 | 41 | 5 | 0 | 3 | 94% | 84% | 94% |
 | 数的表示与位值 | 5–14 岁 | 47 | 43 | 39 | 5 | 0 | 3 | 94% | 83% | 95% |
-| 数据与统计 | 5–14 岁 | 44 | 40 | 22 | 8 | 0 | 14 | 68% | 50% | 68% |
+| 数据与统计 | 5–14 岁 | 44 | 40 | 27 | 9 | 0 | 8 | 82% | 61% | 80% |
 | 概率 | 6–14 岁 | 14 | 12 | 8 | 2 | 0 | 4 | 71% | 57% | 75% |
 | 比与比例 | 9–14 岁 | 18 | 15 | 12 | 4 | 0 | 2 | 89% | 67% | 87% |
 
@@ -399,24 +399,25 @@
 
 ---
 
-## 数据与统计（5–14 岁）：44 条，教材讲了 68%，概念化 50%
+## 数据与统计（5–14 岁）：44 条，教材讲了 82%，概念化 61%
 
-四态：**有** 22 / **形有** 8 / **学前有** 0 / **无** 14。教材覆盖度 =（有+形有）/ 44 = 68%；概念化率 = 有 / 44 = 50%。
+四态：**有** 27 / **形有** 9 / **学前有** 0 / **无** 8。教材覆盖度 =（有+形有）/ 44 = 82%；概念化率 = 有 / 44 = 61%。
 
-只看小学段（年龄上界 ≤13）的 40 条：有 20 / 形有 7 / 学前有 0 / 无 13，覆盖 **68%**、概念化 **50%**；另外 4 条落在 14–15 岁（初中），本就不在小学教材范围。
+只看小学段（年龄上界 ≤13）的 40 条：有 23 / 形有 9 / 学前有 0 / 无 8，覆盖 **80%**、概念化 **57%**；另外 4 条落在 14–15 岁（初中），本就不在小学教材范围。
 
-### 形有 8 条
+### 形有 9 条
 
 - **Pictograms and tally charts**（5–7 岁）  正字计数与统计表教材都有（三年级下 p66「1个『正』字有（ ）画，代表（ ）人」），已补录 c:sup-math-g3b-u5-s1；但象形图（pictogram，一格一图）人教版不用，仍判形有｜【学前指南】科学·数学认知 目标2（5~6岁）：「能用简单的记录表、统计图等表示简单的数量关系。」——课程里这层有出处，缺口只在我们的概念层。
 - **Data Display Vocabulary**（6–8 岁）  数据、记录、统计表、类别这些词教材都在用，但「统计词汇」作为一层概念没抽
 - **Comparing results from two groups**（6–8 岁）  三年级下 p72 有男女生两组对比、p67 复式表内比较，但「先预测另一组是否相同，再去收集验证」这个动作教材不做
 - **Choosing displays for a purpose**（7–9 岁）  五年级下 p105「条形统计图便于了解数据的大小及差异，折线统计图便于了解变化趋势」正是这条，但这是总复习里的一句对比，没在概念层成条
 - **Statistical Analysis Vocabulary**（9–11 岁）  11 条统计概念里只有「平均数」成条；频数、极差教材在用但没成术语概念；众数、中位数我方不教
-- **Planning a statistical investigation**（10–12 岁）  同 kxeuXm6EyC：三年级下、六年级下 都有完整统计活动（六年级下 p95「设计一张调查表」），但「规划一次统计」没成概念
+- **Average distance from the mean**（11–12 岁）  湘教版八下 4.2 方差用**离差平方**刻画离散程度（p144 起），全章没有讲平均绝对偏差（离差绝对值的平均）。缺口位置明确：4.2 方差节
+- **Writing a data summary**（11–12 岁）  湘教版八下 4.7 有「整理→分析→决策」的流程与用样本估计总体的例子（p171–p174），但没有教怎么写一份数据摘要（描述一组数据的报告），故判 form
 - **What was measured, and how**（11–13 岁）  三年级下 p65「班里每名同学都要参加，每人只能选一个」就是在交代测量口径，但「先说清 n、测什么、怎么测」没成概念
-- **How samples vary**（12–14 岁）  八下 24.1 讲「用样本估计总体」（例3 p155、例4 p155），但没有讲抽样波动/抽样误差的量化，教材未展开
+- **Critiquing statistics in the media**（11–13 岁）  湘教版只在**习题**里设了批判任务：七下复习题6 第13题（同一组利润数据画成两种折线图、问「这样的统计图有误导成分吗」，p186）与八下 4.1 温故知新第4题（三个厂家广告都用 12h 待机时间，分别用平均数/众数/中位数，p144–p145）。没有正文讲解如何识别媒体统计误导，故判 form
 
-### 无 14 条
+### 无 8 条
 
 - **Finding the mode**（7–10 岁）众数在 2022 课标修订版里被删除（旧版 五年级下 有「众数」一节）。逐页核 五年级下 全册无「众数」
 - **Finding the median**（9–11 岁）中位数同样在 2022 课标修订版里被删除。核 五年级下 全册无「中位数」
@@ -425,20 +426,16 @@
 - **Stacked-bar graphs**（10–13 岁）堆积条形图人教版不教。复式条形是并列，不是堆叠
 - **Line plots with fractions**（10–11 岁）点图（line plot）人教版不用，测量数据走条形统计图
 - **Validating and describing categorical data**（10–11 岁）教材不教用电子表格/软件做统计。全部手绘
-- **Average distance from the mean**（11–12 岁）平均绝对偏差（MAD）属初中统计
-- **Writing a data summary**（11–12 岁）写一份完整的数据摘要（n、测什么、怎么测、中心、离散）属初中
-- **Comparing data sets digitally**（11–12 岁）用软件做对比图，教材不涉及
 - **Dot plots**（11–12 岁）点图不教
-- **Critiquing statistics in the media**（11–13 岁）批判媒体统计（截断纵轴、夸大图形）人教版不编
-- **How far apart two groups are**（12–13 岁）两组分布差距的两种读法（视觉重叠与量差），初中
-- **Scatter Graphs & Correlation**（13–14 岁）散点图与相关性属初中高段
 
 ### 前置断层
 
-两端都落在本域的硬前置边 56 条：真断层 1、半断层 10。
+两端都落在本域的硬前置边 56 条：真断层 2、半断层 10。
 
-- 缺 **How far apart two groups are** → 却教了 **Comparing two populations**
+- 缺 **Validating and describing categorical data** → 却教了 **Comparing data sets digitally**
+- 缺 **Validating and describing categorical data** → 却教了 **Planning a statistical investigation**
 - **What was measured, and how**（形有）→ **Describing distributions**（有）
+- **Average distance from the mean**（形有）→ **How far apart two groups are**（有）
 - **Pictograms and tally charts**（形有）→ **Collecting data for a question**（有）
 - **Pictograms and tally charts**（形有）→ **Carrying out a statistical investigation**（有）
 - **Pictograms and tally charts**（形有）→ **Scaled picture and bar graphs**（有）
@@ -447,7 +444,6 @@
 - **Data Display Vocabulary**（形有）→ **Bar graphs**（有）
 - **Data Display Vocabulary**（形有）→ **Line graphs**（有）
 - **Data Display Vocabulary**（形有）→ **Scaled picture and bar graphs**（有）
-- **How samples vary**（形有）→ **Comparing two populations**（有）
 
 ---
 

@@ -64,12 +64,22 @@ def main(book_id: str) -> None:
         for s in ch["sections"]:
             pdf_start = min(s["start"] + offset, pages_all - 1)
             pdf_end = min(s["end"] + offset, pages_all - 1)
-            sc = scan_section(doc, pdf_start, pdf_end, 0)
-            no = s["no"]
-            ch_no, sec_no = no.split(".")
-            sid = "%s-c%s-s%s" % (book_id, int(ch_no), int(sec_no))
-            sec = {"ch": int(ch_no), "sec": int(sec_no), "no": no, "name": s["name"],
-                   "page": s["start"], "kind": "section", "sid": sid,
+            sc = scan_section(doc, pdf_start, pdf_end, 0, loose_example=True)
+            no = s.get("no")
+            # 板块（现代技术应用/数学文化这类）没有节号，按「<book>-x<印刷起始页>」编号，
+            # 与人教版旁栏板块的 sid 规则一致（见 extract_math_junior.main）。
+            if no:
+                ch_no, sec_no = no.split(".")
+                sid = "%s-c%s-s%s" % (book_id, int(ch_no), int(sec_no))
+                kind = "section"
+            else:
+                ch_no = sec_no = None
+                sid = "%s-x%d" % (book_id, s["start"])
+                kind = "activity"
+            sec = {"ch": int(ch_no) if ch_no else None,
+                   "sec": int(sec_no) if sec_no else None,
+                   "no": no, "name": s["name"],
+                   "page": s["start"], "kind": kind, "sid": sid,
                    "pdf_start": pdf_start, "pdf_end": pdf_end,
                    "printed_end": pdf_end - offset, "span_clamped": False,
                    "examples": sc["examples"], "practices": sc["practices"],
