@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""生成 output/web/map.html —— 小学数学 193 条概念按册次与主题排开的概念地图
+"""生成 output/web/mathematics.html —— 小学数学 193 条概念按册次与主题排开的概念地图
 
 主题归属按 102 个单元显式指定（不靠关键词猜）。活动与复习不进主图，单列。
 """
@@ -7,9 +7,9 @@ import json, os, collections
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
 SRC = os.path.join(ROOT, "data", "derived", "concepts.json")
-TPL = os.path.join(ROOT, "web", "templates", "map.html")
+TPL = os.path.join(ROOT, "web", "templates", "mathematics.html")
 TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
-OUT = os.path.join(ROOT, "output", "web", "map.html")
+OUT = os.path.join(ROOT, "output", "web", "mathematics.html")
 
 # ---------- 主题映射与册次顺序抽到 unit_theme.py，网格图 / 星图 / 链条三处共用 ----------
 from unit_theme import (UNIT_THEME, LAYERS, LAYER_LABEL, THEME_ORDER, THEME_NOTE,
@@ -191,6 +191,12 @@ html = html.replace('viewBox="0 0 1700 792"', 'viewBox="0 0 %d %d"' % (payload["
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:
     f.write(html)
+
+# D-153：map.html 改名 mathematics.html（"map" 一个词同时指数学网格图和所有地图，读不出是什么）。
+# 旧地址留一张跳转壳，别让书签和旧链接 404。
+from _redirect import write_stub
+write_stub(os.path.join(ROOT, "output", "web", "map.html"), "mathematics.html",
+           "数学概念地图已改名为 mathematics.html")
 
 print("主图 %d 条 | 未上链 %d 条 | 主题 %d 个" % (len(points), len(offchain), len(themes)))
 print("画布 %d × %d" % (payload["W"], H))

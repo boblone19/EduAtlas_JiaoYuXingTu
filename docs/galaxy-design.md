@@ -17,7 +17,17 @@
 | `output/web/_legacy/map3d.html` | 人教版单星系（**存档参照系**，D-152 退场，无入口只留链接） | `scripts/build_galaxy.py` |
 | `output/web/_legacy/map3d-marble.html` | Marble 单星系（**存档参照系**，D-152 退场） | `scripts/build_marble_galaxy.py` |
 | `output/web/map3d.html` / `map3d-marble.html` / `map3d-galaxy.html` | 约 570 B 跳转壳 → `map3d-pair.html`，旧链接兜底，**无功能** | `scripts/_redirect.py` |
-| `output/web/map3d-cone.html` | 旧的 V 形锥体版，**已退场**，只留档 | `scripts/build_map3d.py` |
+| `output/web/map3d-cone.html`（壳）· `_legacy/map3d-cone.html` | 旧的 V 形锥体版，**已退场**，只留档 | `scripts/build_map3d.py` |
+
+**两个星系的名字**（D-153 定，全站统一）：
+
+| 星系名 | 指什么 | 盘上标的轴 |
+|---|---|---|
+| `星系-中国小学人教版` | 人教版小学 3 科 · 12 册 · 551 星点 | 星环 = 册次（12 环） |
+| `星系-海外小学 Marble版` | Marble 数学 514 + 英语 327 · 外部对照 | 星环 = 起始年龄（3–13 岁） |
+
+教材体系简称（人教版 / 湘少版 / Marble）在叙述里照旧用；**只有"星系这一层"用全名**——
+一句话里同时塞两个全名会读不动。
 
 > **单盘为什么还留**：只作视觉调参的 1:1 参照。它**没有独占功能**——三层就地展开、臂雾、旋臂、
 > 递进星桥、孤星、科目筛选、逐点页码清单、年级↔年龄对照，全在星系群里。

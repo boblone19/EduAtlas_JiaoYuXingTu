@@ -2765,3 +2765,44 @@ linkcheck：内部链接 115 · 失效 0。
   （`build_payload()` 被 pair import）。
 
 **未动**：`map3d-cone.html`（锥体，D-144 就退场了，无入口）保持原位，问过两次没答，不擅自搬。
+
+## D-153 锥体挪进 `_legacy/`；`map.html` 改名 `mathematics.html`；两个星系定名（2026-12-21）
+
+三件事一起做，都是"名称说清楚自己是什么"。
+
+**1. 锥体也进存档**
+`build_map3d.py` 的产物改到 `output/web/_legacy/map3d-cone.html`，原地址留跳转壳。
+它 D-144 就退场了、没有任何入口，是 `_legacy/` 里最该待着的一个。
+模板导航随之下沉一级（`../map3d-pair.html` / `../mathematics.html` …）。
+
+**2. `map.html` → `mathematics.html`**
+"map" 这个词在这套站里同时指：数学那张概念网格图、语文那张（chnmap）、英语那张（enmap）。
+"map.html" 既不说明学科也不说明是图，唯一一个不带前缀的反而是数学——这是最难记的一种命名。
+改名后三张对齐：`mathematics.html` / `chnmap.html` / `enmap.html`（后两张因历史原因叫 map，
+但它们的学科在前缀里，不会误读；这次不动，免得一次改三张把链接面全打散）。
+- 模板 `web/templates/map.html` → `mathematics.html`（git mv，保留历史）。
+- 引用全改：`build_map.py` 的 TPL/OUT、`chnmap` / `enmap` / `map3d_cone` / `map3d_pair` /
+  `map3d` 六个模板的导航、`build_shelf.py`（门户两处 href）、`build_chains.py` / `unit_theme.py`
+  / `build_map3d.py` 的注释。
+- 旧地址 `output/web/map.html` 留跳转壳 → `mathematics.html`。
+- 门户口径不变：数学仍是第一张（`数学 · N 列`），只是文件名换了。
+
+**踩到的坑（记一笔）**：批量替换 `map\.html` 把 `chnmap.html` → `chnmathematics.html`、
+`enmap.html` → `enmathematics.html` 也一起改了——因为 `chnmap.html` 里就含 `map.html` 这个子串。
+已经全部回改并复查（`Select-String chnmathematics|enmathematics` 零命中）。
+教训：**改文件名要先想清楚这个串还会嵌在谁里面**，不能直接对全仓做正则替换。
+
+**3. 两个星系定名**
+- `人教版小学` → **`星系-中国小学人教版`**
+- `Marble 星系` → **`星系-海外小学 Marble版`**
+
+落点：`build_pair.py` 的 `gal[].title`（盘名、面包屑根、星卡 meta 都用它）、
+两个单盘页的 `<title>` 与 `#title`、星系群页 `<title>` 与 `#sub`。
+页面主标题从「星系群 · 人教版 × Marble」改成「教育星图 · 星系群」，副标题写两个全名——
+主标题不该是两个内部简称的并列，它得先说明这个页面是什么。
+**叙述里的教材简称不动**（人教版 / 湘少版 / Marble）：一句话里同时塞两个全名会读不动，
+"星系这一层用全名、讲教材时用简称"是这次定的边界。
+
+**校验**：`python scripts/build_all.py` 22 步全过（含内部链接 119 条 0 失效、地图点链接、首页数字）。
+`build_all` 的步骤里补上了 `build_marble_galaxy.py` 与 `build_pair.py`——它们是产物，不该靠人手补跑
+（锥体仍是手动，写进了 `--list` 之外的说明）。

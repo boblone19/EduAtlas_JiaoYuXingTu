@@ -265,7 +265,7 @@ def main():
             their_only += 1
 
     gal = [
-        {"k": "cn", "title": "人教版小学", "sub": "3 科 · 12 册 · 551 星点",
+        {"k": "cn", "title": "星系-中国小学人教版", "sub": "3 科 · 12 册 · 551 星点",
          "axis": "星环 = 册次（12 环）", "side": -1, "enter": "_legacy/map3d.html",
          "kinds": ["恒星 · 概念", "行星 · 技能", "小行星 · 知识点"],
          "palette": [{"c": "#6f9dff", "rgb": [111, 157, 255]},
@@ -275,7 +275,7 @@ def main():
          "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn,
          "age": [b.get("age", "") for b in dcn["books"]],
          "subj": [{"w": 0, "name": "数学"}, {"w": 1, "name": "语文"}, {"w": 2, "name": "英语"}]},
-        {"k": "mb", "title": "Marble 星系", "sub": "数学 514 + 英语 327 · 外部对照",
+        {"k": "mb", "title": "星系-海外小学 Marble版", "sub": "数学 514 + 英语 327 · 外部对照",
          "axis": "星环 = 起始年龄（3–13 岁）", "side": 1, "enter": "_legacy/map3d-marble.html",
          "kinds": ["恒星 · 概念", "行星 · 程序", "小行星 · 表征",
                    "星云气 · META", "小行星 · 语言"],

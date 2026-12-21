@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
-"""生成 output/web/map3d-cone.html —— 三科 507 条概念的可旋转 3D 星图（V 形锥体版）
+"""生成 output/web/_legacy/map3d-cone.html —— 三科 507 条概念的可旋转 3D 星图（V 形锥体版）
 
-【已退场，只留档】D-144 起主图是星系版（`build_galaxy.py` → `output/web/map3d.html`）。
-这个锥体版保留生成能力，方便对照；`map.html` / `chnmap.html` / `enmap.html` 里的
-「三科星图」已经指向星系版，不要再把这个文件的产物写回 map3d.html。
+【已退场，只留档】D-144 起主图是星系版（`build_galaxy.py`）；D-152 起对外唯一入口是
+`build_pair.py` → `map3d-pair.html`；D-153 把这份锥体也挪进 `_legacy/`，原地址留跳转壳。
+这个锥体版保留生成能力，方便对照；`mathematics.html` / `chnmap.html` / `enmap.html` 里的
+「教育星图」已经指向星系群，不要再把这个文件的产物写回任何在用地址。
 
-与 map.html 的区别：那张是网格（能读出空格），这张是立体团（能看出形状）。
+与 mathematics.html 的区别：那张是网格（能读出空格），这张是立体团（能看出形状）。
 - 高度 = 册次（12 层）
 - 角度 = 主题/功能分组，组内均匀展开（同一主题占一段弧）
 - 半径 = 固定壳 + 微抖动
@@ -19,7 +20,7 @@ from unit_theme import UNIT_THEME
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
 SRC = os.path.join(ROOT, "data", "derived", "concepts.json")
 TPL = os.path.join(ROOT, "web", "templates", "map3d_cone.html")
-OUT = os.path.join(ROOT, "output", "web", "map3d-cone.html")
+OUT = os.path.join(ROOT, "output", "web", "_legacy", "map3d-cone.html")
 
 LAYERS = [(1, "a"), (1, "b"), (2, "a"), (2, "b"), (3, "a"), (3, "b"),
           (4, "a"), (4, "b"), (5, "a"), (5, "b"), (6, "a"), (6, "b")]
@@ -250,8 +251,13 @@ payload = {
 
 tpl = open(TPL, encoding="utf-8").read()
 html = tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:
     f.write(html)
+# 旧地址兜底：锥体本来就没入口，但历史上被直接贴过链接
+from _redirect import write_stub
+write_stub(os.path.join(ROOT, "output", "web", "map3d-cone.html"), "map3d-pair.html",
+           "V 形锥体版已退场，正跳教育星图")
 
 print("点 %d | 顺序边 %d | 先修边 %d（hard %d，落空 %d）| 组 %d | 数学 %d / 语文 %d / 英语 %d" % (
     len(points), len(links), len(pre), payload["stats"]["preHard"], miss, len(order),

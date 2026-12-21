@@ -295,7 +295,7 @@ def main() -> None:
       </div>
       <div class="flag">不用一册册点开翻了</div>
     </a>
-    <a class="book" href="map.html" style="grid-column: 1 / -1">
+    <a class="book" href="mathematics.html" style="grid-column: 1 / -1">
       <h2>概念地图 <em>三科排开</em></h2>
       <div class="meta">数学按 __N_THEME__ 个主题、语文按 __N_CHN_LINE__ 条能力线、英语按 __N_EN_THEME__ 个话题，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 __N_ALL__ 条还有一张能转的立体星图</div>
       <div class="nums">
@@ -311,7 +311,7 @@ def main() -> None:
   <div class="section-title">三张图：横轴不同，纵轴相同</div>
   <div class="shape">
     <div class="shape-col">
-      <h3><a href="map.html">数学</a> <em>__N_THEME__ 列</em></h3>
+      <h3><a href="mathematics.html">数学</a> <em>__N_THEME__ 列</em></h3>
       <ul>
         <li>横轴是<b>主题</b>，按教材里第一次出现的顺序排：数的认识 → 立体图形 → 加减法 → … → 比和比例。</li>
         <li>__M_UNITS__ 个知识单元，其中 <b>__M_ONCE__ 条主题只在一册出现过</b>（周长、圆、比和比例都是）。</li>
@@ -419,13 +419,13 @@ def main() -> None:
             _en_units += len(_t)
             _en_per[_b.name] = len(_t)
             _en_themes |= {v for v in _t.values() if v}
-    # 数学要和 map.html 上的「191 条上链」对齐：只算知识与技能，且不含「综合实践」那 34 条活动页
+    # 数学要和 mathematics.html 上的「191 条上链」对齐：只算知识与技能，且不含「综合实践」那 34 条活动页
     _n_math = sum(1 for c in _c
                   if c["subject"] == "math" and c["type"] in ("concept", "skill")
                   and UNIT_THEME.get(c["unit_id"]) != "综合实践")
     _chn_lines = read_json(_base / "chn_lines.json")
     _n_chn = sum(l["n"] for l in _chn_lines["lines"])
-    # 主题数要和 map.html 上的一致：进图的那批，不含「综合实践」
+    # 主题数要和 mathematics.html 上的一致：进图的那批，不含「综合实践」
     _n_theme = len({UNIT_THEME[c["unit_id"]] for c in _c
                     if c["subject"] == "math" and c["type"] in ("concept", "skill")}
                    & set(THEME_ORDER))
