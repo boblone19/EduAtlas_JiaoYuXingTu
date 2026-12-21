@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marble 星系 · 数学星云</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#04070c;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;color:#e4eef6}
+  #cv{position:fixed;inset:0;display:block;cursor:grab;touch-action:none}
+  #cv.drag{cursor:grabbing}
+  .hud{position:fixed;z-index:5;pointer-events:none}
+  #top{left:22px;top:18px}
+  #title{font-size:15px;letter-spacing:.18em;color:#8fc9d8;font-weight:600}
+  #sub{margin-top:5px;font-size:11px;letter-spacing:.05em;color:#4d6572}
+  #crumb{margin-top:7px;font-size:13px;color:#7f9aa8;display:none;pointer-events:auto}
+  #crumb b{color:#d8ecf4;font-weight:600}
+  #crumb i{font-style:normal;color:#4f6570;margin:0 6px}
+  #crumb span{cursor:pointer;color:#7fd8e8}
+  #crumb span:hover{text-decoration:underline}
+  #chips{right:20px;top:18px;display:flex;gap:8px;pointer-events:auto}
+  .chip{font-size:12.5px;padding:6px 12px;border-radius:20px;cursor:pointer;
+    border:1px solid rgba(120,190,205,.20);background:rgba(10,18,26,.72);
+    color:#8fa8b4;backdrop-filter:blur(8px);transition:.18s;user-select:none;white-space:nowrap}
+  .chip:hover{border-color:rgba(150,215,230,.5);color:#dcf0f8}
+  .chip.on{background:rgba(20,58,70,.9);border-color:rgba(110,215,232,.55);color:#d8f2fa}
+  .chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  #hint{left:50%;bottom:16px;transform:translateX(-50%);font-size:11.5px;color:#3f5560;
+    letter-spacing:.06em;text-align:center;line-height:1.7}
+  #legend{right:22px;bottom:132px;font-size:11px;color:#5d7683;line-height:1.9;display:none;
+    text-align:right;transition:opacity .2s}
+  #legend b{display:block;color:#7d97a4;font-weight:600;letter-spacing:.1em;margin-bottom:4px;font-size:10px}
+  #legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  #tip{position:fixed;z-index:20;max-width:330px;padding:9px 12px;border-radius:9px;
+    background:rgba(6,12,18,.94);border:1px solid rgba(110,180,200,.26);
+    font-size:12.5px;line-height:1.6;color:#d6e9f2;pointer-events:none;display:none;
+    box-shadow:0 8px 30px rgba(0,0,0,.6);backdrop-filter:blur(10px)}
+  #tip .t{color:#6f8894;font-size:11px;margin-top:3px}
+  #card{position:fixed;right:20px;top:64px;width:340px;max-height:calc(100% - 110px);
+    overflow:auto;z-index:9;display:none;padding:16px 17px 18px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(9,17,24,.96),rgba(5,9,14,.97));
+    border:1px solid rgba(100,170,190,.22);backdrop-filter:blur(16px);
+    box-shadow:0 18px 60px rgba(0,0,0,.65);font-size:13px;line-height:1.68}
+  #card h3{font-size:14.5px;font-weight:600;color:#e6f4fa;line-height:1.5}
+  #card .meta{margin-top:6px;font-size:11.5px;color:#728b96;letter-spacing:.04em}
+  #card .k{font-size:11px;letter-spacing:.14em;color:#54707c;margin:15px 0 6px}
+  #card ul{list-style:none}
+  #card li{padding:4px 0 4px 12px;position:relative;color:#bcd4de;font-size:12.5px}
+  #card li:before{content:"";position:absolute;left:0;top:11px;width:4px;height:4px;
+    border-radius:50%;background:#3f6a76}
+  #card .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;
+    background:rgba(70,140,160,.18);color:#96cfe0;margin:2px 4px 2px 0}
+  #card .why{color:#6d8794;font-size:11.5px;margin-top:2px}
+  #card .x{position:absolute;right:12px;top:10px;font-size:18px;color:#4f6a76;
+    cursor:pointer;line-height:1}
+  #card .x:hover{color:#cfeaf5}
+  #zoomctl{position:fixed;right:20px;bottom:20px;z-index:6;display:flex;flex-direction:column;gap:6px}
+  #zoomctl button{width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:15px;
+    background:rgba(10,18,26,.8);border:1px solid rgba(120,190,205,.20);color:#8fa8b4}
+  #zoomctl button:hover{color:#dcf0f8;border-color:rgba(150,215,230,.5)}
+  #backnav{position:fixed;left:20px;bottom:18px;z-index:6;display:flex;
+    border:1px solid rgba(120,190,205,.20);border-radius:999px;overflow:hidden;
+    background:rgba(8,14,20,.72);backdrop-filter:blur(8px);font-size:12px}
+  #backnav a{padding:6px 13px;color:#88a2ae;text-decoration:none;transition:.15s;white-space:nowrap}
+  #backnav a + a{border-left:1px solid rgba(120,190,205,.14)}
+  #backnav a:hover{color:#dcf0f8;background:rgba(28,66,80,.45)}
+  @media (max-width:760px){
+    #card{left:10px;right:10px;width:auto;top:auto;bottom:54px;max-height:52%}
+    #chips{right:10px;top:66px;left:10px;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+    #crumb{max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .chip{padding:5px 9px;font-size:11px}
+    #top{left:12px;top:12px}#title{font-size:12.5px}#sub{display:none}
+    #zoomctl{right:10px;bottom:16px}
+    #backnav{left:10px;bottom:12px;font-size:11.5px}
+    #backnav a{padding:5px 10px}
+    #backnav a + a{display:none}
+    #hint{font-size:10.5px;bottom:52px;width:100%;padding:0 12px}
+    #legend{display:none !important}
+  }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud" id="top">
+  <div id="title">Marble 星系 · 数学星云</div>
+  <div id="sub">外部对照 · 全科 12 科 1810 条 · 半径 = 起始年龄 3–13 岁</div>
+  <div id="crumb"></div>
+</div>
+<div class="hud" id="chips"></div>
+<div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点星团展开 · 点星看引力（默认不画线）</div>
+<div class="hud" id="legend"></div>
+<div id="tip"></div>
+<div id="card"></div>
+<div id="zoomctl"><button id="zin">＋</button><button id="zout">－</button><button id="zrst">⌂</button></div>
+<nav id="backnav"><a href="map3d.html">← 人教版星系</a><a href="marble.html">Marble 覆盖表</a><a href="index.html">全部科目</a></nav>
+<script>
+const DATA = /*__DATA__*/null;
+
+/* ============ 星云色（冷色系：和人教版那张的蓝/橙/绿明确区分） ============ */
+const SUBJ = DATA.subj;
+const SUBJN = SUBJ.length;
+
+/* 类型 → 星型。Marble 的 5 个 type 正好对得上我们那套恒星/行星/小行星 */
+const TY = [
+  {n:"恒星",  en:"CONCEPTUAL",       sz:7.8, a:1.0,  halo:1},
+  {n:"行星",  en:"PROCEDURAL",       sz:6.3, a:0.95, halo:0},
+  {n:"小行星",en:"REPRESENTATIONAL", sz:4.0, a:0.85, halo:0},
+  {n:"星云气",en:"META",             sz:3.8, a:0.52, halo:2},
+  {n:"彗星",  en:"LANGUAGE",         sz:4.6, a:0.80, halo:0, tail:1}
+];
+
+/* ============ 几何参数 ============ */
+const Q = new URLSearchParams(location.search);
+const GEO = {
+  R0: 96, DR: 48,       // 半径 = 起始年龄：3 岁在 R0，每岁 +DR
+  GAP: 0.17,            // 两片星云之间的空档（弧度）
+  AGAP: 0.085,          // 旋臂之间的空档
+  TW: 0.072,            // 每长一岁，角度外旋这么多 → 旋臂不是直辐条
+  DEP: 8,               // 盘厚
+  SPREAD: 1.65          // 星团雾半径系数
+};
+const AGEMIN = 3;
+let yaw = Q.has("yaw") ? +Q.get("yaw") : 0.75;
+let pitch = Q.has("pitch") ? +Q.get("pitch") : -0.58;
+let zoom = Q.has("zoom") ? +Q.get("zoom") : 1;
+let panX = 0, panY = 0;
+const D = 2150;
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let W=0,H=0,DPR=1,cx0=0,cy0=0;
+
+/* ============ 布局：星云 → 旋臂 → 域 → (域×年龄) 星团 ============ */
+const C = DATA.cells, P = DATA.pts;
+
+// 每片星云占半圆，臂在星云内按条数分角，域在臂内等分
+const ARMS = [];
+SUBJ.forEach((s,si)=>{
+  const base = si*Math.PI + GEO.GAP/2;
+  const span = Math.PI - GEO.GAP;
+  const map = new Map();
+  C.forEach(c=>{
+    if(c.s!==si) return;
+    const k = c.ar;
+    if(!map.has(k)) map.set(k, {ar:k, name:c.am, n:0});
+    map.get(k).n += c.n;
+  });
+  const list = [...map.values()].sort((a,b)=>a.ar-b.ar);
+  const tot = list.reduce((a,x)=>a+x.n,0) || 1;
+  const usable = span - GEO.AGAP*(list.length-1);
+  let cur = base;
+  list.forEach(a=>{
+    const w = usable * a.n / tot;
+    a.si = si; a.a0 = cur; a.a1 = cur + w*0.96; a.w = w;
+    a.mid = (a.a0+a.a1)/2;
+    ARMS.push(a);
+    cur += w + GEO.AGAP;
+  });
+});
+
+// 域子扇区
+const DOM = new Map();   // "s|dom" -> {a0,a1,mid}
+C.forEach(c=>{
+  const key = c.s+"|"+c.d;
+  if(!DOM.has(key)){
+    const arm = ARMS.find(a=>a.si===c.s && a.ar===c.ar);
+    const w = (arm.a1-arm.a0)/Math.max(c.dn,1);
+    const a0 = arm.a0 + w*c.dr;
+    DOM.set(key, {a0, a1:a0+w*0.9, mid:a0+w*0.45, arm});
+  }
+});
+
+// 星团：角度带年龄外旋，半径按年龄
+const hash = n => { let x = Math.sin(n*127.1+311.7)*43758.5453; return x - Math.floor(x); };
+C.forEach((c,i)=>{
+  const dm = DOM.get(c.s+"|"+c.d);
+  c.idx = i;
+  c.li = c.ag - AGEMIN;
+  c.a = dm.mid + c.li*GEO.TW;
+  c.r = GEO.R0 + c.li*GEO.DR + (hash(i*3.3)-0.5)*7;
+  c.y = (hash(i*7.7)-0.5)*GEO.DEP;
+  c.x = Math.cos(c.a)*c.r; c.z = Math.sin(c.a)*c.r;
+  const dw = dm.a1-dm.a0;
+  c.fogR = Math.min(Math.max(dw*c.r*0.52, 9), 26) * GEO.SPREAD;
+  c.pts = [];
+});
+P.forEach((p,i)=>{ p.i = i; C[p.c].pts.push(i); });
+
+// 星团内散布：按类型分圈，类型多则自然分层
+C.forEach(c=>{
+  const R = Math.max(c.fogR*0.62, 5);
+  const byT = [[],[],[],[],[]];
+  c.pts.forEach(pi=>byT[P[pi].t].push(pi));
+  byT.forEach((arr,t)=>{
+    arr.forEach((pi,j)=>{
+      const ang = arr.length===1 ? hash(pi)*6.28 : (j/arr.length)*6.283 + hash(pi*1.7)*0.5;
+      const rr = R * (0.32 + 0.68*Math.sqrt((j+0.7)/arr.length)) * (0.75+0.4*hash(pi*2.9));
+      const q = P[pi];
+      q.ox = Math.cos(ang)*rr; q.oz = Math.sin(ang)*rr;
+      q.oy = (hash(pi*5.1)-0.5)*4;
+      q.ex = 0; q.ez = 0; q.f = 0;
+    });
+  });
+});
+
+/* ============ 精灵 ============ */
+function sprite(size, r,g,b, core, flare){
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const x = c.getContext("2d"), m = size/2;
+  const gd = x.createRadialGradient(m,m,0,m,m,m);
+  gd.addColorStop(0,   `rgba(255,255,255,${core})`);
+  gd.addColorStop(0.16,`rgba(${r},${g},${b},${0.86*core})`);
+  gd.addColorStop(0.42,`rgba(${r},${g},${b},${0.22*core})`);
+  gd.addColorStop(1,   `rgba(${r},${g},${b},0)`);
+  x.fillStyle = gd; x.beginPath(); x.arc(m,m,m,0,6.2832); x.fill();
+  if(flare){
+    const lg = x.createLinearGradient(0,m,size,m);
+    lg.addColorStop(0,`rgba(${r},${g},${b},0)`); lg.addColorStop(.5,`rgba(255,255,255,${0.5*core})`);
+    lg.addColorStop(1,`rgba(${r},${g},${b},0)`);
+    x.fillStyle = lg; x.fillRect(0,m-0.7,size,1.4);
+    const lg2 = x.createLinearGradient(m,0,m,size);
+    lg2.addColorStop(0,`rgba(${r},${g},${b},0)`); lg2.addColorStop(.5,`rgba(255,255,255,${0.5*core})`);
+    lg2.addColorStop(1,`rgba(${r},${g},${b},0)`);
+    x.fillStyle = lg2; x.fillRect(m-0.7,0,1.4,size);
+  }
+  return c;
+}
+const SPR = {};
+SUBJ.forEach(s=>{
+  const [r,g,b] = s.rgb;
+  SPR[s.k] = [
+    sprite(64,r,g,b,1,true),    // 恒星：带十字光芒
+    sprite(64,r,g,b,0.92,false),
+    sprite(48,r,g,b,0.78,false),
+    sprite(48,r,g,b,0.5,false),
+    sprite(64,r,g,b,0.86,false)
+  ];
+  SPR[s.k+"fog"] = (()=>{
+    const size = 256, c = document.createElement("canvas"); c.width=c.height=size;
+    const x = c.getContext("2d"), m = size/2;
+    const gd = x.createRadialGradient(m,m,0,m,m,m);
+    gd.addColorStop(0,   `rgba(${r},${g},${b},0.26)`);
+    gd.addColorStop(0.32,`rgba(${r},${g},${b},0.11)`);
+    gd.addColorStop(0.64,`rgba(${r},${g},${b},0.038)`);
+    gd.addColorStop(1,   `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gd; x.beginPath(); x.arc(m,m,m,0,6.2832); x.fill();
+    return c;
+  })();
+});
+
+/* ============ 状态 ============ */
+let focusCell = -1;
+let pinned = -1;
+let hoverPt = -1, hoverCell = -1;
+let spin = true;
+let onlySubj = null;
+let camZ = 1, camZT = 1, camPX = 0, camPY = 0, panXT = 0, panYT = 0;
+
+/* ============ 投影 ============ */
+let sc = 1;
+function proj(x,y,z){
+  const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  const X = x*cy - z*sy;
+  let Z = x*sy + z*cy;
+  const Y = y*cp - Z*sp;
+  Z = y*sp + Z*cp;
+  const dep = Z + D;
+  const s = sc*camZ*(D/dep);
+  return {x: cx0 + X*s + panX, y: cy0 + Y*s + panY, s, dep};
+}
+
+/* ============ 尺寸 ============ */
+function resize(){
+  DPR = Math.min(devicePixelRatio||1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR; cv.style.width = W+"px"; cv.style.height = H+"px";
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  cx0 = W/2; cy0 = H/2 + (W<760? 10 : 18);
+  fit();
+}
+function fit(){
+  // 透视让近端放大，反推缩放必须逐点带 dep 算包围盒，否则近侧裁出画面
+  const outer = C.reduce((m,c)=>c.r>m?c.r:m, 0) + 96;
+  const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  let mx=0.001, my=0.001;
+  for(let i=0;i<96;i++){
+    for(const yy of [-40, 40]){
+      const a = i/96*6.2832;
+      const x = Math.cos(a)*outer, y = yy, z = Math.sin(a)*outer;
+      const X = x*cy - z*sy; let Z = x*sy + z*cy;
+      const Y = y*cp - Z*sp; Z = y*sp + Z*cp;
+      const dep = Math.max(Z + D, 200);
+      mx = Math.max(mx, Math.abs(X)*D/dep);
+      my = Math.max(my, Math.abs(Y)*D/dep);
+    }
+  }
+  const availX = (W - (W<760? 26 : 96))/2, availY = (H - 118)/2;
+  sc = Math.min(availX/mx, availY/my) * 1.05;
+}
+addEventListener("resize", resize);
+
+/* ============ 输出 ============ */
+function dimmed(p){ return onlySubj && SUBJ[p.s].k !== onlySubj; }
+function cellAlpha(c){ return (onlySubj && SUBJ[c.s].k!==onlySubj) ? 0.12 : 1; }
+// 进了星团之后，同一条旋臂上的星团留一点上下文，其余压暗（否则盘面像被抽空）
+function sameArm(cell){
+  if(focusCell<0) return false;
+  const f = C[focusCell];
+  return cell.s===f.s && cell.ar===f.ar;
+}
+
+function drawCore(){
+  // 银心 = 3 岁起点。Marble 没有"第几册"，所以中心不是"一年级上册"，只是年龄轴的零点
+  const c = ctx; const p = proj(0,0,0);
+  const R = (GEO.R0+26)*p.s*2.6;
+  c.save(); c.globalCompositeOperation = "lighter";
+  const g = c.createRadialGradient(p.x,p.y,0,p.x,p.y,R);
+  g.addColorStop(0,   "rgba(210,240,250,0.20)");
+  g.addColorStop(0.18,"rgba(140,195,215,0.09)");
+  g.addColorStop(0.48,"rgba(80,140,165,0.035)");
+  g.addColorStop(1,   "rgba(50,95,120,0)");
+  c.fillStyle = g; c.beginPath(); c.arc(p.x,p.y,R,0,6.2832); c.fill();
+  c.fillStyle = "rgba(240,252,255,0.75)";
+  c.beginPath(); c.arc(p.x,p.y, Math.max(1.8*p.s,1.2), 0, 6.2832); c.fill();
+  c.restore();
+}
+
+function drawRings(){
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  for(let li=0; li<=10; li++){
+    const r = GEO.R0 + li*GEO.DR;
+    const a = onlySubj ? 0.055 : 0.038;
+    c.beginPath();
+    for(let i=0;i<=110;i++){
+      const t = i/110*6.2832;
+      const p = proj(Math.cos(t)*r, 0, Math.sin(t)*r);
+      i? c.lineTo(p.x,p.y) : c.moveTo(p.x,p.y);
+    }
+    c.strokeStyle = `rgba(120,190,210,${a})`; c.lineWidth = 1; c.stroke();
+  }
+  c.restore();
+}
+
+/* 旋臂辉光：把同一旋臂同一岁数的星团连成连续的一条，而不是一堆散点 */
+function drawArmFog(){
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const zf = 1/(1+3.0*Math.max(camZ-1,0));
+  ARMS.forEach(arm=>{
+    const cs = C.filter(x=>x.s===arm.si && x.ar===arm.ar);
+    for(let li=0; li<=10; li++){
+      const row = cs.filter(x=>x.li===li);
+      if(!row.length) continue;
+      const a0 = Math.min.apply(null, row.map(x=>x.a));
+      const a1 = Math.max.apply(null, row.map(x=>x.a));
+      const r = GEO.R0 + li*GEO.DR;
+      const n = Math.max(3, Math.round(Math.max(a1-a0,0.02)*r/46));
+      const on = !onlySubj || SUBJ[arm.si].k===onlySubj;
+      for(let k=0;k<=n;k++){
+        const a = a0 + (a1-a0)*k/n;
+        const p = proj(Math.cos(a)*r, 0, Math.sin(a)*r);
+        const size = (Math.max((a1-a0)/n*r*2.4, 26) + 30) * p.s;
+        // 只当底噪：这一段弧上如果连成亮线，会读成"划痕"（旋臂靠星团雾来成形）
+        c.globalAlpha = (focusCell>=0 ? (C[focusCell].li===li?0.10:0.03) : 0.085) * (on?1:0.14) * zf;
+        c.drawImage(SPR[SUBJ[arm.si].k+"fog"], p.x-size/2, p.y-size/2, size, size);
+      }
+    }
+  });
+  c.restore(); c.globalAlpha = 1;
+}
+
+function drawFog(){
+  const c = ctx;
+  // 放大后每团雾的屏幕面积按 camZ² 涨，加性混合叠十几层会饱和成白色 → 雾必须随 zoom 快衰
+  const zf = 1/(1+3.2*Math.max(camZ-1,0));
+  const zfF = 1/(1+0.9*Math.max(camZ-1,0));
+  c.save(); c.globalCompositeOperation = "lighter";
+  C.forEach(cell=>{
+    const p = proj(cell.x, cell.y, cell.z);
+    const size = cell.fogR*p.s*(focusCell>=0?1.9:2.7);
+    if(size < 2) return;
+    c.globalAlpha = (focusCell>=0
+      ? (cell.idx===focusCell ? 0.8*zfF : (sameArm(cell) ? 0.24*zf : 0.10*zf))
+      : 0.72*zf) * cellAlpha(cell);
+    c.drawImage(SPR[SUBJ[cell.s].k+"fog"], p.x-size/2, p.y-size/2, size, size);
+  });
+  c.restore(); c.globalAlpha = 1;
+}
+
+function ptPos(i){
+  const p = P[i], cell = C[p.c];
+  let ox = p.ox, oz = p.oz;
+  if(focusCell>=0 && p.c===focusCell && p.f>0){
+    ox = p.ox + (p.ex-p.ox)*p.f;
+    oz = p.oz + (p.ez-p.oz)*p.f;
+  }
+  return [cell.x + ox, cell.y + p.oy, cell.z + oz];
+}
+
+function drawStars(){
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const list = P.map((p,i)=>({p,i, q: proj.apply(null, ptPos(i))}))
+                .sort((a,b)=> b.q.dep - a.q.dep);
+  list.forEach(({p,i,q})=>{
+    const ty = TY[p.t];
+    let aBase = dimmed(p) ? 0.09 : 1;
+    if(focusCell>=0 && p.c!==focusCell) aBase *= (sameArm(C[p.c]) ? 0.42 : 0.2);
+    if(pinned>=0 && p.c!==P[pinned].c) aBase *= 0.55;
+    const sz = ty.sz * q.s * (0.78 + 0.85*Math.sqrt(Math.min(p.cv,1))) * (focusCell===p.c ? 1.3 : 1);
+    if(sz < 0.4) return;
+    c.globalAlpha = Math.min(1, aBase * ty.a);
+    const sp = SPR[SUBJ[p.s].k][p.t];
+    c.drawImage(sp, q.x-sz, q.y-sz, sz*2, sz*2);
+    // 恒星有十字光芒，星云气有大而淡的晕
+    if(ty.halo===1 && sz>7 && aBase>0.5){
+      c.globalAlpha = Math.min(1, aBase*0.45);
+      c.drawImage(sp, q.x-sz*2.1, q.y-sz*2.1, sz*4.2, sz*4.2);
+    }
+    if(ty.halo===2){
+      c.globalAlpha = Math.min(0.5, aBase*0.22);
+      c.drawImage(SPR[SUBJ[p.s].k+"fog"], q.x-sz*4, q.y-sz*4, sz*8, sz*8);
+    }
+    // 彗星：一条短拖尾。必须在屏幕空间算——用展开后的点作锚，
+    // 拿未展开的 ox/oz 当起点会在进星团时拉出一根穿越全屏的假直线。
+    if(ty.tail && sz>2.5){
+      const cp = proj(C[p.c].x, C[p.c].y, C[p.c].z);
+      const ux = q.x-cp.x, uy = q.y-cp.y, ul = Math.hypot(ux,uy) || 1;
+      const L = sz*2.4;
+      const A = {x: q.x - ux/ul*L, y: q.y - uy/ul*L};
+      const g2 = c.createLinearGradient(A.x,A.y,q.x,q.y);
+      const [r,gg,b] = SUBJ[p.s].rgb;
+      g2.addColorStop(0, `rgba(${r},${gg},${b},0)`);
+      g2.addColorStop(1, `rgba(${r},${gg},${b},${0.38*aBase})`);
+      c.save(); c.globalAlpha = 1; c.strokeStyle = g2; c.lineWidth = Math.max(sz*0.45,1);
+      c.lineCap = "round"; c.beginPath(); c.moveTo(A.x,A.y); c.lineTo(q.x,q.y); c.stroke(); c.restore();
+    }
+  });
+  c.restore(); c.globalAlpha = 1;
+  return list;
+}
+
+/* ============ 引力：只在选中时画它直接的上下游 ============ */
+function drawGravity(){
+  if(pinned<0) return;
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const A = proj.apply(null, ptPos(pinned));
+  const rgb = SUBJ[P[pinned].s].rgb.join(",");
+  DATA.edges.forEach(([a,b,hard])=>{
+    if(a!==pinned && b!==pinned) return;
+    const o = a===pinned ? b : a;
+    const B = proj.apply(null, ptPos(o));
+    const mx = (A.x+B.x)/2, my = (A.y+B.y)/2;
+    const dx = B.x-A.x, dy = B.y-A.y, len = Math.hypot(dx,dy) || 1;
+    const bow = Math.min(len*0.22, 44) * (b===pinned? 1 : -1);
+    const qx = mx - dy/len*bow, qy = my + dx/len*bow;
+    c.beginPath(); c.moveTo(A.x,A.y); c.quadraticCurveTo(qx,qy,B.x,B.y);
+    c.strokeStyle = `rgba(${rgb},${b===pinned?0.6:0.4})`;
+    c.lineWidth = hard ? 1.7 : 1.1;
+    c.setLineDash(hard? [] : [4,4]);
+    c.stroke(); c.setLineDash([]);
+    c.fillStyle = `rgba(${rgb},0.85)`;
+    c.beginPath(); c.arc(B.x,B.y,2.3,0,6.2832); c.fill();
+  });
+  // 星桥：跨科目的边，另一端不在图上，往扇区外的空白处画一段出云虚线
+  DATA.xedges.forEach((x,i)=>{
+    if(x.a!==pinned) return;
+    const cell = C[P[pinned].c];
+    const out = Math.sign(Math.cos(cell.a)) || 1;
+    const px = cell.x + out*(92 + 26*(i%3));
+    const pz = cell.z + (hash(x.a)-0.5)*46 + (i%2? 22 : -22);
+    const B = proj(px, -16 - 14*(i%3), pz);
+    c.beginPath(); c.moveTo(A.x,A.y);
+    c.quadraticCurveTo((A.x+B.x)/2, (A.y+B.y)/2 - 26, B.x, B.y);
+    c.strokeStyle = "rgba(255,214,140,0.30)";
+    c.lineWidth = 1.1; c.setLineDash([3,5]); c.stroke(); c.setLineDash([]);
+    c.fillStyle = "rgba(255,226,170,0.55)";
+    c.beginPath(); c.arc(B.x,B.y,1.8,0,6.2832); c.fill();
+    c.font = "10px system-ui"; c.textAlign = "center";
+    c.fillStyle = "rgba(240,205,150,0.6)";
+    c.fillText(x.s, B.x, B.y - 7);
+  });
+  c.restore();
+}
+
+/* ============ 标签 ============ */
+function drawLabels(){
+  const c = ctx; c.save();
+  // 年龄标尺：贴在盘面的实际投影范围里，不拉满整屏（否则盘小、尺长，读数会被误导）
+  const ringR = GEO.R0 + 10*GEO.DR + 30;
+  let ymin = 1e9, ymax = -1e9;
+  for(let i=0;i<48;i++){
+    const a = i/48*6.2832;
+    const p = proj(Math.cos(a)*ringR, 0, Math.sin(a)*ringR);
+    ymin = Math.min(ymin, p.y); ymax = Math.max(ymax, p.y);
+  }
+  let y0 = Math.max(ymin+30, 76), y1 = Math.min(ymax-30, H-86);
+  if(!(y1>y0+80)){ y0 = Math.max(H*0.13, 92); y1 = Math.min(H*0.87, H-92); }
+  const onAge = focusCell>=0 ? C[focusCell].ag : -1;
+  for(let li=0; li<=10; li++){
+    const age = AGEMIN + li;
+    const y = y0 + (y1-y0)*li/10;
+    const on = age===onAge;
+    c.fillStyle = on ? SUBJ[C[focusCell].s].c : "rgba(110,150,165,0.38)";
+    c.fillRect(50, y-0.5, on?14:9, 1);
+    c.font = (on?"600 ":"") + "11px system-ui"; c.textAlign = "right";
+    c.fillStyle = on ? "rgba(220,244,250,0.95)" : "rgba(112,142,155,0.58)";
+    c.fillText(age+" 岁", 44, y+4);
+  }
+  // 星云名（进星团后不画：面包屑里已经有"哪片星云"，画布留白给主体）
+  if(focusCell<0){
+    SUBJ.forEach((s,si)=>{
+      const on = !onlySubj || onlySubj===s.k;
+      const r = GEO.R0 + 10*GEO.DR + 60;
+      const mid = Math.PI/2 + si*Math.PI;
+      const p = proj(Math.cos(mid)*r, 14, Math.sin(mid)*r);
+      // 沿"银心 → 该点"的方向再往外推一点，保证名字落在点云外面，不压星点
+      const dir = Math.atan2(p.y-cy0, p.x-cx0);
+      const lx = Math.max(60, Math.min(W-64, p.x + Math.cos(dir)*36));
+      const ly = Math.max(76, Math.min(H-96, p.y + Math.sin(dir)*44));
+      c.font = "600 14px system-ui"; c.textAlign = "center";
+      c.fillStyle = on ? s.c : "rgba(80,100,110,0.5)";
+      c.globalAlpha = on? 0.92 : 0.4;
+      c.fillText(s.cn, lx, ly);
+      c.font = "10px system-ui"; c.fillStyle = "rgba(120,155,170,0.5)";
+      c.fillText("星云 · "+s.n+" 条", lx, ly+14);
+      c.globalAlpha = 1;
+    });
+    ARMS.forEach(arm=>{
+      if(!Q.has("arms")) return;   // 旋臂名是本脚本的归并口径，默认不上画布（卡片里能看到）
+      const on = !onlySubj || SUBJ[arm.si].k===onlySubj;
+      const a = arm.mid + 10*GEO.TW;
+      const r = GEO.R0 + 10*GEO.DR + 26;
+      const p = proj(Math.cos(a)*r, 8, Math.sin(a)*r);
+      c.font = "10px system-ui"; c.textAlign = "center";
+      c.globalAlpha = on? 0.62 : 0.2;
+      c.fillStyle = "rgba(150,190,205,0.75)";
+      c.fillText(arm.name, p.x, p.y);
+      c.globalAlpha = 1;
+    });
+  }
+  if(focusCell>=0 && pinned<0){
+    const cell = C[focusCell];
+    const p = proj(cell.x, cell.y, cell.z);
+    c.font = "600 14px system-ui"; c.textAlign = "center";
+    c.fillStyle = "rgba(232,248,255,0.95)";
+    c.fillText(cell.dc+" · "+cell.ag+" 岁", p.x, p.y - (W<760? 168 : 122));
+  }
+  c.restore();
+}
+
+function drawSel(){
+  const c = ctx;
+  if(pinned>=0){
+    const p = proj.apply(null, ptPos(pinned));
+    c.save(); c.globalCompositeOperation="lighter";
+    for(let k=0;k<2;k++){
+      c.beginPath(); c.arc(p.x,p.y, 12+k*7, 0, 6.2832);
+      c.strokeStyle = `rgba(${SUBJ[P[pinned].s].rgb.join(",")},${0.5-k*0.22})`;
+      c.lineWidth = 1.2; c.stroke();
+    }
+    c.restore();
+  }
+  if(hoverPt>=0){
+    const p = proj.apply(null, ptPos(hoverPt));
+    c.beginPath(); c.arc(p.x,p.y, 9, 0, 6.2832);
+    c.strokeStyle = "rgba(255,255,255,0.45)"; c.lineWidth = 1; c.stroke();
+  }
+}
+
+/* ============ 主循环 ============ */
+let last = performance.now();
+function frame(t){
+  const dt = Math.min((t-last)/16.7, 3); last = t;
+  if(spin && drag===null) yaw += 0.0011*dt*(Q.has("yaw")?0:1);
+  camZ += (camZT-camZ)*0.10*dt;
+  panX += (panXT-panX)*0.12*dt; panY += (panYT-panY)*0.12*dt;
+  C.forEach(cell=>{
+    const target = (focusCell===cell.idx)?1:0;
+    cell.pts.forEach(pi=>{ P[pi].f += (target-P[pi].f)*0.13*dt; });
+  });
+
+  const g = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, Math.max(W,H)*0.78);
+  g.addColorStop(0, "#08131a"); g.addColorStop(0.45,"#050a10"); g.addColorStop(1,"#02040a");
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+  try{
+    if(!NO.has("core"))   drawCore();
+    if(!NO.has("ring"))   drawRings();
+    if(!NO.has("arm"))    drawArmFog();
+    if(!NO.has("fog"))    drawFog();
+    if(!NO.has("stars"))  drawStars();
+    drawGravity();
+    drawSel();
+    if(!NO.has("label"))  drawLabels();
+  } catch(err){
+    ctx.save();
+    ctx.fillStyle = "#ff5b5b"; ctx.font = "14px monospace"; ctx.textAlign = "left";
+    ctx.fillText("ERR " + (err && err.message), 20, 30);
+    ctx.fillText(String((err && err.stack || "").split("\n")[1] || ""), 20, 50);
+    ctx.restore();
+  }
+  if(Q.has("dbg")){
+    ctx.save();
+    ctx.fillStyle = "#0f0"; ctx.font = "13px monospace"; ctx.textAlign = "left";
+    const on = P.filter((p,i)=>{ const q = proj.apply(null, ptPos(i)); return q.x>-50&&q.x<W+50&&q.y>-50&&q.y<H+50; }).length;
+    ctx.fillText(`W${W|0} H${H|0} sc${sc.toFixed(3)} cam${camZ.toFixed(2)} pan(${panX|0},${panY|0}) cx${cx0|0} cy${cy0|0} c${focusCell} onScreen${on}`, 24, H-70);
+    ctx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ============ 交互 ============ */
+let SNAP = Q.has("snap");
+const NO = new Set((Q.get("no")||"").split(","));
+let drag = null;
+cv.addEventListener("pointerdown", e=>{
+  drag = {x:e.clientX, y:e.clientY, yaw, pitch, px:panX, py:panY, moved:0, btn:e.button};
+  cv.setPointerCapture(e.pointerId); cv.classList.add("drag");
+});
+cv.addEventListener("pointermove", e=>{
+  if(drag){
+    const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+    drag.moved = Math.max(drag.moved, Math.hypot(dx,dy));
+    if(drag.btn===2 || e.shiftKey){ panXT = drag.px+dx; panYT = drag.py+dy; }
+    else { yaw = drag.yaw + dx*0.006; pitch = Math.max(-1.35, Math.min(1.35, drag.pitch - dy*0.005)); }
+    return;
+  }
+  hover(e.clientX, e.clientY);
+});
+cv.addEventListener("pointerup", e=>{
+  const wasDrag = drag && drag.moved > 6;
+  cv.classList.remove("drag"); drag = null;
+  if(wasDrag) return;
+  click(e.clientX, e.clientY);
+});
+cv.addEventListener("contextmenu", e=>e.preventDefault());
+cv.addEventListener("wheel", e=>{
+  e.preventDefault();
+  zoomBy(Math.exp(-e.deltaY*0.0012));
+}, {passive:false});
+function zoomBy(k){ camZT = Math.max(0.35, Math.min(9, camZT*k)); }
+
+function hit(x,y){
+  let best = -1, bd = 1e9;
+  P.forEach((p,i)=>{
+    if(focusCell>=0 && p.c!==focusCell) return;
+    if(dimmed(p)) return;
+    const q = proj.apply(null, ptPos(i));
+    const d = Math.hypot(q.x-x, q.y-y);
+    const lim = (TY[p.t].sz>7?11:9) * Math.max(camZ,0.8);
+    if(d<lim && d<bd){ bd = d; best = i; }
+  });
+  if(best>=0) return {pt:best};
+  let bc = -1, bdc = 1e9;
+  C.forEach(cell=>{
+    if(onlySubj && SUBJ[cell.s].k!==onlySubj) return;
+    const p = proj(cell.x,cell.y,cell.z);
+    const d = Math.hypot(p.x-x, p.y-y);
+    const lim = Math.max(cell.fogR*p.s*1.3, 12);
+    if(d<lim && d<bdc){ bdc = d; bc = cell.idx; }
+  });
+  if(bc>=0) return {cell:bc};
+  return null;
+}
+const tip = document.getElementById("tip");
+function hover(x,y){
+  const h = hit(x,y);
+  hoverPt = h && h.pt!==undefined ? h.pt : -1;
+  hoverCell = h && h.cell!==undefined ? h.cell : -1;
+  if(hoverPt>=0){
+    const p = P[hoverPt], cell = C[p.c];
+    tip.innerHTML = `<div>${esc(p.n)}</div><div class="t">${SUBJ[p.s].cn} · ${esc(cell.dc)} · ${p.a1}${p.a2!==p.a1?"–"+p.a2:""} 岁 · ${TY[p.t].n}</div>`;
+    tip.style.display = "block";
+    tip.style.left = Math.min(x+16, W-330)+"px";
+    tip.style.top = Math.min(y+14, H-80)+"px";
+    cv.style.cursor = "pointer";
+  } else if(hoverCell>=0){
+    const cell = C[hoverCell];
+    tip.innerHTML = `<div>${esc(cell.dc)} · ${cell.ag} 岁</div><div class="t">${SUBJ[cell.s].cn} · ${esc(cell.am)} · ${cell.n} 条 · 点一下展开</div>`;
+    tip.style.display = "block";
+    tip.style.left = Math.min(x+16, W-330)+"px";
+    tip.style.top = Math.min(y+14, H-80)+"px";
+    cv.style.cursor = "pointer";
+  } else {
+    tip.style.display = "none";
+    cv.style.cursor = "";
+  }
+}
+function esc(s){ return String(s).replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m])); }
+
+function click(x,y){
+  const h = hit(x,y);
+  if(!h){ pinned = -1; card.style.display="none"; return; }
+  if(h.pt!==undefined){
+    pinned = h.pt;
+    if(focusCell !== P[h.pt].c) enterCell(P[h.pt].c, false);
+    showStarCard(h.pt);
+    return;
+  }
+  if(h.cell!==undefined) enterCell(h.cell, true);
+}
+
+function enterCell(ci, cam){
+  focusCell = ci; pinned = -1;
+  const cell = C[ci];
+  const RR = [26, 44, 62, 78, 92];
+  [0,1,2,3,4].forEach(t=>{
+    const arr = cell.pts.filter(pi=>P[pi].t===t);
+    arr.forEach((pi,j)=>{
+      const ang = arr.length===1 ? -Math.PI/2 : (j/arr.length)*6.2832 - Math.PI/2;
+      P[pi].ex = Math.cos(ang)*RR[t]; P[pi].ez = Math.sin(ang)*RR[t];
+    });
+  });
+  if(cam){
+    camZT = Math.max(camZT, 3.15);
+    if(SNAP) camZ = camZT;
+    const p = proj(cell.x, cell.y, cell.z);
+    panXT = panX + (cx0 - p.x);
+    const ty = W<760 ? H*0.34 : cy0;
+    panYT = panY + (ty - p.y);
+    if(SNAP){ panX = panXT; panY = panYT; }
+  }
+  if(SNAP) cell.pts.forEach(pi=>{ P[pi].f = 1; });
+  showCellCard(ci);
+  drawCrumb();
+}
+
+const card = document.getElementById("card");
+function closeCard(){ card.style.display = "none"; pinned = -1; legend.style.opacity = 1; }
+
+function showCellCard(ci){
+  const cell = C[ci];
+  const byT = [0,1,2,3,4].map(t=>cell.pts.filter(pi=>P[pi].t===t).length);
+  const list = cell.pts.slice().sort((a,b)=>P[b].cv-P[a].cv).slice(0,6);
+  card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
+    <h3>${esc(cell.dc)} · ${cell.ag} 岁</h3>
+    <div class="meta">${SUBJ[cell.s].cn} · ${esc(cell.d)} · ${esc(cell.am)} · ${cell.n} 条</div>
+    <div class="k">星 点</div>
+    <div>${[0,1,2,3,4].map(t=>byT[t]?`<span class="pill">${TY[t].n} ${byT[t]}</span>`:"").join("")}</div>
+    <div class="k">中 心 性 最 高 的 几 条</div>
+    <ul>${list.map(pi=>`<li>${esc(P[pi].n.slice(0,44))}</li>`).join("")}</ul>`;
+  card.style.display = "block"; legend.style.opacity = 0;
+}
+function showStarCard(pi){
+  const p = P[pi], cell = C[p.c];
+  const pre = DATA.edges.filter(e=>e[1]===pi).map(e=>e[0]);
+  const post = DATA.edges.filter(e=>e[0]===pi).map(e=>e[1]);
+  const nm = i => `<li>${esc(P[i].n.slice(0,46))}</li>`;
+  const xs = DATA.xedges.filter(x=>x.a===pi);
+  card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
+    <h3>${esc(p.n)}</h3>
+    <div class="meta">${SUBJ[p.s].cn} · ${esc(cell.dc)} · ${p.a1}${p.a2!==p.a1?"–"+p.a2:""} 岁 · ${TY[p.t].n} · ${TY[p.t].en}</div>
+    <div class="k">引 力 · 先 会（${pre.length}）</div>
+    ${pre.length? `<ul>${pre.slice(0,8).map(nm).join("")}</ul>`: `<div style="color:#5f7784;font-size:12px">没有硬前置，属起点</div>`}
+    <div class="k">引 力 · 解 锁（${post.length}）</div>
+    ${post.length? `<ul>${post.slice(0,8).map(nm).join("")}</ul>`: `<div style="color:#5f7784;font-size:12px">没有直接下游</div>`}
+    ${xs.length? `<div class="k">星 桥 · 跨 科（${xs.length}）</div>`+xs.slice(0,4).map(x=>
+      `<div style="color:#c8dde6;font-size:12.5px">${x.dir==="pre"?"需要":"支撑"} · ${esc(x.s)} · ${esc(x.n.slice(0,30))}</div>
+       <div class="why">${esc((x.r||"").slice(0,90))}</div>`).join(""):""}`;
+  card.style.display = "block"; legend.style.opacity = 0;
+}
+
+/* ============ 顶栏 ============ */
+const chips = document.getElementById("chips");
+function buildChips(){
+  chips.innerHTML = "";
+  const all = document.createElement("div");
+  all.className = "chip" + (!onlySubj ? " on":"");
+  all.textContent = "全部";
+  all.onclick = ()=>{ onlySubj = null; buildChips(); };
+  chips.appendChild(all);
+  SUBJ.forEach(s=>{
+    const d = document.createElement("div");
+    d.className = "chip" + (onlySubj===s.k ? " on":"");
+    d.innerHTML = `<span class="dot" style="background:${s.c}"></span>${s.cn} <span style="opacity:.6">${s.n}</span>`;
+    d.onclick = ()=>{ onlySubj = onlySubj===s.k ? null : s.k; buildChips(); };
+    chips.appendChild(d);
+  });
+  const sp = document.createElement("div");
+  sp.className = "chip" + (spin?" on":"");
+  sp.textContent = "自转";
+  sp.onclick = ()=>{ spin = !spin; buildChips(); };
+  chips.appendChild(sp);
+}
+
+/* 图例：5 个 type 就是 5 种星型（这块 Marble 比我们多给了数据：它有 type 标注） */
+const legend = document.getElementById("legend");
+function buildLegend(){
+  const tot = [0,0,0,0,0];
+  DATA.tcount.forEach(r=>r.forEach((v,t)=>tot[t]+=v));
+  legend.innerHTML = "<b>星 型 · MARBLE TYPE</b>" +
+    TY.map((t,i)=>`<div><i style="background:${i===3?"#4e7f8c":"#8fd8e8"};opacity:${i===3?0.6:1}"></i>${t.n} ${tot[i]} <span style="color:#3f5560">${t.en}</span></div>`).join("");
+  legend.style.display = "block";
+}
+
+const crumb = document.getElementById("crumb");
+function drawCrumb(){
+  if(focusCell<0){ crumb.style.display="none"; return; }
+  const cell = C[focusCell];
+  crumb.style.display = "block";
+  crumb.innerHTML = `<span onclick="exitAll()">星系全景</span><i>›</i>${SUBJ[cell.s].cn}星云<i>›</i>${esc(cell.dc)}<i>›</i><b>${cell.ag} 岁</b>`;
+}
+function exitAll(){
+  focusCell = -1; pinned = -1; card.style.display="none"; legend.style.opacity = 1;
+  camZT = 1; panXT = 0; panYT = 0; drawCrumb();
+}
+document.getElementById("zin").onclick  = ()=>zoomBy(1.35);
+document.getElementById("zout").onclick = ()=>zoomBy(1/1.35);
+document.getElementById("zrst").onclick = ()=>exitAll();
+addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ if(focusCell>=0||pinned>=0) exitAll(); }
+});
+
+/* ============ URL 直达 ============ */
+function boot(){
+  resize(); buildChips(); buildLegend(); drawCrumb();
+  if(Q.has("c")){ const i = +Q.get("c"); if(C[i]) enterCell(i, true); }
+  if(Q.has("u")){ const i = +Q.get("u"); if(C[i]) enterCell(i, true); }
+  if(Q.has("p")){ const i = +Q.get("p"); enterCell(P[i].c, true); pinned = i; showStarCard(i); }
+  if(Q.has("camz")) camZT = +Q.get("camz");
+  if(Q.has("nospin")) spin = false;
+  requestAnimationFrame(frame);
+}
+boot();
+</script>
+</body>
+</html>

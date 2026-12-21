@@ -1,0 +1,189 @@
+# -*- coding: utf-8 -*-
+"""Marble 星系 · 数学星云 / 英语星云（原型）
+
+数据源（只读，不改）：
+  data/cache/marble/topics.json        Marble os-taxonomy v1，1810 条主题
+  data/cache/marble/dependencies.json  3796 条先修边（topicId 依赖 prerequisiteId）
+
+口径（与 map3d.html「人教版星系」并列，不是同一张图）：
+  星系 = 一套课程体系 + 它自己的时间轴
+    · 人教版：半径 = 册次 1上–6上（12 圈）
+    · Marble ：半径 = 起始年龄 3–13 岁（11 圈）
+  星云 = 科目     数学 514 / 英语 327（其余 10 科 969 条不画，避免稀释）
+  旋臂 = 科目内的方向归并（下面 ARMS，是本脚本的分组，不是 Marble 给的分组）
+  星团 = 域 × 起始年龄 一格（数学 88 / 英语 65）
+  恒星 = CONCEPTUAL  行星 = PROCEDURAL  小行星 = REPRESENTATIONAL
+  星云气 = META  彗星 = LANGUAGE
+  引力 = 科目内部先修边（数学 1177 / 英语 625），默认不画，点开才亮
+  星桥 = 跨科目边（数学 84 条），画成出云的虚线，带 Marble 原文 reason
+
+产物：output/web/map3d-marble.html（自包含，payload 内联）
+"""
+import json, io, os, collections
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOPICS = os.path.join(ROOT, "data/cache/marble/topics.json")
+DEPS = os.path.join(ROOT, "data/cache/marble/dependencies.json")
+TPL = os.path.join(ROOT, "web/templates/map3d_marble.html")
+OUT = os.path.join(ROOT, "output/web/map3d-marble.html")
+
+# 点亮哪几片星云。Marble 没有中文科，语文这一列没有对照物。
+LIT = [
+    ("Mathematics", "math", "数学", "Mathematics", "#6fd6e8"),
+    ("English",     "en",   "英语", "English",     "#a89cf2"),
+]
+
+# 科目内的方向归并：本脚本的分组，用来给一片星云分旋臂（Marble 自己只有 12 个平铺的域）
+ARMS = {
+    "Mathematics": [
+        ("数感与运算", ["Counting & Cardinality", "Number Representation & Place Value",
+                        "Addition & Subtraction", "Multiplication & Division"]),
+        ("分数与比例", ["Fractions", "Ratio & Proportion"]),
+        ("空间与测量", ["Geometry", "Measurement"]),
+        ("思维与数据", ["Mathematical Thinking", "Algebra", "Data & Statistics", "Probability"]),
+    ],
+    "English": [
+        ("读与拼", ["Phonics & Word Reading", "Vocabulary", "Spelling & Word Study",
+                    "Handwriting & Transcription", "Reading Comprehension"]),
+        ("说与写", ["Speaking & Listening", "Grammar & Punctuation",
+                    "Writing Composition", "English Thinking"]),
+    ],
+}
+
+DOMCN = {
+    "Counting & Cardinality": "数数与基数",
+    "Number Representation & Place Value": "数的表示与位值",
+    "Addition & Subtraction": "加减",
+    "Multiplication & Division": "乘除",
+    "Fractions": "分数与小数",
+    "Ratio & Proportion": "比与比例",
+    "Geometry": "几何",
+    "Measurement": "测量",
+    "Mathematical Thinking": "数学思维",
+    "Algebra": "代数",
+    "Data & Statistics": "数据与统计",
+    "Probability": "概率",
+    "Phonics & Word Reading": "拼读与认词",
+    "Vocabulary": "词汇",
+    "Spelling & Word Study": "拼写与词形",
+    "Handwriting & Transcription": "书写与抄写",
+    "Reading Comprehension": "阅读理解",
+    "Speaking & Listening": "听说",
+    "Grammar & Punctuation": "语法与标点",
+    "Writing Composition": "写作",
+    "English Thinking": "英语思维",
+}
+
+TYPES = ["CONCEPTUAL", "PROCEDURAL", "REPRESENTATIONAL", "META", "LANGUAGE"]
+
+
+def main():
+    topics = json.load(io.open(TOPICS, encoding="utf-8"))["topics"]
+    deps = json.load(io.open(DEPS, encoding="utf-8"))["dependencies"]
+    byid = {t["id"]: t for t in topics}
+
+    subj_out = []
+    lit_ids = {}
+    for en, key, cn, full, color in LIT:
+        ts = [t for t in topics if t.get("subject") == en]
+        rgb = [int(color[1:3], 16), int(color[3:5], 16), int(color[5:7], 16)]
+        subj_out.append({"k": key, "cn": cn, "en": full, "c": color, "rgb": rgb, "n": len(ts)})
+        for t in ts:
+            lit_ids[t["id"]] = key
+
+    # 星团 = 域 × 起始年龄
+    cell_ix = {}
+    cells = []
+    pts = []
+    for si, (en, key, cn, full, color) in enumerate(LIT):
+        ts = [t for t in topics if t.get("subject") == en]
+        # 域 → (arm, 臂内序)；ARMS 里没列到的域兜底塞进最后一臂，避免丢点
+        dom_rank = {}
+        for ai, (aname, doms) in enumerate(ARMS[en]):
+            for di, d in enumerate(doms):
+                dom_rank[d] = (ai, di, aname, len(doms))
+        missing = sorted({t["domain"] for t in ts} - set(dom_rank))
+        if missing:
+            print("  警告：%s 有 %d 个域没进 ARMS：%s" % (en, len(missing), missing))
+            last = ARMS[en][-1]
+            for d in missing:
+                dom_rank[d] = (len(ARMS[en]) - 1, len(last[1]), last[0], len(last[1]) + len(missing))
+        # 按域序 + 年龄排，稳定输出
+        ts.sort(key=lambda t: (dom_rank[t["domain"]][:2], t["ageRangeStart"] or 0, t["name"]))
+        for t in ts:
+            ag = int(t.get("ageRangeStart") or 3)
+            ag2 = int(t.get("ageRangeEnd") or ag)
+            dom = t["domain"]
+            ai, di, aname, ndom = dom_rank[dom]
+            k = (si, dom, ag)
+            if k not in cell_ix:
+                cell_ix[k] = len(cells)
+                cells.append({"s": si, "d": dom, "dc": DOMCN.get(dom, dom),
+                              "ar": ai, "am": aname, "dr": di, "dn": ndom,
+                              "ag": ag, "n": 0})
+            ci = cell_ix[k]
+            cells[ci]["n"] += 1
+            ti = TYPES.index(t["type"]) if t["type"] in TYPES else 1
+            pts.append({
+                "s": si, "c": ci, "n": t["name"],
+                "t": ti,
+                "cv": round(float(t.get("centrality") or 0), 3),
+                "a1": ag, "a2": ag2,
+                "ev": len(t.get("evidence") or []),
+                "id": t["id"],
+            })
+
+    ix = {p["id"]: i for i, p in enumerate(pts)}
+    for p in pts:
+        del p["id"]
+
+    edges = []
+    xedges = []
+    for d in deps:
+        a, b = d["topicId"], d["prerequisiteId"]
+        hard = 1 if d.get("strength") == "hard" else 0
+        ia, ib = ix.get(a), ix.get(b)
+        if ia is not None and ib is not None:
+            edges.append([ib, ia, hard])          # [先会, 解锁, 硬/软]
+        elif ia is not None:
+            o = byid[b]
+            xedges.append({"a": ia, "dir": "pre", "s": o["subject"], "n": o["name"], "r": d.get("reason") or ""})
+        elif ib is not None:
+            o = byid[a]
+            xedges.append({"a": ib, "dir": "post", "s": o["subject"], "n": o["name"], "r": d.get("reason") or ""})
+
+    # 类型统计（页头图例用）
+    tcount = [[0] * 5 for _ in LIT]
+    for p in pts:
+        tcount[p["s"]][p["t"]] += 1
+
+    payload = {
+        "meta": {
+            "galaxy": "Marble",
+            "src": "withmarble.com · os-taxonomy v1",
+            "license": "ODbL-1.0 / CC-BY-SA-4.0",
+            "allSubjects": 12, "allTopics": len(topics), "allEdges": len(deps),
+        },
+        "subj": subj_out,
+        "cells": cells,
+        "pts": pts,
+        "edges": edges,
+        "xedges": xedges,
+        "tcount": tcount,
+    }
+
+    tpl = io.open(TPL, encoding="utf-8").read()
+    html = tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+    io.open(OUT, "w", encoding="utf-8").write(html)
+
+    print("点亮 %d 点 / %d 星团 | 引力边 %d | 跨科星桥 %d"
+          % (len(pts), len(cells), len(edges), len(xedges)))
+    for i, s in enumerate(subj_out):
+        print("  %-4s %d 点  %d 星团  类型 %s"
+              % (s["cn"], s["n"], sum(1 for c in cells if c["s"] == i),
+                 "/".join("%s%d" % (TYPES[j][:4].lower(), tcount[i][j]) for j in range(5))))
+    print("写出 %s (%d 字节)" % (OUT, len(html.encode("utf-8"))))
+
+
+if __name__ == "__main__":
+    main()

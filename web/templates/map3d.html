@@ -14,6 +14,7 @@
   .hud{position:fixed;z-index:5;pointer-events:none}
   #top{left:22px;top:18px}
   #title{font-size:15px;letter-spacing:.18em;color:#9fb6e8;font-weight:600}
+  #sub{margin-top:5px;font-size:11px;letter-spacing:.06em;color:#5d6f96}
   #crumb{margin-top:7px;font-size:13px;color:#8fa4cc;display:none;pointer-events:auto}
   #crumb b{color:#dce8ff;font-weight:600}
   #crumb i{font-style:normal;color:#5d6f96;margin:0 6px}
@@ -77,7 +78,7 @@
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div class="hud" id="top"><div id="title">知识宇宙 · 星系星图</div><div id="crumb"></div></div>
+<div class="hud" id="top"><div id="title">知识星系 · 人教版小学</div><div id="sub">3 科 · 12 册 · 551 星点 · 半径 = 册次</div><div id="crumb"></div></div>
 <div class="hud" id="chips"></div>
 <div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点星团进入单元 · 点恒星看引力</div>
 <div id="tip"></div>
@@ -500,7 +501,7 @@ function drawLabels(){
     c.globalAlpha = on? 0.92 : 0.4;
     c.fillText(SUBJ[s].name, lx, p.y);
     c.font = "10px system-ui"; c.fillStyle = "rgba(140,165,205,0.55)";
-    c.fillText(subjTot[s]+" 点", lx, p.y+14);
+    c.fillText("星云 · "+subjTot[s]+" 点", lx, p.y+14);
     c.globalAlpha = 1;
   });
   // 进入单元后：单元名（选中了星点就让位给星点）
