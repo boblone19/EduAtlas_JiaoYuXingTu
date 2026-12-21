@@ -184,7 +184,7 @@ HTML = """<!DOCTYPE html>
 </head>
 <body class="subj-math">
 <div class="wrap">
-  <p class="kicker">对照 · 小学数学 × Marble taxonomy</p>
+  <p class="kicker">对照 · 人教版小学数学 × Marble taxonomy（同一把六年尺）</p>
   <h1>同样六年，Marble 切成 %(n_mar)d 条，我们切成 %(n_our)d 条</h1>
   <p class="lede">两个体系不是同一种东西：Marble 按「可教的一个想法」切，一条能单独教、单独测；
   我们按教材的单元目标切，一条是一册书一个单元里的一句话。所以条数差 %(rate).2f 倍是粒度差，不是谁更全。
@@ -194,7 +194,8 @@ HTML = """<!DOCTYPE html>
   <p class="scope">口径四条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble domain，
   挂法按 Marble 的切法（小数并进 Fractions、运算律进 Mathematical Thinking），不按教材的切法；
   <b>②</b> Marble 侧只取年龄整段落在 5–13 岁的 %(n_mar)d 条（本项目 1–6 年级 = 6–12 岁，前后各放宽 1 岁）；
-  <b>③</b> 本项目算 <b>%(n_our)d 条 = 进图 %(n_orig)d + 补录 %(n_sup)d</b>，activity / review 本身仍不入；
+  <b>③</b> 本项目算 <b>%(n_our)d 条 = 进图 %(n_orig)d + 补录 %(n_sup)d</b>，activity / review 本身仍不入——
+  这一层只取小学 12 册，初中六册 197 条不在同一把尺上（见第二层）；
   <b>④</b> 补录的粒度与 <code>concepts.json</code> 一致——一个板块一条，不按 Marble 的 micro-topic 拆细。</p>
   <ul class="stats">
     <li>Marble 数学全量 <b>%(n_all)d</b> 条</li>
@@ -217,12 +218,14 @@ HTML = """<!DOCTYPE html>
 
   <div class="notes">
     <p class="noteshead">图上看不出来的四件事</p>
-    <div class="note"><b>测量那一行</b><span>补录前写「缺 9 条」，那 9 条根本不是教材没教——时间（认钟表、年月日、24 时计时法）、
+    <div class="note"><b>测量那一行</b><span>补录前这一行只有 %(meas_orig)d 条，对它 %(meas_mar)d 条，判「它细得多」。
+      差的那些不是教材没教——时间（认钟表、年月日、24 时计时法）、
       人民币（元角分、换钱找零）、质量（克千克吨、读秤）、长度测量（身体尺）在教材里编成了活动单元，
-      抽取时整块记成一条 activity，里面一条知识点都没进图。按原页补回 %(n_sup)d 条以后，
-      这一行从「缺 9」翻成「更细 32」。<b>第一层到这里定稿。</b></span></div>
+      抽取时整块记成一条 activity，里面一条知识点都没进图。按原页补回 %(meas_sup)d 条以后，
+      我方 %(meas_our)d 条比它 %(meas_mar)d 条，翻成「我细得多」。<b>第一层到这里定稿。</b></span></div>
     <div class="note"><b>分数这一行</b><span>结论完全取决于小数放哪：本图按 Marble 的切法把小数并进 Fractions，
-      于是 34 比 59、判「我们更细」；若按教材口径让小数独立成一线，立刻变成 19 比 59、判「它细得多」。
+      于是 %(frac_our)d 比 %(frac_mar)d、判「我略细」；若按教材口径让小数独立成一线
+      （小数那 %(frac_dec)d 条从这一行划走），立刻变成 %(frac_alt)d 比 %(frac_mar)d、判「它细得多」。
       同一个领域，两个相反结论。</span></div>
     <div class="note"><b>补录的粒度</b><span>%(n_sup)d 条是按「一个板块一条」补的，和 <code>concepts.json</code> 一样粗。
       若按 Marble 的 micro-topic 拆，光时间一块就能拆出二三十条，测量会一路「更细」到失真；
@@ -235,7 +238,7 @@ HTML = """<!DOCTYPE html>
   <footer>
     数据：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1 的
     <code>data/topics.json</code>（数学 %(n_all)d 条，ODbL-1.0 / CC-BY-SA-4.0）；本项目
-    <code>data/derived/concepts.json</code>（%(n_orig)d 条）与其补录层
+    <code>data/derived/concepts.json</code>（小学 12 册口径 %(n_orig)d 条，全库 422 条含初中六册）与其补录层
     <code>data/derived/concepts_supplement.json</code>（%(n_sup)d 条，每条带印刷页页码）。
     映射表 <code>data/derived/marble_map.json</code>，
     生成脚本 <code>scripts/build_marble_compare.py</code> + <code>scripts/build_marble_html.py</code>。
@@ -246,10 +249,20 @@ HTML = """<!DOCTYPE html>
 </html>
 """
 
+MEAS = next(r for r in rows if r["domain"] == "Measurement")
+FRAC = next(r for r in rows if r["domain"] == "Fractions")
+# 小数在 Fraction 域里被并进去的那几条：图注里的反事实要用真数，不能手写
+import unit_theme as _UT  # noqa: E402
+FRAC_DEC = sum(1 for c in C.main if _UT.UNIT_THEME[c["unit_id"]] == "小数")
+
 html = HTML % {
     "tokens": TOKENS_CSS,
     "n_mar": N_MAR, "n_our": N_OUR, "n_orig": N_OUR_ORIG, "n_sup": N_OUR_SUP,
     "n_all": N_ALL, "rate": RATE,
+    "meas_mar": MEAS["mar"], "meas_our": MEAS["our"],
+    "meas_orig": MEAS["orig"], "meas_sup": MEAS["sup"],
+    "frac_mar": FRAC["mar"], "frac_our": FRAC["our"],
+    "frac_dec": FRAC_DEC, "frac_alt": FRAC["our"] - FRAC_DEC,
     "w": W, "h": H, "svg": "\n".join(svg),
     "light": M_LIGHT, "dark": M_DARK,
 }

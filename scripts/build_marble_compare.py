@@ -59,19 +59,30 @@ mall = [x for x in mt["topics"] if x["subject"] == cfg["taxonomy"]["subject"]]
 mpri = [x for x in mall if x["ageRangeStart"] >= 5 and x["ageRangeEnd"] <= 13]
 
 # ---- 我方 ----
+# 这一层是「同样六年」的同尺对照：Marble 侧只取 5–13 岁，我方就必须只取小学 12 册。
+# 初中六册并进 concepts.json 以后，这里若不卡 grade ≤ 6，条数会从 216 直接涨到 434，
+# 而标题还写着「同样六年」——那是最容易骗到自己的一个数。
 data = json.load(open(CONCEPTS, encoding="utf-8"))
 main = [c for c in data["concepts"]
         if c["subject"] == "math"
         and c["type"] in ("concept", "skill")
+        and (c.get("grade") or 0) <= 6
         and UNIT_THEME[c["unit_id"]] != "综合实践"]
 by_theme = collections.Counter(UNIT_THEME[c["unit_id"]] for c in main)
 
 # ---- 补录层：活动单元里被整块记成 activity 的知识点 ----
 SUPP = os.path.join(ROOT, "data", "derived", "concepts_supplement.json")
 sup_all = json.load(open(SUPP, encoding="utf-8"))["concepts"] if os.path.exists(SUPP) else []
-sup = [c for c in sup_all if UNIT_THEME.get(c["unit_id"]) not in (None, "综合实践")]
-if len(sup) != len(sup_all):
-    raise SystemExit("补录里有单元没进 UNIT_THEME，或挂到了综合实践")
+sup, sup_drop = [], []
+for c in sup_all:
+    if (c.get("grade") or 0) > 6:
+        continue
+    (sup_drop if UNIT_THEME.get(c["unit_id"]) in (None, "综合实践") else sup).append(c)
+if sup_drop:
+    # 「整理和复习」「综合实践」这类单元本来跨主题，挂一条主题会把整块算到某一个方向去，
+    # 所以不参与主题级对照；但条数要说出来，不能让读者以为补录只有 sup 这么多。
+    print("  补录里 %d 条落在不挂主题的单元（%s），不进主题级对照"
+          % (len(sup_drop), "、".join(sorted({c.get("unit_name") or c["unit_id"] for c in sup_drop}))))
 
 # ---- 映射并计数 ----
 missing = sorted((set(by_theme) | {UNIT_THEME[c["unit_id"]] for c in sup}) - set(themes))

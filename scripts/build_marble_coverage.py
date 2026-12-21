@@ -57,6 +57,23 @@ for c in json.load(open(CONCEPTS, encoding="utf-8"))["concepts"]:
 for c in json.load(open(SUPP, encoding="utf-8"))["concepts"]:
     mine[c["id"]] = c
 edges_all = json.load(open(DEPS, encoding="utf-8"))["dependencies"]
+
+# 我方基数与判定表实际引用：页面上必须写清楚「比的池子是多大」，否则百分比没有分母。
+# 初中六册并进来以后，这个分母从「小学 12 册」变成「一至九年级」，不写就等于藏了半张牌。
+ours_used = {o for d in cov["domains"] for it in d["items"] for o in (it.get("ours") or [])}
+N_MINE = len(mine)
+N_MINE_P = sum(1 for c in mine.values() if (c.get("grade") or 99) <= 6)
+N_MINE_J = N_MINE - N_MINE_P
+N_CON = sum(1 for c in mine.values() if not c["id"].startswith("c:sup"))
+N_CON_P = sum(1 for c in mine.values()
+              if not c["id"].startswith("c:sup") and (c.get("grade") or 99) <= 6)
+N_CON_J = N_CON - N_CON_P
+N_SUP = N_MINE - N_CON
+N_USED = len(ours_used)
+N_USED_P = sum(1 for i in ours_used
+               if ((mine.get(i) or {}).get("grade") or 99) <= 6)
+N_USED_J = N_USED - N_USED_P
+
 all_n = {}
 for x in mt.values():
     all_n[x["domain"]] = all_n.get(x["domain"], 0) + 1
@@ -158,8 +175,16 @@ A("四态：**有**＝我方有概念；**形有**＝教材有内容、概念层
   "**学前有**＝教材不编，但《3—6岁儿童学习与发展指南》数学认知里有这条目标（不是缺口）；"
   "**无**＝教材和指南都不列。`学前有`只可能出现在 6 岁前的条目上——指南只覆盖 3–6 岁。")
 A("")
-A("「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看："
-  "Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。")
+A("比的是什么池子（这句比百分比重要）：我方基数 **%d 条**＝教材概念 %d"
+  "（一至六年级 %d · 七至九年级 %d）+ 活动页补录 %d；判定表实际引用到 **%d 条**（小学 %d · 初中 %d）。"
+  "剩下 %d 条没被引用不是漏判——本层是从 Marble 的条目出发问「我方有没有」，"
+  "Marble 没有对应提问的概念，天然不会出现在这张表里。"
+  % (N_MINE, N_CON, N_CON_P, N_CON_J, N_SUP, N_USED, N_USED_P, N_USED_J, N_MINE - N_USED))
+A("")
+A("「小学段」＝年龄上界 ≤13 的条目。这一列留着的唯一用途是跟第一层同尺"
+  "（第一层只比小学 12 册那六年）。本层的判定表已经含初中六册——"
+  "几何、代数、数据与统计、概率、比与比例这几个深到 14–15 岁的域，"
+  "全量口径是拿人教版一至九年级整条线在比，不是「初中不在范围」式的免责。")
 A("")
 if todo:
     A("待判 %d 个域：%s。" % (len(todo), "、".join("%s %d 条" % (DOMAIN_CN[d], n) for d, n in todo)))
@@ -472,7 +497,7 @@ __TOKENS__
 </head>
 <body class="subj-math">
 <div class="wrap">
-  <p class="kicker">对照 · 小学数学 × Marble taxonomy · 第二层</p>
+  <p class="kicker">对照 · 人教版数学（一–九年级）× Marble taxonomy · 第二层</p>
   <h1>以 Marble 的概念为基准，不按年龄：__H1__</h1>
   <p class="lede">年龄只说明「什么时候教」，概念才说明「教没教」。基准是 Marble 每个领域里的
   <b>全部条目</b>，一条不切；然后逐条问我方：有没有？</p>
@@ -486,8 +511,14 @@ __TOKENS__
   <tbody>__OVER__</tbody></table>
   <p class="sub">领域按<b>起始年龄</b>排（小的在前，同龄按跨度、再按条数）——这个顺序是本页定的，
   读起来等于「孩子几岁会撞上这一块」，不是 Marble 的域清单顺序。</p>
-  <p class="sub">「小学段」＝年龄上界 ≤13 的条目，第一层用的是这个子集。有些域深到 15 岁，
-  全量口径会把初中条目也算成我们的缺口，所以两个数要分开读。</p>
+  <p class="sub">比的是什么池子：我方基数 <b>__OURS__ 条</b>＝教材概念 __CON__（一至六年级 __CONP__ ·
+  七至九年级 __CONJ__）+ 活动页补录 __SUP__；判定表实际引用到 <b>__USED__ 条</b>
+  （小学 __USEDP__ · 初中 __USEDJ__）。
+  剩 __UNUSED__ 条没被引用不是漏判——这层是从 Marble 的条目出发问「我方有没有」，
+  Marble 没有对应提问的概念天然不在这张表上。</p>
+  <p class="sub">「小学段」＝年龄上界 ≤13 的条目，这一列只跟第一层同尺用（第一层只比小学六年）。
+  本层判定表已含初中六册，所以几何、代数、数据与统计、概率、比与比例这几个深到 14–15 岁的域，
+  全量口径是拿一至九年级整条线在比，不再有「初中本就不在范围」的免责。</p>
 
   <nav class="tabs">__TABS__</nav>
 __SECS__
@@ -520,7 +551,12 @@ document.querySelectorAll('.tab').forEach(function (b) {
 """
 
 repl = {"__TOKENS__": tokens_css, "__H1__": h1, "__OVER__": over, "__TABS__": tabs,
-        "__SECS__": secs, "__JD__": str(len(res)), "__TD__": str(len(todo))}
+        "__SECS__": secs, "__JD__": str(len(res)), "__TD__": str(len(todo)),
+        "__OURS__": str(N_MINE), "__OURSP__": str(N_MINE_P), "__OURSJ__": str(N_MINE_J),
+        "__CON__": str(N_CON), "__CONP__": str(N_CON_P), "__CONJ__": str(N_CON_J),
+        "__SUP__": str(N_SUP),
+        "__USED__": str(N_USED), "__USEDP__": str(N_USED_P), "__USEDJ__": str(N_USED_J),
+        "__UNUSED__": str(N_MINE - N_USED)}
 html = TPL
 for k, v in repl.items():
     html = html.replace(k, v)
