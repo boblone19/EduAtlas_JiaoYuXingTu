@@ -9,7 +9,7 @@
 import json, os, re
 
 ROOT = r"D:\Bob\Documents\Github\elementary-school"
-SRC = os.path.join(ROOT, "output", "web", "map3d.html")
+SRC = os.path.join(ROOT, "output", "web", "map3d-cone.html")
 TPL = os.path.join(ROOT, "web", "templates", "map3d_dna.html")
 OUT = os.path.join(ROOT, "output", "web", "map3d-dna.html")
 

@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
-"""生成 output/web/map3d.html —— 三科 507 条概念的可旋转 3D 星图
+"""生成 output/web/map3d-cone.html —— 三科 507 条概念的可旋转 3D 星图（V 形锥体版）
+
+【已退场，只留档】D-144 起主图是星系版（`build_galaxy.py` → `output/web/map3d.html`）。
+这个锥体版保留生成能力，方便对照；`map.html` / `chnmap.html` / `enmap.html` 里的
+「三科星图」已经指向星系版，不要再把这个文件的产物写回 map3d.html。
 
 与 map.html 的区别：那张是网格（能读出空格），这张是立体团（能看出形状）。
 - 高度 = 册次（12 层）
@@ -14,8 +18,8 @@ from unit_theme import UNIT_THEME
 
 ROOT = r"D:\Bob\Documents\Github\elementary-school"
 SRC = os.path.join(ROOT, "data", "derived", "concepts.json")
-TPL = os.path.join(ROOT, "web", "templates", "map3d.html")
-OUT = os.path.join(ROOT, "output", "web", "map3d.html")
+TPL = os.path.join(ROOT, "web", "templates", "map3d_cone.html")
+OUT = os.path.join(ROOT, "output", "web", "map3d-cone.html")
 
 LAYERS = [(1, "a"), (1, "b"), (2, "a"), (2, "b"), (3, "a"), (3, "b"),
           (4, "a"), (4, "b"), (5, "a"), (5, "b"), (6, "a"), (6, "b")]

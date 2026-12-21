@@ -2533,3 +2533,25 @@ D-126 留的口子：数学思维域覆盖 96%、概念化 24%，差的 36 条�
 4. 册次刻度画在盘内 3 点钟方向会被透视压到中间、和英语臂打架，改左侧竖标尺。
 5. 手机 390 宽：6 个 chip 一行放不下会溢出，改换行 + 右对齐；科名标签夹到 [52, W-52] 内。
 6. 全景画彗星 = 划痕；全景画星桥 = 蜘蛛网。两条都收到"进单元之后"。
+
+## D-144 星系版升为主图，V 形锥体退场
+
+用户看过原型后定：「保留星系版当主图，把 map3d 的 V 形锥体下掉」。（同轮一并定：语文一年级「古人对风景的雅称」不做，那条线作废，不进 extras。）
+
+**为什么是"接管 map3d.html"而不是"多一个页面"**
+`map.html` / `chnmap.html` / `enmap.html` 三张概念地图的「三科星图」链接都指向 `map3d.html`，门户也只有这一个入口。所以星系版必须落在 `map3d.html` 上，锥体另存——否则要么入口断掉，要么两个入口让用户选哪个是真图。
+
+**重命名（git mv，历史不断）**
+- `web/templates/map3d.html` → `web/templates/map3d_cone.html`（旧锥体模板）
+- `web/templates/map3d_galaxy.html` → `web/templates/map3d.html`（星系版接管主模板名）
+- `scripts/build_map3d.py`：产物改 `output/web/map3d-cone.html`；文件头写明"已退场，只留档，不要再写回 map3d.html"
+- `scripts/build_galaxy.py`：产物改 `output/web/map3d.html`，并额外写一张 500 字节的跳转页覆盖旧的 `map3d-galaxy.html`（原型期的书签/标签页不至于 404）
+- `scripts/build_map3d_dna.py`：`SRC` 改 `map3d-cone.html`（它靠 raw_decode 抠锥体那份 payload，指错了会读成星系 payload 后崩）
+- `scripts/build_all.py`：「页面·立体星图」这一步换成 `build_galaxy.py`；锥体不再进常规流程
+- README 里 map3d 那段整段重写：链路、默认不画线、全景不画彗星星桥、锥体留档位置
+
+**顺手补的两件事（升主图之后才有意义）**
+1. 主图没有回去的路：底部左侧加一条 `← 全部科目 / 数学那张 / 语文那张 / 英语那张` 玻璃胶囊，样式跟深底一致；手机上只留「← 全部科目」，其余收起。
+2. 手机上进单元后，面板吃掉下半屏、面包屑被挤成三行、科名和单元名打架。改：面包屑单行省略、chip 行下移、进单元后不画三个科名、镜头把单元推到上方 1/3。
+
+校验：`python data/cache/linkcheck.py` → 内部链接 103 · 失效 0。

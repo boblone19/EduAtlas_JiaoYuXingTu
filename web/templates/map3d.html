@@ -3,654 +3,815 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>小学六年，什么先什么后</title>
+<title>星系星图 · 小学课本知识宇宙</title>
 <style>
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:#0a0b0d;color:#f2efe6;overflow:hidden}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
-  canvas.drag{cursor:grabbing}
-
-  .hud{position:fixed;left:5.2vw;top:46%;transform:translateY(-50%);width:340px;pointer-events:none}
-  .kicker{margin:0 0 16px;font-size:11px;letter-spacing:.22em;color:#6f7a8a}
-  h1{margin:0;font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif;
-     font-size:clamp(28px,3.15vw,46px);line-height:1.22;font-weight:600;letter-spacing:.01em}
-  h1 em{font-style:normal;color:#ff6b5a}
-  .lede{margin:20px 0 0;font-size:13px;line-height:1.85;color:#8f99a7;max-width:27ch}
-  .lede b{color:#dfe4ec;font-weight:600}
-
-  .legend{position:fixed;left:5.5vw;bottom:6vh;font-size:12.5px;color:#8b95a4}
-  .legend div{margin:7px 0;display:flex;align-items:center;gap:9px}
-  .legend div[data-k]{cursor:pointer;transition:opacity .15s,color .15s;user-select:none}
-  .legend div[data-k]:hover{color:#dfe4ec}
-  .legend div.off{opacity:.32}
-  .legend i{width:11px;height:11px;border-radius:50%;display:inline-block;transition:transform .15s}
-  .legend div.off i{transform:scale(.72)}
-  .legend b{color:#dfe4ec;font-weight:600;font-variant-numeric:tabular-nums}
-
-  .hint{position:fixed;right:3vw;bottom:5vh;font-size:12px;color:#5f6a79}
-  .hint kbd{font:inherit;color:#9aa3b0}
-
-  .spin{position:fixed;right:3vw;bottom:calc(5vh + 30px);z-index:5;font:inherit;font-size:12px;
-        color:#7f8998;background:rgba(13,16,20,.82);border:1px solid #232833;border-radius:999px;
-        padding:5px 13px;cursor:pointer;transition:.15s}
-  .spin:hover{color:#dfe4ec;border-color:#3a4250}
-  .spin.off{color:#4d5663;border-color:#1c212a}
-  .spin.alt{bottom:calc(5vh + 64px)}
-
-  .back{position:fixed;right:3vw;top:4vh;font-size:12px;color:#6f7a8a;
-        display:flex;border:1px solid #232833;border-radius:999px;overflow:hidden}
-  .back a{padding:6px 13px;color:inherit;text-decoration:none;transition:.15s}
-  .back a + a{border-left:1px solid #232833}
-  .back a:hover{color:#dfe4ec;background:#161b22}
-
-  .levels{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
-  .levels span{position:absolute;transform:translateY(-50%);font-size:11px;
-               color:#7f8998;letter-spacing:.04em;white-space:nowrap;text-align:right;width:52px}
-
-  .tip{position:fixed;z-index:9;max-width:290px;padding:11px 14px;border-radius:10px;
-       background:#12151a;border:1px solid #262c36;box-shadow:0 12px 34px rgba(0,0,0,.55);
-       font-size:12.5px;line-height:1.6;color:#c9d0da;opacity:0;pointer-events:none;transition:opacity .12s}
-  .tip.on{opacity:1}
-  .tip .t{display:block;margin-bottom:5px;font-size:10.5px;letter-spacing:.08em;color:#6f7a8a}
-  .tip b{color:#f2efe6;font-weight:600}
-  .tip .q{display:block;margin-top:6px;color:#a8b1bd}
-  .tip .m{display:block;margin-top:7px;font-size:10.5px;color:#5f6a79}
-
-  /* 右侧「这一条的前后」面板 —— 对应 Marble 点一个点后看到的 builds on / unlocks */
-  .panel{position:fixed;right:2.4vw;top:9vh;width:330px;max-height:78vh;overflow:auto;
-         padding:16px 18px 18px;border-radius:14px;background:rgba(15,18,23,.93);
-         border:1px solid #242a35;box-shadow:0 18px 48px rgba(0,0,0,.6);
-         font-size:12.5px;line-height:1.62;color:#b9c2cf;
-         opacity:0;transform:translateX(12px);pointer-events:none;transition:.18s}
-  .panel.on{opacity:1;transform:none;pointer-events:auto}
-  .panel .cap{font-size:10.5px;letter-spacing:.1em;color:#6f7a8a;display:flex;justify-content:space-between;
-              padding-right:18px}
-  .panel h3{margin:6px 0 4px;font-size:15px;line-height:1.45;color:#f2efe6;font-weight:600}
-  .panel .meta{color:#7f8998;font-size:11.5px}
-  .panel .nums{display:flex;gap:8px;margin:13px 0 4px}
-  .panel .nums div{flex:1;padding:8px 10px;border-radius:9px;background:#12161c;border:1px solid #212734}
-  .panel .nums span{display:block;font-size:19px;color:#f2efe6;font-variant-numeric:tabular-nums;line-height:1.1}
-  .panel .nums i{font-style:normal;font-size:10.5px;color:#6f7a8a}
-  .panel .num-up span{color:#ffb46a}
-  .panel .num-dn span{color:#5fd3b4}
-  .panel .sec{margin-top:13px;font-size:10.5px;letter-spacing:.08em;color:#6f7a8a}
-  .panel ul{margin:6px 0 0;padding:0;list-style:none}
-  .panel li{padding:5px 0;border-top:1px solid #1b212a;color:#c9d0da}
-  .panel li em{font-style:normal;float:right;color:#6f7a8a;font-size:11px;margin-left:8px}
-  .panel li.sm{color:#7f8998}
-  .panel .close{position:absolute;right:10px;top:8px;cursor:pointer;color:#7f8998;font-size:17px;
-                line-height:1;padding:2px 5px;border-radius:6px}
-  .panel .close:hover{color:#f2efe6;background:#1b212a}
-  .panel .empty{color:#6f7a8a;padding:4px 0}
-
-  @media (max-width:820px){
-    .panel{left:6vw;right:6vw;width:auto;top:auto;bottom:4vh;max-height:50vh}
-    .hud{left:6vw;top:8vh;transform:none;max-width:80vw}
-    h1{font-size:33px}
-    .lede{display:none}
-    .legend{bottom:auto;top:calc(8vh + 148px);font-size:11.5px}
-    .levels{display:none}
-    .hint{right:auto;left:6vw;bottom:4vh;font-size:11px}
-    .spin{right:auto;left:6vw;bottom:calc(4vh + 26px)}
-    .back{top:4vh;right:6vw}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#05070f;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;color:#e8eefc}
+  #cv{position:fixed;inset:0;display:block;cursor:grab;touch-action:none}
+  #cv.drag{cursor:grabbing}
+  .hud{position:fixed;z-index:5;pointer-events:none}
+  #top{left:22px;top:18px}
+  #title{font-size:15px;letter-spacing:.18em;color:#9fb6e8;font-weight:600}
+  #crumb{margin-top:7px;font-size:13px;color:#8fa4cc;display:none;pointer-events:auto}
+  #crumb b{color:#dce8ff;font-weight:600}
+  #crumb i{font-style:normal;color:#5d6f96;margin:0 6px}
+  #crumb span{cursor:pointer;color:#7fc0ff}
+  #crumb span:hover{text-decoration:underline}
+  #chips{right:20px;top:18px;display:flex;gap:8px;pointer-events:auto}
+  .chip{font-size:12.5px;padding:6px 12px;border-radius:20px;cursor:pointer;
+    border:1px solid rgba(140,170,230,.22);background:rgba(12,18,34,.72);
+    color:#9fb0d0;backdrop-filter:blur(8px);transition:.18s;user-select:none;white-space:nowrap}
+  .chip:hover{border-color:rgba(160,200,255,.5);color:#dfe9ff}
+  .chip.on{background:rgba(30,54,100,.9);border-color:rgba(120,180,255,.6);color:#dcebff}
+  .chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  #hint{left:50%;bottom:16px;transform:translateX(-50%);font-size:11.5px;color:#4b5c7c;
+    letter-spacing:.06em;text-align:center;line-height:1.7}
+  #tip{position:fixed;z-index:20;max-width:290px;padding:9px 12px;border-radius:9px;
+    background:rgba(8,13,26,.94);border:1px solid rgba(120,160,230,.28);
+    font-size:12.5px;line-height:1.6;color:#dbe6fa;pointer-events:none;display:none;
+    box-shadow:0 8px 30px rgba(0,0,0,.6);backdrop-filter:blur(10px)}
+  #tip .t{color:#7f95b8;font-size:11px;margin-top:3px}
+  #card{position:fixed;right:20px;top:64px;width:330px;max-height:calc(100% - 110px);
+    overflow:auto;z-index:9;display:none;padding:16px 17px 18px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(12,19,36,.96),rgba(8,12,24,.97));
+    border:1px solid rgba(110,150,220,.24);backdrop-filter:blur(16px);
+    box-shadow:0 18px 60px rgba(0,0,0,.65);font-size:13px;line-height:1.68}
+  #card h3{font-size:14.5px;font-weight:600;color:#eaf1ff;line-height:1.5}
+  #card .meta{margin-top:6px;font-size:11.5px;color:#7e91b4;letter-spacing:.04em}
+  #card .k{font-size:11px;letter-spacing:.14em;color:#5f7398;margin:15px 0 6px}
+  #card ul{list-style:none}
+  #card li{padding:4px 0 4px 12px;position:relative;color:#c4d3ee;font-size:12.5px}
+  #card li:before{content:"";position:absolute;left:0;top:11px;width:4px;height:4px;
+    border-radius:50%;background:#4a6a9e}
+  #card .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;
+    background:rgba(80,120,190,.2);color:#9dc0f0;margin:2px 4px 2px 0}
+  #card .x{position:absolute;right:12px;top:10px;font-size:18px;color:#5b6d90;
+    cursor:pointer;line-height:1}
+  #card .x:hover{color:#cfe0ff}
+  #zoomctl{position:fixed;right:20px;bottom:20px;z-index:6;display:flex;flex-direction:column;gap:6px}
+  #zoomctl button{width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:15px;
+    background:rgba(12,18,34,.8);border:1px solid rgba(140,170,230,.22);color:#9fb0d0}
+  #zoomctl button:hover{color:#dfe9ff;border-color:rgba(160,200,255,.5)}
+  /* 返回其它地图：这是主图，得有路回去 */
+  #backnav{position:fixed;left:20px;bottom:18px;z-index:6;display:flex;
+    border:1px solid rgba(140,170,230,.22);border-radius:999px;overflow:hidden;
+    background:rgba(10,16,30,.72);backdrop-filter:blur(8px);font-size:12px}
+  #backnav a{padding:6px 13px;color:#8fa4c8;text-decoration:none;transition:.15s;white-space:nowrap}
+  #backnav a + a{border-left:1px solid rgba(140,170,230,.16)}
+  #backnav a:hover{color:#dfe9ff;background:rgba(40,70,130,.45)}
+  @media (max-width:760px){
+    #card{left:10px;right:10px;width:auto;top:auto;bottom:54px;max-height:52%}
+    #chips{right:10px;top:66px;left:10px;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+    #crumb{max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .chip{padding:5px 9px;font-size:11px}
+    #top{left:12px;top:12px}#title{font-size:12.5px}
+    #zoomctl{right:10px;bottom:16px}
+    #backnav{left:10px;bottom:12px;font-size:11.5px}
+    #backnav a{padding:5px 10px}
+    #backnav a + a{display:none}
+    #hint{font-size:10.5px;bottom:52px;width:100%;padding:0 12px}
   }
 </style>
 </head>
 <body>
-<canvas id="stage"></canvas>
-<div class="levels" id="levels"></div>
-
-<div class="hud">
-  <p class="kicker" id="kicker">概念星图</p>
-  <h1>小学六年，<br>什么<em>先</em>什么<em>后</em></h1>
-  <p class="lede">每个点是一条教材单元目标的原话。高度是<b>册次</b>，颜色是科目。数学的连线是<b>先修</b>——从 Marble 的 3,796 条前置关系迁到人教版的概念上；单点一条，能看到它前面要会什么、后面能解锁什么。</p>
-</div>
-
-<aside class="panel" id="panel"></aside>
-
-<div class="legend" id="legend"></div>
-<div class="hint"><kbd>拖动</kbd> 旋转 · <kbd>滚轮</kbd> 缩放 · <kbd>悬停</kbd> 看原文</div>
-<button class="spin alt" id="allbtn" type="button">显示全部连线</button>
-<button class="spin" id="spin" type="button">暂停自转</button>
-<nav class="back"><a href="index.html">← 全部科目</a><a href="map.html">数学那张</a><a href="chnmap.html">语文那张</a><a href="enmap.html">英语那张</a></nav>
-<div class="tip" id="tip"></div>
-
+<canvas id="cv"></canvas>
+<div class="hud" id="top"><div id="title">知识宇宙 · 星系星图</div><div id="crumb"></div></div>
+<div class="hud" id="chips"></div>
+<div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点星团进入单元 · 点恒星看引力</div>
+<div id="tip"></div>
+<div id="card"></div>
+<div id="zoomctl"><button id="zin">＋</button><button id="zout">－</button><button id="zrst">⌂</button></div>
+<nav id="backnav"><a href="index.html">← 全部科目</a><a href="map.html">数学那张</a><a href="chnmap.html">语文那张</a><a href="enmap.html">英语那张</a></nav>
 <script>
 const DATA = /*__DATA__*/null;
 
-(function(){
-  const cv = document.getElementById("stage");
-  const ctx = cv.getContext("2d");
-  const tip = document.getElementById("tip");
-  const levelsEl = document.getElementById("levels");
+/* ============ 主题色 ============ */
+const SUBJ = {
+  math:{name:"数学", c:"#6f9dff", d:"#1e63b0", rgb:[111,157,255]},
+  chn :{name:"语文", c:"#ffa15c", d:"#b4691f", rgb:[255,161,92]},
+  en  :{name:"英语", c:"#45c8a8", d:"#0f766e", rgb:[69,200,168]}
+};
+const KINDNAME = ["恒星","行星","小行星"];
 
-  const COLOR = {math: "#6f9dff", chn: "#ffa15c", en: "#45c8a8"};
-  const NAME  = {math: "数学", chn: "语文", en: "英语"};
-  const LB    = ["1上","1下","2上","2下","3上","3下","4上","4下","5上","5下","6上","6下"];
-  const D = 1700, LY = 5.5, YSTEP = 48;
+/* ============ 几何参数 ============ */
+const Q = new URLSearchParams(location.search);
+const GEO = {
+  R0: 118, DR: 50,            // 半径 = 册次
+  GAP: 0.085,                 // 三科之间的空档（弧度）
+  DEP: 7,                     // 盘厚
+  SPREAD: 2.35,               // 单元雾半径系数
+};
+let yaw = Q.has("yaw") ? +Q.get("yaw") : 0.62;
+let pitch = Q.has("pitch") ? +Q.get("pitch") : -0.56;
+let zoom = Q.has("zoom") ? +Q.get("zoom") : 1;
+let panX = 0, panY = 0;
+const D = 2150;
 
-  let yaw = 0.38, pitch = 0.16, zoom = 1, baseZoom = 1;
-  // 选中一个点时的"拉近"：镜头推近一点、把这点挪到画面空处、球自身也长大
-  let zoomT = 1, zoomBack = 1, panX = 0, panY = 0, panTX = 0, panTY = 0, selGrow = 1;
-  // 自转：速度按"一圈约两分钟"给，够慢才看得出层，快一点就只剩花
-  let auto = true, lastT = 0;
-  const SPIN = 0.0018, SPIN_MS = 33;
-  try { auto = localStorage.getItem("map3d.auto") !== "0"; } catch (_) {}
-  let W = 0, H = 0, cx = 0, cy = 0, dpr = 1;
-  let drag = null, dirty = true, hoverP = null, lastProj = [];
-  const hidden = {math: false, chn: false, en: false};
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let W=0,H=0,DPR=1,cx0=0,cy0=0;
 
-  // ---- 先修图：out[i] = i 解锁谁，inc[i] = 谁会解锁 i ----
-  const PRE = DATA.pre || [];
-  const CNT = DATA.cnt || [];
-  const out = [], inc = [];
-  DATA.points.forEach(() => { out.push([]); inc.push([]); });
-  PRE.forEach(e => { out[e[0]].push(e[1]); inc[e[1]].push(e[0]); });
+/* ============ 布局：先算角度/半径 ============ */
+const U = DATA.units, P = DATA.pts;
+const subjList = ["math","chn","en"];
+const subjTot = {}; subjList.forEach(s=>subjTot[s]=P.filter(p=>p.s===s).length || 1);
+const sweep = Math.PI*2 - GEO.GAP*3;
+let acc = 0;
+const SEC = {};
+subjList.forEach((s,k)=>{
+  const span = sweep * subjTot[s] / P.length;
+  SEC[s] = {a0: acc + GEO.GAP*k + GEO.GAP*0.5, span};
+  acc += span;
+});
 
-  let focus = -1;      // 悬停或钉住的点
-  let pinned = -1;
-  let upSet = new Set(), dnSet = new Set(), distIn = new Map(), distOut = new Map();
-  let showAll = false; // 默认一条线都不画
-
-  function levels(start, adj){
-    const d = new Map([[start, 0]]);
-    const q = [start];
-    while (q.length){
-      const v = q.shift(), dv = d.get(v) + 1;
-      for (const w of adj[v]) if (!d.has(w)){ d.set(w, dv); q.push(w); }
-    }
-    d.delete(start);
-    return d;
-  }
-  function setFocus(i){
-    focus = i;
-    distIn = new Map(); distOut = new Map();
-    upSet = new Set(); dnSet = new Set();
-    // 只有"点开了"才算关系：悬停只出一个提示框和一点点放大，不连线、不压暗别人
-    if (i >= 0 && pinned >= 0){
-      distIn = levels(i, inc);
-      distOut = levels(i, out);
-      upSet = new Set(distIn.keys());
-      dnSet = new Set(distOut.keys());
-    }
-    dirty = true;
-  }
-
-  function shade(hex, f){
-    const n = parseInt(hex.slice(1), 16);
-    return "rgb(" + Math.round(((n >> 16) & 255) * f) + "," +
-                    Math.round(((n >> 8) & 255) * f) + "," +
-                    Math.round((n & 255) * f) + ")";
-  }
-  function rgba(hex, a){
-    const n = parseInt(hex.slice(1), 16);
-    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
-  }
-  function halo(color){
-    const c = document.createElement("canvas");
-    c.width = c.height = 64;
-    const g = c.getContext("2d");
-    const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    rg.addColorStop(0, rgba(color, .55));
-    rg.addColorStop(.40, rgba(color, .16));
-    rg.addColorStop(1, rgba(color, 0));
-    g.fillStyle = rg;
-    g.fillRect(0, 0, 64, 64);
-    return c;
-  }
-  function sprite(color){
-    const c = document.createElement("canvas");
-    c.width = c.height = 64;
-    const g = c.getContext("2d");
-    const rg = g.createRadialGradient(25, 23, 1, 32, 32, 31);
-    rg.addColorStop(0, "#ffffff");
-    rg.addColorStop(0.18, color);
-    rg.addColorStop(0.72, shade(color, .55));
-    rg.addColorStop(1, shade(color, .30));
-    g.fillStyle = rg;
-    g.beginPath(); g.arc(32, 32, 31, 0, 6.2832); g.fill();
-    return c;
-  }
-  const SPR = {}, HALO = {};
-  Object.keys(COLOR).forEach(k => { SPR[k] = sprite(COLOR[k]); HALO[k] = halo(COLOR[k]); });
-
-  function resize(){
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
-    cv.style.width = W + "px"; cv.style.height = H + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const wide = W > 820;
-    cx = W * (wide ? 0.60 : 0.5);
-    cy = H * (wide ? 0.505 : 0.655);
-    baseZoom = wide ? 1 : Math.min(0.74, (W - 30) / 740);
-    panX = panTX = panY = panTY = 0;   // 尺寸变了，之前为某个点算的平移作废
-    dirty = true;
-  }
-
-  function project(x, y, z){
-    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
-    const cpit = Math.cos(pitch), spit = Math.sin(pitch);
-    const x1 = x * cyaw - z * syaw;
-    const z1 = x * syaw + z * cyaw;
-    const y2 = y * cpit - z1 * spit;
-    const z2 = y * spit + z1 * cpit;
-    const k = (D / (D + z2)) * zoom * baseZoom;
-    return {px: cx + panX + x1 * k, py: cy + panY - y2 * k, k: k, z: z2};
-  }
-
-  // 选中时把点送到的位置：桌面版夹在左标题栏与右卡片之间的空处
-  function anchorX(){
-    if (W <= 820) return W * 0.5;
-    return ((W * 0.052 + 340) + (W - W * 0.024 - 330)) / 2;
-  }
-  function anchorY(){ return H * (W > 820 ? 0.47 : 0.36); }
-
-  function render(proj){
-    ctx.clearRect(0, 0, W, H);
-    const bg = ctx.createRadialGradient(cx + panX, cy + panY, 30, cx + panX, cy + panY, Math.max(W, H) * 0.75);
-    bg.addColorStop(0, "rgba(32,45,68,.45)");
-    bg.addColorStop(1, "rgba(10,11,13,0)");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    // 教材顺序线（语文、英语）：默认也不画，跟先修线一起由「显示全部连线」控制
-    const on = pinned >= 0;   // 只有点开了才画关系线；悬停不算
-    if (!on && showAll){
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = "rgba(150,175,220,0.10)";
-      ctx.beginPath();
-      for (let i = 0; i < DATA.links.length; i++){
-        const a = proj[DATA.links[i][0]], b = proj[DATA.links[i][1]];
-        if (hidden[a.p.s] || hidden[b.p.s]) continue;
-        if (a.k < 0.55 && b.k < 0.55) continue;
-        ctx.moveTo(a.px, a.py); ctx.lineTo(b.px, b.py);
-      }
-      ctx.stroke();
-    }
-
-    // 先修线：默认一条不画。点一条点，才画它自己的上下游——
-    // 按跳数分层、按 dup 折价（dup>1 是 1:N 摊开的，本来就不该画得一样亮）。
-    if (on){
-      const col = COLOR[DATA.points[focus].s];
-      const paint = (dir, r, dup, a, b, alphaMul) => {
-        const pa = proj[a], pb = proj[b];
-        if (hidden[pa.p.s] || hidden[pb.p.s]) return;
-        if (pa.k < 0.5 && pb.k < 0.5) return;
-        const base = r === 1 ? 0.95 : Math.max(0.10, 0.92 - 0.26 * (r - 1));
-        const dupW = dup === 1 ? 1 : (dup === 2 ? 0.55 : 0.32);
-        const al = base * dupW * alphaMul;
-        ctx.beginPath();
-        ctx.setLineDash(dir === "up" ? [3, 4] : []);
-        ctx.strokeStyle = rgba(col, al);
-        ctx.lineWidth = r === 1 ? 1.7 : 1.15;
-        ctx.moveTo(pa.px, pa.py);
-        ctx.lineTo(pb.px, pb.py);
-        ctx.stroke();
-      };
-      for (let i = 0; i < PRE.length; i++){
-        const e = PRE[i], a = e[0], b = e[1], dup = e[3] || 1;
-        // 只画直接关系。间接影响到的点会变暗（见下面的点亮度），不画线——
-        // 一条 120 条全量解锁的点要是把闭包全画出来，整张图就是一张蜘蛛网。
-        let dir = null;
-        if (b === focus) dir = "up";
-        else if (a === focus) dir = "dn";
-        else continue;
-        paint(dir, 1, dup, a, b, 1);
-      }
-      ctx.setLineDash([]);
-    } else if (showAll){
-      // 想看全景时才画，而且只画一对一的（dup==1），否则 480 条摊开的边会把密度骗人
-      ctx.beginPath();
-      for (let i = 0; i < PRE.length; i++){
-        const e = PRE[i];
-        if ((e[3] || 1) > 1) continue;
-        const a = proj[e[0]], b = proj[e[1]];
-        if (hidden[a.p.s] || hidden[b.p.s]) continue;
-        if (a.k < 0.5 && b.k < 0.5) continue;
-        ctx.moveTo(a.px, a.py); ctx.lineTo(b.px, b.py);
-      }
-      ctx.strokeStyle = "rgba(150,175,220,.13)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-
-    // 雾：每个点一层柔光，密集处自然发亮。半径别给太大——34px 的柔光在
-    // 低册次那种不到 30px 的点距下会糊成一团，反而看不出"这里有几个点"。
-    ctx.globalAlpha = 0.27;
-    for (let i = 0; i < proj.length; i++){
-      const q = proj[i];
-      if (hidden[q.p.s]) continue;
-      if (on && q.i !== focus &&
-          !((distIn.get(q.i) || 99) <= 2) && !((distOut.get(q.i) || 99) <= 2)) continue;
-      const hr = 28 * q.k;
-      ctx.drawImage(HALO[q.p.s], q.px - hr, q.py - hr, hr * 2, hr * 2);
-    }
-    ctx.globalAlpha = 1;
-
-    const order = proj.slice().sort((m, n) => n.z - m.z);
-    for (let i = 0; i < order.length; i++){
-      const q = order[i];
-      if (hidden[q.p.s]) continue;
-      const r = Math.max(1.5, 1.9 + 4.6 * (q.k - 0.72) * 2.2);
-      let al = Math.min(1, Math.max(0.22, 0.28 + (q.k - 0.55) * 1.5));
-      let rr = r;
-      if (on){
-        if (q.i === focus){
-          al = 1; rr = r * selGrow;      // 点开的那颗随着补间长到 1.9
-        } else {
-          const dUp = distIn.get(q.i), dDn = distOut.get(q.i);
-          const d = dUp !== undefined ? dUp : dDn;
-          if (d === undefined){
-            al = 0.065;                     // 不相干的点压到几乎看不见
-          } else {
-            al = Math.max(0.26, 0.97 - 0.13 * (d - 1));   // 越远越淡，一眼能看出层次
-            if (d <= 2) rr = r * 1.2;
-          }
-        }
-      } else if (q.i === focus){
-        rr = r * 1.3;                       // 只是指着它：长一点点，不连线、不压暗别人
-      }
-      ctx.globalAlpha = al;
-      ctx.drawImage(SPR[q.p.s], q.px - rr, q.py - rr, rr * 2, rr * 2);
-    }
-    ctx.globalAlpha = 1;
-
-    if (focus >= 0){
-      for (let i = 0; i < proj.length; i++){
-        if (proj[i].i !== focus) continue;
-        const q = proj[i];
-        const base = Math.max(1.5, 1.9 + 4.6 * (q.k - 0.72) * 2.2) * (pinned >= 0 ? selGrow : 1.3);
-        if (pinned >= 0){
-          ctx.strokeStyle = "rgba(255,255,255,.9)";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(q.px, q.py, base + 8, 0, 6.2832);
-          ctx.stroke();
-          // 再套一圈很淡的外环，选中时"亮一下"，不刺眼
-          ctx.strokeStyle = "rgba(255,255,255,.16)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(q.px, q.py, base + 17, 0, 6.2832);
-          ctx.stroke();
-        } else {
-          // 悬停只给一根很淡的细环，表示"这颗可以点"，不表示"它有关系线"
-          ctx.strokeStyle = "rgba(255,255,255,.30)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(q.px, q.py, base + 6, 0, 6.2832);
-          ctx.stroke();
-        }
-        break;
-      }
-    }
-
-    const spans = levelsEl.children;
-    for (let i = 0; i < 12; i++){
-      const q = project(0, (i - LY) * YSTEP, 0);
-      const el = spans[i];
-      if (!el) continue;
-      el.style.top = q.py + "px";
-      el.style.left = (cx + panX - 392) + "px";
-      el.style.opacity = q.k > 0.88 ? 0.85 : 0.42;
-      el.textContent = LB[i];
-    }
-  }
-
-  function pick(mx, my){
-    let best = null, bd = 196;
-    for (let i = 0; i < lastProj.length; i++){
-      const q = lastProj[i];
-      if (hidden[q.p.s]) continue;
-      const dx = q.px - mx, dy = q.py - my;
-      const d = dx * dx + dy * dy;
-      if (d < bd){ bd = d; best = q; }
-    }
-    return best;
-  }
-
-  function showTip(q, mx, my){
-    const p = q.p;
-    let rest = p.t || "";
-    if (rest.indexOf(p.n) === 0) rest = rest.slice(p.n.length).replace(/^[，,；;。\s]+/, "");
-    const c = CNT[q.i] || [0, 0, 0, 0];
-    tip.innerHTML = '<span class="t">' + NAME[p.s] + " · " + p.b + " · " + p.u + "</span>"
-      + "<b>" + p.n + "</b>"
-      + (rest ? '<span class="q">' + rest + "</span>" : "")
-      + '<span class="m">' + (p.s === "math"
-          ? "先会 " + c[2] + " 条 · 解锁 " + c[3] + " 条"
-          : "教材 p" + p.p) + "</span>";
-    tip.classList.add("on");
-    const tw = 300;
-    let tx = mx + 16, ty = my + 16;
-    if (tx + tw > W) tx = mx - tw - 16;
-    if (ty + 150 > H) ty = H - 158;
-    tip.style.left = tx + "px";
-    tip.style.top = ty + "px";
-  }
-
-  // ---- 点开一条：Marble 的 builds on / unlocks ----
-  const panelEl = document.getElementById("panel");
-  function showPanel(i){
-    const p = DATA.points[i];
-    const c = CNT[i] || [0, 0, 0, 0];
-    const card = j => {
-      const q = DATA.points[j], cc = CNT[j] || [0, 0, 0, 0];
-      return "<li>" + q.n + "<em>" + q.b + (q.s === "math" ? " · 解锁 " + cc[3] : "") + "</em></li>";
-    };
-    const ups = inc[i].slice().sort((a, b) => DATA.points[a].li - DATA.points[b].li);
-    const dns = out[i].slice().sort((a, b) => DATA.points[a].li - DATA.points[b].li);
-    const more = (arr, n) => arr.length > n
-      ? '<li class="sm">… 还有 ' + (arr.length - n) + " 条</li>" : "";
-    panelEl.innerHTML =
-        '<span class="close" id="pclose">×</span>'
-      + '<div class="cap"><span>' + NAME[p.s] + " · " + p.b + "</span><span>"
-      + (p.p ? "p" + p.p : "活动页") + "</span></div>"
-      + "<h3>" + p.n + "</h3>"
-      + '<div class="meta">' + (p.u || "") + "</div>"
-      + '<div class="nums">'
-      + '<div class="num-up"><span>' + (p.s === "math" ? c[2] : "—") + "</span><i>先会这些</i></div>"
-      + '<div class="num-dn"><span>' + (p.s === "math" ? c[3] : "—") + "</span><i>能解锁这些</i></div>"
-      + "</div>"
-      + (ups.length
-          ? '<div class="sec">直接用到（' + ups.length + "）</div><ul>" + ups.slice(0, 10).map(card).join("") + more(ups, 10) + "</ul>"
-          : (p.s === "math" ? '<div class="sec">直接用到</div><div class="empty">没有前置 —— 这是起点</div>' : ""))
-      + (dns.length
-          ? '<div class="sec">直接解锁（' + dns.length + "）</div><ul>" + dns.slice(0, 10).map(card).join("") + more(dns, 10) + "</ul>"
-          : (p.s === "math" ? '<div class="sec">直接解锁</div><div class="empty">没有后继 —— 这是终点</div>' : ""))
-      + (p.s !== "math" ? '<div class="empty">语文、英语还没有先修图，只有教材顺序</div>' : "");
-    panelEl.classList.add("on");
-    const cb = document.getElementById("pclose");
-    if (cb) cb.onclick = () => { doPin(-1); panelEl.classList.remove("on"); };
-  }
-
-  // 钉住/松开：钉住时镜头推近 1.3 倍、把这个点送到画面空处（panX/panY 由 frame 每帧逼近），
-  // 松开时退回原来的缩放与位置。跟 Marble 点一个概念后"凑近看"是同一件事。
-  function doPin(i){
-    if (i === pinned) return;
-    if (i >= 0 && pinned < 0){          // 从"没选"到"选"：记下原缩放，推近 1.3 倍
-      zoomBack = zoomT;
-      zoomT = Math.min(2.4, zoomT * 1.3);
-    }
-    pinned = i;
-    if (i < 0){
-      zoomT = zoomBack;
-      panTX = 0; panTY = 0;
-      setFocus(-1);
-    } else {
-      setFocus(i);
-    }
-  }
-
-  cv.addEventListener("pointerdown", e => {
-    drag = {x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, moved: 0, idx: (pick(e.clientX, e.clientY) || {}).i};
-    cv.classList.add("drag");
-    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+// 每科内部：按 (册, 单元) 排序，弧长按星点数分
+const order = U.map((u,i)=>i).sort((a,b)=> U[a].li-U[b].li || (U[a].bid+U[a].name).localeCompare(U[b].bid+U[b].name));
+const subjUnits = {}; subjList.forEach(s=>subjUnits[s]=order.filter(i=>U[i].s===s));
+subjList.forEach(s=>{
+  const list = subjUnits[s], sec = SEC[s];
+  const tot = list.reduce((a,i)=>a+Math.max(U[i].n,1),0) || 1;
+  let cur = sec.a0;
+  list.forEach(i=>{
+    const w = sec.span * Math.max(U[i].n,1)/tot;
+    U[i].a0 = cur; U[i].a1 = cur + w*0.94; U[i].a = (U[i].a0+U[i].a1)/2;
+    U[i].w = w;
+    cur += w;
   });
+});
 
-  cv.addEventListener("pointermove", e => {
-    if (drag){
-      drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y));
-      yaw = drag.yaw + (e.clientX - drag.x) * 0.006;
-      pitch = Math.max(-0.55, Math.min(0.78, drag.pitch + (e.clientY - drag.y) * 0.004));
-      dirty = true;
-      tip.classList.remove("on");
-      return;
-    }
-    const q = pick(e.clientX, e.clientY);
-    if (!q){
-      if (!pinned && focus >= 0) setFocus(-1);
-      if (hoverP){ hoverP = null; tip.classList.remove("on"); dirty = true; }
-      return;
-    }
-    if (q.p !== hoverP){ hoverP = q.p; if (pinned < 0) setFocus(q.i); else dirty = true; }
-    showTip(q, e.clientX, e.clientY);
-  });
+// 单元中心 + 雾半径
+const hash = n => { let x = Math.sin(n*127.1+311.7)*43758.5453; return x - Math.floor(x); };
+U.forEach((u,i)=>{
+  u.idx = i;
+  u.r = GEO.R0 + u.li*GEO.DR + (hash(i*3.3)-0.5)*7;
+  u.y = (hash(i*7.7)-0.5)*GEO.DEP;
+  u.x = Math.cos(u.a)*u.r; u.z = Math.sin(u.a)*u.r;
+  const arcLen = Math.max(u.w*u.r, 8);
+  u.fogR = Math.min(Math.max(arcLen*0.62, 16), 62) * GEO.SPREAD;
+  u.pts = [];
+});
+P.forEach((p,i)=>{ p.i = i; p.u0 = p.u; U[p.u].pts.push(i); });
 
-  function endDrag(){ drag = null; cv.classList.remove("drag"); }
-  cv.addEventListener("pointerup", () => {
-    if (drag && drag.moved < 6 && drag.idx !== undefined){
-      if (pinned === drag.idx){ doPin(-1); panelEl.classList.remove("on"); }
-      else { doPin(drag.idx); showPanel(drag.idx); }
-    }
-    endDrag();
-  });
-  cv.addEventListener("pointercancel", endDrag);
-  cv.addEventListener("pointerleave", () => {
-    endDrag(); hoverP = null; tip.classList.remove("on");
-    if (pinned < 0) setFocus(-1); else setFocus(pinned);
-  });
-  cv.addEventListener("wheel", e => {
-    e.preventDefault();
-    zoom = Math.max(0.55, Math.min(2.4, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
-    zoomT = zoom;                  // 手动缩放优先，别让补间把滚轮的动作拉回去
-    if (pinned >= 0) zoomBack = zoom;
-    dirty = true;
-  }, {passive: false});
-
-  const st = DATA.stats;
-  document.getElementById("kicker").textContent =
-      "概念星图 · 三科 " + st.total + " 条" + (st.sup ? "（含补录 " + st.sup + "）" : "");
-  const legendEl = document.getElementById("legend");
-  legendEl.innerHTML =
-      '<div data-k="math"><i style="background:' + COLOR.math + '"></i>数学 <b>' + st.math + "</b> 条</div>"
-    + '<div data-k="chn"><i style="background:' + COLOR.chn  + '"></i>语文 <b>' + st.chn  + "</b> 条</div>"
-    + '<div data-k="en"><i style="background:' + COLOR.en   + '"></i>英语 <b>' + st.en   + "</b> 条</div>";
-
-  legendEl.querySelectorAll("div[data-k]").forEach(el => {
-    el.addEventListener("click", () => {
-      const k = el.dataset.k;
-      hidden[k] = !hidden[k];
-      el.classList.toggle("off", hidden[k]);
-      hoverP = null;
-      tip.classList.remove("on");
-      panelEl.classList.remove("on");
-      doPin(-1);
+// 单元内星点的散布（相对偏移，单位=单元雾半径的比例）
+U.forEach(u=>{
+  const n = u.pts.length, R = Math.max(u.fogR*0.72, 7);
+  const byK = [[],[],[]];
+  u.pts.forEach(pi=>byK[P[pi].k].push(pi));
+  byK.forEach((arr,k)=>{
+    arr.forEach((pi,j)=>{
+      const ang = arr.length===1 ? hash(pi)*6.28 : (j/arr.length)*6.283 + hash(pi*1.7)*0.5;
+      const rr = R * (0.34 + 0.66*Math.sqrt((j+0.6)/arr.length)) * (0.72+0.42*hash(pi*2.9));
+      P[pi].ox = Math.cos(ang)*rr;
+      P[pi].oz = Math.sin(ang)*rr;
+      P[pi].oy = (hash(pi*5.1)-0.5)*4;
+      P[pi].ex = 0; P[pi].ez = 0; P[pi].f = 0;   // 展开后的偏移
     });
   });
+});
 
-  const spinBtn = document.getElementById("spin");
-  function syncSpin(){
-    spinBtn.textContent = auto ? "暂停自转" : "继续自转";
-    spinBtn.classList.toggle("off", !auto);
-    try { localStorage.setItem("map3d.auto", auto ? "1" : "0"); } catch (_) {}
+/* ============ 精灵 ============ */
+function sprite(size, r,g,b, core, flare){
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const x = c.getContext("2d"), m = size/2;
+  const gd = x.createRadialGradient(m,m,0,m,m,m);
+  gd.addColorStop(0,   `rgba(255,255,255,${core})`);
+  gd.addColorStop(0.16,`rgba(${r},${g},${b},${0.86*core})`);
+  gd.addColorStop(0.42,`rgba(${r},${g},${b},${0.22*core})`);
+  gd.addColorStop(1,   `rgba(${r},${g},${b},0)`);
+  x.fillStyle = gd; x.beginPath(); x.arc(m,m,m,0,6.2832); x.fill();
+  if(flare){
+    const lg = x.createLinearGradient(0,m,size,m);
+    lg.addColorStop(0,`rgba(${r},${g},${b},0)`); lg.addColorStop(.5,`rgba(255,255,255,${0.5*core})`);
+    lg.addColorStop(1,`rgba(${r},${g},${b},0)`);
+    x.fillStyle = lg; x.fillRect(0,m-0.7,size,1.4);
+    const lg2 = x.createLinearGradient(m,0,m,size);
+    lg2.addColorStop(0,`rgba(${r},${g},${b},0)`); lg2.addColorStop(.5,`rgba(255,255,255,${0.5*core})`);
+    lg2.addColorStop(1,`rgba(${r},${g},${b},0)`);
+    x.fillStyle = lg2; x.fillRect(m-0.7,0,1.4,size);
   }
-  spinBtn.addEventListener("click", () => { auto = !auto; syncSpin(); dirty = true; });
-  syncSpin();
+  return c;
+}
+const SPR = {};
+subjList.forEach(s=>{
+  const [r,g,b] = SUBJ[s].rgb;
+  SPR[s] = [ sprite(64,r,g,b,1,true), sprite(64,r,g,b,0.95,false), sprite(48,r,g,b,0.8,false) ];
+  SPR[s+"fog"] = (()=>{
+    const size = 256, c = document.createElement("canvas"); c.width=c.height=size;
+    const x = c.getContext("2d"), m = size/2;
+    const gd = x.createRadialGradient(m,m,0,m,m,m);
+    gd.addColorStop(0,   `rgba(${r},${g},${b},0.30)`);
+    gd.addColorStop(0.30,`rgba(${r},${g},${b},0.13)`);
+    gd.addColorStop(0.62,`rgba(${r},${g},${b},0.045)`);
+    gd.addColorStop(1,   `rgba(${r},${g},${b},0)`);
+    x.fillStyle = gd; x.beginPath(); x.arc(m,m,m,0,6.2832); x.fill();
+    return c;
+  })();
+});
 
-  const allBtn = document.getElementById("allbtn");
-  function syncAll(){
-    allBtn.textContent = showAll ? "隐藏全部连线" : "显示全部连线";
-    allBtn.classList.toggle("off", !showAll);
-  }
-  allBtn.addEventListener("click", () => { showAll = !showAll; syncAll(); dirty = true; });
-  syncAll();
+/* ============ 状态 ============ */
+let focusUnit = -1;      // 进入的单元
+let pinned = -1;         // 选中的恒星/行星
+let hoverPt = -1, hoverUnit = -1;
+let spin = true, showBridge = false;
+let onlySubj = null;
+let camZ = 1, camZT = 1, camPX = 0, camPY = 0, panXT = 0, panYT = 0;
 
-  const lv = document.getElementById("levels");
-  for (let i = 0; i < 12; i++) lv.appendChild(document.createElement("span"));
+/* ============ 投影 ============ */
+let sc = 1;
+function proj(x,y,z){
+  const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  const X = x*cy - z*sy;
+  let Z = x*sy + z*cy;
+  const Y = y*cp - Z*sp;
+  Z = y*sp + Z*cp;
+  const dep = Z + D;
+  const s = sc*camZ*(D/dep);
+  return {x: cx0 + X*s + panX, y: cy0 + Y*s + panY, s, dep};
+}
 
-  function frame(ts){
-    // 补间按时间算，不按帧数：掉帧/后台标签页回来时不会卡在半路
-    const dt = Math.min(120, Math.max(8, ts - (frame.t || ts)));
-    frame.t = ts;
-    const e = 1 - Math.pow(0.86, dt / 16.7);
-
-    // 自转只在没人操作、页面可见时走：悬停时转会让提示框里的点跑掉；
-    // 钉住一个点后也停 —— 镜头正对着它看，再转就看不成了。
-    if (auto && !drag && !hoverP && pinned < 0 && !document.hidden && ts - lastT > SPIN_MS){
-      yaw += SPIN;
-      lastT = ts;
-      dirty = true;
-    }
-
-    // 镜头补间：目标每帧重算（点会随平移/缩放移动），所以这里只做"往目标靠一步"，
-    // 靠到 0.4px / 0.0008 倍就吸附，避免永远差一点导致每帧都重画。
-    if (pinned >= 0){
-      const p = DATA.points[pinned];
-      const q = project(p.x, p.y, p.z);
-      panTX = panX + (anchorX() - q.px);
-      panTY = panY + (anchorY() - q.py);
-    }
-    if (Math.abs(zoomT - zoom) > 0.0008 || Math.abs(panTX - panX) > 0.4 || Math.abs(panTY - panY) > 0.4){
-      zoom += (zoomT - zoom) * e;
-      panX += (panTX - panX) * e;
-      panY += (panTY - panY) * e;
-      if (Math.abs(zoomT - zoom) < 0.0008) zoom = zoomT;
-      if (Math.abs(panTX - panX) < 0.4) panX = panTX;
-      if (Math.abs(panTY - panY) < 0.4) panY = panTY;
-      dirty = true;
-    }
-    const gT = pinned >= 0 ? 1.9 : 1;
-    if (Math.abs(gT - selGrow) > 0.002){
-      selGrow += (gT - selGrow) * e;
-      if (Math.abs(gT - selGrow) < 0.002) selGrow = gT;
-      dirty = true;
-    }
-
-    if (dirty){
-      const proj = DATA.points.map((p, i) => {
-        const q = project(p.x, p.y, p.z);
-        q.p = p; q.i = i;
-        return q;
-      });
-      lastProj = proj;
-      render(proj);
-      dirty = false;
-    }
-    requestAnimationFrame(frame);
-  }
-
-  window.addEventListener("resize", resize);
-  resize();
-
-  // #i12 / #q加法的含义 这样的锚点可以直接指到某一个点（截图、分享都靠它）
-  function applyHash(){
-    const h = decodeURIComponent(location.hash.slice(1));
-    let i = -1;
-    const m = /^i(\d+)$/.exec(h);
-    if (m) i = +m[1];
-    else if (/^q/.test(h)){
-      const s = h.slice(1);
-      i = DATA.points.findIndex(p => p.n.indexOf(s) >= 0);
-    }
-    if (i >= 0 && i < DATA.points.length){
-      doPin(i); showPanel(i);
+/* ============ 尺寸 ============ */
+function resize(){
+  DPR = Math.min(devicePixelRatio||1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR; cv.style.width = W+"px"; cv.style.height = H+"px";
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  cx0 = W/2; cy0 = H/2 + (W<760? 10 : 18);
+  fit();
+}
+function fit(){
+  // 按外圈实测包围盒反推缩放（含透视：远近两侧的投影比例不同，必须逐点算）
+  const outer = U.reduce((m,u)=>u.r>m?u.r:m, 0) + 96;
+  const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  let mx=0.001, my=0.001;
+  for(let i=0;i<96;i++){
+    for(const yy of [-40, 40]){
+      const a = i/96*6.2832;
+      const x = Math.cos(a)*outer, y = yy, z = Math.sin(a)*outer;
+      const X = x*cy - z*sy; let Z = x*sy + z*cy;
+      const Y = y*cp - Z*sp; Z = y*sp + Z*cp;
+      const dep = Math.max(Z + D, 200);
+      mx = Math.max(mx, Math.abs(X)*D/dep);
+      my = Math.max(my, Math.abs(Y)*D/dep);
     }
   }
-  window.addEventListener("hashchange", applyHash);
-  applyHash();
+  const availX = (W - (W<760? 26 : 96))/2, availY = (H - 118)/2;
+  sc = Math.min(availX/mx, availY/my) * 1.05;
+}
+addEventListener("resize", resize);
 
+/* ============ 输出 ============ */
+function dimmed(p){
+  if(onlySubj && p.s !== onlySubj) return true;
+  return false;
+}
+function unitAlpha(u){ return (onlySubj && u.s!==onlySubj) ? 0.12 : 1; }
+
+function drawRings(){
+  const c = ctx;
+  c.save(); c.globalCompositeOperation = "lighter";
+  for(let li=0; li<12; li++){
+    const r = GEO.R0 + li*GEO.DR;
+    const a = onlySubj ? 0.10 : 0.062;
+    c.beginPath();
+    for(let i=0;i<=110;i++){
+      const t = i/110*6.2832;
+      const p = proj(Math.cos(t)*r, 0, Math.sin(t)*r);
+      i? c.lineTo(p.x,p.y) : c.moveTo(p.x,p.y);
+    }
+    c.strokeStyle = `rgba(120,160,230,${a})`; c.lineWidth = 1; c.stroke();
+  }
+  c.restore();
+}
+
+/* 旋臂的整体辉光：把同册同科的单元连成一条连续的臂，而不是一堆散点 */
+function drawArmFog(){
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const zf = 1/(1+3.0*Math.max(camZ-1,0));
+  subjList.forEach(s=>{
+    const list = subjUnits[s];
+    for(let li=0; li<12; li++){
+      const us = list.filter(i=>U[i].li===li);
+      if(!us.length) continue;
+      const a0 = Math.min.apply(null, us.map(i=>U[i].a0));
+      const a1 = Math.max.apply(null, us.map(i=>U[i].a1));
+      const r = GEO.R0 + li*GEO.DR;
+      const n = Math.max(3, Math.round((a1-a0)*r/46));
+      const on = (s===onlySubj || !onlySubj);
+      for(let k=0;k<=n;k++){
+        const a = a0 + (a1-a0)*k/n;
+        const p = proj(Math.cos(a)*r, 0, Math.sin(a)*r);
+        const size = (Math.max((a1-a0)/n*r*2.6, 30) + 34) * p.s;
+        c.globalAlpha = (focusUnit>=0 ? (U[focusUnit].li===li?0.26:0.06) : 0.26) * (on?1:0.16) * zf;
+        c.drawImage(SPR[s+"fog"], p.x-size/2, p.y-size/2, size, size);
+      }
+    }
+  });
+  c.restore(); c.globalAlpha = 1;
+}
+
+function drawFog(){
+  const c = ctx;
+  // 放大后每一团雾覆盖的屏幕面积按 camZ² 增长，叠十几层加性混合就糊成白色，
+  // 所以雾的透明度必须随 zoom 快速衰减；被选中的那一团单独用一个温和系数。
+  const zf = 1/(1+3.2*Math.max(camZ-1,0));
+  const zfF = 1/(1+0.9*Math.max(camZ-1,0));
+  c.save(); c.globalCompositeOperation = "lighter";
+  U.forEach(u=>{
+    const p = proj(u.x, u.y, u.z);
+    const size = u.fogR*p.s*(focusUnit>=0?1.9:2.9);
+    if(size < 2) return;
+    c.globalAlpha = (focusUnit>=0 ? (u.idx===focusUnit?0.82*zfF:0.13*zf) : 0.62*zf) * unitAlpha(u);
+    c.drawImage(SPR[u.s+"fog"], p.x-size/2, p.y-size/2, size, size);
+  });
+  c.restore();
+  c.globalAlpha = 1;
+}
+
+function drawComets(){
+  // 全景下彗星会读成"划痕"，只在进入单元（或放大到 1.6 倍）后才出现
+  if(focusUnit<0 && camZ<1.6) return;
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  U.forEach(u=>{
+    if(u.ex+u.pr <= 0) return;
+    if(focusUnit>=0 && u.idx!==focusUnit) return;
+    if(onlySubj && u.s!==onlySubj) return;
+    const p = proj(u.x, u.y, u.z);
+    const total = u.ex + u.pr;
+    const w = Math.min(2.4 + total*0.09, 7.5);
+    const ang = u.a + Math.PI/2 + 0.5;
+    const dx = Math.cos(ang), dz = Math.sin(ang);
+    const L = u.fogR*1.5 + 8;
+    const A = proj(u.x + dx*L, u.y, u.z + dz*L), B = proj(u.x - dx*L*0.12, u.y, u.z - dz*L*0.12);
+    const g = c.createLinearGradient(A.x,A.y,B.x,B.y);
+    const [r,gg,b] = SUBJ[u.s].rgb;
+    g.addColorStop(0,`rgba(${r},${gg},${b},0)`);
+    g.addColorStop(.72,`rgba(${r},${gg},${b},${0.30*unitAlpha(u)})`);
+    g.addColorStop(1,`rgba(255,255,255,${0.62*unitAlpha(u)})`);
+    c.strokeStyle = g; c.lineWidth = w; c.lineCap = "round";
+    c.beginPath(); c.moveTo(A.x,A.y); c.lineTo(B.x,B.y); c.stroke();
+    c.fillStyle = `rgba(255,255,255,${0.8*unitAlpha(u)})`;
+    c.beginPath(); c.arc(B.x,B.y,w*0.55,0,6.2832); c.fill();
+  });
+  c.restore();
+}
+
+function ptPos(i){
+  const p = P[i], u = U[p.u];
+  let ox = p.ox, oz = p.oz;
+  if(focusUnit>=0 && p.u===focusUnit && p.f>0){
+    ox = ox + (p.ex-ox)*p.f; oz = oz + (p.ez-oz)*p.f;
+  }
+  return [u.x + ox, u.y + p.oy, u.z + oz];
+}
+
+function drawStars(){
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const list = P.map((p,i)=>({p,i, q: proj.apply(null, ptPos(i))}))
+                .sort((a,b)=> b.q.dep - a.q.dep);
+  const pinU = pinned>=0 ? P[pinned].u : -1;
+  list.forEach(({p,i,q})=>{
+    const dis = dimmed(p);
+    let aBase = dis ? 0.10 : 1;
+    if(focusUnit>=0 && p.u!==focusUnit) aBase *= 0.22;
+    if(pinned>=0 && p.u!==P[pinned].u) aBase *= 0.5;
+    const base = p.k===0 ? 9.5 : p.k===1 ? 8.0 : 5.0;
+    const sz = base * q.s * (focusUnit===p.u ? 1.35 : 1);
+    if(sz < 0.4) return;
+    c.globalAlpha = Math.min(1, aBase * (p.k===0?1:0.9));
+    const sp = SPR[p.s][p.k];
+    c.drawImage(sp, q.x-sz, q.y-sz, sz*2, sz*2);
+    if(p.k===0 && sz>7 && aBase>0.5){
+      c.globalAlpha = Math.min(1, aBase*0.5);
+      c.drawImage(sp, q.x-sz*2.1, q.y-sz*2.1, sz*4.2, sz*4.2);
+    }
+  });
+  c.restore(); c.globalAlpha = 1;
+  return list;
+}
+
+/* ============ 引力连线（只在选中时） ============ */
+function drawGravity(){
+  if(pinned<0) return;
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const A = proj.apply(null, ptPos(pinned));
+  const s = P[pinned].s, rgb = SUBJ[s].rgb.join(",");
+  DATA.pre.forEach(([a,b,hard,dup])=>{
+    if(a!==pinned && b!==pinned) return;
+    const o = a===pinned ? b : a;
+    const B = proj.apply(null, ptPos(o));
+    const mx = (A.x+B.x)/2, my = (A.y+B.y)/2;
+    const dx = B.x-A.x, dy = B.y-A.y, len = Math.hypot(dx,dy) || 1;
+    const bow = Math.min(len*0.22, 46) * (a===pinned? 1 : -1);
+    const qx = mx - dy/len*bow, qy = my + dx/len*bow;
+    c.beginPath(); c.moveTo(A.x,A.y); c.quadraticCurveTo(qx,qy,B.x,B.y);
+    c.strokeStyle = `rgba(${rgb},${a===pinned?0.62:0.42})`;
+    c.lineWidth = hard ? 1.7 : 1.1;
+    c.setLineDash(hard? [] : [4,4]);
+    c.stroke(); c.setLineDash([]);
+    c.fillStyle = `rgba(${rgb},0.85)`;
+    c.beginPath(); c.arc(B.x,B.y,2.4,0,6.2832); c.fill();
+  });
+  c.restore();
+}
+
+/* ============ 星桥（单元/册 ↔ 12 条过程能力） ============ */
+const BR = DATA.bridges;
+// 星桥只在"进入单元"时出现：该单元所在册最相关的 5 条过程能力，挂在单元四周，
+// 不做"显示全部"——12 能力 × 12 册全画出来就是一张蜘蛛网，不可读也不可信。
+function drawBridges(){
+  if(focusUnit<0) return;
+  if(onlySubj && onlySubj!=="math") return;
+  const u = U[focusUnit];
+  const list = BR.filter(b=>b.per[u.li]).sort((a,b)=>b.per[u.li]-a.per[u.li]).slice(0,5);
+  if(!list.length) return;
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const A = proj(u.x, u.y, u.z);
+  list.forEach((b,i)=>{
+    const ang = -Math.PI/2 + (i-(list.length-1)/2)*0.52;
+    const r = 118;
+    const nx = u.x + Math.cos(ang)*r*1.35, nz = u.z + Math.sin(ang)*r*1.35;
+    const N = proj(nx, -70, nz);
+    const mx = (A.x+N.x)/2, my = (A.y+N.y)/2 - 18;
+    const cnt = b.per[u.li];
+    c.beginPath(); c.moveTo(A.x,A.y); c.quadraticCurveTo(mx,my,N.x,N.y);
+    c.strokeStyle = `rgba(150,190,255,${Math.min(0.16+cnt*0.02,0.5)})`;
+    c.lineWidth = Math.min(0.9+cnt*0.12, 2.4);
+    c.stroke();
+    c.fillStyle = "rgba(190,215,255,0.85)";
+    c.beginPath(); c.arc(N.x,N.y,2.2,0,6.2832); c.fill();
+    c.font = "10.5px system-ui"; c.textAlign = "center";
+    c.fillStyle = "rgba(165,192,235,0.8)";
+    c.fillText(`${b.k} ${b.name}`, N.x, N.y-8);
+    c.fillStyle = "rgba(120,150,195,0.7)";
+    c.fillText(`${cnt} 次`, N.x, N.y+13);
+  });
+  c.restore();
+}
+
+/* ============ 星轨（主题链） ============ */
+function drawOrbit(){
+  if(focusUnit<0) return;
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  DATA.chains.forEach(ch=>{
+    if(ch.us.indexOf(focusUnit)<0) return;
+    const seq = ch.us.slice().sort((a,b)=> U[a].li-U[b].li);
+    c.beginPath();
+    seq.forEach((ui,k)=>{
+      const u = U[ui], p = proj(u.x,u.y,u.z);
+      k? c.lineTo(p.x,p.y) : c.moveTo(p.x,p.y);
+    });
+    c.strokeStyle = "rgba(255,214,140,0.26)"; c.lineWidth = 1.4;
+    c.setLineDash([6,5]); c.stroke(); c.setLineDash([]);
+    seq.forEach(ui=>{
+      const u = U[ui], p = proj(u.x,u.y,u.z);
+      c.fillStyle = ui===focusUnit? "rgba(255,236,190,0.95)" : "rgba(255,214,140,0.42)";
+      c.beginPath(); c.arc(p.x,p.y, ui===focusUnit?3.4:2.0, 0, 6.2832); c.fill();
+    });
+  });
+  c.restore();
+}
+
+/* ============ 标签 ============ */
+function drawLabels(){
+  const c = ctx; c.save();
+  // 册次刻度：左侧竖向标尺（不压在盘面上）
+  const y0 = Math.max(H*0.13, 92), y1 = Math.min(H*0.87, H-92);
+  const onBook = focusUnit>=0 ? U[focusUnit].li : -1;
+  for(let li=0; li<12; li++){
+    const y = y0 + (y1-y0)*li/11;
+    const on = li===onBook;
+    c.fillStyle = on ? SUBJ[U[focusUnit].s].c : "rgba(120,145,190,0.42)";
+    c.fillRect(50, y-0.5, on?14:9, 1);
+    c.font = (on?"600 ":"") + "11px system-ui"; c.textAlign = "right";
+    c.fillStyle = on ? "rgba(226,238,255,0.95)" : "rgba(125,148,188,0.6)";
+    c.fillText(DATA.books[li].label, 44, y+4);
+  }
+  // 科目名（手机上进单元后不画，省得和单元名打架）
+  if(!(W<760 && focusUnit>=0)) subjList.forEach(s=>{
+    const sec = SEC[s];
+    const mid = sec.a0 + sec.span/2;
+    const r = GEO.R0 + 11*GEO.DR + 84;
+    const p = proj(Math.cos(mid)*r, 10, Math.sin(mid)*r);
+    const lx = Math.max(52, Math.min(W-52, p.x));   // 窄屏别把科名顶出画面
+    const on = !onlySubj || onlySubj===s;
+    c.font = "600 14px system-ui"; c.textAlign = "center";
+    c.fillStyle = on ? SUBJ[s].c : "rgba(90,105,135,0.5)";
+    c.globalAlpha = on? 0.92 : 0.4;
+    c.fillText(SUBJ[s].name, lx, p.y);
+    c.font = "10px system-ui"; c.fillStyle = "rgba(140,165,205,0.55)";
+    c.fillText(subjTot[s]+" 点", lx, p.y+14);
+    c.globalAlpha = 1;
+  });
+  // 进入单元后：单元名（选中了星点就让位给星点）
+  if(focusUnit>=0 && pinned<0){
+    const u = U[focusUnit];
+    const p = proj(u.x, u.y, u.z);
+    c.font = "600 14px system-ui"; c.textAlign = "center";
+    c.fillStyle = "rgba(235,242,255,0.95)";
+    c.fillText(u.name, p.x, p.y - (W<760? 168 : 122));
+  }
+  c.restore();
+}
+
+/* ============ 选中环 ============ */
+function drawSel(){
+  const c = ctx;
+  if(pinned>=0){
+    const p = proj.apply(null, ptPos(pinned));
+    c.save(); c.globalCompositeOperation="lighter";
+    for(let k=0;k<2;k++){
+      c.beginPath(); c.arc(p.x,p.y, 12+k*7, 0, 6.2832);
+      c.strokeStyle = `rgba(${SUBJ[P[pinned].s].rgb.join(",")},${0.5-k*0.22})`;
+      c.lineWidth = 1.2; c.stroke();
+    }
+    c.restore();
+  }
+  if(hoverPt>=0){
+    const p = proj.apply(null, ptPos(hoverPt));
+    c.beginPath(); c.arc(p.x,p.y, 9, 0, 6.2832);
+    c.strokeStyle = "rgba(255,255,255,0.5)"; c.lineWidth = 1; c.stroke();
+  }
+}
+
+/* ============ 主循环 ============ */
+let last = performance.now();
+function frame(t){
+  const dt = Math.min((t-last)/16.7, 3); last = t;
+  if(spin && drag===null) yaw += 0.0011*dt*(Q.has("yaw")?0:1);
+  // 相机补间
+  camZ += (camZT-camZ)*0.10*dt;
+  panX += (panXT-panX)*0.12*dt; panY += (panYT-panY)*0.12*dt;
+  // 展开补间
+  U.forEach(u=>{
+    const target = (focusUnit===u.idx)?1:0;
+    u.pts.forEach(pi=>{ P[pi].f += (target-P[pi].f)*0.13*dt; });
+  });
+
+  // 背景
+  const g = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, Math.max(W,H)*0.78);
+  g.addColorStop(0, "#0a1120"); g.addColorStop(0.45,"#060a15"); g.addColorStop(1,"#03050b");
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+  try{
+    if(!NO.has("core"))   drawCore();
+    if(!NO.has("ring"))   drawRings();
+    if(!NO.has("arm"))    drawArmFog();
+    if(!NO.has("fog"))    drawFog();
+    drawBridges();
+    drawOrbit();
+    drawComets();
+    if(!NO.has("stars"))  drawStars();
+    drawGravity();
+    drawSel();
+    if(!NO.has("label"))  drawLabels();
+  } catch(err){
+    ctx.save();
+    ctx.fillStyle = "#ff5b5b"; ctx.font = "14px monospace"; ctx.textAlign = "left";
+    ctx.fillText("ERR " + (err && err.message), 20, 30);
+    ctx.fillText(String((err && err.stack || "").split("\n")[1] || ""), 20, 50);
+    ctx.restore();
+  }
+  if(Q.has("dbg")){
+    ctx.save();
+    ctx.fillStyle = "#0f0"; ctx.font = "13px monospace"; ctx.textAlign = "left";
+    const on = P.filter((p,i)=>{ const q = proj.apply(null, ptPos(i)); return q.x>-50&&q.x<W+50&&q.y>-50&&q.y<H+50; }).length;
+    ctx.fillText(`W${W|0} H${H|0} sc${sc.toFixed(3)} cam${camZ.toFixed(2)} pan(${panX|0},${panY|0}) cx${cx0|0} cy${cy0|0} u${focusUnit} onScreen${on}`, 24, H-70);
+    const u1 = U[focusUnit>=0?focusUnit:1];
+    const q1 = proj(u1.x,u1.y,u1.z);
+    ctx.fillText(`unit@(${q1.x|0},${q1.y|0}) s${q1.s.toFixed(2)}`, 24, H-50);
+    ctx.restore();
+  }
   requestAnimationFrame(frame);
-})();
+}
+
+/* 银心：一、二年级的起点，也是整个星图的重心 */
+function drawCore(){
+  const c = ctx; const p = proj(0,0,0);
+  const R = (GEO.R0+26)*p.s*3.2;
+  c.save(); c.globalCompositeOperation = "lighter";
+  const g = c.createRadialGradient(p.x,p.y,0,p.x,p.y,R);
+  g.addColorStop(0,   "rgba(230,240,255,0.30)");
+  g.addColorStop(0.18,"rgba(160,190,255,0.13)");
+  g.addColorStop(0.48,"rgba(95,135,225,0.05)");
+  g.addColorStop(1,   "rgba(60,90,180,0)");
+  c.fillStyle = g; c.beginPath(); c.arc(p.x,p.y,R,0,6.2832); c.fill();
+  c.fillStyle = "rgba(255,255,255,0.92)";
+  c.beginPath(); c.arc(p.x,p.y, Math.max(2.2*p.s,1.6), 0, 6.2832); c.fill();
+  c.restore();
+}
+
+/* ============ 交互 ============ */
+let SNAP = Q.has("snap");     // 截图/直达：不做补间
+const NO = new Set((Q.get("no")||"").split(","));   // 调试：关掉某几层
+let drag = null;
+cv.addEventListener("pointerdown", e=>{
+  drag = {x:e.clientX, y:e.clientY, yaw, pitch, px:panX, py:panY, moved:0, btn:e.button};
+  cv.setPointerCapture(e.pointerId); cv.classList.add("drag");
+});
+cv.addEventListener("pointermove", e=>{
+  if(drag){
+    const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+    drag.moved = Math.max(drag.moved, Math.hypot(dx,dy));
+    if(drag.btn===2 || e.shiftKey){ panXT = drag.px+dx; panYT = drag.py+dy; }
+    else { yaw = drag.yaw + dx*0.006; pitch = Math.max(-1.35, Math.min(1.35, drag.pitch - dy*0.005)); }
+    return;
+  }
+  hover(e.clientX, e.clientY);
+});
+cv.addEventListener("pointerup", e=>{
+  const wasDrag = drag && drag.moved > 6;
+  cv.classList.remove("drag"); drag = null;
+  if(wasDrag) return;
+  click(e.clientX, e.clientY);
+});
+cv.addEventListener("contextmenu", e=>e.preventDefault());
+cv.addEventListener("wheel", e=>{
+  e.preventDefault();
+  const k = Math.exp(-e.deltaY*0.0012);
+  zoomBy(k);
+}, {passive:false});
+
+function zoomBy(k){
+  camZT = Math.max(0.35, Math.min(9, camZT*k));
+}
+
+function hit(x,y){
+  // 先找星点
+  let best = -1, bd = 1e9;
+  P.forEach((p,i)=>{
+    if(focusUnit>=0 && p.u!==focusUnit) return;
+    if(onlySubj && p.s!==onlySubj) return;
+    const q = proj.apply(null, ptPos(i));
+    const d = Math.hypot(q.x-x, q.y-y);
+    const lim = (p.k===0?11:9) * Math.max(camZ,0.8);
+    if(d<lim && d<bd){ bd = d; best = i; }
+  });
+  if(best>=0) return {pt:best};
+  // 再找单元雾
+  let bu = -1, bdu = 1e9;
+  U.forEach(u=>{
+    if(onlySubj && u.s!==onlySubj) return;
+    const p = proj(u.x,u.y,u.z);
+    const d = Math.hypot(p.x-x, p.y-y);
+    const lim = Math.max(u.fogR*p.s*1.25, 13);
+    if(d<lim && d<bdu){ bdu = d; bu = u.idx; }
+  });
+  if(bu>=0) return {unit:bu};
+  return null;
+}
+const tip = document.getElementById("tip");
+function hover(x,y){
+  const h = hit(x,y);
+  hoverPt = h && h.pt!==undefined ? h.pt : -1;
+  hoverUnit = h && h.unit!==undefined ? h.unit : -1;
+  if(hoverPt>=0){
+    const p = P[hoverPt], u = U[p.u];
+    tip.innerHTML = `<div>${esc(p.n)}</div><div class="t">${SUBJ[p.s].name} · ${DATA.books[u.li].label} · ${esc(u.name)} · ${KINDNAME[p.k]}</div>`;
+    tip.style.display = "block";
+    tip.style.left = Math.min(x+16, W-300)+"px";
+    tip.style.top = Math.min(y+14, H-80)+"px";
+    cv.style.cursor = "pointer";
+  } else if(hoverUnit>=0){
+    const u = U[hoverUnit];
+    tip.innerHTML = `<div>${esc(u.name)}</div><div class="t">${SUBJ[u.s].name} · ${DATA.books[u.li].label} · ${u.n} 个星点 · 点一下进入</div>`;
+    tip.style.display = "block";
+    tip.style.left = Math.min(x+16, W-300)+"px";
+    tip.style.top = Math.min(y+14, H-80)+"px";
+    cv.style.cursor = "pointer";
+  } else {
+    tip.style.display = "none";
+    cv.style.cursor = "";
+  }
+}
+function esc(s){ return String(s).replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m])); }
+
+function click(x,y){
+  const h = hit(x,y);
+  if(!h){ pinned = -1; card.style.display="none"; return; }
+  if(h.pt!==undefined){
+    pinned = h.pt;
+    // 若该星点不在当前单元里，顺便进入其单元
+    if(focusUnit !== P[h.pt].u) enterUnit(P[h.pt].u, false);
+    showStarCard(h.pt);
+    return;
+  }
+  if(h.unit!==undefined){ enterUnit(h.unit, true); }
+}
+
+function enterUnit(ui, cam){
+  focusUnit = ui; pinned = -1;
+  const u = U[ui];
+  // 展开环：恒星内圈、行星中圈、小行星外圈
+  const RR = [30, 52, 74];
+  [0,1,2].forEach(k=>{
+    const arr = u.pts.filter(pi=>P[pi].k===k);
+    arr.forEach((pi,j)=>{
+      const ang = arr.length===1 ? -Math.PI/2 : (j/arr.length)*6.2832 - Math.PI/2;
+      const r = RR[k];
+      P[pi].ex = Math.cos(ang)*r; P[pi].ez = Math.sin(ang)*r;
+    });
+  });
+  if(cam){
+    camZT = Math.max(camZT, 3.15);
+    if(SNAP) camZ = camZT;
+    const p = proj(u.x, u.y, u.z);
+    panXT = panX + (cx0 - p.x);
+    // 手机上面板占了下半屏，把单元推到上方 1/3 处
+    const ty = W<760 ? H*0.34 : cy0;
+    panYT = panY + (ty - p.y);
+    if(SNAP){ panX = panXT; panY = panYT; }
+  }
+  if(SNAP) u.pts.forEach(pi=>{ P[pi].f = 1; });
+  showUnitCard(ui);
+  drawCrumb();
+}
+
+const card = document.getElementById("card");
+function closeCard(){ card.style.display = "none"; pinned = -1; }
+
+function showUnitCard(ui){
+  const u = U[ui];
+  const byK = [0,1,2].map(k=>u.pts.filter(pi=>P[pi].k===k).length);
+  const chs = DATA.chains.filter(c=>c.us.indexOf(ui)>=0);
+  const brs = BR.filter(b=>b.per[u.li]);
+  card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
+    <h3>${esc(u.name)}</h3>
+    <div class="meta">${SUBJ[u.s].name} · ${DATA.books[u.li].label} · ${u.n} 个星点</div>
+    <div class="k">星 点</div>
+    <div>${[0,1,2].map(k=>byK[k]?`<span class="pill">${KINDNAME[k]} ${byK[k]}</span>`:"").join("")}</div>
+    ${u.ex+u.pr? `<div class="k">彗 星（例题 · 做一做）</div><div><span class="pill">例题 ${u.ex}</span><span class="pill">做一做 ${u.pr}</span></div>`:""}
+    ${chs.length? `<div class="k">星 轨</div>`+chs.map(c=>`<div style="color:#c4d3ee;font-size:12.5px">${esc(c.name)} <span style="color:#6d7f9e">（${c.us.length} 站）</span></div>`).join(""):""}
+    ${brs.length? `<div class="k">星 桥（本册涉及的过​程能力）</div>`+brs.map(b=>`<span class="pill">${b.k} ${esc(b.name)} ${b.per[u.li]}次</span>`).join(""):""}`;
+  card.style.display = "block";
+}
+function showStarCard(pi){
+  const p = P[pi], u = U[p.u];
+  const pre = DATA.pre.filter(e=>e[1]===pi).map(e=>e[0]);
+  const post = DATA.pre.filter(e=>e[0]===pi).map(e=>e[1]);
+  const nm = i => `<li>${esc(P[i].n.slice(0,46))}</li>`;
+  const ch = DATA.chains.filter(c=>c.us.indexOf(p.u)>=0)[0];
+  card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
+    <h3>${esc(p.n)}</h3>
+    <div class="meta">${SUBJ[p.s].name} · ${DATA.books[u.li].label} · ${esc(u.name)} · ${KINDNAME[p.k]}${p.p?` · p${p.p}`:""}</div>
+    ${p.cl && p.cl.length? `<div class="k">这 条 星 点 说 的 是</div><ul>${p.cl.map(c=>`<li>${esc(c.slice(0,60))}</li>`).join("")}</ul>`:""}
+    <div class="k">引 力 · 先 会（${pre.length}）</div>
+    ${pre.length? `<ul>${pre.slice(0,8).map(nm).join("")}</ul>`: `<div style="color:#6d7f9e;font-size:12px">没有硬前置，属起点</div>`}
+    <div class="k">引 力 · 解 锁（${post.length}）</div>
+    ${post.length? `<ul>${post.slice(0,8).map(nm).join("")}</ul>`: `<div style="color:#6d7f9e;font-size:12px">没有直接下游</div>`}
+    ${ch? `<div class="k">星 轨</div><div style="color:#c4d3ee;font-size:12.5px">${esc(ch.name)}</div>`:""}`;
+  card.style.display = "block";
+}
+
+/* ============ 顶栏 ============ */
+const chips = document.getElementById("chips");
+function buildChips(){
+  chips.innerHTML = "";
+  [["all","全部"],["math","数学"],["chn","语文"],["en","英语"]].forEach(([k,label])=>{
+    const d = document.createElement("div");
+    d.className = "chip" + ((k==="all" && !onlySubj) || onlySubj===k ? " on":"");
+    d.innerHTML = k==="all" ? label :
+      `<span class="dot" style="background:${SUBJ[k].c}"></span>${label} <span style="opacity:.6">${subjTot[k]}</span>`;
+    d.onclick = ()=>{
+      onlySubj = k==="all"? null : k;
+      buildChips();
+    };
+    chips.appendChild(d);
+  });
+  const s = document.createElement("div");
+  s.className = "chip" + (spin?" on":"");
+  s.textContent = "自转";
+  s.onclick = ()=>{ spin = !spin; buildChips(); };
+  chips.appendChild(s);
+}
+const crumb = document.getElementById("crumb");
+function drawCrumb(){
+  if(focusUnit<0){ crumb.style.display="none"; return; }
+  const u = U[focusUnit];
+  crumb.style.display = "block";
+  crumb.innerHTML = `<span onclick="exitAll()">星系全景</span><i>›</i>${SUBJ[u.s].name}<i>›</i>${DATA.books[u.li].label}<i>›</i><b>${esc(u.name)}</b>`;
+}
+function exitAll(){
+  focusUnit = -1; pinned = -1; card.style.display="none";
+  camZT = 1; panXT = 0; panYT = 0; drawCrumb();
+}
+document.getElementById("zin").onclick  = ()=>zoomBy(1.35);
+document.getElementById("zout").onclick = ()=>zoomBy(1/1.35);
+document.getElementById("zrst").onclick = ()=>exitAll();
+addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ if(focusUnit>=0||pinned>=0) exitAll(); }
+});
+
+/* ============ URL 直达 ============ */
+function boot(){
+  resize(); buildChips(); drawCrumb();
+  if(Q.has("u")){ const i = +Q.get("u"); if(U[i]) enterUnit(i, true); }
+  if(Q.has("p")){ const i = +Q.get("p"); enterUnit(P[i].u, true); pinned = i; showStarCard(i); }
+  if(Q.has("camz")) camZT = +Q.get("camz");
+  if(Q.has("nospin")) spin = false;
+  requestAnimationFrame(frame);
+}
+boot();
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-

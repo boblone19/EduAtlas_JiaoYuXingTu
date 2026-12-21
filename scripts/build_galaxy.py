@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-"""生成 output/web/map3d-galaxy.html —— 三科概念的"星系星图"原型
+"""生成 output/web/map3d.html —— 三科概念的"星系星图"（主图）
 
-只是视觉/信息结构原型：不改 map3d.html，也不进交付清单。
+D-144：星系版升为主图，V 形锥体退场（`build_map3d.py` → `map3d-cone.html`）。
+`map.html` / `chnmap.html` / `enmap.html` 里的「三科星图」指向的就是 map3d.html，
+所以产物必须落在这里；`map3d-galaxy.html` 只留一张跳转页，免得旧链接 404。
 
 层级（只立数据支持得住的那几层）：
   大星云 = 科目（3）
@@ -139,10 +141,23 @@ payload = {
               "ex": sum(u["ex"] for u in units), "pr": sum(u["pr"] for u in units)},
 }
 
-tpl = open(os.path.join(ROOT, "web", "templates", "map3d_galaxy.html"), encoding="utf-8").read()
-out = os.path.join(ROOT, "output", "web", "map3d-galaxy.html")
+tpl = open(os.path.join(ROOT, "web", "templates", "map3d.html"), encoding="utf-8").read()
+out = os.path.join(ROOT, "output", "web", "map3d.html")
 open(out, "w", encoding="utf-8").write(
     tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False)))
+
+# 旧链接（原型期的 map3d-galaxy.html）留一张跳转页，别让书签和旧标签页 404
+stub = os.path.join(ROOT, "output", "web", "map3d-galaxy.html")
+open(stub, "w", encoding="utf-8").write(
+    '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
+    '<title>星系星图已并入主图</title>'
+    '<meta http-equiv="refresh" content="0;url=map3d.html">'
+    '<style>html,body{height:100%;margin:0;background:#05070f;color:#9fb6e8;'
+    'font:14px/1.8 "PingFang SC","Microsoft YaHei",system-ui;display:grid;place-items:center;text-align:center}'
+    'a{color:#7fc0ff}</style></head><body><div>'
+    '<p>星图已升为星系版，正在跳转……</p>'
+    '<p><a href="map3d.html">手动进入 map3d.html</a></p>'
+    '</div></body></html>')
 
 st = payload["stats"]
 print("星点 %d（恒星 %d / 行星 %d / 小行星 %d）| 单元 %d | 引力边 %d（落空 %d）| 星轨 %d | 星桥 %d" % (
@@ -150,3 +165,4 @@ print("星点 %d（恒星 %d / 行星 %d / 小行星 %d）| 单元 %d | 引力�
     st["chains"], st["bridges"]))
 print("例题 %d / 做一做 %d | 三科 %d/%d/%d | 写出 %s (%d 字节)" % (
     st["ex"], st["pr"], st["math"], st["chn"], st["en"], out, os.path.getsize(out)))
+print("旧路径 map3d-galaxy.html 已重写为跳转页")

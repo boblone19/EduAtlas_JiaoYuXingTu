@@ -8,7 +8,8 @@
   chn_lines.json → chnmap        语文能力线先归好，地图才画得出
   knowledge_index → web/shelf    语文册页与书架都读全册索引
   chains.json    → math_web      数学册页要注入「这条线前后还有哪些单元」
-  concepts.json  → map / map3d   两张概念图同源
+  concepts.json  → map / map3d   两张概念图同源（map3d 由 build_galaxy.py 出星系版；
+                                 旧的 V 形锥体要手动跑 build_map3d.py，产物是 map3d-cone.html）
   build_manifest 放最后          它统计的是别人产出的文件
 
 跑法：
@@ -36,7 +37,7 @@ STEPS = [
     ("页面·数学册页", "scripts/build_math_web.py"),
     ("页面·英语册页", "scripts/build_en_web.py"),
     ("页面·主题网格", "scripts/build_map.py"),
-    ("页面·立体星图", "scripts/build_map3d.py"),
+    ("页面·立体星图（星系版）", "scripts/build_galaxy.py"),
     ("页面·语文地图", "scripts/build_chnmap.py"),
     ("页面·英语地图", "scripts/build_enmap.py"),
     ("页面·搜一搜", "scripts/build_search.py"),
