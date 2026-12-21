@@ -484,6 +484,8 @@ def main():
          "coreK": 0.90,
          # 团雾底噪：0.42 → 0.28（模板 drawFog 的 CF），两边各有各的值
          "cellFog": 0.28,
+         # 21 环抽稀成 11 条线（模板 drawRings 的 step）：抽的是线，刻度与点击仍是 21 环
+         "ringStep": 2,
 "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
          "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn, "bands": bands_cn,
          "grav": grav_of(ecn, len(pcn),

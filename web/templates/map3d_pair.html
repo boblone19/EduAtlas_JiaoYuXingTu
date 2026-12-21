@@ -271,7 +271,13 @@ function drawRings(g){
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = g.a;
   const picking = focusRing>=0 && g.i===focus;
   const rgb = g.palette[(filterSub>=0 && g.i===focus) ? filterSub : 0].rgb.join(",");
+  // D-200：环线按盘抽稀。人教版现在是 21 环（学前 3 + 18 册），逐环画出来是一张比 Marble
+  // （11 环）密一倍的网格，盘面被"格子"压住；`ringStep: 2` 只画隔一条，视觉回到 11 条，
+  // 但刻度、点击、卡片仍按 21 环走 —— 抽的是线，不是数据。
+  const step = g.ringStep || 1;
   for(let li=0; li<g.n; li++){
+    const sel = picking && focusRing===li;
+    if(step > 1 && li % step && !sel) continue;   // 选中的那条无论奇偶都要画出来
     const r = 96 + li*g.dr;
     c.beginPath();
     for(let i=0;i<=96;i++){
@@ -279,8 +285,8 @@ function drawRings(g){
       const p = proj(Math.cos(t)*r, 0, Math.sin(t)*r, g.px,g.py);
       i? c.lineTo(p.x,p.y) : c.moveTo(p.x,p.y);
     }
-    const sel = picking && focusRing===li;
-    const base = 0.085*(1 - li/(g.n-1)*0.52);
+    // 外圈衰减：0.52 → 0.86，边上的环几乎只剩一丝，视线才往盘心的星上落
+    const base = 0.085*(1 - li/(g.n-1)*0.86);
     c.strokeStyle = `rgba(${rgb},${(sel ? 0.34 : base*(picking?0.42:1)).toFixed(3)})`;
     c.lineWidth = sel ? 1.7 : 1; c.stroke();
   }
@@ -533,7 +539,10 @@ function drawStars(g){
   list.forEach(({p,q})=>{
     // Marble 侧 type 有 5 档，人教版只有 3 档（k）；展开时星点整体放大一点
     const base = p.t!==undefined ? [4.6,3.6,2.6,2.2,2.6][p.t]||2.6 : (p.k===0 ? 4.6 : p.k===1 ? 3.6 : 2.6);
-    const sz = base * q.s * (1 + 0.5*p.f);
+    // D-201：同一型里再按"这颗星带多少条知识点"给一档 0.82–1.18 的大小差。
+    // 之前同型全等大，一串星读起来像珠链；Marble 那边本来就是大小错落的，这一档加的是"星等"。
+    const mag = 0.90 + 0.40*Math.min(Math.max(+p.n || 0, 0), 6)/6;
+    const sz = base * mag * q.s * (1 + 0.5*p.f);
     if(sz < 0.35) return;
     let dim = ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
     if(inCell) dim *= (p.c===focusCell ? 1 : 0.16);
