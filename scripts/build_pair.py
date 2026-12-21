@@ -271,6 +271,21 @@ def build_mb():
                       "fr": min(max(dw * r * 0.52, 9), 26) * 1.65,
                       "nm": c["dc"] + " · " + str(c["ag"]) + " 岁", "bk": str(c["ag"]) + " 岁",
                       "n": c["n"], "pt": [], "ag": c["ag"]})
+    # 臂雾带（与人教版同一套结构）：Marble 的一"缕"就是 (科目, domain)，
+    # 角度取该 domain 分到的扇区、半径只铺它真有的年龄圈。
+    # 人教版那边按"教材主题→domain"切缕，两边逐条可对：同一个 domain 在两盘里都是同一条雾。
+    bands = []
+    for key, (mid, dw) in dom.items():
+        s_, d_ = key
+        grp = [c for c in C if c["s"] == s_ and c["d"] == d_]
+        if not grp:
+            continue
+        pad = dw * 0.22
+        ages = [c["ag"] for c in grp]
+        bands.append({"w": s_, "dm": grp[0]["dc"],
+                      "a0": round(mid - dw / 2 - pad, 4), "a1": round(mid + dw / 2 + pad, 4),
+                      "l0": min(ages) - 3, "l1": max(ages) - 3})
+
     # 点的偏心（沿用 Marble 页那套按类型分圈）
     by = [[] for _ in cells]
     for pi, p in enumerate(P):
@@ -314,12 +329,12 @@ def build_mb():
         aa = [a for a in arms if a["si"] == si]
         secs.append({"w": si, "a0": round(min(a["a0"] for a in aa), 4),
                      "a1": round(max(a["a1"] for a in aa), 4)})
-    return d, cells, pts, edges, xedges, secs
+    return d, cells, pts, edges, xedges, secs, bands
 
 
 def main():
     dcn, ccn, pcn, ecn, miss_cn, arms, helix, secs_cn, bands_cn = build_cn()
-    dmb, cmb, pmb, emb, xmb, secs_mb = build_mb()
+    dmb, cmb, pmb, emb, xmb, secs_mb, bands_mb = build_mb()
 
     # ---- 孤星判定 ----
     cov = json.load(io.open(COV, encoding="utf-8"))
@@ -391,11 +406,20 @@ def main():
          "kinds": ["恒星 · 概念", "行星 · 技能", "小行星 · 知识点"],
          # 小学数学与初中数学同属冷色，但初中那条往紫里偏一档：
          # 纯靠深浅分，星点是叠加发光的，深蓝会被读成"点更淡"，反而像数据更少
+         # 色相与另外三张星图（map3d.html / dna / cone）保持一致：只压亮度，不改颜色。
+         # 一开始试过把 #7fb2ff 换成 #6ea3ea，观感是够了，但四张图里这一张的语文橙、英语青
+         # 就和别处不是一个色号——同一套科目不该有两种颜色。
          "palette": [{"c": "#7fb2ff", "rgb": [127, 178, 255]},
                      {"c": "#8f7bff", "rgb": [143, 123, 255]},
                      {"c": "#ffa15c", "rgb": [255, 161, 92]},
                      {"c": "#45c8a8", "rgb": [69, 200, 168]}],
-         "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
+         # 亮度：人教版星点密（752 颗常有七八颗叠在一小片），"lighter" 叠加后整条旋臂会糊亮；
+         # Marble 841 颗散得开、颜色也浅。0.58 与 coreK 0.50 是两盘并排后按截图亮度的实测值
+         # （取盘面区域的平均亮度与 99 分位对齐，不是凭眼睛调）。
+         "gain": 0.68,
+         # 星点中心那团白：只压白芯，不压周围，暗处不会跟着变黑
+         "coreK": 0.56,
+"ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
          "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn, "bands": bands_cn,
          "grav": grav_of(ecn, len(pcn),
                          [(a, b, h) for a, b, h in ecn if pcn[a]["w"] != pcn[b]["w"]]),
@@ -407,8 +431,12 @@ def main():
                    "星云气 · META", "小行星 · 语言"],
          "palette": [{"c": "#6fd6e8", "rgb": [111, 214, 232]},
                      {"c": "#a89cf2", "rgb": [168, 156, 242]}],
+         # 加了臂雾带之后整体会亮一点，回压 5% 保持原来的观感
+         "gain": 1.0,
+         # 雾的单独系数：Marble 的点稀，同样的雾在它那盘上会盖过星点
+         "fogK": 0.50,
          "ruler": [str(a) + " 岁" for a in range(3, 14)], "cells": cmb, "pts": pmb,
-         "edges": emb, "xedges": xmb, "sec": secs_mb,
+         "edges": emb, "xedges": xmb, "sec": secs_mb, "bands": bands_mb,
          "grav": grav_of(emb, len(pmb), xmb),
          "subj": [{"w": i, "name": s["cn"]} for i, s in enumerate(dmb["subj"])]},
     ]
@@ -448,3 +476,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

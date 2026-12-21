@@ -159,7 +159,9 @@ function sprite(size, r,g2,b, core){
   return c;
 }
 const SPR = G.map(g=>{
-  g.sp = g.palette.map(pc=>sprite(48, pc.rgb[0], pc.rgb[1], pc.rgb[2], 0.95));
+  // core 是星点中心那团白；两盘的星点密度不同，白芯要分开给（见 build_pair 的 coreK）
+  const core = g.coreK == null ? 0.95 : g.coreK;
+  g.sp = g.palette.map(pc=>sprite(48, pc.rgb[0], pc.rgb[1], pc.rgb[2], core));
   g.fog = g.palette.map(pc=>{
     const size = 192, c = document.createElement("canvas"); c.width=c.height=size;
     const x = c.getContext("2d"), m = size/2;
@@ -421,10 +423,11 @@ function drawStrandFog(g){
     const rgb = g.palette[b.w].rgb.join(",");
     const span = b.a1 - b.a0;
     const on = DMLOCK ? (DMLOCK === b.dm) : (hoverDm && hoverDm === b.dm);
+    const fk = g.fogK == null ? 1 : g.fogK;
     for(let p=0; p<3; p++){
       const k = 0.44 + 0.28*p;
       const a0 = b.a0 + span*(1-k)/2, a1 = b.a1 - span*(1-k)/2;
-      const alpha = (on ? 0.050 : 0.011) * dim;
+      const alpha = (on ? 0.050 : 0.011) * dim * fk;
       const r0 = 96 + b.l0*g.dr, r1 = 96 + b.l1*g.dr;
       for(let r=r0; r<=r1+0.01; r+=26){
         c.beginPath();
@@ -681,7 +684,7 @@ function setFocus(i){
   panUX = panUY = 0;
   if(i < 0){ camZT = 1; panXT = 0; panYT = 0; }
   else { camZT = focusZoom; panXT = 0; panYT = 0; panUX = g_stack ? 20 : 0; }
-  G.forEach(g=>{ g.aT = (i<0 || g.i===i) ? 1 : 0.075;
+  G.forEach(g=>{ g.aT = (i<0 || g.i===i) ? g.gn : 0.075*g.gn;
                  g.pts.forEach(p=>{ p.ex = p.ox; p.ez = p.oz; }); });
   closeCard();
   crumb();
@@ -1173,7 +1176,7 @@ addEventListener("keydown", e=>{
 });
 
 function boot(){
-  G.forEach((g,i)=>{ g.i=i; g.a=1; g.aT=1; });
+  G.forEach((g,i)=>{ g.i=i; g.gn = g.gain || 1; g.a = g.gn; g.aT = g.gn; });
   resize(); buildChips(); buildLegend(); hint();
   // ?fz=0 / ?fz=1 直接以"飞进去"的状态打开，方便截图与分享
   // ?c=星团序号 直接展开某个星团；?p=星点序号（配合 c）直接选中一颗星看它的引力
