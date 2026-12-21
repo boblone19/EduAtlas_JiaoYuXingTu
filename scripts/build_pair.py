@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import build_galaxy, build_marble_galaxy          # D-150：直接取数据，不再读两个单页的内联 payload
 COV = os.path.join(ROOT, "data/derived/marble_coverage.json")
 GUIDE = os.path.join(ROOT, "data/derived/pre6_guide.json")
+CONC = os.path.join(ROOT, "data/derived/pre6_concepts.json")
 TPL = os.path.join(ROOT, "web/templates/map3d_pair.html")
 OUT = os.path.join(ROOT, "output/web/map3d-pair.html")
 
@@ -70,9 +71,22 @@ DOM_CN = {
 
 def build_cn():
     d = build_galaxy.build_payload()
+    # D-198：学前（3–5 岁）不再留空。把《3—6岁儿童学习与发展指南》抽出的 12 条概念，
+    # 挂在**最里面三环**（学前 3 岁 / 4 岁 / 5 岁），人教版这根轴就成了 3–15 岁连续的。
+    # 做法是整根轴往后挪 3 格（units 的 li +3），而不是在轴外另起一个小盘：
+    # 时间轴只有一根，学前在最里、九下在最外，读者顺着半径读下来就是"长大"。
+    PRE = [("学前 3 岁", "3–4"), ("学前 4 岁", "4–5"), ("学前 5 岁", "5–6")]
+    SH = len(PRE)
+    for u in d["units"]:
+        u["li"] += SH
+    d["books"] = [{"label": l, "age": a, "pre": 1} for l, a in PRE] + d["books"]
+    # 旋臂（12 条过程能力）的 per 是以"册次序号"为键的，跟着挪
+    for b in d["bridges"]:
+        b["per"] = {str(int(k) + SH): v for k, v in b["per"].items()}
+    d["preBooks"] = SH
     U, P = d["units"], d["pts"]
     NB = NEB_ORDER
-    nbook = len(d["books"])                       # 18 册
+    nbook = len(d["books"])                       # 18 册 + 学前 3 环 = 21
     dr = (OUTER - R0) / (nbook - 1)               # 环距随册数自适应，与模板 g.dr 同一公式
     jit = dr * 0.09                               # 抖动按环距缩放，18 环时不至于骑到隔壁环上
 
@@ -153,6 +167,35 @@ def build_cn():
                               "a0": round(d0 + (dw - band) / 2 - pad, 4),
                               "a1": round(d0 + (dw + band) / 2 + pad, 4),
                               "l0": li0, "l1": li1})
+    # ---- 学前 12 条《指南》概念（D-198）：最里面三环，落在小学数学那条扇区里 ----
+    # 不是另起一排"学前点"，而是给小学数学这条云从 3 岁起就有的头：
+    # 环＝年龄段（3~4 / 4~5 / 5~6），角＝小学数学扇区内一段，环内按罩住的条目多少排。
+    pre_cells = []
+    _conc = json.load(io.open(CONC, encoding="utf-8"))["concepts"] if os.path.exists(CONC) else []
+    _a0m, _spanm = sec["math"]
+    _by_ring = collections.OrderedDict()
+    for c in _conc:
+        ring = max(0, min(SH - 1, int(c["age"][0]) - 3))
+        _by_ring.setdefault(ring, []).append(c)
+    for ring, lst in sorted(_by_ring.items()):
+        lst.sort(key=lambda c: (-len(c["marbles"]), c["name"]))
+        band = _spanm * 0.80
+        w = band / max(len(lst), 1)
+        cur = _a0m + _spanm * 0.10
+        for j, c in enumerate(lst):
+            a = cur + w * 0.5
+            r = R0 + ring * dr
+            pre_cells.append(({
+                "x": round(math.cos(a) * r, 2), "y": 0.0, "z": round(math.sin(a) * r, 2),
+                "r": r, "a": a, "li": ring, "w": 0, "br": 0,
+                # 学前团刻意做小：内圈半径只有 96–146，团大了会糊成一圈亮环，
+                # 也会和同角度的"一年级上"星团骑到一起（第一版给 15，实测整片看不见，改 30）
+                "fr": 30.0,
+                "nm": c["name"], "nmEn": "", "n": len(c["marbles"]), "pt": [],
+                "bk": d["books"][ring]["label"], "dm": "", "pre": 1,
+            }, c))
+    cells.extend(c0 for c0, _ in pre_cells)
+
     # 单元 → 点（保持主图那套"按星型分圈"的散布）
     cell_pts = [[] for _ in cells]
     for pi, p in enumerate(P):
@@ -177,6 +220,18 @@ def build_cn():
                     "k": P[pi]["k"], "w": NB.index(P[pi]["nb"]), "br": P[pi].get("br", 0),
                     "f": 0, "id": P[pi].get("i"), "s": P[pi]["s"],
                     "p": P[pi].get("p"), "u": c["nm"], "bk": c["bk"]})
+    # 学前概念各落一颗恒星（k=0 概念）：团里只有它一颗，飞进去看到的就是"这一条概念"
+    _cbase = len(cells) - len(pre_cells)
+    for j, (c0, c) in enumerate(pre_cells):
+        pts.append({
+            "c": _cbase + j, "ox": 0.0, "oz": 0.0, "oy": 0.0,
+            "n": "%d 条指南" % len(c["marbles"]),
+            "zh": c["name"], "k": 0, "w": 0, "br": 0, "f": 0,
+            "id": "pre6-" + c["key"], "s": "pre6", "p": None,
+            "u": c["name"], "bk": c0["bk"],
+            "quote": c.get("quote", ""), "target": c.get("target", ""),
+        })
+
     # 引力：主图的 pre 是按主图 pts 下标写的，这里按 id 重新映射到 pair 的下标
     ix = {p["id"]: i for i, p in enumerate(pts)}
     cid = [p.get("i") for p in d["pts"]]
@@ -380,14 +435,18 @@ def main():
     st = dcn["stats"]
     # D-190：数学分小学/初中报数，借湘教的单列——这样"人教版自己编了多少"和"中国侧有没有这块"
     # 是两个数，不混成一个
-    cn_sub = "小学数学 %d + 初中数学 %d（借湘教 %d）· 语文 %d · 英语 %d · %d 册" % (
-        st["mathPri"], st["mathJhs"], st["borrowed"], st["chn"], st["en"], len(dcn["books"]))
+    _cnconc = json.load(io.open(CONC, encoding="utf-8"))["concepts"] if os.path.exists(CONC) else []
+    cn_sub = "学前 %d 条《指南》%d 环 · 小学数学 %d + 初中数学 %d（借湘教 %d）· 语文 %d · 英语 %d · %d 册" % (
+        len(_cnconc), dcn.get("preBooks", 0),
+        st["mathPri"], st["mathJhs"], st["borrowed"], st["chn"], st["en"],
+        len(dcn["books"]) - dcn.get("preBooks", 0))
     mb_sub = " + ".join("%s %d" % (s["cn"], s["n"]) for s in dmb["subj"]) + " · 外部对照"
     # 人教版这根轴上"册次"和"起始年龄"是一一对应的（见 data/derived/grade_age.json），
     # 所以轴名把两件事一起写出来——右盘只有年龄，两盘才读得成同一把尺
     cn_ages = [b["age"] for b in dcn["books"] if b.get("age")]
-    cn_axis = ("星环 = 册次 = 起始年龄（%s–%s 岁）"
-               % (cn_ages[0].split("–")[0], cn_ages[-1].split("–")[-1])) if cn_ages else "星环 = 册次（18 环）"
+    cn_axis = ("星环 = 起始年龄（%s–%s 岁）· 学前 %d 环 + 18 册"
+               % (cn_ages[0].split("–")[0], cn_ages[-1].split("–")[-1], dcn.get("preBooks", 0))
+               ) if cn_ages else "星环 = 册次（18 环）"
 
     # 每盘自己的引力清点：缺口要写成 0，而不是让读者在图上找不到就当没有
     def grav_of(edges, npts, xedges):

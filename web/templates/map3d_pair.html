@@ -479,11 +479,14 @@ function drawFog(g){
   g.cells.forEach(cell=>{
     const p = proj(cell.wx, cell.y, cell.z, g.px,g.py);
     const hero = inCell && cell.idx===focusCell;
-    const size = cell.fr*p.s*(hero?2.9:2.1);
+    // 学前那 12 团（D-198）只有一颗星、半径又小，按普通团的 alpha 画在银心旁边等于没有：
+    // 单独放大 1.5 倍、提亮 1.6 倍，让"从 3 岁开始"这件事在概览里看得见
+    const size = cell.fr*p.s*(hero?2.9:2.1)*(cell.pre?1.5:1);
     if(size < 2) return;
     // 进了星团：本团亮起来，其余压暗（留一点上下文，不把盘面抽空）
     c.globalAlpha = (inCell ? (hero ? 0.55 : 0.10) : 0.42)*zf
                     *(hoverG>=0 && hoverG!==g.i ? 0.45 : 1)*g.a
+                    *(cell.pre ? 1.6 : 1)
                     *(filterSub>=0 && cell.w!==filterSub ? 0.18 : 1);
     c.drawImage(g.fog[cell.w], p.x-size/2, p.y-size/2, size, size);
   });
