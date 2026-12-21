@@ -274,6 +274,15 @@ def main():
     cn_axis = ("星环 = 册次 = 起始年龄（%s–%s 岁）"
                % (cn_ages[0].split("–")[0], cn_ages[-1].split("–")[-1])) if cn_ages else "星环 = 册次（12 环）"
 
+    # 每盘自己的引力清点：缺口要写成 0，而不是让读者在图上找不到就当没有
+    def grav_of(edges, npts, xedges):
+        deg, strong = set(), 0
+        for a, b, h in edges:
+            deg.add(a); deg.add(b)
+            strong += 1 if h else 0
+        return {"n": len(edges), "strong": strong, "weak": len(edges) - strong,
+                "x": len(xedges), "pts": len(deg), "tot": npts}
+
     gal = [
         {"k": "cn", "title": "星系-中国小学人教版", "sub": cn_sub,
          "axis": cn_axis, "side": -1, "enter": "_legacy/map3d.html",
@@ -283,6 +292,7 @@ def main():
                      {"c": "#45c8a8", "rgb": [69, 200, 168]}],
          "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
          "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn,
+         "grav": grav_of(ecn, len(pcn), []),
          "age": [b.get("age", "") for b in dcn["books"]],
          "subj": [{"w": 0, "name": "数学"}, {"w": 1, "name": "语文"}, {"w": 2, "name": "英语"}]},
         {"k": "mb", "title": "星系-海外小学 Marble版", "sub": mb_sub,
@@ -293,6 +303,7 @@ def main():
                      {"c": "#a89cf2", "rgb": [168, 156, 242]}],
          "ruler": [str(a) + " 岁" for a in range(3, 14)], "cells": cmb, "pts": pmb,
          "edges": emb, "xedges": xmb, "sec": secs_mb,
+         "grav": grav_of(emb, len(pmb), xmb),
          "subj": [{"w": i, "name": s["cn"]} for i, s in enumerate(dmb["subj"])]},
     ]
     out = {

@@ -114,6 +114,17 @@ def build_payload():
             continue
         pre.append([a, b, 1 if e["w"] == "hard" else 0, e.get("dup", 1)])
 
+    # ---- 引力：英语人工种子（教材没登记英语依赖，unlock_edges.json 全是数学；见 D-157）----
+    # 单独一份文件，是为了让"哪些边是数出来的、哪些是人工建的"在仓库里一眼能分开
+    nseed = 0
+    for e in load("en_pre_seed.json")["edges"]:
+        a, b = id2i.get(e["a"]), id2i.get(e["b"])
+        if a is None or b is None:
+            print("  ! 英语种子边落空：%s → %s" % (e["a"], e["b"]))
+            continue
+        pre.append([a, b, 1 if e["w"] == "hard" else 0, 1])
+        nseed += 1
+
     # ---- 递进星桥：主题链（原"星轨"）----
     chains = []
     for t in load("chains.json")["themes"]:
@@ -146,6 +157,7 @@ def build_payload():
         "books": [{"li": i, "label": LABEL[i], "age": age.get(i, "")} for i in range(12)],
         "units": units, "pts": pts, "pre": pre, "chains": chains, "bridges": bridges,
         "stats": {"pts": len(pts), "units": len(units), "pre": len(pre), "preMiss": miss,
+                  "preSeed": nseed,
                   "chains": len(chains), "bridges": len(bridges),
                   "math": sub.get("math", 0), "chn": sub.get("chn", 0), "en": sub.get("en", 0),
                   "star": sum(1 for p in pts if p["k"] == 0),
