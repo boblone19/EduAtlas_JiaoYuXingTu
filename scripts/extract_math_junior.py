@@ -43,11 +43,25 @@ from extract_math import (  # noqa: E402  复用小学版的版面工具，避�
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived" / "math"
 
-# 七下从「第七章」排到「第十二章」，两位数的章号必须能认，否则 no 变 None（sid 仍对，
-# 但 unit 的 no 一列全空，后面按 no 排序/显示都会乱）。
-CN = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10,
-      "十一": 11, "十二": 12, "十三": 13, "十四": 14, "十五": 15, "十六": 16,
-      "十七": 17, "十八": 18, "十九": 19, "二十": 20}
+_CN_D = "〇一二三四五六七八九"
+
+
+def _cn2int(t):
+    """二十一 → 21。章号在 2024 版里是全书连续的（八下已到第二十四），
+    字典写法每加一册都得补，改成分解算法。"""
+    if "十" not in t:
+        return _CN_D.index(t) if t in _CN_D else None
+    head, _, tail = t.partition("十")
+    tens = _CN_D.index(head) if head else 1
+    ones = _CN_D.index(tail) if tail else 0
+    return tens * 10 + ones
+
+
+CN = {t: _cn2int(t) for t in (
+    "一", "二", "三", "四", "五", "六", "七", "八", "九", "十",
+    "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九",
+    "二十", "二十一", "二十二", "二十三", "二十四", "二十五", "二十六",
+    "二十七", "二十八", "二十九", "三十")}
 FW = str.maketrans("０１２３４５６７８９．", "0123456789.")
 # 目录里除了「章」「节」，还混着这些板块。它们不是课时，写概念时要区别对待：
 # 「数学活动」「综合与实践」有内容可抽；「阅读与思考」「图说数学史」「小结」只是旁栏。
@@ -104,10 +118,10 @@ def parse_toc(doc) -> tuple[list[dict], int, int]:
     chapters, cur = [], None
     for r in rows:
         name, page = r["name"], r["page"]
-        m_ch = re.match(r"^第([一二三四五六七八九十]{1,2})章", name)
+        m_ch = re.match(r"^第([一二三四五六七八九十]{1,3})章", name)
         m_sec = re.match(r"^(\d{1,2})\.(\d{1,2})", name)
         if m_ch:
-            cur = {"no": CN.get(m_ch.group(1)), "name": re.sub(r"^第.{1,2}章", "", name),
+            cur = {"no": CN.get(m_ch.group(1)), "name": re.sub(r"^第.{1,3}章", "", name),
                    "page": page, "kind": "chapter", "sections": []}
             chapters.append(cur)
             continue

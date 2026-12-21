@@ -1,0 +1,368 @@
+{
+  "unit_id": "math-g8b-u6",
+  "book_id": "math-g8b",
+  "index": 6,
+  "no_cn": null,
+  "kind": "chapter",
+  "name": "数据的分析",
+  "pages": {
+    "printed_start": 148,
+    "printed_end": 198
+  },
+  "goals": [
+    {
+      "id": "mg:math-g8b:u6:g1",
+      "type": "skill",
+      "text": "会求平均数与加权平均数，能说出「权」的意义及其对结果的影响。",
+      "from": "例1（p151）演讲比赛三项权重、例2（p152）两个网站用户数"
+    },
+    {
+      "id": "mg:math-g8b:u6:g2",
+      "type": "skill",
+      "text": "会用样本平均数估计总体平均数。",
+      "from": "例3（p155）20 名学生身高、例4（p155）50 盏节能灯寿命"
+    },
+    {
+      "id": "mg:math-g8b:u6:g3",
+      "type": "skill",
+      "text": "会求一组数据的中位数与众数，并能按数据特点选择合适的量描述集中趋势。",
+      "from": "例5（p158）12 名马拉松选手用时、例6（p159）女鞋尺码销售、例7（p160）员工月收入、例8（p161）营业员目标管理"
+    },
+    {
+      "id": "mg:math-g8b:u6:g4",
+      "type": "skill",
+      "text": "会求方差，能用方差比较两组数据的稳定性。",
+      "from": "例1（p170）两名气手枪运动员 10 次射击、例2（p172）灌装线每瓶容量"
+    },
+    {
+      "id": "mg:math-g8b:u6:g5",
+      "type": "concept",
+      "text": "能说出极差、方差、标准差的意义，会用它们描述数据的离散程度。",
+      "from": "例3（p173）甲、乙两地气温记录"
+    },
+    {
+      "id": "mg:math-g8b:u6:g6",
+      "type": "skill",
+      "text": "会求一组数据的四分位数与四分位距，会画箱线图并由图比较两组数据。",
+      "from": "例（p179）按表 24.2-5 计算甲、乙两地气温的四分位数"
+    },
+    {
+      "id": "mg:math-g8b:u6:g7",
+      "type": "skill",
+      "text": "会按「组内离差平方和最小」的原则把排序后的数据分成两组，并说明分组依据。",
+      "from": "例（p184）10 个城市平均高温、24.4 正文（p182–p185）"
+    }
+  ],
+  "points": [
+    {
+      "id": "km:math-g8b-u6:topic",
+      "type": "topic",
+      "label": "数据的分析",
+      "page": 148,
+      "evidence": "toc",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:sec:24.1",
+      "type": "section",
+      "label": "24.1. 数据的集中趋势",
+      "title": "数据的集中趋势",
+      "page": 149,
+      "evidence": "section",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:sec:24.2",
+      "type": "section",
+      "label": "24.2. 数据的离散程度",
+      "title": "数据的离散程度",
+      "page": 168,
+      "evidence": "section",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:sec:24.3",
+      "type": "section",
+      "label": "24.3. 数据的四分位数",
+      "title": "数据的四分位数",
+      "page": 176,
+      "evidence": "section",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:sec:24.4",
+      "type": "section",
+      "label": "24.4. 数据的分组",
+      "title": "数据的分组",
+      "page": 182,
+      "evidence": "section",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:1",
+      "type": "example",
+      "label": "例1",
+      "text": "例１ 一次演讲比赛中，评委将从演讲内容、语言表达、形象风度三个方",
+      "page": 151,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:2",
+      "type": "example",
+      "label": "例2",
+      "text": "例２ 某天访问Ａ，Ｂ两个新闻类网站的用户数分别为３×１０７和１×１０７，",
+      "page": 152,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:3",
+      "type": "example",
+      "label": "例3",
+      "text": "例３ 从校医务室的体检数据中，随机抽查了２０名八年级学生，他们的身",
+      "page": 155,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:4",
+      "type": "example",
+      "label": "例4",
+      "text": "例４ 为测量一批节能灯的使用寿命，从中随机抽查了５０盏节能灯，它们",
+      "page": 155,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:5",
+      "type": "example",
+      "label": "例5",
+      "text": "例５ 在一次男子马拉松长跑比赛中，随机抽取１２名选手所用的时间（单",
+      "page": 158,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:6",
+      "type": "example",
+      "label": "例6",
+      "text": "例６ 一家鞋店在一段时间内销售某种女鞋３０双，各种尺码鞋的销售量如",
+      "page": 159,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:7",
+      "type": "example",
+      "label": "例7",
+      "text": "例７ 表２４．１８是某公司员工月收入的资料．",
+      "page": 160,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:8",
+      "type": "example",
+      "label": "例8",
+      "text": "例８ 某商场服装部为了调动营业员的积极性，决定实行目标管理，根据",
+      "page": 161,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:1",
+      "type": "example",
+      "label": "例1",
+      "text": "例１ 甲、乙两名气手枪运动员进行射击训练 ，１０次射击成绩 （单位：",
+      "page": 170,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:2",
+      "type": "example",
+      "label": "例2",
+      "text": "例２ 自动灌装线灌装饮料时，由于各种不可控的因素，每瓶饮料的实际",
+      "page": 172,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:3",
+      "type": "example",
+      "label": "例3",
+      "text": "例３ 甲、乙两地同一天的气温记录如表２４．２５所示．",
+      "page": 173,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:",
+      "type": "example",
+      "label": "例",
+      "text": "例 根据第１７３页表２４．２５中的数据，分别计算甲、乙两地气温的四分位",
+      "page": 179,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    },
+    {
+      "id": "km:math-g8b-u6:ex:10",
+      "type": "example",
+      "label": "例10",
+      "text": "例 １０个城市某月的每日最高温度的平均数（简称平均高温）如表２４．４２",
+      "page": 184,
+      "evidence": "example",
+      "goals": [
+        "mg:math-g8b:u6:g1",
+        "mg:math-g8b:u6:g2",
+        "mg:math-g8b:u6:g3",
+        "mg:math-g8b:u6:g4",
+        "mg:math-g8b:u6:g5",
+        "mg:math-g8b:u6:g6",
+        "mg:math-g8b:u6:g7"
+      ]
+    }
+  ],
+  "stats": {
+    "example": 13,
+    "section": 4,
+    "topic": 1
+  }
+}

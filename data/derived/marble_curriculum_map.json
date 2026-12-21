@@ -4,17 +4,17 @@
  "stats": {
   "kb": 220,
   "kbVerdict": {
-   "both": 158,
-   "kb_only": 40,
-   "kb_unmatched": 22
+   "both": 179,
+   "kb_only": 23,
+   "kb_unmatched": 18
   },
   "marble": 514,
   "marbleQuad": {
    "need": 1,
-   "both": 223,
+   "both": 229,
    "marble_only": 118,
-   "mid_unbridged": 61,
-   "covered_no_kb": 111
+   "mid_unbridged": 48,
+   "covered_no_kb": 118
   }
  },
  "kb2marble": [
@@ -83,8 +83,8 @@
      "state": "has"
     },
     {
-     "id": "mt_lC_Q5mSL_I",
-     "name": "Numbers to 10,000",
+     "id": "mt_jY7uf0Cb7o",
+     "name": "Place value of each digit",
      "domain": "数的表示与位值",
      "state": "has"
     },
@@ -95,26 +95,26 @@
      "state": "has"
     },
     {
-     "id": "mt_jY7uf0Cb7o",
-     "name": "Place value of each digit",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_0ZDouU664X",
      "name": "Counting big collections in groups",
      "domain": "数数与基数",
      "state": "has"
     },
     {
-     "id": "mt_kJGCjnuelW",
-     "name": "Place value understanding and number facts",
+     "id": "mt_lC_Q5mSL_I",
+     "name": "Numbers to 10,000",
      "domain": "数的表示与位值",
      "state": "has"
     },
     {
      "id": "mt_THl9GLxwoL",
      "name": "The two digits of a two-digit number",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_kJGCjnuelW",
+     "name": "Place value understanding and number facts",
      "domain": "数的表示与位值",
      "state": "has"
     }
@@ -165,12 +165,6 @@
    ],
    "marble": [
     {
-     "id": "mt_MHaiUd2FLA",
-     "name": "Comparing Large Numbers",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_AQcVRBddko",
      "name": "Ordering Numbers to 1000",
      "domain": "数的表示与位值",
@@ -189,8 +183,8 @@
      "state": "has"
     },
     {
-     "id": "mt_U0waNfD8PB",
-     "name": "Comparing and ordering numbers",
+     "id": "mt_MHaiUd2FLA",
+     "name": "Comparing Large Numbers",
      "domain": "数的表示与位值",
      "state": "has"
     },
@@ -198,6 +192,12 @@
      "id": "mt__YRJ23GuIK",
      "name": "Two written numerals between 1 and 10",
      "domain": "数数与基数",
+     "state": "has"
+    },
+    {
+     "id": "mt_U0waNfD8PB",
+     "name": "Comparing and ordering numbers",
+     "domain": "数的表示与位值",
      "state": "has"
     },
     {
@@ -266,14 +266,14 @@
    ],
    "marble": [
     {
-     "id": "mt_XuHmIn2xje",
-     "name": "Missing number problems (age 7+)",
+     "id": "mt_3JgrHY221M",
+     "name": "Unknown in Addition & Subtraction",
      "domain": "加减",
      "state": "has"
     },
     {
-     "id": "mt_3JgrHY221M",
-     "name": "Unknown in Addition & Subtraction",
+     "id": "mt_XuHmIn2xje",
+     "name": "Missing number problems (age 7+)",
      "domain": "加减",
      "state": "has"
     },
@@ -352,18 +352,6 @@
    ],
    "marble": [
     {
-     "id": "mt__t4afSyZRm",
-     "name": "Fluent adding and subtracting within 20",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
-     "id": "mt_s2mfRBoTal",
-     "name": "Number bonds",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
      "id": "mt_m1W6nTQJ2b",
      "name": "Addition and subtraction within 20",
      "domain": "加减",
@@ -376,8 +364,20 @@
      "state": "has"
     },
     {
+     "id": "mt__t4afSyZRm",
+     "name": "Fluent adding and subtracting within 20",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
      "id": "mt_PpWSHA-0kv",
      "name": "Addition and subtraction strategies",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_s2mfRBoTal",
+     "name": "Number bonds",
      "domain": "加减",
      "state": "has"
     },
@@ -451,15 +451,15 @@
    ],
    "marble": [
     {
-     "id": "mt_PZ909yPrEC",
-     "name": "Multiplication as repeated addition",
+     "id": "mt_zOWwLxa77y",
+     "name": "Reading ×, ÷, and = Symbols",
      "domain": "乘除",
      "state": "has"
     },
     {
-     "id": "mt_RFeVlw0QvX",
-     "name": "Finding efficient methods",
-     "domain": "数学思维",
+     "id": "mt_PZ909yPrEC",
+     "name": "Multiplication as repeated addition",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -469,9 +469,9 @@
      "state": "has"
     },
     {
-     "id": "mt_zOWwLxa77y",
-     "name": "Reading ×, ÷, and = Symbols",
-     "domain": "乘除",
+     "id": "mt_RFeVlw0QvX",
+     "name": "Finding efficient methods",
+     "domain": "数学思维",
      "state": "has"
     },
     {
@@ -524,21 +524,9 @@
    ],
    "marble": [
     {
-     "id": "mt_76SPWvdI7r",
-     "name": "Number Words to 100",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_0ZDouU664X",
      "name": "Counting big collections in groups",
      "domain": "数数与基数",
-     "state": "has"
-    },
-    {
-     "id": "mt_x8TshvbbQT",
-     "name": "Reading and writing numbers to 120",
-     "domain": "数的表示与位值",
      "state": "has"
     },
     {
@@ -548,15 +536,27 @@
      "state": "has"
     },
     {
-     "id": "mt_M5PPDJStGm",
-     "name": "Rote counting to 100",
-     "domain": "数数与基数",
+     "id": "mt_76SPWvdI7r",
+     "name": "Number Words to 100",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_x8TshvbbQT",
+     "name": "Reading and writing numbers to 120",
+     "domain": "数的表示与位值",
      "state": "has"
     },
     {
      "id": "mt_9IzhGUZ30z",
      "name": "Number Words to Twenty",
      "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_M5PPDJStGm",
+     "name": "Rote counting to 100",
+     "domain": "数数与基数",
      "state": "has"
     }
    ]
@@ -611,15 +611,15 @@
      "state": "has"
     },
     {
-     "id": "mt_Zdv-b-iW5K",
-     "name": "Multiplication and Division Word Problems",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt_O_UOTiMvT_",
      "name": "Guided Multi-Step Problem Solving",
      "domain": "数学思维",
+     "state": "has"
+    },
+    {
+     "id": "mt_Zdv-b-iW5K",
+     "name": "Multiplication and Division Word Problems",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -743,6 +743,12 @@
      "state": "has"
     },
     {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
      "id": "mt_Ii1hV4V5ql",
      "name": "Rounding hundredths to whole numbers or tenths",
      "domain": "分数 · 小数 · 百分数",
@@ -758,12 +764,6 @@
      "id": "mt_Fl7b8q9pI1",
      "name": "Rounding tenths to whole numbers",
      "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_QU5R7Aajy9",
-     "name": "Rounding Answers",
-     "domain": "乘除",
      "state": "has"
     },
     {
@@ -833,6 +833,12 @@
    ],
    "marble": [
     {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
      "id": "mt_Ii1hV4V5ql",
      "name": "Rounding hundredths to whole numbers or tenths",
      "domain": "分数 · 小数 · 百分数",
@@ -851,12 +857,6 @@
      "state": "has"
     },
     {
-     "id": "mt_QU5R7Aajy9",
-     "name": "Rounding Answers",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt__casygEB85",
      "name": "Rounding whole numbers and decimals",
      "domain": "数的表示与位值",
@@ -869,27 +869,27 @@
      "state": "has"
     },
     {
-     "id": "mt_kDMKJ5Ztt6",
-     "name": "Dividing by 10 and 100",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
      "id": "mt_HLUqHJ9Y7n",
      "name": "Patterns with Powers of Ten",
      "domain": "数的表示与位值",
      "state": "has"
     },
     {
-     "id": "mt_wPgpMJ0-PA",
-     "name": "Multiplying and dividing by 10, 100 and 1,000",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt_EDgw64OmfA",
      "name": "Place Value × 10 and / 10",
      "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_kDMKJ5Ztt6",
+     "name": "Dividing by 10 and 100",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_wPgpMJ0-PA",
+     "name": "Multiplying and dividing by 10, 100 and 1,000",
+     "domain": "乘除",
      "state": "has"
     }
    ]
@@ -1047,9 +1047,15 @@
      "state": "has"
     },
     {
-     "id": "mt_CDa5AVakLE",
-     "name": "Two-step addition and subtraction problems",
-     "domain": "加减",
+     "id": "mt_p-nbe0w_lf",
+     "name": "Multi-step four-operation word problems (with remainders)",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt_RXnyhCRYXA",
+     "name": "Multi-step problems: choosing operations",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -1059,21 +1065,15 @@
      "state": "has"
     },
     {
-     "id": "mt_p-nbe0w_lf",
-     "name": "Multi-step four-operation word problems (with remainders)",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt_M1tnXqmYbn",
      "name": "Adding and subtracting (age 10+)",
      "domain": "加减",
      "state": "has"
     },
     {
-     "id": "mt_RXnyhCRYXA",
-     "name": "Multi-step problems: choosing operations",
-     "domain": "乘除",
+     "id": "mt_CDa5AVakLE",
+     "name": "Two-step addition and subtraction problems",
+     "domain": "加减",
      "state": "has"
     }
    ]
@@ -1145,27 +1145,9 @@
      "state": "has"
     },
     {
-     "id": "mt_CDa5AVakLE",
-     "name": "Two-step addition and subtraction problems",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
-     "id": "mt_SmghasIvbT",
-     "name": "Multi-Step Problem Solving",
-     "domain": "数学思维",
-     "state": "has"
-    },
-    {
      "id": "mt_p-nbe0w_lf",
      "name": "Multi-step four-operation word problems (with remainders)",
      "domain": "乘除",
-     "state": "has"
-    },
-    {
-     "id": "mt_M1tnXqmYbn",
-     "name": "Adding and subtracting (age 10+)",
-     "domain": "加减",
      "state": "has"
     },
     {
@@ -1175,20 +1157,38 @@
      "state": "has"
     },
     {
+     "id": "mt_SmghasIvbT",
+     "name": "Multi-Step Problem Solving",
+     "domain": "数学思维",
+     "state": "has"
+    },
+    {
+     "id": "mt_M1tnXqmYbn",
+     "name": "Adding and subtracting (age 10+)",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_CDa5AVakLE",
+     "name": "Two-step addition and subtraction problems",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
      "id": "mt_pjfmCMMPjO",
      "name": "Mental multiplication and division",
      "domain": "乘除",
      "state": "has"
     },
     {
-     "id": "mt_8jFSnXxqQD",
-     "name": "Brackets in Expressions",
+     "id": "mt_jHgRQ4hR0g",
+     "name": "Order of operations",
      "domain": "乘除",
      "state": "has"
     },
     {
-     "id": "mt_jHgRQ4hR0g",
-     "name": "Order of operations",
+     "id": "mt_8jFSnXxqQD",
+     "name": "Brackets in Expressions",
      "domain": "乘除",
      "state": "has"
     },
@@ -1281,6 +1281,18 @@
      "state": "has"
     },
     {
+     "id": "mt_p-nbe0w_lf",
+     "name": "Multi-step four-operation word problems (with remainders)",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt_RKeheOL9uo",
+     "name": "Multi-Step Problem Solving",
+     "domain": "数学思维",
+     "state": "has"
+    },
+    {
      "id": "mt_yTWxkzzoOZ",
      "name": "Two-Step Word Problems",
      "domain": "加减",
@@ -1293,32 +1305,20 @@
      "state": "has"
     },
     {
-     "id": "mt_RKeheOL9uo",
-     "name": "Multi-Step Problem Solving",
-     "domain": "数学思维",
-     "state": "has"
-    },
-    {
-     "id": "mt_p-nbe0w_lf",
-     "name": "Multi-step four-operation word problems (with remainders)",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt_mFJ-2ZF6Tk",
      "name": "Estimating, comparing and calculating measures and money",
      "domain": "测量",
      "state": "has"
     },
     {
-     "id": "mt_zd0YkB3xNj",
-     "name": "Measuring mass and weight",
+     "id": "mt_bnwHo5wfCD",
+     "name": "Comparing mass and capacity indirectly",
      "domain": "测量",
      "state": "has"
     },
     {
-     "id": "mt_bnwHo5wfCD",
-     "name": "Comparing mass and capacity indirectly",
+     "id": "mt_zd0YkB3xNj",
+     "name": "Measuring mass and weight",
      "domain": "测量",
      "state": "has"
     }
@@ -1382,15 +1382,9 @@
      "state": "has"
     },
     {
-     "id": "mt_yTWxkzzoOZ",
-     "name": "Two-Step Word Problems",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
-     "id": "mt_CDa5AVakLE",
-     "name": "Two-step addition and subtraction problems",
-     "domain": "加减",
+     "id": "mt_p-nbe0w_lf",
+     "name": "Multi-step four-operation word problems (with remainders)",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -1400,9 +1394,15 @@
      "state": "has"
     },
     {
-     "id": "mt_p-nbe0w_lf",
-     "name": "Multi-step four-operation word problems (with remainders)",
-     "domain": "乘除",
+     "id": "mt_yTWxkzzoOZ",
+     "name": "Two-Step Word Problems",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_CDa5AVakLE",
+     "name": "Two-step addition and subtraction problems",
+     "domain": "加减",
      "state": "has"
     },
     {
@@ -1481,6 +1481,12 @@
      "state": "has"
     },
     {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
      "id": "mt_Ii1hV4V5ql",
      "name": "Rounding hundredths to whole numbers or tenths",
      "domain": "分数 · 小数 · 百分数",
@@ -1496,12 +1502,6 @@
      "id": "mt_Fl7b8q9pI1",
      "name": "Rounding tenths to whole numbers",
      "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_QU5R7Aajy9",
-     "name": "Rounding Answers",
-     "domain": "乘除",
      "state": "has"
     },
     {
@@ -1559,15 +1559,9 @@
      "state": "has"
     },
     {
-     "id": "mt_yTWxkzzoOZ",
-     "name": "Two-Step Word Problems",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
-     "id": "mt_CDa5AVakLE",
-     "name": "Two-step addition and subtraction problems",
-     "domain": "加减",
+     "id": "mt_p-nbe0w_lf",
+     "name": "Multi-step four-operation word problems (with remainders)",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -1577,9 +1571,15 @@
      "state": "has"
     },
     {
-     "id": "mt_p-nbe0w_lf",
-     "name": "Multi-step four-operation word problems (with remainders)",
-     "domain": "乘除",
+     "id": "mt_yTWxkzzoOZ",
+     "name": "Two-Step Word Problems",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_CDa5AVakLE",
+     "name": "Two-step addition and subtraction problems",
+     "domain": "加减",
      "state": "has"
     }
    ]
@@ -1651,15 +1651,9 @@
      "state": "has"
     },
     {
-     "id": "mt_yTWxkzzoOZ",
-     "name": "Two-Step Word Problems",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
-     "id": "mt_CDa5AVakLE",
-     "name": "Two-step addition and subtraction problems",
-     "domain": "加减",
+     "id": "mt_p-nbe0w_lf",
+     "name": "Multi-step four-operation word problems (with remainders)",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -1669,9 +1663,15 @@
      "state": "has"
     },
     {
-     "id": "mt_p-nbe0w_lf",
-     "name": "Multi-step four-operation word problems (with remainders)",
-     "domain": "乘除",
+     "id": "mt_yTWxkzzoOZ",
+     "name": "Two-Step Word Problems",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_CDa5AVakLE",
+     "name": "Two-step addition and subtraction problems",
+     "domain": "加减",
      "state": "has"
     },
     {
@@ -1741,6 +1741,12 @@
    ],
    "marble": [
     {
+     "id": "mt_0Wg5F97osg",
+     "name": "Problem solving with factors, multiples, squares, and cubes",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
      "id": "mt_FHIAv6dfhU",
      "name": "Factors, multiples, and primes",
      "domain": "乘除",
@@ -1753,20 +1759,14 @@
      "state": "has"
     },
     {
-     "id": "mt_0Wg5F97osg",
-     "name": "Problem solving with factors, multiples, squares, and cubes",
+     "id": "mt_48Bjqr7j04",
+     "name": "Divisibility rules",
      "domain": "乘除",
      "state": "has"
     },
     {
      "id": "mt_0u4KLbvBa1",
      "name": "Odd and even numbers",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
-     "id": "mt_48Bjqr7j04",
-     "name": "Divisibility rules",
      "domain": "乘除",
      "state": "has"
     },
@@ -1840,14 +1840,14 @@
    ],
    "marble": [
     {
-     "id": "mt_hlGKg5M7qJ",
-     "name": "Fractions, Decimals & Percentages",
-     "domain": "数学思维",
+     "id": "mt_NaqEP8xDhZ",
+     "name": "Converting tenths to hundredths",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
-     "id": "mt_NaqEP8xDhZ",
-     "name": "Converting tenths to hundredths",
+     "id": "mt_TqDq6jyOmL",
+     "name": "Decimal equivalents of tenths and hundredths",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
@@ -1858,14 +1858,14 @@
      "state": "has"
     },
     {
-     "id": "mt_4K1dr204Hi",
-     "name": "Decimals and fractions (age 10+)",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_hlGKg5M7qJ",
+     "name": "Fractions, Decimals & Percentages",
+     "domain": "数学思维",
      "state": "has"
     },
     {
-     "id": "mt_TqDq6jyOmL",
-     "name": "Decimal equivalents of tenths and hundredths",
+     "id": "mt_4K1dr204Hi",
+     "name": "Decimals and fractions (age 10+)",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
@@ -1953,12 +1953,6 @@
      "state": "has"
     },
     {
-     "id": "mt_FnUJMXPUZX",
-     "name": "Unequal Sharing with Fractions",
-     "domain": "比与比例",
-     "state": "has"
-    },
-    {
      "id": "mt_FieL-vVTI_",
      "name": "Advanced Multi-Step Problems",
      "domain": "数学思维",
@@ -1971,8 +1965,14 @@
      "state": "has"
     },
     {
-     "id": "mt_1PAWhRhpdg",
-     "name": "Dividing by Fractions",
+     "id": "mt_FnUJMXPUZX",
+     "name": "Unequal Sharing with Fractions",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_rCMdwG-YOE",
+     "name": "Dividing unit fractions and whole numbers",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
@@ -1983,8 +1983,8 @@
      "state": "has"
     },
     {
-     "id": "mt_rCMdwG-YOE",
-     "name": "Dividing unit fractions and whole numbers",
+     "id": "mt_1PAWhRhpdg",
+     "name": "Dividing by Fractions",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
@@ -2160,15 +2160,15 @@
      "state": "form"
     },
     {
-     "id": "mt_lvaSGHwvQ5",
-     "name": "Real-world fraction multiplication",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_FieL-vVTI_",
+     "name": "Advanced Multi-Step Problems",
+     "domain": "数学思维",
      "state": "has"
     },
     {
-     "id": "mt_ZOJ6EbdPOb",
-     "name": "Understanding fractions",
-     "domain": "乘除",
+     "id": "mt_lvaSGHwvQ5",
+     "name": "Real-world fraction multiplication",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -2184,9 +2184,9 @@
      "state": "has"
     },
     {
-     "id": "mt_FieL-vVTI_",
-     "name": "Advanced Multi-Step Problems",
-     "domain": "数学思维",
+     "id": "mt_ZOJ6EbdPOb",
+     "name": "Understanding fractions",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -2354,15 +2354,15 @@
      "state": "has"
     },
     {
-     "id": "mt_1badik7iKJ",
-     "name": "Scale drawings and maps",
-     "domain": "比与比例",
-     "state": "has"
-    },
-    {
      "id": "mt_8xVHooT4aI",
      "name": "Real-World Maths Modelling",
      "domain": "数学思维",
+     "state": "has"
+    },
+    {
+     "id": "mt_1badik7iKJ",
+     "name": "Scale drawings and maps",
+     "domain": "比与比例",
      "state": "has"
     }
    ]
@@ -2439,6 +2439,12 @@
      "state": "has"
     },
     {
+     "id": "mt_ALUrJpY0cZ",
+     "name": "Percentages as Fractions",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
      "id": "mt_4ubP_RMg9o",
      "name": "Percentage and decimal equivalents",
      "domain": "分数 · 小数 · 百分数",
@@ -2454,12 +2460,6 @@
      "id": "mt_hlGKg5M7qJ",
      "name": "Fractions, Decimals & Percentages",
      "domain": "数学思维",
-     "state": "has"
-    },
-    {
-     "id": "mt_ALUrJpY0cZ",
-     "name": "Percentages as Fractions",
-     "domain": "比与比例",
      "state": "has"
     }
    ]
@@ -2530,15 +2530,15 @@
      "state": "form"
     },
     {
-     "id": "mt_lvaSGHwvQ5",
-     "name": "Real-world fraction multiplication",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_FieL-vVTI_",
+     "name": "Advanced Multi-Step Problems",
+     "domain": "数学思维",
      "state": "has"
     },
     {
-     "id": "mt_ZOJ6EbdPOb",
-     "name": "Understanding fractions",
-     "domain": "乘除",
+     "id": "mt_lvaSGHwvQ5",
+     "name": "Real-world fraction multiplication",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -2554,9 +2554,9 @@
      "state": "has"
     },
     {
-     "id": "mt_FieL-vVTI_",
-     "name": "Advanced Multi-Step Problems",
-     "domain": "数学思维",
+     "id": "mt_ZOJ6EbdPOb",
+     "name": "Understanding fractions",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -2628,12 +2628,6 @@
    ],
    "marble": [
     {
-     "id": "mt_yGv8doDAmp",
-     "name": "3-D shapes (age 5+)",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
      "id": "mt_mnEVZNkX3p",
      "name": "Flat vs Solid Shapes",
      "domain": "几何",
@@ -2646,14 +2640,20 @@
      "state": "has"
     },
     {
-     "id": "mt_fEuoBYw6bU",
-     "name": "Sorting 2-D and 3-D shapes",
+     "id": "mt_Qcp2d_kuta",
+     "name": "3-D shapes",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_Qcp2d_kuta",
-     "name": "3-D shapes",
+     "id": "mt_yGv8doDAmp",
+     "name": "3-D shapes (age 5+)",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_fEuoBYw6bU",
+     "name": "Sorting 2-D and 3-D shapes",
      "domain": "几何",
      "state": "has"
     },
@@ -2722,14 +2722,14 @@
    ],
    "marble": [
     {
-     "id": "mt_OzRZ89GrQW",
-     "name": "Estimating Lengths",
+     "id": "mt_skYly2Qm01",
+     "name": "Measuring length",
      "domain": "测量",
      "state": "has"
     },
     {
-     "id": "mt_skYly2Qm01",
-     "name": "Measuring length",
+     "id": "mt_OzRZ89GrQW",
+     "name": "Estimating Lengths",
      "domain": "测量",
      "state": "has"
     },
@@ -2799,20 +2799,14 @@
    ],
    "marble": [
     {
-     "id": "mt_MqqR7VUoz1",
-     "name": "Composing Shapes",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
      "id": "mt_2VR963szuk",
      "name": "Building & Drawing Shapes",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_mnEVZNkX3p",
-     "name": "Flat vs Solid Shapes",
+     "id": "mt_MqqR7VUoz1",
+     "name": "Composing Shapes",
      "domain": "几何",
      "state": "has"
     },
@@ -2825,6 +2819,12 @@
     {
      "id": "mt_KJeEeTutJI",
      "name": "2-D shapes",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_mnEVZNkX3p",
+     "name": "Flat vs Solid Shapes",
      "domain": "几何",
      "state": "has"
     }
@@ -2891,6 +2891,12 @@
      "state": "has"
     },
     {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
      "id": "mt_Ii1hV4V5ql",
      "name": "Rounding hundredths to whole numbers or tenths",
      "domain": "分数 · 小数 · 百分数",
@@ -2909,12 +2915,6 @@
      "state": "has"
     },
     {
-     "id": "mt_QU5R7Aajy9",
-     "name": "Rounding Answers",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt__casygEB85",
      "name": "Rounding whole numbers and decimals",
      "domain": "数的表示与位值",
@@ -2927,27 +2927,27 @@
      "state": "has"
     },
     {
-     "id": "mt_kDMKJ5Ztt6",
-     "name": "Dividing by 10 and 100",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
      "id": "mt_HLUqHJ9Y7n",
      "name": "Patterns with Powers of Ten",
      "domain": "数的表示与位值",
      "state": "has"
     },
     {
-     "id": "mt_wPgpMJ0-PA",
-     "name": "Multiplying and dividing by 10, 100 and 1,000",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt_EDgw64OmfA",
      "name": "Place Value × 10 and / 10",
      "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_kDMKJ5Ztt6",
+     "name": "Dividing by 10 and 100",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_wPgpMJ0-PA",
+     "name": "Multiplying and dividing by 10, 100 and 1,000",
+     "domain": "乘除",
      "state": "has"
     }
    ]
@@ -3018,14 +3018,14 @@
      "state": "has"
     },
     {
-     "id": "mt_IegHBHERVa",
-     "name": "Comparing decimals with matching precision (up to two places)",
+     "id": "mt_933BohS9BH",
+     "name": "Comparing Decimals",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
-     "id": "mt_933BohS9BH",
-     "name": "Comparing Decimals",
+     "id": "mt_IegHBHERVa",
+     "name": "Comparing decimals with matching precision (up to two places)",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
@@ -3042,14 +3042,14 @@
      "state": "has"
     },
     {
-     "id": "mt_IfEgu0X449",
-     "name": "Comparing fractions",
+     "id": "mt_HnKbuCliNS",
+     "name": "Comparing fractions (age 8+)",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
-     "id": "mt_HnKbuCliNS",
-     "name": "Comparing fractions (age 8+)",
+     "id": "mt_IfEgu0X449",
+     "name": "Comparing fractions",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     }
@@ -3136,10 +3136,10 @@
      "state": "has"
     },
     {
-     "id": "mt_SqhXQhAEUf",
-     "name": "Solving problems with measurement conversions",
+     "id": "mt_6oxQPNLHNv",
+     "name": "Calculating with measurements",
      "domain": "测量",
-     "state": "form"
+     "state": "has"
     },
     {
      "id": "mt_d8al9JcajP",
@@ -3148,10 +3148,10 @@
      "state": "has"
     },
     {
-     "id": "mt_6oxQPNLHNv",
-     "name": "Calculating with measurements",
+     "id": "mt_SqhXQhAEUf",
+     "name": "Solving problems with measurement conversions",
      "domain": "测量",
-     "state": "has"
+     "state": "form"
     }
    ]
   },
@@ -3218,8 +3218,8 @@
    ],
    "marble": [
     {
-     "id": "mt_vJUa62bxeR",
-     "name": "2-D shapes (age 7+)",
+     "id": "mt_liIW336odh",
+     "name": "Classifying shapes by properties",
      "domain": "几何",
      "state": "has"
     },
@@ -3230,14 +3230,8 @@
      "state": "has"
     },
     {
-     "id": "mt_liIW336odh",
-     "name": "Classifying shapes by properties",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
-     "id": "mt_oqziWKry-L",
-     "name": "Angle Sum Rules",
+     "id": "mt_vJUa62bxeR",
+     "name": "2-D shapes (age 7+)",
      "domain": "几何",
      "state": "has"
     },
@@ -3254,6 +3248,12 @@
      "state": "has"
     },
     {
+     "id": "mt_oqziWKry-L",
+     "name": "Angle Sum Rules",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
      "id": "mt_WtcFrxGOgw",
      "name": "Perimeters of polygons",
      "domain": "测量",
@@ -3266,14 +3266,14 @@
      "state": "has"
     },
     {
-     "id": "mt_zuOGOGFAKb",
-     "name": "Recognising and drawing shapes by attributes",
+     "id": "mt_DNYQLahbfa",
+     "name": "Properties of triangles and quadrilaterals",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_DNYQLahbfa",
-     "name": "Properties of triangles and quadrilaterals",
+     "id": "mt_zuOGOGFAKb",
+     "name": "Recognising and drawing shapes by attributes",
      "domain": "几何",
      "state": "has"
     }
@@ -3345,20 +3345,14 @@
      "state": "has"
     },
     {
-     "id": "mt_DNYQLahbfa",
-     "name": "Properties of triangles and quadrilaterals",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
-     "id": "mt_zuOGOGFAKb",
-     "name": "Recognising and drawing shapes by attributes",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
      "id": "mt_Xt1cRqaBOW",
      "name": "Classifying quadrilaterals",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_hRZyKvz1KN",
+     "name": "2-D shapes (age 8+)",
      "domain": "几何",
      "state": "has"
     },
@@ -3375,14 +3369,20 @@
      "state": "has"
     },
     {
-     "id": "mt_hRZyKvz1KN",
-     "name": "2-D shapes (age 8+)",
+     "id": "mt_DNYQLahbfa",
+     "name": "Properties of triangles and quadrilaterals",
      "domain": "几何",
      "state": "has"
     },
     {
      "id": "mt_r8c43QB6wx",
      "name": "Classifying shapes by line properties",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_zuOGOGFAKb",
+     "name": "Recognising and drawing shapes by attributes",
      "domain": "几何",
      "state": "has"
     },
@@ -3454,14 +3454,8 @@
      "state": "has"
     },
     {
-     "id": "mt_4MFUAsbx_6",
-     "name": "Measuring angles",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
-     "id": "mt_8OAGVdeTJ_",
-     "name": "Understanding angles",
+     "id": "mt_e4V6hvcuEJ",
+     "name": "Types of angles (age 8+)",
      "domain": "几何",
      "state": "has"
     },
@@ -3472,8 +3466,14 @@
      "state": "has"
     },
     {
-     "id": "mt_e4V6hvcuEJ",
-     "name": "Types of angles (age 8+)",
+     "id": "mt_8OAGVdeTJ_",
+     "name": "Understanding angles",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_4MFUAsbx_6",
+     "name": "Measuring angles",
      "domain": "几何",
      "state": "has"
     },
@@ -3484,8 +3484,8 @@
      "state": "has"
     },
     {
-     "id": "mt_KFKUR_gBg_",
-     "name": "Understanding angles (age 9+)",
+     "id": "mt_LBT-9jz7kR",
+     "name": "Straight, reflex and revolution angles",
      "domain": "几何",
      "state": "has"
     },
@@ -3496,20 +3496,20 @@
      "state": "has"
     },
     {
-     "id": "mt_LBT-9jz7kR",
-     "name": "Straight, reflex and revolution angles",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
-     "id": "mt_bfhng6mOuy",
-     "name": "Defining attributes of shapes",
+     "id": "mt_KFKUR_gBg_",
+     "name": "Understanding angles (age 9+)",
      "domain": "几何",
      "state": "has"
     },
     {
      "id": "mt_sBcRdUfAzV",
      "name": "2-D shapes (age 6+)",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_bfhng6mOuy",
+     "name": "Defining attributes of shapes",
      "domain": "几何",
      "state": "has"
     }
@@ -3582,6 +3582,12 @@
      "state": "has"
     },
     {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
      "id": "mt_Ii1hV4V5ql",
      "name": "Rounding hundredths to whole numbers or tenths",
      "domain": "分数 · 小数 · 百分数",
@@ -3597,12 +3603,6 @@
      "id": "mt_Fl7b8q9pI1",
      "name": "Rounding tenths to whole numbers",
      "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_QU5R7Aajy9",
-     "name": "Rounding Answers",
-     "domain": "乘除",
      "state": "has"
     },
     {
@@ -3678,14 +3678,14 @@
      "state": "has"
     },
     {
-     "id": "mt_lxaM6iVpdr",
-     "name": "Translating and reflecting shapes",
+     "id": "mt_SH7QgFl8-v",
+     "name": "Transformations on a grid",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_SH7QgFl8-v",
-     "name": "Transformations on a grid",
+     "id": "mt_lxaM6iVpdr",
+     "name": "Translating and reflecting shapes",
      "domain": "几何",
      "state": "has"
     }
@@ -3758,14 +3758,14 @@
      "state": "has"
     },
     {
-     "id": "mt_lxaM6iVpdr",
-     "name": "Translating and reflecting shapes",
+     "id": "mt_SH7QgFl8-v",
+     "name": "Transformations on a grid",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_SH7QgFl8-v",
-     "name": "Transformations on a grid",
+     "id": "mt_lxaM6iVpdr",
+     "name": "Translating and reflecting shapes",
      "domain": "几何",
      "state": "has"
     }
@@ -3797,14 +3797,14 @@
    ],
    "marble": [
     {
-     "id": "mt_i2-QaXbyzB",
-     "name": "Area by splitting shapes",
+     "id": "mt_ML5t7n2-U8",
+     "name": "Area of Triangles & Parallelograms",
      "domain": "测量",
      "state": "has"
     },
     {
-     "id": "mt_ML5t7n2-U8",
-     "name": "Area of Triangles & Parallelograms",
+     "id": "mt_i2-QaXbyzB",
+     "name": "Area by splitting shapes",
      "domain": "测量",
      "state": "has"
     }
@@ -3956,14 +3956,14 @@
    ],
    "marble": [
     {
-     "id": "mt_i2-QaXbyzB",
-     "name": "Area by splitting shapes",
+     "id": "mt_ML5t7n2-U8",
+     "name": "Area of Triangles & Parallelograms",
      "domain": "测量",
      "state": "has"
     },
     {
-     "id": "mt_ML5t7n2-U8",
-     "name": "Area of Triangles & Parallelograms",
+     "id": "mt_i2-QaXbyzB",
+     "name": "Area by splitting shapes",
      "domain": "测量",
      "state": "has"
     },
@@ -4036,14 +4036,14 @@
    ],
    "marble": [
     {
-     "id": "mt_d7XktBQPxm",
-     "name": "Counting Unit Cubes",
+     "id": "mt_nTL-owFJTF",
+     "name": "Volume of cuboids",
      "domain": "测量",
      "state": "has"
     },
     {
-     "id": "mt_nTL-owFJTF",
-     "name": "Volume of cuboids",
+     "id": "mt_d7XktBQPxm",
+     "name": "Counting Unit Cubes",
      "domain": "测量",
      "state": "has"
     },
@@ -4066,15 +4066,15 @@
      "state": "has"
     },
     {
-     "id": "mt_tpT9brpI6D",
-     "name": "Area and volume unit conversions",
-     "domain": "比与比例",
-     "state": "has"
-    },
-    {
      "id": "mt_4lp_b5Pzik",
      "name": "Capacity and volume",
      "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_tpT9brpI6D",
+     "name": "Area and volume unit conversions",
+     "domain": "比与比例",
      "state": "has"
     }
    ]
@@ -4147,14 +4147,14 @@
    ],
    "marble": [
     {
-     "id": "mt_7pFq2NwV8s",
-     "name": "Constructing cylinders and cones from flat patterns",
+     "id": "mt_Sij9ByyHq6",
+     "name": "Surface area and volume of solids",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_Sij9ByyHq6",
-     "name": "Surface area and volume of solids",
+     "id": "mt_7pFq2NwV8s",
+     "name": "Constructing cylinders and cones from flat patterns",
      "domain": "几何",
      "state": "has"
     },
@@ -4165,27 +4165,27 @@
      "state": "has"
     },
     {
-     "id": "mt_tegkuJA5gM",
-     "name": "Surface area using nets",
-     "domain": "测量",
-     "state": "has"
-    },
-    {
      "id": "mt_vnJEztczji",
      "name": "Nets of 3-D Shapes",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_tpT9brpI6D",
-     "name": "Area and volume unit conversions",
-     "domain": "比与比例",
+     "id": "mt_tegkuJA5gM",
+     "name": "Surface area using nets",
+     "domain": "测量",
      "state": "has"
     },
     {
      "id": "mt_4lp_b5Pzik",
      "name": "Capacity and volume",
      "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_tpT9brpI6D",
+     "name": "Area and volume unit conversions",
+     "domain": "比与比例",
      "state": "has"
     }
    ]
@@ -4332,6 +4332,12 @@
      "state": "has"
     },
     {
+     "id": "mt_ALUrJpY0cZ",
+     "name": "Percentages as Fractions",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
      "id": "mt_4ubP_RMg9o",
      "name": "Percentage and decimal equivalents",
      "domain": "分数 · 小数 · 百分数",
@@ -4347,12 +4353,6 @@
      "id": "mt_hlGKg5M7qJ",
      "name": "Fractions, Decimals & Percentages",
      "domain": "数学思维",
-     "state": "has"
-    },
-    {
-     "id": "mt_ALUrJpY0cZ",
-     "name": "Percentages as Fractions",
-     "domain": "比与比例",
      "state": "has"
     }
    ]
@@ -4416,14 +4416,14 @@
      "state": "has"
     },
     {
-     "id": "mt_i5_HnoFOYw",
-     "name": "Coordinates (age 8+)",
+     "id": "mt_jBQS-CicNn",
+     "name": "First Quadrant Coordinates",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_jBQS-CicNn",
-     "name": "First Quadrant Coordinates",
+     "id": "mt_i5_HnoFOYw",
+     "name": "Coordinates (age 8+)",
      "domain": "几何",
      "state": "has"
     },
@@ -4494,14 +4494,14 @@
      "state": "has"
     },
     {
-     "id": "mt_i5_HnoFOYw",
-     "name": "Coordinates (age 8+)",
+     "id": "mt_jBQS-CicNn",
+     "name": "First Quadrant Coordinates",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_jBQS-CicNn",
-     "name": "First Quadrant Coordinates",
+     "id": "mt_i5_HnoFOYw",
+     "name": "Coordinates (age 8+)",
      "domain": "几何",
      "state": "has"
     },
@@ -4791,12 +4791,6 @@
    ],
    "marble": [
     {
-     "id": "mt_yGv8doDAmp",
-     "name": "3-D shapes (age 5+)",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
      "id": "mt_mnEVZNkX3p",
      "name": "Flat vs Solid Shapes",
      "domain": "几何",
@@ -4809,14 +4803,20 @@
      "state": "has"
     },
     {
-     "id": "mt_fEuoBYw6bU",
-     "name": "Sorting 2-D and 3-D shapes",
+     "id": "mt_Qcp2d_kuta",
+     "name": "3-D shapes",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_Qcp2d_kuta",
-     "name": "3-D shapes",
+     "id": "mt_yGv8doDAmp",
+     "name": "3-D shapes (age 5+)",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_fEuoBYw6bU",
+     "name": "Sorting 2-D and 3-D shapes",
      "domain": "几何",
      "state": "has"
     },
@@ -4893,8 +4893,8 @@
      "state": "has"
     },
     {
-     "id": "mt_vJUa62bxeR",
-     "name": "2-D shapes (age 7+)",
+     "id": "mt_liIW336odh",
+     "name": "Classifying shapes by properties",
      "domain": "几何",
      "state": "has"
     },
@@ -4905,20 +4905,20 @@
      "state": "has"
     },
     {
-     "id": "mt_liIW336odh",
-     "name": "Classifying shapes by properties",
+     "id": "mt_vJUa62bxeR",
+     "name": "2-D shapes (age 7+)",
      "domain": "几何",
-     "state": "has"
-    },
-    {
-     "id": "mt_1VSfm9yiLn",
-     "name": "Interpreting categorical data",
-     "domain": "数据与统计",
      "state": "has"
     },
     {
      "id": "mt_Cqm8iy48UI",
      "name": "Reading tables",
+     "domain": "数据与统计",
+     "state": "has"
+    },
+    {
+     "id": "mt_1VSfm9yiLn",
+     "name": "Interpreting categorical data",
      "domain": "数据与统计",
      "state": "has"
     }
@@ -5013,6 +5013,12 @@
      "state": "has"
     },
     {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
      "id": "mt_Ii1hV4V5ql",
      "name": "Rounding hundredths to whole numbers or tenths",
      "domain": "分数 · 小数 · 百分数",
@@ -5028,12 +5034,6 @@
      "id": "mt_Fl7b8q9pI1",
      "name": "Rounding tenths to whole numbers",
      "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_QU5R7Aajy9",
-     "name": "Rounding Answers",
-     "domain": "乘除",
      "state": "has"
     },
     {
@@ -5310,15 +5310,9 @@
      "state": "has"
     },
     {
-     "id": "mt_yTWxkzzoOZ",
-     "name": "Two-Step Word Problems",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
-     "id": "mt_CDa5AVakLE",
-     "name": "Two-step addition and subtraction problems",
-     "domain": "加减",
+     "id": "mt_p-nbe0w_lf",
+     "name": "Multi-step four-operation word problems (with remainders)",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -5328,9 +5322,15 @@
      "state": "has"
     },
     {
-     "id": "mt_p-nbe0w_lf",
-     "name": "Multi-step four-operation word problems (with remainders)",
-     "domain": "乘除",
+     "id": "mt_yTWxkzzoOZ",
+     "name": "Two-Step Word Problems",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_CDa5AVakLE",
+     "name": "Two-step addition and subtraction problems",
+     "domain": "加减",
      "state": "has"
     }
    ]
@@ -5385,15 +5385,15 @@
      "state": "form"
     },
     {
-     "id": "mt_lvaSGHwvQ5",
-     "name": "Real-world fraction multiplication",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_FieL-vVTI_",
+     "name": "Advanced Multi-Step Problems",
+     "domain": "数学思维",
      "state": "has"
     },
     {
-     "id": "mt_ZOJ6EbdPOb",
-     "name": "Understanding fractions",
-     "domain": "乘除",
+     "id": "mt_lvaSGHwvQ5",
+     "name": "Real-world fraction multiplication",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -5409,9 +5409,9 @@
      "state": "has"
     },
     {
-     "id": "mt_FieL-vVTI_",
-     "name": "Advanced Multi-Step Problems",
-     "domain": "数学思维",
+     "id": "mt_ZOJ6EbdPOb",
+     "name": "Understanding fractions",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -5612,6 +5612,12 @@
    ],
    "marble": [
     {
+     "id": "mt_ALUrJpY0cZ",
+     "name": "Percentages as Fractions",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
      "id": "mt_4ubP_RMg9o",
      "name": "Percentage and decimal equivalents",
      "domain": "分数 · 小数 · 百分数",
@@ -5627,12 +5633,6 @@
      "id": "mt_hlGKg5M7qJ",
      "name": "Fractions, Decimals & Percentages",
      "domain": "数学思维",
-     "state": "has"
-    },
-    {
-     "id": "mt_ALUrJpY0cZ",
-     "name": "Percentages as Fractions",
-     "domain": "比与比例",
      "state": "has"
     },
     {
@@ -5715,15 +5715,15 @@
    ],
    "marble": [
     {
-     "id": "mt_lvaSGHwvQ5",
-     "name": "Real-world fraction multiplication",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_FieL-vVTI_",
+     "name": "Advanced Multi-Step Problems",
+     "domain": "数学思维",
      "state": "has"
     },
     {
-     "id": "mt_ZOJ6EbdPOb",
-     "name": "Understanding fractions",
-     "domain": "乘除",
+     "id": "mt_lvaSGHwvQ5",
+     "name": "Real-world fraction multiplication",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -5739,9 +5739,9 @@
      "state": "has"
     },
     {
-     "id": "mt_FieL-vVTI_",
-     "name": "Advanced Multi-Step Problems",
-     "domain": "数学思维",
+     "id": "mt_ZOJ6EbdPOb",
+     "name": "Understanding fractions",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -5891,14 +5891,14 @@
      "state": "has"
     },
     {
-     "id": "mt_b7T-CjOYUR",
-     "name": "Simplifying Fractions",
+     "id": "mt_NaqEP8xDhZ",
+     "name": "Converting tenths to hundredths",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
-     "id": "mt_HnKbuCliNS",
-     "name": "Comparing fractions (age 8+)",
+     "id": "mt_b7T-CjOYUR",
+     "name": "Simplifying Fractions",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
@@ -5909,20 +5909,20 @@
      "state": "has"
     },
     {
+     "id": "mt_SXbZ3bC9z7",
+     "name": "Comparing fractions (age 9+)",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
      "id": "mt_ebPelt-qAl",
      "name": "Equivalent fractions (age 9+)",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
-     "id": "mt_NaqEP8xDhZ",
-     "name": "Converting tenths to hundredths",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_SXbZ3bC9z7",
-     "name": "Comparing fractions (age 9+)",
+     "id": "mt_HnKbuCliNS",
+     "name": "Comparing fractions (age 8+)",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     }
@@ -5990,15 +5990,15 @@
    ],
    "marble": [
     {
-     "id": "mt_b4lbTOJYwI",
-     "name": "Number Sets & Infinity",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_i2F1nWxJjv",
      "name": "Numbers on a number line",
      "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_b4lbTOJYwI",
+     "name": "Number Sets & Infinity",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -6512,7 +6512,7 @@
    "subtopic": "实数",
    "page": 55,
    "text": "③能用有理数估计一个无理数的大致范围。了解近似数，在解决实际问题中，能用计算器进行近似计算，会按问题的要求进行简单的近似计算（例65）。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "估算",
     "应用意识",
@@ -6542,6 +6542,15 @@
      "grade": 7
     },
     {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
      "terms": [
@@ -6549,18 +6558,16 @@
      ],
      "name": "会用分式方程解决工程、行程等实际问题",
      "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u1-g3",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "能说出三角形具有稳定性、四边形不具有稳定性",
-     "grade": 8
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-080",
@@ -6571,7 +6578,7 @@
    "subtopic": "实数",
    "page": 55,
    "text": "③了解二次根式、最简二次根式的概念，了解二次根式（根号下仅限于数）加、减、乘、除运算法则，会用它们进行简单的四则运算。",
-   "verdict": "both",
+   "verdict": "kb_only",
    "terms": [
     "乘除法",
     "加减法",
@@ -6591,6 +6598,24 @@
      "grade": 8
     },
     {
+     "id": "c:mg-math-g8b-u1-g4",
+     "score": 2.6,
+     "terms": [
+      "加减法"
+     ],
+     "name": "会先把二次根式化成最简形式",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u1-g3",
+     "score": 2.6,
+     "terms": [
+      "乘除法"
+     ],
+     "name": "会进行二次根式的乘法、除法与化简（把根号内的平方因数移到根号外）",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g4",
      "score": 2.6,
      "terms": [
@@ -6598,34 +6623,9 @@
      ],
      "name": "会进行分式的加法与减法（含异分母通分）",
      "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u6-g3",
-     "score": 2.6,
-     "terms": [
-      "乘除法"
-     ],
-     "name": "会进行分式的乘法、除法与乘方运算",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u4-g6",
-     "score": 2.6,
-     "terms": [
-      "乘除法"
-     ],
-     "name": "会用完全平方公式 (a±b)²=a²±2ab+b² 进行计算",
-     "grade": 8
     }
    ],
-   "marble": [
-    {
-     "id": "mt_KhS7K1Mgrw",
-     "name": "Expanding Double Brackets",
-     "domain": "代数",
-     "state": "has"
-    }
-   ]
+   "marble": []
   },
   {
    "id": "cs-081",
@@ -6681,15 +6681,15 @@
    ],
    "marble": [
     {
-     "id": "mt_b4lbTOJYwI",
-     "name": "Number Sets & Infinity",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_i2F1nWxJjv",
      "name": "Numbers on a number line",
      "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_b4lbTOJYwI",
+     "name": "Number Sets & Infinity",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -6720,6 +6720,15 @@
      "grade": 7
     },
     {
+     "id": "c:mg-math-g8b-u5-g6",
+     "score": 2.6,
+     "terms": [
+      "模型"
+     ],
+     "name": "会用一次函数模型比较方案、作决策",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g5",
      "score": 2.6,
      "terms": [
@@ -6735,15 +6744,6 @@
       "字母表示数"
      ],
      "name": "会用代数式表示图形中的量并求值",
-     "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7a-u3-g3",
-     "score": 2.1,
-     "terms": [
-      "字母表示数"
-     ],
-     "name": "会把给定的数值代入代数式求值",
      "grade": 7
     }
    ],
@@ -7002,12 +7002,12 @@
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u6-g6",
+     "id": "c:mg-math-g8b-u1-g3",
      "score": 1.6,
      "terms": [
-      "乘方"
+      "乘除法"
      ],
-     "name": "能说出负整数指数幂的意义与科学记数法表示绝对值很小的数",
+     "name": "会进行二次根式的乘法、除法与化简（把根号内的平方因数移到根号外）",
      "grade": 8
     }
    ],
@@ -7050,12 +7050,39 @@
    "subtopic": "方程与方程组",
    "page": 56,
    "text": "①能根据现实情境理解方程的意义，能针对具体问题列出方程；理解方程解的意义，经历估计方程解的过程。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "估算",
     "方程"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u6-g2",
+     "score": 1.6,
+     "terms": [
+      "估算"
+     ],
+     "name": "会用样本平均数估计总体平均数",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u5-g5",
+     "score": 1.6,
+     "terms": [
+      "方程"
+     ],
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u1-g5",
+     "score": 1.6,
+     "terms": [
+      "估算"
+     ],
+     "name": "会用二次根式表示实际量并估算比较（木板能否放进矩形框）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 1.6,
@@ -7064,36 +7091,16 @@
      ],
      "name": "会用分式方程解决工程、行程等实际问题",
      "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u6-g7",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会解可化为一元一次方程的分式方程",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g6",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会用不等式解决带几何约束的实际问题",
-     "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g5",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会解一元一次不等式组",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_fQ9Rw10fss",
+     "name": "Estimating from a sample",
+     "domain": "数据与统计",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-090",
@@ -7110,6 +7117,16 @@
     "方程"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g5",
+     "score": 4.0,
+     "terms": [
+      "一元一次方程",
+      "方程"
+     ],
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g7",
      "score": 4.0,
@@ -7139,16 +7156,6 @@
      ],
      "name": "会用去括号、去分母解一元一次方程",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7a-u5-g4",
-     "score": 4.0,
-     "terms": [
-      "一元一次方程",
-      "方程"
-     ],
-     "name": "会用移项、合并同类项解一元一次方程",
-     "grade": 7
     }
    ],
    "marble": [
@@ -7175,6 +7182,15 @@
    ],
    "concepts": [
     {
+     "id": "c:mg-math-g8b-u5-g5",
+     "score": 1.6,
+     "terms": [
+      "方程"
+     ],
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 1.6,
      "terms": [
@@ -7199,15 +7215,6 @@
       "方程"
      ],
      "name": "会用不等式解决带几何约束的实际问题",
-     "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g5",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会解一元一次不等式组",
      "grade": 7
     }
    ],
@@ -7239,6 +7246,24 @@
      "grade": 7
     },
     {
+     "id": "c:mg-math-g8b-u5-g5",
+     "score": 1.6,
+     "terms": [
+      "方程"
+     ],
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u5-g3",
+     "score": 1.6,
+     "terms": [
+      "整式"
+     ],
+     "name": "会用待定系数法由两点求一次函数的解析式",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 1.6,
      "terms": [
@@ -7246,30 +7271,12 @@
      ],
      "name": "会用分式方程解决工程、行程等实际问题",
      "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u6-g7",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会解可化为一元一次方程的分式方程",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u5-g2",
-     "score": 1.6,
-     "terms": [
-      "整式"
-     ],
-     "name": "会用提公因式法分解因式",
-     "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_uESbzWCZIq",
-     "name": "Factorising Expressions",
+     "id": "mt_-3udyo6VyB",
+     "name": "Plotting Linear Graphs",
      "domain": "代数",
      "state": "has"
     }
@@ -7289,6 +7296,15 @@
     "方程"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g5",
+     "score": 1.6,
+     "terms": [
+      "方程"
+     ],
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 1.6,
@@ -7314,15 +7330,6 @@
       "方程"
      ],
      "name": "会用不等式解决带几何约束的实际问题",
-     "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g5",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会解一元一次不等式组",
      "grade": 7
     }
    ],
@@ -7354,6 +7361,24 @@
      "grade": 7
     },
     {
+     "id": "c:mg-math-g8b-u5-g5",
+     "score": 1.6,
+     "terms": [
+      "方程"
+     ],
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u5-g3",
+     "score": 1.6,
+     "terms": [
+      "整式"
+     ],
+     "name": "会用待定系数法由两点求一次函数的解析式",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 1.6,
      "terms": [
@@ -7361,30 +7386,12 @@
      ],
      "name": "会用分式方程解决工程、行程等实际问题",
      "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u6-g7",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会解可化为一元一次方程的分式方程",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u5-g2",
-     "score": 1.6,
-     "terms": [
-      "整式"
-     ],
-     "name": "会用提公因式法分解因式",
-     "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_uESbzWCZIq",
-     "name": "Factorising Expressions",
+     "id": "mt_-3udyo6VyB",
+     "name": "Plotting Linear Graphs",
      "domain": "代数",
      "state": "has"
     }
@@ -7405,6 +7412,15 @@
    ],
    "concepts": [
     {
+     "id": "c:mg-math-g8b-u5-g5",
+     "score": 1.6,
+     "terms": [
+      "方程"
+     ],
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 1.6,
      "terms": [
@@ -7429,15 +7445,6 @@
       "方程"
      ],
      "name": "会用不等式解决带几何约束的实际问题",
-     "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g5",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会解一元一次不等式组",
      "grade": 7
     }
    ],
@@ -7458,6 +7465,15 @@
    ],
    "concepts": [
     {
+     "id": "c:mg-math-g8b-u5-g5",
+     "score": 1.6,
+     "terms": [
+      "方程"
+     ],
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 1.6,
      "terms": [
@@ -7482,15 +7498,6 @@
       "方程"
      ],
      "name": "会用不等式解决带几何约束的实际问题",
-     "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g5",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会解一元一次不等式组",
      "grade": 7
     }
    ],
@@ -7543,12 +7550,12 @@
      "grade": 7
     },
     {
-     "id": "c:mg-math-g8a-u6-g8",
+     "id": "c:mg-math-g8b-u5-g5",
      "score": 1.6,
      "terms": [
       "方程"
      ],
-     "name": "会用分式方程解决工程、行程等实际问题",
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
      "grade": 8
     }
    ],
@@ -7570,6 +7577,15 @@
    ],
    "concepts": [
     {
+     "id": "c:mg-math-g8b-u5-g6",
+     "score": 2.6,
+     "terms": [
+      "模型"
+     ],
+     "name": "会用一次函数模型比较方案、作决策",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g5",
      "score": 2.6,
      "terms": [
@@ -7588,21 +7604,12 @@
      "grade": 7
     },
     {
-     "id": "c:mg-math-g8a-u6-g8",
+     "id": "c:mg-math-g8b-u5-g5",
      "score": 1.6,
      "terms": [
       "方程"
      ],
-     "name": "会用分式方程解决工程、行程等实际问题",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u6-g7",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会解可化为一元一次方程的分式方程",
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
      "grade": 8
     }
    ],
@@ -7631,6 +7638,15 @@
    ],
    "concepts": [
     {
+     "id": "c:mg-math-g8b-u5-g6",
+     "score": 2.6,
+     "terms": [
+      "模型"
+     ],
+     "name": "会用一次函数模型比较方案、作决策",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g5",
      "score": 2.6,
      "terms": [
@@ -7656,15 +7672,6 @@
      ],
      "name": "会用坐标表示关于 x 轴、y 轴对称的点的坐标规律",
      "grade": 8
-    },
-    {
-     "id": "c:mg-math-g7b-u3-g4",
-     "score": 1.6,
-     "terms": [
-      "规律"
-     ],
-     "name": "会用坐标表示平移",
-     "grade": 7
     }
    ],
    "marble": [
@@ -7672,12 +7679,6 @@
      "id": "mt_g_fkAqmz72",
      "name": "Expressions & Equations Vocabulary",
      "domain": "代数",
-     "state": "has"
-    },
-    {
-     "id": "mt_h7zVgCDVmx",
-     "name": "Shapes on a coordinate grid",
-     "domain": "几何",
      "state": "has"
     }
    ]
@@ -7691,11 +7692,20 @@
    "subtopic": "函数的概念",
    "page": 57,
    "text": "②能结合图象对简单实际问题中的函数关系进行分析（例68）。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "应用意识"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -7722,18 +7732,16 @@
      ],
      "name": "会用不等式解决带几何约束的实际问题",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-101",
@@ -7744,11 +7752,20 @@
    "subtopic": "函数的概念",
    "page": 57,
    "text": "③能确定简单实际问题中函数自变量的取值范围，会求函数值。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "应用意识"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -7775,18 +7792,16 @@
      ],
      "name": "会用不等式解决带几何约束的实际问题",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-102",
@@ -7797,11 +7812,20 @@
    "subtopic": "函数的概念",
    "page": 57,
    "text": "④能用适当的函数表示法刻画简单实际问题中变量之间的关系，理解函数值的意义（例69）。结合对函数关系的分析，能对变量的变化情况进行初步讨论。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "应用意识"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -7828,18 +7852,16 @@
      ],
      "name": "会用不等式解决带几何约束的实际问题",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-103",
@@ -7866,6 +7888,15 @@
      "grade": 7
     },
     {
+     "id": "c:mg-math-g8b-u5-g3",
+     "score": 1.6,
+     "terms": [
+      "整式"
+     ],
+     "name": "会用待定系数法由两点求一次函数的解析式",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u5-g2",
      "score": 1.6,
      "terms": [
@@ -7882,24 +7913,9 @@
      ],
      "name": "能说出因式分解与整式乘法是互逆变形",
      "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u4-g6",
-     "score": 1.6,
-     "terms": [
-      "整式"
-     ],
-     "name": "会用完全平方公式 (a±b)²=a²±2ab+b² 进行计算",
-     "grade": 8
     }
    ],
    "marble": [
-    {
-     "id": "mt_b4lbTOJYwI",
-     "name": "Number Sets & Infinity",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
     {
      "id": "mt_i2F1nWxJjv",
      "name": "Numbers on a number line",
@@ -7907,14 +7923,20 @@
      "state": "has"
     },
     {
-     "id": "mt_uESbzWCZIq",
-     "name": "Factorising Expressions",
+     "id": "mt_b4lbTOJYwI",
+     "name": "Number Sets & Infinity",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_-3udyo6VyB",
+     "name": "Plotting Linear Graphs",
      "domain": "代数",
      "state": "has"
     },
     {
-     "id": "mt_KhS7K1Mgrw",
-     "name": "Expanding Double Brackets",
+     "id": "mt_uESbzWCZIq",
+     "name": "Factorising Expressions",
      "domain": "代数",
      "state": "has"
     }
@@ -7929,12 +7951,50 @@
    "subtopic": "一次函数",
    "page": 57,
    "text": "②能画一次函数的图象，根据图象和表达式y=kc十b（k0）探索并理解k>0和k<0时图象的变化情况；理解正比例函数。",
-   "verdict": "kb_unmatched",
+   "verdict": "both",
    "terms": [
     "比与比例"
    ],
-   "concepts": [],
-   "marble": []
+   "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g2",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "会画正比例函数与一次函数的图象",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u5-g1",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "能说出一次函数 y=kx+b（k≠0）与正比例函数 y=kx 的意义",
+     "grade": 8
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_-3udyo6VyB",
+     "name": "Plotting Linear Graphs",
+     "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_WBdHkc2HTf",
+     "name": "Linear Function Graphs",
+     "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_3qrCtdoVAU",
+     "name": "Simple formulae",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-105",
@@ -7950,6 +8010,15 @@
     "方程"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g5",
+     "score": 1.6,
+     "terms": [
+      "方程"
+     ],
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 1.6,
@@ -7976,15 +8045,6 @@
      ],
      "name": "会用不等式解决带几何约束的实际问题",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g5",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会解一元一次不等式组",
-     "grade": 7
     }
    ],
    "marble": []
@@ -7998,11 +8058,20 @@
    "subtopic": "一次函数",
    "page": 57,
    "text": "④能用一次函数解决简单实际问题。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "应用意识"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -8029,18 +8098,16 @@
      ],
      "name": "会用不等式解决带几何约束的实际问题",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-107",
@@ -8051,12 +8118,21 @@
    "subtopic": "二次函数",
    "page": 57,
    "text": "①通过对实际问题的分析，体会二次函数的意义。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "应用意识",
     "数的认识"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -8083,18 +8159,16 @@
      ],
      "name": "会用不等式解决带几何约束的实际问题",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-108",
@@ -8170,11 +8244,20 @@
    "subtopic": "二次函数",
    "page": 57,
    "text": "③会求二次函数的最大值或最小值，并能确定相应自变量的值，能解决相应的实际问题（例71）。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "应用意识"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -8201,18 +8284,16 @@
      ],
      "name": "会用不等式解决带几何约束的实际问题",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-110",
@@ -8239,6 +8320,15 @@
      "grade": 7
     },
     {
+     "id": "c:mg-math-g8b-u5-g5",
+     "score": 1.6,
+     "terms": [
+      "方程"
+     ],
+     "name": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 1.6,
      "terms": [
@@ -8255,15 +8345,6 @@
      ],
      "name": "会解可化为一元一次方程的分式方程",
      "grade": 8
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g6",
-     "score": 1.6,
-     "terms": [
-      "方程"
-     ],
-     "name": "会用不等式解决带几何约束的实际问题",
-     "grade": 7
     }
    ],
    "marble": []
@@ -8291,9 +8372,33 @@
      ],
      "name": "能说出无理数、实数的意义",
      "grade": 7
+    },
+    {
+     "id": "c:mg-math-g8b-u5-g2",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "会画正比例函数与一次函数的图象",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u5-g1",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "能说出一次函数 y=kx+b（k≠0）与正比例函数 y=kx 的意义",
+     "grade": 8
     }
    ],
    "marble": [
+    {
+     "id": "mt_i2F1nWxJjv",
+     "name": "Numbers on a number line",
+     "domain": "代数",
+     "state": "has"
+    },
     {
      "id": "mt_b4lbTOJYwI",
      "name": "Number Sets & Infinity",
@@ -8301,8 +8406,20 @@
      "state": "has"
     },
     {
-     "id": "mt_i2F1nWxJjv",
-     "name": "Numbers on a number line",
+     "id": "mt_-3udyo6VyB",
+     "name": "Plotting Linear Graphs",
+     "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_WBdHkc2HTf",
+     "name": "Linear Function Graphs",
+     "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_3qrCtdoVAU",
+     "name": "Simple formulae",
      "domain": "代数",
      "state": "has"
     }
@@ -8317,12 +8434,50 @@
    "subtopic": "反比例函数",
    "page": 58,
    "text": "②能画反比例函数的图象，根据图象和表达式y=一（k≠0）探索并理解k>0和k<0时图象的变化情况。",
-   "verdict": "kb_unmatched",
+   "verdict": "both",
    "terms": [
     "比与比例"
    ],
-   "concepts": [],
-   "marble": []
+   "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g2",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "会画正比例函数与一次函数的图象",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u5-g1",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "能说出一次函数 y=kx+b（k≠0）与正比例函数 y=kx 的意义",
+     "grade": 8
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_-3udyo6VyB",
+     "name": "Plotting Linear Graphs",
+     "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_WBdHkc2HTf",
+     "name": "Linear Function Graphs",
+     "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_3qrCtdoVAU",
+     "name": "Simple formulae",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-113",
@@ -8333,12 +8488,21 @@
    "subtopic": "反比例函数",
    "page": 58,
    "text": "③能用反比例函数解决简单实际问题。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "应用意识",
     "比与比例"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -8365,18 +8529,16 @@
      ],
      "name": "会用不等式解决带几何约束的实际问题",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-114",
@@ -8820,6 +8982,16 @@
    ],
    "concepts": [
     {
+     "id": "c:mg-math-g8b-u2-g4",
+     "score": 2.6,
+     "terms": [
+      "线",
+      "角"
+     ],
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g7b-u1-g7",
      "score": 2.1,
      "terms": [
@@ -8844,15 +9016,6 @@
       "线"
      ],
      "name": "会用平行线的性质求角、说明角相等",
-     "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u1-g3",
-     "score": 2.1,
-     "terms": [
-      "线"
-     ],
-     "name": "能识别同位角、内错角、同旁内角",
      "grade": 7
     }
    ],
@@ -9009,6 +9172,24 @@
    ],
    "concepts": [
     {
+     "id": "c:mg-math-g8b-u3-g7",
+     "score": 2.1,
+     "terms": [
+      "线"
+     ],
+     "name": "会用矩形、菱形、正方形的性质求线段长与角（含 60° 菱形的面积）",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u2-g4",
+     "score": 2.1,
+     "terms": [
+      "线"
+     ],
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u3-g3",
      "score": 2.1,
      "terms": [
@@ -9024,24 +9205,6 @@
       "线"
      ],
      "name": "会用尺规作已知线段的垂直平分线、过直线外一点作已知直线的垂线",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u3-g1",
-     "score": 2.1,
-     "terms": [
-      "线"
-     ],
-     "name": "能区分轴对称图形与两个图形成轴对称",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u1-g2",
-     "score": 2.1,
-     "terms": [
-      "线"
-     ],
-     "name": "会画三角形的中线、角平分线、高",
      "grade": 8
     }
    ],
@@ -9502,46 +9665,46 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u3-g7",
+     "id": "c:mg-math-g8b-u3-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "会用尺规作等腰三角形（已知底边与底边上的高）",
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g5",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等腰三角形的性质（等边对等角、三线合一）与判定（等角对等边）",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g5",
+     "id": "c:mg-math-g8b-u2-g1",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出角平分线的性质：角平分线上的点到角两边的距离相等",
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -9562,46 +9725,46 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u3-g7",
+     "id": "c:mg-math-g8b-u3-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "会用尺规作等腰三角形（已知底边与底边上的高）",
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g5",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等腰三角形的性质（等边对等角、三线合一）与判定（等角对等边）",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g5",
+     "id": "c:mg-math-g8b-u2-g1",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出角平分线的性质：角平分线上的点到角两边的距离相等",
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -9622,46 +9785,46 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u3-g7",
+     "id": "c:mg-math-g8b-u3-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "会用尺规作等腰三角形（已知底边与底边上的高）",
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g5",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等腰三角形的性质（等边对等角、三线合一）与判定（等角对等边）",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g5",
+     "id": "c:mg-math-g8b-u2-g1",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出角平分线的性质：角平分线上的点到角两边的距离相等",
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -9682,46 +9845,46 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u3-g7",
+     "id": "c:mg-math-g8b-u3-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "会用尺规作等腰三角形（已知底边与底边上的高）",
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g5",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等腰三角形的性质（等边对等角、三线合一）与判定（等角对等边）",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g5",
+     "id": "c:mg-math-g8b-u2-g1",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出角平分线的性质：角平分线上的点到角两边的距离相等",
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -9742,46 +9905,46 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u3-g7",
+     "id": "c:mg-math-g8b-u3-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "会用尺规作等腰三角形（已知底边与底边上的高）",
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g5",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等腰三角形的性质（等边对等角、三线合一）与判定（等角对等边）",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g5",
+     "id": "c:mg-math-g8b-u2-g1",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出角平分线的性质：角平分线上的点到角两边的距离相等",
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -9802,46 +9965,46 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u3-g7",
+     "id": "c:mg-math-g8b-u3-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "会用尺规作等腰三角形（已知底边与底边上的高）",
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g5",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等腰三角形的性质（等边对等角、三线合一）与判定（等角对等边）",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g5",
+     "id": "c:mg-math-g8b-u2-g1",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出角平分线的性质：角平分线上的点到角两边的距离相等",
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -9990,6 +10153,36 @@
    ],
    "concepts": [
     {
+     "id": "c:mg-math-g8b-u2-g4",
+     "score": 3.1,
+     "terms": [
+      "三角形",
+      "角"
+     ],
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u2-g2",
+     "score": 3.1,
+     "terms": [
+      "三角形",
+      "角"
+     ],
+     "name": "会用勾股定理求直角三角形中的未知边长",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u2-g1",
+     "score": 3.1,
+     "terms": [
+      "三角形",
+      "角"
+     ],
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u3-g6",
      "score": 3.1,
      "terms": [
@@ -9998,47 +10191,12 @@
      ],
      "name": "能说出等边三角形的性质与判定",
      "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u2-g3",
-     "score": 3.1,
-     "terms": [
-      "三角形",
-      "角"
-     ],
-     "name": "会用「斜边、直角边」判定两个直角三角形全等",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u1-g5",
-     "score": 3.1,
-     "terms": [
-      "三角形",
-      "角"
-     ],
-     "name": "能说出直角三角形两锐角互余",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u3-g7",
-     "score": 2.1,
-     "terms": [
-      "三角形"
-     ],
-     "name": "会用尺规作等腰三角形（已知底边与底边上的高）",
-     "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_167X6Ax8P7",
-     "name": "Congruent triangles",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -10053,11 +10211,20 @@
    "subtopic": "三角形",
    "page": 66,
    "text": "③探索勾股定理及其逆定理，并能运用它们解决一些简单的实际问题。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "应用意识"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -10084,18 +10251,16 @@
      ],
      "name": "会用不等式解决带几何约束的实际问题",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-142",
@@ -10134,23 +10299,23 @@
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 3.1,
      "terms": [
       "三角形",
       "角"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g3",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 3.1,
      "terms": [
       "三角形",
       "角"
      ],
-     "name": "会用「斜边、直角边」判定两个直角三角形全等",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     }
    ],
@@ -10168,8 +10333,8 @@
      "state": "has"
     },
     {
-     "id": "mt_167X6Ax8P7",
-     "name": "Congruent triangles",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -10198,22 +10363,56 @@
    "subtopic": "四边形",
    "page": 66,
    "text": "②理解平行四边形、矩形、菱形、正方形、梯形的概念，以及它们之间的关系；了解四边形的不稳定性。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "四边形"
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u1-g3",
+     "id": "c:mg-math-g8b-u3-g7",
      "score": 2.1,
      "terms": [
       "四边形"
      ],
-     "name": "能说出三角形具有稳定性、四边形不具有稳定性",
+     "name": "会用矩形、菱形、正方形的性质求线段长与角（含 60° 菱形的面积）",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u3-g6",
+     "score": 2.1,
+     "terms": [
+      "四边形"
+     ],
+     "name": "能说出矩形、菱形、正方形的性质与判定",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u3-g5",
+     "score": 2.1,
+     "terms": [
+      "四边形"
+     ],
+     "name": "会用等腰梯形的性质（同一底上两角相等、对角线相等）进行证明与计算",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u3-g4",
+     "score": 2.1,
+     "terms": [
+      "四边形"
+     ],
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_3sE6fcAvkl",
+     "name": "Diagonals of quadrilaterals",
+     "domain": "几何",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-145",
@@ -10224,22 +10423,56 @@
    "subtopic": "四边形",
    "page": 66,
    "text": "③探索并证明平行四边形的性质定理：平行四边形的对边相等、对角相等、对角线互相平分。探索并证明平行四边形的判定定理：一组对边平行且相等的四边形是平行四边形；两组对边分别相等的四边形是平行四边形；对角线互相平分的四边形是平行四边形。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "四边形"
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u1-g3",
+     "id": "c:mg-math-g8b-u3-g7",
      "score": 2.1,
      "terms": [
       "四边形"
      ],
-     "name": "能说出三角形具有稳定性、四边形不具有稳定性",
+     "name": "会用矩形、菱形、正方形的性质求线段长与角（含 60° 菱形的面积）",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u3-g6",
+     "score": 2.1,
+     "terms": [
+      "四边形"
+     ],
+     "name": "能说出矩形、菱形、正方形的性质与判定",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u3-g5",
+     "score": 2.1,
+     "terms": [
+      "四边形"
+     ],
+     "name": "会用等腰梯形的性质（同一底上两角相等、对角线相等）进行证明与计算",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u3-g4",
+     "score": 2.1,
+     "terms": [
+      "四边形"
+     ],
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_3sE6fcAvkl",
+     "name": "Diagonals of quadrilaterals",
+     "domain": "几何",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-146",
@@ -10258,46 +10491,48 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u3-g3",
-     "score": 2.1,
+     "id": "c:mg-math-g8b-u3-g7",
+     "score": 3.6,
      "terms": [
+      "四边形",
       "线"
      ],
-     "name": "会画一个图形关于已知直线的对称图形",
+     "name": "会用矩形、菱形、正方形的性质求线段长与角（含 60° 菱形的面积）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g2",
-     "score": 2.1,
+     "id": "c:mg-math-g8b-u2-g4",
+     "score": 3.1,
      "terms": [
-      "线"
+      "线",
+      "角"
      ],
-     "name": "会用尺规作已知线段的垂直平分线、过直线外一点作已知直线的垂线",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g1",
-     "score": 2.1,
-     "terms": [
-      "线"
-     ],
-     "name": "能区分轴对称图形与两个图形成轴对称",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u1-g3",
+     "id": "c:mg-math-g8b-u3-g6",
      "score": 2.1,
      "terms": [
       "四边形"
      ],
-     "name": "能说出三角形具有稳定性、四边形不具有稳定性",
+     "name": "能说出矩形、菱形、正方形的性质与判定",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u3-g5",
+     "score": 2.1,
+     "terms": [
+      "四边形"
+     ],
+     "name": "会用等腰梯形的性质（同一底上两角相等、对角线相等）进行证明与计算",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
+     "id": "mt_3sE6fcAvkl",
+     "name": "Diagonals of quadrilaterals",
      "domain": "几何",
      "state": "has"
     }
@@ -10318,46 +10553,46 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u3-g7",
+     "id": "c:mg-math-g8b-u3-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "会用尺规作等腰三角形（已知底边与底边上的高）",
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g5",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等腰三角形的性质（等边对等角、三线合一）与判定（等角对等边）",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g5",
+     "id": "c:mg-math-g8b-u2-g1",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出角平分线的性质：角平分线上的点到角两边的距离相等",
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -10390,37 +10625,49 @@
      "grade": 7
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u5-g2",
      "score": 1.6,
      "terms": [
-      "角"
+      "方向位置"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会画正比例函数与一次函数的图象",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g3",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 1.6,
      "terms": [
       "角"
      ],
-     "name": "会用「斜边、直角边」判定两个直角三角形全等",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u1-g5",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 1.6,
      "terms": [
       "角"
      ],
-     "name": "能说出直角三角形两锐角互余",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_167X6Ax8P7",
-     "name": "Congruent triangles",
+     "id": "mt_-3udyo6VyB",
+     "name": "Plotting Linear Graphs",
+     "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_WBdHkc2HTf",
+     "name": "Linear Function Graphs",
+     "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -10476,46 +10723,46 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u1-g3",
+     "id": "c:mg-math-g8b-u3-g7",
      "score": 2.1,
      "terms": [
       "四边形"
      ],
-     "name": "能说出三角形具有稳定性、四边形不具有稳定性",
+     "name": "会用矩形、菱形、正方形的性质求线段长与角（含 60° 菱形的面积）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
-     "score": 1.6,
+     "id": "c:mg-math-g8b-u3-g6",
+     "score": 2.1,
      "terms": [
-      "角"
+      "四边形"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "能说出矩形、菱形、正方形的性质与判定",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g3",
-     "score": 1.6,
+     "id": "c:mg-math-g8b-u3-g5",
+     "score": 2.1,
      "terms": [
-      "角"
+      "四边形"
      ],
-     "name": "会用「斜边、直角边」判定两个直角三角形全等",
+     "name": "会用等腰梯形的性质（同一底上两角相等、对角线相等）进行证明与计算",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u1-g5",
-     "score": 1.6,
+     "id": "c:mg-math-g8b-u3-g4",
+     "score": 2.1,
      "terms": [
-      "角"
+      "四边形"
      ],
-     "name": "能说出直角三角形两锐角互余",
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_167X6Ax8P7",
-     "name": "Congruent triangles",
+     "id": "mt_3sE6fcAvkl",
+     "name": "Diagonals of quadrilaterals",
      "domain": "几何",
      "state": "has"
     }
@@ -10536,46 +10783,46 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u3-g7",
+     "id": "c:mg-math-g8b-u3-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "会用尺规作等腰三角形（已知底边与底边上的高）",
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g5",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等腰三角形的性质（等边对等角、三线合一）与判定（等角对等边）",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g5",
+     "id": "c:mg-math-g8b-u2-g1",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出角平分线的性质：角平分线上的点到角两边的距离相等",
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -10680,6 +10927,16 @@
      "grade": 8
     },
     {
+     "id": "c:mg-math-g8b-u3-g4",
+     "score": 3.6,
+     "terms": [
+      "三角形",
+      "四边形"
+     ],
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u3-g2",
      "score": 3.6,
      "terms": [
@@ -10687,16 +10944,6 @@
       "线"
      ],
      "name": "会用尺规作已知线段的垂直平分线、过直线外一点作已知直线的垂线",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u1-g3",
-     "score": 3.6,
-     "terms": [
-      "三角形",
-      "四边形"
-     ],
-     "name": "能说出三角形具有稳定性、四边形不具有稳定性",
      "grade": 8
     }
    ],
@@ -10811,6 +11058,24 @@
    ],
    "concepts": [
     {
+     "id": "c:mg-math-g8b-u3-g7",
+     "score": 1.6,
+     "terms": [
+      "面积"
+     ],
+     "name": "会用矩形、菱形、正方形的性质求线段长与角（含 60° 菱形的面积）",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u2-g1",
+     "score": 1.6,
+     "terms": [
+      "面积"
+     ],
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u6-g5",
      "score": 1.6,
      "terms": [
@@ -10826,15 +11091,6 @@
       "圆"
      ],
      "name": "会读、会画扇形统计图、条形统计图、折线统计图",
-     "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u2-g2",
-     "score": 1.6,
-     "terms": [
-      "面积"
-     ],
-     "name": "会用平方根解决面积与边长的实际问题",
      "grade": 7
     }
    ],
@@ -11187,15 +11443,15 @@
    ],
    "marble": [
     {
-     "id": "mt_b4lbTOJYwI",
-     "name": "Number Sets & Infinity",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_i2F1nWxJjv",
      "name": "Numbers on a number line",
      "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_b4lbTOJYwI",
+     "name": "Number Sets & Infinity",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -11258,15 +11514,15 @@
    ],
    "marble": [
     {
-     "id": "mt_b4lbTOJYwI",
-     "name": "Number Sets & Infinity",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_i2F1nWxJjv",
      "name": "Numbers on a number line",
      "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_b4lbTOJYwI",
+     "name": "Number Sets & Infinity",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -11347,46 +11603,47 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u1-g3",
+     "id": "c:mg-math-g8b-u3-g7",
+     "score": 3.1,
+     "terms": [
+      "四边形",
+      "线"
+     ],
+     "name": "会用矩形、菱形、正方形的性质求线段长与角（含 60° 菱形的面积）",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u3-g6",
      "score": 2.1,
      "terms": [
       "四边形"
      ],
-     "name": "能说出三角形具有稳定性、四边形不具有稳定性",
+     "name": "能说出矩形、菱形、正方形的性质与判定",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g7b-u1-g7",
+     "id": "c:mg-math-g8b-u3-g5",
      "score": 2.1,
      "terms": [
-      "线"
+      "四边形"
      ],
-     "name": "会画平移后的图形",
-     "grade": 7
+     "name": "会用等腰梯形的性质（同一底上两角相等、对角线相等）进行证明与计算",
+     "grade": 8
     },
     {
-     "id": "c:mg-math-g7b-u1-g6",
+     "id": "c:mg-math-g8b-u3-g4",
      "score": 2.1,
      "terms": [
-      "线"
+      "四边形"
      ],
-     "name": "能说出定义、命题、定理、证明",
-     "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u1-g5",
-     "score": 2.1,
-     "terms": [
-      "线"
-     ],
-     "name": "会用平行线的性质求角、说明角相等",
-     "grade": 7
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
+     "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_H_pNJ3ZI_S",
-     "name": "Angles with parallel lines",
+     "id": "mt_3sE6fcAvkl",
+     "name": "Diagonals of quadrilaterals",
      "domain": "几何",
      "state": "has"
     }
@@ -11446,15 +11703,15 @@
    ],
    "marble": [
     {
-     "id": "mt_b4lbTOJYwI",
-     "name": "Number Sets & Infinity",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_i2F1nWxJjv",
      "name": "Numbers on a number line",
      "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_b4lbTOJYwI",
+     "name": "Number Sets & Infinity",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -11538,13 +11795,22 @@
    "subtopic": "图形的平移",
    "page": 68,
    "text": "②认识并欣赏平移在自然界和现实生活中的应用。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "平移旋转",
     "应用意识",
     "数的认识"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -11571,18 +11837,16 @@
      ],
      "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u4-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会用二元一次方程组解决实际问题（含古代算题、揽件送件）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-172",
@@ -11763,15 +12027,15 @@
    ],
    "marble": [
     {
-     "id": "mt_b4lbTOJYwI",
-     "name": "Number Sets & Infinity",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_i2F1nWxJjv",
      "name": "Numbers on a number line",
      "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_b4lbTOJYwI",
+     "name": "Number Sets & Infinity",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -11853,46 +12117,46 @@
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g8a-u3-g7",
+     "id": "c:mg-math-g8b-u3-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "会用尺规作等腰三角形（已知底边与底边上的高）",
+     "name": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g5",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出等腰三角形的性质（等边对等角、三线合一）与判定（等角对等边）",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g5",
+     "id": "c:mg-math-g8b-u2-g1",
      "score": 2.1,
      "terms": [
       "三角形"
      ],
-     "name": "能说出角平分线的性质：角平分线上的点到角两边的距离相等",
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -11907,13 +12171,33 @@
    "subtopic": "图形的相似",
    "page": 69,
    "text": "③了解相似三角形的性质定理1：相似三角形对应线段的比等于相似比；面积比等于相似比的平方。",
-   "verdict": "both",
+   "verdict": "kb_only",
    "terms": [
     "三角形",
     "线",
     "面积"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u2-g4",
+     "score": 3.1,
+     "terms": [
+      "三角形",
+      "线"
+     ],
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u2-g1",
+     "score": 3.1,
+     "terms": [
+      "三角形",
+      "面积"
+     ],
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u1-g2",
      "score": 3.1,
@@ -11925,41 +12209,17 @@
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g7",
-     "score": 2.1,
+     "id": "c:mg-math-g8b-u3-g7",
+     "score": 2.6,
      "terms": [
-      "三角形"
+      "线",
+      "面积"
      ],
-     "name": "会用尺规作等腰三角形（已知底边与底边上的高）",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u3-g6",
-     "score": 2.1,
-     "terms": [
-      "三角形"
-     ],
-     "name": "能说出等边三角形的性质与判定",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u3-g5",
-     "score": 2.1,
-     "terms": [
-      "三角形"
-     ],
-     "name": "能说出等腰三角形的性质（等边对等角、三线合一）与判定（等角对等边）",
+     "name": "会用矩形、菱形、正方形的性质求线段长与角（含 60° 菱形的面积）",
      "grade": 8
     }
    ],
-   "marble": [
-    {
-     "id": "mt_ZrsqGVG-Wt",
-     "name": "Ruler and compass constructions",
-     "domain": "几何",
-     "state": "has"
-    }
-   ]
+   "marble": []
   },
   {
    "id": "cs-178",
@@ -11970,12 +12230,21 @@
    "subtopic": "图形的相似",
    "page": 69,
    "text": "③了解图形的位似，知道利用位似可以将一个图形放大或缩小。会利用图形的相似解决一些简单的实际问题（例81）。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "图形认识",
     "应用意识"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -12002,18 +12271,16 @@
      ],
      "name": "会用不等式解决带几何约束的实际问题",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-179",
@@ -12032,6 +12299,36 @@
    ],
    "concepts": [
     {
+     "id": "c:mg-math-g8b-u2-g4",
+     "score": 3.1,
+     "terms": [
+      "三角形",
+      "角"
+     ],
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u2-g2",
+     "score": 3.1,
+     "terms": [
+      "三角形",
+      "角"
+     ],
+     "name": "会用勾股定理求直角三角形中的未知边长",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u2-g1",
+     "score": 3.1,
+     "terms": [
+      "三角形",
+      "角"
+     ],
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
+     "grade": 8
+    },
+    {
      "id": "c:mg-math-g8a-u3-g6",
      "score": 3.1,
      "terms": [
@@ -12040,54 +12337,13 @@
      ],
      "name": "能说出等边三角形的性质与判定",
      "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u2-g3",
-     "score": 3.1,
-     "terms": [
-      "三角形",
-      "角"
-     ],
-     "name": "会用「斜边、直角边」判定两个直角三角形全等",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g8a-u1-g5",
-     "score": 3.1,
-     "terms": [
-      "三角形",
-      "角"
-     ],
-     "name": "能说出直角三角形两锐角互余",
-     "grade": 8
-    },
-    {
-     "id": "c:mg-math-g7b-u2-g4",
-     "score": 2.6,
-     "terms": [
-      "数的认识"
-     ],
-     "name": "能说出无理数、实数的意义",
-     "grade": 7
     }
    ],
    "marble": [
     {
-     "id": "mt_167X6Ax8P7",
-     "name": "Congruent triangles",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
-     "state": "has"
-    },
-    {
-     "id": "mt_b4lbTOJYwI",
-     "name": "Number Sets & Infinity",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
-     "id": "mt_i2F1nWxJjv",
-     "name": "Numbers on a number line",
-     "domain": "代数",
      "state": "has"
     }
    ]
@@ -12130,30 +12386,30 @@
      "grade": 7
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 3.1,
      "terms": [
       "三角形",
       "角"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g3",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 3.1,
      "terms": [
       "三角形",
       "角"
      ],
-     "name": "会用「斜边、直角边」判定两个直角三角形全等",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_167X6Ax8P7",
-     "name": "Congruent triangles",
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -12284,12 +12540,21 @@
    "subtopic": "图形的投影",
    "page": 69,
    "text": "④通过实例，了解上述视图与展开图在现实生活中的应用。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "展开图",
     "应用意识"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -12316,18 +12581,16 @@
      ],
      "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u4-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会用二元一次方程组解决实际问题（含古代算题、揽件送件）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-185",
@@ -12355,37 +12618,49 @@
      "grade": 7
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u5-g2",
      "score": 1.6,
      "terms": [
-      "角"
+      "方向位置"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会画正比例函数与一次函数的图象",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u2-g3",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 1.6,
      "terms": [
       "角"
      ],
-     "name": "会用「斜边、直角边」判定两个直角三角形全等",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u1-g5",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 1.6,
      "terms": [
       "角"
      ],
-     "name": "能说出直角三角形两锐角互余",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     }
    ],
    "marble": [
     {
-     "id": "mt_167X6Ax8P7",
-     "name": "Congruent triangles",
+     "id": "mt_-3udyo6VyB",
+     "name": "Plotting Linear Graphs",
+     "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_WBdHkc2HTf",
+     "name": "Linear Function Graphs",
+     "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
      "domain": "几何",
      "state": "has"
     }
@@ -12400,13 +12675,22 @@
    "subtopic": "图形的位置与坐标",
    "page": 70,
    "text": "②在实际问题中，能建立适当的平面直角坐标系，描述物体的位置。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "应用意识",
     "方向位置",
     "角"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用一次函数图象解决实际问题（分段计价、行程分段）",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g8a-u6-g8",
      "score": 2.6,
@@ -12433,18 +12717,16 @@
      ],
      "name": "会用不等式解决带几何约束的实际问题",
      "grade": 7
-    },
-    {
-     "id": "c:mg-math-g7b-u5-g4",
-     "score": 2.6,
-     "terms": [
-      "应用意识"
-     ],
-     "name": "会解一元一次不等式并解决实际问题（竞赛计分、能耗、比价）",
-     "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_Yw27nweoTj",
+     "name": "Real-Life & Distance-Time Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-187",
@@ -12455,7 +12737,7 @@
    "subtopic": "图形的位置与坐标",
    "page": 70,
    "text": "③对给定的正方形，会选择合适的平面直角坐标系，写出它的顶点坐标，体会可以用坐标表达简单图形。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "四边形",
     "图形认识",
@@ -12473,34 +12755,41 @@
      "grade": 7
     },
     {
-     "id": "c:mg-math-g8a-u1-g3",
+     "id": "c:mg-math-g8b-u3-g7",
      "score": 2.1,
      "terms": [
       "四边形"
      ],
-     "name": "能说出三角形具有稳定性、四边形不具有稳定性",
+     "name": "会用矩形、菱形、正方形的性质求线段长与角（含 60° 菱形的面积）",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
-     "score": 1.6,
+     "id": "c:mg-math-g8b-u3-g6",
+     "score": 2.1,
      "terms": [
-      "角"
+      "四边形"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "能说出矩形、菱形、正方形的性质与判定",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g3",
-     "score": 1.6,
+     "id": "c:mg-math-g8b-u3-g5",
+     "score": 2.1,
      "terms": [
-      "图形认识"
+      "四边形"
      ],
-     "name": "会画一个图形关于已知直线的对称图形",
+     "name": "会用等腰梯形的性质（同一底上两角相等、对角线相等）进行证明与计算",
      "grade": 8
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_3sE6fcAvkl",
+     "name": "Diagonals of quadrilaterals",
+     "domain": "几何",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-188",
@@ -12511,11 +12800,20 @@
    "subtopic": "图形的位置与坐标",
    "page": 70,
    "text": "④在平面上，运用方位角和距离刻画两个物体的相对位置。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "方向位置"
    ],
    "concepts": [
+    {
+     "id": "c:mg-math-g8b-u5-g2",
+     "score": 1.6,
+     "terms": [
+      "方向位置"
+     ],
+     "name": "会画正比例函数与一次函数的图象",
+     "grade": 8
+    },
     {
      "id": "c:mg-math-g7b-u3-g3",
      "score": 1.6,
@@ -12544,7 +12842,20 @@
      "grade": 7
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_-3udyo6VyB",
+     "name": "Plotting Linear Graphs",
+     "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_WBdHkc2HTf",
+     "name": "Linear Function Graphs",
+     "domain": "代数",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-189",
@@ -12755,7 +13066,7 @@
    "subtopic": "图形的运动与坐标",
    "page": 70,
    "text": "④在平面直角坐标系中，探索并了解将一个多边形的顶点坐标（有一个顶点为原点）分别扩大或缩小相同倍数时所对应的图形与原图形是位似的。",
-   "verdict": "kb_only",
+   "verdict": "both",
    "terms": [
     "因数倍数",
     "图形认识",
@@ -12773,34 +13084,41 @@
      "grade": 7
     },
     {
-     "id": "c:mg-math-g8a-u3-g6",
+     "id": "c:mg-math-g8b-u2-g4",
      "score": 1.6,
      "terms": [
       "角"
      ],
-     "name": "能说出等边三角形的性质与判定",
+     "name": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g3",
+     "id": "c:mg-math-g8b-u2-g2",
      "score": 1.6,
      "terms": [
-      "图形认识"
+      "角"
      ],
-     "name": "会画一个图形关于已知直线的对称图形",
+     "name": "会用勾股定理求直角三角形中的未知边长",
      "grade": 8
     },
     {
-     "id": "c:mg-math-g8a-u3-g1",
+     "id": "c:mg-math-g8b-u2-g1",
      "score": 1.6,
      "terms": [
-      "图形认识"
+      "角"
      ],
-     "name": "能区分轴对称图形与两个图形成轴对称",
+     "name": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方）",
      "grade": 8
     }
    ],
-   "marble": []
+   "marble": [
+    {
+     "id": "mt_1VmTUxBrNd",
+     "name": "Applying Pythagoras' theorem",
+     "domain": "几何",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-193",
@@ -12829,15 +13147,15 @@
    ],
    "marble": [
     {
-     "id": "mt_b4lbTOJYwI",
-     "name": "Number Sets & Infinity",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_i2F1nWxJjv",
      "name": "Numbers on a number line",
      "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_b4lbTOJYwI",
+     "name": "Number Sets & Infinity",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -12926,9 +13244,42 @@
      ],
      "name": "能说出无理数、实数的意义",
      "grade": 7
+    },
+    {
+     "id": "c:mg-math-g8b-u6-g3",
+     "score": 2.1,
+     "terms": [
+      "统计量"
+     ],
+     "name": "会求一组数据的中位数与众数",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u6-g2",
+     "score": 2.1,
+     "terms": [
+      "统计量"
+     ],
+     "name": "会用样本平均数估计总体平均数",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u6-g1",
+     "score": 2.1,
+     "terms": [
+      "统计量"
+     ],
+     "name": "会求平均数与加权平均数",
+     "grade": 8
     }
    ],
    "marble": [
+    {
+     "id": "mt_i2F1nWxJjv",
+     "name": "Numbers on a number line",
+     "domain": "代数",
+     "state": "has"
+    },
     {
      "id": "mt_b4lbTOJYwI",
      "name": "Number Sets & Infinity",
@@ -12936,9 +13287,15 @@
      "state": "has"
     },
     {
-     "id": "mt_i2F1nWxJjv",
-     "name": "Numbers on a number line",
-     "domain": "代数",
+     "id": "mt_XSXnTQoQ4l",
+     "name": "Averages and range",
+     "domain": "数据与统计",
+     "state": "has"
+    },
+    {
+     "id": "mt_fQ9Rw10fss",
+     "name": "Estimating from a sample",
+     "domain": "数据与统计",
      "state": "has"
     }
    ]
@@ -13003,22 +13360,16 @@
      "grade": 7
     },
     {
-     "id": "c:mg-math-g7b-u6-g1",
+     "id": "c:mg-math-g8b-u6-g5",
      "score": 1.6,
      "terms": [
-      "数据收集"
+      "分类"
      ],
-     "name": "能说出全面调查与抽样调查",
-     "grade": 7
+     "name": "能说出极差、方差、标准差的意义",
+     "grade": 8
     }
    ],
    "marble": [
-    {
-     "id": "mt_b4lbTOJYwI",
-     "name": "Number Sets & Infinity",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
     {
      "id": "mt_i2F1nWxJjv",
      "name": "Numbers on a number line",
@@ -13026,8 +13377,20 @@
      "state": "has"
     },
     {
-     "id": "mt_iykH2P5oFq",
-     "name": "Statistical questions",
+     "id": "mt_b4lbTOJYwI",
+     "name": "Number Sets & Infinity",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_OwYms2tB1L",
+     "name": "Describing distributions",
+     "domain": "数据与统计",
+     "state": "has"
+    },
+    {
+     "id": "mt_XSXnTQoQ4l",
+     "name": "Averages and range",
      "domain": "数据与统计",
      "state": "has"
     }
@@ -13056,13 +13419,64 @@
    "subtopic": null,
    "page": 74,
    "text": "（8）体会样本与总体的关系，知道可以用样本平均数估计总体平均数，用样本方差估计总体方差。",
-   "verdict": "kb_unmatched",
+   "verdict": "both",
    "terms": [
     "估算",
     "统计量"
    ],
-   "concepts": [],
-   "marble": []
+   "concepts": [
+    {
+     "id": "c:mg-math-g8b-u6-g2",
+     "score": 3.1,
+     "terms": [
+      "估算",
+      "统计量"
+     ],
+     "name": "会用样本平均数估计总体平均数",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u6-g3",
+     "score": 2.1,
+     "terms": [
+      "统计量"
+     ],
+     "name": "会求一组数据的中位数与众数",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u6-g1",
+     "score": 2.1,
+     "terms": [
+      "统计量"
+     ],
+     "name": "会求平均数与加权平均数",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u1-g5",
+     "score": 1.6,
+     "terms": [
+      "估算"
+     ],
+     "name": "会用二次根式表示实际量并估算比较（木板能否放进矩形框）",
+     "grade": 8
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_fQ9Rw10fss",
+     "name": "Estimating from a sample",
+     "domain": "数据与统计",
+     "state": "has"
+    },
+    {
+     "id": "mt_XSXnTQoQ4l",
+     "name": "Averages and range",
+     "domain": "数据与统计",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "cs-201",
@@ -13090,15 +13504,15 @@
    ],
    "marble": [
     {
-     "id": "mt_b4lbTOJYwI",
-     "name": "Number Sets & Infinity",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_i2F1nWxJjv",
      "name": "Numbers on a number line",
      "domain": "代数",
+     "state": "has"
+    },
+    {
+     "id": "mt_b4lbTOJYwI",
+     "name": "Number Sets & Infinity",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -13176,13 +13590,39 @@
    "subtopic": null,
    "page": 75,
    "text": "（2）知道通过大量重复试验，可以用频率估计概率。",
-   "verdict": "kb_unmatched",
+   "verdict": "both",
    "terms": [
     "估算",
     "可能性"
    ],
-   "concepts": [],
-   "marble": []
+   "concepts": [
+    {
+     "id": "c:mg-math-g8b-u6-g2",
+     "score": 1.6,
+     "terms": [
+      "估算"
+     ],
+     "name": "会用样本平均数估计总体平均数",
+     "grade": 8
+    },
+    {
+     "id": "c:mg-math-g8b-u1-g5",
+     "score": 1.6,
+     "terms": [
+      "估算"
+     ],
+     "name": "会用二次根式表示实际量并估算比较（木板能否放进矩形框）",
+     "grade": 8
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_fQ9Rw10fss",
+     "name": "Estimating from a sample",
+     "domain": "数据与统计",
+     "state": "has"
+    }
+   ]
   },
   {
    "id": "ca-001",
@@ -13254,14 +13694,14 @@
    ],
    "marble": [
     {
-     "id": "mt_mFJ-2ZF6Tk",
-     "name": "Estimating, comparing and calculating measures and money",
+     "id": "mt_pbuhUQJjtt",
+     "name": "Money notation and units",
      "domain": "测量",
      "state": "has"
     },
     {
-     "id": "mt_pbuhUQJjtt",
-     "name": "Money notation and units",
+     "id": "mt_mFJ-2ZF6Tk",
+     "name": "Estimating, comparing and calculating measures and money",
      "domain": "测量",
      "state": "has"
     },
@@ -13363,14 +13803,14 @@
      "state": "has"
     },
     {
-     "id": "mt_OzRZ89GrQW",
-     "name": "Estimating Lengths",
+     "id": "mt_skYly2Qm01",
+     "name": "Measuring length",
      "domain": "测量",
      "state": "has"
     },
     {
-     "id": "mt_skYly2Qm01",
-     "name": "Measuring length",
+     "id": "mt_OzRZ89GrQW",
+     "name": "Estimating Lengths",
      "domain": "测量",
      "state": "has"
     }
@@ -13442,26 +13882,26 @@
      "state": "has"
     },
     {
-     "id": "mt_OzRZ89GrQW",
-     "name": "Estimating Lengths",
-     "domain": "测量",
-     "state": "has"
-    },
-    {
      "id": "mt_skYly2Qm01",
      "name": "Measuring length",
      "domain": "测量",
      "state": "has"
     },
     {
-     "id": "mt_mFJ-2ZF6Tk",
-     "name": "Estimating, comparing and calculating measures and money",
+     "id": "mt_OzRZ89GrQW",
+     "name": "Estimating Lengths",
      "domain": "测量",
      "state": "has"
     },
     {
      "id": "mt_pbuhUQJjtt",
      "name": "Money notation and units",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_mFJ-2ZF6Tk",
+     "name": "Estimating, comparing and calculating measures and money",
      "domain": "测量",
      "state": "has"
     },
@@ -13632,14 +14072,14 @@
      "state": "has"
     },
     {
-     "id": "mt_bj1YCgNWUx",
-     "name": "Days, Weeks, Months & Years",
+     "id": "mt_tVvZVWO5d6",
+     "name": "Using a calendar",
      "domain": "测量",
      "state": "has"
     },
     {
-     "id": "mt_tVvZVWO5d6",
-     "name": "Using a calendar",
+     "id": "mt_bj1YCgNWUx",
+     "name": "Days, Weeks, Months & Years",
      "domain": "测量",
      "state": "has"
     }
@@ -13701,14 +14141,14 @@
    ],
    "marble": [
     {
-     "id": "mt_zd0YkB3xNj",
-     "name": "Measuring mass and weight",
+     "id": "mt_6oxQPNLHNv",
+     "name": "Calculating with measurements",
      "domain": "测量",
      "state": "has"
     },
     {
-     "id": "mt_6oxQPNLHNv",
-     "name": "Calculating with measurements",
+     "id": "mt_zd0YkB3xNj",
+     "name": "Measuring mass and weight",
      "domain": "测量",
      "state": "has"
     },
@@ -13722,6 +14162,12 @@
      "id": "mt_Cg8VPguS_V",
      "name": "Calculating the Mean",
      "domain": "数据与统计",
+     "state": "has"
+    },
+    {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -13740,12 +14186,6 @@
      "id": "mt_Fl7b8q9pI1",
      "name": "Rounding tenths to whole numbers",
      "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_QU5R7Aajy9",
-     "name": "Rounding Answers",
-     "domain": "乘除",
      "state": "has"
     },
     {
@@ -13816,6 +14256,12 @@
      "state": "has"
     },
     {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
      "id": "mt_Ii1hV4V5ql",
      "name": "Rounding hundredths to whole numbers or tenths",
      "domain": "分数 · 小数 · 百分数",
@@ -13834,12 +14280,6 @@
      "state": "has"
     },
     {
-     "id": "mt_QU5R7Aajy9",
-     "name": "Rounding Answers",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt__casygEB85",
      "name": "Rounding whole numbers and decimals",
      "domain": "数的表示与位值",
@@ -13852,27 +14292,27 @@
      "state": "has"
     },
     {
-     "id": "mt_kDMKJ5Ztt6",
-     "name": "Dividing by 10 and 100",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
      "id": "mt_HLUqHJ9Y7n",
      "name": "Patterns with Powers of Ten",
      "domain": "数的表示与位值",
      "state": "has"
     },
     {
-     "id": "mt_wPgpMJ0-PA",
-     "name": "Multiplying and dividing by 10, 100 and 1,000",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt_EDgw64OmfA",
      "name": "Place Value × 10 and / 10",
      "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_kDMKJ5Ztt6",
+     "name": "Dividing by 10 and 100",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_wPgpMJ0-PA",
+     "name": "Multiplying and dividing by 10, 100 and 1,000",
+     "domain": "乘除",
      "state": "has"
     }
    ]
@@ -13942,14 +14382,20 @@
      "state": "has"
     },
     {
+     "id": "mt_d8al9JcajP",
+     "name": "Converting whole-number metric and time units",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
      "id": "mt_tpT9brpI6D",
      "name": "Area and volume unit conversions",
      "domain": "比与比例",
      "state": "has"
     },
     {
-     "id": "mt_d8al9JcajP",
-     "name": "Converting whole-number metric and time units",
+     "id": "mt_6oxQPNLHNv",
+     "name": "Calculating with measurements",
      "domain": "测量",
      "state": "has"
     },
@@ -13958,12 +14404,6 @@
      "name": "Solving problems with measurement conversions",
      "domain": "测量",
      "state": "form"
-    },
-    {
-     "id": "mt_6oxQPNLHNv",
-     "name": "Calculating with measurements",
-     "domain": "测量",
-     "state": "has"
     }
    ]
   },
@@ -14011,15 +14451,15 @@
    ],
    "marble": [
     {
-     "id": "mt_uDJY0X0hgo",
-     "name": "Ordering and comparing signed integers, decimals and fractions",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
      "id": "mt_9QzSnn8m80",
      "name": "Positive and Negative Numbers in Context",
      "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_uDJY0X0hgo",
+     "name": "Ordering and comparing signed integers, decimals and fractions",
+     "domain": "数的表示与位值",
      "state": "has"
     },
     {
@@ -14114,15 +14554,15 @@
      "state": "has"
     },
     {
-     "id": "mt_1badik7iKJ",
-     "name": "Scale drawings and maps",
-     "domain": "比与比例",
-     "state": "has"
-    },
-    {
      "id": "mt_8xVHooT4aI",
      "name": "Real-World Maths Modelling",
      "domain": "数学思维",
+     "state": "has"
+    },
+    {
+     "id": "mt_1badik7iKJ",
+     "name": "Scale drawings and maps",
+     "domain": "比与比例",
      "state": "has"
     }
    ]
@@ -14177,15 +14617,15 @@
      "state": "form"
     },
     {
-     "id": "mt_lvaSGHwvQ5",
-     "name": "Real-world fraction multiplication",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_FieL-vVTI_",
+     "name": "Advanced Multi-Step Problems",
+     "domain": "数学思维",
      "state": "has"
     },
     {
-     "id": "mt_ZOJ6EbdPOb",
-     "name": "Understanding fractions",
-     "domain": "乘除",
+     "id": "mt_lvaSGHwvQ5",
+     "name": "Real-world fraction multiplication",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -14201,9 +14641,9 @@
      "state": "has"
     },
     {
-     "id": "mt_FieL-vVTI_",
-     "name": "Advanced Multi-Step Problems",
-     "domain": "数学思维",
+     "id": "mt_ZOJ6EbdPOb",
+     "name": "Understanding fractions",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -14699,22 +15139,6 @@
    ]
   },
   {
-   "id": "mt_KhS7K1Mgrw",
-   "name": "Expanding Double Brackets",
-   "domain": "代数",
-   "age": [
-    13,
-    14
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
-    "cs-080",
-    "cs-103"
-   ]
-  },
-  {
    "id": "mt_g_fkAqmz72",
    "name": "Expressions & Equations Vocabulary",
    "domain": "代数",
@@ -14747,9 +15171,27 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-092",
-    "cs-094",
     "cs-103"
+   ]
+  },
+  {
+   "id": "mt_WBdHkc2HTf",
+   "name": "Linear Function Graphs",
+   "domain": "代数",
+   "age": [
+    12,
+    14
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-104",
+    "cs-111",
+    "cs-112",
+    "cs-148",
+    "cs-185",
+    "cs-188"
    ]
   },
   {
@@ -14788,11 +15230,77 @@
     "cs-166",
     "cs-169",
     "cs-174",
-    "cs-179",
     "cs-193",
     "cs-196",
     "cs-198",
     "cs-201"
+   ]
+  },
+  {
+   "id": "mt_-3udyo6VyB",
+   "name": "Plotting Linear Graphs",
+   "domain": "代数",
+   "age": [
+    12,
+    14
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-092",
+    "cs-094",
+    "cs-103",
+    "cs-104",
+    "cs-111",
+    "cs-112",
+    "cs-148",
+    "cs-185",
+    "cs-188"
+   ]
+  },
+  {
+   "id": "mt_Yw27nweoTj",
+   "name": "Real-Life & Distance-Time Graphs",
+   "domain": "代数",
+   "age": [
+    13,
+    14
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-079",
+    "cs-100",
+    "cs-101",
+    "cs-102",
+    "cs-106",
+    "cs-107",
+    "cs-109",
+    "cs-113",
+    "cs-141",
+    "cs-171",
+    "cs-178",
+    "cs-184",
+    "cs-186"
+   ]
+  },
+  {
+   "id": "mt_3qrCtdoVAU",
+   "name": "Simple formulae",
+   "domain": "代数",
+   "age": [
+    12,
+    14
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-104",
+    "cs-111",
+    "cs-112"
    ]
   },
   {
@@ -15003,9 +15511,38 @@
     "cs-128",
     "cs-129",
     "cs-152",
-    "cs-168",
     "cs-173",
     "cs-175"
+   ]
+  },
+  {
+   "id": "mt_1VmTUxBrNd",
+   "name": "Applying Pythagoras' theorem",
+   "domain": "几何",
+   "age": [
+    13,
+    14
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-132",
+    "cs-133",
+    "cs-134",
+    "cs-135",
+    "cs-136",
+    "cs-137",
+    "cs-140",
+    "cs-142",
+    "cs-147",
+    "cs-148",
+    "cs-151",
+    "cs-176",
+    "cs-179",
+    "cs-180",
+    "cs-185",
+    "cs-192"
    ]
   },
   {
@@ -15134,27 +15671,6 @@
    ]
   },
   {
-   "id": "mt_167X6Ax8P7",
-   "name": "Congruent triangles",
-   "domain": "几何",
-   "age": [
-    12,
-    14
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
-    "cs-140",
-    "cs-142",
-    "cs-148",
-    "cs-150",
-    "cs-179",
-    "cs-180",
-    "cs-185"
-   ]
-  },
-  {
    "id": "mt_7pFq2NwV8s",
    "name": "Constructing cylinders and cones from flat patterns",
    "domain": "几何",
@@ -15214,6 +15730,26 @@
    "quad": "both",
    "kb": [
     "cs-038"
+   ]
+  },
+  {
+   "id": "mt_3sE6fcAvkl",
+   "name": "Diagonals of quadrilaterals",
+   "domain": "几何",
+   "age": [
+    11,
+    12
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-144",
+    "cs-145",
+    "cs-146",
+    "cs-150",
+    "cs-168",
+    "cs-187"
    ]
   },
   {
@@ -15427,26 +15963,14 @@
     "cs-122",
     "cs-124",
     "cs-130",
-    "cs-132",
-    "cs-133",
-    "cs-134",
-    "cs-135",
-    "cs-136",
-    "cs-137",
-    "cs-140",
     "cs-142",
-    "cs-146",
-    "cs-147",
-    "cs-151",
     "cs-153",
     "cs-154",
     "cs-162",
     "cs-163",
     "cs-164",
     "cs-170",
-    "cs-172",
-    "cs-176",
-    "cs-177"
+    "cs-172"
    ]
   },
   {
@@ -15461,7 +15985,6 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-099",
     "cs-189",
     "cs-190",
     "cs-191"
@@ -16553,6 +17076,23 @@
    ]
   },
   {
+   "id": "mt_XSXnTQoQ4l",
+   "name": "Averages and range",
+   "domain": "数据与统计",
+   "age": [
+    11,
+    13
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-196",
+    "cs-198",
+    "cs-200"
+   ]
+  },
+  {
    "id": "mt_ChjMU2GDJa",
    "name": "Bar graphs",
    "domain": "数据与统计",
@@ -16604,6 +17144,39 @@
    "quad": "both",
    "kb": [
     "cs-055"
+   ]
+  },
+  {
+   "id": "mt_OwYms2tB1L",
+   "name": "Describing distributions",
+   "domain": "数据与统计",
+   "age": [
+    11,
+    13
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-198"
+   ]
+  },
+  {
+   "id": "mt_fQ9Rw10fss",
+   "name": "Estimating from a sample",
+   "domain": "数据与统计",
+   "age": [
+    12,
+    13
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-089",
+    "cs-196",
+    "cs-200",
+    "cs-205"
    ]
   },
   {
@@ -16734,21 +17307,6 @@
     "cs-030",
     "cs-054",
     "ca-006"
-   ]
-  },
-  {
-   "id": "mt_iykH2P5oFq",
-   "name": "Statistical questions",
-   "domain": "数据与统计",
-   "age": [
-    11,
-    13
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
-    "cs-198"
    ]
   },
   {
@@ -16939,7 +17497,6 @@
     "cs-166",
     "cs-169",
     "cs-174",
-    "cs-179",
     "cs-193",
     "cs-196",
     "cs-198",
@@ -19549,32 +20106,6 @@
    "kb": []
   },
   {
-   "id": "mt_WBdHkc2HTf",
-   "name": "Linear Function Graphs",
-   "domain": "代数",
-   "age": [
-    12,
-    14
-   ],
-   "pre6": false,
-   "state": "none",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
-   "id": "mt_z5iwdZyeDr",
-   "name": "Modelling with Expressions, Tables & Graphs",
-   "domain": "代数",
-   "age": [
-    11,
-    13
-   ],
-   "pre6": false,
-   "state": "none",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
    "id": "mt_HRKzwEQJgO",
    "name": "Nth-Term Rules",
    "domain": "代数",
@@ -19601,19 +20132,6 @@
    "kb": []
   },
   {
-   "id": "mt_-3udyo6VyB",
-   "name": "Plotting Linear Graphs",
-   "domain": "代数",
-   "age": [
-    12,
-    14
-   ],
-   "pre6": false,
-   "state": "none",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
    "id": "mt_GZuoYaDdWd",
    "name": "Quadratic Graphs",
    "domain": "代数",
@@ -19623,32 +20141,6 @@
    ],
    "pre6": false,
    "state": "none",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
-   "id": "mt_Yw27nweoTj",
-   "name": "Real-Life & Distance-Time Graphs",
-   "domain": "代数",
-   "age": [
-    13,
-    14
-   ],
-   "pre6": false,
-   "state": "none",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
-   "id": "mt_3qrCtdoVAU",
-   "name": "Simple formulae",
-   "domain": "代数",
-   "age": [
-    12,
-    14
-   ],
-   "pre6": false,
-   "state": "form",
    "quad": "mid_unbridged",
    "kb": []
   },
@@ -19679,19 +20171,6 @@
    "kb": []
   },
   {
-   "id": "mt_1VmTUxBrNd",
-   "name": "Applying Pythagoras' theorem",
-   "domain": "几何",
-   "age": [
-    13,
-    14
-   ],
-   "pre6": false,
-   "state": "none",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
    "id": "mt_K0Y15w48SY",
    "name": "Coordinate Transformations",
    "domain": "几何",
@@ -19701,19 +20180,6 @@
    ],
    "pre6": false,
    "state": "form",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
-   "id": "mt_3sE6fcAvkl",
-   "name": "Diagonals of quadrilaterals",
-   "domain": "几何",
-   "age": [
-    11,
-    12
-   ],
-   "pre6": false,
-   "state": "none",
    "quad": "mid_unbridged",
    "kb": []
   },
@@ -19861,51 +20327,12 @@
    "kb": []
   },
   {
-   "id": "mt_XSXnTQoQ4l",
-   "name": "Averages and range",
-   "domain": "数据与统计",
-   "age": [
-    11,
-    13
-   ],
-   "pre6": false,
-   "state": "none",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
-   "id": "mt_8VjmxR1yfw",
-   "name": "Box plots",
-   "domain": "数据与统计",
-   "age": [
-    11,
-    14
-   ],
-   "pre6": false,
-   "state": "none",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
    "id": "mt_mn765HbXi1",
    "name": "Comparing data sets digitally",
    "domain": "数据与统计",
    "age": [
     11,
     12
-   ],
-   "pre6": false,
-   "state": "none",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
-   "id": "mt_km4V6d5IAh",
-   "name": "Comparing two populations",
-   "domain": "数据与统计",
-   "age": [
-    12,
-    13
    ],
    "pre6": false,
    "state": "none",
@@ -19926,38 +20353,12 @@
    "kb": []
   },
   {
-   "id": "mt_OwYms2tB1L",
-   "name": "Describing distributions",
-   "domain": "数据与统计",
-   "age": [
-    11,
-    13
-   ],
-   "pre6": false,
-   "state": "form",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
    "id": "mt_JRzXQl9M7c",
    "name": "Dot plots",
    "domain": "数据与统计",
    "age": [
     11,
     12
-   ],
-   "pre6": false,
-   "state": "none",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
-   "id": "mt_fQ9Rw10fss",
-   "name": "Estimating from a sample",
-   "domain": "数据与统计",
-   "age": [
-    12,
-    13
    ],
    "pre6": false,
    "state": "none",
@@ -19986,7 +20387,7 @@
     14
    ],
    "pre6": false,
-   "state": "none",
+   "state": "form",
    "quad": "mid_unbridged",
    "kb": []
   },
@@ -20000,19 +20401,6 @@
    ],
    "pre6": false,
    "state": "form",
-   "quad": "mid_unbridged",
-   "kb": []
-  },
-  {
-   "id": "mt_KCS9GbZgU_",
-   "name": "Quartiles and interquartile range",
-   "domain": "数据与统计",
-   "age": [
-    11,
-    14
-   ],
-   "pre6": false,
-   "state": "none",
    "quad": "mid_unbridged",
    "kb": []
   },
@@ -20550,8 +20938,34 @@
    "kb": []
   },
   {
+   "id": "mt_KhS7K1Mgrw",
+   "name": "Expanding Double Brackets",
+   "domain": "代数",
+   "age": [
+    13,
+    14
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
    "id": "mt_FX4a2Q8XXN",
    "name": "Expanding Single Brackets",
+   "domain": "代数",
+   "age": [
+    11,
+    13
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
+   "id": "mt_z5iwdZyeDr",
+   "name": "Modelling with Expressions, Tables & Graphs",
    "domain": "代数",
    "age": [
     11,
@@ -20643,6 +21057,19 @@
   {
    "id": "mt_svFa6_mjO_",
    "name": "Circles: Circumference & Area",
+   "domain": "几何",
+   "age": [
+    12,
+    14
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
+   "id": "mt_167X6Ax8P7",
+   "name": "Congruent triangles",
    "domain": "几何",
    "age": [
     12,
@@ -21265,12 +21692,38 @@
    "kb": []
   },
   {
+   "id": "mt_8VjmxR1yfw",
+   "name": "Box plots",
+   "domain": "数据与统计",
+   "age": [
+    11,
+    14
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
    "id": "mt_ebQURBOsM5",
    "name": "Collecting data for a question",
    "domain": "数据与统计",
    "age": [
     6,
     9
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
+   "id": "mt_km4V6d5IAh",
+   "name": "Comparing two populations",
+   "domain": "数据与统计",
+   "age": [
+    12,
+    13
    ],
    "pre6": false,
    "state": "has",
@@ -21306,6 +21759,32 @@
   {
    "id": "mt_4zgPzc6yu5",
    "name": "Populations, samples and fair sampling",
+   "domain": "数据与统计",
+   "age": [
+    11,
+    13
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
+   "id": "mt_KCS9GbZgU_",
+   "name": "Quartiles and interquartile range",
+   "domain": "数据与统计",
+   "age": [
+    11,
+    14
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
+   "id": "mt_iykH2P5oFq",
+   "name": "Statistical questions",
    "domain": "数据与统计",
    "age": [
     11,
