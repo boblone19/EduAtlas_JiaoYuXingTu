@@ -773,9 +773,12 @@ function crumb(){
     const nm = ((g.subj||[]).find(s=>s.w===filterSub)||{}).name || "";
     parts.push(`<i>›</i><a href="#" id="csub">${esc(nm)}</a>`);
   }
-  if(focusRing >= 0 && g.ruler[focusRing]){
-    const ag = (g.age && g.age[focusRing]) ? ` ≈ ${g.age[focusRing]} 岁` : "";
-    parts.push(`<i>›</i><a href="#" id="cring">${esc(g.ruler[focusRing] + ag)}</a>`);
+  // 打开子星云时，星环这一级从它的 li 推出来（不必先点标尺）
+  const ringLi = focusRing >= 0 ? focusRing
+                : (focusCell >= 0 ? g.cells[focusCell].li : -1);
+  if(ringLi >= 0 && g.ruler[ringLi]){
+    const ag = (g.age && g.age[ringLi]) ? ` ≈ ${g.age[ringLi]} 岁` : "";
+    parts.push(`<i>›</i><a href="#" id="cring">${esc(g.ruler[ringLi] + ag)}</a>`);
   }
   if(focusCell >= 0) parts.push(`<i>›</i><b>${esc(g.cells[focusCell].nm)}</b>`);
   parts.push(`<i>${esc(g.axis)} · ${esc(g.sub)}</i>`);
@@ -784,7 +787,9 @@ function crumb(){
   const cs = document.getElementById("csub");
   if(cs) cs.onclick = e=>{ e.preventDefault(); filterSub = -1; crumb(); buildChips(); };
   const cr = document.getElementById("cring");
-  if(cr) cr.onclick = e=>{ e.preventDefault(); focusRing = -1; crumb(); buildChips(); };
+  if(cr) cr.onclick = e=>{ e.preventDefault(); focusRing = -1;
+    if(focusCell >= 0){ const li = g.cells[focusCell].li; exitCell(); focusRing = li; showRingCard(g, li); }
+    crumb(); buildChips(); };
 }
 function hint(){
   hintEl.innerHTML = focus<0
