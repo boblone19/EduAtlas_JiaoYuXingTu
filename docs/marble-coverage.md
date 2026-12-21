@@ -4,134 +4,28 @@
 
 ## 总览
 
-| 域 | 基准条数 | 其中小学段 | 有 | 形有 | 无 | 全量覆盖 | 全量概念化 | 小学段覆盖 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 测量 | 67 | 67 | 41 | 15 | 11 | 84% | 61% | 84% |
-| 分数 · 小数 · 百分数 | 59 | 59 | 53 | 4 | 2 | 97% | 90% | 97% |
-| 数数与基数 | 18 | 18 | 9 | 6 | 3 | 83% | 50% | 83% |
-| 几何 | 74 | 64 | 49 | 4 | 21 | 72% | 66% | 78% |
-| 数学思维 | 50 | 50 | 12 | 36 | 2 | 96% | 24% | 96% |
-| 乘除 | 49 | 49 | 40 | 5 | 4 | 92% | 82% | 92% |
-| 数的表示与位值 | 47 | 43 | 35 | 5 | 7 | 85% | 74% | 93% |
-| 数据与统计 | 44 | 40 | 12 | 9 | 23 | 48% | 27% | 52% |
-| 加减 | 43 | 43 | 32 | 8 | 3 | 93% | 74% | 93% |
-| 代数 | 31 | 20 | 7 | 7 | 17 | 45% | 23% | 55% |
-| 比与比例 | 18 | 15 | 11 | 5 | 2 | 89% | 61% | 87% |
-| 概率 | 14 | 12 | 2 | 3 | 9 | 36% | 14% | 42% |
+域按**起始年龄**排（小的在前），同龄按跨度、再按条数。这个顺序不是 Marble 给的，是这里定的：它读起来等于「孩子几岁会撞上这一块」。
+
+| 域 | 年龄 | 基准条数 | 其中小学段 | 有 | 形有 | 无 | 全量覆盖 | 全量概念化 | 小学段覆盖 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 几何 | 3–15 岁 | 74 | 64 | 49 | 4 | 21 | 72% | 66% | 78% |
+| 数数与基数 | 4–9 岁 | 18 | 18 | 9 | 6 | 3 | 83% | 50% | 83% |
+| 数学思维 | 4–12 岁 | 50 | 50 | 12 | 36 | 2 | 96% | 24% | 96% |
+| 测量 | 4–13 岁 | 67 | 67 | 41 | 15 | 11 | 84% | 61% | 84% |
+| 加减 | 4–13 岁 | 43 | 43 | 32 | 8 | 3 | 93% | 74% | 93% |
+| 代数 | 4–14 岁 | 31 | 20 | 7 | 7 | 17 | 45% | 23% | 55% |
+| 分数 · 小数 · 百分数 | 5–13 岁 | 59 | 59 | 53 | 4 | 2 | 97% | 90% | 97% |
+| 乘除 | 5–13 岁 | 49 | 49 | 40 | 5 | 4 | 92% | 82% | 92% |
+| 数的表示与位值 | 5–14 岁 | 47 | 43 | 35 | 5 | 7 | 85% | 74% | 93% |
+| 数据与统计 | 5–14 岁 | 44 | 40 | 12 | 9 | 23 | 48% | 27% | 52% |
+| 概率 | 6–14 岁 | 14 | 12 | 2 | 3 | 9 | 36% | 14% | 42% |
+| 比与比例 | 9–14 岁 | 18 | 15 | 11 | 5 | 2 | 89% | 61% | 87% |
 
 「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看：Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。
 
 ---
 
-## 测量：67 条，教材讲了 84%，概念化 61%
-
-三态：**有** 41 / **形有** 15 / **无** 11。教材覆盖度 =（有+形有）/ 67 = 84%；概念化率 = 有 / 67 = 61%。
-
-6 岁前那 6 条单独记：有 1、形有 2、无 3。这批不因为「6 岁才入学」被排除。
-
-### 形有 15 条
-
-- **Measurable Attributes of Objects**（4–7 岁）  「长度、质量、容量都是可测量的属性」这层元认识，教材不单列，靠单元标题隐含
-- **Comparing Lengths & Heights**（4–6 岁）  1上 p5 开篇游戏只出现「我最高」一句，未成教学点，不足以补录成概念；我方最早的长度概念是 2上 认识厘米
-- **Choosing measurement units**（6–8 岁）→ g3a「建立 1 克、1 千克、1 …」  只有质量「选合适单位」成了概念；长度与容量的选单位没单列
-- **Measuring length**（6–8 岁）→ g2a「认识长度单位厘米和米」  「三个物体比长短并排序」教材 1上 有，未成概念
-- **Comparing and ordering measurements**（6–7 岁）→ g2a「会用厘米、米判断和估计物体大…」  长度有估计，质量与容量的比较排序没有对应概念
-- **Comparing mass and capacity indirectly**（6–8 岁）→ g3a「会用已知质量的物品当标准去估…」  质量有「用已知质量物品估测」，容量的间接比较没有
-- **Calculating with measurements**（7–10 岁）→ g3a「会进行长度单位之间的换算」  换算成了概念；「带单位的加减计算」没单列
-- **Addition and subtraction word problems (lengths)**（7–9 岁）  长度情境的加减问题教材有，未作为测量概念单列（只在数的应用里）
-- **Comparing lengths by measuring**（7–8 岁）  「量完再求长多少」没单列；1下 求相差是纯数的情境
-- **Area and the distributive property**（8–10 岁）  分配律在 4下 运算律里有了，但「用拼摆讲面积分配」没连起来
-- **Estimating, comparing and calculating measures and money**（8–11 岁）→ g3a「建立 1 克、1 千克、1 …」、g3a「会用已知质量的物品当标准去估…」  估测与选单位有；「估算—比较—计算」合成一条的层没单列
-- **Finding start or finish times**（8–10 岁）→ g2b「会算一件事经过了多长时间（从…」  只有正向算经过时间；已知时长反推起止时刻未单列
-- **Measurement word problems with fractions and decimals**（9–10 岁）  分数小数解决问题教材有，但没挂到测量情境上
-- **Perimeter of Compound Shapes**（9–11 岁）  组合图形只做面积（5上），周长没做
-- **Solving problems with measurement conversions**（10–12 岁）→ g3a「会进行长度单位之间的换算」  换算会，但「多步换算+计算」的合成问题没单列
-
-### 无 11 条
-
-- **Ordering Events in Time**（4–6 岁）按时间顺序排事件，教材不单列；2下 时间单元只做认钟与时长。【学前默认经验】教材假定入学前已有
-- **Comparing Capacity**（4–7 岁）容量的直接比较，教材没有；容量到 5下 才以「容积」出现。【学前默认经验】倒水、装沙这类比较教材假定已有，所以 5下 直接从「容积」讲起
-- **Time comparison words**（4–6 岁）快慢、先后这类时间比较词，教材不单列。【学前默认经验】教材假定入学前已有
-- **Measuring & Plotting Lengths**（7–8 岁）教材没有测量点图（line plot），测量数据走条形统计图
-- **Roman-numeral clock faces**（7–8 岁）教材不教罗马数字钟面，不必补
-- **Halves and quarters (age 8+)**（8–9 岁）「测量数据精确到半单位/四分之一单位」，教材不做
-- **Length stays the same when moved or bent**（8–11 岁）长度守恒是发展心理学的点，教材不单列，不必补
-- **Liquid volume stays the same during pouring**（8–11 岁）容量守恒同上，教材不单列
-- **Measurement Line Plots**（9–10 岁）同 line plot，教材没有
-- **Metric & Imperial Conversion**（9–11 岁）英制单位（英寸、英尺、品脱）教材不教，不必补
-- **Volume with fraction lengths**（11–12 岁）分数边长的体积，教材没有
-
-### 前置断层
-
-两端都落在本域的硬前置边 60 条：真断层 4、半断层 4。
-
-- 缺 **Ordering Events in Time** → 却教了 **Days, Weeks, Months & Years**
-- 缺 **Time comparison words** → 却教了 **Comparing and ordering durations**
-- 缺 **Comparing Capacity** → 却教了 **Capacity and volume**
-- 缺 **Comparing Capacity** → 却教了 **Estimating capacity**
-- **Calculating with measurements**（形有）→ **Reading between scale marks**（有）
-- **Choosing measurement units**（形有）→ **Reading between scale marks**（有）
-- **Measurable Attributes of Objects**（形有）→ **Measuring mass and weight (age 4+)**（有）
-- **Comparing Lengths & Heights**（形有）→ **Measuring length and height (age 5+)**（有）
-
----
-
-## 分数 · 小数 · 百分数：59 条，教材讲了 97%，概念化 90%
-
-三态：**有** 53 / **形有** 4 / **无** 2。教材覆盖度 =（有+形有）/ 59 = 97%；概念化率 = 有 / 59 = 90%。
-
-### 形有 4 条
-
-- **Decomposing a shape into more equal shares**（6–8 岁）  3上 有平均分成几份，但没有「把 1/4 再分成 1/8」这种再分割的讲法
-- **Equivalent fractions on a number line**（7–10 岁）  同上；数轴上的等值分数没合起来讲
-- **Area with Fractions**（10–11 岁）  6上 分数乘法有长方形面积情境，但「分数边长的面积」没单列为概念
-- **Multiplication as scaling**（10–11 岁）  5上 有「乘数大于 1 / 小于 1，积与原数比」的规律（小数乘法），分数语境没单列
-
-### 无 2 条
-
-- **Four operations with positive and negative fractions & mixed numbers**（11–13 岁）正负数分数四则，初中内容；小学 6下 只到认识负数与数轴
-- **Decimals and fractions (age 11+)**（11–13 岁）11–13 岁段落在初中（有理数）
-
-### 前置断层
-
-两端都落在本域的硬前置边 80 条：真断层 0、半断层 1。
-
-- **Equivalent fractions on a number line**（形有）→ **Equivalent fractions (age 9+)**（有）
-
----
-
-## 数数与基数：18 条，教材讲了 83%，概念化 50%
-
-三态：**有** 9 / **形有** 6 / **无** 3。教材覆盖度 =（有+形有）/ 18 = 83%；概念化率 = 有 / 18 = 50%。
-
-6 岁前那 6 条单独记：有 3、形有 3、无 0。这批不因为「6 岁才入学」被排除。
-
-### 形有 6 条
-
-- **One More Each Time**（4–6 岁）  1上 p22「5 添上 1 是 6」有这道例题，但「每次多 1」没写成概念
-- **Subitising to 5**（4–6 岁）  1上 情境图（1 个太阳、2 只小鸟）直接给数量，隐含目测数群，但没有「不数、一眼看出」的教学
-- **Estimating quantities in visible collections**（4–6 岁）  教材 1下、2上 有「估一估有多少」的活动页，未单列为概念
-- **Comparing groups: more or fewer**（5–7 岁）  1上 p17「比多少」用一一对应比较，概念层未单列（1上 u1 开篇游戏里的「男生多 1 个」也不进图）
-- **Counting in 2s**（5–7 岁）  2上 乘法口诀（2、5、10 的乘法）里体现跳数，但没有「2 个 2 个数」的跳数概念
-- **Seeing parts within 10**（5–6 岁）  1上 有数的组成（6 可以分成 5 和 1），概念层未单列——这是 1上 概念层最明显的一个洞
-
-### 无 3 条
-
-- **Counting forwards and backwards**（6–8 岁）3 个 3 个数，人教版不教这种跳数；3 的乘法另走乘法口诀
-- **Skip Counting (4s, 8s, 50s, 100s)**（7–9 岁）4、8、50、100 的跳数，人教版不单教
-- **Counting in 6s**（8–9 岁）6、7、9 只在乘法口诀里出现；25、1000 的跳数人教版不教
-
-### 前置断层
-
-两端都落在本域的硬前置边 13 条：真断层 0、半断层 3。
-
-- **Counting in 2s**（形有）→ **Counting big collections in groups**（有）
-- **Counting in 2s**（形有）→ **Counting Within 1,000**（有）
-- **Counting in 2s**（形有）→ **Counting forwards and backwards (age 6+)**（有）
-
----
-
-## 几何：74 条，教材讲了 72%，概念化 66%
+## 几何（3–15 岁）：74 条，教材讲了 72%，概念化 66%
 
 三态：**有** 49 / **形有** 4 / **无** 21。教材覆盖度 =（有+形有）/ 74 = 72%；概念化率 = 有 / 74 = 66%。
 
@@ -183,7 +77,38 @@
 
 ---
 
-## 数学思维：50 条，教材讲了 96%，概念化 24%
+## 数数与基数（4–9 岁）：18 条，教材讲了 83%，概念化 50%
+
+三态：**有** 9 / **形有** 6 / **无** 3。教材覆盖度 =（有+形有）/ 18 = 83%；概念化率 = 有 / 18 = 50%。
+
+6 岁前那 6 条单独记：有 3、形有 3、无 0。这批不因为「6 岁才入学」被排除。
+
+### 形有 6 条
+
+- **One More Each Time**（4–6 岁）  1上 p22「5 添上 1 是 6」有这道例题，但「每次多 1」没写成概念
+- **Subitising to 5**（4–6 岁）  1上 情境图（1 个太阳、2 只小鸟）直接给数量，隐含目测数群，但没有「不数、一眼看出」的教学
+- **Estimating quantities in visible collections**（4–6 岁）  教材 1下、2上 有「估一估有多少」的活动页，未单列为概念
+- **Comparing groups: more or fewer**（5–7 岁）  1上 p17「比多少」用一一对应比较，概念层未单列（1上 u1 开篇游戏里的「男生多 1 个」也不进图）
+- **Counting in 2s**（5–7 岁）  2上 乘法口诀（2、5、10 的乘法）里体现跳数，但没有「2 个 2 个数」的跳数概念
+- **Seeing parts within 10**（5–6 岁）  1上 有数的组成（6 可以分成 5 和 1），概念层未单列——这是 1上 概念层最明显的一个洞
+
+### 无 3 条
+
+- **Counting forwards and backwards**（6–8 岁）3 个 3 个数，人教版不教这种跳数；3 的乘法另走乘法口诀
+- **Skip Counting (4s, 8s, 50s, 100s)**（7–9 岁）4、8、50、100 的跳数，人教版不单教
+- **Counting in 6s**（8–9 岁）6、7、9 只在乘法口诀里出现；25、1000 的跳数人教版不教
+
+### 前置断层
+
+两端都落在本域的硬前置边 13 条：真断层 0、半断层 3。
+
+- **Counting in 2s**（形有）→ **Counting big collections in groups**（有）
+- **Counting in 2s**（形有）→ **Counting Within 1,000**（有）
+- **Counting in 2s**（形有）→ **Counting forwards and backwards (age 6+)**（有）
+
+---
+
+## 数学思维（4–12 岁）：50 条，教材讲了 96%，概念化 24%
 
 三态：**有** 12 / **形有** 36 / **无** 2。教材覆盖度 =（有+形有）/ 50 = 96%；概念化率 = 有 / 50 = 24%。
 
@@ -244,7 +169,162 @@
 
 ---
 
-## 乘除：49 条，教材讲了 92%，概念化 82%
+## 测量（4–13 岁）：67 条，教材讲了 84%，概念化 61%
+
+三态：**有** 41 / **形有** 15 / **无** 11。教材覆盖度 =（有+形有）/ 67 = 84%；概念化率 = 有 / 67 = 61%。
+
+6 岁前那 6 条单独记：有 1、形有 2、无 3。这批不因为「6 岁才入学」被排除。
+
+### 形有 15 条
+
+- **Measurable Attributes of Objects**（4–7 岁）  「长度、质量、容量都是可测量的属性」这层元认识，教材不单列，靠单元标题隐含
+- **Comparing Lengths & Heights**（4–6 岁）  1上 p5 开篇游戏只出现「我最高」一句，未成教学点，不足以补录成概念；我方最早的长度概念是 2上 认识厘米
+- **Choosing measurement units**（6–8 岁）→ g3a「建立 1 克、1 千克、1 …」  只有质量「选合适单位」成了概念；长度与容量的选单位没单列
+- **Measuring length**（6–8 岁）→ g2a「认识长度单位厘米和米」  「三个物体比长短并排序」教材 1上 有，未成概念
+- **Comparing and ordering measurements**（6–7 岁）→ g2a「会用厘米、米判断和估计物体大…」  长度有估计，质量与容量的比较排序没有对应概念
+- **Comparing mass and capacity indirectly**（6–8 岁）→ g3a「会用已知质量的物品当标准去估…」  质量有「用已知质量物品估测」，容量的间接比较没有
+- **Calculating with measurements**（7–10 岁）→ g3a「会进行长度单位之间的换算」  换算成了概念；「带单位的加减计算」没单列
+- **Addition and subtraction word problems (lengths)**（7–9 岁）  长度情境的加减问题教材有，未作为测量概念单列（只在数的应用里）
+- **Comparing lengths by measuring**（7–8 岁）  「量完再求长多少」没单列；1下 求相差是纯数的情境
+- **Area and the distributive property**（8–10 岁）  分配律在 4下 运算律里有了，但「用拼摆讲面积分配」没连起来
+- **Estimating, comparing and calculating measures and money**（8–11 岁）→ g3a「建立 1 克、1 千克、1 …」、g3a「会用已知质量的物品当标准去估…」  估测与选单位有；「估算—比较—计算」合成一条的层没单列
+- **Finding start or finish times**（8–10 岁）→ g2b「会算一件事经过了多长时间（从…」  只有正向算经过时间；已知时长反推起止时刻未单列
+- **Measurement word problems with fractions and decimals**（9–10 岁）  分数小数解决问题教材有，但没挂到测量情境上
+- **Perimeter of Compound Shapes**（9–11 岁）  组合图形只做面积（5上），周长没做
+- **Solving problems with measurement conversions**（10–12 岁）→ g3a「会进行长度单位之间的换算」  换算会，但「多步换算+计算」的合成问题没单列
+
+### 无 11 条
+
+- **Ordering Events in Time**（4–6 岁）按时间顺序排事件，教材不单列；2下 时间单元只做认钟与时长。【学前默认经验】教材假定入学前已有
+- **Comparing Capacity**（4–7 岁）容量的直接比较，教材没有；容量到 5下 才以「容积」出现。【学前默认经验】倒水、装沙这类比较教材假定已有，所以 5下 直接从「容积」讲起
+- **Time comparison words**（4–6 岁）快慢、先后这类时间比较词，教材不单列。【学前默认经验】教材假定入学前已有
+- **Measuring & Plotting Lengths**（7–8 岁）教材没有测量点图（line plot），测量数据走条形统计图
+- **Roman-numeral clock faces**（7–8 岁）教材不教罗马数字钟面，不必补
+- **Halves and quarters (age 8+)**（8–9 岁）「测量数据精确到半单位/四分之一单位」，教材不做
+- **Length stays the same when moved or bent**（8–11 岁）长度守恒是发展心理学的点，教材不单列，不必补
+- **Liquid volume stays the same during pouring**（8–11 岁）容量守恒同上，教材不单列
+- **Measurement Line Plots**（9–10 岁）同 line plot，教材没有
+- **Metric & Imperial Conversion**（9–11 岁）英制单位（英寸、英尺、品脱）教材不教，不必补
+- **Volume with fraction lengths**（11–12 岁）分数边长的体积，教材没有
+
+### 前置断层
+
+两端都落在本域的硬前置边 60 条：真断层 4、半断层 4。
+
+- 缺 **Ordering Events in Time** → 却教了 **Days, Weeks, Months & Years**
+- 缺 **Time comparison words** → 却教了 **Comparing and ordering durations**
+- 缺 **Comparing Capacity** → 却教了 **Capacity and volume**
+- 缺 **Comparing Capacity** → 却教了 **Estimating capacity**
+- **Calculating with measurements**（形有）→ **Reading between scale marks**（有）
+- **Choosing measurement units**（形有）→ **Reading between scale marks**（有）
+- **Measurable Attributes of Objects**（形有）→ **Measuring mass and weight (age 4+)**（有）
+- **Comparing Lengths & Heights**（形有）→ **Measuring length and height (age 5+)**（有）
+
+---
+
+## 加减（4–13 岁）：43 条，教材讲了 93%，概念化 74%
+
+三态：**有** 32 / **形有** 8 / **无** 3。教材覆盖度 =（有+形有）/ 43 = 93%；概念化率 = 有 / 43 = 74%。
+
+6 岁前那 7 条单独记：有 6、形有 1、无 0。这批不因为「6 岁才入学」被排除。
+
+### 形有 8 条
+
+- **Representing Addition and Subtraction**（4–6 岁）  1上 每道例题都先给情境图再列式，1上 u3 还有「能看图讲一件带数量的事」，但「用实物、图、心象表示加减」这层没成概念
+- **Three-number word problems**（6–7 岁）  1下、2上 都有连加连减（三个数），概念层只抽到「用连减解决能装满几袋」（g1b-u4-g3），连加没成概念
+- **Adding Three Small Numbers**（6–8 岁）  同 Three-number word problems：1上 u6 有「凑十」连加（3+7+2），结合律分组没成概念
+- **Addition and subtraction strategies (age 7+)**（7–9 岁）  「说一说你是怎么算的」是人教版固定栏目，但「用位值和运算性质解释算法为什么对」没成概念。与数学思维域同一处洞
+- **Mental addition and subtraction of 3-digit numbers**（7–9 岁）  2下 u4 有「整百、整千数加减法」（与位值域 izien3ZX51 同一节），概念层没抽。三位数加一位/整十的心算散在练习里
+- **Adding numbers**（7–8 岁）  「四个两位数相加」属连加，概念层没抽（同 Three-number word problems）
+- **Checking Answers by Rounding**（9–11 岁）  估算检验散在 2下、3上 的「估一估」里，但「用近似数回代检验答案」没成概念
+- **Mental addition and subtraction (age 9+)**（9–10 岁）  大数心算（拆位、凑整）在人教版是练习层，没成概念
+
+### 无 3 条
+
+- **Numbers on a number line**（7–8 岁）人教版做加减不用数轴：用凑十、破十、竖式、计数器的算珠。数轴只用于认识数与负数
+- **Fluent addition and subtraction (age 9+)**（9–12 岁）五位以上整数的加减竖式人教版不设单元：整数加减笔算止于「万以内」（2下 u5，四位）。4上 之后不再编整数加减，直接进小数加减（4下 u6）
+- **Adding and Subtracting Integers**（11–13 岁）负数加减属初中（七年级有理数运算）。小学只到「认识负数、在数轴上表示、比较大小」
+
+### 前置断层
+
+两端都落在本域的硬前置边 56 条：真断层 1、半断层 1。
+
+- 缺 **Fluent addition and subtraction (age 9+)** → 却教了 **Adding and subtracting (age 9+)**
+- **Representing Addition and Subtraction**（形有）→ **Addition and subtraction word problems**（有）
+
+---
+
+## 代数（4–14 岁）：31 条，教材讲了 45%，概念化 23%
+
+三态：**有** 7 / **形有** 7 / **无** 17。教材覆盖度 =（有+形有）/ 31 = 45%；概念化率 = 有 / 31 = 23%。
+
+只看小学段（年龄上界 ≤13）的 20 条：有 7 / 形有 4 / 无 9，覆盖 **55%**、概念化 **35%**；另外 11 条落在 14–15 岁（初中），本就不在小学教材范围。
+
+6 岁前那 1 条单独记：有 0、形有 0、无 1。这批不因为「6 岁才入学」被排除。
+
+### 形有 7 条
+
+- **Describing growing number patterns**（6–9 岁）  6下 p81「用小棒摆六边形：6、6+5、6+5+5……」就是在描述等差递增并说规则，但概念层没有「等差模式」这条（g5a-u5-g3 只写「能从图形排列里找出规律」）
+- **Coordinates in All Four Quadrants**（10–13 岁）  5上「确定位置」用数对（第一象限）表示座位，6上 u1 用方向和距离；四象限（含负坐标）是初中
+- **Nth-Term Rules**（11–14 岁）  6下 p81 第 4 题「摆 n 个六边形需要几根小棒」就是第 n 项表达（6+5(n−1)），但教材不给「公差、零项、第 n 项」这套工具，概念层也没有
+- **Generating Sequences**（11–14 岁）  同上一处：6下 p81 有「按这个规律摆 150 个需要几根」，但「项到项的规则 vs 位置到项的规则」不教
+- **Solving Linear Equations**（11–14 岁）  2024 版取消 5上「简易方程」单元（5上 全册无「方程」二字），定义与解法只在 6下 总复习 p80-81 以复习栏目出现（已补录 c:sup-math-g6b-u7-s1）。按「复习页不抵新授单元」的既有口径保持形有
+- **Collecting Like Terms**（11–13 岁）  6下 p81「x + 2/5x = 42」需要先合并，但「合并同类项」不教术语、不成方法
+- **Expressions & Equations Vocabulary**（11–13 岁）  6下 p80 明问「方程与等式有什么区别和联系」「你能举例说明等式的性质吗」——但这是整理和复习栏目，不是新授单元（与扇形统计图、方程降格同一口径）。已按复习栏目补录 c:sup-math-g6b-u7-s1，state 保持形有
+
+### 无 17 条
+
+- **Finding the repeating unit**（4–7 岁）识别重复单元（ABAB 里的 AB）。2024 版 1–2 年级没有「找规律」单元（旧版 1下 有，已删），全册也没有重复模式的专门教学
+- **Following number algorithms**（8–11 岁）流程图式的算法（含判断分支）人教版不教。5下 u10「找次品」有策略，但不是流程图
+- **Number Pattern Relationships**（10–12 岁）两个模式对应项、组成有序数对画图，小学不教
+- **Equations with Two Unknowns**（10–11 岁）两个未知数的方程（a+b=10 找数对）人教版小学不涉及
+- **Systematic Listing**（10–12 岁）系统列举组合（搭配问题）旧版在 3上 数学广角，2024 版删除数学广角后不编
+- **Designing number algorithms**（10–12 岁）设计含分支与循环的算法，人教版不教
+- **Numbers on a number line**（11–14 岁）不等式与数轴上的解集属初中
+- **Expanding Single Brackets**（11–13 岁）代数去括号（3(2x+5)=6x+15）小学不教。分配律只用于数值计算
+- **Modelling with Expressions, Tables & Graphs**（11–13 岁）在文字、式子、表格、图象之间来回转，小学不教（6上 有正比例图象，但那是比例，不是代数建模）
+- **Linear Function Graphs**（12–14 岁）一次函数 y=mx+c 与图象，初中内容
+- **Plotting Linear Graphs**（12–14 岁）列表描点画一次函数图象，初中内容
+- **Simple formulae**（12–14 岁）公式变形换主元（由 V=Sh 求 h 以外的主元），小学不教
+- **Factorising Expressions**（12–13 岁）提公因式分解，初中内容
+- **Real-Life & Distance-Time Graphs**（13–14 岁）路程—时间图、变化率图，初中内容。5下 折线统计图只做「看趋势」
+- **Quadratic Graphs**（13–14 岁）二次函数图象，初中高段
+- **Simultaneous Equations**（13–14 岁）二元一次方程组，初中内容
+- **Expanding Double Brackets**（13–14 岁）两个二项式相乘，初中内容
+
+### 前置断层
+
+两端都落在本域的硬前置边 27 条：真断层 0、半断层 1。
+
+- **Describing growing number patterns**（形有）→ **Linear number sequences**（有）
+
+---
+
+## 分数 · 小数 · 百分数（5–13 岁）：59 条，教材讲了 97%，概念化 90%
+
+三态：**有** 53 / **形有** 4 / **无** 2。教材覆盖度 =（有+形有）/ 59 = 97%；概念化率 = 有 / 59 = 90%。
+
+### 形有 4 条
+
+- **Decomposing a shape into more equal shares**（6–8 岁）  3上 有平均分成几份，但没有「把 1/4 再分成 1/8」这种再分割的讲法
+- **Equivalent fractions on a number line**（7–10 岁）  同上；数轴上的等值分数没合起来讲
+- **Area with Fractions**（10–11 岁）  6上 分数乘法有长方形面积情境，但「分数边长的面积」没单列为概念
+- **Multiplication as scaling**（10–11 岁）  5上 有「乘数大于 1 / 小于 1，积与原数比」的规律（小数乘法），分数语境没单列
+
+### 无 2 条
+
+- **Four operations with positive and negative fractions & mixed numbers**（11–13 岁）正负数分数四则，初中内容；小学 6下 只到认识负数与数轴
+- **Decimals and fractions (age 11+)**（11–13 岁）11–13 岁段落在初中（有理数）
+
+### 前置断层
+
+两端都落在本域的硬前置边 80 条：真断层 0、半断层 1。
+
+- **Equivalent fractions on a number line**（形有）→ **Equivalent fractions (age 9+)**（有）
+
+---
+
+## 乘除（5–13 岁）：49 条，教材讲了 92%，概念化 82%
 
 三态：**有** 40 / **形有** 5 / **无** 4。教材覆盖度 =（有+形有）/ 49 = 92%；概念化率 = 有 / 49 = 82%。
 
@@ -277,7 +357,7 @@
 
 ---
 
-## 数的表示与位值：47 条，教材讲了 85%，概念化 74%
+## 数的表示与位值（5–14 岁）：47 条，教材讲了 85%，概念化 74%
 
 三态：**有** 35 / **形有** 5 / **无** 7。教材覆盖度 =（有+形有）/ 47 = 85%；概念化率 = 有 / 47 = 74%。
 
@@ -309,7 +389,7 @@
 
 ---
 
-## 数据与统计：44 条，教材讲了 48%，概念化 27%
+## 数据与统计（5–14 岁）：44 条，教材讲了 48%，概念化 27%
 
 三态：**有** 12 / **形有** 9 / **无** 23。教材覆盖度 =（有+形有）/ 44 = 48%；概念化率 = 有 / 44 = 27%。
 
@@ -366,85 +446,38 @@
 
 ---
 
-## 加减：43 条，教材讲了 93%，概念化 74%
+## 概率（6–14 岁）：14 条，教材讲了 36%，概念化 14%
 
-三态：**有** 32 / **形有** 8 / **无** 3。教材覆盖度 =（有+形有）/ 43 = 93%；概念化率 = 有 / 43 = 74%。
+三态：**有** 2 / **形有** 3 / **无** 9。教材覆盖度 =（有+形有）/ 14 = 36%；概念化率 = 有 / 14 = 14%。
 
-6 岁前那 7 条单独记：有 6、形有 1、无 0。这批不因为「6 岁才入学」被排除。
+只看小学段（年龄上界 ≤13）的 12 条：有 2 / 形有 3 / 无 7，覆盖 **42%**、概念化 **17%**；另外 2 条落在 14–15 岁（初中），本就不在小学教材范围。
 
-### 形有 8 条
+### 形有 3 条
 
-- **Representing Addition and Subtraction**（4–6 岁）  1上 每道例题都先给情境图再列式，1上 u3 还有「能看图讲一件带数量的事」，但「用实物、图、心象表示加减」这层没成概念
-- **Three-number word problems**（6–7 岁）  1下、2上 都有连加连减（三个数），概念层只抽到「用连减解决能装满几袋」（g1b-u4-g3），连加没成概念
-- **Adding Three Small Numbers**（6–8 岁）  同 Three-number word problems：1上 u6 有「凑十」连加（3+7+2），结合律分组没成概念
-- **Addition and subtraction strategies (age 7+)**（7–9 岁）  「说一说你是怎么算的」是人教版固定栏目，但「用位值和运算性质解释算法为什么对」没成概念。与数学思维域同一处洞
-- **Mental addition and subtraction of 3-digit numbers**（7–9 岁）  2下 u4 有「整百、整千数加减法」（与位值域 izien3ZX51 同一节），概念层没抽。三位数加一位/整十的心算散在练习里
-- **Adding numbers**（7–8 岁）  「四个两位数相加」属连加，概念层没抽（同 Three-number word problems）
-- **Checking Answers by Rounding**（9–11 岁）  估算检验散在 2下、3上 的「估一估」里，但「用近似数回代检验答案」没成概念
-- **Mental addition and subtraction (age 9+)**（9–10 岁）  大数心算（拆位、凑整）在人教版是练习层，没成概念
+- **Simple Chance Experiments**（8–10 岁）  5上 p100-102 有三次成形实验：全班每人掷一次硬币并统计、盒中摸棋子每次放回摇匀重复 20 次、8 个小组汇总（红 123 次 / 黄 37 次）并「打开盒子验证判断」。教材有形，概念层只有「知道可能性有大小」「会用数量多少判断」，做实验、记录、汇总这三步一条没抽
+- **Equally Likely Outcomes**（8–11 岁）  5上 p98-99 出现「通过掷硬币确定谁开球比较公平」——「公平」就是等可能，但「等可能」这个词和判断方法（每个结果机会一样 / 转盘扇面一样大）没有成概念。p103 反倒全是不等可能的转盘与卡片
+- **Experimental probability**（10–13 岁）  5上 p102「摸出红球的次数比黄球多得多，我推测盒子里红球多」——这是相对频率当概率估计的雏形，且 p102 还追问「小亮认为黄多是因为摸到黄多，他的判断正确吗」。教材有形，概念层没有「频率」「用频率估计概率」这条
 
-### 无 3 条
+### 无 9 条
 
-- **Numbers on a number line**（7–8 岁）人教版做加减不用数轴：用凑十、破十、竖式、计数器的算珠。数轴只用于认识数与负数
-- **Fluent addition and subtraction (age 9+)**（9–12 岁）五位以上整数的加减竖式人教版不设单元：整数加减笔算止于「万以内」（2下 u5，四位）。4上 之后不再编整数加减，直接进小数加减（4下 u6）
-- **Adding and Subtracting Integers**（11–13 岁）负数加减属初中（七年级有理数运算）。小学只到「认识负数、在数轴上表示、比较大小」
-
-### 前置断层
-
-两端都落在本域的硬前置边 56 条：真断层 1、半断层 1。
-
-- 缺 **Fluent addition and subtraction (age 9+)** → 却教了 **Adding and subtracting (age 9+)**
-- **Representing Addition and Subtraction**（形有）→ **Addition and subtraction word problems**（有）
-
----
-
-## 代数：31 条，教材讲了 45%，概念化 23%
-
-三态：**有** 7 / **形有** 7 / **无** 17。教材覆盖度 =（有+形有）/ 31 = 45%；概念化率 = 有 / 31 = 23%。
-
-只看小学段（年龄上界 ≤13）的 20 条：有 7 / 形有 4 / 无 9，覆盖 **55%**、概念化 **35%**；另外 11 条落在 14–15 岁（初中），本就不在小学教材范围。
-
-6 岁前那 1 条单独记：有 0、形有 0、无 1。这批不因为「6 岁才入学」被排除。
-
-### 形有 7 条
-
-- **Describing growing number patterns**（6–9 岁）  6下 p81「用小棒摆六边形：6、6+5、6+5+5……」就是在描述等差递增并说规则，但概念层没有「等差模式」这条（g5a-u5-g3 只写「能从图形排列里找出规律」）
-- **Coordinates in All Four Quadrants**（10–13 岁）  5上「确定位置」用数对（第一象限）表示座位，6上 u1 用方向和距离；四象限（含负坐标）是初中
-- **Nth-Term Rules**（11–14 岁）  6下 p81 第 4 题「摆 n 个六边形需要几根小棒」就是第 n 项表达（6+5(n−1)），但教材不给「公差、零项、第 n 项」这套工具，概念层也没有
-- **Generating Sequences**（11–14 岁）  同上一处：6下 p81 有「按这个规律摆 150 个需要几根」，但「项到项的规则 vs 位置到项的规则」不教
-- **Solving Linear Equations**（11–14 岁）  2024 版取消 5上「简易方程」单元（5上 全册无「方程」二字），定义与解法只在 6下 总复习 p80-81 以复习栏目出现（已补录 c:sup-math-g6b-u7-s1）。按「复习页不抵新授单元」的既有口径保持形有
-- **Collecting Like Terms**（11–13 岁）  6下 p81「x + 2/5x = 42」需要先合并，但「合并同类项」不教术语、不成方法
-- **Expressions & Equations Vocabulary**（11–13 岁）  6下 p80 明问「方程与等式有什么区别和联系」「你能举例说明等式的性质吗」——但这是整理和复习栏目，不是新授单元（与扇形统计图、方程降格同一口径）。已按复习栏目补录 c:sup-math-g6b-u7-s1，state 保持形有
-
-### 无 17 条
-
-- **Finding the repeating unit**（4–7 岁）识别重复单元（ABAB 里的 AB）。2024 版 1–2 年级没有「找规律」单元（旧版 1下 有，已删），全册也没有重复模式的专门教学
-- **Following number algorithms**（8–11 岁）流程图式的算法（含判断分支）人教版不教。5下 u10「找次品」有策略，但不是流程图
-- **Number Pattern Relationships**（10–12 岁）两个模式对应项、组成有序数对画图，小学不教
-- **Equations with Two Unknowns**（10–11 岁）两个未知数的方程（a+b=10 找数对）人教版小学不涉及
-- **Systematic Listing**（10–12 岁）系统列举组合（搭配问题）旧版在 3上 数学广角，2024 版删除数学广角后不编
-- **Designing number algorithms**（10–12 岁）设计含分支与循环的算法，人教版不教
-- **Numbers on a number line**（11–14 岁）不等式与数轴上的解集属初中
-- **Expanding Single Brackets**（11–13 岁）代数去括号（3(2x+5)=6x+15）小学不教。分配律只用于数值计算
-- **Modelling with Expressions, Tables & Graphs**（11–13 岁）在文字、式子、表格、图象之间来回转，小学不教（6上 有正比例图象，但那是比例，不是代数建模）
-- **Linear Function Graphs**（12–14 岁）一次函数 y=mx+c 与图象，初中内容
-- **Plotting Linear Graphs**（12–14 岁）列表描点画一次函数图象，初中内容
-- **Simple formulae**（12–14 岁）公式变形换主元（由 V=Sh 求 h 以外的主元），小学不教
-- **Factorising Expressions**（12–13 岁）提公因式分解，初中内容
-- **Real-Life & Distance-Time Graphs**（13–14 岁）路程—时间图、变化率图，初中内容。5下 折线统计图只做「看趋势」
-- **Quadratic Graphs**（13–14 岁）二次函数图象，初中高段
-- **Simultaneous Equations**（13–14 岁）二元一次方程组，初中内容
-- **Expanding Double Brackets**（13–14 岁）两个二项式相乘，初中内容
+- **Probability as a Fraction**（9–11 岁）5上 整个可能性单元没有出现一个分数表示概率。人教版把「用分数表示概率」放到初中（九年级概率初步）
+- **Independent and dependent events**（9–13 岁）教材有「每次摸出后放回去摇匀」这个操作（保证前后独立），但从不讲独立与相依，也不做「有放回 / 无放回」的对比
+- **Complementary events**（10–13 岁）互斥事件概率和为 1、P(非A)=1−P(A)，小学不教
+- **Calculating Simple Probability**（10–13 岁）P = 有利结果数 ÷ 全部结果数，小学不教（连分数表示概率都不出现）
+- **The 0-to-1 Probability Scale**（10–12 岁）概率的 0 到 1 刻度、把事件放到刻度上，小学不教。5上 只用语言三档，不量化
+- **Simulating chance events**（12–13 岁）设计模拟（随机数表、软件随机数）估计复合事件概率，小学不教
+- **Tree diagrams**（12–14 岁）树图、样本空间枚举、理论概率计算，初中内容
+- **Sets & Venn Diagrams**（12–14 岁）集合、交集并集、韦恩图，小学不教
+- **Probability models**（12–13 岁）建立概率模型（全部结果的概率列表，和为 1），初中内容
 
 ### 前置断层
 
-两端都落在本域的硬前置边 27 条：真断层 0、半断层 1。
+两端都落在本域的硬前置边 20 条：真断层 0、半断层 0。
 
-- **Describing growing number patterns**（形有）→ **Linear number sequences**（有）
 
 ---
 
-## 比与比例：18 条，教材讲了 89%，概念化 61%
+## 比与比例（9–14 岁）：18 条，教材讲了 89%，概念化 61%
 
 三态：**有** 11 / **形有** 5 / **无** 2。教材覆盖度 =（有+形有）/ 18 = 89%；概念化率 = 有 / 18 = 61%。
 
@@ -480,35 +513,4 @@
 - **Ratio Tables and Double Number Lines**（形有）→ **Proportion**（有）
 - **Ratio Notation**（形有）→ **Scale drawings and maps**（有）
 - **Ratio Notation**（形有）→ **Proportion**（有）
-
----
-
-## 概率：14 条，教材讲了 36%，概念化 14%
-
-三态：**有** 2 / **形有** 3 / **无** 9。教材覆盖度 =（有+形有）/ 14 = 36%；概念化率 = 有 / 14 = 14%。
-
-只看小学段（年龄上界 ≤13）的 12 条：有 2 / 形有 3 / 无 7，覆盖 **42%**、概念化 **17%**；另外 2 条落在 14–15 岁（初中），本就不在小学教材范围。
-
-### 形有 3 条
-
-- **Simple Chance Experiments**（8–10 岁）  5上 p100-102 有三次成形实验：全班每人掷一次硬币并统计、盒中摸棋子每次放回摇匀重复 20 次、8 个小组汇总（红 123 次 / 黄 37 次）并「打开盒子验证判断」。教材有形，概念层只有「知道可能性有大小」「会用数量多少判断」，做实验、记录、汇总这三步一条没抽
-- **Equally Likely Outcomes**（8–11 岁）  5上 p98-99 出现「通过掷硬币确定谁开球比较公平」——「公平」就是等可能，但「等可能」这个词和判断方法（每个结果机会一样 / 转盘扇面一样大）没有成概念。p103 反倒全是不等可能的转盘与卡片
-- **Experimental probability**（10–13 岁）  5上 p102「摸出红球的次数比黄球多得多，我推测盒子里红球多」——这是相对频率当概率估计的雏形，且 p102 还追问「小亮认为黄多是因为摸到黄多，他的判断正确吗」。教材有形，概念层没有「频率」「用频率估计概率」这条
-
-### 无 9 条
-
-- **Probability as a Fraction**（9–11 岁）5上 整个可能性单元没有出现一个分数表示概率。人教版把「用分数表示概率」放到初中（九年级概率初步）
-- **Independent and dependent events**（9–13 岁）教材有「每次摸出后放回去摇匀」这个操作（保证前后独立），但从不讲独立与相依，也不做「有放回 / 无放回」的对比
-- **Complementary events**（10–13 岁）互斥事件概率和为 1、P(非A)=1−P(A)，小学不教
-- **Calculating Simple Probability**（10–13 岁）P = 有利结果数 ÷ 全部结果数，小学不教（连分数表示概率都不出现）
-- **The 0-to-1 Probability Scale**（10–12 岁）概率的 0 到 1 刻度、把事件放到刻度上，小学不教。5上 只用语言三档，不量化
-- **Simulating chance events**（12–13 岁）设计模拟（随机数表、软件随机数）估计复合事件概率，小学不教
-- **Tree diagrams**（12–14 岁）树图、样本空间枚举、理论概率计算，初中内容
-- **Sets & Venn Diagrams**（12–14 岁）集合、交集并集、韦恩图，小学不教
-- **Probability models**（12–13 岁）建立概率模型（全部结果的概率列表，和为 1），初中内容
-
-### 前置断层
-
-两端都落在本域的硬前置边 20 条：真断层 0、半断层 0。
-
 

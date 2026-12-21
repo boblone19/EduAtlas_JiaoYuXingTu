@@ -98,9 +98,16 @@ for dm in cov["domains"]:
                 "n": n, "cnt": cnt, "cover": cover, "concept": concept,
                 "hard": hard_in, "breaks": breaks, "halfs": halfs, "pre": pre, "nm": nm,
                 "pn": len(pri), "pcnt": pcnt, "pcover": pcover, "pconcept": pconcept,
+                "alo": min(x["age"][0] for x in items),      # 本域最早出现几岁
+                "ahi": max(x["age"][1] for x in items),      # 本域最深到几岁
                 "used": len({o for x in items for o in x["ours"]})})
 if bad:
     raise SystemExit("判定表有问题：\n  " + "\n  ".join(bad))
+
+# 顺序按「这个域从几岁开始」排，起始年龄小的在前——跟教材从内圈往外读、跟孩子真实进度一致。
+# 同龄先看跨度（收得早的在前），再按条数多的在前，最后中文名兜底。
+# 之前是照 marble_coverage.json 里域的先后画（那是判定时随手排的），读起来没有任何线索。
+res.sort(key=lambda r: (r["alo"], r["ahi"], -r["n"], r["cn"]))
 
 judged = {r["domain"] for r in res}
 todo = [(d, all_n.get(d, 0)) for d in DOMAIN_CN if d not in judged]
@@ -117,12 +124,15 @@ A("> 基准面：Marble `data/topics.json` 里 Mathematics 某 domain 的**全�
 A("")
 A("## 总览")
 A("")
-A("| 域 | 基准条数 | 其中小学段 | 有 | 形有 | 无 | 全量覆盖 | 全量概念化 | 小学段覆盖 |")
-A("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+A("域按**起始年龄**排（小的在前），同龄按跨度、再按条数。这个顺序不是 Marble 给的，是这里定的："
+  "它读起来等于「孩子几岁会撞上这一块」。")
+A("")
+A("| 域 | 年龄 | 基准条数 | 其中小学段 | 有 | 形有 | 无 | 全量覆盖 | 全量概念化 | 小学段覆盖 |")
+A("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|")
 for r in res:
-    A("| %s | %d | %d | %d | %d | %d | %.0f%% | %.0f%% | %.0f%% |"
-      % (r["cn"], r["n"], r["pn"], r["cnt"]["has"], r["cnt"]["form"], r["cnt"]["none"],
-         r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
+    A("| %s | %d–%d 岁 | %d | %d | %d | %d | %d | %.0f%% | %.0f%% | %.0f%% |"
+      % (r["cn"], r["alo"], r["ahi"], r["n"], r["pn"], r["cnt"]["has"], r["cnt"]["form"],
+         r["cnt"]["none"], r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100))
 A("")
 A("「小学段」＝年龄上界 ≤13 的条目。第一层用的是这个子集，所以两层的数字要分开看："
   "Marble 有些域深到 15 岁（几何），全量口径会把初中条目算成我们的缺口。")
@@ -138,7 +148,8 @@ for r in res:
     n, cnt = r["n"], r["cnt"]
     A("---")
     A("")
-    A("## %s：%d 条，教材讲了 %.0f%%，概念化 %.0f%%" % (r["cn"], n, r["cover"] * 100, r["concept"] * 100))
+    A("## %s（%d–%d 岁）：%d 条，教材讲了 %.0f%%，概念化 %.0f%%"
+      % (r["cn"], r["alo"], r["ahi"], n, r["cover"] * 100, r["concept"] * 100))
     A("")
     A("三态：**有** %d / **形有** %d / **无** %d。"
       "教材覆盖度 =（有+形有）/ %d = %.0f%%；概念化率 = 有 / %d = %.0f%%。"
@@ -224,8 +235,8 @@ def section(r, first):
                       esc(next((x["name"] for x in r["items"] if x["id"] == e["topicId"]), e["topicId"])))
                    for e in sorted(r["halfs"], key=lambda e: e["prerequisiteId"])) or "<li>（无）</li>"
     h = ['<section id="d-%s" class="dom"%s>' % (r["domain"].replace(" ", "-").replace("&", ""), "" if first else " hidden")]
-    h.append('<h2>%s<span class="n">%d 条 · 教材覆盖 %.0f%% · 概念化 %.0f%%</span></h2>'
-             % (r["cn"], r["n"], r["cover"] * 100, r["concept"] * 100))
+    h.append('<h2>%s<span class="n">%d–%d 岁 · %d 条 · 教材覆盖 %.0f%% · 概念化 %.0f%%</span></h2>'
+             % (r["cn"], r["alo"], r["ahi"], r["n"], r["cover"] * 100, r["concept"] * 100))
     h.append('<div class="bar">%s</div>' % barhtml(r))
     h.append('<div class="scale"><span>0</span><span>有 %d · 形有 %d · 无 %d</span><span>%d</span></div>'
              % (r["cnt"]["has"], r["cnt"]["form"], r["cnt"]["none"], r["n"]))
@@ -250,13 +261,14 @@ def section(r, first):
     return "\n".join(h)
 
 
-tabs = "".join('<button class="tab%s" data-t="d-%s">%s<span>%d</span></button>'
-               % (" on" if i == 0 else "", r["domain"].replace(" ", "-").replace("&", ""), r["cn"], r["n"])
+tabs = "".join('<button class="tab%s" data-t="d-%s">%s<i>%d–%d 岁</i><span>%d</span></button>'
+               % (" on" if i == 0 else "", r["domain"].replace(" ", "-").replace("&", ""),
+                  r["cn"], r["alo"], r["ahi"], r["n"])
                for i, r in enumerate(res))
 secs = "\n".join(section(r, i == 0) for i, r in enumerate(res))
-over = "".join('<tr><td>%s</td><td class="ct">%d</td><td class="ct">%d</td><td>%s</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td></tr>'
-               % (r["cn"], r["n"], r["pn"], "已判", r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100) for r in res)
-over += "".join('<tr class="todo"><td>%s</td><td class="ct">%d</td><td class="ct">—</td><td>待判</td><td class="ct">—</td><td class="ct">—</td><td class="ct">—</td></tr>'
+over = "".join('<tr><td>%s</td><td class="ct">%d–%d 岁</td><td class="ct">%d</td><td class="ct">%d</td><td>%s</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td></tr>'
+               % (r["cn"], r["alo"], r["ahi"], r["n"], r["pn"], "已判", r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100) for r in res)
+over += "".join('<tr class="todo"><td>%s</td><td class="ct">—</td><td class="ct">%d</td><td class="ct">—</td><td>待判</td><td class="ct">—</td><td class="ct">—</td><td class="ct">—</td></tr>'
                 % (DOMAIN_CN[d], n) for d, n in todo)
 
 r0 = res[0]
@@ -315,6 +327,8 @@ __TOKENS__
   .tab{appearance:none;border:none;background:none;cursor:pointer;padding:9px 13px;font:inherit;
        font-size:13.5px;color:#7a7364;border-bottom:2px solid transparent;margin-bottom:-1px}
   .tab span{margin-left:7px;font-size:11.5px;color:#a39b8c;font-variant-numeric:tabular-nums}
+  .tab i{margin-left:7px;font-style:normal;font-size:11px;color:#a39b8c;font-variant-numeric:tabular-nums}
+  .tab.on i{color:#5b8fc9}
   .tab.on{color:#1e63b0;border-bottom-color:#1e63b0;font-weight:600}
   .dom{padding-top:6px}
   .breaks{margin:0 0 10px;padding-left:18px;font-size:12.8px;line-height:1.9;color:#5f5a51}
@@ -339,8 +353,10 @@ __TOKENS__
   <b>这是我们自己的洞，不是教材的</b>；<b>无</b>＝教材不编或不教。</p>
 
   <h2>12 个领域走到哪<span class="n">已判 __JD__ 个 · 待判 __TD__ 个</span></h2>
-  <table><thead><tr><th>领域</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
+  <table><thead><tr><th>领域</th><th class="ct">年龄</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
   <tbody>__OVER__</tbody></table>
+  <p class="sub">领域按<b>起始年龄</b>排（小的在前，同龄按跨度、再按条数）——这个顺序是本页定的，
+  读起来等于「孩子几岁会撞上这一块」，不是 Marble 的域清单顺序。</p>
   <p class="sub">「小学段」＝年龄上界 ≤13 的条目，第一层用的是这个子集。有些域深到 15 岁，
   全量口径会把初中条目也算成我们的缺口，所以两个数要分开读。</p>
 
