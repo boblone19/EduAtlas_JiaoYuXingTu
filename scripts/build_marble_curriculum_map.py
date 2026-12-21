@@ -25,6 +25,7 @@ ROOT = os.path.dirname(HERE)
 IN_KB = os.path.join(ROOT, "data", "derived", "curriculum_std.json")
 IN_COV = os.path.join(ROOT, "data", "derived", "marble_coverage.json")
 IN_CON = os.path.join(ROOT, "data", "derived", "concepts.json")
+IN_SUP = os.path.join(ROOT, "data", "derived", "concepts_supplement.json")
 OUT_JSON = os.path.join(ROOT, "data", "derived", "marble_curriculum_map.json")
 OUT_MD = os.path.join(ROOT, "docs", "marble-curriculum-map.md")
 OUT_HTML = os.path.join(ROOT, "output", "web", "marble-curriculum.html")
@@ -124,7 +125,19 @@ def hits(text):
 def main():
     kb = json.load(open(IN_KB, encoding="utf-8"))["items"]
     cov = json.load(open(IN_COV, encoding="utf-8"))
-    con = [c for c in json.load(open(IN_CON, encoding="utf-8"))["concepts"] if c.get("subject") == "math"]
+    # 桥的这一端必须同时读主表和补录层：补录层（concepts_supplement.json）也是教材原话，
+    # 而且 `marble_coverage.json` 的 ours 里就引用了 c:sup-* 的 id。只读主表会让这些引用悬空，
+    # 也会把「教材六下复习带到过的等式性质」误判成教材没编。
+    con = []
+    _seen = set()
+    for path in (IN_CON, IN_SUP):
+        if not os.path.exists(path):
+            continue
+        for c in json.load(open(path, encoding="utf-8"))["concepts"]:
+            if c.get("subject") != "math" or c["id"] in _seen:
+                continue
+            _seen.add(c["id"])
+            con.append(c)
 
     mitems, c2m = {}, defaultdict(set)
     for d in cov["domains"]:
@@ -262,6 +275,11 @@ def main():
         age = "%s–%s 岁" % tuple(r["age"]) if r["age"] else "—"
         L.append("- **%s**（%s，%s，state=%s）" % (r["name"], r["domain"], age, r["state"]))
         L.append("  - 课标：%s" % "；".join(r["kb"]))
+    if any(x["quad"] == "need" for x in mrows):
+        L += ["",
+              "`need` 只说明「课标要、教材层没落实」，**不等于教材没编**。三条测量类 need 的逐条拆解"
+              "（补什么动作、插在哪册哪单元、达标标准、不补的边界）见 "
+              "`docs/need-measurement-patches.md`。"]
     L.append("")
 
     L += ["## 课标条目逐条对位", "",
@@ -286,19 +304,18 @@ def main():
     # 不用 id（id 会因抽条数变化而后移）。
     MANUAL = [
         (19, "探索用数或符号表达简单情境中的变化规律",
-         "**不补内容，是挂错位置**：Marble `Patterns & Sequences` 是 3–7 岁的 AB 型排列规律，"
-         "中国这层在学前（《3—6 岁指南》科学·数学认知 目标1，`pre6_guide.json` 有出处）；"
-         "二年级下有余数除法的「按规律排列」、五上「能从图形排列里找出规律」都是它的延伸。"
-         "所以小学段不缺内容，要做的是把 g5a 那条挂到数学思维域 `Extending Patterns`，"
-         "而不是挂 `Patterns & Sequences`（年龄对不上）。"),
+         "**不补内容，是 Marble 的结构缺口**：Marble 把「排列规律」切在学前段——"
+         "`Patterns & Sequences`（3–7 岁）、`Finding the repeating unit`（4–7 岁，state=none）；"
+         "我方二年级下「用有余数的除法解决装盒、按规律排列」是同一血脉，但年龄落在 7–8。"
+         "把这条挂过去会把一条学前条目抬成 need，所以不挂；结论是教材已编、Marble 段位错位、我方不补。"),
         (21, "会运用数描述生活情境中事物的特征",
          "**素养表述，不是内容点**：这句在描述「数感、推理意识」的养成，没有可教的具体内容。"
          "不计缺口。"),
         (24, "根据具体情境理解等式的基本性质",
-         "**不是缺口，是我方概念层漏条**：教材里「等式的性质」只在六下「整理和复习」被带到"
-         "（`concepts_supplement.json` 里有这一句），正课单元（五上「用字母表示数和数量关系」一带）"
-         "没抽成概念条；Marble 侧最接近的是加减域 `What the equals sign means`（已挂 ours）。"
-         "该补的是我方概念条，不是课程内容。"),
+         "**kb_only，不是教材没编**：教材六下「整理和复习」明确复习「等式的性质」"
+         "（`concepts_supplement.json` c:sup-math-g6b-u7-s1，p80），正课单元（五上「用字母表示数和数量关系」）"
+         "没抽成概念条。Marble 侧最接近的是加减域 `What the equals sign means`（已挂一年级概念），"
+         "代数域没有独立条目。结论：补我方五上的概念条即可，不补课程内容。"),
     ]
     L += ["## 人工判读（已逐条核过）", ""]
     hitm = set()
