@@ -77,7 +77,8 @@ DOMCN = {
 TYPES = ["CONCEPTUAL", "PROCEDURAL", "REPRESENTATIONAL", "META", "LANGUAGE"]
 
 
-def main():
+def build_payload():
+    """组装 payload 并返回（不落盘）——build_pair.py 直接 import 它拿数据。"""
     topics = json.load(io.open(TOPICS, encoding="utf-8"))["topics"]
     deps = json.load(io.open(DEPS, encoding="utf-8"))["dependencies"]
     byid = {t["id"]: t for t in topics}
@@ -169,11 +170,19 @@ def main():
         "tcount": tcount,
     }
 
+    return payload
+
+
+def main():
+    payload = build_payload()
+    cells, pts, edges, xedges = payload["cells"], payload["pts"], payload["edges"], payload["xedges"]
+    subj_out, tcount = payload["subj"], payload["tcount"]
+
     tpl = io.open(TPL, encoding="utf-8").read()
     html = tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
     io.open(OUT, "w", encoding="utf-8").write(html)
 
-    print("点亮 %d 点 / %d 星团 | 引力边 %d | 跨科星桥 %d"
+    print("点亮 %d 点 / %d 星团 | 引力边 %d | 跨科索 %d"
           % (len(pts), len(cells), len(edges), len(xedges)))
     for i, s in enumerate(subj_out):
         print("  %-4s %d 点  %d 星团  类型 %s"

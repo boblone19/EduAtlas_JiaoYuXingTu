@@ -9,17 +9,18 @@
      点一颗星只画它直接的上下游（实线=解锁 / 虚线=先会）；Marble 侧另有跨科目星桥虚线与星卡。
      跳页不再是唯一出路——"进入明细 →"只作为出口留在顶栏与面包屑。
 
-数据源（只读）：
-  output/web/map3d.html        人教版 payload（551 点 / 224 单元 / 12 册 / 628 先修边）
-  output/web/map3d-marble.html Marble payload（841 点 / 153 星团 / 年龄 3–13 / 内部边 + 跨科星桥）
+数据源（D-150 起不再读两个单页 HTML 的内联 payload，直接 import 构建脚本取数据）：
+  scripts/build_galaxy.py         → build_payload()：551 点 / 224 单元 / 12 册 / 628 先修边
+                                    + 12 条旋臂（过程能力×册）+ 16 条递进星桥（主题链）
+  scripts/build_marble_galaxy.py  → build_payload()：841 点 / 153 星团 / 年龄 3–13 / 内部边 + 跨科索
   data/derived/marble_coverage.json  state 三态（has/form/none），用来判"他们独有"
 产物：output/web/map3d-pair.html
 """
-import json, io, os, re, math, collections
+import json, io, os, math, collections, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC_CN = os.path.join(ROOT, "output/web/map3d.html")
-SRC_MB = os.path.join(ROOT, "output/web/map3d-marble.html")
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import build_galaxy, build_marble_galaxy          # D-150：直接取数据，不再读两个单页的内联 payload
 COV = os.path.join(ROOT, "data/derived/marble_coverage.json")
 TPL = os.path.join(ROOT, "web/templates/map3d_pair.html")
 OUT = os.path.join(ROOT, "output/web/map3d-pair.html")
@@ -29,14 +30,6 @@ DR_CN, DR_MB = 45.45, 50.0                 # 12 圈与 11 圈都撑到同一个�
 DEP = 7.0
 
 
-def payload(path):
-    s = io.open(path, encoding="utf-8").read()
-    m = re.search(r"const DATA = (\{.*?\});\n", s, re.S)
-    if not m:
-        raise SystemExit("找不到 payload：%s" % path)
-    return json.loads(m.group(1))
-
-
 def h(n):
     x = math.sin(n * 127.1 + 311.7) * 43758.5453
     return x - math.floor(x)
@@ -44,7 +37,7 @@ def h(n):
 
 # ============ 人教版侧：科目扇区 → 册次半径 → 单元 ============
 def build_cn():
-    d = payload(SRC_CN)
+    d = build_galaxy.build_payload()
     U, P = d["units"], d["pts"]
     subj = ["math", "chn", "en"]
     GAP = 0.085
@@ -108,12 +101,44 @@ def build_cn():
             miss += 1
             continue
         edges.append([ia, ib, e[2]])
-    return d, cells, pts, edges, miss
+
+    # ---- 旋臂：12 条过程能力 × 册（原"星桥"）。数据只到"册"，所以画"穿过哪几环、多粗"，
+    #      并且**只落在数学扇区里**——这 12 条能力是从 12 册数学 PDF 逐页数句式得到的。
+    a0m, spanm = sec["math"]
+    lo, hi = a0m + spanm * 0.07, a0m + spanm * 0.93
+    arms = []
+    bl = d["bridges"]
+    for j, b in enumerate(bl):
+        per = {int(k): v for k, v in b["per"].items()}
+        lis = sorted(per)
+        if not lis:
+            continue
+        base = lo + (hi - lo) * (j + 0.5) / len(bl)
+        tw = (h(j * 3.7) - 0.5) * 0.022          # 轻微旋进/旋出，12 条别排成梳子
+        p3 = []
+        for li in range(lis[0], lis[-1] + 1):
+            a2 = min(max(base + tw * (li - lis[0]), a0m + spanm * 0.04), a0m + spanm * 0.96)
+            r = R0 + li * DR_CN
+            p3.append([round(math.cos(a2) * r, 1),
+                       round((h(j * 9.1 + li) - 0.5) * DEP * 0.5, 1),
+                       round(math.sin(a2) * r, 1), per.get(li, 0), li])
+        arms.append({"k": b["k"], "name": b["name"], "n": max(per.values()),
+                     "tot": b.get("total", 0), "p": p3})
+
+    # ---- 递进星桥：主题链（原"星轨"）→ pair 的星团序列，按册次排 ----
+    helix = []
+    for ch in d["chains"]:
+        cis = sorted({u2c[u] for u in ch["us"] if u in u2c},
+                     key=lambda i: (cells[i]["li"], cells[i]["a"]))
+        if len(cis) >= 2:
+            helix.append({"name": ch["name"], "c": cis})
+
+    return d, cells, pts, edges, miss, arms, helix
 
 
 # ============ Marble 侧：科目半圆 → 归并的旋臂 → 域×年龄星团 ============
 def build_mb():
-    d = payload(SRC_MB)
+    d = build_marble_galaxy.build_payload()
     C, P = d["cells"], d["pts"]
     GAP, AGAP, TW = 0.17, 0.085, 0.072
     nsub = len(d["subj"])
@@ -197,7 +222,7 @@ def build_mb():
 
 
 def main():
-    dcn, ccn, pcn, ecn, miss_cn = build_cn()
+    dcn, ccn, pcn, ecn, miss_cn, arms, helix = build_cn()
     dmb, cmb, pmb, emb, xmb = build_mb()
 
     # ---- 孤星判定 ----
@@ -229,17 +254,17 @@ def main():
 
     gal = [
         {"k": "cn", "title": "人教版小学", "sub": "3 科 · 12 册 · 551 星点",
-         "axis": "半径 = 册次", "side": -1, "enter": "map3d.html",
+         "axis": "星环 = 册次（12 环）", "side": -1, "enter": "map3d.html",
          "kinds": ["恒星 · 概念", "行星 · 技能", "小行星 · 知识点"],
          "palette": [{"c": "#6f9dff", "rgb": [111, 157, 255]},
                      {"c": "#ffa15c", "rgb": [255, 161, 92]},
                      {"c": "#45c8a8", "rgb": [69, 200, 168]}],
          "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
-         "edges": ecn},
+         "edges": ecn, "arms": arms, "helix": helix},
         {"k": "mb", "title": "Marble 星系", "sub": "数学 514 + 英语 327 · 外部对照",
-         "axis": "半径 = 起始年龄", "side": 1, "enter": "map3d-marble.html",
-         "kinds": ["恒星 CONCEPTUAL", "行星 PROCEDURAL", "小行星 REPRESENTATIONAL",
-                   "星云气 META", "彗星 LANGUAGE"],
+         "axis": "星环 = 起始年龄（3–13 岁）", "side": 1, "enter": "map3d-marble.html",
+         "kinds": ["恒星 · 概念", "行星 · 程序", "小行星 · 表征",
+                   "星云气 · META", "小行星 · 语言"],
          "palette": [{"c": "#6fd6e8", "rgb": [111, 214, 232]},
                      {"c": "#a89cf2", "rgb": [168, 156, 242]}],
          "ruler": [str(a) + " 岁" for a in range(3, 14)], "cells": cmb, "pts": pmb,
@@ -264,10 +289,10 @@ def main():
     io.open(OUT, "w", encoding="utf-8").write(html)
 
     m = out["meta"]
-    print("人教版 %d 点 / %d 单元（数学 %d：共同 %d · 独有 %d）| 引力 %d 条（落空 %d）"
+    print("人教版 %d 点 / %d 单元（数学 %d：共同 %d · 独有 %d）| 引力 %d 条（落空 %d）| 旋臂 %d · 递进星桥 %d"
           % (m["cn"]["pts"], m["cn"]["cells"], m["cn"]["math"], m["cn"]["common"],
-             m["cn"]["ownOnly"], len(ecn), miss_cn))
-    print("Marble %d 点 / %d 星团（数学 514：共同 %d 条 has · 独有 %d）| 引力 %d 条 · 星桥 %d 条"
+             m["cn"]["ownOnly"], len(ecn), miss_cn, len(arms), len(helix)))
+    print("Marble %d 点 / %d 星团（数学 514：共同 %d 条 has · 独有 %d）| 引力 %d 条 · 跨科索 %d 条"
           % (m["mb"]["pts"], m["mb"]["cells"], m["mb"]["common"], m["mb"]["theirOnly"],
              len(emb), len(xmb)))
     print("写出 %s (%d 字节)" % (OUT, len(html.encode("utf-8"))))

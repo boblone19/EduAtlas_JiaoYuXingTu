@@ -171,11 +171,12 @@ const SPR = G.map(g=>{
 
 /* ============ 状态 ============ */
 let spin = false;          // 默认不转：这张图是用来对读两套标尺的
+let showArms = true;       // 旋臂（12 条过程能力）默认淡显，可关：它是最容易被读成"假线"的一层
 let focus = -1;            // -1 = 星系群（两朵并排）；0/1 = 已飞进某一朵
 let focusCell = -1;        // 展开中的星团（-1 = 还在星系全景）
 let pinned = -1;           // 选中的星点（只有它才画引力）
 let cellDX = 0, cellDY = 0, cellZT = 1;   // 把星团拉到屏幕中心的那段补偿
-let hoverPt = null, hoverG = -1;
+let hoverPt = null, hoverG = -1, hoverCell = -1;
 let camZ = 1, camZT = 1, panXT = 0, panYT = 0, panUX = 0, panUY = 0;
 const FOCUS_Z = 1.45;      // 飞进去的落点：盘约占屏高七成，另一朵留一条暗弧在边上
 
@@ -267,6 +268,78 @@ function drawRings(g){
     }
     c.strokeStyle = `rgba(${rgb},${(0.085*(1 - li/(g.n-1)*0.52)).toFixed(3)})`; c.lineWidth = 1; c.stroke();
   }
+  c.restore();
+}
+
+/* 旋臂：12 条过程能力 × 册（原"星桥"）。
+   画法是"珠链"不是"辐条"：每个环上只在真实有命中的地方落一段短弧，弧长 ∝ 命中页数，
+   环与环之间不连线。这样既不会出现 12 根从银心射出去的假辐条，命中为 0 的环也自然留空 */
+let armHits = [], hoverArm = -1;
+function drawArms(g){
+  armHits = [];
+  if(!showArms || !g.arms || !g.arms.length) return;
+  if(focus>=0 && g.i!==focus) return;
+  if(focusCell>=0) return;                       // 进了子星云就让位给星团
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+  const rgb = g.palette[0].rgb.join(",");
+  g.arms.forEach((a,j)=>{
+    // 默认极淡：12 条能力同屏，全亮就变成"一圈虚线花纹"；鼠标压到哪条，哪条才亮
+    const aBase = (hoverArm===j) ? 0.60 : (focus>=0 ? 0.145 : 0.085);
+    a.p.forEach(v=>{
+      const cnt = v[3] | 0;
+      if(cnt <= 0) return;
+      const r = Math.hypot(v[0], v[2]), a0 = Math.atan2(v[2], v[0]);
+      const half = Math.min(0.055, 0.010 + 0.0075*Math.sqrt(cnt));   // 弧长 ∝ √命中页数，别串成一整圈
+      c.beginPath();
+      for(let i=0;i<=6;i++){
+        const ang = a0 - half + (2*half)*i/6;
+        const q = proj(Math.cos(ang)*r, v[1], Math.sin(ang)*r, g.px, g.py);
+        i ? c.lineTo(q.x,q.y) : c.moveTo(q.x,q.y);
+        if(i===3) armHits.push({x:q.x, y:q.y, j, name:a.name, cnt, li:v[4]});
+      }
+      c.strokeStyle = `rgba(${rgb},${aBase})`;
+      c.lineWidth = Math.max(2.0, Math.min(6.5, 1.4 + Math.sqrt(cnt)*0.5));
+      c.stroke();
+    });
+  });
+  c.restore();
+}
+
+/* 递进星桥：主题链（原"星轨"）。默认不画；展开某个子星云时亮它所在那条链，
+   在星系这一层则跟着鼠标压住的子星云亮（这时整条链才在屏幕上看得全） */
+function drawHelix(g){
+  if(!g.helix || !g.helix.length) return;
+  if(g.i !== focus) return;
+  const cur = focusCell >= 0 ? focusCell : hoverCell;
+  if(cur < 0) return;
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const rgb = g.palette[0].rgb.join(",");
+  const a = focusCell >= 0 ? 0.30 : 0.22;
+  g.helix.forEach(ch=>{
+    if(ch.c.indexOf(cur) < 0) return;
+    const P = ch.c.map(ci=>{ const cell = g.cells[ci];
+      return proj(cell.wx, cell.y, cell.z, g.px, g.py); });
+    for(let i=1;i<P.length;i++){
+      const A = P[i-1], B = P[i];
+      const dx = B.x-A.x, dy = B.y-A.y, len = Math.hypot(dx,dy) || 1;
+      const bow = Math.min(len*0.18, 26);
+      const qx = (A.x+B.x)/2 - dy/len*bow, qy = (A.y+B.y)/2 + dx/len*bow;
+      c.beginPath(); c.moveTo(A.x,A.y); c.quadraticCurveTo(qx,qy,B.x,B.y);
+      c.strokeStyle = `rgba(${rgb},${a})`; c.lineWidth = 1.15;
+      c.setLineDash([2.5,5.5]); c.stroke(); c.setLineDash([]);
+    }
+    P.forEach(q=>{ c.beginPath(); c.arc(q.x, q.y, 3.1, 0, 6.2832);
+      c.strokeStyle = `rgba(${rgb},${a+0.12})`; c.lineWidth = 1; c.stroke(); });
+    const t = P[P.length-1];
+    c.globalCompositeOperation = "source-over";
+    c.font = "10.5px system-ui";
+    const tx = Math.max(80, Math.min(W-80, t.x)), ty = Math.max(64, Math.min(H-96, t.y+14));
+    c.textAlign = tx > W-190 ? "right" : "left";
+    c.fillStyle = "rgba(150,192,238,0.66)";
+    c.fillText("递进星桥 · " + ch.name, tx + (tx > W-190 ? -8 : 8), ty);
+    c.textAlign = "left";
+    c.globalCompositeOperation = "lighter";
+  });
   c.restore();
 }
 
@@ -602,7 +675,7 @@ function showStarCard(g, p){
     <div class="k">引 力 · 解 锁（${post.length}）</div>
     ${post.length ? `<ul>${post.slice(0,10).map(nm).join("")}</ul>`
                   : `<div style="color:#5f7784;font-size:12px">没有直接下游</div>`}
-    ${xs.length ? `<div class="k">星 桥 · 跨 科（${xs.length}）</div>` + xs.slice(0,4).map(x=>
+    ${xs.length ? `<div class="k">跨 科 索 · 跨 科（${xs.length}）</div>` + xs.slice(0,4).map(x=>
       `<div style="color:#c8dde6;font-size:12.5px">${x.dir==="pre"?"需要":"支撑"} · ${esc(x.s)} · ${esc((x.n||"").slice(0,30))}</div>
        <div class="why">${esc((x.r||"").slice(0,90))}</div>`).join("") : ""}`;
   card.style.display = "block";
@@ -659,9 +732,11 @@ function frame(t){
 
   try{
     order.forEach(g=>{ if(!NO.has("ring")) drawRings(g); });
+    order.forEach(g=>{ if(!NO.has("arms")) drawArms(g); });
     order.forEach(g=>{ if(!NO.has("core")) drawCore(g); });
     order.forEach(g=>{ if(!NO.has("fog")) drawFog(g); });
     if(focus>=0 && !NO.has("halo")) drawCellHalo(G[focus]);
+    if(focus>=0 && !NO.has("helix")) drawHelix(G[focus]);
     order.forEach(g=>{ if(!NO.has("stars")) drawStars(g); });
     if(focus>=0 && !NO.has("gravity")) drawGravity(G[focus]);
     if(!NO.has("label")) G.forEach(drawRuler);
@@ -751,9 +826,26 @@ function hit(x,y){
 const tip = document.getElementById("tip");
 function placed(x,y){ tip.style.left = Math.min(x+16, W-330)+"px"; tip.style.top = Math.min(y+14, H-80)+"px"; }
 function hover(x,y){
+  hoverArm = -1; hoverCell = -1;
   const h = hit(x,y);
+  // 旋臂是装饰层，压不过星点和子星云：先认它们，认不到再看珠子
+  if(!h && focus>=0 && showArms && focusCell<0 && armHits.length){
+    let b=null, bd=1e9;
+    for(const a of armHits){ const d = Math.hypot(a.x-x, a.y-y); if(d<bd){ bd=d; b=a; } }
+    if(b && bd < 8){
+      hoverArm = b.j;
+      hoverPt = null; hoverG = focus;
+      const bk = (G[focus].ruler && G[focus].ruler[b.li]) || "";
+      tip.innerHTML = `<div>旋臂 · ${esc(b.name)}</div><div class="t">${esc(bk)} 命中 ${b.cnt} 页 · 只在这条能力真的出现的环上落点</div>`;
+      tip.style.display = "block"; placed(x,y);
+      cv.style.cursor = "default"; cv.classList.remove("enter");
+      return;
+    }
+  }
   hoverPt = h && h.p ? h.p : null;
   hoverG = h ? h.g.i : -1;
+  // 递进星桥跟着"鼠标压住的那个子星云"亮——星系这一层才在屏上看得全整条链
+  hoverCell = h ? (h.cell ? h.cell.idx : (h.p ? h.p.c : -1)) : -1;
   if(hoverPt){
     const p = hoverPt, g = h.g;
     const tag = p.f===1 ? "教材编了 · Marble 没有" : p.f===2 ? "Marble 有 · 教材没编" : kindName(g,p);
@@ -806,6 +898,13 @@ function buildChips(){
   sp.textContent = "自转";
   sp.onclick = ()=>{ spin = !spin; buildChips(); };
   chips.appendChild(sp);
+  if(focus>=0 && (G[focus].arms||[]).length){
+    const am = document.createElement("div");
+    am.className = "chip" + (showArms?" on":"");
+    am.textContent = "旋臂";
+    am.onclick = ()=>{ showArms = !showArms; buildChips(); };
+    chips.appendChild(am);
+  }
 }
 const legend = document.getElementById("legend");
 function buildLegend(){
