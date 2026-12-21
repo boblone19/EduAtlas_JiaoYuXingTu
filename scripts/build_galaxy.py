@@ -1,0 +1,152 @@
+# -*- coding: utf-8 -*-
+"""生成 output/web/map3d-galaxy.html —— 三科概念的"星系星图"原型
+
+只是视觉/信息结构原型：不改 map3d.html，也不进交付清单。
+
+层级（只立数据支持得住的那几层）：
+  大星云 = 科目（3）
+  星系团 = 册（12）
+  子星云 = 单元（math 102 / chn / en）
+  恒星   = 单元目标里的核心概念（math concept；chn reading/writing；en function）
+  行星   = 技能（math skill）
+  小行星 = activity / review / other
+  彗星   = 例题、做一做（只有计数，没有题目级数据）
+  引力   = unlock_edges.json 的先修边（628 条）
+  星桥   = process_layer 的 12 条过程能力，挂在"册"上（这是有数据的最细粒度）
+  星轨   = chains.json 的 23 条主题链，挂在"单元"上
+
+数据里没有、所以不假装有的：
+  · 考点 / 经典题型 / 易错：没有题目级标注，只有例 424 / 做一做 716 的计数
+  · 概念级的跨学科联动：没有，星桥只能到"册 ↔ 能力"
+"""
+import json, os, collections
+
+ROOT = r"D:\Bob\Documents\Github\elementary-school"
+DER = os.path.join(ROOT, "data", "derived")
+
+LAYERS = [(1, "a"), (1, "b"), (2, "a"), (2, "b"), (3, "a"), (3, "b"),
+          (4, "a"), (4, "b"), (5, "a"), (5, "b"), (6, "a"), (6, "b")]
+LABEL = ["%d%s" % (g, "上" if s == "a" else "下") for g, s in LAYERS]
+LIDX = {k: i for i, k in enumerate(LAYERS)}
+
+KIND = {
+    "math": {"concept": 0, "skill": 1, "activity": 2, "review": 2},
+    "chn": {"reading": 0, "writing": 0, "other": 2},
+    "en": {"function": 0},
+}
+
+
+def load(name):
+    return json.load(open(os.path.join(DER, name), encoding="utf-8"))
+
+
+cs = [c for c in load("concepts.json")["concepts"]
+      if c["grade"] and c["semester"] in ("a", "b")]
+for c in load("concepts_supplement.json")["concepts"]:
+    c = dict(c)
+    c["sup"] = True
+    cs.append(c)
+cs.sort(key=lambda c: (LIDX[(c["grade"], c["semester"])], c.get("unit_index") or 0, c["id"]))
+
+
+def unit_key(c):
+    if c["subject"] == "math" or c.get("unit_id"):
+        return c.get("unit_id") or (c["book_id"] + "|" + (c.get("unit_name") or ""))
+    return c["book_id"] + "|" + (c.get("unit_name") or "全册")
+
+
+# ---- 单元 ----
+units, uk2i = [], {}
+for c in cs:
+    k = (c["subject"], unit_key(c))
+    if k not in uk2i:
+        uk2i[k] = len(units)
+        units.append({"s": c["subject"], "li": LIDX[(c["grade"], c["semester"])],
+                      "name": c.get("unit_name") or LABEL[LIDX[(c["grade"], c["semester"])]],
+                      "bid": c["book_id"], "n": 0, "ex": 0, "pr": 0})
+    units[uk2i[k]]["n"] += 1
+
+# ---- 例题 / 做一做（只有数学有知识点文件）----
+drill = collections.defaultdict(lambda: {"ex": 0, "pr": 0})
+mdir = os.path.join(DER, "math")
+for book in sorted(os.listdir(mdir)):
+    kdir = os.path.join(mdir, book, "knowledge")
+    if not os.path.isdir(kdir):
+        continue
+    for fn in sorted(os.listdir(kdir)):
+        if not fn.endswith(".json"):
+            continue
+        d = json.load(open(os.path.join(kdir, fn), encoding="utf-8"))
+        uid = d.get("unit_id") or fn[:-5]
+        t = collections.Counter(p["type"] for p in d.get("points", []))
+        drill[uid]["ex"] += t.get("example", 0)
+        drill[uid]["pr"] += t.get("practice", 0)
+for c in cs:
+    if c["subject"] == "math" and c.get("unit_id") in drill:
+        u = units[uk2i[("math", c["unit_id"])]]
+        u["ex"], u["pr"] = drill[c["unit_id"]]["ex"], drill[c["unit_id"]]["pr"]
+
+# ---- 星点 ----
+pts, id2i = [], {}
+for c in cs:
+    ui = uk2i[(c["subject"], unit_key(c))]
+    name = c["name"]
+    pts.append({"u": ui, "s": c["subject"], "k": KIND[c["subject"]].get(c["type"], 2),
+                "n": name, "p": c.get("printed_page"),
+                "cl": [x for x in (c.get("clauses") or []) if x and x != name][:4]})
+    id2i[c["id"]] = len(pts) - 1
+
+# ---- 引力：先修边 ----
+unlock = load("unlock_edges.json")
+pre, miss = [], 0
+for e in unlock["edges"]:
+    a, b = id2i.get(e["a"]), id2i.get(e["b"])
+    if a is None or b is None:
+        miss += 1
+        continue
+    pre.append([a, b, 1 if e["w"] == "hard" else 0, e.get("dup", 1)])
+
+# ---- 星轨：主题链 ----
+chains = []
+for t in load("chains.json")["themes"]:
+    us = [uk2i[("math", it["u"])] for it in t["items"] if ("math", it["u"]) in uk2i]
+    if len(us) >= 2:
+        chains.append({"name": t["name"], "n": len(us), "us": us})
+
+# ---- 星桥：过程能力 × 册 ----
+pl = load("process_layer.json")
+bn2li = {b["name"]: LIDX[(b["grade"], b["semester"])] for b in pl["books"]}
+bridges = []
+for L in pl["layers"]:
+    per = {}
+    for bn, cnt in (L.get("pages") or {}).items():
+        if cnt and bn in bn2li:
+            per[str(bn2li[bn])] = cnt
+    if per:
+        bridges.append({"k": L["key"], "name": L["name"], "desc": L["desc"],
+                        "per": per, "total": L.get("total", 0)})
+
+sub = collections.Counter(p["s"] for p in pts)
+payload = {
+    "books": [{"li": i, "label": LABEL[i]} for i in range(12)],
+    "units": units, "pts": pts, "pre": pre, "chains": chains, "bridges": bridges,
+    "stats": {"pts": len(pts), "units": len(units), "pre": len(pre), "preMiss": miss,
+              "chains": len(chains), "bridges": len(bridges),
+              "math": sub.get("math", 0), "chn": sub.get("chn", 0), "en": sub.get("en", 0),
+              "star": sum(1 for p in pts if p["k"] == 0),
+              "planet": sum(1 for p in pts if p["k"] == 1),
+              "dwarf": sum(1 for p in pts if p["k"] == 2),
+              "ex": sum(u["ex"] for u in units), "pr": sum(u["pr"] for u in units)},
+}
+
+tpl = open(os.path.join(ROOT, "web", "templates", "map3d_galaxy.html"), encoding="utf-8").read()
+out = os.path.join(ROOT, "output", "web", "map3d-galaxy.html")
+open(out, "w", encoding="utf-8").write(
+    tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False)))
+
+st = payload["stats"]
+print("星点 %d（恒星 %d / 行星 %d / 小行星 %d）| 单元 %d | 引力边 %d（落空 %d）| 星轨 %d | 星桥 %d" % (
+    st["pts"], st["star"], st["planet"], st["dwarf"], st["units"], st["pre"], st["preMiss"],
+    st["chains"], st["bridges"]))
+print("例题 %d / 做一做 %d | 三科 %d/%d/%d | 写出 %s (%d 字节)" % (
+    st["ex"], st["pr"], st["math"], st["chn"], st["en"], out, os.path.getsize(out)))
