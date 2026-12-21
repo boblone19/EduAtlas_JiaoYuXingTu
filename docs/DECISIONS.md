@@ -3125,3 +3125,12 @@ Marble 侧 age_end ≥12 的另立 `mid_unbridged`（87 条），不算结构差
 - 修正两条人工判读：cs-008 原写「挂到数学思维域 `Extending Patterns`」是**错的**（Marble 无此条目）。真实条目是 `Patterns & Sequences`（3–7 岁）与 `Finding the repeating unit`（4–7 岁，state=none），我方二下「按规律排列」同血脉但年龄落在 7–8，属 **Marble 段位错位**，不挂、不补。
 - 三条 `need`（均在 Measurement 域）逐条拆解落 `docs/need-measurement-patches.md`，并确立判定规则：`need` 只表示「课标要、教材层没落实」，须再分 A 教材真没编 / B 教材编了概念层没抽 / C Marble 段位错位。三条实为 1A + 1A&B + 1C。
 - 关键新证据：质量单位在 **三上第 4 单元「曹冲称象的故事」p32**（「克（g）、千克（kg）是生活中常用的表示物体质量的单位」），容积单位在 **五下第 3 单元「长方体和正方体」p38**（「升（L）和 毫升（mL）」「1L=1dm³」），两者教材都编了，但 `concepts.json` 225 条数学概念里**一条都没有** → 卡 2 的主要动作是补抽取，不是补课。2024 新人教版把质量单位放在三上，旧版二下「克和千克」已不在，查二下单元表查不到不算漏册。
+
+## D-167 测量域 need 的判读修正 + 课标综合与实践层
+
+- **认错三处**：① 上一版补丁卡说「质量/容积概念层没抽」是错的，`concepts_supplement.json` 早就有 8 条（g3a-u4-s1…s5、g5b-u3-s1…s3），真因是桥只读 `concepts.json`；② 课标里质量单位有出处，但在**综合与实践主题活动**（第一学段 p43、第二学段 p46–47），四领域 205 条内容要求一条都没提；③ 容积在小学课标里确实没有，只在初中 p32 内容要求与 p34 学业要求出现。
+- **新增课标层**：`scripts/build_curriculum_std_activities.py` → `data/derived/curriculum_std_activities.json`（15 条，含原文 quote + 页码，脚本逐条回 OCR 原文校验，缺字即失败）。文档 `docs/curriculum-std-activities-cn.md`。课标层 205 → 220 条。
+- **修了一个真 bug**：术语表单字词面（`分`/`米`/`角`/`时`/`秒`/`元`）会命中「分米」「厘米」「三角形」，导致 cs-035 凭空命中「人民币」「时间」。改为 `MIN_TERM_LEN = 2`，只让 ≥2 字词面参与匹配；单字留在表里做人工阅读线索。修完 need 3 → 1。
+- **活动层不直接发 need**：主题活动是宽口径载体（一句「曹冲称象」盖住质量、等量代换、量感），实测直接发 need 会让 need 从 1 涨到 5 且全是噪声。规则改为：need 只由编号条目 cs-* 触发，ca-* 支撑的 form 条目标 `activity_supported`。
+- **承认 need 数是术语表的函数**：同数据下术语表加一个「估测」词，need 从 1 变 5。所以判定落在 `MARBLE_MANUAL`（按条目名认、理由带页号）：6 条测量类候选 → 真补课 2（Comparing mass and capacity indirectly 加 1 活动、Solving problems with measurement conversions 加 1 专题）、补概念条 1、不补 3。
+- 补丁卡重写为 `docs/need-measurement-patches.md`：卡 A（质量/容量间接比较，插三上 u4 后）、卡 B（混单位多步题决策，五上小数后 2 课时专题）、附「同类量才能加减」10 分钟活动。
