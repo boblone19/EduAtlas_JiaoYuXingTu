@@ -408,26 +408,43 @@ function drawArmFog(g){
   c.restore();
 }
 
-/* 星缕的臂雾：每一缕（一整条知识域）配一条淡雾，鼠标压到这缕的星团/星点时提亮。
-   画法跟上面那条扇区雾一样——同一带子按角度收窄叠三遍，靠叠加出浓淡，不留硬边；
-   但半径只铺这一缕真的有的册次，不然 18 条雾会糊成一片，等于没分。
-   没人指的时候透明度压到 0.011（几乎是"知道有这缕"的程度），指上去 0.05。 */
+/* 星缕的臂雾：只在"飞进某个星系之后、鼠标压住某一缕"时才出现，当作指认这条知识域用的高亮。
+   概览（两盘并排，没飞进去）时一律不画——那时两盘的旋臂都要保持干净，雾是干扰。
+   画法跟上面那条扇区雾一样：同一带子按角度收窄叠三遍，靠叠加出浓淡，不留硬边；
+   半径只铺这一缕真的有的册次，不然十几条雾会糊成一片，等于没分。 */
 let hoverDm = "";
+/* 雾的几个采样点投影到屏幕后的坐标：画雾的同时顺手记下来，鼠标就对着这些点做命中判断。
+   不反算投影（盘面/相机/平移/缩放一堆参数，解析求逆很容易差一点点），直接用画出来的点。 */
+let strandHits = [];
 function drawStrandFog(g){
   if(!g.bands || !g.bands.length) return;
-  if(focus>=0 && g.i!==focus) return;
+  if(focus !== g.i) return;                       // 没飞进这盘，一个像素都不画
+  strandHits = [];
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
-  const dim = (focus>=0 ? 1 : 0.75) * (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
+  const dim = (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
   g.bands.forEach(b=>{
     if(filterSub>=0 && b.w!==filterSub) return;
     const rgb = g.palette[b.w].rgb.join(",");
     const span = b.a1 - b.a0;
     const on = DMLOCK ? (DMLOCK === b.dm) : (hoverDm && hoverDm === b.dm);
+    // 先把这一缕的中线记进命中表（不管亮不亮都要记，否则鼠标进不来）
+    {
+      const k0 = 0.44 + 0.28;                       // 三遍里居中的那一遍
+      const c0 = b.a0 + span*(1-k0)/2, c1 = b.a1 - span*(1-k0)/2;
+      for(let r=96 + b.l0*g.dr; r<=96 + b.l1*g.dr + 0.01; r+=26){
+        for(let i=0;i<=10;i+=2){
+          const a = c0 + (c1-c0)*i/10;
+          const q = proj(Math.cos(a)*r, 0, Math.sin(a)*r, g.px, g.py);
+          strandHits.push({x:q.x, y:q.y, dm:b.dm, w:b.w});
+        }
+      }
+    }
+    if(!on) return;                               // 只有鼠标压着的/钉住的那一缕才有雾
     const fk = g.fogK == null ? 1 : g.fogK;
     for(let p=0; p<3; p++){
       const k = 0.44 + 0.28*p;
       const a0 = b.a0 + span*(1-k)/2, a1 = b.a1 - span*(1-k)/2;
-      const alpha = (on ? 0.050 : 0.011) * dim * fk;
+      const alpha = 0.055 * dim * fk;
       const r0 = 96 + b.l0*g.dr, r1 = 96 + b.l1*g.dr;
       for(let r=r0; r<=r1+0.01; r+=26){
         c.beginPath();
@@ -442,6 +459,17 @@ function drawStrandFog(g){
     }
   });
   c.restore();
+}
+
+/* 鼠标压住的是哪一缕：离最近的那个采样点够近就算（雾带本身 40px 宽，给出同量级的容差） */
+function strandAt(sx, sy){
+  if(!strandHits.length) return null;
+  let best = null, bd = 1e9;
+  for(const s of strandHits){
+    const d = Math.hypot(s.x-sx, s.y-sy);
+    if(d < bd){ bd = d; best = s; }
+  }
+  return bd <= 22 ? best : null;
 }
 
 function drawFog(g){
@@ -890,7 +918,7 @@ function hint(){
   hintEl.innerHTML = focus<0
     ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 数学的星缕＝知识域"
     : (focusCell<0
-        ? "点子星云就地展开 · 点一颗星看它直接的上下游 · 点标尺刻度只看这一册 · Esc 退回两朵并排"
+        ? "点子星云就地展开 · 点一颗星看它直接的上下游 · 压住一缕＝点亮这缕的知识域 · 点标尺刻度只看这一册 · Esc 退回两朵并排"
         : "实线＝强依赖 · 虚线＝弱关联 · 卡里列先会（它靠谁）/ 解锁（谁靠它） · Esc 退回星系 ·「← 星系群」回到两朵并排");
 }
 
@@ -1029,6 +1057,18 @@ function placed(x,y){ tip.style.left = Math.min(x+16, W-330)+"px"; tip.style.top
 function hover(x,y){
   hoverArm = -1; hoverCell = -1;
   const h = hit(x,y);
+  // 臂雾：飞进来以后，鼠标压到哪一缕的雾里，就把那缕点亮（顺带给域名提示）；
+  // 概览状态（没飞进去）不参与，免得两盘的旋臂被雾搅浑
+  if(!h && focus>=0 && showArms && focusCell<0){
+    const sd = strandAt(x, y);
+    if(sd){
+      hoverArm = -1; hoverPt = null; hoverG = focus; hoverCell = -1; hoverDm = sd.dm;
+      tip.innerHTML = `<div>知识域 · ${esc(sd.dm)}</div><div class="t">${esc(G[focus].title)} · 这一缕＝${esc(sd.dm)} · 点星团展开看里面的星</div>`;
+      tip.style.display = "block"; placed(x,y);
+      cv.style.cursor = "default"; cv.classList.remove("enter");
+      return;
+    }
+  }
   // 旋臂是装饰层，压不过星点和子星云：先认它们，认不到再看珠子
   if(!h && focus>=0 && showArms && focusCell<0 && armHits.length){
     let b=null, bd=1e9;
