@@ -264,9 +264,19 @@ def main():
             p["f"] = 2
             their_only += 1
 
+    # 两朵盘的口径行要同构：都写"各科多少条"，不写"3 科"这种只有一边成立的话
+    st = dcn["stats"]
+    cn_sub = "数学 %d + 语文 %d + 英语 %d · %d 册" % (st["math"], st["chn"], st["en"], len(dcn["books"]))
+    mb_sub = " + ".join("%s %d" % (s["cn"], s["n"]) for s in dmb["subj"]) + " · 外部对照"
+    # 人教版这根轴上"册次"和"起始年龄"是一一对应的（见 data/derived/grade_age.json），
+    # 所以轴名把两件事一起写出来——右盘只有年龄，两盘才读得成同一把尺
+    cn_ages = [b["age"] for b in dcn["books"] if b.get("age")]
+    cn_axis = ("星环 = 册次 = 起始年龄（%s–%s 岁）"
+               % (cn_ages[0].split("–")[0], cn_ages[-1].split("–")[-1])) if cn_ages else "星环 = 册次（12 环）"
+
     gal = [
-        {"k": "cn", "title": "星系-中国小学人教版", "sub": "3 科 · 12 册 · 551 星点",
-         "axis": "星环 = 册次（12 环）", "side": -1, "enter": "_legacy/map3d.html",
+        {"k": "cn", "title": "星系-中国小学人教版", "sub": cn_sub,
+         "axis": cn_axis, "side": -1, "enter": "_legacy/map3d.html",
          "kinds": ["恒星 · 概念", "行星 · 技能", "小行星 · 知识点"],
          "palette": [{"c": "#6f9dff", "rgb": [111, 157, 255]},
                      {"c": "#ffa15c", "rgb": [255, 161, 92]},
@@ -275,7 +285,7 @@ def main():
          "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn,
          "age": [b.get("age", "") for b in dcn["books"]],
          "subj": [{"w": 0, "name": "数学"}, {"w": 1, "name": "语文"}, {"w": 2, "name": "英语"}]},
-        {"k": "mb", "title": "星系-海外小学 Marble版", "sub": "数学 514 + 英语 327 · 外部对照",
+        {"k": "mb", "title": "星系-海外小学 Marble版", "sub": mb_sub,
          "axis": "星环 = 起始年龄（3–13 岁）", "side": 1, "enter": "_legacy/map3d-marble.html",
          "kinds": ["恒星 · 概念", "行星 · 程序", "小行星 · 表征",
                    "星云气 · META", "小行星 · 语言"],

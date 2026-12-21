@@ -540,8 +540,9 @@ function drawRuler(g){
     if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
     if(li % step) continue;
     const on = (focusRing === li && g.i === focus);
-    // 选中这一环时把年龄也标出来：这是两套时间轴唯一能对读的地方
-    const txt = g.ruler[li] + (on && g.age && g.age[li] ? " · " + g.age[li] + " 岁" : "");
+    // 年龄是两套时间轴唯一能对读的量：全景下选中才标（挤），飞进去之后每格都标（有地方）
+    const showAge = g.age && g.age[li] && (on || (focus >= 0 && g.i === focus));
+    const txt = g.ruler[li] + (showAge ? " · " + g.age[li] + " 岁" : "");
     c.font = (on ? "600 " : "") + (stack?10:11)+"px system-ui"; c.textAlign = left ? "right" : "left";
     c.fillStyle = on ? "rgba(196,220,255,0.98)" : "rgba(120,142,176,0.62)";
     c.fillText(txt, left ? tx-13 : tx+13, y+4);
