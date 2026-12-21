@@ -96,7 +96,7 @@
 <canvas id="cv"></canvas>
 <div class="hud" id="top">
   <div id="title">教育星图 · 星系群</div>
-  <div id="sub">星系-中国小学人教版 × 星系-海外小学 Marble版 · 两套时间轴</div>
+  <div id="sub">星系-中国 人教版（小学 · 初中） × 星系-海外小学 Marble版 · 两套时间轴</div>
   <div id="crumb"></div>
 </div>
 <div class="hud" id="chips"></div>
@@ -235,7 +235,9 @@ function fit(){
       my = Math.max(my, Math.abs(Y)*D/dep);
     }
   }
-  const padX = W<760 ? 14 : 58;
+  // 左右各留一条「标尺栏」的宽度：册次改写成「一年级上」后标签宽约 72px，
+  // 旧的 58px 让不出地方，标尺会被迫往盘里推，压在九下那圈紫星上（2026-12-21 发现）
+  const padX = W<760 ? 14 : Math.min(112, Math.max(58, W*0.070));
   const stack = W < 760;                      // 竖屏：两朵盘上下叠，并排只剩 90px 就没法看了
   g_stack = stack;
   const slot = (W - padX*2)/4;                // 横排：每朵盘可用的屏幕半径
