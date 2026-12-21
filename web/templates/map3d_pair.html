@@ -101,7 +101,7 @@
 </div>
 <div class="hud" id="chips"></div>
 <div id="legend"></div>
-<div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有</div>
+<div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 数学的星缕＝知识域（一缕一个域，与 Marble 的 domain 同义）</div>
 <div id="tip"></div>
 <div id="card"></div>
 <div id="zoomctl"><button id="zin">＋</button><button id="zout">－</button><button id="zrst">⌂</button></div>
@@ -759,7 +759,7 @@ function showCellCard(g, ci){
   const age = (g.age && g.age[cell.li]) ? ` · ≈ ${g.age[cell.li]} 岁` : "";
   card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
     <h3>${esc(cell.nm)}</h3>
-    <div class="meta">${esc(g.title)} · ${esc(cell.bk)}${esc(age)} · ${cell.pts.length} 星点${cell.br?' · <b style="color:#f0c46e">借自湘教版</b>（非人教版）':''}</div>
+    <div class="meta">${esc(g.title)} · ${cell.dm?esc(cell.dm)+" · ":""}${esc(cell.bk)}${esc(age)} · ${cell.pts.length} 星点${cell.br?' · <b style="color:#f0c46e">借自湘教版</b>（非人教版）':''}</div>
     ${cell.nmEn ? `<div class="meta" style="color:#5f7784;margin-top:-2px">${esc(cell.nmEn)}</div>` : ""}
     <div class="k">星 型</div>
     <div>${Object.keys(byT).sort((a,b)=>+a-+b).map(t=>
@@ -848,7 +848,7 @@ function crumb(){
 }
 function hint(){
   hintEl.innerHTML = focus<0
-    ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有"
+    ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 数学的星缕＝知识域"
     : (focusCell<0
         ? "点子星云就地展开 · 点一颗星看它直接的上下游 · 点标尺刻度只看这一册 · Esc 退回两朵并排"
         : "实线＝强依赖 · 虚线＝弱关联 · 卡里列先会（它靠谁）/ 解锁（谁靠它） · Esc 退回星系 ·「← 星系群」回到两朵并排");
@@ -1011,12 +1011,13 @@ function hover(x,y){
     const tag = p.f===1 ? "教材编了 · Marble 没有"
               : p.f===2 ? "Marble 有 · 教材没编"
               : p.f===3 ? "Marble 有 · 教材不编 · 学前指南有目标" : kindName(g,p);
-    tip.innerHTML = `<div>${esc(p.zh || p.n)}</div><div class="t">${esc(g.title)} · ${esc(g.cells[p.c].bk)} · ${esc(tag)}</div>`;
+    const dmp = g.cells[p.c].dm ? esc(g.cells[p.c].dm) + " · " : "";
+    tip.innerHTML = `<div>${esc(p.zh || p.n)}</div><div class="t">${esc(g.title)} · ${dmp}${esc(g.cells[p.c].bk)} · ${esc(tag)}</div>`;
     tip.style.display = "block"; placed(x,y);
     cv.style.cursor = "pointer"; cv.classList.add("enter");
   } else if(h && h.cell){
     const c = h.cell;
-    tip.innerHTML = `<div>${esc(c.nm)}</div><div class="t">${esc(h.g.title)} · ${esc(c.bk)} · ${c.pts.length} 星点${c.br?' · 借自湘教版':''} · 点一下展开</div>`;
+    tip.innerHTML = `<div>${esc(c.nm)}</div><div class="t">${esc(h.g.title)} · ${c.dm?esc(c.dm)+" · ":""}${esc(c.bk)} · ${c.pts.length} 星点${c.br?' · 借自湘教版':''} · 点一下展开</div>`;
     tip.style.display = "block"; placed(x,y);
     cv.style.cursor = "pointer"; cv.classList.add("enter");
   } else if(h && focus < 0){

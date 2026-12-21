@@ -91,6 +91,9 @@ def build_payload():
                           "nb": nebula_of(c),
                           "br": 1 if c["book_id"] in BORROWED_BOOKS else 0,
                           "name": uname,
+                          # uid 只在数学上有（unit_theme 的键）；pair 页要拿它查主题→知识域，
+                          # 语文/英语按 (册, 单元名) 聚合，没有这个键就得回去猜名字
+                          "uid": c.get("unit_id") or "",
                           "zh": gloss["units"].get(uname, "") if c["subject"] == "en" else "",
                           "bid": c["book_id"], "n": 0, "ex": 0, "pr": 0})
         units[uk2i[k]]["n"] += 1

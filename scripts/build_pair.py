@@ -47,6 +47,26 @@ def h(n):
 NEB_ORDER = ["math", "math-jhs", "chn", "en"]
 NEB_NAME = {"math": "小学数学", "math-jhs": "初中数学", "chn": "语文", "en": "英语"}
 
+# ---- 数学の「知识域」= Marble 的 domain，映射复用第一层对照那份 marble_map.json ----
+# 教材 23 个主题 → 11 个域（人为指定的映射，不靠关键词猜）。分缕用它，两盘的"一缕"才同义。
+_MAP = os.path.join(ROOT, "data", "derived", "marble_map.json")
+_THEME_DOM = json.load(open(_MAP, encoding="utf-8"))["themes"]
+from unit_theme import UNIT_THEME  # noqa: E402
+
+DOM_OF_UNIT = {}
+for _uid, _th in UNIT_THEME.items():
+    if _th in _THEME_DOM:
+        DOM_OF_UNIT[_uid] = _THEME_DOM[_th]["domain"]
+DOM_FALLBACK = "综合与实践"
+DOM_CN = {
+    "Geometry": "几何", "Measurement": "测量", "Fractions": "分数·小数·百分数",
+    "Multiplication & Division": "乘除", "Addition & Subtraction": "加减",
+    "Number Representation & Place Value": "数的表示与位值",
+    "Mathematical Thinking": "数学思维", "Data & Statistics": "数据与统计",
+    "Algebra": "代数", "Ratio & Proportion": "比与比例", "Probability": "概率",
+    "Counting & Cardinality": "数数与基数", "综合与实践": "综合与实践",
+}
+
 
 def build_cn():
     d = build_galaxy.build_payload()
@@ -74,22 +94,54 @@ def build_cn():
         lst = [i for i in order if U[i]["nb"] == key]
         if not lst:
             continue
-        tt = sum(max(U[i]["n"], 1) for i in lst) or 1
-        cur = a0s
-        for i in lst:
-            w = span * max(U[i]["n"], 1) / tt
-            u = U[i]
-            a = cur + w * 0.94 / 2
-            r = R0 + u["li"] * dr + (h(i * 3.3) - 0.5) * jit
-            u2c[i] = len(cells)               # 单元序号 ≠ 星团序号：星团是按 (册, 名) 排的
-            cells.append({
-                "x": math.cos(a) * r, "y": (h(i * 7.7) - 0.5) * DEP, "z": math.sin(a) * r,
-                "r": r, "a": a, "li": u["li"], "w": k, "br": u.get("br", 0),
-                "fr": min(max(max(w * r, 8) * 0.62, 16), 62) * 2.35,
-                "nm": u.get("zh") or u["name"], "nmEn": u["name"] if u.get("zh") else "",
-                "bk": d["books"][u["li"]]["label"], "n": u["n"], "pt": [],
-            })
-            cur += w
+        # ---- 数学两朵云：先按知识域切"缕"，缕内再按册次往外走 ----
+        # 为什么要分：Marble 盘每个 domain 一条竖向星缕（它的 cell=(域,起始年龄)），
+        # 我方原来只有 (册, 单元) 一个维度，整条扇区被单元均匀铺满，看上去就是一整条带子。
+        # 域取 marble_map.json 的映射（教材 23 个主题 → Marble 11 个 domain），
+        # 这样两盘的"一缕"指同一件事，不是各切各的。
+        dgroups = None
+        if U[lst[0]]["s"] == "math":
+            buckets = collections.OrderedDict()
+            for i in lst:
+                buckets.setdefault(DOM_OF_UNIT.get(U[i].get("uid"), DOM_FALLBACK), []).append(i)
+            # 缕序＝缕里最早出现的那一册（小的在内、先出现先读），同龄按星点数多的在前
+            dgroups = sorted(buckets.items(),
+                             key=lambda kv: (min(U[i]["li"] for i in kv[1]),
+                                             -sum(max(U[i]["n"], 1) for i in kv[1]), kv[0]))
+            wsum_d = sum(math.sqrt(sum(max(U[i]["n"], 0.06) for i in v)) for _, v in dgroups) or 1
+            d_spans, cur_d = [], a0s
+            for dom, v in dgroups:
+                dw = span * math.sqrt(sum(max(U[i]["n"], 0.06) for i in v)) / wsum_d
+                d_spans.append((dom, v, cur_d, max(dw * 0.94, 0.004)))
+                cur_d += dw
+        else:
+            d_spans = [(None, lst, a0s, span)]
+
+        for dom, dlst, d0, dw in d_spans:
+            # 无论文、英语还是数学的缕，都只占分配宽度的 46%：剩下的一半是缕间空档。
+            # 不这样的话 11 个域首尾相接还是一整条带子；Marble 那边看着是"一缕一缕"，
+            # 靠的正是缕与缕之间那段暗。
+            BAND = 0.46
+            band = dw * BAND
+            # 权重用星点数：259 个单元里有 121 个是活动页/复习页（0 个知识点），
+            # 一视同仁给 1 会把整条扇区吃掉一半，真正的知识缕被压成细缝
+            tt = sum(max(U[i]["n"], 0.06) for i in dlst) or 1
+            cur = d0 + (dw - band) / 2
+            for i in dlst:
+                w = band * max(U[i]["n"], 0.06) / tt
+                u = U[i]
+                a = cur + w * 0.94 / 2
+                r = R0 + u["li"] * dr + (h(i * 3.3) - 0.5) * jit
+                u2c[i] = len(cells)               # 单元序号 ≠ 星团序号：星团是按 (册, 名) 排的
+                cells.append({
+                    "x": math.cos(a) * r, "y": (h(i * 7.7) - 0.5) * DEP, "z": math.sin(a) * r,
+                    "r": r, "a": a, "li": u["li"], "w": k, "br": u.get("br", 0),
+                    "fr": min(max(max(w * r, 8) * 0.62, 16), 62) * 2.35,
+                    "nm": u.get("zh") or u["name"], "nmEn": u["name"] if u.get("zh") else "",
+                    "bk": d["books"][u["li"]]["label"], "n": u["n"], "pt": [],
+                    "dm": DOM_CN.get(dom, "") if dom else "",
+                })
+                cur += w
     # 单元 → 点（保持主图那套"按星型分圈"的散布）
     cell_pts = [[] for _ in cells]
     for pi, p in enumerate(P):
