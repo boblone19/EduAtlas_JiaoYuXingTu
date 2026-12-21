@@ -51,6 +51,7 @@ STEPS = [
     ("清单·库存", "scripts/build_manifest.py"),
     ("清单·6岁前对照指南", "scripts/build_pre6_guide.py"),
     ("清单·课标内容要求", "scripts/build_curriculum_std.py"),
+    ("清单·课标综合与实践", "scripts/build_curriculum_std_activities.py"),
     ("清单·课标↔Marble 对位", "scripts/build_marble_curriculum_map.py"),
 ]
 

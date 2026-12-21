@@ -2,20 +2,20 @@
  "version": 1,
  "note": "课标↔Marble 经教材概念桥接：两边用同一张术语表打分（命中词写进结果，可逐条复核）。『Marble 无』的严格含义是「教材概念层没落到 Marble 条目」，不等于 Marble 真没有。",
  "stats": {
-  "kb": 205,
+  "kb": 220,
   "kbVerdict": {
-   "both": 65,
-   "kb_only": 2,
-   "kb_unmatched": 1,
+   "both": 75,
+   "kb_only": 4,
+   "kb_unmatched": 4,
    "out_of_scope": 137
   },
   "marble": 514,
   "marbleQuad": {
-   "need": 3,
-   "both": 176,
-   "marble_only": 121,
+   "need": 5,
+   "both": 199,
+   "marble_only": 119,
    "mid_unbridged": 87,
-   "covered_no_kb": 127
+   "covered_no_kb": 104
   }
  },
  "kb2marble": [
@@ -84,9 +84,9 @@
      "state": "has"
     },
     {
-     "id": "mt_lC_Q5mSL_I",
-     "name": "Numbers to 10,000",
-     "domain": "数的表示与位值",
+     "id": "mt_M2v1A9OEuM",
+     "name": "Counting Within 1,000",
+     "domain": "数数与基数",
      "state": "has"
     },
     {
@@ -96,26 +96,26 @@
      "state": "has"
     },
     {
-     "id": "mt_M2v1A9OEuM",
-     "name": "Counting Within 1,000",
-     "domain": "数数与基数",
-     "state": "has"
-    },
-    {
      "id": "mt_0ZDouU664X",
      "name": "Counting big collections in groups",
      "domain": "数数与基数",
      "state": "has"
     },
     {
-     "id": "mt_THl9GLxwoL",
-     "name": "The two digits of a two-digit number",
+     "id": "mt_lC_Q5mSL_I",
+     "name": "Numbers to 10,000",
      "domain": "数的表示与位值",
      "state": "has"
     },
     {
      "id": "mt_kJGCjnuelW",
      "name": "Place value understanding and number facts",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_THl9GLxwoL",
+     "name": "The two digits of a two-digit number",
      "domain": "数的表示与位值",
      "state": "has"
     }
@@ -133,57 +133,38 @@
    "verdict": "both",
    "terms": [
     "大小比较",
-    "比与比例",
     "符号"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g2b-u4-g4",
-     "score": 3.1,
+     "score": 2.1,
      "terms": [
-      "大小比较",
-      "比与比例"
+      "大小比较"
      ],
      "name": "会比较万以内数的大小",
      "grade": 2
     },
     {
      "id": "c:mg-math-g1b-u3-g3",
-     "score": 3.1,
+     "score": 2.1,
      "terms": [
-      "大小比较",
-      "比与比例"
+      "大小比较"
      ],
      "name": "会比较 100 以内数的大小",
      "grade": 1
     },
     {
      "id": "c:mg-math-g1a-u5-g2",
-     "score": 3.1,
+     "score": 2.1,
      "terms": [
-      "大小比较",
-      "比与比例"
+      "大小比较"
      ],
      "name": "会把 0～20 按顺序排一排",
      "grade": 1
-    },
-    {
-     "id": "c:mg-math-g2b-u2-g1",
-     "score": 1.6,
-     "terms": [
-      "比与比例"
-     ],
-     "name": "理解余数的意思",
-     "grade": 2
     }
    ],
    "marble": [
-    {
-     "id": "mt_AQcVRBddko",
-     "name": "Ordering Numbers to 1000",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
     {
      "id": "mt__sMrmOv3bx",
      "name": "Place Value Problem-Solving",
@@ -193,6 +174,12 @@
     {
      "id": "mt_MHaiUd2FLA",
      "name": "Comparing Large Numbers",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_AQcVRBddko",
+     "name": "Ordering Numbers to 1000",
      "domain": "数的表示与位值",
      "state": "has"
     },
@@ -280,6 +267,12 @@
    ],
    "marble": [
     {
+     "id": "mt_ehGS_uVSJv",
+     "name": "Inverse: addition undoes subtraction",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
      "id": "mt_3JgrHY221M",
      "name": "Unknown in Addition & Subtraction",
      "domain": "加减",
@@ -288,12 +281,6 @@
     {
      "id": "mt_XuHmIn2xje",
      "name": "Missing number problems (age 7+)",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
-     "id": "mt_ehGS_uVSJv",
-     "name": "Inverse: addition undoes subtraction",
      "domain": "加减",
      "state": "has"
     },
@@ -366,20 +353,8 @@
    ],
    "marble": [
     {
-     "id": "mt_e8CZ7E5qW7",
-     "name": "Number bonds to 9",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
-     "id": "mt__t4afSyZRm",
-     "name": "Fluent adding and subtracting within 20",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
-     "id": "mt_PpWSHA-0kv",
-     "name": "Addition and subtraction strategies",
+     "id": "mt_s2mfRBoTal",
+     "name": "Number bonds",
      "domain": "加减",
      "state": "has"
     },
@@ -390,8 +365,20 @@
      "state": "has"
     },
     {
-     "id": "mt_s2mfRBoTal",
-     "name": "Number bonds",
+     "id": "mt__t4afSyZRm",
+     "name": "Fluent adding and subtracting within 20",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_e8CZ7E5qW7",
+     "name": "Number bonds to 9",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_PpWSHA-0kv",
+     "name": "Addition and subtraction strategies",
      "domain": "加减",
      "state": "has"
     },
@@ -471,14 +458,14 @@
      "state": "has"
     },
     {
-     "id": "mt_gtTl3R5buH",
-     "name": "What Multiplication Means",
+     "id": "mt_zOWwLxa77y",
+     "name": "Reading ×, ÷, and = Symbols",
      "domain": "乘除",
      "state": "has"
     },
     {
-     "id": "mt_zOWwLxa77y",
-     "name": "Reading ×, ÷, and = Symbols",
+     "id": "mt_gtTl3R5buH",
+     "name": "What Multiplication Means",
      "domain": "乘除",
      "state": "has"
     },
@@ -489,14 +476,14 @@
      "state": "has"
     },
     {
-     "id": "mt_Zdv-b-iW5K",
-     "name": "Multiplication and Division Word Problems",
+     "id": "mt_U4cIBXVug4",
+     "name": "Multiplicative Comparison",
      "domain": "乘除",
      "state": "has"
     },
     {
-     "id": "mt_U4cIBXVug4",
-     "name": "Multiplicative Comparison",
+     "id": "mt_Zdv-b-iW5K",
+     "name": "Multiplication and Division Word Problems",
      "domain": "乘除",
      "state": "has"
     }
@@ -538,6 +525,18 @@
    ],
    "marble": [
     {
+     "id": "mt_0ZDouU664X",
+     "name": "Counting big collections in groups",
+     "domain": "数数与基数",
+     "state": "has"
+    },
+    {
+     "id": "mt_OkSJfrmFb_",
+     "name": "Counting forwards and backwards (age 6+)",
+     "domain": "数数与基数",
+     "state": "has"
+    },
+    {
      "id": "mt_x8TshvbbQT",
      "name": "Reading and writing numbers to 120",
      "domain": "数的表示与位值",
@@ -550,12 +549,6 @@
      "state": "has"
     },
     {
-     "id": "mt_0ZDouU664X",
-     "name": "Counting big collections in groups",
-     "domain": "数数与基数",
-     "state": "has"
-    },
-    {
      "id": "mt_M5PPDJStGm",
      "name": "Rote counting to 100",
      "domain": "数数与基数",
@@ -565,12 +558,6 @@
      "id": "mt_9IzhGUZ30z",
      "name": "Number Words to Twenty",
      "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
-     "id": "mt_OkSJfrmFb_",
-     "name": "Counting forwards and backwards (age 6+)",
-     "domain": "数数与基数",
      "state": "has"
     }
    ]
@@ -625,15 +612,15 @@
      "state": "has"
     },
     {
-     "id": "mt_Zdv-b-iW5K",
-     "name": "Multiplication and Division Word Problems",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt_O_UOTiMvT_",
      "name": "Guided Multi-Step Problem Solving",
      "domain": "数学思维",
+     "state": "has"
+    },
+    {
+     "id": "mt_Zdv-b-iW5K",
+     "name": "Multiplication and Division Word Problems",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -643,14 +630,14 @@
      "state": "has"
     },
     {
-     "id": "mt_yJmvUCCym7",
-     "name": "Addition and subtraction word problems",
+     "id": "mt_VAWV_l7J0D",
+     "name": "Early Word Problems",
      "domain": "加减",
      "state": "has"
     },
     {
-     "id": "mt_VAWV_l7J0D",
-     "name": "Early Word Problems",
+     "id": "mt_yJmvUCCym7",
+     "name": "Addition and subtraction word problems",
      "domain": "加减",
      "state": "has"
     }
@@ -757,21 +744,15 @@
      "state": "has"
     },
     {
-     "id": "mt__casygEB85",
-     "name": "Rounding whole numbers and decimals",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
-     "id": "mt_QU5R7Aajy9",
-     "name": "Rounding Answers",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt_U9sme87C32",
      "name": "Rounding to decimal places or significant figures",
      "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_Ii1hV4V5ql",
+     "name": "Rounding hundredths to whole numbers or tenths",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -781,9 +762,15 @@
      "state": "has"
     },
     {
-     "id": "mt_Ii1hV4V5ql",
-     "name": "Rounding hundredths to whole numbers or tenths",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt__casygEB85",
+     "name": "Rounding whole numbers and decimals",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -799,127 +786,111 @@
    "text": "（2）结合具体情境，初步认识小数和分数，感悟分数单位（例",
    "verdict": "both",
    "terms": [
-    "人民币",
     "分数",
     "小数",
-    "数的认识",
-    "时间"
+    "数的认识"
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g3a-u8-g4",
-     "score": 4.6,
+     "id": "c:mg-math-g4b-u4-g5",
+     "score": 3.6,
      "terms": [
-      "人民币",
-      "分数",
-      "数的认识",
-      "时间"
+      "小数",
+      "数的认识"
      ],
-     "name": "会求一个整体的几分之一、几分之几是多少",
-     "grade": 3
+     "name": "会用四舍五入求小数的近似数",
+     "grade": 4
     },
     {
-     "id": "c:mg-math-g3a-u8-g3",
-     "score": 4.6,
+     "id": "c:mg-math-g4b-u4-g4",
+     "score": 3.6,
      "terms": [
-      "人民币",
-      "分数",
-      "数的认识",
-      "时间"
+      "小数",
+      "数的认识"
      ],
-     "name": "会算同分母分数的加、减法",
-     "grade": 3
+     "name": "会进行小数与单位之间的换算",
+     "grade": 4
     },
     {
-     "id": "c:mg-math-g3a-u8-g2",
-     "score": 4.6,
+     "id": "c:mg-math-g4b-u4-g3",
+     "score": 3.6,
      "terms": [
-      "人民币",
-      "分数",
-      "数的认识",
-      "时间"
+      "小数",
+      "数的认识"
      ],
-     "name": "会比较同分母分数的大小",
-     "grade": 3
+     "name": "知道小数点移动怎样引起小数大小的变化",
+     "grade": 4
     },
     {
-     "id": "c:mg-math-g3a-u8-g1",
-     "score": 4.6,
+     "id": "c:mg-math-g4b-u4-g2",
+     "score": 3.6,
      "terms": [
-      "人民币",
-      "分数",
-      "数的认识",
-      "时间"
+      "小数",
+      "数的认识"
      ],
-     "name": "认识几分之一、几分之几",
-     "grade": 3
+     "name": "知道小数的性质",
+     "grade": 4
     }
    ],
    "marble": [
     {
-     "id": "mt_cFltwUQi-d",
-     "name": "Fractions of amounts",
+     "id": "mt_U9sme87C32",
+     "name": "Rounding to decimal places or significant figures",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_Ii1hV4V5ql",
+     "name": "Rounding hundredths to whole numbers or tenths",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
-     "id": "mt_CBHwluE6Lp",
-     "name": "Adding Fractions (Same Denominator)",
+     "id": "mt_Fl7b8q9pI1",
+     "name": "Rounding tenths to whole numbers",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
-     "id": "mt_a1FdAsRKOF",
-     "name": "Simple Fraction Sums",
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt__casygEB85",
+     "name": "Rounding whole numbers and decimals",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_w1_convdec1",
+     "name": "Converting metric units with decimals",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_EDgw64OmfA",
+     "name": "Place Value × 10 and / 10",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_wPgpMJ0-PA",
+     "name": "Multiplying and dividing by 10, 100 and 1,000",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt_kDMKJ5Ztt6",
+     "name": "Dividing by 10 and 100",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
-     "id": "mt_HnKbuCliNS",
-     "name": "Comparing fractions (age 8+)",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_IfEgu0X449",
-     "name": "Comparing fractions",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_vKcxX6iNOA",
-     "name": "Basic Fraction Notation",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_g3W0mdADVu",
-     "name": "Finding halves and quarters (age 5+)",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_Xp-rj46S2w",
-     "name": "Partitioning shapes into equal shares",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_ndGqFPWyen",
-     "name": "Fractions of a whole",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_gC-6JXAG5S",
-     "name": "Halves, quarters and eighths",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_-hTTat0mBR",
-     "name": "What Is a Half?",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_HLUqHJ9Y7n",
+     "name": "Patterns with Powers of Ten",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -935,18 +906,15 @@
    "text": "9）；会同分母分数的加减法和一位小数的加减法。",
    "verdict": "both",
    "terms": [
-    "人民币",
     "分数",
     "加减法",
-    "小数",
-    "时间"
+    "小数"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g4b-u10-g1",
-     "score": 4.6,
+     "score": 3.6,
      "terms": [
-      "人民币",
       "加减法",
       "小数"
      ],
@@ -954,51 +922,46 @@
      "grade": 4
     },
     {
-     "id": "c:mg-math-g3a-u8-g3",
-     "score": 4.6,
+     "id": "c:sup-math-g4b-u1-s1",
+     "score": 2.6,
      "terms": [
-      "人民币",
-      "分数",
-      "加减法",
-      "时间"
+      "加减法"
      ],
-     "name": "会算同分母分数的加、减法",
-     "grade": 3
-    },
-    {
-     "id": "c:mg-math-g4a-u5-g1",
-     "score": 3.6,
-     "terms": [
-      "人民币",
-      "加减法",
-      "时间"
-     ],
-     "name": "认识「总量等于各部分之和」的加法模型",
+     "name": "除法是乘法的逆运算（已知积与一个因数，求另一个因数）",
      "grade": 4
     },
     {
-     "id": "c:mg-math-g3a-u9-g1",
-     "score": 3.6,
+     "id": "c:mg-math-g4b-u6-g2",
+     "score": 2.6,
      "terms": [
-      "人民币",
-      "分数",
-      "时间"
+      "加减法",
+      "小数"
      ],
-     "name": "把混合运算、多位数乘一位数、长度单位、线和角、分数串起来复习",
-     "grade": 3
+     "name": "会算小数连加",
+     "grade": 4
+    },
+    {
+     "id": "c:mg-math-g4b-u6-g1",
+     "score": 2.6,
+     "terms": [
+      "加减法",
+      "小数"
+     ],
+     "name": "会笔算小数加、减法",
+     "grade": 4
     }
    ],
    "marble": [
     {
-     "id": "mt_CBHwluE6Lp",
-     "name": "Adding Fractions (Same Denominator)",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_VUQNveSYjQ",
+     "name": "Using inverse operations",
+     "domain": "乘除",
      "state": "has"
     },
     {
-     "id": "mt_a1FdAsRKOF",
-     "name": "Simple Fraction Sums",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_JH_6RpNWjr",
+     "name": "Adding and subtracting decimals",
+     "domain": "加减",
      "state": "has"
     }
    ]
@@ -1079,9 +1042,9 @@
      "state": "has"
     },
     {
-     "id": "mt_p-nbe0w_lf",
-     "name": "Multi-step four-operation word problems (with remainders)",
-     "domain": "乘除",
+     "id": "mt_M1tnXqmYbn",
+     "name": "Adding and subtracting (age 10+)",
+     "domain": "加减",
      "state": "has"
     },
     {
@@ -1091,9 +1054,15 @@
      "state": "has"
     },
     {
-     "id": "mt_SmghasIvbT",
-     "name": "Multi-Step Problem Solving",
-     "domain": "数学思维",
+     "id": "mt_p-nbe0w_lf",
+     "name": "Multi-step four-operation word problems (with remainders)",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt_-F_Lv_apzH",
+     "name": "Adding and subtracting (age 9+)",
+     "domain": "加减",
      "state": "has"
     },
     {
@@ -1103,15 +1072,9 @@
      "state": "has"
     },
     {
-     "id": "mt_M1tnXqmYbn",
-     "name": "Adding and subtracting (age 10+)",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
-     "id": "mt_-F_Lv_apzH",
-     "name": "Adding and subtracting (age 9+)",
-     "domain": "加减",
+     "id": "mt_SmghasIvbT",
+     "name": "Multi-Step Problem Solving",
+     "domain": "数学思维",
      "state": "has"
     }
    ]
@@ -1128,35 +1091,20 @@
    "verdict": "both",
    "terms": [
     "乘除法",
-    "人民币",
     "加减法",
     "字母表示数",
-    "时间",
     "运算律"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g4b-u10-g1",
-     "score": 7.1,
+     "score": 6.1,
      "terms": [
       "乘除法",
-      "人民币",
       "加减法",
       "运算律"
      ],
      "name": "把四则运算、运算律、小数、三角形、图形运动、统计串起来复习",
-     "grade": 4
-    },
-    {
-     "id": "c:mg-math-g4b-u3-g2",
-     "score": 5.1,
-     "terms": [
-      "乘除法",
-      "人民币",
-      "时间",
-      "运算律"
-     ],
-     "name": "理解并会用乘法交换律、结合律和分配律",
      "grade": 4
     },
     {
@@ -1178,24 +1126,28 @@
      ],
      "name": "知道有关 0 的运算规律",
      "grade": 4
+    },
+    {
+     "id": "c:mg-math-g4b-u1-g1",
+     "score": 4.6,
+     "terms": [
+      "乘除法",
+      "加减法"
+     ],
+     "name": "知道四则运算的顺序",
+     "grade": 4
     }
    ],
    "marble": [
     {
-     "id": "mt_C9ZfT-4cgn",
-     "name": "Commutative Multiplication",
-     "domain": "乘除",
+     "id": "mt_M1tnXqmYbn",
+     "name": "Adding and subtracting (age 10+)",
+     "domain": "加减",
      "state": "has"
     },
     {
-     "id": "mt_Lb2ZnMdkYR",
-     "name": "Properties of Operations",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
-     "id": "mt_AR-K72OIIO",
-     "name": "Multiply & Add Problems",
+     "id": "mt_RXnyhCRYXA",
+     "name": "Multi-step problems: choosing operations",
      "domain": "乘除",
      "state": "has"
     },
@@ -1206,15 +1158,9 @@
      "state": "has"
     },
     {
-     "id": "mt_RXnyhCRYXA",
-     "name": "Multi-step problems: choosing operations",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
-     "id": "mt_SmghasIvbT",
-     "name": "Multi-Step Problem Solving",
-     "domain": "数学思维",
+     "id": "mt_-F_Lv_apzH",
+     "name": "Adding and subtracting (age 9+)",
+     "domain": "加减",
      "state": "has"
     },
     {
@@ -1224,20 +1170,32 @@
      "state": "has"
     },
     {
-     "id": "mt_M1tnXqmYbn",
-     "name": "Adding and subtracting (age 10+)",
-     "domain": "加减",
-     "state": "has"
-    },
-    {
-     "id": "mt_-F_Lv_apzH",
-     "name": "Adding and subtracting (age 9+)",
-     "domain": "加减",
+     "id": "mt_SmghasIvbT",
+     "name": "Multi-Step Problem Solving",
+     "domain": "数学思维",
      "state": "has"
     },
     {
      "id": "mt_pjfmCMMPjO",
      "name": "Mental multiplication and division",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt_jHgRQ4hR0g",
+     "name": "Order of operations",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt_X5cypSGoGU",
+     "name": "Priority of operations",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt_8jFSnXxqQD",
+     "name": "Brackets in Expressions",
      "domain": "乘除",
      "state": "has"
     }
@@ -1292,6 +1250,15 @@
      "grade": 3
     },
     {
+     "id": "c:sup-math-g3a-u4-s5",
+     "score": 1.6,
+     "terms": [
+      "估算"
+     ],
+     "name": "会用已知质量的物品当标准去估测（没有秤的时候）",
+     "grade": 3
+    },
+    {
      "id": "c:mg-math-g4a-u4-g3",
      "score": 1.6,
      "terms": [
@@ -1299,15 +1266,6 @@
      ],
      "name": "用估算判断钱够不够",
      "grade": 4
-    },
-    {
-     "id": "c:mg-math-g3a-u5-g3",
-     "score": 1.6,
-     "terms": [
-      "估算"
-     ],
-     "name": "用乘法估算解决「钱够不够」这类问题",
-     "grade": 3
     }
    ],
    "marble": [
@@ -1330,8 +1288,8 @@
      "state": "has"
     },
     {
-     "id": "mt_CDa5AVakLE",
-     "name": "Two-step addition and subtraction problems",
+     "id": "mt_-F_Lv_apzH",
+     "name": "Adding and subtracting (age 9+)",
      "domain": "加减",
      "state": "has"
     },
@@ -1342,15 +1300,27 @@
      "state": "has"
     },
     {
-     "id": "mt_-F_Lv_apzH",
-     "name": "Adding and subtracting (age 9+)",
+     "id": "mt_CDa5AVakLE",
+     "name": "Two-step addition and subtraction problems",
      "domain": "加减",
      "state": "has"
     },
     {
-     "id": "mt_iQYPw8bMfN",
-     "name": "Working with money",
-     "domain": "数学思维",
+     "id": "mt_mFJ-2ZF6Tk",
+     "name": "Estimating, comparing and calculating measures and money",
+     "domain": "测量",
+     "state": "form"
+    },
+    {
+     "id": "mt_bnwHo5wfCD",
+     "name": "Comparing mass and capacity indirectly",
+     "domain": "测量",
+     "state": "form"
+    },
+    {
+     "id": "mt_zd0YkB3xNj",
+     "name": "Measuring mass and weight",
+     "domain": "测量",
      "state": "has"
     }
    ]
@@ -1419,8 +1389,8 @@
      "state": "has"
     },
     {
-     "id": "mt_CDa5AVakLE",
-     "name": "Two-step addition and subtraction problems",
+     "id": "mt_-F_Lv_apzH",
+     "name": "Adding and subtracting (age 9+)",
      "domain": "加减",
      "state": "has"
     },
@@ -1431,8 +1401,8 @@
      "state": "has"
     },
     {
-     "id": "mt_-F_Lv_apzH",
-     "name": "Adding and subtracting (age 9+)",
+     "id": "mt_CDa5AVakLE",
+     "name": "Two-step addition and subtraction problems",
      "domain": "加减",
      "state": "has"
     },
@@ -1455,34 +1425,10 @@
    "text": "（3）在具体情境中，认识常见数量关系：总量三分量十分量（例",
    "verdict": "both",
    "terms": [
-    "人民币",
     "数的认识",
-    "时间",
     "模型"
    ],
    "concepts": [
-    {
-     "id": "c:mg-math-g4a-u5-g1",
-     "score": 5.6,
-     "terms": [
-      "人民币",
-      "数的认识",
-      "时间",
-      "模型"
-     ],
-     "name": "认识「总量等于各部分之和」的加法模型",
-     "grade": 4
-    },
-    {
-     "id": "c:mg-math-g4a-u5-g3",
-     "score": 3.6,
-     "terms": [
-      "时间",
-      "模型"
-     ],
-     "name": "用「路程 = 速度 × 时间」解决行程问题",
-     "grade": 4
-    },
     {
      "id": "c:mg-math-g4a-u5-g2",
      "score": 3.6,
@@ -1494,24 +1440,35 @@
      "grade": 4
     },
     {
-     "id": "c:mg-math-g3b-u4-g1",
+     "id": "c:mg-math-g4a-u5-g1",
      "score": 3.6,
      "terms": [
-      "人民币",
       "数的认识",
-      "时间"
+      "模型"
      ],
-     "name": "认识面积单位平方厘米、平方分米、平方米",
-     "grade": 3
+     "name": "认识「总量等于各部分之和」的加法模型",
+     "grade": 4
+    },
+    {
+     "id": "c:mg-math-g4b-u8-g1",
+     "score": 2.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "理解平均数的意义",
+     "grade": 4
+    },
+    {
+     "id": "c:mg-math-g4b-u4-g5",
+     "score": 2.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "会用四舍五入求小数的近似数",
+     "grade": 4
     }
    ],
    "marble": [
-    {
-     "id": "mt_kLQOzZYrd5",
-     "name": "Compound Units",
-     "domain": "比与比例",
-     "state": "has"
-    },
     {
      "id": "mt_AR-K72OIIO",
      "name": "Multiply & Add Problems",
@@ -1519,9 +1476,39 @@
      "state": "has"
     },
     {
-     "id": "mt_y1n0Zwhoca",
-     "name": "Area (age 8+)",
-     "domain": "测量",
+     "id": "mt_Cg8VPguS_V",
+     "name": "Calculating the Mean",
+     "domain": "数据与统计",
+     "state": "has"
+    },
+    {
+     "id": "mt_U9sme87C32",
+     "name": "Rounding to decimal places or significant figures",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_Ii1hV4V5ql",
+     "name": "Rounding hundredths to whole numbers or tenths",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_Fl7b8q9pI1",
+     "name": "Rounding tenths to whole numbers",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt__casygEB85",
+     "name": "Rounding whole numbers and decimals",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -1537,58 +1524,63 @@
    "text": "13）、总价=单价×数量、路程=速度×时间；能利用这些关系解决简单的实际问题。",
    "verdict": "both",
    "terms": [
-    "应用意识",
-    "时间"
+    "应用意识"
    ],
    "concepts": [
     {
-     "id": "c:sup-math-g3b-u6-s3",
+     "id": "c:mg-math-g3b-u2-g3",
      "score": 2.6,
      "terms": [
-      "时间"
+      "应用意识"
      ],
-     "name": "会算经过的天数（保质期到哪天、假期有多少天）",
+     "name": "会用除法估算解决问题",
      "grade": 3
     },
     {
-     "id": "c:sup-math-g3b-u6-s2",
+     "id": "c:mg-math-g3a-u2-g3",
      "score": 2.6,
      "terms": [
-      "时间"
+      "应用意识"
      ],
-     "name": "知道平年 2 月 28 天、闰年 29 天，会判断某一年是平年还是闰年",
-     "grade": 3
-    },
-    {
-     "id": "c:sup-math-g3b-u6-s1",
-     "score": 2.6,
-     "terms": [
-      "时间"
-     ],
-     "name": "知道一年有 12 个月，大月 31 天、小月 30 天，2 月除外",
-     "grade": 3
-    },
-    {
-     "id": "c:mg-math-g3b-u6-g1",
-     "score": 2.6,
-     "terms": [
-      "时间"
-     ],
-     "name": "在「年、月、日的秘密」活动里查日历、算经过的天数",
+     "name": "用两步计算解决实际问题",
      "grade": 3
     }
    ],
    "marble": [
     {
-     "id": "mt_tVvZVWO5d6",
-     "name": "Using a calendar",
-     "domain": "测量",
+     "id": "mt_ilPrU0cbtT",
+     "name": "Estimation to check answers to calculations",
+     "domain": "乘除",
      "state": "has"
     },
     {
-     "id": "mt_bj1YCgNWUx",
-     "name": "Days, Weeks, Months & Years",
-     "domain": "测量",
+     "id": "mt_p-nbe0w_lf",
+     "name": "Multi-step four-operation word problems (with remainders)",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt_yTWxkzzoOZ",
+     "name": "Two-Step Word Problems",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_-F_Lv_apzH",
+     "name": "Adding and subtracting (age 9+)",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_RKeheOL9uo",
+     "name": "Multi-Step Problem Solving",
+     "domain": "数学思维",
+     "state": "has"
+    },
+    {
+     "id": "mt_CDa5AVakLE",
+     "name": "Two-step addition and subtraction problems",
+     "domain": "加减",
      "state": "has"
     }
    ]
@@ -1666,8 +1658,8 @@
      "state": "has"
     },
     {
-     "id": "mt_CDa5AVakLE",
-     "name": "Two-step addition and subtraction problems",
+     "id": "mt_-F_Lv_apzH",
+     "name": "Adding and subtracting (age 9+)",
      "domain": "加减",
      "state": "has"
     },
@@ -1678,8 +1670,8 @@
      "state": "has"
     },
     {
-     "id": "mt_-F_Lv_apzH",
-     "name": "Adding and subtracting (age 9+)",
+     "id": "mt_CDa5AVakLE",
+     "name": "Two-step addition and subtraction problems",
      "domain": "加减",
      "state": "has"
     },
@@ -1708,15 +1700,13 @@
    "text": "（1）知道2，3，5的倍数的特征，了解公倍数和最小公倍数，了解公因数和最大公因数，了解奇数、偶数、质数（或素数）和合数。",
    "verdict": "both",
    "terms": [
-    "倍数",
     "因数倍数"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g5b-u2-g3",
-     "score": 2.6,
+     "score": 1.6,
      "terms": [
-      "倍数",
       "因数倍数"
      ],
      "name": "认识质数和合数",
@@ -1724,9 +1714,8 @@
     },
     {
      "id": "c:mg-math-g5b-u2-g2",
-     "score": 2.6,
+     "score": 1.6,
      "terms": [
-      "倍数",
       "因数倍数"
      ],
      "name": "知道 2、5、3 的倍数的特征",
@@ -1734,9 +1723,8 @@
     },
     {
      "id": "c:mg-math-g5b-u2-g1",
-     "score": 2.6,
+     "score": 1.6,
      "terms": [
-      "倍数",
       "因数倍数"
      ],
      "name": "认识因数和倍数",
@@ -1744,9 +1732,8 @@
     },
     {
      "id": "c:mg-math-g5b-u11-g1",
-     "score": 2.6,
+     "score": 1.6,
      "terms": [
-      "倍数",
       "因数倍数"
      ],
      "name": "把因数与倍数、长方体正方体、分数、图形运动、统计、找次品串起来复习",
@@ -1761,14 +1748,14 @@
      "state": "has"
     },
     {
-     "id": "mt_xhoOWnhtHq",
-     "name": "Factors, multiples, and primes (age 11+)",
+     "id": "mt_0Wg5F97osg",
+     "name": "Problem solving with factors, multiples, squares, and cubes",
      "domain": "乘除",
      "state": "has"
     },
     {
-     "id": "mt_0Wg5F97osg",
-     "name": "Problem solving with factors, multiples, squares, and cubes",
+     "id": "mt_xhoOWnhtHq",
+     "name": "Factors, multiples, and primes (age 11+)",
      "domain": "乘除",
      "state": "has"
     },
@@ -1803,60 +1790,50 @@
    "text": "（2）结合具体情境探索并理解小数和分数的意义，感悟计数单位；会进行小数、分数的转化，进一步发展数感和符号意识。",
    "verdict": "both",
    "terms": [
-    "人民币",
     "分数",
     "小数",
     "数位",
     "数的认识",
-    "时间",
     "符号"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g5b-u5-g5",
-     "score": 6.6,
+     "score": 4.6,
      "terms": [
-      "人民币",
       "分数",
       "小数",
-      "数的认识",
-      "时间"
+      "数的认识"
      ],
      "name": "会进行分数和小数的互化",
      "grade": 5
     },
     {
      "id": "c:sup-math-g5b-u5-s3",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
-      "人民币",
       "分数",
-      "数的认识",
-      "时间"
+      "数的认识"
      ],
      "name": "会在直线上用点表示分数，看出分数单位就是直线上的最小刻度",
      "grade": 5
     },
     {
      "id": "c:sup-math-g5b-u5-s2",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
-      "人民币",
       "分数",
-      "数的认识",
-      "时间"
+      "数的认识"
      ],
      "name": "分数单位：把单位「1」平均分成若干份，表示其中一份的数；几个分数单位组成一个分数",
      "grade": 5
     },
     {
      "id": "c:sup-math-g5b-u5-s1",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
-      "人民币",
       "分数",
-      "数的认识",
-      "时间"
+      "数的认识"
      ],
      "name": "分数与除法的关系：a ÷ b = a/b（b≠0）；求一个数是另一个数的几分之几用除法",
      "grade": 5
@@ -1864,9 +1841,15 @@
    ],
    "marble": [
     {
-     "id": "mt_DRlbMok2lT",
-     "name": "Fraction-Decimal Equivalents",
+     "id": "mt_NaqEP8xDhZ",
+     "name": "Converting tenths to hundredths",
      "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_hlGKg5M7qJ",
+     "name": "Fractions, Decimals & Percentages",
+     "domain": "数学思维",
      "state": "has"
     },
     {
@@ -1876,8 +1859,8 @@
      "state": "has"
     },
     {
-     "id": "mt_NaqEP8xDhZ",
-     "name": "Converting tenths to hundredths",
+     "id": "mt_DRlbMok2lT",
+     "name": "Fraction-Decimal Equivalents",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
@@ -1885,12 +1868,6 @@
      "id": "mt_4K1dr204Hi",
      "name": "Decimals and fractions (age 10+)",
      "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_hlGKg5M7qJ",
-     "name": "Fractions, Decimals & Percentages",
-     "domain": "数学思维",
      "state": "has"
     },
     {
@@ -1925,55 +1902,45 @@
    "verdict": "both",
    "terms": [
     "乘除法",
-    "人民币",
-    "分数",
-    "时间"
+    "分数"
    ],
    "concepts": [
     {
      "id": "c:sup-math-g5b-u5-s1",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
       "乘除法",
-      "人民币",
-      "分数",
-      "时间"
+      "分数"
      ],
      "name": "分数与除法的关系：a ÷ b = a/b（b≠0）；求一个数是另一个数的几分之几用除法",
      "grade": 5
     },
     {
      "id": "c:mg-math-g6a-u9-g1",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
       "乘除法",
-      "人民币",
-      "分数",
-      "时间"
+      "分数"
      ],
      "name": "把位置、分数乘除法、圆、百分数串起来复习",
      "grade": 6
     },
     {
      "id": "c:mg-math-g6a-u3-g3",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
       "乘除法",
-      "人民币",
-      "分数",
-      "时间"
+      "分数"
      ],
      "name": "会解决「已知一个数的几分之几是多少",
      "grade": 6
     },
     {
      "id": "c:mg-math-g6a-u3-g2",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
       "乘除法",
-      "人民币",
-      "分数",
-      "时间"
+      "分数"
      ],
      "name": "会算分数除法",
      "grade": 6
@@ -1984,12 +1951,6 @@
      "id": "mt_xAf2bu9wYK",
      "name": "One Quantity as a Fraction",
      "domain": "比与比例",
-     "state": "has"
-    },
-    {
-     "id": "mt_FieL-vVTI_",
-     "name": "Advanced Multi-Step Problems",
-     "domain": "数学思维",
      "state": "has"
     },
     {
@@ -2005,15 +1966,9 @@
      "state": "has"
     },
     {
-     "id": "mt_1PAWhRhpdg",
-     "name": "Dividing by Fractions",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_9Y96vxG_LH",
-     "name": "Dividing fractions",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_FieL-vVTI_",
+     "name": "Advanced Multi-Step Problems",
+     "domain": "数学思维",
      "state": "has"
     },
     {
@@ -2023,8 +1978,20 @@
      "state": "has"
     },
     {
+     "id": "mt_1PAWhRhpdg",
+     "name": "Dividing by Fractions",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
      "id": "mt_rCMdwG-YOE",
      "name": "Dividing unit fractions and whole numbers",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_9Y96vxG_LH",
+     "name": "Dividing fractions",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     }
@@ -2042,24 +2009,20 @@
    "verdict": "both",
    "terms": [
     "乘除法",
-    "人民币",
     "分数",
     "加减法",
     "四则关系",
     "四则运算",
     "小数",
-    "时间",
     "运算顺序"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g6a-u2-g2",
-     "score": 7.6,
+     "score": 5.6,
      "terms": [
       "乘除法",
-      "人民币",
       "分数",
-      "时间",
       "运算顺序"
      ],
      "name": "会算分数乘法的混合运算",
@@ -2067,12 +2030,10 @@
     },
     {
      "id": "c:mg-math-g5b-u7-g3",
-     "score": 7.6,
+     "score": 5.6,
      "terms": [
-      "人民币",
       "分数",
       "加减法",
-      "时间",
       "运算顺序"
      ],
      "name": "会算分数加减混合运算",
@@ -2080,24 +2041,20 @@
     },
     {
      "id": "c:sup-math-g5b-u5-s1",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
       "乘除法",
-      "人民币",
-      "分数",
-      "时间"
+      "分数"
      ],
      "name": "分数与除法的关系：a ÷ b = a/b（b≠0）；求一个数是另一个数的几分之几用除法",
      "grade": 5
     },
     {
      "id": "c:mg-math-g6a-u9-g1",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
       "乘除法",
-      "人民币",
-      "分数",
-      "时间"
+      "分数"
      ],
      "name": "把位置、分数乘除法、圆、百分数串起来复习",
      "grade": 6
@@ -2192,9 +2149,9 @@
    ],
    "marble": [
     {
-     "id": "mt_lvaSGHwvQ5",
-     "name": "Real-world fraction multiplication",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_ZOJ6EbdPOb",
+     "name": "Understanding fractions",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -2204,21 +2161,21 @@
      "state": "has"
     },
     {
-     "id": "mt_ZOJ6EbdPOb",
-     "name": "Understanding fractions",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
-     "id": "mt_FieL-vVTI_",
-     "name": "Advanced Multi-Step Problems",
-     "domain": "数学思维",
+     "id": "mt_lvaSGHwvQ5",
+     "name": "Real-world fraction multiplication",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
      "id": "mt_3y7xKP9MjU",
      "name": "Fractions of amounts (harder)",
      "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_FieL-vVTI_",
+     "name": "Advanced Multi-Step Problems",
+     "domain": "数学思维",
      "state": "has"
     },
     {
@@ -2320,102 +2277,81 @@
    "text": "（4）在实际情境中理解比和比例以及按比例分配的含义，能解决简单的问题。",
    "verdict": "both",
    "terms": [
-    "人民币",
-    "时间",
     "比与比例"
    ],
    "concepts": [
     {
-     "id": "c:sup-math-g6b-u7-s2",
-     "score": 3.6,
+     "id": "c:sup-math-g6b-u5-s3",
+     "score": 1.6,
      "terms": [
-      "人民币",
-      "时间",
       "比与比例"
      ],
-     "name": "比的意义、各部分名称与基本性质（整理和复习，要求填表回忆）",
+     "name": "会解比例：求比例中的未知项",
      "grade": 6
-    },
-    {
-     "id": "c:mg-math-g6b-u2-g2",
-     "score": 3.6,
-     "terms": [
-      "人民币",
-      "时间",
-      "比与比例"
-     ],
-     "name": "会比较不同商场的促销方式",
-     "grade": 6
-    },
-    {
-     "id": "c:mg-math-g5b-u5-g4",
-     "score": 3.6,
-     "terms": [
-      "人民币",
-      "时间",
-      "比与比例"
-     ],
-     "name": "会约分、通分",
-     "grade": 5
     },
     {
      "id": "c:sup-math-g6b-u5-s1",
-     "score": 2.6,
+     "score": 1.6,
      "terms": [
-      "人民币",
       "比与比例"
      ],
      "name": "图形的放大与缩小：按 n:1 放大就是把各边放大到原来的 n 倍，内角不变",
+     "grade": 6
+    },
+    {
+     "id": "c:mg-math-g6b-u5-g4",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "会用比例解决水费、用电天数这类正、反比例问题",
+     "grade": 6
+    },
+    {
+     "id": "c:mg-math-g6b-u5-g3",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "会用比例尺求图上距离和实际距离",
      "grade": 6
     }
    ],
    "marble": [
     {
-     "id": "mt_Qe2PsFmSAH",
-     "name": "Comparing best buys",
-     "domain": "测量",
-     "state": "has"
-    },
-    {
-     "id": "mt_HnKbuCliNS",
-     "name": "Comparing fractions (age 8+)",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_SXbZ3bC9z7",
-     "name": "Comparing fractions (age 9+)",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_w1_advfract",
-     "name": "Advanced Fraction Terminology",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_NaqEP8xDhZ",
-     "name": "Converting tenths to hundredths",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_ebPelt-qAl",
-     "name": "Equivalent fractions (age 9+)",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_b7T-CjOYUR",
-     "name": "Simplifying Fractions",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
      "id": "mt_2OtRUM_0zW",
      "name": "Scale and similar shapes",
      "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_yqZiX6vS7D",
+     "name": "Real-World Mathematical Modelling",
+     "domain": "数学思维",
+     "state": "has"
+    },
+    {
+     "id": "mt_h0gJcSuwdL",
+     "name": "Ratio Problems",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_FnUJMXPUZX",
+     "name": "Unequal Sharing with Fractions",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_1badik7iKJ",
+     "name": "Scale drawings and maps",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_8xVHooT4aI",
+     "name": "Real-World Maths Modelling",
+     "domain": "数学思维",
      "state": "has"
     }
    ]
@@ -2432,20 +2368,9 @@
    "verdict": "both",
    "terms": [
     "数的认识",
-    "比与比例",
     "规律"
    ],
    "concepts": [
-    {
-     "id": "c:mg-math-g5b-u5-g4",
-     "score": 3.6,
-     "terms": [
-      "数的认识",
-      "比与比例"
-     ],
-     "name": "会约分、通分",
-     "grade": 5
-    },
     {
      "id": "c:sup-math-g5b-u5-s3",
      "score": 2.6,
@@ -2472,45 +2397,18 @@
      ],
      "name": "分数与除法的关系：a ÷ b = a/b（b≠0）；求一个数是另一个数的几分之几用除法",
      "grade": 5
+    },
+    {
+     "id": "c:mg-math-g6a-u7-g1",
+     "score": 2.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "理解百分数的意义",
+     "grade": 6
     }
    ],
    "marble": [
-    {
-     "id": "mt_HnKbuCliNS",
-     "name": "Comparing fractions (age 8+)",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_SXbZ3bC9z7",
-     "name": "Comparing fractions (age 9+)",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_w1_advfract",
-     "name": "Advanced Fraction Terminology",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_NaqEP8xDhZ",
-     "name": "Converting tenths to hundredths",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_ebPelt-qAl",
-     "name": "Equivalent fractions (age 9+)",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_b7T-CjOYUR",
-     "name": "Simplifying Fractions",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
     {
      "id": "mt_Kr3IyA6m-O",
      "name": "Fractions on a number line",
@@ -2527,6 +2425,30 @@
      "id": "mt_xAf2bu9wYK",
      "name": "One Quantity as a Fraction",
      "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_ZM9mhHsyYZ",
+     "name": "Understanding Percentages",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_4ubP_RMg9o",
+     "name": "Percentage and decimal equivalents",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_ALUrJpY0cZ",
+     "name": "Percentages as Fractions",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_hlGKg5M7qJ",
+     "name": "Fractions, Decimals & Percentages",
+     "domain": "数学思维",
      "state": "has"
     }
    ]
@@ -2591,9 +2513,9 @@
      "state": "has"
     },
     {
-     "id": "mt_lvaSGHwvQ5",
-     "name": "Real-world fraction multiplication",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_ZOJ6EbdPOb",
+     "name": "Understanding fractions",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -2603,21 +2525,21 @@
      "state": "has"
     },
     {
-     "id": "mt_ZOJ6EbdPOb",
-     "name": "Understanding fractions",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
-     "id": "mt_FieL-vVTI_",
-     "name": "Advanced Multi-Step Problems",
-     "domain": "数学思维",
+     "id": "mt_lvaSGHwvQ5",
+     "name": "Real-world fraction multiplication",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
      "id": "mt_3y7xKP9MjU",
      "name": "Fractions of amounts (harder)",
      "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_FieL-vVTI_",
+     "name": "Advanced Multi-Step Problems",
+     "domain": "数学思维",
      "state": "has"
     },
     {
@@ -2645,71 +2567,55 @@
    "text": "（1）通过实物和模型辨认简单的立体图形和平面图形，能对图形分类，会用简单图形拼图。",
    "verdict": "both",
    "terms": [
-    "人民币",
     "分类",
     "图形认识",
     "数据收集",
-    "时间",
     "模型"
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g1a-u4-g1",
-     "score": 5.6,
+     "id": "c:mg-math-g1b-u8-g1",
+     "score": 3.6,
      "terms": [
-      "人民币",
+      "图形认识",
+      "模型"
+     ],
+     "name": "把 100 以内数的认识和加减法、图形、数量关系串起来复习",
+     "grade": 1
+    },
+    {
+     "id": "c:mg-math-g1a-u4-g1",
+     "score": 3.6,
+     "terms": [
       "分类",
       "图形认识",
-      "数据收集",
-      "时间"
+      "数据收集"
      ],
      "name": "直观认识长方体、正方体、圆柱和球",
      "grade": 1
     },
     {
      "id": "c:sup-math-g2a-u1-s1",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
-      "人民币",
       "分类",
-      "数据收集",
-      "时间"
+      "数据收集"
      ],
      "name": "分类可以先按一个标准分，再在上一次的结果上按另一个标准继续分",
      "grade": 2
     },
     {
      "id": "c:mg-math-g2a-u8-g1",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
-      "人民币",
       "分类",
-      "数据收集",
-      "时间"
+      "数据收集"
      ],
      "name": "把表内乘除法、长度单位、分类整理串起来复习",
-     "grade": 2
-    },
-    {
-     "id": "c:mg-math-g2a-u1-g2",
-     "score": 4.6,
-     "terms": [
-      "人民币",
-      "分类",
-      "数据收集",
-      "时间"
-     ],
-     "name": "会自己定标准分类",
      "grade": 2
     }
    ],
    "marble": [
-    {
-     "id": "mt_yGv8doDAmp",
-     "name": "3-D shapes (age 5+)",
-     "domain": "几何",
-     "state": "has"
-    },
     {
      "id": "mt_QNxFnxikCN",
      "name": "Building with 3-D Shapes",
@@ -2723,8 +2629,8 @@
      "state": "has"
     },
     {
-     "id": "mt_mnEVZNkX3p",
-     "name": "Flat vs Solid Shapes",
+     "id": "mt_yGv8doDAmp",
+     "name": "3-D shapes (age 5+)",
      "domain": "几何",
      "state": "has"
     },
@@ -2735,14 +2641,14 @@
      "state": "has"
     },
     {
-     "id": "mt_JEtvvsAQjQ",
-     "name": "Sorting data by two attributes",
-     "domain": "数据与统计",
+     "id": "mt_mnEVZNkX3p",
+     "name": "Flat vs Solid Shapes",
+     "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_ylXdiVRAYv",
-     "name": "Sorting Data into Categories",
+     "id": "mt_JEtvvsAQjQ",
+     "name": "Sorting data by two attributes",
      "domain": "数据与统计",
      "state": "has"
     }
@@ -2759,6 +2665,7 @@
    "text": "（2）结合生活实际，体会建立统一度量单位的重要性，认识长度单位米、厘米。能估测一些物体的长度，并进行测量。",
    "verdict": "both",
    "terms": [
+    "估算",
     "数的认识",
     "长度单位"
    ],
@@ -2773,6 +2680,16 @@
      "grade": 2
     },
     {
+     "id": "c:sup-math-g2a-u6-s2",
+     "score": 2.6,
+     "terms": [
+      "估算",
+      "数的认识"
+     ],
+     "name": "认识身体尺（拃、庹、步、脚），会用身体尺估测长度",
+     "grade": 2
+    },
+    {
      "id": "c:mg-math-g2a-u8-g1",
      "score": 2.6,
      "terms": [
@@ -2782,44 +2699,28 @@
      "grade": 2
     },
     {
-     "id": "c:mg-math-g2a-u5-g2",
+     "id": "c:mg-math-g2a-u5-g3",
      "score": 2.6,
      "terms": [
-      "数的认识",
+      "估算",
       "长度单位"
      ],
-     "name": "认识线段",
-     "grade": 2
-    },
-    {
-     "id": "c:mg-math-g2a-u5-g1",
-     "score": 2.6,
-     "terms": [
-      "数的认识",
-      "长度单位"
-     ],
-     "name": "认识长度单位厘米和米",
+     "name": "会用厘米、米判断和估计物体大约有多长",
      "grade": 2
     }
    ],
    "marble": [
     {
-     "id": "mt_skYly2Qm01",
-     "name": "Measuring length",
+     "id": "mt_OzRZ89GrQW",
+     "name": "Estimating Lengths",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_BFJ-ch_8QU",
+     "name": "Comparing and ordering measurements",
      "domain": "测量",
      "state": "form"
-    },
-    {
-     "id": "mt_e4x3l2JeLI",
-     "name": "Measuring length (age 7+)",
-     "domain": "测量",
-     "state": "has"
-    },
-    {
-     "id": "mt_KaF0SQvaiu",
-     "name": "Measuring length and height (age 5+)",
-     "domain": "测量",
-     "state": "has"
     }
    ]
   },
@@ -2923,7 +2824,6 @@
    "text": "（1）结合实例认识线段、射线和直线；体会两点间所有连线中线段最短，知道两点间距离；会用直尺和圆规作一条线段等于已知线段（例26）；了解同一平面内两条直线的位置关系。",
    "verdict": "both",
    "terms": [
-    "圆",
     "数的认识",
     "方向位置",
     "线"
@@ -2974,27 +2874,9 @@
      "state": "has"
     },
     {
-     "id": "mt__casygEB85",
-     "name": "Rounding whole numbers and decimals",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
-     "id": "mt_QU5R7Aajy9",
-     "name": "Rounding Answers",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt_U9sme87C32",
      "name": "Rounding to decimal places or significant figures",
      "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
-     "id": "mt_Fl7b8q9pI1",
-     "name": "Rounding tenths to whole numbers",
-     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -3004,21 +2886,27 @@
      "state": "has"
     },
     {
-     "id": "mt_w1_convdec1",
-     "name": "Converting metric units with decimals",
-     "domain": "测量",
+     "id": "mt_Fl7b8q9pI1",
+     "name": "Rounding tenths to whole numbers",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
-     "id": "mt_HLUqHJ9Y7n",
-     "name": "Patterns with Powers of Ten",
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt__casygEB85",
+     "name": "Rounding whole numbers and decimals",
      "domain": "数的表示与位值",
      "state": "has"
     },
     {
-     "id": "mt_kDMKJ5Ztt6",
-     "name": "Dividing by 10 and 100",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_w1_convdec1",
+     "name": "Converting metric units with decimals",
+     "domain": "测量",
      "state": "has"
     },
     {
@@ -3031,6 +2919,18 @@
      "id": "mt_wPgpMJ0-PA",
      "name": "Multiplying and dividing by 10, 100 and 1,000",
      "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt_kDMKJ5Ztt6",
+     "name": "Dividing by 10 and 100",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_HLUqHJ9Y7n",
+     "name": "Patterns with Powers of Ten",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -3046,24 +2946,11 @@
    "text": "（2）结合生活情境认识角，知道角的大小关系；会用量角器量角，会用量角器或三角板画角。",
    "verdict": "both",
    "terms": [
-    "人民币",
     "大小比较",
     "数的认识",
     "角"
    ],
    "concepts": [
-    {
-     "id": "c:mg-math-g3a-u7-g2",
-     "score": 5.1,
-     "terms": [
-      "人民币",
-      "大小比较",
-      "数的认识",
-      "角"
-     ],
-     "name": "认识角",
-     "grade": 3
-    },
     {
      "id": "c:mg-math-g4b-u4-g2",
      "score": 4.1,
@@ -3075,26 +2962,35 @@
      "grade": 4
     },
     {
-     "id": "c:mg-math-g3a-u8-g2",
+     "id": "c:mg-math-g3a-u7-g2",
      "score": 4.1,
      "terms": [
-      "人民币",
+      "大小比较",
+      "数的认识",
+      "角"
+     ],
+     "name": "认识角",
+     "grade": 3
+    },
+    {
+     "id": "c:mg-math-g3b-u7-g2",
+     "score": 3.1,
+     "terms": [
+      "大小比较",
+      "数的认识"
+     ],
+     "name": "会比较小数的大小",
+     "grade": 3
+    },
+    {
+     "id": "c:mg-math-g3a-u8-g2",
+     "score": 3.1,
+     "terms": [
       "大小比较",
       "数的认识"
      ],
      "name": "会比较同分母分数的大小",
      "grade": 3
-    },
-    {
-     "id": "c:mg-math-g4b-u5-g1",
-     "score": 3.6,
-     "terms": [
-      "人民币",
-      "数的认识",
-      "角"
-     ],
-     "name": "认识三角形的边、角、顶点",
-     "grade": 4
     }
    ],
    "marble": [
@@ -3102,6 +2998,30 @@
      "id": "mt_8OAGVdeTJ_",
      "name": "Understanding angles",
      "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_uDJY0X0hgo",
+     "name": "Ordering and comparing signed integers, decimals and fractions",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_Ac7oMWhyPw",
+     "name": "Reading, writing and comparing decimals to thousandths",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_IegHBHERVa",
+     "name": "Comparing decimals with matching precision (up to two places)",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_933BohS9BH",
+     "name": "Comparing Decimals",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -3114,24 +3034,6 @@
      "id": "mt_IfEgu0X449",
      "name": "Comparing fractions",
      "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_DNYQLahbfa",
-     "name": "Properties of triangles and quadrilaterals",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
-     "id": "mt_bfhng6mOuy",
-     "name": "Defining attributes of shapes",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
-     "id": "mt_zuOGOGFAKb",
-     "name": "Recognising and drawing shapes by attributes",
-     "domain": "几何",
      "state": "has"
     }
    ]
@@ -3147,21 +3049,38 @@
    "text": "（3）认识长度单位干米，知道分米、毫米；认识面积单位厘米²、分米、米；能进行简单的单位换算；能恰当地选择单位估测一些物体的长度和面积，会进行测量。",
    "verdict": "both",
    "terms": [
-    "人民币",
+    "估算",
     "单位换算",
     "数的认识",
-    "时间",
     "长度单位",
     "面积"
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g3b-u4-g1",
-     "score": 5.6,
+     "id": "c:sup-math-g4a-u1-s1",
+     "score": 3.6,
      "terms": [
-      "人民币",
+      "单位换算",
+      "数的认识"
+     ],
+     "name": "每相邻两个计数单位之间的进率都是 10（十进制计数法）",
+     "grade": 4
+    },
+    {
+     "id": "c:mg-math-g4b-u4-g4",
+     "score": 3.6,
+     "terms": [
+      "单位换算",
+      "数的认识"
+     ],
+     "name": "会进行小数与单位之间的换算",
+     "grade": 4
+    },
+    {
+     "id": "c:mg-math-g3b-u4-g1",
+     "score": 3.6,
+     "terms": [
       "数的认识",
-      "时间",
       "长度单位",
       "面积"
      ],
@@ -3169,59 +3088,35 @@
      "grade": 3
     },
     {
-     "id": "c:mg-math-g3a-u9-g1",
-     "score": 4.6,
-     "terms": [
-      "人民币",
-      "时间",
-      "长度单位"
-     ],
-     "name": "把混合运算、多位数乘一位数、长度单位、线和角、分数串起来复习",
-     "grade": 3
-    },
-    {
      "id": "c:mg-math-g3a-u3-g2",
-     "score": 4.6,
+     "score": 3.6,
      "terms": [
-      "人民币",
+      "估算",
       "单位换算",
-      "时间",
       "长度单位"
      ],
      "name": "会进行长度单位之间的换算",
-     "grade": 3
-    },
-    {
-     "id": "c:mg-math-g3a-u3-g1",
-     "score": 4.6,
-     "terms": [
-      "人民币",
-      "数的认识",
-      "时间",
-      "长度单位"
-     ],
-     "name": "认识毫米、分米、千米",
      "grade": 3
     }
    ],
    "marble": [
     {
+     "id": "mt_QqG6IdmTSE",
+     "name": "Place Value × 10 Pattern",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_w1_convdec1",
+     "name": "Converting metric units with decimals",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
      "id": "mt_y1n0Zwhoca",
      "name": "Area (age 8+)",
      "domain": "测量",
      "state": "has"
-    },
-    {
-     "id": "mt_d8al9JcajP",
-     "name": "Converting whole-number metric and time units",
-     "domain": "测量",
-     "state": "has"
-    },
-    {
-     "id": "mt_6oxQPNLHNv",
-     "name": "Calculating with measurements",
-     "domain": "测量",
-     "state": "form"
     },
     {
      "id": "mt_SqhXQhAEUf",
@@ -3230,8 +3125,14 @@
      "state": "form"
     },
     {
-     "id": "mt_e7tLi9SCIE",
-     "name": "Smaller units for accuracy",
+     "id": "mt_6oxQPNLHNv",
+     "name": "Calculating with measurements",
+     "domain": "测量",
+     "state": "form"
+    },
+    {
+     "id": "mt_d8al9JcajP",
+     "name": "Converting whole-number metric and time units",
      "domain": "测量",
      "state": "has"
     }
@@ -3249,64 +3150,52 @@
    "verdict": "both",
    "terms": [
     "三角形",
-    "人民币",
     "分类",
     "四边形",
     "图形认识",
     "数据收集",
-    "数的认识",
-    "时间",
-    "角"
+    "数的认识"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g4b-u5-g3",
-     "score": 7.1,
+     "score": 4.1,
      "terms": [
       "三角形",
-      "人民币",
       "分类",
-      "数据收集",
-      "时间",
-      "角"
+      "数据收集"
      ],
      "name": "会按角给三角形分类",
      "grade": 4
     },
     {
      "id": "c:mg-math-g4b-u5-g4",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
       "三角形",
-      "人民币",
-      "四边形",
-      "角"
+      "四边形"
      ],
      "name": "知道三角形的内角和是 180°",
      "grade": 4
     },
     {
-     "id": "c:mg-math-g4b-u5-g1",
-     "score": 5.1,
+     "id": "c:sup-math-g3b-u3-s1",
+     "score": 3.1,
      "terms": [
-      "三角形",
-      "人民币",
-      "数的认识",
-      "角"
+      "四边形",
+      "图形认识"
      ],
-     "name": "认识三角形的边、角、顶点",
-     "grade": 4
+     "name": "周长是封闭图形一周的长度；可以量各边相加，也可以把曲边化成线段再量",
+     "grade": 3
     },
     {
-     "id": "c:mg-math-g4b-u10-g1",
-     "score": 5.1,
+     "id": "c:mg-math-g4b-u5-g1",
+     "score": 3.1,
      "terms": [
       "三角形",
-      "人民币",
-      "图形认识",
-      "角"
+      "数的认识"
      ],
-     "name": "把四则运算、运算律、小数、三角形、图形运动、统计串起来复习",
+     "name": "认识三角形的边、角、顶点",
      "grade": 4
     }
    ],
@@ -3318,20 +3207,14 @@
      "state": "has"
     },
     {
-     "id": "mt_vJUa62bxeR",
-     "name": "2-D shapes (age 7+)",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
      "id": "mt_liIW336odh",
      "name": "Classifying shapes by properties",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_J03RFlVdas",
-     "name": "Angle sums in triangles and polygons",
+     "id": "mt_vJUa62bxeR",
+     "name": "2-D shapes (age 7+)",
      "domain": "几何",
      "state": "has"
     },
@@ -3342,20 +3225,32 @@
      "state": "has"
     },
     {
+     "id": "mt_J03RFlVdas",
+     "name": "Angle sums in triangles and polygons",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
      "id": "mt_oqziWKry-L",
      "name": "Angle Sum Rules",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_DNYQLahbfa",
-     "name": "Properties of triangles and quadrilaterals",
-     "domain": "几何",
+     "id": "mt_WtcFrxGOgw",
+     "name": "Perimeters of polygons",
+     "domain": "测量",
      "state": "has"
     },
     {
      "id": "mt_bfhng6mOuy",
      "name": "Defining attributes of shapes",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_DNYQLahbfa",
+     "name": "Properties of triangles and quadrilaterals",
      "domain": "几何",
      "state": "has"
     },
@@ -3439,20 +3334,14 @@
      "state": "has"
     },
     {
-     "id": "mt_r8c43QB6wx",
-     "name": "Classifying shapes by line properties",
+     "id": "mt_hRZyKvz1KN",
+     "name": "2-D shapes (age 8+)",
      "domain": "几何",
      "state": "has"
     },
     {
      "id": "mt_DNYQLahbfa",
      "name": "Properties of triangles and quadrilaterals",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
-     "id": "mt_hRZyKvz1KN",
-     "name": "2-D shapes (age 8+)",
      "domain": "几何",
      "state": "has"
     },
@@ -3475,6 +3364,12 @@
      "state": "has"
     },
     {
+     "id": "mt_r8c43QB6wx",
+     "name": "Classifying shapes by line properties",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
      "id": "mt_u23IGDxOpk",
      "name": "Parallel and perpendicular lines",
      "domain": "几何",
@@ -3493,110 +3388,111 @@
    "text": "（6）能根据具体事物、照片或直观图辨认从不同角度观察到的简单物体。",
    "verdict": "both",
    "terms": [
-    "人民币",
     "观察物体",
     "角"
    ],
    "concepts": [
     {
-     "id": "c:mg-math-g4b-u5-g4",
-     "score": 2.6,
+     "id": "c:mg-math-g4b-u2-g1",
+     "score": 1.6,
      "terms": [
-      "人民币",
-      "角"
+      "观察物体"
      ],
-     "name": "知道三角形的内角和是 180°",
+     "name": "从前面、上面、左面观察同一组物体",
      "grade": 4
     },
     {
-     "id": "c:mg-math-g4b-u5-g3",
-     "score": 2.6,
+     "id": "c:mg-math-g4a-u3-g2",
+     "score": 1.6,
      "terms": [
-      "人民币",
       "角"
      ],
-     "name": "会按角给三角形分类",
+     "name": "会用量角器量角的度数",
      "grade": 4
     },
     {
-     "id": "c:mg-math-g4b-u5-g2",
-     "score": 2.6,
+     "id": "c:mg-math-g4a-u3-g1",
+     "score": 1.6,
      "terms": [
-      "人民币",
       "角"
      ],
-     "name": "知道三角形任意两边之和大于第三边",
+     "name": "认识锐角、直角、钝角、平角和周角",
      "grade": 4
     },
     {
-     "id": "c:mg-math-g4b-u5-g1",
-     "score": 2.6,
+     "id": "c:mg-math-g3b-u3-g1",
+     "score": 1.6,
      "terms": [
-      "人民币",
       "角"
      ],
-     "name": "认识三角形的边、角、顶点",
-     "grade": 4
+     "name": "知道长方形、正方形的特征：对边相等",
+     "grade": 3
     }
    ],
    "marble": [
     {
-     "id": "mt_J03RFlVdas",
-     "name": "Angle sums in triangles and polygons",
+     "id": "mt_r8bOJtofM7",
+     "name": "Top, front and side views of objects",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_cdMlC7EpTJ",
-     "name": "Angles in triangles (age 10+)",
+     "id": "mt_qUGMyMYn9m",
+     "name": "Degrees and turns",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_oqziWKry-L",
-     "name": "Angle Sum Rules",
+     "id": "mt_e4V6hvcuEJ",
+     "name": "Types of angles (age 8+)",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_hRZyKvz1KN",
-     "name": "2-D shapes (age 8+)",
+     "id": "mt_8OAGVdeTJ_",
+     "name": "Understanding angles",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_vJUa62bxeR",
-     "name": "2-D shapes (age 7+)",
+     "id": "mt_4MFUAsbx_6",
+     "name": "Measuring angles",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_liIW336odh",
-     "name": "Classifying shapes by properties",
+     "id": "mt_h0CVtqI2xo",
+     "name": "Types of angles",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_4bc3EAxhlY",
-     "name": "Which triangles are possible",
+     "id": "mt_LBT-9jz7kR",
+     "name": "Straight, reflex and revolution angles",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_DNYQLahbfa",
-     "name": "Properties of triangles and quadrilaterals",
+     "id": "mt_MFfYcnv6Tv",
+     "name": "Right Angles & Turns",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_KFKUR_gBg_",
+     "name": "Understanding angles (age 9+)",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_sBcRdUfAzV",
+     "name": "2-D shapes (age 6+)",
      "domain": "几何",
      "state": "has"
     },
     {
      "id": "mt_bfhng6mOuy",
      "name": "Defining attributes of shapes",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
-     "id": "mt_zuOGOGFAKb",
-     "name": "Recognising and drawing shapes by attributes",
      "domain": "几何",
      "state": "has"
     }
@@ -3669,21 +3565,15 @@
      "state": "has"
     },
     {
-     "id": "mt__casygEB85",
-     "name": "Rounding whole numbers and decimals",
-     "domain": "数的表示与位值",
-     "state": "has"
-    },
-    {
-     "id": "mt_QU5R7Aajy9",
-     "name": "Rounding Answers",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
      "id": "mt_U9sme87C32",
      "name": "Rounding to decimal places or significant figures",
      "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_Ii1hV4V5ql",
+     "name": "Rounding hundredths to whole numbers or tenths",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -3693,9 +3583,15 @@
      "state": "has"
     },
     {
-     "id": "mt_Ii1hV4V5ql",
-     "name": "Rounding hundredths to whole numbers or tenths",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt__casygEB85",
+     "name": "Rounding whole numbers and decimals",
+     "domain": "数的表示与位值",
      "state": "has"
     },
     {
@@ -3869,50 +3765,16 @@
    "text": "（1）知道三角形任意两边之和大于第三边（例32）；知道三角形内角和是180",
    "verdict": "both",
    "terms": [
-    "三角形",
-    "人民币",
-    "角"
+    "三角形"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g5a-u6-g1",
-     "score": 4.1,
+     "score": 2.1,
      "terms": [
-      "三角形",
-      "人民币",
-      "角"
+      "三角形"
      ],
      "name": "会用公式算平行四边形、三角形、梯形的面积",
-     "grade": 5
-    },
-    {
-     "id": "c:sup-math-g6b-u5-s1",
-     "score": 2.6,
-     "terms": [
-      "人民币",
-      "角"
-     ],
-     "name": "图形的放大与缩小：按 n:1 放大就是把各边放大到原来的 n 倍，内角不变",
-     "grade": 6
-    },
-    {
-     "id": "c:mg-math-g5b-u10-g1",
-     "score": 2.6,
-     "terms": [
-      "人民币",
-      "角"
-     ],
-     "name": "会用天平找次品",
-     "grade": 5
-    },
-    {
-     "id": "c:mg-math-g5a-u4-g2",
-     "score": 2.6,
-     "terms": [
-      "人民币",
-      "角"
-     ],
-     "name": "认识旋转",
      "grade": 5
     }
    ],
@@ -3927,12 +3789,6 @@
      "id": "mt_i2-QaXbyzB",
      "name": "Area by splitting shapes",
      "domain": "测量",
-     "state": "has"
-    },
-    {
-     "id": "mt_2OtRUM_0zW",
-     "name": "Scale and similar shapes",
-     "domain": "比与比例",
      "state": "has"
     }
    ]
@@ -3983,13 +3839,12 @@
      "grade": 5
     },
     {
-     "id": "c:mg-math-g6b-u4-g4",
+     "id": "c:mg-math-g6a-u7-g1",
      "score": 2.6,
      "terms": [
-      "圆",
       "数的认识"
      ],
-     "name": "认识圆锥",
+     "name": "理解百分数的意义",
      "grade": 6
     }
    ],
@@ -4011,6 +3866,30 @@
      "name": "One Quantity as a Fraction",
      "domain": "比与比例",
      "state": "has"
+    },
+    {
+     "id": "mt_ZM9mhHsyYZ",
+     "name": "Understanding Percentages",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_4ubP_RMg9o",
+     "name": "Percentage and decimal equivalents",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_ALUrJpY0cZ",
+     "name": "Percentages as Fractions",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_hlGKg5M7qJ",
+     "name": "Fractions, Decimals & Percentages",
+     "domain": "数学思维",
+     "state": "has"
     }
    ]
   },
@@ -4026,38 +3905,23 @@
    "verdict": "both",
    "terms": [
     "三角形",
-    "人民币",
     "估算",
     "四边形",
     "图形认识",
-    "角",
     "长度单位",
     "面积"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g5a-u6-g1",
-     "score": 6.6,
+     "score": 4.6,
      "terms": [
       "三角形",
-      "人民币",
       "四边形",
-      "角",
       "面积"
      ],
      "name": "会用公式算平行四边形、三角形、梯形的面积",
      "grade": 5
-    },
-    {
-     "id": "c:sup-math-g6b-u5-s1",
-     "score": 3.6,
-     "terms": [
-      "人民币",
-      "图形认识",
-      "角"
-     ],
-     "name": "图形的放大与缩小：按 n:1 放大就是把各边放大到原来的 n 倍，内角不变",
-     "grade": 6
     },
     {
      "id": "c:mg-math-g5a-u6-g3",
@@ -4071,10 +3935,19 @@
      "grade": 5
     },
     {
-     "id": "c:mg-math-g5a-u6-g2",
-     "score": 3.6,
+     "id": "c:mg-math-g5a-u9-g1",
+     "score": 2.6,
      "terms": [
-      "人民币",
+      "图形认识",
+      "面积"
+     ],
+     "name": "把小数乘除法、图形运动、用字母表示数、多边形面积、可能性串起来复习",
+     "grade": 5
+    },
+    {
+     "id": "c:mg-math-g5a-u6-g2",
+     "score": 2.6,
+     "terms": [
       "图形认识",
       "面积"
      ],
@@ -4093,12 +3966,6 @@
      "id": "mt_i2-QaXbyzB",
      "name": "Area by splitting shapes",
      "domain": "测量",
-     "state": "has"
-    },
-    {
-     "id": "mt_2OtRUM_0zW",
-     "name": "Scale and similar shapes",
-     "domain": "比与比例",
      "state": "has"
     },
     {
@@ -4176,15 +4043,15 @@
      "state": "has"
     },
     {
-     "id": "mt_tAJH5BrpOx",
-     "name": "Area and volume formulae",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
      "id": "mt_d7XktBQPxm",
      "name": "Counting Unit Cubes",
      "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_tAJH5BrpOx",
+     "name": "Area and volume formulae",
+     "domain": "几何",
      "state": "has"
     },
     {
@@ -4226,7 +4093,6 @@
    "terms": [
     "体积",
     "图形认识",
-    "圆",
     "展开图",
     "应用意识",
     "数的认识",
@@ -4237,9 +4103,8 @@
    "concepts": [
     {
      "id": "c:mg-math-g6b-u4-g2",
-     "score": 5.6,
+     "score": 4.6,
      "terms": [
-      "圆",
       "立体图形",
       "表面积",
       "面积"
@@ -4249,26 +4114,13 @@
     },
     {
      "id": "c:mg-math-g6b-u4-g1",
-     "score": 5.6,
+     "score": 4.6,
      "terms": [
-      "圆",
       "展开图",
       "数的认识",
       "立体图形"
      ],
      "name": "认识圆柱、圆锥的特征",
-     "grade": 6
-    },
-    {
-     "id": "c:mg-math-g6b-u4-g4",
-     "score": 5.1,
-     "terms": [
-      "体积",
-      "圆",
-      "数的认识",
-      "立体图形"
-     ],
-     "name": "认识圆锥",
      "grade": 6
     },
     {
@@ -4280,6 +4132,17 @@
       "面积"
      ],
      "name": "会算长方体、正方体的表面积",
+     "grade": 5
+    },
+    {
+     "id": "c:sup-math-g5b-u3-s1",
+     "score": 4.1,
+     "terms": [
+      "体积",
+      "数的认识",
+      "立体图形"
+     ],
+     "name": "认识容积：容器所能容纳物体的体积叫容积，计量液体的体积常用升（L）和毫升（mL）",
      "grade": 5
     }
    ],
@@ -4312,6 +4175,18 @@
      "id": "mt_vnJEztczji",
      "name": "Nets of 3-D Shapes",
      "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_4lp_b5Pzik",
+     "name": "Capacity and volume",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_tpT9brpI6D",
+     "name": "Area and volume unit conversions",
+     "domain": "比与比例",
      "state": "has"
     }
    ]
@@ -4458,6 +4333,12 @@
      "state": "has"
     },
     {
+     "id": "mt_ZM9mhHsyYZ",
+     "name": "Understanding Percentages",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
      "id": "mt_4ubP_RMg9o",
      "name": "Percentage and decimal equivalents",
      "domain": "分数 · 小数 · 百分数",
@@ -4467,12 +4348,6 @@
      "id": "mt_ALUrJpY0cZ",
      "name": "Percentages as Fractions",
      "domain": "比与比例",
-     "state": "has"
-    },
-    {
-     "id": "mt_ZM9mhHsyYZ",
-     "name": "Understanding Percentages",
-     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -4665,15 +4540,6 @@
      "grade": 6
     },
     {
-     "id": "c:sup-math-g6b-u7-s2",
-     "score": 1.6,
-     "terms": [
-      "比与比例"
-     ],
-     "name": "比的意义、各部分名称与基本性质（整理和复习，要求填表回忆）",
-     "grade": 6
-    },
-    {
      "id": "c:sup-math-g6b-u5-s3",
      "score": 1.6,
      "terms": [
@@ -4690,12 +4556,39 @@
      ],
      "name": "按数与代数、图形与几何、统计与概率、数学思考、综合与实践几块",
      "grade": 6
+    },
+    {
+     "id": "c:mg-math-g6b-u5-g4",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "会用比例解决水费、用电天数这类正、反比例问题",
+     "grade": 6
     }
    ],
    "marble": [
     {
      "id": "mt_2OtRUM_0zW",
      "name": "Scale and similar shapes",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_yqZiX6vS7D",
+     "name": "Real-World Mathematical Modelling",
+     "domain": "数学思维",
+     "state": "has"
+    },
+    {
+     "id": "mt_h0gJcSuwdL",
+     "name": "Ratio Problems",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_FnUJMXPUZX",
+     "name": "Unequal Sharing with Fractions",
      "domain": "比与比例",
      "state": "has"
     }
@@ -4788,16 +4681,14 @@
    "text": "（5）能从平移、旋转和轴对称的角度欣赏生活中的图案，能借助方格纸设计简单图案，感受数学美，形成空间观念。",
    "verdict": "both",
    "terms": [
-    "人民币",
     "平移旋转",
     "角"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g5a-u4-g2",
-     "score": 3.6,
+     "score": 2.6,
      "terms": [
-      "人民币",
       "平移旋转",
       "角"
      ],
@@ -4805,41 +4696,38 @@
      "grade": 5
     },
     {
-     "id": "c:sup-math-g6b-u5-s1",
-     "score": 2.6,
-     "terms": [
-      "人民币",
-      "角"
-     ],
-     "name": "图形的放大与缩小：按 n:1 放大就是把各边放大到原来的 n 倍，内角不变",
-     "grade": 6
-    },
-    {
      "id": "c:mg-math-g5b-u6-g2",
-     "score": 2.6,
+     "score": 1.6,
      "terms": [
-      "人民币",
       "平移旋转"
      ],
      "name": "能用平移、旋转分析一个图案是怎样拼成的",
      "grade": 5
     },
     {
-     "id": "c:mg-math-g5b-u10-g1",
-     "score": 2.6,
+     "id": "c:mg-math-g5b-u6-g1",
+     "score": 1.6,
      "terms": [
-      "人民币",
-      "角"
+      "平移旋转"
      ],
-     "name": "会用天平找次品",
+     "name": "会在方格纸上画出简单图形绕点旋转 90° 后的图形",
+     "grade": 5
+    },
+    {
+     "id": "c:mg-math-g5a-u4-g3",
+     "score": 1.6,
+     "terms": [
+      "平移旋转"
+     ],
+     "name": "用平移、旋转把几张卡片拼成图案",
      "grade": 5
     }
    ],
    "marble": [
     {
-     "id": "mt_2OtRUM_0zW",
-     "name": "Scale and similar shapes",
-     "domain": "比与比例",
+     "id": "mt_SH7QgFl8-v",
+     "name": "Transformations on a grid",
+     "domain": "几何",
      "state": "has"
     }
    ]
@@ -4855,70 +4743,54 @@
    "text": "会对物体、图形或数据进行分类，初步了解分类与分类标准的关系，形成初步的数据意识，",
    "verdict": "both",
    "terms": [
-    "人民币",
     "分类",
     "图形认识",
-    "数据收集",
-    "时间"
+    "数据收集"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g1a-u4-g1",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
-      "人民币",
       "分类",
       "图形认识",
-      "数据收集",
-      "时间"
+      "数据收集"
      ],
      "name": "直观认识长方体、正方体、圆柱和球",
      "grade": 1
     },
     {
      "id": "c:sup-math-g2a-u1-s1",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
-      "人民币",
       "分类",
-      "数据收集",
-      "时间"
+      "数据收集"
      ],
      "name": "分类可以先按一个标准分，再在上一次的结果上按另一个标准继续分",
      "grade": 2
     },
     {
      "id": "c:mg-math-g2a-u8-g1",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
-      "人民币",
       "分类",
-      "数据收集",
-      "时间"
+      "数据收集"
      ],
      "name": "把表内乘除法、长度单位、分类整理串起来复习",
      "grade": 2
     },
     {
      "id": "c:mg-math-g2a-u1-g2",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
-      "人民币",
       "分类",
-      "数据收集",
-      "时间"
+      "数据收集"
      ],
      "name": "会自己定标准分类",
      "grade": 2
     }
    ],
    "marble": [
-    {
-     "id": "mt_yGv8doDAmp",
-     "name": "3-D shapes (age 5+)",
-     "domain": "几何",
-     "state": "has"
-    },
     {
      "id": "mt_QNxFnxikCN",
      "name": "Building with 3-D Shapes",
@@ -4932,14 +4804,20 @@
      "state": "has"
     },
     {
-     "id": "mt_mnEVZNkX3p",
-     "name": "Flat vs Solid Shapes",
+     "id": "mt_yGv8doDAmp",
+     "name": "3-D shapes (age 5+)",
      "domain": "几何",
      "state": "has"
     },
     {
      "id": "mt_fEuoBYw6bU",
      "name": "Sorting 2-D and 3-D shapes",
+     "domain": "几何",
+     "state": "has"
+    },
+    {
+     "id": "mt_mnEVZNkX3p",
+     "name": "Flat vs Solid Shapes",
      "domain": "几何",
      "state": "has"
     },
@@ -4968,49 +4846,43 @@
    "text": "（1）经历简单的数据收集和整理、描述和分析的过程，了解简单的收集数据的方法，会呈现数据整理的结果（例39）。",
    "verdict": "both",
    "terms": [
-    "人民币",
-    "数据收集",
-    "时间"
+    "数据收集"
    ],
    "concepts": [
     {
      "id": "c:sup-math-g3b-u5-s2",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
-      "人民币",
-      "数据收集",
-      "时间"
+      "数据收集"
      ],
      "name": "统计的完整流程：先收集和整理数据，再对数据进行分析，最后得出结论",
      "grade": 3
     },
     {
-     "id": "c:mg-math-g4b-u5-g3",
-     "score": 4.6,
+     "id": "c:sup-math-g3b-u5-s1",
+     "score": 2.6,
      "terms": [
-      "人民币",
-      "数据收集",
-      "时间"
+      "数据收集"
+     ],
+     "name": "会用举手、问卷收集数据，用「正」字记录并数出人数（1 个正字 5 画代表 5 人）",
+     "grade": 3
+    },
+    {
+     "id": "c:mg-math-g4b-u5-g3",
+     "score": 2.6,
+     "terms": [
+      "数据收集"
      ],
      "name": "会按角给三角形分类",
      "grade": 4
     },
     {
-     "id": "c:sup-math-g3b-u6-s3",
+     "id": "c:mg-math-g3b-u5-g2",
      "score": 2.6,
      "terms": [
-      "时间"
+      "数据收集"
      ],
-     "name": "会算经过的天数（保质期到哪天、假期有多少天）",
-     "grade": 3
-    },
-    {
-     "id": "c:sup-math-g3b-u6-s2",
-     "score": 2.6,
-     "terms": [
-      "时间"
-     ],
-     "name": "知道平年 2 月 28 天、闰年 29 天，会判断某一年是平年还是闰年",
+     "name": "会用表格整理数据",
      "grade": 3
     }
    ],
@@ -5028,27 +4900,27 @@
      "state": "has"
     },
     {
-     "id": "mt_vJUa62bxeR",
-     "name": "2-D shapes (age 7+)",
-     "domain": "几何",
-     "state": "has"
-    },
-    {
      "id": "mt_liIW336odh",
      "name": "Classifying shapes by properties",
      "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_tVvZVWO5d6",
-     "name": "Using a calendar",
-     "domain": "测量",
+     "id": "mt_vJUa62bxeR",
+     "name": "2-D shapes (age 7+)",
+     "domain": "几何",
      "state": "has"
     },
     {
-     "id": "mt_bj1YCgNWUx",
-     "name": "Days, Weeks, Months & Years",
-     "domain": "测量",
+     "id": "mt_1VSfm9yiLn",
+     "name": "Interpreting categorical data",
+     "domain": "数据与统计",
+     "state": "has"
+    },
+    {
+     "id": "mt_Cqm8iy48UI",
+     "name": "Reading tables",
+     "domain": "数据与统计",
      "state": "has"
     }
    ]
@@ -5062,70 +4934,10 @@
    "subtopic": null,
    "page": 38,
    "text": "2）通过对数据的简单分析，感受数据蕴含着信息，体会运用数据进行表达与交流的作用。",
-   "verdict": "both",
-   "terms": [
-    "人民币",
-    "时间"
-   ],
-   "concepts": [
-    {
-     "id": "c:sup-math-g3b-u6-s3",
-     "score": 2.6,
-     "terms": [
-      "时间"
-     ],
-     "name": "会算经过的天数（保质期到哪天、假期有多少天）",
-     "grade": 3
-    },
-    {
-     "id": "c:sup-math-g3b-u6-s2",
-     "score": 2.6,
-     "terms": [
-      "时间"
-     ],
-     "name": "知道平年 2 月 28 天、闰年 29 天，会判断某一年是平年还是闰年",
-     "grade": 3
-    },
-    {
-     "id": "c:sup-math-g3b-u6-s1",
-     "score": 2.6,
-     "terms": [
-      "时间"
-     ],
-     "name": "知道一年有 12 个月，大月 31 天、小月 30 天，2 月除外",
-     "grade": 3
-    },
-    {
-     "id": "c:sup-math-g3b-u5-s2",
-     "score": 2.6,
-     "terms": [
-      "人民币",
-      "时间"
-     ],
-     "name": "统计的完整流程：先收集和整理数据，再对数据进行分析，最后得出结论",
-     "grade": 3
-    }
-   ],
-   "marble": [
-    {
-     "id": "mt_tVvZVWO5d6",
-     "name": "Using a calendar",
-     "domain": "测量",
-     "state": "has"
-    },
-    {
-     "id": "mt_bj1YCgNWUx",
-     "name": "Days, Weeks, Months & Years",
-     "domain": "测量",
-     "state": "has"
-    },
-    {
-     "id": "mt_kxeuXm6EyC",
-     "name": "Carrying out a statistical investigation",
-     "domain": "数据与统计",
-     "state": "has"
-    }
-   ]
+   "verdict": "kb_unmatched",
+   "terms": [],
+   "concepts": [],
+   "marble": []
   },
   {
    "id": "cs-057",
@@ -5138,9 +4950,7 @@
    "text": "（3）认识条形统计图，会用条形统计图合理表示和分析数据。",
    "verdict": "both",
    "terms": [
-    "人民币",
     "数的认识",
-    "时间",
     "统计图"
    ],
    "concepts": [
@@ -5155,37 +4965,33 @@
      "grade": 4
     },
     {
-     "id": "c:mg-math-g4a-u5-g1",
-     "score": 3.6,
+     "id": "c:mg-math-g4b-u8-g3",
+     "score": 3.1,
      "terms": [
-      "人民币",
       "数的认识",
-      "时间"
+      "统计图"
      ],
-     "name": "认识「总量等于各部分之和」的加法模型",
+     "name": "认识复式条形统计图",
      "grade": 4
     },
     {
-     "id": "c:mg-math-g3b-u4-g1",
-     "score": 3.6,
+     "id": "c:mg-math-g4a-u7-g2",
+     "score": 3.1,
      "terms": [
-      "人民币",
       "数的认识",
-      "时间"
+      "统计图"
      ],
-     "name": "认识面积单位平方厘米、平方分米、平方米",
-     "grade": 3
+     "name": "认识一格表示多个单位的条形统计图",
+     "grade": 4
     },
     {
-     "id": "c:mg-math-g3a-u8-g4",
-     "score": 3.6,
+     "id": "c:mg-math-g4b-u4-g5",
+     "score": 2.6,
      "terms": [
-      "人民币",
-      "数的认识",
-      "时间"
+      "数的认识"
      ],
-     "name": "会求一个整体的几分之一、几分之几是多少",
-     "grade": 3
+     "name": "会用四舍五入求小数的近似数",
+     "grade": 4
     }
    ],
    "marble": [
@@ -5196,15 +5002,45 @@
      "state": "has"
     },
     {
-     "id": "mt_y1n0Zwhoca",
-     "name": "Area (age 8+)",
-     "domain": "测量",
+     "id": "mt_RX7PZgjX9q",
+     "name": "Multiple-bar graphs",
+     "domain": "数据与统计",
      "state": "has"
     },
     {
-     "id": "mt_cFltwUQi-d",
-     "name": "Fractions of amounts",
+     "id": "mt_r8XnXwRA6g",
+     "name": "Scaled picture and bar graphs",
+     "domain": "数据与统计",
+     "state": "has"
+    },
+    {
+     "id": "mt_U9sme87C32",
+     "name": "Rounding to decimal places or significant figures",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_Ii1hV4V5ql",
+     "name": "Rounding hundredths to whole numbers or tenths",
      "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_Fl7b8q9pI1",
+     "name": "Rounding tenths to whole numbers",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt__casygEB85",
+     "name": "Rounding whole numbers and decimals",
+     "domain": "数的表示与位值",
      "state": "has"
     }
    ]
@@ -5481,8 +5317,8 @@
      "state": "has"
     },
     {
-     "id": "mt_CDa5AVakLE",
-     "name": "Two-step addition and subtraction problems",
+     "id": "mt_-F_Lv_apzH",
+     "name": "Adding and subtracting (age 9+)",
      "domain": "加减",
      "state": "has"
     },
@@ -5493,8 +5329,8 @@
      "state": "has"
     },
     {
-     "id": "mt_-F_Lv_apzH",
-     "name": "Adding and subtracting (age 9+)",
+     "id": "mt_CDa5AVakLE",
+     "name": "Two-step addition and subtraction problems",
      "domain": "加减",
      "state": "has"
     }
@@ -5511,59 +5347,33 @@
    "text": "（1）根据实际问题需要，经历数据收集、整理和分析的过程，能合理述说数据分析的结论。",
    "verdict": "both",
    "terms": [
-    "人民币",
-    "应用意识",
-    "时间"
+    "应用意识"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g6a-u2-g3",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
-      "人民币",
-      "应用意识",
-      "时间"
+      "应用意识"
      ],
      "name": "会用「求一个数的几分之几是多少」解决实际问题",
      "grade": 6
     },
     {
      "id": "c:mg-math-g5b-u7-g4",
-     "score": 4.6,
+     "score": 2.6,
      "terms": [
-      "人民币",
-      "应用意识",
-      "时间"
+      "应用意识"
      ],
      "name": "会解决「喝果汁」这类分数实际问题",
-     "grade": 5
-    },
-    {
-     "id": "c:sup-math-g6b-u7-s2",
-     "score": 2.6,
-     "terms": [
-      "人民币",
-      "时间"
-     ],
-     "name": "比的意义、各部分名称与基本性质（整理和复习，要求填表回忆）",
-     "grade": 6
-    },
-    {
-     "id": "c:sup-math-g5b-u5-s3",
-     "score": 2.6,
-     "terms": [
-      "人民币",
-      "时间"
-     ],
-     "name": "会在直线上用点表示分数，看出分数单位就是直线上的最小刻度",
      "grade": 5
     }
    ],
    "marble": [
     {
-     "id": "mt_lvaSGHwvQ5",
-     "name": "Real-world fraction multiplication",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_ZOJ6EbdPOb",
+     "name": "Understanding fractions",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -5573,15 +5383,9 @@
      "state": "has"
     },
     {
-     "id": "mt_ZOJ6EbdPOb",
-     "name": "Understanding fractions",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
-     "id": "mt_FieL-vVTI_",
-     "name": "Advanced Multi-Step Problems",
-     "domain": "数学思维",
+     "id": "mt_lvaSGHwvQ5",
+     "name": "Real-world fraction multiplication",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -5591,14 +5395,14 @@
      "state": "has"
     },
     {
-     "id": "mt_ZLqYE7la4Z",
-     "name": "Addition and subtraction word problems",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_FieL-vVTI_",
+     "name": "Advanced Multi-Step Problems",
+     "domain": "数学思维",
      "state": "has"
     },
     {
-     "id": "mt_Kr3IyA6m-O",
-     "name": "Fractions on a number line",
+     "id": "mt_ZLqYE7la4Z",
+     "name": "Addition and subtraction word problems",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     }
@@ -5744,22 +5548,18 @@
    "text": "（4）结合具体情境，探索百分数的意义，能解决与百分数有关的简单实际问题，感受百分数的统计意义。",
    "verdict": "both",
    "terms": [
-    "人民币",
     "分数",
     "应用意识",
     "数的认识",
-    "时间",
     "百分数"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g6a-u7-g1",
-     "score": 7.1,
+     "score": 5.1,
      "terms": [
-      "人民币",
       "分数",
       "数的认识",
-      "时间",
       "百分数"
      ],
      "name": "理解百分数的意义",
@@ -5767,42 +5567,42 @@
     },
     {
      "id": "c:sup-math-g5b-u5-s3",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
-      "人民币",
       "分数",
-      "数的认识",
-      "时间"
+      "数的认识"
      ],
      "name": "会在直线上用点表示分数，看出分数单位就是直线上的最小刻度",
      "grade": 5
     },
     {
      "id": "c:sup-math-g5b-u5-s2",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
-      "人民币",
       "分数",
-      "数的认识",
-      "时间"
+      "数的认识"
      ],
      "name": "分数单位：把单位「1」平均分成若干份，表示其中一份的数；几个分数单位组成一个分数",
      "grade": 5
     },
     {
      "id": "c:sup-math-g5b-u5-s1",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
-      "人民币",
       "分数",
-      "数的认识",
-      "时间"
+      "数的认识"
      ],
      "name": "分数与除法的关系：a ÷ b = a/b（b≠0）；求一个数是另一个数的几分之几用除法",
      "grade": 5
     }
    ],
    "marble": [
+    {
+     "id": "mt_ZM9mhHsyYZ",
+     "name": "Understanding Percentages",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
     {
      "id": "mt_4ubP_RMg9o",
      "name": "Percentage and decimal equivalents",
@@ -5813,12 +5613,6 @@
      "id": "mt_ALUrJpY0cZ",
      "name": "Percentages as Fractions",
      "domain": "比与比例",
-     "state": "has"
-    },
-    {
-     "id": "mt_ZM9mhHsyYZ",
-     "name": "Understanding Percentages",
-     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
@@ -5858,45 +5652,37 @@
    "text": "（5）在简单的实际情境中，应用统计图表或百分数，形成数据意识和初步的应用意识",
    "verdict": "both",
    "terms": [
-    "人民币",
     "分数",
     "应用意识",
-    "时间",
     "百分数",
     "统计图"
    ],
    "concepts": [
     {
      "id": "c:mg-math-g6a-u2-g3",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
-      "人民币",
       "分数",
-      "应用意识",
-      "时间"
+      "应用意识"
      ],
      "name": "会用「求一个数的几分之几是多少」解决实际问题",
      "grade": 6
     },
     {
      "id": "c:mg-math-g5b-u7-g4",
-     "score": 5.6,
+     "score": 3.6,
      "terms": [
-      "人民币",
       "分数",
-      "应用意识",
-      "时间"
+      "应用意识"
      ],
      "name": "会解决「喝果汁」这类分数实际问题",
      "grade": 5
     },
     {
      "id": "c:mg-math-g6b-u3-g1",
-     "score": 5.1,
+     "score": 3.1,
      "terms": [
-      "人民币",
       "分数",
-      "时间",
       "百分数"
      ],
      "name": "在「生活与百分数」里调查、计算身边的百分数问题",
@@ -5904,11 +5690,9 @@
     },
     {
      "id": "c:mg-math-g6b-u2-g2",
-     "score": 5.1,
+     "score": 3.1,
      "terms": [
-      "人民币",
       "分数",
-      "时间",
       "百分数"
      ],
      "name": "会比较不同商场的促销方式",
@@ -5917,9 +5701,9 @@
    ],
    "marble": [
     {
-     "id": "mt_lvaSGHwvQ5",
-     "name": "Real-world fraction multiplication",
-     "domain": "分数 · 小数 · 百分数",
+     "id": "mt_ZOJ6EbdPOb",
+     "name": "Understanding fractions",
+     "domain": "乘除",
      "state": "has"
     },
     {
@@ -5929,21 +5713,21 @@
      "state": "has"
     },
     {
-     "id": "mt_ZOJ6EbdPOb",
-     "name": "Understanding fractions",
-     "domain": "乘除",
-     "state": "has"
-    },
-    {
-     "id": "mt_FieL-vVTI_",
-     "name": "Advanced Multi-Step Problems",
-     "domain": "数学思维",
+     "id": "mt_lvaSGHwvQ5",
+     "name": "Real-world fraction multiplication",
+     "domain": "分数 · 小数 · 百分数",
      "state": "has"
     },
     {
      "id": "mt_3y7xKP9MjU",
      "name": "Fractions of amounts (harder)",
      "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_FieL-vVTI_",
+     "name": "Advanced Multi-Step Problems",
+     "domain": "数学思维",
      "state": "has"
     },
     {
@@ -6093,6 +5877,24 @@
      "state": "has"
     },
     {
+     "id": "mt_NaqEP8xDhZ",
+     "name": "Converting tenths to hundredths",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_b7T-CjOYUR",
+     "name": "Simplifying Fractions",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_w1_advfract",
+     "name": "Advanced Fraction Terminology",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
      "id": "mt_HnKbuCliNS",
      "name": "Comparing fractions (age 8+)",
      "domain": "分数 · 小数 · 百分数",
@@ -6105,26 +5907,8 @@
      "state": "has"
     },
     {
-     "id": "mt_w1_advfract",
-     "name": "Advanced Fraction Terminology",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_NaqEP8xDhZ",
-     "name": "Converting tenths to hundredths",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
      "id": "mt_ebPelt-qAl",
      "name": "Equivalent fractions (age 9+)",
-     "domain": "分数 · 小数 · 百分数",
-     "state": "has"
-    },
-    {
-     "id": "mt_b7T-CjOYUR",
-     "name": "Simplifying Fractions",
      "domain": "分数 · 小数 · 百分数",
      "state": "has"
     }
@@ -6144,7 +5928,6 @@
     "大小比较",
     "数的认识",
     "数轴",
-    "比与比例",
     "负数"
    ],
    "concepts": [],
@@ -6239,8 +6022,7 @@
    "verdict": "out_of_scope",
    "terms": [
     "大小比较",
-    "数轴",
-    "比与比例"
+    "数轴"
    ],
    "concepts": [],
    "marble": []
@@ -6359,9 +6141,7 @@
    "text": "②能分析具体问题中的简单数量关系，并用代数式表示；能根据特定的问题查阅资料，找到所需的公式。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "字母表示数",
-    "时间",
     "模型"
    ],
    "concepts": [],
@@ -6427,9 +6207,7 @@
    "text": "③理解乘法公式(a十b)(a—b)=a²—6²，(a±b)²=a²±2ab十6²,了解公式的几何背景，能利用公式进行简单的计算和推理。能用提公因式法、公式法（直接利用公式不超过二次）进行因式分解（指数为正整数)。",
    "verdict": "out_of_scope",
    "terms": [
-    "乘除法",
-    "人民币",
-    "时间"
+    "乘除法"
    ],
    "concepts": [],
    "marble": []
@@ -6444,10 +6222,7 @@
    "page": 56,
    "text": "③了解分式和最简分式的概念，能利用分式的基本性质进行约分和通分；能对简单的分式进行加、减、乘、除运算。",
    "verdict": "out_of_scope",
-   "terms": [
-    "人民币",
-    "时间"
-   ],
+   "terms": [],
    "concepts": [],
    "marble": []
   },
@@ -6493,9 +6268,7 @@
    "text": "②掌握等式的基本性质；能解一元一次方程和可化为一元一次方程的分式方程。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "方程",
-    "时间"
+    "方程"
    ],
    "concepts": [],
    "marble": []
@@ -6511,7 +6284,6 @@
    "text": "③掌握消元法，能解二元一次方程组。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "方程"
    ],
    "concepts": [],
@@ -6528,9 +6300,7 @@
    "text": "④＊能解简单的三元一次方程组1]。理解配方法，能用配方法、公式法、因式分解法解数字系数的一元二次方程。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "方程",
-    "时间"
+    "方程"
    ],
    "concepts": [],
    "marble": []
@@ -6546,7 +6316,6 @@
    "text": "③会用一元二次方程根的判别式判别方程是否有实根及两个实根是否相等。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "方程"
    ],
    "concepts": [],
@@ -6563,7 +6332,6 @@
    "text": "②了解一元二次方程的根与系数的关系（例67）。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "方程"
    ],
    "concepts": [],
@@ -6612,7 +6380,6 @@
    "text": "②能解数字系数的一元一次不等式，并能在数轴上表示出解集；会用数轴确定两个一元一次不等式组成的不等式组的解集。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "数轴",
     "方程"
    ],
@@ -6630,7 +6397,6 @@
    "text": "③能根据具体问题中的数量关系，列出一元一次不等式，解决简单的问题。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "方程",
     "模型"
    ],
@@ -6665,9 +6431,7 @@
    "text": "②能结合图象对简单实际问题中的函数关系进行分析（例68）。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "应用意识",
-    "时间"
+    "应用意识"
    ],
    "concepts": [],
    "marble": []
@@ -6699,9 +6463,7 @@
    "text": "④能用适当的函数表示法刻画简单实际问题中变量之间的关系，理解函数值的意义（例69）。结合对函数关系的分析，能对变量的变化情况进行初步讨论。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "应用意识",
-    "时间"
+    "应用意识"
    ],
    "concepts": [],
    "marble": []
@@ -6733,7 +6495,6 @@
    "text": "②能画一次函数的图象，根据图象和表达式y=kc十b（k0）探索并理解k>0和k<0时图象的变化情况；理解正比例函数。",
    "verdict": "out_of_scope",
    "terms": [
-    "时间",
     "比与比例"
    ],
    "concepts": [],
@@ -6750,7 +6511,6 @@
    "text": "③体会一次函数与二元一次方程的关系。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "方程"
    ],
    "concepts": [],
@@ -6783,10 +6543,8 @@
    "text": "①通过对实际问题的分析，体会二次函数的意义。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "应用意识",
-    "数的认识",
-    "时间"
+    "数的认识"
    ],
    "concepts": [],
    "marble": []
@@ -6835,7 +6593,6 @@
    "text": "④知道二次函数和一元二次方程之间的关系，会利用二次函数的图象求一元二次方程的近似解。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "方程",
     "近似数"
    ],
@@ -6870,7 +6627,6 @@
    "text": "②能画反比例函数的图象，根据图象和表达式y=一（k≠0）探索并理解k>0和k<0时图象的变化情况。",
    "verdict": "out_of_scope",
    "terms": [
-    "时间",
     "比与比例"
    ],
    "concepts": [],
@@ -6921,7 +6677,6 @@
    "text": "②会比较线段的长短，理解线段的和、差，以及线段中点的意义。",
    "verdict": "out_of_scope",
    "terms": [
-    "比与比例",
     "线"
    ],
    "concepts": [],
@@ -6970,13 +6725,9 @@
    "text": "③理解角的概念，能比较角的大小；认识度、分、秒等角的度量单位，能进行简单的单位换算，会计算角的和、差。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "单位换算",
     "大小比较",
-    "数的认识",
-    "时间",
-    "比与比例",
-    "角"
+    "数的认识"
    ],
    "concepts": [],
    "marble": []
@@ -6991,11 +6742,7 @@
    "page": 64,
    "text": "①能用尺规作图：作一个角等于已知角；作一个角的平分线。",
    "verdict": "out_of_scope",
-   "terms": [
-    "人民币",
-    "时间",
-    "角"
-   ],
+   "terms": [],
    "concepts": [],
    "marble": []
   },
@@ -7009,10 +6756,7 @@
    "page": 64,
    "text": "①理解对顶角、余角、补角等概念，探索并掌握对顶角相等、同角（或等角）的余角相等、同角（或等角）的补角相等的性质。",
    "verdict": "out_of_scope",
-   "terms": [
-    "人民币",
-    "角"
-   ],
+   "terms": [],
    "concepts": [],
    "marble": []
   },
@@ -7027,7 +6771,6 @@
    "text": "②理解垂线、垂线段等概念，能用三角板或量角器过一点画已知直线的垂线。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "线",
     "角"
    ],
@@ -7045,8 +6788,6 @@
    "text": "③能用尺规作图：作一条线段的垂直平分线；过一点作已知直线的垂线（例73）。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "时间",
     "线"
    ],
    "concepts": [],
@@ -7079,9 +6820,7 @@
    "text": "③识别同位角、内错角、同旁内角。理解平行线的概念。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "线",
-    "角"
+    "线"
    ],
    "concepts": [],
    "marble": []
@@ -7113,9 +6852,7 @@
    "text": "③掌握平行线基本事实Ⅱ：两条直线被第三条直线所截，如果同位角相等，那么这两条直线平行。探索并证明平行线的判定定理：两条直线被第三条直线所截，如果内错角相等（或同旁内角互补），那么这两条直线平行。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "线",
-    "角"
+    "线"
    ],
    "concepts": [],
    "marble": []
@@ -7131,9 +6868,7 @@
    "text": "①掌握平行线的性质定理I：两条平行直线被第三条直线所截，同位角相等。*了解定理的证明（例74）。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "线",
-    "角"
+    "线"
    ],
    "concepts": [],
    "marble": []
@@ -7149,9 +6884,7 @@
    "text": "②探索并证明平行线的性质定理Ⅱ：两条平行直线被第三条直线所截，内错角相等（或同旁内角互补）。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "线",
-    "角"
+    "线"
    ],
    "concepts": [],
    "marble": []
@@ -7167,9 +6900,7 @@
    "text": "③能用三角板和直尺过已知直线外一点画这条直线的平行线。出作法。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "线",
-    "角"
+    "线"
    ],
    "concepts": [],
    "marble": []
@@ -7201,10 +6932,7 @@
    "text": "①理解三角形及其内角、外角、中线、高线、角平分线等概念，了解三角形的稳定性。",
    "verdict": "out_of_scope",
    "terms": [
-    "三角形",
-    "人民币",
-    "时间",
-    "角"
+    "三角形"
    ],
    "concepts": [],
    "marble": []
@@ -7220,9 +6948,7 @@
    "text": "②探索并证明三角形的内角和定理。掌握它的推论：三角形的外角等于与它不相邻的两个内角的和。",
    "verdict": "out_of_scope",
    "terms": [
-    "三角形",
-    "人民币",
-    "角"
+    "三角形"
    ],
    "concepts": [],
    "marble": []
@@ -7238,9 +6964,7 @@
    "text": "③证明三角形的任意两边之和大于第三边。",
    "verdict": "out_of_scope",
    "terms": [
-    "三角形",
-    "人民币",
-    "角"
+    "三角形"
    ],
    "concepts": [],
    "marble": []
@@ -7256,9 +6980,7 @@
    "text": "④理解全等三角形的概念，能识别全等三角形中的对应边、对应角。",
    "verdict": "out_of_scope",
    "terms": [
-    "三角形",
-    "人民币",
-    "角"
+    "三角形"
    ],
    "concepts": [],
    "marble": []
@@ -7274,10 +6996,7 @@
    "text": "③掌握基本事实：两边及其夹角分别相等的两个三角形全等。",
    "verdict": "out_of_scope",
    "terms": [
-    "三角形",
-    "人民币",
-    "时间",
-    "角"
+    "三角形"
    ],
    "concepts": [],
    "marble": []
@@ -7293,10 +7012,7 @@
    "text": "③掌握基本事实：两角及其夹边分别相等的两个三角形全等。掌握基本事实：三边分别相等的两个三角形全等。",
    "verdict": "out_of_scope",
    "terms": [
-    "三角形",
-    "人民币",
-    "时间",
-    "角"
+    "三角形"
    ],
    "concepts": [],
    "marble": []
@@ -7312,10 +7028,7 @@
    "text": "③证明定理：两角分别相等且其中一组等角的对边相等的两个三角形全等。",
    "verdict": "out_of_scope",
    "terms": [
-    "三角形",
-    "人民币",
-    "时间",
-    "角"
+    "三角形"
    ],
    "concepts": [],
    "marble": []
@@ -7331,10 +7044,7 @@
    "text": "③理解角平分线的概念，探索并证明角平分线的性质定理：角平分线上的点到角两边的距离相等；反之，角的内部到角两边距离相等的点在角的平分线上。理解线段垂直平分线的概念，探索并证明线段垂直平分线的性质定理：线段垂直平分线上的点到线段两端的距离相等；反之，到线段两端距离相等的点在线段的垂直平分线上。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "时间",
-    "线",
-    "角"
+    "线"
    ],
    "concepts": [],
    "marble": []
@@ -7350,10 +7060,7 @@
    "text": "①理解等腰三角形的概念，探索并证明等腰三角形的性质定理：等腰三角形的两个底角相等；底边上的高线、中线及顶角平分线重合。探索并掌握等腰三角形的判定定理：有两个角相等的三角形是等腰三角形。探索等边三角形的性质定理：等边三角形的各角都等于60°。探索等边三角形的判定定理：三个角都相等的三角形（或有一个角是60°的等腰三角形）是等边三角形。",
    "verdict": "out_of_scope",
    "terms": [
-    "三角形",
-    "人民币",
-    "时间",
-    "角"
+    "三角形"
    ],
    "concepts": [],
    "marble": []
@@ -7370,7 +7077,6 @@
    "verdict": "out_of_scope",
    "terms": [
     "三角形",
-    "人民币",
     "角"
    ],
    "concepts": [],
@@ -7404,7 +7110,6 @@
    "verdict": "out_of_scope",
    "terms": [
     "三角形",
-    "人民币",
     "角"
    ],
    "concepts": [],
@@ -7420,10 +7125,7 @@
    "page": 66,
    "text": "①了解多边形的概念及多边形的顶点、边、内角、外角与对角线；探索并掌握多边形内角和与外角和公式。",
    "verdict": "out_of_scope",
-   "terms": [
-    "人民币",
-    "角"
-   ],
+   "terms": [],
    "concepts": [],
    "marble": []
   },
@@ -7454,10 +7156,7 @@
    "text": "③探索并证明平行四边形的性质定理：平行四边形的对边相等、对角相等、对角线互相平分。探索并证明平行四边形的判定定理：一组对边平行且相等的四边形是平行四边形；两组对边分别相等的四边形是平行四边形；对角线互相平分的四边形是平行四边形。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "四边形",
-    "时间",
-    "角"
+    "四边形"
    ],
    "concepts": [],
    "marble": []
@@ -7473,7 +7172,6 @@
    "text": "④理解两条平行线之间距离的概念，能度量两条平行线之间的距离。探索并证明矩形、菱形的性质定理：矩形的四个角都是直角，对角线相等；菱形的四条边相等，对角线互相垂直。探索并证明矩形、菱形的判定定理：三个角是直角的四边形是矩形，对角线相等的平行四边形是矩形；四边相等的四边形是菱形，对角线互相垂直的平行四边形是菱形。正方形既是矩形，又是菱形；理解矩形、菱形、正方形之间的包含关系。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "四边形",
     "线",
     "角"
@@ -7492,9 +7190,7 @@
    "text": "③探索并证明三角形的中位线定理。",
    "verdict": "out_of_scope",
    "terms": [
-    "三角形",
-    "人民币",
-    "角"
+    "三角形"
    ],
    "concepts": [],
    "marble": []
@@ -7510,7 +7206,6 @@
    "text": "①理解圆、弧、弦、圆心角、圆周角的概念，了解等圆、等弧的概念；探索并掌握点与圆的位置关系。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "圆",
     "方向位置",
     "角"
@@ -7529,9 +7224,7 @@
    "text": "②探索并证明垂径定理：垂直于弦的直径平分弦以及弦所对的两条弧。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "圆",
-    "时间"
+    "圆"
    ],
    "concepts": [],
    "marble": []
@@ -7547,7 +7240,6 @@
    "text": "③探索圆周角与圆心角及其所对弧的关系，知道同弧（或等弧）所对的圆周角相等。了解并证明圆周角定理及其推论：圆周角等于它所对弧上的圆心角的一半；直径所对的圆周角是直角，90°的圆周角所对的弦是直径；圆内接四边形的对角互补。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "四边形",
     "圆",
     "角"
@@ -7566,9 +7258,7 @@
    "text": "④了解三角形的内心与外心。",
    "verdict": "out_of_scope",
    "terms": [
-    "三角形",
-    "人民币",
-    "角"
+    "三角形"
    ],
    "concepts": [],
    "marble": []
@@ -7584,7 +7274,6 @@
    "text": "③了解直线与圆的位置关系，掌握切线的概念（例75）。",
    "verdict": "out_of_scope",
    "terms": [
-    "圆",
     "方向位置",
     "线"
    ],
@@ -7603,11 +7292,8 @@
    "verdict": "out_of_scope",
    "terms": [
     "三角形",
-    "人民币",
     "四边形",
-    "圆",
-    "线",
-    "角"
+    "线"
    ],
    "concepts": [],
    "marble": []
@@ -7622,9 +7308,7 @@
    "page": 67,
    "text": "②*能用尺规作图：过圆外一点作圆的切线（例76）。",
    "verdict": "out_of_scope",
-   "terms": [
-    "圆"
-   ],
+   "terms": [],
    "concepts": [],
    "marble": []
   },
@@ -7638,9 +7322,7 @@
    "page": 67,
    "text": "③＊探索并证明切线长定理：过圆外一点的两条切线长相等。",
    "verdict": "out_of_scope",
-   "terms": [
-    "圆"
-   ],
+   "terms": [],
    "concepts": [],
    "marble": []
   },
@@ -7686,9 +7368,7 @@
    "text": "②结合具体实例，会区分命题的条件和结论，了解原命题及其逆命题的概念。会识别两个互逆的命题，知道原命题成立其逆命题不一定成立。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "四则关系",
-    "时间"
+    "四则关系"
    ],
    "concepts": [],
    "marble": []
@@ -7746,10 +7426,8 @@
    "text": "①通过具体实例理解轴对称的概念，探索它的基本性质：成轴对称的两个图形中对应点的连线被对称轴垂直平分。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "图形认识",
-    "平移旋转",
-    "时间"
+    "平移旋转"
    ],
    "concepts": [],
    "marble": []
@@ -7766,11 +7444,9 @@
    "verdict": "out_of_scope",
    "terms": [
     "三角形",
-    "人民币",
     "图形认识",
     "平移旋转",
-    "线",
-    "角"
+    "线"
    ],
    "concepts": [],
    "marble": []
@@ -7787,11 +7463,8 @@
    "verdict": "out_of_scope",
    "terms": [
     "三角形",
-    "人民币",
     "图形认识",
-    "圆",
-    "平移旋转",
-    "角"
+    "平移旋转"
    ],
    "concepts": [],
    "marble": []
@@ -7825,12 +7498,9 @@
    "text": "①通过具体实例认识平面图形关于旋转中心的旋转。探索它的基本性质：一个图形和旋转得到的图形中，对应点到旋转中心距离相等，两组对应点分别与旋转中心连线所成的角相等（例80）。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "图形认识",
     "平移旋转",
-    "数的认识",
-    "时间",
-    "角"
+    "数的认识"
    ],
    "concepts": [],
    "marble": []
@@ -7846,9 +7516,7 @@
    "text": "②了解中心对称、中心对称图形的概念，探索它们的基本性质：成中心对称的两个图形中，对应点的连线经过对称中心，且被对称中心平分。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "图形认识",
-    "时间"
+    "图形认识"
    ],
    "concepts": [],
    "marble": []
@@ -7865,7 +7533,6 @@
    "verdict": "out_of_scope",
    "terms": [
     "四边形",
-    "圆",
     "线"
    ],
    "concepts": [],
@@ -7953,8 +7620,6 @@
    "text": "①了解比例的基本性质、线段的比、成比例的线段；通过建筑、艺术上的实例了解黄金分割。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "时间",
     "比与比例",
     "线"
    ],
@@ -7973,8 +7638,7 @@
    "verdict": "out_of_scope",
    "terms": [
     "图形认识",
-    "数的认识",
-    "比与比例"
+    "数的认识"
    ],
    "concepts": [],
    "marble": []
@@ -8008,10 +7672,7 @@
    "verdict": "out_of_scope",
    "terms": [
     "三角形",
-    "人民币",
-    "时间",
-    "比与比例",
-    "角"
+    "比与比例"
    ],
    "concepts": [],
    "marble": []
@@ -8028,10 +7689,7 @@
    "verdict": "out_of_scope",
    "terms": [
     "三角形",
-    "人民币",
-    "比与比例",
     "线",
-    "角",
     "面积"
    ],
    "concepts": [],
@@ -8066,7 +7724,6 @@
    "verdict": "out_of_scope",
    "terms": [
     "三角形",
-    "人民币",
     "数的认识",
     "角"
    ],
@@ -8085,7 +7742,6 @@
    "verdict": "out_of_scope",
    "terms": [
     "三角形",
-    "人民币",
     "应用意识",
     "角",
     "计算器"
@@ -8118,7 +7774,6 @@
    "text": "②会画直棱柱、圆柱、圆锥、球的主视图、左视图、俯视图，能判断简单物体的视图，并会根据视图描述简单的几何体。",
    "verdict": "out_of_scope",
    "terms": [
-    "圆",
     "立体图形"
    ],
    "concepts": [],
@@ -8135,7 +7790,6 @@
    "text": "③了解直棱柱、圆锥的侧面展开图，能根据展开图想象和制作模型。",
    "verdict": "out_of_scope",
    "terms": [
-    "圆",
     "展开图",
     "模型",
     "立体图形"
@@ -8171,7 +7825,6 @@
    "text": "①理解平面直角坐标系的有关概念，能画出平面直角坐标系；在给定的平面直角坐标系中，能根据坐标描出点的位置，由点的位置写出坐标。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "方向位置",
     "角"
    ],
@@ -8189,7 +7842,6 @@
    "text": "②在实际问题中，能建立适当的平面直角坐标系，描述物体的位置。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "应用意识",
     "方向位置",
     "角"
@@ -8208,7 +7860,6 @@
    "text": "③对给定的正方形，会选择合适的平面直角坐标系，写出它的顶点坐标，体会可以用坐标表达简单图形。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "四边形",
     "图形认识",
     "角"
@@ -8227,9 +7878,7 @@
    "text": "④在平面上，运用方位角和距离刻画两个物体的相对位置。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "方向位置",
-    "角"
+    "方向位置"
    ],
    "concepts": [],
    "marble": []
@@ -8245,7 +7894,6 @@
    "text": "①在平面直角坐标系中，以坐标轴为对称轴，能写出一个已知顶点坐标的多边形的对称图形的顶点坐标，知道对应顶点坐标之间的关系。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "图形认识",
     "平移旋转",
     "角"
@@ -8264,7 +7912,6 @@
    "text": "②在平面直角坐标系中，能写出一个已知顶点坐标的多边形沿坐标轴方向平移一定距离后图形的顶点坐标，知道对应顶点坐标之间的关系。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "图形认识",
     "平移旋转",
     "方向位置",
@@ -8284,7 +7931,6 @@
    "text": "③在平面直角坐标系中，探索并了解将一个多边形依次沿两个坐标轴方向平移后所得到的图形和原来图形具有平移关系，体会图形顶点坐标的变化。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "图形认识",
     "平移旋转",
     "方向位置",
@@ -8304,11 +7950,8 @@
    "text": "④在平面直角坐标系中，探索并了解将一个多边形的顶点坐标（有一个顶点为原点）分别扩大或缩小相同倍数时所对应的图形与原图形是位似的。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "倍数",
     "因数倍数",
     "图形认识",
-    "时间",
     "角"
    ],
    "concepts": [],
@@ -8342,8 +7985,6 @@
    "text": "（2）进一步经历收集、整理、描述、分析数据的活动，了解数据处理的过程；能用计算器处理较为复杂的数据。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "时间",
     "计算器"
    ],
    "concepts": [],
@@ -8408,10 +8049,8 @@
    "text": "（6）经历数据分类的活动，知道按照组内离差平方和最小的原则对数据进行分类的方法（例85）。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
     "分类",
-    "数据收集",
-    "时间"
+    "数据收集"
    ],
    "concepts": [],
    "marble": []
@@ -8426,10 +8065,7 @@
    "page": 74,
    "text": "（7）通过实例，了解频数和频数分布的意义，能画频数直方图，能利用频数直方图解释数据中蕴含的信息。",
    "verdict": "out_of_scope",
-   "terms": [
-    "人民币",
-    "时间"
-   ],
+   "terms": [],
    "concepts": [],
    "marble": []
   },
@@ -8461,9 +8097,7 @@
    "text": "（9）会计算四分位数，了解四分位数与箱线图的关系，感悟百分位数的意义（例86）。",
    "verdict": "out_of_scope",
    "terms": [
-    "人民币",
-    "数的认识",
-    "时间"
+    "数的认识"
    ],
    "concepts": [],
    "marble": []
@@ -8478,10 +8112,7 @@
    "page": 74,
    "text": "（10）能解释数据分析的结果，能根据结果作出简单的判断和预测，并能进行交流。",
    "verdict": "out_of_scope",
-   "terms": [
-    "人民币",
-    "时间"
-   ],
+   "terms": [],
    "concepts": [],
    "marble": []
   },
@@ -8534,6 +8165,1043 @@
    ],
    "concepts": [],
    "marble": []
+  },
+  {
+   "id": "ca-001",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第一学段",
+   "topic": "主题活动",
+   "subtopic": "数学游戏分享",
+   "page": 43,
+   "text": "数学游戏分享：回顾学前阶段的数学活动经验，尝试用与数学学习相关的词语表达，衔接幼小过渡。",
+   "verdict": "kb_unmatched",
+   "terms": [],
+   "concepts": [],
+   "marble": []
+  },
+  {
+   "id": "ca-002",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第一学段",
+   "topic": "主题活动",
+   "subtopic": "欢乐购物街",
+   "page": 43,
+   "text": "欢乐购物街：在实际情境中认识人民币、做简单单位换算，了解货币意义。",
+   "verdict": "both",
+   "terms": [
+    "人民币",
+    "单位换算",
+    "数的认识"
+   ],
+   "concepts": [
+    {
+     "id": "c:sup-math-g1b-u7-s1",
+     "score": 3.1,
+     "terms": [
+      "人民币",
+      "数的认识"
+     ],
+     "name": "认识人民币的单位是元、角、分，认得出常见面额",
+     "grade": 1
+    },
+    {
+     "id": "c:sup-math-g1b-u7-s4",
+     "score": 2.1,
+     "terms": [
+      "人民币"
+     ],
+     "name": "在购物里算总价、付钱、找零",
+     "grade": 1
+    },
+    {
+     "id": "c:sup-math-g1b-u7-s3",
+     "score": 2.1,
+     "terms": [
+      "人民币"
+     ],
+     "name": "会把一张大面额换成几张小额（20 元换 2 张 10 元或 4 张 5 元）",
+     "grade": 1
+    },
+    {
+     "id": "c:sup-math-g1b-u7-s2",
+     "score": 2.1,
+     "terms": [
+      "人民币"
+     ],
+     "name": "知道 1 元 = 10 角、1 角 = 10 分，会把几元几角换成角",
+     "grade": 1
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_cPZwlUk8Nd",
+     "name": "Coin Values",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_pbuhUQJjtt",
+     "name": "Money notation and units",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_6J1wmCWf41",
+     "name": "Money Addition & Subtraction",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_6_O6THdEDK",
+     "name": "Giving Change",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_AF2BeFQwfX",
+     "name": "Adding money and giving change",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_iQYPw8bMfN",
+     "name": "Working with money",
+     "domain": "数学思维",
+     "state": "has"
+    }
+   ]
+  },
+  {
+   "id": "ca-003",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第一学段",
+   "topic": "主题活动",
+   "subtopic": "时间在哪里",
+   "page": 43,
+   "text": "时间在哪里：在生活情境中认识时、分、秒，体会并述说时间的长短。",
+   "verdict": "both",
+   "terms": [
+    "数的认识",
+    "时间"
+   ],
+   "concepts": [
+    {
+     "id": "c:mg-math-g2b-u1-g1",
+     "score": 2.6,
+     "terms": [
+      "时间"
+     ],
+     "name": "在「时间在哪里」的活动里认时间、量一量一分钟能做多少事",
+     "grade": 2
+    },
+    {
+     "id": "c:sup-math-g2b-u4-s1",
+     "score": 1.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "10 个一是 1 个十，10 个十是 1 个百（「百」是计数单位）",
+     "grade": 2
+    },
+    {
+     "id": "c:sup-math-g2b-u1-s1",
+     "score": 1.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "认识钟面：12 个大格、每格 5 小格、共 60 小格，能认出整时",
+     "grade": 2
+    },
+    {
+     "id": "c:sup-math-g2a-u6-s2",
+     "score": 1.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "认识身体尺（拃、庹、步、脚），会用身体尺估测长度",
+     "grade": 2
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_8gy7uxRlF6",
+     "name": "A Hundred Is Ten Tens",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_0XxyaQLRhn",
+     "name": "Telling Time: Hours and Half Hours",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_OzRZ89GrQW",
+     "name": "Estimating Lengths",
+     "domain": "测量",
+     "state": "has"
+    }
+   ]
+  },
+  {
+   "id": "ca-004",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第一学段",
+   "topic": "主题活动",
+   "subtopic": "我的教室",
+   "page": 43,
+   "text": "我的教室：用上下左右前后描述相对位置，认识东南西北四个方向。",
+   "verdict": "both",
+   "terms": [
+    "数的认识",
+    "方向位置"
+   ],
+   "concepts": [
+    {
+     "id": "c:sup-math-g2b-u4-s1",
+     "score": 1.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "10 个一是 1 个十，10 个十是 1 个百（「百」是计数单位）",
+     "grade": 2
+    },
+    {
+     "id": "c:sup-math-g2b-u1-s1",
+     "score": 1.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "认识钟面：12 个大格、每格 5 小格、共 60 小格，能认出整时",
+     "grade": 2
+    },
+    {
+     "id": "c:sup-math-g2a-u6-s2",
+     "score": 1.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "认识身体尺（拃、庹、步、脚），会用身体尺估测长度",
+     "grade": 2
+    },
+    {
+     "id": "c:sup-math-g1b-u7-s1",
+     "score": 1.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "认识人民币的单位是元、角、分，认得出常见面额",
+     "grade": 1
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_8gy7uxRlF6",
+     "name": "A Hundred Is Ten Tens",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_0XxyaQLRhn",
+     "name": "Telling Time: Hours and Half Hours",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_OzRZ89GrQW",
+     "name": "Estimating Lengths",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_cPZwlUk8Nd",
+     "name": "Coin Values",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_pbuhUQJjtt",
+     "name": "Money notation and units",
+     "domain": "测量",
+     "state": "has"
+    }
+   ]
+  },
+  {
+   "id": "ca-005",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第一学段",
+   "topic": "主题活动",
+   "subtopic": "身体上的尺子",
+   "page": 43,
+   "text": "身体上的尺子：发现身体上的「长度」并当单位去量物体，积累测量经验、发展量感。**这是「借第三物间接比较」的课标出处。**",
+   "verdict": "kb_unmatched",
+   "terms": [],
+   "concepts": [],
+   "marble": []
+  },
+  {
+   "id": "ca-006",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第一学段",
+   "topic": "主题活动",
+   "subtopic": "数学连环画",
+   "page": 43,
+   "text": "数学连环画：用数学知识记录生活经历，或读他人的连环画并说出其中的数量关系。",
+   "verdict": "both",
+   "terms": [
+    "数据收集",
+    "模型"
+   ],
+   "concepts": [
+    {
+     "id": "c:mg-math-g1b-u8-g1",
+     "score": 2.6,
+     "terms": [
+      "模型"
+     ],
+     "name": "把 100 以内数的认识和加减法、图形、数量关系串起来复习",
+     "grade": 1
+    },
+    {
+     "id": "c:sup-math-g2a-u1-s1",
+     "score": 1.6,
+     "terms": [
+      "数据收集"
+     ],
+     "name": "分类可以先按一个标准分，再在上一次的结果上按另一个标准继续分",
+     "grade": 2
+    },
+    {
+     "id": "c:mg-math-g2a-u8-g1",
+     "score": 1.6,
+     "terms": [
+      "数据收集"
+     ],
+     "name": "把表内乘除法、长度单位、分类整理串起来复习",
+     "grade": 2
+    },
+    {
+     "id": "c:mg-math-g2a-u1-g2",
+     "score": 1.6,
+     "terms": [
+      "数据收集"
+     ],
+     "name": "会自己定标准分类",
+     "grade": 2
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_JEtvvsAQjQ",
+     "name": "Sorting data by two attributes",
+     "domain": "数据与统计",
+     "state": "has"
+    },
+    {
+     "id": "mt_ylXdiVRAYv",
+     "name": "Sorting Data into Categories",
+     "domain": "数据与统计",
+     "state": "has"
+    }
+   ]
+  },
+  {
+   "id": "ca-007",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第二学段",
+   "topic": "主题活动",
+   "subtopic": "年、月、日的秘密",
+   "page": 46,
+   "text": "年、月、日的秘密：24 时记时法、年月日关系，了解古人如何认识一年四季。",
+   "verdict": "both",
+   "terms": [
+    "数的认识",
+    "时间"
+   ],
+   "concepts": [
+    {
+     "id": "c:sup-math-g3b-u6-s5",
+     "score": 2.6,
+     "terms": [
+      "时间"
+     ],
+     "name": "会把普通计时法和 24 时计时法互相改写，并算出营业了多长时间",
+     "grade": 3
+    },
+    {
+     "id": "c:sup-math-g3b-u6-s4",
+     "score": 2.6,
+     "terms": [
+      "时间"
+     ],
+     "name": "知道 1 日 = 24 时（地球自转一圈），会用 24 时计时法记时间",
+     "grade": 3
+    },
+    {
+     "id": "c:sup-math-g3b-u6-s3",
+     "score": 2.6,
+     "terms": [
+      "时间"
+     ],
+     "name": "会算经过的天数（保质期到哪天、假期有多少天）",
+     "grade": 3
+    },
+    {
+     "id": "c:sup-math-g3b-u6-s2",
+     "score": 2.6,
+     "terms": [
+      "时间"
+     ],
+     "name": "知道平年 2 月 28 天、闰年 29 天，会判断某一年是平年还是闰年",
+     "grade": 3
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_4emC463IyW",
+     "name": "Calculating elapsed duration",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_4m8BimI4G5",
+     "name": "a.m. and p.m. times",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_WfrE_4r-kY",
+     "name": "12-hour and 24-hour time",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_EXlmTURK_o",
+     "name": "Time Units and Calendar Facts",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_bj1YCgNWUx",
+     "name": "Days, Weeks, Months & Years",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_tVvZVWO5d6",
+     "name": "Using a calendar",
+     "domain": "测量",
+     "state": "has"
+    }
+   ]
+  },
+  {
+   "id": "ca-008",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第二学段",
+   "topic": "主题活动",
+   "subtopic": "曹冲称象的故事",
+   "page": 47,
+   "text": "曹冲称象的故事：借故事认识克、千克、吨及关系，感受等量的等量相等。**这是「质量单位」在小学生课标里唯一的出处**（OCR 的「干克」是「千克」的识别抖动）。",
+   "verdict": "both",
+   "terms": [
+    "数的认识",
+    "质量单位"
+   ],
+   "concepts": [
+    {
+     "id": "c:sup-math-g3a-u4-s2",
+     "score": 2.6,
+     "terms": [
+      "数的认识",
+      "质量单位"
+     ],
+     "name": "认识质量单位吨，知道 1 吨 = 1000 千克",
+     "grade": 3
+    },
+    {
+     "id": "c:sup-math-g3a-u4-s1",
+     "score": 2.6,
+     "terms": [
+      "数的认识",
+      "质量单位"
+     ],
+     "name": "认识质量单位克和千克，知道 1 千克 = 1000 克",
+     "grade": 3
+    },
+    {
+     "id": "c:mg-math-g4b-u8-g1",
+     "score": 2.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "理解平均数的意义",
+     "grade": 4
+    },
+    {
+     "id": "c:mg-math-g4b-u4-g5",
+     "score": 2.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "会用四舍五入求小数的近似数",
+     "grade": 4
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_-P1kdZhHbL",
+     "name": "Measuring mass and weight (age 4+)",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_zd0YkB3xNj",
+     "name": "Measuring mass and weight",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_Cg8VPguS_V",
+     "name": "Calculating the Mean",
+     "domain": "数据与统计",
+     "state": "has"
+    },
+    {
+     "id": "mt_U9sme87C32",
+     "name": "Rounding to decimal places or significant figures",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_Ii1hV4V5ql",
+     "name": "Rounding hundredths to whole numbers or tenths",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_Fl7b8q9pI1",
+     "name": "Rounding tenths to whole numbers",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt__casygEB85",
+     "name": "Rounding whole numbers and decimals",
+     "domain": "数的表示与位值",
+     "state": "has"
+    }
+   ]
+  },
+  {
+   "id": "ca-009",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第二学段",
+   "topic": "主题活动",
+   "subtopic": "寻找“宝藏”",
+   "page": 47,
+   "text": "寻找“宝藏”：在东南西北基础上认识四个斜方向，了解「几点钟方向」。",
+   "verdict": "both",
+   "terms": [
+    "数的认识",
+    "方向位置"
+   ],
+   "concepts": [
+    {
+     "id": "c:mg-math-g4b-u8-g1",
+     "score": 2.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "理解平均数的意义",
+     "grade": 4
+    },
+    {
+     "id": "c:mg-math-g4b-u4-g5",
+     "score": 2.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "会用四舍五入求小数的近似数",
+     "grade": 4
+    },
+    {
+     "id": "c:mg-math-g4b-u4-g4",
+     "score": 2.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "会进行小数与单位之间的换算",
+     "grade": 4
+    },
+    {
+     "id": "c:mg-math-g4b-u4-g3",
+     "score": 2.6,
+     "terms": [
+      "数的认识"
+     ],
+     "name": "知道小数点移动怎样引起小数大小的变化",
+     "grade": 4
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_Cg8VPguS_V",
+     "name": "Calculating the Mean",
+     "domain": "数据与统计",
+     "state": "has"
+    },
+    {
+     "id": "mt_U9sme87C32",
+     "name": "Rounding to decimal places or significant figures",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_Ii1hV4V5ql",
+     "name": "Rounding hundredths to whole numbers or tenths",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_Fl7b8q9pI1",
+     "name": "Rounding tenths to whole numbers",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_QU5R7Aajy9",
+     "name": "Rounding Answers",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt__casygEB85",
+     "name": "Rounding whole numbers and decimals",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_w1_convdec1",
+     "name": "Converting metric units with decimals",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_EDgw64OmfA",
+     "name": "Place Value × 10 and / 10",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_wPgpMJ0-PA",
+     "name": "Multiplying and dividing by 10, 100 and 1,000",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt_kDMKJ5Ztt6",
+     "name": "Dividing by 10 and 100",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_HLUqHJ9Y7n",
+     "name": "Patterns with Powers of Ten",
+     "domain": "数的表示与位值",
+     "state": "has"
+    }
+   ]
+  },
+  {
+   "id": "ca-010",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第二学段",
+   "topic": "主题活动",
+   "subtopic": "度量衡的故事",
+   "page": 47,
+   "text": "度量衡的故事：秦统一度量衡，理解最早的度量都借助日常用品——单位统一的历史由来。",
+   "verdict": "both",
+   "terms": [
+    "单位换算"
+   ],
+   "concepts": [
+    {
+     "id": "c:sup-math-g4a-u1-s1",
+     "score": 2.6,
+     "terms": [
+      "单位换算"
+     ],
+     "name": "每相邻两个计数单位之间的进率都是 10（十进制计数法）",
+     "grade": 4
+    },
+    {
+     "id": "c:mg-math-g4b-u4-g4",
+     "score": 2.1,
+     "terms": [
+      "单位换算"
+     ],
+     "name": "会进行小数与单位之间的换算",
+     "grade": 4
+    },
+    {
+     "id": "c:mg-math-g3b-u4-g3",
+     "score": 2.1,
+     "terms": [
+      "单位换算"
+     ],
+     "name": "会进行面积单位之间的换算",
+     "grade": 3
+    },
+    {
+     "id": "c:mg-math-g3a-u3-g2",
+     "score": 2.1,
+     "terms": [
+      "单位换算"
+     ],
+     "name": "会进行长度单位之间的换算",
+     "grade": 3
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_QqG6IdmTSE",
+     "name": "Place Value × 10 Pattern",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_w1_convdec1",
+     "name": "Converting metric units with decimals",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_d8al9JcajP",
+     "name": "Converting whole-number metric and time units",
+     "domain": "测量",
+     "state": "has"
+    },
+    {
+     "id": "mt_tpT9brpI6D",
+     "name": "Area and volume unit conversions",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_SqhXQhAEUf",
+     "name": "Solving problems with measurement conversions",
+     "domain": "测量",
+     "state": "form"
+    },
+    {
+     "id": "mt_6oxQPNLHNv",
+     "name": "Calculating with measurements",
+     "domain": "测量",
+     "state": "form"
+    }
+   ]
+  },
+  {
+   "id": "ca-011",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第三学段",
+   "topic": "主题活动",
+   "subtopic": "如何表达具有相反意义的量",
+   "page": 50,
+   "text": "如何表达具有相反意义的量：在熟悉情境中了解相反意义的数量，建立负数意义。",
+   "verdict": "both",
+   "terms": [
+    "负数"
+   ],
+   "concepts": [
+    {
+     "id": "c:mg-math-g6b-u1-g2",
+     "score": 1.6,
+     "terms": [
+      "负数"
+     ],
+     "name": "会在数轴上表示正数、0 和负数",
+     "grade": 6
+    },
+    {
+     "id": "c:mg-math-g6b-u1-g1",
+     "score": 1.6,
+     "terms": [
+      "负数"
+     ],
+     "name": "认识负数",
+     "grade": 6
+    },
+    {
+     "id": "c:mg-math-g6a-u4-g1",
+     "score": 1.6,
+     "terms": [
+      "负数"
+     ],
+     "name": "在生活里找出用负数表示的例子",
+     "grade": 6
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_RVK655t391",
+     "name": "Measuring temperature",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_uDJY0X0hgo",
+     "name": "Ordering and comparing signed integers, decimals and fractions",
+     "domain": "数的表示与位值",
+     "state": "has"
+    },
+    {
+     "id": "mt_9QzSnn8m80",
+     "name": "Positive and Negative Numbers in Context",
+     "domain": "加减",
+     "state": "has"
+    },
+    {
+     "id": "mt_vXRzMbiPff",
+     "name": "Negative Numbers",
+     "domain": "数的表示与位值",
+     "state": "has"
+    }
+   ]
+  },
+  {
+   "id": "ca-012",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第三学段",
+   "topic": "主题活动",
+   "subtopic": "校园平面图",
+   "page": 50,
+   "text": "校园平面图：综合运用比例尺、方向、位置、测量绘制校园平面简图。",
+   "verdict": "both",
+   "terms": [
+    "方向位置",
+    "比与比例"
+   ],
+   "concepts": [
+    {
+     "id": "c:sup-math-g6b-u5-s3",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "会解比例：求比例中的未知项",
+     "grade": 6
+    },
+    {
+     "id": "c:sup-math-g6b-u5-s1",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "图形的放大与缩小：按 n:1 放大就是把各边放大到原来的 n 倍，内角不变",
+     "grade": 6
+    },
+    {
+     "id": "c:mg-math-g6b-u5-g4",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "会用比例解决水费、用电天数这类正、反比例问题",
+     "grade": 6
+    },
+    {
+     "id": "c:mg-math-g6b-u5-g3",
+     "score": 1.6,
+     "terms": [
+      "比与比例"
+     ],
+     "name": "会用比例尺求图上距离和实际距离",
+     "grade": 6
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_2OtRUM_0zW",
+     "name": "Scale and similar shapes",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_yqZiX6vS7D",
+     "name": "Real-World Mathematical Modelling",
+     "domain": "数学思维",
+     "state": "has"
+    },
+    {
+     "id": "mt_h0gJcSuwdL",
+     "name": "Ratio Problems",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_FnUJMXPUZX",
+     "name": "Unequal Sharing with Fractions",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_1badik7iKJ",
+     "name": "Scale drawings and maps",
+     "domain": "比与比例",
+     "state": "has"
+    },
+    {
+     "id": "mt_8xVHooT4aI",
+     "name": "Real-World Maths Modelling",
+     "domain": "数学思维",
+     "state": "has"
+    }
+   ]
+  },
+  {
+   "id": "ca-013",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第三学段",
+   "topic": "主题活动",
+   "subtopic": "体育中的数学",
+   "page": 50,
+   "text": "体育中的数学：从赛事规则与运动员技术数据里提出并解决问题。",
+   "verdict": "both",
+   "terms": [
+    "应用意识"
+   ],
+   "concepts": [
+    {
+     "id": "c:mg-math-g6a-u2-g3",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会用「求一个数的几分之几是多少」解决实际问题",
+     "grade": 6
+    },
+    {
+     "id": "c:mg-math-g5b-u7-g4",
+     "score": 2.6,
+     "terms": [
+      "应用意识"
+     ],
+     "name": "会解决「喝果汁」这类分数实际问题",
+     "grade": 5
+    }
+   ],
+   "marble": [
+    {
+     "id": "mt_ZOJ6EbdPOb",
+     "name": "Understanding fractions",
+     "domain": "乘除",
+     "state": "has"
+    },
+    {
+     "id": "mt_e7filQgayF",
+     "name": "Fraction Word Problems",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_lvaSGHwvQ5",
+     "name": "Real-world fraction multiplication",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_3y7xKP9MjU",
+     "name": "Fractions of amounts (harder)",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    },
+    {
+     "id": "mt_FieL-vVTI_",
+     "name": "Advanced Multi-Step Problems",
+     "domain": "数学思维",
+     "state": "has"
+    },
+    {
+     "id": "mt_ZLqYE7la4Z",
+     "name": "Addition and subtraction word problems",
+     "domain": "分数 · 小数 · 百分数",
+     "state": "has"
+    }
+   ]
+  },
+  {
+   "id": "ca-014",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第三学段",
+   "topic": "项目学习",
+   "subtopic": "营养午餐",
+   "page": 50,
+   "text": "营养午餐：调查营养需求与一周午餐构成，提出改进建议。",
+   "verdict": "kb_only",
+   "terms": [
+    "数据收集"
+   ],
+   "concepts": [
+    {
+     "id": "c:mg-math-g6b-u3-g1",
+     "score": 1.6,
+     "terms": [
+      "数据收集"
+     ],
+     "name": "在「生活与百分数」里调查、计算身边的百分数问题",
+     "grade": 6
+    }
+   ],
+   "marble": []
+  },
+  {
+   "id": "ca-015",
+   "part": "小学",
+   "domain": "综合与实践",
+   "band": "第三学段",
+   "topic": "项目学习",
+   "subtopic": "水是生命之源",
+   "page": 50,
+   "text": "水是生命之源：调查用水习惯与淡水资源信息，制订节水方案。",
+   "verdict": "kb_only",
+   "terms": [
+    "数据收集"
+   ],
+   "concepts": [
+    {
+     "id": "c:mg-math-g6b-u3-g1",
+     "score": 1.6,
+     "terms": [
+      "数据收集"
+     ],
+     "name": "在「生活与百分数」里调查、计算身边的百分数问题",
+     "grade": 6
+    }
+   ],
+   "marble": []
   }
  ],
  "marble2kb": [
@@ -8549,12 +9217,28 @@
    "state": "form",
    "quad": "need",
    "kb": [
-    "cs-035"
+    "cs-035",
+    "ca-010"
    ]
   },
   {
-   "id": "mt_skYly2Qm01",
-   "name": "Measuring length",
+   "id": "mt_BFJ-ch_8QU",
+   "name": "Comparing and ordering measurements",
+   "domain": "测量",
+   "age": [
+    6,
+    7
+   ],
+   "pre6": false,
+   "state": "form",
+   "quad": "need",
+   "kb": [
+    "cs-031"
+   ]
+  },
+  {
+   "id": "mt_bnwHo5wfCD",
+   "name": "Comparing mass and capacity indirectly",
    "domain": "测量",
    "age": [
     6,
@@ -8564,7 +9248,22 @@
    "state": "form",
    "quad": "need",
    "kb": [
-    "cs-031"
+    "cs-015"
+   ]
+  },
+  {
+   "id": "mt_mFJ-2ZF6Tk",
+   "name": "Estimating, comparing and calculating measures and money",
+   "domain": "测量",
+   "age": [
+    8,
+    11
+   ],
+   "pre6": false,
+   "state": "form",
+   "quad": "need",
+   "kb": [
+    "cs-015"
    ]
   },
   {
@@ -8579,16 +9278,17 @@
    "state": "form",
    "quad": "need",
    "kb": [
-    "cs-035"
+    "cs-035",
+    "ca-010"
    ]
   },
   {
-   "id": "mt_C9ZfT-4cgn",
-   "name": "Commutative Multiplication",
+   "id": "mt_8jFSnXxqQD",
+   "name": "Brackets in Expressions",
    "domain": "乘除",
    "age": [
-    6,
-    9
+    10,
+    13
    ],
    "pre6": false,
    "state": "has",
@@ -8626,6 +9326,7 @@
    "kb": [
     "cs-015",
     "cs-016",
+    "cs-018",
     "cs-019",
     "cs-060",
     "cs-061"
@@ -8710,6 +9411,7 @@
     "cs-013",
     "cs-015",
     "cs-016",
+    "cs-018",
     "cs-019",
     "cs-061"
    ]
@@ -8788,7 +9490,6 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-013",
     "cs-017"
    ]
   },
@@ -8804,7 +9505,9 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-033"
+    "cs-010",
+    "cs-033",
+    "ca-009"
    ]
   },
   {
@@ -8823,6 +9526,36 @@
    ]
   },
   {
+   "id": "mt_jHgRQ4hR0g",
+   "name": "Order of operations",
+   "domain": "乘除",
+   "age": [
+    10,
+    13
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-013"
+   ]
+  },
+  {
+   "id": "mt_X5cypSGoGU",
+   "name": "Priority of operations",
+   "domain": "乘除",
+   "age": [
+    11,
+    13
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-013"
+   ]
+  },
+  {
    "id": "mt_0Wg5F97osg",
    "name": "Problem solving with factors, multiples, squares, and cubes",
    "domain": "乘除",
@@ -8835,21 +9568,6 @@
    "quad": "both",
    "kb": [
     "cs-020"
-   ]
-  },
-  {
-   "id": "mt_Lb2ZnMdkYR",
-   "name": "Properties of Operations",
-   "domain": "乘除",
-   "age": [
-    8,
-    10
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
-    "cs-013"
    ]
   },
   {
@@ -8880,8 +9598,13 @@
    "quad": "both",
    "kb": [
     "cs-009",
+    "cs-010",
+    "cs-017",
     "cs-033",
-    "cs-039"
+    "cs-039",
+    "cs-057",
+    "ca-008",
+    "ca-009"
    ]
   },
   {
@@ -8899,7 +9622,8 @@
     "cs-025",
     "cs-029",
     "cs-062",
-    "cs-066"
+    "cs-066",
+    "ca-013"
    ]
   },
   {
@@ -8915,6 +9639,7 @@
    "quad": "both",
    "kb": [
     "cs-009",
+    "cs-011",
     "cs-012"
    ]
   },
@@ -9008,7 +9733,8 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-032"
+    "cs-032",
+    "cs-038"
    ]
   },
   {
@@ -9025,7 +9751,6 @@
    "kb": [
     "cs-036",
     "cs-037",
-    "cs-038",
     "cs-055"
    ]
   },
@@ -9043,7 +9768,6 @@
    "kb": [
     "cs-036",
     "cs-037",
-    "cs-038",
     "cs-055"
    ]
   },
@@ -9106,8 +9830,7 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-036",
-    "cs-038"
+    "cs-036"
    ]
   },
   {
@@ -9122,8 +9845,7 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-036",
-    "cs-038"
+    "cs-036"
    ]
   },
   {
@@ -9138,8 +9860,7 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-036",
-    "cs-038"
+    "cs-036"
    ]
   },
   {
@@ -9249,7 +9970,6 @@
    "kb": [
     "cs-036",
     "cs-037",
-    "cs-038",
     "cs-055"
    ]
   },
@@ -9311,8 +10031,22 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-034",
     "cs-036",
+    "cs-038"
+   ]
+  },
+  {
+   "id": "mt_qUGMyMYn9m",
+   "name": "Degrees and turns",
+   "domain": "几何",
+   "age": [
+    9,
+    12
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
     "cs-038"
    ]
   },
@@ -9363,6 +10097,21 @@
    "kb": [
     "cs-039",
     "cs-040"
+   ]
+  },
+  {
+   "id": "mt_4MFUAsbx_6",
+   "name": "Measuring angles",
+   "domain": "几何",
+   "age": [
+    9,
+    12
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-038"
    ]
   },
   {
@@ -9423,10 +10172,8 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-034",
     "cs-036",
-    "cs-037",
-    "cs-038"
+    "cs-037"
    ]
   },
   {
@@ -9441,9 +10188,22 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-034",
     "cs-036",
-    "cs-037",
+    "cs-037"
+   ]
+  },
+  {
+   "id": "mt_MFfYcnv6Tv",
+   "name": "Right Angles & Turns",
+   "domain": "几何",
+   "age": [
+    7,
+    10
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
     "cs-038"
    ]
   },
@@ -9461,6 +10221,21 @@
    "kb": [
     "cs-030",
     "cs-054"
+   ]
+  },
+  {
+   "id": "mt_LBT-9jz7kR",
+   "name": "Straight, reflex and revolution angles",
+   "domain": "几何",
+   "age": [
+    9,
+    11
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-038"
    ]
   },
   {
@@ -9490,6 +10265,7 @@
    "state": "has",
    "quad": "both",
    "kb": [
+    "cs-038",
     "cs-041"
    ]
   },
@@ -9506,7 +10282,8 @@
    "quad": "both",
    "kb": [
     "cs-040",
-    "cs-041"
+    "cs-041",
+    "cs-053"
    ]
   },
   {
@@ -9526,6 +10303,36 @@
    ]
   },
   {
+   "id": "mt_h0CVtqI2xo",
+   "name": "Types of angles",
+   "domain": "几何",
+   "age": [
+    8,
+    11
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-038"
+   ]
+  },
+  {
+   "id": "mt_e4V6hvcuEJ",
+   "name": "Types of angles (age 8+)",
+   "domain": "几何",
+   "age": [
+    8,
+    12
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-038"
+   ]
+  },
+  {
    "id": "mt_8OAGVdeTJ_",
    "name": "Understanding angles",
    "domain": "几何",
@@ -9537,38 +10344,23 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-034"
-   ]
-  },
-  {
-   "id": "mt_4bc3EAxhlY",
-   "name": "Which triangles are possible",
-   "domain": "几何",
-   "age": [
-    12,
-    13
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
+    "cs-034",
     "cs-038"
    ]
   },
   {
-   "id": "mt_CBHwluE6Lp",
-   "name": "Adding Fractions (Same Denominator)",
-   "domain": "分数 · 小数 · 百分数",
+   "id": "mt_KFKUR_gBg_",
+   "name": "Understanding angles (age 9+)",
+   "domain": "几何",
    "age": [
-    8,
+    9,
     10
    ],
    "pre6": false,
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-010",
-    "cs-011"
+    "cs-038"
    ]
   },
   {
@@ -9586,7 +10378,8 @@
     "cs-025",
     "cs-029",
     "cs-062",
-    "cs-066"
+    "cs-066",
+    "ca-013"
    ]
   },
   {
@@ -9601,24 +10394,37 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-027",
-    "cs-028",
     "cs-068"
    ]
   },
   {
-   "id": "mt_vKcxX6iNOA",
-   "name": "Basic Fraction Notation",
+   "id": "mt_933BohS9BH",
+   "name": "Comparing Decimals",
    "domain": "分数 · 小数 · 百分数",
    "age": [
-    6,
-    8
+    9,
+    11
    ],
    "pre6": false,
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-010"
+    "cs-034"
+   ]
+  },
+  {
+   "id": "mt_IegHBHERVa",
+   "name": "Comparing decimals with matching precision (up to two places)",
+   "domain": "分数 · 小数 · 百分数",
+   "age": [
+    8,
+    11
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-034"
    ]
   },
   {
@@ -9633,7 +10439,6 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-010",
     "cs-034"
    ]
   },
@@ -9649,9 +10454,6 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-010",
-    "cs-027",
-    "cs-028",
     "cs-034",
     "cs-068"
    ]
@@ -9668,8 +10470,6 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-027",
-    "cs-028",
     "cs-068"
    ]
   },
@@ -9686,8 +10486,6 @@
    "quad": "both",
    "kb": [
     "cs-021",
-    "cs-027",
-    "cs-028",
     "cs-068"
    ]
   },
@@ -9733,7 +10531,9 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-033"
+    "cs-010",
+    "cs-033",
+    "ca-009"
    ]
   },
   {
@@ -9808,24 +10608,7 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-027",
-    "cs-028",
     "cs-068"
-   ]
-  },
-  {
-   "id": "mt_g3W0mdADVu",
-   "name": "Finding halves and quarters (age 5+)",
-   "domain": "分数 · 小数 · 百分数",
-   "age": [
-    5,
-    8
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
-    "cs-010"
    ]
   },
   {
@@ -9844,7 +10627,8 @@
     "cs-025",
     "cs-029",
     "cs-062",
-    "cs-066"
+    "cs-066",
+    "ca-013"
    ]
   },
   {
@@ -9884,37 +10668,6 @@
    ]
   },
   {
-   "id": "mt_ndGqFPWyen",
-   "name": "Fractions of a whole",
-   "domain": "分数 · 小数 · 百分数",
-   "age": [
-    7,
-    9
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
-    "cs-010"
-   ]
-  },
-  {
-   "id": "mt_cFltwUQi-d",
-   "name": "Fractions of amounts",
-   "domain": "分数 · 小数 · 百分数",
-   "age": [
-    6,
-    9
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
-    "cs-010",
-    "cs-057"
-   ]
-  },
-  {
    "id": "mt_3y7xKP9MjU",
    "name": "Fractions of amounts (harder)",
    "domain": "分数 · 小数 · 百分数",
@@ -9929,7 +10682,8 @@
     "cs-025",
     "cs-029",
     "cs-062",
-    "cs-066"
+    "cs-066",
+    "ca-013"
    ]
   },
   {
@@ -9949,39 +10703,8 @@
     "cs-043",
     "cs-048",
     "cs-052",
-    "cs-062",
     "cs-063",
     "cs-065"
-   ]
-  },
-  {
-   "id": "mt_gC-6JXAG5S",
-   "name": "Halves, quarters and eighths",
-   "domain": "分数 · 小数 · 百分数",
-   "age": [
-    6,
-    9
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
-    "cs-010"
-   ]
-  },
-  {
-   "id": "mt_Xp-rj46S2w",
-   "name": "Partitioning shapes into equal shares",
-   "domain": "分数 · 小数 · 百分数",
-   "age": [
-    6,
-    8
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
-    "cs-010"
    ]
   },
   {
@@ -9996,6 +10719,8 @@
    "state": "has",
    "quad": "both",
    "kb": [
+    "cs-028",
+    "cs-043",
     "cs-048",
     "cs-065"
    ]
@@ -10015,7 +10740,8 @@
     "cs-025",
     "cs-029",
     "cs-062",
-    "cs-066"
+    "cs-066",
+    "ca-013"
    ]
   },
   {
@@ -10031,8 +10757,13 @@
    "quad": "both",
    "kb": [
     "cs-009",
+    "cs-010",
+    "cs-017",
     "cs-033",
-    "cs-039"
+    "cs-039",
+    "cs-057",
+    "ca-008",
+    "ca-009"
    ]
   },
   {
@@ -10048,24 +10779,13 @@
    "quad": "both",
    "kb": [
     "cs-009",
-    "cs-033",
-    "cs-039"
-   ]
-  },
-  {
-   "id": "mt_a1FdAsRKOF",
-   "name": "Simple Fraction Sums",
-   "domain": "分数 · 小数 · 百分数",
-   "age": [
-    7,
-    9
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
     "cs-010",
-    "cs-011"
+    "cs-017",
+    "cs-033",
+    "cs-039",
+    "cs-057",
+    "ca-008",
+    "ca-009"
    ]
   },
   {
@@ -10080,8 +10800,6 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-027",
-    "cs-028",
     "cs-068"
    ]
   },
@@ -10097,23 +10815,10 @@
    "state": "has",
    "quad": "both",
    "kb": [
+    "cs-028",
+    "cs-043",
     "cs-048",
     "cs-065"
-   ]
-  },
-  {
-   "id": "mt_-hTTat0mBR",
-   "name": "What Is a Half?",
-   "domain": "分数 · 小数 · 百分数",
-   "age": [
-    5,
-    8
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
-    "cs-010"
    ]
   },
   {
@@ -10148,8 +10853,24 @@
     "cs-013",
     "cs-015",
     "cs-016",
+    "cs-018",
     "cs-019",
     "cs-061"
+   ]
+  },
+  {
+   "id": "mt_JH_6RpNWjr",
+   "name": "Adding and subtracting decimals",
+   "domain": "加减",
+   "age": [
+    10,
+    12
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-011"
    ]
   },
   {
@@ -10304,6 +11025,21 @@
    ]
   },
   {
+   "id": "mt_9QzSnn8m80",
+   "name": "Positive and Negative Numbers in Context",
+   "domain": "加减",
+   "age": [
+    10,
+    12
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-011"
+   ]
+  },
+  {
    "id": "mt_yTWxkzzoOZ",
    "name": "Two-Step Word Problems",
    "domain": "加减",
@@ -10317,6 +11053,7 @@
    "kb": [
     "cs-015",
     "cs-016",
+    "cs-018",
     "cs-019",
     "cs-061"
    ]
@@ -10337,6 +11074,7 @@
     "cs-013",
     "cs-015",
     "cs-016",
+    "cs-018",
     "cs-019",
     "cs-061"
    ]
@@ -10388,7 +11126,8 @@
     "cs-025",
     "cs-029",
     "cs-062",
-    "cs-066"
+    "cs-066",
+    "ca-013"
    ]
   },
   {
@@ -10419,6 +11158,8 @@
    "quad": "both",
    "kb": [
     "cs-021",
+    "cs-028",
+    "cs-043",
     "cs-048",
     "cs-065"
    ]
@@ -10452,6 +11193,7 @@
    "kb": [
     "cs-015",
     "cs-016",
+    "cs-018",
     "cs-019",
     "cs-061"
    ]
@@ -10473,6 +11215,39 @@
    ]
   },
   {
+   "id": "mt_yqZiX6vS7D",
+   "name": "Real-World Mathematical Modelling",
+   "domain": "数学思维",
+   "age": [
+    10,
+    12
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-027",
+    "cs-051",
+    "ca-012"
+   ]
+  },
+  {
+   "id": "mt_8xVHooT4aI",
+   "name": "Real-World Maths Modelling",
+   "domain": "数学思维",
+   "age": [
+    9,
+    10
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-027",
+    "ca-012"
+   ]
+  },
+  {
    "id": "mt_iQYPw8bMfN",
    "name": "Working with money",
    "domain": "数学思维",
@@ -10484,7 +11259,7 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-015"
+    "ca-002"
    ]
   },
   {
@@ -10515,12 +11290,15 @@
    "quad": "both",
    "kb": [
     "cs-009",
+    "cs-017",
     "cs-033",
     "cs-039",
     "cs-057",
     "cs-058",
     "cs-059",
-    "cs-060"
+    "cs-060",
+    "ca-008",
+    "ca-009"
    ]
   },
   {
@@ -10535,8 +11313,22 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-055",
-    "cs-056"
+    "cs-055"
+   ]
+  },
+  {
+   "id": "mt_1VSfm9yiLn",
+   "name": "Interpreting categorical data",
+   "domain": "数据与统计",
+   "age": [
+    6,
+    8
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-055"
    ]
   },
   {
@@ -10567,9 +11359,40 @@
    "state": "has",
    "quad": "both",
    "kb": [
+    "cs-057",
     "cs-058",
     "cs-059",
     "cs-060"
+   ]
+  },
+  {
+   "id": "mt_Cqm8iy48UI",
+   "name": "Reading tables",
+   "domain": "数据与统计",
+   "age": [
+    8,
+    11
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-055"
+   ]
+  },
+  {
+   "id": "mt_r8XnXwRA6g",
+   "name": "Scaled picture and bar graphs",
+   "domain": "数据与统计",
+   "age": [
+    8,
+    10
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-057"
    ]
   },
   {
@@ -10584,8 +11407,8 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-030",
-    "cs-054"
+    "cs-054",
+    "ca-006"
    ]
   },
   {
@@ -10601,7 +11424,8 @@
    "quad": "both",
    "kb": [
     "cs-030",
-    "cs-054"
+    "cs-054",
+    "ca-006"
    ]
   },
   {
@@ -10692,7 +11516,9 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-001"
+    "cs-001",
+    "ca-003",
+    "ca-004"
    ]
   },
   {
@@ -10723,6 +11549,36 @@
    "quad": "both",
    "kb": [
     "cs-002"
+   ]
+  },
+  {
+   "id": "mt_RVK655t391",
+   "name": "Measuring temperature",
+   "domain": "数的表示与位值",
+   "age": [
+    10,
+    12
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-011"
+   ]
+  },
+  {
+   "id": "mt_vXRzMbiPff",
+   "name": "Negative Numbers",
+   "domain": "数的表示与位值",
+   "age": [
+    8,
+    10
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-011"
    ]
   },
   {
@@ -10786,6 +11642,22 @@
    ]
   },
   {
+   "id": "mt_uDJY0X0hgo",
+   "name": "Ordering and comparing signed integers, decimals and fractions",
+   "domain": "数的表示与位值",
+   "age": [
+    11,
+    13
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-034",
+    "ca-011"
+   ]
+  },
+  {
    "id": "mt_dJOKkYMsCv",
    "name": "Ordering numbers to 20",
    "domain": "数的表示与位值",
@@ -10812,7 +11684,9 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-033"
+    "cs-010",
+    "cs-033",
+    "ca-009"
    ]
   },
   {
@@ -10858,7 +11732,9 @@
    "quad": "both",
    "kb": [
     "cs-009",
-    "cs-059"
+    "cs-035",
+    "cs-059",
+    "ca-010"
    ]
   },
   {
@@ -10873,7 +11749,9 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-033"
+    "cs-010",
+    "cs-033",
+    "ca-009"
    ]
   },
   {
@@ -10922,6 +11800,21 @@
    ]
   },
   {
+   "id": "mt_Ac7oMWhyPw",
+   "name": "Reading, writing and comparing decimals to thousandths",
+   "domain": "数的表示与位值",
+   "age": [
+    10,
+    13
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-034"
+   ]
+  },
+  {
    "id": "mt_U9sme87C32",
    "name": "Rounding to decimal places or significant figures",
    "domain": "数的表示与位值",
@@ -10934,8 +11827,13 @@
    "quad": "both",
    "kb": [
     "cs-009",
+    "cs-010",
+    "cs-017",
     "cs-033",
-    "cs-039"
+    "cs-039",
+    "cs-057",
+    "ca-008",
+    "ca-009"
    ]
   },
   {
@@ -10951,8 +11849,13 @@
    "quad": "both",
    "kb": [
     "cs-009",
+    "cs-010",
+    "cs-017",
     "cs-033",
-    "cs-039"
+    "cs-039",
+    "cs-057",
+    "ca-008",
+    "ca-009"
    ]
   },
   {
@@ -11013,7 +11916,9 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-045"
+    "cs-045",
+    "cs-046",
+    "ca-010"
    ]
   },
   {
@@ -11028,7 +11933,6 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-017",
     "cs-019"
    ]
   },
@@ -11067,8 +11971,27 @@
    "state": "has",
    "quad": "both",
    "kb": [
+    "cs-028",
+    "cs-043",
     "cs-048",
     "cs-065"
+   ]
+  },
+  {
+   "id": "mt_h0gJcSuwdL",
+   "name": "Ratio Problems",
+   "domain": "比与比例",
+   "age": [
+    10,
+    13
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-027",
+    "cs-051",
+    "ca-012"
    ]
   },
   {
@@ -11084,11 +12007,25 @@
    "quad": "both",
    "kb": [
     "cs-027",
-    "cs-042",
-    "cs-044",
     "cs-047",
     "cs-051",
-    "cs-053"
+    "ca-012"
+   ]
+  },
+  {
+   "id": "mt_1badik7iKJ",
+   "name": "Scale drawings and maps",
+   "domain": "比与比例",
+   "age": [
+    11,
+    13
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-027",
+    "ca-012"
    ]
   },
   {
@@ -11103,7 +12040,40 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-022"
+    "cs-022",
+    "cs-027",
+    "cs-051",
+    "ca-012"
+   ]
+  },
+  {
+   "id": "mt_WfrE_4r-kY",
+   "name": "12-hour and 24-hour time",
+   "domain": "测量",
+   "age": [
+    8,
+    11
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-007"
+   ]
+  },
+  {
+   "id": "mt_AF2BeFQwfX",
+   "name": "Adding money and giving change",
+   "domain": "测量",
+   "age": [
+    6,
+    9
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-002"
    ]
   },
   {
@@ -11118,10 +12088,8 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-017",
     "cs-035",
-    "cs-044",
-    "cs-057"
+    "cs-044"
    ]
   },
   {
@@ -11172,6 +12140,21 @@
    ]
   },
   {
+   "id": "mt_4emC463IyW",
+   "name": "Calculating elapsed duration",
+   "domain": "测量",
+   "age": [
+    7,
+    9
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-007"
+   ]
+  },
+  {
    "id": "mt_4lp_b5Pzik",
    "name": "Capacity and volume",
    "domain": "测量",
@@ -11183,7 +12166,24 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-045"
+    "cs-045",
+    "cs-046"
+   ]
+  },
+  {
+   "id": "mt_cPZwlUk8Nd",
+   "name": "Coin Values",
+   "domain": "测量",
+   "age": [
+    5,
+    7
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-002",
+    "ca-004"
    ]
   },
   {
@@ -11198,7 +12198,6 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-027",
     "cs-066"
    ]
   },
@@ -11214,8 +12213,12 @@
    "state": "has",
    "quad": "both",
    "kb": [
+    "cs-010",
     "cs-033",
-    "cs-039"
+    "cs-035",
+    "cs-039",
+    "ca-009",
+    "ca-010"
    ]
   },
   {
@@ -11230,7 +12233,8 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-035"
+    "cs-035",
+    "ca-010"
    ]
   },
   {
@@ -11260,9 +12264,24 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-018",
-    "cs-055",
-    "cs-056"
+    "ca-007"
+   ]
+  },
+  {
+   "id": "mt_OzRZ89GrQW",
+   "name": "Estimating Lengths",
+   "domain": "测量",
+   "age": [
+    6,
+    9
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "cs-031",
+    "ca-003",
+    "ca-004"
    ]
   },
   {
@@ -11282,23 +12301,23 @@
    ]
   },
   {
-   "id": "mt_e4x3l2JeLI",
-   "name": "Measuring length (age 7+)",
+   "id": "mt_6_O6THdEDK",
+   "name": "Giving Change",
    "domain": "测量",
    "age": [
     7,
-    9
+    8
    ],
    "pre6": false,
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-031"
+    "ca-002"
    ]
   },
   {
-   "id": "mt_KaF0SQvaiu",
-   "name": "Measuring length and height (age 5+)",
+   "id": "mt_zd0YkB3xNj",
+   "name": "Measuring mass and weight",
    "domain": "测量",
    "age": [
     5,
@@ -11308,7 +12327,54 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-031"
+    "cs-015",
+    "ca-008"
+   ]
+  },
+  {
+   "id": "mt_-P1kdZhHbL",
+   "name": "Measuring mass and weight (age 4+)",
+   "domain": "测量",
+   "age": [
+    4,
+    7
+   ],
+   "pre6": true,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-008"
+   ]
+  },
+  {
+   "id": "mt_6J1wmCWf41",
+   "name": "Money Addition & Subtraction",
+   "domain": "测量",
+   "age": [
+    6,
+    8
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-002"
+   ]
+  },
+  {
+   "id": "mt_pbuhUQJjtt",
+   "name": "Money notation and units",
+   "domain": "测量",
+   "age": [
+    6,
+    8
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-002",
+    "ca-004"
    ]
   },
   {
@@ -11323,23 +12389,9 @@
    "state": "has",
    "quad": "both",
    "kb": [
+    "cs-036",
     "cs-037",
     "cs-041"
-   ]
-  },
-  {
-   "id": "mt_e7tLi9SCIE",
-   "name": "Smaller units for accuracy",
-   "domain": "测量",
-   "age": [
-    7,
-    9
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "both",
-   "kb": [
-    "cs-035"
    ]
   },
   {
@@ -11358,6 +12410,37 @@
    ]
   },
   {
+   "id": "mt_0XxyaQLRhn",
+   "name": "Telling Time: Hours and Half Hours",
+   "domain": "测量",
+   "age": [
+    5,
+    7
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-003",
+    "ca-004"
+   ]
+  },
+  {
+   "id": "mt_EXlmTURK_o",
+   "name": "Time Units and Calendar Facts",
+   "domain": "测量",
+   "age": [
+    6,
+    9
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-007"
+   ]
+  },
+  {
    "id": "mt_tVvZVWO5d6",
    "name": "Using a calendar",
    "domain": "测量",
@@ -11369,9 +12452,7 @@
    "state": "has",
    "quad": "both",
    "kb": [
-    "cs-018",
-    "cs-055",
-    "cs-056"
+    "ca-007"
    ]
   },
   {
@@ -11403,6 +12484,21 @@
    "quad": "both",
    "kb": [
     "cs-045"
+   ]
+  },
+  {
+   "id": "mt_4m8BimI4G5",
+   "name": "a.m. and p.m. times",
+   "domain": "测量",
+   "age": [
+    7,
+    10
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "both",
+   "kb": [
+    "ca-007"
    ]
   },
   {
@@ -12758,51 +13854,12 @@
    "kb": []
   },
   {
-   "id": "mt_BFJ-ch_8QU",
-   "name": "Comparing and ordering measurements",
-   "domain": "测量",
-   "age": [
-    6,
-    7
-   ],
-   "pre6": false,
-   "state": "form",
-   "quad": "marble_only",
-   "kb": []
-  },
-  {
    "id": "mt_xWg0lI_gG4",
    "name": "Comparing lengths by measuring",
    "domain": "测量",
    "age": [
     7,
     8
-   ],
-   "pre6": false,
-   "state": "form",
-   "quad": "marble_only",
-   "kb": []
-  },
-  {
-   "id": "mt_bnwHo5wfCD",
-   "name": "Comparing mass and capacity indirectly",
-   "domain": "测量",
-   "age": [
-    6,
-    8
-   ],
-   "pre6": false,
-   "state": "form",
-   "quad": "marble_only",
-   "kb": []
-  },
-  {
-   "id": "mt_mFJ-2ZF6Tk",
-   "name": "Estimating, comparing and calculating measures and money",
-   "domain": "测量",
-   "age": [
-    8,
-    11
    ],
    "pre6": false,
    "state": "form",
@@ -12910,6 +13967,19 @@
    ],
    "pre6": false,
    "state": "none",
+   "quad": "marble_only",
+   "kb": []
+  },
+  {
+   "id": "mt_skYly2Qm01",
+   "name": "Measuring length",
+   "domain": "测量",
+   "age": [
+    6,
+    8
+   ],
+   "pre6": false,
+   "state": "form",
    "quad": "marble_only",
    "kb": []
   },
@@ -14110,12 +15180,12 @@
    "kb": []
   },
   {
-   "id": "mt_8jFSnXxqQD",
-   "name": "Brackets in Expressions",
+   "id": "mt_C9ZfT-4cgn",
+   "name": "Commutative Multiplication",
    "domain": "乘除",
    "age": [
-    10,
-    13
+    6,
+    9
    ],
    "pre6": false,
    "state": "has",
@@ -14227,25 +15297,12 @@
    "kb": []
   },
   {
-   "id": "mt_jHgRQ4hR0g",
-   "name": "Order of operations",
+   "id": "mt_Lb2ZnMdkYR",
+   "name": "Properties of Operations",
    "domain": "乘除",
    "age": [
-    10,
-    13
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_X5cypSGoGU",
-   "name": "Priority of operations",
-   "domain": "乘除",
-   "age": [
-    11,
-    13
+    8,
+    10
    ],
    "pre6": false,
    "state": "has",
@@ -14435,19 +15492,6 @@
    "kb": []
   },
   {
-   "id": "mt_qUGMyMYn9m",
-   "name": "Degrees and turns",
-   "domain": "几何",
-   "age": [
-    9,
-    12
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
    "id": "mt_Mnodea7mG_",
    "name": "Edges, vertices, and faces",
    "domain": "几何",
@@ -14474,19 +15518,6 @@
    "kb": []
   },
   {
-   "id": "mt_4MFUAsbx_6",
-   "name": "Measuring angles",
-   "domain": "几何",
-   "age": [
-    9,
-    12
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
    "id": "mt_xq3YHZ2zeR",
    "name": "Parts of a circle",
    "domain": "几何",
@@ -14500,12 +15531,12 @@
    "kb": []
   },
   {
-   "id": "mt_MFfYcnv6Tv",
-   "name": "Right Angles & Turns",
+   "id": "mt_4bc3EAxhlY",
+   "name": "Which triangles are possible",
    "domain": "几何",
    "age": [
-    7,
-    10
+    12,
+    13
    ],
    "pre6": false,
    "state": "has",
@@ -14513,50 +15544,11 @@
    "kb": []
   },
   {
-   "id": "mt_LBT-9jz7kR",
-   "name": "Straight, reflex and revolution angles",
-   "domain": "几何",
-   "age": [
-    9,
-    11
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_h0CVtqI2xo",
-   "name": "Types of angles",
-   "domain": "几何",
+   "id": "mt_CBHwluE6Lp",
+   "name": "Adding Fractions (Same Denominator)",
+   "domain": "分数 · 小数 · 百分数",
    "age": [
     8,
-    11
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_e4V6hvcuEJ",
-   "name": "Types of angles (age 8+)",
-   "domain": "几何",
-   "age": [
-    8,
-    12
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_KFKUR_gBg_",
-   "name": "Understanding angles (age 9+)",
-   "domain": "几何",
-   "age": [
-    9,
     10
    ],
    "pre6": false,
@@ -14604,25 +15596,12 @@
    "kb": []
   },
   {
-   "id": "mt_933BohS9BH",
-   "name": "Comparing Decimals",
+   "id": "mt_vKcxX6iNOA",
+   "name": "Basic Fraction Notation",
    "domain": "分数 · 小数 · 百分数",
    "age": [
-    9,
-    11
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_IegHBHERVa",
-   "name": "Comparing decimals with matching precision (up to two places)",
-   "domain": "分数 · 小数 · 百分数",
-   "age": [
-    8,
-    11
+    6,
+    8
    ],
    "pre6": false,
    "state": "has",
@@ -14669,12 +15648,38 @@
    "kb": []
   },
   {
+   "id": "mt_g3W0mdADVu",
+   "name": "Finding halves and quarters (age 5+)",
+   "domain": "分数 · 小数 · 百分数",
+   "age": [
+    5,
+    8
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
    "id": "mt_VgOePicFYK",
    "name": "Fraction Addition Concepts",
    "domain": "分数 · 小数 · 百分数",
    "age": [
     9,
     11
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
+   "id": "mt_ndGqFPWyen",
+   "name": "Fractions of a whole",
+   "domain": "分数 · 小数 · 百分数",
+   "age": [
+    7,
+    9
    ],
    "pre6": false,
    "state": "has",
@@ -14714,6 +15719,32 @@
    "age": [
     9,
     12
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
+   "id": "mt_cFltwUQi-d",
+   "name": "Fractions of amounts",
+   "domain": "分数 · 小数 · 百分数",
+   "age": [
+    6,
+    9
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
+   "id": "mt_gC-6JXAG5S",
+   "name": "Halves, quarters and eighths",
+   "domain": "分数 · 小数 · 百分数",
+   "age": [
+    6,
+    9
    ],
    "pre6": false,
    "state": "has",
@@ -14786,6 +15817,32 @@
    "kb": []
   },
   {
+   "id": "mt_Xp-rj46S2w",
+   "name": "Partitioning shapes into equal shares",
+   "domain": "分数 · 小数 · 百分数",
+   "age": [
+    6,
+    8
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
+   "id": "mt_a1FdAsRKOF",
+   "name": "Simple Fraction Sums",
+   "domain": "分数 · 小数 · 百分数",
+   "age": [
+    7,
+    9
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
    "id": "mt_YzM5goBctT",
    "name": "Tenths",
    "domain": "分数 · 小数 · 百分数",
@@ -14812,6 +15869,19 @@
    "kb": []
   },
   {
+   "id": "mt_-hTTat0mBR",
+   "name": "What Is a Half?",
+   "domain": "分数 · 小数 · 百分数",
+   "age": [
+    5,
+    8
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
    "id": "mt_SrrsLiJkr3",
    "name": "Adding and subtracting (age 7+)",
    "domain": "加减",
@@ -14831,19 +15901,6 @@
    "age": [
     8,
     10
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_JH_6RpNWjr",
-   "name": "Adding and subtracting decimals",
-   "domain": "加减",
-   "age": [
-    10,
-    12
    ],
    "pre6": false,
    "state": "has",
@@ -14968,19 +16025,6 @@
    "kb": []
   },
   {
-   "id": "mt_9QzSnn8m80",
-   "name": "Positive and Negative Numbers in Context",
-   "domain": "加减",
-   "age": [
-    10,
-    12
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
    "id": "mt_8RmpkDxT9L",
    "name": "Reading +, -, and = symbols",
    "domain": "加减",
@@ -15046,32 +16090,6 @@
    "kb": []
   },
   {
-   "id": "mt_yqZiX6vS7D",
-   "name": "Real-World Mathematical Modelling",
-   "domain": "数学思维",
-   "age": [
-    10,
-    12
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_8xVHooT4aI",
-   "name": "Real-World Maths Modelling",
-   "domain": "数学思维",
-   "age": [
-    9,
-    10
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
    "id": "mt_nyK25mNOeR",
    "name": "Showing Your Working",
    "domain": "数学思维",
@@ -15098,51 +16116,12 @@
    "kb": []
   },
   {
-   "id": "mt_1VSfm9yiLn",
-   "name": "Interpreting categorical data",
-   "domain": "数据与统计",
-   "age": [
-    6,
-    8
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
    "id": "mt_VhBH8wrFC6",
    "name": "Picture & Bar Graphs",
    "domain": "数据与统计",
    "age": [
     6,
     8
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_Cqm8iy48UI",
-   "name": "Reading tables",
-   "domain": "数据与统计",
-   "age": [
-    8,
-    11
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_r8XnXwRA6g",
-   "name": "Scaled picture and bar graphs",
-   "domain": "数据与统计",
-   "age": [
-    8,
-    10
    ],
    "pre6": false,
    "state": "has",
@@ -15228,51 +16207,12 @@
    "kb": []
   },
   {
-   "id": "mt_RVK655t391",
-   "name": "Measuring temperature",
-   "domain": "数的表示与位值",
-   "age": [
-    10,
-    12
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_vXRzMbiPff",
-   "name": "Negative Numbers",
-   "domain": "数的表示与位值",
-   "age": [
-    8,
-    10
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
    "id": "mt_XNmGwNggdU",
    "name": "Numbers to Ten Million",
    "domain": "数的表示与位值",
    "age": [
     10,
     11
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_uDJY0X0hgo",
-   "name": "Ordering and comparing signed integers, decimals and fractions",
-   "domain": "数的表示与位值",
-   "age": [
-    11,
-    13
    ],
    "pre6": false,
    "state": "has",
@@ -15325,19 +16265,6 @@
    "age": [
     5,
     8
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_Ac7oMWhyPw",
-   "name": "Reading, writing and comparing decimals to thousandths",
-   "domain": "数的表示与位值",
-   "age": [
-    10,
-    13
    ],
    "pre6": false,
    "state": "has",
@@ -15449,58 +16376,6 @@
    "kb": []
   },
   {
-   "id": "mt_h0gJcSuwdL",
-   "name": "Ratio Problems",
-   "domain": "比与比例",
-   "age": [
-    10,
-    13
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_1badik7iKJ",
-   "name": "Scale drawings and maps",
-   "domain": "比与比例",
-   "age": [
-    11,
-    13
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_WfrE_4r-kY",
-   "name": "12-hour and 24-hour time",
-   "domain": "测量",
-   "age": [
-    8,
-    11
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_AF2BeFQwfX",
-   "name": "Adding money and giving change",
-   "domain": "测量",
-   "age": [
-    6,
-    9
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
    "id": "mt_eiB3-6pu6a",
    "name": "Area and perimeter of rectangles",
    "domain": "测量",
@@ -15520,32 +16395,6 @@
    "age": [
     8,
     10
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_4emC463IyW",
-   "name": "Calculating elapsed duration",
-   "domain": "测量",
-   "age": [
-    7,
-    9
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_cPZwlUk8Nd",
-   "name": "Coin Values",
-   "domain": "测量",
-   "age": [
-    5,
-    7
    ],
    "pre6": false,
    "state": "has",
@@ -15579,32 +16428,6 @@
    "kb": []
   },
   {
-   "id": "mt_OzRZ89GrQW",
-   "name": "Estimating Lengths",
-   "domain": "测量",
-   "age": [
-    6,
-    9
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_6_O6THdEDK",
-   "name": "Giving Change",
-   "domain": "测量",
-   "age": [
-    7,
-    8
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
    "id": "mt_wE7-Gs9ENL",
    "name": "Measuring Perimeters",
    "domain": "测量",
@@ -15631,51 +16454,25 @@
    "kb": []
   },
   {
-   "id": "mt_zd0YkB3xNj",
-   "name": "Measuring mass and weight",
+   "id": "mt_e4x3l2JeLI",
+   "name": "Measuring length (age 7+)",
+   "domain": "测量",
+   "age": [
+    7,
+    9
+   ],
+   "pre6": false,
+   "state": "has",
+   "quad": "covered_no_kb",
+   "kb": []
+  },
+  {
+   "id": "mt_KaF0SQvaiu",
+   "name": "Measuring length and height (age 5+)",
    "domain": "测量",
    "age": [
     5,
     7
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_-P1kdZhHbL",
-   "name": "Measuring mass and weight (age 4+)",
-   "domain": "测量",
-   "age": [
-    4,
-    7
-   ],
-   "pre6": true,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_6J1wmCWf41",
-   "name": "Money Addition & Subtraction",
-   "domain": "测量",
-   "age": [
-    6,
-    8
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_pbuhUQJjtt",
-   "name": "Money notation and units",
-   "domain": "测量",
-   "age": [
-    6,
-    8
    ],
    "pre6": false,
    "state": "has",
@@ -15696,12 +16493,12 @@
    "kb": []
   },
   {
-   "id": "mt_0XxyaQLRhn",
-   "name": "Telling Time: Hours and Half Hours",
+   "id": "mt_e7tLi9SCIE",
+   "name": "Smaller units for accuracy",
    "domain": "测量",
    "age": [
-    5,
-    7
+    7,
+    9
    ],
    "pre6": false,
    "state": "has",
@@ -15722,38 +16519,12 @@
    "kb": []
   },
   {
-   "id": "mt_EXlmTURK_o",
-   "name": "Time Units and Calendar Facts",
-   "domain": "测量",
-   "age": [
-    6,
-    9
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
    "id": "mt_UNzojLkNdm",
    "name": "Time to the nearest minute",
    "domain": "测量",
    "age": [
     7,
     9
-   ],
-   "pre6": false,
-   "state": "has",
-   "quad": "covered_no_kb",
-   "kb": []
-  },
-  {
-   "id": "mt_4m8BimI4G5",
-   "name": "a.m. and p.m. times",
-   "domain": "测量",
-   "age": [
-    7,
-    10
    ],
    "pre6": false,
    "state": "has",

@@ -26,6 +26,7 @@ IN_KB = os.path.join(ROOT, "data", "derived", "curriculum_std.json")
 IN_COV = os.path.join(ROOT, "data", "derived", "marble_coverage.json")
 IN_CON = os.path.join(ROOT, "data", "derived", "concepts.json")
 IN_SUP = os.path.join(ROOT, "data", "derived", "concepts_supplement.json")
+IN_ACT = os.path.join(ROOT, "data", "derived", "curriculum_std_activities.json")
 OUT_JSON = os.path.join(ROOT, "data", "derived", "marble_curriculum_map.json")
 OUT_MD = os.path.join(ROOT, "docs", "marble-curriculum-map.md")
 OUT_HTML = os.path.join(ROOT, "output", "web", "marble-curriculum.html")
@@ -47,7 +48,7 @@ TERMS = {
     "算理算法": ["算理", "算法"],
     "竖式": ["竖式", "笔算"],
     "口算": ["口算"],
-    "估算": ["估算", "估计"],
+    "估算": ["估算", "估计", "估测", "估一估"],
     "近似数": ["近似数", "近似"],
     "运算顺序": ["运算顺序", "先算", "小括号", "混合运算"],
     "运算律": ["运算律", "运算定律"],
@@ -71,12 +72,12 @@ TERMS = {
     "圆": ["圆", "半径", "直径", "圆心", "扇形", "圆周率"],
     "周长": ["周长"],
     "面积": ["面积", "平方厘米", "平方分米", "平方米", "公顷", "平方千米"],
-    "体积": ["体积", "容积", "立方厘米", "立方分米", "立方米", "毫升", "升"],
+    "体积": ["体积", "容积", "立方厘米", "立方分米", "立方米", "毫升", "升（", "升和毫升"],
     "表面积": ["表面积"],
-    "长度单位": ["厘米", "分米", "毫米", "千米", "米", "长度单位"],
-    "质量单位": ["克", "千克", "吨", "质量单位"],
-    "时间": ["时", "分", "秒", "年月日", "年、月、日", "24时", "经过时间"],
-    "人民币": ["元", "角", "分", "人民币", "购物"],
+    "长度单位": ["厘米", "分米", "毫米", "千米", "长度单位", "米尺"],
+    "质量单位": ["质量", "千克", "克和千克", "质量单位", "称一称", "称象"],
+    "时间": ["年月日", "年、月、日", "24时", "经过时间", "时间单位", "时、分、秒", "小时", "分钟"],
+    "人民币": ["人民币", "购物", "货币", "面额", "元、角、分"],
     "方向位置": ["方向", "位置", "东南西北", "数对", "行列"],
     "平移旋转": ["平移", "旋转", "轴对称", "对称轴"],
     "观察物体": ["观察", "从不同位置", "三视图", "看到的形状"],
@@ -91,7 +92,7 @@ TERMS = {
     "编码": ["编码", "身份证", "邮政编码"],
     "应用意识": ["实际问题", "解决问题", "应用"],
     "模型": ["模型", "数量关系"],
-    "单位换算": ["换算", "单位之间"],
+    "单位换算": ["换算", "单位之间", "度量衡"],
     "计算器": ["计算器"],
 }
 # 长词权重更高：命中「平行四边形」比命中「图形」有信息量。
@@ -105,6 +106,38 @@ SPLIT_CLAUSE = re.compile(r"[；。！？]")
 # 而是「理解加法和减法的含义」。所以命中统称时，把它旗下的分项也点亮，否则第一学段配不上。
 IMPLY = {"四则运算": ["加减法", "乘除法", "四则关系"]}
 
+# 测量类 need 的人工判读。判定口径：need 只是「课标有依据、教材层没落到 state=has」的候选池，
+# 落到「要不要真的补课」必须过人眼。patch 取值：补课 / 补概念条 / 不补。
+# 依据都回原文核过，页号写在理由里。
+MARBLE_MANUAL = {
+    "Measuring length": ("不补",
+        "课标 cs-031 只要求「认识米、厘米，能估测并测量」；多出来的「三物排序／借第三物间接比较」"
+        "教材二上 u5「厘米和米」+ u6「身体上的尺子」已编，活动层 ca-005「身体上的尺子」（课标 p43）正是它的出处。"
+        "Marble 把它切在 6–8 岁，是切片口径差，不是内容差。"),
+    "Calculating with measurements": ("不补",
+        "拆开看：长度换算有 cs-035；质量有活动层 ca-008「曹冲称象」（课标 p47，教材三上 u4 已编克/千克/吨）；"
+        "容积只出现在初中内容要求（p32「了解体积（或容积）的意义……能进行单位之间的换算」）与初中学业要求（p34 提到升、毫升），"
+        "小学段课标没有 → 教材五下 u3 编容积属教材自选。唯一可补的是一句话规则「同类量才能加减」，见补丁卡文档的「附」。"),
+    "Comparing and ordering measurements": ("补概念条",
+        "课标 cs-031 的「能估测一些物体的长度，并进行测量」要的就是比较与排序；教材在二上 u5 有估测，"
+        "但「排序／传递性比较」没成条。补一条概念，不插课。"),
+    "Comparing mass and capacity indirectly": ("补课",
+        "课标 cs-015 只说「选择合适的单位进行简单估算」，没要求质量与容量的间接比较；教材有长度的间接比较"
+        "（身体尺、拄步），没有质量的（天平两边放未知物与已知物）和容量的（倒水比较）。这是真缺 1 个活动，拆解见补丁卡文档的卡 A。"),
+    "Estimating, comparing and calculating measures and money": ("不补",
+        "money 部分活动层 ca-002「欢乐购物街」（课标 p43）有，教材一下 u7 已编人民币；"
+        "measures 部分的估测教材三上 u4 补录 s5「会用已知质量的物品当标准去估测」已覆盖。"),
+    "Solving problems with measurement conversions": ("补课",
+        "课标 cs-035「能进行简单的单位换算」+ ca-010「度量衡的故事」都有；教材的换算是「给单位让你换」，"
+        "缺「混单位多步题里自己判断要不要先统一」的决策动作。真补课，拆解见补丁卡文档的卡 B。"),
+}
+
+
+# 单字词面必须排除：`分` 会命中「分米」、`米` 会命中「厘米」、`角` 会命中「三角形」，
+# 结果 cs-035（长度/面积单位换算）凭空命中了「人民币」「时间」，把无关 Marble 条目
+# 拉进 both。只让 ≥2 字的词面参与匹配；单字只保留在表里做人工阅读线索。
+MIN_TERM_LEN = 2
+
 
 def hits(text):
     """返回 {canonical 术语: 实际命中的词面}。同义变体归一到 canonical，词面留着算权重。"""
@@ -112,6 +145,8 @@ def hits(text):
     out = {}
     for canon, vars_ in TERMS.items():
         for v in vars_:
+            if len(v) < MIN_TERM_LEN:
+                continue
             if v in t:
                 out[canon] = v
                 break
@@ -124,6 +159,10 @@ def hits(text):
 
 def main():
     kb = json.load(open(IN_KB, encoding="utf-8"))["items"]
+    # 综合与实践的主题活动是课标里另一层（没有编号条目）。质量单位、货币单位、时间单位、
+    # 身体尺这些「常见的量」只在这里有出处，四领域的 205 条一条都没提。并进来一起配对。
+    if os.path.exists(IN_ACT):
+        kb = kb + json.load(open(IN_ACT, encoding="utf-8"))["items"]
     cov = json.load(open(IN_COV, encoding="utf-8"))
     # 桥的这一端必须同时读主表和补录层：补录层（concepts_supplement.json）也是教材原话，
     # 而且 `marble_coverage.json` 的 ours 里就引用了 c:sup-* 的 id。只读主表会让这些引用悬空，
@@ -207,8 +246,14 @@ def main():
     mrows = []
     for mid, it in mitems.items():
         sup = m_kb.get(mid, [])
-        if sup:
+        # need 只由「内容要求」的编号条目（cs-*）触发。综合与实践的主题活动（ca-*）是宽口径载体，
+        # 一句话能盖住好几个知识点，拿它发 need 会把判定搅浑（实测：并入后 need 从 1 涨到 5）。
+        # 活动层只用来证明「课标里有这事的依据」，单独列成 activity_supported 供人工判。
+        sup_main = [x for x in sup if not x.startswith("ca-")]
+        if sup_main:
             quad = "both" if it["state"] == "has" else "need"
+        elif sup:
+            quad = "both" if it["state"] == "has" else "activity_supported"
         elif it["state"] == "has":
             quad = "covered_no_kb"
         elif (it.get("age") or [0, 0])[1] >= 12:
@@ -218,7 +263,7 @@ def main():
         mrows.append({"id": mid, "name": it["name"], "domain": it["domain_cn"],
                       "age": it.get("age"), "pre6": it.get("pre6", False),
                       "state": it["state"], "quad": quad, "kb": sup})
-    order = {"need": 0, "both": 1, "marble_only": 2, "mid_unbridged": 3, "covered_no_kb": 4}
+    order = {"need": 0, "activity_supported": 1, "both": 2, "marble_only": 3, "mid_unbridged": 4, "covered_no_kb": 5}
     mrows.sort(key=lambda r: (order[r["quad"]], r["domain"], r["name"]))
 
     vcnt, qcnt = Counter(r["verdict"] for r in rows), Counter(r["quad"] for r in mrows)
@@ -273,12 +318,17 @@ def main():
          "## Marble 必补候选（need：有课标支撑、教材层没落实）", ""]
     for r in [x for x in mrows if x["quad"] == "need"]:
         age = "%s–%s 岁" % tuple(r["age"]) if r["age"] else "—"
-        L.append("- **%s**（%s，%s，state=%s）" % (r["name"], r["domain"], age, r["state"]))
+        mm = MARBLE_MANUAL.get(r["name"])
+        tag = ("　→ **%s**" % mm[0]) if mm else "　→ 待人工判读"
+        L.append("- **%s**（%s，%s，state=%s）%s" % (r["name"], r["domain"], age, r["state"], tag))
         L.append("  - 课标：%s" % "；".join(r["kb"]))
+        if mm:
+            L.append("  - 判读：%s" % mm[1])
     if any(x["quad"] == "need" for x in mrows):
         L += ["",
-              "`need` 只说明「课标要、教材层没落实」，**不等于教材没编**。三条测量类 need 的逐条拆解"
-              "（补什么动作、插在哪册哪单元、达标标准、不补的边界）见 "
+              "`need` 是候选池，不是结论：`need` 只说明「课标有依据、教材层没落到 state=has」，"
+              "**不等于教材没编**（有的是 Marble 年龄切片差，有的是我方概念抽取漏）。逐条判读见上面每条的"
+              "「判读」，真补课的两条写了补什么动作、插在哪册哪单元、达标标准与不补边界的拆解见 "
               "`docs/need-measurement-patches.md`。"]
     L.append("")
 
