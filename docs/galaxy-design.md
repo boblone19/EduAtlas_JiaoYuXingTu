@@ -13,11 +13,16 @@
 
 | 页面 | 是什么 | 生成脚本 |
 |---|---|---|
-| `output/web/map3d-pair.html` | **总入口 · 星系群**：两套课程体系同屏，飞进去可就地展开、就地看引力 | `scripts/build_pair.py` |
-| `output/web/map3d.html` | 人教版单星系明细页（逐点页码全量清单） | `scripts/build_galaxy.py` |
-| `output/web/map3d-marble.html` | Marble 单星系明细页 | `scripts/build_marble_galaxy.py` |
-| `output/web/map3d-galaxy.html` | 504 B 跳转壳，旧链接兜底，**无功能** | `scripts/build_galaxy.py` 顺带重写 |
+| `output/web/map3d-pair.html` | **唯一入口 · 星系群**：两套课程体系同屏，飞进去可就地展开、就地看引力、就地摊逐点页码清单 | `scripts/build_pair.py` |
+| `output/web/_legacy/map3d.html` | 人教版单星系（**存档参照系**，D-152 退场，无入口只留链接） | `scripts/build_galaxy.py` |
+| `output/web/_legacy/map3d-marble.html` | Marble 单星系（**存档参照系**，D-152 退场） | `scripts/build_marble_galaxy.py` |
+| `output/web/map3d.html` / `map3d-marble.html` / `map3d-galaxy.html` | 约 570 B 跳转壳 → `map3d-pair.html`，旧链接兜底，**无功能** | `scripts/_redirect.py` |
 | `output/web/map3d-cone.html` | 旧的 V 形锥体版，**已退场**，只留档 | `scripts/build_map3d.py` |
+
+> **单盘为什么还留**：只作视觉调参的 1:1 参照。它**没有独占功能**——三层就地展开、臂雾、旋臂、
+> 递进星桥、孤星、科目筛选、逐点页码清单、年级↔年龄对照，全在星系群里。
+> 真删之前记住一件事：`build_pair.py` 靠 import 两个构建脚本的 `build_payload()` 取数，
+> 删脚本会连带把入口页构建搞垮（见 `output/web/_legacy/README.md`）。
 
 ---
 
@@ -198,6 +203,7 @@
 | Marble 星型映射 | `scripts/build_marble_galaxy.py`（`LANGUAGE`→小行星） |
 | 孤星判定 | `scripts/build_pair.py` 读 `marble_coverage.json` 那段 |
 | 年级 ↔ 年龄对照 | `data/derived/grade_age.json`（`books[].age`，主图 payload 的 `books[].age`、星系群 payload 的 `gal[].age`） |
+| 单盘存档 / 跳转壳 | `output/web/_legacy/`（见其 `README.md`）+ `scripts/_redirect.py` |
 
 数据契约（主图 payload）：`books[12] / units[224] / pts[551] / pre[628] / chains[16] / bridges[12] / stats`。
 星系群 payload 在此基础上多：`arms`（旋臂珠链）、`helix`（递进星桥弧）、`xedges`（跨科索）、

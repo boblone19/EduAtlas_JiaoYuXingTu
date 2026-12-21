@@ -103,7 +103,7 @@
 <div id="tip"></div>
 <div id="card"></div>
 <div id="zoomctl"><button id="zin">＋</button><button id="zout">－</button><button id="zrst">⌂</button></div>
-<nav id="backnav"><a href="map3d.html">人教版星系</a><a href="map3d-marble.html">Marble 星系</a><a href="index.html">全部科目</a></nav>
+<nav id="backnav"><a href="index.html">全部科目</a><a href="map.html">数学那张</a><a href="chnmap.html">语文那张</a><a href="enmap.html">英语那张</a></nav>
 <script>
 const DATA = /*__DATA__*/null;
 const G = DATA.gal, META = DATA.meta;
@@ -1003,11 +1003,7 @@ const chips = document.getElementById("chips");
 function buildChips(){
   chips.innerHTML = "";
   if(focus>=0){
-    const go = document.createElement("div");
-    go.className = "chip on";
-    go.textContent = "进入明细 →";
-    go.onclick = ()=>{ location.href = G[focus].enter; };
-    chips.appendChild(go);
+    // 原来的「进入明细 →」已取消（D-152）：明细（逐点页码清单）现在就地点开，不再跳页
     // 大星云（科目）筛选：只亮这一科，其余压暗
     const all = document.createElement("div");
     all.className = "chip" + (filterSub<0 ? " on" : "");

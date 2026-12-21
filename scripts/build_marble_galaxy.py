@@ -17,15 +17,18 @@
   引力 = 科目内部先修边（数学 1177 / 英语 625），默认不画，点开才亮
   星桥 = 跨科目边（数学 84 条），画成出云的虚线，带 Marble 原文 reason
 
-产物：output/web/map3d-marble.html（自包含，payload 内联）
+产物：output/web/_legacy/map3d-marble.html（自包含，payload 内联）
+D-152：单盘已退到 `_legacy/`，对外的唯一入口是 `map3d-pair.html`；
+原 `output/web/map3d-marble.html` 只落一张跳转壳（`_redirect.write_stub`）。
 """
 import json, io, os, collections
+from _redirect import write_stub
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOPICS = os.path.join(ROOT, "data/cache/marble/topics.json")
 DEPS = os.path.join(ROOT, "data/cache/marble/dependencies.json")
 TPL = os.path.join(ROOT, "web/templates/map3d_marble.html")
-OUT = os.path.join(ROOT, "output/web/map3d-marble.html")
+OUT = os.path.join(ROOT, "output/web/_legacy/map3d-marble.html")
 
 # 点亮哪几片星云。Marble 没有中文科，语文这一列没有对照物。
 LIT = [
@@ -180,7 +183,10 @@ def main():
 
     tpl = io.open(TPL, encoding="utf-8").read()
     html = tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     io.open(OUT, "w", encoding="utf-8").write(html)
+    write_stub(os.path.join(ROOT, "output", "web", "map3d-marble.html"), "map3d-pair.html",
+               "Marble 单盘已并入教育星图（星系群 · 人教版 × Marble）")
 
     print("点亮 %d 点 / %d 星团 | 引力边 %d | 跨科索 %d"
           % (len(pts), len(cells), len(edges), len(xedges)))
@@ -189,6 +195,7 @@ def main():
               % (s["cn"], s["n"], sum(1 for c in cells if c["s"] == i),
                  "/".join("%s%d" % (TYPES[j][:4].lower(), tcount[i][j]) for j in range(5))))
     print("写出 %s (%d 字节)" % (OUT, len(html.encode("utf-8"))))
+    print("跳转壳 map3d-marble.html → map3d-pair.html")
 
 
 if __name__ == "__main__":

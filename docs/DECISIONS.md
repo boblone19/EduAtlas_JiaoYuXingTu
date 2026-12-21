@@ -2740,3 +2740,28 @@ linkcheck：内部链接 115 · 失效 0。
 - **结论**：`map3d.html` / `map3d-marble.html` 至此不再独占任何读法；它们可以作为"产物"保留或删除，
   删了不影响 pair 构建（pair 已改为 import 构建脚本取数，见 D-150）。
   未删，等用户点头——删之前建议先跑一遍 `python scripts/build_pair.py` 确认数据无缺。
+
+## D-152 两个单盘退到 `_legacy/`，原地址改跳转壳（2026-12-21）
+
+用户按建议选择"挪"而不是"删"：`map3d.html`（人教版单盘）与 `map3d-marble.html`（Marble 单盘）
+真身挪进 `output/web/_legacy/`，原地址各留一张 0 秒跳转壳指向 `map3d-pair.html`。
+
+**为什么留**
+单盘唯一剩余的用途是**视觉调参的 1:1 参照**：星系群页两盘并排 + 扇区 + 臂雾，
+改星点大小/光晕/引力线粗细时看不清细节，拿单盘对照更快。它已**没有独占读法**
+（三层就地展开、臂雾、旋臂、递进星桥、孤星、科目筛选、星环点击、逐点页码清单、年龄对照都在 pair 里）。
+
+**改动**
+- 新增 `scripts/_redirect.py::write_stub()`：一处生成跳转壳，三个旧地址共用。
+- `build_galaxy.py`：产物 → `output/web/_legacy/map3d.html`；顺带写 `map3d.html`、
+  `map3d-galaxy.html` 两张壳（后者原来跳 `map3d.html`，会二次跳转，改成直接跳 pair）。
+- `build_marble_galaxy.py`：产物 → `output/web/_legacy/map3d-marble.html` + `map3d-marble.html` 壳。
+- 模板相对路径：单盘挪进子目录，导航全部退一级（`../map3d-pair.html`、`../index.html`…）。
+- **去掉 pair 顶栏的「进入明细 →」**：那是唯一的"跳走"出口，与"就地展开"的承诺冲突。
+  现在 pair 里没有任何链接会把人送出星系群（只剩 `全部科目` / 三张概念地图）。
+- `map.html` / `chnmap.html` / `enmap.html` 里的「三科星图」改指 `map3d-pair.html`，文案改「教育星图」。
+- `build_pair.py` 的 `enter` 字段改指 `_legacy/...`（存档路径，界面已不再使用，留着备查）。
+- 新增 `output/web/_legacy/README.md`：写清两个文件是什么、为什么留、真删时**哪些不能一起删**
+  （`build_payload()` 被 pair import）。
+
+**未动**：`map3d-cone.html`（锥体，D-144 就退场了，无入口）保持原位，问过两次没答，不擅自搬。

@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""生成 output/web/map3d.html —— 三科概念的"星系星图"（主图）
+"""生成 output/web/_legacy/map3d.html —— 三科概念的"星系星图"（人教版单盘 · 参照系）
+D-152：这个单盘已退到 `output/web/_legacy/`，**对外唯一入口是 `map3d-pair.html`**（星系群）。
+原 `output/web/map3d.html` 现在只落一张跳转壳（见 `_redirect.write_stub`）。
 
 D-144：星系版升为主图，V 形锥体退场（`build_map3d.py` → `map3d-cone.html`）。
 D-150：隐喻升 v2，"星桥"改名"旋臂"、"星轨"改名"递进星桥"（语义与画法见 docs/galaxy-design.md）。
-`map.html` / `chnmap.html` / `enmap.html` 里的「三科星图」指向的就是 map3d.html，
-所以产物必须落在这里；`map3d-galaxy.html` 只留一张跳转页，免得旧链接 404。
+保留这个单盘只为一个用途：调视觉参数时的 1:1 参照（星系群页两盘并排，看不清单盘细节）。
 
 本脚本现在把数据组装抽成 `build_payload()`，`build_pair.py` 直接 import 它拿数据，
-**不再读 map3d.html 里内联的 payload**（这样单页 HTML 删了也不影响星系群构建）。
+**不再读 map3d.html 里内联的 payload**（这样单页 HTML 挪走/删掉都不影响星系群构建）。
 
 层级（只立数据支持得住的那几层）：
   大星云 = 科目（3）
@@ -26,6 +27,7 @@ D-150：隐喻升 v2，"星桥"改名"旋臂"、"星轨"改名"递进星桥"（�
   · 概念级的跨学科联动：没有，旋臂只能到"册 ↔ 能力"
 """
 import json, os, collections
+from _redirect import write_stub
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
 DER = os.path.join(ROOT, "data", "derived")
@@ -157,22 +159,17 @@ def main():
     payload = build_payload()
 
     tpl = open(os.path.join(ROOT, "web", "templates", "map3d.html"), encoding="utf-8").read()
-    out = os.path.join(ROOT, "output", "web", "map3d.html")
+    # D-152：单盘真身挪进 _legacy（当"参照系"留档），对外的唯一入口是 map3d-pair.html
+    out = os.path.join(ROOT, "output", "web", "_legacy", "map3d.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, "w", encoding="utf-8").write(
         tpl.replace("/*__DATA__*/null", json.dumps(payload, ensure_ascii=False)))
 
-    # 旧链接（原型期的 map3d-galaxy.html）留一张跳转页，别让书签和旧标签页 404
-    stub = os.path.join(ROOT, "output", "web", "map3d-galaxy.html")
-    open(stub, "w", encoding="utf-8").write(
-        '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
-        '<title>星系星图已并入主图</title>'
-        '<meta http-equiv="refresh" content="0;url=map3d.html">'
-        '<style>html,body{height:100%;margin:0;background:#05070f;color:#9fb6e8;'
-        'font:14px/1.8 "PingFang SC","Microsoft YaHei",system-ui;display:grid;place-items:center;text-align:center}'
-        'a{color:#7fc0ff}</style></head><body><div>'
-        '<p>星图已升为星系版，正在跳转……</p>'
-        '<p><a href="map3d.html">手动进入 map3d.html</a></p>'
-        '</div></body></html>')
+    # 原地址 + 更早的 map3d-galaxy.html，一律跳到星系群页
+    write_stub(os.path.join(ROOT, "output", "web", "map3d.html"), "map3d-pair.html",
+               "人教版单盘已并入教育星图（星系群 · 人教版 × Marble）")
+    write_stub(os.path.join(ROOT, "output", "web", "map3d-galaxy.html"), "map3d-pair.html",
+               "星系星图已并入教育星图（星系群 · 人教版 × Marble）")
 
     st = payload["stats"]
     print("星点 %d（恒星 %d / 行星 %d / 小行星 %d）| 单元 %d | 引力边 %d（落空 %d）| 递进星桥 %d | 旋臂 %d" % (
@@ -180,7 +177,7 @@ def main():
         st["chains"], st["bridges"]))
     print("例题 %d / 做一做 %d | 三科 %d/%d/%d | 写出 %s (%d 字节)" % (
         st["ex"], st["pr"], st["math"], st["chn"], st["en"], out, os.path.getsize(out)))
-    print("旧路径 map3d-galaxy.html 已重写为跳转页")
+    print("跳转壳 map3d.html / map3d-galaxy.html → map3d-pair.html")
 
 
 if __name__ == "__main__":
