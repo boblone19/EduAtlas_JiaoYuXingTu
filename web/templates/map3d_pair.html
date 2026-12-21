@@ -96,7 +96,7 @@
 <canvas id="cv"></canvas>
 <div class="hud" id="top">
   <div id="title">教育星图 · 星系群</div>
-  <div id="sub">星系-中国 人教版（小学 · 初中） × 星系-海外小学 Marble版 · 两套时间轴</div>
+  <div id="sub">星系~中国人教版 × 星系~海外版 · 两套时间轴</div>
   <div id="crumb"></div>
 </div>
 <div class="hud" id="chips"></div>
@@ -586,6 +586,9 @@ function drawRuler(g){
   // 先立一条轴：只有短刻度的散点读不出"这是一根标尺"
   c.fillStyle = `rgba(${rgb},0.22)`;
   c.fillRect(tx-0.5, y0, 1, y1-y0);
+  // 标签底垫：窄屏（<1200）18 册外圈会压到标尺栏，纯描边压不住发光星点，垫一层暗底才读得清
+  c.fillStyle = "rgba(4,6,12,0.80)";
+  c.fillRect(left ? Math.max(0, tx-13-mw-8) : tx+6, y0-8, mw+16, y1-y0+16);
   items.forEach(it=>{
     const y = it.y, on = it.on;
     c.fillStyle = `rgba(${rgb},0.30)`;

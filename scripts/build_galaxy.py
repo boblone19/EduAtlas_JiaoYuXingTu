@@ -208,10 +208,10 @@ def main():
 
     # 旧地址映射表存档（D-154 起不在 output/web/ 根上，原地址已 404，壳只留档）
     write_stub(os.path.join(ROOT, STUB_DIR, "map3d.html"), "../../map3d-pair.html",
-               "人教版单盘已并入教育星图（星系群 · 中国小学人教版 × 海外小学 Marble版）",
+               "人教版单盘已并入教育星图（星系群 · 星系~中国人教版 × 星系~海外版）",
                label="map3d-pair.html")
     write_stub(os.path.join(ROOT, STUB_DIR, "map3d-galaxy.html"), "../../map3d-pair.html",
-               "星系星图已并入教育星图（星系群 · 中国小学人教版 × 海外小学 Marble版）",
+               "星系星图已并入教育星图（星系群 · 星系~中国人教版 × 星系~海外版）",
                label="map3d-pair.html")
 
     st = payload["stats"]

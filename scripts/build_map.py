@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""生成 output/web/mathematics.html —— 小学数学 193 条概念按册次与主题排开的概念地图
+"""生成 output/web/mathematics.html —— 人教版数学 18 册（小学 12 + 初中 6）按册次与主题排开的概念地图
 
-主题归属按 102 个单元显式指定（不靠关键词猜）。活动与复习不进主图，单列。
+主题归属按单元显式指定（不靠关键词猜）。活动与复习不进主图，单列。
 """
 import json, os, collections
 
@@ -19,7 +19,11 @@ COL = 20          # 带内列距（两层错开后排成两行）
 ROW_OFF = 10      # 同层两行之间的上下偏移
 BAND_PAD = 11
 LAYER_GAP = 60
-PAD_TOP, PAD_BOTTOM, PAD_LEFT, PAD_RIGHT = 54, 118, 66, 26
+# 左边距要装得下「一年级上」这种四字册名：字号 17、右对齐锚在 padLeft-16，
+# 旧的 66 只留出 50px，头一个字被 SVG 左边界切掉，屏幕上读成「年级上」（2026-12-21 用户报的）
+# 底部要装下两排旋转 -40° 的主题名（最长「运算与数量关系」7 字 ≈ 88px，竖向量约 57px），
+# 旧的 118 只够一排，第二排被 SVG 底边切掉一截
+PAD_TOP, PAD_BOTTOM, PAD_LEFT, PAD_RIGHT = 54, 152, 104, 26
 
 H = PAD_TOP + (len(LAYERS) - 1) * LAYER_GAP + PAD_BOTTOM
 
@@ -58,13 +62,9 @@ if _extra:
     raise SystemExit("有主题没进 THEME_ORDER：%s" % _extra)
 theme_order = sorted(by_theme.keys(), key=lambda t: _ti[t])
 
-PRIMARY_MAX_GRADE = 6
-by_theme = {t: [c for c in v if (c.get("grade") or 0) <= PRIMARY_MAX_GRADE]
-            for t, v in by_theme.items()}
-by_theme = {t: v for t, v in by_theme.items() if v}
-# 星系图/网格图仍按小学 12 册（一年级上–六年级下）渲染：LAYERS/LIDX/主题列都只登记了这 12 册，
-# 七年级概念已进 concepts.json（264 条里的 39 条），要上图必须先重排星环（册次=起始年龄 6–15）与主题列。
-# 这里显式过滤，不做静默截断：过滤掉的是「还上图不了」的部分，不是「不存在」的部分。
+# D-191：初中六册接进同一张网格（第 13–18 行），与星系图「同一盘另立大星云」口径一致。
+# 主题列不新开：初中单元一律挂到小学已有的列上（见 unit_theme 的注释），
+# 所以这张图的横向结构与小学那张完全相同，只是往上长了三段年级。
 
 points = []
 themes = []
@@ -107,8 +107,11 @@ W = x + PAD_RIGHT
 
 longest = max(themes, key=lambda t: t["n"])
 
+# 小学 12 册与初中 6 册的分界：画在 六年级下 与 七年级上 之间，让「往上三段是初中」不用数格子
+STAGE_Y = H - PAD_BOTTOM - 11.5 * LAYER_GAP
+
 payload = {
-    "W": round(W), "H": H,
+    "W": round(W), "H": H, "stageY": round(STAGE_Y, 1),
     "padTop": PAD_TOP, "padBottom": PAD_BOTTOM, "padLeft": PAD_LEFT, "padRight": PAD_RIGHT,
     "layers": [{"label": LAYER_LABEL[i], "y": H - PAD_BOTTOM - i * LAYER_GAP}
                for i in range(len(LAYERS))],
@@ -140,13 +143,16 @@ html = html.replace("{{NOTES}}", notes)
 # 逐列图注回答「这一列装了什么」，这一块回答「整张图的形状是怎么来的」。
 # 每条都由 UNIT_THEME 算出来，key 关系用 assert 守住：数据一变脚本就报错，
 # 不让图上的话和数脱节（和语文那张图下方那几条读数是同一套做法）。
-# 这里的读数只统计小学 12 册：UNIT_THEME 已经登记了七年级单元（主题列沿用小学名），
-# 但网格图还没扩册，若把七年级算进来，「立体图形只有一年级教过一次」这类读数字都会失真。
-_PRIMARY_BOOKS = {"math-g%da" % g for g in range(1, 7)} | {"math-g%db" % g for g in range(1, 7)}
-_unit_theme_primary = {u: t for u, t in UNIT_THEME.items() if book_of(u) in _PRIMARY_BOOKS}
-_th_units = collections.Counter(t for t in _unit_theme_primary.values() if t != "综合实践")
+# 这里的读数按 18 册（小学 12 + 初中 6）算，和图上画的完全同一批点：
+# 早先只数小学 12 册，是因为初中不在图上；接了初中还只数小学，就会出现
+# 「圆只在一册出现过」这种和右侧图例自相矛盾的话（圆在六上、九上各一段）。
+# 统计基数用「画进主图的那些单元」，不是整张 UNIT_THEME：
+# 六上「生活中的负数」在 UNIT_THEME 里归数的认识，但它是活动页、图上没有点，
+# 按 UNIT_THEME 数会写成「跨 8 册」，而读者在图上只数得到 7 册。
+_unit_theme = {c["unit_id"]: UNIT_THEME[c["unit_id"]] for c in main}
+_th_units = collections.Counter(t for t in _unit_theme.values() if t != "综合实践")
 _th_books = collections.defaultdict(set)
-for _u, _t in _unit_theme_primary.items():
+for _u, _t in _unit_theme.items():
     if _t != "综合实践":
         _th_books[_t].add(book_of(_u))
 _once = sorted((t for t in _th_books if len(_th_books[t]) == 1),
@@ -158,12 +164,11 @@ GEO = ("平面图形", "立体图形", "线与角", "观察物体",
 _g1a_num = [u for u in _g1a if UNIT_THEME[u] in NUM]
 _g1a_geo = [u for u in _g1a if UNIT_THEME[u] in GEO]
 
-assert _th_units["立体图形"] == 1, "立体图形不止一个单元了，「只教过一次」这句要重写"
-assert _th_units["数的认识"] == 9 and len(_th_books["数的认识"]) == 6, "数的认识的口径变了"
-assert len(_once) == 8, "只在一册出现的主题数变了，读数要重算"
+assert _th_units["数的认识"] == 9 and len(_th_books["数的认识"]) == 7, "数的认识的口径变了"
+assert len(_once) == 3 and _once == ["周长", "因数与倍数", "比和比例"], "只在一册出现的主题变了，读数要重算"
 assert len(_g1a_num) == 4 and len(_g1a_geo) == 1, "一上的单元结构变了，读数要重写"
 
-# 每册的条数（只算画进主图的点）：用来看负担分布
+# 每册的条数（只算画进主图的点）：用来看负担分布，18 册全算
 _per_book = collections.Counter(p["li"] for p in points)
 _li_of = dict((l, i) for i, l in enumerate(LAYER_LABEL))
 _busy = max(_per_book, key=lambda i: _per_book[i])
@@ -171,21 +176,22 @@ _thin_n = min(_per_book.values())
 _thin_labs = [LAYER_LABEL[i] for i in sorted(_per_book) if _per_book[i] == _thin_n]
 _top3 = _th_units.most_common(3)
 _n_unit = sum(_th_units.values())
-assert LAYER_LABEL[_busy] == "四年级下", "最挤的一册变了，读数要重写"
+assert LAYER_LABEL[_busy] == "八年级下", "最挤的一册变了，读数要重写"
 assert _thin_labs == ["一年级上", "二年级上", "二年级下"], "最稀的册变了（原来是三册并列），读数要重写"
 
 reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for a, b in [
     ("只教一次",
-     "23 条线里 %d 条只在一册出现过：%s。它们不是「贯穿六年的能力」，"
+     "%d 条线里只有 %d 条只在一册出现过：%s。它们不像「贯穿九年的能力」，"
      "更像「安排在某一个学期的一件事」——图上看着单薄，是教材就这么排的，不是漏抽。"
-     % (len(_once), "、".join(_once))),
+     "反过来，数的认识、平面图形、式与方程从一年级一直长到九年级，那几列密到发黑也不是凑出来的。"
+     % (len(THEME_ORDER), len(_once), "、".join(_once))),
     ("三成单元",
      "%d 个知识单元里，前三条线（%s）就占了 %d 个，接近三成；其余 %d 条线分七成。"
      "所以这图不是均匀的网格——左边几列又高又密，右边很多列只有一个格。"
      % (_n_unit, " / ".join("%s %d" % (t, n) for t, n in _top3),
         sum(n for _, n in _top3), len(_th_units) - 3)),
     ("负担不均",
-     "%s 一册 %d 条，是最稀的%s（%s，各 %d 条）的近两倍——四年级下学期这一册本身最重。"
+     "%s 一册 %d 条，是最稀的%s（%s，各 %d 条）的三倍多——初中这一册把一次函数、勾股定理、数据的分析三块压在一起。"
      "但条数不等于难度：六上六下只有 %d、%d 条，一条却往往顶低年级几条。"
      % (LAYER_LABEL[_busy], _per_book[_busy],
         "三册" if len(_thin_labs) > 1 else "一册", "、".join(_thin_labs), _thin_n,
@@ -199,6 +205,10 @@ html = html.replace("{{READS}}", reads)
 
 # viewBox 按实际宽度修正
 html = html.replace('viewBox="0 0 1700 792"', 'viewBox="0 0 %d %d"' % (payload["W"], H))
+# 1:1 画：宽高写进 svg 属性，配合模板里 .chart svg{width:auto}，不按容器缩（缩了字就读不出来）
+html = html.replace('<svg id="map" viewBox="0 0 %d %d"' % (payload["W"], H),
+                    '<svg id="map" width="%d" height="%d" viewBox="0 0 %d %d"'
+                    % (payload["W"], H, payload["W"], H))
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:
@@ -223,3 +233,4 @@ for c in offchain[:6]:
 print("\n写出 %s (%d 字节)" % (OUT, os.path.getsize(OUT)))
 if "{{" in html:
     print("!! 残留模板占位")
+

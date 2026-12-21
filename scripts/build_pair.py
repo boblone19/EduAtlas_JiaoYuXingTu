@@ -323,7 +323,7 @@ def main():
     gal = [
         # 盘名去掉"小学"：这一盘现在装的是人教版小学 12 册 + 初中 6 册，体系还是"人教版"，
         # 学段交给大星云表达（D-190）。名字里留"小学"就成了名实不符
-        {"k": "cn", "title": "星系-中国 人教版（小学 · 初中）", "sub": cn_sub,
+        {"k": "cn", "title": "星系~中国人教版", "sub": cn_sub,
          "axis": cn_axis, "side": -1, "enter": "_legacy/map3d.html",
          "kinds": ["恒星 · 概念", "行星 · 技能", "小行星 · 知识点"],
          # 小学数学与初中数学同属冷色，但初中那条往紫里偏一档：
@@ -337,7 +337,7 @@ def main():
          "grav": grav_of(ecn, len(pcn), []),
          "age": [b.get("age", "") for b in dcn["books"]],
          "subj": [{"w": k, "name": NEB_NAME[s]} for k, s in enumerate(NEB_ORDER)]},
-        {"k": "mb", "title": "星系-海外小学 Marble版", "sub": mb_sub,
+        {"k": "mb", "title": "星系~海外版", "sub": mb_sub,
          "axis": "星环 = 起始年龄（3–13 岁）", "side": 1, "enter": "_legacy/map3d-marble.html",
          "kinds": ["恒星 · 概念", "行星 · 程序", "小行星 · 表征",
                    "星云气 · META", "小行星 · 语言"],

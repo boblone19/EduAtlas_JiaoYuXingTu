@@ -186,7 +186,7 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     io.open(OUT, "w", encoding="utf-8").write(html)
     write_stub(os.path.join(ROOT, STUB_DIR, "map3d-marble.html"), "../../map3d-pair.html",
-               "Marble 单盘已并入教育星图（星系群 · 中国小学人教版 × 海外小学 Marble版）",
+               "Marble 单盘已并入教育星图（星系群 · 星系~中国人教版 × 星系~海外版）",
                label="map3d-pair.html")
 
     print("点亮 %d 点 / %d 星团 | 引力边 %d | 跨科索 %d"

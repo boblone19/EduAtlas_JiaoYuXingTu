@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>小学数学：225 条单元目标排开是什么形状</title>
+<title>概念地图 · 数学：18 册 · {{N_MAIN}} 条单元目标排开是什么形状</title>
 <style>
 {{TOKENS}}
   *{box-sizing:border-box}
@@ -24,7 +24,9 @@
 
   .chart{position:relative;margin:0 0 8px;padding:8px 0 0;overflow-x:auto;overflow-y:hidden}
   .scrollhint{display:none;margin:4px 0 12px;font-size:12px;color:#8a8275}
-  .chart svg{display:block;width:100%;min-width:1180px;height:auto}
+  /* 1:1 画（width/height 由构建写进 svg 属性）：18 册之后画布宽 2476、高 1200+，
+     再按容器宽度等比缩，字会被压到 6px 读不出来。宁可横向滑，也不把字缩没。 */
+  .chart svg{display:block;width:auto;height:auto;max-width:none}
   .chart .tip{position:absolute;z-index:5;max-width:300px;padding:10px 13px;border-radius:10px;
               background:#fffdf8;border:1px solid #d9d2c4;box-shadow:0 8px 22px rgba(60,50,30,.16);
               font-size:12.5px;line-height:1.55;color:#33302b;pointer-events:none;opacity:0;
@@ -87,13 +89,13 @@
 <body>
 <div class="wrap">
   <p class="kicker">概念地图 · 数学 <a class="to3d" href="chnmap.html">语文那张（按能力线）→</a> <a class="to3d" href="enmap.html">英语那张（按话题）→</a> <a class="to3d" href="map3d-pair.html">教育星图（星系群）→</a> <a class="to3d" href="index.html">← 全部科目</a></p>
-  <h1>小学六年的数学，按 12 册排开是什么形状</h1>
-  <p class="lede">教材里一共抽出 {{N_GOAL}} 条单元目标，其中 {{N_MAIN}} 条是知识与技能，画在这里；另外 {{N_OFF}} 条是活动页和复习页，见页面底部。每一条都是教材原话，不是我们改写的。高度是册次（越往上年级越高），横向是主题，竖线把同一主题在相邻册次的概念连起来，虚线表示中间隔着几册没讲到。点一下任意一个点，看它出自哪一册、哪一页。</p>
-  <p class="scope">这张图只排数学。三科的结构并不相同：数学是纵向的链（乘除法跨 5 册、数的认识跨 6 册），语文是少数能力反复练、多数只教一次，英语是几十个互不相干的话题带——压进同一套「主题 × 册次」的横轴，后两科会变成一把读不出趋势的竖条纹。<b>语文与英语的概念点都在立体星图里</b>，那里按科目着色，点数一样是全的。</p>
+  <h1>数学从一年级到九年级，按 18 册排开是什么形状</h1>
+  <p class="lede">教材里一共抽出 {{N_GOAL}} 条单元目标，其中 {{N_MAIN}} 条是知识与技能，画在这里；另外 {{N_OFF}} 条是活动页和复习页，见页面底部。每一条都是教材原话，不是我们改写的。高度是册次（越往上年级越高，12 行小学 + 6 行初中，中间那条虚线是学段分界），横向是主题，竖线把同一主题在相邻册次的概念连起来，虚线表示中间隔着几册没讲到。点一下任意一个点，看它出自哪一册、哪一页。</p>
+  <p class="scope">这张图只排数学。三科的结构并不相同：数学是纵向的链（乘除法跨 5 册、数的认识跨 6 册），语文是少数能力反复练、多数只教一次，英语是几十个互不相干的话题带——压进同一套「主题 × 册次」的横轴，后两科会变成一把读不出趋势的竖条纹。<b>语文与英语的概念点都在立体星图里</b>，那里按科目着色，点数一样是全的。初中六册沿用小学那 12 条主题列，不新开列，所以初一往上接着长，横向结构没变。</p>
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
-    <svg id="map" viewBox="0 0 1700 792" role="img" aria-label="小学数学概念按册次与主题排布的可视化"></svg>
+    <svg id="map" viewBox="0 0 1700 792" role="img" aria-label="人教数学 18 册的概念按册次与主题排布的可视化"></svg>
     <div class="tip" id="tip"></div>
   </div>
   <p class="scrollhint">图比较宽，左右滑动可以看全部 {{N_THEME}} 个主题。</p>
@@ -119,8 +121,8 @@
   </details>
 
   <footer>
-    <p>数据：人教版小学数学 12 册的单元目标原文（<code>data/derived/concepts.json</code>）。</p>
-    <p>口径：主题归属按 102 个单元显式指定，不靠关键词猜。页码是教材印刷页，不是 PDF 页。未标页码的 3 条是整页活动，本来就没有例题号。</p>
+    <p>数据：人教版小学数学 12 册 + 初中数学 6 册的单元目标原文（<code>data/derived/concepts.json</code>）。初中八下「数据的分析」与九下「概率初步」两章借湘教版补位，因为人教版这两处内容单薄或缺失。</p>
+    <p>口径：主题归属按每个单元显式指定，不靠关键词猜。页码是教材印刷页，不是 PDF 页。未标页码的 3 条是整页活动，本来就没有例题号。</p>
     <p>这不是课程标准，也不是教材答案——它只说明这套教材把什么概念、按什么顺序放进了哪一册。</p>
   </footer>
 </div>
@@ -157,6 +159,16 @@ const DATA = /*__DATA__*/null;
       }));
     }
   });
+
+  // 学段分界：六年级下 与 七年级上 之间一条虚线。
+  // 文字不放在图里——左边册名栏只有 104px，和「六年级下」那排字必然叠在一起；
+  // 说明改放到图例行里（见下面 legend），一句话讲清这条虚线是什么。
+  if (DATA.stageY){
+    gGrid.appendChild(el("line", {
+      x1: DATA.padLeft - 10, y1: DATA.stageY, x2: DATA.W - DATA.padRight, y2: DATA.stageY,
+      stroke: "#c9bda6", "stroke-width": 1, "stroke-dasharray": "6 6"
+    }));
+  }
 
   // 层：水平参考线 + 左侧册次
   DATA.layers.forEach(function(L){
@@ -271,22 +283,24 @@ const DATA = /*__DATA__*/null;
   const lg = document.getElementById("legend");
   lg.innerHTML = '<span><i style="background:#1e63b0"></i>概念（concept）：什么是这样</span>'
     + '<span><i style="background:#e08b3c"></i>技能（skill）：能做什么</span>'
-    + '<span><i style="background:#fffdf8;border:1px solid #d9d2c4"></i>点越大，这条目标里含的独立动作越多</span>';
+    + '<span><i style="background:#fffdf8;border:1px solid #d9d2c4"></i>点越大，这条目标里含的独立动作越多</span>'
+    + '<span><i style="width:16px;height:0;border-top:1px dashed #c9bda6;border-radius:0"></i>虚线 = 小学 12 册 / 初中 6 册 的分界</span>';
 
-  // 链清单
+  // 链清单：格数跟着册数走（12 册时是 12 格，接初中后 18 格；写死会少画 6 格且不报错）
   const ch = document.getElementById("chains");
+  const NL = DATA.layers.length;
   DATA.themes.forEach(function(T){
     const row = document.createElement("div");
     row.className = "chain";
     const dots = [];
-    for (let i = 0; i < 12; i++){
+    for (let i = 0; i < NL; i++){
       let cls = "off";
       if (T.counts[i] > 0) cls = (T.counts[i] === T.maxCount) ? "hi" : "on";
       dots.push('<span class="' + cls + '"></span>');
     }
     row.innerHTML = '<span class="nm">' + T.name + '</span>'
       + '<span class="ct">' + T.n + ' 条</span>'
-      + '<span class="dots">' + dots.join("") + '</span>';
+      + '<span class="dots" style="grid-template-columns:repeat(' + NL + ',18px)">' + dots.join("") + '</span>';
     ch.appendChild(row);
   });
 
