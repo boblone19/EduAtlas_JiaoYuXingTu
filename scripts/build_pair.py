@@ -88,7 +88,7 @@ def build_cn():
         acc += span
 
     order = sorted(range(len(U)), key=lambda i: (U[i]["li"], U[i]["bid"] + U[i]["name"]))
-    cells, u2c = [], {}
+    cells, u2c, bands = [], {}, []
     for k, key in enumerate(NB):
         a0s, span = sec[key]
         lst = [i for i in order if U[i]["nb"] == key]
@@ -112,12 +112,15 @@ def build_cn():
             d_spans, cur_d = [], a0s
             for dom, v in dgroups:
                 dw = span * math.sqrt(sum(max(U[i]["n"], 0.06) for i in v)) / wsum_d
-                d_spans.append((dom, v, cur_d, max(dw * 0.94, 0.004)))
+                lis_v = [U[i]["li"] for i in v]
+                d_spans.append((dom, v, cur_d, max(dw * 0.94, 0.004),
+                                min(lis_v), max(lis_v)))
                 cur_d += dw
         else:
-            d_spans = [(None, lst, a0s, span)]
+            lis_v = [U[i]["li"] for i in lst]
+            d_spans = [(None, lst, a0s, span, min(lis_v), max(lis_v))]
 
-        for dom, dlst, d0, dw in d_spans:
+        for dom, dlst, d0, dw, li0, li1 in d_spans:
             # 无论文、英语还是数学的缕，都只占分配宽度的 46%：剩下的一半是缕间空档。
             # 不这样的话 11 个域首尾相接还是一整条带子；Marble 那边看着是"一缕一缕"，
             # 靠的正是缕与缕之间那段暗。
@@ -142,6 +145,14 @@ def build_cn():
                     "dm": DOM_CN.get(dom, "") if dom else "",
                 })
                 cur += w
+            # 臂雾带：只记几何，画不画是前端的事。角度比星缕本身宽 22%（雾要往外洇），
+            # 半径只覆盖这一缕真的有的册次——不按整盘铺满，否则 11 条雾会糊成一整片
+            if dom:
+                pad = dw * 0.22
+                bands.append({"w": k, "dm": DOM_CN.get(dom, dom),
+                              "a0": round(d0 + (dw - band) / 2 - pad, 4),
+                              "a1": round(d0 + (dw + band) / 2 + pad, 4),
+                              "l0": li0, "l1": li1})
     # 单元 → 点（保持主图那套"按星型分圈"的散布）
     cell_pts = [[] for _ in cells]
     for pi, p in enumerate(P):
@@ -213,7 +224,7 @@ def build_cn():
     secs = [{"w": k, "a0": round(sec[s][0], 4), "a1": round(sec[s][0] + sec[s][1], 4)}
             for k, s in enumerate(NB) if cnt[s]]
 
-    return d, cells, pts, edges, miss, arms, helix, secs
+    return d, cells, pts, edges, miss, arms, helix, secs, bands
 
 
 # ============ Marble 侧：科目半圆 → 归并的旋臂 → 域×年龄星团 ============
@@ -307,7 +318,7 @@ def build_mb():
 
 
 def main():
-    dcn, ccn, pcn, ecn, miss_cn, arms, helix, secs_cn = build_cn()
+    dcn, ccn, pcn, ecn, miss_cn, arms, helix, secs_cn, bands_cn = build_cn()
     dmb, cmb, pmb, emb, xmb, secs_mb = build_mb()
 
     # ---- 孤星判定 ----
@@ -385,7 +396,7 @@ def main():
                      {"c": "#ffa15c", "rgb": [255, 161, 92]},
                      {"c": "#45c8a8", "rgb": [69, 200, 168]}],
          "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
-         "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn,
+         "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn, "bands": bands_cn,
          "grav": grav_of(ecn, len(pcn),
                          [(a, b, h) for a, b, h in ecn if pcn[a]["w"] != pcn[b]["w"]]),
          "age": [b.get("age", "") for b in dcn["books"]],
