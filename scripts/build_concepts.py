@@ -16,7 +16,7 @@
 """
 import json, glob, os, re, collections, datetime
 
-ROOT = r"D:\Bob\Documents\Github\elementary-school"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
 OUT_JSON = os.path.join(ROOT, "data", "derived", "concepts.json")
 OUT_CSV = os.path.join(ROOT, "data", "derived", "concepts.csv")
 

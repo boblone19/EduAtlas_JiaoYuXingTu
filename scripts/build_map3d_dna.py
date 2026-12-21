@@ -8,7 +8,7 @@
 """
 import json, os, re
 
-ROOT = r"D:\Bob\Documents\Github\elementary-school"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
 SRC = os.path.join(ROOT, "output", "web", "map3d-cone.html")
 TPL = os.path.join(ROOT, "web", "templates", "map3d_dna.html")
 OUT = os.path.join(ROOT, "output", "web", "map3d-dna.html")

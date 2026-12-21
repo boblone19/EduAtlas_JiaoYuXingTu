@@ -1,7 +1,10 @@
-# 项目主页
+# EduAtlas_JiaoYuXingTu · 教育星图
 
-小学生课本学习工具：把语文 / 数学 / 英语教材变成结构化的知识单元，再生成互动游戏、脑图总结与知识扩展。
+教材不是目录，是一张可以被"看"的知识结构图。**教育星图**把小学语文 / 数学 / 英语教材拆成结构化的知识单元，
+再用一套统一的**星系隐喻**把它们画出来（星系 / 星云 / 恒星 / 行星 / 彗星 / 引力 / 星桥 / 星轨），
+在其上生成互动练习、脑图总结与知识扩展。
 
+- **星系设计说明（哪个是星系、哪个是恒星、哪条线能画）**：[`docs/galaxy-design.md`](docs/galaxy-design.md)
 - 项目说明（范围、架构、数据契约）：[`docs/SPEC.md`](docs/SPEC.md)
 - 决策记录：[`docs/DECISIONS.md`](docs/DECISIONS.md)
 - 素材体检报告：[`docs/inventory.md`](docs/inventory.md)

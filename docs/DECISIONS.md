@@ -2662,3 +2662,21 @@ linkcheck：内部链接 115 · 失效 0。
 
 手机竖屏仍受物理限制：盘最多只能再大 6%（并排已占满宽度），所以手机上的"进入感"来自另一朵退场、
 标尺切换、面包屑与「进入明细 →」按钮，而不是放大——这一点不粉饰。
+
+## D-148 项目定名 EduAtlas_JiaoYuXingTu（教育星图）（2026-12-21）
+
+项目方向定为"教育星图"：教材结构化那一层不变，上面加一层**星系隐喻的导航图**作为入口。
+仓库目录 `elementary-school` → `EduAtlas_JiaoYuXingTu`；README 标题与简述、`docs/SPEC.md`
+的一句话说清"星图是导航层、不新增内容、每个星点仍要追回教材印刷页"。
+
+- **新增 `docs/galaxy-design.md`**：星系/星云/恒星/行星/小行星/彗星/引力/星桥/星轨逐层对照
+  "数据实体 → 字段 → 视觉编码 → 现规模 → 为什么只能到这一层"，并写死"有数据才立、能溯源才画"
+  与"默认全景一条线都不画"两条纪律。以后加图形先改这份文档，再改代码。
+- **目录名不能全局替换**：`raw_material/elementary-school|junior-high-school|senior-high-school`
+  是**学段目录**（小学/初中/高中），与旧项目名同形。只改指向仓库根的路径，不动学段名，
+  `data/manifest.csv` 的 `stage` / `rel_path` 因此逐字节不变。
+- **9 个脚本的 `ROOT` 去掉硬编码盘符**，改成 `os.path.dirname(os.path.dirname(os.path.abspath(__file__)))`：
+  改名、换机器、走 `D:` 软链（`D:\Bob\Documents\Github` → `E:\Github`）都不用再改脚本。
+  重跑 `build_galaxy.py` / `build_map3d.py`，产物字节数与提交版一致（`git status` 对 `output/web/` 为空）。
+- **旧链接会失效**：改名后 `file:///D:/.../elementary-school/output/web/*.html` 这类书签、
+  以及浏览器里已打开的标签页都指向旧路径，需要从新路径重开一次。

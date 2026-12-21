@@ -20,7 +20,7 @@ import os
 
 from en_vocab import stat as vocab_stat
 
-ROOT = r"D:\Bob\Documents\Github\elementary-school"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
 EN = os.path.join(ROOT, "data", "derived", "en")
 TPL = os.path.join(ROOT, "web", "templates", "enmap.html")
 TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")

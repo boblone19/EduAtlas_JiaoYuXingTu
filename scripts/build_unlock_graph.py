@@ -12,7 +12,7 @@ import json, os, collections, io, sys
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
-ROOT = r"D:\Bob\Documents\Github\elementary-school"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
 COV = os.path.join(ROOT, "data", "derived", "marble_coverage.json")
 DEP = os.path.join(ROOT, "data", "cache", "marble", "dependencies.json")
 OUT = os.path.join(ROOT, "data", "derived", "unlock_edges.json")

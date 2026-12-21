@@ -23,7 +23,7 @@ D-144：星系版升为主图，V 形锥体退场（`build_map3d.py` → `map3d-
 """
 import json, os, collections
 
-ROOT = r"D:\Bob\Documents\Github\elementary-school"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
 DER = os.path.join(ROOT, "data", "derived")
 
 LAYERS = [(1, "a"), (1, "b"), (2, "a"), (2, "b"), (3, "a"), (3, "b"),

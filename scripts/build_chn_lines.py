@@ -8,7 +8,7 @@ import json, os, collections
 
 from chn_lines import LINES, M
 
-ROOT = r"D:\Bob\Documents\Github\elementary-school"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
 OUT = os.path.join(ROOT, "data", "derived", "chn_lines.json")
 
 BOOKS = ["chn-g%d%s" % (g, s) for g in range(1, 7) for s in "ab"]
