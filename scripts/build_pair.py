@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
-"""星系群：人教版星系 与 Marble 星系 同屏并列（第一版）
+"""星系群：人教版星系 与 Marble 星系 同屏并列
 
-只做三件事（其余留给单星系页）：
+做四件事（明细页仍是 map3d.html / map3d-marble.html）：
   1. 两朵盘并排，同一套投影、同一套相机
   2. 两套标尺各自标清（左=册次，右=起始年龄），并写明"两个轴不同义"
   3. "孤星"着色：我方独有 43 条（金）+ 他们独有 211 条（青虚环，默认很淡，悬停才亮）
-
-点一朵盘 → 跳到那张单星系页（map3d.html / map3d-marble.html）。
+  4. **星团与引力就地展开**：飞进一朵盘后，点星团就散成小太阳系（点按星型分圈），
+     点一颗星只画它直接的上下游（实线=解锁 / 虚线=先会）；Marble 侧另有跨科目星桥虚线与星卡。
+     跳页不再是唯一出路——"进入明细 →"只作为出口留在顶栏与面包屑。
 
 数据源（只读）：
-  output/web/map3d.html        人教版 payload（551 点 / 224 单元 / 12 册）
-  output/web/map3d-marble.html Marble payload（841 点 / 153 星团 / 年龄 3–13）
+  output/web/map3d.html        人教版 payload（551 点 / 224 单元 / 12 册 / 628 先修边）
+  output/web/map3d-marble.html Marble payload（841 点 / 153 星团 / 年龄 3–13 / 内部边 + 跨科星桥）
   data/derived/marble_coverage.json  state 三态（has/form/none），用来判"他们独有"
 产物：output/web/map3d-pair.html
 """
@@ -55,7 +56,7 @@ def build_cn():
         sec[s] = (acc + GAP * k + GAP * 0.5, span)
         acc += span
     order = sorted(range(len(U)), key=lambda i: (U[i]["li"], U[i]["bid"] + U[i]["name"]))
-    cells = []
+    cells, u2c = [], {}
     for k, s in enumerate(subj):
         a0s, span = sec[s]
         lst = [i for i in order if U[i]["s"] == s]
@@ -66,6 +67,7 @@ def build_cn():
             u = U[i]
             a = cur + w * 0.94 / 2
             r = R0 + u["li"] * DR_CN + (h(i * 3.3) - 0.5) * 7
+            u2c[i] = len(cells)               # 单元序号 ≠ 星团序号：星团是按 (册, 名) 排的
             cells.append({
                 "x": math.cos(a) * r, "y": (h(i * 7.7) - 0.5) * DEP, "z": math.sin(a) * r,
                 "r": r, "a": a, "li": u["li"], "w": k,
@@ -76,7 +78,7 @@ def build_cn():
     # 单元 → 点（保持主图那套"按星型分圈"的散布）
     cell_pts = [[] for _ in cells]
     for pi, p in enumerate(P):
-        cell_pts[p["u"]].append(pi)
+        cell_pts[u2c[p["u"]]].append(pi)
     pts = []
     for ci, c in enumerate(cells):
         arr = cell_pts[ci]
@@ -94,8 +96,19 @@ def build_cn():
                 pts.append({"c": ci, "ox": math.cos(ang) * rr, "oz": math.sin(ang) * rr,
                             "oy": (h(pi * 5.1) - 0.5) * 4, "n": P[pi]["n"],
                             "k": P[pi]["k"], "w": subj.index(P[pi]["s"]),
-                            "f": 0, "id": P[pi].get("i"), "s": P[pi]["s"]})
-    return d, cells, pts
+                            "f": 0, "id": P[pi].get("i"), "s": P[pi]["s"],
+                            "p": P[pi].get("p"), "u": c["nm"], "bk": c["bk"]})
+    # 引力：主图的 pre 是按主图 pts 下标写的，这里按 id 重新映射到 pair 的下标
+    ix = {p["id"]: i for i, p in enumerate(pts)}
+    cid = [p.get("i") for p in d["pts"]]
+    edges, miss = [], 0
+    for e in d["pre"]:
+        ia, ib = ix.get(cid[e[0]]), ix.get(cid[e[1]])
+        if ia is None or ib is None:
+            miss += 1
+            continue
+        edges.append([ia, ib, e[2]])
+    return d, cells, pts, edges, miss
 
 
 # ============ Marble 侧：科目半圆 → 归并的旋臂 → 域×年龄星团 ============
@@ -162,13 +175,30 @@ def build_mb():
                 pts.append({"c": ci, "ox": math.cos(ang) * rr, "oz": math.sin(ang) * rr,
                             "oy": (h(pi * 5.1) - 0.5) * 4, "n": P[pi]["n"],
                             "k": 0 if P[pi]["t"] == 0 else 1, "w": P[pi]["s"],
-                            "cv": P[pi]["cv"], "f": 0, "id": P[pi]["id"], "s": None})
-    return d, cells, pts
+                            "cv": P[pi]["cv"], "f": 0, "id": P[pi]["id"], "s": None,
+                            "t": P[pi]["t"], "a1": P[pi]["a1"], "a2": P[pi]["a2"],
+                            "u": cc["nm"], "bk": cc["bk"]})
+    # 引力：内部先修边（md 上是 [先会, 解锁, 硬/软]），另加跨科目星桥
+    pid = {p["id"]: i for i, p in enumerate(pts)}
+    mid = [p["id"] for p in d["pts"]]
+    edges = []
+    for e in d["edges"]:
+        ia, ib = pid.get(mid[e[0]]), pid.get(mid[e[1]])
+        if ia is None or ib is None:
+            continue
+        edges.append([ia, ib, e[2]])
+    xedges = []
+    for x in d["xedges"]:
+        i = pid.get(mid[x["a"]])
+        if i is None:
+            continue
+        xedges.append({"a": i, "dir": x["dir"], "s": x["s"], "n": x["n"], "r": x["r"]})
+    return d, cells, pts, edges, xedges
 
 
 def main():
-    dcn, ccn, pcn = build_cn()
-    dmb, cmb, pmb = build_mb()
+    dcn, ccn, pcn, ecn, miss_cn = build_cn()
+    dmb, cmb, pmb, emb, xmb = build_mb()
 
     # ---- 孤星判定 ----
     cov = json.load(io.open(COV, encoding="utf-8"))
@@ -200,15 +230,20 @@ def main():
     gal = [
         {"k": "cn", "title": "人教版小学", "sub": "3 科 · 12 册 · 551 星点",
          "axis": "半径 = 册次", "side": -1, "enter": "map3d.html",
+         "kinds": ["恒星 · 概念", "行星 · 技能", "小行星 · 知识点"],
          "palette": [{"c": "#6f9dff", "rgb": [111, 157, 255]},
                      {"c": "#ffa15c", "rgb": [255, 161, 92]},
                      {"c": "#45c8a8", "rgb": [69, 200, 168]}],
-         "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn},
+         "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
+         "edges": ecn},
         {"k": "mb", "title": "Marble 星系", "sub": "数学 514 + 英语 327 · 外部对照",
          "axis": "半径 = 起始年龄", "side": 1, "enter": "map3d-marble.html",
+         "kinds": ["恒星 CONCEPTUAL", "行星 PROCEDURAL", "小行星 REPRESENTATIONAL",
+                   "星云气 META", "彗星 LANGUAGE"],
          "palette": [{"c": "#6fd6e8", "rgb": [111, 214, 232]},
                      {"c": "#a89cf2", "rgb": [168, 156, 242]}],
-         "ruler": [str(a) + " 岁" for a in range(3, 14)], "cells": cmb, "pts": pmb},
+         "ruler": [str(a) + " 岁" for a in range(3, 14)], "cells": cmb, "pts": pmb,
+         "edges": emb, "xedges": xmb},
     ]
     out = {
         "meta": {
@@ -229,10 +264,12 @@ def main():
     io.open(OUT, "w", encoding="utf-8").write(html)
 
     m = out["meta"]
-    print("人教版 %d 点 / %d 单元（数学 %d：共同 %d · 独有 %d）"
-          % (m["cn"]["pts"], m["cn"]["cells"], m["cn"]["math"], m["cn"]["common"], m["cn"]["ownOnly"]))
-    print("Marble %d 点 / %d 星团（数学 514：共同 %d 条 has · 独有 %d）"
-          % (m["mb"]["pts"], m["mb"]["cells"], m["mb"]["common"], m["mb"]["theirOnly"]))
+    print("人教版 %d 点 / %d 单元（数学 %d：共同 %d · 独有 %d）| 引力 %d 条（落空 %d）"
+          % (m["cn"]["pts"], m["cn"]["cells"], m["cn"]["math"], m["cn"]["common"],
+             m["cn"]["ownOnly"], len(ecn), miss_cn))
+    print("Marble %d 点 / %d 星团（数学 514：共同 %d 条 has · 独有 %d）| 引力 %d 条 · 星桥 %d 条"
+          % (m["mb"]["pts"], m["mb"]["cells"], m["mb"]["common"], m["mb"]["theirOnly"],
+             len(emb), len(xmb)))
     print("写出 %s (%d 字节)" % (OUT, len(html.encode("utf-8"))))
 
 
