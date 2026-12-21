@@ -161,6 +161,10 @@ def scan_section(doc, pdf_start: int, pdf_end: int, body_size: float) -> dict:
             if not text:
                 continue
             chars += len(text)
+            # 湘教版把「例」画成徽章图形（也在文本层里），于是行首成了「例例1」，
+            # `^例\s*\d` 匹配不上，那条例题就整天丢了（实测湘教版九下 4.1 这样丢的）。
+            if text.startswith("例例"):
+                text = text[1:]
             # 「例１」用 norm 后匹配（编号是全角）；几何章的「例 如图…」靠原串里的空格认，
             # 因为 norm 会把「例 如」和「例如」压成一样，只剩原串能分辨。
             m = EXAMPLE_RE.match(norm(text))

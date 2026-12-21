@@ -282,7 +282,11 @@ def main():
             quad = "marble_only"
         mrows.append({"id": mid, "name": it["name"], "domain": it["domain_cn"],
                       "age": it.get("age"), "pre6": it.get("pre6", False),
-                      "state": it["state"], "quad": quad, "kb": sup})
+                      "state": it["state"], "quad": quad, "kb": sup,
+                      # borrowed = 这条判定靠的是**别的教材**（如湘教版补概率）。
+                      # 单独记一列，是为了让「中国侧到底有没有这块内容」和
+                      # 「人教这一版有没有这块内容」能分开看，不能混成一个数。
+                      "borrowed": it.get("borrowed")})
     order = {"need": 0, "activity_supported": 1, "both": 2, "marble_only": 3, "mid_unbridged": 4, "covered_no_kb": 5}
     mrows.sort(key=lambda r: (order[r["quad"]], r["domain"], r["name"]))
 
@@ -291,7 +295,8 @@ def main():
             "note": "课标↔Marble 经教材概念桥接：两边用同一张术语表打分（命中词写进结果，可逐条复核）。"
                     "『Marble 无』的严格含义是「教材概念层没落到 Marble 条目」，不等于 Marble 真没有。",
             "stats": {"kb": len(rows), "kbVerdict": dict(vcnt),
-                      "marble": len(mrows), "marbleQuad": dict(qcnt)},
+                      "marble": len(mrows), "marbleQuad": dict(qcnt),
+                      "marbleBorrowed": sum(1 for r in mrows if r.get("borrowed"))},
             "kb2marble": rows, "marble2kb": mrows}
     os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
     json.dump(data, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

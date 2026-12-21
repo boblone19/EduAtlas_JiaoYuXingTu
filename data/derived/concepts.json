@@ -1,23 +1,23 @@
 {
  "version": 1,
- "generated_at": "2026-12-21T19:04:23",
+ "generated_at": "2026-12-21T20:13:39",
  "subjects": {
-  "math": 410,
+  "math": 416,
   "en": 154,
   "chn": 128
  },
  "note": "教材能力型目标原文（micro-topic 层）。name 取首子句或整句，text 为原文，clauses 为切分子句。repeat_of 标同一句原文在多册重复出现，不删。assessment_prompt 人工撰写，未写为 null。",
  "stats": {
-  "count": 692,
+  "count": 698,
   "by_subject": {
-   "math": 410,
+   "math": 416,
    "en": 154,
    "chn": 128
   },
   "by_type": {
    "math:activity": 20,
-   "math:concept": 134,
-   "math:skill": 244,
+   "math:concept": 136,
+   "math:skill": 248,
    "math:review": 12,
    "en:function": 154,
    "chn:reading": 62,
@@ -34,7 +34,7 @@
     "6": 34,
     "7": 70,
     "8": 72,
-    "9": 43
+    "9": 49
    },
    "en": {
     "3": 50,
@@ -50,7 +50,7 @@
    }
   },
   "with_page": {
-   "math": 407,
+   "math": 413,
    "en": 154,
    "chn": 128
   },
@@ -9727,6 +9727,148 @@
    "printed_page": 105,
    "source": "29.3 课题学习（p105–p106，本节无编号例题）",
    "origin_id": "mg:math-g9b:u4:g5",
+   "repeat_of": null,
+   "assessment_prompt": null
+  },
+  {
+   "id": "c:mg-math-g9b-hn-u1-g1",
+   "subject": "math",
+   "name": "能区分必然事件、不可能事件与随机事件",
+   "text": "能区分必然事件、不可能事件与随机事件。",
+   "clauses": [
+    "能区分必然事件、不可能事件与随机事件"
+   ],
+   "type": "concept",
+   "book_id": "math-g9b-hn",
+   "grade": 9,
+   "semester": "b",
+   "unit_id": "math-g9b-hn-u1",
+   "unit_index": 1,
+   "unit_name": "概率",
+   "age_start": 14,
+   "age_end": 15,
+   "printed_page": 119,
+   "source": "4.1 掷一枚均匀骰子（p119）：点数大于 0 是必然事件、点数为 7 是不可能事件、点数为 3 是随机事件",
+   "origin_id": "mg:math-g9b-hn:u1:g1",
+   "repeat_of": null,
+   "assessment_prompt": null
+  },
+  {
+   "id": "c:mg-math-g9b-hn-u1-g2",
+   "subject": "math",
+   "name": "会比较随机事件发生的可能性大小",
+   "text": "会比较随机事件发生的可能性大小，并说明依据（哪种结果包含的面数/球数更多）。",
+   "clauses": [
+    "会比较随机事件发生的可能性大小",
+    "并说明依据（哪种结果包含的面数/球数更多）"
+   ],
+   "type": "skill",
+   "book_id": "math-g9b-hn",
+   "grade": 9,
+   "semester": "b",
+   "unit_id": "math-g9b-hn-u1",
+   "unit_index": 1,
+   "unit_name": "概率",
+   "age_start": 14,
+   "age_end": 15,
+   "printed_page": 120,
+   "source": "4.1 摸球 5 红 3 白（p120）、例1（p121）小立方体 1 红 2 黄 3 蓝",
+   "origin_id": "mg:math-g9b-hn:u1:g2",
+   "repeat_of": null,
+   "assessment_prompt": null
+  },
+  {
+   "id": "c:mg-math-g9b-hn-u1-g3",
+   "subject": "math",
+   "name": "能说出概率的意义：用刻画事件发生可能性大小的不超过 1 的非负数表示",
+   "text": "能说出概率的意义：用刻画事件发生可能性大小的不超过 1 的非负数表示，记作 P(A)。",
+   "clauses": [
+    "能说出概率的意义：用刻画事件发生可能性大小的不超过 1 的非负数表示",
+    "记作 P(A)"
+   ],
+   "type": "concept",
+   "book_id": "math-g9b-hn",
+   "grade": 9,
+   "semester": "b",
+   "unit_id": "math-g9b-hn-u1",
+   "unit_index": 1,
+   "unit_name": "概率",
+   "age_start": 14,
+   "age_end": 15,
+   "printed_page": 124,
+   "source": "4.2.1 概率的概念（p124）：摸球 P(红)=1/2、转盘 P(红)=1/3",
+   "origin_id": "mg:math-g9b-hn:u1:g3",
+   "repeat_of": null,
+   "assessment_prompt": null
+  },
+  {
+   "id": "c:mg-math-g9b-hn-u1-g4",
+   "subject": "math",
+   "name": "会在等可能试验中用 P(A)=m/n 计算概率",
+   "text": "会在等可能试验中用 P(A)=m/n 计算概率，并知道 0≤P(A)≤1、必然事件为 1、不可能事件为 0。",
+   "clauses": [
+    "会在等可能试验中用 P(A)=m/n 计算概率",
+    "并知道 0≤P(A)≤1、必然事件为 1、不可能事件为 0"
+   ],
+   "type": "skill",
+   "book_id": "math-g9b-hn",
+   "grade": 9,
+   "semester": "b",
+   "unit_id": "math-g9b-hn-u1",
+   "unit_index": 1,
+   "unit_name": "概率",
+   "age_start": 14,
+   "age_end": 15,
+   "printed_page": 125,
+   "source": "4.2.1（p125）0≤m≤n 推出 0≤P(A)≤1；抽纸团 P(小于6)=1、P(取出6)=0",
+   "origin_id": "mg:math-g9b-hn:u1:g4",
+   "repeat_of": null,
+   "assessment_prompt": null
+  },
+  {
+   "id": "c:mg-math-g9b-hn-u1-g5",
+   "subject": "math",
+   "name": "会用列表法与树状图法不重不漏地列出两步（或三步）试验的所有等可能结果",
+   "text": "会用列表法与树状图法不重不漏地列出两步（或三步）试验的所有等可能结果，并求指定事件的概率。",
+   "clauses": [
+    "会用列表法与树状图法不重不漏地列出两步（或三步）试验的所有等可能结果",
+    "并求指定事件的概率"
+   ],
+   "type": "skill",
+   "book_id": "math-g9b-hn",
+   "grade": 9,
+   "semester": "b",
+   "unit_id": "math-g9b-hn-u1",
+   "unit_index": 1,
+   "unit_name": "概率",
+   "age_start": 14,
+   "age_end": 15,
+   "printed_page": 125,
+   "source": "4.2.2 用列举法求概率：例1（p125）掷两枚硬币、剪刀石头布（p128–p129）、例2（p129–p130）三人传球（8 种结果，P(A)=0.25）",
+   "origin_id": "mg:math-g9b-hn:u1:g5",
+   "repeat_of": null,
+   "assessment_prompt": null
+  },
+  {
+   "id": "c:mg-math-g9b-hn-u1-g6",
+   "subject": "math",
+   "name": "会用大量重复试验中频率的稳定性估计随机事件发生的概率",
+   "text": "会用大量重复试验中频率的稳定性估计随机事件发生的概率。",
+   "clauses": [
+    "会用大量重复试验中频率的稳定性估计随机事件发生的概率"
+   ],
+   "type": "skill",
+   "book_id": "math-g9b-hn",
+   "grade": 9,
+   "semester": "b",
+   "unit_id": "math-g9b-hn-u1",
+   "unit_index": 1,
+   "unit_name": "概率",
+   "age_start": 14,
+   "age_end": 15,
+   "printed_page": 134,
+   "source": "4.3 用频率估计概率（p134–p140）：掷硬币试验（p135）、例（p136）瓷砖合格品",
+   "origin_id": "mg:math-g9b-hn:u1:g6",
    "repeat_of": null,
    "assessment_prompt": null
   },
