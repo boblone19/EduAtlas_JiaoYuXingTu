@@ -73,71 +73,71 @@
 | 课标 | 部分·领域·学段 | 命中教材概念（分｜命中词） | Marble | 判定 |
 | --- | --- | --- | --- | --- |
 | cs-001 （1）在实际情境中感悟并理解万以内数的意义，理解 | 小学·数与代数·第一学段 | 10 个一是 1 个十，10（4.6｜数位、数的认识）；认识计数单位「千」「万」（4.6｜数位、数的认识） | 数的表示与位值·A Hundred Is Ten Tens；数数与基数·Counting Within 1,000 | both |
-| cs-002 （2）了解符号<，三，>的含义，会比较万以内数的 | 小学·数与代数·第一学段 | 会比较万以内数的大小（2.1｜大小比较）；会比较 100 以内数的大小（2.1｜大小比较） | 数的表示与位值·Place Value Problem-Solving；数的表示与位值·Comparing Large Numbers | both |
+| cs-002 （2）了解符号<，三，>的含义，会比较万以内数的 | 小学·数与代数·第一学段 | 会比较万以内数的大小（2.1｜大小比较）；会比较 100 以内数的大小（2.1｜大小比较） | 数的表示与位值·Ordering Numbers to 1000；数的表示与位值·Comparing Large Numbers | both |
 | cs-003 （3）在具体情境中，了解四则运算的意义，感悟运算 | 小学·数与代数·第一学段 | 知道加、减法各部分之间的关系（5.0｜加减法、四则关系）；把有余数的除法、万以内数的认（4.6｜乘除法、加减法） | 加减·Inverse: addition undoes subtraction；加减·Unknown in Addition & Subtraction | both |
-| cs-004 （4）探索加法和减法的算理与算法，会整数加减法。 | 小学·数与代数·第一学段 | 会用凑十法算 20 以内的进（2.6｜加减法、算理算法）；「=」表示两边同样多（读作「（1.6｜加减法） | 加减·Number bonds；加减·Addition and subtraction within 20 | both |
-| cs-005 （5）探索乘法和除法的算理与算法，会简单的整数乘 | 小学·数与代数·第一学段 | 能说清两个数量之间的乘、除关（2.6｜乘除法、算理算法）；知道乘法是求几个相同加数的和（2.6｜乘除法、算理算法） | 数学思维·Finding efficient methods；乘除·Reading ×, ÷, and = Symbols | both |
-| cs-006 （6）在解决生活情境问题的过程中，体会数和运算的 | 小学·数与代数·第一学段 | 会数、会读、会写 100 以（1.6｜数数）；在教材开篇的数学游戏里做数数（1.6｜数数） | 数数与基数·Counting big collections in groups；数数与基数·Counting forwards and backwards (age 6+) | both |
-| cs-007 （1）在简单的生活情境中，运用数和数的运算解决问 | 小学·数与代数·第一学段 | 用乘、除法解决要连着算两步的（2.6｜应用意识）；用乘法解决「几个几」的实际问（2.6｜应用意识） | 乘除·Multi-step four-operation word problems (with remainders)；数学思维·Guided Multi-Step Problem Solving | both |
+| cs-004 （4）探索加法和减法的算理与算法，会整数加减法。 | 小学·数与代数·第一学段 | 会用凑十法算 20 以内的进（2.6｜加减法、算理算法）；「=」表示两边同样多（读作「（1.6｜加减法） | 加减·Fluent adding and subtracting within 20；加减·Number bonds | both |
+| cs-005 （5）探索乘法和除法的算理与算法，会简单的整数乘 | 小学·数与代数·第一学段 | 能说清两个数量之间的乘、除关（2.6｜乘除法、算理算法）；知道乘法是求几个相同加数的和（2.6｜乘除法、算理算法） | 乘除·What Multiplication Means；乘除·Multiplication as repeated addition | both |
+| cs-006 （6）在解决生活情境问题的过程中，体会数和运算的 | 小学·数与代数·第一学段 | 会数、会读、会写 100 以（1.6｜数数）；在教材开篇的数学游戏里做数数（1.6｜数数） | 数的表示与位值·Number Words to Twenty；数数与基数·Counting big collections in groups | both |
+| cs-007 （1）在简单的生活情境中，运用数和数的运算解决问 | 小学·数与代数·第一学段 | 用乘、除法解决要连着算两步的（2.6｜应用意识）；用乘法解决「几个几」的实际问（2.6｜应用意识） | 数学思维·Guided Multi-Step Problem Solving；乘除·Multi-step four-operation word problems (with remainders) | both |
 | cs-008 （2）探索用数或符号表达简单情境中的变化规律（例 | 小学·数与代数·第一学段 | 用有余数的除法解决装盒、按规（1.6｜规律） | — | kb_only |
 | cs-009 （1）在具体情境中，认识万以上的数，了解十进制计 | 小学·数与代数·第二学段 | 每相邻两个计数单位之间的进率（3.1｜十进制、数的认识）；减法是加法的逆运算（2.6｜乘除法） | 数的表示与位值·Place Value × 10 Pattern；乘除·Using inverse operations | both |
-| cs-010 （2）结合具体情境，初步认识小数和分数，感悟分数 | 小学·数与代数·第二学段 | 会用四舍五入求小数的近似数（3.6｜小数、数的认识）；会进行小数与单位之间的换算（3.6｜小数、数的认识） | 数的表示与位值·Rounding to decimal places or significant figures；分数 · 小数 · 百分数·Rounding hundredths to whole numbers or tenths | both |
+| cs-010 （2）结合具体情境，初步认识小数和分数，感悟分数 | 小学·数与代数·第二学段 | 会用四舍五入求小数的近似数（3.6｜小数、数的认识）；会进行小数与单位之间的换算（3.6｜小数、数的认识） | 分数 · 小数 · 百分数·Rounding tenths to whole numbers；分数 · 小数 · 百分数·Rounding hundredths to whole numbers or tenths | both |
 | cs-011 9）；会同分母分数的加减法和一位小数的加减法。 | 小学·数与代数·第二学段 | 把四则运算、运算律、小数、三（3.6｜加减法、小数）；除法是乘法的逆运算（已知积与（2.6｜加减法） | 乘除·Using inverse operations；加减·Adding and subtracting decimals | both |
-| cs-012 （3）在解决简单实际问题的过程中，理解四则运算的 | 小学·数与代数·第二学段 | 减法是加法的逆运算（8.6｜乘除法、加减法、四则关系）；除法是乘法的逆运算（已知积与（8.6｜乘除法、加减法、四则关系） | 乘除·Using inverse operations；加减·Adding and subtracting (age 10+) | both |
-| cs-013 （4）探索并理解运算律（加法交换律和结合律、乘法 | 小学·数与代数·第二学段 | 把四则运算、运算律、小数、三（6.1｜乘除法、加减法、运算律）；用四则运算解决租船这类「怎样（4.6｜乘除法、加减法） | 加减·Adding and subtracting (age 10+)；乘除·Multi-step problems: choosing operations | both |
+| cs-012 （3）在解决简单实际问题的过程中，理解四则运算的 | 小学·数与代数·第二学段 | 减法是加法的逆运算（8.6｜乘除法、加减法、四则关系）；除法是乘法的逆运算（已知积与（8.6｜乘除法、加减法、四则关系） | 乘除·Using inverse operations；加减·Adding and subtracting (age 9+) | both |
+| cs-013 （4）探索并理解运算律（加法交换律和结合律、乘法 | 小学·数与代数·第二学段 | 把四则运算、运算律、小数、三（6.1｜乘除法、加减法、运算律）；用四则运算解决租船这类「怎样（4.6｜乘除法、加减法） | 加减·Adding and subtracting (age 9+)；加减·Two-step addition and subtraction problems | both |
 | cs-014 （5）会运用数描述生活情境中事物的特征（例10） | 小学·数与代数·第二学段 | — | — | kb_unmatched |
-| cs-015 （1）在实际情境中，运用数和数的运算解决问题；在 | 小学·数与代数·第二学段 | 会用除法估算解决问题（3.6｜估算、应用意识）；用两步计算解决实际问题（2.6｜应用意识） | 乘除·Estimation to check answers to calculations；乘除·Multi-step four-operation word problems (with remainders) | both |
-| cs-016 （2）能借助计算器进行计算，解决简单的实际问题， | 小学·数与代数·第二学段 | 会用除法估算解决问题（2.6｜应用意识）；用两步计算解决实际问题（2.6｜应用意识） | 乘除·Estimation to check answers to calculations；乘除·Multi-step four-operation word problems (with remainders) | both |
+| cs-015 （1）在实际情境中，运用数和数的运算解决问题；在 | 小学·数与代数·第二学段 | 会用除法估算解决问题（3.6｜估算、应用意识）；用两步计算解决实际问题（2.6｜应用意识） | 乘除·Estimation to check answers to calculations；加减·Adding and subtracting (age 9+) | both |
+| cs-016 （2）能借助计算器进行计算，解决简单的实际问题， | 小学·数与代数·第二学段 | 会用除法估算解决问题（2.6｜应用意识）；用两步计算解决实际问题（2.6｜应用意识） | 乘除·Estimation to check answers to calculations；加减·Adding and subtracting (age 9+) | both |
 | cs-017 （3）在具体情境中，认识常见数量关系：总量三分量 | 小学·数与代数·第二学段 | 认识「总量等于每份数乘份数」（3.6｜数的认识、模型）；认识「总量等于各部分之和」的（3.6｜数的认识、模型） | 乘除·Multiply & Add Problems；数据与统计·Calculating the Mean | both |
-| cs-018 13）、总价=单价×数量、路程=速度×时间；能利 | 小学·数与代数·第二学段 | 会用除法估算解决问题（2.6｜应用意识）；用两步计算解决实际问题（2.6｜应用意识） | 乘除·Estimation to check answers to calculations；乘除·Multi-step four-operation word problems (with remainders) | both |
-| cs-019 （5）能解决生活中的简单问题，并能对结果的实际意 | 小学·数与代数·第二学段 | 会用除法估算解决问题（2.6｜应用意识）；用两步计算解决实际问题（2.6｜应用意识） | 乘除·Estimation to check answers to calculations；乘除·Multi-step four-operation word problems (with remainders) | both |
-| cs-020 （1）知道2，3，5的倍数的特征，了解公倍数和最 | 小学·数与代数·第三学段 | 认识质数和合数（1.6｜因数倍数）；知道 2、5、3 的倍数的特（1.6｜因数倍数） | 乘除·Factors, multiples, and primes；乘除·Problem solving with factors, multiples, squares, and cubes | both |
+| cs-018 13）、总价=单价×数量、路程=速度×时间；能利 | 小学·数与代数·第二学段 | 会用除法估算解决问题（2.6｜应用意识）；用两步计算解决实际问题（2.6｜应用意识） | 乘除·Estimation to check answers to calculations；加减·Adding and subtracting (age 9+) | both |
+| cs-019 （5）能解决生活中的简单问题，并能对结果的实际意 | 小学·数与代数·第二学段 | 会用除法估算解决问题（2.6｜应用意识）；用两步计算解决实际问题（2.6｜应用意识） | 乘除·Estimation to check answers to calculations；加减·Adding and subtracting (age 9+) | both |
+| cs-020 （1）知道2，3，5的倍数的特征，了解公倍数和最 | 小学·数与代数·第三学段 | 认识质数和合数（1.6｜因数倍数）；知道 2、5、3 的倍数的特（1.6｜因数倍数） | 乘除·Factors, multiples, and primes (age 11+)；乘除·Problem solving with factors, multiples, squares, and cubes | both |
 | cs-021 （2）结合具体情境探索并理解小数和分数的意义，感 | 小学·数与代数·第三学段 | 会进行分数和小数的互化（4.6｜分数、小数、数的认识）；会在直线上用点表示分数，看出（3.6｜分数、数的认识） | 分数 · 小数 · 百分数·Converting tenths to hundredths；数学思维·Fractions, Decimals & Percentages | both |
-| cs-022 （3）结合具体情境理解整数除法与分数的关系（例1 | 小学·数与代数·第三学段 | 分数与除法的关系：a ÷ b（2.6｜乘除法、分数）；把位置、分数乘除法、圆、百分（2.6｜乘除法、分数） | 比与比例·One Quantity as a Fraction；比与比例·Unequal Sharing with Fractions | both |
+| cs-022 （3）结合具体情境理解整数除法与分数的关系（例1 | 小学·数与代数·第三学段 | 分数与除法的关系：a ÷ b（2.6｜乘除法、分数）；把位置、分数乘除法、圆、百分（2.6｜乘除法、分数） | 比与比例·One Quantity as a Fraction；分数 · 小数 · 百分数·Fraction Word Problems | both |
 | cs-023 （4）能进行简单的小数、分数四则运算和混合运算， | 小学·数与代数·第三学段 | 会算分数乘法的混合运算（5.6｜乘除法、分数、运算顺序）；会算分数加减混合运算（5.6｜分数、加减法、运算顺序） | 比与比例·One Quantity as a Fraction | both |
 | cs-024 （1）根据具体情境理解等式的基本性质（例17）。 | 小学·数与代数·第三学段 | 方程的意义、方程与等式的区别（1.6｜方程） | — | kb_only |
-| cs-025 （2）在解决实际问题的过程中，会选择合适的方法进 | 小学·数与代数·第三学段 | 会用「求一个数的几分之几是多（2.6｜应用意识）；会解决「喝果汁」这类分数实际（2.6｜应用意识） | 乘除·Understanding fractions；分数 · 小数 · 百分数·Fraction Word Problems | both |
+| cs-025 （2）在解决实际问题的过程中，会选择合适的方法进 | 小学·数与代数·第三学段 | 在多步实际问题里先判断同类量（2.6｜应用意识）；会用「求一个数的几分之几是多（2.6｜应用意识） | 分数 · 小数 · 百分数·Fraction Word Problems；数学思维·Advanced Multi-Step Problems | both |
 | cs-026 （3）在具体情境中，探索用字母表示事物的关系、性 | 小学·数与代数·第三学段 | 能从图形排列里找出规律（3.6｜字母表示数、规律）；会按规则省略乘号：数字写在字（2.6｜字母表示数） | 代数·Linear number sequences；代数·Algebraic Notation | both |
-| cs-027 （4）在实际情境中理解比和比例以及按比例分配的含 | 小学·数与代数·第三学段 | 会解比例：求比例中的未知项（1.6｜比与比例）；图形的放大与缩小：按 n:1（1.6｜比与比例） | 比与比例·Scale and similar shapes；数学思维·Real-World Mathematical Modelling | both |
+| cs-027 （4）在实际情境中理解比和比例以及按比例分配的含 | 小学·数与代数·第三学段 | 会解比例：求比例中的未知项（1.6｜比与比例）；图形的放大与缩小：按 n:1（1.6｜比与比例） | 比与比例·Scale and similar shapes；比与比例·Unequal Sharing with Fractions | both |
 | cs-028 （5）通过具体情境，认识成正比的量（如之=5）（ | 小学·数与代数·第三学段 | 会在直线上用点表示分数，看出（2.6｜数的认识）；分数单位：把单位「1」平均分（2.6｜数的认识） | 分数 · 小数 · 百分数·Fractions on a number line；分数 · 小数 · 百分数·Fractions as sums of unit fractions | both |
-| cs-029 （6）能运用常见的数量关系解决实际问题，能合理解 | 小学·数与代数·第三学段 | 会按规则省略乘号：数字写在字（2.6｜模型）；会用「求一个数的几分之几是多（2.6｜应用意识） | 代数·Algebraic Notation；乘除·Understanding fractions | both |
+| cs-029 （6）能运用常见的数量关系解决实际问题，能合理解 | 小学·数与代数·第三学段 | 会按规则省略乘号：数字写在字（2.6｜模型）；在多步实际问题里先判断同类量（2.6｜应用意识） | 代数·Algebraic Notation；分数 · 小数 · 百分数·Fraction Word Problems | both |
 | cs-030 （1）通过实物和模型辨认简单的立体图形和平面图形 | 小学·图形与几何·第一学段 | 把 100 以内数的认识和加（3.6｜图形认识、模型）；直观认识长方体、正方体、圆柱（3.6｜分类、图形认识、数据收集） | 几何·Building with 3-D Shapes；几何·3-D shapes | both |
 | cs-031 （2）结合生活实际，体会建立统一度量单位的重要性 | 小学·图形与几何·第一学段 | 体会长度单位要统一：两人都用（2.6｜长度单位）；认识身体尺（拃、庹、步、脚）（2.6｜估算、数的认识） | 测量·Estimating Lengths；测量·Comparing and ordering measurements | both |
 | cs-032 （3）在图形认识与测量的过程中，形成初步的空间观 | 小学·图形与几何·第一学段 | 把 100 以内数的认识和加（2.6｜图形认识、数的认识）；用同样的图形拼出新图形（2.6｜图形认识、数的认识） | 几何·Building & Drawing Shapes；几何·Composing Shapes | both |
-| cs-033 （1）结合实例认识线段、射线和直线；体会两点间所 | 小学·图形与几何·第二学段 | 理解平均数的意义（2.6｜数的认识）；会用四舍五入求小数的近似数（2.6｜数的认识） | 数据与统计·Calculating the Mean；数的表示与位值·Rounding to decimal places or significant figures | both |
+| cs-033 （1）结合实例认识线段、射线和直线；体会两点间所 | 小学·图形与几何·第二学段 | 理解平均数的意义（2.6｜数的认识）；会用四舍五入求小数的近似数（2.6｜数的认识） | 数据与统计·Calculating the Mean；分数 · 小数 · 百分数·Rounding tenths to whole numbers | both |
 | cs-034 （2）结合生活情境认识角，知道角的大小关系；会用 | 小学·图形与几何·第二学段 | 知道小数的性质（4.1｜大小比较、数的认识）；认识角（4.1｜大小比较、数的认识、角） | 几何·Understanding angles；数的表示与位值·Ordering and comparing signed integers, decimals and fractions | both |
 | cs-035 （3）认识长度单位干米，知道分米、毫米；认识面积 | 小学·图形与几何·第二学段 | 每相邻两个计数单位之间的进率（3.6｜单位换算、数的认识）；会进行小数与单位之间的换算（3.6｜单位换算、数的认识） | 数的表示与位值·Place Value × 10 Pattern；测量·Converting metric units with decimals | both |
-| cs-036 （4）认识三角形和四边形，会根据图形特征对三角形 | 小学·图形与几何·第二学段 | 会按角给三角形分类（4.1｜三角形、分类、数据收集）；知道三角形的内角和是 180（3.6｜三角形、四边形） | 几何·2-D shapes (age 8+)；几何·Classifying shapes by properties | both |
-| cs-037 （5）结合实例认识周长和面积；探索并掌握长方形、 | 小学·图形与几何·第二学段 | 周长是封闭图形一周的长度；可（3.1｜周长、四边形）；认识平行四边形和梯形的特征（3.1｜四边形、数的认识） | 测量·Perimeters of polygons；几何·Classifying shapes by properties | both |
-| cs-038 （6）能根据具体事物、照片或直观图辨认从不同角度 | 小学·图形与几何·第二学段 | 从前面、上面、左面观察同一组（1.6｜观察物体）；会用量角器量角的度数（1.6｜角） | 几何·Top, front and side views of objects；几何·Degrees and turns | both |
+| cs-036 （4）认识三角形和四边形，会根据图形特征对三角形 | 小学·图形与几何·第二学段 | 会按角给三角形分类（4.1｜三角形、分类、数据收集）；知道三角形的内角和是 180（3.6｜三角形、四边形） | 几何·Classifying shapes by properties；几何·2-D shapes (age 8+) | both |
+| cs-037 （5）结合实例认识周长和面积；探索并掌握长方形、 | 小学·图形与几何·第二学段 | 周长是封闭图形一周的长度；可（3.1｜周长、四边形）；认识平行四边形和梯形的特征（3.1｜四边形、数的认识） | 测量·Perimeters of polygons；几何·2-D shapes (age 8+) | both |
+| cs-038 （6）能根据具体事物、照片或直观图辨认从不同角度 | 小学·图形与几何·第二学段 | 从前面、上面、左面观察同一组（1.6｜观察物体）；会用量角器量角的度数（1.6｜角） | 几何·Top, front and side views of objects；几何·Types of angles (age 8+) | both |
 | cs-039 （7）在图形认识与测量的过程中，增强空间观念和量 | 小学·图形与几何·第二学段 | 理解平均数的意义（2.6｜数的认识）；认识轴对称图形的对称点和对称（2.6｜图形认识、数的认识） | 数据与统计·Calculating the Mean；几何·Lines of symmetry | both |
-| cs-040 （1）结合实例，感受平移、旋转、轴对称现象（例2 | 小学·图形与几何·第二学段 | 认识轴对称图形的对称点和对称（2.1｜平移旋转）；认识轴对称图形（2.1｜平移旋转） | 几何·Lines of symmetry；几何·Transformations on a grid | both |
+| cs-040 （1）结合实例，感受平移、旋转、轴对称现象（例2 | 小学·图形与几何·第二学段 | 认识轴对称图形的对称点和对称（2.1｜平移旋转）；认识轴对称图形（2.1｜平移旋转） | 几何·Lines of symmetry；几何·Translating and reflecting shapes | both |
 | cs-041 （2）在感受图形的位置与运动的过程中，形成空间观 | 小学·图形与几何·第二学段 | 从不同位置观察同一个物体（2.6｜图形认识、方向位置）；周长是封闭图形一周的长度；可（1.6｜图形认识） | 几何·Top, front and side views of objects；测量·Perimeters of polygons | both |
 | cs-042 （1）知道三角形任意两边之和大于第三边（例32） | 小学·图形与几何·第三学段 | 会用公式算平行四边形、三角形（2.1｜三角形） | 测量·Area of Triangles & Parallelograms；测量·Area by splitting shapes | both |
 | cs-043 （2）认识圆和扇形，会用圆规画圆；认识圆周率（例 | 小学·图形与几何·第三学段 | 会在直线上用点表示分数，看出（2.6｜数的认识）；分数单位：把单位「1」平均分（2.6｜数的认识） | 分数 · 小数 · 百分数·Fractions on a number line；分数 · 小数 · 百分数·Fractions as sums of unit fractions | both |
 | cs-044 （3）知道面积单位千米²、公顷；探索并掌握平行四 | 小学·图形与几何·第三学段 | 会用公式算平行四边形、三角形（4.6｜三角形、四边形、面积）；会用数方格的方法估计不规则图（3.6｜估算、图形认识、面积） | 测量·Area of Triangles & Parallelograms；测量·Area by splitting shapes | both |
 | cs-045 （4）通过实例了解体积（或容积）的意义，知道体积 | 小学·图形与几何·第三学段 | 会算长方体、正方体的体积（2.6｜体积、单位换算）；体积是物体所占空间的大小；常（1.6｜体积） | 测量·Volume of cuboids；测量·Counting Unit Cubes | both |
-| cs-046 （5）认识长方体、正方体和圆柱，了解这些图形的展 | 小学·图形与几何·第三学段 | 会算圆柱的表面积（4.6｜立体图形、表面积、面积）；认识圆柱、圆锥的特征（4.6｜展开图、数的认识、立体图形） | 几何·Surface area and volume of solids；几何·Constructing cylinders and cones from flat patterns | both |
+| cs-046 （5）认识长方体、正方体和圆柱，了解这些图形的展 | 小学·图形与几何·第三学段 | 会算圆柱的表面积（4.6｜立体图形、表面积、面积）；认识圆柱、圆锥的特征（4.6｜展开图、数的认识、立体图形） | 几何·Constructing cylinders and cones from flat patterns；几何·Surface area and volume of solids | both |
 | cs-047 （6）对于简单物体，能辨认不同方向（前面、侧面、 | 小学·图形与几何·第三学段 | 能根据从三个方向看到的图形（2.6｜图形认识、方向位置）；认识旋转（2.6｜图形认识、方向位置） | 几何·Building objects from views；比与比例·Scale and similar shapes | both |
 | cs-048 （7）在图形认识与测量的过程中，进一步形成量感、 | 小学·图形与几何·第三学段 | 会在直线上用点表示分数，看出（2.6｜数的认识）；分数单位：把单位「1」平均分（2.6｜数的认识） | 分数 · 小数 · 百分数·Fractions on a number line；分数 · 小数 · 百分数·Fractions as sums of unit fractions | both |
-| cs-049 （1）能根据参照点的方向和距离确定物体的位置；会 | 小学·图形与几何·第三学段 | 把位置、分数乘除法、圆、百分（1.6｜方向位置）；会用方向和距离确定位置（1.6｜方向位置） | 几何·Plotting points in the first quadrant；几何·First Quadrant Coordinates | both |
-| cs-050 （2）能用有序数对（限于自然数）表示点的位置，理 | 小学·图形与几何·第三学段 | 把位置、分数乘除法、圆、百分（1.6｜方向位置）；会用方向和距离确定位置（1.6｜方向位置） | 几何·Plotting points in the first quadrant；几何·First Quadrant Coordinates | both |
-| cs-051 （3）了解比例尺，能利用方格纸按比例将简单图形放 | 小学·图形与几何·第三学段 | 图形的放大与缩小：按 n:1（2.6｜图形认识、比与比例）；会解比例：求比例中的未知项（1.6｜比与比例） | 比与比例·Scale and similar shapes；数学思维·Real-World Mathematical Modelling | both |
+| cs-049 （1）能根据参照点的方向和距离确定物体的位置；会 | 小学·图形与几何·第三学段 | 把位置、分数乘除法、圆、百分（1.6｜方向位置）；会用方向和距离确定位置（1.6｜方向位置） | 几何·Coordinates (age 8+)；几何·First Quadrant Coordinates | both |
+| cs-050 （2）能用有序数对（限于自然数）表示点的位置，理 | 小学·图形与几何·第三学段 | 把位置、分数乘除法、圆、百分（1.6｜方向位置）；会用方向和距离确定位置（1.6｜方向位置） | 几何·Coordinates (age 8+)；几何·First Quadrant Coordinates | both |
+| cs-051 （3）了解比例尺，能利用方格纸按比例将简单图形放 | 小学·图形与几何·第三学段 | 图形的放大与缩小：按 n:1（2.6｜图形认识、比与比例）；会解比例：求比例中的未知项（1.6｜比与比例） | 比与比例·Scale and similar shapes；比与比例·Unequal Sharing with Fractions | both |
 | cs-052 （4）能在方格纸上进行简单图形的平移和旋转；认识 | 小学·图形与几何·第三学段 | 认识旋转（3.6｜图形认识、平移旋转、数的认识）；会在直线上用点表示分数，看出（2.6｜数的认识） | 分数 · 小数 · 百分数·Fractions on a number line；分数 · 小数 · 百分数·Fractions as sums of unit fractions | both |
 | cs-053 （5）能从平移、旋转和轴对称的角度欣赏生活中的图 | 小学·图形与几何·第三学段 | 认识旋转（2.6｜平移旋转、角）；能用平移、旋转分析一个图案是（1.6｜平移旋转） | 几何·Transformations on a grid | both |
 | cs-054 会对物体、图形或数据进行分类，初步了解分类与分类 | 小学·统计与概率·第一学段 | 直观认识长方体、正方体、圆柱（3.6｜分类、图形认识、数据收集）；分类可以先按一个标准分，再在（2.6｜分类、数据收集） | 几何·Building with 3-D Shapes；几何·3-D shapes | both |
-| cs-055 （1）经历简单的数据收集和整理、描述和分析的过程 | 小学·统计与概率·第二学段 | 统计的完整流程：先收集和整理（2.6｜数据收集）；会用举手、问卷收集数据，用「（2.6｜数据收集） | 数据与统计·Carrying out a statistical investigation；几何·2-D shapes (age 8+) | both |
+| cs-055 （1）经历简单的数据收集和整理、描述和分析的过程 | 小学·统计与概率·第二学段 | 统计的完整流程：先收集和整理（2.6｜数据收集）；会用举手、问卷收集数据，用「（2.6｜数据收集） | 数据与统计·Carrying out a statistical investigation；几何·Classifying shapes by properties | both |
 | cs-056 2）通过对数据的简单分析，感受数据蕴含着信息，体 | 小学·统计与概率·第二学段 | — | — | kb_unmatched |
 | cs-057 （3）认识条形统计图，会用条形统计图合理表示和分 | 小学·统计与概率·第二学段 | 理解平均数的意义（4.1｜数的认识、统计图）；认识复式条形统计图（3.1｜数的认识、统计图） | 数据与统计·Calculating the Mean；数据与统计·Multiple-bar graphs | both |
 | cs-058 （4）能读懂报纸、电视、互联网等媒体中的简单统计 | 小学·统计与概率·第二学段 | 认识复式条形统计图（2.1｜统计图）；会用平均数比较两组数据的水平（2.1｜统计图） | 数据与统计·Multiple-bar graphs；数据与统计·Calculating the Mean | both |
 | cs-059 （5）探索平均数的意义，能解决有关的简单实际问题 | 小学·统计与概率·第二学段 | 认识复式条形统计图（4.1｜数的认识、统计量）；理解平均数的意义（4.1｜数的认识、统计量） | 数据与统计·Multiple-bar graphs；数据与统计·Calculating the Mean | both |
 | cs-060 （6）能在简单的实际情境中，合理应用统计图表和平 | 小学·统计与概率·第二学段 | 认识复式条形统计图（3.6｜统计图、统计量）；会用平均数比较两组数据的水平（3.6｜统计图、统计量） | 数据与统计·Multiple-bar graphs；数据与统计·Calculating the Mean | both |
-| cs-061 41），形成初步的数据意识和应用意识。 | 小学·统计与概率·第二学段 | 会用除法估算解决问题（2.6｜应用意识）；用两步计算解决实际问题（2.6｜应用意识） | 乘除·Estimation to check answers to calculations；乘除·Multi-step four-operation word problems (with remainders) | both |
-| cs-062 （1）根据实际问题需要，经历数据收集、整理和分析 | 小学·统计与概率·第三学段 | 会用「求一个数的几分之几是多（2.6｜应用意识）；会解决「喝果汁」这类分数实际（2.6｜应用意识） | 乘除·Understanding fractions；分数 · 小数 · 百分数·Fraction Word Problems | both |
+| cs-061 41），形成初步的数据意识和应用意识。 | 小学·统计与概率·第二学段 | 会用除法估算解决问题（2.6｜应用意识）；用两步计算解决实际问题（2.6｜应用意识） | 乘除·Estimation to check answers to calculations；加减·Adding and subtracting (age 9+) | both |
+| cs-062 （1）根据实际问题需要，经历数据收集、整理和分析 | 小学·统计与概率·第三学段 | 在多步实际问题里先判断同类量（2.6｜应用意识）；会用「求一个数的几分之几是多（2.6｜应用意识） | 分数 · 小数 · 百分数·Fraction Word Problems；数学思维·Advanced Multi-Step Problems | both |
 | cs-063 （2）认识折线统计图、扇形统计图：会用条形统计图 | 小学·统计与概率·第三学段 | 认识复式折线统计图（3.1｜数的认识、统计图）；会在直线上用点表示分数，看出（2.6｜数的认识） | 数据与统计·Line graphs；分数 · 小数 · 百分数·Fractions on a number line | both |
 | cs-064 （3）能从各种媒体中获得所需要的数据，读懂其中的 | 小学·统计与概率·第三学段 | 认识复式折线统计图（2.1｜统计图）；会看单式折线统计图（2.1｜统计图） | 数据与统计·Line graphs；数据与统计·Bar graphs | both |
-| cs-065 （4）结合具体情境，探索百分数的意义，能解决与百 | 小学·统计与概率·第三学段 | 理解百分数的意义（5.1｜分数、数的认识、百分数）；会在直线上用点表示分数，看出（3.6｜分数、数的认识） | 分数 · 小数 · 百分数·Understanding Percentages；分数 · 小数 · 百分数·Percentage and decimal equivalents | both |
-| cs-066 （5）在简单的实际情境中，应用统计图表或百分数， | 小学·统计与概率·第三学段 | 会用「求一个数的几分之几是多（3.6｜分数、应用意识）；会解决「喝果汁」这类分数实际（3.6｜分数、应用意识） | 乘除·Understanding fractions；分数 · 小数 · 百分数·Fraction Word Problems | both |
+| cs-065 （4）结合具体情境，探索百分数的意义，能解决与百 | 小学·统计与概率·第三学段 | 理解百分数的意义（5.1｜分数、数的认识、百分数）；会在直线上用点表示分数，看出（3.6｜分数、数的认识） | 分数 · 小数 · 百分数·Percentage and decimal equivalents；比与比例·Percentages as Fractions | both |
+| cs-066 （5）在简单的实际情境中，应用统计图表或百分数， | 小学·统计与概率·第三学段 | 会用「求一个数的几分之几是多（3.6｜分数、应用意识）；会解决「喝果汁」这类分数实际（3.6｜分数、应用意识） | 分数 · 小数 · 百分数·Fraction Word Problems；数学思维·Advanced Multi-Step Problems | both |
 | cs-067 （1）通过实例感受简单的随机现象及其结果发生的可 | 小学·统计与概率·第三学段 | 按数与代数、图形与几何、统计（2.1｜可能性）；把小数乘除法、图形运动、用字（2.1｜可能性） | 概率·Ordering Likelihoods；概率·Likelihood Language | both |
 | cs-068 （2）在实际情境中，对一些简单随机现象发生可能性 | 小学·统计与概率·第三学段 | 会用数量的多少判断可能性的大（3.6｜可能性、大小比较）；体积是物体所占空间的大小；常（2.1｜大小比较） | 概率·Ordering Likelihoods；测量·Volume as additive | both |
 | cs-069 ①理解负数的意义（例64）；理解有理数的意义，能 | 初中·数与代数·第四学段 | — | — | out_of_scope |
@@ -283,13 +283,13 @@
 | ca-004 我的教室：用上下左右前后描述相对位置，认识东南西 | 小学·综合与实践·第一学段 | 10 个一是 1 个十，10（1.6｜数的认识）；认识钟面：12 个大格、每格（1.6｜数的认识） | 数的表示与位值·A Hundred Is Ten Tens；测量·Telling Time: Hours and Half Hours | both |
 | ca-005 身体上的尺子：发现身体上的「长度」并当单位去量物 | 小学·综合与实践·第一学段 | — | — | kb_unmatched |
 | ca-006 数学连环画：用数学知识记录生活经历，或读他人的连 | 小学·综合与实践·第一学段 | 把 100 以内数的认识和加（2.6｜模型）；分类可以先按一个标准分，再在（1.6｜数据收集） | 数据与统计·Sorting data by two attributes；数据与统计·Sorting Data into Categories | both |
-| ca-007 年、月、日的秘密：24 时记时法、年月日关系，了 | 小学·综合与实践·第二学段 | 会把普通计时法和 24 时计（2.6｜时间）；知道 1 日 = 24 时（（2.6｜时间） | 测量·Calculating elapsed duration；测量·a.m. and p.m. times | both |
+| ca-007 年、月、日的秘密：24 时记时法、年月日关系，了 | 小学·综合与实践·第二学段 | 会把普通计时法和 24 时计（2.6｜时间）；知道 1 日 = 24 时（（2.6｜时间） | 测量·12-hour and 24-hour time；测量·Calculating elapsed duration | both |
 | ca-008 曹冲称象的故事：借故事认识克、千克、吨及关系，感 | 小学·综合与实践·第二学段 | 认识质量单位吨，知道 1 吨（2.6｜数的认识、质量单位）；认识质量单位克和千克，知道 （2.6｜数的认识、质量单位） | 测量·Measuring mass and weight (age 4+)；测量·Measuring mass and weight | both |
-| ca-009 寻找“宝藏”：在东南西北基础上认识四个斜方向，了 | 小学·综合与实践·第二学段 | 理解平均数的意义（2.6｜数的认识）；会用四舍五入求小数的近似数（2.6｜数的认识） | 数据与统计·Calculating the Mean；数的表示与位值·Rounding to decimal places or significant figures | both |
+| ca-009 寻找“宝藏”：在东南西北基础上认识四个斜方向，了 | 小学·综合与实践·第二学段 | 理解平均数的意义（2.6｜数的认识）；会用四舍五入求小数的近似数（2.6｜数的认识） | 数据与统计·Calculating the Mean；分数 · 小数 · 百分数·Rounding tenths to whole numbers | both |
 | ca-010 度量衡的故事：秦统一度量衡，理解最早的度量都借助 | 小学·综合与实践·第二学段 | 每相邻两个计数单位之间的进率（2.6｜单位换算）；会进行小数与单位之间的换算（2.1｜单位换算） | 数的表示与位值·Place Value × 10 Pattern；测量·Converting metric units with decimals | both |
 | ca-011 如何表达具有相反意义的量：在熟悉情境中了解相反意 | 小学·综合与实践·第三学段 | 会在数轴上表示正数、0 和负（1.6｜负数）；认识负数（1.6｜负数） | 数的表示与位值·Measuring temperature；数的表示与位值·Ordering and comparing signed integers, decimals and fractions | both |
-| ca-012 校园平面图：综合运用比例尺、方向、位置、测量绘制 | 小学·综合与实践·第三学段 | 会解比例：求比例中的未知项（1.6｜比与比例）；图形的放大与缩小：按 n:1（1.6｜比与比例） | 比与比例·Scale and similar shapes；数学思维·Real-World Mathematical Modelling | both |
-| ca-013 体育中的数学：从赛事规则与运动员技术数据里提出并 | 小学·综合与实践·第三学段 | 会用「求一个数的几分之几是多（2.6｜应用意识）；会解决「喝果汁」这类分数实际（2.6｜应用意识） | 乘除·Understanding fractions；分数 · 小数 · 百分数·Fraction Word Problems | both |
+| ca-012 校园平面图：综合运用比例尺、方向、位置、测量绘制 | 小学·综合与实践·第三学段 | 会解比例：求比例中的未知项（1.6｜比与比例）；图形的放大与缩小：按 n:1（1.6｜比与比例） | 比与比例·Scale and similar shapes；比与比例·Unequal Sharing with Fractions | both |
+| ca-013 体育中的数学：从赛事规则与运动员技术数据里提出并 | 小学·综合与实践·第三学段 | 在多步实际问题里先判断同类量（2.6｜应用意识）；会用「求一个数的几分之几是多（2.6｜应用意识） | 分数 · 小数 · 百分数·Fraction Word Problems；数学思维·Advanced Multi-Step Problems | both |
 | ca-014 营养午餐：调查营养需求与一周午餐构成，提出改进建 | 小学·综合与实践·第三学段 | 在「生活与百分数」里调查、计（1.6｜数据收集） | — | kb_only |
 | ca-015 水是生命之源：调查用水习惯与淡水资源信息，制订节 | 小学·综合与实践·第三学段 | 在「生活与百分数」里调查、计（1.6｜数据收集） | — | kb_only |
 
