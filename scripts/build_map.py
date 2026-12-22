@@ -69,7 +69,14 @@ if _extra:
 # 列序＝Marble 12 域的表序，和 map3d-pair 人教盘上 12 条缕的先后逐条相同
 # （几何 / 数的表示 / 加减 / 乘除 / 分数 / 比与比例 / 测量 / 代数 / 数据与统计 / 概率 / 数学思维）。
 # 「综合与实践」不是 Marble 的域，它那批单元本来就走 offchain，不占列。
-dom_order = [d for d in MATH_DOM_ORDER if by_dom.get(d)]
+def _first_of(dom):
+    """这个域在本项目取数范围内最早出现在哪一册的哪个单元 → 列序就按它排。
+    和 chnmap 一个规矩：一列 = 一个域，列的先后传达「教材先教什么」，
+    不能借用 Marble 分类表的行序（表里几何排第一，但一上第 2 单元先认的是数）。"""
+    return min((layer_of[(c["grade"], c["semester"])], c.get("unit_index") or 0) for c in by_dom[dom])
+
+
+dom_order = sorted([d for d in MATH_DOM_ORDER if by_dom.get(d)], key=_first_of)
 _unknown = sorted(set(by_dom) - set(MATH_DOM_ORDER))
 if _unknown:
     raise SystemExit("有域没进 MATH_DOM_ORDER：%s" % _unknown)
@@ -100,14 +107,19 @@ for di, dom in enumerate(dom_order):
         "sep": di > 0, "band": di % 2 == 0,
         "labelY": (H - PAD_BOTTOM + 20) if di % 2 == 0 else (H - PAD_BOTTOM + 54),
     })
-    # 同层内先按教材主题排（列内从左到右成段），再按单元序、再按 id
+    # 同层内按教材单元序排（单元序优先，主题只作同单元内的次序），
+    # 之前是先主题后单元，四上几何会把第 6 单元的「平行与垂直」排到第 3 单元的「线与角」前面
     for li in range(len(LAYERS)):
         group = [c for c in items if layer_of[(c["grade"], c["semester"])] == li]
-        group.sort(key=lambda c: (_ti[c["_theme"]], c["unit_index"] or 0, c["id"]))
+        group.sort(key=lambda c: (c.get("unit_index") or 0, _ti[c["_theme"]], c["id"]))
+        # 一册放得下一行就居中一行，放不下才折两行：先出现的单元在下行、后出现的在上行，
+        # 层内只剩「左→右」一个方向，和册次「下→上」同向。
+        one_row = len(group) <= cols_needed
         for k, c in enumerate(group):
-            col, row = k // 2, k % 2
+            col, row = (k, 0) if one_row else (k % cols_needed, k // cols_needed)
             px = x + BAND_PAD + (col + 0.5) * COL
-            py = H - PAD_BOTTOM - li * LAYER_GAP + (ROW_OFF if row else -ROW_OFF)
+            off = 0 if one_row else (ROW_OFF if row == 0 else -ROW_OFF)
+            py = H - PAD_BOTTOM - li * LAYER_GAP + off
             cl = len(c["clauses"]) or 1
             points.append({
                 "x": round(px, 1), "y": py, "r": round(min(3.6 + 0.85 * (cl - 1), 6.4), 1),
@@ -149,7 +161,10 @@ html = (html.replace("{{N_DOM}}", str(len(themes)))
             .replace("{{N_OFF}}", str(len(offchain)))
             .replace("{{N_MAIN}}", str(len(points)))
             .replace("{{N_GOAL}}", str(len(points) + len(offchain)))
-            .replace("{{N_THEME}}", str(len(THEME_ORDER))))
+            .replace("{{N_THEME}}", str(len(THEME_ORDER)))
+            .replace("{{DOM_AXIS}}", " → ".join(
+                "%s %s" % (DOM_CN_MATH.get(d, d), LAYER_LABEL[_first_of(d)[0]]) for d in dom_order)))
+
 
 # 「只看图会问的几件事」：只给写了 THEME_NOTE 的主题出条，按 THEME_ORDER 顺序。
 # D-242：这些注释是逐「教材主题」写的，图上现在没有主题列了，所以每条标题后面挂一个域签
@@ -215,8 +230,8 @@ reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for 
      "它们不像「贯穿九年的能力」，更像「安排在某一个学期的一件事」——是教材就这么排的，不是漏抽。"
      "反过来，数的认识、平面图形、式与方程从一年级一直长到九年级，那几条线密到发黑也不是凑出来的。"
      % (len(themes), len(THEME_ORDER), len(_once), "、".join(_once))),
-    ("三列占六成",
-     "%d 条目标里，前三列（%s）就占了 %d 条，占 %d%%；剩下 %d 列分 %d 条。"
+    ("最密的三域占六成",
+     "%d 条目标里，最密的三个域（%s）就占了 %d 条，占 %d%%；剩下 %d 列分 %d 条。"
      "所以这图不是均匀的网格——几何、代数又宽又密，概率、比与比例只占窄窄一段。"
      "宽窄不是随手定的：一列的宽窄等于它单册最多几个点，而几何一列里挤着平面图形、立体图形、"
      "线与角、观察物体、图形的运动、位置与方向、圆七个教材主题，所以它比「概率」宽出好几倍。"
