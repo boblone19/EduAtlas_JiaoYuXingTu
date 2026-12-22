@@ -92,10 +92,71 @@ CHN_DOM_CN = {
 DOM_CN.update(CHN_DOM_CN)          # 与数学 12 域不重名，直接并进同一张中文名表
 
 
+# ============ 英语（D-238）：格 = (册 × 域)，域直接用 Marble English 那 9 个 ============
+# 改之前英语一个单元一个星团，整条扇区是"一整条带子"——用户看到的"只有一条"就是这个。
+# 域不另立一套，就用 marble.html 里对语文那 9 个（也就是 Marble English 的 domain），
+# 于是"语文的一缕"和"英语的一缕"是同一个域，两科能在同一张盘上对着读。
+# 代价先说清：人教英语是外语课，Marble 的 English 是母语课。它的拼读 / 书写 / 拼写三维
+# 在外语课里本来就薄（拼读只有三年级那 7 条"Read letters"，书写与拼写几乎没有），
+# 分出来会是几条很短的缕，甚至 0——那是课程性质，不是没抽到。
+EN_DOM_CN = {
+    "Speaking & Listening": "口语交际",
+    "Grammar & Punctuation": "语法·标点",
+    "English Thinking": "思维·育人探究",
+    "Writing Composition": "写作",
+    "Reading Comprehension": "阅读理解",
+    "Vocabulary": "词汇",
+    "Phonics & Word Reading": "字母与拼读",
+    "Spelling & Word Study": "拼写",
+    "Handwriting & Transcription": "书写",
+}
+# 语法术语表：一条目标里出现这些词，就是教材写在"语法栏"的那一条（每单元通常只有 1 条）。
+# 不用 \buse\b 判——"use computers properly / use English expressions"是交际，不是语法。
+_EN_GRAM = ("tense", "voice", "clause", "pronoun", "preposition", "conjunction",
+            "superlative", "comparative", "infinitive", "imperative", "adverb",
+            "quantifier", "structure", "possessive", "countable", "uncountable",
+            "exclamatory", "adjective", "be going to", "frequency words",
+            "identify ownership", "express dates", "express duration")
+
+
+def cls_en(c):
+    """一条英语单元目标 → Marble English 的一个域。顺序即优先级，按教材动词判。"""
+    t = (c.get("name") or "").strip().lower()
+    if t.startswith("read letters") or "letters and sounds" in t or "phonic" in t:
+        return "Phonics & Word Reading"
+    if "spell" in t:
+        return "Spelling & Word Study"
+    if t.startswith("write letters") or "handwriting" in t or t.startswith("copy "):
+        return "Handwriting & Transcription"
+    if re.search(r"\bwrite\b|\bwriting\b|book report|diary|resolution|personal profile", t):
+        return "Writing Composition"
+    if any(k in t for k in _EN_GRAM):
+        return "Grammar & Punctuation"
+    if re.search(r"\bread\b|\breading\b|literature|passage|comprehension|\bbooks\b", t):
+        return "Reading Comprehension"
+    # 小学英语大量目标是"认词、说得出这一串词"（Name school things / Count from 1 to 10），
+    # 教材把它们写在词汇栏，不是交际栏。带 explain 的是"说观点"，留在口语里。
+    if re.match(r"^(name|count|add)\b", t) and "explain" not in t:
+        return "Vocabulary"
+    if any(k in t for k in ("explore", "discover", "understand", "reflect", "find out",
+                            "learn about", "learn how", "make predictions")):
+        return "English Thinking"
+    return "Speaking & Listening"
+
+
+def dom_label(dom, nb):
+    """同一个域在语文和英语里的中文名不同（它的"思维"在语文是综合性学习、在英语是育人探究）。"""
+    if nb == "en":
+        return EN_DOM_CN.get(dom, dom)
+    return DOM_CN.get(dom, dom)
+
+
 def dom_of(u):
-    """一个单元（星团）属于哪个域：数学查教材主题表，语文自带 dm。"""
+    """一个单元（星团）属于哪个域：数学查教材主题表，语文/英语自带 dm。"""
     if u.get("s") == "chn":
         return u.get("dm") or "Reading Comprehension"
+    if u.get("s") == "en":
+        return u.get("dm") or "Speaking & Listening"
     return DOM_OF_UNIT.get(u.get("uid"), DOM_FALLBACK)
 
 
@@ -136,6 +197,40 @@ def build_chn_grid(shift=0):
     return cells, pts
 
 
+def build_en_grid(shift=0):
+    """把英语 308 条单元目标摊成 (册, 域) 的格子，返回 (units, pts)。
+    点是原来的 function 目标（id 不变），只是把"属于哪个单元"换成"属于哪个域"，
+    所以引力边（按 id 重映射）一条都不用动。"""
+    cs = json.load(open(os.path.join(ROOT, "data", "derived", "concepts.json"),
+                        encoding="utf-8"))["concepts"]
+    try:
+        gloss = json.load(open(os.path.join(ROOT, "data", "derived", "en_gloss.json"),
+                               encoding="utf-8"))["pts"]
+    except Exception:
+        gloss = {}
+    cell_i, cells, pts = {}, [], []
+    for c in cs:
+        if c.get("subject") != "en" or not c.get("grade") or c.get("semester") not in ("a", "b"):
+            continue
+        li = build_galaxy.LIDX[(c["grade"], c["semester"])] + shift
+        dom = cls_en(c)
+        k = (li, dom)
+        if k not in cell_i:
+            cell_i[k] = len(cells)
+            cells.append({"s": "en", "li": li, "nb": "en", "br": 0,
+                          "name": "%s · %s" % (build_galaxy.LABEL[li - shift], EN_DOM_CN.get(dom, dom)),
+                          "uid": "", "zh": "", "bid": c["book_id"], "n": 0, "ex": 0, "pr": 0,
+                          "dm": dom})
+        ci = cell_i[k]
+        cells[ci]["n"] += 1
+        nm = c.get("name") or ""
+        pts.append({"u": ci, "s": "en", "nb": "en", "br": 0, "k": 0,
+                    "n": nm, "p": c.get("printed_page"), "i": c["id"],
+                    "zh": gloss.get(c["id"], ""),
+                    "cl": [x for x in (c.get("clauses") or []) if x and x != nm][:4]})
+    return cells, pts
+
+
 def build_cn():
     d = build_galaxy.build_payload()
     # D-198：学前（3–5 岁）不再留空。把《3—6岁儿童学习与发展指南》抽出的 12 条概念，
@@ -161,19 +256,23 @@ def build_cn():
 
     # D-236：语文从「(册, 单元)」换成「(册, 域)」。替换前先把学前引力边翻成 id 对——
     # 那些边是按 d["pts"] 的下标写的，语文点一换，下标就全错位了。
+    # D-238：英语同样换成「(册, 域)」，一起替换；英语的种子边也是按下标写的，同样靠 id 对翻。
     _uchn, _pchn = build_chn_grid(SH)
+    _uen, _pen = build_en_grid(SH)
     _pre_ids = [[d["pts"][e[0]].get("i"), d["pts"][e[1]].get("i"), e[2]] for e in d["pre"]]
     _U, _old2new = [], {}
     for i, u in enumerate(d["units"]):
-        if u["nb"] == "chn":
+        if u["nb"] in ("chn", "en"):
             continue
         _old2new[i] = len(_U)
         _U.append(u)
     _base = len(_U)
     _U.extend(_uchn)
+    _base_en = len(_U)
+    _U.extend(_uen)
     _P = []
     for p in d["pts"]:
-        if p["nb"] == "chn":
+        if p["nb"] in ("chn", "en"):
             continue
         q = dict(p)
         q["u"] = _old2new[p["u"]]
@@ -182,9 +281,14 @@ def build_cn():
         q = dict(p)
         q["u"] = _base + q["u"]
         _P.append(q)
+    for p in _pen:
+        q = dict(p)
+        q["u"] = _base_en + q["u"]
+        _P.append(q)
     d["units"], d["pts"] = _U, _P
     d["stats"] = dict(d["stats"])
     d["stats"]["chn"] = len(_pchn)
+    d["stats"]["en"] = len(_pen)
     d["stats"]["pts"] = len(_P)
     d["stats"]["units"] = len(_U)
 
@@ -218,7 +322,7 @@ def build_cn():
         # 域取 marble_map.json 的映射（教材 23 个主题 → Marble 11 个 domain），
         # 这样两盘的"一缕"指同一件事，不是各切各的。
         dgroups = None
-        if U[lst[0]]["s"] in ("math", "chn"):
+        if U[lst[0]]["s"] in ("math", "chn", "en"):
             buckets = collections.OrderedDict()
             for i in lst:
                 buckets.setdefault(dom_of(U[i]), []).append(i)
@@ -262,14 +366,14 @@ def build_cn():
                     "fr": min(max(max(w * r, 8) * 0.62, 16), 29.8) * 2.35,
                     "nm": u.get("zh") or u["name"], "nmEn": u["name"] if u.get("zh") else "",
                     "bk": d["books"][u["li"]]["label"], "n": u["n"], "pt": [],
-                    "dm": DOM_CN.get(dom, "") if dom else "",
+                    "dm": dom_label(dom, key) if dom else "",
                 })
                 cur += w
             # 臂雾带：只记几何，画不画是前端的事。角度比星缕本身宽 22%（雾要往外洇），
             # 半径只覆盖这一缕真的有的册次——不按整盘铺满，否则 11 条雾会糊成一整片
             if dom:
                 pad = dw * 0.22
-                bands.append({"w": k, "dm": DOM_CN.get(dom, dom),
+                bands.append({"w": k, "dm": dom_label(dom, key),
                               "a0": round(d0 + (dw - band) / 2 - pad, 4),
                               "a1": round(d0 + (dw + band) / 2 + pad, 4),
                               "l0": li0, "l1": li1})
@@ -551,9 +655,12 @@ def main():
     # D-190：数学分小学/初中报数，借湘教的单列——这样"人教版自己编了多少"和"中国侧有没有这块"
     # 是两个数，不混成一个
     _cnconc = json.load(io.open(CONC, encoding="utf-8"))["concepts"] if os.path.exists(CONC) else []
-    cn_sub = "幼儿园 %d 条《指南》%d 环（小/中/大） · 小学数学 %d + 初中数学 %d（借湘教 %d）· 语文 %d（9 域）· 英语 %d · %d 册" % (
+    # 英语的"域数"按真的出了几缕数，不按 EN_DOM_CN 有几项数（有几项根本是 0 条）
+    _en_doms = len({c.get("dm") for c in ccn
+                    if (c.get("bid") or "").startswith("en-") and c.get("dm")})
+    cn_sub = "幼儿园 %d 条《指南》%d 环（小/中/大） · 小学数学 %d + 初中数学 %d（借湘教 %d）· 语文 %d（9 域）· 英语 %d（%d 域）· %d 册" % (
         len(_cnconc), dcn.get("preBooks", 0),
-        st["mathPri"], st["mathJhs"], st["borrowed"], st["chn"], st["en"],
+        st["mathPri"], st["mathJhs"], st["borrowed"], st["chn"], st["en"], _en_doms,
         len(dcn["books"]) - dcn.get("preBooks", 0))
     mb_sub = (" + ".join("%s %d" % (s["cn"], s["n"]) for s in dmb["subj"])
               + " · 外部对照")
