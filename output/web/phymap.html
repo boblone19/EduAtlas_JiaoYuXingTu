@@ -132,6 +132,25 @@ button { font-family: inherit; }
   table.mx tfoot th.row{text-align:right;padding-right:10px}
   table.mx tfoot td{text-align:right;font-weight:650;color:var(--brand,#1e63b0);background:#fffdf8;
                     font-size:12.5px}
+  /* 课标轴那张表：列少、每列要装下 4–8 章，所以列宽单独放大（D-233） */
+  table.mx.gb{width:1164px}
+  table.mx.gb th.corner,table.mx.gb th.row{width:132px}
+  table.mx.gb thead th,table.mx.gb td{width:344px}
+  h2.sec{margin:42px 0 8px;font-size:21px;letter-spacing:-.01em}
+  .cap{margin:0 0 16px;max-width:66ch;font-size:13.5px;line-height:1.75;color:#57534c}
+  .cap b{color:#3f3b35;font-weight:600}
+  table.cx{border-collapse:separate;border-spacing:6px;max-width:1100px}
+  table.cx th,table.cx td{text-align:left;vertical-align:top;font-size:12.5px}
+  table.cx thead th{padding:6px 9px;background:#fffdf8;border:1px solid var(--line,#ecdfca);
+                    border-radius:8px;color:#3f3b35;font-weight:600;width:auto}
+  table.cx th.corner{width:auto;background:transparent;border:none;color:#8a8275;font-size:11.5px}
+  table.cx th.row{width:196px;padding:9px;background:#fffdf8;border:1px solid var(--line,#ecdfca);
+                  border-radius:8px;color:#2e2a26;font-weight:600}
+  table.cx th.row span{display:block;margin-top:3px;font-weight:400;font-size:11px;color:#8a8275}
+  table.cx td{padding:9px;background:#fffdf8;border:1px solid var(--line,#ecdfca);border-radius:8px}
+  .chip{display:inline-block;margin:2px 6px 2px 0;padding:3px 9px;border-radius:999px;
+        background:#f2f6fc;border:1px solid #dbe6f3;color:#2e2a26;font-size:12px;white-space:nowrap}
+  .chip b{margin-left:6px;color:var(--brand,#1e63b0);font-variant-numeric:tabular-nums}
   .notes{margin:26px 0 0;padding:16px 18px 10px;border:1px solid var(--line,#ecdfca);
          border-radius:10px;background:#fffdf8}
   .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted,#8a8275)}
@@ -157,22 +176,42 @@ button { font-family: inherit; }
     就是「同一主题在不同章反复开」；一个格子空着，是「这一册不讲这条线」。
   </p>
   <p class="scope">
-    口径三条：<b>①</b> 主题轴是我们自己切的 10 条（不是课标的一级主题，课标只有「物质／运动与相互作用／能量」三个大字），
-    切法写在 <code>scripts/build_phymap.py</code> 的 <code>THEME</code>，<b>每章必须穿且只穿一条</b>，
-    漏一条脚本直接停；<b>②</b> 格里的数字是这一章的<b>单元目标条数</b>，不是课时、不是知识点；
-    <b>③</b> 章节顺序与页码一律取自 <code>data/derived/phy/&lt;册&gt;/knowledge_index.json</code>，
-    本页不另存一份。
+    口径四条：<b>①</b> 本页有两套主题轴——自定义 10 条（第一张表）与课标（2022 版）的一级主题（第二张表），
+    切法分别写在 <code>scripts/build_phymap.py</code> 的 <code>THEME</code> 与 <code>GB_UNIT</code>，
+    <b>每章在两套轴里都必须穿且只穿一条</b>，漏一条脚本直接停；<b>②</b> 每章挂哪个课标主题、依据课标哪一条，
+    写在 <code>GB_UNIT</code> 的行尾注释里，可对着课标原文逐条核；<b>③</b> 格里的数字是这一章的<b>单元目标条数</b>，
+    不是课时、不是知识点；<b>④</b> 章节顺序与页码一律取自
+    <code>data/derived/phy/&lt;册&gt;/knowledge_index.json</code>，本页不另存一份。
   </p>
   <ul class="stats">
     <li><b>3</b> 册</li>
     <li><b>22</b> 章</li>
     <li><b>119</b> 条单元目标</li>
     <li><b>10</b> 条主题线</li>
+    <li><b>3</b> 个课标内容主题</li>
     <li>最粗一线 <b>电学 26</b> 条</li>
   </ul>
   <div class="mxwrap">
-<table class="mx"><thead><tr><th class="corner">主题 →<br>册 ↓</th><th style="width:10.00%">运动与测量<span>长度、时间、误差、机械运动、速度</span></th><th style="width:10.00%">声与光<span>声现象、光现象、透镜</span></th><th style="width:10.00%">热与物态<span>物态变化、内能与内能的利用</span></th><th style="width:10.00%">质量与密度<span>天平、密度测量与应用</span></th><th style="width:10.00%">力与运动<span>力、弹力、重力、摩擦、牛顿第一定律</span></th><th style="width:10.00%">压强与浮力<span>固体压强、液体压强、大气压、浮力</span></th><th style="width:10.00%">功与机械能<span>功、功率、动能势能、杠杆与滑轮</span></th><th style="width:10.00%">电学<span>电路、电压电阻、欧姆定律、电功率、家庭电路</span></th><th style="width:10.00%">电与磁<span>磁场、电生磁、磁生电、电动机与发电机</span></th><th style="width:10.00%">信息与能源<span>电磁波、能源与可持续发展</span></th></tr></thead><tbody><tr><th class="row">八年级上册<span>6 章 · 42 条目标</span></th><td class="has"><span class="ch"><b>第1章</b> 机械运动<i>7</i></span></td><td class="has hot"><span class="ch"><b>第2章</b> 声现象<i>7</i></span><span class="ch"><b>第4章</b> 光现象<i>8</i></span><span class="ch"><b>第5章</b> 透镜及其应用<i>6</i></span></td><td class="has"><span class="ch"><b>第3章</b> 物态变化<i>8</i></span></td><td class="has"><span class="ch"><b>第6章</b> 质量与密度<i>6</i></span></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr><tr><th class="row">八年级下册<span>6 章 · 31 条目标</span></th><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has hot"><span class="ch"><b>第7章</b> 力<i>5</i></span><span class="ch"><b>第8章</b> 运动和力<i>5</i></span></td><td class="has hot"><span class="ch"><b>第9章</b> 压强<i>7</i></span><span class="ch"><b>第10章</b> 浮力<i>5</i></span></td><td class="has hot"><span class="ch"><b>第11章</b> 功和机械能<i>4</i></span><span class="ch"><b>第12章</b> 简单机械<i>5</i></span></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr><tr><th class="row">九年级全一册<span>10 章 · 46 条目标</span></th><td class="empty"></td><td class="empty"></td><td class="has hot"><span class="ch"><b>第13章</b> 内能<i>4</i></span><span class="ch"><b>第14章</b> 内能的利用<i>4</i></span></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has hot"><span class="ch"><b>第15章</b> 电流和电路<i>7</i></span><span class="ch"><b>第16章</b> 电压电阻<i>6</i></span><span class="ch"><b>第17章</b> 欧姆定律<i>4</i></span><span class="ch"><b>第18章</b> 电功率<i>5</i></span><span class="ch"><b>第19章</b> 生活用电<i>4</i></span></td><td class="has"><span class="ch"><b>第20章</b> 电与磁<i>6</i></span></td><td class="has hot"><span class="ch"><b>第21章</b> 电磁波及其应用<i>3</i></span><span class="ch"><b>第22章</b> 能源与可持续发展<i>3</i></span></td></tr></tbody><tfoot><tr><th class="row">合计</th><td>7</td><td>21</td><td>16</td><td>6</td><td>10</td><td>12</td><td>9</td><td>26</td><td>6</td><td>6</td></tr></tfoot></table>
+<table class="mx"><thead><tr><th class="corner">主题 →<br>册 ↓</th><th>运动与测量<span>长度、时间、误差、机械运动、速度</span></th><th>声与光<span>声现象、光现象、透镜</span></th><th>热与物态<span>物态变化、内能与内能的利用</span></th><th>质量与密度<span>天平、密度测量与应用</span></th><th>力与运动<span>力、弹力、重力、摩擦、牛顿第一定律</span></th><th>压强与浮力<span>固体压强、液体压强、大气压、浮力</span></th><th>功与机械能<span>功、功率、动能势能、杠杆与滑轮</span></th><th>电学<span>电路、电压电阻、欧姆定律、电功率、家庭电路</span></th><th>电与磁<span>磁场、电生磁、磁生电、电动机与发电机</span></th><th>信息与能源<span>电磁波、能源与可持续发展</span></th></tr></thead><tbody><tr><th class="row">八年级上册<span>6 章 · 42 条目标</span></th><td class="has"><span class="ch"><b>第1章</b> 机械运动<i>7</i></span></td><td class="has hot"><span class="ch"><b>第2章</b> 声现象<i>7</i></span><span class="ch"><b>第4章</b> 光现象<i>8</i></span><span class="ch"><b>第5章</b> 透镜及其应用<i>6</i></span></td><td class="has"><span class="ch"><b>第3章</b> 物态变化<i>8</i></span></td><td class="has"><span class="ch"><b>第6章</b> 质量与密度<i>6</i></span></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr><tr><th class="row">八年级下册<span>6 章 · 31 条目标</span></th><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has hot"><span class="ch"><b>第7章</b> 力<i>5</i></span><span class="ch"><b>第8章</b> 运动和力<i>5</i></span></td><td class="has hot"><span class="ch"><b>第9章</b> 压强<i>7</i></span><span class="ch"><b>第10章</b> 浮力<i>5</i></span></td><td class="has hot"><span class="ch"><b>第11章</b> 功和机械能<i>4</i></span><span class="ch"><b>第12章</b> 简单机械<i>5</i></span></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr><tr><th class="row">九年级全一册<span>10 章 · 46 条目标</span></th><td class="empty"></td><td class="empty"></td><td class="has hot"><span class="ch"><b>第13章</b> 内能<i>4</i></span><span class="ch"><b>第14章</b> 内能的利用<i>4</i></span></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has hot"><span class="ch"><b>第15章</b> 电流和电路<i>7</i></span><span class="ch"><b>第16章</b> 电压电阻<i>6</i></span><span class="ch"><b>第17章</b> 欧姆定律<i>4</i></span><span class="ch"><b>第18章</b> 电功率<i>5</i></span><span class="ch"><b>第19章</b> 生活用电<i>4</i></span></td><td class="has"><span class="ch"><b>第20章</b> 电与磁<i>6</i></span></td><td class="has hot"><span class="ch"><b>第21章</b> 电磁波及其应用<i>3</i></span><span class="ch"><b>第22章</b> 能源与可持续发展<i>3</i></span></td></tr></tbody><tfoot><tr><th class="row">合计</th><td>7</td><td>21</td><td>16</td><td>6</td><td>10</td><td>12</td><td>9</td><td>26</td><td>6</td><td>6</td></tr></tfoot></table>
   </div>
+  <h2 class="sec">换个切法：课标（2022 版）的三个内容主题</h2>
+  <p class="cap">
+    同一批 22 章、同一批单元目标，只换轴：行还是册，列换成课标原文的三个内容主题
+    （「物质」「运动和相互作用」「能量」）。课标的另外两个一级主题——「实验探究」「跨学科实践」——
+    是<b>渗透在每一章里的要求</b>（4.1/4.2 学生必做实验、5.1–5.3 跨学科实践），不是内容块，切不到章上；
+    硬塞会让同一章同时记进两个主题、合计重复，所以它们不进这张表。
+  </p>
+  <div class="mxwrap">
+<table class="mx gb"><thead><tr><th class="corner">主题 →<br>册 ↓</th><th>物质<span>1.1 物质的形态和变化 · 1.2 物质的属性 · 1.3 物质的结构和物质世界的尺度</span></th><th>运动和相互作用<span>2.1 多种多样的运动形式 · 2.2 机械运动和力 · 2.3 声和光 · 2.4 电和磁</span></th><th>能量<span>3.1 能量、能量的转化和转移 · 3.2 机械能 · 3.3 内能 · 3.4 电磁能 · 3.5 能量守恒 · 3.6 能源与可持续发展</span></th></tr></thead><tbody><tr><th class="row">八年级上册<span>6 章 · 42 条目标</span></th><td class="has hot"><span class="ch"><b>第3章</b> 物态变化<i>8</i></span><span class="ch"><b>第6章</b> 质量与密度<i>6</i></span></td><td class="has hot"><span class="ch"><b>第1章</b> 机械运动<i>7</i></span><span class="ch"><b>第2章</b> 声现象<i>7</i></span><span class="ch"><b>第4章</b> 光现象<i>8</i></span><span class="ch"><b>第5章</b> 透镜及其应用<i>6</i></span></td><td class="empty"></td></tr><tr><th class="row">八年级下册<span>6 章 · 31 条目标</span></th><td class="empty"></td><td class="has hot"><span class="ch"><b>第7章</b> 力<i>5</i></span><span class="ch"><b>第8章</b> 运动和力<i>5</i></span><span class="ch"><b>第9章</b> 压强<i>7</i></span><span class="ch"><b>第10章</b> 浮力<i>5</i></span></td><td class="has hot"><span class="ch"><b>第11章</b> 功和机械能<i>4</i></span><span class="ch"><b>第12章</b> 简单机械<i>5</i></span></td></tr><tr><th class="row">九年级全一册<span>10 章 · 46 条目标</span></th><td class="empty"></td><td class="has hot"><span class="ch"><b>第20章</b> 电与磁<i>6</i></span><span class="ch"><b>第21章</b> 电磁波及其应用<i>3</i></span></td><td class="has hot"><span class="ch"><b>第13章</b> 内能<i>4</i></span><span class="ch"><b>第14章</b> 内能的利用<i>4</i></span><span class="ch"><b>第15章</b> 电流和电路<i>7</i></span><span class="ch"><b>第16章</b> 电压电阻<i>6</i></span><span class="ch"><b>第17章</b> 欧姆定律<i>4</i></span><span class="ch"><b>第18章</b> 电功率<i>5</i></span><span class="ch"><b>第19章</b> 生活用电<i>4</i></span><span class="ch"><b>第22章</b> 能源与可持续发展<i>3</i></span></td></tr></tbody><tfoot><tr><th class="row">合计</th><td>14</td><td>59</td><td>46</td></tr></tfoot></table>
+  </div>
+  <h2 class="sec">两种切法对在哪、差在哪</h2>
+  <p class="cap">
+    把自定义的 10 条按课标主题归堆：一个课标主题吞掉几条自定义线，一眼能看出「哪几列本来就是同一件事」。
+  </p>
+  <div class="mxwrap">
+<table class="cx"><thead><tr><th class="corner">课标一级主题</th><th>我方 10 条主题线落在它下面的（后面是条数）</th></tr></thead><tbody><tr><th class="row">物质<span>2 章 · 14 条</span></th><td><span class="chip">热与物态<b>8</b></span><span class="chip">质量与密度<b>6</b></span></td></tr><tr><th class="row">运动和相互作用<span>10 章 · 59 条</span></th><td><span class="chip">声与光<b>21</b></span><span class="chip">压强与浮力<b>12</b></span><span class="chip">力与运动<b>10</b></span><span class="chip">运动与测量<b>7</b></span><span class="chip">电与磁<b>6</b></span><span class="chip">信息与能源<b>3</b></span></td></tr><tr><th class="row">能量<span>10 章 · 46 条</span></th><td><span class="chip">电学<b>26</b></span><span class="chip">功与机械能<b>9</b></span><span class="chip">热与物态<b>8</b></span><span class="chip">信息与能源<b>3</b></span></td></tr></tbody></table>
+  </div>
+  <p class="cap">两种切法指向同一件事：<b>「运动和相互作用」与「能量」是两大块</b>，物质只在前半年出现 2 章。自定义轴最粗的一条「电学」26 条，整条落在课标「能量」里面——所以「电学」最重不是我们切出来的，是教材这么编的。交叉表里有一条线出现两次（热与物态、信息与能源都被拆到两处）：那不是重复计数，是这条线本身跨了两个课标主题，条数按章各记各的，两行的合计加起来还是全科 119 条。但<b>「最厚的那一格」是切法给的</b>：自定义轴能说「电学 26 条、占全科 22%」，课标轴只能说到「能量这一块」，因为课标把机械能、内能、电磁能、能源合成了同一格，分辨率掉了一个量级。要「对标课标」就看第二张，要「看清内部结构」还用第一张——两把尺子量的不是同一件事。</p>
   <div class="notes">
     <p class="noteshead">这张图看不出来的几件事</p>
     <div class="note"><b>电学为什么最粗</b><span>九全一册有 5 章压在电学一格（电流和电路、电压电阻、欧姆定律、电功率、生活用电），
