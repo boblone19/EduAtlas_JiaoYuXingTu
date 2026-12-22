@@ -1,8 +1,10 @@
-"""把 24 册压成一份轻索引，生成「搜一搜」静态页 output/web/search.html。
+"""把语数英 38 册 + 物理 3 册压成一份轻索引，生成「搜一搜」静态页 output/web/search.html。
 
 索引只收能搜的东西，不收全文：
 - 语文每课：课题、生字（带注音）、课文里的词语/短语（截断）、单元名
 - 数学每单元：单元名、课时名、例题题干（截断）、单元目标（截断）
+- 英语每单元：单元名、主题、词表、句子（截断）
+- 物理每章：章名、节名、节内小标题、章目标、例题（截断）
 
 用法
     python scripts/build_search.py
@@ -19,6 +21,7 @@ TPL = ROOT / "web" / "templates"
 CHN = ROOT / "data" / "derived" / "chn"
 MATH = ROOT / "data" / "derived" / "math"
 EN = ROOT / "data" / "derived" / "en"
+PHY = ROOT / "data" / "derived" / "phy"
 OUT = ROOT / "output" / "web"
 
 BOOKS = ["g1a", "g1b", "g2a", "g2b", "g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b",
@@ -26,6 +29,8 @@ BOOKS = ["g1a", "g1b", "g2a", "g2b", "g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "
          "g7a", "g7b", "g8a", "g8b", "g9a", "g9b"]
 # 英语只收已打通版式的 6 册；五下、六下没有内容层（见 D-051）
 EN_BOOKS = ["g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b"]
+# 物理三册（人教八上 / 八下 / 九全）：行粒度是「章」，可搜内容是节名 + 节内小标题
+PHY_BOOKS = ["phy-g8a", "phy-g8b", "phy-g9c"]
 
 
 def read_json(p: Path) -> dict:
@@ -122,8 +127,34 @@ def en_rows(book: str) -> list[dict]:
     return rows
 
 
+def phy_rows(book: str) -> list[dict]:
+    """物理：一行一章。可搜内容是节名 + 节内小标题（教材 14pt 蓝字），这是物理真正的知识点颗粒。
+
+    `u` 放章的 index（不是 unit_id），因为册页用 `#u<index>` 定位；页面上章的顺序=数组顺序。
+    """
+    index = read_json(PHY / book / "knowledge_index.json")
+    rows = []
+    for u in index["units_detail"]:
+        pts = u.get("points", [])
+        secs = [p["title"] for p in pts if p.get("type") == "section"]
+        subs = [p["label"] for p in pts if p.get("type") == "subhead"]
+        goals = [g["text"] for g in u.get("goals", [])]
+        examples = [p.get("text") or p.get("label", "") for p in pts if p.get("type") == "example"]
+        rows.append({
+            "b": book,
+            "n": "第%d章 %s" % (u["no"], u["name"]),
+            "u": u["index"],
+            "p": [u["pages"]["printed_start"], u["pages"]["printed_end"]],
+            "s": " ".join(clip(s, 18) for s in secs[:8]),
+            "k": " ".join(clip(s, 16) for s in subs[:12]),
+            "g": " ".join(clip(g, 26) for g in goals[:4]),
+            "e": " ".join(clip(e, 26) for e in examples[:4]),
+        })
+    return rows
+
+
 def main() -> None:
-    chn, math, en = [], [], []
+    chn, math, en, phy = [], [], [], []
     for b in BOOKS:
         # 初中只有数学，`chn-g7a` 这类目录不存在
         if (CHN / f"chn-{b}" / "knowledge_index.json").exists():
@@ -131,8 +162,11 @@ def main() -> None:
         math += math_rows(f"math-{b}")
     for b in EN_BOOKS:
         en += en_rows(b)
+    for b in PHY_BOOKS:
+        if (PHY / b / "knowledge_index.json").exists():
+            phy += phy_rows(b)
 
-    payload = json.dumps({"chn": chn, "math": math, "en": en},
+    payload = json.dumps({"chn": chn, "math": math, "en": en, "phy": phy},
                          ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = (TPL / "search.html").read_text(encoding="utf-8")
     html = (html.replace("{{CSS}}", (TPL / "style.css").read_text(encoding="utf-8"))
@@ -142,7 +176,8 @@ def main() -> None:
 
     size = (OUT / "search.html").stat().st_size / 1024
     print(f"-> output/web/search.html  {size:.0f} KB")
-    print(f"索引：语文 {len(chn)} 课 · 数学 {len(math)} 单元 · 英语 {len(en)} 单元 · 数据 {len(payload) / 1024:.0f} KB")
+    print(f"索引：语文 {len(chn)} 课 · 数学 {len(math)} 单元 · 英语 {len(en)} 单元 · "
+          f"物理 {len(phy)} 章 · 数据 {len(payload) / 1024:.0f} KB")
 
 
 if __name__ == "__main__":

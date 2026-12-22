@@ -243,7 +243,7 @@ def main() -> None:
       <div class="stat"><b>{total_points}</b><span>知识点</span></div>
     </div>
   </div>
-  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 语数英 38 册</a></div>
+  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 语数英 38 册 + 物理 3 册</a></div>
   <div class="section-title">选一册开始</div>
   <div class="shelf">
 {cards}
@@ -293,7 +293,7 @@ def main() -> None:
     <div id="wb-slot" class="wb-slot"></div>
   </div>
   <div class="section-title">选一个科目
-    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 语数英 38 册</a></span>
+    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 语数英 38 册 + 物理 3 册</a></span>
     <span class="wk" id="wk-flag"></span>
   </div>
   <div class="shelf">

@@ -4082,3 +4082,24 @@ Marble 那一条 `Constructing cylinders and cones from flat patterns`（`mt_7pF
 
 **还没做**：物理仍未进 `concepts.json`、搜索索引、星图；化学（`chem-g9a` 199 页 / `chem-g9b` 127 页）可复用
 `extract_phys_junior.py`，改 `BLOCKS` 与偏移即可。下一步建议按「搜索索引 → 化学 → 星图」的顺序。
+## D-223 物理进「搜一搜」：行粒度是章，可搜内容是节名 + 节内小标题
+
+D-222 之后物理有册页了，但没有搜索入口——搜「浮力」「凸透镜」在全站搜不到物理。这一步接上：
+
+- `build_search.py` 新增 `phy_rows()`：读 `data/derived/phy/<book>/knowledge_index.json`，一行一章（22 行），
+  字段 n / s（节名）/ k（节内小标题，最多 12 条）/ g（章目标）/ e（例题）。`u` 存**章的 index** 而不是
+  unit_id，因为册页用 `#u<index>` 定位（`phy.html` 的 nav 就是这么生成的）。
+- `search.html`：新增 `IDX.phy` 入 ROWS，命中分组加「物理」，按册看加「初中物理 · 3 册（章）」，
+  BOOK 表补 phy-g8a/g8b/g9c，`shortName` 的科目前缀正则加「物理」，标题/文案/册数 38 → 41。
+- `build_shelf.py`：首页「搜一搜」链文案改成「搜一搜 语数英 38 册 + 物理 3 册」（不再假装物理在 38 册里）。
+
+**验证**：`build_search.py` 输出「语文 517 课 · 数学 136 单元 · 英语 81 单元 · 物理 22 章」，search.html 308 KB。
+搜「凸透镜」1 条 → 八上第 5 章 → `phy/phy-g8a/index.html#u5` 落位正确（左侧目录高亮第 5 章、右栏是第 5 章目标）；
+搜「浮力」1 条 → 八下第 10 章 `#u4`；按册看页底「初中物理 · 3 册」显示 6 / 6 / 10 章。`build_all.py` 31 步 + 3 道校验全过。
+
+**顺带核实的一条数据事实**：九全第 17 章（欧姆定律）**没有节内小标题**，4 节都是 `from:"title"` 兜底，
+所以章 0 个 subhead 点。回查 PDF p99–110 只有 21pt 节标题、没有 14pt 蓝字标题——是教材本身如此，不是抽取漏。
+这类章在搜索里只能靠章名/节名/目标命中，属预期。
+
+**还没做**：物理仍未进 `concepts.json`（707 条只有语数英）、未进星图；`chem` 未启动。
+
