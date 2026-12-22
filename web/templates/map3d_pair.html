@@ -162,8 +162,20 @@ function cproj(g, cell){
 function ptPos(g, i){
   const p = g.pts[i], c = g.cells[p.c];
   const ox = p.ox + (p.ex - p.ox)*p.f, oz = p.oz + (p.ez - p.oz)*p.f;
+  // D-212：轨道倾角。p.ey 是这一圈抬出盘面的高度（±2–5°），随展开动画一起渐入，
+  // 否则刚点开时行星会先"跳"到轨面上再对齐
+  const oy = p.oy + (p.ey || 0)*p.f;
   const cq = cpos(c);
-  return [cq[0] + ox, c.y + p.oy, cq[1] + oz];
+  return [cq[0] + ox, c.y + oy, cq[1] + oz];
+}
+/* D-212：一圈轨道＝一个偏心率 0 的圆，只给"倾角 inc + 升交点 na"两个自由度。
+   五类星型原来是严格同心的五个圆，读起来像仪表盘；各给 2–5° 不同倾角、不同交点方向，
+   投影出来就是五个略微错开的椭圆 —— 同屏看是"一个行星系"，不是"一张靶纸"。 */
+function setOrbit(p){
+  const a = p.ea + (p.na || 0), z0 = Math.sin(a)*p.er;
+  p.ex = Math.cos(a)*p.er;
+  p.ez = z0*Math.cos(p.inc || 0);
+  p.ey = z0*Math.sin(p.inc || 0);
 }
 
 /* ============ 精灵 ============ */
@@ -875,19 +887,25 @@ function cellOffsets(g, ci){
     const t = p.t !== undefined ? p.t : p.k;
     (buckets[t] = buckets[t] || []).push(pi);
   });
+  // D-212：每圈一个倾角（度）和一个升交点方向（弧度）。倾角按星型固定，不随机：
+  // 同一个星团下次打开还是同一套轨道，读者不会觉得"这团每次都不一样"
+  const INCS = [2.0, 3.4, 4.8, 2.8, 4.0], NODE = [0.5, 2.2, 4.1, 1.4, 5.3];
   Object.keys(buckets).forEach(t=>{
     const ring = rings[Math.min(+t, rings.length-1)];
     const arr = buckets[t], RR = R * ring;
     maxRing = Math.max(maxRing, ring);
+    const ti = Math.min(+t, INCS.length-1);
     arr.forEach((pi,j)=>{
       const ang = arr.length === 1 ? -Math.PI/2 : (j/arr.length)*6.2832 - Math.PI/2;
       const pp = g.pts[pi];
       pp.ea = ang; pp.er = RR;                    // D-208：留极坐标，帧循环里沿这条轨道缓慢公转
-      pp.ex = Math.cos(ang)*RR;
-      pp.ez = Math.sin(ang)*RR;
+      pp.inc = INCS[ti]*Math.PI/180; pp.na = NODE[ti];
+      setOrbit(pp);                               // D-212：换成带倾角的 ex/ez/ey
     });
   });
-  cell.expR = R * (maxRing + 0.04);   // 虚环贴着"实际用到的外圈"，不画到空处
+  // D-212：外圈那几颗会按倾角抬出盘面（最多 sin5° ≈ 8.7% 半径），虚环得留出这份余量，
+  // 否则行星会跑到虚环外面，看着像"漏了一颗"
+  cell.expR = R * (maxRing + 0.10);   // 虚环贴着"实际用到的外圈"，不画到空处
 }
 
 function enterCell(gi, ci, cam){
@@ -1100,8 +1118,7 @@ function frame(t){
       const p = gg.pts[pi];
       if(p.ea == null) return;
       p.ea += (0.00125 - 0.00017*(p.t|0)) * dt * orbitK;
-      p.ex = Math.cos(p.ea)*p.er;
-      p.ez = Math.sin(p.ea)*p.er;
+      setOrbit(p);                                // D-212：倾角跟着一起算，别把 ey 丢了
     });
   }
   // 飞进去时盘心钉在屏幕正中：补偿量随 camZ 变化，才不会有"漂"的感觉  // 进了星团再叠一段补偿，把这个星团拉到屏幕中心（按目标缩放算好，随 camZ 等比跟随）
