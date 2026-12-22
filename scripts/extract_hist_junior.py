@@ -26,13 +26,16 @@ RAW = ROOT / "raw_material" / "junior-high-school" / "history"
 OUT = ROOT / "data" / "derived" / "hist"
 
 BOOKS = {
+    # 上册三册有文本层，走本脚本（按字号分层，能抽到子目）
     "hist-g7a": ("中国历史", "七年级", "上册", 7, "a"),
     "hist-g8a": ("中国历史", "八年级", "上册", 8, "a"),
     "hist-g9a": ("世界历史", "九年级", "上册", 9, "a"),
 }
-# 源目录里这三册是 0 字节空文件，抽取时会跳过并在 meta 里写明
-EMPTY = {"hist-g7b": "中国历史 七年级下册", "hist-g8b": "中国历史 八年级下册",
-         "hist-g9b": "世界历史 九年级下册"}
+# 下册三册是扫描件（无文本层），由 extract_hist_scan.py 处理，别在这里跑：
+# 这里跑会把它们的 outline.json 覆盖成空壳。
+SCAN_BOOKS = ("hist-g7b", "hist-g8b", "hist-g9b")
+# 三册下册一度是 0 字节空文件，现已补齐；真遇到空文件时抽取器会跳过并在 meta 里写明
+EMPTY: dict[str, str] = {}
 
 CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
 UNIT_HEAD = re.compile(r"^第([一二三四五六七八九十]+)单元$")
@@ -267,8 +270,8 @@ def main() -> None:
     books = args or list(BOOKS)
     for b in books:
         build_book(b)
-    if not args:
-        print("\n源目录里这三册是 0 字节空文件，未抽：")
+    if not args and EMPTY:
+        print("\n这些册的源文件为空，未抽：")
         for k, v in EMPTY.items():
             print(f"  {k} {v}")
 

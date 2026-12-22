@@ -51,6 +51,13 @@ def main():
     m = re.search(r"<div class=\"stat\"><b>(\d+)</b><span>册</span>", html)
     if m and int(m.group(1)) != n_books:
         bad.append("册数 页面 %s ≠ 数据 %d" % (m.group(1), n_books))
+    # 搜一搜页头的「N 册一起找」是硬编码的，加册最容易漏改这一处
+    search = ROOT / "output" / "web" / "search.html"
+    if search.exists():
+        st = search.read_text(encoding="utf-8")
+        m = re.search(r"搜一搜 <span>(\d+) 册一起找", st)
+        if m and int(m.group(1)) != n_books:
+            bad.append("搜一搜 页面 %s 册 ≠ 数据 %d" % (m.group(1), n_books))
     if bad:
         print("! " + "；".join(bad))
         print("  首页是生成的，跑一次 python scripts/build_shelf.py")

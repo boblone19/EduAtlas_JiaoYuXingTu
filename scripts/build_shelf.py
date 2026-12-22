@@ -259,14 +259,14 @@ def card_j(book: str) -> str:
       </a>"""
 
 
-HIST_BOOKS = ("hist-g7a", "hist-g8a", "hist-g9a")
+HIST_BOOKS = ("hist-g7a", "hist-g7b", "hist-g8a", "hist-g8b", "hist-g9a", "hist-g9b")
 
 
 def hist_stats() -> dict:
-    """初中历史三册（七上 / 八上 / 九上）。册页由 build_hist_web.py 生成。
+    """初中历史六册。册页由 build_hist_web.py 生成。
 
-    另三册（七下 / 八下 / 九下）源 PDF 是 0 字节空文件，不在这三个册号里，
-    数字口径就是「已做的三册」，页上另外挂源缺说明 —— 不把没做的算进册数。
+    上册三册带文本层（到子目），下册三册是扫描件（只到课，subs 为 0）。
+    口径不去重、不估算：直接把六册 outline.json 的 stats 相加。
     """
     total = {"units": 0, "lessons": 0, "subs": 0, "appendix": 0}
     for b in HIST_BOOKS:
@@ -310,6 +310,12 @@ def main() -> None:
     cs = chem_stats()
     cj = chn_j_stats()
     hs = hist_stats()
+    # 册数 / 科目数一律现算：加一科、加几册之后，页头和「搜一搜 N 册」会自己跟上
+    # （物理 3 + 化学 2 计作 +5）
+    n_books = (len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS) + 5
+               + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS))
+    n_subj = sum(1 for s in ("chn", "math", "en", "phy", "chem", "hist")
+                 if (ROOT / "data" / "derived" / s).is_dir())
     # 搜一搜索引收的是 18 册（借册单页 hn 不进索引），单元数是 len(units) 之和，
     # 不等于 math_stats 的 stats.units（那份含 hn 两页，138）。
     search_units = sum(len(read_json(MATH_DERIVED / b / "knowledge_index.json")["units"])
@@ -402,14 +408,14 @@ def main() -> None:
          初中 {len(JHS_BOOKS) + 3 + 2 + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS)} 册（数学 · 物理 · 化学 · 语文 · 英语 · 历史）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>6</b><span>科目</span></div>
-      <div class="stat"><b>{len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS) + 5 + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS)}</b><span>册</span></div>
+      <div class="stat"><b>{n_subj}</b><span>科目</span></div>
+      <div class="stat"><b>{n_books}</b><span>册</span></div>
       <div class="stat"><b>{total_points + ms['points']}</b><span>知识点</span></div>
     </div>
     <div id="wb-slot" class="wb-slot"></div>
   </div>
   <div class="section-title">小学 · <b class="stg-n">32</b> 册
-    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 49 册</a></span>
+    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 {n_books} 册</a></span>
     <span class="wk" id="wk-flag"></span>
   </div>
   <div class="shelf">
@@ -449,7 +455,7 @@ def main() -> None:
   </div>
 
   <div class="section-title">初中 · <b class="stg-n">{len(JHS_BOOKS) + 3 + 2 + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS)}</b> 册
-    <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 语文 6 · 英语 5 · 历史 3</span>
+    <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 语文 6 · 英语 5 · 历史 {len(HIST_BOOKS)}</span>
   </div>
   <div class="shelf">
     <a class="book" href="chn/index.html#jhs">
@@ -507,14 +513,14 @@ def main() -> None:
       <div class="flag">知识点颗粒是课题里的「一、二、」小标题（教材 12pt 蓝紫字），比物理更碎一档；教材里 {cs.get('experiments', 0)} 个「实验活动」和 {cs.get('projects', 0)} 个「跨学科实践活动」各算独立一节，页上带暖色角标。化学知识点同样没并进顶部总数</div>
     </a>
     <a class="book" href="hist/index.html">
-      <h2>初中历史 <em>3 册</em></h2>
-      <div class="meta">中国历史七上 / 八上 · 世界历史九上（人教 2024 统编版）：一单元一页，单元要求原文 · 课 · 课内小标题 · 书末大事年表</div>
+      <h2>初中历史 <em>6 册</em></h2>
+      <div class="meta">中国历史七上 / 七下 / 八上 / 八下 · 世界历史九上 / 九下（人教 2024 统编版）：一单元一页，单元要求原文 · 课 · 课内小标题 · 书末大事年表</div>
       <div class="nums">
         <span><b>{hs.get('units', 0)}</b>单元</span>
         <span><b>{hs.get('lessons', 0)}</b>课</span>
         <span><b>{hs.get('subs', 0)}</b>子目</span>
       </div>
-      <div class="flag">教材的颗粒就是「课 → 子目」，所以历史不写知识点、不写目标；另三册（中国历史七下 / 八下、世界历史九下）源 PDF 是 0 字节空文件，册架上挂「源缺」不占册数</div>
+      <div class="flag">教材的颗粒就是「课 → 子目」，所以历史不写知识点、不写目标。上册三册带文本层，做到子目；下册三册（七下 / 八下 / 九下）源是扫描件，改用目录页 OCR 定结构，<b>只到课</b>——扫描件里子目与正文框高只差 3–5px，硬抽会把地图标注当小标题，所以那两个数字（{hs.get('subs', 0)} 子目）只来自上册三册</div>
     </a>
   </div>
 

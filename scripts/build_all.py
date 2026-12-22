@@ -40,6 +40,8 @@ STEPS = [
     ("数据·初中语文结构", "scripts/extract_chn_junior.py"),
     # 初中历史只抽结构（单元 → 课 → 课内小标题 + 单元要求原文），没有知识点层
     ("数据·初中历史结构", "scripts/extract_hist_junior.py"),
+    # 下册三册是扫描件（无文本层），走 OCR：目录页定结构、扉页取单元名与要求，只到课
+    ("数据·初中历史扫描册", "scripts/extract_hist_scan.py"),
     ("数据·三科概念", "scripts/build_concepts.py"),
     ("数据·跨册链条", "scripts/build_chains.py"),
     ("数据·先修解锁图", "scripts/build_unlock_graph.py"),

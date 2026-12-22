@@ -43,7 +43,7 @@ CHEM_BOOKS = ["chem-g9a", "chem-g9b"]
 CHN_J_BOOKS = ["chn-g7a", "chn-g7b", "chn-g8a", "chn-g8b", "chn-g9a", "chn-g9b"]
 # 初中历史（D-230）：行粒度是「单元」，可搜内容是课名 + 课内小标题；另三册源 PDF 为 0 字节，不进来
 HIST = ROOT / "data" / "derived" / "hist"
-HIST_BOOKS = ["hist-g7a", "hist-g8a", "hist-g9a"]
+HIST_BOOKS = ["hist-g7a", "hist-g7b", "hist-g8a", "hist-g8b", "hist-g9a", "hist-g9b"]
 
 
 def read_json(p: Path) -> dict:

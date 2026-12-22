@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{BOOK_TITLE}} · 单元导航</title>
+<title>{{BOOK_TITLE_TEXT}} · 单元导航</title>
 <style>
 {{TOKENS}}
   :root{ --lesson:#1d4ed8; --act:#b45309; }
@@ -70,7 +70,7 @@
 <header>
   <h1>{{BOOK_TITLE}}</h1>
   <p>{{PAGE_SUB}}</p>
-  <div class="links"><a href="index.html">← 初中历史三册</a> · <a href="../index.html">全站首页</a></div>
+  <div class="links"><a href="../index.html">← 初中历史六册</a> · <a href="../../index.html">全站首页</a></div>
   <div class="stats" id="stats"></div>
 </header>
 <main class="layout">
@@ -78,21 +78,25 @@
   <div id="body"></div>
 </main>
 <footer>
-  页码均为教材印刷页（PDF 页码 = 印刷页 + 4）。每单元开头那段是教材扉页「单元要求」原文，按句号切分；
-  子目是把教材课内 13pt 楷体小标题抽出来的，属于<b>教材自己列的小标题</b>，不是我们另写的目标。
-  活动课（每册最后一课）单独用暖色角标标出，它没有子目，只有活动步骤。
+{{FOOT}}
 </footer>
 <script id="data" type="application/json">{{DATA_JSON}}</script>
 <script>
 (function(){
   var D = JSON.parse(document.getElementById('data').textContent);
   var S = D.stats || {};
+  var SCAN = D._src === 'scan';
+  var anyGoal = (D.units||[]).some(function(u){ return (u.goals||[]).length; });
   var el = function(t, c, h){ var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
   var esc = function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
 
-  [['units','单元'],['lessons','课'],['subs','子目'],['appendix','附录']].forEach(function(p){
+  // 扫描册的子目、附录都没抽：写成 0 会被读成「教材里没有」，所以换成一句实话
+  var statItems = SCAN ? [['units','单元'],['lessons','课']]
+                       : [['units','单元'],['lessons','课'],['subs','子目'],['appendix','附录']];
+  statItems.forEach(function(p){
     document.getElementById('stats').appendChild(el('div','stat','<b>'+(S[p[0]]||0)+'</b>'+p[1]));
   });
+  if (SCAN) document.getElementById('stats').appendChild(el('div','stat','扫描版 · 子目未抽'));
 
   var nav = document.getElementById('nav'), body = document.getElementById('body');
   var units = D.units || [];
@@ -111,6 +115,8 @@
       var g = el('div','goals','<h3>教材写的单元要求</h3>' +
         u.goals.map(function(s){ return '<p>'+esc(s)+'</p>'; }).join(''));
       art.appendChild(g);
+    } else if (anyGoal) {
+      art.appendChild(el('p','empty','（教材这一单元的扉页没有印单元要求）'));
     }
 
     var lessons = u.lessons || [];
@@ -127,7 +133,7 @@
         li.appendChild(el('span','pg',pg(x.page) + (x.printed_end && x.printed_end!==x.page ? '–'+x.printed_end : '')));
         if ((x.subs||[]).length) {
           li.appendChild(el('div','subs', x.subs.map(function(s){ return '<span>'+esc(s)+'</span>'; }).join('')));
-        } else if (!act) {
+        } else if (!act && !SCAN) {
           li.appendChild(el('div','subs none','（教材里这一课没有小标题）'));
         }
         ol.appendChild(li);

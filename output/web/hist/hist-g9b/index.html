@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>历史 世界历史 九年级下册 · 单元导航</title>
+<style>
+/* 全站视觉底子 —— 三科共用一份，只在这里定义。
+ *
+ * 分工：
+ *   中性层（纸色、墨色、灰、线、圆角、阴影、字体）全站一样；
+ *   科目差异只有一组品牌色（--brand / --brand-soft / --brand-line / --brand-deep），
+ *   由 body 上的 .subj-chn / .subj-math / .subj-en 切换。
+ *
+ * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
+ * 页面自己的样式表写在它后面，需要时可以直接覆盖。
+ *
+ * 为什么是纸色而不是白/冷灰：这是给小学生和家长用的课本工具，
+ * 暖色 + 硬阴影更像一本摊开的书，冷灰 + 蓝渐变是后台管理系统的语言。
+ */
+
+:root {
+  /* —— 纸与墨 —— */
+  --paper: #fff8ee;        /* 页面底 */
+  --paper-2: #fdf1e0;      /* 次级底（表头、代码块、选中行） */
+  --card: #ffffff;         /* 卡片 */
+  --ink: #2e2a26;          /* 正文 */
+  --muted: #7a7168;        /* 次要文字 */
+  --line: #ecdfca;         /* 分隔线、卡片边框 */
+  --line-soft: #f4ebdc;    /* 更弱的分隔线（列表行之间） */
+
+  /* —— 形状 —— */
+  --radius: 18px;          /* 大卡片 */
+  --radius-sm: 12px;       /* 小卡、按钮、输入框 */
+  --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
+
+  /* —— 字体 ——
+     拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
+     以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
+  --font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
+          "Hiragino Sans GB", sans-serif;
+  --kai: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", serif;
+
+  /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
+     做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
+  --bg: var(--paper);
+  --dim: var(--muted);
+
+  /* —— 语义色：对/错，三科一样 —— */
+  --ok: #2f7a44;
+  --ok-bg: #f2fbf4;
+  --ok-line: #a8d8b6;
+  --bad: #a33;
+  --bad-bg: #fdf3f3;
+  --bad-line: #e8a1a1;
+
+  /* 默认语文，避免漏加 class 时没有品牌色可用 */
+  --brand: #b4691f;
+  --brand-soft: #fdf3e4;
+  --brand-line: #f0dcc0;
+  --brand-deep: #8a4d12;
+}
+
+/* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
+   都压在同一明度带里，才不会把纸色搅花。 */
+.subj-chn  { --brand: #b4691f; --brand-soft: #fdf3e4; --brand-line: #f0dcc0; --brand-deep: #8a4d12; }
+.subj-math { --brand: #1e63b0; --brand-soft: #eaf1fa; --brand-line: #c9dcf2; --brand-deep: #154a86; }
+.subj-en   { --brand: #0f766e; --brand-soft: #e6f4f2; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
+.subj-phy  { --brand: #6d28d9; --brand-soft: #f4efff; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
+/* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
+.subj-chem { --brand: #15803d; --brand-soft: #eefbf2; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(242, 160, 61, .14) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
+   现在只有纸色、大字、一行灰说明，和语文一致。 */
+.page-head { padding: 34px 0 8px; }
+.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .5px; font-weight: 700; }
+.page-head h1 em { font-style: normal; color: var(--brand); }
+.page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.page-head .links a { color: var(--brand); }
+
+  :root{ --lesson:#1d4ed8; --act:#b45309; }
+  *{box-sizing:border-box}
+  body{font-size:16px;line-height:1.75}
+  a{color:var(--brand)}
+  header{padding:32px 20px 4px;max-width:1080px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:30px;font-weight:700}
+  header h1 em{font-style:normal;color:var(--brand)}
+  header p{margin:0;color:var(--muted);font-size:14px}
+  header .links{margin-top:10px;font-size:13px;color:var(--muted)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+        padding:8px 14px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
+  .stat b{font-size:18px;color:var(--brand);margin-right:3px}
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+  .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+  @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}
+    main.layout nav.units{position:static;max-height:none}}
+  nav.units{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+            position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
+  nav.units a{display:flex;gap:8px;align-items:baseline;padding:9px 14px;font-size:14px;
+              text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line-soft)}
+  nav.units a:last-child{border-bottom:0}
+  nav.units a:hover{background:var(--brand-soft)}
+  nav.units a.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand);font-weight:600}
+  nav.units a i{font-style:normal;color:var(--muted);font-size:12px;margin-left:auto}
+  article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;
+          box-shadow:var(--shadow);margin-bottom:18px;scroll-margin-top:16px}
+  article h2{margin:0 0 4px;font-size:21px}
+  article h2 small{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:2px}
+  article h2 span{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+  .goals{margin:14px 0 4px;background:var(--brand-soft);border:1px solid var(--brand-line);
+         border-radius:12px;padding:14px 18px;font-size:14.5px;color:var(--brand-deep);line-height:1.85}
+  .goals h3{margin:0 0 6px;font-size:12.5px;letter-spacing:1px;color:var(--brand-deep);opacity:.85}
+  .goals p{margin:0 0 4px}
+  .goals p:last-child{margin-bottom:0}
+  ol.lessons{list-style:none;margin:14px 0 0;padding:0}
+  ol.lessons li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:baseline;
+                padding:9px 0;border-top:1px dashed var(--line)}
+  ol.lessons li:first-child{border-top:0}
+  .no{font-size:12px;font-weight:600;color:#fff;background:var(--lesson);border-radius:7px;
+      padding:1px 6px;text-align:center;letter-spacing:.5px;white-space:nowrap}
+  .no.act{background:var(--act)}
+  .tt{font-size:15.5px}
+  .tt em{font-style:normal;font-size:11px;font-weight:600;color:#0f766e;background:#ecfdf5;
+         border:1px solid #b6ead9;border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:2px}
+  .pg{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .subs{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .subs span{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;
+             padding:1px 8px;font-size:12.5px;color:var(--muted)}
+  .subs.none{color:var(--muted);font-size:12.5px;background:none;border:0}
+  .appx{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+        padding:18px 24px;box-shadow:var(--shadow)}
+  .appx h2{margin:0 0 8px;font-size:17px}
+  .appx div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-size:14.5px;
+            padding:5px 0;border-top:1px dashed var(--line)}
+  .appx div:first-of-type{border-top:0}
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 60px;color:var(--muted);font-size:13px}
+  .empty{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body class="subj-hist">
+<header>
+  <h1>历史 <em>世界历史 九年级下册</em></h1>
+  <p>资本主义制度扩展 → 两次工业革命 → 一战 → 二战 → 战后世界　·　人教 2024 统编版</p>
+  <div class="links"><a href="../index.html">← 初中历史六册</a> · <a href="../../index.html">全站首页</a></div>
+  <div class="stats" id="stats"></div>
+</header>
+<main class="layout">
+  <nav class="units" id="nav"></nav>
+  <div id="body"></div>
+</main>
+<footer>
+  页码均为教材印刷页（PDF 页码 = 印刷页 + 5）。本册源是<b>扫描版 PDF</b>，没有文本层，
+  单元 / 课 / 页码取自教材目录页 OCR，单元名与「单元要求」取自单元扉页 OCR。
+  <b>子目（课内小标题）没有抽</b>：扫描件里子目与正文的框高只差 3–5px，噪声比信号大，
+  硬抽会把地图标注、栏目名当小标题 —— 所以这一册只到「课」这一层。
+  OCR 断字处只逐条校了语义已经不通的少数几处，其余原样保留，不猜。<br>另外，本册教材的单元扉页没有印「单元要求」那一段（与七下 / 八下不同），
+  所以这里没有单元要求可列 —— 不是漏抽。
+</footer>
+<script id="data" type="application/json">{"book_id": "hist-g9b", "title": "世界历史九年级下册", "units": [{"no": 1, "no_cn": "第一单元", "name": "殖民地人民的反抗与资本主义制度的扩展", "lessons": [{"no": 1, "title": "殖民地人民的反抗斗争", "kind": "lesson", "page": 2, "subs": [], "printed_end": 5}, {"no": 2, "title": "俄国的改革", "kind": "lesson", "page": 6, "subs": [], "printed_end": 9}, {"no": 3, "title": "美国内战", "kind": "lesson", "page": 10, "subs": [], "printed_end": 13}, {"no": 4, "title": "日本明治维新", "kind": "lesson", "page": 14, "subs": [], "printed_end": 14}], "page": 1, "goals": [], "front_page": 1, "printed_end": 16}, {"no": 2, "no_cn": "第二单元", "name": "第二次工业革命和近代科学文化", "lessons": [{"no": 5, "title": "第二次工业革命", "kind": "lesson", "page": 18, "subs": [], "printed_end": 22}, {"no": 6, "title": "工业化国家的社会变化", "kind": "lesson", "page": 23, "subs": [], "printed_end": 27}, {"no": 7, "title": "近代科学与文化", "kind": "lesson", "page": 28, "subs": [], "printed_end": 28}], "page": 17, "goals": [], "front_page": 17, "printed_end": 32}, {"no": 3, "no_cn": "第三单元", "name": "第一次世界大战和战后初期的世界", "lessons": [{"no": 8, "title": "第一次世界大战", "kind": "lesson", "page": 34, "subs": [], "printed_end": 38}, {"no": 9, "title": "列宁与十月革命", "kind": "lesson", "page": 39, "subs": [], "printed_end": 42}, {"no": 10, "title": "《凡尔赛条约》和《九国公约》", "kind": "lesson", "page": 43, "subs": [], "printed_end": 46}, {"no": 11, "title": "苏联的社会主义建设", "kind": "lesson", "page": 47, "subs": [], "printed_end": 51}, {"no": 12, "title": "亚非拉民族民主运动的高涨", "kind": "lesson", "page": 52, "subs": [], "printed_end": 52}], "page": 33, "goals": [], "front_page": 33, "printed_end": 56}, {"no": 4, "no_cn": "第四单元", "name": "经济大危机和第二次世界大战", "lessons": [{"no": 13, "title": "罗斯福新政", "kind": "lesson", "page": 58, "subs": [], "printed_end": 62}, {"no": 14, "title": "法西斯国家的侵略扩张", "kind": "lesson", "page": 63, "subs": [], "printed_end": 66}, {"no": 15, "title": "第二次世界大战", "kind": "lesson", "page": 67, "subs": [], "printed_end": 67}], "page": 57, "goals": [], "front_page": 57, "printed_end": 72}, {"no": 5, "no_cn": "第五单元", "name": "二战后的世界变化", "lessons": [{"no": 16, "title": "冷战", "kind": "lesson", "page": 74, "subs": [], "printed_end": 78}, {"no": 17, "title": "二战后资本主义的新变化", "kind": "lesson", "page": 79, "subs": [], "printed_end": 82}, {"no": 18, "title": "社会主义的发展与挫折", "kind": "lesson", "page": 83, "subs": [], "printed_end": 86}, {"no": 19, "title": "亚非拉国家的新发展", "kind": "lesson", "page": 87, "subs": [], "printed_end": 87}], "page": 73, "goals": [], "front_page": 73, "printed_end": 90}, {"no": 6, "no_cn": "第六单元", "name": "走向和平发展的世界", "lessons": [{"no": 20, "title": "联合国与世界贸易组织", "kind": "lesson", "page": 92, "subs": [], "printed_end": 96}, {"no": 21, "title": "冷战后的世界格局", "kind": "lesson", "page": 97, "subs": [], "printed_end": 101}, {"no": 22, "title": "不断发展的现代社会", "kind": "lesson", "page": 102, "subs": [], "printed_end": 106}, {"no": 23, "title": "活动课：时事溯源", "kind": "activity", "page": 107, "subs": [], "printed_end": 107}], "page": 91, "goals": [], "front_page": 91, "printed_end": 107}], "appendix": [], "stats": {"units": 6, "lessons": 23, "subs": 0, "appendix": 0}, "_src": "scan"}</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var S = D.stats || {};
+  var SCAN = D._src === 'scan';
+  var anyGoal = (D.units||[]).some(function(u){ return (u.goals||[]).length; });
+  var el = function(t, c, h){ var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
+  var esc = function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+
+  // 扫描册的子目、附录都没抽：写成 0 会被读成「教材里没有」，所以换成一句实话
+  var statItems = SCAN ? [['units','单元'],['lessons','课']]
+                       : [['units','单元'],['lessons','课'],['subs','子目'],['appendix','附录']];
+  statItems.forEach(function(p){
+    document.getElementById('stats').appendChild(el('div','stat','<b>'+(S[p[0]]||0)+'</b>'+p[1]));
+  });
+  if (SCAN) document.getElementById('stats').appendChild(el('div','stat','扫描版 · 子目未抽'));
+
+  var nav = document.getElementById('nav'), body = document.getElementById('body');
+  var units = D.units || [];
+  function pg(p){ return p==null ? '' : 'p'+p; }
+
+  units.forEach(function(u, i){
+    var a = el('a', '', '<span>'+esc(u.no_cn||('第'+u.no+'单元'))+'</span><i>p'+u.page+'</i>');
+    a.href = '#u'+i; a.dataset.i = i;
+    nav.appendChild(a);
+
+    var art = el('article'); art.id = 'u'+i;
+    var range = 'p'+u.page + (u.printed_end ? '–'+u.printed_end : '');
+    art.appendChild(el('h2','','第'+u.no+'单元 <span>'+range+'</span><small>'+esc(u.name)+'</small>'));
+
+    if ((u.goals||[]).length) {
+      var g = el('div','goals','<h3>教材写的单元要求</h3>' +
+        u.goals.map(function(s){ return '<p>'+esc(s)+'</p>'; }).join(''));
+      art.appendChild(g);
+    } else if (anyGoal) {
+      art.appendChild(el('p','empty','（教材这一单元的扉页没有印单元要求）'));
+    }
+
+    var lessons = u.lessons || [];
+    if (!lessons.length) {
+      art.appendChild(el('p','empty','这一单元暂无课目。'));
+    } else {
+      var ol = el('ol','lessons');
+      lessons.forEach(function(x){
+        var act = x.kind === 'activity';
+        var li = el('li');
+        li.appendChild(el('span','no'+(act?' act':''), act ? '活动' : '课'+x.no));
+        li.appendChild(el('span','','<span class="tt">'+esc(x.title)
+          + (act && !/^活动课/.test(x.title) ? '<em>活动课</em>' : '') + '</span>'));
+        li.appendChild(el('span','pg',pg(x.page) + (x.printed_end && x.printed_end!==x.page ? '–'+x.printed_end : '')));
+        if ((x.subs||[]).length) {
+          li.appendChild(el('div','subs', x.subs.map(function(s){ return '<span>'+esc(s)+'</span>'; }).join('')));
+        } else if (!act && !SCAN) {
+          li.appendChild(el('div','subs none','（教材里这一课没有小标题）'));
+        }
+        ol.appendChild(li);
+      });
+      art.appendChild(ol);
+    }
+    body.appendChild(art);
+  });
+
+  if ((D.appendix||[]).length) {
+    var ap = el('div','appx','<h2>书末附录</h2>' + D.appendix.map(function(a){
+      return '<div><span>'+esc(a.name)+'</span><span class="pg">p'+a.page+'</span></div>';
+    }).join(''));
+    body.appendChild(ap);
+  }
+
+  function mark(){
+    var id = (location.hash||'').replace('#u','');
+    Array.prototype.forEach.call(nav.querySelectorAll('a'), function(a){
+      a.className = (a.dataset.i === id) ? 'on' : '';
+    });
+    var t = id ? document.getElementById('u'+id) : null;
+    if (t) t.scrollIntoView({block:'start'});
+  }
+  window.addEventListener('hashchange', mark);
+  if (!location.hash && units.length) location.hash = 'u0';
+  mark();
+})();
+</script>
+</body>
+</html>
