@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""把 marble_scopes.py 的四块对照画成一页：output/web/marble.html。
+"""把 marble_scopes.py 的五块对照画成一页：output/web/marble.html。
 
-D-232：四块是 数学 / 科学 / 历史 / 语文——每块自己的 Marble 分母、自己的换算率，
+D-232：四块是 数学 / 科学 / 历史 / 语文（D-239 加第五块 英语）——每块自己的 Marble 分母、自己的换算率，
 判定阈值共用一条，所以四块的「缺 / 更细」可以互相读。
 数学不再切小学 / 初中（D-227 那版切成两块，同一领域在两块里会得出相反结论）。
 语文对的是 Marble English：两边都是母语课程，切的是同一种东西。
@@ -149,7 +149,7 @@ def note(title, body):
     return ('    <div class="note"><b>%s</b><span>%s</span></div>' % (title, body))
 
 
-# ---------------- 四块各自的文案 ----------------
+# ---------------- 各块自己的文案 ----------------
 def panel_math(s):
     import json
     import build_marble_compare as M
@@ -391,14 +391,77 @@ def panel_chn(s):
         notes=notes)
 
 
+# ---------------- 英语 × Marble English（D-239） ----------------
+def panel_eng(s):
+    rows = {r["domain"]: r for r in s["rows"]}
+    read, gram, wr, pron = (rows["Reading Comprehension"], rows["Grammar & Punctuation"],
+                            rows["Writing Composition"], rows["Phonics & Word Reading"])
+    voc, spell, speak, th = (rows["Vocabulary"], rows["Spelling & Word Study"],
+                             rows["Speaking & Listening"], rows["English Thinking"])
+    hand = rows["Handwriting & Transcription"]
+    lede = (
+        "英语这块对的是同一个 <b>Marble English</b>——和语文那块<b>同一批 %d 条、同一组 %d 个域</b>，"
+        "尺子是一把。但两边不是同一门课：语文是母语课，英语是外语课，"
+        "所以两块各用自己的分母与换算率，<b>不能横向相加，也不能互相比较</b>。"
+        "它 %d 条，我们人教 %d 册 %d 个单元 <b>%d 条</b>单元目标（每单元 2–4 条「能做什么」），"
+        "换算率 <b>%.2f</b>——它一条 ≈ 我们 %.1f 条。"
+        % (s["n_mar"], s["n_dom_mar"], s["n_mar"], s["n_books"], s["n_units"], s["n_our"],
+           s["rate"], 1 / s["rate"]))
+    notes = "\n".join([
+        note("口语交际 %d 对 %d" % (speak["our"], speak["mar"]),
+             "外语课的主线就是「用英语做事」：Greet people、Ask the way、Order food…"
+             "我们 %d 条目标里有 %d 条落在这一格，是它的 <b>%.1f 倍</b>。"
+             "它把听与说合成一格、总共只有 %d 条，条目本来就不密。"
+             % (s["n_our"], speak["our"], speak["our"] / float(speak["mar"]), speak["mar"])),
+        note("阅读理解 %d 对 %d、写作 %d 对 %d" % (read["our"], read["mar"], wr["our"], wr["mar"]),
+             "人教英语<b>不把阅读单列成目标</b>——读是课文本身，不是一条独立的能力目标；"
+             "写作要到八年级下才出现（写日记、写读书报告、写新年决心），所以只有 %d 条。"
+             "它把阅读拆成推断 / 主旨 / 结构各一条，写作拆成构思 / 起草 / 修改各一条。"
+             % wr["our"]),
+        note("语法与标点 %d 对 %d" % (gram["our"], gram["mar"]),
+             "教材把每单元的语法写在<b>一条</b>目标里（simple present tense、object clauses、"
+             "the passive voice…），所以我们只有 %d 条；它把语法拆到标点、大小写、词形这一层，"
+             "%d 条。这不是我们讲得少，是我们<b>登记得粗</b>——条目粒度不同。"
+             % (gram["our"], gram["mar"])),
+        note("拼写 %d 条、书写 %d 条，我们 0" % (spell["mar"], hand["mar"]),
+             "它这两格是母语课的东西：自然拼读规则、拼写测验、抄写与书写规范。"
+             "人教英语作为外语课没有这两项训练，我们的目标里一条都抽不出来。"
+             "<b>空着是结论，不是漏数。</b>"),
+        note("分水岭在七年级上",
+             "小学段（3上–6上）只有口语、词汇、字母三样；语法要到 7 上才作为独立目标出现，"
+             "写作到 8 下，阅读只有 9 上 1 条。这是教材编排（小学重听说、初中才系统讲语法），"
+             "不是分类偏好。"),
+    ])
+    return dict(
+        kicker="对照 ⑤ · 人教版英语（11 册）× Marble English（母语课程，按 domain）",
+        h1="它的 English 切成 %d 条，我们的英语切成 %d 条" % (s["n_mar"], s["n_our"]),
+        lede=lede,
+        scope=("口径四条：<b>①</b> Marble 侧与「语文」那块<b>完全同一批</b> %d 条 / %d 个域（%s）——"
+               "一把尺子量两门课，是因为这两门课考的是同一组能力名；"
+               "<b>②</b> 我方 = 人教英语 %d 册 %d 个单元的 <b>%d 条单元目标</b>"
+               "（<code>concepts.json</code> 里 subject=en 的全部 function 条目，小学 %d 条 + 初中 %d 条）；"
+               "<b>③</b> 每条只挂一个域，规则写在 <code>marble_scopes.py</code> 的 <code>cls_en</code>："
+               "按教材动词判，语法只认术语（tense / clause / adjective…），不认 <code>use</code>；"
+               "<b>④</b> 「话题 + 语法」二合一的条目（talk about X in the simple present tense）"
+               "<b>归语法</b>，因为教材写在语法栏——所以口语那 %d 条是纯交际的下限。"
+               % (s["n_mar"], s["n_dom_mar"], s["band"], s["n_books"], s["n_units"], s["n_our"],
+                  s["n_pri"], s["n_jun"], speak["our"])),
+        stats=[("Marble English", "%d 条 / %d 域" % (s["n_mar"], s["n_dom_mar"])),
+               ("人教英语", "%d 册 %d 单元 %d 条" % (s["n_books"], s["n_units"], s["n_our"])),
+               ("小学 / 初中", "%d / %d 条" % (s["n_pri"], s["n_jun"])),
+               ("粒度换算率", "%.2f" % s["rate"])],
+        legend=[("light", "Marble English"), ("dark", "人教英语（单元目标）")],
+        notes=notes)
+
+
 TOKENS_CSS = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
 
-TABS = [("math", "数学"), ("sci", "科学"), ("hist", "历史"), ("chn", "语文")]
+TABS = [("math", "数学"), ("sci", "科学"), ("hist", "历史"), ("chn", "语文"), ("eng", "英语")]
 
 panels = []
 for i, s in enumerate(S.SCOPES):
     p = {"math": panel_math, "sci": panel_sci,
-         "hist": panel_hist, "chn": panel_chn}[s["id"]](s)
+         "hist": panel_hist, "chn": panel_chn, "eng": panel_eng}[s["id"]](s)
     h, svg = chart(s["rows"])
     chartbox = ('<div class="chart"><svg viewBox="0 0 %d %d" role="img" '
                 'aria-label="%s 的 domain 双条对照">\n%s\n  </svg></div>'
@@ -435,7 +498,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marble × 人教版：按领域对照（数学 · 科学 · 历史 · 语文）</title>
+<title>Marble × 人教版：按领域对照（数学 · 科学 · 历史 · 语文 · 英语）</title>
 <style>
 %(tokens)s
   *{box-sizing:border-box}
@@ -479,20 +542,20 @@ HTML = """<!DOCTYPE html>
 </head>
 <body class="subj-math">
 <div class="wrap">
-  <p class="topline">对照 · Marble os-taxonomy v1 × 本项目（人教版）——按 Marble 的 domain 维度，四块各用各的尺子（数学 / 科学 / 历史 / 语文）</p>
+  <p class="topline">对照 · Marble os-taxonomy v1 × 本项目（人教版）——按 Marble 的 domain 维度，五块各用各的尺子（数学 / 科学 / 历史 / 语文 / 英语）</p>
   <nav class="tabs">%(tabs)s</nav>
 %(panels)s
   <footer>
     数据：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1 的
     <code>data/topics.json</code>（1810 条，ODbL-1.0 / CC-BY-SA-4.0）与 <code>dependencies.json</code>；
-    本项目 <code>data/derived/concepts.json</code>（数学）、<code>data/derived/phy|chem/*/knowledge_index.json</code>
+    本项目 <code>data/derived/concepts.json</code>（数学 / 英语）、<code>data/derived/phy|chem/*/knowledge_index.json</code>
     （物理 / 化学单元目标）、<code>data/derived/hist/*/outline.json</code>（历史六册）、
     <code>data/derived/chn/*</code>（语文 18 册）、<code>data/derived/concepts_supplement.json</code>（活动页补录）。
     映射表 <code>marble_map.json</code>（数学主题→域）、<code>marble_sci_map.json</code>（物理化学单元→域）、
     <code>marble_scopes.py</code> 内 <code>HIST_UNITS</code>（历史单元→域）与
-    <code>cls_goal / cls_item</code>（语文条目→域）。
+    <code>cls_goal / cls_item</code>（语文条目→域）与 <code>cls_en</code>（英语目标→域）。
     生成脚本 <code>scripts/marble_scopes.py</code> + <code>scripts/build_marble_html.py</code>。
-    四块都只做领域级对照，不做逐条匹配——两边的「一条」不是同一个东西。
+    五块都只做领域级对照，不做逐条匹配——两边的「一条」不是同一个东西。
   </footer>
 </div>
 <script>

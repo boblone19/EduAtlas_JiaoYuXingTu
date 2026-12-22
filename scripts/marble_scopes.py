@@ -24,6 +24,7 @@ D-232 改动（原 D-227 的四块是「数学·小学 / 数学·初中 / 科学
 """
 import json
 import os
+import re
 import sys
 import collections
 
@@ -435,7 +436,97 @@ def build_chn():
 
 chn = build_chn()
 
-SCOPES = [math, sci, hist, chn]
+
+# ---------------- 英语（人教 11 册 × Marble English） ----------------
+# D-239：和语文共用同一把尺子（同一批 327 条 Marble English、同一组 9 个 domain），
+# 但两边不是同一门课：语文是母语课，英语是外语课。所以两块各用自己的分母与换算率，
+# **横向不可比**——「语文阅读比它细」与「英语口语比它粗」不能放进一句话里。
+# 中文名也分开：它的「English Thinking」在语文叫「语文思维」、在英语叫「育人探究」。
+EN_DOM_CN = {
+    "Speaking & Listening": "口语交际",
+    "Grammar & Punctuation": "语法与标点",
+    "English Thinking": "育人探究",
+    "Writing Composition": "写作",
+    "Reading Comprehension": "阅读理解",
+    "Vocabulary": "词汇",
+    "Phonics & Word Reading": "字母与拼读",
+    "Spelling & Word Study": "拼写",
+    "Handwriting & Transcription": "书写",
+}
+# 英语单元目标是一句「能做什么」，域按教材动词判。语法只认术语，不认 \buse\b——
+# 「use computers properly / use English expressions」是交际，不是语法。
+_EN_GRAM = ("tense", "voice", "clause", "pronoun", "preposition", "conjunction",
+            "superlative", "comparative", "infinitive", "imperative", "adverb",
+            "quantifier", "structure", "possessive", "countable", "uncountable",
+            "exclamatory", "adjective", "be going to", "frequency words",
+            "identify ownership", "express dates", "express duration")
+
+
+def cls_en(c):
+    """一条英语单元目标 → Marble English 的一个域。顺序即优先级。"""
+    t = (c.get("name") or "").strip().lower()
+    if t.startswith("read letters") or "letters and sounds" in t or "phonic" in t:
+        return PRON
+    if "spell" in t:
+        return SPELL
+    if t.startswith("write letters") or "handwriting" in t or t.startswith("copy "):
+        return HAND
+    if re.search(r"\bwrite\b|\bwriting\b|book report|diary|resolution|personal profile", t):
+        return WRITE
+    if any(k in t for k in _EN_GRAM):
+        return GRAM
+    if re.search(r"\bread\b|\breading\b|literature|passage|comprehension|\bbooks\b", t):
+        return READ
+    # 小学大量目标是「认词、说得出这一串词」（Name school things / Count from 1 to 10），
+    # 教材写在词汇栏，不是交际栏。带 explain 的是「说观点」，留在口语里。
+    if re.match(r"^(name|count|add)\b", t) and "explain" not in t:
+        return VOCAB
+    if any(k in t for k in ("explore", "discover", "understand", "reflect", "find out",
+                            "learn about", "learn how", "make predictions")):
+        return THINK
+    return SPEAK
+
+
+def build_eng():
+    cs = json.load(open(os.path.join(ROOT, "data", "derived", "concepts.json"),
+                        encoding="utf-8"))["concepts"]
+    per = collections.Counter()
+    books, units = set(), set()
+    n_pri = n_jun = 0
+    for c in cs:
+        if c.get("subject") != "en" or not c.get("grade") or c.get("semester") not in ("a", "b"):
+            continue
+        per[cls_en(c)] += 1
+        books.add(c["book_id"])
+        units.add((c["book_id"], c.get("unit_name")))
+        if c["grade"] <= 6:
+            n_pri += 1
+        else:
+            n_jun += 1
+    mt = json.load(open(M.MARBLE, encoding="utf-8"))["topics"]
+    eng_t = [x for x in mt if x["subject"] == "English"]
+    mar = collections.Counter(x["domain"] for x in eng_t)
+    n_our = n_pri + n_jun
+    rate = len(eng_t) / float(n_our)
+    rows = []
+    for d in sorted(set(list(mar) + list(per)), key=lambda k: (-mar.get(k, 0), k)):
+        m, o = mar.get(d, 0), per.get(d, 0)
+        row = {"domain": d, "cn": EN_DOM_CN.get(d, ""), "mar": m, "our": o, "orig": o, "sup": 0}
+        row.update(judge(m, o, rate))
+        rows.append(row)
+    ages = [(x["ageRangeStart"], x["ageRangeEnd"]) for x in eng_t]
+    return {"id": "eng", "kind": "eng", "title": "英语（人教 11 册）",
+            "band": "%d–%d 岁" % (min(a for a, _ in ages), max(b for _, b in ages)),
+            "rows": _finish(rows), "n_mar": len(eng_t), "n_our": n_our,
+            "n_orig": n_our, "n_sup": 0, "rate": rate,
+            "n_units": len(units), "n_books": len(books),
+            "n_pri": n_pri, "n_jun": n_jun,
+            "n_dom_mar": len(mar), "n_dom_our": len(per)}
+
+
+eng = build_eng()
+
+SCOPES = [math, sci, hist, chn, eng]
 BY_ID = {s["id"]: s for s in SCOPES}
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marble × 人教版：按领域对照（数学 · 科学 · 历史 · 语文）</title>
+<title>Marble × 人教版：按领域对照（数学 · 科学 · 历史 · 语文 · 英语）</title>
 <style>
 /* 全站视觉底子 —— 三科共用一份，只在这里定义。
  *
@@ -134,8 +134,8 @@ button { font-family: inherit; }
 </head>
 <body class="subj-math">
 <div class="wrap">
-  <p class="topline">对照 · Marble os-taxonomy v1 × 本项目（人教版）——按 Marble 的 domain 维度，四块各用各的尺子（数学 / 科学 / 历史 / 语文）</p>
-  <nav class="tabs"><button class="tab on" data-p="math">数学</button><button class="tab" data-p="sci">科学</button><button class="tab" data-p="hist">历史</button><button class="tab" data-p="chn">语文</button></nav>
+  <p class="topline">对照 · Marble os-taxonomy v1 × 本项目（人教版）——按 Marble 的 domain 维度，五块各用各的尺子（数学 / 科学 / 历史 / 语文 / 英语）</p>
+  <nav class="tabs"><button class="tab on" data-p="math">数学</button><button class="tab" data-p="sci">科学</button><button class="tab" data-p="hist">历史</button><button class="tab" data-p="chn">语文</button><button class="tab" data-p="eng">英语</button></nav>
 
   <section class="panel" id="p-math">
   <p class="kicker">对照 ① · 人教版数学（小学 + 初中 18 册）× Marble Mathematics（全量 514 条）</p>
@@ -656,17 +656,122 @@ button { font-family: inherit; }
     <div class="note"><b>写作 94 对 41、口语交际 48 对 28</b><span>写作两边最接近（94 对 41，判「我略细」）；口语交际我们 48 条，来自每册的「口语交际」栏目与「复述/讲述」类目标。</span></div>
   </div>
   </section>
+  <section class="panel hide" id="p-eng">
+  <p class="kicker">对照 ⑤ · 人教版英语（11 册）× Marble English（母语课程，按 domain）</p>
+  <h1>它的 English 切成 327 条，我们的英语切成 308 条</h1>
+  <p class="lede">英语这块对的是同一个 <b>Marble English</b>——和语文那块<b>同一批 327 条、同一组 9 个域</b>，尺子是一把。但两边不是同一门课：语文是母语课，英语是外语课，所以两块各用自己的分母与换算率，<b>不能横向相加，也不能互相比较</b>。它 327 条，我们人教 11 册 99 个单元 <b>308 条</b>单元目标（每单元 2–4 条「能做什么」），换算率 <b>1.06</b>——它一条 ≈ 我们 0.9 条。</p>
+  <p class="scope">口径四条：<b>①</b> Marble 侧与「语文」那块<b>完全同一批</b> 327 条 / 9 个域（3–14 岁）——一把尺子量两门课，是因为这两门课考的是同一组能力名；<b>②</b> 我方 = 人教英语 11 册 99 个单元的 <b>308 条单元目标</b>（<code>concepts.json</code> 里 subject=en 的全部 function 条目，小学 154 条 + 初中 154 条）；<b>③</b> 每条只挂一个域，规则写在 <code>marble_scopes.py</code> 的 <code>cls_en</code>：按教材动词判，语法只认术语（tense / clause / adjective…），不认 <code>use</code>；<b>④</b> 「话题 + 语法」二合一的条目（talk about X in the simple present tense）<b>归语法</b>，因为教材写在语法栏——所以口语那 196 条是纯交际的下限。</p>
+  <ul class="stats"><li>Marble English <b>327 条 / 9 域</b></li><li>人教英语 <b>11 册 99 单元 308 条</b></li><li>小学 / 初中 <b>154 / 154 条</b></li><li>粒度换算率 <b>1.06</b></li></ul>
+  <div class="chart"><svg viewBox="0 0 1120 590" role="img" aria-label="eng 的 domain 双条对照">
+<defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#fff8ee" stroke-width="2.4" opacity=".75"/></pattern></defs>
+<text x="0" y="36" font-size="13.5" font-weight="600" fill="#2e2a26">Reading Comprehension</text>
+<text x="0" y="54" font-size="12.5" fill="#4a453d">阅读理解</text>
+<rect x="258" y="30" width="200.6" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="45" width="4.6" height="11" rx="3" fill="#1e63b0"/>
+<text x="465" y="39" font-size="11.5" fill="#9a9284">87</text>
+<text x="269" y="54" font-size="11.5" fill="#6f89ab">2</text>
+<rect x="760" y="28" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="43" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +85</text>
+<text x="0" y="94" font-size="13.5" font-weight="600" fill="#2e2a26">Grammar &amp; Punctuation</text>
+<text x="0" y="112" font-size="12.5" fill="#4a453d">语法与标点</text>
+<rect x="258" y="88" width="191.4" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="103" width="76.1" height="11" rx="3" fill="#1e63b0"/>
+<text x="455" y="97" font-size="11.5" fill="#9a9284">83</text>
+<text x="340" y="112" font-size="11.5" fill="#6f89ab">33</text>
+<rect x="760" y="86" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="101" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +48</text>
+<line x1="0" y1="74" x2="1120" y2="74" stroke="#ecdfca"/>
+<text x="0" y="152" font-size="13.5" font-weight="600" fill="#2e2a26">Writing Composition</text>
+<text x="0" y="170" font-size="12.5" fill="#4a453d">写作</text>
+<rect x="258" y="146" width="94.6" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="161" width="11.5" height="11" rx="3" fill="#1e63b0"/>
+<text x="359" y="155" font-size="11.5" fill="#9a9284">41</text>
+<text x="276" y="170" font-size="11.5" fill="#6f89ab">5</text>
+<rect x="760" y="144" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="159" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +36</text>
+<line x1="0" y1="132" x2="1120" y2="132" stroke="#ecdfca"/>
+<text x="0" y="210" font-size="13.5" font-weight="600" fill="#2e2a26">Phonics &amp; Word Reading</text>
+<text x="0" y="228" font-size="12.5" fill="#4a453d">字母与拼读</text>
+<rect x="258" y="204" width="66.9" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="219" width="13.8" height="11" rx="3" fill="#1e63b0"/>
+<text x="331" y="213" font-size="11.5" fill="#9a9284">29</text>
+<text x="278" y="228" font-size="11.5" fill="#6f89ab">6</text>
+<rect x="760" y="202" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="217" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +23</text>
+<line x1="0" y1="190" x2="1120" y2="190" stroke="#ecdfca"/>
+<text x="0" y="268" font-size="13.5" font-weight="600" fill="#2e2a26">Speaking &amp; Listening</text>
+<text x="0" y="286" font-size="12.5" fill="#4a453d">口语交际</text>
+<rect x="258" y="262" width="64.6" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="277" width="452.0" height="11" rx="3" fill="#1e63b0"/>
+<text x="329" y="271" font-size="11.5" fill="#9a9284">28</text>
+<text x="716" y="286" font-size="11.5" fill="#6f89ab">196</text>
+<rect x="760" y="260" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="275" text-anchor="middle" font-size="11.5" fill="#154a86">更细 180</text>
+<line x1="0" y1="248" x2="1120" y2="248" stroke="#ecdfca"/>
+<text x="0" y="326" font-size="13.5" font-weight="600" fill="#2e2a26">Vocabulary</text>
+<text x="0" y="344" font-size="12.5" fill="#4a453d">词汇</text>
+<rect x="258" y="320" width="53.0" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="335" width="55.3" height="11" rx="3" fill="#1e63b0"/>
+<text x="317" y="329" font-size="11.5" fill="#9a9284">23</text>
+<text x="319" y="344" font-size="11.5" fill="#6f89ab">24</text>
+<rect x="760" y="318" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="333" text-anchor="middle" font-size="11.5" fill="#154a86">更细 2</text>
+<line x1="0" y1="306" x2="1120" y2="306" stroke="#ecdfca"/>
+<text x="0" y="384" font-size="13.5" font-weight="600" fill="#2e2a26">Spelling &amp; Word Study</text>
+<text x="0" y="402" font-size="12.5" fill="#4a453d">拼写</text>
+<rect x="258" y="378" width="50.7" height="11" rx="3" fill="#b9cde5"/>
+<text x="315" y="387" font-size="11.5" fill="#9a9284">22</text>
+<rect x="760" y="376" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="391" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="364" x2="1120" y2="364" stroke="#ecdfca"/>
+<text x="0" y="442" font-size="13.5" font-weight="600" fill="#2e2a26">English Thinking</text>
+<text x="0" y="460" font-size="12.5" fill="#4a453d">育人探究</text>
+<rect x="258" y="436" width="16.1" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="451" width="96.9" height="11" rx="3" fill="#1e63b0"/>
+<text x="280" y="445" font-size="11.5" fill="#9a9284">7</text>
+<text x="361" y="460" font-size="11.5" fill="#6f89ab">42</text>
+<rect x="760" y="434" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="449" text-anchor="middle" font-size="11.5" fill="#154a86">更细 38</text>
+<line x1="0" y1="422" x2="1120" y2="422" stroke="#ecdfca"/>
+<text x="0" y="497" font-size="12.5" font-weight="600" fill="#2e2a26">Handwriting</text>
+<text x="0" y="512" font-size="12.5" font-weight="600" fill="#2e2a26">&amp; Transcription</text>
+<text x="0" y="529" font-size="12.5" fill="#4a453d">书写</text>
+<rect x="258" y="494" width="16.1" height="11" rx="3" fill="#b9cde5"/>
+<text x="280" y="503" font-size="11.5" fill="#9a9284">7</text>
+<rect x="760" y="492" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="507" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="480" x2="1120" y2="480" stroke="#ecdfca"/>
+<line x1="258" y1="538" x2="710" y2="538" stroke="#d9cdb8"/>
+<line x1="258.0" y1="538" x2="258.0" y2="543" stroke="#d9cdb8"/>
+<text x="258.0" y="557" text-anchor="middle" font-size="11" fill="#b3a893">0</text>
+<line x1="373.3" y1="538" x2="373.3" y2="543" stroke="#d9cdb8"/>
+<text x="373.3" y="557" text-anchor="middle" font-size="11" fill="#b3a893">50</text>
+<line x1="488.6" y1="538" x2="488.6" y2="543" stroke="#d9cdb8"/>
+<text x="488.6" y="557" text-anchor="middle" font-size="11" fill="#b3a893">100</text>
+<line x1="603.9" y1="538" x2="603.9" y2="543" stroke="#d9cdb8"/>
+<text x="603.9" y="557" text-anchor="middle" font-size="11" fill="#b3a893">150</text>
+  </svg></div>
+  <div class="legend"><span><i style="background:#b9cde5"></i>Marble English</span><span><i style="background:#1e63b0"></i>人教英语（单元目标）</span></div>
+  <div class="notes">
+    <p class="noteshead">图上看不出来的几件事</p>
+    <div class="note"><b>口语交际 196 对 28</b><span>外语课的主线就是「用英语做事」：Greet people、Ask the way、Order food…我们 308 条目标里有 196 条落在这一格，是它的 <b>7.0 倍</b>。它把听与说合成一格、总共只有 28 条，条目本来就不密。</span></div>
+    <div class="note"><b>阅读理解 2 对 87、写作 5 对 41</b><span>人教英语<b>不把阅读单列成目标</b>——读是课文本身，不是一条独立的能力目标；写作要到八年级下才出现（写日记、写读书报告、写新年决心），所以只有 5 条。它把阅读拆成推断 / 主旨 / 结构各一条，写作拆成构思 / 起草 / 修改各一条。</span></div>
+    <div class="note"><b>语法与标点 33 对 83</b><span>教材把每单元的语法写在<b>一条</b>目标里（simple present tense、object clauses、the passive voice…），所以我们只有 33 条；它把语法拆到标点、大小写、词形这一层，83 条。这不是我们讲得少，是我们<b>登记得粗</b>——条目粒度不同。</span></div>
+    <div class="note"><b>拼写 22 条、书写 7 条，我们 0</b><span>它这两格是母语课的东西：自然拼读规则、拼写测验、抄写与书写规范。人教英语作为外语课没有这两项训练，我们的目标里一条都抽不出来。<b>空着是结论，不是漏数。</b></span></div>
+    <div class="note"><b>分水岭在七年级上</b><span>小学段（3上–6上）只有口语、词汇、字母三样；语法要到 7 上才作为独立目标出现，写作到 8 下，阅读只有 9 上 1 条。这是教材编排（小学重听说、初中才系统讲语法），不是分类偏好。</span></div>
+  </div>
+  </section>
   <footer>
     数据：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1 的
     <code>data/topics.json</code>（1810 条，ODbL-1.0 / CC-BY-SA-4.0）与 <code>dependencies.json</code>；
-    本项目 <code>data/derived/concepts.json</code>（数学）、<code>data/derived/phy|chem/*/knowledge_index.json</code>
+    本项目 <code>data/derived/concepts.json</code>（数学 / 英语）、<code>data/derived/phy|chem/*/knowledge_index.json</code>
     （物理 / 化学单元目标）、<code>data/derived/hist/*/outline.json</code>（历史六册）、
     <code>data/derived/chn/*</code>（语文 18 册）、<code>data/derived/concepts_supplement.json</code>（活动页补录）。
     映射表 <code>marble_map.json</code>（数学主题→域）、<code>marble_sci_map.json</code>（物理化学单元→域）、
     <code>marble_scopes.py</code> 内 <code>HIST_UNITS</code>（历史单元→域）与
-    <code>cls_goal / cls_item</code>（语文条目→域）。
+    <code>cls_goal / cls_item</code>（语文条目→域）与 <code>cls_en</code>（英语目标→域）。
     生成脚本 <code>scripts/marble_scopes.py</code> + <code>scripts/build_marble_html.py</code>。
-    四块都只做领域级对照，不做逐条匹配——两边的「一条」不是同一个东西。
+    五块都只做领域级对照，不做逐条匹配——两边的「一条」不是同一个东西。
   </footer>
 </div>
 <script>

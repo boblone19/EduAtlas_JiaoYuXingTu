@@ -24,6 +24,7 @@ import json, io, os, math, collections, sys, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import build_galaxy, build_marble_galaxy          # D-150：直接取数据，不再读两个单页的内联 payload
+import marble_scopes as MS                        # D-239：英语的域与分类规则跟 marble.html 共用一份
 COV = os.path.join(ROOT, "data/derived/marble_coverage.json")
 GUIDE = os.path.join(ROOT, "data/derived/pre6_guide.json")
 CONC = os.path.join(ROOT, "data/derived/pre6_concepts.json")
@@ -94,54 +95,16 @@ DOM_CN.update(CHN_DOM_CN)          # 与数学 12 域不重名，直接并进同
 
 # ============ 英语（D-238）：格 = (册 × 域)，域直接用 Marble English 那 9 个 ============
 # 改之前英语一个单元一个星团，整条扇区是"一整条带子"——用户看到的"只有一条"就是这个。
-# 域不另立一套，就用 marble.html 里对语文那 9 个（也就是 Marble English 的 domain），
-# 于是"语文的一缕"和"英语的一缕"是同一个域，两科能在同一张盘上对着读。
+# 域与分类规则不在这里另写一套：`cls_en` 与 `EN_DOM_CN` 都放在 marble_scopes.py，
+# 与 marble.html 的「对照 ⑤ · 英语」共用同一份规则（D-239），免得盘上一缕、对照页一格各说各话。
 # 代价先说清：人教英语是外语课，Marble 的 English 是母语课。它的拼读 / 书写 / 拼写三维
-# 在外语课里本来就薄（拼读只有三年级那 7 条"Read letters"，书写与拼写几乎没有），
-# 分出来会是几条很短的缕，甚至 0——那是课程性质，不是没抽到。
-EN_DOM_CN = {
-    "Speaking & Listening": "口语交际",
-    "Grammar & Punctuation": "语法·标点",
-    "English Thinking": "思维·育人探究",
-    "Writing Composition": "写作",
-    "Reading Comprehension": "阅读理解",
-    "Vocabulary": "词汇",
-    "Phonics & Word Reading": "字母与拼读",
-    "Spelling & Word Study": "拼写",
-    "Handwriting & Transcription": "书写",
-}
+# 在外语课里本来就薄（拼读只有三年级那 6 条"Read letters"，书写与拼写几乎没有）——
+# 那是课程性质，不是没抽到。
+EN_DOM_CN = MS.EN_DOM_CN
 # 语法术语表：一条目标里出现这些词，就是教材写在"语法栏"的那一条（每单元通常只有 1 条）。
 # 不用 \buse\b 判——"use computers properly / use English expressions"是交际，不是语法。
-_EN_GRAM = ("tense", "voice", "clause", "pronoun", "preposition", "conjunction",
-            "superlative", "comparative", "infinitive", "imperative", "adverb",
-            "quantifier", "structure", "possessive", "countable", "uncountable",
-            "exclamatory", "adjective", "be going to", "frequency words",
-            "identify ownership", "express dates", "express duration")
-
-
-def cls_en(c):
-    """一条英语单元目标 → Marble English 的一个域。顺序即优先级，按教材动词判。"""
-    t = (c.get("name") or "").strip().lower()
-    if t.startswith("read letters") or "letters and sounds" in t or "phonic" in t:
-        return "Phonics & Word Reading"
-    if "spell" in t:
-        return "Spelling & Word Study"
-    if t.startswith("write letters") or "handwriting" in t or t.startswith("copy "):
-        return "Handwriting & Transcription"
-    if re.search(r"\bwrite\b|\bwriting\b|book report|diary|resolution|personal profile", t):
-        return "Writing Composition"
-    if any(k in t for k in _EN_GRAM):
-        return "Grammar & Punctuation"
-    if re.search(r"\bread\b|\breading\b|literature|passage|comprehension|\bbooks\b", t):
-        return "Reading Comprehension"
-    # 小学英语大量目标是"认词、说得出这一串词"（Name school things / Count from 1 to 10），
-    # 教材把它们写在词汇栏，不是交际栏。带 explain 的是"说观点"，留在口语里。
-    if re.match(r"^(name|count|add)\b", t) and "explain" not in t:
-        return "Vocabulary"
-    if any(k in t for k in ("explore", "discover", "understand", "reflect", "find out",
-                            "learn about", "learn how", "make predictions")):
-        return "English Thinking"
-    return "Speaking & Listening"
+# 规则本体在 marble_scopes.cls_en（与 marble.html 英语面板共用），这里只留一个别名。
+cls_en = MS.cls_en
 
 
 def dom_label(dom, nb):
