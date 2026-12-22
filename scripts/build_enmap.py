@@ -50,7 +50,7 @@ PREP = [
 
 # 版面：纵轴是册次（一年级上 在最下、六年级下 在最上），横轴是域，列里是话题桩——同一朝向。
 # 桩距压到 13：44 根桩的那一列也只有 572 宽，整幅能塞进 1225 的容器，不用横向拖。
-PAD_LEFT, PAD_TOP, PAD_BOTTOM, PAD_RIGHT = 88, 50, 344, 28
+PAD_LEFT, PAD_TOP, PAD_BOTTOM, PAD_RIGHT = 88, 50, 250, 28
 ROWH = 64
 PW = 13            # 桩距
 DOM_PAD = 18       # 列内左右留白
