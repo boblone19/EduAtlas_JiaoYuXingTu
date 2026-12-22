@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """把 marble_scopes.py 的四块对照画成一页：output/web/marble.html。
 
-D-227：原来只有「数学 × 小学六年」一张图（标题「同样六年」）。现在四块并列：
-数学·小学 / 数学·初中 / 科学 / 历史——每块自己的 Marble 年龄带、自己的分母、自己的换算率，
+D-232：四块是 数学 / 科学 / 历史 / 语文——每块自己的 Marble 分母、自己的换算率，
 判定阈值共用一条，所以四块的「缺 / 更细」可以互相读。
+数学不再切小学 / 初中（D-227 那版切成两块，同一领域在两块里会得出相反结论）。
+语文对的是 Marble English：两边都是母语课程，切的是同一种东西。
 
 复用全站 tokens.css（纸色底 + 数学蓝），双击即用、不联网。
 """
@@ -146,107 +147,76 @@ def note(title, body):
 
 
 # ---------------- 四块各自的文案 ----------------
-def panel_math_pri(s):
+def panel_math(s):
+    import json
     import build_marble_compare as M
-    meas = next(r for r in s["rows"] if r["domain"] == "Measurement")
-    frac = next(r for r in s["rows"] if r["domain"] == "Fractions")
     import unit_theme as UT
-    frac_dec = sum(1 for c in M.main if UT.UNIT_THEME[c["unit_id"]] == "小数")
+    n_dec = sum(1 for c in json.load(open(M.CONCEPTS, encoding="utf-8"))["concepts"]
+                if c["subject"] == "math" and c["type"] in ("concept", "skill")
+                and not c["book_id"].endswith("-hn")
+                and UT.UNIT_THEME.get(c["unit_id"]) == "小数")
+    # Marble 侧同名域的年龄带分布：用来解释「它这块细不细」而不是空口说
+    def _band(d, lo, hi):
+        return sum(1 for x in M.mall if x["domain"] == d
+                   and x["ageRangeStart"] >= lo and x["ageRangeEnd"] <= hi)
+    n_geo_pri, n_geo_jun = _band("Geometry", 5, 13), _band("Geometry", 11, 16)
+    n_alg_pri, n_alg_jun = _band("Algebra", 5, 13), _band("Algebra", 11, 16)
+    rows = {r["domain"]: r for r in s["rows"]}
+    geo, alg = rows["Geometry"], rows["Algebra"]
+    cnt = rows["Counting & Cardinality"]
+    frac = rows["Fractions"]
     lede = (
-        "两个体系不是同一种东西：Marble 按「可教的一个想法」切，一条能单独教、单独测；"
-        "我们按教材的单元目标切，一条是一册书一个单元里的一句话。所以条数差 %.2f 倍是粒度差，不是谁更全。"
-        "真正要比的是：<b>扣掉这个粒度差之后，哪一块谁切得更细</b>。我们的 %d 条里，"
-        "有 <b>%d 条是从教材的活动单元里补回来的</b>——那几块教材编成了活动页，当初整块记成一条 activity，"
-        "里面的知识点一条都没进图。" % (s["rate"], s["n_our"], s["n_sup"]))
+        "这一块不再切小学 / 初中。同一套 taxonomy、同一个科目，切两段只是换年龄带，"
+        "同一个领域在小学段说「它细」、在初中段说「我细」——那是尺子被截成两段，不是两个结论。"
+        "Marble 数学全量 <b>%d 条</b>，我们人教 %d 册 %d 个单元切出 <b>%d 条</b>"
+        "（小学 %d 条 / 初中 %d 条，其中活动页补录 %d 条），换算率 <b>%.2f</b>："
+        "两边颗粒差不多一样粗，所以这一块可以逐个领域直接比，不用先做年龄折算。"
+        % (s["n_mar"], s["n_books"], s["n_units"], s["n_our"], s["n_pri"], s["n_jun"],
+           s["n_sup"], s["rate"]))
     notes = "\n".join([
-        note("测量那一行",
-             "补录前这一行只有 %d 条，对它 %d 条，判「它细得多」。差的那些不是教材没教——"
-             "时间（认钟表、年月日、24 时计时法）、人民币（元角分、换钱找零）、"
-             "质量（克千克吨、读秤）、长度测量（身体尺）在教材里编成了活动单元，抽取时整块记成一条 activity。"
-             "按原页补回 %d 条以后，我方 %d 条比它 %d 条，翻成「我细得多」。"
-             % (meas["orig"], meas["mar"], meas["sup"], meas["our"], meas["mar"])),
-        note("分数这一行",
-             "结论完全取决于小数放哪：本图按 Marble 的切法把小数并进 Fractions，于是 %d 比 %d、判「我略细」；"
-             "若按教材口径让小数独立成一线（小数那 %d 条划走），立刻变成 %d 比 %d、判「它细得多」。"
-             "同一个领域，两个相反结论。" % (frac["our"], frac["mar"], frac_dec,
-                                            frac["our"] - frac_dec, frac["mar"])),
-        note("补录的粒度",
-             "%d 条是按「一个板块一条」补的，和 <code>concepts.json</code> 一样粗。"
-             "若按 Marble 的 micro-topic 拆，光时间一块就能拆出二三十条，测量会一路「更细」到失真。"
-             % s["n_sup"]),
+        note("几何那一行",
+             "它 %d 条，我们 %d 条，判「我细得多」。它这 %d 条里有 %d 条落在 5–13 岁段、"
+             "11–16 岁段只剩 %d 条；而教材的几何是逐年累加的（一年级认图形、四年级角与平行、"
+             "六年级圆、八上全等、九下相似与圆），几乎每册都开一块，合起来就是我们条数多。"
+             % (geo["mar"], geo["our"], geo["mar"], n_geo_pri, n_geo_jun)),
+        note("代数那一行",
+             "它 %d 条，我们 %d 条。原因一样：它的代数 %d 条在 5–13 岁段、%d 条在 11–16 岁段，"
+             "而人教从七年级上册的有理数、整式、一元一次方程到九上的二次函数是一条贯通的线，"
+             "所以高年龄段是我们密得多。" % (alg["mar"], alg["our"], n_alg_pri, n_alg_jun)),
+        note("数数与基数 %d 条只有它有" % cnt["mar"],
+             "它有一整格是「数数、一一对应、基数」——那是 3–6 岁的前数学；"
+             "人教从一年级上册「20 以内数的认识」起步，没有把「数数」单列成一条线，"
+             "所以这一格我们是 0。不是缺，是学段起点不同。"),
+        note("分数这一行取决于小数放哪",
+             "本图按 Marble 的切法把小数并进 Fractions，于是 %d 比 %d。"
+             "若按教材口径让小数独立成一线（小数那 %d 条划走），分数立刻掉到 %d 条，判定会翻。"
+             "同一块内容，两个相反结论。" % (frac["mar"], frac["our"], n_dec, frac["our"] - n_dec)),
         note("结构差异",
-             "Marble 的数学 %d 条之间有 %s 条前置边（hard/soft + 一句理由），同一个概念可以跨年龄反复出现；"
+             "Marble 的 %d 条之间有 %s 条前置边（hard/soft + 一句理由），同一个概念可以跨年龄反复出现；"
              "我们一条概念绑一册教材的一条目标，没有前置边，先后关系只能从册次读。"
-             "所以这张图只能比「切得细不细」，比不了「先学什么后学什么」。" % (s["n_all"], "{:,}".format(s["n_edges"]))),
+             "这张图能比「切得细不细」，比不了「先学什么后学什么」。"
+             % (s["n_all"], "{:,}".format(s["n_edges"]))),
     ])
     return dict(
-        kicker="对照 ① · 人教版小学数学 × Marble taxonomy（同一把六年尺）",
-        h1="同样六年，Marble 切成 %d 条，我们切成 %d 条" % (s["n_mar"], s["n_our"]),
+        kicker="对照 ① · 人教版数学（小学 + 初中 18 册）× Marble Mathematics（全量 514 条）",
+        h1="Marble 数学切成 %d 条，我们 18 册切成 %d 条" % (s["n_mar"], s["n_our"]),
         lede=lede,
         scope=("口径四条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble domain，"
                "挂法按 Marble 的切法（小数并进 Fractions、运算律进 Mathematical Thinking），不按教材的切法；"
-               "<b>②</b> Marble 侧只取年龄整段落在 5–13 岁的 %d 条（本项目 1–6 年级 = 6–12 岁，前后各放宽 1 岁）；"
-               "<b>③</b> 本项目算 <b>%d 条 = 进图 %d + 补录 %d</b>，activity / review 本身仍不入；"
-               "<b>④</b> 补录的粒度与 <code>concepts.json</code> 一致——一个板块一条，不按 Marble 的 micro-topic 拆细。"
-               % (s["n_mar"], s["n_our"], s["n_orig"], s["n_sup"])),
-        stats=[("Marble 数学全量", "%d 条" % s["n_all"]),
-               ("小学段可比", "%d 条" % s["n_mar"]),
-               ("本项目", "%d 条" % s["n_our"]),
+               "<b>②</b> Marble 侧取 Mathematics 全部 %d 条，<b>不切年龄带</b>——"
+               "因为我方是 18 册全域，切年龄就没有可比的一边；"
+               "<b>③</b> 我方 = 进图 %d 条 + 活动页补录 %d 条 = <b>%d 条</b>，activity / review 不入，"
+               "「整理和复习」这类跨主题单元不挂域；<b>④</b> 湘教补充册（hn）不算「人教版数学」，"
+               "单列在口径里、不进分母。" % (s["n_mar"], s["n_orig"], s["n_sup"], s["n_our"])),
+        stats=[("Marble 数学", "%d 条" % s["n_mar"]),
+               ("本项目人教", "%d 册 %d 条" % (s["n_books"], s["n_our"])),
+               ("小学 / 初中", "%d / %d 条" % (s["n_pri"], s["n_jun"])),
                ("粒度换算率", "%.2f" % s["rate"])],
-        legend=[("light", "Marble（小学段）"), ("dark", "本项目"), ("hatch", "斜纹 = 活动页补录")],
+        legend=[("light", "Marble Mathematics"), ("dark", "本项目（人教 18 册）"),
+                ("hatch", "斜纹 = 活动页补录")],
         notes=notes)
 
 
-def panel_math_jun(s):
-    rows = {r["domain"]: r for r in s["rows"]}
-    geo, alg = rows["Geometry"], rows["Algebra"]
-    lede = (
-        "初中这块是上一块的对折：Marble 的数学重心压在 5–13 岁，"
-        "整段落在 11–16 岁的只有 <b>%d 条</b>；我们七至九年级 %d 册 %d 个单元切出 <b>%d 条</b>"
-        "（其中湘教补充册 %d 册 %d 条），按它的粒度折算率只有 <b>%.2f</b>。"
-        "也就是说：<b>初中数学是我们比它细</b>，而且是它一条 ≈ 我们 %.1f 条那种细。"
-        % (s["n_mar"], s["n_books"], s["n_units"], s["n_our"], s["n_hn_books"], s["n_hn"],
-           s["rate"], 1 / s["rate"]))
-    zero = [r["domain"] for r in s["rows"]
-            if r["our"] == 0 and r["verdict"] == "只有它有"]
-    notes = "\n".join([
-        note("几何、代数两块",
-             "它是 %d / %d、我们 %d / %d，两块都判「我细得多」。"
-             "不是它不讲几何代数——它把大量几何代数放在 5–13 岁段（小学那块里 Geometry %d、Algebra %d），"
-             "初中段只留了收尾的几条。"
-             % (geo["mar"], geo["our"], alg["mar"], alg["our"],
-                panel_math_pri.n_geo, panel_math_pri.n_alg)),
-        note("四行「只有它有」",
-             "%s 这一组在初中段它是 %d 条、我们 0 条，看着像我们缺；"
-             "其实是年龄带口径：这几块它全放在小学段（5–13 岁），初中段只剩零星几条。"
-             "同一批内容，换一条年龄带就换了结论——这也是为什么两块必须分开摆，不能合成一行。"
-             % ("、".join(zero) or "（无）",
-                sum(rows[d]["mar"] for d in zero))),
-        note("数学思维 9 条只有我有",
-             "教材初中把「运算律、推理、数学建模」编成了独立的一列（教材的「数学活动」「探究」），"
-             "Marble 在 11–16 岁段没有对应域。这条反过来证：判定阈值对两边是对称的，不是只挑它的长处。"),
-        note("年龄不是年级",
-             "Marble 的 ageRange 是近似区间，不是中国册次。这里用 11–16 岁对 7–9 年级（12–15 岁），"
-             "前后各放宽 1 岁，和小学那块同一个做法；若要严格同岁，这一块只剩 %d 条可比。"
-             % sum(1 for r in s["rows"] if r["mar"])),
-    ])
-    return dict(
-        kicker="对照 ② · 人教版初中数学 × Marble taxonomy（另一把三年尺）",
-        h1="初中三年，Marble 只剩 %d 条，我们切到 %d 条" % (s["n_mar"], s["n_our"]),
-        lede=lede,
-        scope=("口径三条：<b>①</b> Marble 侧取 ageRange 整段落在 11–16 岁的 %d 条，"
-               "对应七至九年级 12–15 岁，前后各放宽 1 岁；<b>②</b> 我方取 <code>concepts.json</code> 里 "
-               "grade ≥ 7 的 concept + skill <b>%d 条</b>（人教 %d 册 %d 单元 + 湘教补充 %d 册 %d 条，补录 %d 条），"
-               "「综合实践」单元不挂主题、不入；<b>③</b> 主题→domain 沿用同一张 "
-               "<code>marble_map.json</code>，判定阈值与上一块完全相同。"
-               % (s["n_mar"], s["n_our"], s["n_books"], s["n_units"], s["n_hn_books"],
-                  s["n_hn"], s["n_sup"])),
-        stats=[("Marble 数学全量", "514 条"),
-               ("初中段可比", "%d 条" % s["n_mar"]),
-               ("本项目", "%d 条" % s["n_our"]),
-               ("粒度换算率", "%.2f" % s["rate"])],
-        legend=[("light", "Marble（11–16 岁）"), ("dark", "本项目（7–9 年级）")],
-        notes=notes)
 
 
 def panel_sci(s):
@@ -301,51 +271,124 @@ def panel_sci(s):
 
 
 def panel_hist(s):
+    rows = {r["domain"]: r for r in s["rows"]}
+    mod, eg, early = rows["Modern History"], rows["Ancient Egypt"], rows["Early Societies"]
+    gr, med = rows["Ancient Greece & Rome"], rows["Medieval Times"]
     lede = (
-        "历史这块只有一边：Marble 有 <b>%d 个域 %d 条</b>，从古埃及、古希腊罗马到中世纪、近现代，"
-        "外加「历史思维」和「家庭与社区史」两域；我们<b>还没有人教历史册</b>，所以这一栏不是对照，"
-        "是<b>照它开册的目录</b>。人教历史七至九年级 6 册抽完以后，这张图才有第二根条。"
-        % (s["n_dom_mar"], s["n_mar"]))
+        "这一块两边都有册了：Marble History <b>%d 条 / %d 个域</b>，"
+        "我们人教 %d 册 %d 个单元 <b>%d 课</b>，换算率 <b>%.2f</b>——颗粒几乎一样粗。"
+        "但按它这 7 个域逐个挂上去，<b>%d 课（%d 个单元）落不进任何一格</b>："
+        "秦汉、魏晋南北朝、隋唐、辽宋夏金元、明清（至鸦片战争前）。"
+        "它的分类是「西方文明史 + 家庭社区史」，没有「中国王朝」这一格。"
+        % (s["n_mar"], s["n_dom_mar"], s["n_books"], s["n_units"], s["n_our"], s["rate"],
+           s["n_unmapped"], s["n_unmapped_units"]))
     notes = "\n".join([
-        note("它的切法",
-             "它按<b>文明 / 时段</b>切域，不按中国教材的「朝代 + 主题」切："
-             "古埃及、古希腊罗马、中世纪各成一域，近现代史只有 15 条，"
-             "「历史思维」（怎么读史料、怎么判因果）单列 11 条。"),
-        note("照它开册的顺序",
-             "先补「历史思维」（11 条，方法层，能跨册复用），再按文明域补内容；"
-             "「家庭与社区史」7 条是我们教材里完全没有的一域，最省事的做法是并进七年级上册的开学单元。"),
-        note("对比方法不变",
-             "抽完 6 册以后，照数学那块做：每个单元挂一个域，扣掉整体粒度差再看哪块谁细。"
-             "映射表另开一份 <code>marble_hist_map.json</code>，脚本不用改。"),
+        note("落不进的那 %d 课" % s["n_unmapped"],
+             "中国古代史占了人教历史的一半，而它的 7 个域里只有「早期社会」（史前与早期文明）"
+             "和「近现代史」能接住零散几课，中间两千年中国史在它的 taxonomy 里没有位置。"
+             "本图不硬塞：把这几课显式记成「它的域里没有这一格」，"
+             "不让它悄悄消失在分母里。"),
+        note("古埃及 %d 条、古希腊罗马 %d 条" % (eg["mar"], gr["mar"]),
+             "它把古埃及单列成 %d 条（尼罗河、法老、金字塔、象形文字），"
+             "古希腊罗马 %d 条；人教只在九上「文明的产生和古代亚非文明」「古代欧洲文明」"
+             "两单元里各用一课带过（古埃及 %d 课、古希腊罗马 %d 课）。这是详略差，不是我们讲少了世界史。"
+             % (eg["mar"], gr["mar"], eg["our"], gr["our"])),
+        note("近现代史 %d 课对 %d 条" % (mod["our"], mod["mar"]),
+             "中国近现代史（八上、八下）与两次世界大战、冷战（九上后半、九下）全压在它这一格里，"
+             "于是「我细得多」。分母被前面那 %d 课抽走以后，这一格的倍数没有比较意义——"
+             "看条数，看判定要看落空那一行。" % s["n_unmapped"]),
+        note("历史思维 %d 条只有它有" % rows["Historical Thinking"]["mar"],
+             "「怎么读史料、怎么判因果」它单列 11 条；我们散在各单元的「材料研读」「问题思考」栏目里，"
+             "抽取时算进课内，没有独立成线。要补的话最省事：从六册活动课里单拎一层。"),
+        note("家庭与社区史 %d 条只有它有" % rows["Family & Community History"]["mar"],
+             "口述史、家族史、社区变迁——我们教材里完全没有这一域。"
+             "七年级上册开学单元最接近，但那是「适应初中」不是「家史」。"),
     ])
     return dict(
-        kicker="对照 ④ · 人教历史（待补）× Marble History（按 domain）",
-        h1="历史：它 %d 个域 %d 条，我们 0 条" % (s["n_dom_mar"], s["n_mar"]),
+        kicker="对照 ③ · 人教版历史（6 册 34 单元）× Marble History（按 domain）",
+        h1="它 %d 个域 %d 条，我们 134 课里有 %d 课落不进它的格"
+        % (s["n_dom_mar"], s["n_mar"], s["n_unmapped"]),
         lede=lede,
-        scope=("口径两条：<b>①</b> Marble 侧取 History 全部 %d 条（%s）；"
-               "<b>②</b> 我方 = 0 条 —— 人教历史 7–9 年级 6 册尚未抽取，"
-               "本栏只摆海外侧的域清单，不编造我方的数。" % (s["n_mar"], s["band"])),
+        scope=("口径三条：<b>①</b> Marble 侧取 History 全部 %d 条（%s）；"
+               "<b>②</b> 我方颗粒是<b>课</b>（134 课），不是单元目标——历史教材的教学单元是课，"
+               "用单元比会把 34 单元对 122 条造成 4 倍虚差；"
+               "<b>③</b> 每个单元按它的 7 个域显式挂一次（<code>marble_scopes.py</code> 的 "
+               "<code>HIST_UNITS</code>），挂不上的记 None，不猜。" % (s["n_mar"], s["band"])),
         stats=[("Marble History", "%d 条 / %d 域" % (s["n_mar"], s["n_dom_mar"])),
-               ("我方册数", "0 册"),
-               ("可比性", "待补册")],
-        legend=[("light", "Marble History"), ("dark", "我方（暂无）")],
+               ("人教历史", "%d 册 %d 单元 %d 课" % (s["n_books"], s["n_units"], s["n_our"])),
+               ("落不进它的格", "%d 课" % s["n_unmapped"]),
+               ("粒度换算率", "%.2f" % s["rate"])],
+        legend=[("light", "Marble History"), ("dark", "人教历史（按课计）")],
         notes=notes)
 
 
-# 上一块图注要引这一块的数，先算出来挂上去
-import build_marble_compare as _M  # noqa: E402
-panel_math_pri.n_geo = next(r["mar"] for r in _M.rows if r["domain"] == "Geometry")
-panel_math_pri.n_alg = next(r["mar"] for r in _M.rows if r["domain"] == "Algebra")
+# ---------------- 语文 × Marble English ----------------
+def panel_chn(s):
+    rows = {r["domain"]: r for r in s["rows"]}
+    read, gram, wr, pron = (rows["Reading Comprehension"], rows["Grammar & Punctuation"],
+                            rows["Writing Composition"], rows["Phonics & Word Reading"])
+    voc, spell, speak = (rows["Vocabulary"], rows["Spelling & Word Study"],
+                         rows["Speaking & Listening"])
+    lede = (
+        "语文这块对的是 Marble 的 <b>English</b>——两边都是母语课程，切的是同一种东西："
+        "认字 / 词语 / 阅读 / 写作 / 口语 / 语法标点 / 书写 / 思维。"
+        "它 <b>%d 条 / %d 个域</b>，我们人教 %d 册 %d 个单元 <b>%d 条</b>"
+        "（小学 %d 条单元目标 + 初中 %d 条单元条目），换算率 <b>%.2f</b>——它一条 ≈ 我们 %.1f 条。"
+        % (s["n_mar"], s["n_dom_mar"], s["n_books"], s["n_units"], s["n_our"],
+           s["n_pri_goals"], s["n_jun_items"], s["rate"], 1 / s["rate"]))
+    notes = "\n".join([
+        note("阅读理解 %d 对 %d" % (read["our"], read["mar"]),
+             "中文教材是以课文为轴的：一册 8 个单元、每单元 3–4 篇课文，"
+             "课文本身是一条、阅读方法又是一条，所以「阅读」这一格自然占掉大头。"
+             "它把阅读理解拆得更细（推断、主旨、结构、作者意图各成一条），但总量只有 %d 条。"
+             % read["mar"]),
+        note("语法与标点 %d 对 %d" % (gram["our"], gram["mar"]),
+             "它把语法与标点单列成 %d 条（大写、句末标点、逗号、引号、从句），"
+             "我们的语法点散在「语文园地」「词句段运用」里，抽成目标句以后只剩 %d 条。"
+             "这一格差得最多，原因在抽取口径：中文教材不把语法编成独立目标行。" % (gram["mar"], gram["our"])),
+        note("它 Spelling & Word Study %d 条，我们 0" % spell["mar"],
+             "英语的拼写是独立的线（自然拼读、拼写规则、词形变化）；中文没有拼写测验，"
+             "字形辨误并进识字与书写两项，所以这一格我们空着。"
+             "空着是结论，不是漏数——如果硬把「形近字」塞进来，等于把中文削成英文的形状。"),
+        note("字词认读 %d 对 %d、词语积累 %d 对 %d" % (pron["our"], pron["mar"], voc["our"], voc["mar"]),
+             "它 Phonics &amp; Word Reading %d 条，我们的拼音与识字 %d 条；"
+             "它 Vocabulary %d 条，我们的词语积累 %d 条。中文的识字量压力在低年级集中释放"
+             "（一上就要认 300 字），所以这两格我们明显更密。"
+             % (pron["mar"], pron["our"], voc["mar"], voc["our"])),
+        note("写作 %d 对 %d、口语交际 %d 对 %d" % (wr["our"], wr["mar"], speak["our"], speak["mar"]),
+             "写作两边最接近（%d 对 %d，判「%s」）；口语交际我们 %d 条，"
+             "来自每册的「口语交际」栏目与「复述/讲述」类目标。"
+             % (wr["our"], wr["mar"], wr["verdict"], speak["our"])),
+    ])
+    return dict(
+        kicker="对照 ④ · 人教版语文（18 册）× Marble English（母语课程，按 domain）",
+        h1="它的 English 切成 %d 条，我们的语文切成 %d 条" % (s["n_mar"], s["n_our"]),
+        lede=lede,
+        scope=("口径四条：<b>①</b> Marble 侧取 English 全部 %d 条 / %d 个域（%s）；"
+               "<b>②</b> 我方 = 小学 %d 个单元的 <b>%d 条单元目标</b>（<code>goals</code>）"
+               "+ 初中 %d 个单元的 <b>%d 条单元条目</b>（课文 / 写作 / 阅读综合实践 / 名著导读 …）；"
+               "<b>③</b> 每条只挂一个域，挂法按教材栏目词（「口语交际」「习作」「标点」「识字」…），"
+               "不按语义猜，规则写在 <code>marble_scopes.py</code> 的 <code>cls_goal / cls_item</code>；"
+               "<b>④</b> 这是<b>课程分项</b>的对照，不是内容对照——中文的「识字」对英文的"
+               "「Phonics & Word Reading」，是位置对位置，不是同一个字对同一个词。"
+               % (s["n_mar"], s["n_dom_mar"], s["band"],
+                  s["n_pri_units"], s["n_pri_goals"], s["n_jun_units"], s["n_jun_items"])),
+        stats=[("Marble English", "%d 条 / %d 域" % (s["n_mar"], s["n_dom_mar"])),
+               ("人教语文", "%d 册 %d 单元 %d 条" % (s["n_books"], s["n_units"], s["n_our"])),
+               ("小学 / 初中", "%d / %d 条" % (s["n_pri_goals"], s["n_jun_items"])),
+               ("粒度换算率", "%.2f" % s["rate"])],
+        legend=[("light", "Marble English"), ("dark", "人教语文（单元目标 / 条目）")],
+        notes=notes)
+
 
 TOKENS_CSS = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
 
-TABS = [("math-pri", "数学 · 小学"), ("math-jun", "数学 · 初中"),
-        ("sci", "科学"), ("hist", "历史")]
+TABS = [("math", "数学"), ("sci", "科学"), ("hist", "历史"), ("chn", "语文")]
 
 panels = []
 for i, s in enumerate(S.SCOPES):
-    p = {"math-pri": panel_math_pri, "math-jun": panel_math_jun,
-         "sci": panel_sci, "hist": panel_hist}[s["id"]](s)
+    p = {"math": panel_math, "sci": panel_sci,
+         "hist": panel_hist, "chn": panel_chn}[s["id"]](s)
     h, svg = chart(s["rows"])
     stat_html = "".join('<li>%s <b>%s</b></li>' % (k, v) for k, v in p["stats"])
     legend_html = "".join(
@@ -381,7 +424,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marble × 人教版：按领域对照（数学 · 科学 · 历史）</title>
+<title>Marble × 人教版：按领域对照（数学 · 科学 · 历史 · 语文）</title>
 <style>
 %(tokens)s
   *{box-sizing:border-box}
@@ -425,15 +468,18 @@ HTML = """<!DOCTYPE html>
 </head>
 <body class="subj-math">
 <div class="wrap">
-  <p class="topline">对照 · Marble os-taxonomy v1 × 本项目（人教版）——按 Marble 的 domain 维度，四块各用各的尺子</p>
+  <p class="topline">对照 · Marble os-taxonomy v1 × 本项目（人教版）——按 Marble 的 domain 维度，四块各用各的尺子（数学 / 科学 / 历史 / 语文）</p>
   <nav class="tabs">%(tabs)s</nav>
 %(panels)s
   <footer>
     数据：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1 的
     <code>data/topics.json</code>（1810 条，ODbL-1.0 / CC-BY-SA-4.0）与 <code>dependencies.json</code>；
     本项目 <code>data/derived/concepts.json</code>（数学）、<code>data/derived/phy|chem/*/knowledge_index.json</code>
-    （物理 / 化学单元目标）、<code>data/derived/concepts_supplement.json</code>（活动页补录）。
-    映射表 <code>marble_map.json</code>（数学主题→域）、<code>marble_sci_map.json</code>（物理化学单元→域）。
+    （物理 / 化学单元目标）、<code>data/derived/hist/*/outline.json</code>（历史六册）、
+    <code>data/derived/chn/*</code>（语文 18 册）、<code>data/derived/concepts_supplement.json</code>（活动页补录）。
+    映射表 <code>marble_map.json</code>（数学主题→域）、<code>marble_sci_map.json</code>（物理化学单元→域）、
+    <code>marble_scopes.py</code> 内 <code>HIST_UNITS</code>（历史单元→域）与
+    <code>cls_goal / cls_item</code>（语文条目→域）。
     生成脚本 <code>scripts/marble_scopes.py</code> + <code>scripts/build_marble_html.py</code>。
     四块都只做领域级对照，不做逐条匹配——两边的「一条」不是同一个东西。
   </footer>

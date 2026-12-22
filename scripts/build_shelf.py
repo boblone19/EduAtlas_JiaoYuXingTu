@@ -18,6 +18,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_chemmap  # noqa: E402  概念地图三张的主题数/时段数，首页直接引它们的常量
+import build_histmap  # noqa: E402
+import build_phymap  # noqa: E402
 DERIVED = ROOT / "data" / "derived" / "chn"
 MATH_DERIVED = ROOT / "data" / "derived" / "math"
 OUT = ROOT / "output" / "web"
@@ -527,19 +530,22 @@ def main() -> None:
   <div class="section-title">跨科目 <span class="quick">· 看知识怎么排、谁先谁后</span></div>
   <div class="shelf">
     <a class="book" href="mathematics.html" style="grid-column: 1 / -1">
-      <h2>概念地图 <em>三科排开</em></h2>
-      <div class="meta">数学按 __N_THEME__ 个主题、语文按 __N_CHN_LINE__ 条能力线、英语按 __N_EN_THEME__ 个话题，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 __N_ALL__ 条还有一张能转的立体星图</div>
+      <h2>概念地图 <em>六科排开</em></h2>
+      <div class="meta">数学按 __N_THEME__ 个主题、语文按 __N_CHN_LINE__ 条能力线、英语按 __N_EN_THEME__ 个话题、物理按 __N_PHY_THEME__ 条主题线、化学按 __N_CHEM_THEME__ 条主题线、历史按 __N_HIST_PERIOD__ 个时段，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 __N_ALL__ 条还有一张能转的立体星图</div>
       <div class="nums">
         <span><b>__N_MATH__</b>条数学</span>
         <span><b>__N_CHN__</b>条语文</span>
         <span><b>__N_EN__</b>个英语单元</span>
+        <span><b>22</b>章物理</span>
+        <span><b>11</b>单元化学</span>
+        <span><b>__N_HIST_UNIT__</b>单元历史</span>
         <span><b>__N_ALL__</b>条星图</span>
       </div>
       <div class="flag">看的是「什么先学、什么后学」——不是课程标准，也不是标准答案</div>
     </a>
   </div>
 
-  <div class="section-title">三张图：横轴不同，纵轴相同</div>
+  <div class="section-title">六张图：横轴不同，纵轴相同</div>
   <div class="shape">
     <div class="shape-col">
       <h3><a href="mathematics.html">数学</a> <em>__N_THEME__ 列</em></h3>
@@ -566,8 +572,32 @@ def main() -> None:
         <li>一半以上的单元在讲<b>已经出现过的话题</b>，而且回来的那些几乎都隔了一册以上。</li>
       </ul>
     </div>
+    <div class="shape-col">
+      <h3><a href="phymap.html">物理</a> <em>__N_PHY_THEME__ 条主题线</em></h3>
+      <ul>
+        <li>横轴是<b>主题线</b>（我们切的，不是课标的三条大字）：运动与测量、声与光、热与物态 … 电学、电与磁、信息与能源。</li>
+        <li><b>电学一格最粗</b>：九全一册 5 章压在一列，26 条目标占全科 22%。</li>
+        <li>热学被册次切开了：物态变化在八上、内能在九全，<b>中间隔一整年</b>——同一列上下两格不相邻就是这条线断过。</li>
+      </ul>
+    </div>
+    <div class="shape-col">
+      <h3><a href="chemmap.html">化学</a> <em>__N_CHEM_THEME__ 条主题线</em></h3>
+      <ul>
+        <li>只有 2 册 11 单元，横轴 __N_CHEM_THEME__ 条主题线：气体与碳、水与溶液、能源与社会都是<b>上下一对</b>。</li>
+        <li><b>酸碱盐只在最末</b>（第 10 单元），前面 9 个单元都是它的前置。</li>
+        <li>化学计算单列一列，因为教材把它编成一整个单元，不是散在各章的技巧。</li>
+      </ul>
+    </div>
+    <div class="shape-col">
+      <h3><a href="histmap.html">历史</a> <em>__N_HIST_PERIOD__ 个时段</em></h3>
+      <ul>
+        <li>历史<b>没有主题线可用</b>（单元名本身就是「时期 + 一句主题」），所以横轴换成时段：前 5 段中国史、后 3 段世界史。</li>
+        <li><b>中外同期不在同一册</b>：八上是 1840 年以后的中国，九上才回头讲 1500 年以后的世界。</li>
+        <li>1917 年以后全压在九下（16 课），是六册里单册跨度最大的一段。</li>
+      </ul>
+    </div>
   </div>
-  <p class="shape-note">三张的<b>纵轴都是册次</b>（一年级上 在最下面、往上年级递增；<b>数学那张到九年级下</b>，语文、英语只到六年级下），所以能并排看；<b>横轴各是各的</b>——数学是主题、语文是能力线、英语是话题。所以同一根竖线在三张图上不是一个意思：在数学上是「同一个主题出现在哪几册」，在语文上是「同一条能力线」，在英语上是「同一条话题」。</p>
+  <p class="shape-note">六张的<b>纵轴都是册次</b>（一年级上 在最下面、往上年级递增；<b>数学到九年级下、物理到九年级全一册、化学到九年级下册、历史到九年级下册</b>，语文、英语只到六年级下），所以能并排看；<b>横轴各是各的</b>——数学是主题、语文是能力线、英语是话题、物理与化学是主题线、历史是时段。所以同一根竖线在六张图上不是一个意思。</p>
   <p class="more">另外三页，不是书架，是看「同一片知识怎么排」用的：
     <a href="map3d-pair.html">双星系 · 人教版 × 海外版</a> ·
     <a href="marble.html">Marble 覆盖条</a> ·
@@ -674,6 +704,10 @@ def main() -> None:
                     .replace("__N_THEME__", str(_n_theme))
                     .replace("__N_EN__", str(_en_units))
                     .replace("__N_EN_THEME__", str(len(_en_themes)))
+                    .replace("__N_PHY_THEME__", str(len(build_phymap.THEMES)))
+                    .replace("__N_CHEM_THEME__", str(len(build_chemmap.THEMES)))
+                    .replace("__N_HIST_PERIOD__", str(len(build_histmap.PERIODS)))
+                    .replace("__N_HIST_UNIT__", str(len(build_histmap.UNIT_PERIOD)))
                     .replace("__N_ALL__", str(len(_c))))
 
     # ---------- 首页「三张图，横轴不同，纵轴相同」 ----------

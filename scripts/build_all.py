@@ -62,8 +62,11 @@ STEPS = [
     ("清单·6岁前×指南概念", "scripts/build_pre6_concepts.py"),
     ("页面·Marble 覆盖率", "scripts/build_marble_coverage.py"),
     # 第一层「同样六年」那张同尺对照：以前不在流程里，页面上还留着 216 条这种过期数字
-    ("页面·Marble 六年同尺", "scripts/build_marble_html.py"),
+    ("页面·Marble 领域对照", "scripts/build_marble_html.py"),
     ("页面·语文地图", "scripts/build_chnmap.py"),
+    ("页面·物理地图", "scripts/build_phymap.py"),
+    ("页面·化学地图", "scripts/build_chemmap.py"),
+    ("页面·历史地图", "scripts/build_histmap.py"),
     ("页面·英语地图", "scripts/build_enmap.py"),
     ("页面·搜一搜", "scripts/build_search.py"),
     ("页面·今天练", "scripts/build_today.py"),

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>概念地图 · 历史：6 册 34 单元按 8 个时段重排是什么形状</title>
+<style>
+/* 全站视觉底子 —— 三科共用一份，只在这里定义。
+ *
+ * 分工：
+ *   中性层（纸色、墨色、灰、线、圆角、阴影、字体）全站一样；
+ *   科目差异只有一组品牌色（--brand / --brand-soft / --brand-line / --brand-deep），
+ *   由 body 上的 .subj-chn / .subj-math / .subj-en 切换。
+ *
+ * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
+ * 页面自己的样式表写在它后面，需要时可以直接覆盖。
+ *
+ * 为什么是纸色而不是白/冷灰：这是给小学生和家长用的课本工具，
+ * 暖色 + 硬阴影更像一本摊开的书，冷灰 + 蓝渐变是后台管理系统的语言。
+ */
+
+:root {
+  /* —— 纸与墨 —— */
+  --paper: #fff8ee;        /* 页面底 */
+  --paper-2: #fdf1e0;      /* 次级底（表头、代码块、选中行） */
+  --card: #ffffff;         /* 卡片 */
+  --ink: #2e2a26;          /* 正文 */
+  --muted: #7a7168;        /* 次要文字 */
+  --line: #ecdfca;         /* 分隔线、卡片边框 */
+  --line-soft: #f4ebdc;    /* 更弱的分隔线（列表行之间） */
+
+  /* —— 形状 —— */
+  --radius: 18px;          /* 大卡片 */
+  --radius-sm: 12px;       /* 小卡、按钮、输入框 */
+  --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
+
+  /* —— 字体 ——
+     拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
+     以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
+  --font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
+          "Hiragino Sans GB", sans-serif;
+  --kai: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", serif;
+
+  /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
+     做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
+  --bg: var(--paper);
+  --dim: var(--muted);
+
+  /* —— 语义色：对/错，三科一样 —— */
+  --ok: #2f7a44;
+  --ok-bg: #f2fbf4;
+  --ok-line: #a8d8b6;
+  --bad: #a33;
+  --bad-bg: #fdf3f3;
+  --bad-line: #e8a1a1;
+
+  /* 默认语文，避免漏加 class 时没有品牌色可用 */
+  --brand: #b4691f;
+  --brand-soft: #fdf3e4;
+  --brand-line: #f0dcc0;
+  --brand-deep: #8a4d12;
+}
+
+/* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
+   都压在同一明度带里，才不会把纸色搅花。 */
+.subj-chn  { --brand: #b4691f; --brand-soft: #fdf3e4; --brand-line: #f0dcc0; --brand-deep: #8a4d12; }
+.subj-math { --brand: #1e63b0; --brand-soft: #eaf1fa; --brand-line: #c9dcf2; --brand-deep: #154a86; }
+.subj-en   { --brand: #0f766e; --brand-soft: #e6f4f2; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
+.subj-phy  { --brand: #6d28d9; --brand-soft: #f4efff; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
+/* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
+.subj-chem { --brand: #15803d; --brand-soft: #eefbf2; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(242, 160, 61, .14) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
+   现在只有纸色、大字、一行灰说明，和语文一致。 */
+.page-head { padding: 34px 0 8px; }
+.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .5px; font-weight: 700; }
+.page-head h1 em { font-style: normal; color: var(--brand); }
+.page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.page-head .links a { color: var(--brand); }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper,#f6f2e9);color:var(--ink,#22201c);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1240px;margin:0 auto;padding:38px 20px 72px}
+  .topline{margin:0 0 14px;font-size:12.5px;letter-spacing:.06em;color:var(--muted,#8a8275)}
+  .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#1e63b0);text-transform:uppercase}
+  h1{margin:0 0 10px;font-size:30px;line-height:1.28;letter-spacing:-.01em}
+  .lede{margin:0 0 22px;max-width:64ch;font-size:15px;color:#57534c}
+  .scope{margin:0 0 24px;max-width:64ch;padding-left:13px;border-left:2px solid var(--brand,#1e63b0);
+         font-size:13.5px;line-height:1.8;color:#6d675b}
+  .scope b{color:#3f3b35;font-weight:600}
+  .nav{margin:0 0 12px;font-size:12.5px;color:#8a8275}
+  .nav a{color:var(--brand,#1e63b0);text-decoration:none;border-bottom:1px solid rgba(30,99,176,.22)}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;padding:0;list-style:none}
+  .stats li{padding:7px 13px;border:1px solid var(--brand-line,#cfd9e6);border-radius:999px;
+            background:#fffdf8;font-size:13px;color:#3f3b35}
+  .stats b{color:var(--brand,#1e63b0);font-weight:650}
+  .mxwrap{overflow-x:auto;margin:0 0 10px}
+  table.mx{border-collapse:separate;border-spacing:6px;table-layout:fixed;width:1242px}
+  table.mx th{width:132px;font-weight:600;font-size:12.5px;color:#3f3b35;text-align:left;vertical-align:top}
+  table.mx thead th{padding:6px 8px;background:#fffdf8;border:1px solid var(--line,#ecdfca);border-radius:8px}
+  table.mx thead th span{display:block;margin-top:4px;font-weight:400;font-size:11px;color:#8a8275;line-height:1.5}
+  table.mx th.corner{width:120px;background:transparent;border:none;color:#8a8275;font-size:11.5px;padding-top:10px}
+  table.mx th.row{width:120px;padding:8px;background:#fffdf8;border:1px solid var(--line,#ecdfca);border-radius:8px}
+  table.mx th.row span{display:block;margin-top:3px;font-weight:400;font-size:11px;color:#8a8275}
+  table.mx td{width:132px;padding:9px;border:1px solid var(--line,#ecdfca);border-radius:8px;
+              background:#fffdf8;font-size:12.5px;vertical-align:top;line-height:1.5}
+  table.mx td.empty{background:repeating-linear-gradient(45deg,#fbf7ef 0 4px,#f6f1e6 4px 8px);
+                    border-color:#f0e8d8}
+  table.mx td.has{border-color:#cfd9e6;background:#f7fbff}
+  table.mx td.has.hot{background:#eef5fe;border-color:#a9c6e8}
+  .ch{display:block;padding:2px 0;color:#2e2a26}
+  .ch b{font-weight:600;color:var(--brand,#1e63b0);font-size:10.5px;letter-spacing:.02em}
+  .ch i{float:right;font-style:normal;font-size:11px;color:#8a8275}
+  table.mx tfoot th.row{text-align:right;padding-right:10px}
+  table.mx tfoot td{text-align:right;font-weight:650;color:var(--brand,#1e63b0);font-size:12.5px}
+  .notes{margin:26px 0 0;padding:16px 18px 10px;border:1px solid var(--line,#ecdfca);
+         border-radius:10px;background:#fffdf8}
+  .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted,#8a8275)}
+  .note{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:8px 0;font-size:13px;
+        line-height:1.7;border-top:1px solid rgba(0,0,0,.055)}
+  .note:first-of-type{border-top:none}
+  .note b{font-weight:600;color:var(--brand,#1e63b0)}
+  .note span{color:#5f5a51}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line,#ecdfca);
+         font-size:12px;line-height:1.8;color:#8a8275}
+  @media (max-width:820px){.note{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body class="subj-hist">
+<div class="wrap">
+  <p class="topline">概念地图 · 历史 · 人教版 2024 版 · 6 册 / 34 单元 / 134 课</p>
+  <p class="kicker">概念地图 · 历史</p>
+  <p class="nav"><a href="mathematics.html">数学</a> · <a href="chnmap.html">语文</a> · <a href="enmap.html">英语</a> · <a href="phymap.html">物理</a> · <a href="chemmap.html">化学</a> · <a href="map3d-pair.html">教育星图</a> · <a href="index.html">← 全部科目</a></p>
+  <h1>6 册 34 单元按 8 个时段重排：中国史占 89 课，世界史占 45 课</h1>
+  <p class="lede">
+    历史这张图<b>不按主题线摊</b>，因为教材的单元名本身就是「时期 + 一句主题」
+    （「秦汉时期：统一多民族封建国家的建立和巩固」），再切一层政治／经济／文化，
+    同一单元会同时落进三格。所以横轴换成<b>时段</b>：这张图回答的不是「哪条线贯穿三年」，
+    而是「六册各覆盖哪一段、中外同期为什么不在同一册」。
+  </p>
+  <p class="scope">
+    口径三条：<b>①</b> 时段轴是我们自己切的 8 段（前 5 段中国史、后 3 段世界史），
+    切法写在 <code>scripts/build_histmap.py</code> 的 <code>PERIODS</code>，
+    <b>每单元必须挂且只挂一段</b>，漏一个脚本直接停；
+    <b>②</b> 格里的数字是<b>课数</b>（不是单元目标、不是子目）——历史教材的教学颗粒是课；
+    <b>③</b> 单元名与课数取自 <code>data/derived/hist/&lt;册&gt;/outline.json</code>，
+    下册三册是扫描件（子目未抽），课数是齐的。
+  </p>
+  <ul class="stats">
+    <li><b>6</b> 册</li>
+    <li><b>34</b> 单元</li>
+    <li><b>134</b> 课</li>
+    <li><b>8</b> 个时段</li>
+    <li>中国史 <b>89</b> 课 · 世界史 <b>45</b> 课</li>
+  </ul>
+  <div class="mxwrap">
+<table class="mx"><thead><tr><th class="corner">时段 →<br>册 ↓</th><th>史前与先秦<span>旧石器—战国</span></th><th>秦汉至南北朝<span>前 221—589</span></th><th>隋唐至明清<span>581—1840</span></th><th>近代中国<span>1840—1949</span></th><th>中华人民共和国<span>1949—</span></th><th>世界古代与中古<span>前 3500—1500</span></th><th>世界近代<span>1500—1917</span></th><th>世界现代<span>1917—</span></th></tr></thead><tbody><tr><th class="row">七年级上册<span>4 单元 · 21 课</span></th><td class="has hot"><span class="ch"><b>第1单元</b> 原始社会与中华文明的起源<i>3</i></span><span class="ch"><b>第2单元</b> 奴隶制王朝的更替和向封建社会的过渡<i>5</i></span></td><td class="has hot"><span class="ch"><b>第3单元</b> 统一多民族封建国家的建立和巩固<i>7</i></span><span class="ch"><b>第4单元</b> 政权分立与民族交融<i>6</i></span></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr><tr><th class="row">七年级下册<span>3 单元 · 22 课</span></th><td class="empty"></td><td class="empty"></td><td class="has hot"><span class="ch"><b>第1单元</b> 隋唐时期：繁荣与开放的时代<i>7</i></span><span class="ch"><b>第2单元</b> 民族关系发展和社会变化<i>7</i></span><span class="ch"><b>第3单元</b> 统一多民族封建国家的巩固与发展<i>8</i></span></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr><tr><th class="row">八年级上册<span>7 单元 · 22 课</span></th><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has hot"><span class="ch"><b>第1单元</b> 中国开始沦为半殖民地半封建社会<i>3</i></span><span class="ch"><b>第2单元</b> 早期现代化的初步探索和民族危机加剧<i>4</i></span><span class="ch"><b>第3单元</b> 资产阶级民主革命与中华民国的建立<i>3</i></span><span class="ch"><b>第4单元</b> 新民主主义革命的兴起<i>2</i></span><span class="ch"><b>第5单元</b> 从国共合作到农村革命根据地的建立<i>3</i></span><span class="ch"><b>第6单元</b> 中华民族的抗日战争<i>4</i></span><span class="ch"><b>第7单元</b> 人民解放战争<i>3</i></span></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr><tr><th class="row">八年级下册<span>7 单元 · 24 课</span></th><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has hot"><span class="ch"><b>第1单元</b> 中华人民共和国成立和社会主义制度建立<i>4</i></span><span class="ch"><b>第2单元</b> 社会主义建设道路的探索<i>3</i></span><span class="ch"><b>第3单元</b> 改革开放与中国特色社会主义的开创<i>4</i></span><span class="ch"><b>第4单元</b> 中国特色社会主义迈向21世纪<i>3</i></span><span class="ch"><b>第5单元</b> 在新形势下坚持和发展中国特色社会主义<i>3</i></span><span class="ch"><b>第6单元</b> 中国特色社会主义进入新时代<i>4</i></span><span class="ch"><b>第7单元</b> 全面建设社会主义现代化国家<i>3</i></span></td><td class="empty"></td><td class="empty"></td><td class="empty"></td></tr><tr><th class="row">九年级上册<span>7 单元 · 22 课</span></th><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has hot"><span class="ch"><b>第1单元</b> 文明的产生和古代亚非文明<i>4</i></span><span class="ch"><b>第2单元</b> 古代欧洲文明<i>2</i></span><span class="ch"><b>第3单元</b> 封建时代的欧洲<i>3</i></span><span class="ch"><b>第4单元</b> 中古时期的亚洲、非洲和美洲<i>3</i></span></td><td class="has hot"><span class="ch"><b>第5单元</b> 走向近代<i>3</i></span><span class="ch"><b>第6单元</b> 资本主义制度的初步确立<i>3</i></span><span class="ch"><b>第7单元</b> 第一次工业革命和马克思主义的诞生<i>4</i></span></td><td class="empty"></td></tr><tr><th class="row">九年级下册<span>6 单元 · 23 课</span></th><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="empty"></td><td class="has hot"><span class="ch"><b>第1单元</b> 殖民地人民的反抗与资本主义制度的扩展<i>4</i></span><span class="ch"><b>第2单元</b> 第二次工业革命和近代科学文化<i>3</i></span></td><td class="has hot"><span class="ch"><b>第3单元</b> 第一次世界大战和战后初期的世界<i>5</i></span><span class="ch"><b>第4单元</b> 经济大危机和第二次世界大战<i>3</i></span><span class="ch"><b>第5单元</b> 二战后的世界变化<i>4</i></span><span class="ch"><b>第6单元</b> 走向和平发展的世界<i>4</i></span></td></tr></tbody><tfoot><tr><th class="row">合计（课）</th><td>8</td><td>13</td><td>22</td><td>22</td><td>24</td><td>12</td><td>17</td><td>16</td></tr></tfoot></table>
+  </div>
+  <div class="notes">
+    <p class="noteshead">这张图看不出来的几件事</p>
+    <div class="note"><b>中外同期不在同一册</b><span>八上是 1840 年以后的中国，九上是 1500 年以后的世界。
+      同一年代的两件事被排在两个学年：中国近代史先走完（八上八下），世界史再从头讲（九上九下）。
+      所以「近代中国」与「世界近代」两列在图上上下错开一整年，不是遗漏。</span></div>
+    <div class="note"><b>世界现代压在一册里</b><span>1917 年以后（一战、二战、冷战、当代）全在九下，
+      共 16 课。这是六册里单册跨度最大的一段：一百多年、四个阶段，都挤在最后一学期。</span></div>
+    <div class="note"><b>「隋唐至明清」一格最厚</b><span>22 课压在 3 个单元里（隋唐、辽宋夏金元、明清至鸦片战争前）。
+      这一段是中国古代史的主干，也是教材里单元时长最长的一段（明清那个单元一直写到 1840 年）。</span></div>
+    <div class="note"><b>空格的意思</b><span>斜纹格是「这一册不讲这一段」。34 单元全部挂上了时段，
+      脚本对过条数（<code>34 == len(UNIT_PERIOD)</code>），少一个就报错。</span></div>
+  </div>
+  <footer>
+    数据：<code>data/derived/hist/hist-g7a…g9b/outline.json</code>（单元 → 课 → 子目；下册三册子目未抽）。
+    生成脚本 <code>scripts/build_histmap.py</code>，由 <code>build_all.py</code> 每轮重建。
+    时段轴是自定义分层，换一套切法这张图的形状会变——形状不是结论，口径才是。
+  </footer>
+</div>
+</body>
+</html>

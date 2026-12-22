@@ -1,15 +1,25 @@
 # -*- coding: utf-8 -*-
-"""Marble 对照的四个 scope：数学·小学 / 数学·初中 / 科学 / 历史。
+"""Marble 对照的四块 scope：数学 / 科学 / 历史 / 语文。
 
-D-227：这张图原来只有「数学 × 小学六年」一层，标题写着「同样六年」。
-现在拆成四块，各用各的尺子，页面上分栏摆：
+D-232 改动（原 D-227 的四块是「数学·小学 / 数学·初中 / 科学 / 历史」）：
 
-  math_pri  数学 · 小学（1–6 年级 / 6–12 岁）  Marble 5–13 岁
-  math_jun  数学 · 初中（7–9 年级 / 12–15 岁） Marble 11–16 岁
-  sci       科学（人教物理 3 册 + 化学 2 册）  Marble Science 5–13 岁
-  hist      历史（我方暂无册，只有它有）        Marble History 5–13 岁
+  math  数学（人教 18 册，小学 + 初中合成一块）      Marble Mathematics 全量 514 条
+  sci   科学（人教物理 3 册 + 化学 2 册）            Marble Science 560 条
+  hist  历史（人教 6 册 34 单元 134 课）             Marble History 122 条
+  chn   语文（人教 18 册）                          Marble English 327 条
 
-口径不混：每一块自己的 Marble 侧年龄带、自己的「我方」分母、自己的换算率。
+为什么数学不再切小学 / 初中：同一套 taxonomy、同一个科目，切成两块只是换年龄带，
+同一个领域能在两块里得出相反结论（几何在小学块「它细」，在初中块「我细」）——
+那不是两个结论，是一个结论被尺子切成了两段。合成一块，Marble 侧取全量 514 条，
+我方取 18 册全部条数，只看「按它的粒度切，每一块谁更细」。
+
+为什么语文能对 Marble 的 English：两者都是母语课程，切的是同一种东西
+（认字 / 词语 / 阅读 / 写作 / 口语 / 语法标点 / 书写 / 思维）。中文没有 phonics，
+但有拼音与识字，落在它 Phonics & Word Reading 那一格；中文没有拼写测验，
+字形辨误并进识字与书写，于是它 Spelling & Word Study 那一格我们空着——
+空着是结论，不是漏数。
+
+口径不混：每一块自己的 Marble 侧分母、自己的「我方」分母、自己的换算率。
 判定阈值仍然是同一条（相对整体粒度偏离 ±8% / ±25%），四块可比。
 """
 import json
@@ -21,8 +31,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-import build_marble_compare as M  # noqa: E402  数学·小学那一层直接用它的结果
+import build_marble_compare as M  # noqa: E402  数学那块直接用它的数据与主题表
 
+SUPP = os.path.join(ROOT, "data", "derived", "concepts_supplement.json")
 SCI_MAP = os.path.join(ROOT, "data", "derived", "marble_sci_map.json")
 PHY_BOOKS = ("phy-g8a", "phy-g8b", "phy-g9c")
 CHEM_BOOKS = ("chem-g9a", "chem-g9b")
@@ -58,6 +69,17 @@ HIST_CN = {
     "Family & Community History": "家庭与社区史",
     "Early Societies": "早期社会",
 }
+CHN_CN = {
+    "Reading Comprehension": "阅读理解",
+    "Grammar & Punctuation": "语法与标点",
+    "Writing Composition": "写作",
+    "Phonics & Word Reading": "字词认读",
+    "Speaking & Listening": "口语交际",
+    "Vocabulary": "词语积累",
+    "Spelling & Word Study": "字形与词语",
+    "English Thinking": "语文思维",
+    "Handwriting & Transcription": "书写",
+}
 
 
 def judge(m, o, rate):
@@ -85,12 +107,12 @@ def judge(m, o, rate):
             "ratio": (m / o if o else None)}
 
 
-def _finish(rows, unit_note=None):
+def _finish(rows):
     rows.sort(key=lambda r: (-r["mar"], r["domain"]))
     return rows
 
 
-# ---------------- 数学 · 小学（沿用第一层） ----------------
+# ---------------- 数学（人教 18 册 × Marble Mathematics 全量） ----------------
 def _n_edges():
     deps = json.load(open(os.path.join(M.os.path.dirname(M.MARBLE), "dependencies.json"),
                           encoding="utf-8"))["dependencies"]
@@ -98,63 +120,48 @@ def _n_edges():
     return sum(1 for e in deps if e["topicId"] in ids)
 
 
-math_pri = {
-    "id": "math-pri", "kind": "math",
-    "title": "数学 · 小学（1–6 年级）",
-    "rows": M.rows,
-    "n_mar": len(M.mpri), "n_our": M.N_OUR_ORIG + M.N_OUR_SUP,
-    "n_orig": M.N_OUR_ORIG, "n_sup": M.N_OUR_SUP,
-    "rate": M.RATE, "n_all": len(M.mall), "n_edges": _n_edges(),
-    "band": "5–13 岁",
-}
-
-
-# ---------------- 数学 · 初中（D-227 新增） ----------------
-def build_math_jun():
+def build_math():
     data = json.load(open(M.CONCEPTS, encoding="utf-8"))
-    main = [c for c in data["concepts"]
-            if c["subject"] == "math" and c["type"] in ("concept", "skill")
-            and (c.get("grade") or 0) >= 7 and M.UNIT_THEME[c["unit_id"]] != "综合实践"]
-    sup_all = json.load(open(os.path.join(
-        ROOT, "data", "derived", "concepts_supplement.json"), encoding="utf-8"))["concepts"]
-    sup = [c for c in sup_all if (c.get("grade") or 0) >= 7
-           and M.UNIT_THEME.get(c["unit_id"]) not in (None, "综合实践")]
-    mar = collections.Counter(
-        x["domain"] for x in M.mall
-        if x["ageRangeStart"] >= 11 and x["ageRangeEnd"] <= 16)
+
+    def ok(c):
+        return (c["subject"] == "math" and c["type"] in ("concept", "skill")
+                and M.UNIT_THEME.get(c["unit_id"]) not in (None, "综合实践"))
+
+    main = [c for c in data["concepts"] if ok(c)]
+    sup = [c for c in json.load(open(SUPP, encoding="utf-8"))["concepts"] if ok(c)]
+    # 湘教补充册（-hn）不属于「人教版数学」，单列出来，不进对照分母
+    main = [c for c in main if not c["book_id"].endswith("-hn")]
+    sup = [c for c in sup if not c["book_id"].endswith("-hn")]
+
+    mar = collections.Counter(x["domain"] for x in M.mall)
+    dom = lambda c: M.themes[M.UNIT_THEME[c["unit_id"]]]["domain"]  # noqa: E731
     our = collections.Counter()
-    for c in main:
-        our[M.themes[M.UNIT_THEME[c["unit_id"]]]["domain"]] += 1
-    for c in sup:
-        our[M.themes[M.UNIT_THEME[c["unit_id"]]]["domain"]] += 1
-    rate = sum(mar.values()) / float(len(main) + len(sup))
+    for c in main + sup:
+        our[dom(c)] += 1
+    rate = len(M.mall) / float(len(main) + len(sup))
     rows = []
     for d in sorted(set(list(mar) + list(our))):
         m, o = mar.get(d, 0), our.get(d, 0)
         row = {"domain": d, "cn": M.DOMAIN_CN.get(d, ""), "mar": m, "our": o,
-               "orig": sum(1 for c in main
-                           if M.themes[M.UNIT_THEME[c["unit_id"]]]["domain"] == d),
-               "sup": sum(1 for c in sup
-                          if M.themes[M.UNIT_THEME[c["unit_id"]]]["domain"] == d)}
+               "orig": sum(1 for c in main if dom(c) == d),
+               "sup": sum(1 for c in sup if dom(c) == d)}
         row.update(judge(m, o, rate))
         rows.append(row)
-    return _finish(rows), {"n_mar": sum(mar.values()),
-                           "n_our": len(main) + len(sup),
-                           "n_orig": len(main), "n_sup": len(sup), "rate": rate,
-                           "n_units": len({c["unit_id"] for c in main
-                                           if not c["book_id"].endswith("-hn")}),
-                           "n_books": len({c["book_id"] for c in main
-                                           if not c["book_id"].endswith("-hn")}),
-                           # 湘教补充册：只补人教缺的单元，性质是「中国侧有」——
-                           # 算进 200 条里，但册数/条数必须单独说出来，不能混成「9 册」
-                           "n_hn_books": len({c["book_id"] for c in main
-                                              if c["book_id"].endswith("-hn")}),
-                           "n_hn": sum(1 for c in main if c["book_id"].endswith("-hn"))}
+    return dict(
+        id="math", kind="math", title="数学（人教 18 册）", band="5–16 岁",
+        rows=_finish(rows), n_mar=len(M.mall), n_our=len(main) + len(sup),
+        n_orig=len(main), n_sup=len(sup), rate=rate,
+        n_all=len(M.mall), n_edges=_n_edges(),
+        n_books=len({c["book_id"] for c in main}),
+        n_units=len({c["unit_id"] for c in main}),
+        n_pri_books=len({c["book_id"] for c in main if (c.get("grade") or 0) <= 6}),
+        n_jun_books=len({c["book_id"] for c in main if (c.get("grade") or 0) >= 7}),
+        n_pri=sum(1 for c in main + sup if (c.get("grade") or 0) <= 6),
+        n_jun=sum(1 for c in main + sup if (c.get("grade") or 0) >= 7),
+    )
 
 
-_mj_rows, _mj = build_math_jun()
-math_jun = dict(id="math-jun", kind="math", title="数学 · 初中（7–9 年级）",
-                band="11–16 岁", **_mj, rows=_mj_rows)
+math = build_math()
 
 
 # ---------------- 科学（人教物理 + 化学） ----------------
@@ -202,28 +209,197 @@ def build_sci():
 sci = build_sci()
 
 
-# ---------------- 历史（我方暂无册） ----------------
+# ---------------- 历史（人教 6 册 × Marble History） ----------------
+# 34 个单元逐个挂域，缺表就停：宁可报错，不让「落不进它的分类」这件事被默认吞掉。
+# None = 它的 7 个域里确实没有这一格（中国古代王朝），显式记成 None，不硬塞。
+HIST_UNITS = {
+    # 七年级上：史前到南北朝
+    "hist-g7a:1": "Early Societies",          # 史前时期：原始社会与中华文明的起源
+    "hist-g7a:2": "Early Societies",          # 夏商周时期
+    "hist-g7a:3": None,                       # 秦汉时期
+    "hist-g7a:4": None,                       # 三国两晋南北朝
+    # 七年级下：隋唐到明清
+    "hist-g7b:1": None,                       # 隋唐
+    "hist-g7b:2": None,                       # 辽宋夏金元
+    "hist-g7b:3": None,                       # 明清（至鸦片战争前）
+    # 八年级上：中国近现代（前 7 单元）
+    "hist-g8a:1": "Modern History", "hist-g8a:2": "Modern History",
+    "hist-g8a:3": "Modern History", "hist-g8a:4": "Modern History",
+    "hist-g8a:5": "Modern History", "hist-g8a:6": "Modern History",
+    "hist-g8a:7": "Modern History",
+    # 八年级下：中华人民共和国史
+    "hist-g8b:1": "Modern History", "hist-g8b:2": "Modern History",
+    "hist-g8b:3": "Modern History", "hist-g8b:4": "Modern History",
+    "hist-g8b:5": "Modern History", "hist-g8b:6": "Modern History",
+    "hist-g8b:7": "Modern History",
+    # 九年级上：世界古代—近代
+    "hist-g9a:1": "Early Societies",          # 文明的产生和古代亚非文明
+    "hist-g9a:2": "Ancient Greece & Rome",    # 古代欧洲文明
+    "hist-g9a:3": "Medieval Times",           # 封建时代的欧洲
+    "hist-g9a:4": "Medieval Times",           # 中古时期的亚洲、非洲和美洲
+    "hist-g9a:5": "Modern History", "hist-g9a:6": "Modern History",
+    "hist-g9a:7": "Modern History",
+    # 九年级下：世界现代
+    "hist-g9b:1": "Modern History", "hist-g9b:2": "Modern History",
+    "hist-g9b:3": "Modern History", "hist-g9b:4": "Modern History",
+    "hist-g9b:5": "Modern History", "hist-g9b:6": "Modern History",
+}
+HIST_BOOKS = ("hist-g7a", "hist-g7b", "hist-g8a", "hist-g8b", "hist-g9a", "hist-g9b")
+NO_DOM = "（它的域里没有这一格）"
+
+
 def build_hist():
     mt = json.load(open(M.MARBLE, encoding="utf-8"))["topics"]
     hist = [x for x in mt if x["subject"] == "History"]
     mar = collections.Counter(x["domain"] for x in hist)
+    per = collections.Counter()        # domain -> 课数
+    units_of = collections.defaultdict(list)
+    n_units = n_lessons = 0
+    for b in HIST_BOOKS:
+        ol = json.load(open(os.path.join(ROOT, "data", "derived", "hist", b, "outline.json"),
+                            encoding="utf-8"))
+        for u in ol["units"]:
+            key = "%s:%s" % (b, u["no"])
+            if key not in HIST_UNITS:
+                raise SystemExit("历史单元没挂 Marble domain：%s（%s）" % (key, u["name"]))
+            d = HIST_UNITS[key] or NO_DOM
+            n = len(u.get("lessons") or [])
+            per[d] += n
+            n_units += 1
+            n_lessons += n
+            units_of[d].append(u["name"])
+    rate = len(hist) / float(n_lessons)
     rows = []
-    for d in sorted(mar, key=lambda k: -mar[k]):
-        row = {"domain": d, "cn": HIST_CN.get(d, ""), "mar": mar[d], "our": 0,
-               "orig": 0, "sup": 0, "units": [], "want": 0, "gap": mar[d],
-               "dev": None, "ratio": None, "verdict": "只有它有"}
+    for d in sorted(set(list(mar) + list(per)), key=lambda k: (-mar.get(k, 0), k)):
+        m, o = mar.get(d, 0), per.get(d, 0)
+        row = {"domain": d, "cn": ("两千年中国史（秦汉—明清）" if d == NO_DOM
+                                   else HIST_CN.get(d, "")), "mar": m, "our": o,
+               "orig": o, "sup": 0, "units": units_of.get(d, [])}
+        row.update(judge(m, o, rate))
         rows.append(row)
     ages = [(x["ageRangeStart"], x["ageRangeEnd"]) for x in hist]
-    return {"id": "hist", "kind": "hist", "title": "历史（海外版有，我方无册）",
+    return {"id": "hist", "kind": "hist", "title": "历史（人教 6 册）",
             "band": "%d–%d 岁" % (min(a for a, _ in ages), max(b for _, b in ages)),
-            "rows": rows, "n_mar": len(hist), "n_our": 0, "n_orig": 0, "n_sup": 0,
-            "rate": None, "n_units": 0, "n_books": 0,
-            "n_dom_mar": len(mar), "n_dom_our": 0}
+            "rows": rows, "n_mar": len(hist), "n_our": n_lessons,
+            "n_orig": n_lessons, "n_sup": 0, "rate": rate,
+            "n_units": n_units, "n_books": len(HIST_BOOKS), "n_lessons": n_lessons,
+            "n_dom_mar": len(mar), "n_dom_our": len([d for d in per if d != NO_DOM]),
+            "n_unmapped": per.get(NO_DOM, 0),
+            "n_unmapped_units": len(units_of.get(NO_DOM, []))}
 
 
 hist = build_hist()
 
-SCOPES = [math_pri, math_jun, sci, hist]
+
+# ---------------- 语文（人教 18 册 × Marble English） ----------------
+PRON = "Phonics & Word Reading"
+HAND = "Handwriting & Transcription"
+SPELL = "Spelling & Word Study"
+VOCAB = "Vocabulary"
+READ = "Reading Comprehension"
+WRITE = "Writing Composition"
+GRAM = "Grammar & Punctuation"
+SPEAK = "Speaking & Listening"
+THINK = "English Thinking"
+
+PRI_BOOKS = ("chn-g1a", "chn-g1b", "chn-g2a", "chn-g2b", "chn-g3a", "chn-g3b",
+             "chn-g4a", "chn-g4b", "chn-g5a", "chn-g5b", "chn-g6a", "chn-g6b")
+JUN_BOOKS = ("chn-g7a", "chn-g7b", "chn-g8a", "chn-g8b", "chn-g9a", "chn-g9b")
+
+
+def cls_goal(g):
+    """小学：一条单元目标 → 一个域。顺序即优先级，靠教材栏目词，不靠语义猜。"""
+    t = g.get("type") or ""
+    s = g.get("text") or ""
+    if t in ("pinyin_letter", "pinyin_syllable"):
+        return PRON
+    if t == "write_char":
+        return HAND
+    if t == "read_char":
+        return PRON
+    if any(k in s for k in ("口语交际", "口语表达", "讲述", "复述", "交流", "倾听",
+                            "说话", "演讲", "商量", "请教的语气")):
+        return SPEAK
+    if any(k in s for k in ("习作", "写话", "写作", "写一篇", "仿写", "续写", "日记",
+                            "书信", "练笔", "写一段")):
+        return WRITE
+    if any(k in s for k in ("标点", "句号", "问号", "感叹号", "句式", "病句", "修辞",
+                            "句段", "词语运用", "词句段", "引号", "冒号")):
+        return GRAM
+    if any(k in s for k in ("词", "成语", "积累", "日积月累", "字词", "多音字")):
+        return VOCAB
+    if any(k in s for k in ("阅读", "朗读", "默读", "课文", "理解", "概括", "体会",
+                            "感受", "赏析", "整本书", "快乐读书吧", "名著", "古诗",
+                            "文言", "背诵")):
+        return READ
+    return THINK if t == "culture" else READ
+
+
+def cls_item(it):
+    """初中：一条单元条目（课文 / 写作 / 综合实践 …）→ 一个域。"""
+    k = it.get("kind") or ""
+    if k in ("写作",):
+        return WRITE
+    if k in ("口语交际",):
+        return SPEAK
+    if k in ("综合性学习", "专题学习活动", "任务一", "任务二", "任务三"):
+        return THINK
+    if k in ("识字",):
+        return PRON
+    if k in ("写字",):
+        return HAND
+    # 课文 / 阅读综合实践 / 名著导读 / 整本书阅读 / 课外古诗词诵读
+    return READ
+
+
+def build_chn():
+    per = collections.Counter()
+    n_pri_goals = n_jun_items = n_units = 0
+    n_pri_units = n_jun_units = 0
+    for b in PRI_BOOKS:
+        j = json.load(open(os.path.join(ROOT, "data", "derived", "chn", b,
+                                        "knowledge_index.json"), encoding="utf-8"))
+        for u in j["units"]:
+            n_units += 1
+            n_pri_units += 1
+            for g in u.get("goals") or []:
+                per[cls_goal(g)] += 1
+                n_pri_goals += 1
+    for b in JUN_BOOKS:
+        j = json.load(open(os.path.join(ROOT, "data", "derived", "chn", b,
+                                        "outline.json"), encoding="utf-8"))
+        for u in j["units"]:
+            n_units += 1
+            n_jun_units += 1
+            for it in u.get("items") or []:
+                per[cls_item(it)] += 1
+                n_jun_items += 1
+    mt = json.load(open(M.MARBLE, encoding="utf-8"))["topics"]
+    eng = [x for x in mt if x["subject"] == "English"]
+    mar = collections.Counter(x["domain"] for x in eng)
+    n_our = n_pri_goals + n_jun_items
+    rate = len(eng) / float(n_our)
+    rows = []
+    for d in sorted(set(list(mar) + list(per)), key=lambda k: (-mar.get(k, 0), k)):
+        m, o = mar.get(d, 0), per.get(d, 0)
+        row = {"domain": d, "cn": CHN_CN.get(d, ""), "mar": m, "our": o,
+               "orig": o, "sup": 0}
+        row.update(judge(m, o, rate))
+        rows.append(row)
+    ages = [(x["ageRangeStart"], x["ageRangeEnd"]) for x in eng]
+    return {"id": "chn", "kind": "chn", "title": "语文（人教 18 册）",
+            "band": "%d–%d 岁" % (min(a for a, _ in ages), max(b for _, b in ages)),
+            "rows": _finish(rows), "n_mar": len(eng), "n_our": n_our,
+            "n_orig": n_our, "n_sup": 0, "rate": rate,
+            "n_units": n_units, "n_books": len(PRI_BOOKS) + len(JUN_BOOKS),
+            "n_pri_goals": n_pri_goals, "n_jun_items": n_jun_items,
+            "n_pri_units": n_pri_units, "n_jun_units": n_jun_units,
+            "n_dom_mar": len(mar), "n_dom_our": len(per)}
+
+
+chn = build_chn()
+
+SCOPES = [math, sci, hist, chn]
 BY_ID = {s["id"]: s for s in SCOPES}
 
 if __name__ == "__main__":
@@ -232,4 +408,4 @@ if __name__ == "__main__":
               % (s["title"], s["n_mar"], s["n_our"],
                  ("%.2f" % s["rate"]) if s["rate"] else "—"))
         for r in s["rows"]:
-            print("   %-40s %3d / %3d  %s" % (r["domain"], r["mar"], r["our"], r["verdict"]))
+            print("   %-42s %3d / %3d  %s" % (r["domain"], r["mar"], r["our"], r["verdict"]))
