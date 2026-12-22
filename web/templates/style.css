@@ -591,6 +591,38 @@ button { font-family: inherit; cursor: pointer; }
 }
 .addl-anchor .arow .p { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .addl-anchor .arow .w { flex: 1 1 260px; color: #5a534b; line-height: 1.8; }
+.addl-cta {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  margin: 4px 0 0; font-size: 13px; color: var(--muted);
+}
+
+/* 练一练（判分）：一题一屏 */
+.aq-bar { font-size: 12px; color: var(--muted); margin: 14px 0 10px; font-variant-numeric: tabular-nums; }
+.aq-q { font-size: 16px; line-height: 2; margin-bottom: 10px; }
+.aq-opts { display: flex; flex-direction: column; gap: 8px; }
+.aq-opt {
+  font: inherit; font-size: 15px; text-align: left; padding: 10px 14px;
+  border-radius: 12px; border: 1.5px solid var(--line); background: #fff;
+  cursor: pointer; line-height: 1.7; transition: background .15s, border-color .15s;
+}
+.aq-opt:hover:enabled { background: #fbf7ef; border-color: #e2d6c0; }
+.aq-opt:disabled { cursor: default; }
+.aq-opt.ok { background: #eef8f0; border-color: #9ed3ae; color: #23633c; }
+.aq-opt.bad { background: #fdf0ed; border-color: #eab8ab; color: #8c3a28; }
+.aq-why {
+  margin-top: 12px; padding: 10px 13px; border-radius: 10px;
+  background: #f7f4ec; font-size: 13px; line-height: 1.9; color: #4a443d;
+}
+.aq-next {
+  margin-top: 12px; font: inherit; font-size: 14px; padding: 8px 18px;
+  border-radius: 999px; border: none; background: var(--grass); color: #fff; cursor: pointer;
+}
+.aq-next:hover { filter: brightness(1.05); }
+.aq-done { padding: 18px 4px; }
+.aq-done .big { font-size: 24px; font-weight: 700; letter-spacing: .5px; }
+.aq-done .sub { margin-top: 8px; font-size: 13.5px; color: var(--muted); line-height: 1.9; }
+.aq-acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.ansbtn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
 .empty {
   background: var(--card);
   border: 1.5px dashed var(--line);

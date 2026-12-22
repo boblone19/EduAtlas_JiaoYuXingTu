@@ -535,7 +535,7 @@ def main() -> None:
       <div class="nums">
         <span><b>__N_MATH__</b>条数学</span>
         <span><b>__N_CHN__</b>条语文</span>
-        <span><b>__N_EN_ITEM__</b>条英语目标</span>
+        <span><b>__N_EN_ITEM__</b>条英语条目</span>
         <span><b>22</b>章物理</span>
         <span><b>11</b>单元化学</span>
         <span><b>__N_HIST_UNIT__</b>单元历史</span>
@@ -567,7 +567,7 @@ def main() -> None:
     <div class="shape-col">
       <h3><a href="enmap.html">英语</a> <em>__N_EN_DOM__ 个域 __N_EN_PILE__ 根桩</em></h3>
       <ul>
-        <li>横轴和数学、语文一样<b>一列 = 一个 Marble 域</b>（9 个域里 __N_EN_DOM__ 个有落点）；列里一根竖桩是一个话题，共 __N_EN_PILE__ 根；点不是单元，是<b>一条单元目标</b>，共 __N_EN_ITEM__ 条。</li>
+        <li>横轴和数学、语文一样<b>一列 = 一个 Marble 域</b>（9 个域里 __N_EN_DOM__ 个有落点）；列里一根竖桩是一个话题，共 __N_EN_PILE__ 根；点不是单元，是<b>一条「能做什么」</b>（教材目标表的一行，或课文里的一句功能句），共 __N_EN_ITEM__ 条。</li>
         <li>这些条目全是「能做什么」（课本写的就是单元目标句）——所以<b>口语交际一列占 __E_SPK_PCT__%</b>，不是分类分歪了，是教材把目标写成了说话。</li>
         <li>五下、六下 两册的单元目标<b>还没抽</b>：那两行有册名、没有点。图上照实留空，不拿 0 顶。</li>
       </ul>
@@ -713,10 +713,14 @@ def main() -> None:
             _en_theme_of.get(_c2["unit_id"]) or _en_meta[_c2["unit_id"]]["name"])
     _n_en_pile = sum(len(v) for v in _en_doms.values())
     _n_en_spk = round(100.0 * sum(1 for _c2 in _en_items if _MS.cls_en(_c2) == _MS.SPEAK) / len(_en_items))
-    # 一年级上/下 预备级不是教材单元，图上照样各有一个点、共用一根话题桩（见 build_enmap.PREP）；
-    # 这里是「页面上写着 156 条 / 74 根」的那个数，所以要把这两格算进来，否则首页与页内差 2。
-    _n_en_item = len(_en_items) + 2
-    _n_en_pile += 1
+    # 英语那张页内写着「186 条 / 96 根」，这里不再手搓 +2/+1——直接调 build_enmap 现算，
+    # 页内口径一变首页跟着变，两边不会再差数（五下六下补录进来后就差不起了）
+    import build_enmap as _BEM
+    _en_p, _en_ctx = _BEM.build("xs")
+    _n_en_item = _en_p["stats"]["items"]
+    _n_en_pile = _en_p["stats"]["piles"]
+    _n_en_dom = _en_p["stats"]["ndom"]
+    _n_en_spk = round(100.0 * len(_en_ctx["by_dom"].get(_MS.SPEAK, [])) / _n_en_item)
     portal = (portal.replace("__N_MATH__", str(_n_math))
                     .replace("__N_CHN__", str(_n_chn))
                     .replace("__N_CHN_LINE__", str(len(_chn_lines["lines"])))
@@ -724,7 +728,7 @@ def main() -> None:
                     .replace("__N_EN__", str(_en_units))
                     .replace("__N_EN_THEME__", str(len(_en_themes)))
                     .replace("__N_EN_ITEM__", str(_n_en_item))
-                    .replace("__N_EN_DOM__", str(len(_en_doms)))
+                    .replace("__N_EN_DOM__", str(_n_en_dom))
                     .replace("__N_EN_PILE__", str(_n_en_pile))
                     .replace("__E_SPK_PCT__", str(_n_en_spk))
                     .replace("__N_PHY_THEME__", str(len(build_phymap.THEMES)))

@@ -29,6 +29,7 @@ from en_vocab import stat as vocab_stat
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符
 EN = os.path.join(ROOT, "data", "derived", "en")
 RJ = os.path.join(EN, "_renjiao")
+NEWED = os.path.join(EN, "_new_edition")   # 湘少版五下/六下的补录，见 extract_en_new_edition.py
 CONCEPTS = os.path.join(ROOT, "data", "derived", "concepts.json")
 TPL = os.path.join(ROOT, "web", "templates", "enmap.html")
 TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
@@ -39,6 +40,10 @@ LAYERS = ["一年级上", "一年级下", "三年级上", "三年级下", "四�
 BOOKS = ["en-g3a", "en-g3b", "en-g4a", "en-g4b", "en-g5a", "en-g5b", "en-g6a", "en-g6b"]
 BOOKS_RJ = ["en-rj3a", "en-rj3b", "en-rj4a", "en-rj4b", "en-rj5a", "en-rj5b",
             "en-rj6a", "en-rj6b"]
+# 湘少版里这两册是 2024 改版的新排版，教材没印 Objectives & Tasks 目标表，
+# 条目改从正文取（Let's Practise 问句 → Listen and Say 功能句 → 单元名），产物在 _new_edition/
+BOOKS_NEW = ["en-g5b", "en-g6b"]
+SRC_CN = {"Practise": "Practise 问句", "Listen": "对话问句", "Title": "单元名"}
 LIDX = {b: i + 2 for i, b in enumerate(BOOKS)}     # 最下两行留给 一年级上/一年级下 的预备层
 LIDX.update({b: i + 2 for i, b in enumerate(BOOKS_RJ)})
 
@@ -68,15 +73,27 @@ DOM_GAP = 10       # 列间距
 TOPIC_GROUP = [
     ("预备级", ["Listening & Speaking"]),
     ("识别与描述事物", ["School things", "Body", "Colours", "Animals", "Fruit", "Clothes",
-                    "Food", "Pets", "Nature", "Places", "School subjects", "Numbers", "Positions"]),
-    ("描述人、情绪、状态", ["Describing people", "Feelings", "Healthy diet", "Self-care", "Family"]),
+                    "Food", "Pets", "Nature", "Places", "School subjects", "Numbers", "Positions",
+                    # 五下/六下：单元名当桩（这几条讲地点与自然）
+                    "There’s a post office near my school", "Our Earth looks like this in space",
+                    "Look at these beautiful places in the world"]),
+    ("描述人、情绪、状态", ["Describing people", "Feelings", "Healthy diet", "Self-care", "Family",
+                    "He’s kind to children", "We should learn to take care of ourselves",
+                    "I’m not afraid!"]),
     ("场景与时间", ["Time", "Birthdays", "Weather", "Seasons", "Daily life", "Home",
-                "School", "Transport", "Shopping"]),
-    ("活动、爱好、工作", ["Sports", "Hobbies", "Jobs", "Chores"]),
+                "School", "Transport", "Shopping",
+                "When’s your birthday?", "Where were you yesterday?", "Where did you go?"]),
+    ("活动、爱好、工作", ["Sports", "Hobbies", "Jobs", "Chores",
+                  "Let’s make a kite", "I’ll make a beautiful card", "Who was first?",
+                  "A family outing", "Anne wanted to dance"]),
     ("人际、道德、社会话题", ["Peer interaction", "Helping each other", "Caring for elderly people",
                       "Rules", "Festivals", "The environment", "Natural disasters",
-                      "Modern world", "Greetings", "Names"]),
-    ("表达想法与逻辑", ["Plans", "Comparison", "Solving problems"]),
+                      "Modern world", "Greetings", "Names",
+                      "Don’t talk here", "Can you show me the way to the Xinhua Hotel?",
+                      "Planting trees is good for us", "International Children’s Day"]),
+    ("表达想法与逻辑", ["Plans", "Comparison", "Solving problems",
+                  "We’re going to read stories", "We’re going to do some research",
+                  "Some stories are more interesting"]),
 ]
 
 # 人教版的桩是单元名（教材目录印的那一行），44 个互不相同的说法，按同一套用途语义分组。
@@ -98,6 +115,11 @@ TOPIC_GROUP_RJ = [
 ]
 
 
+# 教材没给「用途」，但这一列必须有先后，所以这几个话题的归属是我补的（不是教材原文）
+TOPIC_ADDED = ["Greetings", "Names", "Numbers", "Positions", "Family",
+               "Solving problems", "Listening & Speaking"]
+
+
 def _gidx(groups):
     out = {}
     for gi, (_gn, arr) in enumerate(groups):
@@ -111,7 +133,7 @@ GIDX_RJ = _gidx(TOPIC_GROUP_RJ)
 
 
 def items_xs():
-    """湘少版：concepts.json 里 subject=en 的目标 + themes.json 的话题。"""
+    """湘少版：concepts.json 里 subject=en 的目标 + themes.json 的话题 + 五下/六下补录。"""
     unit_meta, theme_of = {}, {}
     for bid in BOOKS:
         th = json.load(open(os.path.join(EN, bid, "themes.json"), encoding="utf-8"))
@@ -131,16 +153,31 @@ def items_xs():
     for i, c in enumerate(_raw):
         u = unit_meta[c["unit_id"]]
         items.append({
-            "i": i, "dom": MS.cls_en(c), "name": c["name"],
+            "i": i, "dom": MS.cls_en(c), "name": c["name"], "src": "目标表",
             "pile": theme_of.get(c["unit_id"]) or u["name"],
             "li": u["li"], "no": u["no"], "book": u["book"], "unit": u["uid"],
             "uname": u["name"], "pg": (u.get("pages") or {}).get("printed_start"),
             "href": "en/%s/index.html?u=%s" % (u["book"], u["uid"]),
             "prep": 0,
         })
+    # 五下、六下：教材换了版式、没印目标表，条目从正文取（见 extract_en_new_edition.py）。
+    # 桩 = 单元名（这两册不给话题栏），浮层里标出每条是从哪种板块来的。
+    for bid in BOOKS_NEW:
+        d = json.load(open(os.path.join(NEWED, bid + ".json"), encoding="utf-8"))
+        for u in d["units"]:
+            for txt in u["practise"]:
+                items.append({
+                    "i": len(items), "dom": MS.cls_en({"name": txt}), "name": txt,
+                    "src": SRC_CN.get(u.get("src"), u.get("src")),
+                    "pile": u["name"], "li": LIDX[bid], "no": u["no"],
+                    "book": bid, "unit": "%s-u%d" % (bid, u["no"]),
+                    "uname": u["name"], "pg": u.get("printed_start"),
+                    "href": "en/%s/index.html?u=%s-u%d" % (bid, bid, u["no"]),
+                    "prep": 0,
+                })
     for p in PREP:
         items.append(dict(p, i=len(items), dom=MS.SPEAK, li=p["li"], no=p["no"],
-                          unit="%s-u%d" % (p["book"], p["no"]), pg=None, prep=1))
+                          unit="%s-u%d" % (p["book"], p["no"]), pg=None, prep=1, src=None))
     return items
 
 
@@ -229,7 +266,7 @@ def build(variant):
                     "pile": p, "name": it["name"],
                     "book": it["book"], "unit": it["unit"], "no": it["no"],
                     "uname": it["uname"], "pg": it["pg"], "href": it["href"],
-                    "prep": it["prep"],
+                    "prep": it["prep"], "src": it.get("src"),
                 })
             # 同桩相邻两点连一缕（跨册就长、同册就短）
             ps = [pt for pt in points if pt["di"] == di and pt["pi"] == pi]
@@ -270,6 +307,18 @@ def build(variant):
                      "n": _cnt.get(i, 0),
                      "empty": 1 if i >= 2 and _cnt.get(i, 0) == 0 else 0})
 
+    # 口语交际那一列的桩按来源拆三个数：教材目录页原样 / 我补的归属 / 五下六下的单元名
+    _spk_col = next((d for d in doms if d["dom"] == MS.SPEAK), None)
+    _unit_piles = set()
+    if not is_rj:
+        for _b in BOOKS_NEW:
+            _dn = json.load(open(os.path.join(NEWED, _b + ".json"), encoding="utf-8"))
+            _unit_piles |= {_u["name"] for _u in _dn["units"]}
+    _sp = [p["name"] for p in _spk_col["piles"]] if _spk_col else []
+    _t_unit = sum(1 for p in _sp if p in _unit_piles)
+    _t_add = sum(1 for p in _sp if p in TOPIC_ADDED)
+    _t_raw = len(_sp) - _t_unit - _t_add
+
     payload = {
         "W": W, "H": H, "padLeft": PAD_LEFT, "padTop": PAD_TOP,
         "padBottom": PAD_BOTTOM, "padRight": PAD_RIGHT,
@@ -281,6 +330,8 @@ def build(variant):
             "piles": sum(d["np"] for d in doms),
             "books": _nbook,
             "empty": [LAYERS[r["li"]] for r in rows if r["empty"]],
+            "spkPiles": len(_sp), "topicRaw": _t_raw,
+            "topicAdd": _t_add, "topicUnit": _t_unit,
         },
     }
     return payload, dict(items=items, by_dom=by_dom, doms=doms, rows=rows,
@@ -329,9 +380,20 @@ def reads(payload, ctx):
             notes.append(("这两行是空的，不是零",
                           "%s 里没有抽到功能句，图上照实留空。" % "、".join(_noitem)))
     else:
+        _by_src = collections.Counter(it.get("src") or "—" for it in items)
+        _nt = _by_src.get("目标表", 0)
+        _np2 = n - _nt
         notes = [
+            ("%d 条里 %d 条抄目标表，%d 条取自正文" % (n, _nt, _np2),
+             "三上到六上这 6 册正文前印着 <code>Objectives &amp; Tasks</code> 目标表，%d 条 can-do 句照抄；"
+             "<b>五下、六下是 2024 改版的新版式，没印这张表</b>，那 %d 条改从正文取："
+             "Let’s Practise 的完整问句 %d 条、Listen and Say 里的功能句 %d 条、"
+             "问句取不到才退到单元名 %d 条。浮层里每一条都标了来源，"
+             "所以这张图是<b>两档料</b>——前 %d 条是教材自己写的目标，后 %d 条是我从课文里挑的句子。"
+             % (_nt, _np2, _by_src.get("Practise 问句", 0), _by_src.get("对话问句", 0),
+                _by_src.get("单元名", 0), _nt, _np2)),
             ("只有 %d 列，是因为条目本身是「能做什么」" % len(doms),
-             "英语这 %d 条条目（data/derived/concepts.json 里 subject=en）type 全是 <code>function</code>——"
+             "英语这 %d 条条目 type 全是 <code>function</code>——"
              "抽的是每个单元「学生能听会说能做什么」，不是知识点。所以 %d 个域里有落点的只有 %d 个，"
              "%s 这 %d 个域在小学 8 册 0 条。这是抽取口径的产物，不是说教材没有阅读和写作："
              "六上一册就有 Read and write 板块，只是那些内容没被抽成条目。"
@@ -347,10 +409,10 @@ def reads(payload, ctx):
              "同册内就重复的桩有 %d 根。"
              % (payload["stats"]["piles"], len(_repeat), len(_cross),
                 len([p for p in _repeat if len(p["books"]) == 1]))),
-            ("两行是空的，不是零",
-             "%s 两册有单元、有话题，但教材是改版后的新排版、<b>没印 Objectives &amp; Tasks 目标表</b>，"
-             "抽不出条目。图上照实留空，别读成「这两册没有内容」。" % "、".join(_noitem)
-             if _noitem else "8 册都有条目。"),
+            ("五下、六下的桩是一整句，别的原因",
+             "这两册不给话题栏，桩就用<b>目录页印的单元名</b>（整句，如「Let’s make a kite」），"
+             "所以那两根桩比别人长、读起来像标题。它仍按同一套用途分进六组，"
+             "跨册不会和前面的话题并成一根——教材换版式了，话题栏没得对。"),
         ]
 
     html = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b)
@@ -372,10 +434,15 @@ def main():
     html = html.replace("/*__DATA_RJ__*/null", json.dumps(pr, ensure_ascii=False))
 
     def fill(h, p, r, tp, tpdesc, pre):
-        return (h.replace("{{%sN_DOMS}}" % pre, str(p["stats"]["ndom"]))
-                 .replace("{{%sN_PILES}}" % pre, str(p["stats"]["piles"]))
-                 .replace("{{%sN_ITEMS}}" % pre, str(p["stats"]["items"]))
-                 .replace("{{%sN_BOOKS}}" % pre, str(p["stats"]["books"]))
+        s = p["stats"]
+        return (h.replace("{{%sN_DOMS}}" % pre, str(s["ndom"]))
+                 .replace("{{%sN_PILES}}" % pre, str(s["piles"]))
+                 .replace("{{%sN_ITEMS}}" % pre, str(s["items"]))
+                 .replace("{{%sN_BOOKS}}" % pre, str(s["books"]))
+                 .replace("{{%sN_SPK_PILES}}" % pre, str(s["spkPiles"]))
+                 .replace("{{%sN_TOPIC_RAW}}" % pre, str(s["topicRaw"]))
+                 .replace("{{%sN_TOPIC_ADD}}" % pre, str(s["topicAdd"]))
+                 .replace("{{%sN_TOPIC_UNIT}}" % pre, str(s["topicUnit"]))
                  .replace("{{%sTOP_PILE}}" % pre, tp[1]["name"])
                  .replace("{{%sTOP_PILE_DOM}}" % pre, tp[0])
                  .replace("{{%sTOP_PILE_DESC}}" % pre, tpdesc)

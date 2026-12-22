@@ -99,8 +99,14 @@
       subject: "chn",
       book: D.bookId,
       title: "错题本 · " + (D.bookName || ""),
-      ask: "这个字念什么？",
+      ask: function (it) { return it.kind === "课外专项" ? "这道题选哪个？" : "这个字念什么？"; },
       makeOptions: function (it) {
+        // 课外专项的题面是句子，造不出干扰项，重练时用当初存下来的那几个
+        if (it.opts && it.opts.length) {
+          var o = [String(it.answer)];
+          it.opts.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); });
+          if (o.length > 1) return shuffle(o);
+        }
         return it.kind === "同音字" ? makeHomoOptions(it) : makeCharOptions(it);
       },
       bigSubject: true,
@@ -760,16 +766,18 @@
   }
 
   /* ---------------- 课外专项（影子课，非教材） ---------------- */
-  /* 这一轨不是教材课目：只有「讲一讲」一个页签，页面自带「不是教材内容」的说明，
-     方法标注讲义出处，练习题是另编的。别的页签（想一想 / 玩一玩 / 辨一辨）在这里没有意义，
-     直接藏掉，避免点了看到空白。 */
-  function setAddlMode(on) {
+  /* 这一轨不是教材课目：页签只剩「讲一讲」和（配了题库时的）「练一练」，
+     方法标注讲义出处，练习题是另编的。想一想 / 辨一辨 在这里没有意义，藏掉。 */
+  function setAddlMode(on, hasQuiz) {
     var exp = document.querySelector('#l-tabs button[data-tab="explore"]');
     if (exp) exp.textContent = on ? "讲一讲" : "学一学";
-    ["map", "game"].forEach(function (t) {
-      var b = document.querySelector('#l-tabs button[data-tab="' + t + '"]');
-      if (b) b.hidden = !!on;
-    });
+    var game = document.querySelector('#l-tabs button[data-tab="game"]');
+    if (game) {
+      game.textContent = on ? "练一练" : "玩一玩";
+      game.hidden = !!on && !hasQuiz;
+    }
+    var map = document.querySelector('#l-tabs button[data-tab="map"]');
+    if (map) map.hidden = !!on;
     if (on) {
       var h = document.querySelector('#l-tabs button[data-tab="homo"]');
       if (h) h.hidden = true;
@@ -785,8 +793,8 @@
   }
 
   function renderAddl(t) {
-    curTab = "explore";
-    setAddlMode(true);
+    curTab = curTab === "game" && (t.quiz || []).length ? "game" : "explore";
+    setAddlMode(true, (t.quiz || []).length > 0);
     $("#l-title").textContent = t.title;
     var sub = ["课外专项 · 第 " + t.no + " 讲", t.series || (t.band === "阅" ? "阅读方法" : "基础知识")];
     var u = (D.units || []).filter(function (x) { return x.unit_id === t.unit; })[0];
@@ -806,7 +814,8 @@
     var banner = el("div", "addl-banner");
     banner.appendChild(el("b", null, "课外专项"));
     banner.appendChild(el("span", null,
-      "不是教材内容：方法整理自一上专项讲义（" + addlOrigin(t) + "），练习题与答案是本项目另编的。"));
+      "不是教材内容：方法整理自一上专项讲义（" + addlOrigin(t) + "），练习题与答案是本项目另编的。"
+      + ((t.quiz || []).length ? "「练一练」会当场判对错，做错自动进错题本。" : "")));
     panel.appendChild(banner);
     if (t.why) panel.appendChild(el("div", "addl-why", "为什么挂在这个单元：" + t.why));
 
@@ -853,7 +862,7 @@
     }
 
     if ((t.drills || []).length) {
-      panel.appendChild(sectionTitle("练一练", t.drills.length + " 题 · 答案另编，点开再看"));
+      panel.appendChild(sectionTitle("讲义上的题", t.drills.length + " 题 · 答案另编，点开再看"));
       t.drills.forEach(function (d, i) {
         var box = el("div", "addl-drill");
         box.appendChild(el("div", "q", (i + 1) + ". " + d.q));
@@ -875,6 +884,14 @@
         box.appendChild(ans);
         panel.appendChild(box);
       });
+      if ((t.quiz || []).length) {
+        var cta = el("div", "addl-cta");
+        cta.appendChild(document.createTextNode("只看答案记不住？"));
+        var go = el("button", "ansbtn", "去「练一练」判分（" + t.quiz.length + " 题）");
+        go.onclick = function () { showTab("game"); };
+        cta.appendChild(go);
+        panel.appendChild(cta);
+      }
     }
 
     if ((t.anchor || []).length) {
@@ -894,6 +911,85 @@
     }
 
     if (D.addl && D.addl.note) panel.appendChild(el("div", "empty", D.addl.note));
+    if ((t.quiz || []).length) renderAddlQuiz(t);
+  }
+
+  /* 练一练：一题一屏、点选项立刻判、做错进错题本（科目 chn，ref 是讲号）。
+     一年级不安排打字，全部做成点选；对错都当场解释，答对自动进下一题，答错留在原地看理由。 */
+  function renderAddlQuiz(t) {
+    var host = $("#panel-game");
+    if (!host) return;
+    host.innerHTML = "";
+    var pool = shuffle((t.quiz || []).slice());
+    var i = 0, right = 0;
+
+    function record(q, mine) {
+      if (!window.WrongBook) return;
+      WrongBook.add({
+        subject: "chn", book: D.bookId, ref: t.id, kind: "课外专项",
+        prompt: t.title + "：" + q.q, answer: q.opts[q.a], mine: mine, page: null,
+        opts: q.opts.filter(function (o) { return o !== q.opts[q.a]; })
+      });
+      if (_paintBadge) _paintBadge();
+    }
+
+    function step() {
+      host.innerHTML = "";
+      if (i >= pool.length) {
+        var done = el("div", "aq-done");
+        done.appendChild(el("div", "big", "答对 " + right + " / " + pool.length));
+        done.appendChild(el("div", "sub", right === pool.length
+          ? "全对，这一讲可以过了。"
+          : (right >= pool.length - 1 ? "只差一点，做错的那道已经进错题本。" : "做错的都进错题本了，回「讲一讲」把方法再看一遍再来。")));
+        var acts = el("div", "aq-acts");
+        var again = el("button", "ansbtn", "再练一遍");
+        again.onclick = function () { i = 0; right = 0; pool = shuffle((t.quiz || []).slice()); step(); };
+        acts.appendChild(again);
+        var wb = el("button", "ansbtn ghost", "看错题本");
+        wb.onclick = openWrongBook;
+        acts.appendChild(wb);
+        done.appendChild(acts);
+        host.appendChild(done);
+        return;
+      }
+
+      var q = pool[i];
+      host.appendChild(el("div", "aq-bar", "第 " + (i + 1) + " / " + pool.length + " 题 · 答对 " + right));
+      host.appendChild(el("div", "aq-q", q.q));
+      if ((q.lines || []).length) {
+        var ps = el("div", "addl-passage");
+        q.lines.forEach(function (ln) { ps.appendChild(el("p", null, ln)); });
+        host.appendChild(ps);
+      }
+
+      var box = el("div", "aq-opts");
+      var locked = false;
+      shuffle(q.opts.map(function (o, k) { return { t: o, ok: k === q.a }; })).forEach(function (o) {
+        var b = el("button", "aq-opt", o.t);
+        b.dataset.ok = o.ok ? "1" : "0";
+        b.onclick = function () {
+          if (locked) return;
+          locked = true;
+          Array.prototype.forEach.call(box.children, function (x) {
+            x.disabled = true;
+            if (x.dataset.ok === "1") x.classList.add("ok");
+          });
+          if (o.ok) right++;
+          else { b.classList.add("bad"); record(q, o.t); }
+          host.appendChild(el("div", "aq-why", (o.ok ? "对了。" : "不对。") + (q.why || "")));
+          i++;
+          if (o.ok) setTimeout(step, 780);
+          else {
+            var nx = el("button", "aq-next", "下一题");
+            nx.onclick = step;
+            host.appendChild(nx);
+          }
+        };
+        box.appendChild(b);
+      });
+      host.appendChild(box);
+    }
+    step();
   }
 
   /* ---------------- 学一学 ---------------- */

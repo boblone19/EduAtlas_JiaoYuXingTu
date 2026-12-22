@@ -571,8 +571,8 @@ button { font-family: inherit; cursor: pointer; }
   margin-top: 8px; font-family: var(--kai); font-size: 14px; color: #2e2a26;
   background: #f7f4ec; border-radius: 8px; padding: 5px 10px; line-height: 1.8;
 }
-.addl-bank { border-top: 1px dashed var(--line); padding: 8px 0 0; margin-bottom: 8px; }
-.addl-bank .bn { font-size: 13px; font-weight: 600; color: #3f7f63; margin-bottom: 2px; }
+.addl-bank { border-top: 1px dashed var(--line); padding: 10px 0 2px; margin: 0 0 6px; }
+.addl-bank .bn { font-size: 14px; font-weight: 600; color: #3f7f63; margin-bottom: 4px; }
 .addl-trap {
   background: #fff6f3; border: 1px solid #f3d8cf; border-radius: 12px;
   padding: 11px 14px; font-size: 13.5px; line-height: 1.95; color: #6b4438;
@@ -598,6 +598,38 @@ button { font-family: inherit; cursor: pointer; }
 }
 .addl-anchor .arow .p { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .addl-anchor .arow .w { flex: 1 1 260px; color: #5a534b; line-height: 1.8; }
+.addl-cta {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  margin: 4px 0 0; font-size: 13px; color: var(--muted);
+}
+
+/* 练一练（判分）：一题一屏 */
+.aq-bar { font-size: 12px; color: var(--muted); margin: 14px 0 10px; font-variant-numeric: tabular-nums; }
+.aq-q { font-size: 16px; line-height: 2; margin-bottom: 10px; }
+.aq-opts { display: flex; flex-direction: column; gap: 8px; }
+.aq-opt {
+  font: inherit; font-size: 15px; text-align: left; padding: 10px 14px;
+  border-radius: 12px; border: 1.5px solid var(--line); background: #fff;
+  cursor: pointer; line-height: 1.7; transition: background .15s, border-color .15s;
+}
+.aq-opt:hover:enabled { background: #fbf7ef; border-color: #e2d6c0; }
+.aq-opt:disabled { cursor: default; }
+.aq-opt.ok { background: #eef8f0; border-color: #9ed3ae; color: #23633c; }
+.aq-opt.bad { background: #fdf0ed; border-color: #eab8ab; color: #8c3a28; }
+.aq-why {
+  margin-top: 12px; padding: 10px 13px; border-radius: 10px;
+  background: #f7f4ec; font-size: 13px; line-height: 1.9; color: #4a443d;
+}
+.aq-next {
+  margin-top: 12px; font: inherit; font-size: 14px; padding: 8px 18px;
+  border-radius: 999px; border: none; background: var(--grass); color: #fff; cursor: pointer;
+}
+.aq-next:hover { filter: brightness(1.05); }
+.aq-done { padding: 18px 4px; }
+.aq-done .big { font-size: 24px; font-weight: 700; letter-spacing: .5px; }
+.aq-done .sub { margin-top: 8px; font-size: 13.5px; color: var(--muted); line-height: 1.9; }
+.aq-acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.ansbtn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
 .empty {
   background: var(--card);
   border: 1.5px dashed var(--line);
@@ -1050,11 +1082,11 @@ p.more a:hover { border-bottom-color: #b4691f; }
   <div class="shelf">
     <a class="book" href="mathematics.html" style="grid-column: 1 / -1">
       <h2>概念地图 <em>六科排开</em></h2>
-      <div class="meta">数学按 23 个主题、语文按 16 条能力线、英语按 5 个域、74 根话题桩、物理按 10 条主题线、化学按 8 条主题线、历史按 8 个时段，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 861 条还有一张能转的立体星图</div>
+      <div class="meta">数学按 23 个主题、语文按 16 条能力线、英语按 6 个域、96 根话题桩、物理按 10 条主题线、化学按 8 条主题线、历史按 8 个时段，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 861 条还有一张能转的立体星图</div>
       <div class="nums">
         <span><b>391</b>条数学</span>
         <span><b>128</b>条语文</span>
-        <span><b>156</b>条英语目标</span>
+        <span><b>186</b>条英语条目</span>
         <span><b>22</b>章物理</span>
         <span><b>11</b>单元化学</span>
         <span><b>34</b>单元历史</span>
@@ -1084,10 +1116,10 @@ p.more a:hover { border-bottom-color: #b4691f; }
       </ul>
     </div>
     <div class="shape-col">
-      <h3><a href="enmap.html">英语</a> <em>5 个域 74 根桩</em></h3>
+      <h3><a href="enmap.html">英语</a> <em>6 个域 96 根桩</em></h3>
       <ul>
-        <li>横轴和数学、语文一样<b>一列 = 一个 Marble 域</b>（9 个域里 5 个有落点）；列里一根竖桩是一个话题，共 74 根；点不是单元，是<b>一条单元目标</b>，共 156 条。</li>
-        <li>这些条目全是「能做什么」（课本写的就是单元目标句）——所以<b>口语交际一列占 79%</b>，不是分类分歪了，是教材把目标写成了说话。</li>
+        <li>横轴和数学、语文一样<b>一列 = 一个 Marble 域</b>（9 个域里 6 个有落点）；列里一根竖桩是一个话题，共 96 根；点不是单元，是<b>一条「能做什么」</b>（教材目标表的一行，或课文里的一句功能句），共 186 条。</li>
+        <li>这些条目全是「能做什么」（课本写的就是单元目标句）——所以<b>口语交际一列占 82%</b>，不是分类分歪了，是教材把目标写成了说话。</li>
         <li>五下、六下 两册的单元目标<b>还没抽</b>：那两行有册名、没有点。图上照实留空，不拿 0 顶。</li>
       </ul>
     </div>
