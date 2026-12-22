@@ -10,7 +10,7 @@
   body{margin:0;background:var(--paper,#f6f2e9);color:var(--ink,#22201c);
        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
        line-height:1.6;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1440px;margin:0 auto;padding:38px 20px 72px}
+  .wrap{max-width:1680px;margin:0 auto;padding:38px 20px 72px}
   .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#b4691f);text-transform:uppercase}
   h1{margin:0 0 10px;font-size:30px;line-height:1.28;letter-spacing:-.01em}
   .lede{margin:0 0 22px;max-width:62ch;font-size:15px;color:#57534c}
@@ -30,6 +30,7 @@
               font-size:12.5px;line-height:1.55;color:#33302b;pointer-events:none;opacity:0;
               transition:opacity .12s}
   .chart .tip.on{opacity:1}
+  .chart .tip .d{display:block;margin-bottom:2px;font-size:11.5px;font-weight:650;color:#3f6ea8;letter-spacing:.02em}
   .chart .tip .t{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.06em;color:#8a8275}
   .chart .tip .q{display:block;margin-top:6px;color:#4a4640}
   .chart .tip .m{display:block;margin-top:6px;font-size:11px;color:#8a8275}
@@ -47,7 +48,10 @@
              padding:0 14px 7px;font-size:11.5px;color:#a3927a;letter-spacing:.04em}
   .chainhead .dots span{height:auto;background:none;text-align:center;line-height:1}
   .chain.base{background:#faf4e6}
+  .chain.domstart{border-top:2px solid #e3d3ba}
   .chain .nm{font-weight:600}
+  .chain .nm em{display:block;margin-top:1px;font-style:normal;font-weight:400;
+                font-size:10.5px;color:#a3927a;letter-spacing:.02em}
   .chain .ct{color:#8a8275;font-size:12px}
   .dots{display:grid;grid-template-columns:repeat(var(--cols,12),22px);gap:4px;justify-content:start}
   .dots span{height:10px;border-radius:2px;background:#efe8da}
@@ -137,17 +141,22 @@
 <div class="wrap">
   <p class="kicker">概念地图 · 语文 <a class="back" href="mathematics.html">数学那张 →</a> · <a class="back" href="enmap.html">英语那张 →</a> · <a class="back" href="map3d-pair.html">教育星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
 <section id="v1">
-  <h1>小学六年的语文：三层先决、16 条能力线，排开是什么形状</h1>
-  <p class="lede"><b>左边三列是「先决」</b>：拼音、识字、写字——它们同样是教材要求（每个单元都写着要认几个字、写几个字、学哪个韵母），只是排在读写的<b>前面</b>，所以单列一组、用同一种圆点，不换画法。后面 16 条是读写能力线：从三年级起，每个单元扉页上有 <b>2 条「语文要素」</b>，共 <b>128 条</b>，全是教材原话。一二年级那四册扉页<b>没有「要素」这一栏</b>，所以从 140 条单元目标里归纳出 <b>13 条</b>，也放进这同 16 条线——画成<b>浅橙空心圆</b>，表示这是本项目从目标里总结的、不是教材原文；点开看归纳的那一句和它依据的原目标。</p>
-  <p class="scope">纵轴是<b>全部 12 册</b>，从 1 上排到 6 下。<b>上面八层（三年级上–六年级下）都是实心圆</b>，来自教材扉页原文；<b>下面四层（一年级上–二年级下）有实心圆（先决要求 + 归纳点里能落在能力线上的 13 条）</b>——那几册没有要素栏，很多目标（识字、朗读、口语交际）不属于那 16 条线，只落在左三列，<b>没有硬塞</b>。注意<b>不是「先学完先决才读书」</b>：拼音只在 一年级上 三个单元、写字的方法目标也只在 一年级上，识字 一年级上 到 五年级下 每册都有，而 一年级上 同时已经在练「想象画面」「理解词句」——先决和能力是并着长起来的。另外，<b>每条线里的先后是教材顺序，不是「必须先学前一个」</b>。</p>
+  <h1>小学六年的语文，按 Marble 的 9 个知识域排开是什么形状</h1>
+  <p class="lede">横轴按 Marble 语文的 <b>9 个知识域</b>分带：<b>一条带 = 一个域</b>，带里<b>一列 = 一条线</b>。拼音、识字、写字三列是「先决」（每个单元都写着要认几个字、写几个字、学哪个韵母），它们落在「字词认读」「书写」两条带里；其余 16 列是读写能力线，落在「阅读理解」「写作」两带，另有一列「理解词句」单独落在「词语积累」。三到六年级每个单元扉页上有 <b>2 条「语文要素」</b>，共 <b>128 条</b>，全是教材原话。一二年级那四册扉页<b>没有「要素」这一栏</b>，所以从 140 条单元目标里归纳出 <b>13 条</b>，也放进这同 16 条线——画成<b>浅橙空心圆</b>，表示这是本项目从目标里总结的、不是教材原文；点开看归纳的那一句和它依据的原目标。9 个域里只有 <b>5 个</b>在本图取数范围内有落点，另 4 个一条都没有，见下面「没落点的四个域」。</p>
+  <p class="scope">纵轴是<b>全部 12 册</b>，从 1 上排到 6 下。<b>带的先后是 Marble 的表序</b>（阅读理解 → 写作 → 字词认读 → 词语积累 → 书写），<b>不是教学顺序</b>：教材是先认字写字、再读、再写，这里只是把同一批点按「属于哪个域」重排。<b>上面八层（三年级上–六年级下）都是实心圆</b>，来自教材扉页原文；<b>下面四层（一年级上–二年级下）有实心圆（先决要求 + 归纳点里能落在能力线上的 13 条）</b>——那几册没有要素栏，很多目标（朗读背诵、口语交际）不属于这 16 条线，<b>没有硬塞</b>。注意<b>不是「先学完先决才读书」</b>：拼音只在 一年级上 三个单元，识字 一年级上 到 五年级下 每册都有，而 一年级上 同时已经在练「想象画面」「理解词句」——先决和能力是并着长起来的。另外，<b>每条线里的先后是教材顺序，不是「必须先学前一个」</b>。</p>
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
-    <svg id="map" viewBox="0 0 1700 700" role="img" aria-label="小学语文 12 册的单元要素与归纳出的要素按册次与能力线排布的可视化"></svg>
+    <svg id="map" viewBox="0 0 1700 700" role="img" aria-label="小学语文 12 册的单元要素与先决要求按 Marble 9 个知识域分带排布的可视化"></svg>
     <div class="tip" id="tip"></div>
   </div>
-  <p class="scrollhint">图比较宽，左右滑动可以看全部 19 列（左 3 列先决 + 16 条能力线）。</p>
+  <p class="scrollhint">图比较宽，左右滑动可以看全部 19 列（5 个域带里，先决 3 列 + 16 条能力线）。</p>
   <div class="legend" id="legend"></div>
+
+  <div class="notes" id="doms">
+    <p class="noteshead">没落点的四个域</p>
+    <p class="notesintro" id="domEmpty"></p>
+  </div>
 
   <div class="notes" id="lines">
     <p class="noteshead">只看图会问的几件事 · 一列一句</p>
@@ -161,7 +170,7 @@
   </div>
 
   <h2>每一条线走过哪些册</h2>
-  <p class="sub">格子深表示这一册这条线出现得多。<b>最上三行是先决</b>（拼音 / 识字 / 写字），<b>最左四列是 一年级上–二年级下</b>——除先决三行外基本是空的：那四册没有「语文要素」页，只有归纳出的 13 条，散在下面四行的少数几列里；其余空白格是那一册确实没提这条能力。</p>
+  <p class="sub">格子深表示这一册这条线出现得多。行按 Marble 域分组，行名字后面那个小字是它落在哪个域。<b>先决三行分在两条带里</b>（拼音、识字在「字词认读」，写字在「书写」），<b>最左四列是 一年级上–二年级下</b>——除先决三行外基本是空的：那四册没有「语文要素」页，只有归纳出的 13 条，散在少数几列里；其余空白格是那一册确实没提这条能力。</p>
   <div class="chainhead" id="chainhead" hidden></div>
   <div class="chains" id="chains"></div>
 
@@ -208,22 +217,37 @@ const DATA = /*__DATA__*/null;
   svg.append(gBase, gGrid, gBands, gLinks, gDots, gLabels);
 
   // 一二年级：这四册没有「单元要素」页，画不出能力线点，但目标是有类别的。
-  // 三个区（底色成块，比逐列交替更容易看出分界）
+  // 五个域带：宽带一行标题（域名 · 列数 · 条数），窄带拆两行，免得压到邻带头上
   DATA.zones.forEach(function(Z){
     gGrid.appendChild(el("rect", {
       x: Z.x, y: Z.y, width: Z.w, height: Z.h,
       fill: Z.fill, rx: 8
     }));
-    const t = el("text", {
-      x: Z.x + Z.w / 2, y: Z.titleY, "text-anchor": "middle",
-      "font-size": 16, "letter-spacing": ".14em", fill: "#7d6850"
-    });
-    t.textContent = Z.name;
-    gBands.appendChild(t);
+    if (Z.big){
+      const t = el("text", {
+        x: Z.x + Z.w / 2, y: Z.titleY + 2, "text-anchor": "middle",
+        "font-size": 15, "letter-spacing": ".1em", fill: "#7d6850"
+      });
+      t.textContent = Z.name;
+      gBands.appendChild(t);
+    } else {
+      const a = el("text", {
+        x: Z.x + Z.w / 2, y: Z.titleY - 2, "text-anchor": "middle",
+        "font-size": 13, "letter-spacing": ".06em", fill: "#7d6850"
+      });
+      a.textContent = Z.domCn;
+      const b = el("text", {
+        x: Z.x + Z.w / 2, y: Z.titleY + 15, "text-anchor": "middle",
+        "font-size": 10.5, fill: "#a99b86"
+      });
+      b.textContent = Z.sub;
+      gBands.appendChild(a);
+      gBands.appendChild(b);
+    }
     if (Z.note) {
       const n = el("text", {
         x: Z.x + Z.w / 2, y: Z.noteY, "text-anchor": "middle",
-        "font-size": 12, fill: "#a99b86"
+        "font-size": 10.5, fill: "#a99b86"
       });
       n.textContent = Z.note;
       gBands.appendChild(n);
@@ -326,7 +350,9 @@ const DATA = /*__DATA__*/null;
       meta = "教材 p" + p.pg + " · 这条线第 " + p.pos + "/" + p.total + " 次"
            + (p.href ? " · 点一下去看这一课" : "");
     }
-    tip.innerHTML = '<span class="t">' + p.book + ' · ' + p.unit + ' · ' + p.line + '</span>'
+    const T = DATA.lines[p.t] || {};
+    tip.innerHTML = '<span class="d">' + (T.domCn || "") + ' · ' + p.line + '</span>'
+      + '<span class="t">' + p.book + ' · ' + p.unit + '</span>'
       + '<b>' + body + '</b>'
       + '<span class="m">' + meta + '</span>';
     tip.classList.add("on");
@@ -349,6 +375,7 @@ const DATA = /*__DATA__*/null;
   const hiN = DATA.points.filter(function(p){ return !p.dv && !p.base; }).length;
   [
     "<b>" + hiN + "</b> 条要素（三上–六下，教材原文）",
+    "<b>" + DATA.doms.length + "</b> 个域（Marble 9 个里有落点的）",
     "<b>" + DATA.baseN + "</b> 个单元带先决要求（拼音 / 识字 / 写字）",
     "<b>" + DATA.lowN + "</b> 条（一年级上–二年级下，从单元目标归纳）",
     "<b>" + DATA.lines.length + "</b> 列 · 纵轴 <b>" + DATA.layers.length + "</b> 册",
@@ -361,10 +388,35 @@ const DATA = /*__DATA__*/null;
 
   // 图例
   document.getElementById("legend").innerHTML =
-      '<span><i style="background:#b4691f"></i>教材原文要求（含左三列先决）</span>'
+      '<span><i style="background:#b4691f"></i>教材原文要求（含先决三列）</span>'
     + '<span><i style="background:#6f8a55"></i>写的线 · 教材原文</span>'
     + '<span><i style="background:#f8e3c4;border:2.2px solid #b8792e;box-sizing:border-box;border-radius:50%"></i>一二年级：从单元目标归纳，不是教材原文</span>'
-    + '<span>虚线 = 中间隔着几册没讲到</span>';
+    + '<span>虚线 = 中间隔着几册没讲到</span>'
+    + '<span>淡色带 = 一个 Marble 知识域（带标题写「域名 · 列数 · 条数」）</span>';
+
+  // 没落点的四个域：数字现算，不手写
+  (function(){
+    const e18 = DATA.doms18.filter(function(d){ return d.n; })
+                           .sort(function(a,b){ return b.n - a.n; });
+    const zero = DATA.doms18.filter(function(d){ return !d.n; }).map(function(d){ return d.cn; });
+    const stillZero = DATA.domEmpty.filter(function(cn){ return zero.indexOf(cn) >= 0; });
+    document.getElementById("domEmpty").innerHTML =
+      "这一页的两批取数——12 册的「◎ 语文要素」128 条、单元目标里的先决要求——"
+      + "没有任何一条落在 <b>" + DATA.domEmpty.join(" / ") + "</b> 这 " + DATA.domEmpty.length
+      + " 个域上，所以图上没有它们的带，<b>不是画漏</b>。<br>"
+      + "换个取数范围能补上其中 <b>" + (DATA.domEmpty.length - stillZero.length) + " 个</b>："
+      + "marble.html 的语文面板按全 18 册（小学 12 + 初中 6）的单元目标与条目逐条分类，"
+      + "9 个域里 <b>" + (9 - zero.length) + " 个有数</b>"
+      + (zero.length ? "，只有「" + zero.join("」「") + "」是 0" : "")
+      + "（合计 " + DATA.total18 + " 条）："
+      + e18.map(function(d){ return d.cn + " " + d.n; }).join(" / ") + "。"
+      + (stillZero.length
+          ? "<br>「" + stillZero.join("」「") + "」换到 18 册<b>仍然是 0</b>——"
+            + "这两个范围里都没有条目落在它上面，不是这一页取窄了。"
+          : "")
+      + "<br>差别来自<b>取数范围</b>，不是两页口径打架：那张表把每个单元的每条目标都分类，"
+      + "这一页只取「要素」那 128 条和先决那几句（识字、写字、拼音）。";
+  })();
 
   // 密度表
   const head = document.getElementById("chainhead");
@@ -376,15 +428,18 @@ const DATA = /*__DATA__*/null;
 
   const ch = document.getElementById("chains");
   ch.style.setProperty("--cols", DATA.layers.length);
+  let _lastDom = null;
   DATA.lines.forEach(function(T){
     const row = document.createElement("div");
-    row.className = "chain" + (T.kind === "base" ? " base" : "");
+    row.className = "chain" + (T.kind === "base" ? " base" : "")
+                  + (T.dom !== _lastDom ? " domstart" : "");
+    _lastDom = T.dom;
     const cells = [];
     for (let i = 0; i < DATA.layers.length; i++){
       const n = T.counts[i] || 0;
       cells.push('<span class="' + (n ? (n === T.maxCount ? "hi" : "on") : "") + '"></span>');
     }
-    row.innerHTML = '<span class="nm">' + T.name + '</span>'
+    row.innerHTML = '<span class="nm">' + T.name + '<em>' + T.domCn + '</em></span>'
       + '<span class="ct">' + T.n + ' 次</span>'
       + '<span class="dots">' + cells.join("") + '</span>';
     ch.appendChild(row);

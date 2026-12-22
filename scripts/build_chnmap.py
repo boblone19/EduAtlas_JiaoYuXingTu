@@ -13,6 +13,7 @@ from pathlib import Path
 
 from chn_lines import LINES, KIND
 from chn_buckets import build_payload as build_buckets
+import marble_scopes as MS
 
 ROOT = Path(__file__).resolve().parents[1]
 DER = ROOT / "data" / "derived" / "chn"
@@ -85,6 +86,50 @@ BASE = [
 ]
 BASE_ORDER = [n for n, _ in BASE]
 
+# ---------- Marble 语文 9 域（D-244）：横轴的分组尺子 ----------
+# 域与中文名不另写一套：直接取 marble_scopes.CHN_CN —— marble.html「语文」面板、
+# map3d-pair 人教盘用的同一张表，三处逐字相同。19 列（先决 3 + 能力线 16）逐条挂一个域，
+# 域内的线仍按原来的线序（BASE_ORDER 在前、LINES 表序在后），所以图只是被重新"分带"，没有重新编号。
+# 为什么语文不照抄数学的「一列 = 一个域」：数学一个域下有多个教材主题（几何一域 7 个），
+# 压成 4 列仍读得出；语文一个域下有 8 条能力线（写作），压进一列只能靠浮层分辨是哪条，
+# 图的信息量会掉一大半。所以语文用「一域一带、带里一条线一列」——域是分组，线仍是列。
+DOM_OF_LINE = {
+    "拼音": "Phonics & Word Reading",
+    "识字": "Phonics & Word Reading",
+    "写字": "Handwriting & Transcription",
+    "想象画面": "Reading Comprehension",
+    "把握主要内容": "Reading Comprehension",
+    "体会感情与人物": "Reading Comprehension",
+    "理解词句": "Vocabulary",
+    "看清文章怎么写": "Reading Comprehension",
+    "留心观察": "Reading Comprehension",
+    "阅读策略": "Reading Comprehension",
+    "查资料": "Reading Comprehension",
+    "写人": "Writing Composition",
+    "写事": "Writing Composition",
+    "写景写物": "Writing Composition",
+    "介绍与说明": "Writing Composition",
+    "编故事": "Writing Composition",
+    "实用写作": "Writing Composition",
+    "表达真情实感": "Writing Composition",
+    "谋篇布局": "Writing Composition",
+}
+DOM_CN = MS.CHN_CN                        # 9 个域的中文名，与对照页同字
+DOM_ORDER = [d for d in MS.CHN_CN if d in set(DOM_OF_LINE.values())]
+DOM_FILL = {
+    "Reading Comprehension": "#faf4e8",
+    "Writing Composition": "#f3f7ee",
+    "Phonics & Word Reading": "#f6efe1",
+    "Vocabulary": "#f8f1f4",
+    "Handwriting & Transcription": "#f1f4f8",
+}
+# 这两个域的空白是"教材那两册不写这句话"，要在带上注一句；其余域的空层就是真没这条线。
+# 带窄（字词认读 182 / 词语积累 78 / 书写 104），注解必须短，否则会和邻带的标题叠在一起。
+DOM_NOTE = {
+    "Phonics & Word Reading": "六上六下无「认字」句",
+    "Handwriting & Transcription": "六上六下无「写字」句",
+}
+
 data = json.loads(SRC.read_text(encoding="utf-8"))
 by_name = {l["name"]: l for l in data["lines"]}
 
@@ -150,23 +195,21 @@ for name in BASE_ORDER:
 for r in low_rows:
     by_name[r["line"]]["items"].append(r)
 
-# 区顺序：先决（3 列）→ 读（8 列）→ 写（8 列）
-order = (BASE_ORDER
-         + [n for n in LINES if KIND[n] == "read"]
-         + [n for n in LINES if KIND[n] == "write"])
+# 列顺序：按 Marble 域分组（域的先后 = CHN_CN 的表序），域内保持原来的线序。
+# 注意这不是教学顺序：Marble 把 写作 排在 阅读 之后、字词认读 之前，页面上写明了。
+_orig = {n: i for i, n in enumerate(BASE_ORDER + LINES)}
+order = []
+for _d in DOM_ORDER:
+    order += sorted([n for n in BASE_ORDER + LINES if DOM_OF_LINE[n] == _d],
+                    key=lambda n: _orig[n])
 
 points = []
 themes = []
 x = PAD_LEFT
 zones = []
 
-# 先决区到底盖几层，取决于识字/写字实际画到哪一册（现在是 五年级下）：
-# 写死 3 层的话，五上五下那两层的点会跑到底色框外面去。
-_base_top = max((LIDX[it["b"]] for n in BASE_ORDER for it in by_name[n]["items"]), default=0)
-_base_top = max(_base_top, LIDX.get("五年级下", 0))
-
-for zi, kind in enumerate(("base", "read", "write")):
-    names = [n for n in order if KIND[n] == kind]
+for zi, dom in enumerate(DOM_ORDER):
+    names = [n for n in order if DOM_OF_LINE[n] == dom]
     zx = x
     for name in names:
         arr = by_name[name]["items"]
@@ -178,7 +221,8 @@ for zi, kind in enumerate(("base", "read", "write")):
         themes.append({
             "name": name, "x": x, "cx": x + width / 2.0, "w": width,
             "n": len(arr), "counts": counts, "maxCount": max_n,
-            "sep": name != names[0], "kind": kind,
+            "sep": name != names[0], "kind": KIND[name], "dom": dom,
+            "domCn": DOM_CN[dom],
             "labelY": (H - PAD_BOTTOM + 28) if (names.index(name) % 2 == 0)
                       else (H - PAD_BOTTOM + 76),
         })
@@ -196,10 +240,11 @@ for zi, kind in enumerate(("base", "read", "write")):
                     "x": round(px, 1), "y": py, "r": 4.7,
                     "t": len(themes) - 1, "li": li,
                     "book": it["b"], "unit": it["u"], "line": name,
+                    "dom": dom,
                     "text": it["n"], "all": it.get("all") or [],
                     "pg": it["p"],
                     "pos": (arr.index(it) + 1), "total": by_name[name]["n"],
-                    "zw": 1 if kind == "write" else 0,
+                    "zw": 1 if name in KIND and KIND[name] == "write" else 0,
                     "dv": it.get("derived", 0),
                     "base": it.get("base", 0),
                     "basis": it.get("basis", ""),
@@ -207,21 +252,27 @@ for zi, kind in enumerate(("base", "read", "write")):
                         ("chn/%s/index.html?l=%s" % (it["bid"], it["l"])) if it.get("l") else ""),
                 })
         x += width
-    zy = (H - PAD_BOTTOM - _base_top * LAYER_GAP - 26) if kind == "base" else (PAD_TOP - 26)
-    zh = (_base_top * LAYER_GAP + 52) if kind == "base" else (H - PAD_BOTTOM - PAD_TOP + 40)
+    # 带的底色框盖到这一带实际最高的那一册：识字、写字到 五年级下 就断，
+    # 上面两行的空白是事实，不是框画漏了。
+    _top = max((LIDX[it["b"]] for n in names for it in by_name[n]["items"]), default=0)
+    if _top >= len(LAYERS) - 1:
+        zy, zh = PAD_TOP - 26, H - PAD_BOTTOM - PAD_TOP + 40
+    else:
+        zy, zh = H - PAD_BOTTOM - _top * LAYER_GAP - 26, _top * LAYER_GAP + 52
     zones.append({
-        "name": {"base": "先决 · 读写之前要先有的",
-                 "read": "读 · 读懂别人写的",
-                 "write": "写 · 自己写出来"}[kind],
+        "name": "%s · %d 列 · %d 条" % (DOM_CN[dom], len(names),
+                                        sum(len(by_name[n]["items"]) for n in names)),
+        "dom": dom,
+        "domCn": DOM_CN[dom],
+        "sub": "%d 列 · %d 条" % (len(names), sum(len(by_name[n]["items"]) for n in names)),
+        # 带太窄时一行标题会压到邻带头上，改成「域名 / 列数·条数」两行
+        "big": (x - zx) >= 240,
         "x": zx, "w": x - zx, "y": zy, "h": zh,
-        # 三个区标题统一钉在顶部同一行：先决区只覆盖到 五年级下，标题若跟着框顶走，
-        # 就和读、写两个标题错开一大截，看上去像「先决」是五六年级的事。
+        # 带的标题统一钉在顶部同一行：有的带只覆盖到 五年级下，标题若跟着框顶走会错开一大截。
         "titleY": PAD_TOP - 40,
-        # 先决区框到 五年级下 为止，上面 六年级上、六年级下 那两行的空白是事实（那两册不列识字数），
-        # 补一句淡字，免得看成「框画漏了」。
-        "note": "六年级上、六年级下 不列识字写字" if kind == "base" else "",
+        "note": DOM_NOTE.get(dom, "") if _top < len(LAYERS) - 1 else "",
         "noteY": zy - 30,
-        "fill": {"base": "#f6efe1", "read": "#faf4e8", "write": "#f3f7ee"}[kind],
+        "fill": DOM_FILL[dom],
     })
     x += ZONE_GAP
 
@@ -279,6 +330,21 @@ if _sr and _sw:
 else:
     char_note = ""
 
+# 18 册全量分布：只为页面上那句对比（"9 域里 8 个有数、只有字形与词语是 0"）。
+# 口径与 marble.html 语文面板一致——逐条单元目标 cls_goal / 逐条初中条目 cls_item，合计 685。
+_dom18 = collections.Counter()
+for bid in MS.PRI_BOOKS:
+    _j = _idx_cache.get(bid) or json.loads(
+        (DER / bid / "knowledge_index.json").read_text(encoding="utf-8"))
+    for u in _j["units"]:
+        for g in u.get("goals") or []:
+            _dom18[MS.cls_goal(g)] += 1
+for bid in MS.JUN_BOOKS:
+    _j = json.loads((DER / bid / "outline.json").read_text(encoding="utf-8"))
+    for u in _j["units"]:
+        for it in u.get("items") or []:
+            _dom18[MS.cls_item(it)] += 1
+
 payload = {
     "W": round(W), "H": H,
     "padTop": PAD_TOP, "padBottom": PAD_BOTTOM, "padLeft": PAD_LEFT, "padRight": PAD_RIGHT,
@@ -290,6 +356,15 @@ payload = {
     "lowN": derived_n,
     "baseN": base_n,
     "lowNote": _low_raw["note"],
+    # 9 域里哪几个有落点、哪几个空——空的那几个要在页面上写出来，别让读者以为是漏画
+    "doms": [{"en": d, "cn": DOM_CN[d], "fill": DOM_FILL[d],
+              "lines": sum(1 for n in order if DOM_OF_LINE[n] == d),
+              "n": sum(by_name[n]["n"] for n in order if DOM_OF_LINE[n] == d)}
+             for d in DOM_ORDER],
+    "domAll": len(MS.CHN_CN),
+    "domEmpty": [MS.CHN_CN[d] for d in MS.CHN_CN if d not in DOM_ORDER],
+    "doms18": [{"cn": MS.CHN_CN[d], "n": _dom18.get(d, 0)} for d in MS.CHN_CN],
+    "total18": sum(_dom18.values()),
 }
 
 # ---------- 只看图会问的几件事 · 一列一句 ----------
@@ -320,7 +395,7 @@ LINE_NOTE = {
     "阅读策略": "几乎每册一条，因为教材每学期设一个<b>策略单元</b>：三年级上 预测、三年级上 带着问题默读、"
              "四年级上 提问、四年级上 批注、四年级下 提问并试着解决、五年级上 提高阅读速度、五年级下 古典名著、六年级上 按目的选方法。"
              "它们不是「同一件事越来越难」，是八个彼此不同的方法，所以这一列没有「递进」可读。",
-    "查资料": "叫「查资料」却排在<b>读区</b>：因为这一步先要把资料读进来。它一半的落点在写"
+    "查资料": "叫「查资料」却归在<b>阅读理解</b>这条带里：因为这一步先要把资料读进来。它一半的落点在写"
            "（编小诗集、介绍世界遗产、写研究报告、写策划书），但教材把它写成读的要求"
            "（「收集、整理资料」），所以归在读，不归在写。",
     "写景写物": "只有 三年级下、四年级下、五年级上 六条，之后不再写景写物。六年级的写换了分法：不再按「写什么」分，"
@@ -347,9 +422,11 @@ html = html.replace("{{CHAR_NOTE}}", char_note)
 html = html.replace("{{LINE_NOTES}}", line_notes)
 html = (html.replace("{{N_READ}}", str(_N_READ))
             .replace("{{N_WRITE}}", str(_N_WRITE)))
-# 22 列比原来宽 470px，等比缩会把这 13px 的层标签缩到 8px；固定一个接近 1:1 的宽度，让容器去滚
-html = html.replace('viewBox="0 0 1700 700"',
-                    'style="width:%dpx" viewBox="0 0 %d %d"' % (int(W * 0.75), payload["W"], H))
+# D-244：不再往 svg 上写死 width。以前这里写 `style="width:%dpx"`（画布 × 0.75，约 1300），
+# 内联样式压过 CSS 的 width:100%，于是容器 1225 时算出 1303——横向滚动条常驻，
+# 窗口拉多大都差那一截（与 D-243 数学页同一个坑，只是藏在生成脚本里）。
+# 现在只留 viewBox，宽度交给 CSS：width:100%（宽屏铺满）+ min-width:1180（窄屏兜底）。
+html = html.replace('viewBox="0 0 1700 700"', 'viewBox="0 0 %d %d"' % (payload["W"], H))
 html = html.replace('role="img" aria-label="小学语文 128 条单元要素按册次与能力线排布的可视化"',
                     'role="img" aria-label="小学语文 12 册的单元要素与单元目标按册次与列排布的可视化"')
 
