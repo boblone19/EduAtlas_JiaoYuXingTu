@@ -4032,3 +4032,26 @@ Marble 那一条 `Constructing cylinders and cones from flat patterns`（`mt_7pF
 只认 a/b；物理 22 章若要进 18 环星图会和数学撞环，建议单开「初中理科盘」。
 
 方法、数字、限制写在 `docs/physics-extract.md`。
+
+## D-221 物理概念层：颗粒按「节 + 小标题」，目标按「章」写
+
+用户确认采纳建议：概念层按「节 + 小标题」两级做。落地成两个手写/生成层：
+
+- **手写层** `data/knowledge/phy-*/unit_goals.json`：按**章**写目标，一条一句「会/能…」，
+  带 `from`（节 + 印刷页 + 小标题依据）和 `secs`（挂到第几节）。三册 119 条：八上 42 / 八下 31 / 九全 46。
+  写的时候守着两条：物理的「能说出」和「会算」分开标 concept / skill；跨学科实践一律写 skill 且指向「项目提出—展示交流」四个小标题。
+- **生成层** `scripts/build_phys_knowledge.py`：与 `build_math_knowledge.py` 同构，点类型 topic / section /
+  subhead / practice / example 五类，subhead 就是教材的 14pt 蓝字小标题。产出 `knowledge/<unit>.json` 与
+  `knowledge_index.json`，每条点带 `goals` 指回目标。
+
+**两处口径修正（都是抽取层漏的，不是内容错）**：
+- 多数节的第一行会把节名再用 14pt 蓝字排一遍，那不是知识点 → 抽取时归一化比较、等于节标题就丢（210 而非 247）。
+- 兜底点（`from: "title"`，比如八上「凸透镜成像的规律」整节一个探究）在写进 units 时把 `from` 丢了，
+  导致知识点层又把它当独立小标题 → units 里保留 `from`，知识点层据此不重复出点。
+- 顺带修了 double-offset：units 里的小标题页已经是印刷页，知识点层不该再减一次偏移（原先「质量」标到 p133）。
+
+**结果**：物理 22 章 92 节 · 小标题 210 · 练习板块 102 · 例题 14 · 章目标 119；每条目标都挂上了点（0 条悬空）。
+
+**还没做**：物理没进 `concepts.json`（707 条仍只有语数英），也没进星图、搜索索引和首页数字；
+`build_galaxy.py` 的 `KIND`/`nebula_of`/`LIDX` 三处仍只认数学，九全 `semester=c` 也没对应环次。
+下一步建议先做**物理册页**（三册 + 22 章，模板沿用数学册页），再做搜索与星图，这样每一步都有页面可验收。
