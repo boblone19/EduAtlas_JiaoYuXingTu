@@ -226,6 +226,9 @@ function dbgEA(){ const g = G[focus]; if(focus<0 || focusCell<0 || !g) return 0;
 let showArms = false;      // D-204：旋臂层下线（用户不需要）。数据与 drawArms 都留着，改回 true 即恢复
 let showGhost = true;      // 孤星（教材 × Marble 覆盖差）
 let filterSub = -1;        // -1 = 全部科目；否则 = 大星云（科目）序号
+// D-213：环生长。进盘 / 切科目时把时刻记下来，drawRings 按"li×80ms 依次点亮"往外铺，
+// 一根尺从里往外长出来 = "越外面越大/越晚读"，这层意思用动画讲比用文字讲省
+let growT0 = -1;
 let focusRing = -1;        // 选中的星环（册 / 年龄圈），-1 = 没选；点标尺刻度就是选它
 let focus = -1;            // -1 = 星系群（两朵并排）；0/1 = 已飞进某一朵
 let focusCell = -1;        // 展开中的星团（-1 = 还在星系全景）
@@ -321,11 +324,21 @@ function drawRings(g){
   // 但刻度、点击、卡片仍按 21 环走 —— 抽的是线，不是数据。
   const step = g.ringStep || 1;
   const gFrom = ghostFrom(g);
+  // D-213：只有"飞进去的那一朵"才长，全景里两朵都已经在那儿了，再长一遍像重载
+  const growing = growT0 >= 0 && focus >= 0 && g.i === focus;
   for(let li=0; li<g.n; li++){
     const gh = li >= gFrom;                       // 上界环：没有起点，只标刻度
     const sel = !gh && picking && focusRing===li;
     if(step > 1 && li % step && !sel && !gh) continue;
-    const r = 96 + li*g.dr;
+    // 生长进度：每格晚 80ms 起步，单格 360ms 长完（smoothstep）。没起来的环整根不画
+    let gk = 1, gs = 1;
+    if(growing){
+      const e = (nowMs - growT0 - li*80) / 360;
+      if(e <= 0) continue;
+      gk = Math.min(1, e); gk = gk*gk*(3-2*gk);
+      gs = 0.962 + 0.038*gk;                     // 从略小长到原位：是"长出来"，不是"淡出来"
+    }
+    const r = (96 + li*g.dr) * gs;
     c.beginPath();
     // D-203：分段数按半径给。原来是死数 96 段：外圈 r=596 时一段弦长 39px，
     // 画出来是个正 96 边形，肉眼能看出折角——这才是"环线毛边"的真正来源。
@@ -340,10 +353,15 @@ function drawRings(g){
     const base = 0.085*(1 - li/(g.n-1)*0.86);
     // D-205：上界环用虚线、比实环更淡（0.055 上下）—— 0.10 试过，比旁边衰减到 0.01 的实环还亮，
     // 反而成了盘上最扎眼的一圈，读者会以为那才是"真正的边界"
+    // D-213：环线本身只有 0.085 的 alpha，光"长"是看不见的——所以新生的那一圈先亮 3.4 倍，
+    // 260ms 内落回常态。亮起来再暗下去的那一下才是"波前从里往外推"的读感
+    const pulse = growing ? Math.max(0, 1 - (nowMs - growT0 - li*80)/260) : 0;
     c.setLineDash(gh ? [PX(2), PX(6)] : []);
-    c.strokeStyle = gh ? `rgba(${rgb},0.055)`
-                       : `rgba(${rgb},${(sel ? 0.34 : base*(picking?0.42:1)).toFixed(3)})`;
-    c.lineWidth = sel ? PX(1.7) : PX(1); c.stroke();
+    c.strokeStyle = gh ? `rgba(${rgb},${(0.055*(growing?gk:1)).toFixed(3)})`
+                       : `rgba(${rgb},${(sel ? 0.34
+                            : base*(picking?0.42:1)*gk*(1 + 2.4*pulse)).toFixed(3)})`;
+    c.lineWidth = sel ? PX(1.7) : PX(1);
+    c.stroke();
   }
   c.setLineDash([]);
   c.restore();
@@ -855,6 +873,7 @@ function drawRuler(g){
 /* ============ 飞进去 / 退出来 ============ */
 function setFocus(i){
   focus = i;
+  growT0 = performance.now();                // D-213：进盘就从头长一遍环
   focusCell = -1; pinned = -1; cellDX = cellDY = 0; cellZT = 1;
   filterSub = -1; focusRing = -1;            // 两盘的 w（科目序号）含义不同，换盘必须清掉
   panUX = panUY = 0;
@@ -1065,7 +1084,7 @@ function crumb(){
   crumbEl.innerHTML = parts.join("");
   document.getElementById("cback").onclick = e=>{ e.preventDefault(); setFocus(-1); };
   const cs = document.getElementById("csub");
-  if(cs) cs.onclick = e=>{ e.preventDefault(); filterSub = -1; crumb(); buildChips(); };
+  if(cs) cs.onclick = e=>{ e.preventDefault(); filterSub = -1; growT0 = performance.now(); crumb(); buildChips(); };
   const cr = document.getElementById("cring");
   if(cr) cr.onclick = e=>{ e.preventDefault(); focusRing = -1;
     if(focusCell >= 0){ const li = g.cells[focusCell].li; exitCell(); focusRing = li; showRingCard(g, li); }
@@ -1343,13 +1362,13 @@ function buildChips(){
     const all = document.createElement("div");
     all.className = "chip" + (filterSub<0 ? " on" : "");
     all.textContent = "全部";
-    all.onclick = ()=>{ filterSub = -1; buildChips(); crumb(); };
+    all.onclick = ()=>{ filterSub = -1; growT0 = performance.now(); buildChips(); crumb(); };
     chips.appendChild(all);
     (G[focus].subj||[]).forEach(s=>{
       const d = document.createElement("div");
       d.className = "chip" + (filterSub===s.w ? " on" : "");
       d.textContent = s.name;
-      d.onclick = ()=>{ filterSub = (filterSub===s.w ? -1 : s.w); buildChips(); crumb(); };
+      d.onclick = ()=>{ filterSub = (filterSub===s.w ? -1 : s.w); growT0 = performance.now(); buildChips(); crumb(); };
       chips.appendChild(d);
     });
   }
