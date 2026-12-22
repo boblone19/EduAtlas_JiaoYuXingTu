@@ -50,8 +50,11 @@ def h(n):
 # D-190：初中数学在这一盘里另立一条大星云（"就好比一个新的学科"），但**半径不分裂**——
 # 它接在 12–15 岁的外圈，和小学数学共用同一根径向轴。数据层的 subject 仍是 math，
 # 这里用的是 build_galaxy 派生出来的 nb（学科+学段），所以课标桥、Marble 对照都不受影响。
-NEB_ORDER = ["math", "math-jhs", "chn", "en"]
-NEB_NAME = {"math": "小学数学", "math-jhs": "初中数学", "chn": "语文", "en": "英语"}
+# D-240：物理、化学接进来，扇区排在末尾（前面四段的位置不动，
+# 因为模板与 meta 里有用 "w"==1 判初中数学的地方，整体挪位要连带改口径，不值当）
+NEB_ORDER = ["math", "math-jhs", "chn", "en", "phy", "chem"]
+NEB_NAME = {"math": "小学数学", "math-jhs": "初中数学", "chn": "语文", "en": "英语",
+            "phy": "物理", "chem": "化学"}
 
 # ---- 数学の「知识域」= Marble 的 domain，映射复用第一层对照那份 marble_map.json ----
 # 教材 23 个主题 → 11 个域（人为指定的映射，不靠关键词猜）。分缕用它，两盘的"一缕"才同义。
@@ -91,6 +94,9 @@ CHN_DOM_CN = {
     "Spelling & Word Study": "拼写·词形",
 }
 DOM_CN.update(CHN_DOM_CN)          # 与数学 12 域不重名，直接并进同一张中文名表
+# D-240：物理 / 化学的"缕"就是 Marble 的科学域，中文名直接借 SCI_CN——
+# 这样盘上一缕的名字与 marble.html「科学」面板那一行的中文副名逐字相同
+DOM_CN.update(MS.SCI_CN)
 
 
 # ============ 英语（D-238）：格 = (册 × 域)，域直接用 Marble English 那 9 个 ============
@@ -115,11 +121,13 @@ def dom_label(dom, nb):
 
 
 def dom_of(u):
-    """一个单元（星团）属于哪个域：数学查教材主题表，语文/英语自带 dm。"""
+    """一个单元（星团）属于哪个域：数学查教材主题表，语文/英语/物理/化学自带 dm。"""
     if u.get("s") == "chn":
         return u.get("dm") or "Reading Comprehension"
     if u.get("s") == "en":
         return u.get("dm") or "Speaking & Listening"
+    if u.get("s") in ("phy", "chem"):
+        return u.get("dm") or "Scientific Inquiry"
     return DOM_OF_UNIT.get(u.get("uid"), DOM_FALLBACK)
 
 
@@ -194,6 +202,49 @@ def build_en_grid(shift=0):
     return cells, pts
 
 
+# ============ 物理 / 化学（D-240）：格 = (册, 单元)，缕 = Marble 的科学域 ============
+# 为什么不像语文英语那样切成 (册, 域)：语文 18 册 × 9 域是几千条目标，切域才看得出"一条一缕"；
+# 物理只有 22 个单元、化学 11 个，一个单元本来就该是一个星团（点进去看得到"这一章讲什么"），
+# 排法与数学一致。缕仍按域聚，所以盘上还是一条一条的星缕，不是一整条带子。
+# 域不另写一套规则：直接查 marble_sci_map.json —— marble.html「科学」面板用的同一张挂靠表，
+# 盘上每缕的条数与对照页那一格逐条相等（物理 119 / 化学 80）。
+SCI_MAP = os.path.join(ROOT, "data/derived/marble_sci_map.json")
+
+
+def build_sci_grid(tag, books, shift=0):
+    """把一科（物理 / 化学）的单元摊成星团，返回 (units, pts)。"""
+    dom_of_no = json.load(open(SCI_MAP, encoding="utf-8"))["units"]
+    cells, pts, ci = [], [], {}
+    for b in books:
+        j = json.load(open(os.path.join(ROOT, "data", "derived", tag, b,
+                                        "knowledge_index.json"), encoding="utf-8"))
+        g, sem = int(j["grade"]), j["semester"]
+        if sem in ("a", "b"):
+            li = build_galaxy.LIDX[(g, sem)] + shift
+            bkl = build_galaxy.LABEL[build_galaxy.LIDX[(g, sem)]]
+        else:
+            # 物理九年级是"全一册"（semester == "c"）：骑在九上 / 九下之间，半径给 16.5。
+            # 不劈成两半分给上下册——那等于把一个单元编成两个，和"不补假点"的口径冲突。
+            li = build_galaxy.LIDX[(g, "a")] + 0.5 + shift
+            bkl = "%s年级全" % build_galaxy.CN[g - 1]
+        for u in j["units_detail"]:
+            key = "%s:%d" % (tag, u["no"])
+            dom = dom_of_no.get(key)
+            if not dom:
+                raise SystemExit("单元没挂 Marble domain：%s（%s %s）" % (key, b, u["name"]))
+            goals = u.get("goals") or []
+            ci[u["unit_id"]] = len(cells)
+            cells.append({"s": tag, "li": li, "nb": tag, "br": 0,
+                          "name": u["name"], "uid": u["unit_id"], "zh": "", "bid": b,
+                          "bkl": bkl, "n": len(goals), "ex": 0, "pr": 0, "dm": dom})
+            for gg in goals:
+                pts.append({"u": ci[u["unit_id"]], "s": tag, "nb": tag, "br": 0,
+                            "k": 0 if gg.get("type") == "concept" else 1,
+                            "n": gg.get("text") or "", "p": None, "i": gg.get("id"),
+                            "zh": "", "cl": []})
+    return cells, pts
+
+
 def build_cn():
     d = build_galaxy.build_payload()
     # D-198：学前（3–5 岁）不再留空。把《3—6岁儿童学习与发展指南》抽出的 12 条概念，
@@ -222,6 +273,9 @@ def build_cn():
     # D-238：英语同样换成「(册, 域)」，一起替换；英语的种子边也是按下标写的，同样靠 id 对翻。
     _uchn, _pchn = build_chn_grid(SH)
     _uen, _pen = build_en_grid(SH)
+    # D-240：物理 / 化学。格按单元，缕按 Marble 科学域（见 build_sci_grid）
+    _uchy, _pphy = build_sci_grid("phy", MS.PHY_BOOKS, SH)
+    _uchm, _pchm = build_sci_grid("chem", MS.CHEM_BOOKS, SH)
     _pre_ids = [[d["pts"][e[0]].get("i"), d["pts"][e[1]].get("i"), e[2]] for e in d["pre"]]
     _U, _old2new = [], {}
     for i, u in enumerate(d["units"]):
@@ -233,6 +287,10 @@ def build_cn():
     _U.extend(_uchn)
     _base_en = len(_U)
     _U.extend(_uen)
+    _base_phy = len(_U)
+    _U.extend(_uchy)
+    _base_chm = len(_U)
+    _U.extend(_uchm)
     _P = []
     for p in d["pts"]:
         if p["nb"] in ("chn", "en"):
@@ -248,10 +306,20 @@ def build_cn():
         q = dict(p)
         q["u"] = _base_en + q["u"]
         _P.append(q)
+    for p in _pphy:
+        q = dict(p)
+        q["u"] = _base_phy + q["u"]
+        _P.append(q)
+    for p in _pchm:
+        q = dict(p)
+        q["u"] = _base_chm + q["u"]
+        _P.append(q)
     d["units"], d["pts"] = _U, _P
     d["stats"] = dict(d["stats"])
     d["stats"]["chn"] = len(_pchn)
     d["stats"]["en"] = len(_pen)
+    d["stats"]["phy"] = len(_pphy)
+    d["stats"]["chem"] = len(_pchm)
     d["stats"]["pts"] = len(_P)
     d["stats"]["units"] = len(_U)
 
@@ -285,7 +353,8 @@ def build_cn():
         # 域取 marble_map.json 的映射（教材 23 个主题 → Marble 11 个 domain），
         # 这样两盘的"一缕"指同一件事，不是各切各的。
         dgroups = None
-        if U[lst[0]]["s"] in ("math", "chn", "en"):
+        # D-240：物理 / 化学也按域分缕——它们的缕就是 Marble 科学那 4 / 3 个域
+        if U[lst[0]]["s"] in ("math", "chn", "en", "phy", "chem"):
             buckets = collections.OrderedDict()
             for i in lst:
                 buckets.setdefault(dom_of(U[i]), []).append(i)
@@ -328,7 +397,9 @@ def build_cn():
                     # （D-199 实测：p99 94、局部亮点 320，Marble 是 78 / 912）。收到 70px 和 Marble 对齐
                     "fr": min(max(max(w * r, 8) * 0.62, 16), 29.8) * 2.35,
                     "nm": u.get("zh") or u["name"], "nmEn": u["name"] if u.get("zh") else "",
-                    "bk": d["books"][u["li"]]["label"], "n": u["n"], "pt": [],
+                    # D-240：物理九年级"全一册"的 li 是 16.5（骑两环），不能拿它去索引 books，
+                    # 所以 cell 自带册标签（bkl）时优先用它
+                    "bk": u.get("bkl") or d["books"][int(u["li"])]["label"], "n": u["n"], "pt": [],
                     "dm": dom_label(dom, key) if dom else "",
                 })
                 cur += w
@@ -619,12 +690,26 @@ def main():
     # 是两个数，不混成一个
     _cnconc = json.load(io.open(CONC, encoding="utf-8"))["concepts"] if os.path.exists(CONC) else []
     # 英语的"域数"按真的出了几缕数，不按 EN_DOM_CN 有几项数（有几项根本是 0 条）
-    _en_doms = len({c.get("dm") for c in ccn
-                    if (c.get("bid") or "").startswith("en-") and c.get("dm")})
-    cn_sub = "幼儿园 %d 条《指南》%d 环（小/中/大） · 小学数学 %d + 初中数学 %d（借湘教 %d）· 语文 %d（9 域）· 英语 %d（%d 域）· %d 册" % (
-        len(_cnconc), dcn.get("preBooks", 0),
-        st["mathPri"], st["mathJhs"], st["borrowed"], st["chn"], st["en"], _en_doms,
-        len(dcn["books"]) - dcn.get("preBooks", 0))
+    # 口径：数 units（带 bid/dm），不数 cells —— cells 是渲染层对象，没有 bid 字段，
+    # 早先从 cells 数出来恒为 0（页面上"英语 308（0 域）"就是这么来的）
+    def _dom_count(prefix):
+        return len({u.get("dm") for u in dcn["units"]
+                    if (u.get("bid") or "").startswith(prefix) and u.get("dm")})
+
+    _en_doms = _dom_count("en-")
+    # D-240：语文原来这里硬写 9 域，实际只出了 8 缕（拼写·词形 0 条，不出缕）——
+    # 一并改实算，与英语 / 物理 / 化学同一把尺子
+    _chn_doms = _dom_count("chn-")
+    # D-240：物理 / 化学同法
+    _phy_doms = _dom_count("phy-")
+    _chm_doms = _dom_count("chem-")
+    cn_sub = ("幼儿园 %d 条《指南》%d 环（小/中/大） · 小学数学 %d + 初中数学 %d（借湘教 %d）"
+              "· 语文 %d（%d 域）· 英语 %d（%d 域）· 物理 %d（%d 域）· 化学 %d（%d 域）· %d 册" % (
+                  len(_cnconc), dcn.get("preBooks", 0),
+                  st["mathPri"], st["mathJhs"], st["borrowed"], st["chn"], _chn_doms,
+                  st["en"], _en_doms,
+                  st.get("phy", 0), _phy_doms, st.get("chem", 0), _chm_doms,
+                  len(dcn["books"]) - dcn.get("preBooks", 0)))
     mb_sub = (" + ".join("%s %d" % (s["cn"], s["n"]) for s in dmb["subj"])
               + " · 外部对照")
 
@@ -664,10 +749,15 @@ def main():
          # 色相与另外三张星图（map3d.html / dna / cone）保持一致：只压亮度，不改颜色。
          # 一开始试过把 #7fb2ff 换成 #6ea3ea，观感是够了，但四张图里这一张的语文橙、英语青
          # 就和别处不是一个色号——同一套科目不该有两种颜色。
+         # D-240：物理 / 化学各一色。选色避开已有四色（蓝 / 紫 / 橙 / 青绿）与
+         # Marble 盘的科目色，物理取琥珀、化学取砖红——两张都是暗底上的暖色，
+         # 与"初中段"那圈放在一起时按色相就能分开，不必靠明度
          "palette": [{"c": "#7fb2ff", "rgb": [127, 178, 255]},
                      {"c": "#8f7bff", "rgb": [143, 123, 255]},
                      {"c": "#ffa15c", "rgb": [255, 161, 92]},
-                     {"c": "#45c8a8", "rgb": [69, 200, 168]}],
+                     {"c": "#45c8a8", "rgb": [69, 200, 168]},
+                     {"c": "#ffd166", "rgb": [255, 209, 102]},
+                     {"c": "#e2605c", "rgb": [226, 96, 92]}],
          # 亮度：人教版星点密（752 颗常有七八颗叠在一小片），"lighter" 叠加后整条旋臂会糊亮；
          # Marble 841 颗散得开、颜色也浅。0.58 与 coreK 0.50 是两盘并排后按截图亮度的实测值
          # （取盘面区域的平均亮度与 99 分位对齐，不是凭眼睛调）。
@@ -712,6 +802,8 @@ def main():
             "cn": {"pts": len(pcn), "cells": len(ccn), "math": sum(1 for p in pcn if p["s"] == "math"),
                    "mathPri": sum(1 for p in pcn if p["w"] == 0),
                    "mathJhs": sum(1 for p in pcn if p["w"] == 1),
+                   "phy": sum(1 for p in pcn if p["s"] == "phy"),
+                   "chem": sum(1 for p in pcn if p["s"] == "chem"),
                    "borrowed": sum(1 for p in pcn if p.get("br")),
                    "cross": sum(1 for a, b, h in ecn if pcn[a]["w"] != pcn[b]["w"]),
                    "common": sum(1 for p in pcn if p["s"] == "math" and p["id"] in un_ids),

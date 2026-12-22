@@ -101,11 +101,11 @@
 </div>
 <div class="hud" id="chips"></div>
 <div id="legend"></div>
-<div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（数学 11 域、语文 9 域、英语 9 域；一缕一个域，与 Marble 的 domain 同义）</div>
+<div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（一缕一个域，与 Marble 的 domain 同义）：小学 12 · 初中 6 · 语文 8 · 英语 7 · 物理 4 · 化学 3</div>
 <div id="tip"></div>
 <div id="card"></div>
 <div id="zoomctl"><button id="zin">＋</button><button id="zout">－</button><button id="zrst">⌂</button></div>
-<nav id="backnav"><a href="index.html">全部科目</a><a href="mathematics.html">数学那张</a><a href="chnmap.html">语文那张</a><a href="enmap.html">英语那张</a></nav>
+<nav id="backnav"><a href="index.html">全部科目</a><a href="mathematics.html">数学那张</a><a href="chnmap.html">语文那张</a><a href="enmap.html">英语那张</a><a href="phymap.html">物理那张</a><a href="chemmap.html">化学那张</a></nav>
 <script>
 const DATA = /*__DATA__*/null;
 const G = DATA.gal, META = DATA.meta;
@@ -1092,7 +1092,7 @@ function crumb(){
 }
 function hint(){
   hintEl.innerHTML = focus<0
-    ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（数学 11 域、语文 9 域、英语 9 域）"
+    ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（小学 12 · 初中 6 · 语文 8 · 英语 7 · 物理 4 · 化学 3）"
     : (focusCell<0
         ? "点子星云就地展开 · 点一颗星看它直接的上下游 · 压住一缕＝点亮这缕的知识域 · 点标尺刻度只看这一册 · Esc 退回两朵并排"
         : "实线＝强依赖 · 虚线＝弱关联 · 卡里列先会（它靠谁）/ 解锁（谁靠它） · Esc 退回星系 ·「← 星系群」回到两朵并排");
