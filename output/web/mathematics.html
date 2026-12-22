@@ -97,7 +97,12 @@ button { font-family: inherit; }
   body{margin:0;background:var(--paper,#f6f2e9);color:var(--ink,#22201c);
        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
        line-height:1.6;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1440px;margin:0 auto;padding:38px 20px 72px}
+  /* D-243：容器上限从 1440 提到 1680、图改成「最多占满容器」。
+     原来 wrap 封顶 1440、svg 又 max-width:none 写死 1592，于是无论把窗口拉多宽，
+     图都比容器宽 190px，横向滚动条永远在（用户拉大浏览器后报的就是这个）。
+     现在：窗口够宽（≥1680）按 1:1 画；不够宽就等比缩到容器宽，不缩的高度由 viewBox 撑。
+     1592 缩到 1400 时字是 17→15px，还读得清；再窄到 980 以下由 @media 的 min-width 兜。 */
+  .wrap{max-width:1680px;margin:0 auto;padding:38px 20px 72px}
   .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#1e63b0);text-transform:uppercase}
   h1{margin:0 0 10px;font-size:30px;line-height:1.28;letter-spacing:-.01em}
   .lede{margin:0 0 22px;max-width:62ch;font-size:15px;color:#57534c}
@@ -111,9 +116,11 @@ button { font-family: inherit; }
 
   .chart{position:relative;margin:0 0 8px;padding:8px 0 0;overflow-x:auto;overflow-y:hidden}
   .scrollhint{display:none;margin:4px 0 12px;font-size:12px;color:#8a8275}
-  /* 1:1 画（width/height 由构建写进 svg 属性）：18 册之后画布宽 2476、高 1200+，
-     再按容器宽度等比缩，字会被压到 6px 读不出来。宁可横向滑，也不把字缩没。 */
-  .chart svg{display:block;width:auto;height:auto;max-width:none}
+  /* 原来这里写死 max-width:none（画布 2476 时代留下的判断：宁可横向滑，也不把字缩没），
+     结果图永远比容器宽一截，把窗口拉多大都有一条横向滚动条。
+     D-243 起跟语文 / 英语那两张地图用同一句写法：width:100% 铺满容器、min-width:980 兜底。
+     窗口宽了图跟着宽，窗口窄了等比缩，只有真到窄屏（<980）才允许滑。 */
+  .chart svg{display:block;width:100%;height:auto;min-width:980px}
   .chart .tip{position:absolute;z-index:5;max-width:300px;padding:10px 13px;border-radius:10px;
               background:#fffdf8;border:1px solid #d9d2c4;box-shadow:0 8px 22px rgba(60,50,30,.16);
               font-size:12.5px;line-height:1.55;color:#33302b;pointer-events:none;opacity:0;
