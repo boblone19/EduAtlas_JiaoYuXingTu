@@ -234,6 +234,19 @@ def main() -> None:
     rows = []
     for path in files:
         meta = parse_meta(path)
+        # 空文件 / 截断的 PDF（0 字节占位，比如还没补的七下英语）不该让整个库存步骤炸掉，
+        # 记一行 status=empty 让人一眼看见缺口。
+        if path.stat().st_size == 0:
+            print(f"  [空文件] {path.relative_to(ROOT).as_posix()}")
+            rows.append({
+                **meta, "title": path.stem, "edition": "",
+                "rel_path": path.relative_to(ROOT).as_posix(), "size_mb": 0.0,
+                "sha256": "", "status": "empty", "pages": 0, "text_chars": 0,
+                "median_chars_per_page": 0, "pages_with_text": 0, "text_ratio": 0.0,
+                "images": 0, "images_per_page": 0.0, "text_layer": "none",
+                "grade_label": grade_label(meta),
+            })
+            continue
         digest = sha256(path)
         row = {
             **meta,

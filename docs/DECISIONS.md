@@ -4055,3 +4055,30 @@ Marble 那一条 `Constructing cylinders and cones from flat patterns`（`mt_7pF
 **还没做**：物理没进 `concepts.json`（707 条仍只有语数英），也没进星图、搜索索引和首页数字；
 `build_galaxy.py` 的 `KIND`/`nebula_of`/`LIDX` 三处仍只认数学，九全 `semester=c` 也没对应环次。
 下一步建议先做**物理册页**（三册 + 22 章，模板沿用数学册页），再做搜索与星图，这样每一步都有页面可验收。
+
+## D-222 物理册页上线（+ 库存步骤容忍空 PDF）
+
+按 D-221 末尾的建议先做册页，让物理有页面可验收。
+
+- **模板** `web/templates/phy.html`：阅读型 SPA，与数学册页同骨架，左栏章目录 sticky、右栏章详情
+  （章目标 → 节 → 小标题 chips 带印刷页 → 练习/复习页码 → 例题）。跨学科实践行单独加暖色 `.proj`，
+  因为它在教材里是正式的第 N 节，但性质是项目式学习。
+- **生成** `scripts/build_phy_web.py`：只读 `knowledge_index.json`，产出 `output/web/phy/<book>/index.html` ×3
+  + `output/web/phy/index.html` 册架。
+- **配色** `tokens.css` 新增 `.subj-phy`（紫 `#6d28d9`），和语文橙、数学蓝、英语绿区分开。
+- **首页** `build_shelf.py` 加 `phy_stats()` 与物理卡（`phy/index.html`）；科目数改 4，册数 38 → 41。
+  物理知识点**不并入**顶部「知识点 9041」——它按节内小标题计，与数学按单元知识点计不是同一把尺，
+  卡上写明了这句话。
+- `build_all.py` 插入「数据·物理知识点」「页面·物理册页」两步，物理进了常规流程。
+
+**顺带修的必要问题**：`build_manifest.py` 遇到 0 字节 PDF（`raw_material/.../英语_九年级下册.pdf`
+是空占位，还没补册）直接抛 `EmptyFileError`，把整步库存打停、连带后面 4 步清单和 3 道校验都不跑。
+改为：空文件记一行 `status: "empty"`、`text_layer: "none"`，并在 stdout 打一行 `[空文件]`。
+库存表里 `eng-g9b` 现在能一眼看到是 0 页，缺口可见而不是静默消失。
+
+**验证**：`build_all.py` 31 步 + 3 道校验全过（84.3s）。`/phy/index.html` 三册卡数字与数据一致，
+`/phy/phy-g8a/index.html` 章目 6 章 / 目标 42 条 / 小标题 chips 带页码，首页出现「初中物理 3 册」，
+`check_home_stats.py` 输出「首页与数据一致」。
+
+**还没做**：物理仍未进 `concepts.json`、搜索索引、星图；化学（`chem-g9a` 199 页 / `chem-g9b` 127 页）可复用
+`extract_phys_junior.py`，改 `BLOCKS` 与偏移即可。下一步建议按「搜索索引 → 化学 → 星图」的顺序。
