@@ -125,6 +125,9 @@ let W=0,H=0,DPR=1,cx0=0,cy0=0;
 /* D-203：线宽吸附到设备像素整数倍。原来 1.15 / 1.1 / 1.2 这种小数线宽在 1x 屏上等于
    横跨两个像素各半亮，读起来就是"毛边"；取整之后才是实打实的一像素线。
    DPR 变了要重设，所以这里是个函数而不是常量。 */
+/* 线上有异常时把标题改成 ERR，比在画布上打红字可靠（它不受后续帧影响） */
+addEventListener("error", e=>{ document.title = "ERR " + String(e.message||"").slice(0, 70); });
+
 const PX = n => Math.max(1, Math.round(n*DPR))/DPR;
 
 /* 每朵盘的环距：18 册 21 环 与 3–15 岁 13 环 都撑到同一个外径
@@ -146,10 +149,21 @@ G.forEach(g=>{
     p.ex = p.ox; p.ez = p.oz; p.f = 0;
   });
 });
+/* D-206：环间差速用的转角。整盘跟着 yaw 刚性转，环与环再叠 ≤4° 的相位差（外环滞后）。
+   刻意不做真差速 ω∝r^-1.5：内外差 3–5 倍会把 12 条域缕剪成螺旋，星点也会漂到点不中。 */
+function cpos(cell){
+  if(cell.phc == null) return [cell.x, cell.z];
+  return [cell.phc*cell.x - cell.phs*cell.z, cell.phs*cell.x + cell.phc*cell.z];
+}
+function cproj(g, cell){
+  const q = cpos(cell);
+  return proj(q[0], cell.y, q[1], g.px, g.py);
+}
 function ptPos(g, i){
   const p = g.pts[i], c = g.cells[p.c];
   const ox = p.ox + (p.ex - p.ox)*p.f, oz = p.oz + (p.ez - p.oz)*p.f;
-  return [c.x + ox, c.y + p.oy, c.z + oz];
+  const cq = cpos(c);
+  return [cq[0] + ox, c.y + p.oy, cq[1] + oz];
 }
 
 /* ============ 精灵 ============ */
@@ -189,7 +203,14 @@ const SPR = G.map(g=>{
 });
 
 /* ============ 状态 ============ */
-let spin = false;          // 默认不转：这张图是用来对读两套标尺的
+let spin = true;           // D-206：默认缓转（52 秒一圈，盯着几乎不动）。它是图，但先得像天体
+let spinK = 0;             // D-206：自转的缓入缓出系数（拖拽/悬停/进团 时缓停）
+let diffPh = 0;            // D-206：环间差速的相位（正弦包络来回，永不带劲剪切）
+let nowMs = 0;             // 给闪烁用的时间轴
+let orbitK = 1;            // D-208：星团内公转的缓停系数（悬停/选星时停）
+let dbgN = 0;              // ?dbg：帧计数（判断循环是不是真的在跑）
+function dbgEA(){ const g = G[focus]; if(focus<0 || focusCell<0 || !g) return 0;
+  const c = g.cells[focusCell]; if(!c || !c.pts.length) return 0; const p = g.pts[c.pts[0]]; return p.ea == null ? -1 : p.ea; }
 let showArms = false;      // D-204：旋臂层下线（用户不需要）。数据与 drawArms 都留着，改回 true 即恢复
 let showGhost = true;      // 孤星（教材 × Marble 覆盖差）
 let filterSub = -1;        // -1 = 全部科目；否则 = 大星云（科目）序号
@@ -366,7 +387,7 @@ function drawHelix(g){
   g.helix.forEach(ch=>{
     if(ch.c.indexOf(cur) < 0) return;
     const P = ch.c.map(ci=>{ const cell = g.cells[ci];
-      return proj(cell.wx, cell.y, cell.z, g.px, g.py); });
+      return cproj(g, cell); });
     for(let i=1;i<P.length;i++){
       const A = P[i-1], B = P[i];
       const dx = B.x-A.x, dy = B.y-A.y, len = Math.hypot(dx,dy) || 1;
@@ -510,7 +531,7 @@ function drawFog(g){
   // （p99 94 vs Marble 78、局部亮点只有 320 vs 912）；Marble 团小点散，0.42 正好
   const CF = g.cellFog == null ? 0.42 : g.cellFog;
   g.cells.forEach(cell=>{
-    const p = proj(cell.wx, cell.y, cell.z, g.px,g.py);
+    const p = cproj(g, cell);
     const hero = inCell && cell.idx===focusCell;
     // 学前那 12 团（D-198）只有一颗星、半径又小，按普通团的 alpha 画在银心旁边等于没有：
     // 单独放大 1.5 倍、提亮 1.6 倍，让"从 3 岁开始"这件事在概览里看得见
@@ -536,7 +557,7 @@ function drawBorrowed(g){
     if(!cell.br) return;
     if(ci!==focusCell && ci!==hoverCell) return;
     if(filterSub>=0 && cell.w!==filterSub) return;
-    const p = proj(cell.wx, cell.y, cell.z, g.px, g.py);
+    const p = cproj(g, cell);
     const rad = cell.fr * p.s * 1.02;          // 贴着星团雾的外缘，别比雾还大
     if(rad < 6) return;
     c.save();
@@ -568,18 +589,23 @@ function drawStars(g){
     const mag = 0.90 + 0.40*Math.min(Math.max(+p.n || 0, 0), 6)/6;
     const sz = base * mag * q.s * (1 + 0.5*p.f);
     if(sz < 0.35) return;
+    /* D-206：闪烁。相位取团内坐标的哈希，不用 Math.random —— 随机闪每帧换脸，是"噪声"不是"天体"。
+       幅度按星等给（亮星大幅、暗星小幅），上限 12%：再大就看不出哪颗是恒星了。 */
+    const twp = h(p.ox*0.13 + p.oz*0.71 + p.c*3.7);
+    const tw = 1 + (0.05 + 0.07*Math.min(1, Math.max(0, mag-0.9)/0.4))
+                   * Math.sin(nowMs*(0.0009 + 0.0016*twp) + twp*6.28);
     let dim = ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
     if(inCell) dim *= (p.c===focusCell ? 1 : 0.16);
     if(filterSub>=0 && p.w!==filterSub) dim *= 0.14;
     if(focusRing>=0 && g.i===focus && g.cells[p.c].li!==focusRing) dim *= 0.18;
     if(pinCell>=0 && p.c!==pinCell) dim *= 0.5;
-    c.globalAlpha = (p.k===0 ? 1 : 0.9) * dim;
+    c.globalAlpha = (p.k===0 ? 1 : 0.9) * dim * tw;
     c.drawImage(g.sp[p.w], q.x-sz, q.y-sz, sz*2, sz*2);
     // D-202：贴图的光晕再怎么高清，缩小之后都是一团雾。补一颗实心核：
     // 直径取整到设备像素（0.8–2.2px），这样星在缩略尺度上也是个"点"，不是"糊"
     if(sz > 1.1){
       const r0 = Math.min(2.2, Math.max(0.8, sz*0.13));
-      c.globalAlpha = Math.min(1, 0.92*dim);
+      c.globalAlpha = Math.min(1, 0.92*dim*tw);
       c.fillStyle = "rgba(255,255,255,1)";
       c.beginPath(); c.arc(q.x, q.y, r0, 0, 6.2832); c.fill();
     }
@@ -601,6 +627,58 @@ function drawStars(g){
   c.restore(); c.globalAlpha = 1;
 }
 
+/* D-207：尘埃带。真实感大半来自"遮蔽"而不是"更亮"——盘里得有一条暗带把背后的星压下去，
+   盘才有厚度、星才像"在盘里"而不是"贴在夜空上"。
+   几何按盘面真实圆采样再投影（不能拿屏幕椭圆硬套，否则一转视角就飘）。
+   三层递减宽度的低透明度描边代替 ctx.filter 模糊：够柔，且比逐帧 blur 便宜得多。 */
+function drawDust(g){
+  if(g.i !== focus && focus >= 0) return;      // 飞进另一盘时不掺和
+  const c = ctx; c.save();
+  const wide = focusCell >= 0 && g.i === focus ? 0.35 : 1;
+  // 两段弧，像穿盘而过、断续的尘埃臂；半径取 0.34 / 0.62 各一圈
+  // 只留外圈一条窄带：0.34 那道横穿银心，在这么暗的盘面上读起来像"挖掉一块"，反而不真
+  const segs = [{r:0.60, a0:3.20, a1:5.00, w:0.030}];
+  segs.forEach(sg=>{
+    const R = OUTER*sg.r, N = 46;
+    const P = [];
+    for(let i=0;i<=N;i++){
+      const a = sg.a0 + (sg.a1-sg.a0)*i/N;
+      P.push(proj(Math.cos(a)*R, 0, Math.sin(a)*R, g.px, g.py));
+    }
+    [3.0, 2.0, 1.05].forEach((k, ki)=>{
+      c.beginPath(); c.moveTo(P[0].x, P[0].y);
+      for(let i=1;i<P.length;i++) c.lineTo(P[i].x, P[i].y);
+      c.lineCap = "round";
+      c.lineWidth = Math.max(2, OUTER*sg.w*k*P[0].s);
+      // 越靠边越淡：尘埃带的边缘本来就是糊的
+      c.strokeStyle = `rgba(3,5,11,${(0.34 - ki*0.09)*wide})`;
+      c.stroke();
+    });
+  });
+  c.restore();
+}
+
+/* D-207：远景视差星尘。3D 感来自"不同深度的东西走不同的速度"，而不是更多的发光点。
+   只画在盘外面（按屏幕半径遮掉盘心），密度够低，不跟星点抢注意力。 */
+function drawParallax(){
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const N = 260;
+  for(let i=0;i<N;i++){
+    const hx = h(i*3.1), hy = h(i*7.3), hd = h(i*11.7);
+    const rate = 0.10 + 0.55*hd;                      // 不同层不同速率＝视差
+    let x = (hx*W + yaw*W*0.06*rate) % W; if(x < 0) x += W;
+    const y = hy*H;
+    // 盘的位置遮罩：离两个盘心太近的地方不画，免得把星云糊成脏点
+    let near = false;
+    G.forEach(g=>{ const q = proj(0,0,0, g.px, g.py); if(Math.hypot(x-q.x, y-q.y) < OUTER*q.s*0.92) near = true; });
+    if(near) continue;
+    const s = 0.4 + 1.3*hd*hd;
+    c.globalAlpha = 0.04 + 0.09*hd;
+    c.fillStyle = "rgba(176,202,255,1)";
+    c.beginPath(); c.arc(x, y, s, 0, 6.2832); c.fill();
+  }
+  c.restore(); c.globalAlpha = 1;
+}
 /* ============ 引力：只有被选中的那颗星才画它直接的上下游 ============ */
 function drawGravity(g){
   if(pinned<0 || g.i!==focus) return;
@@ -796,8 +874,10 @@ function cellOffsets(g, ci){
     maxRing = Math.max(maxRing, ring);
     arr.forEach((pi,j)=>{
       const ang = arr.length === 1 ? -Math.PI/2 : (j/arr.length)*6.2832 - Math.PI/2;
-      g.pts[pi].ex = Math.cos(ang)*RR;
-      g.pts[pi].ez = Math.sin(ang)*RR;
+      const pp = g.pts[pi];
+      pp.ea = ang; pp.er = RR;                    // D-208：留极坐标，帧循环里沿这条轨道缓慢公转
+      pp.ex = Math.cos(ang)*RR;
+      pp.ez = Math.sin(ang)*RR;
     });
   });
   cell.expR = R * (maxRing + 0.04);   // 虚环贴着"实际用到的外圈"，不画到空处
@@ -834,11 +914,12 @@ function exitCell(){
 function drawCellHalo(g){
   if(focusCell < 0 || g.i !== focus) return;
   const cell = g.cells[focusCell], R = cell.expR || cell.fr;
+  const cq = cpos(cell);
   const N = 56, pts = [];
   let topY = 1e9, topX = 0;
   for(let i=0;i<=N;i++){
     const a = i/N*6.2832;
-    const q = proj(cell.wx + Math.cos(a)*R, cell.y, cell.z + Math.sin(a)*R, g.px, g.py);
+    const q = proj(cq[0] + Math.cos(a)*R, cell.y, cq[1] + Math.sin(a)*R, g.px, g.py);
     pts.push(q);
     if(q.y < topY){ topY = q.y; topX = q.x; }
   }
@@ -975,8 +1056,24 @@ function hint(){
 
 let last = performance.now();
 function frame(t){
-  const dt = Math.min((t-last)/16.7, 3); last = t;
-  if(spin && drag===null) yaw += 0.0009*dt;
+  const dt = Math.min((t-last)/16.7, 3); last = t; nowMs = t; dbgN++;
+  /* D-206：自转。原来 0.0009（7 秒一圈）像转盘；降到 0.00012（约 52 秒一圈），
+     盯着看几乎不动、半分钟才看得出在转——这才是星系该有的速度。
+     拖拽 / 悬停星点 / 进了星团 时缓停（运动不能抢点击），松手约 1.4 秒缓入。 */
+  const spOn = spin && drag===null && !hoverPt && pinned<0 && focusCell<0;
+  spinK += ((spOn?1:0) - spinK) * Math.min(1, dt/9);
+  if(spinK > 0.002){
+    yaw += 0.0005*dt*spinK;   // 0.0009 原速＝2 分钟/圈；这个是 3.5 分钟/圈，缓而不死
+    // 环间差速：正弦包络来回摆（96 秒一个周期），幅度 4°，外环滞后。永远不回卷剪切
+    diffPh = Math.sin(t/96000*6.2832) * spinK;
+    G.forEach(g=>{
+      const dn = Math.max(g.n-1, 1);
+      g.cells.forEach(c=>{
+        const ph = -0.0698*diffPh*(c.li/dn);
+        c.phc = Math.cos(ph); c.phs = Math.sin(ph);
+      });
+    });
+  }
   camZ += (camZT-camZ)*0.085*dt;
   // 星团展开/收回的插值：只有当前星团的点会离开团心散成小太阳系
   G.forEach(g=>{
@@ -986,8 +1083,21 @@ function frame(t){
       if(p.f !== target) p.f += (target-p.f)*0.16*dt;
     });
   });
-  // 飞进去时盘心钉在屏幕正中：补偿量随 camZ 变化，才不会有"漂"的感觉
-  // 进了星团再叠一段补偿，把这个星团拉到屏幕中心（按目标缩放算好，随 camZ 等比跟随）
+  /* D-208：展开后的星团里，行星沿自己那一圈缓慢公转（内圈快、外圈慢，一圈 90–190 秒），
+     恒星本体不动（它只表现为光晕呼吸——真自转是看不见的）。
+     悬停星点 / 选中星卡 时整团缓停：运动不能抢点击。 */
+  orbitK += (((hoverPt || pinned>=0) ? 0 : 1) - orbitK) * Math.min(1, dt/12);
+  if(focusCell >= 0 && orbitK > 0.01 && !NO.has("orbit")){
+    const gg = G[focus], cc = gg.cells[focusCell];
+    cc.pts.forEach(pi=>{
+      const p = gg.pts[pi];
+      if(p.ea == null) return;
+      p.ea += (0.00125 - 0.00017*(p.t|0)) * dt * orbitK;
+      p.ex = Math.cos(p.ea)*p.er;
+      p.ez = Math.sin(p.ea)*p.er;
+    });
+  }
+  // 飞进去时盘心钉在屏幕正中：补偿量随 camZ 变化，才不会有"漂"的感觉  // 进了星团再叠一段补偿，把这个星团拉到屏幕中心（按目标缩放算好，随 camZ 等比跟随）
   let tX = panXT, tY = panYT;
   if(focus>=0){
     const g=G[focus];
@@ -1004,6 +1114,7 @@ function frame(t){
   ctx.fillStyle = g0; ctx.fillRect(0,0,W,H);
 
   try{
+    if(!NO.has("pdust")) drawParallax();
     order.forEach(g=>{ if(!NO.has("ring")) drawRings(g); });
     order.forEach(g=>{ if(!NO.has("armfog")) drawArmFog(g); });
     order.forEach(g=>{ if(!NO.has("strandfog")) drawStrandFog(g); });
@@ -1014,6 +1125,7 @@ function frame(t){
     if(focus>=0 && !NO.has("halo")) drawCellHalo(G[focus]);
     if(focus>=0 && !NO.has("helix")) drawHelix(G[focus]);
     order.forEach(g=>{ if(!NO.has("stars")) drawStars(g); });
+    if(!NO.has("dust")) order.forEach(drawDust);
     if(focus>=0 && !NO.has("gravity")) drawGravity(G[focus]);
     if(!NO.has("label")) G.forEach(drawRuler);
   } catch(err){
@@ -1026,7 +1138,7 @@ function frame(t){
   if(Q.has("dbg")){
     ctx.save();
     ctx.fillStyle = "#0f0"; ctx.font = "12px monospace"; ctx.textAlign = "left";
-    ctx.fillText(`W${W|0} H${H|0} sc${sc.toFixed(3)} cam${camZ.toFixed(2)} cx${cx0|0} cy${cy0|0}`, 24, H-56);
+    ctx.fillText(`W${W|0} H${H|0} sc${sc.toFixed(3)} cam${camZ.toFixed(2)} cx${cx0|0} cy${cy0|0} f${dbgN} sp${spinK.toFixed(2)} or${orbitK.toFixed(2)} ea${(dbgEA()).toFixed(3)}`, 24, H-56);
     ctx.restore();
   }
   requestAnimationFrame(frame);
@@ -1089,7 +1201,7 @@ function hit(x,y){
     g.cells.forEach(cell=>{
       if(filterSub>=0 && cell.w!==filterSub) return;
       if(focusRing>=0 && cell.li!==focusRing) return;
-      const p = proj(cell.wx, cell.y, cell.z, g.px,g.py);
+      const p = cproj(g, cell);
       const d = Math.hypot(p.x-x, p.y-y);
       const lim = Math.min(Math.max(cell.fr*p.s*1.15, 12), 72);   // 别让一团雾把半个屏幕都当成可点区
       if(d<lim && d<bdc){ bdc=d; bc={g,cell}; }
