@@ -23,11 +23,12 @@ MATH = ROOT / "data" / "derived" / "math"
 EN = ROOT / "data" / "derived" / "en"
 PHY = ROOT / "data" / "derived" / "phy"
 CHEM = ROOT / "data" / "derived" / "chem"
-CHN_J = ROOT / "data" / "derived" / "chn-j"
+# D-228：初中语文已并进 chn/（册号 chn-g7a…chn-g9b），读的仍是 outline.json
+CHN_J = CHN
 OUT = ROOT / "output" / "web"
 
 BOOKS = ["g1a", "g1b", "g2a", "g2b", "g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b",
-         # 初中六册（人教七上–九下）：索引结构与小学一致（units_detail），直接进同一份索引
+         # 初中数学六册（人教七上–九下）：索引结构与小学一致（units_detail），直接进同一份索引
          "g7a", "g7b", "g8a", "g8b", "g9a", "g9b"]
 # 英语只收已打通版式的 6 册；五下、六下没有内容层（见 D-051）
 EN_BOOKS = ["g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b"]
@@ -36,7 +37,7 @@ PHY_BOOKS = ["phy-g8a", "phy-g8b", "phy-g9c"]
 # 化学两册（九上 / 九下）：行粒度是「单元」，可搜内容是课题名 + 课题内小标题
 CHEM_BOOKS = ["chem-g9a", "chem-g9b"]
 # 初中语文六册：行粒度是「单元」，可搜内容是课文名 + 作者 + 活动名（初中语文没有生字表）
-CHN_J_BOOKS = ["chn-j7a", "chn-j7b", "chn-j8a", "chn-j8b", "chn-j9a", "chn-j9b"]
+CHN_J_BOOKS = ["chn-g7a", "chn-g7b", "chn-g8a", "chn-g8b", "chn-g9a", "chn-g9b"]
 
 
 def read_json(p: Path) -> dict:
@@ -213,7 +214,8 @@ def chn_j_rows(book: str) -> list[dict]:
 def main() -> None:
     chn, math, en, phy, chem, chnj = [], [], [], [], [], []
     for b in BOOKS:
-        # 初中只有数学，`chn-g7a` 这类目录不存在
+        # 初中语文目录也在 chn/ 下（chn-g7a…），但没有 knowledge_index.json，
+        # 靠这个存在性判断挑出「小学那 12 册」，初中六册走下面的 chn_j_rows
         if (CHN / f"chn-{b}" / "knowledge_index.json").exists():
             chn += chn_rows(f"chn-{b}")
         math += math_rows(f"math-{b}")

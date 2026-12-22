@@ -76,6 +76,11 @@ EXTRA_CSS = """
 .book .flag { display: inline-block; margin-top: 12px; font-size: 12px; color: #a8763a;
   background: #fdf3e4; border: 1px solid #f0dcc0; border-radius: 999px; padding: 3px 10px; }
 .section-title { margin: 34px 0 10px; font-size: 16px; color: var(--muted); letter-spacing: 2px; }
+/* D-228：语文一个父目录装 18 册，小学段和初中段底下各一句「颗粒不同」的说明 */
+.note-box { margin: 26px 0 40px; padding: 16px 20px; font-size: 13px; line-height: 1.9;
+  color: #6d675b; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.note-box code { font-size: 12.5px; background: #fff; border: 1px solid var(--line);
+  border-radius: 5px; padding: 1px 6px; }
 .wb-tag { font-size: 11.5px; color: var(--muted); background: var(--paper-2); border: 1px solid var(--line);
   border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 .hero .wb-slot { margin-top: 14px }
@@ -205,20 +210,43 @@ def chem_stats() -> dict:
     return total
 
 
-CHN_J_BOOKS = ("chn-j7a", "chn-j7b", "chn-j8a", "chn-j8b", "chn-j9a", "chn-j9b")
+CHN_J_BOOKS = ("chn-g7a", "chn-g7b", "chn-g8a", "chn-g8b", "chn-g9a", "chn-g9b")
+CHN_J_NAME = {"chn-g7a": "七年级上册", "chn-g7b": "七年级下册",
+              "chn-g8a": "八年级上册", "chn-g8b": "八年级下册",
+              "chn-g9a": "九年级上册", "chn-g9b": "九年级下册"}
 
 
 def chn_j_stats() -> dict:
-    """初中语文六册（七上–九下）。只读 outline.json，颗粒是「篇目 + 活动」。"""
+    """初中语文六册（七上–九下）。只读 outline.json，颗粒是「篇目 + 活动」。
+
+    D-228：目录并进 data/derived/chn/ 了，册号也换成 chn-g7a 这种（跟数学一样），
+    但读的仍是 outline.json —— 同目录、不同格式，见 docs/chinese-junior-extract.md。
+    """
     total = {"units": 0, "lessons": 0, "self_read": 0, "items": 0}
     for b in CHN_J_BOOKS:
-        p = ROOT / "data" / "derived" / "chn-j" / b / "outline.json"
+        p = DERIVED / b / "outline.json"
         if not p.exists():
             return {}
         st = read_json(p)["stats"]
         for k in total:
             total[k] += st.get(k, 0)
     return total
+
+
+def card_j(book: str) -> str:
+    """初中语文的册卡：数字口径是「单元 / 篇课文 / 篇自读 / 条目」，没有生字表。"""
+    st = read_json(DERIVED / book / "outline.json")["stats"]
+    flag = '<div class="flag">第六单元源缺（PDF 串页成九下内容）</div>' if book == "chn-g9a" else ""
+    return f"""      <a class="book" href="{book}/index.html">
+        <h2>{CHN_J_NAME[book]}</h2>
+        <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
+        <div class="nums">
+          <span><b>{st['units']}</b>单元</span>
+          <span><b>{st['lessons']}</b>篇课文</span>
+          <span><b>{st['self_read']}</b>篇自读</span>
+          <span><b>{st['items']}</b>条目</span>
+        </div>{flag}
+      </a>"""
 
 
 def phy_stats() -> dict:
@@ -254,13 +282,16 @@ def main() -> None:
     # 不等于 math_stats 的 stats.units（那份含 hn 两页，138）。
     search_units = sum(len(read_json(MATH_DERIVED / b / "knowledge_index.json")["units"])
                        for b in list(MATH_BOOK_NAME) + list(JHS_BOOKS))
+    # D-228：语文一个父目录装 18 册。小学 12 张册卡仍用 card()（课目 / 生字 / 知识点），
+    # 初中 6 张用 card_j()（单元 / 课篇 / 自读 / 条目）——颗粒不同，卡片上的数字也不能抄同一组。
+    cards_j = "\n".join(card_j(b) for b in CHN_J_BOOKS)
 
     html = f"""<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小学语文 · 学习乐园</title>
+<title>语文 · 学习乐园（小学 12 册 + 初中 6 册）</title>
 <style>
 {css}
 </style>
@@ -269,20 +300,34 @@ def main() -> None:
 <div class="wrap">
   <div class="hero">
     <div>
-      <h1>小学语文 <span>学习乐园</span></h1>
-      <p>一年级到六年级，12 册教材全部接上知识点。<br>
-         每一课都按「学一学」（教材要求与知识点）、「想一想」（课文知识树）、「玩一玩」（认字辨调）的顺序走；每册还多一个「辨一辨」（同音字选字）。双击打开就能用，不用联网。</p>
+      <h1>语文 <span>学习乐园</span></h1>
+      <p>一年级到六年级 12 册教材全部接上知识点；七到九年级 6 册只做<b>单元结构</b>（人教 2024 统编版）。<br>
+         小学每一课按「学一学」（教材要求与知识点）、「想一想」（课文知识树）、「玩一玩」（认字辨调）走，有词语表的册还多一个「辨一辨」；初中一单元一页：扉页引导语 + 课文 + 写作 / 整本书阅读。双击打开就能用，不用联网。</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>{len(BOOKS)}</b><span>册</span></div>
-      <div class="stat"><b>{total_lessons}</b><span>课目</span></div>
+      <div class="stat"><b>{len(BOOKS) + len(CHN_J_BOOKS)}</b><span>册</span></div>
+      <div class="stat"><b>{chn_units + cj.get('units', 0)}</b><span>单元</span></div>
+      <div class="stat"><b>{total_lessons + cj.get('lessons', 0)}</b><span>课目</span></div>
       <div class="stat"><b>{total_points}</b><span>知识点</span></div>
     </div>
   </div>
   <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 语数英 38 册 + 物理 3 册</a></div>
-  <div class="section-title">选一册开始</div>
+  <div class="section-title" id="pri">小学 · 1–6 年级 · <b class="stg-n">{len(BOOKS)}</b> 册
+    <span class="quick">· 学一学 / 想一想 / 玩一玩 · 每课都能点</span>
+  </div>
   <div class="shelf">
 {cards}
+  </div>
+  <div class="section-title" id="jhs">初中 · 7–9 年级 · <b class="stg-n">{len(CHN_J_BOOKS)}</b> 册
+    <span class="quick">· 一单元一页：引导语 · 课文 · 写作 · 整本书阅读</span>
+  </div>
+  <div class="shelf">
+{cards_j}
+  </div>
+  <div class="note-box">
+    初中六册没有统一生字表、没有拼音注音，颗粒是「篇目 + 活动」，所以只摆<b>结构</b>，
+    不另写「这一单元要会」；小学十二册仍是「课目 + 生字表 + 知识点」。同一科的两种颗粒，
+    但目录和地址是同一套：<code>chn/chn-g7a</code> 和 <code>chn/chn-g1a</code> 并排。
   </div>
 </div>
 </body>
@@ -375,7 +420,7 @@ def main() -> None:
     <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 语文 6</span>
   </div>
   <div class="shelf">
-    <a class="book" href="chn-j/index.html">
+    <a class="book" href="chn/index.html#jhs">
       <h2>初中语文 <em>6 册</em></h2>
       <div class="meta">七上–九下（人教 2024 统编版）：一单元一页，单元引导语 · 课文（教读 / 自读）· 写作 · 整本书阅读 · 古诗词诵读</div>
       <div class="nums">

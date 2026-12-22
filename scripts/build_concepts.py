@@ -140,6 +140,8 @@ def collect_en():
 def collect_chn():
     out = []
     for book in sorted(glob.glob(os.path.join(ROOT, "data", "derived", "chn", "chn-*"))):
+        # 初中六册（chn-g7a…chn-g9b）也在这个目录里，但只有 outline.json、没有 unit_elements.json，
+        # 下一行的存在性判断就把它们跳过了（D-228）
         p = os.path.join(book, "unit_elements.json")
         if not os.path.exists(p):
             continue

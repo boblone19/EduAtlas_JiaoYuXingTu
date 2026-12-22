@@ -4241,3 +4241,36 @@ hero 文案改成「数学 · 物理 · 化学 · 语文」）；搜一搜加第
   数据 1523 点 / 320 星团、引力 3176 条、跨科索 153 条。
 - **该推翻的情形**：小学科学册开抽以后，科学那一块的年龄带就该和数学一样分小学 / 初中两段；
   人教历史 6 册抽完以后，历史那块从「只有它有」变成真对照，需要另开 `marble_hist_map.json`。
+
+## D-228 初中语文并回 chn/：一科一个父目录（数据格式不并）
+
+- **决定**：取消 `chn-j/` 这个多出来的父目录。六册数据 `git mv` 到 `data/derived/chn/chn-g7a…chn-g9b`
+  （册号从 `chn-j7a` 改成 `chn-g7a`，跟 `math-g7a` 同一套写法），JSON 里的 `book_id` 与字符串前缀同步改写；
+  页面并到 `output/web/chn/chn-g7a…`；`output/web/chn/index.html` 由 `build_shelf.py` 生成 **18 册**册架，
+  按「小学 12 册（`#pri`）/ 初中 6 册（`#jhs`）」两段，小学卡仍读 `knowledge_index.json`、初中卡新写 `card_j()` 读 `outline.json`。
+  **数据格式不并**：小学仍是 `knowledge_index.json`，初中仍是 `outline.json` + `meta.json`，同目录混放两种格式，
+  并在 `docs/chinese-junior-extract.md` 里写明。
+- **理由**：`math/ en/ phy/ chem/` 都是一科一个父目录、目录名带年级册次（`math-g1a`、`math-g9b`、湘教 `-hn`），
+  只有语文被拆成 `chn/` + `chn-j/`。这不是 URL 设计，是 D-226 用了一套新流水线顺手起的目录名——
+  同一科被分成两个父目录，读者要在两个地方找初中和小学的语文。一科一个父目录，选册只认册次号，这件事和
+  「初中没有生字表」是两件不相干的事：前者是地址结构，后者是数据 schema，混在一起会逼出一个假字段一堆的
+  `knowledge_index.json`（教材没有生字表 / 拼音，只能填空），那是注水。
+- **口径**：
+  · 并目录后 `data/derived/chn/` 里 18 个书目录，**两种格式共存**；谁读什么由文件是否存在决定
+    （`build_search.py` 的小学循环守 `knowledge_index.json`、`build_concepts.py` 守 `unit_elements.json`），
+    不按册号猜学段。
+  · 初中六册规模不变：36 单元 / 144 课文（自读 41）/ 249 条目；`chn-g9a` 第六单元仍留空（源 PDF 串页成九下内容）。
+  · 首页仍是 49 册 / 初中 17 册；「初中语文 6 册」卡改链 `chn/index.html#jhs`，搜索页导航同步。
+  · 册架不再由 `build_chn_j_web.py` 写（否则会被后跑的书架覆盖成 12 册）；它只写六张册页。
+- **旧地址**：`output/web/chn-j/` 整个删除，按 D-154 的规矩把「旧地址 → 新地址」映射壳存进
+  `output/web/_legacy/_redirects/chn-j/`（1 张册架壳 + 6 张册页壳），原地址 404，不占着 URL 让人以为还有两套目录。
+- **新增 / 改动文件**：`scripts/extract_chn_junior.py`（`OUT`、`BOOKS`、`SRC_DROP`/`SRC_NOTES` 键）、
+  `scripts/build_chn_j_web.py`（重写：只写册页 + 退役旧目录 + 写壳）、`scripts/build_shelf.py`（`card_j()`、
+  18 册两段册架、`.note-box` 样式、门户卡锚点）、`scripts/build_search.py`（`CHN_J = CHN`、`CHN_J_BOOKS`）、
+  `web/templates/search.html`（导航 / 书名词典 / 落点 `chn/<book>/index.html#u<n>`）、`build_concepts.py`（加注释说明守卫）。
+- **验证**：`build_all.py` 35 步 + 3 道校验全过（88.3s）：内部链接 184 条 0 失效、地图点 19 层 12 画布、首页数字一致；
+  抽取值与改名前逐册一致（g7a 43 / g7b 44 / g8a 44 / g8b 43 / g9a 37 / g9b 38 条目）；搜一搜索引「初中语文 36 单元」；
+  `chn/index.html` 18 张册卡、两个锚点在、`chn-j` 字符串在 `output/web` 与 `web/templates` 里 0 残留。
+- **该推翻的情形**：以后要给初中语文也建生字 / 词语级知识层（真做，而不是填空字段），那才该把它改成
+  `knowledge_index.json`，并和小学同粒度；现在不并 schema 是因为「没有数据」，不是「不想统一」。
+

@@ -13,13 +13,13 @@
    扉页的印刷页 − 1 才是单元起始页（引导语那一页），`offset = pdf索引 − 印刷页`。
 3. **引导语页没有标题**，整页散文，抽出来当「这一单元要做什么」。
 
-输出
-- data/derived/chn-j/<book>/outline.json   单元 + 条目 + 引导语
-- data/derived/chn-j/<book>/meta.json
+输出（与小学语文同一个父目录，格式不同：小学是 knowledge_index.json，这里只有 outline）
+- data/derived/chn/<book>/outline.json   单元 + 条目 + 引导语
+- data/derived/chn/<book>/meta.json
 
 用法
     python scripts/extract_chn_junior.py            # 6 册
-    python scripts/extract_chn_junior.py chn-j7a
+    python scripts/extract_chn_junior.py chn-g7a
 """
 
 from __future__ import annotations
@@ -33,15 +33,15 @@ import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
 PDF_DIR = ROOT / "raw_material" / "junior-high-school" / "chinese"
-OUT = ROOT / "data" / "derived" / "chn-j"
+OUT = ROOT / "data" / "derived" / "chn"
 
 BOOKS = {
-    "chn-j7a": ("七年级上册", 7, "a"),
-    "chn-j7b": ("七年级下册", 7, "b"),
-    "chn-j8a": ("八年级上册", 8, "a"),
-    "chn-j8b": ("八年级下册", 8, "b"),
-    "chn-j9a": ("九年级上册", 9, "a"),
-    "chn-j9b": ("九年级下册", 9, "b"),
+    "chn-g7a": ("七年级上册", 7, "a"),
+    "chn-g7b": ("七年级下册", 7, "b"),
+    "chn-g8a": ("八年级上册", 8, "a"),
+    "chn-g8b": ("八年级下册", 8, "b"),
+    "chn-g9a": ("九年级上册", 9, "a"),
+    "chn-g9b": ("九年级下册", 9, "b"),
 }
 
 UNIT_RE = re.compile(r"^第([一二三四五六七八九十]{1,2})单元$")
@@ -56,8 +56,8 @@ FOOTER = "仅供个人学习使用"
 
 # 源文件已知缺陷：九上 PDF 第六单元的页面是九下第六单元（曹刿论战…）的内容，串页了。
 # 这一单元先留空并写明原因，等换到正确 PDF 再补。
-SRC_DROP = {"chn-j9a": ("第六单元",)}
-SRC_NOTES = {"chn-j9a": {"第六单元":
+SRC_DROP = {"chn-g9a": ("第六单元",)}
+SRC_NOTES = {"chn-g9a": {"第六单元":
                         "源 PDF 这一单元的页面实为九年级下册《曹刿论战》等文言篇目（与九下第六单元重复），"
                         "疑文件串页。九上第六单元本应是《智取生辰纲》《范进中举》等小说单元，"
                         "本册文件里整段缺失，故这里先留空，换源后再补。"}}

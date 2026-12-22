@@ -44,18 +44,31 @@
 
 ## 产物
 
-- `data/derived/chn-j/<book>/outline.json` — 单元（`name / page / printed_end / intro / items / stats`）+ 条目
+D-228 起，初中语文和小学语文**同一个父目录、同一套册号规则**（`chn-g7a` 这种，跟 `math-g7a` 一样），
+`chn-j/` 这个多出来的父目录已经取消。**但数据格式不并**：
+
+| 学段 | 目录 | 文件 | 颗粒 |
+|---|---|---|---|
+| 小学 12 册 | `data/derived/chn/chn-g1a…chn-g6b/` | `knowledge_index.json` | 课目 + 生字表 + 知识点 |
+| 初中 6 册 | `data/derived/chn/chn-g7a…chn-g9b/` | `outline.json` + `meta.json` | 单元 + 篇目 + 活动 |
+
+一科一个父目录是 **URL 的事**，schema 分不分是 **内容的事** —— 初中没有生字表、没有拼音，
+硬塞进 `knowledge_index.json` 只会多出一批空字段，所以两件事不绑在一起。
+
+- `data/derived/chn/<book>/outline.json` — 单元（`name / page / printed_end / intro / items / stats`）+ 条目
   （`kind=ke` 时是课文：`no / title / author / self_read / subs / page`；其余是活动：`kind / name / subs / page`）
-- `data/derived/chn-j/<book>/meta.json` — 源 PDF、页数、偏移
-- `output/web/chn-j/<book>/index.html` — 册页（`build_chn_j_web.py`，模板 `web/templates/chn_j.html`）
-- `output/web/chn-j/index.html` — 六册册架
+- `data/derived/chn/<book>/meta.json` — 源 PDF、页数、偏移
+- `output/web/chn/<book>/index.html` — 册页（`build_chn_j_web.py`，模板 `web/templates/chn_j.html`）
+- `output/web/chn/index.html` — 18 册册架，由 `build_shelf.py` 统一生成（小学段 `#pri` / 初中段 `#jhs`）；
+  `build_chn_j_web.py` 不再自己写册架，否则会被后跑的书架覆盖
+- 旧地址 `output/web/chn-j/` 已删，映射壳存进 `output/web/_legacy/_redirects/chn-j/`（按 D-154 的规矩，原地址 404）
 
 ## 用法
 
 ```
 python scripts\extract_chn_junior.py            # 六册
-python scripts\extract_chn_junior.py chn-j7a    # 单册，打印结构
-python scripts\build_chn_j_web.py               # 册页 + 册架
+python scripts\extract_chn_junior.py chn-g7a    # 单册，打印结构
+python scripts\build_chn_j_web.py               # 册页（册架交给 build_shelf.py）
 ```
 
 ## 六册实测（D-226）

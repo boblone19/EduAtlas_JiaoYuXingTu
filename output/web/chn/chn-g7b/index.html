@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>语文 <em>七年级下册</em> · 单元导航</title>
+<style>
+/* 全站视觉底子 —— 三科共用一份，只在这里定义。
+ *
+ * 分工：
+ *   中性层（纸色、墨色、灰、线、圆角、阴影、字体）全站一样；
+ *   科目差异只有一组品牌色（--brand / --brand-soft / --brand-line / --brand-deep），
+ *   由 body 上的 .subj-chn / .subj-math / .subj-en 切换。
+ *
+ * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
+ * 页面自己的样式表写在它后面，需要时可以直接覆盖。
+ *
+ * 为什么是纸色而不是白/冷灰：这是给小学生和家长用的课本工具，
+ * 暖色 + 硬阴影更像一本摊开的书，冷灰 + 蓝渐变是后台管理系统的语言。
+ */
+
+:root {
+  /* —— 纸与墨 —— */
+  --paper: #fff8ee;        /* 页面底 */
+  --paper-2: #fdf1e0;      /* 次级底（表头、代码块、选中行） */
+  --card: #ffffff;         /* 卡片 */
+  --ink: #2e2a26;          /* 正文 */
+  --muted: #7a7168;        /* 次要文字 */
+  --line: #ecdfca;         /* 分隔线、卡片边框 */
+  --line-soft: #f4ebdc;    /* 更弱的分隔线（列表行之间） */
+
+  /* —— 形状 —— */
+  --radius: 18px;          /* 大卡片 */
+  --radius-sm: 12px;       /* 小卡、按钮、输入框 */
+  --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
+
+  /* —— 字体 ——
+     拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
+     以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
+  --font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
+          "Hiragino Sans GB", sans-serif;
+  --kai: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", serif;
+
+  /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
+     做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
+  --bg: var(--paper);
+  --dim: var(--muted);
+
+  /* —— 语义色：对/错，三科一样 —— */
+  --ok: #2f7a44;
+  --ok-bg: #f2fbf4;
+  --ok-line: #a8d8b6;
+  --bad: #a33;
+  --bad-bg: #fdf3f3;
+  --bad-line: #e8a1a1;
+
+  /* 默认语文，避免漏加 class 时没有品牌色可用 */
+  --brand: #b4691f;
+  --brand-soft: #fdf3e4;
+  --brand-line: #f0dcc0;
+  --brand-deep: #8a4d12;
+}
+
+/* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
+   都压在同一明度带里，才不会把纸色搅花。 */
+.subj-chn  { --brand: #b4691f; --brand-soft: #fdf3e4; --brand-line: #f0dcc0; --brand-deep: #8a4d12; }
+.subj-math { --brand: #1e63b0; --brand-soft: #eaf1fa; --brand-line: #c9dcf2; --brand-deep: #154a86; }
+.subj-en   { --brand: #0f766e; --brand-soft: #e6f4f2; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
+.subj-phy  { --brand: #6d28d9; --brand-soft: #f4efff; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
+/* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
+.subj-chem { --brand: #15803d; --brand-soft: #eefbf2; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(242, 160, 61, .14) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
+   现在只有纸色、大字、一行灰说明，和语文一致。 */
+.page-head { padding: 34px 0 8px; }
+.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .5px; font-weight: 700; }
+.page-head h1 em { font-style: normal; color: var(--brand); }
+.page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.page-head .links a { color: var(--brand); }
+
+  :root{ --lesson:#1d4ed8; --act:#b45309; --self:#0f766e; }
+  *{box-sizing:border-box}
+  body{font-size:16px;line-height:1.75}
+  a{color:var(--brand)}
+  header{padding:32px 20px 4px;max-width:1080px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:30px;font-weight:700}
+  header h1 em{font-style:normal;color:var(--brand)}
+  header p{margin:0;color:var(--muted);font-size:14px}
+  header .links{margin-top:10px;font-size:13px;color:var(--muted)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+        padding:8px 14px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
+  .stat b{font-size:18px;color:var(--brand);margin-right:3px}
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+  .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}
+  @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}
+    /* 窄屏是单列：目录还 sticky 会一直盖住正文，这里退回静态 */
+    main.layout nav.units{position:static;max-height:none}}
+  nav.units{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+            position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
+  nav.units a{display:flex;gap:8px;align-items:baseline;padding:9px 14px;font-size:14px;
+              text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line-soft)}
+  nav.units a:last-child{border-bottom:0}
+  nav.units a:hover{background:var(--brand-soft)}
+  nav.units a.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand);font-weight:600}
+  nav.units a i{font-style:normal;color:var(--muted);font-size:12px;margin-left:auto}
+  article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;
+          box-shadow:var(--shadow);margin-bottom:18px;scroll-margin-top:16px}
+  article h2{margin:0 0 4px;font-size:21px}
+  article h2 span{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+  .intro{margin:14px 0 4px;background:var(--brand-soft);border:1px solid var(--brand-line);
+         border-radius:12px;padding:14px 18px;font-size:14.5px;color:var(--brand-deep);line-height:1.85}
+  .intro h3{margin:0 0 6px;font-size:12.5px;letter-spacing:1px;color:var(--brand-deep);opacity:.85}
+  .intro p{margin:0}
+  .warn{margin:14px 0 4px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;
+        padding:12px 16px;font-size:14px;color:#9a3412}
+  ol.lessons{list-style:none;margin:14px 0 0;padding:0}
+  ol.lessons li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:baseline;
+                padding:9px 0;border-top:1px dashed var(--line)}
+  ol.lessons li:first-child{border-top:0}
+  .no{font-size:12px;font-weight:600;color:#fff;background:var(--lesson);border-radius:7px;
+      padding:1px 6px;text-align:center;letter-spacing:.5px}
+  .no.self{background:var(--self)}
+  .tt{font-size:15.5px}
+  .tt i{font-style:normal;color:var(--muted);font-size:13px;margin-left:6px}
+  .tt em{font-style:normal;font-size:11px;font-weight:600;color:#0f766e;background:#ecfdf5;
+         border:1px solid #b6ead9;border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:2px}
+  .pg{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .subs{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .subs span{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;
+             padding:1px 8px;font-size:12.5px;color:var(--muted)}
+  .acts{margin-top:16px;border-top:1px dashed var(--line);padding-top:10px}
+  .acts h3{margin:0 0 6px;font-size:12.5px;letter-spacing:1px;color:var(--act)}
+  .acts div.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;
+                padding:5px 0;font-size:14.5px}
+  .acts div.row b{font-size:11px;font-weight:600;color:#9a5b12;background:#fef0dc;
+                  border:1px solid #f0d5ad;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+  .acts .subs{grid-column:1 / -1}
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 60px;color:var(--muted);font-size:13px}
+  .empty{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body class="subj-chn">
+<header>
+  <h1>语文 <em>七年级下册</em></h1>
+  <p>杰出人物 · 家国情怀 · 凡人小事 · 中华美德 · 哲理之思 · 科幻探险　·　人教 2024 统编版</p>
+  <div class="links"><a href="../index.html">← 初中语文六册</a> · <a href="../../index.html">全站首页</a></div>
+  <div class="stats" id="stats"></div>
+</header>
+<main class="layout">
+  <nav class="units" id="nav"></nav>
+  <div id="body"></div>
+</main>
+<footer>
+  页码均为教材印刷页。带 <b>自读</b> 角标的课文在教材里标 <code>*</code>（学生自读，老师少讲）；
+  「写作」「阅读综合实践」「专题学习活动」「整本书阅读」「课外古诗词诵读」和「活动·探究」单元里的
+  「任务一/二/三」都是教材里独立排页的条目，单独列在每单元末尾。单元开头那段散文是扉页引导语原文。
+</footer>
+<script id="data" type="application/json">{"book_id": "chn-g7b", "title": "义务教育教科书·语文 七年级下册", "grade": 7, "semester": "b", "page_count": 186, "page_offset": 7, "toc_pages": 4, "units": [{"name": "第一单元", "no": "一", "page": 1, "printed_end": 26, "intro": "历史的星空，因为有众多杰出人物而更加光辉灿烂。他们中有矢志报国的“两弹”元勋，有英勇无畏的民主战士，有才略非凡的英雄豪杰，还有与人民同呼吸共命运的文学巨匠……阅读本单元的课文，能让我们感受到杰出人物的高尚情操、人格魅力和精神世界。学习本单元，要精读课文，把握人物的主要特点，感受他们的非凡气质，唤起我们对理想的憧憬与追求。要在通览全篇、了解大意的基础上，把握关键语句或段落，字斟句酌，揣摩品味其含义和表达的妙处；还要透过细节描写，并结合人物生平及其所处时代，理解人物的思想感情。", "items": [{"kind": "ke", "no": 1, "title": "邓稼先", "author": "杨振宁", "self_read": false, "subs": [], "page": 2}, {"kind": "ke", "no": 2, "title": "说和做", "author": "", "self_read": false, "subs": [{"title": "——记闻一多先生言行片段", "author": "臧克家"}], "page": 9}, {"kind": "ke", "no": 3, "title": "列夫·托尔斯泰", "author": "茨威格", "self_read": true, "subs": [], "page": 13}, {"kind": "ke", "no": 4, "title": "孙权劝学", "author": "《资治通鉴》", "self_read": false, "subs": [], "page": 20}, {"kind": "阅读综合实践", "name": "", "page": 22}, {"kind": "写作", "name": "写出人物特点", "page": 24}], "stats": {"items": 6, "lessons": 4, "self_read": 1, "tasks": 0}}, {"name": "第二单元", "no": "二", "page": 27, "printed_end": 58, "intro": "家国情怀，是刻在中国人骨子里的一种深沉而持久的情感，是一种强大的精神力量。它意味着热爱祖国的大好河山，热爱家乡的土地人民，愿意为祖国和人民奉献自己的一切。这个单元所选的都是表现家国情怀的作品，能够激发我们的爱国主义情感。学习本单元，要在精读中涵泳品味，理解作品所歌咏的伟大精神，体会蕴含其中的深挚情感。应尽量让自己沉浸在作品的氛围之中，调动起体验与想象；要把握课文的抒情方式，体会作品的情境，感受作者的情怀；还要学习作批注，记下自己的点滴体会。", "items": [{"kind": "ke", "no": 5, "title": "黄河颂", "author": "光未然", "self_read": false, "subs": [], "page": 28}, {"kind": "ke", "no": 6, "title": "老山界", "author": "陆定一", "self_read": false, "subs": [], "page": 31}, {"kind": "ke", "no": 7, "title": "谁是最可爱的人", "author": "魏巍", "self_read": false, "subs": [], "page": 36}, {"kind": "ke", "no": 8, "title": "土地的誓言", "author": "端木蕻良", "self_read": true, "subs": [], "page": 42}, {"kind": "ke", "no": 9, "title": "木兰诗", "author": "", "self_read": false, "subs": [], "page": 46}, {"kind": "阅读综合实践", "name": "", "page": 49}, {"kind": "写作", "name": "学习抒情", "page": 51}, {"kind": "专题学习活动", "name": "我的语文生活", "page": 54}], "stats": {"items": 8, "lessons": 5, "self_read": 1, "tasks": 0}}, {"name": "第三单元", "no": "三", "page": 59, "printed_end": 94, "intro": "丰富多彩的社会是由许许多多普通人构成的，平凡的生活中也有很多令人感动或启人深思的故事。本单元课文中的人物虽然平凡，也可能有缺点，但他们身上又常常闪耀着优秀品格的光辉，引导人们向善、务实、学习本单元，要熟读精思，了解人物的生活和情感，感受他们身上的人性之美与所体现的民族品格。要抓住重点反复阅读，细心品味，深入思考；注意从标题、详略安排、角度选择等方面把握文章特点，理解文章", "items": [{"kind": "ke", "no": 10, "title": "阿长与《山海经》", "author": "鲁迅", "self_read": false, "subs": [], "page": 60}, {"kind": "ke", "no": 11, "title": "山地回忆", "author": "孙犁", "self_read": false, "subs": [], "page": 67}, {"kind": "ke", "no": 12, "title": "台阶", "author": "李森祥", "self_read": true, "subs": [], "page": 74}, {"kind": "ke", "no": 13, "title": "卖油翁", "author": "欧阳修", "self_read": false, "subs": [], "page": 82}, {"kind": "阅读综合实践", "name": "", "page": 84}, {"kind": "写作", "name": "抓住细节", "page": 86}, {"kind": "整本书阅读", "name": "《骆驼祥子》  圈点、批注、做笔记", "page": 89}, {"kind": "课外古诗词诵读", "name": "", "page": 93, "subs": [{"title": "竹里馆", "author": "王维"}, {"title": "春夜洛城闻笛", "author": "李白"}, {"title": "逢入京使", "author": "岑参"}, {"title": "晚春", "author": "韩愈"}]}], "stats": {"items": 8, "lessons": 4, "self_read": 1, "tasks": 0}}, {"name": "第四单元", "no": "四", "page": 95, "printed_end": 120, "intro": "中华美德是中华文化的精髓，源远流长，代代相传，其内涵随着时代的发展不断丰富。本单元所选的文章，从不同角度展现了中华美德，以及时代对这些美德的呼唤。阅读这些课文，可以陶冶情操，净化心灵，引领我们追求道德修养的更高境界。学习本单元，要通过略读，观其大略，把握文章的主要内容和特点，在此基础上体悟并践行其中蕴含的中华美德。略读时，要注意根据一定的目的或需要，确定阅读重点加以精读，其他部分则快速阅读；还要在理解文章的基础上，对内容和表达有自己的心得。", "items": [{"kind": "ke", "no": 14, "title": "驿路梨花", "author": "彭荆风", "self_read": false, "subs": [], "page": 96}, {"kind": "ke", "no": 15, "title": "青春之光", "author": "祝红蕾", "self_read": false, "subs": [], "page": 101}, {"kind": "ke", "no": 16, "title": "有为有不为", "author": "季羡林", "self_read": true, "subs": [], "page": 108}, {"kind": "ke", "no": 17, "title": "短文两篇", "author": "", "self_read": false, "subs": [{"title": "陋室铭", "author": "刘禹锡"}, {"title": "爱莲说", "author": "周敦颐"}], "page": 111}, {"kind": "阅读综合实践", "name": "", "page": 114}, {"kind": "写作", "name": "怎样选材", "page": 115}, {"kind": "专题学习活动", "name": "孝亲敬老，传承家风", "page": 118}], "stats": {"items": 7, "lessons": 4, "self_read": 1, "tasks": 0}}, {"name": "第五单元", "no": "五", "page": 121, "printed_end": 142, "intro": "王国维在《人间词话》中说：“以我观物，故物皆著我之色彩。”诗文中描写的景物往往浸透着作者的情感、抱负和志趣。这个单元的课文托物言志，咏物抒怀，让我们在山川林莽间体认信仰的力量，在花草溪泉中听见回荡的心声，获得人生的启迪。学习本单元，要透过作品所状之物、所绘之景理解作者寄托的情怀，获得对社会人生的感悟。要注意把握景或物的特点，体会作者是如何运用生动形象的语言写景状物，以此抒发情志的；建议运用比较阅读的方法，从多个角度分析作品之间的相同或不同之处，以拓展视野，加深理解。", "items": [{"kind": "ke", "no": 18, "title": "井冈翠竹", "author": "袁鹰", "self_read": false, "subs": [], "page": 122}, {"kind": "ke", "no": 19, "title": "紫藤萝瀑布", "author": "宗璞", "self_read": false, "subs": [], "page": 127}, {"kind": "ke", "no": 20, "title": "外国诗二首", "author": "", "self_read": true, "subs": [{"title": "假如生活欺骗了你", "author": "普希金"}, {"title": "未选择的路", "author": "弗罗斯特"}], "page": 130}, {"kind": "ke", "no": 21, "title": "古代诗歌五首", "author": "", "self_read": false, "subs": [{"title": "登幽州台歌", "author": "陈子昂"}, {"title": "望岳", "author": "杜甫"}, {"title": "登飞来峰", "author": "王安石"}, {"title": "游山西村", "author": "陆游"}, {"title": "己亥杂诗（其五）", "author": "龚自珍"}], "page": 133}, {"kind": "阅读综合实践", "name": "", "page": 137}, {"kind": "写作", "name": "语言要简明", "page": 139}, {"kind": "整本书阅读", "name": "《钢铁是怎样炼成的》", "page": 142}], "stats": {"items": 7, "lessons": 4, "self_read": 1, "tasks": 0}}, {"name": "第六单元", "no": "六", "page": 143, "printed_end": null, "intro": "阅读与探讨。浏览课文，提取重要信息，把握主要内容；查阅相关资料，更加全面而深入地认识课文所写的事件。在此基础上探讨课文体现了哪些科学精神，解读其内涵。搜集与整理。围绕“中国的科技成就”主题，选择某一领域中最具代表性的成就，搜集并整合与之相关的信息，编制一份表格。表达与呈现。在“任务二”的基础上，从为探索者“画像”、介绍科技影视作品、创作科幻故事等活动中任选其一完成，深化对科学技术的认识。活动任务单科学探索是人类对未知世界的探寻，是对自身的挑战，体现了人类对真理和理想的执着追求。科学幻想则依据科学的原理、假说和发展趋势，展现人类对未来的大胆想象。本单元，我们将追寻探索者的足迹，领会创新的价值，理解科学精神的内涵；广泛搜集资料，了解我国的科技成就；以多样的形式表达对科学技术的理解，向科技事业和科技工作者", "items": [{"kind": "任务一", "name": "阅读与探讨", "page": 144}, {"kind": "ke", "no": 22, "title": "太空一日", "author": "杨利伟", "self_read": false, "subs": [], "page": 145}, {"kind": "ke", "no": 23, "title": "“蛟龙”探海", "author": "许晨", "self_read": false, "subs": [], "page": 156}, {"kind": "ke", "no": 24, "title": "带上她的眼睛", "author": "刘慈欣", "self_read": false, "subs": [], "page": 161}, {"kind": "ke", "no": 25, "title": "活板", "author": "沈括", "self_read": false, "subs": [], "page": 169}, {"kind": "任务二", "name": "搜集与整理", "page": 172}, {"kind": "任务三", "name": "表达与呈现", "page": 173}, {"kind": "课外古诗词诵读", "name": "", "page": 174, "subs": [{"title": "泊秦淮", "author": "杜牧"}, {"title": "贾生", "author": "李商隐"}, {"title": "过松源晨炊漆公店（其五）", "author": "杨万里"}, {"title": "约客", "author": "赵师秀"}]}], "stats": {"items": 8, "lessons": 4, "self_read": 0, "tasks": 3}}], "stats": {"units": 6, "lessons": 25, "self_read": 5, "items": 44}}</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var S = D.stats || {};
+  var el = function(t, c, h){ var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
+  var esc = function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+
+  [['units','单元'],['lessons','课文'],['self_read','篇自读'],['items','条目']].forEach(function(p){
+    document.getElementById('stats').appendChild(el('div','stat','<b>'+(S[p[0]]||0)+'</b>'+p[1]));
+  });
+
+  var nav = document.getElementById('nav'), body = document.getElementById('body');
+  var units = D.units || [];
+  function pg(p){ return p==null ? '' : 'p'+p; }
+
+  units.forEach(function(u, i){
+    var utitle = u.name;
+    var a = el('a', '', '<span>'+esc(u.name)+'</span><i>p'+u.page+'</i>');
+    a.href = '#u'+i; a.dataset.i = i;
+    nav.appendChild(a);
+
+    var art = el('article'); art.id = 'u'+i;
+    var range = 'p'+u.page + (u.printed_end ? '–'+u.printed_end : '');
+    art.appendChild(el('h2','',esc(u.name)+'<span>'+range+'</span>'));
+
+    if (u.intro) {
+      var box = el('div','intro','<h3>这一单元要做什么</h3><p>'+esc(u.intro.slice(0,300))+'</p>');
+      art.appendChild(box);
+    }
+    if (u.note) art.appendChild(el('div','warn',esc(u.note)));
+
+    var lessons = (u.items||[]).filter(function(x){return x.kind==='ke'});
+    var acts = (u.items||[]).filter(function(x){return x.kind!=='ke'});
+    if (!lessons.length && !acts.length) {
+      art.appendChild(el('p','empty','这一单元暂无条目。'));
+    }
+    if (lessons.length) {
+      var ol = el('ol','lessons');
+      lessons.forEach(function(x){
+        var li = el('li');
+        li.appendChild(el('span','no'+(x.self_read?' self':''), (x.self_read?'自读':'课')+x.no));
+        var tt = '<span class="tt">'+esc(x.title)+(x.author?'<i>'+esc(x.author)+'</i>':'')
+                 +(x.self_read?'<em>自读</em>':'')+'</span>';
+        li.appendChild(el('span','',tt));
+        li.appendChild(el('span','pg',pg(x.page)));
+        if ((x.subs||[]).length) {
+          li.appendChild(el('div','subs', x.subs.map(function(s){
+            return '<span>'+esc(s.title)+(s.author?' · '+esc(s.author):'')+'</span>'; }).join('')));
+        }
+        ol.appendChild(li);
+      });
+      art.appendChild(ol);
+    }
+    if (acts.length) {
+      var d = el('div','acts','<h3>这一单元还有</h3>');
+      acts.forEach(function(x){
+        var row = el('div','row',
+          '<span><b>'+esc(x.kind)+'</b>'+esc(x.name||'')+'</span><span class="pg">'+pg(x.page)+'</span>');
+        d.appendChild(row);
+        if ((x.subs||[]).length) {
+          d.appendChild(el('div','subs', x.subs.map(function(s){
+            return '<span>'+esc(s.title)+(s.author?' · '+esc(s.author):'')+'</span>'; }).join('')));
+        }
+      });
+      art.appendChild(d);
+    }
+    body.appendChild(art);
+  });
+
+  function mark(){
+    var id = (location.hash||'').replace('#u','');
+    Array.prototype.forEach.call(nav.querySelectorAll('a'), function(a){
+      a.className = (a.dataset.i === id) ? 'on' : '';
+    });
+    var t = id ? document.getElementById('u'+id) : null;
+    if (t) t.scrollIntoView({block:'start'});
+  }
+  window.addEventListener('hashchange', mark);
+  if (!location.hash && units.length) location.hash = 'u0';
+  mark();
+})();
+</script>
+</body>
+</html>

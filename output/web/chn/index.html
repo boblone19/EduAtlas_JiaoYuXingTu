@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小学语文 · 学习乐园</title>
+<title>语文 · 学习乐园（小学 12 册 + 初中 6 册）</title>
 <style>
 :root {
   --paper: #fff8ee;
@@ -819,6 +819,11 @@ body[data-page="book"] .hero {
 .book .flag { display: inline-block; margin-top: 12px; font-size: 12px; color: #a8763a;
   background: #fdf3e4; border: 1px solid #f0dcc0; border-radius: 999px; padding: 3px 10px; }
 .section-title { margin: 34px 0 10px; font-size: 16px; color: var(--muted); letter-spacing: 2px; }
+/* D-228：语文一个父目录装 18 册，小学段和初中段底下各一句「颗粒不同」的说明 */
+.note-box { margin: 26px 0 40px; padding: 16px 20px; font-size: 13px; line-height: 1.9;
+  color: #6d675b; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.note-box code { font-size: 12.5px; background: #fff; border: 1px solid var(--line);
+  border-radius: 5px; padding: 1px 6px; }
 .wb-tag { font-size: 11.5px; color: var(--muted); background: var(--paper-2); border: 1px solid var(--line);
   border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 .hero .wb-slot { margin-top: 14px }
@@ -840,18 +845,21 @@ p.more a:hover { border-bottom-color: #b4691f; }
 <div class="wrap">
   <div class="hero">
     <div>
-      <h1>小学语文 <span>学习乐园</span></h1>
-      <p>一年级到六年级，12 册教材全部接上知识点。<br>
-         每一课都按「学一学」（教材要求与知识点）、「想一想」（课文知识树）、「玩一玩」（认字辨调）的顺序走；每册还多一个「辨一辨」（同音字选字）。双击打开就能用，不用联网。</p>
+      <h1>语文 <span>学习乐园</span></h1>
+      <p>一年级到六年级 12 册教材全部接上知识点；七到九年级 6 册只做<b>单元结构</b>（人教 2024 统编版）。<br>
+         小学每一课按「学一学」（教材要求与知识点）、「想一想」（课文知识树）、「玩一玩」（认字辨调）走，有词语表的册还多一个「辨一辨」；初中一单元一页：扉页引导语 + 课文 + 写作 / 整本书阅读。双击打开就能用，不用联网。</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>12</b><span>册</span></div>
-      <div class="stat"><b>517</b><span>课目</span></div>
+      <div class="stat"><b>18</b><span>册</span></div>
+      <div class="stat"><b>145</b><span>单元</span></div>
+      <div class="stat"><b>661</b><span>课目</span></div>
       <div class="stat"><b>7238</b><span>知识点</span></div>
     </div>
   </div>
   <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 语数英 38 册 + 物理 3 册</a></div>
-  <div class="section-title">选一册开始</div>
+  <div class="section-title" id="pri">小学 · 1–6 年级 · <b class="stg-n">12</b> 册
+    <span class="quick">· 学一学 / 想一想 / 玩一玩 · 每课都能点</span>
+  </div>
   <div class="shelf">
       <a class="book" href="chn-g1a/index.html">
         <h2>一年级<em>上册</em></h2>
@@ -973,6 +981,76 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>120</b>会写字</span>
         </div><div class="flag">辨一辨 177 道同音字题</div><div class="flag">教材本册没有识字表，会认字为 0 是事实</div>
       </a>
+  </div>
+  <div class="section-title" id="jhs">初中 · 7–9 年级 · <b class="stg-n">6</b> 册
+    <span class="quick">· 一单元一页：引导语 · 课文 · 写作 · 整本书阅读</span>
+  </div>
+  <div class="shelf">
+      <a class="book" href="chn-g7a/index.html">
+        <h2>七年级上册</h2>
+        <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
+        <div class="nums">
+          <span><b>6</b>单元</span>
+          <span><b>24</b>篇课文</span>
+          <span><b>5</b>篇自读</span>
+          <span><b>43</b>条目</span>
+        </div>
+      </a>
+      <a class="book" href="chn-g7b/index.html">
+        <h2>七年级下册</h2>
+        <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
+        <div class="nums">
+          <span><b>6</b>单元</span>
+          <span><b>25</b>篇课文</span>
+          <span><b>5</b>篇自读</span>
+          <span><b>44</b>条目</span>
+        </div>
+      </a>
+      <a class="book" href="chn-g8a/index.html">
+        <h2>八年级上册</h2>
+        <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
+        <div class="nums">
+          <span><b>6</b>单元</span>
+          <span><b>25</b>篇课文</span>
+          <span><b>7</b>篇自读</span>
+          <span><b>44</b>条目</span>
+        </div>
+      </a>
+      <a class="book" href="chn-g8b/index.html">
+        <h2>八年级下册</h2>
+        <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
+        <div class="nums">
+          <span><b>6</b>单元</span>
+          <span><b>24</b>篇课文</span>
+          <span><b>8</b>篇自读</span>
+          <span><b>43</b>条目</span>
+        </div>
+      </a>
+      <a class="book" href="chn-g9a/index.html">
+        <h2>九年级上册</h2>
+        <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
+        <div class="nums">
+          <span><b>6</b>单元</span>
+          <span><b>22</b>篇课文</span>
+          <span><b>7</b>篇自读</span>
+          <span><b>37</b>条目</span>
+        </div><div class="flag">第六单元源缺（PDF 串页成九下内容）</div>
+      </a>
+      <a class="book" href="chn-g9b/index.html">
+        <h2>九年级下册</h2>
+        <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
+        <div class="nums">
+          <span><b>6</b>单元</span>
+          <span><b>24</b>篇课文</span>
+          <span><b>9</b>篇自读</span>
+          <span><b>38</b>条目</span>
+        </div>
+      </a>
+  </div>
+  <div class="note-box">
+    初中六册没有统一生字表、没有拼音注音，颗粒是「篇目 + 活动」，所以只摆<b>结构</b>，
+    不另写「这一单元要会」；小学十二册仍是「课目 + 生字表 + 知识点」。同一科的两种颗粒，
+    但目录和地址是同一套：<code>chn/chn-g7a</code> 和 <code>chn/chn-g1a</code> 并排。
   </div>
 </div>
 </body>
