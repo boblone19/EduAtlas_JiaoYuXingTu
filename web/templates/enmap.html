@@ -10,7 +10,7 @@
   body{margin:0;background:var(--paper,#f6f2e9);color:var(--ink,#22201c);
        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
        line-height:1.6;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1680px;margin:0 auto;padding:38px 20px 72px}
+  .wrap{max-width:min(2440px,100%);margin:0 auto;padding:38px 20px 72px}
   .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#0f766e);text-transform:uppercase}
   h1{margin:0 0 10px;font-size:30px;line-height:1.28;letter-spacing:-.01em}
   .lede{margin:0 0 22px;max-width:66ch;font-size:15px;color:#57534c}
@@ -70,7 +70,7 @@
   <h1>小学英语的 {{N_ITEMS}} 条单元目标，按九个域排开是什么形状</h1>
   <p class="lede">这张和数学、语文<b>同一套规矩</b>，只是多了一层：<b>一列 = 一个 Marble 英语域</b>，列里<b>一根固定的竖桩 = 一个话题（单元场景）</b>，<b>一个点 = 一条单元目标</b>。<b>纵向是册次</b>（一年级上 在最下、六年级下 在最上，三张同朝向），<b>横向是三层：先按域、域里按话题、话题再按用途</b>。同一个话题在同一个域里只占一根桩，跨册出现就往上串成一缕——所以一根竖线有多长，就是这条场景讲过几册。点一个点看这条目标是哪个单元、教材第几页，再点一下就去那一册。</p>
 <p class="lede">话题为什么还要再分一次：口语交际那一列 45 根桩全是「能说点什么」，彼此没有先后，摊开就是一排平行的钉子。所以按<b>这条话题在拿语言干什么</b>再分六组——<b>识别与描述事物</b>（认东西、说颜色）→ <b>描述人、情绪、状态</b> → <b>场景与时间</b> → <b>活动、爱好、工作</b> → <b>人际、道德、社会话题</b> → <b>表达想法与逻辑</b>，从具体到抽象；预备级单独一组排最前。组的先后由用途定，<b>组内从左到右仍是教材首现</b>。也就是说这一列的左右不再等于时间轴，跨组先后请看纵向册次——这是全图唯一一处横向不是时间的地方，也是它比数学、语文多出来的那一层。</p>
-  <p class="scope">列的先后 = <b>每个域第一次出现在教材里的（册, 单元）</b>，不是分类法的表序——和语文、数学那两张同一条规矩。{{N_DOMS}} 个有落点的域里，一共 {{N_PILES}} 根话题桩，桩底只标用途组。话题名、跨了几册都不写在图上——鼠标移到任意一个点上就能看到，写上去反而挡住图。英语教材从三年级起，所以 <b>一年级上、一年级下</b> 两格不是教材，是课标里的<b>预备级</b>（原话「以视听说为主」），这两年只做一件事，两条目标落在同一根桩上、点进去是那张家长指南。<b>五年级下、六年级下 两行是空的</b>——这两册有单元、有话题，但单元目标还没抽，图上照实留空，不是「这两册没有内容」。</p>
+  <p class="scope">列的先后 = <b>每个域第一次出现在教材里的（册, 单元）</b>，不是分类法的表序——和语文、数学那两张同一条规矩。{{N_DOMS}} 个有落点的域里，一共 {{N_PILES}} 根话题桩，桩底只标用途组。话题名、跨了几册都不写在图上——鼠标移到任意一个点上就能看到，写上去反而挡住图。英语教材从三年级起，所以 <b>一年级上、一年级下</b> 两格不是教材，是课标里的<b>预备级</b>（原话「以视听说为主」），这两年只做一件事，两条目标落在同一根桩上、点进去是那张家长指南。<b>五年级下、六年级下 两行是空的</b>——这两册有单元、有话题，但单元目标还没抽，图上照实留空，不是「这两册没有内容」。<b>图会跟着窗口横向摊开</b>：窗口越宽，桩距、列间距越松，纵向册次行距和图高一律不动——宽屏是用来「把东西摊开」的，不是把整张图吹大。</p>
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
@@ -116,113 +116,133 @@ const DATA = /*__DATA__*/null;
     return e;
   }
 
+  // 版面随窗口横向摊开，高度锁死。
+  // 画布建好时是 1218 宽（DATA.W）；窗口更宽时，多出来的宽度全部灌进「数据区」的横轴，
+  // 桩距、列间距、组间距一起变松，而纵向册次行距、字号、图高一律不动——
+  // 所以宽屏是「把东西摊开」，不是「把整张图吹大」。窄于 1218 时退回原密度（CSS min-width 横滚）。
+  const X0 = DATA.padLeft, X1 = DATA.W - DATA.padRight;   // 数据区左右边界（左侧册名不参与拉伸）
   const BOT = DATA.H - DATA.padBottom;      // 数据区底线
+  const Y_GROUP = BOT + 100;    // 组名的起点（向上排，最长 10 字 = 90px，不碰数据区）
+  const Y_DOM = DATA.H - 16;    // 域名的起点
   const gCols = el("g", {}), gRows = el("g", {}), gStems = el("g", {}),
         gLinks = el("g", {}), gDots = el("g", {}), gText = el("g", {});
   svg.append(gCols, gRows, gStems, gLinks, gDots, gText);
 
-  // 每列一块淡底 + 列头两字缩写
-  DATA.doms.forEach(function(D, di){
-    gCols.appendChild(el("rect", {
-      x: D.x, y: DATA.padTop - 10, width: D.w, height: BOT - DATA.padTop + 14,
-      fill: di % 2 ? "#f4f8f6" : "#eef5f2", rx: 6
-    }));
-    // 组：组与组之间一条淡竖线（不占宽度，桩距不变，画布还是 1218）
-    D.groups.forEach(function(G, k){
-      if (k === 0) return;
-      gCols.appendChild(el("line", {
-        x1: G.x0, y1: DATA.padTop - 6, x2: G.x0, y2: BOT + 4,
-        stroke: "#c3d3cf", "stroke-width": 1
-      }));
+  function draw(){
+    const cw = svg.parentNode.clientWidth || DATA.W;
+    const W = Math.max(DATA.W, Math.min(cw, 2400));
+    const sx = (W - X0 - DATA.padRight) / (X1 - X0);
+    const X = function(v){ return v <= X0 ? v : X0 + (v - X0) * sx; };
+    svg.setAttribute("viewBox", "0 0 " + W + " " + DATA.H);
+    [gCols, gRows, gStems, gLinks, gDots, gText].forEach(function(g){
+      while (g.firstChild) g.removeChild(g.firstChild);
     });
-  });
 
-  // 纵轴：册次（一年级上 在最下、六年级下 在最上）
-  DATA.rows.forEach(function (R) {
-    gRows.appendChild(el("line", {
-      x1: DATA.padLeft - 6, y1: R.y, x2: DATA.W - 16, y2: R.y,
-      stroke: "#dde6e3", "stroke-width": 1, "stroke-dasharray": "2 4"
-    }));
-    const t = el("text", {
-      x: DATA.padLeft - 14, y: R.y + 4.5, "text-anchor": "end",
-      "font-size": 13, fill: R.empty ? "#b3aca0" : "#4a5754", "font-weight": 600
-    });
-    t.textContent = R.label;
-    gText.appendChild(t);
-    if (R.empty){
-      const e2 = el("text", {
-        x: DATA.padLeft - 14 + 2, y: R.y + 18, "text-anchor": "end",
-        "font-size": 9.5, fill: "#c0b9ad"
+    // 每列一块淡底
+    DATA.doms.forEach(function(D, di){
+      gCols.appendChild(el("rect", {
+        x: X(D.x), y: DATA.padTop - 10, width: X(D.x + D.w) - X(D.x), height: BOT - DATA.padTop + 14,
+        fill: di % 2 ? "#f4f8f6" : "#eef5f2", rx: 6
+      }));
+      // 组与组之间一条淡竖线（不占宽度，组一多只是线多，桩距不变）
+      D.groups.forEach(function(G, k){
+        if (k === 0) return;
+        gCols.appendChild(el("line", {
+          x1: X(G.x0), y1: DATA.padTop - 6, x2: X(G.x0), y2: BOT + 4,
+          stroke: "#c3d3cf", "stroke-width": 1
+        }));
       });
-      e2.textContent = "条目未抽";
-      gText.appendChild(e2);
-    }
-  });
+    });
 
-  // 桩：每根桩一条极淡竖线（把「一缕」画出来，读者能顺着往上走）
-  DATA.doms.forEach(function(D){
-    D.piles.forEach(function(P){
-      gStems.appendChild(el("line", {
-        x1: P.x, y1: BOT, x2: P.x, y2: DATA.padTop - 6,
-        stroke: "#dfe9e6", "stroke-width": 1
+    // 纵轴：册次（一年级上 在最下、六年级下 在最上）
+    DATA.rows.forEach(function (R) {
+      gRows.appendChild(el("line", {
+        x1: DATA.padLeft - 6, y1: R.y, x2: X(DATA.W - 16), y2: R.y,
+        stroke: "#dde6e3", "stroke-width": 1, "stroke-dasharray": "2 4"
       }));
-    });
-  });
-
-  // 连线（同一根桩里相邻两个点）
-  DATA.links.forEach(function(L){
-    gLinks.appendChild(el("line", {
-      x1: L.x1, y1: L.y1, x2: L.x2, y2: L.y2,
-      stroke: BRAND, "stroke-width": 1.25, "stroke-opacity": .34
-    }));
-  });
-
-  // 点
-  DATA.points.forEach(function(p){
-    const c = el("circle", {
-      cx: p.x, cy: p.y, r: p.r,
-      fill: p.prep ? "#fffdf8" : BRAND,
-      stroke: p.prep ? BRAND : "#ffffff",
-      "stroke-width": p.prep ? 1.6 : 1.2,
-      style: "cursor:pointer"
-    });
-    c.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
-    c.addEventListener("mousemove", moveTip);
-    c.addEventListener("mouseleave", hideTip);
-    c.addEventListener("click", function(){ if (p.href) location.href = p.href; });
-    gDots.appendChild(c);
-  });
-
-  // 列底只留两层：用途组名（9px 品牌色）→ 域名（12.5px 黑）。话题名不上图——它在每个点的浮层里，
-  // 45 个英文话题名竖排挤在桩底只是噪声，读完也记不住。
-  const Y_GROUP = BOT + 100;    // 组名的起点（向上排，最长 10 字 = 90px，不碰数据区）
-  const Y_DOM = DATA.H - 16;    // 域名的起点
-  DATA.doms.forEach(function(D){
-    // 组名竖排在每组中心；只有一组的列（拼读/词汇/育人/语法）也照样标，规矩一致
-    D.groups.forEach(function(G){
       const t = el("text", {
-        x: G.cx, y: Y_GROUP, "text-anchor": "start",
-        "font-size": 9, fill: "#0f766e", "font-weight": 700, "letter-spacing": ".02em",
-        transform: "rotate(-90 " + G.cx + " " + Y_GROUP + ")"
+        x: DATA.padLeft - 14, y: R.y + 4.5, "text-anchor": "end",
+        "font-size": 13, fill: R.empty ? "#b3aca0" : "#4a5754", "font-weight": 600
       });
-      t.textContent = G.name;
+      t.textContent = R.label;
       gText.appendChild(t);
+      if (R.empty){
+        const e2 = el("text", {
+          x: DATA.padLeft - 14 + 2, y: R.y + 18, "text-anchor": "end",
+          "font-size": 9.5, fill: "#c0b9ad"
+        });
+        e2.textContent = "条目未抽";
+        gText.appendChild(e2);
+      }
     });
-    const t2 = el("text", {
-      x: D.cx, y: Y_DOM, "text-anchor": "start",
-      "font-size": 12.5, fill: "#22201c", "font-weight": 700, "letter-spacing": ".02em",
-      transform: "rotate(-90 " + D.cx + " " + Y_DOM + ")"
+
+    // 桩：每根桩一条极淡竖线（把「一缕」画出来，读者能顺着往上走）
+    DATA.doms.forEach(function(D){
+      D.piles.forEach(function(P){
+        gStems.appendChild(el("line", {
+          x1: X(P.x), y1: BOT, x2: X(P.x), y2: DATA.padTop - 6,
+          stroke: "#dfe9e6", "stroke-width": 1
+        }));
+      });
     });
-    t2.textContent = D.name + "（" + D.n + "）";
-    gText.appendChild(t2);
-    // 列顶写两字缩写，看图时不用一直低头找列名（窄列也塞得下）
-    const t3 = el("text", {
-      x: D.cx, y: DATA.padTop - 18, "text-anchor": "middle",
-      "font-size": 10.5, fill: "#8a8275", "letter-spacing": ".04em"
+
+    // 连线（同一根桩里相邻两个点）
+    DATA.links.forEach(function(L){
+      gLinks.appendChild(el("line", {
+        x1: X(L.x1), y1: L.y1, x2: X(L.x2), y2: L.y2,
+        stroke: BRAND, "stroke-width": 1.25, "stroke-opacity": .34
+      }));
     });
-    t3.textContent = D.name.slice(0, 2);
-    gText.appendChild(t3);
-  });
+
+    // 点
+    DATA.points.forEach(function(p){
+      const c = el("circle", {
+        cx: X(p.x), cy: p.y, r: p.r,
+        fill: p.prep ? "#fffdf8" : BRAND,
+        stroke: p.prep ? BRAND : "#ffffff",
+        "stroke-width": p.prep ? 1.6 : 1.2,
+        style: "cursor:pointer"
+      });
+      c.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
+      c.addEventListener("mousemove", moveTip);
+      c.addEventListener("mouseleave", hideTip);
+      c.addEventListener("click", function(){ if (p.href) location.href = p.href; });
+      gDots.appendChild(c);
+    });
+
+    // 列底只留两层：用途组名（9px 品牌色）→ 域名（12.5px 黑）。话题名不上图——它在每个点的浮层里，
+    // 45 个英文话题名竖排挤在桩底只是噪声，读完也记不住。
+    DATA.doms.forEach(function(D){
+      // 组名竖排在每组中心；只有一组的列（拼读/词汇/育人/语法）也照样标，规矩一致
+      D.groups.forEach(function(G){
+        const t = el("text", {
+          x: X(G.cx), y: Y_GROUP, "text-anchor": "start",
+          "font-size": 9, fill: "#0f766e", "font-weight": 700, "letter-spacing": ".02em",
+          transform: "rotate(-90 " + X(G.cx) + " " + Y_GROUP + ")"
+        });
+        t.textContent = G.name;
+        gText.appendChild(t);
+      });
+      const t2 = el("text", {
+        x: X(D.cx), y: Y_DOM, "text-anchor": "start",
+        "font-size": 12.5, fill: "#22201c", "font-weight": 700, "letter-spacing": ".02em",
+        transform: "rotate(-90 " + X(D.cx) + " " + Y_DOM + ")"
+      });
+      t2.textContent = D.name + "（" + D.n + "）";
+      gText.appendChild(t2);
+      // 列顶写两字缩写，看图时不用一直低头找列名（窄列也塞得下）
+      const t3 = el("text", {
+        x: X(D.cx), y: DATA.padTop - 18, "text-anchor": "middle",
+        "font-size": 10.5, fill: "#8a8275", "letter-spacing": ".04em"
+      });
+      t3.textContent = D.name.slice(0, 2);
+      gText.appendChild(t3);
+    });
+  }
+
+  draw();
+  window.addEventListener("resize", draw);            // 拖窗口边缘：一定会来
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(svg.parentNode);  // 容器自己变宽（侧栏收起等）
 
   function showTip(p, ev){
     const R = DATA.rows[p.li];

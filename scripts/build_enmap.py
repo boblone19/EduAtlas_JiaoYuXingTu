@@ -207,6 +207,7 @@ for i in range(len(LAYERS)):
 
 payload = {
     "W": W, "H": H, "padLeft": PAD_LEFT, "padTop": PAD_TOP, "padBottom": PAD_BOTTOM,
+    "padRight": PAD_RIGHT,
     "doms": doms, "rows": rows, "points": points, "links": links,
     "stats": {
         "items": len(items), "ndom": len(doms),
