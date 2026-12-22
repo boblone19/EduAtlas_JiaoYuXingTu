@@ -51,6 +51,8 @@ EN_BOOK_NAME = {
 }
 
 EXTRA_CSS = """
+/* 首页按学段分组：小学 / 初中 / 跨科目，各一段书架 */
+.section-title .stg-n { font: inherit; color: #c2410c; font-weight: 700; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 8px; }
 .shape { display: grid; grid-template-columns: repeat(auto-fit, minmax(238px, 1fr)); gap: 14px; margin: 10px 0 12px; }
 .shape-col { padding: 18px 20px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
@@ -262,7 +264,7 @@ def main() -> None:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>课本学习工具（小学三科 + 初中数学 · 物理）</title>
+<title>课本学习工具（小学 · 初中）</title>
 <style>
 {css}
 .wrap {{ max-width: 900px; }}
@@ -283,7 +285,8 @@ def main() -> None:
     <div>
       <h1>课本 <span>学习工具</span></h1>
       <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
-         小学三科（语文 · 数学 · 英语）加上初中数学六册、初中物理三册，全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+         按学段分开摆：小学 {len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME)} 册（语文 · 数学 · 英语）、
+         初中 {len(JHS_BOOKS) + 3} 册（数学 · 物理）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>4</b><span>科目</span></div>
@@ -292,8 +295,8 @@ def main() -> None:
     </div>
     <div id="wb-slot" class="wb-slot"></div>
   </div>
-  <div class="section-title">选一个科目
-    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 语数英 38 册 + 物理 3 册</a></span>
+  <div class="section-title">小学 · <b class="stg-n">32</b> 册
+    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 41 册</a></span>
     <span class="wk" id="wk-flag"></span>
   </div>
   <div class="shelf">
@@ -319,6 +322,23 @@ def main() -> None:
       </div>
       <div class="flag">12 册单元目标全部写完，每单元都能玩「想一想」和「算一算」，其中 {len(tools)} 处还能动手</div>
     </a>
+    <a class="book" href="en/index.html">
+      <h2>小学英语 <em>8 册</em></h2>
+      <div class="meta">一册一页：课文句子 · 单元词表 · 练一练（五下、六下无中文词表）</div>
+      <div class="nums">
+        <span><b>{es['books']}</b>册已做</span>
+        <span><b>{es['units']}</b>单元</span>
+        <span><b>{es['sentences']}</b>句话</span>
+        <span><b>{es['words']}</b>个词</span>
+      </div>
+      <div class="flag">{es['books']} 册全通；另有一页「1–2 年级怎么起步」，给家长排每天听什么、说什么</div>
+    </a>
+  </div>
+
+  <div class="section-title">初中 · <b class="stg-n">9</b> 册
+    <span class="quick">· 数学 6 · 物理 3</span>
+  </div>
+  <div class="shelf">
     <a class="book" href="math/index.html?seg=jhs">
       <h2>初中数学 <em>6 册</em></h2>
       <div class="meta">七上–九下 · 同一套页签（单元目标 · 课时 · 例题 · 单元脑图）</div>
@@ -341,17 +361,10 @@ def main() -> None:
       </div>
       <div class="flag">物理的知识点不是例题，是节内小标题（三册只有 14 条例题）；「跨学科实践」在教材里就是正式的第 N 节，页上单独标出来。物理的知识点按「节内小标题」算，和数学「单元知识点」不是同一把尺，没并在上面那个总数里</div>
     </a>
-    <a class="book" href="en/index.html">
-      <h2>小学英语 <em>8 册</em></h2>
-      <div class="meta">一册一页：课文句子 · 单元词表 · 练一练（五下、六下无中文词表）</div>
-      <div class="nums">
-        <span><b>{es['books']}</b>册已做</span>
-        <span><b>{es['units']}</b>单元</span>
-        <span><b>{es['sentences']}</b>句话</span>
-        <span><b>{es['words']}</b>个词</span>
-      </div>
-      <div class="flag">{es['books']} 册全通；另有一页「1–2 年级怎么起步」，给家长排每天听什么、说什么</div>
-    </a>
+  </div>
+
+  <div class="section-title">跨科目 <span class="quick">· 看知识怎么排、谁先谁后</span></div>
+  <div class="shelf">
     <a class="book" href="mathematics.html" style="grid-column: 1 / -1">
       <h2>概念地图 <em>三科排开</em></h2>
       <div class="meta">数学按 __N_THEME__ 个主题、语文按 __N_CHN_LINE__ 条能力线、英语按 __N_EN_THEME__ 个话题，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 __N_ALL__ 条还有一张能转的立体星图</div>
