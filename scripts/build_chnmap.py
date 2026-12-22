@@ -203,6 +203,37 @@ for _d in DOM_ORDER:
     order += sorted([n for n in BASE_ORDER + LINES if DOM_OF_LINE[n] == _d],
                     key=lambda n: _orig[n])
 
+# D-246：列的先后改成**教材时间轴**——按每个域最早出现的（年级、单元）排。
+# 语文的事实顺序是「先认字写字，再读，再写」：字词认读、书写 一年级上 第一单元就有，
+# 阅读理解 到 一年级上 第六单元才出现，写作 要到 二年级上。
+# 之前按 Marble 表序排（阅读理解打头），读起来像「先学阅读」，与教材顺序相反。
+_UNO = {}
+for _bid, _lab in BOOKS12:
+    for _k, _u in enumerate(_idx_cache[_bid]["units"]):
+        _UNO[(_lab, _u["name"])] = _k
+
+
+def _first_of(dom):
+    """这个域最早一次出现的位置：(册序, 单元序, 单元内条序)。返回 (key, 册名, 单元名)。"""
+    best = None
+    for n in BASE_ORDER + LINES:
+        if DOM_OF_LINE[n] != dom:
+            continue
+        for it in by_name[n]["items"]:
+            k = (LIDX[it["b"]], _UNO.get((it["b"], it["u"]), 0), it.get("i", 0))
+            if best is None or k[:2] < best[0][:2]:
+                best = (k, it["b"], it["u"])
+    return best
+
+
+_FIRST = {d: _first_of(d) for d in DOM_ORDER}
+AXIS_ORDER = sorted(DOM_ORDER, key=lambda d: _FIRST[d][0][:2] if _FIRST[d] else (99, 99))
+
+# 图上的列按 AXIS_ORDER，密度表的行也跟着这个顺序 —— 图和表读起来要能对上号
+_order_axis = []
+for _d in AXIS_ORDER:
+    _order_axis += [n for n in order if DOM_OF_LINE[n] == _d]
+
 points = []
 themes = []
 x = PAD_LEFT
@@ -218,7 +249,7 @@ zones = []
 # 若让"同层按线的顺序从左排到右"，每条线在每层的 x 都会漂，
 # 7 条线的连线就互相斜穿织成一张网——第一版（v=801）实测就是那样，看不出线。
 # 槽宽按该线单册最多点数定：最多 8 点的那条（识字）要 4 列 × 2 行。
-for zi, dom in enumerate(DOM_ORDER):
+for zi, dom in enumerate(AXIS_ORDER):
     names = [n for n in order if DOM_OF_LINE[n] == dom]
     metas = []
     slotW = 0
@@ -244,7 +275,7 @@ for zi, dom in enumerate(DOM_ORDER):
         "name": DOM_CN[dom], "dom": dom, "x": x, "cx": x + width / 2.0, "w": width,
         "n": len(arr_all), "counts": counts, "maxCount": max_n,
         "sep": zi > 0, "flat": 1, "lineN": len(names), "lines": names, "slotX": slotX,
-        "labelY": H - PAD_BOTTOM + 30,
+        "labelY": H - PAD_BOTTOM + 30, "from": (_FIRST[dom][1] + " 起") if _FIRST[dom] else "",
     })
     left0 = x + (width - slotW) / 2.0
     sx = left0
@@ -367,18 +398,20 @@ payload = {
         "counts": [collections.Counter(i["b"] for i in by_name[n]["items"]).get(LAYERS[k], 0)
                    for k in range(len(LAYERS))],
         "maxCount": max(collections.Counter(i["b"] for i in by_name[n]["items"]).values()),
-    } for n in order],
+    } for n in _order_axis],
     "zones": zones,
     "points": points,
     "longest": {"name": longest[0], "n": longest[1]},
     "lowN": derived_n,
     "baseN": base_n,
     "lowNote": _low_raw["note"],
-    # 9 域里哪几个有落点、哪几个空——空的那几个要在页面上写出来，别让读者以为是漏画
+    # 9 域里哪几个有落点、哪几个空——空的那几个要在页面上写出来，别让读者以为是漏画。
+    # 顺序 = 图上列的先后（教材时间轴），每项带上它最早出现的那一册那一单元。
     "doms": [{"en": d, "cn": DOM_CN[d], "fill": DOM_FILL[d],
               "lines": sum(1 for n in order if DOM_OF_LINE[n] == d),
-              "n": sum(by_name[n]["n"] for n in order if DOM_OF_LINE[n] == d)}
-             for d in DOM_ORDER],
+              "n": sum(by_name[n]["n"] for n in order if DOM_OF_LINE[n] == d),
+              "from": (_FIRST[d][1] + " · " + _FIRST[d][2]) if _FIRST[d] else ""}
+             for d in AXIS_ORDER],
     "domAll": len(MS.CHN_CN),
     "domEmpty": [MS.CHN_CN[d] for d in MS.CHN_CN if d not in DOM_ORDER],
     "doms18": [{"cn": MS.CHN_CN[d], "n": _dom18.get(d, 0)} for d in MS.CHN_CN],
