@@ -67,15 +67,15 @@
 <div class="wrap">
   <p class="kicker">概念地图 · 英语 <a class="back" href="mathematics.html">数学那张 →</a> · <a class="back" href="chnmap.html">语文那张 →</a> · <a class="back" href="map3d-pair.html">教育星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
   <h1>小学英语的 83 个单元，按话题排开是什么形状</h1>
-  <p class="lede">英语的单元结构和数学、语文都不一样：<b>一个单元就是一个话题</b>（Teachers / Pets / Shopping），不是一个单元里装几条知识点。所以这张图不是「知识点 × 册次」，是「话题 × 册次」——<b>纵向是册次</b>（一年级上 在最下、六年级下 在最上，和语文、数学那两张同一个朝向），<b>横向是这套教材用过的全部话题</b>；点是一个单元，同一条话题跨册时连线。点一个点看那个单元的标题和页码，再点一下就去那一册。</p>
-  <p class="scope">图上分两区：<b>左边 {{N_MULTI}} 条话题讲过不止一次</b>（另有一条预备级话题也归在这边，见下面那条线），读的是「哪条线真的回来了」；<b>右边 {{N_SINGLE}} 条只讲一次</b>，读的是「每册新开了哪些话题」。<b>空心点</b>是 5 下、6 下 的单元——那两册教材是另一套版式，目录里没有话题栏，话题是按单元标题定的，不跟其他册的教材原话混在一起。英语教材从三年级起，12 册里没有一二年级——所以纵轴最下两格 <b>一年级上、一年级下</b> 不是教材，是课标里的<b>预备级</b>——这两年只做一件事：<b>听和说</b>（原话是「以视听说为主」），不教字母、不教音标（那两样分别排在 3–4 年级和初中）。两点之间有一条线，因为它们本来就是同一件事讲两年；点进去是那张家长指南。</p>
+  <p class="lede">英语的单元结构和数学、语文都不一样：<b>一个单元就是一个话题</b>（Teachers / Pets / Shopping），不是一个单元里装几条知识点。所以这张图不是「知识点 × 册次」，是「话题 × 册次」——<b>纵向是册次</b>（一年级上 在最下、六年级下 在最上，和语文、数学那两张同一个朝向），<b>横向是这套教材用过的全部话题，按第一次出现的册次从左到右排</b>；点是一个单元，同一条话题跨册时连线。点一个点看那个单元的标题和页码，再点一下就去那一册。</p>
+  <p class="scope">整张表<b>按话题第一次出现的册次排</b>（{{N_THEMES}} 条话题，从 一年级上 预备级到 六年级下），和数学、语文那两张同一个规矩：<b>列的先后就是教材时间轴</b>。同一条话题讲过几次，写在<b>列底的 ×N</b> 上——{{N_MULTI}} 条讲过不止一次，其余 {{N_SINGLE}} 条只讲一次，连线就是它回来的那几册，列间距越远隔得越久。<b>空心点</b>是 5 下、6 下 的单元——那两册教材是另一套版式，目录里没有话题栏，话题是按单元标题人工定的，不跟其他册的教材原话混在一起。英语教材从三年级起，12 册里没有一二年级——所以纵轴最下两格 <b>一年级上、一年级下</b> 不是教材，是课标里的<b>预备级</b>——这两年只做一件事：<b>听和说</b>（原话是「以视听说为主」），不教字母、不教音标（那两样分别排在 3–4 年级和初中）。两点之间有一条线，因为它们本来就是同一件事讲两年；点进去是那张家长指南。</p>
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
     <svg id="map" viewBox="0 0 1000 700" role="img" aria-label="小学英语 83 个单元按册次与话题排布的可视化"></svg>
     <div class="tip" id="tip"></div>
   </div>
-  <p class="scrollhint">图比较宽，左右滑动可以看完全部 56 条话题。</p>
+  <p class="scrollhint">图比较宽，左右滑动可以看完全部 {{N_THEMES}} 条话题——从左到右就是话题第一次出现的先后。</p>
   <div class="legend" id="legend"></div>
 
   <div class="notes" id="reads">
@@ -117,21 +117,15 @@ const DATA = /*__DATA__*/null;
         gDots = el("g", {}), gText = el("g", {});
   svg.append(gCols, gRows, gLinks, gDots, gText);
 
-  // 两块分区底色：左边「回来过的」，右边「只讲一次的」
-  const zones = [0, 1].map(function (z) {
-    return DATA.cols.filter(function (c) { return c.zone === z; });
-  });
-  zones.forEach(function (arr, z) {
-    if (!arr.length) return;
-    const xa = arr[0].x - 14, xb = arr[arr.length - 1].x + 14;
-    gCols.appendChild(el("rect", {
-      x: xa, y: DATA.padTop - 16, width: xb - xa,
-      height: DATA.H - DATA.padBottom - DATA.padTop + 36,
-      fill: z === 0 ? "#f1f6f4" : "#faf7f0", rx: 8
-    }));
-  });
+  // 整块淡底（不再分「反复区 / 单次区」两块：列序就是教材时间轴）
+  gCols.appendChild(el("rect", {
+    x: DATA.cols[0].x - 14, y: DATA.padTop - 16,
+    width: DATA.cols[DATA.cols.length - 1].x - DATA.cols[0].x + 28,
+    height: DATA.H - DATA.padBottom - DATA.padTop + 36,
+    fill: "#f1f6f4", rx: 8
+  }));
 
-  // 分区标题（顶部，对齐每区左端）
+  // 顶部一行说明（对齐最左一列）
   DATA.seps.forEach(function (S) {
     const t = el("text", {
       x: S.x, y: DATA.padTop - 26, "text-anchor": "start",
@@ -155,14 +149,14 @@ const DATA = /*__DATA__*/null;
     gText.appendChild(t);
   });
 
-  // 横轴：话题（56 条，竖排在底下）
+  // 横轴：话题（55 条，竖排在底下；讲过一次以上的在名字后面标 ×N）
   DATA.cols.forEach(function (C) {
     const t = el("text", {
       x: C.x, y: DATA.H - DATA.padBottom + 14, "text-anchor": "end",
-      "font-size": 11.5, fill: C.zone === 0 ? "#4a5754" : "#8b9694",
+      "font-size": 11.5, fill: C.recur > 1 ? "#4a5754" : "#8b9694",
       transform: "rotate(-90 " + C.x + " " + (DATA.H - DATA.padBottom + 14) + ")"
     });
-    t.textContent = C.name;
+    t.textContent = C.recur > 1 ? C.name + " ×" + C.recur : C.name;
     gText.appendChild(t);
   });
 
@@ -232,8 +226,8 @@ const DATA = /*__DATA__*/null;
 
   // 图例
   document.getElementById("legend").innerHTML = [
-    '<span><i style="background:' + BRAND + '"></i>话题讲过不止一次（左边那区）</span>',
-    '<span><i style="background:#7fb3ac"></i>只讲一次（右边那区）</span>',
+    '<span><i style="background:' + BRAND + '"></i>话题讲过不止一次（列底标 ×N，连线就是它回来的那几册）</span>',
+    '<span><i style="background:#7fb3ac"></i>只讲一次</span>',
     '<span><i class="hollow"></i>空心 = 不是目录原话（五年级下6下按标题定；一年级上1下是预备级）</span>',
     '<span>悬停看点，教材原文写法会单独标出</span>'
   ].join("");

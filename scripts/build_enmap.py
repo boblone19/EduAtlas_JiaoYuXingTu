@@ -74,12 +74,16 @@ for u in units:
 for arr in by_theme.values():
     arr.sort(key=lambda u: u["li"])
 
-# ---- 排序：反复出现的在上（次数降序、同次数按首层），只讲一次的在下（按册次）----
+# ---- 排序：整张图按话题第一次出现的册次排（与数学、语文同一套：列的先后 = 教材时间轴）----
+# 旧版把「反复出现的话题」按次数降序摆左边、单次话题摆右边，读的是「哪条线真的回来了」；
+# 但那是按分类法读数，不是教材顺序——三上第 3 单元的 Numbers 会被推到最右边去。
+# 「回来了」这件事改由列底那个 ×N 承担，不再靠列的左右位置表达。
 multi = sorted([t for t, a in by_theme.items() if len(a) > 1],
-               key=lambda t: (-len(by_theme[t]), by_theme[t][0]["li"], t))
+               key=lambda t: (by_theme[t][0]["li"], by_theme[t][0]["no"], -len(by_theme[t]), t))
 single = sorted([t for t, a in by_theme.items() if len(a) == 1],
-                key=lambda t: (by_theme[t][0]["li"], t))
-order = multi + single
+                key=lambda t: (by_theme[t][0]["li"], by_theme[t][0]["no"], t))
+order = sorted(by_theme, key=lambda t: (by_theme[t][0]["li"], by_theme[t][0]["no"],
+                                        -len(by_theme[t]), t))
 
 # 图上比教材多一条话题：预备级那两格（一年级上/一年级下）共用「Listening & Speaking」。
 # 分区标题和统计条要分清「教材 17 条」和「图上 18 条」，否则和下面读数打架。
@@ -93,18 +97,13 @@ H = round(PAD_TOP + len(LAYERS) * ROWH + PAD_BOTTOM)
 
 x = PAD_LEFT
 themes, points, separators = [], [], []
-for zone, names in enumerate((multi, single)):
-    if zone == 1:
-        x += ZONE_GAP
-    separators.append({
-        "x": round(x, 1), "zone": zone,
-        "text": ("讲过不止一次的 %d 条话题%s —— 左边这一段才是「真的回来了」"
-                 % (len(_multi_ment),
-                    "（另 1 条预备级）" if _prep_only else ""))
-                if zone == 0 else
-                ("只讲一次的 %d 条 —— 每册新开的话题都在这儿" % len(single)),
-    })
-    for name in names:
+# 不再分「反复区 / 单次区」两块底色：列序就是教材时间轴，一条话题讲过几次写在列底的 ×N 上
+separators.append({
+    "x": round(x, 1), "zone": 0,
+    "text": "%d 条话题按第一次出现的册次排 —— 列底的 ×N 是它被讲过几次"
+            % len(by_theme),
+})
+for name in order:
         arr = by_theme[name]
         cnt = [0] * len(LAYERS)
         for u in arr:
@@ -112,15 +111,15 @@ for zone, names in enumerate((multi, single)):
         cx = x + COLW / 2.0
         themes.append({
             "name": name, "x": round(cx, 1), "n": len(arr), "counts": cnt,
-            "zone": zone, "books": [u["book"] for u in arr],
+            "zone": 0, "recur": len(arr), "books": [u["book"] for u in arr],
             "raws": sorted({u["raw"] for u in arr if u["raw"] != name}),
         })
-        # 同一册同一话题下若有两个单元，上下错开
+        # 同一册同一话题下若有两个单元，上下错开：先出现的那个在下面
         per = collections.Counter()
         for u in arr:
             k = per[u["li"]]
             per[u["li"]] += 1
-            y = ROWY[u["li"]] + (k * 14 - 7 if k else 0)
+            y = ROWY[u["li"]] + (7 - k * 14)
             points.append({
                 "x": round(cx, 1), "y": round(y, 1), "r": 5.2,
                 "col": len(themes) - 1, "li": u["li"],
@@ -149,7 +148,9 @@ payload = {
     "stats": {
         "units": len(units), "themes": len(themes),
         "multi": len(_multi_ment), "single": len(single),
-        "top": {"name": multi[0], "n": len(by_theme[multi[0]])} if multi else None,
+        # 「最长一条」要按次数取，不能拿 multi[0]——multi 现在按首现排序，头一条是预备级那条 2 次的
+        "top": (lambda t: {"name": t, "n": len(by_theme[t])})(
+            max(multi, key=lambda t: (len(by_theme[t]), -by_theme[t][0]["li"]))) if multi else None,
         "manual": sum(1 for u in units if not u["fromContents"]),
     },
 }
@@ -201,7 +202,7 @@ assert max(_n_units.values()) == 12 and _n_units[2 + _half + 1] == 12, "五年�
 reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for a, b in [
     ("一半在还账",
      "55 条话题里 %d 条只讲一次（装 %d 个单元），回来的 %d 条装下其余 %d 个单元——"
-     "一半以上的单元在讲已经出现过的话题。图上分了两区，但「%d 对 %d」这个比例得算才看得见。"
+     "一半以上的单元在讲已经出现过的话题。图上只标了 ×N，所以「%d 对 %d」这个比例得算才看得见。"
      % (len(_single2), len(_single2), len(_multi2),
         len(_ment) - len(_single2), len(_ment) - len(_single2), len(_single2))),
     ("隔册回来",
@@ -224,7 +225,8 @@ html = tpl.replace("{{TOKENS}}", tokens).replace(
     "/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
 # 话题数会随归并变（57 -> 55），正文里的两个数字从数据来
 html = (html.replace("{{N_MULTI}}", str(len(_multi_ment)))
-            .replace("{{N_SINGLE}}", str(len(single))))
+            .replace("{{N_SINGLE}}", str(len(single)))
+            .replace("{{N_THEMES}}", str(len(themes))))
 html = html.replace("{{READS}}", reads)
 # 词这一层的数字：650 个词只有 8 个回来，这条注释的分量比图本身还重
 _v = vocab_stat()
