@@ -15,6 +15,8 @@ import io
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import gridmap
 
 TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
 OUT = os.path.join(ROOT, "output", "web", "phymap.html")
@@ -119,6 +121,7 @@ def collect():
                 raise SystemExit("章没穿课标主题：%s 第 %s 章 %s" % (book, u["no"], u["name"]))
             chapters.append({"book": book, "book_name": bname, "no": u["no"],
                              "name": u["name"], "theme": t, "gb": g,
+                             "glist": u.get("goals") or [],
                              "goals": len(u.get("goals") or [])})
     if len(chapters) != len(UNIT_THEME):
         raise SystemExit("章数 %d ≠ 主题表 %d" % (len(chapters), len(UNIT_THEME)))
@@ -129,6 +132,31 @@ def collect():
 
 def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+TY_COLOR = {"concept": "#1e63b0", "skill": "#e08b3c"}
+TY_CN = {"concept": "概念", "skill": "技能"}
+
+
+def dot_payload(chapters):
+    """点阵：纵轴 = 3 册，横轴 = 10 条主题，一个点 = 一条单元目标原文（D-235）。"""
+    bi = {b: i for i, (b, _) in enumerate(BOOKS)}
+    ti = {t: i for i, (t, _, _) in enumerate(THEMES)}
+    cells = collections.defaultdict(list)
+    for c in chapters:
+        for g in c["glist"]:
+            text = g.get("text") or ""
+            cells[(bi[c["book"]], ti[c["theme"]])].append({
+                "r": 3.6 if len(text) < 34 else (4.5 if len(text) < 58 else 5.3),
+                "c": TY_COLOR.get(g.get("type"), "#8a8275"),
+                "tip": {"head": "%s · 第%d章 %s" % (c["book_name"], c["no"], esc(c["name"])),
+                        "title": esc(text),
+                        "body": "",
+                        "foot": "%s · %s" % (esc(g.get("from") or ""),
+                                             TY_CN.get(g.get("type"), g.get("type") or ""))},
+            })
+    return gridmap.build([b[1] for b in BOOKS], [n for _, n, _ in THEMES], cells,
+                         layer_gap=110, pad_bottom=132)
 
 
 def matrix(chapters, themes=None, field="theme", cls=""):
@@ -293,6 +321,7 @@ def main():
   footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line,#ecdfca);
          font-size:12px;line-height:1.8;color:#8a8275}
   @media (max-width:820px){.note{grid-template-columns:1fr;gap:2px}}
+%(gridcss)s
 </style>
 </head>
 <body class="subj-phy">
@@ -322,6 +351,13 @@ def main():
     <li><b>3</b> 个课标内容主题</li>
     <li>最粗一线 <b>%(top1n)s %(top1c)d</b> 条</li>
   </ul>
+%(dotmap)s
+  <h2 class="sec">汇总视图：把点收成格子</h2>
+  <p class="cap">
+    上面那张点阵把每一条目标都摆了出来，形状能看，但数不清。这一节把同一批点收成格子：
+    行是册、列是主题，格里的数字是「这一册 × 这一主题」有多少条目标。
+    第一张是<b>自定义 10 条轴</b>，第二张换成课标的一级主题，两张回答的不是同一个问题。
+  </p>
   <div class="mxwrap">
 %(matrix)s
   </div>
@@ -365,6 +401,16 @@ def main():
 </body>
 </html>
 """ % dict(tokens=tokens, total=total, matrix=matrix(chapters),
+           gridcss=gridmap.CSS,
+           dotmap=gridmap.block(
+               dot_payload(chapters),
+               aria="人教物理 3 册 119 条单元目标按册次与主题排布的点阵图",
+               hint="图比较宽，左右滑动可以看全部 10 个主题。",
+               legend_html=(
+                   '<span><i style="background:#1e63b0"></i>概念（concept）：知道 / 认识 / 理解</span>'
+                   '<span><i style="background:#e08b3c"></i>技能（skill）：会做 / 会算</span>'
+                   '<span><i style="background:#fffdf8;border:1px solid #d9d2c4"></i>'
+                   '一个点 = 一条单元目标原文，悬停可读，点一下钉住</span>')),
            gbmatrix=matrix(chapters, GB_THEMES, "gb", "gb"), cross=cross_table(chapters),
            gbw=132 + 344 * len(GB_THEMES), gbcell=344, verdict=verdict,
            elec=tg["electro"], elecpct=100.0 * tg["electro"] / total,

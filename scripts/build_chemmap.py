@@ -16,6 +16,8 @@ import io
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import gridmap  # noqa: E402  D-235：与数学同构的点阵渲染器
 
 TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
 OUT = os.path.join(ROOT, "output", "web", "chemmap.html")
@@ -98,7 +100,8 @@ def collect():
                 raise SystemExit("单元没穿课标主题：%s 第 %s 单元 %s" % (book, u["no"], u["name"]))
             rows.append({"book": book, "book_name": bname, "no": u["no"],
                          "name": u["name"], "theme": t, "gb": g,
-                         "goals": len(u.get("goals") or [])})
+                         "goals": len(u.get("goals") or []),
+                         "glist": u.get("goals") or []})
     if len(rows) != len(UNIT_THEME):
         raise SystemExit("单元数 %d ≠ 主题表 %d" % (len(rows), len(UNIT_THEME)))
     if len(GB_UNIT) != len(UNIT_THEME):
@@ -108,6 +111,31 @@ def collect():
 
 def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+TY_COLOR = {"concept": "#1e63b0", "skill": "#e08b3c"}
+TY_CN = {"concept": "概念", "skill": "技能"}
+
+
+def dot_payload(units):
+    """点阵：纵轴 = 2 册，横轴 = 8 条主题线，一个点 = 一条单元目标原文（D-235）。"""
+    bi = {b: i for i, (b, _) in enumerate(BOOKS)}
+    ti = {t: i for i, (t, _, _) in enumerate(THEMES)}
+    cells = collections.defaultdict(list)
+    for u in units:
+        for g in u["glist"]:
+            text = g.get("text") or ""
+            cells[(bi[u["book"]], ti[u["theme"]])].append({
+                "r": 3.6 if len(text) < 34 else (4.5 if len(text) < 58 else 5.3),
+                "c": TY_COLOR.get(g.get("type"), "#8a8275"),
+                "tip": {"head": "%s · 第%d单元 %s" % (u["book_name"], u["no"], esc(u["name"])),
+                        "title": esc(text),
+                        "body": "",
+                        "foot": "%s · %s" % (esc(g.get("from") or ""),
+                                             TY_CN.get(g.get("type"), g.get("type") or ""))},
+            })
+    return gridmap.build([b[1] for b in BOOKS], [n for _, n, _ in THEMES], cells,
+                         layer_gap=170, pad_bottom=132)
 
 
 def matrix(units, themes=None, field="theme", cls=""):
@@ -263,6 +291,7 @@ def main():
   footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line,#ecdfca);
          font-size:12px;line-height:1.8;color:#8a8275}
   @media (max-width:820px){.note{grid-template-columns:1fr;gap:2px}}
+%(gridcss)s
 </style>
 </head>
 <body class="subj-chem">
@@ -294,6 +323,13 @@ def main():
     <li><b>8</b> 条主题线</li>
     <li>最厚一格 <b>%(t1n)s %(t1c)d</b> 条</li>
   </ul>
+%(dotmap)s
+  <h2 class="sec">汇总视图：把点收成格子</h2>
+  <p class="cap">
+    上面那张点阵一条一条摆出全部 %(total)d 条目标，形状能看，但数不清。这一节把同一批点收成格子：
+    行是册、列是主题，格里的数字是「这一册 × 这一主题」有多少条目标，格内还写出单元名。
+    第一张是<b>自定义 8 条轴</b>，第二张换成课标的一级主题，两张回答的不是同一个问题。
+  </p>
   <div class="mxwrap">
 %(matrix)s
   </div>
@@ -338,6 +374,15 @@ def main():
 </body>
 </html>
 """ % dict(tokens=tokens, total=total, matrix=matrix(units),
+           gridcss=gridmap.CSS,
+           dotmap=gridmap.block(
+               dot_payload(units),
+               aria="人教化学 2 册 80 条单元目标按册次与主题排布的点阵图",
+               hint="图比较宽，左右滑动可以看全部 8 条主题线。",
+               legend_html=(
+                   '<span><i style="background:#1e63b0"></i>概念（concept）：说出 / 认识 / 理解</span>'
+                   '<span><i style="background:#e08b3c"></i>技能（skill）：会写 / 会算 / 会做</span>'
+                   '<span>一个点 = 一条单元目标原文，悬停可读，点一下钉住</span>')),
            gbmatrix=matrix(units, GB5, "gb", "gb"), cross=cross_table(units),
            gbw=120 + 224 * len(GB5), gbcell=224, verdict=verdict,
            t1n=name_of[top[0][0]], t1c=top[0][1],

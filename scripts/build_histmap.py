@@ -16,6 +16,8 @@ import io
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import gridmap  # noqa: E402  D-235：与数学同构的点阵渲染器
 
 TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
 OUT = os.path.join(ROOT, "output", "web", "histmap.html")
@@ -66,7 +68,8 @@ def collect():
                 raise SystemExit("单元没挂时段：%s（%s）" % (key, u["name"]))
             units.append({"book": book, "book_name": bname, "no": u["no"],
                           "name": u["name"], "period": p,
-                          "lessons": len(u.get("lessons") or [])})
+                          "lessons": len(u.get("lessons") or []),
+                          "llist": u.get("lessons") or []})
     if len(units) != len(UNIT_PERIOD):
         raise SystemExit("单元数 %d ≠ 时段表 %d" % (len(units), len(UNIT_PERIOD)))
     return units
@@ -81,6 +84,40 @@ def short(name, n=13):
     if "：" in name and len(name) > n:
         return name.split("：", 1)[1]
     return name
+
+
+KIND_COLOR = {"lesson": "#1e63b0", "activity": "#e08b3c"}
+
+
+def dot_payload(units):
+    """点阵：纵轴 = 6 册，横轴 = 8 个时段，一个点 = 一节课（D-235）。
+
+    历史的点不用大小编码：一节课就是一个点，半径恒定。颜色只分正课与活动课。
+    """
+    bi = {b: i for i, (b, _) in enumerate(BOOKS)}
+    pi = {p: i for i, (p, _, _) in enumerate(PERIODS)}
+    cells = collections.defaultdict(list)
+    for u in units:
+        for l in u["llist"]:
+            kind = l.get("kind") or "lesson"
+            lt = l.get("title") or ""
+            subs = " · ".join(l.get("subs") or [])
+            pg = l.get("page")
+            end = l.get("printed_end")
+            span = ("教材 p%s" % pg) if pg else ""
+            if pg and end and end != pg:
+                span = "教材 p%s–%s" % (pg, end)
+            mark = "（活动课）" if (kind == "activity" and "活动课" not in lt) else ""
+            cells[(bi[u["book"]], pi[u["period"]])].append({
+                "r": 4.2,
+                "c": KIND_COLOR.get(kind, "#8a8275"),
+                "tip": {"head": "%s · 第%s单元 %s" % (u["book_name"], u["no"], esc(short(u["name"], 99))),
+                        "title": "第%s课%s %s" % (l.get("no"), mark, esc(lt)),
+                        "body": esc(subs),
+                        "foot": span},
+            })
+    return gridmap.build([b[1] for b in BOOKS], [n for _, n, _ in PERIODS], cells,
+                         layer_gap=112, pad_bottom=140)
 
 
 def matrix(units):
@@ -180,6 +217,7 @@ def main():
   footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line,#ecdfca);
          font-size:12px;line-height:1.8;color:#8a8275}
   @media (max-width:820px){.note{grid-template-columns:1fr;gap:2px}}
+%(gridcss)s
 </style>
 </head>
 <body class="subj-hist">
@@ -209,6 +247,13 @@ def main():
     <li><b>8</b> 个时段</li>
     <li>中国史 <b>%(cn)d</b> 课 · 世界史 <b>%(wd)d</b> 课</li>
   </ul>
+%(dotmap)s
+  <h2 class="sec">汇总视图：把点收成格子</h2>
+  <p class="cap">
+    上面那张点阵一节课一个点，%(n_lesson)d 个点摊在 6 册 × 8 个时段里；
+    形状能看，但数不清。这一节把同一批点收成格子：行是册、列是时段，
+    格里的数字是「这一册 × 这一时段」有多少课，格内还列出单元名。
+  </p>
   <div class="mxwrap">
 %(matrix)s
   </div>
@@ -233,6 +278,15 @@ def main():
 </body>
 </html>
 """ % dict(tokens=tokens, n_lesson=n_lesson, cn=cn, wd=wd,
+           gridcss=gridmap.CSS,
+           dotmap=gridmap.block(
+               dot_payload(units),
+               aria="人教历史 6 册 134 课按册次与时段排布的点阵图",
+               hint="图比较宽，左右滑动可以看全部 8 个时段。",
+               legend_html=(
+                   '<span><i style="background:#1e63b0"></i>正课（lesson）</span>'
+                   '<span><i style="background:#e08b3c"></i>活动课（activity）：6 节</span>'
+                   '<span>一个点 = 一节课，悬停读课名与子目，点一下钉住</span>')),
            matrix=matrix(units), wcon=pl["w_con"], mid=pl["mid"])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(html)
