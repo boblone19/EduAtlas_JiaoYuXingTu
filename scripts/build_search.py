@@ -22,6 +22,7 @@ CHN = ROOT / "data" / "derived" / "chn"
 MATH = ROOT / "data" / "derived" / "math"
 EN = ROOT / "data" / "derived" / "en"
 PHY = ROOT / "data" / "derived" / "phy"
+CHEM = ROOT / "data" / "derived" / "chem"
 OUT = ROOT / "output" / "web"
 
 BOOKS = ["g1a", "g1b", "g2a", "g2b", "g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b",
@@ -31,6 +32,8 @@ BOOKS = ["g1a", "g1b", "g2a", "g2b", "g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "
 EN_BOOKS = ["g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b"]
 # 物理三册（人教八上 / 八下 / 九全）：行粒度是「章」，可搜内容是节名 + 节内小标题
 PHY_BOOKS = ["phy-g8a", "phy-g8b", "phy-g9c"]
+# 化学两册（九上 / 九下）：行粒度是「单元」，可搜内容是课题名 + 课题内小标题
+CHEM_BOOKS = ["chem-g9a", "chem-g9b"]
 
 
 def read_json(p: Path) -> dict:
@@ -153,8 +156,33 @@ def phy_rows(book: str) -> list[dict]:
     return rows
 
 
+def chem_rows(book: str) -> list[dict]:
+    """化学：一行一单元。可搜内容是课题名 + 课题内「一、二、」小标题，这是化学的知识点颗粒。
+
+    `u` 放单元的 index，因为册页用 `#u<index>` 定位。
+    """
+    index = read_json(CHEM / book / "knowledge_index.json")
+    rows = []
+    for u in index["units_detail"]:
+        pts = u.get("points", [])
+        secs = [p["label"] for p in pts if p.get("type") == "section"]
+        subs = [p["label"] for p in pts if p.get("type") == "subhead"]
+        goals = [g["text"] for g in u.get("goals", [])]
+        rows.append({
+            "b": book,
+            "n": "%s %s" % (u.get("no_cn") or ("第%d单元" % u["no"]), u["name"]),
+            "u": u["index"],
+            "p": [u["pages"]["printed_start"], u["pages"]["printed_end"]],
+            "s": " ".join(clip(s, 20) for s in secs[:8]),
+            "k": " ".join(clip(s, 16) for s in subs[:14]),
+            "g": " ".join(clip(g, 26) for g in goals[:4]),
+            "e": "",
+        })
+    return rows
+
+
 def main() -> None:
-    chn, math, en, phy = [], [], [], []
+    chn, math, en, phy, chem = [], [], [], [], []
     for b in BOOKS:
         # 初中只有数学，`chn-g7a` 这类目录不存在
         if (CHN / f"chn-{b}" / "knowledge_index.json").exists():
@@ -165,8 +193,11 @@ def main() -> None:
     for b in PHY_BOOKS:
         if (PHY / b / "knowledge_index.json").exists():
             phy += phy_rows(b)
+    for b in CHEM_BOOKS:
+        if (CHEM / b / "knowledge_index.json").exists():
+            chem += chem_rows(b)
 
-    payload = json.dumps({"chn": chn, "math": math, "en": en, "phy": phy},
+    payload = json.dumps({"chn": chn, "math": math, "en": en, "phy": phy, "chem": chem},
                          ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = (TPL / "search.html").read_text(encoding="utf-8")
     html = (html.replace("{{CSS}}", (TPL / "style.css").read_text(encoding="utf-8"))
@@ -177,7 +208,7 @@ def main() -> None:
     size = (OUT / "search.html").stat().st_size / 1024
     print(f"-> output/web/search.html  {size:.0f} KB")
     print(f"索引：语文 {len(chn)} 课 · 数学 {len(math)} 单元 · 英语 {len(en)} 单元 · "
-          f"物理 {len(phy)} 章 · 数据 {len(payload) / 1024:.0f} KB")
+          f"物理 {len(phy)} 章 · 化学 {len(chem)} 单元 · 数据 {len(payload) / 1024:.0f} KB")
 
 
 if __name__ == "__main__":

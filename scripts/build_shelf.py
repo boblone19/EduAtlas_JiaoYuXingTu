@@ -191,6 +191,20 @@ def jhs_stats() -> dict:
     return total
 
 
+def chem_stats() -> dict:
+    """初中化学两册（九上 / 九下）。册页由 build_chem_web.py 生成。"""
+    total = {"units": 0, "sections": 0, "subheads": 0, "goals": 0, "practices": 0,
+             "experiments": 0, "projects": 0}
+    for b in ("chem-g9a", "chem-g9b"):
+        p = ROOT / "data" / "derived" / "chem" / b / "knowledge_index.json"
+        if not p.exists():
+            return {}
+        st = read_json(p)["stats"]
+        for k in total:
+            total[k] += st.get(k, 0)
+    return total
+
+
 def phy_stats() -> dict:
     """初中物理三册（八上 / 八下 / 九全一册）。册页由 build_phy_web.py 生成。"""
     total = {"units": 0, "sections": 0, "subheads": 0, "goals": 0, "practices": 0}
@@ -216,6 +230,7 @@ def main() -> None:
     tools = math_instruments()
     jhs = jhs_stats()
     ps = phy_stats()
+    cs = chem_stats()
     # 搜一搜索引收的是 18 册（借册单页 hn 不进索引），单元数是 len(units) 之和，
     # 不等于 math_stats 的 stats.units（那份含 hn 两页，138）。
     search_units = sum(len(read_json(MATH_DERIVED / b / "knowledge_index.json")["units"])
@@ -286,11 +301,11 @@ def main() -> None:
       <h1>课本 <span>学习工具</span></h1>
       <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
          按学段分开摆：小学 {len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME)} 册（语文 · 数学 · 英语）、
-         初中 {len(JHS_BOOKS) + 3} 册（数学 · 物理）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+         初中 {len(JHS_BOOKS) + 3 + 2} 册（数学 · 物理 · 化学）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>4</b><span>科目</span></div>
-      <div class="stat"><b>{len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS) + 3}</b><span>册</span></div>
+      <div class="stat"><b>5</b><span>科目</span></div>
+      <div class="stat"><b>{len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS) + 5}</b><span>册</span></div>
       <div class="stat"><b>{total_points + ms['points']}</b><span>知识点</span></div>
     </div>
     <div id="wb-slot" class="wb-slot"></div>
@@ -335,8 +350,8 @@ def main() -> None:
     </a>
   </div>
 
-  <div class="section-title">初中 · <b class="stg-n">9</b> 册
-    <span class="quick">· 数学 6 · 物理 3</span>
+  <div class="section-title">初中 · <b class="stg-n">11</b> 册
+    <span class="quick">· 数学 6 · 物理 3 · 化学 2</span>
   </div>
   <div class="shelf">
     <a class="book" href="math/index.html?seg=jhs">
@@ -360,6 +375,17 @@ def main() -> None:
         <span><b>{ps.get('goals', 0)}</b>条目标</span>
       </div>
       <div class="flag">物理的知识点不是例题，是节内小标题（三册只有 14 条例题）；「跨学科实践」在教材里就是正式的第 N 节，页上单独标出来。物理的知识点按「节内小标题」算，和数学「单元知识点」不是同一把尺，没并在上面那个总数里</div>
+    </a>
+    <a class="book" href="chem/index.html">
+      <h2>初中化学 <em>2 册</em></h2>
+      <div class="meta">九上 · 九下（人教 2024 版，初中化学只有九年级两册）：一单元一页，目标 · 课题 · 课题内小标题 · 练习页</div>
+      <div class="nums">
+        <span><b>{cs.get('units', 0)}</b>单元</span>
+        <span><b>{cs.get('sections', 0)}</b>课题</span>
+        <span><b>{cs.get('subheads', 0)}</b>知识点</span>
+        <span><b>{cs.get('goals', 0)}</b>条目标</span>
+      </div>
+      <div class="flag">知识点颗粒是课题里的「一、二、」小标题（教材 12pt 蓝紫字），比物理更碎一档；教材里 {cs.get('experiments', 0)} 个「实验活动」和 {cs.get('projects', 0)} 个「跨学科实践活动」各算独立一节，页上带暖色角标。化学知识点同样没并进顶部总数</div>
     </a>
   </div>
 

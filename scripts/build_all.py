@@ -34,12 +34,15 @@ STEPS = [
     ("数据·数学知识点", "scripts/build_math_knowledge.py"),
     # 物理走自己的抽取与知识点层：版面假设与数学不同（节号是「第N节」、知识点是节内小标题）
     ("数据·物理知识点", "scripts/build_phys_knowledge.py"),
+    # 化学体例是「单元 → 课题」，知识点是课题内「一、二、」小标题，抽取器与物理不共用
+    ("数据·化学知识点", "scripts/build_chem_knowledge.py"),
     ("数据·三科概念", "scripts/build_concepts.py"),
     ("数据·跨册链条", "scripts/build_chains.py"),
     ("数据·先修解锁图", "scripts/build_unlock_graph.py"),
     ("页面·语文册页", "scripts/build_web.py"),
     ("页面·数学册页", "scripts/build_math_web.py"),
     ("页面·物理册页", "scripts/build_phy_web.py"),
+    ("页面·化学册页", "scripts/build_chem_web.py"),
     ("页面·英语册页", "scripts/build_en_web.py"),
     ("页面·主题网格", "scripts/build_map.py"),
     ("页面·立体星图（星系版）", "scripts/build_galaxy.py"),

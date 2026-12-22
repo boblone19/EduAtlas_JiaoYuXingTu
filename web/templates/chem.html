@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{BOOK_TITLE}} · 章节导航</title>
+<style>
+{{TOKENS}}
+  :root{ --topic:#6d28d9; --section:#2563eb; --subhead:#0f766e; --practice:#10b981; --goal:#ef4444; }
+  *{box-sizing:border-box}
+  body{font-size:16px;line-height:1.75}
+  a{color:var(--brand)}
+  header{padding:32px 20px 4px;max-width:1080px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:30px;font-weight:700}
+  header h1 em{font-style:normal;color:var(--brand)}
+  header p{margin:0;color:var(--muted);font-size:14px}
+  header .links{margin-top:10px;font-size:13px;color:var(--muted)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+        padding:8px 14px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
+  .stat b{font-size:18px;color:var(--brand);margin-right:3px}
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+  .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}
+  @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}
+    /* 窄屏是单列：目录还 sticky 会一直盖住正文，这里退回静态 */
+    main.layout nav.units{position:static;max-height:none}}
+  nav.units{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+            position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
+  nav.units a{display:flex;gap:8px;align-items:baseline;padding:9px 14px;font-size:14px;
+              text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line-soft)}
+  nav.units a:last-child{border-bottom:0}
+  nav.units a:hover{background:var(--brand-soft)}
+  nav.units a.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand);font-weight:600}
+  nav.units a i{font-style:normal;color:var(--muted);font-size:12px;margin-left:auto}
+  article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;
+          box-shadow:var(--shadow);margin-bottom:18px;scroll-margin-top:16px}
+  article h2{margin:0 0 4px;font-size:21px}
+  article h2 span{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+  .goals{margin:16px 0 6px;background:var(--brand-soft);border:1px solid var(--brand-line);
+         border-radius:12px;padding:14px 18px}
+  .goals h3{margin:0 0 8px;font-size:13px;letter-spacing:1px;color:var(--brand-deep)}
+  .goals ol{margin:0;padding-left:20px}
+  .goals li{margin:6px 0;font-size:15px}
+  .goals li b{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:6px;
+              margin-right:6px;vertical-align:2px;letter-spacing:.5px}
+  .goals li b.c{background:#fee2e2;color:#b91c1c}
+  .goals li b.s{background:#dcfce7;color:#15803d}
+  .goals li i{font-style:normal;color:var(--muted);font-size:12px;display:block;margin-top:2px}
+  .sec{border-top:1px dashed var(--line);padding:14px 0 4px}
+  .sec:first-of-type{border-top:0}
+  .sec h3{margin:0;font-size:16px;color:var(--section)}
+  .sec h3 i{font-style:normal;color:var(--muted);font-size:12.5px;font-weight:400;margin-left:6px}
+  .sh{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  .sh li{background:#f0fdfa;border:1px solid #cbeae4;color:#0f766e;border-radius:9px;
+         padding:4px 10px;font-size:14px}
+  .sh li i{font-style:normal;color:#5f9d94;font-size:11.5px;margin-left:5px}
+  .proj .sh li{background:#fef7ed;border-color:#f3dcc0;color:#9a5b12}
+  .kb{display:inline-block;font-size:11px;font-weight:600;color:#9a5b12;background:#fef0dc;
+      border:1px solid #f0d5ad;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+  .tag{margin-top:8px;font-size:12.5px;color:var(--muted)}
+  .tag span{display:inline-block;background:var(--paper-2);border:1px solid var(--line);
+            border-radius:7px;padding:1px 7px;margin-right:6px}
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 60px;color:var(--muted);font-size:13px}
+  .empty{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body class="subj-chem">
+<header>
+  <h1>{{BOOK_TITLE}}</h1>
+  <p>{{PAGE_SUB}}</p>
+  <div class="links"><a href="../index.html">← 化学两册</a> · <a href="../../index.html">全站首页</a></div>
+  <div class="stats" id="stats"></div>
+</header>
+<main class="layout">
+  <nav class="units" id="nav"></nav>
+  <div id="body"></div>
+</main>
+<footer>
+  页码均为教材印刷页。知识点颗粒是课题里的「一、二、」小标题（教材 12pt 蓝紫字），
+  「实验活动 N」「跨学科实践活动 N」在教材里是独立条目，单独用暖色和角标标出。
+</footer>
+<script id="data" type="application/json">{{DATA_JSON}}</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var S = D.stats || {};
+  var el = function(t, c, h){ var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
+  document.getElementById('stats').appendChild(el('div','stat','<b>'+(S.units||0)+'</b>单元'));
+  document.getElementById('stats').appendChild(el('div','stat','<b>'+(S.sections||0)+'</b>课题'));
+  document.getElementById('stats').appendChild(el('div','stat','<b>'+(S.subheads||0)+'</b>知识点'));
+  document.getElementById('stats').appendChild(el('div','stat','<b>'+(S.goals||0)+'</b>条目标'));
+  document.getElementById('stats').appendChild(el('div','stat','<b>'+(S.experiments||0)+'</b>个实验活动'));
+  document.getElementById('stats').appendChild(el('div','stat','<b>'+(S.projects||0)+'</b>个跨学科实践'));
+
+  var nav = document.getElementById('nav'), body = document.getElementById('body');
+  var units = D.units || [];
+  function pg(p){ return p==null ? '' : 'p'+p; }
+
+  units.forEach(function(u, i){
+    var utitle = (u.no_cn || ('第'+u.no+'单元')) + '　' + u.name;
+    var a = el('a', '', '<span>'+utitle+'</span><i>p'+(u.pages.printed_start)+'</i>');
+    a.href = '#u'+u.index; a.dataset.i = u.index;
+    nav.appendChild(a);
+
+    var art = el('article'); art.id = 'u'+u.index;
+    art.appendChild(el('h2','',utitle+'<span>p'+u.pages.printed_start+'–'+u.pages.printed_end+'</span>'));
+
+    var g = u.goals || [];
+    if (g.length) {
+      var box = el('div','goals','<h3>这一单元要会</h3>');
+      var ol = el('ol');
+      g.forEach(function(x){
+        var li = el('li','','<b class="'+(x.type==='skill'?'s':'c')+'">'+(x.type==='skill'?'会做':'知道')+'</b>'+x.text+'<i>'+(x.from||'')+'</i>');
+        ol.appendChild(li);
+      });
+      box.appendChild(ol); art.appendChild(box);
+    }
+
+    var secs = u.points.filter(function(p){return p.type==='section'}).sort(function(a,b){return a.sec-b.sec});
+    if (!secs.length) art.appendChild(el('p','empty','这一单元没有节级条目。'));
+    secs.forEach(function(s){
+      // 实验活动 / 跨学科实践活动 在教材里是独立条目，页面上用暖色标出来，不当普通课题
+      var isProj = s.sec_kind === 'project';
+      var isExp = s.sec_kind === 'experiment';
+      var d = el('div','sec'+(isProj||isExp?' proj':''));
+      var badge = isProj ? '<b class="kb">跨学科</b>' : (isExp ? '<b class="kb">实验</b>' : '');
+      d.appendChild(el('h3','',badge+s.label+'<i>'+pg(s.page)+'</i>'));
+      var subs = u.points.filter(function(p){return p.type==='subhead' && p.sec===s.sec});
+      if (subs.length){
+        var ul = el('ul','sh');
+        subs.forEach(function(h){ ul.appendChild(el('li','',h.label+'<i>'+pg(h.page)+'</i>')); });
+        d.appendChild(ul);
+      } else {
+        d.appendChild(el('p','empty', (isProj||isExp)
+          ? '这一整条就是一个活动，不再分小标题，知识点就是它的名称。'
+          : '这个课题整节讲一件事，教材没分「一、二、」，知识点就是课题名本身。'));
+      }
+      var prs = u.points.filter(function(p){return p.type==='practice' && p.sec===s.sec});
+      var exs = u.points.filter(function(p){return p.type==='example' && p.sec===s.sec});
+      var bits = prs.map(function(p){return '<span>'+p.label+'　'+pg(p.page)+'</span>'});
+      if (exs.length) bits.push('<span>例题　'+exs.map(function(e){return pg(e.page)}).join('、')+'</span>');
+      if (bits.length) d.appendChild(el('div','tag',bits.join('')));
+      art.appendChild(d);
+    });
+    body.appendChild(art);
+  });
+
+  function mark(){
+    var id = (location.hash||'').replace('#u','');
+    Array.prototype.forEach.call(nav.querySelectorAll('a'), function(a){
+      a.className = (a.dataset.i === id) ? 'on' : '';
+    });
+    if (id) var t = document.getElementById('u'+id);
+    if (t) t.scrollIntoView({block:'start'});
+  }
+  window.addEventListener('hashchange', mark);
+  if (!location.hash && units.length) location.hash = 'u'+units[0].index;
+  mark();
+})();
+</script>
+</body>
+</html>
