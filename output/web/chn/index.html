@@ -819,7 +819,18 @@ body[data-page="book"] .hero {
 .section-title { margin: 34px 0 10px; font-size: 16px; color: var(--muted); letter-spacing: 2px; }
 .wb-tag { font-size: 11.5px; color: var(--muted); background: var(--paper-2); border: 1px solid var(--line);
   border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
-.hero .wb-slot { margin-top: 14px; }
+.hero .wb-slot { margin-top: 14px }
+/* D-216：今天练 / 搜一搜 从「横贯全宽的大卡」改成标题行上的两个文字链。
+   两张全宽卡把上面四张科目卡压成了普通项，而这两个入口本来只是一句话的事。 */
+.section-title .quick { letter-spacing: 0; font-size: 13.5px; }
+.quick a { color: #b4691f; text-decoration: none; border-bottom: 1px solid rgba(180,105,31,.35);
+  padding-bottom: 1px; }
+.quick a:hover { border-bottom-color: #b4691f; }
+.section-title .wk { margin-left: 10px; font-size: 12px; color: #8a8275; letter-spacing: 0; }
+.section-title .wk.on { color: #a8763a; }
+p.more { margin: 26px 0 0; font-size: 12.8px; line-height: 2; color: #6d675b; }
+p.more a { color: #b4691f; text-decoration: none; border-bottom: 1px solid rgba(180,105,31,.3); }
+p.more a:hover { border-bottom-color: #b4691f; }
 
 </style>
 </head>

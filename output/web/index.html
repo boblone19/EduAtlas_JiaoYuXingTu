@@ -819,7 +819,18 @@ body[data-page="book"] .hero {
 .section-title { margin: 34px 0 10px; font-size: 16px; color: var(--muted); letter-spacing: 2px; }
 .wb-tag { font-size: 11.5px; color: var(--muted); background: var(--paper-2); border: 1px solid var(--line);
   border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
-.hero .wb-slot { margin-top: 14px; }
+.hero .wb-slot { margin-top: 14px }
+/* D-216：今天练 / 搜一搜 从「横贯全宽的大卡」改成标题行上的两个文字链。
+   两张全宽卡把上面四张科目卡压成了普通项，而这两个入口本来只是一句话的事。 */
+.section-title .quick { letter-spacing: 0; font-size: 13.5px; }
+.quick a { color: #b4691f; text-decoration: none; border-bottom: 1px solid rgba(180,105,31,.35);
+  padding-bottom: 1px; }
+.quick a:hover { border-bottom-color: #b4691f; }
+.section-title .wk { margin-left: 10px; font-size: 12px; color: #8a8275; letter-spacing: 0; }
+.section-title .wk.on { color: #a8763a; }
+p.more { margin: 26px 0 0; font-size: 12.8px; line-height: 2; color: #6d675b; }
+p.more a { color: #b4691f; text-decoration: none; border-bottom: 1px solid rgba(180,105,31,.3); }
+p.more a:hover { border-bottom-color: #b4691f; }
 
 .wrap { max-width: 900px; }
 .book .flag.on { color: #b4691f; font-weight: 600; }
@@ -848,7 +859,10 @@ body[data-page="book"] .hero {
     </div>
     <div id="wb-slot" class="wb-slot"></div>
   </div>
-  <div class="section-title">选一个科目</div>
+  <div class="section-title">选一个科目
+    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 38 册</a></span>
+    <span class="wk" id="wk-flag"></span>
+  </div>
   <div class="shelf">
     <a class="book" href="chn/index.html">
       <h2>小学语文 <em>12 册</em></h2>
@@ -894,26 +908,6 @@ body[data-page="book"] .hero {
       </div>
       <div class="flag">8 册全通；另有一页「1–2 年级怎么起步」，给家长排每天听什么、说什么</div>
     </a>
-    <a class="book" href="today.html" style="grid-column: 1 / -1">
-      <h2>今天练 <em>10 道</em></h2>
-      <div class="meta">语文 · 数学 · 英语混着出，一轮 10 道；答错的进错题本，下一轮先考错过的</div>
-      <div class="nums">
-        <span><b>1</b>屏做完</span>
-        <span><b>3</b>科混合</span>
-        <span><b>0</b>上传</span>
-      </div>
-      <div class="flag" id="wk-flag">不知道今天从哪开始的时候，点这里</div>
-    </a>
-    <a class="book" href="search.html" style="grid-column: 1 / -1">
-      <h2>搜一搜 <em>38 册一起找</em></h2>
-      <div class="meta">生字 · 词语 · 课题 · 单元 · 例题 · 单元目标，一个框找全</div>
-      <div class="nums">
-        <span><b>517</b>课</span>
-        <span><b>136</b>单元</span>
-        <span>找到就点进去</span>
-      </div>
-      <div class="flag">不用一册册点开翻了</div>
-    </a>
     <a class="book" href="mathematics.html" style="grid-column: 1 / -1">
       <h2>概念地图 <em>三科排开</em></h2>
       <div class="meta">数学按 23 个主题、语文按 16 条能力线、英语按 55 个话题，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 704 条还有一张能转的立体星图</div>
@@ -956,6 +950,12 @@ body[data-page="book"] .hero {
     </div>
   </div>
   <p class="shape-note">三张的<b>纵轴都是册次</b>（一年级上 在最下面、往上年级递增；<b>数学那张到九年级下</b>，语文、英语只到六年级下），所以能并排看；<b>横轴各是各的</b>——数学是主题、语文是能力线、英语是话题。所以同一根竖线在三张图上不是一个意思：在数学上是「同一个主题出现在哪几册」，在语文上是「同一条能力线」，在英语上是「同一条话题」。</p>
+  <p class="more">另外三页，不是书架，是看「同一片知识怎么排」用的：
+    <a href="map3d-pair.html">双星系 · 人教版 × 海外版</a> ·
+    <a href="marble.html">Marble 覆盖条</a> ·
+    <a href="marble-cover.html">Marble × 我方：概念覆盖</a>
+  </p>
+
 </div>
 <script>
 /* 错题本 · 语文和数学共用（纯本地，localStorage；file:// 下可用，同一台机器的所有页面共享）
@@ -1500,7 +1500,7 @@ body[data-page="book"] .hero {
   if (!rounds) return;   // 没练过就不改这句话——门户上摆一个「0」只会让人泄气
   el.textContent = '这一周 ' + rounds + ' 次 · ' + n + ' 道 · 答对 ' + ok + ' 道（'
     + (n ? Math.round(ok / n * 100) : 0) + '%）';
-  el.className = 'flag on';
+  el.className = 'wk on';
 })();
 </script>
 </body>
