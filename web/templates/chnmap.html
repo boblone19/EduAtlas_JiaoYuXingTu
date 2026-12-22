@@ -24,7 +24,7 @@
 
   .chart{position:relative;margin:0 0 8px;padding:8px 0 0;overflow-x:auto;overflow-y:hidden}
   .scrollhint{display:none;margin:4px 0 12px;font-size:12px;color:#8a8275}
-  .chart svg{display:block;width:100%;min-width:1180px;height:auto}
+  .chart svg{display:block;width:100%;max-width:1320px;margin:0 auto;min-width:1180px;height:auto}
   .chart .tip{position:absolute;z-index:5;max-width:320px;padding:10px 13px;border-radius:10px;
               background:#fffdf8;border:1px solid #d9d2c4;box-shadow:0 8px 22px rgba(60,50,30,.16);
               font-size:12.5px;line-height:1.55;color:#33302b;pointer-events:none;opacity:0;
@@ -147,7 +147,7 @@
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
-    <svg id="map" viewBox="0 0 1700 700" role="img" aria-label="小学语文 12 册的单元要素与先决要求按 Marble 9 个知识域分带排布的可视化"></svg>
+    <svg id="map" viewBox="0 0 1700 700" role="img" aria-label="小学语文 12 册的单元要素与先决要求按 Marble 9 个知识域分列排布的可视化"></svg>
     <div class="tip" id="tip"></div>
   </div>
   <p class="scrollhint">图比页面宽一点，窄屏下左右滑动可以看全 5 列（每列一个域，列底部写着域名）。</p>
@@ -261,8 +261,8 @@ const DATA = /*__DATA__*/null;
       stroke: "#e9e1d2", "stroke-width": 1, "stroke-dasharray": "2 5"
     }));
     const t = el("text", {
-      x: DATA.padLeft - 16, y: L.y + 6, "text-anchor": "end",
-      "font-size": 17, fill: "#6f6858"
+      x: DATA.padLeft - 14, y: L.y + 5, "text-anchor": "end",
+      "font-size": 13, fill: "#6f6858"
     });
     t.textContent = L.label;
     gLabels.appendChild(t);
@@ -289,14 +289,14 @@ const DATA = /*__DATA__*/null;
     }
     const t = el("text", {
       x: T.cx, y: T.labelY,
-      "text-anchor": "middle", "font-size": 16, "font-weight": 600,
+      "text-anchor": "middle", "font-size": 13.5, "font-weight": 600,
       "letter-spacing": ".08em", fill: "#5d5646"
     });
     t.textContent = T.name;
     gLabels.appendChild(t);
     const s = el("text", {
-      x: T.cx, y: T.labelY + 18,
-      "text-anchor": "middle", "font-size": 10.5, fill: "#a99b86"
+      x: T.cx, y: T.labelY + 16,
+      "text-anchor": "middle", "font-size": 9.5, fill: "#a99b86"
     });
     s.textContent = T.lineN + " 条线 · " + T.n + " 条";
     gLabels.appendChild(s);
