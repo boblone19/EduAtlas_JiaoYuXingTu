@@ -1,0 +1,25 @@
+EduAtlas_JiaoYuXingTu（教育星图）
+Copyright (c) 2026 boblone19
+
+本仓库采用分层许可：自建代码与原创内容适用 MIT License（见 LICENSE）；教材衍生内容、第三方数据与依赖不适用 MIT，具体如下。
+
+1. 自建代码与原创文档（MIT）
+   scripts/、web/templates/ 下的脚本与页面模板，output/web/ 中由本项目构建的网页程序与可视化代码，以及 docs/ 下由本项目撰写的原创文档（SPEC、DECISIONS、星系设计、质检与对照文档等），适用 MIT License。
+   注意：output/web/ 与 data/derived/ 中内联或抽取自教材的课文、生字、词语、题目、插图与页码等内容，属于第 2 条的教材衍生内容，不因网页代码适用 MIT 而被授权。
+
+2. 教材内容（版权归原出版社，不授权再分发）
+   raw_material/ 下的教材 PDF 不进入版本库（见 .gitignore）；data/derived/ 与 output/web/ 中源自人教版、湘教版等教材的结构化衍生内容（课文、生字、词语、例题、练习、插图、印刷页码等），其著作权归相应出版社与版权方所有。本项目仅在个人学习与研究范围内使用，不授予任何再分发、商用或改编授权。
+
+3. 海外对照数据 Marble Curriculum（ODbL-1.0 / CC-BY-SA-4.0）
+   data/derived/marble_*.json 及相关对照页面中的 Marble Curriculum 数据，版权归 Marble Curriculum 及其贡献者，采用 Open Database License 1.0（ODbL-1.0）与 Creative Commons Attribution-ShareAlike 4.0（CC-BY-SA-4.0）。再分发、修改或基于其生成衍生数据时，须保留来源与许可声明，并以相同许可开放衍生数据；相关页面已标注「外部对照」。
+
+4. 课程标准与公开资料
+   义务教育课程标准等公开官方文本的著作权归相应发布机关，本项目仅作对照与引用并标注来源（见 curriculum-std 相关页面与 docs/）。
+
+5. 第三方依赖
+   requirements.txt 中的 pymupdf、pypinyin，以及网页使用的前端库、字体等，各自适用其开源许可，详见各依赖包与库的声明。
+
+6. 对外发布边界
+   本项目不提供教材原文与插图的对外分发。若对外发布或开源，应仅包含自建代码、原创题目与可视化，并移除或替换受版权保护的教材原文、插图与衍生数据；Marble 数据的再分发须遵守第 3 条。
+
+本声明为项目维护者的善意说明，不构成法律意见；对外分发前请自行复核教材、Marble 数据与各依赖的最新许可条款。

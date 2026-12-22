@@ -97,7 +97,8 @@ output/web/     可直接双击打开的学习页与知识图谱（构建产物�
 
 ## 数据、隐私与许可
 
+- **代码许可**：本项目自建代码、脚本、网页模板与原创文档采用 [MIT License](LICENSE)；教材衍生内容、Marble 第三方数据与第三方依赖不适用 MIT，分层声明见 [NOTICE](NOTICE)。
 - `raw_material/` 教材 PDF 仅用于本地学习抽取，不进版本库、不分发；`data/cache/` 为可重建缓存。
 - 错题本与练习记录保存在浏览器 localStorage（键 `es.wrong.v1`、`es.today.hist.v1`），不上传、不联网，可在页面内清空。
 - 海外对照数据来自 Marble Curriculum，许可为 **ODbL-1.0 / CC-BY-SA-4.0**，相关页面标注「外部对照」；Marble 无中文科，语文不设海外对照物。
-- 本项目用于个人学习与研究，教材内容版权归原出版社所有。
+- 本项目用于个人学习与研究；教材内容版权归原出版社所有，具体许可边界与第三方声明见 [NOTICE](NOTICE)。
