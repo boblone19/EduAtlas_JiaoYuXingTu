@@ -38,6 +38,8 @@ STEPS = [
     ("数据·化学知识点", "scripts/build_chem_knowledge.py"),
     # 初中语文只抽结构（单元 → 课文 / 活动 / 引导语），没有知识点层
     ("数据·初中语文结构", "scripts/extract_chn_junior.py"),
+    # 初中历史只抽结构（单元 → 课 → 课内小标题 + 单元要求原文），没有知识点层
+    ("数据·初中历史结构", "scripts/extract_hist_junior.py"),
     ("数据·三科概念", "scripts/build_concepts.py"),
     ("数据·跨册链条", "scripts/build_chains.py"),
     ("数据·先修解锁图", "scripts/build_unlock_graph.py"),
@@ -47,6 +49,8 @@ STEPS = [
     ("页面·化学册页", "scripts/build_chem_web.py"),
     # 初中语文只抽结构（单元 → 课文 / 活动），没有知识点层：颗粒是篇目，不是生字
     ("页面·初中语文册页", "scripts/build_chn_j_web.py"),
+    # 初中历史：单元 → 课 → 课内小标题，颗粒比语文还粗一档，同样只摆结构
+    ("页面·初中历史册页", "scripts/build_hist_web.py"),
     ("页面·英语册页", "scripts/build_en_web.py"),
     ("页面·主题网格", "scripts/build_map.py"),
     ("页面·立体星图（星系版）", "scripts/build_galaxy.py"),
