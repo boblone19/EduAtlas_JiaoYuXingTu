@@ -1152,6 +1152,11 @@ function frame(t){
   G.forEach(g=>{ g.a += (g.aT-g.a)*0.14*dt; });
   const order = focus<0 ? G : G.slice().sort((a,b)=>(a.i===focus?1:0)-(b.i===focus?1:0));
 
+  // 画布状态兜底：某个图层在 save() 之后抛错、被下面的 catch 吞掉时，
+  // "lighter" / 低 alpha 会一路漏到后续每一帧，暗底被叠加成整屏白（D-227 踩过）。
+  // 每帧开头先把这两个状态复位，最坏情况是坏一帧，而不是坏一整页。
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
   const g0 = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, Math.max(W,H)*0.8);
   g0.addColorStop(0, "#080e1a"); g0.addColorStop(0.45,"#050810"); g0.addColorStop(1,"#020409");
   ctx.fillStyle = g0; ctx.fillRect(0,0,W,H);
@@ -1396,14 +1401,15 @@ function buildLegend(){
          + ` · ${v.pts}/${v.tot} 点有引力</span>`;
   };
   // D-227：海外版盘上多了科学 / 历史两片星云，而底下这份三态判定只覆盖数学 514 条
-  // （英语 327 条本来就没有对照表），所以三种环后面必须挂「数学」——
-  // 否则「Marble 独有 146」会被读成整盘 1523 条的缺口。
+  // （英语 327 条本来就没有对照表）。原来给每项后面挂「（数学）」，四个「（数学）」
+  // 一摆就把图例顶出 629px 视口，改成末尾一句总注——一个括号比四个短，也不重复。
   legend.innerHTML =
     `<div class="row">`+
-      `<span><i style="background:#6f9dff"></i>共同 ${m.cn.common} ↔ ${m.mb.common}（数学）</span>`+
-      `<span><span class="ring" style="margin-right:6px"></span>教材独有 ${m.cn.ownOnly}（数学）</span>`+
-      `<span><span class="dash" style="margin-right:6px"></span>Marble 独有 ${m.mb.theirOnly}（数学）</span>`+
-      `<span><span class="gring" style="margin-right:6px"></span>学前有 ${m.mb.preOnly}（数学）</span>`+
+      `<span><i style="background:#6f9dff"></i>共同 ${m.cn.common} ↔ ${m.mb.common}</span>`+
+      `<span><span class="ring" style="margin-right:6px"></span>教材独有 ${m.cn.ownOnly}</span>`+
+      `<span><span class="dash" style="margin-right:6px"></span>Marble 独有 ${m.mb.theirOnly}</span>`+
+      `<span><span class="gring" style="margin-right:6px"></span>学前有 ${m.mb.preOnly}</span>`+
+      `<span style="color:#8a9bb0">以上四项仅数学</span>`+
       // 借来的：湘教版补充册只补人教缺的节，性质是"中国侧有"，不是"人教版这一版有"
       (m.cn.borrowed ? `<span><span class="ring" style="border-color:#f0c46e;border-style:dashed;margin-right:6px"></span>借 · 湘教版 ${m.cn.borrowed} 条</span>` : "")+
     `</div><div class="row">`+ gv(G[0], "人教版") + gv(G[1], "Marble") + `</div>`;

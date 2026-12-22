@@ -530,8 +530,11 @@ def main():
          "ghost": 2,
          "kinds": ["恒星 · 概念", "行星 · 程序", "小行星 · 表征",
                    "星云气 · META", "小行星 · 语言"],
-         "palette": [{"c": "#6fd6e8", "rgb": [111, 214, 232]},
-                     {"c": "#a89cf2", "rgb": [168, 156, 242]}],
+         # D-227：调色板按科目表生成，不手写。原来这里硬写两个颜色，
+         # 加进科学 / 历史以后 palette[2]/[3] 是 undefined，drawStars 里
+         # g.palette[p.w].rgb 直接抛错、被 frame 的 try/catch 吞掉，
+         # 而 save() 之后漏掉的 "lighter" 留在上下文里 → 每帧叠加，整盘白成一片。
+         "palette": [{"c": s["c"], "rgb": s["rgb"]} for s in dmb["subj"]],
          # 加了臂雾带之后整体会亮一点，回压 5% 保持原来的观感
          "gain": 1.0,
          # 雾的单独系数：Marble 的点稀，同样的雾在它那盘上会盖过星点
