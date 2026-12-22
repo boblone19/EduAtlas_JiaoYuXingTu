@@ -465,6 +465,7 @@ function drawArmFog(g){
   if(focus>=0 && g.i!==focus) return;
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
   const dim = (focus>=0 ? 1 : 0.62) * (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
+  const tw = g.twist || 0;
   g.sec.forEach(s=>{
     if(filterSub>=0 && s.w!==filterSub) return;
     const rgb = g.palette[s.w].rgb.join(",");
@@ -475,9 +476,11 @@ function drawArmFog(g){
       const alpha = 0.0085 * dim;
       const rEnd = OUTER*(1 - 0.05*p);
       for(let r=96; r<=rEnd; r+=34){
+        const sh = tw * (r - 96);
+        const aa0 = a0 + sh, aa1 = a1 + sh;
         c.beginPath();
         for(let i=0;i<=12;i++){
-          const a = a0 + (a1-a0)*i/12;
+          const a = aa0 + (aa1-aa0)*i/12;
           const q = proj(Math.cos(a)*r, 0, Math.sin(a)*r, g.px, g.py);
           i ? c.lineTo(q.x,q.y) : c.moveTo(q.x,q.y);
         }
@@ -503,6 +506,7 @@ function drawStrandFog(g, paint){
   strandHits = [];
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
   const dim = (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
+  const tw = g.twist || 0;
   g.bands.forEach(b=>{
     if(filterSub>=0 && b.w!==filterSub) return;
     const rgb = g.palette[b.w].rgb.join(",");
@@ -513,8 +517,10 @@ function drawStrandFog(g, paint){
       const k0 = 0.44 + 0.28;                       // 三遍里居中的那一遍
       const c0 = b.a0 + span*(1-k0)/2, c1 = b.a1 - span*(1-k0)/2;
       for(let r=96 + b.l0*g.dr; r<=96 + b.l1*g.dr + 0.01; r+=26){
+        const sh = tw * (r - 96);
+        const cc0 = c0 + sh, cc1 = c1 + sh;
         for(let i=0;i<=10;i+=2){
-          const a = c0 + (c1-c0)*i/10;
+          const a = cc0 + (cc1-cc0)*i/10;
           const q = proj(Math.cos(a)*r, 0, Math.sin(a)*r, g.px, g.py);
           strandHits.push({x:q.x, y:q.y, dm:b.dm, w:b.w});
         }
@@ -531,9 +537,11 @@ function drawStrandFog(g, paint){
       const alpha = 0.055 * dim * fk;
       const r0 = 96 + b.l0*g.dr, r1 = 96 + b.l1*g.dr;
       for(let r=r0; r<=r1+0.01; r+=26){
+        const sh = tw * (r - 96);
+        const aa0 = a0 + sh, aa1 = a1 + sh;
         c.beginPath();
         for(let i=0;i<=10;i++){
-          const a = a0 + (a1-a0)*i/10;
+          const a = aa0 + (aa1-aa0)*i/10;
           const q = proj(Math.cos(a)*r, 0, Math.sin(a)*r, g.px, g.py);
           i ? c.lineTo(q.x,q.y) : c.moveTo(q.x,q.y);
         }

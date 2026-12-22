@@ -45,6 +45,9 @@ STEPS = [
     ("数据·三科概念", "scripts/build_concepts.py"),
     ("数据·跨册链条", "scripts/build_chains.py"),
     ("数据·先修解锁图", "scripts/build_unlock_graph.py"),
+    # 课外专项讲义（一上）：只抽文本层与页码，给 data/knowledge/chn-g1a/addl_lessons.json 回查；
+    # 目录不在时脚本自己跳过（课外专项不是每册都有）
+    ("数据·课外专项讲义", "scripts/extract_chn_addl.py"),
     ("页面·语文册页", "scripts/build_web.py"),
     ("页面·数学册页", "scripts/build_math_web.py"),
     ("页面·物理册页", "scripts/build_phy_web.py"),

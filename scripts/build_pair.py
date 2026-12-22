@@ -38,6 +38,9 @@ OUTER = 596.0                              # 两盘都撑到同一个外径（�
 # 延伸段在盘上完全看不见，跟人教版那根拉到 15 岁的轴摆一起就像"海外版缺了两年"。
 # 现在 14、15 两环照年龄刻度画出来但不落星（ghost），只表示"内容还有延伸"。
 DR_MB = (596.0 - 96.0) / 12                 # Marble 盘 13 圈（3–15 岁），两盘外径相同
+# 与 Marble 同一条螺旋斜率：Marble 每岁外旋 0.072 rad、环距 DR_MB。
+# 人教 21 环的环距更密，按世界半径归一，避免直接照搬每环转角后外圈多转近一倍。
+TW_R = 0.072 / DR_MB
 DEP = 7.0
 
 
@@ -415,8 +418,10 @@ def build_cn():
             for i in dlst:
                 w = band * max(U[i]["n"], 0.06) / tt
                 u = U[i]
-                a = cur + w * 0.94 / 2
-                r = R0 + u["li"] * dr + (h(i * 3.3) - 0.5) * jit
+                r_nom = R0 + u["li"] * dr
+                # 大星云随半径外旋，斜率与 Marble 一致；角度用标称半径，不被星点抖动带偏。
+                a = cur + w * 0.94 / 2 + TW_R * (r_nom - R0)
+                r = r_nom + (h(i * 3.3) - 0.5) * jit
                 u2c[i] = len(cells)               # 单元序号 ≠ 星团序号：星团是按 (册, 名) 排的
                 cells.append({
                     "x": math.cos(a) * r, "y": (h(i * 7.7) - 0.5) * DEP, "z": math.sin(a) * r,
@@ -455,8 +460,8 @@ def build_cn():
         w = band / max(len(lst), 1)
         cur = _a0m + _spanm * 0.10
         for j, c in enumerate(lst):
-            a = cur + w * 0.5
             r = R0 + ring * dr
+            a = cur + w * 0.5 + TW_R * (r - R0)
             pre_cells.append(({
                 "x": round(math.cos(a) * r, 2), "y": 0.0, "z": round(math.sin(a) * r, 2),
                 "r": r, "a": a, "li": ring, "w": 0, "br": 0,
@@ -801,6 +806,8 @@ def main():
          "cellFog": 0.28,
          # 21 环抽稀成 11 条线（模板 drawRings 的 step）：抽的是线，刻度与点击仍是 21 环
          "ringStep": 2,
+         # 大星云臂雾按半径外旋；数值与 Marble 星团的 dθ/dr 相同（见 TW_R）
+         "twist": TW_R,
 "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,
          "edges": ecn, "arms": arms, "helix": helix, "sec": secs_cn, "bands": bands_cn,
          "grav": grav_of(ecn, len(pcn),

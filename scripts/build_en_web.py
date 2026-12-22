@@ -372,7 +372,8 @@ def main() -> None:
         build_prep()
         build_shelf()
         return
-    books = args or sorted(p.name for p in DERIVED.iterdir() if p.is_dir())
+    books = args or sorted(p.name for p in DERIVED.iterdir()
+                           if p.is_dir() and not p.name.startswith("_"))   # _renjiao/_new_edition 是预览目录，不是册
     for b in books:
         build(b)
     build_shelf()

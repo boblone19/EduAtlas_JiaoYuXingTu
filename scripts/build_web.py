@@ -4,6 +4,7 @@
 - data/derived/chn/<book>/lessons/*.json        内容层
 - data/derived/chn/<book>/knowledge/*.json      知识点层
 - data/derived/chn/<book>/knowledge_index.json  全册索引 + 单元目标
+- data/knowledge/<book>/addl_lessons.json       课外专项（手写，只有配了的册才有）
 - web/templates/{style.css,app.js,chn.html}
 
 输出
@@ -93,6 +94,42 @@ def build_one(book: str) -> None:
         lessons[lid] = {"content": content, "knowledge": knowledge, "extras": knowledge.get("extras", []),
                         "homo": homo.get(lid) or []}
 
+    # 课外专项（data/knowledge/<book>/addl_lessons.json，手写）：一讲塞成一个「影子课」，
+    # 由 unit 决定它出现在左栏哪个单元底下。它们不是教材课目——不进 stats / index /
+    # lessonOrder，所以检索页、门户数字、错题本深链都不受影响；只有本册页面多这一条轨道。
+    addl_path = ROOT / "data" / "knowledge" / book / "addl_lessons.json"
+    addl_meta = None
+    if addl_path.exists():
+        addl = json.loads(read(addl_path))
+        topics = addl["topics"]
+        for t in topics:
+            t["source"] = "addl"
+            lessons[t["id"]] = {
+                "content": {
+                    "lesson_id": t["id"], "title": t["title"], "type": "addl",
+                    "unit": addl["distribution"].get(t["unit"], t["unit"]),
+                    "source_pages": {"printed_start": None, "printed_end": None},
+                    "blocks": [],
+                },
+                "knowledge": {"points": [], "unit_id": t["unit"]},
+                "extras": [], "homo": [], "addl": t,
+            }
+        for u in index["units"]:
+            here = [t for t in topics if t["unit"] == u["unit_id"]]
+            if here:
+                u["addl"] = [{"id": t["id"], "no": t["no"], "band": t["band"], "title": t["title"],
+                              "series": t.get("series", "")}
+                             for t in sorted(here, key=lambda x: x.get("order", x["no"]))]
+        addl_meta = {
+            "count": len(topics),
+            "source_name": addl["source"]["name"],
+            "note": addl["source"]["note"],
+            "extracted": addl["source"]["extracted"],
+            "empty_units": addl["distribution"].get("empty_units", {}),
+        }
+        print(f"{book}: 课外专项 {len(topics)} 讲，挂在 "
+              f"{len({t['unit'] for t in topics})} 个单元下")
+
     data = {
         "bookId": book,
         "bookName": BOOK_NAME.get(book, book),
@@ -101,6 +138,7 @@ def build_one(book: str) -> None:
         "index": {l["lesson_id"]: l for l in index["lessons"]},
         "lessonOrder": [l["lesson_id"] for l in index["lessons"]],
         "lessons": lessons,
+        "addl": addl_meta,
     }
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -111,9 +149,15 @@ def build_one(book: str) -> None:
     short = BOOK_NAME.get(book, book).replace("语文 ", "")
 
     html = read(TPL / "chn.html")
+    # 页脚那一行只在真的有课外专项的册出现，其余 11 册这处是空串，口径不变
+    addl_foot = (
+        "<div>绿色「课外专项」是本项目按教材顺序另配的专项练习，<b>不是教材内容</b>："
+        "方法整理自一套一上专项讲义，练习题与答案另编，原卷与解析没有搬进来。</div>"
+    ) if addl_meta else ""
     html = (html.replace("{{TITLE}}", f"{BOOK_NAME.get(book, book)} · 学习乐园")
             .replace("{{BOOK_SHORT}}", short).replace("{{CSS}}", css)
-            .replace("{{JS}}", js).replace("{{DATA}}", payload))
+            .replace("{{JS}}", js).replace("{{DATA}}", payload)
+            .replace("{{ADDL_FOOT}}", addl_foot))
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     print(f"-> {(out_dir / 'index.html').relative_to(ROOT)}  {(out_dir / 'index.html').stat().st_size / 1024:.0f} KB")
 

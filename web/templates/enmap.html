@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>小学英语：{{N_ITEMS}} 条单元目标按九个域排开是什么形状</title>
+<title>小学英语：湘少版与人教版，按九个域排开是什么形状</title>
 <style>
 {{TOKENS}}
   *{box-sizing:border-box}
@@ -11,6 +11,13 @@
        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
        line-height:1.6;-webkit-font-smoothing:antialiased}
   .wrap{max-width:min(2440px,100%);margin:0 auto;padding:38px 20px 72px}
+.ver[hidden]{display:none !important}
+.switch{display:inline-flex;gap:4px;padding:3px;margin:0 0 22px;border:1px solid #dbe4e1;
+  border-radius:999px;background:#f2f7f5}
+.switch button{font:inherit;font-size:13px;padding:6px 15px;border:0;border-radius:999px;
+  background:transparent;color:#4a5754;cursor:pointer;letter-spacing:.01em}
+.switch button.on{background:#0f766e;color:#fff;font-weight:600}
+.switch button:not(.on):hover{background:#e3eeea}
   .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#0f766e);text-transform:uppercase}
   h1{margin:0 0 10px;font-size:30px;line-height:1.28;letter-spacing:-.01em}
   .lede{margin:0 0 22px;max-width:66ch;font-size:15px;color:#57534c}
@@ -67,19 +74,35 @@
 <body>
 <div class="wrap">
   <p class="kicker">概念地图 · 英语 <a class="back" href="mathematics.html">数学那张 →</a> · <a class="back" href="chnmap.html">语文那张 →</a> · <a class="back" href="map3d-pair.html">教育星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
+  <div class="switch" role="group" aria-label="选择教材版本">
+    <button type="button" data-ver="xs" class="on" aria-pressed="true">湘少版 · 湖南少年儿童出版社</button>
+    <button type="button" data-ver="rj" aria-pressed="false">人教版 · 人民教育出版社</button>
+  </div>
+
+  <div class="ver" data-v="xs">
   <h1>小学英语的 {{N_ITEMS}} 条单元目标，按九个域排开是什么形状</h1>
   <p class="lede">这张和数学、语文<b>同一套规矩</b>，只是多了一层：<b>一列 = 一个 Marble 英语域</b>，列里<b>一根固定的竖桩 = 一个话题（单元场景）</b>，<b>一个点 = 一条单元目标</b>。<b>纵向是册次</b>（一年级上 在最下、六年级下 在最上，三张同朝向），<b>横向是三层：先按域、域里按话题、话题再按用途</b>。同一个话题在同一个域里只占一根桩，跨册出现就往上串成一缕——所以一根竖线有多长，就是这条场景讲过几册。点一个点看这条目标是哪个单元、教材第几页，再点一下就去那一册。</p>
 <p class="lede">话题为什么还要再分一次：口语交际那一列 45 根桩全是「能说点什么」，彼此没有先后，摊开就是一排平行的钉子。所以按<b>这条话题在拿语言干什么</b>再分六组——<b>识别与描述事物</b>（认东西、说颜色）→ <b>描述人、情绪、状态</b> → <b>场景与时间</b> → <b>活动、爱好、工作</b> → <b>人际、道德、社会话题</b> → <b>表达想法与逻辑</b>，从具体到抽象；预备级单独一组排最前。组的先后由用途定，<b>组内从左到右仍是教材首现</b>。也就是说这一列的左右不再等于时间轴，跨组先后请看纵向册次——这是全图唯一一处横向不是时间的地方，也是它比数学、语文多出来的那一层。</p>
   <p class="scope">列的先后 = <b>每个域第一次出现在教材里的（册, 单元）</b>，不是分类法的表序——和语文、数学那两张同一条规矩。{{N_DOMS}} 个有落点的域里，一共 {{N_PILES}} 根话题桩，桩底只标用途组。话题名、跨了几册都不写在图上——鼠标移到任意一个点上就能看到，写上去反而挡住图。英语教材从三年级起，所以 <b>一年级上、一年级下</b> 两格不是教材，是课标里的<b>预备级</b>（原话「以视听说为主」），这两年只做一件事，两条目标落在同一根桩上、点进去是那张家长指南。<b>五年级下、六年级下 两行是空的</b>——这两册有单元、有话题，但单元目标还没抽，图上照实留空，不是「这两册没有内容」。<b>图会跟着窗口横向摊开</b>：窗口越宽，桩距、列间距越松，纵向册次行距和图高一律不动——宽屏是用来「把东西摊开」的，不是把整张图吹大。</p>
+  </div>
+
+  <div class="ver" data-v="rj" hidden>
+  <h1>人教版小学英语的 {{RJ_N_ITEMS}} 条功能句，按同一套九个域排开</h1>
+  <p class="lede">这张和湘少版那张<b>同一套规矩</b>：<b>一列 = 一个 Marble 英语域</b>，<b>一根固定的竖桩 = 一个话题</b>，<b>一个点 = 一条能做的事</b>，纵向是册次。不同的是「一条能做的事」从哪儿来——人教版 8 册正文前<b>没有</b>目标表，所以点取的是每个单元 <code>Let’s talk</code> 里的<b>功能问句原文</b>，问句取不到才退到单元名；话题桩用目录页印的<b>单元名</b>。每一条都能回溯到教材页码，没有一句是我造的。</p>
+  <p class="lede">人教版内部还有两种子版式：<b>精通版</b>（三上、三下、四上、四下、五上、六上）有单元扉页和主题句，<b>PEP 版</b>（五下、六下）直接以对话开篇。两种的目录排版也不同，抽取时分开处理，但落成点之后是同一种东西。</p>
+  <p class="scope">列的先后 = <b>每个域第一次出现在教材里的（册, 单元）</b>，和湘少版、语文、数学同一条规矩。{{RJ_N_DOMS}} 个有落点的域里共 {{RJ_N_PILES}} 根话题桩，44 个单元名按同一套用途语义分六组。人教版没有预备级，所以 <b>一年级上、一年级下</b> 两格是空的——那不是「没抽到」，是这两年的教材不存在。<b>图会跟着窗口横向摊开</b>，纵向册次行距和图高一律不动。</p>
+  </div>
+
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
     <svg id="map" viewBox="0 0 1000 700" role="img" aria-label="小学英语条目按域、话题、册次排布的可视化"></svg>
     <div class="tip" id="tip"></div>
   </div>
-  <p class="scrollhint">图比较宽，左右滑动可以看完全部 {{N_DOMS}} 个域。</p>
+  <p class="scrollhint" id="scrollhint"></p>
   <div class="legend" id="legend"></div>
 
+  <div class="ver" data-v="xs">
   <div class="notes" id="reads">
     <p class="noteshead">图上看不出来的五件事</p>
 <div class="note"><b>六组是我按用途划的，不是教材原文</b><span>教材只给话题名，不给「这条话题在干什么」。六组的定义是这张图的读法，不是教材结构，也不是课标分类。45 根桩里 38 根就是你点名的那些话题；剩下 7 根我补了归属：Greetings、Names 进「人际」（同属三上第 1 单元 Hello!，是问候和自我介绍）、Numbers、Positions 进「事物」、Family 进「描述人」、Solving problems 进「想法与逻辑」，预备级的 Listening &amp; Speaking 单列一组排最前。要改归类，改 <code>scripts/build_enmap.py</code> 里的 <code>TOPIC_GROUP</code> 一处即可。</span></div>
@@ -96,13 +119,27 @@
   </div>
 
   <footer>
-    <p>数据：《义务教育教科书·英语》三上至六下 8 册；条目取 <code>data/derived/concepts.json</code> 里 subject=en 的单元目标（type 全是 function），域按 <code>scripts/marble_scopes.py</code> 的 <code>cls_en</code> 判；话题取各册目录页的 <code>Themes/Topics</code> 栏（<code>data/derived/en/*/themes.json</code>）。</p>
+    <p>数据：《义务教育教科书·英语》三上至六下 8 册，<b>湘少版（湖南少年儿童出版社，主编白解红）</b>；条目取 <code>data/derived/concepts.json</code> 里 subject=en 的单元目标（type 全是 function），即教材正文前 <code>Objectives &amp; Tasks</code> 目标表的原文；域按 <code>scripts/marble_scopes.py</code> 的 <code>cls_en</code> 判；话题取各册目录页的 <code>Themes/Topics</code> 栏（<code>data/derived/en/*/themes.json</code>）。五下、六下两册是改版后的新排版，教材没印这张目标表，所以那两行空着——见上方第 4 条。</p>
     <p>这不是课程标准，也不是教材答案——它只说明这套教材把什么目标、按什么顺序放进了哪一册。同一根桩里的先后是教材顺序，不是「必须先学前一个」。</p>
   </footer>
+  </div><!-- /ver xs -->
+
+  <div class="ver" data-v="rj" hidden>
+    <div class="notes">
+      <p class="noteshead">图上看不出来的几件事</p>
+      {{RJ_READS}}
+    </div>
+    <footer>
+      <p>数据：《义务教育教科书·英语》三上至六下 8 册，<b>人教版（人民教育出版社）</b>；点取各单元 <code>Let’s talk</code> 的功能问句原文（<code>data/derived/en/_renjiao/*.json</code>，抽取脚本 <code>scripts/extract_en_renjiao.py</code>），域按 <code>scripts/marble_scopes.py</code> 的 <code>cls_en</code> 判；话题桩用目录页印的单元名。</p>
+      <p>人教版 8 册正文前<b>没有</b> <code>Objectives &amp; Tasks</code> 目标表，所以这张的「一条能做的事」不是抄目标栏，而是对话里的问句——每一条都能回溯到教材页码。这不是课程标准，也不是教材答案。</p>
+    </footer>
+  </div><!-- /ver rj -->
 </div>
 
 <script>
-const DATA = /*__DATA__*/null;
+const DATA_XS = /*__DATA_XS__*/null;   // 湘少版（湖南少年儿童出版社）
+const DATA_RJ = /*__DATA_RJ__*/null;   // 人教版（人民教育出版社）
+let DATA = DATA_XS;
 
 (function(){
   const NS = "http://www.w3.org/2000/svg";
@@ -117,18 +154,18 @@ const DATA = /*__DATA__*/null;
   }
 
   // 版面随窗口横向摊开，高度锁死。
-  // 画布建好时是 1218 宽（DATA.W）；窗口更宽时，多出来的宽度全部灌进「数据区」的横轴，
+  // 画布建好时是 DATA.W 宽；窗口更宽时，多出来的宽度全部灌进「数据区」的横轴，
   // 桩距、列间距、组间距一起变松，而纵向册次行距、字号、图高一律不动——
-  // 所以宽屏是「把东西摊开」，不是「把整张图吹大」。窄于 1218 时退回原密度（CSS min-width 横滚）。
-  const X0 = DATA.padLeft, X1 = DATA.W - DATA.padRight;   // 数据区左右边界（左侧册名不参与拉伸）
-  const BOT = DATA.H - DATA.padBottom;      // 数据区底线
-  const Y_GROUP = BOT + 100;    // 组名的起点（向上排，最长 10 字 = 90px，不碰数据区）
-  const Y_DOM = DATA.H - 16;    // 域名的起点
+  // 所以宽屏是「把东西摊开」，不是「把整张图吹大」。窄于 DATA.W 时退回原密度（CSS min-width 横滚）。
   const gCols = el("g", {}), gRows = el("g", {}), gStems = el("g", {}),
         gLinks = el("g", {}), gDots = el("g", {}), gText = el("g", {});
   svg.append(gCols, gRows, gStems, gLinks, gDots, gText);
 
   function draw(){
+    const X0 = DATA.padLeft, X1 = DATA.W - DATA.padRight;   // 数据区左右边界（左侧册名不参与拉伸）
+    const BOT = DATA.H - DATA.padBottom;      // 数据区底线
+    const Y_GROUP = BOT + 100;    // 组名的起点（向上排，最长 10 字 = 90px，不碰数据区）
+    const Y_DOM = DATA.H - 16;    // 域名的起点
     const cw = svg.parentNode.clientWidth || DATA.W;
     const W = Math.max(DATA.W, Math.min(cw, 2400));
     const sx = (W - X0 - DATA.padRight) / (X1 - X0);
@@ -171,7 +208,7 @@ const DATA = /*__DATA__*/null;
           x: DATA.padLeft - 14 + 2, y: R.y + 18, "text-anchor": "end",
           "font-size": 9.5, fill: "#c0b9ad"
         });
-        e2.textContent = "条目未抽";
+        e2.textContent = R.li < 2 ? "" : (DATA.variant === "rj" ? "未抽到" : "教材未印目标表");
         gText.appendChild(e2);
       }
     });
@@ -270,24 +307,50 @@ const DATA = /*__DATA__*/null;
   }
   function hideTip(){ tip.classList.remove("on"); }
 
-  // 统计条
-  const S = DATA.stats;
-  document.getElementById("stats").innerHTML = [
-    ['<b>' + S.items + '</b> 条单元目标', '含预备级 2 条'],
-    ['<b>' + S.ndom + '</b> 个域有落点', 'Marble 英语一共 9 个'],
-    ['<b>' + S.piles + '</b> 根话题桩', '一列里一根桩 = 一个场景'],
-    ['<b>' + S.books + '</b> 册有单元目标', S.empty.length ? '8 册里 ' + S.empty.join("、") + ' 未抽' : '']
-  ].map(function(a){
-    return '<li>' + a[0] + (a[1] ? ' <span style="color:#8a8275">· ' + a[1] + '</span>' : '') + '</li>';
-  }).join("");
+  // 统计条 + 图例（切版本时跟着重算）
+  function renderMeta(){
+    const S = DATA.stats;
+    document.getElementById("stats").innerHTML = [
+      ['<b>' + S.items + '</b> 条能做的事', S.items > 0 ? '一条 = 教材里一句' : ''],
+      ['<b>' + S.ndom + '</b> 个域有落点', 'Marble 英语一共 9 个'],
+      ['<b>' + S.piles + '</b> 根话题桩', '一列里一根桩 = 一个场景'],
+      ['<b>' + S.books + '</b> 册有内容', S.empty.length ? S.empty.join("、") + ' 无条目' : '']
+    ].map(function(a){
+      return '<li>' + a[0] + (a[1] ? ' <span style="color:#8a8275">· ' + a[1] + '</span>' : '') + '</li>';
+    }).join("");
 
-  // 图例
-  document.getElementById("legend").innerHTML = [
-    '<span><i style="background:' + BRAND + '"></i>一条单元目标（点 = 一条，不是一节课）</span>',
-    '<span><i class="hollow"></i>空心 = 预备级那两年，不是教材单元</span>',
-    '<span>一根竖桩 = 一个话题（话题名在浮层里，不写在图上）</span>',
-    '<span>列底两行字：<i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#0f766e;vertical-align:-1px"></i> 绿字 = 用途组 · 黑字 = 域名（括号里是该域条目数）</span>'
-  ].join("");
+    document.getElementById("scrollhint").textContent =
+      "横向 " + S.ndom + " 个域、" + S.piles + " 根桩；窗口比图窄时左右滑动看全，宽了就自动摊开。";
+
+    document.getElementById("legend").innerHTML = [
+      '<span><i style="background:' + BRAND + '"></i>一条能做的事（点 = 一条，不是一节课）</span>',
+      '<span><i class="hollow"></i>空心 = 预备级那两年，不是教材单元</span>',
+      '<span>一根竖桩 = 一个话题（话题名在浮层里，不写在图上）</span>',
+      '<span>列底两行字：<i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#0f766e;vertical-align:-1px"></i> 绿字 = 用途组 · 黑字 = 域名（括号里是该域条目数）</span>'
+    ].join("");
+  }
+  renderMeta();
+
+  // ---- 版本切换：同一张图，换数据重画 ----
+  const VER = { xs: DATA_XS, rj: DATA_RJ };
+  let cur = "xs";
+  document.querySelectorAll("[data-ver]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const v = btn.getAttribute("data-ver");
+      if (v === cur || !VER[v]) return;
+      cur = v;
+      DATA = VER[v];
+      document.querySelectorAll("[data-ver]").forEach(function(b){
+        b.classList.toggle("on", b.getAttribute("data-ver") === v);
+        b.setAttribute("aria-pressed", b.getAttribute("data-ver") === v ? "true" : "false");
+      });
+      document.querySelectorAll(".ver").forEach(function(sec){
+        sec.hidden = sec.getAttribute("data-v") !== v;
+      });
+      draw();
+      renderMeta();
+    });
+  });
 })();
 </script>
 </body>

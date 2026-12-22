@@ -162,7 +162,8 @@
   }
 
   /* 左栏按单元分组列课。一册 43–49 课要能一屏扫完，所以每行只放课名 + 一行小字，
-     不堆「知识点 / 扩展」这些细节——它们在右栏标题下面还有一次。 */
+     不堆「知识点 / 扩展」这些细节——它们在右栏标题下面还有一次。
+     课外专项（非教材）跟着主单元排在同一段末尾，挂「课外」小标，不混进「N 课」的计数。 */
   function renderSide(curId) {
     var host = $("#units");
     if (!host) return;
@@ -180,7 +181,22 @@
         b.onclick = function () { goLesson(l.lesson_id); };
         host.appendChild(b);
       });
+      (u.addl || []).forEach(function (a) {
+        var b = el("button", "lbtn addl" + (a.id === curId ? " on" : ""));
+        b.dataset.id = a.id;
+        b.appendChild(el("span", "no", "讲" + a.no));
+        b.appendChild(document.createTextNode(a.title));
+        b.appendChild(el("span", "meta", "课外专项 · " + (a.series || (a.band === "阅" ? "阅读方法" : "基础知识"))));
+        b.onclick = function () { goLesson(a.id); };
+        host.appendChild(b);
+      });
     });
+    if (D.addl && D.addl.count) {
+      var note = el("div", "side-note",
+        "绿色「讲N」是课外专项 " + D.addl.count + " 讲（不是教材）：挂在各单元末尾，不混进「N 课」的计数；" +
+        "拼音三个单元没有成段课文，不挂。");
+      host.appendChild(note);
+    }
   }
 
   function goLesson(id, tab) {
@@ -263,6 +279,8 @@
       host.innerHTML = '<p class="empty">没有找到这节课的数据：' + id + '</p>';
       return;
     }
+    if (pack.addl) { renderAddl(pack.addl); return; }
+    setAddlMode(false);
     var content = pack.content, knowledge = pack.knowledge;
     var summary = D.index[id] || {};
 
@@ -739,6 +757,143 @@
     root.appendChild(rootLi);
     wrap.appendChild(root);
     return wrap;
+  }
+
+  /* ---------------- 课外专项（影子课，非教材） ---------------- */
+  /* 这一轨不是教材课目：只有「讲一讲」一个页签，页面自带「不是教材内容」的说明，
+     方法标注讲义出处，练习题是另编的。别的页签（想一想 / 玩一玩 / 辨一辨）在这里没有意义，
+     直接藏掉，避免点了看到空白。 */
+  function setAddlMode(on) {
+    var exp = document.querySelector('#l-tabs button[data-tab="explore"]');
+    if (exp) exp.textContent = on ? "讲一讲" : "学一学";
+    ["map", "game"].forEach(function (t) {
+      var b = document.querySelector('#l-tabs button[data-tab="' + t + '"]');
+      if (b) b.hidden = !!on;
+    });
+    if (on) {
+      var h = document.querySelector('#l-tabs button[data-tab="homo"]');
+      if (h) h.hidden = true;
+    }
+  }
+
+  function addlOrigin(t) {
+    var o = t.origin || {}, bits = [];
+    var pp = o.pdf_pages || [];
+    if (o.doc && pp.length) bits.push(o.doc + " p" + (pp.length > 1 ? pp[0] + "–" + pp[pp.length - 1] : pp[0]));
+    if (o.manual_pages) bits.push("通关手册 " + o.manual_pages.length + " 页");
+    return bits.join(" · ");
+  }
+
+  function renderAddl(t) {
+    curTab = "explore";
+    setAddlMode(true);
+    $("#l-title").textContent = t.title;
+    var sub = ["课外专项 · 第 " + t.no + " 讲", t.series || (t.band === "阅" ? "阅读方法" : "基础知识")];
+    var u = (D.units || []).filter(function (x) { return x.unit_id === t.unit; })[0];
+    if (u) sub.push("挂在 " + (u.name || u.unit_id));
+    $("#l-sub").textContent = sub.join(" · ");
+    document.title = t.title + " · " + D.bookName;
+
+    ["game", "map", "explore", "homo"].forEach(function (k) {
+      var p = $("#panel-" + k);
+      if (p) p.innerHTML = "";
+    });
+    var lines = $("#l-lines");
+    if (lines) { lines.hidden = true; lines.innerHTML = ""; }
+
+    var panel = $("#panel-explore");
+
+    var banner = el("div", "addl-banner");
+    banner.appendChild(el("b", null, "课外专项"));
+    banner.appendChild(el("span", null,
+      "不是教材内容：方法整理自一上专项讲义（" + addlOrigin(t) + "），练习题与答案是本项目另编的。"));
+    panel.appendChild(banner);
+    if (t.why) panel.appendChild(el("div", "addl-why", "为什么挂在这个单元：" + t.why));
+
+    if ((t.goals || []).length) {
+      panel.appendChild(sectionTitle("这一讲要做到", t.goals.length + " 条"));
+      var ol = el("ol", "goal-list");
+      t.goals.forEach(function (g) { ol.appendChild(el("li", null, g)); });
+      panel.appendChild(ol);
+    }
+
+    if ((t.points || []).length) {
+      panel.appendChild(sectionTitle("方法", t.points.length + " 条 · 讲的是「怎么做」"));
+      t.points.forEach(function (p) {
+        var box = el("div", "addl-point");
+        box.appendChild(el("h4", null, p.name));
+        if (p.text) box.appendChild(el("p", null, p.text));
+        if ((p.steps || []).length) {
+          var ul = el("ul", "addl-steps");
+          p.steps.forEach(function (s) { ul.appendChild(el("li", null, s)); });
+          box.appendChild(ul);
+        }
+        (p.examples || []).forEach(function (x) {
+          box.appendChild(el("div", "addl-eg", "例：" + x));
+        });
+        panel.appendChild(box);
+      });
+    }
+
+    if ((t.bank || []).length) {
+      panel.appendChild(sectionTitle("词语库", "可以直接拿去造句"));
+      t.bank.forEach(function (b) {
+        var box = el("div", "addl-bank");
+        box.appendChild(el("div", "bn", b.name));
+        var ul = el("ul", "addl-steps");
+        b.items.forEach(function (s) { ul.appendChild(el("li", null, s)); });
+        box.appendChild(ul);
+        panel.appendChild(box);
+      });
+    }
+
+    if (t.trap) {
+      panel.appendChild(sectionTitle("容易错的地方", "这一讲最常扣分的一处"));
+      panel.appendChild(el("div", "addl-trap", t.trap));
+    }
+
+    if ((t.drills || []).length) {
+      panel.appendChild(sectionTitle("练一练", t.drills.length + " 题 · 答案另编，点开再看"));
+      t.drills.forEach(function (d, i) {
+        var box = el("div", "addl-drill");
+        box.appendChild(el("div", "q", (i + 1) + ". " + d.q));
+        if ((d.lines || []).length) {
+          var ps = el("div", "addl-passage");
+          d.lines.forEach(function (ln) { ps.appendChild(el("p", null, ln)); });
+          box.appendChild(ps);
+        }
+        var ans = el("div", "addl-ans");
+        ans.hidden = true;
+        ans.appendChild(el("b", null, "答：" + d.a));
+        if (d.why) ans.appendChild(el("span", null, "为什么：" + d.why));
+        var btn = el("button", "ansbtn", "看答案");
+        btn.onclick = function () {
+          ans.hidden = !ans.hidden;
+          btn.textContent = ans.hidden ? "看答案" : "收起";
+        };
+        box.appendChild(btn);
+        box.appendChild(ans);
+        panel.appendChild(box);
+      });
+    }
+
+    if ((t.anchor || []).length) {
+      panel.appendChild(sectionTitle("教材里用得上它", t.anchor.length + " 处 · 点课名直接跳过去"));
+      var box = el("div", "addl-anchor");
+      t.anchor.forEach(function (a) {
+        var row = el("div", "arow");
+        var link = el("a", "clgo", a.title);
+        link.href = "index.html?l=" + encodeURIComponent(a.lesson) + "&tab=explore";
+        link.title = a.lesson;
+        row.appendChild(link);
+        row.appendChild(el("span", "p", "p" + a.page));
+        row.appendChild(el("span", "w", a.why));
+        box.appendChild(row);
+      });
+      panel.appendChild(box);
+    }
+
+    if (D.addl && D.addl.note) panel.appendChild(el("div", "empty", D.addl.note));
   }
 
   /* ---------------- 学一学 ---------------- */

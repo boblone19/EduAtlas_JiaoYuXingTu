@@ -121,7 +121,7 @@
 `SPREAD` 调大 → 单元弧宽系数 `0.94` 调小（留缝） → `R0` 调大（整盘外扩）。
 单点最小间距松弛在 551 点上有效，在 841 点的 Marble 侧会拖慢首屏，**不做全局松弛**。
 
-星系群页（`scripts/build_pair.py`）：`R0=96`、`DR_CN=45.45`（12 环）、`DR_MB=50`（11 环）、`DEP=7`。
+星系群页（`scripts/build_pair.py`）：`R0=96`、`DEP=7`；人教 21 环、Marble 13 环，环距分别由 `(OUTER-R0)/(n-1)` 与 `DR_MB` 算出。螺旋斜率统一为 `TW_R = 0.072 / DR_MB`（D-255）。
 两侧外径都撑到 ~596，是为了并排时视觉等重，**不代表同一个量**。
 
 ---
@@ -161,6 +161,8 @@
   每一级都是链接，点一下就退到那一级（科目、星环两级直接改的是筛选状态，不重新飞一次）。
 - **臂雾**：三片（Marble 两片）大星云各铺一层弥散光，按半径逐段叠很宽的弧、
   同一扇区叠三遍（角度一层层收窄），靠叠加出浓淡 —— **不许出现能看出来的扇区硬边**。
+- **大星云螺旋**：人教盘与 Marble 共用按世界半径归一的 `TW_R`；星团、`drawArmFog` 与悬停 `drawStrandFog`
+  都按 `twist*(r-96)` 外旋，雾带、星点和悬停热区同向弯曲（D-255）。
 - **科目筛选**（chip：全部 / 数学 / 语文 / 英语）：选中一科，其余压到 14–18%，臂雾只留这一片；
   旋臂只在"数学"选中时画（它本来就是数学侧的过程能力）。换盘会清空筛选——两盘的科目序号不同义。
 - **星环可点**：点标尺上的刻度（"四年级下"）= 只看这一册，环加亮、其余压到 18%；再点一次取消。
@@ -224,7 +226,7 @@
 | **旋臂**（12 条能力 × 册） | `scripts/build_galaxy.py` 的 `bridges` 段（字段 `per={li:命中页数}`）+ 模板 `drawArms` |
 | **递进星桥**（23 条链） | `scripts/build_galaxy.py` 的 `chains` 段 + 模板 `drawHelix` |
 | 半径/弧宽/雾/盘厚 | `web/templates/map3d.html` 的 `GEO` |
-| 两星系并排的几何 | `scripts/build_pair.py` 的 `R0 / DR_CN / DR_MB / DEP` |
+| 两星系并排的几何 | `scripts/build_pair.py` 的 `R0 / DR_MB / TW_R / DEP` |
 | Marble 星型映射 | `scripts/build_marble_galaxy.py`（`LANGUAGE`→小行星） |
 | 孤星判定 | `scripts/build_pair.py` 读 `marble_coverage.json` 那段 |
 | 年级 ↔ 年龄对照 | `data/derived/grade_age.json`（`books[].age`，主图 payload 的 `books[].age`、星系群 payload 的 `gal[].age`） |
@@ -232,5 +234,5 @@
 
 数据契约（主图 payload）：`books[12] / units[224] / pts[551] / pre[659] / chains[16] / bridges[12] / stats`。
 星系群 payload 在此基础上多：`arms`（旋臂珠链）、`helix`（递进星桥弧）、`xedges`（跨科索）、
-`sec`（大星云扇区）、`subj`（科目名）、`age`（年级↔年龄对照）。
+`sec`（大星云扇区）、`subj`（科目名）、`age`（年级↔年龄对照）、`gal[].twist`（该盘大星云/星团的半径外旋斜率）。
 **任何新增图形都要先在这份 payload 里有字段**——这是"图和数据不脱节"的唯一保险。
