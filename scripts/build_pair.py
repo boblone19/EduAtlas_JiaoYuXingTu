@@ -73,6 +73,69 @@ DOM_CN = {
 }
 
 
+# ============ 语文（D-236）：格 = (册 × 域)，与 Marble English 的 (域 × 年龄) 同构 ============
+# 原来语文一个单元一个星团，盘上是"一整条均匀的带子"；Marble 那边一个星团是"某域在某段年龄的
+# 条目数"。两边不同构，读者没法逐缕对照。改成 (册 × 域) 之后，一条缕 = 一个域，沿半径长大。
+# 域不另写一套规则，直接复用 marble.html 对照④的 cls_goal / cls_item ——
+# 这样"图上一缕的条数"与"对照页那一格的条数"是同一个数（合计 685）。
+CHN_DOM_CN = {
+    "Reading Comprehension": "阅读理解",
+    "Vocabulary": "词汇",
+    "Writing Composition": "写作",
+    "Phonics & Word Reading": "识读·拼音识字",
+    "Speaking & Listening": "口语交际",
+    "English Thinking": "思维·综合性学习",
+    "Handwriting & Transcription": "书写",
+    "Grammar & Punctuation": "语法·标点",
+    "Spelling & Word Study": "拼写·词形",
+}
+DOM_CN.update(CHN_DOM_CN)          # 与数学 12 域不重名，直接并进同一张中文名表
+
+
+def dom_of(u):
+    """一个单元（星团）属于哪个域：数学查教材主题表，语文自带 dm。"""
+    if u.get("s") == "chn":
+        return u.get("dm") or "Reading Comprehension"
+    return DOM_OF_UNIT.get(u.get("uid"), DOM_FALLBACK)
+
+
+def build_chn_grid(shift=0):
+    """把语文 18 册的目标摊成 (册, 域) 的格子，返回 (units, pts)。"""
+    import marble_scopes as MS
+    cell_i, cells, pts = {}, [], []
+
+    def add(li, book, dom, text, page, pid):
+        k = (li, dom)
+        if k not in cell_i:
+            cell_i[k] = len(cells)
+            cells.append({"s": "chn", "li": li, "nb": "chn", "br": 0,
+                          "name": "%s · %s" % (build_galaxy.LABEL[li - shift], CHN_DOM_CN.get(dom, dom)),
+                          "uid": "", "zh": "", "bid": book, "n": 0, "ex": 0, "pr": 0,
+                          "dm": dom})
+        ci = cell_i[k]
+        cells[ci]["n"] += 1
+        pts.append({"u": ci, "s": "chn", "nb": "chn", "br": 0, "k": 0,
+                    "n": text, "p": page, "i": pid, "zh": "", "cl": []})
+
+    for b in list(MS.PRI_BOOKS) + list(MS.JUN_BOOKS):
+        m = re.match(r"^chn-g(\d)([ab])$", b)
+        li = build_galaxy.LIDX[(int(m.group(1)), m.group(2))] + shift
+        if b in MS.PRI_BOOKS:
+            j = json.load(open(os.path.join(ROOT, "data", "derived", "chn", b,
+                                            "knowledge_index.json"), encoding="utf-8"))
+            for u in j["units"]:
+                for g in u.get("goals") or []:
+                    add(li, b, MS.cls_goal(g), g.get("text") or "", None, g.get("id"))
+        else:
+            j = json.load(open(os.path.join(ROOT, "data", "derived", "chn", b,
+                                            "outline.json"), encoding="utf-8"))
+            for u in j["units"]:
+                for it in u.get("items") or []:
+                    add(li, b, MS.cls_item(it), it.get("name") or "", it.get("page"),
+                        "chn:%s:%s:%s" % (b, u.get("no"), it.get("name")))
+    return cells, pts
+
+
 def build_cn():
     d = build_galaxy.build_payload()
     # D-198：学前（3–5 岁）不再留空。把《3—6岁儿童学习与发展指南》抽出的 12 条概念，
@@ -95,6 +158,36 @@ def build_cn():
     for b in d["bridges"]:
         b["per"] = {str(int(k) + SH): v for k, v in b["per"].items()}
     d["preBooks"] = SH
+
+    # D-236：语文从「(册, 单元)」换成「(册, 域)」。替换前先把学前引力边翻成 id 对——
+    # 那些边是按 d["pts"] 的下标写的，语文点一换，下标就全错位了。
+    _uchn, _pchn = build_chn_grid(SH)
+    _pre_ids = [[d["pts"][e[0]].get("i"), d["pts"][e[1]].get("i"), e[2]] for e in d["pre"]]
+    _U, _old2new = [], {}
+    for i, u in enumerate(d["units"]):
+        if u["nb"] == "chn":
+            continue
+        _old2new[i] = len(_U)
+        _U.append(u)
+    _base = len(_U)
+    _U.extend(_uchn)
+    _P = []
+    for p in d["pts"]:
+        if p["nb"] == "chn":
+            continue
+        q = dict(p)
+        q["u"] = _old2new[p["u"]]
+        _P.append(q)
+    for p in _pchn:
+        q = dict(p)
+        q["u"] = _base + q["u"]
+        _P.append(q)
+    d["units"], d["pts"] = _U, _P
+    d["stats"] = dict(d["stats"])
+    d["stats"]["chn"] = len(_pchn)
+    d["stats"]["pts"] = len(_P)
+    d["stats"]["units"] = len(_U)
+
     U, P = d["units"], d["pts"]
     NB = NEB_ORDER
     nbook = len(d["books"])                       # 18 册 + 学前 3 环 = 21
@@ -125,10 +218,10 @@ def build_cn():
         # 域取 marble_map.json 的映射（教材 23 个主题 → Marble 11 个 domain），
         # 这样两盘的"一缕"指同一件事，不是各切各的。
         dgroups = None
-        if U[lst[0]]["s"] == "math":
+        if U[lst[0]]["s"] in ("math", "chn"):
             buckets = collections.OrderedDict()
             for i in lst:
-                buckets.setdefault(DOM_OF_UNIT.get(U[i].get("uid"), DOM_FALLBACK), []).append(i)
+                buckets.setdefault(dom_of(U[i]), []).append(i)
             # 缕序＝缕里最早出现的那一册（小的在内、先出现先读），同龄按星点数多的在前
             dgroups = sorted(buckets.items(),
                              key=lambda kv: (min(U[i]["li"] for i in kv[1]),
@@ -246,15 +339,15 @@ def build_cn():
         })
 
     # 引力：主图的 pre 是按主图 pts 下标写的，这里按 id 重新映射到 pair 的下标
+    # （D-236：id 对已在替换语文点之前翻好，见 _pre_ids）
     ix = {p["id"]: i for i, p in enumerate(pts)}
-    cid = [p.get("i") for p in d["pts"]]
     edges, miss = [], 0
-    for e in d["pre"]:
-        ia, ib = ix.get(cid[e[0]]), ix.get(cid[e[1]])
+    for ida, idb, hh in _pre_ids:
+        ia, ib = ix.get(ida), ix.get(idb)
         if ia is None or ib is None:
             miss += 1
             continue
-        edges.append([ia, ib, e[2]])
+        edges.append([ia, ib, hh])
 
     # ---- 旋臂：12 条过程能力 × 册（原"星桥"）。数据只到"册"，所以画"穿过哪几环、多粗"，
     #      并且**只落在小学数学扇区里**——这 12 条能力是从小学 12 册数学 PDF 逐页数句式得到的，
@@ -458,7 +551,7 @@ def main():
     # D-190：数学分小学/初中报数，借湘教的单列——这样"人教版自己编了多少"和"中国侧有没有这块"
     # 是两个数，不混成一个
     _cnconc = json.load(io.open(CONC, encoding="utf-8"))["concepts"] if os.path.exists(CONC) else []
-    cn_sub = "幼儿园 %d 条《指南》%d 环（小/中/大） · 小学数学 %d + 初中数学 %d（借湘教 %d）· 语文 %d · 英语 %d · %d 册" % (
+    cn_sub = "幼儿园 %d 条《指南》%d 环（小/中/大） · 小学数学 %d + 初中数学 %d（借湘教 %d）· 语文 %d（9 域）· 英语 %d · %d 册" % (
         len(_cnconc), dcn.get("preBooks", 0),
         st["mathPri"], st["mathJhs"], st["borrowed"], st["chn"], st["en"],
         len(dcn["books"]) - dcn.get("preBooks", 0))
