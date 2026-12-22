@@ -314,7 +314,7 @@ def main() -> None:
         <span><b>{jhs['goals']}</b>条目标</span>
         <span><b>18</b>册同一根线</span>
       </div>
-      <div class="flag">八下「数据的分析」、九下「概率」借湘教版补位；点进去只看初中六册，册卡就在那一页</div>
+      <div class="flag">八上「十字相乘与分组分解」、八下「数据的分析」、九下「侧面展开图」「概率」借湘教版补位；点进去只看初中六册，册卡就在那一页</div>
     </a>
     <a class="book" href="en/index.html">
       <h2>小学英语 <em>8 册</em></h2>

@@ -1,23 +1,23 @@
 {
  "version": 1,
- "generated_at": "2026-12-21T22:11:11",
+ "generated_at": "2026-12-22T10:43:42",
  "subjects": {
-  "math": 422,
+  "math": 425,
   "en": 154,
   "chn": 128
  },
  "note": "教材能力型目标原文（micro-topic 层）。name 取首子句或整句，text 为原文，clauses 为切分子句。repeat_of 标同一句原文在多册重复出现，不删。assessment_prompt 人工撰写，未写为 null。",
  "stats": {
-  "count": 704,
+  "count": 707,
   "by_subject": {
-   "math": 422,
+   "math": 425,
    "en": 154,
    "chn": 128
   },
   "by_type": {
    "math:activity": 20,
    "math:concept": 137,
-   "math:skill": 253,
+   "math:skill": 256,
    "math:review": 12,
    "en:function": 154,
    "chn:reading": 62,
@@ -33,8 +33,8 @@
     "5": 44,
     "6": 34,
     "7": 70,
-    "8": 78,
-    "9": 49
+    "8": 80,
+    "9": 50
    },
    "en": {
     "3": 50,
@@ -50,7 +50,7 @@
    }
   },
   "with_page": {
-   "math": 419,
+   "math": 422,
    "en": 154,
    "chn": 128
   },
@@ -7893,6 +7893,53 @@
    "assessment_prompt": null
   },
   {
+   "id": "c:mg-math-g8a-hn-u1-g1",
+   "subject": "math",
+   "name": "会用十字相乘法把二次三项式分解因式",
+   "text": "会用十字相乘法把二次三项式分解因式，包括二次项系数不为 1 的 ax²+bx+c。",
+   "clauses": [
+    "会用十字相乘法把二次三项式分解因式",
+    "包括二次项系数不为 1 的 ax²+bx+c"
+   ],
+   "type": "skill",
+   "book_id": "math-g8a-hn",
+   "grade": 8,
+   "semester": "a",
+   "unit_id": "math-g8a-hn-u1",
+   "unit_index": 1,
+   "unit_name": "因式分解",
+   "age_start": 13,
+   "age_end": 14,
+   "printed_page": 14,
+   "source": "多知道一点（p14）：十字交叉线画法（图1、图2）与通式 ax²+bx+c=(dx+m)(ex+n)；例1 x²-5x+6=(x-2)(x-3)、例2 10x²+23x+12=(2x+3)(5x+4)（p15）。人教只有 p+q 型（二次项系数为 1）的「阅读与思考」（八上 p133）",
+   "origin_id": "mg:math-g8a-hn:u1:g1",
+   "repeat_of": null,
+   "assessment_prompt": null
+  },
+  {
+   "id": "c:mg-math-g8a-hn-u1-g2",
+   "subject": "math",
+   "name": "会用分组分解法把四项及以上的多项式分解因式：分组后提公因式或用公式",
+   "text": "会用分组分解法把四项及以上的多项式分解因式：分组后提公因式或用公式。",
+   "clauses": [
+    "会用分组分解法把四项及以上的多项式分解因式：分组后提公因式或用公式"
+   ],
+   "type": "skill",
+   "book_id": "math-g8a-hn",
+   "grade": 8,
+   "semester": "a",
+   "unit_id": "math-g8a-hn-u1",
+   "unit_index": 1,
+   "unit_name": "因式分解",
+   "age_start": 13,
+   "age_end": 14,
+   "printed_page": 15,
+   "source": "多知道一点 例3（p15）：x³-x²-x+1 分组成 (x³-x²)-(x-1)，一路分解到 (x+1)(x-1)²；原文定义「利用分组来分解因式的方法叫作分组分解法」。人教全文无「分组分解」",
+   "origin_id": "mg:math-g8a-hn:u1:g2",
+   "repeat_of": null,
+   "assessment_prompt": null
+  },
+  {
    "id": "c:mg-math-g8b-u1-g1",
    "subject": "math",
    "name": "能说出二次根式的意义",
@@ -10011,6 +10058,31 @@
    "printed_page": 134,
    "source": "4.3 用频率估计概率（p134–p140）：掷硬币试验（p135）、例（p136）瓷砖合格品",
    "origin_id": "mg:math-g9b-hn:u1:g6",
+   "repeat_of": null,
+   "assessment_prompt": null
+  },
+  {
+   "id": "c:mg-math-g9b-hn-u2-g1",
+   "subject": "math",
+   "name": "会画直棱柱的侧面展开图",
+   "text": "会画直棱柱的侧面展开图，并知道展开后是矩形（长＝底面周长、宽＝侧棱长），据此求侧面积。",
+   "clauses": [
+    "会画直棱柱的侧面展开图",
+    "并知道展开后是矩形（长＝底面周长、宽＝侧棱长）",
+    "据此求侧面积"
+   ],
+   "type": "skill",
+   "book_id": "math-g9b-hn",
+   "grade": 9,
+   "semester": "b",
+   "unit_id": "math-g9b-hn-u2",
+   "unit_index": 2,
+   "unit_name": "投影与视图",
+   "age_start": 14,
+   "age_end": 15,
+   "printed_page": 101,
+   "source": "3.2 直棱柱、圆锥的侧面展开图（p101–104）：直棱柱的特征（两底面平行、侧面均为矩形、侧棱垂直底面）、侧面展开图是矩形（图3-11）、例1 正六棱柱食品盒侧面积 12×6=72（p101）。人教全文无「直棱柱」",
+   "origin_id": "mg:math-g9b-hn:u2:g1",
    "repeat_of": null,
    "assessment_prompt": null
   },

@@ -47,7 +47,7 @@ KIND = {
 }
 
 # 借来的证据：湘教版补充册（只抽人教没有的节）。书 id 里带 -hn 后缀。
-BORROWED_BOOKS = {"math-g8b-hn", "math-g9b-hn"}
+BORROWED_BOOKS = {"math-g8a-hn", "math-g8b-hn", "math-g9b-hn"}
 
 
 def nebula_of(c):

@@ -42,7 +42,7 @@ BOOK_NAME = {
 # 借册单页：只有借来的那一章，不占小学 12 册 / 初中 6 册的册号。
 # 八下的「数据的分析」已经并进 g8b 那一页（免得同一章出现两次），所以这里只留九下的「概率」。
 HN_BOOKS = ["math-g9b-hn"]
-HN_NAME = {"math-g9b-hn": "九年级下册 · 概率（湘教版）"}
+HN_NAME = {"math-g9b-hn": "九年级下册 · 侧面展开图 / 概率（湘教版）"}
 for _b, _n in HN_NAME.items():
     BOOK_NAME.setdefault(_b, _n)
 del _b, _n
@@ -289,10 +289,13 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
             tool_line = (f'\n      <div class="n tool">{" · ".join(tools)}</div>' if tools else '')
             # 初中六册没有口算题（教材正文不出算式），写「0 道口算」只是噪音
             drill_note = f' · {stats["drills"]} 道口算' if stats.get("drills") else ''
-            # 借湘教的那一章：八下的「数据的分析」已经并进 g8b，九下的「概率」单列一页
+            # 借湘教的那几章：八下「数据的分析」已并进 g8b；八上只有 1.3 后两页旁栏，只入知识层不单列页；
+            # 九下的「侧面展开图」「概率」两块单独一页
             hn = ""
+            if book == "math-g8a":
+                hn = '\n      <div class="n hn">另：湘教版 1.3 后的「十字相乘法与分组分解法」已并入知识层（两页旁栏，不单列页）</div>'
             if book == "math-g9b":
-                hn = '\n      <div class="n hn">另：「概率」在湘教版里独立成章，单列一页（见本页末尾）</div>'
+                hn = '\n      <div class="n hn">另：3.2「直棱柱、圆锥的侧面展开图」与「概率」借湘教版，单列一页（见本页末尾）</div>'
             cards.append(f'''    <a class="card" data-seg="{seg_of(book)}" href="{book}/index.html">
       <div class="g">{name}</div>
       <div class="n">{stats["units"]} 单元 · {stats["sections"]} 课时</div>
@@ -379,8 +382,8 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
   <div class="sep" data-seg="jhs">初中 · 七至九年级（6 册）</div>
 {chr(10).join(jhs)}
   </div>
-  <p class="booknote" data-seg="jhs">九下的「概率」在湘教版里独立成章、单列一页：<a href="math-g9b-hn/index.html">打开「概率」这一章 →</a>
-     （这一页不进 18 册的册号与统计，只补人教九下缺的那一块。）</p>
+  <p class="booknote" data-seg="jhs">九下的 3.2「直棱柱、圆锥的侧面展开图」与「概率」在湘教版里独立成节/成章，单列一页：<a href="math-g9b-hn/index.html">打开「侧面展开图 / 概率」→</a>
+     （这一页不进 18 册的册号与统计，只补人教缺的那两块。）</p>
   <div class="tools" id="tools" data-seg="prim">
     <h2>能动手的地方 <b>{len(instruments)}</b> 处</h2>
     <p class="lede">不是看动画，是能拖着玩的：点开就落在那一册、那个单元的页签上，旁边写着教材页码，可以翻书对着看。</p>
@@ -389,7 +392,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
     </div>
   </div>
 </main>
-<footer>18 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标 18 册 {tot_goals} 条（小学 12 册 225 条 + 初中 6 册 {tot_goals - 225} 条），共 {tot_units} 个单元，都写了依据（哪个课时标题、哪道例题）。八下第 6 单元「数据的分析」按湘教版补，九下的「概率」在湘教版里独立成章、单列一页。口算题分两种：教材正文里印全的算式直接收（标页码，可翻书对上）；分数和百分数单元的算式是竖排分数线、抽不成文字，按本单元教过的题型用程序生成（标「生成」）。两种题的答案都由程序算，不是教材印刷的答案。</footer>
+<footer>18 册的单元、课时、例题、练习板块都来自教材抽取，页码是教材印刷页码，可逐条翻书核对。单元目标 18 册 {tot_goals} 条（小学 12 册 225 条 + 初中 6 册 {tot_goals - 225} 条），共 {tot_units} 个单元，都写了依据（哪个课时标题、哪道例题）。八下第 6 单元「数据的分析」按湘教版补；八上「十字相乘法与分组分解法」借湘教版 1.3 后两页旁栏，只入知识层；九下的「侧面展开图」「概率」借湘教版，独立成章、单列一页。口算题分两种：教材正文里印全的算式直接收（标页码，可翻书对上）；分数和百分数单元的算式是竖排分数线、抽不成文字，按本单元教过的题型用程序生成（标「生成」）。两种题的答案都由程序算，不是教材印刷的答案。</footer>
 {SEGJS}
 </body>
 </html>
