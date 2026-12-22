@@ -295,16 +295,25 @@ def build_cn():
     return d, cells, pts, edges, miss, arms, helix, secs, bands
 
 
-# ============ Marble 侧：科目半圆 → 归并的旋臂 → 域×年龄星团 ============
+# ============ Marble 侧：科目扇区 → 归并的旋臂 → 域×年龄星团 ============
 def build_mb():
     d = build_marble_galaxy.build_payload()
     C, P = d["cells"], d["pts"]
     GAP, AGAP, TW = 0.17, 0.085, 0.072
     nsub = len(d["subj"])
+    # D-227：四科以后扇区按条目数分，不按科目数均分。
+    # 科学 560 条、历史 122 条，均分会让历史那片空着、科学那片挤成一团——
+    # 扇区宽度本身就是「这一科有多少东西」的一个读数，不该抹平。
+    tot = sum(s["n"] for s in d["subj"]) or 1
+    sweep = math.pi * 2 - GAP * nsub
+    secs, cur0 = [], 0.0
+    for s in d["subj"]:
+        span = sweep * s["n"] / float(tot)
+        secs.append((cur0, span))
+        cur0 += span + GAP
     arms = []
     for si in range(nsub):
-        base, span = si * math.pi + GAP / 2 if nsub == 2 else si * (math.pi * 2 / nsub), \
-                     (math.pi - GAP) if nsub == 2 else (math.pi * 2 / nsub - GAP)
+        base, span = secs[si]
         mp = {}
         for c in C:
             if c["s"] != si:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>小学数学 × Marble：按领域对照</title>
+<title>Marble × 人教版：按领域对照（数学 · 科学 · 历史）</title>
 <style>
 /* 全站视觉底子 —— 三科共用一份，只在这里定义。
  *
@@ -95,10 +95,17 @@ button { font-family: inherit; }
 
   *{box-sizing:border-box}
   .wrap{max-width:1180px;margin:0 auto;padding:34px 20px 70px}
+  .topline{margin:0 0 14px;font-size:12.5px;letter-spacing:.06em;color:var(--muted)}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+  .tab{padding:8px 15px;border:1px solid var(--line);border-radius:999px;background:var(--card);
+       font:inherit;font-size:13px;color:#57534c;cursor:pointer}
+  .tab:hover{border-color:var(--brand-line);color:var(--brand)}
+  .tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .panel.hide{display:none}
   .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
   h1{margin:0 0 10px;font-size:30px;line-height:1.3;letter-spacing:-.01em}
-  .lede{margin:0 0 20px;max-width:64ch;font-size:15px;color:#57534c}
-  .scope{margin:0 0 22px;max-width:64ch;padding-left:13px;border-left:2px solid var(--brand);
+  .lede{margin:0 0 20px;max-width:66ch;font-size:15px;color:#57534c}
+  .scope{margin:0 0 22px;max-width:66ch;padding-left:13px;border-left:2px solid var(--brand);
          font-size:13.5px;line-height:1.8;color:#6d675b}
   .scope b{color:#3f3b35;font-weight:600}
   .stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;padding:0;list-style:none}
@@ -114,7 +121,7 @@ button { font-family: inherit; }
   .notes{margin:0 0 30px;padding:16px 18px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);
          background:var(--card)}
   .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted)}
-  .note{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:8px 0;font-size:13px;
+  .note{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:8px 0;font-size:13px;
         line-height:1.7;border-top:1px solid rgba(0,0,0,.055)}
   .note:first-of-type{border-top:none}
   .note b{font-weight:600;color:var(--brand)}
@@ -127,28 +134,16 @@ button { font-family: inherit; }
 </head>
 <body class="subj-math">
 <div class="wrap">
-  <p class="kicker">对照 · 人教版小学数学 × Marble taxonomy（同一把六年尺）</p>
-  <h1>同样六年，Marble 切成 451 条，我们切成 237 条</h1>
-  <p class="lede">两个体系不是同一种东西：Marble 按「可教的一个想法」切，一条能单独教、单独测；
-  我们按教材的单元目标切，一条是一册书一个单元里的一句话。所以条数差 1.90 倍是粒度差，不是谁更全。
-  真正要比的是：<b>扣掉这个粒度差之后，哪一块谁切得更细</b>。我们的 237 条里，
-  有 <b>46 条是从教材的活动单元里补回来的</b>——那几块教材编成了活动页，当初整块记成一条 activity，
-  里面的知识点一条都没进图。</p>
-  <p class="scope">口径四条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble domain，
-  挂法按 Marble 的切法（小数并进 Fractions、运算律进 Mathematical Thinking），不按教材的切法；
-  <b>②</b> Marble 侧只取年龄整段落在 5–13 岁的 451 条（本项目 1–6 年级 = 6–12 岁，前后各放宽 1 岁）；
-  <b>③</b> 本项目算 <b>237 条 = 进图 191 + 补录 46</b>，activity / review 本身仍不入——
-  这一层只取小学 12 册，初中六册 197 条不在同一把尺上（见第二层）；
-  <b>④</b> 补录的粒度与 <code>concepts.json</code> 一致——一个板块一条，不按 Marble 的 micro-topic 拆细。</p>
-  <ul class="stats">
-    <li>Marble 数学全量 <b>514</b> 条</li>
-    <li>小学段可比 <b>451</b> 条</li>
-    <li>本项目 <b>237</b> 条<span style="color:#8a8275">（进图 191 + 补录 46）</span></li>
-    <li>粒度换算率 <b>1.90</b></li>
-  </ul>
+  <p class="topline">对照 · Marble os-taxonomy v1 × 本项目（人教版）——按 Marble 的 domain 维度，四块各用各的尺子</p>
+  <nav class="tabs"><button class="tab on" data-p="math-pri">数学 · 小学</button><button class="tab" data-p="math-jun">数学 · 初中</button><button class="tab" data-p="sci">科学</button><button class="tab" data-p="hist">历史</button></nav>
 
-  <div class="chart">
-    <svg viewBox="0 0 1120 764" role="img" aria-label="12 个 domain 的双条对照">
+  <section class="panel" id="p-math-pri">
+  <p class="kicker">对照 ① · 人教版小学数学 × Marble taxonomy（同一把六年尺）</p>
+  <h1>同样六年，Marble 切成 451 条，我们切成 237 条</h1>
+  <p class="lede">两个体系不是同一种东西：Marble 按「可教的一个想法」切，一条能单独教、单独测；我们按教材的单元目标切，一条是一册书一个单元里的一句话。所以条数差 1.90 倍是粒度差，不是谁更全。真正要比的是：<b>扣掉这个粒度差之后，哪一块谁切得更细</b>。我们的 237 条里，有 <b>46 条是从教材的活动单元里补回来的</b>——那几块教材编成了活动页，当初整块记成一条 activity，里面的知识点一条都没进图。</p>
+  <p class="scope">口径四条，改任何一条结论都会翻：<b>①</b> 每个教材主题只挂一个 Marble domain，挂法按 Marble 的切法（小数并进 Fractions、运算律进 Mathematical Thinking），不按教材的切法；<b>②</b> Marble 侧只取年龄整段落在 5–13 岁的 451 条（本项目 1–6 年级 = 6–12 岁，前后各放宽 1 岁）；<b>③</b> 本项目算 <b>237 条 = 进图 191 + 补录 46</b>，activity / review 本身仍不入；<b>④</b> 补录的粒度与 <code>concepts.json</code> 一致——一个板块一条，不按 Marble 的 micro-topic 拆细。</p>
+  <ul class="stats"><li>Marble 数学全量 <b>514 条</b></li><li>小学段可比 <b>451 条</b></li><li>本项目 <b>237 条</b></li><li>粒度换算率 <b>1.90</b></li></ul>
+  <div class="chart"><svg viewBox="0 0 1120 764" role="img" aria-label="math-pri 的 domain 双条对照">
 <defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#fff8ee" stroke-width="2.4" opacity=".75"/></pattern></defs>
 <text x="0" y="36" font-size="13.5" font-weight="600" fill="#2e2a26">Measurement</text>
 <text x="0" y="54" font-size="12.5" fill="#4a453d">测量（补录 30）</text>
@@ -273,55 +268,417 @@ button { font-family: inherit; }
 <line x1="258" y1="712" x2="710" y2="712" stroke="#d9cdb8"/>
 <line x1="258.0" y1="712" x2="258.0" y2="717" stroke="#d9cdb8"/>
 <text x="258.0" y="731" text-anchor="middle" font-size="11" fill="#b3a893">0</text>
-<line x1="332.1" y1="712" x2="332.1" y2="717" stroke="#d9cdb8"/>
-<text x="332.1" y="731" text-anchor="middle" font-size="11" fill="#b3a893">10</text>
 <line x1="406.2" y1="712" x2="406.2" y2="717" stroke="#d9cdb8"/>
 <text x="406.2" y="731" text-anchor="middle" font-size="11" fill="#b3a893">20</text>
-<line x1="480.3" y1="712" x2="480.3" y2="717" stroke="#d9cdb8"/>
-<text x="480.3" y="731" text-anchor="middle" font-size="11" fill="#b3a893">30</text>
 <line x1="554.4" y1="712" x2="554.4" y2="717" stroke="#d9cdb8"/>
 <text x="554.4" y="731" text-anchor="middle" font-size="11" fill="#b3a893">40</text>
-<line x1="628.5" y1="712" x2="628.5" y2="717" stroke="#d9cdb8"/>
-<text x="628.5" y="731" text-anchor="middle" font-size="11" fill="#b3a893">50</text>
 <line x1="702.6" y1="712" x2="702.6" y2="717" stroke="#d9cdb8"/>
 <text x="702.6" y="731" text-anchor="middle" font-size="11" fill="#b3a893">60</text>
-    </svg>
-  </div>
-  <div class="legend">
-    <span><i style="background:#b9cde5"></i>Marble（小学段）</span>
-    <span><i style="background:#1e63b0"></i>本项目</span>
-    <span><i class="hatch"></i>斜纹那段 = 活动页补录</span>
-    <span>徽章「缺 +n」= 按我们的粒度，这块还少 n 条；「更细 n」= 这块我们比它多切了 n 条</span>
-  </div>
-
+  </svg></div>
+  <div class="legend"><span><i style="background:#b9cde5"></i>Marble（小学段）</span><span><i style="background:#1e63b0"></i>本项目</span><span><i class="hatch"></i>斜纹 = 活动页补录</span></div>
   <div class="notes">
-    <p class="noteshead">图上看不出来的四件事</p>
-    <div class="note"><b>测量那一行</b><span>补录前这一行只有 22 条，对它 61 条，判「它细得多」。
-      差的那些不是教材没教——时间（认钟表、年月日、24 时计时法）、
-      人民币（元角分、换钱找零）、质量（克千克吨、读秤）、长度测量（身体尺）在教材里编成了活动单元，
-      抽取时整块记成一条 activity，里面一条知识点都没进图。按原页补回 30 条以后，
-      我方 52 条比它 61 条，翻成「我细得多」。<b>第一层到这里定稿。</b></span></div>
-    <div class="note"><b>分数这一行</b><span>结论完全取决于小数放哪：本图按 Marble 的切法把小数并进 Fractions，
-      于是 38 比 59、判「我略细」；若按教材口径让小数独立成一线
-      （小数那 15 条从这一行划走），立刻变成 23 比 59、判「它细得多」。
-      同一个领域，两个相反结论。</span></div>
-    <div class="note"><b>补录的粒度</b><span>46 条是按「一个板块一条」补的，和 <code>concepts.json</code> 一样粗。
-      若按 Marble 的 micro-topic 拆，光时间一块就能拆出二三十条，测量会一路「更细」到失真；
-      反过来若只补到单元级（4 条），测量仍会显示「缺」。粒度选在课时目标这一层，是为了让两边还能比。</span></div>
-    <div class="note"><b>结构差异</b><span>Marble 的 514 条之间有 1,213 条前置边（hard/soft + 一句理由），
-      同一个概念可以跨年龄反复出现；我们一条概念绑一册教材的一条目标，没有前置边，
-      先后关系只能从册次读。所以这张图只能比「切得细不细」，比不了「先学什么后学什么」——那是第二层。</span></div>
+    <p class="noteshead">图上看不出来的几件事</p>
+    <div class="note"><b>测量那一行</b><span>补录前这一行只有 22 条，对它 61 条，判「它细得多」。差的那些不是教材没教——时间（认钟表、年月日、24 时计时法）、人民币（元角分、换钱找零）、质量（克千克吨、读秤）、长度测量（身体尺）在教材里编成了活动单元，抽取时整块记成一条 activity。按原页补回 30 条以后，我方 52 条比它 61 条，翻成「我细得多」。</span></div>
+    <div class="note"><b>分数这一行</b><span>结论完全取决于小数放哪：本图按 Marble 的切法把小数并进 Fractions，于是 38 比 59、判「我略细」；若按教材口径让小数独立成一线（小数那 15 条划走），立刻变成 23 比 59、判「它细得多」。同一个领域，两个相反结论。</span></div>
+    <div class="note"><b>补录的粒度</b><span>46 条是按「一个板块一条」补的，和 <code>concepts.json</code> 一样粗。若按 Marble 的 micro-topic 拆，光时间一块就能拆出二三十条，测量会一路「更细」到失真。</span></div>
+    <div class="note"><b>结构差异</b><span>Marble 的数学 514 条之间有 1,213 条前置边（hard/soft + 一句理由），同一个概念可以跨年龄反复出现；我们一条概念绑一册教材的一条目标，没有前置边，先后关系只能从册次读。所以这张图只能比「切得细不细」，比不了「先学什么后学什么」。</span></div>
   </div>
-
+  </section>
+  <section class="panel hide" id="p-math-jun">
+  <p class="kicker">对照 ② · 人教版初中数学 × Marble taxonomy（另一把三年尺）</p>
+  <h1>初中三年，Marble 只剩 96 条，我们切到 200 条</h1>
+  <p class="lede">初中这块是上一块的对折：Marble 的数学重心压在 5–13 岁，整段落在 11–16 岁的只有 <b>96 条</b>；我们七至九年级 6 册 33 个单元切出 <b>200 条</b>（其中湘教补充册 3 册 15 条），按它的粒度折算率只有 <b>0.48</b>。也就是说：<b>初中数学是我们比它细</b>，而且是它一条 ≈ 我们 2.1 条那种细。</p>
+  <p class="scope">口径三条：<b>①</b> Marble 侧取 ageRange 整段落在 11–16 岁的 96 条，对应七至九年级 12–15 岁，前后各放宽 1 岁；<b>②</b> 我方取 <code>concepts.json</code> 里 grade ≥ 7 的 concept + skill <b>200 条</b>（人教 6 册 33 单元 + 湘教补充 3 册 15 条，补录 0 条），「综合实践」单元不挂主题、不入；<b>③</b> 主题→domain 沿用同一张 <code>marble_map.json</code>，判定阈值与上一块完全相同。</p>
+  <ul class="stats"><li>Marble 数学全量 <b>514 条</b></li><li>初中段可比 <b>96 条</b></li><li>本项目 <b>200 条</b></li><li>粒度换算率 <b>0.48</b></li></ul>
+  <div class="chart"><svg viewBox="0 0 1120 706" role="img" aria-label="math-jun 的 domain 双条对照">
+<defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#fff8ee" stroke-width="2.4" opacity=".75"/></pattern></defs>
+<text x="0" y="36" font-size="13.5" font-weight="600" fill="#2e2a26">Geometry</text>
+<text x="0" y="54" font-size="12.5" fill="#4a453d">几何</text>
+<rect x="258" y="30" width="131.6" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="45" width="452.0" height="11" rx="3" fill="#1e63b0"/>
+<text x="396" y="39" font-size="11.5" fill="#9a9284">23</text>
+<text x="716" y="54" font-size="11.5" fill="#6f89ab">79</text>
+<rect x="760" y="28" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="43" text-anchor="middle" font-size="11.5" fill="#154a86">更细 15</text>
+<text x="0" y="94" font-size="13.5" font-weight="600" fill="#2e2a26">Algebra</text>
+<text x="0" y="112" font-size="12.5" fill="#4a453d">代数</text>
+<rect x="258" y="88" width="103.0" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="103" width="446.3" height="11" rx="3" fill="#1e63b0"/>
+<text x="367" y="97" font-size="11.5" fill="#9a9284">18</text>
+<text x="710" y="112" font-size="11.5" fill="#6f89ab">78</text>
+<rect x="760" y="86" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="101" text-anchor="middle" font-size="11.5" fill="#154a86">更细 19</text>
+<line x1="0" y1="74" x2="1120" y2="74" stroke="#ecdfca"/>
+<text x="0" y="152" font-size="13.5" font-weight="600" fill="#2e2a26">Data &amp; Statistics</text>
+<text x="0" y="170" font-size="12.5" fill="#4a453d">数据与统计</text>
+<rect x="258" y="146" width="103.0" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="161" width="97.3" height="11" rx="3" fill="#1e63b0"/>
+<text x="367" y="155" font-size="11.5" fill="#9a9284">18</text>
+<text x="361" y="170" font-size="11.5" fill="#6f89ab">17</text>
+<rect x="760" y="144" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="159" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +10</text>
+<line x1="0" y1="132" x2="1120" y2="132" stroke="#ecdfca"/>
+<text x="0" y="210" font-size="13.5" font-weight="600" fill="#2e2a26">Ratio &amp; Proportion</text>
+<text x="0" y="228" font-size="12.5" fill="#4a453d">比与比例</text>
+<rect x="258" y="204" width="62.9" height="11" rx="3" fill="#b9cde5"/>
+<text x="327" y="213" font-size="11.5" fill="#9a9284">11</text>
+<rect x="760" y="202" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="217" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="190" x2="1120" y2="190" stroke="#ecdfca"/>
+<text x="0" y="265" font-size="12.5" font-weight="600" fill="#2e2a26">Number Representation</text>
+<text x="0" y="280" font-size="12.5" font-weight="600" fill="#2e2a26">&amp; Place Value</text>
+<text x="0" y="297" font-size="12.5" fill="#4a453d">数的表示与位值</text>
+<rect x="258" y="262" width="40.1" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="277" width="62.9" height="11" rx="3" fill="#1e63b0"/>
+<text x="304" y="271" font-size="11.5" fill="#9a9284">7</text>
+<text x="327" y="286" font-size="11.5" fill="#6f89ab">11</text>
+<rect x="760" y="260" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="275" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +2</text>
+<line x1="0" y1="248" x2="1120" y2="248" stroke="#ecdfca"/>
+<text x="0" y="326" font-size="13.5" font-weight="600" fill="#2e2a26">Multiplication &amp; Division</text>
+<text x="0" y="344" font-size="12.5" fill="#4a453d">乘除</text>
+<rect x="258" y="320" width="34.3" height="11" rx="3" fill="#b9cde5"/>
+<text x="298" y="329" font-size="11.5" fill="#9a9284">6</text>
+<rect x="760" y="318" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="333" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="306" x2="1120" y2="306" stroke="#ecdfca"/>
+<text x="0" y="384" font-size="13.5" font-weight="600" fill="#2e2a26">Fractions</text>
+<text x="0" y="402" font-size="12.5" fill="#4a453d">分数</text>
+<rect x="258" y="378" width="22.9" height="11" rx="3" fill="#b9cde5"/>
+<text x="287" y="387" font-size="11.5" fill="#9a9284">4</text>
+<rect x="760" y="376" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="391" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="364" x2="1120" y2="364" stroke="#ecdfca"/>
+<text x="0" y="442" font-size="13.5" font-weight="600" fill="#2e2a26">Measurement</text>
+<text x="0" y="460" font-size="12.5" fill="#4a453d">测量</text>
+<rect x="258" y="436" width="22.9" height="11" rx="3" fill="#b9cde5"/>
+<text x="287" y="445" font-size="11.5" fill="#9a9284">4</text>
+<rect x="760" y="434" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="449" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="422" x2="1120" y2="422" stroke="#ecdfca"/>
+<text x="0" y="500" font-size="13.5" font-weight="600" fill="#2e2a26">Probability</text>
+<text x="0" y="518" font-size="12.5" fill="#4a453d">概率</text>
+<rect x="258" y="494" width="22.9" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="509" width="34.3" height="11" rx="3" fill="#1e63b0"/>
+<text x="287" y="503" font-size="11.5" fill="#9a9284">4</text>
+<text x="298" y="518" font-size="11.5" fill="#6f89ab">6</text>
+<rect x="760" y="492" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="507" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +1</text>
+<line x1="0" y1="480" x2="1120" y2="480" stroke="#ecdfca"/>
+<text x="0" y="558" font-size="13.5" font-weight="600" fill="#2e2a26">Addition &amp; Subtraction</text>
+<text x="0" y="576" font-size="12.5" fill="#4a453d">加减</text>
+<rect x="258" y="552" width="5.7" height="11" rx="3" fill="#b9cde5"/>
+<text x="270" y="561" font-size="11.5" fill="#9a9284">1</text>
+<rect x="760" y="550" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="565" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="538" x2="1120" y2="538" stroke="#ecdfca"/>
+<text x="0" y="616" font-size="13.5" font-weight="600" fill="#2e2a26">Mathematical Thinking</text>
+<text x="0" y="634" font-size="12.5" fill="#4a453d">数学思维</text>
+<rect x="258" y="610" width="2.0" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="625" width="51.5" height="11" rx="3" fill="#1e63b0"/>
+<text x="264" y="619" font-size="11.5" fill="#9a9284">0</text>
+<text x="315" y="634" font-size="11.5" fill="#6f89ab">9</text>
+<rect x="760" y="608" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="623" text-anchor="middle" font-size="11.5" fill="#154a86">只有我有</text>
+<line x1="0" y1="596" x2="1120" y2="596" stroke="#ecdfca"/>
+<line x1="258" y1="654" x2="710" y2="654" stroke="#d9cdb8"/>
+<line x1="258.0" y1="654" x2="258.0" y2="659" stroke="#d9cdb8"/>
+<text x="258.0" y="673" text-anchor="middle" font-size="11" fill="#b3a893">0</text>
+<line x1="372.4" y1="654" x2="372.4" y2="659" stroke="#d9cdb8"/>
+<text x="372.4" y="673" text-anchor="middle" font-size="11" fill="#b3a893">20</text>
+<line x1="486.9" y1="654" x2="486.9" y2="659" stroke="#d9cdb8"/>
+<text x="486.9" y="673" text-anchor="middle" font-size="11" fill="#b3a893">40</text>
+<line x1="601.3" y1="654" x2="601.3" y2="659" stroke="#d9cdb8"/>
+<text x="601.3" y="673" text-anchor="middle" font-size="11" fill="#b3a893">60</text>
+  </svg></div>
+  <div class="legend"><span><i style="background:#b9cde5"></i>Marble（11–16 岁）</span><span><i style="background:#1e63b0"></i>本项目（7–9 年级）</span></div>
+  <div class="notes">
+    <p class="noteshead">图上看不出来的几件事</p>
+    <div class="note"><b>几何、代数两块</b><span>它是 23 / 79、我们 18 / 78，两块都判「我细得多」。不是它不讲几何代数——它把大量几何代数放在 5–13 岁段（小学那块里 Geometry 57、Algebra 19），初中段只留了收尾的几条。</span></div>
+    <div class="note"><b>四行「只有它有」</b><span>Ratio & Proportion、Multiplication & Division、Fractions、Measurement、Addition & Subtraction 这一组在初中段它是 26 条、我们 0 条，看着像我们缺；其实是年龄带口径：这几块它全放在小学段（5–13 岁），初中段只剩零星几条。同一批内容，换一条年龄带就换了结论——这也是为什么两块必须分开摆，不能合成一行。</span></div>
+    <div class="note"><b>数学思维 9 条只有我有</b><span>教材初中把「运算律、推理、数学建模」编成了独立的一列（教材的「数学活动」「探究」），Marble 在 11–16 岁段没有对应域。这条反过来证：判定阈值对两边是对称的，不是只挑它的长处。</span></div>
+    <div class="note"><b>年龄不是年级</b><span>Marble 的 ageRange 是近似区间，不是中国册次。这里用 11–16 岁对 7–9 年级（12–15 岁），前后各放宽 1 岁，和小学那块同一个做法；若要严格同岁，这一块只剩 10 条可比。</span></div>
+  </div>
+  </section>
+  <section class="panel hide" id="p-sci">
+  <p class="kicker">对照 ③ · 人教物理 + 化学 × Marble Science（按 domain）</p>
+  <h1>科学：它 20 个域 560 条，我们 5 个域 199 条目标</h1>
+  <p class="lede">科学这一块两边都不是同一个东西：Marble 的 Science 是 <b>20 个域 560 条</b>，横跨生命、物质、地球、太空、恐龙、极地、雨林；我们的科学是<b>人教物理 3 册 + 化学 2 册</b>，33 个单元 <b>199 条单元目标</b>，只落在 5 个域里。所以真正值得看的是：<b>哪几个域我们切得更细，剩下哪些域我们一条都没有</b>。</p>
+  <p class="scope">口径三条：<b>①</b> 我方 = 物理 22 单元 119 条目标 + 化学 11 单元 80 条目标，一条 = 教材一节课的目标句；<b>②</b> 每个单元只挂一个 Marble domain，挂法按 Marble 的切法（电学并进 Energy、磁与力并进 Forces &amp; Motion），映射表 <code>data/derived/marble_sci_map.json</code>；<b>③</b> Marble 侧取 Science 全部 560 条，不切年龄——因为两块年龄带本来就不重叠。</p>
+  <ul class="stats"><li>Marble Science <b>560 条 / 20 域</b></li><li>人教物理 + 化学 <b>199 条 / 33 单元</b></li><li>覆盖到的域 <b>5 个</b></li><li>粒度换算率 <b>2.81</b></li></ul>
+  <div class="chart"><svg viewBox="0 0 1120 1228" role="img" aria-label="sci 的 domain 双条对照">
+<defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#fff8ee" stroke-width="2.4" opacity=".75"/></pattern></defs>
+<text x="0" y="36" font-size="13.5" font-weight="600" fill="#2e2a26">Organisms &amp; Life Processes</text>
+<text x="0" y="54" font-size="12.5" fill="#4a453d">生物与生命过程</text>
+<rect x="258" y="30" width="325.2" height="11" rx="3" fill="#b9cde5"/>
+<text x="589" y="39" font-size="11.5" fill="#9a9284">59</text>
+<rect x="760" y="28" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="43" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<text x="0" y="94" font-size="13.5" font-weight="600" fill="#2e2a26">Matter &amp; Materials</text>
+<text x="0" y="112" font-size="12.5" fill="#4a453d">物质与材料</text>
+<rect x="258" y="88" width="220.5" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="103" width="452.0" height="11" rx="3" fill="#1e63b0"/>
+<text x="484" y="97" font-size="11.5" fill="#9a9284">40</text>
+<text x="716" y="112" font-size="11.5" fill="#6f89ab">82</text>
+<rect x="760" y="86" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="101" text-anchor="middle" font-size="11.5" fill="#154a86">更细 191</text>
+<line x1="0" y1="74" x2="1120" y2="74" stroke="#ecdfca"/>
+<text x="0" y="152" font-size="13.5" font-weight="600" fill="#2e2a26">Scientific Inquiry</text>
+<text x="0" y="170" font-size="12.5" fill="#4a453d">科学探究</text>
+<rect x="258" y="146" width="209.5" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="161" width="27.6" height="11" rx="3" fill="#1e63b0"/>
+<text x="473" y="155" font-size="11.5" fill="#9a9284">38</text>
+<text x="292" y="170" font-size="11.5" fill="#6f89ab">5</text>
+<rect x="760" y="144" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="159" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +24</text>
+<line x1="0" y1="132" x2="1120" y2="132" stroke="#ecdfca"/>
+<text x="0" y="210" font-size="13.5" font-weight="600" fill="#2e2a26">Ecosystems &amp; Habitats</text>
+<text x="0" y="228" font-size="12.5" fill="#4a453d">生态系统与栖息地</text>
+<rect x="258" y="204" width="192.9" height="11" rx="3" fill="#b9cde5"/>
+<text x="457" y="213" font-size="11.5" fill="#9a9284">35</text>
+<rect x="760" y="202" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="217" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="190" x2="1120" y2="190" stroke="#ecdfca"/>
+<text x="0" y="268" font-size="13.5" font-weight="600" fill="#2e2a26">Forces &amp; Motion</text>
+<text x="0" y="286" font-size="12.5" fill="#4a453d">力与运动</text>
+<rect x="258" y="262" width="176.4" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="277" width="192.9" height="11" rx="3" fill="#1e63b0"/>
+<text x="440" y="271" font-size="11.5" fill="#9a9284">32</text>
+<text x="457" y="286" font-size="11.5" fill="#6f89ab">35</text>
+<rect x="760" y="260" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="275" text-anchor="middle" font-size="11.5" fill="#154a86">更细 66</text>
+<line x1="0" y1="248" x2="1120" y2="248" stroke="#ecdfca"/>
+<text x="0" y="326" font-size="13.5" font-weight="600" fill="#2e2a26">Energy</text>
+<text x="0" y="344" font-size="12.5" fill="#4a453d">能量</text>
+<rect x="258" y="320" width="170.9" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="335" width="292.1" height="11" rx="3" fill="#1e63b0"/>
+<text x="435" y="329" font-size="11.5" fill="#9a9284">31</text>
+<text x="556" y="344" font-size="11.5" fill="#6f89ab">53</text>
+<rect x="760" y="318" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="333" text-anchor="middle" font-size="11.5" fill="#154a86">更细 118</text>
+<line x1="0" y1="306" x2="1120" y2="306" stroke="#ecdfca"/>
+<text x="0" y="384" font-size="13.5" font-weight="600" fill="#2e2a26">Volcanoes &amp; Earthquakes</text>
+<text x="0" y="402" font-size="12.5" fill="#4a453d">火山与地震</text>
+<rect x="258" y="378" width="159.9" height="11" rx="3" fill="#b9cde5"/>
+<text x="424" y="387" font-size="11.5" fill="#9a9284">29</text>
+<rect x="760" y="376" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="391" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="364" x2="1120" y2="364" stroke="#ecdfca"/>
+<text x="0" y="442" font-size="13.5" font-weight="600" fill="#2e2a26">Weather &amp; Climate</text>
+<text x="0" y="460" font-size="12.5" fill="#4a453d">天气与气候</text>
+<rect x="258" y="436" width="159.9" height="11" rx="3" fill="#b9cde5"/>
+<text x="424" y="445" font-size="11.5" fill="#9a9284">29</text>
+<rect x="760" y="434" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="449" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="422" x2="1120" y2="422" stroke="#ecdfca"/>
+<text x="0" y="500" font-size="13.5" font-weight="600" fill="#2e2a26">Dinosaurs &amp; Paleontology</text>
+<text x="0" y="518" font-size="12.5" fill="#4a453d">恐龙与古生物</text>
+<rect x="258" y="494" width="154.3" height="11" rx="3" fill="#b9cde5"/>
+<text x="418" y="503" font-size="11.5" fill="#9a9284">28</text>
+<rect x="760" y="492" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="507" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="480" x2="1120" y2="480" stroke="#ecdfca"/>
+<text x="0" y="558" font-size="13.5" font-weight="600" fill="#2e2a26">Animals of the World</text>
+<text x="0" y="576" font-size="12.5" fill="#4a453d">世界动物</text>
+<rect x="258" y="552" width="148.8" height="11" rx="3" fill="#b9cde5"/>
+<text x="413" y="561" font-size="11.5" fill="#9a9284">27</text>
+<rect x="760" y="550" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="565" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="538" x2="1120" y2="538" stroke="#ecdfca"/>
+<text x="0" y="616" font-size="13.5" font-weight="600" fill="#2e2a26">Ocean Life</text>
+<text x="0" y="634" font-size="12.5" fill="#4a453d">海洋生命</text>
+<rect x="258" y="610" width="148.8" height="11" rx="3" fill="#b9cde5"/>
+<text x="413" y="619" font-size="11.5" fill="#9a9284">27</text>
+<rect x="760" y="608" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="623" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="596" x2="1120" y2="596" stroke="#ecdfca"/>
+<text x="0" y="674" font-size="13.5" font-weight="600" fill="#2e2a26">Space Exploration</text>
+<text x="0" y="692" font-size="12.5" fill="#4a453d">太空探索</text>
+<rect x="258" y="668" width="143.3" height="11" rx="3" fill="#b9cde5"/>
+<text x="407" y="677" font-size="11.5" fill="#9a9284">26</text>
+<rect x="760" y="666" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="681" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="654" x2="1120" y2="654" stroke="#ecdfca"/>
+<text x="0" y="732" font-size="13.5" font-weight="600" fill="#2e2a26">Waves, Light &amp; Sound</text>
+<text x="0" y="750" font-size="12.5" fill="#4a453d">波·光·声</text>
+<rect x="258" y="726" width="137.8" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="741" width="132.3" height="11" rx="3" fill="#1e63b0"/>
+<text x="402" y="735" font-size="11.5" fill="#9a9284">25</text>
+<text x="396" y="750" font-size="11.5" fill="#6f89ab">24</text>
+<rect x="760" y="724" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="739" text-anchor="middle" font-size="11.5" fill="#154a86">更细 43</text>
+<line x1="0" y1="712" x2="1120" y2="712" stroke="#ecdfca"/>
+<text x="0" y="790" font-size="13.5" font-weight="600" fill="#2e2a26">Polar Regions</text>
+<text x="0" y="808" font-size="12.5" fill="#4a453d">极地</text>
+<rect x="258" y="784" width="132.3" height="11" rx="3" fill="#b9cde5"/>
+<text x="396" y="793" font-size="11.5" fill="#9a9284">24</text>
+<rect x="760" y="782" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="797" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="770" x2="1120" y2="770" stroke="#ecdfca"/>
+<text x="0" y="848" font-size="13.5" font-weight="600" fill="#2e2a26">Rainforests</text>
+<text x="0" y="866" font-size="12.5" fill="#4a453d">雨林</text>
+<rect x="258" y="842" width="132.3" height="11" rx="3" fill="#b9cde5"/>
+<text x="396" y="851" font-size="11.5" fill="#9a9284">24</text>
+<rect x="760" y="840" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="855" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="828" x2="1120" y2="828" stroke="#ecdfca"/>
+<text x="0" y="906" font-size="13.5" font-weight="600" fill="#2e2a26">The Human Body</text>
+<text x="0" y="924" font-size="12.5" fill="#4a453d">人体</text>
+<rect x="258" y="900" width="132.3" height="11" rx="3" fill="#b9cde5"/>
+<text x="396" y="909" font-size="11.5" fill="#9a9284">24</text>
+<rect x="760" y="898" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="913" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="886" x2="1120" y2="886" stroke="#ecdfca"/>
+<text x="0" y="964" font-size="13.5" font-weight="600" fill="#2e2a26">Insects &amp; Minibeasts</text>
+<text x="0" y="982" font-size="12.5" fill="#4a453d">昆虫与小型动物</text>
+<rect x="258" y="958" width="121.3" height="11" rx="3" fill="#b9cde5"/>
+<text x="385" y="967" font-size="11.5" fill="#9a9284">22</text>
+<rect x="760" y="956" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="971" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="944" x2="1120" y2="944" stroke="#ecdfca"/>
+<text x="0" y="1022" font-size="13.5" font-weight="600" fill="#2e2a26">Earth's Systems</text>
+<text x="0" y="1040" font-size="12.5" fill="#4a453d">地球系统</text>
+<rect x="258" y="1016" width="82.7" height="11" rx="3" fill="#b9cde5"/>
+<text x="347" y="1025" font-size="11.5" fill="#9a9284">15</text>
+<rect x="760" y="1014" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="1029" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="1002" x2="1120" y2="1002" stroke="#ecdfca"/>
+<text x="0" y="1077" font-size="12.5" font-weight="600" fill="#2e2a26">Space Systems</text>
+<text x="0" y="1092" font-size="12.5" font-weight="600" fill="#2e2a26">&amp; Earth's History</text>
+<text x="0" y="1109" font-size="12.5" fill="#4a453d">天体系统与地球历史</text>
+<rect x="258" y="1074" width="82.7" height="11" rx="3" fill="#b9cde5"/>
+<text x="347" y="1083" font-size="11.5" fill="#9a9284">15</text>
+<rect x="760" y="1072" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="1087" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="1060" x2="1120" y2="1060" stroke="#ecdfca"/>
+<text x="0" y="1138" font-size="13.5" font-weight="600" fill="#2e2a26">Design &amp; Technology</text>
+<text x="0" y="1156" font-size="12.5" fill="#4a453d">设计与技术</text>
+<rect x="258" y="1132" width="55.1" height="11" rx="3" fill="#b9cde5"/>
+<text x="319" y="1141" font-size="11.5" fill="#9a9284">10</text>
+<rect x="760" y="1130" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="1145" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="1118" x2="1120" y2="1118" stroke="#ecdfca"/>
+<line x1="258" y1="1176" x2="710" y2="1176" stroke="#d9cdb8"/>
+<line x1="258.0" y1="1176" x2="258.0" y2="1181" stroke="#d9cdb8"/>
+<text x="258.0" y="1195" text-anchor="middle" font-size="11" fill="#b3a893">0</text>
+<line x1="368.2" y1="1176" x2="368.2" y2="1181" stroke="#d9cdb8"/>
+<text x="368.2" y="1195" text-anchor="middle" font-size="11" fill="#b3a893">20</text>
+<line x1="478.5" y1="1176" x2="478.5" y2="1181" stroke="#d9cdb8"/>
+<text x="478.5" y="1195" text-anchor="middle" font-size="11" fill="#b3a893">40</text>
+<line x1="588.7" y1="1176" x2="588.7" y2="1181" stroke="#d9cdb8"/>
+<text x="588.7" y="1195" text-anchor="middle" font-size="11" fill="#b3a893">60</text>
+<line x1="699.0" y1="1176" x2="699.0" y2="1181" stroke="#d9cdb8"/>
+<text x="699.0" y="1195" text-anchor="middle" font-size="11" fill="#b3a893">80</text>
+  </svg></div>
+  <div class="legend"><span><i style="background:#b9cde5"></i>Marble Science</span><span><i style="background:#1e63b0"></i>人教物理 + 化学（单元目标）</span></div>
+  <div class="notes">
+    <p class="noteshead">图上看不出来的几件事</p>
+    <div class="note"><b>15 个域我们 0 条</b><span>生物与生命过程、生态系统与栖息地、火山与地震、天气与气候、恐龙与古生物、世界动物、海洋生命、太空探索、极地、雨林、人体、昆虫与小型动物、地球系统、天体系统与地球历史、设计与技术。这些不是「教材没教」，是我们<b>还没有小学科学册</b>：生命科学、地球与宇宙、以及恐龙 / 极地 / 雨林这类主题式单元，人教小学科学的 6 册一条都没抽。这一栏就是待办清单，照它开册最省事。</span></div>
+    <div class="note"><b>物质与材料 82 比 40</b><span>化学 11 个单元里有 9 个挂在这一域（空气氧气、物质构成、水、碳与碳的氧化物、金属、溶液、酸碱盐……）。它是按「一个想法一条」切 40 条，我们是按单元目标切 82 条——这一域我们细，但细在「目标句」这一层。</span></div>
+    <div class="note"><b>科学探究 5 比 38</b><span>这是我们最薄的一域：只有化学第一单元「走进化学世界」的 5 条目标落在探究上，物理三册的目标句都写成了知识点、没写「怎么做实验」。它那边有 38 条是问句式的探究想法（怎么观察、怎么记录、怎么比）。这一域不是缺内容，是缺<b>写法</b>。</span></div>
+    <div class="note"><b>年龄不可比</b><span>Marble Science 的 560 条整段落在 5–13 岁；我们物理化学是八年级、九年级（13–15 岁）。两块年龄带只在一头擦边，所以这里<b>只比域覆盖与切得细不细，不比教得早晚</b>。要真比年龄，得先有小学科学册。</span></div>
+  </div>
+  </section>
+  <section class="panel hide" id="p-hist">
+  <p class="kicker">对照 ④ · 人教历史（待补）× Marble History（按 domain）</p>
+  <h1>历史：它 7 个域 122 条，我们 0 条</h1>
+  <p class="lede">历史这块只有一边：Marble 有 <b>7 个域 122 条</b>，从古埃及、古希腊罗马到中世纪、近现代，外加「历史思维」和「家庭与社区史」两域；我们<b>还没有人教历史册</b>，所以这一栏不是对照，是<b>照它开册的目录</b>。人教历史七至九年级 6 册抽完以后，这张图才有第二根条。</p>
+  <p class="scope">口径两条：<b>①</b> Marble 侧取 History 全部 122 条（5–14 岁）；<b>②</b> 我方 = 0 条 —— 人教历史 7–9 年级 6 册尚未抽取，本栏只摆海外侧的域清单，不编造我方的数。</p>
+  <ul class="stats"><li>Marble History <b>122 条 / 7 域</b></li><li>我方册数 <b>0 册</b></li><li>可比性 <b>待补册</b></li></ul>
+  <div class="chart"><svg viewBox="0 0 1120 474" role="img" aria-label="hist 的 domain 双条对照">
+<defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#fff8ee" stroke-width="2.4" opacity=".75"/></pattern></defs>
+<text x="0" y="36" font-size="13.5" font-weight="600" fill="#2e2a26">Ancient Greece &amp; Rome</text>
+<text x="0" y="54" font-size="12.5" fill="#4a453d">古希腊与古罗马</text>
+<rect x="258" y="30" width="452.0" height="11" rx="3" fill="#b9cde5"/>
+<text x="716" y="39" font-size="11.5" fill="#9a9284">31</text>
+<rect x="760" y="28" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="43" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<text x="0" y="94" font-size="13.5" font-weight="600" fill="#2e2a26">Ancient Egypt</text>
+<text x="0" y="112" font-size="12.5" fill="#4a453d">古埃及</text>
+<rect x="258" y="88" width="437.4" height="11" rx="3" fill="#b9cde5"/>
+<text x="701" y="97" font-size="11.5" fill="#9a9284">30</text>
+<rect x="760" y="86" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="101" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="74" x2="1120" y2="74" stroke="#ecdfca"/>
+<text x="0" y="152" font-size="13.5" font-weight="600" fill="#2e2a26">Medieval Times</text>
+<text x="0" y="170" font-size="12.5" fill="#4a453d">中世纪</text>
+<rect x="258" y="146" width="379.1" height="11" rx="3" fill="#b9cde5"/>
+<text x="643" y="155" font-size="11.5" fill="#9a9284">26</text>
+<rect x="760" y="144" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="159" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="132" x2="1120" y2="132" stroke="#ecdfca"/>
+<text x="0" y="210" font-size="13.5" font-weight="600" fill="#2e2a26">Modern History</text>
+<text x="0" y="228" font-size="12.5" fill="#4a453d">近现代史</text>
+<rect x="258" y="204" width="218.7" height="11" rx="3" fill="#b9cde5"/>
+<text x="483" y="213" font-size="11.5" fill="#9a9284">15</text>
+<rect x="760" y="202" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="217" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="190" x2="1120" y2="190" stroke="#ecdfca"/>
+<text x="0" y="268" font-size="13.5" font-weight="600" fill="#2e2a26">Historical Thinking</text>
+<text x="0" y="286" font-size="12.5" fill="#4a453d">历史思维</text>
+<rect x="258" y="262" width="160.4" height="11" rx="3" fill="#b9cde5"/>
+<text x="424" y="271" font-size="11.5" fill="#9a9284">11</text>
+<rect x="760" y="260" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="275" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="248" x2="1120" y2="248" stroke="#ecdfca"/>
+<text x="0" y="326" font-size="13.5" font-weight="600" fill="#2e2a26">Family &amp; Community History</text>
+<text x="0" y="344" font-size="12.5" fill="#4a453d">家庭与社区史</text>
+<rect x="258" y="320" width="102.1" height="11" rx="3" fill="#b9cde5"/>
+<text x="366" y="329" font-size="11.5" fill="#9a9284">7</text>
+<rect x="760" y="318" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="333" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="306" x2="1120" y2="306" stroke="#ecdfca"/>
+<text x="0" y="384" font-size="13.5" font-weight="600" fill="#2e2a26">Early Societies</text>
+<text x="0" y="402" font-size="12.5" fill="#4a453d">早期社会</text>
+<rect x="258" y="378" width="29.2" height="11" rx="3" fill="#b9cde5"/>
+<text x="293" y="387" font-size="11.5" fill="#9a9284">2</text>
+<rect x="760" y="376" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="391" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="364" x2="1120" y2="364" stroke="#ecdfca"/>
+<line x1="258" y1="422" x2="710" y2="422" stroke="#d9cdb8"/>
+<line x1="258.0" y1="422" x2="258.0" y2="427" stroke="#d9cdb8"/>
+<text x="258.0" y="441" text-anchor="middle" font-size="11" fill="#b3a893">0</text>
+<line x1="403.8" y1="422" x2="403.8" y2="427" stroke="#d9cdb8"/>
+<text x="403.8" y="441" text-anchor="middle" font-size="11" fill="#b3a893">10</text>
+<line x1="549.6" y1="422" x2="549.6" y2="427" stroke="#d9cdb8"/>
+<text x="549.6" y="441" text-anchor="middle" font-size="11" fill="#b3a893">20</text>
+<line x1="695.4" y1="422" x2="695.4" y2="427" stroke="#d9cdb8"/>
+<text x="695.4" y="441" text-anchor="middle" font-size="11" fill="#b3a893">30</text>
+  </svg></div>
+  <div class="legend"><span><i style="background:#b9cde5"></i>Marble History</span><span><i style="background:#1e63b0"></i>我方（暂无）</span></div>
+  <div class="notes">
+    <p class="noteshead">图上看不出来的几件事</p>
+    <div class="note"><b>它的切法</b><span>它按<b>文明 / 时段</b>切域，不按中国教材的「朝代 + 主题」切：古埃及、古希腊罗马、中世纪各成一域，近现代史只有 15 条，「历史思维」（怎么读史料、怎么判因果）单列 11 条。</span></div>
+    <div class="note"><b>照它开册的顺序</b><span>先补「历史思维」（11 条，方法层，能跨册复用），再按文明域补内容；「家庭与社区史」7 条是我们教材里完全没有的一域，最省事的做法是并进七年级上册的开学单元。</span></div>
+    <div class="note"><b>对比方法不变</b><span>抽完 6 册以后，照数学那块做：每个单元挂一个域，扣掉整体粒度差再看哪块谁细。映射表另开一份 <code>marble_hist_map.json</code>，脚本不用改。</span></div>
+  </div>
+  </section>
   <footer>
     数据：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1 的
-    <code>data/topics.json</code>（数学 514 条，ODbL-1.0 / CC-BY-SA-4.0）；本项目
-    <code>data/derived/concepts.json</code>（小学 12 册口径 191 条，全库 422 条含初中六册）与其补录层
-    <code>data/derived/concepts_supplement.json</code>（46 条，每条带印刷页页码）。
-    映射表 <code>data/derived/marble_map.json</code>，
-    生成脚本 <code>scripts/build_marble_compare.py</code> + <code>scripts/build_marble_html.py</code>。
-    这张图只做领域级对照，不做逐条匹配——两边的「一条」不是同一个东西。
+    <code>data/topics.json</code>（1810 条，ODbL-1.0 / CC-BY-SA-4.0）与 <code>dependencies.json</code>；
+    本项目 <code>data/derived/concepts.json</code>（数学）、<code>data/derived/phy|chem/*/knowledge_index.json</code>
+    （物理 / 化学单元目标）、<code>data/derived/concepts_supplement.json</code>（活动页补录）。
+    映射表 <code>marble_map.json</code>（数学主题→域）、<code>marble_sci_map.json</code>（物理化学单元→域）。
+    生成脚本 <code>scripts/marble_scopes.py</code> + <code>scripts/build_marble_html.py</code>。
+    四块都只做领域级对照，不做逐条匹配——两边的「一条」不是同一个东西。
   </footer>
 </div>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('.tab');
+  function show(id){
+    for(var i=0;i<tabs.length;i++){
+      var on=tabs[i].getAttribute('data-p')===id;
+      tabs[i].className='tab'+(on?' on':'');
+      document.getElementById('p-'+tabs[i].getAttribute('data-p')).className='panel'+(on?'':' hide');
+    }
+  }
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].addEventListener('click',function(){show(this.getAttribute('data-p'));});
+  }
+  var want=(location.search.match(/[?&]s=([a-z-]+)/)||[])[1];
+  if(want&&document.getElementById('p-'+want)) show(want);
+})();
+</script>
 </body>
 </html>

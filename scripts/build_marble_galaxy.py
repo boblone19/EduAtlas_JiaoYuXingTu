@@ -31,12 +31,15 @@ TPL = os.path.join(ROOT, "web/templates/map3d_marble.html")
 OUT = os.path.join(ROOT, "output/web/_legacy/map3d-marble.html")
 
 # 点亮哪几片星云。Marble 没有中文科，语文这一列没有对照物。
+# D-227：加了 Science / History —— 海外版不只数学英语，科学 560 条是它条目最多的一科。
 LIT = [
     ("Mathematics", "math", "数学", "Mathematics", "#6fd6e8"),
     ("English",     "en",   "英语", "English",     "#a89cf2"),
+    ("Science",     "sci",  "科学", "Science",     "#7ed6a0"),
+    ("History",     "hist", "历史", "History",     "#f0b06e"),
 ]
 
-# 科目内的方向归并：本脚本的分组，用来给一片星云分旋臂（Marble 自己只有 12 个平铺的域）
+# 科目内的方向归并：本脚本的分组，用来给一片星云分旋臂（Marble 自己只有平铺的域）
 ARMS = {
     "Mathematics": [
         ("数感与运算", ["Counting & Cardinality", "Number Representation & Place Value",
@@ -50,6 +53,22 @@ ARMS = {
                     "Handwriting & Transcription", "Reading Comprehension"]),
         ("说与写", ["Speaking & Listening", "Grammar & Punctuation",
                     "Writing Composition", "English Thinking"]),
+    ],
+    "Science": [
+        ("生命世界", ["Organisms & Life Processes", "The Human Body", "Animals of the World",
+                      "Insects & Minibeasts", "Ocean Life"]),
+        ("生态与地理", ["Ecosystems & Habitats", "Rainforests", "Polar Regions"]),
+        ("物质与能量", ["Matter & Materials", "Forces & Motion", "Energy",
+                        "Waves, Light & Sound"]),
+        ("地球与宇宙", ["Volcanoes & Earthquakes", "Weather & Climate", "Earth's Systems",
+                        "Space Systems & Earth's History", "Space Exploration",
+                        "Dinosaurs & Paleontology"]),
+        ("探究与设计", ["Scientific Inquiry", "Design & Technology"]),
+    ],
+    "History": [
+        ("古代文明", ["Ancient Egypt", "Ancient Greece & Rome", "Early Societies"]),
+        ("中世与近现代", ["Medieval Times", "Modern History"]),
+        ("方法与家史", ["Historical Thinking", "Family & Community History"]),
     ],
 }
 
@@ -75,6 +94,33 @@ DOMCN = {
     "Grammar & Punctuation": "语法与标点",
     "Writing Composition": "写作",
     "English Thinking": "英语思维",
+    "Organisms & Life Processes": "生物与生命过程",
+    "The Human Body": "人体",
+    "Animals of the World": "世界动物",
+    "Insects & Minibeasts": "昆虫与小型动物",
+    "Ocean Life": "海洋生命",
+    "Ecosystems & Habitats": "生态系统与栖息地",
+    "Rainforests": "雨林",
+    "Polar Regions": "极地",
+    "Matter & Materials": "物质与材料",
+    "Forces & Motion": "力与运动",
+    "Energy": "能量",
+    "Waves, Light & Sound": "波·光·声",
+    "Volcanoes & Earthquakes": "火山与地震",
+    "Weather & Climate": "天气与气候",
+    "Earth's Systems": "地球系统",
+    "Space Systems & Earth's History": "天体系统与地球历史",
+    "Space Exploration": "太空探索",
+    "Dinosaurs & Paleontology": "恐龙与古生物",
+    "Scientific Inquiry": "科学探究",
+    "Design & Technology": "设计与技术",
+    "Ancient Egypt": "古埃及",
+    "Ancient Greece & Rome": "古希腊与古罗马",
+    "Early Societies": "早期社会",
+    "Medieval Times": "中世纪",
+    "Modern History": "近现代史",
+    "Historical Thinking": "历史思维",
+    "Family & Community History": "家庭与社区史",
 }
 
 TYPES = ["CONCEPTUAL", "PROCEDURAL", "REPRESENTATIONAL", "META", "LANGUAGE"]

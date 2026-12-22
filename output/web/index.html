@@ -834,9 +834,11 @@ p.more { margin: 26px 0 0; font-size: 12.8px; line-height: 2; color: #6d675b; }
 p.more a { color: #b4691f; text-decoration: none; border-bottom: 1px solid rgba(180,105,31,.3); }
 p.more a:hover { border-bottom-color: #b4691f; }
 
-.wrap { max-width: 900px; }
+/* 首页是卡片墙：宽屏上原来卡在 900px，四张科目卡挤在中间、两边空一大片；
+   列数跟着屏宽走，所以放宽到 1400px（只有首页这样，搜索页仍用 1020） */
+.wrap { max-width: 1400px; }
 .book .flag.on { color: #b4691f; font-weight: 600; }
-.shelf { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.shelf { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
 .book .nums span { text-align: left; }
 /* 手机上让 hero 竖排：不然统计胶囊会被右侧「错题本」挤成 2+1 */
 @media (max-width: 620px) {
@@ -871,9 +873,10 @@ p.more a:hover { border-bottom-color: #b4691f; }
       <h2>小学语文 <em>12 册</em></h2>
       <div class="meta">一册一页：学一学 · 想一想 · 玩一玩</div>
       <div class="nums">
+        <span><b>109</b>单元</span>
+        <span><b>517</b>课目</span>
         <span><b>2904</b>会认字</span>
         <span><b>2405</b>会写字</span>
-        <span><b>517</b>课目</span>
         <span><b>7238</b>知识点</span>
       </div>
       <div class="flag">12 册全部打通；三种形态逐课都能用，有词语表的册还多一个辨一辨</div>
@@ -893,7 +896,6 @@ p.more a:hover { border-bottom-color: #b4691f; }
       <h2>小学英语 <em>8 册</em></h2>
       <div class="meta">一册一页：课文句子 · 单元词表 · 练一练（五下、六下无中文词表）</div>
       <div class="nums">
-        <span><b>8</b>册已做</span>
         <span><b>81</b>单元</span>
         <span><b>2030</b>句话</span>
         <span><b>660</b>个词</span>
@@ -930,14 +932,14 @@ p.more a:hover { border-bottom-color: #b4691f; }
     </a>
     <a class="book" href="phy/index.html">
       <h2>初中物理 <em>3 册</em></h2>
-      <div class="meta">八上 · 八下 · 九全一册（人教物理没有九上九下之分）：一章一页，目标 · 节 · 节内知识点 · 练习页</div>
+      <div class="meta">八上 · 八下 · 九全一册（人教物理没有九上九下之分）：一单元一页，目标 · 课时 · 课内知识点 · 练习页</div>
       <div class="nums">
-        <span><b>22</b>章</span>
-        <span><b>92</b>节</span>
+        <span><b>22</b>单元</span>
+        <span><b>92</b>课时</span>
         <span><b>210</b>知识点</span>
         <span><b>119</b>条目标</span>
       </div>
-      <div class="flag">物理的知识点不是例题，是节内小标题（三册只有 14 条例题）；「跨学科实践」在教材里就是正式的第 N 节，页上单独标出来。物理的知识点按「节内小标题」算，和数学「单元知识点」不是同一把尺，没并在上面那个总数里</div>
+      <div class="flag">物理的知识点不是例题，是课内小标题（三册只有 14 条例题）；「跨学科实践」在教材里就是正式的一节课，页上单独标出来。物理的知识点按「课内小标题」算，和数学「单元知识点」不是同一把尺，没并在上面那个总数里</div>
     </a>
     <a class="book" href="chem/index.html">
       <h2>初中化学 <em>2 册</em></h2>

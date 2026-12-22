@@ -238,6 +238,8 @@ def main() -> None:
     cards = "\n".join(card(b) for b in BOOKS)
     total_points = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["points"] for b in BOOKS)
     total_lessons = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["lessons"] for b in BOOKS)
+    # 小学语文的单元数：一册 8 个左右的「识字/课文/语文园地」单元，从册索引里数，不手写
+    chn_units = sum(len(read_json(DERIVED / b / "knowledge_index.json")["units"]) for b in BOOKS)
     css = (TPL / "style.css").read_text(encoding="utf-8") + EXTRA_CSS
     ms = math_stats()                      # 18 册合计（顶上的知识点总数要用）
     msp = math_stats("math-g[1-6]*")        # 小学 12 册口径（小学数学那张卡）
@@ -299,9 +301,11 @@ def main() -> None:
 <title>课本学习工具（小学 · 初中）</title>
 <style>
 {css}
-.wrap {{ max-width: 900px; }}
+/* 首页是卡片墙：宽屏上原来卡在 900px，四张科目卡挤在中间、两边空一大片；
+   列数跟着屏宽走，所以放宽到 1400px（只有首页这样，搜索页仍用 1020） */
+.wrap {{ max-width: 1400px; }}
 .book .flag.on {{ color: #b4691f; font-weight: 600; }}
-.shelf {{ grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }}
+.shelf {{ grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }}
 .book .nums span {{ text-align: left; }}
 /* 手机上让 hero 竖排：不然统计胶囊会被右侧「错题本」挤成 2+1 */
 @media (max-width: 620px) {{
@@ -336,9 +340,10 @@ def main() -> None:
       <h2>小学语文 <em>12 册</em></h2>
       <div class="meta">一册一页：学一学 · 想一想 · 玩一玩</div>
       <div class="nums">
+        <span><b>{chn_units}</b>单元</span>
+        <span><b>{total_lessons}</b>课目</span>
         <span><b>{cc['read']}</b>会认字</span>
         <span><b>{cc['write']}</b>会写字</span>
-        <span><b>{total_lessons}</b>课目</span>
         <span><b>{total_points}</b>知识点</span>
       </div>
       <div class="flag">12 册全部打通；三种形态逐课都能用，有词语表的册还多一个辨一辨</div>
@@ -358,7 +363,6 @@ def main() -> None:
       <h2>小学英语 <em>8 册</em></h2>
       <div class="meta">一册一页：课文句子 · 单元词表 · 练一练（五下、六下无中文词表）</div>
       <div class="nums">
-        <span><b>{es['books']}</b>册已做</span>
         <span><b>{es['units']}</b>单元</span>
         <span><b>{es['sentences']}</b>句话</span>
         <span><b>{es['words']}</b>个词</span>
@@ -395,14 +399,14 @@ def main() -> None:
     </a>
     <a class="book" href="phy/index.html">
       <h2>初中物理 <em>3 册</em></h2>
-      <div class="meta">八上 · 八下 · 九全一册（人教物理没有九上九下之分）：一章一页，目标 · 节 · 节内知识点 · 练习页</div>
+      <div class="meta">八上 · 八下 · 九全一册（人教物理没有九上九下之分）：一单元一页，目标 · 课时 · 课内知识点 · 练习页</div>
       <div class="nums">
-        <span><b>{ps.get('units', 0)}</b>章</span>
-        <span><b>{ps.get('sections', 0)}</b>节</span>
+        <span><b>{ps.get('units', 0)}</b>单元</span>
+        <span><b>{ps.get('sections', 0)}</b>课时</span>
         <span><b>{ps.get('subheads', 0)}</b>知识点</span>
         <span><b>{ps.get('goals', 0)}</b>条目标</span>
       </div>
-      <div class="flag">物理的知识点不是例题，是节内小标题（三册只有 14 条例题）；「跨学科实践」在教材里就是正式的第 N 节，页上单独标出来。物理的知识点按「节内小标题」算，和数学「单元知识点」不是同一把尺，没并在上面那个总数里</div>
+      <div class="flag">物理的知识点不是例题，是课内小标题（三册只有 14 条例题）；「跨学科实践」在教材里就是正式的一节课，页上单独标出来。物理的知识点按「课内小标题」算，和数学「单元知识点」不是同一把尺，没并在上面那个总数里</div>
     </a>
     <a class="book" href="chem/index.html">
       <h2>初中化学 <em>2 册</em></h2>

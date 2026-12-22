@@ -1395,12 +1395,15 @@ function buildLegend(){
     return `<span><i style="background:${g.palette[0].c}"></i>${nm} 引力 ${v.n}（强 ${v.strong} · 弱 ${v.weak} · 跨科 ${v.x}${v.x?"":"·缺"}）`
          + ` · ${v.pts}/${v.tot} 点有引力</span>`;
   };
+  // D-227：海外版盘上多了科学 / 历史两片星云，而底下这份三态判定只覆盖数学 514 条
+  // （英语 327 条本来就没有对照表），所以三种环后面必须挂「数学」——
+  // 否则「Marble 独有 146」会被读成整盘 1523 条的缺口。
   legend.innerHTML =
     `<div class="row">`+
-      `<span><i style="background:#6f9dff"></i>共同 ${m.cn.common} ↔ ${m.mb.common}</span>`+
-      `<span><span class="ring" style="margin-right:6px"></span>教材独有 ${m.cn.ownOnly}</span>`+
-      `<span><span class="dash" style="margin-right:6px"></span>Marble 独有 ${m.mb.theirOnly}</span>`+
-      `<span><span class="gring" style="margin-right:6px"></span>学前有 ${m.mb.preOnly}</span>`+
+      `<span><i style="background:#6f9dff"></i>共同 ${m.cn.common} ↔ ${m.mb.common}（数学）</span>`+
+      `<span><span class="ring" style="margin-right:6px"></span>教材独有 ${m.cn.ownOnly}（数学）</span>`+
+      `<span><span class="dash" style="margin-right:6px"></span>Marble 独有 ${m.mb.theirOnly}（数学）</span>`+
+      `<span><span class="gring" style="margin-right:6px"></span>学前有 ${m.mb.preOnly}（数学）</span>`+
       // 借来的：湘教版补充册只补人教缺的节，性质是"中国侧有"，不是"人教版这一版有"
       (m.cn.borrowed ? `<span><span class="ring" style="border-color:#f0c46e;border-style:dashed;margin-right:6px"></span>借 · 湘教版 ${m.cn.borrowed} 条</span>` : "")+
     `</div><div class="row">`+ gv(G[0], "人教版") + gv(G[1], "Marble") + `</div>`;
