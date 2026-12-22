@@ -467,7 +467,7 @@ let hoverDm = "";
 /* 雾的几个采样点投影到屏幕后的坐标：画雾的同时顺手记下来，鼠标就对着这些点做命中判断。
    不反算投影（盘面/相机/平移/缩放一堆参数，解析求逆很容易差一点点），直接用画出来的点。 */
 let strandHits = [];
-function drawStrandFog(g){
+function drawStrandFog(g, paint){
   if(!g.bands || !g.bands.length) return;
   if(focus !== g.i) return;                       // 没飞进这盘，一个像素都不画
   strandHits = [];
@@ -491,6 +491,9 @@ function drawStrandFog(g){
       }
     }
     if(!on) return;                               // 只有鼠标压着的/钉住的那一缕才有雾
+    // D-211：雾带默认不画（用户把悬停冒出来的这层叫"黑膜"），但命中表照建 ——
+    // 否则"压住一缕＝点亮这一缕的知识域"整个交互跟着失效
+    if(paint === false) return;
     const fk = g.fogK == null ? 1 : g.fogK;
     for(let p=0; p<3; p++){
       const k = 0.44 + 0.28*p;
@@ -1121,7 +1124,7 @@ function frame(t){
     if(!NO.has("pdust")) drawParallax();
     order.forEach(g=>{ if(!NO.has("ring")) drawRings(g); });
     order.forEach(g=>{ if(!NO.has("armfog")) drawArmFog(g); });
-    order.forEach(g=>{ if(!NO.has("strandfog")) drawStrandFog(g); });
+    order.forEach(g=>{ drawStrandFog(g, STRAND_FOG); });
     order.forEach(g=>{ if(!NO.has("arms")) drawArms(g); });
     order.forEach(g=>{ if(!NO.has("core")) drawCore(g); });
     order.forEach(g=>{ if(!NO.has("fog")) drawFog(g); });
@@ -1129,7 +1132,7 @@ function frame(t){
     if(focus>=0 && !NO.has("halo")) drawCellHalo(G[focus]);
     if(focus>=0 && !NO.has("helix")) drawHelix(G[focus]);
     order.forEach(g=>{ if(!NO.has("stars")) drawStars(g); });
-    if(!NO.has("dust")) order.forEach(drawDust);
+    if(DUST_ON) order.forEach(drawDust);
     if(focus>=0 && !NO.has("gravity")) drawGravity(G[focus]);
     if(!NO.has("label")) G.forEach(drawRuler);
   } catch(err){
@@ -1150,6 +1153,11 @@ function frame(t){
 
 /* ============ 交互 ============ */
 const NO = new Set((Q.get("no")||"").split(","));
+// D-211：两层"膜"默认下线。用户点进人教版盘、鼠标压到星缕时，那一缕会亮起一条 40px 宽的雾带
+// （gold 压在暗底上读起来是"一层黑膜"），尘埃带同理 —— 都是我这轮加的 P1 层，观感上没换来
+// 真实感，反而遮星。保留画法，要看得显式开：?fog=strand / ?dust=1
+const STRAND_FOG = Q.get("fog") === "strand";
+const DUST_ON = Q.get("dust") === "1";
 let drag = null;
 cv.addEventListener("pointerdown", e=>{
   drag = {x:e.clientX, y:e.clientY, yaw, pitch, px:panX, py:panY, moved:0, btn:e.button};
