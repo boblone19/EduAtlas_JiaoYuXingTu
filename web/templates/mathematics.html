@@ -33,6 +33,7 @@
               transition:opacity .12s}
   .chart .tip.on{opacity:1}
   .chart .tip .t{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.06em;color:#8a8275}
+  .chart .tip .d{display:block;margin-bottom:5px;font-size:11.5px;letter-spacing:.04em;color:#1e63b0;font-weight:600}
   .chart .tip .q{display:block;margin-top:6px;color:#4a4640}
   .chart .tip .m{display:block;margin-top:6px;font-size:11px;color:#8a8275}
 
@@ -45,6 +46,8 @@
         border-top:1px solid rgba(0,0,0,.055)}
   .note:first-of-type{border-top:none}
   .note b{font-weight:600;color:var(--brand,#1e63b0)}
+  .note b em{display:block;margin-top:2px;font-size:11px;font-style:normal;font-weight:500;
+             letter-spacing:.04em;color:#8a8275}
   .note span{color:#5f5a51}
   @media (max-width:820px){
     .notes{padding:14px 14px 10px}
@@ -90,15 +93,15 @@
 <div class="wrap">
   <p class="kicker">概念地图 · 数学 <a class="to3d" href="chnmap.html">语文那张（按能力线）→</a> <a class="to3d" href="enmap.html">英语那张（按话题）→</a> <a class="to3d" href="map3d-pair.html">教育星图（星系群）→</a> <a class="to3d" href="index.html">← 全部科目</a></p>
   <h1>数学从一年级到九年级，按 18 册排开是什么形状</h1>
-  <p class="lede">教材里一共抽出 {{N_GOAL}} 条单元目标，其中 {{N_MAIN}} 条是知识与技能，画在这里；另外 {{N_OFF}} 条是活动页和复习页，见页面底部。每一条都是教材原话，不是我们改写的。高度是册次（越往上年级越高，12 行小学 + 6 行初中，中间那条虚线是学段分界），横向是主题，竖线把同一主题在相邻册次的概念连起来，虚线表示中间隔着几册没讲到。点一下任意一个点，看它出自哪一册、哪一页。</p>
-  <p class="scope">这张图只排数学。三科的结构并不相同：数学是纵向的链（乘除法跨 5 册、数的认识跨 6 册），语文是少数能力反复练、多数只教一次，英语是几十个互不相干的话题带——压进同一套「主题 × 册次」的横轴，后两科会变成一把读不出趋势的竖条纹。<b>语文与英语的概念点都在立体星图里</b>，那里按科目着色，点数一样是全的。初中六册沿用小学那 12 条主题列，不新开列，所以初一往上接着长，横向结构没变。</p>
+  <p class="lede">教材里一共抽出 {{N_GOAL}} 条单元目标，其中 {{N_MAIN}} 条是知识与技能，画在这里；另外 {{N_OFF}} 条是活动页和复习页，见页面底部。每一条都是教材原话，不是我们改写的。高度是册次（越往上年级越高，12 行小学 + 6 行初中，中间那条虚线是学段分界），横向是 Marble 数学的 {{N_DOM}} 个知识域，竖线把同一个教材主题在相邻册次的概念连起来，虚线表示中间隔着几册没讲到。点一下任意一个点，看它出自哪一册、哪一页，浮层第一行写它在哪个域里——「几何 · 立体图形」。</p>
+  <p class="scope">这张图只排数学。三科的结构并不相同：数学是纵向的链（乘除法跨 5 册、数的认识跨 6 册），语文是少数能力反复练、多数只教一次，英语是几十个互不相干的话题带——压进同一套「知识域 × 册次」的横轴，后两科会变成一把读不出趋势的竖条纹。<b>语文与英语的概念点都在立体星图里</b>，那里按科目着色，点数一样是全的。横轴用的是和立体星图同一把尺子：那边一条缕是一个域，这边一列是一个域，两边逐条对得上；初中六册不新开列，接着小学的域往上长。</p>
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
-    <svg id="map" viewBox="0 0 1700 792" role="img" aria-label="人教数学 18 册的概念按册次与主题排布的可视化"></svg>
+    <svg id="map" viewBox="0 0 1700 792" role="img" aria-label="人教数学 18 册的概念按册次与 Marble 知识域排布的可视化"></svg>
     <div class="tip" id="tip"></div>
   </div>
-  <p class="scrollhint">图比较宽，左右滑动可以看全部 {{N_THEME}} 个主题。</p>
+  <p class="scrollhint">图比较宽，左右滑动可以看全部 {{N_DOM}} 个知识域。</p>
   <div class="legend" id="legend"></div>
 
   <div class="notes" id="reads">
@@ -107,12 +110,12 @@
   </div>
 
   <div class="notes" id="notes">
-    <p class="noteshead">只看图会问的几件事</p>
+    <p class="noteshead">只看图会问的几件事 · 按教材主题讲，名字后面那个蓝签是它落在哪个 Marble 域</p>
     {{NOTES}}
   </div>
 
-  <h2>每一条链走过哪些册</h2>
-  <p class="sub">这 {{N_CHAIN}} 条是教材里真实存在的主题链，不是我们拼出来的。橙色格表示该册这个概念条数最多。</p>
+  <h2>每个知识域走过哪些册</h2>
+  <p class="sub">这 {{N_DOM}} 列就是 Marble 数学的知识域（第 12 个「数数与基数」在教材里没有落点，所以不出列）。教材自己的 {{N_THEME}} 个主题没有消失——它们落在域里面，鼠标压住一个点，浮层第一行就写「几何 · 立体图形」。橙色格表示该册这个概念条数最多。</p>
   <div class="chains" id="chains"></div>
 
   <details>
@@ -249,7 +252,10 @@ const DATA = /*__DATA__*/null;
     if (rest.indexOf(p.name) === 0){
       rest = rest.slice(p.name.length).replace(/^[，,；;。\s]+/, "");
     }
-    tip.innerHTML = '<span class="t">' + p.book + ' · ' + p.unit + '</span>'
+    // D-242：第一行「域 · 教材主题」（几何 · 立体图形）——列是域、列内的段是主题，
+    // 光看列名读不出这一点，必须每个点上都能读出来
+    tip.innerHTML = '<span class="d">' + p.dom + ' · ' + p.th + '</span>'
+      + '<span class="t">' + p.book + ' · ' + p.unit + '</span>'
       + '<b>' + p.name + '</b>'
       + (rest ? '<span class="q">' + rest + '</span>' : '')
       + '<span class="m">' + (p.pg ? "教材 p" + p.pg : "整页活动，无例题号") + ' · ' + p.tyCn + '</span>';
@@ -270,9 +276,9 @@ const DATA = /*__DATA__*/null;
   const st = document.getElementById("stats");
   [
     ["<b>" + DATA.points.length + "</b> 条上链", 0],
-    ["<b>" + DATA.themes.length + "</b> 个主题", 0],
+    ["<b>" + DATA.themes.length + "</b> 个知识域", 0],
     ["跨 <b>" + DATA.layers.length + "</b> 册", 0],
-    ["最长一条：<b>" + DATA.longest.name + " " + DATA.longest.n + " 条</b>", 0]
+    ["最长一域：<b>" + DATA.longest.name + " " + DATA.longest.n + " 条</b>", 0]
   ].forEach(function(a){
     const li = document.createElement("li");
     li.innerHTML = a[0];
@@ -284,7 +290,8 @@ const DATA = /*__DATA__*/null;
   lg.innerHTML = '<span><i style="background:#1e63b0"></i>概念（concept）：什么是这样</span>'
     + '<span><i style="background:#e08b3c"></i>技能（skill）：能做什么</span>'
     + '<span><i style="background:#fffdf8;border:1px solid #d9d2c4"></i>点越大，这条目标里含的独立动作越多</span>'
-    + '<span><i style="width:16px;height:0;border-top:1px dashed #c9bda6;border-radius:0"></i>虚线 = 小学 12 册 / 初中 6 册 的分界</span>';
+    + '<span><i style="width:16px;height:0;border-top:1px dashed #c9bda6;border-radius:0"></i>虚线 = 小学 12 册 / 初中 6 册 的分界</span>'
+    + '<span>一列 = 一个 Marble 知识域；列里的点是教材主题，浮层第一行写「域 · 主题」</span>';
 
   // 链清单：格数跟着册数走（12 册时是 12 格，接初中后 18 格；写死会少画 6 格且不报错）
   const ch = document.getElementById("chains");
@@ -299,7 +306,7 @@ const DATA = /*__DATA__*/null;
       dots.push('<span class="' + cls + '"></span>');
     }
     row.innerHTML = '<span class="nm">' + T.name + '</span>'
-      + '<span class="ct">' + T.n + ' 条</span>'
+      + '<span class="ct">' + T.sub.length + ' 个主题 · ' + T.n + ' 条</span>'
       + '<span class="dots" style="grid-template-columns:repeat(' + NL + ',18px)">' + dots.join("") + '</span>';
     ch.appendChild(row);
   });

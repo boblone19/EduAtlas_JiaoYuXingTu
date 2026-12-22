@@ -15,6 +15,14 @@ OUT = os.path.join(ROOT, "output", "web", "mathematics.html")
 from unit_theme import (UNIT_THEME, LAYERS, LAYER_LABEL, THEME_ORDER, THEME_NOTE,
                         book_of)
 
+# D-242：横向结构从「教材主题」换成「Marble 数学 12 域」，和 map3d-pair 人教盘上的"一缕"逐条对上
+# ——那边一条缕就是一个域，这边一列就是一个域，两页看同一件事。
+# 域映射（单元 → 主题 → Marble domain）、中文名、域序都从 build_pair 借：那份常量是星图、
+# 对照页、这本网格图共用的唯一来源，不另抄一份，免得两边漂移。
+# 注意：不能把这行 import 包进 redirect_stdout——build_pair 的依赖链里有脚本在顶层
+# 重建 sys.stdout（TextIOWrapper），StringIO 没有 .buffer，会直接崩。
+from build_pair import DOM_OF_UNIT, DOM_CN as DOM_CN_MATH, MATH_DOM_ORDER
+
 COL = 20          # 带内列距（两层错开后排成两行）
 ROW_OFF = 10      # 同层两行之间的上下偏移
 BAND_PAD = 11
@@ -42,6 +50,7 @@ for c in cs:
         offchain.append(c)
     else:
         c["_theme"] = theme
+        c["_dom"] = DOM_OF_UNIT[c["unit_id"]]
         main.append(c)
 
 # 层内排序位置
@@ -49,18 +58,21 @@ layer_of = {}
 for i, (g, s) in enumerate(LAYERS):
     layer_of[(g, s)] = i
 
-by_theme = collections.defaultdict(list)
+by_dom = collections.defaultdict(list)
 for c in main:
-    by_theme[c["_theme"]].append(c)
+    by_dom[c["_dom"]].append(c)
 
-# 主题按教材先出现的顺序排（THEME_ORDER，从 UNIT_THEME 反推），不按条数。
-# 按条数降序会让「乘除法」跑到「数的认识」左边——一上 u2 就在认 20 以内的数，
-# 两位数乘除要到二上，列序要跟教材走，不跟条数走。
 _ti = {t: i for i, t in enumerate(THEME_ORDER)}
-_extra = sorted(t for t in by_theme if t not in _ti)
+_extra = sorted({c["_theme"] for c in main} - set(_ti))
 if _extra:
     raise SystemExit("有主题没进 THEME_ORDER：%s" % _extra)
-theme_order = sorted(by_theme.keys(), key=lambda t: _ti[t])
+# 列序＝Marble 12 域的表序，和 map3d-pair 人教盘上 12 条缕的先后逐条相同
+# （几何 / 数的表示 / 加减 / 乘除 / 分数 / 比与比例 / 测量 / 代数 / 数据与统计 / 概率 / 数学思维）。
+# 「综合与实践」不是 Marble 的域，它那批单元本来就走 offchain，不占列。
+dom_order = [d for d in MATH_DOM_ORDER if by_dom.get(d)]
+_unknown = sorted(set(by_dom) - set(MATH_DOM_ORDER))
+if _unknown:
+    raise SystemExit("有域没进 MATH_DOM_ORDER：%s" % _unknown)
 
 # D-191：初中六册接进同一张网格（第 13–18 行），与星系图「同一盘另立大星云」口径一致。
 # 主题列不新开：初中单元一律挂到小学已有的列上（见 unit_theme 的注释），
@@ -69,8 +81,8 @@ theme_order = sorted(by_theme.keys(), key=lambda t: _ti[t])
 points = []
 themes = []
 x = PAD_LEFT
-for ti, name in enumerate(theme_order):
-    items = by_theme[name]
+for di, dom in enumerate(dom_order):
+    items = by_dom[dom]
     per_layer = collections.Counter(layer_of[(c["grade"], c["semester"])] for c in items)
     max_n = max(per_layer.values()) if per_layer else 1
     cols_needed = (max_n + 1) // 2          # 同层两行错开，列数减半
@@ -78,16 +90,20 @@ for ti, name in enumerate(theme_order):
     counts = [0] * len(LAYERS)
     for li, n in per_layer.items():
         counts[li] = n
+    # 这一列里落着哪几个教材主题（按教材顺序）：列名只写域，主题名留给浮层与图例，
+    # 一个域七段主题全写在 12px 的斜标签上会糊成一片
+    dom_themes = sorted({c["_theme"] for c in items}, key=lambda t: _ti[t])
     themes.append({
-        "name": name, "x": x, "cx": x + width / 2.0, "w": width,
+        "name": DOM_CN_MATH[dom], "dom": dom, "sub": dom_themes,
+        "x": x, "cx": x + width / 2.0, "w": width,
         "n": len(items), "counts": counts, "maxCount": max_n,
-        "sep": ti > 0, "band": ti % 2 == 0,
-        "labelY": (H - PAD_BOTTOM + 20) if ti % 2 == 0 else (H - PAD_BOTTOM + 54),
+        "sep": di > 0, "band": di % 2 == 0,
+        "labelY": (H - PAD_BOTTOM + 20) if di % 2 == 0 else (H - PAD_BOTTOM + 54),
     })
-    # 每层内按单元序、再按 id 排
+    # 同层内先按教材主题排（列内从左到右成段），再按单元序、再按 id
     for li in range(len(LAYERS)):
         group = [c for c in items if layer_of[(c["grade"], c["semester"])] == li]
-        group.sort(key=lambda c: (c["unit_index"] or 0, c["id"]))
+        group.sort(key=lambda c: (_ti[c["_theme"]], c["unit_index"] or 0, c["id"]))
         for k, c in enumerate(group):
             col, row = k // 2, k % 2
             px = x + BAND_PAD + (col + 0.5) * COL
@@ -95,7 +111,8 @@ for ti, name in enumerate(theme_order):
             cl = len(c["clauses"]) or 1
             points.append({
                 "x": round(px, 1), "y": py, "r": round(min(3.6 + 0.85 * (cl - 1), 6.4), 1),
-                "t": ti, "li": li,
+                "t": _ti[c["_theme"]], "d": di, "li": li,
+                "dom": DOM_CN_MATH[dom], "th": c["_theme"],
                 "book": LAYER_LABEL[li], "unit": c["unit_name"] or "",
                 "name": c["name"], "text": c["text"],
                 "pg": c["printed_page"], "ty": c["type"],
@@ -126,16 +143,25 @@ tpl = open(TPL, encoding="utf-8").read()
 tokens = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
 html = tpl.replace("{{TOKENS}}", tokens).replace(
     "/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
-# 主题数会随拆分变（20 -> 23），正文里的数字一律从数据来，别再写死
-html = (html.replace("{{N_THEME}}", str(len(themes)))
-            .replace("{{N_CHAIN}}", str(len(themes)))
+# 主题数会随拆分变（20 -> 23），正文里的数字一律从数据来，别再写死。
+# D-242：列不再是主题，占位符也跟着改名（N_DOM）——名字不改，后来人还会以为「列数＝主题数」。
+html = (html.replace("{{N_DOM}}", str(len(themes)))
             .replace("{{N_OFF}}", str(len(offchain)))
             .replace("{{N_MAIN}}", str(len(points)))
-            .replace("{{N_GOAL}}", str(len(points) + len(offchain))))
+            .replace("{{N_GOAL}}", str(len(points) + len(offchain)))
+            .replace("{{N_THEME}}", str(len(THEME_ORDER))))
 
-# 「只看图会问的几件事」：只给写了 THEME_NOTE 的主题出条，按 THEME_ORDER 顺序
+# 「只看图会问的几件事」：只给写了 THEME_NOTE 的主题出条，按 THEME_ORDER 顺序。
+# D-242：这些注释是逐「教材主题」写的，图上现在没有主题列了，所以每条标题后面挂一个域签
+# （立体图形 → 几何），正文里「这一列」一律改成「这条线」——读者不会再去找一列主题名。
+THEME_DOMAIN = {}
+for _uid, _th in UNIT_THEME.items():
+    if _uid in DOM_OF_UNIT:
+        THEME_DOMAIN.setdefault(_th, DOM_OF_UNIT[_uid])
 notes = "".join(
-    '<div class="note"><b>%s</b><span>%s</span></div>' % (th, THEME_NOTE[th])
+    '<div class="note"><b>%s<em>%s</em></b><span>%s</span></div>'
+    % (th, DOM_CN_MATH.get(THEME_DOMAIN.get(th, ""), ""),
+       THEME_NOTE[th].replace("这一列", "这条线"))
     for th in THEME_ORDER if th in THEME_NOTE)
 html = html.replace("{{NOTES}}", notes)
 
@@ -176,20 +202,28 @@ _thin_n = min(_per_book.values())
 _thin_labs = [LAYER_LABEL[i] for i in sorted(_per_book) if _per_book[i] == _thin_n]
 _top3 = _th_units.most_common(3)
 _n_unit = sum(_th_units.values())
+_li_dom = [t["dom"] for t in themes]
+_dom_n = collections.Counter(p["d"] for p in points)
+_top3_dom = _dom_n.most_common(3)
+_top3_dom_n = sum(n for _, n in _top3_dom)
 assert LAYER_LABEL[_busy] == "八年级下", "最挤的一册变了，读数要重写"
 assert _thin_labs == ["一年级上", "二年级上", "二年级下"], "最稀的册变了（原来是三册并列），读数要重写"
 
 reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for a, b in [
     ("只教一次",
-     "%d 条线里只有 %d 条只在一册出现过：%s。它们不像「贯穿九年的能力」，"
-     "更像「安排在某一个学期的一件事」——图上看着单薄，是教材就这么排的，不是漏抽。"
-     "反过来，数的认识、平面图形、式与方程从一年级一直长到九年级，那几列密到发黑也不是凑出来的。"
-     % (len(THEME_ORDER), len(_once), "、".join(_once))),
-    ("三成单元",
-     "%d 个知识单元里，前三条线（%s）就占了 %d 个，接近三成；其余 %d 条线分七成。"
-     "所以这图不是均匀的网格——左边几列又高又密，右边很多列只有一个格。"
-     % (_n_unit, " / ".join("%s %d" % (t, n) for t, n in _top3),
-        sum(n for _, n in _top3), len(_th_units) - 3)),
+     "这一段按教材主题数，不是按图上的 %d 列数：%d 条主题线里只有 %d 条只在一册出现过：%s。"
+     "它们不像「贯穿九年的能力」，更像「安排在某一个学期的一件事」——是教材就这么排的，不是漏抽。"
+     "反过来，数的认识、平面图形、式与方程从一年级一直长到九年级，那几条线密到发黑也不是凑出来的。"
+     % (len(themes), len(THEME_ORDER), len(_once), "、".join(_once))),
+    ("三列占六成",
+     "%d 条目标里，前三列（%s）就占了 %d 条，占 %d%%；剩下 %d 列分 %d 条。"
+     "所以这图不是均匀的网格——几何、代数又宽又密，概率、比与比例只占窄窄一段。"
+     "宽窄不是随手定的：一列的宽窄等于它单册最多几个点，而几何一列里挤着平面图形、立体图形、"
+     "线与角、观察物体、图形的运动、位置与方向、圆七个教材主题，所以它比「概率」宽出好几倍。"
+     % (len(points), " / ".join("%s %d" % (DOM_CN_MATH.get(_li_dom[i], _li_dom[i]), n)
+                                for i, n in _top3_dom),
+        _top3_dom_n, round(_top3_dom_n * 100.0 / len(points)),
+        len(themes) - 3, len(points) - _top3_dom_n)),
     ("负担不均",
      "%s 一册 %d 条，是最稀的%s（%s，各 %d 条）的三倍多——初中这一册把一次函数、勾股定理、数据的分析三块压在一起。"
      "但条数不等于难度：六上六下只有 %d、%d 条，一条却往往顶低年级几条。"
@@ -220,13 +254,14 @@ from _redirect import STUB_DIR, write_stub
 write_stub(os.path.join(ROOT, STUB_DIR, "map.html"), "../../mathematics.html",
            "数学概念地图已改名为 mathematics.html", label="mathematics.html")
 
-print("主图 %d 条 | 未上链 %d 条 | 主题 %d 个" % (len(points), len(offchain), len(themes)))
+print("主图 %d 条 | 未上链 %d 条 | 知识域 %d 列" % (len(points), len(offchain), len(themes)))
 print("画布 %d × %d" % (payload["W"], H))
-print("\n主题（按教材顺序）:")
+print("\n知识域（按 Marble 12 域表序）:")
 for t in themes:
     bells = ",".join(LAYER_LABEL[i] for i in range(len(LAYERS)) if t["counts"][i])
-    print("  %-10s %2d 条 | 最大单册 %d | %s" % (t["name"], t["n"], t["maxCount"], bells))
-print("\n最长链: %s %d 条" % (longest["name"], longest["n"]))
+    print("  %-12s %3d 条 | %d 个教材主题 | 最大单册 %2d | %s"
+          % (t["name"], t["n"], len(t["sub"]), t["maxCount"], bells))
+print("\n最长一域: %s %d 条" % (longest["name"], longest["n"]))
 print("\n未上链 %d 条（活动/复习）:" % len(offchain))
 for c in offchain[:6]:
     print("   ", LAYER_LABEL[layer_of[(c["grade"], c["semester"])]], c["unit_name"], "|", c["text"][:40])
