@@ -219,6 +219,25 @@ def unit_pages(doc) -> list[tuple[str, int, int]]:
     return out
 
 
+def page_text(doc, idx: int) -> str:
+    """取某一 pdf 页的正文（去掉页码 / 单元名 / 「阅读」这类页头），截 600 字。"""
+    if not (0 <= idx < doc.page_count):
+        return ""
+    body = []
+    for t in tokens(doc[idx]):
+        f = flat(t)
+        if PAGE_RE.match(f) or UNIT_RE.match(f) or f in ("阅读", "活动·探究"):
+            continue
+        if len(f) < 4:
+            continue
+        body.append(f)
+    text = "".join(body)
+    # 「活动·探究」单元的引导语页会把单元名和「活动·探究」排在第一行
+    text = re.sub(r"^第[一二三四五六七八九十]{1,2}单元", "", text)
+    text = re.sub(r"^活动·探究", "", text)
+    return text[:600]
+
+
 def intro_of(doc, idx: int) -> str:
     """单元扉页前一页：去掉页码/单元名/「阅读」后的整页散文，就是引导语。"""
     best = ""
@@ -255,9 +274,12 @@ def main(targets: list[str]) -> None:
         for i, (uname, printed, idx) in enumerate(raw):
             start = printed - 1                     # 扉页前一页是单元起始（引导语）
             end = raw[i + 1][1] - 2 if i + 1 < len(raw) else 10 ** 6
+            # 引导语就是「单元起始页」那一页（按印刷页定位，别靠「扉页前一页」猜：
+            # 每个阅读页的页头都印着「第X单元 阅读」，扉页检测落在第一课那页，前两页不一定是引导语）
+            intro = page_text(doc, start + offset - 1) or intro_of(doc, idx)
             units.append({"name": uname, "no": uname[1:-2], "page": start,
                           "printed_end": None if i + 1 == len(raw) else end,
-                          "intro": intro_of(doc, idx), "items": []})
+                          "intro": intro, "items": []})
 
         for e in entries:
             page = e.get("page")
@@ -286,6 +308,7 @@ def main(targets: list[str]) -> None:
             for u in units:
                 if u["name"] == uname:
                     u["items"] = []
+                    u["intro"] = ""
                     u["stats"] = {"items": 0, "lessons": 0, "self_read": 0, "tasks": 0}
                     u["pending"] = True
                     u["note"] = SRC_NOTES[bid][uname]
