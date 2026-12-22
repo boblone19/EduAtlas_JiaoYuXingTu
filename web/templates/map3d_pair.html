@@ -771,7 +771,10 @@ function drawRuler(g){
     items.push({y: y, on: on, txt: txt, li: li, gh: gh});
   }
   c.font = baseF + "px system-ui";
-  let mw = 0; items.forEach(it=>{ if(it.li % step === 0) mw = Math.max(mw, c.measureText(it.txt).width); });
+  // 幼儿园三环（幼小/幼中/幼大）是 2 字，再抽稀就只剩"幼小"一个，三环读不成"小→中→大"，
+  // 所以它们永远标满，抽稀只压在 18 册上
+  const isPre = li0 => li0 < (g.pre || 0);
+  let mw = 0; items.forEach(it=>{ if(it.li % step === 0 || isPre(it.li)) mw = Math.max(mw, c.measureText(it.txt).width); });
   if(left){
     // 右对齐、锚点在 tx-13：要保证 tx-13-mw 不越界，最多把轴往里推，不许推出盘心
     tx = Math.max(tx, Math.min(mw + 17, W * 0.46));
@@ -788,7 +791,7 @@ function drawRuler(g){
     const y = it.y, on = it.on;
     c.fillStyle = `rgba(${rgb},0.30)`;
     if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
-    if(it.li % step) return;
+    if(it.li % step && !isPre(it.li)) return;
     c.font = (on ? "600 " : "") + baseF + "px system-ui"; c.textAlign = left ? "right" : "left";
     // 上界环的刻度更淡，而且不塞进 g.lab：它没有条目起点，点它过滤不出任何东西
     c.fillStyle = it.gh ? "rgba(120,142,176,0.40)"
@@ -812,12 +815,13 @@ function drawRuler(g){
     return;
   }
   if(stack){
-    // 竖排时两盘上下紧挨，名字放盘内顶部，别跑到外面去撞另一盘
+    // 竖排时两盘上下紧挨，名字放盘外上方一行：原来压在盘内顶部（b.y0+30）会撞上
+    // 标尺最上面那三格（幼小/幼中/幼大）——窄屏标尺就在盘左、21 格从盘顶起算
     c.font = "600 13px system-ui";
     c.fillStyle = g.palette[0].c;
-    c.fillText(g.title, Math.max(70, Math.min(W-70, mid)), b.y0 + 30);
+    c.fillText(g.title, Math.max(70, Math.min(W-70, mid)), b.y0 - 20);
     c.font = "10.5px system-ui"; c.fillStyle = "rgba(126,146,176,0.8)";
-    c.fillText(g.sub + " · 点一下飞进去 →", Math.max(70, Math.min(W-70, mid)), b.y0 + 47);
+    c.fillText(g.sub + " · 点一下飞进去 →", Math.max(70, Math.min(W-70, mid)), b.y0 - 4);
     c.shadowBlur = 0;
     return;
   }

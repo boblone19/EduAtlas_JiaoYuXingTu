@@ -19,7 +19,7 @@ D-152：两个单盘（map3d.html / map3d-marble.html）已退到 `output/web/_l
   data/derived/marble_coverage.json  state 三态（has/form/none），用来判"他们独有"
 产物：output/web/map3d-pair.html
 """
-import json, io, os, math, collections, sys
+import json, io, os, math, collections, sys, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -79,11 +79,17 @@ def build_cn():
     # 挂在**最里面三环**（学前 3 岁 / 4 岁 / 5 岁），人教版这根轴就成了 3–15 岁连续的。
     # 做法是整根轴往后挪 3 格（units 的 li +3），而不是在轴外另起一个小盘：
     # 时间轴只有一根，学前在最里、九下在最外，读者顺着半径读下来就是"长大"。
-    PRE = [("学前 3 岁", "3–4"), ("学前 4 岁", "4–5"), ("学前 5 岁", "5–6")]
+    # D-209：这三环原来叫「学前 3 岁 / 4 岁 / 5 岁」，是按**年龄**命名，而下面 18 环是按**册次**
+    # 命名（一年级上…九年级下）—— 一根标尺上两套命名，读起来像两段拼起来的。改成幼儿园的
+    # 小/中/大班（幼小／幼中／幼大），整根轴就统一成"在哪个班/哪一册"。
+    PRE = [("幼小", "3–4"), ("幼中", "4–5"), ("幼大", "5–6")]
     SH = len(PRE)
     for u in d["units"]:
         u["li"] += SH
     d["books"] = [{"label": l, "age": a, "pre": 1} for l, a in PRE] + d["books"]
+    # 册次写法：「一年级上」→「一年级 上」，学期和年级拆成两个词，标尺上下 18 格左右对齐成一列
+    for b in d["books"]:
+        b["label"] = re.sub(r"^(.+?级)([上下])$", r"\1 \2", b["label"])
     # 旋臂（12 条过程能力）的 per 是以"册次序号"为键的，跟着挪
     for b in d["bridges"]:
         b["per"] = {str(int(k) + SH): v for k, v in b["per"].items()}
@@ -442,7 +448,7 @@ def main():
     # D-190：数学分小学/初中报数，借湘教的单列——这样"人教版自己编了多少"和"中国侧有没有这块"
     # 是两个数，不混成一个
     _cnconc = json.load(io.open(CONC, encoding="utf-8"))["concepts"] if os.path.exists(CONC) else []
-    cn_sub = "学前 %d 条《指南》%d 环 · 小学数学 %d + 初中数学 %d（借湘教 %d）· 语文 %d · 英语 %d · %d 册" % (
+    cn_sub = "幼儿园 %d 条《指南》%d 环（幼小/幼中/幼大） · 小学数学 %d + 初中数学 %d（借湘教 %d）· 语文 %d · 英语 %d · %d 册" % (
         len(_cnconc), dcn.get("preBooks", 0),
         st["mathPri"], st["mathJhs"], st["borrowed"], st["chn"], st["en"],
         len(dcn["books"]) - dcn.get("preBooks", 0))
@@ -461,7 +467,7 @@ def main():
     # 人教版这根轴上"册次"和"起始年龄"是一一对应的（见 data/derived/grade_age.json），
     # 所以轴名把两件事一起写出来——右盘只有年龄，两盘才读得成同一把尺
     cn_ages = [b["age"] for b in dcn["books"] if b.get("age")]
-    cn_axis = ("星环 = 起始年龄（%s–%s 岁）· 学前 %d 环 + 18 册"
+    cn_axis = ("星环 = 起始年龄（%s–%s 岁）· 幼小/幼中/幼大 %d 环 + 18 册"
                % (cn_ages[0].split("–")[0], cn_ages[-1].split("–")[-1], dcn.get("preBooks", 0))
                ) if cn_ages else "星环 = 册次（18 环）"
 
@@ -506,6 +512,7 @@ def main():
          "grav": grav_of(ecn, len(pcn),
                          [(a, b, h) for a, b, h in ecn if pcn[a]["w"] != pcn[b]["w"]]),
          "age": [b.get("age", "") for b in dcn["books"]],
+         "pre": dcn.get("preBooks", 0),
          "subj": [{"w": k, "name": NEB_NAME[s]} for k, s in enumerate(NEB_ORDER)]},
         {"k": "mb", "title": "星系~海外版", "sub": mb_sub,
          "axis": mb_axis, "side": 1, "enter": "_legacy/map3d-marble.html",
