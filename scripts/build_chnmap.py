@@ -256,7 +256,9 @@ for zi, dom in enumerate(AXIS_ORDER):
     for name in names:
         _per = collections.Counter(i["b"] for i in by_name[name]["items"])
         _mxn = max(_per.values()) if _per else 1
-        _ncol = max(1, (_mxn + 1) // 2)
+        # 一条线在一册里的点排成一行：一行放得下就不折行，层内不会出现上下错位，
+        # 单元先后也只剩「左→右」一个方向，读起来不会有第二种解释。
+        _ncol = max(1, _mxn)
         _wslot = max(40, _ncol * 12 + 14)
         metas.append((name, _wslot, _ncol))
         slotW += _wslot
@@ -281,14 +283,22 @@ for zi, dom in enumerate(AXIS_ORDER):
     sx = left0
     for name, wslot, ncol in metas:
         items = by_name[name]["items"]
-        inner = (wslot - ncol * 12) / 2.0
         for li in range(len(LAYERS)):
             group = [i for i in items if i["b"] == LAYERS[li]]
-            group.sort(key=lambda i: (i["u"], i["i"]))
+            # 单元名是「第一单元·识字」这种中文数字，直接按字符串排会变成
+            # 一 < 七 < 三 < 二 < 五（码点序），必须换成册内单元序再排。
+            group.sort(key=lambda i: (_UNO.get((i["b"], i["u"]), 0), i["i"]))
+            # 一册放得下一行就居中一行；放不下才折两行，先出现的单元在下行。
+            # 这样只有一格点的册（比如三上阅读策略各线）不会从层线上错开 9px。
+            one_row = len(group) <= ncol
+            ucol = len(group) if one_row else ncol
+            inner = (wslot - max(1, min(ncol, ucol)) * 12) / 2.0
             for k, it in enumerate(group):
-                col, row = k % ncol, k // ncol
+                col, row = (k, 0) if one_row else (k % ncol, k // ncol)
                 px = sx + inner + (col + .5) * 12
-                off = 0 if ncol == 1 else (ROW_OFF if row else -ROW_OFF)
+                # 一册里点不超过 2 行；先出现的单元画在下面那一行 —— 整页是「越往上越晚」，
+                # 册内也用同一个方向，读者才不会把「第一单元」看成排在第八单元之后。
+                off = 0 if one_row else (-ROW_OFF if row else ROW_OFF)
                 py = H - PAD_BOTTOM - li * LAYER_GAP + off
                 points.append({
                     "x": round(px, 1), "y": py, "r": 4.4,
