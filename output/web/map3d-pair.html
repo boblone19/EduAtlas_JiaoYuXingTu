@@ -188,7 +188,7 @@ const SPR = G.map(g=>{
 
 /* ============ 状态 ============ */
 let spin = false;          // 默认不转：这张图是用来对读两套标尺的
-let showArms = true;       // 旋臂（12 条过程能力）默认淡显，可关：它是最容易被读成"假线"的一层
+let showArms = false;      // D-204：旋臂层下线（用户不需要）。数据与 drawArms 都留着，改回 true 即恢复
 let showGhost = true;      // 孤星（教材 × Marble 覆盖差）
 let filterSub = -1;        // -1 = 全部科目；否则 = 大星云（科目）序号
 let focusRing = -1;        // 选中的星环（册 / 年龄圈），-1 = 没选；点标尺刻度就是选它
@@ -1204,13 +1204,7 @@ function buildChips(){
   sp.textContent = "自转";
   sp.onclick = ()=>{ spin = !spin; buildChips(); };
   chips.appendChild(sp);
-  if(focus>=0 && (G[focus].arms||[]).length){
-    const am = document.createElement("div");
-    am.className = "chip" + (showArms?" on":"");
-    am.textContent = "旋臂";
-    am.onclick = ()=>{ showArms = !showArms; buildChips(); };
-    chips.appendChild(am);
-  }
+  // D-204：旋臂层下线，开关按钮一并撤掉（数据、drawArms、悬停提示都保留，恢复只需把 showArms 改回 true）
   if(focus>=0 && G[focus].k==="mb"){
     const gh = document.createElement("div");
     gh.className = "chip" + (showGhost?" on":"");
