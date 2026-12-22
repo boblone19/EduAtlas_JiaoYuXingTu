@@ -32,7 +32,11 @@ OUT = os.path.join(ROOT, "output/web/map3d-pair.html")
 
 R0 = 96.0                                  # 内圈留一段真空给银心
 OUTER = 596.0                              # 两盘都撑到同一个外径（环距由册付数自适应算出来）
-DR_MB = 50.0                               # Marble 盘 11 圈（3–13 岁）
+# D-205：Marble 盘按 3–15 岁铺 13 环。它的条目起点最晚只到 13 岁，
+# 但有 110 条（数学 34 / 英语 30 …）的 ageRangeEnd 到 14–15 岁；原来只铺 11 环（3–13），
+# 延伸段在盘上完全看不见，跟人教版那根拉到 15 岁的轴摆一起就像"海外版缺了两年"。
+# 现在 14、15 两环照年龄刻度画出来但不落星（ghost），只表示"内容还有延伸"。
+DR_MB = (596.0 - 96.0) / 12                 # Marble 盘 13 圈（3–15 岁），两盘外径相同
 DEP = 7.0
 
 
@@ -442,7 +446,18 @@ def main():
         len(_cnconc), dcn.get("preBooks", 0),
         st["mathPri"], st["mathJhs"], st["borrowed"], st["chn"], st["en"],
         len(dcn["books"]) - dcn.get("preBooks", 0))
-    mb_sub = " + ".join("%s %d" % (s["cn"], s["n"]) for s in dmb["subj"]) + " · 外部对照"
+    mb_sub = (" + ".join("%s %d" % (s["cn"], s["n"]) for s in dmb["subj"])
+              + " · 外部对照")
+
+    # D-205：Marble 的 ageRangeStart 最晚 13 岁（所以有星的只有 11 环），
+    # 但 ageRangeEnd 到 14–15 岁：几何 3–15、Algebra 11–14 那些条目都延伸到初中。
+    # 这条轴要说清两件事，否则"3–13"会被读成"海外版比人教版少两年"。
+    _ext = [p for p in pmb if p.get("a2")]
+    _e14 = sum(1 for p in _ext if p["a2"] >= 14)
+    _e15 = sum(1 for p in _ext if p["a2"] >= 15)
+    # 轴文案一行画在盘下（507px 视口就会出界），所以短：细节放 sub 行
+    mb_axis = "星环 = 起点年龄 3–13 岁（11 环有星）· 外两环虚线 = 上界"
+    mb_sub += " · %d 条延伸到 14–15 岁" % _e14
     # 人教版这根轴上"册次"和"起始年龄"是一一对应的（见 data/derived/grade_age.json），
     # 所以轴名把两件事一起写出来——右盘只有年龄，两盘才读得成同一把尺
     cn_ages = [b["age"] for b in dcn["books"] if b.get("age")]
@@ -493,7 +508,9 @@ def main():
          "age": [b.get("age", "") for b in dcn["books"]],
          "subj": [{"w": k, "name": NEB_NAME[s]} for k, s in enumerate(NEB_ORDER)]},
         {"k": "mb", "title": "星系~海外版", "sub": mb_sub,
-         "axis": "星环 = 起始年龄（3–13 岁）", "side": 1, "enter": "_legacy/map3d-marble.html",
+         "axis": mb_axis, "side": 1, "enter": "_legacy/map3d-marble.html",
+         # D-205：最后两环没有条目起点，只标上界 —— 虚线画，不落星、不可点
+         "ghost": 2,
          "kinds": ["恒星 · 概念", "行星 · 程序", "小行星 · 表征",
                    "星云气 · META", "小行星 · 语言"],
          "palette": [{"c": "#6fd6e8", "rgb": [111, 214, 232]},
@@ -502,7 +519,7 @@ def main():
          "gain": 1.0,
          # 雾的单独系数：Marble 的点稀，同样的雾在它那盘上会盖过星点
          "fogK": 0.50,
-         "ruler": [str(a) + " 岁" for a in range(3, 14)], "cells": cmb, "pts": pmb,
+         "ruler": [str(a) + " 岁" for a in range(3, 16)], "cells": cmb, "pts": pmb,
          "edges": emb, "xedges": xmb, "sec": secs_mb, "bands": bands_mb,
          "grav": grav_of(emb, len(pmb), xmb),
          "subj": [{"w": i, "name": s["cn"]} for i, s in enumerate(dmb["subj"])]},

@@ -127,8 +127,10 @@ let W=0,H=0,DPR=1,cx0=0,cy0=0;
    DPR 变了要重设，所以这里是个函数而不是常量。 */
 const PX = n => Math.max(1, Math.round(n*DPR))/DPR;
 
-/* 每朵盘的环距：12 圈与 11 圈都撑到同一个外径 */
-G.forEach(g=>{ g.n = g.ruler.length; g.dr = (OUTER - 96)/(g.n - 1); g.px = 0; g.py = 0; });
+/* 每朵盘的环距：18 册 21 环 与 3–15 岁 13 环 都撑到同一个外径
+   g.ghost = 末尾几环没有条目起点（Marble 的 14、15 岁）：照刻度画虚线，不落星、不可点 */
+G.forEach(g=>{ g.n = g.ruler.length; g.dr = (OUTER - 96)/(g.n - 1); g.px = 0; g.py = 0; g.ghost = g.ghost|0; });
+const ghostFrom = g => g.n - (g.ghost||0);
 
 /* 点的世界坐标 = 星团中心 + 相对偏移（盘内局部坐标，两盘共用一套投影）
    进入星团后 ox/oz 会在 ex/ez 之间按 p.f 插值，散成小太阳系 */
@@ -285,9 +287,11 @@ function drawRings(g){
   // （11 环）密一倍的网格，盘面被"格子"压住；`ringStep: 2` 只画隔一条，视觉回到 11 条，
   // 但刻度、点击、卡片仍按 21 环走 —— 抽的是线，不是数据。
   const step = g.ringStep || 1;
+  const gFrom = ghostFrom(g);
   for(let li=0; li<g.n; li++){
-    const sel = picking && focusRing===li;
-    if(step > 1 && li % step && !sel) continue;   // 选中的那条无论奇偶都要画出来
+    const gh = li >= gFrom;                       // 上界环：没有起点，只标刻度
+    const sel = !gh && picking && focusRing===li;
+    if(step > 1 && li % step && !sel && !gh) continue;
     const r = 96 + li*g.dr;
     c.beginPath();
     // D-203：分段数按半径给。原来是死数 96 段：外圈 r=596 时一段弦长 39px，
@@ -301,9 +305,14 @@ function drawRings(g){
     }
     // 外圈衰减：0.52 → 0.86，边上的环几乎只剩一丝，视线才往盘心的星上落
     const base = 0.085*(1 - li/(g.n-1)*0.86);
-    c.strokeStyle = `rgba(${rgb},${(sel ? 0.34 : base*(picking?0.42:1)).toFixed(3)})`;
+    // D-205：上界环用虚线、比实环更淡（0.055 上下）—— 0.10 试过，比旁边衰减到 0.01 的实环还亮，
+    // 反而成了盘上最扎眼的一圈，读者会以为那才是"真正的边界"
+    c.setLineDash(gh ? [PX(2), PX(6)] : []);
+    c.strokeStyle = gh ? `rgba(${rgb},0.055)`
+                       : `rgba(${rgb},${(sel ? 0.34 : base*(picking?0.42:1)).toFixed(3)})`;
     c.lineWidth = sel ? PX(1.7) : PX(1); c.stroke();
   }
+  c.setLineDash([]);
   c.restore();
 }
 
@@ -673,13 +682,15 @@ function drawRuler(g){
   // 刻度文本先算出来再定量长：「一年级上 · 6 岁」比旧的「1上」宽得多，
   // 左边距只有 60 来像素，不夹一下就会被画布切掉半截（2026-12-21 改册次写法后暴露）
   const items = [];
+  const gFrom = ghostFrom(g);
   for(let li=0; li<g.n; li++){
     const y = y0 + (y1-y0)*li/(g.n-1);
-    const on = (focusRing === li && g.i === focus);
+    const gh = li >= gFrom;                        // D-205：上界环，只标刻度、不作册次
+    const on = (!gh && focusRing === li && g.i === focus);
     // 年龄是两套时间轴唯一能对读的量：全景下选中才标（挤），飞进去之后每格都标（有地方）
     const showAge = g.age && g.age[li] && (on || (focus >= 0 && g.i === focus));
-    const txt = g.ruler[li] + (showAge ? " · " + g.age[li] + " 岁" : "");
-    items.push({y: y, on: on, txt: txt, li: li});
+    const txt = g.ruler[li] + (showAge ? " · " + g.age[li] + " 岁" : "") + (gh ? " 上界" : "");
+    items.push({y: y, on: on, txt: txt, li: li, gh: gh});
   }
   c.font = baseF + "px system-ui";
   let mw = 0; items.forEach(it=>{ if(it.li % step === 0) mw = Math.max(mw, c.measureText(it.txt).width); });
@@ -701,9 +712,11 @@ function drawRuler(g){
     if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
     if(it.li % step) return;
     c.font = (on ? "600 " : "") + baseF + "px system-ui"; c.textAlign = left ? "right" : "left";
-    c.fillStyle = on ? "rgba(196,220,255,0.98)" : "rgba(120,142,176,0.62)";
+    // 上界环的刻度更淡，而且不塞进 g.lab：它没有条目起点，点它过滤不出任何东西
+    c.fillStyle = it.gh ? "rgba(120,142,176,0.40)"
+                        : (on ? "rgba(196,220,255,0.98)" : "rgba(120,142,176,0.62)");
     c.fillText(it.txt, left ? tx-13 : tx+13, y+4);
-    g.lab.push({x: left ? tx-13 : tx+13, y: y+4, li: it.li});
+    if(!it.gh) g.lab.push({x: left ? tx-13 : tx+13, y: y+4, li: it.li});
   });
   // 星系名 + 口径 + 进入提示（压在星点上，必须带一层暗描边才读得清）
   const mid = (b.x0+b.x1)/2;
