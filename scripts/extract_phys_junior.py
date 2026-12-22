@@ -197,7 +197,7 @@ def is_subhead(ln: dict, body: float) -> bool:
     return bool(re.search(r"[\u4e00-\u9fa5]", txt))
 
 
-def scan_section(doc, pdf_start: int, pdf_end: int) -> dict:
+def scan_section(doc, pdf_start: int, pdf_end: int, section_title: str = "") -> dict:
     subheads, practices, examples, blocks = [], [], [], collections.Counter()
     chars = 0
     body = body_size_of(doc, pdf_start, pdf_end)
@@ -216,6 +216,9 @@ def scan_section(doc, pdf_start: int, pdf_end: int) -> dict:
             if is_subhead(ln, body):
                 name = re.sub(r"^[^\u4e00-\u9fa5A-Za-z]+", "", ln["text"]).strip()
                 name = re.sub(r"^(科学世界|科学·技术·社会·环境|STS)\s*", "", name).strip()
+                # 节内首行常把节标题再用 14pt 蓝字排一遍，这不是知识点
+                if norm(name) == norm(section_title):
+                    continue
                 if name and (not subheads or subheads[-1]["name"] != name):
                     subheads.append({"name": name, "page": p})
     return {"subheads": subheads, "practices": practices, "examples": examples,
@@ -244,11 +247,11 @@ def main(book_id: str) -> None:
             pdf_end = min(pdf_end, back[0]["page"] + offset - 1)
         if pdf_end < pdf_start:
             pdf_end = pdf_start
-        sc = scan_section(doc, pdf_start, pdf_end)
+        sc = scan_section(doc, pdf_start, pdf_end, s["name"])
         # 有的节整节就是一个探究（八上「凸透镜成像的规律」只有问题/实验/想想议议三个栏目，
         # 没有小标题），这时节的标题本身就是唯一的知识颗粒，拿它兜底并标记来源。
         if not sc["subheads"]:
-            sc["subheads"] = [{"name": s["name"], "page": s["page"], "from": "title"}]
+            sc["subheads"] = [{"name": s["name"], "page": s["page"] + offset, "from": "title"}]
         # 跨学科实践的小标题是按 y 扫出来的（项目提出/项目分析/项目实施的版面顺序与阅读顺序不一致），
         # 一律按页序排，页内按出现顺序。
         sc["subheads"].sort(key=lambda h: h["page"])
@@ -301,13 +304,20 @@ def emit_primary_schema(book_id, meta, chapters, offset, doc, out_dir: Path):
         uid = "%s-u%d" % (book_id, i)
         examples, practices, subheads = [], [], []
         for s in ch["sections"]:
+            for e in s.get("examples", []):
+                examples.append({"label": "", "no": len(examples) + 1,
+                                 "page": e["page"] - offset, "pdf_page": e["page"],
+                                 "section": s["sid"]})
             for p in s["practices"]:
                 practices.append({"label": p["label"], "block": "practice",
                                   "page": p["page"] - offset, "pdf_page": p["page"],
                                   "text": p["text"], "section": s["sid"]})
             for h in s["subheads"]:
-                subheads.append({"name": h["name"], "page": h["page"] - offset,
-                                 "pdf_page": h["page"], "section": s["sid"]})
+                rec = {"name": h["name"], "page": h["page"] - offset,
+                       "pdf_page": h["page"], "section": s["sid"]}
+                if h.get("from"):
+                    rec["from"] = h["from"]
+                subheads.append(rec)
         printed_end = max((s["printed_end"] for s in ch["sections"]), default=ch["page"])
         detail = {
             "unit_id": uid, "book_id": book_id, "index": i, "no_cn": None, "no": ch["no"],
@@ -319,7 +329,7 @@ def emit_primary_schema(book_id, meta, chapters, offset, doc, out_dir: Path):
             "sections": [{"no": s["no"], "title": s["name"], "page": s["page"],
                           "sid": s["sid"]} for s in ch["sections"]],
             "appendix": [],
-            "stats": {"examples": 0, "practices": len(practices),
+            "stats": {"examples": len(examples), "practices": len(practices),
                       "subheads": len(subheads), "sections": len(ch["sections"]),
                       "chars": sum(s["stats"]["chars"] for s in ch["sections"]),
                       "pages": printed_end - ch["page"] + 1},
