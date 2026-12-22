@@ -1,25 +1,27 @@
 # 项目说明（SPEC）
 
-> EduAtlas_JiaoYuXingTu（教育星图）· 草案 v0.2 · 2026-12-17 起草 / 2026-12-21 更名
+> EduAtlas_JiaoYuXingTu（教育星图）· 草案 v0.3 · 2026-12-17 起草 / 2026-12-21 更名 / 2026-12-22 同步初中六科、星图星系群、概念地图家族与外部对照层
 > 本文是项目的「宪法」：范围、架构、数据契约以本文为准。有变更请改本文并在 `docs/DECISIONS.md` 追加一条记录。
+> 门面导航（怎么用、入口地图、构建命令）见 [`../README.md`](../README.md)；本文只记技术契约，决策背景见 `DECISIONS.md`。
 > 星系隐喻的具体约定（层级、几何编码、连线准入）见 [`galaxy-design.md`](galaxy-design.md)，不重复写在这里。
 
 ## 1. 一句话定位
 
-把小学教材（语文 / 数学 / 英语）的原始内容，变成**结构化的、可被程序消费的知识单元**，再在其上生成帮助孩子学习的互动形态：**互动游戏、脑图总结、知识扩展**。
+把小学与初中教材（语文 / 数学 / 英语 / 物理 / 化学 / 历史，当前 60 册）的原始内容，变成**结构化的、可被程序消费的知识单元**，再在其上生成帮助学习的形态：**互动练习、脑图总结、知识扩展、跨册知识地图**。
 
-2026-12-21 起项目定名 **教育星图（EduAtlas_JiaoYuXingTu）**：上面这层结构化知识，用一套**星系隐喻**做成可漫游的总图
-（`map3d.html` 主图 / `map3d-pair.html` 星系群），让孩子和家长先"看见全貌"再落到具体单元。
-星图是**导航层**，不新增内容；每个星点仍必须追回教材印刷页。
+2026-12-21 起项目定名 **教育星图（EduAtlas_JiaoYuXingTu）**：结构化知识用一套**星系隐喻**做成可漫游的总图。当前唯一星图入口是 [`output/web/map3d-pair.html`](../output/web/map3d-pair.html)（**星系群**：人教版 × 海外 Marble 版双星系同屏）；早期单盘 `map3d.html` / `map3d-marble.html` / 锥体版已退到 `output/web/_legacy/`，仅存档。
+
+星图与概念地图是**导航层**，不新增教材内容；每个星点 / 概念仍必须能追回教材印刷页（外部 Marble 对照数据除外，其来源与许可单独标注）。Marble 覆盖、课标对照、过程能力层同属**参照 / 导航层**：它们消费知识层产物做跨体系对照，不冒充人教版教材内容。
 
 ## 2. 目标用户与场景
 
 | 用户 | 场景 | 期望 |
 | --- | --- | --- |
-| 孩子（6–12 岁） | 课后复习、预习、玩着学 | 短、有趣、即时反馈、不需要打字 |
+| 小学孩子（6–12 岁） | 课后复习、预习、玩着学 | 短、有趣、即时反馈、不需要打字 |
+| 初中学生（12–15 岁） | 按单元 / 课题浏览结构、跨册检索、看知识地图 | 结构清晰、可追溯、不硬造知识点 |
 | 家长（本项目直接使用者） | 挑单元、看进度、判断掌握度 | 内容忠实于教材、可信任、不超纲 |
 
-设计上的硬约束：**孩子端单次交互不超过 3 分钟**，一切内容都必须能追溯到课本的具体页码。
+设计上的硬约束：**小学孩子端单次交互不超过 3 分钟**，一切教材内容都必须能追溯到课本的具体页码；初中段以结构浏览与检索为主，颗粒比小学粗（见 §4.9）。
 
 ## 3. 核心架构：三层
 
@@ -36,6 +38,16 @@
 **分层的判据**：换一个新形态（比如做「听写小程序」）时，只应新增活动层代码，内容层与知识层不动。做不到就说明分层错了。
 
 关键推论：**先做深一册，再横向铺开**。单册打样跑通三层，比 32 册只做提取有用得多。
+
+在三层之上还有两类**消费层**（不改变三层数据契约）：
+
+```
+导航 / 对照层  图谱 · 星图 · 对照  消费知识层与内容层产物 → 星系群、六张学科概念地图、Marble / 课标对照、过程能力层
+活动层        练习 · 脑图 · 扩展  知识点 → 互动游戏 / 脑图 / 知识扩展卡（见 §5）
+```
+
+- **导航层**：星图、概念地图、Marble / 课标对照、过程层，只做可视化与跨册 / 跨体系关系，不新增教材事实；星点与概念必须可回溯到 `concepts.json` 与教材页码。
+- **初中结构层**：初中语文 / 英语 / 历史等学科只抽「单元 → 课 / 篇目」结构（无生字表、无单元目标、无知识点层），是内容层的轻量形态，不强行套用小学的字级 / 知识点契约（见 §4.9）。
 
 ## 4. 数据契约（草案，M1 定稿）
 
@@ -55,6 +67,8 @@
   "extractor": "build_manifest.py@0.1"
 }
 ```
+
+`subject` 取值 `chn | math | en | phy | chem | hist`（数据目录与脚本统一用 `en`，不是早期文档里的 `eng`）；初中册 ID 用年级 7–9，如 `math-g7a`、`phy-g8a`、`chem-g9a`、`hist-g7a`、`chn-g9b`、`en-g9a`。湘教补充册在人教版 ID 后加 `-hn` 后缀（如 `math-g8a-hn`），其 `meta.json` 用 `borrowed: true` 与 `source_publisher` 标明是借证据，不冒充人教版（D-185 / D-217）。
 
 ### 4.2 目录 `toc.json`
 
@@ -151,7 +165,7 @@ M3 新增的课级字段（12 册通用，`chn-g1a` 单册阶段没有）：
 字段原则：**`page` 必填且为课本印刷页码**；`text` 保持原文不改写；拼音一律是解码后的带调形式，
 原始编码留在 `data/pinyin_map.json` 的映射里可反查。
 
-### 4.7 数学内容层 `data/derived/math/<canonical_id>/`（M5 起步）
+### 4.7 数学内容层 `data/derived/math/<canonical_id>/`（小学 12 册；初中见 §4.9）
 
 数学和语文的版面差别在**结构层级**：语文目录给到「课」，数学目录只给到「单元」。
 所以数学先做单元级，字段如下（`scripts/extract_math.py` 产）：
@@ -177,7 +191,7 @@ M3 新增的课级字段（12 册通用，`chn-g1a` 单册阶段没有）：
 当前规模：**12 册 / 102 单元 / 424 例题 / 351080 字**，`docs/math-units.md` 是可核对的目录总表，
 `scripts/qc_math.py` 检查页区间首尾相接、正文密度离群、例题断号。
 
-### 4.8 数学知识点层与活动层（M5 打样）
+### 4.8 数学知识点层与活动层（小学段；初中数学见 §4.9）
 
 知识点层（`scripts/build_math_knowledge.py`）把单元内容层和单元目标拼成「这一单元学什么」：
 
@@ -242,7 +256,7 @@ M3 新增的课级字段（12 册通用，`chn-g1a` 单册阶段没有）：
   「教材原题 N 道 · 按本单元题型生成 M 道」。5 个单元合计 80 道，全站口算 452 → 532 道。
 - 分数在页面上用上下结构渲染（`.fr`），题面和选项都是；错题本里退化为 `3/5` 斜线写法（共用模块，不做科目特化）。
 
-**英语（一册一页，8 册全通）**（`scripts/extract_english.py` + `extract_english2.py` →
+**英语（小学 8 册，一册一页全通；初中 5 册见 §4.9）**（`scripts/extract_english.py` + `extract_english2.py` →
 `data/derived/en/<book>/`，`scripts/build_en_web.py` → `output/web/en/<book>/index.html`）：
 
 - 素材 PDF **有文本层**，不走 OCR：对话、单词、栏目名都能直接抽。体积大（254 MB 级）是排版图多。
@@ -312,7 +326,69 @@ extras[]   知识扩展卡（教材之外，标注来源）
 内联的原因很实际：`file://` 下浏览器禁止 `fetch` 本地 JSON，拆文件就变成「必须起服务器」，
 和「家长双击就能用」冲突。全册 49 课打包后每页约 470 KB。
 
-## 5. 三种形态（M2 定义与落地）
+### 4.9 初中六科内容 / 结构层（2026-12 并入）
+
+初中段（七至九年级）与小学共用 `data/derived/<subject>/<canonical_id>/` 目录与 `meta.json` 契约（§4.1），但颗粒度按学科分两类，**不强行套用小学的字级 / 口算 / 生字表契约**：
+
+| 学科 | 册数与 ID | 抽取 / 构建脚本 | 颗粒与特殊约定 |
+| --- | --- | --- | --- |
+| 初中数学 | 6 册 `math-g7a/g7b/g8a/g8b/g9a/g9b`，另 3 个湘教补充 `math-g8a-hn/g8b-hn/g9b-hn` | `extract_math_junior.py` → `build_math_knowledge.py`（初中段）→ `build_math_web.py`；湘教借证据 `extract_math_supp.py` | 单元 / 课题 + 知识点；12 个域贯穿小学 12 册与初中 6 册（D-241 / D-242）；`-hn` 册 `borrowed:true`，只作对照证据（D-185 / D-217） |
+| 初中语文 | 6 册 `chn-g7a…g9b` | `extract_chn_junior.py` → `build_chn_j_web.py` | **纯结构层**：单元 → 课 / 篇目（含古诗文、名著导读），不做小学式生字 / 拼音 / 三表契约；页面模板 `web/templates/chn_j.html` |
+| 初中英语 | 5 册 `en-g7a/g7b/g8a/g8b/g9a`（无九下） | `extract_en_junior.py` → `build_en_web.py`（与小学共用）；`align_en_editions.py` / `en_vocab.py` / `extract_en_themes.py` 辅助 | 单元 / 课 + 词表 / 主题（有则抽）；小学 8 册与初中 5 册同处 `en/`，书架分两段（D-229） |
+| 物理 | 3 册 `phy-g8a/g8b/g9c` | `extract_phys_junior.py` → `build_phys_knowledge.py` → `build_phy_web.py` | 章节 + 知识点；`phy/` 为新学科目录，模板 `phy.html` |
+| 化学 | 2 册 `chem-g9a/g9b` | `extract_chem_junior.py` → `build_chem_knowledge.py` → `build_chem_web.py` | 单元 / 课题 + 知识点；模板 `chem.html` |
+| 历史 | 6 册 `hist-g7a…g9b` | `extract_hist_junior.py`（文本层）+ `extract_hist_scan.py`（扫描 OCR）→ `build_hist_web.py` | **纯结构层**：单元 → 课 / 子目；模板 `hist.html` |
+
+约定：
+
+- **同目录分段**：初中语文 / 数学 / 英语与小学同处 `chn/`、`math/`、`en/`，靠年级 `g7+` 与门户 `#jhs` 锚点分段，不另开顶层目录；物理 / 化学 / 历史是新增学科目录。
+- **纯结构层学科**（初中语文、历史及英语部分册）只保证「单元 → 课 / 篇目 / 章节」结构与印刷页码可追溯，不产生字表、单元目标、知识点 JSON；星图与概念地图对这些学科只取结构节点，不编造知识点。
+- **扫描件 OCR 例外**：初中历史下册等扫描 PDF 无文本层，走 `extract_hist_scan.py` OCR；OCR 文本必须按页抽检、保留页码与来源，错误不静默吞掉（见 §6、§11）。
+- **借证据不冒充**：湘教 `-hn` 补充册与海外 Marble 数据都不是人教版正文，`meta` / 数据内用 `borrowed` / `source` 标明，地图与星图上与人教版区分。
+- **页面产物**：每册一个 `output/web/<subject>/<book>/index.html`（数据内联、双击即用），学科书架 `output/web/<subject>/index.html`；初中语文 / 历史等无练习的学科不硬造口算 / 游戏页签。
+
+### 4.10 跨册知识产物与外部对照层（`data/derived/` 根级 JSON）
+
+这些是**构建产物**，由 `scripts/build_all.py` 按依赖顺序重建，不手改；字段以各脚本与 JSON 实际键为准，本文只约束用途、来源与可回溯性。
+
+| 文件 | 生产者（脚本） | 用途与契约 |
+| --- | --- | --- |
+| `concepts.json` | `build_concepts.py` | 全站统一概念库 `{version,generated_at,subjects,stats,concepts[]}`，星图 / 概念地图 / 先修图的节点源；`concepts_supplement.json` 存补录概念 |
+| `chains.json` | `build_chains.py` | 概念主题链 `{themes,by_book}`，跨册线索 |
+| `chn_lines.json` | `build_chn_lines.py`（`chn_lines.py` / `chn_buckets.py` 辅助） | 初中语文篇目线 `{lines,by_book}`，供 `chnmap.html` 教材时间轴 |
+| `unlock_edges.json` | `build_unlock_graph.py` | 先修 / 解锁关系图 `{nodes,edges,stats}`，驱动星图飞进与先修提示（D-136） |
+| `process_layer.json` | `build_process_layer.py` | 过程能力层 `{books,layers}`（探究 / 表达 / 运算等跨学科能力），供 `process.html`（D-134） |
+| `grade_age.json` | 构建总控生成 | 年级—年龄轴 `{grades,books,caveat}`，星图时间轴与学段着色（D-151） |
+| `marble_coverage.json` | `build_marble_coverage.py` | 人教版概念对 Marble 域的覆盖矩阵 `{domains}`（D-232 / D-239） |
+| `marble_curriculum_map.json` | `build_marble_curriculum_map.py` | 人教版 ↔ Marble 双向对照 `{kb2marble,marble2kb,stats}`（D-232） |
+| `marble_map.json` / `marble_sci_map.json` | `build_marble_galaxy.py` / `build_marble_compare.py` | 海外版数学 / 科学知识图谱，作为星图第二星系与对照页数据源 |
+| `curriculum_std.json` / `curriculum_std_2025.json` / `curriculum_std_activities.json` | `build_curriculum_std.py` / `build_curriculum_std_2025.py` / `build_curriculum_std_activities.py`（`diff_curriculum_std.py` 对比） | 课程标准条目与活动对照，供 `curriculum-std.html`；`meta` 标年份与来源（D-163 / D-164） |
+| `pre6_guide.json` / `pre6_concepts.json` | `build_pre6_guide.py` / `build_pre6_concepts.py` | 学前—小学衔接指南与概念 `{targets,items,source,source_urls}` |
+| `en_pre_seed.json` / `en_gloss.json` | 英语先修种子 / 词汇表 | 英语先修关系与释义种子 |
+
+约定：
+
+- **可回溯**：跨册产物的每个节点尽量带学科、册、页码或来源标识；星点 / 地图节点点击后能回到教材印刷页或明确标注的外部来源。
+- **外部数据许可**：Marble Curriculum 数据按其官方许可（以 `marble.html` 页脚与 JSON `source` 字段为准）使用，只做对照展示，不与人教版内容混写；课标条目来自公开课程标准，标注年份（2022 / 2025）与出处。
+- **重建顺序**：根级 JSON 之间有依赖（如 `concepts` → `unlock_edges` / `marble_*` / 地图），统一由 `build_all.py` 编排；单独重跑某脚本前先看 `--list` 的依赖顺序。
+
+## 5. 三种形态与页面家族（M2 定义与落地）
+
+> §5.1–§5.14 记录小学段活动层的已实现契约（游戏 / 脑图 / 扩展、检索、错题本、数学器材、语文辨一辨）；初中段学习页与导航 / 对照层见 §5.15–§5.18。所有页面均为**数据内联的静态 HTML**，`file://` 双击即用、不联网。
+
+### 5.0 页面家族总览
+
+全站页面分五族（入口与一句话说明以 [`../README.md`](../README.md) 入口地图为准）：
+
+| 族 | 代表页面 | 数据来源 |
+| --- | --- | --- |
+| 学习页 | `chn/`、`math/`、`en/`、`phy/`、`chem/`、`hist/` 各册 `index.html` | 内容层 + 知识点层（§4.3–§4.9） |
+| 学科概念地图 | `mathematics.html`、`chnmap.html`、`enmap.html`、`phymap.html`、`chemmap.html`、`histmap.html` | `concepts.json` + 学科结构，共用 `scripts/gridmap.py` |
+| 星图 | `map3d-pair.html`（双星系群） | `build_pair.py` + `concepts.json` / `marble_*` |
+| 对照 / 参照 | `marble.html`、`marble-cover.html`、`marble-curriculum.html`、`curriculum-std.html`、`process.html` | `marble_*`、`curriculum_std*`、`process_layer.json` |
+| 工具 | `search.html`、`today.html`、`index.html`（门户） | `build_search.py` / `build_today.py` / `build_shelf.py` |
+
+小学段三种学习形态如下：
 
 | 形态 | 定义 | 当前落地 |
 | --- | --- | --- |
@@ -322,11 +398,15 @@ extras[]   知识扩展卡（教材之外，标注来源）
 
 三种形态共用一套数据，不做三份内容：内容层改了，重跑两个脚本，三个页面同时更新
 
-### 5.1 跨册检索（M4.6）
+### 5.1 跨册检索（M4.6，已扩到六科 60 册）
 
-30 册 517 课 + 102 单元 + 60 个英语单元摊在 30 个 HTML 里，家长找「分数在哪几册讲过」只能一册册翻。
-`scripts/build_search.py` 在构建时把可搜字段压成一份轻索引，内联进 `output/web/search.html`
-（索引约 144 KB，页面约 237 KB），仍然是一个静态文件、双击即用、不联网。
+早期小学三科为 30 册 517 课 + 102 单元 + 60 个英语单元；初中六科并入后，`scripts/build_search.py` 把小学与初中的可搜字段统一压成一份轻索引，内联进 `output/web/search.html`（门户「搜一搜 60 册」），仍是一个静态文件、双击即用、不联网。
+
+- **小学三科**字段与匹配口径见下表（语文课题 / 生字 / 词语，数学单元 / 课时 / 例题 / 目标，英语一行一个单元）。
+- **初中六科**：语文 / 历史收单元与课 / 篇目名，数学 / 物理 / 化学收单元 / 课题 / 知识点名，英语收单元 / 词表；命中后深链到对应册 `index.html`（`?u=` / `?l=` / `?tab=` 沿用各科页面约定）。
+- 索引只存定位字段，不存课文 / 题干全文；数据层改了必须重跑 `build_search.py`。
+
+下表为小学三科 M4.6 原始字段契约：
 
 | 项 | 约定 |
 | --- | --- |
@@ -552,13 +632,56 @@ extras[]   知识扩展卡（教材之外，标注来源）
 | 错题本 | 走同一套 `localStorage`，`kind:"同音字"`；重练时按题面回查本册题目，拿回**原来那几个同音字**，不然重练就变成四选一猜谜 |
 | 体积 | g1a 492 KB、g1b 686 KB、g2a 737 KB、g6b 443 KB |
 
+### 5.15 教育星图·星系群（map3d-pair.html）
+
+- **入口**：`output/web/map3d-pair.html`，由 `scripts/build_pair.py` 生成（模板 `web/templates/map3d_pair.html`）。早期单盘 `map3d.html`（`build_map3d.py`）、`map3d-marble.html`（`build_marble_galaxy.py`）、`map3d_dna.html`（`build_map3d_dna.py`）已退到 `output/web/_legacy/`，仅存档。
+- **形态**：人教版星系与海外 Marble 版星系同屏（双星系群）；星点 = 概念 / 知识点，按学科域着色、按年级 / 册时间轴排布；点击星点回查概念与教材页码（`concepts.json`），海外星点回查 Marble 来源。
+- **数据**：人教版侧来自 `concepts.json` + `concepts_supplement.json` + `unlock_edges.json`（先修连线）；海外侧来自 `marble_map.json` / `marble_sci_map.json`；年级—年龄轴用 `grade_age.json`。
+- **约定**：
+  - 星图是导航层，不新增教材内容；星点口径（数量、域划分）随 `build_concepts.py` 与 `build_pair.py` 变化，本文不写死星点数，以页面与构建产物为准。
+  - 连线准入、层级与几何编码的视觉约定见 [`galaxy-design.md`](galaxy-design.md)，本文不重复。
+  - 人教版与 Marble 版是两套体系，对照关系走 `marble_curriculum_map.json`，不在星图上把两套星点强行合并成一个节点。
+  - 页面持续 rAF 动画；无头截图 / 自动化时不要加 `--virtual-time-budget`（会挂起不产出文件），用独立 user-data-dir + `--screenshot` 后轮询产物文件。
+
+### 5.16 学科概念地图家族（六张，共用 gridmap 渲染器）
+
+| 页面 | 脚本 | 学科 / 口径 |
+| --- | --- | --- |
+| `mathematics.html` | `build_map.py` / `gridmap.py` | 数学 12 域贯穿小学 12 册 + 初中 6 册（D-241 / D-242 / D-248） |
+| `chnmap.html` | `build_chnmap.py` | 语文 8 域，一列 = 一个知识域、一行 = 一册（D-244 ~ D-247） |
+| `enmap.html` | `build_enmap.py` | 英语 7 域，教材时间轴列序（D-249） |
+| `phymap.html` | `build_phymap.py` | 物理 4 域（D-234 / D-240） |
+| `chemmap.html` | `build_chemmap.py` | 化学 3 域（D-234 / D-240） |
+| `histmap.html` | `build_histmap.py` | 历史域（D-235） |
+
+共用约定（`scripts/gridmap.py`）：
+
+- **横轴单位统一为「域」**：一列 = 一个知识域，子层级收进列内固定桩位，不为保住子层级把域降级成分组标题。
+- **列序与列内单元序按该科教材自己的（年级, 单元）先后排**，不借用分类法表序、也不用单元名字符串排序；站内各科页面共用这套规矩。
+- 地图为 SVG 画布，图宽跟随容器，避免窗口拉大仍常驻横向滚动条；内容确实超宽时才横向滚动。
+- 节点可回溯到 `concepts.json` / 学科结构与教材页码；地图只做组织与导航，不替代册内学习页。
+
+### 5.17 Marble 对照与课标对照家族
+
+- `marble.html`（`build_marble_html.py` / `build_marble_compare.py`）：海外 Marble Curriculum 知识体系浏览与对照；`marble-cover.html` 是封面 / 总览；`marble-curriculum.html`（`build_marble_curriculum_map.py`）是人教 ↔ Marble 双向映射（`kb2marble` / `marble2kb`）。
+- `curriculum-std.html`（`build_curriculum_std.py` / `build_curriculum_std_2025.py` / `build_curriculum_std_activities.py`）：义务教育课程标准（2022 版与 2025 修订口径）条目与活动对照；`diff_curriculum_std.py` 对比两版差异。
+- **约定**：Marble 数据按其官方许可使用并在页脚标注来源，只做跨体系对照，不与人教版正文混写；课标条目标注年份与出处；对照结论是「覆盖 / 差异」的导航信息，不构成教材改写。
+
+### 5.18 门户学段分组与「今天练」
+
+- 门户 `output/web/index.html`（`build_shelf.py`）：小学与初中分学段 / 分学科呈现，跨科目区入口到六张概念地图、星图与 Marble / 课标对照；顶部为 `today.html`、`search.html`。
+- `today.html`（`build_today.py`）：按年级 / 学段聚合当日可练内容（小学口算、认字、英语等），数据来自各科已构建产物；初中段若无可练题库则不硬造，页面如实说明。
+- 门户注入共用错题本 `web/templates/wrongbook.js`（见 §5.2），跨册汇总；门户不带各科题库，跨册重练选项由答案形状生成（§5.2）。
+- 学段 / 册数口径以门户静态文案与 `build_shelf.py` 为准（本文不写死数字，避免随开科过时）。
+
 
 
 
 ## 6. 内容提取链路
 
-素材现状见 `docs/inventory.md`：32 册、3692 页、**全部自带文本层，不需要 OCR**。
-`chn-g1a`（一年级上册）先跑通，M3 已扩到**语文 12 册**（三年级起的跨栏排版、点引导线目录、书末三表都已覆盖）：
+素材现状以 `docs/inventory.md` 与 `data/manifest.csv` 为准：当前覆盖**小学 32 册 + 初中 28 册共 60 册、6 学科**。小学语数英与初中多数册自带文本层，可直接按坐标抽取；**初中历史下册等扫描 PDF 无文本层，走 `scripts/extract_hist_scan.py` OCR**（见 §4.9），OCR 结果按页抽检、保留页码与来源。
+
+小学语文学科链路（`chn-g1a` 一年级上册先跑通，M3 扩到语文 12 册，三年级起的跨栏排版、点引导线目录、书末三表都已覆盖）：
 
 1. `scripts/build_manifest.py` —— 清单与体检 ✅
 2. `scripts/build_pinyin_map.py` —— 拼音映射表：24 个声调字母，双证据（12 册汉字注音投票 + 教材四线格字形核对）✅
@@ -569,25 +692,37 @@ extras[]   知识扩展卡（教材之外，标注来源）
 7. `scripts/build_web.py` —— 按册打包成两个自包含 HTML（首页 + 单课三形态）✅
 8. `scripts/build_shelf.py` —— 12 册「书架」入口 `output/web/index.html`，数字取自各册 `knowledge_index.json` ✅
 
-**抽取不做 OCR，也不做语义理解**：只还原“版面上有什么、在第几页”，语义加工留给知识层。
-遇到版面判据拿不准的地方（如田字格描红），宁可归到 `write_char` 也不塞进 `body`。
+**小学文本层抽取不做 OCR，也不做语义理解**：只还原“版面上有什么、在第几页”，语义加工留给知识层。
+遇到版面判据拿不准的地方（如田字格描红），宁可归到 `write_char` 也不塞进 `body`。扫描件（初中历史等）是唯一例外，走专门 OCR 脚本并保留页码与来源。
 
 **字号不写死**：各册正文 12–27.5pt 不等，同一册内识字课大字与阅读课小字并存，
 所以所有阈值都是「相对本课正文基准字号」的倍数（`body_size_of()` 按汉字数加权取众数）。
 
-数学 12 册是另一条链路（`scripts/extract_math.py` → `qc_math.py` → `build_math_knowledge.py` →
+数学小学 12 册是另一条链路（`scripts/extract_math.py` → `qc_math.py` → `build_math_knowledge.py` →
 `extract_math_drills.py` → `build_math_web.py`）：先单元级内容层，再挂手写单元目标，再出题池，最后打包单册页面。
 顺序不能颠倒——`build_math_knowledge.py` 要把 `unit_goals.json` 和 `drills.json` 之外的既有结构读全，
 `build_math_web.py` 只读它的产物。
 
+**初中六科链路**（详见 §4.9）：数学 `extract_math_junior.py`（+ `extract_math_supp.py` 湘教证据）→ `build_math_knowledge.py` → `build_math_web.py`；语文 `extract_chn_junior.py` → `build_chn_j_web.py`；英语 `extract_en_junior.py` → `build_en_web.py`；物理 `extract_phys_junior.py` → `build_phys_knowledge.py` → `build_phy_web.py`；化学 `extract_chem_junior.py` → `build_chem_knowledge.py` → `build_chem_web.py`；历史 `extract_hist_junior.py` / `extract_hist_scan.py` → `build_hist_web.py`。
+
+**跨册 / 图谱 / 对照链路**（详见 §4.10、§5.15–§5.18）：`build_concepts.py` 汇总统一概念库 → `build_chains.py` / `build_unlock_graph.py` / `build_process_layer.py` 生成跨册产物，`grade_age.json` 由总控编排生成；`build_chn_lines.py` 等生成学科结构线；`build_*map.py` 配合 `gridmap.py` 出六张概念地图；`build_pair.py` 出双星系星图；`build_marble_*.py` 与 `build_curriculum_std*.py` 出对照页；最后 `build_search.py` / `build_today.py` / `build_shelf.py` 出检索、今天练与门户。
+
+**总控 `scripts/build_all.py`**：按依赖顺序编排全部步骤（当前约 38 步，以 `python scripts/build_all.py --list` 实际输出为准），支持 `--list`（只列步骤）、`--full`（全量重建）、`--only <step>`（只跑某步）、`--no-check`（跳过校验）；任一步非零即停。`requirements.txt` 仅含 `pymupdf` 与 `pypinyin`，网页构建本身只用 Python 标准库。
+
 ## 7. 范围
 
-**做**：内容结构化、知识点标注、三种学习形态、单册纵向跑通。
-**不做**：账号体系、社交、支付、题库外购、教材内容改写或再创作（内容层保持原文）。
+**做**：
+
+- 小学 + 初中六科（语数英物化史）教材内容结构化、知识点 / 结构标注；
+- 小学段三种学习形态（游戏 / 脑图 / 扩展）、跨册检索、错题本、数学动手器材、语文同音字；
+- 导航与对照层：双星系星图、六张学科概念地图、Marble 与课标对照、过程能力层、先修图、今天练；
+- 单册纵向跑通后横向铺开，所有产物可由脚本重建。
+
+**不做**：账号体系、社交、支付、题库外购、教材内容改写或再创作（内容层保持原文）；不做跨设备同步（错题本仅存本机 localStorage）；不把外部 Marble / 课标数据冒充人教版正文，也不做教材原文的对外再分发（版权见 §11）。
 
 ## 8. 命名与清单规范
 
-**原始教材（`raw_material/`）** 统一成同一套模板，三科一致：
+**原始教材（`raw_material/`）** 统一成同一套模板，六科一致：
 
 ```
 义务教育教科书·<科目>_<年级><上|下>册.pdf
@@ -598,29 +733,39 @@ extras[]   知识扩展卡（教材之外，标注来源）
 
 **派生内容（`data/`、`assets/`、`output/`）** 一律 ASCII 小写 + 连字符：
 
-- 册次 ID：`<subject>-g<grade><a|b>`，subject ∈ `chn|math|eng`，例 `chn-g2a`、`eng-g5b`
-- 文件名：`chn-g2a-u1-l1.json` 这类结构，中文只出现在内容字段里
+- 册次 ID：`<subject>-g<grade><semester>`，subject ∈ `chn|math|en|phy|chem|hist`；小学年级 1–6、初中 7–9，学期后缀通常 `a`（上）/`b`（下），物理九年级有 `g9c` 等特殊册；例 `chn-g2a`、`en-g5b`、`phy-g8a`、`chem-g9a`、`hist-g7a`。
+- 湘教补充册在人教版 ID 后加 `-hn`（如 `math-g8a-hn`），仅作借证据，不替代人教版。
+- 文件名：`chn-g2a-u1-l1.json` 这类结构，中文只出现在内容字段里。
 
 **清单**：`data/manifest.csv` 是 `canonical_id → 文件` 的唯一权威映射，**由脚本生成，不手改**。任何时候以 SHA-256 为准，不以文件名为准。
 
 ## 9. 目录结构与铁律
 
 ```
-raw_material/     原始 PDF。内容只读；文件名统一模板管理，不手工改、不就地覆盖
-docs/             SPEC.md、DECISIONS.md、inventory.md / qc-*.md（自动生成）
-data/             manifest.csv（权威清单）、derived/（结构化产物）、knowledge/（手工维护的知识规则与扩展卡）、cache/（可删中间件）
-scripts/          处理脚本，每个脚本要能独立重跑且幂等
-web/templates/    活动层模板（页面母版 + CSS + JS，不含数据；改了必须重跑构建才生效）
-                  wrongbook.js = 两科共用的错题本模块，search.html = 检索页模板
-assets/           从教材裁出的插图等媒体资源
-output/           交付物：review/（Markdown 校对稿）、web/（可直接双击打开）
-                web/index.html            科目门户（语文 / 数学 / 搜一搜）
-                web/search.html           跨册检索页（24 册一份索引，静态）
-                web/chn/                  语文：12 册书架 chn/index.html + chn/<book>/{index,lesson}.html
-                web/math/                 数学：12 册书架 math/index.html + math/<book>/index.html
+raw_material/        原始 PDF。内容只读；文件名统一模板，不手工改、不就地覆盖（manifest.csv 记 SHA-256）
+docs/                SPEC.md（本契约）、DECISIONS.md（D-xxx 决策）、galaxy-design.md（星图视觉约定）、
+                     inventory.md / qc-*.md（自动生成）、images/（README 效果图等）
+data/
+  manifest.csv       canonical_id → 原始文件的唯一权威映射（脚本生成，不手改）
+  derived/           结构化产物：<subject>/<book>/ 册级产物 + 根级跨册 JSON（见 §4.9 / §4.10）
+  knowledge/         手工维护的知识规则、单元目标、器材配置（<book>/）与 kp_taxonomy.json
+  cache/             可删中间件与截图（.gitignore，不入库）
+scripts/             抽取 / 构建 / 校验脚本，每个可独立重跑且幂等；build_all.py 总控编排
+web/templates/       页面母版 + CSS + JS（不含数据；改了必须重跑构建）；wrongbook.js 为共用错题本
+assets/              从教材裁出的插图等媒体资源
+output/
+  review/            Markdown 校对稿
+  web/               可直接双击打开的静态站点（数据内联、不联网）
+    index.html                 门户（小学 + 初中分学段，六科入口 + 跨科目区）
+    search.html / today.html   跨册检索（60 册）/ 今天练
+    mathematics.html 等六张学科概念地图（mathematics / chnmap / enmap / phymap / chemmap / histmap）
+    map3d-pair.html            双星系星图（唯一现行星图入口）
+    marble.html / marble-cover.html / marble-curriculum.html / curriculum-std.html / process.html
+    chn/  math/  en/  phy/  chem/  hist/   各科书架 index.html + <book>/index.html
+    _legacy/                   已退役旧页面（map3d.html 等），仅存档
 ```
 
-网页目录按**科目分层**，和数据层 `data/derived/<科目>/` 一一对应：门户 → 科目书架 → 册 → 课。见 D-030。
+网页目录按**科目分层**，和数据层 `data/derived/<科目>/` 一一对应：门户 → 科目书架 → 册 → 课 / 单元；初中与小学同处一个学科目录，靠年级与 `#jhs` 锚点分段（见 §4.9、D-030）。
 
 铁律三条：**原始件只读**；**产物可重建**（任何 data/ 下的内容都能由脚本从 raw_material 重跑出来）；**清单唯一**（不靠文件名猜册次，只认 manifest）。
 
@@ -635,8 +780,20 @@ output/           交付物：review/（Markdown 校对稿）、web/（可直接
 | M3.5 修表 | 书末三表解析改按坐标重建 | 已完成：一上会认字 **280** = 书上「共280个生字」、会写字 **100** = 「共100个字」，见 D-022 |
 | M4 知识点铺开 | 12 册知识点层 + 网页 + 书架入口 | 已完成：12 册 **517 课目 / 7238 知识点**，`output/web/index.html` 书架可进任意一册，每课三形态都能打开 |
 | M4.5 补齐 | 略读判定、知识扩展卡 | 已完成：五下/六上/六下用正文星号补判略读 19 课（D-024）；扩展卡 **324 张覆盖 313 课**，做法是「本册同音字」聚类（D-025） |
-| M5 跨科 | 数学 / 英语同链路 | 新增一册只需跑脚本 + 抽检，不改代码 |
+| M5 小学数英跨科 | 数学 12 册、英语 8 册同链路 | 已完成：数学单元级内容层 + 知识点 + 口算 / 器材，英语一册一页三页签（见 §4.7 / §4.8）；新增一册跑脚本 + 抽检 |
 | M4.6 找得到 + 练得下去 | 跨册检索页、错题本、数学单元页脚 | 已完成：`output/web/search.html` 覆盖 517 课 + 102 单元，搜「分数」直达 11 个单元；两科错题写 `localStorage`、按册可看可重练可清空；数学单元页脚统一标教材印刷页。全程纯静态、不联网 |
+
+**M4.6 之后（2026-12，对应 D-160 ~ D-249，细节以 `DECISIONS.md` 为准）：**
+
+| 阶段 | 交付 | 验收 / 现状 |
+| --- | --- | --- |
+| M6 初中六科开科 | 初中数学 / 语文 / 英语 / 物理 / 化学 / 历史共 28 册 | 已完成：数学 6 册 + 湘教补充 3 册、语文 6、英语 5、物理 3、化学 2、历史 6；纯结构层与知识点层分学科落地（§4.9），门户分学段（D-172 ~ D-231） |
+| M7 星图星系群 | `map3d-pair.html` 双星系 + 先修图 | 已完成：人教版 × Marble 双星系同屏，`unlock_edges.json` 先修连线，星系接物理 / 化学（D-136 / D-240）；旧单盘退 `_legacy` |
+| M8 概念地图家族 | 六张学科地图 + 共用 gridmap | 已完成：数学 / 语文 / 英语 / 物理 / 化学 / 历史六张，列序按教材时间轴（D-234 / D-235 / D-241 ~ D-249） |
+| M9 外部对照与过程层 | Marble 对照、课标对照、过程能力层、今天练 | 已完成：`marble.html` 家族、`curriculum-std.html`（2022 / 2025）、`process.html`、`today.html`（D-134 / D-163 / D-164 / D-232） |
+| M10 总控与门面 | `build_all.py` 总控、README 门面瘦身 | 已完成：`--list / --full / --only / --no-check`；README 只做门面导航，技术契约归本文（2026-12-22） |
+
+> 表中册数 / 星点数为阶段口径，会随开科与抽取变化；当前权威规模以门户 `index.html`、`build_all.py --list` 与 `data/derived/` 实际产物为准。
 
 ## 11. 风险
 
@@ -650,10 +807,16 @@ output/           交付物：review/（Markdown 校对稿）、web/（可直接
 | 版面差异被当成 bug | 一年级假设套到高年级，越改越乱 | 阈值一律相对本课正文；改规则后必须 `--all` 重跑 12 册，看「空洞 0 / 结构问题 0」是否守住 |
 | 生字口径不一致 | 页内块与书末表数字对不上，家长看到的字数前后矛盾 | 有附录表就以表为准，块只作核对（D-018）；六年级无识字表时如实为 0 并在文档里写明 |
 | 已知瑕疵被遗忘 | 高年级注释双栏错行等问题悄悄留着 | 瑕疵清单进 DECISIONS 和 `qc-*.md`，不假装没有 |
+| 外部对照数据许可 | Marble Curriculum 等第三方体系数据的再分发受限 | 只做对照展示并在页脚 / JSON `source` 标注来源与许可，不与人教版正文混写、不随教材原文分发；对外发布前复核许可（§4.10） |
+| 扫描件 OCR 错误 | 初中历史下册等扫描 PDF 无文本层，OCR 错字污染结构与检索 | OCR 结果按页抽检、保留页码与来源，错误进 `qc-*.md` / DECISIONS；结构层只取单元 / 课名，不把 OCR 正文当权威教材原文 |
+| 多学科 / 多版本口径不一致 | 小学与初中、人教版与湘教 / Marble、2022 与 2025 课标混用导致地图 / 星图节点错位 | 册 ID 与 `borrowed` / `source` 字段区分版本；地图列序按各科教材时间轴（§5.16）；跨体系对照走 `marble_curriculum_map.json`，不强行合并节点 |
 
 ## 12. 待定（已拍板的移入 DECISIONS）
 
 - ~~首个打样册次~~：已定为 `chn-g1a`（一年级上册），理由是拼音单元的声调表能一次压测拼音链路。
 - ~~活动层载体~~：已定为**纯网页**（单文件、数据内联，双击即用），见 D-102。
 - ~~知识点体系~~：已定为**对齐教材 + 可扩充**，见 D-103。
-- **对外分发边界**：家庭自用够用；若要给她同学用，需先决定是否只发布自建题目而不带教材原文（版权，见 §11）。
+- **对外分发边界**：家庭自用够用；若要对外分享，需先决定是否只发布自建题目 / 地图而不带教材原文（版权，见 §11），并复核 Marble 等外部数据许可（§4.10）。
+- **初中练习层深度**：初中语文 / 历史当前为纯结构层（单元 → 课 / 篇目），未做小学式游戏 / 口算；是否为初中补练习与错题本，按使用反馈再定，不硬造题库。
+- **初中英语册次完整性**：当前为 5 册（`en-g7a/g7b/g8a/g8b/g9a`）；是否补九年级下册 / 全一册以实际拿到的教材为准，不凭册次编号推断。
+- **星图 / 地图节点规模**：星点与地图节点数随 `concepts.json` 与抽取结果变化，本文不固化数字；权威口径以构建产物与页面为准。

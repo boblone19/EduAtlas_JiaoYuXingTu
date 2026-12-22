@@ -68,7 +68,8 @@
 <div class="wrap">
   <p class="kicker">概念地图 · 英语 <a class="back" href="mathematics.html">数学那张 →</a> · <a class="back" href="chnmap.html">语文那张 →</a> · <a class="back" href="map3d-pair.html">教育星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
   <h1>小学英语的 {{N_ITEMS}} 条单元目标，按九个域排开是什么形状</h1>
-  <p class="lede">这张和数学、语文<b>同一套规矩</b>，只是多了一层：<b>一列 = 一个 Marble 英语域</b>，列里<b>一根固定的竖桩 = 一个话题（单元场景）</b>，<b>一个点 = 一条单元目标</b>。<b>纵向是册次</b>（一年级上 在最下、六年级下 在最上，三张同朝向），<b>横向先按域、域里再按话题</b>。同一个话题在同一个域里只占一根桩，跨册出现就往上串成一缕——所以一根竖线有多长，就是这条场景讲过几册。点一个点看这条目标是哪个单元、教材第几页，再点一下就去那一册。</p>
+  <p class="lede">这张和数学、语文<b>同一套规矩</b>，只是多了一层：<b>一列 = 一个 Marble 英语域</b>，列里<b>一根固定的竖桩 = 一个话题（单元场景）</b>，<b>一个点 = 一条单元目标</b>。<b>纵向是册次</b>（一年级上 在最下、六年级下 在最上，三张同朝向），<b>横向是三层：先按域、域里按话题、话题再按用途</b>。同一个话题在同一个域里只占一根桩，跨册出现就往上串成一缕——所以一根竖线有多长，就是这条场景讲过几册。点一个点看这条目标是哪个单元、教材第几页，再点一下就去那一册。</p>
+<p class="lede">话题为什么还要再分一次：口语交际那一列 45 根桩全是「能说点什么」，彼此没有先后，摊开就是一排平行的钉子。所以按<b>这条话题在拿语言干什么</b>再分六组——<b>识别与描述事物</b>（认东西、说颜色）→ <b>描述人、情绪、状态</b> → <b>场景与时间</b> → <b>活动、爱好、工作</b> → <b>人际、道德、社会话题</b> → <b>表达想法与逻辑</b>，从具体到抽象；预备级单独一组排最前。组的先后由用途定，<b>组内从左到右仍是教材首现</b>。也就是说这一列的左右不再等于时间轴，跨组先后请看纵向册次——这是全图唯一一处横向不是时间的地方，也是它比数学、语文多出来的那一层。</p>
   <p class="scope">列的先后 = <b>每个域第一次出现在教材里的（册, 单元）</b>，不是分类法的表序——和语文、数学那两张同一条规矩。{{N_DOMS}} 个有落点的域里，一共 {{N_PILES}} 根话题桩，桩底写着话题名，讲过一个册以上的会标 <b>×N</b>。英语教材从三年级起，所以 <b>一年级上、一年级下</b> 两格不是教材，是课标里的<b>预备级</b>（原话「以视听说为主」），这两年只做一件事，两条目标落在同一根桩上、点进去是那张家长指南。<b>五年级下、六年级下 两行是空的</b>——这两册有单元、有话题，但单元目标还没抽，图上照实留空，不是「这两册没有内容」。</p>
   <ul class="stats" id="stats"></ul>
 
@@ -80,7 +81,8 @@
   <div class="legend" id="legend"></div>
 
   <div class="notes" id="reads">
-    <p class="noteshead">图上看不出来的四件事</p>
+    <p class="noteshead">图上看不出来的五件事</p>
+<div class="note"><b>六组是我按用途划的，不是教材原文</b><span>教材只给话题名，不给「这条话题在干什么」。六组的定义是这张图的读法，不是教材结构，也不是课标分类。45 根桩里 38 根就是你点名的那些话题；剩下 7 根我补了归属：Greetings、Names 进「人际」（同属三上第 1 单元 Hello!，是问候和自我介绍）、Numbers、Positions 进「事物」、Family 进「描述人」、Solving problems 进「想法与逻辑」，预备级的 Listening &amp; Speaking 单列一组排最前。要改归类，改 <code>scripts/build_enmap.py</code> 里的 <code>TOPIC_GROUP</code> 一处即可。</span></div>
     {{READS}}
   </div>
 
@@ -119,12 +121,20 @@ const DATA = /*__DATA__*/null;
         gLinks = el("g", {}), gDots = el("g", {}), gText = el("g", {});
   svg.append(gCols, gRows, gStems, gLinks, gDots, gText);
 
-  // 每列一块淡底 + 列头域名（横排写在列顶上；列太窄就只留底部竖排）
+  // 每列一块淡底 + 列头两字缩写
   DATA.doms.forEach(function(D, di){
     gCols.appendChild(el("rect", {
       x: D.x, y: DATA.padTop - 10, width: D.w, height: BOT - DATA.padTop + 14,
       fill: di % 2 ? "#f4f8f6" : "#eef5f2", rx: 6
     }));
+    // 组：组与组之间一条淡竖线（不占宽度，桩距不变，画布还是 1218）
+    D.groups.forEach(function(G, k){
+      if (k === 0) return;
+      gCols.appendChild(el("line", {
+        x1: G.x0, y1: DATA.padTop - 6, x2: G.x0, y2: BOT + 4,
+        stroke: "#c3d3cf", "stroke-width": 1
+      }));
+    });
   });
 
   // 纵轴：册次（一年级上 在最下、六年级下 在最上）
@@ -183,8 +193,9 @@ const DATA = /*__DATA__*/null;
     gDots.appendChild(c);
   });
 
-  // 列底两层标注：上排话题名（8px 竖排），下排列名（12.5px 竖排）
-  const Y_THEME = BOT + 100;    // 话题名的起点（向上排，最长一条 88px，不碰数据区、也不压域名）
+  // 列底三层标注：话题名（9px 竖排）→ 用途组名（10px 竖排，品牌色）→ 域名（12.5px 竖排）
+  const Y_THEME = BOT + 100;    // 话题名的起点（向上排，最长一条 98px，不碰数据区）
+  const Y_GROUP = BOT + 220;    // 组名的起点
   const Y_DOM = DATA.H - 16;    // 域名的起点
   DATA.doms.forEach(function(D){
     D.piles.forEach(function(P){
@@ -195,6 +206,16 @@ const DATA = /*__DATA__*/null;
         transform: "rotate(-90 " + P.x + " " + Y_THEME + ")"
       });
       t.textContent = lbl;
+      gText.appendChild(t);
+    });
+    // 组名竖排在每组中心；只有一组的列（拼读/词汇/育人/语法）也照样标，规矩一致
+    D.groups.forEach(function(G){
+      const t = el("text", {
+        x: G.cx, y: Y_GROUP, "text-anchor": "start",
+        "font-size": 9, fill: "#0f766e", "font-weight": 700, "letter-spacing": ".02em",
+        transform: "rotate(-90 " + G.cx + " " + Y_GROUP + ")"
+      });
+      t.textContent = G.name;
       gText.appendChild(t);
     });
     const t2 = el("text", {
@@ -255,7 +276,7 @@ const DATA = /*__DATA__*/null;
     '<span><i style="background:' + BRAND + '"></i>一条单元目标（点 = 一条，不是一节课）</span>',
     '<span><i class="hollow"></i>空心 = 预备级那两年，不是教材单元</span>',
     '<span>一根竖桩 = 一个话题；桩底写话题名，标 ×N 的是跨了 N 册</span>',
-    '<span>列底大字 = 域名，后面括号里是这个域的条目数</span>'
+    '<span>列底三行字：<i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#0f766e;vertical-align:-1px"></i> 绿字 = 用途组 · 灰字 = 话题名 · 黑字 = 域名（括号里是该域条目数）</span>'
   ].join("");
 })();
 </script>

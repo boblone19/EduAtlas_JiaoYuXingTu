@@ -5113,3 +5113,43 @@ D-249 写过「按 9 域排会得到一根 196 条的巨柱 + 四根细棍，等
 ### 仍未做
 - 初中英语（七上–九上）没有进这张图，需要一个「初中目录没有话题栏」的二级口径才能做，暂定不在本页解决。
 - 是否收紧 `cls_en`（把「说出某类词」从口语交际挪回词汇）仍未定，一动就会连带改 marble.html 英语 9 域对照的数字。
+
+---
+
+## D-251 英语页加第四层：话题按「用途」再分六组
+
+**触发**：D-250 把英语页做成三层（域 → 话题桩 → 点）之后，口语交际那一列是 45 根桩并排、彼此没有先后，读起来像一排平行的钉子。用户给出 6 类「用途」清单，要求做二次分类。
+
+### 改了什么
+`scripts/build_enmap.py` 里新增常量 `TOPIC_GROUP`（7 组，含预备级）与反查表 `GIDX`；`_pile_key` 从「(册, 单元)」改成 **`(组序, 册, 单元)`**——组间由用途定序（从事物到抽象），组内仍按教材首现。`doms[].groups` 记录每组的 `i0/i1/n/x0/x1/cx`。`PAD_BOTTOM` 230 → 344，画布 1218 × 1034。
+
+`web/templates/enmap.html`：组间画一条 `#c3d3cf` 淡竖线（**不占宽度**，桩距仍是 13，画布没变宽）；列底标注从两层变三层——话题名 9px 灰 → 用途组名 9px 品牌色粗体 → 域名 12.5px 黑。
+
+### 六组的定义（用户给的，缺的由我补）
+1. 识别与描述事物：School things / Body / Colours / Animals / Fruit / Clothes / Food / Pets / Nature / Places / School subjects **+ Numbers / Positions**
+2. 描述人、情绪、状态：Describing people / Feelings / Healthy diet / Self-care **+ Family**
+3. 场景与时间：Time / Birthdays / Weather / Seasons / Daily life / Home / School / Transport / Shopping
+4. 活动、爱好、工作：Sports / Hobbies / Jobs / Chores
+5. 人际、道德、社会话题：Peer interaction / Helping each other / Caring for elderly people / Rules / Festivals / The environment / Natural disasters / Modern world **+ Greetings / Names**
+6. 表达想法与逻辑：Plans / Comparison **+ Solving problems**
+0. 预备级：Listening & Speaking（单独一组，排最前）
+
+加粗的是用户清单没点到、由我归的 6 个教材桩；加预备级 1 根，合计补齐 45 根。归属理由（Greetings/Names 同属三上第 1 单元 Hello!；Numbers/Positions 是说数量与方位；Family 是描述人；Solving problems 是表达想法）已写进页面正文，不藏在代码里。
+
+### 一个必须写明的口径冲突
+D-247 定的是「一列里只留一个阅读方向 = 教材时间轴」。本层让口语交际列的**左右不再等于时间轴**（跨组先后要看纵向册次）。这不是失误，是这一层的目的：45 根桩本来就无先后，硬按时间排只会得到一条噪声带。页面正文明写「这是全图唯一一处横向不是时间的地方」。
+
+### 踩到的坑
+- 组名原先带「· N」桩数（如「人际、道德、社会话题 · 10」），16 字竖排 160px，直接压进话题名层（3 处重叠）。
+- 组名字号 10px 在「语法与标点」列（2 桩分属两组、中心相距 13px）与邻组重叠 1px。
+- 最终：去掉 `· N`、字号 10 → 9px，实测 `nOv=0`、`chartScroll=1218=client`、`maxDotY` 安全。
+
+### 结果
+- 156 条 / 5 域 / 74 桩不变；口语交际列 45 桩分 6 组 + 预备级。
+- 画布 1218 × 1034，桌面仍无横向滚动。
+- `build_all.py` 41 步全过 132.2s；内部链接 237 条 0 失效；首页数字一致。
+- 首页 `shape-note` 同步改成「英语是域（域里按话题分桩、话题再按用途分六组）」。
+
+### 仍未做
+- 用途组是否推广到「词汇 / 字母与拼读 / 育人探究 / 语法与标点」四列：代码里已统一套用（这几列的桩取自同一批话题，分组的 x 位置自然一致），但用户只点了口语交际，若只要一列可加 `if d == MS.SPEAK`。
+- 初中英语仍是 0 覆盖（无话题栏）。

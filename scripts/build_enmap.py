@@ -50,11 +50,34 @@ PREP = [
 
 # 版面：纵轴是册次（一年级上 在最下、六年级下 在最上），横轴是域，列里是话题桩——同一朝向。
 # 桩距压到 13：44 根桩的那一列也只有 572 宽，整幅能塞进 1225 的容器，不用横向拖。
-PAD_LEFT, PAD_TOP, PAD_BOTTOM, PAD_RIGHT = 88, 50, 230, 28
+PAD_LEFT, PAD_TOP, PAD_BOTTOM, PAD_RIGHT = 88, 50, 344, 28
 ROWH = 64
 PW = 13            # 桩距
 DOM_PAD = 18       # 列内左右留白
 DOM_GAP = 10       # 列间距
+
+# ---- 话题的「用途」分组：域里再分一次 ----
+# 口语交际一列 44 根桩全是「能说点什么」，彼此没有先后关系，读起来是一排平行的钉子。
+# 所以按「这条话题在拿语言干什么」再分六组（外加预备级一组）：从事物 → 人 → 场景 → 活动 → 人际 → 想法。
+# 组的先后是用户定的（从具体到抽象），组内仍按教材首现；一个话题属于哪一组是话题自己的属性，
+# 与它落在哪个域无关，所以词汇、拼读那几列也套同一套（那几列的桩本来就取自同一批话题）。
+TOPIC_GROUP = [
+    ("预备级", ["Listening & Speaking"]),
+    ("识别与描述事物", ["School things", "Body", "Colours", "Animals", "Fruit", "Clothes",
+                    "Food", "Pets", "Nature", "Places", "School subjects", "Numbers", "Positions"]),
+    ("描述人、情绪、状态", ["Describing people", "Feelings", "Healthy diet", "Self-care", "Family"]),
+    ("场景与时间", ["Time", "Birthdays", "Weather", "Seasons", "Daily life", "Home",
+                "School", "Transport", "Shopping"]),
+    ("活动、爱好、工作", ["Sports", "Hobbies", "Jobs", "Chores"]),
+    ("人际、道德、社会话题", ["Peer interaction", "Helping each other", "Caring for elderly people",
+                      "Rules", "Festivals", "The environment", "Natural disasters",
+                      "Modern world", "Greetings", "Names"]),
+    ("表达想法与逻辑", ["Plans", "Comparison", "Solving problems"]),
+]
+GIDX = {}
+for _gi, (_gn, _arr) in enumerate(TOPIC_GROUP):
+    for _t in _arr:
+        GIDX[_t] = _gi
 
 # ---- 读数据 ----
 unit_meta, theme_of = {}, {}
@@ -103,10 +126,13 @@ def _first_of(d):
     return (it["li"], it["no"], it["i"])
 
 dom_order = sorted(by_dom, key=_first_of)
-# 桩序 = 该话题在这个域里第一次出现的（册, 单元）
+# 桩序 = 先按用途组（组的先后由 TOPIC_GROUP 定），组内再按该话题在这个域里第一次出现的（册, 单元）
 def _pile_key(d, p):
     it = by_pile[d][p][0]
-    return (it["li"], it["no"], it["i"])
+    return (GIDX.get(p, len(TOPIC_GROUP)), it["li"], it["no"], it["i"])
+
+_unmapped = sorted({p for d in by_pile for p in by_pile[d] if p not in GIDX})
+assert not _unmapped, "有话题没进用途分组，先补 TOPIC_GROUP：%s" % "、".join(_unmapped)
 
 # ---- 版面 ----
 ROWY = [round(PAD_TOP + (len(LAYERS) - 1 - i) * ROWH, 1) for i in range(len(LAYERS))]
@@ -147,10 +173,22 @@ for di, d in enumerate(dom_order):
         for a, b in zip(ps, ps[1:]):
             links.append({"d": di, "x1": a["x"], "y1": a["y"], "x2": b["x"], "y2": b["y"]})
     f = min(by_dom[d], key=lambda it: (it["li"], it["no"], it["i"]))
+    # 组：桩已按组排好，所以同组连续，扫一遍就知道每组的 x 范围
+    grp = []
+    for pi, p in enumerate(pl):
+        gi = GIDX[p]
+        if not grp or grp[-1]["gi"] != gi:
+            grp.append({"gi": gi, "name": TOPIC_GROUP[gi][0], "i0": pi, "i1": pi, "n": 0})
+        grp[-1]["i1"] = pi
+        grp[-1]["n"] += 1
+    for g in grp:
+        g["x0"] = round(x + DOM_PAD / 2.0 + g["i0"] * PW, 1)
+        g["x1"] = round(x + DOM_PAD / 2.0 + (g["i1"] + 1) * PW, 1)
+        g["cx"] = round((g["x0"] + g["x1"]) / 2.0, 1)
     doms.append({
         "dom": d, "name": MS.EN_DOM_CN.get(d, d),
         "x": round(x, 1), "w": round(w, 1), "cx": round(x + w / 2.0, 1),
-        "n": len(by_dom[d]), "np": nb, "piles": piles,
+        "n": len(by_dom[d]), "np": nb, "piles": piles, "groups": grp,
         "from": "%s 第 %d 单元" % (LAYERS[f["li"]], f["no"]),
         "fromPrep": 1 if f["prep"] else 0,
         "fromDom": MS.EN_DOM_CN.get(d, d),
