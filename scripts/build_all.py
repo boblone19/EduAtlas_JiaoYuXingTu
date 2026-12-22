@@ -36,6 +36,8 @@ STEPS = [
     ("数据·物理知识点", "scripts/build_phys_knowledge.py"),
     # 化学体例是「单元 → 课题」，知识点是课题内「一、二、」小标题，抽取器与物理不共用
     ("数据·化学知识点", "scripts/build_chem_knowledge.py"),
+    # 初中语文只抽结构（单元 → 课文 / 活动 / 引导语），没有知识点层
+    ("数据·初中语文结构", "scripts/extract_chn_junior.py"),
     ("数据·三科概念", "scripts/build_concepts.py"),
     ("数据·跨册链条", "scripts/build_chains.py"),
     ("数据·先修解锁图", "scripts/build_unlock_graph.py"),
@@ -43,6 +45,8 @@ STEPS = [
     ("页面·数学册页", "scripts/build_math_web.py"),
     ("页面·物理册页", "scripts/build_phy_web.py"),
     ("页面·化学册页", "scripts/build_chem_web.py"),
+    # 初中语文只抽结构（单元 → 课文 / 活动），没有知识点层：颗粒是篇目，不是生字
+    ("页面·初中语文册页", "scripts/build_chn_j_web.py"),
     ("页面·英语册页", "scripts/build_en_web.py"),
     ("页面·主题网格", "scripts/build_map.py"),
     ("页面·立体星图（星系版）", "scripts/build_galaxy.py"),

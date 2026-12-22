@@ -23,6 +23,7 @@ MATH = ROOT / "data" / "derived" / "math"
 EN = ROOT / "data" / "derived" / "en"
 PHY = ROOT / "data" / "derived" / "phy"
 CHEM = ROOT / "data" / "derived" / "chem"
+CHN_J = ROOT / "data" / "derived" / "chn-j"
 OUT = ROOT / "output" / "web"
 
 BOOKS = ["g1a", "g1b", "g2a", "g2b", "g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b",
@@ -34,6 +35,8 @@ EN_BOOKS = ["g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b"]
 PHY_BOOKS = ["phy-g8a", "phy-g8b", "phy-g9c"]
 # 化学两册（九上 / 九下）：行粒度是「单元」，可搜内容是课题名 + 课题内小标题
 CHEM_BOOKS = ["chem-g9a", "chem-g9b"]
+# 初中语文六册：行粒度是「单元」，可搜内容是课文名 + 作者 + 活动名（初中语文没有生字表）
+CHN_J_BOOKS = ["chn-j7a", "chn-j7b", "chn-j8a", "chn-j8b", "chn-j9a", "chn-j9b"]
 
 
 def read_json(p: Path) -> dict:
@@ -181,8 +184,34 @@ def chem_rows(book: str) -> list[dict]:
     return rows
 
 
+def chn_j_rows(book: str) -> list[dict]:
+    """初中语文：一行一单元。可搜内容是课文名 + 作者 + 课文里的小篇目 + 活动名（写作 / 整本书阅读…）。
+
+    初中语文没有生字表、没有拼音，`g` 放单元扉页引导语的前两句，够定位、不注水。
+    """
+    data = read_json(CHN_J / book / "outline.json")
+    rows = []
+    for i, u in enumerate(data["units"]):
+        items = u.get("items") or []
+        lessons = [x for x in items if x["kind"] == "ke"]
+        acts = [x for x in items if x["kind"] != "ke"]
+        subs = [s["title"] for x in lessons for s in (x.get("subs") or [])]
+        rows.append({
+            "b": book,
+            "n": u["name"],
+            "u": i,
+            "p": [u["page"], u.get("printed_end") or u["page"]],
+            "s": " ".join(clip(x["title"], 18) for x in lessons[:9]),
+            "k": " ".join(clip(s, 14) for s in subs[:10]),
+            "g": " ".join([clip(x["name"] or x["kind"], 20) for x in acts[:4]]
+                          + ([clip(u["intro"], 40)] if u.get("intro") else [])),
+            "e": "",
+        })
+    return rows
+
+
 def main() -> None:
-    chn, math, en, phy, chem = [], [], [], [], []
+    chn, math, en, phy, chem, chnj = [], [], [], [], [], []
     for b in BOOKS:
         # 初中只有数学，`chn-g7a` 这类目录不存在
         if (CHN / f"chn-{b}" / "knowledge_index.json").exists():
@@ -196,8 +225,12 @@ def main() -> None:
     for b in CHEM_BOOKS:
         if (CHEM / b / "knowledge_index.json").exists():
             chem += chem_rows(b)
+    for b in CHN_J_BOOKS:
+        if (CHN_J / b / "outline.json").exists():
+            chnj += chn_j_rows(b)
 
-    payload = json.dumps({"chn": chn, "math": math, "en": en, "phy": phy, "chem": chem},
+    payload = json.dumps({"chn": chn, "math": math, "en": en, "phy": phy, "chem": chem,
+                          "chnj": chnj},
                          ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = (TPL / "search.html").read_text(encoding="utf-8")
     html = (html.replace("{{CSS}}", (TPL / "style.css").read_text(encoding="utf-8"))
@@ -207,8 +240,9 @@ def main() -> None:
 
     size = (OUT / "search.html").stat().st_size / 1024
     print(f"-> output/web/search.html  {size:.0f} KB")
-    print(f"索引：语文 {len(chn)} 课 · 数学 {len(math)} 单元 · 英语 {len(en)} 单元 · "
-          f"物理 {len(phy)} 章 · 化学 {len(chem)} 单元 · 数据 {len(payload) / 1024:.0f} KB")
+    print(f"索引：小学语文 {len(chn)} 课 · 数学 {len(math)} 单元 · 英语 {len(en)} 单元 · "
+          f"物理 {len(phy)} 章 · 化学 {len(chem)} 单元 · 初中语文 {len(chnj)} 单元 · "
+          f"数据 {len(payload) / 1024:.0f} KB")
 
 
 if __name__ == "__main__":

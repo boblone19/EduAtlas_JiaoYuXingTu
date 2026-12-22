@@ -205,6 +205,22 @@ def chem_stats() -> dict:
     return total
 
 
+CHN_J_BOOKS = ("chn-j7a", "chn-j7b", "chn-j8a", "chn-j8b", "chn-j9a", "chn-j9b")
+
+
+def chn_j_stats() -> dict:
+    """初中语文六册（七上–九下）。只读 outline.json，颗粒是「篇目 + 活动」。"""
+    total = {"units": 0, "lessons": 0, "self_read": 0, "items": 0}
+    for b in CHN_J_BOOKS:
+        p = ROOT / "data" / "derived" / "chn-j" / b / "outline.json"
+        if not p.exists():
+            return {}
+        st = read_json(p)["stats"]
+        for k in total:
+            total[k] += st.get(k, 0)
+    return total
+
+
 def phy_stats() -> dict:
     """初中物理三册（八上 / 八下 / 九全一册）。册页由 build_phy_web.py 生成。"""
     total = {"units": 0, "sections": 0, "subheads": 0, "goals": 0, "practices": 0}
@@ -231,6 +247,7 @@ def main() -> None:
     jhs = jhs_stats()
     ps = phy_stats()
     cs = chem_stats()
+    cj = chn_j_stats()
     # 搜一搜索引收的是 18 册（借册单页 hn 不进索引），单元数是 len(units) 之和，
     # 不等于 math_stats 的 stats.units（那份含 hn 两页，138）。
     search_units = sum(len(read_json(MATH_DERIVED / b / "knowledge_index.json")["units"])
@@ -301,11 +318,11 @@ def main() -> None:
       <h1>课本 <span>学习工具</span></h1>
       <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
          按学段分开摆：小学 {len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME)} 册（语文 · 数学 · 英语）、
-         初中 {len(JHS_BOOKS) + 3 + 2} 册（数学 · 物理 · 化学）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+         初中 {len(JHS_BOOKS) + 3 + 2 + len(CHN_J_BOOKS)} 册（数学 · 物理 · 化学 · 语文）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>5</b><span>科目</span></div>
-      <div class="stat"><b>{len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS) + 5}</b><span>册</span></div>
+      <div class="stat"><b>6</b><span>科目</span></div>
+      <div class="stat"><b>{len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS) + 5 + len(CHN_J_BOOKS)}</b><span>册</span></div>
       <div class="stat"><b>{total_points + ms['points']}</b><span>知识点</span></div>
     </div>
     <div id="wb-slot" class="wb-slot"></div>
@@ -350,10 +367,21 @@ def main() -> None:
     </a>
   </div>
 
-  <div class="section-title">初中 · <b class="stg-n">11</b> 册
-    <span class="quick">· 数学 6 · 物理 3 · 化学 2</span>
+  <div class="section-title">初中 · <b class="stg-n">{len(JHS_BOOKS) + 3 + 2 + len(CHN_J_BOOKS)}</b> 册
+    <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 语文 6</span>
   </div>
   <div class="shelf">
+    <a class="book" href="chn-j/index.html">
+      <h2>初中语文 <em>6 册</em></h2>
+      <div class="meta">七上–九下（人教 2024 统编版）：一单元一页，单元引导语 · 课文（教读 / 自读）· 写作 · 整本书阅读 · 古诗词诵读</div>
+      <div class="nums">
+        <span><b>{cj.get('units', 0)}</b>单元</span>
+        <span><b>{cj.get('lessons', 0)}</b>篇课文</span>
+        <span><b>{cj.get('self_read', 0)}</b>篇自读</span>
+        <span><b>{cj.get('items', 0)}</b>条目</span>
+      </div>
+      <div class="flag">初中语文没有统一生字表、没有拼音注音，颗粒就是「篇目 + 活动」，所以这六册只摆结构，不另写「这一单元要会」；「活动·探究」单元里课文排在任务一之下。九上第六单元源 PDF 串页成九下内容，先留空</div>
+    </a>
     <a class="book" href="math/index.html?seg=jhs">
       <h2>初中数学 <em>6 册</em></h2>
       <div class="meta">七上–九下 · 同一套页签（单元目标 · 课时 · 例题 · 单元脑图）</div>

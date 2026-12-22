@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>搜一搜 · 43 册课本（小学语数英 + 初中数学 · 物理 · 化学）</title>
+<title>搜一搜 · 49 册课本（小学语数英 + 初中数学 · 物理 · 化学 · 语文）</title>
 <style>
 {{CSS}}
 .hero { display: block; padding: 34px 0 6px; }
@@ -109,18 +109,19 @@
     <a href="math/index.html" style="color:#9a9188">数学 18 册</a> ·
     <a href="en/index.html" style="color:#9a9188">小学英语 8 册</a> ·
     <a href="phy/index.html" style="color:#9a9188">初中物理 3 册</a> ·
-    <a href="chem/index.html" style="color:#9a9188">初中化学 2 册</a>
+    <a href="chem/index.html" style="color:#9a9188">初中化学 2 册</a> ·
+    <a href="chn-j/index.html" style="color:#9a9188">初中语文 6 册</a>
   </div>
 
   <div class="hero">
-    <h1>搜一搜 <span>43 册一起找</span></h1>
-    <p>搜生字、词语、课题、单元名、例题、单元目标，也搜英语的单词和课文句子、物理的节名和节内小标题、化学的课题名和课题内小标题。找到就能点进去，直达那一课或那个单元。<br>
+    <h1>搜一搜 <span>49 册一起找</span></h1>
+    <p>搜生字、词语、课题、单元名、例题、单元目标，也搜英语的单词和课文句子、物理的节名和节内小标题、化学的课题名和课题内小标题、初中语文的课文名和作者。找到就能点进去，直达那一课或那个单元。<br>
       想不起来搜什么的时候，切到「按册看」：一册一册摊开，整册目录都在那儿。</p>
   </div>
 
   <div class="tabs2" id="tabs">
     <button class="on" data-v="search">搜一搜</button>
-    <button data-v="books">按册看 43 册</button>
+    <button data-v="books">按册看 49 册</button>
   </div>
 
   <div class="sbox">
@@ -135,10 +136,11 @@
   <div id="out"></div>
 
   <footer class="foot" style="margin-top:44px">
-    <div>索引来自 43 册教材抽取结果：小学语文 12 册的生字、词语、课题，数学 18 册（小学 12 + 初中 6）的单元、课时、例题、目标，
+    <div>索引来自 49 册教材抽取结果：小学语文 12 册的生字、词语、课题，数学 18 册（小学 12 + 初中 6）的单元、课时、例题、目标，
       英语 8 册的单元、单词、课文句子（英语搜英文，两个字母以内不搜；五下、六下没有中文词表，只收句子），
       物理 3 册（八上、八下、九全）22 章的章名、节名、节内小标题、章目标，
-      化学 2 册（九上、九下）11 个单元的单元名、课题名、课题内小标题、单元目标。</div>
+      化学 2 册（九上、九下）11 个单元的单元名、课题名、课题内小标题、单元目标，
+      初中语文 6 册（七上–九下）36 个单元的单元名、课文名、作者、课内小篇目、活动名（初中语文没有生字表，不收单字）。</div>
     <div>本页是静态文件，不联网、不记录搜索词。</div>
   </footer>
 </div>
@@ -169,7 +171,10 @@
   "en-g5a": "英语 五年级上册", "en-g5b": "英语 五年级下册",
   "en-g6a": "英语 六年级上册", "en-g6b": "英语 六年级下册",
   "phy-g8a": "物理 八年级上册", "phy-g8b": "物理 八年级下册", "phy-g9c": "物理 九年级全一册",
-  "chem-g9a": "化学 九年级上册", "chem-g9b": "化学 九年级下册"
+  "chem-g9a": "化学 九年级上册", "chem-g9b": "化学 九年级下册",
+  "chn-j7a": "语文 七年级上册", "chn-j7b": "语文 七年级下册",
+  "chn-j8a": "语文 八年级上册", "chn-j8b": "语文 八年级下册",
+  "chn-j9a": "语文 九年级上册", "chn-j9b": "语文 九年级下册"
   };
 
   // 建一次扁平索引：每条带 hay（搜索串）与原文分段，用于打分和摘录
@@ -219,6 +224,15 @@
     /* 化学一行一单元，落到册页的某一单元：册页同样用 hash `#u<index>` */
     ROWS.push({
       kind: "chem", book: r.b, href: "chem/" + r.b + "/index.html#u" + r.u,
+      title: r.n, where: BOOK[r.b] || r.b,
+      page: pg(r.p),
+      fields: [["n", r.n], ["s", r.s || ""], ["k", r.k || ""], ["g", r.g || ""]]
+    });
+  });
+  (IDX.chnj || []).forEach(function (r) {
+    /* 初中语文一行一单元：可搜课文名 / 作者 / 课内小篇目 / 活动名 */
+    ROWS.push({
+      kind: "chnj", book: r.b, href: "chn-j/" + r.b + "/index.html#u" + r.u,
       title: r.n, where: BOOK[r.b] || r.b,
       page: pg(r.p),
       fields: [["n", r.n], ["s", r.s || ""], ["k", r.k || ""], ["g", r.g || ""]]
@@ -318,7 +332,8 @@
     sum.textContent = "找到 " + total + " 条" + (total > 80 ? "，先显示前 80 条" : "") + "（按相关度排）";
 
     [["chn", "语文", "#f2a03d"], ["math", "数学", "#5b8def"], ["en", "英语", "#7c5cff"],
-     ["phy", "物理", "#6d28d9"], ["chem", "化学", "#15803d"]].forEach(function (g) {
+     ["phy", "物理", "#6d28d9"], ["chem", "化学", "#15803d"],
+     ["chnj", "初中语文", "#b4691f"]].forEach(function (g) {
       var rows = hits.filter(function (x) { return x.r.kind === g[0]; });
       if (!rows.length) return;
       var sec = document.createElement("section");
@@ -422,7 +437,8 @@
      ["math", "初中数学", "#3f6fd8", "单元", isJhs],
      ["en", "小学英语", "#7c5cff", "单元", null],
      ["phy", "初中物理", "#6d28d9", "章", null],
-     ["chem", "初中化学", "#15803d", "单元", null]].forEach(function (g) {
+     ["chem", "初中化学", "#15803d", "单元", null],
+     ["chnj", "初中语文", "#b4691f", "单元", null]].forEach(function (g) {
       var rows = ROWS.filter(function (r) { return r.kind === g[0] && (!g[4] || g[4](r)); });
       if (!rows.length) return;
       var books = byBook(rows);
@@ -476,4 +492,5 @@
 </script>
 </body>
 </html>
+
 
