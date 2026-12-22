@@ -368,8 +368,8 @@ def section(r, first):
                       esc(next((x["name"] for x in r["items"] if x["id"] == e["topicId"]), e["topicId"])))
                    for e in sorted(r["halfs"], key=lambda e: e["prerequisiteId"])) or "<li>（无）</li>"
     h = ['<section id="d-%s" class="dom"%s>' % (r["domain"].replace(" ", "-").replace("&", ""), "" if first else " hidden")]
-    h.append('<h2>%s<span class="n">%d–%d 岁 · %d 条 · 教材覆盖 %.0f%% · 概念化 %.0f%%</span></h2>'
-             % (r["cn"], r["alo"], r["ahi"], r["n"], r["cover"] * 100, r["concept"] * 100))
+    h.append('<h2>%s<i class="en">%s</i><span class="n">%d–%d 岁 · %d 条 · 教材覆盖 %.0f%% · 概念化 %.0f%%</span></h2>'
+             % (r["cn"], esc(r["domain"]), r["alo"], r["ahi"], r["n"], r["cover"] * 100, r["concept"] * 100))
     h.append('<div class="bar">%s</div>' % barhtml(r))
     h.append('<div class="scale"><span>0</span><span>有 %d · 形有 %d · 学前有 %d · 无 %d</span><span>%d</span></div>'
              % (r["cnt"]["has"], r["cnt"]["form"], r["cnt"]["guide"], r["cnt"]["none"], r["n"]))
@@ -400,9 +400,9 @@ def section(r, first):
     return "\n".join(h)
 
 
-tabs = "".join('<button class="tab%s" data-t="d-%s">%s<i>%d–%d 岁</i><span>%d</span></button>'
+tabs = "".join('<button class="tab%s" data-t="d-%s">%s<i class="en">%s</i><i>%d–%d 岁</i><span>%d</span></button>'
                % (" on" if i == 0 else "", r["domain"].replace(" ", "-").replace("&", ""),
-                  r["cn"], r["alo"], r["ahi"], r["n"])
+                  r["cn"], esc(r["domain"]), r["alo"], r["ahi"], r["n"])
                for i, r in enumerate(res))
 # D-215：删掉「6 岁前 ×《指南》概念」那个 tab。用户判定：《3—6岁指南》的 12 条是领域素养目标，
 # 不是 Marble 的 Mathematics domain 分类，摆在这一页等于把两套东西混在一起看。
@@ -461,8 +461,12 @@ __TOKENS__
   tr:last-child td{border-bottom:none}
   td.nm{width:31%;font-weight:600;color:#2e2a26}
   td.nm .age{display:block;font-weight:400;font-size:11.3px;color:#8a8275;margin-top:2px}
-  /* D-215：领域中文旁边带英文原词（Marble 的 domain 名），省得读者自己去对英文 */
-  td i.en{display:block;font-style:normal;font-size:11px;color:#a39b8c;margin-top:1px}
+  /* D-215 / D-232：领域中文旁边带英文原词（Marble 的 domain 名），省得读者自己去对英文 */
+  i.en{display:block;font-style:normal;font-size:11px;color:#a39b8c;margin-top:1px}
+  /* 节标题里英文跟在中文后面同一行，不占一行高度 */
+  h2 i.en{display:inline;margin-left:9px;font-size:12px;letter-spacing:.01em}
+  /* tab 里英文另起一行（按钮窄，同行会挤掉年龄与条数） */
+  .tab i.en{display:block;margin:1px 0 0;font-size:10.5px;line-height:1.35}
   td.ours{width:25%;color:#154a86}
   /* 学前段：教材没有、但《指南》有目标句——第二列给概念，不是「—」 */
   td.ours i.pt{font-style:normal;font-size:11px;line-height:1;padding:3px 6px;border-radius:999px;
