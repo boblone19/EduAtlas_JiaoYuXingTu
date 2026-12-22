@@ -61,10 +61,11 @@ SCI_CN = {
     "Design & Technology": "设计与技术",
 }
 HIST_CN = {
+    "Antiquity": "上古",
     "Ancient Greece & Rome": "古希腊与古罗马",
     "Ancient Egypt": "古埃及",
-    "Medieval Times": "中世纪",
-    "Modern History": "近现代史",
+    "Medieval Times": "中古",
+    "Modern History": "近现代",
     "Historical Thinking": "历史思维",
     "Family & Community History": "家庭与社区史",
     "Early Societies": "早期社会",
@@ -210,18 +211,22 @@ sci = build_sci()
 
 
 # ---------------- 历史（人教 6 册 × Marble History） ----------------
-# 34 个单元逐个挂域，缺表就停：宁可报错，不让「落不进它的分类」这件事被默认吞掉。
-# None = 它的 7 个域里确实没有这一格（中国古代王朝），显式记成 None，不硬塞。
+# 尺子换成「时代」：把 Marble 的「古埃及」+「古希腊罗马」并成一格「上古」，其余 5 域沿用它的原域。
+# 这样人教 34 个单元一个不漏——秦汉—明清不再是「落不进」的灰桶，而是按内部时序摊开：
+# 夏商周/秦汉 → 上古（与古埃及、罗马同期），魏晋—清 → 中古（与欧洲中世纪同期）。
+# 但并完必须承认：只有「上古」「中古」两格是同内容同期，另外四格名字一样、装的东西不一样。
+ANTIQ = "Antiquity"
+HIST_MERGE = {"Ancient Egypt": ANTIQ, "Ancient Greece & Rome": ANTIQ}
 HIST_UNITS = {
     # 七年级上：史前到南北朝
     "hist-g7a:1": "Early Societies",          # 史前时期：原始社会与中华文明的起源
-    "hist-g7a:2": "Early Societies",          # 夏商周时期
-    "hist-g7a:3": None,                       # 秦汉时期
-    "hist-g7a:4": None,                       # 三国两晋南北朝
+    "hist-g7a:2": ANTIQ,                      # 夏商周时期（与古埃及同期）
+    "hist-g7a:3": ANTIQ,                      # 秦汉时期（与罗马同期）
+    "hist-g7a:4": "Medieval Times",           # 三国两晋南北朝
     # 七年级下：隋唐到明清
-    "hist-g7b:1": None,                       # 隋唐
-    "hist-g7b:2": None,                       # 辽宋夏金元
-    "hist-g7b:3": None,                       # 明清（至鸦片战争前）
+    "hist-g7b:1": "Medieval Times",           # 隋唐
+    "hist-g7b:2": "Medieval Times",           # 辽宋夏金元
+    "hist-g7b:3": "Medieval Times",           # 明清（至鸦片战争前）—— 帝制后期，按「中古 5–19 世纪」宽口径
     # 八年级上：中国近现代（前 7 单元）
     "hist-g8a:1": "Modern History", "hist-g8a:2": "Modern History",
     "hist-g8a:3": "Modern History", "hist-g8a:4": "Modern History",
@@ -233,8 +238,8 @@ HIST_UNITS = {
     "hist-g8b:5": "Modern History", "hist-g8b:6": "Modern History",
     "hist-g8b:7": "Modern History",
     # 九年级上：世界古代—近代
-    "hist-g9a:1": "Early Societies",          # 文明的产生和古代亚非文明
-    "hist-g9a:2": "Ancient Greece & Rome",    # 古代欧洲文明
+    "hist-g9a:1": ANTIQ,                      # 文明的产生和古代亚非文明
+    "hist-g9a:2": ANTIQ,                      # 古代欧洲文明（古典希腊罗马，与它的古希腊罗马同段）
     "hist-g9a:3": "Medieval Times",           # 封建时代的欧洲
     "hist-g9a:4": "Medieval Times",           # 中古时期的亚洲、非洲和美洲
     "hist-g9a:5": "Modern History", "hist-g9a:6": "Modern History",
@@ -244,6 +249,29 @@ HIST_UNITS = {
     "hist-g9b:3": "Modern History", "hist-g9b:4": "Modern History",
     "hist-g9b:5": "Modern History", "hist-g9b:6": "Modern History",
 }
+# 图的固定顺序按时代排，不按条数排
+HIST_ORDER = ("Early Societies", ANTIQ, "Medieval Times", "Modern History",
+              "Historical Thinking", "Family & Community History")
+# 只有这两格算倍率：同内容、同期。其余四格写清各讲什么，不给倍数。
+HIST_CMP = (ANTIQ, "Medieval Times")
+# 「它讲什么」——据 data/cache/marble/topics.json 的 122 条条目名归纳，不是按域名猜
+HIST_WHAT = {
+    "Early Societies": "加拿大 First Nations / Inuit 社区生活、早期社群领袖",
+    ANTIQ: "古埃及 30 条（尼罗河、法老、金字塔、象形文字）+ 古希腊罗马 31 条（城邦、军团、神话、民主）",
+    "Medieval Times": "英国中世纪：城堡、骑士、1066、大宪章、黑死病、印刷术与文艺复兴",
+    "Modern History": "澳洲 1788 英国殖民、1901 联邦与宪法、移民；加拿大新法兰西、1780–1850 社区、Métis",
+    "Historical Thinking": "读史料、判因果、时序与变迁",
+    "Family & Community History": "口述史、家史、社区变迁",
+}
+# 「我们讲什么」——单元数与课数对齐上面的挂法
+HIST_OURS = {
+    "Early Societies": "史前时期 1 单元 3 课（元谋人、北京人、仰韶与龙山）",
+    ANTIQ: "夏商周 5 + 秦汉 7 + 古代亚非 4 + 古代欧洲 2 = 4 单元 18 课",
+    "Medieval Times": "魏晋南北朝 6 + 隋唐 7 + 辽宋金元 7 + 明清 8 + 封建欧洲 3 + 中古亚非美 3 = 6 单元 34 课",
+    "Modern History": "中国近现代 22+24 课（八上 7 单元 + 八下 7 单元）+ 世界近现代 33 课（九上 5–7、九下 1–6）= 23 单元 79 课",
+    "Historical Thinking": "无独立单元（散在各单元「材料研读」「问题思考」栏目里）",
+    "Family & Community History": "无",
+}
 HIST_BOOKS = ("hist-g7a", "hist-g7b", "hist-g8a", "hist-g8b", "hist-g9a", "hist-g9b")
 NO_DOM = "（它的域里没有这一格）"
 
@@ -251,8 +279,9 @@ NO_DOM = "（它的域里没有这一格）"
 def build_hist():
     mt = json.load(open(M.MARBLE, encoding="utf-8"))["topics"]
     hist = [x for x in mt if x["subject"] == "History"]
-    mar = collections.Counter(x["domain"] for x in hist)
-    per = collections.Counter()        # domain -> 课数
+    # 古埃及 + 古希腊罗马并成一格「上古」，其余 5 域沿用原域
+    mar = collections.Counter(HIST_MERGE.get(x["domain"], x["domain"]) for x in hist)
+    per = collections.Counter()        # 时代 -> 课数
     units_of = collections.defaultdict(list)
     n_units = n_lessons = 0
     for b in HIST_BOOKS:
@@ -261,8 +290,8 @@ def build_hist():
         for u in ol["units"]:
             key = "%s:%s" % (b, u["no"])
             if key not in HIST_UNITS:
-                raise SystemExit("历史单元没挂 Marble domain：%s（%s）" % (key, u["name"]))
-            d = HIST_UNITS[key] or NO_DOM
+                raise SystemExit("历史单元没挂域：%s（%s）" % (key, u["name"]))
+            d = HIST_UNITS[key]
             n = len(u.get("lessons") or [])
             per[d] += n
             n_units += 1
@@ -270,12 +299,19 @@ def build_hist():
             units_of[d].append(u["name"])
     rate = len(hist) / float(n_lessons)
     rows = []
-    for d in sorted(set(list(mar) + list(per)), key=lambda k: (-mar.get(k, 0), k)):
+    for d in HIST_ORDER:
         m, o = mar.get(d, 0), per.get(d, 0)
-        row = {"domain": d, "cn": ("两千年中国史（秦汉—明清）" if d == NO_DOM
-                                   else HIST_CN.get(d, "")), "mar": m, "our": o,
-               "orig": o, "sup": 0, "units": units_of.get(d, [])}
-        row.update(judge(m, o, rate))
+        row = {"domain": d, "cn": HIST_CN.get(d, ""), "mar": m, "our": o,
+               "orig": o, "sup": 0, "units": units_of.get(d, []),
+               "what": HIST_WHAT.get(d, ""), "ours": HIST_OURS.get(d, ""),
+               "src": ("Ancient Egypt + Ancient Greece & Rome" if d == ANTIQ else ""),
+               "cmp": d in HIST_CMP}
+        if row["cmp"]:
+            row.update(judge(m, o, rate))
+        else:
+            # 名字一样、装的东西不一样：条数照列，但不折算倍率
+            row.update({"want": None, "gap": 0, "dev": None, "ratio": None,
+                        "verdict": ("只有它有" if o == 0 else "同名异实")})
         rows.append(row)
     ages = [(x["ageRangeStart"], x["ageRangeEnd"]) for x in hist]
     return {"id": "hist", "kind": "hist", "title": "历史（人教 6 册）",
@@ -283,9 +319,9 @@ def build_hist():
             "rows": rows, "n_mar": len(hist), "n_our": n_lessons,
             "n_orig": n_lessons, "n_sup": 0, "rate": rate,
             "n_units": n_units, "n_books": len(HIST_BOOKS), "n_lessons": n_lessons,
-            "n_dom_mar": len(mar), "n_dom_our": len([d for d in per if d != NO_DOM]),
-            "n_unmapped": per.get(NO_DOM, 0),
-            "n_unmapped_units": len(units_of.get(NO_DOM, []))}
+            "n_dom_mar": len([d for d in HIST_ORDER if mar.get(d)]),
+            "n_dom_our": len([d for d in HIST_ORDER if per.get(d)]),
+            "n_cmp": len(HIST_CMP), "n_unmapped": 0, "n_unmapped_units": 0}
 
 
 hist = build_hist()

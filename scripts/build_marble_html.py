@@ -271,55 +271,93 @@ def panel_sci(s):
 
 
 def panel_hist(s):
-    rows = {r["domain"]: r for r in s["rows"]}
-    mod, eg, early = rows["Modern History"], rows["Ancient Egypt"], rows["Early Societies"]
-    gr, med = rows["Ancient Greece & Rome"], rows["Medieval Times"]
+    rows = s["rows"]
+    by = {r["domain"]: r for r in rows}
+    anq, med = by["Antiquity"], by["Medieval Times"]
+    mod, early = by["Modern History"], by["Early Societies"]
+    mx = max(max(r["mar"] for r in rows), max(r["our"] for r in rows)) or 1
+
+    def bar(v, me=False):
+        return ('<span class="mini%s"><span class="trk"><i style="width:%.1f%%"></i></span>'
+                '<b>%d</b></span>'
+                % (" me" if me else "", max(100.0 * v / mx, 2), v))
+
+    trs = []
+    for r in rows:
+        if r["cmp"]:
+            if r["mar"] >= r["want"]:
+                cls, txt = "them", "它厚 %.1f 倍" % (r["mar"] / r["want"])
+            else:
+                cls, txt = "me", "我厚 %.1f 倍" % (r["want"] / r["mar"])
+        else:
+            cls = "off"
+            txt = "只有它有" if not r["our"] else "同名异实"
+        trs.append(
+            '<tr class="%s"><td class="nm"><b>%s</b><span>%s</span></td>'
+            '<td class="what" data-l="它讲什么">%s</td>'
+            '<td class="what" data-l="我们讲什么">%s</td>'
+            '<td class="num" data-l="它 / 我">%s%s</td>'
+            '<td class="vd" data-l="判">%s</td></tr>'
+            % ("off" if not r["cmp"] else "", esc(r["cn"]),
+               esc(r["src"] or r["domain"]), esc(r["what"]), esc(r["ours"]),
+               bar(r["mar"]), bar(r["our"], True),
+               '<em class="%s">%s</em>' % (cls, txt)))
+    table = ('<table class="htab"><thead><tr><th>时代（Marble 原域）</th>'
+             '<th>它讲什么</th><th>我们讲什么</th><th>它 / 我</th><th>判</th></tr></thead>'
+             '<tbody>%s</tbody></table>' % "".join(trs))
     lede = (
-        "这一块两边都有册了：Marble History <b>%d 条 / %d 个域</b>，"
-        "我们人教 %d 册 %d 个单元 <b>%d 课</b>，换算率 <b>%.2f</b>——颗粒几乎一样粗。"
-        "但按它这 7 个域逐个挂上去，<b>%d 课（%d 个单元）落不进任何一格</b>："
-        "秦汉、魏晋南北朝、隋唐、辽宋夏金元、明清（至鸦片战争前）。"
-        "它的分类是「西方文明史 + 家庭社区史」，没有「中国王朝」这一格。"
-        % (s["n_mar"], s["n_dom_mar"], s["n_books"], s["n_units"], s["n_our"], s["rate"],
-           s["n_unmapped"], s["n_unmapped_units"]))
+        "这块换了尺子：Marble 的<b>古埃及 30 条</b>和<b>古希腊罗马 31 条</b>并成一格<b>上古</b>，"
+        "其余 5 格沿用它的原域。这样我们 34 个单元 %d 课<b>一个不落</b>——"
+        "秦汉、魏晋南北朝、隋唐、辽宋夏金元、明清不再是「落不进任何一格」，而是按自己的时序摊开："
+        "夏商周秦汉进上古（与古埃及、罗马同期），魏晋到清进中古（与欧洲中世纪同期）。"
+        "但并完必须说清一件事：<b>只有上古、中古两格是同内容、同期</b>，比粗细才有意义；"
+        "另外四格名字撞上了、装的东西不一样，只列条数，不给倍数。"
+        % s["n_our"])
     notes = "\n".join([
-        note("落不进的那 %d 课" % s["n_unmapped"],
-             "中国古代史占了人教历史的一半，而它的 7 个域里只有「早期社会」（史前与早期文明）"
-             "和「近现代史」能接住零散几课，中间两千年中国史在它的 taxonomy 里没有位置。"
-             "本图不硬塞：把这几课显式记成「它的域里没有这一格」，"
-             "不让它悄悄消失在分母里。"),
-        note("古埃及 %d 条、古希腊罗马 %d 条" % (eg["mar"], gr["mar"]),
-             "它把古埃及单列成 %d 条（尼罗河、法老、金字塔、象形文字），"
-             "古希腊罗马 %d 条；人教只在九上「文明的产生和古代亚非文明」「古代欧洲文明」"
-             "两单元里各用一课带过（古埃及 %d 课、古希腊罗马 %d 课）。这是详略差，不是我们讲少了世界史。"
-             % (eg["mar"], gr["mar"], eg["our"], gr["our"])),
-        note("近现代史 %d 课对 %d 条" % (mod["our"], mod["mar"]),
-             "中国近现代史（八上、八下）与两次世界大战、冷战（九上后半、九下）全压在它这一格里，"
-             "于是「我细得多」。分母被前面那 %d 课抽走以后，这一格的倍数没有比较意义——"
-             "看条数，看判定要看落空那一行。" % s["n_unmapped"]),
-        note("历史思维 %d 条只有它有" % rows["Historical Thinking"]["mar"],
-             "「怎么读史料、怎么判因果」它单列 11 条；我们散在各单元的「材料研读」「问题思考」栏目里，"
-             "抽取时算进课内，没有独立成线。要补的话最省事：从六册活动课里单拎一层。"),
-        note("家庭与社区史 %d 条只有它有" % rows["Family & Community History"]["mar"],
-             "口述史、家族史、社区变迁——我们教材里完全没有这一域。"
-             "七年级上册开学单元最接近，但那是「适应初中」不是「家史」。"),
+        note("近现代 %d 条：全是澳加殖民地史" % mod["mar"],
+             "这 15 条逐条看是：澳洲 1788 英国殖民、1901 联邦与宪法、1901 后移民故事；"
+             "加拿大新法兰西、1780–1850 社区生活、Métis、犹太裔加拿大史。"
+             "<b>没有一条是欧洲近代史，也没有一条是世界近现代通史。</b>"
+             "我们这一格放的是中国近现代 46 课加两次世界大战与冷战 33 课——"
+             "两边都叫「近现代」，装的是两个国家各自怎么建国，所以这格不给倍数。"),
+        note("早期社会 %d 条：加拿大原住民" % early["mar"],
+             "这两条是「First Nations and Inuit 社区生活」与「早期社群里的领袖」。"
+             "我们的同名单元是史前时期（元谋人、北京人、仰韶与龙山）——"
+             "同叫「早期社会」，一个讲北美社群，一个讲中国史前考古。2 比 3 看着很齐，是巧合。"),
+        note("明清为什么放进中古",
+             "明清（1368–1840）在欧洲中世纪（5–15 世纪）之外，这正是「中世纪」这个译名装不下的地方，"
+             "所以这一格中文名用<b>中古</b>、口径放到 5–19 世纪。"
+             "没有放进近现代，是因为中国近代以 1840 为界，把明清算成近代会直接错一代。"),
+        note("上古为什么能比",
+             "这一格两边同内容、同期：它讲尼罗河、法老、金字塔，与城邦、军团、神话；"
+             "我们讲夏商周、秦汉、古代亚非、古代欧洲。%d 条对 %d 课（折 %.1f 条），它厚 %.1f 倍。"
+             "这个倍数里两种写法都在起作用——它是专题式（一个金字塔能拆成几条），"
+             "我们是通史式（一课一个朝代），所以读作<b>篇幅差</b>，不是覆盖率差。"
+             % (anq["mar"], anq["our"], anq["want"], anq["mar"] / anq["want"])),
+        note("历史思维 / 家庭社区 = 0",
+             "「怎么读史料、怎么判因果」它单列 %d 条，我们散在各单元的「材料研读」「问题思考」栏目里，"
+             "抽取时并进课内，没有独立成线。家庭与社区史（口述史、家史、社区变迁）我们完全没有这一域，"
+             "七上开学单元最接近，但那是「适应初中」不是「家史」。"
+             % by["Historical Thinking"]["mar"]),
     ])
     return dict(
-        kicker="对照 ③ · 人教版历史（6 册 34 单元）× Marble History（按 domain）",
-        h1="它 %d 个域 %d 条，我们 134 课里有 %d 课落不进它的格"
-        % (s["n_dom_mar"], s["n_mar"], s["n_unmapped"]),
+        kicker="对照 ③ · 人教版历史（6 册 34 单元）× Marble History（换成时代尺子）",
+        h1="换成时代尺子：中古 %d : %d 几乎齐平，上古它厚 %.1f 倍"
+        % (med["mar"], med["our"], anq["mar"] / anq["want"]),
         lede=lede,
-        scope=("口径三条：<b>①</b> Marble 侧取 History 全部 %d 条（%s）；"
-               "<b>②</b> 我方颗粒是<b>课</b>（134 课），不是单元目标——历史教材的教学单元是课，"
-               "用单元比会把 34 单元对 122 条造成 4 倍虚差；"
-               "<b>③</b> 每个单元按它的 7 个域显式挂一次（<code>marble_scopes.py</code> 的 "
-               "<code>HIST_UNITS</code>），挂不上的记 None，不猜。" % (s["n_mar"], s["band"])),
-        stats=[("Marble History", "%d 条 / %d 域" % (s["n_mar"], s["n_dom_mar"])),
+        scope=("口径三条：<b>①</b> Marble 侧取 History 全部 %d 条，按 <code>HIST_MERGE</code> 把"
+               "古埃及（30）与古希腊罗马（31）并成「上古」（61），其余 5 格原样不动；"
+               "<b>②</b> 我方颗粒是<b>课</b>（134 课），34 个单元按 <code>HIST_UNITS</code> 全量挂 6 格，"
+               "没有 None、没有兜底桶；<b>③</b> 只有上古、中古两格算倍率（同内容同期），"
+               "倍率按换算率 %.2f 把我方课折成条再算；其余四格只列条数、不给倍数。"
+               % (s["n_mar"], s["rate"])),
+        stats=[("Marble History", "%d 条 / 6 段" % s["n_mar"]),
                ("人教历史", "%d 册 %d 单元 %d 课" % (s["n_books"], s["n_units"], s["n_our"])),
-               ("落不进它的格", "%d 课" % s["n_unmapped"]),
+               ("落空的课", "0 课"),
+               ("能比的段", "%d / 6" % s["n_cmp"]),
                ("粒度换算率", "%.2f" % s["rate"])],
-        legend=[("light", "Marble History"), ("dark", "人教历史（按课计）")],
-        notes=notes)
+        legend=[],
+        notes=notes, table=table)
 
 
 # ---------------- 语文 × Marble English ----------------
@@ -389,13 +427,20 @@ panels = []
 for i, s in enumerate(S.SCOPES):
     p = {"math": panel_math, "sci": panel_sci,
          "hist": panel_hist, "chn": panel_chn}[s["id"]](s)
-    h, svg = chart(s["rows"])
+    if p.get("table"):
+        chartbox = '<div class="htabwrap">%s</div>' % p["table"]
+        legend_html = ""
+    else:
+        h, svg = chart(s["rows"])
+        chartbox = ('<div class="chart"><svg viewBox="0 0 %d %d" role="img" '
+                    'aria-label="%s 的 domain 双条对照">\n%s\n  </svg></div>'
+                    % (W, h, s["id"], svg))
+        legend_html = ('<div class="legend">%s</div>' % "".join(
+            ('<span><i class="hatch"></i>%s</span>' % t) if k == "hatch"
+            else ('<span><i style="background:%s"></i>%s</span>'
+                  % (M_LIGHT if k == "light" else M_DARK, t))
+            for k, t in p["legend"]))
     stat_html = "".join('<li>%s <b>%s</b></li>' % (k, v) for k, v in p["stats"])
-    legend_html = "".join(
-        ('<span><i class="hatch"></i>%s</span>' % t) if k == "hatch"
-        else ('<span><i style="background:%s"></i>%s</span>'
-              % (M_LIGHT if k == "light" else M_DARK, t))
-        for k, t in p["legend"])
     panels.append("""
   <section class="panel%(on)s" id="p-%(id)s">
   <p class="kicker">%(kicker)s</p>
@@ -403,17 +448,15 @@ for i, s in enumerate(S.SCOPES):
   <p class="lede">%(lede)s</p>
   <p class="scope">%(scope)s</p>
   <ul class="stats">%(stats)s</ul>
-  <div class="chart"><svg viewBox="0 0 %(w)d %(h)d" role="img" aria-label="%(id)s 的 domain 双条对照">
-%(svg)s
-  </svg></div>
-  <div class="legend">%(legend)s</div>
+  %(chartbox)s
+  %(legend)s
   <div class="notes">
     <p class="noteshead">图上看不出来的几件事</p>
 %(notes)s
   </div>
   </section>""" % dict(on="" if i == 0 else " hide", id=s["id"], kicker=p["kicker"], h1=p["h1"],
-                       lede=p["lede"], scope=p["scope"], stats=stat_html, w=W, h=h, svg=svg,
-                       legend=legend_html, notes=p["notes"]))
+                       lede=p["lede"], scope=p["scope"], stats=stat_html,
+                       chartbox=chartbox, legend=legend_html, notes=p["notes"]))
 
 tab_html = "".join(
     '<button class="tab%s" data-p="%s">%s</button>' % (" on" if i == 0 else "", pid, name)
@@ -452,6 +495,53 @@ HTML = """<!DOCTYPE html>
   .legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px;vertical-align:1px}
   .legend i.hatch{width:12px;height:12px;border-radius:2px;vertical-align:0;
                   background:repeating-linear-gradient(45deg,#fff8ee 0 2px,transparent 2px 5px),%(dark)s}
+  .htabwrap{margin:4px 0 28px;overflow-x:auto}
+  .htab{width:100%%;min-width:860px;border-collapse:collapse;table-layout:fixed;font-size:13px}
+  .htab th:nth-child(1),.htab td:nth-child(1){width:14%%}
+  .htab th:nth-child(2),.htab td:nth-child(2){width:31%%}
+  .htab th:nth-child(3),.htab td:nth-child(3){width:31%%}
+  .htab th:nth-child(4),.htab td:nth-child(4){width:11%%}
+  .htab th:nth-child(5),.htab td:nth-child(5){width:13%%}
+  .htab th{text-align:left;padding:0 10px 9px;font-size:11.5px;font-weight:600;
+           letter-spacing:.04em;color:var(--muted);border-bottom:1px solid var(--line)}
+  .htab td{padding:13px 10px;border-top:1px solid rgba(0,0,0,.055);vertical-align:top;
+           line-height:1.62;color:#5f5a51;word-break:break-word}
+  .htab tr.off td{background:rgba(0,0,0,.016)}
+  .htab td.nm b{display:block;font-size:14.5px;font-weight:650;color:#2e2a26;letter-spacing:-.01em}
+  .htab td.nm span{display:block;margin-top:3px;font-size:11px;line-height:1.4;color:#9a9284}
+  .htab td.num{white-space:nowrap;padding-left:4px;padding-right:4px}
+  .mini{display:flex;align-items:center;gap:4px;margin:2px 0}
+  .mini .trk{display:block;width:48px;height:7px;border-radius:2px;flex:0 0 auto;
+             background:rgba(0,0,0,.06)}
+  .mini .trk i{display:block;height:7px;border-radius:2px;background:#b9cde5}
+  .mini.me .trk i{background:#1e63b0}
+  .mini b{font-size:11.5px;font-weight:600;line-height:1;color:#6f89ab}
+  .htab td.vd{padding-left:2px}
+  .htab td.vd em{display:inline-block;padding:4px 8px;border-radius:999px;font-style:normal;
+                 font-size:11px;line-height:1.3;word-break:keep-all}
+  @media (max-width:900px){
+    .htabwrap{overflow-x:visible}
+    .htab{min-width:0}
+    .htab,.htab tbody,.htab tr,.htab td{display:block;width:auto}
+    .htab th:nth-child(n),.htab td:nth-child(n){width:auto}
+    .htab thead{display:none}
+    .htab tr{padding:14px 0;border-top:1px solid var(--line)}
+    .htab tr:first-child{border-top:none}
+    .htab td{border:none;padding:2px 0}
+    .htab td.nm{display:block;margin-bottom:5px}
+    .htab td.nm b{display:inline-block;margin-right:8px}
+    .htab td.nm span{display:inline-block;margin-top:0}
+    .htab td.what::before{content:attr(data-l);display:block;font-size:11px;color:#b3a893}
+    .htab td.num{display:flex;gap:18px;margin:8px 0 0;padding:0}
+    .htab td.num .mini{margin:0}
+    .htab td.num .mini .trk{width:84px}
+    .htab td.num .mini::before{content:"它 ";font-size:11px;color:#9a9284}
+    .htab td.num .mini.me::before{content:"我 "}
+    .htab td.vd{margin-top:8px;padding:0}
+  }
+  .vd em.them{background:#fdf3e4;border:1px solid #f0dcc0;color:#8a4d12}
+  .vd em.me{background:#eaf1fa;border:1px solid #c9dcf2;color:#154a86}
+  .vd em.off{background:#f4ebdc;border:1px solid #ecdfca;color:#7a7168}
   .notes{margin:0 0 30px;padding:16px 18px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);
          background:var(--card)}
   .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted)}
