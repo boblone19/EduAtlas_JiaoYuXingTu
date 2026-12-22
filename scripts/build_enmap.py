@@ -1,234 +1,233 @@
 # -*- coding: utf-8 -*-
-"""生成 output/web/enmap.html —— 小学英语 81 个单元按「话题 × 册次」排开
+"""生成 output/web/enmap.html —— 小学英语 8 册，按「Marble 英语域 × 话题 × 册次」排开
 
-数学那张是「主题 × 册次」的网格，语文是「能力线 × 册次」，这张是「话题 × 册次」。
-三者口径不同，形状也不同：数学和语文是纵向的链，英语是**话题带**——
-一个单元就是一个话题，81 个单元落在 57 个话题上，其中 16 个话题讲过不止一次。
+与数学（主题 × 册次）、语文（能力线 × 册次）同一套规矩，只是多了一层：
+  一列 = 一个 Marble 英语域，列的先后 = 该域在教材里第一次出现的（册, 单元）
+  列里一根固定的竖桩 = 一条话题（单元场景）
+  一个点 = 一条单元目标
 
-数据来源 data/derived/en/<book>/themes.json（见 scripts/extract_en_themes.py）：
-  units = 归并后的话题名，raw = 教材目录上的原话。
-五年级下、六年级下 那两册的教材没有话题栏（另一套版式），话题是按单元标题人工定的，
-图上用**空心点**标出来，不跟教材原话混在一起。
+英语条目（type 全是 function）不像数学概念那样自带「主题」，
+所以二级靠话题撑起来：`data/derived/en/<book>/themes.json` 里按单元归并出来的话题名。
+同一个话题在同一个域里只占一根桩，跨册出现就往上串成一缕——「这条场景讲过几次」在图上是一根竖线。
 
-分两个区：
-  上区「反复出现的话题」按出现次数降序，读的是「哪条线真的回来了」；
-  下区「只讲一次的话题」按册次排，读的是「每册新开了哪些话题」。
+五下、六下两册的 units/*.json 里 objectives 是空的（条目还没抽），
+所以那两行有册名、没有点。图上照实留空，不拿 0 去顶。
 """
 import collections
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import marble_scopes as MS
 
 from en_vocab import stat as vocab_stat
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符，改目录名/换机器都不用改脚本
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 仓库根：不写死盘符
 EN = os.path.join(ROOT, "data", "derived", "en")
+CONCEPTS = os.path.join(ROOT, "data", "derived", "concepts.json")
 TPL = os.path.join(ROOT, "web", "templates", "enmap.html")
 TOKENS = os.path.join(ROOT, "web", "templates", "tokens.css")
 OUT = os.path.join(ROOT, "output", "web", "enmap.html")
 
-LAYERS = ["一年级上", "一年级下", "三年级上", "三年级下", "四年级上", "四年级下", "五年级上", "五年级下", "六年级上", "六年级下"]
+LAYERS = ["一年级上", "一年级下", "三年级上", "三年级下", "四年级上", "四年级下",
+          "五年级上", "五年级下", "六年级上", "六年级下"]
 BOOKS = ["en-g3a", "en-g3b", "en-g4a", "en-g4b", "en-g5a", "en-g5b", "en-g6a", "en-g6b"]
-LIDX = {b: i + 2 for i, b in enumerate(BOOKS)}     # 横轴最左两格留给 一年级上/一年级下 的预备层
+LIDX = {b: i + 2 for i, b in enumerate(BOOKS)}     # 最下两行留给 一年级上/一年级下 的预备层
 
-# 一年级上/一年级下 不是教材（英语教材从三年级起）。这两格指向已有的家长指南 en/prep.html：
+# 一年级上/一年级下 不是教材（英语教材从三年级起），这两格指向已有的家长指南 en/prep.html：
 # 课标把 1–2 年级定为「预备级，以视听说为主」，所以这两年做的是同一件事，图上就是一个话题讲两次。
 PREP = [
     {"book": "en-p1a", "li": 0, "no": 1,
+     "uname": "预备级第一年：每天 15 分钟听、每周 3 次看图读、每天 5 句指令",
      "name": "预备级第一年：每天 15 分钟听、每周 3 次看图读、每天 5 句指令",
-     "theme": "Listening & Speaking", "href": "en/prep.html"},
+     "pile": "Listening & Speaking", "href": "en/prep.html"},
     {"book": "en-p1b", "li": 1, "no": 1,
+     "uname": "预备级第二年：同一套做法往下走，两级都「以视听说为主」",
      "name": "预备级第二年：同一套做法往下走，两级都「以视听说为主」",
-     "theme": "Listening & Speaking", "href": "en/prep.html"},
+     "pile": "Listening & Speaking", "href": "en/prep.html"},
 ]
 
-# 版面：纵轴是册次（一年级上 在最下、六年级下 在最上），横轴是话题——和语文、数学那两张同一个朝向。
-# 话题比册多得多（56 对 10），所以列窄、行高，话题名竖排在底下。
-PAD_LEFT, PAD_TOP, PAD_BOTTOM, PAD_RIGHT = 78, 46, 158, 34
-COLW = 30
+# 版面：纵轴是册次（一年级上 在最下、六年级下 在最上），横轴是域，列里是话题桩——同一朝向。
+# 桩距压到 13：44 根桩的那一列也只有 572 宽，整幅能塞进 1225 的容器，不用横向拖。
+PAD_LEFT, PAD_TOP, PAD_BOTTOM, PAD_RIGHT = 88, 50, 230, 28
 ROWH = 64
-ZONE_GAP = 26
+PW = 13            # 桩距
+DOM_PAD = 18       # 列内左右留白
+DOM_GAP = 10       # 列间距
 
 # ---- 读数据 ----
-units = [dict(p, uid=p["book"] + "-u1", page=None, raw=p["theme"],
-              fromContents=False, prep=True) for p in PREP]
+unit_meta, theme_of = {}, {}
 for bid in BOOKS:
     th = json.load(open(os.path.join(EN, bid, "themes.json"), encoding="utf-8"))
     uj = json.load(open(os.path.join(EN, bid, "units.json"), encoding="utf-8"))
-    meta = {u["no"]: u for u in uj["units"]}
+    for u in uj["units"]:
+        unit_meta["%s-u%d" % (bid, u["no"])] = dict(u, book=bid, uid="%s-u%d" % (bid, u["no"]),
+                                                    li=LIDX[bid], fromContents=th["source"] == "contents")
     for no_s, theme in th["units"].items():
-        no = int(no_s)
-        u = meta.get(no, {})
-        units.append({
-            "book": bid, "li": LIDX[bid], "no": no,
-            "uid": "%s-u%d" % (bid, no),
-            "name": u.get("name", ""),
-            "page": (u.get("pages") or {}).get("printed_start"),
-            "theme": theme,
-            "raw": th.get("raw", {}).get(no_s, theme),
-            "fromContents": th["source"] == "contents",
-        })
+        theme_of["%s-u%s" % (bid, no_s)] = theme
 
-by_theme = collections.defaultdict(list)
-for u in units:
-    by_theme[u["theme"]].append(u)
-for arr in by_theme.values():
-    arr.sort(key=lambda u: u["li"])
+_d = json.load(open(CONCEPTS, encoding="utf-8"))
+_raw = [c for c in _d["concepts"] if c["subject"] in ("en", "eng") and c["unit_id"] in unit_meta]
 
-# ---- 排序：整张图按话题第一次出现的册次排（与数学、语文同一套：列的先后 = 教材时间轴）----
-# 旧版把「反复出现的话题」按次数降序摆左边、单次话题摆右边，读的是「哪条线真的回来了」；
-# 但那是按分类法读数，不是教材顺序——三上第 3 单元的 Numbers 会被推到最右边去。
-# 「回来了」这件事改由列底那个 ×N 承担，不再靠列的左右位置表达。
-multi = sorted([t for t, a in by_theme.items() if len(a) > 1],
-               key=lambda t: (by_theme[t][0]["li"], by_theme[t][0]["no"], -len(by_theme[t]), t))
-single = sorted([t for t, a in by_theme.items() if len(a) == 1],
-                key=lambda t: (by_theme[t][0]["li"], by_theme[t][0]["no"], t))
-order = sorted(by_theme, key=lambda t: (by_theme[t][0]["li"], by_theme[t][0]["no"],
-                                        -len(by_theme[t]), t))
+items = []
+for i, c in enumerate(_raw):
+    u = unit_meta[c["unit_id"]]
+    items.append({
+        "i": i, "dom": MS.cls_en(c), "name": c["name"],
+        "pile": theme_of.get(c["unit_id"]) or u["name"],
+        "li": u["li"], "no": u["no"], "book": u["book"], "unit": u["uid"],
+        "uname": u["name"], "pg": (u.get("pages") or {}).get("printed_start"),
+        "href": "en/%s/index.html?u=%s" % (u["book"], u["uid"]),
+        "prep": 0,
+    })
+for p in PREP:
+    items.append(dict(p, i=len(items), dom=MS.SPEAK, li=p["li"], no=p["no"],
+                      unit="%s-u%d" % (p["book"], p["no"]), pg=None, prep=1))
 
-# 图上比教材多一条话题：预备级那两格（一年级上/一年级下）共用「Listening & Speaking」。
-# 分区标题和统计条要分清「教材 17 条」和「图上 18 条」，否则和下面读数打架。
-_prep_only = [t for t in multi if all(u.get("prep") for u in by_theme[t])]
-_multi_ment = [t for t in multi if t not in _prep_only]
-assert len(_multi_ment) == 17 and len(_prep_only) == 1, "预备级那条话题变了，标题要重写"
+# ---- 三层分组 ----
+by_dom = collections.defaultdict(list)
+for it in items:
+    by_dom[it["dom"]].append(it)
+by_pile = {d: collections.defaultdict(list) for d in by_dom}
+for d, arr in by_dom.items():
+    for it in arr:
+        by_pile[d][it["pile"]].append(it)
+for d in by_pile:
+    for arr in by_pile[d].values():
+        arr.sort(key=lambda it: (it["li"], it["no"], it["i"]))
 
-# ---- 版面：纵轴册次（一年级上 最下、六年级下 最上），横轴话题；左边一区是「回来过的」，右边是「只讲一次的」----
-ROWY = [round(PAD_TOP + (len(LAYERS) - 1 - i) * ROWH, 1) for i in range(len(LAYERS))]  # 册 i 的行中线
+# 列序 = 每个域第一次出现的（册, 单元）——和语文、数学同一套：列的先后就是教材时间轴
+def _first_of(d):
+    it = min(by_dom[d], key=lambda it: (it["li"], it["no"], it["i"]))
+    return (it["li"], it["no"], it["i"])
+
+dom_order = sorted(by_dom, key=_first_of)
+# 桩序 = 该话题在这个域里第一次出现的（册, 单元）
+def _pile_key(d, p):
+    it = by_pile[d][p][0]
+    return (it["li"], it["no"], it["i"])
+
+# ---- 版面 ----
+ROWY = [round(PAD_TOP + (len(LAYERS) - 1 - i) * ROWH, 1) for i in range(len(LAYERS))]
 H = round(PAD_TOP + len(LAYERS) * ROWH + PAD_BOTTOM)
 
-x = PAD_LEFT
-themes, points, separators = [], [], []
-# 不再分「反复区 / 单次区」两块底色：列序就是教材时间轴，一条话题讲过几次写在列底的 ×N 上
-separators.append({
-    "x": round(x, 1), "zone": 0,
-    "text": "%d 条话题按第一次出现的册次排 —— 列底的 ×N 是它被讲过几次"
-            % len(by_theme),
-})
-for name in order:
-        arr = by_theme[name]
-        cnt = [0] * len(LAYERS)
-        for u in arr:
-            cnt[u["li"]] += 1
-        cx = x + COLW / 2.0
-        themes.append({
-            "name": name, "x": round(cx, 1), "n": len(arr), "counts": cnt,
-            "zone": 0, "recur": len(arr), "books": [u["book"] for u in arr],
-            "raws": sorted({u["raw"] for u in arr if u["raw"] != name}),
-        })
-        # 同一册同一话题下若有两个单元，上下错开：先出现的那个在下面
+doms, points, links = [], [], []
+x = PAD_LEFT + DOM_GAP
+for di, d in enumerate(dom_order):
+    pl = sorted(by_pile[d], key=lambda p: _pile_key(d, p))
+    nb = len(pl)
+    w = nb * PW + DOM_PAD
+    piles = []
+    for pi, p in enumerate(pl):
+        px = round(x + DOM_PAD / 2.0 + (pi + 0.5) * PW, 1)
+        arr = by_pile[d][p]
+        books = sorted({it["li"] for it in arr})
+        piles.append({"name": p, "x": px, "n": len(arr), "books": books,
+                      "recur": len(books)})
+        # 同一桩同一册下若有多条，纵向错开（先出现的在下面），间距按该桩单册最多条数收
         per = collections.Counter()
-        for u in arr:
-            k = per[u["li"]]
-            per[u["li"]] += 1
-            y = ROWY[u["li"]] + (7 - k * 14)
+        mx = max(collections.Counter(it["li"] for it in arr).values())
+        step = min(13.0, 52.0 / max(1, mx - 1))
+        for it in arr:
+            k = per[it["li"]]
+            per[it["li"]] += 1
+            n_k = collections.Counter(it2["li"] for it2 in arr)[it["li"]]
+            off = (k - (n_k - 1) / 2.0) * step if n_k > 1 else 0
             points.append({
-                "x": round(cx, 1), "y": round(y, 1), "r": 5.2,
-                "col": len(themes) - 1, "li": u["li"],
-                "book": u["book"], "unit": u["uid"], "no": u["no"],
-                "name": u["name"], "pg": u["page"], "theme": name,
-                "raw": u["raw"], "hollow": 1 if not u["fromContents"] else 0,
-                "prep": 1 if u.get("prep") else 0,
-                "href": u.get("href") or ("en/%s/index.html?u=%s" % (u["book"], u["uid"])),
+                "x": px, "y": round(ROWY[it["li"]] + off, 1), "r": 3.4,
+                "di": di, "pi": pi, "li": it["li"], "dom": d,
+                "pile": p, "name": it["name"],
+                "book": it["book"], "unit": it["unit"], "no": it["no"],
+                "uname": it["uname"], "pg": it["pg"], "href": it["href"],
+                "prep": it["prep"],
             })
-        x += COLW
+        # 同桩相邻两点连一缕（跨册就长、同册就短）
+        ps = [pt for pt in points if pt["di"] == di and pt["pi"] == pi]
+        for a, b in zip(ps, ps[1:]):
+            links.append({"d": di, "x1": a["x"], "y1": a["y"], "x2": b["x"], "y2": b["y"]})
+    f = min(by_dom[d], key=lambda it: (it["li"], it["no"], it["i"]))
+    doms.append({
+        "dom": d, "name": MS.EN_DOM_CN.get(d, d),
+        "x": round(x, 1), "w": round(w, 1), "cx": round(x + w / 2.0, 1),
+        "n": len(by_dom[d]), "np": nb, "piles": piles,
+        "from": "%s 第 %d 单元" % (LAYERS[f["li"]], f["no"]),
+        "fromPrep": 1 if f["prep"] else 0,
+        "fromDom": MS.EN_DOM_CN.get(d, d),
+    })
+    x += w + DOM_GAP
 
-W = round(x + PAD_RIGHT)
+W = round(x - DOM_GAP + PAD_RIGHT)
 
-links = []
-for ci, t in enumerate(themes):
-    ps = [p for p in points if p["col"] == ci]
-    for a, b in zip(ps, ps[1:]):
-        links.append({"x1": a["x"], "y1": a["y"], "x2": b["x"], "y2": b["y"],
-                      "gap": b["li"] - a["li"]})
+# 空行：有单元但没有一条条目（五下、六下）
+_cnt = collections.Counter(it["li"] for it in items)
+_nbook = len({it["li"] for it in items if not it["prep"]})
+rows = []
+for i in range(len(LAYERS)):
+    rows.append({"label": LAYERS[i], "y": ROWY[i], "li": i,
+                 "n": _cnt.get(i, 0), "empty": 1 if i >= 2 and _cnt.get(i, 0) == 0 else 0})
 
 payload = {
     "W": W, "H": H, "padLeft": PAD_LEFT, "padTop": PAD_TOP, "padBottom": PAD_BOTTOM,
-    "cols": themes,
-    "rows": [{"label": LAYERS[i], "y": ROWY[i], "li": i} for i in range(len(LAYERS))],
-    "points": points, "links": links, "seps": separators,
+    "doms": doms, "rows": rows, "points": points, "links": links,
     "stats": {
-        "units": len(units), "themes": len(themes),
-        "multi": len(_multi_ment), "single": len(single),
-        # 「最长一条」要按次数取，不能拿 multi[0]——multi 现在按首现排序，头一条是预备级那条 2 次的
-        "top": (lambda t: {"name": t, "n": len(by_theme[t])})(
-            max(multi, key=lambda t: (len(by_theme[t]), -by_theme[t][0]["li"]))) if multi else None,
-        "manual": sum(1 for u in units if not u["fromContents"]),
+        "items": len(items), "ndom": len(doms),
+        "piles": sum(d["np"] for d in doms),
+        "books": _nbook,
+        "empty": [LAYERS[r["li"]] for r in rows if r["empty"]],
     },
 }
 
 # ---------- 图上看不出来的四件事 ----------
-# 与数学那张（build_map.py 的 READS）同一套做法：分成两块回答不同的问题——
-# 上面 5 条 note 答「这一条话题怎么回事」，这里答「整张图的形状是怎么来的」。
-# 口径统一用**教材里的 81 个单元**，图上最左两格预备级不算（它不是单元，是两年同一件事）。
-_ment = [u for u in units if not u.get("prep")]
-_bt = collections.defaultdict(list)
-for u in _ment:
-    _bt[u["theme"]].append(u)
-_multi2 = [t for t, a in _bt.items() if len(a) > 1]
-_single2 = [t for t, a in _bt.items() if len(a) == 1]
-_cross = [t for t in _multi2 if len({u["li"] for u in _bt[t]}) > 1]
-_same = [t for t in _multi2 if len({u["li"] for u in _bt[t]}) == 1]
-# 同一册内部出现两次的话题（与「只在本册重复」是两件事，别混）
-_inbook = {}
-for _t, _a in _bt.items():
-    _c = collections.Counter(u["li"] for u in _a)
-    if max(_c.values()) > 1:
-        _inbook[_t] = [u for u in _a if _c[u["li"]] > 1]
-_n_units = collections.Counter(u["li"] for u in _ment)
-_seen, _new = set(), collections.Counter()
-for u in sorted(_ment, key=lambda u: (u["li"], u["no"])):
-    if u["theme"] not in _seen:
-        _seen.add(u["theme"])
-        _new[u["li"]] += 1
-_half = len(_new) // 2                         # 前四册 / 后四册（li 2–5 / 6–9）
-_front_new = sum(_new[i] for i in range(2, 2 + _half))
-_back_new = sum(_new[i] for i in range(2 + _half, 2 + 2 * _half))
-_front_u = sum(_n_units[i] for i in range(2, 2 + _half))
-_back_u = sum(_n_units[i] for i in range(2 + _half, 2 + 2 * _half))
-
-assert len(_ment) == 81 and len(_bt) == 55, "教材单元/话题数变了，读数要重算"
-assert len(_multi2) == 17 and len(_single2) == 38, "多次/单次的分法变了"
-assert len(_same) == 0, "出现了「只在本册重复、不跨册」的话题，第 2 条要重写"
-assert set(_inbook) == {"Festivals", "Helping each other"}, "当册内重复两次的话题变了"
-# 当册重复的那几个单元，写成「六年级上 第 3 单元」这样，免得文案与数据脱节
-_parts = []
-for _t, _a in _inbook.items():
-    _c2 = collections.Counter(u["li"] for u in _a)
-    _parts.append("%s（%s）" % (_t, " / ".join(
-        "%s 第 %d 单元" % (LAYERS[u["li"]], u["no"]) for u in _a if _c2[u["li"]] > 1)))
-_inbook_txt = "；".join(_parts)
-assert _new[2] == _n_units[2] == 10, "三年级上 不再是 10 个单元 10 个新话题"
-assert max(_n_units.values()) == 12 and _n_units[2 + _half + 1] == 12, "五年级下 不再是唯一 12 单元的册"
+_ment = [it for it in items if not it["prep"]]
+_nodom = [d for d in MS.EN_DOM_CN if d not in by_dom]
+_spk = len(by_dom[MS.SPEAK])
+_top = max(doms, key=lambda d: d["n"])
+_repeat = [p for d in doms for p in d["piles"] if p["n"] > 1]
+_cross = [p for d in doms for p in d["piles"] if len(p["books"]) > 1]
+_noitem = [r["label"] for r in rows if r["empty"]]
+# 最长的一根桩（跨册最多），底部那条说明要用
+_tp = max(((d["name"], p) for d in doms for p in d["piles"]),
+          key=lambda t: (len(t[1]["books"]), t[1]["n"]))
+_tp_desc = "「%s」（%s域）跨 %d 册 %d 条 —— %s" % (
+    _tp[1]["name"], _tp[0], len(_tp[1]["books"]), _tp[1]["n"],
+    " / ".join(LAYERS[i] for i in _tp[1]["books"]))
 
 reads = "".join('<div class="note"><b>%s</b><span>%s</span></div>' % (a, b) for a, b in [
-    ("一半在还账",
-     "55 条话题里 %d 条只讲一次（装 %d 个单元），回来的 %d 条装下其余 %d 个单元——"
-     "一半以上的单元在讲已经出现过的话题。图上只标了 ×N，所以「%d 对 %d」这个比例得算才看得见。"
-     % (len(_single2), len(_single2), len(_multi2),
-        len(_ment) - len(_single2), len(_ment) - len(_single2), len(_single2))),
-    ("隔册回来",
-     "回来的 %d 条全部隔了至少一册，没有一条是「只在本册重复」的——"
-     "所以这套教材的复习基本是下个学期再开一次，而不是当册巩固；图上连线越长，隔得越久。"
-     "当册内就重复的只有 %d 条：%s。"
-     % (len(_multi2), len(_inbook), _inbook_txt)),
-    ("越开越少",
-     "三年级上 10 个单元全是新话题，到 六年级下 只剩 %d 个新的。前四册开 %d 条新话题（%d 个单元），"
-     "后四册只开 %d 条（%d 个单元）——后四册有 %d 个单元在还旧账。图上只看得出「越往上越稀」，稀到什么程度得算。"
-     % (_new[9], _front_new, _front_u, _back_new, _back_u, _back_u - _back_new)),
-    ("一册十格",
-     "除了 五年级下 12 个、六年级下 9 个，其余六册都是 10 个单元——英语是按「每学期 10 个话题」切平的，"
-     "所以图上每一行都是十来个点，横着看过去很匀。数学那张不是：一册 7–10 个单元，"
-     "行的高低一样但格子疏密差得多。"),
+    ("只有 %d 列，是因为条目本身是「能做什么」" % len(doms),
+     "英语这 %d 条条目（data/derived/concepts.json 里 subject=en）type 全是 <code>function</code>——"
+     "抽的是每个单元「学生能听会说能做什么」，不是知识点。所以 %d 个域里有落点的只有 %d 个，"
+     "%s 这 %d 个域在小学 8 册 0 条。这是抽取口径的产物，不是说教材没有阅读和写作："
+     "六上一册就有 Read and write 板块，只是那些内容没被抽成条目。"
+     % (len(items), len(MS.EN_DOM_CN), len(doms), "、".join(MS.EN_DOM_CN[d] for d in _nodom), len(_nodom))),
+    ("一根柱：%s 占了 %d%%" % (_top["name"], round(_top["n"] * 100.0 / len(items))),
+     "%s %d 条，摊在 %d 条话题上，平均一条话题 %.1f 条；其余 %d 列加起来才 %d 条。"
+     "形状难看但是实话——小学英语的单元目标本来就是「围绕一个场景能说几句」，"
+     "所以这一列不是「分类分歪了」，而是教材自己就把绝大部份目标写成了说话。"
+     % (_top["name"], _top["n"], _top["np"], _top["n"] / float(_top["np"]),
+        len(doms) - 1, len(items) - _top["n"])),
+    ("话题会隔册回来",
+     "%d 根桩里 %d 根装了两条以上、%d 根跨册出现——跨册的那些就是图上拉得长的那几缕，"
+     "一条场景隔一两个学期再讲一遍。同册内就重复的桩有 %d 根。"
+     % (payload["stats"]["piles"], len(_repeat), len(_cross),
+        len([p for p in _repeat if len(p["books"]) == 1]))),
+    ("两行是空的，不是零",
+     "%s 两册有单元、有话题，但 <code>units/*.json</code> 里 objectives 是空的——条目还没抽。"
+     "图上照实留空。别把它读成「这两册没有内容」。" % "、".join(_noitem) if _noitem else
+     "8 册都有条目。"),
 ])
 tpl = open(TPL, encoding="utf-8").read()
 tokens = open(TOKENS, encoding="utf-8").read() if os.path.exists(TOKENS) else ""
 html = tpl.replace("{{TOKENS}}", tokens).replace(
     "/*__DATA__*/null", json.dumps(payload, ensure_ascii=False))
-# 话题数会随归并变（57 -> 55），正文里的两个数字从数据来
-html = (html.replace("{{N_MULTI}}", str(len(_multi_ment)))
-            .replace("{{N_SINGLE}}", str(len(single)))
-            .replace("{{N_THEMES}}", str(len(themes))))
+html = (html.replace("{{N_DOMS}}", str(len(doms)))
+            .replace("{{N_PILES}}", str(payload["stats"]["piles"]))
+            .replace("{{N_ITEMS}}", str(len(items)))
+            .replace("{{N_BOOKS}}", str(payload["stats"]["books"]))
+            .replace("{{TOP_PILE}}", _tp[1]["name"])
+            .replace("{{TOP_PILE_DOM}}", _tp[0])
+            .replace("{{TOP_PILE_DESC}}", _tp_desc))
 html = html.replace("{{READS}}", reads)
-# 词这一层的数字：650 个词只有 8 个回来，这条注释的分量比图本身还重
 _v = vocab_stat()
 html = (html.replace("{{V_TOKENS}}", str(_v["tokens"]))
             .replace("{{V_UNIQUE}}", str(_v["unique"]))
@@ -242,15 +241,11 @@ html = html.replace('viewBox="0 0 1000 700"', 'viewBox="0 0 %d %d"' % (W, H))
 with open(OUT, "w", encoding="utf-8") as f:
     f.write(html)
 
-print("单元 %d | 话题 %d（多次 %d / 单次 %d）| 画布 %d × %d"
-      % (len(units), len(themes), len(multi), len(single), W, H))
-print("\n反复出现的：")
-for t in multi:
-    print("  %-24s %d 次  %s" % (t, len(by_theme[t]),
-                                 ",".join(LAYERS[u["li"]] for u in by_theme[t])))
-print("\n只讲一次的 %d 条：" % len(single))
-for i in range(0, len(single), 4):
-    print("   " + " / ".join(single[i:i + 4]))
+print("条目 %d | 域 %d | 桩 %d | 画布 %d × %d | 空行 %s"
+      % (len(items), len(doms), payload["stats"]["piles"], W, H, _noitem))
+for d in doms:
+    print("  %-8s %3d 条 %2d 桩 宽 %4d 首现 %s" % (d["name"], d["n"], d["np"], d["w"], d["from"]))
+print("无落点的域：%s" % ("、".join(MS.EN_DOM_CN[d] for d in _nodom) or "无"))
 print("\n写出 %s (%d 字节)" % (OUT, os.path.getsize(OUT)))
 if "{{" in html:
     print("!! 残留模板占位")

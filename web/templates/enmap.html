@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>小学英语：83 个单元按话题排开是什么形状</title>
+<title>小学英语：{{N_ITEMS}} 条单元目标按九个域排开是什么形状</title>
 <style>
 {{TOKENS}}
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper,#f6f2e9);color:var(--ink,#22201c);
        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
        line-height:1.6;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:1180px;margin:0 auto;padding:38px 20px 72px}
+  .wrap{max-width:1258px;margin:0 auto;padding:38px 20px 72px}
   .kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--brand,#0f766e);text-transform:uppercase}
   h1{margin:0 0 10px;font-size:30px;line-height:1.28;letter-spacing:-.01em}
-  .lede{margin:0 0 22px;max-width:62ch;font-size:15px;color:#57534c}
-  .scope{margin:0 0 24px;max-width:62ch;padding-left:13px;border-left:2px solid var(--brand,#0f766e);
+  .lede{margin:0 0 22px;max-width:66ch;font-size:15px;color:#57534c}
+  .scope{margin:0 0 24px;max-width:66ch;padding-left:13px;border-left:2px solid var(--brand,#0f766e);
          font-size:13.5px;line-height:1.8;color:#6d675b}
   .scope b{color:#3f3b35;font-weight:600}
   .stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;padding:0;list-style:none}
@@ -24,9 +24,9 @@
 
   .chart{position:relative;margin:0 0 8px;padding:8px 0 0;overflow-x:auto;overflow-y:hidden}
   .scrollhint{display:none;margin:4px 0 12px;font-size:12px;color:#8a8275}
-  /* 56 条话题横排，压缩到 1140 宽会把竖排话题名挤成 7px——让它横向滚动 */
-  .chart svg{display:block;width:100%;min-width:1560px;height:auto}
-  .chart .tip{position:absolute;z-index:5;max-width:320px;padding:10px 13px;border-radius:10px;
+  /* 图宽跟随容器：容器够宽（≥1080）时 1218 的画布几乎 1:1，桌面不出现横向滚动条 */
+  .chart svg{display:block;width:100%;min-width:1080px;height:auto}
+  .chart .tip{position:absolute;z-index:5;max-width:330px;padding:10px 13px;border-radius:10px;
               background:#fffdf8;border:1px solid #d9d2c4;box-shadow:0 8px 22px rgba(60,50,30,.16);
               font-size:12.5px;line-height:1.55;color:#33302b;pointer-events:none;opacity:0;
               transition:opacity .12s}
@@ -41,11 +41,12 @@
 
   .notes{margin:0 0 34px;padding:16px 18px 12px;border:1px solid #d9e6e2;border-radius:12px;background:#fffdf8}
   .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:#8a8275}
-  .note{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:7px 0;font-size:13px;line-height:1.68;
+  .note{display:grid;grid-template-columns:170px 1fr;gap:14px;padding:7px 0;font-size:13px;line-height:1.68;
         border-top:1px solid rgba(0,0,0,.055)}
   .note:first-of-type{border-top:none}
   .note b{font-weight:600;color:var(--brand,#0f766e)}
   .note span{color:#5f5a51}
+  .note code{font-size:12px;padding:1px 4px;border-radius:4px;background:#eef3f1;color:#3f3b35}
 
   footer{margin:40px 0 0;padding-top:18px;border-top:1px solid #e0e5e2;font-size:12px;color:#8a8275}
   footer p{margin:4px 0}
@@ -55,7 +56,7 @@
     h1{font-size:22px}
     .lede{font-size:14px}
     .scope{font-size:12.5px;line-height:1.75}
-    .chart svg{min-width:860px}
+    .chart svg{min-width:760px}
     .scrollhint{display:block}
     .note{grid-template-columns:1fr;gap:1px}
   }
@@ -66,16 +67,16 @@
 <body>
 <div class="wrap">
   <p class="kicker">概念地图 · 英语 <a class="back" href="mathematics.html">数学那张 →</a> · <a class="back" href="chnmap.html">语文那张 →</a> · <a class="back" href="map3d-pair.html">教育星图</a> · <a class="back" href="index.html">← 全部科目</a></p>
-  <h1>小学英语的 83 个单元，按话题排开是什么形状</h1>
-  <p class="lede">英语的单元结构和数学、语文都不一样：<b>一个单元就是一个话题</b>（Teachers / Pets / Shopping），不是一个单元里装几条知识点。所以这张图不是「知识点 × 册次」，是「话题 × 册次」——<b>纵向是册次</b>（一年级上 在最下、六年级下 在最上，和语文、数学那两张同一个朝向），<b>横向是这套教材用过的全部话题，按第一次出现的册次从左到右排</b>；点是一个单元，同一条话题跨册时连线。点一个点看那个单元的标题和页码，再点一下就去那一册。</p>
-  <p class="scope">整张表<b>按话题第一次出现的册次排</b>（{{N_THEMES}} 条话题，从 一年级上 预备级到 六年级下），和数学、语文那两张同一个规矩：<b>列的先后就是教材时间轴</b>。同一条话题讲过几次，写在<b>列底的 ×N</b> 上——{{N_MULTI}} 条讲过不止一次，其余 {{N_SINGLE}} 条只讲一次，连线就是它回来的那几册，列间距越远隔得越久。<b>空心点</b>是 5 下、6 下 的单元——那两册教材是另一套版式，目录里没有话题栏，话题是按单元标题人工定的，不跟其他册的教材原话混在一起。英语教材从三年级起，12 册里没有一二年级——所以纵轴最下两格 <b>一年级上、一年级下</b> 不是教材，是课标里的<b>预备级</b>——这两年只做一件事：<b>听和说</b>（原话是「以视听说为主」），不教字母、不教音标（那两样分别排在 3–4 年级和初中）。两点之间有一条线，因为它们本来就是同一件事讲两年；点进去是那张家长指南。</p>
+  <h1>小学英语的 {{N_ITEMS}} 条单元目标，按九个域排开是什么形状</h1>
+  <p class="lede">这张和数学、语文<b>同一套规矩</b>，只是多了一层：<b>一列 = 一个 Marble 英语域</b>，列里<b>一根固定的竖桩 = 一个话题（单元场景）</b>，<b>一个点 = 一条单元目标</b>。<b>纵向是册次</b>（一年级上 在最下、六年级下 在最上，三张同朝向），<b>横向先按域、域里再按话题</b>。同一个话题在同一个域里只占一根桩，跨册出现就往上串成一缕——所以一根竖线有多长，就是这条场景讲过几册。点一个点看这条目标是哪个单元、教材第几页，再点一下就去那一册。</p>
+  <p class="scope">列的先后 = <b>每个域第一次出现在教材里的（册, 单元）</b>，不是分类法的表序——和语文、数学那两张同一条规矩。{{N_DOMS}} 个有落点的域里，一共 {{N_PILES}} 根话题桩，桩底写着话题名，讲过一个册以上的会标 <b>×N</b>。英语教材从三年级起，所以 <b>一年级上、一年级下</b> 两格不是教材，是课标里的<b>预备级</b>（原话「以视听说为主」），这两年只做一件事，两条目标落在同一根桩上、点进去是那张家长指南。<b>五年级下、六年级下 两行是空的</b>——这两册有单元、有话题，但单元目标还没抽，图上照实留空，不是「这两册没有内容」。</p>
   <ul class="stats" id="stats"></ul>
 
   <div class="chart" id="chart">
-    <svg id="map" viewBox="0 0 1000 700" role="img" aria-label="小学英语 83 个单元按册次与话题排布的可视化"></svg>
+    <svg id="map" viewBox="0 0 1000 700" role="img" aria-label="小学英语条目按域、话题、册次排布的可视化"></svg>
     <div class="tip" id="tip"></div>
   </div>
-  <p class="scrollhint">图比较宽，左右滑动可以看完全部 {{N_THEMES}} 条话题——从左到右就是话题第一次出现的先后。</p>
+  <p class="scrollhint">图比较宽，左右滑动可以看完全部 {{N_DOMS}} 个域。</p>
   <div class="legend" id="legend"></div>
 
   <div class="notes" id="reads">
@@ -85,16 +86,16 @@
 
   <div class="notes">
     <p class="noteshead">只看图会问的几件事</p>
-    <div class="note"><b>为什么只有 8 册</b><span>英语从三年级开课，1、2 年级那四册不存在。想看低年级的英语预备内容，门户里有单独一页讲家长的安排。</span></div>
-    <div class="note"><b>Festivals 讲了 6 次</b><span>三年级下 儿童节 → 四年级下 端午 → 五年级上 春节 → 六年级上 中秋 → 六年级上 节日 → 六年级下 国际儿童节。这是英语里最长的一条线，和数学的「乘除法」一样，是教材真正反复回来的东西。</span></div>
-    <div class="note"><b>话题名做过归并</b><span>教材自己写法不统一：四年级下 写「A traditional festival」、六年级下 写「Festivals」，同一件事。不归并就会散成两条互不相干的线，看不出「六年讲了六次」。归并只做同一件事的不同说法，不做上位归并——Fruit（水果）和 Food（食物）不并。</span></div>
-    <div class="note"><b>字母不在图上</b><span>Aa–Zz 全在 三年级上 的前六个单元里排完，是一个单元内的事，不跨册，画在这张图上只会是一个点。这一点写在每册页的单元目标里。</span></div>
+    <div class="note"><b>为什么只有 8 册</b><span>英语从三年级开课，1、2 年级那四册不存在。初中 5 册（七上–九上）有另一套目录、没有话题栏，硬塞进来二级就不是同一把尺子，所以这张只做小学；初中英语在星图和对照页里看。</span></div>
+    <div class="note"><b>最长的一根桩</b><span>{{TOP_PILE_DESC}}。它和数学的「乘除法」是同一种东西：教材真正反复回来的那条线。图上连线越长，隔得越久。</span></div>
+    <div class="note"><b>话题名做过归并</b><span>教材自己写法不统一：四年级下 写「A traditional festival」、六年级下 写「Festivals」，同一件事。不归并就会散成两根互不相干的桩，看不出「六年讲了六次」。归并只做同一件事的不同说法，不做上位归并——Fruit（水果）和 Food（食物）不并。教材原话留在浮层里。</span></div>
+    <div class="note"><b>同一册里两条目标会上下错开</b><span>一根桩在同一册里装了两三条目标时，点会纵向铺开而不是叠在一起（最多铺 5 个）。所以桩宽只有 13px，图上不会因为「六上第 3 单元讲了三句话」就把那一列撑宽。</span></div>
     <div class="note"><b>{{V_UNIQUE}} 个词，只有 {{V_REPEAT}} 个回来</b><span>6 册共 {{V_TOKENS}} 个词条、去重 {{V_UNIQUE}} 个，平均每单元 {{V_AVG}} 个（{{V_MIN}}–{{V_MAX}}）。在多个单元出现过的只有 <b>{{V_REPEAT}}</b> 个，而且每一个都是同一个词换了意思：miss（老师 / 想念）、class（班级 / 一节课）、like（喜欢 / 像）、have（吃 / 举行）、clean（干净 / 打扫）、old（几岁 / 年老的）、too（也 / 太）、visit（拜访 / 看望）。{{V_NOTE}}。这也是英语和语文最大的不同：语文的会写字反复出现，英语的词学完就走。</span></div>
   </div>
 
   <footer>
-    <p>数据：《义务教育教科书·英语》三上至六下 8 册 81 个单元，话题取自各册目录页的 <code>Themes/Topics</code> 栏（五年级下、六年级下 除外，见上）；单元标题与页码取自考材正文（<code>data/derived/en/*/themes.json</code>）。</p>
-    <p>这不是课程标准，也不是教材答案——它只说明这套教材把什么话题、按什么顺序放进了哪一册。同一条话题里的先后是教材顺序，不是「必须先学前一个」。</p>
+    <p>数据：《义务教育教科书·英语》三上至六下 8 册；条目取 <code>data/derived/concepts.json</code> 里 subject=en 的单元目标（type 全是 function），域按 <code>scripts/marble_scopes.py</code> 的 <code>cls_en</code> 判；话题取各册目录页的 <code>Themes/Topics</code> 栏（<code>data/derived/en/*/themes.json</code>）。</p>
+    <p>这不是课程标准，也不是教材答案——它只说明这套教材把什么目标、按什么顺序放进了哪一册。同一根桩里的先后是教材顺序，不是「必须先学前一个」。</p>
   </footer>
 </div>
 
@@ -113,75 +114,68 @@ const DATA = /*__DATA__*/null;
     return e;
   }
 
-  const gCols = el("g", {}), gRows = el("g", {}), gLinks = el("g", {}),
-        gDots = el("g", {}), gText = el("g", {});
-  svg.append(gCols, gRows, gLinks, gDots, gText);
+  const BOT = DATA.H - DATA.padBottom;      // 数据区底线
+  const gCols = el("g", {}), gRows = el("g", {}), gStems = el("g", {}),
+        gLinks = el("g", {}), gDots = el("g", {}), gText = el("g", {});
+  svg.append(gCols, gRows, gStems, gLinks, gDots, gText);
 
-  // 整块淡底（不再分「反复区 / 单次区」两块：列序就是教材时间轴）
-  gCols.appendChild(el("rect", {
-    x: DATA.cols[0].x - 14, y: DATA.padTop - 16,
-    width: DATA.cols[DATA.cols.length - 1].x - DATA.cols[0].x + 28,
-    height: DATA.H - DATA.padBottom - DATA.padTop + 36,
-    fill: "#f1f6f4", rx: 8
-  }));
-
-  // 顶部一行说明（对齐最左一列）
-  DATA.seps.forEach(function (S) {
-    const t = el("text", {
-      x: S.x, y: DATA.padTop - 26, "text-anchor": "start",
-      "font-size": 12, fill: "#8a8275", "letter-spacing": ".02em"
-    });
-    t.textContent = S.text;
-    gText.appendChild(t);
+  // 每列一块淡底 + 列头域名（横排写在列顶上；列太窄就只留底部竖排）
+  DATA.doms.forEach(function(D, di){
+    gCols.appendChild(el("rect", {
+      x: D.x, y: DATA.padTop - 10, width: D.w, height: BOT - DATA.padTop + 14,
+      fill: di % 2 ? "#f4f8f6" : "#eef5f2", rx: 6
+    }));
   });
 
-  // 纵轴：册次（一年级上 在最下、六年级下 在最上，和语文、数学那两张同一个朝向）
+  // 纵轴：册次（一年级上 在最下、六年级下 在最上）
   DATA.rows.forEach(function (R) {
     gRows.appendChild(el("line", {
       x1: DATA.padLeft - 6, y1: R.y, x2: DATA.W - 16, y2: R.y,
-      stroke: "#e8eeec", "stroke-width": 1, "stroke-dasharray": "2 4"
+      stroke: "#dde6e3", "stroke-width": 1, "stroke-dasharray": "2 4"
     }));
     const t = el("text", {
       x: DATA.padLeft - 14, y: R.y + 4.5, "text-anchor": "end",
-      "font-size": 13, fill: "#4a5754", "font-weight": 600
+      "font-size": 13, fill: R.empty ? "#b3aca0" : "#4a5754", "font-weight": 600
     });
     t.textContent = R.label;
     gText.appendChild(t);
+    if (R.empty){
+      const e2 = el("text", {
+        x: DATA.padLeft - 14 + 2, y: R.y + 18, "text-anchor": "end",
+        "font-size": 9.5, fill: "#c0b9ad"
+      });
+      e2.textContent = "条目未抽";
+      gText.appendChild(e2);
+    }
   });
 
-  // 横轴：话题（55 条，竖排在底下；讲过一次以上的在名字后面标 ×N）
-  DATA.cols.forEach(function (C) {
-    const t = el("text", {
-      x: C.x, y: DATA.H - DATA.padBottom + 14, "text-anchor": "end",
-      "font-size": 11.5, fill: C.recur > 1 ? "#4a5754" : "#8b9694",
-      transform: "rotate(-90 " + C.x + " " + (DATA.H - DATA.padBottom + 14) + ")"
+  // 桩：每根桩一条极淡竖线（把「一缕」画出来，读者能顺着往上走）
+  DATA.doms.forEach(function(D){
+    D.piles.forEach(function(P){
+      gStems.appendChild(el("line", {
+        x1: P.x, y1: BOT, x2: P.x, y2: DATA.padTop - 6,
+        stroke: "#dfe9e6", "stroke-width": 1
+      }));
     });
-    t.textContent = C.recur > 1 ? C.name + " ×" + C.recur : C.name;
-    gText.appendChild(t);
   });
 
-  // 连线
+  // 连线（同一根桩里相邻两个点）
   DATA.links.forEach(function(L){
-    const attrs = {
+    gLinks.appendChild(el("line", {
       x1: L.x1, y1: L.y1, x2: L.x2, y2: L.y2,
-      stroke: BRAND, "stroke-width": 1.3,
-      "stroke-opacity": L.gap > 1 ? .30 : .42
-    };
-    if (L.gap > 1) attrs["stroke-dasharray"] = "3 4";
-    gLinks.appendChild(el("line", attrs));
+      stroke: BRAND, "stroke-width": 1.25, "stroke-opacity": .34
+    }));
   });
 
   // 点
   DATA.points.forEach(function(p){
-    const multi = DATA.cols[p.col].n > 1;
-    const attrs = {
+    const c = el("circle", {
       cx: p.x, cy: p.y, r: p.r,
-      fill: p.hollow ? "#fffdf8" : (multi ? BRAND : "#7fb3ac"),
-      stroke: p.hollow ? BRAND : "#fffdf8",
-      "stroke-width": p.hollow ? 1.9 : 1.5,
+      fill: p.prep ? "#fffdf8" : BRAND,
+      stroke: p.prep ? BRAND : "#ffffff",
+      "stroke-width": p.prep ? 1.6 : 1.2,
       style: "cursor:pointer"
-    };
-    const c = el("circle", attrs);
+    });
     c.addEventListener("mouseenter", function(ev){ showTip(p, ev); });
     c.addEventListener("mousemove", moveTip);
     c.addEventListener("mouseleave", hideTip);
@@ -189,15 +183,47 @@ const DATA = /*__DATA__*/null;
     gDots.appendChild(c);
   });
 
+  // 列底两层标注：上排话题名（8px 竖排），下排列名（12.5px 竖排）
+  const Y_THEME = BOT + 100;    // 话题名的起点（向上排，最长一条 88px，不碰数据区、也不压域名）
+  const Y_DOM = DATA.H - 16;    // 域名的起点
+  DATA.doms.forEach(function(D){
+    D.piles.forEach(function(P){
+      const lbl = P.recur > 1 ? P.name + " ×" + P.recur : P.name;
+      const t = el("text", {
+        x: P.x, y: Y_THEME, "text-anchor": "start",
+        "font-size": 9, fill: P.n > 1 ? "#46524f" : "#9fa9a6",
+        transform: "rotate(-90 " + P.x + " " + Y_THEME + ")"
+      });
+      t.textContent = lbl;
+      gText.appendChild(t);
+    });
+    const t2 = el("text", {
+      x: D.cx, y: Y_DOM, "text-anchor": "start",
+      "font-size": 12.5, fill: "#22201c", "font-weight": 700, "letter-spacing": ".02em",
+      transform: "rotate(-90 " + D.cx + " " + Y_DOM + ")"
+    });
+    t2.textContent = D.name + "（" + D.n + "）";
+    gText.appendChild(t2);
+    // 列顶写两字缩写，看图时不用一直低头找列名（窄列也塞得下）
+    const t3 = el("text", {
+      x: D.cx, y: DATA.padTop - 18, "text-anchor": "middle",
+      "font-size": 10.5, fill: "#8a8275", "letter-spacing": ".04em"
+    });
+    t3.textContent = D.name.slice(0, 2);
+    gText.appendChild(t3);
+  });
+
   function showTip(p, ev){
-    const C = DATA.cols[p.col], L = DATA.rows[p.li];
-    tip.innerHTML = '<span class="t">' + L.label + ' · Unit ' + p.no + '</span>'
+    const R = DATA.rows[p.li];
+    const D = DATA.doms[p.di], P = D.piles[p.pi];
+    tip.innerHTML = '<span class="t">' + D.name + ' · ' + R.label + ' 第 ' + p.no + ' 单元</span>'
       + '<b>' + p.name + '</b>'
-      + '<span class="q">话题：' + C.name
-      + (C.raws && C.raws.length ? '（教材写「' + p.raw + '」）' : '') + '</span>'
-      + '<span class="m">教材 p' + p.pg
-      + ' · 这个话题讲过 ' + C.n + ' 次'
-      + (p.hollow ? ' · 话题按标题定，教材没有话题栏' : '')
+      + '<span class="q">话题：' + P.name
+      + (p.uname && !p.prep && p.uname !== P.name ? '（这一单元的标题写「' + p.uname + '」）' : '') + '</span>'
+      + '<span class="m">' + (p.pg ? '教材 p' + p.pg + ' · ' : '')
+      + '这根桩在本域 ' + P.n + ' 条、跨 ' + P.recur + ' 册'
+      + (p.prep ? ' · 预备级，不是教材单元' : '')
+      + ' · 这一列最早出现在 ' + (D.fromPrep ? '预备级（不是教材单元）' : D.from)
       + ' · 点一下去看这一册</span>';
     tip.classList.add("on");
     moveTip(ev);
@@ -216,20 +242,20 @@ const DATA = /*__DATA__*/null;
   // 统计条
   const S = DATA.stats;
   document.getElementById("stats").innerHTML = [
-    ['<b>' + S.units + '</b> 个单元', '都在这张图上'],
-    ['<b>' + S.themes + '</b> 个话题', S.multi + ' 条讲过不止一次'],
-    ['最长一条：<b>' + S.top.name + ' ' + S.top.n + ' 次</b>', ''],
-    ['<b>' + S.manual + '</b> 个空心点', '不是目录原话']
+    ['<b>' + S.items + '</b> 条单元目标', '含预备级 2 条'],
+    ['<b>' + S.ndom + '</b> 个域有落点', 'Marble 英语一共 9 个'],
+    ['<b>' + S.piles + '</b> 根话题桩', '一列里一根桩 = 一个场景'],
+    ['<b>' + S.books + '</b> 册有单元目标', S.empty.length ? '8 册里 ' + S.empty.join("、") + ' 未抽' : '']
   ].map(function(a){
     return '<li>' + a[0] + (a[1] ? ' <span style="color:#8a8275">· ' + a[1] + '</span>' : '') + '</li>';
   }).join("");
 
   // 图例
   document.getElementById("legend").innerHTML = [
-    '<span><i style="background:' + BRAND + '"></i>话题讲过不止一次（列底标 ×N，连线就是它回来的那几册）</span>',
-    '<span><i style="background:#7fb3ac"></i>只讲一次</span>',
-    '<span><i class="hollow"></i>空心 = 不是目录原话（五年级下6下按标题定；一年级上1下是预备级）</span>',
-    '<span>悬停看点，教材原文写法会单独标出</span>'
+    '<span><i style="background:' + BRAND + '"></i>一条单元目标（点 = 一条，不是一节课）</span>',
+    '<span><i class="hollow"></i>空心 = 预备级那两年，不是教材单元</span>',
+    '<span>一根竖桩 = 一个话题；桩底写话题名，标 ×N 的是跨了 N 册</span>',
+    '<span>列底大字 = 域名，后面括号里是这个域的条目数</span>'
   ].join("");
 })();
 </script>

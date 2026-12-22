@@ -531,11 +531,11 @@ def main() -> None:
   <div class="shelf">
     <a class="book" href="mathematics.html" style="grid-column: 1 / -1">
       <h2>概念地图 <em>六科排开</em></h2>
-      <div class="meta">数学按 __N_THEME__ 个主题、语文按 __N_CHN_LINE__ 条能力线、英语按 __N_EN_THEME__ 个话题、物理按 __N_PHY_THEME__ 条主题线、化学按 __N_CHEM_THEME__ 条主题线、历史按 __N_HIST_PERIOD__ 个时段，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 __N_ALL__ 条还有一张能转的立体星图</div>
+      <div class="meta">数学按 __N_THEME__ 个主题、语文按 __N_CHN_LINE__ 条能力线、英语按 __N_EN_DOM__ 个域、__N_EN_PILE__ 根话题桩、物理按 __N_PHY_THEME__ 条主题线、化学按 __N_CHEM_THEME__ 条主题线、历史按 __N_HIST_PERIOD__ 个时段，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 __N_ALL__ 条还有一张能转的立体星图</div>
       <div class="nums">
         <span><b>__N_MATH__</b>条数学</span>
         <span><b>__N_CHN__</b>条语文</span>
-        <span><b>__N_EN__</b>个英语单元</span>
+        <span><b>__N_EN_ITEM__</b>条英语目标</span>
         <span><b>22</b>章物理</span>
         <span><b>11</b>单元化学</span>
         <span><b>__N_HIST_UNIT__</b>单元历史</span>
@@ -565,11 +565,11 @@ def main() -> None:
       </ul>
     </div>
     <div class="shape-col">
-      <h3><a href="enmap.html">英语</a> <em>__N_EN_THEME__ 条话题</em></h3>
+      <h3><a href="enmap.html">英语</a> <em>__N_EN_DOM__ 个域 __N_EN_PILE__ 根桩</em></h3>
       <ul>
-        <li>横轴是<b>话题</b>：纵轴 8 册（另加两个预备格），__N_EN__ 个教材单元装进 __N_EN_THEME__ 条话题，图上还多 1 条预备级话题。</li>
-        <li>每册 <b>__E_STD__ 格</b>（五年级下 12、六年级下 9 是例外）——英语按「每学期 10 个话题」切平，比另两科匀。</li>
-        <li>一半以上的单元在讲<b>已经出现过的话题</b>，而且回来的那些几乎都隔了一册以上。</li>
+        <li>横轴和数学、语文一样<b>一列 = 一个 Marble 域</b>（9 个域里 __N_EN_DOM__ 个有落点）；列里一根竖桩是一个话题，共 __N_EN_PILE__ 根；点不是单元，是<b>一条单元目标</b>，共 __N_EN_ITEM__ 条。</li>
+        <li>这些条目全是「能做什么」（课本写的就是单元目标句）——所以<b>口语交际一列占 __E_SPK_PCT__%</b>，不是分类分歪了，是教材把目标写成了说话。</li>
+        <li>五下、六下 两册的单元目标<b>还没抽</b>：那两行有册名、没有点。图上照实留空，不拿 0 顶。</li>
       </ul>
     </div>
     <div class="shape-col">
@@ -597,7 +597,7 @@ def main() -> None:
       </ul>
     </div>
   </div>
-  <p class="shape-note">六张的<b>纵轴都是册次</b>（一年级上 在最下面、往上年级递增；<b>数学到九年级下、物理到九年级全一册、化学到九年级下册、历史到九年级下册</b>，语文、英语只到六年级下），所以能并排看；<b>横轴各是各的</b>——数学是主题、语文是能力线、英语是话题、物理与化学是主题线、历史是时段。所以同一根竖线在六张图上不是一个意思。</p>
+  <p class="shape-note">六张的<b>纵轴都是册次</b>（一年级上 在最下面、往上年级递增；<b>数学到九年级下、物理到九年级全一册、化学到九年级下册、历史到九年级下册</b>，语文、英语只到六年级下），所以能并排看；<b>横轴各是各的</b>——数学是主题、语文是能力线、英语是域（域里再按话题分桩）、物理与化学是主题线、历史是时段。所以同一根竖线在六张图上不是一个意思。</p>
   <p class="more">另外三页，不是书架，是看「同一片知识怎么排」用的：
     <a href="map3d-pair.html">双星系 · 人教版 × 海外版</a> ·
     <a href="marble.html">Marble 覆盖条</a> ·
@@ -698,12 +698,35 @@ def main() -> None:
     _n_theme = len({UNIT_THEME[c["unit_id"]] for c in _c
                     if c["subject"] == "math" and c["type"] in ("concept", "skill")}
                    & set(THEME_ORDER))
+    # 英语那张是「域 → 话题桩 → 条目」三层，桩数是 域×话题 的组合数，不能拿「话题数」去顶
+    import marble_scopes as _MS
+    _en_meta, _en_theme_of = {}, {}
+    for _bn in ("en-g3a", "en-g3b", "en-g4a", "en-g4b", "en-g5a", "en-g5b", "en-g6a", "en-g6b"):
+        for _u in read_json(_base / "en" / _bn / "units.json")["units"]:
+            _en_meta["%s-u%d" % (_bn, _u["no"])] = _u
+        for _k, _v in read_json(_base / "en" / _bn / "themes.json")["units"].items():
+            _en_theme_of["%s-u%s" % (_bn, _k)] = _v
+    _en_items = [c for c in _c if c["subject"] in ("en", "eng") and c["unit_id"] in _en_meta]
+    _en_doms = {}
+    for _c2 in _en_items:
+        _en_doms.setdefault(_MS.cls_en(_c2), set()).add(
+            _en_theme_of.get(_c2["unit_id"]) or _en_meta[_c2["unit_id"]]["name"])
+    _n_en_pile = sum(len(v) for v in _en_doms.values())
+    _n_en_spk = round(100.0 * sum(1 for _c2 in _en_items if _MS.cls_en(_c2) == _MS.SPEAK) / len(_en_items))
+    # 一年级上/下 预备级不是教材单元，图上照样各有一个点、共用一根话题桩（见 build_enmap.PREP）；
+    # 这里是「页面上写着 156 条 / 74 根」的那个数，所以要把这两格算进来，否则首页与页内差 2。
+    _n_en_item = len(_en_items) + 2
+    _n_en_pile += 1
     portal = (portal.replace("__N_MATH__", str(_n_math))
                     .replace("__N_CHN__", str(_n_chn))
                     .replace("__N_CHN_LINE__", str(len(_chn_lines["lines"])))
                     .replace("__N_THEME__", str(_n_theme))
                     .replace("__N_EN__", str(_en_units))
                     .replace("__N_EN_THEME__", str(len(_en_themes)))
+                    .replace("__N_EN_ITEM__", str(_n_en_item))
+                    .replace("__N_EN_DOM__", str(len(_en_doms)))
+                    .replace("__N_EN_PILE__", str(_n_en_pile))
+                    .replace("__E_SPK_PCT__", str(_n_en_spk))
                     .replace("__N_PHY_THEME__", str(len(build_phymap.THEMES)))
                     .replace("__N_CHEM_THEME__", str(len(build_chemmap.THEMES)))
                     .replace("__N_HIST_PERIOD__", str(len(build_histmap.PERIODS)))
