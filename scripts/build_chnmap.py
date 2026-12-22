@@ -27,14 +27,14 @@ HIGH = ["三年级上", "三年级下", "四年级上", "四年级下", "五年�
 LAYERS = LOW + HIGH
 LIDX = {k: i for i, k in enumerate(LAYERS)}
 
-COL = 20
+COL = 40
 ROW_OFF = 9
 BAND_PAD = 12
 MIN_W = 78
 BASE_W = 58
 ZONE_GAP = 26
 LAYER_GAP = 62
-PAD_TOP, PAD_BOTTOM, PAD_LEFT, PAD_RIGHT = 54, 122, 68, 26
+PAD_TOP, PAD_BOTTOM, PAD_LEFT, PAD_RIGHT = 54, 96, 68, 26
 
 H = PAD_TOP + (len(LAYERS) - 1) * LAYER_GAP + PAD_BOTTOM
 
@@ -88,11 +88,11 @@ BASE_ORDER = [n for n, _ in BASE]
 
 # ---------- Marble 语文 9 域（D-244）：横轴的分组尺子 ----------
 # 域与中文名不另写一套：直接取 marble_scopes.CHN_CN —— marble.html「语文」面板、
-# map3d-pair 人教盘用的同一张表，三处逐字相同。19 列（先决 3 + 能力线 16）逐条挂一个域，
-# 域内的线仍按原来的线序（BASE_ORDER 在前、LINES 表序在后），所以图只是被重新"分带"，没有重新编号。
-# 为什么语文不照抄数学的「一列 = 一个域」：数学一个域下有多个教材主题（几何一域 7 个），
-# 压成 4 列仍读得出；语文一个域下有 8 条能力线（写作），压进一列只能靠浮层分辨是哪条，
-# 图的信息量会掉一大半。所以语文用「一域一带、带里一条线一列」——域是分组，线仍是列。
+# map3d-pair 人教盘用的同一张表，三处逐字相同。19 条线（先决 3 + 能力线 16）逐条挂一个域；
+# 图上 5 列 = 5 个域，线是列里的一根竖桩（见下面主循环的说明）。
+# D-244 曾按「一域一带、带里一条线一列」做成 19 列，理由是「一列里 8 条线只能靠浮层分辨」；
+# D-245 用户要求与数学页同构（域直接作横轴），实测改成 5 列 + 每线固定竖桩后，
+# 线反而更好认：一根竖桩 = 一条线，点竖着排，连线不再斜穿织成网。
 DOM_OF_LINE = {
     "拼音": "Phonics & Word Reading",
     "识字": "Phonics & Word Reading",
@@ -208,42 +208,65 @@ themes = []
 x = PAD_LEFT
 zones = []
 
+# D-245：横轴回到数学那张的样子——**一列 = 一个域**，共 5 列。
+# 上一版（D-244）是「一域一带、带里一条线一列」19 列，域只写在带的标题上，
+# 读者第一眼看到的还是 19 条线，域没有成为轴。这一版把线收进域列里：
+#
+# 列里的每个小槽 = 一条线，槽位固定（同一条线 12 层都落在同一个 x），
+# 点竖着往上下排，连线近似竖桩而不是斜穿整列的网。
+# 一列里有几根桩 = 这个域下有几条线（阅读理解 7 根、写作 8 根）。
+# 若让"同层按线的顺序从左排到右"，每条线在每层的 x 都会漂，
+# 7 条线的连线就互相斜穿织成一张网——第一版（v=801）实测就是那样，看不出线。
+# 槽宽按该线单册最多点数定：最多 8 点的那条（识字）要 4 列 × 2 行。
 for zi, dom in enumerate(DOM_ORDER):
     names = [n for n in order if DOM_OF_LINE[n] == dom]
-    zx = x
+    metas = []
+    slotW = 0
     for name in names:
-        arr = by_name[name]["items"]
-        per = collections.Counter(i["b"] for i in arr)
-        max_n = max(per.values()) if per else 1
-        cols = (max_n + 1) // 2
-        width = max(MIN_W, cols * COL + BAND_PAD * 2)
-        counts = [per.get(LAYERS[k], 0) for k in range(len(LAYERS))]
-        themes.append({
-            "name": name, "x": x, "cx": x + width / 2.0, "w": width,
-            "n": len(arr), "counts": counts, "maxCount": max_n,
-            "sep": name != names[0], "kind": KIND[name], "dom": dom,
-            "domCn": DOM_CN[dom],
-            "labelY": (H - PAD_BOTTOM + 28) if (names.index(name) % 2 == 0)
-                      else (H - PAD_BOTTOM + 76),
-        })
-        # 同层多条形内居中错开成两行
+        _per = collections.Counter(i["b"] for i in by_name[name]["items"])
+        _mxn = max(_per.values()) if _per else 1
+        _ncol = max(1, (_mxn + 1) // 2)
+        _wslot = max(40, _ncol * 12 + 14)
+        metas.append((name, _wslot, _ncol))
+        slotW += _wslot
+    width = max(MIN_W, slotW + BAND_PAD * 2)
+    arr_all = [it for n in names for it in by_name[n]["items"]]
+    per = collections.Counter(it["b"] for it in arr_all)
+    max_n = max(per.values()) if per else 1
+    counts = [per.get(LAYERS[k], 0) for k in range(len(LAYERS))]
+    # 桩中心：先按槽宽排一遍 x（点还没生成，只算位置）
+    slotX = []
+    _sx = x + (width - slotW) / 2.0
+    for _nm, _ws, _nc in metas:
+        slotX.append(round(_sx + _ws / 2.0, 1))
+        _sx += _ws
+    themes.append({
+        "name": DOM_CN[dom], "dom": dom, "x": x, "cx": x + width / 2.0, "w": width,
+        "n": len(arr_all), "counts": counts, "maxCount": max_n,
+        "sep": zi > 0, "flat": 1, "lineN": len(names), "lines": names, "slotX": slotX,
+        "labelY": H - PAD_BOTTOM + 30,
+    })
+    left0 = x + (width - slotW) / 2.0
+    sx = left0
+    for name, wslot, ncol in metas:
+        items = by_name[name]["items"]
+        inner = (wslot - ncol * 12) / 2.0
         for li in range(len(LAYERS)):
-            group = [i for i in arr if i["b"] == LAYERS[li]]
+            group = [i for i in items if i["b"] == LAYERS[li]]
             group.sort(key=lambda i: (i["u"], i["i"]))
-            ncol = max(1, cols)
-            left = x + (width - ncol * COL) / 2.0
             for k, it in enumerate(group):
-                col, row = k // 2, k % 2
-                px = left + (min(col, ncol - 1) + 0.5) * COL
-                py = H - PAD_BOTTOM - li * LAYER_GAP + (ROW_OFF if row else -ROW_OFF)
+                col, row = k % ncol, k // ncol
+                px = sx + inner + (col + .5) * 12
+                off = 0 if ncol == 1 else (ROW_OFF if row else -ROW_OFF)
+                py = H - PAD_BOTTOM - li * LAYER_GAP + off
                 points.append({
-                    "x": round(px, 1), "y": py, "r": 4.7,
-                    "t": len(themes) - 1, "li": li,
+                    "x": round(px, 1), "y": py, "r": 4.4,
+                    "t": zi, "li": li,
                     "book": it["b"], "unit": it["u"], "line": name,
                     "dom": dom,
                     "text": it["n"], "all": it.get("all") or [],
                     "pg": it["p"],
-                    "pos": (arr.index(it) + 1), "total": by_name[name]["n"],
+                    "pos": (items.index(it) + 1), "total": by_name[name]["n"],
                     "zw": 1 if name in KIND and KIND[name] == "write" else 0,
                     "dv": it.get("derived", 0),
                     "base": it.get("base", 0),
@@ -251,34 +274,21 @@ for zi, dom in enumerate(DOM_ORDER):
                     "href": it.get("href") or (
                         ("chn/%s/index.html?l=%s" % (it["bid"], it["l"])) if it.get("l") else ""),
                 })
-        x += width
-    # 带的底色框盖到这一带实际最高的那一册：识字、写字到 五年级下 就断，
-    # 上面两行的空白是事实，不是框画漏了。
-    _top = max((LIDX[it["b"]] for n in names for it in by_name[n]["items"]), default=0)
-    if _top >= len(LAYERS) - 1:
-        zy, zh = PAD_TOP - 26, H - PAD_BOTTOM - PAD_TOP + 40
-    else:
-        zy, zh = H - PAD_BOTTOM - _top * LAYER_GAP - 26, _top * LAYER_GAP + 52
+        slotX.append(round(sx + wslot / 2.0, 1))
+        sx += wslot
+    # 每列自带极淡底色（与 map3d-pair 同一个域的色系）；不写标题——底部列标签就是域名
     zones.append({
-        "name": "%s · %d 列 · %d 条" % (DOM_CN[dom], len(names),
-                                        sum(len(by_name[n]["items"]) for n in names)),
-        "dom": dom,
-        "domCn": DOM_CN[dom],
-        "sub": "%d 列 · %d 条" % (len(names), sum(len(by_name[n]["items"]) for n in names)),
-        # 带太窄时一行标题会压到邻带头上，改成「域名 / 列数·条数」两行
-        "big": (x - zx) >= 240,
-        "x": zx, "w": x - zx, "y": zy, "h": zh,
-        # 带的标题统一钉在顶部同一行：有的带只覆盖到 五年级下，标题若跟着框顶走会错开一大截。
-        "titleY": PAD_TOP - 40,
-        "note": DOM_NOTE.get(dom, "") if _top < len(LAYERS) - 1 else "",
-        "noteY": zy - 30,
-        "fill": DOM_FILL[dom],
+        "name": "", "x": x, "w": width, "y": PAD_TOP - 26,
+        "h": H - PAD_BOTTOM - PAD_TOP + 40,
+        "titleY": 0, "note": "", "noteY": 0, "fill": DOM_FILL[dom],
     })
-    x += ZONE_GAP
+    x += width
+    if zi < len(DOM_ORDER) - 1:
+        x += ZONE_GAP
 
-W = x - ZONE_GAP + PAD_RIGHT
+W = x + PAD_RIGHT
 
-longest = max(themes, key=lambda t: t["n"])
+longest = max(((n, len(by_name[n]["items"])) for n in order), key=lambda t: t[1])
 derived_n = sum(1 for p in points if p["dv"])
 base_n = sum(1 for p in points if p.get("base"))
 
@@ -350,9 +360,17 @@ payload = {
     "padTop": PAD_TOP, "padBottom": PAD_BOTTOM, "padLeft": PAD_LEFT, "padRight": PAD_RIGHT,
     "layers": [{"label": LAYERS[i], "y": H - PAD_BOTTOM - i * LAYER_GAP} for i in range(len(LAYERS))],
     "lines": themes,
+    # 19 条线各自的 12 册分布：密度表用它。图上一列是一个域，线的层面只剩这张表了。
+    "rows19": [{
+        "name": n, "dom": DOM_OF_LINE[n], "domCn": DOM_CN[DOM_OF_LINE[n]],
+        "kind": KIND[n], "n": len(by_name[n]["items"]),
+        "counts": [collections.Counter(i["b"] for i in by_name[n]["items"]).get(LAYERS[k], 0)
+                   for k in range(len(LAYERS))],
+        "maxCount": max(collections.Counter(i["b"] for i in by_name[n]["items"]).values()),
+    } for n in order],
     "zones": zones,
     "points": points,
-    "longest": {"name": longest["name"], "n": longest["n"]},
+    "longest": {"name": longest[0], "n": longest[1]},
     "lowN": derived_n,
     "baseN": base_n,
     "lowNote": _low_raw["note"],
@@ -375,7 +393,7 @@ _N_READ = len(by_name["识字"]["items"])
 _N_WRITE = len(by_name["写字"]["items"])
 LINE_NOTE = {
     "拼音": "只有 一年级上 三个点——第二、三、四单元，八课拼音装在这三个单元里（声母韵母、拼读、整体认读）。"
-           "之后教材不再设拼音单元，但每个生字都注音：这一列到 一年级上 就断，不等于三年级以后不碰拼音。",
+           "之后教材不再设拼音单元，但每个生字都注音：这条线到 一年级上 就断，不等于三年级以后不碰拼音。",
     "识字": "一个点 = 一个单元的「认识 N 个生字」，<b>不是 N 个字</b>；%d 条铺在 一年级上–五年级下。"
            "六年级上、六年级下 一条都没有：不是不认字，是那两册的单元目标不再写这句。"
            "把点数当识字量、或者把各点数字相加当全册字数，都会算重。" % _N_READ,
@@ -394,15 +412,15 @@ LINE_NOTE = {
              "四年级上 第三单元（连续观察、写观察日记）。五年级起换成「体会作者怎么表达」。",
     "阅读策略": "几乎每册一条，因为教材每学期设一个<b>策略单元</b>：三年级上 预测、三年级上 带着问题默读、"
              "四年级上 提问、四年级上 批注、四年级下 提问并试着解决、五年级上 提高阅读速度、五年级下 古典名著、六年级上 按目的选方法。"
-             "它们不是「同一件事越来越难」，是八个彼此不同的方法，所以这一列没有「递进」可读。",
-    "查资料": "叫「查资料」却归在<b>阅读理解</b>这条带里：因为这一步先要把资料读进来。它一半的落点在写"
+             "它们不是「同一件事越来越难」，是八个彼此不同的方法，所以这条线没有「递进」可读。",
+    "查资料": "叫「查资料」却归在<b>阅读理解</b>这个域里：因为这一步先要把资料读进来。它一半的落点在写"
            "（编小诗集、介绍世界遗产、写研究报告、写策划书），但教材把它写成读的要求"
            "（「收集、整理资料」），所以归在读，不归在写。",
     "写景写物": "只有 三年级下、四年级下、五年级上 六条，之后不再写景写物。六年级的写换了分法：不再按「写什么」分，"
              "而按「怎么写」分（围绕中心意思、详略、用具体事例说明观点）。",
     "实用写作": "八个点就是<b>八种文体，每种只出现一次</b>：留言条（二年级上）→ 日记（三年级上）→ 书信（四年级上）→ "
              "读后感、研究报告（五年级下）→ 倡议书（六年级上）→ 作品梗概、策划书（六年级下）。"
-             "这一列读的是「又学了一种新格式」，不是同一种能力越来越强。",
+             "这条线读的是「又学了一种新格式」，不是同一种能力越来越强。",
     "谋篇布局": "五年级上 才真正开始：列提纲、分段表述、围绕中心选材。二年级上 那两个点（开头空两格、"
              "用「早上」「过了一会儿」按时序）讲的是<b>格式与顺序</b>，是归纳出来的，"
              "原本的要素里没有「结构」这层意思。",
@@ -436,9 +454,8 @@ print("点 %d 条（先决 %d / 能力线 %d / 归纳 %d）| 列 %d | 画布 %d 
     len(points), base_n, len(points) - base_n - derived_n, derived_n, len(themes), payload["W"], H))
 for t in themes:
     bells = ",".join(LAYERS[i] for i in range(len(LAYERS)) if t["counts"][i])
-    print("  [%s] %-12s %2d 次 | 单册最多 %d | %s" % (
-        {"base": "B", "read": "R", "write": "W"}[t["kind"]], t["name"], t["n"],
-        t["maxCount"], bells))
+    print("  [%d 线] %-6s %2d 次 | 单册最多 %d | %s" % (
+        t["lineN"], t["name"], t["n"], t["maxCount"], bells))
 print("\n写出 %s (%d 字节)" % (OUT, os.path.getsize(OUT)))
 if "{{" in html:
     print("!! 残留模板占位")
