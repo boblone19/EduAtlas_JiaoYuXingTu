@@ -118,53 +118,6 @@ button { font-family: inherit; }
   .legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px;vertical-align:1px}
   .legend i.hatch{width:12px;height:12px;border-radius:2px;vertical-align:0;
                   background:repeating-linear-gradient(45deg,#fff8ee 0 2px,transparent 2px 5px),#1e63b0}
-  .htabwrap{margin:4px 0 28px;overflow-x:auto}
-  .htab{width:100%;min-width:860px;border-collapse:collapse;table-layout:fixed;font-size:13px}
-  .htab th:nth-child(1),.htab td:nth-child(1){width:14%}
-  .htab th:nth-child(2),.htab td:nth-child(2){width:31%}
-  .htab th:nth-child(3),.htab td:nth-child(3){width:31%}
-  .htab th:nth-child(4),.htab td:nth-child(4){width:11%}
-  .htab th:nth-child(5),.htab td:nth-child(5){width:13%}
-  .htab th{text-align:left;padding:0 10px 9px;font-size:11.5px;font-weight:600;
-           letter-spacing:.04em;color:var(--muted);border-bottom:1px solid var(--line)}
-  .htab td{padding:13px 10px;border-top:1px solid rgba(0,0,0,.055);vertical-align:top;
-           line-height:1.62;color:#5f5a51;word-break:break-word}
-  .htab tr.off td{background:rgba(0,0,0,.016)}
-  .htab td.nm b{display:block;font-size:14.5px;font-weight:650;color:#2e2a26;letter-spacing:-.01em}
-  .htab td.nm span{display:block;margin-top:3px;font-size:11px;line-height:1.4;color:#9a9284}
-  .htab td.num{white-space:nowrap;padding-left:4px;padding-right:4px}
-  .mini{display:flex;align-items:center;gap:4px;margin:2px 0}
-  .mini .trk{display:block;width:48px;height:7px;border-radius:2px;flex:0 0 auto;
-             background:rgba(0,0,0,.06)}
-  .mini .trk i{display:block;height:7px;border-radius:2px;background:#b9cde5}
-  .mini.me .trk i{background:#1e63b0}
-  .mini b{font-size:11.5px;font-weight:600;line-height:1;color:#6f89ab}
-  .htab td.vd{padding-left:2px}
-  .htab td.vd em{display:inline-block;padding:4px 8px;border-radius:999px;font-style:normal;
-                 font-size:11px;line-height:1.3;word-break:keep-all}
-  @media (max-width:900px){
-    .htabwrap{overflow-x:visible}
-    .htab{min-width:0}
-    .htab,.htab tbody,.htab tr,.htab td{display:block;width:auto}
-    .htab th:nth-child(n),.htab td:nth-child(n){width:auto}
-    .htab thead{display:none}
-    .htab tr{padding:14px 0;border-top:1px solid var(--line)}
-    .htab tr:first-child{border-top:none}
-    .htab td{border:none;padding:2px 0}
-    .htab td.nm{display:block;margin-bottom:5px}
-    .htab td.nm b{display:inline-block;margin-right:8px}
-    .htab td.nm span{display:inline-block;margin-top:0}
-    .htab td.what::before{content:attr(data-l);display:block;font-size:11px;color:#b3a893}
-    .htab td.num{display:flex;gap:18px;margin:8px 0 0;padding:0}
-    .htab td.num .mini{margin:0}
-    .htab td.num .mini .trk{width:84px}
-    .htab td.num .mini::before{content:"它 ";font-size:11px;color:#9a9284}
-    .htab td.num .mini.me::before{content:"我 "}
-    .htab td.vd{margin-top:8px;padding:0}
-  }
-  .vd em.them{background:#fdf3e4;border:1px solid #f0dcc0;color:#8a4d12}
-  .vd em.me{background:#eaf1fa;border:1px solid #c9dcf2;color:#154a86}
-  .vd em.off{background:#f4ebdc;border:1px solid #ecdfca;color:#7a7168}
   .notes{margin:0 0 30px;padding:16px 18px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);
          background:var(--card)}
   .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted)}
@@ -521,8 +474,68 @@ button { font-family: inherit; }
   <p class="lede">这块换了尺子：Marble 的<b>古埃及 30 条</b>和<b>古希腊罗马 31 条</b>并成一格<b>上古</b>，其余 5 格沿用它的原域。这样我们 34 个单元 134 课<b>一个不落</b>——秦汉、魏晋南北朝、隋唐、辽宋夏金元、明清不再是「落不进任何一格」，而是按自己的时序摊开：夏商周秦汉进上古（与古埃及、罗马同期），魏晋到清进中古（与欧洲中世纪同期）。但并完必须说清一件事：<b>只有上古、中古两格是同内容、同期</b>，比粗细才有意义；另外四格名字撞上了、装的东西不一样，只列条数，不给倍数。</p>
   <p class="scope">口径三条：<b>①</b> Marble 侧取 History 全部 122 条，按 <code>HIST_MERGE</code> 把古埃及（30）与古希腊罗马（31）并成「上古」（61），其余 5 格原样不动；<b>②</b> 我方颗粒是<b>课</b>（134 课），34 个单元按 <code>HIST_UNITS</code> 全量挂 6 格，没有 None、没有兜底桶；<b>③</b> 只有上古、中古两格算倍率（同内容同期），倍率按换算率 0.91 把我方课折成条再算；其余四格只列条数、不给倍数。</p>
   <ul class="stats"><li>Marble History <b>122 条 / 6 段</b></li><li>人教历史 <b>6 册 34 单元 134 课</b></li><li>落空的课 <b>0 课</b></li><li>能比的段 <b>2 / 6</b></li><li>粒度换算率 <b>0.91</b></li></ul>
-  <div class="htabwrap"><table class="htab"><thead><tr><th>时代（Marble 原域）</th><th>它讲什么</th><th>我们讲什么</th><th>它 / 我</th><th>判</th></tr></thead><tbody><tr class="off"><td class="nm"><b>早期社会</b><span>Early Societies</span></td><td class="what" data-l="它讲什么">加拿大 First Nations / Inuit 社区生活、早期社群领袖</td><td class="what" data-l="我们讲什么">史前时期 1 单元 3 课（元谋人、北京人、仰韶与龙山）</td><td class="num" data-l="它 / 我"><span class="mini"><span class="trk"><i style="width:2.5%"></i></span><b>2</b></span><span class="mini me"><span class="trk"><i style="width:3.8%"></i></span><b>3</b></span></td><td class="vd" data-l="判"><em class="off">同名异实</em></td></tr><tr class=""><td class="nm"><b>上古</b><span>Ancient Egypt + Ancient Greece &amp; Rome</span></td><td class="what" data-l="它讲什么">古埃及 30 条（尼罗河、法老、金字塔、象形文字）+ 古希腊罗马 31 条（城邦、军团、神话、民主）</td><td class="what" data-l="我们讲什么">夏商周 5 + 秦汉 7 + 古代亚非 4 + 古代欧洲 2 = 4 单元 18 课</td><td class="num" data-l="它 / 我"><span class="mini"><span class="trk"><i style="width:77.2%"></i></span><b>61</b></span><span class="mini me"><span class="trk"><i style="width:22.8%"></i></span><b>18</b></span></td><td class="vd" data-l="判"><em class="them">它厚 3.7 倍</em></td></tr><tr class=""><td class="nm"><b>中古</b><span>Medieval Times</span></td><td class="what" data-l="它讲什么">英国中世纪：城堡、骑士、1066、大宪章、黑死病、印刷术与文艺复兴</td><td class="what" data-l="我们讲什么">魏晋南北朝 6 + 隋唐 7 + 辽宋金元 7 + 明清 8 + 封建欧洲 3 + 中古亚非美 3 = 6 单元 34 课</td><td class="num" data-l="它 / 我"><span class="mini"><span class="trk"><i style="width:32.9%"></i></span><b>26</b></span><span class="mini me"><span class="trk"><i style="width:43.0%"></i></span><b>34</b></span></td><td class="vd" data-l="判"><em class="me">我厚 1.2 倍</em></td></tr><tr class="off"><td class="nm"><b>近现代</b><span>Modern History</span></td><td class="what" data-l="它讲什么">澳洲 1788 英国殖民、1901 联邦与宪法、移民；加拿大新法兰西、1780–1850 社区、Métis</td><td class="what" data-l="我们讲什么">中国近现代 22+24 课（八上 7 单元 + 八下 7 单元）+ 世界近现代 33 课（九上 5–7、九下 1–6）= 23 单元 79 课</td><td class="num" data-l="它 / 我"><span class="mini"><span class="trk"><i style="width:19.0%"></i></span><b>15</b></span><span class="mini me"><span class="trk"><i style="width:100.0%"></i></span><b>79</b></span></td><td class="vd" data-l="判"><em class="off">同名异实</em></td></tr><tr class="off"><td class="nm"><b>历史思维</b><span>Historical Thinking</span></td><td class="what" data-l="它讲什么">读史料、判因果、时序与变迁</td><td class="what" data-l="我们讲什么">无独立单元（散在各单元「材料研读」「问题思考」栏目里）</td><td class="num" data-l="它 / 我"><span class="mini"><span class="trk"><i style="width:13.9%"></i></span><b>11</b></span><span class="mini me"><span class="trk"><i style="width:2.0%"></i></span><b>0</b></span></td><td class="vd" data-l="判"><em class="off">只有它有</em></td></tr><tr class="off"><td class="nm"><b>家庭与社区史</b><span>Family &amp; Community History</span></td><td class="what" data-l="它讲什么">口述史、家史、社区变迁</td><td class="what" data-l="我们讲什么">无</td><td class="num" data-l="它 / 我"><span class="mini"><span class="trk"><i style="width:8.9%"></i></span><b>7</b></span><span class="mini me"><span class="trk"><i style="width:2.0%"></i></span><b>0</b></span></td><td class="vd" data-l="判"><em class="off">只有它有</em></td></tr></tbody></table></div>
-  
+  <div class="chart"><svg viewBox="0 0 1120 416" role="img" aria-label="hist 的 domain 双条对照">
+<defs><pattern id="hsup" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#fff8ee" stroke-width="2.4" opacity=".75"/></pattern></defs>
+<text x="0" y="36" font-size="13.5" font-weight="600" fill="#2e2a26">Early Societies</text>
+<text x="0" y="54" font-size="12.5" fill="#4a453d">早期社会</text>
+<rect x="258" y="30" width="11.4" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="45" width="17.2" height="11" rx="3" fill="#1e63b0"/>
+<text x="275" y="39" font-size="11.5" fill="#9a9284">2</text>
+<text x="281" y="54" font-size="11.5" fill="#6f89ab">3</text>
+<rect x="760" y="28" width="96" height="22" rx="11" fill="#f4ebdc" stroke="#ecdfca"/>
+<text x="808" y="43" text-anchor="middle" font-size="11.5" fill="#7a7168">同名异实</text>
+<text x="0" y="94" font-size="13.5" font-weight="600" fill="#2e2a26">Antiquity</text>
+<text x="0" y="112" font-size="12.5" fill="#4a453d">上古（古埃及+希腊罗马）</text>
+<rect x="258" y="88" width="349.0" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="103" width="103.0" height="11" rx="3" fill="#1e63b0"/>
+<text x="613" y="97" font-size="11.5" fill="#9a9284">61</text>
+<text x="367" y="112" font-size="11.5" fill="#6f89ab">18</text>
+<rect x="760" y="86" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="101" text-anchor="middle" font-size="11.5" fill="#8a4d12">缺 +45</text>
+<line x1="0" y1="74" x2="1120" y2="74" stroke="#ecdfca"/>
+<text x="0" y="152" font-size="13.5" font-weight="600" fill="#2e2a26">Medieval Times</text>
+<text x="0" y="170" font-size="12.5" fill="#4a453d">中古</text>
+<rect x="258" y="146" width="148.8" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="161" width="194.5" height="11" rx="3" fill="#1e63b0"/>
+<text x="413" y="155" font-size="11.5" fill="#9a9284">26</text>
+<text x="459" y="170" font-size="11.5" fill="#6f89ab">34</text>
+<rect x="760" y="144" width="96" height="22" rx="11" fill="#eaf1fa" stroke="#c9dcf2"/>
+<text x="808" y="159" text-anchor="middle" font-size="11.5" fill="#154a86">更细 5</text>
+<line x1="0" y1="132" x2="1120" y2="132" stroke="#ecdfca"/>
+<text x="0" y="210" font-size="13.5" font-weight="600" fill="#2e2a26">Modern History</text>
+<text x="0" y="228" font-size="12.5" fill="#4a453d">近现代</text>
+<rect x="258" y="204" width="85.8" height="11" rx="3" fill="#b9cde5"/>
+<rect x="258" y="219" width="452.0" height="11" rx="3" fill="#1e63b0"/>
+<text x="350" y="213" font-size="11.5" fill="#9a9284">15</text>
+<text x="716" y="228" font-size="11.5" fill="#6f89ab">79</text>
+<rect x="760" y="202" width="96" height="22" rx="11" fill="#f4ebdc" stroke="#ecdfca"/>
+<text x="808" y="217" text-anchor="middle" font-size="11.5" fill="#7a7168">同名异实</text>
+<line x1="0" y1="190" x2="1120" y2="190" stroke="#ecdfca"/>
+<text x="0" y="268" font-size="13.5" font-weight="600" fill="#2e2a26">Historical Thinking</text>
+<text x="0" y="286" font-size="12.5" fill="#4a453d">历史思维</text>
+<rect x="258" y="262" width="62.9" height="11" rx="3" fill="#b9cde5"/>
+<text x="327" y="271" font-size="11.5" fill="#9a9284">11</text>
+<rect x="760" y="260" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="275" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="248" x2="1120" y2="248" stroke="#ecdfca"/>
+<text x="0" y="326" font-size="13.5" font-weight="600" fill="#2e2a26">Family &amp; Community History</text>
+<text x="0" y="344" font-size="12.5" fill="#4a453d">家庭与社区史</text>
+<rect x="258" y="320" width="40.1" height="11" rx="3" fill="#b9cde5"/>
+<text x="304" y="329" font-size="11.5" fill="#9a9284">7</text>
+<rect x="760" y="318" width="96" height="22" rx="11" fill="#fdf3e4" stroke="#f0dcc0"/>
+<text x="808" y="333" text-anchor="middle" font-size="11.5" fill="#8a4d12">只有它有</text>
+<line x1="0" y1="306" x2="1120" y2="306" stroke="#ecdfca"/>
+<line x1="258" y1="364" x2="710" y2="364" stroke="#d9cdb8"/>
+<line x1="258.0" y1="364" x2="258.0" y2="369" stroke="#d9cdb8"/>
+<text x="258.0" y="383" text-anchor="middle" font-size="11" fill="#b3a893">0</text>
+<line x1="372.4" y1="364" x2="372.4" y2="369" stroke="#d9cdb8"/>
+<text x="372.4" y="383" text-anchor="middle" font-size="11" fill="#b3a893">20</text>
+<line x1="486.9" y1="364" x2="486.9" y2="369" stroke="#d9cdb8"/>
+<text x="486.9" y="383" text-anchor="middle" font-size="11" fill="#b3a893">40</text>
+<line x1="601.3" y1="364" x2="601.3" y2="369" stroke="#d9cdb8"/>
+<text x="601.3" y="383" text-anchor="middle" font-size="11" fill="#b3a893">60</text>
+  </svg></div>
+  <div class="legend"><span><i style="background:#b9cde5"></i>Marble History</span><span><i style="background:#1e63b0"></i>人教历史（按课计）</span></div>
   <div class="notes">
     <p class="noteshead">图上看不出来的几件事</p>
     <div class="note"><b>近现代 15 条：全是澳加殖民地史</b><span>这 15 条逐条看是：澳洲 1788 英国殖民、1901 联邦与宪法、1901 后移民故事；加拿大新法兰西、1780–1850 社区生活、Métis、犹太裔加拿大史。<b>没有一条是欧洲近代史，也没有一条是世界近现代通史。</b>我们这一格放的是中国近现代 46 课加两次世界大战与冷战 33 课——两边都叫「近现代」，装的是两个国家各自怎么建国，所以这格不给倍数。</span></div>

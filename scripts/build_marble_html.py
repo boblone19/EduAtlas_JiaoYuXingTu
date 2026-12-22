@@ -118,6 +118,9 @@ def chart(rows):
         elif v == "只有我有":
             bg, bd, fg = "#eaf1fa", "#c9dcf2", "#154a86"
             txt = "只有我有"
+        elif v == "同名异实":
+            bg, bd, fg = "#f4ebdc", "#ecdfca", "#7a7168"
+            txt = "同名异实"
         else:
             bg, bd, fg = "#fdf3e4", "#f0dcc0", "#8a4d12"
             txt = "只有它有"
@@ -271,40 +274,9 @@ def panel_sci(s):
 
 
 def panel_hist(s):
-    rows = s["rows"]
-    by = {r["domain"]: r for r in rows}
+    by = {r["domain"]: r for r in s["rows"]}
     anq, med = by["Antiquity"], by["Medieval Times"]
     mod, early = by["Modern History"], by["Early Societies"]
-    mx = max(max(r["mar"] for r in rows), max(r["our"] for r in rows)) or 1
-
-    def bar(v, me=False):
-        return ('<span class="mini%s"><span class="trk"><i style="width:%.1f%%"></i></span>'
-                '<b>%d</b></span>'
-                % (" me" if me else "", max(100.0 * v / mx, 2), v))
-
-    trs = []
-    for r in rows:
-        if r["cmp"]:
-            if r["mar"] >= r["want"]:
-                cls, txt = "them", "它厚 %.1f 倍" % (r["mar"] / r["want"])
-            else:
-                cls, txt = "me", "我厚 %.1f 倍" % (r["want"] / r["mar"])
-        else:
-            cls = "off"
-            txt = "只有它有" if not r["our"] else "同名异实"
-        trs.append(
-            '<tr class="%s"><td class="nm"><b>%s</b><span>%s</span></td>'
-            '<td class="what" data-l="它讲什么">%s</td>'
-            '<td class="what" data-l="我们讲什么">%s</td>'
-            '<td class="num" data-l="它 / 我">%s%s</td>'
-            '<td class="vd" data-l="判">%s</td></tr>'
-            % ("off" if not r["cmp"] else "", esc(r["cn"]),
-               esc(r["src"] or r["domain"]), esc(r["what"]), esc(r["ours"]),
-               bar(r["mar"]), bar(r["our"], True),
-               '<em class="%s">%s</em>' % (cls, txt)))
-    table = ('<table class="htab"><thead><tr><th>时代（Marble 原域）</th>'
-             '<th>它讲什么</th><th>我们讲什么</th><th>它 / 我</th><th>判</th></tr></thead>'
-             '<tbody>%s</tbody></table>' % "".join(trs))
     lede = (
         "这块换了尺子：Marble 的<b>古埃及 30 条</b>和<b>古希腊罗马 31 条</b>并成一格<b>上古</b>，"
         "其余 5 格沿用它的原域。这样我们 34 个单元 %d 课<b>一个不落</b>——"
@@ -356,8 +328,8 @@ def panel_hist(s):
                ("落空的课", "0 课"),
                ("能比的段", "%d / 6" % s["n_cmp"]),
                ("粒度换算率", "%.2f" % s["rate"])],
-        legend=[],
-        notes=notes, table=table)
+        legend=[("light", "Marble History"), ("dark", "人教历史（按课计）")],
+        notes=notes)
 
 
 # ---------------- 语文 × Marble English ----------------
@@ -427,19 +399,15 @@ panels = []
 for i, s in enumerate(S.SCOPES):
     p = {"math": panel_math, "sci": panel_sci,
          "hist": panel_hist, "chn": panel_chn}[s["id"]](s)
-    if p.get("table"):
-        chartbox = '<div class="htabwrap">%s</div>' % p["table"]
-        legend_html = ""
-    else:
-        h, svg = chart(s["rows"])
-        chartbox = ('<div class="chart"><svg viewBox="0 0 %d %d" role="img" '
-                    'aria-label="%s 的 domain 双条对照">\n%s\n  </svg></div>'
-                    % (W, h, s["id"], svg))
-        legend_html = ('<div class="legend">%s</div>' % "".join(
-            ('<span><i class="hatch"></i>%s</span>' % t) if k == "hatch"
-            else ('<span><i style="background:%s"></i>%s</span>'
-                  % (M_LIGHT if k == "light" else M_DARK, t))
-            for k, t in p["legend"]))
+    h, svg = chart(s["rows"])
+    chartbox = ('<div class="chart"><svg viewBox="0 0 %d %d" role="img" '
+                'aria-label="%s 的 domain 双条对照">\n%s\n  </svg></div>'
+                % (W, h, s["id"], svg))
+    legend_html = ('<div class="legend">%s</div>' % "".join(
+        ('<span><i class="hatch"></i>%s</span>' % t) if k == "hatch"
+        else ('<span><i style="background:%s"></i>%s</span>'
+              % (M_LIGHT if k == "light" else M_DARK, t))
+        for k, t in p["legend"]))
     stat_html = "".join('<li>%s <b>%s</b></li>' % (k, v) for k, v in p["stats"])
     panels.append("""
   <section class="panel%(on)s" id="p-%(id)s">
@@ -495,53 +463,6 @@ HTML = """<!DOCTYPE html>
   .legend i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px;vertical-align:1px}
   .legend i.hatch{width:12px;height:12px;border-radius:2px;vertical-align:0;
                   background:repeating-linear-gradient(45deg,#fff8ee 0 2px,transparent 2px 5px),%(dark)s}
-  .htabwrap{margin:4px 0 28px;overflow-x:auto}
-  .htab{width:100%%;min-width:860px;border-collapse:collapse;table-layout:fixed;font-size:13px}
-  .htab th:nth-child(1),.htab td:nth-child(1){width:14%%}
-  .htab th:nth-child(2),.htab td:nth-child(2){width:31%%}
-  .htab th:nth-child(3),.htab td:nth-child(3){width:31%%}
-  .htab th:nth-child(4),.htab td:nth-child(4){width:11%%}
-  .htab th:nth-child(5),.htab td:nth-child(5){width:13%%}
-  .htab th{text-align:left;padding:0 10px 9px;font-size:11.5px;font-weight:600;
-           letter-spacing:.04em;color:var(--muted);border-bottom:1px solid var(--line)}
-  .htab td{padding:13px 10px;border-top:1px solid rgba(0,0,0,.055);vertical-align:top;
-           line-height:1.62;color:#5f5a51;word-break:break-word}
-  .htab tr.off td{background:rgba(0,0,0,.016)}
-  .htab td.nm b{display:block;font-size:14.5px;font-weight:650;color:#2e2a26;letter-spacing:-.01em}
-  .htab td.nm span{display:block;margin-top:3px;font-size:11px;line-height:1.4;color:#9a9284}
-  .htab td.num{white-space:nowrap;padding-left:4px;padding-right:4px}
-  .mini{display:flex;align-items:center;gap:4px;margin:2px 0}
-  .mini .trk{display:block;width:48px;height:7px;border-radius:2px;flex:0 0 auto;
-             background:rgba(0,0,0,.06)}
-  .mini .trk i{display:block;height:7px;border-radius:2px;background:#b9cde5}
-  .mini.me .trk i{background:#1e63b0}
-  .mini b{font-size:11.5px;font-weight:600;line-height:1;color:#6f89ab}
-  .htab td.vd{padding-left:2px}
-  .htab td.vd em{display:inline-block;padding:4px 8px;border-radius:999px;font-style:normal;
-                 font-size:11px;line-height:1.3;word-break:keep-all}
-  @media (max-width:900px){
-    .htabwrap{overflow-x:visible}
-    .htab{min-width:0}
-    .htab,.htab tbody,.htab tr,.htab td{display:block;width:auto}
-    .htab th:nth-child(n),.htab td:nth-child(n){width:auto}
-    .htab thead{display:none}
-    .htab tr{padding:14px 0;border-top:1px solid var(--line)}
-    .htab tr:first-child{border-top:none}
-    .htab td{border:none;padding:2px 0}
-    .htab td.nm{display:block;margin-bottom:5px}
-    .htab td.nm b{display:inline-block;margin-right:8px}
-    .htab td.nm span{display:inline-block;margin-top:0}
-    .htab td.what::before{content:attr(data-l);display:block;font-size:11px;color:#b3a893}
-    .htab td.num{display:flex;gap:18px;margin:8px 0 0;padding:0}
-    .htab td.num .mini{margin:0}
-    .htab td.num .mini .trk{width:84px}
-    .htab td.num .mini::before{content:"它 ";font-size:11px;color:#9a9284}
-    .htab td.num .mini.me::before{content:"我 "}
-    .htab td.vd{margin-top:8px;padding:0}
-  }
-  .vd em.them{background:#fdf3e4;border:1px solid #f0dcc0;color:#8a4d12}
-  .vd em.me{background:#eaf1fa;border:1px solid #c9dcf2;color:#154a86}
-  .vd em.off{background:#f4ebdc;border:1px solid #ecdfca;color:#7a7168}
   .notes{margin:0 0 30px;padding:16px 18px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);
          background:var(--card)}
   .noteshead{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted)}

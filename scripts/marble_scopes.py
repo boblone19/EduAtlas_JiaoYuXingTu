@@ -61,7 +61,7 @@ SCI_CN = {
     "Design & Technology": "设计与技术",
 }
 HIST_CN = {
-    "Antiquity": "上古",
+    "Antiquity": "上古（古埃及+希腊罗马）",
     "Ancient Greece & Rome": "古希腊与古罗马",
     "Ancient Egypt": "古埃及",
     "Medieval Times": "中古",
