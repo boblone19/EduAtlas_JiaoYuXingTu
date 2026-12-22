@@ -3878,3 +3878,29 @@ D-210 把学前 3 环从「学前 3 岁」改成了「幼儿园小班 / 中班 /
 
 宽度上更省：`幼儿园小班` 5 字 → `幼儿园 小` 4 字 + 空格，窄屏抽稀时本来要靠 `isPre` 强制
 标满三格，现在余量还多了点。
+
+## D-215 marble-cover 撤掉「6 岁前 ×《指南》概念」页；域中文名旁标英文
+
+两件事，同一页：
+
+1. **删掉 `6 岁前 ×《指南》概念`（3–6 岁 · 12）那个 tab 和它整段内容。** 用户判定：《3—6岁儿童
+   学习与发展指南》的 12 条是**领域素养目标**（数学认知里的三条目标），不是 Marble 的
+   Mathematics **domain 分类**；摆在这一页上等于把两套不同颗粒度的东西并排给人看。
+   做法：`build_marble_coverage.py` 里删掉 `tab` 追加那一行和整个 `guide_section()`，
+   `secs` 不再拼这一段。域内的「学前有 N 条」小节保留——那是域表里的一列状态，仍然解释得清
+   （几何 2 · 测量 1 · 代数 1，共 4 条），不是那一页的东西。`docs/marble-coverage.md` 里的
+   6 岁前章节也没动（那是报告，不是页面）。
+
+2. **概览表「12 个领域走到哪」的领域名，中文下面加 Marble 的英文 domain 原词**：
+   `几何 / Geometry`、`数数与基数 / Counting & Cardinality`、`数学思维 / Mathematical Thinking`、
+   `测量 / Measurement`、`加减 / Addition & Subtraction`、`代数 / Algebra`、
+   `分数 · 小数 · 百分数 / Fractions`、`乘除 / Multiplication & Division`、
+   `数的表示与位值 / Number Representation & Place Value`、`数据与统计 / Data & Statistics`、
+   `概率 / Probability`、`比与比例 / Ratio & Proportion`。
+   英文取自 `DOMAIN_CN` 的键（就是 Marble 的原词），小一号灰字排在中文下面。
+
+顺带修的两处排版（英文一进第一列就露出来了）：
+- 概览表改 `table-layout:fixed` + 定死八列列宽，除首列外 `white-space:nowrap`——
+  否则「3–15 岁」「已判」会被挤成两行。
+- 表头允许换行（`nowrap` 会跟定宽打架，字挤到相邻列上）。
+- 页脚「另有 0 个领域待判」改成「领域已全部判完（12 个）」。

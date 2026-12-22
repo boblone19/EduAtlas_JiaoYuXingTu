@@ -404,57 +404,15 @@ tabs = "".join('<button class="tab%s" data-t="d-%s">%s<i>%d–%d 岁</i><span>%d
                % (" on" if i == 0 else "", r["domain"].replace(" ", "-").replace("&", ""),
                   r["cn"], r["alo"], r["ahi"], r["n"])
                for i, r in enumerate(res))
-tabs += ('<button class="tab" data-t="d-pre6">6 岁前 ×《指南》概念<i>3–6 岁</i><span>%d</span></button>'
-         % len(gc["concepts"]))
+# D-215：删掉「6 岁前 ×《指南》概念」那个 tab。用户判定：《3—6岁指南》的 12 条是领域素养目标，
+# 不是 Marble 的 Mathematics domain 分类，摆在这一页等于把两套东西混在一起看。
 
 
-def guide_section():
-    """这一页不再是「25 条谁强谁弱」的判定表，而是 12 条《指南》概念本身：
-    每条写清目标、年龄段、原文，以及它罩住了哪几条 Marble 条目。
-    判定（强/部分）只作为每条 Marble 条目后面的小标签，不再是这张表的主轴——
-    主轴换成了「概念」，因为补不补、补什么，要看的是概念。"""
-    cs = gc["concepts"]
-    n_items = sum(len(c["marbles"]) for c in cs)
-    h = ['<section id="d-pre6" class="dom" hidden>']
-    h.append('<h2>6 岁前：Marble 的 %d 条，落到《3—6岁儿童学习与发展指南》的 %d 条概念<span class="n">'
-             '教材不编 · 指南有目标 · 两边都无 %d 条</span></h2>'
-             % (gc["coverage"]["items_in"], len(cs), gc["coverage"]["items_in"] - n_items))
-    h.append('<p class="sub">人教版从一年级（6 岁）起编，Marble 有一批条目 3–5 岁就起，'
-             '所以覆盖率页上它们曾显示成「无」。但「缺不缺」不能只拿小学教材对——'
-             '中国这套课程在学前也有官方目标：教育部《3—6岁儿童学习与发展指南》(2012) 科学领域'
-             '「数学认知」三条目标，按 3~4 / 4~5 / 5~6 岁给了典型表现。</p>')
-    h.append('<p class="sub">把撞上的 %d 条 Marble 条目逐条对上去，去重后是 <b>%d 条概念</b>：'
-             '这些就是各域「我方最接近的概念」列里 6 岁前那些小节的内容来源，'
-             '它们是「入学前就该有、教材默认孩子带着进来」的起点，不是教材缺口。'
-             '剩下 <b>%d 条两边都不列</b>——指南的数学认知只到「10 以内加减 + 简单记录表」，'
-             '跳数、估算、乘法阵列、事件时间排序本就不在学前目标里。</p>'
-             % (gc["coverage"]["items_in"], len(cs), gc["coverage"]["items_in"] - n_items))
-    h.append('<table class="gt gtp"><thead><tr><th>《指南》概念</th><th>目标 · 年龄</th>'
-             '<th>原文</th><th>罩住的 Marble 条目</th></tr></thead><tbody>')
-    VTAG = {"strong": "强", "part": "部分"}
-    for c in cs:
-        ms = "".join('<li>%s<i class="v %s">%s</i></li>'
-                     % (esc(m["name"]), m["verdict"], VTAG.get(m["verdict"], m["verdict"]))
-                     for m in sorted(c["marbles"], key=lambda m: m["name"]))
-        h.append('<tr class="s-guide"><td class="nm">%s<span class="age">%s</span></td>'
-                 '<td class="ct">%s<br>%s</td><td class="why">「%s」</td>'
-                 '<td class="why"><ul class="ml">%s</ul></td></tr>'
-                 % (esc(c["name"]), esc(c["kind"] == "advice" and "教育建议" or "典型表现"),
-                    GTG_SHORT.get(c["target"], c["target"]), esc(c["band"]),
-                    esc(c["quote"] or "（只在教育建议里出现，没有单独一句）"), ms))
-    h.append('</tbody></table>')
-    h.append('<p class="sub">逐条判定理由见 <code>docs/pre6-guide-mapping.md</code>；'
-             '概念层同源于 <code>data/derived/pre6_concepts.json</code>'
-             '（由 <code>scripts/build_pre6_concepts.py</code> 从 <code>pre6_guide.json</code> 归并）。</p>')
-    h.append('</section>')
-    return "\n".join(h)
-
-
-secs = "\n".join(section(r, i == 0) for i, r in enumerate(res)) + "\n" + guide_section()
-over = "".join('<tr><td>%s</td><td class="ct">%d–%d 岁</td><td class="ct">%d</td><td class="ct">%d</td><td>%s</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td></tr>'
-               % (r["cn"], r["alo"], r["ahi"], r["n"], r["pn"], "已判", r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100) for r in res)
-over += "".join('<tr class="todo"><td>%s</td><td class="ct">—</td><td class="ct">%d</td><td class="ct">—</td><td>待判</td><td class="ct">—</td><td class="ct">—</td><td class="ct">—</td></tr>'
-                % (DOMAIN_CN[d], n) for d, n in todo)
+secs = "\n".join(section(r, i == 0) for i, r in enumerate(res))
+over = "".join('<tr><td>%s<i class="en">%s</i></td><td class="ct">%d–%d 岁</td><td class="ct">%d</td><td class="ct">%d</td><td>%s</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td><td class="ct">%.0f%%</td></tr>'
+               % (r["cn"], esc(r["domain"]), r["alo"], r["ahi"], r["n"], r["pn"], "已判", r["cover"] * 100, r["concept"] * 100, r["pcover"] * 100) for r in res)
+over += "".join('<tr class="todo"><td>%s<i class="en">%s</i></td><td class="ct">—</td><td class="ct">%d</td><td class="ct">—</td><td>待判</td><td class="ct">—</td><td class="ct">—</td><td class="ct">—</td></tr>'
+                % (DOMAIN_CN[d], esc(d), n) for d, n in todo)
 
 r0 = res[0]
 if len(res) <= 3:
@@ -503,6 +461,8 @@ __TOKENS__
   tr:last-child td{border-bottom:none}
   td.nm{width:31%;font-weight:600;color:#2e2a26}
   td.nm .age{display:block;font-weight:400;font-size:11.3px;color:#8a8275;margin-top:2px}
+  /* D-215：领域中文旁边带英文原词（Marble 的 domain 名），省得读者自己去对英文 */
+  td i.en{display:block;font-style:normal;font-size:11px;color:#a39b8c;margin-top:1px}
   td.ours{width:25%;color:#154a86}
   /* 学前段：教材没有、但《指南》有目标句——第二列给概念，不是「—」 */
   td.ours i.pt{font-style:normal;font-size:11px;line-height:1;padding:3px 6px;border-radius:999px;
@@ -515,7 +475,21 @@ __TOKENS__
   td.why i.v.strong{background:#e4efe7;color:#2f7d5f}
   td.why i.v.part{background:#faeedd;color:#a2701f}
   td.why{color:#5f5a51}
-  td.ct{text-align:right;font-variant-numeric:tabular-nums;color:#57534c}
+  td.ct{text-align:right;font-variant-numeric:tabular-nums;color:#57534c;white-space:nowrap}
+  /* D-215：也给第一列留点余地，英文名一加，窄屏上「3–15 岁」「已判」会被挤成两行 */
+  table th:first-child,table td:first-child{min-width:118px}
+  /* D-215：概览表八列，英文名一进第一列，其余列会被挤到两行。定死列宽 + 除首列外不换行 */
+  table.ov{table-layout:fixed}
+  table.ov th{white-space:normal;line-height:1.35;font-size:11px}
+  table.ov td:not(:first-child){white-space:nowrap}
+  table.ov th:nth-child(1),table.ov td:nth-child(1){width:24%;min-width:0}
+  table.ov th:nth-child(2),table.ov td:nth-child(2){width:11%}
+  table.ov th:nth-child(3),table.ov td:nth-child(3){width:10%}
+  table.ov th:nth-child(4),table.ov td:nth-child(4){width:11%}
+  table.ov th:nth-child(5),table.ov td:nth-child(5){width:10%}
+  table.ov th:nth-child(6),table.ov td:nth-child(6),
+  table.ov th:nth-child(7),table.ov td:nth-child(7),
+  table.ov th:nth-child(8),table.ov td:nth-child(8){width:11.3%}
   tr.s-form td.nm{box-shadow:inset 3px 0 0 #d08a2c}
   tr.s-none td.nm{box-shadow:inset 3px 0 0 #c9c0b2}
   tr.s-guide td.nm{box-shadow:inset 3px 0 0 #2f7d5f}
@@ -562,7 +536,7 @@ __TOKENS__
   数学认知里有这条目标——<b>不是缺口</b>；<b>无</b>＝教材和指南都不列。</p>
 
   <h2>12 个领域走到哪<span class="n">已判 __JD__ 个 · 待判 __TD__ 个</span></h2>
-  <table><thead><tr><th>领域</th><th class="ct">年龄</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
+  <table class="ov"><thead><tr><th>领域</th><th class="ct">年龄</th><th class="ct">基准条数</th><th class="ct">其中小学段</th><th>状态</th><th class="ct">全量覆盖</th><th class="ct">全量概念化</th><th class="ct">小学段覆盖</th></tr></thead>
   <tbody>__OVER__</tbody></table>
   <p class="sub">领域按<b>起始年龄</b>排（小的在前，同龄按跨度、再按条数）——这个顺序是本页定的，
   读起来等于「孩子几岁会撞上这一块」，不是 Marble 的域清单顺序。</p>
@@ -582,7 +556,7 @@ __SECS__
     基准：Marble <a href="https://github.com/withmarbleapp/os-taxonomy">os-taxonomy</a> v1，
     Mathematics 各 domain 全部条目（含 6 岁前）。判定表 <code>data/derived/marble_coverage.json</code>
     （唯一权威源，逐条可核），生成脚本 <code>scripts/build_marble_coverage.py</code>。
-    另有 __TD__ 个领域待判，全判完才谈「我方完整度是多少」。
+    __TDF__
   </footer>
 </div>
 <script>
@@ -611,7 +585,9 @@ repl = {"__TOKENS__": tokens_css, "__H1__": h1, "__OVER__": over, "__TABS__": ta
         "__CON__": str(N_CON), "__CONP__": str(N_CON_P), "__CONJ__": str(N_CON_J),
         "__SUP__": str(N_SUP),
         "__USED__": str(N_USED), "__USEDP__": str(N_USED_P), "__USEDJ__": str(N_USED_J),
-        "__UNUSED__": str(N_MINE - N_USED)}
+        "__UNUSED__": str(N_MINE - N_USED),
+        "__TDF__": ("另有 %d 个领域待判，全判完才谈「我方完整度是多少」。" % len(todo) if todo
+                    else "领域已全部判完（%d 个），这张表就是当前口径。" % len(res))}
 html = TPL
 for k, v in repl.items():
     html = html.replace(k, v)
