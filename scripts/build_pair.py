@@ -47,14 +47,13 @@ def h(n):
 
 
 # ============ 人教版侧：星云扇区 → 册次半径 → 单元 ============
-# D-190：初中数学在这一盘里另立一条大星云（"就好比一个新的学科"），但**半径不分裂**——
-# 它接在 12–15 岁的外圈，和小学数学共用同一根径向轴。数据层的 subject 仍是 math，
-# 这里用的是 build_galaxy 派生出来的 nb（学科+学段），所以课标桥、Marble 对照都不受影响。
-# D-240：物理、化学接进来，扇区排在末尾（前面四段的位置不动，
-# 因为模板与 meta 里有用 "w"==1 判初中数学的地方，整体挪位要连带改口径，不值当）
-NEB_ORDER = ["math", "math-jhs", "chn", "en", "phy", "chem"]
-NEB_NAME = {"math": "小学数学", "math-jhs": "初中数学", "chn": "语文", "en": "英语",
-            "phy": "物理", "chem": "化学"}
+# D-190：初中数学曾在这一盘里另立一条大星云（"就好比一个新的学科"）。数据层的 subject 一直是 math，
+# 图上的扇区是靠 build_galaxy 派生的 nb（学科+学段）切的。
+# D-241：那套分法被撤回——同一个知识域被切成两条半截缕（小学几何在内圈 a≈0.1、初中几何在外圈
+# 另一个角 a≈1.2），半径方向上接不起来。现在只有一个 math 扇区，12 个域各一条贯穿 18 册的缕，
+# 学段只由半径表达（内 12 环小学、外 6 环初中）。
+NEB_ORDER = ["math", "chn", "en", "phy", "chem"]
+NEB_NAME = {"math": "数学", "chn": "语文", "en": "英语", "phy": "物理", "chem": "化学"}
 
 # ---- 数学の「知识域」= Marble 的 domain，映射复用第一层对照那份 marble_map.json ----
 # 教材 23 个主题 → 11 个域（人为指定的映射，不靠关键词猜）。分缕用它，两盘的"一缕"才同义。
@@ -97,6 +96,26 @@ DOM_CN.update(CHN_DOM_CN)          # 与数学 12 域不重名，直接并进同
 # D-240：物理 / 化学的"缕"就是 Marble 的科学域，中文名直接借 SCI_CN——
 # 这样盘上一缕的名字与 marble.html「科学」面板那一行的中文副名逐字相同
 DOM_CN.update(MS.SCI_CN)
+
+# D-241：缕的固定顺序。原来缕序是「这缕最早出现在哪一册 → 同册点数多者在前」，
+# 数学两段合并后这套排法会按小学的册次把 12 缕排一遍、初中段又按点数排一遍，
+# 同一域在两条扇区角度不同。现在改成一次性按域表排：数学用 Marble 12 域的表序
+# （几何 / 数的表示 / 加减 / 乘除 / 分数 / 比与比例 / 测量 / 代数 / 数据统计 / 概率 / 数学思维），
+# 「综合与实践」不是 Marble 的域、是教材里挂不上域的跨主题单元，固定放最后。
+MATH_DOM_ORDER = [
+    "Geometry", "Number Representation & Place Value", "Addition & Subtraction",
+    "Multiplication & Division", "Fractions", "Ratio & Proportion", "Measurement",
+    "Algebra", "Data & Statistics", "Probability", "Mathematical Thinking",
+    "Counting & Cardinality", DOM_FALLBACK,
+]
+DOM_RANK = {d: i for i, d in enumerate(MATH_DOM_ORDER)}
+# 语文 / 英语共用 Marble English 那 9 个域（"一词两译"只是中文名不同），按它自己的表序
+DOM_RANK.update({d: 100 + i for i, d in enumerate(MS.CHN_CN)})
+DOM_RANK.update({d: 200 + i for i, d in enumerate(MS.SCI_CN)})
+
+
+def dom_rank(d):
+    return DOM_RANK.get(d, 999)
 
 
 # ============ 英语（D-238）：格 = (册 × 域)，域直接用 Marble English 那 9 个 ============
@@ -247,6 +266,16 @@ def build_sci_grid(tag, books, shift=0):
 
 def build_cn():
     d = build_galaxy.build_payload()
+    # D-241：数学两段并回一段（视图层）。数据层 subject 一直是 math，这里只把 nb 里的
+    # 学段标记抹掉；小学 / 初中两个数留在 stats 里，口径行还要报。
+    _mpri, _mjhs = d["stats"].get("mathPri", 0), d["stats"].get("mathJhs", 0)
+    for u in d["units"]:
+        if u["nb"] == "math-jhs":
+            u["nb"] = "math"
+    for p in d["pts"]:
+        if p["nb"] == "math-jhs":
+            p["nb"] = "math"
+    d["stats"]["mathPri"], d["stats"]["mathJhs"] = _mpri, _mjhs
     # D-198：学前（3–5 岁）不再留空。把《3—6岁儿童学习与发展指南》抽出的 12 条概念，
     # 挂在**最里面三环**（学前 3 岁 / 4 岁 / 5 岁），人教版这根轴就成了 3–15 岁连续的。
     # 做法是整根轴往后挪 3 格（units 的 li +3），而不是在轴外另起一个小盘：
@@ -358,10 +387,9 @@ def build_cn():
             buckets = collections.OrderedDict()
             for i in lst:
                 buckets.setdefault(dom_of(U[i]), []).append(i)
-            # 缕序＝缕里最早出现的那一册（小的在内、先出现先读），同龄按星点数多的在前
-            dgroups = sorted(buckets.items(),
-                             key=lambda kv: (min(U[i]["li"] for i in kv[1]),
-                                             -sum(max(U[i]["n"], 1) for i in kv[1]), kv[0]))
+            # D-241：缕序固定按域表排（数学 12 域 + 综合与实践垫底），不再按「最早册 + 点数」——
+            # 只有这样小学段与初中段的同一个域才落在同一条角上，一条缕才真的是「一个域长大」
+            dgroups = sorted(buckets.items(), key=lambda kv: (dom_rank(kv[0]), kv[0]))
             wsum_d = sum(math.sqrt(sum(max(U[i]["n"], 0.06) for i in v)) for _, v in dgroups) or 1
             d_spans, cur_d = [], a0s
             for dom, v in dgroups:
@@ -703,10 +731,12 @@ def main():
     # D-240：物理 / 化学同法
     _phy_doms = _dom_count("phy-")
     _chm_doms = _dom_count("chem-")
-    cn_sub = ("幼儿园 %d 条《指南》%d 环（小/中/大） · 小学数学 %d + 初中数学 %d（借湘教 %d）"
+    cn_sub = ("幼儿园 %d 条《指南》%d 环（小/中/大） · 数学 %d（小学 %d + 初中 %d，借湘教 %d，%d 域）"
               "· 语文 %d（%d 域）· 英语 %d（%d 域）· 物理 %d（%d 域）· 化学 %d（%d 域）· %d 册" % (
                   len(_cnconc), dcn.get("preBooks", 0),
-                  st["mathPri"], st["mathJhs"], st["borrowed"], st["chn"], _chn_doms,
+                  st["mathPri"] + st["mathJhs"], st["mathPri"], st["mathJhs"], st["borrowed"],
+                  len({b["dm"] for b in bands_cn if b["w"] == 0 and b["dm"]}),
+                  st["chn"], _chn_doms,
                   st["en"], _en_doms,
                   st.get("phy", 0), _phy_doms, st.get("chem", 0), _chm_doms,
                   len(dcn["books"]) - dcn.get("preBooks", 0)))
@@ -752,8 +782,9 @@ def main():
          # D-240：物理 / 化学各一色。选色避开已有四色（蓝 / 紫 / 橙 / 青绿）与
          # Marble 盘的科目色，物理取琥珀、化学取砖红——两张都是暗底上的暖色，
          # 与"初中段"那圈放在一起时按色相就能分开，不必靠明度
+         # D-241：数学合成一条扇区，所以只剩 5 色。原来那抹紫（初中数学）随合并退场：
+         # 学段现在由半径表达（内圈小学、外圈初中），不用两种颜色分两朵云。
          "palette": [{"c": "#7fb2ff", "rgb": [127, 178, 255]},
-                     {"c": "#8f7bff", "rgb": [143, 123, 255]},
                      {"c": "#ffa15c", "rgb": [255, 161, 92]},
                      {"c": "#45c8a8", "rgb": [69, 200, 168]},
                      {"c": "#ffd166", "rgb": [255, 209, 102]},
@@ -800,8 +831,10 @@ def main():
     out = {
         "meta": {
             "cn": {"pts": len(pcn), "cells": len(ccn), "math": sum(1 for p in pcn if p["s"] == "math"),
-                   "mathPri": sum(1 for p in pcn if p["w"] == 0),
-                   "mathJhs": sum(1 for p in pcn if p["w"] == 1),
+                   # D-241：数学只有一条扇区（w 都是 0），小学 / 初中改按半径切：
+                   # li 3–14 = 一年级上…六年级下，15–20 = 七年级上…九年级下（物理九全 19.5）
+                   "mathPri": sum(1 for p in pcn if p["s"] == "math" and ccn[p["c"]]["li"] <= 14),
+                   "mathJhs": sum(1 for p in pcn if p["s"] == "math" and ccn[p["c"]]["li"] >= 15),
                    "phy": sum(1 for p in pcn if p["s"] == "phy"),
                    "chem": sum(1 for p in pcn if p["s"] == "chem"),
                    "borrowed": sum(1 for p in pcn if p.get("br")),

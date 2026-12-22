@@ -101,7 +101,7 @@
 </div>
 <div class="hud" id="chips"></div>
 <div id="legend"></div>
-<div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（一缕一个域，与 Marble 的 domain 同义）：小学 12 · 初中 6 · 语文 8 · 英语 7 · 物理 4 · 化学 3</div>
+<div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（一缕一个域，与 Marble 的 domain 同义）：数学 12（同一条缕从一年级上长到九年级下）· 语文 8 · 英语 7 · 物理 4 · 化学 3</div>
 <div id="tip"></div>
 <div id="card"></div>
 <div id="zoomctl"><button id="zin">＋</button><button id="zout">－</button><button id="zrst">⌂</button></div>
@@ -1092,7 +1092,7 @@ function crumb(){
 }
 function hint(){
   hintEl.innerHTML = focus<0
-    ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（小学 12 · 初中 6 · 语文 8 · 英语 7 · 物理 4 · 化学 3）"
+    ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（数学 12 · 语文 8 · 英语 7 · 物理 4 · 化学 3）"
     : (focusCell<0
         ? "点子星云就地展开 · 点一颗星看它直接的上下游 · 压住一缕＝点亮这缕的知识域 · 点标尺刻度只看这一册 · Esc 退回两朵并排"
         : "实线＝强依赖 · 虚线＝弱关联 · 卡里列先会（它靠谁）/ 解锁（谁靠它） · Esc 退回星系 ·「← 星系群」回到两朵并排");
@@ -1397,7 +1397,10 @@ function buildLegend(){
   // 第一行：覆盖口径。第二行：每盘自己的引力清点——缺口写成 0 才算说清楚
   const gv = (g, nm) => {
     const v = g.grav || {n:0,strong:0,weak:0,x:0,pts:0,tot:0};
-    return `<span><i style="background:${g.palette[0].c}"></i>${nm} 引力 ${v.n}（强 ${v.strong} · 弱 ${v.weak} · 跨科 ${v.x}${v.x?"":"·缺"}）`
+    // D-241：数学两段合并后，原来算作「跨科」的 21 条（小学数学 ↔ 初中数学）变成同一条
+    // 星云内部的边，跨扇区只剩真正跨科目的。0 就写 0，但不加「·缺」——没有跨扇区的边
+    // 是数据现状（unlock_edges 全在数学、英语种子边全在英语），不是漏抽
+    return `<span><i style="background:${g.palette[0].c}"></i>${nm} 引力 ${v.n}（强 ${v.strong} · 弱 ${v.weak} · 跨扇区 ${v.x}）`
          + ` · ${v.pts}/${v.tot} 点有引力</span>`;
   };
   // D-227：海外版盘上多了科学 / 历史两片星云，而底下这份三态判定只覆盖数学 514 条
