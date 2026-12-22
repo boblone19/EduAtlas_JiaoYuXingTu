@@ -4274,3 +4274,38 @@ hero 文案改成「数学 · 物理 · 化学 · 语文」）；搜一搜加第
 - **该推翻的情形**：以后要给初中语文也建生字 / 词语级知识层（真做，而不是填空字段），那才该把它改成
   `knowledge_index.json`，并和小学同粒度；现在不并 schema 是因为「没有数据」，不是「不想统一」。
 
+
+## D-229 初中英语五册并入 en/：补一科，不新开父目录
+
+- **决定**：人教 2024 新版英语七上–九上（**这套没有九年级下册**）抽成与小学英语同一套 schema，
+  落 `data/derived/en/en-g7a…en-g9a/`，册页由 `build_en_web.py` 一次建 **13 册**（小学 8 + 初中 5），
+  册架分「小学 8 册（`#pri`）/ 初中 5 册（`#jhs`）」。首页口径 49 → **54 册 / 7 科 / 初中 17 → 22 册**，
+  初中段科目写作「数学 6 · 物理 3 · 化学 2 · 语文 6 · 英语 5」。
+- **理由**：英语是复用链最长的一科——`extract_english.py` 已按册参数化、`build_en_web.py` 已有三种题型
+  （认词 / 填空 / 排序）、搜一搜英语组与「今天练」题源都在跑，缺的只是初中版面与数据。
+  先补一科（英语）再开一科（历史），是因为「补」只要适配版面，「开」要新写抽取器 + 新科目页，
+  一次只推一件才看得清是哪一步出的问题。
+- **口径**：
+  · schema 与小学一致（`meta.json` / `units.json` / `units/<uid>.json`），**词条多音标和词性**
+    （小学 `{w,zh}`、初中 `{w,ipa,pos,cn,p}`，构建器在 build 时把 `cn` 抹平成 `zh`，页面代码只有一套）。
+  · uid：过渡单元 `en-g7a-s1…s3`、正式单元 `en-g7a-u1…u7`；册页按 `kind === 'starter'` 显示 `Starter N`，不写 `Unit 1`。
+  · 句子是**页级语料**：排掉题干、填空骨架、音标行、邮箱头、跨栏表格拼接、句末悬空冠词、编号残留，
+    但教材的改错题 / 挖比较级的练习句仍会进库（约 1–2%），页面上照实写明，不假装是校对过的课文库。
+  · 八下、九上的词表是 **A–Z 排序**、没有单元小标题，词条靠每条结尾的 `p.页码` 归单元；`words_orphan = 0`。
+  · 扉页三块按教材原文抄：`BIG Question`、`In this unit, you will`（3–5 条）、`Look and share`（3 条）。
+    **不写中文 `unit_goals`** —— 那是注水。
+  · 首页「概念地图」与 `enmap.html` 仍是小学 8 册口径（55 条话题、纵轴 8 册），初中单元没有「话题」字段，
+    硬塞会让纵轴不再是同一个尺子；要做得另开一张图。
+  · 「今天练」仍只收小学 6 册（初中词偏难，混进 10 道里会打乱难度），首页只改文字链的册数。
+- **新增 / 改动文件**：`scripts/extract_en_junior.py`（新，约 560 行）、`scripts/build_en_web.py`
+  （`PREFIX`/`ALL_BOOKS`/`JUNIOR`、`meta.stats` 兼容、`cn→zh`、句子打 Section 标、13 册册架分两段）、
+  `web/templates/en.html`（`Starter N`、BIG Question / 目标 / Look and share 三块、课文按 Section A/B 折叠、
+  词卡加音标词性）、`scripts/build_shelf.py`（`EN_JUNIOR`、`en_stats(junior)`、初中英语卡、54 册 / 7 科）、
+  `scripts/build_search.py`（`EN_BOOKS` 改全册号 + `EN_JUNIOR`、`en_rows` 加 `kind`/`big_question`）、
+  `web/templates/search.html`（13 册、54 册、词典加 5 册）、`docs/english-junior-extract.md`（新）。
+- **验证**：五册 42 单元 / 5040 句 / 2365 词（100% 带中文），逐册 749 / 916 / 1027 / 1251 / 1097 句；
+  册页深链 `?u=en-g8a-u3&tab=text` 显示 BIG Question + 4 条目标 + 3 条 Look and share + Section A 55 句 / B 76 句；
+  词卡显示 `compare /kəmˈpeə(r)/ v. 比较；对比`；填空能出题（八下 U1 10 道）；
+  `build_all.py` 全量 + 3 道校验全过；搜一搜索引「英语 123 单元」（81 + 42），首页 54 册 / 7 科 / 初中 22 册。
+- **该推翻的情形**：以后要给人教英语做「话题」级归档（像小学 enmap 那样），需要先给初中单元补一层 topic 字段，
+  再把纵轴从 8 册拉到 13 册；或者拿到九年级下册（现在这套确实没有），册数改成 14 / 55 / 23。

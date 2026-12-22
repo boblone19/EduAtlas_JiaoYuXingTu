@@ -860,17 +860,17 @@ p.more a:hover { border-bottom-color: #b4691f; }
       <h1>课本 <span>学习工具</span></h1>
       <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
          按学段分开摆：小学 32 册（语文 · 数学 · 英语）、
-         初中 17 册（数学 · 物理 · 化学 · 语文）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+         初中 22 册（数学 · 物理 · 化学 · 语文 · 英语）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>6</b><span>科目</span></div>
-      <div class="stat"><b>49</b><span>册</span></div>
+      <div class="stat"><b>7</b><span>科目</span></div>
+      <div class="stat"><b>54</b><span>册</span></div>
       <div class="stat"><b>9041</b><span>知识点</span></div>
     </div>
     <div id="wb-slot" class="wb-slot"></div>
   </div>
   <div class="section-title">小学 · <b class="stg-n">32</b> 册
-    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 41 册</a></span>
+    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 46 册</a></span>
     <span class="wk" id="wk-flag"></span>
   </div>
   <div class="shelf">
@@ -909,8 +909,8 @@ p.more a:hover { border-bottom-color: #b4691f; }
     </a>
   </div>
 
-  <div class="section-title">初中 · <b class="stg-n">17</b> 册
-    <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 语文 6</span>
+  <div class="section-title">初中 · <b class="stg-n">22</b> 册
+    <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 语文 6 · 英语 5</span>
   </div>
   <div class="shelf">
     <a class="book" href="chn/index.html#jhs">
@@ -923,6 +923,16 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <span><b>249</b>条目</span>
       </div>
       <div class="flag">初中语文没有统一生字表、没有拼音注音，颗粒就是「篇目 + 活动」，所以这六册只摆结构，不另写「这一单元要会」；「活动·探究」单元里课文排在任务一之下。九上第六单元源 PDF 串页成九下内容，先留空</div>
+    </a>
+    <a class="book" href="en/index.html#jhs">
+      <h2>初中英语 <em>5 册</em></h2>
+      <div class="meta">七上–九上（人教 2024 新版，这套没有九年级下册）：一单元一页，BIG Question · 单元目标 · Section A/B 课文 · 带音标的词表 · 练一练</div>
+      <div class="nums">
+        <span><b>42</b>单元</span>
+        <span><b>5040</b>句话</span>
+        <span><b>2365</b>个词</span>
+      </div>
+      <div class="flag">五册和小学八册同一套版面；八下、九上的书末词表是 A–Z 排序、没有单元小标题，词条靠每条结尾的页码归单元</div>
     </a>
     <a class="book" href="math/index.html?seg=jhs">
       <h2>初中数学 <em>6 册</em></h2>
@@ -963,12 +973,12 @@ p.more a:hover { border-bottom-color: #b4691f; }
   <div class="shelf">
     <a class="book" href="mathematics.html" style="grid-column: 1 / -1">
       <h2>概念地图 <em>三科排开</em></h2>
-      <div class="meta">数学按 23 个主题、语文按 16 条能力线、英语按 55 个话题，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 707 条还有一张能转的立体星图</div>
+      <div class="meta">数学按 23 个主题、语文按 16 条能力线、英语按 55 个话题，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 861 条还有一张能转的立体星图</div>
       <div class="nums">
         <span><b>391</b>条数学</span>
         <span><b>128</b>条语文</span>
         <span><b>81</b>个英语单元</span>
-        <span><b>707</b>条星图</span>
+        <span><b>861</b>条星图</span>
       </div>
       <div class="flag">看的是「什么先学、什么后学」——不是课程标准，也不是标准答案</div>
     </a>
@@ -1502,7 +1512,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
 </script>
 <script>
 (function () {
-  var BOOKS = {"chn": {"chn-g1a": "一年级上册", "chn-g1b": "一年级下册", "chn-g2a": "二年级上册", "chn-g2b": "二年级下册", "chn-g3a": "三年级上册", "chn-g3b": "三年级下册", "chn-g4a": "四年级上册", "chn-g4b": "四年级下册", "chn-g5a": "五年级上册", "chn-g5b": "五年级下册", "chn-g6a": "六年级上册", "chn-g6b": "六年级下册"}, "math": {"math-g1a": "一年级上册", "math-g1b": "一年级下册", "math-g2a": "二年级上册", "math-g2b": "二年级下册", "math-g3a": "三年级上册", "math-g3b": "三年级下册", "math-g4a": "四年级上册", "math-g4b": "四年级下册", "math-g5a": "五年级上册", "math-g5b": "五年级下册", "math-g6a": "六年级上册", "math-g6b": "六年级下册"}, "en": {"en-g3a": "三年级上册", "en-g3b": "三年级下册", "en-g4a": "四年级上册", "en-g4b": "四年级下册", "en-g5a": "五年级上册", "en-g5b": "五年级下册", "en-g6a": "六年级上册", "en-g6b": "六年级下册"}}, SUBJ = { chn: '语文', math: '数学', en: '英语' };
+  var BOOKS = {"chn": {"chn-g1a": "一年级上册", "chn-g1b": "一年级下册", "chn-g2a": "二年级上册", "chn-g2b": "二年级下册", "chn-g3a": "三年级上册", "chn-g3b": "三年级下册", "chn-g4a": "四年级上册", "chn-g4b": "四年级下册", "chn-g5a": "五年级上册", "chn-g5b": "五年级下册", "chn-g6a": "六年级上册", "chn-g6b": "六年级下册"}, "math": {"math-g1a": "一年级上册", "math-g1b": "一年级下册", "math-g2a": "二年级上册", "math-g2b": "二年级下册", "math-g3a": "三年级上册", "math-g3b": "三年级下册", "math-g4a": "四年级上册", "math-g4b": "四年级下册", "math-g5a": "五年级上册", "math-g5b": "五年级下册", "math-g6a": "六年级上册", "math-g6b": "六年级下册"}, "en": {"en-g3a": "三年级上册", "en-g3b": "三年级下册", "en-g4a": "四年级上册", "en-g4b": "四年级下册", "en-g5a": "五年级上册", "en-g5b": "五年级下册", "en-g6a": "六年级上册", "en-g6b": "六年级下册", "en-g7a": "七年级上册", "en-g7b": "七年级下册", "en-g8a": "八年级上册", "en-g8b": "八年级下册", "en-g9a": "九年级上册"}}, SUBJ = { chn: '语文', math: '数学', en: '英语' };
   function bookName(s, b) { return (SUBJ[s] || s) + ' · ' + ((BOOKS[s] || {})[b] || b); }
   function jumpHref(r) {
     if (r.subject === 'math')

@@ -50,6 +50,14 @@ EN_BOOK_NAME = {
     "en-g6a": ("六年级", "上册"), "en-g6b": ("六年级", "下册"),
 }
 
+# 初中英语五册（人教 2024 新版，**没有九年级下册**）：册页由 build_en_web.py 生成，
+# 和小学八册同一套版面（认词 / 填空 / 排序），多出的是扉页 BIG Question 和 Section A/B。
+EN_JUNIOR = {
+    "en-g7a": ("七年级", "上册"), "en-g7b": ("七年级", "下册"),
+    "en-g8a": ("八年级", "上册"), "en-g8b": ("八年级", "下册"),
+    "en-g9a": ("九年级", "上册"),
+}
+
 EXTRA_CSS = """
 /* 首页按学段分组：小学 / 初中 / 跨科目，各一段书架 */
 .section-title .stg-n { font: inherit; color: #c2410c; font-weight: 700; }
@@ -168,15 +176,17 @@ def math_stats(pattern: str = "math-g*") -> dict:
     return total
 
 
-def en_stats() -> dict:
-    """英语：做完的册才算数（现在只有三上），没做的册在英语书架上照实写着。"""
+def en_stats(junior: bool = False) -> dict:
+    """英语：做完的册才算数。小学 8 册、初中 5 册分开算，首页两张卡各写各的。"""
     total = {"books": 0, "units": 0, "sentences": 0, "words": 0}
     for p in sorted((ROOT / "data" / "derived" / "en").glob("*/meta.json")):
+        if (p.parent.name in EN_JUNIOR) != junior:
+            continue
         m = read_json(p)
+        st = m.get("stats") or m           # 初中五册的统计在 stats 里，小学八册在顶层
         total["books"] += 1
-        total["units"] += m.get("units", 0)
-        total["sentences"] += m.get("sentences", 0)
-        total["words"] += m.get("words", 0)
+        for k in ("units", "sentences", "words"):
+            total[k] += st.get(k, 0)
     return total
 
 
@@ -272,6 +282,7 @@ def main() -> None:
     ms = math_stats()                      # 18 册合计（顶上的知识点总数要用）
     msp = math_stats("math-g[1-6]*")        # 小学 12 册口径（小学数学那张卡）
     es = en_stats()
+    esj = en_stats(True)
     cc = chn_chars()
     tools = math_instruments()
     jhs = jhs_stats()
@@ -367,17 +378,17 @@ def main() -> None:
       <h1>课本 <span>学习工具</span></h1>
       <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
          按学段分开摆：小学 {len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME)} 册（语文 · 数学 · 英语）、
-         初中 {len(JHS_BOOKS) + 3 + 2 + len(CHN_J_BOOKS)} 册（数学 · 物理 · 化学 · 语文）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+         初中 {len(JHS_BOOKS) + 3 + 2 + len(CHN_J_BOOKS) + len(EN_JUNIOR)} 册（数学 · 物理 · 化学 · 语文 · 英语）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>6</b><span>科目</span></div>
-      <div class="stat"><b>{len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS) + 5 + len(CHN_J_BOOKS)}</b><span>册</span></div>
+      <div class="stat"><b>7</b><span>科目</span></div>
+      <div class="stat"><b>{len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS) + 5 + len(CHN_J_BOOKS) + len(EN_JUNIOR)}</b><span>册</span></div>
       <div class="stat"><b>{total_points + ms['points']}</b><span>知识点</span></div>
     </div>
     <div id="wb-slot" class="wb-slot"></div>
   </div>
   <div class="section-title">小学 · <b class="stg-n">32</b> 册
-    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 41 册</a></span>
+    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 46 册</a></span>
     <span class="wk" id="wk-flag"></span>
   </div>
   <div class="shelf">
@@ -416,8 +427,8 @@ def main() -> None:
     </a>
   </div>
 
-  <div class="section-title">初中 · <b class="stg-n">{len(JHS_BOOKS) + 3 + 2 + len(CHN_J_BOOKS)}</b> 册
-    <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 语文 6</span>
+  <div class="section-title">初中 · <b class="stg-n">{len(JHS_BOOKS) + 3 + 2 + len(CHN_J_BOOKS) + len(EN_JUNIOR)}</b> 册
+    <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 语文 6 · 英语 5</span>
   </div>
   <div class="shelf">
     <a class="book" href="chn/index.html#jhs">
@@ -430,6 +441,16 @@ def main() -> None:
         <span><b>{cj.get('items', 0)}</b>条目</span>
       </div>
       <div class="flag">初中语文没有统一生字表、没有拼音注音，颗粒就是「篇目 + 活动」，所以这六册只摆结构，不另写「这一单元要会」；「活动·探究」单元里课文排在任务一之下。九上第六单元源 PDF 串页成九下内容，先留空</div>
+    </a>
+    <a class="book" href="en/index.html#jhs">
+      <h2>初中英语 <em>5 册</em></h2>
+      <div class="meta">七上–九上（人教 2024 新版，这套没有九年级下册）：一单元一页，BIG Question · 单元目标 · Section A/B 课文 · 带音标的词表 · 练一练</div>
+      <div class="nums">
+        <span><b>{esj['units']}</b>单元</span>
+        <span><b>{esj['sentences']}</b>句话</span>
+        <span><b>{esj['words']}</b>个词</span>
+      </div>
+      <div class="flag">五册和小学八册同一套版面；八下、九上的书末词表是 A–Z 排序、没有单元小标题，词条靠每条结尾的页码归单元</div>
     </a>
     <a class="book" href="math/index.html?seg=jhs">
       <h2>初中数学 <em>6 册</em></h2>
@@ -527,7 +548,8 @@ def main() -> None:
     book_map = {
         "chn": {k: g + t for k, (g, t) in BOOK_NAME.items()},
         "math": {k: g + t for k, (g, t) in MATH_BOOK_NAME.items()},
-        "en": {k: g + t for k, (g, t) in EN_BOOK_NAME.items()},
+        "en": {**{k: g + t for k, (g, t) in EN_BOOK_NAME.items()},
+               **{k: g + t for k, (g, t) in EN_JUNIOR.items()}},
     }
     wb_init = """<script>
 (function () {

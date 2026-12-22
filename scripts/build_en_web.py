@@ -22,7 +22,15 @@ PREFIX = {
     "en-g4a": "四年级上册", "en-g4b": "四年级下册",
     "en-g5a": "五年级上册", "en-g5b": "五年级下册",
     "en-g6a": "六年级上册", "en-g6b": "六年级下册",
+    # 初中（人教 2024 新版，无九下）
+    "en-g7a": "七年级上册", "en-g7b": "七年级下册",
+    "en-g8a": "八年级上册", "en-g8b": "八年级下册",
+    "en-g9a": "九年级上册",
 }
+
+# 初中五册与小学同一套页面，差别只在：单元扉页有 BIG Question 和 Look and share、
+# 课文分 Section A/B、书末词表多音标词性（见 docs/english-junior-extract.md）。
+JUNIOR = ["en-g7a", "en-g7b", "en-g8a", "en-g8b", "en-g9a"]
 
 # 五下、六下没有单元目标页，书末 Word List 只有英文没有中文。
 # 认词和填空都以中文释义为锚，这两册出不了题；改给它们做「排序」——只要英文句子（见 D-054）。
@@ -33,6 +41,9 @@ ALL_BOOKS = [
     ("en-g4a", "四年级", "上册"), ("en-g4b", "四年级", "下册"),
     ("en-g5a", "五年级", "上册"), ("en-g5b", "五年级", "下册"),
     ("en-g6a", "六年级", "上册"), ("en-g6b", "六年级", "下册"),
+    ("en-g7a", "七年级", "上册"), ("en-g7b", "七年级", "下册"),
+    ("en-g8a", "八年级", "上册"), ("en-g8b", "八年级", "下册"),
+    ("en-g9a", "九年级", "上册"),
 ]
 
 
@@ -155,21 +166,34 @@ def build(book: str) -> None:
     src = DERIVED / book
     meta = read_json(src / "meta.json")
     units = read_json(src / "units.json")["units"]
+    st = meta.get("stats") or {}            # 初中五册的统计在 stats 里，小学八册在顶层
+    n_sent = st.get("sentences", meta.get("sentences", 0))
+    n_words = st.get("words", meta.get("words", 0))
 
     full = []
     n_cloze = n_order = 0
     data = [read_json(src / "units" / f"{u['unit_id']}.json") for u in units]
     pool: list[dict] = []
     for d in data:
+        # 小学词条写 zh，初中写 cn（另带音标和词性）；页面只认 zh，这里抹平
+        for w in d["words"]:
+            w["zh"] = w.get("zh") or w.get("cn") or ""
         pool += [w for w in d["words"] if w.get("zh")]
     for d in data:
+        # 句子归 Section A / B：section_pages 给的是 Section B 起始的印刷页
+        bp = (d.get("section_pages") or {}).get("b")
+        if bp:
+            for s in d["sentences"]:
+                s["s"] = "B" if s["p"] >= bp else "A"
         cz = make_cloze(d, pool)
         od = make_order(d)
         n_cloze += len(cz)
         n_order += len(od)
         full.append({
-            "unit_id": d["unit_id"], "no": d["no"], "name": d["name"], "theme": d.get("theme", ""),
-            "pages": d["pages"], "objectives": d["objectives"],
+            "unit_id": d["unit_id"], "no": d["no"], "name": d["name"],
+            "kind": d.get("kind", "unit"), "theme": d.get("theme", ""),
+            "pages": d["pages"], "objectives": d.get("objectives", []),
+            "big_question": d.get("big_question", ""), "look": d.get("look", []),
             "sentences": d["sentences"], "words": d["words"], "cloze": cz, "order": od,
         })
 
@@ -177,12 +201,21 @@ def build(book: str) -> None:
         "book_id": book,
         "title": meta["title"],
         "units": full,
-        "stats": {"sentences": meta["sentences"], "words": meta["words"]},
+        "stats": {"sentences": n_sent, "words": n_words},
     }
 
     stage = PREFIX.get(book, "")
-    has_words = bool(meta.get("words"))
-    if has_words:
+    has_words = bool(n_words)
+    junior = book in JUNIOR
+    if junior:
+        sub = ("按单元看课文句子和词表：单元扉页有 BIG Question 和本单元目标，课文分 Section A / B；"
+               "练一练分「认词」「填空」「排序」三种。")
+        footer = ("句子和词表都从教材 PDF 的文本层抽出来的（人教 2024 新版）：句子按书上顺序排、"
+                  "标印刷页码；词表取书末 Vocabulary，带音标和词性。八下、九上的词表是 A–Z 排序、"
+                  "没有单元小标题，词条靠每条结尾的页码归单元。"
+                  "句子是按页抽的，跨栏的地方可能夹进少量练习残句，认词和填空以中文释义为准，不受影响。"
+                  "错题本存在本机浏览器里，不上传；排序题不进错题本（它是拼的不是选的）。")
+    elif has_words:
         sub = ("按单元看课文句子和词表；练一练分「认词」「填空」「排序」三种——"
                "认词是看中文挑英文，填空是从课文句子里挖掉一个词，排序是把打乱的词块拼回原句。")
         footer = ("句子和词表都从教材 PDF 的文本层抽出来的（英语这套是矢量排的，不用识图）："
@@ -208,7 +241,7 @@ def build(book: str) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")
     size = (out / "index.html").stat().st_size / 1024
-    print(f"{book}: {len(full)} 单元 · {meta['sentences']} 句 · {meta['words']} 词 · "
+    print(f"{book}: {len(full)} 单元 · {n_sent} 句 · {n_words} 词 · "
           f"{n_cloze} 道填空 · {n_order} 句可排 → {size:.0f} KB")
 
 
@@ -227,38 +260,49 @@ def build_prep() -> None:
 
 
 def build_shelf() -> None:
-    """英语书架：做完的册能点进去，没做的册子照实写「素材已有，还没做」。"""
+    """英语书架：小学 8 册 + 初中 5 册两段。做完的册能点进去，没做的册子照实写「素材已有，还没做」。"""
     done = {}
     for bid, g, t in ALL_BOOKS:
         m = DERIVED / bid / "meta.json"
-        if m.exists():
-            d = read_json(m)
-            done[bid] = {"units": d["units"], "sentences": d["sentences"], "words": d["words"]}
-    cards = []
-    for bid, g, t in ALL_BOOKS:
-        name = f"{g}{t}"
-        if bid in done:
-            d = done[bid]
-            wordbit = (f'<span><b>{d["words"]}</b> 个词</span>' if d["words"]
-                       else '<span>书末无中文词表</span>')
-            tagline = ('课文 · 单词 · 认词 / 填空 / 排序' if d["words"]
-                       else '课文 · 排序')
-            cards.append(
-                f'<a class="bcard" href="{bid}/index.html"><h3>英语 {name}</h3>'
-                f'<div class="rows"><span><b>{d["units"]}</b> 单元</span>'
-                f'<span><b>{d["sentences"]}</b> 句话</span>{wordbit}</div>'
-                f'<div class="tag">{tagline}</div></a>')
-        elif bid in UNSUPPORTED:
-            cards.append(
-                f'<div class="bcard off"><h3>英语 {name}</h3>'
-                f'<div class="rows"><span>版式不同，暂未支持</span></div>'
-                f'<div class="tag">这册没有单元目标页，书末也只有字母序 Word List（没中文），'
-                f'抽不出可练的词</div></div>')
-        else:
-            cards.append(
-                f'<div class="bcard off"><h3>英语 {name}</h3>'
-                f'<div class="rows"><span>素材已有，还没做</span></div>'
-                f'<div class="tag">抽取脚本按 8 册写，一册能跑通就能批量</div></div>')
+        if not m.exists():
+            continue
+        d = read_json(m)
+        st = d.get("stats") or d
+        done[bid] = {"units": st.get("units", 0), "sentences": st.get("sentences", 0),
+                     "words": st.get("words", 0)}
+
+    def cards_for(books) -> str:
+        out = []
+        for bid, g, t in books:
+            name = f"{g}{t}"
+            if bid in done:
+                d = done[bid]
+                wordbit = (f'<span><b>{d["words"]}</b> 个词</span>' if d["words"]
+                           else '<span>书末无中文词表</span>')
+                tagline = ('课文 · 单词 · 认词 / 填空 / 排序' if d["words"]
+                           else '课文 · 排序')
+                if bid in JUNIOR:
+                    tagline = 'BIG Question · 单元目标 · Section A/B · ' + tagline
+                out.append(
+                    f'<a class="bcard" href="{bid}/index.html"><h3>英语 {name}</h3>'
+                    f'<div class="rows"><span><b>{d["units"]}</b> 单元</span>'
+                    f'<span><b>{d["sentences"]}</b> 句话</span>{wordbit}</div>'
+                    f'<div class="tag">{tagline}</div></a>')
+            elif bid in UNSUPPORTED:
+                out.append(
+                    f'<div class="bcard off"><h3>英语 {name}</h3>'
+                    f'<div class="rows"><span>版式不同，暂未支持</span></div>'
+                    f'<div class="tag">这册没有单元目标页，书末也只有字母序 Word List（没中文），'
+                    f'抽不出可练的词</div></div>')
+            else:
+                out.append(
+                    f'<div class="bcard off"><h3>英语 {name}</h3>'
+                    f'<div class="rows"><span>素材已有，还没做</span></div>'
+                    f'<div class="tag">抽取脚本按册参数化，一册能跑通就能批量</div></div>')
+        return chr(10).join(out)
+
+    pri = [b for b in ALL_BOOKS if b[0] not in JUNIOR]
+    jhs = [b for b in ALL_BOOKS if b[0] in JUNIOR]
     tokens = (TPL / "tokens.css").read_text(encoding="utf-8")
     html = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -274,6 +318,8 @@ def build_shelf() -> None:
   header h1 em{{font-style:normal;color:var(--brand)}}
   header p{{margin:0;color:var(--muted);font-size:14px;line-height:1.7}}
   main{{max-width:1000px;margin:22px auto 48px;padding:0 16px}}
+  .sec{{margin:26px 0 10px;font-size:15px;color:var(--muted);letter-spacing:2px}}
+  .sec b{{color:#c2410c;font-size:17px}}
   .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}}
   .bcard{{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
          padding:18px 20px;text-decoration:none;color:inherit;box-shadow:var(--shadow)}}
@@ -292,15 +338,26 @@ def build_shelf() -> None:
 </style></head>
 <body class="subj-en">
 <header><div class="wrap">
-  <h1>英语 <em>8 册</em></h1>
-  <p>8 册都能点开：教材的句子和词表都是抽出来的，双击就开，不联网。五下、六下书末词表没有中文，只做排序题。</p>
+  <h1>英语 <em>13 册</em></h1>
+  <p>小学 8 册 + 初中 5 册都能点开：教材的句子和词表都是抽出来的，双击就开，不联网。
+     五下、六下书末词表没有中文，只做排序题；初中这套是人教 2024 新版，<b>没有九年级下册</b>。</p>
   <a class="entry" href="prep.html">1–2 年级还没有课文：每天 20 分钟怎么起步 →</a>
 </div></header>
-<main><div class="grid">
-{chr(10).join(cards)}
-</div></main>
-<footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。8 册已全部做完。
-五下、六下没有单元目标页和带中文的词表，只有句子层做得干净，所以那两册只有认句子和排序。</footer>
+<main>
+  <div class="sec" id="pri">小学 · <b>{len(pri)}</b> 册 <span>· 三上–六下（湘少版）</span></div>
+  <div class="grid">
+{cards_for(pri)}
+  </div>
+
+  <div class="sec" id="jhs">初中 · <b>{len(jhs)}</b> 册 <span>· 七上–九上（人教 2024 新版）</span></div>
+  <div class="grid">
+{cards_for(jhs)}
+  </div>
+</main>
+<footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。
+小学 8 册已全部做完；五下、六下没有单元目标页和带中文的词表，只有句子层做得干净，所以那两册只有认句子和排序。
+初中 5 册另多出扉页的 BIG Question、单元目标（In this unit, you will）和 Look and share，课文分 Section A / B；
+八下、九上的书末词表是 A–Z 排序，没有单元小标题，词条靠每条结尾的页码归单元。</footer>
 </body></html>
 """
     out = OUT / "index.html"

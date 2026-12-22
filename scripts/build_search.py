@@ -31,7 +31,10 @@ BOOKS = ["g1a", "g1b", "g2a", "g2b", "g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "
          # 初中数学六册（人教七上–九下）：索引结构与小学一致（units_detail），直接进同一份索引
          "g7a", "g7b", "g8a", "g8b", "g9a", "g9b"]
 # 英语只收已打通版式的 6 册；五下、六下没有内容层（见 D-051）
-EN_BOOKS = ["g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b"]
+EN_BOOKS = ["en-g3a", "en-g3b", "en-g4a", "en-g4b", "en-g5a", "en-g5b",
+            "en-g6a", "en-g6b"]
+# 初中英语五册（人教 2024 新版，无九下）：同一份索引结构，多出 BIG Question 可搜
+EN_JUNIOR = ["en-g7a", "en-g7b", "en-g8a", "en-g8b", "en-g9a"]
 # 物理三册（人教八上 / 八下 / 九全）：行粒度是「章」，可搜内容是节名 + 节内小标题
 PHY_BOOKS = ["phy-g8a", "phy-g8b", "phy-g9c"]
 # 化学两册（九上 / 九下）：行粒度是「单元」，可搜内容是课题名 + 课题内小标题
@@ -114,20 +117,26 @@ def math_rows(book: str) -> list[dict]:
 
 
 def en_rows(book: str) -> list[dict]:
-    """英语：一行一个单元。句子和词表压进两个字段，搜「mooncake」和搜「How are you」都落在同一个单元上。"""
-    base = EN / f"en-{book}"
+    """英语：一行一个单元。句子和词表压进两个字段，搜「mooncake」和搜「How are you」都落在同一个单元上。
+
+    `book` 是完整册号（en-g3a / en-g7a）——小学初中同目录，册号本身带学段。
+    """
+    base = EN / book
     index = read_json(base / "units.json")
     rows = []
     for u in index["units"]:
         d = read_json(base / "units" / f"{u['unit_id']}.json")
-        words = " · ".join(f"{w['w']} {w['zh']}" for w in d["words"] if w.get("zh"))
+        words = " · ".join(f"{w['w']} {w.get('zh') or w.get('cn') or ''}".strip()
+                           for w in d["words"])
         sents = " ".join(s["t"] for s in d["sentences"])
+        label = "Starter" if d.get("kind") == "starter" else "Unit"
         rows.append({
-            "b": f"en-{book}",
-            "n": f"Unit {u['no']} {u['name']}",
+            "b": book,
+            "n": f"{label} {u['no']} {u['name']}",
             "u": u["unit_id"],
             "p": [u["pages"]["printed_start"], u["pages"]["printed_end"]],
-            "th": clip(d.get("theme") or "", 40),
+            # 初中没有「主题」这一层，退到单元扉页的 BIG Question —— 那是孩子真会搜的一句话
+            "th": clip(d.get("theme") or d.get("big_question") or "", 40),
             "w": clip(words, 300),
             "s": clip(sents, 640),
         })
@@ -219,8 +228,9 @@ def main() -> None:
         if (CHN / f"chn-{b}" / "knowledge_index.json").exists():
             chn += chn_rows(f"chn-{b}")
         math += math_rows(f"math-{b}")
-    for b in EN_BOOKS:
-        en += en_rows(b)
+    for b in EN_BOOKS + EN_JUNIOR:
+        if (EN / b / "units.json").exists():
+            en += en_rows(b)
     for b in PHY_BOOKS:
         if (PHY / b / "knowledge_index.json").exists():
             phy += phy_rows(b)
