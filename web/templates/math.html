@@ -86,6 +86,18 @@
   .chip.review{background:var(--brand-soft);color:var(--brand-deep);border-color:var(--brand-line)}
   .chip.try{background:#fef3c7;color:#92400e;border-color:#fde68a}
   .empty{color:var(--dim);font-size:14px;padding:8px 0}
+  /* 课时视图（D-312）：单元页只想一想，课时页只放这一课自己的东西 */
+  .sec-kicker{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--brand-deep);
+              margin:0 0 4px}
+  .lex-list{display:grid;gap:10px;margin:0 0 18px}
+  .lex{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fffdf7}
+  .lex-h{display:flex;gap:8px;align-items:baseline;font-weight:600;color:#b45309}
+  .lex-p{color:var(--dim);font-size:12px}
+  .lex-t{color:var(--ink);font-size:14px;margin-top:4px;line-height:1.85}
+  .no-sec{margin:16px 0 6px;padding:9px 13px;border-radius:11px;background:#fbf3e2;
+          color:#7a5c25;font-size:13.5px}
+  .drill-fold{margin:22px 0 6px}
+  .ins-bar + h3{margin-top:14px}
   /* 想一想：单元脑图 */
   .tabs{display:inline-flex;background:var(--line-soft);border-radius:999px;padding:3px;margin-bottom:14px}
   .tab{border:0;background:none;font:inherit;font-size:14px;color:var(--dim);padding:5px 16px;
@@ -402,37 +414,20 @@ function renderNav(){
   return def ? def.unit_id : null;
 }
 
-/* 左栏点一条：单元名（组头）→ 进整单元页，组头高亮；课时 → 进单元页并落在细目那一行 */
+/* 左栏点一条：单元名（组头）→ 整单元的想一想；课时 → 只这一课的内容（D-312） */
 function pickSide(id){
   var cut = String(id).split('#s');
   var uid = cut[0], si = cut[1];
   if(uid === 'addl-index'){ renderAddlIndex(); return; }
-  var u = DATA.units_detail.filter(function(x){ return x.unit_id === uid; })[0];
-  if(!u) return;
-  if(si == null){
-    /* D-306：左栏点课时时，sidenav 先把那一条设成当前；点组头进来没人设，这里补上，
-       不然高亮会停在上一次点的课时上 */
-    if(window.SideNav && SideNav.setCurrent) SideNav.setCurrent(uid);
-    /* D-310：点单元名就是「看这个单元的想一想」，必须把页签重置回 map。
-       不重置的话，上一次点课时把 VIEW 停在了 list，点单元名进来先看到细目，
-       还得自己再点一下「想一想」——入口明明写着「看整单元」，却落在半路上。 */
-    VIEW = 'map';
-    renderPanel(uid);
-    /* 换了单元但视口还停在上一单元的中段，人会以为没反应——把面板顶拉回视野 */
-    var pane = document.getElementById('panel');
-    if(pane){
-      var rr = pane.getBoundingClientRect();
-      if(rr.top < 0 || rr.top > innerHeight * 0.5) pane.scrollIntoView({ block:'start' });
-    }
-    return;
-  }
-  VIEW = 'list';             // 课时标题只印在细目视图里，点课时就该落在这里
-  renderPanel(uid);
-  var row = document.getElementById('sec-' + uid + '-' + si);
-  if(row){
-    row.scrollIntoView({ block:'center' });
-    row.classList.add('sec-focus');
-    setTimeout(function(){ row.classList.remove('sec-focus'); }, 1800);
+  if(!unitById(uid)) return;
+  /* 点组头进来没人设当前，这里补上；点课时时 sidenav 已经先设过了 */
+  if(window.SideNav && SideNav.setCurrent) SideNav.setCurrent(si == null ? uid : id);
+  renderPanel(uid, si);
+  /* 换了单元但视口还停在上一单元的中段，人会以为没反应——把面板顶拉回视野 */
+  var pane = document.getElementById('panel');
+  if(pane){
+    var rr = pane.getBoundingClientRect();
+    if(rr.top < 0 || rr.top > innerHeight * 0.5) pane.scrollIntoView({ block:'start' });
   }
 }
 
@@ -516,16 +511,48 @@ function renderChain(u){
   return box;
 }
 
-function renderPanel(uid){
+function unitById(uid){
+  return (DATA.units_detail || []).filter(function(x){ return x.unit_id === uid; })[0] || null;
+}
+
+/* 课时页码范围（D-312）：从这一课的起始页，到下一课起始页的前一页；最后一课到单元末页。
+   教材不会给每课都印结束页，所以上界只能由下一课推算。 */
+function secRanges(u){
+  var secs = u.points.filter(function(x){ return x.type === 'section'; });
+  return secs.map(function(s, i){
+    var next = secs[i + 1];
+    return { s:s, idx:i, from:s.page, to: next ? next.page - 1 : u.pages.printed_end };
+  });
+}
+
+/* 当前看的是哪个单元 / 哪一课：活动页要能原路返回，靠这两个记住 */
+var curUid = null, curSec = null;
+
+/* 两种视图，和语文一年级上册同一套分法（D-312）：
+     点单元名 → 整单元的「想一想」（脑图），单元里不再有页签；
+     点某一课时 → 只这一课的例题、练习和这一课的口算。 */
+function renderPanel(uid, si){
   if(uid === 'addl-index'){ renderAddlIndex(); return; }
-  var u = DATA.units_detail.filter(function(x){return x.unit_id === uid})[0];
+  var u = unitById(uid);
+  if(!u) return;
+  var ranges = secRanges(u);
+  var idx = (si === undefined || si === null || si === '') ? null : Number(si);
+  if(idx !== null && !ranges[idx]) idx = null;    // 序号越界就退回单元视图
+  curUid = uid; curSec = idx;
+
   var p = document.getElementById('panel');
   p.innerHTML = '';
+  if(idx === null) renderUnitView(u, ranges, p);
+  else renderLessonView(u, ranges[idx], p, idx === ranges.length - 1);
+}
+
+function renderUnitView(u, ranges, p){
   p.appendChild(el('h2', null, (u.no_cn ? u.no_cn + '、' : '') + u.name));
-  p.appendChild(el('div','sub',
-    '印刷页 ' + u.pages.printed_start + '–' + u.pages.printed_end +
-    ' · 课时 ' + (u.stats.section||0) + ' · 例题 ' + (u.stats.example||0) +
-    ' · 练习板块 ' + (u.stats.practice||0)));
+  var sub = '印刷页 ' + u.pages.printed_start + '–' + u.pages.printed_end +
+            ' · 课时 ' + (u.stats.section || 0) + ' · 例题 ' + (u.stats.example || 0) +
+            ' · 练习板块 ' + (u.stats.practice || 0) +
+            (ranges.length ? ' · 点左栏课时看每一课' : '');
+  p.appendChild(el('div','sub', sub));
 
   /* 本单元有内容拓展就出一行入口（不复制讲的内容，点过去落在册级页那一节）。
      没挂的单元不出现这一行，也不写「0 讲」——空着比写 0 干净。 */
@@ -546,64 +573,151 @@ function renderPanel(uid){
   var chainBox = renderChain(u);
   if(chainBox) p.appendChild(chainBox);
 
-  var tabs = el('div','tabs');
-  var tabList = [['map','想一想'], ['list','细目'], ['drill','算一算']];
-  /* 知识扩展（D-291）：这一单元有卡才出页签，和语文课时页的页签一个待遇 */
-  var nEx = (u.extras && u.extras.length) || 0;
-  if(nEx) tabList.push(['ex','知识扩展 ' + nEx]);
-  if(u.rot) tabList.push(['rot','旋转']);
-  if(u.spin) tabList.push(['spin','转一转']);
-  if(u.net) tabList.push(['net','摆一摆']);
-  if(u.circ) tabList.push(['circ','拼一拼']);
-  if(u.cyl) tabList.push(['cyl','卷一卷']);
-  if(u.cut) tabList.push(['cut','切拼']);
-  if(u.cone) tabList.push(['cone','倒三次']);
-  if(VIEW === 'net' && !u.net) VIEW = 'map';
-  if(VIEW === 'spin' && !u.spin) VIEW = 'map';
-  if(VIEW === 'rot' && !u.rot) VIEW = 'map';
-  if(VIEW === 'circ' && !u.circ) VIEW = 'map';
-  if(VIEW === 'cyl' && !u.cyl) VIEW = 'map';
-  if(VIEW === 'cut' && !u.cut) VIEW = 'map';
-  if(VIEW === 'cone' && !u.cone) VIEW = 'map';
-  if(VIEW === 'ex' && !nEx) VIEW = 'map';
-  tabList.forEach(function(t){
-    var b = el('button','tab' + (VIEW === t[0] ? ' on' : ''), t[1]);
-    b.onclick = function(){ VIEW = t[0]; renderPanel(uid); };
-    tabs.appendChild(b);
-  });
-  p.appendChild(tabs);
-
   var body = el('div');
   p.appendChild(body);
-  if(VIEW === 'map') renderMap(u, body);
-  else if(VIEW === 'drill') renderDrill(u, body);
-  else if(VIEW === 'net') renderNet(u, body);
-  else if(VIEW === 'spin') renderSpin(u, body);
-  else if(VIEW === 'rot') renderRot(u, body);
-  else if(VIEW === 'circ') renderCirc(u, body);
-  else if(VIEW === 'cyl') renderCyl(u, body);
-  else if(VIEW === 'cut') renderCut(u, body);
-  else if(VIEW === 'cone') renderCone(u, body);
-  else if(VIEW === 'ex') renderExtras(u, body);
-  else renderList(u, body);
+  renderMap(u, body);
 
-  // 每个视图底部都标一次教材页，方便家长翻书核对；知识扩展是选修、非课本内容，不标教材页
-  if(VIEW !== 'ex'){
-    p.appendChild(el('div','src-line',
-      '对应教材：第 ' + u.pages.printed_start + '–' + u.pages.printed_end +
-      ' 页（教材印刷页码，可翻书逐条核对）'));
+  /* 教材没印课时标题的单元（一年级「认识立体图形」、三年级「混合运算」这类）：
+     没有课时可点，就只剩「整单元」这一层——例题和练习上面那张图里已经有了，
+     这里只补图上没有的：能动手的器材、以及把这单元的算式拿来做口算。 */
+  if(!ranges.length){
+    p.appendChild(el('div','no-sec',
+      '本单元教材没印课时标题：整单元的例题和练习都在上面那张图里。'));
+    var insAll = instrOf(u);
+    if(insAll.length){
+      var bar = el('div','ins-bar');
+      bar.appendChild(el('div','ins-h','这个单元可以动手'));
+      insAll.forEach(function(it){
+        var row = el('div','ins-row');
+        row.appendChild(instrBtn(it, u.unit_id, 'ins-go', it.name + ' →'));
+        row.appendChild(el('span','ins-what', it.what + '（教材 p' + (it.page || '?') + '）'));
+        bar.appendChild(row);
+      });
+      p.appendChild(bar);
+    }
+    var pool0 = (DATA.drills || {})[u.unit_id];
+    var n0 = (pool0 && pool0.items ? pool0.items.length : 0);
+    if(n0){
+      var d0 = el('details','unit-ext drill-fold');
+      var s0 = el('summary');
+      s0.appendChild(el('b', null, '算一算'));
+      s0.appendChild(el('em', null, '整单元教材原题 ' + n0 + ' 道 · 点开做题'));
+      d0.appendChild(s0);
+      var b0 = el('div');
+      d0.appendChild(b0);
+      renderDrill(u, b0);
+      p.appendChild(d0);
+    }
   }
+
+  /* 知识扩展（选修 · 非课本内容）：单元级内容，收在底部可折叠的一块里，不占首屏 */
+  var nEx = (u.extras && u.extras.length) || 0;
+  if(nEx){
+    var d = el('details','unit-ext');
+    var s = el('summary');
+    s.appendChild(el('b', null, '知识扩展'));
+    s.appendChild(el('em', null, '选修 · 非课本内容　' + nEx + ' 张 · 不计课数 / 不进检索 / 不判分'));
+    d.appendChild(s);
+    var exBox = el('div');
+    d.appendChild(exBox);
+    renderExtras(u, exBox);
+    p.appendChild(d);
+  }
+
+  p.appendChild(el('div','src-line',
+    '对应教材：第 ' + u.pages.printed_start + '–' + u.pages.printed_end +
+    ' 页（教材印刷页码，可翻书逐条核对）'));
 }
 
-/* 知识扩展（D-291）：单元级微课卡，和语文课时页的「知识扩展」页签同一套写法。
-   数学没有课时页，所以挂在单元页签上，不按课时拆。 */
+/* 课时视图：这一课的例题、练习、口算都在这里，不再有页签 */
+function renderLessonView(u, sec, p, isLast){
+  p.appendChild(el('div','sec-kicker','第 ' + (sec.idx + 1) + ' 课时'));
+  p.appendChild(el('h2', null, sec.s.title));
+  p.appendChild(el('div','sub',
+    '教材 p' + sec.from + (sec.to > sec.from ? '–' + sec.to : '') +
+    ' · 属于「' + (u.no_cn ? u.no_cn + '、' : '') + u.name + '」'));
+  /* 最后一课之后教材往往不再印课时标题（练一练、整理和复习一路排到单元末），
+     页数会明显变多，说一句，免得家长以为这一课要教到那么远 */
+  if(isLast && sec.to - sec.from + 1 >= 6){
+    p.appendChild(el('div','no-sec',
+      '这一课之后教材没再印课时标题，本单元剩下的练习页（练一练、整理和复习）也并在这里。'));
+  }
+
+  /* 能动手的器材：挂在本课时的直接出按钮，挂在例题上的挂在例题卡里 */
+  var ins = instrOf(u);
+  var mineIns = ins.filter(function(it){ return it.on === 'sec' && it.target === sec.s; });
+  if(mineIns.length){
+    var bar = el('div','ins-bar');
+    bar.appendChild(el('div','ins-h','这一课可以动手'));
+    mineIns.forEach(function(it){
+      var row = el('div','ins-row');
+      row.appendChild(instrBtn(it, u.unit_id, 'ins-go', it.name + ' →'));
+      row.appendChild(el('span','ins-what', it.what + '（教材 p' + (it.page || '?') + '）'));
+      bar.appendChild(row);
+    });
+    p.appendChild(bar);
+  }
+
+  var exs = u.points.filter(function(x){
+    return x.type === 'example' && x.page >= sec.from && x.page <= sec.to; });
+  p.appendChild(el('h3', null, '例题'));
+  if(exs.length){
+    var box = el('div','lex-list');
+    exs.forEach(function(e){
+      var card = el('div','lex');
+      var hd = el('div','lex-h');
+      hd.appendChild(el('span', null, e.label));
+      hd.appendChild(el('span','lex-p','p' + e.page));
+      ins.filter(function(it){ return it.on === 'ex' && it.target === e; }).forEach(function(it){
+        hd.appendChild(instrBtn(it, u.unit_id, 'ex-go', '动手：' + it.name));
+      });
+      card.appendChild(hd);
+      if(e.text) card.appendChild(el('div','lex-t', e.text));
+      box.appendChild(card);
+    });
+    p.appendChild(box);
+  } else {
+    p.appendChild(el('div','empty','这一课教材没有编号例题。'));
+  }
+
+  var prs = u.points.filter(function(x){
+    return x.type === 'practice' && x.page >= sec.from && x.page <= sec.to; });
+  if(prs.length){
+    p.appendChild(el('h3', null, '练习板块'));
+    var chips = el('div','chips');
+    prs.forEach(function(x){
+      chips.appendChild(el('span','chip' + (x.block === 'review' ? ' review' : x.block === 'try' ? ' try' : ''),
+        x.label + '  p' + x.page));
+    });
+    p.appendChild(chips);
+  }
+
+  /* 算一算：只出这一课页范围内的教材原题，没有就不出这一块（不写 0 题） */
+  var pool = (DATA.drills || {})[u.unit_id];
+  var drillIn = (pool && pool.items ? pool.items : []).filter(function(it){
+    return it.page >= sec.from && it.page <= sec.to; });
+  if(drillIn.length){
+    var d = el('details','unit-ext drill-fold');
+    var s = el('summary');
+    s.appendChild(el('b', null, '算一算'));
+    s.appendChild(el('em', null, '本课时教材原题 ' + drillIn.length + ' 道 · 点开做题'));
+    d.appendChild(s);
+    var dbox = el('div');
+    d.appendChild(dbox);
+    renderDrill(u, dbox, drillIn);
+    p.appendChild(d);
+  }
+
+  p.appendChild(el('div','src-line',
+    '对应教材：第 ' + sec.from + (sec.to > sec.from ? '–' + sec.to : '') +
+    ' 页（教材印刷页码，可翻书逐条核对）'));
+}
+
+/* 知识扩展（D-291 / D-312）：单元级微课卡，收在单元页底部的折叠块里，不按课时拆。
+   折叠块的 summary 已经写了「知识扩展 · 选修 · N 张」，这里不再重复这两句。 */
 function renderExtras(u, box){
   var list = u.extras || [];
-  var note = el('div','ex-note');
-  note.appendChild(el('b', null, '知识扩展'));
-  note.appendChild(document.createTextNode('（选修 · 非课本内容）　' + list.length +
-    ' 张 · 不计课数 / 不进检索 / 不判分 · 与教材页码无关'));
-  box.appendChild(note);
+  box.appendChild(el('div','ex-note', '与教材页码无关：都是从课本外找来的一小段。'));
 
   var g = el('div','ex-grid');
   list.forEach(function(c){
@@ -623,7 +737,7 @@ function renderExtras(u, box){
   box.appendChild(g);
 
   box.appendChild(el('div','empty',
-    '这一节都是选修：不是教材原文，按小学生能懂的说法写，来路写在卡片正文里。' +
+    '这几张卡都是选修：不是教材原文，按小学生能懂的说法写，来路写在卡片正文里。' +
     '卡片右上角的星数是自评难度：1 星最好懂，5 星最难。'));
 }
 
@@ -700,21 +814,25 @@ function fracHTML(text){
     .replace(/(\d+)\/(\d+)/g, '<span class="fr"><i>$1</i><b>$2</b></span>');
 }
 
-function renderDrill(u, box){
+function renderDrill(u, box, only){
   var pool = (DATA.drills || {})[u.unit_id];
+  /* only：只练这一课时页范围内的教材原题（课时视图）；不传就是整单元题池 */
+  var mine = only || (pool && pool.items) || [];
   var wrap = el('div','quiz');
   box.appendChild(wrap);
 
   function start(){
     wrap.innerHTML = '';
-    if(!pool || !pool.items.length){
-      wrap.appendChild(el('div','empty','这一单元教材里没有印全的算式（图形、位置、统计这类单元本来就没有），口算游戏先不出题。'));
+    if(!mine.length){
+      wrap.appendChild(el('div','empty', only
+        ? '这一课教材里没有印全的算式，口算先不出题。'
+        : '这一单元教材里没有印全的算式（图形、位置、统计这类单元本来就没有），口算游戏先不出题。'));
       return;
     }
-    var items = shuffle(pool.items.slice()).slice(0, 8);
+    var items = shuffle(mine.slice()).slice(0, 8);
     var extraN = 0, tries = 0;
     while(items.length < 8 && tries++ < 200){          // 加练偶尔抽到不合法的组合，重抽
-      var g = makeExtra(pool.items[randInt(0, pool.items.length - 1)]);
+      var g = makeExtra(mine[randInt(0, mine.length - 1)]);
       if(g){ items.push(g); extraN++; }
     }
 
@@ -723,11 +841,13 @@ function renderDrill(u, box){
     var qEl = el('div','q');
     var opts = el('div','opts');
     var line = el('div','tagline');
-    var genN = pool.gen || 0, origN = pool.items.length - genN;
-    var head = genN
-      ? '教材原题 ' + origN + ' 道 · 按本单元题型生成 ' + genN + ' 道 · 本轮 ' + items.length + ' 题'
-      : '本单元教材原题 ' + origN + ' 道 · 本轮 ' + items.length + ' 题' +
-        (extraN ? '，其中 ' + extraN + ' 道是同类型加练' : '，全部来自教材');
+    var genN = only ? 0 : (pool.gen || 0), origN = mine.length - genN;
+    var tail = extraN ? '，其中 ' + extraN + ' 道是同类型加练' : '，全部来自教材';
+    var head = only
+      ? '本课时教材原题 ' + origN + ' 道 · 本轮 ' + items.length + ' 题' + tail
+      : genN
+        ? '教材原题 ' + origN + ' 道 · 按本单元题型生成 ' + genN + ' 道 · 本轮 ' + items.length + ' 题'
+        : '本单元教材原题 ' + origN + ' 道 · 本轮 ' + items.length + ' 题' + tail;
     wrap.appendChild(el('div','bar', head));
     wrap.appendChild(bar);
     wrap.appendChild(qEl);
@@ -902,8 +1022,35 @@ function instrAnchor(u, ins){
 
 function instrBtn(it, uid, cls, text){
   var b = el('button', cls, text);
-  b.onclick = function(){ VIEW = it.key; renderPanel(uid); };
+  b.onclick = function(){ openInstr(it.key); };
   return b;
+}
+
+var INSTR_NAME = {rot:'旋转', spin:'转一转', net:'摆一摆', circ:'拼一拼',
+                  cyl:'卷一卷', cut:'切拼', cone:'倒三次'};
+
+/* 动手的器材是整单元的一件活动，不属于某一课，所以单独开一页；底下给一条回原处的路 */
+function openInstr(key){
+  var u = unitById(curUid);
+  if(!u || !u[key]) return;
+  var p = document.getElementById('panel');
+  p.innerHTML = '';
+  var h = el('h2', null, (INSTR_NAME[key] || key) + ' · ' + u.name);
+  p.appendChild(h);
+  p.appendChild(el('div','sub',
+    '教材 p' + (u[key].page || '?') + ' · 这是整个单元的一件动手活动'));
+  var body = el('div');
+  p.appendChild(body);
+  if(key === 'rot') renderRot(u, body);
+  else if(key === 'spin') renderSpin(u, body);
+  else if(key === 'net') renderNet(u, body);
+  else if(key === 'circ') renderCirc(u, body);
+  else if(key === 'cyl') renderCyl(u, body);
+  else if(key === 'cut') renderCut(u, body);
+  else if(key === 'cone') renderCone(u, body);
+  var back = el('button','ins-go','← 回到' + (curSec === null ? '本单元' : '本课时'));
+  back.onclick = function(){ renderPanel(curUid, curSec); };
+  p.appendChild(back);
 }
 
 function renderList(u, p){
@@ -913,9 +1060,7 @@ function renderList(u, p){
     bar.appendChild(el('div','ins-h','这个单元可以动手'));
     ins.forEach(function(it){
       var row = el('div','ins-row');
-      var b = el('button','ins-go', it.name + ' →');
-      b.onclick = function(){ VIEW = it.key; renderPanel(u.unit_id); };
-      row.appendChild(b);
+      row.appendChild(instrBtn(it, u.unit_id, 'ins-go', it.name + ' →'));
       row.appendChild(el('span','ins-what', it.what + '（教材 p' + (it.page || '?') + '）'));
       bar.appendChild(row);
     });
@@ -1265,16 +1410,14 @@ function goAddl(id){
 
 renderStats();
 mountWrongBook();
-var want = new URLSearchParams(location.search);   // ?tab=drill&u=u3 可直接进某单元某页签
-if(want.get('tab')) VIEW = want.get('tab');
+var want = new URLSearchParams(location.search);   // ?u=u3 进单元、?u=u3&s=2 直达该单元第 2 课时
 var first = renderNav();
 var pick = want.get('u');
 var secPick = want.get('s');                     // ?u=u2&s=1 直达某单元某课时
 if(pick){
-  var target = (secPick != null && secPick !== '') ? (pick + '#s' + secPick) : pick;
   /* D-306：单元本身就是组头，没有「整单元」那一条可点了，所以按组头 id 设当前 */
-  if(secPick != null && secPick !== '' && document.querySelector('.lbtn[data-id="' + target + '"]')){
-    SideNav.setCurrent(target); first = pick;
+  if(secPick != null && secPick !== '' && document.querySelector('.lbtn[data-id="' + pick + '#s' + secPick + '"]')){
+    SideNav.setCurrent(pick + '#s' + secPick); first = pick;
   } else {
     SideNav.setCurrent(pick); first = pick; secPick = null;
   }
