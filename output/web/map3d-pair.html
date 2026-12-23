@@ -228,6 +228,7 @@ let dbgN = 0;              // ?dbg：帧计数（判断循环是不是真的在�
 function dbgEA(){ const g = G[focus]; if(focus<0 || focusCell<0 || !g) return 0;
   const c = g.cells[focusCell]; if(!c || !c.pts.length) return 0; const p = g.pts[c.pts[0]]; return p.ea == null ? -1 : p.ea; }
 let showArms = ARMS_MODE === "1" || ARMS_MODE === "spiral" || ARMS_MODE === "beads";
+let armPickMode = false;        // 按住 Alt 时，旋臂线段优先于密集星点/星团被拾取
 // D-204：旋臂层默认下线；?arms=1 仅作连续螺旋实验，?arms=beads 可回看旧珠链画法。
 let showGhost = true;      // 孤星（教材 × Marble 覆盖差）
 let filterSub = -1;        // -1 = 全部科目；否则 = 大星云（科目）序号
@@ -1005,7 +1006,7 @@ function enterCell(gi, ci, cam){
     cellDY = cy0 - pT.y + (W < 760 ? -46 : 8);   // 手机上把卡片的份量让出来
   }
   showCellCard(g, ci);
-  crumb(); hint();
+  crumb(); hint(); buildChips();
 }
 
 function exitCell(){
@@ -1014,7 +1015,7 @@ function exitCell(){
   focusCell = -1; pinned = -1; cellDX = cellDY = 0;
   cellZT = 1;
   if(focus >= 0) camZT = focusZoom;
-  closeCard(); crumb(); hint();
+  closeCard(); crumb(); hint(); buildChips();
 }
 
 /* 展开中的星团外面套一圈虚环：告诉眼睛"这一团现在被摊开了"，也让空团不至于无依无靠
@@ -1279,6 +1280,7 @@ cv.addEventListener("pointermove", e=>{
     else { yaw = drag.yaw + dx*0.006; pitch = Math.max(-1.35, Math.min(1.35, drag.pitch - dy*0.005)); }
     return;
   }
+  armPickMode = !!e.altKey;
   hover(e.clientX, e.clientY);
 });
 cv.addEventListener("pointerup", e=>{
@@ -1337,22 +1339,25 @@ function placed(x,y){ tip.style.left = Math.min(x+16, W-330)+"px"; tip.style.top
 function hover(x,y){
   hoverArm = -1; hoverCell = -1;
   const h = hit(x,y);
-  // 旋臂实验层是显式装饰层：星点/星团优先（h 已先算），其次旋臂线段，最后才是域缕雾。
-  if(!h && focus>=0 && showArms && focusCell<0 && armHits.length){
-    let b=null, bd=1e9;
-    for(const a of armHits){ const d = Math.hypot(a.x-x, a.y-y); if(d<bd){ bd=d; b=a; } }
-    if(b && bd < 9){
-      hoverArm = b.j;
-      hoverPt = null; hoverG = focus; hoverDm = "";
-      const bk = (G[focus].ruler && G[focus].ruler[b.li]) || "";
-      const armHint = ARMS_MODE === "beads"
-        ? "旧珠链实验：只在这条能力真的出现的环上落点"
-        : "连续螺旋实验：相邻册次的命中点连线，宽度随命中页数变化";
-      tip.innerHTML = `<div>旋臂 · ${esc(b.name)}</div><div class="t">${esc(bk)} 命中 ${b.cnt} 页 · ${armHint}</div>`;
-      tip.style.display = "block"; placed(x,y);
-      cv.style.cursor = "default"; cv.classList.remove("enter");
-      return;
-    }
+  // 旋臂实验层：先找最近采样点。Alt 拾取模式允许压过星点/星团；普通模式仍让课程实体优先。
+  let armBest = null, armDist = 1e9;
+  if(showArms && focus>=0 && focusCell<0 && armHits.length){
+    for(const a of armHits){ const d = Math.hypot(a.x-x, a.y-y); if(d<armDist){ armDist=d; armBest=a; } }
+  }
+  const armPick = !!armBest && ((armPickMode && armDist <= 14) || (!h && armDist < 9));
+  if(armPick){
+    hoverArm = armBest.j;
+    hoverPt = null; hoverG = focus; hoverDm = "";
+    const bk = (G[focus].ruler && G[focus].ruler[armBest.li]) || "";
+    const armHint = ARMS_MODE === "beads"
+      ? "旧珠链实验：只在这条能力真的出现的环上落点"
+      : "连续螺旋实验：相邻册次的命中点连线，宽度随命中页数变化";
+    const pickHint = armPickMode ? "Alt 优先拾取 · " : "";
+    tip.innerHTML = `<div>旋臂 · ${esc(armBest.name)}</div><div class="t">${esc(bk)} 命中 ${armBest.cnt} 页 · ${pickHint}${armHint}</div>`;
+    tip.style.display = "block"; placed(x,y);
+    cv.style.cursor = armPickMode ? "crosshair" : "pointer";
+    cv.classList.remove("enter");
+    return;
   }
   // 臂雾：飞进来以后，鼠标压到哪一缕的雾里，就把那缕点亮（顺带给域名提示）；
   // 概览状态（没飞进去）不参与，免得两盘的旋臂被雾搅浑
@@ -1449,7 +1454,21 @@ function buildChips(){
   sp.textContent = "自转";
   sp.onclick = ()=>{ spin = !spin; buildChips(); };
   chips.appendChild(sp);
-  // D-204：旋臂层默认下线，开关按钮一并撤掉；数据、drawArms、悬停提示保留，实验入口为 ?arms=1。
+  // D-204：旋臂层默认下线；人教盘飞进态提供显式实验 chip，?arms=1 可直接初始开启。
+  if(focus>=0 && G[focus].k==="cn" && focusCell<0){
+    const armChip = document.createElement("div");
+    armChip.className = "chip" + (showArms ? " on" : "");
+    armChip.textContent = "旋臂实验";
+    armChip.title = "开启人教数学过程能力旋臂；按住 Alt 移动鼠标可优先拾取旋臂线段。";
+    armChip.onclick = ()=>{
+      showArms = !showArms;
+      hoverArm = -1;
+      tip.style.display = "none";
+      buildChips();
+      hint();
+    };
+    chips.appendChild(armChip);
+  }
   if(focus>=0 && G[focus].k==="mb"){
     const gh = document.createElement("div");
     gh.className = "chip" + (showGhost?" on":"");
