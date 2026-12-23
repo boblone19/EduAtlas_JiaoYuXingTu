@@ -61,6 +61,16 @@ def unit_cn(unit) -> str:
     return NUM_CN[int(digits)] if 0 <= int(digits) < len(NUM_CN) else ""
 
 
+def anchor_note(t: dict) -> str:
+    """语文讲挂在哪一课：「《小青蛙》p6」。数学没有 anchor，返回空串。"""
+    for a in t.get("anchor") or []:
+        title = str(a.get("title") or "").strip()
+        if title:
+            page = a.get("page")
+            return f"《{title}》" + (f"p{page}" if page else "")
+    return ""
+
+
 def build(book: str) -> None:
     src = ROOT / "data" / "knowledge" / book / "addl_lessons.json"
     if not src.exists():
@@ -77,6 +87,7 @@ def build(book: str) -> None:
             "title": t["title"],
             "star": t.get("star", 3),
             "unit_cn": unit_cn(t.get("unit")),
+            "anchor_note": anchor_note(t),
             "points": [point_name(p) for p in t.get("points", []) if point_name(p)],
             "drills": [{"q": d["q"], "a": d["a"], "why": d.get("why", ""), "lines": d.get("lines", [])}
                        for d in t.get("drills", [])],

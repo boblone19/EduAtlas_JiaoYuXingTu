@@ -65,6 +65,9 @@
     var row = el('div');
     row.appendChild(el('div', 'n', '第' + CN[t.no] + '讲'));
     row.appendChild(el('div', null, esc(t.title)));
+    if (t.unit_cn) row.appendChild(el('div', 'u', '第' + t.unit_cn + '单元'));
+    else row.appendChild(el('div', 'u a', '教材无此单元'));
+    if (t.anchor_note) row.appendChild(el('div', 'u a', esc(t.anchor_note)));
     row.appendChild(el('div', 's', stars(t.star)));
     toc.appendChild(row);
   });
@@ -89,7 +92,8 @@
     lec.appendChild(head);
 
     var meta = [];
-    if (t.unit_cn) meta.push('对应教材：第' + t.unit_cn + '单元');
+    if (t.unit_cn) meta.push('对应教材：第' + t.unit_cn + '单元' + (t.anchor_note ? ' · ' + t.anchor_note : ''));
+    else meta.push('对应教材：—（教材没有对应单元）');
     meta.push('难度 ' + t.star + ' / 5');
     meta.push('题 ' + (t.drills.length + t.quiz.length) + ' 道');
     lec.appendChild(el('p', 'meta', esc(meta.join(' · '))));
