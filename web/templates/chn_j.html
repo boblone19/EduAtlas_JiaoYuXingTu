@@ -79,8 +79,8 @@
   var el = function(t, c, h){ var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
   var esc = function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
 
-  /* 数字在上、标签在下，跟其它科目同一套 */
-  [['units','单元'],['lessons','课文'],['self_read','篇自读'],['items','条目']].forEach(function(p){
+  /* 数字在上、标签在下，跟其它科目同一套。D-273：与小学语文统一叫「课时」 */
+  [['units','单元'],['lessons','课时'],['self_read','篇自读'],['items','条目']].forEach(function(p){
     var s = el('div','stat');
     s.appendChild(el('b', null, String(S[p[0]] || 0)));
     s.appendChild(el('i', null, p[1]));

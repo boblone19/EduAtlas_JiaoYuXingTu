@@ -135,8 +135,7 @@ def card(book: str) -> str:
         <h2>{grade}<em>{term}</em></h2>
         <div class="meta">{forms}</div>
         <div class="nums">
-          <span><b>{st['lessons']}</b>课目</span>
-          <span><b>{st['points']}</b>知识点</span>
+          <span><b>{st['lessons']}</b>课时</span>
           <span><b>{st['read_char_unique']}</b>会认字</span>
           <span><b>{st['write_char_unique']}</b>会写字</span>
         </div>{homo_line}{flag}
@@ -248,7 +247,7 @@ def chn_j_stats() -> dict:
 
 
 def card_j(book: str) -> str:
-    """初中语文的册卡：数字口径是「单元 / 篇课文 / 篇自读 / 条目」，没有生字表。"""
+    """初中语文的册卡：数字口径是「单元 / 课时 / 篇自读 / 条目」，没有生字表。"""
     st = read_json(DERIVED / book / "outline.json")["stats"]
     flag = '<div class="flag">第六单元源缺（PDF 串页成九下内容）</div>' if book == "chn-g9a" else ""
     return f"""      <a class="book" href="{book}/index.html">
@@ -256,7 +255,7 @@ def card_j(book: str) -> str:
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
           <span><b>{st['units']}</b>单元</span>
-          <span><b>{st['lessons']}</b>篇课文</span>
+          <span><b>{st['lessons']}</b>课时</span>
           <span><b>{st['self_read']}</b>篇自读</span>
           <span><b>{st['items']}</b>条目</span>
         </div>{flag}
@@ -365,17 +364,16 @@ def main() -> None:
   <div class="hero">
     <div>
       <h1>语文 <span>学习乐园</span></h1>
-      <p>一年级到六年级 12 册教材全部接上知识点；七到九年级 6 册只做<b>单元结构</b>（人教 2024 统编版）。<br>
-         小学每一课按「学一学」（教材要求与知识点）、「想一想」（课文知识树）、「玩一玩」（认字辨调）走，有词语表的册还多一个「辨一辨」；初中一单元一页：扉页引导语 + 课文 + 写作 / 整本书阅读。双击打开就能用，不用联网。</p>
+      <p>一年级到六年级 12 册教材全部按单元接到课时；七到九年级 6 册只做<b>单元结构</b>（人教 2024 统编版）。<br>
+         小学每一课按「学一学」（教材要求）、「想一想」（课文知识树）、「玩一玩」（认字辨调）走，有词语表的册还多一个「辨一辨」；初中一单元一页：扉页引导语 + 课文 + 写作 / 整本书阅读。双击打开就能用，不用联网。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>{len(BOOKS) + len(CHN_J_BOOKS)}</b><span>册</span></div>
       <div class="stat"><b>{chn_units + cj.get('units', 0)}</b><span>单元</span></div>
-      <div class="stat"><b>{total_lessons + cj.get('lessons', 0)}</b><span>课目</span></div>
-      <div class="stat"><b>{total_points}</b><span>知识点</span></div>
+      <div class="stat"><b>{total_lessons + cj.get('lessons', 0)}</b><span>课时</span></div>
     </div>
   </div>
-  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 语数英 38 册 + 物理 3 册</a></div>
+  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 全部 {REG.n_books()} 册</a></div>
   <div class="section-title" id="pri">小学 · 1–6 年级 · <b class="stg-n">{len(BOOKS)}</b> 册
     <span class="quick">· 学一学 / 想一想 / 玩一玩 · 每课都能点</span>
   </div>
@@ -390,7 +388,7 @@ def main() -> None:
   </div>
   <div class="note-box">
     初中六册没有统一生字表、没有拼音注音，颗粒是「篇目 + 活动」，所以只摆<b>结构</b>，
-    不另写「这一单元要会」；小学十二册仍是「课目 + 生字表 + 知识点」。同一科的两种颗粒，
+    不另写「这一单元要会」；小学十二册仍是「课时 + 生字表」。同一科的两种颗粒，
     但目录和地址是同一套：<code>chn/chn-g7a</code> 和 <code>chn/chn-g1a</code> 并排。
   </div>
 </div>
@@ -400,7 +398,7 @@ def main() -> None:
     CHN_OUT.mkdir(parents=True, exist_ok=True)
     (CHN_OUT / "index.html").write_text(html, encoding="utf-8")
     print(f"-> output/web/chn/index.html  {(CHN_OUT / 'index.html').stat().st_size / 1024:.0f} KB")
-    print(f"12 册：{total_lessons} 课目，{total_points} 知识点")
+    print(f"12 册：{total_lessons} 课时")
 
     portal = f"""<!doctype html>
 <html lang="zh-CN">
@@ -436,7 +434,6 @@ def main() -> None:
     <div class="stats">
       <div class="stat"><b>{n_subj}</b><span>科目</span></div>
       <div class="stat"><b>{n_books}</b><span>册</span></div>
-      <div class="stat"><b>{total_points + ms['points']}</b><span>知识点</span></div>
     </div>
     <div id="wb-slot" class="wb-slot"></div>
   </div>
@@ -450,10 +447,9 @@ def main() -> None:
       <div class="meta">一册一页：学一学 · 想一想 · 玩一玩</div>
       <div class="nums">
         <span><b>{chn_units}</b>单元</span>
-        <span><b>{total_lessons}</b>课目</span>
+        <span><b>{total_lessons}</b>课时</span>
         <span><b>{cc['read']}</b>会认字</span>
         <span><b>{cc['write']}</b>会写字</span>
-        <span><b>{total_points}</b>知识点</span>
       </div>
       <div class="flag">{ncard('chn-pri')} 册全部打通；三种形态逐课都能用，有词语表的册还多一个辨一辨</div>
     </a>
@@ -489,7 +485,7 @@ def main() -> None:
       <div class="meta">七上–九下（人教 2024 统编版）：一单元一页，单元引导语 · 课文（教读 / 自读）· 写作 · 整本书阅读 · 古诗词诵读</div>
       <div class="nums">
         <span><b>{cj.get('units', 0)}</b>单元</span>
-        <span><b>{cj.get('lessons', 0)}</b>篇课文</span>
+        <span><b>{cj.get('lessons', 0)}</b>课时</span>
         <span><b>{cj.get('self_read', 0)}</b>篇自读</span>
         <span><b>{cj.get('items', 0)}</b>条目</span>
       </div>
