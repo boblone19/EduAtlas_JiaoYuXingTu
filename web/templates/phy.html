@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{BOOK_TITLE}} · 章节导航</title>
+<title>{{BOOK_TITLE_TEXT}} · 章节导航</title>
 <style>
 {{TOKENS}}
+{{EXTRA_CSS}}
   :root{ --topic:#6d28d9; --section:#2563eb; --subhead:#0f766e; --practice:#10b981; --goal:#ef4444; }
   body{font-size:16px;line-height:1.75}
   /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留物理正文 */
@@ -65,6 +66,9 @@
 {{SIDENAV}}
 </script>
 <script>
+{{EXTRA_JS}}
+</script>
+<script>
 (function(){
   var D = JSON.parse(document.getElementById('data').textContent);
   var S = D.stats || {};
@@ -89,6 +93,8 @@
     items: units.map(function(u){
       return {t:'item', id:String(u.index), no:'第'+u.no+'章', label:u.name,
               meta:'p'+u.pages.printed_start+'–'+u.pages.printed_end,
+              /* 知识扩展（D-301）：这一章有手写卡才挂紫签 */
+              tag:(window.ExtraCards ? ExtraCards.navTag(u) : null),
               href:'#u'+u.index};
     }),
     onPick: function(id){ markAnchor(id); }
@@ -130,6 +136,8 @@
       if (bits.length) d.appendChild(el('div','tag',bits.join('')));
       art.appendChild(d);
     });
+    var exb = ExtraCards.block(u);
+    if (exb) art.appendChild(exb);
     body.appendChild(art);
   });
 

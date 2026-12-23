@@ -19,6 +19,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+# 知识扩展卡（D-301）：四科共用一份装载器，数据在 data/knowledge/<book>/extra_cards.json
+from extra_cards_loader import attach as attach_extra_cards
+
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived" / "bio"
 TPL = ROOT / "web" / "templates"
@@ -44,10 +47,13 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
         print(f"{book}: 跳过（还没有 data/derived/bio/{book}/knowledge_index.json）")
         return None
     index = read_json(idx_path)
+    index["stats"]["extras"] = attach_extra_cards(book, index["units"])
     tpl = (TPL / "bio.html").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
+            .replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
             .replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
+            .replace("{{EXTRA_JS}}", (TPL / "extra_cards.js").read_text(encoding="utf-8"))
             .replace("{{PAGE_TITLE}}", f"生物 {name}")
             .replace("{{BOOK_TITLE}}", f"生物 <em>{name}</em>")
             .replace("{{PAGE_SUB}}", esc(brief) + "　·　人教 2024 课标修订　·　<b>样例数据</b>（页码为占位）")

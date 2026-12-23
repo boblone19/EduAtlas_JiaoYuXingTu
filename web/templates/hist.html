@@ -6,6 +6,7 @@
 <title>{{BOOK_TITLE_TEXT}} · 单元导航</title>
 <style>
 {{TOKENS}}
+{{EXTRA_CSS}}
   :root{ --lesson:#1d4ed8; --act:#b45309; }
   body{font-size:16px;line-height:1.75}
   /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留历史正文 */
@@ -70,6 +71,9 @@
 {{SIDENAV}}
 </script>
 <script>
+{{EXTRA_JS}}
+</script>
+<script>
 (function(){
   var D = JSON.parse(document.getElementById('data').textContent);
   var S = D.stats || {};
@@ -100,7 +104,9 @@
   units.forEach(function(u, i){
     var lessons = u.lessons || [];
     items.push({ t:'head', label:(u.no_cn || ('第'+u.no+'单元')) + '·' + esc(u.name),
-                 count: lessons.length ? (lessons.length + ' 课') : 'p' + u.page });
+                 count: lessons.length ? (lessons.length + ' 课') : 'p' + u.page,
+                 /* 知识扩展（D-301）：单元级内容，签挂组头 */
+                 tag:(window.ExtraCards ? ExtraCards.navTag(u) : null) });
     lessons.forEach(function(x, j){
       var act = x.kind === 'activity';
       items.push({ t:'item', id:'u'+i+'l'+j,
@@ -153,6 +159,9 @@
       });
       art.appendChild(ol);
     }
+    /* 知识扩展（D-301）：这一单元有手写卡就加一个默认收起的块 */
+    var exb = ExtraCards.block(u);
+    if (exb) art.appendChild(exb);
     body.appendChild(art);
   });
 

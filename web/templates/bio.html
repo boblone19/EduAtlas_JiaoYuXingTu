@@ -6,6 +6,7 @@
 <title>{{PAGE_TITLE}} · 章节导航</title>
 <style>
 {{TOKENS}}
+{{EXTRA_CSS}}
   :root{ --chapter:#4c5c0f; --section:#6b7f19; --subhead:#0f766e; --practice:#10b981; }
   body{font-size:16px;line-height:1.75}
   /* 页头 / 统计条 / 左栏目录都来自 tokens.css，这里只留生物正文样式 */
@@ -65,6 +66,9 @@
 {{SIDENAV}}
 </script>
 <script>
+{{EXTRA_JS}}
+</script>
+<script>
 (function(){
   var D = JSON.parse(document.getElementById('data').textContent);
   var S = D.stats || {};
@@ -88,7 +92,9 @@
   units.forEach(function(u){
     var secCount = u.points.filter(function(p){ return p.type==='section'; }).length;
     items.push({t:'head', label:'第'+u.no+'单元　'+u.name,
-                count:(u.chapters||0)+' 章 · '+secCount+' 节'});
+                count:(u.chapters||0)+' 章 · '+secCount+' 节',
+                /* 知识扩展（D-301）：单元级内容，签挂组头；没卡的单元不挂 */
+                tag:(window.ExtraCards ? ExtraCards.navTag(u) : null)});
     u.points.filter(function(p){ return p.type==='section'; })
       .sort(function(a,b){ return a.chapter-b.chapter || a.sec-b.sec; })
       .forEach(function(s){
@@ -139,6 +145,9 @@
         });
       art.appendChild(cw);
     });
+    /* 知识扩展（D-301）：这一单元有手写卡就加一个默认收起的块，没卡什么都没有 */
+    var exb = ExtraCards.block(u);
+    if (exb) art.appendChild(exb);
     body.appendChild(art);
   });
 

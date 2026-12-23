@@ -51,6 +51,34 @@
 .lbtn .tag.tag-ext { background: #efe9fb; color: #6d55a8; }
 .lbtn.has-ext.on .tag.tag-ext { background: #ded2f7; color: #513a86; }
 
+/* 组头（单元名那一行）上的小签：物理、化学、历史、生物、初中语文这类单元锚点页用它。
+   组头本身是 flex，签要自己收一点，别把「N 课时」挤掉。 */
+.uhead .tag {
+  flex: 0 0 auto; margin-left: 6px; padding: 0 5px; border-radius: 6px;
+  background: #efe9fb; color: #6d55a8; font-size: 10.5px; line-height: 16px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* 单元锚点页里的知识扩展块（不是页签）：默认收起的一行，点开才铺卡。
+   为什么不做页签：这几科是「一册一页 + 单元锚点」，右栏没有可切换的面板。 */
+.unit-ext {
+  margin: 20px 0 4px; border: 1px dashed var(--brand-line); border-radius: 12px;
+  background: #fffdf7; padding: 10px 14px;
+}
+.unit-ext > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: baseline;
+  flex-wrap: wrap; gap: 4px 8px; font-size: 14px; font-weight: 600; color: var(--ink);
+}
+.unit-ext > summary::-webkit-details-marker { display: none; }
+.unit-ext > summary::before {
+  content: "▸"; color: var(--muted); font-size: 12px; margin-right: 2px;
+}
+.unit-ext[open] > summary::before { content: "▾"; }
+.unit-ext > summary em {
+  font-style: normal; font-weight: 400; color: var(--muted); font-size: 12px;
+}
+.unit-ext[open] > summary { margin-bottom: 12px; }
+
 /* 页签带上数字时的小圆点，三科一致 */
 .ex-count {
   display: inline-block; min-width: 17px; padding: 0 5px; margin-left: 5px;

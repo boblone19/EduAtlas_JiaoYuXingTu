@@ -23,6 +23,9 @@ import re
 import json
 from pathlib import Path
 
+# 知识扩展卡（D-301）：四科共用一份装载器，数据在 data/knowledge/<book>/extra_cards.json
+from extra_cards_loader import attach as attach_extra_cards
+
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived" / "hist"
 TPL = ROOT / "web" / "templates"
@@ -99,13 +102,21 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
         if not any(u.get("goals") for u in data["units"]):
             foot += FOOT_SCAN_NOGOAL
 
+    # 单元 id：outline 里没有 unit_id，按「册-单元号」补一个，让知识扩展卡能按同一个键挂
+    for u in us:
+        u.setdefault("unit_id", f"{book}-u{u.get('no')}")
+    extras_n = attach_extra_cards(book, us)
+    data.setdefault("stats", {})["extras"] = extras_n
+
     # 模板只认 outline 的字段；_src 只影响页面文案，不写回产物
     payload = dict(data, _src=meta.get("source_type", "text"))
 
     tpl = (TPL / "hist.html").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
+            .replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
             .replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
+            .replace("{{EXTRA_JS}}", (TPL / "extra_cards.js").read_text(encoding="utf-8"))
             .replace("{{BOOK_TITLE_TEXT}}", f"历史 {name}")
             .replace("{{BOOK_TITLE}}", f"历史 <em>{name}</em>")
             .replace("{{PAGE_SUB}}", esc(brief) + "　·　人教 2024 统编版")

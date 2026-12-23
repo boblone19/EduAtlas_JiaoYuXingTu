@@ -32,6 +32,22 @@ window.SideNav = (function () {
     return n;
   }
 
+  /* 小签（D-265 / D-285 / D-300）：课时行、单元行、组头都用这一处生成。
+     it.tag 可以是字符串，也可以是 {text, cls, title}，或它们的数组（「内容拓展 2」+「知识扩展 1」并排）。 */
+  function tagSpans(it) {
+    var out = [];
+    if (!it || !it.tag) return out;
+    var tags = Array.isArray(it.tag) ? it.tag : [it.tag];
+    tags.forEach(function (t) {
+      var one = (t && t.text != null) ? t : { text: t };
+      if (one.text == null || one.text === "") return;
+      var sp = el("span", "tag" + (one.cls ? " " + one.cls : ""), one.text);
+      if (one.title) sp.title = one.title;
+      out.push(sp);
+    });
+    return out;
+  }
+
   var state = { host: null, groups: [] };
 
   function openNode(g) {
@@ -79,6 +95,9 @@ window.SideNav = (function () {
         b.type = "button";
         b.appendChild(el("span", "utitle", g.head.label));
         if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
+        /* 组头也能挂小签（D-300）：物理、化学、历史、生物、初中语文这类「一册一页 + 单元锚点」的科目，
+           知识扩展是单元级的，签就挂在单元组头上。 */
+        tagSpans(g.head).forEach(function (sp) { b.appendChild(sp); });
         b.appendChild(el("i", "cv"));
         b.setAttribute("aria-expanded", "false");
         /* D-284：组头能带 id 时，整行分两个动作——点单元名进「整个单元」那一页，
@@ -119,15 +138,7 @@ window.SideNav = (function () {
         if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
         n.appendChild(document.createTextNode(it.label));
         /* 可选小签（语文：宿主课后面的「内容拓展 N」「知识扩展 N」，可并排两个） */
-        if (it.tag) {
-          var tags = Array.isArray(it.tag) ? it.tag : [it.tag];
-          tags.forEach(function (t) {
-            var one = (t && t.text != null) ? t : { text: t };
-            var sp = el("span", "tag" + (one.cls ? " " + one.cls : ""), one.text);
-            if (one.title) sp.title = one.title;
-            n.appendChild(sp);
-          });
-        }
+        tagSpans(it).forEach(function (sp) { n.appendChild(sp); });
         if (it.meta) n.appendChild(el("span", "meta", it.meta));
         if (spec.onPick) {
           n.addEventListener("click", function () {

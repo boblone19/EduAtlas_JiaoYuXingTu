@@ -20,6 +20,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+# 知识扩展卡（D-301）：四科共用一份装载器，数据在 data/knowledge/<book>/extra_cards.json
+from extra_cards_loader import attach as attach_extra_cards
+
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived" / "chem"
 TPL = ROOT / "web" / "templates"
@@ -48,11 +51,16 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
         print(f"{book}: 跳过（还没跑 build_chem_knowledge.py）")
         return None
     index = read_json(idx_path)
+    index["stats"]["extras"] = attach_extra_cards(book, index["units"])
     tpl = (TPL / "chem.html").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
+            .replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
             .replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
+            .replace("{{EXTRA_JS}}", (TPL / "extra_cards.js").read_text(encoding="utf-8"))
             .replace("{{BOOK_TITLE}}", f"化学 <em>{name}</em>")
+            # 标签栏只认纯文本，带 <em> 会把标签名露成一行源码
+            .replace("{{BOOK_TITLE_TEXT}}", f"化学 {name}")
             .replace("{{PAGE_SUB}}", esc(brief) + "　·　人教 2024 版")
             .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
     out = OUT / book
