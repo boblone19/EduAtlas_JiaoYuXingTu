@@ -14,7 +14,7 @@
     <div class="links"><a href="../index.html">← 语文 12 册</a> · <a href="../../index.html">全部科目</a></div>
     <h1>语文 <em>{{BOOK_SHORT}}</em></h1>
     <p>教材抽取出来的数据做的两件小工具：<b>学一学</b>（课文原文与练习 · 生字）、<b>玩一玩</b>（认字辨调）。<br>
-       左边挑一课，右边按「先看、后练」的顺序走；<b>想一想</b>按单元来——点左栏的单元名（比如「第一单元·识字」）看这个单元所有课时并起来的知识树。有同音字的那一课还多一个<b>辨一辨</b>，配了课外专项的那一课多一个<b>内容拓展</b>。不联网，也不用安装。</p>
+       左边挑一课，右边按「先看、后练」的顺序走；<b>想一想</b>按单元来——点左栏的单元名（比如「第一单元·识字」）看这个单元所有课时并起来的知识树。配了课外知识卡的课多一个<b>知识扩展</b>，有同音字的那一课多一个<b>辨一辨</b>，配了课外专项的那一课多一个<b>内容拓展</b>：左栏那一课的课名后面都挂着对应的小签。不联网，也不用安装。</p>
   </div>
   <div class="bh-side">
     <div class="stats" id="stats"></div>
@@ -34,6 +34,7 @@
         <button data-tab="map">想一想</button>
         <button data-tab="game">玩一玩</button>
         <button data-tab="homo" hidden>辨一辨</button>
+        <button data-tab="ex" hidden>知识扩展</button>
         <button data-tab="addl" hidden>内容拓展</button>
       </div>
     </div>
@@ -42,6 +43,7 @@
       <section class="panel" data-panel="map" id="panel-map"></section>
       <section class="panel" data-panel="game" id="panel-game"></section>
       <section class="panel" data-panel="homo" id="panel-homo"></section>
+      <section class="panel" data-panel="ex" id="panel-ex"></section>
       <section class="panel" data-panel="addl" id="panel-addl"></section>
     </div>
   </section>

@@ -900,6 +900,10 @@ body[data-page="book"] .hero {
 }
 .lbtn.has-addl .meta { color: #5d8f78; }
 .lbtn.has-addl.on .tag { background: #cfe8da; color: #2f6b50; }
+/* D-285：知识扩展独立成页签后也挂小签。用紫调，和绿调的「内容拓展」一眼分得开——
+   两个签是一类不同的东西：紫的是课本知识卡（选修），绿的是课外专项练习。 */
+.lbtn .tag.tag-ext { background: #efe9fb; color: #6d55a8; }
+.lbtn.has-ext.on .tag.tag-ext { background: #ded2f7; color: #513a86; }
 
 .addl-sec {
   border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 12px;

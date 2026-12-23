@@ -118,8 +118,16 @@ window.SideNav = (function () {
         if (it.cls) n.className += " " + it.cls;
         if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
         n.appendChild(document.createTextNode(it.label));
-        /* 可选小签（语文课外专项：宿主课后面挂一个绿色的「拓展 N」） */
-        if (it.tag) n.appendChild(el("span", "tag", it.tag));
+        /* 可选小签（语文：宿主课后面的「内容拓展 N」「知识扩展 N」，可并排两个） */
+        if (it.tag) {
+          var tags = Array.isArray(it.tag) ? it.tag : [it.tag];
+          tags.forEach(function (t) {
+            var one = (t && t.text != null) ? t : { text: t };
+            var sp = el("span", "tag" + (one.cls ? " " + one.cls : ""), one.text);
+            if (one.title) sp.title = one.title;
+            n.appendChild(sp);
+          });
+        }
         if (it.meta) n.appendChild(el("span", "meta", it.meta));
         if (spec.onPick) {
           n.addEventListener("click", function () {

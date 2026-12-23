@@ -206,13 +206,20 @@
       items.push({ t: "head", id: u.unit_id, label: (u.name || u.unit_id), count: lessons.length + " 课时" });
       lessons.forEach(function (l, i) {
         var s = D.index[l.lesson_id] || {};
+        /* D-265 / D-274：专项不占左栏一行，只在宿主课后面挂小签；
+           D-285：知识扩展也独立成页签了，同样挂一个小签（另一个色），
+           扫一遍目录就知道这册哪几课还配了卡。两个都有就并排两个签。 */
+        var tags = [];
+        /* 左栏的签数直接数页签那份数据（D.lessons[…].extras），不另取索引里的汇总数——
+           两处各算一次迟早会不一样，右栏写「知识扩展 9」、左栏写 8 的事故不要再犯 */
+        var nExt = ((D.lessons[l.lesson_id] || {}).extras || []).length;
+        if (s.addl) tags.push({ text: "内容拓展" + (s.addl > 1 ? " " + s.addl : ""), cls: "tag-addl" });
+        if (nExt) tags.push({ text: "知识扩展" + (nExt > 1 ? " " + nExt : ""), cls: "tag-ext" });
         items.push({
           t: "item", id: l.lesson_id, no: String(i + 1), label: l.title,
           meta: TYPE_LABEL[l.type] || l.type,
-          /* D-265：专项不再占左栏一行，只在它的宿主课后面挂一个小签，提示「这课还有内容拓展」
-             D-274：页签与小签统一叫「内容拓展」，与学一学里的「知识扩展」区分开 */
-          tag: s.addl ? "内容拓展" + (s.addl > 1 ? " " + s.addl : "") : "",
-          cls: s.addl ? "has-addl" : ""
+          tag: tags,
+          cls: (s.addl ? "has-addl " : "") + (nExt ? "has-ext" : "")
         });
       });
     });
@@ -441,7 +448,7 @@
   function currentTab() {
     var m = /[?&]tab=([^&]+)/.exec(location.search);
     var t = m ? m[1] : "explore";
-    return ["explore", "map", "game", "homo", "addl"].indexOf(t) >= 0 ? t : "explore";
+    return ["explore", "map", "game", "homo", "ex", "addl"].indexOf(t) >= 0 ? t : "explore";
   }
   /* D-284：「?u=单元」是单元页（整单元想一想），「?l=课时」是课时页 */
   function currentUnitId() {
@@ -503,17 +510,16 @@
     document.body.classList.remove("unit-mode");
     setTabs("book");
     var content = pack.content, knowledge = pack.knowledge;
-    var summary = D.index[id] || {};
 
     $("#l-title").textContent = content.title;
     var bits = [content.unit,
                 "印刷页 " + content.source_pages.printed_start + "–" + content.source_pages.printed_end];
-    /* 这里的「知识卡」是学一学里的扩展卡，跟「拓展」页签的课外专项不是一回事，别写成「扩展」 */
-    if (summary.extras) bits.push("知识卡 " + summary.extras);
+    /* D-285：这里原来还写「知识卡 N」。卡数已经写在「知识扩展 N」那个页签上，
+       同一个数不在课头再说一遍；「知识卡」这个叫法也一并撤掉，全站只叫「知识扩展」。 */
     $("#l-sub").textContent = bits.join(" · ");
     document.title = content.title + " · " + D.bookName;
 
-    ["game", "map", "explore", "homo", "addl"].forEach(function (t) {
+    ["game", "map", "explore", "homo", "addl", "ex"].forEach(function (t) {
       var p = $("#panel-" + t);
       if (p) p.innerHTML = "";
     });
@@ -524,7 +530,18 @@
 
     renderGame($("#panel-game"), content, knowledge);
     /* D-284：课时页不再放「想一想」——那棵树按单元来（点左栏单元名看整单元） */
-    renderExplore($("#panel-explore"), content, knowledge, goals, pack.extras || []);
+    renderExplore($("#panel-explore"), content, knowledge, goals);
+
+    /* D-285：知识扩展从学一学的末段独立成页签，和「内容拓展」一个待遇——
+       左栏那一课也挂小签，扫目录就知道哪几课还配了卡。 */
+    var extras = pack.extras || [];
+    var exTab = document.querySelector('#l-tabs button[data-tab="ex"]');
+    if (exTab) {
+      exTab.hidden = !extras.length;
+      exTab.textContent = extras.length > 1 ? "知识扩展 " + extras.length : "知识扩展";
+      if (!extras.length && curTab === "ex") curTab = "explore";
+    }
+    if (extras.length) renderExtras($("#panel-ex"), extras);
 
     // 「辨一辨」只有词语表里配得出同音字的课才有；没题的课直接把页签藏掉
     var homoTab = document.querySelector('#l-tabs button[data-tab="homo"]');
@@ -550,7 +567,7 @@
   }
 
   function showTab(tab) {
-    var tabs = ["explore", "map", "game", "homo", "addl"];
+    var tabs = ["explore", "map", "game", "homo", "ex", "addl"];
     if (tabs.indexOf(tab) < 0) tab = "explore";
     // 页签被藏起来时（这一课没同音字 / 没专项）不许停在那个态上
     var btn = document.querySelector('#l-tabs button[data-tab="' + tab + '"]');
@@ -921,7 +938,7 @@
     /* D-284：想一想按单元来，课时页没有这个页签（点左栏单元名看整单元） */
     if (map) map.hidden = true;
     if (isIndex) {
-      ["homo", "addl"].forEach(function (k) {
+      ["homo", "addl", "ex"].forEach(function (k) {
         var b = document.querySelector('#l-tabs button[data-tab="' + k + '"]');
         if (b) b.hidden = true;
       });
@@ -1427,7 +1444,7 @@
   }
 
   /* ---------------- 学一学 ---------------- */
-  function renderExplore(panel, content, knowledge, goals, extras) {
+  function renderExplore(panel, content, knowledge, goals) {
     var els = (goals || []).filter(function (g) { return g.type === "element"; });
 
     /* D-278：课文与练习是这一课的首屏内容，排在单元卡和生字表之前；
@@ -1557,34 +1574,38 @@
       }
     });
 
+    /* D-285：知识扩展原来是学一学的最后一段，现在拆成同级页签（和「内容拓展」一个待遇）。
+       学一学只管教材原文 + 生字；选修卡在页签里看，左栏那一课末尾也有小签指路。 */
+  }
+
+  /* 知识扩展页签：本课的选修卡（含自动生成的「同音字·本册」） */
+  function renderExtras(panel, extras) {
     /* 非课本内容的统一标注（D-271）：凡是教材以外的知识，一律写明「选修 · 非课本内容」，
-       并交代三条口径——不计课数、不进检索、不判分。页签「拓展」里的专项用的是同一个标签。 */
+       并交代三条口径——不计课数、不进检索、不判分。页签「内容拓展」里的专项用的是同一个标签。 */
     panel.appendChild(sectionTitle("知识扩展",
       extras.length ? extras.length + " 张 · 不计课数 / 不进检索 / 不判分" : "本课暂无",
       "（选修 · 非课本内容）"));
     if (!extras.length) {
-      panel.appendChild(el("div", "empty",
-        "这一课的扩展卡还没写。现在只有生字多、同音字扎堆的课配了「同音字·本册」卡，" +
-        "其余可以先用「玩一玩」，或点左栏这一课的单元名看整单元的知识树。"));
-    } else {
-      var grid = el("div", "ex-grid");
-      extras.forEach(function (c) {
-        var box = el("div", "ex");
-        box.appendChild(el("span", "tag", c.tag));
-        /* 星级＝这张卡的自评难度（1–5，1 星最好懂）。只有手写的选修卡带 star，
-           自动生成的「同音字·本册」卡是课本内容，不显示星标（D-273）。 */
-        if (c.star) box.appendChild(starChip(c.star, "ex-star"));
-        box.appendChild(el("h4", null, c.title));
-        box.appendChild(el("p", null, c.body));
-        box.appendChild(el("div", "ask", "问一问：" + c.ask));
-        grid.appendChild(box);
-      });
-      panel.appendChild(grid);
-      panel.appendChild(el("div", "empty",
-        "这一节都是选修：不是教材原文，按小学生能懂的说法写，来路写在卡片正文里；" +
-        "「同音字·本册」卡例外，那是从书末字表聚类出来的课本内容。" +
-        "卡片右上角的星数是自评难度：1 星最好懂，5 星最难。"));
+      panel.appendChild(el("div", "empty", "这一课没有扩展卡。"));
+      return;
     }
+    var grid = el("div", "ex-grid");
+    extras.forEach(function (c) {
+      var box = el("div", "ex");
+      box.appendChild(el("span", "tag", c.tag));
+      /* 星级＝这张卡的自评难度（1–5，1 星最好懂）。只有手写的选修卡带 star，
+         自动生成的「同音字·本册」卡是课本内容，不显示星标（D-273）。 */
+      if (c.star) box.appendChild(starChip(c.star, "ex-star"));
+      box.appendChild(el("h4", null, c.title));
+      box.appendChild(el("p", null, c.body));
+      box.appendChild(el("div", "ask", "问一问：" + c.ask));
+      grid.appendChild(box);
+    });
+    panel.appendChild(grid);
+    panel.appendChild(el("div", "empty",
+      "这一节都是选修：不是教材原文，按小学生能懂的说法写，来路写在卡片正文里；" +
+      "「同音字·本册」卡例外，那是从书末字表聚类出来的课本内容。" +
+      "卡片右上角的星数是自评难度：1 星最好懂，5 星最难。"));
   }
 
   function sectionTitle(text, sub, off) {
