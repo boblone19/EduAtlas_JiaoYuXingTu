@@ -52,6 +52,10 @@
                    background:var(--section)}
   .tree .t{font-weight:600;font-size:15px}
   .tree .p{color:var(--dim);font-size:12px;margin-left:6px}
+  /* 从左栏点课时跳过来：这一行闪一下，人知道落在了哪 */
+  .tree>li{scroll-margin-top:16px}
+  @keyframes secflash{0%{background:var(--brand-soft)}65%{background:var(--brand-soft)}100%{background:transparent}}
+  .tree>li.sec-focus{animation:secflash 1.8s ease-out;border-radius:0 8px 8px 0}
   .exs{display:grid;gap:10px}
   .ex{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fffdf7}
   .ex .h{display:flex;gap:8px;align-items:baseline;font-weight:600;color:#b45309}
@@ -282,27 +286,61 @@ function renderStats(){
     });
 }
 
-/* 左栏：这一册所有单元一行一个（切换模式，点一行换右栏）。
-   数学一册 6–9 个单元、没有课级展开，所以是一个「无组头」的平铺目录；
-   以后要挂「单元→课时」只是一层 items 的事，渲染器已经支持。 */
+/* 左栏两层：单元一组，组里第一条是「整单元」（原来点单元就是进这里），
+   后面是教材排的课时——点课时直接落到「细目」并高亮那一行。
+   一册 6–9 个单元、每单元 4–6 课时，全摊开要滑两屏；收起来一屏就看全这册讲哪几章。 */
+function sectionsOf(uid){
+  var u = DATA.units_detail.filter(function(x){ return x.unit_id === uid; })[0];
+  return u ? (u.points || []).filter(function(x){ return x.type === 'section'; }) : [];
+}
+
 function renderNav(){
   var box = document.getElementById('units');
   // 默认选中第一个有内容的单元：开篇的「数学游戏」是纯活动页，先看它没意义
   var def = DATA.units.filter(function(u){return u.stats.example || u.stats.section})[0] || DATA.units[0];
+  var items = [];
+  DATA.units.forEach(function(u){
+    var secs = sectionsOf(u.unit_id);
+    var head = (u.no_cn ? u.no_cn + '、' : (u.kind === 'practice' ? '实践 · ' : '')) + u.name;
+    var parts = [];
+    if(u.stats.section) parts.push('课时 ' + u.stats.section);
+    if(u.stats.example) parts.push('例题 ' + u.stats.example);
+    parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
+    items.push({ t:'head', label:head,
+                 count: secs.length ? (secs.length + ' 课时')
+                      : (u.stats.example ? (u.stats.example + ' 例题')
+                                         : ('p' + u.pages.printed_start + '–' + u.pages.printed_end)) });
+    items.push({ t:'item', id:u.unit_id, no:'整单元',
+                 label:'目标 · 脑图 · 细目 · 算一算', meta:parts.join(' · ') });
+    secs.forEach(function(s, i){
+      items.push({ t:'item', id:u.unit_id + '#s' + i, no:String(i + 1),
+                   label:s.title, meta:'p' + s.page });
+    });
+  });
   SideNav.render(box, {
     mode:'switch',
     current:def ? def.unit_id : null,
-    items:DATA.units.map(function(u){
-      var no = u.no_cn ? u.no_cn + ' · ' : (u.kind==='practice' ? '实践 · ' : '');
-      var parts = [];
-      if(u.stats.section) parts.push('课时 ' + u.stats.section);
-      if(u.stats.example) parts.push('例题 ' + u.stats.example);
-      parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
-      return {t:'item', id:u.unit_id, no:no, label:u.name, meta:parts.join(' · ')};
-    }),
-    onPick:function(id){ renderPanel(id); }
+    items:items,
+    onPick:function(id){ pickSide(id); }
   });
   return def ? def.unit_id : null;
+}
+
+/* 左栏点一条：整单元 → 原样进单元页；课时 → 进单元页并落在细目那一行 */
+function pickSide(id){
+  var cut = String(id).split('#s');
+  var uid = cut[0], si = cut[1];
+  var u = DATA.units_detail.filter(function(x){ return x.unit_id === uid; })[0];
+  if(!u) return;
+  if(si == null){ renderPanel(uid); return; }
+  VIEW = 'list';             // 课时标题只印在细目视图里，点课时就该落在这里
+  renderPanel(uid);
+  var row = document.getElementById('sec-' + uid + '-' + si);
+  if(row){
+    row.scrollIntoView({ block:'center' });
+    row.classList.add('sec-focus');
+    setTimeout(function(){ row.classList.remove('sec-focus'); }, 1800);
+  }
 }
 
 var VIEW = 'map';   // map = 想一想（脑图）, list = 细目, drill = 算一算（口算）
@@ -748,8 +786,9 @@ function renderList(u, p){
   p.appendChild(el('h3', null, '教材把它排成几个课时'));
   if(secs.length){
     var ol = el('ol','tree');
-    secs.forEach(function(s){
+    secs.forEach(function(s, si){
       var li = el('li');
+      li.id = 'sec-' + u.unit_id + '-' + si;   // 左栏点课时跳到这里
       li.appendChild(el('span','t', s.title));
       li.appendChild(el('span','p','p' + s.page));
       ins.filter(function(it){ return it.on === 'sec' && it.target === s; }).forEach(function(it){
@@ -810,11 +849,16 @@ var want = new URLSearchParams(location.search);   // ?tab=drill&u=u3 可直接�
 if(want.get('tab')) VIEW = want.get('tab');
 var first = renderNav();
 var pick = want.get('u');
+var secPick = want.get('s');                     // ?u=u2&s=1 直达某单元某课时
 if(pick){
-  /* 直接进某单元：高亮交给左栏渲染器，右栏另开 */
-  if(document.querySelector('.lbtn[data-id="' + pick + '"]')){ SideNav.setCurrent(pick); first = pick; }
+  var target = (secPick != null && secPick !== '') ? (pick + '#s' + secPick) : pick;
+  if(document.querySelector('.lbtn[data-id="' + target + '"]')){ SideNav.setCurrent(target); first = pick; }
+  else if(document.querySelector('.lbtn[data-id="' + pick + '"]')){ SideNav.setCurrent(pick); first = pick; secPick = null; }
 }
-if(first) renderPanel(first);
+if(first){
+  if(pick && secPick != null && secPick !== '') pickSide(pick + '#s' + secPick);
+  else renderPanel(first);
+}
 </script>
 </body>
 </html>
