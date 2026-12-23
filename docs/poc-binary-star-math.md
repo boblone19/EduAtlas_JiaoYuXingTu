@@ -1,9 +1,9 @@
 # 数学科双星 / 多归属归并 PoC
 
-> 状态：PoC 与 P6a 复核种子已建立；仍未接入 `build_pair.py`，未修改 `output/web/map3d-pair.html`。
+> 状态：P6a 种子与 P6b 构建期加载器已落地；当前无 `approved` 分组，因此静态 payload 与默认视觉不变，双星 UI 未接入。
 > 复跑：`python scripts/poc_binary_star_math.py`
 > 候选输出：`data/derived/poc_binary_star_math.json`
-> 复核种子：`data/derived/math_multi_attribution.json`（`candidate` / `rejected`，构建期暂不消费）
+> 复核种子：`data/derived/math_multi_attribution.json`（P6b 只消费 `approved`；`candidate` / `rejected` 仅计数留档）
 
 ## 1. 结论
 
@@ -116,14 +116,19 @@ P6a 已建立种子文件 `data/derived/math_multi_attribution.json`，当前包
 - 种子中的 `assistant_pre_review` 是助手初筛，不是人工最终批准；`candidate` 必须经人工确认后才能改为 `approved`。
 - 禁止把 `unlock_edges.json` 的先修边直接写进 `bids[]`。
 
+P6b 已在 `scripts/build_pair.py` 实现 `load_approved_multi_attribution()` 与 `apply_approved_bids()`：
+
+- 只读取 `status=approved`；`candidate` / `rejected` 计数并跳过。
+- approved 成员必须包含 `manual_review`，且 `point_id`、`book_id`、`unit_id` 必须与 `build_galaxy.build_payload()` 一致。
+- 同一星点不得属于多个 approved 分组；每组必须恰好一个 primary。
+- approved 分组的全部成员 `book_id` / `unit_id` 会去重合并进每个成员星点的 `bids[]`。
+- 当前种子没有 approved 分组，因此 `build_cn()` 输出的 `bids[]` 与 P6b 前一致。
+
 ### 6.2 与现有 `pts[].bids[]` 的关系
 
-P4 已在最终 pair payload 中预留 `pts[].bids[]`，但当前只是从源单元 `bid` 派生的单元素册 ID。正式接入时建议统一 ID 约定：
+P4 已在最终 pair payload 中预留 `pts[].bids[]`。P6b 保持字符串数组契约：基础值来自 `reserve_bids()` 派生的主归属册 ID，approved 分组的成员册/单元 ID 再合并进去。
 
-- 册 ID：`book:math-g3a`
-- 单元 ID：`unit:math-g3a-u8`
-
-或者把 `bids[]` 升级为对象数组：
+暂不把 `bids[]` 升级为对象数组，因为当前模板仍无运行时消费者，且首个 approved 人工映射尚未出现。P6c 星卡需要展示册/单元标签时，再统一升级为：
 
 ```json
 "bids": [
@@ -132,7 +137,7 @@ P4 已在最终 pair payload 中预留 `pts[].bids[]`，但当前只是从源单
 ]
 ```
 
-由于当前没有运行时消费 `bids`，现在统一 schema 的成本最低；一旦星卡 UI 接入，再改结构会影响模板和验证脚本。
+升级时必须同步模板星卡、构建校验和 CDP 验证；在那之前，字符串 ID 只承担构建期数据出口，不参与默认渲染。
 
 ### 6.3 渲染边界
 
@@ -145,7 +150,7 @@ P4 已在最终 pair payload 中预留 `pts[].bids[]`，但当前只是从源单
 ## 7. 实施路线
 
 1. **P6a 人工复核种子（初版已完成）**：已把 4 对候选写入 `math_multi_attribution.json`：1 个 `candidate`、3 个 `rejected`；仍需人工最终确认 candidate，且本阶段不接构建。
-2. **P6b 构建期接入**：`build_pair.py` 只读取 approved 分组，校验 point id、主归属和去重，写入最终 `pts[].bids[]`；不改变几何与默认视觉。
+2. **P6b 构建期接入（初版已完成）**：`build_pair.py` 已实现 approved 加载、校验、去重与 `bids[]` 合并；当前无 approved 分组，构建日志会报告 approved / candidate / rejected 计数，几何与默认视觉不变。
 3. **P6c 星卡展示**：星卡列出全部归属；`bids.length > 1` 时显示小双星标记，CDP 验证普通点无变化。
 4. **P6d 扩展科目**：数学口径稳定后，再复制到语文 / 英语 / 物理 / 化学；每个科目必须有自己的人工映射或可靠稳定 ID，不能直接套用名称相似度。
 

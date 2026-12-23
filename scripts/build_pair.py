@@ -73,6 +73,120 @@ def reserve_bids(src, unit=None):
     return []
 
 
+MATH_MULTI_ATTR = os.path.join(ROOT, "data", "derived", "math_multi_attribution.json")
+
+
+def load_approved_multi_attribution(path, known_meta=None, subject=None):
+    """读取人工 approved 多归属分组；candidate/rejected 只计数，不进入静态 payload。
+
+    known_meta: {point_id: {"subject": ..., "book_id": ..., "unit_id": ...}}。
+    返回 attributions: {point_id: [book_id/unit_id, ...]}，由 apply_approved_bids 合并。
+    """
+    stats = {
+        "path": path,
+        "approved_groups": 0,
+        "approved_members": 0,
+        "affected_points": 0,
+        "candidate_groups": 0,
+        "rejected_groups": 0,
+        "attributions": {},
+    }
+    if not os.path.exists(path):
+        return stats
+
+    with io.open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, dict) or not isinstance(data.get("groups"), list):
+        raise ValueError("多归属映射文件格式错误：%s" % path)
+    if subject and data.get("subject") not in (None, subject):
+        raise ValueError("多归属映射科目不匹配：%s != %s" % (data.get("subject"), subject))
+
+    known_meta = known_meta or {}
+    seen_points = set()
+    for group in data["groups"]:
+        if not isinstance(group, dict):
+            raise ValueError("多归属分组必须是对象：%r" % (group,))
+        status = str(group.get("status", "")).strip()
+        if status == "candidate":
+            stats["candidate_groups"] += 1
+            continue
+        if status == "rejected":
+            stats["rejected_groups"] += 1
+            continue
+        if status != "approved":
+            raise ValueError("多归属分组状态非法：%r" % status)
+
+        gid = str(group.get("group_id") or "<missing-group-id>")
+        members = group.get("members")
+        if not isinstance(members, list) or not members:
+            raise ValueError("%s: approved 分组缺少 members" % gid)
+
+        primary_ids = []
+        member_ids = []
+        refs = []
+        for member in members:
+            if not isinstance(member, dict):
+                raise ValueError("%s: member 必须是对象" % gid)
+            pid = str(member.get("point_id") or "").strip()
+            if not pid:
+                raise ValueError("%s: member 缺少 point_id" % gid)
+            if pid in member_ids:
+                raise ValueError("%s: member point_id 重复：%s" % (gid, pid))
+            member_ids.append(pid)
+
+            if member.get("role") == "primary":
+                primary_ids.append(pid)
+            if "manual_review" not in (member.get("evidence") or []):
+                raise ValueError("%s: %s 缺少 manual_review 证据" % (gid, pid))
+
+            meta = known_meta.get(pid)
+            if known_meta and not meta:
+                raise ValueError("%s: 未知星点 %s" % (gid, pid))
+            if meta:
+                if subject and meta.get("subject") != subject:
+                    raise ValueError("%s: %s 科目不是 %s" % (gid, pid, subject))
+                if member.get("book_id") != meta.get("book_id"):
+                    raise ValueError("%s: %s book_id 不一致：%s != %s" %
+                                     (gid, pid, member.get("book_id"), meta.get("book_id")))
+                if member.get("unit_id") != meta.get("unit_id"):
+                    raise ValueError("%s: %s unit_id 不一致：%s != %s" %
+                                     (gid, pid, member.get("unit_id"), meta.get("unit_id")))
+
+            for key in ("book_id", "unit_id"):
+                value = str(member.get(key) or "").strip()
+                if value and value not in refs:
+                    refs.append(value)
+
+        if len(primary_ids) != 1:
+            raise ValueError("%s: 必须恰好一个 primary，当前 %d" % (gid, len(primary_ids)))
+        primary_id = str(group.get("primary_point_id") or "").strip()
+        if primary_id not in member_ids or primary_id != primary_ids[0]:
+            raise ValueError("%s: primary_point_id 与 member.role=primary 不一致" % gid)
+
+        for pid in member_ids:
+            if pid in seen_points:
+                raise ValueError("%s: 星点 %s 已属于另一个 approved 分组" % (gid, pid))
+            seen_points.add(pid)
+            stats["attributions"][pid] = list(refs)
+
+        stats["approved_groups"] += 1
+        stats["approved_members"] += len(members)
+
+    stats["affected_points"] = len(stats["attributions"])
+    return stats
+
+
+def apply_approved_bids(attributions, point_id, base_bids):
+    """把 approved 分组的册/单元引用合并进构建期主归属；保持字符串 ID 契约。"""
+    extra = attributions.get(point_id) or []
+    out = []
+    for value in list(base_bids or []) + list(extra):
+        s = str(value).strip()
+        if s and s not in out:
+            out.append(s)
+    return out
+
+
 # ============ 人教版侧：星云扇区 → 册次半径 → 单元 ============
 # D-190：初中数学曾在这一盘里另立一条大星云（"就好比一个新的学科"）。数据层的 subject 一直是 math，
 # 图上的扇区是靠 build_galaxy 派生的 nb（学科+学段）切的。
@@ -380,6 +494,17 @@ def build_cn():
     d["stats"]["units"] = len(_U)
 
     U, P = d["units"], d["pts"]
+    # P6b：approved 多归属映射只在构建期读取；candidate/rejected 不进入 payload。
+    known_meta = {}
+    for p in P:
+        if p.get("i"):
+            _u = U[p["u"]]
+            known_meta[p["i"]] = {
+                "subject": p.get("s"),
+                "book_id": _u.get("bid"),
+                "unit_id": _u.get("uid", ""),
+            }
+    multi_stats = load_approved_multi_attribution(MATH_MULTI_ATTR, known_meta, "math")
     NB = NEB_ORDER
     nbook = len(d["books"])                       # 18 册 + 学前 3 环 = 21
     dr = (OUTER - R0) / (nbook - 1)               # 环距随册数自适应，与模板 g.dr 同一公式
@@ -517,13 +642,15 @@ def build_cn():
                 rr = R * (0.34 + 0.66 * math.sqrt((j + 0.6) / len(a2))) * (0.72 + 0.42 * h(pi * 2.9))
                 _u = P[pi].get("u")
                 _unit = U[_u] if isinstance(_u, int) and 0 <= _u < len(U) else None
+                _bids = reserve_bids(P[pi], _unit)
+                _bids = apply_approved_bids(multi_stats["attributions"], P[pi].get("i"), _bids)
                 pts.append({"c": ci, "ox": math.cos(ang) * rr, "oz": math.sin(ang) * rr,
                     "oy": (h(pi * 5.1) - 0.5) * 4, "n": P[pi]["n"],
                     "zh": P[pi].get("zh", ""),
                     "k": P[pi]["k"], "w": NB.index(P[pi]["nb"]), "br": P[pi].get("br", 0),
                     "f": 0, "cov": 0, "id": P[pi].get("i"), "s": P[pi]["s"],
                     "p": P[pi].get("p"), "u": c["nm"], "bk": c["bk"],
-                    "bids": reserve_bids(P[pi], _unit)})
+                    "bids": _bids})
     # 学前概念各落一颗恒星（k=0 概念）：团里只有它一颗，飞进去看到的就是"这一条概念"
     _cbase = len(cells) - len(pre_cells)
     for j, (c0, c) in enumerate(pre_cells):
@@ -583,7 +710,7 @@ def build_cn():
     secs = [{"w": k, "a0": round(sec[s][0], 4), "a1": round(sec[s][0] + sec[s][1], 4)}
             for k, s in enumerate(NB) if cnt[s]]
 
-    return d, cells, pts, edges, miss, arms, helix, secs, bands
+    return d, cells, pts, edges, miss, arms, helix, secs, bands, multi_stats
 
 
 # ============ Marble 侧：科目扇区 → 归并的旋臂 → 域×年龄星团 ============
@@ -701,7 +828,7 @@ def build_mb():
 
 
 def main():
-    dcn, ccn, pcn, ecn, miss_cn, arms, helix, secs_cn, bands_cn = build_cn()
+    dcn, ccn, pcn, ecn, miss_cn, arms, helix, secs_cn, bands_cn, multi_cn = build_cn()
     dmb, cmb, pmb, emb, xmb, secs_mb, bands_mb = build_mb()
 
     # ---- 孤星判定 ----
@@ -892,6 +1019,10 @@ def main():
     print("人教版 %d 点 / %d 单元（小学数学 %d · 初中数学 %d · 借湘教 %d：共同 %d · 独有 %d）"
           % (m["cn"]["pts"], m["cn"]["cells"], m["cn"]["mathPri"], m["cn"]["mathJhs"],
              m["cn"]["borrowed"], m["cn"]["common"], m["cn"]["ownOnly"]))
+    print("  多归属 approved %d 组 / %d 成员 / %d 星点；跳过 candidate %d、rejected %d"
+          % (multi_cn["approved_groups"], multi_cn["approved_members"],
+             multi_cn["affected_points"], multi_cn["candidate_groups"],
+             multi_cn["rejected_groups"]))
     print("  引力 %d 条（落空 %d，其中跨星云 %d 条）| 旋臂 %d · 递进星桥 %d"
           % (len(ecn), miss_cn, m["cn"]["cross"], len(arms), len(helix)))
     print("Marble %d 点 / %d 星团（数学 514：共同 %d 条 has · 独有 %d · 学前有 %d）| 引力 %d 条 · 跨科索 %d 条"
