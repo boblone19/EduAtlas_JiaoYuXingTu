@@ -1403,8 +1403,21 @@
     });
     if (prompts.length || words.length) {
       panel.appendChild(sectionTitle("课文练习", "教材原文"));
+      /* D-276：教材里「猜一猜，连一连」这类练习，指令和它要连的字被抽成两块
+         （prompt + 紧随其后的 body）。之前只印指令，页面就只剩一句空话。
+         只在三种指令上把紧随的短字表接回同一行（连一连 / 猜一猜 / 比一比，句末收尾），
+         且要求 body 是 2–12 个纯汉字、与指令同页——这样「读一读。小白兔①」
+         （课文标题）、「提问。我爱阅读」（栏目标题）这类不会被带进来。 */
+      var DRILL_TAIL = /(连一连|猜一猜|比一比)[。.！!？?]?$/;
+      var charTable = function (t) { return /^[\u4e00-\u9fa5]{2,12}$/.test(t || ""); };
       prompts.forEach(function (b) {
-        panel.appendChild(el("div", "ask-line", "· " + b.text));
+        var i = content.blocks.indexOf(b), nx = i >= 0 ? content.blocks[i + 1] : null;
+        var line = "· " + b.text;
+        if (nx && nx.kind === "body" && nx.page === b.page &&
+            DRILL_TAIL.test((b.text || "").trim()) && charTable((nx.text || "").trim())) {
+          line += "　" + (nx.text || "").trim().split("").join("　");
+        }
+        panel.appendChild(el("div", "ask-line", line));
       });
       words.forEach(function (b) {
         panel.appendChild(el("div", "ask-line",
