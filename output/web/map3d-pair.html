@@ -316,6 +316,7 @@ function afterFilter(){
   else if(inspectRing>=0 && G[focus] && card.style.display==="block"){ showRingCard(G[focus], inspectRing); }
   else if(focusCell<0 && inspectRing<0 && card.style.display==="block"){ closeCard(); }
   pinned = -1;
+  resetPinCamera();
   hoverLab = -1; hoverPt = null; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
   tip.style.display = "none";
   growT0 = performance.now(); crumb(); buildChips(); hint();
@@ -337,6 +338,7 @@ let focus = -1;            // -1 = 星系群（两朵并排）；0/1 = 已飞进
 let focusCell = -1;        // 展开中的星团（-1 = 还在星系全景）
 let pinned = -1;           // 选中的星点（只有它才画引力）
 let cellDX = 0, cellDY = 0, cellZT = 1;   // 把星团拉到屏幕中心的那段补偿
+let pinZT = 1, pinDX = 0, pinDY = 0;     // 选中星点后的轻推近与画面偏移补偿
 let hoverPt = null, hoverG = -1, hoverCell = -1;
 let camZ = 1, camZT = 1, panXT = 0, panYT = 0, panUX = 0, panUY = 0;
 const FOCUS_Z = 1.45;      // 飞进去的落点：盘约占屏高七成，另一朵留一条暗弧在边上
@@ -373,7 +375,17 @@ function resize(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   cx0 = W/2; cy0 = H*(W<760? 0.5 : 0.475) + (W<760? 10 : 16);
   fit();
-  if(focus>=0) camZT = focusZoom;             // 转屏后重新贴合
+  if(focus>=0){
+    if(focusCell>=0){
+      const cell = G[focus].cells[focusCell];
+      const pT = projAt(cell.x, cell.y, cell.z, 0, 0, cellZT);
+      cellDX = cx0 - pT.x;
+      cellDY = cy0 - pT.y + (W < 760 ? -46 : 8);
+      if(pinned>=0) updatePinCamera(); else camZT = cellZT;
+    } else {
+      camZT = focusZoom;
+    }
+  }
 }
 function fit(){
   // 单盘的包围盒（含透视），投影是手写的，必须逐点带 dep
@@ -1081,7 +1093,7 @@ function drawRuler(g){
 function setFocus(i){
   focus = i;
   growT0 = performance.now();                // D-213：进盘就从头长一遍环
-  focusCell = -1; pinned = -1; cellDX = cellDY = 0; cellZT = 1;
+  focusCell = -1; pinned = -1; cellDX = cellDY = 0; cellZT = 1; pinZT = 1; pinDX = 0; pinDY = 0;
   resetFilters();                             // 两盘的 w（科目序号）含义不同，换盘必须清掉
   panUX = panUY = 0;
   if(i < 0){ camZT = 1; panXT = 0; panYT = 0; }
@@ -1097,7 +1109,24 @@ function setFocus(i){
 }
 /* ============ 星团展开 / 星卡（就地看，不跳页） ============ */
 const card = document.getElementById("card");
-function closeCard(){ card.style.display = "none"; pinned = -1; }
+function resetPinCamera(){
+  pinZT = cellZT; pinDX = 0; pinDY = 0;
+  camZT = focusCell < 0 ? (focus >= 0 ? focusZoom : 1) : cellZT;
+}
+function updatePinCamera(){
+  if(pinned < 0 || focus < 0 || focusCell < 0){ resetPinCamera(); return; }
+  const g = G[focus];
+  pinZT = g_stack ? cellZT*1.06 : Math.min(cellZT*1.16, cellZT*1.35);
+  const [x,y,z] = ptPos(g, pinned);
+  const kc = cellZT > 1 ? Math.min(pinZT/cellZT, 1.35) : 1;
+  const pQ = projAt(x, y, z, g.px, g.py, pinZT);
+  const tx = W < 760 ? W/2 : Math.max(W*0.36, W/2 - 120);
+  const ty = W < 760 ? H*0.27 : cy0;
+  pinDX = tx - (pQ.x - g.px*pinZT + cellDX*kc);
+  pinDY = ty - (pQ.y - g.py*pinZT + cellDY*kc);
+  camZT = pinZT;
+}
+function closeCard(){ card.style.display = "none"; pinned = -1; resetPinCamera(); }
 
 // 展开环：按星型分圈，半径跟星团自身的雾半径走（团大圈大），和人教版/ Marble 单页同一套观感
 // 另外再按"屏幕上要占多大"兜一个下限：小星团展开后也能看清，而不是缩成一小撮
@@ -1148,6 +1177,7 @@ function enterCell(gi, ci, cam){
     cellDX = cx0 - pT.x;
     cellDY = cy0 - pT.y + (W < 760 ? -46 : 8);   // 手机上把卡片的份量让出来
   }
+  pinZT = cellZT; pinDX = 0; pinDY = 0;
   showCellCard(g, ci);
   crumb(); hint(); buildChips();
 }
@@ -1156,7 +1186,7 @@ function exitCell(){
   const g = G[focus];
   if(g){ g.cells.forEach(c=>c.pts.forEach(pi=>{ g.pts[pi].ex = g.pts[pi].ox; g.pts[pi].ez = g.pts[pi].oz; })); }
   focusCell = -1; pinned = -1; cellDX = cellDY = 0;
-  cellZT = 1;
+  cellZT = 1; pinZT = 1; pinDX = 0; pinDY = 0;
   if(focus >= 0) camZT = focusZoom;
   closeCard(); crumb(); hint(); buildChips();
 }
@@ -1407,8 +1437,9 @@ function frame(t){
   if(focus>=0){
     const g=G[focus];
     const k = cellZT>1 ? Math.min(camZ/cellZT, 1.35) : 1;
-    tX = -g.px*camZ + panUX + cellDX*k;
-    tY = -g.py*camZ + panUY + cellDY*k;
+    const kp = pinZT>1 ? Math.min(camZ/pinZT, 1.35) : 1;
+    tX = -g.px*camZ + panUX + cellDX*k + pinDX*kp;
+    tY = -g.py*camZ + panUY + cellDY*k + pinDY*kp;
   }
   panX += (tX-panX)*0.12*dt; panY += (tY-panY)*0.12*dt;
   G.forEach(g=>{ g.a += (g.aT-g.a)*0.14*dt; });
@@ -1641,6 +1672,7 @@ function click(x,y){
     if(focusCell !== p.c) enterCell(focus, p.c, true);   // 顺手把这个团展开并居中
     pinned = p.i;
     showStarCard(g, p);
+    updatePinCamera();
     return;
   }
   if(h.cell){ enterCell(focus, h.cell.idx, true); return; }   // 点星团：就地散开
