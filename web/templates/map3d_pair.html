@@ -29,6 +29,10 @@
     color:#94a8c4;backdrop-filter:blur(8px);transition:.18s;user-select:none;white-space:nowrap}
   .chip:hover{border-color:rgba(160,200,255,.5);color:#dfe9ff}
   .chip.on{background:rgba(28,50,92,.9);border-color:rgba(120,180,255,.55);color:#dcebff}
+  .chip.off{opacity:.42;text-decoration:line-through}
+  #empty{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:8;display:none;
+    padding:9px 14px;border-radius:12px;background:rgba(9,15,26,.86);border:1px solid rgba(120,160,220,.24);
+    color:#b9cbe2;font-size:12.5px;pointer-events:none}
   #hint{left:50%;bottom:14px;transform:translateX(-50%);font-size:11.5px;color:#42546e;
     letter-spacing:.05em;text-align:center;line-height:1.7}
   #legend{position:fixed;left:50%;bottom:46px;transform:translateX(-50%);z-index:6;
@@ -118,6 +122,7 @@
 <div class="hud" id="chips"></div>
 <div id="legend"></div>
 <div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（一缕一个域，与 Marble 的 domain 同义）：数学 12（同一条缕从一年级上长到九年级下）· 语文 8 · 英语 7 · 物理 4 · 化学 3</div>
+<div id="empty"></div>
 <div id="tip"></div>
 <div id="card"></div>
 <div id="zoomctl"><button id="zin">＋</button><button id="zout">－</button><button id="zrst">⌂</button></div>
@@ -284,11 +289,34 @@ let showArms = ARMS_MODE === "1" || ARMS_MODE === "spiral" || ARMS_MODE === "bea
 let armPickMode = false;        // 按住 Alt 时，旋臂线段优先于密集星点/星团被拾取
 // D-204：旋臂层默认下线；?arms=1 仅作连续螺旋实验，?arms=beads 可回看旧珠链画法。
 let showGhost = true;      // 孤星（教材 × Marble 覆盖差）
-let filterSub = -1;        // -1 = 全部科目；否则 = 大星云（科目）序号
+// P7a：盘内多选排除筛选。空 Set = 该维度全部选中；被熄灭的科目/环只压暗并禁用拾取，不改变主盘几何。
+let offSubs = new Set();   // 被熄灭的大星云（科目）序号
+let offRings = new Set();  // 被熄灭的星环 li（册 / 年龄圈）
+let inspectRing = -1;       // 双击标尺后查看清单的星环，不参与筛选
+let hoverLab = -1;
+function subActive(w){ return !offSubs.has(w); }
+function ringActive(li){ return !offRings.has(li); }
+function cellActive(g,c){ return c && subActive(c.w) && ringActive(c.li); }
+function pointActive(g,p){ const c = g.cells[p.c]; return c && subActive(p.w) && ringActive(c.li); }
+function resetFilters(){ offSubs.clear(); offRings.clear(); inspectRing = -1; }
+function filterCount(){ return offSubs.size + offRings.size; }
+function afterFilter(){
+  if(focusCell>=0 && G[focus] && !cellActive(G[focus], G[focus].cells[focusCell])){ exitCell(); closeCard(); }
+  pinned = -1; growT0 = performance.now(); crumb(); buildChips(); hint();
+}
+function toggleSub(w){ offSubs.has(w) ? offSubs.delete(w) : offSubs.add(w); afterFilter(); }
+function toggleRing(li){ offRings.has(li) ? offRings.delete(li) : offRings.add(li); afterFilter(); }
+const emptyEl = document.getElementById("empty");
+function updateEmpty(){
+  if(focus<0 || !G[focus]){ emptyEl.style.display = "none"; return; }
+  const g = G[focus];
+  const anyVisible = g.pts.some(p=>pointActive(g,p));
+  emptyEl.style.display = anyVisible ? "none" : "block";
+  if(!anyVisible) emptyEl.textContent = "当前筛选没有可见星点，请恢复部分科目或标尺标签";
+}
 // D-213：环生长。进盘 / 切科目时把时刻记下来，drawRings 按"li×80ms 依次点亮"往外铺，
 // 一根尺从里往外长出来 = "越外面越大/越晚读"，这层意思用动画讲比用文字讲省
 let growT0 = -1;
-let focusRing = -1;        // 选中的星环（册 / 年龄圈），-1 = 没选；点标尺刻度就是选它
 let focus = -1;            // -1 = 星系群（两朵并排）；0/1 = 已飞进某一朵
 let focusCell = -1;        // 展开中的星团（-1 = 还在星系全景）
 let pinned = -1;           // 选中的星点（只有它才画引力）
@@ -376,8 +404,8 @@ addEventListener("resize", resize);
 /* ============ 绘制 ============ */
 function drawRings(g){
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = g.a;
-  const picking = focusRing>=0 && g.i===focus;
-  const rgb = g.palette[(filterSub>=0 && g.i===focus) ? filterSub : 0].rgb.join(",");
+  const picking = inspectRing>=0 && g.i===focus;
+  const rgb = g.palette[0].rgb.join(",");
   // D-200：环线按盘抽稀。人教版现在是 21 环（学前 3 + 18 册），逐环画出来是一张比 Marble
   // （11 环）密一倍的网格，盘面被"格子"压住；默认 `ringStep: 3` 画 7 条参照环，
   // 但刻度、点击、卡片仍按 21 环走 —— 抽的是线，不是数据。
@@ -387,7 +415,8 @@ function drawRings(g){
   const growing = growT0 >= 0 && focus >= 0 && g.i === focus;
   for(let li=0; li<g.n; li++){
     const gh = li >= gFrom;                       // 上界环：没有起点，只标刻度
-    const sel = !gh && picking && focusRing===li;
+    const sel = !gh && picking && inspectRing===li;
+    const off = !ringActive(li);
     if(step > 1 && li % step && !sel && !gh) continue;
     // 生长进度：每格晚 80ms 起步，单格 360ms 长完（smoothstep）。没起来的环整根不画
     let gk = 1, gs = 1;
@@ -409,7 +438,7 @@ function drawRings(g){
       i? c.lineTo(p.x,p.y) : c.moveTo(p.x,p.y);
     }
     // 外圈衰减：0.52 → 0.86，边上的环几乎只剩一丝，视线才往盘心的星上落
-    const base = 0.085*(1 - li/(g.n-1)*0.86);
+    const base = off ? 0.032 : 0.085*(1 - li/(g.n-1)*0.86);
     // D-205：上界环用虚线、比实环更淡（0.055 上下）—— 0.10 试过，比旁边衰减到 0.01 的实环还亮，
     // 反而成了盘上最扎眼的一圈，读者会以为那才是"真正的边界"
     // D-213：环线本身只有 0.085 的 alpha，光"长"是看不见的——所以新生的那一圈先亮 3.4 倍，
@@ -436,7 +465,7 @@ function drawArms(g){
   if(focus < 0) return;                          // 星系群全景一条线都不画
   if(g.i !== focus) return;
   if(focusCell>=0) return;                       // 进了子星云就让位给星团
-  if(filterSub>=0 && filterSub!==0) return;      // 旋臂是数学侧的过程能力，筛别的科就不画
+  if(!subActive(0)) return;                      // 旋臂是数学侧的过程能力，数学被熄灭就不画
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round"; c.lineJoin = "round";
   const rgb = g.palette[0].rgb.join(",");
 
@@ -573,7 +602,7 @@ function drawArmFog(g){
   const dim = (focus>=0 ? 1 : 0.62) * (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
   const tw = g.twist || 0;
   g.sec.forEach(s=>{
-    if(filterSub>=0 && s.w!==filterSub) return;
+    if(offSubs.has(s.w)) return;
     const rgb = g.palette[s.w].rgb.join(",");
     const span = s.a1 - s.a0;
     for(let p=0; p<3; p++){
@@ -614,7 +643,7 @@ function drawStrandFog(g, paint){
   const dim = (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
   const tw = g.twist || 0;
   g.bands.forEach(b=>{
-    if(filterSub>=0 && b.w!==filterSub) return;
+    if(offSubs.has(b.w)) return;
     const rgb = g.palette[b.w].rgb.join(",");
     const span = b.a1 - b.a0;
     const on = DMLOCK ? (DMLOCK === b.dm) : (hoverDm && hoverDm === b.dm);
@@ -688,7 +717,7 @@ function drawFog(g){
     c.globalAlpha = (inCell ? (hero ? 0.55 : 0.10) : CF)*zf
                     *(hoverG>=0 && hoverG!==g.i ? 0.45 : 1)*g.a
                     *(cell.pre ? 1.6 : 1)
-                    *(filterSub>=0 && cell.w!==filterSub ? 0.18 : 1);
+                    *(cellActive(g, cell) ? 1 : 0.18);
     c.drawImage(g.fog[cell.w], p.x-size/2, p.y-size/2, size, size);
   });
   c.restore(); c.globalAlpha = 1;
@@ -703,7 +732,7 @@ function drawBorrowed(g){
   g.cells.forEach((cell, ci)=>{
     if(!cell.br) return;
     if(ci!==focusCell && ci!==hoverCell) return;
-    if(filterSub>=0 && cell.w!==filterSub) return;
+    if(!cellActive(g, cell)) return;
     const p = cproj(g, cell);
     const rad = cell.fr * p.s * 1.02;          // 贴着星团雾的外缘，别比雾还大
     if(rad < 6) return;
@@ -744,8 +773,7 @@ function drawStars(g){
                    * Math.sin(nowMs*(0.0009 + 0.0016*twp) + twp*6.28);
     let dim = ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
     if(inCell) dim *= (p.c===focusCell ? 1 : 0.16);
-    if(filterSub>=0 && p.w!==filterSub) dim *= 0.14;
-    if(focusRing>=0 && g.i===focus && g.cells[p.c].li!==focusRing) dim *= 0.18;
+    if(!pointActive(g, p)) dim *= 0.14;
     if(pinCell>=0 && p.c!==pinCell) dim *= 0.5;
     c.globalAlpha = (p.k===0 ? 1 : 0.9) * dim * tw;
     c.drawImage(g.sp[p.w], q.x-sz, q.y-sz, sz*2, sz*2);
@@ -915,11 +943,13 @@ function drawRuler(g){
   for(let li=0; li<g.n; li++){
     const y = y0 + (y1-y0)*li/(g.n-1);
     const gh = li >= gFrom;                        // D-205：上界环，只标刻度、不作册次
-    const on = (!gh && focusRing === li && g.i === focus);
+    const on = (!gh && inspectRing === li && g.i === focus);
+    const off = !ringActive(li);
+    const hov = hoverLab === li;
     // 年龄是两套时间轴唯一能对读的量：全景下选中才标（挤），飞进去之后每格都标（有地方）
-    const showAge = g.age && g.age[li] && (on || (focus >= 0 && g.i === focus));
+    const showAge = g.age && g.age[li] && (on || hov || (focus >= 0 && g.i === focus));
     const txt = g.ruler[li] + (showAge ? " · " + g.age[li] + " 岁" : "") + (gh ? " 上界" : "");
-    items.push({y: y, on: on, txt: txt, li: li, gh: gh});
+    items.push({y: y, on: on, off: off, hov: hov, txt: txt, li: li, gh: gh});
   }
   c.font = baseF + "px system-ui";
   // 幼儿园三环（幼小/幼中/幼大）是 2 字，再抽稀就只剩"幼小"一个，三环读不成"小→中→大"，
@@ -943,11 +973,21 @@ function drawRuler(g){
     c.fillStyle = `rgba(${rgb},0.30)`;
     if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
     if(it.li % step && !isPre(it.li)) return;
-    c.font = (on ? "600 " : "") + baseF + "px system-ui"; c.textAlign = left ? "right" : "left";
+    c.font = ((on || it.hov) ? "600 " : "") + baseF + "px system-ui"; c.textAlign = left ? "right" : "left";
+    const twText = c.measureText(it.txt).width;
+    if(it.hov && !it.gh){
+      c.fillStyle = "rgba(28,50,92,0.72)";
+      c.fillRect(left ? tx-19-twText : tx+7, y-8, twText+12, 17);
+    }
     // 上界环的刻度更淡，而且不塞进 g.lab：它没有条目起点，点它过滤不出任何东西
     c.fillStyle = it.gh ? "rgba(120,142,176,0.40)"
-                        : (on ? "rgba(196,220,255,0.98)" : "rgba(120,142,176,0.62)");
+                        : (it.off ? "rgba(110,128,154,0.30)"
+                        : (on || it.hov) ? "rgba(196,220,255,0.98)" : "rgba(120,142,176,0.62)");
     c.fillText(it.txt, left ? tx-13 : tx+13, y+4);
+    if(it.off){
+      c.fillStyle = "rgba(110,128,154,0.35)";
+      c.fillRect(left ? tx-13-twText : tx+13, y+1, twText, 1);
+    }
     if(!it.gh) g.lab.push({x: left ? tx-13 : tx+13, y: y+4, li: it.li});
   });
   // 星系名 + 口径 + 进入提示（压在星点上，必须带一层暗描边才读得清）
@@ -993,7 +1033,7 @@ function setFocus(i){
   focus = i;
   growT0 = performance.now();                // D-213：进盘就从头长一遍环
   focusCell = -1; pinned = -1; cellDX = cellDY = 0; cellZT = 1;
-  filterSub = -1; focusRing = -1;            // 两盘的 w（科目序号）含义不同，换盘必须清掉
+  resetFilters();                             // 两盘的 w（科目序号）含义不同，换盘必须清掉
   panUX = panUY = 0;
   if(i < 0){ camZT = 1; panXT = 0; panYT = 0; }
   else { camZT = focusZoom; panXT = 0; panYT = 0; panUX = g_stack ? 20 : 0; }
@@ -1047,7 +1087,6 @@ function cellOffsets(g, ci){
 
 function enterCell(gi, ci, cam){
   const g = G[gi];
-  if(focusRing>=0 && g.cells[ci].li!==focusRing) focusRing = -1;   // 点开的团不在被筛的那一环上，自动解筛
   focusCell = ci; pinned = -1;
   cellOffsets(g, ci);
   if(cam){
@@ -1134,14 +1173,13 @@ function showCellCard(g, ci){
 /* 点星环（册）时把这一册的全量清单摊出来——这就是单页里那张"逐点页码"清单的替代 */
 function showRingCard(g, li){
   if(li<0 || li>=g.ruler.length) return;
-  const cells = g.cells.filter(c=>c.li===li && (filterSub<0 || c.w===filterSub))
+  const cells = g.cells.filter(c=>c.li===li && subActive(c.w))
                         .sort((a,b)=> a.a - b.a);
   const tot = cells.reduce((n,c)=>n+c.pts.length, 0);
   const age = (g.age && g.age[li]) ? ` · ≈ ${g.age[li]} 岁` : "";
-  const subName = filterSub>=0 ? ((g.subj||[]).find(s=>s.w===filterSub)||{}).name : "";
   let html = `<div class="x" onclick="closeCard()">×</div>
     <h3>星环 · ${esc(g.ruler[li])}${esc(age)}</h3>
-    <div class="meta">${esc(g.title)}${subName ? " · 只看" + esc(subName) : ""} · ${cells.length} 子星云 · ${tot} 星点</div>`;
+    <div class="meta">${esc(g.title)}${offSubs.size ? " · 科目已筛选" : ""} · ${cells.length} 子星云 · ${tot} 星点</div>`;
   cells.forEach(c=>{
     html += `<div class="k">${esc(c.nm)} · ${c.pts.length} 点${c.br?' · 借自湘教版':''}</div><ul>`;
     c.pts.forEach(pi=>{
@@ -1240,12 +1278,11 @@ function crumb(){
   crumbEl.className = "on";
   // 三级可回退：星系群 › 星系 › 科目（大星云）› 星环（册）› 子星云（单元）
   const parts = [`<a href="#" id="cback">← 星系群</a>`, `<b>${esc(g.title)}</b>`];
-  if(filterSub >= 0){
-    const nm = ((g.subj||[]).find(s=>s.w===filterSub)||{}).name || "";
-    parts.push(`<i>›</i><a href="#" id="csub">${esc(nm)}</a>`);
+  if(filterCount() > 0){
+    parts.push(`<i>›</i><a href="#" id="creset">重置筛选</a>`);
   }
   // 打开子星云时，星环这一级从它的 li 推出来（不必先点标尺）
-  const ringLi = focusRing >= 0 ? focusRing
+  const ringLi = inspectRing >= 0 ? inspectRing
                 : (focusCell >= 0 ? g.cells[focusCell].li : -1);
   if(ringLi >= 0 && g.ruler[ringLi]){
     const ag = (g.age && g.age[ringLi]) ? ` ≈ ${g.age[ringLi]} 岁` : "";
@@ -1255,18 +1292,19 @@ function crumb(){
   parts.push(`<i>${esc(g.axis)} · ${esc(g.sub)}</i>`);
   crumbEl.innerHTML = parts.join("");
   document.getElementById("cback").onclick = e=>{ e.preventDefault(); setFocus(-1); };
-  const cs = document.getElementById("csub");
-  if(cs) cs.onclick = e=>{ e.preventDefault(); filterSub = -1; growT0 = performance.now(); crumb(); buildChips(); };
+  const crs = document.getElementById("creset");
+  if(crs) crs.onclick = e=>{ e.preventDefault(); afterFilter(); };
   const cr = document.getElementById("cring");
-  if(cr) cr.onclick = e=>{ e.preventDefault(); focusRing = -1;
-    if(focusCell >= 0){ const li = g.cells[focusCell].li; exitCell(); focusRing = li; showRingCard(g, li); }
+  if(cr) cr.onclick = e=>{ e.preventDefault();
+    if(focusCell >= 0){ const li = g.cells[focusCell].li; exitCell(); inspectRing = li; showRingCard(g, li); }
+    else { inspectRing = ringLi; showRingCard(g, ringLi); }
     crumb(); buildChips(); };
 }
 function hint(){
   hintEl.innerHTML = focus<0
     ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（数学 12 · 语文 8 · 英语 7 · 物理 4 · 化学 3）"
     : (focusCell<0
-        ? "点子星云就地展开 · 点一颗星看它直接的上下游 · 压住一缕＝点亮这缕的知识域 · 点标尺刻度只看这一册 · Esc 退回两朵并排"
+        ? "点子星云就地展开 · 点科目/标尺标签可熄灭对应内容，再点恢复 · 双击标尺看本环清单 · 压住一缕＝点亮这缕的知识域 · Esc 退回两朵并排"
         : "实线＝强依赖 · 虚线＝弱关联 · 卡里列先会（它靠谁）/ 解锁（谁靠它） · Esc 退回星系 ·「← 星系群」回到两朵并排");
 }
 
@@ -1355,6 +1393,7 @@ function frame(t){
     ctx.fillText(String((err && err.stack || "").split("\n")[1] || ""), 20, 50);
     ctx.restore();
   }
+  updateEmpty();
   if(Q.has("dbg")){
     ctx.save();
     ctx.fillStyle = "#0f0"; ctx.font = "12px monospace"; ctx.textAlign = "left";
@@ -1397,6 +1436,11 @@ cv.addEventListener("pointerup", e=>{
   click(e.clientX, e.clientY);
 });
 cv.addEventListener("contextmenu", e=>e.preventDefault());
+cv.addEventListener("dblclick", e=>{
+  if(focus<0) return;
+  const li = rulerHit(e.clientX, e.clientY);
+  if(li>=0){ inspectRing = li; showRingCard(G[focus], li); crumb(); buildChips(); }
+});
 cv.addEventListener("wheel", e=>{
   e.preventDefault();
   zoomBy(Math.exp(-e.deltaY*0.0012));
@@ -1410,8 +1454,7 @@ function hit(x,y){
     if(focus>=0 && g.i!==focus) return;        // 压到 8% 的那朵不接鼠标
     g.pts.forEach((p,i)=>{
       if(focusCell>=0 && p.c!==focusCell) return;
-      if(filterSub>=0 && p.w!==filterSub) return;
-      if(focusRing>=0 && g.i===focus && g.cells[p.c].li!==focusRing) return;
+      if(!pointActive(g,p)) return;
       const q = proj.apply(null, ptPos(g,i).concat([g.px,g.py]));
       const d = Math.hypot(q.x-x, q.y-y);
       const lim = (p.k===0?8:6.5)*Math.max(camZ,0.85);
@@ -1425,8 +1468,7 @@ function hit(x,y){
     if(focus>=0 && g.i!==focus) return;
     if(!(focus>=0)) return;                    // 星系群全景下点盘就是飞进去，不必先认团
     g.cells.forEach(cell=>{
-      if(filterSub>=0 && cell.w!==filterSub) return;
-      if(focusRing>=0 && cell.li!==focusRing) return;
+      if(!cellActive(g,cell)) return;
       const p = cproj(g, cell);
       const d = Math.hypot(p.x-x, p.y-y);
       const lim = Math.min(Math.max(cell.fr*p.s*1.15, 12), 72);   // 别让一团雾把半个屏幕都当成可点区
@@ -1443,8 +1485,17 @@ function hit(x,y){
 }
 const tip = document.getElementById("tip");
 function placed(x,y){ tip.style.left = Math.min(x+16, W-330)+"px"; tip.style.top = Math.min(y+14, H-80)+"px"; }
+function rulerHit(x,y){
+  if(focus<0) return -1;
+  const g = G[focus];
+  for(const L of (g.lab||[])){
+    if(Math.abs(y-L.y) < 10 && Math.abs(x-L.x) < 46) return L.li;
+  }
+  return -1;
+}
+
 function hover(x,y){
-  hoverArm = -1; hoverCell = -1;
+  hoverArm = -1; hoverCell = -1; hoverLab = -1;
   const h = hit(x,y);
   // 旋臂实验层：先找最近采样点。Alt 拾取模式允许压过星点/星团；普通模式仍让课程实体优先。
   let armBest = null, armDist = 1e9;
@@ -1464,6 +1515,17 @@ function hover(x,y){
     tip.style.display = "block"; placed(x,y);
     cv.style.cursor = armPickMode ? "crosshair" : "pointer";
     cv.classList.remove("enter");
+    return;
+  }
+  const rli = !h ? rulerHit(x,y) : -1;
+  if(rli>=0){
+    hoverLab = rli; hoverPt = null; hoverG = focus; hoverCell = -1; hoverDm = "";
+    const g = G[focus];
+    const age = (g.age && g.age[rli]) ? ` · ≈ ${g.age[rli]} 岁` : "";
+    const state = ringActive(rli) ? "单击熄灭这一环" : "单击恢复这一环";
+    tip.innerHTML = `<div>${esc(g.ruler[rli] + age)}</div><div class="t">${state} · 双击查看本环清单</div>`;
+    tip.style.display = "block"; placed(x,y);
+    cv.style.cursor = "pointer"; cv.classList.remove("enter");
     return;
   }
   // 臂雾：飞进来以后，鼠标压到哪一缕的雾里，就把那缕点亮（顺带给域名提示）；
@@ -1510,17 +1572,10 @@ function hover(x,y){
 function esc(s){ return String(s).replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m])); }
 
 function click(x,y){
-  // 点标尺刻度 = 只看这一册（再点一次取消）——"标签层"的最小可用版本
+  // 标尺标签：单击切换这一环的筛选；双击才打开本环清单
   if(focus>=0){
-    const g = G[focus];
-    for(const L of (g.lab||[])){
-      if(Math.abs(y-L.y) < 10 && Math.abs(x-L.x) < 46){
-        focusRing = (focusRing===L.li ? -1 : L.li);
-        if(focusRing>=0 && focusCell>=0 && g.cells[focusCell].li!==focusRing) exitCell();
-        if(focusRing>=0) showRingCard(g, focusRing); else closeCard();
-        crumb(); buildChips(); return;
-      }
-    }
+    const rli = rulerHit(x,y);
+    if(rli>=0){ toggleRing(rli); return; }
   }
   const h = hit(x,y);
   if(!h){ pinned = -1; closeCard(); return; }
@@ -1541,18 +1596,20 @@ const chips = document.getElementById("chips");
 function buildChips(){
   chips.innerHTML = "";
   if(focus>=0){
-    // 原来的「进入明细 →」已取消（D-152）：明细（逐点页码清单）现在就地点开，不再跳页
-    // 大星云（科目）筛选：只亮这一科，其余压暗
+    // P7a：科目多选排除。默认全部高亮；点一下熄灭对应大星云，再点恢复。
     const all = document.createElement("div");
-    all.className = "chip" + (filterSub<0 ? " on" : "");
+    all.className = "chip" + (filterCount()===0 ? " on" : "");
     all.textContent = "全部";
-    all.onclick = ()=>{ filterSub = -1; growT0 = performance.now(); buildChips(); crumb(); };
+    all.title = "恢复全部科目与星环";
+    all.onclick = ()=>{ resetFilters(); afterFilter(); };
     chips.appendChild(all);
     (G[focus].subj||[]).forEach(s=>{
+      const active = subActive(s.w);
       const d = document.createElement("div");
-      d.className = "chip" + (filterSub===s.w ? " on" : "");
+      d.className = "chip" + (active ? " on" : " off");
       d.textContent = s.name;
-      d.onclick = ()=>{ filterSub = (filterSub===s.w ? -1 : s.w); growT0 = performance.now(); buildChips(); crumb(); };
+      d.title = active ? "熄灭这一科目" : "恢复这一科目";
+      d.onclick = ()=>toggleSub(s.w);
       chips.appendChild(d);
     });
   }
