@@ -519,6 +519,11 @@
   line-height: 1.95;
   margin: 0 0 8px;
 }
+/* 识字课的紧凑版（D-280）：内容只有「天地人 / 你我他」这种词串，
+   卡片不该摆出读课文的架势，收窄内边距、行距跟练习行一致。 */
+.text-card.is-slim { padding: 10px 14px 4px; }
+.text-card.is-slim .tc-head { padding-bottom: 8px; }
+.text-card.is-slim .tc-line { margin: 0 0 6px; }
 
 /* 换页分隔线：不再印页码（D-278），只把「教材上换了一处」画出来 */
 .para-sep {

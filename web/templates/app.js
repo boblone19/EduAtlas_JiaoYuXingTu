@@ -1354,12 +1354,16 @@
 
     if (paras.length || prompts.length || words.length) {
       /* D-279：课文原文用和「单元编排」卡同一副壳（米白底 / 细边框 / 虚线下分隔），
-         用户要的就是那种卡的显示方式。这张卡不折叠——课文是要读的，不该再多一次点击。 */
-      var card = el("div", "text-card");
+         用户要的就是那种卡的显示方式。这张卡不折叠——课文是要读的，不该再多一次点击。
+         D-280：识字课的 body 不是课文，是「天地人 / 你我他」这种识字词串，套一个
+         大卡说「2 段课文」既不伦不类，又跟下面的会认字格子重复。所以识字课换成
+         紧凑卡（slim）：卡头副标写「识字词串」，正文按普通行排、字号与练习行一致。 */
+      var slim = content.type === "literacy";
+      var card = el("div", "text-card" + (slim ? " is-slim" : ""));
       var head = el("div", "tc-head");
       head.appendChild(el("b", null, "课文练习"));
-      var headBits = ["教材原文"];
-      if (paras.length) headBits.push(paras.length + " 段");
+      var headBits = [slim ? "识字词串" : "教材原文"];
+      if (!slim && paras.length > 2) headBits.push(paras.length + " 段");
       if (promptLines.length || words.length) headBits.push("练习 " + (promptLines.length + words.length) + " 条");
       head.appendChild(el("span", "tc-sub", headBits.join(" · ")));
       card.appendChild(head);
@@ -1376,8 +1380,10 @@
         /* 教材把课文标题也抽成一段（「说话①」，① 是教材的脚注号），放进正文像第一句话。
            首段如果短、又以圈码收尾，就当标题排，圈码只表示脚注，不参与正文。 */
         var t = b.text || "";
-        if (i === 0 && t.length <= 10 && /[①②③④⑤]$/.test(t)) {
+        if (!slim && i === 0 && t.length <= 10 && /[①②③④⑤]$/.test(t)) {
           card.appendChild(el("div", "para-title", t.replace(/[①②③④⑤]$/, "")));
+        } else if (slim) {
+          card.appendChild(el("div", "tc-line", t));
         } else {
           card.appendChild(el("p", "para", t));
         }
