@@ -431,9 +431,12 @@
   gap: 10px;
   margin: 26px 0 12px;
   font-size: 16px;
+  flex-wrap: wrap;
 }
 .section-title:first-child { margin-top: 4px; }
 .section-title em { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
+/* 非课本内容的统一标签（D-271）：整块不拆，窄屏时连括号一起换到下一行 */
+.section-title .off { font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 
 .kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 .kp {

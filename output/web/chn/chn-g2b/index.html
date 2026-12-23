@@ -668,9 +668,12 @@ button { font-family: inherit; cursor: pointer; }
   gap: 10px;
   margin: 26px 0 12px;
   font-size: 16px;
+  flex-wrap: wrap;
 }
 .section-title:first-child { margin-top: 4px; }
 .section-title em { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
+/* 非课本内容的统一标签（D-271）：整块不拆，窄屏时连括号一起换到下一行 */
+.section-title .off { font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 
 .kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 .kp {
@@ -2990,7 +2993,7 @@ window.SideNav = (function () {
     if (!panel) return;
     var total = list.reduce(function (n, t) { return n + (t.quiz || []).length; }, 0);
     var banner = el("div", "addl-banner");
-    banner.appendChild(el("b", null, "拓展 · 课外专项"));
+    banner.appendChild(el("b", null, "拓展 · 课外专项（选修 · 非课本内容）"));
     banner.appendChild(el("span", null,
       "不是教材内容：《" + (content && content.title || "这一课") + "》挂 " + list.length + " 讲，"
       + "方法整理自本册专项讲义，练习题与答案本项目另编，原卷与解析没有搬进来。"
@@ -3237,7 +3240,11 @@ window.SideNav = (function () {
       });
     }
 
-    panel.appendChild(sectionTitle("知识扩展", extras.length ? extras.length + " 张卡片 · 逐张标注来源" : "本课暂无"));
+    /* 非课本内容的统一标注（D-271）：凡是教材以外的知识，一律写明「选修 · 非课本内容」，
+       并交代三条口径——不计课数、不进检索、不判分。页签「拓展」里的专项用的是同一个标签。 */
+    panel.appendChild(sectionTitle("知识扩展",
+      extras.length ? extras.length + " 张 · 不计课数 / 不进检索 / 不判分" : "本课暂无",
+      "（选修 · 非课本内容）"));
     if (!extras.length) {
       panel.appendChild(el("div", "empty",
         "这一课的扩展卡还没写。现在只有生字多、同音字扎堆的课配了「同音字·本册」卡，" +
@@ -3254,14 +3261,16 @@ window.SideNav = (function () {
       });
       panel.appendChild(grid);
       panel.appendChild(el("div", "empty",
-        "卡片来源见卡片内说明：「同音字·本册」卡是从这本书的书末字表聚类出来的，不是课外内容；" +
-        "标了教材以外的，是补的背景知识，已按小学生能懂的说法写。"));
+        "这一节都是选修：不是教材原文，按小学生能懂的说法写，来路写在卡片正文里；" +
+        "「同音字·本册」卡例外，那是从书末字表聚类出来的课本内容。"));
     }
   }
 
-  function sectionTitle(text, sub) {
+  function sectionTitle(text, sub, off) {
     var h = el("div", "section-title");
     h.appendChild(el("span", null, text));
+    /* 非课本内容的统一标签（D-271）单独一个 span：窄屏时整块换行，不会在词语中间断开 */
+    if (off) h.appendChild(el("span", "off", off));
     if (sub) h.appendChild(el("em", null, sub));
     return h;
   }
