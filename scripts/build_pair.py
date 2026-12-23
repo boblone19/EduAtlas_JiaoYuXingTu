@@ -49,6 +49,30 @@ def h(n):
     return x - math.floor(x)
 
 
+def reserve_bids(src, unit=None):
+    """预留多归属出口：优先透传源数据 bids[]，其次单个 bid，最后回退到所属单元 bid。
+
+    当前 V2 只把字段放进 payload，前端不画多归属连线/双星；空数组表示暂无可靠多归属数据。
+    """
+    if isinstance(src, dict):
+        raw = src.get("bids")
+        if isinstance(raw, list):
+            vals = []
+            for x in raw:
+                if x is None:
+                    continue
+                s = str(x).strip()
+                if s and s not in vals:
+                    vals.append(s)
+            if vals:
+                return vals
+        if src.get("bid") not in (None, ""):
+            return [str(src["bid"])]
+    if isinstance(unit, dict) and unit.get("bid") not in (None, ""):
+        return [str(unit["bid"])]
+    return []
+
+
 # ============ 人教版侧：星云扇区 → 册次半径 → 单元 ============
 # D-190：初中数学曾在这一盘里另立一条大星云（"就好比一个新的学科"）。数据层的 subject 一直是 math，
 # 图上的扇区是靠 build_galaxy 派生的 nb（学科+学段）切的。
@@ -491,12 +515,15 @@ def build_cn():
             for j, pi in enumerate(a2):
                 ang = h(pi) * 6.28 if len(a2) == 1 else (j / len(a2)) * 6.283 + h(pi * 1.7) * 0.5
                 rr = R * (0.34 + 0.66 * math.sqrt((j + 0.6) / len(a2))) * (0.72 + 0.42 * h(pi * 2.9))
+                _u = P[pi].get("u")
+                _unit = U[_u] if isinstance(_u, int) and 0 <= _u < len(U) else None
                 pts.append({"c": ci, "ox": math.cos(ang) * rr, "oz": math.sin(ang) * rr,
                     "oy": (h(pi * 5.1) - 0.5) * 4, "n": P[pi]["n"],
                     "zh": P[pi].get("zh", ""),
                     "k": P[pi]["k"], "w": NB.index(P[pi]["nb"]), "br": P[pi].get("br", 0),
                     "f": 0, "cov": 0, "id": P[pi].get("i"), "s": P[pi]["s"],
-                    "p": P[pi].get("p"), "u": c["nm"], "bk": c["bk"]})
+                    "p": P[pi].get("p"), "u": c["nm"], "bk": c["bk"],
+                    "bids": reserve_bids(P[pi], _unit)})
     # 学前概念各落一颗恒星（k=0 概念）：团里只有它一颗，飞进去看到的就是"这一条概念"
     _cbase = len(cells) - len(pre_cells)
     for j, (c0, c) in enumerate(pre_cells):
@@ -505,7 +532,7 @@ def build_cn():
             "n": "%d 条指南" % len(c["marbles"]),
             "zh": c["name"], "k": 0, "w": 0, "br": 0, "f": 0,
             "id": "pre6-" + c["key"], "s": "pre6", "p": None, "cov": 0,
-            "u": c["name"], "bk": c0["bk"],
+            "u": c["name"], "bk": c0["bk"], "bids": [],
             "quote": c.get("quote", ""), "target": c.get("target", ""),
         })
 
@@ -649,7 +676,7 @@ def build_mb():
                             "k": 0 if P[pi]["t"] == 0 else 1, "w": P[pi]["s"],
                             "cv": P[pi]["cv"], "f": 0, "cov": 0, "id": P[pi]["id"], "s": None,
                             "t": P[pi]["t"], "a1": P[pi]["a1"], "a2": P[pi]["a2"],
-                            "u": cc["nm"], "bk": cc["bk"]})
+                            "u": cc["nm"], "bk": cc["bk"], "bids": reserve_bids(P[pi])})
     # 引力：内部先修边（md 上是 [先会, 解锁, 硬/软]），另加跨科目星桥
     pid = {p["id"]: i for i, p in enumerate(pts)}
     mid = [p["id"] for p in d["pts"]]
