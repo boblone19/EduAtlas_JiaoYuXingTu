@@ -114,6 +114,10 @@ const Q = new URLSearchParams(location.search);
 const DEP = 7, OUTER = 596;
 // ?dm=几何 —— 把某一缕钉住点亮（做截图与"只谈这一块"的分享链接用；不打就是跟着鼠标走）
 const DMLOCK = Q.get("dm") || "";
+// ?ringStep=3 仅用于截图/分享时覆盖环线抽稀；不传时仍用 payload 的 g.ringStep。
+const RING_STEP = Q.has("ringStep") ? Math.max(1, parseInt(Q.get("ringStep"), 10) || 0) : 0;
+// ?arms=1 打开默认下线的旋臂实验层；?arms=beads 保留旧珠链画法做 A/B。
+const ARMS_MODE = Q.get("arms") || "";
 let yaw = Q.has("yaw") ? +Q.get("yaw") : 0.30;
 let pitch = Q.has("pitch") ? +Q.get("pitch") : -0.62;
 let zoom = Q.has("zoom") ? +Q.get("zoom") : 1;
@@ -223,7 +227,8 @@ let orbitK = 1;            // D-208：星团内公转的缓停系数（悬停/�
 let dbgN = 0;              // ?dbg：帧计数（判断循环是不是真的在跑）
 function dbgEA(){ const g = G[focus]; if(focus<0 || focusCell<0 || !g) return 0;
   const c = g.cells[focusCell]; if(!c || !c.pts.length) return 0; const p = g.pts[c.pts[0]]; return p.ea == null ? -1 : p.ea; }
-let showArms = false;      // D-204：旋臂层下线（用户不需要）。数据与 drawArms 都留着，改回 true 即恢复
+let showArms = ARMS_MODE === "1" || ARMS_MODE === "spiral" || ARMS_MODE === "beads";
+// D-204：旋臂层默认下线；?arms=1 仅作连续螺旋实验，?arms=beads 可回看旧珠链画法。
 let showGhost = true;      // 孤星（教材 × Marble 覆盖差）
 let filterSub = -1;        // -1 = 全部科目；否则 = 大星云（科目）序号
 // D-213：环生长。进盘 / 切科目时把时刻记下来，drawRings 按"li×80ms 依次点亮"往外铺，
@@ -320,9 +325,9 @@ function drawRings(g){
   const picking = focusRing>=0 && g.i===focus;
   const rgb = g.palette[(filterSub>=0 && g.i===focus) ? filterSub : 0].rgb.join(",");
   // D-200：环线按盘抽稀。人教版现在是 21 环（学前 3 + 18 册），逐环画出来是一张比 Marble
-  // （11 环）密一倍的网格，盘面被"格子"压住；`ringStep: 2` 只画隔一条，视觉回到 11 条，
+  // （11 环）密一倍的网格，盘面被"格子"压住；默认 `ringStep: 3` 画 7 条参照环，
   // 但刻度、点击、卡片仍按 21 环走 —— 抽的是线，不是数据。
-  const step = g.ringStep || 1;
+  const step = RING_STEP || g.ringStep || 1;
   const gFrom = ghostFrom(g);
   // D-213：只有"飞进去的那一朵"才长，全景里两朵都已经在那儿了，再长一遍像重载
   const growing = growT0 >= 0 && focus >= 0 && g.i === focus;
@@ -367,38 +372,79 @@ function drawRings(g){
   c.restore();
 }
 
-/* 旋臂：12 条过程能力 × 册（原"星桥"）。
-   画法是"珠链"不是"辐条"：每个环上只在真实有命中的地方落一段短弧，弧长 ∝ 命中页数，
-   环与环之间不连线。这样既不会出现 12 根从银心射出去的假辐条，命中为 0 的环也自然留空 */
+/* 旋臂：12 条过程能力 × 册（原"星桥"）。默认下线；?arms=1 走连续螺旋实验，?arms=beads 保留旧珠链。
+   旧珠链画法：每个环上只在真实有命中的地方落一段短弧，环与环之间不连线。
+   实验螺旋：角度叠加 g.twist*(r-96)，只连接相邻册次的命中点；宽度/透明度随命中页数变化。 */
 let armHits = [], hoverArm = -1;
 function drawArms(g){
   armHits = [];
   if(!showArms || !g.arms || !g.arms.length) return;
   if(focus < 0) return;                          // 星系群全景一条线都不画
-  if(focus>=0 && g.i!==focus) return;
+  if(g.i !== focus) return;
   if(focusCell>=0) return;                       // 进了子星云就让位给星团
   if(filterSub>=0 && filterSub!==0) return;      // 旋臂是数学侧的过程能力，筛别的科就不画
-  const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round"; c.lineJoin = "round";
   const rgb = g.palette[0].rgb.join(",");
+
+  if(ARMS_MODE === "beads"){
+    g.arms.forEach((a,j)=>{
+      // 默认极淡：12 条能力同屏，全亮就变成"一圈虚线花纹"；鼠标压到哪条，哪条才亮
+      const aBase = (hoverArm===j) ? 0.60 : (focus>=0 ? 0.145 : 0.085);
+      a.p.forEach(v=>{
+        const cnt = v[3] | 0;
+        if(cnt <= 0) return;
+        const r = Math.hypot(v[0], v[2]), a0 = Math.atan2(v[2], v[0]);
+        const half = Math.min(0.055, 0.010 + 0.0075*Math.sqrt(cnt));   // 弧长 ∝ √命中页数，别串成一整圈
+        c.beginPath();
+        // D-203：短弧从 6 段加到 14 段。弧长在 r=596 处能有 60px，6 段就是 10px 的折线
+        for(let i=0;i<=14;i++){
+          const ang = a0 - half + (2*half)*i/14;
+          const q = proj(Math.cos(ang)*r, v[1], Math.sin(ang)*r, g.px, g.py);
+          i ? c.lineTo(q.x,q.y) : c.moveTo(q.x,q.y);
+          if(i===7) armHits.push({x:q.x, y:q.y, j, name:a.name, cnt, li:v[4]});
+        }
+        c.strokeStyle = `rgba(${rgb},${aBase})`;
+        c.lineWidth = PX(Math.max(2.0, Math.min(6.5, 1.4 + Math.sqrt(cnt)*0.5)));
+        c.stroke();
+      });
+    });
+    c.restore();
+    return;
+  }
+
+  const tw = g.twist || 0;
   g.arms.forEach((a,j)=>{
-    // 默认极淡：12 条能力同屏，全亮就变成"一圈虚线花纹"；鼠标压到哪条，哪条才亮
-    const aBase = (hoverArm===j) ? 0.60 : (focus>=0 ? 0.145 : 0.085);
+    const nodes = [];
     a.p.forEach(v=>{
       const cnt = v[3] | 0;
       if(cnt <= 0) return;
-      const r = Math.hypot(v[0], v[2]), a0 = Math.atan2(v[2], v[0]);
-      const half = Math.min(0.055, 0.010 + 0.0075*Math.sqrt(cnt));   // 弧长 ∝ √命中页数，别串成一整圈
-      c.beginPath();
-      // D-203：短弧从 6 段加到 14 段。弧长在 r=596 处能有 60px，6 段就是 10px 的折线
-      for(let i=0;i<=14;i++){
-        const ang = a0 - half + (2*half)*i/14;
-        const q = proj(Math.cos(ang)*r, v[1], Math.sin(ang)*r, g.px, g.py);
-        i ? c.lineTo(q.x,q.y) : c.moveTo(q.x,q.y);
-        if(i===7) armHits.push({x:q.x, y:q.y, j, name:a.name, cnt, li:v[4]});
-      }
-      c.strokeStyle = `rgba(${rgb},${aBase})`;
-      c.lineWidth = PX(Math.max(2.0, Math.min(6.5, 1.4 + Math.sqrt(cnt)*0.5)));
-      c.stroke();
+      const r = Math.hypot(v[0], v[2]);
+      const baseAng = Math.atan2(v[2], v[0]);
+      const ang = baseAng + tw * (r - 96);
+      const q = proj(Math.cos(ang)*r, v[1], Math.sin(ang)*r, g.px, g.py);
+      nodes.push({x:q.x, y:q.y, cnt, li:v[4]});
+    });
+    if(nodes.length < 2) return;
+    const active = hoverArm === j;
+    const baseAlpha = active ? 0.58 : 0.15;
+    for(let k=1;k<nodes.length;k++){
+      const n0 = nodes[k-1], n1 = nodes[k];
+      if(n1.li - n0.li > 1) continue;           // 中间册次无命中时不跨空环连线
+      const cnt = (n0.cnt + n1.cnt) / 2;
+      const strength = Math.min(1, cnt / Math.max(1, a.n));
+      const w = PX(Math.max(1.8, Math.min(7.0, 1.2 + Math.sqrt(cnt)*0.55)));
+      c.beginPath(); c.moveTo(n0.x,n0.y); c.lineTo(n1.x,n1.y);
+      c.strokeStyle = `rgba(${rgb},${baseAlpha*0.16})`;
+      c.lineWidth = w * 2.2; c.stroke();
+      c.beginPath(); c.moveTo(n0.x,n0.y); c.lineTo(n1.x,n1.y);
+      c.strokeStyle = `rgba(${rgb},${baseAlpha*(0.55 + 0.45*strength)})`;
+      c.lineWidth = w; c.stroke();
+    }
+    nodes.forEach(n=>{
+      armHits.push({x:n.x, y:n.y, j, name:a.name, cnt:n.cnt, li:n.li});
+      c.beginPath(); c.arc(n.x, n.y, PX(1.1 + Math.sqrt(n.cnt)*0.32), 0, Math.PI*2);
+      c.fillStyle = `rgba(${rgb},${active ? 0.72 : 0.20})`;
+      c.fill();
     });
   });
   c.restore();
@@ -413,7 +459,9 @@ function drawHelix(g){
   if(cur < 0) return;
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
   const rgb = g.palette[0].rgb.join(",");
-  const a = focusCell >= 0 ? 0.30 : 0.22;
+  // 旋臂实验层打开且尚未进入子星云时，递进星桥降为次要层，避免两条跨环弧线同时抢焦点。
+  const armDim = showArms && focusCell < 0 ? 0.55 : 1;
+  const a = (focusCell >= 0 ? 0.30 : 0.22) * armDim;
   g.helix.forEach(ch=>{
     if(ch.c.indexOf(cur) < 0) return;
     const P = ch.c.map(ci=>{ const cell = g.cells[ci];
@@ -625,9 +673,10 @@ function drawStars(g){
   list.forEach(({p,q})=>{
     // Marble 侧 type 有 5 档，人教版只有 3 档（k）；展开时星点整体放大一点
     const base = p.t!==undefined ? [4.6,3.6,2.6,2.2,2.6][p.t]||2.6 : (p.k===0 ? 4.6 : p.k===1 ? 3.6 : 2.6);
-    // D-201：同一型里再按"这颗星带多少条知识点"给一档 0.82–1.18 的大小差。
-    // 之前同型全等大，一串星读起来像珠链；Marble 那边本来就是大小错落的，这一档加的是"星等"。
-    const mag = 0.90 + 0.40*Math.min(Math.max(+p.n || 0, 0), 6)/6;
+    // 星等只使用真实数值权重：Marble 的 cv 是中心度；人教 pair 侧暂无统一重要度字段，
+    // 缺失时保持 0.90 基线。p.n 是名称字符串，不能 +p.n 当权重；印刷页码 p 也不是重要度。
+    const cv = Number.isFinite(+p.cv) ? Math.min(1, Math.max(0, +p.cv)) : null;
+    const mag = cv == null ? 0.90 : 0.82 + 0.36 * cv;
     const sz = base * mag * q.s * (1 + 0.5*p.f);
     if(sz < 0.35) return;
     /* D-206：闪烁。相位取团内坐标的哈希，不用 Math.random —— 随机闪每帧换脸，是"噪声"不是"天体"。
@@ -653,14 +702,17 @@ function drawStars(g){
     // 孤星：金实环 = 教材编了但 Marble 没有；青虚环 = Marble 有但我们没编；
     // 绿细环 = 学前有（教材不编、中国学前指南有目标，不算缺口）
     // 默认只给"耳语级"的环，鼠标压上去金环才亮；211 个青环全亮会把云变成点阵
-    if(p.f && showGhost && sz > 1.2){
+    const cov = p.cov || 0;
+    // 人教金环是“教材独有”常驻标记；海外盘的青/绿孤星由「孤星」chip 控制。
+    const ghostOn = g.k === "mb" ? showGhost : true;
+    if(cov && ghostOn && sz > 1.2){
       const hot = (p === lit);
       // 飞进去之后没有同屏的拥挤，环可以回到正常可读的亮度
       const base = focus>=0 ? (power? 0.34 : 0.50) : (power? 0.13 : 0.24);
       c.globalAlpha = (hot ? 0.95 : base) * ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
       c.beginPath(); c.arc(q.x, q.y, sz + (hot? 4 : power? 2.2 : 2.6), 0, 6.2832);
-      if(p.f===1){ c.strokeStyle = "rgba(255,196,120,1)"; c.lineWidth = hot?PX(1.6):PX(1); c.setLineDash([]); }
-      else if(p.f===3){ c.strokeStyle = "rgba(126,214,160,1)"; c.lineWidth = hot?PX(1.6):PX(1.1); c.setLineDash([]); }
+      if(cov===1){ c.strokeStyle = "rgba(255,196,120,1)"; c.lineWidth = hot?PX(1.6):PX(1); c.setLineDash([]); }
+      else if(cov===3){ c.strokeStyle = "rgba(126,214,160,1)"; c.lineWidth = hot?PX(1.6):PX(1.1); c.setLineDash([]); }
       else { c.strokeStyle = "rgba(127,216,232,1)"; c.lineWidth = PX(1); c.setLineDash([2.2,2.2]); }
       c.stroke(); c.setLineDash([]);
     }
@@ -1301,7 +1353,10 @@ function hover(x,y){
       hoverArm = b.j;
       hoverPt = null; hoverG = focus; hoverDm = "";
       const bk = (G[focus].ruler && G[focus].ruler[b.li]) || "";
-      tip.innerHTML = `<div>旋臂 · ${esc(b.name)}</div><div class="t">${esc(bk)} 命中 ${b.cnt} 页 · 只在这条能力真的出现的环上落点</div>`;
+      const armHint = ARMS_MODE === "beads"
+        ? "旧珠链实验：只在这条能力真的出现的环上落点"
+        : "连续螺旋实验：相邻册次的命中点连线，宽度随命中页数变化";
+      tip.innerHTML = `<div>旋臂 · ${esc(b.name)}</div><div class="t">${esc(bk)} 命中 ${b.cnt} 页 · ${armHint}</div>`;
       tip.style.display = "block"; placed(x,y);
       cv.style.cursor = "default"; cv.classList.remove("enter");
       return;
@@ -1316,9 +1371,9 @@ function hover(x,y){
                  : (h.p ? ((G[h.g.i].cells[h.p.c] || {}).dm || "") : "")) : "";
   if(hoverPt){
     const p = hoverPt, g = h.g;
-    const tag = p.f===1 ? "教材编了 · Marble 没有"
-              : p.f===2 ? "Marble 有 · 教材没编"
-              : p.f===3 ? "Marble 有 · 教材不编 · 学前指南有目标" : kindName(g,p);
+    const tag = p.cov===1 ? "教材编了 · Marble 没有"
+              : p.cov===2 ? "Marble 有 · 教材没编"
+              : p.cov===3 ? "Marble 有 · 教材不编 · 学前指南有目标" : kindName(g,p);
     const dmp = g.cells[p.c].dm ? esc(g.cells[p.c].dm) + " · " : "";
     tip.innerHTML = `<div>${esc(p.zh || p.n)}</div><div class="t">${esc(g.title)} · ${dmp}${esc(g.cells[p.c].bk)} · ${esc(tag)}</div>`;
     tip.style.display = "block"; placed(x,y);
@@ -1390,7 +1445,7 @@ function buildChips(){
   sp.textContent = "自转";
   sp.onclick = ()=>{ spin = !spin; buildChips(); };
   chips.appendChild(sp);
-  // D-204：旋臂层下线，开关按钮一并撤掉（数据、drawArms、悬停提示都保留，恢复只需把 showArms 改回 true）
+  // D-204：旋臂层默认下线，开关按钮一并撤掉；数据、drawArms、悬停提示保留，实验入口为 ?arms=1。
   if(focus>=0 && G[focus].k==="mb"){
     const gh = document.createElement("div");
     gh.className = "chip" + (showGhost?" on":"");

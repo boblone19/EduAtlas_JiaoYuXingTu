@@ -169,15 +169,52 @@
 
   /* 左栏按单元分组列课。一册 43–49 课要能一屏扫完，所以每行只放课名 + 一行小字，
      不堆「知识点 / 扩展」这些细节——它们在右栏标题下面还有一次。
-     课外专项（非教材）跟着主单元排在同一段末尾，挂「课外」小标，不混进「N 课」的计数。 */
+     课外专项（非教材）跟着主单元排在同一段末尾，挂「课外」小标，不混进「N 课」的计数。
+     单元默认收拢，只露「单元名 · N 课」一行；当前这一课所在的单元自动展开，
+     点单元头开合。一册 12 个单元全摊开要滑三屏，收起来一屏就能看完这册有哪几个单元。 */
   function renderSide(curId) {
     var host = $("#units");
     if (!host) return;
     host.innerHTML = "";
+    /* 总表放在最上面：左栏一屏只有十几行，顺着单元翻要滑三屏才看得到第 8 讲，
+       家长想知道「这册一共几讲」时得有一行能点。 */
+    if (D.addl && D.addl.index) {
+      var idx = el("button", "lbtn addl aidx" + (curId === "addl-index" ? " on" : ""));
+      idx.dataset.id = "addl-index";
+      idx.appendChild(el("span", "no", "总表"));
+      idx.appendChild(document.createTextNode("课外专项 " + D.addl.count + " 讲"));
+      idx.appendChild(el("span", "meta", "非教材 · 一次看全这册装在哪儿"));
+      idx.onclick = function () { goLesson("addl-index"); };
+      host.appendChild(idx);
+    }
     D.units.forEach(function (u) {
       var lessons = u.lessons.map(function (id) { return D.index[id]; }).filter(Boolean);
       if (!lessons.length) return;
-      host.appendChild(el("div", "uhead", (u.name || u.unit_id) + " · " + lessons.length + " 课"));
+      var addl = u.addl || [];
+      var hasCur = lessons.some(function (l) { return l.lesson_id === curId; })
+                || addl.some(function (a) { return a.id === curId; });
+      var grp = el("div", "ugrp" + (hasCur ? " open" : ""));
+
+      var head = el("button", "uhead");
+      head.type = "button";
+      head.setAttribute("aria-expanded", hasCur ? "true" : "false");
+      head.appendChild(el("span", "utitle", (u.name || u.unit_id)));
+      head.appendChild(el("span", "ucount", lessons.length + " 课"));
+      head.appendChild(el("i", "cv"));
+      head.onclick = function () {
+        var on = grp.classList.toggle("open");
+        head.setAttribute("aria-expanded", on ? "true" : "false");
+        /* 组头在左栏底部时，展开出来的课会掉到视口外——把这一组滚到左栏顶部，
+           课就落在可见段里（只滚左栏自己，不带动整页） */
+        if (on && grp.parentNode && grp.parentNode.scrollTo) {
+          var nav = grp.parentNode;
+          var top = grp.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
+          nav.scrollTo({ top: top - 2, behavior: "smooth" });
+        }
+      };
+      grp.appendChild(head);
+
+      var body = el("div", "ubody");
       lessons.forEach(function (l, i) {
         var b = el("button", "lbtn" + (l.lesson_id === curId ? " on" : ""));
         b.dataset.id = l.lesson_id;
@@ -185,17 +222,19 @@
         b.appendChild(document.createTextNode(l.title));
         b.appendChild(el("span", "meta", (TYPE_LABEL[l.type] || l.type) + " · 知识点 " + l.points));
         b.onclick = function () { goLesson(l.lesson_id); };
-        host.appendChild(b);
+        body.appendChild(b);
       });
-      (u.addl || []).forEach(function (a) {
+      addl.forEach(function (a) {
         var b = el("button", "lbtn addl" + (a.id === curId ? " on" : ""));
         b.dataset.id = a.id;
         b.appendChild(el("span", "no", "讲" + a.no));
         b.appendChild(document.createTextNode(a.title));
         b.appendChild(el("span", "meta", "课外专项 · " + (a.series || (a.band === "阅" ? "阅读方法" : "基础知识"))));
         b.onclick = function () { goLesson(a.id); };
-        host.appendChild(b);
+        body.appendChild(b);
       });
+      grp.appendChild(body);
+      host.appendChild(grp);
     });
     if (D.addl && D.addl.count) {
       var note = el("div", "side-note",
@@ -212,10 +251,25 @@
     Array.prototype.forEach.call(document.querySelectorAll(".lbtn"), function (b) {
       b.classList.toggle("on", b.dataset.id === id);
     });
+    /* 换课就把别的单元收回去，只开这一课所在的组：左栏不会越点越长，
+       目标课也一定在可见的那一段里（它自己被藏起来时 scrollIntoView 是哑的）。 */
+    Array.prototype.forEach.call(document.querySelectorAll(".ugrp"), function (g) {
+      g.classList.remove("open");
+      var h = g.querySelector(".uhead");
+      if (h) h.setAttribute("aria-expanded", "false");
+    });
     renderLesson();
     showTab(curTab);
     var on = document.querySelector(".lbtn.on");
-    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest" });
+    if (on) {
+      var grp = on.closest ? on.closest(".ugrp") : null;
+      if (grp) {
+        grp.classList.add("open");
+        var h = grp.querySelector(".uhead");
+        if (h) h.setAttribute("aria-expanded", "true");
+      }
+      if (on.scrollIntoView) on.scrollIntoView({ block: "nearest" });
+    }
     // 换了课但视口还停在上一课的中段，人会以为没反应——把右栏顶回来
     var st = document.querySelector(".lesson-stage");
     if (st) {
@@ -285,8 +339,9 @@
       host.innerHTML = '<p class="empty">没有找到这节课的数据：' + id + '</p>';
       return;
     }
+    if (pack.addlIndex) { renderAddlIndex(); return; }
     if (pack.addl) { renderAddl(pack.addl); return; }
-    setAddlMode(false);
+    setTabs("book");
     var content = pack.content, knowledge = pack.knowledge;
     var summary = D.index[id] || {};
 
@@ -751,6 +806,12 @@
           if (c.note) leaf.appendChild(el("small", null, c.note + " "));
           leaf.appendChild(document.createTextNode(c.full));
           if (c.sub) leaf.appendChild(el("em", null, c.sub));
+          /* 叶子上带 id 的可以点（现在只有专项「按能力线」那棵树用），点了开那一讲 */
+          if (c.id) {
+            leaf.className = "bub leaf go";
+            leaf.title = "打开这一讲";
+            leaf.onclick = function () { goLesson(c.id); };
+          }
           k.appendChild(leaf);
           kids.appendChild(k);
         });
@@ -766,19 +827,21 @@
   }
 
   /* ---------------- 课外专项（影子课，非教材） ---------------- */
-  /* 这一轨不是教材课目：页签只剩「讲一讲」和（配了题库时的）「练一练」，
-     方法标注讲义出处，练习题是另编的。想一想 / 辨一辨 在这里没有意义，藏掉。 */
-  function setAddlMode(on, hasQuiz) {
+  /* 三种页签形态，一眼要能分清自己在哪：book=教材课、addl=某一讲、index=册级总表。
+     专项留「讲一讲 / 想一想（方法树）/ 练一练（配了题库时）」，总表只留「总表」；
+     辨一辨 在这两处都没有意义，藏掉。 */
+  function setTabs(mode, hasQuiz, hasMap) {
+    var isAddl = mode === "addl", isIndex = mode === "index";
     var exp = document.querySelector('#l-tabs button[data-tab="explore"]');
-    if (exp) exp.textContent = on ? "讲一讲" : "学一学";
+    if (exp) exp.textContent = isIndex ? "总表" : (isAddl ? "讲一讲" : "学一学");
     var game = document.querySelector('#l-tabs button[data-tab="game"]');
     if (game) {
-      game.textContent = on ? "练一练" : "玩一玩";
-      game.hidden = !!on && !hasQuiz;
+      game.textContent = isAddl ? "练一练" : "玩一玩";
+      game.hidden = isIndex || (isAddl && !hasQuiz);
     }
     var map = document.querySelector('#l-tabs button[data-tab="map"]');
-    if (map) map.hidden = !!on;
-    if (on) {
+    if (map) map.hidden = isIndex || (isAddl && hasMap === false);
+    if (isAddl || isIndex) {
       var h = document.querySelector('#l-tabs button[data-tab="homo"]');
       if (h) h.hidden = true;
     }
@@ -792,9 +855,173 @@
     return bits.join(" · ");
   }
 
+  /* 册级总表：一页把「这册有几讲、分别挂在哪、每讲几题」摊平。
+     左栏只能顺着单元一个个撞见，拼音三个单元还都是空的，家长看不到全貌；
+     这一页是只读的入口，每行点进去还是那一讲的「讲一讲 / 练一练」。 */
+  function renderAddlIndex() {
+    curTab = "explore";
+    setTabs("index");
+    var meta = D.addl || {}, ix = meta.index || {}, groups = ix.groups || [];
+    $("#l-title").textContent = "课外专项 · 总表";
+    $("#l-sub").textContent = [
+      "非教材 · 本册 " + meta.count + " 讲",
+      "判分题 " + (ix.quiz || 0) + " 道",
+      "挂在 " + groups.length + " 个单元"
+    ].join(" · ");
+    document.title = "课外专项总表 · " + D.bookName;
+
+    ["game", "map", "explore", "homo"].forEach(function (k) {
+      var p = $("#panel-" + k);
+      if (p) p.innerHTML = "";
+    });
+    var lines = $("#l-lines");
+    if (lines) { lines.hidden = true; lines.innerHTML = ""; }
+
+    var panel = $("#panel-explore");
+    var banner = el("div", "addl-banner");
+    banner.appendChild(el("b", null, "课外专项总表"));
+    banner.appendChild(el("span", null,
+      "这一册的专项是跟课文并排的一条训练线，不是教材内容：一讲挂在一个单元的末尾，"
+      + "讲方法 → 当场判分 → 做错的进错题本。左栏绿色「讲N」和这里指的是同一批页面。"));
+    panel.appendChild(banner);
+
+    /* 两种看法：按单元（挂点在左栏长什么样）／按能力线（这一册每条线各练了几讲）。
+       讲的数据全在 groups 里，按线看不用让 build 再算一份，JS 现摊即可。 */
+    var topics = [];
+    groups.forEach(function (g) {
+      g.topics.forEach(function (t) { topics.push({ t: t, unit: g.name }); });
+    });
+    var view = /[?&]view=line\b/.test(location.search) ? "line" : "unit";
+    var seg = el("div", "aidx-seg");
+    [["unit", "按单元"], ["line", "按能力线"]].forEach(function (p) {
+      var b = el("button", view === p[0] ? "on" : "", p[1]);
+      b.onclick = function () {
+        if (view === p[0]) return;
+        view = p[0];
+        Array.prototype.forEach.call(seg.children, function (x) { x.classList.toggle("on", x === b); });
+        keepView(view);
+        drawBody();
+      };
+      seg.appendChild(b);
+    });
+    panel.appendChild(seg);
+    var body = el("div", "aidx-body");
+    panel.appendChild(body);
+
+    function keepView(v) {
+      try {
+        history.replaceState(null, "", location.pathname + "?l=addl-index" + (v === "line" ? "&view=line" : ""));
+      } catch (e) { /* file:// 下可能被拒，忽略 */ }
+    }
+
+    function drawBody() {
+      body.innerHTML = "";
+      if (view === "line") drawByLine(); else drawByUnit();
+    }
+
+    function drawByUnit() {
+      /* 胶囊只在「按单元」这一版出现：按能力线那版整页就是这六条，再来一排重复 */
+      if ((ix.lines || []).length) {
+        body.appendChild(sectionTitle(ix.lines.length + " 条能力线", "按讲义讲序归的类，和教材的「语文要素」不是一套编号；切到「按能力线」看每条线各练几讲"));
+        var lbox = el("div", "aidx-lines");
+        ix.lines.forEach(function (ln) {
+          var n = 0;
+          groups.forEach(function (g) {
+            g.topics.forEach(function (t) { if (t.line === ln) n++; });
+          });
+          var chip = el("span", "aidx-line");
+          chip.appendChild(el("b", null, ln));
+          chip.appendChild(el("i", null, n + " 讲"));
+          lbox.appendChild(chip);
+        });
+        body.appendChild(lbox);
+      }
+
+      groups.forEach(function (g) {
+        var head = el("div", "aidx-uhead");
+        head.appendChild(el("span", "n", g.name));
+        head.appendChild(el("em", null, g.topics.length + " 讲"));
+        body.appendChild(head);
+        var list = el("div", "aidx-list");
+        g.topics.forEach(function (t) {
+          var row = el("button", "aidx-row");
+          row.appendChild(el("span", "no", "讲" + t.no));
+          var mid = el("span", "mid");
+          mid.appendChild(el("b", null, t.title));
+          var bits = [t.line, t.band === "阅" ? "阅读方法" : "基础知识"];
+          if (t.anchor) bits.push("用得上《" + t.anchor + "》" + (t.page ? " p" + t.page : ""));
+          mid.appendChild(el("em", null, bits.join(" · ")));
+          row.appendChild(mid);
+          row.appendChild(el("span", "cnt", "讲义题 " + t.drills + " · 判分 " + t.quiz));
+          row.onclick = function () { goLesson(t.id); };
+          list.appendChild(row);
+        });
+        body.appendChild(list);
+      });
+
+      /* 没挂的单元一次说清，省得家长在左栏找不到时以为漏了 */
+      var hung = {};
+      groups.forEach(function (g) { hung[g.unit_id] = 1; });
+      var blanks = (D.units || []).filter(function (u) {
+        if (hung[u.unit_id]) return false;
+        if (!u.name || String(u.name).indexOf("附录") === 0) return false;
+        return (u.lessons || []).length > 0;
+      });
+      if (blanks.length) {
+        body.appendChild(sectionTitle("没挂专项的单元", blanks.length + " 个 · 说清为什么"));
+        var box = el("div", "aidx-blank");
+        blanks.forEach(function (u) {
+          var row = el("div", "brow");
+          row.appendChild(el("b", null, u.name || u.unit_id));
+          row.appendChild(el("span", null,
+            (meta.empty_units || {})[u.unit_id]
+            || "这一单元以识字、写字和习惯养成为主，讲义里没有非它不可的锚点，不硬挂。"));
+          box.appendChild(row);
+        });
+        body.appendChild(box);
+      }
+    }
+
+    /* 按能力线：一册摊成 N 条枝，叶是讲，点叶子直接进那一讲的「讲一讲」。
+       同一讲只出现在主挂的那条线上，所以各枝加起来正好是本册讲数。 */
+    function drawByLine() {
+      var colors = ["var(--sun)", "var(--olive)", "var(--grape)", "var(--grass)", "var(--sky)", "var(--berry)"];
+      var branches = [];
+      (ix.lines || []).forEach(function (ln, i) {
+        var ts = topics.filter(function (x) { return x.t.line === ln; })
+          .sort(function (a, b) { return a.t.no - b.t.no; });
+        if (!ts.length) return;
+        branches.push({
+          label: ln, color: colors[i % colors.length],
+          children: ts.map(function (x) {
+            return {
+              full: "讲" + x.t.no + " " + x.t.title,
+              sub: "讲义 " + x.t.drills + " · 判分 " + x.t.quiz,
+              note: String(x.unit || "").replace(/·.*$/, ""),
+              id: x.t.id
+            };
+          })
+        });
+      });
+      body.appendChild(el("div", "addl-mapnote",
+        "这一册 " + topics.length + " 讲按能力线摊平：枝是一条线，叶是一讲，点叶子直接打开那一讲。"
+        + "同一讲只出现在它主挂的那条线上，其余用到的地方写在那一讲的「教材里用得上它」里。"));
+      if (!branches.length) {
+        body.appendChild(el("p", "empty", "这一册还没有能力线。"));
+        return;
+      }
+      body.appendChild(buildTree("本册专项 " + topics.length + " 讲", branches));
+    }
+
+    drawBody();
+    if (meta.note) panel.appendChild(el("div", "empty", meta.note));
+  }
+
   function renderAddl(t) {
-    curTab = curTab === "game" && (t.quiz || []).length ? "game" : "explore";
-    setAddlMode(true, (t.quiz || []).length > 0);
+    var hasQuiz = (t.quiz || []).length > 0;
+    var hasMap = (t.points || []).length > 0;
+    curTab = curTab === "game" && hasQuiz ? "game" : (curTab === "map" && hasMap ? "map" : "explore");
+    setTabs("addl", hasQuiz, hasMap);
     $("#l-title").textContent = t.title;
     var sub = ["课外专项 · 第 " + t.no + " 讲", t.series || (t.band === "阅" ? "阅读方法" : "基础知识")];
     var u = (D.units || []).filter(function (x) { return x.unit_id === t.unit; })[0];
@@ -814,9 +1041,15 @@
     var banner = el("div", "addl-banner");
     banner.appendChild(el("b", null, "课外专项"));
     banner.appendChild(el("span", null,
-      "不是教材内容：方法整理自一上专项讲义（" + addlOrigin(t) + "），练习题与答案是本项目另编的。"
+      "不是教材内容：方法整理自本册专项讲义（" + addlOrigin(t) + "），练习题与答案是本项目另编的。"
       + ((t.quiz || []).length ? "「练一练」会当场判对错，做错自动进错题本。" : "")));
     panel.appendChild(banner);
+    if (D.addl && D.addl.index) {
+      var back = el("a", "addl-back", "← 课外专项总表 · 这册 " + D.addl.count + " 讲都挂在哪");
+      back.href = "index.html?l=addl-index";
+      back.onclick = function (e) { e.preventDefault(); goLesson("addl-index"); };
+      panel.appendChild(back);
+    }
     if (t.why) panel.appendChild(el("div", "addl-why", "为什么挂在这个单元：" + t.why));
 
     if ((t.goals || []).length) {
@@ -912,6 +1145,61 @@
 
     if (D.addl && D.addl.note) panel.appendChild(el("div", "empty", D.addl.note));
     if ((t.quiz || []).length) renderAddlQuiz(t);
+    if (hasMap) renderAddlMap(t);
+  }
+
+  /* 想一想（专项）：把一讲摊成一棵树，画法直接用教材课那棵（buildTree + .tree）。
+     根＝这一讲，枝＝每条方法（另有「词语库」「容易错」两枝），叶＝步骤与例句。
+     「讲一讲」是一页读下来，「想一想」是一屏看完全貌——复习时先看枝，想不起来再回去读。 */
+  function renderAddlMap(t) {
+    var colors = ["var(--sun)", "var(--olive)", "var(--grape)", "var(--grass)", "var(--sky)", "var(--berry)"];
+    var branches = [], ci = 0;
+    function nextColor() { return colors[ci++ % colors.length]; }
+
+    if ((t.goals || []).length) {
+      branches.push({
+        label: "这一讲要做到", color: nextColor(),
+        children: t.goals.map(function (g) { return { full: g }; })
+      });
+    }
+
+    (t.points || []).forEach(function (p) {
+      var kids = [];
+      (p.steps || []).forEach(function (s) { kids.push({ full: s }); });
+      if (!kids.length && p.text) kids.push({ full: p.text });
+      (p.examples || []).forEach(function (x) { kids.push({ full: x, note: "例" }); });
+      branches.push({ label: p.name, color: nextColor(), children: kids });
+    });
+
+    if ((t.bank || []).length) {
+      var bankKids = [];
+      var manyBank = (t.bank || []).length > 1;   // 只有一条时不必每条都重复同一个标签
+      t.bank.forEach(function (b) {
+        // 词语库动辄十几条，一条一个叶会把树撑成一长串；按 5 条一叶并成一排，读着还是清单
+        for (var i = 0; i < b.items.length; i += 5) {
+          bankKids.push({ full: b.items.slice(i, i + 5).join("、"), note: manyBank ? b.name : "" });
+        }
+      });
+      branches.push({ label: "词语库", color: nextColor(), children: bankKids });
+    }
+
+    if (t.trap) {
+      branches.push({
+        label: "容易错的地方", color: nextColor(),
+        children: [{ full: t.trap }]
+      });
+    }
+
+    var panel = $("#panel-map");
+    if (!panel) return;
+    if (!branches.length) {
+      panel.appendChild(el("p", "empty", "这一讲还没有能摊开的方法。"));
+      return;
+    }
+    panel.appendChild(el("div", "addl-mapnote",
+      "和教材课的「想一想」是同一棵树：根是这一讲，枝是每条方法，叶是步骤和例句。"
+      + "先看枝，想不起来再回「讲一讲」读细节。"));
+    panel.appendChild(buildTree(t.title, branches));
   }
 
   /* 练一练：一题一屏、点选项立刻判、做错进错题本（科目 chn，ref 是讲号）。

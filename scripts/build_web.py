@@ -24,6 +24,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -120,12 +121,49 @@ def build_one(book: str) -> None:
                 u["addl"] = [{"id": t["id"], "no": t["no"], "band": t["band"], "title": t["title"],
                               "series": t.get("series", "")}
                              for t in sorted(here, key=lambda x: x.get("order", x["no"]))]
+
+        # 册级总表：一个只读的「影子页」，把各讲按单元摊平。左栏只能顺着单元撞见，
+        # 家长想「这册一共几讲、都挂在哪」时得有这一页。
+        groups = []
+        for u in index["units"]:
+            here = sorted([t for t in topics if t["unit"] == u["unit_id"]],
+                          key=lambda x: x.get("order", x["no"]))
+            if not here:
+                continue
+            first = lambda t, k: ((t.get("anchor") or [{}])[0] or {}).get(k)
+            # 目录里的单元名偶有「第一单元·识字·识字」这种尾巴重复，只在显示时收一次
+            uname = re.sub(r"((?:·[^·]+))\1+$", r"\1", (u["name"] or u["unit_id"]))
+            groups.append({
+                "unit_id": u["unit_id"], "name": uname,
+                "topics": [{
+                    "id": t["id"], "no": t["no"], "title": t["title"], "line": t.get("line", ""),
+                    "band": t["band"], "quiz": len(t.get("quiz") or []), "drills": len(t.get("drills") or []),
+                    "anchor": first(t, "title") or "", "page": first(t, "page"),
+                } for t in here],
+            })
+        lessons["addl-index"] = {
+            "content": {"lesson_id": "addl-index", "title": "课外专项 · 总表", "type": "addl",
+                        "unit": "", "source_pages": {"printed_start": None, "printed_end": None},
+                        "blocks": []},
+            "knowledge": {"points": []}, "extras": [], "homo": [], "addlIndex": True,
+        }
+        lines = []
+        for t in topics:
+            ln = t.get("line") or ""
+            if ln and ln not in lines:
+                lines.append(ln)
         addl_meta = {
             "count": len(topics),
             "source_name": addl["source"]["name"],
             "note": addl["source"]["note"],
             "extracted": addl["source"]["extracted"],
             "empty_units": addl["distribution"].get("empty_units", {}),
+            "index": {
+                "quiz": sum(len(t.get("quiz") or []) for t in topics),
+                "drills": sum(len(t.get("drills") or []) for t in topics),
+                "groups": groups,
+                "lines": lines,
+            },
         }
         print(f"{book}: 课外专项 {len(topics)} 讲，挂在 "
               f"{len({t['unit'] for t in topics})} 个单元下")
@@ -134,7 +172,9 @@ def build_one(book: str) -> None:
         "bookId": book,
         "bookName": BOOK_NAME.get(book, book),
         "stats": index["stats"],
-        "units": index["units"],
+        # 目录里「第一单元·识字·识字」这类重复尾巴只在显示层收一次，不动派生数据
+        "units": [dict(u, name=re.sub(r"((?:·[^·]+))\1+$", r"\1", u["name"])) if u.get("name") else u
+                  for u in index["units"]],
         "index": {l["lesson_id"]: l for l in index["lessons"]},
         "lessonOrder": [l["lesson_id"] for l in index["lessons"]],
         "lessons": lessons,
@@ -152,7 +192,7 @@ def build_one(book: str) -> None:
     # 页脚那一行只在真的有课外专项的册出现，其余 11 册这处是空串，口径不变
     addl_foot = (
         "<div>绿色「课外专项」是本项目按教材顺序另配的专项练习，<b>不是教材内容</b>："
-        "方法整理自一套一上专项讲义，练习题与答案另编，原卷与解析没有搬进来。</div>"
+        f"方法整理自{addl_meta['source_name']}，练习题与答案另编，原卷与解析没有搬进来。</div>"
     ) if addl_meta else ""
     html = (html.replace("{{TITLE}}", f"{BOOK_NAME.get(book, book)} · 学习乐园")
             .replace("{{BOOK_SHORT}}", short).replace("{{CSS}}", css)

@@ -552,6 +552,26 @@ button { font-family: inherit; cursor: pointer; }
   margin: 10px 0 0; padding: 9px 12px; border-left: 3px solid #bcd9c9;
   background: #fbfdfc; font-size: 13px; color: #4a443d; line-height: 1.9;
 }
+.addl-mapnote {
+  margin: 12px 0 14px; padding: 9px 12px; border-left: 3px solid #d8e6dd;
+  background: #f8fbf9; font-size: 12.5px; color: #5c6f65; line-height: 1.85;
+}
+/* 总表两种看法：按单元 / 按能力线（分段控件只换中间那块，说明条和出处不动） */
+.aidx-seg {
+  display: inline-flex; gap: 4px; margin: 16px 0 4px; padding: 4px;
+  border-radius: 11px; background: #f4f7f5; box-shadow: inset 0 0 0 1px #e3ebe6;
+}
+.aidx-seg button {
+  border: none; background: none; font: inherit; font-size: 12.5px; color: #55706a;
+  padding: 4px 13px; border-radius: 8px; cursor: pointer;
+}
+.aidx-seg button.on {
+  background: #fff; color: #2f7a58; font-weight: 600;
+  box-shadow: 0 1px 2px rgba(47, 79, 66, .10);
+}
+.aidx-body { margin-top: 4px; }
+.tree .bub.go { cursor: pointer; }
+.tree .bub.go:hover { border-color: #9dc4b0; background: #f4fbf7; }
 .addl-point {
   border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
   margin: 0 0 10px; background: #fffdf9;
@@ -594,6 +614,57 @@ button { font-family: inherit; cursor: pointer; }
 .addl-cta {
   display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
   margin: 4px 0 0; font-size: 13px; color: var(--muted);
+}
+
+/* 册级总表：把各讲按单元摊平，一行一讲 */
+.addl-back {
+  display: inline-block; margin: 2px 0 10px; font-size: 12.5px;
+  color: #3d7a5e; text-decoration: none; border-bottom: 1px dashed #b7d5c6;
+}
+.addl-back:hover { color: #2f6349; border-bottom-color: #7fb99c; }
+.aidx-lines { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.aidx-line {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 4px 11px; border-radius: 999px; background: #f2f7f4;
+  box-shadow: inset 0 0 0 1px #dfece5; font-size: 12.5px; color: #3d5a4e;
+}
+.aidx-line b { font-weight: 600; }
+.aidx-line i { font-style: normal; color: #6f8a7e; font-variant-numeric: tabular-nums; }
+.aidx-uhead {
+  display: flex; align-items: baseline; gap: 8px;
+  margin: 20px 0 6px; padding-bottom: 6px; border-bottom: 1.5px solid #e4ece7;
+}
+.aidx-uhead .n { font-size: 14px; font-weight: 600; color: #2f4f42; }
+.aidx-uhead em { font-style: normal; font-size: 12px; color: var(--muted); }
+.aidx-list { display: flex; flex-direction: column; }
+.aidx-row {
+  display: flex; align-items: baseline; gap: 10px; width: 100%;
+  font: inherit; text-align: left; background: none; border: none;
+  padding: 9px 4px; border-bottom: 1px dashed #eef2ef; cursor: pointer;
+}
+.aidx-row:hover { background: #f7fbf8; }
+.aidx-row .no {
+  flex: none; min-width: 42px; white-space: nowrap; font-size: 12px; font-weight: 600;
+  color: #2f7a58; background: #e6f2ec; border-radius: 6px;
+  padding: 2px 5px; text-align: center;
+}
+.aidx-row .mid { flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.aidx-row .mid b { font-size: 14px; font-weight: 500; color: #33302b; line-height: 1.6; }
+.aidx-row .mid em { font-style: normal; font-size: 12px; color: var(--muted); line-height: 1.7; }
+.aidx-row .cnt {
+  flex: none; font-size: 11.5px; color: #7d8b84;
+  font-variant-numeric: tabular-nums;
+}
+.aidx-blank { margin-top: 2px; }
+.aidx-blank .brow {
+  display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
+  padding: 7px 0; border-bottom: 1px dashed #eef2ef; font-size: 12.5px;
+}
+.aidx-blank .brow b { flex: none; color: #6b6259; font-weight: 500; }
+.aidx-blank .brow span { flex: 1 1 260px; color: var(--muted); line-height: 1.8; }
+@media (max-width: 560px) {
+  .aidx-row { flex-wrap: wrap; }
+  .aidx-row .cnt { margin-left: 44px; }
 }
 
 /* 练一练（判分）：一题一屏 */
@@ -784,10 +855,28 @@ body[data-page="book"] .hero {
   background: var(--paper-2);
   border-bottom: 1.5px solid var(--line);
   border-top: 1.5px solid var(--line);
+  border-left: 0;
+  border-right: 0;
   letter-spacing: 0.03em;
   position: sticky;
   top: 0;
+  /* 单元头现在是可点的开合把手，不再是纯标签 */
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
 }
+.units .uhead:hover { background: #f2ebde; color: var(--ink); }
+.units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
+.units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
+.units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
+.units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+.units .ubody { display: none; }
+.units .ugrp.open .ubody { display: block; }
 .units .uhead:first-child { border-top: 0; }
 
 .lbtn {
@@ -823,6 +912,14 @@ body[data-page="book"] .hero {
 .lbtn.addl .meta { color: #5d8f78; }
 .lbtn.addl:hover { background: #eef6f1; }
 .lbtn.addl.on { background: #e6f2ec; box-shadow: inset 3px 0 0 var(--grass); font-weight: 600; }
+/* 总表那一行放在所有单元之上，用实心一点的绿把它和「讲N」区分开 */
+.lbtn.addl.aidx {
+  margin-bottom: 8px; background: #eef7f2; box-shadow: inset 3px 0 0 #8cc0a4;
+  font-weight: 600;
+}
+.lbtn.addl.aidx .no { background: #cfe8da; color: #2f6b50; }
+.lbtn.addl.aidx:hover { background: #e4f2ea; }
+.lbtn.addl.aidx.on { background: #dcefe4; box-shadow: inset 3px 0 0 var(--grass); }
 .side-note {
   margin: 10px 12px 16px; padding: 9px 11px; border-radius: 10px;
   background: #f8fbf9; border: 1px dashed #d9e9df;

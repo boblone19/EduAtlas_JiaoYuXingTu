@@ -495,7 +495,7 @@ def build_cn():
                     "oy": (h(pi * 5.1) - 0.5) * 4, "n": P[pi]["n"],
                     "zh": P[pi].get("zh", ""),
                     "k": P[pi]["k"], "w": NB.index(P[pi]["nb"]), "br": P[pi].get("br", 0),
-                    "f": 0, "id": P[pi].get("i"), "s": P[pi]["s"],
+                    "f": 0, "cov": 0, "id": P[pi].get("i"), "s": P[pi]["s"],
                     "p": P[pi].get("p"), "u": c["nm"], "bk": c["bk"]})
     # 学前概念各落一颗恒星（k=0 概念）：团里只有它一颗，飞进去看到的就是"这一条概念"
     _cbase = len(cells) - len(pre_cells)
@@ -504,7 +504,7 @@ def build_cn():
             "c": _cbase + j, "ox": 0.0, "oz": 0.0, "oy": 0.0,
             "n": "%d 条指南" % len(c["marbles"]),
             "zh": c["name"], "k": 0, "w": 0, "br": 0, "f": 0,
-            "id": "pre6-" + c["key"], "s": "pre6", "p": None,
+            "id": "pre6-" + c["key"], "s": "pre6", "p": None, "cov": 0,
             "u": c["name"], "bk": c0["bk"],
             "quote": c.get("quote", ""), "target": c.get("target", ""),
         })
@@ -647,7 +647,7 @@ def build_mb():
                 pts.append({"c": ci, "ox": math.cos(ang) * rr, "oz": math.sin(ang) * rr,
                             "oy": (h(pi * 5.1) - 0.5) * 4, "n": P[pi]["n"],
                             "k": 0 if P[pi]["t"] == 0 else 1, "w": P[pi]["s"],
-                            "cv": P[pi]["cv"], "f": 0, "id": P[pi]["id"], "s": None,
+                            "cv": P[pi]["cv"], "f": 0, "cov": 0, "id": P[pi]["id"], "s": None,
                             "t": P[pi]["t"], "a1": P[pi]["a1"], "a2": P[pi]["a2"],
                             "u": cc["nm"], "bk": cc["bk"]})
     # 引力：内部先修边（md 上是 [先会, 解锁, 硬/软]），另加跨科目星桥
@@ -701,8 +701,8 @@ def main():
             continue
         if p["id"] in un_ids:
             continue
-        p["f"] = 1 if p["k"] in (0, 1) else 0     # 0 恒星=概念, 1 行星=技能
-        own_only += p["f"]
+        p["cov"] = 1 if p["k"] in (0, 1) else 0   # 1=教材独有；f 是运行时展开因子，不能复用
+        own_only += p["cov"]
     # 他们：只在判定表里有的（= 数学 514）；form 有形无概念 / none 不编不教
     # 英语 327 条没有对照表，不参与"独有"判定，否则会把整片英语星云错标成孤星
     # f=3 = 学前有：教材不编，但《3—6岁指南》数学认知有目标 —— 不算"他们独有"的缺口，
@@ -711,10 +711,10 @@ def main():
     for p in pmb:
         if p["id"] in all_rows and p["id"] not in has_ids:
             if p["id"] in gmap:
-                p["f"] = 3
+                p["cov"] = 3
                 pre_only += 1
             else:
-                p["f"] = 2
+                p["cov"] = 2
                 their_only += 1
 
     # 两朵盘的口径行要同构：都写"各科多少条"，不写"3 科"这种只有一边成立的话
@@ -804,8 +804,8 @@ def main():
          "coreK": 0.90,
          # 团雾底噪：0.42 → 0.28（模板 drawFog 的 CF），两边各有各的值
          "cellFog": 0.28,
-         # 21 环抽稀成 11 条线（模板 drawRings 的 step）：抽的是线，刻度与点击仍是 21 环
-         "ringStep": 2,
+         # 21 环抽稀成 7 条线（模板 drawRings 的 step）：抽的是线，刻度与点击仍是 21 环
+         "ringStep": 3,
          # 大星云臂雾按半径外旋；数值与 Marble 星团的 dθ/dr 相同（见 TW_R）
          "twist": TW_R,
 "ruler": [b["label"] for b in dcn["books"]], "cells": ccn, "pts": pcn,

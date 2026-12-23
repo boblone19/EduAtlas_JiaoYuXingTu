@@ -27,12 +27,14 @@ import pymupdf
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "raw_material" / "elementary-school"
 
-# 文件名 → 讲号 / 板块 / 文档类型。文件名本身不太规整（有点号、有空格、有半个括号），
-# 所以只认三个硬锚点：开头的讲号、`【基】/【阅】`、`随堂笔记/通关手册`。
+# 文件名 → 讲号 / 板块 / 文档类型。文件名本身不太规整（有点号、有空格、有半个括号、
+# 有的册没有【板块】），所以只认三个硬锚点：开头的讲号、`【基/阅/作/口】`（可缺）、
+# `随堂笔记/通关手册`。板块缺了不猜，交给手工整理时定。
 NAME_RE = re.compile(r"^(\d+)[\.、\s]*")
-BAND_RE = re.compile(r"【(基|阅)】")
-TITLE_RE = re.compile(r"】(.*?)[（(]?\s*(随堂笔记|通关手册)")
+BAND_RE = re.compile(r"[【（(]\s*(基|阅|作|口)\s*[】）)]")
 DOC_TYPES = ("随堂笔记", "通关手册")
+DOC_SUFFIX_RE = re.compile(r"[（(]?\s*(随堂笔记|通关手册)\s*(pdf)?\s*[）)]?\s*$", re.I)
+GRADE_RE = re.compile(r"^[一二三四五六][上下]")
 
 
 def sha256(p: Path) -> str:
@@ -51,9 +53,12 @@ def parse_name(p: Path) -> dict:
     b = BAND_RE.search(name)
     band = b.group(1) if b else ""
     doc = next((d for d in DOC_TYPES if d in name), "")
-    t = TITLE_RE.search(name)
-    title = (t.group(1) if t else stem).strip(" .　、")
-    title = re.sub(r"\s+", "", title)
+    # 标题：去讲号、去【板块】、去文档后缀，剩下的就是讲名（各册写法不一，一律这样收）
+    title = NAME_RE.sub("", stem)
+    title = BAND_RE.sub("", title)
+    title = GRADE_RE.sub("", title)
+    title = DOC_SUFFIX_RE.sub("", title)
+    title = re.sub(r"[\s　、.．]+", "", title)
     return {"no": no, "band": band, "doc": doc, "title": title}
 
 
