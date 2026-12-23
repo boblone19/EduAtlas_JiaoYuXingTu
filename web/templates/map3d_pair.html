@@ -295,7 +295,13 @@ let offRings = new Set();  // 被熄灭的星环 li（册 / 年龄圈）
 let inspectRing = -1;       // 双击标尺后查看清单的星环，不参与筛选
 let hoverLab = -1;
 function subActive(w){ return !offSubs.has(w); }
-function ringActive(li){ return !offRings.has(li); }
+function ringActive(li){
+  if(offRings.has(li)) return false;
+  // 全一册（如九年级全，li=19.5）骑在相邻上下册之间：任一相邻册仍激活就保留，两册都熄灭才隐藏。
+  if(typeof li !== "number" || Number.isInteger(li)) return true;
+  const a = Math.floor(li), b = Math.ceil(li);
+  return !offRings.has(a) || !offRings.has(b);
+}
 function cellActive(g,c){ return c && subActive(c.w) && ringActive(c.li); }
 function pointActive(g,p){ const c = g.cells[p.c]; return c && subActive(p.w) && ringActive(c.li); }
 function resetFilters(){ offSubs.clear(); offRings.clear(); inspectRing = -1; }
