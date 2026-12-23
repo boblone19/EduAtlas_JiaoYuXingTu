@@ -972,6 +972,9 @@ function drawRuler(g){
     const y = it.y, on = it.on;
     c.fillStyle = `rgba(${rgb},0.30)`;
     if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
+    // 窄屏文字按 step 抽稀，但每个非 ghost 环的刻度都保留筛选/双击清单热区，
+    // 避免被抽掉文字的环无法从标尺恢复。
+    if(!it.gh) g.lab.push({x: left ? tx-13 : tx+13, y: y+4, li: it.li});
     if(it.li % step && !isPre(it.li)) return;
     c.font = ((on || it.hov) ? "600 " : "") + baseF + "px system-ui"; c.textAlign = left ? "right" : "left";
     const twText = c.measureText(it.txt).width;
@@ -988,7 +991,6 @@ function drawRuler(g){
       c.fillStyle = "rgba(110,128,154,0.35)";
       c.fillRect(left ? tx-13-twText : tx+13, y+1, twText, 1);
     }
-    if(!it.gh) g.lab.push({x: left ? tx-13 : tx+13, y: y+4, li: it.li});
   });
   // 星系名 + 口径 + 进入提示（压在星点上，必须带一层暗描边才读得清）
   const mid = (b.x0+b.x1)/2;
@@ -1276,7 +1278,7 @@ function crumb(){
   const g = G[focus];
   subEl.style.display = "none";
   crumbEl.className = "on";
-  // 三级可回退：星系群 › 星系 › 科目（大星云）› 星环（册）› 子星云（单元）
+  // 三级可回退：星系群 › 星系 › 星环（册/年龄）› 子星云（单元）
   const parts = [`<a href="#" id="cback">← 星系群</a>`, `<b>${esc(g.title)}</b>`];
   if(filterCount() > 0){
     parts.push(`<i>›</i><a href="#" id="creset">重置筛选</a>`);
@@ -1488,10 +1490,13 @@ function placed(x,y){ tip.style.left = Math.min(x+16, W-330)+"px"; tip.style.top
 function rulerHit(x,y){
   if(focus<0) return -1;
   const g = G[focus];
+  let best = -1, bd = g_stack ? 4 : 10;
   for(const L of (g.lab||[])){
-    if(Math.abs(y-L.y) < 10 && Math.abs(x-L.x) < 46) return L.li;
+    if(Math.abs(x-L.x) >= 46) continue;
+    const d = Math.abs(y-L.y);
+    if(d < bd){ bd = d; best = L.li; }
   }
-  return -1;
+  return best;
 }
 
 function hover(x,y){
