@@ -1353,52 +1353,42 @@
     var paras = bodies.length ? bodies : displays;
 
     if (paras.length || prompts.length || words.length) {
-      /* D-279：课文原文用和「单元编排」卡同一副壳（米白底 / 细边框 / 虚线下分隔），
-         用户要的就是那种卡的显示方式。这张卡不折叠——课文是要读的，不该再多一次点击。
-         D-280：识字课的 body 不是课文，是「天地人 / 你我他」这种识字词串，套一个
-         大卡说「2 段课文」既不伦不类，又跟下面的会认字格子重复。所以识字课换成
-         紧凑卡（slim）：卡头副标写「识字词串」，正文按普通行排、字号与练习行一致。 */
+      /* D-281：这一段不再套卡片（卡片是 D-279 那一轮加的），改成和「会认字」完全
+         同一副样子——一个 sectionTitle + 素排内容；标题按用户口径叫「课文原文」。
+         D-280：识字课的 body 是「天地人 / 你我他」这种识字词串，副标里说明，
+         不假装是「N 段课文」。 */
       var slim = content.type === "literacy";
-      var card = el("div", "text-card" + (slim ? " is-slim" : ""));
-      var head = el("div", "tc-head");
-      head.appendChild(el("b", null, "课文练习"));
-      var headBits = [slim ? "识字词串" : "教材原文"];
-      if (!slim && paras.length > 2) headBits.push(paras.length + " 段");
-      if (promptLines.length || words.length) headBits.push("练习 " + (promptLines.length + words.length) + " 条");
-      head.appendChild(el("span", "tc-sub", headBits.join(" · ")));
-      card.appendChild(head);
-
-      /* 按页分组但不印页码（D-278）：语文园地这类条目里，同一课号下混着
-         好几个栏目（识字加油站 / 字词句运用 / 日积月累 / 和大人一起读），平铺会读成
-         一篇长课文；换页处只画一条淡分隔线，阅读课文同页多段则照常连排。 */
-      var lastPage = null;
-      paras.forEach(function (b, i) {
-        if (i > 0 && b.page && b.page !== lastPage) {
-          card.appendChild(el("div", "para-sep"));
-        }
-        lastPage = b.page;
-        /* 教材把课文标题也抽成一段（「说话①」，① 是教材的脚注号），放进正文像第一句话。
-           首段如果短、又以圈码收尾，就当标题排，圈码只表示脚注，不参与正文。 */
-        var t = b.text || "";
-        if (!slim && i === 0 && t.length <= 10 && /[①②③④⑤]$/.test(t)) {
-          card.appendChild(el("div", "para-title", t.replace(/[①②③④⑤]$/, "")));
-        } else if (slim) {
-          card.appendChild(el("div", "tc-line", t));
-        } else {
-          card.appendChild(el("p", "para", t));
-        }
-      });
-      if (paras.length && (promptLines.length || words.length)) {
-        card.appendChild(el("div", "ub-h", "练习 · 教材原文"));
+      if (paras.length) {
+        panel.appendChild(sectionTitle("课文原文", slim ? "识字词串" : paras.length + " 段"));
+        /* 按页分组但不印页码（D-278）：语文园地这类条目里，同一课号下混着
+           好几个栏目（识字加油站 / 字词句运用 / 日积月累 / 和大人一起读），平铺会读成
+           一篇长课文；换页处只画一条淡分隔线，阅读课文同页多段则照常连排。 */
+        var lastPage = null;
+        paras.forEach(function (b, i) {
+          if (i > 0 && b.page && b.page !== lastPage) {
+            panel.appendChild(el("div", "para-sep"));
+          }
+          lastPage = b.page;
+          /* 教材把课文标题也抽成一段（「说话①」，① 是教材的脚注号），放进正文像第一句话。
+             首段如果短、又以圈码收尾，就当标题排，圈码只表示脚注，不参与正文。 */
+          var t = b.text || "";
+          if (!slim && i === 0 && t.length <= 10 && /[①②③④⑤]$/.test(t)) {
+            panel.appendChild(el("div", "para-title", t.replace(/[①②③④⑤]$/, "")));
+          } else {
+            panel.appendChild(el("p", "para", t));
+          }
+        });
       }
-      promptLines.forEach(function (line) {
-        card.appendChild(el("div", "tc-line", line));
-      });
-      words.forEach(function (b) {
-        card.appendChild(el("div", "tc-line",
-          "· 读一读词语：" + (b.items || []).join("　") + (b.pinyin ? "（" + b.pinyin + "）" : "")));
-      });
-      panel.appendChild(card);
+      if (promptLines.length || words.length) {
+        panel.appendChild(sectionTitle("练习", "教材原文"));
+        promptLines.forEach(function (line) {
+          panel.appendChild(el("div", "list-line", line));
+        });
+        words.forEach(function (b) {
+          panel.appendChild(el("div", "list-line",
+            "· 读一读词语：" + (b.items || []).join("　") + (b.pinyin ? "（" + b.pinyin + "）" : "")));
+        });
+      }
     }
     if (els.length) {
       /* 单元级的「教材要求」一单元里每课都一样，摊在每课顶上会把本课生字挤到首屏之外。
