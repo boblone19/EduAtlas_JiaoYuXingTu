@@ -341,6 +341,15 @@ def main() -> None:
     goals_doc = read_json(goals_path)
     extras_doc = read_json(extras_path) if extras_path.exists() else {"lessons": {}}
     lessons = [read_json(p) for p in sorted((base / "lessons").glob("*.json"))]
+    # 课时顺序 = 教材顺序 = 印刷页码顺序（D-272）。
+    # 不能按文件名排：文件名带 b(读书吧) / l(课文) / o(口语交际) / r(园地) / w(习作) 前缀，
+    # 字典序会把「快乐读书吧」排到单元最前（一上第一单元）、把「习作」排到「语文园地」之后
+    # （三上起几乎每个单元）。页码缺失的排到最后，同类内部保持原文件名序（sorted 稳定）。
+    def page_key(l):
+        pg = (l.get("source_pages") or {}).get("printed_start")
+        return pg if isinstance(pg, int) and pg > 0 else 10 ** 6
+
+    lessons.sort(key=page_key)
 
     # ---- 先算全册统计，用于填充单元目标里的 {read_count} 等占位
     per_unit: dict[str, dict[str, set]] = {}

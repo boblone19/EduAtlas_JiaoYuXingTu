@@ -334,6 +334,13 @@ def parse_toc(doc: pymupdf.Document) -> tuple[list[dict], int]:
         if "语文园地" in title[1:] and not title.startswith("语文园地"):
             repairs.append(f"目录标题粘连：{title}")
             title = title.split("语文园地")[0]
+        # 目录里「快乐读书吧」与它的主题分两行，抽取后会粘成「快乐读书吧读书真快乐」；
+        # 补回分隔符，和别的册「快乐读书吧：读古典名著，品百味人生」写法对齐
+        if title.startswith("快乐读书吧") and len(title) > len("快乐读书吧"):
+            rest = title[len("快乐读书吧"):].lstrip("：:· 　")
+            if rest:
+                repairs.append(f"读书吧标题补分隔符：{title} -> 快乐读书吧：{rest}")
+                title = "快乐读书吧：" + rest
         label = pend["label"]
         for key in ("口语交际", "综合性学习", "习作例文", "习作", "写话"):
             if title.startswith(key):
