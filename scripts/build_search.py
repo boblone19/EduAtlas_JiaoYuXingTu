@@ -273,8 +273,10 @@ def main() -> None:
     payload = json.dumps({"chn": chn, "math": math, "en": en, "phy": phy, "chem": chem,
                           "chnj": chnj, "hist": hist},
                          ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    # D-265：变量与 reset 已从 style.css 挪进 tokens.css，这里必须一起注入
     html = (TPL / "search.html").read_text(encoding="utf-8")
-    html = (html.replace("{{CSS}}", (TPL / "style.css").read_text(encoding="utf-8"))
+    html = (html.replace("{{CSS}}", (TPL / "tokens.css").read_text(encoding="utf-8")
+                         + "\n" + (TPL / "style.css").read_text(encoding="utf-8"))
                 .replace("{{INDEX_JSON}}", payload))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "search.html").write_text(html, encoding="utf-8")

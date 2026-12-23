@@ -301,7 +301,10 @@ def main() -> None:
     total_lessons = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["lessons"] for b in BOOKS)
     # 小学语文的单元数：一册 8 个左右的「识字/课文/语文园地」单元，从册索引里数，不手写
     chn_units = sum(len(read_json(DERIVED / b / "knowledge_index.json")["units"]) for b in BOOKS)
-    css = (TPL / "style.css").read_text(encoding="utf-8") + EXTRA_CSS
+    # D-265：tokens 里的变量与 reset 已经从 style.css 挪走，首页也要先注入 tokens，
+    # 否则 --paper/--ink 这些变量全空（首页自己那段 :root 只剩 --font）。
+    css = ((TPL / "tokens.css").read_text(encoding="utf-8")
+           + (TPL / "style.css").read_text(encoding="utf-8") + EXTRA_CSS)
     ms = math_stats()                      # 18 册合计（顶上的知识点总数要用）
     msp = math_stats("math-g[1-6]*")        # 小学 12 册口径（小学数学那张卡）
     es = en_stats()

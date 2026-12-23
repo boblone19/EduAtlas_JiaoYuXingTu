@@ -5570,3 +5570,8 @@ g1 两册 `line` 未重打；跨册汇总未做（用户要求「先把 2、3 �
 - 新增学科接入清单（`docs/SPEC`）未写。
 - `build_all` 顺带重打了 `data/derived/*.json`、`chnmap.html` 等文件，差异只是排序与 `generated_at` 时间戳，本次提交不包含它们。
 
+### 补记：首页与搜一搜页也内联 `style.css`（同日修正）
+变量从 `style.css` 挪进 `tokens.css` 之后，**凡是只注入 `style.css` 的页面就丢了全部变量**——`build_shelf.py`（门户首页 `index.html`）和 `build_search.py`（`search.html`）都是这种写法，重打后纸色背景、墨色、线色全空，页面发白。
+已在两个脚本里改成「`tokens.css` + `style.css`」按顺序注入（首页的 `EXTRA_CSS` 仍排最后，它自己的 `.stat/.card` 覆盖照旧生效）。另扫了一遍 `output/web/**/*.html`：凡出现 `var(--paper)` 的都已有 `--paper:` 定义，**没有第二个漏网的页面**。
+
+
