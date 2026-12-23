@@ -23,6 +23,7 @@ MATH = ROOT / "data" / "derived" / "math"
 EN = ROOT / "data" / "derived" / "en"
 PHY = ROOT / "data" / "derived" / "phy"
 CHEM = ROOT / "data" / "derived" / "chem"
+BIO = ROOT / "data" / "derived" / "bio"
 # D-228：初中语文已并进 chn/（册号 chn-g7a…chn-g9b），读的仍是 outline.json
 CHN_J = CHN
 OUT = ROOT / "output" / "web"
@@ -39,6 +40,7 @@ EN_JUNIOR = ["en-g7a", "en-g7b", "en-g8a", "en-g8b", "en-g9a"]
 PHY_BOOKS = ["phy-g8a", "phy-g8b", "phy-g9c"]
 # 化学两册（九上 / 九下）：行粒度是「单元」，可搜内容是课题名 + 课题内小标题
 CHEM_BOOKS = ["chem-g9a", "chem-g9b"]
+BIO_BOOKS = ["bio-g7a"]
 # 初中语文六册：行粒度是「单元」，可搜内容是课文名 + 作者 + 活动名（初中语文没有生字表）
 CHN_J_BOOKS = ["chn-g7a", "chn-g7b", "chn-g8a", "chn-g8b", "chn-g9a", "chn-g9b"]
 # 初中历史（D-230）：行粒度是「单元」，可搜内容是课名 + 课内小标题；另三册源 PDF 为 0 字节，不进来
@@ -197,6 +199,33 @@ def chem_rows(book: str) -> list[dict]:
     return rows
 
 
+def bio_rows(book: str) -> list[dict]:
+    """生物：一行一单元。可搜内容是章名 + 节名 + 节内小标题，颗粒与物理同构。
+
+    `u` 放单元的 index，因为册页用 `#u<index>` 定位。
+    """
+    index = read_json(BIO / book / "knowledge_index.json")
+    rows = []
+    for u in index["units_detail"]:
+        pts = u.get("points", [])
+        secs = [p["title"] for p in pts if p.get("type") == "section"]
+        subs = [p["label"] for p in pts if p.get("type") == "subhead"]
+        chaps = [p["title"] for p in pts if p.get("type") == "chapter"]
+        goals = [g["text"] for g in u.get("goals", [])]
+        rows.append({
+            "b": book,
+            "n": "第%d单元 %s" % (u["no"], u["name"]),
+            "u": u["index"],
+            "p": [u["pages"]["printed_start"], u["pages"]["printed_end"]],
+            # 生物一单元跨 1–2 章、最多四五节，配额要比物理（一单元=一章）宽一档，
+            # 否则「食物链和食物网」这类排在后面的小标题会被截在 14 条之外，搜不到
+            "s": " ".join(clip(s, 20) for s in chaps[:6] + secs[:16]),
+            "k": " ".join(clip(s, 16) for s in subs[:24]),
+            "g": " ".join(clip(g, 26) for g in goals[:4]),
+        })
+    return rows
+
+
 def chn_j_rows(book: str) -> list[dict]:
     """初中语文：一行一单元。可搜内容是课文名 + 作者 + 课文里的小篇目 + 活动名（写作 / 整本书阅读…）。
 
@@ -247,7 +276,7 @@ def hist_rows(book: str) -> list[dict]:
 
 
 def main() -> None:
-    chn, math, en, phy, chem, chnj, hist = [], [], [], [], [], [], []
+    chn, math, en, phy, chem, bio, chnj, hist = [], [], [], [], [], [], [], []
     for b in BOOKS:
         # 初中语文目录也在 chn/ 下（chn-g7a…），但没有 knowledge_index.json，
         # 靠这个存在性判断挑出「小学那 12 册」，初中六册走下面的 chn_j_rows
@@ -263,6 +292,9 @@ def main() -> None:
     for b in CHEM_BOOKS:
         if (CHEM / b / "knowledge_index.json").exists():
             chem += chem_rows(b)
+    for b in BIO_BOOKS:
+        if (BIO / b / "knowledge_index.json").exists():
+            bio += bio_rows(b)
     for b in CHN_J_BOOKS:
         if (CHN_J / b / "outline.json").exists():
             chnj += chn_j_rows(b)
@@ -271,7 +303,7 @@ def main() -> None:
             hist += hist_rows(b)
 
     payload = json.dumps({"chn": chn, "math": math, "en": en, "phy": phy, "chem": chem,
-                          "chnj": chnj, "hist": hist},
+                          "bio": bio, "chnj": chnj, "hist": hist},
                          ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     # D-265：变量与 reset 已从 style.css 挪进 tokens.css，这里必须一起注入
     html = (TPL / "search.html").read_text(encoding="utf-8")
@@ -284,8 +316,8 @@ def main() -> None:
     size = (OUT / "search.html").stat().st_size / 1024
     print(f"-> output/web/search.html  {size:.0f} KB")
     print(f"索引：小学语文 {len(chn)} 课 · 数学 {len(math)} 单元 · 英语 {len(en)} 单元 · "
-          f"物理 {len(phy)} 章 · 化学 {len(chem)} 单元 · 初中语文 {len(chnj)} 单元 · "
-          f"历史 {len(hist)} 单元 · 数据 {len(payload) / 1024:.0f} KB")
+          f"物理 {len(phy)} 章 · 化学 {len(chem)} 单元 · 生物 {len(bio)} 单元（样例）· "
+          f"初中语文 {len(chnj)} 单元 · 历史 {len(hist)} 单元 · 数据 {len(payload) / 1024:.0f} KB")
 
 
 if __name__ == "__main__":

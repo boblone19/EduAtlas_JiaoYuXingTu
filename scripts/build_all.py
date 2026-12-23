@@ -48,6 +48,9 @@ STEPS = [
     # 课外专项讲义（一上）：只抽文本层与页码，给 data/knowledge/chn-g1a/addl_lessons.json 回查；
     # 目录不在时脚本自己跳过（课外专项不是每册都有）
     ("数据·课外专项讲义", "scripts/extract_chn_addl.py"),
+    # 生物只有样例数据（页码为占位），生成器与抽取出同构的 knowledge_index.json；
+    # 真实抽取器到位后把这一步换成 extract_bio*.py + build_bio_knowledge.py 的组合
+    ("数据·生物样例", "scripts/make_sample_bio_index.py"),
     ("页面·语文册页", "scripts/build_web.py"),
     ("页面·数学册页", "scripts/build_math_web.py"),
     ("页面·物理册页", "scripts/build_phy_web.py"),
@@ -57,6 +60,8 @@ STEPS = [
     # 初中历史：单元 → 课 → 课内小标题，颗粒比语文还粗一档，同样只摆结构
     ("页面·初中历史册页", "scripts/build_hist_web.py"),
     ("页面·英语册页", "scripts/build_en_web.py"),
+    # 生物：样例接入（模板抄物理的薄页），验证「新增一科」的接入成本
+    ("页面·生物册页", "scripts/build_bio_web.py"),
     ("页面·主题网格", "scripts/build_map.py"),
     ("页面·立体星图（星系版）", "scripts/build_galaxy.py"),
     ("页面·Marble 单盘（存档）", "scripts/build_marble_galaxy.py"),

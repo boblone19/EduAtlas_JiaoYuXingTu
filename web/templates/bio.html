@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PAGE_TITLE}} · 章节导航</title>
+<style>
+{{TOKENS}}
+  :root{ --chapter:#4c5c0f; --section:#6b7f19; --subhead:#0f766e; --practice:#10b981; }
+  body{font-size:16px;line-height:1.75}
+  /* 页头 / 统计条 / 左栏目录都来自 tokens.css，这里只留生物正文样式 */
+  main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+  .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+  @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
+  article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;
+          box-shadow:var(--shadow);margin-bottom:18px;scroll-margin-top:16px}
+  article h2{margin:0 0 4px;font-size:21px}
+  article h2 span{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+  .goals{margin:16px 0 6px;background:var(--brand-soft);border:1px solid var(--brand-line);
+         border-radius:12px;padding:14px 18px}
+  .goals h3{margin:0 0 8px;font-size:13px;letter-spacing:1px;color:var(--brand-deep)}
+  .goals ol{margin:0;padding-left:20px}
+  .goals li{margin:6px 0;font-size:15px}
+  .goals li b{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:6px;
+              margin-right:6px;vertical-align:2px;letter-spacing:.5px}
+  .goals li b.c{background:#fee2e2;color:#b91c1c}
+  .goals li b.s{background:#dcfce7;color:#15803d}
+  .goals li i{font-style:normal;color:var(--muted);font-size:12px;display:block;margin-top:2px}
+  .chap{margin-top:18px}
+  .chap h3{margin:0;font-size:17px;color:var(--chapter);border-bottom:1px solid var(--line);padding-bottom:6px}
+  .sec{padding:12px 0 4px}
+  .sec h4{margin:0;font-size:16px;color:var(--section)}
+  .sec h4 i{font-style:normal;color:var(--muted);font-size:12.5px;font-weight:400;margin-left:6px}
+  .sh{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+  .sh li{background:#f0fdfa;border:1px solid #cbeae4;color:#0f766e;border-radius:9px;
+         padding:4px 10px;font-size:14px}
+  .tag{margin-top:8px;font-size:12.5px;color:var(--muted)}
+  .tag span{display:inline-block;background:var(--paper-2);border:1px solid var(--line);
+            border-radius:7px;padding:1px 7px;margin-right:6px}
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 60px;color:var(--muted);font-size:13px}
+  .empty{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body class="subj-bio">
+<header class="book-head">
+  <div class="bh-main">
+    <div class="links"><a href="../index.html">← 生物册</a> · <a href="../../index.html">全站首页</a></div>
+    <h1>{{BOOK_TITLE}}</h1>
+    <p>{{PAGE_SUB}}</p>
+  </div>
+  <div class="bh-side">
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+<main class="layout">
+  <nav class="units" id="nav"></nav>
+  <div id="body"></div>
+</main>
+<footer>
+  层级是「单元 → 章 → 节 → 节内小标题」；左栏按「章-节」编号，点一行滚到那一节。
+  <b>本页数据为样例</b>：层级照教材目录手写，页码是占位连号，尚未回查印刷页。
+</footer>
+<script id="data" type="application/json">{{DATA_JSON}}</script>
+<script>
+{{SIDENAV}}
+</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var S = D.stats || {};
+  var el = function(t, c, h){ var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
+
+  [['units','单元'],['chapters','章'],['sections','节'],['subheads','知识点'],['goals','条目标']]
+    .forEach(function(pair){
+      var s = el('div','stat');
+      s.appendChild(el('b', null, String(S[pair[0]] || 0)));
+      s.appendChild(el('i', null, pair[1]));
+      document.getElementById('stats').appendChild(s);
+    });
+
+  var nav = document.getElementById('nav'), body = document.getElementById('body');
+  var units = D.units || [];
+  function pg(p){ return p==null ? '' : 'p'+p; }
+
+  /* 左栏两层：单元作组头，组内一行一节。
+     条目 id 必须带单元号（u1-s101）：节号只在章内唯一，跨单元会撞（1-1 与 2-1 都是 101） */
+  var items = [];
+  units.forEach(function(u){
+    var secCount = u.points.filter(function(p){ return p.type==='section'; }).length;
+    items.push({t:'head', label:'第'+u.no+'单元　'+u.name,
+                count:(u.chapters||0)+' 章 · '+secCount+' 节'});
+    u.points.filter(function(p){ return p.type==='section'; })
+      .sort(function(a,b){ return a.chapter-b.chapter || a.sec-b.sec; })
+      .forEach(function(s){
+        var sid = 'u'+u.index+'-s'+s.sec;
+        items.push({t:'item', id:sid, no:s.chapter+'-'+(s.sec%100),
+                    label:s.title, meta:pg(s.page), href:'#'+sid});
+      });
+  });
+  SideNav.render(nav, {mode:'anchor', current:(location.hash||'').replace('#',''),
+                       items:items, onPick:function(id){ markAnchor(id); }});
+
+  units.forEach(function(u){
+    var art = el('article'); art.id = 'u'+u.index;
+    art.appendChild(el('h2','','第'+u.no+'单元　'+u.name+'<span>'+pg(u.pages.printed_start)+'–'+pg(u.pages.printed_end)+'</span>'));
+
+    var g = u.goals || [];
+    if (g.length) {
+      var box = el('div','goals','<h3>这一单元要会</h3>');
+      var ol = el('ol');
+      g.forEach(function(x){
+        var li = el('li','','<b class="'+(x.type==='skill'?'s':'c')+'">'+(x.type==='skill'?'会做':'知道')+'</b>'+x.text+'<i>'+(x.from||'')+'</i>');
+        ol.appendChild(li);
+      });
+      box.appendChild(ol); art.appendChild(box);
+    }
+
+    var chapters = u.points.filter(function(p){ return p.type==='chapter'; })
+                          .sort(function(a,b){ return a.chapter-b.chapter; });
+    chapters.forEach(function(c){
+      var cw = el('div','chap');
+      cw.appendChild(el('h3','',c.label));
+      u.points.filter(function(p){ return p.type==='section' && p.chapter===c.chapter; })
+        .sort(function(a,b){ return a.sec-b.sec; })
+        .forEach(function(s){
+          var d = el('div','sec'); d.id = 'u'+u.index+'-s'+s.sec;
+          d.appendChild(el('h4','','第'+s.chapter+'章第'+(s.sec%100)+'节　'+s.title+'<i>'+pg(s.page)+'</i>'));
+          var subs = u.points.filter(function(p){ return p.type==='subhead' && p.sec===s.sec; });
+          if (subs.length){
+            var ul = el('ul','sh');
+            subs.forEach(function(h){ ul.appendChild(el('li','',h.label)); });
+            d.appendChild(ul);
+          }
+          var prs = u.points.filter(function(p){ return p.type==='practice' && p.sec===s.sec; });
+          if (prs.length) {
+            d.appendChild(el('div','tag', prs.map(function(p){ return '<span>'+p.label+'　'+pg(p.page)+'</span>'; }).join('')));
+          }
+          cw.appendChild(d);
+        });
+      art.appendChild(cw);
+    });
+    body.appendChild(art);
+  });
+
+  function markAnchor(id){
+    SideNav.setCurrent(String(id));
+    var t = document.getElementById(String(id));
+    if (t) t.scrollIntoView({block:'start'});
+  }
+  window.addEventListener('hashchange', function(){ markAnchor((location.hash||'').replace('#','')); });
+  var first = items.filter(function(it){ return it.t!=='head'; })[0];
+  if (!location.hash && first) location.hash = first.id;
+  else SideNav.setCurrent((location.hash||'').replace('#',''));
+})();
+</script>
+</body>
+</html>

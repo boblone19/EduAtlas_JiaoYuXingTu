@@ -295,6 +295,22 @@ def phy_stats() -> dict:
     return total
 
 
+BIO_BOOKS = ("bio-g7a",)
+
+
+def bio_stats() -> dict:
+    """初中生物（目前 1 册样例）。册页由 build_bio_web.py 生成。"""
+    total = {"units": 0, "chapters": 0, "sections": 0, "subheads": 0, "goals": 0}
+    for b in BIO_BOOKS:
+        p = ROOT / "data" / "derived" / "bio" / b / "knowledge_index.json"
+        if not p.exists():
+            return {}
+        st = read_json(p)["stats"]
+        for k in total:
+            total[k] += st.get(k, 0)
+    return total
+
+
 def main() -> None:
     cards = "\n".join(card(b) for b in BOOKS)
     total_points = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["points"] for b in BOOKS)
@@ -316,11 +332,12 @@ def main() -> None:
     cs = chem_stats()
     cj = chn_j_stats()
     hs = hist_stats()
+    bs = bio_stats()
     # 册数 / 科目数一律现算：加一科、加几册之后，页头和「搜一搜 N 册」会自己跟上
-    # （物理 3 + 化学 2 计作 +5）
+    # （物理 3 + 化学 2 计作 +5，生物按 BIO_BOOKS 计）
     n_books = (len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS) + 5
-               + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS))
-    n_subj = sum(1 for s in ("chn", "math", "en", "phy", "chem", "hist")
+               + len(BIO_BOOKS) + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS))
+    n_subj = sum(1 for s in ("chn", "math", "en", "phy", "chem", "bio", "hist")
                  if (ROOT / "data" / "derived" / s).is_dir())
     # 搜一搜索引收的是 18 册（借册单页 hn 不进索引），单元数是 len(units) 之和，
     # 不等于 math_stats 的 stats.units（那份含 hn 两页，138）。
@@ -411,7 +428,7 @@ def main() -> None:
       <h1>课本 <span>学习工具</span></h1>
       <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
          按学段分开摆：小学 {len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME)} 册（语文 · 数学 · 英语）、
-         初中 {len(JHS_BOOKS) + 3 + 2 + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS)} 册（数学 · 物理 · 化学 · 语文 · 英语 · 历史）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+         初中 {len(JHS_BOOKS) + 3 + 2 + len(BIO_BOOKS) + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS)} 册（数学 · 物理 · 化学 · 生物 · 语文 · 英语 · 历史）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>{n_subj}</b><span>科目</span></div>
@@ -460,8 +477,8 @@ def main() -> None:
     </a>
   </div>
 
-  <div class="section-title">初中 · <b class="stg-n">{len(JHS_BOOKS) + 3 + 2 + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS)}</b> 册
-    <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 语文 6 · 英语 5 · 历史 {len(HIST_BOOKS)}</span>
+  <div class="section-title">初中 · <b class="stg-n">{len(JHS_BOOKS) + 3 + 2 + len(BIO_BOOKS) + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS)}</b> 册
+    <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 生物 {len(BIO_BOOKS)} · 语文 6 · 英语 5 · 历史 {len(HIST_BOOKS)}</span>
   </div>
   <div class="shelf">
     <a class="book" href="chn/index.html#jhs">
@@ -517,6 +534,17 @@ def main() -> None:
         <span><b>{cs.get('goals', 0)}</b>条目标</span>
       </div>
       <div class="flag">知识点颗粒是课题里的「一、二、」小标题（教材 12pt 蓝紫字），比物理更碎一档；教材里 {cs.get('experiments', 0)} 个「实验活动」和 {cs.get('projects', 0)} 个「跨学科实践活动」各算独立一节，页上带暖色角标。化学知识点同样没并进顶部总数</div>
+    </a>
+    <a class="book" href="bio/index.html">
+      <h2>初中生物 <em>{len(BIO_BOOKS)} 册</em></h2>
+      <div class="meta">七上（人教 2024 课标修订）：一单元一页，单元目标 · 章 · 节 · 节内小标题</div>
+      <div class="nums">
+        <span><b>{bs.get('units', 0)}</b>单元</span>
+        <span><b>{bs.get('chapters', 0)}</b>章</span>
+        <span><b>{bs.get('sections', 0)}</b>节</span>
+        <span><b>{bs.get('subheads', 0)}</b>知识点</span>
+      </div>
+      <div class="flag"><b>这一科是样例</b>：按 docs/new-subject-checklist.md 接入，模板与左栏复用物理那套壳；层级照教材目录手写、页码为占位，raw_material 放入生物 PDF 后换成真实抽取结果</div>
     </a>
     <a class="book" href="hist/index.html">
       <h2>初中历史 <em>6 册</em></h2>
