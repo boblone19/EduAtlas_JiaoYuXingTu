@@ -152,14 +152,15 @@
     return [it.answer, it.mine];
   }
 
-  /* ============================ 左栏：课目录 ============================ */
+  /* ============================ 左栏：课时目录 ============================ */
   function renderStats() {
     var stats = D.stats || {};
     var box = $("#stats");
     if (!box) return;
+    /* D-273：术语统一「课时」；知识点是内部颗粒，不对外展示（页头 / 左栏 / 课头
+       三处一起撤掉，免得一处有一处没有） */
     [
-      [stats.lessons, "课目"],
-      [stats.points, "知识点"],
+      [stats.lessons, "课时"],
       [stats.read_char_unique, "会认字"],
       [stats.write_char_unique, "会写字"]
     ].forEach(function (pair) {
@@ -193,12 +194,12 @@
     D.units.forEach(function (u) {
       var lessons = u.lessons.map(function (id) { return D.index[id]; }).filter(Boolean);
       if (!lessons.length) return;
-      items.push({ t: "head", label: (u.name || u.unit_id), count: lessons.length + " 课" });
+      items.push({ t: "head", label: (u.name || u.unit_id), count: lessons.length + " 课时" });
       lessons.forEach(function (l, i) {
         var s = D.index[l.lesson_id] || {};
         items.push({
           t: "item", id: l.lesson_id, no: String(i + 1), label: l.title,
-          meta: (TYPE_LABEL[l.type] || l.type) + " · 知识点 " + l.points,
+          meta: TYPE_LABEL[l.type] || l.type,
           /* D-265：专项不再占左栏一行，只在它的宿主课后面挂一个小签，提示「这课还有拓展」 */
           tag: s.addl ? "拓展" + (s.addl > 1 ? " " + s.addl : "") : "",
           cls: s.addl ? "has-addl" : ""
@@ -237,7 +238,7 @@
     try { history.replaceState(null, "", url); } catch (e) { /* file:// 下可能被拒，忽略 */ }
   }
 
-  /* ============================ 课目页 ============================ */
+  /* ============================ 课时页 ============================ */
   function currentLessonId() {
     var m = /[?&]l=([^&]+)/.exec(location.search);
     return m ? decodeURIComponent(m[1]) : (D.lessonOrder || [])[0];
@@ -306,7 +307,6 @@
     $("#l-title").textContent = content.title;
     var bits = [content.unit,
                 "印刷页 " + content.source_pages.printed_start + "–" + content.source_pages.printed_end];
-    if (summary.points) bits.push(summary.points + " 个知识点");
     /* 这里的「知识卡」是学一学里的扩展卡，跟「拓展」页签的课外专项不是一回事，别写成「扩展」 */
     if (summary.extras) bits.push("知识卡 " + summary.extras);
     $("#l-sub").textContent = bits.join(" · ");
@@ -1395,6 +1395,13 @@
       extras.forEach(function (c) {
         var box = el("div", "ex");
         box.appendChild(el("span", "tag", c.tag));
+        /* 星级＝这张卡的自评难度（1–5，1 星最好懂）。只有手写的选修卡带 star，
+           自动生成的「同音字·本册」卡是课本内容，不显示星标（D-273）。 */
+        if (c.star) {
+          box.appendChild(el("span", "ex-star",
+            new Array(c.star + 1).join("★") + new Array(6 - c.star).join("☆")));
+          box.title = "选修难度自评 " + c.star + " / 5（1 星最好懂）";
+        }
         box.appendChild(el("h4", null, c.title));
         box.appendChild(el("p", null, c.body));
         box.appendChild(el("div", "ask", "问一问：" + c.ask));
@@ -1403,7 +1410,8 @@
       panel.appendChild(grid);
       panel.appendChild(el("div", "empty",
         "这一节都是选修：不是教材原文，按小学生能懂的说法写，来路写在卡片正文里；" +
-        "「同音字·本册」卡例外，那是从书末字表聚类出来的课本内容。"));
+        "「同音字·本册」卡例外，那是从书末字表聚类出来的课本内容。" +
+        "卡片右上角的星数是自评难度：1 星最好懂，5 星最难。"));
     }
   }
 

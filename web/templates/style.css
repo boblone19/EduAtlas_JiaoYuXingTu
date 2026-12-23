@@ -147,7 +147,7 @@
   line-height: 1.9;
 }
 
-/* ---------------- 课目页 ---------------- */
+/* ---------------- 课时页 ---------------- */
 .topbar {
   position: sticky;
   top: 0;
@@ -488,6 +488,13 @@
   border-radius: var(--radius);
   padding: 16px 18px;
   box-shadow: var(--shadow);
+  position: relative;
+}
+/* 选修卡右上角的难度星标（D-273）：★ 实心＝难度，☆ 空心＝没到那儿 */
+.ex-star {
+  position: absolute; top: 14px; right: 14px;
+  font-size: 11px; letter-spacing: 1px; line-height: 1;
+  color: #c8a13a; opacity: .85;
 }
 .ex .tag {
   display: inline-block;
@@ -771,7 +778,7 @@
 .wb-opt:disabled { cursor: default; opacity: 0.9; }
 .wb-done { text-align: center; font-size: 15px; padding: 12px 0; }
 
-/* ---------------- 一册一页：左栏课目录 + 右栏内容 ----------------
+/* ---------------- 一册一页：左栏课时目录 + 右栏内容 ----------------
    语文原来是一册两页（目录页 + 课页），两页各背一份全量数据；
    改成和数学、英语同一套骨架：左边一直能看见整册的课，右边换内容不换页。 */
 .crumb { font-size: 12.5px; margin-bottom: 10px; }
