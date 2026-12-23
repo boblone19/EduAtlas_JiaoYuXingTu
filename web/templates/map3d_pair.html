@@ -315,7 +315,10 @@ function afterFilter(){
   if(focusCell>=0 && G[focus] && !cellActive(G[focus], G[focus].cells[focusCell])){ exitCell(); closeCard(); }
   else if(inspectRing>=0 && G[focus] && card.style.display==="block"){ showRingCard(G[focus], inspectRing); }
   else if(focusCell<0 && inspectRing<0 && card.style.display==="block"){ closeCard(); }
-  pinned = -1; growT0 = performance.now(); crumb(); buildChips(); hint();
+  pinned = -1;
+  hoverLab = -1; hoverPt = null; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
+  tip.style.display = "none";
+  growT0 = performance.now(); crumb(); buildChips(); hint();
 }
 function toggleSub(w){ offSubs.has(w) ? offSubs.delete(w) : offSubs.add(w); afterFilter(); }
 function toggleRing(li){ offRings.has(li) ? offRings.delete(li) : offRings.add(li); afterFilter(); }
