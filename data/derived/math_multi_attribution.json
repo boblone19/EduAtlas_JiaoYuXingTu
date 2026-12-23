@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "subject": "math",
+  "created_at": "2026-12-23",
+  "status_policy": {
+    "approved": "P6b 构建期唯一允许消费的状态；必须有人工复核证据。",
+    "candidate": "待人工最终复核；不进入 build_pair.py，不写入最终 payload。",
+    "rejected": "已做初步排除并留档；不进入 build_pair.py，不写入最终 payload。"
+  },
+  "source": {
+    "poc_script": "scripts/poc_binary_star_math.py",
+    "poc_output": "data/derived/poc_binary_star_math.json"
+  },
+  "groups": [
+    {
+      "group_id": "math-binary-0001",
+      "status": "candidate",
+      "consumed_by_build": false,
+      "canonical_name": "会算同分母分数的加、减法（三上初步认识 ↔ 五下分数加减法）",
+      "primary_point_id": "c:mg-math-g5b-u7-g1",
+      "members": [
+        {
+          "point_id": "c:mg-math-g3a-u8-g3",
+          "book_id": "math-g3a",
+          "unit_id": "math-g3a-u8",
+          "role": "secondary",
+          "evidence": [
+            "poc:explicit_repeat",
+            "poc:exact_name",
+            "poc:shared_chain:分数",
+            "assistant_pre_review"
+          ]
+        },
+        {
+          "point_id": "c:mg-math-g5b-u7-g1",
+          "book_id": "math-g5b",
+          "unit_id": "math-g5b-u7",
+          "role": "primary",
+          "evidence": [
+            "poc:exact_name",
+            "poc:shared_chain:分数",
+            "assistant_pre_review"
+          ]
+        }
+      ],
+      "review": {
+        "confidence": "high",
+        "poc_score": 1.0,
+        "shared_chain_themes": ["分数"],
+        "prerequisite_edge_warning": true,
+        "preliminary_decision": "pending_human_review",
+        "note": "repeat_of 与精确同名是强线索，但三上是分数初步认识、五下是分数加减法，深度不同且存在先修边。只有人工确认二者是同一技能的螺旋复现后才能改为 approved；若确认是进阶关系，应改为 rejected，并继续用递进星桥或引力线表达发展关系。"
+      }
+    },
+    {
+      "group_id": "math-binary-0002",
+      "status": "rejected",
+      "consumed_by_build": false,
+      "canonical_name": "认识轴对称图形 ↔ 认识轴对称图形的对称点和对称轴",
+      "primary_point_id": "c:mg-math-g3b-u1-g1",
+      "members": [
+        {
+          "point_id": "c:mg-math-g3b-u1-g1",
+          "book_id": "math-g3b",
+          "unit_id": "math-g3b-u1",
+          "role": "primary",
+          "evidence": [
+            "poc:fuzzy_name",
+            "poc:shared_chain:图形的运动",
+            "assistant_pre_review"
+          ]
+        },
+        {
+          "point_id": "c:mg-math-g4b-u7-g1",
+          "book_id": "math-g4b",
+          "unit_id": "math-g4b-u7",
+          "role": "secondary",
+          "evidence": [
+            "poc:fuzzy_name",
+            "poc:shared_chain:图形的运动",
+            "assistant_pre_review"
+          ]
+        }
+      ],
+      "review": {
+        "confidence": "medium",
+        "poc_score": 1.0,
+        "shared_chain_themes": ["图形的运动"],
+        "prerequisite_edge_warning": false,
+        "preliminary_decision": "rejected",
+        "note": "后者是在“轴对称图形”基础上扩展到对称点和对称轴，更像概念进阶，不是同一课程实体；保留为主题链或引力关系候选，不进入 bids。"
+      }
+    },
+    {
+      "group_id": "math-binary-0003",
+      "status": "rejected",
+      "consumed_by_build": false,
+      "canonical_name": "同分母分数加减法 ↔ 异分母分数加减法",
+      "primary_point_id": "c:mg-math-g3a-u8-g3",
+      "members": [
+        {
+          "point_id": "c:mg-math-g3a-u8-g3",
+          "book_id": "math-g3a",
+          "unit_id": "math-g3a-u8",
+          "role": "primary",
+          "evidence": [
+            "poc:fuzzy_name",
+            "poc:shared_chain:分数",
+            "assistant_pre_review"
+          ]
+        },
+        {
+          "point_id": "c:mg-math-g5b-u7-g2",
+          "book_id": "math-g5b",
+          "unit_id": "math-g5b-u7",
+          "role": "secondary",
+          "evidence": [
+            "poc:fuzzy_name",
+            "poc:shared_chain:分数",
+            "assistant_pre_review"
+          ]
+        }
+      ],
+      "review": {
+        "confidence": "medium",
+        "poc_score": 0.8,
+        "shared_chain_themes": ["分数"],
+        "prerequisite_edge_warning": false,
+        "preliminary_decision": "rejected",
+        "note": "同分母与异分母的运算对象和算法不同，属于相关技能而非同一星点的多归属；不进入 bids。"
+      }
+    },
+    {
+      "group_id": "math-binary-0004",
+      "status": "rejected",
+      "consumed_by_build": false,
+      "canonical_name": "补全轴对称图形、画平移图形 ↔ 画平移后的图形",
+      "primary_point_id": "c:mg-math-g5a-u4-g1",
+      "members": [
+        {
+          "point_id": "c:mg-math-g5a-u4-g1",
+          "book_id": "math-g5a",
+          "unit_id": "math-g5a-u4",
+          "role": "primary",
+          "evidence": [
+            "poc:fuzzy_name",
+            "assistant_pre_review"
+          ]
+        },
+        {
+          "point_id": "c:mg-math-g7b-u1-g7",
+          "book_id": "math-g7b",
+          "unit_id": "math-g7b-u1",
+          "role": "secondary",
+          "evidence": [
+            "poc:fuzzy_name",
+            "assistant_pre_review"
+          ]
+        }
+      ],
+      "review": {
+        "confidence": "low",
+        "poc_score": 0.8571,
+        "shared_chain_themes": [],
+        "prerequisite_edge_warning": false,
+        "preliminary_decision": "rejected",
+        "note": "局部名称重叠，但单元主题从“图形的运动”转到“线与角”，跨学段且语义范围不同；不进入 bids。"
+      }
+    }
+  ]
+}

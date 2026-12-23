@@ -1,8 +1,9 @@
 # 数学科双星 / 多归属归并 PoC
 
-> 状态：只读 PoC，未接入 `build_pair.py`，未修改 `output/web/map3d-pair.html`。
+> 状态：PoC 与 P6a 复核种子已建立；仍未接入 `build_pair.py`，未修改 `output/web/map3d-pair.html`。
 > 复跑：`python scripts/poc_binary_star_math.py`
-> 输出：`data/derived/poc_binary_star_math.json`
+> 候选输出：`data/derived/poc_binary_star_math.json`
+> 复核种子：`data/derived/math_multi_attribution.json`（`candidate` / `rejected`，构建期暂不消费）
 
 ## 1. 结论
 
@@ -66,11 +67,13 @@ PoC 复用 `build_galaxy.build_payload()` 的数学过滤口径：
 
 结果说明：**名称相似度不能作为双星归属的主依据**。教材螺旋课程中，同一主题会反复出现，但“反复出现”通常是进阶、依赖或主题链，不一定是同一个课程实体的多归属。
 
+P6a 已把初步判断写入 `data/derived/math_multi_attribution.json`：第 1 对为 `candidate`，其余 3 对为 `rejected`；种子文件当前不被构建期消费。
+
 ## 6. 正式数据契约建议
 
 ### 6.1 人工复核映射文件
 
-建议新增 `data/derived/math_multi_attribution.json`，只保存人工确认的分组：
+P6a 已建立种子文件 `data/derived/math_multi_attribution.json`，当前包含 1 个 `candidate` 与 3 个 `rejected` 分组；构建期未来只消费 `approved` 分组。正式 schema 如下：
 
 ```json
 {
@@ -106,9 +109,11 @@ PoC 复用 `build_galaxy.build_payload()` 的数学过滤口径：
 约束：
 
 - `status` 只允许 `approved` / `candidate` / `rejected`；构建期只消费 `approved`。
+- `candidate` / `rejected` 不被 P6b 构建读取；`rejected` 仅保留复核留档。
 - 每个 group 必须有且仅有一个 `primary_point_id`。
-- 每个 member 必须能在 `build_galaxy.build_payload()` 的数学点中找到。
+- 每个 member 必须能在 `build_galaxy.build_payload()` 的数学点中找到，且 `book_id` / `unit_id` 与源单元一致。
 - `evidence` 至少包含 `manual_review`；`repeat_of`、`shared_chain`、`name_similarity` 只能作为辅助证据。
+- 种子中的 `assistant_pre_review` 是助手初筛，不是人工最终批准；`candidate` 必须经人工确认后才能改为 `approved`。
 - 禁止把 `unlock_edges.json` 的先修边直接写进 `bids[]`。
 
 ### 6.2 与现有 `pts[].bids[]` 的关系
@@ -139,7 +144,7 @@ P4 已在最终 pair payload 中预留 `pts[].bids[]`，但当前只是从源单
 
 ## 7. 实施路线
 
-1. **P6a 人工复核种子**：复核本 PoC 的 4 对候选，建立 `math_multi_attribution.json` 的 candidate / rejected 记录；先不接构建。
+1. **P6a 人工复核种子（初版已完成）**：已把 4 对候选写入 `math_multi_attribution.json`：1 个 `candidate`、3 个 `rejected`；仍需人工最终确认 candidate，且本阶段不接构建。
 2. **P6b 构建期接入**：`build_pair.py` 只读取 approved 分组，校验 point id、主归属和去重，写入最终 `pts[].bids[]`；不改变几何与默认视觉。
 3. **P6c 星卡展示**：星卡列出全部归属；`bids.length > 1` 时显示小双星标记，CDP 验证普通点无变化。
 4. **P6d 扩展科目**：数学口径稳定后，再复制到语文 / 英语 / 物理 / 化学；每个科目必须有自己的人工映射或可靠稳定 ID，不能直接套用名称相似度。
@@ -147,6 +152,7 @@ P4 已在最终 pair payload 中预留 `pts[].bids[]`，但当前只是从源单
 ## 8. 验收标准
 
 - fuzzy 候选不得自动写入正式 payload。
+- P6a 种子必须通过 point id、book/unit、唯一 primary 与状态约束校验；`candidate` / `rejected` 不得进入最终 payload。
 - approved 分组的所有 point id 必须存在，主归属唯一，成员去重。
 - 构建日志报告 approved groups、members、覆盖星点数和被拒绝候选数。
 - `bids.length <= 1` 的星点渲染与当前版本一致。
