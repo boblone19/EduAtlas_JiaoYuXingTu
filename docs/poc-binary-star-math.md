@@ -1,6 +1,6 @@
 # 数学科双星 / 多归属归并 PoC
 
-> 状态：P6a 种子与 P6b 构建期加载器已落地；当前无 `approved` 分组，因此静态 payload 与默认视觉不变，双星 UI 未接入。
+> 状态：P6a 种子、P6b 构建期加载器与 P6c 星卡展示已落地；当前无 `approved` 分组，因此默认 payload 与主盘视觉不变，星卡归属 UI 处于待真实 approved 数据激活状态。
 > 复跑：`python scripts/poc_binary_star_math.py`
 > 候选输出：`data/derived/poc_binary_star_math.json`
 > 复核种子：`data/derived/math_multi_attribution.json`（P6b 只消费 `approved`；`candidate` / `rejected` 仅计数留档）
@@ -128,7 +128,9 @@ P6b 已在 `scripts/build_pair.py` 实现 `load_approved_multi_attribution()` �
 
 P4 已在最终 pair payload 中预留 `pts[].bids[]`。P6b 保持字符串数组契约：基础值来自 `reserve_bids()` 派生的主归属册 ID，approved 分组的成员册/单元 ID 再合并进去。
 
-暂不把 `bids[]` 升级为对象数组，因为当前模板仍无运行时消费者，且首个 approved 人工映射尚未出现。P6c 星卡需要展示册/单元标签时，再统一升级为：
+P6c 已接入星卡展示，但没有把 `bids[]` 改成对象数组：存在 approved 分组时，构建期额外写入 `gal.cn.bidLabels` 与 `gal.cn.uidLabels`，前端按 ID 查中文标签；标签表缺失时再用 ID 规则兜底。这样 `bids[]` 保持轻量字符串契约，展示标签与归属 ID 分离。
+
+未来若要在多盘、多科目间复用完整归属对象，再升级为：
 
 ```json
 "bids": [
@@ -137,26 +139,27 @@ P4 已在最终 pair payload 中预留 `pts[].bids[]`。P6b 保持字符串数�
 ]
 ```
 
-升级时必须同步模板星卡、构建校验和 CDP 验证；在那之前，字符串 ID 只承担构建期数据出口，不参与默认渲染。
+升级时必须同步模板星卡、构建校验和 CDP 验证；当前字符串 ID 仍只承担构建期数据出口，主盘不据此绘制归属弧线。
 
-### 6.3 渲染边界
+### 6.3 渲染边界（P6c 已实现星卡层）
 
 - 主盘不画多条归属弧线，避免与引力线、旋臂、递进星桥抢视觉。
-- `bids.length <= 1` 时保持现状，不显示双星标记。
-- `bids.length > 1` 且数据 approved 后，先在星卡中列出全部册 / 单元归属。
-- 小双星标记只作为星点角标或星卡图标，不画轨道线；是否在主盘显示需另行截图验收。
+- `bids.length <= 1` 时保持现状，不显示双星徽标或归属清单。
+- `bids.length > 1` 且数据 approved 后，星卡标题显示「✦✦ 双星」徽标，卡内列出全部册 / 单元归属；标签来自构建期条件写入的 `bidLabels/uidLabels`，缺失时前端用 ID 规则兜底。
+- P6c 不做主盘星点角标或轨道线；主盘角标是否增强需另行截图验收。
 - 人教与 Marble 的跨体系对照不进入 `bids[]`，继续由 `cov`、孤星环和 `marble-cover.html` 表达。
 
 ## 7. 实施路线
 
 1. **P6a 人工复核种子（初版已完成）**：已把 4 对候选写入 `math_multi_attribution.json`：1 个 `candidate`、3 个 `rejected`；仍需人工最终确认 candidate，且本阶段不接构建。
 2. **P6b 构建期接入（初版已完成）**：`build_pair.py` 已实现 approved 加载、校验、去重与 `bids[]` 合并；当前无 approved 分组，构建日志会报告 approved / candidate / rejected 计数，几何与默认视觉不变。
-3. **P6c 星卡展示**：星卡列出全部归属；`bids.length > 1` 时显示小双星标记，CDP 验证普通点无变化。
+3. **P6c 星卡展示（初版已完成）**：星卡标题显示双星徽标，卡内列出全部册 / 单元归属；普通点无变化，主盘不画归属弧线。真实 approved 数据进入后才会在默认产物中出现。
 4. **P6d 扩展科目**：数学口径稳定后，再复制到语文 / 英语 / 物理 / 化学；每个科目必须有自己的人工映射或可靠稳定 ID，不能直接套用名称相似度。
 
 ## 8. 验收标准
 
 - fuzzy 候选不得自动写入正式 payload。
+- P6c 已用临时 approved 夹具验证：多归属星卡出现徽标与清单，普通星点不出现；验证后夹具不提交。
 - P6a 种子必须通过 point id、book/unit、唯一 primary 与状态约束校验；`candidate` / `rejected` 不得进入最终 payload。
 - approved 分组的所有 point id 必须存在，主归属唯一，成员去重。
 - 构建日志报告 approved groups、members、覆盖星点数和被拒绝候选数。

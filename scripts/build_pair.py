@@ -84,6 +84,7 @@ def load_approved_multi_attribution(path, known_meta=None, subject=None):
     """
     stats = {
         "path": path,
+        "subject": subject,
         "approved_groups": 0,
         "approved_members": 0,
         "affected_points": 0,
@@ -505,6 +506,23 @@ def build_cn():
                 "unit_id": _u.get("uid", ""),
             }
     multi_stats = load_approved_multi_attribution(MATH_MULTI_ATTR, known_meta, "math")
+    # P6c：只有存在 approved 归属时才把册/单元标签表放进 payload，避免无数据时扩大静态产物。
+    multi_stats["bid_labels"] = {}
+    multi_stats["unit_labels"] = {}
+    if multi_stats["affected_points"]:
+        for u in U:
+            if multi_stats.get("subject") and u.get("s") != multi_stats["subject"]:
+                continue
+            bid = u.get("bid")
+            if bid:
+                try:
+                    book_label = d["books"][int(u.get("li"))]["label"]
+                except (TypeError, ValueError, IndexError):
+                    book_label = bid
+                multi_stats["bid_labels"].setdefault(bid, book_label)
+            uid = u.get("uid")
+            if uid:
+                multi_stats["unit_labels"].setdefault(uid, u.get("zh") or u.get("name") or uid)
     NB = NEB_ORDER
     nbook = len(d["books"])                       # 18 册 + 学前 3 环 = 21
     dr = (OUTER - R0) / (nbook - 1)               # 环距随册数自适应，与模板 g.dr 同一公式
@@ -968,7 +986,9 @@ def main():
                          [(a, b, h) for a, b, h in ecn if pcn[a]["w"] != pcn[b]["w"]]),
          "age": [b.get("age", "") for b in dcn["books"]],
          "pre": dcn.get("preBooks", 0),
-         "subj": [{"w": k, "name": NEB_NAME[s]} for k, s in enumerate(NEB_ORDER)]},
+         "subj": [{"w": k, "name": NEB_NAME[s]} for k, s in enumerate(NEB_ORDER)],
+         **({"bidLabels": multi_cn["bid_labels"], "uidLabels": multi_cn["unit_labels"]}
+            if multi_cn["affected_points"] else {})},
         {"k": "mb", "title": "星系·海外版", "sub": mb_sub,
          "axis": mb_axis, "side": 1, "enter": "_legacy/map3d-marble.html",
          # D-205：最后两环没有条目起点，只标上界 —— 虚线画，不落星、不可点

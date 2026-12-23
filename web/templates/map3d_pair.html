@@ -66,6 +66,17 @@
   #card .covnote.cn{border-left-color:rgba(255,196,120,.62);background:rgba(255,196,120,.07)}
   #card .covnote.pre{border-left-color:rgba(126,214,160,.62);background:rgba(126,214,160,.07)}
   #card .covnote a{color:#9ccbe8;text-decoration:none;border-bottom:1px solid rgba(156,203,232,.35)}
+  #card .binary-badge{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:20px;font-size:10.5px;
+    letter-spacing:.08em;color:#d8c6ff;background:rgba(151,118,255,.16);border:1px solid rgba(177,151,255,.32);vertical-align:2px}
+  #card .attrnote{margin:9px 0 2px;padding:8px 10px;border-left:2px solid rgba(177,151,255,.58);
+    background:rgba(151,118,255,.07);border-radius:6px;color:#c9c2dd;font-size:11.5px;line-height:1.62}
+  #card .attrnote .attr-title{color:#e1d8ff;font-weight:600;margin-bottom:4px}
+  #card .attrnote ul{margin:2px 0 4px}
+  #card .attrnote li{padding:2px 0 2px 12px;color:#d3cde4}
+  #card .attrnote li:before{background:#8f78d8;top:9px}
+  #card .attr-kind{display:inline-block;min-width:30px;margin-right:6px;padding:0 5px;border-radius:4px;
+    background:rgba(151,118,255,.14);color:#cbbcf5;font-size:10px;text-align:center}
+  #card .attr-id{float:right;margin-left:8px;color:#776f91;font-size:10px}
   #card .x{position:absolute;right:12px;top:10px;font-size:18px;color:#4f6a76;
     cursor:pointer;line-height:1}
   #card .x:hover{color:#cfeaf5}
@@ -1157,6 +1168,41 @@ function covNote(g, p){
   return "";
 }
 
+function attributionFallback(id){
+  let raw = String(id || "");
+  const prefixed = raw.match(/^(?:book|unit):(.+)$/);
+  if(prefixed) raw = prefixed[1];
+  const subjName = {math:"数学", chn:"语文", en:"英语", phy:"物理", chem:"化学"};
+  const unit = raw.match(/^([a-z]+-g\d+[ab])-u(\d+)$/);
+  if(unit){
+    const b = unit[1].match(/^([a-z]+)-g(\d+)([ab])$/);
+    const book = b ? `${subjName[b[1]] || b[1]}${b[2]}年级${b[3] === "a" ? "上" : "下"}` : unit[1];
+    return `${book} · 第${unit[2]}单元`;
+  }
+  const book = raw.match(/^([a-z]+)-g(\d+)([ab])$/);
+  if(book) return `${subjName[book[1]] || book[1]}${book[2]}年级${book[3] === "a" ? "上" : "下"}`;
+  return raw;
+}
+
+function attributionLabel(g, id){
+  if(g.uidLabels && g.uidLabels[id]) return {kind:"单元", label:g.uidLabels[id]};
+  if(g.bidLabels && g.bidLabels[id]) return {kind:"册", label:g.bidLabels[id]};
+  if(/^unit:/.test(id)) return {kind:"单元", label:attributionFallback(id)};
+  if(/^book:/.test(id)) return {kind:"册", label:attributionFallback(id)};
+  return {kind:"归属", label:attributionFallback(id)};
+}
+
+function attributionNote(g, p){
+  const bids = Array.isArray(p.bids) ? p.bids.filter(Boolean) : [];
+  if(bids.length <= 1) return "";
+  const rows = bids.map(id => {
+    const a = attributionLabel(g, id);
+    return `<li><span class="attr-kind">${esc(a.kind)}</span>${esc(a.label)}<span class="attr-id">${esc(id)}</span></li>`;
+  }).join("");
+  return `<div class="attrnote"><div class="attr-title">✦✦ 双星归属 · ${bids.length} 个册/单元</div><ul>${rows}</ul>` +
+    `<div class="why">同一课程实体的多册/多单元归属；主盘不画归属弧线，当前星点位置仍由所属星团决定。</div></div>`;
+}
+
 function showStarCard(g, p){
   const pre = (g.edges||[]).filter(e=>e[1]===p.i).map(e=>e[0]);
   const post = (g.edges||[]).filter(e=>e[0]===p.i).map(e=>e[1]);
@@ -1166,11 +1212,14 @@ function showStarCard(g, p){
   const extra = (p.p ? ` · 教材 p${p.p}` : "")
               + (p.a1 !== undefined ? ` · ${p.a1}${p.a2!==p.a1?"–"+p.a2:""} 岁` : "")
               + (p.br ? ` · <b style="color:#f0c46e">借自湘教版</b>` : "");
+  const binaryBadge = (Array.isArray(p.bids) && p.bids.length > 1)
+    ? `<span class="binary-badge" title="同一课程实体存在多个册/单元归属">✦✦ 双星</span>` : "";
   card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
-    <h3>${esc(p.zh || p.n)}</h3>
+    <h3>${esc(p.zh || p.n)}${binaryBadge}</h3>
     <div class="meta">${esc(g.title)} · ${esc(cell.bk)} · ${esc(kindName(g,p))}${extra}</div>
     ${p.zh ? `<div class="meta" style="color:#5f7784;margin-top:-2px">${esc(p.n)}</div>` : ""}
     ${covNote(g, p)}
+    ${attributionNote(g, p)}
     <div class="k">引 力 · 先 会（${pre.length}）</div>
     ${pre.length ? `<ul>${pre.slice(0,10).map(nm).join("")}</ul>`
                  : `<div style="color:#5f7784;font-size:12px">没有直接先修，属起点</div>`}
