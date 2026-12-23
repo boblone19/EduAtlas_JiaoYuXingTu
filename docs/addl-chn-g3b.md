@@ -2,7 +2,7 @@
 
 > 2026-12-23 · 对应 `raw_material/elementary-school/chn-g3b-addl/`（21 讲 × 2 份 PDF）
 > 数据：`data/derived/chn/chn-g3b/addl/source_text.json`（脚本抽）+ `data/knowledge/chn-g3b/addl_lessons.json`（结构化）
-> 页面：`output/web/chn/chn-g3b/index.html` 宿主课的「拓展」页签（左栏该课行尾绿色小签「拓展 N」）+ `?l=addl-index` 册级总表
+> 页面：`output/web/chn/chn-g3b/index.html` 宿主课的「内容拓展」页签（左栏该课行尾绿色小签「内容拓展 N」）+ `?l=addl-index` 册级总表
 > 形态：**2026-12-23 起按 D-268 改造**——原来「一讲一个影子课、左栏一行『讲N』」，现在一讲是锚点那一课里的一节；本文里「讲页三页签」等描述记的是当时的形态，现行入口见 D-268
 > 决策：D-256～D-263
 

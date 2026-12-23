@@ -136,6 +136,7 @@ def build_one(book: str) -> None:
                 "topics": [{
                     "id": t["id"], "no": t["no"], "title": t["title"], "line": t.get("line", ""),
                     "band": t["band"], "quiz": len(t.get("quiz") or []), "drills": len(t.get("drills") or []),
+                    "star": t.get("star"),
                     "anchor": first(t, "title") or "", "page": first(t, "page"),
                     "host": t.get("host"), "host_title": first(t, "title") or "",
                 } for t in here],

@@ -44,6 +44,14 @@
     }
     return a;
   }
+  /* 难度星标：★ 实心＝难度，☆ 空心＝没到那儿。知识扩展卡（D-273）与内容拓展讲（D-274）
+     共用这一套画法，不各写一份，免得两处星星数法不一样。 */
+  function starChip(n, cls) {
+    var s = el("span", "star-chip" + (cls ? " " + cls : ""),
+      new Array(n + 1).join("★") + new Array(6 - n).join("☆"));
+    s.title = "难度自评 " + n + " / 5（1 星最好懂）";
+    return s;
+  }
   function deTone(s) {
     var map = {};
     Object.keys(TONE_TABLE).forEach(function (base) {
@@ -157,7 +165,7 @@
     var stats = D.stats || {};
     var box = $("#stats");
     if (!box) return;
-    /* D-273：术语统一「课时」；知识点是内部颗粒，不对外展示（页头 / 左栏 / 课头
+    /* D-275：术语统一「课时」；知识点是内部颗粒，不对外展示（页头 / 左栏 / 课头
        三处一起撤掉，免得一处有一处没有） */
     [
       [stats.lessons, "课时"],
@@ -200,8 +208,9 @@
         items.push({
           t: "item", id: l.lesson_id, no: String(i + 1), label: l.title,
           meta: TYPE_LABEL[l.type] || l.type,
-          /* D-265：专项不再占左栏一行，只在它的宿主课后面挂一个小签，提示「这课还有拓展」 */
-          tag: s.addl ? "拓展" + (s.addl > 1 ? " " + s.addl : "") : "",
+          /* D-265：专项不再占左栏一行，只在它的宿主课后面挂一个小签，提示「这课还有内容拓展」
+             D-274：页签与小签统一叫「内容拓展」，与学一学里的「知识扩展」区分开 */
+          tag: s.addl ? "内容拓展" + (s.addl > 1 ? " " + s.addl : "") : "",
           cls: s.addl ? "has-addl" : ""
         });
       });
@@ -211,7 +220,7 @@
       current: curId,
       items: items,
       note: (D.addl && D.addl.count)
-        ? "带绿色「拓展」小签的课，右栏多一个「拓展」页签：那是课外专项 " + D.addl.count + " 讲，"
+        ? "带绿色「内容拓展」小签的课，右栏多一个「内容拓展」页签：那是课外专项 " + D.addl.count + " 讲，"
           + "不是教材内容，挂在这一课讲得上的那处（课后题 / 园地 / 习作），不混进「N 课」的计数。"
         : "",
       onPick: function (id) { goLesson(id); }
@@ -336,13 +345,13 @@
       if (curTab === "homo") curTab = "explore";
     }
 
-    /* 拓展（D-265）：专项挂在这一课的「拓展」页签里。没有配专项的课，页签直接藏掉。
+    /* 内容拓展（D-265 / D-274）：专项挂在这一课的「内容拓展」页签里。没有配专项的课，页签直接藏掉。
        一页挂几讲就写几个数（《棉花姑娘》挂 2 讲），点进来先看到两条，不点开也能扫。 */
     var attach = pack.addlAttach || [];
     var addlTab = document.querySelector('#l-tabs button[data-tab="addl"]');
     if (addlTab) {
       addlTab.hidden = !attach.length;
-      addlTab.textContent = attach.length > 1 ? "拓展 " + attach.length : "拓展";
+      addlTab.textContent = attach.length > 1 ? "内容拓展 " + attach.length : "内容拓展";
       if (!attach.length && curTab === "addl") curTab = "explore";
     }
     if (attach.length) renderAttach($("#panel-addl"), attach, content);
@@ -858,7 +867,7 @@
     banner.appendChild(el("b", null, "课外专项总表"));
     banner.appendChild(el("span", null,
       "这一册的专项不是教材内容，也不单独成课：每一讲都挂在教材里点得到它的那一课（课后题 / 园地 / 习作），"
-      + "右栏那一课多一个「拓展」页签，讲方法 → 当场判分 → 做错的进错题本。这里把 " + (meta.count || 0) + " 讲一次看全。"));
+      + "右栏那一课多一个「内容拓展」页签，讲方法 → 当场判分 → 做错的进错题本。这里把 " + (meta.count || 0) + " 讲一次看全。"));
     panel.appendChild(banner);
 
     /* 两种看法：按单元（挂点在左栏长什么样）／按能力线（这一册每条线各练了几讲）。
@@ -925,9 +934,10 @@
           var mid = el("span", "mid");
           mid.appendChild(el("b", null, t.title));
           var bits = [t.line, t.band === "阅" ? "阅读方法" : "基础知识"];
-          if (t.anchor) bits.push("挂《" + t.anchor + "》" + (t.page ? " p" + t.page : "") + " 的「拓展」");
+          if (t.anchor) bits.push("挂《" + t.anchor + "》" + (t.page ? " p" + t.page : "") + " 的「内容拓展」");
           mid.appendChild(el("em", null, bits.join(" · ")));
           row.appendChild(mid);
+          if (t.star) row.appendChild(starChip(t.star));
           row.appendChild(el("span", "cnt", "讲义题 " + t.drills + " · 判分 " + t.quiz));
           row.onclick = function () { goAddl(t.id); };
           list.appendChild(row);
@@ -980,7 +990,7 @@
         });
       });
       body.appendChild(el("div", "addl-mapnote",
-        "这一册 " + topics.length + " 讲按能力线摊平：枝是一条线，叶是一讲，点叶子打开它挂的那一课的「拓展」并定位到这一讲。"
+        "这一册 " + topics.length + " 讲按能力线摊平：枝是一条线，叶是一讲，点叶子打开它挂的那一课的「内容拓展」并定位到这一讲。"
         + "同一讲只出现在它主挂的那条线上，其余用到的地方写在那一讲的「教材里用得上它」里。"));
       if (!branches.length) {
         body.appendChild(el("p", "empty", "这一册还没有能力线。"));
@@ -993,8 +1003,8 @@
     if (meta.note) panel.appendChild(el("div", "empty", meta.note));
   }
 
-  /* 拓展页签里的一节（一讲）。整讲内容都在这里，不再另开一页：
-     头是讲名与出处，下面是「为什么挂在这一课 → 要做到 → 方法 → 词语库 → 易错 → 讲义上的题 → 锚点」，
+  /* 内容拓展页签里的一节（一讲）。整讲内容都在这里，不再另开一页：
+     头是讲名、出处与难度星，下面是「为什么挂在这一课 → 要做到 → 方法 → 词语库 → 易错 → 讲义上的题 → 锚点」，
      末尾两个按钮把「练一练」和「方法树」就地展开，不切页签、不换页。 */
   function addlSection(t) {
     var sec = el("section", "addl-sec");
@@ -1005,6 +1015,8 @@
     head.appendChild(el("em", null,
       [t.line, t.band === "阅" ? "阅读方法" : "基础知识", addlOrigin(t)]
         .filter(Boolean).join(" · ")));
+    /* D-274：讲也有难度星，和知识扩展卡同一套（★实心＝难度，☆空心） */
+    if (t.star) head.appendChild(starChip(t.star));
     sec.appendChild(head);
     if (t.why) sec.appendChild(el("div", "addl-why", "为什么挂在这一课：" + t.why));
     var panel = sec;
@@ -1134,11 +1146,12 @@
     if (!panel) return;
     var total = list.reduce(function (n, t) { return n + (t.quiz || []).length; }, 0);
     var banner = el("div", "addl-banner");
-    banner.appendChild(el("b", null, "拓展 · 课外专项（选修 · 非课本内容）"));
+    banner.appendChild(el("b", null, "内容拓展 · 课外专项（选修 · 非课本内容）"));
     banner.appendChild(el("span", null,
       "不是教材内容：《" + (content && content.title || "这一课") + "》挂 " + list.length + " 讲，"
       + "方法整理自本册专项讲义，练习题与答案本项目另编，原卷与解析没有搬进来。"
-      + (total ? "每一节末尾「练一练 " + total + " 题」当场判对错，做错自动进错题本。" : "")));
+      + (total ? "每一节末尾「练一练 " + total + " 题」当场判对错，做错自动进错题本。" : "")
+      + "讲名右边的星数是难度自评：1 星最好懂，5 星最难。"));
     panel.appendChild(banner);
     if (D.addl && D.addl.index) {
       var back = el("a", "addl-back", "← 课外专项总表 · 这册 " + D.addl.count + " 讲都挂在哪一课");
@@ -1321,22 +1334,40 @@
   function renderExplore(panel, content, knowledge, goals, extras) {
     var els = (goals || []).filter(function (g) { return g.type === "element"; });
     var rest = (goals || []).filter(function (g) { return g.type !== "element"; });
-    if (els.length) {
-      panel.appendChild(sectionTitle("教材要求这一单元做到", els.length + " 条 · 单元扉页原文"));
-      var box = el("div", "goal-els");
-      els.forEach(function (g) {
-        var row = el("div", "goal-el");
-        row.appendChild(el("span", "t", g.text));
-        if (g.page) row.appendChild(el("span", "p", "p" + g.page));
-        box.appendChild(row);
-      });
-      panel.appendChild(box);
-    }
-    if (rest.length) {
-      panel.appendChild(sectionTitle("这一单元的编排", rest.length + " 条 · 按教材目录推的"));
-      var ol = el("ol", "goal-list");
-      rest.forEach(function (g) { ol.appendChild(el("li", null, g.text)); });
-      panel.appendChild(ol);
+    if (els.length || rest.length) {
+      /* 单元级的「教材要求 + 编排」一单元里每课都一样，摊在每课顶上会把本课生字挤到首屏之外。
+         收成一张默认折叠的单元卡：单元第一课展开（那里是「进单元」的自然位置），其余课只留一行，
+         点一下就展开——信息一条没删，重复的只是那一行（D-274）。 */
+      var unit = (D.units || []).filter(function (u) { return u.unit_id === knowledge.unit_id; })[0];
+      var isFirst = !!(unit && (unit.lessons || [])[0] === content.lesson_id);
+      var brief = el("details", "unit-brief");
+      if (isFirst) brief.open = true;
+      var sum = el("summary");
+      sum.appendChild(el("b", null, content.unit || "这一单元"));
+      var bits2 = [];
+      if (els.length) bits2.push("单元要求 " + els.length + " 条");
+      if (rest.length) bits2.push("编排 " + rest.length + " 条");
+      sum.appendChild(el("span", "ub-sub",
+        bits2.join(" · ") + "（整个单元共用，本课不再重复占地方）"));
+      brief.appendChild(sum);
+      if (els.length) {
+        brief.appendChild(el("div", "ub-h", "教材要求这一单元做到 · 单元扉页原文"));
+        var box = el("div", "goal-els");
+        els.forEach(function (g) {
+          var row = el("div", "goal-el");
+          row.appendChild(el("span", "t", g.text));
+          if (g.page) row.appendChild(el("span", "p", "p" + g.page));
+          box.appendChild(row);
+        });
+        brief.appendChild(box);
+      }
+      if (rest.length) {
+        brief.appendChild(el("div", "ub-h", "这一单元的编排 · 按教材目录推的"));
+        var ol = el("ol", "goal-list");
+        rest.forEach(function (g) { ol.appendChild(el("li", null, g.text)); });
+        brief.appendChild(ol);
+      }
+      panel.appendChild(brief);
     }
 
     var groups = [
@@ -1397,11 +1428,7 @@
         box.appendChild(el("span", "tag", c.tag));
         /* 星级＝这张卡的自评难度（1–5，1 星最好懂）。只有手写的选修卡带 star，
            自动生成的「同音字·本册」卡是课本内容，不显示星标（D-273）。 */
-        if (c.star) {
-          box.appendChild(el("span", "ex-star",
-            new Array(c.star + 1).join("★") + new Array(6 - c.star).join("☆")));
-          box.title = "选修难度自评 " + c.star + " / 5（1 星最好懂）";
-        }
+        if (c.star) box.appendChild(starChip(c.star, "ex-star"));
         box.appendChild(el("h4", null, c.title));
         box.appendChild(el("p", null, c.body));
         box.appendChild(el("div", "ask", "问一问：" + c.ask));
