@@ -77,8 +77,61 @@ def pages_of(p: Path) -> list[dict]:
     return out
 
 
+def preflight(books: list[str]) -> None:
+    """材料预检：只读文件名，不开 PDF。给「新加一册专项」用。
+
+    查四件事：① 有没有 <book>-addl/ 目录；② 每讲是不是「随堂笔记 + 通关手册」两份都在；
+    ③ 文件名里有没有【基/阅/作/口】板块（缺了不猜，得手工定）；④ 讲号有没有断号 / 重号。
+    退出码：全部齐 0，有缺 1 —— 可以挂在 build_all 之前当门禁，也可以人肉先跑一遍。
+    """
+    bad = 0
+    for book in books:
+        src = RAW / f"{book}-addl"
+        if not src.is_dir():
+            print(f"{book}: 缺目录 raw_material/elementary-school/{book}-addl/（还没有讲义就跳过）")
+            continue
+        topics: dict[int, dict] = {}
+        for p in sorted(src.glob("*.pdf")):
+            meta = parse_name(p)
+            if meta["no"] is None:
+                print(f"  ! 认不出讲号：{p.name}")
+                bad += 1
+                continue
+            rec = topics.setdefault(meta["no"], {"band": set(), "docs": set(), "files": []})
+            rec["band"].add(meta["band"])
+            rec["docs"].add(meta["doc"])
+            rec["files"].append(p.name)
+        miss, noband = [], []
+        for no in sorted(topics):
+            rec = topics[no]
+            gone = [d for d in DOC_TYPES if d not in rec["docs"]]
+            if gone:
+                miss.append(f"讲{no} 缺{'、'.join(gone)}")
+            if not (rec["band"] - {""}):
+                noband.append(f"讲{no}")
+        nums = sorted(topics)
+        holes = [n for n in range(1, (nums[-1] if nums else 0) + 1) if n not in topics]
+        print(f"{book}: {len(topics)} 讲 / {sum(len(t['files']) for t in topics.values())} 份 PDF"
+              + (f" / 断号 {holes}" if holes else ""))
+        if miss:
+            print("  缺件：" + "；".join(miss))
+            bad += len(miss)
+        if noband:
+            print("  文件名没有板块（【基/阅/作/口】），要手工定：" + "、".join(noband))
+        print("  结论：" + ("可以开始抽取" if not (miss or holes) else "材料不齐，先补齐再来"))
+    print("\n预检" + ("通过" if bad == 0 else f"有 {bad} 处缺件"))
+    raise SystemExit(0 if bad == 0 else 1)
+
+
 def main() -> None:
-    book = sys.argv[1] if len(sys.argv) > 1 else "chn-g1a"
+    args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    if "--check" in sys.argv:
+        if not args:
+            args = sorted(p.name[: -len("-addl")] for p in RAW.glob("chn-*-addl") if p.is_dir())
+            print("（未指定册，检查已有的 " + "、".join(args) + "）\n")
+        preflight(args)
+        return
+    book = args[0] if args else "chn-g1a"
     src = RAW / f"{book}-addl"
     if not src.is_dir():
         print(f"{book}: 没有 {src.name}/ 目录，跳过（课外专项不是每册都有）")

@@ -822,6 +822,48 @@ body[data-page="book"] .hero {
   /* 语文的课外专项说明条用绿调（讲N 那几条是绿的），比 tokens 的通用灰底更贴这一列 */
 }
 
+/* ===== D-265：专项不再占左栏一行，改成宿主课里的「拓展」页签 =====
+   左栏只在那一课后面挂一个小绿签；右栏那一课的页签末尾多一个「拓展 N」，讲整节长在页内。 */
+.lbtn .tag {
+  display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 6px;
+  background: #e6f2ec; color: #3f7f63; font-size: 10.5px; line-height: 16px;
+  font-variant-numeric: tabular-nums; vertical-align: 1px;
+}
+.lbtn.has-addl .meta { color: #5d8f78; }
+.lbtn.has-addl.on .tag { background: #cfe8da; color: #2f6b50; }
+
+.addl-sec {
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 12px;
+  margin: 0 0 14px; background: #fffefb; scroll-margin-top: 14px;
+}
+.addl-sec.flash { animation: addlflash 1.6s ease; }
+@keyframes addlflash {
+  0%, 100% { background: #fffefb; }
+  30% { background: #e9f5ee; }
+  65% { background: #f5faf7; }
+}
+.addl-sechead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.addl-sechead .idx {
+  min-width: 30px; text-align: center; padding: 1px 6px; border-radius: 7px;
+  background: #e6f2ec; color: #2f6b50; font-size: 11.5px; font-weight: 600;
+}
+.addl-sechead b { font-size: 17px; }
+.addl-sechead em { flex: 1 1 200px; font-style: normal; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+.addl-sec .section-title { margin-top: 12px; }
+.addl-sec .addl-trap, .addl-sec .addl-drill, .addl-sec .addl-point { background: #fff; }
+.addl-ops {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line);
+}
+.addl-ops .ansbtn.on { background: #e6f2ec; }
+.addl-stage { margin-top: 10px; }
+.addl-stage .addl-mapnote { margin-top: 0; }
+/* 五个页签在窄屏上要挤得下：只在这个宽度里收一收内边距，别让它横向溢出 */
+@media (max-width: 560px) {
+  .lhead .tabs { gap: 3px; padding: 3px; }
+  .lhead .tabs button { padding: 6px 7px; font-size: 12.5px; }
+}
+
 .lesson-stage {
   background: var(--card);
   border: 1.5px solid var(--line);

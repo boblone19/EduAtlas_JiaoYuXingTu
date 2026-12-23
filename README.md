@@ -89,10 +89,10 @@ output/web/     可直接双击打开的学习页与知识图谱（构建产物�
 
 ## 文档导航
 
-- **总纲**：[`docs/SPEC.md`](docs/SPEC.md)（三层架构、数据契约、构建链路）· [`docs/DECISIONS.md`](docs/DECISIONS.md)（D-001–D-266 决策记录）· [`docs/galaxy-design.md`](docs/galaxy-design.md)（星系隐喻分层）· [`docs/inventory.md`](docs/inventory.md)（素材体检）· [`docs/new-subject-checklist.md`](docs/new-subject-checklist.md)（新增学科 / 新增一册接入清单）
+- **总纲**：[`docs/SPEC.md`](docs/SPEC.md)（三层架构、数据契约、构建链路）· [`docs/DECISIONS.md`](docs/DECISIONS.md)（D-001–D-268 决策记录）· [`docs/galaxy-design.md`](docs/galaxy-design.md)（星系隐喻分层）· [`docs/inventory.md`](docs/inventory.md)（素材体检）· [`docs/new-subject-checklist.md`](docs/new-subject-checklist.md)（新增学科 / 新增一册接入清单）
 - **星图与对照**：[`docs/marble-compare.md`](docs/marble-compare.md) · [`docs/marble-coverage.md`](docs/marble-coverage.md) · [`docs/marble-curriculum-map.md`](docs/marble-curriculum-map.md) · [`docs/curriculum-std-cn.md`](docs/curriculum-std-cn.md) · [`docs/curriculum-std-diff-2022-2025.md`](docs/curriculum-std-diff-2022-2025.md) · [`docs/process-layer.md`](docs/process-layer.md) · [`docs/unlock-graph.md`](docs/unlock-graph.md) · [`docs/pre6-guide-mapping.md`](docs/pre6-guide-mapping.md)
 - **初中与学科抽取**：[`docs/junior-math-g7a-pilot.md`](docs/junior-math-g7a-pilot.md) 等 `docs/junior-math-g*.md` · [`docs/chinese-junior-extract.md`](docs/chinese-junior-extract.md) · [`docs/english-junior-extract.md`](docs/english-junior-extract.md) · [`docs/physics-extract.md`](docs/physics-extract.md) · [`docs/chemistry-extract.md`](docs/chemistry-extract.md) · [`docs/history-junior-extract.md`](docs/history-junior-extract.md)
-- **质检与目录**：[`docs/math-units.md`](docs/math-units.md)（数学目录总表）· `docs/qc-chn-*.md`（语文 12 册质检报告）· [`docs/addl-chn-g1a.md`](docs/addl-chn-g1a.md)（一上课外专项 11 讲：盘点、挂点证据、为什么做成册内影子课）
+- **质检与目录**：[`docs/math-units.md`](docs/math-units.md)（数学目录总表）· `docs/qc-chn-*.md`（语文 12 册质检报告）· [`docs/addl-howto.md`](docs/addl-howto.md)（新增一册课外专项的操作清单：预检 → 抽取 → 定锚点 → 打包验收）· [`docs/addl-chn-g1a.md`](docs/addl-chn-g1a.md)（一上课外专项 11 讲：盘点与挂点证据；入口形态见 D-268）
 
 > 小学各科的详细玩法（数学动手器材、语文能力线、英语练习题型、视觉与骨架规范等）已沉淀在 SPEC 第 5 节与 DECISIONS 中，README 不再展开。
 

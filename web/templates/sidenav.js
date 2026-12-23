@@ -107,6 +107,8 @@ window.SideNav = (function () {
         if (it.cls) n.className += " " + it.cls;
         if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
         n.appendChild(document.createTextNode(it.label));
+        /* 可选小签（语文课外专项：宿主课后面挂一个绿色的「拓展 N」） */
+        if (it.tag) n.appendChild(el("span", "tag", it.tag));
         if (it.meta) n.appendChild(el("span", "meta", it.meta));
         if (spec.onPick) {
           n.addEventListener("click", function () {

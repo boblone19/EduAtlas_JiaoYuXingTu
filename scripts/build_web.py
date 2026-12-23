@@ -95,35 +95,33 @@ def build_one(book: str) -> None:
         lessons[lid] = {"content": content, "knowledge": knowledge, "extras": knowledge.get("extras", []),
                         "homo": homo.get(lid) or []}
 
-    # 课外专项（data/knowledge/<book>/addl_lessons.json，手写）：一讲塞成一个「影子课」，
-    # 由 unit 决定它出现在左栏哪个单元底下。它们不是教材课目——不进 stats / index /
-    # lessonOrder，所以检索页、门户数字、错题本深链都不受影响；只有本册页面多这一条轨道。
+    # 课外专项（data/knowledge/<book>/addl_lessons.json，手写）。
+    # D-265：讲不再做成「影子课」（不再占左栏一行、不再有自己的课页），改成挂在它锚点
+    # 那一课（anchor[0].lesson）的「拓展」页签里——锚点在哪一页，内容就在哪一页被看见。
+    # 数据零改动，只换挂法；总表 addl-index 保留，作为唯一的目录页。
     addl_path = ROOT / "data" / "knowledge" / book / "addl_lessons.json"
     addl_meta = None
+    host_n = {}
     if addl_path.exists():
         addl = json.loads(read(addl_path))
         topics = addl["topics"]
         for t in topics:
             t["source"] = "addl"
-            lessons[t["id"]] = {
-                "content": {
-                    "lesson_id": t["id"], "title": t["title"], "type": "addl",
-                    "unit": addl["distribution"].get(t["unit"], t["unit"]),
-                    "source_pages": {"printed_start": None, "printed_end": None},
-                    "blocks": [],
-                },
-                "knowledge": {"points": [], "unit_id": t["unit"]},
-                "extras": [], "homo": [], "addl": t,
-            }
-        for u in index["units"]:
-            here = [t for t in topics if t["unit"] == u["unit_id"]]
-            if here:
-                u["addl"] = [{"id": t["id"], "no": t["no"], "band": t["band"], "title": t["title"],
-                              "series": t.get("series", "")}
-                             for t in sorted(here, key=lambda x: x.get("order", x["no"]))]
+            anc = (t.get("anchor") or [{}])[0] or {}
+            host = anc.get("lesson")
+            t["host"] = host
+            if host and host in lessons:
+                lessons[host].setdefault("addlAttach", []).append(t)
+                host_n[host] = host_n.get(host, 0) + 1
+            else:
+                print(f"  ! {t['id']} 找不到宿主课 {host}")
+        # 一页可能挂多讲（《棉花姑娘》就挂 2 讲），按讲号排，读起来跟讲序一致
+        for lid, pack in lessons.items():
+            if pack.get("addlAttach"):
+                pack["addlAttach"].sort(key=lambda x: x["no"])
 
-        # 册级总表：一个只读的「影子页」，把各讲按单元摊平。左栏只能顺着单元撞见，
-        # 家长想「这册一共几讲、都挂在哪」时得有这一页。
+        # 册级总表：一个只读的「目录页」，把各讲按单元摊平。左栏不再有讲N 行，
+        # 家长想「这册一共几讲、都挂在哪一课」时全靠这一页。
         groups = []
         for u in index["units"]:
             here = sorted([t for t in topics if t["unit"] == u["unit_id"]],
@@ -139,6 +137,7 @@ def build_one(book: str) -> None:
                     "id": t["id"], "no": t["no"], "title": t["title"], "line": t.get("line", ""),
                     "band": t["band"], "quiz": len(t.get("quiz") or []), "drills": len(t.get("drills") or []),
                     "anchor": first(t, "title") or "", "page": first(t, "page"),
+                    "host": t.get("host"), "host_title": first(t, "title") or "",
                 } for t in here],
             })
         lessons["addl-index"] = {
@@ -165,8 +164,13 @@ def build_one(book: str) -> None:
                 "lines": lines,
             },
         }
-        print(f"{book}: 课外专项 {len(topics)} 讲，挂在 "
-              f"{len({t['unit'] for t in topics})} 个单元下")
+        print(f"{book}: 课外专项 {len(topics)} 讲，挂到 "
+              f"{len(host_n)} 个课页的「拓展」页签")
+    # 左栏只在宿主课那一行多一个小绿签「拓展 N」：这里把数写进课目摘要，
+    # 免得 JS 为了一个数字去翻每包数据
+    for l in index["lessons"]:
+        if host_n.get(l["lesson_id"]):
+            l["addl"] = host_n[l["lesson_id"]]
 
     data = {
         "bookId": book,
@@ -192,7 +196,7 @@ def build_one(book: str) -> None:
     html = read(TPL / "chn.html")
     # 页脚那一行只在真的有课外专项的册出现，其余 11 册这处是空串，口径不变
     addl_foot = (
-        "<div>绿色「课外专项」是本项目按教材顺序另配的专项练习，<b>不是教材内容</b>："
+        "<div>带「拓展」页签的课，多出来的是本项目按教材锚点另配的专项练习，<b>不是教材内容</b>："
         f"方法整理自{addl_meta['source_name']}，练习题与答案另编，原卷与解析没有搬进来。</div>"
     ) if addl_meta else ""
     html = (html.replace("{{TITLE}}", f"{BOOK_NAME.get(book, book)} · 学习乐园")

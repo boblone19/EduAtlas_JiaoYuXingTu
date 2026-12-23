@@ -2,7 +2,8 @@
 
 > 2026-12-22 · 对应 `raw_material/elementary-school/chn-g1a-addl/`（11 讲 × 2 份 PDF）
 > 数据：`data/derived/chn/chn-g1a/addl/source_text.json`（脚本抽）+ `data/knowledge/chn-g1a/addl_lessons.json`（手工整理）
-> 页面：`output/web/chn/chn-g1a/index.html` 左栏绿色「讲N」行
+> 页面：`output/web/chn/chn-g1a/index.html` 宿主课的「拓展」页签（左栏该课行尾绿色小签「拓展 N」）+ 左栏顶部「总表 · 课外专项 11 讲」
+> 形态：**2026-12-23 起按 D-268 改造**——原来「一讲一个影子课、左栏一行『讲N』」，现在一讲是锚点那一课里的一节；本文 §4 记的是当时的形态与取舍，现行的入口见 D-268
 > 决策：`DECISIONS.md` D-256
 
 ## 1. 这批材料是什么

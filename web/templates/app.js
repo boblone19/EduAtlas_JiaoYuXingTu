@@ -111,6 +111,9 @@
       },
       bigSubject: true,
       jumpHref: function (r) {
+        /* 专项的 ref 是讲号（addl-g1b-13），讲现在长在宿主课的「拓展」里，要换算一下 */
+        var f = /^addl-/.test(r.ref || "") ? findAddl(r.ref) : null;
+        if (f) return "index.html?l=" + encodeURIComponent(f.host) + "&tab=addl";
         return "index.html?l=" + encodeURIComponent(r.ref) + "&tab=game";
       }
     });
@@ -192,15 +195,13 @@
       if (!lessons.length) return;
       items.push({ t: "head", label: (u.name || u.unit_id), count: lessons.length + " 课" });
       lessons.forEach(function (l, i) {
+        var s = D.index[l.lesson_id] || {};
         items.push({
           t: "item", id: l.lesson_id, no: String(i + 1), label: l.title,
-          meta: (TYPE_LABEL[l.type] || l.type) + " · 知识点 " + l.points
-        });
-      });
-      (u.addl || []).forEach(function (a) {
-        items.push({
-          t: "item", id: a.id, no: "讲" + a.no, label: a.title, cls: "addl",
-          meta: "课外专项 · " + (a.series || (a.band === "阅" ? "阅读方法" : "基础知识"))
+          meta: (TYPE_LABEL[l.type] || l.type) + " · 知识点 " + l.points,
+          /* D-265：专项不再占左栏一行，只在它的宿主课后面挂一个小签，提示「这课还有拓展」 */
+          tag: s.addl ? "拓展" + (s.addl > 1 ? " " + s.addl : "") : "",
+          cls: s.addl ? "has-addl" : ""
         });
       });
     });
@@ -209,8 +210,8 @@
       current: curId,
       items: items,
       note: (D.addl && D.addl.count)
-        ? "绿色「讲N」是课外专项 " + D.addl.count + " 讲（不是教材）：挂在各单元末尾，不混进「N 课」的计数；" +
-          "拼音三个单元没有成段课文，不挂。"
+        ? "带绿色「拓展」小签的课，右栏多一个「拓展」页签：那是课外专项 " + D.addl.count + " 讲，"
+          + "不是教材内容，挂在这一课讲得上的那处（课后题 / 园地 / 习作），不混进「N 课」的计数。"
         : "",
       onPick: function (id) { goLesson(id); }
     });
@@ -244,9 +245,11 @@
   function currentTab() {
     var m = /[?&]tab=([^&]+)/.exec(location.search);
     var t = m ? m[1] : "explore";
-    return ["explore", "map", "game", "homo"].indexOf(t) >= 0 ? t : "explore";
+    return ["explore", "map", "game", "homo", "addl"].indexOf(t) >= 0 ? t : "explore";
   }
   var curLesson = "", curTab = "explore";
+  /* 从总表 / 错题本 / 旧链接跳进来时，先记下要定位的那一讲，等宿主课渲染完再滚过去 */
+  var pendingAddl = "";
 
   /* ============================ 右栏：当前这一课 ============================ */
   /* 单元能力线：这一单元的语文要素落在哪条线上、是全六年第几次、前后在哪一册 */
@@ -296,7 +299,6 @@
       return;
     }
     if (pack.addlIndex) { renderAddlIndex(); return; }
-    if (pack.addl) { renderAddl(pack.addl); return; }
     setTabs("book");
     var content = pack.content, knowledge = pack.knowledge;
     var summary = D.index[id] || {};
@@ -305,11 +307,12 @@
     var bits = [content.unit,
                 "印刷页 " + content.source_pages.printed_start + "–" + content.source_pages.printed_end];
     if (summary.points) bits.push(summary.points + " 个知识点");
-    if (summary.extras) bits.push("扩展 " + summary.extras);
+    /* 这里的「知识卡」是学一学里的扩展卡，跟「拓展」页签的课外专项不是一回事，别写成「扩展」 */
+    if (summary.extras) bits.push("知识卡 " + summary.extras);
     $("#l-sub").textContent = bits.join(" · ");
     document.title = content.title + " · " + D.bookName;
 
-    ["game", "map", "explore", "homo"].forEach(function (t) {
+    ["game", "map", "explore", "homo", "addl"].forEach(function (t) {
       var p = $("#panel-" + t);
       if (p) p.innerHTML = "";
     });
@@ -332,10 +335,25 @@
       homoTab.hidden = true;
       if (curTab === "homo") curTab = "explore";
     }
+
+    /* 拓展（D-265）：专项挂在这一课的「拓展」页签里。没有配专项的课，页签直接藏掉。
+       一页挂几讲就写几个数（《棉花姑娘》挂 2 讲），点进来先看到两条，不点开也能扫。 */
+    var attach = pack.addlAttach || [];
+    var addlTab = document.querySelector('#l-tabs button[data-tab="addl"]');
+    if (addlTab) {
+      addlTab.hidden = !attach.length;
+      addlTab.textContent = attach.length > 1 ? "拓展 " + attach.length : "拓展";
+      if (!attach.length && curTab === "addl") curTab = "explore";
+    }
+    if (attach.length) renderAttach($("#panel-addl"), attach, content);
   }
 
   function showTab(tab) {
-    if (["explore", "map", "game", "homo"].indexOf(tab) < 0) tab = "explore";
+    var tabs = ["explore", "map", "game", "homo", "addl"];
+    if (tabs.indexOf(tab) < 0) tab = "explore";
+    // 页签被藏起来时（这一课没同音字 / 没专项）不许停在那个态上
+    var btn = document.querySelector('#l-tabs button[data-tab="' + tab + '"]');
+    if (btn && btn.hidden) tab = "explore";
     curTab = tab;
     Array.prototype.forEach.call(document.querySelectorAll("#l-tabs button"), function (b) {
       b.classList.toggle("on", b.dataset.tab === tab);
@@ -762,11 +780,11 @@
           if (c.note) leaf.appendChild(el("small", null, c.note + " "));
           leaf.appendChild(document.createTextNode(c.full));
           if (c.sub) leaf.appendChild(el("em", null, c.sub));
-          /* 叶子上带 id 的可以点（现在只有专项「按能力线」那棵树用），点了开那一讲 */
+          /* 叶子上带 id 的可以点（现在只有专项「按能力线」那棵树用），点了开它宿主课的「拓展」 */
           if (c.id) {
             leaf.className = "bub leaf go";
-            leaf.title = "打开这一讲";
-            leaf.onclick = function () { goLesson(c.id); };
+            leaf.title = "打开这一讲（在它挂的那一课里）";
+            leaf.onclick = function () { goAddl(c.id); };
           }
           k.appendChild(leaf);
           kids.appendChild(k);
@@ -782,24 +800,26 @@
     return wrap;
   }
 
-  /* ---------------- 课外专项（影子课，非教材） ---------------- */
-  /* 三种页签形态，一眼要能分清自己在哪：book=教材课、addl=某一讲、index=册级总表。
-     专项留「讲一讲 / 想一想（方法树）/ 练一练（配了题库时）」，总表只留「总表」；
-     辨一辨 在这两处都没有意义，藏掉。 */
+  /* ---------------- 课外专项（非教材，挂在宿主课的「拓展」页签里） ---------------- */
+  /* 两种页签形态：book=教材课（有专项时多一个「拓展」，数量写在标签上）、index=册级总表。
+     D-265 之前讲是独立伪课（讲一讲 / 想一想 / 练一练），现在整讲搬进宿主课的「拓展」，
+     一个页面里既有课文也有专项，专项那节自带「练一练」与「方法树」，不再另开页。 */
   function setTabs(mode, hasQuiz, hasMap) {
-    var isAddl = mode === "addl", isIndex = mode === "index";
+    var isIndex = mode === "index";
     var exp = document.querySelector('#l-tabs button[data-tab="explore"]');
-    if (exp) exp.textContent = isIndex ? "总表" : (isAddl ? "讲一讲" : "学一学");
+    if (exp) exp.textContent = isIndex ? "总表" : "学一学";
     var game = document.querySelector('#l-tabs button[data-tab="game"]');
     if (game) {
-      game.textContent = isAddl ? "练一练" : "玩一玩";
-      game.hidden = isIndex || (isAddl && !hasQuiz);
+      game.textContent = "玩一玩";
+      game.hidden = isIndex;
     }
     var map = document.querySelector('#l-tabs button[data-tab="map"]');
-    if (map) map.hidden = isIndex || (isAddl && hasMap === false);
-    if (isAddl || isIndex) {
-      var h = document.querySelector('#l-tabs button[data-tab="homo"]');
-      if (h) h.hidden = true;
+    if (map) map.hidden = isIndex;
+    if (isIndex) {
+      ["homo", "addl"].forEach(function (k) {
+        var b = document.querySelector('#l-tabs button[data-tab="' + k + '"]');
+        if (b) b.hidden = true;
+      });
     }
   }
 
@@ -811,9 +831,9 @@
     return bits.join(" · ");
   }
 
-  /* 册级总表：一页把「这册有几讲、分别挂在哪、每讲几题」摊平。
-     左栏只能顺着单元一个个撞见，拼音三个单元还都是空的，家长看不到全貌；
-     这一页是只读的入口，每行点进去还是那一讲的「讲一讲 / 练一练」。 */
+  /* 册级总表：一页把「这册有几讲、分别挂在哪一课、每讲几题」摊平。
+     左栏已经不再有「讲N」行（D-265），家长想看全貌只能靠这一页；
+     每行点进去是那一讲的宿主课 + 它的「拓展」页签，并滚到那一节。 */
   function renderAddlIndex() {
     curTab = "explore";
     setTabs("index");
@@ -837,8 +857,8 @@
     var banner = el("div", "addl-banner");
     banner.appendChild(el("b", null, "课外专项总表"));
     banner.appendChild(el("span", null,
-      "这一册的专项是跟课文并排的一条训练线，不是教材内容：一讲挂在一个单元的末尾，"
-      + "讲方法 → 当场判分 → 做错的进错题本。左栏绿色「讲N」和这里指的是同一批页面。"));
+      "这一册的专项不是教材内容，也不单独成课：每一讲都挂在教材里点得到它的那一课（课后题 / 园地 / 习作），"
+      + "右栏那一课多一个「拓展」页签，讲方法 → 当场判分 → 做错的进错题本。这里把 " + (meta.count || 0) + " 讲一次看全。"));
     panel.appendChild(banner);
 
     /* 两种看法：按单元（挂点在左栏长什么样）／按能力线（这一册每条线各练了几讲）。
@@ -905,11 +925,11 @@
           var mid = el("span", "mid");
           mid.appendChild(el("b", null, t.title));
           var bits = [t.line, t.band === "阅" ? "阅读方法" : "基础知识"];
-          if (t.anchor) bits.push("用得上《" + t.anchor + "》" + (t.page ? " p" + t.page : ""));
+          if (t.anchor) bits.push("挂《" + t.anchor + "》" + (t.page ? " p" + t.page : "") + " 的「拓展」");
           mid.appendChild(el("em", null, bits.join(" · ")));
           row.appendChild(mid);
           row.appendChild(el("span", "cnt", "讲义题 " + t.drills + " · 判分 " + t.quiz));
-          row.onclick = function () { goLesson(t.id); };
+          row.onclick = function () { goAddl(t.id); };
           list.appendChild(row);
         });
         body.appendChild(list);
@@ -938,7 +958,7 @@
       }
     }
 
-    /* 按能力线：一册摊成 N 条枝，叶是讲，点叶子直接进那一讲的「讲一讲」。
+    /* 按能力线：一册摊成 N 条枝，叶是讲，点叶子进它挂的那一课的「拓展」。
        同一讲只出现在主挂的那条线上，所以各枝加起来正好是本册讲数。 */
     function drawByLine() {
       var colors = ["var(--sun)", "var(--olive)", "var(--grape)", "var(--grass)", "var(--sky)", "var(--berry)"];
@@ -960,7 +980,7 @@
         });
       });
       body.appendChild(el("div", "addl-mapnote",
-        "这一册 " + topics.length + " 讲按能力线摊平：枝是一条线，叶是一讲，点叶子直接打开那一讲。"
+        "这一册 " + topics.length + " 讲按能力线摊平：枝是一条线，叶是一讲，点叶子打开它挂的那一课的「拓展」并定位到这一讲。"
         + "同一讲只出现在它主挂的那条线上，其余用到的地方写在那一讲的「教材里用得上它」里。"));
       if (!branches.length) {
         body.appendChild(el("p", "empty", "这一册还没有能力线。"));
@@ -973,40 +993,21 @@
     if (meta.note) panel.appendChild(el("div", "empty", meta.note));
   }
 
-  function renderAddl(t) {
-    var hasQuiz = (t.quiz || []).length > 0;
-    var hasMap = (t.points || []).length > 0;
-    curTab = curTab === "game" && hasQuiz ? "game" : (curTab === "map" && hasMap ? "map" : "explore");
-    setTabs("addl", hasQuiz, hasMap);
-    $("#l-title").textContent = t.title;
-    var sub = ["课外专项 · 第 " + t.no + " 讲", t.series || (t.band === "阅" ? "阅读方法" : "基础知识")];
-    var u = (D.units || []).filter(function (x) { return x.unit_id === t.unit; })[0];
-    if (u) sub.push("挂在 " + (u.name || u.unit_id));
-    $("#l-sub").textContent = sub.join(" · ");
-    document.title = t.title + " · " + D.bookName;
-
-    ["game", "map", "explore", "homo"].forEach(function (k) {
-      var p = $("#panel-" + k);
-      if (p) p.innerHTML = "";
-    });
-    var lines = $("#l-lines");
-    if (lines) { lines.hidden = true; lines.innerHTML = ""; }
-
-    var panel = $("#panel-explore");
-
-    var banner = el("div", "addl-banner");
-    banner.appendChild(el("b", null, "课外专项"));
-    banner.appendChild(el("span", null,
-      "不是教材内容：方法整理自本册专项讲义（" + addlOrigin(t) + "），练习题与答案是本项目另编的。"
-      + ((t.quiz || []).length ? "「练一练」会当场判对错，做错自动进错题本。" : "")));
-    panel.appendChild(banner);
-    if (D.addl && D.addl.index) {
-      var back = el("a", "addl-back", "← 课外专项总表 · 这册 " + D.addl.count + " 讲都挂在哪");
-      back.href = "index.html?l=addl-index";
-      back.onclick = function (e) { e.preventDefault(); goLesson("addl-index"); };
-      panel.appendChild(back);
-    }
-    if (t.why) panel.appendChild(el("div", "addl-why", "为什么挂在这个单元：" + t.why));
+  /* 拓展页签里的一节（一讲）。整讲内容都在这里，不再另开一页：
+     头是讲名与出处，下面是「为什么挂在这一课 → 要做到 → 方法 → 词语库 → 易错 → 讲义上的题 → 锚点」，
+     末尾两个按钮把「练一练」和「方法树」就地展开，不切页签、不换页。 */
+  function addlSection(t) {
+    var sec = el("section", "addl-sec");
+    sec.id = "addl-" + t.id;
+    var head = el("div", "addl-sechead");
+    head.appendChild(el("span", "idx", "讲" + t.no));
+    head.appendChild(el("b", null, t.title));
+    head.appendChild(el("em", null,
+      [t.line, t.band === "阅" ? "阅读方法" : "基础知识", addlOrigin(t)]
+        .filter(Boolean).join(" · ")));
+    sec.appendChild(head);
+    if (t.why) sec.appendChild(el("div", "addl-why", "为什么挂在这一课：" + t.why));
+    var panel = sec;
 
     if ((t.goals || []).length) {
       panel.appendChild(sectionTitle("这一讲要做到", t.goals.length + " 条"));
@@ -1074,12 +1075,7 @@
         panel.appendChild(box);
       });
       if ((t.quiz || []).length) {
-        var cta = el("div", "addl-cta");
-        cta.appendChild(document.createTextNode("只看答案记不住？"));
-        var go = el("button", "ansbtn", "去「练一练」判分（" + t.quiz.length + " 题）");
-        go.onclick = function () { showTab("game"); };
-        cta.appendChild(go);
-        panel.appendChild(cta);
+        panel.appendChild(el("div", "addl-cta", "下面就能练：点这一节末尾的「练一练」，做错的直接进错题本。"));
       }
     }
 
@@ -1099,15 +1095,99 @@
       panel.appendChild(box);
     }
 
+    /* 就地练：默认收起，点一下在这一节下面展开，不切页签、不换页 */
+    var hasQuiz = (t.quiz || []).length > 0;
+    var hasMap = (t.points || []).length > 0;
+    if (!hasQuiz && !hasMap) return sec;
+    var ops = el("div", "addl-ops");
+    var stage = el("div", "addl-stage");
+    stage.hidden = true;
+    sec.appendChild(ops);
+    sec.appendChild(stage);
+
+    function open(kind, btn) {
+      var reopen = btn.classList.contains("on");
+      Array.prototype.forEach.call(ops.children, function (b) { b.classList.remove("on"); });
+      stage.innerHTML = "";
+      stage.hidden = reopen;
+      if (reopen) return;
+      btn.classList.add("on");
+      if (kind === "quiz") renderAddlQuiz(t, stage); else renderAddlMap(t, stage);
+    }
+
+    if (hasQuiz) {
+      var bq = el("button", "ansbtn", "练一练 · " + t.quiz.length + " 题");
+      bq.onclick = function () { open("quiz", bq); };
+      ops.appendChild(bq);
+    }
+    if (hasMap) {
+      var bm = el("button", "ansbtn ghost", "想一想 · 方法树");
+      bm.onclick = function () { open("map", bm); };
+      ops.appendChild(bm);
+    }
+    return sec;
+  }
+
+  /* 这一课的「拓展」：一页挂几讲就几节，节与节之间用一条细线隔开。
+     头部说明一次就够（每一节里不再重复「不是教材」那句话）。 */
+  function renderAttach(panel, list, content) {
+    if (!panel) return;
+    var total = list.reduce(function (n, t) { return n + (t.quiz || []).length; }, 0);
+    var banner = el("div", "addl-banner");
+    banner.appendChild(el("b", null, "拓展 · 课外专项"));
+    banner.appendChild(el("span", null,
+      "不是教材内容：《" + (content && content.title || "这一课") + "》挂 " + list.length + " 讲，"
+      + "方法整理自本册专项讲义，练习题与答案本项目另编，原卷与解析没有搬进来。"
+      + (total ? "每一节末尾「练一练 " + total + " 题」当场判对错，做错自动进错题本。" : "")));
+    panel.appendChild(banner);
+    if (D.addl && D.addl.index) {
+      var back = el("a", "addl-back", "← 课外专项总表 · 这册 " + D.addl.count + " 讲都挂在哪一课");
+      back.href = "index.html?l=addl-index";
+      back.onclick = function (e) { e.preventDefault(); goLesson("addl-index"); };
+      panel.appendChild(back);
+    }
+    list.forEach(function (t) { panel.appendChild(addlSection(t)); });
     if (D.addl && D.addl.note) panel.appendChild(el("div", "empty", D.addl.note));
-    if ((t.quiz || []).length) renderAddlQuiz(t);
-    if (hasMap) renderAddlMap(t);
+
+    /* 从总表 / 错题本 / 旧链接进来时定位到那一节：滚过去并闪一下，省得人自己找。
+       用瞬时滚动而不是 smooth：跨页跳进来时本来就是「直接落到位」，无头浏览器截图也稳。 */
+    if (pendingAddl) {
+      var target = document.getElementById("addl-" + pendingAddl);
+      pendingAddl = "";
+      if (target) {
+        setTimeout(function () {
+          var top = target.getBoundingClientRect().top + window.scrollY - 14;
+          window.scrollTo(0, top);
+          target.classList.add("flash");
+          setTimeout(function () { target.classList.remove("flash"); }, 1600);
+        }, 60);
+      }
+    }
+  }
+
+  /* 一讲现在的地址是「宿主课 + tab=addl」：总表、错题本、旧链接都从这里换算 */
+  function findAddl(id) {
+    var ids = Object.keys(D.lessons || {});
+    for (var i = 0; i < ids.length; i++) {
+      var list = D.lessons[ids[i]].addlAttach || [];
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].id === id) return { host: ids[i], topic: list[j] };
+      }
+    }
+    return null;
+  }
+
+  function goAddl(id) {
+    var f = findAddl(id);
+    if (!f) return;
+    pendingAddl = id;
+    goLesson(f.host, "addl");
   }
 
   /* 想一想（专项）：把一讲摊成一棵树，画法直接用教材课那棵（buildTree + .tree）。
      根＝这一讲，枝＝每条方法（另有「词语库」「容易错」两枝），叶＝步骤与例句。
-     「讲一讲」是一页读下来，「想一想」是一屏看完全貌——复习时先看枝，想不起来再回去读。 */
-  function renderAddlMap(t) {
+     正文是一页读下来，这棵树是一屏看完全貌——复习时先看枝，想不起来再回去读。 */
+  function renderAddlMap(t, host) {
     var colors = ["var(--sun)", "var(--olive)", "var(--grape)", "var(--grass)", "var(--sky)", "var(--berry)"];
     var branches = [], ci = 0;
     function nextColor() { return colors[ci++ % colors.length]; }
@@ -1146,7 +1226,7 @@
       });
     }
 
-    var panel = $("#panel-map");
+    var panel = host || $("#panel-map");
     if (!panel) return;
     if (!branches.length) {
       panel.appendChild(el("p", "empty", "这一讲还没有能摊开的方法。"));
@@ -1154,14 +1234,15 @@
     }
     panel.appendChild(el("div", "addl-mapnote",
       "和教材课的「想一想」是同一棵树：根是这一讲，枝是每条方法，叶是步骤和例句。"
-      + "先看枝，想不起来再回「讲一讲」读细节。"));
+      + "先看枝，想不起来再往上翻方法读细节。"));
     panel.appendChild(buildTree(t.title, branches));
   }
 
   /* 练一练：一题一屏、点选项立刻判、做错进错题本（科目 chn，ref 是讲号）。
-     一年级不安排打字，全部做成点选；对错都当场解释，答对自动进下一题，答错留在原地看理由。 */
-  function renderAddlQuiz(t) {
-    var host = $("#panel-game");
+     一年级不安排打字，全部做成点选；对错都当场解释，答对自动进下一题，答错留在原地看理由。
+     mount 不传就落在教材课的「玩一玩」面板上（旧形态），传了就在拓展那一节里就地做题。 */
+  function renderAddlQuiz(t, mount) {
+    var host = mount || $("#panel-game");
     if (!host) return;
     host.innerHTML = "";
     var pool = shuffle((t.quiz || []).slice());
@@ -1184,7 +1265,7 @@
         done.appendChild(el("div", "big", "答对 " + right + " / " + pool.length));
         done.appendChild(el("div", "sub", right === pool.length
           ? "全对，这一讲可以过了。"
-          : (right >= pool.length - 1 ? "只差一点，做错的那道已经进错题本。" : "做错的都进错题本了，回「讲一讲」把方法再看一遍再来。")));
+          : (right >= pool.length - 1 ? "只差一点，做错的那道已经进错题本。" : "做错的都进错题本了，回上面的方法再看一遍再来。")));
         var acts = el("div", "aq-acts");
         var again = el("button", "ansbtn", "再练一遍");
         again.onclick = function () { i = 0; right = 0; pool = shuffle((t.quiz || []).slice()); step(); };
@@ -1335,6 +1416,12 @@
     mountWrongBook();
     curLesson = currentLessonId();
     curTab = currentTab();
+    /* D-265：专项曾经是独立伪课，旧链接 ?l=addl-g1b-13 一律换算到「宿主课 + tab=addl」，
+       外部收藏与旧截图里的地址不断 */
+    if (/^addl-/.test(curLesson) && curLesson !== "addl-index") {
+      var fold = findAddl(curLesson);
+      if (fold) { pendingAddl = curLesson; curLesson = fold.host; curTab = "addl"; }
+    }
     renderStats();
     renderSide(curLesson);
     Array.prototype.forEach.call(document.querySelectorAll("#l-tabs button"), function (b) {
