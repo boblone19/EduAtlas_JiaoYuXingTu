@@ -1,0 +1,304 @@
+{
+  "summary": {
+    "generated_at": "2026-12-23",
+    "scope": "math only; read-only PoC; not integrated into build_pair or map3d-pair.html",
+    "records": 473,
+    "by_type": {
+      "activity": 20,
+      "concept": 168,
+      "skill": 273,
+      "review": 12
+    },
+    "by_domain": {
+      "UNKNOWN": 27,
+      "Number Representation & Place Value": 39,
+      "Geometry": 114,
+      "Addition & Subtraction": 14,
+      "Measurement": 57,
+      "Data & Statistics": 31,
+      "Multiplication & Division": 26,
+      "Mathematical Thinking": 23,
+      "Fractions": 38,
+      "Algebra": 82,
+      "Probability": 8,
+      "Ratio & Proportion": 14
+    },
+    "explicit_repeat_pairs": 1,
+    "exact_name_pairs": 1,
+    "fuzzy_name_pairs": 3,
+    "candidate_pairs_total": 4,
+    "high_confidence": 1,
+    "medium_confidence": 2,
+    "low_confidence": 1,
+    "shared_chain_pairs": 3,
+    "prerequisite_warning_pairs": 1,
+    "theme_chain_context": {
+      "themes": 23,
+      "cross_book_themes": 20,
+      "chain_units": 115,
+      "points_in_chain_units": 446,
+      "top_themes": [
+        {
+          "theme": "式与方程",
+          "units": 16,
+          "books": 7,
+          "points": 82
+        },
+        {
+          "theme": "平面图形",
+          "units": 9,
+          "books": 6,
+          "points": 41
+        },
+        {
+          "theme": "数的认识",
+          "units": 11,
+          "books": 8,
+          "points": 39
+        },
+        {
+          "theme": "常见的量",
+          "units": 7,
+          "books": 5,
+          "points": 34
+        },
+        {
+          "theme": "统计",
+          "units": 8,
+          "books": 8,
+          "points": 31
+        },
+        {
+          "theme": "乘除法",
+          "units": 8,
+          "books": 5,
+          "points": 23
+        },
+        {
+          "theme": "运算与数量关系",
+          "units": 5,
+          "books": 4,
+          "points": 23
+        },
+        {
+          "theme": "分数",
+          "units": 5,
+          "books": 3,
+          "points": 22
+        },
+        {
+          "theme": "图形的运动",
+          "units": 6,
+          "books": 6,
+          "points": 21
+        },
+        {
+          "theme": "小数",
+          "units": 5,
+          "books": 3,
+          "points": 16
+        }
+      ]
+    },
+    "thresholds": {
+      "fuzzy_jaccard": 0.58,
+      "fuzzy_containment": 0.82,
+      "fuzzy_min_len": 6
+    },
+    "next_step": "人工复核 high/medium 候选；确认后再生成正式 bids 映射，禁止把 fuzzy 结果直接写入静态 payload。"
+  },
+  "candidates": [
+    {
+      "confidence": "high",
+      "signals": [
+        "exact_name",
+        "explicit_repeat"
+      ],
+      "score": 1.0,
+      "reasons": [
+        "共享单元主题链：分数",
+        "存在先修边：可能是依赖关系，不能直接当作同一归属",
+        "源数据 repeat_of 显式指向首次出现记录",
+        "规范化名称完全相同",
+        "跨册或跨单元出现"
+      ],
+      "shared_chain_themes": [
+        "分数"
+      ],
+      "prerequisite_edge_warning": true,
+      "a": {
+        "id": "c:mg-math-g3a-u8-g3",
+        "name": "会算同分母分数的加、减法",
+        "book_id": "math-g3a",
+        "grade": 3,
+        "semester": "a",
+        "unit_id": "math-g3a-u8",
+        "unit_name": "分数的初步认识",
+        "type": "skill",
+        "domain": "Fractions",
+        "theme": "分数",
+        "br": 0,
+        "repeat_of": null,
+        "printed_page": 81,
+        "supplement": false
+      },
+      "b": {
+        "id": "c:mg-math-g5b-u7-g1",
+        "name": "会算同分母分数的加、减法",
+        "book_id": "math-g5b",
+        "grade": 5,
+        "semester": "b",
+        "unit_id": "math-g5b-u7",
+        "unit_name": "分数的加法和减法",
+        "type": "skill",
+        "domain": "Fractions",
+        "theme": "分数",
+        "br": 0,
+        "repeat_of": "c:mg-math-g3a-u8-g3",
+        "printed_page": 89,
+        "supplement": false
+      }
+    },
+    {
+      "confidence": "medium",
+      "signals": [
+        "fuzzy_name"
+      ],
+      "score": 1.0,
+      "reasons": [
+        "同知识域且同类型",
+        "名称字符相似度达到 PoC 阈值",
+        "共享单元主题链：图形的运动"
+      ],
+      "shared_chain_themes": [
+        "图形的运动"
+      ],
+      "prerequisite_edge_warning": false,
+      "a": {
+        "id": "c:mg-math-g3b-u1-g1",
+        "name": "认识轴对称图形",
+        "book_id": "math-g3b",
+        "grade": 3,
+        "semester": "b",
+        "unit_id": "math-g3b-u1",
+        "unit_name": "生活中的运动现象",
+        "type": "concept",
+        "domain": "Geometry",
+        "theme": "图形的运动",
+        "br": 0,
+        "repeat_of": null,
+        "printed_page": 3,
+        "supplement": false
+      },
+      "b": {
+        "id": "c:mg-math-g4b-u7-g1",
+        "name": "认识轴对称图形的对称点和对称轴",
+        "book_id": "math-g4b",
+        "grade": 4,
+        "semester": "b",
+        "unit_id": "math-g4b-u7",
+        "unit_name": "图形的运动（二）",
+        "type": "concept",
+        "domain": "Geometry",
+        "theme": "图形的运动",
+        "br": 0,
+        "repeat_of": null,
+        "printed_page": 79,
+        "supplement": false
+      }
+    },
+    {
+      "confidence": "medium",
+      "signals": [
+        "fuzzy_name"
+      ],
+      "score": 0.8,
+      "reasons": [
+        "同知识域且同类型",
+        "名称字符相似度达到 PoC 阈值",
+        "共享单元主题链：分数"
+      ],
+      "shared_chain_themes": [
+        "分数"
+      ],
+      "prerequisite_edge_warning": false,
+      "a": {
+        "id": "c:mg-math-g3a-u8-g3",
+        "name": "会算同分母分数的加、减法",
+        "book_id": "math-g3a",
+        "grade": 3,
+        "semester": "a",
+        "unit_id": "math-g3a-u8",
+        "unit_name": "分数的初步认识",
+        "type": "skill",
+        "domain": "Fractions",
+        "theme": "分数",
+        "br": 0,
+        "repeat_of": null,
+        "printed_page": 81,
+        "supplement": false
+      },
+      "b": {
+        "id": "c:mg-math-g5b-u7-g2",
+        "name": "会算异分母分数的加、减法",
+        "book_id": "math-g5b",
+        "grade": 5,
+        "semester": "b",
+        "unit_id": "math-g5b-u7",
+        "unit_name": "分数的加法和减法",
+        "type": "skill",
+        "domain": "Fractions",
+        "theme": "分数",
+        "br": 0,
+        "repeat_of": null,
+        "printed_page": 93,
+        "supplement": false
+      }
+    },
+    {
+      "confidence": "low",
+      "signals": [
+        "fuzzy_name"
+      ],
+      "score": 0.8571,
+      "reasons": [
+        "同知识域且同类型",
+        "名称字符相似度达到 PoC 阈值"
+      ],
+      "shared_chain_themes": [],
+      "prerequisite_edge_warning": false,
+      "a": {
+        "id": "c:mg-math-g5a-u4-g1",
+        "name": "会在方格纸上补全轴对称图形、画平移后的图形",
+        "book_id": "math-g5a",
+        "grade": 5,
+        "semester": "a",
+        "unit_id": "math-g5a-u4",
+        "unit_name": "图形的运动",
+        "type": "skill",
+        "domain": "Geometry",
+        "theme": "图形的运动",
+        "br": 0,
+        "repeat_of": null,
+        "printed_page": 39,
+        "supplement": false
+      },
+      "b": {
+        "id": "c:mg-math-g7b-u1-g7",
+        "name": "会画平移后的图形",
+        "book_id": "math-g7b",
+        "grade": 7,
+        "semester": "b",
+        "unit_id": "math-g7b-u1",
+        "unit_name": "相交线与平行线",
+        "type": "skill",
+        "domain": "Geometry",
+        "theme": "线与角",
+        "br": 0,
+        "repeat_of": null,
+        "printed_page": 27,
+        "supplement": false
+      }
+    }
+  ]
+}
