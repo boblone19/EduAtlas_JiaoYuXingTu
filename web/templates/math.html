@@ -413,7 +413,18 @@ function pickSide(id){
     /* D-306：左栏点课时时，sidenav 先把那一条设成当前；点组头进来没人设，这里补上，
        不然高亮会停在上一次点的课时上 */
     if(window.SideNav && SideNav.setCurrent) SideNav.setCurrent(uid);
-    renderPanel(uid); return;
+    /* D-310：点单元名就是「看这个单元的想一想」，必须把页签重置回 map。
+       不重置的话，上一次点课时把 VIEW 停在了 list，点单元名进来先看到细目，
+       还得自己再点一下「想一想」——入口明明写着「看整单元」，却落在半路上。 */
+    VIEW = 'map';
+    renderPanel(uid);
+    /* 换了单元但视口还停在上一单元的中段，人会以为没反应——把面板顶拉回视野 */
+    var pane = document.getElementById('panel');
+    if(pane){
+      var rr = pane.getBoundingClientRect();
+      if(rr.top < 0 || rr.top > innerHeight * 0.5) pane.scrollIntoView({ block:'start' });
+    }
+    return;
   }
   VIEW = 'list';             // 课时标题只印在细目视图里，点课时就该落在这里
   renderPanel(uid);
