@@ -672,26 +672,9 @@
       }
     }
 
-    var bodies = content.blocks.filter(function (b) { return b.kind === "body"; });
-    if (bodies.length) {
-      branches.push({
-        label: "课文", color: "var(--grape)",
-        children: bodies.map(function (b, i) {
-          return {
-            full: b.text,
-            sub: b.pinyin || "",
-            note: bodies.length > 1 ? "第 " + (i + 1) + " 段" : "课文"
-          };
-        })
-      });
-    }
-    var displays = content.blocks.filter(function (b) { return b.kind === "display"; });
-    if (!bodies.length && displays.length) {
-      branches.push({
-        label: "课文", color: "var(--grape)",
-        children: displays.map(function (b) { return { full: b.text }; })
-      });
-    }
+    /* D-277：这里原来还有一支「课文」（body / display 逐段）。课文是教材原文，
+       已经移到「学一学 · 课文练习」，所以想一想只剩这一课自己的知识结构
+       （会认 / 会写 / 拼音 / 我能做到 / 小知识），不再重复课文。 */
 
     var reads = knowledge.points.filter(function (p) { return p.type === "read_char"; });
     if (reads.length) {
@@ -1401,22 +1384,59 @@
     var words = content.blocks.filter(function (b) {
       return b.kind === "vocab" && (b.items || []).some(function (i) { return i.length > 1; });
     });
-    if (prompts.length || words.length) {
+    /* D-276：教材里「猜一猜，连一连」这类练习，指令和它要连的字被抽成两块
+       （prompt + 紧随其后的 body）。之前只印指令，页面就只剩一句空话。
+       只在三种指令上把紧随的短字表接回同一行（连一连 / 猜一猜 / 比一比，句末收尾），
+       且要求 body 是 2–12 个纯汉字、与指令同页——这样「读一读。小白兔①」
+       （课文标题）、「提问。我爱阅读」（栏目标题）这类不会被带进来。 */
+    var DRILL_TAIL = /(连一连|猜一猜|比一比)[。.！!？?]?$/;
+    var charTable = function (t) { return /^[\u4e00-\u9fa5]{2,12}$/.test(t || ""); };
+    var mergedBodies = [];
+    var promptLines = prompts.map(function (b) {
+      var i = content.blocks.indexOf(b), nx = i >= 0 ? content.blocks[i + 1] : null;
+      var line = "· " + b.text;
+      if (nx && nx.kind === "body" && nx.page === b.page &&
+          DRILL_TAIL.test((b.text || "").trim()) && charTable((nx.text || "").trim())) {
+        line += "　" + (nx.text || "").trim().split("").join("　");
+        mergedBodies.push(nx);
+      }
+      return line;
+    });
+
+    /* D-277：课文正文（body / display 块）是教材原文，归这一段，按段铺开；
+       之前它只出现在「想一想」的脑图分支里，想看课文点一个页签、想看练习点另一个，
+       两边都不完整。已经并进练习行的那个 body（D-276）不再重复成段；
+       识字课没有整篇课文，这里只有字表与练习，所以段内小标题按需出现，不留空小节。 */
+    var bodies = content.blocks.filter(function (b) {
+      return b.kind === "body" && mergedBodies.indexOf(b) < 0;
+    });
+    var displays = content.blocks.filter(function (b) { return b.kind === "display"; });
+    var paras = bodies.length ? bodies : displays;
+
+    if (paras.length || prompts.length || words.length) {
       panel.appendChild(sectionTitle("课文练习", "教材原文"));
-      /* D-276：教材里「猜一猜，连一连」这类练习，指令和它要连的字被抽成两块
-         （prompt + 紧随其后的 body）。之前只印指令，页面就只剩一句空话。
-         只在三种指令上把紧随的短字表接回同一行（连一连 / 猜一猜 / 比一比，句末收尾），
-         且要求 body 是 2–12 个纯汉字、与指令同页——这样「读一读。小白兔①」
-         （课文标题）、「提问。我爱阅读」（栏目标题）这类不会被带进来。 */
-      var DRILL_TAIL = /(连一连|猜一猜|比一比)[。.！!？?]?$/;
-      var charTable = function (t) { return /^[\u4e00-\u9fa5]{2,12}$/.test(t || ""); };
-      prompts.forEach(function (b) {
-        var i = content.blocks.indexOf(b), nx = i >= 0 ? content.blocks[i + 1] : null;
-        var line = "· " + b.text;
-        if (nx && nx.kind === "body" && nx.page === b.page &&
-            DRILL_TAIL.test((b.text || "").trim()) && charTable((nx.text || "").trim())) {
-          line += "　" + (nx.text || "").trim().split("").join("　");
+      /* 按页码分组：语文园地这类条目里，同一课号下混着好几个栏目（识字加油站 /
+         字词句运用 / 日积月累 / 和大人一起读），平铺会读成一篇长课文；页码小标
+         把「教材上换了一处」显出来，阅读课文本身同页多段则照常连排。 */
+      var lastPage = null;
+      paras.forEach(function (b, i) {
+        if (b.page && b.page !== lastPage) {
+          panel.appendChild(el("div", "para-pg", "p" + b.page));
+          lastPage = b.page;
         }
+        /* 教材把课文标题也抽成一段（「说话①」，① 是教材的脚注号），放进正文像第一句话。
+           首段如果短、又以圈码收尾，就当标题排，圈码只表示脚注，不参与正文。 */
+        var t = b.text || "";
+        if (i === 0 && t.length <= 10 && /[①②③④⑤]$/.test(t)) {
+          panel.appendChild(el("div", "para-title", t.replace(/[①②③④⑤]$/, "")));
+        } else {
+          panel.appendChild(el("p", "para", t));
+        }
+      });
+      if (paras.length && (prompts.length || words.length)) {
+        panel.appendChild(el("div", "ub-h", "练习 · 教材原文"));
+      }
+      promptLines.forEach(function (line) {
         panel.appendChild(el("div", "ask-line", line));
       });
       words.forEach(function (b) {
