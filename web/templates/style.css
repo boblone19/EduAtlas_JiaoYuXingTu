@@ -989,3 +989,7 @@ body[data-page="book"] .hero {
   .chline { font-size: 12px; line-height: 1.75; padding: 8px 10px; }
 }
 .clsep { color: #bfa98a; }
+
+/* D-284：单元页（整单元的知识树）——右栏只这一块内容，页签没有第二个可选的，整条藏掉 */
+body.unit-mode .tabs { display: none; }
+body.unit-mode .lesson-stage > #lesson { margin-top: 10px; }

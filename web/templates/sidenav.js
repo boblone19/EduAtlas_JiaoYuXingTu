@@ -81,7 +81,18 @@ window.SideNav = (function () {
         if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
         b.appendChild(el("i", "cv"));
         b.setAttribute("aria-expanded", "false");
-        b.onclick = function () {
+        /* D-284：组头能带 id 时，整行分两个动作——点单元名进「整个单元」那一页，
+           点右侧「N 课时 / 三角」只开合这一组。没带 id 的科目照旧整行开合，
+           所以数学 / 英语这批页面不受影响。 */
+        if (g.head.id && spec.onHead) {
+          b.classList.add("has-page");
+          /* 不要用 title：那会把按钮的可访问名整条替换成提示语，读屏读不到单元名 */
+          b.setAttribute("aria-label", g.head.label + (g.head.count ? "，" + g.head.count : "") + "；点单元名看整个单元");
+        }
+        b.onclick = function (ev) {
+          var t = ev.target;
+          var onToggle = t && t.closest && t.closest(".ucount, .cv");
+          if (g.head.id && spec.onHead && !onToggle) { spec.onHead(g.head.id); return; }
           if (wrap.classList.contains("open")) { closeNode(g); return; }
           openNode(g);
           scrollToGroup(g);
@@ -132,19 +143,28 @@ window.SideNav = (function () {
     setCurrent(spec.current);
   }
 
-  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮） */
+  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮）
+     组头也能当当前项（D-284：语文点单元名进单元页，此时组头高亮、组内条目都不亮） */
   function setCurrent(id, opts) {
     opts = opts || {};
     if (id == null) return;
-    var target = null, g;
+    var target = null, g, headHit = null;
     for (var i = 0; i < state.groups.length; i++) {
       g = state.groups[i];
+      if (g.btn) g.btn.classList.remove("on");
       Array.prototype.forEach.call(g.body.querySelectorAll(".lbtn"), function (b) {
         var on = b.dataset.id === String(id);
         b.classList.toggle("on", on);
         if (on) target = b;
       });
+      if (g.head && g.head.id && String(g.head.id) === String(id)) headHit = g;
       closeNode(g);
+    }
+    if (headHit) {
+      headHit.btn.classList.add("on");
+      openNode(headHit);
+      if (opts.scroll && headHit.btn.scrollIntoView) headHit.btn.scrollIntoView({ block: "nearest" });
+      return;
     }
     if (!target) return;
     var grp = target.parentNode.parentNode;

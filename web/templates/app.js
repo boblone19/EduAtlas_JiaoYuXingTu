@@ -202,7 +202,8 @@
     D.units.forEach(function (u) {
       var lessons = u.lessons.map(function (id) { return D.index[id]; }).filter(Boolean);
       if (!lessons.length) return;
-      items.push({ t: "head", label: (u.name || u.unit_id), count: lessons.length + " 课时" });
+      /* D-284：组头带上单元 id——点单元名进「整个单元」那一页（想一想按单元看） */
+      items.push({ t: "head", id: u.unit_id, label: (u.name || u.unit_id), count: lessons.length + " 课时" });
       lessons.forEach(function (l, i) {
         var s = D.index[l.lesson_id] || {};
         items.push({
@@ -219,17 +220,21 @@
       mode: "switch",
       current: curId,
       items: items,
-      note: (D.addl && D.addl.count)
-        ? "带绿色「内容拓展」小签的课，右栏多一个「内容拓展」页签：那是课外专项 " + D.addl.count + " 讲，"
-          + "不是教材内容，挂在这一课讲得上的那处（课后题 / 园地 / 习作），不混进「N 课」的计数。"
-        : "",
-      onPick: function (id) { goLesson(id); }
+      note: "点单元名（比如「第一单元·识字」）看整个单元的知识树，点右侧课时数只开合目录。"
+        + ((D.addl && D.addl.count)
+          ? "带绿色「内容拓展」小签的课，右栏多一个「内容拓展」页签：那是课外专项 " + D.addl.count + " 讲，"
+            + "不是教材内容，挂在这一课讲得上的那处（课后题 / 园地 / 习作），不混进「N 课」的计数。"
+          : ""),
+      onPick: function (id) { goLesson(id); },
+      onHead: function (uid) { goUnit(uid); }
     });
   }
 
   function goLesson(id, tab) {
     if (!D.lessons[id]) return;
     curLesson = id;
+    curUnit = "";
+    document.body.classList.remove("unit-mode");
     if (tab) curTab = tab;
     /* 换课就把别的单元收回去，只开这一课所在的组：左栏不会越点越长，
        目标课也一定在可见的那一段里（它自己被藏起来时 scrollIntoView 是哑的）。
@@ -247,6 +252,187 @@
     try { history.replaceState(null, "", url); } catch (e) { /* file:// 下可能被拒，忽略 */ }
   }
 
+  /* ============================ 单元页（D-284） ============================ */
+  /* 用户口径：「想一想」是按单元来的——把本单元所有课时的知识结构并成一棵树，
+     点左栏的单元名就看整单元；课时页不再单独放一份。 */
+  function unitOf(uid) {
+    return (D.units || []).filter(function (u) { return u.unit_id === uid; })[0] || null;
+  }
+
+  function goUnit(uid) {
+    var u = unitOf(uid);
+    if (!u) return;
+    curUnit = uid;
+    curLesson = "";
+    if (window.SideNav) SideNav.setCurrent(uid, { scroll: false });
+    renderUnit(u);
+    document.body.classList.add("unit-mode");
+    Array.prototype.forEach.call(document.querySelectorAll("#lesson .panel"), function (p) {
+      p.classList.toggle("on", p.dataset.panel === "map");
+    });
+    var st = document.querySelector(".lesson-stage");
+    if (st) {
+      var r = st.getBoundingClientRect();
+      if (r.top < 0) window.scrollTo(0, window.scrollY + r.top - 12);
+    }
+    var url = location.pathname + "?u=" + encodeURIComponent(uid);
+    try { history.replaceState(null, "", url); } catch (e) { /* file:// 下可能被拒，忽略 */ }
+  }
+
+  /* 一个单元里各课的知识点并起来：会认 / 会写 / 拼音按「字（音）」去重，
+     其余的按课时留（同一句「朗读课文」在六课里都出现，合并反而看不出是哪一课要做的）。 */
+  function uniqPoints(packs, type) {
+    var out = [], seen = {};
+    packs.forEach(function (p) {
+      ((p.knowledge || {}).points || []).forEach(function (pt) {
+        if (pt.type !== type) return;
+        var key = type === "pinyin_letter" ? (pt.label + "|" + ((pt.tones || []).join(""))) : pt.label;
+        if (seen[key]) {
+          if (!seen[key].pinyin && pt.pinyin) seen[key].pinyin = pt.pinyin;
+          return;
+        }
+        seen[key] = { label: pt.label, pinyin: pt.pinyin || "", tones: pt.tones || [] };
+        out.push(seen[key]);
+      });
+    });
+    return out;
+  }
+
+  function renderUnit(u) {
+    var packs = (u.lessons || []).map(function (id) { return D.lessons[id]; }).filter(Boolean);
+    var pages = packs.map(function (p) { return (p.content || {}).source_pages; }).filter(Boolean);
+    var p0 = 0, p1 = 0;
+    if (pages.length) {
+      p0 = Math.min.apply(null, pages.map(function (x) { return x.printed_start; }));
+      p1 = Math.max.apply(null, pages.map(function (x) { return x.printed_end; }));
+    }
+    $("#l-title").textContent = u.name || u.unit_id;
+    var bits = [packs.length + " 课时 · 印刷页 " + p0 + "–" + p1];
+    $("#l-sub").textContent = bits.join(" · ");
+    document.title = (u.name || u.unit_id) + " · " + D.bookName;
+    renderLines(u);
+
+    ["game", "map", "explore", "homo", "addl"].forEach(function (t) {
+      var p = $("#panel-" + t);
+      if (p) p.innerHTML = "";
+    });
+    renderUnitMap($("#panel-map"), u, packs);
+  }
+
+  function renderUnitMap(panel, u, packs) {
+    var branches = [];
+
+    /* 单元级的原文（单元编排 / 教材要求）：这几条一单元共用，课时页不再重复，
+       放在这里正好——进单元先看「这一单元要做什么」。 */
+    var goals = u.goals || [];
+    var els = goals.filter(function (g) { return g.type === "element"; });
+    var rest = goals.filter(function (g) { return g.type !== "element"; });
+    if (els.length) {
+      branches.push({
+        label: "教材要求", color: "var(--sun)",
+        children: els.map(function (g) {
+          return { full: g.text, note: g.page ? "单元扉页 p" + g.page : "单元扉页" };
+        })
+      });
+    }
+    if (rest.length) {
+      branches.push({
+        label: "单元编排", color: "var(--olive)",
+        children: rest.map(function (g) {
+          return { full: g.text, note: g.page ? "p" + g.page : "" };
+        })
+      });
+    }
+
+    var reads = uniqPoints(packs, "read_char");
+    if (reads.length) {
+      branches.push({
+        label: "会认字", color: "var(--grass)", strip: true,
+        children: reads.map(function (p) { return { ch: p.label, pinyin: p.pinyin }; })
+      });
+    }
+    var writes = uniqPoints(packs, "write_char");
+    if (writes.length) {
+      branches.push({
+        label: "会写字", color: "var(--sky)", strip: true,
+        children: writes.map(function (p) { return { ch: p.label, pinyin: p.pinyin }; })
+      });
+    }
+    var py = uniqPoints(packs, "pinyin_letter");
+    if (py.length) {
+      branches.push({
+        label: "拼音", color: "var(--sun)",
+        children: py.map(function (p) {
+          return { full: p.label, sub: p.tones.length ? "四声：" + p.tones.join(" ") : "本单元字母" };
+        })
+      });
+    }
+
+    /* 按课时留的两类：每条前面挂课时号，读得出「这是第几课要做的」 */
+    function byLesson(type, label, color, subOf) {
+      var kids = [];
+      packs.forEach(function (p) {
+        var order = u.lessons.indexOf((p.content || {}).lesson_id);
+        var title = (p.content || {}).title || "";
+        ((p.knowledge || {}).points || []).forEach(function (pt) {
+          if (pt.type !== type) return;
+          /* 抽取时有些 culture 点就是把课文名抄了一遍，叶子上已经有「1. 我是中国人」，
+             再来一行「我是中国人」纯属复读（入学教育那几课全是这样） */
+          if (!pt.from && title && sameText(pt.label, title)) return;
+          kids.push({
+            full: pt.label + (pt.from && !sameText(pt.from, pt.label) ? "：" + pt.from : ""),
+            note: (order + 1) + ". " + title,
+            sub: subOf ? subOf(pt) : ""
+          });
+        });
+      });
+      if (kids.length) branches.push({ label: label, color: color, children: kids });
+    }
+    byLesson("text", "我能做到", "var(--berry)", function (pt) {
+      return pt.chars ? "全文 " + pt.chars + " 字" : "";
+    });
+    byLesson("skill", "学方法", "var(--berry)");
+    byLesson("culture", "小知识", "var(--olive)");
+
+    /* 课时清单：树里也留一条入口，点课名直接进那一课（左栏收着的时候不用先展开） */
+    if (packs.length) {
+      branches.push({
+        label: "本单元课时", color: "var(--muted)",
+        children: u.lessons.map(function (id, i) {
+          var l = D.index[id] || {};
+          return { full: (i + 1) + " " + (l.title || id), sub: TYPE_LABEL[l.type] || "", go: id };
+        })
+      });
+    }
+
+    if (!branches.length) {
+      panel.appendChild(el("p", "empty", "这个单元还没有可展示的内容。"));
+      return;
+    }
+    panel.appendChild(buildTree(u.name || u.unit_id, branches));
+    /* 教材单元扉页常印一句「认识 28 个生字，会写 18 个字」，那是只算课文的；
+       这里按课时条目合计（语文园地这类栏目也算），两个数本来就会差几个。
+       差着就必须说出来，否则同一页上两个数字打架。 */
+    var claimR = 0, claimW = 0;
+    rest.concat(els).forEach(function (g) {
+      var s = g.text || "";
+      var mr = /认识[^0-9]{0,6}(\d+)\s*个/.exec(s), mw = /会写[^0-9]{0,6}(\d+)\s*个/.exec(s);
+      if (mr && !claimR) claimR = +mr[1];
+      if (mw && !claimW) claimW = +mw[1];
+    });
+    var gaps = [];
+    if (claimR && reads.length && claimR !== reads.length) gaps.push("会认 " + reads.length + " 字（扉页写 " + claimR + " 个）");
+    if (claimW && writes.length && claimW !== writes.length) gaps.push("会写 " + writes.length + " 字（扉页写 " + claimW + " 个）");
+    var tail = "这棵树把本单元 " + packs.length + " 个课时并成一棵：会认字 / 会写字 / 拼音按字合计（同一课内重复的只算一次），" +
+      "「我能做到 / 学方法 / 小知识」按课时留，每条前面写着是第几课。" +
+      "想看某一课要读的原文，点「本单元课时」里的课名。";
+    if (gaps.length) {
+      tail += "数字口径不同：这里是按课时条目合计（含语文园地这类栏目）——" + gaps.join("、") +
+        "；扉页那句只算课文，所以会比这里少几个。";
+    }
+    panel.appendChild(el("div", "empty", tail));
+  }
+
   /* ============================ 课时页 ============================ */
   function currentLessonId() {
     var m = /[?&]l=([^&]+)/.exec(location.search);
@@ -257,7 +443,12 @@
     var t = m ? m[1] : "explore";
     return ["explore", "map", "game", "homo", "addl"].indexOf(t) >= 0 ? t : "explore";
   }
-  var curLesson = "", curTab = "explore";
+  /* D-284：「?u=单元」是单元页（整单元想一想），「?l=课时」是课时页 */
+  function currentUnitId() {
+    var m = /[?&]u=([^&]+)/.exec(location.search);
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  var curLesson = "", curTab = "explore", curUnit = "";
   /* 从总表 / 错题本 / 旧链接跳进来时，先记下要定位的那一讲，等宿主课渲染完再滚过去 */
   var pendingAddl = "";
 
@@ -309,6 +500,7 @@
       return;
     }
     if (pack.addlIndex) { renderAddlIndex(); return; }
+    document.body.classList.remove("unit-mode");
     setTabs("book");
     var content = pack.content, knowledge = pack.knowledge;
     var summary = D.index[id] || {};
@@ -331,7 +523,7 @@
     renderLines(unit);
 
     renderGame($("#panel-game"), content, knowledge);
-    renderMap($("#panel-map"), content, knowledge, goals);
+    /* D-284：课时页不再放「想一想」——那棵树按单元来（点左栏单元名看整单元） */
     renderExplore($("#panel-explore"), content, knowledge, goals, pack.extras || []);
 
     // 「辨一辨」只有词语表里配得出同音字的课才有；没题的课直接把页签藏掉
@@ -419,7 +611,7 @@
     if (!qs.length) {
       panel.appendChild(el("div", "empty",
         "这节课只有拼音字母，字母认读需要听声音，M2 暂不做语音题。" +
-        "可以先点「想一想」看这节课的脑图，或在左边换一节有生字的课。"));
+        "可以先点左边这一课的单元名，看整个单元的知识树，或在左边换一节有生字的课。"));
       return;
     }
 
@@ -513,9 +705,10 @@
         next();
       });
       box.appendChild(again);
-      var toMap = el("button", "big-btn ghost", "去想一想");
+      /* D-284：课时页没有「想一想」页签了，这颗按钮改成进它所属的单元页 */
+      var toMap = el("button", "big-btn ghost", "看本单元知识树");
       toMap.addEventListener("click", function () {
-        document.querySelector('.tabs button[data-tab="map"]').click();
+        goUnit((D.index[content.lesson_id] || {}).unit_id || knowledge.unit_id);
       });
       box.appendChild(toMap);
       stage.appendChild(box);
@@ -645,93 +838,6 @@
     next();
   }
 
-  /* ---------------- 想一想：知识树 ----------------
-     原来是手绘 SVG（buildSvg）：画布 828px 写死、长句截成「…」要点击才看得全，
-     手机上还把整页撑到 828 宽（scrollWidth 实测），左栏跟着被挤出屏幕。
-     改成和数学同一套缩进列表：文字能折行、能选中、能 Ctrl+F，宽度跟着容器走。
-     「会认字 / 会写字」几十个短词不做缩进（会拉成一条长蛇），排成能换行的胶囊行。 */
-  function renderMap(panel, content, knowledge, goals) {
-    var branches = [];
-
-    if (goals && goals.length) {
-      var els = goals.filter(function (g) { return g.type === "element"; });
-      var rest = goals.filter(function (g) { return g.type !== "element"; });
-      if (els.length) {
-        branches.push({
-          label: "教材要求", color: "var(--sun)",
-          children: els.map(function (g) {
-            return { full: g.text, note: g.page ? "单元扉页 p" + g.page : "单元扉页" };
-          })
-        });
-      }
-      if (rest.length) {
-        branches.push({
-          label: "单元编排", color: "var(--olive)",
-          children: rest.map(function (g) { return { full: g.text }; })
-        });
-      }
-    }
-
-    /* D-277：这里原来还有一支「课文」（body / display 逐段）。课文是教材原文，
-       已经移到「学一学 · 课文练习」，所以想一想只剩这一课自己的知识结构
-       （会认 / 会写 / 拼音 / 我能做到 / 小知识），不再重复课文。 */
-
-    var reads = knowledge.points.filter(function (p) { return p.type === "read_char"; });
-    if (reads.length) {
-      branches.push({
-        label: "会认字", color: "var(--grass)", strip: true,
-        children: reads.map(function (p) { return { ch: p.label, pinyin: p.pinyin || "" }; })
-      });
-    }
-    var writes = knowledge.points.filter(function (p) { return p.type === "write_char"; });
-    if (writes.length) {
-      branches.push({
-        label: "会写字", color: "var(--sky)", strip: true,
-        children: writes.map(function (p) { return { ch: p.label, pinyin: p.pinyin || "" }; })
-      });
-    }
-    var py = knowledge.points.filter(function (p) { return p.type === "pinyin_letter"; });
-    if (py.length) {
-      branches.push({
-        label: "拼音", color: "var(--sun)",
-        children: py.map(function (p) {
-          return {
-            full: p.label,
-            sub: p.tones && p.tones.length ? "四声：" + p.tones.join(" ") : "本课字母"
-          };
-        })
-      });
-    }
-    var skills = knowledge.points.filter(function (p) { return p.type === "skill" || p.type === "text"; });
-    if (skills.length) {
-      branches.push({
-        label: "我能做到", color: "var(--berry)",
-        children: skills.map(function (p) {
-          return {
-            full: p.label + (p.from && !sameText(p.from, p.label) ? "：" + p.from : ""),
-            sub: p.chars ? "全文 " + p.chars + " 字" : ""
-          };
-        })
-      });
-    }
-    var culture = knowledge.points.filter(function (p) { return p.type === "culture"; });
-    if (culture.length) {
-      branches.push({
-        label: "小知识", color: "var(--olive)",
-        children: culture.map(function (p) {
-          return { full: p.label + (p.from && !sameText(p.from, p.label) ? "：" + p.from : "") };
-        })
-      });
-    }
-
-    if (!branches.length) {
-      panel.appendChild(el("p", "empty", "这节课还没有可展示的知识点。"));
-      return;
-    }
-
-    panel.appendChild(buildTree(content.title, branches));
-  }
-
   /* 一棵树只有一个根（本课标题），根下是若干带色的类目，类目下才是条目。
      类目的颜色只写在 --c 上，边框和文字共用，不重复写色值。 */
   /* 抽取时有些点的 label 和 from 是同一句话（「朗读课文」vs「朗读课文。」），
@@ -778,6 +884,12 @@
             leaf.title = "打开这一讲（在它挂的那一课里）";
             leaf.onclick = function () { goAddl(c.id); };
           }
+          /* D-284：单元树里的课时叶，点课名进那一课 */
+          if (c.go) {
+            leaf.className = "bub leaf go";
+            leaf.title = "打开这一课";
+            leaf.onclick = function () { goLesson(c.go, "explore"); };
+          }
           k.appendChild(leaf);
           kids.appendChild(k);
         });
@@ -806,7 +918,8 @@
       game.hidden = isIndex;
     }
     var map = document.querySelector('#l-tabs button[data-tab="map"]');
-    if (map) map.hidden = isIndex;
+    /* D-284：想一想按单元来，课时页没有这个页签（点左栏单元名看整单元） */
+    if (map) map.hidden = true;
     if (isIndex) {
       ["homo", "addl"].forEach(function (k) {
         var b = document.querySelector('#l-tabs button[data-tab="' + k + '"]');
@@ -1452,7 +1565,7 @@
     if (!extras.length) {
       panel.appendChild(el("div", "empty",
         "这一课的扩展卡还没写。现在只有生字多、同音字扎堆的课配了「同音字·本册」卡，" +
-        "其余可以先用「玩一玩」和「想一想」。"));
+        "其余可以先用「玩一玩」，或点左栏这一课的单元名看整单元的知识树。"));
     } else {
       var grid = el("div", "ex-grid");
       extras.forEach(function (c) {
@@ -1496,6 +1609,16 @@
       if (fold) { pendingAddl = curLesson; curLesson = fold.host; curTab = "addl"; }
     }
     renderStats();
+    /* D-284：?u= 进来就是单元页（整单元的知识树），左栏高亮那一组的组头 */
+    var uid = currentUnitId();
+    if (uid && unitOf(uid)) {
+      renderSide(uid);
+      Array.prototype.forEach.call(document.querySelectorAll("#l-tabs button"), function (b) {
+        b.onclick = function () { showTab(b.dataset.tab); };
+      });
+      goUnit(uid);
+      return;
+    }
     renderSide(curLesson);
     Array.prototype.forEach.call(document.querySelectorAll("#l-tabs button"), function (b) {
       b.onclick = function () { showTab(b.dataset.tab); };
