@@ -970,7 +970,10 @@ function drawRuler(g){
   c.fillRect(left ? Math.max(0, tx-13-mw-8) : tx+6, y0-8, mw+16, y1-y0+16);
   items.forEach(it=>{
     const y = it.y, on = it.on;
-    c.fillStyle = `rgba(${rgb},0.30)`;
+    c.fillStyle = it.gh ? `rgba(120,142,176,0.20)`
+                : it.off ? `rgba(110,128,154,0.18)`
+                : (on || it.hov) ? `rgba(196,220,255,0.55)`
+                : `rgba(${rgb},0.30)`;
     if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
     // 窄屏文字按 step 抽稀，但每个非 ghost 环的刻度都保留筛选/双击清单热区，
     // 避免被抽掉文字的环无法从标尺恢复。
