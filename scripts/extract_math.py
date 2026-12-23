@@ -183,6 +183,14 @@ def unit_span_blocks(doc, start_pdf: int, end_pdf: int, body: float) -> list[dic
     例题号只认**文本**号（落在徽章图形里的 1–2 位数字）。一~二年级的例题号被画成曲线、
     抽不出文本，只能靠「徽章」数量数——但一~二年级的插图里到处是 20–42px 的圆（气球、苹果、钟面），
     按图形数会把每页数出十几个假例题（试过：一上 423 个）。所以宁可少收，也不虚报。
+
+    课时标题有两种版式（D-308）：
+      · 带编号「2. 1～5的加、减法」，21pt，比正文（16pt）大 1.3 倍——老规则；
+      · **不带编号**，只印「9加几」「8、7、6加几」，18pt，只比正文大 1.125 倍。
+    一上的「20以内的进位加法」「11～20的认识」整单元都用后一种，老规则（要求「数字.」开头）
+    一条都收不到，页面上就成了「单元有课时数、左栏却没有课时」。
+    补法：一个单元里**一条带编号的课时都没有**时，才按「页首 12 字以内的短标题」再扫一遍；
+    有编号课时的单元不扫，免得把课时内部的小标题（「比大小」「第几」「分与合」）抬成与课时并列。
     """
     items: list[dict] = []
     last_ex = 0
@@ -200,10 +208,12 @@ def unit_span_blocks(doc, start_pdf: int, end_pdf: int, body: float) -> list[dic
                     and re.match(r"^\d{1,2}\s*[.．、]\s*[0-9\u4e00-\u9fff～~]", stripped)
                     and len(stripped) <= 24):
                 m2 = re.match(r"^(\d{1,2})\s*[.．、]\s*(.+)$", stripped)
-                title = re.sub(r"\s*([～~])\s*", r"\1", m2.group(2).strip())
-                items.append({"kind": "section", "label": m2.group(1).strip(),
-                              "text": title, "page": pno})
-                continue
+                title = clean_title(m2.group(2).strip())
+                # 汉字少于 2 个的不是课时标题（「4. 5m」是图注/页脚残留）
+                if len(re.findall(r"[\u4e00-\u9fff]", title)) >= 2:
+                    items.append({"kind": "section", "label": m2.group(1).strip(),
+                                  "text": title, "page": pno})
+                    continue
 
             m = PRACTICE_RE.match(stripped)
             if m:
@@ -230,7 +240,92 @@ def unit_span_blocks(doc, start_pdf: int, end_pdf: int, body: float) -> list[dic
                         items.append({"kind": "example", "label": t, "printed": True,
                                       "page": pno, "text": stem[:90]})
                 break
+
+    if not any(it["kind"] == "section" for it in items):
+        items.extend(untitled_sections(doc, start_pdf, end_pdf, body))
     return items
+
+
+# 这些字开头的是练习/复习板块，不是课时标题
+TITLE_BAN = ("练一练", "做一做", "试一试", "整理和复习", "整理复习", "练习", "复习与关联",
+             # 版面小栏目，5–6 年级册里和课时标题一样大，靠字号分不开，只能点名挡掉
+             "复习巩固", "综合运用", "拓展提升", "成长小档案", "阅读理解", "分析解答", "回顾反思",
+             "本单元结束了", "你想说些什么", "自己的表现", "附页", "讨论交流", "确定问题",
+             "分析问题", "收集信息", "解决问题", "活动目标", "活动过程", "交流展示",
+             "数与运算", "数量关系", "统计与概率", "数学思考", "综合与实践", "数与代数",
+             "图形与几何", "数与代数")
+
+
+def clean_title(s: str) -> str:
+    """标题规范化：去掉「1～ 5」这类排版空格，折叠重描造成的整段重复（「认识小数认识小数」）。"""
+    s = re.sub(r"\s*([～~])\s*", r"\1", s)
+    s = re.sub(r"(?<=[\u4e00-\u9fff0-9～、])\s+(?=[\u4e00-\u9fff0-9～])", "", s)
+    n = len(s)
+    if n >= 4 and n % 2 == 0 and s[: n // 2] == s[n // 2:]:
+        s = s[: n // 2]
+    return s
+
+
+def big_prefix(row) -> str:
+    """行首与第一个字块同字号的一段。
+
+    课时标题常和题干印在同一行（「十几减8、7、6　一共有 12个风车。」），
+    整行读下来又长又串味；按字号切出前缀，才是标题本身。
+    """
+    if not row:
+        return ""
+    base = row[0][3]
+    out = []
+    for (_x, t, _y, size) in row:
+        if abs(size - base) > 0.6:
+            break
+        out.append(t)
+    return "".join(out)
+
+
+def untitled_sections(doc, start_pdf: int, end_pdf: int, body: float) -> list[dict]:
+    """没有「N.」编号的课时标题（D-308）：页首、字号略大于正文、12 字以内、以汉字为主。
+
+    门槛写得紧是故意的——宁可这一册少收几个课时，也不要把插图里的大号数字
+    （一上有「47 6 3 5 1」这种 18.7pt 的练习排版）当成课时标题。
+    """
+    out: list[dict] = []
+    # 只对一~四年级启用：五~六年级册的版面里，「复习巩固」「成长小档案」这类小栏目
+    # 与课时标题同为 14pt（正文 12pt），字号和位置都分不开，一开就会把整页栏目名
+    # 收成课时。而那几册的课时本来都带「1.」编号，走的是 pass1，这里不需要兜底。
+    if body < 14:
+        return out
+    seen: set[str] = set()
+    for pno in range(start_pdf, end_pdf + 1):
+        page = doc[pno]
+        h = page.rect.height
+        for row in cluster_rows(spans_of(page)):
+            if not row:
+                continue
+            y, size = row[0][0], row[0][3]
+            if size < body * 1.03 or size > body * 1.30:
+                continue
+            if y > h * 0.15:                      # 课时标题印在页顶，不是页中
+                continue
+            text = clean_title(big_prefix(row).strip())
+            if not (2 <= len(text) <= 12):
+                continue
+            if text.startswith(TITLE_BAN):
+                continue
+            if any(c in text for c in "…=＝"):
+                continue
+            if len(re.findall(r"[\u4e00-\u9fff]", text)) < 2:
+                continue
+            if re.search(r"\d\s+\d", text):        # 「47 6 3 5 1」这类排版数字
+                continue
+            if text in seen:
+                continue
+            seen.add(text)
+            out.append({"kind": "section", "label": None, "text": text,
+                        "page": pno, "order": y})
+    for k, it in enumerate(out, 1):
+        it["label"] = str(k)
+    return out
 
 
 def main() -> None:
