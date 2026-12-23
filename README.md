@@ -65,7 +65,7 @@
 
 ```bash
 pip install -r requirements.txt        # 仅抽取层需要 pymupdf、pypinyin；网页构建只用 Python 标准库
-python scripts/build_all.py            # 38 步按依赖顺序重建整站 + 3 道校验，约 20 秒
+python scripts/build_all.py            # 39 个构建步骤 + 3 道校验（末行报「42 步」），约 150 秒
 python scripts/build_all.py --list     # 查看全部步骤
 python scripts/build_all.py --full     # 连拼音表一起（约 3 分钟，仅抽取层需要）
 ```
@@ -73,6 +73,7 @@ python scripts/build_all.py --full     # 连拼音表一起（约 3 分钟，仅
 - `build_all.py` 任一步非零退出即停，避免一半页面是新数据、一半是旧的；末尾校验内部链接、地图点链接与首页数字。
 - 改完模板或数据后，先跑各册 `build_*_web.py`，最后跑 `build_shelf.py` 与 `build_search.py`（后两者汇总各册数字）；总控已固定该顺序。
 - 首次抽取 / 重抽某学科用 `scripts/extract_*.py`（如 `extract_chinese.py`、`extract_math_junior.py`、`extract_phys_junior.py`），字段契约与提取链路见 [`docs/SPEC.md`](docs/SPEC.md) 第 4、6 节。
+- **要加一科或加一册**：照 [`docs/new-subject-checklist.md`](docs/new-subject-checklist.md) 走——壳层（页头 / 统计条 / 左栏 / 颜色变量）只有一处定义，新增时不该再写一套 CSS。
 
 ## 仓库结构
 
@@ -88,7 +89,7 @@ output/web/     可直接双击打开的学习页与知识图谱（构建产物�
 
 ## 文档导航
 
-- **总纲**：[`docs/SPEC.md`](docs/SPEC.md)（三层架构、数据契约、构建链路）· [`docs/DECISIONS.md`](docs/DECISIONS.md)（D-001–D-257 决策记录）· [`docs/galaxy-design.md`](docs/galaxy-design.md)（星系隐喻分层）· [`docs/inventory.md`](docs/inventory.md)（素材体检）
+- **总纲**：[`docs/SPEC.md`](docs/SPEC.md)（三层架构、数据契约、构建链路）· [`docs/DECISIONS.md`](docs/DECISIONS.md)（D-001–D-266 决策记录）· [`docs/galaxy-design.md`](docs/galaxy-design.md)（星系隐喻分层）· [`docs/inventory.md`](docs/inventory.md)（素材体检）· [`docs/new-subject-checklist.md`](docs/new-subject-checklist.md)（新增学科 / 新增一册接入清单）
 - **星图与对照**：[`docs/marble-compare.md`](docs/marble-compare.md) · [`docs/marble-coverage.md`](docs/marble-coverage.md) · [`docs/marble-curriculum-map.md`](docs/marble-curriculum-map.md) · [`docs/curriculum-std-cn.md`](docs/curriculum-std-cn.md) · [`docs/curriculum-std-diff-2022-2025.md`](docs/curriculum-std-diff-2022-2025.md) · [`docs/process-layer.md`](docs/process-layer.md) · [`docs/unlock-graph.md`](docs/unlock-graph.md) · [`docs/pre6-guide-mapping.md`](docs/pre6-guide-mapping.md)
 - **初中与学科抽取**：[`docs/junior-math-g7a-pilot.md`](docs/junior-math-g7a-pilot.md) 等 `docs/junior-math-g*.md` · [`docs/chinese-junior-extract.md`](docs/chinese-junior-extract.md) · [`docs/english-junior-extract.md`](docs/english-junior-extract.md) · [`docs/physics-extract.md`](docs/physics-extract.md) · [`docs/chemistry-extract.md`](docs/chemistry-extract.md) · [`docs/history-junior-extract.md`](docs/history-junior-extract.md)
 - **质检与目录**：[`docs/math-units.md`](docs/math-units.md)（数学目录总表）· `docs/qc-chn-*.md`（语文 12 册质检报告）· [`docs/addl-chn-g1a.md`](docs/addl-chn-g1a.md)（一上课外专项 11 讲：盘点、挂点证据、为什么做成册内影子课）
