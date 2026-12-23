@@ -490,6 +490,36 @@
   padding: 0 2px;
   text-indent: 0;
 }
+/* D-279：课文练习卡——和「单元编排」那张卡同一副壳（米白底 / 细边框 / 虚线下分隔），
+   不折叠；卡里正文用 .para，练习行用 .tc-line（不再是黄框，免得卡里套卡）。 */
+.text-card {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: #fffdf7;
+  padding: 12px 16px 8px;
+  margin-bottom: 16px;
+}
+.text-card .tc-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line);
+}
+.text-card .tc-head b { font-size: 15px; }
+.text-card .tc-sub { font-size: 11.5px; color: var(--muted); }
+.text-card .ub-h {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+.text-card .tc-line {
+  font-size: 14px;
+  line-height: 1.95;
+  margin: 0 0 8px;
+}
+
 /* 换页分隔线：不再印页码（D-278），只把「教材上换了一处」画出来 */
 .para-sep {
   height: 1px;
