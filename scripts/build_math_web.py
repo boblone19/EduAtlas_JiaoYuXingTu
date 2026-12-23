@@ -208,6 +208,7 @@ def build_book(book: str) -> dict | None:
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
+            .replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
             .replace("{{BOOK_TITLE}}", f"数学 <em>{BOOK_NAME[book]}</em>")
             .replace("{{JS_COMMON}}", common)
             .replace("{{JS_NET}}", js_net)

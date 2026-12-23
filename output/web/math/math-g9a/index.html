@@ -54,6 +54,16 @@
   --bad-bg: #fdf3f3;
   --bad-line: #e8a1a1;
 
+  /* —— 强调调色板 ——
+     语文页一直在用这六个，以前只写在 style.css 里，别的科目拿不到；
+     提到这里之后各科都能用同一组色，不必再各自抄一遍。 */
+  --sun: #f2a03d;
+  --grass: #47a889;
+  --sky: #5b8def;
+  --berry: #e2707a;
+  --grape: #9b7ede;
+  --olive: #8a9a5b;
+
   /* 默认语文，避免漏加 class 时没有品牌色可用 */
   --brand: #b4691f;
   --brand-soft: #fdf3e4;
@@ -81,8 +91,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+
 a { color: inherit; text-decoration: none; }
-button { font-family: inherit; }
+button { font-family: inherit; cursor: pointer; }
 
 /* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
    现在只有纸色、大字、一行灰说明，和语文一致。 */
@@ -93,6 +105,134 @@ button { font-family: inherit; }
 .page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .page-head .links a { color: var(--brand); }
 
+/* ==========================================================================
+   册页页头（D-258）：一册一页的所有科目都用这一块
+   --------------------------------------------------------------------------
+   左边：面包屑 / 科目 + 册次 / 一行说明；右边：统计条 + 错题本。
+   以前语文是 .hero 两栏、物理化学是自己写的 header{}，同一件事六套写法。
+   ========================================================================== */
+.book-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 34px 20px 10px;
+}
+.book-head .bh-main { min-width: 0; }
+.book-head .bh-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.book-head .links { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.book-head .links a { color: var(--brand); }
+.book-head h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .5px; font-weight: 700; }
+.book-head h1 em { font-style: normal; color: var(--brand); }
+.book-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 62ch; }
+@media (max-width: 820px) {
+  .book-head { padding-top: 26px; }
+  .book-head .bh-side { align-items: flex-start; }
+}
+
+/* 统计条：一条一个小方块，数字在上、标签在下（语文一直是这么写的） */
+.stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 16px;
+  min-width: 92px;
+  box-shadow: var(--shadow);
+}
+.stat b { display: block; font-size: 22px; line-height: 1.2; }
+.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
+
+/* ==========================================================================
+   左栏目录（D-258）：组头可点收拢，组内是条目
+   --------------------------------------------------------------------------
+   语文（单元→课）、数学（单元）、英语（Unit）、物理化学历史（章/单元/时段）共用。
+   规则：默认收拢、当前条目所在组自动展开、换条目时其余组自动收回、点组头开合。
+   ========================================================================== */
+.units {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}
+@media (max-width: 820px) {
+  .units { position: static; max-height: 34vh; }
+}
+.units .uhead {
+  padding: 8px 14px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-bottom: 1.5px solid var(--line);
+  border-top: 1.5px solid var(--line);
+  border-left: 0;
+  border-right: 0;
+  letter-spacing: 0.03em;
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.units .uhead:hover { background: #f2ebde; color: var(--ink); }
+.units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
+.units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
+.units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
+.units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+.units .ubody { display: none; }
+.units .ugrp.open .ubody { display: block; }
+/* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
+.units .ugrp.nohead .ubody { display: block; }
+.units .uhead:first-child { border-top: 0; }
+.units .ugrp.nohead:first-child .lbtn:first-child { border-top: 0; }
+
+.lbtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 9px 14px 9px 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.lbtn:hover { background: var(--line-soft); }
+/* 高亮跟着科目品牌色走：翻到哪科，左栏选中条就是哪科的颜色 */
+.lbtn.on { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); font-weight: 600; }
+.lbtn .no {
+  display: inline;
+  width: auto; height: auto;
+  background: none; border-radius: 0;
+  color: var(--muted); font-size: 11.5px; margin-right: 6px; font-weight: 400;
+}
+.lbtn .meta { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+
+.side-note {
+  padding: 10px 14px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+}
+
+
   :root{
     /* 中性层（纸、墨、线、圆角、字体）由 tokens.css 提供；
        这里只留数学自己的语义色：内容类型靠颜色区分，是信息，不是装饰。 */
@@ -100,29 +240,10 @@ button { font-family: inherit; }
   }
   *{box-sizing:border-box}
   body{font-size:16px;line-height:1.7}
-  header{padding:32px 20px 4px}
-  header h1{margin:0 0 6px;font-size:30px;font-weight:700;letter-spacing:.5px}
-  header h1 em{font-style:normal;color:var(--brand)}
-  header p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
-  header .links{margin-top:10px;font-size:13px;color:var(--muted)}
-  header .links a{color:var(--brand)}
-  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;
-        padding:8px 14px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
-  .stat b{font-size:18px;color:var(--brand);margin-right:3px}
+  /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留数学自己的语义色和正文 */
   main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
-  .layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+  .layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
   @media(max-width: 820px){.layout{grid-template-columns:minmax(0,1fr)}}
-  .units{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;
-         position:sticky;top:16px}
-  @media(max-width: 820px){.units{position:static;max-height:34vh;overflow-y:auto}}
-  .unit-btn{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
-            padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
-  .unit-btn:last-child{border-bottom:0}
-  .unit-btn:hover{background:var(--line-soft)}
-  .unit-btn.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
-  .unit-btn .no{color:var(--dim);font-size:13px;margin-right:4px}
-  .unit-btn .meta{display:block;color:var(--dim);font-size:12px;margin-top:2px}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
   h2{margin:0 0 4px;font-size:20px}
   .sub{color:var(--dim);font-size:13px;margin-bottom:16px}
@@ -332,11 +453,16 @@ button { font-family: inherit; }
 </style>
 </head>
 <body class="subj-math">
-<header>
-  <h1>数学 <em>九年级上册</em></h1>
-  <p>数学 · 单元导航：每一单元先看「要学什么」，再看教材把它拆成哪几个课时、哪几道例题。</p>
-  <div class="stats" id="stats"></div>
-  <div id="wb-slot" class="wb-slot"></div>
+<header class="book-head">
+  <div class="bh-main">
+    <div class="links"><a href="../index.html">← 数学 12 册</a> · <a href="../../index.html">全站首页</a></div>
+    <h1>数学 <em>九年级上册</em></h1>
+    <p>数学 · 单元导航：每一单元先看「要学什么」，再看教材把它拆成哪几个课时、哪几道例题。</p>
+  </div>
+  <div class="bh-side">
+    <div class="stats" id="stats"></div>
+    <div id="wb-slot" class="wb-slot"></div>
+  </div>
 </header>
 <main>
   <div class="layout">
@@ -845,6 +971,163 @@ button { font-family: inherit; }
 <script></script>
 <script id="data" type="application/json">{"book_id": "math-g9a", "version": 1, "subject": "math", "title": "人教版_义务教育教科书·数学_九年级上册", "grade": 9, "semester": "a", "page_count": 180, "units": [{"unit_id": "math-g9a-u1", "index": 1, "no_cn": null, "kind": "chapter", "name": "一元二次方程", "pages": {"printed_start": 1, "printed_end": 29}, "goals": [{"id": "mg:math-g9a:u1:g1", "type": "concept", "text": "会把一元二次方程化成一般形式 ax²+bx+c=0（a≠0），并写出二次项系数、一次项系数与常数项。", "from": "例（p3）3x(x−1)=5(x+2) 化成一般形式"}, {"id": "mg:math-g9a:u1:g2", "type": "skill", "text": "会用直接开平方法、因式分解法解一元二次方程。", "from": "例1（p6）、例2（p7）解下列方程"}, {"id": "mg:math-g9a:u1:g3", "type": "skill", "text": "会用配方法把一元二次方程化成 (x+m)²=n 的形式求解。", "from": "25.2 正文（p8–p10）配方法推导与例4（p13）"}, {"id": "mg:math-g9a:u1:g4", "type": "skill", "text": "会用公式法解一元二次方程，会用判别式 b²−4ac 判断根的情况。", "from": "例3（p11）用公式法解下列方程"}, {"id": "mg:math-g9a:u1:g5", "type": "concept", "text": "能说出根与系数的关系（x₁+x₂=−b/a，x₁x₂=c/a），会不解方程求两根的和与积。", "from": "例5（p16）"}, {"id": "mg:math-g9a:u1:g6", "type": "skill", "text": "会用一元二次方程解决几何与面积类实际问题（含「是否存在」型判断）。", "from": "例1（p20）三边为连续正整数的直角三角形、例2（p20）40 m 细绳围 96 m² 矩形"}], "stats": {"example": 8, "section": 3, "topic": 1}, "points": [{"id": "km:math-g9a-u1:topic", "type": "topic", "label": "一元二次方程", "page": 1, "evidence": "toc", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:sec:25.1", "type": "section", "label": "25.1. 一元二次方程的概念", "title": "一元二次方程的概念", "page": 2, "evidence": "section", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:sec:25.2", "type": "section", "label": "25.2. 降次———解一元二次方程", "title": "降次———解一元二次方程", "page": 5, "evidence": "section", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:sec:25.3", "type": "section", "label": "25.3. 实际问题与一元二次方程", "title": "实际问题与一元二次方程", "page": 20, "evidence": "section", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:", "type": "example", "label": "例", "text": "例 将方程３狓（狓－１）＝５（狓＋２）化成一元二次方程的一般形式，并写出", "page": 3, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 解下列方程：", "page": 6, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 解下列方程：", "page": 7, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 用公式法解下列方程：", "page": 11, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:4", "type": "example", "label": "例4", "text": "例４ 解下列方程：", "page": 13, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:5", "type": "example", "label": "例5", "text": "例５ 根据一元二次方程的根与系数的关系，求下列方程两个根狓１，狓２的", "page": 16, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 是否存在三边长是三个连续正整数的直角三角形？如果存在，这样", "page": 20, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 用一根长为４０ｍ的细绳，能否围成一个面积为９６ｍ２的矩形区域？", "page": 20, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}]}, {"unit_id": "math-g9a-u2", "index": 2, "no_cn": null, "kind": "chapter", "name": "二次函数", "pages": {"printed_start": 29, "printed_end": 63}, "goals": [{"id": "mg:math-g9a:u2:g1", "type": "concept", "text": "能说出二次函数 y=ax²+bx+c（a≠0）的意义，会由实际情境写出二次函数解析式。", "from": "例（p31）圆柱表面积 S 关于底面半径 r"}, {"id": "mg:math-g9a:u2:g2", "type": "skill", "text": "会画 y=ax²、y=a(x−h)²+k 的图象，能说出开口方向与大小、对称轴、顶点坐标。", "from": "例1（p34）画 y=½x² 与 y=2x² 的图象"}, {"id": "mg:math-g9a:u2:g3", "type": "skill", "text": "会把一般式配方成顶点式，会求二次函数的最大值或最小值。", "from": "26.2 正文（p37–p41）与例2（p41）喷水池水管"}, {"id": "mg:math-g9a:u2:g4", "type": "concept", "text": "能说出二次函数与一元二次方程的对应关系（图象与 x 轴交点即方程的根），会用图象求根的近似值。", "from": "例1（p47）以 40 m/s 抛出、例2（p48）求 x²−2x−2=0 的近似根"}, {"id": "mg:math-g9a:u2:g5", "type": "skill", "text": "会用二次函数解决实际最值问题（运动轨迹、围栏面积）。", "from": "例1（p51）跳水重心高度、例2（p51）利用一面墙围矩形"}], "stats": {"example": 7, "section": 4, "topic": 1}, "points": [{"id": "km:math-g9a-u2:topic", "type": "topic", "label": "二次函数", "page": 29, "evidence": "toc", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:sec:26.1", "type": "section", "label": "26.1. 二次函数的概念", "title": "二次函数的概念", "page": 30, "evidence": "section", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:sec:26.2", "type": "section", "label": "26.2. 二次函数的图象和性质", "title": "二次函数的图象和性质", "page": 33, "evidence": "section", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:sec:26.3", "type": "section", "label": "26.3. 二次函数与一元二次方程", "title": "二次函数与一元二次方程", "page": 46, "evidence": "section", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:sec:26.4", "type": "section", "label": "26.4. 实际问题与二次函数", "title": "实际问题与二次函数", "page": 51, "evidence": "section", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:", "type": "example", "label": "例", "text": "例 （１）一个圆柱的高等于底面半径，写出它的表面积犛关于半径狉的", "page": 31, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 在同一平面直角坐标系中，画出函数狔＝１２狓２，狔＝２狓２的图象．", "page": 34, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 要修建一个圆形喷水池，在池中心竖直安装一根水管，在水管的顶", "page": 41, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２６．３２，以４０ｍ／ｓ", "page": 47, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 利用函数图象求方程狓２－２狓－２＝０的根的近似值 （结果保留小数", "page": 48, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 在一次跳水运动中，某运动员的重心相对于水面的高度犺（单位：ｍ）", "page": 51, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２６．４２，利用一面墙 （墙的长度不 ܗ", "page": 51, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}]}, {"unit_id": "math-g9a-u3", "index": 3, "no_cn": null, "kind": "chapter", "name": "反比例函数", "pages": {"printed_start": 63, "printed_end": 91}, "goals": [{"id": "mg:math-g9a:u3:g1", "type": "concept", "text": "能说出反比例函数 y=k/x（k≠0）的意义，会用待定系数法由一组对应值求 k。", "from": "例（p65）y 是 x 的反比例函数且 x=2 时 y=6"}, {"id": "mg:math-g9a:u3:g2", "type": "skill", "text": "会画反比例函数的图象，能说出 k 的符号对图象所在象限与增减性的影响。", "from": "例1（p70）图象过点 A(−2,4)、例2（p71）曲线是 y=(m−5)/x"}, {"id": "mg:math-g9a:u3:g3", "type": "skill", "text": "会用反比例函数解决工程、杠杆、压强、行程等实际问题。", "from": "例1（p74）起重机装船、例2（p75）撬棍撬石、例3（p76）力 F 与位移 s、例4（p77）客车速度与时间"}], "stats": {"example": 7, "section": 3, "topic": 1}, "points": [{"id": "km:math-g9a-u3:topic", "type": "topic", "label": "反比例函数", "page": 63, "evidence": "toc", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:sec:27.1", "type": "section", "label": "27.1. 反比例函数的概念", "title": "反比例函数的概念", "page": 64, "evidence": "section", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:sec:27.2", "type": "section", "label": "27.2. 反比例函数的图象和性质", "title": "反比例函数的图象和性质", "page": 67, "evidence": "section", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:sec:27.3", "type": "section", "label": "27.3. 实际问题与反比例函数", "title": "实际问题与反比例函数", "page": 74, "evidence": "section", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:", "type": "example", "label": "例", "text": "例 已知狔是狓的反比例函数，且当狓＝２时，狔＝６．", "page": 65, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 已知反比例函数的图象经过点犃（－２，４）．", "page": 70, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 图２７．２４中的曲线是反比例函数狔＝犿－狓５的图 y", "page": 71, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 港口的起重机每小时可往一艘轮船上装", "page": 74, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 某工人欲用撬棍撬动一块大石头，已知阻力和阻力臂分别为１２００Ｎ", "page": 75, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:3", "type": "example", "label": "例3", "text": "例３ 在力犉（单位：Ｎ）的作用下，若物体会在 s/m", "page": 76, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:4", "type": "example", "label": "例4", "text": "例４ 一辆客车从甲地行驶到乙地，平均速度狏（单 V/(km·h-1)", "page": 77, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}]}, {"unit_id": "math-g9a-u4", "index": 4, "no_cn": null, "kind": "chapter", "name": "旋转", "pages": {"printed_start": 91, "printed_end": 113}, "goals": [{"id": "mg:math-g9a:u4:g1", "type": "concept", "text": "能说出旋转的三要素（旋转中心、方向、角度）与旋转的性质（对应点到中心距离相等、对应点与中心连线所成的角等于旋转角）。", "from": "28.1 正文（p92–p94）"}, {"id": "mg:math-g9a:u4:g2", "type": "skill", "text": "会画一个图形绕定点旋转指定角度后的图形，并用旋转性质求解。", "from": "例1（p93）△ABC 绕点 C 顺时针旋转 35°、例2（p94）正方形 ABCD 中以 A 为中心旋转"}, {"id": "mg:math-g9a:u4:g3", "type": "concept", "text": "能说出中心对称、中心对称图形与对称中心的概念，并区分中心对称与轴对称。", "from": "28.2 正文（p99–p103）"}, {"id": "mg:math-g9a:u4:g4", "type": "skill", "text": "会作关于某点对称的图形，会用关于原点对称的点的坐标规律（横纵坐标都变号）。", "from": "例1（p100）以点 O 为对称中心作对称图形、例2（p103）关于原点对称的坐标关系"}], "stats": {"example": 4, "section": 2, "topic": 1}, "points": [{"id": "km:math-g9a-u4:topic", "type": "topic", "label": "旋转", "page": 91, "evidence": "toc", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:sec:28.1", "type": "section", "label": "28.1. 图形的旋转", "title": "图形的旋转", "page": 92, "evidence": "section", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:sec:28.2", "type": "section", "label": "28.2. 中心对称", "title": "中心对称", "page": 99, "evidence": "section", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２８．１５，将△犃犅犆绕点犆顺时针旋转３５°， AĄ", "page": 93, "evidence": "example", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２８．１６，犈是正方形犃犅犆犇的边犆犇上任意一点，以点犃为", "page": 94, "evidence": "example", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２８．２４，选择点犗为对称中心，作出与△犃犅犆关于点犗对称", "page": 100, "evidence": "example", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２８．２１１，利用关于原点对称的点的坐标的关系 ，作出与", "page": 103, "evidence": "example", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}]}, {"unit_id": "math-g9a-u5", "index": 5, "no_cn": null, "kind": "chapter", "name": "圆", "pages": {"printed_start": 113, "printed_end": 147}, "goals": [{"id": "mg:math-g9a:u5:g1", "type": "concept", "text": "能说出圆、弦、直径、弧、半圆、圆心角等概念，会判断点与圆的位置关系。", "from": "例（p115）矩形 ABCD 的对角线"}, {"id": "mg:math-g9a:u5:g2", "type": "skill", "text": "会用垂径定理及其推论（垂直于弦的直径平分弦与弧）求弦长、拱高与半径。", "from": "例1（p124）赵州桥石拱、例3（p129）直径 AB=10"}, {"id": "mg:math-g9a:u5:g3", "type": "concept", "text": "能说出同圆中圆心角、弧、弦的相等关系，以及圆周角定理（圆周角等于同弧所对圆心角的一半）与直径所对圆周角是直角。", "from": "例2（p126）⊙O 中 AB⁀=AC⁀"}, {"id": "mg:math-g9a:u5:g4", "type": "concept", "text": "能说出圆内接四边形的对角互补。", "from": "例4（p131）四边形 ABCD 内接于 ⊙O"}, {"id": "mg:math-g9a:u5:g5", "type": "skill", "text": "会求弧长与扇形面积，会用公式解决弯形管道等实际问题。", "from": "例1（p134）弯形管道展直长度、例2（p135）圆柱形排水管"}, {"id": "mg:math-g9a:u5:g6", "type": "skill", "text": "会求圆锥的侧面积与全面积，并会由展开图反推母线或底面半径。", "from": "例3（p137）毡房近似为圆锥与圆柱"}], "stats": {"example": 8, "section": 3, "topic": 1}, "points": [{"id": "km:math-g9a-u5:topic", "type": "topic", "label": "圆", "page": 113, "evidence": "toc", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:sec:29.1", "type": "section", "label": "29.1. 圆的有关概念", "title": "圆的有关概念", "page": 114, "evidence": "section", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:sec:29.2", "type": "section", "label": "29.2. 圆的有关性质", "title": "圆的有关性质", "page": 123, "evidence": "section", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:sec:29.3", "type": "section", "label": "29.3. 弧长和扇形面积", "title": "弧长和扇形面积", "page": 134, "evidence": "section", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:", "type": "example", "label": "例", "text": "例 如图２９．１５，矩形犃犅犆犇的对角线 犃犆，", "page": 115, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 赵州桥是我国隋代建造的石拱桥，距", "page": 124, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２９．２４，在⊙犗中，犃犅︵＝犃犆︵， A", "page": 126, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２９．２８，⊙犗的直径犃犅的长为１０，弦 C", "page": 129, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:4", "type": "example", "label": "例4", "text": "例４ 如图２９．２１２，四边形犃犅犆犇是⊙犗的内接四边 A", "page": 131, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 制造弯形管道时，经常要先按中心线计算“展直长度”，再下料．计", "page": 134, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２９．３３，水平放置的圆柱形排水管 犚为半径．", "page": 135, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２９．３７，毡房可以近似地看作由圆锥和圆 图２９．３６", "page": 137, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}]}, {"unit_id": "math-g9a-u6", "index": 6, "no_cn": null, "kind": "chapter", "name": "直线与圆的位置关系", "pages": {"printed_start": 147, "printed_end": 178}, "goals": [{"id": "mg:math-g9a:u6:g1", "type": "concept", "text": "能说出直线与圆的三种位置关系，会用圆心到直线的距离 d 与半径 r 的大小关系判断。", "from": "30.1 正文（p148–p149）"}, {"id": "mg:math-g9a:u6:g2", "type": "skill", "text": "会用切线的判定与性质（切线垂直于过切点的半径）进行证明与计算。", "from": "例1（p149）Rt△ABC 中 ∠C=90°、例2（p151）AB 是弦，PA 是切线"}, {"id": "mg:math-g9a:u6:g3", "type": "skill", "text": "会用切线长定理（自圆外一点引的两条切线长相等）求解。", "from": "例3（p153）PA、PB 是 ⊙O 的两条切线"}, {"id": "mg:math-g9a:u6:g4", "type": "concept", "text": "能说出三角形的内切圆与内心的概念，会作三角形的内切圆。", "from": "例（p158）△ABC 的内切圆 ⊙O 与三边相切"}, {"id": "mg:math-g9a:u6:g5", "type": "skill", "text": "能说出正多边形与圆的关系（中心、半径、边心距、中心角），会进行正多边形的边长、周长与面积计算。", "from": "例（p162）延安宝塔为八角九层楼阁式砖塔"}], "stats": {"example": 5, "section": 3, "topic": 1}, "points": [{"id": "km:math-g9a-u6:topic", "type": "topic", "label": "直线与圆的位置关系", "page": 147, "evidence": "toc", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:sec:30.1", "type": "section", "label": "30.1. 直线与圆", "title": "直线与圆", "page": 148, "evidence": "section", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:sec:30.2", "type": "section", "label": "30.2. 三角形的内切圆", "title": "三角形的内切圆", "page": 158, "evidence": "section", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:sec:30.3", "type": "section", "label": "30.3. 正多边形与圆", "title": "正多边形与圆", "page": 161, "evidence": "section", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:ex:1", "type": "example", "label": "例1", "text": "例１ 如图３０．１４，在Ｒｔ△犃犅犆中，∠犆＝ C", "page": 149, "evidence": "example", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:ex:2", "type": "example", "label": "例2", "text": "例２ 如图３０．１９，犃犅是⊙犗的弦，犘犃是⊙犗", "page": 151, "evidence": "example", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:ex:3", "type": "example", "label": "例3", "text": "例３ 如图３０．１１６，犘犃，犘犅是⊙犗的两条切线， A", "page": 153, "evidence": "example", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:ex:", "type": "example", "label": "例", "text": "例 如图３０．２３，△犃犅犆的内切圆⊙犗与犅犆， A", "page": 158, "evidence": "example", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:ex:", "type": "example", "label": "例", "text": "例 延安宝塔是革命圣地延安的标志和象征，它是一个八角九层楼阁式砖", "page": 162, "evidence": "example", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}]}], "stats": {"units": 6, "numbered_units": 0, "examples": 39, "sections": 18, "practices": 0, "goals": 29, "drills": 0}, "units_detail": [{"unit_id": "math-g9a-u1", "book_id": "math-g9a", "index": 1, "no_cn": null, "kind": "chapter", "name": "一元二次方程", "pages": {"printed_start": 1, "printed_end": 29}, "goals": [{"id": "mg:math-g9a:u1:g1", "type": "concept", "text": "会把一元二次方程化成一般形式 ax²+bx+c=0（a≠0），并写出二次项系数、一次项系数与常数项。", "from": "例（p3）3x(x−1)=5(x+2) 化成一般形式"}, {"id": "mg:math-g9a:u1:g2", "type": "skill", "text": "会用直接开平方法、因式分解法解一元二次方程。", "from": "例1（p6）、例2（p7）解下列方程"}, {"id": "mg:math-g9a:u1:g3", "type": "skill", "text": "会用配方法把一元二次方程化成 (x+m)²=n 的形式求解。", "from": "25.2 正文（p8–p10）配方法推导与例4（p13）"}, {"id": "mg:math-g9a:u1:g4", "type": "skill", "text": "会用公式法解一元二次方程，会用判别式 b²−4ac 判断根的情况。", "from": "例3（p11）用公式法解下列方程"}, {"id": "mg:math-g9a:u1:g5", "type": "concept", "text": "能说出根与系数的关系（x₁+x₂=−b/a，x₁x₂=c/a），会不解方程求两根的和与积。", "from": "例5（p16）"}, {"id": "mg:math-g9a:u1:g6", "type": "skill", "text": "会用一元二次方程解决几何与面积类实际问题（含「是否存在」型判断）。", "from": "例1（p20）三边为连续正整数的直角三角形、例2（p20）40 m 细绳围 96 m² 矩形"}], "points": [{"id": "km:math-g9a-u1:topic", "type": "topic", "label": "一元二次方程", "page": 1, "evidence": "toc", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:sec:25.1", "type": "section", "label": "25.1. 一元二次方程的概念", "title": "一元二次方程的概念", "page": 2, "evidence": "section", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:sec:25.2", "type": "section", "label": "25.2. 降次———解一元二次方程", "title": "降次———解一元二次方程", "page": 5, "evidence": "section", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:sec:25.3", "type": "section", "label": "25.3. 实际问题与一元二次方程", "title": "实际问题与一元二次方程", "page": 20, "evidence": "section", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:", "type": "example", "label": "例", "text": "例 将方程３狓（狓－１）＝５（狓＋２）化成一元二次方程的一般形式，并写出", "page": 3, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 解下列方程：", "page": 6, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 解下列方程：", "page": 7, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 用公式法解下列方程：", "page": 11, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:4", "type": "example", "label": "例4", "text": "例４ 解下列方程：", "page": 13, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:5", "type": "example", "label": "例5", "text": "例５ 根据一元二次方程的根与系数的关系，求下列方程两个根狓１，狓２的", "page": 16, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 是否存在三边长是三个连续正整数的直角三角形？如果存在，这样", "page": 20, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}, {"id": "km:math-g9a-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 用一根长为４０ｍ的细绳，能否围成一个面积为９６ｍ２的矩形区域？", "page": 20, "evidence": "example", "goals": ["mg:math-g9a:u1:g1", "mg:math-g9a:u1:g2", "mg:math-g9a:u1:g3", "mg:math-g9a:u1:g4", "mg:math-g9a:u1:g5", "mg:math-g9a:u1:g6"]}], "stats": {"example": 8, "section": 3, "topic": 1}}, {"unit_id": "math-g9a-u2", "book_id": "math-g9a", "index": 2, "no_cn": null, "kind": "chapter", "name": "二次函数", "pages": {"printed_start": 29, "printed_end": 63}, "goals": [{"id": "mg:math-g9a:u2:g1", "type": "concept", "text": "能说出二次函数 y=ax²+bx+c（a≠0）的意义，会由实际情境写出二次函数解析式。", "from": "例（p31）圆柱表面积 S 关于底面半径 r"}, {"id": "mg:math-g9a:u2:g2", "type": "skill", "text": "会画 y=ax²、y=a(x−h)²+k 的图象，能说出开口方向与大小、对称轴、顶点坐标。", "from": "例1（p34）画 y=½x² 与 y=2x² 的图象"}, {"id": "mg:math-g9a:u2:g3", "type": "skill", "text": "会把一般式配方成顶点式，会求二次函数的最大值或最小值。", "from": "26.2 正文（p37–p41）与例2（p41）喷水池水管"}, {"id": "mg:math-g9a:u2:g4", "type": "concept", "text": "能说出二次函数与一元二次方程的对应关系（图象与 x 轴交点即方程的根），会用图象求根的近似值。", "from": "例1（p47）以 40 m/s 抛出、例2（p48）求 x²−2x−2=0 的近似根"}, {"id": "mg:math-g9a:u2:g5", "type": "skill", "text": "会用二次函数解决实际最值问题（运动轨迹、围栏面积）。", "from": "例1（p51）跳水重心高度、例2（p51）利用一面墙围矩形"}], "points": [{"id": "km:math-g9a-u2:topic", "type": "topic", "label": "二次函数", "page": 29, "evidence": "toc", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:sec:26.1", "type": "section", "label": "26.1. 二次函数的概念", "title": "二次函数的概念", "page": 30, "evidence": "section", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:sec:26.2", "type": "section", "label": "26.2. 二次函数的图象和性质", "title": "二次函数的图象和性质", "page": 33, "evidence": "section", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:sec:26.3", "type": "section", "label": "26.3. 二次函数与一元二次方程", "title": "二次函数与一元二次方程", "page": 46, "evidence": "section", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:sec:26.4", "type": "section", "label": "26.4. 实际问题与二次函数", "title": "实际问题与二次函数", "page": 51, "evidence": "section", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:", "type": "example", "label": "例", "text": "例 （１）一个圆柱的高等于底面半径，写出它的表面积犛关于半径狉的", "page": 31, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 在同一平面直角坐标系中，画出函数狔＝１２狓２，狔＝２狓２的图象．", "page": 34, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 要修建一个圆形喷水池，在池中心竖直安装一根水管，在水管的顶", "page": 41, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２６．３２，以４０ｍ／ｓ", "page": 47, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 利用函数图象求方程狓２－２狓－２＝０的根的近似值 （结果保留小数", "page": 48, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 在一次跳水运动中，某运动员的重心相对于水面的高度犺（单位：ｍ）", "page": 51, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}, {"id": "km:math-g9a-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２６．４２，利用一面墙 （墙的长度不 ܗ", "page": 51, "evidence": "example", "goals": ["mg:math-g9a:u2:g1", "mg:math-g9a:u2:g2", "mg:math-g9a:u2:g3", "mg:math-g9a:u2:g4", "mg:math-g9a:u2:g5"]}], "stats": {"example": 7, "section": 4, "topic": 1}}, {"unit_id": "math-g9a-u3", "book_id": "math-g9a", "index": 3, "no_cn": null, "kind": "chapter", "name": "反比例函数", "pages": {"printed_start": 63, "printed_end": 91}, "goals": [{"id": "mg:math-g9a:u3:g1", "type": "concept", "text": "能说出反比例函数 y=k/x（k≠0）的意义，会用待定系数法由一组对应值求 k。", "from": "例（p65）y 是 x 的反比例函数且 x=2 时 y=6"}, {"id": "mg:math-g9a:u3:g2", "type": "skill", "text": "会画反比例函数的图象，能说出 k 的符号对图象所在象限与增减性的影响。", "from": "例1（p70）图象过点 A(−2,4)、例2（p71）曲线是 y=(m−5)/x"}, {"id": "mg:math-g9a:u3:g3", "type": "skill", "text": "会用反比例函数解决工程、杠杆、压强、行程等实际问题。", "from": "例1（p74）起重机装船、例2（p75）撬棍撬石、例3（p76）力 F 与位移 s、例4（p77）客车速度与时间"}], "points": [{"id": "km:math-g9a-u3:topic", "type": "topic", "label": "反比例函数", "page": 63, "evidence": "toc", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:sec:27.1", "type": "section", "label": "27.1. 反比例函数的概念", "title": "反比例函数的概念", "page": 64, "evidence": "section", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:sec:27.2", "type": "section", "label": "27.2. 反比例函数的图象和性质", "title": "反比例函数的图象和性质", "page": 67, "evidence": "section", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:sec:27.3", "type": "section", "label": "27.3. 实际问题与反比例函数", "title": "实际问题与反比例函数", "page": 74, "evidence": "section", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:", "type": "example", "label": "例", "text": "例 已知狔是狓的反比例函数，且当狓＝２时，狔＝６．", "page": 65, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 已知反比例函数的图象经过点犃（－２，４）．", "page": 70, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 图２７．２４中的曲线是反比例函数狔＝犿－狓５的图 y", "page": 71, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 港口的起重机每小时可往一艘轮船上装", "page": 74, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 某工人欲用撬棍撬动一块大石头，已知阻力和阻力臂分别为１２００Ｎ", "page": 75, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:3", "type": "example", "label": "例3", "text": "例３ 在力犉（单位：Ｎ）的作用下，若物体会在 s/m", "page": 76, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}, {"id": "km:math-g9a-u3:ex:4", "type": "example", "label": "例4", "text": "例４ 一辆客车从甲地行驶到乙地，平均速度狏（单 V/(km·h-1)", "page": 77, "evidence": "example", "goals": ["mg:math-g9a:u3:g1", "mg:math-g9a:u3:g2", "mg:math-g9a:u3:g3"]}], "stats": {"example": 7, "section": 3, "topic": 1}}, {"unit_id": "math-g9a-u4", "book_id": "math-g9a", "index": 4, "no_cn": null, "kind": "chapter", "name": "旋转", "pages": {"printed_start": 91, "printed_end": 113}, "goals": [{"id": "mg:math-g9a:u4:g1", "type": "concept", "text": "能说出旋转的三要素（旋转中心、方向、角度）与旋转的性质（对应点到中心距离相等、对应点与中心连线所成的角等于旋转角）。", "from": "28.1 正文（p92–p94）"}, {"id": "mg:math-g9a:u4:g2", "type": "skill", "text": "会画一个图形绕定点旋转指定角度后的图形，并用旋转性质求解。", "from": "例1（p93）△ABC 绕点 C 顺时针旋转 35°、例2（p94）正方形 ABCD 中以 A 为中心旋转"}, {"id": "mg:math-g9a:u4:g3", "type": "concept", "text": "能说出中心对称、中心对称图形与对称中心的概念，并区分中心对称与轴对称。", "from": "28.2 正文（p99–p103）"}, {"id": "mg:math-g9a:u4:g4", "type": "skill", "text": "会作关于某点对称的图形，会用关于原点对称的点的坐标规律（横纵坐标都变号）。", "from": "例1（p100）以点 O 为对称中心作对称图形、例2（p103）关于原点对称的坐标关系"}], "points": [{"id": "km:math-g9a-u4:topic", "type": "topic", "label": "旋转", "page": 91, "evidence": "toc", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:sec:28.1", "type": "section", "label": "28.1. 图形的旋转", "title": "图形的旋转", "page": 92, "evidence": "section", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:sec:28.2", "type": "section", "label": "28.2. 中心对称", "title": "中心对称", "page": 99, "evidence": "section", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２８．１５，将△犃犅犆绕点犆顺时针旋转３５°， AĄ", "page": 93, "evidence": "example", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２８．１６，犈是正方形犃犅犆犇的边犆犇上任意一点，以点犃为", "page": 94, "evidence": "example", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２８．２４，选择点犗为对称中心，作出与△犃犅犆关于点犗对称", "page": 100, "evidence": "example", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}, {"id": "km:math-g9a-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２８．２１１，利用关于原点对称的点的坐标的关系 ，作出与", "page": 103, "evidence": "example", "goals": ["mg:math-g9a:u4:g1", "mg:math-g9a:u4:g2", "mg:math-g9a:u4:g3", "mg:math-g9a:u4:g4"]}], "stats": {"example": 4, "section": 2, "topic": 1}}, {"unit_id": "math-g9a-u5", "book_id": "math-g9a", "index": 5, "no_cn": null, "kind": "chapter", "name": "圆", "pages": {"printed_start": 113, "printed_end": 147}, "goals": [{"id": "mg:math-g9a:u5:g1", "type": "concept", "text": "能说出圆、弦、直径、弧、半圆、圆心角等概念，会判断点与圆的位置关系。", "from": "例（p115）矩形 ABCD 的对角线"}, {"id": "mg:math-g9a:u5:g2", "type": "skill", "text": "会用垂径定理及其推论（垂直于弦的直径平分弦与弧）求弦长、拱高与半径。", "from": "例1（p124）赵州桥石拱、例3（p129）直径 AB=10"}, {"id": "mg:math-g9a:u5:g3", "type": "concept", "text": "能说出同圆中圆心角、弧、弦的相等关系，以及圆周角定理（圆周角等于同弧所对圆心角的一半）与直径所对圆周角是直角。", "from": "例2（p126）⊙O 中 AB⁀=AC⁀"}, {"id": "mg:math-g9a:u5:g4", "type": "concept", "text": "能说出圆内接四边形的对角互补。", "from": "例4（p131）四边形 ABCD 内接于 ⊙O"}, {"id": "mg:math-g9a:u5:g5", "type": "skill", "text": "会求弧长与扇形面积，会用公式解决弯形管道等实际问题。", "from": "例1（p134）弯形管道展直长度、例2（p135）圆柱形排水管"}, {"id": "mg:math-g9a:u5:g6", "type": "skill", "text": "会求圆锥的侧面积与全面积，并会由展开图反推母线或底面半径。", "from": "例3（p137）毡房近似为圆锥与圆柱"}], "points": [{"id": "km:math-g9a-u5:topic", "type": "topic", "label": "圆", "page": 113, "evidence": "toc", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:sec:29.1", "type": "section", "label": "29.1. 圆的有关概念", "title": "圆的有关概念", "page": 114, "evidence": "section", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:sec:29.2", "type": "section", "label": "29.2. 圆的有关性质", "title": "圆的有关性质", "page": 123, "evidence": "section", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:sec:29.3", "type": "section", "label": "29.3. 弧长和扇形面积", "title": "弧长和扇形面积", "page": 134, "evidence": "section", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:", "type": "example", "label": "例", "text": "例 如图２９．１５，矩形犃犅犆犇的对角线 犃犆，", "page": 115, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 赵州桥是我国隋代建造的石拱桥，距", "page": 124, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２９．２４，在⊙犗中，犃犅︵＝犃犆︵， A", "page": 126, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２９．２８，⊙犗的直径犃犅的长为１０，弦 C", "page": 129, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:4", "type": "example", "label": "例4", "text": "例４ 如图２９．２１２，四边形犃犅犆犇是⊙犗的内接四边 A", "page": 131, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 制造弯形管道时，经常要先按中心线计算“展直长度”，再下料．计", "page": 134, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２９．３３，水平放置的圆柱形排水管 犚为半径．", "page": 135, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}, {"id": "km:math-g9a-u5:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２９．３７，毡房可以近似地看作由圆锥和圆 图２９．３６", "page": 137, "evidence": "example", "goals": ["mg:math-g9a:u5:g1", "mg:math-g9a:u5:g2", "mg:math-g9a:u5:g3", "mg:math-g9a:u5:g4", "mg:math-g9a:u5:g5", "mg:math-g9a:u5:g6"]}], "stats": {"example": 8, "section": 3, "topic": 1}}, {"unit_id": "math-g9a-u6", "book_id": "math-g9a", "index": 6, "no_cn": null, "kind": "chapter", "name": "直线与圆的位置关系", "pages": {"printed_start": 147, "printed_end": 178}, "goals": [{"id": "mg:math-g9a:u6:g1", "type": "concept", "text": "能说出直线与圆的三种位置关系，会用圆心到直线的距离 d 与半径 r 的大小关系判断。", "from": "30.1 正文（p148–p149）"}, {"id": "mg:math-g9a:u6:g2", "type": "skill", "text": "会用切线的判定与性质（切线垂直于过切点的半径）进行证明与计算。", "from": "例1（p149）Rt△ABC 中 ∠C=90°、例2（p151）AB 是弦，PA 是切线"}, {"id": "mg:math-g9a:u6:g3", "type": "skill", "text": "会用切线长定理（自圆外一点引的两条切线长相等）求解。", "from": "例3（p153）PA、PB 是 ⊙O 的两条切线"}, {"id": "mg:math-g9a:u6:g4", "type": "concept", "text": "能说出三角形的内切圆与内心的概念，会作三角形的内切圆。", "from": "例（p158）△ABC 的内切圆 ⊙O 与三边相切"}, {"id": "mg:math-g9a:u6:g5", "type": "skill", "text": "能说出正多边形与圆的关系（中心、半径、边心距、中心角），会进行正多边形的边长、周长与面积计算。", "from": "例（p162）延安宝塔为八角九层楼阁式砖塔"}], "points": [{"id": "km:math-g9a-u6:topic", "type": "topic", "label": "直线与圆的位置关系", "page": 147, "evidence": "toc", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:sec:30.1", "type": "section", "label": "30.1. 直线与圆", "title": "直线与圆", "page": 148, "evidence": "section", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:sec:30.2", "type": "section", "label": "30.2. 三角形的内切圆", "title": "三角形的内切圆", "page": 158, "evidence": "section", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:sec:30.3", "type": "section", "label": "30.3. 正多边形与圆", "title": "正多边形与圆", "page": 161, "evidence": "section", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:ex:1", "type": "example", "label": "例1", "text": "例１ 如图３０．１４，在Ｒｔ△犃犅犆中，∠犆＝ C", "page": 149, "evidence": "example", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:ex:2", "type": "example", "label": "例2", "text": "例２ 如图３０．１９，犃犅是⊙犗的弦，犘犃是⊙犗", "page": 151, "evidence": "example", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:ex:3", "type": "example", "label": "例3", "text": "例３ 如图３０．１１６，犘犃，犘犅是⊙犗的两条切线， A", "page": 153, "evidence": "example", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:ex:", "type": "example", "label": "例", "text": "例 如图３０．２３，△犃犅犆的内切圆⊙犗与犅犆， A", "page": 158, "evidence": "example", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}, {"id": "km:math-g9a-u6:ex:", "type": "example", "label": "例", "text": "例 延安宝塔是革命圣地延安的标志和象征，它是一个八角九层楼阁式砖", "page": 162, "evidence": "example", "goals": ["mg:math-g9a:u6:g1", "mg:math-g9a:u6:g2", "mg:math-g9a:u6:g3", "mg:math-g9a:u6:g4", "mg:math-g9a:u6:g5"]}], "stats": {"example": 5, "section": 3, "topic": 1}}], "drills": {}}</script>
 <script id="chains" type="application/json">{"math-g9a-u4": {"theme": "图形的运动", "pos": 6, "total": 6, "page": 92, "prev": [{"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u3", "p": 62, "n": "轴对称"}, {"b": "五年级下", "bid": "math-g5b", "u": "math-g5b-u6", "p": 83, "n": "图形的运动（三）"}, {"b": "五年级上", "bid": "math-g5a", "u": "math-g5a-u4", "p": 39, "n": "图形的运动"}, {"b": "四年级下", "bid": "math-g4b", "u": "math-g4b-u7", "p": 79, "n": "图形的运动（二）"}], "next": [], "sib": []}, "math-g9a-u1": {"theme": "式与方程", "pos": 14, "total": 16, "page": 3, "prev": [{"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u1", "p": 2, "n": "二次根式"}, {"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u4", "p": 91, "n": "函数"}, {"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u5", "p": 115, "n": "一次函数"}, {"b": "八年级上", "bid": "math-g8a-hn", "u": "math-g8a-hn-u1", "p": 14, "n": "因式分解"}], "next": [], "sib": [{"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u2", "p": 31, "n": "二次函数"}, {"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u3", "p": 65, "n": "反比例函数"}]}, "math-g9a-u2": {"theme": "式与方程", "pos": 15, "total": 16, "page": 31, "prev": [{"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u5", "p": 115, "n": "一次函数"}, {"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u1", "p": 2, "n": "二次根式"}, {"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u4", "p": 91, "n": "函数"}, {"b": "八年级上", "bid": "math-g8a-hn", "u": "math-g8a-hn-u1", "p": 14, "n": "因式分解"}], "next": [], "sib": [{"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u1", "p": 3, "n": "一元二次方程"}, {"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u3", "p": 65, "n": "反比例函数"}]}, "math-g9a-u3": {"theme": "式与方程", "pos": 16, "total": 16, "page": 65, "prev": [{"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u4", "p": 91, "n": "函数"}, {"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u5", "p": 115, "n": "一次函数"}, {"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u1", "p": 2, "n": "二次根式"}, {"b": "八年级上", "bid": "math-g8a-hn", "u": "math-g8a-hn-u1", "p": 14, "n": "因式分解"}], "next": [], "sib": [{"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u1", "p": 3, "n": "一元二次方程"}, {"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u2", "p": 31, "n": "二次函数"}]}, "math-g9a-u5": {"theme": "圆", "pos": 2, "total": 3, "page": 115, "prev": [{"b": "六年级上", "bid": "math-g6a", "u": "math-g6a-u5", "p": 48, "n": "圆"}], "next": [], "sib": [{"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u6", "p": 148, "n": "直线与圆的位置关系"}]}, "math-g9a-u6": {"theme": "圆", "pos": 3, "total": 3, "page": 148, "prev": [{"b": "六年级上", "bid": "math-g6a", "u": "math-g6a-u5", "p": 48, "n": "圆"}], "next": [], "sib": [{"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u5", "p": 115, "n": "圆"}]}}</script>
+<script>/* ==========================================================================
+   左栏公共导航 sideNav（D-258）
+   --------------------------------------------------------------------------
+   所有科目册页共用一套左栏：单元/章分组成「一行一个组头 + 组内若干条」，
+   默认收拢，当前这一条所在的组自动展开，点组头开合，换条目时其余组自动收回。
+
+   两种用法都走这里，只是 onPick 不同：
+     · 切内容（语文 / 数学 / 英语）：onPick 换右栏
+     · 滚锚点（物理 / 化学 / 历史）：条目给 href="#u3"，浏览器自己滚
+
+   渲染规格：
+     SideNav.render(nav, {
+       mode: 'switch' | 'anchor',
+       current: '当前条目的 id',
+       items: [
+         {t:'head', label:'第一单元·识字', count:'6 课'},        // 组头，开一组
+         {t:'item', id:'chn-g1a-u2-l1', no:'1', label:'天地人', meta:'识字 · 知识点 12', href:'#u1'},
+         {t:'note', text:'绿色「讲N」是课外专项……'}               // 组尾小字
+       ],
+       onPick: function(id){ ... }
+     })
+     · 第一条出现在任何 head 之前的条目会进一个「无组头」的组：一直展开、不画三角。
+     · 想换当前项：SideNav.setCurrent(id)
+   ========================================================================== */
+window.SideNav = (function () {
+  "use strict";
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var state = { host: null, groups: [] };
+
+  function openNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.add("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "true");
+  }
+  function closeNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.remove("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "false");
+  }
+  /* 展开后把这一组滚到左栏顶部：组头贴在底部时，铺出来的条目会全掉在视口外 */
+  function scrollToGroup(g) {
+    var nav = state.host;
+    if (!g.wrap || !nav || !nav.scrollTo) return;
+    var top = g.wrap.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
+    nav.scrollTo({ top: top - 2, behavior: "smooth" });
+  }
+
+  function render(host, spec) {
+    if (!host) return;
+    spec = spec || {};
+    var items = spec.items || [];
+    host.innerHTML = "";
+    state.host = host;
+    state.groups = [];
+
+    /* 先按 head 切段。head 之前的条目落进无头组，保证顺序不乱。 */
+    var raw = [], cur = null;
+    items.forEach(function (it) {
+      if (it.t === "head") {
+        cur = { head: it, items: [] };
+        raw.push(cur);
+      } else {
+        if (!cur) { cur = { head: null, items: [] }; raw.push(cur); }
+        cur.items.push(it);
+      }
+    });
+
+    raw.forEach(function (g) {
+      var wrap = el("div", "ugrp" + (g.head ? "" : " nohead"));
+      if (g.head) {
+        var b = el("button", "uhead");
+        b.type = "button";
+        b.appendChild(el("span", "utitle", g.head.label));
+        if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
+        b.appendChild(el("i", "cv"));
+        b.setAttribute("aria-expanded", "false");
+        b.onclick = function () {
+          if (wrap.classList.contains("open")) { closeNode(g); return; }
+          openNode(g);
+          scrollToGroup(g);
+        };
+        wrap.appendChild(b);
+        g.btn = b;
+      }
+      var body = el("div", "ubody");
+      g.items.forEach(function (it) {
+        if (it.t === "note") {
+          body.appendChild(el("div", "side-note", it.text));
+          return;
+        }
+        var n;
+        if (it.href) {
+          n = el("a", "lbtn");
+          n.href = it.href;
+        } else {
+          n = el("button", "lbtn");
+          n.type = "button";
+        }
+        n.dataset.id = it.id;
+        if (it.cls) n.className += " " + it.cls;
+        if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
+        n.appendChild(document.createTextNode(it.label));
+        if (it.meta) n.appendChild(el("span", "meta", it.meta));
+        if (spec.onPick) {
+          n.addEventListener("click", function () {
+            /* 点哪一条哪一条就是当前：高亮不必各科自己再写一遍 */
+            setCurrent(it.id);
+            spec.onPick(it.id, n, it);
+          });
+        }
+        body.appendChild(n);
+      });
+      wrap.appendChild(body);
+      host.appendChild(wrap);
+      g.wrap = wrap;
+      g.body = body;
+      state.groups.push(g);
+    });
+
+    /* 整栏的说明条放在所有组之外：跟着组收拢就会被藏起来，而它讲的是整栏的读法 */
+    if (spec.note) host.appendChild(el("div", "side-note", spec.note));
+
+    setCurrent(spec.current);
+  }
+
+  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮） */
+  function setCurrent(id, opts) {
+    opts = opts || {};
+    if (id == null) return;
+    var target = null, g;
+    for (var i = 0; i < state.groups.length; i++) {
+      g = state.groups[i];
+      Array.prototype.forEach.call(g.body.querySelectorAll(".lbtn"), function (b) {
+        var on = b.dataset.id === String(id);
+        b.classList.toggle("on", on);
+        if (on) target = b;
+      });
+      closeNode(g);
+    }
+    if (!target) return;
+    var grp = target.parentNode.parentNode;
+    for (var j = 0; j < state.groups.length; j++) {
+      if (state.groups[j].wrap === grp) { openNode(state.groups[j]); break; }
+    }
+    if (opts.scroll && target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
+  }
+
+  return { render: render, setCurrent: setCurrent };
+})();
+</script>
 <script>
 var DATA = JSON.parse(document.getElementById('data').textContent);
 var CHAINS = JSON.parse(document.getElementById('chains').textContent);
@@ -859,38 +1142,37 @@ function el(tag, cls, text){
 
 function renderStats(){
   var s = DATA.stats, box = document.getElementById('stats');
+  /* 数字在上、标签在下，跟语文、物理、化学同一套 */
   [['单元', s.units], ['课时', s.sections], ['例题', s.examples], ['练习板块', s.practices], ['单元目标', s.goals], ['口算题', s.drills || 0]]
     .forEach(function(pair){
       var d = el('div','stat');
-      d.appendChild(el('b', null, pair[1]));
-      d.appendChild(document.createTextNode(pair[0]));
+      d.appendChild(el('b', null, String(pair[1])));
+      d.appendChild(el('i', null, pair[0]));
       box.appendChild(d);
     });
 }
 
+/* 左栏：这一册所有单元一行一个（切换模式，点一行换右栏）。
+   数学一册 6–9 个单元、没有课级展开，所以是一个「无组头」的平铺目录；
+   以后要挂「单元→课时」只是一层 items 的事，渲染器已经支持。 */
 function renderNav(){
   var box = document.getElementById('units');
   // 默认选中第一个有内容的单元：开篇的「数学游戏」是纯活动页，先看它没意义
   var def = DATA.units.filter(function(u){return u.stats.example || u.stats.section})[0] || DATA.units[0];
-  DATA.units.forEach(function(u, i){
-    var b = el('button','unit-btn' + (u.unit_id === def.unit_id ? ' on' : ''));
-    b.dataset.uid = u.unit_id;
-    var no = u.no_cn ? u.no_cn + ' · ' : (u.kind==='practice' ? '实践 · ' : '');
-    b.appendChild(el('span','no', no));
-    b.appendChild(document.createTextNode(u.name));
-    var parts = [];
-    if(u.stats.section) parts.push('课时 ' + u.stats.section);
-    if(u.stats.example) parts.push('例题 ' + u.stats.example);
-    parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
-    b.appendChild(el('span','meta', parts.join(' · ')));
-    b.onclick = function(){
-      document.querySelectorAll('.unit-btn').forEach(function(x){x.classList.remove('on')});
-      b.classList.add('on');
-      renderPanel(u.unit_id);
-    };
-    box.appendChild(b);
+  SideNav.render(box, {
+    mode:'switch',
+    current:def ? def.unit_id : null,
+    items:DATA.units.map(function(u){
+      var no = u.no_cn ? u.no_cn + ' · ' : (u.kind==='practice' ? '实践 · ' : '');
+      var parts = [];
+      if(u.stats.section) parts.push('课时 ' + u.stats.section);
+      if(u.stats.example) parts.push('例题 ' + u.stats.example);
+      parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
+      return {t:'item', id:u.unit_id, no:no, label:u.name, meta:parts.join(' · ')};
+    }),
+    onPick:function(id){ renderPanel(id); }
   });
-  return def.unit_id;
+  return def ? def.unit_id : null;
 }
 
 var VIEW = 'map';   // map = 想一想（脑图）, list = 细目, drill = 算一算（口算）
@@ -1399,9 +1681,8 @@ if(want.get('tab')) VIEW = want.get('tab');
 var first = renderNav();
 var pick = want.get('u');
 if(pick){
-  var btn = document.querySelector('.unit-btn[data-uid="' + pick + '"]');
-  if(btn){ document.querySelectorAll('.unit-btn').forEach(function(x){x.classList.remove('on')});
-           btn.classList.add('on'); first = pick; }
+  /* 直接进某单元：高亮交给左栏渲染器，右栏另开 */
+  if(document.querySelector('.lbtn[data-id="' + pick + '"]')){ SideNav.setCurrent(pick); first = pick; }
 }
 if(first) renderPanel(first);
 </script>

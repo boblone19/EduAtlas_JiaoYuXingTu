@@ -54,6 +54,16 @@
   --bad-bg: #fdf3f3;
   --bad-line: #e8a1a1;
 
+  /* —— 强调调色板 ——
+     语文页一直在用这六个，以前只写在 style.css 里，别的科目拿不到；
+     提到这里之后各科都能用同一组色，不必再各自抄一遍。 */
+  --sun: #f2a03d;
+  --grass: #47a889;
+  --sky: #5b8def;
+  --berry: #e2707a;
+  --grape: #9b7ede;
+  --olive: #8a9a5b;
+
   /* 默认语文，避免漏加 class 时没有品牌色可用 */
   --brand: #b4691f;
   --brand-soft: #fdf3e4;
@@ -81,8 +91,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+
 a { color: inherit; text-decoration: none; }
-button { font-family: inherit; }
+button { font-family: inherit; cursor: pointer; }
 
 /* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
    现在只有纸色、大字、一行灰说明，和语文一致。 */
@@ -93,32 +105,140 @@ button { font-family: inherit; }
 .page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .page-head .links a { color: var(--brand); }
 
+/* ==========================================================================
+   册页页头（D-258）：一册一页的所有科目都用这一块
+   --------------------------------------------------------------------------
+   左边：面包屑 / 科目 + 册次 / 一行说明；右边：统计条 + 错题本。
+   以前语文是 .hero 两栏、物理化学是自己写的 header{}，同一件事六套写法。
+   ========================================================================== */
+.book-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 34px 20px 10px;
+}
+.book-head .bh-main { min-width: 0; }
+.book-head .bh-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.book-head .links { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.book-head .links a { color: var(--brand); }
+.book-head h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .5px; font-weight: 700; }
+.book-head h1 em { font-style: normal; color: var(--brand); }
+.book-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 62ch; }
+@media (max-width: 820px) {
+  .book-head { padding-top: 26px; }
+  .book-head .bh-side { align-items: flex-start; }
+}
+
+/* 统计条：一条一个小方块，数字在上、标签在下（语文一直是这么写的） */
+.stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 16px;
+  min-width: 92px;
+  box-shadow: var(--shadow);
+}
+.stat b { display: block; font-size: 22px; line-height: 1.2; }
+.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
+
+/* ==========================================================================
+   左栏目录（D-258）：组头可点收拢，组内是条目
+   --------------------------------------------------------------------------
+   语文（单元→课）、数学（单元）、英语（Unit）、物理化学历史（章/单元/时段）共用。
+   规则：默认收拢、当前条目所在组自动展开、换条目时其余组自动收回、点组头开合。
+   ========================================================================== */
+.units {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}
+@media (max-width: 820px) {
+  .units { position: static; max-height: 34vh; }
+}
+.units .uhead {
+  padding: 8px 14px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-bottom: 1.5px solid var(--line);
+  border-top: 1.5px solid var(--line);
+  border-left: 0;
+  border-right: 0;
+  letter-spacing: 0.03em;
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.units .uhead:hover { background: #f2ebde; color: var(--ink); }
+.units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
+.units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
+.units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
+.units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+.units .ubody { display: none; }
+.units .ugrp.open .ubody { display: block; }
+/* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
+.units .ugrp.nohead .ubody { display: block; }
+.units .uhead:first-child { border-top: 0; }
+.units .ugrp.nohead:first-child .lbtn:first-child { border-top: 0; }
+
+.lbtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 9px 14px 9px 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.lbtn:hover { background: var(--line-soft); }
+/* 高亮跟着科目品牌色走：翻到哪科，左栏选中条就是哪科的颜色 */
+.lbtn.on { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); font-weight: 600; }
+.lbtn .no {
+  display: inline;
+  width: auto; height: auto;
+  background: none; border-radius: 0;
+  color: var(--muted); font-size: 11.5px; margin-right: 6px; font-weight: 400;
+}
+.lbtn .meta { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+
+.side-note {
+  padding: 10px 14px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+}
+
+
   :root{ --lesson:#1d4ed8; --act:#b45309; --self:#0f766e; }
-  *{box-sizing:border-box}
   body{font-size:16px;line-height:1.75}
-  a{color:var(--brand)}
-  header{padding:32px 20px 4px;max-width:1080px;margin:0 auto}
-  header h1{margin:0 0 6px;font-size:30px;font-weight:700}
-  header h1 em{font-style:normal;color:var(--brand)}
-  header p{margin:0;color:var(--muted);font-size:14px}
-  header .links{margin-top:10px;font-size:13px;color:var(--muted)}
-  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;
-        padding:8px 14px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
-  .stat b{font-size:18px;color:var(--brand);margin-right:3px}
+  /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留初中语文正文 */
   main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
   .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}
-  @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}
-    /* 窄屏是单列：目录还 sticky 会一直盖住正文，这里退回静态 */
-    main.layout nav.units{position:static;max-height:none}}
-  nav.units{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
-            position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
-  nav.units a{display:flex;gap:8px;align-items:baseline;padding:9px 14px;font-size:14px;
-              text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line-soft)}
-  nav.units a:last-child{border-bottom:0}
-  nav.units a:hover{background:var(--brand-soft)}
-  nav.units a.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand);font-weight:600}
-  nav.units a i{font-style:normal;color:var(--muted);font-size:12px;margin-left:auto}
+  @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
   article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;
           box-shadow:var(--shadow);margin-bottom:18px;scroll-margin-top:16px}
   article h2{margin:0 0 4px;font-size:21px}
@@ -131,7 +251,7 @@ button { font-family: inherit; }
         padding:12px 16px;font-size:14px;color:#9a3412}
   ol.lessons{list-style:none;margin:14px 0 0;padding:0}
   ol.lessons li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:baseline;
-                padding:9px 0;border-top:1px dashed var(--line)}
+                padding:9px 0;border-top:1px dashed var(--line);scroll-margin-top:16px}
   ol.lessons li:first-child{border-top:0}
   .no{font-size:12px;font-weight:600;color:#fff;background:var(--lesson);border-radius:7px;
       padding:1px 6px;text-align:center;letter-spacing:.5px}
@@ -156,11 +276,15 @@ button { font-family: inherit; }
 </style>
 </head>
 <body class="subj-chn">
-<header>
-  <h1>语文 <em>八年级下册</em></h1>
-  <p>民俗 · 科学 · 古文 · 演讲 · 游记 · 诸子诗文　·　人教 2024 统编版</p>
-  <div class="links"><a href="../index.html">← 初中语文六册</a> · <a href="../../index.html">全站首页</a></div>
-  <div class="stats" id="stats"></div>
+<header class="book-head">
+  <div class="bh-main">
+    <div class="links"><a href="../index.html">← 初中语文六册</a> · <a href="../../index.html">全站首页</a></div>
+    <h1>语文 <em>八年级下册</em></h1>
+    <p>民俗 · 科学 · 古文 · 演讲 · 游记 · 诸子诗文　·　人教 2024 统编版</p>
+  </div>
+  <div class="bh-side">
+    <div class="stats" id="stats"></div>
+  </div>
 </header>
 <main class="layout">
   <nav class="units" id="nav"></nav>
@@ -173,26 +297,211 @@ button { font-family: inherit; }
 </footer>
 <script id="data" type="application/json">{"book_id": "chn-g8b", "title": "义务教育教科书·语文 八年级下册", "grade": 8, "semester": "b", "page_count": 167, "page_offset": 7, "toc_pages": 4, "units": [{"name": "第一单元", "no": "一", "page": 1, "printed_end": 28, "intro": "中华民族千百年来孕育的多姿多彩的民间文化，展示出独特的精神品格和文化传统，也为新时代文化的创新发展提供了重要土壤。本单元的课文，或表现故乡风土人情，或展示地域精神气质，或以民歌形式抒发炽热情怀，或于传统物件中寄寓纷繁情思。我们能够从中看到一幅幅风俗画卷，感受到文化呈现方式的丰富多样，也能够体会到中华儿女共同的精神律动，增强对中华文化的认同和热爱。学习本单元，要通过阅读体裁多样的文学作品，体味作者寄寓的情思，感受民间文化的丰富内涵。阅读时，注意体会作者是如何根据需要综合运用多种表达方式的；品味课文中富有表现力的语言，赏析作品的修辞", "items": [{"kind": "ke", "no": 1, "title": "社戏", "author": "鲁迅", "self_read": false, "subs": [], "page": 2}, {"kind": "ke", "no": 2, "title": "回延安", "author": "贺敬之", "self_read": false, "subs": [], "page": 10}, {"kind": "ke", "no": 3, "title": "安塞腰鼓", "author": "刘成章", "self_read": true, "subs": [], "page": 17}, {"kind": "ke", "no": 4, "title": "灯笼", "author": "吴伯箫", "self_read": true, "subs": [], "page": 21}, {"kind": "阅读综合实践", "name": "", "page": 25}, {"kind": "写作", "name": "考虑目的和对象", "page": 26}], "stats": {"items": 6, "lessons": 4, "self_read": 2, "tasks": 0}}, {"name": "第二单元", "no": "二", "page": 29, "printed_end": 60, "intro": "草木述说四季流转，岩石记录永恒时光。恐龙因何而灭？月亮从何而来？自然现象中蕴含着丰富的科学道理，吸引着人们去探索、研究。本单元的课文都是阐释事理的说明性文章，涉及物候学、地质学、天文学等领域，体现了求真、严谨的科学精神。学习本单元，要注意读懂文章阐述的事理，体会文中表现的理性思辨之美。注意筛选主要信息，理清文章的说明顺序；还要学习分析、推理的基本方法，尝试发现问题、分析问题、解决问题，提升科学探究的兴趣。", "items": [{"kind": "ke", "no": 5, "title": "大自然的语言", "author": "竺可桢  宛敏渭", "self_read": false, "subs": [], "page": 30}, {"kind": "ke", "no": 6, "title": "阿西莫夫短文两篇", "author": "", "self_read": false, "subs": [{"title": "恐龙无处不有", "author": ""}, {"title": "被压扁的沙子", "author": ""}], "page": 34}, {"kind": "ke", "no": 7, "title": "月亮是从哪里来的", "author": "卞毓麟", "self_read": true, "subs": [], "page": 40}, {"kind": "ke", "no": 8, "title": "时间的脚印", "author": "陶世龙", "self_read": true, "subs": [], "page": 45}, {"kind": "阅读综合实践", "name": "", "page": 50}, {"kind": "写作", "name": "说明的顺序", "page": 52}, {"kind": "专题学习活动", "name": "绿水青山，低碳生活", "page": 55}], "stats": {"items": 7, "lessons": 4, "self_read": 2, "tasks": 0}}, {"name": "第三单元", "no": "三", "page": 61, "printed_end": 82, "intro": "欣赏美好事物，畅想理想境界，往往能够陶冶情操，净化心灵。本单元所选古代诗文，有的描绘理想社会，有的寄情山水胜境，有的描摹微雕奇艺，有的抒写美好情感，都表现了古人对美的追求。阅读这些诗文，能够让我们了解古人的思想、情趣，感受他们的智慧，受到美的熏陶和感染。学习本单元，要领会诗文的丰富内涵，理解古人对美的认识和追求。要借助注释和工具书，读懂课文大意；反复诵读，进入诗文的情境；品味精美的语言，并注意积累一些常用的文言词语，关注文言文中的一词多义现象。", "items": [{"kind": "ke", "no": 9, "title": "桃花源记", "author": "陶渊明", "self_read": false, "subs": [], "page": 62}, {"kind": "ke", "no": 10, "title": "小石潭记", "author": "柳宗元", "self_read": false, "subs": [], "page": 66}, {"kind": "ke", "no": 11, "title": "核舟记", "author": "魏学洢", "self_read": true, "subs": [], "page": 68}, {"kind": "ke", "no": 12, "title": "《诗经》二首", "author": "", "self_read": false, "subs": [{"title": "关雎", "author": ""}, {"title": "蒹葭", "author": ""}], "page": 71}, {"kind": "阅读综合实践", "name": "", "page": 74}, {"kind": "写作", "name": "学写读后感", "page": 75}, {"kind": "整本书阅读", "name": "《经典常谈》  怎样读知识性作品", "page": 77}, {"kind": "课外古诗词诵读", "name": "", "page": 81, "subs": [{"title": "式微", "author": "《诗经·邶风》"}, {"title": "子衿", "author": "《诗经·郑风》"}, {"title": "送杜少府之任蜀州", "author": "王勃"}, {"title": "望洞庭湖上张丞相", "author": "孟浩然"}]}], "stats": {"items": 8, "lessons": 4, "self_read": 1, "tasks": 0}}, {"name": "第四单元", "no": "四", "page": 83, "printed_end": 108, "intro": "学习演讲词。阅读本单元的四篇演讲词，理解作者的思想观点，把握演讲词的特点；在了解作者和演讲背景的基础上进行模拟演讲。撰写演讲稿。在把握演讲词特点的基础上，学习演讲稿的写法，自己撰写一篇演讲稿。举办演讲比赛。课外搜集视频或音频资料，了解演讲的基本技巧。以“任务二”撰写的演讲稿为基础，举办一次班级演讲比赛。第四单元活动·探究活动任务单面向公众讲话，有的人气势充沛，慷慨激昂；有的人旁征博引，循循善诱；有的人幽默风趣，魅力四射……无论是哪种风格，他们的讲话都能够牢牢地抓住听众的注意力，给人以鼓舞和启迪。你是否也希望自己具有这样的能力？在本单元的学习中，我们将跟随演讲者走进演讲现场，感受他们不同的风格，汲取自己需要的营养；在此基础上，学习撰写演讲稿，参加班级演讲比赛，提升自己当众讲话的能力。", "items": [{"kind": "任务一", "name": "学习演讲词", "page": 84}, {"kind": "ke", "no": 13, "title": "最后一次讲演", "author": "闻一多", "self_read": false, "subs": [], "page": 85}, {"kind": "ke", "no": 14, "title": "敬业与乐业", "author": "梁启超", "self_read": false, "subs": [], "page": 89}, {"kind": "ke", "no": 15, "title": "应有格物致知精神", "author": "丁肇中", "self_read": false, "subs": [], "page": 95}, {"kind": "ke", "no": 16, "title": "我一生中的重要抉择", "author": "王选", "self_read": false, "subs": [], "page": 99}, {"kind": "任务二", "name": "撰写演讲稿", "page": 104}, {"kind": "任务三", "name": "举办演讲比赛", "page": 106}], "stats": {"items": 7, "lessons": 4, "self_read": 0, "tasks": 3}}, {"name": "第五单元", "no": "五", "page": 109, "printed_end": 132, "intro": "古人说，读万卷书，行万里路。旅行其实也是“阅读”，是认识世界的另一种方式。本单元所选的文章都是游记，用多样的笔法记述游览见闻，描摹山水风光，吟咏人文胜迹。阅读这类文章，跟随作者去遨游，可以丰富见闻，增长知识，开阔眼界。学习本单元，要了解游记的特点，感受其中的山水风情、人文历史，体会作者的思想感情。阅读时，要循着游踪，梳理文章内容，把握写景的角度和方法；还要揣摩和品味语言，积累精彩语句。", "items": [{"kind": "ke", "no": 17, "title": "壶口瀑布", "author": "梁衡", "self_read": false, "subs": [], "page": 110}, {"kind": "ke", "no": 18, "title": "在长江源头各拉丹冬", "author": "马丽华", "self_read": false, "subs": [], "page": 114}, {"kind": "ke", "no": 19, "title": "登勃朗峰", "author": "马克·吐温", "self_read": true, "subs": [], "page": 119}, {"kind": "ke", "no": 20, "title": "一滴水经过丽江", "author": "阿来", "self_read": true, "subs": [], "page": 123}, {"kind": "阅读综合实践", "name": "", "page": 127}, {"kind": "写作", "name": "学写游记", "page": 129}, {"kind": "整本书阅读", "name": "《昆虫记》", "page": 132}], "stats": {"items": 7, "lessons": 4, "self_read": 2, "tasks": 0}}, {"name": "第六单元", "no": "六", "page": 133, "printed_end": null, "intro": "整本书阅读憧憬美好的社会生活，关注现实的生存状态，是经典作品的永恒主题。本单元所选课文，都是传统的名家名篇。其中有自由奔放的想象、充满智慧的辩论，有关于学习之道的论说、大同社会的构想，有“不平则鸣”的呐喊、对民生疾苦的同情。这些经典篇章展现了古人的哲理思辨和现实关怀，从中可以获得思想启迪和情感陶冶。学习本单元，要进入古人的精神世界，感受他们的哲思和情怀。要反复诵读，培养文言语感；注意积累常用文言词语，梳理常见的词类活用现象；欣赏课文中精彩的语句，学习古人论事说理的技巧。", "items": [{"kind": "ke", "no": 21, "title": "《庄子》二则", "author": "", "self_read": false, "subs": [{"title": "北冥有鱼", "author": ""}, {"title": "庄子与惠子游于濠梁之上", "author": ""}], "page": 134}, {"kind": "ke", "no": 22, "title": "《礼记》二则", "author": "", "self_read": false, "subs": [{"title": "虽有嘉肴", "author": ""}, {"title": "大道之行也", "author": ""}], "page": 137}, {"kind": "ke", "no": 23, "title": "马说", "author": "韩愈", "self_read": true, "subs": [], "page": 140}, {"kind": "ke", "no": 24, "title": "唐诗三首", "author": "", "self_read": false, "subs": [{"title": "石壕吏", "author": "杜甫"}, {"title": "茅屋为秋风所破歌", "author": "杜甫"}, {"title": "卖炭翁", "author": "白居易"}], "page": 142}, {"kind": "阅读综合实践", "name": "", "page": 146}, {"kind": "写作", "name": "负责任地表达", "page": 148}, {"kind": "专题学习活动", "name": "以和为贵", "page": 151}, {"kind": "课外古诗词诵读", "name": "", "page": 156, "subs": [{"title": "题破山寺后禅院", "author": "常建"}, {"title": "送友人", "author": "李白"}, {"title": "卜算子·黄州定慧院寓居作", "author": "苏轼"}, {"title": "卜算子·咏梅", "author": "陆游"}]}], "stats": {"items": 8, "lessons": 4, "self_read": 1, "tasks": 0}}], "stats": {"units": 6, "lessons": 24, "self_read": 8, "items": 43}}</script>
 <script>
+/* ==========================================================================
+   左栏公共导航 sideNav（D-258）
+   --------------------------------------------------------------------------
+   所有科目册页共用一套左栏：单元/章分组成「一行一个组头 + 组内若干条」，
+   默认收拢，当前这一条所在的组自动展开，点组头开合，换条目时其余组自动收回。
+
+   两种用法都走这里，只是 onPick 不同：
+     · 切内容（语文 / 数学 / 英语）：onPick 换右栏
+     · 滚锚点（物理 / 化学 / 历史）：条目给 href="#u3"，浏览器自己滚
+
+   渲染规格：
+     SideNav.render(nav, {
+       mode: 'switch' | 'anchor',
+       current: '当前条目的 id',
+       items: [
+         {t:'head', label:'第一单元·识字', count:'6 课'},        // 组头，开一组
+         {t:'item', id:'chn-g1a-u2-l1', no:'1', label:'天地人', meta:'识字 · 知识点 12', href:'#u1'},
+         {t:'note', text:'绿色「讲N」是课外专项……'}               // 组尾小字
+       ],
+       onPick: function(id){ ... }
+     })
+     · 第一条出现在任何 head 之前的条目会进一个「无组头」的组：一直展开、不画三角。
+     · 想换当前项：SideNav.setCurrent(id)
+   ========================================================================== */
+window.SideNav = (function () {
+  "use strict";
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var state = { host: null, groups: [] };
+
+  function openNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.add("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "true");
+  }
+  function closeNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.remove("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "false");
+  }
+  /* 展开后把这一组滚到左栏顶部：组头贴在底部时，铺出来的条目会全掉在视口外 */
+  function scrollToGroup(g) {
+    var nav = state.host;
+    if (!g.wrap || !nav || !nav.scrollTo) return;
+    var top = g.wrap.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
+    nav.scrollTo({ top: top - 2, behavior: "smooth" });
+  }
+
+  function render(host, spec) {
+    if (!host) return;
+    spec = spec || {};
+    var items = spec.items || [];
+    host.innerHTML = "";
+    state.host = host;
+    state.groups = [];
+
+    /* 先按 head 切段。head 之前的条目落进无头组，保证顺序不乱。 */
+    var raw = [], cur = null;
+    items.forEach(function (it) {
+      if (it.t === "head") {
+        cur = { head: it, items: [] };
+        raw.push(cur);
+      } else {
+        if (!cur) { cur = { head: null, items: [] }; raw.push(cur); }
+        cur.items.push(it);
+      }
+    });
+
+    raw.forEach(function (g) {
+      var wrap = el("div", "ugrp" + (g.head ? "" : " nohead"));
+      if (g.head) {
+        var b = el("button", "uhead");
+        b.type = "button";
+        b.appendChild(el("span", "utitle", g.head.label));
+        if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
+        b.appendChild(el("i", "cv"));
+        b.setAttribute("aria-expanded", "false");
+        b.onclick = function () {
+          if (wrap.classList.contains("open")) { closeNode(g); return; }
+          openNode(g);
+          scrollToGroup(g);
+        };
+        wrap.appendChild(b);
+        g.btn = b;
+      }
+      var body = el("div", "ubody");
+      g.items.forEach(function (it) {
+        if (it.t === "note") {
+          body.appendChild(el("div", "side-note", it.text));
+          return;
+        }
+        var n;
+        if (it.href) {
+          n = el("a", "lbtn");
+          n.href = it.href;
+        } else {
+          n = el("button", "lbtn");
+          n.type = "button";
+        }
+        n.dataset.id = it.id;
+        if (it.cls) n.className += " " + it.cls;
+        if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
+        n.appendChild(document.createTextNode(it.label));
+        if (it.meta) n.appendChild(el("span", "meta", it.meta));
+        if (spec.onPick) {
+          n.addEventListener("click", function () {
+            /* 点哪一条哪一条就是当前：高亮不必各科自己再写一遍 */
+            setCurrent(it.id);
+            spec.onPick(it.id, n, it);
+          });
+        }
+        body.appendChild(n);
+      });
+      wrap.appendChild(body);
+      host.appendChild(wrap);
+      g.wrap = wrap;
+      g.body = body;
+      state.groups.push(g);
+    });
+
+    /* 整栏的说明条放在所有组之外：跟着组收拢就会被藏起来，而它讲的是整栏的读法 */
+    if (spec.note) host.appendChild(el("div", "side-note", spec.note));
+
+    setCurrent(spec.current);
+  }
+
+  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮） */
+  function setCurrent(id, opts) {
+    opts = opts || {};
+    if (id == null) return;
+    var target = null, g;
+    for (var i = 0; i < state.groups.length; i++) {
+      g = state.groups[i];
+      Array.prototype.forEach.call(g.body.querySelectorAll(".lbtn"), function (b) {
+        var on = b.dataset.id === String(id);
+        b.classList.toggle("on", on);
+        if (on) target = b;
+      });
+      closeNode(g);
+    }
+    if (!target) return;
+    var grp = target.parentNode.parentNode;
+    for (var j = 0; j < state.groups.length; j++) {
+      if (state.groups[j].wrap === grp) { openNode(state.groups[j]); break; }
+    }
+    if (opts.scroll && target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
+  }
+
+  return { render: render, setCurrent: setCurrent };
+})();
+
+</script>
+<script>
 (function(){
   var D = JSON.parse(document.getElementById('data').textContent);
   var S = D.stats || {};
   var el = function(t, c, h){ var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
   var esc = function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
 
+  /* 数字在上、标签在下，跟其它科目同一套 */
   [['units','单元'],['lessons','课文'],['self_read','篇自读'],['items','条目']].forEach(function(p){
-    document.getElementById('stats').appendChild(el('div','stat','<b>'+(S[p[0]]||0)+'</b>'+p[1]));
+    var s = el('div','stat');
+    s.appendChild(el('b', null, String(S[p[0]] || 0)));
+    s.appendChild(el('i', null, p[1]));
+    document.getElementById('stats').appendChild(s);
   });
 
   var nav = document.getElementById('nav'), body = document.getElementById('body');
   var units = D.units || [];
   function pg(p){ return p==null ? '' : 'p'+p; }
 
+  /* 左栏两层：单元一组，组里是课文和「这一单元还有」（写作、整本书阅读等独立条目） */
+  var items = [];
   units.forEach(function(u, i){
-    var utitle = u.name;
-    var a = el('a', '', '<span>'+esc(u.name)+'</span><i>p'+u.page+'</i>');
-    a.href = '#u'+i; a.dataset.i = i;
-    nav.appendChild(a);
+    var any = (u.items||[]);
+    items.push({ t:'head', label:esc(u.name), count: any.length ? (any.length + ' 条') : '' });
+    var k = 0, a = 0;
+    any.forEach(function(x){
+      if (x.kind === 'ke') {
+        items.push({ t:'item', id:'u'+i+'l'+k,
+                     no: (x.self_read ? '自读' : '课') + x.no,
+                     label: esc(x.title) + (x.author ? ' · ' + esc(x.author) : ''),
+                     meta: pg(x.page), href: '#u'+i+'l'+k });
+        k++;
+      } else {
+        items.push({ t:'item', id:'u'+i+'a'+a, no: esc(x.kind), label: esc(x.name||''),
+                     meta: pg(x.page), cls:'addl', href: '#u'+i+'a'+a });
+        a++;
+      }
+    });
+  });
+  SideNav.render(nav, {
+    mode:'anchor',
+    current:(location.hash||'').replace('#',''),
+    items:items,
+    onPick:function(id){ markAnchor(id); }
+  });
 
+  units.forEach(function(u, i){
     var art = el('article'); art.id = 'u'+i;
     var range = 'p'+u.page + (u.printed_end ? '–'+u.printed_end : '');
     art.appendChild(el('h2','',esc(u.name)+'<span>'+range+'</span>'));
@@ -210,8 +519,9 @@ button { font-family: inherit; }
     }
     if (lessons.length) {
       var ol = el('ol','lessons');
-      lessons.forEach(function(x){
+      lessons.forEach(function(x, j){
         var li = el('li');
+        li.id = 'u' + i + 'l' + j;
         li.appendChild(el('span','no'+(x.self_read?' self':''), (x.self_read?'自读':'课')+x.no));
         var tt = '<span class="tt">'+esc(x.title)+(x.author?'<i>'+esc(x.author)+'</i>':'')
                  +(x.self_read?'<em>自读</em>':'')+'</span>';
@@ -227,9 +537,11 @@ button { font-family: inherit; }
     }
     if (acts.length) {
       var d = el('div','acts','<h3>这一单元还有</h3>');
-      acts.forEach(function(x){
+      acts.forEach(function(x, j){
         var row = el('div','row',
           '<span><b>'+esc(x.kind)+'</b>'+esc(x.name||'')+'</span><span class="pg">'+pg(x.page)+'</span>');
+        row.id = 'u' + i + 'a' + j;
+        row.style.scrollMarginTop = '16px';
         d.appendChild(row);
         if ((x.subs||[]).length) {
           d.appendChild(el('div','subs', x.subs.map(function(s){
@@ -241,17 +553,16 @@ button { font-family: inherit; }
     body.appendChild(art);
   });
 
-  function mark(){
-    var id = (location.hash||'').replace('#u','');
-    Array.prototype.forEach.call(nav.querySelectorAll('a'), function(a){
-      a.className = (a.dataset.i === id) ? 'on' : '';
-    });
-    var t = id ? document.getElementById('u'+id) : null;
-    if (t) t.scrollIntoView({block:'start'});
+  function markAnchor(id){
+    SideNav.setCurrent(id);
+    var t = id ? document.getElementById(id) : null;
+    if (t) t.scrollIntoView({ block: 'start' });
   }
-  window.addEventListener('hashchange', mark);
-  if (!location.hash && units.length) location.hash = 'u0';
-  mark();
+  window.addEventListener('hashchange', function(){
+    markAnchor((location.hash||'').replace('#',''));
+  });
+  if (!location.hash && units.length) location.hash = 'u0l0';
+  else SideNav.setCurrent((location.hash||'').replace('#',''));
 })();
 </script>
 </body>

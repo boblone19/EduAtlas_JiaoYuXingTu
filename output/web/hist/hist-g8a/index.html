@@ -54,6 +54,16 @@
   --bad-bg: #fdf3f3;
   --bad-line: #e8a1a1;
 
+  /* —— 强调调色板 ——
+     语文页一直在用这六个，以前只写在 style.css 里，别的科目拿不到；
+     提到这里之后各科都能用同一组色，不必再各自抄一遍。 */
+  --sun: #f2a03d;
+  --grass: #47a889;
+  --sky: #5b8def;
+  --berry: #e2707a;
+  --grape: #9b7ede;
+  --olive: #8a9a5b;
+
   /* 默认语文，避免漏加 class 时没有品牌色可用 */
   --brand: #b4691f;
   --brand-soft: #fdf3e4;
@@ -81,8 +91,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+
 a { color: inherit; text-decoration: none; }
-button { font-family: inherit; }
+button { font-family: inherit; cursor: pointer; }
 
 /* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
    现在只有纸色、大字、一行灰说明，和语文一致。 */
@@ -93,31 +105,140 @@ button { font-family: inherit; }
 .page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .page-head .links a { color: var(--brand); }
 
+/* ==========================================================================
+   册页页头（D-258）：一册一页的所有科目都用这一块
+   --------------------------------------------------------------------------
+   左边：面包屑 / 科目 + 册次 / 一行说明；右边：统计条 + 错题本。
+   以前语文是 .hero 两栏、物理化学是自己写的 header{}，同一件事六套写法。
+   ========================================================================== */
+.book-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 34px 20px 10px;
+}
+.book-head .bh-main { min-width: 0; }
+.book-head .bh-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.book-head .links { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.book-head .links a { color: var(--brand); }
+.book-head h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .5px; font-weight: 700; }
+.book-head h1 em { font-style: normal; color: var(--brand); }
+.book-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 62ch; }
+@media (max-width: 820px) {
+  .book-head { padding-top: 26px; }
+  .book-head .bh-side { align-items: flex-start; }
+}
+
+/* 统计条：一条一个小方块，数字在上、标签在下（语文一直是这么写的） */
+.stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 16px;
+  min-width: 92px;
+  box-shadow: var(--shadow);
+}
+.stat b { display: block; font-size: 22px; line-height: 1.2; }
+.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
+
+/* ==========================================================================
+   左栏目录（D-258）：组头可点收拢，组内是条目
+   --------------------------------------------------------------------------
+   语文（单元→课）、数学（单元）、英语（Unit）、物理化学历史（章/单元/时段）共用。
+   规则：默认收拢、当前条目所在组自动展开、换条目时其余组自动收回、点组头开合。
+   ========================================================================== */
+.units {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}
+@media (max-width: 820px) {
+  .units { position: static; max-height: 34vh; }
+}
+.units .uhead {
+  padding: 8px 14px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-bottom: 1.5px solid var(--line);
+  border-top: 1.5px solid var(--line);
+  border-left: 0;
+  border-right: 0;
+  letter-spacing: 0.03em;
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.units .uhead:hover { background: #f2ebde; color: var(--ink); }
+.units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
+.units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
+.units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
+.units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+.units .ubody { display: none; }
+.units .ugrp.open .ubody { display: block; }
+/* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
+.units .ugrp.nohead .ubody { display: block; }
+.units .uhead:first-child { border-top: 0; }
+.units .ugrp.nohead:first-child .lbtn:first-child { border-top: 0; }
+
+.lbtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 9px 14px 9px 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.lbtn:hover { background: var(--line-soft); }
+/* 高亮跟着科目品牌色走：翻到哪科，左栏选中条就是哪科的颜色 */
+.lbtn.on { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); font-weight: 600; }
+.lbtn .no {
+  display: inline;
+  width: auto; height: auto;
+  background: none; border-radius: 0;
+  color: var(--muted); font-size: 11.5px; margin-right: 6px; font-weight: 400;
+}
+.lbtn .meta { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+
+.side-note {
+  padding: 10px 14px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+}
+
+
   :root{ --lesson:#1d4ed8; --act:#b45309; }
-  *{box-sizing:border-box}
   body{font-size:16px;line-height:1.75}
-  a{color:var(--brand)}
-  header{padding:32px 20px 4px;max-width:1080px;margin:0 auto}
-  header h1{margin:0 0 6px;font-size:30px;font-weight:700}
-  header h1 em{font-style:normal;color:var(--brand)}
-  header p{margin:0;color:var(--muted);font-size:14px}
-  header .links{margin-top:10px;font-size:13px;color:var(--muted)}
-  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;
-        padding:8px 14px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
-  .stat b{font-size:18px;color:var(--brand);margin-right:3px}
+  /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留历史正文 */
   main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
   .layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
-  @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}
-    main.layout nav.units{position:static;max-height:none}}
-  nav.units{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
-            position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
-  nav.units a{display:flex;gap:8px;align-items:baseline;padding:9px 14px;font-size:14px;
-              text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line-soft)}
-  nav.units a:last-child{border-bottom:0}
-  nav.units a:hover{background:var(--brand-soft)}
-  nav.units a.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand);font-weight:600}
-  nav.units a i{font-style:normal;color:var(--muted);font-size:12px;margin-left:auto}
+  @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
   article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;
           box-shadow:var(--shadow);margin-bottom:18px;scroll-margin-top:16px}
   article h2{margin:0 0 4px;font-size:21px}
@@ -130,7 +251,7 @@ button { font-family: inherit; }
   .goals p:last-child{margin-bottom:0}
   ol.lessons{list-style:none;margin:14px 0 0;padding:0}
   ol.lessons li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:baseline;
-                padding:9px 0;border-top:1px dashed var(--line)}
+                padding:9px 0;border-top:1px dashed var(--line);scroll-margin-top:16px}
   ol.lessons li:first-child{border-top:0}
   .no{font-size:12px;font-weight:600;color:#fff;background:var(--lesson);border-radius:7px;
       padding:1px 6px;text-align:center;letter-spacing:.5px;white-space:nowrap}
@@ -154,11 +275,15 @@ button { font-family: inherit; }
 </style>
 </head>
 <body class="subj-hist">
-<header>
-  <h1>历史 <em>中国历史 八年级上册</em></h1>
-  <p>鸦片战争 → 洋务与甲午 → 辛亥革命 → 新民主主义革命 → 抗战 → 解放战争　·　人教 2024 统编版</p>
-  <div class="links"><a href="../index.html">← 初中历史六册</a> · <a href="../../index.html">全站首页</a></div>
-  <div class="stats" id="stats"></div>
+<header class="book-head">
+  <div class="bh-main">
+    <div class="links"><a href="../index.html">← 初中历史六册</a> · <a href="../../index.html">全站首页</a></div>
+    <h1>历史 <em>中国历史 八年级上册</em></h1>
+    <p>鸦片战争 → 洋务与甲午 → 辛亥革命 → 新民主主义革命 → 抗战 → 解放战争　·　人教 2024 统编版</p>
+  </div>
+  <div class="bh-side">
+    <div class="stats" id="stats"></div>
+  </div>
 </header>
 <main class="layout">
   <nav class="units" id="nav"></nav>
@@ -171,6 +296,165 @@ button { font-family: inherit; }
 </footer>
 <script id="data" type="application/json">{"book_id": "hist-g8a", "title": "义务教育教科书·中国历史 八年级上册", "units": [{"no": 1, "no_cn": "第一单元", "name": "中国开始沦为半殖民地半封建社会", "goals": ["了解林则徐虎门销烟的史事，知道三元里抗英和关天培等爱国将领的事迹，感受中国人民的反侵略精神。", "了解英法联军火烧圆明园、俄国割占中国北方大片领土等侵略史事，增强维护国家主权安全的爱国情感。"], "page": 2, "printed_end": 19, "lessons": [{"no": 1, "title": "鸦片战争", "kind": "lesson", "page": 4, "printed_end": 9, "subs": ["鸦片走私与林则徐禁烟", "英国发动侵华战争", "《南京条约》等不平等条约的签订"]}, {"no": 2, "title": "第二次鸦片战争", "kind": "lesson", "page": 10, "printed_end": 14, "subs": ["英法发动第二次鸦片战争", "火烧圆明园与《北京条约》的签订", "俄国侵占中国北方大片领土"]}, {"no": 3, "title": "太平天国运动", "kind": "lesson", "page": 15, "printed_end": 19, "subs": ["洪秀全与金田起义", "定都天京", "天京陷落"]}]}, {"no": 2, "no_cn": "第二单元", "name": "早期现代化的初步探索和民族危机加剧", "goals": ["了解洋务运动的主要内容，初步认识洋务运动的作用和局限性。", "了解19世纪中后期的边疆危机和中法战争，知道甲午中日战争的主要战役和《马关条约》的主要内容，认识《马关条约》与中国民族危机加剧的关系。"], "page": 20, "printed_end": 43, "lessons": [{"no": 4, "title": "洋务运动和边疆危机", "kind": "lesson", "page": 22, "printed_end": 28, "subs": ["洋务运动", "美、日侵略台湾", "收复新疆", "中法战争"]}, {"no": 5, "title": "甲午中日战争与列强瓜分中国狂潮", "kind": "lesson", "page": 29, "printed_end": 33, "subs": ["甲午中日战争与《马关条约》的签订", "列强瓜分中国狂潮", "民族资本主义的发展"]}, {"no": 6, "title": "戊戌变法", "kind": "lesson", "page": 34, "printed_end": 37, "subs": ["康有为与公车上书", "维新运动的开展", "百日维新"]}, {"no": 7, "title": "义和团运动和八国联军侵华", "kind": "lesson", "page": 38, "printed_end": 43, "subs": ["义和团运动", "抗击八国联军", "《辛丑条约》的签订"]}]}, {"no": 3, "no_cn": "第三单元", "name": "资产阶级民主革命与中华民国的建立", "goals": ["了解孙中山等民主革命先行者早年的革命活动，感受仁人志士的革命精神。", "了解武昌起义和中华民国成立的史事，知道《中华民国临时约法》的主要内容，认识辛亥革命的意义和局限性。"], "page": 44, "printed_end": 61, "lessons": [{"no": 8, "title": "中国同盟会", "kind": "lesson", "page": 46, "printed_end": 51, "subs": ["孙中山早年的革命活动", "中国同盟会与三民主义", "革命党人发动的武装起义"]}, {"no": 9, "title": "辛亥革命", "kind": "lesson", "page": 52, "printed_end": 57, "subs": ["武昌起义", "中华民国建立与《中华民国临时约法》", "袁世凯窃取革命果实与二次革命"]}, {"no": 10, "title": "帝制复辟与军阀割据", "kind": "lesson", "page": 58, "printed_end": 61, "subs": ["帝制复辟", "护国战争", "军阀割据"]}]}, {"no": 4, "no_cn": "第四单元", "name": "新民主主义革命的兴起", "goals": ["了解新文化运动的主要内容，知道新文化运动的代表人物，认识新文化运动在中国近代思想解放运动中的地位和作用。", "了解五四运动的史事，认识五四运动是中国新民主主义革命的开端，感悟五四精神。"], "page": 62, "printed_end": 75, "lessons": [{"no": 11, "title": "五四运动", "kind": "lesson", "page": 64, "printed_end": 69, "subs": ["新文化运动的兴起", "五四运动的爆发", "五四运动的历史意义"]}, {"no": 12, "title": "中国共产党诞生", "kind": "lesson", "page": 70, "printed_end": 75, "subs": ["马克思主义的传播", "中国共产党的成立", "全国工人运动的高涨"]}]}, {"no": 5, "no_cn": "第五单元", "name": "从国共合作到农村革命根据地的建立", "goals": ["了解第一次国共合作和北伐战争等国民革命的史事，知道南京国民政府的成立及性质。", "了解中国共产党发动武装起义、创建农村革命根据地、开创工农武装割据局面的史事，认识中国共产党开辟农村包围城市、武装夺取政权的正确革命道路的意义。"], "page": 76, "printed_end": 93, "lessons": [{"no": 13, "title": "国共合作与北伐战争", "kind": "lesson", "page": 78, "printed_end": 82, "subs": ["国共合作的实现", "北伐胜利进军", "国民党内反动集团叛变革命与南京国民政府的建立"]}, {"no": 14, "title": "毛泽东开辟井冈山道路", "kind": "lesson", "page": 83, "printed_end": 88, "subs": ["南昌起义", "秋收起义与井冈山会师", "工农武装割据"]}, {"no": 15, "title": "中国工农红军长征与遵义会议", "kind": "lesson", "page": 89, "printed_end": 93, "subs": ["红军反“围剿”与战略转移", "遵义会议", "红军长征的胜利"]}]}, {"no": 6, "no_cn": "第六单元", "name": "中华民族的抗日战争", "goals": ["了解中国人民14年抗战的艰苦历程和主要史事，知道日本侵华的罪行，知道中国战场是世界反法西斯战争的东方主战场，认识抗日战争胜利的历史意义，感悟中国军民的抗战精神。"], "page": 94, "printed_end": 117, "lessons": [{"no": 16, "title": "从九一八事变到西安事变", "kind": "lesson", "page": 96, "printed_end": 100, "subs": ["九一八事变", "局部抗战开始", "一二·九运动与抗日救亡运动的高涨", "西安事变"]}, {"no": 17, "title": "七七事变与全民族抗战", "kind": "lesson", "page": 101, "printed_end": 105, "subs": ["七七事变", "第二次国共合作", "淞沪会战", "南京大屠杀"]}, {"no": 18, "title": "全民族抗战中的正面战场和敌后战场", "kind": "lesson", "page": 106, "printed_end": 112, "subs": ["正面战场的抗战", "敌后战场的抗战", "坚持全民族抗战", "世界反法西斯战争的东方主战场"]}, {"no": 19, "title": "抗日战争的胜利", "kind": "lesson", "page": 113, "printed_end": 117, "subs": ["中国共产党是全民族抗战的中流砥柱", "中共七大与毛泽东思想指导地位的确立", "战略反攻和日本投降"]}]}, {"no": 7, "no_cn": "第七单元", "name": "人民解放战争", "goals": ["知道重庆谈判，理解中国共产党为争取和平民主作出的努力。", "了解全面内战的爆发、中共中央转战陕北、人民军队粉碎国民党军进攻等史事，认识民主革命的艰巨性。"], "page": 118, "printed_end": 145, "lessons": [{"no": 20, "title": "国民党挑起内战", "kind": "lesson", "page": 120, "printed_end": 125, "subs": ["重庆谈判", "国民党发动内战", "解放区军民的自卫反击"]}, {"no": 21, "title": "人民解放战争的胜利", "kind": "lesson", "page": 126, "printed_end": 132, "subs": ["解放区土地改革", "三大战役和南京解放", "中共七届二中全会和新民主主义革命胜利的意义"]}, {"no": 22, "title": "活动课 探寻红色文化的历史基因", "kind": "activity", "page": 133, "printed_end": 145, "subs": []}]}], "appendix": [{"name": "中国近现代史大事年表（上）", "page": 138}], "stats": {"units": 7, "lessons": 22, "subs": 67, "appendix": 1}, "_src": "text"}</script>
 <script>
+/* ==========================================================================
+   左栏公共导航 sideNav（D-258）
+   --------------------------------------------------------------------------
+   所有科目册页共用一套左栏：单元/章分组成「一行一个组头 + 组内若干条」，
+   默认收拢，当前这一条所在的组自动展开，点组头开合，换条目时其余组自动收回。
+
+   两种用法都走这里，只是 onPick 不同：
+     · 切内容（语文 / 数学 / 英语）：onPick 换右栏
+     · 滚锚点（物理 / 化学 / 历史）：条目给 href="#u3"，浏览器自己滚
+
+   渲染规格：
+     SideNav.render(nav, {
+       mode: 'switch' | 'anchor',
+       current: '当前条目的 id',
+       items: [
+         {t:'head', label:'第一单元·识字', count:'6 课'},        // 组头，开一组
+         {t:'item', id:'chn-g1a-u2-l1', no:'1', label:'天地人', meta:'识字 · 知识点 12', href:'#u1'},
+         {t:'note', text:'绿色「讲N」是课外专项……'}               // 组尾小字
+       ],
+       onPick: function(id){ ... }
+     })
+     · 第一条出现在任何 head 之前的条目会进一个「无组头」的组：一直展开、不画三角。
+     · 想换当前项：SideNav.setCurrent(id)
+   ========================================================================== */
+window.SideNav = (function () {
+  "use strict";
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var state = { host: null, groups: [] };
+
+  function openNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.add("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "true");
+  }
+  function closeNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.remove("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "false");
+  }
+  /* 展开后把这一组滚到左栏顶部：组头贴在底部时，铺出来的条目会全掉在视口外 */
+  function scrollToGroup(g) {
+    var nav = state.host;
+    if (!g.wrap || !nav || !nav.scrollTo) return;
+    var top = g.wrap.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
+    nav.scrollTo({ top: top - 2, behavior: "smooth" });
+  }
+
+  function render(host, spec) {
+    if (!host) return;
+    spec = spec || {};
+    var items = spec.items || [];
+    host.innerHTML = "";
+    state.host = host;
+    state.groups = [];
+
+    /* 先按 head 切段。head 之前的条目落进无头组，保证顺序不乱。 */
+    var raw = [], cur = null;
+    items.forEach(function (it) {
+      if (it.t === "head") {
+        cur = { head: it, items: [] };
+        raw.push(cur);
+      } else {
+        if (!cur) { cur = { head: null, items: [] }; raw.push(cur); }
+        cur.items.push(it);
+      }
+    });
+
+    raw.forEach(function (g) {
+      var wrap = el("div", "ugrp" + (g.head ? "" : " nohead"));
+      if (g.head) {
+        var b = el("button", "uhead");
+        b.type = "button";
+        b.appendChild(el("span", "utitle", g.head.label));
+        if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
+        b.appendChild(el("i", "cv"));
+        b.setAttribute("aria-expanded", "false");
+        b.onclick = function () {
+          if (wrap.classList.contains("open")) { closeNode(g); return; }
+          openNode(g);
+          scrollToGroup(g);
+        };
+        wrap.appendChild(b);
+        g.btn = b;
+      }
+      var body = el("div", "ubody");
+      g.items.forEach(function (it) {
+        if (it.t === "note") {
+          body.appendChild(el("div", "side-note", it.text));
+          return;
+        }
+        var n;
+        if (it.href) {
+          n = el("a", "lbtn");
+          n.href = it.href;
+        } else {
+          n = el("button", "lbtn");
+          n.type = "button";
+        }
+        n.dataset.id = it.id;
+        if (it.cls) n.className += " " + it.cls;
+        if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
+        n.appendChild(document.createTextNode(it.label));
+        if (it.meta) n.appendChild(el("span", "meta", it.meta));
+        if (spec.onPick) {
+          n.addEventListener("click", function () {
+            /* 点哪一条哪一条就是当前：高亮不必各科自己再写一遍 */
+            setCurrent(it.id);
+            spec.onPick(it.id, n, it);
+          });
+        }
+        body.appendChild(n);
+      });
+      wrap.appendChild(body);
+      host.appendChild(wrap);
+      g.wrap = wrap;
+      g.body = body;
+      state.groups.push(g);
+    });
+
+    /* 整栏的说明条放在所有组之外：跟着组收拢就会被藏起来，而它讲的是整栏的读法 */
+    if (spec.note) host.appendChild(el("div", "side-note", spec.note));
+
+    setCurrent(spec.current);
+  }
+
+  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮） */
+  function setCurrent(id, opts) {
+    opts = opts || {};
+    if (id == null) return;
+    var target = null, g;
+    for (var i = 0; i < state.groups.length; i++) {
+      g = state.groups[i];
+      Array.prototype.forEach.call(g.body.querySelectorAll(".lbtn"), function (b) {
+        var on = b.dataset.id === String(id);
+        b.classList.toggle("on", on);
+        if (on) target = b;
+      });
+      closeNode(g);
+    }
+    if (!target) return;
+    var grp = target.parentNode.parentNode;
+    for (var j = 0; j < state.groups.length; j++) {
+      if (state.groups[j].wrap === grp) { openNode(state.groups[j]); break; }
+    }
+    if (opts.scroll && target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
+  }
+
+  return { render: render, setCurrent: setCurrent };
+})();
+
+</script>
+<script>
 (function(){
   var D = JSON.parse(document.getElementById('data').textContent);
   var S = D.stats || {};
@@ -182,20 +466,44 @@ button { font-family: inherit; }
   // 扫描册的子目、附录都没抽：写成 0 会被读成「教材里没有」，所以换成一句实话
   var statItems = SCAN ? [['units','单元'],['lessons','课']]
                        : [['units','单元'],['lessons','课'],['subs','子目'],['appendix','附录']];
+  /* 统计条与左栏的写法跟语文、物理、化学一致：数字在上面，标签在下面 */
   statItems.forEach(function(p){
-    document.getElementById('stats').appendChild(el('div','stat','<b>'+(S[p[0]]||0)+'</b>'+p[1]));
+    var s = el('div','stat');
+    s.appendChild(el('b', null, String(S[p[0]] || 0)));
+    s.appendChild(el('i', null, p[1]));
+    document.getElementById('stats').appendChild(s);
   });
-  if (SCAN) document.getElementById('stats').appendChild(el('div','stat','扫描版 · 子目未抽'));
+  if (SCAN) document.getElementById('stats').appendChild(el('div','stat','<i>扫描版 · 子目未抽</i>'));
 
   var nav = document.getElementById('nav'), body = document.getElementById('body');
   var units = D.units || [];
   function pg(p){ return p==null ? '' : 'p'+p; }
 
+  /* 左栏是两层：单元一组，组里每一课一行（这是「单元→课」的二级分组）。
+     一册六单元全摊开二十多行，收起来六行就看全这册讲哪几段。 */
+  var items = [];
   units.forEach(function(u, i){
-    var a = el('a', '', '<span>'+esc(u.no_cn||('第'+u.no+'单元'))+'</span><i>p'+u.page+'</i>');
-    a.href = '#u'+i; a.dataset.i = i;
-    nav.appendChild(a);
+    var lessons = u.lessons || [];
+    items.push({ t:'head', label:(u.no_cn || ('第'+u.no+'单元')) + '·' + esc(u.name),
+                 count: lessons.length ? (lessons.length + ' 课') : 'p' + u.page });
+    lessons.forEach(function(x, j){
+      var act = x.kind === 'activity';
+      items.push({ t:'item', id:'u'+i+'l'+j,
+                   no: act ? '活动' : ('课'+x.no),
+                   label: esc(x.title),
+                   meta: pg(x.page) + (x.printed_end && x.printed_end!==x.page ? '–'+x.printed_end : ''),
+                   cls: act ? 'act' : '',
+                   href: '#u'+i+'l'+j });
+    });
+  });
+  SideNav.render(nav, {
+    mode: 'anchor',
+    current: (location.hash||'').replace('#',''),
+    items: items,
+    onPick: function(id){ markAnchor(id); }
+  });
 
+  units.forEach(function(u, i){
     var art = el('article'); art.id = 'u'+i;
     var range = 'p'+u.page + (u.printed_end ? '–'+u.printed_end : '');
     art.appendChild(el('h2','','第'+u.no+'单元 <span>'+range+'</span><small>'+esc(u.name)+'</small>'));
@@ -213,9 +521,10 @@ button { font-family: inherit; }
       art.appendChild(el('p','empty','这一单元暂无课目。'));
     } else {
       var ol = el('ol','lessons');
-      lessons.forEach(function(x){
+      lessons.forEach(function(x, j){
         var act = x.kind === 'activity';
         var li = el('li');
+        li.id = 'u' + i + 'l' + j;
         li.appendChild(el('span','no'+(act?' act':''), act ? '活动' : '课'+x.no));
         li.appendChild(el('span','','<span class="tt">'+esc(x.title)
           + (act && !/^活动课/.test(x.title) ? '<em>活动课</em>' : '') + '</span>'));
@@ -239,17 +548,16 @@ button { font-family: inherit; }
     body.appendChild(ap);
   }
 
-  function mark(){
-    var id = (location.hash||'').replace('#u','');
-    Array.prototype.forEach.call(nav.querySelectorAll('a'), function(a){
-      a.className = (a.dataset.i === id) ? 'on' : '';
-    });
-    var t = id ? document.getElementById('u'+id) : null;
-    if (t) t.scrollIntoView({block:'start'});
+  function markAnchor(id){
+    SideNav.setCurrent(id);
+    var t = id ? document.getElementById(id) : null;
+    if (t) t.scrollIntoView({ block: 'start' });
   }
-  window.addEventListener('hashchange', mark);
-  if (!location.hash && units.length) location.hash = 'u0';
-  mark();
+  window.addEventListener('hashchange', function(){
+    markAnchor((location.hash||'').replace('#',''));
+  });
+  if (!location.hash && units.length) location.hash = 'u0l0';
+  else SideNav.setCurrent((location.hash||'').replace('#',''));
 })();
 </script>
 </body>

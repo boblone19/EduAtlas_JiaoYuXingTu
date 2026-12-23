@@ -1,0 +1,156 @@
+/* ==========================================================================
+   左栏公共导航 sideNav（D-258）
+   --------------------------------------------------------------------------
+   所有科目册页共用一套左栏：单元/章分组成「一行一个组头 + 组内若干条」，
+   默认收拢，当前这一条所在的组自动展开，点组头开合，换条目时其余组自动收回。
+
+   两种用法都走这里，只是 onPick 不同：
+     · 切内容（语文 / 数学 / 英语）：onPick 换右栏
+     · 滚锚点（物理 / 化学 / 历史）：条目给 href="#u3"，浏览器自己滚
+
+   渲染规格：
+     SideNav.render(nav, {
+       mode: 'switch' | 'anchor',
+       current: '当前条目的 id',
+       items: [
+         {t:'head', label:'第一单元·识字', count:'6 课'},        // 组头，开一组
+         {t:'item', id:'chn-g1a-u2-l1', no:'1', label:'天地人', meta:'识字 · 知识点 12', href:'#u1'},
+         {t:'note', text:'绿色「讲N」是课外专项……'}               // 组尾小字
+       ],
+       onPick: function(id){ ... }
+     })
+     · 第一条出现在任何 head 之前的条目会进一个「无组头」的组：一直展开、不画三角。
+     · 想换当前项：SideNav.setCurrent(id)
+   ========================================================================== */
+window.SideNav = (function () {
+  "use strict";
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var state = { host: null, groups: [] };
+
+  function openNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.add("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "true");
+  }
+  function closeNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.remove("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "false");
+  }
+  /* 展开后把这一组滚到左栏顶部：组头贴在底部时，铺出来的条目会全掉在视口外 */
+  function scrollToGroup(g) {
+    var nav = state.host;
+    if (!g.wrap || !nav || !nav.scrollTo) return;
+    var top = g.wrap.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
+    nav.scrollTo({ top: top - 2, behavior: "smooth" });
+  }
+
+  function render(host, spec) {
+    if (!host) return;
+    spec = spec || {};
+    var items = spec.items || [];
+    host.innerHTML = "";
+    state.host = host;
+    state.groups = [];
+
+    /* 先按 head 切段。head 之前的条目落进无头组，保证顺序不乱。 */
+    var raw = [], cur = null;
+    items.forEach(function (it) {
+      if (it.t === "head") {
+        cur = { head: it, items: [] };
+        raw.push(cur);
+      } else {
+        if (!cur) { cur = { head: null, items: [] }; raw.push(cur); }
+        cur.items.push(it);
+      }
+    });
+
+    raw.forEach(function (g) {
+      var wrap = el("div", "ugrp" + (g.head ? "" : " nohead"));
+      if (g.head) {
+        var b = el("button", "uhead");
+        b.type = "button";
+        b.appendChild(el("span", "utitle", g.head.label));
+        if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
+        b.appendChild(el("i", "cv"));
+        b.setAttribute("aria-expanded", "false");
+        b.onclick = function () {
+          if (wrap.classList.contains("open")) { closeNode(g); return; }
+          openNode(g);
+          scrollToGroup(g);
+        };
+        wrap.appendChild(b);
+        g.btn = b;
+      }
+      var body = el("div", "ubody");
+      g.items.forEach(function (it) {
+        if (it.t === "note") {
+          body.appendChild(el("div", "side-note", it.text));
+          return;
+        }
+        var n;
+        if (it.href) {
+          n = el("a", "lbtn");
+          n.href = it.href;
+        } else {
+          n = el("button", "lbtn");
+          n.type = "button";
+        }
+        n.dataset.id = it.id;
+        if (it.cls) n.className += " " + it.cls;
+        if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
+        n.appendChild(document.createTextNode(it.label));
+        if (it.meta) n.appendChild(el("span", "meta", it.meta));
+        if (spec.onPick) {
+          n.addEventListener("click", function () {
+            /* 点哪一条哪一条就是当前：高亮不必各科自己再写一遍 */
+            setCurrent(it.id);
+            spec.onPick(it.id, n, it);
+          });
+        }
+        body.appendChild(n);
+      });
+      wrap.appendChild(body);
+      host.appendChild(wrap);
+      g.wrap = wrap;
+      g.body = body;
+      state.groups.push(g);
+    });
+
+    /* 整栏的说明条放在所有组之外：跟着组收拢就会被藏起来，而它讲的是整栏的读法 */
+    if (spec.note) host.appendChild(el("div", "side-note", spec.note));
+
+    setCurrent(spec.current);
+  }
+
+  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮） */
+  function setCurrent(id, opts) {
+    opts = opts || {};
+    if (id == null) return;
+    var target = null, g;
+    for (var i = 0; i < state.groups.length; i++) {
+      g = state.groups[i];
+      Array.prototype.forEach.call(g.body.querySelectorAll(".lbtn"), function (b) {
+        var on = b.dataset.id === String(id);
+        b.classList.toggle("on", on);
+        if (on) target = b;
+      });
+      closeNode(g);
+    }
+    if (!target) return;
+    var grp = target.parentNode.parentNode;
+    for (var j = 0; j < state.groups.length; j++) {
+      if (state.groups[j].wrap === grp) { openNode(state.groups[j]); break; }
+    }
+    if (opts.scroll && target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
+  }
+
+  return { render: render, setCurrent: setCurrent };
+})();

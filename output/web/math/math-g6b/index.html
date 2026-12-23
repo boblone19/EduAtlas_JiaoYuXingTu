@@ -54,6 +54,16 @@
   --bad-bg: #fdf3f3;
   --bad-line: #e8a1a1;
 
+  /* —— 强调调色板 ——
+     语文页一直在用这六个，以前只写在 style.css 里，别的科目拿不到；
+     提到这里之后各科都能用同一组色，不必再各自抄一遍。 */
+  --sun: #f2a03d;
+  --grass: #47a889;
+  --sky: #5b8def;
+  --berry: #e2707a;
+  --grape: #9b7ede;
+  --olive: #8a9a5b;
+
   /* 默认语文，避免漏加 class 时没有品牌色可用 */
   --brand: #b4691f;
   --brand-soft: #fdf3e4;
@@ -81,8 +91,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+
 a { color: inherit; text-decoration: none; }
-button { font-family: inherit; }
+button { font-family: inherit; cursor: pointer; }
 
 /* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
    现在只有纸色、大字、一行灰说明，和语文一致。 */
@@ -93,6 +105,134 @@ button { font-family: inherit; }
 .page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .page-head .links a { color: var(--brand); }
 
+/* ==========================================================================
+   册页页头（D-258）：一册一页的所有科目都用这一块
+   --------------------------------------------------------------------------
+   左边：面包屑 / 科目 + 册次 / 一行说明；右边：统计条 + 错题本。
+   以前语文是 .hero 两栏、物理化学是自己写的 header{}，同一件事六套写法。
+   ========================================================================== */
+.book-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 34px 20px 10px;
+}
+.book-head .bh-main { min-width: 0; }
+.book-head .bh-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.book-head .links { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.book-head .links a { color: var(--brand); }
+.book-head h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .5px; font-weight: 700; }
+.book-head h1 em { font-style: normal; color: var(--brand); }
+.book-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 62ch; }
+@media (max-width: 820px) {
+  .book-head { padding-top: 26px; }
+  .book-head .bh-side { align-items: flex-start; }
+}
+
+/* 统计条：一条一个小方块，数字在上、标签在下（语文一直是这么写的） */
+.stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 16px;
+  min-width: 92px;
+  box-shadow: var(--shadow);
+}
+.stat b { display: block; font-size: 22px; line-height: 1.2; }
+.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
+
+/* ==========================================================================
+   左栏目录（D-258）：组头可点收拢，组内是条目
+   --------------------------------------------------------------------------
+   语文（单元→课）、数学（单元）、英语（Unit）、物理化学历史（章/单元/时段）共用。
+   规则：默认收拢、当前条目所在组自动展开、换条目时其余组自动收回、点组头开合。
+   ========================================================================== */
+.units {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}
+@media (max-width: 820px) {
+  .units { position: static; max-height: 34vh; }
+}
+.units .uhead {
+  padding: 8px 14px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-bottom: 1.5px solid var(--line);
+  border-top: 1.5px solid var(--line);
+  border-left: 0;
+  border-right: 0;
+  letter-spacing: 0.03em;
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.units .uhead:hover { background: #f2ebde; color: var(--ink); }
+.units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
+.units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
+.units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
+.units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+.units .ubody { display: none; }
+.units .ugrp.open .ubody { display: block; }
+/* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
+.units .ugrp.nohead .ubody { display: block; }
+.units .uhead:first-child { border-top: 0; }
+.units .ugrp.nohead:first-child .lbtn:first-child { border-top: 0; }
+
+.lbtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 9px 14px 9px 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.lbtn:hover { background: var(--line-soft); }
+/* 高亮跟着科目品牌色走：翻到哪科，左栏选中条就是哪科的颜色 */
+.lbtn.on { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); font-weight: 600; }
+.lbtn .no {
+  display: inline;
+  width: auto; height: auto;
+  background: none; border-radius: 0;
+  color: var(--muted); font-size: 11.5px; margin-right: 6px; font-weight: 400;
+}
+.lbtn .meta { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+
+.side-note {
+  padding: 10px 14px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+}
+
+
   :root{
     /* 中性层（纸、墨、线、圆角、字体）由 tokens.css 提供；
        这里只留数学自己的语义色：内容类型靠颜色区分，是信息，不是装饰。 */
@@ -100,29 +240,10 @@ button { font-family: inherit; }
   }
   *{box-sizing:border-box}
   body{font-size:16px;line-height:1.7}
-  header{padding:32px 20px 4px}
-  header h1{margin:0 0 6px;font-size:30px;font-weight:700;letter-spacing:.5px}
-  header h1 em{font-style:normal;color:var(--brand)}
-  header p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
-  header .links{margin-top:10px;font-size:13px;color:var(--muted)}
-  header .links a{color:var(--brand)}
-  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;
-        padding:8px 14px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
-  .stat b{font-size:18px;color:var(--brand);margin-right:3px}
+  /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留数学自己的语义色和正文 */
   main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
-  .layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+  .layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
   @media(max-width: 820px){.layout{grid-template-columns:minmax(0,1fr)}}
-  .units{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;
-         position:sticky;top:16px}
-  @media(max-width: 820px){.units{position:static;max-height:34vh;overflow-y:auto}}
-  .unit-btn{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
-            padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
-  .unit-btn:last-child{border-bottom:0}
-  .unit-btn:hover{background:var(--line-soft)}
-  .unit-btn.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
-  .unit-btn .no{color:var(--dim);font-size:13px;margin-right:4px}
-  .unit-btn .meta{display:block;color:var(--dim);font-size:12px;margin-top:2px}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
   h2{margin:0 0 4px;font-size:20px}
   .sub{color:var(--dim);font-size:13px;margin-bottom:16px}
@@ -622,11 +743,16 @@ button { font-family: inherit; }
 </style>
 </head>
 <body class="subj-math">
-<header>
-  <h1>数学 <em>六年级下册</em></h1>
-  <p>数学 · 单元导航：每一单元先看「要学什么」，再看教材把它拆成哪几个课时、哪几道例题。</p>
-  <div class="stats" id="stats"></div>
-  <div id="wb-slot" class="wb-slot"></div>
+<header class="book-head">
+  <div class="bh-main">
+    <div class="links"><a href="../index.html">← 数学 12 册</a> · <a href="../../index.html">全站首页</a></div>
+    <h1>数学 <em>六年级下册</em></h1>
+    <p>数学 · 单元导航：每一单元先看「要学什么」，再看教材把它拆成哪几个课时、哪几道例题。</p>
+  </div>
+  <div class="bh-side">
+    <div class="stats" id="stats"></div>
+    <div id="wb-slot" class="wb-slot"></div>
+  </div>
 </header>
 <main>
   <div class="layout">
@@ -1843,6 +1969,163 @@ function renderCone(u, box){
 </script>
 <script id="data" type="application/json">{"book_id": "math-g6b", "version": 1, "subject": "math", "title": "义务教育教科书·数学_六年级下册", "grade": 6, "semester": "b", "page_count": 118, "units": [{"unit_id": "math-g6b-u1", "index": 1, "no_cn": "一", "kind": "unit", "name": "负数", "pages": {"printed_start": 2, "printed_end": 7}, "goals": [{"id": "mg:math-g6b:u1:g1", "type": "concept", "text": "认识负数，知道负数表示与正数相反意义的量。", "from": "例1（p2）「六个城市的气温预报」、例2（p3）「电子账单」"}, {"id": "mg:math-g6b:u1:g2", "type": "skill", "text": "会在数轴上表示正数、0 和负数。", "from": "例3（p4）「以树为起点，分别向东、西两个相反的方向行走」"}], "stats": {"example": 3, "practice": 3, "topic": 1}, "points": [{"id": "km:math-g6b-u1:topic", "type": "topic", "label": "负数", "page": 2, "evidence": "toc", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:ex:1", "type": "example", "label": "例1", "text": "下面是中央气象台 2022年 1月 21日下午发布的六个城市的气温预", "page": 2, "evidence": "example", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:ex:2", "type": "example", "label": "例2", "text": "下面是李叔叔手机里的一部分电子账单。你能看懂这份账单吗？", "page": 3, "evidence": "example", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:ex:3", "type": "example", "label": "例3", "text": "下图中的四名同学以树为起点，分别向东、西两个相反的方向行走了", "page": 4, "evidence": "example", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 4, "evidence": "practice", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 5, "evidence": "practice", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:pr:3", "type": "practice", "label": "练习一", "block": "exercise", "page": 6, "evidence": "practice", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}]}, {"unit_id": "math-g6b-u2", "index": 2, "no_cn": "二", "kind": "unit", "name": "百分数（二）", "pages": {"printed_start": 8, "printed_end": 14}, "goals": [{"id": "mg:math-g6b:u2:g1", "type": "skill", "text": "会算折扣、成数、税率、利率四类百分数问题。", "from": "例1（p8）「打八五折」、例2（p9）「节电二成五」、例3（p10）「按 3% 缴纳增值税」、例4（p11）「整存整取」"}, {"id": "mg:math-g6b:u2:g2", "type": "skill", "text": "会比较不同商场的促销方式，判断哪种更便宜。", "from": "例5（p12）「A 商场打五五折，B 商场每满…」"}], "stats": {"example": 5, "practice": 6, "topic": 1}, "points": [{"id": "km:math-g6b-u2:topic", "type": "topic", "label": "百分数（二）", "page": 8, "evidence": "toc", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:ex:1", "type": "example", "label": "例1", "text": "（1） \u0001爸爸要给小雨买一辆自行车，原价 280元，现在打八五折出售。", "page": 8, "evidence": "example", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:ex:2", "type": "example", "label": "例2", "text": "某工厂去年用电 350万千瓦时，今年比去年节电二成五，今年用电", "page": 9, "evidence": "example", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:ex:3", "type": "example", "label": "例3", "text": "某小规模纳税企业要按应纳税销售额的 3%缴纳增值税。该企业 10月份", "page": 10, "evidence": "example", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:ex:4", "type": "example", "label": "例4", "text": "王奶奶把 5000 元按整存整取存", "page": 11, "evidence": "example", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:ex:5", "type": "example", "label": "例5", "text": "某品牌的裙子搞促销活动，在 A商场打五五折销售，在 B商场按“每满", "page": 12, "evidence": "example", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 8, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 9, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 10, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 11, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 12, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:6", "type": "practice", "label": "练习二", "block": "exercise", "page": 13, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}]}, {"unit_id": "math-g6b-u3", "index": 3, "no_cn": null, "kind": "practice", "name": "生活与百分数", "pages": {"printed_start": 15, "printed_end": 15}, "goals": [{"id": "mg:math-g6b:u3:g1", "type": "activity", "text": "在「生活与百分数」里调查、计算身边的百分数问题。", "from": "单元名「生活与百分数」（p15），活动页无编号例题"}], "stats": {"topic": 1}, "points": [{"id": "km:math-g6b-u3:topic", "type": "topic", "label": "生活与百分数", "page": 15, "evidence": "toc", "goals": ["mg:math-g6b:u3:g1"]}]}, {"unit_id": "math-g6b-u4", "index": 4, "no_cn": "三", "kind": "unit", "name": "圆柱与圆锥", "pages": {"printed_start": 16, "printed_end": 37}, "goals": [{"id": "mg:math-g6b:u4:g1", "type": "concept", "text": "认识圆柱、圆锥的特征，知道圆柱侧面展开是长方形。", "from": "课时 1「圆柱」（p16）、例1（p17）「它是由哪几部分…」、例2（p18）「圆柱的侧面展开后是什么形状」"}, {"id": "mg:math-g6b:u4:g2", "type": "skill", "text": "会算圆柱的表面积。", "from": "例3（p20）、例4（p21）「一顶厨师帽…做这样一顶帽子」"}, {"id": "mg:math-g6b:u4:g3", "type": "skill", "text": "会算圆柱的体积，并解决「能不能装下」这类问题。", "from": "例5（p24）、例6（p25）「杯子能不能装下 2 袋牛奶」、例7（p26）"}, {"id": "mg:math-g6b:u4:g4", "type": "skill", "text": "认识圆锥，会算圆锥的体积。", "from": "课时 2「圆锥」（p30）、例1（p31）「观察它有哪些特征」、例2（p32）、例3（p33）「一堆沙子近似于一个圆锥」"}], "stats": {"example": 10, "practice": 14, "section": 2, "topic": 1}, "points": [{"id": "km:math-g6b-u4:topic", "type": "topic", "label": "圆柱与圆锥", "page": 16, "evidence": "toc", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:sec:1", "type": "section", "label": "1. 圆柱", "title": "圆柱", "page": 16, "evidence": "section", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:sec:2", "type": "section", "label": "2. 圆锥", "title": "圆锥", "page": 30, "evidence": "section", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:1", "type": "example", "label": "例1", "text": "观察一个圆柱形的物体，看一看它是由哪几部 底面", "page": 17, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:2", "type": "example", "label": "例2", "text": "（1） \u0001圆柱的侧面展开后是什么形状？把罐头盒的商标纸如下图所示沿", "page": 18, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:3", "type": "example", "label": "例3", "text": "在前面的学习中，我们已经知道圆柱的表面是由哪几部分组成的，那", "page": 20, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:4", "type": "example", "label": "例4", "text": "一顶厨师帽近似圆柱形，高 30cm，帽顶直径 20cm。做这样一顶帽", "page": 21, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:5", "type": "example", "label": "例5", "text": "联想到圆的面积计算", "page": 24, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:6", "type": "example", "label": "例6", "text": "下图中的杯子能不能装下 2袋这样的牛奶？（数据是从杯子里面测量", "page": 25, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:7", "type": "example", "label": "例7", "text": "一个底面内直径是 8cm的瓶子里，水的高", "page": 26, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:1", "type": "example", "label": "例1", "text": "拿一个圆锥形的物体，观察它有哪些特征。", "page": 31, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:2", "type": "example", "label": "例2", "text": "圆柱的底面是圆，圆 圆锥的体积和圆", "page": 32, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:3", "type": "example", "label": "例3", "text": "工地上有一堆沙子，其形状近似于一个圆锥（如下图）。这堆沙子的", "page": 33, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 17, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 18, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:3", "type": "practice", "label": "练习三", "block": "exercise", "page": 19, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 20, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 21, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:6", "type": "practice", "label": "练习四", "block": "exercise", "page": 22, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:7", "type": "practice", "label": "做一做", "block": "try", "page": 24, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 25, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:9", "type": "practice", "label": "练习五", "block": "exercise", "page": 27, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:10", "type": "practice", "label": "做一做", "block": "try", "page": 31, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:11", "type": "practice", "label": "做一做", "block": "try", "page": 33, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:12", "type": "practice", "label": "练习六", "block": "exercise", "page": 34, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:13", "type": "practice", "label": "整理和复习", "block": "review", "page": 36, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:14", "type": "practice", "label": "练习七", "block": "exercise", "page": 37, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}]}, {"unit_id": "math-g6b-u5", "index": 5, "no_cn": "四", "kind": "unit", "name": "比例", "pages": {"printed_start": 38, "printed_end": 64}, "goals": [{"id": "mg:math-g6b:u5:g1", "type": "concept", "text": "理解比例的意义和基本性质，会解比例。", "from": "课时 1「比例的意义和基本性质」（p38）、例1（p39）「两个外项的积和两个内项的积」、例3（p40）「解比例」"}, {"id": "mg:math-g6b:u5:g2", "type": "concept", "text": "认识正比例和反比例关系，会判断两个量成什么比例。", "from": "课时 2「正比例和反比例」（p43）、例1（p43）「数量与总价的关系」、例2（p45）「底面积与水的高度」"}, {"id": "mg:math-g6b:u5:g3", "type": "skill", "text": "会用比例尺求图上距离和实际距离。", "from": "课时 3「比例的应用」（p51）、例1（p52）「实际距离 120km」、例2（p52）「比例尺 1:30000」"}, {"id": "mg:math-g6b:u5:g4", "type": "skill", "text": "会用比例解决水费、用电天数这类正、反比例问题。", "from": "例5（p59）「8t 水，水费 40 元」、例6（p60）「改用节能灯以后」"}], "stats": {"example": 11, "practice": 16, "section": 3, "topic": 1}, "points": [{"id": "km:math-g6b-u5:topic", "type": "topic", "label": "比例", "page": 38, "evidence": "toc", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:sec:1", "type": "section", "label": "1. 比例的意义和基本性质", "title": "比例的意义和基本性质", "page": 38, "evidence": "section", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:sec:2", "type": "section", "label": "2. 正比例和反比例", "title": "正比例和反比例", "page": 43, "evidence": "section", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:sec:3", "type": "section", "label": "3. 比例的应用", "title": "比例的应用", "page": 51, "evidence": "section", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:1", "type": "example", "label": "例1", "text": "计算下面比例中两个外项的积和两个内项的积。比较一下，你能发现", "page": 39, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:2", "type": "example", "label": "例2", "text": "长征五号运载火箭总长约为 57m。有一", "page": 40, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:3", "type": "example", "label": "例3", "text": "解比例                  。12..54= 6x", "page": 40, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:1", "type": "example", "label": "例1", "text": "文具店有一种彩带，销售的数量与总价的关系如下表。", "page": 43, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:2", "type": "example", "label": "例2", "text": "把相同体积的水倒入底面积不同的圆柱形容器，容器的底面积与水的高度", "page": 45, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:1", "type": "example", "label": "例1", "text": "两地之间的实际距离是 120km，在一幅地图上量得两地的图上距离是", "page": 52, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:2", "type": "example", "label": "例2", "text": "在一幅比例尺为 1：30000的地图上，北京地铁 2号线的长度大约是", "page": 52, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:3", "type": "example", "label": "例3", "text": "小明家在学校正西方向，距学校 200 m；小亮家在小明家正东方向，", "page": 53, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:4", "type": "example", "label": "例4", "text": "按 2：1画出下面三个图形放大后的图形。", "page": 58, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:5", "type": "example", "label": "例5", "text": "张阿姨家上个月用了 8t水，水费是 40元。李奶奶家上个月用了 10t", "page": 59, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:6", "type": "example", "label": "例6", "text": "某办公楼原来平均每天照明用电 100千瓦时。改用节能灯以后，平均", "page": 60, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 38, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 39, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 40, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:4", "type": "practice", "label": "练习八", "block": "exercise", "page": 41, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 44, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 46, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:7", "type": "practice", "label": "练习九", "block": "exercise", "page": 47, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 52, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:9", "type": "practice", "label": "做一做", "block": "try", "page": 52, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:10", "type": "practice", "label": "做一做", "block": "try", "page": 53, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:11", "type": "practice", "label": "练习十", "block": "exercise", "page": 54, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:12", "type": "practice", "label": "做一做", "block": "try", "page": 58, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:13", "type": "practice", "label": "做一做", "block": "try", "page": 60, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:14", "type": "practice", "label": "练习十一", "block": "exercise", "page": 61, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:15", "type": "practice", "label": "整理和复习", "block": "review", "page": 63, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:16", "type": "practice", "label": "练习十二", "block": "exercise", "page": 64, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}]}, {"unit_id": "math-g6b-u6", "index": 6, "no_cn": null, "kind": "practice", "name": "自行车里的数学", "pages": {"printed_start": 65, "printed_end": 70}, "goals": [{"id": "mg:math-g6b:u6:g1", "type": "concept", "text": "用「抽屉原理」说明「总有至少」的结论。", "from": "例1（p67）「4 支铅笔放进 3 个笔筒」、例2（p68）「7 本书放进 3 个抽屉」"}, {"id": "mg:math-g6b:u6:g2", "type": "skill", "text": "用最不利的情况推算，解决摸球问题。", "from": "例3（p69）「红球和蓝球各 4 个，摸出的球一定有 2 个同色」"}], "stats": {"example": 3, "practice": 4, "topic": 1}, "points": [{"id": "km:math-g6b-u6:topic", "type": "topic", "label": "自行车里的数学", "page": 65, "evidence": "toc", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:ex:1", "type": "example", "label": "例1", "text": "把 4支铅笔放进 3个笔筒中，不管怎", "page": 67, "evidence": "example", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:ex:2", "type": "example", "label": "例2", "text": "把 7本书放进 3个抽屉，不管怎么放，总有 1个抽屉里至少放进 3本书。", "page": 68, "evidence": "example", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:ex:3", "type": "example", "label": "例3", "text": "盒子里有同样大小的红球和蓝球各 4个，要想摸出的球一定有 2个同", "page": 69, "evidence": "example", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 67, "evidence": "practice", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 68, "evidence": "practice", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 69, "evidence": "practice", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:pr:4", "type": "practice", "label": "练习十三", "block": "exercise", "page": 70, "evidence": "practice", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}]}, {"unit_id": "math-g6b-u7", "index": 7, "no_cn": "六", "kind": "review", "name": "整理和复习", "pages": {"printed_start": 71, "printed_end": 117}, "goals": [{"id": "mg:math-g6b:u7:g1", "type": "review", "text": "按数与代数、图形与几何、统计与概率、数学思考、综合与实践几块，整理小学六年的内容。", "from": "课时 1「数与代数」（p71）、课时 2「图形与几何」（p85）、课时 3「统计与概率」（p95）、课时 4「数学思考」（p99）、课时 5「综合与实践」（p104）"}], "stats": {"practice": 21, "section": 5, "topic": 1}, "points": [{"id": "km:math-g6b-u7:topic", "type": "topic", "label": "整理和复习", "page": 71, "evidence": "toc", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:sec:1", "type": "section", "label": "1. 数与代数", "title": "数与代数", "page": 71, "evidence": "section", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:sec:2", "type": "section", "label": "2. 图形与几何", "title": "图形与几何", "page": 85, "evidence": "section", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:sec:3", "type": "section", "label": "3. 统计与概率", "title": "统计与概率", "page": 95, "evidence": "section", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:sec:4", "type": "section", "label": "4. 数学思考", "title": "数学思考", "page": 99, "evidence": "section", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:sec:5", "type": "section", "label": "5. 综合与实践", "title": "综合与实践", "page": 104, "evidence": "section", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 72, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:2", "type": "practice", "label": "练习十四", "block": "exercise", "page": 73, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 75, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 76, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 76, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 77, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:7", "type": "practice", "label": "练习十五", "block": "exercise", "page": 78, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 80, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:9", "type": "practice", "label": "练习十六", "block": "exercise", "page": 81, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:10", "type": "practice", "label": "练习十七", "block": "exercise", "page": 84, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:11", "type": "practice", "label": "做一做", "block": "try", "page": 85, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:12", "type": "practice", "label": "做一做", "block": "try", "page": 86, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:13", "type": "practice", "label": "做一做", "block": "try", "page": 87, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:14", "type": "practice", "label": "练习十八", "block": "exercise", "page": 88, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:15", "type": "practice", "label": "做一做", "block": "try", "page": 91, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:16", "type": "practice", "label": "练习十九", "block": "exercise", "page": 92, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:17", "type": "practice", "label": "练习二十", "block": "exercise", "page": 94, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:18", "type": "practice", "label": "练习二十一", "block": "exercise", "page": 97, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:19", "type": "practice", "label": "做一做", "block": "try", "page": 99, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:20", "type": "practice", "label": "做一做", "block": "try", "page": 100, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:21", "type": "practice", "label": "练习二十二", "block": "exercise", "page": 102, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}]}], "stats": {"units": 7, "numbered_units": 4, "examples": 32, "sections": 10, "practices": 64, "goals": 16, "drills": 33}, "units_detail": [{"unit_id": "math-g6b-u1", "book_id": "math-g6b", "index": 1, "no_cn": "一", "kind": "unit", "name": "负数", "pages": {"printed_start": 2, "printed_end": 7}, "goals": [{"id": "mg:math-g6b:u1:g1", "type": "concept", "text": "认识负数，知道负数表示与正数相反意义的量。", "from": "例1（p2）「六个城市的气温预报」、例2（p3）「电子账单」"}, {"id": "mg:math-g6b:u1:g2", "type": "skill", "text": "会在数轴上表示正数、0 和负数。", "from": "例3（p4）「以树为起点，分别向东、西两个相反的方向行走」"}], "points": [{"id": "km:math-g6b-u1:topic", "type": "topic", "label": "负数", "page": 2, "evidence": "toc", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:ex:1", "type": "example", "label": "例1", "text": "下面是中央气象台 2022年 1月 21日下午发布的六个城市的气温预", "page": 2, "evidence": "example", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:ex:2", "type": "example", "label": "例2", "text": "下面是李叔叔手机里的一部分电子账单。你能看懂这份账单吗？", "page": 3, "evidence": "example", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:ex:3", "type": "example", "label": "例3", "text": "下图中的四名同学以树为起点，分别向东、西两个相反的方向行走了", "page": 4, "evidence": "example", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 4, "evidence": "practice", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 5, "evidence": "practice", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}, {"id": "km:math-g6b-u1:pr:3", "type": "practice", "label": "练习一", "block": "exercise", "page": 6, "evidence": "practice", "goals": ["mg:math-g6b:u1:g1", "mg:math-g6b:u1:g2"]}], "stats": {"example": 3, "practice": 3, "topic": 1}}, {"unit_id": "math-g6b-u2", "book_id": "math-g6b", "index": 2, "no_cn": "二", "kind": "unit", "name": "百分数（二）", "pages": {"printed_start": 8, "printed_end": 14}, "goals": [{"id": "mg:math-g6b:u2:g1", "type": "skill", "text": "会算折扣、成数、税率、利率四类百分数问题。", "from": "例1（p8）「打八五折」、例2（p9）「节电二成五」、例3（p10）「按 3% 缴纳增值税」、例4（p11）「整存整取」"}, {"id": "mg:math-g6b:u2:g2", "type": "skill", "text": "会比较不同商场的促销方式，判断哪种更便宜。", "from": "例5（p12）「A 商场打五五折，B 商场每满…」"}], "points": [{"id": "km:math-g6b-u2:topic", "type": "topic", "label": "百分数（二）", "page": 8, "evidence": "toc", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:ex:1", "type": "example", "label": "例1", "text": "（1） \u0001爸爸要给小雨买一辆自行车，原价 280元，现在打八五折出售。", "page": 8, "evidence": "example", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:ex:2", "type": "example", "label": "例2", "text": "某工厂去年用电 350万千瓦时，今年比去年节电二成五，今年用电", "page": 9, "evidence": "example", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:ex:3", "type": "example", "label": "例3", "text": "某小规模纳税企业要按应纳税销售额的 3%缴纳增值税。该企业 10月份", "page": 10, "evidence": "example", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:ex:4", "type": "example", "label": "例4", "text": "王奶奶把 5000 元按整存整取存", "page": 11, "evidence": "example", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:ex:5", "type": "example", "label": "例5", "text": "某品牌的裙子搞促销活动，在 A商场打五五折销售，在 B商场按“每满", "page": 12, "evidence": "example", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 8, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 9, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 10, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 11, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 12, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}, {"id": "km:math-g6b-u2:pr:6", "type": "practice", "label": "练习二", "block": "exercise", "page": 13, "evidence": "practice", "goals": ["mg:math-g6b:u2:g1", "mg:math-g6b:u2:g2"]}], "stats": {"example": 5, "practice": 6, "topic": 1}}, {"unit_id": "math-g6b-u3", "book_id": "math-g6b", "index": 3, "no_cn": null, "kind": "practice", "name": "生活与百分数", "pages": {"printed_start": 15, "printed_end": 15}, "goals": [{"id": "mg:math-g6b:u3:g1", "type": "activity", "text": "在「生活与百分数」里调查、计算身边的百分数问题。", "from": "单元名「生活与百分数」（p15），活动页无编号例题"}], "points": [{"id": "km:math-g6b-u3:topic", "type": "topic", "label": "生活与百分数", "page": 15, "evidence": "toc", "goals": ["mg:math-g6b:u3:g1"]}], "stats": {"topic": 1}}, {"unit_id": "math-g6b-u4", "book_id": "math-g6b", "index": 4, "no_cn": "三", "kind": "unit", "name": "圆柱与圆锥", "pages": {"printed_start": 16, "printed_end": 37}, "goals": [{"id": "mg:math-g6b:u4:g1", "type": "concept", "text": "认识圆柱、圆锥的特征，知道圆柱侧面展开是长方形。", "from": "课时 1「圆柱」（p16）、例1（p17）「它是由哪几部分…」、例2（p18）「圆柱的侧面展开后是什么形状」"}, {"id": "mg:math-g6b:u4:g2", "type": "skill", "text": "会算圆柱的表面积。", "from": "例3（p20）、例4（p21）「一顶厨师帽…做这样一顶帽子」"}, {"id": "mg:math-g6b:u4:g3", "type": "skill", "text": "会算圆柱的体积，并解决「能不能装下」这类问题。", "from": "例5（p24）、例6（p25）「杯子能不能装下 2 袋牛奶」、例7（p26）"}, {"id": "mg:math-g6b:u4:g4", "type": "skill", "text": "认识圆锥，会算圆锥的体积。", "from": "课时 2「圆锥」（p30）、例1（p31）「观察它有哪些特征」、例2（p32）、例3（p33）「一堆沙子近似于一个圆锥」"}], "points": [{"id": "km:math-g6b-u4:topic", "type": "topic", "label": "圆柱与圆锥", "page": 16, "evidence": "toc", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:sec:1", "type": "section", "label": "1. 圆柱", "title": "圆柱", "page": 16, "evidence": "section", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:sec:2", "type": "section", "label": "2. 圆锥", "title": "圆锥", "page": 30, "evidence": "section", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:1", "type": "example", "label": "例1", "text": "观察一个圆柱形的物体，看一看它是由哪几部 底面", "page": 17, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:2", "type": "example", "label": "例2", "text": "（1） \u0001圆柱的侧面展开后是什么形状？把罐头盒的商标纸如下图所示沿", "page": 18, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:3", "type": "example", "label": "例3", "text": "在前面的学习中，我们已经知道圆柱的表面是由哪几部分组成的，那", "page": 20, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:4", "type": "example", "label": "例4", "text": "一顶厨师帽近似圆柱形，高 30cm，帽顶直径 20cm。做这样一顶帽", "page": 21, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:5", "type": "example", "label": "例5", "text": "联想到圆的面积计算", "page": 24, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:6", "type": "example", "label": "例6", "text": "下图中的杯子能不能装下 2袋这样的牛奶？（数据是从杯子里面测量", "page": 25, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:7", "type": "example", "label": "例7", "text": "一个底面内直径是 8cm的瓶子里，水的高", "page": 26, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:1", "type": "example", "label": "例1", "text": "拿一个圆锥形的物体，观察它有哪些特征。", "page": 31, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:2", "type": "example", "label": "例2", "text": "圆柱的底面是圆，圆 圆锥的体积和圆", "page": 32, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:ex:3", "type": "example", "label": "例3", "text": "工地上有一堆沙子，其形状近似于一个圆锥（如下图）。这堆沙子的", "page": 33, "evidence": "example", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 17, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 18, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:3", "type": "practice", "label": "练习三", "block": "exercise", "page": 19, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 20, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 21, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:6", "type": "practice", "label": "练习四", "block": "exercise", "page": 22, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:7", "type": "practice", "label": "做一做", "block": "try", "page": 24, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 25, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:9", "type": "practice", "label": "练习五", "block": "exercise", "page": 27, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:10", "type": "practice", "label": "做一做", "block": "try", "page": 31, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:11", "type": "practice", "label": "做一做", "block": "try", "page": 33, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:12", "type": "practice", "label": "练习六", "block": "exercise", "page": 34, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:13", "type": "practice", "label": "整理和复习", "block": "review", "page": 36, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}, {"id": "km:math-g6b-u4:pr:14", "type": "practice", "label": "练习七", "block": "exercise", "page": 37, "evidence": "practice", "goals": ["mg:math-g6b:u4:g1", "mg:math-g6b:u4:g2", "mg:math-g6b:u4:g3", "mg:math-g6b:u4:g4"]}], "stats": {"example": 10, "practice": 14, "section": 2, "topic": 1}, "cyl": {"page": 18, "r": 1, "h": 3, "note": "圆柱的侧面展开 · 一圈纸摊平成长方形"}, "cut": {"page": 24, "r": 2, "h": 3, "note": "圆柱的体积 · 底面分成扇形，切开再拼成长方体"}, "cone": {"page": 32, "r": 2, "h": 3, "note": "圆锥的体积 · 等底等高的圆锥装满沙子，倒进圆柱三次正好满"}}, {"unit_id": "math-g6b-u5", "book_id": "math-g6b", "index": 5, "no_cn": "四", "kind": "unit", "name": "比例", "pages": {"printed_start": 38, "printed_end": 64}, "goals": [{"id": "mg:math-g6b:u5:g1", "type": "concept", "text": "理解比例的意义和基本性质，会解比例。", "from": "课时 1「比例的意义和基本性质」（p38）、例1（p39）「两个外项的积和两个内项的积」、例3（p40）「解比例」"}, {"id": "mg:math-g6b:u5:g2", "type": "concept", "text": "认识正比例和反比例关系，会判断两个量成什么比例。", "from": "课时 2「正比例和反比例」（p43）、例1（p43）「数量与总价的关系」、例2（p45）「底面积与水的高度」"}, {"id": "mg:math-g6b:u5:g3", "type": "skill", "text": "会用比例尺求图上距离和实际距离。", "from": "课时 3「比例的应用」（p51）、例1（p52）「实际距离 120km」、例2（p52）「比例尺 1:30000」"}, {"id": "mg:math-g6b:u5:g4", "type": "skill", "text": "会用比例解决水费、用电天数这类正、反比例问题。", "from": "例5（p59）「8t 水，水费 40 元」、例6（p60）「改用节能灯以后」"}], "points": [{"id": "km:math-g6b-u5:topic", "type": "topic", "label": "比例", "page": 38, "evidence": "toc", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:sec:1", "type": "section", "label": "1. 比例的意义和基本性质", "title": "比例的意义和基本性质", "page": 38, "evidence": "section", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:sec:2", "type": "section", "label": "2. 正比例和反比例", "title": "正比例和反比例", "page": 43, "evidence": "section", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:sec:3", "type": "section", "label": "3. 比例的应用", "title": "比例的应用", "page": 51, "evidence": "section", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:1", "type": "example", "label": "例1", "text": "计算下面比例中两个外项的积和两个内项的积。比较一下，你能发现", "page": 39, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:2", "type": "example", "label": "例2", "text": "长征五号运载火箭总长约为 57m。有一", "page": 40, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:3", "type": "example", "label": "例3", "text": "解比例                  。12..54= 6x", "page": 40, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:1", "type": "example", "label": "例1", "text": "文具店有一种彩带，销售的数量与总价的关系如下表。", "page": 43, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:2", "type": "example", "label": "例2", "text": "把相同体积的水倒入底面积不同的圆柱形容器，容器的底面积与水的高度", "page": 45, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:1", "type": "example", "label": "例1", "text": "两地之间的实际距离是 120km，在一幅地图上量得两地的图上距离是", "page": 52, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:2", "type": "example", "label": "例2", "text": "在一幅比例尺为 1：30000的地图上，北京地铁 2号线的长度大约是", "page": 52, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:3", "type": "example", "label": "例3", "text": "小明家在学校正西方向，距学校 200 m；小亮家在小明家正东方向，", "page": 53, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:4", "type": "example", "label": "例4", "text": "按 2：1画出下面三个图形放大后的图形。", "page": 58, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:5", "type": "example", "label": "例5", "text": "张阿姨家上个月用了 8t水，水费是 40元。李奶奶家上个月用了 10t", "page": 59, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:ex:6", "type": "example", "label": "例6", "text": "某办公楼原来平均每天照明用电 100千瓦时。改用节能灯以后，平均", "page": 60, "evidence": "example", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 38, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 39, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 40, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:4", "type": "practice", "label": "练习八", "block": "exercise", "page": 41, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 44, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 46, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:7", "type": "practice", "label": "练习九", "block": "exercise", "page": 47, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 52, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:9", "type": "practice", "label": "做一做", "block": "try", "page": 52, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:10", "type": "practice", "label": "做一做", "block": "try", "page": 53, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:11", "type": "practice", "label": "练习十", "block": "exercise", "page": 54, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:12", "type": "practice", "label": "做一做", "block": "try", "page": 58, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:13", "type": "practice", "label": "做一做", "block": "try", "page": 60, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:14", "type": "practice", "label": "练习十一", "block": "exercise", "page": 61, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:15", "type": "practice", "label": "整理和复习", "block": "review", "page": 63, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}, {"id": "km:math-g6b-u5:pr:16", "type": "practice", "label": "练习十二", "block": "exercise", "page": 64, "evidence": "practice", "goals": ["mg:math-g6b:u5:g1", "mg:math-g6b:u5:g2", "mg:math-g6b:u5:g3", "mg:math-g6b:u5:g4"]}], "stats": {"example": 11, "practice": 16, "section": 3, "topic": 1}}, {"unit_id": "math-g6b-u6", "book_id": "math-g6b", "index": 6, "no_cn": null, "kind": "practice", "name": "自行车里的数学", "pages": {"printed_start": 65, "printed_end": 70}, "goals": [{"id": "mg:math-g6b:u6:g1", "type": "concept", "text": "用「抽屉原理」说明「总有至少」的结论。", "from": "例1（p67）「4 支铅笔放进 3 个笔筒」、例2（p68）「7 本书放进 3 个抽屉」"}, {"id": "mg:math-g6b:u6:g2", "type": "skill", "text": "用最不利的情况推算，解决摸球问题。", "from": "例3（p69）「红球和蓝球各 4 个，摸出的球一定有 2 个同色」"}], "points": [{"id": "km:math-g6b-u6:topic", "type": "topic", "label": "自行车里的数学", "page": 65, "evidence": "toc", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:ex:1", "type": "example", "label": "例1", "text": "把 4支铅笔放进 3个笔筒中，不管怎", "page": 67, "evidence": "example", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:ex:2", "type": "example", "label": "例2", "text": "把 7本书放进 3个抽屉，不管怎么放，总有 1个抽屉里至少放进 3本书。", "page": 68, "evidence": "example", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:ex:3", "type": "example", "label": "例3", "text": "盒子里有同样大小的红球和蓝球各 4个，要想摸出的球一定有 2个同", "page": 69, "evidence": "example", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 67, "evidence": "practice", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:pr:2", "type": "practice", "label": "做一做", "block": "try", "page": 68, "evidence": "practice", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 69, "evidence": "practice", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}, {"id": "km:math-g6b-u6:pr:4", "type": "practice", "label": "练习十三", "block": "exercise", "page": 70, "evidence": "practice", "goals": ["mg:math-g6b:u6:g1", "mg:math-g6b:u6:g2"]}], "stats": {"example": 3, "practice": 4, "topic": 1}}, {"unit_id": "math-g6b-u7", "book_id": "math-g6b", "index": 7, "no_cn": "六", "kind": "review", "name": "整理和复习", "pages": {"printed_start": 71, "printed_end": 117}, "goals": [{"id": "mg:math-g6b:u7:g1", "type": "review", "text": "按数与代数、图形与几何、统计与概率、数学思考、综合与实践几块，整理小学六年的内容。", "from": "课时 1「数与代数」（p71）、课时 2「图形与几何」（p85）、课时 3「统计与概率」（p95）、课时 4「数学思考」（p99）、课时 5「综合与实践」（p104）"}], "points": [{"id": "km:math-g6b-u7:topic", "type": "topic", "label": "整理和复习", "page": 71, "evidence": "toc", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:sec:1", "type": "section", "label": "1. 数与代数", "title": "数与代数", "page": 71, "evidence": "section", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:sec:2", "type": "section", "label": "2. 图形与几何", "title": "图形与几何", "page": 85, "evidence": "section", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:sec:3", "type": "section", "label": "3. 统计与概率", "title": "统计与概率", "page": 95, "evidence": "section", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:sec:4", "type": "section", "label": "4. 数学思考", "title": "数学思考", "page": 99, "evidence": "section", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:sec:5", "type": "section", "label": "5. 综合与实践", "title": "综合与实践", "page": 104, "evidence": "section", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:1", "type": "practice", "label": "做一做", "block": "try", "page": 72, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:2", "type": "practice", "label": "练习十四", "block": "exercise", "page": 73, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:3", "type": "practice", "label": "做一做", "block": "try", "page": 75, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:4", "type": "practice", "label": "做一做", "block": "try", "page": 76, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:5", "type": "practice", "label": "做一做", "block": "try", "page": 76, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:6", "type": "practice", "label": "做一做", "block": "try", "page": 77, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:7", "type": "practice", "label": "练习十五", "block": "exercise", "page": 78, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:8", "type": "practice", "label": "做一做", "block": "try", "page": 80, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:9", "type": "practice", "label": "练习十六", "block": "exercise", "page": 81, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:10", "type": "practice", "label": "练习十七", "block": "exercise", "page": 84, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:11", "type": "practice", "label": "做一做", "block": "try", "page": 85, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:12", "type": "practice", "label": "做一做", "block": "try", "page": 86, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:13", "type": "practice", "label": "做一做", "block": "try", "page": 87, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:14", "type": "practice", "label": "练习十八", "block": "exercise", "page": 88, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:15", "type": "practice", "label": "做一做", "block": "try", "page": 91, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:16", "type": "practice", "label": "练习十九", "block": "exercise", "page": 92, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:17", "type": "practice", "label": "练习二十", "block": "exercise", "page": 94, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:18", "type": "practice", "label": "练习二十一", "block": "exercise", "page": 97, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:19", "type": "practice", "label": "做一做", "block": "try", "page": 99, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:20", "type": "practice", "label": "做一做", "block": "try", "page": 100, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}, {"id": "km:math-g6b-u7:pr:21", "type": "practice", "label": "练习二十二", "block": "exercise", "page": 102, "evidence": "practice", "goals": ["mg:math-g6b:u7:g1"]}], "stats": {"practice": 21, "section": 5, "topic": 1}}], "drills": {"math-g6b-u4": {"name": "三、圆柱与圆锥", "items": [{"q": "240 × 2", "a": "480", "page": 25}]}, "math-g6b-u5": {"name": "四、比例", "items": [{"q": "2.4 × 40", "a": "96", "page": 39}, {"q": "1.6 × 60", "a": "96", "page": 39}, {"q": "40 ÷ 8", "a": "5", "page": 59}, {"q": "5 × 10", "a": "50", "page": 59}, {"q": "100 × 5", "a": "500", "page": 60}, {"q": "500 ÷ 25", "a": "20", "page": 60}]}, "math-g6b-u7": {"name": "六、整理和复习", "items": [{"q": "26 + 32", "a": "58", "page": 75}, {"q": "1.6 + 2.7", "a": "4.3", "page": 75}, {"q": "125 × 8", "a": "1000", "page": 75}, {"q": "2.5 × 4", "a": "10", "page": 75}, {"q": "58 - 26", "a": "32", "page": 75}, {"q": "4.3 - 1.6", "a": "2.7", "page": 75}, {"q": "10 ÷ 2.5", "a": "4", "page": 75}, {"q": "58 - 32", "a": "26", "page": 75}, {"q": "4.3 - 2.7", "a": "1.6", "page": 75}, {"q": "10 ÷ 4", "a": "2.5", "page": 75}, {"q": "43 × 79", "a": "3397", "page": 78}, {"q": "1 + 2", "a": "3", "page": 99}]}, "math-g6b-u2": {"name": "二、百分数（二）", "items": [{"q": "打八折，就是按原价的百分之几出售？", "a": "80%", "o": ["8%", "20%", "85%"], "gen": true}, {"q": "打八五折，就是按原价的百分之几出售？", "a": "85%", "o": ["8.5%", "15%", "90%"], "gen": true}, {"q": "打九折，就是按原价的百分之几出售？", "a": "90%", "o": ["9%", "10%", "95%"], "gen": true}, {"q": "打七五折，就是按原价的百分之几出售？", "a": "75%", "o": ["7.5%", "25%", "80%"], "gen": true}, {"q": "打六折，就是按原价的百分之几出售？", "a": "60%", "o": ["6%", "40%", "65%"], "gen": true}, {"q": "打九五折，就是按原价的百分之几出售？", "a": "95%", "o": ["9.5%", "5%", "100%"], "gen": true}, {"q": "三成写成百分数是多少？", "a": "30%", "o": ["3%", "70%", "35%"], "gen": true}, {"q": "八成写成百分数是多少？", "a": "80%", "o": ["8%", "20%", "85%"], "gen": true}, {"q": "二成五写成百分数是多少？", "a": "25%", "o": ["2.5%", "75%", "30%"], "gen": true}, {"q": "六成写成百分数是多少？", "a": "60%", "o": ["6%", "40%", "65%"], "gen": true}, {"q": "原价 200 元，打八折，现价多少元？", "a": "160", "o": ["40", "170", "200"], "gen": true}, {"q": "原价 500 元，打九折，现价多少元？", "a": "450", "o": ["50", "460", "500"], "gen": true}, {"q": "原价 80 元，打七五折，现价多少元？", "a": "60", "o": ["20", "70", "80"], "gen": true}, {"q": "原价 1200 元，打六折，现价多少元？", "a": "720", "o": ["480", "730", "1200"], "gen": true}], "gen": 14, "note": "本单元的算式在书上是竖排分数线，抽不成文字；带「生成」标记的题按本单元教过的题型出，答案由程序算出。"}}}</script>
 <script id="chains" type="application/json">{"math-g6b-u1": {"theme": "数的认识", "pos": 9, "total": 11, "page": 2, "prev": [{"b": "六年级上", "bid": "math-g6a", "u": "math-g6a-u4", "p": 44, "n": "生活中的负数"}, {"b": "四年级上", "bid": "math-g4a", "u": "math-g4a-u1", "p": 4, "n": "万以上数的认识"}, {"b": "四年级上", "bid": "math-g4a", "u": "math-g4a-u2", "p": 24, "n": "亿有多大"}, {"b": "二年级下", "bid": "math-g2b", "u": "math-g2b-u4", "p": 41, "n": "万以内数的认识"}], "next": [{"b": "七年级上", "bid": "math-g7a", "u": "math-g7a-u1", "p": 3, "n": "有理数"}, {"b": "七年级下", "bid": "math-g7b", "u": "math-g7b-u2", "p": 40, "n": "实数"}], "sib": []}, "math-g6b-u4": {"theme": "体积与容积", "pos": 2, "total": 2, "page": 16, "prev": [{"b": "五年级下", "bid": "math-g5b", "u": "math-g5b-u3", "p": 18, "n": "长方体和正方体"}], "next": [], "sib": []}, "math-g6b-u2": {"theme": "百分数", "pos": 2, "total": 3, "page": 8, "prev": [{"b": "六年级上", "bid": "math-g6a", "u": "math-g6a-u7", "p": 79, "n": "百分数"}], "next": [], "sib": [{"b": "六年级下", "bid": "math-g6b", "u": "math-g6b-u3", "p": 15, "n": "生活与百分数"}]}, "math-g6b-u3": {"theme": "百分数", "pos": 3, "total": 3, "page": 15, "prev": [{"b": "六年级上", "bid": "math-g6a", "u": "math-g6a-u7", "p": 79, "n": "百分数"}], "next": [], "sib": [{"b": "六年级下", "bid": "math-g6b", "u": "math-g6b-u2", "p": 8, "n": "百分数（二）"}]}, "math-g6b-u5": {"theme": "比和比例", "pos": 1, "total": 2, "page": 38, "prev": [], "next": [], "sib": [{"b": "六年级下", "bid": "math-g6b", "u": "math-g6b-u6", "p": 67, "n": "自行车里的数学"}]}, "math-g6b-u6": {"theme": "比和比例", "pos": 2, "total": 2, "page": 67, "prev": [], "next": [], "sib": [{"b": "六年级下", "bid": "math-g6b", "u": "math-g6b-u5", "p": 38, "n": "比例"}]}}</script>
+<script>/* ==========================================================================
+   左栏公共导航 sideNav（D-258）
+   --------------------------------------------------------------------------
+   所有科目册页共用一套左栏：单元/章分组成「一行一个组头 + 组内若干条」，
+   默认收拢，当前这一条所在的组自动展开，点组头开合，换条目时其余组自动收回。
+
+   两种用法都走这里，只是 onPick 不同：
+     · 切内容（语文 / 数学 / 英语）：onPick 换右栏
+     · 滚锚点（物理 / 化学 / 历史）：条目给 href="#u3"，浏览器自己滚
+
+   渲染规格：
+     SideNav.render(nav, {
+       mode: 'switch' | 'anchor',
+       current: '当前条目的 id',
+       items: [
+         {t:'head', label:'第一单元·识字', count:'6 课'},        // 组头，开一组
+         {t:'item', id:'chn-g1a-u2-l1', no:'1', label:'天地人', meta:'识字 · 知识点 12', href:'#u1'},
+         {t:'note', text:'绿色「讲N」是课外专项……'}               // 组尾小字
+       ],
+       onPick: function(id){ ... }
+     })
+     · 第一条出现在任何 head 之前的条目会进一个「无组头」的组：一直展开、不画三角。
+     · 想换当前项：SideNav.setCurrent(id)
+   ========================================================================== */
+window.SideNav = (function () {
+  "use strict";
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var state = { host: null, groups: [] };
+
+  function openNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.add("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "true");
+  }
+  function closeNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.remove("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "false");
+  }
+  /* 展开后把这一组滚到左栏顶部：组头贴在底部时，铺出来的条目会全掉在视口外 */
+  function scrollToGroup(g) {
+    var nav = state.host;
+    if (!g.wrap || !nav || !nav.scrollTo) return;
+    var top = g.wrap.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
+    nav.scrollTo({ top: top - 2, behavior: "smooth" });
+  }
+
+  function render(host, spec) {
+    if (!host) return;
+    spec = spec || {};
+    var items = spec.items || [];
+    host.innerHTML = "";
+    state.host = host;
+    state.groups = [];
+
+    /* 先按 head 切段。head 之前的条目落进无头组，保证顺序不乱。 */
+    var raw = [], cur = null;
+    items.forEach(function (it) {
+      if (it.t === "head") {
+        cur = { head: it, items: [] };
+        raw.push(cur);
+      } else {
+        if (!cur) { cur = { head: null, items: [] }; raw.push(cur); }
+        cur.items.push(it);
+      }
+    });
+
+    raw.forEach(function (g) {
+      var wrap = el("div", "ugrp" + (g.head ? "" : " nohead"));
+      if (g.head) {
+        var b = el("button", "uhead");
+        b.type = "button";
+        b.appendChild(el("span", "utitle", g.head.label));
+        if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
+        b.appendChild(el("i", "cv"));
+        b.setAttribute("aria-expanded", "false");
+        b.onclick = function () {
+          if (wrap.classList.contains("open")) { closeNode(g); return; }
+          openNode(g);
+          scrollToGroup(g);
+        };
+        wrap.appendChild(b);
+        g.btn = b;
+      }
+      var body = el("div", "ubody");
+      g.items.forEach(function (it) {
+        if (it.t === "note") {
+          body.appendChild(el("div", "side-note", it.text));
+          return;
+        }
+        var n;
+        if (it.href) {
+          n = el("a", "lbtn");
+          n.href = it.href;
+        } else {
+          n = el("button", "lbtn");
+          n.type = "button";
+        }
+        n.dataset.id = it.id;
+        if (it.cls) n.className += " " + it.cls;
+        if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
+        n.appendChild(document.createTextNode(it.label));
+        if (it.meta) n.appendChild(el("span", "meta", it.meta));
+        if (spec.onPick) {
+          n.addEventListener("click", function () {
+            /* 点哪一条哪一条就是当前：高亮不必各科自己再写一遍 */
+            setCurrent(it.id);
+            spec.onPick(it.id, n, it);
+          });
+        }
+        body.appendChild(n);
+      });
+      wrap.appendChild(body);
+      host.appendChild(wrap);
+      g.wrap = wrap;
+      g.body = body;
+      state.groups.push(g);
+    });
+
+    /* 整栏的说明条放在所有组之外：跟着组收拢就会被藏起来，而它讲的是整栏的读法 */
+    if (spec.note) host.appendChild(el("div", "side-note", spec.note));
+
+    setCurrent(spec.current);
+  }
+
+  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮） */
+  function setCurrent(id, opts) {
+    opts = opts || {};
+    if (id == null) return;
+    var target = null, g;
+    for (var i = 0; i < state.groups.length; i++) {
+      g = state.groups[i];
+      Array.prototype.forEach.call(g.body.querySelectorAll(".lbtn"), function (b) {
+        var on = b.dataset.id === String(id);
+        b.classList.toggle("on", on);
+        if (on) target = b;
+      });
+      closeNode(g);
+    }
+    if (!target) return;
+    var grp = target.parentNode.parentNode;
+    for (var j = 0; j < state.groups.length; j++) {
+      if (state.groups[j].wrap === grp) { openNode(state.groups[j]); break; }
+    }
+    if (opts.scroll && target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
+  }
+
+  return { render: render, setCurrent: setCurrent };
+})();
+</script>
 <script>
 var DATA = JSON.parse(document.getElementById('data').textContent);
 var CHAINS = JSON.parse(document.getElementById('chains').textContent);
@@ -1857,38 +2140,37 @@ function el(tag, cls, text){
 
 function renderStats(){
   var s = DATA.stats, box = document.getElementById('stats');
+  /* 数字在上、标签在下，跟语文、物理、化学同一套 */
   [['单元', s.units], ['课时', s.sections], ['例题', s.examples], ['练习板块', s.practices], ['单元目标', s.goals], ['口算题', s.drills || 0]]
     .forEach(function(pair){
       var d = el('div','stat');
-      d.appendChild(el('b', null, pair[1]));
-      d.appendChild(document.createTextNode(pair[0]));
+      d.appendChild(el('b', null, String(pair[1])));
+      d.appendChild(el('i', null, pair[0]));
       box.appendChild(d);
     });
 }
 
+/* 左栏：这一册所有单元一行一个（切换模式，点一行换右栏）。
+   数学一册 6–9 个单元、没有课级展开，所以是一个「无组头」的平铺目录；
+   以后要挂「单元→课时」只是一层 items 的事，渲染器已经支持。 */
 function renderNav(){
   var box = document.getElementById('units');
   // 默认选中第一个有内容的单元：开篇的「数学游戏」是纯活动页，先看它没意义
   var def = DATA.units.filter(function(u){return u.stats.example || u.stats.section})[0] || DATA.units[0];
-  DATA.units.forEach(function(u, i){
-    var b = el('button','unit-btn' + (u.unit_id === def.unit_id ? ' on' : ''));
-    b.dataset.uid = u.unit_id;
-    var no = u.no_cn ? u.no_cn + ' · ' : (u.kind==='practice' ? '实践 · ' : '');
-    b.appendChild(el('span','no', no));
-    b.appendChild(document.createTextNode(u.name));
-    var parts = [];
-    if(u.stats.section) parts.push('课时 ' + u.stats.section);
-    if(u.stats.example) parts.push('例题 ' + u.stats.example);
-    parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
-    b.appendChild(el('span','meta', parts.join(' · ')));
-    b.onclick = function(){
-      document.querySelectorAll('.unit-btn').forEach(function(x){x.classList.remove('on')});
-      b.classList.add('on');
-      renderPanel(u.unit_id);
-    };
-    box.appendChild(b);
+  SideNav.render(box, {
+    mode:'switch',
+    current:def ? def.unit_id : null,
+    items:DATA.units.map(function(u){
+      var no = u.no_cn ? u.no_cn + ' · ' : (u.kind==='practice' ? '实践 · ' : '');
+      var parts = [];
+      if(u.stats.section) parts.push('课时 ' + u.stats.section);
+      if(u.stats.example) parts.push('例题 ' + u.stats.example);
+      parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
+      return {t:'item', id:u.unit_id, no:no, label:u.name, meta:parts.join(' · ')};
+    }),
+    onPick:function(id){ renderPanel(id); }
   });
-  return def.unit_id;
+  return def ? def.unit_id : null;
 }
 
 var VIEW = 'map';   // map = 想一想（脑图）, list = 细目, drill = 算一算（口算）
@@ -2397,9 +2679,8 @@ if(want.get('tab')) VIEW = want.get('tab');
 var first = renderNav();
 var pick = want.get('u');
 if(pick){
-  var btn = document.querySelector('.unit-btn[data-uid="' + pick + '"]');
-  if(btn){ document.querySelectorAll('.unit-btn').forEach(function(x){x.classList.remove('on')});
-           btn.classList.add('on'); first = pick; }
+  /* 直接进某单元：高亮交给左栏渲染器，右栏另开 */
+  if(document.querySelector('.lbtn[data-id="' + pick + '"]')){ SideNav.setCurrent(pick); first = pick; }
 }
 if(first) renderPanel(first);
 </script>

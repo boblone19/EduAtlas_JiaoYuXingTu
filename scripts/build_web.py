@@ -182,9 +182,10 @@ def build_one(book: str) -> None:
     }
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
-    css = read(TPL / "style.css")
-    # 错题本模块两个科目共用，先内联它，再内联语文自己的交互
-    js = read(TPL / "wrongbook.js") + "\n" + read(TPL / "app.js")
+    css = read(TPL / "tokens.css") + "\n" + read(TPL / "style.css")
+    # 错题本与左栏目录两个模块六科共用，先内联它们，再内联语文自己的交互
+    js = (read(TPL / "wrongbook.js") + "\n" + read(TPL / "sidenav.js") + "\n"
+          + read(TPL / "app.js"))
     out_dir.mkdir(parents=True, exist_ok=True)
     short = BOOK_NAME.get(book, book).replace("语文 ", "")
 

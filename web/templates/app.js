@@ -171,105 +171,61 @@
      不堆「知识点 / 扩展」这些细节——它们在右栏标题下面还有一次。
      课外专项（非教材）跟着主单元排在同一段末尾，挂「课外」小标，不混进「N 课」的计数。
      单元默认收拢，只露「单元名 · N 课」一行；当前这一课所在的单元自动展开，
-     点单元头开合。一册 12 个单元全摊开要滑三屏，收起来一屏就能看完这册有哪几个单元。 */
+     点单元头开合。一册 12 个单元全摊开要滑三屏，收起来一屏就能看完这册有哪几个单元。
+     D-258：展开/收拢这套行为搬进了 sidenav.js（六科共用一份），这里只负责备料。 */
   function renderSide(curId) {
     var host = $("#units");
     if (!host) return;
-    host.innerHTML = "";
+    var items = [];
     /* 总表放在最上面：左栏一屏只有十几行，顺着单元翻要滑三屏才看得到第 8 讲，
        家长想知道「这册一共几讲」时得有一行能点。 */
     if (D.addl && D.addl.index) {
-      var idx = el("button", "lbtn addl aidx" + (curId === "addl-index" ? " on" : ""));
-      idx.dataset.id = "addl-index";
-      idx.appendChild(el("span", "no", "总表"));
-      idx.appendChild(document.createTextNode("课外专项 " + D.addl.count + " 讲"));
-      idx.appendChild(el("span", "meta", "非教材 · 一次看全这册装在哪儿"));
-      idx.onclick = function () { goLesson("addl-index"); };
-      host.appendChild(idx);
+      items.push({
+        t: "item", id: "addl-index", no: "总表",
+        label: "课外专项 " + D.addl.count + " 讲",
+        meta: "非教材 · 一次看全这册装在哪儿",
+        cls: "addl aidx"
+      });
     }
     D.units.forEach(function (u) {
       var lessons = u.lessons.map(function (id) { return D.index[id]; }).filter(Boolean);
       if (!lessons.length) return;
-      var addl = u.addl || [];
-      var hasCur = lessons.some(function (l) { return l.lesson_id === curId; })
-                || addl.some(function (a) { return a.id === curId; });
-      var grp = el("div", "ugrp" + (hasCur ? " open" : ""));
-
-      var head = el("button", "uhead");
-      head.type = "button";
-      head.setAttribute("aria-expanded", hasCur ? "true" : "false");
-      head.appendChild(el("span", "utitle", (u.name || u.unit_id)));
-      head.appendChild(el("span", "ucount", lessons.length + " 课"));
-      head.appendChild(el("i", "cv"));
-      head.onclick = function () {
-        var on = grp.classList.toggle("open");
-        head.setAttribute("aria-expanded", on ? "true" : "false");
-        /* 组头在左栏底部时，展开出来的课会掉到视口外——把这一组滚到左栏顶部，
-           课就落在可见段里（只滚左栏自己，不带动整页） */
-        if (on && grp.parentNode && grp.parentNode.scrollTo) {
-          var nav = grp.parentNode;
-          var top = grp.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
-          nav.scrollTo({ top: top - 2, behavior: "smooth" });
-        }
-      };
-      grp.appendChild(head);
-
-      var body = el("div", "ubody");
+      items.push({ t: "head", label: (u.name || u.unit_id), count: lessons.length + " 课" });
       lessons.forEach(function (l, i) {
-        var b = el("button", "lbtn" + (l.lesson_id === curId ? " on" : ""));
-        b.dataset.id = l.lesson_id;
-        b.appendChild(el("span", "no", String(i + 1)));
-        b.appendChild(document.createTextNode(l.title));
-        b.appendChild(el("span", "meta", (TYPE_LABEL[l.type] || l.type) + " · 知识点 " + l.points));
-        b.onclick = function () { goLesson(l.lesson_id); };
-        body.appendChild(b);
+        items.push({
+          t: "item", id: l.lesson_id, no: String(i + 1), label: l.title,
+          meta: (TYPE_LABEL[l.type] || l.type) + " · 知识点 " + l.points
+        });
       });
-      addl.forEach(function (a) {
-        var b = el("button", "lbtn addl" + (a.id === curId ? " on" : ""));
-        b.dataset.id = a.id;
-        b.appendChild(el("span", "no", "讲" + a.no));
-        b.appendChild(document.createTextNode(a.title));
-        b.appendChild(el("span", "meta", "课外专项 · " + (a.series || (a.band === "阅" ? "阅读方法" : "基础知识"))));
-        b.onclick = function () { goLesson(a.id); };
-        body.appendChild(b);
+      (u.addl || []).forEach(function (a) {
+        items.push({
+          t: "item", id: a.id, no: "讲" + a.no, label: a.title, cls: "addl",
+          meta: "课外专项 · " + (a.series || (a.band === "阅" ? "阅读方法" : "基础知识"))
+        });
       });
-      grp.appendChild(body);
-      host.appendChild(grp);
     });
-    if (D.addl && D.addl.count) {
-      var note = el("div", "side-note",
-        "绿色「讲N」是课外专项 " + D.addl.count + " 讲（不是教材）：挂在各单元末尾，不混进「N 课」的计数；" +
-        "拼音三个单元没有成段课文，不挂。");
-      host.appendChild(note);
-    }
+    SideNav.render(host, {
+      mode: "switch",
+      current: curId,
+      items: items,
+      note: (D.addl && D.addl.count)
+        ? "绿色「讲N」是课外专项 " + D.addl.count + " 讲（不是教材）：挂在各单元末尾，不混进「N 课」的计数；" +
+          "拼音三个单元没有成段课文，不挂。"
+        : "",
+      onPick: function (id) { goLesson(id); }
+    });
   }
 
   function goLesson(id, tab) {
     if (!D.lessons[id]) return;
     curLesson = id;
     if (tab) curTab = tab;
-    Array.prototype.forEach.call(document.querySelectorAll(".lbtn"), function (b) {
-      b.classList.toggle("on", b.dataset.id === id);
-    });
     /* 换课就把别的单元收回去，只开这一课所在的组：左栏不会越点越长，
-       目标课也一定在可见的那一段里（它自己被藏起来时 scrollIntoView 是哑的）。 */
-    Array.prototype.forEach.call(document.querySelectorAll(".ugrp"), function (g) {
-      g.classList.remove("open");
-      var h = g.querySelector(".uhead");
-      if (h) h.setAttribute("aria-expanded", "false");
-    });
+       目标课也一定在可见的那一段里（它自己被藏起来时 scrollIntoView 是哑的）。
+       D-258：这组动作交给 sidenav.js，六科同一份实现。 */
+    if (window.SideNav) SideNav.setCurrent(id, { scroll: true });
     renderLesson();
     showTab(curTab);
-    var on = document.querySelector(".lbtn.on");
-    if (on) {
-      var grp = on.closest ? on.closest(".ugrp") : null;
-      if (grp) {
-        grp.classList.add("open");
-        var h = grp.querySelector(".uhead");
-        if (h) h.setAttribute("aria-expanded", "true");
-      }
-      if (on.scrollIntoView) on.scrollIntoView({ block: "nearest" });
-    }
     // 换了课但视口还停在上一课的中段，人会以为没反应——把右栏顶回来
     var st = document.querySelector(".lesson-stage");
     if (st) {

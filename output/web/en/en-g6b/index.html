@@ -54,6 +54,16 @@
   --bad-bg: #fdf3f3;
   --bad-line: #e8a1a1;
 
+  /* —— 强调调色板 ——
+     语文页一直在用这六个，以前只写在 style.css 里，别的科目拿不到；
+     提到这里之后各科都能用同一组色，不必再各自抄一遍。 */
+  --sun: #f2a03d;
+  --grass: #47a889;
+  --sky: #5b8def;
+  --berry: #e2707a;
+  --grape: #9b7ede;
+  --olive: #8a9a5b;
+
   /* 默认语文，避免漏加 class 时没有品牌色可用 */
   --brand: #b4691f;
   --brand-soft: #fdf3e4;
@@ -81,8 +91,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+
 a { color: inherit; text-decoration: none; }
-button { font-family: inherit; }
+button { font-family: inherit; cursor: pointer; }
 
 /* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
    现在只有纸色、大字、一行灰说明，和语文一致。 */
@@ -93,25 +105,141 @@ button { font-family: inherit; }
 .page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .page-head .links a { color: var(--brand); }
 
+/* ==========================================================================
+   册页页头（D-258）：一册一页的所有科目都用这一块
+   --------------------------------------------------------------------------
+   左边：面包屑 / 科目 + 册次 / 一行说明；右边：统计条 + 错题本。
+   以前语文是 .hero 两栏、物理化学是自己写的 header{}，同一件事六套写法。
+   ========================================================================== */
+.book-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 34px 20px 10px;
+}
+.book-head .bh-main { min-width: 0; }
+.book-head .bh-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.book-head .links { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.book-head .links a { color: var(--brand); }
+.book-head h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .5px; font-weight: 700; }
+.book-head h1 em { font-style: normal; color: var(--brand); }
+.book-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 62ch; }
+@media (max-width: 820px) {
+  .book-head { padding-top: 26px; }
+  .book-head .bh-side { align-items: flex-start; }
+}
+
+/* 统计条：一条一个小方块，数字在上、标签在下（语文一直是这么写的） */
+.stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 16px;
+  min-width: 92px;
+  box-shadow: var(--shadow);
+}
+.stat b { display: block; font-size: 22px; line-height: 1.2; }
+.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
+
+/* ==========================================================================
+   左栏目录（D-258）：组头可点收拢，组内是条目
+   --------------------------------------------------------------------------
+   语文（单元→课）、数学（单元）、英语（Unit）、物理化学历史（章/单元/时段）共用。
+   规则：默认收拢、当前条目所在组自动展开、换条目时其余组自动收回、点组头开合。
+   ========================================================================== */
+.units {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}
+@media (max-width: 820px) {
+  .units { position: static; max-height: 34vh; }
+}
+.units .uhead {
+  padding: 8px 14px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-bottom: 1.5px solid var(--line);
+  border-top: 1.5px solid var(--line);
+  border-left: 0;
+  border-right: 0;
+  letter-spacing: 0.03em;
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.units .uhead:hover { background: #f2ebde; color: var(--ink); }
+.units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
+.units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
+.units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
+.units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+.units .ubody { display: none; }
+.units .ugrp.open .ubody { display: block; }
+/* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
+.units .ugrp.nohead .ubody { display: block; }
+.units .uhead:first-child { border-top: 0; }
+.units .ugrp.nohead:first-child .lbtn:first-child { border-top: 0; }
+
+.lbtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 9px 14px 9px 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.lbtn:hover { background: var(--line-soft); }
+/* 高亮跟着科目品牌色走：翻到哪科，左栏选中条就是哪科的颜色 */
+.lbtn.on { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); font-weight: 600; }
+.lbtn .no {
+  display: inline;
+  width: auto; height: auto;
+  background: none; border-radius: 0;
+  color: var(--muted); font-size: 11.5px; margin-right: 6px; font-weight: 400;
+}
+.lbtn .meta { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+
+.side-note {
+  padding: 10px 14px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+}
+
+
   *{box-sizing:border-box}
   body{font-size:15px;line-height:1.65}
-  header{padding:32px 16px 4px}
+  /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留英语正文 */
   .wrap{max-width:1080px;margin:0 auto}
-  header h1{margin:0 0 6px;font-size:30px;letter-spacing:.5px}
-  header h1 em{font-style:normal;color:var(--brand)}
-  header p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
-  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-  .chip{background:var(--card);border:1.5px solid var(--line);border-radius:14px;
-        padding:8px 14px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
-  .chip b{font-size:18px;color:var(--brand);margin-right:3px}
   main{max-width:1080px;margin:18px auto 40px;padding:0 16px;
        display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
-  aside{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-  aside button{display:block;width:100%;text-align:left;border:0;background:none;cursor:pointer;
-               padding:10px 14px;border-bottom:1px solid var(--line-soft);font:inherit;color:var(--ink)}
-  aside button:hover{background:var(--paper)}
-  aside button.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
-  aside button i{display:block;font-style:normal;font-size:12px;color:var(--dim);margin-top:2px}
+  @media(max-width:820px){ main{grid-template-columns:minmax(0,1fr)} }
   .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
   .panel h2{margin:0 0 4px;font-size:20px}
   .panel .sub{color:var(--dim);font-size:13px;margin-bottom:14px}
@@ -173,24 +301,25 @@ button { font-family: inherit; }
   .wb-slot{display:flex;gap:8px;margin-top:12px}
   .wb-slot button{border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-deep);border-radius:999px;
                   padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}
-  @media (max-width:820px){main{grid-template-columns:minmax(0,1fr)} aside{max-height:34vh;overflow-y:auto}}
-  /* 手机：页头压薄、三个统计排两行，单元列表尽早出现在首屏 */
+  @media (max-width:820px){ aside{max-height:34vh} }
+  /* 手机：页头压薄，单元列表尽早出现在首屏 */
   @media (max-width:620px){
-    header{padding:24px 16px 2px}
-    header h1{font-size:26px}
-    .chip{flex:1 1 calc(50% - 5px);padding:7px 10px}
-    .chip b{font-size:17px}
+    .book-head{padding-top:24px}
+    .book-head h1{font-size:26px}
     .panel{padding:16px 14px}
     .panel h2{font-size:18px}
   }
 </style>
 </head>
 <body class="subj-en">
-<header>
-  <div class="wrap">
+<header class="book-head">
+  <div class="bh-main">
+    <div class="links"><a href="../index.html">← 英语 13 册</a> · <a href="../../index.html">全站首页</a></div>
     <h1>英语 <em>六年级下册</em></h1>
     <p>按单元看课文句子；练一练只有「排序」——这册书末词表只有按字母排的英文，没有中文释义，认词和填空都出不了题，排序只要英文句子，所以能用。</p>
-    <div class="chips" id="chips"></div>
+  </div>
+  <div class="bh-side">
+    <div class="stats" id="chips"></div>
     <div class="wb-slot" id="wb-slot"></div>
   </div>
 </header>
@@ -687,6 +816,163 @@ button { font-family: inherit; }
   };
 })();
 </script>
+<script>/* ==========================================================================
+   左栏公共导航 sideNav（D-258）
+   --------------------------------------------------------------------------
+   所有科目册页共用一套左栏：单元/章分组成「一行一个组头 + 组内若干条」，
+   默认收拢，当前这一条所在的组自动展开，点组头开合，换条目时其余组自动收回。
+
+   两种用法都走这里，只是 onPick 不同：
+     · 切内容（语文 / 数学 / 英语）：onPick 换右栏
+     · 滚锚点（物理 / 化学 / 历史）：条目给 href="#u3"，浏览器自己滚
+
+   渲染规格：
+     SideNav.render(nav, {
+       mode: 'switch' | 'anchor',
+       current: '当前条目的 id',
+       items: [
+         {t:'head', label:'第一单元·识字', count:'6 课'},        // 组头，开一组
+         {t:'item', id:'chn-g1a-u2-l1', no:'1', label:'天地人', meta:'识字 · 知识点 12', href:'#u1'},
+         {t:'note', text:'绿色「讲N」是课外专项……'}               // 组尾小字
+       ],
+       onPick: function(id){ ... }
+     })
+     · 第一条出现在任何 head 之前的条目会进一个「无组头」的组：一直展开、不画三角。
+     · 想换当前项：SideNav.setCurrent(id)
+   ========================================================================== */
+window.SideNav = (function () {
+  "use strict";
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var state = { host: null, groups: [] };
+
+  function openNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.add("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "true");
+  }
+  function closeNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.remove("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "false");
+  }
+  /* 展开后把这一组滚到左栏顶部：组头贴在底部时，铺出来的条目会全掉在视口外 */
+  function scrollToGroup(g) {
+    var nav = state.host;
+    if (!g.wrap || !nav || !nav.scrollTo) return;
+    var top = g.wrap.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
+    nav.scrollTo({ top: top - 2, behavior: "smooth" });
+  }
+
+  function render(host, spec) {
+    if (!host) return;
+    spec = spec || {};
+    var items = spec.items || [];
+    host.innerHTML = "";
+    state.host = host;
+    state.groups = [];
+
+    /* 先按 head 切段。head 之前的条目落进无头组，保证顺序不乱。 */
+    var raw = [], cur = null;
+    items.forEach(function (it) {
+      if (it.t === "head") {
+        cur = { head: it, items: [] };
+        raw.push(cur);
+      } else {
+        if (!cur) { cur = { head: null, items: [] }; raw.push(cur); }
+        cur.items.push(it);
+      }
+    });
+
+    raw.forEach(function (g) {
+      var wrap = el("div", "ugrp" + (g.head ? "" : " nohead"));
+      if (g.head) {
+        var b = el("button", "uhead");
+        b.type = "button";
+        b.appendChild(el("span", "utitle", g.head.label));
+        if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
+        b.appendChild(el("i", "cv"));
+        b.setAttribute("aria-expanded", "false");
+        b.onclick = function () {
+          if (wrap.classList.contains("open")) { closeNode(g); return; }
+          openNode(g);
+          scrollToGroup(g);
+        };
+        wrap.appendChild(b);
+        g.btn = b;
+      }
+      var body = el("div", "ubody");
+      g.items.forEach(function (it) {
+        if (it.t === "note") {
+          body.appendChild(el("div", "side-note", it.text));
+          return;
+        }
+        var n;
+        if (it.href) {
+          n = el("a", "lbtn");
+          n.href = it.href;
+        } else {
+          n = el("button", "lbtn");
+          n.type = "button";
+        }
+        n.dataset.id = it.id;
+        if (it.cls) n.className += " " + it.cls;
+        if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
+        n.appendChild(document.createTextNode(it.label));
+        if (it.meta) n.appendChild(el("span", "meta", it.meta));
+        if (spec.onPick) {
+          n.addEventListener("click", function () {
+            /* 点哪一条哪一条就是当前：高亮不必各科自己再写一遍 */
+            setCurrent(it.id);
+            spec.onPick(it.id, n, it);
+          });
+        }
+        body.appendChild(n);
+      });
+      wrap.appendChild(body);
+      host.appendChild(wrap);
+      g.wrap = wrap;
+      g.body = body;
+      state.groups.push(g);
+    });
+
+    /* 整栏的说明条放在所有组之外：跟着组收拢就会被藏起来，而它讲的是整栏的读法 */
+    if (spec.note) host.appendChild(el("div", "side-note", spec.note));
+
+    setCurrent(spec.current);
+  }
+
+  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮） */
+  function setCurrent(id, opts) {
+    opts = opts || {};
+    if (id == null) return;
+    var target = null, g;
+    for (var i = 0; i < state.groups.length; i++) {
+      g = state.groups[i];
+      Array.prototype.forEach.call(g.body.querySelectorAll(".lbtn"), function (b) {
+        var on = b.dataset.id === String(id);
+        b.classList.toggle("on", on);
+        if (on) target = b;
+      });
+      closeNode(g);
+    }
+    if (!target) return;
+    var grp = target.parentNode.parentNode;
+    for (var j = 0; j < state.groups.length; j++) {
+      if (state.groups[j].wrap === grp) { openNode(state.groups[j]); break; }
+    }
+    if (opts.scroll && target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
+  }
+
+  return { render: render, setCurrent: setCurrent };
+})();
+</script>
 <script>
 var DATA = {"book_id":"en-g6b","title":"义务教育教科书·英语 六年级下册","units":[{"unit_id":"en-g6b-u1","no":1,"name":"A family outing","kind":"unit","theme":"","pages":{"printed_start":1,"printed_end":4},"objectives":[],"big_question":"","look":[],"sentences":[{"t":"Many families go on an outing together at weekends.","p":1},{"t":"Shall we go shopping?","p":1},{"t":"Where are we going today?","p":1},{"t":"What are we going to do at the park?","p":1},{"t":"Then, we’ll have dinner at your grandparents’ home.","p":1},{"t":"We’ll have a good time together.","p":1},{"t":"We’ll visit your grandpa and grandma.","p":1},{"t":"We’ll take a walk with your grandpa and grandma.","p":1},{"t":"Then, we can ride bicycles and look at the flowers.","p":1},{"t":"Shall we go to the park?","p":1},{"t":"My family goes to the beach on Sundays.","p":2},{"t":"My family goes to the library.","p":2},{"t":"My family watches a movie together.","p":2},{"t":"My family goes to the restaurant for lunch with my grandparents.","p":2},{"t":"At weekends, many families go on an outing.","p":3},{"t":"Some go to the parks.","p":3},{"t":"Some go to the shopping centres.","p":3},{"t":"Mr Liu likes to take his family to the beach for a swim and a picnic.","p":3},{"t":"They enjoy the day there.","p":3},{"t":"They like to swim in the sea and relax on the sandy beach.","p":3},{"t":"His daughter likes to play games on the beach.","p":3},{"t":"Mrs Liu brings sandwiches, cakes and drinks for the family.","p":3},{"t":"They are happy to have time together.","p":3},{"t":"They have lots of fun and they love each other more.","p":3},{"t":"Mr Liu’s family has a picnic at the park.","p":3},{"t":"Mr Liu’s daughter doesn’t like to play on the beach.","p":3},{"t":"Mrs Liu brings food and drinks.","p":3},{"t":"They love each other more.","p":3},{"t":"Many families go shopping at weekends.","p":3},{"t":"Write down your answers.","p":4},{"t":"For your friends are my friends, and my friends are your friends.","p":4},{"t":"The more we get to - geth - er, the mer - rier we’ll be.","p":4},{"t":"What does your family usually do at weekends?","p":4},{"t":"My family Where does your family usually go at weekends?","p":4},{"t":"My family Name three things you want to do with your family at weekends.","p":4}],"words":[],"cloze":[],"order":[{"a":"Many families go on an outing together at weekends.","w":["Many","families","go","on","an","outing","together","at","weekends."],"p":1},{"a":"Shall we go shopping?","w":["Shall","we","go","shopping?"],"p":1},{"a":"Where are we going today?","w":["Where","are","we","going","today?"],"p":1},{"a":"What are we going to do at the park?","w":["What","are","we","going","to","do","at","the","park?"],"p":1},{"a":"Then, we’ll have dinner at your grandparents’ home.","w":["Then,","we’ll","have","dinner","at","your","grandparents’","home."],"p":1},{"a":"We’ll have a good time together.","w":["We’ll","have","a","good","time","together."],"p":1},{"a":"We’ll visit your grandpa and grandma.","w":["We’ll","visit","your","grandpa","and","grandma."],"p":1},{"a":"We’ll take a walk with your grandpa and grandma.","w":["We’ll","take","a","walk","with","your","grandpa","and","grandma."],"p":1},{"a":"Then, we can ride bicycles and look at the flowers.","w":["Then,","we","can","ride","bicycles","and","look","at","the","flowers."],"p":1},{"a":"Shall we go to the park?","w":["Shall","we","go","to","the","park?"],"p":1},{"a":"My family goes to the beach on Sundays.","w":["My","family","goes","to","the","beach","on","Sundays."],"p":2},{"a":"My family goes to the library.","w":["My","family","goes","to","the","library."],"p":2},{"a":"My family watches a movie together.","w":["My","family","watches","a","movie","together."],"p":2},{"a":"My family goes to the restaurant for lunch with my grandparents.","w":["My","family","goes","to","the","restaurant","for","lunch","with","my","grandparents."],"p":2}]},{"unit_id":"en-g6b-u2","no":2,"name":"Some stories are more interesting","kind":"unit","theme":"","pages":{"printed_start":5,"printed_end":8},"objectives":[],"big_question":"","look":[],"sentences":[{"t":"Peter likes reading stories.","p":5},{"t":"This is one of his favourite stories.","p":5},{"t":"One day, a dog went to a meat shop.","p":5},{"t":"The man in the shop gave a piece of meat to the dog.","p":5},{"t":"The dog took it and walked home happily.","p":5},{"t":"It saw another dog in the water.","p":5},{"t":"That dog had a piece of meat in its mouth, too.","p":5},{"t":"“That piece of meat is better than mine,” it thought.","p":5},{"t":"“I’m going to get it.”","p":5},{"t":"Its meat dropped into the water.","p":5},{"t":"The dog lost its meat.","p":5},{"t":"There was a small river near its home.","p":5},{"t":"The dog walked on a piece of wood to cross the river.","p":5},{"t":"The dog opened its mouth.","p":5},{"t":"It wanted the other dog’s meat.","p":5},{"t":"I like reading more than playing games.","p":6},{"t":"I like singing more than dancing.","p":6},{"t":"I like swimming more than running.","p":6},{"t":"Peter and Anne like reading.","p":7},{"t":"“I love fairy tales.","p":7},{"t":"There are many magic stories,” Anne says.","p":7},{"t":"“I like books on science.","p":7},{"t":"I learn a lot from these books,” Peter says.","p":7},{"t":"Miss Li says, “Some books on science are like fairy tales.","p":7},{"t":"They are more interesting than others.","p":7},{"t":"Reading is good for us.","p":7},{"t":"We should read more books.”","p":7},{"t":"Match the words to the pictures.","p":7},{"t":"What kind of books does Anne like?","p":7},{"t":"What does Miss Li ask the children to do?","p":7},{"t":"Dino is going to the lake.","p":8},{"t":"Help him to find a safe way to the lake.","p":8},{"t":"Fill in the blanks.","p":8},{"t":"What kind of books does Peter like?","p":8},{"t":"Peter likes What books does Anne like?","p":8},{"t":"Anne likes What books does Lingling like?","p":8},{"t":"She likes Who likes reading science books and fairy tales?","p":8},{"t":"I like interesting storybooks.","p":8},{"t":"I like science books.","p":8},{"t":"I like fairy tales.","p":8},{"t":"I like reading science books and fairy tales.","p":8},{"t":"Which is more dangerous, Path B or Path C?","p":8},{"t":"Which is more interesting to take, Path A or Path B?","p":8},{"t":"Which path is longer, Path A or Path B?","p":8},{"t":"Which path will Dino take to go to the lake?","p":8}],"words":[],"cloze":[],"order":[{"a":"Peter likes reading stories.","w":["Peter","likes","reading","stories."],"p":5},{"a":"This is one of his favourite stories.","w":["This","is","one","of","his","favourite","stories."],"p":5},{"a":"One day, a dog went to a meat shop.","w":["One","day,","a","dog","went","to","a","meat","shop."],"p":5},{"a":"The dog took it and walked home happily.","w":["The","dog","took","it","and","walked","home","happily."],"p":5},{"a":"It saw another dog in the water.","w":["It","saw","another","dog","in","the","water."],"p":5},{"a":"That dog had a piece of meat in its mouth, too.","w":["That","dog","had","a","piece","of","meat","in","its","mouth,","too."],"p":5},{"a":"“That piece of meat is better than mine,” it thought.","w":["“That","piece","of","meat","is","better","than","mine,”","it","thought."],"p":5},{"a":"“I’m going to get it.”","w":["“I’m","going","to","get","it.”"],"p":5},{"a":"Its meat dropped into the water.","w":["Its","meat","dropped","into","the","water."],"p":5},{"a":"The dog lost its meat.","w":["The","dog","lost","its","meat."],"p":5},{"a":"There was a small river near its home.","w":["There","was","a","small","river","near","its","home."],"p":5},{"a":"The dog walked on a piece of wood to cross the river.","w":["The","dog","walked","on","a","piece","of","wood","to","cross","the","river."],"p":5},{"a":"The dog opened its mouth.","w":["The","dog","opened","its","mouth."],"p":5},{"a":"It wanted the other dog’s meat.","w":["It","wanted","the","other","dog’s","meat."],"p":5}]},{"unit_id":"en-g6b-u3","no":3,"name":"We should learn to take care of ourselves","kind":"unit","theme":"","pages":{"printed_start":9,"printed_end":12},"objectives":[],"big_question":"","look":[],"sentences":[{"t":"We should learn to take care of ourselves.","p":9},{"t":"Then we can be strong and healthy.","p":9},{"t":"We should wash our hands before eating.","p":9},{"t":"We should wash our face and body every day.","p":9},{"t":"We should keep our body clean.","p":9},{"t":"We should eat healthy food.","p":9},{"t":"We should eat vegetables, fish and fruit.","p":9},{"t":"We want to be healthy.","p":9},{"t":"We should do exercise every day.","p":9},{"t":"It’s good for us.","p":9},{"t":"We can run, jog, swim and take long walks.","p":9},{"t":"We want to be strong.","p":9},{"t":"We can sing, dance and draw.","p":9},{"t":"We should keep our body clean.","p":10},{"t":"We should wash our hands before eating.","p":10},{"t":"We can swim, run, jog and walk.","p":10},{"t":"We should be happy.","p":10},{"t":"We should eat healthy food.","p":10},{"t":"We can eat vegetables, fish, meat and fruit.","p":10},{"t":"Mr Lin is an 80-year-old man.","p":11},{"t":"He is very healthy.","p":11},{"t":"He does exercise every day.","p":11},{"t":"Early in the morning he does he takes a long walk around the park.","p":11},{"t":"After that, he goes home to have a rest.","p":11},{"t":"For lunch he has rice with vegetables, fish and chicken.","p":11},{"t":"In the afternoon, he usually reads newspapers and listens to music.","p":11},{"t":"At night, he sometimes watches TV for one or two hours.","p":11},{"t":"He always goes to bed before 10:00 p.m.","p":11},{"t":"He’s happy and healthy.","p":11},{"t":"What do you learn from Mr Lin?","p":11},{"t":"Tick (a) We should not eat any meat.","p":11},{"t":"Write down your answers.","p":12},{"t":"This is the way we wash our face, wash our face, wash our face.","p":12},{"t":"This is the way we ex- er- cise, ex- er- cise, ex- er- cise.","p":12},{"t":"This is the way we brush our teeth, ear­- ly in the morn- ing.","p":12},{"t":"This is the way we wash our face, ear­- ly in the morn- ing.","p":12},{"t":"This is the way we ex- er- cise, ear­- ly in the morn- ing.","p":12},{"t":"How old are you?","p":12},{"t":"I’m Where do you go for your exercise?","p":12},{"t":"I do exercise What do you have for lunch?","p":12},{"t":"I have What do you do to be happy?","p":12}],"words":[],"cloze":[],"order":[{"a":"We should learn to take care of ourselves.","w":["We","should","learn","to","take","care","of","ourselves."],"p":9},{"a":"Then we can be strong and healthy.","w":["Then","we","can","be","strong","and","healthy."],"p":9},{"a":"We should wash our hands before eating.","w":["We","should","wash","our","hands","before","eating."],"p":9},{"a":"We should wash our face and body every day.","w":["We","should","wash","our","face","and","body","every","day."],"p":9},{"a":"We should keep our body clean.","w":["We","should","keep","our","body","clean."],"p":9},{"a":"We should eat healthy food.","w":["We","should","eat","healthy","food."],"p":9},{"a":"We should eat vegetables, fish and fruit.","w":["We","should","eat","vegetables,","fish","and","fruit."],"p":9},{"a":"We want to be healthy.","w":["We","want","to","be","healthy."],"p":9},{"a":"We should do exercise every day.","w":["We","should","do","exercise","every","day."],"p":9},{"a":"It’s good for us.","w":["It’s","good","for","us."],"p":9},{"a":"We can run, jog, swim and take long walks.","w":["We","can","run,","jog,","swim","and","take","long","walks."],"p":9},{"a":"We want to be strong.","w":["We","want","to","be","strong."],"p":9},{"a":"We can sing, dance and draw.","w":["We","can","sing,","dance","and","draw."],"p":9},{"a":"We should keep our body clean.","w":["We","should","keep","our","body","clean."],"p":10}]},{"unit_id":"en-g6b-u4","no":4,"name":"Planting trees is good for us","kind":"unit","theme":"","pages":{"printed_start":17,"printed_end":20},"objectives":[],"big_question":"","look":[],"sentences":[{"t":"It’s Tree Planting Day today.","p":17},{"t":"Planting trees is good for us.","p":17},{"t":"Trees can keep us cool.","p":17},{"t":"I like to plant fruit trees.","p":17},{"t":"Planting trees is fun.","p":17},{"t":"Trees can keep the air clean.","p":17},{"t":"Trees can make the place beautiful.","p":17},{"t":"My friends and I enjoy planting trees.","p":17},{"t":"Planting trees is good for us.","p":18},{"t":"We should plant more trees.","p":18},{"t":"I will water the young trees every day.","p":18},{"t":"I will plant trees.","p":18},{"t":"I like trees with flowers.","p":18},{"t":"We should look after them.","p":18},{"t":"Soon they will become big trees.","p":18},{"t":"People cut down trees!","p":19},{"t":"Why do people cut down trees?","p":19},{"t":"Because we want more houses, roads and buildings.","p":19},{"t":"Farmers also need more land to grow rice and vegetables.","p":19},{"t":"But the weather is changing.","p":19},{"t":"What can we do?","p":19},{"t":"We need to plant more trees.","p":19},{"t":"Trees help to make the air cool and fresh.","p":19},{"t":"Let’s plant more trees to make the Earth clean and green.","p":19},{"t":"We want more houses because there are more people.","p":19},{"t":"The Earth is getting hotter and hotter.","p":19},{"t":"People cut down trees to make more roads.","p":19},{"t":"There are more and more roads because there are more and more cars.","p":19},{"t":"Farmers need the land to grow food.","p":19},{"t":"People need to eat food.","p":19},{"t":"Trees will help to make the Earth a better place.","p":19},{"t":"What can you see in the tree?","p":20},{"t":"Why do people cut down trees?","p":20},{"t":"Why should we plant more trees?","p":20}],"words":[],"cloze":[],"order":[{"a":"It’s Tree Planting Day today.","w":["It’s","Tree","Planting","Day","today."],"p":17},{"a":"Planting trees is good for us.","w":["Planting","trees","is","good","for","us."],"p":17},{"a":"Trees can keep us cool.","w":["Trees","can","keep","us","cool."],"p":17},{"a":"I like to plant fruit trees.","w":["I","like","to","plant","fruit","trees."],"p":17},{"a":"Planting trees is fun.","w":["Planting","trees","is","fun."],"p":17},{"a":"Trees can keep the air clean.","w":["Trees","can","keep","the","air","clean."],"p":17},{"a":"Trees can make the place beautiful.","w":["Trees","can","make","the","place","beautiful."],"p":17},{"a":"My friends and I enjoy planting trees.","w":["My","friends","and","I","enjoy","planting","trees."],"p":17},{"a":"Planting trees is good for us.","w":["Planting","trees","is","good","for","us."],"p":18},{"a":"We should plant more trees.","w":["We","should","plant","more","trees."],"p":18},{"a":"I will water the young trees every day.","w":["I","will","water","the","young","trees","every","day."],"p":18},{"a":"I will plant trees.","w":["I","will","plant","trees."],"p":18},{"a":"I like trees with flowers.","w":["I","like","trees","with","flowers."],"p":18},{"a":"We should look after them.","w":["We","should","look","after","them."],"p":18}]},{"unit_id":"en-g6b-u5","no":5,"name":"Our Earth looks like this in space","kind":"unit","theme":"","pages":{"printed_start":21,"printed_end":24},"objectives":[],"big_question":"","look":[],"sentences":[{"t":"Last Sunday, Peter and his mother went to the Space Museum.","p":21},{"t":"They watched a film about the Earth.","p":21},{"t":"The next day, he went to the library to look for books on space.","p":21},{"t":"A man talked about the film, “Our Earth looks like this in space.","p":21},{"t":"You can see the sea and the land.”","p":21},{"t":"Peter was interested in the film and wanted to find out more about the Earth and the stars.","p":21},{"t":"The Earth is like a ball.","p":22},{"t":"The Earth looks beautiful from space.","p":22},{"t":"Animals and plants can live on the Earth.","p":22},{"t":"The Earth looks like a ball in space.","p":23},{"t":"It has water and land.","p":23},{"t":"It’s warm, so animals and plants can live on it.","p":23},{"t":"Half of the Earth faces the sun.","p":23},{"t":"The half that faces the sun has day.","p":23},{"t":"The half that doesn’t face the sun has night.","p":23},{"t":"The Earth takes one year to go round the sun.","p":23},{"t":"So we have the four seasons.","p":23},{"t":"The four seasons are spring, summer, autumn and winter.","p":23},{"t":"What are the four seasons?","p":23},{"t":"Write down their names.","p":23},{"t":"What is the season in China in January?","p":23},{"t":"Find out which of these countries have the same seasons as China.","p":23},{"t":"Fill in the blanks with the correct answers.","p":24},{"t":"Can you get to the moon?","p":24},{"t":"Last Sunday, Peter and his friends (go) the Space Museum.","p":24},{"t":"They (watch) film (is) the library to look for some books.","p":24},{"t":"He (read) many books on space.","p":24}],"words":[],"cloze":[],"order":[{"a":"Last Sunday, Peter and his mother went to the Space Museum.","w":["Last","Sunday,","Peter","and","his","mother","went","to","the","Space","Museum."],"p":21},{"a":"They watched a film about the Earth.","w":["They","watched","a","film","about","the","Earth."],"p":21},{"a":"You can see the sea and the land.”","w":["You","can","see","the","sea","and","the","land.”"],"p":21},{"a":"The Earth is like a ball.","w":["The","Earth","is","like","a","ball."],"p":22},{"a":"The Earth looks beautiful from space.","w":["The","Earth","looks","beautiful","from","space."],"p":22},{"a":"Animals and plants can live on the Earth.","w":["Animals","and","plants","can","live","on","the","Earth."],"p":22},{"a":"The Earth looks like a ball in space.","w":["The","Earth","looks","like","a","ball","in","space."],"p":23},{"a":"It has water and land.","w":["It","has","water","and","land."],"p":23},{"a":"It’s warm, so animals and plants can live on it.","w":["It’s","warm,","so","animals","and","plants","can","live","on","it."],"p":23},{"a":"Half of the Earth faces the sun.","w":["Half","of","the","Earth","faces","the","sun."],"p":23},{"a":"The half that faces the sun has day.","w":["The","half","that","faces","the","sun","has","day."],"p":23},{"a":"The half that doesn’t face the sun has night.","w":["The","half","that","doesn’t","face","the","sun","has","night."],"p":23},{"a":"The Earth takes one year to go round the sun.","w":["The","Earth","takes","one","year","to","go","round","the","sun."],"p":23},{"a":"So we have the four seasons.","w":["So","we","have","the","four","seasons."],"p":23}]},{"unit_id":"en-g6b-u6","no":6,"name":"Anne wanted to dance","kind":"unit","theme":"","pages":{"printed_start":25,"printed_end":28},"objectives":[],"big_question":"","look":[],"sentences":[{"t":"Lingling was dancing in the dancing room.","p":25},{"t":"Anne wanted to dance like Lingling.","p":25},{"t":"You can dance very well,” said Anne.","p":25},{"t":"“Can you teach me?”","p":25},{"t":"I move my hands and legs with the music,” said Lingling.","p":25},{"t":"“Now, put your arms out like this.","p":25},{"t":"Listen to the music and move your legs with the music.","p":25},{"t":"It’s easy and fun,” said Lingling.","p":25},{"t":"Anne went to the dance floor and danced with Lingling.","p":25},{"t":"She stepped on Lingling’s foot.","p":25},{"t":"“I’m sorry,” said Anne.","p":25},{"t":"Let’s do it again,” smiled Lingling.","p":25},{"t":"There will be a school concert after the exams.","p":27},{"t":"Anne, Lingling, Peter and Mingming are practising their dance and song.","p":27},{"t":"Anne and Lingling are going to do a modern dance.","p":27},{"t":"Peter and Mingming will sing “It’s a Small World”.","p":27},{"t":"Lingling is good at modern dance.","p":27},{"t":"She teaches Anne the dance steps.","p":27},{"t":"Anne’s mother is going to make their concert clothes.","p":27},{"t":"All the children will look beautiful in those clothes.","p":27},{"t":"Complete the sentences and the puzzle.","p":27},{"t":"Look at the pictures and fill in the blanks.","p":28},{"t":"It’s a world of laughter, a world of tears.","p":28},{"t":"It’s a world of hopes and a world of fears.","p":28},{"t":"There’s so much that we share.","p":28},{"t":"That’s a time we’re a - ware.","p":28},{"t":"It’s a small world af - ter all.","p":28}],"words":[],"cloze":[],"order":[{"a":"Lingling was dancing in the dancing room.","w":["Lingling","was","dancing","in","the","dancing","room."],"p":25},{"a":"Anne wanted to dance like Lingling.","w":["Anne","wanted","to","dance","like","Lingling."],"p":25},{"a":"You can dance very well,” said Anne.","w":["You","can","dance","very","well,”","said","Anne."],"p":25},{"a":"“Can you teach me?”","w":["“Can","you","teach","me?”"],"p":25},{"a":"I move my hands and legs with the music,” said Lingling.","w":["I","move","my","hands","and","legs","with","the","music,”","said","Lingling."],"p":25},{"a":"“Now, put your arms out like this.","w":["“Now,","put","your","arms","out","like","this."],"p":25},{"a":"Listen to the music and move your legs with the music.","w":["Listen","to","the","music","and","move","your","legs","with","the","music."],"p":25},{"a":"It’s easy and fun,” said Lingling.","w":["It’s","easy","and","fun,”","said","Lingling."],"p":25},{"a":"Anne went to the dance floor and danced with Lingling.","w":["Anne","went","to","the","dance","floor","and","danced","with","Lingling."],"p":25},{"a":"She stepped on Lingling’s foot.","w":["She","stepped","on","Lingling’s","foot."],"p":25},{"a":"“I’m sorry,” said Anne.","w":["“I’m","sorry,”","said","Anne."],"p":25},{"a":"Let’s do it again,” smiled Lingling.","w":["Let’s","do","it","again,”","smiled","Lingling."],"p":25},{"a":"There will be a school concert after the exams.","w":["There","will","be","a","school","concert","after","the","exams."],"p":27},{"a":"Anne, Lingling, Peter and Mingming are practising their dance and song.","w":["Anne,","Lingling,","Peter","and","Mingming","are","practising","their","dance","and","song."],"p":27}]},{"unit_id":"en-g6b-u7","no":7,"name":"I’m not afraid!","kind":"unit","theme":"","pages":{"printed_start":33,"printed_end":36},"objectives":[],"big_question":"","look":[],"sentences":[{"t":"Last Saturday, Dongdong went to the library with his friends.","p":33},{"t":"Look at the monster here!","p":33},{"t":"This is too difficult.","p":33},{"t":"I’m afraid of it!","p":33},{"t":"Oh, please close the book.","p":33},{"t":"I’m not afraid of difficulties, but I’m not clever.","p":33},{"t":"You’re still a kid.","p":33},{"t":"You’ll be better later on.","p":33},{"t":"You shouldn’t sleep in the library.","p":33},{"t":"Mrs Chen took Lingling and Dongdong to a swimming pool for a swim.","p":35},{"t":"They changed into their swimwear.","p":35},{"t":"Lingling went into the pool and enjoyed the cool water.","p":35},{"t":"Lingling said to Dongdong.","p":35},{"t":"I’m afraid of water,” replied Dongdong.","p":35},{"t":"It’s safe,” Mrs Chen said.","p":35},{"t":"“I can’t swim,” said Dongdong.","p":35},{"t":"I’ll teach you how to swim,” Mrs Chen told Dongdong.","p":35},{"t":"Dongdong went down into the pool and Mrs Chen held his hands.","p":35},{"t":"“You can’t learn to swim till you jump into the water,” Mrs Chen said.","p":35},{"t":"What was Dongdong afraid of?","p":35},{"t":"What made Dongdong go down into the pool?","p":35},{"t":"How did Mrs Chen make Dongdong feel safe?","p":35},{"t":"Fill in the blanks.","p":36},{"t":"Peter ran 800 metres.","p":36},{"t":"Today is Anne’s birthday.","p":36},{"t":"Dongdong can’t read this book.","p":36},{"t":"Mingming is first in the exam.","p":36},{"t":"Lingling and Anne don’t have lunch.","p":36}],"words":[],"cloze":[],"order":[{"a":"Last Saturday, Dongdong went to the library with his friends.","w":["Last","Saturday,","Dongdong","went","to","the","library","with","his","friends."],"p":33},{"a":"Look at the monster here!","w":["Look","at","the","monster","here!"],"p":33},{"a":"This is too difficult.","w":["This","is","too","difficult."],"p":33},{"a":"I’m afraid of it!","w":["I’m","afraid","of","it!"],"p":33},{"a":"Oh, please close the book.","w":["Oh,","please","close","the","book."],"p":33},{"a":"I’m not afraid of difficulties, but I’m not clever.","w":["I’m","not","afraid","of","difficulties,","but","I’m","not","clever."],"p":33},{"a":"You’re still a kid.","w":["You’re","still","a","kid."],"p":33},{"a":"You’ll be better later on.","w":["You’ll","be","better","later","on."],"p":33},{"a":"You shouldn’t sleep in the library.","w":["You","shouldn’t","sleep","in","the","library."],"p":33},{"a":"They changed into their swimwear.","w":["They","changed","into","their","swimwear."],"p":35},{"a":"Lingling went into the pool and enjoyed the cool water.","w":["Lingling","went","into","the","pool","and","enjoyed","the","cool","water."],"p":35},{"a":"Lingling said to Dongdong.","w":["Lingling","said","to","Dongdong."],"p":35},{"a":"I’m afraid of water,” replied Dongdong.","w":["I’m","afraid","of","water,”","replied","Dongdong."],"p":35},{"a":"It’s safe,” Mrs Chen said.","w":["It’s","safe,”","Mrs","Chen","said."],"p":35}]},{"unit_id":"en-g6b-u8","no":8,"name":"International Children’s Day","kind":"unit","theme":"","pages":{"printed_start":37,"printed_end":40},"objectives":[],"big_question":"","look":[],"sentences":[{"t":"Children are very happy on International Children’s Day.","p":37},{"t":"On that day, teachers let the children have a party.","p":37},{"t":"Tomorrow will be International Children’s Day.","p":37},{"t":"We’re going to play games and have a party.","p":37},{"t":"I like the class party.","p":37},{"t":"Miss Li will let us enjoy ourselves.","p":37},{"t":"In other countries, the children also have class parties.","p":37},{"t":"They play games and have fun.","p":37},{"t":"We’ll have no lessons.","p":37},{"t":"We can have a rest at home.","p":37},{"t":"We’ll have fun tomorrow.","p":37},{"t":"Tomorrow will be International Children’s Day.","p":38},{"t":"We can play games at the party.","p":38},{"t":"I’ll wear a pretty dress to school.","p":38},{"t":"We’ll eat cakes and other nice food.","p":38},{"t":"We’re going to have great fun.","p":38},{"t":"We’ll have a class party.","p":38},{"t":"International Children’s Day falls on the first of June.","p":39},{"t":"On that day, teachers have a class party for the children.","p":39},{"t":"They play games and have cakes together.","p":39},{"t":"The teachers sing and dance with the children.","p":39},{"t":"It’s a wonderful day for them.","p":39},{"t":"On International Children’s Day, the children don’t have to go to school.","p":39},{"t":"Some parents take their children to see a film.","p":39},{"t":"Some go to the museum.","p":39},{"t":"All the children enjoy the holiday.","p":39},{"t":"What do they do on International Children’s Day?","p":39},{"t":"Write an email to your friend.","p":40},{"t":"Tell him/her about your class party.","p":40},{"t":"Dear At the International Children’s Day my friends and I had fun.","p":40},{"t":"We played and sang our favourite wore nice teachers gave us delicious and drinks for our party.","p":40},{"t":"We’ll w They s We can have a rest at h on International Children’s Day.","p":40}],"words":[],"cloze":[],"order":[{"a":"Children are very happy on International Children’s Day.","w":["Children","are","very","happy","on","International","Children’s","Day."],"p":37},{"a":"On that day, teachers let the children have a party.","w":["On","that","day,","teachers","let","the","children","have","a","party."],"p":37},{"a":"Tomorrow will be International Children’s Day.","w":["Tomorrow","will","be","International","Children’s","Day."],"p":37},{"a":"We’re going to play games and have a party.","w":["We’re","going","to","play","games","and","have","a","party."],"p":37},{"a":"I like the class party.","w":["I","like","the","class","party."],"p":37},{"a":"Miss Li will let us enjoy ourselves.","w":["Miss","Li","will","let","us","enjoy","ourselves."],"p":37},{"a":"In other countries, the children also have class parties.","w":["In","other","countries,","the","children","also","have","class","parties."],"p":37},{"a":"They play games and have fun.","w":["They","play","games","and","have","fun."],"p":37},{"a":"We’ll have no lessons.","w":["We’ll","have","no","lessons."],"p":37},{"a":"We can have a rest at home.","w":["We","can","have","a","rest","at","home."],"p":37},{"a":"We’ll have fun tomorrow.","w":["We’ll","have","fun","tomorrow."],"p":37},{"a":"Tomorrow will be International Children’s Day.","w":["Tomorrow","will","be","International","Children’s","Day."],"p":38},{"a":"We can play games at the party.","w":["We","can","play","games","at","the","party."],"p":38},{"a":"I’ll wear a pretty dress to school.","w":["I’ll","wear","a","pretty","dress","to","school."],"p":38}]},{"unit_id":"en-g6b-u9","no":9,"name":"Look at these beautiful places in the world","kind":"unit","theme":"","pages":{"printed_start":41,"printed_end":44},"objectives":[],"big_question":"","look":[],"sentences":[{"t":"Peter and his friends are talking about some beautiful places in different countries.","p":41},{"t":"Last week, my mother took me to Beijing by train.","p":41},{"t":"We went to the Great Wall.","p":41},{"t":"Many people enjoyed walking on the Great Wall.","p":41},{"t":"I have a picture of the beautiful Eiffel Tower.","p":41},{"t":"My family went there last year.","p":41},{"t":"I have a picture of Big Ben in London.","p":41},{"t":"It’s very old but the clock is still working.","p":41},{"t":"My family went to the last winter.","p":41},{"t":"I took a picture of the Golden Gate Bridge.","p":41},{"t":"My family likes travelling.","p":41},{"t":"I enjoyed walking on the Great Wall.","p":42},{"t":"I went to London.","p":42},{"t":"I saw Big Ben.","p":42},{"t":"I want to travel to all the beautiful places in the world.","p":42},{"t":"Peter’s father travels to many places.","p":43},{"t":"He always brings back beautiful pictures for Peter.","p":43},{"t":"Peter keeps all the pictures in a book.","p":43},{"t":"He shows these pictures to his friends.","p":43},{"t":"He likes to tell them about the places of interest.","p":43},{"t":"Anne’s family likes to travel.","p":43},{"t":"Last year her family went to the U the picture of the Golden Gate Bridge in the a long bridge.","p":43},{"t":"It’s over the sea.","p":43},{"t":"It looks wonderful at night.","p":43},{"t":"Who brings back pictures for Peter?","p":43},{"t":"Where does Peter keep the pictures?","p":43},{"t":"Where did Anne’s family go last year?","p":43},{"t":"What does Anne show to her friends?","p":43},{"t":"Match the pictures to the flags and write down the names of the countries.","p":44},{"t":"Val- de- 1 — — 5 rah.","p":44},{"t":"Val- de- rah ha-ha-ha ha - ha val- de- 7 — — 5 ree.","p":44},{"t":"My knap- sack on my back.","p":44}],"words":[],"cloze":[],"order":[{"a":"Last week, my mother took me to Beijing by train.","w":["Last","week,","my","mother","took","me","to","Beijing","by","train."],"p":41},{"a":"We went to the Great Wall.","w":["We","went","to","the","Great","Wall."],"p":41},{"a":"Many people enjoyed walking on the Great Wall.","w":["Many","people","enjoyed","walking","on","the","Great","Wall."],"p":41},{"a":"I have a picture of the beautiful Eiffel Tower.","w":["I","have","a","picture","of","the","beautiful","Eiffel","Tower."],"p":41},{"a":"My family went there last year.","w":["My","family","went","there","last","year."],"p":41},{"a":"I have a picture of Big Ben in London.","w":["I","have","a","picture","of","Big","Ben","in","London."],"p":41},{"a":"It’s very old but the clock is still working.","w":["It’s","very","old","but","the","clock","is","still","working."],"p":41},{"a":"My family went to the last winter.","w":["My","family","went","to","the","last","winter."],"p":41},{"a":"I took a picture of the Golden Gate Bridge.","w":["I","took","a","picture","of","the","Golden","Gate","Bridge."],"p":41},{"a":"My family likes travelling.","w":["My","family","likes","travelling."],"p":41},{"a":"I enjoyed walking on the Great Wall.","w":["I","enjoyed","walking","on","the","Great","Wall."],"p":42},{"a":"I went to London.","w":["I","went","to","London."],"p":42},{"a":"I saw Big Ben.","w":["I","saw","Big","Ben."],"p":42},{"a":"I want to travel to all the beautiful places in the world.","w":["I","want","to","travel","to","all","the","beautiful","places","in","the","world."],"p":42}]}],"stats":{"sentences":301,"words":0}};
 
@@ -701,25 +987,33 @@ DATA.units.forEach(function(u){ u.words.forEach(function(w){ if(w.zh) poolAll.pu
 var chips = document.getElementById('chips');
 var chipRows = [['单元', DATA.units.length], ['课文句子', DATA.stats.sentences]];
 if(DATA.stats.words) chipRows.push(['单词', DATA.stats.words]);   // 没有词表的册不显示「0 单词」
+/* 数字在上、标签在下，跟语文、数学、物理、化学同一套 */
 chipRows.forEach(function(x){
-  var c = el('div','chip'); c.appendChild(el('b', null, x[1])); c.appendChild(document.createTextNode(x[0])); chips.appendChild(c);
+  var c = el('div','stat'); c.appendChild(el('b', null, String(x[1]))); c.appendChild(el('i', null, x[0])); chips.appendChild(c);
 });
 
 var VIEW = 'text';
 var QT = 'word';          // 练一练的题型：认词 / 填空
 var cur = DATA.units[0];
 
+/* 左栏：这一册所有单元一行一个（切换模式）。
+   七上开头三个过渡单元在书上叫 Starter Unit 1–3，不是 Unit 1–3。 */
 function drawUnits(){
   var box = document.getElementById('units');
-  box.innerHTML = '';
-  DATA.units.forEach(function(u){
-    var b = el('button', u.unit_id === cur.unit_id ? 'on' : '');
-    // 七上开头三个过渡单元在书上叫 Starter Unit 1–3，不是 Unit 1–3
-    b.appendChild(document.createTextNode((u.kind === 'starter' ? 'Starter ' : 'Unit ') + u.no + '  ' + u.name));
-    b.appendChild(el('i', null, (u.theme ? u.theme + ' · ' : '') + 'p' + u.pages.printed_start + '–' + u.pages.printed_end +
-      (u.words.length ? ' · ' + u.words.length + ' 词' : '')));
-    b.onclick = function(){ cur = u; drawUnits(); drawPanel(); };
-    box.appendChild(b);
+  SideNav.render(box, {
+    mode:'switch',
+    current:cur.unit_id,
+    items:DATA.units.map(function(u){
+      return {t:'item', id:u.unit_id,
+              no:(u.kind === 'starter' ? 'Starter ' : 'Unit ') + u.no,
+              label:u.name,
+              meta:(u.theme ? u.theme + ' · ' : '') + 'p' + u.pages.printed_start + '–' + u.pages.printed_end +
+                   (u.words.length ? ' · ' + u.words.length + ' 词' : '')};
+    }),
+    onPick:function(id){
+      cur = DATA.units.filter(function(u){ return u.unit_id === id; })[0] || cur;
+      drawPanel();
+    }
   });
 }
 

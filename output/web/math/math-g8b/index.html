@@ -54,6 +54,16 @@
   --bad-bg: #fdf3f3;
   --bad-line: #e8a1a1;
 
+  /* —— 强调调色板 ——
+     语文页一直在用这六个，以前只写在 style.css 里，别的科目拿不到；
+     提到这里之后各科都能用同一组色，不必再各自抄一遍。 */
+  --sun: #f2a03d;
+  --grass: #47a889;
+  --sky: #5b8def;
+  --berry: #e2707a;
+  --grape: #9b7ede;
+  --olive: #8a9a5b;
+
   /* 默认语文，避免漏加 class 时没有品牌色可用 */
   --brand: #b4691f;
   --brand-soft: #fdf3e4;
@@ -81,8 +91,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+*, *::before, *::after { box-sizing: border-box; }
+
 a { color: inherit; text-decoration: none; }
-button { font-family: inherit; }
+button { font-family: inherit; cursor: pointer; }
 
 /* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
    现在只有纸色、大字、一行灰说明，和语文一致。 */
@@ -93,6 +105,134 @@ button { font-family: inherit; }
 .page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
 .page-head .links a { color: var(--brand); }
 
+/* ==========================================================================
+   册页页头（D-258）：一册一页的所有科目都用这一块
+   --------------------------------------------------------------------------
+   左边：面包屑 / 科目 + 册次 / 一行说明；右边：统计条 + 错题本。
+   以前语文是 .hero 两栏、物理化学是自己写的 header{}，同一件事六套写法。
+   ========================================================================== */
+.book-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 34px 20px 10px;
+}
+.book-head .bh-main { min-width: 0; }
+.book-head .bh-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.book-head .links { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.book-head .links a { color: var(--brand); }
+.book-head h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .5px; font-weight: 700; }
+.book-head h1 em { font-style: normal; color: var(--brand); }
+.book-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 62ch; }
+@media (max-width: 820px) {
+  .book-head { padding-top: 26px; }
+  .book-head .bh-side { align-items: flex-start; }
+}
+
+/* 统计条：一条一个小方块，数字在上、标签在下（语文一直是这么写的） */
+.stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 16px;
+  min-width: 92px;
+  box-shadow: var(--shadow);
+}
+.stat b { display: block; font-size: 22px; line-height: 1.2; }
+.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
+
+/* ==========================================================================
+   左栏目录（D-258）：组头可点收拢，组内是条目
+   --------------------------------------------------------------------------
+   语文（单元→课）、数学（单元）、英语（Unit）、物理化学历史（章/单元/时段）共用。
+   规则：默认收拢、当前条目所在组自动展开、换条目时其余组自动收回、点组头开合。
+   ========================================================================== */
+.units {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}
+@media (max-width: 820px) {
+  .units { position: static; max-height: 34vh; }
+}
+.units .uhead {
+  padding: 8px 14px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-bottom: 1.5px solid var(--line);
+  border-top: 1.5px solid var(--line);
+  border-left: 0;
+  border-right: 0;
+  letter-spacing: 0.03em;
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.units .uhead:hover { background: #f2ebde; color: var(--ink); }
+.units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
+.units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
+.units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
+.units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+.units .ubody { display: none; }
+.units .ugrp.open .ubody { display: block; }
+/* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
+.units .ugrp.nohead .ubody { display: block; }
+.units .uhead:first-child { border-top: 0; }
+.units .ugrp.nohead:first-child .lbtn:first-child { border-top: 0; }
+
+.lbtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 9px 14px 9px 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.lbtn:hover { background: var(--line-soft); }
+/* 高亮跟着科目品牌色走：翻到哪科，左栏选中条就是哪科的颜色 */
+.lbtn.on { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); font-weight: 600; }
+.lbtn .no {
+  display: inline;
+  width: auto; height: auto;
+  background: none; border-radius: 0;
+  color: var(--muted); font-size: 11.5px; margin-right: 6px; font-weight: 400;
+}
+.lbtn .meta { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+
+.side-note {
+  padding: 10px 14px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+}
+
+
   :root{
     /* 中性层（纸、墨、线、圆角、字体）由 tokens.css 提供；
        这里只留数学自己的语义色：内容类型靠颜色区分，是信息，不是装饰。 */
@@ -100,29 +240,10 @@ button { font-family: inherit; }
   }
   *{box-sizing:border-box}
   body{font-size:16px;line-height:1.7}
-  header{padding:32px 20px 4px}
-  header h1{margin:0 0 6px;font-size:30px;font-weight:700;letter-spacing:.5px}
-  header h1 em{font-style:normal;color:var(--brand)}
-  header p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
-  header .links{margin-top:10px;font-size:13px;color:var(--muted)}
-  header .links a{color:var(--brand)}
-  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:14px;
-        padding:8px 14px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
-  .stat b{font-size:18px;color:var(--brand);margin-right:3px}
+  /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留数学自己的语义色和正文 */
   main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
-  .layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+  .layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
   @media(max-width: 820px){.layout{grid-template-columns:minmax(0,1fr)}}
-  .units{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;
-         position:sticky;top:16px}
-  @media(max-width: 820px){.units{position:static;max-height:34vh;overflow-y:auto}}
-  .unit-btn{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
-            padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
-  .unit-btn:last-child{border-bottom:0}
-  .unit-btn:hover{background:var(--line-soft)}
-  .unit-btn.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
-  .unit-btn .no{color:var(--dim);font-size:13px;margin-right:4px}
-  .unit-btn .meta{display:block;color:var(--dim);font-size:12px;margin-top:2px}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
   h2{margin:0 0 4px;font-size:20px}
   .sub{color:var(--dim);font-size:13px;margin-bottom:16px}
@@ -332,11 +453,16 @@ button { font-family: inherit; }
 </style>
 </head>
 <body class="subj-math">
-<header>
-  <h1>数学 <em>八年级下册</em></h1>
-  <p>数学 · 单元导航：每一单元先看「要学什么」，再看教材把它拆成哪几个课时、哪几道例题。</p>
-  <div class="stats" id="stats"></div>
-  <div id="wb-slot" class="wb-slot"></div>
+<header class="book-head">
+  <div class="bh-main">
+    <div class="links"><a href="../index.html">← 数学 12 册</a> · <a href="../../index.html">全站首页</a></div>
+    <h1>数学 <em>八年级下册</em></h1>
+    <p>数学 · 单元导航：每一单元先看「要学什么」，再看教材把它拆成哪几个课时、哪几道例题。</p>
+  </div>
+  <div class="bh-side">
+    <div class="stats" id="stats"></div>
+    <div id="wb-slot" class="wb-slot"></div>
+  </div>
 </header>
 <main>
   <div class="layout">
@@ -845,6 +971,163 @@ button { font-family: inherit; }
 <script></script>
 <script id="data" type="application/json">{"book_id": "math-g8b", "version": 1, "subject": "math", "title": "人教版_义务教育教科书·数学_八年级下册", "grade": 8, "semester": "b", "page_count": 200, "units": [{"unit_id": "math-g8b-u1", "index": 1, "no_cn": null, "kind": "chapter", "name": "二次根式", "pages": {"printed_start": 1, "printed_end": 22}, "goals": [{"id": "mg:math-g8b:u1:g1", "type": "concept", "text": "能说出二次根式的意义，会求被开方数中字母满足的条件（分母不为零、被开方数非负）。", "from": "例1（p2）√(x−2) 在实数范围内有意义"}, {"id": "mg:math-g8b:u1:g2", "type": "skill", "text": "会用 (√a)²=a（a≥0）与 √(a²)=|a| 进行化简。", "from": "例2（p4）计算、例3（p4）化简"}, {"id": "mg:math-g8b:u1:g3", "type": "skill", "text": "会进行二次根式的乘法、除法与化简（把根号内的平方因数移到根号外）。", "from": "例1（p6）、例2（p7）、例5（p8）、例6（p9）长方形面积、例7（p9）"}, {"id": "mg:math-g8b:u1:g4", "type": "skill", "text": "会先把二次根式化成最简形式，再合并同类二次根式做加减。", "from": "例1（p13）、例2（p13）、例4（p15）、例5（p15）"}, {"id": "mg:math-g8b:u1:g5", "type": "skill", "text": "会用二次根式表示实际量并估算比较（木板能否放进矩形框）。", "from": "例3（p14）7.5 dm × 5 dm 木板"}], "stats": {"example": 17, "section": 3, "topic": 1}, "points": [{"id": "km:math-g8b-u1:topic", "type": "topic", "label": "二次根式", "page": 1, "evidence": "toc", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:sec:19.1", "type": "section", "label": "19.1. 二次根式及其性质", "title": "二次根式及其性质", "page": 2, "evidence": "section", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:sec:19.2", "type": "section", "label": "19.2. 二次根式的乘法与除法", "title": "二次根式的乘法与除法", "page": 6, "evidence": "section", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:sec:19.3", "type": "section", "label": "19.3. 二次根式的加法与减法", "title": "二次根式的加法与减法", "page": 13, "evidence": "section", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 当狓满足什么条件时，槡狓－２在实数范围内有意义？", "page": 2, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 计算：", "page": 4, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 化简：", "page": 4, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 计算：", "page": 6, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 化简：", "page": 7, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 计算：", "page": 7, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:4", "type": "example", "label": "例4", "text": "例４ 计算：", "page": 8, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:5", "type": "example", "label": "例5", "text": "例５ 化简：", "page": 8, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:6", "type": "example", "label": "例6", "text": "例６ 设长方形的面积为犛，相邻两边长分别", "page": 9, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:4", "type": "example", "label": "例4", "text": "例４、例５、例６中各小题的最后结果是２槡２，３槡３，１０槡３，狔狓槡狔，槡３３０，观", "page": 9, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:7", "type": "example", "label": "例7", "text": "例７ 计算：", "page": 9, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 计算：", "page": 13, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 计算：", "page": 13, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 有一块长为７．５ｄｍ、宽为５ｄｍ的木板，能 7.5 dm", "page": 14, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:4", "type": "example", "label": "例4", "text": "例４ 计算：", "page": 15, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:4", "type": "example", "label": "例4", "text": "例４运用了分", "page": 15, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:5", "type": "example", "label": "例5", "text": "例５ 计算：", "page": 15, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}]}, {"unit_id": "math-g8b-u2", "index": 2, "no_cn": null, "kind": "chapter", "name": "勾股定理", "pages": {"printed_start": 22, "printed_end": 45}, "goals": [{"id": "mg:math-g8b:u2:g1", "type": "concept", "text": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方），并会用面积法说明其成立。", "from": "20.1 正文（p23–p25）"}, {"id": "mg:math-g8b:u2:g2", "type": "skill", "text": "会用勾股定理求直角三角形中的未知边长。", "from": "例1（p25）两个直角三角形求未知边"}, {"id": "mg:math-g8b:u2:g3", "type": "skill", "text": "会用勾股定理解决实际情境中的长度与距离问题。", "from": "例2（p26）门框尺寸与 3 m 木板、例3（p26）2.5 m 梯子斜靠墙"}, {"id": "mg:math-g8b:u2:g4", "type": "skill", "text": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形。", "from": "例1（p35）判断 a、b、c 组成的三角形"}, {"id": "mg:math-g8b:u2:g5", "type": "skill", "text": "会综合运用勾股定理及其逆定理解决方位、四边形等综合问题。", "from": "例2（p36）港口 P 与东西方向航线、例3（p37）四边形 ABCD"}], "stats": {"example": 6, "section": 2, "topic": 1}, "points": [{"id": "km:math-g8b-u2:topic", "type": "topic", "label": "勾股定理", "page": 22, "evidence": "toc", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:sec:20.1", "type": "section", "label": "20.1. 勾股定理及其应用", "title": "勾股定理及其应用", "page": 23, "evidence": "section", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:sec:20.2", "type": "section", "label": "20.2. 勾股定理的逆定理及其应用", "title": "勾股定理的逆定理及其应用", "page": 34, "evidence": "section", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２０．１７，根据所给条件分别求两个直角三角形中未知边的长．", "page": 25, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 一个门框的尺寸如图２０．１８所示，一块长３ｍ， D C", "page": 26, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２０．１９，一架长为２．５ｍ的梯子斜靠在竖", "page": 26, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 判断由线段犪，犫，犮组成的三角形是不", "page": 35, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２０．２３，港口犘位于东西方向的 N", "page": 36, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２０．２４，在四边形 犃犅犆犇中， C", "page": 37, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}]}, {"unit_id": "math-g8b-u3", "index": 3, "no_cn": null, "kind": "chapter", "name": "四边形", "pages": {"printed_start": 45, "printed_end": 89}, "goals": [{"id": "mg:math-g8b:u3:g1", "type": "concept", "text": "能说出多边形的内角和公式 (n−2)·180° 与外角和恒为 360°。", "from": "例1（p47）四边形顶点处取角、例2（p52）内角和是外角和的 2 倍"}, {"id": "mg:math-g8b:u3:g2", "type": "concept", "text": "能说出平行四边形的性质：对边平行且相等、对角相等、对角线互相平分。", "from": "例1（p57）AB=10、例2（p58）EF 过对角线交点 O"}, {"id": "mg:math-g8b:u3:g3", "type": "skill", "text": "会用平行四边形的判定（两组对边分别平行/相等、一组对边平行且相等、对角线互相平分）证明四边形是平行四边形。", "from": "例4（p60）、例5（p62）E、F 分别在两边上"}, {"id": "mg:math-g8b:u3:g4", "type": "concept", "text": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）。", "from": "例6（p64）顺次连接四边形各边中点所得四边形是平行四边形"}, {"id": "mg:math-g8b:u3:g5", "type": "skill", "text": "会用等腰梯形的性质（同一底上两角相等、对角线相等）进行证明与计算。", "from": "例3（p58）梯形 ABCD 中 AD∥BC、AB=DC，求证 ∠B=∠C"}, {"id": "mg:math-g8b:u3:g6", "type": "concept", "text": "能说出矩形、菱形、正方形的性质与判定，并说清三者之间的关系。", "from": "例5（p76）正方形对角线分成四个全等三角形、例6（p77）E、F、G、H 在正方形各边上"}, {"id": "mg:math-g8b:u3:g7", "type": "skill", "text": "会用矩形、菱形、正方形的性质求线段长与角（含 60° 菱形的面积）。", "from": "例1（p69）矩形对角线交于 O、∠AOB、例2（p71）四个内角平分线交点、例3（p73）菱形花坛边长 20 m"}], "stats": {"example": 14, "section": 3, "topic": 1}, "points": [{"id": "km:math-g8b-u3:topic", "type": "topic", "label": "四边形", "page": 45, "evidence": "toc", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:sec:21.1", "type": "section", "label": "21.1. 四边形及多边形", "title": "四边形及多边形", "page": 46, "evidence": "section", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:sec:21.2", "type": "section", "label": "21.2. 平行四边形", "title": "平行四边形", "page": 55, "evidence": "section", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:sec:21.3", "type": "section", "label": "21.3. 特殊的平行四边形", "title": "特殊的平行四边形", "page": 68, "evidence": "section", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２１．１５，在四边形的每个顶点处各取一 1 A", "page": 47, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 一个多边形的内角和等于外角和的２倍，这个多边形是几边形？", "page": 52, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２１．２７，犃犅犆犇的对角线犃犆，犅犇相交于点犗，犃犅＝１０，", "page": 57, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２１．２８，犃犅犆犇的对角线犃犆，犅犇相交于点犗，犈犉过点犗", "page": 58, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２１．２１１，在梯形犃犅犆犇中，犃犇∥犅犆，犃犅＝犇犆．求证∠犅＝", "page": 58, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:4", "type": "example", "label": "例4", "text": "例４ 如图２１．２１３，犃犅犆犇的对角线犃犆， A D", "page": 60, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:5", "type": "example", "label": "例5", "text": "例５ 如图２１．２１５，在犃犅犆犇中，犈，犉分别是 D F C", "page": 62, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:6", "type": "example", "label": "例6", "text": "例６ 求证：顺次连接四边形各边的中点，所得的四边形是平行四边形．", "page": 64, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２１．３３，矩形犃犅犆犇的对角线犃犆，犅犇相交于点犗，∠犃犗犅＝", "page": 69, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２１．３７，犃犅犆犇的四个内角的平分线分别相交于点犈，犉，", "page": 71, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２１．３１１，菱形花坛犃犅犆犇的边长为２０ｍ，∠犃犅犆＝６０°，沿", "page": 73, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:4", "type": "example", "label": "例4", "text": "例４ 如图２１．３１２，在犃犅犆犇中，对角线犃犆 A 1 E D", "page": 74, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:5", "type": "example", "label": "例5", "text": "例５ 求证：正方形的两条对角线把这个正方形分成四 A D", "page": 76, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:6", "type": "example", "label": "例6", "text": "例６ 如图２１．３１５，犈，犉，犌，犎分别是正方形犃犅犆犇四条边上的点，", "page": 77, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}]}, {"unit_id": "math-g8b-u4", "index": 4, "no_cn": null, "kind": "chapter", "name": "函数", "pages": {"printed_start": 89, "printed_end": 113}, "goals": [{"id": "mg:math-g8b:u4:g1", "type": "concept", "text": "能区分常量与变量，能说出函数的概念（对自变量的每一个确定的值，因变量都有唯一确定的值）。", "from": "例1（p91）指出常量和变量"}, {"id": "mg:math-g8b:u4:g2", "type": "skill", "text": "会由实际情境写出函数解析式，并确定自变量的取值范围。", "from": "例2（p94）油箱剩余油量 y 与行驶里程"}, {"id": "mg:math-g8b:u4:g3", "type": "skill", "text": "会用描点法画函数图象，会由图象读出变量的变化情况。", "from": "例1（p101）画函数图象并观察性质"}, {"id": "mg:math-g8b:u4:g4", "type": "skill", "text": "会从分段图象（路程—时间、水位—时间）中读出实际信息并作判断。", "from": "例2（p103）李明家与食堂、例3（p106）水库水位表"}, {"id": "mg:math-g8b:u4:g5", "type": "concept", "text": "能说出函数的三种表示方法（解析式、表格、图象）各自的优点。", "from": "22.2 正文（p100–p109）"}], "stats": {"example": 5, "section": 2, "topic": 1}, "points": [{"id": "km:math-g8b-u4:topic", "type": "topic", "label": "函数", "page": 89, "evidence": "toc", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:sec:22.1", "type": "section", "label": "22.1. 函数的概念", "title": "函数的概念", "page": 90, "evidence": "section", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:sec:22.2", "type": "section", "label": "22.2. 函数的表示", "title": "函数的表示", "page": 100, "evidence": "section", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 指出下列问题中的常量和变量：", "page": 91, "evidence": "example", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 汽车油箱中有汽油５０Ｌ．如果不再加油，那么油箱中剩余的油量狔", "page": 94, "evidence": "example", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 在下列式子中，狔是狓的函数．画出这些函数的图象，通过图象观", "page": 101, "evidence": "example", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２２．２５，李明家、食", "page": 103, "evidence": "example", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:ex:3", "type": "example", "label": "例3", "text": "例３ 一个水库的水位在最近５ｈ内持续上涨．表２２．２４记录了这５ｈ内６", "page": 106, "evidence": "example", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}]}, {"unit_id": "math-g8b-u5", "index": 5, "no_cn": null, "kind": "chapter", "name": "一次函数", "pages": {"printed_start": 113, "printed_end": 148}, "goals": [{"id": "mg:math-g8b:u5:g1", "type": "concept", "text": "能说出一次函数 y=kx+b（k≠0）与正比例函数 y=kx 的意义，会由实际情境写出解析式。", "from": "例（p115）弹簧长度与所挂物体质量"}, {"id": "mg:math-g8b:u5:g2", "type": "skill", "text": "会画正比例函数与一次函数的图象，能说出 k 的正负、b 的取值对图象位置与增减性的影响。", "from": "例1（p117）正比例函数图象、例2（p119）y=−3x 与 y=−3x+1、例3（p120）y=2x−1 与 y=−0.5x+1"}, {"id": "mg:math-g8b:u5:g3", "type": "skill", "text": "会用待定系数法由两点求一次函数的解析式。", "from": "例4（p121）图象过 (2, −4) 与另一点"}, {"id": "mg:math-g8b:u5:g4", "type": "skill", "text": "会用一次函数图象解决实际问题（分段计价、行程分段）。", "from": "例5（p122）记者赴 360 km 外采访、例（p131）玉米种子分段计价"}, {"id": "mg:math-g8b:u5:g5", "type": "concept", "text": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）。", "from": "例（p129）两个探测气球上升高度"}, {"id": "mg:math-g8b:u5:g6", "type": "skill", "text": "会用一次函数模型比较方案、作决策。", "from": "23.4 正文与例（p131）"}], "stats": {"example": 9, "practice": 3, "section": 4, "topic": 1}, "points": [{"id": "km:math-g8b-u5:topic", "type": "topic", "label": "一次函数", "page": 113, "evidence": "toc", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:sec:23.1", "type": "section", "label": "23.1. 一次函数的概念", "title": "一次函数的概念", "page": 114, "evidence": "section", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:sec:23.2", "type": "section", "label": "23.2. 一次函数的图象和性质", "title": "一次函数的图象和性质", "page": 117, "evidence": "section", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:sec:23.3", "type": "section", "label": "23.3. 一次函数与方程（组）、不等式", "title": "一次函数与方程（组）、不等式", "page": 127, "evidence": "section", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:sec:23.4", "type": "section", "label": "23.4. 实际问题与一次函数", "title": "实际问题与一次函数", "page": 131, "evidence": "section", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:", "type": "example", "label": "例", "text": "例 一个弹簧不挂物体时长１２ｃｍ，在弹簧的弹性限度内，每挂１ｋｇ的物", "page": 115, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 分别画出下列正比例函数的图象：", "page": 117, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:2", "type": "example", "label": "例2", "text": "例２ 画出函数狔＝－３狓与狔＝－３狓＋１的图象．", "page": 119, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:3", "type": "example", "label": "例3", "text": "例３ 画出函数狔＝２狓－１与狔＝－０．５狓＋１的图象．", "page": 120, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:4", "type": "example", "label": "例4", "text": "例４ 已知一次函数的图象过点 （２，－４）与", "page": 121, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:3", "type": "example", "label": "例3", "text": "例３与例４从两方面说明：", "page": 122, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:5", "type": "example", "label": "例5", "text": "例５ 一位记者乘坐汽车赴３６０ｋｍ外的乡村采访，全程的前一部分为高", "page": 122, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:", "type": "example", "label": "例", "text": "例 同时释放两个探测气球，１号气球从距离地面５ｍ高处出发，以１ｍ／ｓ", "page": 129, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:", "type": "example", "label": "例", "text": "例 某玉米种子的价格为４０元／ｋｇ．若一次购买不超过２ｋｇ的种子，其价", "page": 131, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:pr:1", "type": "practice", "label": "探究", "block": "practice", "page": 125, "evidence": "practice", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:pr:2", "type": "practice", "label": "探究", "block": "practice", "page": 138, "evidence": "practice", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:pr:3", "type": "practice", "label": "探究", "block": "practice", "page": 140, "evidence": "practice", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}]}, {"unit_id": "math-g8b-u6", "index": 6, "no_cn": null, "kind": "chapter", "name": "数据的分析", "pages": {"printed_start": 148, "printed_end": 198}, "goals": [{"id": "mg:math-g8b:u6:g1", "type": "skill", "text": "会求平均数与加权平均数，能说出「权」的意义及其对结果的影响。", "from": "例1（p151）演讲比赛三项权重、例2（p152）两个网站用户数"}, {"id": "mg:math-g8b:u6:g2", "type": "skill", "text": "会用样本平均数估计总体平均数。", "from": "例3（p155）20 名学生身高、例4（p155）50 盏节能灯寿命"}, {"id": "mg:math-g8b:u6:g3", "type": "skill", "text": "会求一组数据的中位数与众数，并能按数据特点选择合适的量描述集中趋势。", "from": "例5（p158）12 名马拉松选手用时、例6（p159）女鞋尺码销售、例7（p160）员工月收入、例8（p161）营业员目标管理"}, {"id": "mg:math-g8b:u6:g4", "type": "skill", "text": "会求方差，能用方差比较两组数据的稳定性。", "from": "例1（p170）两名气手枪运动员 10 次射击、例2（p172）灌装线每瓶容量"}, {"id": "mg:math-g8b:u6:g5", "type": "concept", "text": "能说出极差、方差、标准差的意义，会用它们描述数据的离散程度。", "from": "例3（p173）甲、乙两地气温记录"}, {"id": "mg:math-g8b:u6:g6", "type": "skill", "text": "会求一组数据的四分位数与四分位距，会画箱线图并由图比较两组数据。", "from": "例（p179）按表 24.2-5 计算甲、乙两地气温的四分位数"}, {"id": "mg:math-g8b:u6:g7", "type": "skill", "text": "会按「组内离差平方和最小」的原则把排序后的数据分成两组，并说明分组依据。", "from": "例（p184）10 个城市平均高温、24.4 正文（p182–p185）"}], "stats": {"example": 13, "section": 4, "topic": 1}, "points": [{"id": "km:math-g8b-u6:topic", "type": "topic", "label": "数据的分析", "page": 148, "evidence": "toc", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:sec:24.1", "type": "section", "label": "24.1. 数据的集中趋势", "title": "数据的集中趋势", "page": 149, "evidence": "section", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:sec:24.2", "type": "section", "label": "24.2. 数据的离散程度", "title": "数据的离散程度", "page": 168, "evidence": "section", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:sec:24.3", "type": "section", "label": "24.3. 数据的四分位数", "title": "数据的四分位数", "page": 176, "evidence": "section", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:sec:24.4", "type": "section", "label": "24.4. 数据的分组", "title": "数据的分组", "page": 182, "evidence": "section", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:1", "type": "example", "label": "例1", "text": "例１ 一次演讲比赛中，评委将从演讲内容、语言表达、形象风度三个方", "page": 151, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:2", "type": "example", "label": "例2", "text": "例２ 某天访问Ａ，Ｂ两个新闻类网站的用户数分别为３×１０７和１×１０７，", "page": 152, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:3", "type": "example", "label": "例3", "text": "例３ 从校医务室的体检数据中，随机抽查了２０名八年级学生，他们的身", "page": 155, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:4", "type": "example", "label": "例4", "text": "例４ 为测量一批节能灯的使用寿命，从中随机抽查了５０盏节能灯，它们", "page": 155, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:5", "type": "example", "label": "例5", "text": "例５ 在一次男子马拉松长跑比赛中，随机抽取１２名选手所用的时间（单", "page": 158, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:6", "type": "example", "label": "例6", "text": "例６ 一家鞋店在一段时间内销售某种女鞋３０双，各种尺码鞋的销售量如", "page": 159, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:7", "type": "example", "label": "例7", "text": "例７ 表２４．１８是某公司员工月收入的资料．", "page": 160, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:8", "type": "example", "label": "例8", "text": "例８ 某商场服装部为了调动营业员的积极性，决定实行目标管理，根据", "page": 161, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:1", "type": "example", "label": "例1", "text": "例１ 甲、乙两名气手枪运动员进行射击训练 ，１０次射击成绩 （单位：", "page": 170, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:2", "type": "example", "label": "例2", "text": "例２ 自动灌装线灌装饮料时，由于各种不可控的因素，每瓶饮料的实际", "page": 172, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:3", "type": "example", "label": "例3", "text": "例３ 甲、乙两地同一天的气温记录如表２４．２５所示．", "page": 173, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:", "type": "example", "label": "例", "text": "例 根据第１７３页表２４．２５中的数据，分别计算甲、乙两地气温的四分位", "page": 179, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:10", "type": "example", "label": "例10", "text": "例 １０个城市某月的每日最高温度的平均数（简称平均高温）如表２４．４２", "page": 184, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}]}], "stats": {"units": 6, "numbered_units": 0, "examples": 64, "sections": 18, "practices": 3, "goals": 35, "drills": 0}, "units_detail": [{"unit_id": "math-g8b-u1", "book_id": "math-g8b", "index": 1, "no_cn": null, "kind": "chapter", "name": "二次根式", "pages": {"printed_start": 1, "printed_end": 22}, "goals": [{"id": "mg:math-g8b:u1:g1", "type": "concept", "text": "能说出二次根式的意义，会求被开方数中字母满足的条件（分母不为零、被开方数非负）。", "from": "例1（p2）√(x−2) 在实数范围内有意义"}, {"id": "mg:math-g8b:u1:g2", "type": "skill", "text": "会用 (√a)²=a（a≥0）与 √(a²)=|a| 进行化简。", "from": "例2（p4）计算、例3（p4）化简"}, {"id": "mg:math-g8b:u1:g3", "type": "skill", "text": "会进行二次根式的乘法、除法与化简（把根号内的平方因数移到根号外）。", "from": "例1（p6）、例2（p7）、例5（p8）、例6（p9）长方形面积、例7（p9）"}, {"id": "mg:math-g8b:u1:g4", "type": "skill", "text": "会先把二次根式化成最简形式，再合并同类二次根式做加减。", "from": "例1（p13）、例2（p13）、例4（p15）、例5（p15）"}, {"id": "mg:math-g8b:u1:g5", "type": "skill", "text": "会用二次根式表示实际量并估算比较（木板能否放进矩形框）。", "from": "例3（p14）7.5 dm × 5 dm 木板"}], "points": [{"id": "km:math-g8b-u1:topic", "type": "topic", "label": "二次根式", "page": 1, "evidence": "toc", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:sec:19.1", "type": "section", "label": "19.1. 二次根式及其性质", "title": "二次根式及其性质", "page": 2, "evidence": "section", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:sec:19.2", "type": "section", "label": "19.2. 二次根式的乘法与除法", "title": "二次根式的乘法与除法", "page": 6, "evidence": "section", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:sec:19.3", "type": "section", "label": "19.3. 二次根式的加法与减法", "title": "二次根式的加法与减法", "page": 13, "evidence": "section", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 当狓满足什么条件时，槡狓－２在实数范围内有意义？", "page": 2, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 计算：", "page": 4, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 化简：", "page": 4, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 计算：", "page": 6, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 化简：", "page": 7, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 计算：", "page": 7, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:4", "type": "example", "label": "例4", "text": "例４ 计算：", "page": 8, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:5", "type": "example", "label": "例5", "text": "例５ 化简：", "page": 8, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:6", "type": "example", "label": "例6", "text": "例６ 设长方形的面积为犛，相邻两边长分别", "page": 9, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:4", "type": "example", "label": "例4", "text": "例４、例５、例６中各小题的最后结果是２槡２，３槡３，１０槡３，狔狓槡狔，槡３３０，观", "page": 9, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:7", "type": "example", "label": "例7", "text": "例７ 计算：", "page": 9, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:1", "type": "example", "label": "例1", "text": "例１ 计算：", "page": 13, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:2", "type": "example", "label": "例2", "text": "例２ 计算：", "page": 13, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:3", "type": "example", "label": "例3", "text": "例３ 有一块长为７．５ｄｍ、宽为５ｄｍ的木板，能 7.5 dm", "page": 14, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:4", "type": "example", "label": "例4", "text": "例４ 计算：", "page": 15, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:4", "type": "example", "label": "例4", "text": "例４运用了分", "page": 15, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}, {"id": "km:math-g8b-u1:ex:5", "type": "example", "label": "例5", "text": "例５ 计算：", "page": 15, "evidence": "example", "goals": ["mg:math-g8b:u1:g1", "mg:math-g8b:u1:g2", "mg:math-g8b:u1:g3", "mg:math-g8b:u1:g4", "mg:math-g8b:u1:g5"]}], "stats": {"example": 17, "section": 3, "topic": 1}}, {"unit_id": "math-g8b-u2", "book_id": "math-g8b", "index": 2, "no_cn": null, "kind": "chapter", "name": "勾股定理", "pages": {"printed_start": 22, "printed_end": 45}, "goals": [{"id": "mg:math-g8b:u2:g1", "type": "concept", "text": "能说出勾股定理（直角三角形两直角边的平方和等于斜边的平方），并会用面积法说明其成立。", "from": "20.1 正文（p23–p25）"}, {"id": "mg:math-g8b:u2:g2", "type": "skill", "text": "会用勾股定理求直角三角形中的未知边长。", "from": "例1（p25）两个直角三角形求未知边"}, {"id": "mg:math-g8b:u2:g3", "type": "skill", "text": "会用勾股定理解决实际情境中的长度与距离问题。", "from": "例2（p26）门框尺寸与 3 m 木板、例3（p26）2.5 m 梯子斜靠墙"}, {"id": "mg:math-g8b:u2:g4", "type": "skill", "text": "会用勾股定理的逆定理判断由三条线段组成的三角形是不是直角三角形。", "from": "例1（p35）判断 a、b、c 组成的三角形"}, {"id": "mg:math-g8b:u2:g5", "type": "skill", "text": "会综合运用勾股定理及其逆定理解决方位、四边形等综合问题。", "from": "例2（p36）港口 P 与东西方向航线、例3（p37）四边形 ABCD"}], "points": [{"id": "km:math-g8b-u2:topic", "type": "topic", "label": "勾股定理", "page": 22, "evidence": "toc", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:sec:20.1", "type": "section", "label": "20.1. 勾股定理及其应用", "title": "勾股定理及其应用", "page": 23, "evidence": "section", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:sec:20.2", "type": "section", "label": "20.2. 勾股定理的逆定理及其应用", "title": "勾股定理的逆定理及其应用", "page": 34, "evidence": "section", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２０．１７，根据所给条件分别求两个直角三角形中未知边的长．", "page": 25, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 一个门框的尺寸如图２０．１８所示，一块长３ｍ， D C", "page": 26, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２０．１９，一架长为２．５ｍ的梯子斜靠在竖", "page": 26, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:1", "type": "example", "label": "例1", "text": "例１ 判断由线段犪，犫，犮组成的三角形是不", "page": 35, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２０．２３，港口犘位于东西方向的 N", "page": 36, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}, {"id": "km:math-g8b-u2:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２０．２４，在四边形 犃犅犆犇中， C", "page": 37, "evidence": "example", "goals": ["mg:math-g8b:u2:g1", "mg:math-g8b:u2:g2", "mg:math-g8b:u2:g3", "mg:math-g8b:u2:g4", "mg:math-g8b:u2:g5"]}], "stats": {"example": 6, "section": 2, "topic": 1}}, {"unit_id": "math-g8b-u3", "book_id": "math-g8b", "index": 3, "no_cn": null, "kind": "chapter", "name": "四边形", "pages": {"printed_start": 45, "printed_end": 89}, "goals": [{"id": "mg:math-g8b:u3:g1", "type": "concept", "text": "能说出多边形的内角和公式 (n−2)·180° 与外角和恒为 360°。", "from": "例1（p47）四边形顶点处取角、例2（p52）内角和是外角和的 2 倍"}, {"id": "mg:math-g8b:u3:g2", "type": "concept", "text": "能说出平行四边形的性质：对边平行且相等、对角相等、对角线互相平分。", "from": "例1（p57）AB=10、例2（p58）EF 过对角线交点 O"}, {"id": "mg:math-g8b:u3:g3", "type": "skill", "text": "会用平行四边形的判定（两组对边分别平行/相等、一组对边平行且相等、对角线互相平分）证明四边形是平行四边形。", "from": "例4（p60）、例5（p62）E、F 分别在两边上"}, {"id": "mg:math-g8b:u3:g4", "type": "concept", "text": "能说出并证明三角形中位线定理（中位线平行于第三边且等于它的一半）。", "from": "例6（p64）顺次连接四边形各边中点所得四边形是平行四边形"}, {"id": "mg:math-g8b:u3:g5", "type": "skill", "text": "会用等腰梯形的性质（同一底上两角相等、对角线相等）进行证明与计算。", "from": "例3（p58）梯形 ABCD 中 AD∥BC、AB=DC，求证 ∠B=∠C"}, {"id": "mg:math-g8b:u3:g6", "type": "concept", "text": "能说出矩形、菱形、正方形的性质与判定，并说清三者之间的关系。", "from": "例5（p76）正方形对角线分成四个全等三角形、例6（p77）E、F、G、H 在正方形各边上"}, {"id": "mg:math-g8b:u3:g7", "type": "skill", "text": "会用矩形、菱形、正方形的性质求线段长与角（含 60° 菱形的面积）。", "from": "例1（p69）矩形对角线交于 O、∠AOB、例2（p71）四个内角平分线交点、例3（p73）菱形花坛边长 20 m"}], "points": [{"id": "km:math-g8b-u3:topic", "type": "topic", "label": "四边形", "page": 45, "evidence": "toc", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:sec:21.1", "type": "section", "label": "21.1. 四边形及多边形", "title": "四边形及多边形", "page": 46, "evidence": "section", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:sec:21.2", "type": "section", "label": "21.2. 平行四边形", "title": "平行四边形", "page": 55, "evidence": "section", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:sec:21.3", "type": "section", "label": "21.3. 特殊的平行四边形", "title": "特殊的平行四边形", "page": 68, "evidence": "section", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２１．１５，在四边形的每个顶点处各取一 1 A", "page": 47, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 一个多边形的内角和等于外角和的２倍，这个多边形是几边形？", "page": 52, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２１．２７，犃犅犆犇的对角线犃犆，犅犇相交于点犗，犃犅＝１０，", "page": 57, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２１．２８，犃犅犆犇的对角线犃犆，犅犇相交于点犗，犈犉过点犗", "page": 58, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２１．２１１，在梯形犃犅犆犇中，犃犇∥犅犆，犃犅＝犇犆．求证∠犅＝", "page": 58, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:4", "type": "example", "label": "例4", "text": "例４ 如图２１．２１３，犃犅犆犇的对角线犃犆， A D", "page": 60, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:5", "type": "example", "label": "例5", "text": "例５ 如图２１．２１５，在犃犅犆犇中，犈，犉分别是 D F C", "page": 62, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:6", "type": "example", "label": "例6", "text": "例６ 求证：顺次连接四边形各边的中点，所得的四边形是平行四边形．", "page": 64, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:1", "type": "example", "label": "例1", "text": "例１ 如图２１．３３，矩形犃犅犆犇的对角线犃犆，犅犇相交于点犗，∠犃犗犅＝", "page": 69, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２１．３７，犃犅犆犇的四个内角的平分线分别相交于点犈，犉，", "page": 71, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:3", "type": "example", "label": "例3", "text": "例３ 如图２１．３１１，菱形花坛犃犅犆犇的边长为２０ｍ，∠犃犅犆＝６０°，沿", "page": 73, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:4", "type": "example", "label": "例4", "text": "例４ 如图２１．３１２，在犃犅犆犇中，对角线犃犆 A 1 E D", "page": 74, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:5", "type": "example", "label": "例5", "text": "例５ 求证：正方形的两条对角线把这个正方形分成四 A D", "page": 76, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}, {"id": "km:math-g8b-u3:ex:6", "type": "example", "label": "例6", "text": "例６ 如图２１．３１５，犈，犉，犌，犎分别是正方形犃犅犆犇四条边上的点，", "page": 77, "evidence": "example", "goals": ["mg:math-g8b:u3:g1", "mg:math-g8b:u3:g2", "mg:math-g8b:u3:g3", "mg:math-g8b:u3:g4", "mg:math-g8b:u3:g5", "mg:math-g8b:u3:g6", "mg:math-g8b:u3:g7"]}], "stats": {"example": 14, "section": 3, "topic": 1}}, {"unit_id": "math-g8b-u4", "book_id": "math-g8b", "index": 4, "no_cn": null, "kind": "chapter", "name": "函数", "pages": {"printed_start": 89, "printed_end": 113}, "goals": [{"id": "mg:math-g8b:u4:g1", "type": "concept", "text": "能区分常量与变量，能说出函数的概念（对自变量的每一个确定的值，因变量都有唯一确定的值）。", "from": "例1（p91）指出常量和变量"}, {"id": "mg:math-g8b:u4:g2", "type": "skill", "text": "会由实际情境写出函数解析式，并确定自变量的取值范围。", "from": "例2（p94）油箱剩余油量 y 与行驶里程"}, {"id": "mg:math-g8b:u4:g3", "type": "skill", "text": "会用描点法画函数图象，会由图象读出变量的变化情况。", "from": "例1（p101）画函数图象并观察性质"}, {"id": "mg:math-g8b:u4:g4", "type": "skill", "text": "会从分段图象（路程—时间、水位—时间）中读出实际信息并作判断。", "from": "例2（p103）李明家与食堂、例3（p106）水库水位表"}, {"id": "mg:math-g8b:u4:g5", "type": "concept", "text": "能说出函数的三种表示方法（解析式、表格、图象）各自的优点。", "from": "22.2 正文（p100–p109）"}], "points": [{"id": "km:math-g8b-u4:topic", "type": "topic", "label": "函数", "page": 89, "evidence": "toc", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:sec:22.1", "type": "section", "label": "22.1. 函数的概念", "title": "函数的概念", "page": 90, "evidence": "section", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:sec:22.2", "type": "section", "label": "22.2. 函数的表示", "title": "函数的表示", "page": 100, "evidence": "section", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 指出下列问题中的常量和变量：", "page": 91, "evidence": "example", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 汽车油箱中有汽油５０Ｌ．如果不再加油，那么油箱中剩余的油量狔", "page": 94, "evidence": "example", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:ex:1", "type": "example", "label": "例1", "text": "例１ 在下列式子中，狔是狓的函数．画出这些函数的图象，通过图象观", "page": 101, "evidence": "example", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:ex:2", "type": "example", "label": "例2", "text": "例２ 如图２２．２５，李明家、食", "page": 103, "evidence": "example", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}, {"id": "km:math-g8b-u4:ex:3", "type": "example", "label": "例3", "text": "例３ 一个水库的水位在最近５ｈ内持续上涨．表２２．２４记录了这５ｈ内６", "page": 106, "evidence": "example", "goals": ["mg:math-g8b:u4:g1", "mg:math-g8b:u4:g2", "mg:math-g8b:u4:g3", "mg:math-g8b:u4:g4", "mg:math-g8b:u4:g5"]}], "stats": {"example": 5, "section": 2, "topic": 1}}, {"unit_id": "math-g8b-u5", "book_id": "math-g8b", "index": 5, "no_cn": null, "kind": "chapter", "name": "一次函数", "pages": {"printed_start": 113, "printed_end": 148}, "goals": [{"id": "mg:math-g8b:u5:g1", "type": "concept", "text": "能说出一次函数 y=kx+b（k≠0）与正比例函数 y=kx 的意义，会由实际情境写出解析式。", "from": "例（p115）弹簧长度与所挂物体质量"}, {"id": "mg:math-g8b:u5:g2", "type": "skill", "text": "会画正比例函数与一次函数的图象，能说出 k 的正负、b 的取值对图象位置与增减性的影响。", "from": "例1（p117）正比例函数图象、例2（p119）y=−3x 与 y=−3x+1、例3（p120）y=2x−1 与 y=−0.5x+1"}, {"id": "mg:math-g8b:u5:g3", "type": "skill", "text": "会用待定系数法由两点求一次函数的解析式。", "from": "例4（p121）图象过 (2, −4) 与另一点"}, {"id": "mg:math-g8b:u5:g4", "type": "skill", "text": "会用一次函数图象解决实际问题（分段计价、行程分段）。", "from": "例5（p122）记者赴 360 km 外采访、例（p131）玉米种子分段计价"}, {"id": "mg:math-g8b:u5:g5", "type": "concept", "text": "能说出一次函数与一元一次方程、一元一次不等式、二元一次方程组的对应关系（图象交点的意义）。", "from": "例（p129）两个探测气球上升高度"}, {"id": "mg:math-g8b:u5:g6", "type": "skill", "text": "会用一次函数模型比较方案、作决策。", "from": "23.4 正文与例（p131）"}], "points": [{"id": "km:math-g8b-u5:topic", "type": "topic", "label": "一次函数", "page": 113, "evidence": "toc", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:sec:23.1", "type": "section", "label": "23.1. 一次函数的概念", "title": "一次函数的概念", "page": 114, "evidence": "section", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:sec:23.2", "type": "section", "label": "23.2. 一次函数的图象和性质", "title": "一次函数的图象和性质", "page": 117, "evidence": "section", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:sec:23.3", "type": "section", "label": "23.3. 一次函数与方程（组）、不等式", "title": "一次函数与方程（组）、不等式", "page": 127, "evidence": "section", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:sec:23.4", "type": "section", "label": "23.4. 实际问题与一次函数", "title": "实际问题与一次函数", "page": 131, "evidence": "section", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:", "type": "example", "label": "例", "text": "例 一个弹簧不挂物体时长１２ｃｍ，在弹簧的弹性限度内，每挂１ｋｇ的物", "page": 115, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:1", "type": "example", "label": "例1", "text": "例１ 分别画出下列正比例函数的图象：", "page": 117, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:2", "type": "example", "label": "例2", "text": "例２ 画出函数狔＝－３狓与狔＝－３狓＋１的图象．", "page": 119, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:3", "type": "example", "label": "例3", "text": "例３ 画出函数狔＝２狓－１与狔＝－０．５狓＋１的图象．", "page": 120, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:4", "type": "example", "label": "例4", "text": "例４ 已知一次函数的图象过点 （２，－４）与", "page": 121, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:3", "type": "example", "label": "例3", "text": "例３与例４从两方面说明：", "page": 122, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:5", "type": "example", "label": "例5", "text": "例５ 一位记者乘坐汽车赴３６０ｋｍ外的乡村采访，全程的前一部分为高", "page": 122, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:", "type": "example", "label": "例", "text": "例 同时释放两个探测气球，１号气球从距离地面５ｍ高处出发，以１ｍ／ｓ", "page": 129, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:ex:", "type": "example", "label": "例", "text": "例 某玉米种子的价格为４０元／ｋｇ．若一次购买不超过２ｋｇ的种子，其价", "page": 131, "evidence": "example", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:pr:1", "type": "practice", "label": "探究", "block": "practice", "page": 125, "evidence": "practice", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:pr:2", "type": "practice", "label": "探究", "block": "practice", "page": 138, "evidence": "practice", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}, {"id": "km:math-g8b-u5:pr:3", "type": "practice", "label": "探究", "block": "practice", "page": 140, "evidence": "practice", "goals": ["mg:math-g8b:u5:g1", "mg:math-g8b:u5:g2", "mg:math-g8b:u5:g3", "mg:math-g8b:u5:g4", "mg:math-g8b:u5:g5", "mg:math-g8b:u5:g6"]}], "stats": {"example": 9, "practice": 3, "section": 4, "topic": 1}}, {"unit_id": "math-g8b-u6", "book_id": "math-g8b", "index": 6, "no_cn": null, "kind": "chapter", "name": "数据的分析", "pages": {"printed_start": 148, "printed_end": 198}, "goals": [{"id": "mg:math-g8b:u6:g1", "type": "skill", "text": "会求平均数与加权平均数，能说出「权」的意义及其对结果的影响。", "from": "例1（p151）演讲比赛三项权重、例2（p152）两个网站用户数"}, {"id": "mg:math-g8b:u6:g2", "type": "skill", "text": "会用样本平均数估计总体平均数。", "from": "例3（p155）20 名学生身高、例4（p155）50 盏节能灯寿命"}, {"id": "mg:math-g8b:u6:g3", "type": "skill", "text": "会求一组数据的中位数与众数，并能按数据特点选择合适的量描述集中趋势。", "from": "例5（p158）12 名马拉松选手用时、例6（p159）女鞋尺码销售、例7（p160）员工月收入、例8（p161）营业员目标管理"}, {"id": "mg:math-g8b:u6:g4", "type": "skill", "text": "会求方差，能用方差比较两组数据的稳定性。", "from": "例1（p170）两名气手枪运动员 10 次射击、例2（p172）灌装线每瓶容量"}, {"id": "mg:math-g8b:u6:g5", "type": "concept", "text": "能说出极差、方差、标准差的意义，会用它们描述数据的离散程度。", "from": "例3（p173）甲、乙两地气温记录"}, {"id": "mg:math-g8b:u6:g6", "type": "skill", "text": "会求一组数据的四分位数与四分位距，会画箱线图并由图比较两组数据。", "from": "例（p179）按表 24.2-5 计算甲、乙两地气温的四分位数"}, {"id": "mg:math-g8b:u6:g7", "type": "skill", "text": "会按「组内离差平方和最小」的原则把排序后的数据分成两组，并说明分组依据。", "from": "例（p184）10 个城市平均高温、24.4 正文（p182–p185）"}], "points": [{"id": "km:math-g8b-u6:topic", "type": "topic", "label": "数据的分析", "page": 148, "evidence": "toc", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:sec:24.1", "type": "section", "label": "24.1. 数据的集中趋势", "title": "数据的集中趋势", "page": 149, "evidence": "section", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:sec:24.2", "type": "section", "label": "24.2. 数据的离散程度", "title": "数据的离散程度", "page": 168, "evidence": "section", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:sec:24.3", "type": "section", "label": "24.3. 数据的四分位数", "title": "数据的四分位数", "page": 176, "evidence": "section", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:sec:24.4", "type": "section", "label": "24.4. 数据的分组", "title": "数据的分组", "page": 182, "evidence": "section", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:1", "type": "example", "label": "例1", "text": "例１ 一次演讲比赛中，评委将从演讲内容、语言表达、形象风度三个方", "page": 151, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:2", "type": "example", "label": "例2", "text": "例２ 某天访问Ａ，Ｂ两个新闻类网站的用户数分别为３×１０７和１×１０７，", "page": 152, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:3", "type": "example", "label": "例3", "text": "例３ 从校医务室的体检数据中，随机抽查了２０名八年级学生，他们的身", "page": 155, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:4", "type": "example", "label": "例4", "text": "例４ 为测量一批节能灯的使用寿命，从中随机抽查了５０盏节能灯，它们", "page": 155, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:5", "type": "example", "label": "例5", "text": "例５ 在一次男子马拉松长跑比赛中，随机抽取１２名选手所用的时间（单", "page": 158, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:6", "type": "example", "label": "例6", "text": "例６ 一家鞋店在一段时间内销售某种女鞋３０双，各种尺码鞋的销售量如", "page": 159, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:7", "type": "example", "label": "例7", "text": "例７ 表２４．１８是某公司员工月收入的资料．", "page": 160, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:8", "type": "example", "label": "例8", "text": "例８ 某商场服装部为了调动营业员的积极性，决定实行目标管理，根据", "page": 161, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:1", "type": "example", "label": "例1", "text": "例１ 甲、乙两名气手枪运动员进行射击训练 ，１０次射击成绩 （单位：", "page": 170, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:2", "type": "example", "label": "例2", "text": "例２ 自动灌装线灌装饮料时，由于各种不可控的因素，每瓶饮料的实际", "page": 172, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:3", "type": "example", "label": "例3", "text": "例３ 甲、乙两地同一天的气温记录如表２４．２５所示．", "page": 173, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:", "type": "example", "label": "例", "text": "例 根据第１７３页表２４．２５中的数据，分别计算甲、乙两地气温的四分位", "page": 179, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}, {"id": "km:math-g8b-u6:ex:10", "type": "example", "label": "例10", "text": "例 １０个城市某月的每日最高温度的平均数（简称平均高温）如表２４．４２", "page": 184, "evidence": "example", "goals": ["mg:math-g8b:u6:g1", "mg:math-g8b:u6:g2", "mg:math-g8b:u6:g3", "mg:math-g8b:u6:g4", "mg:math-g8b:u6:g5", "mg:math-g8b:u6:g6", "mg:math-g8b:u6:g7"]}], "stats": {"example": 13, "section": 4, "topic": 1}}], "drills": {}}</script>
 <script id="chains" type="application/json">{"math-g8b-u2": {"theme": "平面图形", "pos": 6, "total": 9, "page": 23, "prev": [{"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u1", "p": 3, "n": "三角形"}, {"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u2", "p": 30, "n": "全等三角形"}, {"b": "四年级下", "bid": "math-g4b", "u": "math-g4b-u5", "p": 58, "n": "三角形"}, {"b": "四年级上", "bid": "math-g4a", "u": "math-g4a-u6", "p": 70, "n": "平行四边形和梯形"}], "next": [{"b": "九年级下", "bid": "math-g9b", "u": "math-g9b-u2", "p": 28, "n": "相似"}, {"b": "九年级下", "bid": "math-g9b", "u": "math-g9b-u3", "p": 65, "n": "锐角三角函数"}], "sib": [{"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u3", "p": 47, "n": "四边形"}]}, "math-g8b-u3": {"theme": "平面图形", "pos": 7, "total": 9, "page": 47, "prev": [{"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u1", "p": 3, "n": "三角形"}, {"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u2", "p": 30, "n": "全等三角形"}, {"b": "四年级下", "bid": "math-g4b", "u": "math-g4b-u5", "p": 58, "n": "三角形"}, {"b": "四年级上", "bid": "math-g4a", "u": "math-g4a-u6", "p": 70, "n": "平行四边形和梯形"}], "next": [{"b": "九年级下", "bid": "math-g9b", "u": "math-g9b-u2", "p": 28, "n": "相似"}, {"b": "九年级下", "bid": "math-g9b", "u": "math-g9b-u3", "p": 65, "n": "锐角三角函数"}], "sib": [{"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u2", "p": 23, "n": "勾股定理"}]}, "math-g8b-u6": {"theme": "统计", "pos": 8, "total": 8, "page": 151, "prev": [{"b": "七年级下", "bid": "math-g7b", "u": "math-g7b-u6", "p": 151, "n": "数据的收集、整理与描述"}, {"b": "五年级下", "bid": "math-g5b", "u": "math-g5b-u9", "p": 104, "n": "折线统计图"}, {"b": "四年级下", "bid": "math-g4b", "u": "math-g4b-u8", "p": 87, "n": "平均数与条形统计图"}, {"b": "四年级上", "bid": "math-g4a", "u": "math-g4a-u7", "p": 88, "n": "条形统计图"}], "next": [], "sib": []}, "math-g8b-u1": {"theme": "式与方程", "pos": 11, "total": 16, "page": 2, "prev": [{"b": "八年级上", "bid": "math-g8a-hn", "u": "math-g8a-hn-u1", "p": 14, "n": "因式分解"}, {"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u4", "p": 99, "n": "整式的乘法"}, {"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u5", "p": 124, "n": "因式分解"}, {"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u6", "p": 139, "n": "分式"}], "next": [{"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u1", "p": 3, "n": "一元二次方程"}, {"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u2", "p": 31, "n": "二次函数"}, {"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u3", "p": 65, "n": "反比例函数"}], "sib": [{"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u4", "p": 91, "n": "函数"}, {"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u5", "p": 115, "n": "一次函数"}]}, "math-g8b-u4": {"theme": "式与方程", "pos": 12, "total": 16, "page": 91, "prev": [{"b": "八年级上", "bid": "math-g8a-hn", "u": "math-g8a-hn-u1", "p": 14, "n": "因式分解"}, {"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u4", "p": 99, "n": "整式的乘法"}, {"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u5", "p": 124, "n": "因式分解"}, {"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u6", "p": 139, "n": "分式"}], "next": [{"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u2", "p": 31, "n": "二次函数"}, {"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u3", "p": 65, "n": "反比例函数"}, {"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u1", "p": 3, "n": "一元二次方程"}], "sib": [{"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u1", "p": 2, "n": "二次根式"}, {"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u5", "p": 115, "n": "一次函数"}]}, "math-g8b-u5": {"theme": "式与方程", "pos": 13, "total": 16, "page": 115, "prev": [{"b": "八年级上", "bid": "math-g8a-hn", "u": "math-g8a-hn-u1", "p": 14, "n": "因式分解"}, {"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u4", "p": 99, "n": "整式的乘法"}, {"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u5", "p": 124, "n": "因式分解"}, {"b": "八年级上", "bid": "math-g8a", "u": "math-g8a-u6", "p": 139, "n": "分式"}], "next": [{"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u2", "p": 31, "n": "二次函数"}, {"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u3", "p": 65, "n": "反比例函数"}, {"b": "九年级上", "bid": "math-g9a", "u": "math-g9a-u1", "p": 3, "n": "一元二次方程"}], "sib": [{"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u1", "p": 2, "n": "二次根式"}, {"b": "八年级下", "bid": "math-g8b", "u": "math-g8b-u4", "p": 91, "n": "函数"}]}}</script>
+<script>/* ==========================================================================
+   左栏公共导航 sideNav（D-258）
+   --------------------------------------------------------------------------
+   所有科目册页共用一套左栏：单元/章分组成「一行一个组头 + 组内若干条」，
+   默认收拢，当前这一条所在的组自动展开，点组头开合，换条目时其余组自动收回。
+
+   两种用法都走这里，只是 onPick 不同：
+     · 切内容（语文 / 数学 / 英语）：onPick 换右栏
+     · 滚锚点（物理 / 化学 / 历史）：条目给 href="#u3"，浏览器自己滚
+
+   渲染规格：
+     SideNav.render(nav, {
+       mode: 'switch' | 'anchor',
+       current: '当前条目的 id',
+       items: [
+         {t:'head', label:'第一单元·识字', count:'6 课'},        // 组头，开一组
+         {t:'item', id:'chn-g1a-u2-l1', no:'1', label:'天地人', meta:'识字 · 知识点 12', href:'#u1'},
+         {t:'note', text:'绿色「讲N」是课外专项……'}               // 组尾小字
+       ],
+       onPick: function(id){ ... }
+     })
+     · 第一条出现在任何 head 之前的条目会进一个「无组头」的组：一直展开、不画三角。
+     · 想换当前项：SideNav.setCurrent(id)
+   ========================================================================== */
+window.SideNav = (function () {
+  "use strict";
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var state = { host: null, groups: [] };
+
+  function openNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.add("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "true");
+  }
+  function closeNode(g) {
+    if (!g.wrap) return;
+    g.wrap.classList.remove("open");
+    if (g.btn) g.btn.setAttribute("aria-expanded", "false");
+  }
+  /* 展开后把这一组滚到左栏顶部：组头贴在底部时，铺出来的条目会全掉在视口外 */
+  function scrollToGroup(g) {
+    var nav = state.host;
+    if (!g.wrap || !nav || !nav.scrollTo) return;
+    var top = g.wrap.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
+    nav.scrollTo({ top: top - 2, behavior: "smooth" });
+  }
+
+  function render(host, spec) {
+    if (!host) return;
+    spec = spec || {};
+    var items = spec.items || [];
+    host.innerHTML = "";
+    state.host = host;
+    state.groups = [];
+
+    /* 先按 head 切段。head 之前的条目落进无头组，保证顺序不乱。 */
+    var raw = [], cur = null;
+    items.forEach(function (it) {
+      if (it.t === "head") {
+        cur = { head: it, items: [] };
+        raw.push(cur);
+      } else {
+        if (!cur) { cur = { head: null, items: [] }; raw.push(cur); }
+        cur.items.push(it);
+      }
+    });
+
+    raw.forEach(function (g) {
+      var wrap = el("div", "ugrp" + (g.head ? "" : " nohead"));
+      if (g.head) {
+        var b = el("button", "uhead");
+        b.type = "button";
+        b.appendChild(el("span", "utitle", g.head.label));
+        if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
+        b.appendChild(el("i", "cv"));
+        b.setAttribute("aria-expanded", "false");
+        b.onclick = function () {
+          if (wrap.classList.contains("open")) { closeNode(g); return; }
+          openNode(g);
+          scrollToGroup(g);
+        };
+        wrap.appendChild(b);
+        g.btn = b;
+      }
+      var body = el("div", "ubody");
+      g.items.forEach(function (it) {
+        if (it.t === "note") {
+          body.appendChild(el("div", "side-note", it.text));
+          return;
+        }
+        var n;
+        if (it.href) {
+          n = el("a", "lbtn");
+          n.href = it.href;
+        } else {
+          n = el("button", "lbtn");
+          n.type = "button";
+        }
+        n.dataset.id = it.id;
+        if (it.cls) n.className += " " + it.cls;
+        if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
+        n.appendChild(document.createTextNode(it.label));
+        if (it.meta) n.appendChild(el("span", "meta", it.meta));
+        if (spec.onPick) {
+          n.addEventListener("click", function () {
+            /* 点哪一条哪一条就是当前：高亮不必各科自己再写一遍 */
+            setCurrent(it.id);
+            spec.onPick(it.id, n, it);
+          });
+        }
+        body.appendChild(n);
+      });
+      wrap.appendChild(body);
+      host.appendChild(wrap);
+      g.wrap = wrap;
+      g.body = body;
+      state.groups.push(g);
+    });
+
+    /* 整栏的说明条放在所有组之外：跟着组收拢就会被藏起来，而它讲的是整栏的读法 */
+    if (spec.note) host.appendChild(el("div", "side-note", spec.note));
+
+    setCurrent(spec.current);
+  }
+
+  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮） */
+  function setCurrent(id, opts) {
+    opts = opts || {};
+    if (id == null) return;
+    var target = null, g;
+    for (var i = 0; i < state.groups.length; i++) {
+      g = state.groups[i];
+      Array.prototype.forEach.call(g.body.querySelectorAll(".lbtn"), function (b) {
+        var on = b.dataset.id === String(id);
+        b.classList.toggle("on", on);
+        if (on) target = b;
+      });
+      closeNode(g);
+    }
+    if (!target) return;
+    var grp = target.parentNode.parentNode;
+    for (var j = 0; j < state.groups.length; j++) {
+      if (state.groups[j].wrap === grp) { openNode(state.groups[j]); break; }
+    }
+    if (opts.scroll && target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
+  }
+
+  return { render: render, setCurrent: setCurrent };
+})();
+</script>
 <script>
 var DATA = JSON.parse(document.getElementById('data').textContent);
 var CHAINS = JSON.parse(document.getElementById('chains').textContent);
@@ -859,38 +1142,37 @@ function el(tag, cls, text){
 
 function renderStats(){
   var s = DATA.stats, box = document.getElementById('stats');
+  /* 数字在上、标签在下，跟语文、物理、化学同一套 */
   [['单元', s.units], ['课时', s.sections], ['例题', s.examples], ['练习板块', s.practices], ['单元目标', s.goals], ['口算题', s.drills || 0]]
     .forEach(function(pair){
       var d = el('div','stat');
-      d.appendChild(el('b', null, pair[1]));
-      d.appendChild(document.createTextNode(pair[0]));
+      d.appendChild(el('b', null, String(pair[1])));
+      d.appendChild(el('i', null, pair[0]));
       box.appendChild(d);
     });
 }
 
+/* 左栏：这一册所有单元一行一个（切换模式，点一行换右栏）。
+   数学一册 6–9 个单元、没有课级展开，所以是一个「无组头」的平铺目录；
+   以后要挂「单元→课时」只是一层 items 的事，渲染器已经支持。 */
 function renderNav(){
   var box = document.getElementById('units');
   // 默认选中第一个有内容的单元：开篇的「数学游戏」是纯活动页，先看它没意义
   var def = DATA.units.filter(function(u){return u.stats.example || u.stats.section})[0] || DATA.units[0];
-  DATA.units.forEach(function(u, i){
-    var b = el('button','unit-btn' + (u.unit_id === def.unit_id ? ' on' : ''));
-    b.dataset.uid = u.unit_id;
-    var no = u.no_cn ? u.no_cn + ' · ' : (u.kind==='practice' ? '实践 · ' : '');
-    b.appendChild(el('span','no', no));
-    b.appendChild(document.createTextNode(u.name));
-    var parts = [];
-    if(u.stats.section) parts.push('课时 ' + u.stats.section);
-    if(u.stats.example) parts.push('例题 ' + u.stats.example);
-    parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
-    b.appendChild(el('span','meta', parts.join(' · ')));
-    b.onclick = function(){
-      document.querySelectorAll('.unit-btn').forEach(function(x){x.classList.remove('on')});
-      b.classList.add('on');
-      renderPanel(u.unit_id);
-    };
-    box.appendChild(b);
+  SideNav.render(box, {
+    mode:'switch',
+    current:def ? def.unit_id : null,
+    items:DATA.units.map(function(u){
+      var no = u.no_cn ? u.no_cn + ' · ' : (u.kind==='practice' ? '实践 · ' : '');
+      var parts = [];
+      if(u.stats.section) parts.push('课时 ' + u.stats.section);
+      if(u.stats.example) parts.push('例题 ' + u.stats.example);
+      parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
+      return {t:'item', id:u.unit_id, no:no, label:u.name, meta:parts.join(' · ')};
+    }),
+    onPick:function(id){ renderPanel(id); }
   });
-  return def.unit_id;
+  return def ? def.unit_id : null;
 }
 
 var VIEW = 'map';   // map = 想一想（脑图）, list = 细目, drill = 算一算（口算）
@@ -1399,9 +1681,8 @@ if(want.get('tab')) VIEW = want.get('tab');
 var first = renderNav();
 var pick = want.get('u');
 if(pick){
-  var btn = document.querySelector('.unit-btn[data-uid="' + pick + '"]');
-  if(btn){ document.querySelectorAll('.unit-btn').forEach(function(x){x.classList.remove('on')});
-           btn.classList.add('on'); first = pick; }
+  /* 直接进某单元：高亮交给左栏渲染器，右栏另开 */
+  if(document.querySelector('.lbtn[data-id="' + pick + '"]')){ SideNav.setCurrent(pick); first = pick; }
 }
 if(first) renderPanel(first);
 </script>

@@ -230,6 +230,7 @@ def build(book: str) -> None:
                   "可能夹杂四五句练习指令，和另外几册一样。错题本存在本机浏览器里，不上传。")
     html = (TPL / "en.html").read_text(encoding="utf-8")
     html = html.replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
+    html = html.replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
     html = html.replace("{{TITLE}}", f"英语 {stage} · 课本学习页")
     html = html.replace("{{H1}}", f"英语 <em>{stage}</em>")
     html = html.replace("{{SUB}}", sub)

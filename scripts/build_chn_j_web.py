@@ -65,6 +65,7 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
     tpl = (TPL / "chn_j.html").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
+            .replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
             .replace("{{BOOK_TITLE}}", f"语文 <em>{name}</em>")
             .replace("{{PAGE_SUB}}", esc(brief) + "　·　人教 2024 统编版"))
     html = html.replace("{{DATA_JSON}}",

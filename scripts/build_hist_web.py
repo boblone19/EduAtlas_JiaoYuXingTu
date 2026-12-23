@@ -105,6 +105,7 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
     tpl = (TPL / "hist.html").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
+            .replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
             .replace("{{BOOK_TITLE_TEXT}}", f"历史 {name}")
             .replace("{{BOOK_TITLE}}", f"历史 <em>{name}</em>")
             .replace("{{PAGE_SUB}}", esc(brief) + "　·　人教 2024 统编版")
