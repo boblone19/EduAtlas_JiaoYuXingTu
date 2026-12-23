@@ -439,6 +439,10 @@ function drawArms(g){
       c.beginPath(); c.moveTo(n0.x,n0.y); c.lineTo(n1.x,n1.y);
       c.strokeStyle = `rgba(${rgb},${baseAlpha*(0.55 + 0.45*strength)})`;
       c.lineWidth = w; c.stroke();
+      // 线段中段也放命中点，避免只有环上节点可悬停；星点/星团仍在 hover() 里优先。
+      for(const t of [0.33, 0.67]){
+        armHits.push({x:n0.x+(n1.x-n0.x)*t, y:n0.y+(n1.y-n0.y)*t, j, name:a.name, cnt, li:n1.li});
+      }
     }
     nodes.forEach(n=>{
       armHits.push({x:n.x, y:n.y, j, name:a.name, cnt:n.cnt, li:n.li});
@@ -1333,23 +1337,11 @@ function placed(x,y){ tip.style.left = Math.min(x+16, W-330)+"px"; tip.style.top
 function hover(x,y){
   hoverArm = -1; hoverCell = -1;
   const h = hit(x,y);
-  // 臂雾：飞进来以后，鼠标压到哪一缕的雾里，就把那缕点亮（顺带给域名提示）；
-  // 概览状态（没飞进去）不参与，免得两盘的旋臂被雾搅浑
-  if(!h && focus>=0 && showArms && focusCell<0){
-    const sd = strandAt(x, y);
-    if(sd){
-      hoverArm = -1; hoverPt = null; hoverG = focus; hoverCell = -1; hoverDm = sd.dm;
-      tip.innerHTML = `<div>知识域 · ${esc(sd.dm)}</div><div class="t">${esc(G[focus].title)} · 这一缕＝${esc(sd.dm)} · 点星团展开看里面的星</div>`;
-      tip.style.display = "block"; placed(x,y);
-      cv.style.cursor = "default"; cv.classList.remove("enter");
-      return;
-    }
-  }
-  // 旋臂是装饰层，压不过星点和子星云：先认它们，认不到再看珠子
+  // 旋臂实验层是显式装饰层：星点/星团优先（h 已先算），其次旋臂线段，最后才是域缕雾。
   if(!h && focus>=0 && showArms && focusCell<0 && armHits.length){
     let b=null, bd=1e9;
     for(const a of armHits){ const d = Math.hypot(a.x-x, a.y-y); if(d<bd){ bd=d; b=a; } }
-    if(b && bd < 8){
+    if(b && bd < 9){
       hoverArm = b.j;
       hoverPt = null; hoverG = focus; hoverDm = "";
       const bk = (G[focus].ruler && G[focus].ruler[b.li]) || "";
@@ -1357,6 +1349,18 @@ function hover(x,y){
         ? "旧珠链实验：只在这条能力真的出现的环上落点"
         : "连续螺旋实验：相邻册次的命中点连线，宽度随命中页数变化";
       tip.innerHTML = `<div>旋臂 · ${esc(b.name)}</div><div class="t">${esc(bk)} 命中 ${b.cnt} 页 · ${armHint}</div>`;
+      tip.style.display = "block"; placed(x,y);
+      cv.style.cursor = "default"; cv.classList.remove("enter");
+      return;
+    }
+  }
+  // 臂雾：飞进来以后，鼠标压到哪一缕的雾里，就把那缕点亮（顺带给域名提示）；
+  // 概览状态（没飞进去）不参与，免得两盘的旋臂被雾搅浑
+  if(!h && focus>=0 && showArms && focusCell<0){
+    const sd = strandAt(x, y);
+    if(sd){
+      hoverArm = -1; hoverPt = null; hoverG = focus; hoverCell = -1; hoverDm = sd.dm;
+      tip.innerHTML = `<div>知识域 · ${esc(sd.dm)}</div><div class="t">${esc(G[focus].title)} · 这一缕＝${esc(sd.dm)} · 点星团展开看里面的星</div>`;
       tip.style.display = "block"; placed(x,y);
       cv.style.cursor = "default"; cv.classList.remove("enter");
       return;
