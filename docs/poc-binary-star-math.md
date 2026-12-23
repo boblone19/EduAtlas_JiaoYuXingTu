@@ -1,6 +1,6 @@
 # 数学科双星 / 多归属归并 PoC
 
-> 状态：P6a 种子、P6b 构建期加载器与 P6c 星卡展示已落地；当前无 `approved` 分组，因此默认 payload 与主盘视觉不变，星卡归属 UI 处于待真实 approved 数据激活状态。
+> 状态：P6a 种子、P6b 构建期加载器与 P6c 星卡展示已落地；`math-binary-0001` 已人工复核为 `approved` 并进入默认 payload，其余 3 对保留 `rejected`。主盘仍不画归属弧线，星卡展示多归属清单。
 > 复跑：`python scripts/poc_binary_star_math.py`
 > 候选输出：`data/derived/poc_binary_star_math.json`
 > 复核种子：`data/derived/math_multi_attribution.json`（P6b 只消费 `approved`；`candidate` / `rejected` 仅计数留档）
@@ -60,20 +60,20 @@ PoC 复用 `build_galaxy.build_payload()` 的数学过滤口径：
 
 | 置信 | 候选 | 信号 | PoC 复核判断 |
 |---|---|---|---|
-| high | `c:mg-math-g3a-u8-g3`（三上·分数的初步认识）↔ `c:mg-math-g5b-u7-g1`（五下·分数的加法和减法） | `repeat_of`、精确同名、共享「分数」链；但存在先修边 | **不能直接自动合并**。三上是初步认识，五下是分数加减法，深度不同；`repeat_of` 只证明原文重复。若人工确认是同一技能的螺旋复现，可进入 approved 映射；否则保留两个星点，用递进星桥 / 引力表达发展关系。 |
+| high | `c:mg-math-g3a-u8-g3`（三上·分数的初步认识）↔ `c:mg-math-g5b-u7-g1`（五下·分数的加法和减法） | `repeat_of`、精确同名、共享「分数」链；但存在先修边 | **已人工复核通过（approved）**：确认二者是同一课程技能在三上初步认识与五下分数加减法中的螺旋复现。先修边仍保留为发展关系，不替代多归属。 |
 | medium | `c:mg-math-g3b-u1-g1`（认识轴对称图形）↔ `c:mg-math-g4b-u7-g1`（认识轴对称图形的对称点和对称轴） | 模糊包含、共享「图形的运动」链 | 更像概念进阶，不是同一实体；倾向不合并。 |
 | medium | `c:mg-math-g3a-u8-g3`（同分母分数加减法）↔ `c:mg-math-g5b-u7-g2`（异分母分数加减法） | 同域同链、名称相似 | 运算对象不同，属于相关技能；倾向不合并。 |
 | low | `c:mg-math-g5a-u4-g1`（补全轴对称图形、画平移图形）↔ `c:mg-math-g7b-u1-g7`（画平移后的图形） | 局部名称重叠 | 单元主题从「图形的运动」转到「线与角」，跨学段且语义范围不同；不合并。 |
 
 结果说明：**名称相似度不能作为双星归属的主依据**。教材螺旋课程中，同一主题会反复出现，但“反复出现”通常是进阶、依赖或主题链，不一定是同一个课程实体的多归属。
 
-P6a 已把初步判断写入 `data/derived/math_multi_attribution.json`：第 1 对为 `candidate`，其余 3 对为 `rejected`；种子文件当前不被构建期消费。
+P6a 已把初步判断写入 `data/derived/math_multi_attribution.json`；第 1 对 `math-binary-0001` 已人工复核为 `approved`，其余 3 对为 `rejected`。P6b 起构建期只消费 `approved` 分组。
 
 ## 6. 正式数据契约建议
 
 ### 6.1 人工复核映射文件
 
-P6a 已建立种子文件 `data/derived/math_multi_attribution.json`，当前包含 1 个 `candidate` 与 3 个 `rejected` 分组；构建期未来只消费 `approved` 分组。正式 schema 如下：
+P6a 已建立种子文件 `data/derived/math_multi_attribution.json`，当前包含 1 个 `approved` 与 3 个 `rejected` 分组；构建期只消费 `approved` 分组。正式 schema 如下：
 
 ```json
 {
@@ -151,9 +151,9 @@ P6c 已接入星卡展示，但没有把 `bids[]` 改成对象数组：存在 ap
 
 ## 7. 实施路线
 
-1. **P6a 人工复核种子（初版已完成）**：已把 4 对候选写入 `math_multi_attribution.json`：1 个 `candidate`、3 个 `rejected`；仍需人工最终确认 candidate，且本阶段不接构建。
-2. **P6b 构建期接入（初版已完成）**：`build_pair.py` 已实现 approved 加载、校验、去重与 `bids[]` 合并；当前无 approved 分组，构建日志会报告 approved / candidate / rejected 计数，几何与默认视觉不变。
-3. **P6c 星卡展示（初版已完成）**：星卡标题显示双星徽标，卡内列出全部册 / 单元归属；普通点无变化，主盘不画归属弧线。真实 approved 数据进入后才会在默认产物中出现。
+1. **P6a 人工复核种子（已完成）**：4 对候选已写入 `math_multi_attribution.json`；`math-binary-0001` 已人工批准，其余 3 对为 `rejected`。
+2. **P6b 构建期接入（已完成）**：`build_pair.py` 已实现 approved 加载、校验、去重与 `bids[]` 合并；构建日志报告 approved / candidate / rejected 计数，几何不变。
+3. **P6c 星卡展示（已完成）**：星卡标题显示双星徽标，卡内列出全部册 / 单元归属；普通点无变化，主盘不画归属弧线。`math-binary-0001` 已进入默认产物。
 4. **P6d 扩展科目**：数学口径稳定后，再复制到语文 / 英语 / 物理 / 化学；每个科目必须有自己的人工映射或可靠稳定 ID，不能直接套用名称相似度。
 
 ## 8. 验收标准

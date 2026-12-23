@@ -14,8 +14,8 @@
   "groups": [
     {
       "group_id": "math-binary-0001",
-      "status": "candidate",
-      "consumed_by_build": false,
+      "status": "approved",
+      "consumed_by_build": true,
       "canonical_name": "会算同分母分数的加、减法（三上初步认识 ↔ 五下分数加减法）",
       "primary_point_id": "c:mg-math-g5b-u7-g1",
       "members": [
@@ -28,7 +28,8 @@
             "poc:explicit_repeat",
             "poc:exact_name",
             "poc:shared_chain:分数",
-            "assistant_pre_review"
+            "assistant_pre_review",
+            "manual_review"
           ]
         },
         {
@@ -39,7 +40,8 @@
           "evidence": [
             "poc:exact_name",
             "poc:shared_chain:分数",
-            "assistant_pre_review"
+            "assistant_pre_review",
+            "manual_review"
           ]
         }
       ],
@@ -48,8 +50,10 @@
         "poc_score": 1.0,
         "shared_chain_themes": ["分数"],
         "prerequisite_edge_warning": true,
-        "preliminary_decision": "pending_human_review",
-        "note": "repeat_of 与精确同名是强线索，但三上是分数初步认识、五下是分数加减法，深度不同且存在先修边。只有人工确认二者是同一技能的螺旋复现后才能改为 approved；若确认是进阶关系，应改为 rejected，并继续用递进星桥或引力线表达发展关系。"
+        "preliminary_decision": "approved",
+        "reviewed_at": "2026-12-23",
+        "reviewed_by": "user_manual_review",
+        "note": "人工复核确认二者为同一课程技能在三上初步认识与五下分数加减法中的螺旋复现；先修边仍保留为发展关系，不替代多归属。"
       }
     },
     {
