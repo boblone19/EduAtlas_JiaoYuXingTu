@@ -948,30 +948,20 @@ function drawGravity(g){
     c.fillStyle = `rgba(${rgb},0.85)`;
     c.beginPath(); c.arc(B.x,B.y,2.3,0,6.2832); c.fill();
 
-    if(reduceMotion){
-      const P = bezierPoint(S, C, T, 0.55);
-      const P2 = bezierPoint(S, C, T, Math.min(1, 0.60));
-      const ang = Math.atan2(P2.y-P.y, P2.x-P.x);
-      c.save(); c.translate(P.x,P.y); c.rotate(ang);
-      c.fillStyle = `rgba(${rgb},0.85)`;
-      c.beginPath(); c.moveTo(3.4,0); c.lineTo(-2.4,-2.6); c.lineTo(-2.4,2.6); c.closePath(); c.fill();
-      c.restore();
-      return;
-    }
-
-    const period = 1900;
+    // 流向光点是“先会/解锁”的方向信息：系统减少动态时仍慢速弱光移动，但不做强闪烁、不长拖尾。
+    const period = reduceMotion ? 3200 : 1900;
     const phase = (i*173) % period;
     const t = ((nowMs + phase) % period) / period;
-    const tailT = Math.max(0, t - 0.09);
+    const tailT = Math.max(0, t - (reduceMotion ? 0.05 : 0.09));
     const head = bezierPoint(S, C, T, t);
     const tail = bezierPoint(S, C, T, tailT);
-    c.strokeStyle = `rgba(${rgb},${hard?0.38:0.24})`;
+    c.strokeStyle = `rgba(${rgb},${reduceMotion ? (hard?0.26:0.16) : (hard?0.38:0.24)})`;
     c.lineWidth = PX(1);
     c.beginPath(); c.moveTo(tail.x,tail.y); c.lineTo(head.x,head.y); c.stroke();
-    c.fillStyle = `rgba(${rgb},${hard?0.18:0.12})`;
-    c.beginPath(); c.arc(head.x,head.y,4.2,0,6.2832); c.fill();
-    c.fillStyle = `rgba(${rgb},${hard?0.95:0.70})`;
-    c.beginPath(); c.arc(head.x,head.y,hard?2.2:1.9,0,6.2832); c.fill();
+    c.fillStyle = `rgba(${rgb},${reduceMotion ? (hard?0.12:0.08) : (hard?0.18:0.12)})`;
+    c.beginPath(); c.arc(head.x,head.y,reduceMotion?3.2:4.2,0,6.2832); c.fill();
+    c.fillStyle = `rgba(${rgb},${reduceMotion ? (hard?0.78:0.58) : (hard?0.95:0.70)})`;
+    c.beginPath(); c.arc(head.x,head.y,reduceMotion?(hard?1.8:1.6):(hard?2.2:1.9),0,6.2832); c.fill();
   });
   // 星桥：跨科目的边，另一端不在本盘可见处，就在"离盘心更远"的方向上画一簇出云虚线 + 科目签
   const xs = (g.xedges||[]).filter(x=>x.a===pinned);
