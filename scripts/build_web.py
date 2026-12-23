@@ -187,7 +187,9 @@ def build_one(book: str) -> None:
     }
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
-    css = read(TPL / "tokens.css") + "\n" + read(TPL / "style.css")
+    # 知识扩展卡样式三科共用一份（templates/extra_cards.css），style.css 里不再重写
+    css = (read(TPL / "tokens.css") + "\n" + read(TPL / "extra_cards.css") + "\n"
+           + read(TPL / "style.css"))
     # 错题本与左栏目录两个模块六科共用，先内联它们，再内联语文自己的交互
     js = (read(TPL / "wrongbook.js") + "\n" + read(TPL / "sidenav.js") + "\n"
           + read(TPL / "app.js"))

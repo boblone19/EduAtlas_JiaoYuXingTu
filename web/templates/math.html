@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{BOOK_TITLE}} · 单元导航</title>
+<title>{{BOOK_TITLE_TEXT}} · 单元导航</title>
 <style>
 {{TOKENS}}
+{{EXTRA_CSS}}
   :root{
     /* 中性层（纸、墨、线、圆角、字体）由 tokens.css 提供；
        这里只留数学自己的语义色：内容类型靠颜色区分，是信息，不是装饰。 */
@@ -380,8 +381,16 @@ function renderNav(){
                  count: secs.length ? (secs.length + ' 课时')
                       : (u.stats.example ? (u.stats.example + ' 例题')
                                          : ('p' + u.pages.printed_start + '–' + u.pages.printed_end)) });
+    /* 知识扩展小签（D-291）：挂在这单元的「整单元」行上，和语文课时行那枚紫签同一副样子。
+       没有卡的单元不挂、也不写「0 张」，行尾的页签名也不列它。
+       卡的明细挂在 units_detail 上（renderPanel 用它），左栏读的是 units，所以按 id 去对一次。 */
+    var du = (DATA.units_detail || []).filter(function(x){ return x.unit_id === u.unit_id; })[0];
+    var nx = (du && du.extras && du.extras.length) || 0;
     items.push({ t:'item', id:u.unit_id, no:'整单元',
-                 label:'目标 · 脑图 · 细目 · 算一算', meta:parts.join(' · ') });
+                 label:'目标 · 脑图 · 细目 · 算一算',
+                 meta:parts.join(' · '),
+                 tag:nx ? [{text:nx > 1 ? '知识扩展 ' + nx : '知识扩展', cls:'tag-ext'}] : null,
+                 cls:nx ? 'has-ext' : null });
     secs.forEach(function(s, i){
       items.push({ t:'item', id:u.unit_id + '#s' + i, no:String(i + 1),
                    label:s.title, meta:'p' + s.page });
@@ -526,6 +535,9 @@ function renderPanel(uid){
 
   var tabs = el('div','tabs');
   var tabList = [['map','想一想'], ['list','细目'], ['drill','算一算']];
+  /* 知识扩展（D-291）：这一单元有卡才出页签，和语文课时页的页签一个待遇 */
+  var nEx = (u.extras && u.extras.length) || 0;
+  if(nEx) tabList.push(['ex','知识扩展 ' + nEx]);
   if(u.rot) tabList.push(['rot','旋转']);
   if(u.spin) tabList.push(['spin','转一转']);
   if(u.net) tabList.push(['net','摆一摆']);
@@ -540,6 +552,7 @@ function renderPanel(uid){
   if(VIEW === 'cyl' && !u.cyl) VIEW = 'map';
   if(VIEW === 'cut' && !u.cut) VIEW = 'map';
   if(VIEW === 'cone' && !u.cone) VIEW = 'map';
+  if(VIEW === 'ex' && !nEx) VIEW = 'map';
   tabList.forEach(function(t){
     var b = el('button','tab' + (VIEW === t[0] ? ' on' : ''), t[1]);
     b.onclick = function(){ VIEW = t[0]; renderPanel(uid); };
@@ -558,12 +571,47 @@ function renderPanel(uid){
   else if(VIEW === 'cyl') renderCyl(u, body);
   else if(VIEW === 'cut') renderCut(u, body);
   else if(VIEW === 'cone') renderCone(u, body);
+  else if(VIEW === 'ex') renderExtras(u, body);
   else renderList(u, body);
 
-  // 每个视图底部都标一次教材页，方便家长翻书核对
-  p.appendChild(el('div','src-line',
-    '对应教材：第 ' + u.pages.printed_start + '–' + u.pages.printed_end +
-    ' 页（教材印刷页码，可翻书逐条核对）'));
+  // 每个视图底部都标一次教材页，方便家长翻书核对；知识扩展是选修、非课本内容，不标教材页
+  if(VIEW !== 'ex'){
+    p.appendChild(el('div','src-line',
+      '对应教材：第 ' + u.pages.printed_start + '–' + u.pages.printed_end +
+      ' 页（教材印刷页码，可翻书逐条核对）'));
+  }
+}
+
+/* 知识扩展（D-291）：单元级微课卡，和语文课时页的「知识扩展」页签同一套写法。
+   数学没有课时页，所以挂在单元页签上，不按课时拆。 */
+function renderExtras(u, box){
+  var list = u.extras || [];
+  var note = el('div','ex-note');
+  note.appendChild(el('b', null, '知识扩展'));
+  note.appendChild(document.createTextNode('（选修 · 非课本内容）　' + list.length +
+    ' 张 · 不计课数 / 不进检索 / 不判分 · 与教材页码无关'));
+  box.appendChild(note);
+
+  var g = el('div','ex-grid');
+  list.forEach(function(c){
+    var d = el('div','ex');
+    d.appendChild(el('span','tag', c.tag || '知识扩展'));
+    if(c.star){
+      var s = el('div','star-chip ex-star');
+      s.textContent = '★★★★★'.slice(0, c.star) + '☆☆☆☆☆'.slice(0, 5 - c.star);
+      s.title = c.star + ' 星（1 星最好懂，5 星最难）';
+      d.appendChild(s);
+    }
+    d.appendChild(el('h4', null, c.title));
+    var p = el('p'); p.textContent = c.body; d.appendChild(p);
+    if(c.ask) d.appendChild(el('div','ask', '问一问：' + c.ask));
+    g.appendChild(d);
+  });
+  box.appendChild(g);
+
+  box.appendChild(el('div','empty',
+    '这一节都是选修：不是教材原文，按小学生能懂的说法写，来路写在卡片正文里。' +
+    '卡片右上角的星数是自评难度：1 星最好懂，5 星最难。'));
 }
 
 /* 算一算：题面来自教材里印全的算式（a op b = c，c 已用程序核对过），

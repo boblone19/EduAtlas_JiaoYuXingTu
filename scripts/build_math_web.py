@@ -149,6 +149,29 @@ def _apply_instrument(book: str, index: dict, filename: str, key: str) -> int:
     return n
 
 
+def apply_extras(book: str, index: dict) -> int:
+    """知识扩展（选修 · 非课本内容）：把 data/knowledge/<book>/extra_cards.json 挂到单元上（D-291）。
+
+    和语文本册的 extra_cards.json 是同一份契约（units 键下 unit_id → 卡数组；
+    老文件写成 lessons 也认）。数学没有课时页，所以卡挂单元、在单元页签里看，不按课时拆。
+    没写这一册就是 0 张：页面不出页签、左栏不挂签。
+    """
+    path = KNOW / book / "extra_cards.json"
+    if not path.exists():
+        index["stats"]["extras"] = 0
+        return 0
+    doc = read_json(path)
+    by_unit = doc.get("units") or doc.get("lessons") or {}
+    n = 0
+    for u in index["units_detail"]:
+        cards = by_unit.get(u["unit_id"]) or []
+        if cards:
+            u["extras"] = cards
+            n += len(cards)
+    index["stats"]["extras"] = n
+    return n
+
+
 def apply_addl(book: str, index: dict) -> int:
     """内容拓展（选修 · 非课本内容）：把 data/knowledge/<book>/addl_lessons.json 注进页面。
 
@@ -207,6 +230,8 @@ def build_book(book: str) -> dict | None:
     index["stats"]["drills"] = sum(len(v["items"]) for v in index["drills"].values())
     # 内容拓展（D-279）：只有写了 addl_lessons.json 的册才有这一页，其余册页面照旧
     index["stats"]["addl"] = apply_addl(book, index)
+    # 知识扩展（D-291）：只有写了 extra_cards.json 的册才有单元页签，其余册照旧
+    index["stats"]["extras"] = apply_extras(book, index)
 
     # 器材：只有挂了数据的册才内联对应器材（boxNet 11 KB / spinner 4 KB），其余册这几处留空
     has_net = apply_net(book, index) > 0
@@ -244,8 +269,11 @@ def build_book(book: str) -> dict | None:
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
+            .replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
             .replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
             .replace("{{BOOK_TITLE}}", f"数学 <em>{BOOK_NAME[book]}</em>")
+            # 浏览器标签栏只认纯文本，带 <em> 会把标签名露成一行源码
+            .replace("{{BOOK_TITLE_TEXT}}", f"数学 {BOOK_NAME[book]}")
             .replace("{{JS_COMMON}}", common)
             .replace("{{JS_NET}}", js_net)
             .replace("{{CSS_NET}}", css_net)

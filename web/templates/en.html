@@ -6,6 +6,7 @@
 <title>{{TITLE}}</title>
 <style>
 {{TOKENS}}
+{{EXTRA_CSS}}
   *{box-sizing:border-box}
   body{font-size:15px;line-height:1.65}
   /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留英语正文 */
@@ -134,14 +135,20 @@ function drawUnits(){
     mode:'switch',
     current:cur.unit_id,
     items:DATA.units.map(function(u){
+      var nx = (u.extras && u.extras.length) || 0;
       return {t:'item', id:u.unit_id,
               no:(u.kind === 'starter' ? 'Starter ' : 'Unit ') + u.no,
               label:u.name,
+              /* 知识扩展小签（D-291）：和语文课时行后面那枚紫签同一副样子，没有卡的单元不挂 */
+              tag:nx ? [{text:nx > 1 ? '知识扩展 ' + nx : '知识扩展', cls:'tag-ext'}] : null,
+              cls:nx ? 'has-ext' : null,
               meta:(u.theme ? u.theme + ' · ' : '') + 'p' + u.pages.printed_start + '–' + u.pages.printed_end +
                    (u.words.length ? ' · ' + u.words.length + ' 词' : '')};
     }),
     onPick:function(id){
       cur = DATA.units.filter(function(u){ return u.unit_id === id; })[0] || cur;
+      /* 停在「知识扩展」上切到没有卡的单元时，退回课文——否则会进去一张空白页 */
+      if(VIEW === 'ex' && !(cur.extras && cur.extras.length)) VIEW = 'text';
       drawPanel();
     }
   });
@@ -177,7 +184,12 @@ function drawPanel(){
   }
 
   var tabs = el('div','tabs');
-  [['text','课文'], ['words','单词'], ['quiz','练一练']].forEach(function(t){
+  var TABLIST = [['text','课文'], ['words','单词'], ['quiz','练一练']];
+  /* 知识扩展（D-291）：这一单元有卡才出页签；没卡的单元不写「0 张」 */
+  var nEx = (cur.extras && cur.extras.length) || 0;
+  if(nEx) TABLIST.push(['ex','知识扩展 ' + nEx]);
+  if(VIEW === 'ex' && !nEx) VIEW = 'text';
+  TABLIST.forEach(function(t){
     var b = el('button', VIEW === t[0] ? 'on' : '', t[1]);
     b.onclick = function(){ VIEW = t[0]; drawPanel(); };
     tabs.appendChild(b);
@@ -188,6 +200,7 @@ function drawPanel(){
   p.appendChild(body);
   if(VIEW === 'text') drawText(body);
   else if(VIEW === 'words') drawWords(body);
+  else if(VIEW === 'ex') drawExtras(body);
   else {
     // 五下、六下没有带中文的词表，认词和填空都以中文为锚，出不了题；这两册只有排序能用
     var QTABS = (cur.words && cur.words.length)
@@ -241,6 +254,37 @@ function drawText(box){
     d.appendChild(list(items));
     box.appendChild(d);
   });
+}
+
+function drawExtras(box){
+  var list = cur.extras || [];
+  /* 非课本内容的统一标注（D-271）：选修 · 非课本内容，并交代三条口径 */
+  var note = el('div','ex-note');
+  note.appendChild(el('b', null, '知识扩展'));
+  note.appendChild(document.createTextNode('（选修 · 非课本内容）　' + list.length +
+    ' 张 · 不计课数 / 不进检索 / 不判分'));
+  box.appendChild(note);
+
+  var g = el('div','ex-grid');
+  list.forEach(function(c){
+    var d = el('div','ex');
+    d.appendChild(el('span','tag', c.tag || '知识扩展'));
+    if(c.star){
+      var s = el('div','star-chip ex-star');
+      s.textContent = '★★★★★'.slice(0, c.star) + '☆☆☆☆☆'.slice(0, 5 - c.star);
+      s.title = c.star + ' 星（1 星最好懂，5 星最难）';
+      d.appendChild(s);
+    }
+    d.appendChild(el('h4', null, c.title));
+    var p = el('p'); p.textContent = c.body; d.appendChild(p);
+    if(c.ask) d.appendChild(el('div','ask', '问一问：' + c.ask));
+    g.appendChild(d);
+  });
+  box.appendChild(g);
+
+  box.appendChild(el('div','empty',
+    '这一节都是选修：不是教材原文，按中小学生能懂的说法写，来路写在卡片正文里。' +
+    '卡片右上角的星数是自评难度：1 星最好懂，5 星最难。'));
 }
 
 function drawWords(box){

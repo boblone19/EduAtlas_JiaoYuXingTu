@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived" / "en"
+KNOW = ROOT / "data" / "knowledge" / "en"
 TPL = ROOT / "web" / "templates"
 OUT = ROOT / "output" / "web" / "en"
 
@@ -173,6 +174,11 @@ def build(book: str) -> None:
     full = []
     n_cloze = n_order = 0
     data = [read_json(src / "units" / f"{u['unit_id']}.json") for u in units]
+    # 知识扩展卡（D-291）：和语文同一份契约 data/knowledge/<book>/extra_cards.json，
+    # 没有这个文件的册就是 0 张，页面不出页签、左栏不挂签
+    extra_p = KNOW / book / "extra_cards.json"
+    extras_doc = read_json(extra_p) if extra_p.exists() else {}
+    extras_by_unit = (extras_doc or {}).get("units") or (extras_doc or {}).get("lessons") or {}
     pool: list[dict] = []
     for d in data:
         # 小学词条写 zh，初中写 cn（另带音标和词性）；页面只认 zh，这里抹平
@@ -195,6 +201,7 @@ def build(book: str) -> None:
             "pages": d["pages"], "objectives": d.get("objectives", []),
             "big_question": d.get("big_question", ""), "look": d.get("look", []),
             "sentences": d["sentences"], "words": d["words"], "cloze": cz, "order": od,
+            "extras": extras_by_unit.get(d["unit_id"], []),
         })
 
     payload = {
@@ -230,6 +237,8 @@ def build(book: str) -> None:
                   "可能夹杂四五句练习指令，和另外几册一样。错题本存在本机浏览器里，不上传。")
     html = (TPL / "en.html").read_text(encoding="utf-8")
     html = html.replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
+    # 知识扩展卡样式与语文、数学共用一份（templates/extra_cards.css，D-291）
+    html = html.replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
     html = html.replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
     html = html.replace("{{TITLE}}", f"英语 {stage} · 课本学习页")
     html = html.replace("{{H1}}", f"英语 <em>{stage}</em>")
