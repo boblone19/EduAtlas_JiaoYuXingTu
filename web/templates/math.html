@@ -122,6 +122,62 @@
       position:relative;top:-0.12em;margin:0 3px;line-height:1.02}
   .fr i{font-style:normal;border-bottom:2px solid currentColor;padding:0 4px}
   .fr b{font-weight:inherit;padding:0 4px}
+  /* ---------- 内容拓展（选修 · 非课本内容，D-279 / SPEC §5.22） ----------
+     数学页面没有课时页，讲不能挂成一课的页签：册里只留一页（?u=addl-index）按板块摊开，
+     单元页只出一行入口。样式与语文那份同一个观感：同一组类名、同一套星标。 */
+  .star-chip{display:inline-flex;align-items:center;font-size:11px;letter-spacing:1px;line-height:1.7;
+             color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:999px;
+             padding:0 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .addl-banner{padding:12px 14px;border:1px solid var(--brand-line);border-left:4px solid var(--brand);
+               border-radius:0 10px 10px 0;background:#f6faff;font-size:13.5px;line-height:1.8;margin-bottom:16px}
+  .addl-banner b{display:block;color:var(--brand-deep);margin-bottom:3px;font-size:14px}
+  .addl-banner span{display:block;color:var(--muted,var(--dim))}
+  .addl-band{margin:26px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .addl-band b{font-size:16px}
+  .addl-band span{display:block;color:var(--dim);font-size:12.5px;margin-top:3px}
+  .addl-sec{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 16px;scroll-margin-top:14px}
+  .addl-sec .sechead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .addl-sec .idx{font-size:12px;color:#fff;background:var(--brand);border-radius:999px;padding:1px 9px}
+  .addl-sec .sechead b{font-size:16.5px}
+  .addl-sec .sechead em{font-style:normal;color:var(--dim);font-size:12px}
+  .addl-sec .why{color:var(--ink);font-size:13.5px;background:rgba(0,0,0,.018);border-radius:8px;
+                 padding:9px 11px;margin:10px 0 4px}
+  .addl-sec h4{font-size:14px;margin:18px 0 8px;color:var(--dim);font-weight:600}
+  .addl-chain{color:var(--dim);font-size:12.5px;margin:6px 0 0}
+  .addl-list{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.9}
+  .addl-point{border-left:3px solid var(--brand-soft);padding:2px 0 4px 12px;margin:0 0 14px}
+  .addl-point .nm{font-weight:600;font-size:14.5px}
+  .addl-point p{margin:4px 0;font-size:13.5px;color:var(--dim)}
+  .addl-point ol,.addl-point ul{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.9}
+  .addl-eg{font-size:13px;color:#065f46;background:#ecfdf5;border-radius:8px;padding:5px 10px;margin-top:6px}
+  .addl-trap{font-size:13.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 11px}
+  .addl-drill{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:9px;background:#fffdf7}
+  .addl-drill .q{font-size:14px;line-height:1.85}
+  .addl-ans{margin-top:8px;font-size:13.5px;background:#f8fafc;border-radius:8px;padding:8px 11px}
+  .addl-ans b{color:#065f46}
+  .addl-ans span{display:block;color:var(--dim);margin-top:3px}
+  .ansbtn{margin-top:8px;font:inherit;font-size:12.5px;padding:3px 12px;border:1px solid var(--brand-line);
+          border-radius:999px;background:var(--brand-soft);color:var(--brand-deep);cursor:pointer}
+  .ansbtn.ghost{background:#fff}
+  .ansbtn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .aq-bar{color:var(--dim);font-size:12.5px;margin-bottom:8px}
+  .aq-q{font-size:16px;line-height:1.85;margin-bottom:12px}
+  .aq-opts{display:grid;gap:9px;max-width:540px}
+  .aq-opt{font:inherit;font-size:14.5px;text-align:left;padding:9px 13px;border:1px solid #dbe3ef;
+          border-radius:10px;background:#fff;cursor:pointer}
+  .aq-opt:hover{border-color:#93c5fd}
+  .aq-opt.ok{background:#d1fae5;border-color:#6ee7b7;color:#065f46}
+  .aq-opt.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+  .aq-why{margin-top:10px;font-size:13.5px;background:#f8fafc;border-radius:8px;padding:8px 11px}
+  .aq-next{margin-top:10px;font:inherit;font-size:13.5px;padding:6px 16px;border:0;border-radius:999px;
+           background:var(--brand);color:#fff;cursor:pointer}
+  .aq-done .big{font-size:20px;font-weight:600}
+  .aq-done .sub{color:var(--dim);font-size:13.5px;margin:4px 0 10px}
+  .aq-acts{display:flex;gap:10px;flex-wrap:wrap}
+  .unit-addl{margin:0 0 14px;padding:9px 12px;border:1px dashed var(--brand-line);border-radius:10px;
+             background:#f6faff;font-size:13.5px;line-height:1.8}
+  .unit-addl a{font-weight:600;text-decoration:none}
+  .addl-sec.flash{animation:secflash 1.6s ease-out}
   footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
   a{color:var(--brand)}
   .src-line{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);
@@ -299,6 +355,14 @@ function renderNav(){
   // 默认选中第一个有内容的单元：开篇的「数学游戏」是纯活动页，先看它没意义
   var def = DATA.units.filter(function(u){return u.stats.example || u.stats.section})[0] || DATA.units[0];
   var items = [];
+  /* 内容拓展（D-279）：册级一页挂在左栏最前，跟单元平级但写着「选修」。
+     它不占单元号、不算课时，只是这一册的讲都在这里一次看全。 */
+  if(DATA.addl && DATA.addl.count){
+    items.push({ t:'head', label:'内容拓展 · 选修（非课本内容）', count:DATA.addl.count + ' 讲' });
+    items.push({ t:'item', id:'addl-index', no:'总表',
+                 label:'内容拓展 ' + DATA.addl.count + ' 讲',
+                 meta:'方法 · 例题 · 练一练' });
+  }
   DATA.units.forEach(function(u){
     var secs = sectionsOf(u.unit_id);
     var head = (u.no_cn ? u.no_cn + '、' : (u.kind === 'practice' ? '实践 · ' : '')) + u.name;
@@ -330,6 +394,7 @@ function renderNav(){
 function pickSide(id){
   var cut = String(id).split('#s');
   var uid = cut[0], si = cut[1];
+  if(uid === 'addl-index'){ renderAddlIndex(); return; }
   var u = DATA.units_detail.filter(function(x){ return x.unit_id === uid; })[0];
   if(!u) return;
   if(si == null){ renderPanel(uid); return; }
@@ -362,10 +427,15 @@ function openWrongBook(){
   if(!window.WrongBook) return;
   WrongBook.openPanel({
     subject:'math', book:DATA.book_id,
-    title:'口算错题 · ' + (DATA.title || '').replace(/^义务教育教科书·/, ''),
-    ask:'这道题等于多少？',
+    title:'错题 · ' + (DATA.title || '').replace(/^义务教育教科书·/, ''),
+    ask:function(it){ return it.kind === '内容拓展' ? '重新选一次：' : '这道题等于多少？'; },
     makeOptions:function(it){ return it.opts ? shuffle(it.opts.concat([it.answer])) : options(it.answer); },
-    jumpHref:function(r){ return 'index.html?u=' + encodeURIComponent(r.ref) + '&tab=drill'; }
+    /* 内容拓展的题面是句子，不能像口算那样放大成一行数字 */
+    bigSubject:function(it){ return it.kind !== '内容拓展'; },
+    jumpHref:function(r){
+      if(/^addl-/.test(r.ref || '')) return 'index.html?u=addl-index&j=' + encodeURIComponent(r.ref);
+      return 'index.html?u=' + encodeURIComponent(r.ref) + '&tab=drill';
+    }
   });
 }
 
@@ -419,6 +489,7 @@ function renderChain(u){
 }
 
 function renderPanel(uid){
+  if(uid === 'addl-index'){ renderAddlIndex(); return; }
   var u = DATA.units_detail.filter(function(x){return x.unit_id === uid})[0];
   var p = document.getElementById('panel');
   p.innerHTML = '';
@@ -427,6 +498,22 @@ function renderPanel(uid){
     '印刷页 ' + u.pages.printed_start + '–' + u.pages.printed_end +
     ' · 课时 ' + (u.stats.section||0) + ' · 例题 ' + (u.stats.example||0) +
     ' · 练习板块 ' + (u.stats.practice||0)));
+
+  /* 本单元有内容拓展就出一行入口（不复制讲的内容，点过去落在册级页那一节）。
+     没挂的单元不出现这一行，也不写「0 讲」——空着比写 0 干净。 */
+  var mine = (DATA.addl && DATA.addl.by_unit && DATA.addl.by_unit[u.unit_id]) || [];
+  if(mine.length){
+    var ua = el('div','unit-addl');
+    ua.appendChild(el('span', null, '本单元另有 ' + mine.length + ' 讲内容拓展（选修 · 非课本内容）：'));
+    mine.forEach(function(x, k){
+      if(k) ua.appendChild(document.createTextNode('　·　'));
+      var a = el('a', null, '第' + x.no + '讲 ' + x.title);
+      a.href = 'index.html?u=addl-index&j=' + encodeURIComponent(x.id);
+      a.onclick = function(e){ e.preventDefault(); goAddl(x.id); };
+      ua.appendChild(a);
+    });
+    p.appendChild(ua);
+  }
 
   var chainBox = renderChain(u);
   if(chainBox) p.appendChild(chainBox);
@@ -843,6 +930,260 @@ function renderList(u, p){
   }
 }
 
+/* ================= 内容拓展（选修 · 非课本内容，D-279 / SPEC §5.22） =================
+   语文那边讲是挂在某一课上的页签；数学页面是「一单元一页」，没有课可以挂，
+   所以整册只做一页：左栏「内容拓展 N 讲」→ ?u=addl-index，按板块（跟教材同步 / 思维专项）
+   摊开每一讲。单元页只出一行入口链接，讲的内容不复制第二份。 */
+
+/* 难度星：★ 实心＝难度，☆ 空心＝没到那儿；与语文 .star-chip 同一套画法 */
+function starChip(n, cls){
+  var s = el('span', 'star-chip' + (cls ? ' ' + cls : ''));
+  var t = '';
+  for(var i = 1; i <= 5; i++) t += (i <= n ? '★' : '☆');
+  s.textContent = t;
+  s.title = '难度自评 ' + n + ' / 5';
+  return s;
+}
+
+/* 一讲：头（讲号 · 讲名 · 出处 · 挂在哪 · 星）→ 为什么要练 → 往前 / 往后
+   → 要做到 → 方法 → 容易错 → 讲义上的题（答案点开看）→ 练一练（就地判分） */
+function addlSection(t){
+  var sec = el('section', 'addl-sec');
+  sec.id = 'addl-' + t.id;
+  var head = el('div', 'sechead');
+  head.appendChild(el('span', 'idx', '第' + t.no + '讲'));
+  head.appendChild(el('b', null, t.title));
+  var bits = [];
+  if(t.origin && t.origin.printed_page) bits.push('讲义 p' + t.origin.printed_page);
+  if(t.origin && t.origin.tag) bits.push(t.origin.tag);
+  bits.push(t.unit ? ('挂 ' + (t.unit_name || '')) : '挂 —（教材没有对应单元）');
+  head.appendChild(el('em', null, bits.join(' · ')));
+  if(t.star) head.appendChild(starChip(t.star));
+  sec.appendChild(head);
+
+  if(t.why) sec.appendChild(el('div', 'why', t.why));
+
+  var chain = [];
+  if(t.pre) chain.push('往前面学：' + t.pre);
+  if(t.later) chain.push('往后面学：' + t.later);
+  if(chain.length) sec.appendChild(el('div', 'addl-chain', chain.join('　·　')));
+
+  if((t.goals || []).length){
+    sec.appendChild(el('h4', null, '这一讲要做到 · ' + t.goals.length + ' 条'));
+    var ol = el('ol', 'addl-list');
+    t.goals.forEach(function(g){ ol.appendChild(el('li', null, g)); });
+    sec.appendChild(ol);
+  }
+
+  if((t.points || []).length){
+    sec.appendChild(el('h4', null, '方法 · ' + t.points.length + ' 条 · 讲的是「怎么做」'));
+    t.points.forEach(function(pt){
+      var box = el('div', 'addl-point');
+      box.appendChild(el('div', 'nm', pt.name));
+      if(pt.text) box.appendChild(el('p', null, pt.text));
+      if((pt.steps || []).length){
+        var ol2 = el('ol');
+        pt.steps.forEach(function(s){ ol2.appendChild(el('li', null, s)); });
+        box.appendChild(ol2);
+      }
+      (pt.examples || []).forEach(function(x){ box.appendChild(el('div', 'addl-eg', '例：' + x)); });
+      sec.appendChild(box);
+    });
+  }
+
+  if(t.trap){
+    sec.appendChild(el('h4', null, '容易错的地方'));
+    sec.appendChild(el('div', 'addl-trap', t.trap));
+  }
+
+  if((t.drills || []).length){
+    sec.appendChild(el('h4', null, '讲义上的题 · ' + t.drills.length + ' 题 · 题干与答案本项目另编'));
+    t.drills.forEach(function(d, i){
+      var box = el('div', 'addl-drill');
+      box.appendChild(el('div', 'q', (i + 1) + '. ' + d.q));
+      var ans = el('div', 'addl-ans');
+      ans.hidden = true;
+      ans.appendChild(el('b', null, '答：' + d.a));
+      if(d.why) ans.appendChild(el('span', null, '为什么：' + d.why));
+      var btn = el('button', 'ansbtn', '看答案');
+      btn.onclick = function(){
+        ans.hidden = !ans.hidden;
+        btn.textContent = ans.hidden ? '看答案' : '收起';
+      };
+      box.appendChild(btn);
+      box.appendChild(ans);
+      sec.appendChild(box);
+    });
+  }
+
+  if((t.quiz || []).length){
+    var ops = el('div', 'aq-acts');
+    var stage = el('div');
+    stage.hidden = true;
+    stage.style.marginTop = '12px';
+    var bq = el('button', 'ansbtn', '练一练 · ' + t.quiz.length + ' 题');
+    bq.onclick = function(){
+      var willOpen = stage.hidden;
+      stage.hidden = !willOpen;
+      bq.classList.toggle('on', willOpen);
+      bq.textContent = willOpen ? '收起练习' : '练一练 · ' + t.quiz.length + ' 题';
+      if(willOpen && !stage.childNodes.length) renderAddlQuiz(t, stage);
+    };
+    ops.appendChild(bq);
+    sec.appendChild(ops);
+    sec.appendChild(stage);
+  }
+  return sec;
+}
+
+/* 练一练：一题一屏、点选项立刻判、做错进数学错题本（ref 是讲号，kind 是「内容拓展」）。
+   与语文那份同一套交互：答对自动进下一题，答错留在原地看理由再点「下一题」。 */
+function renderAddlQuiz(t, host){
+  var pool = shuffle((t.quiz || []).slice());
+  var i = 0, right = 0;
+
+  function record(q, mine){
+    if(!window.WrongBook) return;
+    WrongBook.add({
+      subject:'math', book:DATA.book_id, ref:t.id, kind:'内容拓展',
+      prompt:t.title + '：' + q.q, answer:q.opts[q.a], mine:mine, page:null,
+      opts:q.opts.filter(function(o){ return o !== q.opts[q.a]; })
+    });
+    if(_paintWrong) _paintWrong();
+  }
+
+  function step(){
+    host.innerHTML = '';
+    if(i >= pool.length){
+      var done = el('div', 'aq-done');
+      done.appendChild(el('div', 'big', '答对 ' + right + ' / ' + pool.length));
+      done.appendChild(el('div', 'sub', right === pool.length
+        ? '全对，这一讲可以过了。'
+        : (right >= pool.length - 1 ? '只差一点，做错的那道已经进错题本。'
+                                    : '做错的都进错题本了，回上面的方法再看一遍再来。')));
+      var acts = el('div', 'aq-acts');
+      var again = el('button', 'ansbtn', '再练一遍');
+      again.onclick = function(){ i = 0; right = 0; pool = shuffle((t.quiz || []).slice()); step(); };
+      acts.appendChild(again);
+      var wb = el('button', 'ansbtn ghost', '看错题本');
+      wb.onclick = openWrongBook;
+      acts.appendChild(wb);
+      done.appendChild(acts);
+      host.appendChild(done);
+      return;
+    }
+
+    var q = pool[i];
+    host.appendChild(el('div', 'aq-bar', '第 ' + (i + 1) + ' / ' + pool.length + ' 题 · 答对 ' + right));
+    host.appendChild(el('div', 'aq-q', q.q));
+    var box = el('div', 'aq-opts');
+    var locked = false;
+    shuffle(q.opts.map(function(o, k){ return { t:o, ok:k === q.a }; })).forEach(function(o){
+      var b = el('button', 'aq-opt', o.t);
+      b.dataset.ok = o.ok ? '1' : '0';
+      b.onclick = function(){
+        if(locked) return;
+        locked = true;
+        Array.prototype.forEach.call(box.children, function(x){
+          x.disabled = true;
+          if(x.dataset.ok === '1') x.classList.add('ok');
+        });
+        if(o.ok) right++;
+        else { b.classList.add('bad'); record(q, o.t); }
+        host.appendChild(el('div', 'aq-why', (o.ok ? '对了。' : '不对。') + (q.why || '')));
+        i++;
+        if(o.ok) setTimeout(step, 780);
+        else {
+          var nx = el('button', 'aq-next', '下一题');
+          nx.onclick = step;
+          host.appendChild(nx);
+        }
+      };
+      box.appendChild(b);
+    });
+    host.appendChild(box);
+  }
+  step();
+}
+
+/* 册级一页：这一册的讲都在这里，按板块摊开；上面一屏看全（每讲一行）。
+   jumpId 有值就滚到那一讲并闪一下——单元页、错题本、「去看看」都走这条路。 */
+function renderAddlIndex(jumpId){
+  var meta = DATA.addl || {}, topics = meta.topics || [];
+  var p = document.getElementById('panel');
+  p.innerHTML = '';
+  p.appendChild(el('h2', null, '内容拓展 · ' + topics.length + ' 讲'));
+  p.appendChild(el('div', 'sub',
+    '选修 · 非课本内容 · 不占教材课时 · 不进检索与首页计数 · 判分题只进本册自己的错题本'));
+
+  var banner = el('div', 'addl-banner');
+  banner.appendChild(el('b', null, '这些不是教材内容'));
+  banner.appendChild(el('span', null,
+    '讲什么、例题是什么类型照《' + ((meta.source || {}).name || '本册内容拓展讲义') + '》'
+    + (meta.source && meta.source.note ? '：' + meta.source.note : '')
+    + ' 题干、答案与练习题本项目另编，原卷与解析没有搬进来。'
+    + '每一讲末尾「练一练」当场判对错，做错的自动进数学错题本。讲名右边的星是难度自评：1 星最好懂，5 星最难。'));
+  p.appendChild(banner);
+
+  /* 一屏看全：每讲一行，点一行滚到那一节 */
+  var chips = el('div', 'chips');
+  topics.forEach(function(t){
+    var c = el('a', 'chip');
+    c.href = '#addl-' + t.id;
+    c.style.textDecoration = 'none';
+    c.style.border = '1px solid #d1fae5';
+    c.onclick = function(e){ e.preventDefault(); scrollToAddl(t.id); };
+    c.appendChild(el('b', null, '第' + t.no + '讲 ' + t.title));
+    c.appendChild(document.createTextNode(' ' + t.star + ' 星'));
+    chips.appendChild(c);
+  });
+  p.appendChild(chips);
+
+  var bands = meta.bands || [];
+  function put(bandKey, bandName, bandNote){
+    var list = topics.filter(function(t){ return (t.band || '') === bandKey; });
+    if(!list.length) return;
+    var bh = el('div', 'addl-band');
+    bh.appendChild(el('b', null, bandName + ' · ' + list.length + ' 讲'));
+    if(bandNote) bh.appendChild(el('span', null, bandNote));
+    p.appendChild(bh);
+    list.forEach(function(t){ p.appendChild(addlSection(t)); });
+  }
+  bands.forEach(function(b){ put(b.key, b.name, b.note); });
+  var rest = topics.filter(function(t){
+    return !bands.some(function(b){ return b.key === t.band; });
+  });
+  if(rest.length){
+    var bh2 = el('div', 'addl-band');
+    bh2.appendChild(el('b', null, '其它 · ' + rest.length + ' 讲'));
+    p.appendChild(bh2);
+    rest.forEach(function(t){ p.appendChild(addlSection(t)); });
+  }
+
+  if(meta.note) p.appendChild(el('div', 'empty', meta.note));
+  if(jumpId) setTimeout(function(){ scrollToAddl(jumpId); }, 40);
+}
+
+function scrollToAddl(id){
+  var sec = document.getElementById('addl-' + id);
+  if(!sec) return;
+  var top = sec.getBoundingClientRect().top + window.scrollY - 14;
+  window.scrollTo(0, top);
+  sec.classList.add('flash');
+  setTimeout(function(){ sec.classList.remove('flash'); }, 1600);
+}
+
+/* 在任何视图里点「第 N 讲」：换成册级页，再落到那一讲。
+   地址一并换成 ?u=addl-index&j=<讲号>：刷新、复制给别人，都还停在那一讲。 */
+function goAddl(id){
+  renderAddlIndex();
+  if(window.SideNav && SideNav.setCurrent) SideNav.setCurrent('addl-index');
+  try{
+    history.replaceState(null, '', 'index.html?u=addl-index&j=' + encodeURIComponent(id));
+  }catch(e){}
+  setTimeout(function(){ scrollToAddl(id); }, 40);
+}
+
 renderStats();
 mountWrongBook();
 var want = new URLSearchParams(location.search);   // ?tab=drill&u=u3 可直接进某单元某页签
@@ -859,6 +1200,8 @@ if(first){
   if(pick && secPick != null && secPick !== '') pickSide(pick + '#s' + secPick);
   else renderPanel(first);
 }
+/* ?j=<讲号>：落在册级页的某一讲上（单元页那一行入口、错题本的「去看看」都带它） */
+if(want.get('j')) goAddl(want.get('j'));
 </script>
 </body>
 </html>

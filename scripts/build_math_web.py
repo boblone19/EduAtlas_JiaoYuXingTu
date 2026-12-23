@@ -149,6 +149,40 @@ def _apply_instrument(book: str, index: dict, filename: str, key: str) -> int:
     return n
 
 
+def apply_addl(book: str, index: dict) -> int:
+    """内容拓展（选修 · 非课本内容）：把 data/knowledge/<book>/addl_lessons.json 注进页面。
+
+    数学页面是「一单元一页」，没有课时页可以挂讲，所以不能照抄语文「挂宿主课 + 页签」那套。
+    这里只往 index 里塞一份 `addl`：册级一页（?u=addl-index）按板块摊开全部讲，
+    单元页只按 `addl.by_unit` 出一行入口链接——讲的内容只存一份，不复制到每个单元。
+    讲里写的 unit 必须真存在，写错了直接报错，免得页面上出现点了没反应的「挂在哪」。
+    """
+    path = KNOW / book / "addl_lessons.json"
+    if not path.exists():
+        return 0
+    data = read_json(path)
+    topics = sorted(data.get("topics") or [], key=lambda t: t.get("no") or 0)
+    by_uid = {u["unit_id"]: u for u in index["units_detail"]}
+    for t in topics:
+        uid = t.get("unit")
+        if uid and uid not in by_uid:
+            raise SystemExit(f"{book}: 讲 {t.get('id')} 挂的单元 {uid} 不存在")
+        t["unit_name"] = by_uid[uid]["name"] if uid else ""
+    by_unit: dict[str, list] = {}
+    for t in topics:
+        if t.get("unit"):
+            by_unit.setdefault(t["unit"], []).append({"id": t["id"], "no": t["no"], "title": t["title"], "star": t.get("star")})
+    index["addl"] = {
+        "count": len(topics),
+        "source": data.get("source") or {},
+        "bands": data.get("bands") or [],
+        "topics": topics,
+        "by_unit": by_unit,
+        "note": data.get("_说明") or "",
+    }
+    return len(topics)
+
+
 def build_book(book: str) -> dict | None:
     idx_path = DERIVED / book / "knowledge_index.json"
     if not idx_path.exists():
@@ -171,6 +205,8 @@ def build_book(book: str) -> dict | None:
             slot["gen"] = len(gu["items"])
             slot["note"] = "本单元的算式在书上是竖排分数线，抽不成文字；带「生成」标记的题按本单元教过的题型出，答案由程序算出。"
     index["stats"]["drills"] = sum(len(v["items"]) for v in index["drills"].values())
+    # 内容拓展（D-279）：只有写了 addl_lessons.json 的册才有这一页，其余册页面照旧
+    index["stats"]["addl"] = apply_addl(book, index)
 
     # 器材：只有挂了数据的册才内联对应器材（boxNet 11 KB / spinner 4 KB），其余册这几处留空
     has_net = apply_net(book, index) > 0
@@ -288,6 +324,10 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
             tag = (f'<span class="tag tool">能动手 {len(tools)} 件</span>' if tools
                    else '<span class="tag ok">可浏览</span>')
             tool_line = (f'\n      <div class="n tool">{" · ".join(tools)}</div>' if tools else '')
+            # 内容拓展（D-279）：只有做了讲的册才有这一行，没做的册不写「0 讲」
+            addl_n = stats.get("addl") or 0
+            addl_line = (f'\n      <div class="n tool">另有内容拓展 {addl_n} 讲（选修 · 非课本内容）</div>'
+                         if addl_n else '')
             # 初中六册没有口算题（教材正文不出算式），写「0 道口算」只是噪音
             drill_note = f' · {stats["drills"]} 道口算' if stats.get("drills") else ''
             # 借湘教的那几章：八下「数据的分析」已并进 g8b；八上只有 1.3 后两页旁栏，只入知识层不单列页；
@@ -300,7 +340,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
             cards.append(f'''    <a class="card" data-seg="{seg_of(book)}" href="{book}/index.html">
       <div class="g">{name}</div>
       <div class="n">{stats["units"]} 单元 · {stats["sections"]} 课时</div>
-      <div class="n">{stats["examples"]} 例题 · {stats["goals"]} 条目标{drill_note}</div>{tool_line}{hn}
+      <div class="n">{stats["examples"]} 例题 · {stats["goals"]} 条目标{drill_note}</div>{tool_line}{addl_line}{hn}
       {tag}
     </a>''')
         else:
