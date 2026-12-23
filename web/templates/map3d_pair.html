@@ -923,6 +923,14 @@ function bbox(g){
   return {x0,y0,x1,y1};
 }
 
+function shortRulerLabel(s){
+  if(!s) return s;
+  let m = s.match(/幼儿园\s*(小|中|大)/);
+  if(m) return "幼" + m[1];
+  m = s.match(/([一二三四五六七八九十]+)年级\s*(上|下)/);
+  if(m) return m[1] + m[2];
+  return s;
+}
 function drawRuler(g){
   if(focus>=0 && g.i!==focus) return;        // 飞进去之后只留这一朵的标尺
   const c = ctx; const b = bbox(g); g.bb = b;
@@ -931,13 +939,12 @@ function drawRuler(g){
   const left = stack ? true : g.side < 0;
   // 标尺放在各自盘的外侧：左盘放左边，右盘放右边；竖排时都靠左
   let tx = stack ? 46 : (left ? Math.max(34, b.x0 - 20) : Math.min(W-34, b.x1 + 20));
-  const y0 = Math.max(b.y0 + 20, 78), y1 = Math.min(b.y1 - 20, H-118);
+  const y0 = stack ? 72 : Math.max(b.y0 + 20, 78);
+  const y1 = stack ? Math.min(H - 116, 372) : Math.min(b.y1 - 20, H-118);
   if(!(y1 > y0 + 60)) return;
   const rgb = g.palette[0].rgb.join(",");
-  const step = stack ? 2 : 1;                  // 窄屏隔一格标一个字，否则糊成一片
-  const baseF = stack ? 10 : 11;
-  // 刻度文本先算出来再定量长：「一年级上 · 6 岁」比旧的「1上」宽得多，
-  // 左边距只有 60 来像素，不夹一下就会被画布切掉半截（2026-12-21 改册次写法后暴露）
+  const baseF = stack ? 9.5 : 11;
+  // 窄屏用短标签定量底垫宽度；桌面仍保留完整册次与年龄对照文本。
   const items = [];
   const gFrom = ghostFrom(g);
   for(let li=0; li<g.n; li++){
@@ -946,16 +953,14 @@ function drawRuler(g){
     const on = (!gh && inspectRing === li && g.i === focus);
     const off = !ringActive(li);
     const hov = hoverLab === li;
-    // 年龄是两套时间轴唯一能对读的量：全景下选中才标（挤），飞进去之后每格都标（有地方）
-    const showAge = g.age && g.age[li] && (on || hov || (focus >= 0 && g.i === focus));
+    // 年龄是两套时间轴唯一能对读的量：桌面保留对照；窄屏空间有限，年龄只留在悬停提示里
+    const showAge = !stack && g.age && g.age[li] && (on || hov || (focus >= 0 && g.i === focus));
     const txt = g.ruler[li] + (showAge ? " · " + g.age[li] + " 岁" : "") + (gh ? " 上界" : "");
-    items.push({y: y, on: on, off: off, hov: hov, txt: txt, li: li, gh: gh});
+    const label = stack ? shortRulerLabel(g.ruler[li]) + (gh ? " 上界" : "") : txt;
+    items.push({y: y, on: on, off: off, hov: hov, txt: txt, label: label, li: li, gh: gh});
   }
   c.font = baseF + "px system-ui";
-  // 幼儿园三环（幼小/幼中/幼大）是 2 字，再抽稀就只剩"幼小"一个，三环读不成"小→中→大"，
-  // 所以它们永远标满，抽稀只压在 18 册上
-  const isPre = li0 => li0 < (g.pre || 0);
-  let mw = 0; items.forEach(it=>{ if(it.li % step === 0 || isPre(it.li)) mw = Math.max(mw, c.measureText(it.txt).width); });
+  let mw = 0; items.forEach(it=>{ mw = Math.max(mw, c.measureText(it.label).width); });
   if(left){
     // 右对齐、锚点在 tx-13：要保证 tx-13-mw 不越界，最多把轴往里推，不许推出盘心
     tx = Math.max(tx, Math.min(mw + 17, W * 0.46));
@@ -975,12 +980,10 @@ function drawRuler(g){
                 : (on || it.hov) ? `rgba(196,220,255,0.55)`
                 : `rgba(${rgb},0.30)`;
     if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
-    // 窄屏文字按 step 抽稀，但每个非 ghost 环的刻度都保留筛选/双击清单热区，
-    // 避免被抽掉文字的环无法从标尺恢复。
+    // 每个非 ghost 环都保留筛选/双击清单热区；窄屏短标签全量排布。
     if(!it.gh) g.lab.push({x: left ? tx-13 : tx+13, y: y+4, li: it.li});
-    if(it.li % step && !isPre(it.li)) return;
     c.font = ((on || it.hov) ? "600 " : "") + baseF + "px system-ui"; c.textAlign = left ? "right" : "left";
-    const twText = c.measureText(it.txt).width;
+    const twText = c.measureText(it.label).width;
     if(it.hov && !it.gh){
       c.fillStyle = "rgba(28,50,92,0.72)";
       c.fillRect(left ? tx-19-twText : tx+7, y-8, twText+12, 17);
@@ -989,7 +992,7 @@ function drawRuler(g){
     c.fillStyle = it.gh ? "rgba(120,142,176,0.40)"
                         : (it.off ? "rgba(110,128,154,0.30)"
                         : (on || it.hov) ? "rgba(196,220,255,0.98)" : "rgba(120,142,176,0.62)");
-    c.fillText(it.txt, left ? tx-13 : tx+13, y+4);
+    c.fillText(it.label, left ? tx-13 : tx+13, y+4);
     if(it.off){
       c.fillStyle = "rgba(110,128,154,0.35)";
       c.fillRect(left ? tx-13-twText : tx+13, y+1, twText, 1);
@@ -1005,14 +1008,13 @@ function drawRuler(g){
     c.fillText(g.axis, Math.max(80, Math.min(W-80, mid)), b.y1 + 22);
     if(focusCell < 0){
       c.fillStyle = "rgba(125,175,235,0.68)";
-      c.fillText("点子星云就地展开 · 点一颗星看它的引力 · 点标尺刻度只看这一册", Math.max(80, Math.min(W-80, mid)), b.y1 + 39);
+      c.fillText("点子星云就地展开 · 点一颗星看它的引力 · 点标尺刻度熄灭/恢复这一册", Math.max(80, Math.min(W-80, mid)), b.y1 + 39);
     }
     c.shadowBlur = 0;
     return;
   }
   if(stack){
-    // 竖排时两盘上下紧挨，名字放盘外上方一行：原来压在盘内顶部（b.y0+30）会撞上
-    // 标尺最上面那三格（幼小/幼中/幼大）——窄屏标尺就在盘左、21 格从盘顶起算
+    // 竖排时两盘上下紧挨，名字放盘外上方一行；窄屏标尺是左侧全高短标签列表，不占盘心纵向空间。
     c.font = "600 13px system-ui";
     c.fillStyle = g.palette[0].c;
     c.fillText(g.title, Math.max(70, Math.min(W-70, mid)), b.y0 - 20);
