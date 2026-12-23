@@ -89,7 +89,7 @@ output/web/     可直接双击打开的学习页与知识图谱（构建产物�
 
 ## 文档导航
 
-- **总纲**：[`docs/SPEC.md`](docs/SPEC.md)（三层架构、数据契约、构建链路）· [`docs/DECISIONS.md`](docs/DECISIONS.md)（D-001–D-270 决策记录）· [`docs/galaxy-design.md`](docs/galaxy-design.md)（星系隐喻分层）· [`docs/inventory.md`](docs/inventory.md)（素材体检）· [`docs/new-subject-checklist.md`](docs/new-subject-checklist.md)（新增学科 / 新增一册接入清单）
+- **总纲**：[`docs/SPEC.md`](docs/SPEC.md)（三层架构、数据契约、构建链路）· [`docs/DECISIONS.md`](docs/DECISIONS.md)（D-001–D-270 决策记录）· [`docs/galaxy-design.md`](docs/galaxy-design.md)（星系隐喻分层）· [`docs/p8-data-audit.md`](docs/p8-data-audit.md)（待数据清单落地性审计）· [`docs/inventory.md`](docs/inventory.md)（素材体检）· [`docs/new-subject-checklist.md`](docs/new-subject-checklist.md)（新增学科 / 新增一册接入清单）
 - **加一科只改一处**：[`data/subjects.json`](data/subjects.json) 是科目 / 册清单的唯一来源，读入口 `scripts/subjects.py`，校验 `scripts/check_subjects.py`
 - **星图与对照**：[`docs/marble-compare.md`](docs/marble-compare.md) · [`docs/marble-coverage.md`](docs/marble-coverage.md) · [`docs/marble-curriculum-map.md`](docs/marble-curriculum-map.md) · [`docs/curriculum-std-cn.md`](docs/curriculum-std-cn.md) · [`docs/curriculum-std-diff-2022-2025.md`](docs/curriculum-std-diff-2022-2025.md) · [`docs/process-layer.md`](docs/process-layer.md) · [`docs/unlock-graph.md`](docs/unlock-graph.md) · [`docs/pre6-guide-mapping.md`](docs/pre6-guide-mapping.md)
 - **初中与学科抽取**：[`docs/junior-math-g7a-pilot.md`](docs/junior-math-g7a-pilot.md) 等 `docs/junior-math-g*.md` · [`docs/chinese-junior-extract.md`](docs/chinese-junior-extract.md) · [`docs/english-junior-extract.md`](docs/english-junior-extract.md) · [`docs/physics-extract.md`](docs/physics-extract.md) · [`docs/chemistry-extract.md`](docs/chemistry-extract.md) · [`docs/history-junior-extract.md`](docs/history-junior-extract.md)
