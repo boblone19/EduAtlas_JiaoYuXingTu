@@ -191,6 +191,7 @@ let W=0,H=0,DPR=1,cx0=0,cy0=0;
 addEventListener("error", e=>{ document.title = "ERR " + String(e.message||"").slice(0, 70); });
 
 const PX = n => Math.max(1, Math.round(n*DPR))/DPR;
+const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* 每朵盘的环距：18 册 21 环 与 3–15 岁 13 环 都撑到同一个外径
    g.ghost = 末尾几环没有条目起点（Marble 的 14、15 岁）：照刻度画虚线，不落星、不可点 */
@@ -912,6 +913,13 @@ function drawParallax(){
   }
   c.restore(); c.globalAlpha = 1;
 }
+function bezierPoint(S, C, T, t){
+  const u = 1 - t;
+  return {
+    x: u*u*S.x + 2*u*t*C.x + t*t*T.x,
+    y: u*u*S.y + 2*u*t*C.y + t*t*T.y
+  };
+}
 /* ============ 引力：只有被选中的那颗星才画它直接的上下游 ============ */
 function drawGravity(g){
   if(pinned<0 || g.i!==focus) return;
@@ -919,22 +927,51 @@ function drawGravity(g){
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
   const A = proj.apply(null, ptPos(g, pinned).concat([g.px,g.py]));
   const rgb = g.palette[g.cells[p0.c].w].rgb.join(",");
-  (g.edges||[]).forEach(e=>{
+  (g.edges||[]).forEach((e,i)=>{
     const [a,b,hard] = e;
     if(a!==pinned && b!==pinned) return;
-    const o = a===pinned ? b : a;
+    const pre = b===pinned;                       // b===pinned：上游先会汇入当前星；否则当前星解锁下游
+    const o = pre ? a : b;
     const B = proj.apply(null, ptPos(g, o).concat([g.px,g.py]));
     const mx = (A.x+B.x)/2, my = (A.y+B.y)/2;
     const dx = B.x-A.x, dy = B.y-A.y, len = Math.hypot(dx,dy) || 1;
-    const bow = Math.min(len*0.22, 46) * (b===pinned ? 1 : -1);
+    const bow = Math.min(len*0.22, 46) * (pre ? 1 : -1);
     const qx = mx - dy/len*bow, qy = my + dx/len*bow;
+    const C = {x:qx, y:qy};
+    const S = pre ? B : A;                        // 流向起点
+    const T = pre ? A : B;                        // 流向终点
     c.beginPath(); c.moveTo(A.x,A.y); c.quadraticCurveTo(qx,qy,B.x,B.y);
-    c.strokeStyle = `rgba(${rgb},${b===pinned?0.52:0.34})`;
+    c.strokeStyle = `rgba(${rgb},${pre?0.52:0.34})`;
     c.lineWidth = hard ? 1.5 : 1.0;
     c.setLineDash(hard ? [] : [4,4]);
     c.stroke(); c.setLineDash([]);
     c.fillStyle = `rgba(${rgb},0.85)`;
     c.beginPath(); c.arc(B.x,B.y,2.3,0,6.2832); c.fill();
+
+    if(reduceMotion){
+      const P = bezierPoint(S, C, T, 0.55);
+      const P2 = bezierPoint(S, C, T, Math.min(1, 0.60));
+      const ang = Math.atan2(P2.y-P.y, P2.x-P.x);
+      c.save(); c.translate(P.x,P.y); c.rotate(ang);
+      c.fillStyle = `rgba(${rgb},0.85)`;
+      c.beginPath(); c.moveTo(3.4,0); c.lineTo(-2.4,-2.6); c.lineTo(-2.4,2.6); c.closePath(); c.fill();
+      c.restore();
+      return;
+    }
+
+    const period = 1900;
+    const phase = (i*173) % period;
+    const t = ((nowMs + phase) % period) / period;
+    const tailT = Math.max(0, t - 0.09);
+    const head = bezierPoint(S, C, T, t);
+    const tail = bezierPoint(S, C, T, tailT);
+    c.strokeStyle = `rgba(${rgb},${hard?0.38:0.24})`;
+    c.lineWidth = PX(1);
+    c.beginPath(); c.moveTo(tail.x,tail.y); c.lineTo(head.x,head.y); c.stroke();
+    c.fillStyle = `rgba(${rgb},${hard?0.18:0.12})`;
+    c.beginPath(); c.arc(head.x,head.y,4.2,0,6.2832); c.fill();
+    c.fillStyle = `rgba(${rgb},${hard?0.95:0.70})`;
+    c.beginPath(); c.arc(head.x,head.y,hard?2.2:1.9,0,6.2832); c.fill();
   });
   // 星桥：跨科目的边，另一端不在本盘可见处，就在"离盘心更远"的方向上画一簇出云虚线 + 科目签
   const xs = (g.xedges||[]).filter(x=>x.a===pinned);
