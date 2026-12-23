@@ -490,14 +490,13 @@
   padding: 0 2px;
   text-indent: 0;
 }
-/* 页码小标：只在页码变化时出现，标出「教材上换了一处」 */
-.para-pg {
-  font-size: 11.5px;
-  color: var(--muted);
-  margin: 14px 0 6px;
-  font-variant-numeric: tabular-nums;
+/* 换页分隔线：不再印页码（D-278），只把「教材上换了一处」画出来 */
+.para-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 16px 0;
+  opacity: .7;
 }
-.para-pg:first-child { margin-top: 2px; }
 /* 课文标题（教材抽出来的一段，带脚注圈码） */
 .para-title {
   font-size: 16.5px;

@@ -1316,70 +1316,9 @@
   /* ---------------- 学一学 ---------------- */
   function renderExplore(panel, content, knowledge, goals, extras) {
     var els = (goals || []).filter(function (g) { return g.type === "element"; });
-    var rest = (goals || []).filter(function (g) { return g.type !== "element"; });
-    if (els.length || rest.length) {
-      /* 单元级的「教材要求 + 编排」一单元里每课都一样，摊在每课顶上会把本课生字挤到首屏之外。
-         收成一张默认折叠的单元卡：单元第一课展开（那里是「进单元」的自然位置），其余课只留一行，
-         点一下就展开——信息一条没删，重复的只是那一行（D-274）。 */
-      var unit = (D.units || []).filter(function (u) { return u.unit_id === knowledge.unit_id; })[0];
-      var isFirst = !!(unit && (unit.lessons || [])[0] === content.lesson_id);
-      var brief = el("details", "unit-brief");
-      if (isFirst) brief.open = true;
-      var sum = el("summary");
-      sum.appendChild(el("b", null, content.unit || "这一单元"));
-      var bits2 = [];
-      if (els.length) bits2.push("单元要求 " + els.length + " 条");
-      if (rest.length) bits2.push("编排 " + rest.length + " 条");
-      sum.appendChild(el("span", "ub-sub",
-        bits2.join(" · ") + "（整个单元共用，本课不再重复占地方）"));
-      brief.appendChild(sum);
-      if (els.length) {
-        brief.appendChild(el("div", "ub-h", "教材要求这一单元做到 · 单元扉页原文"));
-        var box = el("div", "goal-els");
-        els.forEach(function (g) {
-          var row = el("div", "goal-el");
-          row.appendChild(el("span", "t", g.text));
-          if (g.page) row.appendChild(el("span", "p", "p" + g.page));
-          box.appendChild(row);
-        });
-        brief.appendChild(box);
-      }
-      if (rest.length) {
-        brief.appendChild(el("div", "ub-h", "这一单元的编排 · 按教材目录推的"));
-        var ol = el("ol", "goal-list");
-        rest.forEach(function (g) { ol.appendChild(el("li", null, g.text)); });
-        brief.appendChild(ol);
-      }
-      panel.appendChild(brief);
-    }
 
-    var groups = [
-      ["read_char", "会认字"],
-      ["write_char", "会写字"],
-      ["pinyin_letter", "拼音字母"]
-    ];
-    groups.forEach(function (pair) {
-      var pts = knowledge.points.filter(function (p) { return p.type === pair[0]; });
-      if (!pts.length) return;
-      panel.appendChild(sectionTitle(pair[1], pts.length + " 个"));
-      var grid = el("div", "kp-grid");
-      pts.forEach(function (p) {
-        var box = el("div", "kp");
-        box.appendChild(el("div", "ch", p.label));
-        if (p.tones && p.tones.length) {
-          box.appendChild(el("div", "py", p.tones.join(" ")));
-        } else if (p.pinyin) {
-          box.appendChild(el("div", "py" + (p.pinyin_source === "dict" ? " ref" : ""), p.pinyin));
-        }
-        grid.appendChild(box);
-      });
-      panel.appendChild(grid);
-      if (pair[0] === "read_char") {
-        panel.appendChild(el("div", "empty",
-          "带 ? 的注音来自字典：教材这一课的生字条没有印拼音，或用的是变调注音。", ""));
-      }
-    });
-
+    /* D-278：课文与练习是这一课的首屏内容，排在单元卡和生字表之前；
+       单元编排从学一学撤出（落点等第二步的单元视图）。 */
     var prompts = content.blocks.filter(function (b) { return b.kind === "prompt"; });
     var words = content.blocks.filter(function (b) {
       return b.kind === "vocab" && (b.items || []).some(function (i) { return i.length > 1; });
@@ -1415,15 +1354,15 @@
 
     if (paras.length || prompts.length || words.length) {
       panel.appendChild(sectionTitle("课文练习", "教材原文"));
-      /* 按页码分组：语文园地这类条目里，同一课号下混着好几个栏目（识字加油站 /
-         字词句运用 / 日积月累 / 和大人一起读），平铺会读成一篇长课文；页码小标
-         把「教材上换了一处」显出来，阅读课文本身同页多段则照常连排。 */
+      /* 按页分组但不印页码（D-278 用户要求）：语文园地这类条目里，同一课号下混着
+         好几个栏目（识字加油站 / 字词句运用 / 日积月累 / 和大人一起读），平铺会读成
+         一篇长课文；换页处只画一条淡分隔线，阅读课文同页多段则照常连排。 */
       var lastPage = null;
       paras.forEach(function (b, i) {
-        if (b.page && b.page !== lastPage) {
-          panel.appendChild(el("div", "para-pg", "p" + b.page));
-          lastPage = b.page;
+        if (i > 0 && b.page && b.page !== lastPage) {
+          panel.appendChild(el("div", "para-sep"));
         }
+        lastPage = b.page;
         /* 教材把课文标题也抽成一段（「说话①」，① 是教材的脚注号），放进正文像第一句话。
            首段如果短、又以圈码收尾，就当标题排，圈码只表示脚注，不参与正文。 */
         var t = b.text || "";
@@ -1444,6 +1383,59 @@
           "· 读一读词语：" + (b.items || []).join("　") + (b.pinyin ? "（" + b.pinyin + "）" : "")));
       });
     }
+    if (els.length) {
+      /* 单元级的「教材要求」一单元里每课都一样，摊在每课顶上会把本课生字挤到首屏之外。
+         收成一张默认折叠的单元卡：单元第一课展开（那里是「进单元」的自然位置），其余课只留一行，
+         点一下就展开——信息一条没删，重复的只是那一行（D-274）。
+         D-278：卡片里的「单元编排」列表撤出学一学（用户要求），落点等第二步的单元视图；
+         这一步只留教材要求，summary 也不再报「编排 N 条」。 */
+      var unit = (D.units || []).filter(function (u) { return u.unit_id === knowledge.unit_id; })[0];
+      var isFirst = !!(unit && (unit.lessons || [])[0] === content.lesson_id);
+      var brief = el("details", "unit-brief");
+      if (isFirst) brief.open = true;
+      var sum = el("summary");
+      sum.appendChild(el("b", null, content.unit || "这一单元"));
+      sum.appendChild(el("span", "ub-sub",
+        "单元要求 " + els.length + " 条（整个单元共用，本课不再重复占地方）"));
+      brief.appendChild(sum);
+      brief.appendChild(el("div", "ub-h", "教材要求这一单元做到 · 单元扉页原文"));
+      var box = el("div", "goal-els");
+      els.forEach(function (g) {
+        var row = el("div", "goal-el");
+        row.appendChild(el("span", "t", g.text));
+        if (g.page) row.appendChild(el("span", "p", "p" + g.page));
+        box.appendChild(row);
+      });
+      brief.appendChild(box);
+      panel.appendChild(brief);
+    }
+
+    var groups = [
+      ["read_char", "会认字"],
+      ["write_char", "会写字"],
+      ["pinyin_letter", "拼音字母"]
+    ];
+    groups.forEach(function (pair) {
+      var pts = knowledge.points.filter(function (p) { return p.type === pair[0]; });
+      if (!pts.length) return;
+      panel.appendChild(sectionTitle(pair[1], pts.length + " 个"));
+      var grid = el("div", "kp-grid");
+      pts.forEach(function (p) {
+        var box = el("div", "kp");
+        box.appendChild(el("div", "ch", p.label));
+        if (p.tones && p.tones.length) {
+          box.appendChild(el("div", "py", p.tones.join(" ")));
+        } else if (p.pinyin) {
+          box.appendChild(el("div", "py" + (p.pinyin_source === "dict" ? " ref" : ""), p.pinyin));
+        }
+        grid.appendChild(box);
+      });
+      panel.appendChild(grid);
+      if (pair[0] === "read_char") {
+        panel.appendChild(el("div", "empty",
+          "带 ? 的注音来自字典：教材这一课的生字条没有印拼音，或用的是变调注音。", ""));
+      }
+    });
 
     /* 非课本内容的统一标注（D-271）：凡是教材以外的知识，一律写明「选修 · 非课本内容」，
        并交代三条口径——不计课数、不进检索、不判分。页签「拓展」里的专项用的是同一个标签。 */
