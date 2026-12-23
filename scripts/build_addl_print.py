@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""内容拓展 · 练习纸（A4）构建器 —— 每册一份 addl-print.html。
+
+读 data/knowledge/<book>/addl_lessons.json（手写数据），把每讲的 drills / quiz 排成
+「一页题 + 一页答案」的 A4 练习纸，前面加封面与目录。页面双击即用、浏览器 Ctrl+P 出纸。
+
+口径（与 SPEC §5.22 同一套）：
+- 只印本项目自编的题干、答案与理由，不搬讲义原卷与逐题解析；
+- 内容拓展不计课时、不进检索、不进首页计数，所以这一页也不进 side-nav 与 search 索引；
+- 讲序、讲名、星级、挂点全部照 addl_lessons.json，不在这里另起一套排序。
+
+跑法：
+    python scripts/build_addl_print.py chn-g1a
+    python scripts/build_addl_print.py --all      # 所有配了内容拓展的册
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TPL = ROOT / "web" / "templates"
+GRADE_CN = {1: "一", 2: "二", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九"}
+NUM_CN = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十",
+          "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十"]
+
+
+def read(p: Path) -> str:
+    return p.read_text(encoding="utf-8")
+
+
+def book_short(book: str) -> str:
+    meta_p = ROOT / "data" / "derived" / book.split("-")[0] / book / "meta.json"
+    if not meta_p.exists():
+        return book
+    meta = json.loads(read(meta_p))
+    subj = {"chn": "语文", "math": "数学", "en": "英语"}.get(meta.get("subject", ""), "")
+    grade = GRADE_CN.get(meta.get("grade", 0), "")
+    sem = {"a": "上册", "b": "下册"}.get(meta.get("semester", ""), "")
+    title = " ".join(x for x in (subj, f"{grade}年级{sem}") if x)
+    return title or book
+
+
+def point_name(p) -> str:
+    if isinstance(p, str):
+        return p
+    for k in ("name", "t", "title", "label"):
+        if p.get(k):
+            return str(p[k])
+    return ""
+
+
+def unit_cn(unit) -> str:
+    """u6 / chn-g1a-u6 / 6 → 「六」。"""
+    if not unit:
+        return ""
+    s = str(unit)
+    digits = "".join(ch for ch in s.split("-")[-1] if ch.isdigit())
+    if not digits:
+        return ""
+    return NUM_CN[int(digits)] if 0 <= int(digits) < len(NUM_CN) else ""
+
+
+def build(book: str) -> None:
+    src = ROOT / "data" / "knowledge" / book / "addl_lessons.json"
+    if not src.exists():
+        print(f"{book}: 没有 addl_lessons.json，跳过")
+        return
+    addl = json.loads(read(src))
+    short = book_short(book)
+
+    topics = []
+    for t in sorted(addl["topics"], key=lambda x: x["no"]):
+        topics.append({
+            "id": t["id"],
+            "no": t["no"],
+            "title": t["title"],
+            "star": t.get("star", 3),
+            "unit_cn": unit_cn(t.get("unit")),
+            "points": [point_name(p) for p in t.get("points", []) if point_name(p)],
+            "drills": [{"q": d["q"], "a": d["a"], "why": d.get("why", ""), "lines": d.get("lines", [])}
+                       for d in t.get("drills", [])],
+            "quiz": [{"q": q["q"], "opts": q.get("opts", []), "a": q.get("a", 0),
+                      "why": q.get("why", ""), "lines": q.get("lines", [])}
+                     for q in t.get("quiz", [])],
+        })
+
+    payload = {
+        "book_id": book,
+        "subject": book.split("-")[0],
+        "book_short": short,
+        "source": {"name": addl.get("source", {}).get("name", "讲义")},
+        "topics": topics,
+    }
+
+    css = read(TPL / "addl-print.css")
+    html = (read(TPL / "addl_print.html")
+            .replace("{{TITLE}}", f"{short} · 内容拓展 练习纸")
+            .replace("{{BOOK_SHORT}}", short)
+            .replace("{{N}}", str(len(topics)))
+            .replace("{{CSS}}", css)
+            .replace("{{DATA}}", json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")))
+
+    subject = book.split("-")[0]
+    out = ROOT / "output" / "web" / subject / book / "addl-print.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+    qn = sum(len(t["drills"]) + len(t["quiz"]) for t in topics)
+    print(f"{book}: 练习纸 {len(topics)} 讲 · {qn} 题 → {out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB")
+
+
+def main() -> None:
+    arg = sys.argv[1] if len(sys.argv) > 1 else ""
+    if arg == "--all":
+        books = sorted(p.parent.name for p in (ROOT / "data" / "knowledge").glob("*/addl_lessons.json"))
+        for b in books:
+            build(b)
+        return
+    if not arg:
+        print(__doc__)
+        return
+    build(arg)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数学 三年级下册 · 内容拓展 练习纸</title>
+<style>
+/* 内容拓展 · 练习纸（A4 打印）
+   口径：只印自编的题（drills / quiz），不搬讲义原卷与解析；不进检索、不进首页计数。
+   一讲 = 一页题 + 一页答案；册级另有封面页与目录。 */
+
+:root{
+  --ink:#1f1b16;
+  --ink-2:#4a423a;
+  --muted:#7b726a;
+  --line:#d8d3cb;
+  --line-2:#e8e4dc;
+  --tz:#d9a3a3;
+  --brand:#b4691f;
+  --paper:#fff;
+  --bar:#fbf7ef;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:#f0ece4;
+  color:var(--ink);
+  font-family:"Kaiti SC","KaiTi","STKaiti","楷体","Songti SC",serif;
+  font-size:15px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 屏幕上的工具栏（打印时隐藏） ---------- */
+.bar{
+  position:sticky; top:0; z-index:9;
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px;
+  padding:10px 18px;
+  background:var(--bar);
+  border-bottom:1px solid var(--line);
+  font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:13px;
+}
+.bar .t{font-weight:700;font-size:14px;}
+.bar .sub{color:var(--muted);}
+.bar .grow{flex:1;}
+.bar button{
+  font:inherit; padding:6px 14px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--brand); background:var(--brand); color:#fff;
+}
+.bar label{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);cursor:pointer;}
+.bar .toc{display:flex;flex-wrap:wrap;gap:6px;width:100%;}
+.bar .toc a{
+  color:var(--ink-2);text-decoration:none;border:1px solid var(--line);
+  border-radius:999px;padding:2px 9px;font-size:12px;background:#fff;
+}
+.bar .toc a:hover{border-color:var(--brand);color:var(--brand);}
+
+/* ---------- 纸张 ---------- */
+.sheet{
+  width:210mm; min-height:297mm;
+  margin:16px auto; padding:16mm 15mm 18mm;
+  background:var(--paper);
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+  position:relative;
+}
+
+/* 封面 */
+.cover{display:flex;flex-direction:column;gap:0;}
+.cover .kicker{font-size:12px;letter-spacing:.18em;color:var(--muted);}
+.cover h1{margin:14mm 0 3mm;font-size:34px;line-height:1.3;font-weight:700;}
+.cover .sub{font-size:16px;color:var(--ink-2);}
+.cover .rule{height:2px;background:var(--ink);margin:8mm 0 6mm;}
+.cover .toc{font-size:14px;}
+.cover .toc div{display:flex;gap:8px;padding:3px 0;border-bottom:1px dotted var(--line);}
+.cover .toc .n{width:64px;color:var(--muted);white-space:nowrap;}
+.cover .toc .s{margin-left:auto;color:#c98a2a;letter-spacing:.06em;}
+.cover .foot{margin-top:auto;font-size:12px;color:var(--muted);line-height:1.9;}
+.cover .note{
+  margin-top:6mm;padding:4mm 5mm;border:1px solid var(--line-2);background:#fcfaf6;
+  font-size:12.5px;color:var(--ink-2);line-height:1.9;
+}
+
+/* 每讲头 */
+.lec{break-before:page;page-break-before:always;}
+.lec.first{break-before:auto;page-break-before:auto;}
+.lec-head{display:flex;align-items:baseline;gap:10px;border-bottom:1.5px solid var(--ink);padding-bottom:5px;}
+.lec-head .no{font-size:13px;color:var(--muted);}
+.lec-head h2{margin:0;font-size:23px;font-weight:700;letter-spacing:.02em;}
+.lec-head .star{margin-left:auto;color:#c98a2a;font-size:14px;letter-spacing:.08em;white-space:nowrap;}
+.meta{margin:6px 0 0;font-size:12.5px;color:var(--muted);}
+.method{
+  margin:3mm 0 5mm;padding:3mm 4mm;background:#fcfaf6;border-left:3px solid var(--brand);
+  font-size:13.5px;color:var(--ink-2);
+}
+.part{
+  margin:6mm 0 2mm;font-size:14px;font-weight:700;letter-spacing:.06em;
+  padding-bottom:2px;border-bottom:1px dashed var(--line);
+}
+
+/* 题 */
+.item{margin:3.2mm 0 0;break-inside:avoid;page-break-inside:avoid;}
+.q{display:flex;gap:6px;font-size:16px;}
+.q .n{flex:none;width:1.6em;color:var(--ink-2);}
+.passage{
+  margin:1.5mm 0 2mm 2.2em;padding:2mm 3mm;background:#fbf9f4;
+  border:1px solid var(--line-2);font-size:14.5px;line-height:2;
+}
+/* 田字格：一格 13mm，十字虚线用两层线性渐变画 */
+.tz-box{margin:1.5mm 0 0 2.2em;}
+.tz{display:flex;gap:0;margin:0 0 -1px;}
+.tz:last-child{margin-bottom:0;}
+.tz i{
+  display:block;width:13mm;height:13mm;border:1px solid var(--tz);
+  background:
+    linear-gradient(to right,transparent calc(50% - .5px),var(--tz) calc(50% - .5px),var(--tz) calc(50% + .5px),transparent calc(50% + .5px)),
+    linear-gradient(to bottom,transparent calc(50% - .5px),var(--tz) calc(50% - .5px),var(--tz) calc(50% + .5px),transparent calc(50% + .5px));
+  background-size:100% 100%;
+  margin-left:-1px;
+}
+.tz i:first-child{margin-left:0;}
+/* 数学：一个答题框（列竖式、写算式都在里面），不画田字格 */
+.line-ans{
+  margin:1.6mm 0 0 2.2em;height:12mm;border:1px dashed #cbb894;border-radius:3px;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 5.9mm,#f0ead9 5.9mm,#f0ead9 6mm);
+}
+/* 选一选：选项一行两个，前面留圈选的圈 */
+.opts{
+  display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 8mm;
+  margin:1.5mm 0 0 2.2em;font-size:15px;
+}
+.opts span{display:inline-flex;align-items:center;gap:4px;}
+.opts b{font-weight:400;color:var(--muted);}
+.opts em{
+  font-style:normal;display:inline-block;width:9mm;height:9mm;border:1px solid var(--line);
+  border-radius:50%;flex:none;
+}
+
+/* 答案 */
+.ans{break-before:page;page-break-before:always;}
+.ans h3{margin:0 0 3mm;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:3px;}
+.ans ol{margin:0;padding-left:1.6em;font-size:14px;}
+.ans li{margin:2mm 0;break-inside:avoid;}
+.ans li b{font-weight:700;color:#245c3a;}
+.ans li span{color:var(--ink-2);font-size:13px;}
+body.no-ans .ans{display:none;}
+
+/* 页脚 */
+.foot-line{
+  margin-top:6mm;padding-top:3mm;border-top:1px solid var(--line-2);
+  font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;
+}
+
+/* ---------- 打印 ---------- */
+@page{size:A4;margin:14mm 13mm 16mm;}
+@media print{
+  body{background:#fff;font-size:15px;}
+  .bar{display:none;}
+  .sheet{
+    width:auto;min-height:0;margin:0;padding:0;box-shadow:none;
+  }
+  .cover{height:calc(297mm - 30mm);}
+  .lec{break-before:page;}
+  .lec.first{break-before:auto;}
+  a{color:inherit;text-decoration:none;}
+}
+
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="t">数学 三年级下册 · 内容拓展 练习纸</span>
+  <span class="sub">20 讲 · 每讲 1 页题 + 1 页答案 · A4</span>
+  <span class="grow"></span>
+  <label><input type="checkbox" id="ans-toggle" checked> 连答案一起印</label>
+  <button type="button" id="btn-print">打印 / 存 PDF</button>
+  <div class="toc" id="toc"></div>
+</div>
+
+<div id="sheets"></div>
+
+<script id="data" type="application/json">{"book_id":"math-g3b","subject":"math","book_short":"数学 三年级下册","source":{"name":"三年级《满分数学》电子书讲义"},"topics":[{"id":"addl-math-g3b-01","no":1,"title":"除数是一位数的除法","star":3,"unit_cn":"二","points":["商是几位数","商中间的 0","商末尾的 0"],"drills":[{"q":"622÷3、321÷8 各是多少？","a":"207…1、40…1","why":"注意商中间的 0 和末尾的 0。","lines":[]},{"q":"404÷4 = ？","a":"101","why":"十位落下来不够除，商 0。","lines":[]},{"q":"630÷7 = ？","a":"90","why":"末尾 0 直接上商。","lines":[]}],"quiz":[{"q":"622÷3=（　）","opts":["207…1","206…4","208","207"],"a":0,"why":"余数要写。","lines":[]},{"q":"商中间出现 0，是因为那一位（　）","opts":["是 0","不够除","除尽了","余数是 0"],"a":1,"why":"不够除就商 0 占位。","lines":[]},{"q":"321÷8=（　）","opts":["40…1","4…1","41","39…9"],"a":0,"why":"3 不够除。","lines":[]}]},{"id":"addl-math-g3b-02","no":2,"title":"除法竖式谜（一）","star":4,"unit_cn":"","points":["每一行是什么","四种分析","符号谜"],"drills":[{"q":"一个除法竖式，除数是 7、商是 4，横线上应写什么？","a":"28","why":"商×除数。","lines":[]},{"q":"□ ÷ 6 = 8 … □，余数最大是几？","a":"5","why":"比除数小 1。","lines":[]},{"q":"45 ÷ 6 的商和余数各是几？","a":"商 7、余 3","why":"42+3=45。","lines":[]}],"quiz":[{"q":"余数一定比除数（　）","opts":["大","小","相等","无关"],"a":1,"why":"否则还能再商一。","lines":[]},{"q":"□÷6=8…□，余数最大是（　）","opts":["5","6","7","4"],"a":0,"why":"6−1。","lines":[]},{"q":"45÷6=（　）","opts":["7…3","6…9","8…3","7…4"],"a":0,"why":"6×7+3。","lines":[]}]},{"id":"addl-math-g3b-03","no":3,"title":"归一归总问题","star":3,"unit_cn":"二","points":["三条关系式","双归一","对比法"],"drills":[{"q":"一只熊猫 4 小时吃 20 斤竹子，6 小时吃几斤？","a":"30 斤","why":"20÷4×6。","lines":[]},{"q":"同一只熊猫吃完 125 斤竹子要几小时？","a":"25 小时","why":"125÷5。","lines":[]},{"q":"4 只松鼠 6 天吃 480 个松果，6 只松鼠 5 天吃几个？","a":"600 个","why":"1 只 1 天 20 个。","lines":[]}],"quiz":[{"q":"一份量 =（　）","opts":["总数×份数","总数÷份数","总数+份数","份数÷总数"],"a":1,"why":"归一。","lines":[]},{"q":"4 小时 20 斤，6 小时（　）斤","opts":["30","24","26","40"],"a":0,"why":"5×6。","lines":[]},{"q":"吃完 125 斤要（　）小时","opts":["20","25","30","5"],"a":1,"why":"125÷5。","lines":[]}]},{"id":"addl-math-g3b-04","no":4,"title":"认识面积（一）","star":3,"unit_cn":"四","points":["面积与单位","两个公式","三类应用"],"drills":[{"q":"长 10 米、宽 8 米的长方形，面积是多少？","a":"80 平方米","why":"长×宽。","lines":[]},{"q":"压路机每分钟行 4 米、滚筒宽 30 分米，6 分钟压多少平方米？","a":"72 平方米","why":"30 分米 = 3 米，4×6×3。","lines":[]},{"q":"厨房长 4 米、宽 3 米，用每块 2 平方分米的地砖，需要多少块？","a":"600 块","why":"12 平方米 = 1200 平方分米，÷2。","lines":[]}],"quiz":[{"q":"1 平方米 =（　）平方分米","opts":["10","100","1000","10000"],"a":1,"why":"面积进率 100。","lines":[]},{"q":"长方形面积 =（　）","opts":["长+宽","长×宽","(长+宽)×2","长×2"],"a":1,"why":"铺满的格数。","lines":[]},{"q":"长 10、宽 8 的面积是（　）平方米","opts":["18","80","36","40"],"a":1,"why":"10×8。","lines":[]}]},{"id":"addl-math-g3b-05","no":5,"title":"认识面积（二）","star":3,"unit_cn":"四","points":["两组公式并排","周长相等谁面积大","不能直接比"],"drills":[{"q":"一根铁丝围成长 8 米、面积 32 平方米的长方形，宽几米？改围成正方形，面积多少？","a":"宽 4 米；36 平方米","why":"周长 24，边长 6。","lines":[]},{"q":"周长 40 厘米的正方形，面积是多少？","a":"100 平方厘米","why":"边长 10。","lines":[]},{"q":"周长 24 厘米的正方形，面积是多少？","a":"36 平方厘米","why":"边长 6。","lines":[]}],"quiz":[{"q":"周长相等的长方形和正方形，（　）面积大","opts":["长方形","正方形","一样","不能定"],"a":1,"why":"越接近越大。","lines":[]},{"q":"面积和周长（　）","opts":["能比大小","不能比","总是相等","面积一定大"],"a":1,"why":"单位不同。","lines":[]},{"q":"周长 24 的正方形，面积（　）平方厘米","opts":["24","36","144","16"],"a":1,"why":"6×6。","lines":[]}]},{"id":"addl-math-g3b-06","no":6,"title":"巧求面积","star":4,"unit_cn":"","points":["分割法","补全法","边引发的面积变化"],"drills":[{"q":"一个长方形宽不变，长增加 8 米面积增加 72 平方米；长不变、宽减少 4 米面积减少 48 平方米。原面积多少？","a":"108 平方米","why":"宽 9、长 12。","lines":[]},{"q":"长 28 米、宽 10 米的绿地上修两条宽 2 米的小路，绿地面积多少？","a":"208 平方米","why":"(28−2)×(10−2)。","lines":[]},{"q":"正方形边长同时增加 4 分米，面积增加 64 平方分米，原面积多少？","a":"36 平方分米","why":"原边长 6。","lines":[]}],"quiz":[{"q":"不规则图形求面积常用（　）","opts":["分割和补全","平移","标向","旋转"],"a":0,"why":"化成规则图形。","lines":[]},{"q":"一边变时，先求（　）","opts":["变的那条边","不变的那条边","周长","对角线"],"a":1,"why":"面积增量除以它。","lines":[]},{"q":"补全法：面积 = 大长方形 −（　）","opts":["周长","空白部分","长","宽"],"a":1,"why":"减去多出来的。","lines":[]}]},{"id":"addl-math-g3b-07","no":7,"title":"年月日（一）","star":3,"unit_cn":"六","points":["大月、小月、2 月","平年与闰年","日历里的周期"],"drills":[{"q":"一年有几个大月、几个小月？","a":"7 个大月、4 个小月","why":"2 月是特殊月。","lines":[]},{"q":"2024 年是闰年吗？1900 年呢？","a":"2024 是闰年；1900 不是","why":"整百年要 400 的倍数。","lines":[]},{"q":"牛奶 2023.02.03 生产、保质期 90 天，到 2023.05.02 还能喝吗？","a":"能喝","why":"90 天到 5 月 3 日。","lines":[]}],"quiz":[{"q":"大月有（　）天","opts":["28","30","31","29"],"a":2,"why":"1、3、5、7、8、10、12。","lines":[]},{"q":"闰年 2 月有（　）天","opts":["28","29","30","31"],"a":1,"why":"闰年多一天。","lines":[]},{"q":"2024 年是（　）","opts":["平年","闰年","不能定","大年"],"a":1,"why":"4 的倍数。","lines":[]}]},{"id":"addl-math-g3b-08","no":8,"title":"年月日（二）","star":4,"unit_cn":"六","points":["两种计时法互转","跨天的时间","按时刻表算"],"drills":[{"q":"下午 4 时用 24 时计时法表示是几时？","a":"16 时","why":"4+12。","lines":[]},{"q":"17 时是下午几时？","a":"下午 5 时","why":"17−12。","lines":[]},{"q":"动车 6 时首班、每 2 小时一班，第 5 趟几点开？","a":"14 时","why":"6+4×2。","lines":[]}],"quiz":[{"q":"下午 4 时 =（　）时","opts":["14","16","4","20"],"a":1,"why":"整时 +12。","lines":[]},{"q":"20 时是（　）","opts":["上午 8 时","晚上 8 时","下午 8 时","晚上 10 时"],"a":1,"why":"20−12=8。","lines":[]},{"q":"6 时首班、每 2 小时一班，第 5 趟（　）时","opts":["12","14","16","18"],"a":1,"why":"6+8。","lines":[]}]},{"id":"addl-math-g3b-09","no":9,"title":"小数认识（一）","star":3,"unit_cn":"七","points":["小数与分数","读法","比大小与加减"],"drills":[{"q":"0.6 + 0.7 = ？","a":"1.3","why":"十分位 13 进 1。","lines":[]},{"q":"15 + 9.8 = ？","a":"24.8","why":"小数点对齐。","lines":[]},{"q":"把 2.6、0.8、0.09、15.06、10.12 从小到大排。","a":"0.09 < 0.8 < 2.6 < 10.12 < 15.06","why":"先比整数部分。","lines":[]}],"quiz":[{"q":"0.6+0.7=（　）","opts":["1.3","0.13","13","1.03"],"a":0,"why":"进 1。","lines":[]},{"q":"1.5−0.9=（　）","opts":["0.6","0.06","6","1.6"],"a":0,"why":"借 1 当 10。","lines":[]},{"q":"10−3.8=（　）","opts":["7.2","6.2","6.8","3.8"],"a":1,"why":"10.0−3.8。","lines":[]}]},{"id":"addl-math-g3b-10","no":10,"title":"小数认识（二）","star":4,"unit_cn":"七","points":["往返多走多少","分段计费","小数数字谜"],"drills":[{"q":"从家走 0.6 千米发现忘带书包又回家，比平时多走几千米？","a":"1.2 千米","why":"0.6×2。","lines":[]},{"q":"出租车 3 千米以内 10 元、超出每千米 1.5 元（不足 1 千米按 1 千米），4.5 千米要多少钱？","a":"13 元","why":"按 5 千米，超 2 千米。","lines":[]},{"q":"1.2 米 + 0.5 米 = ？","a":"1.7 米","why":"小数点对齐。","lines":[]}],"quiz":[{"q":"往返一次多走（　）倍那段路","opts":["1","2","3","0.5"],"a":1,"why":"去+回。","lines":[]},{"q":"4.5 千米按（　）千米算","opts":["4","5","4.5","6"],"a":1,"why":"不足按 1 算。","lines":[]},{"q":"10+2×1.5=（　）","opts":["13","11.5","12","14"],"a":0,"why":"起步价 + 超出。","lines":[]}]},{"id":"addl-math-g3b-11","no":11,"title":"加乘原理","star":4,"unit_cn":"","points":["加法原理","乘法原理","组数题"],"drills":[{"q":"4 个好朋友站成一排拍照，一共有几种站法？","a":"24 种","why":"4×3×2×1。","lines":[]},{"q":"6 个好朋友每两人打一次电话，一共打几次？","a":"15 次","why":"6×5÷2。","lines":[]},{"q":"用 0、1、2、3 组成无重复数字的三位数，能组成几个？","a":"18 个","why":"最高位 3 选，3×3×2。","lines":[]}],"quiz":[{"q":"分类完成一件事用（　）","opts":["加法","乘法","减法","除法"],"a":0,"why":"类类独立。","lines":[]},{"q":"4 人站一排有（　）种","opts":["12","24","16","4"],"a":1,"why":"4×3×2×1。","lines":[]},{"q":"6 人两两打电话共（　）次","opts":["12","15","30","6"],"a":1,"why":"每两人算一次。","lines":[]}]},{"id":"addl-math-g3b-12","no":12,"title":"整数巧算（四）","star":4,"unit_cn":"","points":["交换、结合与好朋友数","分配律","提取公因数"],"drills":[{"q":"(100+8)×125 = ？","a":"13500","why":"12500+1000。","lines":[]},{"q":"25×99 = ？","a":"2475","why":"2500−25。","lines":[]},{"q":"67×43+67×58−67 = ？","a":"6700","why":"67×(43+58−1)。","lines":[]}],"quiz":[{"q":"4×25=（　）","opts":["10","100","1000","90"],"a":1,"why":"好朋友数。","lines":[]},{"q":"25×99=（　）","opts":["2475","2500","2525","2400"],"a":0,"why":"减去 1 个 25。","lines":[]},{"q":"67×43+67×58−67=（　）","opts":["6600","6700","670","6767"],"a":1,"why":"67×100。","lines":[]}]},{"id":"addl-math-g3b-13","no":13,"title":"整数巧算（五）","star":4,"unit_cn":"","points":["抱符号搬家","添去括号","连除与商不变"],"drills":[{"q":"350×2÷7 = ？","a":"100","why":"350÷7=50，50×2。","lines":[]},{"q":"8000÷64 = ？","a":"125","why":"拆成 ÷8÷8。","lines":[]},{"q":"24×50÷25 = ？","a":"48","why":"先 50÷25=2。","lines":[]}],"quiz":[{"q":"a÷b÷c =（　）","opts":["a÷(b×c)","a÷b×c","a×(b÷c)","a×b×c"],"a":0,"why":"连除变除以积。","lines":[]},{"q":"8000÷64=（　）","opts":["125","12.5","800","160"],"a":0,"why":"÷8÷8。","lines":[]},{"q":"被除数和除数同时乘 5，商（　）","opts":["变大","变小","不变","不确定"],"a":2,"why":"商不变性质。","lines":[]}]},{"id":"addl-math-g3b-14","no":14,"title":"还原问题（二）","star":4,"unit_cn":"","points":["火车图","增加 2 倍","多量还原"],"drills":[{"q":"一个数乘 3 再加 5 得 26，这个数是多少？","a":"7","why":"倒推 (26−5)÷3。","lines":[]},{"q":"三棵树共 96 只鸟，三棵之间飞来飞去后数量相等，原来第一棵有几只？","a":"40 只","why":"最后各 32，倒推 +20−12。","lines":[]},{"q":"甲、乙、丙最后各有 27 颗糖（每次分给对方、使对方增加 2 倍），甲原来多少颗？","a":"55 颗","why":"倒推三步。","lines":[]}],"quiz":[{"q":"倒推时符号要（　）","opts":["不变","相反","相加","相乘"],"a":1,"why":"加变减、乘变除。","lines":[]},{"q":"乘 3 加 5 得 26，原数是（　）","opts":["7","9","11","21"],"a":0,"why":"21÷3。","lines":[]},{"q":"三棵共 96 只、最后相等，第一棵原来（　）只","opts":["32","40","44","36"],"a":1,"why":"32+20−12。","lines":[]}]},{"id":"addl-math-g3b-15","no":15,"title":"方阵问题","star":4,"unit_cn":"","points":["三个公式","相邻层的差","空心方阵"],"drills":[{"q":"49 只刺猬站成实心方阵，最外层每边几只？","a":"7 只","why":"7×7=49。","lines":[]},{"q":"最外层每边 12 人的实心方阵，最外层一共几人？","a":"44 人","why":"(12−1)×4。","lines":[]},{"q":"三层空心方阵最外层 32 只，最内层每边几只？","a":"5 只","why":"32÷4+1=9，内两层各少 2。","lines":[]}],"quiz":[{"q":"最外层 =（每边数−1）×（　）","opts":["2","4","3","8"],"a":1,"why":"四条边。","lines":[]},{"q":"最外层 32，每边（　）","opts":["8","9","10","7"],"a":1,"why":"32÷4+1。","lines":[]},{"q":"相邻两层相差（　）","opts":["2","4","8","6"],"a":2,"why":"每边少 2，四条边共 8。","lines":[]}]},{"id":"addl-math-g3b-16","no":16,"title":"多笔画","star":4,"unit_cn":"","points":["笔数公式","一笔画的起点","添线、去线"],"drills":[{"q":"奇点 6 个的图形最少要几笔？","a":"3 笔","why":"6÷2。","lines":[]},{"q":"奇点 4 个的图形，最少添几条线能一笔画？","a":"1 条","why":"连两个奇点，剩 2 个。","lines":[]},{"q":"一个图形要 3 笔画完，奇点有几个？","a":"6 个","why":"3×2。","lines":[]}],"quiz":[{"q":"多笔画笔数 = 奇点数 ÷（　）","opts":["1","2","3","4"],"a":1,"why":"一笔连两个奇点。","lines":[]},{"q":"奇点 6 个要（　）笔","opts":["2","3","4","6"],"a":1,"why":"6÷2。","lines":[]},{"q":"一笔画的奇点可以是（　）个","opts":["1","2","3","4"],"a":1,"why":"0 或 2。","lines":[]}]},{"id":"addl-math-g3b-17","no":17,"title":"最短路线","star":5,"unit_cn":"","points":["标数法","断点型","必过型"],"drills":[{"q":"2×2 方格从 A 到对角 B，最短路线有几条？","a":"6 条","why":"标数法逐格加。","lines":[]},{"q":"3 步横、2 步竖的格线，从一角到对角有几条？","a":"10 条","why":"标数累加。","lines":[]},{"q":"某点设了陷阱不能通过，这一点标几？","a":"0","why":"经过它的路线都不算。","lines":[]}],"quiz":[{"q":"标数法：起点所在行列都标（　）","opts":["0","1","2","步数"],"a":1,"why":"只有一种走法到这里。","lines":[]},{"q":"2×2 方格从一角到对角（　）条","opts":["4","6","8","2"],"a":1,"why":"标数得 6。","lines":[]},{"q":"断点处标（　）","opts":["1","0","−1","2"],"a":1,"why":"走不通。","lines":[]}]},{"id":"addl-math-g3b-18","no":18,"title":"幻方","star":4,"unit_cn":"","points":["两条硬规律","怎么下手","找公共点"],"drills":[{"q":"三阶幻方中心是 5，幻和是多少？","a":"15","why":"5×3。","lines":[]},{"q":"三阶幻方幻和是 27，中心是几？","a":"9","why":"27÷3。","lines":[]},{"q":"三阶幻方一条线上两端是 4 和 8，中心是几？","a":"6","why":"(4+8)÷2。","lines":[]}],"quiz":[{"q":"幻和 = 中心数 ×（　）","opts":["2","3","4","一半"],"a":1,"why":"硬规律。","lines":[]},{"q":"中心 5，幻和（　）","opts":["10","15","20","25"],"a":1,"why":"5×3。","lines":[]},{"q":"两端和 12，中心（　）","opts":["4","6","8","12"],"a":1,"why":"12÷2。","lines":[]}]},{"id":"addl-math-g3b-19","no":19,"title":"逻辑推理（三）","star":4,"unit_cn":"","points":["矛盾与一致","按数量定真假","假设法"],"drills":[{"q":"四个人里只有一个说假话：长颈鹿「不是我」、狮子「松鼠是小偷」、企鹅「狮子是小偷」、松鼠「也不是我」。谁是小偷？","a":"狮子","why":"只有狮子那句假。","lines":[]},{"q":"甲乙丙赛跑只有一人说对：甲「我第一」、乙「我第一」、丙「我在甲后面」，谁第一？","a":"甲","why":"甲第一时只有甲说对。","lines":[]},{"q":"甲说「乙偷的」、乙说「丙偷的」、丙说「我没偷」，只有一人说真话，谁偷的？","a":"丙","why":"丙偷时只有乙说真。","lines":[]}],"quiz":[{"q":"矛盾的两句话（　）","opts":["同真同假","一真一假","都假","都真"],"a":1,"why":"不能同真也不能同假。","lines":[]},{"q":"一致的两句话（　）","opts":["同真同假","一真一假","都假","不能判断"],"a":0,"why":"说的是一回事。","lines":[]},{"q":"只有一人说对：甲「我第一」、乙「我第一」、丙「我在甲后面」，第一是（　）","opts":["甲","乙","丙","不能定"],"a":0,"why":"代入验一遍。","lines":[]}]},{"id":"addl-math-g3b-20","no":20,"title":"趣味问题（二）","star":4,"unit_cn":"","points":["共存问题","次数公式","时间最短"],"drills":[{"q":"满满带狗、鸡、米过河，每次只能带一样，狗咬鸡、鸡吃米，第一步带什么？","a":"带鸡","why":"鸡和谁都不能单独留。","lines":[]},{"q":"4 头牛过河分别要 1、2、5、6 分钟，每次只能赶 2 头，最少几分钟？","a":"13 分钟","why":"快的来回送。","lines":[]},{"q":"要运 4 趟，一共要过几次河？","a":"7 次","why":"4×2−1。","lines":[]}],"quiz":[{"q":"过河次数 = 趟数×2（　）","opts":["+1","−1","×2","÷2"],"a":1,"why":"最后一趟不回。","lines":[]},{"q":"狗、鸡、米，第一次该带（　）","opts":["狗","鸡","米","都行"],"a":1,"why":"关键的那个先走。","lines":[]},{"q":"要让时间最短，让（　）来回送","opts":["最慢的","最快的","最重的","任意一头"],"a":1,"why":"来回的时间最省。","lines":[]}]}]}</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var CN = ['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function stars(n){ n = Math.max(0, Math.min(5, n|0)); return '★'.repeat(n) + '☆'.repeat(5 - n); }
+  function el(tag, cls, html){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function tz(n){
+    /* 一格 13mm，一行 12 格。答案长过 12 格就自动多给一行（最多两行），
+       低年级最长的那道「一片片叶子从树上落下来」正好两行写完。 */
+    var rows = Math.min(2, Math.max(1, Math.ceil((n || 0) / 12)));
+    var box = el('div', 'tz-box');
+    for (var r = 0; r < rows; r++) {
+      var d = el('div', 'tz');
+      for (var i = 0; i < 12; i++) d.appendChild(el('i'));
+      box.appendChild(d);
+    }
+    return box;
+  }
+  /* 答题区：语文给田字格（写字要占格），数学给一个答题框（列竖式、写算式都够） */
+  function ansArea(expect){
+    if (D.subject === 'math') return el('div', 'line-ans');
+    return tz((expect || '').length);
+  }
+
+  var host = document.getElementById('sheets');
+
+  /* 封面 */
+  var cover = el('div', 'sheet cover');
+  cover.appendChild(el('div', 'kicker', '内容拓展 · 选修（非课本内容）'));
+  cover.appendChild(el('h1', null, esc(D.book_short) + '<br>通关练习纸'));
+  cover.appendChild(el('div', 'sub', '共 ' + D.topics.length + ' 讲 · 每讲一页题、一页答案 · A4 双面打印即可装订'));
+  cover.appendChild(el('div', 'rule'));
+  var toc = el('div', 'toc');
+  D.topics.forEach(function(t){
+    var row = el('div');
+    row.appendChild(el('div', 'n', '第' + CN[t.no] + '讲'));
+    row.appendChild(el('div', null, esc(t.title)));
+    row.appendChild(el('div', 's', stars(t.star)));
+    toc.appendChild(row);
+  });
+  cover.appendChild(toc);
+  cover.appendChild(el('div', 'note',
+    '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；<b>每道题与答案都是本项目自己编的</b>，讲义原卷与逐题解析没有搬进来。'
+    + '<br>一页题、一页答案：先让孩子写完，再翻过来对答案。答错的那一道，回到册页那一讲的「练一练」再判一次，会进错题本。'));
+  cover.appendChild(el('div', 'foot',
+    '对应册页：' + esc(D.book_short) + ' → 左栏「内容拓展 · 选修（非课本内容）」<br>'
+    + '计量口径：内容拓展不计课时、不进检索、不进首页计数（SPEC §5.22）'));
+  host.appendChild(cover);
+
+  /* 每讲 */
+  D.topics.forEach(function(t, idx){
+    var lec = el('div', 'lec' + (idx === 0 ? ' first' : ''));
+    lec.id = t.id;
+
+    var head = el('div', 'lec-head');
+    head.appendChild(el('span', 'no', '第' + CN[t.no] + '讲'));
+    head.appendChild(el('h2', null, esc(t.title)));
+    head.appendChild(el('span', 'star', stars(t.star)));
+    lec.appendChild(head);
+
+    var meta = [];
+    if (t.unit_cn) meta.push('对应教材：第' + t.unit_cn + '单元');
+    meta.push('难度 ' + t.star + ' / 5');
+    meta.push('题 ' + (t.drills.length + t.quiz.length) + ' 道');
+    lec.appendChild(el('p', 'meta', esc(meta.join(' · '))));
+
+    if (t.points && t.points.length) {
+      lec.appendChild(el('div', 'method', '<b>方法提醒：</b>' + t.points.map(function(p){ return esc(p); }).join(' · ')));
+    }
+
+    /* 一、写一写（drills）：语文是写字、加标点；数学是算一算 */
+    lec.appendChild(el('div', 'part', D.subject === 'math' ? '一、算一算' : '一、写一写'));
+    t.drills.forEach(function(d, i){
+      var it = el('div', 'item');
+      var q = el('div', 'q');
+      q.appendChild(el('span', 'n', (i + 1) + '.'));
+      var body = el('div', null, esc(d.q));
+      if (d.lines && d.lines.length) {
+        var ps = el('div', 'passage');
+        d.lines.forEach(function(l){ ps.appendChild(el('div', null, esc(l))); });
+        body.appendChild(ps);
+      }
+      q.appendChild(body);
+      it.appendChild(q);
+      it.appendChild(ansArea(d.a));
+      lec.appendChild(it);
+    });
+
+    /* 二、选一选（quiz） */
+    if (t.quiz && t.quiz.length) {
+      lec.appendChild(el('div', 'part', '二、选一选（把对的圈起来）'));
+      t.quiz.forEach(function(qq, i){
+        var it = el('div', 'item');
+        var q = el('div', 'q');
+        q.appendChild(el('span', 'n', (i + 1) + '.'));
+        var body = el('div', null, esc(qq.q));
+        if (qq.lines && qq.lines.length) {
+          var ps = el('div', 'passage');
+          qq.lines.forEach(function(l){ ps.appendChild(el('div', null, esc(l))); });
+          body.appendChild(ps);
+        }
+        q.appendChild(body);
+        it.appendChild(q);
+        if (qq.opts && qq.opts.length) {
+          var opts = el('div', 'opts');
+          qq.opts.forEach(function(o, k){
+            var sp = el('span');
+            sp.appendChild(el('b', null, 'ABCD'[k]));
+            sp.appendChild(el('em'));
+            sp.appendChild(document.createTextNode(esc(o)));
+            opts.appendChild(sp);
+          });
+          it.appendChild(opts);
+        }
+        lec.appendChild(it);
+      });
+    }
+
+    var fl = el('div', 'foot-line');
+    fl.appendChild(el('span', null, esc(D.book_short) + ' · 内容拓展 · 第' + CN[t.no] + '讲 ' + esc(t.title)));
+    fl.appendChild(el('span', null, '姓名／日期：＿＿＿＿＿＿'));
+    lec.appendChild(fl);
+
+    /* 答案页 */
+    var ans = el('div', 'sheet ans');
+    ans.appendChild(el('h3', null, '第' + CN[t.no] + '讲　' + esc(t.title) + '　参考答案'));
+    var ol = el('ol');
+    t.drills.forEach(function(d){
+      var li = el('li');
+      li.appendChild(el('b', null, esc(d.a)));
+      if (d.why) li.appendChild(el('span', null, '　' + esc(d.why)));
+      ol.appendChild(li);
+    });
+    t.quiz.forEach(function(qq){
+      var li = el('li');
+      var letter = qq.opts ? ('ABCD'[qq.a] || '') : '';
+      li.appendChild(el('b', null, letter + '　' + esc(qq.opts ? qq.opts[qq.a] : '')));
+      if (qq.why) li.appendChild(el('span', null, '　' + esc(qq.why)));
+      ol.appendChild(li);
+    });
+    ans.appendChild(ol);
+    var af = el('div', 'foot-line');
+    af.appendChild(el('span', null, '答案与题目同为本项目自编，供家长核对'));
+    af.appendChild(el('span', null, esc(D.book_short)));
+    ans.appendChild(af);
+
+    lec.appendChild(ans);
+    host.appendChild(lec);
+  });
+
+  /* 工具栏目录 */
+  var tocBar = document.getElementById('toc');
+  D.topics.forEach(function(t){
+    var a = el('a', null, '第' + CN[t.no] + '讲 ' + esc(t.title));
+    a.href = '#' + t.id;
+    tocBar.appendChild(a);
+  });
+
+  document.getElementById('btn-print').addEventListener('click', function(){ window.print(); });
+  var tg = document.getElementById('ans-toggle');
+  tg.addEventListener('change', function(){ document.body.classList.toggle('no-ans', !tg.checked); });
+  if (location.hash) {
+    var target = document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView();
+  }
+})();
+</script>
+</body>
+</html>

@@ -34,6 +34,12 @@
   --radius-sm: 12px;       /* 小卡、按钮、输入框 */
   --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
 
+  /* —— 版心 ——
+     D-287：以前每个模板各自写死 1080，1440 屏两侧白掉 190×2。
+     现在一处定义、各页引用，宽屏自动用满，窄屏仍按 100% 走。
+     定 1320 而不是不限：正文一行还是得在能读的宽度里（约 60–70 个汉字）。 */
+  --page-max: 1320px;
+
   /* —— 字体 ——
      拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
      以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
@@ -119,7 +125,7 @@ button { font-family: inherit; cursor: pointer; }
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 34px 20px 10px;
 }
@@ -250,7 +256,7 @@ button { font-family: inherit; cursor: pointer; }
   *{box-sizing:border-box}
   body{font-size:16px;line-height:1.7}
   /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留数学自己的语义色和正文 */
-  main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+  main{max-width:var(--page-max);margin:0 auto;padding:20px 16px 60px}
   .layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
   @media(max-width: 820px){.layout{grid-template-columns:minmax(0,1fr)}}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
@@ -368,6 +374,12 @@ button { font-family: inherit; cursor: pointer; }
                border-radius:0 10px 10px 0;background:#f6faff;font-size:13.5px;line-height:1.8;margin-bottom:16px}
   .addl-banner b{display:block;color:var(--brand-deep);margin-bottom:3px;font-size:14px}
   .addl-banner span{display:block;color:var(--muted,var(--dim))}
+  /* 打印练习纸的入口（D-298）：总表横幅里与每讲开头各一处 */
+  .addl-print-lnk{display:inline-block;margin:6px 0 10px;padding:4px 11px;font-size:12.5px;
+                  color:#8a5a12;text-decoration:none;background:#fdf6e6;border-radius:999px;
+                  box-shadow:inset 0 0 0 1px #f0dcb4}
+  .addl-print-lnk:hover{background:#fbeed2;color:#6f4709}
+  .addl-banner .addl-print-lnk{margin:8px 0 0}
   .addl-band{margin:26px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
   .addl-band b{font-size:16px}
   .addl-band span{display:block;color:var(--dim);font-size:12.5px;margin-top:3px}
@@ -414,7 +426,7 @@ button { font-family: inherit; cursor: pointer; }
              background:#f6faff;font-size:13.5px;line-height:1.8}
   .unit-addl a{font-weight:600;text-decoration:none}
   .addl-sec.flash{animation:secflash 1.6s ease-out}
-  footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
+  footer{max-width:var(--page-max);margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
   a{color:var(--brand)}
   .src-line{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);
             color:var(--dim);font-size:12px}
@@ -1872,6 +1884,13 @@ function addlSection(t){
 
   if(t.why) sec.appendChild(el('div', 'why', t.why));
 
+  /* 打印这一讲：A4 练习纸（题一页、答案一页）。只印自编题（D-298） */
+  var pl = el('a', 'addl-print-lnk', '打印这一讲 · A4 练习纸（题一页 / 答案一页）→');
+  pl.href = 'addl-print.html#' + t.id;
+  pl.target = '_blank';
+  pl.rel = 'noopener';
+  sec.appendChild(pl);
+
   var chain = [];
   if(t.pre) chain.push('往前面学：' + t.pre);
   if(t.later) chain.push('往后面学：' + t.later);
@@ -2032,6 +2051,11 @@ function renderAddlIndex(jumpId){
     + (meta.source && meta.source.note ? '：' + meta.source.note : '')
     + ' 题干、答案与练习题本项目另编，原卷与解析没有搬进来。'
     + '每一讲末尾「练一练」当场判对错，做错的自动进数学错题本。讲名右边的星是难度自评：1 星最好懂，5 星最难。'));
+  var pAll = el('a', 'addl-print-lnk', '打印整册练习纸 · A4（每讲一页题 + 一页答案）→');
+  pAll.href = 'addl-print.html';
+  pAll.target = '_blank';
+  pAll.rel = 'noopener';
+  banner.appendChild(pAll);
   p.appendChild(banner);
 
   /* 一屏看全：每讲一行，点一行滚到那一节 */

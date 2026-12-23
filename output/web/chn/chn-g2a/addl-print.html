@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>语文 二年级上册 · 内容拓展 练习纸</title>
+<style>
+/* 内容拓展 · 练习纸（A4 打印）
+   口径：只印自编的题（drills / quiz），不搬讲义原卷与解析；不进检索、不进首页计数。
+   一讲 = 一页题 + 一页答案；册级另有封面页与目录。 */
+
+:root{
+  --ink:#1f1b16;
+  --ink-2:#4a423a;
+  --muted:#7b726a;
+  --line:#d8d3cb;
+  --line-2:#e8e4dc;
+  --tz:#d9a3a3;
+  --brand:#b4691f;
+  --paper:#fff;
+  --bar:#fbf7ef;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:#f0ece4;
+  color:var(--ink);
+  font-family:"Kaiti SC","KaiTi","STKaiti","楷体","Songti SC",serif;
+  font-size:15px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 屏幕上的工具栏（打印时隐藏） ---------- */
+.bar{
+  position:sticky; top:0; z-index:9;
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px;
+  padding:10px 18px;
+  background:var(--bar);
+  border-bottom:1px solid var(--line);
+  font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:13px;
+}
+.bar .t{font-weight:700;font-size:14px;}
+.bar .sub{color:var(--muted);}
+.bar .grow{flex:1;}
+.bar button{
+  font:inherit; padding:6px 14px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--brand); background:var(--brand); color:#fff;
+}
+.bar label{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);cursor:pointer;}
+.bar .toc{display:flex;flex-wrap:wrap;gap:6px;width:100%;}
+.bar .toc a{
+  color:var(--ink-2);text-decoration:none;border:1px solid var(--line);
+  border-radius:999px;padding:2px 9px;font-size:12px;background:#fff;
+}
+.bar .toc a:hover{border-color:var(--brand);color:var(--brand);}
+
+/* ---------- 纸张 ---------- */
+.sheet{
+  width:210mm; min-height:297mm;
+  margin:16px auto; padding:16mm 15mm 18mm;
+  background:var(--paper);
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+  position:relative;
+}
+
+/* 封面 */
+.cover{display:flex;flex-direction:column;gap:0;}
+.cover .kicker{font-size:12px;letter-spacing:.18em;color:var(--muted);}
+.cover h1{margin:14mm 0 3mm;font-size:34px;line-height:1.3;font-weight:700;}
+.cover .sub{font-size:16px;color:var(--ink-2);}
+.cover .rule{height:2px;background:var(--ink);margin:8mm 0 6mm;}
+.cover .toc{font-size:14px;}
+.cover .toc div{display:flex;gap:8px;padding:3px 0;border-bottom:1px dotted var(--line);}
+.cover .toc .n{width:64px;color:var(--muted);white-space:nowrap;}
+.cover .toc .s{margin-left:auto;color:#c98a2a;letter-spacing:.06em;}
+.cover .foot{margin-top:auto;font-size:12px;color:var(--muted);line-height:1.9;}
+.cover .note{
+  margin-top:6mm;padding:4mm 5mm;border:1px solid var(--line-2);background:#fcfaf6;
+  font-size:12.5px;color:var(--ink-2);line-height:1.9;
+}
+
+/* 每讲头 */
+.lec{break-before:page;page-break-before:always;}
+.lec.first{break-before:auto;page-break-before:auto;}
+.lec-head{display:flex;align-items:baseline;gap:10px;border-bottom:1.5px solid var(--ink);padding-bottom:5px;}
+.lec-head .no{font-size:13px;color:var(--muted);}
+.lec-head h2{margin:0;font-size:23px;font-weight:700;letter-spacing:.02em;}
+.lec-head .star{margin-left:auto;color:#c98a2a;font-size:14px;letter-spacing:.08em;white-space:nowrap;}
+.meta{margin:6px 0 0;font-size:12.5px;color:var(--muted);}
+.method{
+  margin:3mm 0 5mm;padding:3mm 4mm;background:#fcfaf6;border-left:3px solid var(--brand);
+  font-size:13.5px;color:var(--ink-2);
+}
+.part{
+  margin:6mm 0 2mm;font-size:14px;font-weight:700;letter-spacing:.06em;
+  padding-bottom:2px;border-bottom:1px dashed var(--line);
+}
+
+/* 题 */
+.item{margin:3.2mm 0 0;break-inside:avoid;page-break-inside:avoid;}
+.q{display:flex;gap:6px;font-size:16px;}
+.q .n{flex:none;width:1.6em;color:var(--ink-2);}
+.passage{
+  margin:1.5mm 0 2mm 2.2em;padding:2mm 3mm;background:#fbf9f4;
+  border:1px solid var(--line-2);font-size:14.5px;line-height:2;
+}
+/* 田字格：一格 13mm，十字虚线用两层线性渐变画 */
+.tz-box{margin:1.5mm 0 0 2.2em;}
+.tz{display:flex;gap:0;margin:0 0 -1px;}
+.tz:last-child{margin-bottom:0;}
+.tz i{
+  display:block;width:13mm;height:13mm;border:1px solid var(--tz);
+  background:
+    linear-gradient(to right,transparent calc(50% - .5px),var(--tz) calc(50% - .5px),var(--tz) calc(50% + .5px),transparent calc(50% + .5px)),
+    linear-gradient(to bottom,transparent calc(50% - .5px),var(--tz) calc(50% - .5px),var(--tz) calc(50% + .5px),transparent calc(50% + .5px));
+  background-size:100% 100%;
+  margin-left:-1px;
+}
+.tz i:first-child{margin-left:0;}
+/* 数学：一个答题框（列竖式、写算式都在里面），不画田字格 */
+.line-ans{
+  margin:1.6mm 0 0 2.2em;height:12mm;border:1px dashed #cbb894;border-radius:3px;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 5.9mm,#f0ead9 5.9mm,#f0ead9 6mm);
+}
+/* 选一选：选项一行两个，前面留圈选的圈 */
+.opts{
+  display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 8mm;
+  margin:1.5mm 0 0 2.2em;font-size:15px;
+}
+.opts span{display:inline-flex;align-items:center;gap:4px;}
+.opts b{font-weight:400;color:var(--muted);}
+.opts em{
+  font-style:normal;display:inline-block;width:9mm;height:9mm;border:1px solid var(--line);
+  border-radius:50%;flex:none;
+}
+
+/* 答案 */
+.ans{break-before:page;page-break-before:always;}
+.ans h3{margin:0 0 3mm;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:3px;}
+.ans ol{margin:0;padding-left:1.6em;font-size:14px;}
+.ans li{margin:2mm 0;break-inside:avoid;}
+.ans li b{font-weight:700;color:#245c3a;}
+.ans li span{color:var(--ink-2);font-size:13px;}
+body.no-ans .ans{display:none;}
+
+/* 页脚 */
+.foot-line{
+  margin-top:6mm;padding-top:3mm;border-top:1px solid var(--line-2);
+  font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;
+}
+
+/* ---------- 打印 ---------- */
+@page{size:A4;margin:14mm 13mm 16mm;}
+@media print{
+  body{background:#fff;font-size:15px;}
+  .bar{display:none;}
+  .sheet{
+    width:auto;min-height:0;margin:0;padding:0;box-shadow:none;
+  }
+  .cover{height:calc(297mm - 30mm);}
+  .lec{break-before:page;}
+  .lec.first{break-before:auto;}
+  a{color:inherit;text-decoration:none;}
+}
+
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="t">语文 二年级上册 · 内容拓展 练习纸</span>
+  <span class="sub">14 讲 · 每讲 1 页题 + 1 页答案 · A4</span>
+  <span class="grow"></span>
+  <label><input type="checkbox" id="ans-toggle" checked> 连答案一起印</label>
+  <button type="button" id="btn-print">打印 / 存 PDF</button>
+  <div class="toc" id="toc"></div>
+</div>
+
+<div id="sheets"></div>
+
+<script id="data" type="application/json">{"book_id":"chn-g2a","subject":"chn","book_short":"语文 二年级上册","source":{"name":"二年级上册语文专项训练讲义（随堂笔记 + 通关手册）"},"topics":[{"id":"addl-g2a-01","no":1,"title":"用「在……在……在……」写四件事","star":2,"unit_cn":"一","points":["句式骨架：谁＋在哪儿＋做什么","四个地点、四件事都要换","地点排一个顺序"],"drills":[{"q":"照样子补写：小鸟在（  ）唱歌，在（  ）捉虫，在（  ）做窝。","a":"小鸟在树枝上唱歌，在草地上捉虫，在屋檐下做窝。","why":"三个地点要各是一个小鸟待得住的地方，事情要和地点配得上。","lines":[]},{"q":"把句子补完整：下课了，同学们在（  ），在（  ），在（  ）。","a":"下课了，同学们在教室里看书，在走廊上聊天，在操场上跳绳。","why":"「同学们」能同时出现在教室、走廊、操场，事情也是课间做得成的。","lines":[]},{"q":"这句错在哪：我爱在阳台上看花，在阳台上浇花，在阳台上数花。","a":"三个地点都是「阳台上」，只换事情不换地点，越说越啰嗦。应把地点换成三个不同的地方。","why":"这个句式好看，靠的就是地点在换。","lines":[]},{"q":"用「在……在……」写一句话，写妈妈一天做的事（至少三处）。","a":"妈妈在厨房里做饭，在阳台上晾衣服，在书桌旁陪我写作业。","why":"事要跟着地点走：厨房做饭、阳台晾衣、书桌旁陪读。","lines":[]},{"q":"照《我是什么》的写法，写一滴水去过的地方：我在（  ），在（  ），在（  ），在（  ）。","a":"我在云朵里睡觉，在小溪里散步，在江河里奔跑，在大海里跳舞。","why":"按「云—溪—江—海」由高到低排，和课文一样从小到大。","lines":[]}],"quiz":[{"q":"「平常我在池子里睡觉，在小溪里散步，在江河里奔跑」这句话里，一共有几个地点？","opts":["三个","四个","一个"],"a":0,"why":"池子、小溪、江河，三个地点配三件事。","lines":[]},{"q":"下面哪一句的地点没有重复？","opts":["我在教室里读书，在操场上跑步，在家里画画。","我在教室里读书，在教室里写字，在教室里画画。","我在教室里读书，在操场上跑步，在操场上跳远。"],"a":0,"why":"后两句都有两个地点撞在一起。","lines":[]},{"q":"补哪一句最合适：小猫在沙发上睡觉，在（  ），在院子里晒太阳。","opts":["窗台上伸懒腰","沙发上打滚","院子里追蝴蝶"],"a":0,"why":"要补的是「新的地点＋在那里的事」；沙发和院子前文已经有了。","lines":[]},{"q":"这个句式里，「在」字能不能只写一次、后面几个地点连在一起写？","opts":["不能，每个地点前都要有「在」","能，写一个「在」就够了","只在最后一个地点前写「在」"],"a":0,"why":"「在池子里睡觉，小溪里散步」读起来就断了，每个地点前都要领一个「在」。","lines":[]}]},{"id":"addl-g2a-02","no":2,"title":"部首查字法","star":2,"unit_cn":"二","points":["两种查字法各管一段","定部首的三条规则","四步口诀","查字表格五格"],"drills":[{"q":"「诚」字用部首查字法，先查哪个部首？这个部首几画？","a":"查「讠」部，2 画。","why":"左右结构取左不取右，「诚」左边是「讠」。","lines":[]},{"q":"「园」字的部首是什么？为什么？","a":"部首是「囗」。内外都有部首时取外不取内。","why":"外面的「囗」是部首，里面的「元」不是。","lines":[]},{"q":"查「稀」字，除去部首「禾」还剩几画？","a":"7 画。","why":"「稀」共 12 画，减去「禾」的 5 画，还剩 7 画。","lines":[]},{"q":"「猫」字你会读、不会写，应该用哪种查字法？","a":"音序查字法。","why":"会读不会写，按读音查音序；不认识才用部首。","lines":[]},{"q":"把表格填完整：生字「湖」，部首（ ），除去部首（  ）画。","a":"部首「氵」，除去部首 9 画。","why":"「湖」共 12 画，减去「氵」的 3 画，还剩 9 画。","lines":[]}],"quiz":[{"q":"下面哪一句是对的？","opts":["部首一定是偏旁，偏旁不一定是部首。","偏旁一定是部首。","部首和偏旁是一回事。"],"a":0,"why":"部首是专门用来查字典的那一个偏旁，一个字的偏旁可能有好几个。","lines":[]},{"q":"「花」的部首是哪一个？","opts":["艹","化","亻"],"a":0,"why":"上下都有部首取上不取下，取「艹」。","lines":[]},{"q":"用部首查字法，第一步做什么？","opts":["先确定部首，数一数部首有几画","先在正文里翻到这个字","先数这个字一共有几画"],"a":0,"why":"「部首目录」是按部首笔画数排的，所以先定部首、再数部首笔画。","lines":[]},{"q":"查「诚」字，除去部首「讠」还有几画？","opts":["6 画","8 画","4 画"],"a":0,"why":"「诚」共 8 画，减去「讠」的 2 画，剩 6 画。","lines":[]}]},{"id":"addl-g2a-03","no":3,"title":"一边……一边…… / 一手……一手……","star":2,"unit_cn":"六","points":["「一边……一边……」的骨架","「一手……一手……」的骨架","判断三问"],"drills":[{"q":"判断对错并改：他一 边吃饭，一边写作业。","a":"错。吃饭和写作业都要用桌子、用眼睛，很难同时做。可改成「他一边吃饭，一边听广播」。","why":"两个动作要互不妨碍，才叫「同时」。","lines":[]},{"q":"用「一手……一手……」写一句话。","a":"爸爸一手提着菜篮，一手牵着我的手。","why":"两个动作都在手上，一只手一样，正好。","lines":[]},{"q":"把《难忘的泼水节》里的句子补完整：周总理（  ）端着银碗，（  ）拿着柏树枝。","a":"一手……一手……","why":"端碗和拿树枝是左右手同时做的两件事。","lines":[]},{"q":"这个句子该填哪个：下课了，小明（  ）走出教室，（  ）和同学聊天。","a":"一边……一边……","why":"走路和聊天用的是腿和嘴，两个不同部位。","lines":[]},{"q":"判断对错并说明理由：我一边闭上眼睛，一边看动画片。","a":"错。闭上眼睛就看不见动画片，两个动作互相妨碍。","why":"还是「不打架」这条：动作之间不能矛盾。","lines":[]}],"quiz":[{"q":"「一边……一边……」表示的是——","opts":["同一个人同一时间做两个不同的动作","先做一个动作，再做一个动作","两个不同的人各做一个动作"],"a":0,"why":"关键词是「同时」。","lines":[]},{"q":"哪一句用对了「一手……一手……」？","opts":["妈妈一手拎着包，一手拉着我。","妈妈一手拎着包，一手拎着包。","妈妈一手做饭，一手睡觉。"],"a":0,"why":"第二句两个动作一样，第三句两只手干不成。","lines":[]},{"q":"「傣族人民一边欢呼，一边向周总理泼水。」两个动作分别用的是——","opts":["嘴和手","两只手","腿和脚"],"a":0,"why":"欢呼用嘴，泼水用手。","lines":[]},{"q":"下面哪一句是错的？","opts":["我一边洗澡，一边穿衣服。","我一边听歌，一边扫地。","我一边点头，一边说「好」。"],"a":0,"why":"洗澡和穿衣服有先后，不能同时。","lines":[]}]},{"id":"addl-g2a-04","no":4,"title":"联想表达题：想对他说什么","star":2,"unit_cn":"八","points":["评析对错类：两句话就够","联想表达类：三步走","两个能直接套的句式"],"drills":[{"q":"《坐井观天》里青蛙说天只有井口那么大。你认为青蛙说得对吗？为什么？","a":"不对。因为他一直待在井里，只看见井口那么大的天，没到外面看过。","why":"判断＋文中依据（待在井里），两句话。","lines":[]},{"q":"小熊想给松鼠写一张卡片。请你替小熊写两句。","a":"松鼠，对不起，我不该为一点小事不理你。我们和好吧，我还想和你一起放风筝。","why":"对谁说、为什么、想怎样，三样都有。","lines":[]},{"q":"读到一个人把同学的书撕坏了却不说，你想对他说什么？","a":"我想对你说：你应该主动告诉同学，说声对不起。不要装作没发生，这样朋友会难过。","why":"结果不好，就提建议。","lines":[]},{"q":"「你想对小雪人说什么」这类题，第一步要先做什么？","a":"先找对象——题目让对谁说。","why":"对象错了，后面写得再好也偏题。","lines":[]},{"q":"把这句话补完整：我认为小明做得对，因为（  ）。","a":"我认为小明做得对，因为他看见同学摔倒了，马上把他扶起来。","why":"「因为」后面必须是文章里的事。","lines":[]}],"quiz":[{"q":"「你认为××做得对吗？为什么？」答题的第一步是——","opts":["先判断对错","先写理由","先把故事复述一遍"],"a":0,"why":"先亮态度，再讲理由。","lines":[]},{"q":"理由应该从哪里来？","opts":["文章里写的事","自己编的一件事","题目里的字"],"a":0,"why":"这类题考的就是「有没有读进去」。","lines":[]},{"q":"「你想对××说什么」，如果他的结果是好的，最合适的说法是——","opts":["谢谢你，我们要向你学习","你以后不要这样了","跟我没关系"],"a":0,"why":"结果好就学优点、表感谢；结果不好才提建议。","lines":[]},{"q":"下面哪一句是完整的答法？","opts":["我认为他做得不对，因为他不听劝告，把巧克力弄脏了。","我认为他做得不对。","因为他不对。"],"a":0,"why":"判断和理由都要有。","lines":[]}]},{"id":"addl-g2a-05","no":5,"title":"按顺序说清做手工","star":2,"unit_cn":"三","points":["题目三法","开头两法","中间：先材料，再步骤","结尾两法"],"drills":[{"q":"把材料写具体：我准备了（  ）、（  ）和（  ）。","a":"我准备了一张红色卡纸、一把剪刀和一卷双面胶。","why":"每样材料前面都要有数量词。","lines":[]},{"q":"用顺序词把两步连起来：剪出两个圆片／把圆片贴成小熊的头。","a":"首先剪出两个大小一样的圆片，然后把小圆片贴在大圆片上，做成小熊的头。","why":"「首先……然后……」一接，先后就清楚了。","lines":[]},{"q":"给这段话补一个结尾（提问式）。","a":"这样一个会摇的小纸人就做好了，同学们，你们学会了吗？","why":"提问式结尾要和读者说话。","lines":[]},{"q":"这段哪里不清楚：「我拿纸折了折，又剪了剪，就做好了。」","a":"没说清折成什么形状、剪掉哪一部分、最后变成什么，步骤像被吞掉了。","why":"每一步都要有「怎么做、变成什么样」。","lines":[]},{"q":"给「做一个小纸船」写一句开头（开门见山法）。","a":"我做的手工作品是一只小纸船，它是怎么折出来的呢？","why":"开门见山就是第一句就点明作品。","lines":[]}],"quiz":[{"q":"写做手工的步骤，最该用哪一组词？","opts":["首先、接着、然后、最后","因为、所以、但是","有的、有的、还有的"],"a":0,"why":"这组词管的是先后顺序。","lines":[]},{"q":"写材料时，下面哪个写法最好？","opts":["一张卡纸、四张彩纸条、一卷双面胶","卡纸、纸条、胶","好多东西"],"a":0,"why":"带数量词，别人照着才能准备。","lines":[]},{"q":"下面哪个题目是「形容词＋作品名」？","opts":["《可爱的纸风车》","《做手工》","《折纸飞机》"],"a":0,"why":"「可爱的」是形容词，后面跟作品名。","lines":[]},{"q":"写做手工的中间部分，顺序应该是——","opts":["先写材料，再写步骤","先写步骤，再写材料","只写感受"],"a":0,"why":"材料在前，做在后；先有东西才能做。","lines":[]}]},{"id":"addl-g2a-06","no":6,"title":"我最喜爱的玩具","star":2,"unit_cn":"四","points":["开头三法","样子：先整体，再局部","样子里加一句「摸起来」","玩法：写一个具体场景","结尾：陪伴或直说喜欢"],"drills":[{"q":"把「我的娃娃很漂亮」写具体（加整体＋局部）。","a":"我的娃娃很漂亮。她有一头金色的卷发，圆圆的脸上嵌着一双蓝眼睛，穿着一条粉色的小裙子。","why":"整体（漂亮）之后要有局部：头发、脸、眼睛、裙子。","lines":[]},{"q":"给玩具补一句手感。：这个毛绒小熊（  ）。","a":"这个毛绒小熊摸起来软软的，抱着它睡觉很舒服。","why":"手感＋感受，一句就够。","lines":[]},{"q":"把「很好玩」换成具体玩法：我的遥控车（  ）。","a":"我的遥控车跑得飞快，我一按遥控器，它就能原地转圈，还会「嘀嘀」叫。","why":"写了动作和声音，别人才知道好玩在哪。","lines":[]},{"q":"用排比法写一句开头。","a":"有的人喜欢拼图，有的人喜欢陀螺，还有的人喜欢小汽车，而我最喜爱的玩具是一只布老虎。","why":"三「有的人」＋「而我」，排比就成立了。","lines":[]},{"q":"这段话缺了什么：「我的玩具是乐高。它能拼出很多东西。我很喜欢它。」","a":"缺样子的具体描写，也缺一个玩的具体场景，只说了「能拼」和「喜欢」。","why":"样子和玩法两样都要有。","lines":[]}],"quiz":[{"q":"写玩具的样子，一般按什么顺序？","opts":["先整体再局部","先局部再整体","随便写"],"a":0,"why":"先让人看见全貌，再看细节。","lines":[]},{"q":"下面哪一句写的是「玩法」？","opts":["我一按按钮，它就会做俯卧撑。","它有一双圆溜溜的眼睛。","它摸起来毛绒绒的。"],"a":0,"why":"其余两句写的是样子和手感。","lines":[]},{"q":"写话时，一段话的开头要——","opts":["空两格","顶格写","空四格"],"a":0,"why":"教材园地四专门提了这一条。","lines":[]},{"q":"结尾写「它常常陪伴着我」，好在哪？","opts":["把「喜欢」说成了具体的事","字数变多了","用了比喻"],"a":0,"why":"陪伴是具体的行为，比空说喜欢更有分量。","lines":[]}]},{"id":"addl-g2a-07","no":7,"title":"理解词语的四种方法","star":3,"unit_cn":"四","points":["方法一：拆字组词","方法二：近义词","方法三：联系上下文（定、找、联）","方法四：代入法"],"drills":[{"q":"用拆字组词法解释「凝视」。","a":"「凝」是凝结、不动，「视」是看，合起来就是目不转睛地看、聚精会神地看。","why":"两个字各说清，再合起来。","lines":[]},{"q":"「小明拿不定主意，感到很烦恼。」「烦恼」的意思是（  ）。","a":"忧愁、苦闷。","why":"前面「拿不定主意」就是在发愁。","lines":[]},{"q":"联系上下文猜「隐蔽」：八路军隐蔽在草丛里，敌人很难发现。","a":"藏起来，不让敌人看见。","why":"下文「很难发现」就是线索。","lines":[]},{"q":"给「注视」选近义词：他注视着黑板。（  ）","a":"盯着看／目不转睛地看。","why":"「注视」比「看」多了「集中注意力」。","lines":[]},{"q":"「寒号鸟在崖缝里冻得直打哆嗦」，「哆嗦」是什么意思？","a":"冷得身体发抖。","why":"「冻得」已经给了原因，动作就是发抖。","lines":[]}],"quiz":[{"q":"「联系上下文」的第一步是——","opts":["把词语定位到原文，圈出来","先写答案","先查字典"],"a":0,"why":"先定、再找、最后联。","lines":[]},{"q":"下面哪个不是理解词语的方法？","opts":["把词语多抄几遍","拆字组词","近义词替换"],"a":0,"why":"抄写练的是记忆，不是理解。","lines":[]},{"q":"「牺牲」在「刘胡兰光荣地牺牲了」中意思是——","opts":["为正义事业献出生命","突然去世","睡着了"],"a":0,"why":"「光荣地」已经说明是正义的事。","lines":[]},{"q":"用近义词法解释词语，检验对不对的办法是——","opts":["换进原句读一读是否通顺、意思是否没变","看字数是否一样","看是不是四字词"],"a":0,"why":"换进去读，是近义词法的自检。","lines":[]}]},{"id":"addl-g2a-08","no":8,"title":"带「得」的词语","star":2,"unit_cn":"五","points":["结构：动词/形容词＋得＋补充说明","第一招：得＋直＋怎样","第二招：得＋像＋什么"],"drills":[{"q":"照样子补：冷得（  ）。","a":"冷得直发抖。","why":"第一招：得＋直＋身体的反应。","lines":[]},{"q":"照样子补：热得（  ）。","a":"热得像蒸笼。","why":"第二招：得＋像＋一个很热的东西。","lines":[]},{"q":"补完整：小明考了满分，高兴得（  ）。","a":"高兴得一蹦三尺高。","why":"高兴是心情，后面接动作反应。","lines":[]},{"q":"改错：他跑的很快。","a":"他跑得很快。","why":"补充动作快慢，用「得」。","lines":[]},{"q":"把「雨很大」写具体，用「得」。","a":"雨下得很大，像从天上倒下来一样。","why":"先有动作「下」，再接「得」和补充。","lines":[]}],"quiz":[{"q":"「冻得直打哆嗦」中，「得」后面部分的作用是——","opts":["补充说明冻到什么程度","说明谁在冻","表示时间"],"a":0,"why":"「得」后面就是补语。","lines":[]},{"q":"下面哪一句的「得」用对了？","opts":["她笑得合不上嘴。","她笑的地合不上嘴。","她笑的合不上嘴。"],"a":0,"why":"补充「笑」的样子，用「得」。","lines":[]},{"q":"「急得像热锅上的蚂蚁」用的是哪一招？","opts":["得＋像＋什么","得＋直＋怎样","得＋数量词"],"a":0,"why":"有个「像」，是比喻。","lines":[]},{"q":"下面哪一组是同类说法？","opts":["气得直咬牙、冻得直发抖","气得直咬牙、快得像火箭","冷得像冰窖、高兴得直拍手"],"a":0,"why":"两句都是「得＋直＋反应」。","lines":[]}]},{"id":"addl-g2a-09","no":9,"title":"给句子换个说法","star":3,"unit_cn":"五","points":["三种句子看标点、看语气","反问改陈述：五步走","感叹改陈述：四步走"],"drills":[{"q":"改成陈述句：这么小的雨还用打伞？","a":"这么小的雨不用打伞。","why":"删「还用……？」，加「不」，问号改句号。","lines":[]},{"q":"改成陈述句：小火车有什么好玩的！","a":"小火车没有什么好玩的。","why":"感叹改陈述，加「没有」，感叹号改句号。","lines":[]},{"q":"改成陈述句：作业没写完，怎么能看电视呢？","a":"作业没写完，不能看电视。","why":"删「怎么能……呢」，加「不」。","lines":[]},{"q":"判断这句改得对不对：有几个虫子怕什么！→有几个虫子不怕。","a":"不对。原意是「不用怕」，改成「不怕」意思反了，应是「有几个虫子不用怕」。","why":"「怕什么」= 不用怕。","lines":[]},{"q":"改成陈述句：难道我们不应该爱护小树吗？","a":"我们应该爱护小树。","why":"原句已有「不」，去「不」；「难道……吗」删掉。","lines":[]}],"quiz":[{"q":"「叶子上的虫还用治？」这句话的意思是——","opts":["叶子上的虫不用治","叶子上的虫要治","叶子上的虫治不好"],"a":0,"why":"反问句的意思和字面相反。","lines":[]},{"q":"反问句改陈述句，标点怎么改？","opts":["问号改句号","句号改问号","改成感叹号"],"a":0,"why":"改成陈述语气，自然用句号。","lines":[]},{"q":"「有几个虫子怕什么！」改成陈述句是——","opts":["有几个虫子不用怕。","有几个虫子很可怕。","有几个虫子怕不怕？"],"a":0,"why":"感叹句改陈述，删「什么」，加「不用」。","lines":[]},{"q":"改完句子以后必须做的一件事是——","opts":["读一遍，检查通顺、意思没变","数一数字数","换个词"],"a":0,"why":"「查」是最后一步，也是最容易漏的一步。","lines":[]}]},{"id":"addl-g2a-10","no":10,"title":"商量：把话说得让人愿意答应","star":2,"unit_cn":"五","points":["开口三件套","说清两样：什么事、为什么","被同意：马上道谢","被拒绝：三个台阶"],"drills":[{"q":"你想和同桌换一下值日时间，该怎么说？","a":"小雨，打扰一下，我明天下午要去医院看奶奶，能不能和你换一下值日？我后天替你值，可以吗？","why":"称呼＋礼貌用语＋事＋理由＋商量语气，五样齐了。","lines":[]},{"q":"同学说「不好意思，我的书还没看完」，你怎么接？","a":"没关系，那我再问问别人，谢谢你。","why":"被拒绝也要礼貌，这是台阶一。","lines":[]},{"q":"把这句话改得像商量：你把橡皮给我。","a":"请问，能把橡皮借我用一下吗？我写完这个字就还你。","why":"加礼貌用语、加商量的语气，再补一句什么时候还。","lines":[]},{"q":"被拒绝了，还可以再争取一次，怎么说？","a":"那我只借一节课，下课就还你，可以吗？","why":"提一个新方案，是台阶三。","lines":[]},{"q":"这段商量缺了什么：「妈妈，我要买玩具。」","a":"缺礼貌用语、缺商量的语气，也没说理由。","why":"三件套一样都没有。","lines":[]}],"quiz":[{"q":"下面哪一句最像「商量」？","opts":["妈妈，能不能让我看十分钟动画片？","妈妈，快给我开电视。","妈妈，你必须让我看动画片。"],"a":0,"why":"有「能不能」，语气才是商量。","lines":[]},{"q":"商量时，除了说清要什么，还要说清——","opts":["理由","对方的年龄","自己的成绩"],"a":0,"why":"理由是对方判断的依据。","lines":[]},{"q":"被拒绝以后，哪种回应合适？","opts":["没关系，我再问问别人，谢谢你","你真小气","扭头就走"],"a":0,"why":"理解别人，也保住自己的礼貌。","lines":[]},{"q":"下面哪个不是商量的语气词？","opts":["给我","可以吗","好不好"],"a":0,"why":"「给我」是命令。","lines":[]}]},{"id":"addl-g2a-11","no":11,"title":"学写留言条","star":3,"unit_cn":"六","points":["五部分，五个位置","正文要写清四要素","用第一人称「我」，语气客气"],"drills":[{"q":"丁丁要去同学家玩，妈妈不在家。写一张留言条。","a":"留言条\n妈妈：\n我去冬冬家玩，预计晚饭前回来，请不用担心。\n丁丁\n7 月 22 日下午","why":"五部分齐全，正文有时间、地点、事情，还有一句让人放心的话。","lines":[]},{"q":"小明中午去还书，老师不在，他把书放在桌上。替小明写正文。","a":"今天中午，我来您办公室还书，您不在，我把书放在您的桌上了。请您查收，谢谢您！","why":"时间、地点、事情、处理办法、客气话，都有了。","lines":[]},{"q":"下面哪一处格式错了：「留言条」写在第 3 行，称呼「妈妈」空两格。","a":"两处都错：标题应在首行居中，称呼应顶格写。","why":"留言条的格式是固定的，位置错就算错。","lines":[]},{"q":"留言条的正文可以用「他」来写吗？","a":"不行，要用「我」。条是谁写的，正文里就用「我」自称。","why":"第一人称是留言条的硬规矩。","lines":[]},{"q":"把正文改得让人放心：我去公园玩。","a":"我去公园玩，下午五点前回来，请您不用担心。","why":"补上回来的时间和一句安慰。","lines":[]}],"quiz":[{"q":"留言条的标题写在哪里？","opts":["第一行居中","第二行顶格","右下角"],"a":0,"why":"标题居中，称呼才顶格。","lines":[]},{"q":"留言条的称呼后面要加什么？","opts":["冒号「：」","句号「。」","不用加"],"a":0,"why":"称呼后加冒号，是书信类的通用格式。","lines":[]},{"q":"署名和日期应该写在——","opts":["右下角，署名在上","左下角","标题下面"],"a":0,"why":"先署名后日期。","lines":[]},{"q":"留言条正文写「我去冬冬家玩」，还缺什么？","opts":["什么时候回来","冬冬的年龄","天气"],"a":0,"why":"留条就是为了让对方知道你去哪、什么时候回。","lines":[]}]},{"id":"addl-g2a-12","no":12,"title":"看图写故事：三问＋四看","star":3,"unit_cn":"七","points":["审图三问","看图四看：样子、动作、表情、语言","结局两猜","题目三法"],"drills":[{"q":"用「三问」说说这幅图：小老鼠趴在电脑前，屏幕上是猫。","a":"起因：小老鼠半夜出来找吃的，走到电脑前；经过：它碰到鼠标，屏幕上出现一只猫；结果：它吓得往后倒，后来发现猫不动，是虚惊一场。","why":"三问答完，故事就成形了。","lines":[]},{"q":"把「猫很凶」写具体（样子＋动作）。","a":"这只猫眼睛瞪得圆圆的，像铜铃一样，张开大嘴，露出尖尖的牙齿，好像马上要扑过来。","why":"眼睛、嘴、牙齿，一处一处写。","lines":[]},{"q":"给小老鼠加一句它说的话。","a":"小老鼠声音发抖地说：「猫大哥，我这么瘦，一点都不好吃，你放过我吧！」","why":"加语言，人物就活了。","lines":[]},{"q":"给这个故事取一个写出感觉的题目。","a":"《虚惊一场》。","why":"题目点出感受，比《老鼠和猫》更有味道。","lines":[]},{"q":"这段结尾太快，改一改：然后老鼠跑了。","a":"过了好一会儿，小老鼠发现屏幕上的猫一动不动。它鼓起勇气凑上前碰了碰，猫还是没有反应。它这才明白，这不是真猫，悬着的心终于放下了。","why":"写清「怎么发现的」，结局才可信。","lines":[]}],"quiz":[{"q":"看图写故事，写之前先做什么？","opts":["先看清图意，说出起因、经过、结果","先写题目","先数图上有几个人"],"a":0,"why":"教材也要求「先说一说，再写下来」。","lines":[]},{"q":"写图上的人或动物，除了样子，还应该写——","opts":["动作和表情","它的年龄","它的名字由来"],"a":0,"why":"动作表情才让画面动起来。","lines":[]},{"q":"下面哪个题目是「写出故事给人的感觉」？","opts":["《虚惊一场》","《老鼠玩电脑》","《猫和老鼠》"],"a":0,"why":"「虚惊一场」是感受。","lines":[]},{"q":"故事的结局，最忌讳——","opts":["一句「然后它就跑了」草草收尾","写清怎么发现的","只写一个结局并写透"],"a":0,"why":"结局要交代过程，不能一句话打发。","lines":[]}]},{"id":"addl-g2a-13","no":13,"title":"如果……就……","star":2,"unit_cn":"八","points":["两个半句各管什么","三类好造句","检查：前后能不能对上"],"drills":[{"q":"补完整：如果我变成一只小鸟，（  ）。","a":"如果我变成一只小鸟，我就飞到树顶上唱歌。","why":"愿望类，后半句写变成小鸟以后能做的事。","lines":[]},{"q":"补完整：如果明天不下雨，（  ）。","a":"如果明天不下雨，我们就去操场踢球。","why":"天气类，结果要跟天气有关。","lines":[]},{"q":"补完整：（  ），就不会迟到。","a":"如果每天早上早一点出门，就不会迟到。","why":"行为类，前半句要是一个做法。","lines":[]},{"q":"这句哪里不对：如果我喜欢吃苹果，天就黑了。","a":"前后没有因果关系，喜欢苹果不会让天黑。","why":"「就」后面必须是前面情况带来的结果。","lines":[]},{"q":"用「如果……就……」写一句提醒同学的话。","a":"如果过马路不看红绿灯，就容易出危险。","why":"行为＋后果，提醒才有力。","lines":[]}],"quiz":[{"q":"「如果……就……」表示的是——","opts":["假设关系","转折关系","并列关系"],"a":0,"why":"前面是假设的情况。","lines":[]},{"q":"哪一句前后对得上？","opts":["如果明天下雪，我们就去堆雪人。","如果明天下雪，我们就去游泳。","如果明天下雪，我就考一百分。"],"a":0,"why":"下雪和堆雪人是一回事。","lines":[]},{"q":"「如果」后面写的是——","opts":["还没发生的情况","已经发生的事","结果"],"a":0,"why":"假设嘛，就是还没发生。","lines":[]},{"q":"「如果你愿意和好，就放一只风筝吧。」这句话出自——","opts":["《纸船和风筝》","《坐井观天》","《寒号鸟》"],"a":0,"why":"松鼠写在纸船上的那句话。","lines":[]}]},{"id":"addl-g2a-14","no":14,"title":"看图讲故事：五幅图连成一个故事","star":3,"unit_cn":"八","points":["一幅图一句「五要素」","图与图之间用「连词」接","结尾要猜，但要猜得合理","取题目两法"],"drills":[{"q":"给第 1 幅图写一句话（含五要素）。","a":"一天中午，妈妈把饭菜端上餐桌，爸爸发现儿子不在，问妈妈：「儿子去哪儿了？」","why":"时间、谁、在哪、做什么、说什么，都在。","lines":[]},{"q":"用「就在这时」把两幅图连起来。","a":"儿子听完立马走出房间去吃饭。就在这时，爸爸好奇儿子被什么书吸引了，弯下腰看了起来。","why":"「就在这时」把镜头从儿子转到爸爸。","lines":[]},{"q":"给这个故事猜一个合理的结局。","a":"儿子走进房间，看见爸爸也趴在地上看书。他笑着说：「爸爸，别看了，妈妈生气了！」爸爸只好放下书，回去吃饭。","why":"前面写了饭菜会凉、妈妈会生气，这个结局接得上。","lines":[]},{"q":"这个故事可以从哪个角度取题目？各写一个。","a":"从人物：《书迷父子》；从线索：《一本让人着迷的书》。","why":"两法各一例。","lines":[]},{"q":"这段缺什么：「爸爸走进房间，把儿子叫出来。」","a":"缺爸爸说的话，也缺儿子的反应，图上的对话没写出来。","why":"有对话的地方要写对话。","lines":[]}],"quiz":[{"q":"讲连图故事，最重要的顺序是——","opts":["按图的先后一幅一幅讲","先讲结局","挑最有趣的图讲"],"a":0,"why":"教材要求「按顺序讲清楚图意」。","lines":[]},{"q":"一幅图要讲清楚，除了时间、谁、在哪里、做什么，还要有——","opts":["说什么","天气","衣服颜色"],"a":0,"why":"图里的人物在对话，说出来故事才活。","lines":[]},{"q":"下面哪个词最适合连接两幅图？","opts":["就在这时","因为","虽然"],"a":0,"why":"「就在这时」管时间推进。","lines":[]},{"q":"取题目「《一本让人着迷的书》」是从哪个角度取的？","opts":["从故事的线索","从人物","从地点"],"a":0,"why":"书是贯穿五幅图的线索。","lines":[]}]}]}</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var CN = ['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function stars(n){ n = Math.max(0, Math.min(5, n|0)); return '★'.repeat(n) + '☆'.repeat(5 - n); }
+  function el(tag, cls, html){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function tz(n){
+    /* 一格 13mm，一行 12 格。答案长过 12 格就自动多给一行（最多两行），
+       低年级最长的那道「一片片叶子从树上落下来」正好两行写完。 */
+    var rows = Math.min(2, Math.max(1, Math.ceil((n || 0) / 12)));
+    var box = el('div', 'tz-box');
+    for (var r = 0; r < rows; r++) {
+      var d = el('div', 'tz');
+      for (var i = 0; i < 12; i++) d.appendChild(el('i'));
+      box.appendChild(d);
+    }
+    return box;
+  }
+  /* 答题区：语文给田字格（写字要占格），数学给一个答题框（列竖式、写算式都够） */
+  function ansArea(expect){
+    if (D.subject === 'math') return el('div', 'line-ans');
+    return tz((expect || '').length);
+  }
+
+  var host = document.getElementById('sheets');
+
+  /* 封面 */
+  var cover = el('div', 'sheet cover');
+  cover.appendChild(el('div', 'kicker', '内容拓展 · 选修（非课本内容）'));
+  cover.appendChild(el('h1', null, esc(D.book_short) + '<br>通关练习纸'));
+  cover.appendChild(el('div', 'sub', '共 ' + D.topics.length + ' 讲 · 每讲一页题、一页答案 · A4 双面打印即可装订'));
+  cover.appendChild(el('div', 'rule'));
+  var toc = el('div', 'toc');
+  D.topics.forEach(function(t){
+    var row = el('div');
+    row.appendChild(el('div', 'n', '第' + CN[t.no] + '讲'));
+    row.appendChild(el('div', null, esc(t.title)));
+    row.appendChild(el('div', 's', stars(t.star)));
+    toc.appendChild(row);
+  });
+  cover.appendChild(toc);
+  cover.appendChild(el('div', 'note',
+    '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；<b>每道题与答案都是本项目自己编的</b>，讲义原卷与逐题解析没有搬进来。'
+    + '<br>一页题、一页答案：先让孩子写完，再翻过来对答案。答错的那一道，回到册页那一讲的「练一练」再判一次，会进错题本。'));
+  cover.appendChild(el('div', 'foot',
+    '对应册页：' + esc(D.book_short) + ' → 左栏「内容拓展 · 选修（非课本内容）」<br>'
+    + '计量口径：内容拓展不计课时、不进检索、不进首页计数（SPEC §5.22）'));
+  host.appendChild(cover);
+
+  /* 每讲 */
+  D.topics.forEach(function(t, idx){
+    var lec = el('div', 'lec' + (idx === 0 ? ' first' : ''));
+    lec.id = t.id;
+
+    var head = el('div', 'lec-head');
+    head.appendChild(el('span', 'no', '第' + CN[t.no] + '讲'));
+    head.appendChild(el('h2', null, esc(t.title)));
+    head.appendChild(el('span', 'star', stars(t.star)));
+    lec.appendChild(head);
+
+    var meta = [];
+    if (t.unit_cn) meta.push('对应教材：第' + t.unit_cn + '单元');
+    meta.push('难度 ' + t.star + ' / 5');
+    meta.push('题 ' + (t.drills.length + t.quiz.length) + ' 道');
+    lec.appendChild(el('p', 'meta', esc(meta.join(' · '))));
+
+    if (t.points && t.points.length) {
+      lec.appendChild(el('div', 'method', '<b>方法提醒：</b>' + t.points.map(function(p){ return esc(p); }).join(' · ')));
+    }
+
+    /* 一、写一写（drills）：语文是写字、加标点；数学是算一算 */
+    lec.appendChild(el('div', 'part', D.subject === 'math' ? '一、算一算' : '一、写一写'));
+    t.drills.forEach(function(d, i){
+      var it = el('div', 'item');
+      var q = el('div', 'q');
+      q.appendChild(el('span', 'n', (i + 1) + '.'));
+      var body = el('div', null, esc(d.q));
+      if (d.lines && d.lines.length) {
+        var ps = el('div', 'passage');
+        d.lines.forEach(function(l){ ps.appendChild(el('div', null, esc(l))); });
+        body.appendChild(ps);
+      }
+      q.appendChild(body);
+      it.appendChild(q);
+      it.appendChild(ansArea(d.a));
+      lec.appendChild(it);
+    });
+
+    /* 二、选一选（quiz） */
+    if (t.quiz && t.quiz.length) {
+      lec.appendChild(el('div', 'part', '二、选一选（把对的圈起来）'));
+      t.quiz.forEach(function(qq, i){
+        var it = el('div', 'item');
+        var q = el('div', 'q');
+        q.appendChild(el('span', 'n', (i + 1) + '.'));
+        var body = el('div', null, esc(qq.q));
+        if (qq.lines && qq.lines.length) {
+          var ps = el('div', 'passage');
+          qq.lines.forEach(function(l){ ps.appendChild(el('div', null, esc(l))); });
+          body.appendChild(ps);
+        }
+        q.appendChild(body);
+        it.appendChild(q);
+        if (qq.opts && qq.opts.length) {
+          var opts = el('div', 'opts');
+          qq.opts.forEach(function(o, k){
+            var sp = el('span');
+            sp.appendChild(el('b', null, 'ABCD'[k]));
+            sp.appendChild(el('em'));
+            sp.appendChild(document.createTextNode(esc(o)));
+            opts.appendChild(sp);
+          });
+          it.appendChild(opts);
+        }
+        lec.appendChild(it);
+      });
+    }
+
+    var fl = el('div', 'foot-line');
+    fl.appendChild(el('span', null, esc(D.book_short) + ' · 内容拓展 · 第' + CN[t.no] + '讲 ' + esc(t.title)));
+    fl.appendChild(el('span', null, '姓名／日期：＿＿＿＿＿＿'));
+    lec.appendChild(fl);
+
+    /* 答案页 */
+    var ans = el('div', 'sheet ans');
+    ans.appendChild(el('h3', null, '第' + CN[t.no] + '讲　' + esc(t.title) + '　参考答案'));
+    var ol = el('ol');
+    t.drills.forEach(function(d){
+      var li = el('li');
+      li.appendChild(el('b', null, esc(d.a)));
+      if (d.why) li.appendChild(el('span', null, '　' + esc(d.why)));
+      ol.appendChild(li);
+    });
+    t.quiz.forEach(function(qq){
+      var li = el('li');
+      var letter = qq.opts ? ('ABCD'[qq.a] || '') : '';
+      li.appendChild(el('b', null, letter + '　' + esc(qq.opts ? qq.opts[qq.a] : '')));
+      if (qq.why) li.appendChild(el('span', null, '　' + esc(qq.why)));
+      ol.appendChild(li);
+    });
+    ans.appendChild(ol);
+    var af = el('div', 'foot-line');
+    af.appendChild(el('span', null, '答案与题目同为本项目自编，供家长核对'));
+    af.appendChild(el('span', null, esc(D.book_short)));
+    ans.appendChild(af);
+
+    lec.appendChild(ans);
+    host.appendChild(lec);
+  });
+
+  /* 工具栏目录 */
+  var tocBar = document.getElementById('toc');
+  D.topics.forEach(function(t){
+    var a = el('a', null, '第' + CN[t.no] + '讲 ' + esc(t.title));
+    a.href = '#' + t.id;
+    tocBar.appendChild(a);
+  });
+
+  document.getElementById('btn-print').addEventListener('click', function(){ window.print(); });
+  var tg = document.getElementById('ans-toggle');
+  tg.addEventListener('change', function(){ document.body.classList.toggle('no-ans', !tg.checked); });
+  if (location.hash) {
+    var target = document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView();
+  }
+})();
+</script>
+</body>
+</html>

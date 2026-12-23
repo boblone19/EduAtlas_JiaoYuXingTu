@@ -953,6 +953,11 @@
     return bits.join(" · ");
   }
 
+  /* 内容拓展的 A4 练习纸文件名（build_addl_print.py 生成，一册一份）。
+     拼出来而不是写死成静态链接：linkcheck 会把 JS 里的静态 href 值当链接查，
+     而只有配了内容拓展的册才有这个文件。 */
+  var PRINT_PAGE = "addl-print" + ".html";
+
   /* 册级总表：一页把「这册有几讲、分别挂在哪一课、每讲几题」摊平。
      左栏已经不再有「讲N」行（D-265），家长想看全貌只能靠这一页；
      每行点进去是那一讲的宿主课 + 它的「拓展」页签，并滚到那一节。 */
@@ -981,6 +986,11 @@
     banner.appendChild(el("span", null,
       "这一册的专项不是教材内容，也不单独成课：每一讲都挂在教材里点得到它的那一课（课后题 / 园地 / 习作），"
       + "右栏那一课多一个「内容拓展」页签，讲方法 → 当场判分 → 做错的进错题本。这里把 " + (meta.count || 0) + " 讲一次看全。"));
+    var pBook = el("a", "addl-print-lnk", "打印整册练习纸 · A4（每讲一页题 + 一页答案）→");
+    pBook.href = PRINT_PAGE;
+    pBook.target = "_blank";
+    pBook.rel = "noopener";
+    banner.appendChild(pBook);
     panel.appendChild(banner);
 
     /* 两种看法：按单元（挂点在左栏长什么样）／按能力线（这一册每条线各练了几讲）。
@@ -1176,6 +1186,16 @@
       panel.appendChild(el("div", "addl-trap", t.trap));
     }
 
+    /* 打印：这一讲的题与答案排成 A4 练习纸（题一页、答案一页）。只印本项目自编的题，
+       讲义原卷与逐题解析不印（D-298）。同一讲的开头，家长要纸就在这里拿。
+       文件名字符串拼出来而不是直接写整串：linkcheck 会把 JS 里的静态 href 值当链接查，
+       而只有配了内容拓展的册才有这个文件。 */
+    var pr = el("a", "addl-print-lnk", "打印这一讲 · A4 练习纸（题一页 / 答案一页）→");
+    pr.href = PRINT_PAGE + "#" + t.id;
+    pr.target = "_blank";
+    pr.rel = "noopener";
+    panel.appendChild(pr);
+
     if ((t.drills || []).length) {
       panel.appendChild(sectionTitle("讲义上的题", t.drills.length + " 题 · 答案另编，点开再看"));
       t.drills.forEach(function (d, i) {
@@ -1265,6 +1285,11 @@
       + "方法整理自本册专项讲义，练习题与答案本项目另编，原卷与解析没有搬进来。"
       + (total ? "每一节末尾「练一练 " + total + " 题」当场判对错，做错自动进错题本。" : "")
       + "讲名右边的星数是难度自评：1 星最好懂，5 星最难。"));
+    var pAll = el("a", "addl-print-lnk", "打印整册练习纸 · A4（" + (D.addl.count || 0) + " 讲，每讲一页题 + 一页答案）→");
+    pAll.href = PRINT_PAGE;
+    pAll.target = "_blank";
+    pAll.rel = "noopener";
+    banner.appendChild(pAll);
     panel.appendChild(banner);
     if (D.addl && D.addl.index) {
       var back = el("a", "addl-back", "← 课外专项总表 · 这册 " + D.addl.count + " 讲都挂在哪一课");

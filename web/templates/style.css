@@ -653,6 +653,14 @@
   color: #3d7a5e; text-decoration: none; border-bottom: 1px dashed #b7d5c6;
 }
 .addl-back:hover { color: #2f6349; border-bottom-color: #7fb99c; }
+/* 打印练习纸的入口（D-292）：总表与每讲各一处，只是一枚文字按钮，不加卡片壳 */
+.addl-print-lnk {
+  display: inline-block; margin: 0 0 10px; padding: 5px 12px;
+  font-size: 12.5px; color: #8a5a12; text-decoration: none;
+  background: #fdf6e6; border-radius: 999px; box-shadow: inset 0 0 0 1px #f0dcb4;
+}
+.addl-print-lnk:hover { background: #fbeed2; color: #6f4709; }
+.addl-banner .addl-print-lnk { margin: 8px 0 0; }
 .aidx-lines { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
 .aidx-line {
   display: inline-flex; align-items: baseline; gap: 6px;
