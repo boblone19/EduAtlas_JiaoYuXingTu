@@ -304,6 +304,11 @@ function ringActive(li){
 }
 function cellActive(g,c){ return c && subActive(c.w) && ringActive(c.li); }
 function pointActive(g,p){ const c = g.cells[p.c]; return c && subActive(p.w) && ringActive(c.li); }
+function ringCardMatches(cell, li){
+  if(!cell || cell.li === li) return true;
+  if(typeof li !== "number" || typeof cell.li !== "number") return false;
+  return Math.floor(cell.li) === li || Math.ceil(cell.li) === li;
+}
 function resetFilters(){ offSubs.clear(); offRings.clear(); inspectRing = -1; }
 function filterCount(){ return offSubs.size + offRings.size; }
 function afterFilter(){
@@ -1190,7 +1195,7 @@ function showCellCard(g, ci){
 /* 点星环（册）时把这一册的全量清单摊出来——这就是单页里那张"逐点页码"清单的替代 */
 function showRingCard(g, li){
   if(li<0 || li>=g.ruler.length) return;
-  const cells = g.cells.filter(c=>c.li===li && subActive(c.w))
+  const cells = g.cells.filter(c=>ringCardMatches(c, li) && ringActive(c.li) && subActive(c.w))
                         .sort((a,b)=> a.a - b.a);
   const tot = cells.reduce((n,c)=>n+c.pts.length, 0);
   const age = (g.age && g.age[li]) ? ` · ≈ ${g.age[li]} 岁` : "";
@@ -1198,7 +1203,8 @@ function showRingCard(g, li){
     <h3>星环 · ${esc(g.ruler[li])}${esc(age)}</h3>
     <div class="meta">${esc(g.title)}${offSubs.size ? " · 科目已筛选" : ""} · ${cells.length} 子星云 · ${tot} 星点</div>`;
   cells.forEach(c=>{
-    html += `<div class="k">${esc(c.nm)} · ${c.pts.length} 点${c.br?' · 借自湘教版':''}</div><ul>`;
+    const fullYear = typeof c.li === "number" && !Number.isInteger(c.li) ? ` · ${esc(c.bk || "全一册")}` : "";
+    html += `<div class="k">${esc(c.nm)}${fullYear} · ${c.pts.length} 点${c.br?' · 借自湘教版':''}</div><ul>`;
     c.pts.forEach(pi=>{
       const p = g.pts[pi];
       html += `<li>${esc((p.zh || p.n).slice(0,44))}${p.p ? `<span class="pg">p${p.p}</span>` : ""}</li>`;
