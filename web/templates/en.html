@@ -9,8 +9,8 @@
   *{box-sizing:border-box}
   body{font-size:15px;line-height:1.65}
   /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留英语正文 */
-  .wrap{max-width:1080px;margin:0 auto}
-  main{max-width:1080px;margin:18px auto 40px;padding:0 16px;
+  .wrap{max-width:var(--page-max);margin:0 auto}
+  main{max-width:var(--page-max);margin:18px auto 40px;padding:0 16px;
        display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
   @media(max-width:820px){ main{grid-template-columns:minmax(0,1fr)} }
   .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
@@ -70,7 +70,7 @@
   .quiz .opt.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
   .quiz .tagline{margin-top:12px;font-size:13px;color:var(--dim);min-height:20px}
   .empty{color:var(--dim);font-size:14px}
-  footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
+  footer{max-width:var(--page-max);margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
   .wb-slot{display:flex;gap:8px;margin-top:12px}
   .wb-slot button{border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-deep);border-radius:999px;
                   padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}

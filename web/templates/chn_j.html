@@ -9,7 +9,7 @@
   :root{ --lesson:#1d4ed8; --act:#b45309; --self:#0f766e; }
   body{font-size:16px;line-height:1.75}
   /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留初中语文正文 */
-  main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+  main{max-width:var(--page-max);margin:0 auto;padding:20px 16px 60px}
   .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}
   @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
   article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;
@@ -44,7 +44,7 @@
   .acts div.row b{font-size:11px;font-weight:600;color:#9a5b12;background:#fef0dc;
                   border:1px solid #f0d5ad;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
   .acts .subs{grid-column:1 / -1}
-  footer{max-width:1080px;margin:0 auto;padding:0 16px 60px;color:var(--muted);font-size:13px}
+  footer{max-width:var(--page-max);margin:0 auto;padding:0 16px 60px;color:var(--muted);font-size:13px}
   .empty{color:var(--muted);font-size:14px}
 </style>
 </head>
@@ -91,11 +91,13 @@
   var units = D.units || [];
   function pg(p){ return p==null ? '' : 'p'+p; }
 
-  /* 左栏两层：单元一组，组里是课文和「这一单元还有」（写作、整本书阅读等独立条目） */
+  /* 左栏两层：单元一组，组里是课文和「这一单元还有」（写作、整本书阅读等独立条目）
+     D-287：组头带单元 id——点单元名直接滚到这一单元的正文块（初中语文一单元就是一整块），
+     点右侧「N 条 / 三角」仍然只开合目录。跟小学语文 D-284 是同一个动作。 */
   var items = [];
   units.forEach(function(u, i){
     var any = (u.items||[]);
-    items.push({ t:'head', label:esc(u.name), count: any.length ? (any.length + ' 条') : '' });
+    items.push({ t:'head', id:'u'+i, label:esc(u.name), count: any.length ? (any.length + ' 条') : '' });
     var k = 0, a = 0;
     any.forEach(function(x){
       if (x.kind === 'ke') {
@@ -115,7 +117,8 @@
     mode:'anchor',
     current:(location.hash||'').replace('#',''),
     items:items,
-    onPick:function(id){ markAnchor(id); }
+    onPick:function(id){ markAnchor(id); },
+    onHead:function(id){ markAnchor(id); }
   });
 
   units.forEach(function(u, i){
@@ -174,6 +177,9 @@
     SideNav.setCurrent(id);
     var t = id ? document.getElementById(id) : null;
     if (t) t.scrollIntoView({ block: 'start' });
+    if (id && location.hash !== '#' + id) {
+      try { history.replaceState(null, '', '#' + id); } catch (e) { /* file:// 下忽略 */ }
+    }
   }
   window.addEventListener('hashchange', function(){
     markAnchor((location.hash||'').replace('#',''));

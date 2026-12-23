@@ -6,7 +6,7 @@
   --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
 }
 
-.wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px 64px; }
+.wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 20px 64px; }
 
 /* ---------------- 首页头部 ---------------- */
 .hero {
@@ -157,7 +157,7 @@
   border-bottom: 1.5px solid var(--line);
 }
 .topbar-inner {
-  max-width: 1020px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 12px 20px;
   display: flex;
@@ -512,7 +512,9 @@
   margin: 4px 0 10px;
 }
 
-.ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+/* D-287：auto-fill 会为多出来的空轨道占位——只有一张卡时也只占 340px，右边空一大片。
+   改 auto-fit 让它把空轨道折掉、单卡铺满；min(340px,100%) 保证窄屏不被 340 撑出横向滚动。 */
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
 .ex {
   background: var(--card);
   border: 1.5px solid var(--line);
@@ -846,7 +848,7 @@
 
 /* 首页 hero 原来套在 .wrap 里，一册一页后它直接挂在 body 下，得自己定宽度 */
 body[data-page="book"] .hero {
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 38px 20px 18px;
 }
@@ -856,7 +858,7 @@ body[data-page="book"] .hero {
   grid-template-columns: 268px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 6px 20px 40px;
 }
@@ -963,7 +965,7 @@ body[data-page="book"] .hero {
   padding: 4px 0 0;
 }
 .lesson-stage .stage::after { content: none; }
-.foot { max-width: 1080px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+.foot { max-width: var(--page-max); margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
 
 
 
