@@ -349,8 +349,8 @@ function renderStats(){
     });
 }
 
-/* 左栏两层：单元一组，组里第一条是「整单元」（原来点单元就是进这里），
-   后面是教材排的课时——点课时直接落到「细目」并高亮那一行。
+/* 左栏两层：单元一组，组头就是「整单元」的入口（D-306，和语文一年级上册同一手感），
+   组里列教材排的课时——点课时直接落到「细目」并高亮那一行。
    一册 6–9 个单元、每单元 4–6 课时，全摊开要滑两屏；收起来一屏就看全这册讲哪几章。 */
 function sectionsOf(uid){
   var u = DATA.units_detail.filter(function(x){ return x.unit_id === uid; })[0];
@@ -373,24 +373,19 @@ function renderNav(){
   DATA.units.forEach(function(u){
     var secs = sectionsOf(u.unit_id);
     var head = (u.no_cn ? u.no_cn + '、' : (u.kind === 'practice' ? '实践 · ' : '')) + u.name;
-    var parts = [];
-    if(u.stats.section) parts.push('课时 ' + u.stats.section);
-    if(u.stats.example) parts.push('例题 ' + u.stats.example);
-    parts.push('p' + u.pages.printed_start + '–' + u.pages.printed_end);
-    items.push({ t:'head', label:head,
-                 count: secs.length ? (secs.length + ' 课时')
-                      : (u.stats.example ? (u.stats.example + ' 例题')
-                                         : ('p' + u.pages.printed_start + '–' + u.pages.printed_end)) });
-    /* 知识扩展小签（D-291）：挂在这单元的「整单元」行上，和语文课时行那枚紫签同一副样子。
-       没有卡的单元不挂、也不写「0 张」，行尾的页签名也不列它。
+    /* 知识扩展小签（D-291 / D-306）：挂在单元组头上，和语文同一副样子。
+       没有卡的单元不挂、也不写「0 张」。
        卡的明细挂在 units_detail 上（renderPanel 用它），左栏读的是 units，所以按 id 去对一次。 */
     var du = (DATA.units_detail || []).filter(function(x){ return x.unit_id === u.unit_id; })[0];
     var nx = (du && du.extras && du.extras.length) || 0;
-    items.push({ t:'item', id:u.unit_id, no:'整单元',
-                 label:'目标 · 脑图 · 细目 · 算一算',
-                 meta:parts.join(' · '),
-                 tag:nx ? [{text:nx > 1 ? '知识扩展 ' + nx : '知识扩展', cls:'tag-ext'}] : null,
-                 cls:nx ? 'has-ext' : null });
+    /* D-306：组头就是「整单元」的入口——点单元名进整单元那一页，点右侧课时数只开合这一组，
+       和语文一年级上册一个手感。原来组里还单起一条「整单元 目标·脑图·细目·算一算」，
+       等于同一个东西给两个入口，多一行还容易被当成一节课。 */
+    items.push({ t:'head', id:u.unit_id, label:head,
+                 count: secs.length ? (secs.length + ' 课时')
+                      : (u.stats.example ? (u.stats.example + ' 例题')
+                                         : ('p' + u.pages.printed_start + '–' + u.pages.printed_end)),
+                 tag:nx ? [{text:nx > 1 ? '知识扩展 ' + nx : '知识扩展', cls:'tag-ext'}] : null });
     secs.forEach(function(s, i){
       items.push({ t:'item', id:u.unit_id + '#s' + i, no:String(i + 1),
                    label:s.title, meta:'p' + s.page });
@@ -400,19 +395,26 @@ function renderNav(){
     mode:'switch',
     current:def ? def.unit_id : null,
     items:items,
-    onPick:function(id){ pickSide(id); }
+    note:'点单元名（比如「一、5以内数的认识和加、减法」）直接看整单元，点右侧课时数只开合目录。',
+    onPick:function(id){ pickSide(id); },
+    onHead:function(uid){ pickSide(uid); }
   });
   return def ? def.unit_id : null;
 }
 
-/* 左栏点一条：整单元 → 原样进单元页；课时 → 进单元页并落在细目那一行 */
+/* 左栏点一条：单元名（组头）→ 进整单元页，组头高亮；课时 → 进单元页并落在细目那一行 */
 function pickSide(id){
   var cut = String(id).split('#s');
   var uid = cut[0], si = cut[1];
   if(uid === 'addl-index'){ renderAddlIndex(); return; }
   var u = DATA.units_detail.filter(function(x){ return x.unit_id === uid; })[0];
   if(!u) return;
-  if(si == null){ renderPanel(uid); return; }
+  if(si == null){
+    /* D-306：左栏点课时时，sidenav 先把那一条设成当前；点组头进来没人设，这里补上，
+       不然高亮会停在上一次点的课时上 */
+    if(window.SideNav && SideNav.setCurrent) SideNav.setCurrent(uid);
+    renderPanel(uid); return;
+  }
   VIEW = 'list';             // 课时标题只印在细目视图里，点课时就该落在这里
   renderPanel(uid);
   var row = document.getElementById('sec-' + uid + '-' + si);
@@ -1259,8 +1261,12 @@ var pick = want.get('u');
 var secPick = want.get('s');                     // ?u=u2&s=1 直达某单元某课时
 if(pick){
   var target = (secPick != null && secPick !== '') ? (pick + '#s' + secPick) : pick;
-  if(document.querySelector('.lbtn[data-id="' + target + '"]')){ SideNav.setCurrent(target); first = pick; }
-  else if(document.querySelector('.lbtn[data-id="' + pick + '"]')){ SideNav.setCurrent(pick); first = pick; secPick = null; }
+  /* D-306：单元本身就是组头，没有「整单元」那一条可点了，所以按组头 id 设当前 */
+  if(secPick != null && secPick !== '' && document.querySelector('.lbtn[data-id="' + target + '"]')){
+    SideNav.setCurrent(target); first = pick;
+  } else {
+    SideNav.setCurrent(pick); first = pick; secPick = null;
+  }
 }
 if(first){
   if(pick && secPick != null && secPick !== '') pickSide(pick + '#s' + secPick);

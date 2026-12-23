@@ -98,7 +98,9 @@ window.SideNav = (function () {
         /* 组头也能挂小签（D-300）：物理、化学、历史、生物、初中语文这类「一册一页 + 单元锚点」的科目，
            知识扩展是单元级的，签就挂在单元组头上。 */
         tagSpans(g.head).forEach(function (sp) { b.appendChild(sp); });
-        b.appendChild(el("i", "cv"));
+        /* 组里没有条目（例如数学「实践 · 数学游戏」这种纯活动单元）就不画三角：
+           画了能点、点开是空的，人只会以为页面坏了。整行此时只做一件事——进单元页。 */
+        if (g.items.length) b.appendChild(el("i", "cv"));
         b.setAttribute("aria-expanded", "false");
         /* D-284：组头能带 id 时，整行分两个动作——点单元名进「整个单元」那一页，
            点右侧「N 课时 / 三角」只开合这一组。没带 id 的科目照旧整行开合，
@@ -110,6 +112,11 @@ window.SideNav = (function () {
         }
         b.onclick = function (ev) {
           var t = ev.target;
+          /* 空组：没有可展开的东西，整行就是「进整个单元」 */
+          if (!g.items.length) {
+            if (g.head.id && spec.onHead) spec.onHead(g.head.id);
+            return;
+          }
           var onToggle = t && t.closest && t.closest(".ucount, .cv");
           if (g.head.id && spec.onHead && !onToggle) { spec.onHead(g.head.id); return; }
           if (wrap.classList.contains("open")) { closeNode(g); return; }
