@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_chemmap  # noqa: E402  概念地图三张的主题数/时段数，首页直接引它们的常量
 import build_histmap  # noqa: E402
 import build_phymap  # noqa: E402
+import subjects as REG  # noqa: E402  D-270：科目 / 册清单的唯一来源
 DERIVED = ROOT / "data" / "derived" / "chn"
 MATH_DERIVED = ROOT / "data" / "derived" / "math"
 OUT = ROOT / "output" / "web"
@@ -334,11 +335,13 @@ def main() -> None:
     hs = hist_stats()
     bs = bio_stats()
     # 册数 / 科目数一律现算：加一科、加几册之后，页头和「搜一搜 N 册」会自己跟上
-    # （物理 3 + 化学 2 计作 +5，生物按 BIO_BOOKS 计）
-    n_books = (len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS) + 5
-               + len(BIO_BOOKS) + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS))
-    n_subj = sum(1 for s in ("chn", "math", "en", "phy", "chem", "bio", "hist")
-                 if (ROOT / "data" / "derived" / s).is_dir())
+    # D-270：算式不再写在这里，data/subjects.json 是唯一来源
+    # 卡片上「12 册」这类数字也从注册表取，加册不用回来改文案
+    ncard = lambda key: len(REG.card(key)["books"])  # noqa: E731
+    n_books = REG.n_books()
+    n_subj = REG.n_subj()
+    # 初中段标题下那串「语文 6 · 数学 6 · …」，册数与科目都从注册表数出来
+    junior_quick = " · ".join(f"{name} {n}" for name, n in REG.stage_counts("junior"))
     # 搜一搜索引收的是 18 册（借册单页 hn 不进索引），单元数是 len(units) 之和，
     # 不等于 math_stats 的 stats.units（那份含 hn 两页，138）。
     search_units = sum(len(read_json(MATH_DERIVED / b / "knowledge_index.json")["units"])
@@ -427,8 +430,8 @@ def main() -> None:
     <div>
       <h1>课本 <span>学习工具</span></h1>
       <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
-         按学段分开摆：小学 {len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME)} 册（语文 · 数学 · 英语）、
-         初中 {len(JHS_BOOKS) + 3 + 2 + len(BIO_BOOKS) + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS)} 册（数学 · 物理 · 化学 · 生物 · 语文 · 英语 · 历史）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+         按学段分开摆：{REG.stage_line('primary')}、
+         {REG.stage_line('junior')}。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>{n_subj}</b><span>科目</span></div>
@@ -437,13 +440,13 @@ def main() -> None:
     </div>
     <div id="wb-slot" class="wb-slot"></div>
   </div>
-  <div class="section-title">小学 · <b class="stg-n">32</b> 册
+  <div class="section-title">小学 · <b class="stg-n">{len(REG.stage_books('primary'))}</b> 册
     <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 {n_books} 册</a></span>
     <span class="wk" id="wk-flag"></span>
   </div>
   <div class="shelf">
     <a class="book" href="chn/index.html">
-      <h2>小学语文 <em>12 册</em></h2>
+      <h2>小学语文 <em>{ncard('chn-pri')} 册</em></h2>
       <div class="meta">一册一页：学一学 · 想一想 · 玩一玩</div>
       <div class="nums">
         <span><b>{chn_units}</b>单元</span>
@@ -452,10 +455,10 @@ def main() -> None:
         <span><b>{cc['write']}</b>会写字</span>
         <span><b>{total_points}</b>知识点</span>
       </div>
-      <div class="flag">12 册全部打通；三种形态逐课都能用，有词语表的册还多一个辨一辨</div>
+      <div class="flag">{ncard('chn-pri')} 册全部打通；三种形态逐课都能用，有词语表的册还多一个辨一辨</div>
     </a>
     <a class="book" href="math/index.html?seg=prim">
-      <h2>小学数学 <em>12 册</em></h2>
+      <h2>小学数学 <em>{ncard('math-pri')} 册</em></h2>
       <div class="meta">一册一页：单元目标 · 课时 · 例题 · 练习板块 · 单元脑图 · 口算</div>
       <div class="nums">
         <span><b>{msp['units']}</b>单元</span>
@@ -463,10 +466,10 @@ def main() -> None:
         <span><b>{msp['goals']}</b>条目标</span>
         <span><b>{msp['drills']}</b>道口算</span>
       </div>
-      <div class="flag">12 册单元目标全部写完，每单元都能玩「想一想」和「算一算」，其中 {len(tools)} 处还能动手</div>
+      <div class="flag">{ncard('math-pri')} 册单元目标全部写完，每单元都能玩「想一想」和「算一算」，其中 {len(tools)} 处还能动手</div>
     </a>
     <a class="book" href="en/index.html">
-      <h2>小学英语 <em>8 册</em></h2>
+      <h2>小学英语 <em>{ncard('en-pri')} 册</em></h2>
       <div class="meta">一册一页：课文句子 · 单元词表 · 练一练（五下、六下无中文词表）</div>
       <div class="nums">
         <span><b>{es['units']}</b>单元</span>
@@ -477,12 +480,12 @@ def main() -> None:
     </a>
   </div>
 
-  <div class="section-title">初中 · <b class="stg-n">{len(JHS_BOOKS) + 3 + 2 + len(BIO_BOOKS) + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS)}</b> 册
-    <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 生物 {len(BIO_BOOKS)} · 语文 6 · 英语 5 · 历史 {len(HIST_BOOKS)}</span>
+  <div class="section-title">初中 · <b class="stg-n">{len(REG.stage_books('junior'))}</b> 册
+    <span class="quick">· {junior_quick}</span>
   </div>
   <div class="shelf">
     <a class="book" href="chn/index.html#jhs">
-      <h2>初中语文 <em>6 册</em></h2>
+      <h2>初中语文 <em>{ncard('chn-jhs')} 册</em></h2>
       <div class="meta">七上–九下（人教 2024 统编版）：一单元一页，单元引导语 · 课文（教读 / 自读）· 写作 · 整本书阅读 · 古诗词诵读</div>
       <div class="nums">
         <span><b>{cj.get('units', 0)}</b>单元</span>
@@ -493,7 +496,7 @@ def main() -> None:
       <div class="flag">初中语文没有统一生字表、没有拼音注音，颗粒就是「篇目 + 活动」，所以这六册只摆结构，不另写「这一单元要会」；「活动·探究」单元里课文排在任务一之下。九上第六单元源 PDF 串页成九下内容，先留空</div>
     </a>
     <a class="book" href="en/index.html#jhs">
-      <h2>初中英语 <em>5 册</em></h2>
+      <h2>初中英语 <em>{ncard('en-jhs')} 册</em></h2>
       <div class="meta">七上–九上（人教 2024 新版，这套没有九年级下册）：一单元一页，BIG Question · 单元目标 · Section A/B 课文 · 带音标的词表 · 练一练</div>
       <div class="nums">
         <span><b>{esj['units']}</b>单元</span>
@@ -503,18 +506,18 @@ def main() -> None:
       <div class="flag">五册和小学八册同一套版面；八下、九上的书末词表是 A–Z 排序、没有单元小标题，词条靠每条结尾的页码归单元</div>
     </a>
     <a class="book" href="math/index.html?seg=jhs">
-      <h2>初中数学 <em>6 册</em></h2>
+      <h2>初中数学 <em>{ncard('math-jhs')} 册</em></h2>
       <div class="meta">七上–九下 · 同一套页签（单元目标 · 课时 · 例题 · 单元脑图）</div>
       <div class="nums">
         <span><b>{jhs['units']}</b>单元</span>
         <span><b>{jhs['examples']}</b>例题</span>
         <span><b>{jhs['goals']}</b>条目标</span>
-        <span><b>18</b>册同一根线</span>
+        <span><b>{ncard('math-pri') + ncard('math-jhs')}</b>册同一根线</span>
       </div>
       <div class="flag">八上「十字相乘与分组分解」、八下「数据的分析」、九下「侧面展开图」「概率」借湘教版补位；点进去只看初中六册，册卡就在那一页</div>
     </a>
     <a class="book" href="phy/index.html">
-      <h2>初中物理 <em>3 册</em></h2>
+      <h2>初中物理 <em>{ncard('phy-jhs')} 册</em></h2>
       <div class="meta">八上 · 八下 · 九全一册（人教物理没有九上九下之分）：一单元一页，目标 · 课时 · 课内知识点 · 练习页</div>
       <div class="nums">
         <span><b>{ps.get('units', 0)}</b>单元</span>
@@ -525,7 +528,7 @@ def main() -> None:
       <div class="flag">物理的知识点不是例题，是课内小标题（三册只有 14 条例题）；「跨学科实践」在教材里就是正式的一节课，页上单独标出来。物理的知识点按「课内小标题」算，和数学「单元知识点」不是同一把尺，没并在上面那个总数里</div>
     </a>
     <a class="book" href="chem/index.html">
-      <h2>初中化学 <em>2 册</em></h2>
+      <h2>初中化学 <em>{ncard('chem-jhs')} 册</em></h2>
       <div class="meta">九上 · 九下（人教 2024 版，初中化学只有九年级两册）：一单元一页，目标 · 课题 · 课题内小标题 · 练习页</div>
       <div class="nums">
         <span><b>{cs.get('units', 0)}</b>单元</span>
@@ -536,7 +539,7 @@ def main() -> None:
       <div class="flag">知识点颗粒是课题里的「一、二、」小标题（教材 12pt 蓝紫字），比物理更碎一档；教材里 {cs.get('experiments', 0)} 个「实验活动」和 {cs.get('projects', 0)} 个「跨学科实践活动」各算独立一节，页上带暖色角标。化学知识点同样没并进顶部总数</div>
     </a>
     <a class="book" href="bio/index.html">
-      <h2>初中生物 <em>{len(BIO_BOOKS)} 册</em></h2>
+      <h2>初中生物 <em>{ncard('bio-jhs')} 册</em></h2>
       <div class="meta">七上（人教 2024 课标修订）：一单元一页，单元目标 · 章 · 节 · 节内小标题</div>
       <div class="nums">
         <span><b>{bs.get('units', 0)}</b>单元</span>
@@ -547,7 +550,7 @@ def main() -> None:
       <div class="flag"><b>这一科是样例</b>：按 docs/new-subject-checklist.md 接入，模板与左栏复用物理那套壳；层级照教材目录手写、页码为占位，raw_material 放入生物 PDF 后换成真实抽取结果</div>
     </a>
     <a class="book" href="hist/index.html">
-      <h2>初中历史 <em>6 册</em></h2>
+      <h2>初中历史 <em>{ncard('hist-jhs')} 册</em></h2>
       <div class="meta">中国历史七上 / 七下 / 八上 / 八下 · 世界历史九上 / 九下（人教 2024 统编版）：一单元一页，单元要求原文 · 课 · 课内小标题 · 书末大事年表</div>
       <div class="nums">
         <span><b>{hs.get('units', 0)}</b>单元</span>

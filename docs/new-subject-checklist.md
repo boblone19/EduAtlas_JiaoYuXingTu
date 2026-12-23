@@ -33,8 +33,10 @@ data/derived/<subj>/<book>/knowledge_index.json   单元 → 课时/课 → 知�
 `web/templates/tokens.css` 里已有一组，照抄一行改名即可：
 
 ```css
-.subj-bio { --brand:#2f7a44; --brand-soft:#eef7f0; --brand-line:#bfe0c8; --brand-deep:#1f5a31; }
+.subj-bio { --brand: #6b7f19; --brand-soft: #f5f8e6; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
 ```
+
+四个色要**同时**抄进 `data/subjects.json` 该科的 `brand.main/soft/line/deep`（`check_subjects.py` 会比对，不一致就红）。
 
 页面 `body` 上挂 `class="subj-bio"`。左栏选中条、页头 `<em>`、tab 选中态都吃这四个变量——**不需要在模板里再写任何选中色**。
 
@@ -143,15 +145,27 @@ html = (tpl
 
 ---
 
-## 3. 三处汇总：漏一处就自相矛盾
+## 3. 一处注册表，三处消费（D-270 之后）
 
-| 位置 | 脚本 | 漏了会怎样 |
+科目 / 册清单**只写在 `data/subjects.json`**，读入口是 `scripts/subjects.py`。加一科只在注册表里加一段，下面三处不再各写一份清单。
+
+| 位置 | 谁读 | 漏登记会怎样 |
 | --- | --- | --- |
-| 门户首页卡片与总数 | `build_shelf.py`（`BOOKS`、各科 `*_stats()`、`n_books`） | 首页说 60 册，书架多出一科 |
-| 搜一搜索引 | `build_search.py` | 新科的单元搜不到 |
-| 首页数字校验 | `scripts/check_home_stats.py` | 校验直接红，拦在提交前 |
-| 学科概念地图（可选） | `build_<subj>map.py` | 六缺一，入口地图对不上 |
-| 星图（暂不需要） | `build_galaxy.py` / `build_pair.py` | 只收语数英与初中六科，新增学科先不进星图 |
+| 门户首页卡片、册数、学段文案 | `build_shelf.py` → `REG.n_books() / stage_line() / stage_counts() / card()` | 首页说 61 册，书架少一张卡 |
+| 搜一搜索引、分组、配色、册名 | `build_search.py` → `REG.search_specs() / browse_specs() / book_names()` | 新科的单元搜不到、按册看少一组 |
+| 校验 | `check_home_stats.py` + `check_subjects.py` | 直接红，拦在提交前 |
+
+注册表里每科要登记的东西：
+
+- `brand` 四色（`main / soft / line / deep`），要和 `web/templates/tokens.css` 的 `.subj-<id>` 对上；页面还挂在 `:root` 上的（历史）写 `brand_defined: false`，校验跳过。
+- `cards[]`：首页每张卡一个 `key / label / stage(primary|junior) / href / books`。
+- `search[]`：搜一搜每个 kind 一个 `kind / label / color / order / builder / books / data_dir / probe / href(/href2) / title / page / fields(/unit/sub) / note / foot_label`。`builder` 是 `build_search.py` 里的函数名，`href` 里 `{b}` `{u}` `{l}` 由行数据填。
+- `browse[]`：按册看每组一个 `label / color / kind / unitLabel / order / books / href`。数学分小学 / 初中就写两条，别在代码里猜册号。
+- 顶层 `book_names`：册 id → 显示名（「语文 一年级上册」），缺了搜一搜会显示裸 id。
+
+页脚那段「索引来自 61 册…」也由注册表拼（`note` + `books` 长度），不用手写数字。
+
+学科概念地图（`build_<subj>map.py`）和星图（`build_galaxy.py` / `build_pair.py`）**还没接注册表**，加科时仍要单独看一眼；星图目前只收语数英与初中六科。
 
 ---
 
@@ -174,14 +188,15 @@ html = (tpl
 ## 5. 验收
 
 ```bash
-python scripts/build_all.py        # 39 个构建步骤 + 3 道校验，末行报「全部通过 · 42 步」，约 150 秒
+python scripts/build_all.py        # 41 个构建步骤 + 4 道校验，末行报「全部通过 · 45 步」，约 150 秒
 ```
 
-末尾三道校验必须全绿：
+末尾四道校验必须全绿：
 
-- 内部链接（当前 325 条，失效 0）
+- 内部链接（当前 324 条，失效 0）
 - 地图点链接
 - 首页数字一致
+- 科目注册表（`data/subjects.json` ↔ 数据目录 / 首页卡片 / 册名 / 品牌色）
 
 再掉一遍变量，确认没有页面只拿到半套 CSS：
 
@@ -213,5 +228,6 @@ if ($bad.Count -eq 0) { "OK" } else { $bad }
 - [ ] 模板里没有页头 / 统计 / 左栏的私有 CSS
 - [ ] `build_<subj>_web.py` 按顺序注入 tokens → sidenav → 本科 CSS
 - [ ] `build_all.py` 的 `STEPS` 加了这一行
-- [ ] `build_shelf.py` / `build_search.py` / `check_home_stats.py` 同步
-- [ ] `build_all.py` 42 步全过（39 + 3 道校验），三道校验全绿，四处肉眼过
+- [ ] `data/subjects.json` 加了这个科目的 `brand` / `cards` / `search`（`browse` 按需），`book_names` 补齐新册
+- [ ] `build_shelf.py` 里那张卡片的 `ncard('key')` 与 `REG.card(key)` 对得上（`check_subjects.py` 会拦）
+- [ ] `build_all.py` 45 步全过（41 + 4 道校验），四道校验全绿，四处肉眼过

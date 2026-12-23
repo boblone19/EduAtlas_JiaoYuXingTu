@@ -16,9 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_shelf import (  # noqa: E402
-    BIO_BOOKS, BOOKS, CHN_J_BOOKS, EN_BOOK_NAME, EN_JUNIOR, HIST_BOOKS, JHS_BOOKS,
-    MATH_BOOK_NAME, chn_chars)
+from build_shelf import chn_chars  # noqa: E402
+import subjects as REG  # noqa: E402  D-270：册数与科目数只从注册表问
 
 HOME = ROOT / "output" / "web" / "index.html"
 
@@ -41,13 +40,11 @@ def main():
             bad.append("%s 页面 %s ≠ 数据 %d" % (label, got, want[key]))
     print("12 册按字去重：会认 %d · 会写 %d" % (want["read"], want["write"]))
     # 科目数 / 册数也跟着数据走：每加一科或几册，这里会先报出来，不靠人记
-    n_books = (len(BOOKS) + len(MATH_BOOK_NAME) + len(EN_BOOK_NAME) + len(JHS_BOOKS) + 5
-               + len(BIO_BOOKS) + len(CHN_J_BOOKS) + len(EN_JUNIOR) + len(HIST_BOOKS))
-    n_subj = sum(1 for s in ("chn", "math", "en", "phy", "chem", "bio", "hist")
-                 if (ROOT / "data" / "derived" / s).is_dir())
+    n_books = REG.n_books()
+    n_subj = REG.n_subj()
     m = re.search(r"<div class=\"stat\"><b>(\d+)</b><span>科目</span>", html)
     if m and int(m.group(1)) != n_subj:
-        bad.append("科目 页面 %s ≠ 数据 %d（语数英物化历，有科目录才算）" % (m.group(1), n_subj))
+        bad.append("科目 页面 %s ≠ 数据 %d（注册表 subjects 几条就是几科）" % (m.group(1), n_subj))
     m = re.search(r"<div class=\"stat\"><b>(\d+)</b><span>册</span>", html)
     if m and int(m.group(1)) != n_books:
         bad.append("册数 页面 %s ≠ 数据 %d" % (m.group(1), n_books))

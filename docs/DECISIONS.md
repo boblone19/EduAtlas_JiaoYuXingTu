@@ -5717,3 +5717,35 @@ C 之所以是 C：**锚点在哪一页，内容就该在哪一页被看见**。
 **没做**：没碰星图 / 概念地图 / 今天练——它们各有科目清单，等真数据到位再一起接。首页与搜一搜的**产物**（`output/web/index.html`、`output/web/search.html`）已在本地重建并肉眼验过（生物卡、61 册、搜「食物链」命中 1 条、按册看出现「初中生物 1 册」），但工作区里有另一路未提交的改动（D-268 课外专项页签，涉及 `app.js`/`style.css`/`chn.html` 与语文各册产物），所以这两个产物**没有替对方一起提交**，等那批定稿后随它一起进库。
 
 **验证**：`build_all` 全过 · **44 步 / 165.9s**（原 42 步 + 数据步 + 页面步）；内部链接 331 条失效 0；地图点链接正常；首页数字一致（7 科目 / 61 册）。
+
+---
+
+## D-270 · 科目清单收成一处：`data/subjects.json` + `scripts/subjects.py`，加一科只改一个 JSON
+
+**背景**：D-269 量出「壳可以复制，清单不能复制」——首页、搜一搜、校验各有一份手写科目清单，加一科要补十来处，`n_books` 里还留着 `+ 5`（物理 3 + 化学 2）这种字面量。
+
+**做法**：建一份科目注册表，凡「有几科、每科几册、册叫什么、搜一搜怎么分组、按册看怎么分组、品牌色是什么」都登记在里面，其它脚本只读不算。
+
+| 件 | 作用 |
+| --- | --- |
+| `data/subjects.json` | 唯一来源：`book_names`（61 条）+ `subjects`（7 科），每科含 `brand / cards / search / browse` |
+| `scripts/subjects.py` | 唯一读入口：`n_books / n_subj / cards / card / stage_line / stage_counts / search_specs / browse_specs / book_names` |
+| `scripts/check_subjects.py` | 第 4 道校验：注册表 ↔ 数据目录 / 首页卡片 / 册名 / `tokens.css` 品牌色 |
+
+**四处消费改为派生**
+
+- `build_shelf.py`：`n_books / n_subj` 直接问注册表；「小学 32 册（语文 · 数学 · 英语）」「初中 …」两句由 `stage_line()` 拼；初中段「语文 6 · 数学 6 · …」由 `stage_counts()` 拼；10 张卡片的「12 册」改成 `ncard('chn-pri')` 这种按卡取。**首页仍保留手写卡片结构**（每张卡的 meta／nums／flag 是各科自己的话），但册数与 href 必须能在注册表里对上，`check_subjects.py` 双向比对。
+- `build_search.py`：删掉 `BOOKS / EN_BOOKS / EN_JUNIOR / PHY_BOOKS / CHEM_BOOKS / BIO_BOOKS / CHN_J_BOOKS / HIST_BOOKS` 八组常量，改成遍历 `search_specs()`，`builder` 按名字动态取行函数，`books` 里数据不存在就跳过；页脚「索引来自 N 册…」也由 `note` + 册数现拼。
+- `search.html`：删掉 `var BOOK`（61 条册名）、8 段 `IDX.<kind>.forEach`、结果分组色数组、`shortName` 里的科目名正则、按册看分组数组、顶部 8 条科目链接——全部改读注入的 `{{SEARCH_UI}}` / `{{N_BOOKS}}` / `{{FOOT}}`。
+- `check_home_stats.py`：册数 / 科目数不再复制 `build_shelf` 的公式，直接 `REG.n_books() / REG.n_subj()`。
+
+**几个刻意的取舍**
+
+- **用声明，不用约定**：搜一搜每种 kind 的标题字段、链接模板（`{b}/{u}/{l}`）、页码字段、单元字段、双链接（英语 `text` / `words`）全写在 JSON 里，前端只按声明拼。新增一科只要声明对，前端不用改。
+- **「按册看」的册白名单写在注册表**：数学要分「小学 12 / 初中 6」两段，就在 `browse` 里写两条各自列册，不再在 JS 里用 `math-g[789]` 猜册号。
+- **`brand_defined`**：历史页挂在 `:root` 的语文暖棕上、`tokens.css` 里没有 `.subj-hist`，注册表照实记 `false`，校验跳过——不为了「整齐」去补一组假色。
+- **顺序变化**：首页文案科目顺序从「数学 · 物理 · 化学 · 生物 · 语文 · 英语 · 历史」变成注册表顺序「语文 · 数学 · 英语 · 物理 · 化学 · 生物 · 历史」（语数英在前）。
+- **没接的**：星图（`build_galaxy.py` / `build_pair.py`）、概念地图（`build_<subj>map.py`）、今天练各有自己的科目清单，本轮不动；`new-subject-checklist.md` 里写明这三处仍需单独看一眼。
+
+**验证**：`python scripts/subjects.py` 自检输出 7 科目 / 61 册 / 8 个搜索分组 / 9 个按册看分组，与改造前逐一吻合（语文 517 · 数学 136 · 英语 123 · 物理 22 · 化学 11 · 生物 2 · 初中语文 36 · 历史 34）。`build_all` 全过 **45 步 / 148.0s**（41 构建 + 4 校验），内部链接 324 条失效 0（搜索页顶部 8 条链接改由 JS 生成，静态扫不到，故比 D-269 少 7 条），四道校验全绿。浏览器验：搜「分数」14 条（数学 13 / 化学 1）、搜「青」14 条（语文 10 / 数学 1 / 初中语文 3）、搜「mooncake」1 条落 `tab=words`、搜「食物链」1 条落 `bio-g7a#u1`、按册看 9 组 12/12/6/13/3/2/1/6/6 册。
+

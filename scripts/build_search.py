@@ -1,10 +1,9 @@
-"""把语数英 38 册 + 物理 3 册压成一份轻索引，生成「搜一搜」静态页 output/web/search.html。
+"""把全部册压成一份轻索引，生成「搜一搜」静态页 output/web/search.html。
 
-索引只收能搜的东西，不收全文：
-- 语文每课：课题、生字（带注音）、课文里的词语/短语（截断）、单元名
-- 数学每单元：单元名、课时名、例题题干（截断）、单元目标（截断）
-- 英语每单元：单元名、主题、词表、句子（截断）
-- 物理每章：章名、节名、节内小标题、章目标、例题（截断）
+D-270：**科目清单不再写在这个文件里**。收哪些科、每科哪些册、行粒度、
+链接模板、分组配色与顺序，全部来自 data/subjects.json（经 scripts/subjects.py 读）。
+这个文件只留「怎么从一册数据里抽出一行」——每个 kind 一个 `*_rows(book)` 函数，
+函数名由注册表里的 `builder` 字段指定。
 
 用法
     python scripts/build_search.py
@@ -14,38 +13,27 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import subjects as REG  # noqa: E402
+
 TPL = ROOT / "web" / "templates"
-CHN = ROOT / "data" / "derived" / "chn"
-MATH = ROOT / "data" / "derived" / "math"
-EN = ROOT / "data" / "derived" / "en"
-PHY = ROOT / "data" / "derived" / "phy"
-CHEM = ROOT / "data" / "derived" / "chem"
-BIO = ROOT / "data" / "derived" / "bio"
-# D-228：初中语文已并进 chn/（册号 chn-g7a…chn-g9b），读的仍是 outline.json
-CHN_J = CHN
+DERIVED = ROOT / "data" / "derived"
 OUT = ROOT / "output" / "web"
 
-BOOKS = ["g1a", "g1b", "g2a", "g2b", "g3a", "g3b", "g4a", "g4b", "g5a", "g5b", "g6a", "g6b",
-         # 初中数学六册（人教七上–九下）：索引结构与小学一致（units_detail），直接进同一份索引
-         "g7a", "g7b", "g8a", "g8b", "g9a", "g9b"]
-# 英语只收已打通版式的 6 册；五下、六下没有内容层（见 D-051）
-EN_BOOKS = ["en-g3a", "en-g3b", "en-g4a", "en-g4b", "en-g5a", "en-g5b",
-            "en-g6a", "en-g6b"]
-# 初中英语五册（人教 2024 新版，无九下）：同一份索引结构，多出 BIG Question 可搜
-EN_JUNIOR = ["en-g7a", "en-g7b", "en-g8a", "en-g8b", "en-g9a"]
-# 物理三册（人教八上 / 八下 / 九全）：行粒度是「章」，可搜内容是节名 + 节内小标题
-PHY_BOOKS = ["phy-g8a", "phy-g8b", "phy-g9c"]
-# 化学两册（九上 / 九下）：行粒度是「单元」，可搜内容是课题名 + 课题内小标题
-CHEM_BOOKS = ["chem-g9a", "chem-g9b"]
-BIO_BOOKS = ["bio-g7a"]
-# 初中语文六册：行粒度是「单元」，可搜内容是课文名 + 作者 + 活动名（初中语文没有生字表）
-CHN_J_BOOKS = ["chn-g7a", "chn-g7b", "chn-g8a", "chn-g8b", "chn-g9a", "chn-g9b"]
-# 初中历史（D-230）：行粒度是「单元」，可搜内容是课名 + 课内小标题；另三册源 PDF 为 0 字节，不进来
-HIST = ROOT / "data" / "derived" / "hist"
-HIST_BOOKS = ["hist-g7a", "hist-g7b", "hist-g8a", "hist-g8b", "hist-g9a", "hist-g9b"]
+# 路径仍按科目录取（初中语文并进 chn/ 是历史事实，由注册表的 data_dir 说明）
+CHN = DERIVED / "chn"
+MATH = DERIVED / "math"
+EN = DERIVED / "en"
+PHY = DERIVED / "phy"
+CHEM = DERIVED / "chem"
+BIO = DERIVED / "bio"
+CHN_J = CHN
+HIST = DERIVED / "hist"
 
 
 def read_json(p: Path) -> dict:
@@ -276,48 +264,60 @@ def hist_rows(book: str) -> list[dict]:
 
 
 def main() -> None:
-    chn, math, en, phy, chem, bio, chnj, hist = [], [], [], [], [], [], [], []
-    for b in BOOKS:
-        # 初中语文目录也在 chn/ 下（chn-g7a…），但没有 knowledge_index.json，
-        # 靠这个存在性判断挑出「小学那 12 册」，初中六册走下面的 chn_j_rows
-        if (CHN / f"chn-{b}" / "knowledge_index.json").exists():
-            chn += chn_rows(f"chn-{b}")
-        math += math_rows(f"math-{b}")
-    for b in EN_BOOKS + EN_JUNIOR:
-        if (EN / b / "units.json").exists():
-            en += en_rows(b)
-    for b in PHY_BOOKS:
-        if (PHY / b / "knowledge_index.json").exists():
-            phy += phy_rows(b)
-    for b in CHEM_BOOKS:
-        if (CHEM / b / "knowledge_index.json").exists():
-            chem += chem_rows(b)
-    for b in BIO_BOOKS:
-        if (BIO / b / "knowledge_index.json").exists():
-            bio += bio_rows(b)
-    for b in CHN_J_BOOKS:
-        if (CHN_J / b / "outline.json").exists():
-            chnj += chn_j_rows(b)
-    for b in HIST_BOOKS:
-        if (HIST / b / "outline.json").exists():
-            hist += hist_rows(b)
+    specs = REG.search_specs()
+    payload, sizes = {}, []
+    for q in specs:
+        builder = globals().get(q["builder"])
+        if builder is None:
+            raise SystemExit(f"注册表里的 builder={q['builder']} 在 build_search.py 里不存在"
+                             f"（科目 {q['subject']} / kind {q['kind']}）")
+        folder = DERIVED / q["data_dir"]
+        rows = []
+        for b in q["books"]:
+            probe = folder / b / q["probe"]
+            if not probe.exists():
+                continue
+            rows += builder(b)
+        payload[q["kind"]] = rows
+        sizes.append((q["label"], len(rows)))
 
-    payload = json.dumps({"chn": chn, "math": math, "en": en, "phy": phy, "chem": chem,
-                          "bio": bio, "chnj": chnj, "hist": hist},
-                         ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    index_json = json.dumps(payload, ensure_ascii=False,
+                            separators=(",", ":")).replace("</", "<\\/")
+    # 前端只认声明：kind → 标题字段 / 链接模板 / 分组色 / 字段权重，全部来自注册表
+    ui = {
+        "n_books": REG.n_books(),
+        "search": [{k: q[k] for k in ("kind", "label", "color", "href", "title", "page",
+                                      "fields", "unit", "sub", "href2")
+                    if k in q} for q in specs],
+        "browse": [{k: g[k] for k in ("label", "color", "kind", "unitLabel", "books", "href")}
+                   for g in REG.browse_specs()],
+        "bookNames": REG.book_names(),
+    }
+    ui_json = json.dumps(ui, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+    # 页脚口径说明也由注册表现算：册数按 books 长度、字段按 note，别手写数字
+    foot_parts = []
+    for q in specs:
+        n = len(q["books"])
+        foot_parts.append(f"{q.get('foot_label') or q['label']} {n} 册（{q['note']}）")
+    foot = "索引来自 %d 册教材抽取结果：%s。" % (ui["n_books"], "，".join(foot_parts))
+
     # D-265：变量与 reset 已从 style.css 挪进 tokens.css，这里必须一起注入
     html = (TPL / "search.html").read_text(encoding="utf-8")
     html = (html.replace("{{CSS}}", (TPL / "tokens.css").read_text(encoding="utf-8")
                          + "\n" + (TPL / "style.css").read_text(encoding="utf-8"))
-                .replace("{{INDEX_JSON}}", payload))
+                .replace("{{N_BOOKS}}", str(ui["n_books"]))
+                .replace("{{FOOT}}", foot)
+                .replace("{{SEARCH_UI}}", ui_json)
+                .replace("{{INDEX_JSON}}", index_json))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "search.html").write_text(html, encoding="utf-8")
 
     size = (OUT / "search.html").stat().st_size / 1024
     print(f"-> output/web/search.html  {size:.0f} KB")
-    print(f"索引：小学语文 {len(chn)} 课 · 数学 {len(math)} 单元 · 英语 {len(en)} 单元 · "
-          f"物理 {len(phy)} 章 · 化学 {len(chem)} 单元 · 生物 {len(bio)} 单元（样例）· "
-          f"初中语文 {len(chnj)} 单元 · 历史 {len(hist)} 单元 · 数据 {len(payload) / 1024:.0f} KB")
+    print("索引：" + " · ".join(f"{label} {n}" for label, n in sizes)
+          + f" · 数据 {len(index_json) / 1024:.0f} KB"
+          + f"（{ui['n_books']} 册 · {len(specs)} 个分组）")
 
 
 if __name__ == "__main__":

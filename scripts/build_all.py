@@ -96,6 +96,7 @@ CHECKS = [
     ("内部链接", "data/cache/linkcheck.py"),
     ("地图点链接", "data/cache/_chk_points.py"),
     ("首页数字", "scripts/check_home_stats.py"),
+    ("科目注册表", "scripts/check_subjects.py"),
 ]
 
 TAIL = 12   # 失败时打印输出末尾几行

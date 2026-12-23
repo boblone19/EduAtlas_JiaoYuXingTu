@@ -105,25 +105,18 @@
 <div class="wrap">
   <div class="hint" style="padding-top:14px">
     <a href="index.html" style="color:#9a9188">← 全部科目</a> ·
-    <a href="chn/index.html#pri" style="color:#9a9188">小学语文 12 册</a> ·
-    <a href="math/index.html" style="color:#9a9188">数学 18 册</a> ·
-    <a href="en/index.html" style="color:#9a9188">英语 13 册</a> ·
-    <a href="phy/index.html" style="color:#9a9188">初中物理 3 册</a> ·
-    <a href="chem/index.html" style="color:#9a9188">初中化学 2 册</a> ·
-    <a href="bio/index.html" style="color:#9a9188">初中生物 1 册</a> ·
-    <a href="chn/index.html#jhs" style="color:#9a9188">初中语文 6 册</a> ·
-    <a href="hist/index.html" style="color:#9a9188">初中历史 6 册</a>
+    <span id="subj-links"></span>
   </div>
 
   <div class="hero">
-    <h1>搜一搜 <span>61 册一起找</span></h1>
+    <h1>搜一搜 <span>{{N_BOOKS}} 册一起找</span></h1>
     <p>搜生字、词语、课题、单元名、例题、单元目标，也搜英语的单词和课文句子、物理的节名和节内小标题、化学的课题名和课题内小标题、生物的单元名和节名、初中语文的课文名和作者、历史的课名（上册还搜课内小标题）。找到就能点进去，直达那一课或那个单元。<br>
       想不起来搜什么的时候，切到「按册看」：一册一册摊开，整册目录都在那儿。</p>
   </div>
 
   <div class="tabs2" id="tabs">
     <button class="on" data-v="search">搜一搜</button>
-    <button data-v="books">按册看 61 册</button>
+    <button data-v="books">按册看 {{N_BOOKS}} 册</button>
   </div>
 
   <div class="sbox">
@@ -138,56 +131,23 @@
   <div id="out"></div>
 
   <footer class="foot" style="margin-top:44px">
-    <div>索引来自 61 册教材抽取结果：小学语文 12 册的生字、词语、课题，数学 18 册（小学 12 + 初中 6）的单元、课时、例题、目标，
-      英语 13 册（小学 8 + 初中 5）的单元、单词、课文句子（英语搜英文，两个字母以内不搜；五下、六下没有中文词表，只收句子；初中五册多收扉页的 BIG Question），
-      物理 3 册（八上、八下、九全）22 章的章名、节名、节内小标题、章目标，
-      化学 2 册（九上、九下）11 个单元的单元名、课题名、课题内小标题、单元目标，
-      生物 1 册（七上，<b>样例数据</b>）2 个单元的单元名、章名、节名、节内小标题，
-      初中语文 6 册（七上–九下）36 个单元的单元名、课文名、作者、课内小篇目、活动名（初中语文没有生字表，不收单字），
-      历史 6 册（中国历史七上 / 七下 / 八上 / 八下、世界历史九上 / 九下）34 个单元的单元名、课名；上册三册另收课内小标题与单元要求首句，
-      下册三册源是扫描件，只收到课名。</div>
+    <div>{{FOOT}}</div>
     <div>本页是静态文件，不联网、不记录搜索词。</div>
   </footer>
 </div>
 
 <script id="idx" type="application/json">{{INDEX_JSON}}</script>
+<script id="ui" type="application/json">{{SEARCH_UI}}</script>
 <script>
 (function () {
   "use strict";
   var IDX = JSON.parse(document.getElementById("idx").textContent);
-  var BOOK = {
-    "chn-g1a": "语文 一年级上册", "chn-g1b": "语文 一年级下册",
-    "chn-g2a": "语文 二年级上册", "chn-g2b": "语文 二年级下册",
-    "chn-g3a": "语文 三年级上册", "chn-g3b": "语文 三年级下册",
-    "chn-g4a": "语文 四年级上册", "chn-g4b": "语文 四年级下册",
-    "chn-g5a": "语文 五年级上册", "chn-g5b": "语文 五年级下册",
-    "chn-g6a": "语文 六年级上册", "chn-g6b": "语文 六年级下册",
-    "math-g1a": "数学 一年级上册", "math-g1b": "数学 一年级下册",
-    "math-g2a": "数学 二年级上册", "math-g2b": "数学 二年级下册",
-    "math-g3a": "数学 三年级上册", "math-g3b": "数学 三年级下册",
-    "math-g4a": "数学 四年级上册", "math-g4b": "数学 四年级下册",
-    "math-g5a": "数学 五年级上册", "math-g5b": "数学 五年级下册",
-    "math-g6a": "数学 六年级上册", "math-g6b": "数学 六年级下册",
-    "math-g7a": "七年级上册", "math-g7b": "七年级下册",
-    "math-g8a": "八年级上册", "math-g8b": "八年级下册",
-    "math-g9a": "九年级上册", "math-g9b": "九年级下册",
-  "en-g3a": "英语 三年级上册", "en-g3b": "英语 三年级下册",
-  "en-g4a": "英语 四年级上册", "en-g4b": "英语 四年级下册",
-  "en-g5a": "英语 五年级上册", "en-g5b": "英语 五年级下册",
-  "en-g6a": "英语 六年级上册", "en-g6b": "英语 六年级下册",
-  "en-g7a": "英语 七年级上册", "en-g7b": "英语 七年级下册",
-  "en-g8a": "英语 八年级上册", "en-g8b": "英语 八年级下册",
-  "en-g9a": "英语 九年级上册",
-  "phy-g8a": "物理 八年级上册", "phy-g8b": "物理 八年级下册", "phy-g9c": "物理 九年级全一册",
-  "chem-g9a": "化学 九年级上册", "chem-g9b": "化学 九年级下册",
-  "bio-g7a": "生物 七年级上册",
-  "chn-g7a": "语文 七年级上册", "chn-g7b": "语文 七年级下册",
-  "chn-g8a": "语文 八年级上册", "chn-g8b": "语文 八年级下册",
-  "chn-g9a": "语文 九年级上册", "chn-g9b": "语文 九年级下册",
-  "hist-g7a": "历史 中国历史七年级上册", "hist-g7b": "历史 中国历史七年级下册",
-  "hist-g8a": "历史 中国历史八年级上册", "hist-g8b": "历史 中国历史八年级下册",
-  "hist-g9a": "历史 世界历史九年级上册", "hist-g9b": "历史 世界历史九年级下册"
-  };
+  /* D-270：科目清单不在这个文件里。分组顺序、配色、标题字段、链接模板、册名映射
+     全部来自 data/subjects.json，由 build_search.py 注入到这里。 */
+  var UI = JSON.parse(document.getElementById("ui").textContent);
+  var BOOK = UI.bookNames;
+  var SPECS = UI.search;
+  var BROWSE = UI.browse;
 
   // 建一次扁平索引：每条带 hay（搜索串）与原文分段，用于打分和摘录
   // 只有一页时写「p8」而不是「p8–8」
@@ -195,77 +155,26 @@
     if (!p) return "";
     return p[0] === p[1] ? "p" + p[0] : "p" + p[0] + "–" + p[1];
   }
+  function fill(tpl, r) {
+    return String(tpl).replace(/\{([a-z0-9_]+)\}/gi, function (m, k) {
+      return r[k] == null ? "" : encodeURIComponent(r[k]);
+    });
+  }
   var ROWS = [];
-  IDX.chn.forEach(function (r) {
-    ROWS.push({
-      kind: "chn", book: r.b, href: "chn/" + r.b + "/index.html?l=" + encodeURIComponent(r.l) + "&tab=explore",
-      title: r.t, where: BOOK[r.b] || r.b,
-      page: pg(r.p),
-      unit: r.u || "",
-      fields: [["t", r.t], ["k", r.k || ""], ["w", r.w || ""], ["u", r.u || ""]]
-    });
-  });
-  IDX.math.forEach(function (r) {
-    ROWS.push({
-      kind: "math", book: r.b, href: "math/" + r.b + "/index.html?u=" + encodeURIComponent(r.u) + "&tab=list",
-      title: r.n, where: BOOK[r.b] || r.b,
-      page: pg(r.p),
-      fields: [["n", r.n], ["s", r.s || ""], ["e", r.e || ""], ["g", r.g || ""]]
-    });
-  });
-  (IDX.en || []).forEach(function (r) {
-    var base = "en/" + r.b + "/index.html?u=" + encodeURIComponent(r.u) + "&tab=";
-    ROWS.push({
-      kind: "en", book: r.b, href: base + "text", wordsHref: base + "words",
-      title: r.n, where: BOOK[r.b] || r.b,
-      page: pg(r.p),
-      theme: r.th || "",
-      fields: [["n", r.n], ["k", r.th || ""], ["w", r.w || ""], ["s", r.s || ""]]
-    });
-  });
-  (IDX.phy || []).forEach(function (r) {
-    /* 物理一行一章，落到册页的某一章：册页用 hash `#u<index>` 定位 */
-    ROWS.push({
-      kind: "phy", book: r.b, href: "phy/" + r.b + "/index.html#u" + r.u,
-      title: r.n, where: BOOK[r.b] || r.b,
-      page: pg(r.p),
-      fields: [["n", r.n], ["s", r.s || ""], ["k", r.k || ""], ["g", r.g || ""], ["e", r.e || ""]]
-    });
-  });
-  (IDX.chem || []).forEach(function (r) {
-    /* 化学一行一单元，落到册页的某一单元：册页同样用 hash `#u<index>` */
-    ROWS.push({
-      kind: "chem", book: r.b, href: "chem/" + r.b + "/index.html#u" + r.u,
-      title: r.n, where: BOOK[r.b] || r.b,
-      page: pg(r.p),
-      fields: [["n", r.n], ["s", r.s || ""], ["k", r.k || ""], ["g", r.g || ""]]
-    });
-  });
-  (IDX.bio || []).forEach(function (r) {
-    /* 生物一行一单元，落到册页的某一单元：册页同样用 hash `#u<index>` */
-    ROWS.push({
-      kind: "bio", book: r.b, href: "bio/" + r.b + "/index.html#u" + r.u,
-      title: r.n, where: BOOK[r.b] || r.b,
-      page: pg(r.p),
-      fields: [["n", r.n], ["s", r.s || ""], ["k", r.k || ""], ["g", r.g || ""]]
-    });
-  });
-  (IDX.chnj || []).forEach(function (r) {
-    /* 初中语文一行一单元：可搜课文名 / 作者 / 课内小篇目 / 活动名 */
-    ROWS.push({
-      kind: "chnj", book: r.b, href: "chn/" + r.b + "/index.html#u" + r.u,
-      title: r.n, where: BOOK[r.b] || r.b,
-      page: pg(r.p),
-      fields: [["n", r.n], ["s", r.s || ""], ["k", r.k || ""], ["g", r.g || ""]]
-    });
-  });
-  (IDX.hist || []).forEach(function (r) {
-    /* 初中历史一行一单元：可搜单元名 / 课名 / 课内小标题 / 单元要求首句 */
-    ROWS.push({
-      kind: "hist", book: r.b, href: "hist/" + r.b + "/index.html#u" + r.u,
-      title: r.n, where: BOOK[r.b] || r.b,
-      page: pg(r.p),
-      fields: [["n", r.n], ["s", r.s || ""], ["k", r.k || ""], ["g", r.g || ""]]
+  SPECS.forEach(function (spec) {
+    (IDX[spec.kind] || []).forEach(function (r) {
+      var row = {
+        kind: spec.kind, book: r.b,
+        href: fill(spec.href, r),
+        title: r[spec.title],
+        where: BOOK[r.b] || r.b,
+        page: spec.page ? pg(r[spec.page]) : "",
+        fields: spec.fields.map(function (f) { return [f[0], r[f[1]] || ""]; })
+      };
+      if (spec.href2) row.wordsHref = fill(spec.href2, r);
+      if (spec.unit) row.unit = r[spec.unit] || "";
+      if (spec.sub) row.sub = r[spec.sub] || "";
+      ROWS.push(row);
     });
   });
   ROWS.forEach(function (r) {
@@ -361,15 +270,13 @@
     hits = hits.slice(0, 80);
     sum.textContent = "找到 " + total + " 条" + (total > 80 ? "，先显示前 80 条" : "") + "（按相关度排）";
 
-    [["chn", "语文", "#f2a03d"], ["math", "数学", "#5b8def"], ["en", "英语", "#7c5cff"],
-     ["phy", "物理", "#6d28d9"], ["chem", "化学", "#15803d"], ["bio", "生物", "#6b7f19"],
-     ["chnj", "初中语文", "#b4691f"], ["hist", "历史", "#a33b3b"]].forEach(function (g) {
-      var rows = hits.filter(function (x) { return x.r.kind === g[0]; });
+    SPECS.forEach(function (g) {
+      var rows = hits.filter(function (x) { return x.r.kind === g.kind; });
       if (!rows.length) return;
       var sec = document.createElement("section");
       sec.className = "group";
       var h = document.createElement("h2");
-      h.innerHTML = "<i style='background:" + g[2] + "'></i>" + g[1] + " · " + rows.length + " 条";
+      h.innerHTML = "<i style='background:" + g.color + "'></i>" + g.label + " · " + rows.length + " 条";
       sec.appendChild(h);
       var list = document.createElement("div");
       list.className = "hits";
@@ -403,7 +310,9 @@
     return n;
   }
   function shortName(b) {
-    return (BOOK[b] || b).replace(/^(语文|数学|英语|物理|化学|生物)\s*/, "");
+    /* 册名形如「语文 一年级上册」「历史 中国历史七年级上册」，去掉科目前缀即可，
+       不列科目名：新增一科不用改这里 */
+    return (BOOK[b] || b).replace(/^[^\s]+\s+/, "");
   }
   function byBook(rows) {
     var order = [], map = {};
@@ -460,29 +369,24 @@
   function booksView() {
     out.innerHTML = "";
     sum.textContent = "";
-    /* 数学分小学 / 初中两组：初中六册（g7a–g9b）与小学同属 "math"，但要分开摊开看 */
-    var isJhs = function (r) { return /^math-g[789]/.test(r.book); };
-    [["chn", "小学语文", "#f2a03d", "课", null],
-     ["math", "小学数学", "#5b8def", "单元", function (r) { return !isJhs(r); }],
-     ["math", "初中数学", "#3f6fd8", "单元", isJhs],
-     ["en", "英语", "#7c5cff", "单元", null],
-     ["phy", "初中物理", "#6d28d9", "章", null],
-     ["chem", "初中化学", "#15803d", "单元", null],
-     ["bio", "初中生物", "#6b7f19", "单元", null],
-     ["chnj", "初中语文", "#b4691f", "单元", null],
-     ["hist", "初中历史", "#a33b3b", "单元", null]].forEach(function (g) {
-      var rows = ROWS.filter(function (r) { return r.kind === g[0] && (!g[4] || g[4](r)); });
+    /* 分组顺序、配色、单元量词、册白名单全来自注册表 browse：
+       数学分小学 / 初中两段就写成两条 browse，别在代码里猜册号 */
+    BROWSE.forEach(function (g) {
+      var allow = {};
+      g.books.forEach(function (b) { allow[b] = 1; });
+      var rows = ROWS.filter(function (r) { return r.kind === g.kind && allow[r.book]; });
       if (!rows.length) return;
       var books = byBook(rows);
 
       var sec = el("section", "group");
       var h = el("h2");
-      h.innerHTML = "<i style='background:" + g[2] + "'></i>" + g[1] + " · " + books.length + " 册";
+      h.innerHTML = "<i style='background:" + g.color + "'></i>" + g.label + " · " + books.length + " 册";
       sec.appendChild(h);
 
-      var subOf = g[0] === "en" ? function (r) { return r.theme || ""; } : null;
+      var subOf = g.unitLabel === "单元" && g.kind === "en"
+        ? function (r) { return r.sub || ""; } : null;
       var grid = el("div", "bks");
-      books.forEach(function (b) { grid.appendChild(bookCard(b.book, b.rows, g[3], subOf)); });
+      books.forEach(function (b) { grid.appendChild(bookCard(b.book, b.rows, g.unitLabel, subOf)); });
       sec.appendChild(grid);
       out.appendChild(sec);
     });
@@ -512,6 +416,20 @@
   hint.addEventListener("click", function (e) {
     if (e.target.tagName === "B") { qEl.value = e.target.textContent; render(qEl.value); }
   });
+
+  // 顶部「← 全部科目 · 小学语文 12 册 · …」这排链接也由注册表生成
+  (function () {
+    var box = document.getElementById("subj-links");
+    if (!box) return;
+    BROWSE.forEach(function (g, i) {
+      if (i) box.appendChild(document.createTextNode(" · "));
+      var a = document.createElement("a");
+      a.href = g.href;
+      a.style.color = "#9a9188";
+      a.textContent = g.label + " " + g.books.length + " 册";
+      box.appendChild(a);
+    });
+  })();
 
   var preset = new URLSearchParams(location.search).get("q");
   if (preset) { qEl.value = preset; render(preset); }

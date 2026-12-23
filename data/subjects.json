@@ -1,0 +1,820 @@
+{
+ "version": 1,
+ "note": "科目注册表：网页的册数、科目数、首页分组文案、搜一搜的分组/配色/册名映射、按册看的分组都从这里读。加一科 = 这里加一项 + 一个模板 + 一个构建脚本；加一册 = 往 books 里加一个 id + books_names 加一行。 / D-270 收成一处的唯一来源：新增一科只改这个文件 + 一个模板 + 一个构建脚本；新增一册只在 books 里加一个 id。",
+ "book_names": {
+  "chn-g1a": "语文 一年级上册",
+  "chn-g1b": "语文 一年级下册",
+  "chn-g2a": "语文 二年级上册",
+  "chn-g2b": "语文 二年级下册",
+  "chn-g3a": "语文 三年级上册",
+  "chn-g3b": "语文 三年级下册",
+  "chn-g4a": "语文 四年级上册",
+  "chn-g4b": "语文 四年级下册",
+  "chn-g5a": "语文 五年级上册",
+  "chn-g5b": "语文 五年级下册",
+  "chn-g6a": "语文 六年级上册",
+  "chn-g6b": "语文 六年级下册",
+  "math-g1a": "数学 一年级上册",
+  "math-g1b": "数学 一年级下册",
+  "math-g2a": "数学 二年级上册",
+  "math-g2b": "数学 二年级下册",
+  "math-g3a": "数学 三年级上册",
+  "math-g3b": "数学 三年级下册",
+  "math-g4a": "数学 四年级上册",
+  "math-g4b": "数学 四年级下册",
+  "math-g5a": "数学 五年级上册",
+  "math-g5b": "数学 五年级下册",
+  "math-g6a": "数学 六年级上册",
+  "math-g6b": "数学 六年级下册",
+  "math-g7a": "七年级上册",
+  "math-g7b": "七年级下册",
+  "math-g8a": "八年级上册",
+  "math-g8b": "八年级下册",
+  "math-g9a": "九年级上册",
+  "math-g9b": "九年级下册",
+  "en-g3a": "英语 三年级上册",
+  "en-g3b": "英语 三年级下册",
+  "en-g4a": "英语 四年级上册",
+  "en-g4b": "英语 四年级下册",
+  "en-g5a": "英语 五年级上册",
+  "en-g5b": "英语 五年级下册",
+  "en-g6a": "英语 六年级上册",
+  "en-g6b": "英语 六年级下册",
+  "en-g7a": "英语 七年级上册",
+  "en-g7b": "英语 七年级下册",
+  "en-g8a": "英语 八年级上册",
+  "en-g8b": "英语 八年级下册",
+  "en-g9a": "英语 九年级上册",
+  "phy-g8a": "物理 八年级上册",
+  "phy-g8b": "物理 八年级下册",
+  "phy-g9c": "物理 九年级全一册",
+  "chem-g9a": "化学 九年级上册",
+  "chem-g9b": "化学 九年级下册",
+  "bio-g7a": "生物 七年级上册",
+  "chn-g7a": "语文 七年级上册",
+  "chn-g7b": "语文 七年级下册",
+  "chn-g8a": "语文 八年级上册",
+  "chn-g8b": "语文 八年级下册",
+  "chn-g9a": "语文 九年级上册",
+  "chn-g9b": "语文 九年级下册",
+  "hist-g7a": "历史 中国历史七年级上册",
+  "hist-g7b": "历史 中国历史七年级下册",
+  "hist-g8a": "历史 中国历史八年级上册",
+  "hist-g8b": "历史 中国历史八年级下册",
+  "hist-g9a": "历史 世界历史九年级上册",
+  "hist-g9b": "历史 世界历史九年级下册"
+ },
+ "subjects": [
+  {
+   "id": "chn",
+   "name": "语文",
+   "brand": {
+    "main": "#b4691f",
+    "soft": "#fdf3e4",
+    "line": "#f0dcc0",
+    "deep": "#8a4d12"
+   },
+   "brand_defined": true,
+   "cards": [
+    {
+     "key": "chn-pri",
+     "label": "小学语文",
+     "stage": "primary",
+     "href": "chn/index.html",
+     "books": [
+      "chn-g1a",
+      "chn-g1b",
+      "chn-g2a",
+      "chn-g2b",
+      "chn-g3a",
+      "chn-g3b",
+      "chn-g4a",
+      "chn-g4b",
+      "chn-g5a",
+      "chn-g5b",
+      "chn-g6a",
+      "chn-g6b"
+     ]
+    },
+    {
+     "key": "chn-jhs",
+     "label": "初中语文",
+     "stage": "junior",
+     "href": "chn/index.html#jhs",
+     "books": [
+      "chn-g7a",
+      "chn-g7b",
+      "chn-g8a",
+      "chn-g8b",
+      "chn-g9a",
+      "chn-g9b"
+     ]
+    }
+   ],
+   "search": [
+    {
+     "kind": "chn",
+     "label": "语文",
+     "color": "#f2a03d",
+     "order": 10,
+     "builder": "chn_rows",
+     "books": [
+      "chn-g1a",
+      "chn-g1b",
+      "chn-g2a",
+      "chn-g2b",
+      "chn-g3a",
+      "chn-g3b",
+      "chn-g4a",
+      "chn-g4b",
+      "chn-g5a",
+      "chn-g5b",
+      "chn-g6a",
+      "chn-g6b"
+     ],
+     "href": "chn/{b}/index.html?l={l}&tab=explore",
+     "title": "t",
+     "page": "p",
+     "unit": "u",
+     "fields": [
+      [
+       "t",
+       "t"
+      ],
+      [
+       "k",
+       "k"
+      ],
+      [
+       "w",
+       "w"
+      ],
+      [
+       "u",
+       "u"
+      ]
+     ],
+     "data_dir": "chn",
+     "probe": "knowledge_index.json",
+     "note": "生字、词语、课题",
+     "foot_label": "小学语文"
+    },
+    {
+     "kind": "chnj",
+     "label": "初中语文",
+     "color": "#b4691f",
+     "order": 80,
+     "builder": "chn_j_rows",
+     "books": [
+      "chn-g7a",
+      "chn-g7b",
+      "chn-g8a",
+      "chn-g8b",
+      "chn-g9a",
+      "chn-g9b"
+     ],
+     "href": "chn/{b}/index.html#u{u}",
+     "title": "n",
+     "page": "p",
+     "fields": [
+      [
+       "n",
+       "n"
+      ],
+      [
+       "s",
+       "s"
+      ],
+      [
+       "k",
+       "k"
+      ],
+      [
+       "g",
+       "g"
+      ]
+     ],
+     "data_dir": "chn",
+     "probe": "outline.json",
+     "note": "单元名、课文名、作者、课内小篇目、活动名（初中语文没有生字表，不收单字）",
+     "foot_label": "初中语文"
+    }
+   ],
+   "browse": [
+    {
+     "label": "小学语文",
+     "color": "#f2a03d",
+     "kind": "chn",
+     "unitLabel": "课",
+     "order": 10,
+     "books": [
+      "chn-g1a",
+      "chn-g1b",
+      "chn-g2a",
+      "chn-g2b",
+      "chn-g3a",
+      "chn-g3b",
+      "chn-g4a",
+      "chn-g4b",
+      "chn-g5a",
+      "chn-g5b",
+      "chn-g6a",
+      "chn-g6b"
+     ],
+     "href": "chn/index.html"
+    },
+    {
+     "label": "初中语文",
+     "color": "#b4691f",
+     "kind": "chnj",
+     "unitLabel": "单元",
+     "order": 80,
+     "books": [
+      "chn-g7a",
+      "chn-g7b",
+      "chn-g8a",
+      "chn-g8b",
+      "chn-g9a",
+      "chn-g9b"
+     ],
+     "href": "chn/index.html#jhs"
+    }
+   ]
+  },
+  {
+   "id": "math",
+   "name": "数学",
+   "brand": {
+    "main": "#1e63b0",
+    "soft": "#eaf1fa",
+    "line": "#c9dcf2",
+    "deep": "#154a86"
+   },
+   "brand_defined": true,
+   "cards": [
+    {
+     "key": "math-pri",
+     "label": "小学数学",
+     "stage": "primary",
+     "href": "math/index.html?seg=prim",
+     "books": [
+      "math-g1a",
+      "math-g1b",
+      "math-g2a",
+      "math-g2b",
+      "math-g3a",
+      "math-g3b",
+      "math-g4a",
+      "math-g4b",
+      "math-g5a",
+      "math-g5b",
+      "math-g6a",
+      "math-g6b"
+     ]
+    },
+    {
+     "key": "math-jhs",
+     "label": "初中数学",
+     "stage": "junior",
+     "href": "math/index.html?seg=jhs",
+     "books": [
+      "math-g7a",
+      "math-g7b",
+      "math-g8a",
+      "math-g8b",
+      "math-g9a",
+      "math-g9b"
+     ]
+    }
+   ],
+   "search": [
+    {
+     "kind": "math",
+     "label": "数学",
+     "color": "#5b8def",
+     "order": 20,
+     "builder": "math_rows",
+     "books": [
+      "math-g1a",
+      "math-g1b",
+      "math-g2a",
+      "math-g2b",
+      "math-g3a",
+      "math-g3b",
+      "math-g4a",
+      "math-g4b",
+      "math-g5a",
+      "math-g5b",
+      "math-g6a",
+      "math-g6b",
+      "math-g7a",
+      "math-g7b",
+      "math-g8a",
+      "math-g8b",
+      "math-g9a",
+      "math-g9b"
+     ],
+     "href": "math/{b}/index.html?u={u}&tab=list",
+     "title": "n",
+     "page": "p",
+     "fields": [
+      [
+       "n",
+       "n"
+      ],
+      [
+       "s",
+       "s"
+      ],
+      [
+       "e",
+       "e"
+      ],
+      [
+       "g",
+       "g"
+      ]
+     ],
+     "data_dir": "math",
+     "probe": "knowledge_index.json",
+     "note": "单元、课时、例题、目标",
+     "foot_label": "数学"
+    }
+   ],
+   "browse": [
+    {
+     "label": "小学数学",
+     "color": "#5b8def",
+     "kind": "math",
+     "unitLabel": "单元",
+     "order": 20,
+     "books": [
+      "math-g1a",
+      "math-g1b",
+      "math-g2a",
+      "math-g2b",
+      "math-g3a",
+      "math-g3b",
+      "math-g4a",
+      "math-g4b",
+      "math-g5a",
+      "math-g5b",
+      "math-g6a",
+      "math-g6b"
+     ],
+     "href": "math/index.html?seg=prim"
+    },
+    {
+     "label": "初中数学",
+     "color": "#3f6fd8",
+     "kind": "math",
+     "unitLabel": "单元",
+     "order": 25,
+     "books": [
+      "math-g7a",
+      "math-g7b",
+      "math-g8a",
+      "math-g8b",
+      "math-g9a",
+      "math-g9b"
+     ],
+     "href": "math/index.html?seg=jhs"
+    }
+   ]
+  },
+  {
+   "id": "en",
+   "name": "英语",
+   "brand": {
+    "main": "#0f766e",
+    "soft": "#e6f4f2",
+    "line": "#bfe0db",
+    "deep": "#0a5a54"
+   },
+   "brand_defined": true,
+   "cards": [
+    {
+     "key": "en-pri",
+     "label": "小学英语",
+     "stage": "primary",
+     "href": "en/index.html",
+     "books": [
+      "en-g3a",
+      "en-g3b",
+      "en-g4a",
+      "en-g4b",
+      "en-g5a",
+      "en-g5b",
+      "en-g6a",
+      "en-g6b"
+     ]
+    },
+    {
+     "key": "en-jhs",
+     "label": "初中英语",
+     "stage": "junior",
+     "href": "en/index.html#jhs",
+     "books": [
+      "en-g7a",
+      "en-g7b",
+      "en-g8a",
+      "en-g8b",
+      "en-g9a"
+     ]
+    }
+   ],
+   "search": [
+    {
+     "kind": "en",
+     "label": "英语",
+     "color": "#7c5cff",
+     "order": 30,
+     "builder": "en_rows",
+     "books": [
+      "en-g3a",
+      "en-g3b",
+      "en-g4a",
+      "en-g4b",
+      "en-g5a",
+      "en-g5b",
+      "en-g6a",
+      "en-g6b",
+      "en-g7a",
+      "en-g7b",
+      "en-g8a",
+      "en-g8b",
+      "en-g9a"
+     ],
+     "href": "en/{b}/index.html?u={u}&tab=text",
+     "href2": "en/{b}/index.html?u={u}&tab=words",
+     "title": "n",
+     "page": "p",
+     "sub": "th",
+     "fields": [
+      [
+       "n",
+       "n"
+      ],
+      [
+       "k",
+       "th"
+      ],
+      [
+       "w",
+       "w"
+      ],
+      [
+       "s",
+       "s"
+      ]
+     ],
+     "data_dir": "en",
+     "probe": "units.json",
+     "note": "单元、单词、课文句子；英语搜英文，两个字母以内不搜，五下、六下没有中文词表只收句子，初中五册多收扉页的 BIG Question",
+     "foot_label": "英语"
+    }
+   ],
+   "browse": [
+    {
+     "label": "英语",
+     "color": "#7c5cff",
+     "kind": "en",
+     "unitLabel": "单元",
+     "order": 30,
+     "books": [
+      "en-g3a",
+      "en-g3b",
+      "en-g4a",
+      "en-g4b",
+      "en-g5a",
+      "en-g5b",
+      "en-g6a",
+      "en-g6b",
+      "en-g7a",
+      "en-g7b",
+      "en-g8a",
+      "en-g8b",
+      "en-g9a"
+     ],
+     "href": "en/index.html"
+    }
+   ]
+  },
+  {
+   "id": "phy",
+   "name": "物理",
+   "brand": {
+    "main": "#6d28d9",
+    "soft": "#f4efff",
+    "line": "#ddd0fb",
+    "deep": "#4c1d95"
+   },
+   "brand_defined": true,
+   "cards": [
+    {
+     "key": "phy-jhs",
+     "label": "初中物理",
+     "stage": "junior",
+     "href": "phy/index.html",
+     "books": [
+      "phy-g8a",
+      "phy-g8b",
+      "phy-g9c"
+     ]
+    }
+   ],
+   "search": [
+    {
+     "kind": "phy",
+     "label": "物理",
+     "color": "#6d28d9",
+     "order": 40,
+     "builder": "phy_rows",
+     "books": [
+      "phy-g8a",
+      "phy-g8b",
+      "phy-g9c"
+     ],
+     "href": "phy/{b}/index.html#u{u}",
+     "title": "n",
+     "page": "p",
+     "fields": [
+      [
+       "n",
+       "n"
+      ],
+      [
+       "s",
+       "s"
+      ],
+      [
+       "k",
+       "k"
+      ],
+      [
+       "g",
+       "g"
+      ],
+      [
+       "e",
+       "e"
+      ]
+     ],
+     "data_dir": "phy",
+     "probe": "knowledge_index.json",
+     "note": "章名、节名、节内小标题、章目标",
+     "foot_label": "物理"
+    }
+   ],
+   "browse": [
+    {
+     "label": "初中物理",
+     "color": "#6d28d9",
+     "kind": "phy",
+     "unitLabel": "章",
+     "order": 40,
+     "books": [
+      "phy-g8a",
+      "phy-g8b",
+      "phy-g9c"
+     ],
+     "href": "phy/index.html"
+    }
+   ]
+  },
+  {
+   "id": "chem",
+   "name": "化学",
+   "brand": {
+    "main": "#15803d",
+    "soft": "#eefbf2",
+    "line": "#c7ecd5",
+    "deep": "#0f5e2d"
+   },
+   "brand_defined": true,
+   "cards": [
+    {
+     "key": "chem-jhs",
+     "label": "初中化学",
+     "stage": "junior",
+     "href": "chem/index.html",
+     "books": [
+      "chem-g9a",
+      "chem-g9b"
+     ]
+    }
+   ],
+   "search": [
+    {
+     "kind": "chem",
+     "label": "化学",
+     "color": "#15803d",
+     "order": 50,
+     "builder": "chem_rows",
+     "books": [
+      "chem-g9a",
+      "chem-g9b"
+     ],
+     "href": "chem/{b}/index.html#u{u}",
+     "title": "n",
+     "page": "p",
+     "fields": [
+      [
+       "n",
+       "n"
+      ],
+      [
+       "s",
+       "s"
+      ],
+      [
+       "k",
+       "k"
+      ],
+      [
+       "g",
+       "g"
+      ]
+     ],
+     "data_dir": "chem",
+     "probe": "knowledge_index.json",
+     "note": "单元名、课题名、课题内小标题、单元目标",
+     "foot_label": "化学"
+    }
+   ],
+   "browse": [
+    {
+     "label": "初中化学",
+     "color": "#15803d",
+     "kind": "chem",
+     "unitLabel": "单元",
+     "order": 50,
+     "books": [
+      "chem-g9a",
+      "chem-g9b"
+     ],
+     "href": "chem/index.html"
+    }
+   ]
+  },
+  {
+   "id": "bio",
+   "name": "生物",
+   "brand": {
+    "main": "#6b7f19",
+    "soft": "#f5f8e6",
+    "line": "#dde6b8",
+    "deep": "#4c5c0f"
+   },
+   "brand_defined": true,
+   "cards": [
+    {
+     "key": "bio-jhs",
+     "label": "初中生物",
+     "stage": "junior",
+     "href": "bio/index.html",
+     "books": [
+      "bio-g7a"
+     ]
+    }
+   ],
+   "search": [
+    {
+     "kind": "bio",
+     "label": "生物",
+     "color": "#6b7f19",
+     "order": 55,
+     "builder": "bio_rows",
+     "books": [
+      "bio-g7a"
+     ],
+     "href": "bio/{b}/index.html#u{u}",
+     "title": "n",
+     "page": "p",
+     "fields": [
+      [
+       "n",
+       "n"
+      ],
+      [
+       "s",
+       "s"
+      ],
+      [
+       "k",
+       "k"
+      ],
+      [
+       "g",
+       "g"
+      ]
+     ],
+     "data_dir": "bio",
+     "probe": "knowledge_index.json",
+     "note": "七上，<b>样例数据</b>：单元名、章名、节名、节内小标题",
+     "foot_label": "生物"
+    }
+   ],
+   "browse": [
+    {
+     "label": "初中生物",
+     "color": "#6b7f19",
+     "kind": "bio",
+     "unitLabel": "单元",
+     "order": 55,
+     "books": [
+      "bio-g7a"
+     ],
+     "href": "bio/index.html"
+    }
+   ]
+  },
+  {
+   "id": "hist",
+   "name": "历史",
+   "brand": {
+    "main": "#b4691f",
+    "soft": "#fdf3e4",
+    "line": "#f0dcc0",
+    "deep": "#8a4d12"
+   },
+   "brand_defined": false,
+   "cards": [
+    {
+     "key": "hist-jhs",
+     "label": "初中历史",
+     "stage": "junior",
+     "href": "hist/index.html",
+     "books": [
+      "hist-g7a",
+      "hist-g7b",
+      "hist-g8a",
+      "hist-g8b",
+      "hist-g9a",
+      "hist-g9b"
+     ]
+    }
+   ],
+   "search": [
+    {
+     "kind": "hist",
+     "label": "历史",
+     "color": "#a33b3b",
+     "order": 90,
+     "builder": "hist_rows",
+     "books": [
+      "hist-g7a",
+      "hist-g7b",
+      "hist-g8a",
+      "hist-g8b",
+      "hist-g9a",
+      "hist-g9b"
+     ],
+     "href": "hist/{b}/index.html#u{u}",
+     "title": "n",
+     "page": "p",
+     "fields": [
+      [
+       "n",
+       "n"
+      ],
+      [
+       "s",
+       "s"
+      ],
+      [
+       "k",
+       "k"
+      ],
+      [
+       "g",
+       "g"
+      ]
+     ],
+     "data_dir": "hist",
+     "probe": "outline.json",
+     "note": "单元名、课名；上册三册另收课内小标题与单元要求首句，下册三册源是扫描件，只收到课名",
+     "foot_label": "历史"
+    }
+   ],
+   "browse": [
+    {
+     "label": "初中历史",
+     "color": "#a33b3b",
+     "kind": "hist",
+     "unitLabel": "单元",
+     "order": 90,
+     "books": [
+      "hist-g7a",
+      "hist-g7b",
+      "hist-g8a",
+      "hist-g8b",
+      "hist-g9a",
+      "hist-g9b"
+     ],
+     "href": "hist/index.html"
+    }
+   ]
+  }
+ ]
+}
