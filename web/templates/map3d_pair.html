@@ -61,6 +61,11 @@
   #card .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;
     background:rgba(70,140,190,.18);color:#9ccbe8;margin:2px 4px 2px 0}
   #card .why{color:#6d8794;font-size:11.5px;margin-top:2px}
+  #card .covnote{margin:9px 0 2px;padding:8px 10px;border-left:2px solid rgba(127,216,232,.55);
+    background:rgba(127,216,232,.07);border-radius:6px;color:#b9c8d4;font-size:11.5px;line-height:1.62}
+  #card .covnote.cn{border-left-color:rgba(255,196,120,.62);background:rgba(255,196,120,.07)}
+  #card .covnote.pre{border-left-color:rgba(126,214,160,.62);background:rgba(126,214,160,.07)}
+  #card .covnote a{color:#9ccbe8;text-decoration:none;border-bottom:1px solid rgba(156,203,232,.35)}
   #card .x{position:absolute;right:12px;top:10px;font-size:18px;color:#4f6a76;
     cursor:pointer;line-height:1}
   #card .x:hover{color:#cfeaf5}
@@ -1137,6 +1142,21 @@ function showRingCard(g, li){
   card.innerHTML = html; card.style.display = "block";
 }
 
+function covNote(g, p){
+  if(!p.cov) return "";
+  const link = '<a href="marble-cover.html" target="_blank" rel="noopener">数学覆盖对照表</a>';
+  if(g.k === "cn" && p.cov === 1){
+    return `<div class="covnote cn">金环是两套体系的覆盖差标记，不是课程本体。本点位于人教版盘，位置按人教版册次与知识域排布，不向海外盘投影；主盘只保留金环标记，不画跨盘投影线。完整逐条对照见${link}。</div>`;
+  }
+  if(g.k === "mb" && p.cov === 2){
+    return `<div class="covnote">青虚环表示 Marble 有、教材未编。本位置为海外版盘的近似排布，按 Marble 年龄与知识域定位，不代表真实教材编排位置；主盘只保留青虚环标记，不画跨盘投影线。完整逐条对照见${link}。</div>`;
+  }
+  if(g.k === "mb" && p.cov === 3){
+    return `<div class="covnote pre">绿环表示学前指南有目标、教材不编。本位置为海外版盘的近似排布，按 Marble 年龄与知识域定位，不代表真实教材编排位置；主盘只保留绿环标记，不画跨盘投影线。完整逐条对照见${link}。</div>`;
+  }
+  return "";
+}
+
 function showStarCard(g, p){
   const pre = (g.edges||[]).filter(e=>e[1]===p.i).map(e=>e[0]);
   const post = (g.edges||[]).filter(e=>e[0]===p.i).map(e=>e[1]);
@@ -1150,6 +1170,7 @@ function showStarCard(g, p){
     <h3>${esc(p.zh || p.n)}</h3>
     <div class="meta">${esc(g.title)} · ${esc(cell.bk)} · ${esc(kindName(g,p))}${extra}</div>
     ${p.zh ? `<div class="meta" style="color:#5f7784;margin-top:-2px">${esc(p.n)}</div>` : ""}
+    ${covNote(g, p)}
     <div class="k">引 力 · 先 会（${pre.length}）</div>
     ${pre.length ? `<ul>${pre.slice(0,10).map(nm).join("")}</ul>`
                  : `<div style="color:#5f7784;font-size:12px">没有直接先修，属起点</div>`}
