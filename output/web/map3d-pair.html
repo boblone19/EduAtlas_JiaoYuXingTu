@@ -16,13 +16,14 @@
   #top{left:22px;top:18px}
   #title{font-size:15px;letter-spacing:.18em;color:#9fb6e8;font-weight:600}
   #sub{margin-top:5px;font-size:11px;letter-spacing:.05em;color:#62799a}
-  #crumb{margin-top:6px;display:none;align-items:center;gap:9px;font-size:12px;color:#8298b8}
+  #crumb{margin-top:6px;display:none;align-items:center;gap:9px;font-size:12px;color:#8298b8;max-width:520px}
   #crumb.on{display:flex}
   #crumb a{color:#7fb0f0;text-decoration:none;padding:2px 9px;border-radius:20px;pointer-events:auto;
-    border:1px solid rgba(110,150,214,.3);background:rgba(12,20,34,.7);font-size:11.5px}
+    border:1px solid rgba(110,150,214,.3);background:rgba(12,20,34,.7);font-size:11.5px;min-width:0}
   #crumb a:hover{border-color:rgba(150,195,255,.6);color:#dcebff}
-  #crumb b{color:#cfdcf0;font-weight:500;letter-spacing:.06em}
+  #crumb b{color:#cfdcf0;font-weight:500;letter-spacing:.06em;min-width:0}
   #crumb i{color:#62799a;font-size:11px;font-style:normal}
+  #crumb .crumb-axis{flex:0 1 auto;min-width:0;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #chips{right:20px;top:18px;display:flex;gap:8px;pointer-events:auto}
   .chip{font-size:12.5px;padding:6px 12px;border-radius:20px;cursor:pointer;
     border:1px solid rgba(140,170,230,.22);background:rgba(11,17,30,.72);
@@ -125,11 +126,12 @@
   #backnav a:hover{color:#dfe9ff;background:rgba(40,70,130,.45)}
   @media (max-width:760px){
     #top{left:12px;top:12px}#title{font-size:12.5px}#sub{display:none}
-    #crumb{margin-top:5px;font-size:11px;gap:6px;white-space:nowrap;max-width:calc(100vw - 24px)}
+    #crumb{margin-top:5px;font-size:11px;gap:6px 8px;flex-wrap:wrap;white-space:normal;max-width:calc(100vw - 24px)}
     #crumb i{display:none}
-    #crumb b{font-size:11.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+    #crumb a,#crumb b{font-size:11.5px;max-width:calc(50vw - 18px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     #chips{right:10px;top:auto;bottom:214px;gap:6px;flex-direction:column;align-items:flex-end}
     #searchbox{left:12px;right:12px;top:54px;transform:none}
+    body.in-focus #searchbox{top:82px}
     #search{flex:1;width:100%}
     #search-results{left:0;right:0;transform:none;width:auto}
     .chip{padding:5px 10px;font-size:11.5px}
@@ -1531,6 +1533,7 @@ function showStarCard(g, p){
 
 const crumbEl = document.getElementById("crumb"), subEl = document.getElementById("sub"), hintEl = document.getElementById("hint");
 function crumb(){
+  document.body.classList.toggle("in-focus", focus >= 0);
   if(focus < 0){ crumbEl.className = ""; crumbEl.innerHTML = ""; subEl.style.display = ""; return; }
   const g = G[focus];
   subEl.style.display = "none";
@@ -1548,7 +1551,7 @@ function crumb(){
     parts.push(`<i>›</i><a href="#" id="cring">${esc(g.ruler[ringLi] + ag)}</a>`);
   }
   if(focusCell >= 0) parts.push(`<i>›</i><b>${esc(g.cells[focusCell].nm)}</b>`);
-  parts.push(`<i>${esc(g.axis)} · ${esc(g.sub)}</i>`);
+  parts.push(`<i class="crumb-axis">${esc(g.axis)} · ${esc(g.sub)}</i>`);
   crumbEl.innerHTML = parts.join("");
   document.getElementById("cback").onclick = e=>{ e.preventDefault(); setFocus(-1); };
   const crs = document.getElementById("creset");
