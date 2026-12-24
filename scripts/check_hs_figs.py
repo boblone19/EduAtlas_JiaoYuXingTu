@@ -1,0 +1,58 @@
+"""闸门：高中数学节页的「图号」与正文引用必须对得上。
+
+教材的规矩是「图 <节号>-<本节第几张图>」，正文里用「（图 1.3-1）」这种括注引用它。
+管线里图号和图是两条路来的（图号由 _cap_line 从原页小字认，图由矢量簇裁），
+一旦其中一条漏了，页面上就会出现「引用了一个不存在的图号」或者「图下没号」，
+而这种漂移肉眼很难逐节盯住——1.3 就曾经只有正文引用、图下全无编号。所以设一道闸门：
+
+  1. 图号必须从 1 开始连续编号，不跳号；
+  2. 正文里每一条「图 x.y-n」引用，本节必须有同号图注；
+  3. 图号不能挂错节（1.3 的页面里不许出现「图 1.2-」）。
+
+不检查反方向（有图号但正文没引用）——教材里确实存在只在图下编号、正文不再回指的图。
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import build_hs_pages as B  # noqa: E402
+
+FIG = re.compile(r"图\s*(\d+\.\d+)-(\d+)")
+
+bad = 0
+for sec, _, _, _ in B.SECTIONS:
+    page = ROOT / "output" / "web" / "hs" / ("math-a-g1a-%s.html" % sec.replace(".", "-"))
+    if not page.exists():
+        print("缺少页面：%s" % page.name)
+        bad += 1
+        continue
+    html = page.read_text(encoding="utf-8")
+    body = re.sub(r"<style.*?</style>", "", html, flags=re.S)
+
+    # 图注是独立一行 <p class="figcap">图 x.y-n</p>，先单独取出来，再从正文里剔掉，
+    # 免得把「图下的号」当成「正文的引用」——那样这条闸门就永远通过了。
+    caps = [int(m) for m in re.findall(r'<p class="figcap">图\s*%s-(\d+)</p>' % re.escape(sec), body)]
+    text = re.sub(r"<[^>]+>", "", re.sub(r'<p class="figcap">.*?</p>', "", body, flags=re.S))
+    refs = sorted({int(n) for s, n in FIG.findall(text) if s == sec})
+    other = sorted({"%s-%s" % (s, n) for s, n in FIG.findall(text) if s != sec})
+
+    print("%s 图号=%s 引用=%s%s" % (sec, caps or "无", refs or "无",
+                                   "  越界=%s" % other if other else ""))
+    if caps and caps != list(range(1, len(caps) + 1)):
+        print("    ✗ 图号不连续：%s" % caps)
+        bad += 1
+    missing = [n for n in refs if n not in caps]
+    if missing:
+        print("    ✗ 正文引用了不存在的图号：%s" % missing)
+        bad += 1
+    if other:
+        print("    ✗ 出现了别节的图号：%s" % other)
+        bad += 1
+
+print("\n图号闸门：" + ("不通过 %d 处" % bad if bad else "通过"))
+sys.exit(1 if bad else 0)
