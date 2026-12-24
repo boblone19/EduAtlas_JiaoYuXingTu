@@ -1040,6 +1040,16 @@ function drawStars(g){
       c.beginPath(); c.arc(q.x, q.y, sz*1.35, 0, 6.2832); c.stroke();
       c.setLineDash([]);
     }
+    // 强先修邻居只叠一圈弱主色描边；软关联不加环，避免抢选中态。
+    const neighborRingF = hardPin ? pinFocus*0.70 : hardHover ? hovFocus*0.45 : 0;
+    if(neighborRingF > 0.01){
+      const rgb = (g.palette[p.w] && g.palette[p.w].rgb) || [126,216,232];
+      c.globalAlpha = 0.30 * neighborRingF * dim;
+      c.strokeStyle = `rgba(${rgb.join(",")},1)`;
+      c.lineWidth = PX(0.8);
+      c.beginPath(); c.arc(q.x, q.y, sz*1.22, 0, 6.2832); c.stroke();
+      c.setLineDash([]);
+    }
     if(pulseOn && i===pulseTarget){
       const pk = Math.max(0, Math.min(1, reduceMotion ? 0.35 : pulseAge / pulseLife));
       const pulseR = sz * (1.7 + 1.2*pk);
