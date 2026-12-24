@@ -1,0 +1,75 @@
+/* 高中语文课文页：外壳与数学（hs_section.css）同构 —— topbar / 左栏 / article / h1.sec / 页脚，
+   只把「例题、练习、公式」那套换成「篇名、诗句、注释、学习提示」。 */
+
+:root{--ink:#1b1b1f;--sub:#6a6a72;--line:#e3e3e8;--blue:#0b63b6;--blue-soft:#eaf4fb;
+--warm-soft:#fbf4e4;--warm-tag:#efdfb4;--warm-ink:#7a6428}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:#f6f6f8;color:var(--ink);font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+font-size:17px;line-height:2.05;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;align-items:baseline;gap:14px;
+font-family:"Microsoft YaHei",sans-serif}
+.topbar b{font-size:15px;font-weight:600}.topbar span{font-size:13px;color:var(--sub)}
+.topbar b a{color:inherit}.topbar b a:hover{color:var(--blue)}
+.topbar .right{margin-left:auto;font-size:12.5px;color:#9a9aa2}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px 90px;display:grid;grid-template-columns:212px minmax(0,1fr);
+gap:44px;align-items:start}
+.toc{position:sticky;top:64px;padding-top:34px;font-family:"Microsoft YaHei",sans-serif}
+.toc .ch{font-size:12px;color:#9a9aa2;letter-spacing:.06em;margin-bottom:10px}
+.toc .ch em{font-style:normal;color:#c3c3cb}
+.toc a{display:block;font-size:14px;color:#4a4a52;padding:7px 10px 7px 12px;border-radius:6px;
+border-left:2px solid transparent;line-height:1.5}
+.toc a:hover{background:#eeeef2;color:#1b1b1f}
+.toc a.on{background:#fff;color:var(--blue);border-left-color:var(--blue);font-weight:600;
+box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.toc a .n{color:#a9a9b3;font-family:"Times New Roman",serif;margin-right:7px;font-size:13px}
+.toc a.on .n{color:var(--blue)}
+.toc a.off{color:#b6b6be;cursor:default}
+article{background:#fff;border:1px solid var(--line);border-radius:3px;padding:44px 58px 56px;margin-top:34px}
+h1.sec{font-family:"Microsoft YaHei",sans-serif;font-size:27px;line-height:1.4;margin:0 0 6px;font-weight:600;
+color:var(--blue)}
+h1.sec .num{font-family:"Times New Roman",serif;margin-right:12px}
+.sec-meta{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#a0a0a8;margin:0 0 30px;
+letter-spacing:.04em}
+p{margin:0 0 15px;text-indent:2em;text-align:justify}
+
+/* 篇名：教材 21pt 宋体居中，作者行紧随其下、12pt 居中 */
+h2.piece{font-family:"Songti SC","Source Han Serif SC",SimSun,serif;font-size:23px;font-weight:600;
+text-align:center;letter-spacing:.08em;margin:26px 0 4px;line-height:1.5}
+p.by{text-align:center;text-indent:0;font-size:15px;color:#4b4b53;margin:0 0 26px;letter-spacing:.04em}
+/* 诗：教材是逐行居中排的短行，行距比散文紧 */
+p.verse{text-indent:0;text-align:center;margin:0 0 4px;line-height:1.95}
+.verse-block{margin:8px 0 26px}
+/* 上标记：教材是带圈数码，字号压到 0.62em、抬半行 */
+sup.fm{font-size:.62em;vertical-align:.55em;margin-left:.06em;
+font-family:"Microsoft YaHei",sans-serif;color:#0a4f92}
+/* 注释：页底小字双栏，编号用带圈数码回指正文 */
+.notes{border-top:1px solid var(--line);margin:34px 0 0;padding-top:18px;
+font-size:14px;line-height:1.85;color:#3f3f47}
+.notes .h{font-family:"Microsoft YaHei",sans-serif;font-size:12px;letter-spacing:.16em;color:#a0a0a8;
+margin:0 0 12px}
+.notes .cols{column-count:2;column-gap:44px}
+.notes .it{margin:0 0 8px;text-indent:0;break-inside:avoid}
+.notes .it .no{font-family:"Microsoft YaHei",sans-serif;color:#0a6b9b;margin-right:.35em;font-size:12.5px}
+/* 学习提示：教材是一整块浅底框，标题在框左上 */
+.tipbox{border:1px solid #d8e6f2;background:#f4f9fd;border-radius:3px;padding:20px 24px 8px;margin:34px 0 0}
+.tipbox .tag{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;font-weight:600;color:#0a6b9b;
+letter-spacing:.14em;margin:0 0 12px}
+.tipbox p{font-size:15.5px;line-height:1.95;margin:0 0 10px}
+/* 单元学习任务 / 单元研习任务：独立一页，正文按「一、」「1.」断段 */
+p.taskp{font-size:16px;line-height:1.95;margin:0 0 14px;text-indent:2em}
+p.taskp.note{font-family:"Microsoft YaHei",sans-serif;font-size:13px;color:#8c8c96;text-indent:0;
+background:#fbfbf6;border-left:2px solid #e8e0c8;padding:8px 12px;margin:0 0 22px}
+p.taskp.taski{text-indent:0;padding-left:2em}
+p.taskp.taskh{text-indent:0;font-weight:600;margin-top:26px}
+p.taskp.taskh.sub{font-size:17px;color:#7a4b12;margin-top:30px;letter-spacing:.04em}
+p.tasklink{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#7a5a20;margin:22px 0 0}
+footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
+line-height:1.9}
+@media (max-width:1080px){
+ .wrap{grid-template-columns:1fr;gap:0}.toc{position:static;padding:22px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+ .toc .ch{width:100%}.toc a{border-left:none;border:1px solid var(--line);padding:5px 10px;font-size:13px}
+ article{padding:30px 24px 40px;margin-top:18px}
+ .notes .cols{column-count:1}
+}

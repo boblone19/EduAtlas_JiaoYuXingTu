@@ -376,6 +376,8 @@ def book_href(book: str) -> str:
     """册 → 册页地址。高中还没做册页，先落到学科页（那一页写明哪册已拆到节）。"""
     if book.startswith("math-a-"):
         return "hs/index.html"
+    if book.startswith("chn-a-"):          # 高中语文五册合一张索引页，没有单册页
+        return "hs/chn-index.html"
     for pre in ("chn", "math", "en", "phy", "chem", "bio", "hist"):
         if book.startswith(pre + "-"):
             return "%s/%s/index.html" % (pre, book)
@@ -469,6 +471,10 @@ def main() -> None:
     # 高中数学已经拆到节的页数按磁盘上真实的节页数（build_hs_pages 的产物），不手写
     hs_sections = len(list((OUT / "hs").glob("math-a-g1a-*.html")))
     hs_open = 1 if hs_sections else 0       # 已拆到节的册数（目前只有必修第一册）
+    # 高中语文：课页按磁盘上的真实产物数（build_chn_hs_pages.py --all），册数与课数不手写
+    chn_hs_pages = sorted((OUT / "hs").glob("chn-a-*-*-*.html"))
+    chn_hs_lessons = len(chn_hs_pages)
+    chn_hs_books = len({p.name.split("-")[2] for p in chn_hs_pages})
     # 初中段标题下那串「语文 6 · 数学 6 · …」，册数与科目都从注册表数出来
     junior_quick = " · ".join(f"{name} {n}" for name, n in REG.stage_counts("junior"))
     # 搜一搜索引收的是 18 册（借册单页 hn 不进索引），单元数是 len(units) 之和，
@@ -710,6 +716,15 @@ def main() -> None:
         <span><b>{hs_sections}</b>节</span>
       </div>
       <div class="flag">其余四册的 PDF 还没进管线；公式以 Unicode 数学符号直接排版，不引 KaTeX</div>
+    </a>
+    <a class="book" href="hs/chn-index.html">
+      <h2>高中语文 <em>{ncard('chn-hs')} 册</em></h2>
+      <div class="meta">人教版必修上/下 + 选择性必修上/中/下：一课一页，篇名、作者、正文、页底注释、学习提示都在，诗行逐行、散文按缩进并段</div>
+      <div class="nums">
+        <span><b>{chn_hs_books}</b>册</span>
+        <span><b>{chn_hs_lessons}</b>课</span>
+      </div>
+      <div class="flag">70 课里 69 课注释与上标记精确对平，必修下 五-10 有 1 条标记缺注（已入台账、页脚标「待校」）；插图与手迹未收录</div>
     </a>
   </div>
   </div><!-- /#view-subj -->

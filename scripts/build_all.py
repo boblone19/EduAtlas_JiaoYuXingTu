@@ -91,6 +91,8 @@ STEPS = [
     # 生物只有样例数据（页码为占位），生成器与抽取出同构的 knowledge_index.json；
     # 真实抽取器到位后把这一步换成 extract_bio*.py + build_bio_knowledge.py 的组合
     ("数据·生物样例", "scripts/make_sample_bio_index.py"),
+    # 高中语文（D-388）：目录页 → 册结构 JSON（册 → 单元 → 课 → 篇）；课页要读它，排在上面前面一步
+    ("数据·高中语文结构", "scripts/build_chn_toc.py"),
     ("页面·语文册页", "scripts/build_web.py"),
     ("页面·数学册页", "scripts/build_math_web.py"),
     ("页面·物理册页", "scripts/build_phy_web.py"),
@@ -105,6 +107,8 @@ STEPS = [
     ("闸门·图页对齐", "scripts/check_graph_pages.py"),
     # 生物：样例接入（模板抄物理的薄页），验证「新增一科」的接入成本
     ("页面·生物册页", "scripts/build_bio_web.py"),
+    # 高中语文课页（D-388）：一课一页，读上一步的册结构；与高中数学同壳，不重写模板
+    ("页面·高中语文课页", "scripts/build_chn_hs_pages.py"),
     ("页面·主题网格", "scripts/build_map.py"),
     ("页面·立体星图（星系版）", "scripts/build_galaxy.py"),
     ("页面·Marble 单盘（存档）", "scripts/build_marble_galaxy.py"),

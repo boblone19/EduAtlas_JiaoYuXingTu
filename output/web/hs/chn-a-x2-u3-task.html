@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三单元 单元研习任务 · 高中语文 人教版 选择性必修 中册</title>
+<style>/* 高中语文课文页：外壳与数学（hs_section.css）同构 —— topbar / 左栏 / article / h1.sec / 页脚，
+   只把「例题、练习、公式」那套换成「篇名、诗句、注释、学习提示」。 */
+
+:root{--ink:#1b1b1f;--sub:#6a6a72;--line:#e3e3e8;--blue:#0b63b6;--blue-soft:#eaf4fb;
+--warm-soft:#fbf4e4;--warm-tag:#efdfb4;--warm-ink:#7a6428}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:#f6f6f8;color:var(--ink);font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+font-size:17px;line-height:2.05;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;align-items:baseline;gap:14px;
+font-family:"Microsoft YaHei",sans-serif}
+.topbar b{font-size:15px;font-weight:600}.topbar span{font-size:13px;color:var(--sub)}
+.topbar b a{color:inherit}.topbar b a:hover{color:var(--blue)}
+.topbar .right{margin-left:auto;font-size:12.5px;color:#9a9aa2}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px 90px;display:grid;grid-template-columns:212px minmax(0,1fr);
+gap:44px;align-items:start}
+.toc{position:sticky;top:64px;padding-top:34px;font-family:"Microsoft YaHei",sans-serif}
+.toc .ch{font-size:12px;color:#9a9aa2;letter-spacing:.06em;margin-bottom:10px}
+.toc .ch em{font-style:normal;color:#c3c3cb}
+.toc a{display:block;font-size:14px;color:#4a4a52;padding:7px 10px 7px 12px;border-radius:6px;
+border-left:2px solid transparent;line-height:1.5}
+.toc a:hover{background:#eeeef2;color:#1b1b1f}
+.toc a.on{background:#fff;color:var(--blue);border-left-color:var(--blue);font-weight:600;
+box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.toc a .n{color:#a9a9b3;font-family:"Times New Roman",serif;margin-right:7px;font-size:13px}
+.toc a.on .n{color:var(--blue)}
+.toc a.off{color:#b6b6be;cursor:default}
+article{background:#fff;border:1px solid var(--line);border-radius:3px;padding:44px 58px 56px;margin-top:34px}
+h1.sec{font-family:"Microsoft YaHei",sans-serif;font-size:27px;line-height:1.4;margin:0 0 6px;font-weight:600;
+color:var(--blue)}
+h1.sec .num{font-family:"Times New Roman",serif;margin-right:12px}
+.sec-meta{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#a0a0a8;margin:0 0 30px;
+letter-spacing:.04em}
+p{margin:0 0 15px;text-indent:2em;text-align:justify}
+
+/* 篇名：教材 21pt 宋体居中，作者行紧随其下、12pt 居中 */
+h2.piece{font-family:"Songti SC","Source Han Serif SC",SimSun,serif;font-size:23px;font-weight:600;
+text-align:center;letter-spacing:.08em;margin:26px 0 4px;line-height:1.5}
+p.by{text-align:center;text-indent:0;font-size:15px;color:#4b4b53;margin:0 0 26px;letter-spacing:.04em}
+/* 诗：教材是逐行居中排的短行，行距比散文紧 */
+p.verse{text-indent:0;text-align:center;margin:0 0 4px;line-height:1.95}
+.verse-block{margin:8px 0 26px}
+/* 上标记：教材是带圈数码，字号压到 0.62em、抬半行 */
+sup.fm{font-size:.62em;vertical-align:.55em;margin-left:.06em;
+font-family:"Microsoft YaHei",sans-serif;color:#0a4f92}
+/* 注释：页底小字双栏，编号用带圈数码回指正文 */
+.notes{border-top:1px solid var(--line);margin:34px 0 0;padding-top:18px;
+font-size:14px;line-height:1.85;color:#3f3f47}
+.notes .h{font-family:"Microsoft YaHei",sans-serif;font-size:12px;letter-spacing:.16em;color:#a0a0a8;
+margin:0 0 12px}
+.notes .cols{column-count:2;column-gap:44px}
+.notes .it{margin:0 0 8px;text-indent:0;break-inside:avoid}
+.notes .it .no{font-family:"Microsoft YaHei",sans-serif;color:#0a6b9b;margin-right:.35em;font-size:12.5px}
+/* 学习提示：教材是一整块浅底框，标题在框左上 */
+.tipbox{border:1px solid #d8e6f2;background:#f4f9fd;border-radius:3px;padding:20px 24px 8px;margin:34px 0 0}
+.tipbox .tag{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;font-weight:600;color:#0a6b9b;
+letter-spacing:.14em;margin:0 0 12px}
+.tipbox p{font-size:15.5px;line-height:1.95;margin:0 0 10px}
+/* 单元学习任务 / 单元研习任务：独立一页，正文按「一、」「1.」断段 */
+p.taskp{font-size:16px;line-height:1.95;margin:0 0 14px;text-indent:2em}
+p.taskp.note{font-family:"Microsoft YaHei",sans-serif;font-size:13px;color:#8c8c96;text-indent:0;
+background:#fbfbf6;border-left:2px solid #e8e0c8;padding:8px 12px;margin:0 0 22px}
+p.taskp.taski{text-indent:0;padding-left:2em}
+p.taskp.taskh{text-indent:0;font-weight:600;margin-top:26px}
+p.taskp.taskh.sub{font-size:17px;color:#7a4b12;margin-top:30px;letter-spacing:.04em}
+p.tasklink{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#7a5a20;margin:22px 0 0}
+footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
+line-height:1.9}
+@media (max-width:1080px){
+ .wrap{grid-template-columns:1fr;gap:0}.toc{position:static;padding:22px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+ .toc .ch{width:100%}.toc a{border-left:none;border:1px solid var(--line);padding:5px 10px;font-size:13px}
+ article{padding:30px 24px 40px;margin-top:18px}
+ .notes .cols{column-count:1}
+}
+</style></head><body>
+<div class="topbar"><div class="in"><b><a href="chn-index.html">高中语文</a></b><span>人教版 · 选择性必修 中册</span>
+<div class="right">第三单元 单元研习任务</div></div></div>
+<div class="wrap"><nav class="toc"><div class="ch">第一单元<em>　5 课</em></div>
+<a href="chn-a-x2-1-1.html"><span class="n">1</span>社会历史的决定性基础</a>
+<a href="chn-a-x2-1-2.html"><span class="n">2</span>改造我们的学习 · 人的正确思想是从哪里来的？</a>
+<a href="chn-a-x2-1-3.html"><span class="n">3</span>实践是检验真理的唯一标准</a>
+<a href="chn-a-x2-1-4.html"><span class="n">4</span>深刻理解“两个结合”的重大意义</a>
+<a href="chn-a-x2-1-5.html"><span class="n">5</span>修辞立其诚 · 人应当坚持正义 · 单元研习任务</a>
+<div class="ch">第二单元<em>　3 课</em></div>
+<a href="chn-a-x2-2-6.html"><span class="n">6</span>记念刘和珍君 · 为了忘却的记念</a>
+<a href="chn-a-x2-2-7.html"><span class="n">7</span>包身工</a>
+<a href="chn-a-x2-2-8.html"><span class="n">8</span>荷花淀 · 小二黑结婚（节选） · 党费 · 单元研习任务</a>
+<div class="ch">第三单元<em>　3 课</em></div>
+<a href="chn-a-x2-3-9.html"><span class="n">9</span>屈原列传</a>
+<a href="chn-a-x2-3-10.html"><span class="n">10</span>苏武传</a>
+<a href="chn-a-x2-3-11.html"><span class="n">11</span>过秦论 · 五代史伶官传序 · 单元研习任务</a>
+<div class="ch">第四单元<em>　2 课</em></div>
+<a class="off" title="本课尚未生成"><span class="n">12</span>玩偶之家（节选）</a>
+<a class="off" title="本课尚未生成"><span class="n">13</span>迷娘（之一） · 致大海 · 自己之歌（节选） · 树和天空 · 单元研习任务</a></nav><article>
+<h1 class="sec">第三单元 · 单元研习任务<em></em></h1>
+<div class="sec-meta">选择性必修 中册 · 课文止于第 100 页，单元研习任务排在它后面</div>
+<p class="taskp note">课文页只放课文；这页只放单元研习任务，可对着课文页逐条做。</p>
+<p class="taskp taskh">一、展开厚重的历史长卷，形形色色的历史人物纷至沓来。读他们的故事，我们会产生不同的情感，也会对人物作出评价。深入阅读本单元课文，把握历史人物的生平经历，理解其人生境遇，分析其成败得失，与同学一起，组织一次主题为“历史人物纵横谈”的专题讨论会。从课文涉及的主要历史人物中选择一位，谈谈你对他的认识和评价，以及从他身上汲取的精神力量或获得的经验教训。先整理一份发言提纲，然后在讨论会上发言。</p><p class="taskp taskh">二、优秀的史传文学，往往围绕历史人物，选取恰切的历史事实，既叙写人物生平，又展示人物的精神世界，同时将史家对人物的评价和对历史的态度蕴含其中。研读课文，从下列任务中任选一项完成。</p><p class="taskp taski">1.从本单元课文中提取有效信息，为历史人物屈原、苏武或李存勖整理一份简略的人物年表；或根据《过秦论》的叙述，做一份秦的兴亡简史。</p><p class="taskp taski">2.《左传》《史记》《汉书》等著作，巧于构思，精于剪裁，长于表达，不仅是典范的历史著作，也是优秀的文学作品。以《屈原列传》或《苏武传》为例，并适当拓展阅读其他史传名篇（如《荆轲刺秦王》《信陵君窃符救赵》《廉颇蔺相如列传》等），探究史传文学的叙事艺术，归纳出若干特点，并举例说明。</p><p class="taskp taskh">三、历史的画卷，往往异彩纷呈；历史的评说，有时见解不一。围绕“历史的评说”这一话题，从下列任务中任选一项完成。</p><p class="taskp taski">1.司马迁写《屈原列传》，在叙事中穿插议论，并在文末以“太史公曰”点题，直接发表对人物的看法和评价。借鉴这种写法，揣摩《苏武传》中班固对苏武的认识和评价，尝试以班固的视角，写一则人物短评。</p><p class="taskp taski">2.本单元的两篇史论，分别探讨秦和后唐灭亡的历史教训。你是否认同作者的观点？他们的论证是否有可商榷之处？结合所学历史知识，参考相关资料，尝试写一篇短文，对两篇文章提出疑问或进行辩驳。</p><p class="taskp taskh">四、现代汉语与古代汉语是一脉相承的，基本的句式大致相同，但古代汉语中存在一些特殊的句式，这就需要单独梳理和积累。以下是本单元出现的一些特殊句式，尝试翻译这些句子。从课文中再找一些例子，梳理归纳每种句式的基本特点。</p><p class="taskp taski">1.判断句汉天子我丈人行也。缑王者，昆邪王姊子也。</p><p class="taskp taski">2.宾语前置句何以汝为见？子卿尚复谁为乎？</p><p class="taskp taski">3.被动句见犯乃死，重负国。而身死国灭，为天下笑。</p>
+<footer class="pilot">内容由教材 PDF 文本层抽取；插图与手迹未收录。</footer>
+</article></div></body></html>
