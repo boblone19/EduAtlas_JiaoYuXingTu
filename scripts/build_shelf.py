@@ -444,6 +444,17 @@ def main() -> None:
     cj = chn_j_stats()
     hs = hist_stats()
     bs = bio_stats()
+    # 海外课程 · Grade 9–12：条目数与边数一律从 data/marble_hs 的账本数，不手写（D-361）
+    import build_marble_hs_web as _HSW
+    _hs_rows = []
+    for _c in _HSW.SUBJECTS:
+        _label = _HSW.LABEL[_c["topics"]][0]
+        _t = read_json(ROOT / "data" / "marble_hs" / _c["topics"])["topics"]
+        _d = read_json(ROOT / "data" / "marble_hs" / _c["deps"])["dependencies"]
+        _hs_rows.append((_label, len(_t), len(_d)))
+    hs_n_subj = len(_hs_rows)
+    hs_n_topic = sum(r[1] for r in _hs_rows)
+    hs_nums = "".join("<span><b>%d</b>%s</span>" % (r[1], r[0]) for r in _hs_rows)
     # 册数 / 科目数一律现算：加一科、加几册之后，页头和「搜一搜 N 册」会自己跟上
     # D-270：算式不再写在这里，data/subjects.json 是唯一来源
     # 卡片上「12 册」这类数字也从注册表取，加册不用回来改文案
@@ -717,6 +728,21 @@ def main() -> None:
         <span><b>__N_ALL__</b>条星图</span>
       </div>
       <div class="flag">看的是「什么先学、什么后学」——不是课程标准，也不是标准答案</div>
+    </a>
+  </div>
+
+  <div class="section-title">海外课程 · Grade 9–12
+    <span class="quick">· Marble 上游只编到初中；这一段按同一口径自己接的</span>
+  </div>
+  <div class="shelf">
+    <a class="book" href="marble-hs.html" style="grid-column: 1 / -1">
+      <h2>海外课程 · Grade 9–12 <em>{hs_n_subj} 科</em></h2>
+      <div class="meta">学段、域、先修边沿用 Marble 的写法，锚点换成公开预科大纲的单元编号（CCSS 数学高中带 / C3 社会科 9–12 / AP 理化生与 AP CSA·CSP）。一科一节，每条主题一张卡：一句话是什么、几岁、先修是谁、认领哪条课标单元。</div>
+      <div class="nums">
+        <span><b>{hs_n_topic}</b>条主题</span>
+        {hs_nums}
+      </div>
+      <div class="flag">同一批点也在双星系右盘的 14–18 岁环上；这边是能读的文字版</div>
     </a>
   </div>
 

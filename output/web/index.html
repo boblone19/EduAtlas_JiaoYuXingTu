@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>课本学习工具（小学 · 初中）</title>
+<title>课本学习工具（小学 · 初中 · 高中）</title>
 <style>
 /* 全站视觉底子 —— 三科共用一份，只在这里定义。
  *
@@ -1263,6 +1263,55 @@ p.more { margin: 26px 0 0; font-size: 12.8px; line-height: 2; color: #6d675b; }
 p.more a { color: #b4691f; text-decoration: none; border-bottom: 1px solid rgba(180,105,31,.3); }
 p.more a:hover { border-bottom-color: #b4691f; }
 
+/* —— 首页「按年级看」（D-342）——
+   小学初中一册=一个年级，册卡竖排也找得到；高中是模块册（必修第一册 / 选择性必修
+   第二册），五科的「必修第一册」是同一年在学的，竖排会被拆到五个角上。所以补一层
+   年级横切：一行一个年级，一列一个科目，格子里是册的短标签（上/下、必1/选2）。
+   短标签只是索引，全名在 title 和册页标题里。 */
+.viewbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 26px 0 4px;
+  padding: 9px 14px; background: #fff; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; }
+.viewbar .vb-btn { background: none; border: 0; font: inherit; color: var(--muted); cursor: pointer;
+  padding: 4px 13px; border-radius: 999px; }
+.viewbar .vb-btn:hover { color: var(--ink); }
+.viewbar .vb-btn.on { background: var(--ink); color: #fff; }
+.viewbar .vb-links { margin-left: auto; display: flex; gap: 14px; font-size: 13px; }
+.viewbar .vb-links a { color: #b4691f; border-bottom: 1px solid rgba(180,105,31,.3); }
+.band { margin: 24px 0 0; }
+.band-h { display: flex; align-items: baseline; gap: 12px; margin: 0 0 8px; flex-wrap: wrap; }
+.band-h h2 { font-size: 15px; margin: 0; letter-spacing: 2px; color: var(--muted); font-weight: 600; }
+.band-h span { font-size: 12.5px; color: #a08b6c; }
+table.terms { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff;
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 13.5px; }
+table.terms th, table.terms td { padding: 9px 12px; text-align: left; vertical-align: middle;
+  border-bottom: 1px solid #f4ebdc; white-space: nowrap; }
+table.terms thead th { background: var(--paper-2); font-size: 12.5px; color: #6d675b; font-weight: 600; }
+table.terms tbody tr:last-child th, table.terms tbody tr:last-child td { border-bottom: 0; }
+table.terms th.g { width: 92px; font-weight: 700; color: #4a453d; background: #fdfaf3; }
+table.terms .gcol { width: 92px; }
+/* 列宽按内容走（auto），不按屏宽均分：高中只有数学一列时，
+   均分会把那一列拉到 1100px 宽，几个短标签孤零零挂在左边。 */
+table.terms td.na { color: #ded3bf; }
+/* 只有一两列的表（现在的高中）不铺满：铺满会让一个 chip 孤零零挂在一千多像素的格子里 */
+.band.tight table.terms { width: auto; min-width: 560px; }
+table.terms .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px;
+  margin-right: 6px; vertical-align: 1px; }
+.chip { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 10px; border-radius: 7px; min-width: 44px;
+  text-align: center; background: #fff; border: 1px solid var(--line); border-left-width: 3px;
+  font-size: 12.5px; color: #3a352e; }
+.chip:hover { border-color: #c9b995; background: #fffdf7; }
+.s-chn { --sc: #b45309; } .s-math { --sc: #1f4f8b; } .s-en { --sc: #0f766e; }
+.s-phy { --sc: #7c3aed; } .s-chem { --sc: #be123c; } .s-bio { --sc: #15803d; }
+.s-hist { --sc: #a16207; } .s-other { --sc: #8a8275; }
+.chip { border-left-color: var(--sc, #c9b995); }
+.dot { background: var(--sc, #c9b995); }
+.band-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.9; color: #8a8275; }
+.band-note b { color: #8a5a1f; font-weight: 600; }
+@media (max-width: 700px) {
+  table.terms th, table.terms td { padding: 8px 8px; }
+  table.terms th.g { width: 62px; }
+  .chip { min-width: 38px; padding: 2px 7px; }
+}
+
 /* 首页是卡片墙：宽屏上原来卡在 900px，四张科目卡挤在中间、两边空一大片；
    列数跟着屏宽走，所以放宽到 1400px（只有首页这样，搜索页仍用 1020） */
 .wrap { max-width: 1400px; }
@@ -1283,15 +1332,40 @@ p.more a:hover { border-bottom-color: #b4691f; }
     <div>
       <h1>课本 <span>学习工具</span></h1>
       <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
+         默认<b>按年级看</b>：一年一行，同一年的书摆在一格里；高中是模块册（必修 / 选择性必修），
+         同一年在学的几本并在一行。<br>
          按学段分开摆：小学 32 册（语文 · 数学 · 英语）、
-         初中 29 册（语文 · 数学 · 英语 · 物理 · 化学 · 生物 · 历史）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+         初中 29 册（语文 · 数学 · 英语 · 物理 · 化学 · 生物 · 历史）、高中 5 册（数学）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>7</b><span>科目</span></div>
-      <div class="stat"><b>61</b><span>册</span></div>
+      <div class="stat"><b>66</b><span>册</span></div>
     </div>
     <div id="wb-slot" class="wb-slot"></div>
   </div>
+  <div class="viewbar">
+    <button class="vb-btn on" data-v="grade" type="button">按年级看</button>
+    <button class="vb-btn" data-v="subj" type="button">按科目看</button>
+    <span class="vb-links"><a href="today.html">今天练 10 道</a><a href="search.html">搜一搜 61 册</a></span>
+  </div>
+  <div id="view-grade">
+  <section class="band">
+  <div class="band-h"><h2>小学</h2><span>一册就是半年，一行就是一个年级</span></div>
+  <table class="terms"><thead><tr><th class="g">年级</th><th><i class="dot s-chn"></i>语文</th><th><i class="dot s-math"></i>数学</th><th><i class="dot s-en"></i>英语</th></tr></thead>
+  <tbody><tr><th class="g">一年级</th><td><a class="chip s-chn" href="chn/chn-g1a/index.html" title="语文 一年级上册">上</a><a class="chip s-chn" href="chn/chn-g1b/index.html" title="语文 一年级下册">下</a></td><td><a class="chip s-math" href="math/math-g1a/index.html" title="数学 一年级上册">上</a><a class="chip s-math" href="math/math-g1b/index.html" title="数学 一年级下册">下</a></td><td class="na">·</td></tr><tr><th class="g">二年级</th><td><a class="chip s-chn" href="chn/chn-g2a/index.html" title="语文 二年级上册">上</a><a class="chip s-chn" href="chn/chn-g2b/index.html" title="语文 二年级下册">下</a></td><td><a class="chip s-math" href="math/math-g2a/index.html" title="数学 二年级上册">上</a><a class="chip s-math" href="math/math-g2b/index.html" title="数学 二年级下册">下</a></td><td class="na">·</td></tr><tr><th class="g">三年级</th><td><a class="chip s-chn" href="chn/chn-g3a/index.html" title="语文 三年级上册">上</a><a class="chip s-chn" href="chn/chn-g3b/index.html" title="语文 三年级下册">下</a></td><td><a class="chip s-math" href="math/math-g3a/index.html" title="数学 三年级上册">上</a><a class="chip s-math" href="math/math-g3b/index.html" title="数学 三年级下册">下</a></td><td><a class="chip s-en" href="en/en-g3a/index.html" title="英语 三年级上册">上</a><a class="chip s-en" href="en/en-g3b/index.html" title="英语 三年级下册">下</a></td></tr><tr><th class="g">四年级</th><td><a class="chip s-chn" href="chn/chn-g4a/index.html" title="语文 四年级上册">上</a><a class="chip s-chn" href="chn/chn-g4b/index.html" title="语文 四年级下册">下</a></td><td><a class="chip s-math" href="math/math-g4a/index.html" title="数学 四年级上册">上</a><a class="chip s-math" href="math/math-g4b/index.html" title="数学 四年级下册">下</a></td><td><a class="chip s-en" href="en/en-g4a/index.html" title="英语 四年级上册">上</a><a class="chip s-en" href="en/en-g4b/index.html" title="英语 四年级下册">下</a></td></tr><tr><th class="g">五年级</th><td><a class="chip s-chn" href="chn/chn-g5a/index.html" title="语文 五年级上册">上</a><a class="chip s-chn" href="chn/chn-g5b/index.html" title="语文 五年级下册">下</a></td><td><a class="chip s-math" href="math/math-g5a/index.html" title="数学 五年级上册">上</a><a class="chip s-math" href="math/math-g5b/index.html" title="数学 五年级下册">下</a></td><td><a class="chip s-en" href="en/en-g5a/index.html" title="英语 五年级上册">上</a><a class="chip s-en" href="en/en-g5b/index.html" title="英语 五年级下册">下</a></td></tr><tr><th class="g">六年级</th><td><a class="chip s-chn" href="chn/chn-g6a/index.html" title="语文 六年级上册">上</a><a class="chip s-chn" href="chn/chn-g6b/index.html" title="语文 六年级下册">下</a></td><td><a class="chip s-math" href="math/math-g6a/index.html" title="数学 六年级上册">上</a><a class="chip s-math" href="math/math-g6b/index.html" title="数学 六年级下册">下</a></td><td><a class="chip s-en" href="en/en-g6a/index.html" title="英语 六年级上册">上</a><a class="chip s-en" href="en/en-g6b/index.html" title="英语 六年级下册">下</a></td></tr></tbody></table>
+</section>
+<section class="band">
+  <div class="band-h"><h2>初中</h2><span>生物七上起、物理八上起、化学九上起</span></div>
+  <table class="terms"><thead><tr><th class="g">年级</th><th><i class="dot s-chn"></i>语文</th><th><i class="dot s-math"></i>数学</th><th><i class="dot s-en"></i>英语</th><th><i class="dot s-phy"></i>物理</th><th><i class="dot s-chem"></i>化学</th><th><i class="dot s-bio"></i>生物</th><th><i class="dot s-hist"></i>历史</th></tr></thead>
+  <tbody><tr><th class="g">七年级</th><td><a class="chip s-chn" href="chn/chn-g7a/index.html" title="语文 七年级上册">上</a><a class="chip s-chn" href="chn/chn-g7b/index.html" title="语文 七年级下册">下</a></td><td><a class="chip s-math" href="math/math-g7a/index.html" title="七年级上册">上</a><a class="chip s-math" href="math/math-g7b/index.html" title="七年级下册">下</a></td><td><a class="chip s-en" href="en/en-g7a/index.html" title="英语 七年级上册">上</a><a class="chip s-en" href="en/en-g7b/index.html" title="英语 七年级下册">下</a></td><td class="na">·</td><td class="na">·</td><td><a class="chip s-bio" href="bio/bio-g7a/index.html" title="生物 七年级上册">上</a></td><td><a class="chip s-hist" href="hist/hist-g7a/index.html" title="历史 中国历史七年级上册">上</a><a class="chip s-hist" href="hist/hist-g7b/index.html" title="历史 中国历史七年级下册">下</a></td></tr><tr><th class="g">八年级</th><td><a class="chip s-chn" href="chn/chn-g8a/index.html" title="语文 八年级上册">上</a><a class="chip s-chn" href="chn/chn-g8b/index.html" title="语文 八年级下册">下</a></td><td><a class="chip s-math" href="math/math-g8a/index.html" title="八年级上册">上</a><a class="chip s-math" href="math/math-g8b/index.html" title="八年级下册">下</a></td><td><a class="chip s-en" href="en/en-g8a/index.html" title="英语 八年级上册">上</a><a class="chip s-en" href="en/en-g8b/index.html" title="英语 八年级下册">下</a></td><td><a class="chip s-phy" href="phy/phy-g8a/index.html" title="物理 八年级上册">上</a><a class="chip s-phy" href="phy/phy-g8b/index.html" title="物理 八年级下册">下</a></td><td class="na">·</td><td class="na">·</td><td><a class="chip s-hist" href="hist/hist-g8a/index.html" title="历史 中国历史八年级上册">上</a><a class="chip s-hist" href="hist/hist-g8b/index.html" title="历史 中国历史八年级下册">下</a></td></tr><tr><th class="g">九年级</th><td><a class="chip s-chn" href="chn/chn-g9a/index.html" title="语文 九年级上册">上</a><a class="chip s-chn" href="chn/chn-g9b/index.html" title="语文 九年级下册">下</a></td><td><a class="chip s-math" href="math/math-g9a/index.html" title="九年级上册">上</a><a class="chip s-math" href="math/math-g9b/index.html" title="九年级下册">下</a></td><td><a class="chip s-en" href="en/en-g9a/index.html" title="英语 九年级上册">上</a></td><td><a class="chip s-phy" href="phy/phy-g9c/index.html" title="物理 九年级全一册">全</a></td><td><a class="chip s-chem" href="chem/chem-g9a/index.html" title="化学 九年级上册">上</a><a class="chip s-chem" href="chem/chem-g9b/index.html" title="化学 九年级下册">下</a></td><td class="na">·</td><td><a class="chip s-hist" href="hist/hist-g9a/index.html" title="历史 世界历史九年级上册">上</a><a class="chip s-hist" href="hist/hist-g9b/index.html" title="历史 世界历史九年级下册">下</a></td></tr></tbody></table>
+</section>
+<section class="band tight">
+  <div class="band-h"><h2>高中</h2><span>模块册按多数学校进度摆：同一年在学的几本并在一行，短标签是「必1 / 选2」</span></div>
+  <table class="terms"><thead><tr><th class="g">年级</th><th><i class="dot s-math"></i>数学</th></tr></thead>
+  <tbody><tr><th class="g">高一</th><td><a class="chip s-math" href="hs/index.html" title="数学 必修 第一册（人教 A 版）">必1</a><a class="chip s-math" href="hs/index.html" title="数学 必修 第二册（人教 A 版）">必2</a></td></tr><tr><th class="g">高二</th><td><a class="chip s-math" href="hs/index.html" title="数学 选择性必修 第一册（人教 A 版）">选1</a><a class="chip s-math" href="hs/index.html" title="数学 选择性必修 第二册（人教 A 版）">选2</a></td></tr><tr><th class="g">高三</th><td><a class="chip s-math" href="hs/index.html" title="数学 选择性必修 第三册（人教 A 版）">选3</a></td></tr></tbody></table><p class="band-note">高中目前接了<b>数学</b>；语文 / 英语 / 物理 / 化学 的高中册还没进注册表，接入后这张表会自动补列。</p>
+</section>
+  </div>
+  <div id="view-subj" style="display:none">
   <div class="section-title">小学 · <b class="stg-n">32</b> 册
     <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 61 册</a></span>
     <span class="wk" id="wk-flag"></span>
@@ -1406,12 +1480,27 @@ p.more a:hover { border-bottom-color: #b4691f; }
       <div class="nums">
         <span><b>34</b>单元</span>
         <span><b>134</b>课</span>
-        <span><b>192</b>子目</span>
+        <span><b>193</b>子目</span>
       </div>
-      <div class="flag">教材的颗粒就是「课 → 子目」，所以历史不写知识点、不写目标。上册三册带文本层，做到子目；下册三册（七下 / 八下 / 九下）源是扫描件，改用目录页 OCR 定结构，<b>只到课</b>——扫描件里子目与正文框高只差 3–5px，硬抽会把地图标注当小标题，所以那两个数字（192 子目）只来自上册三册</div>
+      <div class="flag">教材的颗粒就是「课 → 子目」，所以历史不写知识点、不写目标。上册三册带文本层，做到子目；下册三册（七下 / 八下 / 九下）源是扫描件，改用目录页 OCR 定结构，<b>只到课</b>——扫描件里子目与正文框高只差 3–5px，硬抽会把地图标注当小标题，所以那两个数字（193 子目）只来自上册三册</div>
     </a>
   </div>
 
+  <div class="section-title">高中 · <b class="stg-n">5</b> 册
+    <span class="quick">· 数学 5</span>
+  </div>
+  <div class="shelf">
+    <a class="book" href="hs/index.html">
+      <h2>高中数学 <em>5 册</em></h2>
+      <div class="meta">人教 A 版必修 + 选择性必修：必修第一册已经拆到节，一节一页，正文按教材原页重排（三线表、分式、插图都还原）</div>
+      <div class="nums">
+        <span><b>1</b>册拆到节</span>
+        <span><b>7</b>节</span>
+      </div>
+      <div class="flag">其余四册的 PDF 还没进管线；公式以 Unicode 数学符号直接排版，不引 KaTeX</div>
+    </a>
+  </div>
+  </div><!-- /#view-subj -->
   <div class="section-title">跨科目 <span class="quick">· 看知识怎么排、谁先谁后</span></div>
   <div class="shelf">
     <a class="book" href="mathematics.html" style="grid-column: 1 / -1">
@@ -1427,6 +1516,21 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <span><b>862</b>条星图</span>
       </div>
       <div class="flag">看的是「什么先学、什么后学」——不是课程标准，也不是标准答案</div>
+    </a>
+  </div>
+
+  <div class="section-title">海外课程 · Grade 9–12
+    <span class="quick">· Marble 上游只编到初中；这一段按同一口径自己接的</span>
+  </div>
+  <div class="shelf">
+    <a class="book" href="marble-hs.html" style="grid-column: 1 / -1">
+      <h2>海外课程 · Grade 9–12 <em>8 科</em></h2>
+      <div class="meta">学段、域、先修边沿用 Marble 的写法，锚点换成公开预科大纲的单元编号（CCSS 数学高中带 / C3 社会科 9–12 / AP 理化生与 AP CSA·CSP）。一科一节，每条主题一张卡：一句话是什么、几岁、先修是谁、认领哪条课标单元。</div>
+      <div class="nums">
+        <span><b>464</b>条主题</span>
+        <span><b>104</b>数学</span><span><b>88</b>英语</span><span><b>45</b>历史</span><span><b>19</b>地理</span><span><b>57</b>物理</span><span><b>67</b>化学</span><span><b>41</b>生物</span><span><b>43</b>计算</span>
+      </div>
+      <div class="flag">同一批点也在双星系右盘的 14–18 岁环上；这边是能读的文字版</div>
     </a>
   </div>
 
@@ -2034,6 +2138,27 @@ p.more a:hover { border-bottom-color: #b4691f; }
   el.textContent = '这一周 ' + rounds + ' 次 · ' + n + ' 道 · 答对 ' + ok + ' 道（'
     + (n ? Math.round(ok / n * 100) : 0) + '%）';
   el.className = 'wk on';
+})();
+</script>
+<script>
+(function () {
+  var btns = document.querySelectorAll('.vb-btn');
+  var vg = document.getElementById('view-grade');
+  var vs = document.getElementById('view-subj');
+  if (!btns.length || !vg || !vs) return;
+  function show(v) {
+    vg.style.display = v === 'grade' ? '' : 'none';
+    vs.style.display = v === 'subj' ? '' : 'none';
+    for (var i = 0; i < btns.length; i++)
+      btns[i].classList.toggle('on', btns[i].getAttribute('data-v') === v);
+    try { localStorage.setItem('es.home.view', v); } catch (e) {}
+  }
+  for (var i = 0; i < btns.length; i++)
+    btns[i].onclick = function () { show(this.getAttribute('data-v')); };
+  // 默认是「按年级看」（HTML 里就是它可见）；只有上次主动切到按科目时才跟回来
+  var last = null;
+  try { last = localStorage.getItem('es.home.view'); } catch (e) {}
+  if (last === 'subj') show('subj');
 })();
 </script>
 </body>
