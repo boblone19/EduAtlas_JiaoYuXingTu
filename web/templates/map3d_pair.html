@@ -1048,7 +1048,8 @@ function drawStars(g){
     // 自建高中扩展层：独立细金外环，与借入虚环、教材独有金环区分；不画先修边或跨盘投影。
     if(p.hs && sz > 1.2){
       const hsHot = hoverPi === i && g.i === hoverG;
-      const hsBase = focus>=0 ? (power? 0.34 : 0.50) : (power? 0.13 : 0.24);
+      // 高中扩展层有 464 颗，概览层先压到更低的耳语亮度；飞进盘后再回到正常可读口径。
+      const hsBase = focus>=0 ? (power? 0.34 : 0.50) : (power? 0.10 : 0.24);
       const hsRing = lk ? (legendMatch(g,p,lk) ? 1.12 : 0.16) : 1;
       c.globalAlpha = (hsHot ? 0.95 : hsBase) * hsRing * ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
       c.beginPath(); c.arc(q.x, q.y, sz + (hsHot? 5 : 3.6), 0, 6.2832);
