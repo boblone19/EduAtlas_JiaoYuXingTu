@@ -80,6 +80,7 @@ BOOKS = [
             ("6.3", 32, 44, "平面向量基本定理及坐标表示"),
         ("6.4", 45, 61, "平面向量的应用"),
         ("7.1", 75, 81, "复数的概念"),
+        ("7.2", 82, 88, "复数的四则运算"),
         ],
         "summaries": [],
     },
@@ -409,6 +410,8 @@ def _reshape(sec, blocks):
         return _reshape_641(blocks) + _reshape_642(blocks) + _reshape_643(blocks) + _reshape_644(blocks) + _reshape_645(blocks) + _reshape_646(blocks)
     if sec == "7.1":
         return _reshape_71(blocks)
+    if sec == "7.2":
+        return _reshape_72(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -8412,6 +8415,574 @@ def _reshape_71(blocks):
             continue
         if i == 104:
             continue
+    return out
+
+
+def _reshape_72(blocks):
+    """7.2 复数的四则运算（书内页 82–88）：整节手写整形。
+
+    坏法：
+    - p82–p85 四个「思考 / 探究」框在文本层是空 box（加法交换律、减法定义、减法几何意义、
+      乘法运算律、除法逆运算），照原页补回；
+    - 加/减/乘/除四条法则的居中公式被抽进同一段正文（块 3/10/14/15/34/54），按原页拆开；
+    - 例 5（块 56）的除法过程抽成「34i」「3-8+6i+4i=3-4i」「5+10i/25」一串碎块，
+      例 6（2）（块 62/64/65）的配方与求根抽成「a(b/x)」「b²4-a4₂ac」「(2-aΔ)₂」，
+      逐式按原页重排；
+    - 求根公式两条（块 69/72）在教材上是居中大分式，分子含 ± 与根号；
+    - 练习 3（块 81/82）、习题 1(3)（块 89）、习题 3(3)(4)（块 93）、习题 4（块 96）
+      的分数全被抽成「12−√3i」这种粘连串。
+    p88 下半个「阅读与思考·代数基本定理」是独立栏目，块 108 起跳出本节。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def pnj(h):
+        raw('<p class="nj">%s</p>' % h)
+
+    def peq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def itnj(h):
+        raw('<p class="sub nj">%s</p>' % h)
+
+    def grp(h):
+        raw('<p class="grp">%s</p>' % h)
+
+    def box(cls, tag, txt):
+        raw('<div class="box %s"><div class="tag">%s</div>' % (cls, tag))
+        para(txt)
+        raw("</div>")
+
+    def link(*rows):
+        raw('<div class="lawbox">%s</div>'
+            % "".join("<p>%s</p>" % r for r in rows))
+
+    F = _frac
+    Fs = _frac_sm
+    sq = _sq
+    I = "<i>i</i>"
+    Z = "<i>z</i>"
+    A, B, C, D = "<i>a</i>", "<i>b</i>", "<i>c</i>", "<i>d</i>"
+    X, Y = "<i>x</i>", "<i>y</i>"
+    M = "<i>m</i>"
+
+    def zz(i):
+        return "<i>z</i><sub>%d</sub>" % i
+
+    def Zp(i):
+        return "<i>Z</i><sub>%d</sub>" % i
+
+    def vOZ(i=None):
+        return _v("O", "Z" if i is None else "Z<sub>%s</sub>" % i)
+
+    for i, b in enumerate(blocks):
+
+        if i == 0:
+            continue
+
+        # ── p82 7.2.1 加法 ──────────────────────────────────────────────
+        if i == 1:
+            para("在上一节，我们把实数集扩充到了复数集．引入新数集后，就要研究其中的数之间"
+                 "的运算．下面就来讨论复数集中的运算问题．")
+            continue
+        if i == 2:
+            raw(_h2crop(82, (58, 228, 380, 272), "h721h.png"))
+            continue
+        if i == 3:
+            para("我们规定，复数的加法法则如下：")
+            para("设 " + zz(1) + "=" + A + "+" + B + I + "，" + zz(2) + "=" + C + "+" + D + I +
+                 "（" + A + "，" + B + "，" + C + "，" + D + "∈<b>R</b>）是任意两个复数，"
+                 "那么它们的和")
+            peq("（" + A + "+" + B + I + "）+（" + C + "+" + D + I + "）=（" + A + "+" + C +
+                "）+（" + B + "+" + D + "）" + I + "．")
+            continue
+        if i == 4:
+            para("很明显，两个复数的和仍然是一个确定的复数．特别地，当 " + zz(1) + "，" + zz(2) +
+                 " 都是实数时，把它们看作复数时的和就是这两个实数的和．")
+            continue
+        if i == 5:
+            para("可以看出，两个复数相加，类似于两个多项式相加．")
+            continue
+        if i == 6:
+            box("think", "思考", "复数的加法满足交换律、结合律吗？")
+            continue
+        if i == 7:
+            para("容易得到，对任意 " + zz(1) + "，" + zz(2) + "，" + zz(3) + "∈C，有")
+            link(zz(1) + "+" + zz(2) + "=" + zz(2) + "+" + zz(1) + "，",
+                 "（" + zz(1) + "+" + zz(2) + "）+" + zz(3) + "=" + zz(1) + "+（" + zz(2) + "+" +
+                 zz(3) + "）．")
+            continue
+        if i == 8:
+            continue
+        if i == 9:
+            box("explore", "探究", "我们知道，复数与复平面内以原点为起点的向量一一对应．"
+                "而我们讨论过向量加法的几何意义，你能由此出发讨论复数加法的几何意义吗？")
+            continue
+        if i == 10:
+            para("设 " + vOZ(1) + "，" + vOZ(2) + " 分别与复数 " + A + "+" + B + I + "，" +
+                 C + "+" + D + I + " 对应，则 " + vOZ(1) + "=（" + A + "，" + B + "），" +
+                 vOZ(2) + "=（" + C + "，" + D + "）．由平面向量的坐标运算法则，得")
+            peq(vOZ(1) + "+" + vOZ(2) + "=（" + A + "+" + C + "，" + B + "+" + D + "）．")
+            para("这说明两个向量 " + vOZ(1) + " 与 " + vOZ(2) + " 的和就是与复数（" + A + "+" +
+                 C + "）+（" + B + "+" + D + "）" + I + " 对应的向量．因此，复数的加法可以按照"
+                 "向量的加法来进行（图 7.2-1），这就是复数加法的几何意义．")
+            continue
+        if i == 11:
+            raw(_side2(83, (220, 50, 350, 182), "f72x1.png", "图 7.2-1", 220, None))
+            continue
+        if i == 12:
+            continue
+
+        # ── p83 减法 ───────────────────────────────────────────────────
+        if i == 13:
+            box("think", "思考", "我们知道，实数的减法是加法的逆运算．类比实数减法的意义，"
+                "你认为该如何定义复数的减法？")
+            continue
+        if i == 14:
+            para("我们规定，复数的减法是加法的逆运算，即把满足")
+            peq("（" + C + "+" + D + I + "）+（" + X + "+" + Y + I + "）=" + A + "+" + B + I)
+            para("的复数 " + X + "+" + Y + I + "（" + X + "，" + Y + "∈<b>R</b>）叫做复数 " +
+                 A + "+" + B + I + "（" + A + "，" + B + "∈<b>R</b>）减去复数 " + C + "+" + D +
+                 I + "（" + C + "，" + D + "∈<b>R</b>）的差，记作（" + A + "+" + B + I + "）−（" +
+                 C + "+" + D + I + "）．")
+            continue
+        if i == 15:
+            para("根据复数相等的含义，")
+            peq(C + "+" + X + "=" + A + "，" + D + "+" + Y + "=" + B + "，")
+            para("因此")
+            peq(X + "=" + A + "−" + C + "，" + Y + "=" + B + "−" + D + "，")
+            para("所以")
+            peq(X + "+" + Y + I + "=（" + A + "−" + C + "）+（" + B + "−" + D + "）" + I + "，")
+            para("即")
+            peq("（" + A + "+" + B + I + "）−（" + C + "+" + D + I + "）=（" + A + "−" + C +
+                "）+（" + B + "−" + D + "）" + I + "．")
+            continue
+        if i == 16:
+            para("这就是复数的减法法则．由此可见，两个复数的差是一个确定的复数．可以看出，"
+                 "两个复数相减，类似于两个多项式相减．")
+            continue
+        if i == 17:
+            box("explore", "探究", "类比复数加法的几何意义，你能得出复数减法的几何意义吗？")
+            continue
+
+        # ── p83–p84 例 1、例 2 ─────────────────────────────────────────
+        if i == 18:
+            raw('<div class="example"><p><span class="no">例 1</span><span class="stem">计算'
+                "（5−6" + I + "）+（−2−" + I + "）−（3+4" + I + "）．</span></p></div>")
+            continue
+        if i == 19:
+            raw('<p class="sol nj">解：（5−6' + I + "）+（−2−" + I + "）−（3+4" + I + "）</p>")
+            continue
+        if i == 20:
+            raw('<p class="sol nj" style="padding-left:2.6em">=（5−2−3）+（−6−1−4）' + I + "</p>")
+            raw('<p class="sol nj" style="padding-left:2.6em">=−11' + I + "．</p>")
+            continue
+        if i == 21:
+            raw('<div class="example"><p><span class="no">例 2</span><span class="stem">根据复数'
+                "及其运算的几何意义，求复平面内的两点 " + Zp(1) + "（<i>x</i><sub>1</sub>，"
+                "<i>y</i><sub>1</sub>），" + Zp(2) + "（<i>x</i><sub>2</sub>，<i>y</i><sub>2</sub>）"
+                "之间的距离．</span></p></div>")
+            continue
+        if i == 22:
+            raw('<p class="sol nj">分析：由于复平面内的点 ' + Zp(1) + "（<i>x</i><sub>1</sub>，"
+                "<i>y</i><sub>1</sub>），" + Zp(2) + "（<i>x</i><sub>2</sub>，<i>y</i><sub>2</sub>）"
+                "对应的复数分别为 " + zz(1) + "=<i>x</i><sub>1</sub>+<i>y</i><sub>1</sub>" + I +
+                "，" + zz(2) + "=<i>x</i><sub>2</sub>+<i>y</i><sub>2</sub>" + I +
+                "，由复数减法的几何意义知，复数 " + zz(2) + "−" + zz(1) + " 对应的向量为 " +
+                _v("Z<sub>1</sub>", "Z<sub>2</sub>") + "，从而点 " + Zp(1) + "，" + Zp(2) +
+                " 之间的距离为 |" + _v("Z<sub>1</sub>", "Z<sub>2</sub>") + "|=|" + zz(2) + "−" +
+                zz(1) + "|．</p>")
+            continue
+        if i == 23:
+            raw('<p class="sol nj">解：因为复平面内的点 ' + Zp(1) + "（<i>x</i><sub>1</sub>，"
+                "<i>y</i><sub>1</sub>），" + Zp(2) + "（<i>x</i><sub>2</sub>，<i>y</i><sub>2</sub>）"
+                "对应的复数分别为 " + zz(1) + "=<i>x</i><sub>1</sub>+<i>y</i><sub>1</sub>" + I +
+                "，" + zz(2) + "=<i>x</i><sub>2</sub>+<i>y</i><sub>2</sub>" + I +
+                "，所以点 " + Zp(1) + "，" + Zp(2) + " 之间的距离为</p>")
+            continue
+        if i == 24:
+            raw('<div class="nj" style="display:grid;grid-template-columns:max-content auto;'
+                'margin:6px 0 0;line-height:2;font-family:Times New Roman,serif">'
+                '<span>|<i>Z</i><sub>1</sub><i>Z</i><sub>2</sub>|=|' +
+                _v("Z<sub>1</sub>", "Z<sub>2</sub>") + "|=|" + zz(2) + "−" + zz(1) + "|</span>"
+                "<span>=|（<i>x</i><sub>2</sub>+<i>y</i><sub>2</sub>" + I + "）−（"
+                "<i>x</i><sub>1</sub>+<i>y</i><sub>1</sub>" + I + "）|</span>"
+                "<span></span><span>=|（<i>x</i><sub>2</sub>−<i>x</i><sub>1</sub>）+（"
+                "<i>y</i><sub>2</sub>−<i>y</i><sub>1</sub>）" + I + "|</span>"
+                "<span></span><span>=" + sq("（<i>x</i><sub>2</sub>−<i>x</i><sub>1</sub>）"
+                "<sup>2</sup>+（<i>y</i><sub>2</sub>−<i>y</i><sub>1</sub>）<sup>2</sup>") +
+                "．</span></div>")
+            continue
+        if i == 25:
+            continue
+
+        # ── p84 练习 ───────────────────────────────────────────────────
+        if i == 26:
+            raw('<h2 class="practice">练习</h2>')
+            item("1．计算：")
+            continue
+        if i == 27:
+            raw('<p class="sub nj" style="padding-left:2em">（1）（2+4' + I + "）+（3−4" + I +
+                "）；　（2）5−（3+2" + I + "）；</p>")
+            continue
+        if i == 28:
+            raw('<p class="sub nj" style="padding-left:2em">（3）（−3−4' + I + "）+（2+" + I +
+                "）−（1−5" + I + "）；（4）（2−" + I + "）−（2+3" + I + "）+4" + I + "．</p>")
+            continue
+        if i == 29:
+            item("2．如图，向量 " + vOZ() + " 对应的复数是 " + Z +
+                 "，分别作出下列运算的结果对应的向量：")
+            raw(_side2(84, (404, 322, 548, 442), "f72x2.png", "（第 2 题）", 224, None))
+            continue
+        if i == 30:
+            raw('<p class="sub nj" style="padding-left:2em">（1）' + Z + "+1；　（2）" + Z +
+                "−" + I + "；　（3）" + Z + "+（−2+" + I + "）．</p>")
+            item("3．证明复数的加法满足交换律、结合律．")
+            item("4．求复平面内下列两个复数对应的两点之间的距离：")
+            continue
+        if i == 31:
+            continue
+        if i == 32:
+            raw('<p class="sub nj" style="padding-left:2em">（1）' + zz(1) + "=2+" + I + "，" +
+                zz(2) + "=3−" + I + "；　（2）" + zz(3) + "=8+5" + I + "，" + zz(4) + "=4+2" +
+                I + "．</p>")
+            continue
+
+        # ── p84 7.2.2 乘法 ─────────────────────────────────────────────
+        if i == 33:
+            raw(_h2crop(84, (58, 484, 400, 530), "h722h.png"))
+            continue
+        if i == 34:
+            para("我们规定，复数的乘法法则如下：")
+            para("设 " + zz(1) + "=" + A + "+" + B + I + "，" + zz(2) + "=" + C + "+" + D + I +
+                 "（" + A + "，" + B + "，" + C + "，" + D + "∈<b>R</b>）是任意两个复数，"
+                 "那么它们的积")
+            peq("（" + A + "+" + B + I + "）（" + C + "+" + D + I + "）=" + A + C + "+" + B + C +
+                I + "+" + A + D + I + "+" + B + D + I + "<sup>2</sup>")
+            peq("=（" + A + C + "−" + B + D + "）+（" + A + D + "+" + B + C + "）" + I + "．")
+            continue
+        if i == 35:
+            para("很明显，两个复数的积是一个确定的复数．特别地，当 " + zz(1) + "，" + zz(2) +
+                 " 都是实数时，把它们看作复数时的积就是这两个实数的积．")
+            continue
+        if i == 36:
+            para("可以看出，两个复数相乘，类似于两个多项式相乘，只要在所得的结果中把 " + I +
+                 "<sup>2</sup> 换成 −1，并且把实部与虚部分别合并即可．")
+            continue
+        if i == 37:
+            box("think", "思考", "复数的乘法是否满足交换律、结合律？乘法对加法满足分配律吗？")
+            continue
+        if i == 38:
+            para("容易得到，对于任意 " + zz(1) + "，" + zz(2) + "，" + zz(3) + "∈C，有")
+            link(zz(1) + zz(2) + "=" + zz(2) + zz(1) + "，",
+                 "（" + zz(1) + zz(2) + "）" + zz(3) + "=" + zz(1) + "（" + zz(2) + zz(3) + "），",
+                 zz(1) + "（" + zz(2) + "+" + zz(3) + "）=" + zz(1) + zz(2) + "+" + zz(1) +
+                 zz(3) + "，")
+            continue
+        if i == 39:
+            continue
+        if i == 40:
+            raw('<div class="example"><p><span class="no">例 3</span><span class="stem">计算'
+                "（1−2" + I + "）（3+4" + I + "）（−2+" + I + "）．</span></p></div>")
+            continue
+        if i == 41:
+            raw('<p class="sol nj">解：（1−2' + I + "）（3+4" + I + "）（−2+" + I + "）</p>")
+            continue
+        if i == 42:
+            raw('<p class="sol nj" style="padding-left:2.6em">=（11−2' + I + "）（−2+" + I + "）</p>")
+            continue
+        if i == 43:
+            raw('<p class="sol nj" style="padding-left:2.6em">=−20+15' + I + "．</p>")
+            continue
+        if i == 44:
+            raw('<div class="example"><p><span class="no">例 4</span><span class="stem">计算：'
+                "</span></p></div>")
+            continue
+        if i == 45:
+            raw('<p class="sub nj" style="padding-left:2em">（1）（2+3' + I + "）（2−3" + I +
+                "）；　（2）（1+" + I + "）<sup>2</sup>．</p>")
+            continue
+        if i == 46:
+            raw('<aside class="tip"><p><sup>①</sup> 指的是与实数系中的乘法公式相对应的公式．'
+                "</p></aside>")
+            continue
+        if i == 47:
+            raw('<p class="sol nj">分析：本例可以用复数的乘法法则计算，也可以用乘法公式'
+                '<sup class="fnmark">①</sup>计算．</p>')
+            continue
+
+        # ── p85 例 4 的解 + 除法 ───────────────────────────────────────
+        if i == 48:
+            raw('<p class="sol nj">解：（1）（2+3' + I + "）（2−3" + I + "）</p>")
+            continue
+        if i == 49:
+            raw('<p class="sol nj" style="padding-left:2.6em">=2<sup>2</sup>−（3' + I +
+                "）<sup>2</sup></p>")
+            continue
+        if i == 50:
+            raw('<aside class="note"><b>想一想</b><p>若 ' + zz(1) + "，" + zz(2) +
+                " 是共轭复数，则 " + zz(1) + zz(2) + " 是一个怎样的数？</p></aside>")
+            continue
+        if i == 51:
+            raw('<p class="sol nj" style="padding-left:2.6em">=4−（−9）</p>')
+            raw('<p class="sol nj" style="padding-left:2.6em">=13；</p>')
+            continue
+        if i == 52:
+            raw('<p class="sol nj" style="padding-left:2.6em">（2）（1+' + I + "）<sup>2</sup>"
+                "=1+2" + I + "+" + I + "<sup>2</sup></p>")
+            raw('<p class="sol nj" style="padding-left:5.2em">=1+2' + I + "−1</p>")
+            raw('<p class="sol nj" style="padding-left:5.2em">=2' + I + "．</p>")
+            continue
+        if i == 53:
+            box("explore", "探究", "类比实数的除法是乘法的逆运算，我们规定复数的除法是乘法的"
+                "逆运算．请探求复数除法的法则．")
+            continue
+        if i == 54:
+            para("复数除法的法则是：")
+            raw('<p class="eq">（' + A + "+" + B + I + "）÷（" + C + "+" + D + I + "）=" +
+                F(A + C + "+" + B + D, C + "<sup>2</sup>+" + D + "<sup>2</sup>") + "+" +
+                F(B + C + "−" + A + D, C + "<sup>2</sup>+" + D + "<sup>2</sup>") + I +
+                "（" + A + "，" + B + "，" + C + "，" + D + "∈<b>R</b>，且 " + C + "+" + D +
+                I + "≠0）．</p>")
+            para("由此可见，两个复数相除（除数不为 0），所得的商是一个确定的复数．")
+            pnj("在进行复数除法运算时，通常先把（" + A + "+" + B + I + "）÷（" + C + "+" + D +
+                I + "）写成 " + F(A + "+" + B + I, C + "+" + D + I) + " 的形式，再把分子与分母都乘"
+                "分母的共轭复数 " + C + "−" + D + I + "，化简后就可得到上面的结果．这里分子、"
+                "分母都乘分母的“实数化因式”（共轭复数），从而使分母“实数化”．")
+            continue
+
+        # ── p86 例 5（除法） ───────────────────────────────────────────
+        if i == 55:
+            raw('<div class="example"><p><span class="no">例 5</span><span class="stem">计算'
+                "（1+2" + I + "）÷（3−4" + I + "）．</span></p></div>")
+            continue
+        if i == 56:
+            raw('<p class="sol nj">解：（1+2' + I + "）÷（3−4" + I + "）=" +
+                F("1+2" + I, "3−4" + I) + "</p>")
+            raw('<p class="sol nj" style="padding-left:2.6em">=' +
+                F("（1+2" + I + "）（3+4" + I + "）", "（3−4" + I + "）（3+4" + I + "）") + "=" +
+                F("3−8+6" + I + "+4" + I, "3<sup>2</sup>+4<sup>2</sup>") + "</p>")
+            raw('<p class="sol nj" style="padding-left:2.6em">=' +
+                F("−5+10" + I, "25") + "=−" + F("1", "5") + "+" + F("2", "5") + I + "．</p>")
+            continue
+
+        # ── p86 例 6（解方程） ─────────────────────────────────────────
+        if i == 57:
+            raw('<div class="example"><p><span class="no">例 6</span><span class="stem">在复数范围内'
+                "解下列方程：</span></p></div>")
+            continue
+        if i == 58:
+            raw('<p class="sub nj" style="padding-left:2em">（1）<i>x</i><sup>2</sup>+2=0；</p>')
+            continue
+        if i == 59:
+            raw('<p class="sub nj" style="padding-left:2em">（2）' + A + "<i>x</i><sup>2</sup>+" +
+                B + "<i>x</i>+" + C + "=0，其中 " + A + "，" + B + "，" + C + "∈<b>R</b>，且 " +
+                A + "≠0，Δ=" + B + "<sup>2</sup>−4" + A + C + "&lt;0．</p>")
+            continue
+        if i == 60:
+            pnj("分析：利用复数的乘法容易得到（1）中方程的根．对于（2），当 Δ=" + B +
+                "<sup>2</sup>−4" + A + C + "&lt;0 时，一元二次方程 " + A + "<i>x</i><sup>2</sup>+" +
+                B + "<i>x</i>+" + C + "=0 无实数根．利用求解一元二次方程的“根本大法”——"
+                "配方法，类似于（1），就能在复数范围内求得（2）中方程的根．")
+            continue
+        if i == 61:
+            raw('<p class="sol nj">解：（1）因为（√2' + I + "）<sup>2</sup>=（−√2" + I +
+                "）<sup>2</sup>=−2，所以方程 <i>x</i><sup>2</sup>+2=0 的根为 <i>x</i>=±√2" +
+                I + "．</p>")
+            continue
+        if i == 62:
+            raw('<p class="sol nj" style="padding-left:2.6em">（2）将方程 ' + A +
+                "<i>x</i><sup>2</sup>+" + B + "<i>x</i>+" + C + "=0 的二次项系数化为 1，得</p>")
+            peq("<i>x</i><sup>2</sup>+" + F(B, A) + "<i>x</i>+" + F(C, A) + "=0．")
+            continue
+        if i == 63:
+            para("配方，得")
+            continue
+        if i == 64:
+            peq("（<i>x</i>+" + F(B, "2" + A) + "）<sup>2</sup>=" +
+                F(B + "<sup>2</sup>−4" + A + C, "4" + A + "<sup>2</sup>") + "，")
+            continue
+        if i == 65:
+            pnj("由 Δ&lt;0，知 −" + F("−（" + B + "<sup>2</sup>−4" + A + C + "）",
+                                     "（2" + A + "）<sup>2</sup>") + "=" +
+                F("−Δ", "（2" + A + "）<sup>2</sup>") + "&gt;0．类似（1），可得")
+            peq("<i>x</i>+" + F(B, "2" + A) + "=±" +
+                F(sq("−（" + B + "<sup>2</sup>−4" + A + C + "）"), "2" + A) + I + "．")
+            continue
+        if i == 66:
+            continue
+        if i == 67:
+            peq("所以原方程的根为 <i>x</i>=−" + F(B, "2" + A) + "±" +
+                F(sq("−（" + B + "<sup>2</sup>−4" + A + C + "）"), "2" + A) + I + "．")
+            continue
+        if i == 68:
+            para("在复数范围内，实系数一元二次方程 " + A + "<i>x</i><sup>2</sup>+" + B +
+                 "<i>x</i>+" + C + "=0（" + A + "≠0）的求根公式为：")
+            continue
+        if i == 69:
+            peq("（1）当 Δ≥0 时，<i>x</i>=" +
+                F("−" + B + "±" + sq(B + "<sup>2</sup>−4" + A + C), "2" + A) + "；")
+            continue
+        if i in (70, 71):
+            continue
+        if i == 72:
+            peq("（2）当 Δ&lt;0 时，<i>x</i>=" +
+                F("−" + B + "±" + sq("−（" + B + "<sup>2</sup>−4" + A + C + "）") + I, "2" + A) +
+                "．")
+            continue
+        if i == 73:
+            box("think", "思考", "根据复数的加法法则、乘法法则，你能说明实数系经过扩充后得到的"
+                "新数集就是复数集 C 吗？")
+            continue
+
+        # ── p87 练习 ───────────────────────────────────────────────────
+        if i == 74:
+            raw('<h2 class="practice">练习</h2>')
+            item("1．计算：")
+            continue
+        if i == 75:
+            raw('<p class="sub nj" style="padding-left:2em">（1）（7−6' + I + "）（−3" + I +
+                "）；　（2）（3+4" + I + "）（−2−3" + I + "）；</p>")
+            continue
+        if i == 76:
+            raw('<p class="sub nj" style="padding-left:2em">（3）（1+2' + I + "）（3−4" + I +
+                "）（−2−" + I + "）．</p>")
+            continue
+        if i == 77:
+            item("2．计算：")
+            continue
+        if i == 78:
+            raw('<p class="sub nj" style="padding-left:2em">（1）（' + sq("3") + "+" + sq("2") +
+                I + "）（−" + sq("3") + "+" + sq("2") + I + "）；　（2）（1−" + I +
+                "）<sup>2</sup>；</p>")
+            continue
+        if i == 79:
+            raw('<p class="sub nj" style="padding-left:2em">（3）' + I + "（2−" + I + "）"
+                "（1−2" + I + "）．</p>")
+            continue
+        if i == 80:
+            item("3．计算：")
+            continue
+        if i == 81:
+            raw('<p class="sub nj" style="padding-left:2em">（1）' + F("1+" + I, "1−" + I) +
+                "；　（2）" + F("1", I) + "；</p>")
+            continue
+        if i == 82:
+            raw('<p class="sub nj" style="padding-left:2em">（3）' + F("7+" + I, "3+4" + I) +
+                "；　（4）" + F("（−1+" + I + "）（2+" + I + "）", "−" + I) + "．</p>")
+            continue
+        if i == 83:
+            item("4．在复数范围内解下列方程：")
+            continue
+        if i == 84:
+            raw('<p class="sub nj" style="padding-left:2em">（1）9<i>x</i><sup>2</sup>+16=0；　'
+                "（2）<i>x</i><sup>2</sup>+<i>x</i>+1=0．</p>")
+            continue
+
+        # ── p87–p88 习题 7.2 ───────────────────────────────────────────
+        if i == 85:
+            raw('<h2 class="practice">习题 7.2</h2>')
+            continue
+        if i == 86:
+            grp("复习巩固")
+            continue
+        if i == 87:
+            item("1．计算：")
+            continue
+        if i == 88:
+            raw('<p class="sub nj" style="padding-left:2em">（1）（6−5' + I + "）+（3+2" + I +
+                "）；　（2）5" + I + "−（2+2" + I + "）；</p>")
+            continue
+        if i == 89:
+            raw('<p class="sub nj" style="padding-left:2em">（3）（' + Fs("2", "3") + "+" + I +
+                "）+（1−" + Fs("3", "2") + I + "）−（" + Fs("1", "2") + "+" + Fs("4", "3") + I +
+                "）；</p>")
+            raw('<p class="sub nj" style="padding-left:2em">（4）（0.5+1.3' + I + "）−"
+                "（1.2+0.7" + I + "）+（1−0.4" + I + "）．</p>")
+            continue
+        if i == 90:
+            pnj("2．在复平面内，复数 6+5" + I + "，−3+4" + I + " 对应的向量分别是 " + vOZ("A") +
+                "，" + vOZ("B") + "，其中 <i>O</i> 是原点，求向量 " + _v("A", "B") + "，" +
+                _v("B", "A") + " 对应的复数．")
+            continue
+        if i == 91:
+            item("3．计算：")
+            continue
+        if i == 92:
+            raw('<p class="sub nj" style="padding-left:2em">（1）（−8−7' + I + "）（−3" + I +
+                "）；　（2）（4−3" + I + "）（−5−4" + I + "）；</p>")
+            continue
+        if i == 93:
+            raw('<p class="sub nj" style="padding-left:2em">（3）（−' + Fs("1", "2") + "+" +
+                Fs("√3", "2") + I + "）（1+" + I + "）；</p>")
+            raw('<p class="sub nj" style="padding-left:2em">（4）（' + Fs("√3", "2") + "−" +
+                Fs("1", "2") + "）（−" + Fs("1", "2") + "+" + Fs("√3", "2") + I + "）；</p>")
+            continue
+        if i == 94:
+            raw('<p class="sub nj" style="padding-left:2em">（5）（1+' + I + "）（1−" + I +
+                "）+（−1+" + I + "）．</p>")
+            continue
+        if i == 95:
+            item("4．计算：")
+            continue
+        if i == 96:
+            raw('<p class="sub nj" style="padding-left:2em">（1）' + F("2" + I, "2−" + I) +
+                "；　（2）" + F("2+" + I, "7+4" + I) + "；</p>")
+            raw('<p class="sub nj" style="padding-left:2em">（3）' +
+                F("1", "（2−" + I + "）<sup>2</sup>") + "；　（4）" +
+                F("5（4+" + I + "）<sup>2</sup>", I + "（2+" + I + "）") + "．</p>")
+            continue
+        if i == 97:
+            grp("综合运用")
+            continue
+        if i == 98:
+            pnj("5．四边形 <i>ABCD</i> 是复平面内的平行四边形，<i>A</i>，<i>B</i>，<i>C</i> 三点"
+                "对应的复数分别是 1+3" + I + "，−" + I + "，2+" + I + "，求点 <i>D</i> 对应的复数．")
+            continue
+        if i == 99:
+            item("6．在复数范围内解下列方程：")
+            continue
+        if i == 100:
+            raw('<p class="sub nj" style="padding-left:2em">（1）<i>x</i><sup>2</sup>+4<i>x</i>+5=0；　'
+                "（2）2<i>x</i><sup>2</sup>−3<i>x</i>+4=0．</p>")
+            continue
+        if i == 101:
+            pnj("7．已知 2" + I + "−3 是关于 <i>x</i> 的方程 2<i>x</i><sup>2</sup>+<i>px</i>+"
+                "<i>q</i>=0 的一个根，求实数 <i>p</i>，<i>q</i> 的值．")
+            continue
+        if i == 102:
+            grp("拓广探索")
+            continue
+        if i == 103:
+            pnj("8．利用公式 " + A + "<sup>2</sup>+" + B + "<sup>2</sup>=（" + A + "+" + B + I +
+                "）（" + A + "−" + B + I + "），把下列各式分解成一次因式的积：")
+            continue
+        if i == 104:
+            continue
+        if i == 105:
+            raw('<p class="sub nj" style="padding-left:2em">（1）<i>x</i><sup>2</sup>+4；　'
+                "（2）" + A + "<sup>4</sup>−" + B + "<sup>4</sup>．</p>")
+            continue
+        if i == 106:
+            pnj("9．若 " + Z + "=" + X + "+" + Y + I + "（" + X + "，" + Y + "∈<b>R</b>），则复平面"
+                "内满足 |" + Z + "−（2+" + I + "）|=3 的点 <i>Z</i> 的集合是什么图形？")
+            continue
+        if i == 107:
+            pnj("10．使用信息技术手段进行试验：尝试在复数集中对实系数多项式进行因式分解，"
+                "观察并记录所发现的规律．")
+            continue
+
+        # 块 108 起是「阅读与思考·代数基本定理」，独立栏目，不进节页
+        break
+
     return out
 
 

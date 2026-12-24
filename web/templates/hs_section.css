@@ -243,7 +243,10 @@ b.kw{color:#0a6b9b}
 /* 根号：被开方内容做成一个 inline-block、顶边画线——text-decoration:overline 会被里面的
    inline-block（向量符号）和上标切断，画出来是一段一段的虚线。 */
 span.sq{display:inline-block;border-top:1px solid currentColor;padding:0 .18em 0 .04em;
-line-height:1.4;vertical-align:baseline}
+line-height:1;vertical-align:baseline}
+.sq sup,.sq sub{line-height:0;font-size:.72em}
+.sq sup{vertical-align:.55em}
+.sq sub{vertical-align:-.25em}
 footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
 line-height:1.9}
 @media (max-width:1080px){
