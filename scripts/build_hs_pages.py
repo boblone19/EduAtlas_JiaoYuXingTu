@@ -84,6 +84,7 @@ BOOKS = [
         ("7.3", 90, 98, "复数的三角表示"),
         ("8.1", 104, 113, "基本立体图形"),
         ("8.2", 114, 120, "立体图形的直观图"),
+        ("8.3", 121, 128, "简单几何体的表面积与体积"),
         ],
         "summaries": [
             ("7", 100, 102, "小结 · 复习参考题"),
@@ -423,6 +424,8 @@ def _reshape(sec, blocks):
         return _reshape_81(blocks)
     if sec == "8.2":
         return _reshape_82(blocks)
+    if sec == "8.3":
+        return _reshape_83(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -2203,6 +2206,346 @@ def _reshape_82(blocks):
     band(119, 385, 195, 517, 356, "s82-x7.png", None, "（第 7 题）")
     out.append('<p class="grp">拓广探索</p>')
     out.append('<p class="sub">%s</p>' % esc82(B[86]["text"].replace("（第7题）", "")))
+    return [{"kind": "raw", "html": "\n".join(out)}]
+
+
+def _n83(t):
+    """8.3 的文本规整：与 8.2 同口径（全角数字、括号占位、私用区符号、汉字间空格）。"""
+    import re
+
+    t = t.replace("......", "……").replace(".....", "……")
+    t = t.translate(str.maketrans("０１２３４５６７８９", "0123456789"))
+    t = t.replace("（）", "（\u3000\u3000）")
+    t = re.sub(r"（[ \u3000]{2,}）", "（\u3000\u3000）", t)
+    t = re.sub(r"\s+′", "′", t)
+    t = t.replace("\ue0b4", "▱")
+    t = re.sub(r"(?<=[\u4e00-\u9fa5]) (?=[\u4e00-\u9fa5])", "", t)
+    return t
+
+
+def _reshape_83(blocks):
+    """8.3 简单几何体的表面积与体积（书内页 121–128）。
+
+    这一节和 8.1/8.2 的差别全在式子上：
+    - 正文里到处是行内式（S、h、a、r、l、R、V棱柱…），教材用方正的数学斜体印，
+      文本层能读对，但一律要用 `<i>` 包；带根号的分式抽成「√34a²」这种连写，要还原成
+      `_frac(_sq("3"), "4")` 再乘 a²。
+    - 居中的展示式（`V棱柱=Sh．`、`V棱台=1/3h(S′+√(S′S)+S)，`）被抽进相邻段落里；
+      例 2 那些两行的式子（第二行与上一行等号对齐）用 `.eqq` 两列栅格排，左列空着让等号对齐。
+    - 8.3.1/8.3.2 两个小节标题是书版标题字，按 bbox 裁图（`_h2crop`，与必修一 3.1.1 同法）。
+    - 「1.棱柱、棱锥、棱台的表面积」这类小节内的编号小标题在文本层与下一段粘成一块，
+      按 `.h3num` 拆出来单排。
+    页面到习题 8.3 为止；p128 末的「祖原理与柱体、锥体的体积」是阅读材料，按 6.x/7.x 惯例不进节页。
+    """
+    from PIL import Image
+
+    out = []
+
+    def para(h):
+        out.append("<p>%s</p>" % h)
+
+    def sub(h):
+        out.append('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        out.append('<p class="eq">%s</p>' % h)
+
+    def eqq(rows):
+        """两列栅格：右列以等号起头，跨行时等号自然对齐。"""
+        cells = []
+        for left, right in rows:
+            cells.append("<span>%s</span><span>%s</span>" % (left, right))
+        out.append('<div class="eqq">%s</div>' % "".join(cells))
+
+    def h3num(h):
+        out.append('<p class="h3num">%s</p>' % h)
+
+    def example(h):
+        out.append('<div class="example"><p>%s</p></div>' % h)
+
+    def sol(h):
+        out.append('<p class="sol">%s</p>' % h)
+
+    def note(h):
+        out.append('<aside class="note">%s</aside>' % h)
+
+    def drill(name="练习"):
+        out.append('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def crop(page, x0, y0, x1, y1, name):
+        return _crop(page, (x0, y0, x1, y1), name, pad=3)
+
+    def wof(src, cap_px=810):
+        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+
+    def band(page, x0, y0, x1, y1, name, cap_text=None):
+        src = crop(page, x0, y0, x1, y1, name)
+        out.append('<figure class="fig"><img src="%s" style="width:%dpx" alt="教材插图">'
+                   '</figure>' % (src, wof(src)))
+        if cap_text:
+            out.append('<p class="figcap">%s</p>' % cap_text)
+
+    def side(page, x0, y0, x1, y1, name, cap_text):
+        src = crop(page, x0, y0, x1, y1, name)
+        out.append('<div class="figside fit"><figure class="fig">'
+                   '<img src="%s" style="width:%dpx" alt="教材插图"></figure>'
+                   '<p class="figcap">%s</p></div>' % (src, wof(src), cap_text))
+
+    def figrow(items):
+        cells = []
+        for page, x0, y0, x1, y1, name, cap_text in items:
+            src = crop(page, x0, y0, x1, y1, name)
+            cells.append('<figure class="fig"><img src="%s" style="width:%dpx" alt="教材插图">'
+                         '<p class="figcap">%s</p></figure>' % (src, wof(src, 400), cap_text))
+        out.append('<div class="figrow nat">%s</div>' % "".join(cells))
+
+    def IT(s):
+        return "<i>%s</i>" % s
+
+    # ── p121 ──────────────────────────────────────────────────────────────
+    para("前面我们分别认识了基本立体图形的结构特征和平面表示，本节进一步认识简单几何体的"
+         "表面积和体积．表面积是几何体表面的面积，它表示几何体表面的大小，体积是几何体所占"
+         "空间的大小．")
+    # 小节标题裁图：按原页矩形宽回算显示宽度（高度交给 aspect，不让 CSS 的 38px 定死）
+    _t = _crop(121, (52, 250, 412, 293), "s83-h1.png", pad=2)
+    out.append('<h2 class="sub"><img class="h2img" src="%s" style="width:%dpx;height:auto" '
+               'alt="小节标题"></h2>' % (_t, int(round((412 - 52) * 1.62))))
+
+    h3num("1.棱柱、棱锥、棱台的表面积")
+    para("多面体的表面积就是围成多面体各个面的面积的和．棱柱、棱锥、棱台的表面积就是围成"
+         "它们的各个面的面积的和．")
+
+    example('<span class="no">例1</span> 如图8.3-1，四面体%s的各棱长均为%s，求它的表面积．'
+            % (IT("P-ABC"), IT("a")))
+    side(121, 420, 368, 532, 466, "s83-1.png", "图 8.3-1")
+    sol('<span class="lead">分析：</span>因为四面体%s的四个面是全等的等边三角形，所以四面体'
+        '的表面积等于其中任何一个面的面积的4倍．' % IT("P-ABC"))
+    sol('<span class="lead">解：</span>因为△%s是正三角形，其边长为%s，所以%s<sub>△%s</sub>'
+        '=%s%s<sup>2</sup>．' % (IT("PBC"), IT("a"), IT("S"), IT("PBC"),
+                                 _frac(_sq("3"), "4"), IT("a")))
+    para("因此，四面体%s的表面积" % IT("P-ABC"))
+    eq("%s<sub>%s</sub>=4×%s%s<sup>2</sup>=%s%s<sup>2</sup>．"
+       % (IT("S"), IT("P-ABC"), _frac(_sq("3"), "4"), IT("a"), _sq("3"), IT("a")))
+
+    h3num("2.棱柱、棱锥、棱台的体积")
+    para("我们以前已经学习了特殊的棱柱———正方体、长方体的体积公式，它们分别是")
+    sub("%s<sub>正方体</sub>=%s<sup>3</sup>（%s是正方体的棱长），"
+        % (IT("V"), IT("a"), IT("a")))
+    sub("%s<sub>长方体</sub>=%s（%s，%s，%s分别是长方体的长、宽、高）．"
+        % (IT("V"), IT("abc"), IT("a"), IT("b"), IT("c")))
+    para("一般地，如果棱柱的底面积是%s，高是%s，那么这个棱柱的体积" % (IT("S"), IT("h")))
+    eq("%s<sub>棱柱</sub>=%s%s．" % (IT("V"), IT("S"), IT("h")))
+    note("棱柱的高是指两底面之间的距离，即从一底面上任意一点向另一个底面作垂线，这点与"
+         "垂足（垂线与底面的交点）之间的距离．")
+    para("如果一个棱柱和一个棱锥的底面积相等，高也相等，那么，棱柱的体积是棱锥的体积的3倍．"
+         "因此，一般地，如果棱锥的底面面积为%s，高为%s，那么该棱锥的体积"
+         % (IT("S"), IT("h")))
+    eq("%s<sub>棱锥</sub>=%s%s%s．" % (IT("V"), _frac("1", "3"), IT("S"), IT("h")))
+    note("棱锥的高是指从顶点向底面作垂线，顶点与垂足之间的距离．")
+
+    # ── p122 ──────────────────────────────────────────────────────────────
+    para("由于棱台是由棱锥截成的，因此可以利用两个棱锥的体积差，得到棱台的体积公式")
+    eq("%s<sub>棱台</sub>=%s%s（%s′+%s+%s），"
+       % (IT("V"), _frac("1", "3"), IT("h"), IT("S"),
+          _sq(IT("S") + "′" + IT("S")), IT("S")))
+    para("其中%s′，%s分别为棱台的上、下底面面积，%s为棱台的高．"
+         % (IT("S"), IT("S"), IT("h")))
+
+    out.append('<div class="box think"><div class="tag">思考</div>')
+    out.append('<p class="nj" style="font-weight:700">观察棱柱、棱锥、棱台的体积公式</p>')
+    out.append('<p class="eq">%s<sub>棱柱</sub>=%s%s，　%s<sub>棱锥</sub>=%s%s%s，　'
+               '%s<sub>棱台</sub>=%s%s（%s′+%s+%s），'
+               % (IT("V"), IT("S"), IT("h"),
+                  IT("V"), _frac("1", "3"), IT("S"), IT("h"),
+                  IT("V"), _frac("1", "3"), IT("h"),
+                  IT("S"), _sq(IT("S") + "′" + IT("S")), IT("S")))
+    out.append('<p>它们之间有什么关系？你能用棱柱、棱锥、棱台的结构特征来解释这种关系吗？</p>')
+    out.append("</div>")
+
+    example('<span class="no">例2</span> 如图8.3-2，一个漏斗的上面部分是一个长方体，下面'
+            '部分是一个四棱锥，两部分的高都是0.5 m，公共面%s是边长为1 m的正方形，那么这个'
+            '漏斗的容积是多少立方米（精确到0.01 m<sup>3</sup>）？（计算漏斗的容积时不考虑'
+            '漏斗的厚度）' % IT("ABCD"))
+    band(122, 140, 387, 468, 502, "s83-2.png", "图 8.3-2")
+    sol('<span class="lead">分析：</span>漏斗由两个多面体组成，其容积就是两个多面体的体积和．')
+    sol('<span class="lead">解：</span>由题意知')
+    eqq([("%s<sub>%s</sub>" % (IT("V"), "长方体" + IT("ABCD-A′B′C′D′")), "=1×1×0.5"),
+         ("", "=0.5（m<sup>3</sup>），")])
+    eqq([("%s<sub>%s</sub>" % (IT("V"), "棱锥" + IT("P-ABCD")), "=%s×1×1×0.5" % _frac("1", "3")),
+         ("", "=%s（m<sup>3</sup>）．" % _frac("1", "6"))])
+    para("所以这个漏斗的容积")
+    eqq([(IT("V"), "=%s+%s=%s" % (_frac("1", "2"), _frac("1", "6"), _frac("2", "3"))),
+         ("", "≈0.67（m<sup>3</sup>）．")])
+
+    # ── p123 练习 ─────────────────────────────────────────────────────────
+    drill("练习")
+    sub("1.正六棱台的上、下底面边长分别是2 cm和6 cm，侧棱长是5 cm，求它的表面积．")
+    sub("2.如图是一个表面被涂上红色的棱长是4 cm的立方体，将其适当分割成棱长为1 cm的小立方体．")
+    for t in ("（1）共得到多少个棱长是1 cm的小立方体？",
+              "（2）三面是红色的小立方体有多少个？它们的表面积之和是多少？",
+              "（3）两面是红色的小立方体有多少个？它们的表面积之和是多少？",
+              "（4）一面是红色的小立方体有多少个？它们的表面积之和是多少？",
+              "（5）六个面均没有颜色的小立方体有多少个？它们的表面积之和是多少？它们占有"
+              "多少立方厘米的空间？"):
+        sub(t)
+    figrow([(123, 86, 250, 178, 345, "s83-x2.png", "（第 2 题）"),
+            (123, 232, 238, 500, 345, "s83-x3.png", "（第 3 题）")])
+    sub("3.某广场设置了一些石凳供大家休息，这些石凳是由正方体截去八个一样的四面体得到的．"
+        "如果被截正方体的棱长是50 cm，那么石凳的体积是多少？")
+    sub("4.求证：直三棱柱的任意两个侧面的面积和大于第三个侧面的面积．")
+
+    # ── p123 8.3.2 ────────────────────────────────────────────────────────
+    _t = _crop(123, (52, 461, 420, 507), "s83-h2.png", pad=2)
+    out.append('<h2 class="sub"><img class="h2img" src="%s" style="height:31px;width:auto" '
+               'alt="小节标题"></h2>' % _t)
+
+    h3num("1.圆柱、圆锥、圆台的表面积和体积")
+    para("与多面体的表面积一样，圆柱、圆锥、圆台的表面积也是围成它的各个面的面积和．")
+    para("利用圆柱、圆锥、圆台的展开图（图8.3-3），可以得到它们的表面积公式：")
+    sub("%s<sub>圆柱</sub>=2π%s（%s+%s）（%s是底面半径，%s是母线长），"
+        % (IT("S"), IT("r"), IT("r"), IT("l"), IT("r"), IT("l")))
+    sub("%s<sub>圆锥</sub>=π%s（%s+%s）（%s是底面半径，%s是母线长），"
+        % (IT("S"), IT("r"), IT("r"), IT("l"), IT("r"), IT("l")))
+    sub("%s<sub>圆台</sub>=π（%s<sup>′2</sup>+%s<sup>2</sup>+%s′%s+%s%s）"
+        "（%s′，%s分别是上、下底面半径，%s是母线长）．"
+        % (IT("S"), IT("r"), IT("r"), IT("r"), IT("l"), IT("r"), IT("l"),
+           IT("r"), IT("r"), IT("l")))
+    band(123, 60, 630, 545, 762, "s83-3.png", "图 8.3-3")
+
+    # ── p124 ──────────────────────────────────────────────────────────────
+    out.append('<div class="box think"><div class="tag">思考</div>')
+    out.append('<p>圆柱、圆锥、圆台的表面积公式之间有什么关系？你能用圆柱、圆锥、圆台的'
+               '结构特征来解释这种关系吗？</p>')
+    out.append("</div>")
+
+    para("我们以前学习过圆柱、圆锥的体积公式，即")
+    sub("%s<sub>圆柱</sub>=π%s<sup>2</sup>%s（%s是底面半径，%s是高），"
+        % (IT("V"), IT("r"), IT("h"), IT("r"), IT("h")))
+    sub("%s<sub>圆锥</sub>=%sπ%s<sup>2</sup>%s（%s是底面半径，%s是高）．"
+        % (IT("V"), _frac("1", "3"), IT("r"), IT("h"), IT("r"), IT("h")))
+    para("由于圆台是由圆锥截成的，因此可以利用圆锥的体积公式推导出圆台的体积公式")
+    eq("%s<sub>圆台</sub>=%sπ%s（%s<sup>′2</sup>+%s′%s+%s<sup>2</sup>）"
+       "（%s′，%s分别是上、下底面半径，%s是高）．"
+       % (IT("V"), _frac("1", "3"), IT("h"), IT("r"), IT("r"), IT("r"), IT("r"),
+          IT("r"), IT("r"), IT("h")))
+
+    out.append('<div class="box think"><div class="tag">思考</div>')
+    out.append('<p>圆柱、圆锥、圆台的体积公式之间有什么关系？结合棱柱、棱锥、棱台的体积'
+               '公式，你能将它们统一成柱体、锥体、台体的体积公式吗？柱体、锥体、台体的体积'
+               '公式之间又有怎样的关系？</p>')
+    out.append("</div>")
+
+    sub("%s<sub>柱体</sub>=%s%s（%s为底面积，%s为柱体高）；"
+        % (IT("V"), IT("S"), IT("h"), IT("S"), IT("h")))
+    sub("%s<sub>锥体</sub>=%s%s%s（%s为底面积，%s为锥体高）；"
+        % (IT("V"), _frac("1", "3"), IT("S"), IT("h"), IT("S"), IT("h")))
+    sub("%s<sub>台体</sub>=%s（%s′+%s+%s）%s（%s′，%s分别为上、下底面面积，%s为台体高）．"
+        % (IT("V"), _frac("1", "3"), IT("S"), _sq(IT("S") + "′" + IT("S")),
+           IT("S"), IT("h"), IT("S"), IT("S"), IT("h")))
+    para("当%s′=%s时，台体变为柱体，台体的体积公式也就是柱体的体积公式；当%s′=0时，"
+         "台体变为锥体，台体的体积公式也就是锥体的体积公式．"
+         % (IT("S"), IT("S"), IT("S")))
+
+    h3num("2.球的表面积和体积")
+    para("设球的半径为%s，它的表面积只与半径%s有关，是以%s为自变量的函数．"
+         % (IT("R"), IT("R"), IT("R")))
+    para("事实上，如果球的半径为%s，那么它的表面积是" % IT("R"))
+    eq("%s<sub>球</sub>=4π%s<sup>2</sup>．" % (IT("S"), IT("R")))
+
+    # ── p125 ──────────────────────────────────────────────────────────────
+    example('<span class="no">例3</span> 如图8.3-4，某种浮标由两个半球和一个圆柱黏合而成，'
+            '半球的直径是0.3 m，圆柱高0.6 m．如果在浮标表面涂一层防水漆，每平方米需要'
+            '0.5 kg涂料，那么给1000个这样的浮标涂防水漆需要多少涂料？（π取3.14）')
+    side(125, 418, 55, 545, 174, "s83-4.png", "图 8.3-4")
+    sol('<span class="lead">解：</span>一个浮标的表面积为')
+    eq("2π×0.15×0.6+4π×0.15<sup>2</sup>=0.8478（m<sup>2</sup>），")
+    sub("所以给1000个这样的浮标涂防水漆约需涂料")
+    eq("0.8478×0.5×1000=423.9（kg）．")
+
+    out.append('<div class="box think"><div class="tag">思考</div>')
+    out.append('<p>在小学，我们学习了圆的面积公式，你还记得是如何求得的吗？类比这种方法，'
+               '你能由球的表面积公式推导出球的体积公式吗？</p>')
+    out.append("</div>")
+
+    para("类比利用圆周长求圆面积的方法，我们可以利用球的表面积求球的体积．如图8.3-5，"
+         "把球%s的表面分成%s个小网格，连接球心%s和每个小网格的顶点，整个球体就被分割成"
+         "%s个“小锥体”．" % (IT("O"), IT("n"), IT("O"), IT("n")))
+    band(125, 180, 386, 360, 512, "s83-5.png", "图 8.3-5")
+    para("当%s越大，每个小网格越小时，每个“小锥体”的底面就越平，“小锥体”就越近似于棱锥，"
+         "其高越近似于球半径%s．设%s是其中一个“小锥体”，它的体积"
+         % (IT("n"), IT("R"), IT("O-ABCD")))
+    eq("%s<sub>%s</sub>≈%s%s<sub>%s</sub>%s．"
+       % (IT("V"), IT("O-ABCD"), _frac("1", "3"), IT("S"), IT("ABCD"), IT("R")))
+    para("由于球的体积就是这%s个“小锥体”的体积之和，而这%s个“小锥体”的底面积之和就是"
+         "球的表面积．因此，球的体积" % (IT("n"), IT("n")))
+    eq("%s<sub>球</sub>=%s%s<sub>球</sub>%s=%s×4π%s<sup>2</sup>·%s=%sπ%s<sup>3</sup>．"
+       % (IT("V"), _frac("1", "3"), IT("S"), IT("R"), _frac("1", "3"),
+          IT("R"), IT("R"), _frac("4", "3"), IT("R")))
+    para("由此，我们得到球的体积公式")
+    eq("%s<sub>球</sub>=%sπ%s<sup>3</sup>．" % (IT("V"), _frac("4", "3"), IT("R")))
+
+    # ── p126 ──────────────────────────────────────────────────────────────
+    example('<span class="no">例4</span> 如图8.3-6，圆柱的底面直径和高都等于球的直径，'
+            '求球与圆柱的体积之比．')
+    side(126, 458, 55, 545, 200, "s83-6.png", "图 8.3-6")
+    sol('<span class="lead">解：</span>设球的半径为%s，则圆柱的底面半径为%s，高为2%s．'
+        % (IT("R"), IT("R"), IT("R")))
+    sub("∵ %s<sub>球</sub>=%sπ%s<sup>3</sup>，%s<sub>圆柱</sub>=π%s<sup>2</sup>·2%s"
+        "=2π%s<sup>3</sup>，"
+        % (IT("V"), _frac("4", "3"), IT("R"), IT("V"), IT("R"), IT("R"), IT("R")))
+    sub("∴ %s<sub>球</sub>∶%s<sub>圆柱</sub>=%sπ%s<sup>3</sup>∶2π%s<sup>3</sup>=%s．"
+        % (IT("V"), IT("V"), _frac("4", "3"), IT("R"), IT("R"), _frac("2", "3")))
+
+    para("本节我们学习了柱体、锥体、台体、球的表面积与体积的计算方法．在生产、生活中遇到的"
+         "物体，往往形状比较复杂，但很多物体都可以看作由这些简单几何体组合而成的，它们的"
+         "表面积与体积可以利用这些简单几何体的表面积与体积来计算．")
+
+    drill("练习")
+    sub("1.已知圆锥的表面积为%s m<sup>2</sup>，且它的侧面展开图是一个半圆，求这个圆锥的"
+        "底面直径．" % IT("a"))
+    sub("2.当一个球的半径满足什么条件时，其体积和表面积的数值相等？")
+    sub("3.将一个棱长为6 cm的正方体铁块磨制成一个球体零件，求可能制作的最大零件的体积．")
+    sub("4.一个长、宽、高分别是80 cm，60 cm，55 cm的长方体水槽中装有200000 cm<sup>3</sup>"
+        "的水，现放入一个直径为50 cm的木球．如果木球的三分之二在水中，三分之一在水上，"
+        "那么水是否会从水槽中溢出？")
+
+    out.append('<h1 class="sec mid">习题 8.3</h1>')
+
+    out.append('<p class="h3num">复习巩固</p>')
+    sub("1.如图，八面体的每一个面都是正三角形，并且4个顶点%s，%s，%s，%s在同一个平面内．"
+        "如果四边形%s是边长为30 cm的正方形，那么这个八面体的表面积是多少？"
+        % (IT("A"), IT("B"), IT("C"), IT("D"), IT("ABCD")))
+    band(126, 78, 584, 524, 722, "s83-x1x2.png")
+    sub("2.如图，将一个长方体沿相邻三个面的对角线截出一个棱锥，求棱锥的体积与剩下的"
+        "几何体体积的比．")
+    sub("3.如图，一个直三棱柱形容器中盛有水，侧棱%s=8．若侧面%s水平放置时，水面恰好过"
+        "%s，%s，%s，%s的中点．那么当底面%s水平放置时，水面高为多少？"
+        % (IT("AA<sub>1</sub>"), IT("AA<sub>1</sub>B<sub>1</sub>B"), IT("AC"),
+           IT("BC"), IT("A<sub>1</sub>C<sub>1</sub>"), IT("B<sub>1</sub>C<sub>1</sub>"),
+           IT("ABC")))
+    band(127, 78, 96, 524, 232, "s83-x3x4.png")
+    sub("4.如图，圆锥%s%s的底面直径和高均是%s，过%s%s的中点%s′作平行于底面的截面，以该"
+        "截面为底面挖去一个圆柱，求剩下几何体的表面积和体积．"
+        % (IT("PO"), "", IT("a"), IT("PO"), "", IT("O")))
+    sub("5.一个正方体的顶点都在球面上，它的棱长是%s cm，求球的体积．" % IT("a"))
+
+    out.append('<p class="h3num">综合运用</p>')
+    sub("6.如图是一个烟筒的直观图（图中数据的单位为厘米），它的下部是一个正四棱台形物体，"
+        "上部是一个正四棱柱形物体（底面与四棱台形物体的上底面重合）．为防止雨水的侵蚀，"
+        "同时使烟筒更美观，现要在烟筒外部粘贴瓷砖，请你计算需要多少平方厘米的瓷砖？"
+        "（结果精确到1 cm<sup>2</sup>，可用计算工具）")
+    band(127, 78, 420, 524, 560, "s83-x6x7.png")
+    sub("7.一堆规格相同的铁制（铁的密度是%s kg/m<sup>3</sup>）六角螺母的质量为5.8 kg．"
+        "如图，每一个螺母的底面是正六边形，边长为12 mm，内孔直径为10 mm，高为10 mm，"
+        "这堆螺母大约有多少个？（可用计算工具，π取3.14）" % "7.9×10<sup>3</sup>")
+    sub("8.分别以一个直角三角形的斜边、两条直角边所在直线为轴，其余各边旋转一周形成的"
+        "曲面围成3个几何体．这3个几何体的体积之间有什么关系？")
+
+    out.append('<p class="h3num">拓广探索</p>')
+    sub("9.如下页图是一个奖杯的三视图，试根据奖杯的三视图计算它的表面积和体积．"
+        "（可用计算工具，尺寸如图，单位：cm，π取3.14，结果取整数．）")
+    band(128, 150, 55, 470, 347, "s83-x9.png")
+
     return [{"kind": "raw", "html": "\n".join(out)}]
 
 
