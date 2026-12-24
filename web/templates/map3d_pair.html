@@ -429,6 +429,7 @@ function markLegendItems(){
 function toggleLegendCov(k){ legendCov = legendCov===k ? "" : k; buildLegend(); }
 function setLegendHover(k){ if(legendHover===k) return; legendHover = k; markLegendItems(); }
 function clearLegendHover(){ if(!legendHover) return; legendHover = ""; markLegendItems(); }
+function clearLegendLinkage(){ legendCov = ""; legendHover = ""; buildLegend(); }
 const emptyEl = document.getElementById("empty");
 function updateEmpty(){
   if(focus<0 || !G[focus]){ emptyEl.style.display = "none"; return; }
@@ -1565,6 +1566,7 @@ function selectStar(gi, ti){
   if(tp.c === undefined || !g.cells[tp.c]) return;
   if(focus !== gi) setFocus(gi);
   if(focusCell !== tp.c) enterCell(gi, tp.c, true);
+  clearLegendLinkage();
   pinned = ti;
   showStarCard(g, tp);
   updatePinCamera();
@@ -2044,6 +2046,7 @@ function click(x,y){
   if(h.p){                                         // 点星：就地看它的引力，不跳页
     const g = h.g, p = h.p;
     if(focusCell !== p.c) enterCell(focus, p.c, true);   // 顺手把这个团展开并居中
+    clearLegendLinkage();
     pinned = p.i;
     showStarCard(g, p);
     updatePinCamera();
