@@ -213,6 +213,20 @@ FIGURES = {
     "chn-a-x1": [
         (90, (83, 404, 531, 670), "chn-tab-x1-90.png", ()),   # 布恩迪亚家族人物表
         (97, (86, 594, 518, 734), "chn-fig-x1-1.png", ()),    # 论证结构图
+        # 正文插图
+        (12, (46, 58, 218, 371), "chn-img-x1-12.png", "top"),    # 毛泽东在政协会议
+        (14, (232, 574, 476, 750), "chn-img-x1-14.png", ()),     # 中苏友好
+        (17, (66, 58, 537, 367), "chn-img-x1-17.png", ()),       # 抗战胜利
+        (18, (235, 297, 461, 557), "chn-img-x1-18.png", "top"),  # 焦裕禄
+        (27, (300, 322, 537, 661), "chn-img-x1-27.png", "top"),  # 白杨
+        (33, (65, 58, 537, 390), "chn-img-x1-33.png", ()),       # 庆祝大会
+        (44, (58, 161, 225, 505), "chn-img-x1-44.png", "top"),   # 孔子行教像
+        (48, (154, 342, 530, 538), "chn-img-x1-48.png", ()),     # 山水画
+        (59, (293, 437, 550, 700), "chn-img-x1-59.png", "top"),  # 油画
+        (69, (298, 58, 537, 385), "chn-img-x1-69.png", "top"),   # 素描
+        (74, (57, 330, 371, 552), "chn-img-x1-74.png", "top"),   # 版画
+        (82, (57, 351, 369, 571), "chn-img-x1-82.png", "top"),   # 版画
+        (104, (184, 253, 404, 685), "chn-img-x1-104.png", ()),   # 山水手卷
     ],
 }
 
@@ -301,6 +315,9 @@ def apply_figures(book_code: str, pieces: list, pages) -> int:
                             if ((b.get("page") or 0), (b.get("y") or 0)) > (pno, rect[3])), None)
             if idx is None:
                 continue
+            if idx == 0:
+                # 图块不能当篇首块：piece_html 用 blocks[0]["text"] 取篇名
+                idx = 1
             blocks.insert(idx, dict(blk))
             placed = True
             n += 1
