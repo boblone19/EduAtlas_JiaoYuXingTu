@@ -190,6 +190,17 @@ text-align:center;font-weight:400;vertical-align:middle}
 table.ntab.t33 thead th{background:#e6eef8;font-weight:600;color:#243447;white-space:nowrap}
 table.ntab.t33 tbody th{width:112px;background:#fff;white-space:nowrap}
 table.ntab.t33 tbody td{height:30px}
+/* 3.4 习题 3 的阶梯水价表：只有表头行是浅蓝（无行头），第一列宽、水价列窄 */
+table.ntab.mtx.t34a thead th:last-child{width:26%;white-space:nowrap}
+/* 3.4 习题 5 的弹簧数据表：首列是量名 F / x，六列等宽居中 */
+table.ntab.mtx.t34b tbody th{width:auto;text-align:center;white-space:nowrap}
+/* 3.4 例 1 的八段式解析式右端挂着方程编号 ④ */
+p.eq span.eqno{margin-left:.55em;font-size:.98em}
+/* 3.4 第 4 题的三幅小图：三张并排要压到版心内，标号按三等分压在图正下方 */
+.figrow.sm{gap:28px}
+.figrow.sm img{height:130px}
+p.subrow.wide{max-width:700px}
+p.subrow.wide span{flex:1}
 footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
 line-height:1.9}
 @media (max-width:1080px){
