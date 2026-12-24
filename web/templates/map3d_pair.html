@@ -735,19 +735,32 @@ function drawHelix(g){
   c.restore();
 }
 
-/* 银心：两朵盘各有一颗，内圈那点空就不像"缺了一块" */
+/* 银心：暖白小核 + 横向椭球暖雾。参考正视图星系：中心不是圆形亮斑，
+   而是沿盘面拉长的暖黄核；外层快速衰减，避免吞没内圈星点。 */
 function drawCore(g){
   const p = proj(0,0,0, g.px,g.py);
   const r = sc*OUTER*0.42;
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = g.a;
-  const pc = g.palette[0].rgb;
   const ck = g.coreK2 == null ? 1 : g.coreK2;    // B：远盘的银心更散
-  const gd = c.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
-  gd.addColorStop(0,   `rgba(255,255,255,${0.30*ck*(hoverG>=0&&hoverG!==g.i?0.4:1)})`);
-  gd.addColorStop(0.12,`rgba(${pc.join(",")},${0.20*ck*(hoverG>=0&&hoverG!==g.i?0.4:1)})`);
-  gd.addColorStop(0.45,`rgba(${pc.join(",")},${0.055*ck})`);
-  gd.addColorStop(1,   `rgba(${pc.join(",")},0)`);
-  c.fillStyle = gd; c.beginPath(); c.arc(p.x,p.y,r,0,6.2832); c.fill();
+  const dim = (hoverG>=0&&hoverG!==g.i?0.4:1);
+
+  c.save();
+  c.translate(p.x, p.y);
+  c.scale(1.18, 0.82);
+  const outer = c.createRadialGradient(0,0,0,0,0,r);
+  outer.addColorStop(0,   `rgba(232,196,138,${0.13*ck*dim})`);
+  outer.addColorStop(0.32,`rgba(190,158,112,${0.070*ck*dim})`);
+  outer.addColorStop(0.72,`rgba(126,116,96,${0.026*ck})`);
+  outer.addColorStop(1,   "rgba(96,88,76,0)");
+  c.fillStyle = outer; c.beginPath(); c.arc(0,0,r,0,6.2832); c.fill();
+  c.restore();
+
+  const r2 = r*0.34;
+  const inner = c.createRadialGradient(p.x,p.y,0,p.x,p.y,r2);
+  inner.addColorStop(0,   `rgba(255,248,228,${0.34*ck*dim})`);
+  inner.addColorStop(0.36,`rgba(255,226,176,${0.16*ck*dim})`);
+  inner.addColorStop(1,   "rgba(255,210,150,0)");
+  c.fillStyle = inner; c.beginPath(); c.arc(p.x,p.y,r2,0,6.2832); c.fill();
   c.restore();
 }
 
@@ -966,6 +979,10 @@ function drawStars(g){
       else if(pointActive(g,p)) dim = Math.min(dim*1.08, 1);
     }
     if(pinCell>=0 && p.c!==pinCell) dim *= 0.5;
+    if(pinned>=0){
+      if(p.c===pinCell && !neighborSet.has(i)) dim *= 0.50;
+      else if(p.c!==pinCell) dim *= 0.70;
+    }
     if(selected) dim = 1;
     else if(hovered) dim = Math.max(dim, 0.82);
     else if(hardNeighborSet.has(i)) dim = Math.max(dim, isHoverNeighbor ? 0.50 : 0.62);
@@ -976,15 +993,17 @@ function drawStars(g){
     // 直径取整到设备像素（0.8–2.2px），这样星在缩略尺度上也是个"点"，不是"糊"
     if(sz > 1.1){
       const r0 = Math.min(2.2, Math.max(0.8, sz*0.13));
+      const cqCore = cpos(g.cells[p.c]);
+      const starRr = Math.hypot(cqCore[0]+p.ox, cqCore[1]+p.oz)/OUTER;
       c.globalAlpha = Math.min(1, 0.92*dim*tw);
-      c.fillStyle = "rgba(255,255,255,1)";
+      c.fillStyle = starRr < 0.52 ? "rgba(255,238,210,1)" : "rgba(220,235,255,1)";
       c.beginPath(); c.arc(q.x, q.y, r0, 0, 6.2832); c.fill();
     }
     if(selected || hovered){
       const pulse = selected ? 1 + 0.06*Math.sin(nowMs*0.0022 + twp*6.28) : 1;
       const haloR = sz * 1.8 * pulse;
-      c.globalAlpha = (selected ? 0.16 : 0.08) * dim;
-      c.fillStyle = "rgba(126,216,232,1)";
+      c.globalAlpha = (selected ? 0.18 : 0.08) * dim;
+      c.fillStyle = selected ? "rgba(255,224,176,1)" : "rgba(126,216,232,1)";
       c.beginPath(); c.arc(q.x, q.y, haloR, 0, 6.2832); c.fill();
       c.globalAlpha = selected ? 0.95 : 0.55;
       c.strokeStyle = selected ? "rgba(255,255,255,1)" : "rgba(150,210,245,1)";
@@ -1024,31 +1043,81 @@ function drawStars(g){
   c.restore(); c.globalAlpha = 1;
 }
 
-/* D-207：尘埃带。真实感大半来自"遮蔽"而不是"更亮"——盘里得有一条暗带把背后的星压下去，
+/* 装饰背景星尘：只铺在真实知识点星点之下，不参与拾取、检索和筛选语义。
+   扇区臂内密、臂间疏；颜色随半径由暖白过渡到冷蓝，密度由哈希确定性生成，每帧不变脸。 */
+function drawDustStars(g){
+  if(focus>=0 && g.i!==focus) return;
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  const dim = (focus>=0 ? 1 : 0.62) * (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
+  const tw = (g.twist || 0) * (g.twistK || 1);
+
+  (g.sec||[]).forEach((s, si)=>{
+    if(offSubs.has(s.w)) return;
+    const span = s.a1 - s.a0;
+    const N = Math.round(78 * span / 6.2832 + 42);
+    for(let k=0;k<N;k++){
+      const h1 = h(si*91.7 + k*13.13);
+      const h2 = h(si*47.3 + k*29.71);
+      const h3 = h(si*17.9 + k*7.17);
+      const h4 = h(si*71.2 + k*3.91);
+      const r = 118 + h1*(OUTER-138);
+      const a = s.a0 + span*h2 + tw*(r-96);
+      const y = (h3-0.5)*10;
+      const q = proj(Math.cos(a)*r, y, Math.sin(a)*r, g.px, g.py);
+      const rr = r / OUTER;
+      const alpha = (0.038 + 0.055*h4) * (1 - rr*0.32) * dim;
+      c.globalAlpha = alpha;
+      c.fillStyle = rr < 0.52 ? "rgba(232,214,186,1)" : "rgba(178,205,235,1)";
+      c.beginPath(); c.arc(q.x, q.y, 0.45 + h3*0.72, 0, 6.2832); c.fill();
+    }
+  });
+
+  const N = 150;
+  for(let k=0;k<N;k++){
+    const h1 = h(311.7 + k*11.31);
+    const h2 = h(179.3 + k*5.77);
+    const r = 112 + h1*(OUTER-112);
+    const a = h2*6.2832 + tw*(r-96);
+    const q = proj(Math.cos(a)*r, (h(k*3.1)-0.5)*8, Math.sin(a)*r, g.px, g.py);
+    c.globalAlpha = 0.026 * (1 - r/OUTER*0.25) * dim;
+    c.fillStyle = "rgba(198,214,232,1)";
+    c.beginPath(); c.arc(q.x, q.y, 0.35 + h2*0.55, 0, 6.2832); c.fill();
+  }
+  c.restore(); c.globalAlpha = 1;
+}
+
+/* D-207：尘埃带。真实感大半来自"遮蔽"而不是"更亮"——盘里得有断续暗褐云块把背后星尘压下去，
    盘才有厚度、星才像"在盘里"而不是"贴在夜空上"。
    几何按盘面真实圆采样再投影（不能拿屏幕椭圆硬套，否则一转视角就飘）。
    三层递减宽度的低透明度描边代替 ctx.filter 模糊：够柔，且比逐帧 blur 便宜得多。 */
 function drawDust(g){
   if(g.i !== focus && focus >= 0) return;      // 飞进另一盘时不掺和
   const c = ctx; c.save();
-  const wide = focusCell >= 0 && g.i === focus ? 0.35 : 1;
-  // 两段弧，像穿盘而过、断续的尘埃臂；半径取 0.34 / 0.62 各一圈
-  // 只留外圈一条窄带：0.34 那道横穿银心，在这么暗的盘面上读起来像"挖掉一块"，反而不真
-  const segs = [{r:0.60, a0:3.20, a1:5.00, w:0.030}];
-  segs.forEach(sg=>{
-    const R = OUTER*sg.r, N = 46;
+  const wide = focusCell >= 0 && g.i === focus ? 0.45 : 1;
+  const dim = (hoverG>=0 && hoverG!==g.i ? 0.45 : 1) * g.a;
+  const tw = (g.twist || 0) * (g.twistK || 1);
+  const segs = [];
+  (g.sec||[]).forEach((s, si)=>{
+    if(offSubs.has(s.w)) return;
+    const mid = (s.a0 + s.a1)/2;
+    const span = s.a1 - s.a0;
+    segs.push({r:0.36, a0:mid-0.10, a1:mid+0.10, w:0.018, seed:si*3.1});
+    segs.push({r:0.66, a0:mid-span*0.28, a1:mid+span*0.18, w:0.024, seed:si*7.7});
+  });
+  segs.forEach((sg, idx)=>{
+    const R = OUTER*sg.r, N = 26;
     const P = [];
     for(let i=0;i<=N;i++){
-      const a = sg.a0 + (sg.a1-sg.a0)*i/N;
+      const a = sg.a0 + (sg.a1-sg.a0)*i/N + tw*(R-96);
       P.push(proj(Math.cos(a)*R, 0, Math.sin(a)*R, g.px, g.py));
     }
-    [3.0, 2.0, 1.05].forEach((k, ki)=>{
+    [2.2, 1.25, 0.7].forEach((k, ki)=>{
       c.beginPath(); c.moveTo(P[0].x, P[0].y);
       for(let i=1;i<P.length;i++) c.lineTo(P[i].x, P[i].y);
       c.lineCap = "round";
-      c.lineWidth = Math.max(2, OUTER*sg.w*k*P[0].s);
-      // 越靠边越淡：尘埃带的边缘本来就是糊的
-      c.strokeStyle = `rgba(3,5,11,${(0.34 - ki*0.09)*wide})`;
+      c.lineWidth = Math.max(1.5, OUTER*sg.w*k*P[0].s);
+      // 灰褐低饱和，不用纯黑；越靠边越淡，边缘本来就是糊的
+      c.strokeStyle = `rgba(38,31,27,${(0.20 - ki*0.05)*wide*dim})`;
       c.stroke();
     });
   });
@@ -1059,7 +1128,7 @@ function drawDust(g){
    只画在盘外面（按屏幕半径遮掉盘心），密度够低，不跟星点抢注意力。 */
 function drawParallax(){
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
-  const N = 260;
+  const N = 320;
   for(let i=0;i<N;i++){
     const hx = h(i*3.1), hy = h(i*7.3), hd = h(i*11.7);
     const rate = 0.10 + 0.55*hd;                      // 不同层不同速率＝视差
@@ -1070,7 +1139,7 @@ function drawParallax(){
     G.forEach(g=>{ const q = proj(0,0,0, g.px, g.py); if(Math.hypot(x-q.x, y-q.y) < OUTER*q.s*0.92) near = true; });
     if(near) continue;
     const s = 0.4 + 1.3*hd*hd;
-    c.globalAlpha = 0.04 + 0.09*hd;
+    c.globalAlpha = 0.035 + 0.08*hd;
     c.fillStyle = "rgba(176,202,255,1)";
     c.beginPath(); c.arc(x, y, s, 0, 6.2832); c.fill();
   }
@@ -1227,8 +1296,8 @@ function drawRuler(g){
   g.lab = [];                                  // 标尺刻度的可点区，点一下 = 只看这一册
   const stack = g_stack;
   const left = stack ? true : g.side < 0;
-  // 标尺放在各自盘的外侧：左盘放左边，右盘放右边；竖排时都靠左
-  let tx = stack ? 46 : (left ? Math.max(34, b.x0 - 20) : Math.min(W-34, b.x1 + 20));
+  // 标尺放在各自盘的外侧：左盘标签贴屏幕左边、刻度轴紧随其后；右盘放右边；竖排时都靠左
+  let tx = stack ? 46 : (left ? 54 : Math.min(W-34, b.x1 + 20));
   const y0 = stack ? 72 : Math.max(b.y0 + 20, 78);
   const y1 = stack ? Math.min(H - 116, 372) : Math.min(b.y1 - 20, H-118);
   if(!(y1 > y0 + 60)) return;
@@ -1260,17 +1329,18 @@ function drawRuler(g){
   c.font = baseF + "px system-ui";
   let mw = 0; items.forEach(it=>{ mw = Math.max(mw, c.measureText(it.label).width); });
   if(left){
-    // 右对齐、锚点在 tx-13：要保证 tx-13-mw 不越界，最多把轴往里推，不许推出盘心
-    tx = Math.max(tx, Math.min(mw + 17, W * 0.46));
+    tx = Math.max(tx, mw + 24);
   } else {
     tx = Math.min(tx, Math.max(W - mw - 17, W * 0.54));
   }
+  const labelX = left ? 10 : tx + 13;
   // 先立一条轴：只有短刻度的散点读不出"这是一根标尺"
   c.fillStyle = `rgba(${rgb},0.22)`;
   c.fillRect(tx-0.5, y0, 1, y1-y0);
   // 标签底垫：窄屏（<1200）18 册外圈会压到标尺栏，纯描边压不住发光星点，垫一层暗底才读得清
   c.fillStyle = "rgba(4,6,12,0.80)";
-  c.fillRect(left ? Math.max(0, tx-13-mw-8) : tx+6, y0-8, mw+16, y1-y0+16);
+  if(left) c.fillRect(2, y0-8, mw+14, y1-y0+16);
+  else c.fillRect(tx+6, y0-8, mw+16, y1-y0+16);
   items.forEach(it=>{
     const y = it.y, on = it.on;
     c.fillStyle = it.gh ? `rgba(120,142,176,0.20)`
@@ -1279,13 +1349,13 @@ function drawRuler(g){
                 : it.hs ? `rgba(240,193,110,0.28)`
                 : `rgba(${rgb},0.30)`;
     if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
-    // 每个非 ghost 环都保留筛选/双击清单热区；窄屏短标签全量排布。
-    if(!it.gh) g.lab.push({x: left ? tx-13 : tx+13, y: y+4, li: it.li});
-    c.font = ((on || it.hov) ? "600 " : "") + baseF + "px system-ui"; c.textAlign = left ? "right" : "left";
+    c.font = ((on || it.hov) ? "600 " : "") + baseF + "px system-ui"; c.textAlign = "left";
     const twText = c.measureText(it.label).width;
+    // 每个非 ghost 环都保留筛选/双击清单热区；窄屏短标签全量排布。
+    if(!it.gh) g.lab.push({x: left ? labelX + twText/2 : tx+13, y: y+4, li: it.li});
     if(it.hov && !it.gh){
       c.fillStyle = "rgba(28,50,92,0.72)";
-      c.fillRect(left ? tx-19-twText : tx+7, y-8, twText+12, 17);
+      c.fillRect(left ? 4 : tx+7, y-8, twText+12, 17);
     }
     // 上界环的刻度更淡，而且不塞进 g.lab：它没有条目起点，点它过滤不出任何东西
     c.fillStyle = it.gh ? "rgba(120,142,176,0.40)"
@@ -1293,10 +1363,10 @@ function drawRuler(g){
                         : (on || it.hov) ? "rgba(196,220,255,0.98)"
                         : it.hs ? "rgba(240,193,110,0.86)"
                         : "rgba(120,142,176,0.62)");
-    c.fillText(it.label, left ? tx-13 : tx+13, y+4);
+    c.fillText(it.label, labelX, y+4);
     if(it.off){
       c.fillStyle = "rgba(110,128,154,0.35)";
-      c.fillRect(left ? tx-13-twText : tx+13, y+1, twText, 1);
+      c.fillRect(labelX, y+1, twText, 1);
     }
   });
   // 星系名 + 口径 + 进入提示（压在星点上，必须带一层暗描边才读得清）
@@ -1381,7 +1451,7 @@ function resetPinCamera(){
 function updatePinCamera(){
   if(pinned < 0 || focus < 0 || focusCell < 0){ resetPinCamera(); return; }
   const g = G[focus];
-  pinZT = g_stack ? cellZT*1.06 : Math.min(cellZT*1.16, cellZT*1.35);
+  pinZT = g_stack ? cellZT*1.06 : Math.min(cellZT*1.22, cellZT*1.42);
   const [x,y,z] = ptPos(g, pinned);
   const kc = cellZT > 1 ? Math.min(pinZT/cellZT, 1.35) : 1;
   const pQ = projAt(x, y, z, g.px, g.py, pinZT);
@@ -1822,6 +1892,7 @@ function frame(t){
     order.forEach(g=>{ if(!NO.has("ring")) drawRings(g); });
     order.forEach(g=>{ if(!NO.has("armfog")) drawArmFog(g); });
     order.forEach(g=>{ drawStrandFog(g, STRAND_FOG); });
+    order.forEach(g=>{ if(!NO.has("duststars")) drawDustStars(g); });
     order.forEach(g=>{ if(!NO.has("arms")) drawArms(g); });
     order.forEach(g=>{ if(!NO.has("core")) drawCore(g); });
     order.forEach(g=>{ if(!NO.has("fog")) drawFog(g); });
@@ -1851,11 +1922,9 @@ function frame(t){
 
 /* ============ 交互 ============ */
 const NO = new Set((Q.get("no")||"").split(","));
-// D-211：两层"膜"默认下线。用户点进人教版盘、鼠标压到星缕时，那一缕会亮起一条 40px 宽的雾带
-// （gold 压在暗底上读起来是"一层黑膜"），尘埃带同理 —— 都是我这轮加的 P1 层，观感上没换来
-// 真实感，反而遮星。保留画法，要看得显式开：?fog=strand / ?dust=1
+// 域缕雾仍默认下线，只在鼠标压住某一缕时亮起；尘埃带 P1 改为低透明度默认开，?dust=0 可回退。
 const STRAND_FOG = Q.get("fog") === "strand";
-const DUST_ON = Q.get("dust") === "1";
+const DUST_ON = Q.get("dust") !== "0";
 let drag = null;
 cv.addEventListener("pointerdown", e=>{
   drag = {x:e.clientX, y:e.clientY, yaw, pitch, px:panX, py:panY, moved:0, btn:e.button};
