@@ -102,6 +102,7 @@ BOOKS = [
         ("9.2.4", 218, 225, "总体离散程度的估计"),
         # 第 10 章按两级小节拆页（D-411）：10.1 四小节、10.3 两小节，习题随末小节收页尾
         ("10.1.1", 235, 238, "有限样本空间与随机事件"),
+        ("10.1.2", 238, 242, "事件的关系和运算"),
         ],
         "summaries": [
             ("7", 100, 102, "小结 · 复习参考题"),
@@ -473,6 +474,8 @@ def _reshape(sec, blocks):
         return _reshape_924(blocks)
     if sec == "10.1.1":
         return _reshape_1011(blocks)
+    if sec == "10.1.2":
+        return _reshape_1012(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -4837,6 +4840,288 @@ def _reshape_863(blocks):
 
 
 
+def _reshape_1012(blocks):
+    """10.1.2「事件的关系和运算」（1-based 页 238 底–242 / 页脚 231–235）。
+
+    - 本页的骨架是「五个编号实例 → 一般定义 → 一张 Venn 图」重复五遍（包含、并、交、互斥、
+      对立），七个图都靠在右栏绕排（.figside），所以要按「图 → 正文」的顺序插，
+      让文字绕在左边；图 10.1-10（摸球结果矩阵）也一样。
+    - 表 10.1-1 是 5 行 3 列的三线表，文本层抽出来是一格一串字，按原页重做。
+    - 10.1.3 的标题在 242 页下半，不进本页：抽取只到练习第 2 题那一块。
+    """
+    from PIL import Image
+
+    out = []
+
+    def it(x):
+        return "<i>%s</i>" % x
+
+    def kw(x):
+        if len(re.sub(r"<[^>]+>", "", x)) <= 5:
+            return '<b class="kw" style="white-space:nowrap">%s</b>' % x
+        return '<b class="kw">%s</b>' % x
+
+    def ovl(x):
+        return '<span class="ovl" style="margin:0 .12em">%s</span>' % x
+
+    def nw(x):
+        return '<span style="white-space:nowrap">%s</span>' % x
+
+    def para(h):
+        out.append("<p>%s</p>" % h)
+
+    def sub(h):
+        out.append('<p class="sub">%s</p>' % h)
+
+    def wof(src, cap_px=300):
+        return min(cap_px, int(round(Image.open(str(OUT / "img" / src)).width / 3.0 * 1.62)))
+
+    def side(name, capt, cap_px=300):
+        out.append('<div class="figside"><figure class="fig"><img src="img/%s" style="width:%dpx"'
+                   ' alt="教材插图"></figure><p class="figcap">%s</p></div>'
+                   % (name, wof(name, cap_px), capt))
+
+    def exam(no, stem):
+        out.append('<div class="example"><p><span class="no">例 %s</span>'
+                   '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h, lead="解："):
+        out.append('<p class="sol"><span class="lead">%s</span>%s</p>' % (lead, h))
+
+    def boxm(kind, label, paras):
+        out.append('<div class="box %s"><div class="tag">%s</div>%s</div>'
+                   % (kind, label, "".join("<p>%s</p>" % p for p in paras)))
+
+    def drill(name):
+        out.append('<div class="drill"><h2>%s</h2></div>' % name)
+
+    para("从前面的学习中可以看到，我们在一个随机试验中可以定义很多随机事件．这些事件有的简单，"
+         "有的复杂．我们希望从简单事件的概率推算出复杂事件的概率，所以需要研究事件之间的关系和运算．")
+    boxm("explore", "探究", [
+        "在掷骰子试验中，观察骰子朝上面的点数，可以定义许多随机事件，例如：",
+        it("C") + "<sub>" + it("i") + "</sub>＝“点数为 " + it("i") + "”，" + it("i")
+        + "＝1，2，3，4，5，6；",
+        it("D") + "<sub>1</sub>＝“点数不大于 3”；" + it("D") + "<sub>2</sub>＝“点数大于 3”；",
+        it("E") + "<sub>1</sub>＝“点数为 1 或 2”；" + it("E") + "<sub>2</sub>＝“点数为 2 或 3”；",
+        it("F") + "＝“点数为偶数”；" + it("G") + "＝“点数为奇数”；",
+        "……",
+        "你还能写出这个试验中其他一些事件吗？请用集合的形式表示这些事件．借助集合与集合的关系和运算，"
+        "你能发现这些事件之间的联系吗？",
+    ])
+    para("事实上，利用样本空间的子集表示事件，使我们可以利用集合的知识研究随机事件，从而为研究概率的"
+         "性质与计算等提供有效而简便的方法．下面我们按照这一思路展开研究．")
+
+    para("1．用集合的形式表示事件 " + it("C") + "<sub>1</sub>＝“点数为 1”和事件 " + it("G")
+         + "＝“点数为奇数”，它们分别是 " + it("C") + "<sub>1</sub>＝｛1｝和 " + it("G")
+         + "＝｛1，3，5｝．")
+    side("s1012-f4.png", "图 10.1-4")
+    para("显然，如果事件 " + it("C") + "<sub>1</sub> 发生，那么事件 " + it("G") + " 一定发生．"
+         "事件之间的这种关系用集合的形式表示，就是｛1｝⊆｛1，3，5｝，即 " + it("C") + "<sub>1</sub>⊆"
+         + it("G") + "．这时我们说事件 " + it("G") + " 包含事件 " + it("C") + "<sub>1</sub>．")
+    para("一般地，若事件 " + it("A") + " 发生，则事件 " + it("B") + " 一定发生，我们就称事件 " + it("B")
+         + " 包含事件 " + it("A") + "（或事件 " + it("A") + " 包含于事件 " + it("B") + "），记作 "
+         + it("B") + "⊇" + it("A") + "（或 " + it("A") + "⊆" + it("B") + "）．可以用图 10.1-4 表示．")
+    para("特别地，如果事件 " + it("B") + " 包含事件 " + it("A") + "，事件 " + it("A") + " 也包含事件 "
+         + it("B") + "，即 " + it("B") + "⊇" + it("A") + " 且 " + it("A") + "⊇" + it("B") + "，"
+         "则称事件 " + it("A") + " 与事件 " + it("B") + " " + kw("相等") + "，记作 "
+         + nw(it("A") + "＝" + it("B")) + "．")
+
+    para("2．用集合的形式表示事件 " + it("D") + "<sub>1</sub>＝“点数不大于 3”、事件 " + it("E")
+         + "<sub>1</sub>＝“点数为 1 或 2”和事件 " + it("E") + "<sub>2</sub>＝“点数为 2 或 3”，"
+         "它们分别是 " + it("D") + "<sub>1</sub>＝｛1，2，3｝，" + it("E") + "<sub>1</sub>＝｛1，2｝和 "
+         + it("E") + "<sub>2</sub>＝｛2，3｝．")
+    side("s1012-f5.png", "图 10.1-5")
+    para("可以发现，事件 " + it("E") + "<sub>1</sub> 和事件 " + it("E") + "<sub>2</sub> 至少有一个发生，"
+         "相当于事件 " + it("D") + "<sub>1</sub> 发生．事件之间的这种关系用集合的形式表示，就是"
+         "｛1，2｝∪｛2，3｝＝｛1，2，3｝，即 " + it("E") + "<sub>1</sub>∪" + it("E")
+         + "<sub>2</sub>＝" + it("D") + "<sub>1</sub>，这时我们称事件 " + it("D") + "<sub>1</sub> 为"
+         "事件 " + it("E") + "<sub>1</sub> 和 " + it("E") + "<sub>2</sub> 的并事件．")
+    para("一般地，事件 " + it("A") + " 与事件 " + it("B") + " 至少有一个发生，这样的一个事件中的样本点"
+         "或者在事件 " + it("A") + " 中，或者在事件 " + it("B") + " 中，我们称这个事件为事件 " + it("A")
+         + " 与事件 " + it("B") + " 的" + kw("并事件（或和事件）") + "，记作 "
+         + nw(it("A") + "∪" + it("B") + "（或" + it("A") + "+" + it("B") + "）")
+         + "．可以用图 10.1-5 中的绿色区域和"
+         "黄色区域表示这个并事件．")
+
+    para("3．事件 " + it("C") + "<sub>2</sub>＝“点数为 2”可以用集合的形式表示为 " + it("C")
+         + "<sub>2</sub>＝｛2｝．可以发现，事件 " + it("E") + "<sub>1</sub>＝“点数为 1 或 2”和事件 "
+         + it("E") + "<sub>2</sub>＝“点数为 2 或 3”同时发生，相当于事件 " + it("C") + "<sub>2</sub> "
+         "发生．事件之间的这种关系用集合的形式表示，就是｛1，2｝∩｛2，3｝＝｛2｝，即 " + it("E")
+         + "<sub>1</sub>∩" + it("E") + "<sub>2</sub>＝" + it("C") + "<sub>2</sub>．我们称事件 " + it("C")
+         + "<sub>2</sub> 为事件 " + it("E") + "<sub>1</sub> 和 " + it("E") + "<sub>2</sub> 的交事件．")
+    side("s1012-f6.png", "图 10.1-6")
+    para("一般地，事件 " + it("A") + " 与事件 " + it("B") + " 同时发生，这样的一个事件中的样本点既在"
+         "事件 " + it("A") + " 中，也在事件 " + it("B") + " 中，我们称这样的一个事件为事件 " + it("A")
+         + " 与事件 " + it("B") + " 的" + kw("交事件（或积事件）") + "，记作 "
+         + nw(it("A") + "∩" + it("B") + "（或" + it("AB") + "）")
+         + "．可以用图 10.1-6 中的蓝色区域表示这个交事件．")
+
+    para("4．用集合的形式表示事件 " + it("C") + "<sub>3</sub>＝“点数为 3”和事件 " + it("C")
+         + "<sub>4</sub>＝“点数为 4”，它们分别是 " + it("C") + "<sub>3</sub>＝｛3｝，" + it("C")
+         + "<sub>4</sub>＝｛4｝．显然，事件 " + it("C") + "<sub>3</sub> 与事件 " + it("C")
+         + "<sub>4</sub> 不可能同时发生，用集合的形式表示这种关系，就是｛3｝∩｛4｝＝∅，即 " + it("C")
+         + "<sub>3</sub>∩" + it("C") + "<sub>4</sub>＝∅．这时我们称事件 " + it("C") + "<sub>3</sub> 与"
+         "事件 " + it("C") + "<sub>4</sub> " + kw("互斥") + "．")
+    side("s1012-f7.png", "图 10.1-7")
+    para("一般地，如果事件 " + it("A") + " 与事件 " + it("B") + " 不能同时发生，也就是说 " + it("A")
+         + "∩" + it("B") + " 是一个不可能事件，即 " + it("A") + "∩" + it("B") + "＝∅，则称事件 "
+         + it("A") + " 与事件 " + it("B") + " " + kw("互斥（或互不相容）") + "．可以用"
+         "图 10.1-7 表示这两个事件互斥．")
+
+    para("5．用集合的形式表示事件 " + it("F") + "＝“点数为偶数”、事件 " + it("G") + "＝“点数为奇数”，"
+         "它们分别是 " + it("F") + "＝｛2，4，6｝，" + it("G") + "＝｛1，3，5｝．在任何一次试验中，"
+         "事件 " + it("F") + " 与事件 " + it("G") + " 两者只能发生其中之一，而且也必然发生其中之一．"
+         "事件之间的这种关系，用集合的形式可以表示为｛2，4，6｝∪｛1，3，5｝＝｛1，2，3，4，5，6｝，"
+         "即 " + it("F") + "∪" + it("G") + "＝Ω，且｛2，4，6｝∩｛1，3，5｝＝∅，即 " + it("F")
+         + "∩" + it("G") + "＝∅．此时我们称事件 " + it("F") + " 与事件 " + it("G") + " 互为"
+         + kw("对立事件") + "．事件 " + it("D") + "<sub>1</sub> 与 " + it("D") + "<sub>2</sub> 也有"
+         "这种关系．")
+    side("s1012-f8.png", "图 10.1-8")
+    para("一般地，如果事件 " + it("A") + " 和事件 " + it("B") + " 在任何一次试验中有且仅有一个发生，即 "
+         + it("A") + "∪" + it("B") + "＝Ω，且 " + it("A") + "∩" + it("B") + "＝∅，那么称事件 "
+         + it("A") + " 与事件 " + it("B") + " 互为" + kw("对立") + "．事件 " + it("A") + " 的对立事件"
+         "记为 " + ovl(it("A")) + "，可以用图 10.1-8 表示．")
+
+    para("综上所述，事件的关系或运算的含义，以及相应的符号表示如下（表 10.1-1）：")
+    out.append(
+        '<table class="ntab mtx"><caption>表 10.1-1</caption>'
+        "<thead><tr><th>事件的关系或运算</th><th>含义</th><th>符号表示</th></tr></thead><tbody>"
+        "<tr><th>包含</th><td>" + it("A") + " 发生导致 " + it("B") + " 发生</td><td>"
+        + it("A") + "⊆" + it("B") + "</td></tr>"
+        "<tr><th>并事件（和事件）</th><td>" + it("A") + " 与 " + it("B") + " 至少一个发生</td><td>"
+        + it("A") + "∪" + it("B") + " 或 " + it("A") + "+" + it("B") + "</td></tr>"
+        "<tr><th>交事件（积事件）</th><td>" + it("A") + " 与 " + it("B") + " 同时发生</td><td>"
+        + it("A") + "∩" + it("B") + " 或 " + it("AB") + "</td></tr>"
+        "<tr><th>互斥（互不相容）</th><td>" + it("A") + " 与 " + it("B") + " 不能同时发生</td><td>"
+        + it("A") + "∩" + it("B") + "＝∅</td></tr>"
+        "<tr><th>互为对立</th><td>" + it("A") + " 与 " + it("B") + " 有且仅有一个发生</td><td>"
+        + it("A") + "∩" + it("B") + "＝∅，" + it("A") + "∪" + it("B") + "＝Ω</td></tr>"
+        "</tbody></table>")
+    para("类似地，我们可以定义多个事件的和事件以及积事件．例如，对于三个事件 " + it("A") + "，" + it("B")
+         + "，" + it("C") + "，" + it("A") + "∪" + it("B") + "∪" + it("C") + "（或 " + it("A") + "+"
+         + it("B") + "+" + it("C") + "）发生当且仅当 " + it("A") + "，" + it("B") + "，" + it("C")
+         + " 中至少一个发生，" + it("A") + "∩" + it("B") + "∩" + it("C") + "（或 " + it("ABC")
+         + "）发生当且仅当 " + it("A") + "，" + it("B") + "，" + it("C") + " 同时发生，等等．")
+
+    side("s1012-f9.png", "图 10.1-9")
+    exam("5", "如图 10.1-9，由甲、乙两个元件组成一个并联电路，每个元件可能正常或失效．设事件 "
+         + nw(it("A") + "＝“甲元件正常”") + "，" + nw(it("B") + "＝“乙元件正常”") + "．")
+    sub("（1）写出表示两个元件工作状态的样本空间；")
+    sub("（2）用集合的形式表示事件 " + it("A") + "，" + it("B") + " 以及它们的对立事件；")
+    sub("（3）用集合的形式表示事件 " + it("A") + "∪" + it("B") + " 和事件 " + ovl(it("A")) + "∩"
+        + ovl(it("B")) + "，并说明它们的含义及关系．")
+    sol("注意到试验由甲、乙两个元件的状态组成，所以可以用数组(" + it("x") + "<sub>1</sub>，" + it("x")
+        + "<sub>2</sub>)表示样本点．这样，确定事件 " + it("A") + "，" + it("B") + " 所包含的样本点时，"
+        "不仅要考虑甲元件的状态，还要考虑乙元件的状态．", "分析：")
+    sol("（1）用 " + it("x") + "<sub>1</sub>，" + it("x") + "<sub>2</sub> 分别表示甲、乙两个元件的状态，"
+        "则可以用（" + it("x") + "<sub>1</sub>，" + it("x") + "<sub>2</sub>)表示这个并联电路的状态．"
+        "以 1 表示元件正常，0 表示元件失效，则样本空间为 Ω＝｛（0，0），（0，1），（1，0），"
+        "（1，1）｝．")
+    para("（2）根据题意，可得")
+    out.append('<p class="eq">' + it("A") + "＝｛（1，0），（1，1）｝，" + it("B") + "＝｛（0，1），"
+               "（1，1）｝，</p>")
+    out.append('<p class="eq">' + ovl(it("A")) + "＝｛（0，0），（0，1）｝，" + ovl(it("B"))
+               + "＝｛（0，0），（1，0）｝．</p>")
+    para("（3）" + it("A") + "∪" + it("B") + "＝｛（0，1），（1，0），（1，1）｝，" + it("A") + "∩"
+         + it("B") + "＝｛（1，1）｝；" + it("A") + "∪" + it("B") + " 表示电路工作正常，"
+         + ovl(it("A")) + "∩" + ovl(it("B")) + " 表示电路工作不正常；" + it("A") + "∪" + it("B")
+         + " 和 " + ovl(it("A")) + "∩" + ovl(it("B")) + " 互为对立事件．")
+
+    side("s1012-f10.png", "图 10.1-10")
+    exam("6", "一个袋子中有大小和质地相同的 4 个球，其中有 2 个红色球（标号为 1 和 2），2 个绿色球"
+         "（标号为 3 和 4），从袋中不放回地依次随机摸出 2 个球．设事件 "
+         + nw(it("R") + "<sub>1</sub>＝“第一次摸到红球”") + "，"
+         + nw(it("R") + "<sub>2</sub>＝“第二次摸到红球”") + "，"
+         + nw(it("R") + "＝“两次都摸到红球”") + "，"
+         + nw(it("G") + "＝“两次都摸到绿球”") + "，"
+         + nw(it("M") + "＝“两个球颜色相同”") + "，"
+         + nw(it("N") + "＝“两个球颜色不同”") + "．")
+    sub("（1）用集合的形式分别写出试验的样本空间以及上述各事件；")
+    sub("（2）事件 " + it("R") + " 与 " + it("R") + "<sub>1</sub>，" + it("R") + " 与 " + it("G")
+        + "，" + it("M") + " 与 " + it("N") + " 之间各有什么关系？")
+    sub("（3）事件 " + it("R") + " 与事件 " + it("G") + " 的并事件与事件 " + it("M") + " 有什么关系？"
+        "事件 " + it("R") + "<sub>1</sub> 与事件 " + it("R") + "<sub>2</sub> 的交事件与事件 " + it("R")
+        + " 有什么关系？")
+    sol("（1）所有的试验结果如图 10.1-10 所示．用数组(" + it("x") + "<sub>1</sub>，" + it("x")
+        + "<sub>2</sub>)表示可能的结果，" + it("x") + "<sub>1</sub> 是第一次摸到的球的标号，"
+        + it("x") + "<sub>2</sub> 是第二次摸到的球的标号，则试验的样本空间")
+    out.append('<p class="eq">Ω＝｛（1，2），（1，3），（1，4），（2，1），（2，3），（2，4），</p>')
+    out.append('<p class="eq">（3，1），（3，2），（3，4），（4，1），（4，2），（4，3）｝．</p>')
+    para("事件 " + nw(it("R") + "<sub>1</sub>＝“第一次摸到红球”") + "，即 " + it("x")
+         + "<sub>1</sub>＝1 或 2，于是")
+    out.append('<p class="eq">' + it("R") + "<sub>1</sub>＝｛（1，2），（1，3），（1，4），（2，1），"
+               "（2，3），（2，4）｝；</p>")
+    para("事件 " + nw(it("R") + "<sub>2</sub>＝“第二次摸到红球”") + "，即 " + it("x")
+         + "<sub>2</sub>＝1 或 2，于是")
+    out.append('<p class="eq">' + it("R") + "<sub>2</sub>＝｛（2，1），（3，1），（4，1），（1，2），"
+               "（3，2），（4，2）｝．</p>")
+    para("同理，有")
+    out.append('<p class="eq">' + it("R") + "＝｛（1，2），（2，1）｝，</p>")
+    out.append('<p class="eq">' + it("G") + "＝｛（3，4），（4，3）｝，</p>")
+    out.append('<p class="eq">' + it("M") + "＝｛（1，2），（2，1），（3，4），（4，3）｝，</p>")
+    out.append('<p class="eq">' + it("N") + "＝｛（1，3），（1，4），（2，3），（2，4），</p>")
+    out.append('<p class="eq">（3，1），（3，2），（4，1），（4，2）｝．</p>')
+    para("（2）因为 " + it("R") + "⊆" + it("R") + "<sub>1</sub>，所以事件 " + it("R")
+         + "<sub>1</sub> 包含事件 " + it("R") + "；<br>"
+         "因为 " + it("R") + "∩" + it("G") + "＝∅，所以事件 " + it("R") + " 与事件 " + it("G")
+         + " 互斥；<br>"
+         "因为 " + it("M") + "∪" + it("N") + "＝Ω，" + it("M") + "∩" + it("N") + "＝∅，所以事件 "
+         + it("M") + " 与事件 " + it("N") + " 互为对立事件．")
+    para("（3）因为 " + it("R") + "∪" + it("G") + "＝" + it("M") + "，所以事件 " + it("M") + " 是事件 "
+         + it("R") + " 与事件 " + it("G") + " 的并事件；<br>"
+         "因为 " + it("R") + "<sub>1</sub>∩" + it("R") + "<sub>2</sub>＝" + it("R") + "，所以事件 "
+         + it("R") + " 是事件 " + it("R") + "<sub>1</sub> 与事件 " + it("R") + "<sub>2</sub> 的"
+         "交事件．")
+
+    drill("练习")
+    sub("1.某人打靶时连续射击两次，下列事件中与事件“至少一次中靶”互为对立的是（　　）．")
+    out.append('<p class="sub q12"><span class="qcol">（A）至多一次中靶</span>'
+               '<span class="qcol">（B）两次都中靶</span></p>'
+               '<p class="sub q12"><span class="qcol">（C）只有一次中靶</span>'
+               '<span class="qcol">（D）两次都没有中靶</span></p>')
+    sub("2.抛掷一颗质地均匀的骰子，有如下随机事件：")
+    out.append('<p class="sub">' + it("C") + "<sub>" + it("i") + "</sub>＝“点数为 " + it("i")
+               + "”，其中 " + it("i") + "＝1，2，3，4，5，6；</p>")
+    out.append('<p class="sub">' + it("D") + "<sub>1</sub>＝“点数不大于 2”，" + it("D")
+               + "<sub>2</sub>＝“点数大于 2”，" + it("D") + "<sub>3</sub>＝“点数大于 4”；</p>")
+    out.append('<p class="sub">' + it("E") + "＝“点数为奇数”，" + it("F") + "＝“点数为偶数”．</p>")
+    out.append('<p class="sub">判断下列结论是否正确．</p>')
+    def qrow(*qs):
+        out.append('<p class="sub q12">' + "".join(
+            '<span class="qcol">%s</span>' % q for q in qs) + "</p>")
+
+    qrow("（1）" + it("C") + "<sub>1</sub> 与 " + it("C") + "<sub>2</sub> 互斥；",
+         "（2）" + it("C") + "<sub>2</sub>，" + it("C") + "<sub>3</sub> 为对立事件；")
+    qrow("（3）" + it("C") + "<sub>3</sub>⊆" + it("D") + "<sub>2</sub>；",
+         "（4）" + it("D") + "<sub>1</sub>⊆" + it("D") + "<sub>2</sub>；")
+    qrow("（5）" + it("D") + "<sub>1</sub>∪" + it("D") + "<sub>2</sub>＝Ω，"
+         + it("D") + "<sub>1</sub>" + it("D") + "<sub>2</sub>＝∅；",
+         "（6）" + it("D") + "<sub>4</sub>＝" + it("C") + "<sub>5</sub>∪" + it("C") + "<sub>6</sub>；")
+    qrow("（7）" + it("E") + "＝" + it("C") + "<sub>1</sub>∪" + it("C") + "<sub>3</sub>∪"
+         + it("C") + "<sub>5</sub>；",
+         "（8）" + it("E") + "，" + it("F") + " 为对立事件；")
+    qrow("（9）" + it("D") + "<sub>2</sub>∪" + it("D") + "<sub>3</sub>＝" + it("D") + "<sub>2</sub>；",
+         "（10）" + it("D") + "<sub>2</sub>∩" + it("D") + "<sub>3</sub>＝" + it("D")
+         + "<sub>3</sub>．")
+
+    html = "\n".join(out)
+    _CJK = r"[\u4e00-\u9fff，．；：、（）｛｝“”]"
+    html = re.sub(r"(?<=%s) +(?=<i>)" % _CJK, "", html)
+    html = re.sub(r"(?<=</i>) +(?=%s)" % _CJK, "", html)
+    html = re.sub(r"(?<=</sub>) +(?=%s)" % _CJK, "", html)
+    html = re.sub(r"(?<=%s) +(?=<span)" % _CJK, "", html)
+    html = re.sub(r"(?<=</i>) +(?=<span)", "", html)
+    html = re.sub(r"(?<=</i>) +(?=<b class=\"kw\")", "", html)
+    html = re.sub(r"(</i>(?:<sub>[^<]*</sub>)?)，(?=<i>)", r"\1,", html)
+    html = re.sub(r"｛[^｛｝]*｝", lambda m: m.group(0).replace("，", ","), html)
+    html = re.sub(r"(?<=%s) +(?=<sub>)" % _CJK, "", html)
+    html = re.sub(r"(?<=%s) +(?=[Ωω∅])" % _CJK, "", html)
+    html = re.sub(r"(?<=[Ωω∅]) +(?=%s)" % _CJK, "", html)
+    html = html.replace("<sup>", '<sup style="font-size:.72em;vertical-align:.55em;line-height:0">')
+    html = html.replace("<sub>", '<sub style="font-size:.72em;vertical-align:-.28em;line-height:0">')
+    return [{"kind": "raw", "html": html}]
+
+
 def _reshape_1011(blocks):
     """10.1.1「有限样本空间与随机事件」（1-based 页 235–238 / 页脚 228–231）。
 
@@ -4855,8 +5140,9 @@ def _reshape_1011(blocks):
         return "<i>%s</i>" % x
 
     def kw(x):
-        # 术语词不能拆行：中文断行会把「基本事件」劈成「基／本事件」，比两端对齐拉空档更难看
-        return '<b class="kw" style="white-space:nowrap">%s</b>' % x
+        if len(re.sub(r"<[^>]+>", "", x)) <= 5:
+            return '<b class="kw" style="white-space:nowrap">%s</b>' % x
+        return '<b class="kw">%s</b>' % x
 
     def para(h):
         out.append("<p>%s</p>" % h)
@@ -5012,6 +5298,13 @@ def _reshape_1011(blocks):
     _CJK = r"[\u4e00-\u9fff，．；：、（）｛｝“”]"
     html = re.sub(r"(?<=%s) +(?=<i>)" % _CJK, "", html)
     html = re.sub(r"(?<=</i>) +(?=%s)" % _CJK, "", html)
+    html = re.sub(r"(?<=</sub>) +(?=%s)" % _CJK, "", html)
+    html = re.sub(r"(?<=%s) +(?=<span)" % _CJK, "", html)
+    html = re.sub(r"(?<=</i>) +(?=<span)", "", html)
+    html = re.sub(r"(?<=</i>) +(?=<b class=\"kw\")", "", html)
+    html = re.sub(r"(</i>(?:<sub>[^<]*</sub>)?)，(?=<i>)", r"\1,", html)
+    html = re.sub(r"｛[^｛｝]*｝", lambda m: m.group(0).replace("，", ","), html)
+    html = re.sub(r"(?<=%s) +(?=<sub>)" % _CJK, "", html)
     # Ω、ω、∅ 是正体，没走 <i>，但它们两侧的半角空格同样会把行拉出空档
     html = re.sub(r"(?<=%s) +(?=[Ωω∅])" % _CJK, "", html)
     html = re.sub(r"(?<=[Ωω∅]) +(?=%s)" % _CJK, "", html)
