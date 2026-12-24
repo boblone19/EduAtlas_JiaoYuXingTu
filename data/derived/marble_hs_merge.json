@@ -10,11 +10,11 @@
  },
  "counts": {
   "baseTopics": 1810,
-  "extTopics": 77,
-  "mergedTopics": 1887,
+  "extTopics": 89,
+  "mergedTopics": 1899,
   "baseEdges": 3796,
-  "extEdges": 142,
-  "mergedEdges": 3938
+  "extEdges": 177,
+  "mergedEdges": 3973
  },
  "baseByAgeEnd": {
   "<=8": 488,
@@ -25,16 +25,17 @@
  },
  "extByGrade": {
   "G9": 22,
-  "G10": 27,
-  "G11": 23,
-  "G12": 5
+  "G10": 31,
+  "G11": 29,
+  "G12": 7
  },
  "extByDomain": {
-  "Algebra": 35,
-  "Geometry": 24,
+  "Algebra": 39,
+  "Geometry": 30,
+  "Probability": 7,
   "Number Representation & Place Value": 6,
   "Data & Statistics": 6,
-  "Probability": 6
+  "Mathematical Thinking": 1
  },
  "extRoots": [],
  "extLeaves": [
@@ -48,7 +49,9 @@
   "mtx_trig_inverse",
   "mtx_trig_identity",
   "mtx_d_experiment",
-  "mtx_p_decision"
+  "mtx_p_decision",
+  "mtx_cal_deriv_apply",
+  "mtx_v3_app"
  ],
  "extTopics": [
   {
@@ -180,7 +183,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 2,
    "seam": 2,
    "codes": [
     "A-APR.1"
@@ -217,7 +220,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "A-APR.4",
@@ -236,7 +239,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "A-APR.6",
@@ -330,7 +333,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 3,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "A-REI.10",
@@ -349,7 +352,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 2,
+   "out": 3,
    "seam": 1,
    "codes": [
     "A-REI.5",
@@ -484,7 +487,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 2,
-   "out": 2,
+   "out": 3,
    "seam": 1,
    "codes": [
     "A-SSE.3.b",
@@ -502,7 +505,7 @@
    ],
    "grade": "G11",
    "source": "ext",
-   "in": 1,
+   "in": 2,
    "out": 1,
    "seam": 0,
    "codes": [
@@ -541,7 +544,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "F-IF.4",
@@ -597,7 +600,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 2,
    "seam": 1,
    "codes": [
     "F-IF.7b",
@@ -670,7 +673,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 2,
    "seam": 1,
    "codes": [
     "F-IF.3",
@@ -709,7 +712,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 2,
    "seam": 1,
    "codes": [
     "F-BF.3"
@@ -769,7 +772,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 3,
    "seam": 1,
    "codes": [
     "F-LE.1b"
@@ -824,7 +827,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 2,
    "seam": 1,
    "codes": [
     "HSG-CO.A.1"
@@ -865,7 +868,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 3,
-   "out": 1,
+   "out": 2,
    "seam": 1,
    "codes": [
     "HSG-CO.B.8",
@@ -946,7 +949,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 3,
+   "out": 4,
    "seam": 1,
    "codes": [
     "HSG-SRT.C.6",
@@ -1058,8 +1061,8 @@
    ],
    "grade": "G11",
    "source": "ext",
-   "in": 3,
-   "out": 2,
+   "in": 4,
+   "out": 3,
    "seam": 1,
    "codes": [
     "HSG-GPE.A.1"
@@ -1192,7 +1195,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 3,
    "seam": 1,
    "codes": [
     "N-VM.1",
@@ -1241,7 +1244,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 5,
+   "out": 6,
    "seam": 1,
    "codes": [
     "F-TF.1",
@@ -1318,7 +1321,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 2,
    "seam": 2,
    "codes": [
     "S-ID.1",
@@ -1398,7 +1401,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 3,
-   "out": 1,
+   "out": 2,
    "seam": 1,
    "codes": [
     "S-IC.1",
@@ -1417,7 +1420,7 @@
    ],
    "grade": "G12",
    "source": "ext",
-   "in": 1,
+   "in": 2,
    "out": 0,
    "seam": 0,
    "codes": [
@@ -1515,7 +1518,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 3,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "S-MD.1",
@@ -1544,6 +1547,211 @@
     "S-MD.5.b",
     "S-MD.6",
     "S-MD.7"
+   ]
+  },
+  {
+   "id": "mtx_sq_arith",
+   "name": "Arithmetic Sequences",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "F-BF.2",
+    "F-LE.2"
+   ]
+  },
+  {
+   "id": "mtx_sq_induction",
+   "name": "Mathematical Induction",
+   "subject": "Mathematics",
+   "domain": "Mathematical Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_cal_deriv_def",
+   "name": "The Derivative as an Instantaneous Rate",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_cal_deriv_rules",
+   "name": "Differentiation Rules",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_cal_deriv_apply",
+   "name": "Derivatives and the Shape of a Graph",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_v2_basis",
+   "name": "Bases and Coordinates for Plane Vectors",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "N-VM.1",
+    "N-VM.4a",
+    "N-VM.4b"
+   ]
+  },
+  {
+   "id": "mtx_v2_dot",
+   "name": "The Dot Product, Projection and Angle",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_v3_coords",
+   "name": "Coordinates in Space",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_v3_ops",
+   "name": "Vectors in Space",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_v3_app",
+   "name": "Space Vectors Applied to Solids",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_g_line_eq",
+   "name": "Lines and Their Equations",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "HSG-GPE.B.4",
+    "HSG-GPE.B.5",
+    "HSG-GPE.B.6"
+   ]
+  },
+  {
+   "id": "mtx_p_normal",
+   "name": "The Normal Distribution",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "S-ID.4"
    ]
   }
  ]

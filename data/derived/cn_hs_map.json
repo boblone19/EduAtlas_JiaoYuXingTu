@@ -9,12 +9,12 @@
  "note": "逐条对照见 topics[].cn[]；反向缺口由 topics 反推，不手写。对照单位是课标内容要求条目，不是教材页码。",
  "stats": {
   "mtx": {
-   "total": 77,
-   "withCn": 52,
+   "total": 89,
+   "withCn": 64,
    "withoutCn": 25,
    "byRel": {
+    "same": 36,
     "none": 25,
-    "same": 24,
     "part": 22,
     "cn_more": 6
    },
@@ -26,15 +26,15 @@
   },
   "cn": {
    "total": 157,
-   "covered": 78,
-   "cnOnly": 79,
+   "covered": 113,
+   "cnOnly": 44,
    "byCourse": {
     "必修": 93,
     "选择性必修": 64
    },
    "coveredByCourse": {
-    "必修": 48,
-    "选择性必修": 30
+    "选择性必修": 60,
+    "必修": 53
    }
   }
  },
@@ -1861,6 +1861,473 @@
    "kind": "not_in_std",
    "note": "期望收益与公平决策课标未列",
    "cn": []
+  },
+  {
+   "id": "mtx_sq_arith",
+   "name": "Arithmetic Sequences",
+   "domain": "Algebra",
+   "grade": "G10",
+   "age": [
+    15,
+    16
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "等差数列的概念、通项、前 n 项和，以及与一次函数的对应",
+   "cn": [
+    {
+     "code": "X一-U1-01",
+     "id": "cn-hs:X一-U1-01",
+     "unit": "数列",
+     "sub": "等差数列",
+     "text": "通过生活中的实例，理解等差数列的概念和通项公式的意义。"
+    },
+    {
+     "code": "X一-U1-02",
+     "id": "cn-hs:X一-U1-02",
+     "unit": "数列",
+     "sub": "等差数列",
+     "text": "探索并掌握等差数列的前狀项和公式，理解等差数列的通项公式与前狀项和公式的关系。"
+    },
+    {
+     "code": "X一-U1-03",
+     "id": "cn-hs:X一-U1-03",
+     "unit": "数列",
+     "sub": "等差数列",
+     "text": "能在具体的问题情境中，发现数列的等差关系，并解决相应的问题。"
+    },
+    {
+     "code": "X一-U1-04",
+     "id": "cn-hs:X一-U1-04",
+     "unit": "数列",
+     "sub": "等差数列",
+     "text": "体会等差数列与一元一次函数的关系。"
+    }
+   ]
+  },
+  {
+   "id": "mtx_sq_induction",
+   "name": "Mathematical Induction",
+   "domain": "Mathematical Thinking",
+   "grade": "G11",
+   "age": [
+    16,
+    17
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "数学归纳法的原理与用它证明数列中的简单命题",
+   "cn": [
+    {
+     "code": "X一-U1-09",
+     "id": "cn-hs:X一-U1-09",
+     "unit": "数列",
+     "sub": "",
+     "text": "数学归纳法了解数学归纳法的原理，能用数学归纳法证明数列中的一些简单命题。"
+    }
+   ]
+  },
+  {
+   "id": "mtx_cal_deriv_def",
+   "name": "The Derivative as an Instantaneous Rate",
+   "domain": "Algebra",
+   "grade": "G11",
+   "age": [
+    16,
+    17
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "平均变化率到瞬时变化率、导数概念与几何意义、极限思想",
+   "cn": [
+    {
+     "code": "X一-U2-01",
+     "id": "cn-hs:X一-U2-01",
+     "unit": "一元函数导数及其应用",
+     "sub": "导数概念及其意义",
+     "text": "通过实例分析，经历由平均变化率过渡到瞬时变化率的过程，了解导数概念的实际背景，知道导数是关于瞬时变化率的数学表达，体会导数的内涵与思想。"
+    },
+    {
+     "code": "X一-U2-02",
+     "id": "cn-hs:X一-U2-02",
+     "unit": "一元函数导数及其应用",
+     "sub": "导数概念及其意义",
+     "text": "体会极限思想。"
+    },
+    {
+     "code": "X一-U2-03",
+     "id": "cn-hs:X一-U2-03",
+     "unit": "一元函数导数及其应用",
+     "sub": "导数概念及其意义",
+     "text": "通过函数图象直观理解导数的几何意义。"
+    }
+   ]
+  },
+  {
+   "id": "mtx_cal_deriv_rules",
+   "name": "Differentiation Rules",
+   "domain": "Algebra",
+   "grade": "G11",
+   "age": [
+    16,
+    17
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "按定义求导数、基本初等函数公式与四则/复合求导、导数公式表",
+   "cn": [
+    {
+     "code": "X一-U2-04",
+     "id": "cn-hs:X一-U2-04",
+     "unit": "一元函数导数及其应用",
+     "sub": "导数运算",
+     "text": "＝犮，＝狓，＝狓２，＝狓３，能根据导数定义求函数狔狔狔狔狔＝，狔＝槡狓的导数。狓"
+    },
+    {
+     "code": "X一-U2-05",
+     "id": "cn-hs:X一-U2-05",
+     "unit": "一元函数导数及其应用",
+     "sub": "导数运算",
+     "text": "能利用给出的基本初等函数的导数公式和导数的四则运算法则，求简单函数的导数；能求简单的复合函数（限于形如犳（犪狓＋犫））的导数。"
+    },
+    {
+     "code": "X一-U2-06",
+     "id": "cn-hs:X一-U2-06",
+     "unit": "一元函数导数及其应用",
+     "sub": "导数运算",
+     "text": "会使用导数公式表。"
+    }
+   ]
+  },
+  {
+   "id": "mtx_cal_deriv_apply",
+   "name": "Derivatives and the Shape of a Graph",
+   "domain": "Algebra",
+   "grade": "G12",
+   "age": [
+    17,
+    18
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "导数判断单调性、求极值与闭区间最值",
+   "cn": [
+    {
+     "code": "X一-U2-07",
+     "id": "cn-hs:X一-U2-07",
+     "unit": "一元函数导数及其应用",
+     "sub": "导数在研究函数中的应用",
+     "text": "结合实例，借助几何直观了解函数的单调性与导数的关系；能利用导数研究函数的单调性；对于多项式函数，能求不超过三次的多项式函数的单调区间。"
+    },
+    {
+     "code": "X一-U2-08",
+     "id": "cn-hs:X一-U2-08",
+     "unit": "一元函数导数及其应用",
+     "sub": "导数在研究函数中的应用",
+     "text": "借助函数的图象，了解函数在某点取得极值的必要条件和充分条件；能利用导数求某些函数的极大值、极小值以及给定闭区间上不超过三次的多项式函数的最大值、最小值；体会导数与单调性、极值、最大（小）值的关系。"
+    }
+   ]
+  },
+  {
+   "id": "mtx_v2_basis",
+   "name": "Bases and Coordinates for Plane Vectors",
+   "domain": "Geometry",
+   "grade": "G10",
+   "age": [
+    15,
+    16
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "平面向量基本定理、正交分解与坐标表示、用坐标算加减数乘与数量积",
+   "cn": [
+    {
+     "code": "M三-U1-09",
+     "id": "cn-hs:M三-U1-09",
+     "unit": "平面向量及其应用",
+     "sub": "向量基本定理及坐标表示",
+     "text": "理解平面向量基本定理及其意义。"
+    },
+    {
+     "code": "M三-U1-10",
+     "id": "cn-hs:M三-U1-10",
+     "unit": "平面向量及其应用",
+     "sub": "向量基本定理及坐标表示",
+     "text": "借助平面直角坐标系，掌握平面向量的正交分解及坐标表示。"
+    },
+    {
+     "code": "M三-U1-11",
+     "id": "cn-hs:M三-U1-11",
+     "unit": "平面向量及其应用",
+     "sub": "向量基本定理及坐标表示",
+     "text": "会用坐标表示平面向量的加、减运算与数乘运算。"
+    },
+    {
+     "code": "M三-U1-12",
+     "id": "cn-hs:M三-U1-12",
+     "unit": "平面向量及其应用",
+     "sub": "向量基本定理及坐标表示",
+     "text": "能用坐标表示平面向量的数量积，会表示两个平面向量的夹角。"
+    },
+    {
+     "code": "M三-U1-13",
+     "id": "cn-hs:M三-U1-13",
+     "unit": "平面向量及其应用",
+     "sub": "向量基本定理及坐标表示",
+     "text": "能用坐标表示平面向量共线、垂直的条件。"
+    }
+   ]
+  },
+  {
+   "id": "mtx_v2_dot",
+   "name": "The Dot Product, Projection and Angle",
+   "domain": "Geometry",
+   "grade": "G10",
+   "age": [
+    15,
+    16
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "数量积的概念与计算、投影与投影向量、用数量积判垂直",
+   "cn": [
+    {
+     "code": "M三-U1-06",
+     "id": "cn-hs:M三-U1-06",
+     "unit": "平面向量及其应用",
+     "sub": "向量运算",
+     "text": "通过物理中功等实例，理解平面向量数量积的概念及其物理意义，会计算平面向量的数量积。"
+    },
+    {
+     "code": "M三-U1-07",
+     "id": "cn-hs:M三-U1-07",
+     "unit": "平面向量及其应用",
+     "sub": "向量运算",
+     "text": "通过几何直观，了解平面向量投影的概念以及投影向量的意义（参见案例９）。"
+    },
+    {
+     "code": "M三-U1-08",
+     "id": "cn-hs:M三-U1-08",
+     "unit": "平面向量及其应用",
+     "sub": "向量运算",
+     "text": "会用数量积判断两个平面向量的垂直关系。"
+    }
+   ]
+  },
+  {
+   "id": "mtx_v3_coords",
+   "name": "Coordinates in Space",
+   "domain": "Geometry",
+   "grade": "G11",
+   "age": [
+    16,
+    17
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "空间直角坐标系与空间两点间距离公式",
+   "cn": [
+    {
+     "code": "X二-U1-01",
+     "id": "cn-hs:X二-U1-01",
+     "unit": "空间向量与立体几何",
+     "sub": "空间直角坐标系",
+     "text": "在平面直角坐标系的基础上，了解空间直角坐标系，感受建立空间直角坐标系的必要性，会用空间直角坐标系刻画点的位置。"
+    },
+    {
+     "code": "X二-U1-02",
+     "id": "cn-hs:X二-U1-02",
+     "unit": "空间向量与立体几何",
+     "sub": "空间直角坐标系",
+     "text": "借助特殊长方体（所有棱分别与坐标轴平行）顶点的坐标，探索并得出空间两点间的距离公式。"
+    }
+   ]
+  },
+  {
+   "id": "mtx_v3_ops",
+   "name": "Vectors in Space",
+   "domain": "Geometry",
+   "grade": "G11",
+   "age": [
+    16,
+    17
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "空间向量的概念与运算、基本定理与坐标表示、数量积与投影",
+   "cn": [
+    {
+     "code": "X二-U1-03",
+     "id": "cn-hs:X二-U1-03",
+     "unit": "空间向量与立体几何",
+     "sub": "空间向量及其运算",
+     "text": "经历由平面向量推广到空间向量的过程，了解空间向量的概念。"
+    },
+    {
+     "code": "X二-U1-04",
+     "id": "cn-hs:X二-U1-04",
+     "unit": "空间向量与立体几何",
+     "sub": "空间向量及其运算",
+     "text": "经历由平面向量的运算及其法则推广到空间向量的过程。"
+    },
+    {
+     "code": "X二-U1-05",
+     "id": "cn-hs:X二-U1-05",
+     "unit": "空间向量与立体几何",
+     "sub": "向量基本定理及坐标表示",
+     "text": "了解空间向量基本定理及其意义，掌握空间向量的正交分解及其坐标表示。"
+    },
+    {
+     "code": "X二-U1-06",
+     "id": "cn-hs:X二-U1-06",
+     "unit": "空间向量与立体几何",
+     "sub": "向量基本定理及坐标表示",
+     "text": "掌握空间向量的线性运算及其坐标表示。"
+    },
+    {
+     "code": "X二-U1-07",
+     "id": "cn-hs:X二-U1-07",
+     "unit": "空间向量与立体几何",
+     "sub": "向量基本定理及坐标表示",
+     "text": "掌握空间向量的数量积及其坐标表示。"
+    },
+    {
+     "code": "X二-U1-08",
+     "id": "cn-hs:X二-U1-08",
+     "unit": "空间向量与立体几何",
+     "sub": "向量基本定理及坐标表示",
+     "text": "了解空间向量投影的概念以及投影向量的意义（参见案例９）。"
+    }
+   ]
+  },
+  {
+   "id": "mtx_v3_app",
+   "name": "Space Vectors Applied to Solids",
+   "domain": "Geometry",
+   "grade": "G11",
+   "age": [
+    16,
+    17
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "方向向量与法向量、用向量表述夹角与平行垂直、证判定定理、求距离",
+   "cn": [
+    {
+     "code": "X二-U1-09",
+     "id": "cn-hs:X二-U1-09",
+     "unit": "空间向量与立体几何",
+     "sub": "空间向量的应用",
+     "text": "能用向量语言描述直线和平面，理解直线的方向向量与平面的法向量。"
+    },
+    {
+     "code": "X二-U1-10",
+     "id": "cn-hs:X二-U1-10",
+     "unit": "空间向量与立体几何",
+     "sub": "空间向量的应用",
+     "text": "能用向量语言表述直线与直线、直线与平面、平面与平面的夹角以及垂直与平行关系。"
+    },
+    {
+     "code": "X二-U1-11",
+     "id": "cn-hs:X二-U1-11",
+     "unit": "空间向量与立体几何",
+     "sub": "空间向量的应用",
+     "text": "能用向量方法证明必修内容中有关直线、平面位置关系的判定定理。"
+    },
+    {
+     "code": "X二-U1-12",
+     "id": "cn-hs:X二-U1-12",
+     "unit": "空间向量与立体几何",
+     "sub": "空间向量的应用",
+     "text": "能用向量方法解决点到直线、点到平面、相互平行的直线、相互平行的平面的距离问题（参见案例１６）和简单夹角问题，并能描述解决这一类问题的程序，体会向量方法在研究几何问题中的作用。"
+    }
+   ]
+  },
+  {
+   "id": "mtx_g_line_eq",
+   "name": "Lines and Their Equations",
+   "domain": "Geometry",
+   "grade": "G10",
+   "age": [
+    15,
+    16
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "直线位置的几何要素、斜率、方程形式、交点、两点与点到直线距离",
+   "cn": [
+    {
+     "code": "X二-U2-01",
+     "id": "cn-hs:X二-U2-01",
+     "unit": "平面解析几何",
+     "sub": "直线与方程",
+     "text": "在平面直角坐标系中，结合具体图形，探索确定直线位置的几何要素。"
+    },
+    {
+     "code": "X二-U2-02",
+     "id": "cn-hs:X二-U2-02",
+     "unit": "平面解析几何",
+     "sub": "直线与方程",
+     "text": "理解直线的倾斜角和斜率的概念，经历用代数方法刻画直线斜率的过程，掌握过两点的直线斜率的计算公式。"
+    },
+    {
+     "code": "X二-U2-03",
+     "id": "cn-hs:X二-U2-03",
+     "unit": "平面解析几何",
+     "sub": "直线与方程",
+     "text": "能根据斜率判定两条直线平行或垂直。"
+    },
+    {
+     "code": "X二-U2-04",
+     "id": "cn-hs:X二-U2-04",
+     "unit": "平面解析几何",
+     "sub": "直线与方程",
+     "text": "根据确定直线位置的几何要素，探索并掌握直线方程的几种形式（点斜式、两点式及一般式）。"
+    },
+    {
+     "code": "X二-U2-05",
+     "id": "cn-hs:X二-U2-05",
+     "unit": "平面解析几何",
+     "sub": "直线与方程",
+     "text": "能用解方程组的方法求两条直线的交点坐标。"
+    },
+    {
+     "code": "X二-U2-06",
+     "id": "cn-hs:X二-U2-06",
+     "unit": "平面解析几何",
+     "sub": "直线与方程",
+     "text": "探索并掌握平面上两点间的距离公式、点到直线的距离公式，会求两条平行直线间的距离。"
+    }
+   ]
+  },
+  {
+   "id": "mtx_p_normal",
+   "name": "The Normal Distribution",
+   "domain": "Probability",
+   "grade": "G12",
+   "age": [
+    17,
+    18
+   ],
+   "rel": "same",
+   "kind": "",
+   "note": "正态分布的特征、均值与方差的含义",
+   "cn": [
+    {
+     "code": "X三-U2-08",
+     "id": "cn-hs:X三-U2-08",
+     "unit": "概率",
+     "sub": "正态分布",
+     "text": "通过误差模型，了解服从正态分布的随机变量。通过具体实例，借助频率直方图的几何直观，了解正态分布的特征。"
+    },
+    {
+     "code": "X三-U2-09",
+     "id": "cn-hs:X三-U2-09",
+     "unit": "概率",
+     "sub": "正态分布",
+     "text": "了解正态分布的均值、方差及其含义。"
+    }
+   ]
   }
  ],
  "cnItems": [
@@ -2560,7 +3027,8 @@
    "text": "通过物理中功等实例，理解平面向量数量积的概念及其物理意义，会计算平面向量的数量积。",
    "pdfPage": 34,
    "mtx": [
-    "mtx_g_vectors"
+    "mtx_g_vectors",
+    "mtx_v2_dot"
    ],
    "state": "covered"
   },
@@ -2573,8 +3041,10 @@
    "sub": "向量运算",
    "text": "通过几何直观，了解平面向量投影的概念以及投影向量的意义（参见案例９）。",
    "pdfPage": 34,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v2_dot"
+   ],
+   "state": "covered"
   },
   {
    "code": "M三-U1-08",
@@ -2585,8 +3055,10 @@
    "sub": "向量运算",
    "text": "会用数量积判断两个平面向量的垂直关系。",
    "pdfPage": 34,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v2_dot"
+   ],
+   "state": "covered"
   },
   {
    "code": "M三-U1-09",
@@ -2598,7 +3070,8 @@
    "text": "理解平面向量基本定理及其意义。",
    "pdfPage": 34,
    "mtx": [
-    "mtx_g_vectors"
+    "mtx_g_vectors",
+    "mtx_v2_basis"
    ],
    "state": "covered"
   },
@@ -2612,7 +3085,8 @@
    "text": "借助平面直角坐标系，掌握平面向量的正交分解及坐标表示。",
    "pdfPage": 34,
    "mtx": [
-    "mtx_g_vectors"
+    "mtx_g_vectors",
+    "mtx_v2_basis"
    ],
    "state": "covered"
   },
@@ -2625,8 +3099,10 @@
    "sub": "向量基本定理及坐标表示",
    "text": "会用坐标表示平面向量的加、减运算与数乘运算。",
    "pdfPage": 34,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v2_basis"
+   ],
+   "state": "covered"
   },
   {
    "code": "M三-U1-12",
@@ -2637,8 +3113,10 @@
    "sub": "向量基本定理及坐标表示",
    "text": "能用坐标表示平面向量的数量积，会表示两个平面向量的夹角。",
    "pdfPage": 34,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v2_basis"
+   ],
+   "state": "covered"
   },
   {
    "code": "M三-U1-13",
@@ -2649,8 +3127,10 @@
    "sub": "向量基本定理及坐标表示",
    "text": "能用坐标表示平面向量共线、垂直的条件。",
    "pdfPage": 34,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v2_basis"
+   ],
+   "state": "covered"
   },
   {
    "code": "M三-U1-14",
@@ -3103,8 +3583,10 @@
    "sub": "等差数列",
    "text": "通过生活中的实例，理解等差数列的概念和通项公式的意义。",
    "pdfPage": 46,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_sq_arith"
+   ],
+   "state": "covered"
   },
   {
    "code": "X一-U1-02",
@@ -3115,8 +3597,10 @@
    "sub": "等差数列",
    "text": "探索并掌握等差数列的前狀项和公式，理解等差数列的通项公式与前狀项和公式的关系。",
    "pdfPage": 46,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_sq_arith"
+   ],
+   "state": "covered"
   },
   {
    "code": "X一-U1-03",
@@ -3127,8 +3611,10 @@
    "sub": "等差数列",
    "text": "能在具体的问题情境中，发现数列的等差关系，并解决相应的问题。",
    "pdfPage": 46,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_sq_arith"
+   ],
+   "state": "covered"
   },
   {
    "code": "X一-U1-04",
@@ -3140,7 +3626,8 @@
    "text": "体会等差数列与一元一次函数的关系。",
    "pdfPage": 46,
    "mtx": [
-    "mtx_fn_sequences"
+    "mtx_fn_sequences",
+    "mtx_sq_arith"
    ],
    "state": "covered"
   },
@@ -3207,8 +3694,10 @@
    "sub": "",
    "text": "数学归纳法了解数学归纳法的原理，能用数学归纳法证明数列中的一些简单命题。",
    "pdfPage": 46,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_sq_induction"
+   ],
+   "state": "covered"
   },
   {
    "code": "X一-U2-01",
@@ -3221,7 +3710,8 @@
    "pdfPage": 47,
    "mtx": [
     "mtx_fn_features",
-    "mtx_fn_linear_rate"
+    "mtx_fn_linear_rate",
+    "mtx_cal_deriv_def"
    ],
    "state": "covered"
   },
@@ -3234,8 +3724,10 @@
    "sub": "导数概念及其意义",
    "text": "体会极限思想。",
    "pdfPage": 47,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_cal_deriv_def"
+   ],
+   "state": "covered"
   },
   {
    "code": "X一-U2-03",
@@ -3246,8 +3738,10 @@
    "sub": "导数概念及其意义",
    "text": "通过函数图象直观理解导数的几何意义。",
    "pdfPage": 47,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_cal_deriv_def"
+   ],
+   "state": "covered"
   },
   {
    "code": "X一-U2-04",
@@ -3258,8 +3752,10 @@
    "sub": "导数运算",
    "text": "＝犮，＝狓，＝狓２，＝狓３，能根据导数定义求函数狔狔狔狔狔＝，狔＝槡狓的导数。狓",
    "pdfPage": 47,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_cal_deriv_rules"
+   ],
+   "state": "covered"
   },
   {
    "code": "X一-U2-05",
@@ -3270,8 +3766,10 @@
    "sub": "导数运算",
    "text": "能利用给出的基本初等函数的导数公式和导数的四则运算法则，求简单函数的导数；能求简单的复合函数（限于形如犳（犪狓＋犫））的导数。",
    "pdfPage": 47,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_cal_deriv_rules"
+   ],
+   "state": "covered"
   },
   {
    "code": "X一-U2-06",
@@ -3282,8 +3780,10 @@
    "sub": "导数运算",
    "text": "会使用导数公式表。",
    "pdfPage": 47,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_cal_deriv_rules"
+   ],
+   "state": "covered"
   },
   {
    "code": "X一-U2-07",
@@ -3294,8 +3794,10 @@
    "sub": "导数在研究函数中的应用",
    "text": "结合实例，借助几何直观了解函数的单调性与导数的关系；能利用导数研究函数的单调性；对于多项式函数，能求不超过三次的多项式函数的单调区间。",
    "pdfPage": 47,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_cal_deriv_apply"
+   ],
+   "state": "covered"
   },
   {
    "code": "X一-U2-08",
@@ -3306,8 +3808,10 @@
    "sub": "导数在研究函数中的应用",
    "text": "借助函数的图象，了解函数在某点取得极值的必要条件和充分条件；能利用导数求某些函数的极大值、极小值以及给定闭区间上不超过三次的多项式函数的最大值、最小值；体会导数与单调性、极值、最大（小）值的关系。",
    "pdfPage": 47,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_cal_deriv_apply"
+   ],
+   "state": "covered"
   },
   {
    "code": "X一-U2-09",
@@ -3330,8 +3834,10 @@
    "sub": "空间直角坐标系",
    "text": "在平面直角坐标系的基础上，了解空间直角坐标系，感受建立空间直角坐标系的必要性，会用空间直角坐标系刻画点的位置。",
    "pdfPage": 50,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_coords"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U1-02",
@@ -3342,8 +3848,10 @@
    "sub": "空间直角坐标系",
    "text": "借助特殊长方体（所有棱分别与坐标轴平行）顶点的坐标，探索并得出空间两点间的距离公式。",
    "pdfPage": 50,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_coords"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U1-03",
@@ -3354,8 +3862,10 @@
    "sub": "空间向量及其运算",
    "text": "经历由平面向量推广到空间向量的过程，了解空间向量的概念。",
    "pdfPage": 50,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_ops"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U1-04",
@@ -3366,8 +3876,10 @@
    "sub": "空间向量及其运算",
    "text": "经历由平面向量的运算及其法则推广到空间向量的过程。",
    "pdfPage": 50,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_ops"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U1-05",
@@ -3378,8 +3890,10 @@
    "sub": "向量基本定理及坐标表示",
    "text": "了解空间向量基本定理及其意义，掌握空间向量的正交分解及其坐标表示。",
    "pdfPage": 50,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_ops"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U1-06",
@@ -3390,8 +3904,10 @@
    "sub": "向量基本定理及坐标表示",
    "text": "掌握空间向量的线性运算及其坐标表示。",
    "pdfPage": 50,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_ops"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U1-07",
@@ -3402,8 +3918,10 @@
    "sub": "向量基本定理及坐标表示",
    "text": "掌握空间向量的数量积及其坐标表示。",
    "pdfPage": 50,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_ops"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U1-08",
@@ -3414,8 +3932,10 @@
    "sub": "向量基本定理及坐标表示",
    "text": "了解空间向量投影的概念以及投影向量的意义（参见案例９）。",
    "pdfPage": 50,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_ops"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U1-09",
@@ -3426,8 +3946,10 @@
    "sub": "空间向量的应用",
    "text": "能用向量语言描述直线和平面，理解直线的方向向量与平面的法向量。",
    "pdfPage": 50,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_app"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U1-10",
@@ -3438,8 +3960,10 @@
    "sub": "空间向量的应用",
    "text": "能用向量语言表述直线与直线、直线与平面、平面与平面的夹角以及垂直与平行关系。",
    "pdfPage": 51,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_app"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U1-11",
@@ -3450,8 +3974,10 @@
    "sub": "空间向量的应用",
    "text": "能用向量方法证明必修内容中有关直线、平面位置关系的判定定理。",
    "pdfPage": 51,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_app"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U1-12",
@@ -3462,8 +3988,10 @@
    "sub": "空间向量的应用",
    "text": "能用向量方法解决点到直线、点到平面、相互平行的直线、相互平行的平面的距离问题（参见案例１６）和简单夹角问题，并能描述解决这一类问题的程序，体会向量方法在研究几何问题中的作用。",
    "pdfPage": 51,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_v3_app"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U2-01",
@@ -3474,8 +4002,10 @@
    "sub": "直线与方程",
    "text": "在平面直角坐标系中，结合具体图形，探索确定直线位置的几何要素。",
    "pdfPage": 51,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_g_line_eq"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U2-02",
@@ -3486,8 +4016,10 @@
    "sub": "直线与方程",
    "text": "理解直线的倾斜角和斜率的概念，经历用代数方法刻画直线斜率的过程，掌握过两点的直线斜率的计算公式。",
    "pdfPage": 51,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_g_line_eq"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U2-03",
@@ -3498,8 +4030,10 @@
    "sub": "直线与方程",
    "text": "能根据斜率判定两条直线平行或垂直。",
    "pdfPage": 51,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_g_line_eq"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U2-04",
@@ -3510,8 +4044,10 @@
    "sub": "直线与方程",
    "text": "根据确定直线位置的几何要素，探索并掌握直线方程的几种形式（点斜式、两点式及一般式）。",
    "pdfPage": 51,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_g_line_eq"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U2-05",
@@ -3523,7 +4059,8 @@
    "text": "能用解方程组的方法求两条直线的交点坐标。",
    "pdfPage": 51,
    "mtx": [
-    "mtx_a_systems_linear"
+    "mtx_a_systems_linear",
+    "mtx_g_line_eq"
    ],
    "state": "covered"
   },
@@ -3536,8 +4073,10 @@
    "sub": "直线与方程",
    "text": "探索并掌握平面上两点间的距离公式、点到直线的距离公式，会求两条平行直线间的距离。",
    "pdfPage": 51,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_g_line_eq"
+   ],
+   "state": "covered"
   },
   {
    "code": "X二-U2-07",
@@ -3814,8 +4353,10 @@
    "sub": "正态分布",
    "text": "通过误差模型，了解服从正态分布的随机变量。通过具体实例，借助频率直方图的几何直观，了解正态分布的特征。",
    "pdfPage": 55,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_p_normal"
+   ],
+   "state": "covered"
   },
   {
    "code": "X三-U2-09",
@@ -3826,8 +4367,10 @@
    "sub": "正态分布",
    "text": "了解正态分布的均值、方差及其含义。",
    "pdfPage": 56,
-   "mtx": [],
-   "state": "cn_only"
+   "mtx": [
+    "mtx_p_normal"
+   ],
+   "state": "covered"
   },
   {
    "code": "X三-U3-01",

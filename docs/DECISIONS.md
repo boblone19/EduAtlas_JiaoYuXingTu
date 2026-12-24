@@ -7445,3 +7445,54 @@ D-329 之后 1.1/1.3/1.4/1.5 四页能自动出了，但逐页验收时撞到六
 `…不全是无理图1.4-1数,…` 中间那个必须删（否则读不通）；`可用Venn图（图1.3-1）表示` 里的**保留**——本版走「全文本 + 行内公式」路线、插图未嵌入，留着图号读者才知道原书此处有图。页脚写明了这条口径。
 
 **结果**：四节页逐屏验收，`1.1` 列举法 / `1.3` 并集·交集·补集 / `1.4` 1.4.1·1.4.2 / `1.5` 1.5.1·1.5.2 小节标题全部归位；`p⇏q`、`∀x∈M`、`x²`、`∉`、`∅` 渲染正确；插图标签与数轴刻度零残留。仍缺的是**图本身**（Venn 图、数轴图），以及 1.1「数集记法」表格尚未还原成表。
+
+## D-335 Marble 高中扩展层第二批 + 双锚口径：导数、空间向量在 CCSS 里根本没有码，所以只能挂中国课标（2026-12-24）
+
+D-330 把高中数学课标抽成 157 条内容要求、与 77 条 `mtx_` 主题做了双向对照，结果是**课标独有 79 条**。用户拍板走「按缺口扩容」（A 路线），但口径收窄：**第一批只补高二高三主体**（导数、平面/空间向量、数列、复数相关决策），G9/G10 已有的部分先不动。
+
+**一、12 条新主题（实装数，不是 13）**
+
+| 主题 | 域 | 年龄 | 锚点 |
+| --- | --- | --- | --- |
+| `sq_arith` 等差数列 | Algebra | 15-16 | F-BF.2 / F-LE.2 |
+| `sq_induction` 数学归纳法 | Mathematical Thinking | 16-17 | cn-hs:X一-U1-09 |
+| `cal_deriv_def` 导数作瞬时变化率 | Algebra | 16-17 | cn-hs:X一-U2-01/-03 |
+| `cal_deriv_rules` 求导法则 | Algebra | 16-17 | cn-hs:X一-U2-05/-06 |
+| `cal_deriv_apply` 导数与函数形状 | Algebra | 17-18 | cn-hs:X一-U2-07/-08 |
+| `v2_basis` 平面向量基与坐标 | Geometry | 15-16 | N-VM.1 / N-VM.4a / N-VM.4b |
+| `v2_dot` 数量积·投影·夹角 | Geometry | 15-16 | cn-hs:M三-U1-06/-07 |
+| `v3_coords` 空间坐标 | Geometry | 16-17 | cn-hs:X二-U1-01/-02 |
+| `v3_ops` 空间向量 | Geometry | 16-17 | cn-hs:X二-U1-03/-07 |
+| `v3_app` 空间向量解立体几何 | Geometry | 16-17 | cn-hs:X二-U1-08~-12 |
+| `g_line_eq` 直线与方程 | Geometry | 15-16 | HSG-GPE.B.4/B.5/B.6 |
+| `p_normal` 正态分布 | Probability | 17-18 | S-ID.4 + cn-hs:X三-U2-08/-09 |
+
+**二、口径必须改成「双锚」，这是本条的真正决定**
+
+原闸门要求每条主题至少认领 1 条真实 CCSS 高中数学码。实测发现**导数、数学归纳法、空间向量、数量积在 CCSS 里没有任何对应码**——微积分整体不在 CCSS，点积只到 `N-VM.5` 的矩阵乘法语境，空间向量完全没有。这正是 Marble 止步 G8 的结构性原因：它的码池到 G8 就断了，高中后半段没有坐标系可挂。
+
+所以 `standards` 的 key 允许 `cn-hs:<条目码>` 作**第二锚点**：`author_marble_hs.py` 里 key 含 `:` 就原样用，否则补 `ccss-math:` 前缀；`validate_marble_hs.py` 的 codes 闸门新建 `code_pool["cn-hs"]`（读 `data/derived/curriculum_std_hs.json` 的 `items[].code`），并输出 `cn-hs codes claimed N/157`（现 21/157）。这样做的代价是**这套数据的锚点不再是纯 CCSS**，文档与 NOTICE 里必须写清楚：分层仍是数据 ODbL-1.0 / 文字 CC-BY-SA-4.0，但「对齐的是两套课标」，不是一套。
+
+**三、叶子分诊（11 → 16 → 13）**
+
+新增 12 条后 leaves 涨到 16，逐条判：`sq_induction`/`cal_deriv_apply`/`v3_app`/`g_line_eq`/`p_normal` 五条 out=0。判出**三条真漏连**并补上：
+
+- `g_circle_eq ← g_line_eq`（hard）：判圆与直线相切/相交要用直线方程与圆心距，原图缺这条等于把相切判据凭空挂上；
+- `a_series ← sq_induction`（soft）：等比求和公式本身用归纳法证；
+- `d_experiment ← p_normal`（soft）：比较处理结果要看采样分布是否近正态。
+
+补的时候先写了反向 `g_line_eq ← g_circle_eq`（soft），与新的 hard 边成环，Kahn 拓扑立刻报错，已删。
+
+最终 leaves **13** = 11 条旧末端 + `cal_deriv_apply`（微积分支末端）、`v3_app`（向量支末端）。这两条都是合法末端，不再补边压数字。
+
+**四、结果**
+
+- `author_marble_hs.py`：topics **89** / edges **177** / codes 206 unique
+- `validate_marble_hs.py`：`gates: OK`；hard 142 / soft 35；接缝 40 主题 / 48 边；reachable 89/89；leaves 13；**G9 22 · G10 31 · G11 29 · G12 7**；域 Algebra 39 · Geometry 30 · Probability 7 · NRP 6 · Data 6 · Mathematical Thinking 1；ccss 185/185；cn-hs 21/157；base 未动 1,810/3,796
+- `build_marble_hs.py`：merged **1,899 主题 / 3,973 边**，重写 `docs/marble-hs-coverage.svg`
+- `author_cn_hs_map.py`：账本 89 条；**主题侧有对应 64 / 无 25**；**课标侧覆盖 113 / 独有 79 → 44**
+- `build_pair.py`：右盘 **1,612 点 / 341 星团**，数学 514（共同 364 · 独有 146 · 学前 4），引力 **3,353**，跨科索 153；`output/web/map3d-pair.html` 1,319,475 B
+
+**五、还剩 44 条课标独有的，是有意留的**
+
+主要是必修的集合（7）、常用逻辑用语（6）、立体几何位置关系（5）、平面向量应用（1）、统计抽样若干、数学建模（4），以及**选修 A–E 整块没逐条抽**（所以「课标独有」严格说是「必修+选必没有」）。按用户口径 G9/G10 先不动，这批留到下一轮。

@@ -147,9 +147,18 @@ def main():
     for c in standards:
         for tp in c["topics"]:
             code_pool[c["slug"]].add(tp["code"])
+    # 第二锚点：中国高中课标条目（D-335）。导数、数学归纳法、空间向量、数量积
+    # 在 CCSS 里没有码，只能挂课标条目；课标条目必须真实存在于抽取产物里。
+    cn_path = os.path.join(ROOT, "data", "derived", "curriculum_std_hs.json")
+    cn_codes = set()
+    if os.path.exists(cn_path):
+        with open(cn_path, encoding="utf-8") as f:
+            cn_codes = {i["code"] for i in json.load(f)["items"]}
+        code_pool["cn-hs"] = cn_codes
     hs_codes = {tp["code"] for c in standards if c["slug"] == "ccss-math"
                 for tp in c["topics"] if tp.get("data", {}).get("gradeLevel") == "High School"}
     claimed = set()
+    cn_claimed = set()
     for t in topics:
         for s in t["standards"]:
             if ":" not in s:
@@ -163,6 +172,10 @@ def main():
                 if code not in hs_codes:
                     err("codes", "%s references a non-high-school code %s" % (t["id"], s))
                 claimed.add(code)
+            elif slug == "cn-hs":
+                cn_claimed.add(code)
+            else:
+                err("codes", "%s references unknown curriculum %s" % (t["id"], slug))
     unclaimed = sorted(hs_codes - claimed)
 
     # ---------- 4 seam ----------
@@ -225,6 +238,7 @@ def main():
     print("ccss HS codes claimed %d / %d" % (len(claimed), len(hs_codes)))
     if unclaimed:
         print("  unclaimed: %s" % ", ".join(unclaimed))
+    print("cn-hs codes claimed  %d / %d" % (len(cn_claimed), len(cn_codes)))
     print("base untouched: %d topics / %d edges, sha %s..." % (len(base), len(base_deps), hs["base"]["sha256"][:12]))
     print("gates: %s" % ("OK" if not errs else "FAIL"))
     if errs:

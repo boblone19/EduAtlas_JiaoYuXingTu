@@ -2,7 +2,7 @@
  "version": "hs-v1",
  "note": "扩展层先修边。指向 mt_ 的边是接缝（挂回 Marble 原库），指向 mtx_ 的边是层内边。hard 边要求前置的年龄上界不超过本主题的起点。",
  "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
- "edgeCount": 142,
+ "edgeCount": 177,
  "dependencies": [
   {
    "topicId": "mtx_n_rat_exp",
@@ -855,6 +855,216 @@
    "prerequisiteId": "mtx_a_series",
    "strength": "soft",
    "reason": "A geometric series is the finite version of exponential growth"
+  },
+  {
+   "topicId": "mtx_sq_arith",
+   "prerequisiteId": "mtx_fn_sequences",
+   "strength": "hard",
+   "reason": "An arithmetic sequence is the linear case of a sequence written as a function"
+  },
+  {
+   "topicId": "mtx_sq_arith",
+   "prerequisiteId": "mtx_fn_linear_rate",
+   "strength": "hard",
+   "reason": "A constant difference is a constant rate of change measured in steps"
+  },
+  {
+   "topicId": "mtx_sq_arith",
+   "prerequisiteId": "mt_HRKzwEQJgO",
+   "strength": "hard",
+   "reason": "Nth-term rules are already written for simple number patterns"
+  },
+  {
+   "topicId": "mtx_sq_induction",
+   "prerequisiteId": "mtx_sq_arith",
+   "strength": "hard",
+   "reason": "Induction is first practised on the summation formulas of sequences"
+  },
+  {
+   "topicId": "mtx_sq_induction",
+   "prerequisiteId": "mtx_a_poly_identity",
+   "strength": "hard",
+   "reason": "Inductive proofs of identities reuse the algebraic expansions proved there"
+  },
+  {
+   "topicId": "mtx_cal_deriv_def",
+   "prerequisiteId": "mtx_fn_features",
+   "strength": "hard",
+   "reason": "Average rate of change is already read as a feature of a function"
+  },
+  {
+   "topicId": "mtx_cal_deriv_def",
+   "prerequisiteId": "mtx_fn_linear_rate",
+   "strength": "hard",
+   "reason": "The constant rate of a line is the limiting case the definition generalises"
+  },
+  {
+   "topicId": "mtx_cal_deriv_def",
+   "prerequisiteId": "mtx_a_graph_solve",
+   "strength": "soft",
+   "reason": "Tangent slopes are read off graphs the learner already interprets"
+  },
+  {
+   "topicId": "mtx_cal_deriv_rules",
+   "prerequisiteId": "mtx_cal_deriv_def",
+   "strength": "hard",
+   "reason": "Rules are derived from the limit definition they replace in practice"
+  },
+  {
+   "topicId": "mtx_cal_deriv_rules",
+   "prerequisiteId": "mtx_a_poly_arith",
+   "strength": "hard",
+   "reason": "Differentiating a polynomial presupposes polynomial algebra"
+  },
+  {
+   "topicId": "mtx_cal_deriv_rules",
+   "prerequisiteId": "mtx_a_rational_expr",
+   "strength": "hard",
+   "reason": "Quotient and chain rules are applied to rational and composite expressions"
+  },
+  {
+   "topicId": "mtx_cal_deriv_apply",
+   "prerequisiteId": "mtx_cal_deriv_rules",
+   "strength": "hard",
+   "reason": "Analysing a curve requires the derivatives it is analysed with"
+  },
+  {
+   "topicId": "mtx_cal_deriv_apply",
+   "prerequisiteId": "mtx_fn_graph_poly_piece",
+   "strength": "hard",
+   "reason": "The shape conclusions refine polynomial graphs already sketched"
+  },
+  {
+   "topicId": "mtx_cal_deriv_apply",
+   "prerequisiteId": "mtx_a_quad_vertex",
+   "strength": "soft",
+   "reason": "A vertex is the quadratic case of a stationary point"
+  },
+  {
+   "topicId": "mtx_v2_basis",
+   "prerequisiteId": "mtx_g_vectors",
+   "strength": "hard",
+   "reason": "Coordinates refine the representation and operations already established"
+  },
+  {
+   "topicId": "mtx_v2_basis",
+   "prerequisiteId": "mtx_fn_transform",
+   "strength": "soft",
+   "reason": "Basis vectors are the coordinate moves already applied to graphs"
+  },
+  {
+   "topicId": "mtx_v2_dot",
+   "prerequisiteId": "mtx_v2_basis",
+   "strength": "hard",
+   "reason": "The dot product is computed on vectors already written in coordinates"
+  },
+  {
+   "topicId": "mtx_v2_dot",
+   "prerequisiteId": "mtx_g_trig_ratios",
+   "strength": "hard",
+   "reason": "Reading an angle out of the dot product uses the cosine ratio"
+  },
+  {
+   "topicId": "mtx_v2_dot",
+   "prerequisiteId": "mtx_trig_unit_circle",
+   "strength": "soft",
+   "reason": "The cosine of the angle is the unit-circle cosine"
+  },
+  {
+   "topicId": "mtx_v3_coords",
+   "prerequisiteId": "mtx_g_circle_eq",
+   "strength": "hard",
+   "reason": "The space distance formula repeats the plane distance derivation"
+  },
+  {
+   "topicId": "mtx_v3_coords",
+   "prerequisiteId": "mtx_v2_basis",
+   "strength": "soft",
+   "reason": "Coordinates in space are the three-axis version of the plane basis"
+  },
+  {
+   "topicId": "mtx_v3_ops",
+   "prerequisiteId": "mtx_g_vectors",
+   "strength": "hard",
+   "reason": "Space vectors inherit the operations defined for plane vectors"
+  },
+  {
+   "topicId": "mtx_v3_ops",
+   "prerequisiteId": "mtx_v3_coords",
+   "strength": "hard",
+   "reason": "Coordinate computation requires the space coordinate system"
+  },
+  {
+   "topicId": "mtx_v3_ops",
+   "prerequisiteId": "mtx_v2_dot",
+   "strength": "hard",
+   "reason": "The space dot product is the plane dot product with one more component"
+  },
+  {
+   "topicId": "mtx_v3_app",
+   "prerequisiteId": "mtx_v3_ops",
+   "strength": "hard",
+   "reason": "Applications are computed with the operations already established"
+  },
+  {
+   "topicId": "mtx_v3_app",
+   "prerequisiteId": "mtx_g_defs",
+   "strength": "hard",
+   "reason": "Normals and direction vectors are stated with the precise definitions of line and plane"
+  },
+  {
+   "topicId": "mtx_v3_app",
+   "prerequisiteId": "mtx_g_proof_congruence",
+   "strength": "soft",
+   "reason": "Vector proofs replace the auxiliary constructions used in synthetic proofs"
+  },
+  {
+   "topicId": "mtx_g_line_eq",
+   "prerequisiteId": "mt_WBdHkc2HTf",
+   "strength": "hard",
+   "reason": "Slope and intercept are already read from a linear graph"
+  },
+  {
+   "topicId": "mtx_g_line_eq",
+   "prerequisiteId": "mtx_a_systems_linear",
+   "strength": "soft",
+   "reason": "Intersections of lines are found by solving the system already taught"
+  },
+  {
+   "topicId": "mtx_p_normal",
+   "prerequisiteId": "mtx_d_dist",
+   "strength": "hard",
+   "reason": "Mean and standard deviation are the parameters of the normal curve"
+  },
+  {
+   "topicId": "mtx_p_normal",
+   "prerequisiteId": "mtx_p_random_var",
+   "strength": "hard",
+   "reason": "A continuous distribution extends the discrete distributions already built"
+  },
+  {
+   "topicId": "mtx_p_normal",
+   "prerequisiteId": "mtx_d_inference",
+   "strength": "soft",
+   "reason": "Inference reads proportions from the curve drawn here"
+  },
+  {
+   "topicId": "mtx_g_circle_eq",
+   "prerequisiteId": "mtx_g_line_eq",
+   "strength": "hard",
+   "reason": "Tangency is decided from the line equation and the distance to the centre"
+  },
+  {
+   "topicId": "mtx_a_series",
+   "prerequisiteId": "mtx_sq_induction",
+   "strength": "soft",
+   "reason": "A summation formula is proved by induction when pattern-spotting is not enough"
+  },
+  {
+   "topicId": "mtx_d_experiment",
+   "prerequisiteId": "mtx_p_normal",
+   "strength": "soft",
+   "reason": "Comparing treatments reads the sampling distribution against the normal curve"
   }
  ]
 }

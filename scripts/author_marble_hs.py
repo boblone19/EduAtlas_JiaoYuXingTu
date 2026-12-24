@@ -10,7 +10,10 @@
   1. 字段与 Marble os-taxonomy v1 的 topics.json 完全同构，一个不多一个不少。
   2. id 一律 mtx_ 前缀，与 base 的 mt_ 不冲突；base 一个字节都不改。
   3. domain 复用 Marble 数学既有 12 个域，不新造域。
-  4. 每条主题至少认领 1 条真实存在的 CCSS 高中数学课标码（185 条全覆盖）。
+  4. 每条主题至少认领 1 个真实锚点：CCSS 高中数学课标码（185 条），或
+     `cn-hs:` 中国高中课标条目（157 条）。第二批起允许「双锚」——导数、数学归纳法、
+     空间向量、数量积在 CCSS 里根本没有对应码（微积分与点积都不在 CCSS），
+     只能拿中国课标条目当第二锚点（D-335）。
   5. 年龄轴：G9=14-15 / G10=15-16 / G11=16-17 / G12=17-18。
   6. 每个「根话题」（无扩展到扩展的先修边）必须有一条指向 base 的边，保证图不断头。
   7. 梯度锚：base 的 Trigonometry basics 上界 15 岁，所以凡 hard 依赖它的主题一律 15 岁起。
@@ -503,6 +506,84 @@ TOPICS = [
      ["Compare two strategies by expected payoff including costs",
       "Choose a fair decision rule between two options"],
      "If {{name}} compares two insurance plans, can they weigh the cost of each outcome by its probability instead of comparing premiums only?"),
+
+    # ===== 第二批：按中国课标双向对照的缺口补（D-335） =====
+    # 对照见 docs/cn-hs-map.md：这 13 条补的是「课标有、Marble 全库无」里属于
+    # 高二高三的主体——数列、导数、平面与空间向量、直线方程、正态分布。
+    # 其中导数、数学归纳法、空间向量、数量积在 CCSS 里没有对应码（微积分不在
+    # CCSS，点积也不在），所以 standards 允许挂 cn-hs: 课标条目做第二锚点。
+    ("sq_arith", "PROCEDURAL", "Algebra",
+     "Arithmetic Sequences", 15, 16, ["F-BF.2", "F-LE.2"],
+     "Read an arithmetic sequence from its recursive and explicit forms, move between the nth-term rule and a term's value, and sum the first n terms by pairing them.",
+     ["Write the explicit rule for a sequence that starts at 7 and rises by 4",
+      "Derive the sum of the first n terms from Gauss's pairing argument"],
+     "If {{name}} is given the fifth term and the common difference, can they produce the nth-term rule and the sum of the first twenty terms?"),
+    ("sq_induction", "PROCEDURAL", "Mathematical Thinking",
+     "Mathematical Induction", 16, 17, ["cn-hs:X一-U1-09"],
+     "Prove a statement for all natural numbers by establishing a base case and showing the successor step, and recognise where induction is the only available proof.",
+     ["Prove that the sum of the first n odd numbers is n squared by induction",
+      "Find the step that fails when a false statement is 'proved' by induction"],
+     "If {{name}} proves a summation formula, do they state the base case and then use the n case to reach n plus one?"),
+    ("cal_deriv_def", "CONCEPTUAL", "Algebra",
+     "The Derivative as an Instantaneous Rate", 16, 17, ["cn-hs:X一-U2-01", "cn-hs:X一-U2-03"],
+     "Move from average rate of change over an interval to the instantaneous rate at a point, and read the derivative as the slope of the tangent line.",
+     ["Shrink the interval on a distance-time graph and watch the average rate approach the tangent slope",
+      "Explain why the derivative at a point is a limit rather than a quotient of two numbers"],
+     "If {{name}} is asked for the speed at an instant, can they explain why an interval is needed first and then made arbitrarily small?"),
+    ("cal_deriv_rules", "PROCEDURAL", "Algebra",
+     "Differentiation Rules", 16, 17, ["cn-hs:X一-U2-05", "cn-hs:X一-U2-06"],
+     "Differentiate power, exponential, logarithmic and trigonometric functions, apply the sum, product, quotient and chain rules, and use a table of standard derivatives.",
+     ["Differentiate a polynomial and a product of two functions",
+      "Differentiate a composite function such as sin(3x + 1) with the chain rule"],
+     "If {{name}} differentiates a product, do they apply the product rule instead of multiplying the two derivatives?"),
+    ("cal_deriv_apply", "PROCEDURAL", "Algebra",
+     "Derivatives and the Shape of a Graph", 17, 18, ["cn-hs:X一-U2-07", "cn-hs:X一-U2-08"],
+     "Use the sign of the derivative to decide where a function rises or falls, locate stationary points, and distinguish maxima from minima on a closed interval.",
+     ["Find the intervals of increase and decrease of a cubic from its derivative",
+      "Locate the extreme values of a function on a closed interval and justify each one"],
+     "If {{name}} finds a stationary point, can they use the sign change of the derivative to say whether it is a maximum or a minimum?"),
+    ("v2_basis", "CONCEPTUAL", "Geometry",
+     "Bases and Coordinates for Plane Vectors", 15, 16, ["N-VM.1", "N-VM.4a", "N-VM.4b"],
+     "Express any plane vector as a combination of two non-parallel basis vectors, decompose a vector into orthogonal components, and compute with vector coordinates.",
+     ["Write a vector as a sum of multiples of two given non-parallel vectors",
+      "Convert a geometric vector statement into coordinate arithmetic and back"],
+     "If {{name}} is given two non-parallel vectors, can they express a third vector in terms of them and say why the expression is unique?"),
+    ("v2_dot", "PROCEDURAL", "Geometry",
+     "The Dot Product, Projection and Angle", 15, 16, ["cn-hs:M三-U1-06", "cn-hs:M三-U1-07"],
+     "Compute the dot product geometrically and in coordinates, read the angle between two vectors from it, test perpendicularity, and interpret the projection of one vector on another.",
+     ["Decide whether two vectors are perpendicular from their dot product",
+      "Compute the angle between two vectors given in coordinates"],
+     "If {{name}} needs the angle between two vectors, do they reach for the dot product rather than drawing the triangle?"),
+    ("v3_coords", "REPRESENTATIONAL", "Geometry",
+     "Coordinates in Space", 16, 17, ["cn-hs:X二-U1-01", "cn-hs:X二-U1-02"],
+     "Extend the coordinate plane to three dimensions, plot points and read off coordinates, and derive the distance between two points in space.",
+     ["Plot a point in space and name its three coordinates",
+      "Derive the space distance formula from two applications of Pythagoras"],
+     "If {{name}} is given two points in space, can they compute the distance without drawing the solid?"),
+    ("v3_ops", "PROCEDURAL", "Geometry",
+     "Vectors in Space", 16, 17, ["cn-hs:X二-U1-03", "cn-hs:X二-U1-05", "cn-hs:X二-U1-06", "cn-hs:X二-U1-07"],
+     "Carry the plane-vector operations into space: addition, scalar multiples, the basis theorem, orthogonal decomposition, coordinates, dot product and projection.",
+     ["Express a space vector in a given basis and in coordinates",
+      "Compute a space dot product and use it to test perpendicularity"],
+     "If {{name}} works in space, do they keep the same operation rules they already used in the plane?"),
+    ("v3_app", "PROCEDURAL", "Geometry",
+     "Space Vectors Applied to Solids", 16, 17, ["cn-hs:X二-U1-08", "cn-hs:X二-U1-09", "cn-hs:X二-U1-10", "cn-hs:X二-U1-12"],
+     "Describe lines and planes with direction and normal vectors, then compute angles and distances in solids and prove position relations without auxiliary constructions.",
+     ["Find a normal vector to a plane through three given points",
+      "Compute the angle between a line and a plane in a cuboid"],
+     "If {{name}} must find the distance from a point to a plane, can they set up a normal vector instead of constructing a perpendicular?"),
+    ("g_line_eq", "PROCEDURAL", "Geometry",
+     "Lines and Their Equations", 15, 16, ["HSG-GPE.B.4", "HSG-GPE.B.5", "HSG-GPE.B.6"],
+     "Read slope and intercept from a line, choose among point-slope, two-point and general forms, decide parallelism and perpendicularity from slopes, and compute distances to a line.",
+     ["Write the equation of a line through two points in general form",
+      "Decide from the slopes whether two lines are parallel, perpendicular or neither"],
+     "If {{name}} has two points, can they produce the line equation and then the distance from a third point to that line?"),
+    ("p_normal", "CONCEPTUAL", "Probability",
+     "The Normal Distribution", 17, 18, ["S-ID.4", "cn-hs:X三-U2-08", "cn-hs:X三-U2-09"],
+     "Recognise a normal distribution from its bell shape and parameters, use the mean and standard deviation to locate typical values, and interpret areas under the curve as proportions.",
+     ["Estimate the proportion of a normal population within one standard deviation",
+      "Explain how changing the standard deviation changes the width of the curve"],
+     "If {{name}} is told a variable is normally distributed with a given mean and standard deviation, can they say what fraction lies above a particular value?"),
 ]
 
 # ---------------------------------------------------------------- 先修边
@@ -655,6 +736,45 @@ EDGES = [
     ("g_coord_proof", "g_matrices", "soft", "Matrix transformations give a coordinate proof of congruence"),
     ("p_random_var", "p_perm_comb", "hard", "A distribution over counted outcomes needs permutations and combinations"),
     ("fn_exp_vs_poly", "a_series", "soft", "A geometric series is the finite version of exponential growth"),
+
+    # --- 第三轮：第二批主题（补中国课标缺口）的先修边 ---
+    ("sq_arith", "fn_sequences", "hard", "An arithmetic sequence is the linear case of a sequence written as a function"),
+    ("sq_arith", "fn_linear_rate", "hard", "A constant difference is a constant rate of change measured in steps"),
+    ("sq_arith", "mt_HRKzwEQJgO", "hard", "Nth-term rules are already written for simple number patterns"),
+    ("sq_induction", "sq_arith", "hard", "Induction is first practised on the summation formulas of sequences"),
+    ("sq_induction", "a_poly_identity", "hard", "Inductive proofs of identities reuse the algebraic expansions proved there"),
+    ("cal_deriv_def", "fn_features", "hard", "Average rate of change is already read as a feature of a function"),
+    ("cal_deriv_def", "fn_linear_rate", "hard", "The constant rate of a line is the limiting case the definition generalises"),
+    ("cal_deriv_def", "a_graph_solve", "soft", "Tangent slopes are read off graphs the learner already interprets"),
+    ("cal_deriv_rules", "cal_deriv_def", "hard", "Rules are derived from the limit definition they replace in practice"),
+    ("cal_deriv_rules", "a_poly_arith", "hard", "Differentiating a polynomial presupposes polynomial algebra"),
+    ("cal_deriv_rules", "a_rational_expr", "hard", "Quotient and chain rules are applied to rational and composite expressions"),
+    ("cal_deriv_apply", "cal_deriv_rules", "hard", "Analysing a curve requires the derivatives it is analysed with"),
+    ("cal_deriv_apply", "fn_graph_poly_piece", "hard", "The shape conclusions refine polynomial graphs already sketched"),
+    ("cal_deriv_apply", "a_quad_vertex", "soft", "A vertex is the quadratic case of a stationary point"),
+    ("v2_basis", "g_vectors", "hard", "Coordinates refine the representation and operations already established"),
+    ("v2_basis", "fn_transform", "soft", "Basis vectors are the coordinate moves already applied to graphs"),
+    ("v2_dot", "v2_basis", "hard", "The dot product is computed on vectors already written in coordinates"),
+    ("v2_dot", "g_trig_ratios", "hard", "Reading an angle out of the dot product uses the cosine ratio"),
+    ("v2_dot", "trig_unit_circle", "soft", "The cosine of the angle is the unit-circle cosine"),
+    ("v3_coords", "g_circle_eq", "hard", "The space distance formula repeats the plane distance derivation"),
+    ("v3_coords", "v2_basis", "soft", "Coordinates in space are the three-axis version of the plane basis"),
+    ("v3_ops", "g_vectors", "hard", "Space vectors inherit the operations defined for plane vectors"),
+    ("v3_ops", "v3_coords", "hard", "Coordinate computation requires the space coordinate system"),
+    ("v3_ops", "v2_dot", "hard", "The space dot product is the plane dot product with one more component"),
+    ("v3_app", "v3_ops", "hard", "Applications are computed with the operations already established"),
+    ("v3_app", "g_defs", "hard", "Normals and direction vectors are stated with the precise definitions of line and plane"),
+    ("v3_app", "g_proof_congruence", "soft", "Vector proofs replace the auxiliary constructions used in synthetic proofs"),
+    ("g_line_eq", "mt_WBdHkc2HTf", "hard", "Slope and intercept are already read from a linear graph"),
+    ("g_line_eq", "a_systems_linear", "soft", "Intersections of lines are found by solving the system already taught"),
+    ("p_normal", "d_dist", "hard", "Mean and standard deviation are the parameters of the normal curve"),
+    ("p_normal", "p_random_var", "hard", "A continuous distribution extends the discrete distributions already built"),
+    ("p_normal", "d_inference", "soft", "Inference reads proportions from the curve drawn here"),
+
+    # --- 第三轮叶子分诊：三条真漏连（不是为压叶子数凑的） ---
+    ("g_circle_eq", "g_line_eq", "hard", "Tangency is decided from the line equation and the distance to the centre"),
+    ("a_series", "sq_induction", "soft", "A summation formula is proved by induction when pattern-spotting is not enough"),
+    ("d_experiment", "p_normal", "soft", "Comparing treatments reads the sampling distribution against the normal curve"),
 ]
 
 TYPE_DEFAULT = "CONCEPTUAL"
@@ -685,7 +805,7 @@ def build():
             "centrality": round(indeg[full(tid)] / (n - 1), 4),
             "evidence": ev,
             "assessmentPrompt": prompt,
-            "standards": ["ccss-math:" + c for c in codes],
+            "standards": [c if ":" in c else "ccss-math:" + c for c in codes],
             "ageRangeStart": a0,
             "ageRangeEnd": a1,
         })
@@ -703,7 +823,8 @@ def build():
     tp = {
         "version": "hs-v1",
         "note": "Marble Skill Taxonomy 的高中扩展层（Mathematics，Grade 9-12）。字段与 os-taxonomy v1 的 topics.json 同构；"
-                "id 用 mtx_ 前缀，与上游 mt_ 不冲突；domain 复用上游 12 个数学域；每条主题至少认领 1 条 CCSS 高中数学课标码。"
+                "id 用 mtx_ 前缀，与上游 mt_ 不冲突；domain 复用上游 12 个数学域；每条主题至少认领 1 个真实锚点"
+                "（ccss-math: 高中码或 cn-hs: 中国高中课标条目）。"
                 "生成脚本 scripts/author_marble_hs.py，校验 scripts/validate_marble_hs.py。",
         "base": {
             "repo": "https://github.com/withmarbleapp/os-taxonomy",
