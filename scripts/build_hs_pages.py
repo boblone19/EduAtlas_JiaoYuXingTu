@@ -41,6 +41,7 @@ SECTIONS = [
     ("1.4", 24, 32, "充分条件与必要条件"),
     ("1.5", 33, 40, "全称量词与存在量词"),
     ("2.1", 44, 50, "等式性质与不等式性质"),
+    ("2.2", 51, 56, "基本不等式"),
 ]
 SKIP = set()             # 1.2 已进管线（原人工定稿页在 D-346 之前）
 
@@ -181,6 +182,8 @@ def render(blocks, out, in_box=False):
                 out.append(f'<p class="sol">{txt}</p>')
         elif k == "note":
             out.append(f'<aside class="note"><b>想一想</b>{txt}</aside>')
+        elif k == "h3":
+            out.append(f'<p class="grp">{txt}</p>')
         elif k == "h2":
             out.append(h2_html(b))
         elif k == "figure":
@@ -301,6 +304,14 @@ def _reshape(sec, blocks):
     """
     if sec == "2.1":
         return _reshape_21(blocks)
+    if sec == "2.2":
+        blocks = _reshape_22(blocks)
+        # 同一段里剩下的两处小错，直接换字
+        _fix_text(blocks, "即x2=1", "即 x<sup>2</sup>=1")
+        _fix_text(blocks, "=128=9", "=" + _frac("18", "2") + "=9")
+        # 练习 2（2）：教材是 ≤，文本层把「≤」的横线丢了，抽成 <
+        _fix_text(blocks, '<√(xy)', '≤√(xy)')
+        return blocks
     if sec != "1.2":
         return blocks
     out = []
@@ -456,6 +467,74 @@ def _reshape_21(blocks):
                 if k >= 0:                      # 第 9 题粘在（D）尾巴上，拆出来
                     out.append({"kind": "raw", "html": '<p class="sub">'
                                 + nxt[k:].replace("9.证明", "9. 证明", 1) + '</p>'})
+            continue
+        out.append(b)
+        i += 1
+    return out
+
+
+def _reshape_22(blocks):
+    """2.2 基本不等式（书内页 51–56）的定点整形。
+
+    这一节的排版坑集中在两处推导上：教材把公式编号「（1）」「①②③④⑤」排成
+    行末右对齐的小字，文本层按阅读顺序接在句子里（「…可得√ab≤(a+b)/2，（1）当且
+    仅当…」），一接就把两句话挤进一段；「要证／只要证」的五步是五个居中式，
+    也被并成一段。逐处按原页重写，不做正则猜测。
+    """
+    out, i = [], 0
+    while i < len(blocks):
+        b = blocks[i]
+        t = b.get("text") or ""
+        # p51 上：引导句 + 居中公式 + 右对齐编号（1）+ 续句
+        if t.startswith("特别地，如果a>0，b>0") and "（1）当且仅当" in t:
+            out.append({"kind": "raw", "html": (
+                '<p>特别地，如果 a&gt;0，b&gt;0，我们用 √a，√b 分别代替上式中的 a，b，可得</p>'
+                '<p class="eq">√(ab)≤' + _frac("a+b", "2")
+                + '<span class="tag">（1）</span></p>'
+                '<p>当且仅当 a=b 时，等号成立．</p>')})
+            i += 1
+            continue
+        # p51 下：分析过程五步，一步一个居中式
+        if t.strip() == "要证" and i + 1 < len(blocks):
+            out.append({"kind": "raw", "html": (
+                '<p>要证</p>'
+                '<p class="eq">√(ab)≤' + _frac("a+b", "2") + '，①</p>'
+                '<p class="eq">只要证 2√(ab)≤a+b．②</p>'
+                '<p class="eq">要证②，只要证 2√(ab)-a-b≤0．③</p>'
+                '<p class="eq">要证③，只要证 -(√a-√b)<sup>2</sup>≤0．④</p>'
+                '<p class="eq">要证④，只要证 (√a-√b)<sup>2</sup>≥0．⑤</p>'
+                '<p>显然，⑤成立，当且仅当 a=b 时，⑤中的等号成立．</p>')})
+            j = i + 1                       # 紧接着那块是上面重写掉的正文
+            if j < len(blocks) and "①" in (blocks[j].get("text") or ""):
+                j += 1
+            i = j
+            continue
+        # 例 3 的推导被拆成「由」+ 下一块公式：教材里「由」和公式同段，接回去
+        if t.strip() == "由" and i + 1 < len(blocks):
+            nxt = blocks[i + 1].get("text") or ""
+            if '<span class="frac">' in nxt:
+                out.append({"kind": "raw", "html": "<p>由 " + nxt + "</p>"})
+                i += 2
+                continue
+        # p53 练习 3：x²+1/x 的分式没配上，AQ 出来是 x²+x1₂
+        if t.startswith("3.当x取什么值时"):
+            out.append({"kind": "raw", "html": (
+                '<p class="sub">3. 当 x 取什么值时，x<sup>2</sup>+' + _frac("1", "x")
+                + ' 取得最小值？最小值是多少？</p>')})
+            i += 1
+            continue
+        # p55 习题 1（1）：分母 x-1 的减号被吞，分式展平成 x+1/x1-
+        if "求x+" in t.replace(" ", "") and t.rstrip().endswith("-"):
+            out.append({"kind": "raw", "html": (
+                '<p class="sub">1.（1）已知 x&gt;1，求 x+' + _frac("1", "x-1")
+                + ' 的最小值；</p>')})
+            i += 1
+            continue
+        # p55 习题 1（2）：根号盖住 x（10-x），文本层只剩 √x
+        if "求√x（10-x）" in t:
+            out.append({"kind": "raw", "html": (
+                '<p class="sub">（2）求 √(x(10-x)) 的最大值．</p>')})
+            i += 1
             continue
         out.append(b)
         i += 1

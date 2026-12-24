@@ -114,6 +114,8 @@ class Feeder:
         self.left = None
         # 当前 prev 属于哪个块列表（正文 / 某个框的 inner）。换了区域就不接续。
         self.owner = None
+        # 「习题」下的三档小标题还等着落哪一档（见 feed 里的说明）
+        self.edge = []
 
     def restart(self):
         """换区域（进框 / 出框 / 换页）时断掉段落节奏，left 重新量。"""
@@ -143,6 +145,10 @@ class Feeder:
                         "bbox": [round(ln.x0, 1), round(ln.y - ln.size, 1),
                                  round(ln.x1 + 150, 1), round(ln.y + ln.size * 0.35, 1)],
                         "size": round(ln.size, 1)})
+            # 「习题 x.y」是蓝丝带上的 26pt 标题，走的是这条分支（不是 classify），
+            # 三档小标题的桩要在这里就挂上，等 extract 按位置落词。
+            if plain.startswith("习题"):
+                self.edge = ["复习巩固", "综合运用", "拓广探索"]
             self.prev = None
             return
         # 只有标题词、没有编号的小节标题（如「并集」「交集」「补集」）：教材用 23.5 黑体、
@@ -158,6 +164,9 @@ class Feeder:
             return
 
         kind = classify(plain)
+        if kind == "exercise":
+            # 「习题 x.y」下面按三档分块；「练习」没有分档，清空
+            self.edge = ["复习巩固", "综合运用", "拓广探索"] if plain.startswith("习题") else []
         prev_txt = self.prev["text"] if self.prev else ""
         # 上一行是否以标点收尾（句末/逗号/冒号/右括号都算）。没有标点结尾 = 句子还没说完，
         # 这一行必然是它的续行。
@@ -418,6 +427,14 @@ def extract(pdf: str, a: int, b: int) -> dict:
         # 图注带：每张图正下方那一窄条。page_lines 用它区分「图注」和「正文里的图号引用」。
         zones = [(f.x0 - 10, f.y1 - 6, f.x1 + 10, f.y1 + 45) for f in figs]
         body, side = page_lines(page, None, zones)
+        # 习题里的三档小标题（复习巩固／综合运用／拓广探索）用方正黑体 FZHTJW 12pt 排，
+        # 这套字的 ToUnicode 是坏的：PyMuPDF 取出来是「ܭ˸ ڍ」，decode_char 认不出就整行丢，
+        # 页面上的三档全靠这几行，丢了习题就成了一大片没有分档的题。
+        # 字取不回来，但字**框**还在，所以按基线位置给它们插桩；词按人教 A 版「习题」
+        # 的固定体例（复习巩固→综合运用→拓广探索）顺序落，不猜字形。
+        edges = sorted(sp["chars"][0][2][1] for sp in page.get_texttrace()
+                       if sp["font"].startswith("FZHTJW") and 11 <= sp["size"] <= 13.5
+                       and len(sp["chars"]) == 4)
         tables = page_tables(page)
         pbands = _practice_bands(page)
         feeder.left = None        # 左边界是页内量；prev 留着，跨页续句还要靠它
@@ -430,6 +447,13 @@ def extract(pdf: str, a: int, b: int) -> dict:
         fi = 0
         prev_bot = 0.0
         for ln in body:
+            # 三档小标题的桩：越过它的第一行出现时先把它插进去（同「练习」标签的落位法）
+            while edges and edges[0] <= ln.y - 1:
+                ey = edges.pop(0)
+                if feeder.edge:
+                    blocks.append({"kind": "h3", "text": feeder.edge.pop(0),
+                                   "page": pno + 1, "y": round(ey, 1)})
+                    feeder.prev = None
             # 表格：三线表区块里的文字按行收进去，别再按段落流排（教材是单列表 + 表题）
             hit = next((t for t in tables if t[1] - 2 <= ln.y <= t[3] + 2), None)
             if hit:
@@ -498,6 +522,13 @@ def extract(pdf: str, a: int, b: int) -> dict:
         for _, by0, _, _ in pbands:    # 页尾剩余的「练习」标签（标签下没有正文时就落在页末）
             blocks.append({"kind": "h2", "text": "练习", "tag": "practice",
                            "page": pno + 1, "y": round(by0, 1)})
+
+        while edges:                   # 页尾剩余的三档标题桩
+            ey = edges.pop(0)
+            if feeder.edge:
+                blocks.append({"kind": "h3", "text": feeder.edge.pop(0),
+                               "page": pno + 1, "y": round(ey, 1)})
+                feeder.prev = None
 
         sbx = side_boxes(page)
         for ln in side:

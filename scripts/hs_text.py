@@ -35,6 +35,11 @@ import unicodedata
 
 MATH_FONT = ("E-B", "E-H")    # 方正数学字体（斜体 E-BX9、正体 E-BZ9，另有 E-H 一套）
 SKIP_FONT = ("FzBookMaker",)  # 书版生成的装饰字（花边/图标），不是正文
+# 纯括号：分式上下层的括号多是外面再包一层的包装（（(a+b)/2）²），不是分量本身
+_PAREN = ("（", "）", "(", ")", "［", "］", "[", "]", "｛", "｝", "{", "}")
+# 标点不能当分子/分母：教材的填空下划线、答案横线也是短细横线，线下的「；」「，」
+# 一旦被当成分母，整页就会冒出「1/；」这种假分式（1.1、1.2 各有几处）。
+_PUNCT = set("，。；：、？！,.;:?!“”\"'·…—-")
 
 # 少数符号落在私用区 / CJK 区，glyph id 与真字符没有算术关系，只能查表。
 # 每条都是按上下文认的（「A【?】B」→⊆、「用符号“【?】”表示」→∀ …），样本见 D-329。
@@ -108,13 +113,16 @@ class Line:
 
 def _render(grp: list[dict]) -> tuple[str, str]:
     """一组（按 x 排好的）字符 → (html, plain)。grp 里可以混入带 frac 的伪字符。"""
-    main = max(c["size"] for c in grp)
+    # 根号「√」按字面排要盖住内容，字号天生比正文大（实测 34 vs 24.7），
+    # 让它参与定主字号的话，同一行的上标会被判成下标。定主字号时把它排除。
+    cand = [c["size"] for c in grp if c.get("t") != "√"] or [c["size"] for c in grp]
+    main = max(cand)
     big = [c for c in grp if c["size"] >= main * 0.9]
     main_base = max(big, key=lambda c: c["size"])["base"]
     html = plain = ""
     for c in grp:
-        if c.get("frac"):
-            html += c["frac"]
+        if c.get("frac") or c.get("raw"):
+            html += c.get("frac") or c["raw"]
             plain += c.get("fplain", "∕")
             continue
         small = c["size"] < main * 0.78
@@ -147,13 +155,51 @@ def _is_short(grp: list[dict]) -> bool:
     """像分子/分母的短串：不超过 5 个字、宽不超过 64pt、没有中文。"""
     if not grp or len(grp) > 5:
         return False
+    if any("frac" in c or "raw" in c for c in grp):   # 已是分式/已包好的根号，不再配对
+        return False
     w = max(c["x1"] for c in grp) - min(c["x0"] for c in grp)
     if w > 64:
         return False
-    return not any("\u4e00" <= c["t"] <= "\u9fff" for c in grp)
+    return not any("\u4e00" <= c.get("t", "") <= "\u9fff" for c in grp)
 
 
-def _fracs(groups: list[list[dict]]):
+def _frac_lines(page) -> list[tuple[float, float, float]]:
+    """分式的分数线：短、细、水平的描边。
+
+    2.2 起分式的分子分母比正文小一号（21.4 vs 24.7），基线间距 22pt，超过原来 21 的上界；
+    但「22 与正文行距 28 只差 6」直接放宽并不安全。教材每一条分数线都画了描边
+    （实测 width≈0.33，宽 5–70pt），拿它做锚点：只有当横线真的压在分子分母之间、
+    并且 x 覆盖两者时才放宽。
+    """
+    out = []
+    for dr in page.get_drawings():
+        w = dr.get("width") or 0
+        if w > 1.4:                       # 表格线、栏框虚线都比这个粗
+            continue
+        for it in dr["items"]:
+            if it[0] == "l":
+                a, b = it[1], it[2]
+                # 上限 45：分式的分数线很短（实测 9–30pt），长横线是答案栏/分栏线
+                if abs(a.y - b.y) < 0.9 and 4 < abs(b.x - a.x) < 45:
+                    out.append((min(a.x, b.x), max(a.x, b.x), (a.y + b.y) / 2))
+            elif it[0] == "re":
+                r = it[1]
+                if r.height < 1.6 and 4 < r.width < 45:
+                    out.append((r.x0, r.x1, (r.y0 + r.y1) / 2))
+    # 同一条横线常被拆成几段（每个字符一段，字体不同就断开），先按 y 相接合并：
+    # 根号横线尤其明显，不合并的话「√ab」的横线只盖得住 a。
+    out.sort(key=lambda t: (round(t[2], 1), t[0]))
+    merged = []
+    for x0, x1, y in out:
+        if merged and abs(merged[-1][2] - y) < 1.2 and x0 - merged[-1][1] < 2.5:
+            m = merged[-1]
+            merged[-1] = (m[0], max(m[1], x1), round((m[2] + y) / 2, 2))
+        else:
+            merged.append((x0, x1, y))
+    return merged
+
+
+def _fracs(groups: list[list[dict]], hlines: list | None = None):
     """找出上下配对的分子/分母，返回 [(上组, 下组, 中心x)]。"""
     out = []
     used = set()
@@ -168,7 +214,17 @@ def _fracs(groups: list[list[dict]]):
             dy = min(c["base"] for c in dn) - uy
             # 分式的分子/分母比正文略小一号，基线间距实测 17–21pt（a>(a+b)/2>b 这种行内分式），
             # 死卡 17 会让它们退回成「a2+b」这种串。正文行距在 28pt 以上，21 不会跨行误配。
-            if not (6.0 <= dy <= 21.0):
+            lim = 21.0
+            if hlines:
+                dx0_, dx1_ = min(c["x0"] for c in dn), max(c["x1"] for c in dn)
+                span0, span1 = min(ux0, dx0_), max(ux1, dx1_)
+                for hx0, hx1, hy in hlines:
+                    if hy <= uy + 1 or hy >= min(c["base"] for c in dn) - 1:
+                        continue
+                    if hx0 - 4 <= span0 and span1 <= hx1 + 4:
+                        lim = 26.0        # 有分数线压着，才敢放宽两行之间的距离
+                        break
+            if not (6.0 <= dy <= lim):
                 continue
             dx0, dx1 = min(c["x0"] for c in dn), max(c["x1"] for c in dn)
             ov = min(ux1, dx1) - max(ux0, dx0)
@@ -242,6 +298,129 @@ def page_lines(page, side_boxes_: list | None = None, cap_zones: list | None = N
 
     _sz = sorted(c["size"] for c in chars)
     med = _sz[len(_sz) // 2] if _sz else 0.0        # 本页正文字号（中位），用来判「半号字」
+    frac_lines = _frac_lines(page)                  # 分数线：给 _fracs 当锚点
+
+    # 分数线锚定的分式：先在字符层配对，再分行。
+    # 2.2 起分子分母与正文同号（24.7pt），分子基线只比正文高 6pt，先分行就会被并进正文行，
+    # 之后按「组」配对永远配不上（组里含中文，_is_short 直接否掉）。
+    # 判据：分子落在横线上方 0.8–22pt 的最近一层、分母落在下方同样距离的最近一层，
+    # x 中心被横线左右各放 10pt 圈住，且两层都不含中文。
+    if frac_lines:
+        taken, stack = set(), []
+        for hx0, hx1, hy in frac_lines:
+            # 根号的横线也是短细横线，位置在「√」正上方。它一旦被当成分数线，
+            # 「用 √a，√b 分别代替」就会被拼成「√a / √ab」这种假分式。
+            if any(c.get("t") == "√" and abs(c["x1"] - hx0) < 9 and 2 <= c["base"] - hy <= 28
+                   for c in chars):
+                continue
+            layers = []
+            for sign in (1, -1):                    # 1 = 分子（base 在横线上方）
+                # x 必须被分数线本身圈住（只放 4pt）：2.2 的横线离正文基线只有 4pt，
+                # 放 10pt 会把同一行的「，」「叫」收进来，分母层反而先命中正文。
+                # 括号单独占一层时（（(a+b)/2）² 的外层括号）是包装不是分量，选层时先摘掉。
+                band = [c for c in chars if id(c) not in taken
+                        and hx0 - 4 <= (c["x0"] + c["x1"]) / 2 <= hx1 + 4
+                        and c.get("t") not in _PAREN
+                        and c.get("t", "") not in _PUNCT
+                        and 0.8 <= (hy - c["base"]) * sign <= 22]
+                if not band:
+                    layers.append([])
+                    continue
+                best = min(abs(c["base"] - hy) for c in band)
+                layer = [c for c in band if abs(c["base"] - hy) <= best + 1.0]
+                # 贴着这一层的上/下标要跟着走：1/x² 的分母是「x + 右上角的 2」，
+                # 只按最近一层取，x² 里的 2 会被落下一层、分母只剩一个孤零零的 2。
+                lb = max(c["base"] for c in layer)
+                smin = min(c["size"] for c in layer)
+                ids = {id(c) for c in layer}
+                for c in chars:
+                    if id(c) in taken or id(c) in ids or c.get("t") in _PAREN:
+                        continue
+                    if abs(c["base"] - lb) > 9:
+                        continue
+                    # 只带「比这一层字更小」的字（真上标），否则同一行的「，」「叫」
+                    # 只要贴着就会并进来，分子变成含中文，整条分式被否掉。
+                    if c["size"] >= smin * 0.9:
+                        continue
+                    if any(abs(c["x0"] - o["x1"]) < 3 or abs(o["x0"] - c["x1"]) < 3 for o in layer):
+                        layer.append(c)
+                layers.append(layer)
+            up, dn = layers
+            if not up or not dn:
+                continue
+            if any("\u4e00" <= c.get("t", "") <= "\u9fff" for c in up + dn):
+                continue
+            # 分子分母是同一个分式的两半，字号必然相近；横线上下的上标/正文行不会。
+            su = max(c["size"] for c in up)
+            sd = max(c["size"] for c in dn)
+            if not (0.75 <= su / max(sd, 0.1) <= 1.35):
+                continue
+            # 分数线要和分子/分母同量级。填空下划线与答案横线往往比字长得多。
+            wu = max(c["x1"] for c in up) - min(c["x0"] for c in up)
+            wd = max(c["x1"] for c in dn) - min(c["x0"] for c in dn)
+            wl = hx1 - hx0
+            if wl < 0.7 * max(wu, wd) or wl > 2.2 * max(wu, wd) + 6:
+                continue
+            # 分子分母要压在线的正中间：填空题的「0」和后面的「01」都偏向线的两侧。
+            uc = (min(c["x0"] for c in up) + max(c["x1"] for c in up)) / 2
+            dc = (min(c["x0"] for c in dn) + max(c["x1"] for c in dn)) / 2
+            if abs((uc + dc) / 2 - (hx0 + hx1) / 2) > 6:
+                continue
+            span0 = min(c["x0"] for c in up + dn)
+            span1 = max(c["x1"] for c in up + dn)
+            if span0 < hx0 - 12 or span1 > hx1 + 12:      # 收进来的比分数线宽太多，不是它
+                continue
+            nu, _ = _render(sorted(up, key=lambda c: c["x0"]))
+            de, _ = _render(sorted(dn, key=lambda c: c["x0"]))
+            if not nu or not de:
+                continue
+            stack.append({"frac": f'<span class="frac"><span class="fn">{nu}</span>'
+                                  f'<span class="fd">{de}</span></span>',
+                          "fplain": "%s/%s" % ("".join(c.get("t", "") for c in up),
+                                               "".join(c.get("t", "") for c in dn)),
+                          "x0": hx0, "x1": hx1, "base": hy,
+                          "size": max([c["size"] for c in up + dn] or [med or 24.0])})
+            taken.update(id(c) for c in up + dn)
+        if stack:
+            chars = [c for c in chars if id(c) not in taken] + stack
+
+        # 根号覆盖：教材的根号是「√ 字符 + 一条压在内容上方的横线」，文本层只有 √。
+        # 不把横线覆盖的字收进来，「√ab」会读成 √a 再乘 b（2.2 满页都是这种）。
+        taken2, roots = set(), []
+        for r in [c for c in chars if c.get("t") == "√"]:
+            best = None
+            for hx0, hx1, hy in frac_lines:
+                d = r["base"] - hy
+                if not (1.0 <= d <= r["size"] * 0.95):
+                    continue
+                # 横线左端允许比 √ 的框左沿再往右 12pt（半个字宽）：
+                # 教材根号的横线是从 √ 的顶部斜挑之后才起笔的，天然比字框短一截。
+                if not (hx0 - 12 <= r["x0"] and hx1 >= r["x1"] - 2):
+                    continue
+                if best is None or d < best[0]:
+                    best = (d, hx0, hx1)
+            if not best:
+                continue
+            _, hx0, hx1 = best
+            cov = [c for c in chars if id(c) != id(r) and id(c) not in taken2
+                   and c.get("t") != "√"
+                   # 左界取 √ 自身的左沿：教材里被根号盖住的字与 √ 是重叠排的
+                   # （√ 255.7–267.6、a 260.8–272.7），从横线左端起算会把 a 漏掉。
+                   and r["x0"] - 1 <= c["x0"] and c["x1"] <= hx1 + 4
+                   and abs(c["base"] - r["base"]) <= 8]
+            if not cov:
+                continue
+            body, body_plain = _render(sorted(cov, key=lambda c: c["x0"]))
+            if not body.strip():
+                continue
+            html = "√" + body if (len(cov) == 1 and len(body_plain) == 1) else "√(" + body + ")"
+            roots.append({"raw": html, "fplain": "√(" + body_plain + ")",
+                          "x0": r["x0"], "x1": max(hx1, r["x1"]), "base": r["base"],
+                          "size": max(c["size"] for c in cov)})
+            taken2.add(id(r))
+            taken2.update(id(c) for c in cov)
+        if roots:
+            chars = [c for c in chars if id(c) not in taken2] + roots
 
     def in_box(c):
         return any(b[0] - 2 <= c["x0"] and c["x1"] <= b[2] + 2
@@ -265,7 +444,7 @@ def page_lines(page, side_boxes_: list | None = None, cap_zones: list | None = N
     def build(gs):
         if not gs:
             return []
-        fracs = _fracs(gs)
+        fracs = _fracs(gs, frac_lines)
         killed = set()
         pseudo = []
         for up, dn, cx in fracs:
@@ -306,17 +485,26 @@ def page_lines(page, side_boxes_: list | None = None, cap_zones: list | None = N
                 continue
             # 插图里的顶点/边标签（A、B、C、D、l、O…）由绘图软件用三分之一字号单独排，
             # 会挂到正文行尾（「…垂直,A」）。真上下标（x²、a₁）字号在 0.6 倍以上，不会被误伤。
+            # 分式/根号伪字符没有 t，不参与这两条剔除。
             g = [c for c in g
-                 if not (c["size"] < gmax * 0.5 and len(c["t"]) == 1 and not c["t"].isdigit())]
+                 if "frac" in c or "raw" in c
+                 or not (c["size"] < gmax * 0.5 and len(c.get("t", "")) == 1
+                         and not c["t"].isdigit())]
             # 图中的尺寸数字（1、2、3、4…）同样是插图标注：统一用带「+」前缀的子集斜体排出，
             # 正文上标不会走这种字体，故按字体 + 字号双条件剔除。
             g = [c for c in g
-                 if not ("+" in c.get("f", "") and c["size"] < gmax * 0.6 and len(c["t"]) <= 2)]
+                 if "frac" in c or "raw" in c
+                 or not ("+" in c.get("f", "") and c["size"] < gmax * 0.6 and len(c.get("t", "")) <= 2)]
             if not g:
                 continue
             html, plain = _render(g)
-            out.append(Line(html, plain, max(c["size"] for c in g),
-                            max(c["base"] for c in g),
+            # 行的字号取「次大」：一行里最大的那个常是根号的 34pt，拿它当行字号会把
+            # 一整行行内公式（「x+1/x≥2√x·1/x=2」）误判成节标题（h1 的判据是 ≥34）。
+            ss = sorted(c["size"] for c in g)
+            lsize = ss[-2] if len(ss) >= 2 else ss[-1]
+            bases = [c["base"] for c in g if c.get("t") != "√"] or [c["base"] for c in g]
+            out.append(Line(html, plain, lsize,
+                            max(bases),
                             min(c["x0"] for c in g), max(c["x1"] for c in g),
                             [c for c in g if "t" in c]))
         return out
@@ -527,7 +715,10 @@ def page_figures(page, box_y=(), side_rects=()) -> list:
     out = []
     for k, c in enumerate(clusters):
         if has_line[k]:
-            if c.width < 100 or c.height < 10:     # 数轴：扁，但够宽
+            # 带描边的簇里最容易混进「数轴那种一条长横线」的假图：扁且不宽的一律丢。
+            # 但不能只看宽——2.2 探究框里那张圆（430.5,114.9,524.5,209.4，94×94）也被
+            # 并进了一条零高横线，只按「宽≥100」卡会把整张圆丢掉。
+            if c.height < 40 and (c.width < 100 or c.height < 10):
                 continue
         elif c.width < 50 or c.height < 30:
             continue
