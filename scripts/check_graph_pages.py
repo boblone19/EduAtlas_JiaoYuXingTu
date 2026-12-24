@@ -26,6 +26,40 @@ WEB = {"math": os.path.join(ROOT, "output", "web", "math"),
        # 物理（D-337）：同上，键 = unit_id（phy-g8a-u1 这种）
        "phy": os.path.join(ROOT, "output", "web", "phy")}
 RE = re.compile(r'<script id="ugraph" type="application/json">(.*?)</script>', re.S)
+# A11（D-338）：双星系图的引力必须与 clean 图同一份。图页的点在页面上换了 id（语文小学是
+# ug.chn-<册>.u<单元>.<序>），所以比对时先做别名，再断言「能接的边一条都不许少」。
+PAIR = os.path.join(ROOT, "output", "web", "map3d-pair.html")
+CLEAN = os.path.join(ROOT, "data", "derived", "unlock_edges_clean.json")
+PRX = re.compile(r"const DATA = (\{.*?\});\n", re.S)
+CRX = re.compile(r"^c:(chn-g\d[ab])-u(\d+)-i(\d+)$")
+
+
+def pair_alias(pid):
+    m = CRX.match(pid or "")
+    return "ug.%s.u%s.%s" % (m.group(1), m.group(2), m.group(3)) if m else pid
+
+
+def check_pair():
+    """返回 (图上引力度数, clean 图能接的边数, 缺口列表)。缺口非空就是图页静默丢了引力。"""
+    if not (os.path.exists(PAIR) and os.path.exists(CLEAN)):
+        return 0, 0, []
+    m = PRX.search(io.open(PAIR, encoding="utf-8").read())
+    if not m:
+        return 0, 0, ["map3d-pair：找不到 DATA 数据块"]
+    g = json.loads(m.group(1))["gal"][0]
+    id2i = {p["id"]: i for i, p in enumerate(g["pts"]) if p.get("id")}
+    have = {(e[0], e[1]) for e in g["edges"]}
+    need = 0
+    gaps = []
+    for e in json.load(io.open(CLEAN, encoding="utf-8"))["edges"]:
+        ia, ib = id2i.get(pair_alias(e["a"])), id2i.get(pair_alias(e["b"]))
+        if ia is None or ib is None:
+            continue                      # 端点不在这张图上（跨学段 / 无知识点层），不算丢
+        need += 1
+        if (ia, ib) not in have:
+            gaps.append("%s → %s" % (e["a"], e["b"]))
+    return len(g["edges"]), need, gaps
+
 
 
 def num(u):
@@ -144,6 +178,15 @@ def main():
              + (links, text_only, len(errs))))
     for e in errs[:12]:
         print("   ", e)
+
+    # A11（D-338）：双星系图的引力与 clean 图逐条比，端点不在这张图上的不算丢。
+    pn, pneed, pgaps = check_pair()
+    print("A11 图卡引力：图上 %d 条 · clean 图能接 %d 条 · 缺 %d 条" % (pn, pneed, len(pgaps)))
+    for e in pgaps[:6]:
+        print("   ", e)
+    if pgaps:
+        errs.append("map3d-pair：%d 条 clean 边没接上图" % len(pgaps))
+
     if errs:
         print("停：先跑 build_unit_graph_block.py 再重跑册页；数字不许手改。")
         sys.exit(1)

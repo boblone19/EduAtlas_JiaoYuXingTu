@@ -697,7 +697,7 @@ def build_cn():
 
     # 引力：主图的 pre 是按主图 pts 下标写的，这里按 id 重新映射到 pair 的下标
     # （D-236：id 对已在替换语文点之前翻好，见 _pre_ids）
-    ix = {p["id"]: i for i, p in enumerate(pts)}
+    ix = {p["id"]: i for i, p in enumerate(pts) if p.get("id")}
     edges, miss = [], 0
     for ida, idb, hh in _pre_ids:
         ia, ib = ix.get(ida), ix.get(idb)
@@ -705,6 +705,37 @@ def build_cn():
             miss += 1
             continue
         edges.append([ia, ib, hh])
+
+    # ---- D-338：图卡的引力必须与册页同源 ----
+    # 上面这条路只覆盖「主图 pre 里能按 id 翻回来」的边，实测只有数学 + 英语（865 条）：
+    #   ① 语文点在这张图上换了 id（小学语文是 ug.chn-<册>.u<单元>.<序>），主图的 c:chn-... 一条都对不上；
+    #   ② 物理 / 化学根本不在主图里（build_sci_grid 才把它们摊进来），45 条边连机会都没有。
+    # 册页上的「先会 / 解锁」早就按 clean 图算，图页却是另一套数字——同一个事实两个入口。
+    # 所以这里把 clean 图（闸门洗过、与册页同一份）按 id 再并一遍，缺的补上，重复的不加。
+    _CLN = os.path.join(ROOT, "data", "derived", "unlock_edges_clean.json")
+    _RX_CHN = re.compile(r"^c:(chn-g\d[ab])-u(\d+)-i(\d+)$")
+
+    def _pid(x):
+        """语文小学点在图上换了 id，用一条别名规则对上；其余科目 id 一致。"""
+        m = _RX_CHN.match(x or "")
+        return "ug.%s.u%s.%s" % (m.group(1), m.group(2), m.group(3)) if m else x
+
+    _have = {(ia, ib) for ia, ib, _ in edges}
+    cln_added = cln_dup = cln_miss = 0
+    if os.path.exists(_CLN):
+        for e in json.load(open(_CLN, encoding="utf-8"))["edges"]:
+            ia, ib = ix.get(_pid(e["a"])), ix.get(_pid(e["b"]))
+            if ia is None or ib is None:
+                cln_miss += 1
+                continue
+            if (ia, ib) in _have:
+                cln_dup += 1
+                continue
+            _have.add((ia, ib))
+            edges.append([ia, ib, 1 if e["w"] == "hard" else 0])
+            cln_added += 1
+    print("引力：主图 %d 条（按 id 回接 %d 失败）· clean 图补 %d 条（重复 %d / 端点不在图上 %d）"
+          % (len(edges) - cln_added, miss, cln_added, cln_dup, cln_miss))
 
     # ---- 单元 → 单元 的引力（D-309）----
     # 点边是点对点的，星团卡片却要回答「这一团先会哪个团、解锁哪个团」。
