@@ -235,6 +235,24 @@ LEDGER = [
      "直线位置的几何要素、斜率、方程形式、交点、两点与点到直线距离"),
     ("mtx_p_normal", ["X三-U2-08", "X三-U2-09"], "same", "",
      "正态分布的特征、均值与方差的含义"),
+
+    # ── 第三批（D-339）：预科内容，中国高中课标未列条目，一律 none/not_in_std ──
+    # 这批是本项目按 AP Calculus AB/BC 与 AP Precalculus 新写的，不做中国侧对照。
+    ("mtx_cal_limit_intro", [], "none", "not_in_std", "极限内容，中国课标未列条目"),
+    ("mtx_cal_continuity", [], "none", "not_in_std", "连续性与介值定理，中国课标未列条目"),
+    ("mtx_cal_antideriv", [], "none", "not_in_std", "原函数与不定积分，中国课标未列条目"),
+    ("mtx_cal_integral_accum", [], "none", "not_in_std", "定积分与累积，中国课标未列条目"),
+    ("mtx_cal_ftc", [], "none", "not_in_std", "微积分基本定理，中国课标未列条目"),
+    ("mtx_cal_int_apply", [], "none", "not_in_std", "积分求面积体积，中国课标未列条目"),
+    ("mtx_cal_int_avg", [], "none", "not_in_std", "平均值与净变化，中国课标未列条目"),
+    ("mtx_cal_diffeq", [], "none", "not_in_std", "微分方程与斜率场，中国课标未列条目"),
+    ("mtx_cal_logistic", [], "none", "not_in_std", "logistic 模型，中国课标未列条目"),
+    ("mtx_calc_param", [], "none", "not_in_std", "参数方程，中国课标未列条目"),
+    ("mtx_calc_polar", [], "none", "not_in_std", "极坐标，中国课标未列条目"),
+    ("mtx_calc_vec_motion", [], "none", "not_in_std", "向量值函数与平面运动，中国课标未列条目"),
+    ("mtx_ser_converge", [], "none", "not_in_std", "无穷级数收敛判别，中国课标未列条目"),
+    ("mtx_ser_power", [], "none", "not_in_std", "幂级数与泰勒展开，中国课标未列条目"),
+    ("mtx_calc_matrix_det", [], "none", "not_in_std", "行列式与线性变换，中国课标未列条目"),
 ]
 
 REL_CN = {"same": "对应", "cn_more": "课标更细", "mtx_more": "Marble 更宽",

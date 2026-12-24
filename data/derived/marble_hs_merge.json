@@ -10,11 +10,11 @@
  },
  "counts": {
   "baseTopics": 1810,
-  "extTopics": 89,
-  "mergedTopics": 1899,
+  "extTopics": 104,
+  "mergedTopics": 1914,
   "baseEdges": 3796,
-  "extEdges": 177,
-  "mergedEdges": 3973
+  "extEdges": 210,
+  "mergedEdges": 4006
  },
  "baseByAgeEnd": {
   "<=8": 488,
@@ -25,13 +25,13 @@
  },
  "extByGrade": {
   "G9": 22,
-  "G10": 31,
-  "G11": 29,
-  "G12": 7
+  "G10": 32,
+  "G11": 35,
+  "G12": 15
  },
  "extByDomain": {
-  "Algebra": 39,
-  "Geometry": 30,
+  "Algebra": 51,
+  "Geometry": 33,
   "Probability": 7,
   "Number Representation & Place Value": 6,
   "Data & Statistics": 6,
@@ -41,9 +41,6 @@
  "extLeaves": [
   "mtx_n_complex_roots",
   "mtx_a_ineq_two_var",
-  "mtx_fn_graph_exp_log",
-  "mtx_fn_exp_vs_poly",
-  "mtx_g_conics",
   "mtx_g_geo_model",
   "mtx_trig_model",
   "mtx_trig_inverse",
@@ -51,7 +48,14 @@
   "mtx_d_experiment",
   "mtx_p_decision",
   "mtx_cal_deriv_apply",
-  "mtx_v3_app"
+  "mtx_v3_app",
+  "mtx_cal_int_apply",
+  "mtx_cal_int_avg",
+  "mtx_cal_logistic",
+  "mtx_calc_polar",
+  "mtx_calc_vec_motion",
+  "mtx_ser_power",
+  "mtx_calc_matrix_det"
  ],
  "extTopics": [
   {
@@ -506,7 +510,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "A-SSE.4",
@@ -525,7 +529,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 5,
+   "out": 7,
    "seam": 1,
    "codes": [
     "F-IF.1",
@@ -544,7 +548,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 2,
+   "out": 3,
    "seam": 0,
    "codes": [
     "F-IF.4",
@@ -619,7 +623,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 3,
    "seam": 0,
    "codes": [
     "F-IF.7d"
@@ -637,7 +641,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 3,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "F-IF.7e"
@@ -751,7 +755,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 3,
-   "out": 3,
+   "out": 4,
    "seam": 1,
    "codes": [
     "F-LE.1a",
@@ -772,7 +776,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 3,
+   "out": 4,
    "seam": 1,
    "codes": [
     "F-LE.1b"
@@ -790,7 +794,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 4,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "F-LE.3"
@@ -1098,7 +1102,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 5,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "HSG-GPE.A.3"
@@ -1137,7 +1141,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 2,
+   "out": 3,
    "seam": 2,
    "codes": [
     "HSG-GMD.A.1",
@@ -1220,7 +1224,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "N-VM.6",
@@ -1244,7 +1248,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 6,
+   "out": 7,
    "seam": 1,
    "codes": [
     "F-TF.1",
@@ -1321,7 +1325,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 2,
-   "out": 2,
+   "out": 3,
    "seam": 2,
    "codes": [
     "S-ID.1",
@@ -1561,7 +1565,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 3,
-   "out": 1,
+   "out": 2,
    "seam": 1,
    "codes": [
     "F-BF.2",
@@ -1595,8 +1599,8 @@
    ],
    "grade": "G11",
    "source": "ext",
-   "in": 3,
-   "out": 1,
+   "in": 4,
+   "out": 2,
    "seam": 0,
    "codes": [
     "F-IF.6"
@@ -1614,7 +1618,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 3,
-   "out": 1,
+   "out": 3,
    "seam": 0,
    "codes": []
   },
@@ -1646,7 +1650,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 2,
+   "out": 4,
    "seam": 0,
    "codes": [
     "N-VM.1",
@@ -1730,7 +1734,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 2,
    "seam": 1,
    "codes": [
     "HSG-GPE.B.4",
@@ -1754,6 +1758,249 @@
    "seam": 0,
    "codes": [
     "S-ID.4"
+   ]
+  },
+  {
+   "id": "mtx_cal_limit_intro",
+   "name": "Limits and How to Estimate Them",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_cal_continuity",
+   "name": "Continuity and the Intermediate Value Theorem",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_cal_antideriv",
+   "name": "Antiderivatives and Indefinite Integrals",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_cal_integral_accum",
+   "name": "Accumulation and the Definite Integral",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_cal_ftc",
+   "name": "The Fundamental Theorem of Calculus",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_cal_int_apply",
+   "name": "Areas and Volumes by Integration",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_cal_int_avg",
+   "name": "Average Value and Net Change",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_cal_diffeq",
+   "name": "Slope Fields and Separable Equations",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_cal_logistic",
+   "name": "Exponential and Logistic Growth Models",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_calc_param",
+   "name": "Parametric Equations and Curves",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_calc_polar",
+   "name": "Polar Coordinates and Polar Curves",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_calc_vec_motion",
+   "name": "Vector-Valued Functions and Motion in the Plane",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_ser_converge",
+   "name": "Infinite Series and Convergence Tests",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_ser_power",
+   "name": "Power Series and Taylor Polynomials",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": []
+  },
+  {
+   "id": "mtx_calc_matrix_det",
+   "name": "Determinants and Linear Transformations",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "N-VM.10",
+    "N-VM.12"
    ]
   }
  ]

@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "note": "预科（pre-college）锚点池：Marble 上游 21 套课标全部止于高中毕业线（CCSS 高中数学 185 个码，无导数、无三维向量、无点积、无数学归纳法）。本文件按公开课程大纲的【单元编号】建锚，条目短名由本项目自写，不复制大纲原文，也不虚构官方细目号。code 形如 <curriculum>:<unit>/<slug>。",
+  "version": 2,
+  "note": "预科（pre-college）锚点池：Marble 上游 21 套课标全部止于高中毕业线（CCSS 高中数学 185 个码，无极限、无积分、无导数、无三维向量、无点积、无数学归纳法）。本文件按公开课程大纲的【单元编号】建锚，条目短名由本项目自写，不复制大纲原文，也不虚构官方细目号。code 形如 <curriculum>:<unit>/<slug>。",
   "curricula": [
     {
       "slug": "ap-calculus-ab",
@@ -9,12 +9,35 @@
       "sourceUrl": "https://apcentral.collegeboard.org/courses/ap-calculus-ab",
       "license": "大纲编号为公开事实；条目短名为本项目自写",
       "topics": [
+        {"code": "U1/limits", "unit": "Unit 1 Limits and Continuity", "title": "Estimating limits from graphs and tables; limit laws; one-sided and infinite limits", "age": 15},
+        {"code": "U1/continuity", "unit": "Unit 1 Limits and Continuity", "title": "Continuity at a point and on an interval; types of discontinuity; intermediate value theorem", "age": 16},
         {"code": "U2/deriv-def", "unit": "Unit 2 Differentiation: Definition and Fundamental Properties", "title": "Average and instantaneous rate of change, derivative as a limit", "age": 16},
         {"code": "U2/rules", "unit": "Unit 2 Differentiation: Definition and Fundamental Properties", "title": "Power, constant, sum, product and quotient rules; derivatives of sin, cos, e^x, ln x", "age": 16},
         {"code": "U3/chain-rule", "unit": "Unit 3 Differentiation: Composite, Implicit, and Inverse Functions", "title": "Chain rule, implicit differentiation, higher-order derivatives", "age": 16},
         {"code": "U4/context", "unit": "Unit 4 Contextual Applications of Differentiation", "title": "Interpret the derivative in context; straight-line motion position, velocity, acceleration", "age": 17},
         {"code": "U5/analyze", "unit": "Unit 5 Analytical Applications of Differentiation", "title": "Increasing and decreasing intervals, first derivative test, concavity, second derivative test, curve sketching", "age": 17},
-        {"code": "U5/optimize", "unit": "Unit 5 Analytical Applications of Differentiation", "title": "Candidates test for absolute extrema; optimization problems", "age": 17}
+        {"code": "U5/optimize", "unit": "Unit 5 Analytical Applications of Differentiation", "title": "Candidates test for absolute extrema; optimization problems", "age": 17},
+        {"code": "U6/antideriv", "unit": "Unit 6 Integration and Accumulation of Change", "title": "Antiderivatives and indefinite integrals; basic integration rules", "age": 16},
+        {"code": "U6/riemann", "unit": "Unit 6 Integration and Accumulation of Change", "title": "Riemann sums, accumulation functions, the definite integral as a limit", "age": 16},
+        {"code": "U6/ftc", "unit": "Unit 6 Integration and Accumulation of Change", "title": "Fundamental theorem of calculus, both parts", "age": 17},
+        {"code": "U7/diffeq", "unit": "Unit 7 Differential Equations", "title": "Slope fields; separable differential equations; particular solutions from initial conditions", "age": 17},
+        {"code": "U7/logistic", "unit": "Unit 7 Differential Equations", "title": "Exponential and logistic models with differential equations", "age": 18},
+        {"code": "U8/area-volume", "unit": "Unit 8 Applications of Integration", "title": "Area between curves; volumes with disc, washer and cross-section methods", "age": 17},
+        {"code": "U8/average", "unit": "Unit 8 Applications of Integration", "title": "Average value of a function; accumulated change and net change", "age": 17}
+      ]
+    },
+    {
+      "slug": "ap-calculus-bc",
+      "name": "AP Calculus BC — Course and Exam Description (College Board, 2020)",
+      "version": "2020 CED",
+      "sourceUrl": "https://apcentral.collegeboard.org/courses/ap-calculus-bc",
+      "license": "大纲编号为公开事实；条目短名为本项目自写",
+      "topics": [
+        {"code": "U9/param", "unit": "Unit 9 Parametric Equations, Polar Coordinates, and Vector-Valued Functions", "title": "Parametric curves, derivatives of parametric functions, arc length", "age": 16},
+        {"code": "U9/polar", "unit": "Unit 9 Parametric Equations, Polar Coordinates, and Vector-Valued Functions", "title": "Polar coordinates, polar curves, area in polar form", "age": 17},
+        {"code": "U9/vector-motion", "unit": "Unit 9 Parametric Equations, Polar Coordinates, and Vector-Valued Functions", "title": "Vector-valued functions; motion in the plane with velocity and acceleration vectors", "age": 17},
+        {"code": "U10/convergence", "unit": "Unit 10 Infinite Sequences and Series", "title": "Convergence and divergence; comparison, ratio and integral tests; alternating series", "age": 17},
+        {"code": "U10/taylor", "unit": "Unit 10 Infinite Sequences and Series", "title": "Power series, radius of convergence, Taylor and Maclaurin polynomials", "age": 18}
       ]
     },
     {
@@ -24,7 +47,12 @@
       "sourceUrl": "https://apcentral.collegeboard.org/courses/ap-precalculus",
       "license": "大纲编号为公开事实；条目短名为本项目自写",
       "topics": [
-        {"code": "U4/vectors", "unit": "Unit 4 Functions Involving Parameters, Vectors, and Matrices", "title": "Vector components, magnitude and direction; vector arithmetic; vector-valued functions", "age": 15}
+        {"code": "U1/polynomial-rational", "unit": "Unit 1 Polynomial and Rational Functions", "title": "Polynomial and rational functions, zeros, asymptotes and end behaviour", "age": 15},
+        {"code": "U2/exponential-log", "unit": "Unit 2 Exponential and Logarithmic Functions", "title": "Exponential and logarithmic functions, modelling and inverse relationship", "age": 15},
+        {"code": "U3/trig-polar", "unit": "Unit 3 Trigonometric and Polar Functions", "title": "Trigonometric functions, sinusoidal models, polar coordinates and polar functions", "age": 16},
+        {"code": "U4/vectors", "unit": "Unit 4 Functions Involving Parameters, Vectors, and Matrices", "title": "Vector components, magnitude and direction; vector arithmetic; vector-valued functions", "age": 15},
+        {"code": "U4/parametric", "unit": "Unit 4 Functions Involving Parameters, Vectors, and Matrices", "title": "Parametric functions, planar motion, parametrically defined circles and lines", "age": 16},
+        {"code": "U4/matrices", "unit": "Unit 4 Functions Involving Parameters, Vectors, and Matrices", "title": "Matrix operations, inverse and determinant, linear transformations", "age": 16}
       ]
     },
     {

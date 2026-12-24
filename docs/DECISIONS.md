@@ -7621,3 +7621,38 @@ p10「数学中一些常用的数集及其记法」是本章唯一一张表，�
 **已知边界**：当前只处理「单列表 + 一行表题」，因为本章只有这一张。多行表头、多列、合并单元格
 都没有实现——真遇到时按列边界（横线的 x 端点）切列，不要用字符间隙猜，否则 `(或自然数集)`
 这种带括号的长句子会切错。
+
+## D-340 预科内容补齐：范围定为「大学之前」，新增 15 条把 AP 微积分与 Precalc 填上（2026-12-24）
+
+用户把口径定死：**范围就是大学之前**——Marble 数学 = 3 岁到预科（AP 同级），也就是 K-12 + AP。D-338 只做了 12 个预科**锚点**，够给已有 8 条主题挂上，但 AP 大纲本身的内容层是空的，这一轮补内容。
+
+**先纠一个数**：上界是 **18 岁不是 19**。G12 的年龄带 17–18，AP 课程在 16–18 内；18–19 已属大学一年级。闸门 `schema` 对 14–18 之外直接报错——本轮把 logistic 写成 18-19 就被当场拦下，改回 17-18。
+
+**池子扩到 31 条码**：AP Calculus AB 全 8 单元 15 条、AP Calculus BC 的 Unit 9–10 共 5 条、AP Precalculus 四单元 6 条、IB AA HL 5 条（仍按单元编号建锚，短名自写）。
+
+**新增 15 条主题**（`TOPICS` 第三批）：
+
+| 支线 | 主题 | 年龄 |
+| --- | --- | --- |
+| 极限 | `cal_limit_intro` 极限的估计 / `cal_continuity` 连续性与介值定理 | 15-16 / 16-17 |
+| 反演 | `cal_antideriv` 原函数与不定积分 | 16-17 |
+| 累积 | `cal_integral_accum` 累积与定积分 / `cal_ftc` 微积分基本定理 | 16-17 / 17-18 |
+| 积分应用 | `cal_int_apply` 面积与体积 / `cal_int_avg` 平均值与净变化 | 17-18 |
+| 微分方程 | `cal_diffeq` 斜率场与可分离方程 / `cal_logistic` 指数与 logistic 模型 | 17-18 |
+| 参数极坐标 | `calc_param` 参数方程 / `calc_polar` 极坐标 | 16-17 |
+| 运动 | `calc_vec_motion` 向量值函数与平面运动 | 17-18 |
+| 级数 | `ser_converge` 收敛判别 / `ser_power` 幂级数与泰勒 | 17-18 |
+| 线性 | `calc_matrix_det` 行列式与线性变换（`N-VM.10`/`N-VM.12` + AP Precalc U4） | 16-17 |
+
+**先修边 33 条**，主线是 极限 → 连续 →（导数）→ 原函数 → 累积 → 基本定理 → 应用；另加 微分方程支、参数/极坐标/运动支、级数支、线性支。
+
+**闸门抓到两处错，都改了**：
+
+1. `cal_logistic` 写 18-19 → schema 报「age range outside 14-18」；
+2. `cal_limit_intro ← fn_graph_rational` 写成 hard，但 `fn_graph_rational` 是 16 岁起、`cal_limit_intro` 是 15 岁起 → graph 闸门报「hard edge goes backwards in age」。改法是**换真前置**：hard 挂 `fn_features`（14 岁起，区间/端点行为的语言正是描述极限用的），`fn_graph_rational` 降为 soft（洞与渐近线是极限第一次可见的地方）。
+
+**叶子分诊 19 → 17**：判出两条真漏连——`cal_deriv_def ← cal_continuity`（hard，可导必连续，反例全是间断点）、`calc_vec_motion ← calc_param`（soft，位置向量就是路径的参数化）。其余新增末端（积分应用、平均值、logistic、极坐标、级数、行列式）都是支线收口，登记在 `docs/marble-hs.md` §6 的 17 行清单里。
+
+**实测结果**：topics **104** / edges **210**（hard 160 / soft 50）；`gates: OK`；reachable 104/104；leaves 17；**G9 22 · G10 32 · G11 35 · G12 15**；域 Algebra 51 · Geometry 33 · Probability 7 · NRP 6 · Data 6 · Math Thinking 1；ccss **185/185**；预科 **31/31**（AB 15 · BC 5 · Precalc 6 · IB 5）；cn-hs **0/157**；merged **1,914 主题 / 4,006 边**；星图右盘 **1,627 点 / 341 星团 / 引力 3,386**（内部 162 + 接缝 48）。
+
+**口径代价要记住**：数据层现在同时挂四套锚（CCSS + AP AB + AP BC + AP Precalc + IB），页面与文档引用时必须写清哪一层，"对齐 CCSS" 这句话只对其中 81 条成立。

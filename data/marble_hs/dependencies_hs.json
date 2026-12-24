@@ -2,7 +2,7 @@
  "version": "hs-v1",
  "note": "扩展层先修边。指向 mt_ 的边是接缝（挂回 Marble 原库），指向 mtx_ 的边是层内边。hard 边要求前置的年龄上界不超过本主题的起点。",
  "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
- "edgeCount": 177,
+ "edgeCount": 210,
  "dependencies": [
   {
    "topicId": "mtx_n_rat_exp",
@@ -1065,6 +1065,204 @@
    "prerequisiteId": "mtx_p_normal",
    "strength": "soft",
    "reason": "Comparing treatments reads the sampling distribution against the normal curve"
+  },
+  {
+   "topicId": "mtx_cal_limit_intro",
+   "prerequisiteId": "mtx_fn_features",
+   "strength": "hard",
+   "reason": "Reading intervals and end behaviour is the language in which a limit near a point is described"
+  },
+  {
+   "topicId": "mtx_cal_limit_intro",
+   "prerequisiteId": "mtx_fn_graph_rational",
+   "strength": "soft",
+   "reason": "Holes and asymptotes on a rational graph are where a limit first becomes visible"
+  },
+  {
+   "topicId": "mtx_cal_continuity",
+   "prerequisiteId": "mtx_fn_graph_rational",
+   "strength": "soft",
+   "reason": "Removable and infinite discontinuities are exactly the holes and asymptotes already met"
+  },
+  {
+   "topicId": "mtx_cal_continuity",
+   "prerequisiteId": "mtx_cal_limit_intro",
+   "strength": "hard",
+   "reason": "Continuity is defined by comparing a limit with the function value, so limits come first"
+  },
+  {
+   "topicId": "mtx_cal_deriv_def",
+   "prerequisiteId": "mtx_cal_continuity",
+   "strength": "hard",
+   "reason": "Differentiability is only defined where the function is continuous, and every counterexample is a discontinuity"
+  },
+  {
+   "topicId": "mtx_cal_continuity",
+   "prerequisiteId": "mtx_fn_def",
+   "strength": "soft",
+   "reason": "Domain questions decide where continuity can even be asked"
+  },
+  {
+   "topicId": "mtx_cal_antideriv",
+   "prerequisiteId": "mtx_cal_deriv_rules",
+   "strength": "hard",
+   "reason": "An antiderivative is found by reversing each differentiation rule, so the rules must already be fluent"
+  },
+  {
+   "topicId": "mtx_cal_antideriv",
+   "prerequisiteId": "mtx_fn_graph_exp_log",
+   "strength": "soft",
+   "reason": "Recognising exponential and logarithmic shapes helps identify their antiderivatives"
+  },
+  {
+   "topicId": "mtx_cal_integral_accum",
+   "prerequisiteId": "mtx_cal_limit_intro",
+   "strength": "hard",
+   "reason": "A definite integral is the limit of a sum, so the limit idea is the entry condition"
+  },
+  {
+   "topicId": "mtx_cal_integral_accum",
+   "prerequisiteId": "mtx_fn_linear_rate",
+   "strength": "soft",
+   "reason": "Accumulating a rate only makes sense once constant and changing rates are distinguished"
+  },
+  {
+   "topicId": "mtx_cal_ftc",
+   "prerequisiteId": "mtx_cal_integral_accum",
+   "strength": "hard",
+   "reason": "The theorem is stated about the accumulation function defined by the integral"
+  },
+  {
+   "topicId": "mtx_cal_ftc",
+   "prerequisiteId": "mtx_cal_antideriv",
+   "strength": "hard",
+   "reason": "Evaluating a definite integral needs an antiderivative, which is the other half of the theorem"
+  },
+  {
+   "topicId": "mtx_cal_int_apply",
+   "prerequisiteId": "mtx_cal_ftc",
+   "strength": "hard",
+   "reason": "Every area or volume computation runs through evaluating a definite integral"
+  },
+  {
+   "topicId": "mtx_cal_int_apply",
+   "prerequisiteId": "mtx_g_volume_reason",
+   "strength": "soft",
+   "reason": "Volume formulas for solids of revolution grow out of the reasoning about slices"
+  },
+  {
+   "topicId": "mtx_cal_int_avg",
+   "prerequisiteId": "mtx_cal_ftc",
+   "strength": "hard",
+   "reason": "Average value is an integral divided by an interval length"
+  },
+  {
+   "topicId": "mtx_cal_int_avg",
+   "prerequisiteId": "mtx_d_dist",
+   "strength": "soft",
+   "reason": "Average value sits beside centre and spread as a summary of a quantity"
+  },
+  {
+   "topicId": "mtx_cal_diffeq",
+   "prerequisiteId": "mtx_cal_antideriv",
+   "strength": "hard",
+   "reason": "Solving a separable equation is antidifferentiating both sides"
+  },
+  {
+   "topicId": "mtx_cal_diffeq",
+   "prerequisiteId": "mtx_fn_exp_growth",
+   "strength": "soft",
+   "reason": "Growth models are the context in which slope fields first appear"
+  },
+  {
+   "topicId": "mtx_cal_logistic",
+   "prerequisiteId": "mtx_cal_diffeq",
+   "strength": "hard",
+   "reason": "The logistic model is a differential equation with a carrying capacity built in"
+  },
+  {
+   "topicId": "mtx_cal_logistic",
+   "prerequisiteId": "mtx_fn_exp_vs_poly",
+   "strength": "soft",
+   "reason": "Comparing growth families prepares the argument for a ceiling on growth"
+  },
+  {
+   "topicId": "mtx_calc_param",
+   "prerequisiteId": "mtx_g_line_eq",
+   "strength": "hard",
+   "reason": "A line is the first curve written parametrically, and its equation must already be fluent"
+  },
+  {
+   "topicId": "mtx_calc_param",
+   "prerequisiteId": "mtx_fn_def",
+   "strength": "soft",
+   "reason": "A parametrisation is a pair of functions, so function notation is assumed"
+  },
+  {
+   "topicId": "mtx_calc_polar",
+   "prerequisiteId": "mtx_trig_unit_circle",
+   "strength": "hard",
+   "reason": "Polar coordinates are read off the unit circle as an angle and a radius"
+  },
+  {
+   "topicId": "mtx_calc_polar",
+   "prerequisiteId": "mtx_g_conics",
+   "strength": "soft",
+   "reason": "Several polar curves are conic sections seen from the focus"
+  },
+  {
+   "topicId": "mtx_calc_vec_motion",
+   "prerequisiteId": "mtx_calc_param",
+   "strength": "soft",
+   "reason": "A position vector as a function of time is a parametrisation of the path"
+  },
+  {
+   "topicId": "mtx_calc_vec_motion",
+   "prerequisiteId": "mtx_v2_basis",
+   "strength": "hard",
+   "reason": "Position, velocity and acceleration are all plane vectors in component form"
+  },
+  {
+   "topicId": "mtx_calc_vec_motion",
+   "prerequisiteId": "mtx_cal_deriv_def",
+   "strength": "hard",
+   "reason": "Velocity is the derivative of position, so differentiation must already be in place"
+  },
+  {
+   "topicId": "mtx_ser_converge",
+   "prerequisiteId": "mtx_a_series",
+   "strength": "hard",
+   "reason": "A geometric series is the one case where the sum is known, and every test is compared against it"
+  },
+  {
+   "topicId": "mtx_ser_converge",
+   "prerequisiteId": "mtx_sq_arith",
+   "strength": "soft",
+   "reason": "Arithmetic progressions give the simplest divergent example to argue from"
+  },
+  {
+   "topicId": "mtx_ser_power",
+   "prerequisiteId": "mtx_ser_converge",
+   "strength": "hard",
+   "reason": "A power series is studied by asking where it converges"
+  },
+  {
+   "topicId": "mtx_ser_power",
+   "prerequisiteId": "mtx_cal_deriv_rules",
+   "strength": "soft",
+   "reason": "Taylor coefficients are built from successive derivatives"
+  },
+  {
+   "topicId": "mtx_calc_matrix_det",
+   "prerequisiteId": "mtx_g_matrices",
+   "strength": "hard",
+   "reason": "The determinant is defined on the matrices whose operations are already met"
+  },
+  {
+   "topicId": "mtx_calc_matrix_det",
+   "prerequisiteId": "mtx_v2_basis",
+   "strength": "soft",
+   "reason": "A determinant measures how a transformation scales area, which is read through basis vectors"
   }
  ]
 }

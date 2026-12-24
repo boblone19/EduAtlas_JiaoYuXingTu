@@ -2,7 +2,7 @@
 
 数据源：**《普通高中数学课程标准（2017 年版 2020 年修订）》**（中华人民共和国教育部制定，人民教育出版社）之「内容要求」；Marble 侧为本站自建的高中扩展层（`data/marble_hs/`，77 条 `mtx_` 主题，见 `docs/marble-hs.md`）。
 
-一句话：**两边都有的 64 条，Marble 有而课标必修/选必没有的 25 条，课标有而 Marble 完全没有的 44 条。**
+一句话：**两边都有的 64 条，Marble 有而课标必修/选必没有的 40 条，课标有而 Marble 完全没有的 44 条。**
 
 ## 1. 口径（先看这段再看数）
 
@@ -18,12 +18,12 @@
 
 | 方向 | 条数 | 明细 |
 | --- | --- | --- |
-| Marble 主题（共 89） | 有课标对应 **64** | 对应 36 · 部分重叠 22 · 课标更细 6 |
-| Marble 主题 | 课标没有 **25** | 课标未收 13 · 初中已覆盖 9 · 体系不同 3 |
+| Marble 主题（共 104） | 有课标对应 **64** | 对应 36 · 部分重叠 22 · 课标更细 6 |
+| Marble 主题 | 课标没有 **40** | 课标未收 28 · 初中已覆盖 9 · 体系不同 3 |
 | 课标条目（共 157） | 被 Marble 认领 **113** | 必修 53 / 选择性必修 60（必修共 93、选必共 64） |
 | 课标条目 | Marble 完全没有 **44** | 见第 4 节 |
 
-## 3. Marble 有、课标必修/选必没有（25 条）
+## 3. Marble 有、课标必修/选必没有（40 条）
 
 ### 3.1 体系不同（最值得注意） · 3 条
 
@@ -47,7 +47,7 @@
 | Inscribed, Circumscribed and Tangent Circles (`g_circle_tangent`) | Geometry | G11 | 切线、内切外接圆属义务教育 |
 | Arc Length and Sector Area (`g_arc_sector`) | Geometry | G11 | 弧长与扇形面积属义务教育；课标高中只要求弧度制 |
 
-### 3.3 课标未收 · 13 条
+### 3.3 课标未收 · 28 条
 
 | Marble 主题 | 域 | 年级 | 说明 |
 | --- | --- | --- | --- |
@@ -64,6 +64,21 @@
 | Cross-Sections and Solids of Revolution (`g_cross_section`) | Geometry | G11 | 截面与旋转体课标未列（只有直观认识柱锥台球） |
 | Inverse Trigonometric Functions and Equations (`trig_inverse`) | Geometry | G11 | 反三角函数不在必修与选择性必修 |
 | Expected Payoff and Fair Decisions (`p_decision`) | Probability | G12 | 期望收益与公平决策课标未列 |
+| Limits and How to Estimate Them (`cal_limit_intro`) | Algebra | G10 | 极限内容，中国课标未列条目 |
+| Continuity and the Intermediate Value Theorem (`cal_continuity`) | Algebra | G11 | 连续性与介值定理，中国课标未列条目 |
+| Antiderivatives and Indefinite Integrals (`cal_antideriv`) | Algebra | G11 | 原函数与不定积分，中国课标未列条目 |
+| Accumulation and the Definite Integral (`cal_integral_accum`) | Algebra | G11 | 定积分与累积，中国课标未列条目 |
+| The Fundamental Theorem of Calculus (`cal_ftc`) | Algebra | G12 | 微积分基本定理，中国课标未列条目 |
+| Areas and Volumes by Integration (`cal_int_apply`) | Algebra | G12 | 积分求面积体积，中国课标未列条目 |
+| Average Value and Net Change (`cal_int_avg`) | Algebra | G12 | 平均值与净变化，中国课标未列条目 |
+| Slope Fields and Separable Equations (`cal_diffeq`) | Algebra | G12 | 微分方程与斜率场，中国课标未列条目 |
+| Exponential and Logistic Growth Models (`cal_logistic`) | Algebra | G12 | logistic 模型，中国课标未列条目 |
+| Parametric Equations and Curves (`calc_param`) | Geometry | G11 | 参数方程，中国课标未列条目 |
+| Polar Coordinates and Polar Curves (`calc_polar`) | Geometry | G11 | 极坐标，中国课标未列条目 |
+| Vector-Valued Functions and Motion in the Plane (`calc_vec_motion`) | Geometry | G12 | 向量值函数与平面运动，中国课标未列条目 |
+| Infinite Series and Convergence Tests (`ser_converge`) | Algebra | G12 | 无穷级数收敛判别，中国课标未列条目 |
+| Power Series and Taylor Polynomials (`ser_power`) | Algebra | G12 | 幂级数与泰勒展开，中国课标未列条目 |
+| Determinants and Linear Transformations (`calc_matrix_det`) | Algebra | G11 | 行列式与线性变换，中国课标未列条目 |
 
 ## 4. 课标有、Marble 完全没有（44 条）
 

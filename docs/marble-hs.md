@@ -1,6 +1,6 @@
 # Marble 高中扩展层（Mathematics · Grade 9-12）
 
-**一句话**：Marble 上游的公开数据止于 15 岁（美式 G8 / 英式 Year 9 前段），本项目在 `data/marble_hs/` 下按同一 schema 写了一层 **Grade 9-12 数学**（89 条微知识点 / 177 条先修边 / 认领 CCSS 高中数学全部 185 条课标码 + 12 条预科锚点），**上游 base 一个字节不改**。
+**一句话**：Marble 上游的公开数据止于 15 岁（美式 G8 / 英式 Year 9 前段），本项目在 `data/marble_hs/` 下按同一 schema 写了一层 **Grade 9-12 数学**（104 条微知识点 / 210 条先修边 / 认领 CCSS 高中数学全部 185 条课标码 + 31 条预科锚点，覆盖到 AP 微积分 BC 与 AP Precalculus），**上游 base 一个字节不改**。
 
 - 编写账本：`scripts/author_marble_hs.py`
 - 四道闸门：`scripts/validate_marble_hs.py`
@@ -76,21 +76,21 @@ data/marble_hs/dependencies_hs.json    version / baseSha256 / edgeCount / depend
 
 | 项 | 值 |
 | --- | --- |
-| 主题 | **89**（`mtx_` 前缀） |
-| 先修边 | **177**（hard 142 / soft 35） |
+| 主题 | **104**（`mtx_` 前缀） |
+| 先修边 | **210**（hard 160 / soft 50） |
 | 带接缝边的主题 | 40（接缝边 48 条） |
-| 可回溯到 base | 89 / 89 |
+| 可回溯到 base | 104 / 104 |
 | CCSS 高中数学码认领 | **185 / 185**（100%） |
-| 预科锚点认领（AP / IB） | **12 / 12**（`data/marble_hs/standards_precollege.json`，D-338） |
+| 预科锚点认领（AP / IB） | **31 / 31**（AB 15 · BC 5 · Precalc 6 · IB 5，D-340） |
 | 中国课标条目认领 | 0 / 157（本层已不挂中国锚点） |
-| 按域 | Algebra 39 · Geometry 30 · Probability 7 · Number Representation & Place Value 6 · Data & Statistics 6 · Mathematical Thinking 1 |
-| 按年级 | G9 22 · G10 31 · G11 29 · G12 7 |
-| 合并全图 | 1,899 主题 / 3,973 边 |
+| 按域 | Algebra 51 · Geometry 33 · Probability 7 · Number Representation & Place Value 6 · Data & Statistics 6 · Mathematical Thinking 1 |
+| 按年级 | G9 22 · G10 32 · G11 35 · G12 15 |
+| 合并全图 | 1,914 主题 / 4,006 边 |
 | base 是否改动 | 未动（1,810 / 3,796，sha 一致） |
 
-**G12 只有 7 条是正常的**：CCSS 高中课标本身不按年级分（只有 HS 整体），本项目按常见教学序列（Algebra I → Geometry → Algebra II → Precalculus）估的年级归属；而微积分不在 CCSS 里，所以 G12 自然薄。这一栏是**教学序列标签，不是课标规定**，页面上引用时应这么写。
+**G12 涨到 15 条是第三批预科内容顶上来的**：CCSS 高中课标本身不按年级分（只有 HS 整体），本项目按常见教学序列（Algebra I → Geometry → Algebra II → Precalculus）估的年级归属；而微积分不在 CCSS 里，所以 G12 自然薄。这一栏是**教学序列标签，不是课标规定**，页面上引用时应这么写。
 
-### 4.1 锚点池：CCSS 185 条 + 预科 12 条（D-338）
+### 4.1 锚点池：CCSS 185 条 + 预科 31 条（D-338 / D-340）
 
 **事实前提**：Marble 上游那 21 套课标（CCSS 数学 503、UK 国家课程 1,117、ACARA v9 620、安大略数学 2020 465、NCERT 三套……）**全部止于高中毕业线**。用 `derivativ|instantaneous|differential calculus`、`dot product|scalar product|3-D coordinate`、`mathematical induction` 三类关键词扫全池，命中分别是 0 / 0 / 0（唯一命中是英国 KS3 **物理**的 "Forces as Vectors"）。所以导数、三维向量、数量积、数学归纳法不是"切法不同"，是整体缺席。
 
@@ -98,13 +98,27 @@ data/marble_hs/dependencies_hs.json    version / baseSha256 / edgeCount / depend
 
 | slug | 依据 | 提供哪些锚 |
 | --- | --- | --- |
-| `ap-calculus-ab` | AP Calculus AB CED (2020) | Unit 2 导数定义与法则 / Unit 3 链式法则 / Unit 4 变化率的语境 / Unit 5 单调极值最值（6 条） |
-| `ap-precalculus` | AP Precalculus CED (2023) | Unit 4 向量分量、模、方向、向量值函数（1 条） |
+| `ap-calculus-ab` | AP Calculus AB CED (2020) | Unit 1 极限与连续 / Unit 2 导数定义与法则 / Unit 3 链式法则 / Unit 4 变化率语境 / Unit 5 单调极值最值 / Unit 6 原函数·累积·基本定理 / Unit 7 微分方程与 logistic / Unit 8 面积体积与平均值（15 条） |
+| `ap-calculus-bc` | AP Calculus BC CED (2020) | Unit 9 参数·极坐标·向量值函数 / Unit 10 收敛判别与泰勒（5 条） |
+| `ap-precalculus` | AP Precalculus CED (2023) | Unit 1 多项式与有理函数 / Unit 2 指数对数 / Unit 3 三角与极坐标 / Unit 4 参数·向量·矩阵（6 条） |
 | `ib-math-aa-hl` | IB DP Math AA HL (2021 首考) | T1 数学归纳法 / T3 点积与投影 / T3 三维向量 / T3 直线与平面方程 / T3 叉积（5 条） |
 
-对应关系：三个导数话题 → AP Calculus AB（`cal_deriv_def` 另留 `F-IF.6` 平均变化率作 CCSS 侧的部分锚）；`v2_dot`、`v3_coords`、`v3_ops`、`v3_app` → IB AA HL 的 T3；`sq_induction` → IB AA HL 的 T1。**扩展层现在 89 / 89 条都有非中国锚点，`cn-hs` 认领数归 0。**
+对应关系：三个导数话题 → AP Calculus AB（`cal_deriv_def` 另留 `F-IF.6` 平均变化率作 CCSS 侧的部分锚）；`v2_dot`、`v3_coords`、`v3_ops`、`v3_app` → IB AA HL 的 T3；`sq_induction` → IB AA HL 的 T1。**扩展层现在 104 / 104 条都有非中国锚点，`cn-hs` 认领数归 0。**
 
 为什么 3D 向量和归纳法只能用 IB 而不是 AP：AP Calculus BC 的 Unit 9 是**平面**向量值函数（运动学），没有三维坐标与平面方程；AP Precalculus 的向量单元不含点积。北美 K-12 体系里这两块本就不教，IB AA HL 是唯一在高中阶段覆盖它们的公开大纲（北美私立/国际学校普遍开设）。
+
+**第三批（D-340）把预科从「锚点」做成「内容」**：池子扩到 31 条码（AP Calculus AB 全 8 单元 15 条、BC 的 Unit 9–10 共 5 条、AP Precalculus 四单元 6 条、IB AA HL 5 条），并新增 15 条主题把 AP 大纲的主要单元填上：
+
+| 支线 | 新主题 | 年龄 |
+| --- | --- | --- |
+| 极限 → 连续 | 极限的估计、连续性与介值定理 | 15-16 / 16-17 |
+| 微分 → 反演 → 方程 | 原函数与不定积分、斜率场与可分离方程、指数与 logistic 模型 | 16-18 |
+| 累积 → 基本定理 → 应用 | 累积与定积分、微积分基本定理、面积与体积、平均值与净变化 | 16-18 |
+| 参数 / 极坐标 / 运动 | 参数方程、极坐标、向量值函数与平面运动 | 16-18 |
+| 级数 | 无穷级数收敛判别、幂级数与泰勒 | 17-18 |
+| 线性 | 行列式与线性变换 | 16-17 |
+
+**年龄轴的上界是 18，不是 19**：G12 的年龄带是 17–18，AP 课程也在 16–18 内；18–19 已属大学一年级，闸门对 14–18 之外的年龄直接报错（本轮把 logistic 从 18-19 改回 17-18 就是被这道闸门拦下的）。
 
 ---
 
@@ -129,12 +143,34 @@ data/marble_hs/dependencies_hs.json    version / baseSha256 / edgeCount / depend
 
 ---
 
-## 6 叶子分诊登记（13 条，已判，不是漏连）
+## 6 叶子分诊登记（17 条，已判，不是漏连）
 
-闸门报 `leaves 13`。逐个判过，全部是**支线末端**，不再补边：
+闸门报 `leaves 17`。逐个判过，全部是**支线末端**，不再补边：
 
 | id | 年龄 | 判定 |
 | --- | --- | --- |
+| `mtx_a_ineq_two_var` | 14-15 | 二元不等式只到画半平面；线性规划不在 CCSS，无后续码 |
+| `mtx_n_complex_roots` | 17-18 | 末端（代数基本定理） |
+| `mtx_g_geo_model` | 16-17 | `G-MG` 是应用域，建模即收口 |
+| `mtx_trig_model` | 16-17 | 周期建模收口 |
+| `mtx_trig_inverse` | 16-17 | 反三角解方程，无后续码 |
+| `mtx_trig_identity` | 17-18 | 末端 |
+| `mtx_d_experiment` | 17-18 | 末端（统计推断收口） |
+| `mtx_p_decision` | 17-18 | 末端（期望决策收口） |
+| `mtx_cal_deriv_apply` | 17-18 | 导数应用是微分支的末端（第二批） |
+| `mtx_v3_app` | 16-17 | 空间向量应用是向量支的末端（第二批） |
+| `mtx_cal_continuity` | 16-17 | 介值定理本身是存在性结论，不再向下展开（它的下游是导数，已连 `cal_deriv_def`） |
+| `mtx_cal_int_apply` | 17-18 | 面积/体积是积分的应用收口 |
+| `mtx_cal_int_avg` | 17-18 | 平均值与净变化是解读收口 |
+| `mtx_cal_logistic` | 17-18 | logistic 是微分方程建模的终点 |
+| `mtx_calc_polar` | 16-17 | 极坐标是表示法终点（极坐标求面积归在积分应用支） |
+| `mtx_calc_vec_motion` | 17-18 | 平面运动学收口 |
+| `mtx_ser_power` | 17-18 | 泰勒展开是级数支的末端 |
+| `mtx_calc_matrix_det` | 16-17 | 行列式是线性变换的度量终点 |
+
+**第三批新增的 9 条里判出 2 条真漏连**（不是为压叶子数）：`cal_deriv_def ← cal_continuity`（hard，可导必连续，反例全是间断点）、`calc_vec_motion ← calc_param`（soft，位置向量就是路径的参数化）。补完叶子 19 → 17。
+
+--- | --- | --- |
 | `mtx_a_ineq_two_var` | 14-15 | 二元不等式只到画半平面；线性规划不在 CCSS，无后续码 |
 | `mtx_fn_graph_exp_log` | 16-17 | 作图技能，后续码（S-ID 拟合）走的是参数与比较，不依赖作图 |
 | `mtx_fn_exp_vs_poly` | 16-17 | 比较结论本身是分析终点 |
@@ -190,9 +226,9 @@ $py = "E:\Github\EduAtlas_JiaoYuXingTu\.venv\Scripts\python.exe"
 | 螺旋螺距 | `TW_R` | **锁死 D-205 的旧值** `0.072/((596-96)/12)`，不从新环距反推——否则人教盘会跟着多拧 25% |
 | 数据 | `build_marble_galaxy.build_payload(with_hs=True)` | 只 `build_pair` 传 True；单盘 `_legacy` 与其它页面仍只读上游 |
 | 上界环 | `ghost` | 3–17 岁都有起点，18 岁只有上界 → ghost 从 2 环降到 1 环 |
-| 归属标识 | 刻度色 / 图例 / 卡片 | 14–18 岁刻度转暖色（`hsRings`）；图例「高中扩展层 N 条（自建 · 非上游）」，N 取 `meta.mb.hs`（现 89）；星点卡片与悬停提示写「高中扩展层（自建 · 非 Marble 上游）」 |
+| 归属标识 | 刻度色 / 图例 / 卡片 | 14–18 岁刻度转暖色（`hsRings`）；图例「高中扩展层 N 条（自建 · 非上游）」，N 取 `meta.mb.hs`（现 104）；星点卡片与悬停提示写「高中扩展层（自建 · 非 Marble 上游）」 |
 
-**盘上实测**：89 颗星落在第 11–15 环（14–18 岁），扩展层 177 条边全部落在盘内为引力（内部 129 + 接缝 48），跨科索条数不变（153）。合并后右盘 1,612 点 / 341 星团，引力 3,353 条。
+**盘上实测**：104 颗星落在第 11–15 环（14–18 岁），扩展层 210 条边全部落在盘内为引力（内部 162 + 接缝 48），跨科索条数不变（153）。合并后右盘 1,627 点 / 341 星团，引力 3,386 条。
 
 **顺带修掉一个旧问题**：两盘的「口径行」在 1440 宽下原来会画出视口（人教版那行从左侧被切掉），原因是按盘心居中、不量宽度。改成 `fitText()` 按"离最近边界的距离"缩字号（最小 8.5px），只缩不截，口径行里的数字一个不少。
 
