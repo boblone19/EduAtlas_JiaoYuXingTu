@@ -165,3 +165,50 @@ assert len(THEME_ORDER) == len(set(UNIT_THEME.values()) - {"综合实践"}), \
     "主题顺序漏了：%s" % (set(UNIT_THEME.values()) - {"综合实践"} - set(THEME_ORDER))
 
 
+# ---- 域这一层（D-319）：主题 → Marble 域 ----
+# 为什么要它：主题列只回答「同一个东西前面在哪册讲过」。「认识立体图形」和
+# 「认识平面图形」是两条线，各自成链，于是同一个域里另一条线永远看不见——
+# 一年级上几何那一页只能写「全 18 册共 2 处讲到它」，读者自然觉得漏了。
+# 域补的是第二问：「同一个域里，还有哪些线、各在哪册」。
+#
+# 域不手写「单元→域」：单元只认主题，域从主题派生，否则就是第二份真相。
+# 映射表沿用 data/derived/marble_map.json —— Marble 对照那份；build_pair 的星图
+# 12 缕（D-241）、build_map 的图注域签用的也是它，三处同口径。
+import json as _json
+import os as _os
+
+DOMAIN_FALLBACK = "综合与实践"      # 不是 Marble 的域：教材里挂不上域的跨主题单元
+
+DOMAIN_CN = {
+    "Geometry": "几何", "Measurement": "测量", "Fractions": "分数·小数·百分数",
+    "Multiplication & Division": "乘除", "Addition & Subtraction": "加减",
+    "Number Representation & Place Value": "数的表示与位值",
+    "Mathematical Thinking": "数学思维", "Data & Statistics": "数据与统计",
+    "Algebra": "代数", "Ratio & Proportion": "比与比例", "Probability": "概率",
+    "Counting & Cardinality": "数数与基数", DOMAIN_FALLBACK: DOMAIN_FALLBACK,
+}
+
+_MARBLE_MAP = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                            "data", "derived", "marble_map.json")
+try:
+    with open(_MARBLE_MAP, encoding="utf-8") as _f:
+        _THEME_DOM = _json.load(_f)["themes"]
+except OSError:                     # 缺表就全走兜底：链条少一块域，不会整个构建挂掉
+    _THEME_DOM = {}
+
+THEME_DOMAIN = {th: _THEME_DOM.get(th, {}).get("domain", DOMAIN_FALLBACK)
+                for th in set(UNIT_THEME.values())}
+
+
+def domain_of(unit_id):
+    """单元属于哪个 Marble 域（英文 key）；综合实践与没挂上映射的走兜底。"""
+    th = UNIT_THEME.get(unit_id)
+    if not th or th == "综合实践":
+        return DOMAIN_FALLBACK
+    return THEME_DOMAIN.get(th, DOMAIN_FALLBACK)
+
+
+def domain_cn(d):
+    return DOMAIN_CN.get(d, d)
+
+

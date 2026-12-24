@@ -38,6 +38,21 @@
 .chain-x{color:var(--dim)}
 .chain-more{align-self:center;font-size:12px;color:var(--dim)}
 .chain-r.future .chain-i{opacity:.78}
+/* 域这一层（D-319）：线是一条，域是一块，视觉上要分开 */
+.chain-dom{font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--brand-soft);
+  color:var(--brand-deep);border:1px solid var(--brand-line)}
+.chain-dom-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  margin:12px 0 2px;padding-top:11px;border-top:1px dashed var(--line)}
+.chain-dom-h b{font-size:13.5px;color:var(--brand-deep)}
+.chain-dom-det{margin:6px 0 2px}
+.chain-dom-det > summary{cursor:pointer;font-size:12.5px;color:var(--dim);list-style:none}
+.chain-dom-det > summary::-webkit-details-marker{display:none}
+.chain-dom-det > summary::before{content:"▸ ";color:var(--brand)}
+.chain-dom-det[open] > summary::before{content:"▾ "}
+.chain-line{margin:10px 0 0}
+.chain-line-k{font-size:11.5px;color:var(--dim);margin-bottom:5px}
+.chain-i.now{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-deep)}
+.chain-i.now .chain-b{color:var(--brand-deep)}
 @media (max-width:620px){.chain{padding:11px 12px}.chain-r{flex-direction:column;gap:4px}.chain-k{width:auto;padding-top:0}}
 
   h3{font-size:15px;margin:22px 0 10px;color:var(--dim);font-weight:600;letter-spacing:.02em}
@@ -336,10 +351,12 @@
 <script>{{JS_CONE}}</script>
 <script id="data" type="application/json">{{DATA_JSON}}</script>
 <script id="chains" type="application/json">{{CHAINS_JSON}}</script>
+<script id="domains" type="application/json">{{DOMAINS_JSON}}</script>
 <script>{{SIDENAV}}</script>
 <script>
 var DATA = JSON.parse(document.getElementById('data').textContent);
 var CHAINS = JSON.parse(document.getElementById('chains').textContent);
+var DOMAINS = JSON.parse(document.getElementById('domains').textContent);
 var TYPE_NAME = {topic:'单元主题', section:'课时', example:'例题', practice:'练习板块'};
 
 function el(tag, cls, text){
@@ -476,25 +493,29 @@ function renderChain(u){
   var box = el('div','chain');
   var head = el('div','chain-h');
   head.appendChild(el('span','chain-t', c.theme));
+  if(c.domain_cn) head.appendChild(el('span','chain-dom', c.domain_cn));
   head.appendChild(el('span','chain-n',
     c.total > 1
       ? '全 18 册共 ' + c.total + ' 处讲到它 · 这是第 ' + c.pos + ' 处'
       : '全 18 册只有这一处讲到它'));
   box.appendChild(head);
 
+  /* 一个链上的点是「哪一册 · 单元名」，点进去落在那个单元的想一想 */
+  function chainItem(x){
+    var a = el('a','chain-i');
+    a.href = '../' + x.bid + '/index.html?u=' + encodeURIComponent(x.u);
+    a.title = (x.n || '') + (x.p ? ' · 教材第 ' + x.p + ' 页' : '');
+    a.appendChild(el('span','chain-b', x.b));
+    a.appendChild(el('span','chain-x', x.n || ('第 ' + x.p + ' 页')));
+    return a;
+  }
+
   function row(label, list, cls, more){
     if((!list || !list.length) && !more) return null;
     var r = el('div','chain-r' + (cls ? ' ' + cls : ''));
     r.appendChild(el('span','chain-k', label));
     var wrap = el('div','chain-l');
-    (list || []).forEach(function(x){
-      var a = el('a','chain-i');
-      a.href = '../' + x.bid + '/index.html?u=' + encodeURIComponent(x.u) + '&tab=map';
-      a.title = (x.n || '') + (x.p ? ' · 教材第 ' + x.p + ' 页' : '');
-      a.appendChild(el('span','chain-b', x.b));
-      a.appendChild(el('span','chain-x', x.n || ('第 ' + x.p + ' 页')));
-      wrap.appendChild(a);
-    });
+    (list || []).forEach(function(x){ wrap.appendChild(chainItem(x)); });
     if(more > 0) wrap.appendChild(el('span','chain-more','另 ' + more + ' 处'));
     r.appendChild(wrap);
     return r;
@@ -508,6 +529,49 @@ function renderChain(u){
   if(b) box.appendChild(b);
   if(d) box.appendChild(d);
   if(!a && !b && !d) box.appendChild(el('div','chain-n','这一册是它唯一出现的地方'));
+
+  /* 域这一层（D-319）：同一个域里还有哪些线、各在哪册。
+     主题只串得了一条线——「认识立体图形」和「认识平面图形」是两个主题，
+     上面三行永远不会互相提到；域块补的就是这句话。
+     同一条线上的单元上面已经说过，这里滤掉，免得同一册同一单元写两遍。 */
+  if(c.domain && c.dom_total > 1){
+    var dhead = el('div','chain-dom-h');
+    dhead.appendChild(el('b', null, '同一个域 · ' + c.domain_cn));
+    dhead.appendChild(el('span','chain-n',
+      '全 18 册共 ' + c.dom_total + ' 个单元 · 这是第 ' + c.dom_pos + ' 个'));
+    box.appendChild(dhead);
+
+    var others = (c.dom_prev || []).concat(c.dom_next || []).filter(function(x){
+      return x.th !== c.theme;
+    });
+    var axis = el('div','chain-r');
+    axis.appendChild(el('span','chain-k','其他线'));
+    var lw = el('div','chain-l');
+    if(others.length) others.forEach(function(x){ lw.appendChild(chainItem(x)); });
+    else lw.appendChild(el('span','chain-more','这一条线已经把本域讲完了'));
+    axis.appendChild(lw);
+    box.appendChild(axis);
+
+    var dom = DOMAINS[c.domain];
+    if(dom && dom.lines && dom.lines.length > 1){
+      var det = el('details','chain-dom-det');
+      det.appendChild(el('summary', null,
+        '这个域里的 ' + dom.n + ' 个单元，按线看（' + dom.lines.length + ' 条线）'));
+      dom.lines.forEach(function(g){
+        var grp = el('div','chain-line');
+        grp.appendChild(el('div','chain-line-k', g.line + ' · ' + g.items.length + ' 个单元'));
+        var gw = el('div','chain-l');
+        g.items.forEach(function(x){
+          var it = chainItem(x);
+          if(x.u === u.unit_id) it.className += ' now';
+          gw.appendChild(it);
+        });
+        grp.appendChild(gw);
+        det.appendChild(grp);
+      });
+      box.appendChild(det);
+    }
+  }
   return box;
 }
 

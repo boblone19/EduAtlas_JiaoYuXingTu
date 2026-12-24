@@ -21,9 +21,11 @@ TPL = ROOT / "web" / "templates"
 VENDOR = ROOT / "web" / "vendor"
 OUT = ROOT / "output" / "web" / "math"
 CHAINS = ROOT / "data" / "derived" / "chains.json"
-# 链条是按册切好的：每册只注入自己那几百字节，不让 72 KB 全表进每一页
-CHAINS_DATA = (json.loads(CHAINS.read_text(encoding="utf-8"))["by_book"]
-               if CHAINS.exists() else {})
+# 链条是按册切好的：每册只注入自己那几百字节，不让全表进每一页
+_CHAINS_ALL = json.loads(CHAINS.read_text(encoding="utf-8")) if CHAINS.exists() else {}
+CHAINS_DATA = _CHAINS_ALL.get("by_book", {})
+# 域全表也是按册裁：只带这一册单元出现过的那几个域（几何 31 条只进几何相关的册）
+DOMAINS_DATA = _CHAINS_ALL.get("domains", {})
 
 BOOK_NAME = {
     "math-g1a": "一年级上册", "math-g1b": "一年级下册",
@@ -266,6 +268,10 @@ def build_book(book: str) -> dict | None:
     chain_book = CHAINS_DATA.get(book, {})
     data_json = json.dumps(index, ensure_ascii=False).replace("</", "<\\/")
     chains_json = json.dumps(chain_book, ensure_ascii=False).replace("</", "<\\/")
+    # 只带本册用得到的域：一册里没有几何单元，就不必把这 31 条装进页面
+    _doms = sorted({r.get("domain") for r in chain_book.values() if r.get("domain")})
+    domains_json = json.dumps({d: DOMAINS_DATA[d] for d in _doms if d in DOMAINS_DATA},
+                              ensure_ascii=False).replace("</", "<\\/")
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
@@ -290,7 +296,8 @@ def build_book(book: str) -> dict | None:
             .replace("{{JS_CONE}}", js_cone)
             .replace("{{CSS_CONE}}", css_cone)
             .replace("{{DATA_JSON}}", data_json)
-            .replace("{{CHAINS_JSON}}", chains_json))
+            .replace("{{CHAINS_JSON}}", chains_json)
+            .replace("{{DOMAINS_JSON}}", domains_json))
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "index.html").write_text(html, encoding="utf-8")
