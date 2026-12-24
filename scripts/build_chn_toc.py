@@ -178,6 +178,11 @@ def parse_book(doc) -> dict:
             continue
         if cur_lesson is None or not r["page"]:
             continue
+        # 目录里「单元学习任务 / 单元研习任务」也带页码，但它不是篇目：
+        # 当成第二篇会把任务标题挂到最后一课的标题串上（「天文学上的旷世之争 · 单元研习任务」），
+        # 课页又拿它当篇名渲染。任务正文另有 chn_layout 的 tail 切分负责。
+        if t.startswith(("单元学习任务", "单元研习任务")):
+            continue
         star = t.lstrip().startswith("*")
         body = t.lstrip().lstrip("*").strip()
         title, _, author = body.partition("/")
