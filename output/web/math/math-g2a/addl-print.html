@@ -68,19 +68,19 @@ body{
 /* 封面 */
 .cover{display:flex;flex-direction:column;gap:0;}
 .cover .kicker{font-size:12px;letter-spacing:.18em;color:var(--muted);}
-.cover h1{margin:14mm 0 3mm;font-size:34px;line-height:1.3;font-weight:700;}
+.cover h1{margin:5mm 0 2.5mm;font-size:31px;line-height:1.22;font-weight:700;}
 .cover .sub{font-size:16px;color:var(--ink-2);}
-.cover .rule{height:2px;background:var(--ink);margin:8mm 0 6mm;}
+.cover .rule{height:2px;background:var(--ink);margin:5mm 0 3mm;}
 .cover .toc{font-size:14px;}
-.cover .toc div{display:flex;gap:8px;padding:3px 0;border-bottom:1px dotted var(--line);}
+.cover .toc div{display:flex;gap:8px;padding:1.2px 0;border-bottom:1px dotted var(--line);}
 .cover .toc .n{width:64px;color:var(--muted);white-space:nowrap;}
 .cover .toc .u{color:#8f8779;font-size:12.5px;white-space:nowrap;}
 .cover .toc .u.a{color:#b3aa99;}
 .cover .toc .s{margin-left:auto;color:#c98a2a;letter-spacing:.06em;}
-.cover .foot{margin-top:auto;font-size:12px;color:var(--muted);line-height:1.9;}
+.cover .foot{margin-top:auto;padding-top:3mm;font-size:12px;color:var(--muted);line-height:1.55;}
 .cover .note{
-  margin-top:6mm;padding:4mm 5mm;border:1px solid var(--line-2);background:#fcfaf6;
-  font-size:12.5px;color:var(--ink-2);line-height:1.9;
+  margin-top:3.6mm;padding:2.8mm 4.2mm;border:1px solid var(--line-2);background:#fcfaf6;
+  font-size:12.5px;color:var(--ink-2);line-height:1.7;
 }
 
 /* 每讲头 */
@@ -216,6 +216,15 @@ body.no-ans .ans{display:none;}
 .note-sheet.d3 .my-notes{min-height:8mm;margin-top:2mm;}
 /* 量内容高时先不让「我的笔记」把 flex 余量吃掉 */
 .note-sheet.measuring .my-notes{flex:0 0 auto;}
+.q-sheet.q1 .item{margin-top:2.6mm;}
+.q-sheet.q1 .tz i{height:11.6mm;width:11.6mm;}
+.q-sheet.q1 .line-ans{height:11mm;}
+.q-sheet.q1 .method{margin:2.4mm 0 4mm;padding:2.6mm 3.6mm;}
+.q-sheet.q2 .item{margin-top:2.2mm;}
+.q-sheet.q2 .tz i{height:10.4mm;width:10.4mm;}
+.q-sheet.q2 .line-ans{height:10mm;}
+.q-sheet.q2 .opts{margin-top:1.1mm;gap:.9mm 8mm;}
+.q-sheet.q2 .part{margin-top:4mm;}
 
 /* 印什么：三选一。mode-q 只有题与答案；mode-n 只有笔记；mode-b 三页都印。 */
 body.mode-q .note-sheet{display:none;}
@@ -236,13 +245,13 @@ body.mode-q .lec.first .q-sheet{break-before:auto;page-break-before:auto;}
   }
   /* 方法页要撑满一页，「我的笔记」才有一整块地方写 */
   .sheet.note-sheet{min-height:calc(297mm - 30mm);}
-  .cover{height:calc(297mm - 30mm);}
+  .cover{min-height:calc(297mm - 30mm);}
   a{color:inherit;text-decoration:none;}
 }
 
 </style>
 </head>
-<body class="mode-q">
+<body class="mode-q no-ans">
 
 <div class="bar">
   <span class="t">数学 二年级上册 · 内容拓展</span>
@@ -253,7 +262,7 @@ body.mode-q .lec.first .q-sheet{break-before:auto;page-break-before:auto;}
     <label><input type="radio" name="mode" value="n">随堂笔记</label>
     <label><input type="radio" name="mode" value="b">两样都印</label>
   </span>
-  <label><input type="checkbox" id="ans-toggle" checked> 连答案一起印</label>
+  <label><input type="checkbox" id="ans-toggle"> 连答案一起印</label>
   <button type="button" id="btn-print">打印 / 存 PDF</button>
   <div class="toc" id="toc"></div>
 </div>
@@ -322,13 +331,11 @@ body.mode-q .lec.first .q-sheet{break-before:auto;page-break-before:auto;}
   });
   cover.appendChild(toc);
   cover.appendChild(el('div', 'note',
-    '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；<b>每道题、每题答案、方法页的表述都是本项目自己编的</b>，讲义原卷与逐题解析没有搬进来。'
-    + '<br>只印练习纸：一页题、一页答案，先让孩子写完再翻过来对。'
-    + '<br>连同堂笔记一起印：每讲多一页方法（这一讲要做到 → 方法几条 → 容易错的地方），页脚留一块「我的笔记」写批注。'
-    + '<br>答错的那一道，回到册页那一讲的「练一练」再判一次，会进错题本。'));
+    '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；<b>题、答案、方法页的表述都是本项目自己编的</b>，讲义原卷没有搬进来。'
+    + '<br><b>默认不印答案</b>：先把题给孩子写，写完勾上「连答案一起印」再印一遍对答案。'
+    + '<br>要连方法一起印，上面切到「随堂笔记」或「两样都印」；答错的题回册页那一讲的「练一练」再判一次，会进错题本。'));
   cover.appendChild(el('div', 'foot',
-    '对应册页：' + esc(D.book_short) + ' → 左栏「内容拓展 · 选修（非课本内容）」<br>'
-    + '计量口径：内容拓展不计课时、不进检索、不进首页计数（SPEC §5.22）'));
+    '对应册页：' + esc(D.book_short) + ' → 左栏「内容拓展 · 选修（非课本内容）」　·　不计课时、不进检索、不进首页计数'));
   host.appendChild(cover);
 
   /* 每讲：随堂笔记页（方法）→ 题页 → 答案页 */
@@ -535,6 +542,18 @@ body.mode-q .lec.first .q-sheet{break-before:auto;page-break-before:auto;}
   document.body.className = _savedBody;
   window.__addlNoteFit = { tightened: tightened, total: document.querySelectorAll('.note-sheet').length };
 
+  /* 题页只处理「本来能一页、只差一点」的讲（超出不超过 12%）；语文整讲两页的不动 */
+  var Q_LIMIT = 985, qTight = 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.q-sheet'), function(n){
+    var h = contentH(n);
+    if (h <= Q_LIMIT || h > Q_LIMIT * 1.12) return;
+    n.classList.add('q1');
+    if (contentH(n) <= Q_LIMIT) { qTight++; return; }
+    n.classList.add('q2');
+    qTight++;
+  });
+  window.__addlQFit = { tightened: qTight, total: document.querySelectorAll('.q-sheet').length };
+
   /* 工具栏目录 */
   var tocBar = document.getElementById('toc');
   D.topics.forEach(function(t){
@@ -565,6 +584,10 @@ body.mode-q .lec.first .q-sheet{break-before:auto;page-break-before:auto;}
     document.getElementById('cover-sub').textContent = '共' + D.topics.length + mt.cover;
     var tg = document.getElementById('ans-toggle');
     tg.disabled = (v === 'n');
+    /* 切模式时答案按该模式的默认给：练习纸不印答案（写完再单独印）、两样都印带上答案 */
+    if (v === 'q') tg.checked = false;
+    else if (v === 'b') tg.checked = true;
+    document.body.classList.toggle('no-ans', !tg.checked);
   }
   var radios = document.querySelectorAll('input[name="mode"]');
   Array.prototype.forEach.call(radios, function(r){
