@@ -408,6 +408,7 @@ function afterFilter(){
   resetPinCamera();
   hoverLab = -1; hoverPt = null; hoverPi = -1; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
   lastPinned = lastPinG = lastHover = lastHoverG = lastActive = lastActiveG = -1; pinFocus = hovFocus = 0;
+  pulseTarget = pulseG = -1; pulseT0 = 0;
   tip.style.display = "none";
   growT0 = performance.now(); crumb(); buildChips(); hint(); syncUrl();
 }
@@ -458,6 +459,8 @@ let lastPinned = -1, lastPinG = -1;
 let lastHover = -1, lastHoverG = -1;
 let lastActive = -1, lastActiveG = -1;
 let pinFocus = 0, hovFocus = 0;
+// P5：搜索/星卡跳转后的目标定位脉冲。只做短暂光环，不改变拾取、状态或数据。
+let pulseTarget = -1, pulseG = -1, pulseT0 = 0, pulseLife = 1200;
 let camZ = 1, camZT = 1, panXT = 0, panYT = 0, panUX = 0, panUY = 0;
 const FOCUS_Z = 1.45;      // 飞进去的落点：盘约占屏高七成，另一朵留一条暗弧在边上
 
@@ -942,6 +945,8 @@ function drawStars(g){
   if(activeId>=0){ lastActive = activeId; lastActiveG = activeG; }
   const nbId = activeId>=0 ? activeId : lastActive;
   const nbG = activeId>=0 ? activeG : lastActiveG;
+  const pulseAge = nowMs - pulseT0;
+  const pulseOn = pulseG===g.i && pulseTarget>=0 && pulseT0>0 && pulseAge<pulseLife;
   const neighborSet = new Set();
   const hardNeighborSet = new Set();
   const softNeighborSet = new Set();
@@ -1025,6 +1030,15 @@ function drawStars(g){
       c.strokeStyle = selected ? "rgba(255,255,255,1)" : "rgba(150,210,245,1)";
       c.lineWidth = selected ? PX(1.6) : PX(1);
       c.beginPath(); c.arc(q.x, q.y, sz*1.35, 0, 6.2832); c.stroke();
+      c.setLineDash([]);
+    }
+    if(pulseOn && i===pulseTarget){
+      const pk = Math.max(0, Math.min(1, reduceMotion ? 0.35 : pulseAge / pulseLife));
+      const pulseR = sz * (1.7 + 1.2*pk);
+      c.globalAlpha = (1 - pk) * 0.70;
+      c.strokeStyle = "rgba(255,232,190,1)";
+      c.lineWidth = PX(1.2);
+      c.beginPath(); c.arc(q.x, q.y, pulseR, 0, 6.2832); c.stroke();
       c.setLineDash([]);
     }
     // 孤星：金实环 = 教材编了但 Marble 没有；青虚环 = Marble 有但我们没编；
@@ -1453,6 +1467,7 @@ function setFocus(i){
   closeCard();
   hoverLab = -1; hoverPt = null; hoverPi = -1; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
   lastPinned = lastPinG = lastHover = lastHoverG = lastActive = lastActiveG = -1; pinFocus = hovFocus = 0;
+  pulseTarget = pulseG = -1; pulseT0 = 0;
   legendCov = ""; legendHover = "";
   tip.style.display = "none";
   crumb();
@@ -1725,6 +1740,10 @@ function epNote(ep){
 }
 
 const STAR_LIST_LIMIT = 10;
+function markPulse(gi, ti){
+  pulseG = gi; pulseTarget = ti; pulseT0 = performance.now();
+  pulseLife = reduceMotion ? 300 : 1200;
+}
 function selectStar(gi, ti){
   const g = G[gi];
   if(!g || ti < 0 || ti >= g.pts.length) return;
@@ -1734,6 +1753,7 @@ function selectStar(gi, ti){
   if(focusCell !== tp.c) enterCell(gi, tp.c, true);
   clearLegendLinkage();
   pinned = ti;
+  markPulse(gi, ti);
   showStarCard(g, tp);
   updatePinCamera();
   crumb();
@@ -1791,7 +1811,7 @@ function crumb(){
   // 三级可回退：星系群 › 星系 › 星环（册/年龄）› 子星云（单元）
   const parts = [`<a href="#" id="cback">← 星系群</a>`, `<b>${esc(g.title)}</b>`];
   if(filterCount() > 0){
-    parts.push(`<i>›</i><a href="#" id="creset">重置筛选</a>`);
+    parts.push(`<i>›</i><a href="#" id="creset">重置筛选（${filterCount()}）</a>`);
   }
   // 打开子星云时，星环这一级从它的 li 推出来（不必先点标尺）
   const ringLi = inspectRing >= 0 ? inspectRing
@@ -1869,7 +1889,7 @@ function frame(t){
   hovFocus += (hovTarget - hovFocus) * Math.min(1, reduceMotion ? 1 : dt/6);
   pinFocus = Math.max(0, Math.min(1, pinFocus));
   hovFocus = Math.max(0, Math.min(1, hovFocus));
-  if(focusCell >= 0 && orbitK > 0.01 && !NO.has("orbit")){
+  if(focus >= 0 && focusCell >= 0 && orbitK > 0.01 && !NO.has("orbit")){
     const gg = G[focus], cc = gg.cells[focusCell];
     cc.pts.forEach(pi=>{
       const p = gg.pts[pi];
@@ -2255,9 +2275,10 @@ function buildChips(){
   if(focus>=0){
     // P7a：科目多选排除。默认全部高亮；点一下熄灭对应大星云，再点恢复。
     const all = document.createElement("div");
-    all.className = "chip" + (filterCount()===0 ? " on" : "");
-    all.textContent = "全部";
-    all.title = "恢复全部科目与星环";
+    const offN = filterCount();
+    all.className = "chip" + (offN===0 ? " on" : "");
+    all.textContent = offN > 0 ? `全部 · ${offN} 项熄灭` : "全部";
+    all.title = offN > 0 ? `恢复 ${offN} 项被熄灭的科目/星环` : "恢复全部科目与星环";
     all.onclick = ()=>{ resetFilters(); afterFilter(); };
     chips.appendChild(all);
     (G[focus].subj||[]).forEach(s=>{
