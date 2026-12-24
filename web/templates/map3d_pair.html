@@ -44,7 +44,8 @@
   button:focus-visible,a:focus-visible,#card .x:focus-visible{outline:2px solid rgba(160,200,255,.82);outline-offset:2px;border-radius:8px}
   #search-results{position:absolute;top:38px;left:50%;transform:translateX(-50%);width:310px;max-height:330px;
     overflow:auto;display:none;border-radius:14px;background:rgba(7,12,20,.96);
-    border:1px solid rgba(110,160,220,.26);box-shadow:0 18px 60px rgba(0,0,0,.6);backdrop-filter:blur(12px)}
+    border:1px solid rgba(110,160,220,.26);box-shadow:0 18px 60px rgba(0,0,0,.6);backdrop-filter:blur(12px);
+    animation:panelFade .16s ease}
   #search-results .sr-group{padding:8px 12px 2px;font-size:10.5px;letter-spacing:.14em;color:#78929e}
   .sr-item{display:block;width:100%;padding:7px 12px;border:0;background:none;color:#d3e6ef;
     font-size:12.5px;text-align:left;cursor:pointer}
@@ -69,13 +70,17 @@
   #tip{position:fixed;z-index:20;max-width:320px;padding:9px 12px;border-radius:9px;
     background:rgba(7,12,20,.94);border:1px solid rgba(110,160,220,.26);
     font-size:12.5px;line-height:1.6;color:#dce8f6;pointer-events:none;display:none;
-    box-shadow:0 8px 30px rgba(0,0,0,.6);backdrop-filter:blur(10px)}
+    box-shadow:0 8px 30px rgba(0,0,0,.6);backdrop-filter:blur(10px);
+    animation:panelFade .15s ease}
   #tip .t{color:#7387a4;font-size:11px;margin-top:3px}
   #card{position:fixed;right:20px;top:64px;width:340px;max-height:calc(100% - 110px);
     overflow:auto;z-index:9;display:none;padding:16px 17px 18px;border-radius:14px;
     background:linear-gradient(180deg,rgba(9,15,26,.96),rgba(5,8,14,.97));
     border:1px solid rgba(110,165,220,.22);backdrop-filter:blur(16px);
-    box-shadow:0 18px 60px rgba(0,0,0,.65);font-size:13px;line-height:1.68}
+    box-shadow:0 18px 60px rgba(0,0,0,.65);font-size:13px;line-height:1.68;
+    opacity:0;transform:translateX(12px);pointer-events:none;
+    transition:opacity .22s ease,transform .22s ease}
+  #card.show{opacity:1;transform:none;pointer-events:auto}
   #card h3{font-size:14.5px;font-weight:600;color:#e6eefc;line-height:1.5;padding-right:20px}
   #card .meta{margin-top:6px;font-size:11.5px;color:#7d96a2;letter-spacing:.04em}
   #card .k{font-size:11px;letter-spacing:.14em;color:#688592;margin:15px 0 6px}
@@ -146,13 +151,19 @@
     #hint{display:none}
     #zoomctl{right:10px;bottom:104px}
     body.card-open #zoomctl{display:none}
-    #card{left:10px;right:10px;width:auto;top:auto;bottom:54px;max-height:50%}
+    #card{left:10px;right:10px;width:auto;top:auto;bottom:54px;max-height:50%;transform:translateY(12px)}
+    #card.show{transform:none}
     #card li .pg{margin-left:6px;min-width:18px;text-align:right}
     #card .star-link .star-link-name,#card .card-list-name{max-width:calc(100vw - 112px)}
     #backnav{left:10px;bottom:12px;font-size:11.5px}
     #backnav a{padding:5px 10px}
     #backnav a + a{display:none}
   }
+  @media (prefers-reduced-motion: reduce){
+    #card,#search-results,#tip{transition:none;animation:none}
+    #card,#card.show{transform:none;opacity:1}
+  }
+  @keyframes panelFade{from{opacity:0} to{opacity:1}}
 </style>
 </head>
 <body>
@@ -1258,7 +1269,24 @@ function updatePinCamera(){
   pinDY = ty - (pQ.y - g.py*pinZT + cellDY*kc);
   camZT = pinZT;
 }
-function closeCard(){ card.style.display = "none"; document.body.classList.remove("card-open"); pinned = -1; resetPinCamera(); }
+let closeCardTimer = 0;
+function openCard(){
+  clearTimeout(closeCardTimer);
+  card.style.display = "block";
+  document.body.classList.add("card-open");
+  card.classList.remove("show");
+  requestAnimationFrame(()=>card.classList.add("show"));
+}
+function closeCard(){
+  document.body.classList.remove("card-open");
+  pinned = -1;
+  resetPinCamera();
+  card.classList.remove("show");
+  clearTimeout(closeCardTimer);
+  closeCardTimer = setTimeout(()=>{
+    if(!document.body.classList.contains("card-open")) card.style.display = "none";
+  },220);
+}
 function closeInspectRingCard(){
   inspectRing = -1;
   closeCard();
@@ -1383,7 +1411,6 @@ function showCellCard(g, ci){
     return (ka - kb) || String(pa.n).localeCompare(String(pb.n), "zh");
   });
   const age = (g.age && g.age[cell.li]) ? ` · ≈ ${g.age[cell.li]} 岁` : "";
-  document.body.classList.add("card-open");
   card.innerHTML = `<button class="x" type="button" aria-label="关闭单元卡片" onclick="closeCard()">×</button>
     <h3>${esc(cell.nm)}</h3>
     <div class="meta">${esc(g.title)} · ${cell.dm?esc(cell.dm)+" · ":""}${esc(cell.bk)}${esc(age)} · ${cell.pts.length} 星点${cell.br?' · <b style="color:#f0c46e">借自湘教版</b>（非人教版）':''}</div>
@@ -1399,7 +1426,7 @@ function showCellCard(g, ci){
       : `<div class="why">本团没有任何点连向后面的星团：后面那一课不靠它开门。</div>`}
     <div class="k">全 部 星 点 · 带 印 刷 页</div>
     <ul>${list.map(pi=>{ const full = g.pts[pi].zh || g.pts[pi].n; return `<li><span class="card-list-name" title="${esc(full)}">${esc(full)}</span>${g.pts[pi].p ? `<span class="pg">p${g.pts[pi].p}</span>` : ""}</li>`; }).join("")}</ul>`;
-  card.style.display = "block";
+  openCard();
 }
 
 /* 点星环（册）时把这一册的全量清单摊出来——这就是单页里那张"逐点页码"清单的替代 */
@@ -1422,8 +1449,8 @@ function showRingCard(g, li){
     });
     html += `</ul>`;
   });
-  document.body.classList.add("card-open");
-  card.innerHTML = html; card.style.display = "block";
+  card.innerHTML = html;
+  openCard();
 }
 
 function covNote(g, p){
@@ -1525,7 +1552,6 @@ function showStarCard(g, p){
               + (p.hs ? ` · <b style="color:#f0c16e">高中扩展层</b>（自建 · 非 Marble 上游）` : "");
   const binaryBadge = (Array.isArray(p.bids) && p.bids.length > 1)
     ? `<span class="binary-badge" title="同一课程实体存在多个册/单元归属">✦✦ 双星</span>` : "";
-  document.body.classList.add("card-open");
   card.innerHTML = `<button class="x" type="button" aria-label="关闭知识点卡片" onclick="closeCard()">×</button>
     <h3>${esc(p.zh || p.n)}${binaryBadge}</h3>
     <div class="meta">${esc(g.title)} · ${esc(cell.bk)} · ${esc(kindName(g,p))}${extra}</div>
@@ -1540,7 +1566,7 @@ function showStarCard(g, p){
     ${xs.length ? `<div class="k">跨 科 索 · 跨 科（${xs.length}）</div>` + xs.slice(0,4).map(x=>
       `<div style="color:#c8dde6;font-size:12.5px">${x.dir==="pre"?"需要":"支撑"} · ${esc(x.s)} · ${esc((x.n||"").slice(0,30))}</div>
        <div class="why">${esc((x.r||"").slice(0,90))}</div>`).join("") : ""}`;
-  card.style.display = "block";
+  openCard();
 }
 
 const crumbEl = document.getElementById("crumb"), subEl = document.getElementById("sub"), hintEl = document.getElementById("hint");
