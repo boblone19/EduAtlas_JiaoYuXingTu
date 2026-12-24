@@ -864,15 +864,17 @@ function drawFog(g){
 function drawBorrowed(g){
   if(!g.cells || g.i!==focus) return;
   const c = ctx;
+  const lk = legendEff();
   g.cells.forEach((cell, ci)=>{
     if(!cell.br) return;
+    if(lk && lk!=="borrow") return;
     if(ci!==focusCell && ci!==hoverCell) return;
     if(!cellActive(g, cell)) return;
     const p = cproj(g, cell);
     const rad = cell.fr * p.s * 1.02;          // 贴着星团雾的外缘，别比雾还大
     if(rad < 6) return;
     c.save();
-    c.globalAlpha = 0.55;
+    c.globalAlpha = lk==="borrow" ? 0.82 : 0.55;
     c.strokeStyle = "rgba(240,196,110,0.9)";
     c.lineWidth = PX(1); c.setLineDash([3,3.4]);
     c.beginPath(); c.arc(p.x, p.y, rad, 0, 6.2832); c.stroke();
@@ -969,7 +971,8 @@ function drawStars(g){
       const hot = (hoverPi === i && g.i === hoverG);
       // 飞进去之后没有同屏的拥挤，环可以回到正常可读的亮度
       const base = focus>=0 ? (power? 0.34 : 0.50) : (power? 0.13 : 0.24);
-      c.globalAlpha = (hot ? 0.95 : base) * ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
+      const ringLink = lk ? (legendMatch(g,p,lk) ? 1.12 : 0.16) : 1;
+      c.globalAlpha = (hot ? 0.95 : base) * ringLink * ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
       c.beginPath(); c.arc(q.x, q.y, sz + (hot? 4 : power? 2.2 : 2.6), 0, 6.2832);
       if(cov===1){ c.strokeStyle = "rgba(255,196,120,1)"; c.lineWidth = hot?PX(1.6):PX(1); c.setLineDash([]); }
       else if(cov===3){ c.strokeStyle = "rgba(126,214,160,1)"; c.lineWidth = hot?PX(1.6):PX(1.1); c.setLineDash([]); }
