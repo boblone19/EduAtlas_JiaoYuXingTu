@@ -90,6 +90,7 @@ BOOKS = [
         # 8.6 全节 26 页，按教材两级小节拆页（D-397）：8.6.1 / 8.6.2 / 8.6.3 各一页
         ("8.6.1", 153, 155, "直线与直线垂直"),
         ("8.6.2", 156, 162, "直线与平面垂直"),
+        ("8.6.3", 162, 172, "平面与平面垂直"),
         ],
         "summaries": [
             ("7", 100, 102, "小结 · 复习参考题"),
@@ -439,6 +440,8 @@ def _reshape(sec, blocks):
         return _reshape_861(blocks)
     if sec == "8.6.2":
         return _reshape_862(blocks)
+    if sec == "8.6.3":
+        return _reshape_863(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -4288,6 +4291,515 @@ def _reshape_862(blocks):
         f"平面相交，则它们的交线平行．）")
 
     return [{"kind": "raw", "html": "\n".join(out)}]
+
+
+def _reshape_863(blocks):
+    """8.6.3 平面与平面垂直（书内页 162 下半页–168）+ 习题 8.6（169–172 上半页）。
+
+    - 标题「8.6.3 平面与平面垂直」印在 p162 的中段，不在页首，所以按 bbox 裁图保留教材字形。
+    - 8.6-22 / 8.6-25 是照片、8.6-29 是印在 探究（绿）色块里的线图：照片只裁图本体不换底色，
+      色块里的线图走 bgfix + trimtop + despeck，底色换成 CSS 的 --green-soft。
+    - 「图 8.6-24」「图 8.6-31」在教材里是两张小图共用一条图注，走 two()：两张图并排、共用居中图注。
+    - 练习 1 的「（第 1 题）」、练习 3/4 的「（第 3 题）（第 4 题）」、习题各题的「（第 N 题）」
+      都是印刷标号，裁图时把它们排除在外，页面用 CSS 图注给出。
+    - 习题 8.6 的 21 题全挂在本页页尾：8.6 整节只有这一页收习题。
+    """
+    from PIL import Image
+
+    out = []
+
+    def it(s):
+        return "<i>%s</i>" % s
+
+    def para(h):
+        out.append("<p>%s</p>" % h)
+
+    def sub(h):
+        out.append('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        out.append('<p class="eq">%s</p>' % h)
+
+    def example(h):
+        out.append('<div class="example"><p>%s</p></div>' % h)
+
+    def sol(h):
+        out.append('<p class="sol">%s</p>' % h)
+
+    def thm(h):
+        out.append('<p class="thm">%s</p>' % h)
+
+    def drill(name="练习"):
+        out.append('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def h3(name):
+        out.append('<p style="font-weight:700;margin:22px 0 8px">%s</p>' % name)
+
+    def crop(page, x0, y0, x1, y1, name, pad=3):
+        return _crop(page, (x0, y0, x1, y1), name, pad=pad)
+
+    def wof(src, cap_px=810):
+        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+
+    def bgfix(src, rgb):
+        p = str(OUT / src)
+        im = Image.open(p).convert("RGB")
+        px = im.load()
+        w, h = im.size
+        import collections
+        cnt = collections.Counter()
+        for xx in range(w):
+            for yy in (0, 1, 2, h - 1, h - 2, h - 3):
+                cnt[px[xx, yy]] += 1
+        for yy in range(h):
+            for xx in (0, 1, 2, w - 1, w - 2, w - 3):
+                cnt[px[xx, yy]] += 1
+        bg = cnt.most_common(1)[0][0]
+        for yy in range(h):
+            for xx in range(w):
+                r, g, b = px[xx, yy]
+                if abs(r - bg[0]) <= 26 and abs(g - bg[1]) <= 26 and abs(b - bg[2]) <= 26:
+                    px[xx, yy] = rgb
+        im.save(p)
+        return src
+
+    def trimtop(src, rgb):
+        q = str(OUT / src)
+        im = Image.open(q).convert("RGB")
+        px = im.load()
+        w, h = im.size
+        y = 0
+        while y < h - 2:
+            n = 0
+            for x in range(w):
+                r, g, b = px[x, y]
+                if abs(r - rgb[0]) > 12 or abs(g - rgb[1]) > 12 or abs(b - rgb[2]) > 12:
+                    n += 1
+            if n > w * 0.8:
+                y += 1
+            else:
+                break
+        if y:
+            im.crop((0, y, w, h)).save(q)
+        return src
+
+    def despeck(src, rgb, lo=10, hi=45):
+        q = str(OUT / src)
+        im = Image.open(q).convert("RGB")
+        px = im.load()
+        w, h = im.size
+        for yy in range(h):
+            for xx in range(w):
+                r, g, b = px[xx, yy]
+                d = max(abs(r - rgb[0]), abs(g - rgb[1]), abs(b - rgb[2]))
+                if lo < d <= hi:
+                    px[xx, yy] = rgb
+        for yy in range(h):
+            for xx in (0, 1, w - 2, w - 1):
+                px[xx, yy] = rgb
+        for xx in range(w):
+            for yy in (0, 1, h - 2, h - 1):
+                px[xx, yy] = rgb
+        im.save(q)
+        return src
+
+    def band(page, x0, y0, x1, y1, name, cap_text=None, cap_px=810, pad=18):
+        src = crop(page, x0, y0, x1, y1, name, pad)
+        out.append('<figure class="fig"><img src="%s" style="width:%dpx" alt="教材插图">'
+                   '</figure>' % (src, wof(src, cap_px)))
+        if cap_text:
+            out.append('<p class="figcap">%s</p>' % cap_text)
+        return src
+
+    def inband(page, x0, y0, x1, y1, name, rgb=None, cap_text=None, cap_px=220, pad=18):
+        src = crop(page, x0, y0, x1, y1, name, pad)
+        if rgb:
+            bgfix(src, rgb)
+            trimtop(src, rgb)
+            despeck(src, rgb)
+        out.append('<figure class="fig in"><img src="%s" style="width:%dpx" alt="教材插图">'
+                   '</figure>' % (src, wof(src, cap_px)))
+        if cap_text:
+            out.append('<p class="figcap" style="margin:4px 0 8px;text-indent:0">'
+                       '%s</p>' % cap_text)
+        return src
+
+    def side(page, x0, y0, x1, y1, name, cap_text, cap_px=300, pad=6):
+        src = crop(page, x0, y0, x1, y1, name, pad)
+        cap = '<p class="figcap">%s</p>' % cap_text if cap_text else ""
+        out.append('<div class="figside fit"><figure class="fig">'
+                   '<img src="%s" style="width:%dpx" alt="教材插图"></figure>%s</div>'
+                   % (src, wof(src, cap_px), cap))
+        return src
+
+    def two(items, cap_text):
+        out.append('<div class="figrow nat">')
+        for page, x0, y0, x1, y1, name in items:
+            src = crop(page, x0, y0, x1, y1, name)
+            out.append('<div class="fc"><figure class="fig">'
+                       '<img src="%s" style="width:%dpx" alt="教材插图"></figure></div>'
+                       % (src, wof(src, 300)))
+        out.append('</div>')
+        out.append('<p class="figcap">%s</p>' % cap_text)
+
+    def pair(items, caps):
+        out.append('<div class="figrow nat">')
+        for k, (page, x0, y0, x1, y1, name) in enumerate(items):
+            src = crop(page, x0, y0, x1, y1, name)
+            out.append('<div class="fc"><figure class="fig">'
+                       '<img src="%s" style="width:%dpx" alt="教材插图"></figure>'
+                       '<p class="figcap">%s</p></div>'
+                       % (src, wof(src, 300), caps[k]))
+        out.append('</div>')
+
+    def inright(page, x0, y0, x1, y1, name, cap_text, cap_px=230, pad=6, rgb=None):
+        src = crop(page, x0, y0, x1, y1, name, pad)
+        if rgb:
+            bgfix(src, rgb)
+            trimtop(src, rgb)
+            despeck(src, rgb)
+        out.append('<div style="float:right;width:%dpx;margin:2px 0 10px 18px">'
+                   '<figure class="fig in" style="margin:0"><img src="%s" '
+                   'style="width:100%%" alt="教材插图"></figure>'
+                   '<p class="figcap" style="margin:4px 0 0;text-indent:0">%s</p></div>'
+                   % (cap_px, src, cap_text))
+        return src
+
+    def box_open(cls, tag):
+        out.append('<div class="box %s"><div class="tag">%s</div>' % (cls, tag))
+
+    def box_close():
+        out.append("</div>")
+
+    GREEN = (232, 242, 240)
+
+    # ── p162 下半页：标题由页 h1 给出，正文从这里接 ──────────────────────────
+    para("像研究直线与平面垂直一样，我们首先应给出平面与平面垂直的定义．那么，该如何定义呢？"
+         "不妨回顾一下直线与平面垂直、直线与直线垂直的定义过程．")
+    para("在定义直线与平面垂直时，我们利用了直线与直线的垂直．所以，直线与直线垂直是研究直线、"
+         "平面垂直问题的基础．")
+    para("在平面几何中，我们先定义了角的概念，利用角刻画两条相交直线的位置关系，进而研究直线与"
+         "直线互相垂直这种特殊情况．类似地，我们需要先引进二面角的概念，用以刻画两个相交平面的"
+         "位置关系，进而研究两个平面互相垂直．")
+
+    # ── p163 ───────────────────────────────────────────────────────────────
+    para(f"如图8.6-21，从一条直线出发的两个半平面所组成的图形叫做<b class=\"kw\">二面角</b>"
+         f"（dihedral angle）．这条直线叫做<b class=\"kw\">二面角的棱</b>，这两个半平面叫做"
+         f"<b class=\"kw\">二面角的面</b>．棱为{it('AB')}，面分别为α，β的二面角记作二面角"
+         f"α-{it('AB')}-β．有时为了方便，也可在α，β内（棱以外的半平面部分）分别取点"
+         f"{it('P')}，{it('Q')}，将这个二面角记作二面角{it('P')}-{it('AB')}-{it('Q')}．"
+         f"如果棱记作{it('l')}，那么这个二面角记作二面角α-{it('l')}-β或二面角"
+         f"{it('P')}-{it('l')}-{it('Q')}．")
+    box_open("think side", "?")
+    para("平面内的一条直线把平面分成两部分，这两部分通常称为<b class=\"kw\">半平面</b>．")
+    box_close()
+    band(163, 148, 177, 280, 253, "s863-21.png", "图 8.6-21", 240)
+
+    box_open("think", "思考")
+    out.append('<p>如图8.6-22，在日常生活中，我们常说“把门开大一些”，是指哪个角大一些？'
+               '受此启发，你认为应该怎样刻画二面角的大小呢？</p>')
+    inright(163, 410, 322, 518, 482, "s863-22.png", "图 8.6-22", 235)
+    box_close()
+
+    para(f"如图8.6-23，在二面角α-{it('l')}-β的棱{it('l')}上任取一点{it('O')}，以点"
+         f"{it('O')}为垂足，在半平面α和β内分别作垂直于棱{it('l')}的射线{it('OA')}和"
+         f"{it('OB')}，则射线{it('OA')}和{it('OB')}构成的∠{it('AOB')}叫做"
+         f"<b class=\"kw\">二面角的平面角</b>．")
+    box_open("think side", "?")
+    para(f"∠{it('AOB')}的大小与点{it('O')}在{it('l')}上的位置有关吗？为什么？")
+    box_close()
+    band(163, 148, 610, 280, 684, "s863-23.png", "图 8.6-23", 240)
+
+    para(f"二面角的大小可以用它的平面角来度量，二面角的平面角是多少度，就说这个二面角是多少度．"
+         f"平面角是直角的二面角叫做<b class=\"kw\">直二面角</b>．二面角的平面角α的取值范围是"
+         f"0°≤α≤180°．")
+
+    # ── p164 ───────────────────────────────────────────────────────────────
+    box_open("observe", "观察")
+    out.append('<p>教室相邻的两个墙面与地面可以构成几个二面角？分别指出构成这些二面角的面、棱、'
+               '平面角及其度数．</p>')
+    box_close()
+    para("教室里的墙面所在平面与地面所在平面相交，它们所成的二面角是直二面角，我们常说墙面"
+         "直立于地面上．")
+    para(f"一般地，两个平面相交，如果它们所成的二面角是直二面角，就说这两个平面"
+         f"<b class=\"kw\">互相垂直</b>．平面α与β垂直，记作α⊥β．")
+    para("如图8.6-24，画两个互相垂直的平面时，通常把表示平面的两个平行四边形的一组边画成垂直．")
+    two(((164, 175, 280, 284, 349, "s863-24a.png"),
+         (164, 321, 279, 429, 349, "s863-24b.png")), "图 8.6-24")
+    para("在明确了两个平面互相垂直的定义的基础上，我们研究两个平面垂直的判定和性质．先研究平面"
+         "与平面垂直的判定．")
+
+    box_open("observe", "观察")
+    out.append('<p>如图8.6-25，建筑工人在砌墙时，常用铅锤来检测所砌的墙面与地面是否垂直．'
+               '如果系有铅锤的细线紧贴墙面，工人师傅就认为墙面垂直于地面，否则他就认为墙面'
+               '不垂直于地面．这种方法说明了什么道理？</p>')
+    inright(164, 429, 452, 528, 555, "s863-25.png", "图 8.6-25", 235)
+    box_close()
+
+    para(f"这种方法告诉我们，如果墙面经过地面的垂线，那么墙面与地面垂直．类似的结论也可以在"
+         f"长方体中发现．如图8.6-26，在长方体{it('ABCD-A′B′C′D′')}中，平面"
+         f"{it('ABB′A′')}经过平面{it('ABCD')}的一条垂线{it('AA′')}，此时，平面"
+         f"{it('ABB′A′')}垂直于平面{it('ABCD')}．")
+    side(164, 404, 599, 527, 687, "s863-26.png", "图 8.6-26")
+    para("一般地，我们有下面判定两个平面互相垂直的定理：")
+    thm(f"定理　如果一个平面过另一个平面的垂线，那么这两个平面垂直．")
+    para("它可以用符号表示为：")
+    eq(f"{it('a')}⊂α，{it('a')}⊥β⇒α⊥β．")
+
+    # ── p165 ───────────────────────────────────────────────────────────────
+    para("这个定理说明，可以由直线与平面垂直证明平面与平面垂直．")
+    side(165, 401, 111, 517, 217, "s863-27.png", "图 8.6-27")
+    example(f"例7　如图8.6-27所示，在正方体{it('ABCD-A′B′C′D′')}中，求证：平面"
+            f"{it('A′BD')}⊥平面{it('ACC′A′')}．")
+    para(f"分析：要证平面{it('A′BD')}⊥平面{it('ACC′A′')}，根据两个平面垂直的判定定理，"
+         f"只需证明平面{it('A′BD')}经过平面{it('ACC′A′')}的一条垂线即可．这需要利用"
+         f"{it('AC')}，{it('BD')}是正方形{it('ABCD')}的对角线．")
+    sol(f"证明：∵　{it('ABCD-A′B′C′D′')}是正方体，")
+    sub(f"∴　{it('AA′')}⊥平面{it('ABCD')}，")
+    sub(f"∴　{it('AA′')}⊥{it('BD')}．")
+    sub(f"又　{it('BD')}⊥{it('AC')}，{it('AA′')}∩{it('AC')}={it('A')}，")
+    sub(f"∴　{it('BD')}⊥平面{it('ACC′A′')}．")
+    sub(f"又　{it('BD')}⊂平面{it('A′BD')}，")
+    sub(f"∴　平面{it('A′BD')}⊥平面{it('ACC′A′')}．")
+
+    side(165, 398, 377, 511, 476, "s863-28.png", "图 8.6-28")
+    example(f"例8　如图8.6-28，{it('AB')}是⊙{it('O')}的直径，{it('PA')}垂直于⊙{it('O')}"
+            f"所在的平面，{it('C')}是圆周上不同于{it('A')}，{it('B')}的任意一点．求证：平面"
+            f"{it('PAC')}⊥平面{it('PBC')}．")
+    para(f"分析：要证明两个平面垂直，根据两个平面垂直的判定定理，只需证明其中一个平面内的一条"
+         f"直线垂直于另一个平面．而由直线和平面垂直的判定定理，还需证明这条直线和另一个平面内"
+         f"的两条相交直线垂直．在本题中，由题意可知{it('BC')}⊥{it('AC')}，{it('BC')}⊥"
+         f"{it('PA')}，{it('AC')}∩{it('PA')}={it('A')}，从而{it('BC')}⊥平面{it('PAC')}，"
+         f"进而平面{it('PAC')}⊥平面{it('PBC')}．")
+    sol(f"证明：∵　{it('PA')}⊥平面{it('ABC')}，{it('BC')}⊂平面{it('ABC')}，")
+    sub(f"∴　{it('PA')}⊥{it('BC')}．")
+    sub(f"∵　点{it('C')}是圆周上不同于{it('A')}，{it('B')}的任意一点，{it('AB')}是⊙"
+        f"{it('O')}的直径，")
+    sub(f"∴　∠{it('BCA')}=90°，即{it('BC')}⊥{it('AC')}．")
+    sub(f"又　{it('PA')}∩{it('AC')}={it('A')}，{it('PA')}⊂平面{it('PAC')}，{it('AC')}"
+        f"⊂平面{it('PAC')}，")
+    sub(f"∴　{it('BC')}⊥平面{it('PAC')}．")
+    sub(f"又　{it('BC')}⊂平面{it('PBC')}，")
+    sub(f"∴　平面{it('PAC')}⊥平面{it('PBC')}．")
+
+    # ── p166：练习 + 性质开头 ──────────────────────────────────────────────
+    drill("练习")
+    side(166, 404, 88, 530, 151, "s863-x1.png", "（第 1 题）")
+    sub("1.如图，检查工件的相邻两个（平）面是否垂直时，只要用曲尺的一边紧靠在工件的一个面上，"
+        "另一边在工件的另一个面上转动，观察尺边和这个面是否密合就可以了．这是为什么？")
+    sub(f"2.已知直线{it('a')}，{it('b')}与平面α，β，γ，能使α⊥β的充分条件是（　　）．")
+    sub(f"（A）α⊥γ，β⊥γ　　（B）α∩β={it('a')}，{it('b')}⊥{it('a')}，{it('b')}⊂β")
+    sub(f"（C）{it('a')}∥β，{it('a')}∥α　　（D）{it('a')}∥α，{it('a')}⊥β")
+    sub(f"3.如图，{it('AB')}⊥平面{it('BCD')}，{it('BC')}⊥{it('CD')}，你能发现哪些平面"
+        f"互相垂直？为什么？")
+    sub(f"4.如图，在正三棱柱{it('ABC-A′B′C′')}中，{it('D')}为棱{it('AC')}的中点．"
+        f"求证：平面{it('BDC′')}⊥平面{it('ACC′A′')}．")
+    two(((166, 162, 240, 283, 330, "s863-x3.png"),
+         (166, 340, 223, 441, 331, "s863-x4.png")), "（第 3 题）（第 4 题）")
+
+    para("下面我们研究平面与平面垂直的性质，也就是在两个平面互相垂直的条件下，能推出哪些结论．")
+    para("如果两个平面互相垂直，根据已有的研究经验，我们可以先研究其中一个平面内的直线与另一个"
+         "平面具有什么位置关系．")
+    box_open("explore", "探究")
+    out.append(f'<p>如图8.6-29，设α⊥β，α∩β={it("a")}．则β内任意一条直线{it("b")}与'
+               f'{it("a")}有什么位置关系？相应地，{it("b")}与α有什么位置关系？为什么？</p>')
+    inright(166, 384, 536, 528, 633, "s863-29.png", "图 8.6-29", 235, 6, GREEN)
+    box_close()
+
+    para(f"显然，{it('b')}与{it('a')}平行或相交．当{it('b')}∥{it('a')}时，{it('b')}∥α；"
+         f"当{it('b')}与{it('a')}相交时，{it('b')}与α也相交．特别地，当{it('b')}⊥{it('a')}"
+         f"时，如图8.6-30，设{it('b')}与{it('a')}的交点为{it('A')}，过点{it('A')}在α内作"
+         f"直线{it('c')}⊥{it('a')}，则直线{it('b')}，{it('c')}所成的角就是二面角α-{it('a')}-β"
+         f"的平面角．由α⊥β知，{it('b')}⊥{it('c')}．又因为{it('b')}⊥{it('a')}，{it('a')}"
+         f"和{it('c')}是α内的两条相交直线，所以{it('b')}⊥α．")
+
+    # ── p167 ───────────────────────────────────────────────────────────────
+    band(167, 218, 47, 366, 145, "s863-30.png", "图 8.6-30", 360)
+    para("由此我们得到平面与平面垂直的性质定理：")
+    thm("定理　两个平面垂直，如果一个平面内有一直线垂直于这两个平面的交线，那么这条直线与"
+        "另一个平面垂直．")
+    para("这个定理说明，由平面与平面垂直可以得到直线与平面垂直．")
+    para("这个性质定理可以用于解决现实生活中的问题．例如，装修房子时，要在墙壁上画出与地面垂直"
+         "的直线，只需在墙面上画出地面与墙面的交线的垂线即可．")
+
+    box_open("explore", "探究")
+    out.append(f'<p>设平面α⊥平面β，点{it("P")}在平面α内，过点{it("P")}作平面β的垂线'
+               f'{it("a")}，直线{it("a")}与平面α具有什么位置关系？</p>')
+    box_close()
+    para("我们知道，过一点只能作一条直线与已知平面垂直．因此，如果过一点有两条直线与平面垂直，"
+         "那么这两条直线重合．")
+    para(f"如图8.6-31，设α∩β={it('c')}，过点{it('P')}在平面α内作直线{it('b')}⊥{it('c')}，"
+         f"根据平面与平面垂直的性质定理，{it('b')}⊥β．因为过一点有且只有一条直线与平面β垂直，"
+         f"所以直线{it('a')}与直线{it('b')}重合，因此{it('a')}⊂α．")
+    two(((167, 160, 480, 285, 570, "s863-31a.png"),
+         (167, 283, 480, 421, 570, "s863-31b.png")), "图 8.6-31")
+    para("对于两个平面互相垂直的性质，我们探究了一个平面内的直线与另一个平面的特殊位置关系．"
+         "如果直线不在两个平面内，或者把直线换成平面，你又能得到哪些结论？")
+    para("下面的例子就是其中的一些结果．")
+
+    side(167, 411, 641, 528, 740, "s863-32.png", "图 8.6-32")
+    example(f"例9　如图8.6-32，已知平面α⊥平面β，直线{it('a')}⊥β，{it('a')}⊄α，判断"
+            f"{it('a')}与α的位置关系．")
+    sol(f"解：在α内作垂直于α与β交线的直线{it('b')}．")
+    sub("∵　α⊥β，")
+    sub(f"∴　{it('b')}⊥β．")
+
+    # ── p168 ───────────────────────────────────────────────────────────────
+    sub(f"又　{it('a')}⊥β，")
+    sub(f"∴　{it('a')}∥{it('b')}．")
+    sub(f"又　{it('a')}⊄α，")
+    sub(f"∴　{it('a')}∥α．")
+    para(f"即直线{it('a')}与平面α平行．")
+
+    example(f"例10　如图8.6-33，已知{it('PA')}⊥平面{it('ABC')}，平面{it('PAB')}⊥平面"
+            f"{it('PBC')}，求证：{it('BC')}⊥平面{it('PAB')}．")
+    para(f"分析：要证明{it('BC')}⊥平面{it('PAB')}，需证明{it('BC')}垂直于平面{it('PAB')}"
+         f"内的两条相交直线．由已知条件易得{it('BC')}⊥{it('PA')}．再利用平面{it('PAB')}⊥"
+         f"平面{it('PBC')}，过点{it('A')}作{it('PB')}的垂线{it('AE')}，由两个平面垂直的性质"
+         f"可得{it('BC')}⊥{it('AE')}．")
+    pair(((168, 160, 285, 270, 391, "s863-33.png"),
+          (168, 336, 285, 445, 391, "s863-34.png")), ("图 8.6-33", "图 8.6-34"))
+    sol(f"证明：如图8.6-34，过点{it('A')}作{it('AE')}⊥{it('PB')}，垂足为{it('E')}．")
+    sub(f"∵　平面{it('PAB')}⊥平面{it('PBC')}，平面{it('PAB')}∩平面{it('PBC')}="
+        f"{it('PB')}，")
+    sub(f"∴　{it('AE')}⊥平面{it('PBC')}．")
+    sub(f"∵　{it('BC')}⊂平面{it('PBC')}，")
+    sub(f"∴　{it('AE')}⊥{it('BC')}．")
+    sub(f"∵　{it('PA')}⊥平面{it('ABC')}，{it('BC')}⊂平面{it('ABC')}，")
+    sub(f"∴　{it('PA')}⊥{it('BC')}．")
+    sub(f"又　{it('PA')}∩{it('AE')}={it('A')}，")
+    sub(f"∴　{it('BC')}⊥平面{it('PAB')}．")
+
+    para("从本节的讨论可以看到，由直线与直线垂直可以判定直线与平面垂直；由直线与平面垂直的定义"
+         "可以得到直线与直线垂直；由直线与平面垂直可以判定平面与平面垂直；而由平面与平面垂直的"
+         "性质可以得到直线与平面垂直．这进一步揭示了直线、平面之间的位置关系可以相互转化．")
+    band(168, 98, 717, 508, 763, "s863-flow.png", None, 620, 12)
+
+    # ── p169：练习 ─────────────────────────────────────────────────────────
+    drill("练习")
+    sub("1.判断下列命题是否正确，正确的在括号内画“√”，错误的画“×”．")
+    sub("（1）如果平面α⊥平面β，那么平面α内所有直线都垂直于平面β．（\u3000\u3000）")
+    sub("（2）如果平面α⊥平面β，那么平面α内一定存在直线平行于平面β．（\u3000\u3000）")
+    sub("（3）如果平面α不垂直于平面β，那么平面α内一定不存在直线垂直于平面β．"
+        "（\u3000\u3000）")
+    sub(f"2.若平面α⊥平面β，且α∩β={it('l')}，则下列命题中正确的个数是（　　）．")
+    sub("（1）平面α内的直线必垂直于平面β内的任意一条直线．")
+    sub("（2）平面α内的已知直线必垂直于平面β内的无数条直线．")
+    sub("（3）平面α内的任一条直线必垂直于平面β．")
+    sub("（4）过平面α内任意一点作交线" + it("l") + "的垂线，则此垂线必垂直于平面β．")
+    sub("（A）3　　（B）2　　（C）1　　（D）0")
+    sub(f"3.已知α，β是两个不同的平面，{it('m')}为平面α内的一条直线，则“α⊥β”是"
+        f"“{it('m')}⊥β”的（　　）．")
+    sub("（A）充分不必要条件　　（B）必要不充分条件")
+    sub("（C）充要条件　　（D）既不充分也不必要条件")
+    sub(f"4.已知平面α，β，直线{it('a')}，且α⊥β，α∩β={it('AB')}，{it('a')}∥α，"
+        f"{it('a')}⊥{it('AB')}，判断直线{it('a')}与平面β的位置关系，并说明理由．")
+
+    # ── p169–172：习题 8.6 ────────────────────────────────────────────────
+    drill("习题 8.6")
+    h3("复习巩固")
+    sub("1.选择题")
+    sub(f"（1）若空间中四条不同的直线{it('l₁')}，{it('l₂')}，{it('l₃')}，{it('l₄')}"
+        f"满足{it('l₁')}⊥{it('l₂')}，{it('l₂')}⊥{it('l₃')}，{it('l₃')}⊥{it('l₄')}，"
+        f"则下面结论正确的是（　　）．")
+    sub(f"（A）{it('l₁')}⊥{it('l₄')}　　（B）{it('l₁')}∥{it('l₄')}")
+    sub(f"（C）{it('l₁')}，{it('l₄')}既不垂直也不平行　　（D）{it('l₁')}，{it('l₄')}"
+        f"的位置关系不确定")
+    sub(f"（2）设{it('l')}，{it('m')}，{it('n')}均为直线，其中{it('m')}，{it('n')}在平面α内，"
+        f"则“{it('l')}⊥α”是“{it('l')}⊥{it('m')}且{it('l')}⊥{it('n')}”的（　　）．")
+    sub("（A）充分不必要条件　　（B）必要不充分条件")
+    sub("（C）充要条件　　（D）既不充分也不必要条件")
+    sub(f"（3）直线{it('l₁')}，{it('l₂')}互相平行的一个充分条件是（　　）．")
+    sub(f"（A）{it('l₁')}，{it('l₂')}都平行于同一个平面")
+    sub(f"（B）{it('l₁')}，{it('l₂')}与同一个平面所成的角相等")
+    sub(f"（C）{it('l₁')}，{it('l₂')}都垂直于同一个平面")
+    sub(f"（D）{it('l₁')}平行于{it('l₂')}所在的平面")
+
+    sub("2.判断下列命题是否正确，正确的在括号内画“√”，错误的画“×”．")
+    sub("（1）过平面外一点，有且只有一条直线与这个平面垂直．（\u3000\u3000）")
+    sub("（2）过平面外一点，有且只有一条直线与这个平面平行．（\u3000\u3000）")
+    sub("（3）过直线外一点，有且只有一个平面与这条直线垂直．（\u3000\u3000）")
+    sub("（4）过直线外一点，有且只有一个平面与这条直线平行．（\u3000\u3000）")
+    sub("（5）过直线外一点，有且只有一条直线与这条直线平行．（\u3000\u3000）")
+
+    sub("3.判断下列命题是否正确，正确的说明理由，错误的举例说明．")
+    sub("（1）一条直线平行于一个平面，另一条直线与这个平面垂直，则这两条直线互相垂直；")
+    sub(f"（2）如果平面α∥平面α₁，平面β∥平面β₁，那么平面α与平面β所成的二面角和平面"
+        f"α₁与平面β₁所成的二面角相等或互补；")
+    sub("（3）如果平面α⊥平面β，平面β⊥平面γ，那么平面α⊥平面γ．")
+
+    sub(f"4.如图，在直三棱柱{it('ABC-A₁B₁C₁')}中，{it('CA')}={it('CB')}，{it('P')}为"
+        f"{it('A₁B')}的中点，{it('Q')}为棱{it('C₁C')}的中点．求证：")
+    sub(f"（1）{it('PQ')}⊥{it('AB')}；　　（2）{it('PQ')}⊥{it('C₁C')}；　　"
+        f"（3）{it('PQ')}⊥{it('A₁B')}．")
+    band(170, 430, 122, 530, 232, "s863-t4.png", "（第 4 题）", 300, 10)
+
+    sub(f"5.如图，在三棱锥{it('P-ABC')}中，{it('CD')}⊥{it('AB')}，垂足为{it('D')}，"
+        f"{it('PO')}⊥底面{it('ABC')}，垂足为{it('O')}，且{it('O')}在{it('CD')}上，"
+        f"求证{it('AB')}⊥{it('PC')}．")
+    band(170, 146, 324, 272, 455, "s863-t5.png", "（第 5 题）", 300, 10)
+
+    sub(f"6.如图，在正方体{it('ABCD-A′B′C′D′')}中，平面{it('ABC′D′')}与正方体的各个面"
+        f"所在的平面所成的二面角的大小分别是多少？")
+    band(170, 350, 347, 466, 455, "s863-t6.png", "（第 6 题）", 300, 10)
+
+    sub(f"7.如图，在三棱锥{it('V-ABC')}中，已知∠{it('VAB')}=∠{it('VAC')}=∠{it('ABC')}"
+        f"=90°，判断平面{it('VAB')}与平面{it('VBC')}的位置关系，并说明理由．")
+    band(170, 403, 511, 519, 613, "s863-t7.png", "（第 7 题）", 300, 10)
+
+    sub("8.求证：如果共点的三条直线两两垂直，那么它们中每两条直线确定的平面也两两垂直．")
+    sub("9.已知平面α，β，γ，且α⊥γ，β∥α，求证β⊥γ．")
+    sub(f"10.已知平面α，β，γ，且α⊥γ，β⊥γ，α∩β={it('l')}，求证{it('l')}⊥γ．")
+
+    h3("综合运用")
+    sub(f"11.如图，在正方体{it('ABCD-A₁B₁C₁D₁')}中，点{it('P')}，{it('Q')}分别为棱"
+        f"{it('AD')}，{it('CC₁')}的中点．求证{it('A₁P')}⊥{it('BQ')}．")
+    band(171, 158, 58, 275, 164, "s863-t11.png", "（第 11 题）", 300, 10)
+
+    sub(f"12.如图，{it('m')}，{it('n')}是两条相交直线，{it('l₁')}，{it('l₂')}是与"
+        f"{it('m')}，{it('n')}都垂直的两条直线，且直线{it('l')}与{it('l₁')}，{it('l₂')}"
+        f"都相交，求证∠1=∠2．")
+    band(171, 332, 49, 436, 164, "s863-t12.png", "（第 12 题）", 300, 10)
+
+    sub("13.求证：两条平行直线与同一个平面所成的角相等．")
+
+    sub(f"14.如图，在棱锥{it('V-ABC')}中，{it('VO')}⊥平面{it('ABC')}，{it('O')}∈"
+        f"{it('CD')}，{it('VA')}={it('VB')}，{it('AD')}={it('BD')}，你能判定{it('CD')}"
+        f"⊥{it('AB')}，以及{it('AC')}={it('BC')}吗？")
+    band(171, 160, 288, 284, 389, "s863-t14.png", "（第 14 题）", 300, 10)
+
+    sub(f"15.如图，在正方形{it('SG₁G₂G₃')}中，{it('E')}，{it('F')}分别是{it('G₁G₂')}，"
+        f"{it('G₂G₃')}的中点，{it('D')}是{it('EF')}的中点．若沿{it('SE')}，{it('SF')}及"
+        f"{it('EF')}把这个正方形折成一个四面体，使{it('G₁')}，{it('G₂')}，{it('G₃')}三点"
+        f"重合，重合后的点记为{it('G')}，则在四面体{it('S-EFG')}中，哪些棱与面互相垂直？")
+    band(171, 336, 300, 434, 385, "s863-t15.png", "（第 15 题）", 300, 10)
+
+    sub("16.求证：垂直于两个平行平面中的一个平面的直线也垂直于另一个平面．")
+    sub("17.求证：三个两两垂直的平面的交线也两两垂直．")
+
+    sub(f"18.如图，在三棱锥{it('V-ABC')}中，{it('VA')}={it('VB')}={it('AB')}="
+        f"{it('AC')}={it('BC')}=2，{it('VC')}=1，作出二面角{it('V-AB-C')}的平面角，"
+        f"并求出它的余弦值．")
+    band(171, 418, 447, 520, 538, "s863-t18.png", "（第 18 题）", 300, 10)
+
+    sub(f"19.如图，在直三棱柱{it('ABC-A₁B₁C₁')}中，∠{it('ABC')}=90°，{it('AA₁')}="
+        f"{it('AB')}，求证{it('A₁C')}⊥{it('AB₁')}．")
+    band(171, 156, 634, 265, 740, "s863-t19.png", "（第 19 题）", 300, 10)
+
+    sub(f"20.如图，{it('AB')}是⊙{it('O')}的直径，点{it('C')}是⊙{it('O')}上的动点，过动点"
+        f"{it('C')}的直线{it('VC')}垂直于⊙{it('O')}所在平面，{it('D')}，{it('E')}分别是"
+        f"{it('VA')}，{it('VC')}的中点．判断直线{it('DE')}与平面{it('VBC')}的位置关系，"
+        f"并说明理由．")
+    band(171, 320, 634, 438, 740, "s863-t20.png", "（第 20 题）", 300, 10)
+
+    sub(f"21.如图，在四棱锥{it('P-ABCD')}中，底面{it('ABCD')}为正方形，{it('PA')}⊥底面"
+        f"{it('ABCD')}，{it('PA')}={it('AB')}，{it('E')}为线段{it('PB')}的中点，"
+        f"{it('F')}为线段{it('BC')}上的动点．平面{it('AEF')}与平面{it('PBC')}是否互相垂直？"
+        f"如果垂直，请证明；如果不垂直，请说明理由．")
+    band(172, 400, 46, 528, 152, "s863-t21.png", "（第 21 题）", 300, 10)
+
+    return [{"kind": "raw", "html": "\n".join(out)}]
+
 
 
 def build_sum(ch, a, b, title):
