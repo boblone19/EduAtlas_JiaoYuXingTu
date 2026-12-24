@@ -1,6 +1,6 @@
 {
  "version": "hs-v1",
- "note": "Marble Skill Taxonomy 的高中扩展层（Mathematics，Grade 9-12）。字段与 os-taxonomy v1 的 topics.json 同构；id 用 mtx_ 前缀，与上游 mt_ 不冲突；domain 复用上游 12 个数学域；每条主题至少认领 1 个真实锚点（ccss-math: 高中码或 cn-hs: 中国高中课标条目）。生成脚本 scripts/author_marble_hs.py，校验 scripts/validate_marble_hs.py。",
+ "note": "Marble Skill Taxonomy 的高中扩展层（Mathematics，Grade 9-12）。字段与 os-taxonomy v1 的 topics.json 同构；id 用 mtx_ 前缀，与上游 mt_ 不冲突；domain 复用上游 12 个数学域；每条主题至少认领 1 个真实锚点（ccss-math: 高中码，或预科锚点 ap-calculus-ab / ap-precalculus / ib-math-aa-hl）。生成脚本 scripts/author_marble_hs.py，校验 scripts/validate_marble_hs.py。",
  "base": {
   "repo": "https://github.com/withmarbleapp/os-taxonomy",
   "file": "data/topics.json",
@@ -1616,7 +1616,7 @@
    ],
    "assessmentPrompt": "If {{name}} proves a summation formula, do they state the base case and then use the n case to reach n plus one?",
    "standards": [
-    "cn-hs:X一-U1-09"
+    "ib-math-aa-hl:T1/induction"
    ],
    "ageRangeStart": 16,
    "ageRangeEnd": 17
@@ -1635,8 +1635,8 @@
    ],
    "assessmentPrompt": "If {{name}} is asked for the speed at an instant, can they explain why an interval is needed first and then made arbitrarily small?",
    "standards": [
-    "cn-hs:X一-U2-01",
-    "cn-hs:X一-U2-03"
+    "ccss-math:F-IF.6",
+    "ap-calculus-ab:U2/deriv-def"
    ],
    "ageRangeStart": 16,
    "ageRangeEnd": 17
@@ -1655,8 +1655,8 @@
    ],
    "assessmentPrompt": "If {{name}} differentiates a product, do they apply the product rule instead of multiplying the two derivatives?",
    "standards": [
-    "cn-hs:X一-U2-05",
-    "cn-hs:X一-U2-06"
+    "ap-calculus-ab:U2/rules",
+    "ap-calculus-ab:U3/chain-rule"
    ],
    "ageRangeStart": 16,
    "ageRangeEnd": 17
@@ -1675,8 +1675,9 @@
    ],
    "assessmentPrompt": "If {{name}} finds a stationary point, can they use the sign change of the derivative to say whether it is a maximum or a minimum?",
    "standards": [
-    "cn-hs:X一-U2-07",
-    "cn-hs:X一-U2-08"
+    "ap-calculus-ab:U5/analyze",
+    "ap-calculus-ab:U5/optimize",
+    "ap-calculus-ab:U4/context"
    ],
    "ageRangeStart": 17,
    "ageRangeEnd": 18
@@ -1697,7 +1698,8 @@
    "standards": [
     "ccss-math:N-VM.1",
     "ccss-math:N-VM.4a",
-    "ccss-math:N-VM.4b"
+    "ccss-math:N-VM.4b",
+    "ap-precalculus:U4/vectors"
    ],
    "ageRangeStart": 15,
    "ageRangeEnd": 16
@@ -1716,8 +1718,8 @@
    ],
    "assessmentPrompt": "If {{name}} needs the angle between two vectors, do they reach for the dot product rather than drawing the triangle?",
    "standards": [
-    "cn-hs:M三-U1-06",
-    "cn-hs:M三-U1-07"
+    "ib-math-aa-hl:T3/dot-product",
+    "ap-precalculus:U4/vectors"
    ],
    "ageRangeStart": 15,
    "ageRangeEnd": 16
@@ -1736,8 +1738,7 @@
    ],
    "assessmentPrompt": "If {{name}} is given two points in space, can they compute the distance without drawing the solid?",
    "standards": [
-    "cn-hs:X二-U1-01",
-    "cn-hs:X二-U1-02"
+    "ib-math-aa-hl:T3/space-vectors"
    ],
    "ageRangeStart": 16,
    "ageRangeEnd": 17
@@ -1756,10 +1757,8 @@
    ],
    "assessmentPrompt": "If {{name}} works in space, do they keep the same operation rules they already used in the plane?",
    "standards": [
-    "cn-hs:X二-U1-03",
-    "cn-hs:X二-U1-05",
-    "cn-hs:X二-U1-06",
-    "cn-hs:X二-U1-07"
+    "ib-math-aa-hl:T3/space-vectors",
+    "ib-math-aa-hl:T3/cross-product"
    ],
    "ageRangeStart": 16,
    "ageRangeEnd": 17
@@ -1778,10 +1777,8 @@
    ],
    "assessmentPrompt": "If {{name}} must find the distance from a point to a plane, can they set up a normal vector instead of constructing a perpendicular?",
    "standards": [
-    "cn-hs:X二-U1-08",
-    "cn-hs:X二-U1-09",
-    "cn-hs:X二-U1-10",
-    "cn-hs:X二-U1-12"
+    "ib-math-aa-hl:T3/planes-lines",
+    "ib-math-aa-hl:T3/cross-product"
    ],
    "ageRangeStart": 16,
    "ageRangeEnd": 17
@@ -1821,9 +1818,7 @@
    ],
    "assessmentPrompt": "If {{name}} is told a variable is normally distributed with a given mean and standard deviation, can they say what fraction lies above a particular value?",
    "standards": [
-    "ccss-math:S-ID.4",
-    "cn-hs:X三-U2-08",
-    "cn-hs:X三-U2-09"
+    "ccss-math:S-ID.4"
    ],
    "ageRangeStart": 17,
    "ageRangeEnd": 18

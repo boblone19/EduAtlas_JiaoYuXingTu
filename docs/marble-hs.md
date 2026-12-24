@@ -1,6 +1,6 @@
 # Marble 高中扩展层（Mathematics · Grade 9-12）
 
-**一句话**：Marble 上游的公开数据止于 15 岁（美式 G8 / 英式 Year 9 前段），本项目在 `data/marble_hs/` 下按同一 schema 写了一层 **Grade 9-12 数学**（89 条微知识点 / 177 条先修边 / 认领 CCSS 高中数学全部 185 条课标码 + 21 条中国高中课标条目），**上游 base 一个字节不改**。
+**一句话**：Marble 上游的公开数据止于 15 岁（美式 G8 / 英式 Year 9 前段），本项目在 `data/marble_hs/` 下按同一 schema 写了一层 **Grade 9-12 数学**（89 条微知识点 / 177 条先修边 / 认领 CCSS 高中数学全部 185 条课标码 + 12 条预科锚点），**上游 base 一个字节不改**。
 
 - 编写账本：`scripts/author_marble_hs.py`
 - 四道闸门：`scripts/validate_marble_hs.py`
@@ -81,7 +81,8 @@ data/marble_hs/dependencies_hs.json    version / baseSha256 / edgeCount / depend
 | 带接缝边的主题 | 40（接缝边 48 条） |
 | 可回溯到 base | 89 / 89 |
 | CCSS 高中数学码认领 | **185 / 185**（100%） |
-| 中国高中课标条目认领 | **21 / 157**（第二锚点，D-335） |
+| 预科锚点认领（AP / IB） | **12 / 12**（`data/marble_hs/standards_precollege.json`，D-338） |
+| 中国课标条目认领 | 0 / 157（本层已不挂中国锚点） |
 | 按域 | Algebra 39 · Geometry 30 · Probability 7 · Number Representation & Place Value 6 · Data & Statistics 6 · Mathematical Thinking 1 |
 | 按年级 | G9 22 · G10 31 · G11 29 · G12 7 |
 | 合并全图 | 1,899 主题 / 3,973 边 |
@@ -89,15 +90,31 @@ data/marble_hs/dependencies_hs.json    version / baseSha256 / edgeCount / depend
 
 **G12 只有 7 条是正常的**：CCSS 高中课标本身不按年级分（只有 HS 整体），本项目按常见教学序列（Algebra I → Geometry → Algebra II → Precalculus）估的年级归属；而微积分不在 CCSS 里，所以 G12 自然薄。这一栏是**教学序列标签，不是课标规定**，页面上引用时应这么写。
 
+### 4.1 锚点池：CCSS 185 条 + 预科 12 条（D-338）
+
+**事实前提**：Marble 上游那 21 套课标（CCSS 数学 503、UK 国家课程 1,117、ACARA v9 620、安大略数学 2020 465、NCERT 三套……）**全部止于高中毕业线**。用 `derivativ|instantaneous|differential calculus`、`dot product|scalar product|3-D coordinate`、`mathematical induction` 三类关键词扫全池，命中分别是 0 / 0 / 0（唯一命中是英国 KS3 **物理**的 "Forces as Vectors"）。所以导数、三维向量、数量积、数学归纳法不是"切法不同"，是整体缺席。
+
+**处置**：新增自立锚点池 `data/marble_hs/standards_precollege.json`，按公开大纲的**单元编号**建锚，条目短名自写（不复制大纲原文，也不虚构官方细目号），`code` 形如 `<curriculum>:<unit>/<slug>`：
+
+| slug | 依据 | 提供哪些锚 |
+| --- | --- | --- |
+| `ap-calculus-ab` | AP Calculus AB CED (2020) | Unit 2 导数定义与法则 / Unit 3 链式法则 / Unit 4 变化率的语境 / Unit 5 单调极值最值（6 条） |
+| `ap-precalculus` | AP Precalculus CED (2023) | Unit 4 向量分量、模、方向、向量值函数（1 条） |
+| `ib-math-aa-hl` | IB DP Math AA HL (2021 首考) | T1 数学归纳法 / T3 点积与投影 / T3 三维向量 / T3 直线与平面方程 / T3 叉积（5 条） |
+
+对应关系：三个导数话题 → AP Calculus AB（`cal_deriv_def` 另留 `F-IF.6` 平均变化率作 CCSS 侧的部分锚）；`v2_dot`、`v3_coords`、`v3_ops`、`v3_app` → IB AA HL 的 T3；`sq_induction` → IB AA HL 的 T1。**扩展层现在 89 / 89 条都有非中国锚点，`cn-hs` 认领数归 0。**
+
+为什么 3D 向量和归纳法只能用 IB 而不是 AP：AP Calculus BC 的 Unit 9 是**平面**向量值函数（运动学），没有三维坐标与平面方程；AP Precalculus 的向量单元不含点积。北美 K-12 体系里这两块本就不教，IB AA HL 是唯一在高中阶段覆盖它们的公开大纲（北美私立/国际学校普遍开设）。
+
 ---
 
 ## 5 四道闸门（`scripts/validate_marble_hs.py`）
 
 | 闸门 | 检查什么 |
 | --- | --- |
-| `schema` | 字段集严格等于上游 12 字段；`type` 在枚举内；年龄落在 14-18；`evidence` 非空；`assessmentPrompt` 必含 `{{name}}`；`description` ≥ 40 字符；每个 `standard` key 真实存在且属 CCSS High School |
+| `schema` | 字段集严格等于上游 12 字段；`type` 在枚举内；年龄落在 14-18；`evidence` 非空；`assessmentPrompt` 必含 `{{name}}`；`description` ≥ 40 字符；每个 `standard` key 真实存在——`ccss-math:` 必须是 High School 码，其余必须是预科池里登记过的 slug+code |
 | `graph` | id 唯一且不撞 base；前置必须存在；**合并全图**跑 Kahn 拓扑（无环）；hard 边年龄不倒序 |
-| `codes` | 反向报告 185 条码里哪些没人认领（现在 0） |
+| `codes` | 反向报告 185 条码里哪些没人认领（现在 0）；预科池逐 slug 报认领数；`cn-hs` 认领数应为 0 |
 | `seam` | 根话题必须带 base 边；无孤立点；每条主题可沿前置走回 base |
 
 当前输出：`gates: OK`，`exit=0`。

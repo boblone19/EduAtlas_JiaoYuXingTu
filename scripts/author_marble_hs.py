@@ -10,10 +10,11 @@
   1. 字段与 Marble os-taxonomy v1 的 topics.json 完全同构，一个不多一个不少。
   2. id 一律 mtx_ 前缀，与 base 的 mt_ 不冲突；base 一个字节都不改。
   3. domain 复用 Marble 数学既有 12 个域，不新造域。
-  4. 每条主题至少认领 1 个真实锚点：CCSS 高中数学课标码（185 条），或
-     `cn-hs:` 中国高中课标条目（157 条）。第二批起允许「双锚」——导数、数学归纳法、
-     空间向量、数量积在 CCSS 里根本没有对应码（微积分与点积都不在 CCSS），
-     只能拿中国课标条目当第二锚点（D-335）。
+  4. 每条主题至少认领 1 个真实锚点：CCSS 高中数学课标码（185 条），或预科锚点
+     `ap-calculus-ab:` / `ap-precalculus:` / `ib-math-aa-hl:`（见
+     data/marble_hs/standards_precollege.json）。Marble 上游 21 套课标全部止于
+     高中毕业线——导数、空间向量、点积、数学归纳法在 CCSS 与其他 20 套里 0 命中，
+     所以这几块改挂预科大纲的单元编号（D-338），不再使用中国课标条目当锚点。
   5. 年龄轴：G9=14-15 / G10=15-16 / G11=16-17 / G12=17-18。
   6. 每个「根话题」（无扩展到扩展的先修边）必须有一条指向 base 的边，保证图不断头。
   7. 梯度锚：base 的 Trigonometry basics 上界 15 岁，所以凡 hard 依赖它的主题一律 15 岁起。
@@ -511,7 +512,7 @@ TOPICS = [
     # 对照见 docs/cn-hs-map.md：这 13 条补的是「课标有、Marble 全库无」里属于
     # 高二高三的主体——数列、导数、平面与空间向量、直线方程、正态分布。
     # 其中导数、数学归纳法、空间向量、数量积在 CCSS 里没有对应码（微积分不在
-    # CCSS，点积也不在），所以 standards 允许挂 cn-hs: 课标条目做第二锚点。
+    # CCSS，点积也不在），改挂预科锚点 ap-calculus-ab / ap-precalculus / ib-math-aa-hl（D-338）。
     ("sq_arith", "PROCEDURAL", "Algebra",
      "Arithmetic Sequences", 15, 16, ["F-BF.2", "F-LE.2"],
      "Read an arithmetic sequence from its recursive and explicit forms, move between the nth-term rule and a term's value, and sum the first n terms by pairing them.",
@@ -519,55 +520,55 @@ TOPICS = [
       "Derive the sum of the first n terms from Gauss's pairing argument"],
      "If {{name}} is given the fifth term and the common difference, can they produce the nth-term rule and the sum of the first twenty terms?"),
     ("sq_induction", "PROCEDURAL", "Mathematical Thinking",
-     "Mathematical Induction", 16, 17, ["cn-hs:X一-U1-09"],
+     "Mathematical Induction", 16, 17, ["ib-math-aa-hl:T1/induction"],
      "Prove a statement for all natural numbers by establishing a base case and showing the successor step, and recognise where induction is the only available proof.",
      ["Prove that the sum of the first n odd numbers is n squared by induction",
       "Find the step that fails when a false statement is 'proved' by induction"],
      "If {{name}} proves a summation formula, do they state the base case and then use the n case to reach n plus one?"),
     ("cal_deriv_def", "CONCEPTUAL", "Algebra",
-     "The Derivative as an Instantaneous Rate", 16, 17, ["cn-hs:X一-U2-01", "cn-hs:X一-U2-03"],
+     "The Derivative as an Instantaneous Rate", 16, 17, ["F-IF.6", "ap-calculus-ab:U2/deriv-def"],
      "Move from average rate of change over an interval to the instantaneous rate at a point, and read the derivative as the slope of the tangent line.",
      ["Shrink the interval on a distance-time graph and watch the average rate approach the tangent slope",
       "Explain why the derivative at a point is a limit rather than a quotient of two numbers"],
      "If {{name}} is asked for the speed at an instant, can they explain why an interval is needed first and then made arbitrarily small?"),
     ("cal_deriv_rules", "PROCEDURAL", "Algebra",
-     "Differentiation Rules", 16, 17, ["cn-hs:X一-U2-05", "cn-hs:X一-U2-06"],
+     "Differentiation Rules", 16, 17, ["ap-calculus-ab:U2/rules", "ap-calculus-ab:U3/chain-rule"],
      "Differentiate power, exponential, logarithmic and trigonometric functions, apply the sum, product, quotient and chain rules, and use a table of standard derivatives.",
      ["Differentiate a polynomial and a product of two functions",
       "Differentiate a composite function such as sin(3x + 1) with the chain rule"],
      "If {{name}} differentiates a product, do they apply the product rule instead of multiplying the two derivatives?"),
     ("cal_deriv_apply", "PROCEDURAL", "Algebra",
-     "Derivatives and the Shape of a Graph", 17, 18, ["cn-hs:X一-U2-07", "cn-hs:X一-U2-08"],
+     "Derivatives and the Shape of a Graph", 17, 18, ["ap-calculus-ab:U5/analyze", "ap-calculus-ab:U5/optimize", "ap-calculus-ab:U4/context"],
      "Use the sign of the derivative to decide where a function rises or falls, locate stationary points, and distinguish maxima from minima on a closed interval.",
      ["Find the intervals of increase and decrease of a cubic from its derivative",
       "Locate the extreme values of a function on a closed interval and justify each one"],
      "If {{name}} finds a stationary point, can they use the sign change of the derivative to say whether it is a maximum or a minimum?"),
     ("v2_basis", "CONCEPTUAL", "Geometry",
-     "Bases and Coordinates for Plane Vectors", 15, 16, ["N-VM.1", "N-VM.4a", "N-VM.4b"],
+     "Bases and Coordinates for Plane Vectors", 15, 16, ["N-VM.1", "N-VM.4a", "N-VM.4b", "ap-precalculus:U4/vectors"],
      "Express any plane vector as a combination of two non-parallel basis vectors, decompose a vector into orthogonal components, and compute with vector coordinates.",
      ["Write a vector as a sum of multiples of two given non-parallel vectors",
       "Convert a geometric vector statement into coordinate arithmetic and back"],
      "If {{name}} is given two non-parallel vectors, can they express a third vector in terms of them and say why the expression is unique?"),
     ("v2_dot", "PROCEDURAL", "Geometry",
-     "The Dot Product, Projection and Angle", 15, 16, ["cn-hs:M三-U1-06", "cn-hs:M三-U1-07"],
+     "The Dot Product, Projection and Angle", 15, 16, ["ib-math-aa-hl:T3/dot-product", "ap-precalculus:U4/vectors"],
      "Compute the dot product geometrically and in coordinates, read the angle between two vectors from it, test perpendicularity, and interpret the projection of one vector on another.",
      ["Decide whether two vectors are perpendicular from their dot product",
       "Compute the angle between two vectors given in coordinates"],
      "If {{name}} needs the angle between two vectors, do they reach for the dot product rather than drawing the triangle?"),
     ("v3_coords", "REPRESENTATIONAL", "Geometry",
-     "Coordinates in Space", 16, 17, ["cn-hs:X二-U1-01", "cn-hs:X二-U1-02"],
+     "Coordinates in Space", 16, 17, ["ib-math-aa-hl:T3/space-vectors"],
      "Extend the coordinate plane to three dimensions, plot points and read off coordinates, and derive the distance between two points in space.",
      ["Plot a point in space and name its three coordinates",
       "Derive the space distance formula from two applications of Pythagoras"],
      "If {{name}} is given two points in space, can they compute the distance without drawing the solid?"),
     ("v3_ops", "PROCEDURAL", "Geometry",
-     "Vectors in Space", 16, 17, ["cn-hs:X二-U1-03", "cn-hs:X二-U1-05", "cn-hs:X二-U1-06", "cn-hs:X二-U1-07"],
+     "Vectors in Space", 16, 17, ["ib-math-aa-hl:T3/space-vectors", "ib-math-aa-hl:T3/cross-product"],
      "Carry the plane-vector operations into space: addition, scalar multiples, the basis theorem, orthogonal decomposition, coordinates, dot product and projection.",
      ["Express a space vector in a given basis and in coordinates",
       "Compute a space dot product and use it to test perpendicularity"],
      "If {{name}} works in space, do they keep the same operation rules they already used in the plane?"),
     ("v3_app", "PROCEDURAL", "Geometry",
-     "Space Vectors Applied to Solids", 16, 17, ["cn-hs:X二-U1-08", "cn-hs:X二-U1-09", "cn-hs:X二-U1-10", "cn-hs:X二-U1-12"],
+     "Space Vectors Applied to Solids", 16, 17, ["ib-math-aa-hl:T3/planes-lines", "ib-math-aa-hl:T3/cross-product"],
      "Describe lines and planes with direction and normal vectors, then compute angles and distances in solids and prove position relations without auxiliary constructions.",
      ["Find a normal vector to a plane through three given points",
       "Compute the angle between a line and a plane in a cuboid"],
@@ -579,7 +580,7 @@ TOPICS = [
       "Decide from the slopes whether two lines are parallel, perpendicular or neither"],
      "If {{name}} has two points, can they produce the line equation and then the distance from a third point to that line?"),
     ("p_normal", "CONCEPTUAL", "Probability",
-     "The Normal Distribution", 17, 18, ["S-ID.4", "cn-hs:X三-U2-08", "cn-hs:X三-U2-09"],
+     "The Normal Distribution", 17, 18, ["S-ID.4"],
      "Recognise a normal distribution from its bell shape and parameters, use the mean and standard deviation to locate typical values, and interpret areas under the curve as proportions.",
      ["Estimate the proportion of a normal population within one standard deviation",
       "Explain how changing the standard deviation changes the width of the curve"],
@@ -824,7 +825,7 @@ def build():
         "version": "hs-v1",
         "note": "Marble Skill Taxonomy 的高中扩展层（Mathematics，Grade 9-12）。字段与 os-taxonomy v1 的 topics.json 同构；"
                 "id 用 mtx_ 前缀，与上游 mt_ 不冲突；domain 复用上游 12 个数学域；每条主题至少认领 1 个真实锚点"
-                "（ccss-math: 高中码或 cn-hs: 中国高中课标条目）。"
+                "（ccss-math: 高中码，或预科锚点 ap-calculus-ab / ap-precalculus / ib-math-aa-hl）。"
                 "生成脚本 scripts/author_marble_hs.py，校验 scripts/validate_marble_hs.py。",
         "base": {
             "repo": "https://github.com/withmarbleapp/os-taxonomy",

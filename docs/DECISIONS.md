@@ -7448,7 +7448,7 @@ D-329 之后 1.1/1.3/1.4/1.5 四页能自动出了，但逐页验收时撞到六
 
 ## D-335 Marble 高中扩展层第二批 + 双锚口径：导数、空间向量在 CCSS 里根本没有码，所以只能挂中国课标（2026-12-24）
 
-> **本条已被 D-337 取代**：这里的 cn-hs: 双锚是为应急，后经全池核查改为 AP/IB 预科锚点，扩展层已不挂任何中国课标条目。以下内容保留作过程记录。
+> **本条已被 D-338 取代**：这里的 cn-hs: 双锚是为应急，后经全池核查改为 AP/IB 预科锚点，扩展层已不挂任何中国课标条目。以下内容保留作过程记录。
 
 D-330 把高中数学课标抽成 157 条内容要求、与 77 条 `mtx_` 主题做了双向对照，结果是**课标独有 79 条**。用户拍板走「按缺口扩容」（A 路线），但口径收窄：**第一批只补高二高三主体**（导数、平面/空间向量、数列、复数相关决策），G9/G10 已有的部分先不动。
 
@@ -7519,36 +7519,6 @@ D-330 把高中数学课标抽成 157 条内容要求、与 77 条 `mtx_` 主题
 
 **收口口径**：化学这层边只覆盖章间依赖，章内点与点之间仍然没有边（不是漏，是结构边不算解锁）；要更细就得先把化学重拆成微主题，那是下一阶段的活。
 
-## D-337 预科锚点池：导数/空间向量/归纳法改挂 AP / IB 单元编号，扩展层不再挂中国课标（2026-12-24）
-
-D-335 里那 8 条主题（导数三段、点积、空间向量三段、数学归纳法）当时拿中国高中课标条目当锚点，理由只是"CCSS 里找不到码"。这一轮把范围从 CCSS 扩到 **Marble 池里全部 21 套课标**（5,000+ 条码），结论更硬：
-
-- `derivativ|instantaneous|differential calculus`：CCSS 0、ACARA 0、UK NC 0、Ontario 0、NCERT 0
-- `dot product|scalar product|3-D coordinate`：全 0（唯一命中是 UK KS3 **物理** 的 "Forces as Vectors"，不是数学）
-- `mathematical induction`：全 0
-
-也就是说，这几块在 Marble 全部课标体系里**整体缺席**，不是"切法不同"。**Marble 止步 G8 的根因就是码池止于高中毕业线。**
-
-**处置：新增自立预科锚点池** `data/marble_hs/standards_precollege.json`（三套、12 条码），按公开大纲的**单元编号**建锚，条目短名自写：
-
-| slug | 依据 | 内容 |
-| --- | --- | --- |
-| `ap-calculus-ab` | AP Calculus AB CED (2020) | U2/deriv-def、U2/rules、U3/chain-rule、U4/context、U5/analyze、U5/optimize |
-| `ap-precalculus` | AP Precalculus CED (2023) | U4/vectors |
-| `ib-math-aa-hl` | IB DP Math AA HL（2021 首考） | T1/induction、T3/dot-product、T3/space-vectors、T3/planes-lines、T3/cross-product |
-
-**为什么不只用 AP**：AP Calculus BC 的 Unit 9 是**平面**向量值函数（运动学），没有三维坐标与平面方程；AP Precalculus 的向量单元不含点积。北美 K-12 本就不教 3D 向量与归纳法，IB AA HL 是唯一在高中阶段覆盖两者的公开大纲（北美私立/国际学校普遍开设）。这条要写清，否则"北美"两个字会被 IB 稀释。
-
-**改了什么**
-
-1. `author_marble_hs.py`：那 12 个 code 全部替换——`sq_induction → ib:T1/induction`；`cal_deriv_def → F-IF.6（保留 CCSS 侧部分锚）+ ap:U2/deriv-def`；`cal_deriv_rules → ap:U2/rules + U3/chain-rule`；`cal_deriv_apply → ap:U5/analyze + U5/optimize + U4/context`；`v2_basis` 追加 `ap-precalc:U4/vectors`；`v2_dot → ib:T3/dot-product + ap-precalc:U4/vectors`；`v3_coords → ib:T3/space-vectors`；`v3_ops → ib:T3/space-vectors + cross-product`；`v3_app → ib:T3/planes-lines + cross-product`；`p_normal` 只留 `S-ID.4`。
-2. `validate_marble_hs.py`：codes 闸门读预科池并入 `code_pool`，新增按 slug 的认领报告；`ccss-math:` 仍强制 High School 码（`8.F.4` 是 G8，试挂时被闸门当场拦下，已删）；输出新增 `topics with a non-cn anchor`。
-3. `docs/marble-hs.md` §4.1 写清锚点池与"为什么 IB"；`NOTICE` 第 4 条补预科编号的版权口径。
-
-**结果（全部为实测）**：topics 89 / edges 177（hard 142 / soft 35）不变；`gates: OK`；ccss 185/185；**precollege 12/12（AB 6 · Precalc 1 · IB 5）；cn-hs 0/157；89/89 条都有非中国锚点**；merged 1,899 / 3,973；星图与对照数字不变（锚点不进图）。
-
-**代价**：锚点从"一套课标"变成"三层"（CCSS 185 + 预科 12 + 自建无锚 0），页面与文档引用时必须说清层级，不能笼统说"对齐 CCSS"。
-
 ## D-337 必修一插图嵌入：矢量描边聚簇 + 字号分层遮罩，图注/邻行正文不进图（2026-12-24）
 
 教材里的插图全是矢量描边，`page.get_image_info()` 返回 0，位图那套完全用不上。做法是把
@@ -7592,3 +7562,33 @@ D-335 里那 8 条主题（导数三段、点积、空间向量三段、数学�
 **浏览器实测**：八上第 6 章「质量与密度」→ 先会 1 团（机械运动 软）、解锁 3 团（八下力 / 压强 / 浮力，均硬）；点「去八年级下·力」正确落到 `phy-g8b/index.html?u=phy-g8b-u1#u1`，该章显示「5 个知识点 · 先会 1 团 · 解锁 2 团」，因果句同步显示（"先会质量是物体的属性、会单位换算，才用得对 G=mg。"）；透镜、浮力两团显示「这一团是收口」。
 
 **还没做的（同化学口径）**：物理也只覆盖章间依赖，章内点与点之间仍无边（结构边不算解锁）；要更细得先把物理重拆成微主题。生物 / 历史 / 初中语文仍无知识点层，接不了图谱块。
+
+## D-338 预科锚点池：导数/空间向量/归纳法改挂 AP / IB 单元编号，扩展层不再挂中国课标（2026-12-24）
+
+D-335 里那 8 条主题（导数三段、点积、空间向量三段、数学归纳法）当时拿中国高中课标条目当锚点，理由只是"CCSS 里找不到码"。这一轮把范围从 CCSS 扩到 **Marble 池里全部 21 套课标**（5,000+ 条码），结论更硬：
+
+- `derivativ|instantaneous|differential calculus`：CCSS 0、ACARA 0、UK NC 0、Ontario 0、NCERT 0
+- `dot product|scalar product|3-D coordinate`：全 0（唯一命中是 UK KS3 **物理** 的 "Forces as Vectors"，不是数学）
+- `mathematical induction`：全 0
+
+也就是说，这几块在 Marble 全部课标体系里**整体缺席**，不是"切法不同"。**Marble 止步 G8 的根因就是码池止于高中毕业线。**
+
+**处置：新增自立预科锚点池** `data/marble_hs/standards_precollege.json`（三套、12 条码），按公开大纲的**单元编号**建锚，条目短名自写：
+
+| slug | 依据 | 内容 |
+| --- | --- | --- |
+| `ap-calculus-ab` | AP Calculus AB CED (2020) | U2/deriv-def、U2/rules、U3/chain-rule、U4/context、U5/analyze、U5/optimize |
+| `ap-precalculus` | AP Precalculus CED (2023) | U4/vectors |
+| `ib-math-aa-hl` | IB DP Math AA HL（2021 首考） | T1/induction、T3/dot-product、T3/space-vectors、T3/planes-lines、T3/cross-product |
+
+**为什么不只用 AP**：AP Calculus BC 的 Unit 9 是**平面**向量值函数（运动学），没有三维坐标与平面方程；AP Precalculus 的向量单元不含点积。北美 K-12 本就不教 3D 向量与归纳法，IB AA HL 是唯一在高中阶段覆盖两者的公开大纲（北美私立/国际学校普遍开设）。这条要写清，否则"北美"两个字会被 IB 稀释。
+
+**改了什么**
+
+1. `author_marble_hs.py`：那 12 个 code 全部替换——`sq_induction → ib:T1/induction`；`cal_deriv_def → F-IF.6（保留 CCSS 侧部分锚）+ ap:U2/deriv-def`；`cal_deriv_rules → ap:U2/rules + U3/chain-rule`；`cal_deriv_apply → ap:U5/analyze + U5/optimize + U4/context`；`v2_basis` 追加 `ap-precalc:U4/vectors`；`v2_dot → ib:T3/dot-product + ap-precalc:U4/vectors`；`v3_coords → ib:T3/space-vectors`；`v3_ops → ib:T3/space-vectors + cross-product`；`v3_app → ib:T3/planes-lines + cross-product`；`p_normal` 只留 `S-ID.4`。
+2. `validate_marble_hs.py`：codes 闸门读预科池并入 `code_pool`，新增按 slug 的认领报告；`ccss-math:` 仍强制 High School 码（`8.F.4` 是 G8，试挂时被闸门当场拦下，已删）；输出新增 `topics with a non-cn anchor`。
+3. `docs/marble-hs.md` §4.1 写清锚点池与"为什么 IB"；`NOTICE` 第 4 条补预科编号的版权口径。
+
+**结果（全部为实测）**：topics 89 / edges 177（hard 142 / soft 35）不变；`gates: OK`；ccss 185/185；**precollege 12/12（AB 6 · Precalc 1 · IB 5）；cn-hs 0/157；89/89 条都有非中国锚点**；merged 1,899 / 3,973；星图与对照数字不变（锚点不进图）。
+
+**代价**：锚点从"一套课标"变成"三层"（CCSS 185 + 预科 12 + 自建无锚 0），页面与文档引用时必须说清层级，不能笼统说"对齐 CCSS"。

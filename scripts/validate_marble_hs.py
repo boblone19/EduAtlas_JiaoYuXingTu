@@ -147,8 +147,16 @@ def main():
     for c in standards:
         for tp in c["topics"]:
             code_pool[c["slug"]].add(tp["code"])
-    # 第二锚点：中国高中课标条目（D-335）。导数、数学归纳法、空间向量、数量积
-    # 在 CCSS 里没有码，只能挂课标条目；课标条目必须真实存在于抽取产物里。
+    # 预科锚点（D-338）：Marble 上游 21 套课标止于高中毕业线，导数/空间向量/
+    # 点积/数学归纳法只能在预科大纲里找锚，池子来自 data/marble_hs/standards_precollege.json。
+    pre_path = os.path.join(ROOT, "data", "marble_hs", "standards_precollege.json")
+    pre_codes = {}
+    if os.path.exists(pre_path):
+        with open(pre_path, encoding="utf-8") as f:
+            for c in json.load(f)["curricula"]:
+                pre_codes[c["slug"]] = {tp["code"] for tp in c["topics"]}
+                code_pool[c["slug"]] = pre_codes[c["slug"]]
+    # 中国高中课标条目池保留，但扩展层已不再挂它（claimed 应为 0）
     cn_path = os.path.join(ROOT, "data", "derived", "curriculum_std_hs.json")
     cn_codes = set()
     if os.path.exists(cn_path):
@@ -159,6 +167,7 @@ def main():
                 for tp in c["topics"] if tp.get("data", {}).get("gradeLevel") == "High School"}
     claimed = set()
     cn_claimed = set()
+    pre_claimed = collections.defaultdict(set)
     for t in topics:
         for s in t["standards"]:
             if ":" not in s:
@@ -174,6 +183,8 @@ def main():
                 claimed.add(code)
             elif slug == "cn-hs":
                 cn_claimed.add(code)
+            elif slug in pre_codes:
+                pre_claimed[slug].add(code)
             else:
                 err("codes", "%s references unknown curriculum %s" % (t["id"], slug))
     unclaimed = sorted(hs_codes - claimed)
@@ -239,6 +250,10 @@ def main():
     if unclaimed:
         print("  unclaimed: %s" % ", ".join(unclaimed))
     print("cn-hs codes claimed  %d / %d" % (len(cn_claimed), len(cn_codes)))
+    for slug in sorted(pre_claimed):
+        print("precollege %-14s %d / %d" % (slug + ":", len(pre_claimed[slug]), len(pre_codes[slug])))
+    anchored = sum(1 for t in topics if any(not s.split(":", 1)[0] == "cn-hs" for s in t["standards"]))
+    print("topics with a non-cn anchor %d / %d" % (anchored, len(topics)))
     print("base untouched: %d topics / %d edges, sha %s..." % (len(base), len(base_deps), hs["base"]["sha256"][:12]))
     print("gates: %s" % ("OK" if not errs else "FAIL"))
     if errs:
