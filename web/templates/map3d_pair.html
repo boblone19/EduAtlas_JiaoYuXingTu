@@ -979,6 +979,16 @@ function drawStars(g){
       else { c.strokeStyle = "rgba(127,216,232,1)"; c.lineWidth = PX(1); c.setLineDash([2.2,2.2]); }
       c.stroke(); c.setLineDash([]);
     }
+    // 自建高中扩展层：独立细金外环，与借入虚环、教材独有金环区分；不画先修边或跨盘投影。
+    if(p.hs && sz > 1.2){
+      const hsHot = hoverPi === i && g.i === hoverG;
+      const hsBase = focus>=0 ? (power? 0.34 : 0.50) : (power? 0.13 : 0.24);
+      const hsRing = lk ? (legendMatch(g,p,lk) ? 1.12 : 0.16) : 1;
+      c.globalAlpha = (hsHot ? 0.95 : hsBase) * hsRing * ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
+      c.beginPath(); c.arc(q.x, q.y, sz + (hsHot? 5 : 3.6), 0, 6.2832);
+      c.strokeStyle = "rgba(240,193,110,1)";
+      c.lineWidth = PX(1); c.setLineDash([]); c.stroke();
+    }
   });
   c.restore(); c.globalAlpha = 1;
 }
