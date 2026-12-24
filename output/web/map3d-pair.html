@@ -159,6 +159,7 @@
     #hint{display:none}
     #zoomctl{right:10px;bottom:104px}
     body.card-open #zoomctl{display:none}
+    body.card-open #legend{display:none}
     #card{left:10px;right:10px;width:auto;top:auto;bottom:54px;max-height:50%;transform:translateY(12px)}
     #card.show{transform:none}
     #card li .pg{margin-left:6px;min-width:18px;text-align:right}
@@ -885,6 +886,7 @@ function strandAt(sx, sy){
 }
 
 function drawFog(g){
+  if(focus>=0 && g.i!==focus) return;
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
   const zf = focus>=0 ? 1/(1+0.10*Math.max(camZ-1,0)) : 1/(1+2.6*Math.max(camZ-1,0));
   const inCell = focusCell>=0 && g.i===focus;
@@ -955,6 +957,7 @@ function drawStars(g){
   const neighborSet = new Set();
   const hardNeighborSet = new Set();
   const softNeighborSet = new Set();
+  const activeDeg = nbId>=0 ? (g.edges||[]).filter(e=>e[0]===nbId || e[1]===nbId).length : 0;
   if(nbId>=0 && g.i===nbG){
     (g.edges||[]).forEach(e=>{
       const hard = !!e[2];
@@ -992,7 +995,7 @@ function drawStars(g){
     /* D-206：闪烁。相位取团内坐标的哈希，不用 Math.random —— 随机闪每帧换脸，是"噪声"不是"天体"。
        幅度按星等给（亮星大幅、暗星小幅），上限 12%：再大就看不出哪颗是恒星了。 */
     const twp = h(p.ox*0.13 + p.oz*0.71 + p.c*3.7);
-    const tw = 1 + (0.05 + 0.07*Math.min(1, Math.max(0, mag-0.9)/0.4))
+    const tw = reduceMotion ? 1 : 1 + (0.05 + 0.07*Math.min(1, Math.max(0, mag-0.9)/0.4))
                    * Math.sin(nowMs*(0.0009 + 0.0016*twp) + twp*6.28);
     let dim = ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
     // B：盘缘渐隐（边界按角向扰动算，不改半径）。星还在，只是最外那一圈越来越淡。
@@ -1031,7 +1034,7 @@ function drawStars(g){
     }
     const haloF = Math.max(selE, hovE);
     if(haloF > 0.01){
-      const pulse = selected ? 1 + 0.045*Math.sin(nowMs*0.0022 + twp*6.28) : 1;
+      const pulse = selected && !reduceMotion ? 1 + 0.045*Math.sin(nowMs*0.0022 + twp*6.28) : 1;
       const haloR = sz * 1.8 * pulse;
       c.globalAlpha = ((selected ? 0.18 : 0.08) * dim) * haloF;
       c.fillStyle = selected ? "rgba(255,224,176,1)" : "rgba(126,216,232,1)";
@@ -1045,8 +1048,9 @@ function drawStars(g){
     // 强先修邻居只叠一圈弱主色描边；软关联不加环，避免抢选中态。
     const neighborRingF = hardPin ? pinFocus*0.70 : hardHover ? hovFocus*0.45 : 0;
     if(neighborRingF > 0.01){
+      const ringDense = activeDeg >= 8 ? 0.82 : 1;
       const rgb = (g.palette[p.w] && g.palette[p.w].rgb) || [126,216,232];
-      c.globalAlpha = 0.30 * neighborRingF * dim;
+      c.globalAlpha = 0.30 * neighborRingF * ringDense * dim;
       c.strokeStyle = `rgba(${rgb.join(",")},1)`;
       c.lineWidth = PX(0.8);
       c.beginPath(); c.arc(q.x, q.y, sz*1.22, 0, 6.2832); c.stroke();
@@ -1929,7 +1933,7 @@ function frame(t){
      ② 想动的时候，"视角缓转"转的是镜头绕星系群，不是星系自转 —— chip 名字直说；
      ③ 盘内差速永远在：每朵自己的周期/幅度/方向，外环滞后。慢到看不出在动，
         但盯二十秒会发现两朵的环在各自转 —— 这才是两个独立天体。 */
-  const spOn = spin && drag===null && !hoverPt && pinned<0 && focusCell<0;
+  const spOn = spin && !reduceMotion && drag===null && !hoverPt && pinned<0 && focusCell<0;
   spinK += ((spOn?1:0) - spinK) * Math.min(1, dt/9);
   if(spinK > 0.002){
     yaw += 0.0005*dt*spinK;   // 镜头绕行：3.5 分钟一圈
