@@ -108,6 +108,10 @@
     background:rgba(127,216,232,.07);border-radius:6px;color:#b9c8d4;font-size:11.5px;line-height:1.62}
   #card .covnote.cn{border-left-color:rgba(255,196,120,.62);background:rgba(255,196,120,.07)}
   #card .covnote.pre{border-left-color:rgba(126,214,160,.62);background:rgba(126,214,160,.07)}
+#card .covnote.hs{border-left-color:rgba(240,193,110,.62);background:rgba(240,193,110,.07)}
+.hs-read{color:#9ccbe8;text-decoration:none;font-size:11.5px;margin-left:10px;
+  border-bottom:1px solid rgba(156,203,232,.35)}
+.hs-read:hover{color:#fff;border-bottom-color:rgba(255,255,255,.6)}
   #card .covnote a{color:#9ccbe8;text-decoration:none;border-bottom:1px solid rgba(156,203,232,.35)}
   #card .binary-badge{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:20px;font-size:10.5px;
     letter-spacing:.08em;color:#d8c6ff;background:rgba(151,118,255,.16);border:1px solid rgba(177,151,255,.32);vertical-align:2px}
@@ -1614,6 +1618,7 @@ function showStarCard(g, p){
     <h3>${esc(p.zh || p.n)}${binaryBadge}</h3>
     <div class="meta">${esc(g.title)} · ${esc(cell.bk)} · ${esc(kindName(g,p))}${extra}</div>
     ${p.zh ? `<div class="meta" style="color:#718995;margin-top:-2px">${esc(p.n)}</div>` : ""}
+    ${p.hs ? `<div class="covnote hs">这条不在 Marble 上游里，是我们按同一 schema 写的：<a href="marble-hs.html#${esc(p.id || "")}">在文字版里读这一条 →</a></div>` : ""}
     ${covNote(g, p)}
     ${attributionNote(g, p)}
     <div class="k">引 力 · 先 会（${pre.length}）</div>
@@ -2146,6 +2151,7 @@ function buildLegend(){
       (m.cn.borrowed ? item("borrow", `<span class="ring" style="border-color:#f0c46e;border-style:dashed;margin-right:6px"></span>借 · 湘教版 ${m.cn.borrowed} 条`, "悬停预览、点击锁定借自湘教版的补充星点") : "")+
       // D-321：高中扩展层是自建的（D-320），与上游同许可、但不是 Marble 编的，单独一色标出来
       (m.mb.hs ? item("hs", `<span class="ring" style="border-color:#f0c16e;margin-right:6px"></span>高中扩展层 ${m.mb.hs} 条<span class="legend-note">（自建 · 非上游）</span>`, "悬停预览、点击锁定自建高中扩展层星点") : "")+
+      (m.mb.hs ? `<a class="hs-read" href="marble-hs.html">读文字版 · 464 条一科一节 →</a>` : "")+
     `</div><div class="row">`+ gv(G[0], "人教版") + gv(G[1], "Marble") + `</div>`;
   markLegendItems();
 }

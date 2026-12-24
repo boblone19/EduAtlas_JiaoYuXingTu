@@ -74,6 +74,7 @@ EXTRA_CSS = """
 .subj-meta { font-size: 13px; color: var(--muted); margin: 6px 0 2px; line-height: 1.7; }
 .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin: 12px 0 4px; }
 .tcard { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 14px; }
+.tcard:target { outline: 2px solid #c9a05a; outline-offset: 2px; background: #fffdf7; }
 .tcard h3 { font-size: 14.5px; margin: 0 0 5px; line-height: 1.45; }
 .tcard .tag { font-size: 11.5px; color: var(--muted); letter-spacing: .3px; }
 .tcard p { font-size: 12.8px; color: #4b463f; line-height: 1.72; margin: 7px 0 8px; }
@@ -144,12 +145,12 @@ def main():
                 preline = '<div class="pre"><b>%s</b></div>' % "；".join(bits)
             cts = "".join("<span>%s</span>" % s.split(":", 1)[1].split("/")[-1].replace("-", " ")
                           for s in (t.get("standards") or []))
-            cards.append("""<div class="tcard">
+            cards.append("""<div class="tcard" id="%s">
   <h3>%s</h3>
   <div class="tag">%s · %d–%d 岁</div>
   <p>%s</p>%s
   <div class="codes">%s</div>
-</div>""" % (t["name"], dom, t["ageRangeStart"], t["ageRangeEnd"],
+</div>""" % (t["id"], t["name"], dom, t["ageRangeStart"], t["ageRangeEnd"],
              t["description"], preline, cts))
         secs.append("""<section class="subj" id="%s">
   <div class="subj-h"><span class="dot" style="background:%s"></span><h2>%s</h2>
