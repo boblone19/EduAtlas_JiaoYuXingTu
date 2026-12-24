@@ -2639,7 +2639,7 @@ function addlSection(t){
   if(t.why) sec.appendChild(el('div', 'why', t.why));
 
   /* 打印这一讲：A4 练习纸（题一页、答案一页）。只印自编题（D-298） */
-  var pl = el('a', 'addl-print-lnk', '打印这一讲 · A4 练习纸（题一页 / 答案一页）→');
+  var pl = el('a', 'addl-print-lnk', '打印这一讲 · A4（题 + 答案）→');
   pl.href = 'addl-print.html#' + t.id;
   pl.target = '_blank';
   pl.rel = 'noopener';
@@ -2805,7 +2805,7 @@ function renderAddlIndex(jumpId){
     + (meta.source && meta.source.note ? '：' + meta.source.note : '')
     + ' 题干、答案与练习题本项目另编，原卷与解析没有搬进来。'
     + '每一讲末尾「练一练」当场判对错，做错的自动进数学错题本。讲名右边的星是难度自评：1 星最好懂，5 星最难。'));
-  var pAll = el('a', 'addl-print-lnk', '打印整册练习纸 · A4（每讲一页题 + 一页答案）→');
+  var pAll = el('a', 'addl-print-lnk', '打印整册 · A4（练习纸 / 随堂笔记 / 两样都印）→');
   pAll.href = 'addl-print.html';
   pAll.target = '_blank';
   pAll.rel = 'noopener';

@@ -8,12 +8,17 @@
 {{CSS}}
 </style>
 </head>
-<body>
+<body class="mode-q">
 
 <div class="bar">
-  <span class="t">{{BOOK_SHORT}} · 内容拓展 练习纸</span>
-  <span class="sub">{{N}} 讲 · 每讲 1 页题 + 1 页答案 · A4</span>
+  <span class="t">{{BOOK_SHORT}} · 内容拓展</span>
+  <span class="sub" id="bar-sub">{{N}} 讲 · 练习纸（题 + 答案）· A4</span>
   <span class="grow"></span>
+  <span class="modes" id="modes">
+    <label><input type="radio" name="mode" value="q" checked>练习纸</label>
+    <label><input type="radio" name="mode" value="n">随堂笔记</label>
+    <label><input type="radio" name="mode" value="b">两样都印</label>
+  </span>
   <label><input type="checkbox" id="ans-toggle" checked> 连答案一起印</label>
   <button type="button" id="btn-print">打印 / 存 PDF</button>
   <div class="toc" id="toc"></div>
@@ -67,8 +72,8 @@
   /* 封面 */
   var cover = el('div', 'sheet cover');
   cover.appendChild(el('div', 'kicker', '内容拓展 · 选修（非课本内容）'));
-  cover.appendChild(el('h1', null, esc(D.book_short) + '<br>通关练习纸'));
-  cover.appendChild(el('div', 'sub', '共 ' + D.topics.length + ' 讲 · 每讲一页题、一页答案 · A4 双面打印即可装订'));
+  cover.appendChild(el('h1', null, esc(D.book_short) + '<br><span id="cover-kind">通关练习纸</span>'));
+  cover.appendChild(el('div', 'sub', '<span id="cover-sub">共 ' + D.topics.length + ' 讲 · 每讲一份题、一份答案 · A4 双面打印即可装订</span>'));
   cover.appendChild(el('div', 'rule'));
   var toc = el('div', 'toc');
   D.topics.forEach(function(t){
@@ -83,37 +88,109 @@
   });
   cover.appendChild(toc);
   cover.appendChild(el('div', 'note',
-    '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；<b>每道题与答案都是本项目自己编的</b>，讲义原卷与逐题解析没有搬进来。'
-    + '<br>一页题、一页答案：先让孩子写完，再翻过来对答案。答错的那一道，回到册页那一讲的「练一练」再判一次，会进错题本。'));
+    '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；<b>每道题、每题答案、方法页的表述都是本项目自己编的</b>，讲义原卷与逐题解析没有搬进来。'
+    + '<br>只印练习纸：一页题、一页答案，先让孩子写完再翻过来对。'
+    + '<br>连同堂笔记一起印：每讲多一页方法（这一讲要做到 → 方法几条 → 容易错的地方），页脚留一块「我的笔记」写批注。'
+    + '<br>答错的那一道，回到册页那一讲的「练一练」再判一次，会进错题本。'));
   cover.appendChild(el('div', 'foot',
     '对应册页：' + esc(D.book_short) + ' → 左栏「内容拓展 · 选修（非课本内容）」<br>'
     + '计量口径：内容拓展不计课时、不进检索、不进首页计数（SPEC §5.22）'));
   host.appendChild(cover);
 
-  /* 每讲 */
+  /* 每讲：随堂笔记页（方法）→ 题页 → 答案页 */
   D.topics.forEach(function(t, idx){
     var lec = el('div', 'lec' + (idx === 0 ? ' first' : ''));
     lec.id = t.id;
 
+    /* ---------- 随堂笔记页 ---------- */
+    var note = el('div', 'sheet note-sheet');
+    note.appendChild(el('div', 'kicker2', '内容拓展 · 选修（非课本内容） · 随堂笔记'));
+    var nh = el('div', 'lec-head');
+    nh.appendChild(el('span', 'no', '第' + cn(t.no) + '讲'));
+    nh.appendChild(el('h2', null, esc(t.title)));
+    nh.appendChild(el('span', 'star', stars(t.star)));
+    note.appendChild(nh);
+
+    var nmeta = [];
+    nmeta.push(t.unit_cn
+      ? ('对应教材：第' + t.unit_cn + '单元' + (t.anchor_note ? ' · ' + t.anchor_note : ''))
+      : '对应教材：—（教材没有对应单元）');
+    if (t.printed) nmeta.push('讲义 p' + t.printed);
+    nmeta.push('难度 ' + t.star + ' / 5');
+    note.appendChild(el('p', 'meta', esc(nmeta.join(' · '))));
+
+    if (t.goals && t.goals.length) {
+      var g = el('div', 'note-sec');
+      g.appendChild(el('h4', null, '这一讲要做到'));
+      var gol = el('ol');
+      t.goals.forEach(function(x){ gol.appendChild(el('li', null, esc(x))); });
+      g.appendChild(gol);
+      note.appendChild(g);
+    }
+
+    if (t.notes && t.notes.length) {
+      var ms = el('div', 'note-sec');
+      ms.appendChild(el('h4', null, '方法 · ' + t.notes.length + ' 条 · 讲的是「怎么做」'));
+      t.notes.forEach(function(p){
+        var box = el('div', 'note-point');
+        if (p.name) box.appendChild(el('div', 'pn', esc(p.name)));
+        if (p.text) box.appendChild(el('div', 'pt', esc(p.text)));
+        if (p.steps && p.steps.length) {
+          var ol = el('ol');
+          p.steps.forEach(function(st){ ol.appendChild(el('li', null, esc(st))); });
+          box.appendChild(ol);
+        }
+        if (p.examples && p.examples.length) {
+          p.examples.forEach(function(ex){
+            box.appendChild(el('div', 'ex', '例：' + esc(ex)));
+          });
+        }
+        ms.appendChild(box);
+      });
+      note.appendChild(ms);
+    }
+
+    if (t.trap) {
+      note.appendChild(el('div', 'note-trap', '<b>容易错的地方　</b>' + esc(t.trap)));
+    }
+
+    var jumps = [];
+    if (t.pre) jumps.push('往前面学：' + t.pre);
+    if (t.later) jumps.push('往后面学：' + t.later);
+    if (jumps.length) note.appendChild(el('p', 'note-jump', esc(jumps.join('　·　'))));
+
+    var mn = el('div', 'my-notes');
+    mn.appendChild(el('div', 'mn-t', '我的笔记（课堂上记在这里）'));
+    note.appendChild(mn);
+
+    var nf = el('div', 'foot-line');
+    nf.appendChild(el('span', null, esc(D.book_short) + ' · 内容拓展 · 第' + cn(t.no) + '讲 随堂笔记'));
+    nf.appendChild(el('span', null, '姓名／日期：＿＿＿＿＿＿'));
+    note.appendChild(nf);
+
+    lec.appendChild(note);
+
+    /* ---------- 题页 ---------- */
+    var qs = el('div', 'sheet q-sheet');
     var head = el('div', 'lec-head');
     head.appendChild(el('span', 'no', '第' + cn(t.no) + '讲'));
     head.appendChild(el('h2', null, esc(t.title)));
     head.appendChild(el('span', 'star', stars(t.star)));
-    lec.appendChild(head);
+    qs.appendChild(head);
 
     var meta = [];
     if (t.unit_cn) meta.push('对应教材：第' + t.unit_cn + '单元' + (t.anchor_note ? ' · ' + t.anchor_note : ''));
     else meta.push('对应教材：—（教材没有对应单元）');
     meta.push('难度 ' + t.star + ' / 5');
     meta.push('题 ' + (t.drills.length + t.quiz.length) + ' 道');
-    lec.appendChild(el('p', 'meta', esc(meta.join(' · '))));
+    qs.appendChild(el('p', 'meta', esc(meta.join(' · '))));
 
     if (t.points && t.points.length) {
-      lec.appendChild(el('div', 'method', '<b>方法提醒：</b>' + t.points.map(function(p){ return esc(p); }).join(' · ')));
+      qs.appendChild(el('div', 'method', '<b>方法提醒：</b>' + t.points.map(function(p){ return esc(p); }).join(' · ')));
     }
 
     /* 一、写一写（drills）：语文是写字、加标点；数学是算一算 */
-    lec.appendChild(el('div', 'part', D.subject === 'math' ? '一、算一算' : '一、写一写'));
+    qs.appendChild(el('div', 'part', D.subject === 'math' ? '一、算一算' : '一、写一写'));
     t.drills.forEach(function(d, i){
       var it = el('div', 'item');
       var q = el('div', 'q');
@@ -127,12 +204,12 @@
       q.appendChild(body);
       it.appendChild(q);
       it.appendChild(ansArea(d.a));
-      lec.appendChild(it);
+      qs.appendChild(it);
     });
 
     /* 二、选一选（quiz） */
     if (t.quiz && t.quiz.length) {
-      lec.appendChild(el('div', 'part', '二、选一选（把对的圈起来）'));
+      qs.appendChild(el('div', 'part', '二、选一选（把对的圈起来）'));
       t.quiz.forEach(function(qq, i){
         var it = el('div', 'item');
         var q = el('div', 'q');
@@ -156,16 +233,18 @@
           });
           it.appendChild(opts);
         }
-        lec.appendChild(it);
+        qs.appendChild(it);
       });
     }
 
     var fl = el('div', 'foot-line');
     fl.appendChild(el('span', null, esc(D.book_short) + ' · 内容拓展 · 第' + cn(t.no) + '讲 ' + esc(t.title)));
     fl.appendChild(el('span', null, '姓名／日期：＿＿＿＿＿＿'));
-    lec.appendChild(fl);
+    qs.appendChild(fl);
 
-    /* 答案页 */
+    lec.appendChild(qs);
+
+    /* ---------- 答案页 ---------- */
     var ans = el('div', 'sheet ans');
     ans.appendChild(el('h3', null, '第' + cn(t.no) + '讲　' + esc(t.title) + '　参考答案'));
     var ol = el('ol');
@@ -192,6 +271,36 @@
     host.appendChild(lec);
   });
 
+  /* 方法页一讲必须只占一页：内容偏多的讲自动收紧字号（d1/d2），只影响那一讲。
+     打印可用高 267mm ≈ 1005px，量的是"内容本身有多高"，与纸张 min-height 无关。 */
+  var NOTE_LIMIT = 1000;
+  function contentH(note){
+    note.classList.add('measuring');
+    var s = 0;
+    for (var i = 0; i < note.children.length; i++) {
+      var c = note.children[i], cs = getComputedStyle(c);
+      s += c.getBoundingClientRect().height + parseFloat(cs.marginTop||0) + parseFloat(cs.marginBottom||0);
+    }
+    note.classList.remove('measuring');
+    return s;
+  }
+  var tightened = 0;
+  /* 测量前先临时切到"都显示"，否则默认 mode-q 会把方法页 display:none，量出来全是 0 */
+  var _savedBody = document.body.className;
+  document.body.classList.remove('mode-q', 'mode-n');
+  document.body.classList.add('mode-b');
+  Array.prototype.forEach.call(document.querySelectorAll('.note-sheet'), function(n){
+    if (contentH(n) <= NOTE_LIMIT) return;
+    n.classList.add('d1');
+    if (contentH(n) <= NOTE_LIMIT) { tightened++; return; }
+    n.classList.add('d2');
+    if (contentH(n) <= NOTE_LIMIT) { tightened++; return; }
+    n.classList.add('d3');
+    tightened++;
+  });
+  document.body.className = _savedBody;
+  window.__addlNoteFit = { tightened: tightened, total: document.querySelectorAll('.note-sheet').length };
+
   /* 工具栏目录 */
   var tocBar = document.getElementById('toc');
   D.topics.forEach(function(t){
@@ -200,9 +309,44 @@
     tocBar.appendChild(a);
   });
 
+  /* 印什么：练习纸 / 随堂笔记 / 两样都印（body class 控制显隐，打印同样生效） */
+  var MODE_TEXT = {
+    q: { sub: ' 讲 · 练习纸（题 + 答案）· A4',
+         kind: '通关练习纸',
+         cover: ' 讲 · 每讲一份题、一份答案 · A4 双面打印即可装订' },
+    n: { sub: ' 讲 · 随堂笔记（方法 + 我的笔记）· A4',
+         kind: '随堂笔记',
+         cover: ' 讲 · 每讲一页方法，页脚留一块「我的笔记」 · A4' },
+    b: { sub: ' 讲 · 笔记 + 练习纸（题 + 答案）· A4',
+         kind: '随堂笔记 + 通关练习纸',
+         cover: ' 讲 · 每讲先看方法，再做题，最后对答案 · A4 双面打印即可装订' }
+  };
+  function applyMode(v){
+    if (!MODE_TEXT[v]) v = 'q';
+    document.body.classList.remove('mode-q', 'mode-n', 'mode-b');
+    document.body.classList.add('mode-' + v);
+    var mt = MODE_TEXT[v];
+    document.getElementById('bar-sub').textContent = D.topics.length + mt.sub;
+    document.getElementById('cover-kind').textContent = mt.kind;
+    document.getElementById('cover-sub').textContent = '共' + D.topics.length + mt.cover;
+    var tg = document.getElementById('ans-toggle');
+    tg.disabled = (v === 'n');
+  }
+  var radios = document.querySelectorAll('input[name="mode"]');
+  Array.prototype.forEach.call(radios, function(r){
+    r.addEventListener('change', function(){ if (r.checked) applyMode(r.value); });
+  });
+  var want = '';
+  try { want = new URLSearchParams(location.search).get('m') || ''; } catch (e) { want = ''; }
+  if (MODE_TEXT[want]) {
+    Array.prototype.forEach.call(radios, function(r){ r.checked = (r.value === want); });
+  }
+  var checked = document.querySelector('input[name="mode"]:checked');
+  applyMode(checked ? checked.value : 'q');
+
   document.getElementById('btn-print').addEventListener('click', function(){ window.print(); });
-  var tg = document.getElementById('ans-toggle');
-  tg.addEventListener('change', function(){ document.body.classList.toggle('no-ans', !tg.checked); });
+  var tg2 = document.getElementById('ans-toggle');
+  tg2.addEventListener('change', function(){ document.body.classList.toggle('no-ans', !tg2.checked); });
   if (location.hash) {
     var target = document.getElementById(location.hash.slice(1));
     if (target) target.scrollIntoView();

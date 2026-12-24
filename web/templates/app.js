@@ -1012,7 +1012,7 @@
       "这一册的专项不是教材内容，也不单独成课：每一讲都挂在教材里点得到它的那一课（课后题 / 园地 / 习作），"
       + "右栏那一课多一个「内容拓展」页签，讲方法 → 当场判分 → 做错的进错题本。这里把 " + (meta.count || 0) + " 讲一次看全。"
       + (freeN ? "教材里确实没有对应单元的 " + freeN + " 讲单列在最后一组，点开就在这页读。" : "")));
-    var pBook = el("a", "addl-print-lnk", "打印整册练习纸 · A4（每讲一页题 + 一页答案）→");
+    var pBook = el("a", "addl-print-lnk", "打印整册 · A4（练习纸 / 随堂笔记 / 两样都印）→");
     pBook.href = PRINT_PAGE;
     pBook.target = "_blank";
     pBook.rel = "noopener";
@@ -1250,7 +1250,7 @@
        讲义原卷与逐题解析不印（D-298）。同一讲的开头，家长要纸就在这里拿。
        文件名字符串拼出来而不是直接写整串：linkcheck 会把 JS 里的静态 href 值当链接查，
        而只有配了内容拓展的册才有这个文件。 */
-    var pr = el("a", "addl-print-lnk", "打印这一讲 · A4 练习纸（题一页 / 答案一页）→");
+    var pr = el("a", "addl-print-lnk", "打印这一讲 · A4（题 + 答案）→");
     pr.href = PRINT_PAGE + "#" + t.id;
     pr.target = "_blank";
     pr.rel = "noopener";
@@ -1345,7 +1345,7 @@
       + "方法整理自本册专项讲义，练习题与答案本项目另编，原卷与解析没有搬进来。"
       + (total ? "每一节末尾「练一练 " + total + " 题」当场判对错，做错自动进错题本。" : "")
       + "讲名右边的星数是难度自评：1 星最好懂，5 星最难。"));
-    var pAll = el("a", "addl-print-lnk", "打印整册练习纸 · A4（" + (D.addl.count || 0) + " 讲，每讲一页题 + 一页答案）→");
+    var pAll = el("a", "addl-print-lnk", "打印整册 · A4（" + (D.addl.count || 0) + " 讲：练习纸 / 随堂笔记 / 两样都印）→");
     pAll.href = PRINT_PAGE;
     pAll.target = "_blank";
     pAll.rel = "noopener";

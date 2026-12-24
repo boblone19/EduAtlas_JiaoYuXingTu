@@ -71,6 +71,18 @@ def anchor_note(t: dict) -> str:
     return ""
 
 
+def norm_point(p) -> dict:
+    """方法页用：{name, text, steps[], examples[]}。语文低年级是 text 一段，中高年级是 steps 三条。"""
+    if isinstance(p, str):
+        return {"name": "", "text": p, "steps": [], "examples": []}
+    return {
+        "name": point_name(p),
+        "text": str(p.get("text") or ""),
+        "steps": [str(s) for s in (p.get("steps") or [])],
+        "examples": [str(s) for s in (p.get("examples") or [])],
+    }
+
+
 def build(book: str) -> None:
     src = ROOT / "data" / "knowledge" / book / "addl_lessons.json"
     if not src.exists():
@@ -89,6 +101,13 @@ def build(book: str) -> None:
             "unit_cn": unit_cn(t.get("unit")),
             "anchor_note": anchor_note(t),
             "points": [point_name(p) for p in t.get("points", []) if point_name(p)],
+            # 随堂笔记页（方法页）用的完整内容：目标、方法、易错、接续、讲义页
+            "notes": [norm_point(p) for p in t.get("points", [])],
+            "goals": [str(g) for g in (t.get("goals") or [])],
+            "trap": str(t.get("trap") or ""),
+            "pre": str(t.get("pre") or ""),
+            "later": str(t.get("later") or ""),
+            "printed": (t.get("origin") or {}).get("printed_page"),
             "drills": [{"q": d["q"], "a": d["a"], "why": d.get("why", ""), "lines": d.get("lines", [])}
                        for d in t.get("drills", [])],
             "quiz": [{"q": q["q"], "opts": q.get("opts", []), "a": q.get("a", 0),

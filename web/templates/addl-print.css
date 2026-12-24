@@ -77,8 +77,9 @@ body{
 }
 
 /* 每讲头 */
-.lec{break-before:page;page-break-before:always;}
-.lec.first{break-before:auto;page-break-before:auto;}
+.lec{break-before:auto;page-break-before:auto;}
+.lec > .sheet{break-before:page;page-break-before:always;}
+.lec.first > .sheet:first-child{break-before:auto;page-break-before:auto;}
 .lec-head{display:flex;align-items:baseline;gap:10px;border-bottom:1.5px solid var(--ink);padding-bottom:5px;}
 .lec-head .no{font-size:13px;color:var(--muted);}
 .lec-head h2{margin:0;font-size:23px;font-weight:700;letter-spacing:.02em;}
@@ -146,6 +147,78 @@ body.no-ans .ans{display:none;}
   font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;
 }
 
+/* ---------- 随堂笔记页（方法页） ---------- */
+/* 一讲最多三张纸：笔记 → 题 → 答案。每讲的 .lec 已经分页，第一张不再分页。 */
+.q-sheet{break-before:page;page-break-before:always;}
+.note-sheet{display:flex;flex-direction:column;}
+.kicker2{font-size:11.5px;letter-spacing:.16em;color:var(--muted);margin-bottom:3mm;}
+.note-sec{margin:4mm 0 0;}
+.note-sec h4{
+  margin:0 0 1.6mm;font-size:13.5px;letter-spacing:.04em;color:var(--ink-2);
+  padding-bottom:2px;border-bottom:1px dashed var(--line);
+}
+.note-sec ol,.note-sec ul{margin:0;padding-left:1.5em;font-size:13.5px;line-height:1.75;}
+.note-sec li{margin:.8mm 0;}
+.note-point{margin:3mm 0 0;padding-left:3.6mm;border-left:2px solid var(--brand);}
+.note-point .pn{font-weight:700;font-size:14px;margin-bottom:.8mm;}
+.note-point .pt{font-size:13.5px;line-height:1.75;}
+.note-point ol{font-size:13px;line-height:1.72;}
+.note-point .ex{
+  margin-top:1.2mm;padding:1.2mm 2.6mm;background:#fcfaf6;border:1px solid var(--line-2);
+  font-size:12.5px;color:var(--ink-2);line-height:1.7;
+}
+.note-trap{
+  margin:4mm 0 0;padding:2.6mm 3.6mm;background:#fdf6ea;border-left:3px solid #c98a2a;
+  font-size:13px;line-height:1.75;
+}
+.note-jump{margin:4mm 0 0;font-size:12.5px;color:var(--muted);}
+.my-notes{
+  flex:1 1 auto;min-height:22mm;margin-top:4mm;padding:2mm 4mm;
+  border:1px dashed #cbb894;border-radius:3px;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 7.9mm,#f2ecdd 7.9mm,#f2ecdd 8mm);
+}
+.my-notes .mn-t{font-size:12px;color:var(--muted);}
+
+/* 方法页内容偏多的讲：两级自动收紧（脚本量过内容高才加，只影响那一讲） */
+.note-sheet.d1 .note-sec{margin-top:2.6mm;}
+.note-sheet.d1 .note-sec ol,.note-sheet.d1 .note-sec ul{font-size:12.8px;line-height:1.6;}
+.note-sheet.d1 .note-point{margin-top:2mm;padding-left:3mm;}
+.note-sheet.d1 .note-point .pt{font-size:12.8px;line-height:1.6;}
+.note-sheet.d1 .note-point ol{font-size:12.4px;line-height:1.58;}
+.note-sheet.d1 .note-point .ex{font-size:12px;line-height:1.55;padding:1mm 2.2mm;margin-top:1mm;}
+.note-sheet.d1 .note-trap{margin-top:2.6mm;padding:2mm 3mm;font-size:12.2px;line-height:1.6;}
+.note-sheet.d1 .note-jump{margin-top:2.6mm;font-size:12px;}
+.note-sheet.d1 .my-notes{min-height:16mm;}
+.note-sheet.d2 .note-sec ol,.note-sheet.d2 .note-sec ul,
+.note-sheet.d2 .note-point .pt,
+.note-sheet.d2 .note-point ol{font-size:12px;line-height:1.5;}
+.note-sheet.d2 .note-point .ex{font-size:11.5px;line-height:1.5;}
+.note-sheet.d2 .note-trap{font-size:11.8px;line-height:1.55;}
+.note-sheet.d2 .my-notes{min-height:12mm;}
+.note-sheet.d3 .note-sec{margin-top:1.8mm;}
+.note-sheet.d3 .note-sec h4{margin-bottom:1mm;font-size:12.5px;}
+.note-sheet.d3 .note-sec ol,.note-sheet.d3 .note-sec ul,
+.note-sheet.d3 .note-point .pt,
+.note-sheet.d3 .note-point ol{font-size:11.4px;line-height:1.42;}
+.note-sheet.d3 .note-sec li{margin:0;}
+.note-sheet.d3 .note-point{margin-top:1.4mm;padding-left:2.4mm;}
+.note-sheet.d3 .note-point .pn{font-size:12.5px;margin-bottom:.4mm;}
+.note-sheet.d3 .note-point .ex{font-size:11px;line-height:1.42;padding:.8mm 2mm;margin-top:.8mm;}
+.note-sheet.d3 .note-trap{margin-top:1.8mm;padding:1.6mm 2.6mm;font-size:11.2px;line-height:1.45;}
+.note-sheet.d3 .note-jump{margin-top:1.8mm;font-size:11px;}
+.note-sheet.d3 .my-notes{min-height:8mm;margin-top:2mm;}
+/* 量内容高时先不让「我的笔记」把 flex 余量吃掉 */
+.note-sheet.measuring .my-notes{flex:0 0 auto;}
+
+/* 印什么：三选一。mode-q 只有题与答案；mode-n 只有笔记；mode-b 三页都印。 */
+body.mode-q .note-sheet{display:none;}
+body.mode-n .q-sheet,body.mode-n .ans{display:none;}
+/* mode-q 把笔记页藏了以后，第 1 讲的题页就是紧跟封面的那张，不能再分页 */
+body.mode-q .lec.first .q-sheet{break-before:auto;page-break-before:auto;}
+.modes{display:inline-flex;align-items:center;gap:10px;}
+.modes label{display:inline-flex;align-items:center;gap:4px;color:var(--ink-2);cursor:pointer;}
+.bar input[disabled]{opacity:.45;}
+
 /* ---------- 打印 ---------- */
 @page{size:A4;margin:14mm 13mm 16mm;}
 @media print{
@@ -154,8 +227,8 @@ body.no-ans .ans{display:none;}
   .sheet{
     width:auto;min-height:0;margin:0;padding:0;box-shadow:none;
   }
+  /* 方法页要撑满一页，「我的笔记」才有一整块地方写 */
+  .sheet.note-sheet{min-height:calc(297mm - 30mm);}
   .cover{height:calc(297mm - 30mm);}
-  .lec{break-before:page;}
-  .lec.first{break-before:auto;}
   a{color:inherit;text-decoration:none;}
 }
