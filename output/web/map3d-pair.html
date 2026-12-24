@@ -130,6 +130,7 @@
     #crumb i{display:none}
     #crumb a,#crumb b{font-size:11.5px;max-width:calc(50vw - 18px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     #chips{right:10px;top:auto;bottom:214px;gap:6px;flex-direction:column;align-items:flex-end}
+    body.card-open #chips{display:none}
     #searchbox{left:12px;right:12px;top:54px;transform:none}
     body.in-focus #searchbox{top:82px}
     #search{flex:1;width:100%}
@@ -1254,7 +1255,7 @@ function updatePinCamera(){
   pinDY = ty - (pQ.y - g.py*pinZT + cellDY*kc);
   camZT = pinZT;
 }
-function closeCard(){ card.style.display = "none"; pinned = -1; resetPinCamera(); }
+function closeCard(){ card.style.display = "none"; document.body.classList.remove("card-open"); pinned = -1; resetPinCamera(); }
 
 // 展开环：按星型分圈，半径跟星团自身的雾半径走（团大圈大），和人教版/ Marble 单页同一套观感
 // 另外再按"屏幕上要占多大"兜一个下限：小星团展开后也能看清，而不是缩成一小撮
@@ -1374,6 +1375,7 @@ function showCellCard(g, ci){
     return (ka - kb) || String(pa.n).localeCompare(String(pb.n), "zh");
   });
   const age = (g.age && g.age[cell.li]) ? ` · ≈ ${g.age[cell.li]} 岁` : "";
+  document.body.classList.add("card-open");
   card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
     <h3>${esc(cell.nm)}</h3>
     <div class="meta">${esc(g.title)} · ${cell.dm?esc(cell.dm)+" · ":""}${esc(cell.bk)}${esc(age)} · ${cell.pts.length} 星点${cell.br?' · <b style="color:#f0c46e">借自湘教版</b>（非人教版）':''}</div>
@@ -1412,6 +1414,7 @@ function showRingCard(g, li){
     });
     html += `</ul>`;
   });
+  document.body.classList.add("card-open");
   card.innerHTML = html; card.style.display = "block";
 }
 
@@ -1514,6 +1517,7 @@ function showStarCard(g, p){
               + (p.hs ? ` · <b style="color:#f0c16e">高中扩展层</b>（自建 · 非 Marble 上游）` : "");
   const binaryBadge = (Array.isArray(p.bids) && p.bids.length > 1)
     ? `<span class="binary-badge" title="同一课程实体存在多个册/单元归属">✦✦ 双星</span>` : "";
+  document.body.classList.add("card-open");
   card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
     <h3>${esc(p.zh || p.n)}${binaryBadge}</h3>
     <div class="meta">${esc(g.title)} · ${esc(cell.bk)} · ${esc(kindName(g,p))}${extra}</div>
