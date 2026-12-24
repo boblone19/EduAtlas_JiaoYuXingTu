@@ -181,6 +181,9 @@ class Feeder:
                     and self.prev and same_area and self.prev["kind"] in
                     ("para", "item", "solution", "example", "exercise")
                     and len(prev_txt) > 8                   # 短标题不接续下一行
+                    # 教材把「性质1」「定理1」这类逐条排的结论各自起段，上一行常以「；」收尾，
+                    # 按「没收句就续行」会七条并成一段。行首带条号的一律另起。
+                    and not re.match(r"^(?:性质|定理|推论|定义|公式)\s*\d", plain)
                     # 上一行已经收句时：缩进算新段证据；选项（item）后面一律开新段，
                     # 否则「（3）…．」会把下面的「分析：」并进选项里。
                     and not (prev_end and (indented or self.prev["kind"] == "item")))
@@ -239,14 +242,28 @@ def _merge_figs(figs):
     out, subs = [], []
     for f in figs:
         prev = out[-1] if out else None
-        if (prev is not None and abs(prev.y0 - f.y0) < 4 and abs(prev.y1 - f.y1) < 4
-                and 0 <= f.x0 - prev.x1 < 40):
-            out[-1] = prev | f
-            subs[-1] = True
+        hit, as_sub = False, False
+        if prev is not None:
+            if (abs(prev.y0 - f.y0) < 4 and abs(prev.y1 - f.y1) < 4
+                    and 0 <= f.x0 - prev.x1 < 40):
+                hit, as_sub = True, True          # 左右并排（含各自的（1）（2）标号）
+            elif (prev.height < 60 and f.height < 60
+                  and abs(prev.x0 - f.x0) < 4 and abs(prev.x1 - f.x1) < 4
+                  and 0 <= f.y0 - prev.y1 < 40):
+                hit = True                        # 上下叠放的两条数轴（图 2.1-5 那种对比图）
+        if hit:
+            out[-1] = _union(prev, f)
+            subs[-1] = subs[-1] or as_sub
         else:
             out.append(f)
             subs.append(False)
     return out, subs
+
+
+def _union(a, b):
+    """显式并集。Rect 的 `|` 只要有一方零面积就原样返回，不能用来合并图簇。"""
+    return fitz.Rect(min(a.x0, b.x0), min(a.y0, b.y0),
+                     max(a.x1, b.x1), max(a.y1, b.y1))
 
 
 def _cap_line(page, box):
@@ -269,8 +286,13 @@ def _cap_line(page, box):
             cs.append((r[1], r[0], t, r))
     if not cs:
         return None, None
-    y0 = min(c[0] for c in cs)
-    row = sorted((c for c in cs if c[0] - y0 < 6), key=lambda c: c[1])
+    # 以「图」字定位图注行：图区上沿附近常有一条刻度负号（15.9pt），
+    # 按「最靠上的小字」取会把图注读成「-」。
+    cand = [c for c in cs if c[2] == "图"]
+    if not cand:
+        return None, None
+    y0 = min(c[0] for c in cand)
+    row = sorted((c for c in cs if abs(c[0] - y0) < 6), key=lambda c: c[1])
     txt = unicodedata.normalize("NFKC", "".join(c[2] for c in row)).strip()
     if "图" not in txt or len(txt) < 3:
         return None, None
@@ -391,9 +413,11 @@ def extract(pdf: str, a: int, b: int) -> dict:
 
     for pno in range(a - 1, b):
         page = doc[pno]
-        body, side = page_lines(page)
         boxes = page_boxes(page)
         figs, subs = _merge_figs(page_figures(page, boxes, side_boxes(page)))
+        # 图注带：每张图正下方那一窄条。page_lines 用它区分「图注」和「正文里的图号引用」。
+        zones = [(f.x0 - 10, f.y1 - 6, f.x1 + 10, f.y1 + 45) for f in figs]
+        body, side = page_lines(page, None, zones)
         tables = page_tables(page)
         pbands = _practice_bands(page)
         feeder.left = None        # 左边界是页内量；prev 留着，跨页续句还要靠它
@@ -425,7 +449,13 @@ def extract(pdf: str, a: int, b: int) -> dict:
                 feeder.prev = None
             # 图在正文流里的位置：它的下沿越过这一行，就先把图放进来（图在教材里占一段版面）
             while fi < len(figs) and figs[fi].y1 <= ln.y - 1:
-                _push_fig(blocks, page, figs[fi], pno + 1, subs[fi])
+                # 框里印着的图（2.1 探究框内的会标）要放进框的 inner，不能甩到框外
+                f0 = figs[fi]
+                tgt = blocks
+                if cur is not None and any(t == cur["tag"] and y0 - 4 <= f0.y0 and f0.y1 <= y1 + 4
+                                           for t, y0, y1 in boxes):
+                    tgt = cur["inner"]
+                _push_fig(tgt, page, f0, pno + 1, subs[fi])
                 fi += 1
             # 图号已由 figure 认领的那一行（读不出字），正文这边跳过，别重复收一遍。
             # 注意只跳空行：图号的字形框和邻行正文常常上下压着，按 y 一刀切会把正文整行吃掉。

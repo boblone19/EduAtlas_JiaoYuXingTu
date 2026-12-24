@@ -166,7 +166,9 @@ def _fracs(groups: list[list[dict]]):
             if j <= i or j in used or not _is_short(dn):
                 continue
             dy = min(c["base"] for c in dn) - uy
-            if not (6.0 <= dy <= 17.0):
+            # 分式的分子/分母比正文略小一号，基线间距实测 17–21pt（a>(a+b)/2>b 这种行内分式），
+            # 死卡 17 会让它们退回成「a2+b」这种串。正文行距在 28pt 以上，21 不会跨行误配。
+            if not (6.0 <= dy <= 21.0):
                 continue
             dx0, dx1 = min(c["x0"] for c in dn), max(c["x1"] for c in dn)
             ov = min(ux1, dx1) - max(ux0, dx0)
@@ -180,8 +182,13 @@ def _fracs(groups: list[list[dict]]):
     return out
 
 
-def page_lines(page, side_boxes_: list | None = None):
-    """把一页拆成行，返回 (正文行, 侧注行)。"""
+def page_lines(page, side_boxes_: list | None = None, cap_zones: list | None = None):
+    """把一页拆成行，返回 (正文行, 侧注行)。
+
+    cap_zones 是「图注带」（每张图正下方 0–45pt 的长条）。落在这里的「图 x.y-n」是图注本身，
+    由 figure 重打号，这里删掉；落在别处的是正文引用（「图 2.1-3 是在北京召开的第 24 届…」
+    「将图 2.1-3 中的『风车』抽象成图 2.1-4」），删了整句就没主语了。
+    """
     chars = []
     for sp in page.get_texttrace():
         font = sp["font"]
@@ -216,6 +223,23 @@ def page_lines(page, side_boxes_: list | None = None):
 
     boxes = side_boxes(page) if side_boxes_ is None else side_boxes_
 
+    if cap_zones:
+        kill = set()
+        for i, c in enumerate(chars):
+            if c["t"] != "图":
+                continue
+            if not any(z[0] - 8 <= c["x0"] <= z[2] + 8 and z[1] - 5 <= c["base"] <= z[3] + 5
+                       for z in cap_zones):
+                continue
+            j, digits = i + 1, 0
+            while j < len(chars) and chars[j]["t"] in "0123456789.-－":
+                digits += 1
+                j += 1
+            if digits >= 3:                     # 「1.3-1」这种号型；「图 3」不算
+                kill.update(range(i, j))
+        if kill:
+            chars = [c for i, c in enumerate(chars) if i not in kill]
+
     _sz = sorted(c["size"] for c in chars)
     med = _sz[len(_sz) // 2] if _sz else 0.0        # 本页正文字号（中位），用来判「半号字」
 
@@ -229,7 +253,10 @@ def page_lines(page, side_boxes_: list | None = None):
         items = sorted(items, key=lambda c: (c["base"], c["x0"]))
         gs: list[list[dict]] = []
         for c in items:
-            if gs and abs(c["base"] - gs[-1][-1]["base"]) <= 5.0:
+            # 容差跟字号走：上标 a² 的 2 是 14.4pt、基线比正文高 5.1pt，死卡 5.0 会让它
+            # 自己成一行，再被「整行半号字＝插图标注」的规则整行丢掉，公式就成了 a+b>2ab。
+            tol = max(5.0, 0.32 * c["size"])
+            if gs and abs(c["base"] - gs[-1][-1]["base"]) <= tol:
                 gs[-1].append(c)
             else:
                 gs.append([c])
@@ -288,12 +315,6 @@ def page_lines(page, side_boxes_: list | None = None):
             if not g:
                 continue
             html, plain = _render(g)
-            # 夹在句子中间的裸图注（「…不全是无理图1.4-1数,…」）剔除；
-            # 「（图1.3-1）」这种成句引用保留，读者据此知道此处原书有图（插图本版未嵌入）。
-            # 前面是「如」「见」的是正文在指图（「如图1.3-2，还可以利用数轴…」），一律保留，
-            # 否则整句会断成「如，还可以…」。
-            html, plain = (re.sub(r"(?<![（(如见])图\s*\d+\.\d+-\d+(?![）)])", "", s)
-                           for s in (html, plain))
             out.append(Line(html, plain, max(c["size"] for c in g),
                             max(c["base"] for c in g),
                             min(c["x0"] for c in g), max(c["x1"] for c in g),
@@ -357,12 +378,28 @@ def page_figures(page, box_y=(), side_rects=()) -> list:
     """
     import pymupdf as fitz
 
-    edges, lines = [], []
+    # 栏目框的三种底色，fill 聚类时要排除（它们由 page_boxes 单独认）
+    BOX_FILL = {(0.83, 0.89, 0.96), (0.94, 0.88, 0.79), (0.84, 0.89, 0.88),
+                (0.7, 0.83, 0.8)}
+
+    edges, lines, fills = [], [], []
     for dr in page.get_drawings():
         r = dr["rect"]
-        if dr.get("fill") is not None:
+        f = dr.get("fill")
+        if f is not None:
+            # 图里也有填充：2.1 探究框内那张「赵爽弦图」会标是上百条渐变色带拼出来的，
+            # 一根描边都没有，只靠 fill=None 永远找不到它。这里收集填充块，后面单独聚一簇。
+            if len(f) < 3 or min(f) >= 0.97:       # 白底内衬（旁注框）
+                continue
+            if tuple(round(v, 2) for v in f) in BOX_FILL:
+                continue
+            if r.width < 1.5 and r.height < 1.5:
+                continue
+            fills.append(fitz.Rect(r))
             continue
         if r.height < 8 and 100 < r.width <= 560:
+            if r.width > 300:                      # 页眉线、表格通栏线，横贯整栏，不是插图
+                continue
             lines.append(fitz.Rect(r))             # 数轴主轴、流程图连线
             continue
         if r.width >= 300 or r.height >= 300:      # 表格框线、通栏分隔线
@@ -373,6 +410,27 @@ def page_figures(page, box_y=(), side_rects=()) -> list:
 
     sizes = sorted(sp["size"] for sp in page.get_texttrace() for _ in sp["chars"])
     med = sizes[len(sizes) // 2] if sizes else 0.0
+    # 「图 x.y-n」图注和插图里的刻度字同样是小字，撑框时会连图号一起并进图区：
+    # 裁图上多印一行图号，_cap_line 反而在图下沿找不到它（图号已经在图内）。先扫出图注框避开。
+    capboxes = []
+    tu = [(c[2][1], fitz.Rect(c[3]))
+          for sp in page.get_texttrace() for c in sp["chars"]
+          if norm(decode_char(sp["font"], c[0], c[1])) == "图"]
+    if tu:
+        nums = [(sp, c) for sp in page.get_texttrace() for c in sp["chars"]
+                if norm(decode_char(sp["font"], c[0], c[1])) in "0123456789.-－"]
+        for y0, r0 in tu:
+            r = fitz.Rect(r0)
+            got = 0
+            for sp, c in nums:
+                if abs(c[2][1] - y0) < 5 and 0 <= c[3][0] - r0.x1 < 60:
+                    r.x0 = min(r.x0, c[3][0])
+                    r.x1 = max(r.x1, c[3][2])
+                    r.y0 = min(r.y0, c[3][1])
+                    r.y1 = max(r.y1, c[3][3])
+                    got += 1
+            if got >= 3:
+                capboxes.append(r)
     small = []
     if med:
         for sp in page.get_texttrace():
@@ -382,23 +440,30 @@ def page_figures(page, box_y=(), side_rects=()) -> list:
                 t = norm(decode_char(sp["font"], c[0], c[1]))
                 if len(t) == 1 and "\u4e00" <= t <= "\u9fff":
                     continue
-                small.append(fitz.Rect(c[3][0], c[3][1] - sp["size"] * 0.8,
-                                       c[3][2], c[3][1] + sp["size"] * 0.25))
-    if not edges and not lines:
+                cr = fitz.Rect(c[3][0], c[3][1] - sp["size"] * 0.8,
+                               c[3][2], c[3][1] + sp["size"] * 0.25)
+                if any(cb.x0 - 2 <= cr.x0 and cr.x1 <= cb.x1 + 2
+                       and cb.y0 - 2 <= cr.y0 and cr.y1 <= cb.y1 + 2 for cb in capboxes):
+                    continue
+                small.append(cr)
+    if not edges and not lines and not fills:
         return []
 
     def near(a, b, pad=12):
-        e = fitz.Rect(a)
-        e.x0 -= pad
-        e.y0 -= pad
-        e.x1 += pad
-        e.y1 += pad
-        return e.intersects(b)
+        # 不能直接用 Rect.intersects：数轴主轴、分数线的 rect 高度为 0，
+        # PyMuPDF 判退化矩形时两侧比较都用 >=，零高的框永远不会与任何东西相交，
+        # 结果就是「一条横线 + 一根竖线」永远并不到一起，数轴图整块被当成 0 高度的碎线丢掉。
+        return (a.x0 - pad < b.x1 and b.x0 < a.x1 + pad
+                and a.y0 - pad < b.y1 and b.y0 < a.y1 + pad)
 
     def grow(dst, r):
-        # fitz.Rect 的 |= 不就地修改（返回新对象），必须显式写回四个坐标
-        u = dst | r
-        dst.x0, dst.y0, dst.x1, dst.y1 = u.x0, u.y0, u.x1, u.y1
+        # 不能用 `dst | r`（Rect 并集）也不能用 include_rect：PyMuPDF 把面积 0 的框算作
+        # invalid，并集里只要有一方是零面积（一条横线、一段竖线），返回值就原封不动，
+        # 图簇永远长不大。数轴、不等式组的括号都是这种退化描边，必须显式取 min/max。
+        dst.x0 = min(dst.x0, r.x0)
+        dst.y0 = min(dst.y0, r.y0)
+        dst.x1 = max(dst.x1, r.x1)
+        dst.y1 = max(dst.y1, r.y1)
 
     clusters, has_line = [], []
     for r in edges + lines:
@@ -432,6 +497,33 @@ def page_figures(page, box_y=(), side_rects=()) -> list:
                 grow(clusters[k], r)
                 break
 
+    # 填充块聚成「实心插图」：会标那种百来条渐变带，块与块首尾相接，按 3pt 容差连起来。
+    # 太小/太散的填充（页眉绿叶、角标、练习色条）凑不出 60×40 的块，正好被尺寸卡掉。
+    fclusters = []                                 # [[rect, 块数], ...]
+    for r in fills:
+        for fc in fclusters:
+            if near(fc[0], r, 3):
+                grow(fc[0], r)
+                fc[1] += 1
+                break
+        else:
+            fclusters.append([fitz.Rect(r), 1])
+    for fc, n in fclusters:
+        if n < 3 or fc.width < 60 or fc.height < 40:
+            continue
+        if fc.width > 300:                         # 横贯整栏的底色/色带，不是插图
+            continue
+        if fc.y0 < 30 or fc.y1 > 800:              # 页眉装饰、页脚水印
+            continue
+        for k in range(len(clusters)):             # 与描边簇重叠的（Venn 图的填充面）并进去
+            c = clusters[k]
+            if not (fc.x1 < c.x0 or c.x1 < fc.x0 or fc.y1 < c.y0 or c.y1 < fc.y0):
+                grow(c, fc)
+                break
+        else:
+            clusters.append(fc)
+            has_line.append(False)
+
     out = []
     for k, c in enumerate(clusters):
         if has_line[k]:
@@ -439,9 +531,12 @@ def page_figures(page, box_y=(), side_rects=()) -> list:
                 continue
         elif c.width < 50 or c.height < 30:
             continue
-        if any(y0 - 4 <= c.y0 <= y1 + 4 and y0 - 4 <= c.y1 <= y1 + 4
-               for _, y0, y1 in box_y):            # 落在栏目框里
-            continue
+        if any(y0 - 4 <= c.y0 and c.y1 <= y1 + 4
+               for _, y0, y1 in box_y):
+            # 栏目框里的装饰小块不算图；但框里真印着一张图（2.1 探究框内的会标）要留下，
+            # 靠尺寸分：整幅插图不会只有几十 pt。
+            if c.width < 60 or c.height < 40:
+                continue
         if any(c.intersects(fitz.Rect(b)) for b in side_rects):
             continue
         out.append(c)

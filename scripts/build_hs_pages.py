@@ -27,12 +27,20 @@ PDF = ROOT / "raw_material/senior-high-school/mathematics" / "人教版_普通�
 OUT = ROOT / "output/web/hs"
 CSS = (ROOT / "web/templates/hs_section.css").read_text(encoding="utf-8")
 
+# 必修第一册的两章。节号的第一段就是章号，页面顶部/左栏/节页 meta 都从这里取章名，
+# 不再每处手写「第一章 集合与常用逻辑用语」。
+CHAPTERS = {
+    "1": "第一章 集合与常用逻辑用语",
+    "2": "第二章 一元二次函数、方程和不等式",
+}
+
 SECTIONS = [
     ("1.1", 9, 13, "集合的概念"),
     ("1.2", 14, 16, "集合间的基本关系"),
     ("1.3", 17, 23, "集合的基本运算"),
     ("1.4", 24, 32, "充分条件与必要条件"),
     ("1.5", 33, 40, "全称量词与存在量词"),
+    ("2.1", 44, 50, "等式性质与不等式性质"),
 ]
 SKIP = set()             # 1.2 已进管线（原人工定稿页在 D-346 之前）
 
@@ -280,10 +288,19 @@ def _fix_text(blocks, old, new):
 
 
 def _reshape(sec, blocks):
-    """p16 第 4 题的方程组在教材里是竖排（一对大括号套两行式子）、而且是绕排的，文本层
-    抽出来只剩「{{2x-y=1}{（x，y）{}」这种碎片，行序也是乱的。逐字对着原页核过之后在这里
-    整形：第 4 题按教材原句重写（方程组用竖排标），第 5 题从碎片尾巴里取回题面。
-    只此一处，新遇到同类问题另起条目，不要拿正则去猜别处。"""
+    """文本层抽不平的地方按教材原页整形。逐处对着原页核过，只改已知这几处，
+    不要拿正则去猜别处。
+
+    1.2：p16 第 4 题的方程组是竖排（一对大括号套两行式子）、而且是绕排的，文本层
+    抽出来只剩「{{2x-y=1}{（x，y）{}」这种碎片，行序也是乱的。第 4 题按教材原句重写
+    （方程组用竖排标），第 5 题从碎片尾巴里取回题面。
+
+    2.1：行内分式与竖排不等式组。README 里那三条都是同一类：分子里混着正文
+    （「a>a2+b>b」）、大括号两行被拆开还重复了括号（「{{f≥2.5%，{p≥2.3%.」）、
+    分式被展平成连写（「求证ac>bc」）。2.1 一章这种排法最密，逐块按原页重写。
+    """
+    if sec == "2.1":
+        return _reshape_21(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -303,6 +320,145 @@ def _reshape(sec, blocks):
             out.append(b)
             continue
         out.append(b)
+    return out
+
+
+def _frac(n, d):
+    return ('<span class="frac"><span class="fn">%s</span><span class="fd">%s</span></span>'
+            % (n, d))
+
+
+def _sys(rows, tail=""):
+    return ('<span class="sys"><span class="br">{</span><span class="ln">%s</span></span>%s'
+            % ("".join("<span>%s</span>" % r for r in rows), tail))
+
+
+def _reshape_21(blocks):
+    out, i = [], 0
+    while i < len(blocks):
+        b = blocks[i]
+        t = b.get("text") or ""
+        if "对于（2），由题意，得" in t:
+            out.append({"kind": "raw", "html": '<p>对于（2），由题意，得 ' + _sys(
+                ["f≥2.5%，", "p≥2.3%．"]) + '</p>'})
+            i += 1
+            continue
+        if t.startswith("3.已知a>b，证明"):
+            out.append({"kind": "raw", "html": (
+                '<p class="sub">3. 已知 a&gt;b，证明 a&gt;' + _frac("a+b", "2")
+                + '&gt;b．</p>')})
+            i += 1
+            continue
+        if "我们来证明性质2" in t:
+            out.append({"kind": "raw", "html": (
+                '<p>我们来证明性质 2：由两个实数大小关系的基本事实知</p>'
+                '<p class="eq">' + _sys(["a&gt;b⇒a-b&gt;0", "b&gt;c⇒b-c&gt;0"],
+                                       "⇒（a-b）+（b-c）&gt;0，") + '</p>'
+                '<p class="eq">⇒a-c&gt;0⇒a&gt;c．</p>')})
+            i += 1
+            continue
+        if t.startswith("例2 已知a>b>0，c<0，求证"):
+            out.append({"kind": "raw", "html": (
+                '<div class="example"><p><span class="no">例 2</span>'
+                '<span class="stem">已知 a&gt;b&gt;0，c&lt;0，求证 ' + _frac("c", "a")
+                + ' &gt; ' + _frac("c", "b") + '．</span></p>'
+                '<p>分析：要证明 ' + _frac("c", "a") + ' &gt; ' + _frac("c", "b")
+                + '，因为 c&lt;0，所以可以先证明 ' + _frac("1", "a") + ' &lt; ' + _frac("1", "b")
+                + '．利用已知 a&gt;b&gt;0 和性质 4，即可证明．</p>'
+                '<p class="sol"><span class="lead">证明：</span>因为 a&gt;b&gt;0，所以 ab&gt;0，'
+                + _frac("1", "ab") + '&gt;0．</p>'
+                '<p class="sol">于是 a·' + _frac("1", "ab") + '&gt;b·' + _frac("1", "ab")
+                + '，即 ' + _frac("1", "b") + '&gt;' + _frac("1", "a") + '．</p>'
+                '<p class="sol">由 c&lt;0，得 ' + _frac("c", "a") + '&gt;' + _frac("c", "b")
+                + '．</p></div>')})
+            j = i + 1                       # 后面四块正文已经被这段替换掉
+            while j < len(blocks) and j <= i + 4 and blocks[j]["kind"] in ("para", "solution"):
+                j += 1
+            i = j
+            continue
+        if t.startswith("将图2.1-3中的"):
+            # 根号在教材里是「√ + 一条盖住 a²+b² 的横线」，文本层只拿到 √ 一个字符，
+            # 排出来会读成 √a² 再加 b²。这里按原页写成 √(a²+b²)。
+            out.append({"kind": "raw", "html": (
+                '<p>将图2.1-3中的“风车”抽象成图2.1-4．在正方形ABCD中有4个全等的直角三角形．'
+                '设直角三角形的两条直角边的长为a，b（a≠b），那么正方形的边长为'
+                '√(a<sup>2</sup>+b<sup>2</sup>)．这样，4个直角三角形的面积和为2ab，'
+                '正方形的面积为a<sup>2</sup>+b<sup>2</sup>．由于正方形ABCD的面积大于4个直角'
+                '三角形的面积和，我们就得到了一个不等式a<sup>2</sup>+b<sup>2</sup>&gt;2ab．</p>')})
+            i += 1
+            continue
+        if "在一个面积小于350" in t:
+            # 绕排：题面被图切成两截，图注「（第 1（3）题）」也跟着粘进了题面。
+            txt = t.replace("（第1（3）题）", "")
+            j = i + 1
+            while j < len(blocks) and blocks[j]["kind"] == "para":
+                txt += blocks[j].get("text") or ""
+                j += 1
+                if txt.rstrip("　 ").endswith("．"):
+                    break
+            nb = dict(b)
+            nb["text"], nb["kind"] = txt, "item"
+            out.append(nb)
+            i = j
+            continue
+        if t.strip() == "解：因为":
+            # 例 1 的推导在教材上是六行竖式（因为／三行等号／所以／结论），
+            # 文本层每个视觉行一块，直接排会变成六个独立段落。
+            out.append({"kind": "raw", "html": (
+                '<p class="sol"><span class="lead">解：</span>因为</p>'
+                '<p class="eq">（x+2）（x+3）−（x+1）（x+4）</p>'
+                '<p class="eq">=（x<sup>2</sup>+5x+6）−（x<sup>2</sup>+5x+4）</p>'
+                '<p class="eq">=2&gt;0，</p>'
+                '<p>所以（x+2）（x+3）&gt;（x+1）（x+4）．</p>')})
+            i += 1
+            while i < len(blocks) and blocks[i]["kind"] == "para":
+                if "（x+1）（x+4）．" in (blocks[i].get("text") or ""):
+                    i += 1
+                    break
+                i += 1
+            continue
+        if t.startswith("设提价后每本杂志的定价为"):
+            # (8 − (x−2.5)/0.1 × 0.2)x 是三层括号里套分式，文本层只剩
+            # 「8-x0-.21.5×0.2」，分式分子分母被拆到两侧。按原页重写。
+            ex = '（8−' + _frac("x−2.5", "0.1") + '×0.2）x'
+            out.append({"kind": "raw", "html": (
+                '<p>设提价后每本杂志的定价为 x 元，则销售总收入为 ' + ex + ' 万元．'
+                '于是，不等关系“销售总收入不低于 20 万元”可以用不等式表示为</p>'
+                '<p class="eq">' + ex + ' ≥ 20．　①</p>'
+                '<p>求出不等式①的解集，就能知道满足条件的杂志的定价范围．</p>')})
+            i += 1
+            continue
+        if t.startswith("（1）如果a>b，c<d，那么a-c"):
+            out.append({"kind": "raw", "html": (
+                '<p class="sub">（1）如果 a&gt;b，c&lt;d，那么 a-c <span class="fill"></span>'
+                ' b-d；</p>')})
+            i += 1
+            continue
+        if t.startswith("7.已知a>b>0，c<d<0"):
+            out.append({"kind": "raw", "html": (
+                '<p class="sub">7. 已知 a&gt;b&gt;0，c&lt;d&lt;0，e&lt;0，求证 '
+                + _frac("e", "a-c") + ' &gt; ' + _frac("e", "b-d") + '．</p>')})
+            i += 1
+            continue
+        if t.startswith("8.下列命题为真命题的是"):
+            out.append({"kind": "raw", "html": (
+                '<p class="sub">8. 下列命题为真命题的是（　　）．</p>'
+                '<p class="sub">（A）若 a&gt;b&gt;0，则 ac<sup>2</sup>&gt;bc<sup>2</sup>'
+                '　　　　（B）若 a&gt;b&gt;0，则 a<sup>2</sup>&gt;b<sup>2</sup></p>'
+                '<p class="sub">（C）若 a&lt;b&lt;0，则 a<sup>2</sup>&lt;ab&lt;b<sup>2</sup>'
+                '　　　　（D）若 a&lt;b&lt;0，则 ' + _frac("1", "a") + ' &lt; '
+                + _frac("1", "b") + '</p>')})
+            i += 1
+            nxt = blocks[i].get("text") if i < len(blocks) else ""
+            if nxt and "（A）" in nxt:          # 四个选项那一块已经被上面重写
+                k = nxt.find("9.证明")
+                i += 1
+                if k >= 0:                      # 第 9 题粘在（D）尾巴上，拆出来
+                    out.append({"kind": "raw", "html": '<p class="sub">'
+                                + nxt[k:].replace("9.证明", "9. 证明", 1) + '</p>'})
+            continue
+        out.append(b)
+        i += 1
     return out
 
 
@@ -352,30 +508,34 @@ def build(sec, a, b, title):
             kept.append(x)
         blocks = kept
     render(blocks, parts)
+    ch = sec.split(".")[0]
+    chname = CHAPTERS[ch]
     toc = []
-    for s, _, _, t in SECTIONS:
-        cls = ' class="on"' if s == sec else ""
-        toc.append('<a href="math-a-g1a-%s.html"%s><span class="n">%s</span>%s</a>'
-                   % (s.replace(".", "-"), cls, s, t))
+    for c in CHAPTERS:
+        secs_c = [s for s in SECTIONS if s[0].split(".")[0] == c]
+        toc.append('<div class="ch">%s<em>　%d 节</em></div>' % (CHAPTERS[c], len(secs_c)))
+        for s, _, _, t in secs_c:
+            cls = ' class="on"' if s == sec else ""
+            toc.append('<a href="math-a-g1a-%s.html"%s><span class="n">%s</span>%s</a>'
+                       % (s.replace(".", "-"), cls, s, t))
     page = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%(sec)s %(title)s · 高中数学 人教A版 必修第一册</title>
 <style>%(css)s</style></head><body>
 <div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · 必修第一册</span>
-<span style="color:#c9c9d0">/</span><span>第一章 集合与常用逻辑用语</span>
+<span style="color:#c9c9d0">/</span><span>%(chname)s</span>
 <div class="right">%(sec)s %(title)s</div></div></div>
 <div class="wrap">
-<nav class="toc"><div class="ch">第一章 集合与常用逻辑用语<em>　5 节</em></div>
-%(toc)s</nav>
+<nav class="toc">%(toc)s</nav>
 <article>
 <h1 class="sec"><span class="num">%(sec)s</span>%(title)s</h1>
-<div class="sec-meta">必修第一册 · 第一章 · 教材 第 %(a)d–%(b)d 页</div>
+<div class="sec-meta">必修第一册 · %(chname)s · 教材 第 %(a)d–%(b)d 页</div>
 %(body)s
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
 </article></div></body></html>""" % dict(sec=sec, title=title, css=CSS, toc="\n".join(toc),
-                                     a=a, b=b, body="\n".join(parts))
+                                     chname=chname, a=a, b=b, body="\n".join(parts))
     dst = OUT / ("math-a-g1a-%s.html" % sec.replace(".", "-"))
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(page, encoding="utf-8")
@@ -414,6 +574,8 @@ a{text-decoration:none;color:inherit}
 .bk .bm{font-size:12.5px;color:#a0a0a8;margin-bottom:16px}
 .bk .bm i{font-style:normal;color:#c3c3cb;margin:0 6px}
 .secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px}
+.cch{font-size:13px;color:var(--sub);margin:14px 0 9px;letter-spacing:.02em}
+.cch:first-child{margin-top:0}
 .secs a,.secs .off{display:flex;gap:10px;align-items:baseline;padding:11px 14px;border:1px solid var(--line);
 border-radius:4px;font-size:14.5px;background:#fcfcfd;color:#2b2b33}
 .secs a:hover{border-color:var(--blue);color:var(--blue);background:#fff}
@@ -434,13 +596,20 @@ def index_page():
     for bid, bname, chname in HS_BOOKS:
         cells, n_built = [], 0
         if bid == "math-a-g1a":
-            for sec, a, b, t in SECTIONS:
-                fn = "math-a-g1a-%s.html" % sec.replace(".", "-")
-                if (OUT / fn).exists():
-                    n_built += 1
-                    cells.append('<a href="%s"><span class="n">%s</span>%s</a>' % (fn, sec, t))
-                else:
-                    cells.append('<span class="off"><span class="n">%s</span>%s</span>' % (sec, t))
+            for c in CHAPTERS:
+                secs_c = [s for s in SECTIONS if s[0].split(".")[0] == c]
+                if not secs_c:
+                    continue
+                grp = []
+                for sec, a, b, t in secs_c:
+                    fn = "math-a-g1a-%s.html" % sec.replace(".", "-")
+                    if (OUT / fn).exists():
+                        n_built += 1
+                        grp.append('<a href="%s"><span class="n">%s</span>%s</a>' % (fn, sec, t))
+                    else:
+                        grp.append('<span class="off"><span class="n">%s</span>%s</span>' % (sec, t))
+                cells.append('<div class="cch">%s</div><div class="secs">%s</div>'
+                             % (CHAPTERS[c], "".join(grp)))
         if n_built:
             built_books += 1
             blocks.append('<section class="bk"><h2>%s</h2><div class="bm">%s<i>·</i>%d 节</div>'
