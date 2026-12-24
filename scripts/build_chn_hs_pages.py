@@ -239,9 +239,12 @@ def index_page(book: dict, built: list[dict]):
                 kind = {"activity": "活动单元", "whole": "整本书阅读", "recital": "古诗词诵读"}.get(
                     u["kind"], u["kind"])
                 items = u["items"]
-                rows.append('<div class="grp">%s · %s<em>　%s · %d 项</em></div>'
-                            % (u["no"] if u["no"] != "诵" else "", esc(u["theme"]),
-                               kind, len(items)))
+                head = esc(u["theme"])
+                if kind != u["theme"]:
+                    head += " · " + kind
+                if u["no"] not in ("诵",):
+                    head = "%s · %s" % (esc(u["no"]), head)
+                rows.append('<div class="grp">%s<em>　%d 项</em></div>' % (head, len(items)))
                 for it in items:
                     rows.append('<div class="it">%s<span>p%s</span></div>'
                                 % (esc(it.get("title") or it.get("name") or ""),
