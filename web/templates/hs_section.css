@@ -65,6 +65,9 @@ figure.fig{clear:right;margin:20px 0 22px;text-align:center}
 figure.fig img{max-width:100%;height:auto;border-radius:2px}
 /* 教材里靠右绕排的小图（2.3 第 2 题的粉底矩形）：图 + 图注一起浮动，后面正文绕在左边 */
 .figside{float:right;width:34%;margin:2px 0 14px 24px;text-align:center}
+/* 比 34% 窄得多的图（复习参考题第 9 题的八边形）：浮动块按图实宽收窄，
+   否则定宽会在图左边留一大片空白，题干读起来像被截断 */
+.figside.fit{width:auto;max-width:42%}
 .figside figure.fig{margin:0;clear:none}
 .figside p.figcap{margin:6px 0 0}
 /* 图号：教材在图下居中，字号比正文小一号 */
@@ -105,6 +108,20 @@ p.eq .tag{float:right;font-size:.9em;color:#5a5a66}
 p.grp{font-family:"Microsoft YaHei",sans-serif;font-weight:700;font-size:15px;color:#0a4f92;
 margin:18px 0 9px;text-indent:0}
 p.grp::before{content:"◎";margin-right:8px;font-size:13px;font-weight:400}
+/* 章末「小结」「复习参考题」是同一页里的两个一级标题：第二个与上面拉开、补一道细线，
+   不然两个 27px 蓝标题挨着会读成同一层。 */
+h1.sec.mid{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
+/* 复习参考题里那种长填空：教材横线约 4.4em，比正文 span.fill 的 2.4em 长一截 */
+span.fill.fill5{width:4.4em}
+/* 一题四小问：教材排两列，列宽各半、左边不留缩进 */
+span.qcol{display:inline-block;width:47%;vertical-align:top;text-indent:0}
+/* 第 8 题的对照表：三列全格线，前两行浅蓝底，末行是一整块空白留着让学生填。
+   三线表那套（只画顶/表头/底）对这种「等比着填」的表格读不出列边界。 */
+table.ntab.c8{border:1px solid #a8bace;font-size:15px;line-height:1.8}
+table.ntab.c8 th,table.ntab.c8 td{border:1px solid #a8bace;padding:9px 12px;text-align:center;
+vertical-align:middle;font-weight:400}
+table.ntab.c8 thead th{background:#dce8f6;font-weight:600;color:#243447}
+table.ntab.c8 td.blank{height:140px}
 footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
 line-height:1.9}
 @media (max-width:1080px){

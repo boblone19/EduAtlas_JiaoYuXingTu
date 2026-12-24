@@ -46,6 +46,12 @@ SECTIONS = [
 ]
 SKIP = set()             # 1.2 已进管线（原人工定稿页在 D-346 之前）
 
+# 章末的「小结 + 复习参考题」不属于任何一节，单独一页（章卡和左栏里挂在章内所有节之后）。
+# 范围按书内页给：(章号, 起始书内页, 结束书内页, 标题)。
+SUMMARIES = [
+    ("2", 63, 65, "小结 · 复习参考题"),
+]
+
 # 1.5 的最后一句「…使我们」在节末页断行，续句在下一页首行；抽取范围多给一页，
 # 但只收到「请你带着下面的问题」之前的续句，后面的全章复习引导语不属于本节。
 EXTRA = {"1.5": (33, 41)}
@@ -571,6 +577,26 @@ def _cap_text(sec, blocks):
     return [b for i, b in enumerate(blocks) if i not in drop]
 
 
+def _toc_html(cur):
+    """左栏：按章列节，章内节之后挂这一章的小结页（有才挂，不手写「待补」）。
+    cur 是当前页的键：节页用「2.3」，小结页用「2.sum」。"""
+    toc = []
+    for c in CHAPTERS:
+        secs_c = [s for s in SECTIONS if s[0].split(".")[0] == c]
+        toc.append('<div class="ch">%s<em>　%d 节</em></div>' % (CHAPTERS[c], len(secs_c)))
+        for s, _, _, t in secs_c:
+            cls = ' class="on"' if s == cur else ""
+            toc.append('<a href="math-a-g1a-%s.html"%s><span class="n">%s</span>%s</a>'
+                       % (s.replace(".", "-"), cls, s, t))
+        for sc, _, _, st in SUMMARIES:
+            if sc != c:
+                continue
+            cls = ' class="on"' if cur == sc + ".sum" else ""
+            toc.append('<a href="math-a-g1a-%s-sum.html"%s><span class="n">◆</span>%s</a>'
+                       % (c, cls, st))
+    return "\n".join(toc)
+
+
 def build(sec, a, b, title):
     parts = []
     a2, b2 = EXTRA.get(sec, (a, b))
@@ -596,14 +622,7 @@ def build(sec, a, b, title):
     render(blocks, parts)
     ch = sec.split(".")[0]
     chname = CHAPTERS[ch]
-    toc = []
-    for c in CHAPTERS:
-        secs_c = [s for s in SECTIONS if s[0].split(".")[0] == c]
-        toc.append('<div class="ch">%s<em>　%d 节</em></div>' % (CHAPTERS[c], len(secs_c)))
-        for s, _, _, t in secs_c:
-            cls = ' class="on"' if s == sec else ""
-            toc.append('<a href="math-a-g1a-%s.html"%s><span class="n">%s</span>%s</a>'
-                       % (s.replace(".", "-"), cls, s, t))
+    toc = _toc_html(sec)
     page = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -628,10 +647,199 @@ def build(sec, a, b, title):
     return dst
 
 
+def _figside(b, cap, fit=False):
+    """教材右栏绕排的图：图和图注一起浮动，后面正文绕在左边。
+    必须排在题干**之前**——float 元素落在题干后面就只会掉到题下方，绕排失效。
+    fit=True 时浮动块按图的实宽收窄（八边形那种比 34% 窄得多的图），
+    否则定宽 34% 会在图和正文之间留一大条空白。"""
+    cls = "figside fit" if fit else "figside"
+    return '<div class="%s">%s<p class="figcap">%s</p></div>' % (cls, fig_html(b), cap)
+
+
+def _table_c8():
+    """复习参考题第 8 题的对照表：两层表头（「相等关系」占首列、「不等关系」跨后两列）
+    + 一行示例 + 一整块空白留填写。page_tables 只认单列表，抽出来是一格一串字，
+    而这张表的列边界恰恰是题意的一部分，所以按原页重做，末行留空让学生填。"""
+    return (
+        '<table class="ntab c8">'
+        '<thead>'
+        '<tr><th>相等关系</th><th colspan="2">不等关系</th></tr>'
+        '<tr><th>相等关系的命题</th><th>不等关系的命题</th><th>判断正误</th></tr>'
+        '</thead><tbody>'
+        '<tr><td>（1）若 x=y，则 x<sup>3</sup>=y<sup>3</sup></td>'
+        '<td>（1）若 x&gt;y，则 x<sup>3</sup>&gt;y<sup>3</sup></td>'
+        '<td>正确</td></tr>'
+        '<tr><td class="blank">&nbsp;</td><td class="blank">&nbsp;</td>'
+        '<td class="blank">&nbsp;</td></tr>'
+        '</tbody></table>'
+    )
+
+
+def _q2():
+    """第 2 题「用不等号填空」：三小问的分式在抽取里被还原坏了——分母 c−a 的减号丢失
+    （读成 ca）、填空横线整条没了。按原页重写，横线用 span.fill.fill5 补回。"""
+    return (
+        '<p class="sub">（1）若 a&gt;b，且 %s&gt;%s，则 ab%s0；</p>'
+        '<p class="sub">（2）若 c&gt;a&gt;b&gt;0，则 %s%s%s；</p>'
+        '<p class="sub">（3）若 a&gt;b&gt;c&gt;0，则 %s%s%s．</p>'
+    ) % (
+        _frac("1", "a"), _frac("1", "b"),
+        '<span class="fill fill5"></span>',
+        _frac("a", "c−a"), '<span class="fill fill5"></span>', _frac("b", "c−b"),
+        _frac("a", "b"), '<span class="fill fill5"></span>', _frac("a+c", "b+c"),
+    )
+
+
+def _q4():
+    """第 4 题四小问：教材排两列，抽取时是靠中间五六个空格分列的，HTML 会把空格折叠，
+    四问挤成一行读不出（2）的题号。按两列重排。"""
+    return (
+        '<p class="sub"><span class="qcol">（1）14−4x<sup>2</sup>≥x；</span>'
+        '<span class="qcol">（2）x<sup>2</sup>−14x+45≤0；</span></p>'
+        '<p class="sub"><span class="qcol">（3）x<sup>2</sup>+6x+10&gt;0；</span>'
+        '<span class="qcol">（4）x（x+2）&gt;x（3−x）+1．</span></p>'
+    )
+
+
+def _reshape_sum(ch, blocks):
+    """章末「小结 + 复习参考题」页的整形。
+
+    这一页和节页有三处结构性差别，都得在这一层处理：
+    ① 四个小标题里只有「复习参考题 2」取得到字（其余是标题字，字框在、字不在），
+       所以标题只能靠相邻块定位：知识结构框图之后接「一、本章知识结构」、正文第一段
+       之前接「二、回顾与思考」；
+    ② 第 1、9 题的配图在教材里是右栏绕排，抽出来却排在题干之后，得先摘出来、
+       挪到题干**之前**（float 元素落在题干后面就只会掉下去）；
+    ③ 第 2 题的分式和填空横线、第 4 题的两列小问、第 8 题的对照表都是抽取还原不了的，
+       按原页手写（口径同表 2.3-1：逐格对原页抄，不猜内容）。
+    """
+    figs, kept = {}, []
+    for b in blocks:
+        if b["kind"] == "figure" and b["page"] != 63:   # 63 的知识结构框图留在正文流里
+            figs[b["page"]] = b
+            continue
+        kept.append(b)
+
+    out, review_started, pend10 = [], False, None
+    for b in kept:
+        k = b["kind"]
+        t = b.get("text") or ""
+
+        # 知识结构框图：默认下沿会连「二、回顾与思考」这个标题一起裁进图里，收到 306。
+        if k == "figure" and b["page"] == 63:
+            b = dict(b)
+            b["bot"] = 306.0
+            out.append({"kind": "h2", "text": "一、本章知识结构"})
+            out.append(b)
+            continue
+
+        if k == "para":
+            if pend10 is not None:              # 第 10 题被图注打断的后半截并回来
+                pend10["text"] += t
+                out.append(pend10)
+                pend10 = None
+                continue
+            if not review_started:
+                review_started = True
+                out.append({"kind": "h2", "text": "二、回顾与思考"})
+            # 这一段在版面上跨了四行，抽取按缩进断成了两段；续句以「指引我们发现」开头，
+            # 前半句停在「运算中的不变性就是性质」的引号上，拼回去才是教材那一整段。
+            if t.startswith("指引我们发现") and out and out[-1]["kind"] == "para":
+                out[-1]["text"] += t
+                continue
+            out.append(b)
+            continue
+
+        # 「复习参考题 2」是本章第二个一级标题，不是小节标题；三档小标题的第一档紧跟其后。
+        if k == "h2" and t.startswith("复习参考题"):
+            out.append({"kind": "raw", "html": '<h1 class="sec mid">复习参考题 2</h1>'})
+            out.append({"kind": "h3", "text": "复习巩固"})
+            continue
+
+        if k == "item" and t.startswith("1.某夏令营"):
+            out.append({"kind": "raw", "html": _figside(figs.pop(64), "（第 1 题）")})
+            b = dict(b)
+            b["text"] = t.replace("（第1题）", "")
+            out.append(b)
+            out.append({"kind": "raw", "html": '<div style="clear:both"></div>'})
+            continue
+
+        if k == "item" and t.startswith("2.用不等号"):
+            out.append(b)
+            out.append({"kind": "raw", "html": _q2()})
+            continue
+        if k == "item" and t.startswith(("（1）若a>b，且", "（2）若c>a>b>0", "（3）若a>b>c>0")):
+            continue
+
+        if k == "item" and t.startswith("（1）14-4x"):
+            out.append({"kind": "raw", "html": _q4()})
+            continue
+        if k == "item" and t.startswith("（3）x<sup>2</sup>+6x+10"):
+            continue
+
+        if k == "item" and t.startswith("5.若a"):
+            out.append({"kind": "h3", "text": "综合运用"})
+            out.append(b)
+            continue
+
+        if k == "item" and t.startswith("8.相等关系"):
+            out.append(b)
+            continue
+        if k == "table" and b["page"] == 65:
+            out.append({"kind": "raw", "html": _table_c8()})
+            continue
+
+        if k == "item" and t.startswith("9.如图"):
+            out.append({"kind": "h3", "text": "拓广探索"})
+            out.append({"kind": "raw", "html": _figside(figs.pop(65), "（第 9 题）", fit=True)})
+            out.append(b)
+            continue
+
+        if k == "item" and t.startswith("10.购买同一种物品"):
+            out.append({"kind": "raw", "html": '<div style="clear:both"></div>'})
+            b = dict(b)
+            b["text"] = t.replace("（第9题）", "")
+            pend10 = b
+            continue
+
+        out.append(b)
+
+    return out
+
+
+def build_sum(ch, a, b, title):
+    """章末页：同一套壳、同一副 CSS，一级标题换成「小结」，第二个一级标题是复习参考题。"""
+    parts = []
+    blocks = _reshape_sum(ch, extract(str(PDF), a, b)["blocks"])
+    render(blocks, parts)
+    chname = CHAPTERS[ch]
+    page = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%(chname)s %(title)s · 高中数学 人教A版 必修第一册</title>
+<style>%(css)s</style></head><body>
+<div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · 必修第一册</span>
+<span style="color:#c9c9d0">/</span><span>%(chname)s</span>
+<div class="right">%(title)s</div></div></div>
+<div class="wrap">
+<nav class="toc">%(toc)s</nav>
+<article>
+<h1 class="sec">小结</h1>
+<div class="sec-meta">必修第一册 · %(chname)s · 教材 第 %(a)d–%(b)d 页</div>
+%(body)s
+<footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
+公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
+</article></div></body></html>""" % dict(title=title, css=CSS, toc=_toc_html(ch + ".sum"),
+                                     chname=chname, a=a, b=b, body="\n".join(parts))
+    dst = OUT / ("math-a-g1a-%s-sum.html" % ch)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(page, encoding="utf-8")
+    return dst
+
+
 # 高中数学的册次（人教 A 版必修 + 选择性必修，共 5 册）。学科页按这个顺序列，
 # 只有必修第一册已经拆到节；其余四册等 PDF 进场后再补，页面不写「0 节」这种字样。
-HS_BOOKS = [
-    ("math-a-g1a", "必修 第一册", "集合与常用逻辑用语 · 一元二次函数、方程和不等式"),
+HS_BOOKS = [    ("math-a-g1a", "必修 第一册", "集合与常用逻辑用语 · 一元二次函数、方程和不等式"),
     ("math-a-g1b", "必修 第二册", ""),
     ("math-a-x1", "选择性必修 第一册", ""),
     ("math-a-x2", "选择性必修 第二册", ""),
@@ -694,12 +902,20 @@ def index_page():
                         grp.append('<a href="%s"><span class="n">%s</span>%s</a>' % (fn, sec, t))
                     else:
                         grp.append('<span class="off"><span class="n">%s</span>%s</span>' % (sec, t))
+                for sc, _, _, st in SUMMARIES:      # 章末小结挂在章内所有节之后
+                    if sc != c:
+                        continue
+                    fn2 = "math-a-g1a-%s-sum.html" % c
+                    if (OUT / fn2).exists():
+                        grp.append('<a href="%s"><span class="n">◆</span>%s</a>' % (fn2, st))
                 cells.append('<div class="cch">%s</div><div class="secs">%s</div>'
                              % (CHAPTERS[c], "".join(grp)))
         if n_built:
             built_books += 1
+            # 外层不能用 .secs：那是个 grid，章名和整章卡片会被当成两个格子并排摆，
+            # 每章的节反而竖着排成一列。章内各章用普通块，网格只在内层 .secs 上。
             blocks.append('<section class="bk"><h2>%s</h2><div class="bm">%s<i>·</i>%d 节</div>'
-                          '<div class="secs">%s</div></section>'
+                          '<div class="chs">%s</div></section>'
                           % (bname, chname or "已拆到节", n_built, "".join(cells)))
         else:
             pending.append(bname)
@@ -942,5 +1158,9 @@ if __name__ == "__main__":
         if s in SKIP or (only and s != only):
             continue
         print(s, "->", build(s, a, b, t).name)
+    for c, a, b, t in SUMMARIES:
+        if only and only != c + ".sum":
+            continue
+        print(c + ".sum", "->", build_sum(c, a, b, t).name)
     if not only:
         print("index ->", index_page().name)
