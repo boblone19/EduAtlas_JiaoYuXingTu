@@ -407,7 +407,7 @@ function afterFilter(){
   pinned = -1;
   resetPinCamera();
   hoverLab = -1; hoverPt = null; hoverPi = -1; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
-  lastPinned = lastPinG = lastHover = lastHoverG = lastActive = lastActiveG = -1; pinFocus = hovFocus = 0;
+  lastPinned = lastPinG = lastHover = lastHoverG = lastActive = lastActiveG = -1; pinFocus = hovFocus = hovCellFocus = 0;
   pulseTarget = pulseG = -1; pulseT0 = 0;
   pulseCellG = pulseCellC = -1; pulseCellT0 = 0;
   tip.style.display = "none";
@@ -459,7 +459,7 @@ let hoverPt = null, hoverPi = -1, hoverG = -1, hoverCell = -1;
 let lastPinned = -1, lastPinG = -1;
 let lastHover = -1, lastHoverG = -1;
 let lastActive = -1, lastActiveG = -1;
-let pinFocus = 0, hovFocus = 0;
+let pinFocus = 0, hovFocus = 0, hovCellFocus = 0;
 // P5/P6：搜索/卡片跳转后的目标定位脉冲。只做短暂光环，不改变拾取、状态或数据。
 let pulseTarget = -1, pulseG = -1, pulseT0 = 0, pulseLife = 1200;
 let pulseCellG = -1, pulseCellC = -1, pulseCellT0 = 0, pulseCellLife = 1400;
@@ -1468,7 +1468,7 @@ function setFocus(i){
                  g.pts.forEach(p=>{ p.ex = p.ox; p.ez = p.oz; }); });
   closeCard();
   hoverLab = -1; hoverPt = null; hoverPi = -1; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
-  lastPinned = lastPinG = lastHover = lastHoverG = lastActive = lastActiveG = -1; pinFocus = hovFocus = 0;
+  lastPinned = lastPinG = lastHover = lastHoverG = lastActive = lastActiveG = -1; pinFocus = hovFocus = hovCellFocus = 0;
   pulseTarget = pulseG = -1; pulseT0 = 0;
   pulseCellG = pulseCellC = -1; pulseCellT0 = 0;
   legendCov = ""; legendHover = "";
@@ -1628,6 +1628,28 @@ function drawCellHalo(g){
   c.globalAlpha = 0.62; c.font = "11.5px system-ui"; c.textAlign = "center";
   c.fillStyle = "rgba(178,210,245,0.9)";
   c.fillText(cell.nm, topX, topY - 9);
+  c.restore();
+}
+
+function drawCellPreview(g){
+  if(focus<0 || focusCell>=0 || g.i!==focus || hoverCell<0) return;
+  const cell = g.cells[hoverCell];
+  if(!cell || !cellActive(g, cell) || hovCellFocus <= 0.01) return;
+  const c = ctx, cq = cpos(cell);
+  const R = cell.fr * (1.04 + 0.05*hovCellFocus);
+  const N = 40;
+  c.save();
+  c.globalAlpha = (0.16 + 0.28*hovCellFocus);
+  c.strokeStyle = "rgba(126,216,232,1)";
+  c.lineWidth = PX(1.2 + 0.4*hovCellFocus);
+  c.setLineDash([]);
+  c.beginPath();
+  for(let i=0;i<=N;i++){
+    const a = i/N*6.2832;
+    const pt = proj(cq[0] + Math.cos(a)*R, cell.y, cq[1] + Math.sin(a)*R, g.px, g.py);
+    i===0 ? c.moveTo(pt.x, pt.y) : c.lineTo(pt.x, pt.y);
+  }
+  c.stroke();
   c.restore();
 }
 
@@ -1910,10 +1932,13 @@ function frame(t){
   orbitK += (((hoverPt || pinned>=0) ? 0 : 1) - orbitK) * Math.min(1, dt/12);
   const pinTarget = pinned>=0 ? 1 : 0;
   const hovTarget = focus>=0 && pinned<0 && hoverPi>=0 && hoverG>=0 ? 1 : 0;
+  const hovCellTarget = focus>=0 && focusCell<0 && pinned<0 && hoverCell>=0 ? 1 : 0;
   pinFocus += (pinTarget - pinFocus) * Math.min(1, reduceMotion ? 1 : dt/8);
   hovFocus += (hovTarget - hovFocus) * Math.min(1, reduceMotion ? 1 : dt/6);
+  hovCellFocus += (hovCellTarget - hovCellFocus) * Math.min(1, reduceMotion ? 1 : dt/7);
   pinFocus = Math.max(0, Math.min(1, pinFocus));
   hovFocus = Math.max(0, Math.min(1, hovFocus));
+  hovCellFocus = Math.max(0, Math.min(1, hovCellFocus));
   if(focus >= 0 && focusCell >= 0 && orbitK > 0.01 && !NO.has("orbit")){
     const gg = G[focus], cc = gg.cells[focusCell];
     cc.pts.forEach(pi=>{
@@ -1967,6 +1992,7 @@ function frame(t){
     order.forEach(g=>{ if(!NO.has("fog")) drawFog(g); });
     if(!NO.has("borrow")) order.forEach(drawBorrowed);
     if(focus>=0 && !NO.has("halo")) drawCellHalo(G[focus]);
+    if(focus>=0 && !NO.has("halo")) drawCellPreview(G[focus]);
     if(focus>=0 && !NO.has("helix")) drawHelix(G[focus]);
     order.forEach(g=>{ if(!NO.has("stars")) drawStars(g); });
     if(DUST_ON) order.forEach(drawDust);
@@ -2053,12 +2079,12 @@ function hit(x,y){
   G.forEach(g=>{
     if(focus>=0 && g.i!==focus) return;
     if(!(focus>=0)) return;                    // 星系群全景下点盘就是飞进去，不必先认团
-    g.cells.forEach(cell=>{
+    g.cells.forEach((cell, ci)=>{
       if(!cellActive(g,cell)) return;
       const p = cproj(g, cell);
       const d = Math.hypot(p.x-x, p.y-y);
       const lim = Math.min(Math.max(cell.fr*p.s*1.15, 12), 72);   // 别让一团雾把半个屏幕都当成可点区
-      if(d<lim && d<bdc){ bdc=d; bc={g,cell}; }
+      if(d<lim && d<bdc){ bdc=d; bc={g,cell,idx:ci}; }
     });
   });
   if(bc) return bc;
