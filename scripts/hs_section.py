@@ -446,7 +446,18 @@ def extract(pdf: str, a: int, b: int) -> dict:
         cur = None
         fi = 0
         prev_bot = 0.0
+        pend = []                 # 挂起等落位的右栏绕排图，见循环里的说明
         for ln in body:
+            # 挂起的绕排图：等正文走到它「所属那一块」的收尾再落位。
+            # 收尾的判据是新块的开头——例题、题号、小节标题、练习/习题——且这一行已经在
+            # 图的上沿之下（图确实是从它上面那一块开始的）。
+            if pend and ln.y > pend[0][0].y0 + 4:
+                nb = classify(ln.plain)
+                if nb in ("example", "item", "exercise") or ln.size >= 26:
+                    for f0, sb in pend:
+                        _push_fig(blocks, page, f0, pno + 1, sb)
+                    pend.clear()
+                    feeder.prev = None
             # 三档小标题的桩：越过它的第一行出现时先把它插进去（同「练习」标签的落位法）
             while edges and edges[0] <= ln.y - 1:
                 ey = edges.pop(0)
@@ -475,6 +486,14 @@ def extract(pdf: str, a: int, b: int) -> dict:
             while fi < len(figs) and figs[fi].y1 <= ln.y - 1:
                 # 框里印着的图（2.1 探究框内的会标）要放进框的 inner，不能甩到框外
                 f0 = figs[fi]
+                # 右栏绕排图：图挤在版心右侧、上沿比上一行的底还高，说明它和正文是并排的，
+                # 不是上下排。按「下沿越过哪一行」插会正好插进题干中间（p47 练习第 1（3）题
+                # 那张绿地仓库图、p59 例 1／例 2 的抛物线图都是这样），先挂起，等下一块的
+                # 边界再落位（见下面的 pend 冲刷）。
+                if cur is None and f0.x0 > 360 and f0.y0 < prev_bot:
+                    pend.append((f0, subs[fi]))
+                    fi += 1
+                    continue
                 tgt = blocks
                 if cur is not None and any(t == cur["tag"] and y0 - 4 <= f0.y0 and f0.y1 <= y1 + 4
                                            for t, y0, y1 in boxes):
@@ -518,6 +537,10 @@ def extract(pdf: str, a: int, b: int) -> dict:
         while fi < len(figs):          # 页尾剩余的图
             _push_fig(blocks, page, figs[fi], pno + 1, subs[fi])
             fi += 1
+
+        for f0, sb in pend:            # 页尾还没等到块边界的绕排图，落在本页末尾
+            _push_fig(blocks, page, f0, pno + 1, sb)
+        pend.clear()
 
         for _, by0, _, _ in pbands:    # 页尾剩余的「练习」标签（标签下没有正文时就落在页末）
             blocks.append({"kind": "h2", "text": "练习", "tag": "practice",
