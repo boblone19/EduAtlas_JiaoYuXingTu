@@ -35,7 +35,9 @@ def is_noise(t: str) -> bool:
         return True
     if any(n in t for n in NOISE):
         return True
-    if re.fullmatch(r"[第一二三四五六七八九十]+章[\u4e00-\u9fff、· ]*\d*", t):
+    if re.search(r"第[一二三四五六七八九十]+章", t) and len(t) < 40:
+        return True
+    if re.fullmatch(r"图\s*\d+(\.\d+)*[-－]\d+", t):      # 图注单独成行时剔除，交给 figure
         return True
     if re.fullmatch(r"\d{1,3}", t):
         return True
