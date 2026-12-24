@@ -257,6 +257,8 @@ def build(book: str) -> None:
     html = html.replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
     # 单元图谱块样式三科共用（templates/unit_graph.css，D-328）
     html = html.replace("{{UG_CSS}}", (TPL / "unit_graph.css").read_text(encoding="utf-8"))
+    # 单元图谱块渲染三科共用一份（templates/unit_graph.js，D-329）
+    html = html.replace("{{UG_JS}}", (TPL / "unit_graph.js").read_text(encoding="utf-8"))
     html = html.replace("{{GRAPH_JSON}}", graph_json)
     html = html.replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
     html = html.replace("{{TITLE}}", f"英语 {stage} · 课本学习页")

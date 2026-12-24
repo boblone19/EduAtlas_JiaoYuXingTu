@@ -31,6 +31,28 @@ def num(u):
             sum(1 for x in u.get("co") or [] if int(x.get("w", 1)) >= 2))
 
 
+_PK = {}
+
+
+def page_keys(sub, book):
+    """目标页 ugraph 块里的键集合；页不存在或没注入块就返回 None。
+    跨册链接（D-329）落到哪，全靠这里对一次——链到空页比不链更糟。"""
+    key = (sub, book)
+    if key in _PK:
+        return _PK[key]
+    path = os.path.join(WEB[sub], book, "index.html")
+    val = None
+    if os.path.exists(path):
+        m = RE.search(io.open(path, encoding="utf-8").read())
+        if m:
+            try:
+                val = set(json.loads(m.group(1)))
+            except Exception:                      # noqa: BLE001
+                val = None
+    _PK[key] = val
+    return val
+
+
 def main():
     block = json.load(io.open(BLOCK, encoding="utf-8"))["units"]
     by_book = {}
@@ -84,8 +106,37 @@ def main():
                 else:
                     ok += 1
         rows[sub] = (len(books), ok)
-    print("A10 图页对齐：数学 %d 册/%d 单元 · 语文 %d 册/%d 单元 · 英语 %d 册/%d 单元 · 问题 %d"
-          % (rows.get("math", (0, 0)) + rows.get("chn", (0, 0)) + rows.get("en", (0, 0)) + (len(errs),)))
+
+    # 跨册链接（D-329）：每一条「先会 / 解锁」都带 bid + prm，链过去的那一页必须真有这个单元。
+    # 只对落点做确定性检查，不管文案；页缺失、没注入块、键对不上，都算错。
+    # pg=0 = 目标册在站点没有册页（湘教版那几册），这类只写「哪一册 · 哪个单元」不做链接，不算错。
+    links = text_only = 0
+    for k, u in block.items():
+        sub = k.split("-", 1)[0]
+        if sub not in WEB:
+            continue
+        for side in ("cp", "co"):
+            for r in u.get(side) or []:
+                if not r.get("pg"):
+                    text_only += 1
+                    continue
+                if not (r.get("bid") and r.get("prm")):
+                    errs.append("%s：%s 里「%s」有册页却没给 bid/prm（聚合脚本漏字段）"
+                                % (k, side, r.get("uid")))
+                    continue
+                pk = page_keys(sub, r["bid"])
+                if pk is None:
+                    errs.append("%s → %s：目标页不存在或没有 ugraph 块" % (k, r["bid"]))
+                elif r["prm"] not in pk:
+                    errs.append("%s → %s：目标页没有单元 %s（链接会落空）"
+                                % (k, r["bid"], r["prm"]))
+                else:
+                    links += 1
+
+    print("A10 图页对齐：数学 %d 册/%d 单元 · 语文 %d 册/%d 单元 · 英语 %d 册/%d 单元 · "
+          "跨册链接 %d 条（%d 条目标册无册页只写文字）· 问题 %d"
+          % (rows.get("math", (0, 0)) + rows.get("chn", (0, 0)) + rows.get("en", (0, 0))
+             + (links, text_only, len(errs))))
     for e in errs[:12]:
         print("   ", e)
     if errs:

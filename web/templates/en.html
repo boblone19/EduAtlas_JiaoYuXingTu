@@ -114,6 +114,7 @@
 </main>
 <footer>{{FOOTER}}</footer>
 <script id="ugraph" type="application/json">{{GRAPH_JSON}}</script>
+<script>{{UG_JS}}</script>
 <script>{{WRONGBOOK}}</script>
 <script>{{SIDENAV}}</script>
 <script>
@@ -169,48 +170,9 @@ function drawUnits(){
 
 function drawGraph(cur){
   var g = UGRAPH[cur.unit_id];
-  if(!g) return null;
-  var box = el('div','ug');
-  var head = el('div','ug-h');
-  head.appendChild(el('b', null, '这一团在知识图谱里'));
-  var bits = [g.n + ' 个知识点'];
-  if(g.inUnit) bits.push('团内 ' + g.inUnit + ' 条先修边');
-  if(g.cp.length) bits.push('先会 ' + g.cp.length + ' 团');
-  if(g.co.length) bits.push('解锁 ' + g.co.length + ' 团');
-  head.appendChild(el('span','ug-n', bits.join(' · ')));
-  var go = el('a','ug-go','在星系图里看');
-  go.href = '../../map3d-pair.html';
-  head.appendChild(go);
-  box.appendChild(head);
-  function item(x){
-    var it = el('div','ug-i' + (x.w >= 2 ? ' hard' : ''));
-    var t = el('div','ug-t');
-    t.appendChild(el('span','ug-b', x.bk));
-    t.appendChild(el('span','ug-u', x.un || x.uid));
-    t.appendChild(el('span','ug-w', x.w >= 2 ? '硬' : '软'));
-    if(x.n > 1) t.appendChild(el('span','ug-c', x.n + ' 条'));
-    it.appendChild(t);
-    if(x.why) it.appendChild(el('div','ug-why', x.why));
-    return it;
-  }
-  function row(k, list, empty){
-    var r = el('div','ug-r');
-    r.appendChild(el('span','ug-k', k));
-    var w = el('div','ug-l');
-    if(list.length) list.forEach(function(x){ w.appendChild(item(x)); });
-    else w.appendChild(el('div','ug-empty', empty));
-    r.appendChild(w);
-    return r;
-  }
-  box.appendChild(row('先会', g.cp, '它本身就是一条线的起点：这一团没有上游门槛。'));
-  box.appendChild(row('解锁', g.co, '这一团是收口：往后没有单元直接靠它站住。'));
-  if(g.supNames && g.supNames.length){
-    var det = el('details','ug-sup');
-    det.appendChild(el('summary', null, '另有 ' + g.supNames.length + ' 个点只在图上（教材没有单独课时）'));
-    g.supNames.forEach(function(n){ det.appendChild(el('div','ug-sup-i', n)); });
-    box.appendChild(det);
-  }
-  return box;
+  /* 渲染在 web/templates/unit_graph.js（D-329），三科同一份 */
+  if(!g || !window.UnitGraph) return null;
+  return UnitGraph.block(g, {dir:'..', go:'../../map3d-pair.html'});
 }
 
 function drawPanel(){

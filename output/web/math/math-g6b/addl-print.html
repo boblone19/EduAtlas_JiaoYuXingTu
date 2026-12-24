@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数学 六年级下册 · 内容拓展 练习纸</title>
+<style>
+/* 内容拓展 · 练习纸（A4 打印）
+   口径：只印自编的题（drills / quiz），不搬讲义原卷与解析；不进检索、不进首页计数。
+   一讲 = 一页题 + 一页答案；册级另有封面页与目录。 */
+
+:root{
+  --ink:#1f1b16;
+  --ink-2:#4a423a;
+  --muted:#7b726a;
+  --line:#d8d3cb;
+  --line-2:#e8e4dc;
+  --tz:#d9a3a3;
+  --brand:#b4691f;
+  --paper:#fff;
+  --bar:#fbf7ef;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:#f0ece4;
+  color:var(--ink);
+  font-family:"Kaiti SC","KaiTi","STKaiti","楷体","Songti SC",serif;
+  font-size:15px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 屏幕上的工具栏（打印时隐藏） ---------- */
+.bar{
+  position:sticky; top:0; z-index:9;
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px;
+  padding:10px 18px;
+  background:var(--bar);
+  border-bottom:1px solid var(--line);
+  font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:13px;
+}
+.bar .t{font-weight:700;font-size:14px;}
+.bar .sub{color:var(--muted);}
+.bar .grow{flex:1;}
+.bar button{
+  font:inherit; padding:6px 14px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--brand); background:var(--brand); color:#fff;
+}
+.bar label{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);cursor:pointer;}
+.bar .toc{display:flex;flex-wrap:wrap;gap:6px;width:100%;}
+.bar .toc a{
+  color:var(--ink-2);text-decoration:none;border:1px solid var(--line);
+  border-radius:999px;padding:2px 9px;font-size:12px;background:#fff;
+}
+.bar .toc a:hover{border-color:var(--brand);color:var(--brand);}
+
+/* ---------- 纸张 ---------- */
+.sheet{
+  width:210mm; min-height:297mm;
+  margin:16px auto; padding:16mm 15mm 18mm;
+  background:var(--paper);
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+  position:relative;
+}
+
+/* 封面 */
+.cover{display:flex;flex-direction:column;gap:0;}
+.cover .kicker{font-size:12px;letter-spacing:.18em;color:var(--muted);}
+.cover h1{margin:14mm 0 3mm;font-size:34px;line-height:1.3;font-weight:700;}
+.cover .sub{font-size:16px;color:var(--ink-2);}
+.cover .rule{height:2px;background:var(--ink);margin:8mm 0 6mm;}
+.cover .toc{font-size:14px;}
+.cover .toc div{display:flex;gap:8px;padding:3px 0;border-bottom:1px dotted var(--line);}
+.cover .toc .n{width:64px;color:var(--muted);white-space:nowrap;}
+.cover .toc .u{color:#8f8779;font-size:12.5px;white-space:nowrap;}
+.cover .toc .u.a{color:#b3aa99;}
+.cover .toc .s{margin-left:auto;color:#c98a2a;letter-spacing:.06em;}
+.cover .foot{margin-top:auto;font-size:12px;color:var(--muted);line-height:1.9;}
+.cover .note{
+  margin-top:6mm;padding:4mm 5mm;border:1px solid var(--line-2);background:#fcfaf6;
+  font-size:12.5px;color:var(--ink-2);line-height:1.9;
+}
+
+/* 每讲头 */
+.lec{break-before:page;page-break-before:always;}
+.lec.first{break-before:auto;page-break-before:auto;}
+.lec-head{display:flex;align-items:baseline;gap:10px;border-bottom:1.5px solid var(--ink);padding-bottom:5px;}
+.lec-head .no{font-size:13px;color:var(--muted);}
+.lec-head h2{margin:0;font-size:23px;font-weight:700;letter-spacing:.02em;}
+.lec-head .star{margin-left:auto;color:#c98a2a;font-size:14px;letter-spacing:.08em;white-space:nowrap;}
+.meta{margin:6px 0 0;font-size:12.5px;color:var(--muted);}
+.method{
+  margin:3mm 0 5mm;padding:3mm 4mm;background:#fcfaf6;border-left:3px solid var(--brand);
+  font-size:13.5px;color:var(--ink-2);
+}
+.part{
+  margin:6mm 0 2mm;font-size:14px;font-weight:700;letter-spacing:.06em;
+  padding-bottom:2px;border-bottom:1px dashed var(--line);
+}
+
+/* 题 */
+.item{margin:3.2mm 0 0;break-inside:avoid;page-break-inside:avoid;}
+.q{display:flex;gap:6px;font-size:16px;}
+.q .n{flex:none;width:1.6em;color:var(--ink-2);}
+.passage{
+  margin:1.5mm 0 2mm 2.2em;padding:2mm 3mm;background:#fbf9f4;
+  border:1px solid var(--line-2);font-size:14.5px;line-height:2;
+}
+/* 田字格：一格 13mm，十字虚线用两层线性渐变画 */
+.tz-box{margin:1.5mm 0 0 2.2em;}
+.tz{display:flex;gap:0;margin:0 0 -1px;}
+.tz:last-child{margin-bottom:0;}
+.tz i{
+  display:block;width:13mm;height:13mm;border:1px solid var(--tz);
+  background:
+    linear-gradient(to right,transparent calc(50% - .5px),var(--tz) calc(50% - .5px),var(--tz) calc(50% + .5px),transparent calc(50% + .5px)),
+    linear-gradient(to bottom,transparent calc(50% - .5px),var(--tz) calc(50% - .5px),var(--tz) calc(50% + .5px),transparent calc(50% + .5px));
+  background-size:100% 100%;
+  margin-left:-1px;
+}
+.tz i:first-child{margin-left:0;}
+/* 数学：一个答题框（列竖式、写算式都在里面），不画田字格 */
+.line-ans{
+  margin:1.6mm 0 0 2.2em;height:12mm;border:1px dashed #cbb894;border-radius:3px;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 5.9mm,#f0ead9 5.9mm,#f0ead9 6mm);
+}
+/* 选一选：选项一行两个，前面留圈选的圈 */
+.opts{
+  display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 8mm;
+  margin:1.5mm 0 0 2.2em;font-size:15px;
+}
+.opts span{display:inline-flex;align-items:center;gap:4px;}
+.opts b{font-weight:400;color:var(--muted);}
+.opts em{
+  font-style:normal;display:inline-block;width:9mm;height:9mm;border:1px solid var(--line);
+  border-radius:50%;flex:none;
+}
+
+/* 答案 */
+.ans{break-before:page;page-break-before:always;}
+.ans h3{margin:0 0 3mm;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:3px;}
+.ans ol{margin:0;padding-left:1.6em;font-size:14px;}
+.ans li{margin:2mm 0;break-inside:avoid;}
+.ans li b{font-weight:700;color:#245c3a;}
+.ans li span{color:var(--ink-2);font-size:13px;}
+body.no-ans .ans{display:none;}
+
+/* 页脚 */
+.foot-line{
+  margin-top:6mm;padding-top:3mm;border-top:1px solid var(--line-2);
+  font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;
+}
+
+/* ---------- 打印 ---------- */
+@page{size:A4;margin:14mm 13mm 16mm;}
+@media print{
+  body{background:#fff;font-size:15px;}
+  .bar{display:none;}
+  .sheet{
+    width:auto;min-height:0;margin:0;padding:0;box-shadow:none;
+  }
+  .cover{height:calc(297mm - 30mm);}
+  .lec{break-before:page;}
+  .lec.first{break-before:auto;}
+  a{color:inherit;text-decoration:none;}
+}
+
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span class="t">数学 六年级下册 · 内容拓展 练习纸</span>
+  <span class="sub">20 讲 · 每讲 1 页题 + 1 页答案 · A4</span>
+  <span class="grow"></span>
+  <label><input type="checkbox" id="ans-toggle" checked> 连答案一起印</label>
+  <button type="button" id="btn-print">打印 / 存 PDF</button>
+  <div class="toc" id="toc"></div>
+</div>
+
+<div id="sheets"></div>
+
+<script id="data" type="application/json">{"book_id":"math-g6b","subject":"math","book_short":"数学 六年级下册","source":{"name":"满分数学 6 年级讲义"},"topics":[{"id":"addl-math-g6b-01","no":1,"title":"百分数应用（二）","star":3,"unit_cn":"二","anchor_note":"","points":["成数、折扣都换成百分数","利润的三个量","先涨后降回不到原价"],"drills":[{"q":"一本字典按成本加价三成定价，再打八折出售，售价是 20.8 元。这本字典的成本是多少元？","a":"20 元","why":"设成本 x 元，x×1.3×0.8＝20.8，1.04x＝20.8，x＝20。","lines":[]},{"q":"一件商品先提价 20%，再降价 20%，现价与原价相比是涨了还是降了？变化百分之几？","a":"降了 4%","why":"1×(1＋20%)×(1−20%)＝0.96，现价是原价的 96%，比原价低 4%。","lines":[]},{"q":"一件外套进价 240 元，标价 360 元，按标价打八折出售，可获利多少元？利润率是多少？","a":"获利 48 元，利润率 20%","why":"售价 360×0.8＝288 元，利润 288−240＝48 元，利润率 48÷240＝20%。","lines":[]}],"quiz":[{"q":"「三成五」用百分数表示是（　）","opts":["3.5%","35%","0.35%","350%"],"a":1,"why":"几成五就是百分之几十几，三成五是 35%。","lines":[]},{"q":"商品打七五折出售，就是按原价的（　）出售","opts":["7.5%","25%","75%","95%"],"a":2,"why":"七五折＝75%，「几几折」表示百分之几十几。","lines":[]},{"q":"进价 200 元、售价 260 元，利润率是（　）","opts":["23%","30%","40%","60%"],"a":1,"why":"利润 60 元，利润率＝60÷200＝30%，分母是成本。","lines":[]}]},{"id":"addl-math-g6b-02","no":2,"title":"百分数应用（三）","star":3,"unit_cn":"二","anchor_note":"","points":["税率：应纳税额÷收入额","利率：三量一条链","税上税：以税额为基数"],"drills":[{"q":"某人月工资 7600 元，超过 5000 元的部分按 3% 缴纳个人所得税。他应缴税多少元？实际收入多少元？","a":"缴税 78 元；实际收入 7522 元","why":"(7600−5000)×3%＝78 元，7600−78＝7522 元。","lines":[]},{"q":"把 20000 元存入银行，定期两年，年利率 2.25%，到期时本金和利息一共多少元？","a":"20900 元","why":"利息＝20000×2.25%×2＝900 元，本息和 20000＋900＝20900 元。","lines":[]},{"q":"一家饭店按营业额的 5% 缴营业税，再按营业税的 7% 缴城市维护建设税，两种税共缴 3210 元。这家饭店的营业额是多少元？","a":"60000 元","why":"设营业额 x 元：5%x＋5%x×7%＝0.0535x＝3210，x＝60000。","lines":[]}],"quiz":[{"q":"利息的计算公式是（　）","opts":["本金×利率","本金×利率×存期","本金＋利率×存期","本金÷利率÷存期"],"a":1,"why":"利息要乘存期，利率是「每一年」的比率。","lines":[]},{"q":"营业额 8 万元，税率 5%，应纳税（　）","opts":["400 元","4000 元","1.6 万元","40 元"],"a":1,"why":"80000×5%＝4000 元。","lines":[]},{"q":"本金 5000 元，年利率 3%，存 3 年，到期利息是（　）","opts":["150 元","450 元","1500 元","45 元"],"a":1,"why":"5000×3%×3＝450 元。","lines":[]}]},{"id":"addl-math-g6b-03","no":3,"title":"百分数应用（四）","star":4,"unit_cn":"二","anchor_note":"","points":["比方案：算实付，不比折扣数字","租车：比每个座位的价钱","分段计税：超过部分才用高税率"],"drills":[{"q":"一本画册定价 60 元。甲店打八折；乙店每满 100 元减 25 元。买 3 本，到哪家买便宜？便宜多少元？","a":"甲店便宜 11 元","why":"甲店 60×3×0.8＝144 元；乙店 180 元满 100 减 25，付 155 元；155−144＝11 元。","lines":[]},{"q":"48 名学生去参观，小车限乘 12 人、租金 180 元；大车限乘 20 人、租金 260 元。怎样租车最省钱？最少多少元？","a":"2 辆大车和 1 辆小车，共 700 元","why":"大车 13 元/座、小车 15 元/座，先租大车：2 辆大车坐 40 人，余 8 人 1 辆小车，260×2＋180＝700 元；全用小车 4 辆 720 元，3 辆大车 780 元。","lines":[]},{"q":"一次稿费 3000 元，按规定超过 800 元的部分按 14% 缴税，实得多少元？","a":"2692 元","why":"(3000−800)×14%＝308 元，3000−308＝2692 元。","lines":[]}],"quiz":[{"q":"比较两种优惠方案，正确做法是（　）","opts":["看哪个折扣数字小","分别算出各方案的实付总价再比","选满减金额大的","看哪个店离家近"],"a":1,"why":"优惠形式不同，只有实付总价能直接比。","lines":[]},{"q":"买 150 元商品，「满 100 减 20」与「打八折」相比（　）","opts":["满减更省","打折更省","一样省","无法比较"],"a":1,"why":"满减付 130 元，打八折付 120 元，打折少付 10 元。","lines":[]},{"q":"分段计税的关键是（　）","opts":["全部收入按最高税率算","超过部分才按对应税率算","先平均再乘税率","只看第一段"],"a":1,"why":"每一段只对本段内的钱用本段税率，不是全额套最高档。","lines":[]}]},{"id":"addl-math-g6b-04","no":4,"title":"圆柱与圆锥（一）","star":3,"unit_cn":"四","anchor_note":"","points":["侧面积＝底面周长×高","切割带来的表面积变化","组合图形：平移法与公式法"],"drills":[{"q":"圆柱底面半径 2 厘米、高 5 厘米，它的表面积是多少平方厘米？（π 取 3.14）","a":"87.92 平方厘米","why":"S侧＝2×3.14×2×5＝62.8，两个底面 2×3.14×4＝25.12，合计 87.92。","lines":[]},{"q":"一个圆柱沿底面直径竖直切开，表面积增加 40 平方厘米，圆柱高 5 厘米。底面半径是多少厘米？","a":"2 厘米","why":"多出 2 个长方形，每个是直径×高：2×2r×5＝40，20r＝40，r＝2。","lines":[]},{"q":"把底面周长 12.56 分米、高 1 米的圆柱平均截成 3 段，表面积增加多少平方分米？","a":"50.24 平方分米","why":"r＝12.56÷3.14÷2＝2 分米，底面积 12.56；截 2 次多 4 个底面：12.56×4＝50.24。","lines":[]}],"quiz":[{"q":"圆柱的侧面积等于（　）","opts":["底面积×高","底面周长×高","底面周长×2","底面积×2"],"a":1,"why":"侧面展开成长方形，长是底面周长、宽是高。","lines":[]},{"q":"圆柱沿高竖直切开，表面积增加的是（　）","opts":["两个圆","两个长方形","一个长方形","四个长方形"],"a":1,"why":"切一刀露出两个长方形面，边长分别是直径与高。","lines":[]},{"q":"圆柱横截成 2 段，表面积增加（　）","opts":["1 个底面积","2 个底面积","1 个侧面积","2 个侧面积"],"a":1,"why":"截一次多出两个圆面。","lines":[]}]},{"id":"addl-math-g6b-05","no":5,"title":"圆柱与圆锥（二）","star":3,"unit_cn":"四","anchor_note":"","points":["圆柱体积＝底面积×高","圆锥＝等底等高圆柱的三分之一","等积变形与水中浸物"],"drills":[{"q":"圆锥底面积 30 平方厘米、高 9 厘米，它的体积是多少？与它等底等高的圆柱体积是多少？","a":"圆锥 90 立方厘米；圆柱 270 立方厘米","why":"V锥＝1/3×30×9＝90；等底等高圆柱是它的 3 倍，270。","lines":[]},{"q":"一个圆柱形容器底面积 50 平方厘米，放入一块石头后水面上升 2.4 厘米（水未溢出）。石头的体积是多少？","a":"120 立方厘米","why":"石头体积等于水面上升部分的体积：50×2.4＝120。","lines":[]},{"q":"把棱长 6 厘米的正方体铁块熔铸成一个底面积 27 平方厘米的圆锥，圆锥的高是多少厘米？","a":"24 厘米","why":"体积不变：6×6×6＝216；216×3÷27＝24。","lines":[]}],"quiz":[{"q":"等底等高的圆锥体积是圆柱的（　）","opts":["1/2","1/3","2/3","1/4"],"a":1,"why":"这是圆锥体积公式的核心结论。","lines":[]},{"q":"水中浸物（水未溢出）时，物体的体积等于（　）","opts":["容器的容积","水面上升部分的体积","原来水的体积","容器底面积×容器高"],"a":1,"why":"物体占了水的位置，水只好往上升。","lines":[]},{"q":"圆锥底面积 12 平方厘米、高 5 厘米，体积是（　）","opts":["60 立方厘米","20 立方厘米","180 立方厘米","30 立方厘米"],"a":1,"why":"1/3×12×5＝20。","lines":[]}]},{"id":"addl-math-g6b-06","no":6,"title":"圆柱与圆锥（三）","star":5,"unit_cn":"四","anchor_note":"","points":["瓶子：有水＋无水","斜切体：割补成等高圆柱","旋转体：先想清转出什么"],"drills":[{"q":"一个瓶子底面直径 8 厘米，正放时水高 6 厘米，倒放时无水部分高 4 厘米。这个瓶子的容积是多少毫升？（π 取 3.14，厚度不计）","a":"502.4 毫升","why":"r＝4，底面积 3.14×16＝50.24；容积＝50.24×(6＋4)＝502.4 立方厘米＝502.4 毫升。","lines":[]},{"q":"一个圆柱形木料底面积 20 平方厘米、高 10 厘米，斜着切一刀（最短处 6 厘米、最长处 14 厘米），切下部分的体积是多少？","a":"200 立方厘米","why":"平均高＝(6＋14)÷2＝10，等于圆柱高，两块体积相等：20×10＝200。","lines":[]},{"q":"直角三角形两条直角边分别长 3 厘米和 4 厘米，绕 4 厘米的直角边旋转一周，得到的圆锥体积是多少立方厘米？（π 取 3.14）","a":"37.68 立方厘米","why":"r＝3、h＝4，V＝1/3×3.14×9×4＝37.68。","lines":[]}],"quiz":[{"q":"求瓶子容积的思路是（　）","opts":["只算水的体积","有水部分＋无水部分","底面积×水高×2","底面积×瓶高÷2"],"a":1,"why":"正放看水、倒放看空，两段拼成整瓶。","lines":[]},{"q":"斜切圆柱求体积，通常用（　）","opts":["割补成等高圆柱","按最大高度算","按最小高度算","平均分两半"],"a":0,"why":"斜的那块翻过来补齐，正好是平均高的圆柱。","lines":[]},{"q":"长方形绕它的一条边旋转一周，得到的是（　）","opts":["圆锥","圆柱","球","圆环"],"a":1,"why":"长转出高、宽转出半径，得到圆柱。","lines":[]}]},{"id":"addl-math-g6b-07","no":7,"title":"比例（一）","star":2,"unit_cn":"五","anchor_note":"","points":["意义与名称","基本性质：外项积＝内项积","解比例：化成方程"],"drills":[{"q":"解比例：x/6 ＝ 5/3，x 是多少？","a":"10","why":"3x＝30，x＝10。","lines":[]},{"q":"把 3/4 : 1/2 ＝ 9 : 6 改写成乘法等式，并说出依据。","a":"3/4×6＝1/2×9，依据是比例的基本性质","why":"两个外项的积等于两个内项的积，两边都等于 4.5。","lines":[]},{"q":"一个比例中两个内项互为倒数，一个外项是 3/5，另一个外项是多少？","a":"5/3","why":"内项积＝1，所以外项积也等于 1；1÷3/5＝5/3。","lines":[]}],"quiz":[{"q":"比例的基本性质是（　）","opts":["外项和＝内项和","外项积＝内项积","外项差＝内项差","外项商＝内项商"],"a":1,"why":"这是改写比例、解比例的依据。","lines":[]},{"q":"在 3:4＝9:12 中，两个内项是（　）","opts":["3 和 4","4 和 9","3 和 12","9 和 12"],"a":1,"why":"中间两项 4 和 9 是内项，两端 3 和 12 是外项。","lines":[]},{"q":"若 a:b＝2:3，b:c＝4:5，则 a:c＝（　）","opts":["2:5","8:15","6:20","4:15"],"a":1,"why":"b 统一成 12：a:b＝8:12，b:c＝12:15，所以 a:c＝8:15。","lines":[]}]},{"id":"addl-math-g6b-08","no":8,"title":"比例（二）","star":3,"unit_cn":"五","anchor_note":"","points":["正比例：比值一定","反比例：乘积一定","用比例解决问题"],"drills":[{"q":"一辆汽车 3 小时行 180 千米，照这样的速度，5 小时行多少千米？（用比例解）","a":"300 千米","why":"速度一定，路程与时间成正比例：180/3＝x/5，3x＝900，x＝300。","lines":[]},{"q":"一批纸装订练习本，每本 20 页可装订 300 本；如果每本 25 页，可装订多少本？（用比例解）","a":"240 本","why":"总页数一定，每本页数与本数成反比例：20×300＝25x，x＝240。","lines":[]},{"q":"判断下面两种量成什么比例：①圆的周长与直径；②长方形面积一定时，长与宽。","a":"①成正比例；②成反比例","why":"周长÷直径＝π（一定），成正比例；长×宽＝面积（一定），成反比例。","lines":[]}],"quiz":[{"q":"两种量成正比例，是它们的（　）一定","opts":["和","差","比值","乘积"],"a":2,"why":"y/x＝k，比值一定。","lines":[]},{"q":"两种量成反比例，是它们的（　）一定","opts":["和","差","比值","乘积"],"a":3,"why":"xy＝k，乘积一定。","lines":[]},{"q":"路程一定时，速度与时间（　）","opts":["成正比例","成反比例","不成比例","无法判断"],"a":1,"why":"速度×时间＝路程（一定），乘积一定，成反比例。","lines":[]}]},{"id":"addl-math-g6b-09","no":9,"title":"比例（三）","star":3,"unit_cn":"五","anchor_note":"","points":["比例尺＝图上:实际","放大与缩小比例尺","面积要平方"],"drills":[{"q":"图上距离 4 厘米表示实际距离 200 米，这幅图的比例尺是多少？","a":"1:5000","why":"200 米＝20000 厘米，4:20000＝1:5000。","lines":[]},{"q":"A、B 两地实际相距 120 千米，在比例尺 1:4000000 的地图上，图上距离是多少厘米？","a":"3 厘米","why":"120 千米＝12000000 厘米，12000000÷4000000＝3 厘米。","lines":[]},{"q":"一块长方形菜地长 60 米、宽 40 米，画在比例尺 1:2000 的图纸上，图上的面积是多少平方厘米？","a":"6 平方厘米","why":"图上长 6000÷2000＝3 厘米，宽 4000÷2000＝2 厘米，面积 3×2＝6。","lines":[]}],"quiz":[{"q":"比例尺 1:100000 表示图上 1 厘米代表实际（　）","opts":["1 米","100 米","1 千米","10 千米"],"a":2,"why":"100000 厘米＝1000 米＝1 千米。","lines":[]},{"q":"一个图形按 2:1 放大，面积变为原来的（　）","opts":["2 倍","3 倍","4 倍","1/2"],"a":2,"why":"长度放大 2 倍，面积放大 2²＝4 倍。","lines":[]},{"q":"线段比例尺「0 50 100 千米」换成数值比例尺是（　）","opts":["1:50","1:5000","1:500000","1:5000000"],"a":3,"why":"图上 1 厘米代表 50 千米＝5000000 厘米，比例尺 1:5000000。","lines":[]}]},{"id":"addl-math-g6b-10","no":10,"title":"鸽巢问题（二）","star":4,"unit_cn":"","anchor_note":"","points":["题干信号","保证数＝最不利情况数＋1","先分类再数"],"drills":[{"q":"袋子里红、黄、蓝三种颜色的球各足够多，至少摸出几个，才能保证有 4 个球颜色相同？","a":"10 个","why":"最不利：每种颜色各摸 3 个，共 9 个还差一个；第 10 个必凑成 4 个同色。","lines":[]},{"q":"一副扑克牌去掉大小王共 52 张（4 种花色各 13 张），至少抽出几张，才能保证有 3 张牌花色相同？","a":"9 张","why":"最不利：每种花色各 2 张共 8 张；第 9 张无论什么花色都会凑成 3 张同花色。","lines":[]},{"q":"从 1 到 20 这 20 个自然数中至少取出几个，才能保证其中一定有两个数的和是 21？","a":"11 个","why":"把 1–20 分成 (1,20)、(2,19)…(10,11) 共 10 对；最不利每对各取 1 个共 10 个，第 11 个必与已取的某个配成一对。","lines":[]}],"quiz":[{"q":"「至少……才能保证……」这类题的关键是（　）","opts":["想最顺利的情况","想最不利的情况再加 1","把所有情况列完","取平均数"],"a":1,"why":"保证靠的是「最倒霉也躲不过」，所以要数最不利。","lines":[]},{"q":"4 种颜色的球各足够多，要保证有 3 个同色，至少取（　）","opts":["7 个","8 个","9 个","12 个"],"a":2,"why":"每种 2 个共 8 个，再加 1 是 9 个。","lines":[]},{"q":"保证数等于（　）","opts":["最不利情况数","最不利情况数＋1","最不利情况数−1","总数÷组数"],"a":1,"why":"再加的那一个就是「逼出来」的那一个。","lines":[]}]},{"id":"addl-math-g6b-11","no":11,"title":"计算综合（二）","star":3,"unit_cn":"七","anchor_note":"","points":["先统一形式","解比例＝解方程","易错的两步"],"drills":[{"q":"解方程：4x − 60%x ＝ 6.8","a":"x＝2","why":"60%＝0.6，4x−0.6x＝3.4x＝6.8，x＝2。","lines":[]},{"q":"解方程：2/3 x ＋ 1/4 x ＝ 22","a":"x＝24","why":"通分：(8/12＋3/12)x＝11/12x＝22，x＝22×12/11＝24。","lines":[]},{"q":"解比例：(x＋2)/3 ＝ 4/0.6","a":"x＝18","why":"0.6(x＋2)＝12，x＋2＝20，x＝18。","lines":[]}],"quiz":[{"q":"解方程 25%x＝8，x＝（　）","opts":["2","3.2","32","200"],"a":2,"why":"0.25x＝8，x＝32。","lines":[]},{"q":"解比例 3:x＝6:8，x＝（　）","opts":["4","6","16","2.25"],"a":0,"why":"6x＝24，x＝4。","lines":[]},{"q":"解含百分数的方程，第一步常常是（　）","opts":["两边同时加","把百分数化成小数或分数","先求倒数","两边同时平方"],"a":1,"why":"先统一形式，才能像普通方程那样合并同类项。","lines":[]}]},{"id":"addl-math-g6b-12","no":12,"title":"数论综合（一）","star":3,"unit_cn":"七","anchor_note":"","points":["大数的读写与改写","近似数与「最大最小」","比大小：统一成小数"],"drills":[{"q":"一个数由 3 个亿、6 个十万、8 个千组成，这个数写作多少？改写成用「万」作单位的数是多少？","a":"300608000；30060.8 万","why":"亿级 3、万级 0060、个级 8000；小数点左移四位得 30060.8 万。","lines":[]},{"q":"一个三位小数四舍五入保留两位小数后是 3.60，这个三位小数最大是多少？最小是多少？","a":"最大 3.604，最小 3.595","why":"最大在百分位后添 4、末位取 9；最小是 3.59 后面添 5。","lines":[]},{"q":"把 5/8、0.6、60.5%、3/5 按从大到小的顺序排列。","a":"5/8 ＞ 60.5% ＞ 0.6 ＝ 3/5","why":"5/8＝0.625，60.5%＝0.605，0.6＝3/5，所以顺序如上。","lines":[]}],"quiz":[{"q":"80080000 读作（　）","opts":["八千零八万","八千零八十万","八千万八千","八千零八百万"],"a":0,"why":"万级是 8008，个级是 0000，读作八千零八万。","lines":[]},{"q":"5.996 保留两位小数约是（　）","opts":["5.99","6.00","6.0","5.996"],"a":1,"why":"看第三位 6，进一：5.99＋0.01＝6.00，末尾的 0 不能丢。","lines":[]},{"q":"与 0.35 相等的是（　）","opts":["7/20","35/10","3/5","13/40"],"a":0,"why":"0.35＝35/100＝7/20。","lines":[]}]},{"id":"addl-math-g6b-13","no":13,"title":"数论综合（二）","star":4,"unit_cn":"七","anchor_note":"","points":["整除特征","公因数与公倍数","余数相同：公倍数加余数"],"drills":[{"q":"四位数 3□2□ 同时是 2、3、5 的倍数，这个四位数最小是多少？","a":"3120","why":"末位取 0；3＋□＋2＋0 要是 3 的倍数，□ 最小取 1，得 3120。","lines":[]},{"q":"甲每 6 天值一次班，乙每 8 天值一次班，今天两人同时值班，至少再过多少天又同时值班？","a":"24 天","why":"6 与 8 的最小公倍数是 24。","lines":[]},{"q":"一箱苹果 50 多个，平均分给 6 个人或 8 个人都余 3 个，这箱苹果有多少个？","a":"51 个","why":"6 与 8 的最小公倍数是 24，50 多里只有 48；48＋3＝51。","lines":[]}],"quiz":[{"q":"同时是 2、3、5 的倍数，末位数字一定是（　）","opts":["0","5","2","3"],"a":0,"why":"要同时满足 2 和 5 的倍数，末位只能是 0。","lines":[]},{"q":"最小的质数是（　）","opts":["0","1","2","3"],"a":2,"why":"1 既不是质数也不是合数，最小的质数是 2。","lines":[]},{"q":"12 和 18 的最小公倍数是（　）","opts":["6","36","72","216"],"a":1,"why":"12＝2²×3，18＝2×3²，最小公倍数 2²×3²＝36。","lines":[]}]},{"id":"addl-math-g6b-14","no":14,"title":"图形综合（一）","star":4,"unit_cn":"七","anchor_note":"","points":["内角和","等高模型","一半模型与圆"],"drills":[{"q":"一个多边形的内角和是 900°，它是几边形？","a":"七边形","why":"(n−2)×180＝900，n−2＝5，n＝7。","lines":[]},{"q":"一个平行四边形底 12 厘米、高 5 厘米，与它等底等高的三角形面积是多少？","a":"30 平方厘米","why":"平行四边形面积 60，等底等高的三角形是它的一半，30。","lines":[]},{"q":"正方形边长 4 厘米，在它内部画一个最大的圆，圆的面积占正方形面积的百分之几？（π 取 3.14）","a":"78.5%","why":"r＝2，圆面积 12.56，正方形 16，12.56÷16＝78.5%。","lines":[]}],"quiz":[{"q":"三角形的内角和是（　）","opts":["90°","180°","270°","360°"],"a":1,"why":"这是求多边形内角和的基础。","lines":[]},{"q":"与平行四边形等底等高的三角形，面积是它的（　）","opts":["2 倍","一半","相等","三分之一"],"a":1,"why":"三角形面积＝底×高÷2，平行四边形＝底×高。","lines":[]},{"q":"直径 6 厘米的圆，面积是（　）平方厘米（π 取 3.14）","opts":["18.84","28.26","113.04","9.42"],"a":1,"why":"r＝3，3.14×9＝28.26。","lines":[]}]},{"id":"addl-math-g6b-15","no":15,"title":"图形综合（二）","star":4,"unit_cn":"七","anchor_note":"","points":["表面积与体积","切割与拼接","注水与浸物"],"drills":[{"q":"长方体长 8 分米、宽 5 分米、高 4 分米，它的表面积是多少平方分米？体积是多少立方分米？","a":"184 平方分米；160 立方分米","why":"2×(8×5＋8×4＋5×4)＝2×92＝184；8×5×4＝160。","lines":[]},{"q":"把一个正方体切成两个长方体，表面积增加 18 平方厘米，原正方体的表面积是多少？","a":"54 平方厘米","why":"多出 2 个面共 18，一个面 9，棱长 3，表面积 6×9＝54。","lines":[]},{"q":"长方体容器底面积 200 平方厘米，水深 8 厘米，放入一个铁块后水面上升到 11 厘米（水未溢出）。铁块的体积是多少？","a":"600 立方厘米","why":"水面上升 3 厘米，200×3＝600。","lines":[]}],"quiz":[{"q":"正方体的表面积公式是（　）","opts":["6a","6a²","a³","4a²"],"a":1,"why":"6 个面都是 a²。","lines":[]},{"q":"长方体的体积等于（　）","opts":["长×宽","长×宽×高","(长＋宽＋高)×4","底面积×2"],"a":1,"why":"也可以写成底面积×高。","lines":[]},{"q":"把长方体切成两块，表面积（　）","opts":["不变","减少","增加","无法判断"],"a":2,"why":"切口露出两个新面，所以表面积增加。","lines":[]}]},{"id":"addl-math-g6b-16","no":16,"title":"图形综合（三）","star":5,"unit_cn":"七","anchor_note":"","points":["切割：沿高与横切","等积：3 倍关系","容器倒置与浸物"],"drills":[{"q":"底面直径 6 厘米、高 10 厘米的圆柱，沿底面直径竖直切两刀（切成 4 块），表面积增加多少平方厘米？","a":"240 平方厘米","why":"两刀四个长方形，每个 6×10＝60，4×60＝240。","lines":[]},{"q":"一个圆柱和一个圆锥等底等高，它们的体积相差 24 立方厘米，圆柱的体积是多少？","a":"36 立方厘米","why":"相差的是 2 份，1 份 12；圆柱 3 份＝36。","lines":[]},{"q":"圆柱形容器底面积 30 平方厘米，里面水高 6 厘米，把一个底面积 10 平方厘米、高 9 厘米的圆锥完全浸入水中（水未溢出），水面上升多少厘米？","a":"1 厘米","why":"圆锥体积 1/3×10×9＝30，30÷30＝1。","lines":[]}],"quiz":[{"q":"圆柱沿高切一刀，表面积增加（　）","opts":["1 个圆","2 个圆","1 个长方形","2 个长方形"],"a":3,"why":"切口是两个长方形，边长是直径与高。","lines":[]},{"q":"等底等高的圆柱与圆锥体积比是（　）","opts":["1:3","3:1","1:1","2:1"],"a":1,"why":"圆锥是圆柱的三分之一。","lines":[]},{"q":"圆锥体积 15 立方厘米，与它等底等高的圆柱体积是（　）","opts":["5 立方厘米","30 立方厘米","45 立方厘米","15 立方厘米"],"a":2,"why":"15×3＝45。","lines":[]}]},{"id":"addl-math-g6b-17","no":17,"title":"应用综合（一）","star":4,"unit_cn":"二","anchor_note":"","points":["租车：比每人每座","分段计费","多种优惠比价"],"drills":[{"q":"46 人租车出游，大车限乘 30 人、租金 400 元，小车限乘 18 人、租金 260 元。怎样租最省钱？最少多少元？","a":"1 辆大车和 1 辆小车，共 660 元","why":"1 大 1 小可坐 48 人，400＋260＝660；2 辆大车 800 元，3 辆小车 780 元。","lines":[]},{"q":"某市出租车 3 千米以内 10 元，超过 3 千米的部分每千米 2.4 元（不足 1 千米按 1 千米算）。乘车 8 千米应付多少元？","a":"22 元","why":"10＋(8−3)×2.4＝10＋12＝22。","lines":[]},{"q":"一件商品定价 200 元。甲店每满 200 元减 40 元；乙店打八折后再每满 100 元减 10 元。到哪家买便宜？便宜多少元？","a":"乙店，便宜 10 元","why":"甲付 160 元；乙 200×0.8＝160，满 100 再减 10，付 150；差 10 元。","lines":[]}],"quiz":[{"q":"租车最省钱的比较办法是（　）","opts":["都租大车","比每个座位的价钱再比总价","都租小车","看哪辆车新"],"a":1,"why":"先比单价，再把组合的总价算出来比。","lines":[]},{"q":"分段计费的正确做法是（　）","opts":["全部按最高标准","分段算完再相加","取平均价","只看第一段"],"a":1,"why":"每段有自己的价格，必须分段累加。","lines":[]},{"q":"满减与打折比较，要先算（　）","opts":["标价","各自实付总价","优惠金额","折扣率"],"a":1,"why":"只有实付总价能直接比。","lines":[]}]},{"id":"addl-math-g6b-18","no":18,"title":"应用综合（二）","star":5,"unit_cn":"七","anchor_note":"","points":["相遇与追及","火车过桥","流水行船"],"drills":[{"q":"甲、乙两地相距 300 千米，两车同时从两地相向开出，甲车每小时行 60 千米，乙车每小时行 40 千米，几小时后相遇？","a":"3 小时","why":"300÷(60＋40)＝3。","lines":[]},{"q":"一列火车长 200 米，以每秒 20 米的速度通过一条长 800 米的隧道，从车头进隧道到车尾出隧道共需多少秒？","a":"50 秒","why":"(800＋200)÷20＝50。","lines":[]},{"q":"一艘船顺水每小时行 18 千米，逆水每小时行 12 千米，船在静水中的速度和水流速度各是多少？","a":"船速 15 千米/时，水速 3 千米/时","why":"(18＋12)÷2＝15，(18−12)÷2＝3。","lines":[]}],"quiz":[{"q":"相遇问题求相遇时间用（　）","opts":["路程÷速度差","路程÷速度和","速度和÷路程","路程×速度和"],"a":1,"why":"两人合起来走完全程，用速度和。","lines":[]},{"q":"火车过桥时，走过的路程是（　）","opts":["桥长","车长","桥长＋车长","桥长−车长"],"a":2,"why":"车头进到车尾出，整列车都要过去。","lines":[]},{"q":"顺水速度等于（　）","opts":["船速−水速","船速＋水速","船速×水速","水速−船速"],"a":1,"why":"水推着船走，速度相加。","lines":[]}]},{"id":"addl-math-g6b-19","no":19,"title":"应用综合（三）","star":5,"unit_cn":"七","anchor_note":"","points":["分数应用：抓住单位 1 在变","工程问题：总量看作 1","注排水与合作休息"],"drills":[{"q":"一本书，第一天读了全书的 1/4，第二天读了剩下部分的 2/5，两天共读 110 页。这本书共多少页？","a":"200 页","why":"第二天读全书的 (1−1/4)×2/5＝3/10，两天共 1/4＋3/10＝11/20，110÷11/20＝200。","lines":[]},{"q":"一项工程，甲队单独做 12 天完成，乙队单独做 18 天完成，两队合作几天完成？","a":"7.2 天","why":"1÷(1/12＋1/18)＝1÷5/36＝7.2。","lines":[]},{"q":"一个水池单开进水管 6 小时可注满，单开排水管 9 小时可排空，两管同时打开，多少小时可注满？","a":"18 小时","why":"1÷(1/6−1/9)＝1÷1/18＝18。","lines":[]}],"quiz":[{"q":"工程问题通常把工作总量看作（　）","opts":["0","1","100","工作效率"],"a":1,"why":"把总量设为 1，效率就变成 1÷天数。","lines":[]},{"q":"甲 10 天完成一项工程，甲的工作效率是（　）","opts":["10","1/10","1/9","9"],"a":1,"why":"效率＝1÷10。","lines":[]},{"q":"进水管与排水管同时打开，计算时效率应（　）","opts":["相加","相减","相乘","相除"],"a":1,"why":"一个进水一个出水，方向相反，效率相减。","lines":[]}]},{"id":"addl-math-g6b-20","no":20,"title":"应用综合（四）","star":5,"unit_cn":"七","anchor_note":"","points":["分百应用：找单位 1","比的应用：按比分配","经济问题：利润＋折扣"],"drills":[{"q":"六（1）班男生人数比女生多 1/5，女生人数比男生少几分之几？","a":"1/6","why":"设女生 5 份，男生 6 份；女生比男生少 1 份，1÷6＝1/6。","lines":[]},{"q":"把 180 本图书按 2:3:4 分给三个班，分得最多的班有多少本？","a":"80 本","why":"总份数 9，每份 20，最多的班 4 份＝80 本。","lines":[]},{"q":"一件商品按 40% 的利润率定价，后来打八折出售，实际的利润率是多少？","a":"12%","why":"设成本 100，定价 140，八折 112，利润 12，利润率 12%。","lines":[]}],"quiz":[{"q":"「男生比女生多 1/5」中，单位「1」是（　）","opts":["男生人数","女生人数","全班人数","男女生相差的人数"],"a":1,"why":"「比女生多」，女生是标准，是单位 1。","lines":[]},{"q":"把 80 按 3:5 分成两份，分别是（　）","opts":["30 和 50","20 和 60","40 和 40","24 和 56"],"a":0,"why":"总份数 8，每份 10，两份是 30 和 50。","lines":[]},{"q":"成本 200 元，按 50% 的利润率定价后打八折出售，每件利润是（　）","opts":["40 元","60 元","100 元","20 元"],"a":0,"why":"定价 300，八折 240，利润 40 元。","lines":[]}]}]}</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var CN1 = ['','一','二','三','四','五','六','七','八','九'];
+  // 讲号中文：1—99（24 讲、40 讲都能对上，不会出现 undefined）
+  function cn(n){
+    n = n | 0;
+    if (n <= 0) return String(n);
+    if (n < 10) return CN1[n];
+    if (n === 10) return '十';
+    if (n < 20) return '十' + CN1[n - 10];
+    var t = Math.floor(n / 10), r = n % 10;
+    return CN1[t] + '十' + (r ? CN1[r] : '');
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function stars(n){ n = Math.max(0, Math.min(5, n|0)); return '★'.repeat(n) + '☆'.repeat(5 - n); }
+  function el(tag, cls, html){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function tz(n){
+    /* 一格 13mm，一行 12 格。答案长过 12 格就自动多给一行（最多两行），
+       低年级最长的那道「一片片叶子从树上落下来」正好两行写完。 */
+    var rows = Math.min(2, Math.max(1, Math.ceil((n || 0) / 12)));
+    var box = el('div', 'tz-box');
+    for (var r = 0; r < rows; r++) {
+      var d = el('div', 'tz');
+      for (var i = 0; i < 12; i++) d.appendChild(el('i'));
+      box.appendChild(d);
+    }
+    return box;
+  }
+  /* 答题区：语文给田字格（写字要占格），数学给一个答题框（列竖式、写算式都够） */
+  function ansArea(expect){
+    if (D.subject === 'math') return el('div', 'line-ans');
+    return tz((expect || '').length);
+  }
+
+  var host = document.getElementById('sheets');
+
+  /* 封面 */
+  var cover = el('div', 'sheet cover');
+  cover.appendChild(el('div', 'kicker', '内容拓展 · 选修（非课本内容）'));
+  cover.appendChild(el('h1', null, esc(D.book_short) + '<br>通关练习纸'));
+  cover.appendChild(el('div', 'sub', '共 ' + D.topics.length + ' 讲 · 每讲一页题、一页答案 · A4 双面打印即可装订'));
+  cover.appendChild(el('div', 'rule'));
+  var toc = el('div', 'toc');
+  D.topics.forEach(function(t){
+    var row = el('div');
+    row.appendChild(el('div', 'n', '第' + cn(t.no) + '讲'));
+    row.appendChild(el('div', null, esc(t.title)));
+    if (t.unit_cn) row.appendChild(el('div', 'u', '第' + t.unit_cn + '单元'));
+    else row.appendChild(el('div', 'u a', '教材无此单元'));
+    if (t.anchor_note) row.appendChild(el('div', 'u a', esc(t.anchor_note)));
+    row.appendChild(el('div', 's', stars(t.star)));
+    toc.appendChild(row);
+  });
+  cover.appendChild(toc);
+  cover.appendChild(el('div', 'note',
+    '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；<b>每道题与答案都是本项目自己编的</b>，讲义原卷与逐题解析没有搬进来。'
+    + '<br>一页题、一页答案：先让孩子写完，再翻过来对答案。答错的那一道，回到册页那一讲的「练一练」再判一次，会进错题本。'));
+  cover.appendChild(el('div', 'foot',
+    '对应册页：' + esc(D.book_short) + ' → 左栏「内容拓展 · 选修（非课本内容）」<br>'
+    + '计量口径：内容拓展不计课时、不进检索、不进首页计数（SPEC §5.22）'));
+  host.appendChild(cover);
+
+  /* 每讲 */
+  D.topics.forEach(function(t, idx){
+    var lec = el('div', 'lec' + (idx === 0 ? ' first' : ''));
+    lec.id = t.id;
+
+    var head = el('div', 'lec-head');
+    head.appendChild(el('span', 'no', '第' + cn(t.no) + '讲'));
+    head.appendChild(el('h2', null, esc(t.title)));
+    head.appendChild(el('span', 'star', stars(t.star)));
+    lec.appendChild(head);
+
+    var meta = [];
+    if (t.unit_cn) meta.push('对应教材：第' + t.unit_cn + '单元' + (t.anchor_note ? ' · ' + t.anchor_note : ''));
+    else meta.push('对应教材：—（教材没有对应单元）');
+    meta.push('难度 ' + t.star + ' / 5');
+    meta.push('题 ' + (t.drills.length + t.quiz.length) + ' 道');
+    lec.appendChild(el('p', 'meta', esc(meta.join(' · '))));
+
+    if (t.points && t.points.length) {
+      lec.appendChild(el('div', 'method', '<b>方法提醒：</b>' + t.points.map(function(p){ return esc(p); }).join(' · ')));
+    }
+
+    /* 一、写一写（drills）：语文是写字、加标点；数学是算一算 */
+    lec.appendChild(el('div', 'part', D.subject === 'math' ? '一、算一算' : '一、写一写'));
+    t.drills.forEach(function(d, i){
+      var it = el('div', 'item');
+      var q = el('div', 'q');
+      q.appendChild(el('span', 'n', (i + 1) + '.'));
+      var body = el('div', null, esc(d.q));
+      if (d.lines && d.lines.length) {
+        var ps = el('div', 'passage');
+        d.lines.forEach(function(l){ ps.appendChild(el('div', null, esc(l))); });
+        body.appendChild(ps);
+      }
+      q.appendChild(body);
+      it.appendChild(q);
+      it.appendChild(ansArea(d.a));
+      lec.appendChild(it);
+    });
+
+    /* 二、选一选（quiz） */
+    if (t.quiz && t.quiz.length) {
+      lec.appendChild(el('div', 'part', '二、选一选（把对的圈起来）'));
+      t.quiz.forEach(function(qq, i){
+        var it = el('div', 'item');
+        var q = el('div', 'q');
+        q.appendChild(el('span', 'n', (i + 1) + '.'));
+        var body = el('div', null, esc(qq.q));
+        if (qq.lines && qq.lines.length) {
+          var ps = el('div', 'passage');
+          qq.lines.forEach(function(l){ ps.appendChild(el('div', null, esc(l))); });
+          body.appendChild(ps);
+        }
+        q.appendChild(body);
+        it.appendChild(q);
+        if (qq.opts && qq.opts.length) {
+          var opts = el('div', 'opts');
+          qq.opts.forEach(function(o, k){
+            var sp = el('span');
+            sp.appendChild(el('b', null, 'ABCD'[k]));
+            sp.appendChild(el('em'));
+            sp.appendChild(document.createTextNode(esc(o)));
+            opts.appendChild(sp);
+          });
+          it.appendChild(opts);
+        }
+        lec.appendChild(it);
+      });
+    }
+
+    var fl = el('div', 'foot-line');
+    fl.appendChild(el('span', null, esc(D.book_short) + ' · 内容拓展 · 第' + cn(t.no) + '讲 ' + esc(t.title)));
+    fl.appendChild(el('span', null, '姓名／日期：＿＿＿＿＿＿'));
+    lec.appendChild(fl);
+
+    /* 答案页 */
+    var ans = el('div', 'sheet ans');
+    ans.appendChild(el('h3', null, '第' + cn(t.no) + '讲　' + esc(t.title) + '　参考答案'));
+    var ol = el('ol');
+    t.drills.forEach(function(d){
+      var li = el('li');
+      li.appendChild(el('b', null, esc(d.a)));
+      if (d.why) li.appendChild(el('span', null, '　' + esc(d.why)));
+      ol.appendChild(li);
+    });
+    t.quiz.forEach(function(qq){
+      var li = el('li');
+      var letter = qq.opts ? ('ABCD'[qq.a] || '') : '';
+      li.appendChild(el('b', null, letter + '　' + esc(qq.opts ? qq.opts[qq.a] : '')));
+      if (qq.why) li.appendChild(el('span', null, '　' + esc(qq.why)));
+      ol.appendChild(li);
+    });
+    ans.appendChild(ol);
+    var af = el('div', 'foot-line');
+    af.appendChild(el('span', null, '答案与题目同为本项目自编，供家长核对'));
+    af.appendChild(el('span', null, esc(D.book_short)));
+    ans.appendChild(af);
+
+    lec.appendChild(ans);
+    host.appendChild(lec);
+  });
+
+  /* 工具栏目录 */
+  var tocBar = document.getElementById('toc');
+  D.topics.forEach(function(t){
+    var a = el('a', null, '第' + cn(t.no) + '讲 ' + esc(t.title));
+    a.href = '#' + t.id;
+    tocBar.appendChild(a);
+  });
+
+  document.getElementById('btn-print').addEventListener('click', function(){ window.print(); });
+  var tg = document.getElementById('ans-toggle');
+  tg.addEventListener('change', function(){ document.body.classList.toggle('no-ans', !tg.checked); });
+  if (location.hash) {
+    var target = document.getElementById(location.hash.slice(1));
+    if (target) target.scrollIntoView();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+# -*- coding: utf-8 -*-
+"""高中数学节页生成器：把 hs_section 抽出来的块列表渲染成教材页。
+
+用法
+    python scripts/build_hs_pages.py          # 出 1.1 / 1.3 / 1.4 / 1.5
+    python scripts/build_hs_pages.py 1.4      # 只重出一节
+
+输出 output/web/hs/math-a-g1a-<n>.html。1.2 有人工定稿的带图版本，这里跳过不覆盖。
+
+排版口径沿用 1.2 定稿页：正文宋体 17px/1.95、首行缩进 2em；栏目框整宽彩底 + 左上凸出标签
+（观察蓝 / 思考黄 / 探究青）；例题题干楷体；习题按题号素排不套卡片；旁注浮右侧浅黄小卡。
+"""
+
+from __future__ import annotations
+
+import html
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+from hs_section import extract
+
+ROOT = Path(__file__).resolve().parent.parent
+PDF = ROOT / "raw_material/senior-high-school/mathematics" / "人教版_普通高中教科书·数学（A版）必修 第一册.pdf"
+OUT = ROOT / "output/web/hs"
+CSS = (ROOT / "web/templates/hs_section.css").read_text(encoding="utf-8")
+
+SECTIONS = [
+    ("1.1", 9, 13, "集合的概念"),
+    ("1.2", 14, 16, "集合间的基本关系"),
+    ("1.3", 17, 23, "集合的基本运算"),
+    ("1.4", 24, 32, "充分条件与必要条件"),
+    ("1.5", 33, 40, "全称量词与存在量词"),
+]
+SKIP = {"1.2"}          # 人工定稿的带图版本
+
+BOX_CLS = {"观察": "observe", "思考": "think", "探究": "explore"}
+
+EXAMPLE_RE = re.compile(r"^(例\s*\d+)\s*(.*)$", re.S)
+SOL_RE = re.compile(r"^(解|证明|证)\s*[:：]\s*(.*)$", re.S)
+
+KEEP = re.compile(r"(</?(?:sup|sub)>|<span class=\"frac\">|</?span>)")
+
+
+def esc(s: str) -> str:
+    """只保留我们自己插的 <sup>/<sub>/<span class=frac>，其余字符转义。"""
+    out = []
+    for p in KEEP.split(s):
+        if KEEP.fullmatch(p or ""):
+            out.append(p)
+        else:
+            out.append(html.escape(p or "", quote=False))
+    return "".join(out)
+
+
+def render(blocks, out, in_box=False):
+    for b in blocks:
+        k = b["kind"]
+        txt = esc(b.get("text", ""))
+        if k == "box":
+            cls = BOX_CLS.get(b["tag"], "think")
+            out.append(f'<div class="box {cls}"><div class="tag">{b["tag"]}</div>')
+            render(b.get("inner", []), out, True)
+            out.append("</div>")
+        elif k == "para":
+            out.append(f"<p>{txt}</p>")
+        elif k == "item":
+            out.append(f'<p class="sub">{txt}</p>')
+        elif k == "example":
+            m = EXAMPLE_RE.match(b["text"])
+            if m:
+                out.append('<div class="example"><p><span class="no">%s</span>'
+                           '<span class="stem">%s</span></p></div>'
+                           % (m.group(1), esc(m.group(2))))
+            else:
+                out.append(f'<div class="example"><p>{txt}</p></div>')
+        elif k == "solution":
+            m = SOL_RE.match(b["text"])
+            if m:
+                out.append('<p class="sol"><span class="lead">%s：</span>%s</p>'
+                           % (m.group(1), esc(m.group(2))))
+            else:
+                out.append(f'<p class="sol">{txt}</p>')
+        elif k == "note":
+            out.append(f'<aside class="note"><b>想一想</b>{txt}</aside>')
+        elif k in ("h2", "exercise"):
+            out.append(f'<div class="drill"><h2>{txt}</h2></div>')
+
+
+def build(sec, a, b, title):
+    parts = []
+    render(extract(str(PDF), a, b)["blocks"], parts)
+    toc = []
+    for s, _, _, t in SECTIONS:
+        cls = ' class="on"' if s == sec else ""
+        toc.append('<a href="math-a-g1a-%s.html"%s><span class="n">%s</span>%s</a>'
+                   % (s.replace(".", "-"), cls, s, t))
+    page = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%(sec)s %(title)s · 高中数学 人教A版 必修第一册</title>
+<style>%(css)s</style></head><body>
+<div class="topbar"><div class="in"><b>高中数学</b><span>人教 A 版 · 必修第一册</span>
+<span style="color:#c9c9d0">/</span><span>第一章 集合与常用逻辑用语</span>
+<div class="right">%(sec)s %(title)s</div></div></div>
+<div class="wrap">
+<nav class="toc"><div class="ch">第一章 集合与常用逻辑用语<em>　5 节</em></div>
+%(toc)s</nav>
+<article>
+<h1 class="sec"><span class="num">%(sec)s</span>%(title)s</h1>
+<div class="sec-meta">必修第一册 · 第一章 · 教材 第 %(a)d–%(b)d 页</div>
+%(body)s
+<footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 栏目框按配色识别），
+公式以 Unicode 数学符号直接排版。</footer>
+</article></div></body></html>""" % dict(sec=sec, title=title, css=CSS, toc="\n".join(toc),
+                                     a=a, b=b, body="\n".join(parts))
+    dst = OUT / ("math-a-g1a-%s.html" % sec.replace(".", "-"))
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(page, encoding="utf-8")
+    return dst
+
+
+if __name__ == "__main__":
+    only = sys.argv[1] if len(sys.argv) > 1 else None
+    for s, a, b, t in SECTIONS:
+        if s in SKIP or (only and s != only):
+            continue
+        print(s, "->", build(s, a, b, t).name)

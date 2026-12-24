@@ -20,6 +20,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import subjects                                              # noqa: E402
 CLEAN = os.path.join(ROOT, "data", "derived", "unlock_edges_clean.json")
 CONC = [os.path.join(ROOT, "data", "derived", "concepts.json"),
         os.path.join(ROOT, "data", "derived", "concepts_supplement.json")]
@@ -54,6 +56,7 @@ def load_points():
             "unit_name": p.get("unit_name") or "",
             "bk": book_label(p["book_id"], p["grade"], p["semester"]),
             "book_id": p["book_id"],
+            "unit_index": p.get("unit_index"),
             "name": p["name"],
             "sup": p["id"].startswith("c:sup-"),
         }
@@ -68,19 +71,41 @@ def ukey(book_id, unit_id, unit_index):
     return "%s#u%s" % (book_id, unit_index)
 
 
+def uprm(unit_id, unit_index):
+    """页面参数：那一页 ?u= 后面写的东西。数学 / 英语就是 unit_id，语文是 u1..uN。
+    跨册链接只靠这一行的键，页面这边读的是同一套（app.js / math.html / en.html 都认 ?u=）。"""
+    if unit_id:
+        return unit_id
+    return None if unit_index is None else "u%s" % unit_index
+
+
 def main():
     meta = load_points()
+    # 哪些册真有册页：以科目注册表为准（data/subjects.json 的 cards[].books）。
+    # 湘教版那几册（math-g8a-hn / math-g8b-hn）的少数点也在图上，但站点没有它们的册页，
+    # 链过去就是死链——所以这类目标只写「哪一册 · 哪个单元」，不做链接（行上 pg=0 记下来）。
+    PAGED = set(subjects.all_books())
+    # 借湘教版单列的那一页（math-g9b-hn）是 build_math_web 里 HN_BOOKS 单独出的页，注册表没登记它，
+    # 但页是真的有——不加进来就会把好好的链接当死链。册清单仍只在两处：注册表 + 这个 HN_BOOKS。
+    try:
+        import build_math_web as _BM
+        PAGED |= set(_BM.HN_BOOKS)
+    except Exception:                                       # noqa: BLE001
+        pass
     clean = json.load(io.open(CLEAN, encoding="utf-8"))
     edges = clean["edges"]
 
     units = {}
     u_bk, u_un = {}, {}
+    u_bid, u_prm = {}, {}                  # 跨册链接要用的两点：哪一册、那一页 ?u= 写什么
     for pid, m in meta.items():
         uid = m["key"]
         if not uid:
             continue
         u_bk.setdefault(uid, m["bk"])
         u_un.setdefault(uid, m["unit_name"])
+        u_bid.setdefault(uid, m["book_id"])
+        u_prm.setdefault(uid, uprm(m["unit_id"], m["unit_index"]))
         u = units.setdefault(uid, {"n": 0, "sup": 0, "supNames": [], "inUnit": 0,
                                    "cp": [], "co": []})
         u["n"] += 1
@@ -103,6 +128,9 @@ def main():
         cur = agg.get(k)
         if cur is None:
             agg[k] = {"uid": ub, "bk": mb["bk"], "un": mb["unit_name"],
+                      "pg": 1 if mb["book_id"] in PAGED else 0,
+                      "bid": mb["book_id"] if mb["book_id"] in PAGED else "",
+                      "prm": (u_prm.get(ub) or "") if mb["book_id"] in PAGED else "",
                       "n": 1, "w": WF(e["w"]),
                       "why": e.get("reason") or "",
                       "pa": meta[e["a"]]["name"], "pb": meta[e["b"]]["name"]}
@@ -117,12 +145,19 @@ def main():
         if ua in units:
             units[ua]["co"].append(dict(v))                    # 我 → 下游（解锁）
         if ub in units:
+            _ok = u_bid.get(ua, "") in PAGED
             units[ub]["cp"].append(dict(v, uid=ua,
-                                        bk=u_bk.get(ua, ""), un=u_un.get(ua, "")))
+                                        bk=u_bk.get(ua, ""), un=u_un.get(ua, ""),
+                                        pg=1 if _ok else 0,
+                                        bid=u_bid.get(ua, "") if _ok else "",
+                                        prm=(u_prm.get(ua) or "") if _ok else ""))
     for u in units.values():
         for r in u["cp"]:
             r.setdefault("bk", u_bk.get(r["uid"], ""))
             r.setdefault("un", u_un.get(r["uid"], ""))
+            r.setdefault("pg", 0)
+            r.setdefault("bid", "")
+            r.setdefault("prm", "")
         u["cp"].sort(key=lambda x: (-x["w"], -x["n"], x["uid"]))
         u["co"].sort(key=lambda x: (-x["w"], -x["n"], x["uid"]))
 

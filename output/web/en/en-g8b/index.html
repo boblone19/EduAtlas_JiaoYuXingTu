@@ -366,6 +366,10 @@ button { font-family: inherit; cursor: pointer; }
 .ug-w{font-size:11px;border-radius:999px;padding:0 7px;line-height:1.7;
       background:#f1f5f9;color:#475569}
 .ug-i.hard .ug-w{background:#fee2e2;color:#b91c1c}
+/* 条目指向别册别单元时整块是链接（D-329）：点一下直接落到那一团，不用在册里翻。
+   只改外观，不改内容；href 由 unit_graph.js 按 bid + prm 拼出来。 */
+.ug-i.ug-link{display:block;text-decoration:none;color:inherit;transition:background .15s}
+.ug-i.ug-link:hover{background:#f4f8ff}
 .ug-c{font-size:11.5px;color:var(--dim)}
 .ug-why{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.6}
 .ug-empty{font-size:12.5px;color:var(--dim);padding:3px 0}
@@ -480,7 +484,89 @@ button { font-family: inherit; cursor: pointer; }
   <section class="panel" id="panel"></section>
 </main>
 <footer>句子和词表都从教材 PDF 的文本层抽出来的（人教 2024 新版）：句子按书上顺序排、标印刷页码；词表取书末 Vocabulary，带音标和词性。八下、九上的词表是 A–Z 排序、没有单元小标题，词条靠每条结尾的页码归单元。句子是按页抽的，跨栏的地方可能夹进少量练习残句，认词和填空以中文释义为准，不受影响。错题本存在本机浏览器里，不上传；排序题不进错题本（它是拼的不是选的）。</footer>
-<script id="ugraph" type="application/json">{"en-g8b-u1":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g7b-u2","bk":"七年级 下","un":"No Rules, No Order","n":1,"w":2,"why":"动词不定式 to do 是在情态动词后面那种「动词原形」的基础上加 to，先有原形概念才写得对。","pa":"talk about rules by using imperatives and modal verbs can, have to, and must.","pb":"use infinitives to show purpose or provide more information about a sentence’s object."}],"co":[]},"en-g8b-u2":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g7b-u3","bk":"七年级 下","un":"Keep Fit","n":1,"w":1,"why":"反身代词与物主代词都是「指回句子里的人」，先分清 my/mine 再学 myself 更顺。","pa":"use possessive pronouns to identify ownership.","pb":"use reflexive pronouns to refer to the subject in a sentence."}],"co":[]},"en-g8b-u3":{"n":4,"sup":0,"supNames":[],"inUnit":3,"cp":[{"uid":"en-g7a-u4","bk":"七年级 上","un":"My Favourite Subject","n":1,"w":2,"why":"although/until/so that 是主从复合句的连接词，先会用 and/but/because 把两句连起来，才接得住从句。","pa":"use conjunctions and, but, and because to join information together.","pb":"use adverbial clauses with although, until, and so that to show concession, time, or purpose."}],"co":[{"uid":"en-g8b-u6","bk":"八年级 下","un":"Crossing Cultures","n":1,"w":2,"why":"so…that / unless / as soon as 是在 although 那套从句连接上再扩，先有从属连词的经验才分得清条件与结果。","pa":"use adverbial clauses with although, until, and so that to show concession, time, or purpose.","pb":"use adverbial clauses with so... that, unless, and as soon as to show result, condition, or time."}]},"en-g8b-u4":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g4b-u4","bk":"四年级 下","un":"Class One gets 54 points","n":1,"w":2,"why":"thousand、million 这些大数是小学 1–100 的进位扩展，百以内读法不稳后面必错。","pa":"Count from 1 to 100","pb":"share geography facts using large numbers."}],"co":[]},"en-g8b-u5":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g7b-u5","bk":"七年级 下","un":"Here and Now","n":1,"w":2,"why":"过去进行时是「进行时的形 + 过去的时」，先会现在进行时才换得过去。","pa":"talk about what is happening by using the present continuous tense.","pb":"talk about a continuous action at a particular time in the past."},{"uid":"en-g7b-u7","bk":"七年级 下","un":"A Day to Remember","n":1,"w":2,"why":"说「昨天几点正在做什么」，要有一般过去时的时间概念打底。","pa":"talk about things that happened in the past by using the simple past tense.","pb":"talk about a continuous action at a particular time in the past."}],"co":[]},"en-g8b-u6":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g8b-u3","bk":"八年级 下","un":"Growing Up","n":1,"w":2,"why":"so…that / unless / as soon as 是在 although 那套从句连接上再扩，先有从属连词的经验才分得清条件与结果。","pa":"use adverbial clauses with although, until, and so that to show concession, time, or purpose.","pb":"use adverbial clauses with so... that, unless, and as soon as to show result, condition, or time."}],"co":[{"uid":"en-g9a-u3","bk":"九年级 上","un":"Smart Learning","n":1,"w":2,"why":"宾语从句是「一句话当宾语」，先有 although/unless 这类从属连词打底，才理得清从句的主谓。","pa":"use adverbial clauses with so... that, unless, and as soon as to show result, condition, or time.","pb":"express opinions on learning strategies using object clauses."}]},"en-g8b-u7":{"n":4,"sup":0,"supNames":[],"inUnit":3,"cp":[{"uid":"en-g7b-u7","bk":"七年级 下","un":"A Day to Remember","n":1,"w":2,"why":"现在完成时要先认得过去分词的形，一般过去时的规则/不规则变化是它的前提。","pa":"talk about things that happened in the past by using the simple past tense.","pb":"use the present perfect tense to talk about recent events and experiences."}],"co":[{"uid":"en-g8b-u8","bk":"八年级 下","un":"Making a Difference","n":1,"w":2,"why":"since/for 是给现在完成时补时间长度，先会用完成时讲「已经做过」，才加得上「做了多久」。","pa":"use the present perfect tense to talk about recent events and experiences.","pb":"express duration using the present perfect tense with since and for."},{"uid":"en-g9a-u1","bk":"九年级 上","un":"The Changing World","n":1,"w":2,"why":"讲「这些年的变化」用的就是现在完成时（have changed），先会这个时态才说得出变化。","pa":"use the present perfect tense to talk about recent events and experiences.","pb":"talk about how things have changed over time."},{"uid":"en-g9a-u5","bk":"九年级 上","un":"Power of Ideas","n":1,"w":2,"why":"被动语态是 be + 过去分词，过去分词的形与现在完成时共用，先会完成时才写得对被动。","pa":"use the present perfect tense to talk about recent events and experiences.","pb":"describe inventions using the passive voice."}]},"en-g8b-u8":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g8b-u7","bk":"八年级 下","un":"A Good Read","n":1,"w":2,"why":"since/for 是给现在完成时补时间长度，先会用完成时讲「已经做过」，才加得上「做了多久」。","pa":"use the present perfect tense to talk about recent events and experiences.","pb":"express duration using the present perfect tense with since and for."}],"co":[]}}</script>
+<script id="ugraph" type="application/json">{"en-g8b-u1":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g7b-u2","bk":"七年级 下","un":"No Rules, No Order","pg":1,"bid":"en-g7b","prm":"en-g7b-u2","n":1,"w":2,"why":"动词不定式 to do 是在情态动词后面那种「动词原形」的基础上加 to，先有原形概念才写得对。","pa":"talk about rules by using imperatives and modal verbs can, have to, and must.","pb":"use infinitives to show purpose or provide more information about a sentence’s object."}],"co":[]},"en-g8b-u2":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g7b-u3","bk":"七年级 下","un":"Keep Fit","pg":1,"bid":"en-g7b","prm":"en-g7b-u3","n":1,"w":1,"why":"反身代词与物主代词都是「指回句子里的人」，先分清 my/mine 再学 myself 更顺。","pa":"use possessive pronouns to identify ownership.","pb":"use reflexive pronouns to refer to the subject in a sentence."}],"co":[]},"en-g8b-u3":{"n":4,"sup":0,"supNames":[],"inUnit":3,"cp":[{"uid":"en-g7a-u4","bk":"七年级 上","un":"My Favourite Subject","pg":1,"bid":"en-g7a","prm":"en-g7a-u4","n":1,"w":2,"why":"although/until/so that 是主从复合句的连接词，先会用 and/but/because 把两句连起来，才接得住从句。","pa":"use conjunctions and, but, and because to join information together.","pb":"use adverbial clauses with although, until, and so that to show concession, time, or purpose."}],"co":[{"uid":"en-g8b-u6","bk":"八年级 下","un":"Crossing Cultures","pg":1,"bid":"en-g8b","prm":"en-g8b-u6","n":1,"w":2,"why":"so…that / unless / as soon as 是在 although 那套从句连接上再扩，先有从属连词的经验才分得清条件与结果。","pa":"use adverbial clauses with although, until, and so that to show concession, time, or purpose.","pb":"use adverbial clauses with so... that, unless, and as soon as to show result, condition, or time."}]},"en-g8b-u4":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g4b-u4","bk":"四年级 下","un":"Class One gets 54 points","pg":1,"bid":"en-g4b","prm":"en-g4b-u4","n":1,"w":2,"why":"thousand、million 这些大数是小学 1–100 的进位扩展，百以内读法不稳后面必错。","pa":"Count from 1 to 100","pb":"share geography facts using large numbers."}],"co":[]},"en-g8b-u5":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g7b-u5","bk":"七年级 下","un":"Here and Now","pg":1,"bid":"en-g7b","prm":"en-g7b-u5","n":1,"w":2,"why":"过去进行时是「进行时的形 + 过去的时」，先会现在进行时才换得过去。","pa":"talk about what is happening by using the present continuous tense.","pb":"talk about a continuous action at a particular time in the past."},{"uid":"en-g7b-u7","bk":"七年级 下","un":"A Day to Remember","pg":1,"bid":"en-g7b","prm":"en-g7b-u7","n":1,"w":2,"why":"说「昨天几点正在做什么」，要有一般过去时的时间概念打底。","pa":"talk about things that happened in the past by using the simple past tense.","pb":"talk about a continuous action at a particular time in the past."}],"co":[]},"en-g8b-u6":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g8b-u3","bk":"八年级 下","un":"Growing Up","pg":1,"bid":"en-g8b","prm":"en-g8b-u3","n":1,"w":2,"why":"so…that / unless / as soon as 是在 although 那套从句连接上再扩，先有从属连词的经验才分得清条件与结果。","pa":"use adverbial clauses with although, until, and so that to show concession, time, or purpose.","pb":"use adverbial clauses with so... that, unless, and as soon as to show result, condition, or time."}],"co":[{"uid":"en-g9a-u3","bk":"九年级 上","un":"Smart Learning","pg":1,"bid":"en-g9a","prm":"en-g9a-u3","n":1,"w":2,"why":"宾语从句是「一句话当宾语」，先有 although/unless 这类从属连词打底，才理得清从句的主谓。","pa":"use adverbial clauses with so... that, unless, and as soon as to show result, condition, or time.","pb":"express opinions on learning strategies using object clauses."}]},"en-g8b-u7":{"n":4,"sup":0,"supNames":[],"inUnit":3,"cp":[{"uid":"en-g7b-u7","bk":"七年级 下","un":"A Day to Remember","pg":1,"bid":"en-g7b","prm":"en-g7b-u7","n":1,"w":2,"why":"现在完成时要先认得过去分词的形，一般过去时的规则/不规则变化是它的前提。","pa":"talk about things that happened in the past by using the simple past tense.","pb":"use the present perfect tense to talk about recent events and experiences."}],"co":[{"uid":"en-g8b-u8","bk":"八年级 下","un":"Making a Difference","pg":1,"bid":"en-g8b","prm":"en-g8b-u8","n":1,"w":2,"why":"since/for 是给现在完成时补时间长度，先会用完成时讲「已经做过」，才加得上「做了多久」。","pa":"use the present perfect tense to talk about recent events and experiences.","pb":"express duration using the present perfect tense with since and for."},{"uid":"en-g9a-u1","bk":"九年级 上","un":"The Changing World","pg":1,"bid":"en-g9a","prm":"en-g9a-u1","n":1,"w":2,"why":"讲「这些年的变化」用的就是现在完成时（have changed），先会这个时态才说得出变化。","pa":"use the present perfect tense to talk about recent events and experiences.","pb":"talk about how things have changed over time."},{"uid":"en-g9a-u5","bk":"九年级 上","un":"Power of Ideas","pg":1,"bid":"en-g9a","prm":"en-g9a-u5","n":1,"w":2,"why":"被动语态是 be + 过去分词，过去分词的形与现在完成时共用，先会完成时才写得对被动。","pa":"use the present perfect tense to talk about recent events and experiences.","pb":"describe inventions using the passive voice."}]},"en-g8b-u8":{"n":4,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g8b-u7","bk":"八年级 下","un":"A Good Read","pg":1,"bid":"en-g8b","prm":"en-g8b-u7","n":1,"w":2,"why":"since/for 是给现在完成时补时间长度，先会用完成时讲「已经做过」，才加得上「做了多久」。","pa":"use the present perfect tense to talk about recent events and experiences.","pb":"express duration using the present perfect tense with since and for."}],"co":[]}}</script>
+<script>/* 单元图谱块（D-329）：三科共用一份渲染，模板里只留一个调用点。
+   调用：UnitGraph.block(g, {dir:'..', go:'../map3d-pair.html'}) —— g 是 unit_graph_block.json 里
+   这一团那段（build_unit_graph_block.py 从 clean 图现算），页面一个数字都不重算。
+   每条「先会 / 解锁」带 bid（目标册）与 prm（目标页面单元参数，就是那一页 ?u= 的值）时做成链接，
+   点过去直接落在那一团，不用在册里翻。三科原来各抄一份同样的 DOM 代码，抄三份迟早会漂。 */
+(function () {
+  if (window.UnitGraph) return;
+
+  function el(t, c, x) {
+    var e = document.createElement(t);
+    if (c) e.className = c;
+    if (x != null) e.textContent = x;
+    return e;
+  }
+
+  function href(dir, x) {
+    return dir + "/" + x.bid + "/index.html?u=" + encodeURIComponent(x.prm);
+  }
+
+  function item(dir, x) {
+    var cls = "ug-i" + (x.w >= 2 ? " hard" : "");
+    var it, linked = x.bid && x.prm;
+    if (linked) {
+      it = el("a", cls + " ug-link");
+      it.href = href(dir, x);
+      it.title = "去「" + x.bk + " · " + (x.un || x.uid) + "」那一页";
+    } else {
+      it = el("div", cls);
+    }
+    var t = el("div", "ug-t");
+    t.appendChild(el("span", "ug-b", x.bk));
+    t.appendChild(el("span", "ug-u", x.un || x.uid));
+    t.appendChild(el("span", "ug-w", x.w >= 2 ? "硬" : "软"));
+    if (x.n > 1) t.appendChild(el("span", "ug-c", x.n + " 条"));
+    it.appendChild(t);
+    if (x.why) it.appendChild(el("div", "ug-why", x.why));
+    return it;
+  }
+
+  function row(dir, k, list, empty) {
+    var r = el("div", "ug-r");
+    r.appendChild(el("span", "ug-k", k));
+    var w = el("div", "ug-l");
+    if (list && list.length) list.forEach(function (x) { w.appendChild(item(dir, x)); });
+    else w.appendChild(el("div", "ug-empty", empty));
+    r.appendChild(w);
+    return r;
+  }
+
+  function block(g, opt) {
+    if (!g) return null;
+    opt = opt || {};
+    var dir = opt.dir || "..";
+    var box = el("div", "ug");
+    var head = el("div", "ug-h");
+    head.appendChild(el("b", null, "这一团在知识图谱里"));
+    var bits = [g.n + " 个知识点"];
+    if (g.inUnit) bits.push("团内 " + g.inUnit + " 条先修边");
+    if (g.cp && g.cp.length) bits.push("先会 " + g.cp.length + " 团");
+    if (g.co && g.co.length) bits.push("解锁 " + g.co.length + " 团");
+    head.appendChild(el("span", "ug-n", bits.join(" · ")));
+    var go = el("a", "ug-go", "在星系图里看");
+    go.href = opt.go || (dir + "/map3d-pair.html");
+    head.appendChild(go);
+    box.appendChild(head);
+
+    box.appendChild(row(dir, "先会", g.cp, "它本身就是一条线的起点：这一团没有上游门槛。"));
+    box.appendChild(row(dir, "解锁", g.co, "这一团是收口：往后没有单元直接靠它站住。"));
+
+    /* 只在图上的点：教材没有单独课时，册页上找不到它们——写清名字，读者才知道图里那几个是什么 */
+    if (g.supNames && g.supNames.length) {
+      var det = el("details", "ug-sup");
+      det.appendChild(el("summary", null, "另有 " + g.supNames.length + " 个点只在图上（教材没有单独课时）"));
+      g.supNames.forEach(function (n) { det.appendChild(el("div", "ug-sup-i", n)); });
+      box.appendChild(det);
+    }
+    return box;
+  }
+
+  window.UnitGraph = {block: block, href: href};
+})();
+</script>
 <script>/* 错题本 · 语文和数学共用（纯本地，localStorage；file:// 下可用，同一台机器的所有页面共享）
    存储形状：{ "<科目>|<册>|<课或单元>|<类型>|<题面>": {subject,book,ref,kind,prompt,answer,mine,page,n,ts} }
    同一道题反复错只累加次数，不重复占位。隐私模式或存储被禁时降级成内存（本次会话有效）。 */
@@ -1227,48 +1313,9 @@ function drawUnits(){
 
 function drawGraph(cur){
   var g = UGRAPH[cur.unit_id];
-  if(!g) return null;
-  var box = el('div','ug');
-  var head = el('div','ug-h');
-  head.appendChild(el('b', null, '这一团在知识图谱里'));
-  var bits = [g.n + ' 个知识点'];
-  if(g.inUnit) bits.push('团内 ' + g.inUnit + ' 条先修边');
-  if(g.cp.length) bits.push('先会 ' + g.cp.length + ' 团');
-  if(g.co.length) bits.push('解锁 ' + g.co.length + ' 团');
-  head.appendChild(el('span','ug-n', bits.join(' · ')));
-  var go = el('a','ug-go','在星系图里看');
-  go.href = '../../map3d-pair.html';
-  head.appendChild(go);
-  box.appendChild(head);
-  function item(x){
-    var it = el('div','ug-i' + (x.w >= 2 ? ' hard' : ''));
-    var t = el('div','ug-t');
-    t.appendChild(el('span','ug-b', x.bk));
-    t.appendChild(el('span','ug-u', x.un || x.uid));
-    t.appendChild(el('span','ug-w', x.w >= 2 ? '硬' : '软'));
-    if(x.n > 1) t.appendChild(el('span','ug-c', x.n + ' 条'));
-    it.appendChild(t);
-    if(x.why) it.appendChild(el('div','ug-why', x.why));
-    return it;
-  }
-  function row(k, list, empty){
-    var r = el('div','ug-r');
-    r.appendChild(el('span','ug-k', k));
-    var w = el('div','ug-l');
-    if(list.length) list.forEach(function(x){ w.appendChild(item(x)); });
-    else w.appendChild(el('div','ug-empty', empty));
-    r.appendChild(w);
-    return r;
-  }
-  box.appendChild(row('先会', g.cp, '它本身就是一条线的起点：这一团没有上游门槛。'));
-  box.appendChild(row('解锁', g.co, '这一团是收口：往后没有单元直接靠它站住。'));
-  if(g.supNames && g.supNames.length){
-    var det = el('details','ug-sup');
-    det.appendChild(el('summary', null, '另有 ' + g.supNames.length + ' 个点只在图上（教材没有单独课时）'));
-    g.supNames.forEach(function(n){ det.appendChild(el('div','ug-sup-i', n)); });
-    box.appendChild(det);
-  }
-  return box;
+  /* 渲染在 web/templates/unit_graph.js（D-329），三科同一份 */
+  if(!g || !window.UnitGraph) return null;
+  return UnitGraph.block(g, {dir:'..', go:'../../map3d-pair.html'});
 }
 
 function drawPanel(){

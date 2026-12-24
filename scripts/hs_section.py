@@ -1,18 +1,26 @@
 # -*- coding: utf-8 -*-
-"""按「节」抽取高中数学：一行一行地判块类型，输出可直接喂给页面的 JSON。
+"""按「节」抽取高中数学：一行一行判块类型，输出可直接喂给页面的 JSON。
 
 块类型
-    h1   节标题（「集合间的基本关系」，字号 ≥ 34）
-    h2   小标题 / 习题名（「习题1.2」，字号 26–34）
+    h1   节标题（字号 ≥ 34）
+    h2   小标题 / 习题名（字号 26–34）
     para 正文段
-    example  以「例N」开头的题
+    box  栏目框（观察 / 思考 / 探究），inner 里是框内的小块，结构与 blocks 相同
+    example  以「例N」开头
     solution 以「解:」「证明:」开头
     exercise 以「练习N.N」「习题N.N」开头
     item 以「1.」「(1)」开头的分项
-    note 侧注（白框里的旁注）
+    note 侧注（白框旁注）
 
-段落合并：上一块是 para 且结尾不是句末标点 → 直接接上（教材换行不断句）。
-段落起始：行首 x0 比上一行缩进 ≥ 14pt，说明是首行缩进，另起一段。
+栏目框怎么认
+    教材把这些框画成**整宽彩底矩形**（宽 470、高 55–330），标签靠配色区分：
+    蓝 (0.83,0.89,0.96) = 观察、黄 (0.94,0.88,0.79) = 思考、青 (0.84,0.89,0.88) = 探究。
+    实测 1.1–1.5 共 12 个框，配色与标签一一对应，没有例外；标签字本身是 GBK 子集字体、
+    gid 无算术关系，所以不走识字，走配色。
+
+段落合并
+    上一块是 para 且结尾不是句末标点 → 直接接上（教材换行不断句）；
+    行首比上一行缩进 ≥ 14pt 视为首行缩进，另起一段。
 """
 
 from __future__ import annotations
@@ -25,8 +33,30 @@ import pymupdf as fitz
 
 from hs_text import page_lines
 
-END_PUNCT = ("。", ".", "?", "!", "）", ")", "」", "”")
+END_PUNCT = ("。", ".", "?", "!", "）", ")", "」", "”", "．")
 NOISE = ("仅供个人学习使用", "未经授权")
+
+# 栏目框配色 → 标签
+BOX_TAG = {
+    (0.83, 0.89, 0.96): "观察",
+    (0.94, 0.88, 0.79): "思考",
+    (0.84, 0.89, 0.88): "探究",
+}
+
+
+def page_boxes(page) -> list[tuple[str, float, float]]:
+    out = []
+    for dr in page.get_drawings():
+        f = dr.get("fill")
+        r = dr["rect"]
+        if not f or len(f) < 3:
+            continue
+        if r.width <= 400 or not (55 < r.height < 330):
+            continue
+        tag = BOX_TAG.get(tuple(round(v, 2) for v in f))
+        if tag:
+            out.append((tag, r.y0, r.y1))
+    return out
 
 
 def is_noise(t: str) -> bool:
@@ -37,7 +67,7 @@ def is_noise(t: str) -> bool:
         return True
     if re.search(r"第[一二三四五六七八九十]+章", t) and len(t) < 40:
         return True
-    if re.fullmatch(r"图\s*\d+(\.\d+)*[-－]\d+", t):      # 图注单独成行时剔除，交给 figure
+    if re.fullmatch(r"图\s*\d+(\.\d+)*[-－]\d+", t):      # 图注单独成行时剔除
         return True
     if re.fullmatch(r"\d{1,3}", t):
         return True
@@ -61,61 +91,87 @@ def classify(t: str) -> str:
     return "para"
 
 
+class Feeder:
+    """把行灌进某个块列表，负责分类与段落合并。prev 跟着走，跨行连续。"""
+
+    def __init__(self):
+        self.prev = None
+
+    def feed(self, ln, out, page_no):
+        plain = ln.plain.strip()
+        if is_noise(plain):
+            return
+        if ln.size >= 34:
+            out.append({"kind": "h1", "text": re.sub(r"^[\d.\s]+", "", plain).strip() or plain,
+                        "page": page_no})
+            self.prev = None
+            return
+        if ln.size >= 26:
+            out.append({"kind": "h2", "text": plain, "page": page_no})
+            self.prev = None
+            return
+
+        kind = classify(plain)
+        indented = self.prev is not None and ln.x0 - self.prev.get("x0", ln.x0) >= 14
+        can_join = (kind == "para" and self.prev and self.prev["kind"] == "para"
+                    and not indented
+                    and (not self.prev["text"].endswith(END_PUNCT)
+                         or self.prev["text"].endswith((",", "，", "、", ":"))))
+        if can_join:
+            self.prev["text"] += ln.text
+            return
+
+        self.prev = {"kind": kind, "text": ln.text, "x0": round(ln.x0, 1), "page": page_no}
+        out.append(self.prev)
+
+
 def extract(pdf: str, a: int, b: int) -> dict:
     doc = fitz.open(pdf)
     blocks: list[dict] = []
-    prev: dict | None = None
+    notes: list[dict] = []
+    feeder = Feeder()
 
     for pno in range(a - 1, b):
         page = doc[pno]
         body, side = page_lines(page)
+        boxes = page_boxes(page)
+        cur = None
         for ln in body:
-            plain = ln.plain.strip()
-            if is_noise(plain):
-                continue
-            if ln.size >= 34:                       # 节标题
-                title = re.sub(r"^[\d.\s]+", "", plain).strip() or plain
-                blocks.append({"kind": "h1", "text": title, "page": pno + 1})
-                prev = None
-                continue
-            if ln.size >= 26:                       # 习题名等
-                blocks.append({"kind": "h2", "text": plain, "page": pno + 1})
-                prev = None
-                continue
-
-            kind = classify(plain)
-            indented = prev is not None and ln.x0 - prev.get("x0", ln.x0) >= 14
-            if (kind == "para" and prev and prev["kind"] == "para"
-                    and not indented
-                    and not prev["text"].endswith(END_PUNCT)):
-                prev["text"] += ln.text                  # 段内换行，直接接
-            elif (kind == "para" and prev and prev["kind"] == "para"
-                  and not indented
-                  and prev["text"].endswith((",", "，", "、", ":"))):
-                prev["text"] += ln.text
+            tag = None
+            for t, y0, y1 in boxes:
+                if y0 - 3 <= ln.y <= y1 + 3:
+                    tag = t
+                    break
+            if tag:
+                if cur is None or cur["tag"] != tag:
+                    cur = {"kind": "box", "tag": tag, "page": pno + 1, "inner": []}
+                    blocks.append(cur)
+                    feeder.prev = None        # 框内另起段落节奏
+                feeder.feed(ln, cur["inner"], pno + 1)
             else:
-                prev = {"kind": kind, "text": ln.text,
-                        "x0": round(ln.x0, 1), "page": pno + 1}
-                blocks.append(prev)
+                cur = None
+                feeder.feed(ln, blocks, pno + 1)
 
         for ln in side:
             t = ln.plain.strip()
             if is_noise(t):
                 continue
-            blocks.append({"kind": "note", "text": t.strip("　 "), "page": pno + 1})
+            notes.append({"kind": "note", "text": t.strip("　 "), "page": pno + 1})
 
-    # 侧注按出现页归并成条
+    # 侧注按页合并成条，插回它所在页第一块之后
     merged: list[dict] = []
-    for b_ in blocks:
-        if b_["kind"] == "note" and merged and merged[-1]["kind"] == "note" \
-                and merged[-1]["page"] == b_["page"]:
-            merged[-1]["text"] += b_["text"]
+    for n in notes:
+        if merged and merged[-1]["page"] == n["page"]:
+            merged[-1]["text"] += n["text"]
         else:
-            merged.append(dict(b_))
-    return {"pdf": pdf.rsplit("\\", 1)[-1], "pages": [a, b], "blocks": merged}
+            merged.append(dict(n))
+    for n in merged:
+        idx = next((i for i, x in enumerate(blocks) if x["page"] >= n["page"]), len(blocks))
+        blocks.insert(idx, n)
+
+    return {"pdf": pdf.rsplit("\\", 1)[-1], "pages": [a, b], "blocks": blocks}
 
 
 if __name__ == "__main__":
     res = extract(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]))
-    txt = json.dumps(res, ensure_ascii=False, indent=1)
-    print(txt)
+    print(json.dumps(res, ensure_ascii=False, indent=1))

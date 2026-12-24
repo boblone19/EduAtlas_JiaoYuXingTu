@@ -366,6 +366,10 @@ button { font-family: inherit; cursor: pointer; }
 .ug-w{font-size:11px;border-radius:999px;padding:0 7px;line-height:1.7;
       background:#f1f5f9;color:#475569}
 .ug-i.hard .ug-w{background:#fee2e2;color:#b91c1c}
+/* 条目指向别册别单元时整块是链接（D-329）：点一下直接落到那一团，不用在册里翻。
+   只改外观，不改内容；href 由 unit_graph.js 按 bid + prm 拼出来。 */
+.ug-i.ug-link{display:block;text-decoration:none;color:inherit;transition:background .15s}
+.ug-i.ug-link:hover{background:#f4f8ff}
 .ug-c{font-size:11.5px;color:var(--dim)}
 .ug-why{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.6}
 .ug-empty{font-size:12.5px;color:var(--dim);padding:3px 0}
@@ -480,7 +484,89 @@ button { font-family: inherit; cursor: pointer; }
   <section class="panel" id="panel"></section>
 </main>
 <footer>句子和词表都从教材 PDF 的文本层抽出来的（英语这套是矢量排的，不用识图）：句子按书上顺序排、标印刷页码；词表取书末 Vocabulary，按单元分组。角色名在书上与图排在一起，没有硬配成对话，免得编出一份假的。错题本存在本机浏览器里，不上传；排序题不进错题本（它是拼的不是选的）。</footer>
-<script id="ugraph" type="application/json">{"en-g6a-u1":{"n":2,"sup":0,"supNames":[],"inUnit":0,"cp":[{"uid":"en-g4a-u2","bk":"四年级 上","un":"What time do you get up?","n":1,"w":2,"why":"讲「假期做了什么」是在「每天做什么」上加了一层时间变化，先会一般现在时的句子才改得过去。","pa":"Talk about your daily routine","pb":"Talk about what you did during the holidays"},{"uid":"en-g4b-u7","bk":"四年级 下","un":"What can you see?","n":1,"w":2,"why":"介绍家乡要先会描述「看得见什么」，四年级那套描述是它的底子。","pa":"Describe what you can see","pb":"Introduce your hometown or cities in China"}],"co":[{"uid":"en-g7b-u7","bk":"七年级 下","un":"A Day to Remember","n":1,"w":2,"why":"讲「假期做了什么」小学六年级已经开过头，初中是把一般过去时的形式系统补齐。","pa":"Talk about what you did during the holidays","pb":"talk about things that happened in the past by using the simple past tense."}]},"en-g6a-u2":{"n":3,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g4a-u2","bk":"四年级 上","un":"What time do you get up?","n":1,"w":2,"why":"频率词是给「日常做什么」加频次，先会讲作息才用得上 always/usually。","pa":"Talk about your daily routine","pb":"Use frequency words to talk about your daily life"},{"uid":"en-g5a-u2","bk":"五年级 上","un":"I’d like a sandwich","n":1,"w":1,"why":"先会谈饮食与点餐（五上），六上才谈「好习惯」这类作息话题，食物词汇是它的底子。","pa":"Plan a healthy diet","pb":"Have good habits"}],"co":[]},"en-g6a-u3":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[],"co":[{"uid":"en-g6a-u8","bk":"六年级 上","un":"This bird is bigger than the first one","n":1,"w":1,"why":"讲过一个节日故事，才讲得出别的传统故事。","pa":"Tell stories about the Mid-Autumn Festival","pb":"Tell some traditional stories"}]},"en-g6a-u4":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[{"uid":"en-g3b-u3","bk":"三年级 下","un":"What’s the weather like?","n":1,"w":2,"why":"会说天气，才说得出「明天会怎样」这种对未来的推测。","pa":"Tell someone what weather you like or don’t like","pb":"Talk about the weather in the future"}],"co":[]},"en-g6a-u5":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[],"co":[]},"en-g6a-u6":{"n":6,"sup":0,"supNames":[],"inUnit":0,"cp":[],"co":[]},"en-g6a-u7":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[],"co":[]},"en-g6a-u8":{"n":2,"sup":0,"supNames":[],"inUnit":0,"cp":[{"uid":"en-g5a-u1","bk":"五年级 上","un":"What does she look like?","n":1,"w":1,"why":"描述人要先会堆形容词，比较两样东西也是同一套形容词打底。","pa":"Talk about what someone looks like","pb":"Compare things and describe them"},{"uid":"en-g6a-u3","bk":"六年级 上","un":"The Mid-Autumn Festival","n":1,"w":1,"why":"讲过一个节日故事，才讲得出别的传统故事。","pa":"Tell stories about the Mid-Autumn Festival","pb":"Tell some traditional stories"}],"co":[{"uid":"en-g8a-u3","bk":"八年级 上","un":"Same or Different?","n":1,"w":2,"why":"比较级小学六年级比过东西大小，初中才系统讲 -er/more 与 than 的用法。","pa":"Compare things and describe them","pb":"compare people and things."}]},"en-g6a-u9":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[],"co":[]},"en-g6a-u10":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[{"uid":"en-g5a-u10","bk":"五年级 上","un":"The Spring Festival","n":1,"w":2,"why":"先说过春节，才谈得上把春节与圣诞节放在一起比。","pa":"Talk about the Spring Festival","pb":"Talk about the Spring Festival and Christmas"}],"co":[]}}</script>
+<script id="ugraph" type="application/json">{"en-g6a-u1":{"n":2,"sup":0,"supNames":[],"inUnit":0,"cp":[{"uid":"en-g4a-u2","bk":"四年级 上","un":"What time do you get up?","pg":1,"bid":"en-g4a","prm":"en-g4a-u2","n":1,"w":2,"why":"讲「假期做了什么」是在「每天做什么」上加了一层时间变化，先会一般现在时的句子才改得过去。","pa":"Talk about your daily routine","pb":"Talk about what you did during the holidays"},{"uid":"en-g4b-u7","bk":"四年级 下","un":"What can you see?","pg":1,"bid":"en-g4b","prm":"en-g4b-u7","n":1,"w":2,"why":"介绍家乡要先会描述「看得见什么」，四年级那套描述是它的底子。","pa":"Describe what you can see","pb":"Introduce your hometown or cities in China"}],"co":[{"uid":"en-g7b-u7","bk":"七年级 下","un":"A Day to Remember","pg":1,"bid":"en-g7b","prm":"en-g7b-u7","n":1,"w":2,"why":"讲「假期做了什么」小学六年级已经开过头，初中是把一般过去时的形式系统补齐。","pa":"Talk about what you did during the holidays","pb":"talk about things that happened in the past by using the simple past tense."}]},"en-g6a-u2":{"n":3,"sup":0,"supNames":[],"inUnit":2,"cp":[{"uid":"en-g4a-u2","bk":"四年级 上","un":"What time do you get up?","pg":1,"bid":"en-g4a","prm":"en-g4a-u2","n":1,"w":2,"why":"频率词是给「日常做什么」加频次，先会讲作息才用得上 always/usually。","pa":"Talk about your daily routine","pb":"Use frequency words to talk about your daily life"},{"uid":"en-g5a-u2","bk":"五年级 上","un":"I’d like a sandwich","pg":1,"bid":"en-g5a","prm":"en-g5a-u2","n":1,"w":1,"why":"先会谈饮食与点餐（五上），六上才谈「好习惯」这类作息话题，食物词汇是它的底子。","pa":"Plan a healthy diet","pb":"Have good habits"}],"co":[]},"en-g6a-u3":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[],"co":[{"uid":"en-g6a-u8","bk":"六年级 上","un":"This bird is bigger than the first one","pg":1,"bid":"en-g6a","prm":"en-g6a-u8","n":1,"w":1,"why":"讲过一个节日故事，才讲得出别的传统故事。","pa":"Tell stories about the Mid-Autumn Festival","pb":"Tell some traditional stories"}]},"en-g6a-u4":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[{"uid":"en-g3b-u3","bk":"三年级 下","un":"What’s the weather like?","pg":1,"bid":"en-g3b","prm":"en-g3b-u3","n":1,"w":2,"why":"会说天气，才说得出「明天会怎样」这种对未来的推测。","pa":"Tell someone what weather you like or don’t like","pb":"Talk about the weather in the future"}],"co":[]},"en-g6a-u5":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[],"co":[]},"en-g6a-u6":{"n":6,"sup":0,"supNames":[],"inUnit":0,"cp":[],"co":[]},"en-g6a-u7":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[],"co":[]},"en-g6a-u8":{"n":2,"sup":0,"supNames":[],"inUnit":0,"cp":[{"uid":"en-g5a-u1","bk":"五年级 上","un":"What does she look like?","pg":1,"bid":"en-g5a","prm":"en-g5a-u1","n":1,"w":1,"why":"描述人要先会堆形容词，比较两样东西也是同一套形容词打底。","pa":"Talk about what someone looks like","pb":"Compare things and describe them"},{"uid":"en-g6a-u3","bk":"六年级 上","un":"The Mid-Autumn Festival","pg":1,"bid":"en-g6a","prm":"en-g6a-u3","n":1,"w":1,"why":"讲过一个节日故事，才讲得出别的传统故事。","pa":"Tell stories about the Mid-Autumn Festival","pb":"Tell some traditional stories"}],"co":[{"uid":"en-g8a-u3","bk":"八年级 上","un":"Same or Different?","pg":1,"bid":"en-g8a","prm":"en-g8a-u3","n":1,"w":2,"why":"比较级小学六年级比过东西大小，初中才系统讲 -er/more 与 than 的用法。","pa":"Compare things and describe them","pb":"compare people and things."}]},"en-g6a-u9":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[],"co":[]},"en-g6a-u10":{"n":2,"sup":0,"supNames":[],"inUnit":1,"cp":[{"uid":"en-g5a-u10","bk":"五年级 上","un":"The Spring Festival","pg":1,"bid":"en-g5a","prm":"en-g5a-u10","n":1,"w":2,"why":"先说过春节，才谈得上把春节与圣诞节放在一起比。","pa":"Talk about the Spring Festival","pb":"Talk about the Spring Festival and Christmas"}],"co":[]}}</script>
+<script>/* 单元图谱块（D-329）：三科共用一份渲染，模板里只留一个调用点。
+   调用：UnitGraph.block(g, {dir:'..', go:'../map3d-pair.html'}) —— g 是 unit_graph_block.json 里
+   这一团那段（build_unit_graph_block.py 从 clean 图现算），页面一个数字都不重算。
+   每条「先会 / 解锁」带 bid（目标册）与 prm（目标页面单元参数，就是那一页 ?u= 的值）时做成链接，
+   点过去直接落在那一团，不用在册里翻。三科原来各抄一份同样的 DOM 代码，抄三份迟早会漂。 */
+(function () {
+  if (window.UnitGraph) return;
+
+  function el(t, c, x) {
+    var e = document.createElement(t);
+    if (c) e.className = c;
+    if (x != null) e.textContent = x;
+    return e;
+  }
+
+  function href(dir, x) {
+    return dir + "/" + x.bid + "/index.html?u=" + encodeURIComponent(x.prm);
+  }
+
+  function item(dir, x) {
+    var cls = "ug-i" + (x.w >= 2 ? " hard" : "");
+    var it, linked = x.bid && x.prm;
+    if (linked) {
+      it = el("a", cls + " ug-link");
+      it.href = href(dir, x);
+      it.title = "去「" + x.bk + " · " + (x.un || x.uid) + "」那一页";
+    } else {
+      it = el("div", cls);
+    }
+    var t = el("div", "ug-t");
+    t.appendChild(el("span", "ug-b", x.bk));
+    t.appendChild(el("span", "ug-u", x.un || x.uid));
+    t.appendChild(el("span", "ug-w", x.w >= 2 ? "硬" : "软"));
+    if (x.n > 1) t.appendChild(el("span", "ug-c", x.n + " 条"));
+    it.appendChild(t);
+    if (x.why) it.appendChild(el("div", "ug-why", x.why));
+    return it;
+  }
+
+  function row(dir, k, list, empty) {
+    var r = el("div", "ug-r");
+    r.appendChild(el("span", "ug-k", k));
+    var w = el("div", "ug-l");
+    if (list && list.length) list.forEach(function (x) { w.appendChild(item(dir, x)); });
+    else w.appendChild(el("div", "ug-empty", empty));
+    r.appendChild(w);
+    return r;
+  }
+
+  function block(g, opt) {
+    if (!g) return null;
+    opt = opt || {};
+    var dir = opt.dir || "..";
+    var box = el("div", "ug");
+    var head = el("div", "ug-h");
+    head.appendChild(el("b", null, "这一团在知识图谱里"));
+    var bits = [g.n + " 个知识点"];
+    if (g.inUnit) bits.push("团内 " + g.inUnit + " 条先修边");
+    if (g.cp && g.cp.length) bits.push("先会 " + g.cp.length + " 团");
+    if (g.co && g.co.length) bits.push("解锁 " + g.co.length + " 团");
+    head.appendChild(el("span", "ug-n", bits.join(" · ")));
+    var go = el("a", "ug-go", "在星系图里看");
+    go.href = opt.go || (dir + "/map3d-pair.html");
+    head.appendChild(go);
+    box.appendChild(head);
+
+    box.appendChild(row(dir, "先会", g.cp, "它本身就是一条线的起点：这一团没有上游门槛。"));
+    box.appendChild(row(dir, "解锁", g.co, "这一团是收口：往后没有单元直接靠它站住。"));
+
+    /* 只在图上的点：教材没有单独课时，册页上找不到它们——写清名字，读者才知道图里那几个是什么 */
+    if (g.supNames && g.supNames.length) {
+      var det = el("details", "ug-sup");
+      det.appendChild(el("summary", null, "另有 " + g.supNames.length + " 个点只在图上（教材没有单独课时）"));
+      g.supNames.forEach(function (n) { det.appendChild(el("div", "ug-sup-i", n)); });
+      box.appendChild(det);
+    }
+    return box;
+  }
+
+  window.UnitGraph = {block: block, href: href};
+})();
+</script>
 <script>/* 错题本 · 语文和数学共用（纯本地，localStorage；file:// 下可用，同一台机器的所有页面共享）
    存储形状：{ "<科目>|<册>|<课或单元>|<类型>|<题面>": {subject,book,ref,kind,prompt,answer,mine,page,n,ts} }
    同一道题反复错只累加次数，不重复占位。隐私模式或存储被禁时降级成内存（本次会话有效）。 */
@@ -1227,48 +1313,9 @@ function drawUnits(){
 
 function drawGraph(cur){
   var g = UGRAPH[cur.unit_id];
-  if(!g) return null;
-  var box = el('div','ug');
-  var head = el('div','ug-h');
-  head.appendChild(el('b', null, '这一团在知识图谱里'));
-  var bits = [g.n + ' 个知识点'];
-  if(g.inUnit) bits.push('团内 ' + g.inUnit + ' 条先修边');
-  if(g.cp.length) bits.push('先会 ' + g.cp.length + ' 团');
-  if(g.co.length) bits.push('解锁 ' + g.co.length + ' 团');
-  head.appendChild(el('span','ug-n', bits.join(' · ')));
-  var go = el('a','ug-go','在星系图里看');
-  go.href = '../../map3d-pair.html';
-  head.appendChild(go);
-  box.appendChild(head);
-  function item(x){
-    var it = el('div','ug-i' + (x.w >= 2 ? ' hard' : ''));
-    var t = el('div','ug-t');
-    t.appendChild(el('span','ug-b', x.bk));
-    t.appendChild(el('span','ug-u', x.un || x.uid));
-    t.appendChild(el('span','ug-w', x.w >= 2 ? '硬' : '软'));
-    if(x.n > 1) t.appendChild(el('span','ug-c', x.n + ' 条'));
-    it.appendChild(t);
-    if(x.why) it.appendChild(el('div','ug-why', x.why));
-    return it;
-  }
-  function row(k, list, empty){
-    var r = el('div','ug-r');
-    r.appendChild(el('span','ug-k', k));
-    var w = el('div','ug-l');
-    if(list.length) list.forEach(function(x){ w.appendChild(item(x)); });
-    else w.appendChild(el('div','ug-empty', empty));
-    r.appendChild(w);
-    return r;
-  }
-  box.appendChild(row('先会', g.cp, '它本身就是一条线的起点：这一团没有上游门槛。'));
-  box.appendChild(row('解锁', g.co, '这一团是收口：往后没有单元直接靠它站住。'));
-  if(g.supNames && g.supNames.length){
-    var det = el('details','ug-sup');
-    det.appendChild(el('summary', null, '另有 ' + g.supNames.length + ' 个点只在图上（教材没有单独课时）'));
-    g.supNames.forEach(function(n){ det.appendChild(el('div','ug-sup-i', n)); });
-    box.appendChild(det);
-  }
-  return box;
+  /* 渲染在 web/templates/unit_graph.js（D-329），三科同一份 */
+  if(!g || !window.UnitGraph) return null;
+  return UnitGraph.block(g, {dir:'..', go:'../../map3d-pair.html'});
 }
 
 function drawPanel(){

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1.2 集合间的基本关系 · 高中数学 人教A版 必修第一册</title>
+<style>
+:root{
+  --ink:#1b1b1f; --sub:#6a6a72; --line:#e3e3e8;
+  --blue:#0b63b6; --blue-soft:#eaf4fb; --blue-tag:#bfe0f4;
+  --warm-soft:#fffdf4; --warm-line:#efe0b8; --warm-ink:#7a6428;
+  --body:17px; --w:760px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#f6f6f8; color:var(--ink);
+  font-family:"Songti SC","Source Han Serif SC","Noto Serif SC",SimSun,serif;
+  font-size:var(--body); line-height:1.95;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--blue);text-decoration:none}
+i,.m{font-family:"Times New Roman",Times,serif;font-style:italic;padding:0 .5px}
+.mono{font-family:"Times New Roman",Times,serif;font-style:normal}
+
+/* 顶栏 */
+.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;align-items:baseline;gap:14px;font-family:"Microsoft YaHei",sans-serif}
+.topbar b{font-size:15px;font-weight:600}
+.topbar span{font-size:13px;color:var(--sub)}
+.topbar .right{margin-left:auto;font-size:12.5px;color:#9a9aa2}
+
+/* 布局 */
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px 90px;display:grid;grid-template-columns:212px minmax(0,1fr);gap:44px;align-items:start}
+
+/* 左栏目录 */
+.toc{position:sticky;top:64px;padding-top:34px;font-family:"Microsoft YaHei",sans-serif}
+.toc .ch{font-size:12px;color:#9a9aa2;letter-spacing:.06em;margin-bottom:10px}
+.toc .ch em{font-style:normal;color:#c3c3cb}
+.toc a{display:block;font-size:14px;color:#4a4a52;padding:7px 10px 7px 12px;border-radius:6px;border-left:2px solid transparent;line-height:1.5}
+.toc a:hover{background:#eeeef2;color:#1b1b1f}
+.toc a.on{background:#fff;color:var(--blue);border-left-color:var(--blue);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.toc a .n{color:#a9a9b3;font-family:"Times New Roman",serif;margin-right:7px;font-size:13px}
+.toc a.on .n{color:var(--blue)}
+
+/* 正文 */
+article{background:#fff;border:1px solid var(--line);border-radius:3px;padding:44px 58px 56px;margin-top:34px}
+
+h1.sec{font-family:"Microsoft YaHei",sans-serif;font-size:27px;line-height:1.4;margin:0 0 6px;font-weight:600;color:var(--blue);letter-spacing:.01em}
+h1.sec .num{font-family:"Times New Roman",serif;margin-right:12px}
+.sec-meta{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#a0a0a8;margin:0 0 30px;letter-spacing:.04em}
+
+p{margin:0 0 15px;text-indent:2em;text-align:justify}
+p.noind{text-indent:0}
+
+/* 公式行 */
+.eq{text-align:center;text-indent:0;margin:14px 0 18px;font-size:18px;letter-spacing:.4px}
+
+/* 观察 / 思考 栏目 */
+.observe{clear:right;position:relative;background:var(--blue-soft);border-radius:3px;padding:30px 26px 20px;margin:20px 0 24px}
+.observe .tag{
+  position:absolute;left:0;top:0;background:var(--blue-tag);color:#0a4f92;
+  font-family:"Microsoft YaHei",sans-serif;font-size:13.5px;font-weight:600;letter-spacing:.12em;
+  padding:5px 18px 6px;border-radius:0 0 12px 0;
+}
+.observe .tag::before{content:"◎";margin-right:7px;font-size:12px}
+.observe p:last-child{margin-bottom:0}
+.observe .list{margin:2px 0 0}
+.observe .list div{text-indent:2em;margin-bottom:6px;text-align:justify}
+.observe .list div:last-child{margin-bottom:0}
+.observe .list .sub{text-indent:4em}
+.observe.think{background:#fbf7ec}
+.observe.think .tag{background:#efdfb4;color:#7a6428}
+
+/* 图 */
+figure.fig{float:right;width:168px;margin:2px 0 16px 30px;text-align:center}
+figure.fig img{width:100%;display:block;border-radius:2px}
+figure.fig figcaption{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#8c8c95;margin-top:7px}
+
+/* 旁注（想一想） */
+aside.note{
+  float:right;clear:right;width:196px;margin:4px 0 18px 30px;
+  background:var(--warm-soft);border:1px solid var(--warm-line);border-radius:8px;
+  padding:13px 15px 14px;font-size:14px;line-height:1.85;color:var(--warm-ink);text-indent:0;
+}
+b.term{color:#0b63b6;font-weight:600}aside.note b{display:block;font-family:"Microsoft YaHei",sans-serif;font-size:11.5px;letter-spacing:.14em;color:#b08d3a;font-weight:600;margin-bottom:7px}
+
+/* 结论编号 */
+ol.case{margin:6px 0 16px;padding-left:2em}
+ol.case li{margin-bottom:7px;text-align:justify}
+
+/* 例题 */
+.example{clear:right;margin:26px 0 6px}
+.example .no{font-family:"Microsoft YaHei",sans-serif;font-weight:600;font-size:15.5px;color:#1b1b1f;margin-right:9px}
+.example .stem{font-family:KaiTi,"STKaiti",serif;font-size:18px}
+.example .ask{margin:0}
+.sol{margin:8px 0 0;text-indent:2em}
+.sol .lead{font-family:KaiTi,"STKaiti",serif}
+.sol .sub{text-indent:2em}
+
+/* 练习 / 习题 */
+.drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
+.drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 4px}
+.drill .hint{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#a0a0a8;margin:0 0 16px}
+.drill .q{margin:0 0 13px;text-indent:0;padding-left:1.6em;position:relative;text-align:justify}
+.drill .q>.n{position:absolute;left:0;top:0;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;color:#5a5a63}
+.drill .sub{margin:4px 0 0 0;text-indent:0;padding-left:2.2em;color:#2c2c31}
+.drill .sub span.k{display:inline-block;min-width:64px}
+.fill{display:inline-block;min-width:34px;border-bottom:1px solid #8a8a93;height:1.05em;vertical-align:-2px;margin:0 3px}
+
+footer.pilot{max-width:var(--w);margin:26px 0 0;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;line-height:1.9}
+footer.pilot b{color:#8a8a93;font-weight:600}
+
+@media (max-width:1080px){
+  .wrap{grid-template-columns:1fr;gap:0}
+  .toc{position:static;padding:22px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+  .toc .ch{width:100%}
+  .toc a{border-left:none;border:1px solid var(--line);padding:5px 10px;font-size:13px}
+  article{padding:30px 24px 40px;margin-top:18px}
+  figure.fig,aside.note{float:none;width:auto;margin:14px 0}
+  figure.fig{max-width:220px}
+  article{overflow-x:hidden}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="in">
+  <b>高中数学</b><span>人教 A 版 · 必修第一册</span>
+  <span style="color:#c9c9d0">/</span><span>第一章 集合与常用逻辑用语</span>
+  <div class="right">1.2 集合间的基本关系</div>
+</div></div>
+
+<div class="wrap">
+  <nav class="toc">
+    <div class="ch">第一章 集合与常用逻辑用语<em>　5 节</em></div>
+    <a href="#"><span class="n">1.1</span>集合的概念</a>
+    <a href="#" class="on"><span class="n">1.2</span>集合间的基本关系</a>
+    <a href="#"><span class="n">1.3</span>集合的基本运算</a>
+    <a href="#"><span class="n">1.4</span>充分条件与必要条件</a>
+    <a href="#"><span class="n">1.5</span>全称量词与存在量词</a>
+  </nav>
+
+  <article>
+    <h1 class="sec"><span class="num">1.2</span>集合间的基本关系</h1>
+    <div class="sec-meta">必修第一册 · 第一章 · 教材 第 7–9 页</div>
+
+    <p>我们知道，两个实数之间有相等关系、大小关系，如 5=5，5&lt;7，5&gt;3，等等。两个集合之间是否也有类似的关系呢?</p>
+
+    <div class="observe">
+      <div class="tag">观察</div>
+      <p>观察下面几个例子，类比实数之间的相等关系、大小关系，你能发现下面两个集合之间的关系吗?</p>
+      <div class="list">
+        <div>(1) <i>A</i>={1, 2, 3}，<i>B</i>={1, 2, 3, 4, 5};</div>
+        <div>(2) <i>C</i> 为立德中学高一(2)班全体女生组成的集合，<i>D</i> 为这个班全体学生组成的集合;</div>
+        <div>(3) <i>E</i>={<i>x</i>|<i>x</i> 是有两条边相等的三角形}，<i>F</i>={<i>x</i>|<i>x</i> 是等腰三角形}.</div>
+      </div>
+    </div>
+
+    <p>可以发现，在(1)中，集合 <i>A</i> 的任何一个元素都是集合 <i>B</i> 的元素。这时我们说集合 <i>A</i> 包含于集合 <i>B</i>，或集合 <i>B</i> 包含集合 <i>A</i>。(2)中的集合 <i>C</i> 与集合 <i>D</i> 也有这种关系。</p>
+
+    <p>一般地，对于两个集合 <i>A</i>，<i>B</i>，如果集合 <i>A</i> 中任意一个元素都是集合 <i>B</i> 中的元素，就称集合 <i>A</i> 为集合 <i>B</i> 的<b class="term">子集</b>（subset），记作</p>
+    <p class="eq"><i>A</i>⊆<i>B</i>（或 <i>B</i>⊇<i>A</i>），</p>
+    <p>读作“<i>A</i> 包含于 <i>B</i>”（或“<i>B</i> 包含 <i>A</i>”）。</p>
+
+    <figure class="fig">
+      <img src="hs-fig121.png" alt="图 1.2-1　集合 A 是集合 B 的子集">
+      <figcaption>图 1.2-1</figcaption>
+    </figure>
+
+    <p>在数学中，我们经常用平面上封闭曲线的内部代表集合，这种图称为 <b class="term">Venn 图</b>。这样，上述集合 <i>A</i> 与集合 <i>B</i> 的包含关系，可以用图 1.2-1 表示。</p>
+
+    <aside class="note"><b>想一想</b>请你举出几个具有包含关系、相等关系的集合实例。</aside>
+
+    <p>在(3)中，由于“两条边相等的三角形”是等腰三角形，因此，集合 <i>E</i>，<i>F</i> 都是由所有等腰三角形组成的集合。即集合 <i>E</i> 中任何一个元素都是集合 <i>F</i> 中的元素，同时，集合 <i>F</i> 中任何一个元素也都是集合 <i>E</i> 中的元素。这样，集合 <i>E</i> 的元素与集合 <i>F</i> 的元素是一样的。</p>
+
+    <p>一般地，如果集合 <i>A</i> 的任何一个元素都是集合 <i>B</i> 的元素，同时集合 <i>B</i> 的任何一个元素都是集合 <i>A</i> 的元素，那么集合 <i>A</i> 与集合 <i>B</i> 相等，记作 <i>A</i>=<i>B</i>。</p>
+
+    <p>也就是说，若 <i>A</i>⊆<i>B</i>，且 <i>B</i>⊆<i>A</i>，则 <i>A</i>=<i>B</i>。</p>
+
+    <aside class="note"><b>想一想</b>与实数中的结论“若 <i>a</i>≥<i>b</i>，且 <i>b</i>≥<i>a</i>，则 <i>a</i>=<i>b</i>”相类比，你有什么体会?</aside>
+
+    <p>如果集合 <i>A</i>⊆<i>B</i>，但存在元素 <i>x</i>∈<i>B</i>，且 <i>x</i>∉<i>A</i>，就称集合 <i>A</i> 是集合 <i>B</i> 的<b class="term">真子集</b>（proper subset），记作</p>
+    <p class="eq"><i>A</i>⊊<i>B</i>（或 <i>B</i>⊋<i>A</i>），</p>
+    <p>读作“<i>A</i> 真包含于 <i>B</i>”（或“<i>B</i> 真包含 <i>A</i>”）。</p>
+
+    <p>例如，在(1)中，<i>A</i>⊆<i>B</i>，但 4∈<i>B</i>，且 4∉<i>A</i>，所以集合 <i>A</i> 是集合 <i>B</i> 的真子集。</p>
+
+    <p>我们知道，方程 <i>x</i><sup>2</sup>+1=0 没有实数根，所以方程 <i>x</i><sup>2</sup>+1=0 的实数根组成的集合中没有元素。</p>
+
+    <aside class="note"><b>想一想</b>你能举出几个空集的例子吗?</aside>
+
+    <p>一般地，我们把不含任何元素的集合叫做<b class="term">空集</b>（empty set），记为 ∅，并规定：空集是任何集合的子集。</p>
+
+    <div class="observe think">
+      <div class="tag">思考</div>
+      <p>包含关系 {<i>a</i>}⊆<i>A</i> 与属于关系 <i>a</i>∈<i>A</i> 有什么区别?试结合实例作出解释。</p>
+    </div>
+
+    <p>由上述集合之间的基本关系，可以得到下列结论：</p>
+    <ol class="case">
+      <li>任何一个集合是它本身的子集，即 <i>A</i>⊆<i>A</i>;</li>
+      <li>对于集合 <i>A</i>，<i>B</i>，<i>C</i>，如果 <i>A</i>⊆<i>B</i>，且 <i>B</i>⊆<i>C</i>，那么 <i>A</i>⊆<i>C</i>.</li>
+    </ol>
+
+    <div class="example">
+      <p class="ask"><span class="no">例 1</span><span class="stem">写出集合 {<i>a</i>, <i>b</i>} 的所有子集，并指出哪些是它的真子集。</span></p>
+      <p class="sol"><span class="lead">解：</span>集合 {<i>a</i>, <i>b</i>} 的所有子集为 ∅，{<i>a</i>}，{<i>b</i>}，{<i>a</i>, <i>b</i>}。真子集为 ∅，{<i>a</i>}，{<i>b</i>}。</p>
+    </div>
+
+    <div class="example">
+      <p class="ask"><span class="no">例 2</span><span class="stem">判断下列各题中集合 <i>A</i> 是否为集合 <i>B</i> 的子集，并说明理由：</span></p>
+      <p class="sol noind" style="text-indent:0;padding-left:2em">(1) <i>A</i>={1, 2, 3}，<i>B</i>={<i>x</i>|<i>x</i> 是 8 的约数};</p>
+      <p class="sol" style="text-indent:0;padding-left:2em">(2) <i>A</i>={<i>x</i>|<i>x</i> 是长方形}，<i>B</i>={<i>x</i>|<i>x</i> 是两条对角线相等的平行四边形}。</p>
+      <p class="sol"><span class="lead">解：</span>(1) 因为 3 不是 8 的约数，所以集合 <i>A</i> 不是集合 <i>B</i> 的子集。</p>
+      <p class="sol sub">(2) 因为若 <i>x</i> 是长方形，则 <i>x</i> 一定是两条对角线相等的平行四边形，所以集合 <i>A</i> 是集合 <i>B</i> 的子集。</p>
+    </div>
+
+    <section class="drill">
+      <h2>练习</h2>
+      <div class="hint">对应教材第 8 页</div>
+      <p class="q"><span class="n">1.</span>写出集合 {<i>a</i>, <i>b</i>, <i>c</i>} 的所有子集。</p>
+      <p class="q"><span class="n">2.</span>用适当的符号填空：
+        <div class="sub"><span class="k">(1) <i>a</i> <span class="fill"></span> {<i>a</i>, <i>b</i>, <i>c</i>};</span><span class="k">(2) 0 <span class="fill"></span> {<i>x</i>|<i>x</i><sup>2</sup>=0};</span></div>
+        <div class="sub"><span class="k">(3) ∅ <span class="fill"></span> {<i>x</i>∈R|<i>x</i><sup>2</sup>+1=0};</span><span class="k">(4) {0,1} <span class="fill"></span> N;</span></div>
+        <div class="sub"><span class="k">(5) {0} <span class="fill"></span> {<i>x</i>|<i>x</i><sup>2</sup>=<i>x</i>};</span><span class="k">(6) {2,1} <span class="fill"></span> {<i>x</i>|<i>x</i><sup>2</sup>−3<i>x</i>+2=0}.</span></div>
+      </p>
+      <p class="q"><span class="n">3.</span>判断下列两个集合之间的关系：
+        <div class="sub">(1) <i>A</i>={<i>x</i>|<i>x</i>&lt;0}，<i>B</i>={<i>x</i>|<i>x</i>&lt;1};</div>
+        <div class="sub">(2) <i>A</i>={<i>x</i>|<i>x</i>=3<i>k</i>, <i>k</i>∈N}，<i>B</i>={<i>x</i>|<i>x</i>=6<i>z</i>, <i>z</i>∈N};</div>
+        <div class="sub">(3) <i>A</i>={<i>x</i>∈N<sub>+</sub>|<i>x</i> 是 4 与 10 的公倍数}，<i>B</i>={<i>x</i>|<i>x</i>=20<i>m</i>, <i>m</i>∈N<sub>+</sub>}.</div>
+      </p>
+    </section>
+
+    <section class="drill">
+      <h2>习题 1.2</h2>
+      <div class="hint">对应教材第 9 页 · 复习巩固</div>
+      <p class="q"><span class="n">1.</span>选用适当的符号填空：
+        <div class="sub">(1) 若集合 <i>A</i>={<i>x</i>|2<i>x</i>−3&lt;3<i>x</i>}，<i>B</i>={<i>x</i>|<i>x</i>≥2}，则 −4 <span class="fill"></span> <i>B</i>，−3 <span class="fill"></span> <i>A</i>，{2} <span class="fill"></span> <i>B</i>，<i>B</i> <span class="fill"></span> <i>A</i>;</div>
+        <div class="sub">(2) 若集合 <i>A</i>={<i>x</i>|<i>x</i><sup>2</sup>−1=0}，则 1 <span class="fill"></span> <i>A</i>，{−1} <span class="fill"></span> <i>A</i>，∅ <span class="fill"></span> <i>A</i>，{1,−1} <span class="fill"></span> <i>A</i>;</div>
+        <div class="sub">(3) {<i>x</i>|<i>x</i> 是菱形} <span class="fill"></span> {<i>x</i>|<i>x</i> 是平行四边形};<br>{<i>x</i>|<i>x</i> 是等腰三角形} <span class="fill"></span> {<i>x</i>|<i>x</i> 是等边三角形}.</div>
+      </p>
+      <p class="q"><span class="n">2.</span>指出下列各集合之间的关系，并用 Venn 图表示：<br>
+        <i>A</i>={<i>x</i>|<i>x</i> 是四边形}，<i>B</i>={<i>x</i>|<i>x</i> 是平行四边形}，<i>C</i>={<i>x</i>|<i>x</i> 是矩形}，<i>D</i>={<i>x</i>|<i>x</i> 是正方形}。</p>
+      <p class="q"><span class="n">3.</span>举出下列各集合的一个子集：
+        <div class="sub">(1) <i>A</i>={<i>x</i>|<i>x</i> 是立德中学的学生};　(2) <i>B</i>={<i>x</i>|<i>x</i> 是三角形};</div>
+        <div class="sub">(3) <i>C</i>={0};　(4) <i>D</i>={<i>x</i>∈Z|3&lt;<i>x</i>&lt;30}.</div>
+      </p>
+      <p class="q"><span class="n">4.</span>在平面直角坐标系中，集合 <i>C</i>={(<i>x</i>, <i>y</i>)|<i>y</i>=<i>x</i>} 表示直线 <i>y</i>=<i>x</i>，从这个角度看，集合
+        <div class="sub" style="text-align:center;padding-left:0">
+          <i>D</i> = { (<i>x</i>, <i>y</i>) | <span style="display:inline-block;vertical-align:middle;border-left:1.2px solid #1b1b1f;padding-left:7px">2<i>x</i>−<i>y</i>=1<br><i>x</i>+4<i>y</i>=5</span> }
+        </div>
+        表示什么? 集合 <i>C</i>，<i>D</i> 之间有什么关系?</p>
+      <p class="q"><span class="n">5.</span>(1) 设 <i>a</i>, <i>b</i>∈R，<i>P</i>={1, <i>a</i>}，<i>Q</i>={−1, −<i>b</i>}，若 <i>P</i>=<i>Q</i>，求 <i>a</i>−<i>b</i> 的值;</p>
+      <p class="q" style="padding-left:2.28em">(2) 已知集合 <i>A</i>={<i>x</i>|0&lt;<i>x</i>&lt;<i>a</i>}，<i>B</i>={<i>x</i>|1&lt;<i>x</i>&lt;2}，若 <i>B</i>⊆<i>A</i>，求实数 <i>a</i> 的取值范围。</p>
+    </section>
+
+    <footer class="pilot">
+      <b>试点页</b>：内容由必修第一册 PDF 文本层自动抽取（字符级重排 + 上标识别 + 白框侧注分离），公式以 Unicode 数学符号与 <code>&lt;sup&gt;</code> 直接排版，未使用图片截屏。图 1.2-1 为原书矢量插图按区域裁切。
+    </footer>
+  </article>
+</div>
+
+</body>
+</html>

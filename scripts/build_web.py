@@ -221,8 +221,9 @@ def build_one(book: str) -> None:
            + read(TPL / "unit_graph.css") + "\n"
            + read(TPL / "style.css"))
     # 错题本与左栏目录两个模块六科共用，先内联它们，再内联语文自己的交互
+    # 单元图谱块渲染三科共用一份（templates/unit_graph.js，D-329），排在 app.js 前
     js = (read(TPL / "wrongbook.js") + "\n" + read(TPL / "sidenav.js") + "\n"
-          + read(TPL / "app.js"))
+          + read(TPL / "unit_graph.js") + "\n" + read(TPL / "app.js"))
     out_dir.mkdir(parents=True, exist_ok=True)
     short = BOOK_NAME.get(book, book).replace("语文 ", "")
 
