@@ -41,6 +41,7 @@
   #share:hover{border-color:rgba(160,200,255,.5);color:#fff}
   #search::placeholder{color:#78929e}
   #search:focus{border-color:rgba(160,200,255,.55)}
+  button:focus-visible,a:focus-visible,#card .x:focus-visible{outline:2px solid rgba(160,200,255,.82);outline-offset:2px;border-radius:8px}
   #search-results{position:absolute;top:38px;left:50%;transform:translateX(-50%);width:310px;max-height:330px;
     overflow:auto;display:none;border-radius:14px;background:rgba(7,12,20,.96);
     border:1px solid rgba(110,160,220,.26);box-shadow:0 18px 60px rgba(0,0,0,.6);backdrop-filter:blur(12px)}
@@ -112,7 +113,7 @@
     background:rgba(151,118,255,.14);color:#cbbcf5;font-size:10px;text-align:center}
   #card .attr-id{float:right;margin-left:8px;color:#776f91;font-size:10px}
   #card .x{position:absolute;right:12px;top:10px;font-size:18px;color:#4f6a76;
-    cursor:pointer;line-height:1}
+    cursor:pointer;line-height:1;background:none;border:0;padding:0;font:inherit}
   #card .x:hover{color:#cfeaf5}
   #zoomctl{position:fixed;right:20px;bottom:20px;z-index:6;display:flex;flex-direction:column;gap:6px}
   #zoomctl button{width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:15px;
@@ -1258,6 +1259,11 @@ function updatePinCamera(){
   camZT = pinZT;
 }
 function closeCard(){ card.style.display = "none"; document.body.classList.remove("card-open"); pinned = -1; resetPinCamera(); }
+function closeInspectRingCard(){
+  inspectRing = -1;
+  closeCard();
+  crumb(); hint(); buildChips(); syncUrl();
+}
 
 // 展开环：按星型分圈，半径跟星团自身的雾半径走（团大圈大），和人教版/ Marble 单页同一套观感
 // 另外再按"屏幕上要占多大"兜一个下限：小星团展开后也能看清，而不是缩成一小撮
@@ -1378,7 +1384,7 @@ function showCellCard(g, ci){
   });
   const age = (g.age && g.age[cell.li]) ? ` · ≈ ${g.age[cell.li]} 岁` : "";
   document.body.classList.add("card-open");
-  card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
+  card.innerHTML = `<button class="x" type="button" aria-label="关闭单元卡片" onclick="closeCard()">×</button>
     <h3>${esc(cell.nm)}</h3>
     <div class="meta">${esc(g.title)} · ${cell.dm?esc(cell.dm)+" · ":""}${esc(cell.bk)}${esc(age)} · ${cell.pts.length} 星点${cell.br?' · <b style="color:#f0c46e">借自湘教版</b>（非人教版）':''}</div>
     ${cell.nmEn ? `<div class="meta" style="color:#718995;margin-top:-2px">${esc(cell.nmEn)}</div>` : ""}
@@ -1403,7 +1409,7 @@ function showRingCard(g, li){
                         .sort((a,b)=> a.a - b.a);
   const tot = cells.reduce((n,c)=>n+c.pts.length, 0);
   const age = (g.age && g.age[li]) ? ` · ≈ ${g.age[li]} 岁` : "";
-  let html = `<div class="x" onclick="closeCard()">×</div>
+  let html = `<button class="x" type="button" aria-label="关闭星环清单" onclick="closeCard()">×</button>
     <h3>星环 · ${esc(g.ruler[li])}${esc(age)}</h3>
     <div class="meta">${esc(g.title)}${offSubs.size ? " · 科目已筛选" : ""} · ${cells.length} 子星云 · ${tot} 星点</div>`;
   cells.forEach(c=>{
@@ -1520,7 +1526,7 @@ function showStarCard(g, p){
   const binaryBadge = (Array.isArray(p.bids) && p.bids.length > 1)
     ? `<span class="binary-badge" title="同一课程实体存在多个册/单元归属">✦✦ 双星</span>` : "";
   document.body.classList.add("card-open");
-  card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
+  card.innerHTML = `<button class="x" type="button" aria-label="关闭知识点卡片" onclick="closeCard()">×</button>
     <h3>${esc(p.zh || p.n)}${binaryBadge}</h3>
     <div class="meta">${esc(g.title)} · ${esc(cell.bk)} · ${esc(kindName(g,p))}${extra}</div>
     ${p.zh ? `<div class="meta" style="color:#718995;margin-top:-2px">${esc(p.n)}</div>` : ""}
@@ -1924,13 +1930,19 @@ function searchJump(i){
   if(!r) return;
   searchResults.style.display = "none";
   searchInput.value = "";
+  searchInput.blur();
   if(r.kind === "star") selectStar(r.gi, r.ti);
   else { setFocus(r.gi); enterCell(r.gi, r.ci, true); }
 }
 searchInput.addEventListener("input", renderSearch);
 searchInput.addEventListener("keydown", e=>{
   if(e.key === "Enter" && searchMatches.length){ e.preventDefault(); searchJump(0); }
-  if(e.key === "Escape"){ searchResults.style.display = "none"; searchInput.blur(); }
+  if(e.key === "Escape"){
+    e.preventDefault();
+    e.stopPropagation();
+    searchResults.style.display = "none";
+    searchInput.blur();
+  }
 });
 searchInput.addEventListener("blur", ()=>setTimeout(()=>{ searchResults.style.display = "none"; }, 120));
 const shareBtn = document.getElementById("share");
@@ -2054,11 +2066,17 @@ document.getElementById("zrst").onclick = ()=>{
   panXT=0; panYT=0; panUX=0; panUY=0;
 };
 addEventListener("keydown", e=>{
-  if(e.key==="Escape"){
-    if(focusCell>=0) exitCell();
-    else if(focus>=0) setFocus(-1);
-    else { camZT=1; panXT=0; panYT=0; }
+  if(e.key !== "Escape") return;
+  if(searchResults.style.display === "block"){ searchResults.style.display = "none"; return; }
+  if(card.style.display === "block"){
+    if(pinned >= 0){ closeCard(); return; }
+    if(inspectRing >= 0){ closeInspectRingCard(); return; }
+    if(focusCell >= 0){ exitCell(); return; }
+    if(focus >= 0){ setFocus(-1); return; }
   }
+  if(focusCell >= 0){ exitCell(); return; }
+  if(focus >= 0){ setFocus(-1); return; }
+  camZT = 1; panXT = 0; panYT = 0;
 });
 
 function boot(){
