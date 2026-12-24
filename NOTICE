@@ -13,7 +13,7 @@ Copyright (c) 2026 boblone19
 3. 海外对照数据 Marble Curriculum（ODbL-1.0 / CC-BY-SA-4.0）
    data/derived/marble_*.json 及相关对照页面中的 Marble Curriculum 数据，版权归 Marble Curriculum 及其贡献者，采用 Open Database License 1.0（ODbL-1.0）与 Creative Commons Attribution-ShareAlike 4.0（CC-BY-SA-4.0）。再分发、修改或基于其生成衍生数据时，须保留来源与许可声明，并以相同许可开放衍生数据；相关页面已标注「外部对照」。
 
-   本项目自建的 Marble 高中扩展层（Marble Grade 9-12 · Mathematics）同属 Marble 数据库的衍生数据，适用同一分层：数据层为 data/marble_hs/topics_hs.json、dependencies_hs.json 及 scripts/build_marble_hs.py 生成的 data/derived/marble_hs_merge.json、marble_hs_codes.json，适用 ODbL-1.0；其中的文字字段（name、description、evidence、assessmentPrompt 与先修边的 reason）适用 CC-BY-SA-4.0。上游文件不被修改，扩展层以 mtx_ 前缀独立存放，上游指纹记在文件的 base.sha256 字段，口径见 docs/marble-hs.md。
+   本项目自建的 Marble 高中扩展层（Marble Grade 9-12 · Mathematics / English）同属 Marble 数据库的衍生数据，适用同一分层：数据层为 data/marble_hs/topics_hs.json、topics_hs_english.json、dependencies_hs.json、dependencies_hs_english.json 及 scripts/build_marble_hs.py 生成的 data/derived/marble_hs_merge.json、marble_hs_codes.json，适用 ODbL-1.0；其中的文字字段（name、description、evidence、assessmentPrompt 与先修边的 reason）适用 CC-BY-SA-4.0。上游文件不被修改，扩展层以 mtx_ / mtx_en_ 前缀独立存放，上游指纹记在文件的 base.sha256 字段，口径见 docs/marble-hs.md 与 docs/marble-hs-english.md。
 
 4. 课程标准与公开资料
    义务教育课程标准等公开官方文本的著作权归相应发布机关，本项目仅作对照与引用并标注来源（见 curriculum-std 相关页面与 docs/）。

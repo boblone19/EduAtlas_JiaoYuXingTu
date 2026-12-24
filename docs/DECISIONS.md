@@ -7710,7 +7710,7 @@ p10「数学中一些常用的数集及其记法」是本章唯一一张表，�
 
 **已知限制。** 无头浏览器里 canvas 不绘制（改前改后的页面像素都是 0，与本次改动无关），所以图页验收靠 DOM 卡片与 HUD 计数，不靠截图看星。
 
-## D-343 英语接手办学段：88 条扩到 18 岁、230 条 CCSS ELA 高中码全覆盖，闸门与合并改成多科目注册表（2026-12-24）
+## D-344 英语接手办学段：88 条扩到 18 岁、230 条 CCSS ELA 高中码全覆盖，闸门与合并改成多科目注册表（2026-12-24）
 
 **起因。** 数学层（D-320/335/338/340）交付后，用户要求把扩展层从「只有数学」扩到 Computing / English /
 Geography / History / 物理 / 化学 / 生物。先做了一次池子审计：这七科在 Marble base 里**都存在**（Science 560 ·
@@ -7730,7 +7730,7 @@ G9=14-15 … G12=17-18、每条至少一个真锚点。两个英语特有的写�
   没有放宽闸门。
 
 **做法（工程）。** 闸门与合并原来把「数学」写死在代码里（`subject != "Mathematics"` 报错、码池只认
-`ccss-math` High School）。这次抽出 `scripts/marble_hs_subjects.py` 作为**科目注册表**（D-341 的单一来源原则），
+`ccss-math` High School）。这次抽出 `scripts/marble_hs_subjects.py` 作为**科目注册表**（科目清单只写一份，
 登记 `subject / topics / deps / prefix / anchors / extras / allow_cn`；`validate_marble_hs.py` 与
 `build_marble_hs.py`、`build_marble_galaxy.py` 全部从注册表取数。闸门变成**逐科目跑四道 + 全局跑一次无环**，
 数学块输出与改动前逐字相同（104 条 / 210 边 / 185-185 / 接缝 40 / 叶子 17）作为回归。合并产物升到 version 2：

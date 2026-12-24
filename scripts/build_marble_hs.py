@@ -3,7 +3,7 @@
 
 输入
   data/cache/marble/topics.json / dependencies.json
-  data/marble_hs/topics_hs.json / dependencies_hs.json
+  data/marble_hs/topics_hs*.json / dependencies_hs*.json（科目清单见 scripts/marble_hs_subjects.py）
 输出
   data/derived/marble_hs_merge.json   合并索引：册带、域、来源、度数、叶/根标记
   data/derived/marble_hs_codes.json   课标码 → 认领它的主题（逐条可核）
@@ -13,12 +13,16 @@
 import json
 import os
 import collections
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CACHE = os.path.join(ROOT, "data", "cache", "marble")
 HS = os.path.join(ROOT, "data", "marble_hs")
 DER = os.path.join(ROOT, "data", "derived")
+
+sys.path.insert(0, HERE)
+from marble_hs_subjects import SUBJECTS  # noqa: E402
 
 GRADES = [("G9", 14, 15), ("G10", 15, 16), ("G11", 16, 17), ("G12", 17, 18)]
 
@@ -103,10 +107,10 @@ def write_coverage_svg(idx, path):
     s.append('<text x="%.1f" y="%d" font-size="12" fill="#6f685d" text-anchor="middle">年龄（岁）</text>'
              % (x0 + w / 2, T + ph + 44))
 
-    # 图例
+    # 图例：扩展层条数按实际算，不写死
     lx, ly = L + pw1 - 250, T + 12
-    for i, (color, label) in enumerate([("#b9b2a5", "base（上游 1,810 条）"),
-                                        ("#2f6f8f", "base + 扩展层（+77 条）")]):
+    for i, (color, label) in enumerate([("#b9b2a5", "base（上游 %d 条）" % len(base_rows)),
+                                        ("#2f6f8f", "base + 扩展层（+%d 条）" % (len(idx) - len(base_rows)))]):
         yy = ly + i * 20
         s.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="3"/>'
                  % (lx, yy, lx + 24, yy, color))
@@ -120,8 +124,22 @@ def write_coverage_svg(idx, path):
 def main():
     base = load(os.path.join(CACHE, "topics.json"))["topics"]
     base_deps = load(os.path.join(CACHE, "dependencies.json"))["dependencies"]
-    ext = load(os.path.join(HS, "topics_hs.json"))["topics"]
-    ext_deps = load(os.path.join(HS, "dependencies_hs.json"))["dependencies"]
+
+    # 多科目：按注册表把每科的扩展层都并进来
+    ext, ext_deps, base_meta = [], [], None
+    ext_files = []
+    for cfg in SUBJECTS:
+        tp_path = os.path.join(HS, cfg["topics"])
+        if not os.path.exists(tp_path):
+            continue
+        tp = load(tp_path)
+        ex = tp["topics"]
+        dp = load(os.path.join(HS, cfg["deps"]))["dependencies"]
+        if base_meta is None:
+            base_meta = tp["base"]
+        ext += ex
+        ext_deps += dp
+        ext_files.append((cfg["subject"], cfg["topics"], cfg["deps"], len(ex), len(dp)))
 
     bid = {t["id"] for t in base}
     outdeg = collections.Counter(d["prerequisiteId"] for d in base_deps + ext_deps)
@@ -142,16 +160,17 @@ def main():
             "in": indeg[t["id"]],
             "out": outdeg[t["id"]],
             "seam": base_edge[t["id"]] if src == "ext" else 0,
-            "codes": [s.split(":", 1)[1] for s in t.get("standards", []) if s.startswith("ccss-math:")],
+            "codes": [s for s in t.get("standards", []) if ":" in s],
         })
 
     ext_idx = [x for x in idx if x["source"] == "ext"]
     by_grade = collections.Counter(x["grade"] for x in ext_idx)
     by_domain = collections.Counter(x["domain"] for x in ext_idx)
+    by_subject = collections.Counter(x["subject"] for x in ext_idx)
     leaves = [x["id"] for x in ext_idx if x["out"] == 0]
     roots = [x["id"] for x in ext_idx if x["in"] == 0]
 
-    # 课标码 → 认领者（只列高中码）
+    # 课标码 → 认领者（完整键 slug:code，跨科目不混）
     codes = collections.defaultdict(list)
     for x in ext_idx:
         for c in x["codes"]:
@@ -172,10 +191,12 @@ def main():
     base_bands = {k: bb.get(k, 0) for k in ("<=8", "9-11", "12-13", "14-15", ">15")}
 
     merge = {
-        "version": 1,
-        "note": "高中扩展层索引。base 的权威源是 data/cache/marble/topics.json，此处只记它的年龄带汇总，"
-                "不复制条目；ext 条目带 in/out 度数、seam（挂了几个接缝到 base）与认领的 CCSS 码。",
-        "base": load(os.path.join(HS, "topics_hs.json"))["base"],
+        "version": 2,
+        "note": "高中扩展层索引（多科目）。base 的权威源是 data/cache/marble/topics.json，此处只记它的年龄带汇总，"
+                "不复制条目；ext 条目带 in/out 度数、seam（挂了几个接缝到 base）与认领的课标码（完整键 slug:code）。",
+        "base": base_meta,
+        "subjects": [{"subject": s, "topics": tf, "deps": df, "topicCount": n, "edgeCount": m}
+                     for (s, tf, df, n, m) in ext_files],
         "counts": {
             "baseTopics": len(base),
             "extTopics": len(ext),
@@ -185,6 +206,7 @@ def main():
             "mergedEdges": len(base_deps) + len(ext_deps),
         },
         "baseByAgeEnd": base_bands,
+        "extBySubject": dict(by_subject.most_common()),
         "extByGrade": {g: by_grade.get(g, 0) for g, _, _ in GRADES},
         "extByDomain": dict(by_domain.most_common()),
         "extRoots": roots,
@@ -192,9 +214,10 @@ def main():
         "extTopics": ext_idx,
     }
     cm = {
-        "version": 1,
-        "note": "CCSS 高中数学课标码 → 认领它的扩展主题。用于反向查「这个码有没有人写」；"
-                "码自身存在于 data/cache/marble/curriculum-standards.json 的 ccss-math。",
+        "version": 2,
+        "note": "高中锚点课标码（完整键 slug:code）→ 认领它的扩展主题。用于反向查「这个码有没有人写」；"
+                "码自身存在于 data/cache/marble/curriculum-standards.json（ccss-math / ccss-ela），"
+                "或 data/marble_hs/standards_precollege.json（ap-* / ib-*）。",
         "codeCount": len(codes),
         "codes": {k: sorted(v) for k, v in sorted(codes.items())},
     }
@@ -207,6 +230,7 @@ def main():
 
     print("merged topics %d (base %d + ext %d)" % (len(idx), len(base), len(ext)))
     print("merged edges  %d (base %d + ext %d)" % (len(base_deps) + len(ext_deps), len(base_deps), len(ext_deps)))
+    print("ext by subject " + " · ".join("%s %d" % (s, n) for s, n in by_subject.most_common()))
     print("ext by grade  " + "  ".join("%s=%d" % (g, by_grade.get(g, 0)) for g, _, _ in GRADES))
     print("ext by domain " + " · ".join("%s %d" % (d, n) for d, n in by_domain.most_common()))
     print("roots %d  leaves %d" % (len(roots), len(leaves)))

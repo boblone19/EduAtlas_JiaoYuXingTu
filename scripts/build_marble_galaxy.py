@@ -21,16 +21,17 @@
 D-152：单盘已退到 `_legacy/`，对外的唯一入口是 `map3d-pair.html`；
 原 `output/web/map3d-marble.html` 的跳转壳已收进 `_legacy/_redirects/`（D-154），原地址不再存在。
 """
-import json, io, os, collections
+import json, io, os, collections, sys
 from _redirect import STUB_DIR, write_stub
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOPICS = os.path.join(ROOT, "data/cache/marble/topics.json")
 DEPS = os.path.join(ROOT, "data/cache/marble/dependencies.json")
-# D-320 的高中扩展层（Grade 9-12 数学）。默认不并入：单盘 _legacy 仍只画上游，
-# 只有 build_pair（双星系）传 with_hs=True —— 那一盘现在要撑到 18 岁。
-HS_TOPICS = os.path.join(ROOT, "data/marble_hs/topics_hs.json")
-HS_DEPS = os.path.join(ROOT, "data/marble_hs/dependencies_hs.json")
+# D-320/D-341 的高中扩展层（Grade 9-12，多科目，清单见 scripts/marble_hs_subjects.py）。
+# 默认不并入：单盘 _legacy 仍只画上游，只有 build_pair（双星系）传 with_hs=True。
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from marble_hs_subjects import SUBJECTS  # noqa: E402
+HS_DIR = os.path.join(ROOT, "data/marble_hs")
 TPL = os.path.join(ROOT, "web/templates/map3d_marble.html")
 OUT = os.path.join(ROOT, "output/web/_legacy/map3d-marble.html")
 
@@ -140,9 +141,13 @@ def build_payload(with_hs=False):
     topics = json.load(io.open(TOPICS, encoding="utf-8"))["topics"]
     deps = json.load(io.open(DEPS, encoding="utf-8"))["dependencies"]
     n_base = len(topics)
-    if with_hs and os.path.exists(HS_TOPICS):
-        topics = topics + json.load(io.open(HS_TOPICS, encoding="utf-8"))["topics"]
-        deps = deps + json.load(io.open(HS_DEPS, encoding="utf-8"))["dependencies"]
+    if with_hs:
+        for cfg in SUBJECTS:
+            p = os.path.join(HS_DIR, cfg["topics"])
+            if not os.path.exists(p):
+                continue
+            topics = topics + json.load(io.open(p, encoding="utf-8"))["topics"]
+            deps = deps + json.load(io.open(os.path.join(HS_DIR, cfg["deps"]), encoding="utf-8"))["dependencies"]
     byid = {t["id"]: t for t in topics}
 
     subj_out = []

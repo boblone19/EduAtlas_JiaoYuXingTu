@@ -71,6 +71,9 @@ STEPS = [
     # map3d-pair —— 那一盘现在直接读 data/marble_hs/（D-321），闸门不过就不该出页面。
     # 扩展层内容没变时 author 只是重写同样字节，三步合计 1~2 秒，不做时间戳短路。
     ("数据·高中扩展层", "scripts/author_marble_hs.py"),
+    # D-344：同一层按科目分账本（数学在上，英语各自一对文件；科目清单见
+    # scripts/marble_hs_subjects.py）。闸门与合并都读注册表，新增科目只加一行。
+    ("数据·高中扩展层·英语", "scripts/author_marble_hs_english.py"),
     ("数据·扩展层闸门", "scripts/validate_marble_hs.py"),
     ("数据·扩展层合并", "scripts/build_marble_hs.py"),
     # 课外专项讲义（一上）：只抽文本层与页码，给 data/knowledge/chn-g1a/addl_lessons.json 回查；

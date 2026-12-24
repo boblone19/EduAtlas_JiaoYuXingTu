@@ -1,0 +1,662 @@
+{
+ "version": "hs-v1",
+ "note": "English 扩展层先修边。指向 mt_ 的边是接缝（挂回 Marble 原库），指向 mtx_en_ 的边是层内边。",
+ "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+ "edgeCount": 109,
+ "dependencies": [
+  {
+   "topicId": "mtx_en_lit_evidence",
+   "prerequisiteId": "mt_dmFnJzxKwz",
+   "strength": "hard",
+   "reason": "Quoting evidence extends the same move base already asks for at 11-14"
+  },
+  {
+   "topicId": "mtx_en_lit_theme",
+   "prerequisiteId": "mt_wGxq92Na5g",
+   "strength": "hard",
+   "reason": "Theme tracing at 11-14 is the single-text version of theme development"
+  },
+  {
+   "topicId": "mtx_en_lit_character",
+   "prerequisiteId": "mt_Hqz5y_tWz2",
+   "strength": "hard",
+   "reason": "Character development in base stops at plot function; complex motive builds on it"
+  },
+  {
+   "topicId": "mtx_en_lit_language",
+   "prerequisiteId": "mt_DVSHx3YMkN",
+   "strength": "hard",
+   "reason": "Naming devices precedes explaining connotation and cumulative effect"
+  },
+  {
+   "topicId": "mtx_en_lit_structure",
+   "prerequisiteId": "mt_II6iw4BmJI",
+   "strength": "hard",
+   "reason": "Analysing text structure is the base skill this topic extends to whole works"
+  },
+  {
+   "topicId": "mtx_en_lit_pov",
+   "prerequisiteId": "mt_x2sWtfTeYT",
+   "strength": "hard",
+   "reason": "Narrative perspective is already met through unreliable narrators"
+  },
+  {
+   "topicId": "mtx_en_info_evidence",
+   "prerequisiteId": "mt_dmFnJzxKwz",
+   "strength": "hard",
+   "reason": "The same evidence discipline, applied to informational rather than literary text"
+  },
+  {
+   "topicId": "mtx_en_info_central",
+   "prerequisiteId": "mt_9k1qcpvVi_",
+   "strength": "soft",
+   "reason": "Wide reading supplies the range of nonfiction that central-idea work needs"
+  },
+  {
+   "topicId": "mtx_en_info_unfold",
+   "prerequisiteId": "mt_gMSFymQlrW",
+   "strength": "hard",
+   "reason": "Evaluating an argument requires first seeing how the argument is unfolded"
+  },
+  {
+   "topicId": "mtx_en_g_grammar",
+   "prerequisiteId": "mt_IdFxLz-UW9",
+   "strength": "hard",
+   "reason": "Phrases and clauses are the raw material of parallel structure and subordination"
+  },
+  {
+   "topicId": "mtx_en_g_punct",
+   "prerequisiteId": "mt_lsO9O-_eZH",
+   "strength": "hard",
+   "reason": "Punctuation for clarity at 11-14 is extended to semicolons and colons"
+  },
+  {
+   "topicId": "mtx_en_v_context",
+   "prerequisiteId": "mt_WZnwITSWr8",
+   "strength": "hard",
+   "reason": "Vocabulary strategies are the procedure this topic makes independent"
+  },
+  {
+   "topicId": "mtx_en_sl_discussion",
+   "prerequisiteId": "mt_Yrjn8jAt1c",
+   "strength": "hard",
+   "reason": "Formal debate already requires evidence-based turn taking"
+  },
+  {
+   "topicId": "mtx_en_w_arg_claim",
+   "prerequisiteId": "mt_Qxyikkkzam",
+   "strength": "hard",
+   "reason": "Persuasive writing at 11-14 supplies the claim-and-reason habit"
+  },
+  {
+   "topicId": "mtx_en_w_explain",
+   "prerequisiteId": "mt_zCUIJLdK_s",
+   "strength": "hard",
+   "reason": "Developed explanatory writing is the base form of the informational essay"
+  },
+  {
+   "topicId": "mtx_en_w_narrative",
+   "prerequisiteId": "mt_BLzNxSSdWu",
+   "strength": "hard",
+   "reason": "Writing character and dialogue is where narrative craft starts"
+  },
+  {
+   "topicId": "mtx_en_rh_evidence",
+   "prerequisiteId": "mt_dmFnJzxKwz",
+   "strength": "soft",
+   "reason": "The same evidence discipline applied to sources rather than to literature"
+  },
+  {
+   "topicId": "mtx_en_rst_read",
+   "prerequisiteId": "mt_dmFnJzxKwz",
+   "strength": "soft",
+   "reason": "Citing evidence carries over from literary to technical reading"
+  },
+  {
+   "topicId": "mtx_en_whst_arg",
+   "prerequisiteId": "mt_gMSFymQlrW",
+   "strength": "soft",
+   "reason": "Argument evaluation supplies the model for arguing in a discipline"
+  },
+  {
+   "topicId": "mtx_en_lit_theme",
+   "prerequisiteId": "mtx_en_lit_evidence",
+   "strength": "hard",
+   "reason": "A theme claim is only as good as the evidence behind it"
+  },
+  {
+   "topicId": "mtx_en_lit_character",
+   "prerequisiteId": "mtx_en_lit_evidence",
+   "strength": "hard",
+   "reason": "Motive has to be inferred from quoted evidence"
+  },
+  {
+   "topicId": "mtx_en_lit_language",
+   "prerequisiteId": "mtx_en_lit_character",
+   "strength": "soft",
+   "reason": "Word choice is first noticed through how it colours a character"
+  },
+  {
+   "topicId": "mtx_en_lit_structure",
+   "prerequisiteId": "mtx_en_lit_evidence",
+   "strength": "hard",
+   "reason": "Structural claims also need textual evidence"
+  },
+  {
+   "topicId": "mtx_en_lit_pov",
+   "prerequisiteId": "mtx_en_lit_character",
+   "strength": "soft",
+   "reason": "A narrator's position is read through what they reveal about others"
+  },
+  {
+   "topicId": "mtx_en_lit_medium",
+   "prerequisiteId": "mtx_en_lit_structure",
+   "strength": "soft",
+   "reason": "Adaptation is studied by comparing structures across media"
+  },
+  {
+   "topicId": "mtx_en_lit_source",
+   "prerequisiteId": "mtx_en_lit_language",
+   "strength": "soft",
+   "reason": "Allusions work through the connotations of the borrowed material"
+  },
+  {
+   "topicId": "mtx_en_lit_band",
+   "prerequisiteId": "mtx_en_lit_pov",
+   "strength": "soft",
+   "reason": "Sustained reading is where perspective and structure are practised at length"
+  },
+  {
+   "topicId": "mtx_en_lit_evidence_adv",
+   "prerequisiteId": "mtx_en_lit_evidence",
+   "strength": "hard",
+   "reason": "Handling ambiguity is an extension of citing evidence"
+  },
+  {
+   "topicId": "mtx_en_lit_theme_adv",
+   "prerequisiteId": "mtx_en_lit_theme",
+   "strength": "hard",
+   "reason": "Two interacting themes presuppose single-theme tracking"
+  },
+  {
+   "topicId": "mtx_en_lit_choices_adv",
+   "prerequisiteId": "mtx_en_lit_character",
+   "strength": "hard",
+   "reason": "Authorial choice is read through character and plot development"
+  },
+  {
+   "topicId": "mtx_en_lit_words_adv",
+   "prerequisiteId": "mtx_en_lit_language",
+   "strength": "hard",
+   "reason": "Multiple meanings are an extension of connotation work"
+  },
+  {
+   "topicId": "mtx_en_lit_structure_adv",
+   "prerequisiteId": "mtx_en_lit_structure",
+   "strength": "hard",
+   "reason": "Whole-work structure extends scene-level structural analysis"
+  },
+  {
+   "topicId": "mtx_en_lit_irony_adv",
+   "prerequisiteId": "mtx_en_lit_words_adv",
+   "strength": "soft",
+   "reason": "Irony is a gap between stated and intended meaning, i.e. a meaning problem"
+  },
+  {
+   "topicId": "mtx_en_lit_readings_adv",
+   "prerequisiteId": "mtx_en_lit_medium",
+   "strength": "hard",
+   "reason": "Comparing adaptations is the base case of comparing interpretations"
+  },
+  {
+   "topicId": "mtx_en_lit_tradition_adv",
+   "prerequisiteId": "mtx_en_lit_theme_adv",
+   "strength": "soft",
+   "reason": "Traditions are recognised by shared themes treated differently"
+  },
+  {
+   "topicId": "mtx_en_lit_band_adv",
+   "prerequisiteId": "mtx_en_lit_evidence_adv",
+   "strength": "soft",
+   "reason": "Reading at band requires the evidence discipline in place"
+  },
+  {
+   "topicId": "mtx_en_info_central",
+   "prerequisiteId": "mtx_en_info_evidence",
+   "strength": "hard",
+   "reason": "A central idea is established from cited evidence"
+  },
+  {
+   "topicId": "mtx_en_info_unfold",
+   "prerequisiteId": "mtx_en_info_central",
+   "strength": "hard",
+   "reason": "Seeing how an idea develops presupposes identifying it"
+  },
+  {
+   "topicId": "mtx_en_info_words",
+   "prerequisiteId": "mtx_en_info_evidence",
+   "strength": "soft",
+   "reason": "Tone claims rest on quoted words"
+  },
+  {
+   "topicId": "mtx_en_info_structure",
+   "prerequisiteId": "mtx_en_info_unfold",
+   "strength": "hard",
+   "reason": "Structure explains the order in which the idea unfolds"
+  },
+  {
+   "topicId": "mtx_en_info_rhetoric",
+   "prerequisiteId": "mtx_en_info_structure",
+   "strength": "soft",
+   "reason": "Purpose is read off the choices the structure makes visible"
+  },
+  {
+   "topicId": "mtx_en_info_medium",
+   "prerequisiteId": "mtx_en_info_evidence",
+   "strength": "soft",
+   "reason": "Comparing accounts requires evidence from each"
+  },
+  {
+   "topicId": "mtx_en_info_argument",
+   "prerequisiteId": "mtx_en_info_rhetoric",
+   "strength": "hard",
+   "reason": "Judging reasoning requires knowing what the text is trying to do"
+  },
+  {
+   "topicId": "mtx_en_info_docs",
+   "prerequisiteId": "mtx_en_info_argument",
+   "strength": "soft",
+   "reason": "Founding documents are argued with, so argument evaluation comes first"
+  },
+  {
+   "topicId": "mtx_en_info_band",
+   "prerequisiteId": "mtx_en_info_unfold",
+   "strength": "soft",
+   "reason": "Sustained nonfiction reading practises idea development at length"
+  },
+  {
+   "topicId": "mtx_en_info_evidence_adv",
+   "prerequisiteId": "mtx_en_info_evidence",
+   "strength": "hard",
+   "reason": "Evidence work at 11-12 extends the 9-10 discipline"
+  },
+  {
+   "topicId": "mtx_en_info_central_adv",
+   "prerequisiteId": "mtx_en_info_central",
+   "strength": "hard",
+   "reason": "Two central ideas presuppose finding one"
+  },
+  {
+   "topicId": "mtx_en_info_unfold_adv",
+   "prerequisiteId": "mtx_en_info_unfold",
+   "strength": "hard",
+   "reason": "Idea interaction extends idea development"
+  },
+  {
+   "topicId": "mtx_en_info_words_adv",
+   "prerequisiteId": "mtx_en_info_words",
+   "strength": "hard",
+   "reason": "Tone and meaning work at 11-12 extends the 9-10 version"
+  },
+  {
+   "topicId": "mtx_en_info_structure_adv",
+   "prerequisiteId": "mtx_en_info_structure",
+   "strength": "hard",
+   "reason": "Judging effectiveness extends describing structure"
+  },
+  {
+   "topicId": "mtx_en_info_rhetoric_adv",
+   "prerequisiteId": "mtx_en_info_rhetoric",
+   "strength": "hard",
+   "reason": "Rhetorical analysis at 11-12 extends purpose analysis"
+  },
+  {
+   "topicId": "mtx_en_info_sources_adv",
+   "prerequisiteId": "mtx_en_info_medium",
+   "strength": "hard",
+   "reason": "Integrating sources begins with comparing accounts"
+  },
+  {
+   "topicId": "mtx_en_info_premises_adv",
+   "prerequisiteId": "mtx_en_info_argument",
+   "strength": "hard",
+   "reason": "Premises are what the earlier argument evaluation stops short of"
+  },
+  {
+   "topicId": "mtx_en_info_docs_adv",
+   "prerequisiteId": "mtx_en_info_docs",
+   "strength": "hard",
+   "reason": "Earlier documents are read again with premises and rhetoric in view"
+  },
+  {
+   "topicId": "mtx_en_info_band_adv",
+   "prerequisiteId": "mtx_en_info_central_adv",
+   "strength": "soft",
+   "reason": "Band-level reading practises the advanced central-idea work"
+  },
+  {
+   "topicId": "mtx_en_w_arg_evidence",
+   "prerequisiteId": "mtx_en_w_arg_claim",
+   "strength": "hard",
+   "reason": "Evidence is developed for a claim that already exists"
+  },
+  {
+   "topicId": "mtx_en_w_arg_style",
+   "prerequisiteId": "mtx_en_w_arg_evidence",
+   "strength": "hard",
+   "reason": "Stance and conclusion are settled once the evidence is arranged"
+  },
+  {
+   "topicId": "mtx_en_w_explain_finish",
+   "prerequisiteId": "mtx_en_w_explain",
+   "strength": "hard",
+   "reason": "Precision and conclusion presuppose a developed explanation"
+  },
+  {
+   "topicId": "mtx_en_w_production",
+   "prerequisiteId": "mtx_en_w_arg_evidence",
+   "strength": "hard",
+   "reason": "Revision works on writing that has a claim and evidence"
+  },
+  {
+   "topicId": "mtx_en_w_production",
+   "prerequisiteId": "mtx_en_w_explain_finish",
+   "strength": "soft",
+   "reason": "The same production cycle serves informational writing"
+  },
+  {
+   "topicId": "mtx_en_w_research",
+   "prerequisiteId": "mtx_en_w_production",
+   "strength": "hard",
+   "reason": "Research is carried out through the writing process already learned"
+  },
+  {
+   "topicId": "mtx_en_w_evidence_draw",
+   "prerequisiteId": "mtx_en_w_research",
+   "strength": "soft",
+   "reason": "Drawing evidence is what a research question finally demands"
+  },
+  {
+   "topicId": "mtx_en_w_evidence_draw",
+   "prerequisiteId": "mtx_en_lit_evidence",
+   "strength": "soft",
+   "reason": "The evidence comes from the literary reading skill"
+  },
+  {
+   "topicId": "mtx_en_w_arg_adv",
+   "prerequisiteId": "mtx_en_w_arg_style",
+   "strength": "hard",
+   "reason": "Advanced argument extends stance and conclusion work"
+  },
+  {
+   "topicId": "mtx_en_w_explain_adv",
+   "prerequisiteId": "mtx_en_w_explain_finish",
+   "strength": "hard",
+   "reason": "Advanced explanation extends the precision-and-finish stage"
+  },
+  {
+   "topicId": "mtx_en_w_narrative_adv",
+   "prerequisiteId": "mtx_en_w_narrative",
+   "strength": "hard",
+   "reason": "Narrative craft is developed further at 11-12"
+  },
+  {
+   "topicId": "mtx_en_w_production_adv",
+   "prerequisiteId": "mtx_en_w_production",
+   "strength": "hard",
+   "reason": "The production cycle is repeated with sharper judgement"
+  },
+  {
+   "topicId": "mtx_en_w_research_adv",
+   "prerequisiteId": "mtx_en_w_research",
+   "strength": "hard",
+   "reason": "Extended research extends the short research project"
+  },
+  {
+   "topicId": "mtx_en_w_research_adv",
+   "prerequisiteId": "mtx_en_info_sources_adv",
+   "strength": "soft",
+   "reason": "Synthesis depends on integrating multiple sources"
+  },
+  {
+   "topicId": "mtx_en_w_range_adv",
+   "prerequisiteId": "mtx_en_w_production_adv",
+   "strength": "soft",
+   "reason": "Range is demonstrated through a working production process"
+  },
+  {
+   "topicId": "mtx_en_g_style",
+   "prerequisiteId": "mtx_en_g_grammar",
+   "strength": "soft",
+   "reason": "Style choices are made from grammatical options"
+  },
+  {
+   "topicId": "mtx_en_g_grammar_adv",
+   "prerequisiteId": "mtx_en_g_grammar",
+   "strength": "hard",
+   "reason": "Usage questions extend grammatical control"
+  },
+  {
+   "topicId": "mtx_en_g_punct_adv",
+   "prerequisiteId": "mtx_en_g_punct",
+   "strength": "hard",
+   "reason": "Hyphenation and spelling extend punctuation conventions"
+  },
+  {
+   "topicId": "mtx_en_g_style_adv",
+   "prerequisiteId": "mtx_en_g_style",
+   "strength": "hard",
+   "reason": "Syntax for effect extends style-for-purpose work"
+  },
+  {
+   "topicId": "mtx_en_v_figurative",
+   "prerequisiteId": "mtx_en_v_context",
+   "strength": "hard",
+   "reason": "Figures of speech are read through word meaning in context"
+  },
+  {
+   "topicId": "mtx_en_v_academic",
+   "prerequisiteId": "mtx_en_v_context",
+   "strength": "soft",
+   "reason": "Academic words are learned by the same infer-and-verify route"
+  },
+  {
+   "topicId": "mtx_en_v_context_adv",
+   "prerequisiteId": "mtx_en_v_context",
+   "strength": "hard",
+   "reason": "Multiple senses extend the meaning-in-context procedure"
+  },
+  {
+   "topicId": "mtx_en_v_figurative_adv",
+   "prerequisiteId": "mtx_en_v_figurative",
+   "strength": "hard",
+   "reason": "Figurative analysis at 11-12 extends the 9-10 version"
+  },
+  {
+   "topicId": "mtx_en_v_academic_adv",
+   "prerequisiteId": "mtx_en_v_academic",
+   "strength": "hard",
+   "reason": "Independent vocabulary gathering extends taught academic vocabulary"
+  },
+  {
+   "topicId": "mtx_en_sl_sources",
+   "prerequisiteId": "mtx_en_sl_discussion",
+   "strength": "hard",
+   "reason": "Evaluating sources presupposes discussing them"
+  },
+  {
+   "topicId": "mtx_en_sl_present",
+   "prerequisiteId": "mtx_en_sl_sources",
+   "strength": "soft",
+   "reason": "Presentation organises the material already evaluated"
+  },
+  {
+   "topicId": "mtx_en_sl_discussion_adv",
+   "prerequisiteId": "mtx_en_sl_discussion",
+   "strength": "hard",
+   "reason": "Advanced discussion extends the collaborative form"
+  },
+  {
+   "topicId": "mtx_en_sl_sources_adv",
+   "prerequisiteId": "mtx_en_sl_sources",
+   "strength": "hard",
+   "reason": "Credibility judgement extends source evaluation"
+  },
+  {
+   "topicId": "mtx_en_sl_present_adv",
+   "prerequisiteId": "mtx_en_sl_present",
+   "strength": "hard",
+   "reason": "Advanced presentation extends presenting findings"
+  },
+  {
+   "topicId": "mtx_en_rh_craft",
+   "prerequisiteId": "mtx_en_rh_evidence",
+   "strength": "hard",
+   "reason": "Craft and point of view are read from sources already cited"
+  },
+  {
+   "topicId": "mtx_en_rh_integrate",
+   "prerequisiteId": "mtx_en_rh_craft",
+   "strength": "soft",
+   "reason": "Integration follows from reading each source's craft"
+  },
+  {
+   "topicId": "mtx_en_rh_adv_core",
+   "prerequisiteId": "mtx_en_rh_evidence",
+   "strength": "hard",
+   "reason": "Advanced source analysis extends citation work"
+  },
+  {
+   "topicId": "mtx_en_rh_adv_integrate",
+   "prerequisiteId": "mtx_en_rh_adv_core",
+   "strength": "hard",
+   "reason": "Integration extends single-source analysis"
+  },
+  {
+   "topicId": "mtx_en_rst_craft",
+   "prerequisiteId": "mtx_en_rst_read",
+   "strength": "hard",
+   "reason": "Purpose and structure are analysed on text already read"
+  },
+  {
+   "topicId": "mtx_en_rst_integrate",
+   "prerequisiteId": "mtx_en_rst_craft",
+   "strength": "soft",
+   "reason": "Data integration follows from reading purpose and structure"
+  },
+  {
+   "topicId": "mtx_en_rst_adv",
+   "prerequisiteId": "mtx_en_rst_read",
+   "strength": "hard",
+   "reason": "Complex procedure work extends following a procedure"
+  },
+  {
+   "topicId": "mtx_en_rst_adv_integrate",
+   "prerequisiteId": "mtx_en_rst_adv",
+   "strength": "hard",
+   "reason": "Evaluation extends analysis of complex text"
+  },
+  {
+   "topicId": "mtx_en_whst_explain",
+   "prerequisiteId": "mtx_en_whst_arg",
+   "strength": "hard",
+   "reason": "Explanation is written after arguing in the same discipline"
+  },
+  {
+   "topicId": "mtx_en_whst_narrative",
+   "prerequisiteId": "mtx_en_whst_arg",
+   "strength": "soft",
+   "reason": "Narrative accounts share the evidence discipline of content-area argument"
+  },
+  {
+   "topicId": "mtx_en_whst_research",
+   "prerequisiteId": "mtx_en_whst_explain",
+   "strength": "hard",
+   "reason": "Research writing extends explanatory writing in the discipline"
+  },
+  {
+   "topicId": "mtx_en_whst_arg_adv",
+   "prerequisiteId": "mtx_en_whst_arg",
+   "strength": "hard",
+   "reason": "Advanced content-area argument extends the 9-10 form"
+  },
+  {
+   "topicId": "mtx_en_whst_explain_adv",
+   "prerequisiteId": "mtx_en_whst_explain",
+   "strength": "hard",
+   "reason": "Advanced explanation extends the 9-10 explanation"
+  },
+  {
+   "topicId": "mtx_en_whst_research_adv",
+   "prerequisiteId": "mtx_en_whst_research",
+   "strength": "hard",
+   "reason": "Sustained research extends the short content-area project"
+  },
+  {
+   "topicId": "mtx_en_whst_arg",
+   "prerequisiteId": "mtx_en_w_arg_claim",
+   "strength": "soft",
+   "reason": "Content-area argument reuses the claim-and-reason form"
+  },
+  {
+   "topicId": "mtx_en_rh_evidence",
+   "prerequisiteId": "mtx_en_info_evidence",
+   "strength": "soft",
+   "reason": "Source reading reuses the evidence discipline of informational text"
+  },
+  {
+   "topicId": "mtx_en_w_evidence_draw",
+   "prerequisiteId": "mtx_en_lit_evidence_adv",
+   "strength": "soft",
+   "reason": "Written analysis can only quote as well as the literary evidence itself was read"
+  },
+  {
+   "topicId": "mtx_en_w_evidence_draw",
+   "prerequisiteId": "mtx_en_info_central_adv",
+   "strength": "soft",
+   "reason": "Drawing evidence from nonfiction requires having found the central idea first"
+  },
+  {
+   "topicId": "mtx_en_whst_research",
+   "prerequisiteId": "mtx_en_rh_integrate",
+   "strength": "soft",
+   "reason": "Content-area research writing starts from sources already integrated in history reading"
+  },
+  {
+   "topicId": "mtx_en_whst_research",
+   "prerequisiteId": "mtx_en_rst_integrate",
+   "strength": "soft",
+   "reason": "The same research task needs data and technical information already integrated"
+  },
+  {
+   "topicId": "mtx_en_whst_research_adv",
+   "prerequisiteId": "mtx_en_rh_adv_integrate",
+   "strength": "soft",
+   "reason": "Sustained research assumes sources have been compared and judged"
+  },
+  {
+   "topicId": "mtx_en_whst_research_adv",
+   "prerequisiteId": "mtx_en_rst_adv_integrate",
+   "strength": "soft",
+   "reason": "Sustained research assumes technical findings have been compared"
+  },
+  {
+   "topicId": "mtx_en_lit_words_adv",
+   "prerequisiteId": "mtx_en_v_context_adv",
+   "strength": "soft",
+   "reason": "Reading multiple meanings presupposes settling which sense a word carries"
+  },
+  {
+   "topicId": "mtx_en_w_production_adv",
+   "prerequisiteId": "mtx_en_g_style_adv",
+   "strength": "soft",
+   "reason": "Syntax-for-effect is a revision move the production cycle draws on"
+  },
+  {
+   "topicId": "mtx_en_sl_present_adv",
+   "prerequisiteId": "mtx_en_w_research_adv",
+   "strength": "soft",
+   "reason": "Presenting findings depends on research that has already been synthesised"
+  }
+ ]
+}

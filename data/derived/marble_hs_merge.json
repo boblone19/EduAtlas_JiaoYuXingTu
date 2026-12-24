@@ -1,6 +1,6 @@
 {
- "version": 1,
- "note": "高中扩展层索引。base 的权威源是 data/cache/marble/topics.json，此处只记它的年龄带汇总，不复制条目；ext 条目带 in/out 度数、seam（挂了几个接缝到 base）与认领的 CCSS 码。",
+ "version": 2,
+ "note": "高中扩展层索引（多科目）。base 的权威源是 data/cache/marble/topics.json，此处只记它的年龄带汇总，不复制条目；ext 条目带 in/out 度数、seam（挂了几个接缝到 base）与认领的课标码（完整键 slug:code）。",
  "base": {
   "repo": "https://github.com/withmarbleapp/os-taxonomy",
   "file": "data/topics.json",
@@ -8,13 +8,29 @@
   "topicCount": 1810,
   "edgeCount": 3796
  },
+ "subjects": [
+  {
+   "subject": "Mathematics",
+   "topics": "topics_hs.json",
+   "deps": "dependencies_hs.json",
+   "topicCount": 104,
+   "edgeCount": 210
+  },
+  {
+   "subject": "English",
+   "topics": "topics_hs_english.json",
+   "deps": "dependencies_hs_english.json",
+   "topicCount": 88,
+   "edgeCount": 109
+  }
+ ],
  "counts": {
   "baseTopics": 1810,
-  "extTopics": 104,
-  "mergedTopics": 1914,
+  "extTopics": 192,
+  "mergedTopics": 2002,
   "baseEdges": 3796,
-  "extEdges": 210,
-  "mergedEdges": 4006
+  "extEdges": 319,
+  "mergedEdges": 4115
  },
  "baseByAgeEnd": {
   "<=8": 488,
@@ -23,18 +39,28 @@
   "14-15": 110,
   ">15": 0
  },
+ "extBySubject": {
+  "Mathematics": 104,
+  "English": 88
+ },
  "extByGrade": {
-  "G9": 22,
-  "G10": 32,
-  "G11": 35,
-  "G12": 15
+  "G9": 41,
+  "G10": 56,
+  "G11": 60,
+  "G12": 35
  },
  "extByDomain": {
   "Algebra": 51,
+  "Reading Comprehension": 38,
   "Geometry": 33,
+  "English Thinking": 17,
+  "Writing Composition": 15,
   "Probability": 7,
   "Number Representation & Place Value": 6,
   "Data & Statistics": 6,
+  "Grammar & Punctuation": 6,
+  "Vocabulary": 6,
+  "Speaking & Listening": 6,
   "Mathematical Thinking": 1
  },
  "extRoots": [],
@@ -55,7 +81,40 @@
   "mtx_calc_polar",
   "mtx_calc_vec_motion",
   "mtx_ser_power",
-  "mtx_calc_matrix_det"
+  "mtx_calc_matrix_det",
+  "mtx_en_lit_source",
+  "mtx_en_lit_band",
+  "mtx_en_lit_choices_adv",
+  "mtx_en_lit_structure_adv",
+  "mtx_en_lit_irony_adv",
+  "mtx_en_lit_readings_adv",
+  "mtx_en_lit_tradition_adv",
+  "mtx_en_lit_band_adv",
+  "mtx_en_info_band",
+  "mtx_en_info_evidence_adv",
+  "mtx_en_info_unfold_adv",
+  "mtx_en_info_words_adv",
+  "mtx_en_info_structure_adv",
+  "mtx_en_info_rhetoric_adv",
+  "mtx_en_info_premises_adv",
+  "mtx_en_info_docs_adv",
+  "mtx_en_info_band_adv",
+  "mtx_en_w_evidence_draw",
+  "mtx_en_w_arg_adv",
+  "mtx_en_w_explain_adv",
+  "mtx_en_w_narrative_adv",
+  "mtx_en_w_range_adv",
+  "mtx_en_g_grammar_adv",
+  "mtx_en_g_punct_adv",
+  "mtx_en_v_figurative_adv",
+  "mtx_en_v_academic_adv",
+  "mtx_en_sl_discussion_adv",
+  "mtx_en_sl_sources_adv",
+  "mtx_en_sl_present_adv",
+  "mtx_en_whst_narrative",
+  "mtx_en_whst_arg_adv",
+  "mtx_en_whst_explain_adv",
+  "mtx_en_whst_research_adv"
  ],
  "extTopics": [
   {
@@ -73,8 +132,8 @@
    "out": 2,
    "seam": 2,
    "codes": [
-    "N-RN.1",
-    "N-RN.2"
+    "ccss-math:N-RN.1",
+    "ccss-math:N-RN.2"
    ]
   },
   {
@@ -92,7 +151,7 @@
    "out": 1,
    "seam": 1,
    "codes": [
-    "N-RN.3"
+    "ccss-math:N-RN.3"
    ]
   },
   {
@@ -110,9 +169,9 @@
    "out": 1,
    "seam": 1,
    "codes": [
-    "N-Q.1",
-    "N-Q.2",
-    "N-Q.3"
+    "ccss-math:N-Q.1",
+    "ccss-math:N-Q.2",
+    "ccss-math:N-Q.3"
    ]
   },
   {
@@ -130,9 +189,9 @@
    "out": 1,
    "seam": 2,
    "codes": [
-    "N-CN.1",
-    "N-CN.2",
-    "N-CN.3"
+    "ccss-math:N-CN.1",
+    "ccss-math:N-CN.2",
+    "ccss-math:N-CN.3"
    ]
   },
   {
@@ -150,9 +209,9 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "N-CN.4",
-    "N-CN.5",
-    "N-CN.6"
+    "ccss-math:N-CN.4",
+    "ccss-math:N-CN.5",
+    "ccss-math:N-CN.6"
    ]
   },
   {
@@ -170,9 +229,9 @@
    "out": 0,
    "seam": 0,
    "codes": [
-    "N-CN.7",
-    "N-CN.8",
-    "N-CN.9"
+    "ccss-math:N-CN.7",
+    "ccss-math:N-CN.8",
+    "ccss-math:N-CN.9"
    ]
   },
   {
@@ -190,7 +249,7 @@
    "out": 2,
    "seam": 2,
    "codes": [
-    "A-APR.1"
+    "ccss-math:A-APR.1"
    ]
   },
   {
@@ -208,8 +267,8 @@
    "out": 3,
    "seam": 1,
    "codes": [
-    "A-APR.2",
-    "A-APR.3"
+    "ccss-math:A-APR.2",
+    "ccss-math:A-APR.3"
    ]
   },
   {
@@ -227,8 +286,8 @@
    "out": 2,
    "seam": 0,
    "codes": [
-    "A-APR.4",
-    "A-APR.5"
+    "ccss-math:A-APR.4",
+    "ccss-math:A-APR.5"
    ]
   },
   {
@@ -246,8 +305,8 @@
    "out": 2,
    "seam": 0,
    "codes": [
-    "A-APR.6",
-    "A-APR.7"
+    "ccss-math:A-APR.6",
+    "ccss-math:A-APR.7"
    ]
   },
   {
@@ -265,9 +324,9 @@
    "out": 6,
    "seam": 2,
    "codes": [
-    "A-REI.4",
-    "A-REI.4.a",
-    "A-REI.4.b"
+    "ccss-math:A-REI.4",
+    "ccss-math:A-REI.4.a",
+    "ccss-math:A-REI.4.b"
    ]
   },
   {
@@ -285,7 +344,7 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "A-REI.2"
+    "ccss-math:A-REI.2"
    ]
   },
   {
@@ -303,8 +362,8 @@
    "out": 1,
    "seam": 1,
    "codes": [
-    "A-REI.1",
-    "A-REI.3"
+    "ccss-math:A-REI.1",
+    "ccss-math:A-REI.3"
    ]
   },
   {
@@ -322,7 +381,7 @@
    "out": 0,
    "seam": 0,
    "codes": [
-    "A-REI.12"
+    "ccss-math:A-REI.12"
    ]
   },
   {
@@ -340,8 +399,8 @@
    "out": 2,
    "seam": 0,
    "codes": [
-    "A-REI.10",
-    "A-REI.11"
+    "ccss-math:A-REI.10",
+    "ccss-math:A-REI.11"
    ]
   },
   {
@@ -359,8 +418,8 @@
    "out": 3,
    "seam": 1,
    "codes": [
-    "A-REI.5",
-    "A-REI.6"
+    "ccss-math:A-REI.5",
+    "ccss-math:A-REI.6"
    ]
   },
   {
@@ -378,7 +437,7 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "A-REI.7"
+    "ccss-math:A-REI.7"
    ]
   },
   {
@@ -396,8 +455,8 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "A-REI.8",
-    "A-REI.9"
+    "ccss-math:A-REI.8",
+    "ccss-math:A-REI.9"
    ]
   },
   {
@@ -415,9 +474,9 @@
    "out": 1,
    "seam": 1,
    "codes": [
-    "A-CED.1",
-    "A-CED.2",
-    "A-CED.3"
+    "ccss-math:A-CED.1",
+    "ccss-math:A-CED.2",
+    "ccss-math:A-CED.3"
    ]
   },
   {
@@ -435,7 +494,7 @@
    "out": 2,
    "seam": 1,
    "codes": [
-    "A-CED.4"
+    "ccss-math:A-CED.4"
    ]
   },
   {
@@ -453,9 +512,9 @@
    "out": 1,
    "seam": 1,
    "codes": [
-    "A-SSE.1",
-    "A-SSE.1.a",
-    "A-SSE.1.b"
+    "ccss-math:A-SSE.1",
+    "ccss-math:A-SSE.1.a",
+    "ccss-math:A-SSE.1.b"
    ]
   },
   {
@@ -473,10 +532,10 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "A-SSE.2",
-    "A-SSE.3",
-    "A-SSE.3.a",
-    "A-SSE.3.c"
+    "ccss-math:A-SSE.2",
+    "ccss-math:A-SSE.3",
+    "ccss-math:A-SSE.3.a",
+    "ccss-math:A-SSE.3.c"
    ]
   },
   {
@@ -494,8 +553,8 @@
    "out": 3,
    "seam": 1,
    "codes": [
-    "A-SSE.3.b",
-    "F-IF.8a"
+    "ccss-math:A-SSE.3.b",
+    "ccss-math:F-IF.8a"
    ]
   },
   {
@@ -513,8 +572,8 @@
    "out": 2,
    "seam": 0,
    "codes": [
-    "A-SSE.4",
-    "F-BF.2"
+    "ccss-math:A-SSE.4",
+    "ccss-math:F-BF.2"
    ]
   },
   {
@@ -532,8 +591,8 @@
    "out": 7,
    "seam": 1,
    "codes": [
-    "F-IF.1",
-    "F-IF.2"
+    "ccss-math:F-IF.1",
+    "ccss-math:F-IF.2"
    ]
   },
   {
@@ -551,9 +610,9 @@
    "out": 3,
    "seam": 0,
    "codes": [
-    "F-IF.4",
-    "F-IF.5",
-    "F-IF.6"
+    "ccss-math:F-IF.4",
+    "ccss-math:F-IF.5",
+    "ccss-math:F-IF.6"
    ]
   },
   {
@@ -571,7 +630,7 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "F-IF.9"
+    "ccss-math:F-IF.9"
    ]
   },
   {
@@ -589,7 +648,7 @@
    "out": 1,
    "seam": 1,
    "codes": [
-    "F-IF.7a"
+    "ccss-math:F-IF.7a"
    ]
   },
   {
@@ -607,8 +666,8 @@
    "out": 2,
    "seam": 1,
    "codes": [
-    "F-IF.7b",
-    "F-IF.7c"
+    "ccss-math:F-IF.7b",
+    "ccss-math:F-IF.7c"
    ]
   },
   {
@@ -626,7 +685,8 @@
    "out": 3,
    "seam": 0,
    "codes": [
-    "F-IF.7d"
+    "ccss-math:F-IF.7d",
+    "ap-precalculus:U1/polynomial-rational"
    ]
   },
   {
@@ -644,7 +704,8 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "F-IF.7e"
+    "ccss-math:F-IF.7e",
+    "ap-precalculus:U2/exponential-log"
    ]
   },
   {
@@ -662,7 +723,7 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "F-IF.8b"
+    "ccss-math:F-IF.8b"
    ]
   },
   {
@@ -680,9 +741,9 @@
    "out": 2,
    "seam": 1,
    "codes": [
-    "F-IF.3",
-    "F-BF.1a",
-    "F-BF.2"
+    "ccss-math:F-IF.3",
+    "ccss-math:F-BF.1a",
+    "ccss-math:F-BF.2"
    ]
   },
   {
@@ -700,8 +761,8 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "F-BF.1b",
-    "F-BF.1c"
+    "ccss-math:F-BF.1b",
+    "ccss-math:F-BF.1c"
    ]
   },
   {
@@ -719,7 +780,7 @@
    "out": 2,
    "seam": 1,
    "codes": [
-    "F-BF.3"
+    "ccss-math:F-BF.3"
    ]
   },
   {
@@ -737,10 +798,10 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "F-BF.4a",
-    "F-BF.4b",
-    "F-BF.4c",
-    "F-BF.4d"
+    "ccss-math:F-BF.4a",
+    "ccss-math:F-BF.4b",
+    "ccss-math:F-BF.4c",
+    "ccss-math:F-BF.4d"
    ]
   },
   {
@@ -758,10 +819,10 @@
    "out": 4,
    "seam": 1,
    "codes": [
-    "F-LE.1a",
-    "F-LE.1c",
-    "F-LE.2",
-    "F-LE.5"
+    "ccss-math:F-LE.1a",
+    "ccss-math:F-LE.1c",
+    "ccss-math:F-LE.2",
+    "ccss-math:F-LE.5"
    ]
   },
   {
@@ -779,7 +840,7 @@
    "out": 4,
    "seam": 1,
    "codes": [
-    "F-LE.1b"
+    "ccss-math:F-LE.1b"
    ]
   },
   {
@@ -797,7 +858,7 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "F-LE.3"
+    "ccss-math:F-LE.3"
    ]
   },
   {
@@ -815,8 +876,8 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "F-LE.4",
-    "F-BF.5"
+    "ccss-math:F-LE.4",
+    "ccss-math:F-BF.5"
    ]
   },
   {
@@ -834,7 +895,7 @@
    "out": 2,
    "seam": 1,
    "codes": [
-    "HSG-CO.A.1"
+    "ccss-math:HSG-CO.A.1"
    ]
   },
   {
@@ -852,12 +913,12 @@
    "out": 1,
    "seam": 2,
    "codes": [
-    "HSG-CO.A.2",
-    "HSG-CO.A.3",
-    "HSG-CO.A.4",
-    "HSG-CO.A.5",
-    "HSG-CO.B.6",
-    "HSG-CO.B.7"
+    "ccss-math:HSG-CO.A.2",
+    "ccss-math:HSG-CO.A.3",
+    "ccss-math:HSG-CO.A.4",
+    "ccss-math:HSG-CO.A.5",
+    "ccss-math:HSG-CO.B.6",
+    "ccss-math:HSG-CO.B.7"
    ]
   },
   {
@@ -875,10 +936,10 @@
    "out": 2,
    "seam": 1,
    "codes": [
-    "HSG-CO.B.8",
-    "HSG-CO.C.9",
-    "HSG-CO.C.10",
-    "HSG-CO.C.11"
+    "ccss-math:HSG-CO.B.8",
+    "ccss-math:HSG-CO.C.9",
+    "ccss-math:HSG-CO.C.10",
+    "ccss-math:HSG-CO.C.11"
    ]
   },
   {
@@ -896,8 +957,8 @@
    "out": 1,
    "seam": 1,
    "codes": [
-    "HSG-CO.D.12",
-    "HSG-CO.D.13"
+    "ccss-math:HSG-CO.D.12",
+    "ccss-math:HSG-CO.D.13"
    ]
   },
   {
@@ -915,11 +976,11 @@
    "out": 2,
    "seam": 1,
    "codes": [
-    "HSG-SRT.A.1",
-    "HSG-SRT.A.1.a",
-    "HSG-SRT.A.1.b",
-    "HSG-SRT.A.2",
-    "HSG-SRT.A.3"
+    "ccss-math:HSG-SRT.A.1",
+    "ccss-math:HSG-SRT.A.1.a",
+    "ccss-math:HSG-SRT.A.1.b",
+    "ccss-math:HSG-SRT.A.2",
+    "ccss-math:HSG-SRT.A.3"
    ]
   },
   {
@@ -937,8 +998,8 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "HSG-SRT.B.4",
-    "HSG-SRT.B.5"
+    "ccss-math:HSG-SRT.B.4",
+    "ccss-math:HSG-SRT.B.5"
    ]
   },
   {
@@ -956,8 +1017,8 @@
    "out": 4,
    "seam": 1,
    "codes": [
-    "HSG-SRT.C.6",
-    "HSG-SRT.C.7"
+    "ccss-math:HSG-SRT.C.6",
+    "ccss-math:HSG-SRT.C.7"
    ]
   },
   {
@@ -975,7 +1036,7 @@
    "out": 1,
    "seam": 1,
    "codes": [
-    "HSG-SRT.C.8"
+    "ccss-math:HSG-SRT.C.8"
    ]
   },
   {
@@ -993,9 +1054,9 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "HSG-SRT.D.9",
-    "HSG-SRT.D.10",
-    "HSG-SRT.D.11"
+    "ccss-math:HSG-SRT.D.9",
+    "ccss-math:HSG-SRT.D.10",
+    "ccss-math:HSG-SRT.D.11"
    ]
   },
   {
@@ -1013,8 +1074,8 @@
    "out": 3,
    "seam": 2,
    "codes": [
-    "HSG-C.A.1",
-    "HSG-C.A.2"
+    "ccss-math:HSG-C.A.1",
+    "ccss-math:HSG-C.A.2"
    ]
   },
   {
@@ -1032,8 +1093,8 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "HSG-C.A.3",
-    "HSG-C.A.4"
+    "ccss-math:HSG-C.A.3",
+    "ccss-math:HSG-C.A.4"
    ]
   },
   {
@@ -1051,7 +1112,7 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "HSG-C.B.5"
+    "ccss-math:HSG-C.B.5"
    ]
   },
   {
@@ -1069,7 +1130,7 @@
    "out": 3,
    "seam": 1,
    "codes": [
-    "HSG-GPE.A.1"
+    "ccss-math:HSG-GPE.A.1"
    ]
   },
   {
@@ -1087,7 +1148,7 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "HSG-GPE.A.2"
+    "ccss-math:HSG-GPE.A.2"
    ]
   },
   {
@@ -1105,7 +1166,7 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "HSG-GPE.A.3"
+    "ccss-math:HSG-GPE.A.3"
    ]
   },
   {
@@ -1123,10 +1184,10 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "HSG-GPE.B.4",
-    "HSG-GPE.B.5",
-    "HSG-GPE.B.6",
-    "HSG-GPE.B.7"
+    "ccss-math:HSG-GPE.B.4",
+    "ccss-math:HSG-GPE.B.5",
+    "ccss-math:HSG-GPE.B.6",
+    "ccss-math:HSG-GPE.B.7"
    ]
   },
   {
@@ -1144,9 +1205,9 @@
    "out": 3,
    "seam": 2,
    "codes": [
-    "HSG-GMD.A.1",
-    "HSG-GMD.A.2",
-    "HSG-GMD.A.3"
+    "ccss-math:HSG-GMD.A.1",
+    "ccss-math:HSG-GMD.A.2",
+    "ccss-math:HSG-GMD.A.3"
    ]
   },
   {
@@ -1164,7 +1225,7 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "HSG-GMD.B.4"
+    "ccss-math:HSG-GMD.B.4"
    ]
   },
   {
@@ -1182,9 +1243,9 @@
    "out": 0,
    "seam": 0,
    "codes": [
-    "HSG-MG.A.1",
-    "HSG-MG.A.2",
-    "HSG-MG.A.3"
+    "ccss-math:HSG-MG.A.1",
+    "ccss-math:HSG-MG.A.2",
+    "ccss-math:HSG-MG.A.3"
    ]
   },
   {
@@ -1202,14 +1263,14 @@
    "out": 3,
    "seam": 1,
    "codes": [
-    "N-VM.1",
-    "N-VM.2",
-    "N-VM.3",
-    "N-VM.4a",
-    "N-VM.4b",
-    "N-VM.4c",
-    "N-VM.5a",
-    "N-VM.5b"
+    "ccss-math:N-VM.1",
+    "ccss-math:N-VM.2",
+    "ccss-math:N-VM.3",
+    "ccss-math:N-VM.4a",
+    "ccss-math:N-VM.4b",
+    "ccss-math:N-VM.4c",
+    "ccss-math:N-VM.5a",
+    "ccss-math:N-VM.5b"
    ]
   },
   {
@@ -1227,13 +1288,13 @@
    "out": 2,
    "seam": 0,
    "codes": [
-    "N-VM.6",
-    "N-VM.7",
-    "N-VM.8",
-    "N-VM.9",
-    "N-VM.10",
-    "N-VM.11",
-    "N-VM.12"
+    "ccss-math:N-VM.6",
+    "ccss-math:N-VM.7",
+    "ccss-math:N-VM.8",
+    "ccss-math:N-VM.9",
+    "ccss-math:N-VM.10",
+    "ccss-math:N-VM.11",
+    "ccss-math:N-VM.12"
    ]
   },
   {
@@ -1251,10 +1312,10 @@
    "out": 7,
    "seam": 1,
    "codes": [
-    "F-TF.1",
-    "F-TF.2",
-    "F-TF.3",
-    "F-TF.4"
+    "ccss-math:F-TF.1",
+    "ccss-math:F-TF.2",
+    "ccss-math:F-TF.3",
+    "ccss-math:F-TF.4"
    ]
   },
   {
@@ -1272,7 +1333,7 @@
    "out": 0,
    "seam": 0,
    "codes": [
-    "F-TF.5"
+    "ccss-math:F-TF.5"
    ]
   },
   {
@@ -1290,8 +1351,8 @@
    "out": 0,
    "seam": 0,
    "codes": [
-    "F-TF.6",
-    "F-TF.7"
+    "ccss-math:F-TF.6",
+    "ccss-math:F-TF.7"
    ]
   },
   {
@@ -1309,8 +1370,8 @@
    "out": 0,
    "seam": 0,
    "codes": [
-    "F-TF.8",
-    "F-TF.9"
+    "ccss-math:F-TF.8",
+    "ccss-math:F-TF.9"
    ]
   },
   {
@@ -1328,10 +1389,10 @@
    "out": 3,
    "seam": 2,
    "codes": [
-    "S-ID.1",
-    "S-ID.2",
-    "S-ID.3",
-    "S-ID.4"
+    "ccss-math:S-ID.1",
+    "ccss-math:S-ID.2",
+    "ccss-math:S-ID.3",
+    "ccss-math:S-ID.4"
    ]
   },
   {
@@ -1349,7 +1410,7 @@
    "out": 1,
    "seam": 1,
    "codes": [
-    "S-ID.5"
+    "ccss-math:S-ID.5"
    ]
   },
   {
@@ -1367,10 +1428,10 @@
    "out": 1,
    "seam": 1,
    "codes": [
-    "S-ID.6",
-    "S-ID.6.a",
-    "S-ID.6.b",
-    "S-ID.6.c"
+    "ccss-math:S-ID.6",
+    "ccss-math:S-ID.6.a",
+    "ccss-math:S-ID.6.b",
+    "ccss-math:S-ID.6.c"
    ]
   },
   {
@@ -1388,9 +1449,9 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "S-ID.7",
-    "S-ID.8",
-    "S-ID.9"
+    "ccss-math:S-ID.7",
+    "ccss-math:S-ID.8",
+    "ccss-math:S-ID.9"
    ]
   },
   {
@@ -1408,9 +1469,9 @@
    "out": 2,
    "seam": 1,
    "codes": [
-    "S-IC.1",
-    "S-IC.2",
-    "S-IC.3"
+    "ccss-math:S-IC.1",
+    "ccss-math:S-IC.2",
+    "ccss-math:S-IC.3"
    ]
   },
   {
@@ -1428,9 +1489,9 @@
    "out": 0,
    "seam": 0,
    "codes": [
-    "S-IC.4",
-    "S-IC.5",
-    "S-IC.6"
+    "ccss-math:S-IC.4",
+    "ccss-math:S-IC.5",
+    "ccss-math:S-IC.6"
    ]
   },
   {
@@ -1448,9 +1509,9 @@
    "out": 2,
    "seam": 1,
    "codes": [
-    "S-CP.1",
-    "S-CP.2",
-    "S-CP.4"
+    "ccss-math:S-CP.1",
+    "ccss-math:S-CP.2",
+    "ccss-math:S-CP.4"
    ]
   },
   {
@@ -1468,9 +1529,9 @@
    "out": 2,
    "seam": 0,
    "codes": [
-    "S-CP.3",
-    "S-CP.5",
-    "S-CP.6"
+    "ccss-math:S-CP.3",
+    "ccss-math:S-CP.5",
+    "ccss-math:S-CP.6"
    ]
   },
   {
@@ -1488,8 +1549,8 @@
    "out": 1,
    "seam": 1,
    "codes": [
-    "S-CP.7",
-    "S-CP.8"
+    "ccss-math:S-CP.7",
+    "ccss-math:S-CP.8"
    ]
   },
   {
@@ -1507,7 +1568,7 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "S-CP.9"
+    "ccss-math:S-CP.9"
    ]
   },
   {
@@ -1525,10 +1586,10 @@
    "out": 2,
    "seam": 0,
    "codes": [
-    "S-MD.1",
-    "S-MD.2",
-    "S-MD.3",
-    "S-MD.4"
+    "ccss-math:S-MD.1",
+    "ccss-math:S-MD.2",
+    "ccss-math:S-MD.3",
+    "ccss-math:S-MD.4"
    ]
   },
   {
@@ -1546,11 +1607,11 @@
    "out": 0,
    "seam": 0,
    "codes": [
-    "S-MD.5",
-    "S-MD.5.a",
-    "S-MD.5.b",
-    "S-MD.6",
-    "S-MD.7"
+    "ccss-math:S-MD.5",
+    "ccss-math:S-MD.5.a",
+    "ccss-math:S-MD.5.b",
+    "ccss-math:S-MD.6",
+    "ccss-math:S-MD.7"
    ]
   },
   {
@@ -1568,8 +1629,8 @@
    "out": 2,
    "seam": 1,
    "codes": [
-    "F-BF.2",
-    "F-LE.2"
+    "ccss-math:F-BF.2",
+    "ccss-math:F-LE.2"
    ]
   },
   {
@@ -1586,7 +1647,9 @@
    "in": 2,
    "out": 1,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ib-math-aa-hl:T1/induction"
+   ]
   },
   {
    "id": "mtx_cal_deriv_def",
@@ -1603,7 +1666,8 @@
    "out": 2,
    "seam": 0,
    "codes": [
-    "F-IF.6"
+    "ccss-math:F-IF.6",
+    "ap-calculus-ab:U2/deriv-def"
    ]
   },
   {
@@ -1620,7 +1684,10 @@
    "in": 3,
    "out": 3,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-ab:U2/rules",
+    "ap-calculus-ab:U3/chain-rule"
+   ]
   },
   {
    "id": "mtx_cal_deriv_apply",
@@ -1636,7 +1703,11 @@
    "in": 3,
    "out": 0,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-ab:U5/analyze",
+    "ap-calculus-ab:U5/optimize",
+    "ap-calculus-ab:U4/context"
+   ]
   },
   {
    "id": "mtx_v2_basis",
@@ -1653,9 +1724,10 @@
    "out": 4,
    "seam": 0,
    "codes": [
-    "N-VM.1",
-    "N-VM.4a",
-    "N-VM.4b"
+    "ccss-math:N-VM.1",
+    "ccss-math:N-VM.4a",
+    "ccss-math:N-VM.4b",
+    "ap-precalculus:U4/vectors"
    ]
   },
   {
@@ -1672,7 +1744,10 @@
    "in": 3,
    "out": 1,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ib-math-aa-hl:T3/dot-product",
+    "ap-precalculus:U4/vectors"
+   ]
   },
   {
    "id": "mtx_v3_coords",
@@ -1688,7 +1763,9 @@
    "in": 2,
    "out": 1,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ib-math-aa-hl:T3/space-vectors"
+   ]
   },
   {
    "id": "mtx_v3_ops",
@@ -1704,7 +1781,10 @@
    "in": 3,
    "out": 1,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ib-math-aa-hl:T3/space-vectors",
+    "ib-math-aa-hl:T3/cross-product"
+   ]
   },
   {
    "id": "mtx_v3_app",
@@ -1720,7 +1800,10 @@
    "in": 3,
    "out": 0,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ib-math-aa-hl:T3/planes-lines",
+    "ib-math-aa-hl:T3/cross-product"
+   ]
   },
   {
    "id": "mtx_g_line_eq",
@@ -1737,9 +1820,9 @@
    "out": 2,
    "seam": 1,
    "codes": [
-    "HSG-GPE.B.4",
-    "HSG-GPE.B.5",
-    "HSG-GPE.B.6"
+    "ccss-math:HSG-GPE.B.4",
+    "ccss-math:HSG-GPE.B.5",
+    "ccss-math:HSG-GPE.B.6"
    ]
   },
   {
@@ -1757,7 +1840,7 @@
    "out": 1,
    "seam": 0,
    "codes": [
-    "S-ID.4"
+    "ccss-math:S-ID.4"
    ]
   },
   {
@@ -1774,7 +1857,9 @@
    "in": 2,
    "out": 2,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-ab:U1/limits"
+   ]
   },
   {
    "id": "mtx_cal_continuity",
@@ -1790,7 +1875,9 @@
    "in": 3,
    "out": 1,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-ab:U1/continuity"
+   ]
   },
   {
    "id": "mtx_cal_antideriv",
@@ -1806,7 +1893,9 @@
    "in": 2,
    "out": 2,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-ab:U6/antideriv"
+   ]
   },
   {
    "id": "mtx_cal_integral_accum",
@@ -1822,7 +1911,9 @@
    "in": 2,
    "out": 1,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-ab:U6/riemann"
+   ]
   },
   {
    "id": "mtx_cal_ftc",
@@ -1838,7 +1929,9 @@
    "in": 2,
    "out": 2,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-ab:U6/ftc"
+   ]
   },
   {
    "id": "mtx_cal_int_apply",
@@ -1854,7 +1947,9 @@
    "in": 2,
    "out": 0,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-ab:U8/area-volume"
+   ]
   },
   {
    "id": "mtx_cal_int_avg",
@@ -1870,7 +1965,9 @@
    "in": 2,
    "out": 0,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-ab:U8/average"
+   ]
   },
   {
    "id": "mtx_cal_diffeq",
@@ -1886,7 +1983,9 @@
    "in": 2,
    "out": 1,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-ab:U7/diffeq"
+   ]
   },
   {
    "id": "mtx_cal_logistic",
@@ -1902,7 +2001,9 @@
    "in": 2,
    "out": 0,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-ab:U7/logistic"
+   ]
   },
   {
    "id": "mtx_calc_param",
@@ -1918,7 +2019,10 @@
    "in": 2,
    "out": 1,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-bc:U9/param",
+    "ap-precalculus:U4/parametric"
+   ]
   },
   {
    "id": "mtx_calc_polar",
@@ -1934,7 +2038,10 @@
    "in": 2,
    "out": 0,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-bc:U9/polar",
+    "ap-precalculus:U3/trig-polar"
+   ]
   },
   {
    "id": "mtx_calc_vec_motion",
@@ -1950,7 +2057,9 @@
    "in": 3,
    "out": 0,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-bc:U9/vector-motion"
+   ]
   },
   {
    "id": "mtx_ser_converge",
@@ -1966,7 +2075,9 @@
    "in": 2,
    "out": 1,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-bc:U10/convergence"
+   ]
   },
   {
    "id": "mtx_ser_power",
@@ -1982,7 +2093,9 @@
    "in": 2,
    "out": 0,
    "seam": 0,
-   "codes": []
+   "codes": [
+    "ap-calculus-bc:U10/taylor"
+   ]
   },
   {
    "id": "mtx_calc_matrix_det",
@@ -1999,8 +2112,1735 @@
    "out": 0,
    "seam": 0,
    "codes": [
-    "N-VM.10",
-    "N-VM.12"
+    "ccss-math:N-VM.10",
+    "ccss-math:N-VM.12",
+    "ap-precalculus:U4/matrices"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_evidence",
+   "name": "Textual Evidence in Literary Analysis",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 5,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:RL.9-10.1"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_theme",
+   "name": "Theme Development and Objective Summary",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:RL.9-10.2"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_character",
+   "name": "Complex Characters and Their Motivations",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:RL.9-10.3"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_language",
+   "name": "Connotation and Cumulative Language Impact",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:RL.9-10.4"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_structure",
+   "name": "Structural Choices in Fiction and Drama",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:RL.9-10.5"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_pov",
+   "name": "Point of View and Cultural Experience",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:RL.9-10.6"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_medium",
+   "name": "Text and Adaptation Across Media",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.9-10.7"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_source",
+   "name": "Allusions and Source Material",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.9-10.9"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_band",
+   "name": "Reading Literature at Grade 9-10 Complexity",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.9-10.10"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_evidence_adv",
+   "name": "Evidence and What a Text Leaves Open",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.11-12.1"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_theme_adv",
+   "name": "Multiple Themes and Their Interaction",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.11-12.2"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_choices_adv",
+   "name": "Impact of Author's Choices on Character and Plot",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.11-12.3"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_words_adv",
+   "name": "Ambiguous and Fresh Language",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.11-12.4"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_structure_adv",
+   "name": "Whole-Work Structure and Its Effects",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.11-12.5"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_irony_adv",
+   "name": "Satire, Irony and Understatement",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.11-12.6"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_readings_adv",
+   "name": "Multiple Interpretations Across Adaptations",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.11-12.7"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_tradition_adv",
+   "name": "Foundational Works of American Literature",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.11-12.9"
+   ]
+  },
+  {
+   "id": "mtx_en_lit_band_adv",
+   "name": "Reading Literature at Grade 11-12 Complexity",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RL.11-12.10"
+   ]
+  },
+  {
+   "id": "mtx_en_info_evidence",
+   "name": "Citing Evidence in Informational Text",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 5,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:RI.9-10.1"
+   ]
+  },
+  {
+   "id": "mtx_en_info_central",
+   "name": "Central Idea and Objective Summary",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:RI.9-10.2"
+   ]
+  },
+  {
+   "id": "mtx_en_info_unfold",
+   "name": "How an Author Unfolds an Analysis",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:RI.9-10.3"
+   ]
+  },
+  {
+   "id": "mtx_en_info_words",
+   "name": "Word Choice and Tone in Nonfiction",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.9-10.4"
+   ]
+  },
+  {
+   "id": "mtx_en_info_structure",
+   "name": "Structure of an Argument",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.9-10.5"
+   ]
+  },
+  {
+   "id": "mtx_en_info_rhetoric",
+   "name": "Rhetorical Appeals and Author's Purpose",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.9-10.6"
+   ]
+  },
+  {
+   "id": "mtx_en_info_medium",
+   "name": "Comparing Accounts Across Media",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.9-10.7"
+   ]
+  },
+  {
+   "id": "mtx_en_info_argument",
+   "name": "Evaluating Arguments and Fallacious Reasoning",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.9-10.8"
+   ]
+  },
+  {
+   "id": "mtx_en_info_docs",
+   "name": "Foundational U.S. Documents, Grades 9-10",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.9-10.9"
+   ]
+  },
+  {
+   "id": "mtx_en_info_band",
+   "name": "Reading Nonfiction at Grade 9-10 Complexity",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.9-10.10"
+   ]
+  },
+  {
+   "id": "mtx_en_info_evidence_adv",
+   "name": "Evidence in Complex Nonfiction",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.11-12.1"
+   ]
+  },
+  {
+   "id": "mtx_en_info_central_adv",
+   "name": "Central Ideas in Complex Nonfiction",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.11-12.2"
+   ]
+  },
+  {
+   "id": "mtx_en_info_unfold_adv",
+   "name": "Development of an Argument at Grade 11-12",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.11-12.3"
+   ]
+  },
+  {
+   "id": "mtx_en_info_words_adv",
+   "name": "Precise Meaning and Tone at Grade 11-12",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.11-12.4"
+   ]
+  },
+  {
+   "id": "mtx_en_info_structure_adv",
+   "name": "Structural Effectiveness in Complex Nonfiction",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.11-12.5"
+   ]
+  },
+  {
+   "id": "mtx_en_info_rhetoric_adv",
+   "name": "Rhetorical Features of Public Argument",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.11-12.6"
+   ]
+  },
+  {
+   "id": "mtx_en_info_sources_adv",
+   "name": "Integrating Multiple Information Sources",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.11-12.7"
+   ]
+  },
+  {
+   "id": "mtx_en_info_premises_adv",
+   "name": "Premises, Purposes and Evidence Sufficiency",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.11-12.8"
+   ]
+  },
+  {
+   "id": "mtx_en_info_docs_adv",
+   "name": "17th-19th Century U.S. Documents",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.11-12.9"
+   ]
+  },
+  {
+   "id": "mtx_en_info_band_adv",
+   "name": "Reading Nonfiction at Grade 11-12 Complexity",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RI.11-12.10"
+   ]
+  },
+  {
+   "id": "mtx_en_w_arg_claim",
+   "name": "Argument Writing: Claim and Counterclaim",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:W.9-10.1",
+    "ccss-ela:W.9-10.1.a"
+   ]
+  },
+  {
+   "id": "mtx_en_w_arg_evidence",
+   "name": "Argument Writing: Evidence and Cohesion",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.9-10.1.b",
+    "ccss-ela:W.9-10.1.c"
+   ]
+  },
+  {
+   "id": "mtx_en_w_arg_style",
+   "name": "Argument Writing: Stance and Conclusion",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.9-10.1.d",
+    "ccss-ela:W.9-10.1.e"
+   ]
+  },
+  {
+   "id": "mtx_en_w_explain",
+   "name": "Explanatory Writing: Introduction and Development",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:W.9-10.2",
+    "ccss-ela:W.9-10.2.a",
+    "ccss-ela:W.9-10.2.b"
+   ]
+  },
+  {
+   "id": "mtx_en_w_explain_finish",
+   "name": "Explanatory Writing: Precision and Finish",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.9-10.2.c",
+    "ccss-ela:W.9-10.2.d",
+    "ccss-ela:W.9-10.2.e",
+    "ccss-ela:W.9-10.2.f"
+   ]
+  },
+  {
+   "id": "mtx_en_w_narrative",
+   "name": "Narrative Writing: Craft and Structure",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:W.9-10.3",
+    "ccss-ela:W.9-10.3.a",
+    "ccss-ela:W.9-10.3.b",
+    "ccss-ela:W.9-10.3.c",
+    "ccss-ela:W.9-10.3.d",
+    "ccss-ela:W.9-10.3.e"
+   ]
+  },
+  {
+   "id": "mtx_en_w_production",
+   "name": "Writing Process: Audience, Revision and Publication",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.9-10.4",
+    "ccss-ela:W.9-10.5",
+    "ccss-ela:W.9-10.6",
+    "ccss-ela:W.9-10.10"
+   ]
+  },
+  {
+   "id": "mtx_en_w_research",
+   "name": "Short Research Projects",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.9-10.7",
+    "ccss-ela:W.9-10.8"
+   ]
+  },
+  {
+   "id": "mtx_en_w_evidence_draw",
+   "name": "Drawing Evidence from Literary and Informational Texts",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 4,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.9-10.9",
+    "ccss-ela:W.9-10.9.a",
+    "ccss-ela:W.9-10.9.b"
+   ]
+  },
+  {
+   "id": "mtx_en_w_arg_adv",
+   "name": "Advanced Argument Writing",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.11-12.1",
+    "ccss-ela:W.11-12.1.a",
+    "ccss-ela:W.11-12.1.b",
+    "ccss-ela:W.11-12.1.c",
+    "ccss-ela:W.11-12.1.d",
+    "ccss-ela:W.11-12.1.e"
+   ]
+  },
+  {
+   "id": "mtx_en_w_explain_adv",
+   "name": "Advanced Explanatory Writing",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.11-12.2",
+    "ccss-ela:W.11-12.2.a",
+    "ccss-ela:W.11-12.2.b",
+    "ccss-ela:W.11-12.2.c",
+    "ccss-ela:W.11-12.2.d",
+    "ccss-ela:W.11-12.2.e",
+    "ccss-ela:W.11-12.2.f"
+   ]
+  },
+  {
+   "id": "mtx_en_w_narrative_adv",
+   "name": "Advanced Narrative Writing",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.11-12.3",
+    "ccss-ela:W.11-12.3.a",
+    "ccss-ela:W.11-12.3.b",
+    "ccss-ela:W.11-12.3.c",
+    "ccss-ela:W.11-12.3.d",
+    "ccss-ela:W.11-12.3.e"
+   ]
+  },
+  {
+   "id": "mtx_en_w_production_adv",
+   "name": "Advanced Writing Process and Publication",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.11-12.4",
+    "ccss-ela:W.11-12.5",
+    "ccss-ela:W.11-12.6"
+   ]
+  },
+  {
+   "id": "mtx_en_w_research_adv",
+   "name": "Extended Research and Synthesis",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.11-12.7",
+    "ccss-ela:W.11-12.8",
+    "ccss-ela:W.11-12.9",
+    "ccss-ela:W.11-12.9.a",
+    "ccss-ela:W.11-12.9.b"
+   ]
+  },
+  {
+   "id": "mtx_en_w_range_adv",
+   "name": "Writing Across a Range of Tasks",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:W.11-12.10"
+   ]
+  },
+  {
+   "id": "mtx_en_g_grammar",
+   "name": "Grammar for Precise Meaning",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:L.9-10.1",
+    "ccss-ela:L.9-10.1a",
+    "ccss-ela:L.9-10.1b"
+   ]
+  },
+  {
+   "id": "mtx_en_g_punct",
+   "name": "Punctuation for Clarity",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:L.9-10.2",
+    "ccss-ela:L.9-10.2a",
+    "ccss-ela:L.9-10.2b",
+    "ccss-ela:L.9-10.2c"
+   ]
+  },
+  {
+   "id": "mtx_en_g_style",
+   "name": "Language, Style and Effect",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:L.9-10.3",
+    "ccss-ela:L.9-10.3a"
+   ]
+  },
+  {
+   "id": "mtx_en_g_grammar_adv",
+   "name": "Usage as Convention",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:L.11-12.1",
+    "ccss-ela:L.11-12.1a",
+    "ccss-ela:L.11-12.1b"
+   ]
+  },
+  {
+   "id": "mtx_en_g_punct_adv",
+   "name": "Advanced Conventions: Hyphenation and Spelling",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:L.11-12.2",
+    "ccss-ela:L.11-12.2a",
+    "ccss-ela:L.11-12.2b"
+   ]
+  },
+  {
+   "id": "mtx_en_g_style_adv",
+   "name": "Syntax and Effect at Grade 11-12",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:L.11-12.3",
+    "ccss-ela:L.11-12.3a"
+   ]
+  },
+  {
+   "id": "mtx_en_v_context",
+   "name": "Determining Word Meaning from Context",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:L.9-10.4",
+    "ccss-ela:L.9-10.4a",
+    "ccss-ela:L.9-10.4b",
+    "ccss-ela:L.9-10.4c",
+    "ccss-ela:L.9-10.4d"
+   ]
+  },
+  {
+   "id": "mtx_en_v_figurative",
+   "name": "Figurative Language and Connotation",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:L.9-10.5",
+    "ccss-ela:L.9-10.5a",
+    "ccss-ela:L.9-10.5b"
+   ]
+  },
+  {
+   "id": "mtx_en_v_academic",
+   "name": "Academic and Domain Vocabulary",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:L.9-10.6"
+   ]
+  },
+  {
+   "id": "mtx_en_v_context_adv",
+   "name": "Word Meaning in Complex Texts",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:L.11-12.4",
+    "ccss-ela:L.11-12.4a",
+    "ccss-ela:L.11-12.4b",
+    "ccss-ela:L.11-12.4c",
+    "ccss-ela:L.11-12.4d"
+   ]
+  },
+  {
+   "id": "mtx_en_v_figurative_adv",
+   "name": "Figurative Language in Argument and Literature",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:L.11-12.5",
+    "ccss-ela:L.11-12.5a",
+    "ccss-ela:L.11-12.5b"
+   ]
+  },
+  {
+   "id": "mtx_en_v_academic_adv",
+   "name": "Academic Vocabulary for College and Career",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:L.11-12.6"
+   ]
+  },
+  {
+   "id": "mtx_en_sl_discussion",
+   "name": "Collaborative Discussion",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.1",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.1a",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.1b",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.1c",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.1d"
+   ]
+  },
+  {
+   "id": "mtx_en_sl_sources",
+   "name": "Integrating and Evaluating Sources Spoken",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.2",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.3"
+   ]
+  },
+  {
+   "id": "mtx_en_sl_present",
+   "name": "Presenting Findings",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.4",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.5",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.6"
+   ]
+  },
+  {
+   "id": "mtx_en_sl_discussion_adv",
+   "name": "Advanced Collaborative Discussion",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.1",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.1a",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.1b",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.1c",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.1d"
+   ]
+  },
+  {
+   "id": "mtx_en_sl_sources_adv",
+   "name": "Evaluating Perspectives and Reasoning",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.2",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.3"
+   ]
+  },
+  {
+   "id": "mtx_en_sl_present_adv",
+   "name": "Advanced Presentation and Media",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.4",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.5",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.6"
+   ]
+  },
+  {
+   "id": "mtx_en_rh_evidence",
+   "name": "Reading Primary Sources for Evidence",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:RH.9-10.1",
+    "ccss-ela:RH.9-10.2",
+    "ccss-ela:RH.9-10.3"
+   ]
+  },
+  {
+   "id": "mtx_en_rh_craft",
+   "name": "Craft and Point of View in History Texts",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RH.9-10.4",
+    "ccss-ela:RH.9-10.5",
+    "ccss-ela:RH.9-10.6"
+   ]
+  },
+  {
+   "id": "mtx_en_rh_integrate",
+   "name": "Integrating Evidence Across History Sources",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RH.9-10.7",
+    "ccss-ela:RH.9-10.8",
+    "ccss-ela:RH.9-10.9",
+    "ccss-ela:RH.9-10.10"
+   ]
+  },
+  {
+   "id": "mtx_en_rh_adv_core",
+   "name": "Advanced Source Analysis in History",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RH.11-12.1",
+    "ccss-ela:RH.11-12.2",
+    "ccss-ela:RH.11-12.3",
+    "ccss-ela:RH.11-12.4",
+    "ccss-ela:RH.11-12.5"
+   ]
+  },
+  {
+   "id": "mtx_en_rh_adv_integrate",
+   "name": "Advanced Integration of Historical Sources",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RH.11-12.6",
+    "ccss-ela:RH.11-12.7",
+    "ccss-ela:RH.11-12.8",
+    "ccss-ela:RH.11-12.9",
+    "ccss-ela:RH.11-12.10"
+   ]
+  },
+  {
+   "id": "mtx_en_rst_read",
+   "name": "Reading Scientific and Technical Text",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:RST.9-10.1",
+    "ccss-ela:RST.9-10.2",
+    "ccss-ela:RST.9-10.3"
+   ]
+  },
+  {
+   "id": "mtx_en_rst_craft",
+   "name": "Craft and Purpose in Science Writing",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RST.9-10.4",
+    "ccss-ela:RST.9-10.5",
+    "ccss-ela:RST.9-10.6"
+   ]
+  },
+  {
+   "id": "mtx_en_rst_integrate",
+   "name": "Integrating Data and Technical Information",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RST.9-10.7",
+    "ccss-ela:RST.9-10.8",
+    "ccss-ela:RST.9-10.9",
+    "ccss-ela:RST.9-10.10"
+   ]
+  },
+  {
+   "id": "mtx_en_rst_adv",
+   "name": "Advanced Science and Technical Reading",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RST.11-12.1",
+    "ccss-ela:RST.11-12.2",
+    "ccss-ela:RST.11-12.3",
+    "ccss-ela:RST.11-12.4",
+    "ccss-ela:RST.11-12.5"
+   ]
+  },
+  {
+   "id": "mtx_en_rst_adv_integrate",
+   "name": "Advanced Integration and Evaluation in Science",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:RST.11-12.6",
+    "ccss-ela:RST.11-12.7",
+    "ccss-ela:RST.11-12.8",
+    "ccss-ela:RST.11-12.9",
+    "ccss-ela:RST.11-12.10"
+   ]
+  },
+  {
+   "id": "mtx_en_whst_arg",
+   "name": "Argument Writing in History and Science",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "ccss-ela:WHST.9-10.1",
+    "ccss-ela:WHST.9-10.1a",
+    "ccss-ela:WHST.9-10.1b",
+    "ccss-ela:WHST.9-10.1c",
+    "ccss-ela:WHST.9-10.1d",
+    "ccss-ela:WHST.9-10.1e"
+   ]
+  },
+  {
+   "id": "mtx_en_whst_explain",
+   "name": "Explanatory Writing in Content Areas",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:WHST.9-10.2",
+    "ccss-ela:WHST.9-10.2a",
+    "ccss-ela:WHST.9-10.2b",
+    "ccss-ela:WHST.9-10.2c",
+    "ccss-ela:WHST.9-10.2d",
+    "ccss-ela:WHST.9-10.2e",
+    "ccss-ela:WHST.9-10.2f"
+   ]
+  },
+  {
+   "id": "mtx_en_whst_narrative",
+   "name": "Narrative Accounts in Content Areas",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:WHST.9-10.3"
+   ]
+  },
+  {
+   "id": "mtx_en_whst_research",
+   "name": "Research and Production in Content Areas",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:WHST.9-10.4",
+    "ccss-ela:WHST.9-10.5",
+    "ccss-ela:WHST.9-10.6",
+    "ccss-ela:WHST.9-10.7",
+    "ccss-ela:WHST.9-10.8",
+    "ccss-ela:WHST.9-10.9",
+    "ccss-ela:WHST.9-10.10"
+   ]
+  },
+  {
+   "id": "mtx_en_whst_arg_adv",
+   "name": "Advanced Argument in History and Science",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:WHST.11-12.1",
+    "ccss-ela:WHST.11-12.1a",
+    "ccss-ela:WHST.11-12.1b",
+    "ccss-ela:WHST.11-12.1c",
+    "ccss-ela:WHST.11-12.1d",
+    "ccss-ela:WHST.11-12.1e"
+   ]
+  },
+  {
+   "id": "mtx_en_whst_explain_adv",
+   "name": "Advanced Explanation in Content Areas",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:WHST.11-12.2",
+    "ccss-ela:WHST.11-12.2a",
+    "ccss-ela:WHST.11-12.2b",
+    "ccss-ela:WHST.11-12.2c",
+    "ccss-ela:WHST.11-12.2d",
+    "ccss-ela:WHST.11-12.2e"
+   ]
+  },
+  {
+   "id": "mtx_en_whst_research_adv",
+   "name": "Sustained Research in Content Areas",
+   "subject": "English",
+   "domain": "English Thinking",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ccss-ela:WHST.11-12.3",
+    "ccss-ela:WHST.11-12.4",
+    "ccss-ela:WHST.11-12.5",
+    "ccss-ela:WHST.11-12.6",
+    "ccss-ela:WHST.11-12.7",
+    "ccss-ela:WHST.11-12.8",
+    "ccss-ela:WHST.11-12.9",
+    "ccss-ela:WHST.11-12.10"
    ]
   }
  ]

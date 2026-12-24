@@ -1,0 +1,1828 @@
+{
+ "version": "hs-v1",
+ "note": "Marble Skill Taxonomy 的高中扩展层（English，Grade 9-12）。字段与 os-taxonomy v1 的 topics.json 同构；id 用 mtx_en_ 前缀；domain 复用上游英语 6 个既有域；每条主题至少认领 1 个 ccss-ela 9-12 码。生成脚本 scripts/author_marble_hs_english.py，校验 scripts/validate_marble_hs.py。",
+ "base": {
+  "repo": "https://github.com/withmarbleapp/os-taxonomy",
+  "file": "data/topics.json",
+  "sha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+  "topicCount": 1810,
+  "edgeCount": 3796
+ },
+ "topicCount": 88,
+ "topics": [
+  {
+   "id": "mtx_en_lit_evidence",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Textual Evidence in Literary Analysis",
+   "description": "Quote and paraphrase the strongest evidence in a literary text and explain how it supports an explicit analysis of character, setting or theme, including which inference it makes possible.",
+   "centrality": 0.0,
+   "evidence": [
+    "Cite the two lines that show the narrator's fear, then say what each line proves",
+    "Separate what the text says outright from what you inferred from that evidence"
+   ],
+   "assessmentPrompt": "When {{name}} answers a question about a story, do they point to the exact lines that support the answer and explain how the lines prove it?",
+   "standards": [
+    "ccss-ela:RL.9-10.1"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_lit_theme",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Theme Development and Objective Summary",
+   "description": "Track how a theme emerges and is shaped over the whole text, and produce an objective summary that keeps the plot's causal chain without inserting personal judgement.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Show where the theme of loyalty first appears, then how the ending changes it",
+    "Write a summary of the chapter that reports events without evaluating them"
+   ],
+   "assessmentPrompt": "Can {{name}} show how a theme builds across a whole text, and summarise it without turning the summary into an opinion?",
+   "standards": [
+    "ccss-ela:RL.9-10.2"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_lit_character",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Complex Characters and Their Motivations",
+   "description": "Analyse how a complex character's motives, contradictions and choices drive the plot and advance the theme, rather than treating a character as a single labelled trait.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Explain why a character acts against their own stated values and what that reveals",
+    "Trace how one decision changes the conflict in the next chapter"
+   ],
+   "assessmentPrompt": "Does {{name}} explain characters through their conflicting motives and choices, instead of calling them simply kind or cruel?",
+   "standards": [
+    "ccss-ela:RL.9-10.3"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_lit_language",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Connotation and Cumulative Language Impact",
+   "description": "Explain how specific word choices carry connotation and how they accumulate across a passage to set tone and mood, distinguishing the dictionary meaning from the emotional one.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Compare the effect of calling a house shabby rather than worn",
+    "Show how three repeated words build the mood of a scene"
+   ],
+   "assessmentPrompt": "Can {{name}} say why the author chose this word rather than a neutral synonym, and what the accumulation of such words does to the mood?",
+   "standards": [
+    "ccss-ela:RL.9-10.4"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_lit_structure",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Structural Choices in Fiction and Drama",
+   "description": "Analyse how the order of events, scene breaks, acts and parallel scenes create effects such as suspense, mystery or tension, and explain what changes if the order changes.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Explain what a flashback reveals that chronological order could not",
+    "Say why a playwright places the argument before the confession"
+   ],
+   "assessmentPrompt": "Does {{name}} explain why the text is arranged this way, and what would be lost if the scenes were reordered?",
+   "standards": [
+    "ccss-ela:RL.9-10.5"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_lit_pov",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Point of View and Cultural Experience",
+   "description": "Analyse how the narrator's or speaker's point of view and cultural background shape what the reader is told, what is distorted and what is left out.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Show what a child narrator cannot report that an adult narrator would",
+    "Compare the same event told from two characters' positions"
+   ],
+   "assessmentPrompt": "Can {{name}} explain how the narrator's position and background change the story we are told, not just who is speaking?",
+   "standards": [
+    "ccss-ela:RL.9-10.6"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_lit_medium",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Text and Adaptation Across Media",
+   "description": "Compare a written text with a film, stage or audio version of it, analysing what each medium can show and what each has to cut, invent or compress.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Explain what the film shows through a silent shot that the novel states in a sentence",
+    "Name one thing the adaptation loses and one thing it gains"
+   ],
+   "assessmentPrompt": "When {{name}} compares a book with its film, do they talk about what each medium can do rather than only which was better?",
+   "standards": [
+    "ccss-ela:RL.9-10.7"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_lit_source",
+   "type": "META",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Allusions and Source Material",
+   "description": "Recognise how a modern text draws on older source material — myth, scripture, history, an earlier literary work — and explain what the allusion adds to meaning.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Identify which myth a scene repeats and what the repetition changes",
+    "Show how a title's biblical echo colours the whole story"
+   ],
+   "assessmentPrompt": "Does {{name}} notice when a text is echoing an older story, and explain what that echo adds rather than just spotting the reference?",
+   "standards": [
+    "ccss-ela:RL.9-10.9"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_lit_band",
+   "type": "META",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Reading Literature at Grade 9-10 Complexity",
+   "description": "Read and comprehend literature at the grades 9-10 text-complexity band, including texts that need scaffolding, sustained over a whole work rather than extracts.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Finish a grade-band novel and discuss how its subplots resolve",
+    "Read a nineteenth-century story with brief support and recount its argument"
+   ],
+   "assessmentPrompt": "Can {{name}} carry a full grade-9-10 complexity literary text to the end and discuss it without someone explaining each chapter?",
+   "standards": [
+    "ccss-ela:RL.9-10.10"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_lit_evidence_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Evidence and What a Text Leaves Open",
+   "description": "Cite strong and thorough evidence, including where the text is deliberately ambiguous, and explain what the evidence establishes and what it leaves uncertain.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Show which evidence settles the question and which keeps two readings alive",
+    "Quote the line that refuses to explain the character's motive"
+   ],
+   "assessmentPrompt": "Does {{name}}'s evidence cover the ambiguous parts of a text instead of only the lines that fit their first reading?",
+   "standards": [
+    "ccss-ela:RL.11-12.1"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_lit_theme_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Multiple Themes and Their Interaction",
+   "description": "Analyse how two or more themes work against each other in one text, and summarise the whole work objectively, including how the themes are resolved or left unresolved.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Show how the theme of ambition is undercut by the theme of duty",
+    "Summarise the work so both themes appear in the summary"
+   ],
+   "assessmentPrompt": "Can {{name}} show two themes interacting rather than naming one, and summarise a work without flattening that tension?",
+   "standards": [
+    "ccss-ela:RL.11-12.2"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_lit_choices_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Impact of Author's Choices on Character and Plot",
+   "description": "Analyse the impact of the author's choices about how to develop characters, structure plot and use time, and explain why those choices matter for meaning.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Explain why the author withholds a death until the final page",
+    "Show what a minor character's single scene contributes to the ending"
+   ],
+   "assessmentPrompt": "Does {{name}} explain the effect of a structural choice rather than only describing what happens?",
+   "standards": [
+    "ccss-ela:RL.11-12.3"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_lit_words_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Ambiguous and Fresh Language",
+   "description": "Analyse how word meanings can be multiple or deliberately fresh, and how figurative language and connotation shape tone, including where the ambiguity is the point.",
+   "centrality": 0.023,
+   "evidence": [
+    "Show a word that carries two meanings at once and what both add",
+    "Explain how a surprising metaphor changes how the next stanza reads"
+   ],
+   "assessmentPrompt": "Can {{name}} hold two possible meanings of a word open, and say what the ambiguity itself contributes?",
+   "standards": [
+    "ccss-ela:RL.11-12.4"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_lit_structure_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Whole-Work Structure and Its Effects",
+   "description": "Analyse how the structure of a whole work — framing, in medias res, multiple timelines, chapter architecture — creates effects such as tension, mystery or distance.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Explain why the novel opens at the end and returns to the beginning",
+    "Show how alternating narrators withhold the key fact"
+   ],
+   "assessmentPrompt": "Does {{name}} analyse the architecture of the whole work, not only the order of scenes in one chapter?",
+   "standards": [
+    "ccss-ela:RL.11-12.5"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_lit_irony_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Satire, Irony and Understatement",
+   "description": "Analyse how satire, irony, sarcasm and understatement work, distinguishing what the speaker says from what the text means and locating the target of the satire.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Explain what an understated sentence condemns and who is being mocked",
+    "Show how an unreliable praise of a character exposes that character"
+   ],
+   "assessmentPrompt": "Can {{name}} explain what an ironic passage actually means, who or what it attacks, and how the reader is meant to know?",
+   "standards": [
+    "ccss-ela:RL.11-12.6"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_lit_readings_adv",
+   "type": "META",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Multiple Interpretations Across Adaptations",
+   "description": "Analyse how several interpretations of one work — different productions, translations or adaptations — each make different choices, and evaluate what those choices reveal about the source.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Compare two productions' treatment of the same soliloquy",
+    "Show what one adaptation must invent to make the source legible today"
+   ],
+   "assessmentPrompt": "Can {{name}} compare two interpretations of the same work and say what each one reveals or hides in the source?",
+   "standards": [
+    "ccss-ela:RL.11-12.7"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_lit_tradition_adv",
+   "type": "META",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Foundational Works of American Literature",
+   "description": "Show how two or more works from the same period of American literature treat similar themes or topics, and how later works answer earlier ones.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Compare how two nineteenth-century writers treat the same river",
+    "Show a twentieth-century novel answering a seventeenth-century sermon"
+   ],
+   "assessmentPrompt": "Does {{name}} read a work as part of a tradition, showing what it inherits and what it argues against?",
+   "standards": [
+    "ccss-ela:RL.11-12.9"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_lit_band_adv",
+   "type": "META",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Reading Literature at Grade 11-12 Complexity",
+   "description": "Read and comprehend literature at the grades 11-12 complexity band, including pre-twentieth-century texts, independently and at length.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Read an eighteenth-century novel's opening chapters and follow the satire",
+    "Finish a grade-band play and discuss how its ending revises the opening"
+   ],
+   "assessmentPrompt": "Can {{name}} read a grade-11-12 complexity text independently, including older language, and still discuss how it works?",
+   "standards": [
+    "ccss-ela:RL.11-12.10"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_info_evidence",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Citing Evidence in Informational Text",
+   "description": "Cite the strongest textual evidence for an explicit analysis of an informational text, and distinguish what the text states directly from what can only be inferred.",
+   "centrality": 0.0,
+   "evidence": [
+    "Underline the sentence that proves the claim and the one that only suggests it",
+    "Paraphrase a paragraph as evidence rather than quoting it whole"
+   ],
+   "assessmentPrompt": "When {{name}} makes a point about an article, do they quote or paraphrase the exact passage and explain how it proves the point?",
+   "standards": [
+    "ccss-ela:RI.9-10.1"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_info_central",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Central Idea and Objective Summary",
+   "description": "Determine two or more central ideas of an informational text and produce an objective summary that shows how they develop and connect, without importing opinion.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Trace one central idea from the introduction to the conclusion",
+    "Write a summary that keeps both central ideas and drops the examples"
+   ],
+   "assessmentPrompt": "Can {{name}} name the central ideas of an article and summarise how they develop, keeping their own opinion out of it?",
+   "standards": [
+    "ccss-ela:RI.9-10.2"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_info_unfold",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "How an Author Unfolds an Analysis",
+   "description": "Analyse how an author introduces, develops and refines an analysis or a series of ideas, including how one point prepares the next.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Show where the argument first names its claim and where it narrows it",
+    "Explain why the example appears before rather than after the definition"
+   ],
+   "assessmentPrompt": "Does {{name}} explain the order in which an author builds an argument, not just list the points made?",
+   "standards": [
+    "ccss-ela:RI.9-10.3"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_info_words",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Word Choice and Tone in Nonfiction",
+   "description": "Analyse how an author's word choices shape meaning and tone in an informational text, and how a neutral substitute would change the reader's response.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Replace one loaded term with a neutral one and describe the change",
+    "Identify the tone of a policy paragraph from its verbs"
+   ],
+   "assessmentPrompt": "Can {{name}} show how a nonfiction author's words set the tone, rather than only saying the tone is serious?",
+   "standards": [
+    "ccss-ela:RI.9-10.4"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_info_structure",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Structure of an Argument",
+   "description": "Analyse how an author's choices about structure — order of points, headings, comparison, concession — make the argument clearer, more persuasive or more evasive.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Explain why the counterargument is placed before the conclusion",
+    "Show what a comparison structure lets the author avoid stating"
+   ],
+   "assessmentPrompt": "Does {{name}} explain what an argument's structure is doing for the reader, not only which sections it has?",
+   "standards": [
+    "ccss-ela:RI.9-10.5"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_info_rhetoric",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Rhetorical Appeals and Author's Purpose",
+   "description": "Determine an author's point of view and purpose, and analyse how rhetoric — appeals to logic, character and emotion — advances that purpose for a particular audience.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Identify the audience implied by one paragraph and the appeal chosen for it",
+    "Show how an anecdote does work that a statistic could not"
+   ],
+   "assessmentPrompt": "Can {{name}} say who the text is written for, what it wants them to do, and which appeal is doing the persuading?",
+   "standards": [
+    "ccss-ela:RI.9-10.6"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_info_medium",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Comparing Accounts Across Media",
+   "description": "Analyse accounts of one subject presented in different media — print, video, graphic, data — and identify what each medium emphasises, omits or makes easier to believe.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Compare a news report with the same event's video segment",
+    "Show what a chart emphasises that the article's text plays down"
+   ],
+   "assessmentPrompt": "When {{name}} meets the same story in two media, do they notice what each version emphasises or leaves out?",
+   "standards": [
+    "ccss-ela:RI.9-10.7"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_info_argument",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Evaluating Arguments and Fallacious Reasoning",
+   "description": "Delineate an argument's claim, reasons and evidence, judge whether the reasoning is valid and the evidence relevant and sufficient, and name fallacies when they appear.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Test whether the evidence offered actually supports the stated reason",
+    "Name the fallacy in an appeal to popularity and say why it fails"
+   ],
+   "assessmentPrompt": "Can {{name}} separate an argument's claim from its evidence and say precisely where the reasoning breaks?",
+   "standards": [
+    "ccss-ela:RI.9-10.8"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_info_docs",
+   "type": "META",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Foundational U.S. Documents, Grades 9-10",
+   "description": "Analyse how a foundational U.S. document treats themes and concepts also found in later texts — liberty, consent, equality — and how the later text reworks the earlier one.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Compare how two documents use the word consent",
+    "Show what a later speech borrows from a founding text and what it changes"
+   ],
+   "assessmentPrompt": "Can {{name}} show how a later text takes up a founding document's ideas and changes their meaning?",
+   "standards": [
+    "ccss-ela:RI.9-10.9"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_info_band",
+   "type": "META",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Reading Nonfiction at Grade 9-10 Complexity",
+   "description": "Read and comprehend literary nonfiction at the grades 9-10 complexity band independently, including texts with technical vocabulary or unfamiliar contexts.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Read a long-form essay and reconstruct its argument unaided",
+    "Work through a report with data and unfamiliar terms and explain its claim"
+   ],
+   "assessmentPrompt": "Can {{name}} finish a grade-band nonfiction text with unfamiliar vocabulary and still state its argument?",
+   "standards": [
+    "ccss-ela:RI.9-10.10"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_info_evidence_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Evidence in Complex Nonfiction",
+   "description": "Cite strong and thorough textual evidence in complex nonfiction, noting where the text leaves matters uncertain and what further evidence would be needed.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Identify the claim the evidence supports and the gap it leaves",
+    "Distinguish what the report establishes from what it merely suggests"
+   ],
+   "assessmentPrompt": "Does {{name}}'s evidence cover the uncertain parts of a complex text, and can they say what is still unproven?",
+   "standards": [
+    "ccss-ela:RI.11-12.1"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_info_central_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Central Ideas in Complex Nonfiction",
+   "description": "Determine two or more central ideas of a complex nonfiction text and analyse how they develop and interact, producing an objective summary of the whole.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Show how a second central idea qualifies the first",
+    "Summarise a long essay so both ideas and their relation survive"
+   ],
+   "assessmentPrompt": "Can {{name}} hold two central ideas together in a summary and show how they interact?",
+   "standards": [
+    "ccss-ela:RI.11-12.2"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_info_unfold_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Development of an Argument at Grade 11-12",
+   "description": "Analyse a complex set of ideas or sequence of events, explaining how specific individuals, ideas or events interact and develop across the text.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Trace how one decision produces three later consequences",
+    "Show how two ideas in the text are in tension rather than in sequence"
+   ],
+   "assessmentPrompt": "Does {{name}} analyse how ideas interact and develop across a text, not just the order they appear in?",
+   "standards": [
+    "ccss-ela:RI.11-12.3"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_info_words_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Precise Meaning and Tone at Grade 11-12",
+   "description": "Determine the meaning of words and phrases as used in a complex text, including figurative, connotative and technical senses, and analyse how word choice shapes tone and argument.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Show how a technical term is being used loosely and why that matters",
+    "Explain how one adjective sets the tone of a whole paragraph"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a word's precise work in a complex text, including where the author uses it loosely or figuratively?",
+   "standards": [
+    "ccss-ela:RI.11-12.4"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_info_structure_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Structural Effectiveness in Complex Nonfiction",
+   "description": "Analyse and evaluate the effectiveness of the structure an author uses in a complex exposition or argument, including whether the structure makes the reasoning easier or harder to check.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Judge whether the report's structure hides a weak link",
+    "Explain why an essay saves its concession for the last section"
+   ],
+   "assessmentPrompt": "Can {{name}} judge whether a complex text's structure serves the argument, not only describe the structure?",
+   "standards": [
+    "ccss-ela:RI.11-12.5"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_info_rhetoric_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Rhetorical Features of Public Argument",
+   "description": "Determine an author's point of view and analyse the rhetorical features — appeals, framing, persona, conceded points — used to make that view persuasive for a specific audience.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Show how the speaker builds authority before the controversial claim",
+    "Explain what an audience is invited to assume and not examine"
+   ],
+   "assessmentPrompt": "Can {{name}} show how a public argument constructs its authority and what it asks the audience not to question?",
+   "standards": [
+    "ccss-ela:RI.11-12.6"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_info_sources_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Integrating Multiple Information Sources",
+   "description": "Integrate and evaluate multiple sources of information presented in different media or formats, in order to address a question or solve a problem.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Combine a dataset, a report and an interview into one answer",
+    "Show where two sources conflict and which to trust"
+   ],
+   "assessmentPrompt": "When {{name}} answers a question from several sources, do they integrate them and resolve conflicts rather than quote each in turn?",
+   "standards": [
+    "ccss-ela:RI.11-12.7"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_info_premises_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Premises, Purposes and Evidence Sufficiency",
+   "description": "Evaluate an author's premises, purposes and argument, including whether the evidence is sufficient, whether the reasoning is sound and whether unstated assumptions are acceptable.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Name the unstated premise a proposal depends on",
+    "Test whether the sample offered could support the general claim"
+   ],
+   "assessmentPrompt": "Can {{name}} surface an argument's unstated assumptions and judge whether its evidence could carry the claim?",
+   "standards": [
+    "ccss-ela:RI.11-12.8"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_info_docs_adv",
+   "type": "META",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "17th-19th Century U.S. Documents",
+   "description": "Analyse seventeenth-, eighteenth- and nineteenth-century foundational U.S. documents of historical and literary significance, including their premises, purposes and rhetorical features.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Compare how two documents argue from nature and from history",
+    "Show what a document's rhetoric assumes about who counts as a citizen"
+   ],
+   "assessmentPrompt": "Can {{name}} read an early U.S. document for its premises and rhetoric, not only for its stated ideals?",
+   "standards": [
+    "ccss-ela:RI.11-12.9"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_info_band_adv",
+   "type": "META",
+   "subject": "English",
+   "domain": "Reading Comprehension",
+   "name": "Reading Nonfiction at Grade 11-12 Complexity",
+   "description": "Read and comprehend literary nonfiction at the grades 11-12 complexity band independently, including dense argument, technical material and unfamiliar historical context.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Read a long argument with statistics and reconstruct its logic",
+    "Finish a grade-band essay collection and compare its positions"
+   ],
+   "assessmentPrompt": "Can {{name}} read grade-11-12 complexity nonfiction independently and still explain how the argument holds together?",
+   "standards": [
+    "ccss-ela:RI.11-12.10"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_w_arg_claim",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Argument Writing: Claim and Counterclaim",
+   "description": "Write an argument that introduces a precise, knowledgeable claim, distinguishes it from a counterclaim, and organises reasons and evidence so the reader can follow the case.",
+   "centrality": 0.0,
+   "evidence": [
+    "Draft a thesis that a reasonable person could disagree with",
+    "State the opposing case in one sentence without weakening it"
+   ],
+   "assessmentPrompt": "Does {{name}}'s essay state a claim that can be disputed, and set it clearly against the counterclaim?",
+   "standards": [
+    "ccss-ela:W.9-10.1",
+    "ccss-ela:W.9-10.1.a"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_w_arg_evidence",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Argument Writing: Evidence and Cohesion",
+   "description": "Develop claims and counterclaims fairly, supplying evidence for each, and use words, phrases and clauses to link the major sections and clarify the relationships between reasons.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Give the strongest evidence to the counterclaim before answering it",
+    "Link two paragraphs so the reader sees the contrast, not just a new topic"
+   ],
+   "assessmentPrompt": "Can {{name}} give real evidence to the other side and then connect their own reasons so the argument reads as one case?",
+   "standards": [
+    "ccss-ela:W.9-10.1.b",
+    "ccss-ela:W.9-10.1.c"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_w_arg_style",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Argument Writing: Stance and Conclusion",
+   "description": "Establish and maintain a formal style and objective tone while attending to the norms of the discipline, and write a concluding statement that follows from and supports the argument.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Remove emotive adjectives from a paragraph without losing force",
+    "Write a conclusion that follows from the evidence instead of restating the claim"
+   ],
+   "assessmentPrompt": "Does {{name}}'s argument keep an objective tone and end on a conclusion the evidence actually supports?",
+   "standards": [
+    "ccss-ela:W.9-10.1.d",
+    "ccss-ela:W.9-10.1.e"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_w_explain",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Explanatory Writing: Introduction and Development",
+   "description": "Write an informative or explanatory text that introduces the topic, organises complex ideas and concepts, and develops the subject with well-chosen facts, definitions and detail.",
+   "centrality": 0.0,
+   "evidence": [
+    "Open with a question the explanation will answer",
+    "Choose the three facts that actually explain a process and cut the rest"
+   ],
+   "assessmentPrompt": "Can {{name}} open an explanation so the reader knows the question, and develop it with facts that do explanatory work?",
+   "standards": [
+    "ccss-ela:W.9-10.2",
+    "ccss-ela:W.9-10.2.a",
+    "ccss-ela:W.9-10.2.b"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_w_explain_finish",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Explanatory Writing: Precision and Finish",
+   "description": "Use appropriate and varied transitions, precise language and domain-specific vocabulary, a formal style, and a conclusion that follows from and supports the explanation.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Replace vague verbs with the precise term the subject uses",
+    "Add a transition that shows cause rather than sequence"
+   ],
+   "assessmentPrompt": "Does {{name}}'s explanation use precise terms and transitions that show how the parts relate, and end on a conclusion that fits?",
+   "standards": [
+    "ccss-ela:W.9-10.2.c",
+    "ccss-ela:W.9-10.2.d",
+    "ccss-ela:W.9-10.2.e",
+    "ccss-ela:W.9-10.2.f"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_w_narrative",
+   "type": "REPRESENTATIONAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Narrative Writing: Craft and Structure",
+   "description": "Write a narrative that engages the reader with a well-structured sequence, developed characters and a clear point of view, using techniques such as pacing, dialogue and reflection.",
+   "centrality": 0.0,
+   "evidence": [
+    "Enter a scene without explaining everything first",
+    "Use one sentence of reflection to change how the ending reads"
+   ],
+   "assessmentPrompt": "Does {{name}}'s narrative make deliberate choices about pacing, point of view and detail rather than reporting events?",
+   "standards": [
+    "ccss-ela:W.9-10.3",
+    "ccss-ela:W.9-10.3.a",
+    "ccss-ela:W.9-10.3.b",
+    "ccss-ela:W.9-10.3.c",
+    "ccss-ela:W.9-10.3.d",
+    "ccss-ela:W.9-10.3.e"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_w_production",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Writing Process: Audience, Revision and Publication",
+   "description": "Produce clear and coherent writing for a task, purpose and audience, develop and strengthen it through planning, revising and editing, and use technology to share and respond to it.",
+   "centrality": 0.023,
+   "evidence": [
+    "Rewrite the opening for a different audience without changing the claim",
+    "Show the second draft's change and say what problem it fixed"
+   ],
+   "assessmentPrompt": "Can {{name}} name their audience, revise for that audience, and show what a second draft improved?",
+   "standards": [
+    "ccss-ela:W.9-10.4",
+    "ccss-ela:W.9-10.5",
+    "ccss-ela:W.9-10.6",
+    "ccss-ela:W.9-10.10"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_w_research",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Short Research Projects",
+   "description": "Conduct short research projects to answer a question, narrow or broaden the inquiry when needed, and gather, assess and integrate sources while avoiding plagiarism.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Turn a broad topic into a question that one project can answer",
+    "Judge whether a source is credible before using it"
+   ],
+   "assessmentPrompt": "Can {{name}} shape a research question, judge its sources, and use them without copying?",
+   "standards": [
+    "ccss-ela:W.9-10.7",
+    "ccss-ela:W.9-10.8"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_w_evidence_draw",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Drawing Evidence from Literary and Informational Texts",
+   "description": "Draw evidence from literary and informational texts to support analysis, reflection and research, applying the reading standards to what is written about texts.",
+   "centrality": 0.046,
+   "evidence": [
+    "Support an interpretation with two quotations from different chapters",
+    "Use a document's own words to argue about its purpose"
+   ],
+   "assessmentPrompt": "Does {{name}} build written analysis on quoted evidence from the text rather than on summary or opinion?",
+   "standards": [
+    "ccss-ela:W.9-10.9",
+    "ccss-ela:W.9-10.9.a",
+    "ccss-ela:W.9-10.9.b"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_w_arg_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Advanced Argument Writing",
+   "description": "Write arguments with precise claims, a clear organisation that establishes relationships between claims, counterclaims, reasons and evidence, and a style and conclusion fitted to the audience.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Sequence a counterclaim so answering it strengthens the case",
+    "Choose appeals that suit a sceptical rather than a sympathetic reader"
+   ],
+   "assessmentPrompt": "Does {{name}}'s argument organise claims, counterclaims and evidence into a structure built for a specific audience?",
+   "standards": [
+    "ccss-ela:W.11-12.1",
+    "ccss-ela:W.11-12.1.a",
+    "ccss-ela:W.11-12.1.b",
+    "ccss-ela:W.11-12.1.c",
+    "ccss-ela:W.11-12.1.d",
+    "ccss-ela:W.11-12.1.e"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_w_explain_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Advanced Explanatory Writing",
+   "description": "Write informative texts that introduce a complex topic, organise it so each element builds on the last, use precise and domain-specific language, and end with a conclusion that follows from the explanation.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Order three causes so each one explains the next",
+    "Define a term once and then use it without redefining"
+   ],
+   "assessmentPrompt": "Does {{name}}'s explanation build a complex topic step by step, with terminology used precisely and consistently?",
+   "standards": [
+    "ccss-ela:W.11-12.2",
+    "ccss-ela:W.11-12.2.a",
+    "ccss-ela:W.11-12.2.b",
+    "ccss-ela:W.11-12.2.c",
+    "ccss-ela:W.11-12.2.d",
+    "ccss-ela:W.11-12.2.e",
+    "ccss-ela:W.11-12.2.f"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_w_narrative_adv",
+   "type": "REPRESENTATIONAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Advanced Narrative Writing",
+   "description": "Write narratives that develop real or imagined experience with engaging detail, controlled structure, shifting time and point of view, and a resolution that reflects on what the events mean.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Begin in the middle of the conflict and reveal the cause later",
+    "Use a change of tense to mark what the narrator now understands"
+   ],
+   "assessmentPrompt": "Does {{name}}'s narrative show deliberate control of time, point of view and reflection rather than a straight recount?",
+   "standards": [
+    "ccss-ela:W.11-12.3",
+    "ccss-ela:W.11-12.3.a",
+    "ccss-ela:W.11-12.3.b",
+    "ccss-ela:W.11-12.3.c",
+    "ccss-ela:W.11-12.3.d",
+    "ccss-ela:W.11-12.3.e"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_w_production_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Advanced Writing Process and Publication",
+   "description": "Produce and strengthen writing for a range of tasks, purposes and audiences, using revision focused on what matters most and technology to publish, respond and collaborate.",
+   "centrality": 0.023,
+   "evidence": [
+    "Decide which single weakness in a draft is worth a full rewrite",
+    "Use a shared draft to give and act on specific comments"
+   ],
+   "assessmentPrompt": "Can {{name}} decide what to revise first, and use feedback and tools to carry the draft to publication?",
+   "standards": [
+    "ccss-ela:W.11-12.4",
+    "ccss-ela:W.11-12.5",
+    "ccss-ela:W.11-12.6"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_w_research_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Extended Research and Synthesis",
+   "description": "Conduct sustained research to answer a question or solve a problem, synthesise multiple sources without losing their differences, and draw evidence from literary and informational texts.",
+   "centrality": 0.023,
+   "evidence": [
+    "Synthesise three sources that disagree without flattening the disagreement",
+    "Show where two studies' methods explain their different findings"
+   ],
+   "assessmentPrompt": "When {{name}} researches, do they synthesise sources rather than summarise them one after another?",
+   "standards": [
+    "ccss-ela:W.11-12.7",
+    "ccss-ela:W.11-12.8",
+    "ccss-ela:W.11-12.9",
+    "ccss-ela:W.11-12.9.a",
+    "ccss-ela:W.11-12.9.b"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_w_range_adv",
+   "type": "META",
+   "subject": "English",
+   "domain": "Writing Composition",
+   "name": "Writing Across a Range of Tasks",
+   "description": "Write routinely over extended and shorter time frames for a range of tasks, purposes and audiences, showing control across argument, explanation, narrative and reflection.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Produce a timed argument and a considered essay on the same question",
+    "Keep a piece of writing in one mode without drifting into another"
+   ],
+   "assessmentPrompt": "Can {{name}} write well in several modes and time frames, not only in the one they prefer?",
+   "standards": [
+    "ccss-ela:W.11-12.10"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_g_grammar",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "name": "Grammar for Precise Meaning",
+   "description": "Use parallel structure and phrases and clauses to add variety and interest to writing, and explain how a grammatical choice changes what a sentence means.",
+   "centrality": 0.0,
+   "evidence": [
+    "Rewrite a list so all its items are parallel",
+    "Turn a string of short sentences into one sentence with a subordinate clause and say what changed"
+   ],
+   "assessmentPrompt": "Can {{name}} use parallel structure and clauses deliberately, and say what a grammatical choice does to meaning?",
+   "standards": [
+    "ccss-ela:L.9-10.1",
+    "ccss-ela:L.9-10.1a",
+    "ccss-ela:L.9-10.1b"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_g_punct",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "name": "Punctuation for Clarity",
+   "description": "Use semicolons, colons and correct spelling conventions to link clauses and present material, and explain the difference in meaning each mark creates.",
+   "centrality": 0.0,
+   "evidence": [
+    "Join two related clauses with a semicolon and with a colon; compare",
+    "Correct a sentence where a comma splice hides the relationship"
+   ],
+   "assessmentPrompt": "Does {{name}} choose a semicolon or colon for the relationship it signals, not just to avoid a full stop?",
+   "standards": [
+    "ccss-ela:L.9-10.2",
+    "ccss-ela:L.9-10.2a",
+    "ccss-ela:L.9-10.2b",
+    "ccss-ela:L.9-10.2c"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_g_style",
+   "type": "META",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "name": "Language, Style and Effect",
+   "description": "Apply knowledge of language to understand how language functions in different contexts, and write and edit so that style suits purpose and audience.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Rewrite a formal paragraph for a peer audience and name what changed",
+    "Explain why a fragment is effective in an advertisement but not in a report"
+   ],
+   "assessmentPrompt": "Can {{name}} change their style for a purpose and explain what they changed and why?",
+   "standards": [
+    "ccss-ela:L.9-10.3",
+    "ccss-ela:L.9-10.3a"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_g_grammar_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "name": "Usage as Convention",
+   "description": "Apply the understanding that usage is a matter of convention and can change, resolve contested usage by consulting references, and use grammar to convey specific meaning.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Show a usage rule that has changed within a century",
+    "Resolve a disputed comma rule by checking two references"
+   ],
+   "assessmentPrompt": "Can {{name}} treat a usage dispute as a question about convention, and find out what the references actually say?",
+   "standards": [
+    "ccss-ela:L.11-12.1",
+    "ccss-ela:L.11-12.1a",
+    "ccss-ela:L.11-12.1b"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_g_punct_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "name": "Advanced Conventions: Hyphenation and Spelling",
+   "description": "Observe hyphenation conventions and spell correctly, including in the kind of technical and borrowed vocabulary that appears in academic writing.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Hyphenate a compound modifier correctly and explain the rule",
+    "Check the spelling of three borrowed terms used in an essay"
+   ],
+   "assessmentPrompt": "Does {{name}} apply hyphenation and spelling conventions reliably in academic vocabulary?",
+   "standards": [
+    "ccss-ela:L.11-12.2",
+    "ccss-ela:L.11-12.2a",
+    "ccss-ela:L.11-12.2b"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_g_style_adv",
+   "type": "META",
+   "subject": "English",
+   "domain": "Grammar & Punctuation",
+   "name": "Syntax and Effect at Grade 11-12",
+   "description": "Apply knowledge of syntax to understand how language functions in different contexts, and vary syntax for effect in writing, including for emphasis and rhythm.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Rewrite a paragraph so the key claim lands in the shortest sentence",
+    "Explain what a deliberately inverted sentence does for emphasis"
+   ],
+   "assessmentPrompt": "Can {{name}} vary sentence structure for effect and explain why that variation works?",
+   "standards": [
+    "ccss-ela:L.11-12.3",
+    "ccss-ela:L.11-12.3a"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_v_context",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "name": "Determining Word Meaning from Context",
+   "description": "Use context, word patterns and reference materials to determine and verify the meaning of unknown and multiple-meaning words, and check the meaning that actually fits the passage.",
+   "centrality": 0.0,
+   "evidence": [
+    "Infer a word's meaning from its contrast with the next clause",
+    "Verify a guessed meaning in a dictionary and confirm it fits the sentence"
+   ],
+   "assessmentPrompt": "When {{name}} meets an unknown word, do they infer, check and then confirm the meaning fits the passage?",
+   "standards": [
+    "ccss-ela:L.9-10.4",
+    "ccss-ela:L.9-10.4a",
+    "ccss-ela:L.9-10.4b",
+    "ccss-ela:L.9-10.4c",
+    "ccss-ela:L.9-10.4d"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_v_figurative",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "name": "Figurative Language and Connotation",
+   "description": "Interpret figures of speech such as simile, metaphor and analogy, and analyse the connotative and denotative meanings of words to see how each shapes the text.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Explain what an analogy is claiming, not just what it compares",
+    "Show how two near-synonyms differ in connotation in one sentence"
+   ],
+   "assessmentPrompt": "Can {{name}} explain what a figure of speech claims and how a word's connotation changes the sentence?",
+   "standards": [
+    "ccss-ela:L.9-10.5",
+    "ccss-ela:L.9-10.5a",
+    "ccss-ela:L.9-10.5b"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_v_academic",
+   "type": "META",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "name": "Academic and Domain Vocabulary",
+   "description": "Acquire and use accurately general academic and domain-specific words and phrases, sufficient for reading, writing, speaking and listening at the college and career readiness level.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Use analyse, infer and evaluate correctly in a written response",
+    "Explain a subject-specific term to someone outside the subject"
+   ],
+   "assessmentPrompt": "Does {{name}} use academic words such as analyse and evaluate accurately in their own writing and speech?",
+   "standards": [
+    "ccss-ela:L.9-10.6"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_v_context_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "name": "Word Meaning in Complex Texts",
+   "description": "Determine and clarify the meaning of unknown and multiple-meaning words in complex texts, using context, word patterns, reference materials and inference to settle on the intended sense.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Resolve a word with three dictionary senses using the passage's argument",
+    "Use a root and suffix to predict a technical term's meaning"
+   ],
+   "assessmentPrompt": "Can {{name}} settle which sense of a word a complex passage intends, and show the evidence?",
+   "standards": [
+    "ccss-ela:L.11-12.4",
+    "ccss-ela:L.11-12.4a",
+    "ccss-ela:L.11-12.4b",
+    "ccss-ela:L.11-12.4c",
+    "ccss-ela:L.11-12.4d"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_v_figurative_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "name": "Figurative Language in Argument and Literature",
+   "description": "Interpret figures of speech in context and analyse how an author's use of figurative language and connotation advances a purpose or a tone.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Explain how a metaphor in a political speech frames the issue",
+    "Show how a euphemism changes what the reader feels"
+   ],
+   "assessmentPrompt": "Can {{name}} show what a figure of speech is doing for the argument or the mood, not only name it?",
+   "standards": [
+    "ccss-ela:L.11-12.5",
+    "ccss-ela:L.11-12.5a",
+    "ccss-ela:L.11-12.5b"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_v_academic_adv",
+   "type": "META",
+   "subject": "English",
+   "domain": "Vocabulary",
+   "name": "Academic Vocabulary for College and Career",
+   "description": "Acquire and use accurately general academic and domain-specific vocabulary at the college and career readiness level, demonstrating independence in gathering vocabulary knowledge.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Keep and use a personal list of terms from two subjects",
+    "Choose between two near-synonyms for precision in an essay"
+   ],
+   "assessmentPrompt": "Does {{name}} gather and use academic vocabulary independently, choosing words for precision?",
+   "standards": [
+    "ccss-ela:L.11-12.6"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_sl_discussion",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "name": "Collaborative Discussion",
+   "description": "Participate in collaborative discussions, having read the material, working with peers, propelling the conversation and responding thoughtfully to diverse perspectives.",
+   "centrality": 0.0,
+   "evidence": [
+    "Come to a discussion with two prepared questions and one counterexample",
+    "Summarise a peer's point before disagreeing with it"
+   ],
+   "assessmentPrompt": "In discussion, does {{name}} build on what others say and respond to the strongest version of their point?",
+   "standards": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.1",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.1a",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.1b",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.1c",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.1d"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_sl_sources",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "name": "Integrating and Evaluating Sources Spoken",
+   "description": "Integrate multiple sources of information presented in diverse media, and evaluate a speaker's point of view, reasoning, evidence and use of rhetoric.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Combine a podcast, a chart and an article into one spoken answer",
+    "Identify the unstated assumption in a speaker's argument"
+   ],
+   "assessmentPrompt": "Can {{name}} weigh what a speaker says against their evidence and name where the reasoning is weak?",
+   "standards": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.2",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.3"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_sl_present",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "name": "Presenting Findings",
+   "description": "Present information and findings with clear organisation and evidence, use digital media strategically, and adapt speech to task and audience.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Present a finding with one chart that carries the argument",
+    "Cut a presentation from ten minutes to three without losing the claim"
+   ],
+   "assessmentPrompt": "Can {{name}} present findings so the evidence carries the claim, and adapt the same material for a different audience?",
+   "standards": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.4",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.5",
+    "ccss-ela:CCSS.ELA-Literacy.SL.9-10.6"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_sl_discussion_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "name": "Advanced Collaborative Discussion",
+   "description": "Initiate and participate in civil discussion, propelling the exchange with prepared evidence and probing questions, and qualifying their own view in response to what they hear.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Ask a question that exposes the weak link in a peer's case",
+    "Change your position publicly and say what evidence moved you"
+   ],
+   "assessmentPrompt": "Does {{name}} move a discussion forward with evidence and questions, and revise their view when the argument warrants it?",
+   "standards": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.1",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.1a",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.1b",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.1c",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.1d"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_sl_sources_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "name": "Evaluating Perspectives and Reasoning",
+   "description": "Integrate multiple sources of information, evaluating the credibility and accuracy of each, and evaluate a speaker's perspective, reasoning, evidence and rhetorical choices.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Rank three sources by credibility and justify the ranking",
+    "Explain how a speaker's framing makes a weak statistic persuasive"
+   ],
+   "assessmentPrompt": "Can {{name}} judge which source to trust and show how a speaker's rhetoric does persuasive work?",
+   "standards": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.2",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.3"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_sl_present_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "Speaking & Listening",
+   "name": "Advanced Presentation and Media",
+   "description": "Present findings with a clear line of reasoning and well-chosen evidence, make strategic use of digital media, and adapt delivery to audience and purpose.",
+   "centrality": 0.023,
+   "evidence": [
+    "Design a slide that carries the claim without a script",
+    "Adapt a technical talk for a general audience"
+   ],
+   "assessmentPrompt": "Can {{name}} build a presentation whose media and delivery serve the argument rather than decorate it?",
+   "standards": [
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.4",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.5",
+    "ccss-ela:CCSS.ELA-Literacy.SL.11-12.6"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_rh_evidence",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Reading Primary Sources for Evidence",
+   "description": "Cite specific evidence from primary and secondary sources, determine their central ideas, and analyse in detail how a series of events or ideas develops.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Use a letter's own words to establish what the writer believed",
+    "Trace how one decision produces the next three events"
+   ],
+   "assessmentPrompt": "When {{name}} reads a historical source, do they cite its own words and follow how events connect?",
+   "standards": [
+    "ccss-ela:RH.9-10.1",
+    "ccss-ela:RH.9-10.2",
+    "ccss-ela:RH.9-10.3"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_rh_craft",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Craft and Point of View in History Texts",
+   "description": "Determine the meaning of vocabulary in a history text, analyse how its structure advances an explanation, and compare the points of view of two authors writing about the same event.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Compare two accounts of the same battle and explain the difference in emphasis",
+    "Show how a textbook's chronology hides an interpretive choice"
+   ],
+   "assessmentPrompt": "Can {{name}} explain how two authors' positions change the history they tell?",
+   "standards": [
+    "ccss-ela:RH.9-10.4",
+    "ccss-ela:RH.9-10.5",
+    "ccss-ela:RH.9-10.6"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_rh_integrate",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Integrating Evidence Across History Sources",
+   "description": "Integrate quantitative and visual data with text, assess the reasoning and evidence of primary and secondary sources, compare treatments of the same topic, and read history at the grade band.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Put a census table beside a memoir and see what each shows",
+    "Assess whether a primary source could know what it claims"
+   ],
+   "assessmentPrompt": "Can {{name}} combine a chart with a written source, and judge which source could actually know what it asserts?",
+   "standards": [
+    "ccss-ela:RH.9-10.7",
+    "ccss-ela:RH.9-10.8",
+    "ccss-ela:RH.9-10.9",
+    "ccss-ela:RH.9-10.10"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_rh_adv_core",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Advanced Source Analysis in History",
+   "description": "Cite strong evidence from complex historical sources, analyse their central ideas and development, and explain how vocabulary and structure carry an interpretation.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Show how a treaty's wording makes one reading possible and another not",
+    "Explain how a historian's chapter order argues a thesis"
+   ],
+   "assessmentPrompt": "Does {{name}} read a complex historical source for how its language and structure make its argument?",
+   "standards": [
+    "ccss-ela:RH.11-12.1",
+    "ccss-ela:RH.11-12.2",
+    "ccss-ela:RH.11-12.3",
+    "ccss-ela:RH.11-12.4",
+    "ccss-ela:RH.11-12.5"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_rh_adv_integrate",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Advanced Integration of Historical Sources",
+   "description": "Evaluate authors' differing points of view, integrate information from diverse formats, assess reasoning and evidence, and compare treatments of the same topic across primary and secondary sources.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Compare a primary account with a later history and explain the gap",
+    "Judge whether a source's evidence could support its generalisation"
+   ],
+   "assessmentPrompt": "Can {{name}} put a primary account against a later history and explain what each can and cannot establish?",
+   "standards": [
+    "ccss-ela:RH.11-12.6",
+    "ccss-ela:RH.11-12.7",
+    "ccss-ela:RH.11-12.8",
+    "ccss-ela:RH.11-12.9",
+    "ccss-ela:RH.11-12.10"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_rst_read",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Reading Scientific and Technical Text",
+   "description": "Cite specific evidence from scientific and technical text, determine its central ideas, and follow a multistep procedure precisely when carrying out experiments or technical tasks.",
+   "centrality": 0.0,
+   "evidence": [
+    "Use a paper's own data statement as evidence for its conclusion",
+    "Follow a protocol exactly and note where it would fail if reordered"
+   ],
+   "assessmentPrompt": "Can {{name}} follow a technical procedure exactly and cite a text's evidence for its conclusion?",
+   "standards": [
+    "ccss-ela:RST.9-10.1",
+    "ccss-ela:RST.9-10.2",
+    "ccss-ela:RST.9-10.3"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_rst_craft",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Craft and Purpose in Science Writing",
+   "description": "Determine the meaning of symbols, terms and phrases in scientific text, analyse how its structure serves its explanation, and analyse an author's purpose in describing a procedure or idea.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Read a symbol-heavy passage and say what each symbol stands for",
+    "Explain why a method section is ordered this way"
+   ],
+   "assessmentPrompt": "Can {{name}} read scientific notation and terminology, and explain why the text is organised as it is?",
+   "standards": [
+    "ccss-ela:RST.9-10.4",
+    "ccss-ela:RST.9-10.5",
+    "ccss-ela:RST.9-10.6"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_rst_integrate",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Integrating Data and Technical Information",
+   "description": "Translate quantitative or technical information between words and visual forms, assess whether reasoning and evidence support a claim, compare findings from several sources, and read science text at the grade band.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Turn a results table into a sentence and back again without changing the finding",
+    "Judge whether the sample can support the paper's claim"
+   ],
+   "assessmentPrompt": "Can {{name}} move between a table and its sentence, and judge whether the evidence could carry the claim?",
+   "standards": [
+    "ccss-ela:RST.9-10.7",
+    "ccss-ela:RST.9-10.8",
+    "ccss-ela:RST.9-10.9",
+    "ccss-ela:RST.9-10.10"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_rst_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Advanced Science and Technical Reading",
+   "description": "Cite strong evidence from complex scientific text, analyse how a text's structure and terminology develop its explanation, and follow a complex multistep procedure with decision points.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Follow a protocol with conditional branches and say what each branch is for",
+    "Show how a paper's terminology commits it to one model"
+   ],
+   "assessmentPrompt": "Can {{name}} follow a complex procedure and explain how a paper's terms and structure commit it to a model?",
+   "standards": [
+    "ccss-ela:RST.11-12.1",
+    "ccss-ela:RST.11-12.2",
+    "ccss-ela:RST.11-12.3",
+    "ccss-ela:RST.11-12.4",
+    "ccss-ela:RST.11-12.5"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_rst_adv_integrate",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Advanced Integration and Evaluation in Science",
+   "description": "Analyse an author's purpose in complex technical text, integrate information from diverse formats, evaluate the reasoning and evidence, and compare findings from several sources.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Compare two studies' findings and explain the difference by method",
+    "Evaluate whether a conclusion overreaches its data"
+   ],
+   "assessmentPrompt": "Can {{name}} compare two studies and explain their disagreement through method rather than opinion?",
+   "standards": [
+    "ccss-ela:RST.11-12.6",
+    "ccss-ela:RST.11-12.7",
+    "ccss-ela:RST.11-12.8",
+    "ccss-ela:RST.11-12.9",
+    "ccss-ela:RST.11-12.10"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_en_whst_arg",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Argument Writing in History and Science",
+   "description": "Write discipline-appropriate arguments about content-area topics, with precise claims, fair treatment of counterclaims, relevant evidence and a conclusion that follows.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Argue a historical interpretation using two primary sources",
+    "State the counterclaim a scientist would raise and answer it with data"
+   ],
+   "assessmentPrompt": "Can {{name}} argue a content-area question with discipline-appropriate evidence and a fair counterclaim?",
+   "standards": [
+    "ccss-ela:WHST.9-10.1",
+    "ccss-ela:WHST.9-10.1a",
+    "ccss-ela:WHST.9-10.1b",
+    "ccss-ela:WHST.9-10.1c",
+    "ccss-ela:WHST.9-10.1d",
+    "ccss-ela:WHST.9-10.1e"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_en_whst_explain",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Explanatory Writing in Content Areas",
+   "description": "Write explanations of content-area processes and concepts that introduce the topic, organise the material, use precise technical language, and conclude from the explanation.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Explain a process so a reader could repeat it",
+    "Define the terms a reader needs before using them"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a process or concept so precisely that a reader could follow or repeat it?",
+   "standards": [
+    "ccss-ela:WHST.9-10.2",
+    "ccss-ela:WHST.9-10.2a",
+    "ccss-ela:WHST.9-10.2b",
+    "ccss-ela:WHST.9-10.2c",
+    "ccss-ela:WHST.9-10.2d",
+    "ccss-ela:WHST.9-10.2e",
+    "ccss-ela:WHST.9-10.2f"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_whst_narrative",
+   "type": "REPRESENTATIONAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Narrative Accounts in Content Areas",
+   "description": "Write a narrative account of a historical event or scientific development that is accurate, well paced and clear about what is known and what is reconstructed.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Narrate a discovery without inventing dialogue the record lacks",
+    "Mark clearly where the account is inference"
+   ],
+   "assessmentPrompt": "Can {{name}} tell a historical or scientific story without inventing what the record does not contain?",
+   "standards": [
+    "ccss-ela:WHST.9-10.3"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_en_whst_research",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Research and Production in Content Areas",
+   "description": "Produce and revise content-area writing for task and audience, use technology to publish and link sources, conduct short research, and draw evidence from informational texts.",
+   "centrality": 0.0345,
+   "evidence": [
+    "Turn a research note into a cited paragraph",
+    "Revise a report so its claim appears in the first three sentences"
+   ],
+   "assessmentPrompt": "Can {{name}} carry research notes into a cited, well-organised content-area text?",
+   "standards": [
+    "ccss-ela:WHST.9-10.4",
+    "ccss-ela:WHST.9-10.5",
+    "ccss-ela:WHST.9-10.6",
+    "ccss-ela:WHST.9-10.7",
+    "ccss-ela:WHST.9-10.8",
+    "ccss-ela:WHST.9-10.9",
+    "ccss-ela:WHST.9-10.10"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_whst_arg_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Advanced Argument in History and Science",
+   "description": "Write arguments focused on discipline-specific content with precise claims, a structure that establishes relationships, and evidence and reasoning that meet the discipline's standards.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Argue a causal claim in history and address a rival explanation",
+    "Argue a scientific interpretation and specify what would falsify it"
+   ],
+   "assessmentPrompt": "Does {{name}}'s content-area argument meet the discipline's standard for evidence and address the rival explanation?",
+   "standards": [
+    "ccss-ela:WHST.11-12.1",
+    "ccss-ela:WHST.11-12.1a",
+    "ccss-ela:WHST.11-12.1b",
+    "ccss-ela:WHST.11-12.1c",
+    "ccss-ela:WHST.11-12.1d",
+    "ccss-ela:WHST.11-12.1e"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_whst_explain_adv",
+   "type": "CONCEPTUAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Advanced Explanation in Content Areas",
+   "description": "Write explanations of complex content-area ideas that build the topic in stages, use technical language precisely, and conclude from the evidence presented.",
+   "centrality": 0.0115,
+   "evidence": [
+    "Explain a mechanism so each step is necessary for the next",
+    "Conclude from the data rather than restating the aim"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a complex mechanism stage by stage and conclude from evidence rather than intent?",
+   "standards": [
+    "ccss-ela:WHST.11-12.2",
+    "ccss-ela:WHST.11-12.2a",
+    "ccss-ela:WHST.11-12.2b",
+    "ccss-ela:WHST.11-12.2c",
+    "ccss-ela:WHST.11-12.2d",
+    "ccss-ela:WHST.11-12.2e"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_en_whst_research_adv",
+   "type": "PROCEDURAL",
+   "subject": "English",
+   "domain": "English Thinking",
+   "name": "Sustained Research in Content Areas",
+   "description": "Conduct sustained content-area research, synthesise and cite multiple sources, produce and revise writing for a range of purposes, and narrate developments accurately when asked.",
+   "centrality": 0.0345,
+   "evidence": [
+    "Synthesise three sources into a short literature summary",
+    "Revise a report after new evidence appears"
+   ],
+   "assessmentPrompt": "Can {{name}} sustain a research task, synthesise sources and revise the report as evidence changes?",
+   "standards": [
+    "ccss-ela:WHST.11-12.3",
+    "ccss-ela:WHST.11-12.4",
+    "ccss-ela:WHST.11-12.5",
+    "ccss-ela:WHST.11-12.6",
+    "ccss-ela:WHST.11-12.7",
+    "ccss-ela:WHST.11-12.8",
+    "ccss-ela:WHST.11-12.9",
+    "ccss-ela:WHST.11-12.10"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  }
+ ]
+}
