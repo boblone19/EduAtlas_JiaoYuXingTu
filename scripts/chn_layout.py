@@ -260,9 +260,16 @@ def _merge_orphans(rows) -> list[dict]:
     return out
 
 
-def group_body(body_rows, title_size: float = None) -> list[dict]:
-    """正文成块：篇名 / 作者行 / 诗句 / 散文段。一篇之内按「诗 or 文」统一判定。"""
+def group_body(body_rows, title_size: float = None, sub_heads: bool = False,
+               body_min: float = None) -> list[dict]:
+    """正文成块：篇名 / 作者行 / 诗句 / 散文段。一篇之内按「诗 or 文」统一判定。
+
+    sub_heads=True 时把 14pt 小节标题（「一记录家乡的人和物」这类）也收进块树，
+    活动单元没有「学习提示」框，这些 14pt 行不进 tail、要当页内小标题排。
+    body_min：正文字号下限。活动单元的「学习资源」是课外材料，正文排 10.5pt。
+    """
     body_rows = _merge_orphans(body_rows)
+    bmin = BODY_SIZE[0] if body_min is None else body_min
     # 诵读单元的篇名是 18pt（不是课文页的 21pt），调用方可传更低的阈值；
     # 只在「找篇名」这一步放宽，正文/作者行的 12pt 判据不动。
     ts = TITLE_SIZE if title_size is None else title_size
@@ -274,8 +281,8 @@ def group_body(body_rows, title_size: float = None) -> list[dict]:
     for k, ti in enumerate(titles):
         end = titles[k + 1] if k + 1 < len(titles) else len(body_rows)
         part = [l for l in body_rows[ti:end]
-                if BODY_SIZE[0] <= l["size"] <= BODY_SIZE[1] or l["size"] >= ts
-                or l["marks"]]
+                if bmin <= l["size"] <= BODY_SIZE[1] or l["size"] >= ts
+                or (sub_heads and 13.5 < l["size"] < 16) or l["marks"]]
         title = body_rows[ti]
         blocks.append({"t": "title", "text": title["text"], "marks": title["marks"],
                        "y": title["y0"]})
@@ -293,12 +300,15 @@ def group_body(body_rows, title_size: float = None) -> list[dict]:
         # 诗/文判定与段首缩进都必须按「页」算：跨页的 x0 基准不一样
         # （如《师说》第三页正文被版画挤到右栏、整块 x0 右移 220pt），
         # 拿全篇中位数当左缘会把段首缩进吃平，整篇粘成一段。
-        _emit_body(blocks, part)
+        _emit_body(blocks, part, sub_heads=sub_heads)
     return blocks
 
 
-def _emit_body(blocks: list, part: list) -> None:
-    """逐页判定「诗 or 文」，散文段落跨页续写（不因翻页断段）。"""
+def _emit_body(blocks: list, part: list, sub_heads: bool = False) -> None:
+    """逐页判定「诗 or 文」，散文段落跨页续写（不因翻页断段）。
+
+    sub_heads=True（活动单元）时，14pt 小节标题单独成 `h3` 块，不做诗/文判定。
+    """
     prose: list[dict] = []
 
     def flush():
@@ -312,6 +322,36 @@ def _emit_body(blocks: list, part: list) -> None:
     for r in part:
         pages.setdefault(r.get("page"), []).append(r)
     for pno, rows in pages.items():
+        mx1 = max(l["x1"] for l in rows)
+        mw = max(l["x1"] - l["x0"] for l in rows) or 1
+        if sub_heads:
+            # 活动单元：14pt 行是「一…/二…/三…」小节标题，其余是正文。
+            # 必须按行序交替处理——先把全页 h3 收完再统一排正文，会把小节正文
+            # 全推到本页最后一个 h3 后面（g1b「二善用多媒介」就是这么丢的）。
+            rest = [r for r in rows
+                    if not (13.5 < r["size"] < 16 and len(r["text"].strip()) <= 30
+                            and not re.fullmatch(r"[\d\s]+", r["text"]))]
+            # 这一页仍是「诗 or 文」一整块：用全页（含 h3）判，保持版面判断一致
+            flush_right = sum(1 for l in rows if l["x1"] >= mx1 - 0.12 * mw) / len(rows)
+            verse = flush_right < 0.6 and len(rest) >= 4 and \
+                statistics.pstdev([l["x0"] for l in rest]) < 8
+            for r in rows:
+                if r not in rest:
+                    flush()
+                    blocks.append({"t": "h3", "text": r["text"].strip(), "marks": r["marks"]})
+                    continue
+                if verse:
+                    blocks.append({"t": "verse", "text": r["text"], "marks": r["marks"]})
+                    continue
+                prev = prose[-1] if prose else None
+                new_par = prev is not None and prev.get("page") == r.get("page") and (
+                    r["x0"] - prev["x0"] >= 14
+                    or mx1 - prev["x1"] > 1.4 * max(prev["size"], 10))
+                if new_par:
+                    flush()
+                prose.append(r)
+            flush()
+            continue
         # 诗/文判定用「右边是否对齐」：散文整行拉齐右缘（x1 几乎相等，末行除外），
         # 诗行（含词，词也是逐行排的）每行都在句中收住，右缘参差。
         # 早前按「窄行占比」判会把《劝学》末页（整页只有 372pt 宽）误判成诗。
@@ -450,11 +490,14 @@ def _tail_text(tail_rows) -> str:
     return "\n".join(p.strip() for p in paras if p.strip())
 
 
-def extract_pieces(doc, pages, tag="", title_size=None) -> list[dict]:
+def extract_pieces(doc, pages, tag="", title_size=None, act_mode=False) -> list[dict]:
     """把一课（若干页）抽成「篇」列表，并把每页注释按篇的顺序分给各篇。
 
     一页里出现两篇时（如 85 页下半起《师说》），页底注释先属前一篇、后属后一篇，
     所以按「篇内标记数」从注释流水里顺序切，总量必须相等（不等就打出来）。
+
+    act_mode=True：活动单元（家乡文化生活这类）。没有「学习提示」框，14pt 小节标题
+    要留在正文里当小标题，因此不切 tail，并把 14pt 行收成 h3 块。
     """
     body, flat_notes = [], []
     for pno in pages:
@@ -462,8 +505,12 @@ def extract_pieces(doc, pages, tag="", title_size=None) -> list[dict]:
         body += bl
         # 注释必须逐页分组：两栏是按页分的，跨页混在一起会把左栏拼成一坨
         flat_notes += group_notes(no)
-    body, tail = _slice_tail(body)
-    blocks = group_body(body, title_size=title_size)
+    if act_mode:
+        tail = []
+    else:
+        body, tail = _slice_tail(body)
+    blocks = group_body(body, title_size=title_size, sub_heads=act_mode,
+                        body_min=(10.4 if act_mode else None))
     idx = [i for i, b in enumerate(blocks) if b["t"] == "title"]
     pieces = []
     for k, i in enumerate(idx):
@@ -474,6 +521,16 @@ def extract_pieces(doc, pages, tag="", title_size=None) -> list[dict]:
         pc["n_expect"] = n
         pieces.append(pc)
     need = sum(p["n_expect"] for p in pieces)
+    if act_mode:
+        # 活动单元的「①②③」是列举序号，被 is_mark 当成上标记也算不丢内容（文字仍在），
+        # 但这里没有页底注释可比，不做对账、也不重新编号（编号会把 ① 换成 <SUP1>）。
+        off = 0
+        for pc in pieces:
+            pc["notes_raw"] = []
+            pc["notes"] = []
+            pc["n_marks"] = 0
+            pc["need"] = 0
+        return pieces
     if need != len(flat_notes):
         print(f"  ! 对账不平（{tag}）：正文标记 {need} / 注释 {len(flat_notes)}")
     off = 0

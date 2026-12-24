@@ -82,6 +82,13 @@ def piece_html(pc: dict, idx: int, total: int, verse_first: bool = False) -> str
             verse_buf.append(b["text"])
             continue
         flush_verse()
+        if b["t"] == "h3":
+            # 活动单元的小节标题（「一记录家乡的人和物」），14pt，按正文顺序排。
+            prose_after.append('<p class="subh">%s</p>' % inline(b["text"]))
+            continue
+        if b["t"] == "p" and b["text"].strip() == "活动提示":
+            prose_after.append('<p class="aphint">活动提示</p>')
+            continue
         if b["t"] == "p":
             # 诵读单元的「诗/文」判定会失手：诗行居中、字距大，pstdev(x0) 超出阈值，
             # 整首诗被当成散文段；而且两行诗常被并成一段。这里按「纯字数」兜一道
@@ -138,17 +145,28 @@ RECITAL_MIN = 17.5
 POSTSCRIPT = "后记"
 RECITAL_KEY = "reci"
 WHOLE_KEY = "whole"
+# 活动单元（家乡文化生活 / 信息时代的语文生活 / 逻辑的力量…）：扉页与「学习活动」都是 21pt，
+# 小节标题「一…/二…/三…」是 14pt，要留在正文里当小标题。
+ACTIVITY_KEY = "act"
+ACT_TITLE_MIN = 19.0
 # 非阅读单元的扉页标题（不是篇目，只当页首导语）
 INTRO_RE = re.compile(r"^(第[一二三四五六七八九十]+单元|整本书阅读|古诗词诵读|单元学习任务|单元研习任务)")
 
 
-def intro_html(pc: dict) -> str:
-    """扉页导语：标题 + 正文段，排在篇目之前。只有标题、没有正文的扉页不渲染。"""
+def intro_html(pc: dict, hide_head: bool = False) -> str:
+    """扉页导语：标题 + 正文段，排在篇目之前。只有标题、没有正文的扉页不渲染。
+
+    hide_head=True：页 h1 已印了单元名（活动单元），导语块里不再重复一遍。
+    """
     head = re.sub(r"<SUP\d+>", "", pc["blocks"][0]["text"]).strip()
     body_blocks = [b for b in pc["blocks"][1:] if b["t"] in ("p", "verse") and b["text"].strip()]
     if not body_blocks:
         return ""
-    out = ['<div class="unit-intro"><p class="ih">%s</p>' % inline(head)]
+    out = []
+    if not hide_head:
+        out.append('<div class="unit-intro"><p class="ih">%s</p>' % inline(head))
+    else:
+        out.append('<div class="unit-intro">')
     if pc["blocks"][0].get("by"):
         out.append('<p class="by">%s</p>' % inline(pc["blocks"][0]["by"]))
     for b in body_blocks:
@@ -178,14 +196,28 @@ def unit_span(book: dict, unit: dict) -> tuple[int, int]:
     return start, end
 
 
+def extras_key(book_code: str, unit: dict, ekey: str) -> str:
+    """非阅读单元的页档名。活动单元一册可有两个，必须带单元号。"""
+    if ekey == ACTIVITY_KEY:
+        return "%s-%s-u%d.html" % (book_code, ekey, UNIT_NUM[unit["no"]])
+    return "%s-%s.html" % (book_code, ekey)
+
+
 def build_unit_extras(book: dict, unit: dict, tag_kind: str) -> dict:
-    """诵读 / 整本书阅读单元出页：整单元一页，篇与篇按篇名切，注释逐页归篇。"""
+    """诵读 / 整本书阅读 / 活动单元出页：整单元一页。
+
+    诵读与整本书按篇名切篇；活动单元只有「学习活动」一个大标题，小节靠 14pt 的 h3。
+    """
     a, b = unit_span(book, unit)
     if b < a:
         return {}
+    act = tag_kind == ACTIVITY_KEY
+    u_no = UNIT_NUM.get(unit["no"])
     pages = [p + PAGE_OFF for p in range(a, b + 1)]
     pieces = CL.extract_pieces(BOOK_DOC, pages, tag="%s u%s %s" % (book["code"], unit["no"], tag_kind),
-                               title_size=RECITAL_MIN if tag_kind == RECITAL_KEY else None)
+                               title_size=(RECITAL_MIN if tag_kind == RECITAL_KEY
+                                           else RECITAL_MIN if act else None),
+                               act_mode=act)
     if not pieces:
         print("  ! %s u%s %s 抽不出篇（p%d-%d）" % (book["code"], unit["no"], tag_kind, a, b))
         return {}
@@ -194,7 +226,9 @@ def build_unit_extras(book: dict, unit: dict, tag_kind: str) -> dict:
     intro, pages_pc = [], []
     for pc in pieces:
         head = re.sub(r"<SUP\d+>", "", pc["blocks"][0]["text"]).strip()
-        if INTRO_RE.match(head):
+        # 活动单元的扉页写的是单元名本身（21pt「家乡文化生活」），页 h1 已经印了，
+        # 所以它也归导语、只取下面的两段导语文字。
+        if INTRO_RE.match(head) or (act and head == (unit["theme"] or "").strip()):
             intro.append(pc)
         else:
             pages_pc.append(pc)
@@ -202,20 +236,31 @@ def build_unit_extras(book: dict, unit: dict, tag_kind: str) -> dict:
     if not pieces:
         print("  ! %s u%s %s 只有扉页、没有篇（p%d-%d）" % (book["code"], unit["no"], tag_kind, a, b))
         return {}
-    part_intro = "".join(intro_html(pc) for pc in intro)
-    key = "%s-%s.html" % (book["code"], tag_kind)
-    # 诗行还原（短行居中）只给诵读单元；整本书阅读是散文，误用会把「任务1…」整成居中短行。
+    part_intro = "".join(intro_html(pc, hide_head=act) for pc in intro)
+    key = extras_key(book["code"], unit, tag_kind)
+    # 诗行还原（短行居中）只给诵读单元；整本书阅读与活动单元是散文，
+    # 误用会把「任务1…」「一记录家乡的人和物」整成居中短行。
     vf = tag_kind == RECITAL_KEY
     body = part_intro + "\n".join(piece_html(pc, i, len(pieces), verse_first=vf)
                                   for i, pc in enumerate(pieces))
-    names = [re.sub(r"<SUP\d+>", "", pc["blocks"][0]["text"]).strip() for pc in pieces]
+    if act:
+        # 活动单元页首列「节」名：直接用册 JSON 的 items（与册索引清单同源），
+        # 第一项是单元名，已作页标题，不再重复。
+        names = [it.get("title") or "" for it in (unit.get("items") or [])[1:]]
+        if not names:
+            names = [b["text"] for pc in pieces for b in pc["blocks"] if b["t"] == "h3"]
+    else:
+        names = [re.sub(r"<SUP\d+>", "", pc["blocks"][0]["text"]).strip() for pc in pieces]
     n_m = sum(pc["n_marks"] for pc in pieces)
     n_n = sum(len(pc["notes"]) for pc in pieces)
     foot = ("内容由教材 PDF 文本层抽取（行簇重组 + 上标记回填 + 页底注释两栏配对）；"
             "插图与手迹未收录。")
+    if act:
+        # 活动单元没有页底注释，正文里的 ①②③ 是列举序号，不是注释标记，不做对账。
+        n_m = n_n = 0
     if n_m != n_n:
         foot += " 本单元注释 %d 条、正文上标记 %d 处，差 %d 条，待校。" % (n_n, n_m, abs(n_n - n_m))
-    title = "古诗词诵读" if tag_kind == RECITAL_KEY else "整本书阅读"
+    title = {"reci": "古诗词诵读", "whole": "整本书阅读"}.get(tag_kind) or (unit["theme"] or "活动单元")
     items = "".join('<span class="chip">%s</span>' % esc(t) for t in names)
     page = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -234,18 +279,25 @@ def build_unit_extras(book: dict, unit: dict, tag_kind: str) -> dict:
 .verse-block .verse{margin:0 0 2px;line-height:1.95}
 /* 诵读页注释在赏析之前，补一点下边距，别让赏析段贴住注释末行 */
 .notes{margin:10px 0 18px}
+/* 活动单元的小节标题（14pt 原题「一…/二…/三…」） */
+p.subh{font:600 16px/1.85 "Songti SC",serif;color:#2a2f36;margin:26px 0 10px;text-indent:0}
+p.subh:first-child{margin-top:0}
+/* 「活动提示」是教材的 13pt 小标签，压在节内正文之上，别和正文同级 */
+p.aphint{font:600 13px/1.6 "Microsoft YaHei",sans-serif;color:#8a6d3b;letter-spacing:.5px;
+ margin:18px 0 6px;text-indent:0}
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="chn-index.html">高中语文</a></b><span>人教版 · %(label)s</span>
 <div class="right">%(title)s</div></div></div>
 <div class="wrap"><nav class="toc">%(toc)s</nav><article>
 <h1 class="sec">%(title)s</h1>
-<div class="sec-meta">%(label)s · 教材 第 %(a)d–%(b)d 页 · %(np)d 篇</div>
+<div class="sec-meta">%(label)s · 教材 第 %(a)d–%(b)d 页 · %(np)s</div>
 <div class="extras-head">%(items)s</div>
 %(body)s
 <footer class="pilot">%(foot)s</footer>
 </article></div></body></html>""" % dict(
         css=CSS, label=esc(book["label"]), title=title, toc=toc_html(book, unit, key),
-        a=a, b=b, np=len(pieces), items=items, body=body, foot=foot)
+        a=a, b=b, np=("%d 节" % len(names)) if act else ("%d 篇" % len(pieces)),
+        items=items, body=body, foot=foot)
     dst = OUT / key
     dst.write_text(page, encoding="utf-8")
     print("  写出 %-20s p%d-%d  %d 篇  %d 注" % (key, a, b, len(pieces), n_n))
@@ -357,37 +409,40 @@ BUILT: dict[str, str] = {}
 
 
 def toc_html(book: dict, cur_unit: dict, cur_key: str) -> str:
+    """册内目录：严格按书的单元顺序排，阅读单元展开到课，非阅读单元各占一行。"""
     out = []
+    MARK = {RECITAL_KEY: "诵", WHOLE_KEY: "整", ACTIVITY_KEY: "活"}
+    NAME = {RECITAL_KEY: "古诗词诵读", WHOLE_KEY: "整本书阅读"}
     for u in book["units"]:
-        if u["kind"] != "reading":
+        if u["kind"] == "reading":
+            n = UNIT_NUM.get(u["no"])
+            out.append('<div class="ch">第%s单元%s<em>　%d 课</em></div>'
+                       % (u["no"], ("　" + u["theme"]) if u["theme"] else "", len(u["lessons"])))
+            for l in u["lessons"]:
+                key = "%s-%d-%d" % (book["code"], n, l["no"])
+                name = " · ".join(p["title"] for p in l["pieces"])
+                if key in BUILT:
+                    cls = ' class="on"' if key == cur_key else ""
+                    out.append('<a href="%s.html"%s><span class="n">%s</span>%s</a>'
+                               % (key, cls, l["no"], esc(name)))
+                else:
+                    out.append('<a class="off" title="本课尚未生成"><span class="n">%s</span>%s</a>'
+                               % (l["no"], esc(name)))
             continue
-        n = UNIT_NUM.get(u["no"])
-        out.append('<div class="ch">第%s单元%s<em>　%d 课</em></div>'
-                   % (u["no"], ("　" + u["theme"]) if u["theme"] else "", len(u["lessons"])))
-        for l in u["lessons"]:
-            key = "%s-%d-%d" % (book["code"], n, l["no"])
-            name = " · ".join(p["title"] for p in l["pieces"])
-            if key in BUILT:
-                cls = ' class="on"' if key == cur_key else ""
-                out.append('<a href="%s.html"%s><span class="n">%s</span>%s</a>'
-                           % (key, cls, l["no"], esc(name)))
-            else:
-                out.append('<a class="off" title="本课尚未生成"><span class="n">%s</span>%s</a>'
-                           % (l["no"], esc(name)))
-    # 诵读 / 整本书阅读单元：整单元一页，排在阅读单元之后，和册内顺序一致
-    for u in book["units"]:
-        ekey = {"recital": RECITAL_KEY, "whole": WHOLE_KEY}.get(u["kind"])
+        ekey = {"recital": RECITAL_KEY, "whole": WHOLE_KEY,
+                "activity": ACTIVITY_KEY}.get(u["kind"])
         if not ekey:
             continue
-        key = "%s-%s" % (book["code"], ekey)
-        label = "古诗词诵读" if ekey == RECITAL_KEY else "整本书阅读"
+        fname = extras_key(book["code"], u, ekey)
+        key = fname[:-5]
+        label = NAME.get(ekey) or (u["theme"] or "活动单元")
         cls = ' class="on"' if key == cur_key else ""
-        if (OUT / ("%s.html" % key)).exists():
-            out.append('<a href="%s.html"%s><span class="n">%s</span>%s</a>'
-                       % (key, cls, "诵" if ekey == RECITAL_KEY else "整", label))
+        if (OUT / fname).exists():
+            out.append('<a href="%s"%s><span class="n">%s</span>%s</a>'
+                       % (fname, cls, MARK[ekey], esc(label)))
         else:
             out.append('<a class="off" title="尚未生成"><span class="n">%s</span>%s</a>'
-                       % ("诵" if ekey == RECITAL_KEY else "整", label))
+                       % (MARK[ekey], esc(label)))
     return "\n".join(out)
 
 
@@ -416,11 +471,15 @@ def index_page(book: dict, built: list[dict]):
                     head += " · " + kind
                 if u["no"] not in ("诵",):
                     head = "%s · %s" % (esc(u["no"]), head)
-                ekey = {"recital": RECITAL_KEY, "whole": WHOLE_KEY}.get(u["kind"])
-                if ekey and (OUT / ("%s-%s.html" % (code, ekey))).exists():
-                    # 诵读 / 整本书阅读已出整单元页：这一行直接可点，篇目不再重复列
-                    rows.append('<a class="ln grp-on" href="%s-%s.html">%s<em>%d 篇</em></a>'
-                                % (code, ekey, head, len(items)))
+                ekey = {"recital": RECITAL_KEY, "whole": WHOLE_KEY, "activity": ACTIVITY_KEY}.get(u["kind"])
+                fname = extras_key(code, u, ekey) if ekey else ""
+                if fname and (OUT / fname).exists():
+                    # 已出整单元页：这一行直接可点，篇目不再重复列
+                    # items 的第一项是单元名本身（活动单元 / 整本书阅读），不算篇/节
+                    n_it = len(items) - (1 if u["kind"] in ("whole", "activity") else 0)
+                    unit_word = " 节" if ekey == ACTIVITY_KEY else " 篇"
+                    rows.append('<a class="ln grp-on" href="%s">%s<em>%d%s</em></a>'
+                                % (fname, head, n_it, unit_word))
                     continue
                 rows.append('<div class="grp">%s<em>　%d 项</em></div>' % (head, len(items)))
                 for it in items:
@@ -444,10 +503,11 @@ def index_page(book: dict, built: list[dict]):
                 rows.append('<a class="ln task" href="%s.html"><span class="u">%s</span>%s'
                             '<span class="p">单元学习任务</span></a>'
                             % (tkey, u["no"], esc((u["theme"] or "") + " · 单元任务")))
-        sections.append('<div class="bk"><h2>%s<em>　%d 课 · 已生成 %d</em></h2>%s</div>'
+        sections.append('<div class="bk"><h2>%s<em>　%d 课 · 已生成 %d　·　单元页 %d</em></h2>%s</div>'
                         % (esc(b["label"]), sum(1 for u in b["units"] if u["kind"] == "reading"
                                                 for _ in u["lessons"]),
                            sum(1 for r in rows if 'class="ln"' in r and "grp-on" not in r),
+                           sum(1 for r in rows if "grp-on" in r),
                            "".join(rows) or '<p class="tip">待生成</p>'))
     page = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -602,7 +662,7 @@ def build_book(args, code: str) -> int:
     built = []
     for u in book["units"]:
         if u["kind"] != "reading":
-            ekey = {"recital": RECITAL_KEY, "whole": WHOLE_KEY}.get(u["kind"])
+            ekey = {"recital": RECITAL_KEY, "whole": WHOLE_KEY, "activity": ACTIVITY_KEY}.get(u["kind"])
             if ekey and not args.list:
                 n0 = UNIT_NUM.get(u["no"]) if u["no"] != "诵" else None
                 if want_units and (n0 is None or n0 not in want_units):
