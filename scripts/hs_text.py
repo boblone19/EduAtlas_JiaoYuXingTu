@@ -75,8 +75,14 @@ def decode_char(font: str, uni: int, gid: int) -> str:
     return chr(uni)
 
 
+# NFKC 会把中文全角标点也按兼容分解折成半角（，→, （→( ），但教材原文本来就分得清：
+# 中文句子用全角标点、数学式用半角。整串 NFKC 会把这层区分一起抹掉，所以标点原样留下，
+# 只对数字/拉丁/运算符这些真正需要归一的全角字符做兼容分解。
+_KEEP_PUNCT = "\uff0c\uff1b\uff1a\uff1f\uff01\uff08\uff09\uff3b\uff3d\uff5b\uff5d\uff02\uff07\uff0e\uff5e"
+
+
 def norm(s: str) -> str:
-    s = unicodedata.normalize("NFKC", s)
+    s = "".join(c if c in _KEEP_PUNCT else unicodedata.normalize("NFKC", c) for c in s)
     return s.replace("\u200b", "").replace("\ufeff", "")
 
 

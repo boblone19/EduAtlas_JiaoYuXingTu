@@ -33,7 +33,7 @@ import pymupdf as fitz
 
 from hs_text import page_figures, page_lines, page_tables, side_boxes
 
-END_PUNCT = ("。", ".", "?", "!", "）", ")", "」", "”", "．")
+END_PUNCT = ("。", ".", "?", "!", "）", ")", "」", "”", "．", "？", "！")
 NOISE = ("仅供个人学习使用", "未经授权")
 
 # 栏目框配色 → 标签
@@ -89,7 +89,7 @@ def classify(t: str) -> str:
         return "exercise"
     if re.match(r"^\d+\s*[.、]\s*", t):
         return "item"
-    if re.match(r"^\(\d+\)", t):
+    if re.match(r"^[(（]\d+[)）]", t):
         return "item"
     return "para"
 
@@ -109,6 +109,8 @@ class Feeder:
             self.last_y, self.last_page = ln.y, page_no
         gap = (ln.y - prev_y) if (prev_y is not None and prev_page == page_no) else 0.0
         if is_noise(plain):
+            return
+        if ln.size < 8:                   # 教材里藏着的极小装饰字（p21 的「书书书」只有 2.2pt）
             return
         if ln.size >= 34:
             out.append({"kind": "h1", "text": re.sub(r"^[\d.\s]+", "", plain).strip() or plain,
@@ -137,17 +139,33 @@ class Feeder:
             return
 
         kind = classify(plain)
+        prev_txt = self.prev["text"] if self.prev else ""
+        # 上一行是否以标点收尾（句末/逗号/冒号/右括号都算）。没有标点结尾 = 句子还没说完，
+        # 这一行必然是它的续行。
+        prev_punct = bool(prev_txt) and prev_txt[-1] in END_PUNCT + ("，", "、", "：", ":", "；", "”", "）", ")", "】", "」", "…")
+        prev_end = prev_txt.endswith(END_PUNCT) and not prev_txt.endswith((",", "，", "、", ":"))
+        # 行首「（4）」八成是选项，但上一行还没收句时它只是被折行拆开的续行
+        # （「…进行限定；语句」+「（4）在（2）的基础上…」），当成选项会把句子切断。
+        if kind == "item" and self.prev and not prev_punct:
+            kind = "para"
+        # 缩进只在「上一行已经收句」时才算新段的证据。教材把行内公式（p⇒q、∀x∈M）排成
+        # 居中独立行，行首缩进比正文新段首行还大；上一行又以「，」「…」收尾时，这一行必然是
+        # 同段续行，缩进多少都不该另起一段。
         indented = self.prev is not None and ln.x0 - self.prev.get("x0", ln.x0) >= 14
-        can_join = (kind == "para" and self.prev and self.prev["kind"] in ("para", "item")
-                    and len(self.prev["text"]) > 8          # 短标题不接续下一行
-                    and not indented
-                    and (not self.prev["text"].endswith(END_PUNCT)
-                         or self.prev["text"].endswith((",", "，", "、", ":"))))
+        # 「解：」「例N：」这类块也常被行内公式折行（「…那么」+「A=｛0,…｝．」），一样要接续
+        can_join = (kind == "para"
+                    and self.prev and self.prev["kind"] in
+                    ("para", "item", "solution", "example", "exercise")
+                    and len(prev_txt) > 8                   # 短标题不接续下一行
+                    # 上一行已经收句时：缩进算新段证据；选项（item）后面一律开新段，
+                    # 否则「（3）…．」会把下面的「分析：」并进选项里。
+                    and not (prev_end and (indented or self.prev["kind"] == "item")))
         if can_join:
             self.prev["text"] += ln.text
             return
 
-        self.prev = {"kind": kind, "text": ln.text, "x0": round(ln.x0, 1), "page": page_no}
+        self.prev = {"kind": kind, "text": ln.text, "x0": round(ln.x0, 1),
+                     "y": round(ln.y, 1), "page": page_no}
         out.append(self.prev)
 
 
@@ -198,7 +216,7 @@ def _fig_masks(page, box, pad=6.0):
 
 def _figure_block(page, box, page_no, mask=()):
     top, bot = _fig_bounds(page, box)
-    return {"kind": "figure", "page": page_no,
+    return {"kind": "figure", "page": page_no, "y": round(box.y0, 1),
             "bbox": [round(box.x0, 1), round(box.y0, 1), round(box.x1, 1), round(box.y1, 1)],
             "top": round(top, 1), "bot": round(bot, 1), "mask": list(mask)}
 
@@ -224,8 +242,8 @@ def extract(pdf: str, a: int, b: int) -> dict:
             hit = next((t for t in tables if t[1] - 2 <= ln.y <= t[3] + 2), None)
             if hit:
                 if tbl is None:
-                    tbl = {"kind": "table", "page": pno + 1, "x0": hit[0], "x1": hit[2],
-                           "head": [], "rows": []}
+                    tbl = {"kind": "table", "page": pno + 1, "y": round(hit[1], 1),
+                           "x0": hit[0], "x1": hit[2], "head": [], "rows": []}
                     blocks.append(tbl)
                     feeder.prev = None
                 (tbl["head"] if ln.y < hit[4] - 1 else tbl["rows"]).append(ln.text.strip())
@@ -243,7 +261,8 @@ def extract(pdf: str, a: int, b: int) -> dict:
                     break
             if tag:
                 if cur is None or cur["tag"] != tag:
-                    cur = {"kind": "box", "tag": tag, "page": pno + 1, "inner": []}
+                    cur = {"kind": "box", "tag": tag, "page": pno + 1, "y": round(ln.y, 1),
+                           "inner": []}
                     blocks.append(cur)
                     feeder.prev = None        # 框内另起段落节奏
                 feeder.feed(ln, cur["inner"], pno + 1)
@@ -257,21 +276,35 @@ def extract(pdf: str, a: int, b: int) -> dict:
                                         _fig_masks(page, figs[fi])))
             fi += 1
 
+        sbx = side_boxes(page)
         for ln in side:
             t = ln.plain.strip()
             if is_noise(t):
                 continue
-            notes.append({"kind": "note", "text": t.strip("　 "), "page": pno + 1})
+            # 同一张旁注框里的行并成一条；不同框（同页两条旁注）分开。框是白底小矩形，
+            # 直接按行的 y 落进哪个框来分组，比按行距猜稳。
+            bidx = next((i for i, b in enumerate(sbx) if b[1] - 2 <= ln.y <= b[3] + 2), -1)
+            if notes and notes[-1]["page"] == pno + 1 and notes[-1]["box"] == bidx:
+                notes[-1]["text"] += t.strip("　 ")
+            else:
+                notes.append({"kind": "note", "text": t.strip("　 "), "page": pno + 1,
+                              "y": round(ln.y, 1), "box": bidx})
 
-    # 侧注按页合并成条，插回它所在页第一块之后
-    merged: list[dict] = []
+    # 侧注按 y 落位：教材的旁注贴在它旁边的段落右侧，插到「第一个 y 比它更靠下」的块之前
+    # （= 紧跟它所注释的那一段）。
     for n in notes:
-        if merged and merged[-1]["page"] == n["page"]:
-            merged[-1]["text"] += n["text"]
-        else:
-            merged.append(dict(n))
-    for n in merged:
-        idx = next((i + 1 for i, x in enumerate(blocks) if x["page"] >= n["page"]), len(blocks))
+        n.pop("box", None)
+        idx = len(blocks)
+        for i, x in enumerate(blocks):
+            if x["page"] < n["page"]:
+                continue
+            if x["page"] > n["page"]:
+                idx = i
+                break
+            y = x.get("y")
+            if y is None or y > n["y"]:
+                idx = i
+                break
         blocks.insert(idx, n)
 
     return {"pdf": pdf.rsplit("\\", 1)[-1], "pages": [a, b], "blocks": blocks}

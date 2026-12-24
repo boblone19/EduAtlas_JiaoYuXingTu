@@ -36,12 +36,17 @@ SECTIONS = [
 ]
 SKIP = {"1.2"}          # 人工定稿的带图版本
 
+# 1.5 的最后一句「…使我们」在节末页断行，续句在下一页首行；抽取范围多给一页，
+# 但只收到「请你带着下面的问题」之前的续句，后面的全章复习引导语不属于本节。
+EXTRA = {"1.5": (33, 41)}
+STOP_TEXT = {"1.5": "请你带着下面的问题"}
+
 BOX_CLS = {"观察": "observe", "思考": "think", "探究": "explore"}
 
 EXAMPLE_RE = re.compile(r"^(例\s*\d+)\s*(.*)$", re.S)
 SOL_RE = re.compile(r"^(解|证明|证)\s*[:：]\s*(.*)$", re.S)
 
-KEEP = re.compile(r"(</?(?:sup|sub)>|<span class=\"frac\">|</?span>)")
+KEEP = re.compile(r"(</?(?:sup|sub)>|<span class=\"(?:frac|fn|fd)\">|</?span>)")
 
 NUMBER_ONLY = re.compile(r"^\d+(\.\d+)+$")
 _DOC = None
@@ -70,6 +75,52 @@ def h2_html(b) -> str:
     return '<h2 class="sub">%s</h2>' % esc(txt)
 
 
+_EN_WORDS = set("""
+sufficient necessary condition conditions quantifier universal existential complement
+complementary union intersection element elements subset subsets proper empty equal
+belonging belong and the of is in to only all at least
+""".split())
+
+def _cut_en(w: str) -> str:
+    """把一个粘连的英文长词按词表切开（sufficientcondition → sufficient condition）。
+
+    教材 PDF 里没有空格字符，所有英文括注抽出来都是粘连的。只在「整串能被词表完整切分
+    且切出 ≥2 段」时才动手，切不动就原样返回——宁可留着粘连，也不能把数学量名切坏。
+    """
+    n = len(w)
+    dp: list = [None] * (n + 1)
+    dp[0] = []
+    for i in range(n):
+        if dp[i] is None:
+            continue
+        for j in range(i + 2, min(n, i + 13) + 1):
+            if w[i:j].lower() in _EN_WORDS and dp[j] is None:
+                dp[j] = dp[i] + [w[i:j]]
+    parts = dp[n]
+    if not parts or len(parts) < 2:
+        return None
+    return " ".join(parts)
+
+
+def en_fix(s: str) -> str:
+    """对 HTML 串里每一段纯文本做英文词切分（标签内部不动）。"""
+    def one(m):
+        w = m.group(0)
+        got = _cut_en(w)
+        if got:
+            return got
+        # 词表切不动时退一步：驼峰边界（GeorgCantor）几乎不可能是同一个英文单词内部
+        return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", w)
+
+    out = []
+    for p in KEEP.split(s):
+        if KEEP.fullmatch(p or "") or not p:
+            out.append(p or "")
+            continue
+        out.append(re.sub(r"[A-Za-z]{6,}", one, p))
+    return "".join(out)
+
+
 def esc(s: str) -> str:
     """只保留我们自己插的 <sup>/<sub>/<span class=frac>，其余字符转义。"""
     out = []
@@ -84,7 +135,7 @@ def esc(s: str) -> str:
 def render(blocks, out, in_box=False):
     for b in blocks:
         k = b["kind"]
-        txt = esc(b.get("text", ""))
+        txt = en_fix(esc(b.get("text", "")))
         if k == "box":
             cls = BOX_CLS.get(b["tag"], "think")
             out.append(f'<div class="box {cls}"><div class="tag">{b["tag"]}</div>')
@@ -174,7 +225,23 @@ def fig_html(b) -> str:
 
 def build(sec, a, b, title):
     parts = []
-    render(extract(str(PDF), a, b)["blocks"], parts)
+    a2, b2 = EXTRA.get(sec, (a, b))
+    blocks = extract(str(PDF), a2, b2)["blocks"]
+    stop = STOP_TEXT.get(sec)
+    if stop:
+        kept = []
+        for x in blocks:
+            tx = x.get("text") or ""
+            if stop in tx:
+                head = tx.split(stop)[0].rstrip()
+                if head:
+                    x2 = dict(x)
+                    x2["text"] = head
+                    kept.append(x2)
+                break
+            kept.append(x)
+        blocks = kept
+    render(blocks, parts)
     toc = []
     for s, _, _, t in SECTIONS:
         cls = ' class="on"' if s == sec else ""
@@ -195,9 +262,8 @@ def build(sec, a, b, title):
 <h1 class="sec"><span class="num">%(sec)s</span>%(title)s</h1>
 <div class="sec-meta">必修第一册 · 第一章 · 教材 第 %(a)d–%(b)d 页</div>
 %(body)s
-<footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 栏目框按配色识别），
-公式以 Unicode 数学符号直接排版。本版按「全文本 + 行内公式」路线生成：原书的插图（Venn 图、数轴图、几何图）
-未嵌入，正文中以「（图1.3-1）」这样的图号标出位置。</footer>
+<footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
+公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
 </article></div></body></html>""" % dict(sec=sec, title=title, css=CSS, toc="\n".join(toc),
                                      a=a, b=b, body="\n".join(parts))
     dst = OUT / ("math-a-g1a-%s.html" % sec.replace(".", "-"))
