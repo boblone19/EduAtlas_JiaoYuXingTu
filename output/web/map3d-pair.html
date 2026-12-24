@@ -1167,8 +1167,9 @@ function rulerDisplay(g, li, compact){
   return s;
 }
 function drawRuler(g){
-  if(focus>=0 && g.i!==focus) return;        // 飞进去之后只留这一朵的标尺
   const c = ctx; const b = bbox(g); g.bb = b;
+  if(focus < 0){ g.lab = []; return; }       // 概览双盘并列时先不展开标尺，避免两侧学段/年龄标签拥挤
+  if(focus>=0 && g.i!==focus) return;        // 飞进去之后只留这一朵的标尺
   g.lab = [];                                  // 标尺刻度的可点区，点一下 = 只看这一册
   const stack = g_stack;
   const left = stack ? true : g.side < 0;
@@ -1181,6 +1182,7 @@ function drawRuler(g){
   const baseF = stack ? 9.5 : 11;
   // 窄屏用短标签定量底垫宽度；桌面仍保留完整册次与年龄对照文本。
   const items = [];
+  const seenLabels = new Set();
   const gFrom = ghostFrom(g);
   for(let li=0; li<g.n; li++){
     const y = y0 + (y1-y0)*li/(g.n-1);
@@ -1194,7 +1196,11 @@ function drawRuler(g){
     // 读者不能从"这一环有星"推断出"Marble 自己覆盖到 18 岁"。
     const hsr = !!(g.hsRings && g.hsRings.indexOf(li) >= 0);
     const txt = g.ruler[li] + (showAge ? " · " + g.age[li] + " 岁" : "") + (gh ? " 上界" : "");
-    const label = rulerDisplay(g, li, stack) + (gh ? " 上界" : "");
+    let label = rulerDisplay(g, li, stack) + (gh ? " 上界" : "");
+    if(g.k === "cn" && label){
+      if(seenLabels.has(label)) label = "";
+      else seenLabels.add(label);
+    }
     items.push({y: y, on: on, off: off, hov: hov, txt: txt, label: label, li: li, gh: gh, hs: hsr});
   }
   c.font = baseF + "px system-ui";
