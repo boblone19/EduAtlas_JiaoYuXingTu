@@ -479,6 +479,17 @@ function projAt(x,y,z,ox,oy,zz){
   return {x: cx0 + X*s + (ox||0)*zz, y: cy0 + Y*s + (oy||0)*zz, s, dep};
 }
 
+/* 盘缘：真实星系没有一条正圆边。角向扰动只改"边缘在哪"，不改 OUTER、不改任何半径刻度，
+   所以册次环、刻度、点击全部不受影响，只是最外那圈星不再被一条硬圆切断。 */
+function edgeR(g, ang){
+  return OUTER * (1 + 0.035*Math.sin(3*ang + (g.ph1||0)) + 0.022*Math.sin(5*ang + (g.ph2||0)));
+}
+function edgeFade(g, R, ang){
+  const rr = R / edgeR(g, ang);
+  if(rr <= 0.86) return 1;
+  return Math.max(0.55, 1 - (rr - 0.86)/0.14);   // 只压到 0.55，最外圈的星仍在，只是边毛了
+}
+
 function resize(){
   DPR = Math.min(devicePixelRatio||1, 2);
   W = innerWidth; H = innerHeight;
@@ -532,9 +543,16 @@ function fit(){
     const gap = Math.min(halfV*0.34, 34);
     const d = 2*halfV + gap;                  // 两盘心距
     cy0 = padT + (H - padT - padB)/2;
-    G.forEach(g=>{ g.px = 0; g.py = g.side * d/2; g.bb = null; });
+    // B：竖屏也错开一点点横向偏移，否则上下两朵叠在一条竖轴上，还是"两块板"
+    G.forEach(g=>{ g.px = g.side * Math.min(W*0.055, 26); g.py = g.side * d/2; g.bb = null; });
   } else {
-    G.forEach(g=>{ g.px = g.side * Math.min(slot*1.02, halfH + 34); g.py = 0; g.bb = null; });
+    // B（双星系构图）：两朵不再同高并排。同高同斜同尺度读起来是"两块并排的板"，
+    // 错落成左上 / 右下一近一远，才像同一片天区里的两个天体。
+    // 竖向余量本来就富余（1440×900 实测 (H-150)/2 - halfV = 190px），
+    // 这里只吃掉一半，底部 HUD 与顶部搜索栏都留得住。
+    const dy = Math.min(H*0.105, Math.max(0, ((H-150)/2 - halfV)*0.55));
+    G.forEach(g=>{ g.px = g.side * Math.min(slot*0.965, halfH + 34);
+                   g.py = g.side * dy; g.bb = null; });
   }
 }
 let g_stack = false, focusZoom = 1.45;
@@ -634,7 +652,7 @@ function drawArms(g){
     return;
   }
 
-  const tw = g.twist || 0;
+  const tw = (g.twist || 0) * (g.twistK || 1);
   g.arms.forEach((a,j)=>{
     const nodes = [];
     a.p.forEach(v=>{
@@ -722,10 +740,11 @@ function drawCore(g){
   const r = sc*OUTER*0.42;
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = g.a;
   const pc = g.palette[0].rgb;
+  const ck = g.coreK2 == null ? 1 : g.coreK2;    // B：远盘的银心更散
   const gd = c.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
-  gd.addColorStop(0,   `rgba(255,255,255,${0.30*(hoverG>=0&&hoverG!==g.i?0.4:1)})`);
-  gd.addColorStop(0.12,`rgba(${pc.join(",")},${0.20*(hoverG>=0&&hoverG!==g.i?0.4:1)})`);
-  gd.addColorStop(0.45,`rgba(${pc.join(",")},0.055)`);
+  gd.addColorStop(0,   `rgba(255,255,255,${0.30*ck*(hoverG>=0&&hoverG!==g.i?0.4:1)})`);
+  gd.addColorStop(0.12,`rgba(${pc.join(",")},${0.20*ck*(hoverG>=0&&hoverG!==g.i?0.4:1)})`);
+  gd.addColorStop(0.45,`rgba(${pc.join(",")},${0.055*ck})`);
   gd.addColorStop(1,   `rgba(${pc.join(",")},0)`);
   c.fillStyle = gd; c.beginPath(); c.arc(p.x,p.y,r,0,6.2832); c.fill();
   c.restore();
@@ -739,7 +758,7 @@ function drawArmFog(g){
   if(focus>=0 && g.i!==focus) return;
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
   const dim = (focus>=0 ? 1 : 0.62) * (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
-  const tw = g.twist || 0;
+  const tw = (g.twist || 0) * (g.twistK || 1);
   g.sec.forEach(s=>{
     if(offSubs.has(s.w)) return;
     const rgb = g.palette[s.w].rgb.join(",");
@@ -780,7 +799,7 @@ function drawStrandFog(g, paint){
   strandHits = [];
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
   const dim = (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
-  const tw = g.twist || 0;
+  const tw = (g.twist || 0) * (g.twistK || 1);
   g.bands.forEach(b=>{
     if(offSubs.has(b.w)) return;
     const rgb = g.palette[b.w].rgb.join(",");
@@ -850,7 +869,7 @@ function drawFog(g){
     const hero = inCell && cell.idx===focusCell;
     // 学前那 12 团（D-198）只有一颗星、半径又小，按普通团的 alpha 画在银心旁边等于没有：
     // 单独放大 1.5 倍、提亮 1.6 倍，让"从 3 岁开始"这件事在概览里看得见
-    const size = cell.fr*p.s*(hero?2.9:2.1)*(cell.pre?1.5:1);
+    const size = cell.fr*p.s*(hero?2.9:2.1)*(cell.pre?1.5:1)*(g.starK||1);
     if(size < 2) return;
     // 进了星团：本团亮起来，其余压暗（留一点上下文，不把盘面抽空）
     c.globalAlpha = (inCell ? (hero ? 0.55 : 0.10) : CF)*zf
@@ -923,7 +942,8 @@ function drawStars(g){
     const cv = Number.isFinite(+p.cv) ? Math.min(1, Math.max(0, +p.cv)) : null;
     const mag = cv == null ? 0.90 : 0.82 + 0.36 * cv;
     const stateScale = selected ? 1.45 : hovered ? 1.15 : isPinNeighbor ? 1.08 : isHoverNeighbor ? 1.04 : 1;
-    const sz = base * mag * q.s * (1 + 0.5*p.f) * stateScale;
+    // B：远盘的星点整体小 6%，是"它在更远"的读法；半径仍由同一个 proj 算，不动标尺
+    const sz = base * mag * q.s * (1 + 0.5*p.f) * stateScale * (g.starK || 1);
     if(sz < 0.35) return;
     /* D-206：闪烁。相位取团内坐标的哈希，不用 Math.random —— 随机闪每帧换脸，是"噪声"不是"天体"。
        幅度按星等给（亮星大幅、暗星小幅），上限 12%：再大就看不出哪颗是恒星了。 */
@@ -931,6 +951,12 @@ function drawStars(g){
     const tw = 1 + (0.05 + 0.07*Math.min(1, Math.max(0, mag-0.9)/0.4))
                    * Math.sin(nowMs*(0.0009 + 0.0016*twp) + twp*6.28);
     let dim = ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
+    // B：盘缘渐隐（边界按角向扰动算，不改半径）。星还在，只是最外那一圈越来越淡。
+    {
+      const cq = cpos(g.cells[p.c]);
+      const rx = cq[0] + p.ox, rz = cq[1] + p.oz;
+      dim *= edgeFade(g, Math.hypot(rx, rz), Math.atan2(rz, rx));
+    }
     if(inCell) dim *= (p.c===focusCell ? 1 : 0.16);
     if(!pointActive(g, p)) dim *= 0.14;
     const lk = legendEff();
@@ -1055,6 +1081,107 @@ function bezierPoint(S, C, T, t){
     x: u*u*S.x + 2*u*t*C.x + t*t*T.x,
     y: u*u*S.y + 2*u*t*C.y + t*t*T.y
   };
+}
+
+/* ============ C：一云双核 ============
+   位置错落（B）解决的是"构图"，这一层解决的是"它们在同一片宇宙里"：
+   两朵盘外面罩一层横跨两者的暗尘埃，中间留一条极淡的星桥。整层不承载任何数据，
+   飞进某一朵（focus>=0）时淡出，绝不压星点、绝不参与命中。 */
+let fieldA = 1;                       // 氛围层的总透明度，进出盘时缓变，避免硬切
+function fieldGA(){ return fieldA; }
+
+function drawField(){
+  const fa = fieldGA();
+  if(fa < 0.02) return;
+  const A = proj(0,0,0,G[0].px,G[0].py), B = proj(0,0,0,G[1].px,G[1].py);
+  const mxp = (A.x+B.x)/2, myp = (A.y+B.y)/2;
+  const L = Math.hypot(B.x-A.x, B.y-A.y) || 1;
+  const R = Math.max(A.s,B.s)*OUTER;
+  const ang = Math.atan2(B.y-A.y, B.x-A.x);
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
+  c.translate(mxp, myp); c.rotate(ang);
+  const gd = c.createRadialGradient(0,0,0, 0,0, L/2 + R*1.02);
+  gd.addColorStop(0,    `rgba(126,146,224,${0.030*fa})`);
+  gd.addColorStop(0.40, `rgba(98,118,200,${0.020*fa})`);
+  gd.addColorStop(1,    "rgba(70,90,160,0)");
+  c.fillStyle = gd;
+  c.beginPath(); c.ellipse(0, 0, L/2 + R*0.88, R*0.72, 0, 0, 6.2832); c.fill();
+  c.restore();
+}
+
+/* 星桥：两朵外缘之间的一条潮汐桥。三条描边叠出"中间细、两端糊"的形状，
+   外加十几颗不承载数据的流浪星 —— 它们不接鼠标，也不进任何计数。 */
+function drawBridge(){
+  const fa = fieldGA();
+  if(fa < 0.02) return;
+  const A = proj(0,0,0,G[0].px,G[0].py), B = proj(0,0,0,G[1].px,G[1].py);
+  const dx = B.x-A.x, dy = B.y-A.y, L = Math.hypot(dx,dy) || 1;
+  const ux = dx/L, uy = dy/L, nx = -uy, ny = ux;
+  // 两端各伸进盘内 12%：桥必须"长进"两朵的外缘，不能悬空停在半路
+  const r0 = OUTER*A.s*0.76, r1 = OUTER*B.s*0.76;
+  const S = {x:A.x+ux*r0, y:A.y+uy*r0}, T = {x:B.x-ux*r1, y:B.y-uy*r1};
+  const bow = Math.min(30, L*0.07);
+  const C = {x:(S.x+T.x)/2 + nx*bow, y:(S.y+T.y)/2 + ny*bow};
+  const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+  // 一条粗而极淡的底座 + 两条略错开的细股：单根线看着像"画了根线"，多股叠起来才像"尘桥"
+  const strands = [
+    {off: 0,  w: 26, a: 0.010},
+    {off: 0,  w: 13, a: 0.016},
+    {off: 0,  w: 5.5,a: 0.024},
+    {off: 0,  w: 1.6,a: 0.040},
+    {off: 9,  w: 6,  a: 0.014},
+    {off: -11,w: 4,  a: 0.012},
+  ];
+  strands.forEach(st=>{
+    const Cs = {x:C.x + nx*st.off, y:C.y + ny*st.off};
+    const Ss = {x:S.x + nx*st.off*0.55, y:S.y + ny*st.off*0.55};
+    const Ts = {x:T.x + nx*st.off*0.35, y:T.y + ny*st.off*0.35};
+    c.beginPath(); c.moveTo(Ss.x,Ss.y); c.quadraticCurveTo(Cs.x,Cs.y,Ts.x,Ts.y);
+    c.strokeStyle = `rgba(192,208,255,${st.a*fa})`; c.lineWidth = st.w; c.stroke();
+  });
+  // 桥心那一团弥散：没有它，桥和两朵盘之间会留一条"断口"
+  const hz = c.createRadialGradient(C.x,C.y,0, C.x,C.y, Math.max(38, L*0.18));
+  hz.addColorStop(0, `rgba(150,170,235,${0.022*fa})`);
+  hz.addColorStop(1, "rgba(110,130,200,0)");
+  c.fillStyle = hz;
+  c.beginPath(); c.arc(C.x, C.y, Math.max(38, L*0.18), 0, 6.2832); c.fill();
+  const N = 22;
+  for(let i=0;i<N;i++){
+    const t = h(i*5.7), jt = 1.2 + h(i*9.3) - 0.6;
+    const sp = bezierPoint(S, C, T, 0.10 + 0.80*t);
+    const x = sp.x + nx*jt*16, y = sp.y + ny*jt*16;
+    const tw = reduceMotion ? 0.8 : 0.55 + 0.45*Math.sin(nowMs*0.0016 + h(i*3.1)*6.2832);
+    const s = 0.55 + 1.25*h(i*2.3);
+    c.globalAlpha = (0.09 + 0.13*h(i*1.7)) * tw * fa;
+    c.fillStyle = "rgba(208,224,255,1)";
+    c.beginPath(); c.arc(x, y, s, 0, 6.2832); c.fill();
+  }
+  // 潮汐尾：试过两朵各甩一道细弧（"擦肩而过"的痕迹），成图后在 1440 宽上读起来
+  // 更像屏幕上的一道划痕，且和臂雾抢纹理 —— 撤掉。桥本身已经把"它们有关系"说完了。
+  c.restore(); c.globalAlpha = 1;
+}
+
+/* 暗尘带（画在星点之后，才真的"遮"）：真实星系感一大半来自遮蔽而不是更亮。
+   一道横过两盘之间的公共尘带，把背后的星压下去，两朵才有"在同一片尘里"的厚度。 */
+function drawFieldLanes(){
+  const fa = fieldGA();
+  if(fa < 0.02) return;
+  const A = proj(0,0,0,G[0].px,G[0].py), B = proj(0,0,0,G[1].px,G[1].py);
+  const dx = B.x-A.x, dy = B.y-A.y, L = Math.hypot(dx,dy) || 1;
+  const ux = dx/L, uy = dy/L, nx = -uy, ny = ux;
+  const c = ctx; c.save(); c.globalCompositeOperation = "source-over"; c.lineCap = "round";
+  [[0.16,0.50,16,0.115,1.0],[0.30,0.70,7,0.075,-1.0]].forEach(([o0,o1,w,a,side])=>{
+    const S = {x:A.x+ux*L*o0 + nx*side*18, y:A.y+uy*L*o0 + ny*side*18};
+    const T = {x:A.x+ux*L*o1 + nx*side*10, y:A.y+uy*L*o1 + ny*side*10};
+    const C = {x:(S.x+T.x)/2 - nx*side*22, y:(S.y+T.y)/2 - ny*side*22};
+    [2.6,1.7,1.0].forEach((k,ki)=>{
+      c.beginPath(); c.moveTo(S.x,S.y); c.quadraticCurveTo(C.x,C.y,T.x,T.y);
+      c.lineWidth = w*k;
+      c.strokeStyle = `rgba(3,5,11,${(a - ki*0.032)*fa})`;
+      c.stroke();
+    });
+  });
+  c.restore();
 }
 /* ============ 引力：只有被选中的那颗星才画它直接的上下游 ============ */
 function drawGravity(g){
@@ -1741,9 +1868,20 @@ function frame(t){
   const g0 = ctx.createRadialGradient(cx0, cy0, 0, cx0, cy0, Math.max(W,H)*0.8);
   g0.addColorStop(0, "#080e1a"); g0.addColorStop(0.45,"#050810"); g0.addColorStop(1,"#020409");
   ctx.fillStyle = g0; ctx.fillRect(0,0,W,H);
+  // C 层的总透明度：飞进一朵就淡出，退回星系群再淡入（不硬切，避免进盘瞬间"抖一下"）
+  fieldA += ((focus < 0 ? 1 : 0) - fieldA) * Math.min(1, 0.09*dt);
 
   try{
     if(!NO.has("pdust")) drawParallax();
+    // 深空暗角：四角压暗，视线自然收到两朵盘上。这是构图不是氛围——没有它，
+    // 两朵错落之后留下的四块空角会把画面重新拉回"两张图并排"。
+    {
+      const vg = ctx.createRadialGradient(cx0, cy0, Math.min(W,H)*0.30, cx0, cy0, Math.max(W,H)*0.80);
+      vg.addColorStop(0, "rgba(0,0,0,0)");
+      vg.addColorStop(1, "rgba(0,0,0,0.42)");
+      ctx.fillStyle = vg; ctx.fillRect(0,0,W,H);
+    }
+    if(!NO.has("field")) drawField();
     order.forEach(g=>{ if(!NO.has("ring")) drawRings(g); });
     order.forEach(g=>{ if(!NO.has("armfog")) drawArmFog(g); });
     order.forEach(g=>{ drawStrandFog(g, STRAND_FOG); });
@@ -1753,7 +1891,9 @@ function frame(t){
     if(!NO.has("borrow")) order.forEach(drawBorrowed);
     if(focus>=0 && !NO.has("halo")) drawCellHalo(G[focus]);
     if(focus>=0 && !NO.has("helix")) drawHelix(G[focus]);
+    if(!NO.has("field")) drawBridge();
     order.forEach(g=>{ if(!NO.has("stars")) drawStars(g); });
+    if(!NO.has("field")) drawFieldLanes();
     if(DUST_ON) order.forEach(drawDust);
     if(focus>=0 && !NO.has("gravity")) drawGravity(G[focus]);
     if(!NO.has("label")) G.forEach(drawRuler);
@@ -2184,7 +2324,21 @@ addEventListener("keydown", e=>{
 });
 
 function boot(){
-  G.forEach((g,i)=>{ g.i=i; g.gn = g.gain || 1; g.a = g.gn; g.aT = g.gn; });
+  // B（两朵盘的深度符号）：海外那朵放远 —— 只压亮度与星点尺寸，绝不压半径。
+  // 环距一共 21 环，半径差 1.5% 就已经能被读出来，所以"远"全部由亮度/雾/星点大小承担，
+  // 两把标尺仍然同尺度对读（fit() 上方那段注释里的硬约束）。
+  G.forEach((g,i)=>{
+    g.i=i; g.gn = g.gain || 1; g.a = g.gn; g.aT = g.gn;
+    const far = g.k === "mb";
+    g.depth = far ? 0.90 : 1.0;        // 远盘：整体亮度
+    g.starK = far ? 0.94 : 1.0;        // 远盘：星点与团雾缩到 94%，读起来更远
+    g.coreK2 = far ? 0.92 : 1.02;      // 远盘：银心更散
+    g.twistK = far ? 0.86 : 1.0;       // 远盘：旋臂绕得缓一档，两朵"长势"不同
+    g.gn *= g.depth; g.a = g.gn; g.aT = g.gn;
+    // 盘缘不规则：真实星系没有一条正圆边。只用来做"边缘渐隐"的边界，不改星点位置，
+    // 所以半径刻度一个像素都不动。
+    g.ph1 = h(i*7.7)*6.2832; g.ph2 = h(i*13.1)*6.2832;
+  });
   resize(); buildChips(); buildLegend(); hint();
   // ?fz=0 / ?fz=1 直接以"飞进去"的状态打开，方便截图与分享
   // ?c=星团序号 直接展开某个星团；?p=星点序号（配合 c）直接选中一颗星看它的引力
