@@ -40,6 +40,16 @@
   .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
   ul.goals{margin:0 0 14px;padding-left:18px;color:var(--ink)}
   ul.goals li{margin:2px 0}
+  /* 零前置身份小签（D-304 / D-307）：起点 / 活动课 / 并列 / 待补 / 待修。点一下展开一句说明 */
+  ul.goals li .ep-tag{margin-left:8px;border:1px solid var(--line-soft);background:#fff;border-radius:999px;
+        font:inherit;font-size:11px;line-height:1.5;padding:0 7px;color:var(--dim);cursor:pointer;vertical-align:1px}
+  ul.goals li .ep-tag:hover{border-color:var(--brand-line);color:var(--brand-deep)}
+  ul.goals li .ep-tag.start{color:#2f6f4f;border-color:#bcd9c8;background:#f2f9f4}
+  ul.goals li .ep-tag.activity{color:#3c5a86;border-color:#c3d3e8;background:#f3f7fc}
+  ul.goals li .ep-tag.peer{color:#5a5f78;border-color:#cfd3e4;background:#f5f6fb}
+  ul.goals li .ep-tag.gap{color:#946a12;border-color:#e6d3a4;background:#fdf8ec}
+  ul.goals li .ep-tag.hold{color:#8a3b3b;border-color:#e6c2c2;background:#fdf3f3}
+  ul.goals li .ep-note{font-size:12.5px;color:var(--dim);line-height:1.6;margin:3px 0 2px}
   /* 初中五册：扉页有 BIG Question、单元目标和 Look and share；小学八册不出现这三块 */
   .bigq{margin:2px 0 10px;padding:10px 14px;background:var(--brand-soft);border-radius:12px;
         font-size:14px;color:var(--brand-deep);line-height:1.6}
@@ -172,7 +182,31 @@ function drawPanel(){
   if(cur.objectives.length){
     if(cur.big_question) p.appendChild(el('div','glabel','In this unit, you will'));
     var ul = el('ul','goals');
-    cur.objectives.forEach(function(o){ ul.appendChild(el('li', null, o)); });
+    /* 每条目标旁边的小签来自 unlock_edges_clean.json 的 entry（零前置分类），
+       只在 td 里能查到这个点时才挂；点一下就地展开一句说明，不跳页（册页要能离线看） */
+    var EP_NAME = {start:'起点', activity:'活动课', peer:'并列', gap:'待补', hold:'待修'};
+    var EP_TXT = {
+      start:'本学段起点：这条线在教材里的第一站，它要的先修在图外（更早学段或生活经验）。',
+      activity:'活动 · 综合课：本身就是把已经会的用起来，天然不挂先修。',
+      peer:'并列实例：和本单元其它几句是同一个句型的不同说法，先后可以换，故意不连边。',
+      gap:'还没连上先修：同单元前面已经有可挂的点，这一条待补边（见 docs/unlock-graph-audit.md）。',
+      hold:'抽取待修：这一单元的原文串坏了，暂不判先修，等抽取修好再连。'
+    };
+    cur.objectives.forEach(function(o, i){
+      var li = el('li', null, o);
+      var ep = (cur.oep || [])[i];
+      if(ep && EP_TXT[ep]){
+        var tg = el('button', 'ep-tag ' + ep, EP_NAME[ep]);
+        tg.type = 'button';
+        tg.title = '点一下看「' + EP_NAME[ep] + '」是什么意思';
+        var note = el('div', 'ep-note', EP_TXT[ep]);
+        note.style.display = 'none';
+        tg.onclick = function(){ note.style.display = (note.style.display === 'none' ? '' : 'none'); };
+        li.appendChild(tg);
+        li.appendChild(note);
+      }
+      ul.appendChild(li);
+    });
     p.appendChild(ul);
   }
 

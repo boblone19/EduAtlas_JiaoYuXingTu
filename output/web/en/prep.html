@@ -32,6 +32,12 @@
   --radius-sm: 12px;       /* 小卡、按钮、输入框 */
   --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
 
+  /* —— 版心 ——
+     D-287：以前每个模板各自写死 1080，1440 屏两侧白掉 190×2。
+     现在一处定义、各页引用，宽屏自动用满，窄屏仍按 100% 走。
+     定 1320 而不是不限：正文一行还是得在能读的宽度里（约 60–70 个汉字）。 */
+  --page-max: 1320px;
+
   /* —— 字体 ——
      拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
      以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
@@ -77,6 +83,8 @@
 .subj-phy  { --brand: #6d28d9; --brand-soft: #f4efff; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
 /* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
 .subj-chem { --brand: #15803d; --brand-soft: #eefbf2; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
+/* 生物取土黄橄榄（叶绿素/土壤之间），和化学的草绿再拉开一档明度 */
+.subj-bio  { --brand: #6b7f19; --brand-soft: #f5f8e6; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
 
 html, body {
   margin: 0;
@@ -115,7 +123,7 @@ button { font-family: inherit; cursor: pointer; }
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 34px 20px 10px;
 }
@@ -189,6 +197,13 @@ button { font-family: inherit; cursor: pointer; }
 .units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
 .units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
 .units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+/* D-284：组头能进单元页时，单元名与右侧「N 课时 + 三角」是两个动作——
+   标题给可点的提示，课时数那块是纯开合开关。 */
+.units .uhead.has-page .utitle { text-decoration: underline dotted; text-underline-offset: 2px; }
+.units .uhead.has-page .utitle:hover { color: var(--brand); }
+.units .uhead.has-page .ucount,
+.units .uhead.has-page .cv { cursor: pointer; }
+.units .uhead.on { background: var(--brand-soft); color: var(--ink); font-weight: 600; }
 .units .ubody { display: none; }
 .units .ugrp.open .ubody { display: block; }
 /* 无组头的目录（条目直接排下来）：一直展开，不画三角 */

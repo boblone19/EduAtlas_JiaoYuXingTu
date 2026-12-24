@@ -1,0 +1,479 @@
+{
+ "version": 1,
+ "note": "人工判定 clean 图里带 review:\"reverse\" 的 56 条边：keep 留、drop 删、reverse 反向重建。方向口径与 unlock_edges.json 一致：a 是先修、b 是依赖方。本文件是判定结果的唯一来源，重跑闸门时自动套用。",
+ "counts": {
+  "keep": 12,
+  "drop": 34,
+  "reverse": 21
+ },
+ "verdicts": [
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:sup-math-g1a-u2-s1",
+   "verdict": "reverse",
+   "reason": "先学「10 以内数的分与合」才能理解加减是把两个数合起来、拆开；教材把分与合排在加减含义之前。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:sup-math-g1a-u2-s2",
+   "verdict": "reverse",
+   "reason": "「= 表示两边同样多」是读懂加减算式的前提，教材排在其前。"
+  },
+  {
+   "a": "c:mg-math-g1a-u5-g1",
+   "b": "c:mg-math-g1a-u2-g2",
+   "verdict": "drop",
+   "reason": "11～20 各数是后面的内容，不能当 5 以内加减含义的硬前置；原方向无依据。"
+  },
+  {
+   "a": "c:mg-math-g1a-u5-g1",
+   "b": "c:mg-math-g1a-u3-g3",
+   "verdict": "reverse",
+   "reason": "先认识 10 和它的组成，11～20 正是「10 个一是 1 个十」的直接延伸。"
+  },
+  {
+   "a": "c:mg-math-g1a-u6-g1",
+   "b": "c:mg-math-g1a-u3-g4",
+   "verdict": "drop",
+   "reason": "目标是无印刷页的补录点，且「看图讲一件带数量的事」在教材上远早于凑十法，方向不成立。"
+  },
+  {
+   "a": "c:mg-math-g1a-u6-g1",
+   "b": "c:mg-math-g1a-u5-g3",
+   "verdict": "reverse",
+   "reason": "不退位加减（如 13－3）是进位加法的直接前一步，教材排在凑十法之前。"
+  },
+  {
+   "a": "c:mg-math-g1b-u3-g2",
+   "b": "c:mg-math-g1b-u2-g1",
+   "verdict": "keep",
+   "reason": "教材把数位正式表述放在退位减法之后，但破十法本身依赖十位与个位的位值理解（11～20 已在上一册学过）。"
+  },
+  {
+   "a": "c:mg-math-g1b-u3-g2",
+   "b": "c:mg-math-g1b-u3-g1",
+   "verdict": "reverse",
+   "reason": "先会数、读、写 100 以内的数（并知道 10 个一是 1 个十），才能把「几个十几个一」说成数位。"
+  },
+  {
+   "a": "c:mg-math-g1b-u3-g2",
+   "b": "c:mg-math-g1b-u3-g3",
+   "verdict": "keep",
+   "reason": "比大小主要靠数序，位值只是加分项；教材把数的组成与数位排在比大小之后，不足以硬卡。",
+   "w": "soft"
+  },
+  {
+   "a": "c:mg-math-g2a-u3-g1",
+   "b": "c:mg-math-g2a-u2-g1",
+   "verdict": "drop",
+   "reason": "除法的平均分不能当乘法意义的硬前置；教材里乘法在前、除法在后。"
+  },
+  {
+   "a": "c:mg-math-g2a-u3-g3",
+   "b": "c:mg-math-g2a-u3-g2",
+   "verdict": "drop",
+   "reason": "口诀求商只需除法含义（p31 已有独立边）；「除法各部分名称」是同一课的并列目标，不是前置。"
+  },
+  {
+   "a": "c:mg-math-g3a-u2-g2",
+   "b": "c:mg-math-g3a-u2-g1",
+   "verdict": "reverse",
+   "reason": "先按顺序算含两步的式题，才知道小括号是用来改变这个顺序的。"
+  },
+  {
+   "a": "c:mg-math-g3a-u8-g4",
+   "b": "c:mg-math-g3a-u8-g1",
+   "verdict": "reverse",
+   "reason": "先认识几分之一、几分之几（会读写、知道各部分名称），才能求一个整体的几分之几。"
+  },
+  {
+   "a": "c:mg-math-g4a-u1-g2",
+   "b": "c:mg-math-g4a-u1-g1",
+   "verdict": "reverse",
+   "reason": "先认识万级、亿级的数位与计数单位，才能把整万整亿的数改写成「万」「亿」作单位。"
+  },
+  {
+   "a": "c:mg-math-g4a-u1-g3",
+   "b": "c:mg-math-g4a-u1-g1",
+   "verdict": "reverse",
+   "reason": "先认识数位与计数单位，才能按要求求近似数（要判断看哪一位）。"
+  },
+  {
+   "a": "c:mg-math-g4a-u3-g2",
+   "b": "c:mg-math-g4a-u3-g1",
+   "verdict": "reverse",
+   "reason": "先认识锐角、直角、钝角、平角、周角，才能量出度数并判断它属于哪类角。"
+  },
+  {
+   "a": "c:mg-math-g4a-u6-g3",
+   "b": "c:mg-math-g4a-u3-g1",
+   "verdict": "drop",
+   "reason": "平行四边形与梯形的特征在第六单元，不能当第三单元「认识角」的硬前置。"
+  },
+  {
+   "a": "c:mg-math-g4b-u1-g1",
+   "b": "c:sup-math-g4b-u1-s1",
+   "verdict": "drop",
+   "reason": "「除法是乘法的逆运算」在该单元开头（p6），早于 p9 的四则运算顺序；方向连反。"
+  },
+  {
+   "a": "c:mg-math-g4b-u1-g1",
+   "b": "c:sup-math-g4b-u1-s2",
+   "verdict": "drop",
+   "reason": "「减法是加法的逆运算」在 p4，早于 p9 的四则运算顺序；方向连反。"
+  },
+  {
+   "a": "c:mg-math-g4b-u3-g2",
+   "b": "c:mg-math-g4b-u3-g1",
+   "verdict": "reverse",
+   "reason": "加法交换律与结合律是乘法运算律的直接来源（教材先讲加法再讲乘法），先学加法律才能迁移。"
+  },
+  {
+   "a": "c:mg-math-g4b-u3-g2",
+   "b": "c:mg-math-g4b-u3-g3",
+   "verdict": "drop",
+   "reason": "简便计算在 p21、早于乘法分配律 p24，此时只用加法运算律（p17 已有独立边）。"
+  },
+  {
+   "a": "c:mg-math-g4b-u5-g4",
+   "b": "c:mg-math-g4b-u5-g2",
+   "verdict": "drop",
+   "reason": "三边关系（p60）与内角和（p65）是同一单元两个独立结论，谁都不需要谁。"
+  },
+  {
+   "a": "c:mg-math-g4b-u6-g1",
+   "b": "c:mg-math-g4b-u1-g3",
+   "verdict": "drop",
+   "reason": "小数加减在第六单元，不能当第一单元「租船最省钱」的软前置。"
+  },
+  {
+   "a": "c:mg-math-g4b-u6-g2",
+   "b": "c:mg-math-g4b-u1-g3",
+   "verdict": "drop",
+   "reason": "小数连加（p73）远晚于租船问题（p10），方向不成立。"
+  },
+  {
+   "a": "c:mg-math-g5b-u2-g3",
+   "b": "c:mg-math-g5b-u2-g2",
+   "verdict": "drop",
+   "reason": "倍数特征（p9）早于质数合数（p14）；判断倍数只看各位数字，不需要质数概念。"
+  },
+  {
+   "a": "c:mg-math-g5b-u3-g1",
+   "b": "c:mg-math-g5b-u1-g1",
+   "verdict": "drop",
+   "reason": "观察物体（p2）在第一单元、早于长方体特征（p18）；三视图不依赖面棱顶点计数。"
+  },
+  {
+   "a": "c:mg-math-g5b-u3-g3",
+   "b": "c:mg-math-g5b-u3-g2",
+   "verdict": "drop",
+   "reason": "表面积（p23）早于体积（p27），两者都建立在长方体特征上，不互为前置。"
+  },
+  {
+   "a": "c:mg-math-g5b-u5-g4",
+   "b": "c:mg-math-g5b-u5-g2",
+   "verdict": "drop",
+   "reason": "真分数假分数（p53）早于约分通分（p60）；约分靠分数基本性质，不靠真假分数分类。"
+  },
+  {
+   "a": "c:mg-math-g5b-u5-g5",
+   "b": "c:sup-math-g5b-u5-s1",
+   "verdict": "reverse",
+   "reason": "先有「a ÷ b = a/b」这个分数与除法的关系，才能把分数化成小数、小数化成分数。"
+  },
+  {
+   "a": "c:mg-math-g5b-u7-g2",
+   "b": "c:sup-math-g5b-u5-s1",
+   "verdict": "drop",
+   "reason": "异分母加减（p93）远晚于分数与除法（p50）；它靠通分，不靠这个关系式。"
+  },
+  {
+   "a": "c:mg-math-g6a-u7-g1",
+   "b": "c:mg-math-g6a-u2-g1",
+   "verdict": "drop",
+   "reason": "百分数意义（六年级 p79）不能当三年级「分数乘整数」的硬前置；方向连反。"
+  },
+  {
+   "a": "c:mg-math-g6a-u7-g2",
+   "b": "c:mg-math-g6a-u7-g1",
+   "verdict": "reverse",
+   "reason": "先理解百分数的意义，才能算折扣、利息、增长率这类百分数问题。"
+  },
+  {
+   "a": "c:mg-math-g6b-u2-g2",
+   "b": "c:mg-math-g6b-u2-g1",
+   "verdict": "reverse",
+   "reason": "先会算折扣、成数、税率、利率四类问题，才能比较不同商场的促销方式。"
+  },
+  {
+   "a": "c:mg-math-g6b-u5-g4",
+   "b": "c:sup-math-g6b-u5-s1",
+   "verdict": "drop",
+   "reason": "用比例解决实际问题（p59）晚于图形的放大与缩小（p57）；放大缩小靠比的意义与比例尺。"
+  },
+  {
+   "a": "c:mg-math-g7a-u5-g1",
+   "b": "c:mg-math-g7a-u4-g3",
+   "verdict": "drop",
+   "reason": "合并同类项（p96）早于列方程（p113）；解方程要用合并同类项，方向连反。"
+  },
+  {
+   "a": "c:mg-math-g8a-u2-g4",
+   "b": "c:mg-math-g8a-u2-g2",
+   "verdict": "drop",
+   "reason": "全等判定（p33）早于尺规作图（p40）；尺规作图是为判定服务的工具，不是它的前置。"
+  },
+  {
+   "a": "c:mg-math-g8a-u4-g3",
+   "b": "c:mg-math-g8a-hn-u1-g1",
+   "verdict": "keep",
+   "reason": "十字相乘要会把 (x+a)(x+b) 展开，多项式乘法是硬工具；湘教版把这部分单列，教材序不可比。"
+  },
+  {
+   "a": "c:mg-math-g8a-u4-g3",
+   "b": "c:mg-math-g8a-hn-u1-g2",
+   "verdict": "keep",
+   "reason": "分组分解要先能做出多项式乘法的展开结果，同理需要多项式乘法。"
+  },
+  {
+   "a": "c:mg-math-g8b-u5-g2",
+   "b": "c:mg-math-g8b-hn-u1-g4",
+   "verdict": "keep",
+   "reason": "趋势直线要会画直线，一次函数图象给了这套画法；教材排在前面属编排取舍。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g1",
+   "b": "c:mg-math-g8b-hn-u1-g4",
+   "verdict": "drop",
+   "reason": "画散点图不需要平均数与加权平均数，硬前置不成立。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g1",
+   "b": "c:mg-math-g8b-hn-u1-g6",
+   "verdict": "keep",
+   "reason": "会用 AVERAGE 求平均，前提是知道平均数怎么算、加权怎么理解。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g2",
+   "b": "c:mg-math-g8b-hn-u1-g1",
+   "verdict": "keep",
+   "reason": "说明「样本估计总体为什么合理」，建立在已会用样本平均数估计总体之上。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g2",
+   "b": "c:mg-math-g8b-hn-u1-g2",
+   "verdict": "keep",
+   "reason": "用样本平均数与方差估计总体，直接建立在 p155 那条之上。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g3",
+   "b": "c:mg-math-g8b-hn-u1-g4",
+   "verdict": "drop",
+   "reason": "中位数与众数不是画散点图的前置。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g3",
+   "b": "c:mg-math-g8b-hn-u1-g6",
+   "verdict": "keep",
+   "reason": "MEDIAN/MODE 函数就是中位数、众数的机器版，先懂概念才能读懂函数结果。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g5",
+   "b": "c:mg-math-g8b-hn-u1-g2",
+   "verdict": "keep",
+   "reason": "用样本方差估计总体方差，必须先懂方差与标准差的意义。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g5",
+   "b": "c:mg-math-g8b-hn-u1-g4",
+   "verdict": "drop",
+   "reason": "方差与标准差不是画散点图的前置。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g5",
+   "b": "c:mg-math-g8b-hn-u1-g6",
+   "verdict": "keep",
+   "reason": "VARP 是总体方差，先懂方差意义才能选对函数、解释输出。"
+  },
+  {
+   "a": "c:mg-math-g9b-hn-u1-g4",
+   "b": "c:mg-math-g9b-hn-u1-g3",
+   "verdict": "reverse",
+   "reason": "先说清概率的意义（P 是不超过 1 的非负数），才能用 P(A)=m/n 去算。"
+  },
+  {
+   "a": "c:sup-math-g1b-u7-s4",
+   "b": "c:sup-math-g1b-u7-s1",
+   "verdict": "reverse",
+   "reason": "先认识人民币单位与常见面额，才能在购物里算总价、付钱、找零。"
+  },
+  {
+   "a": "c:sup-math-g1b-u7-s4",
+   "b": "c:sup-math-g1b-u7-s2",
+   "verdict": "reverse",
+   "reason": "先知道 1 元 = 10 角，才能在购物里换钱找零。"
+  },
+  {
+   "a": "c:sup-math-g2a-u6-s1",
+   "b": "c:mg-math-g2a-u5-g1",
+   "verdict": "reverse",
+   "reason": "先认识厘米和米、会用尺子量，才能量身高等身体部位。"
+  },
+  {
+   "a": "c:sup-math-g2b-u1-s2",
+   "b": "c:sup-math-g2b-u1-s1",
+   "verdict": "reverse",
+   "reason": "先认识钟面 12 个大格、每格 5 小格，才能理解 1 时 = 60 分。"
+  },
+  {
+   "a": "c:sup-math-g3a-u4-s1",
+   "b": "c:mg-math-g3a-u3-g1",
+   "verdict": "drop",
+   "reason": "克和千克是质量单位，与毫米、分米、千米（长度）不是同一个量，不构成前置。"
+  },
+  {
+   "a": "c:sup-math-g3a-u4-s5",
+   "b": "c:mg-math-g3a-u3-g1",
+   "verdict": "drop",
+   "reason": "用质量估测不能当长度单位的前置，两者不同量。"
+  },
+  {
+   "a": "c:sup-math-g5b-u3-s3",
+   "b": "c:mg-math-g5b-u3-g3",
+   "verdict": "drop",
+   "reason": "会算体积（p27）早于用量筒量液体体积（p38）；量液体体积不靠体积公式。"
+  },
+  {
+   "a": "c:mg-math-g4a-u6-g3",
+   "b": "c:mg-math-g4a-u6-g1",
+   "verdict": "reverse",
+   "reason": "先认识平行与垂直，才能说清平行四边形、梯形「有一组对边平行」的特征；教材正是这个顺序。"
+  },
+  {
+   "a": "c:mg-math-g1a-u3-g1",
+   "b": "c:mg-math-g1a-u2-g2",
+   "verdict": "drop",
+   "reason": "认识 6～9 各数只是数数与认数，不需要「加减法的含义」当前置；教材把 1～5 的加减排在前面、6～9 的认识另行开课，两者不是先后关系。"
+  },
+  {
+   "a": "c:sup-math-g4a-u1-s1",
+   "b": "c:mg-math-g4a-u1-g1",
+   "verdict": "reverse",
+   "reason": "先认识万级、亿级的数位与计数单位，才能得出「相邻两个计数单位进率都是 10」。"
+  },
+  {
+   "a": "c:mg-math-g4b-u5-g4",
+   "b": "c:mg-math-g7b-u6-g3",
+   "verdict": "drop",
+   "reason": "统计图与三角形内角和没有任何关系，是迁移时把「读图要看角度」误当成先修。",
+   "foundIn": "L2-batch2"
+  },
+  {
+   "a": "c:mg-math-g6a-u7-g2",
+   "b": "c:mg-math-g7b-u6-g3",
+   "verdict": "drop",
+   "reason": "折扣、利息是百分数应用题，与画统计图无关；两条边同属一个统计单元却隔着两册。",
+   "foundIn": "L2-batch2"
+  },
+  {
+   "a": "c:mg-math-g7a-u1-g5",
+   "b": "c:mg-math-g7b-u3-g4",
+   "verdict": "drop",
+   "reason": "用坐标表示平移靠的是坐标与数对，不靠绝对值；这条是迁移时的错配。",
+   "foundIn": "L2-batch2"
+  },
+  {
+   "a": "c:mg-math-g8a-u2-g4",
+   "b": "c:mg-math-g8a-u2-g3",
+   "verdict": "drop",
+   "reason": "「斜边、直角边」判定靠的是直角三角形的边角关系，与尺规作图无关；这条是迁移时把同单元的作图课误当先修。",
+   "foundIn": "L2-batch3"
+  },
+  {
+   "a": "c:sup-math-g5b-u5-s1",
+   "b": "c:mg-math-g8b-u6-g2",
+   "verdict": "drop",
+   "reason": "「分数与除法的关系」与「用样本平均数估计总体」不在同一知识域，这条是补录点并入时按册序误连的。",
+   "foundIn": "L2-batch4"
+  },
+  {
+   "a": "c:mg-math-g8b-hn-u1-g2",
+   "b": "c:mg-math-g8b-u6-g4",
+   "verdict": "drop",
+   "reason": "方向反了：是「会求方差」支撑「用样本方差估计总体」，不是反过来；求方差本身不需要样本估计那一套。",
+   "foundIn": "L2-batch4"
+  },
+  {
+   "a": "c:mg-math-g8b-hn-u1-g2",
+   "b": "c:mg-math-g8b-u6-g6",
+   "verdict": "drop",
+   "reason": "方向反了：箱线图只依赖中位数与排序后的位置，不依赖「用样本均值方差估计总体」。",
+   "foundIn": "L2-batch4"
+  },
+  {
+   "a": "c:mg-math-g6b-u5-g3",
+   "b": "c:mg-math-g9b-u2-g3",
+   "verdict": "keep",
+   "w": "soft",
+   "reason": "小学比例只提供「成比例」这套语言，不足以硬性支撑「对应线段成比例、面积比等于相似比平方」，降为 soft。",
+   "foundIn": "L2-batch6"
+  },
+  {
+   "a": "c:mg-math-g5b-u3-g3",
+   "b": "c:sup-math-g5b-u3-s4",
+   "verdict": "drop",
+   "w": "hard",
+   "foundIn": "小学数学批次（与 L2 边成环）",
+   "reason": "方向反了：先认识体积的意义与单位（棱长 1 cm 的小正方体有多大），才谈得上算体积；「算体积」不该是「认单位」的前置。"
+  },
+  {
+   "a": "c:mg-math-g2b-u3-g2",
+   "b": "c:mg-math-g2b-u3-g3",
+   "verdict": "keep",
+   "w": "hard",
+   "foundIn": "小学数学批次（册内倒挂复核）",
+   "reason": "先会求一个数的几倍是多少，才说得清两个数量之间的乘除关系（后者要判断用乘还是用除）。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g2",
+   "b": "c:mg-math-g2b-u4-g3",
+   "verdict": "keep",
+   "w": "hard",
+   "foundIn": "小学数学批次（册内倒挂复核）",
+   "reason": "先会读写万以内的数、知道每一位表示多少，才谈得上在算盘上拨珠记数。"
+  },
+  {
+   "a": "c:mg-math-g3b-u2-g2",
+   "b": "c:mg-math-g3b-u2-g3",
+   "verdict": "keep",
+   "w": "hard",
+   "foundIn": "小学数学批次（册内倒挂复核）",
+   "reason": "先把一位数除两三位数笔算清楚，才估得准商大约是多少。"
+  },
+  {
+   "a": "c:sup-math-g2b-u4-s1",
+   "b": "c:mg-math-g2b-u4-g1",
+   "verdict": "keep",
+   "w": "hard",
+   "foundIn": "小学数学批次（册内倒挂复核）",
+   "reason": "先有「10 个十是 1 个百」，才接得住千、万这两个更大的计数单位。"
+  },
+  {
+   "a": "c:sup-math-g3b-u6-s3",
+   "b": "c:mg-math-g3b-u6-g1",
+   "verdict": "keep",
+   "w": "hard",
+   "foundIn": "小学数学批次（册内倒挂复核）",
+   "reason": "会算经过的天数，才做得了「年、月、日的秘密」里查日历的活动。"
+  },
+  {
+   "a": "c:sup-math-g5b-u3-s4",
+   "b": "c:mg-math-g5b-u3-g3",
+   "verdict": "keep",
+   "w": "hard",
+   "foundIn": "小学数学批次（册内倒挂复核）",
+   "reason": "先认识体积的意义与单位（棱长 1 cm 小正方体多大），才看得懂「长×宽×高」为什么等于体积。"
+  }
+ ]
+}

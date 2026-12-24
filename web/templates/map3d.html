@@ -738,6 +738,17 @@ function enterUnit(ui, cam){
 }
 
 const card = document.getElementById("card");
+/* 零前置的几种情况要分开说（数据来自 unlock_edges_clean.json 的 entry 字段）：
+   start 本学段起点 / activity 活动课 / peer 同单元并列实例 / gap 疑似还没接线 /
+   hold 抽取待修。一律写成"属起点"会把漏连和并列都洗白。 */
+function epNote(ep){
+  const t = ep==="activity" ? "活动 · 综合课：这一条本身是把已经会的用起来，不挂先修。"
+          : ep==="peer"     ? "并列实例：和同单元其它几句是同一个句型的不同说法，先后可换，故意不连边。"
+          : ep==="hold"     ? "抽取待修：这一单元的原文串损坏，暂不判先修，等抽取修好再连。"
+          : ep==="gap"      ? "还没连上先修：同单元前面已经有可挂的点，这一条待补边（见 docs/unlock-graph-audit.md）。"
+          :                   "本学段起点：它是学这件事的第一站，要的先修在图外（更早学段或生活经验）。";
+  return `<div style="color:#6d7f9e;font-size:12px">${t}</div>`;
+}
 function closeCard(){ card.style.display = "none"; pinned = -1; }
 
 function showUnitCard(ui){
@@ -766,7 +777,7 @@ function showStarCard(pi){
     <div class="meta">${SUBJ[p.s].name} · ${DATA.books[u.li].label} · ${esc(u.name)} · ${KINDNAME[p.k]}${p.p?` · p${p.p}`:""}</div>
     ${p.cl && p.cl.length? `<div class="k">这 条 星 点 说 的 是</div><ul>${p.cl.map(c=>`<li>${esc(c.slice(0,60))}</li>`).join("")}</ul>`:""}
     <div class="k">引 力 · 先 会（${pre.length}）</div>
-    ${pre.length? `<ul>${pre.slice(0,8).map(nm).join("")}</ul>`: `<div style="color:#6d7f9e;font-size:12px">没有硬前置，属起点</div>`}
+    ${pre.length? `<ul>${pre.slice(0,8).map(nm).join("")}</ul>`: epNote(p.ep)}
     <div class="k">引 力 · 解 锁（${post.length}）</div>
     ${post.length? `<ul>${post.slice(0,8).map(nm).join("")}</ul>`: `<div style="color:#6d7f9e;font-size:12px">没有直接下游</div>`}
     ${ch? `<div class="k">星 轨</div><div style="color:#c4d3ee;font-size:12.5px">${esc(ch.name)}</div>`:""}`;

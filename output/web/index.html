@@ -34,6 +34,12 @@
   --radius-sm: 12px;       /* 小卡、按钮、输入框 */
   --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
 
+  /* —— 版心 ——
+     D-287：以前每个模板各自写死 1080，1440 屏两侧白掉 190×2。
+     现在一处定义、各页引用，宽屏自动用满，窄屏仍按 100% 走。
+     定 1320 而不是不限：正文一行还是得在能读的宽度里（约 60–70 个汉字）。 */
+  --page-max: 1320px;
+
   /* —— 字体 ——
      拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
      以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
@@ -79,6 +85,8 @@
 .subj-phy  { --brand: #6d28d9; --brand-soft: #f4efff; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
 /* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
 .subj-chem { --brand: #15803d; --brand-soft: #eefbf2; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
+/* 生物取土黄橄榄（叶绿素/土壤之间），和化学的草绿再拉开一档明度 */
+.subj-bio  { --brand: #6b7f19; --brand-soft: #f5f8e6; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
 
 html, body {
   margin: 0;
@@ -117,7 +125,7 @@ button { font-family: inherit; cursor: pointer; }
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 34px 20px 10px;
 }
@@ -191,6 +199,13 @@ button { font-family: inherit; cursor: pointer; }
 .units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
 .units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
 .units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+/* D-284：组头能进单元页时，单元名与右侧「N 课时 + 三角」是两个动作——
+   标题给可点的提示，课时数那块是纯开合开关。 */
+.units .uhead.has-page .utitle { text-decoration: underline dotted; text-underline-offset: 2px; }
+.units .uhead.has-page .utitle:hover { color: var(--brand); }
+.units .uhead.has-page .ucount,
+.units .uhead.has-page .cv { cursor: pointer; }
+.units .uhead.on { background: var(--brand-soft); color: var(--ink); font-weight: 600; }
 .units .ubody { display: none; }
 .units .ugrp.open .ubody { display: block; }
 /* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
@@ -240,7 +255,7 @@ button { font-family: inherit; cursor: pointer; }
   --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
 }
 
-.wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px 64px; }
+.wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 20px 64px; }
 
 /* ---------------- 首页头部 ---------------- */
 .hero {
@@ -381,7 +396,7 @@ button { font-family: inherit; cursor: pointer; }
   line-height: 1.9;
 }
 
-/* ---------------- 课目页 ---------------- */
+/* ---------------- 课时页 ---------------- */
 .topbar {
   position: sticky;
   top: 0;
@@ -391,7 +406,7 @@ button { font-family: inherit; cursor: pointer; }
   border-bottom: 1.5px solid var(--line);
 }
 .topbar-inner {
-  max-width: 1020px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 12px 20px;
   display: flex;
@@ -665,9 +680,12 @@ button { font-family: inherit; cursor: pointer; }
   gap: 10px;
   margin: 26px 0 12px;
   font-size: 16px;
+  flex-wrap: wrap;
 }
 .section-title:first-child { margin-top: 4px; }
 .section-title em { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
+/* 非课本内容的统一标签（D-271）：整块不拆，窄屏时连括号一起换到下一行 */
+.section-title .off { font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 
 .kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 .kp {
@@ -712,27 +730,68 @@ button { font-family: inherit; cursor: pointer; }
   margin: 0 0 8px;
 }
 
-.ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
-.ex {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px 18px;
-  box-shadow: var(--shadow);
+/* D-277：课文正文（教材原文），从「想一想」搬进「学一学 · 课文练习」。
+   和练习行的黄框区分开：正文不套框，按段留白，页码挂在段尾。 */
+.para {
+  font-size: 15px;
+  line-height: 2;
+  margin: 0 0 12px;
+  padding: 0 2px;
+  text-indent: 0;
 }
-.ex .tag {
-  display: inline-block;
-  font-size: 11px;
-  color: var(--sun);
-  border: 1px solid rgba(242, 160, 61, 0.5);
-  background: rgba(242, 160, 61, 0.1);
-  border-radius: 999px;
-  padding: 2px 9px;
-  margin-bottom: 9px;
+/* D-281：练习行等「一行一条」的素排文字（跟着「课文原文」段走，不再套黄框或卡片） */
+.list-line {
+  font-size: 14px;
+  line-height: 1.95;
+  margin: 0 0 8px;
 }
-.ex h4 { margin: 0 0 8px; font-size: 16px; }
-.ex p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.95; color: #4a443d; white-space: pre-line; }
-.ex .ask { font-size: 13px; color: var(--grass); line-height: 1.8; }
+
+/* 换页分隔线：不再印页码（D-278），只把「教材上换了一处」画出来 */
+.para-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 16px 0;
+  opacity: .7;
+}
+/* 课文标题（教材抽出来的一段，带脚注圈码） */
+.para-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.7;
+  margin: 4px 0 10px;
+}
+
+/* 知识扩展卡的网格、卡壳、标签、难度星、读法小签都收到 templates/extra_cards.css 一处，
+   语文、英语、数学共用（D-291）。这里不再写第二份。 */
+.addl-sechead .star-chip { margin-left: auto; }
+.aidx-row .star-chip { margin-left: 8px; }
+
+/* 单元卡（D-274）：单元级的要求与编排一单元里每课都一样，收成一行可折叠的卡，
+   单元第一课默认展开，其余课只留这一行 */
+.unit-brief {
+  border: 1.5px solid var(--line); border-radius: var(--radius);
+  background: #fffdf7; padding: 10px 14px; margin-bottom: 16px;
+}
+.unit-brief > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: baseline;
+  flex-wrap: wrap; gap: 4px 10px;
+}
+.unit-brief > summary::-webkit-details-marker { display: none; }
+.unit-brief > summary::before {
+  content: "▸"; color: var(--muted); font-size: 12px; margin-right: 2px;
+}
+.unit-brief[open] > summary::before { content: "▾"; }
+.unit-brief > summary b { font-size: 14.5px; }
+.unit-brief .ub-sub { font-size: 11.5px; color: var(--muted); }
+.unit-brief .ub-h {
+  font-size: 12px; color: var(--muted); margin: 12px 0 6px;
+  padding-top: 10px; border-top: 1px dashed var(--line);
+}
+@media (max-width: 560px) {
+  .unit-brief { padding: 8px 10px; }
+  .unit-brief .ub-sub { font-size: 11px; }
+}
+/* 知识扩展卡本体样式在 templates/extra_cards.css（三科共用） */
 
 /* ===== 课外专项（讲一讲）：说明条 / 方法卡 / 词语库 / 易错 / 练一练 ===== */
 .addl-banner {
@@ -816,6 +875,14 @@ button { font-family: inherit; cursor: pointer; }
   color: #3d7a5e; text-decoration: none; border-bottom: 1px dashed #b7d5c6;
 }
 .addl-back:hover { color: #2f6349; border-bottom-color: #7fb99c; }
+/* 打印练习纸的入口（D-292）：总表与每讲各一处，只是一枚文字按钮，不加卡片壳 */
+.addl-print-lnk {
+  display: inline-block; margin: 0 0 10px; padding: 5px 12px;
+  font-size: 12.5px; color: #8a5a12; text-decoration: none;
+  background: #fdf6e6; border-radius: 999px; box-shadow: inset 0 0 0 1px #f0dcb4;
+}
+.addl-print-lnk:hover { background: #fbeed2; color: #6f4709; }
+.addl-banner .addl-print-lnk { margin: 8px 0 0; }
 .aidx-lines { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
 .aidx-line {
   display: inline-flex; align-items: baseline; gap: 6px;
@@ -1002,7 +1069,7 @@ button { font-family: inherit; cursor: pointer; }
 .wb-opt:disabled { cursor: default; opacity: 0.9; }
 .wb-done { text-align: center; font-size: 15px; padding: 12px 0; }
 
-/* ---------------- 一册一页：左栏课目录 + 右栏内容 ----------------
+/* ---------------- 一册一页：左栏课时目录 + 右栏内容 ----------------
    语文原来是一册两页（目录页 + 课页），两页各背一份全量数据；
    改成和数学、英语同一套骨架：左边一直能看见整册的课，右边换内容不换页。 */
 .crumb { font-size: 12.5px; margin-bottom: 10px; }
@@ -1011,7 +1078,7 @@ button { font-family: inherit; cursor: pointer; }
 
 /* 首页 hero 原来套在 .wrap 里，一册一页后它直接挂在 body 下，得自己定宽度 */
 body[data-page="book"] .hero {
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 38px 20px 18px;
 }
@@ -1021,7 +1088,7 @@ body[data-page="book"] .hero {
   grid-template-columns: 268px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 6px 20px 40px;
 }
@@ -1056,6 +1123,41 @@ body[data-page="book"] .hero {
   /* 语文的课外专项说明条用绿调（讲N 那几条是绿的），比 tokens 的通用灰底更贴这一列 */
 }
 
+/* ===== D-265 / D-285：左栏小签（内容拓展绿、知识扩展紫）已搬到 templates/extra_cards.css =====
+   小签挂在 SideNav 的课时行上，英语、数学的单元行也用同一个组件，所以样式只写一处（D-291）。 */
+
+.addl-sec {
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 12px;
+  margin: 0 0 14px; background: #fffefb; scroll-margin-top: 14px;
+}
+.addl-sec.flash { animation: addlflash 1.6s ease; }
+@keyframes addlflash {
+  0%, 100% { background: #fffefb; }
+  30% { background: #e9f5ee; }
+  65% { background: #f5faf7; }
+}
+.addl-sechead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.addl-sechead .idx {
+  min-width: 30px; text-align: center; padding: 1px 6px; border-radius: 7px;
+  background: #e6f2ec; color: #2f6b50; font-size: 11.5px; font-weight: 600;
+}
+.addl-sechead b { font-size: 17px; }
+.addl-sechead em { flex: 1 1 200px; font-style: normal; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+.addl-sec .section-title { margin-top: 12px; }
+.addl-sec .addl-trap, .addl-sec .addl-drill, .addl-sec .addl-point { background: #fff; }
+.addl-ops {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line);
+}
+.addl-ops .ansbtn.on { background: #e6f2ec; }
+.addl-stage { margin-top: 10px; }
+.addl-stage .addl-mapnote { margin-top: 0; }
+/* 五个页签在窄屏上要挤得下：只在这个宽度里收一收内边距，别让它横向溢出 */
+@media (max-width: 560px) {
+  .lhead .tabs { gap: 3px; padding: 3px; }
+  .lhead .tabs button { padding: 6px 7px; font-size: 12.5px; }
+}
+
 .lesson-stage {
   background: var(--card);
   border: 1.5px solid var(--line);
@@ -1082,7 +1184,7 @@ body[data-page="book"] .hero {
   padding: 4px 0 0;
 }
 .lesson-stage .stage::after { content: none; }
-.foot { max-width: 1080px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+.foot { max-width: var(--page-max); margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
 
 
 
@@ -1113,6 +1215,9 @@ body[data-page="book"] .hero {
 }
 .clsep { color: #bfa98a; }
 
+/* D-284：单元页（整单元的知识树）——右栏只这一块内容，页签没有第二个可选的，整条藏掉 */
+body.unit-mode .tabs { display: none; }
+body.unit-mode .lesson-stage > #lesson { margin-top: 10px; }
 /* 首页按学段分组：小学 / 初中 / 跨科目，各一段书架 */
 .section-title .stg-n { font: inherit; color: #c2410c; font-weight: 700; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 8px; }
@@ -1179,17 +1284,16 @@ p.more a:hover { border-bottom-color: #b4691f; }
       <h1>课本 <span>学习工具</span></h1>
       <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
          按学段分开摆：小学 32 册（语文 · 数学 · 英语）、
-         初中 28 册（数学 · 物理 · 化学 · 语文 · 英语 · 历史）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+         初中 29 册（语文 · 数学 · 英语 · 物理 · 化学 · 生物 · 历史）。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>6</b><span>科目</span></div>
-      <div class="stat"><b>60</b><span>册</span></div>
-      <div class="stat"><b>9041</b><span>知识点</span></div>
+      <div class="stat"><b>7</b><span>科目</span></div>
+      <div class="stat"><b>61</b><span>册</span></div>
     </div>
     <div id="wb-slot" class="wb-slot"></div>
   </div>
   <div class="section-title">小学 · <b class="stg-n">32</b> 册
-    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 60 册</a></span>
+    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 61 册</a></span>
     <span class="wk" id="wk-flag"></span>
   </div>
   <div class="shelf">
@@ -1198,10 +1302,9 @@ p.more a:hover { border-bottom-color: #b4691f; }
       <div class="meta">一册一页：学一学 · 想一想 · 玩一玩</div>
       <div class="nums">
         <span><b>109</b>单元</span>
-        <span><b>517</b>课目</span>
+        <span><b>517</b>课时</span>
         <span><b>2904</b>会认字</span>
         <span><b>2405</b>会写字</span>
-        <span><b>7238</b>知识点</span>
       </div>
       <div class="flag">12 册全部打通；三种形态逐课都能用，有词语表的册还多一个辨一辨</div>
     </a>
@@ -1228,8 +1331,8 @@ p.more a:hover { border-bottom-color: #b4691f; }
     </a>
   </div>
 
-  <div class="section-title">初中 · <b class="stg-n">28</b> 册
-    <span class="quick">· 数学 6 · 物理 3 · 化学 2 · 语文 6 · 英语 5 · 历史 6</span>
+  <div class="section-title">初中 · <b class="stg-n">29</b> 册
+    <span class="quick">· 语文 6 · 数学 6 · 英语 5 · 物理 3 · 化学 2 · 生物 1 · 历史 6</span>
   </div>
   <div class="shelf">
     <a class="book" href="chn/index.html#jhs">
@@ -1237,7 +1340,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
       <div class="meta">七上–九下（人教 2024 统编版）：一单元一页，单元引导语 · 课文（教读 / 自读）· 写作 · 整本书阅读 · 古诗词诵读</div>
       <div class="nums">
         <span><b>36</b>单元</span>
-        <span><b>144</b>篇课文</span>
+        <span><b>144</b>课时</span>
         <span><b>41</b>篇自读</span>
         <span><b>249</b>条目</span>
       </div>
@@ -1286,6 +1389,17 @@ p.more a:hover { border-bottom-color: #b4691f; }
       </div>
       <div class="flag">知识点颗粒是课题里的「一、二、」小标题（教材 12pt 蓝紫字），比物理更碎一档；教材里 8 个「实验活动」和 10 个「跨学科实践活动」各算独立一节，页上带暖色角标。化学知识点同样没并进顶部总数</div>
     </a>
+    <a class="book" href="bio/index.html">
+      <h2>初中生物 <em>1 册</em></h2>
+      <div class="meta">七上（人教 2024 课标修订）：一单元一页，单元目标 · 章 · 节 · 节内小标题</div>
+      <div class="nums">
+        <span><b>2</b>单元</span>
+        <span><b>3</b>章</span>
+        <span><b>9</b>节</span>
+        <span><b>33</b>知识点</span>
+      </div>
+      <div class="flag"><b>这一科是样例</b>：按 docs/new-subject-checklist.md 接入，模板与左栏复用物理那套壳；层级照教材目录手写、页码为占位，raw_material 放入生物 PDF 后换成真实抽取结果</div>
+    </a>
     <a class="book" href="hist/index.html">
       <h2>初中历史 <em>6 册</em></h2>
       <div class="meta">中国历史七上 / 七下 / 八上 / 八下 · 世界历史九上 / 九下（人教 2024 统编版）：一单元一页，单元要求原文 · 课 · 课内小标题 · 书末大事年表</div>
@@ -1302,15 +1416,15 @@ p.more a:hover { border-bottom-color: #b4691f; }
   <div class="shelf">
     <a class="book" href="mathematics.html" style="grid-column: 1 / -1">
       <h2>概念地图 <em>六科排开</em></h2>
-      <div class="meta">数学按 23 个主题、语文按 16 条能力线、英语按 6 个域、96 根话题桩、物理按 10 条主题线、化学按 8 条主题线、历史按 8 个时段，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 861 条还有一张能转的立体星图</div>
+      <div class="meta">数学按 23 个主题、语文按 16 条能力线、英语按 6 个域、96 根话题桩、物理按 10 条主题线、化学按 8 条主题线、历史按 8 个时段，各自把册次竖着排开；语文另有一张按「概念 · 识字 · 方法」分类的（在语文那张的页头）；三科 862 条还有一张能转的立体星图</div>
       <div class="nums">
         <span><b>391</b>条数学</span>
         <span><b>128</b>条语文</span>
-        <span><b>186</b>条英语条目</span>
+        <span><b>187</b>条英语条目</span>
         <span><b>22</b>章物理</span>
         <span><b>11</b>单元化学</span>
         <span><b>34</b>单元历史</span>
-        <span><b>861</b>条星图</span>
+        <span><b>862</b>条星图</span>
       </div>
       <div class="flag">看的是「什么先学、什么后学」——不是课程标准，也不是标准答案</div>
     </a>
@@ -1338,7 +1452,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
     <div class="shape-col">
       <h3><a href="enmap.html">英语</a> <em>6 个域 96 根桩</em></h3>
       <ul>
-        <li>横轴和数学、语文一样<b>一列 = 一个 Marble 域</b>（9 个域里 6 个有落点）；列里一根竖桩是一个话题，共 96 根；点不是单元，是<b>一条「能做什么」</b>（教材目标表的一行，或课文里的一句功能句），共 186 条。</li>
+        <li>横轴和数学、语文一样<b>一列 = 一个 Marble 域</b>（9 个域里 6 个有落点）；列里一根竖桩是一个话题，共 96 根；点不是单元，是<b>一条「能做什么」</b>（教材目标表的一行，或课文里的一句功能句），共 187 条。</li>
         <li>这些条目全是「能做什么」（课本写的就是单元目标句）——所以<b>口语交际一列占 82%</b>，不是分类分歪了，是教材把目标写成了说话。</li>
         <li>五下、六下 两册的单元目标<b>还没抽</b>：那两行有册名、没有点。图上照实留空，不拿 0 顶。</li>
       </ul>

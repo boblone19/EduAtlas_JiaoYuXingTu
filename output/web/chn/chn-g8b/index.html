@@ -34,6 +34,12 @@
   --radius-sm: 12px;       /* 小卡、按钮、输入框 */
   --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
 
+  /* —— 版心 ——
+     D-287：以前每个模板各自写死 1080，1440 屏两侧白掉 190×2。
+     现在一处定义、各页引用，宽屏自动用满，窄屏仍按 100% 走。
+     定 1320 而不是不限：正文一行还是得在能读的宽度里（约 60–70 个汉字）。 */
+  --page-max: 1320px;
+
   /* —— 字体 ——
      拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
      以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
@@ -79,6 +85,8 @@
 .subj-phy  { --brand: #6d28d9; --brand-soft: #f4efff; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
 /* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
 .subj-chem { --brand: #15803d; --brand-soft: #eefbf2; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
+/* 生物取土黄橄榄（叶绿素/土壤之间），和化学的草绿再拉开一档明度 */
+.subj-bio  { --brand: #6b7f19; --brand-soft: #f5f8e6; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
 
 html, body {
   margin: 0;
@@ -117,7 +125,7 @@ button { font-family: inherit; cursor: pointer; }
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 34px 20px 10px;
 }
@@ -191,6 +199,13 @@ button { font-family: inherit; cursor: pointer; }
 .units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
 .units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
 .units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+/* D-284：组头能进单元页时，单元名与右侧「N 课时 + 三角」是两个动作——
+   标题给可点的提示，课时数那块是纯开合开关。 */
+.units .uhead.has-page .utitle { text-decoration: underline dotted; text-underline-offset: 2px; }
+.units .uhead.has-page .utitle:hover { color: var(--brand); }
+.units .uhead.has-page .ucount,
+.units .uhead.has-page .cv { cursor: pointer; }
+.units .uhead.on { background: var(--brand-soft); color: var(--ink); font-weight: 600; }
 .units .ubody { display: none; }
 .units .ugrp.open .ubody { display: block; }
 /* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
@@ -236,7 +251,7 @@ button { font-family: inherit; cursor: pointer; }
   :root{ --lesson:#1d4ed8; --act:#b45309; --self:#0f766e; }
   body{font-size:16px;line-height:1.75}
   /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留初中语文正文 */
-  main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+  main{max-width:var(--page-max);margin:0 auto;padding:20px 16px 60px}
   .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}
   @media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
   article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;
@@ -271,7 +286,7 @@ button { font-family: inherit; cursor: pointer; }
   .acts div.row b{font-size:11px;font-weight:600;color:#9a5b12;background:#fef0dc;
                   border:1px solid #f0d5ad;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:2px}
   .acts .subs{grid-column:1 / -1}
-  footer{max-width:1080px;margin:0 auto;padding:0 16px 60px;color:var(--muted);font-size:13px}
+  footer{max-width:var(--page-max);margin:0 auto;padding:0 16px 60px;color:var(--muted);font-size:13px}
   .empty{color:var(--muted);font-size:14px}
 </style>
 </head>
@@ -331,6 +346,22 @@ window.SideNav = (function () {
     return n;
   }
 
+  /* 小签（D-265 / D-285 / D-300）：课时行、单元行、组头都用这一处生成。
+     it.tag 可以是字符串，也可以是 {text, cls, title}，或它们的数组（「内容拓展 2」+「知识扩展 1」并排）。 */
+  function tagSpans(it) {
+    var out = [];
+    if (!it || !it.tag) return out;
+    var tags = Array.isArray(it.tag) ? it.tag : [it.tag];
+    tags.forEach(function (t) {
+      var one = (t && t.text != null) ? t : { text: t };
+      if (one.text == null || one.text === "") return;
+      var sp = el("span", "tag" + (one.cls ? " " + one.cls : ""), one.text);
+      if (one.title) sp.title = one.title;
+      out.push(sp);
+    });
+    return out;
+  }
+
   var state = { host: null, groups: [] };
 
   function openNode(g) {
@@ -378,9 +409,30 @@ window.SideNav = (function () {
         b.type = "button";
         b.appendChild(el("span", "utitle", g.head.label));
         if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
-        b.appendChild(el("i", "cv"));
+        /* 组头也能挂小签（D-300）：物理、化学、历史、生物、初中语文这类「一册一页 + 单元锚点」的科目，
+           知识扩展是单元级的，签就挂在单元组头上。 */
+        tagSpans(g.head).forEach(function (sp) { b.appendChild(sp); });
+        /* 组里没有条目（例如数学「实践 · 数学游戏」这种纯活动单元）就不画三角：
+           画了能点、点开是空的，人只会以为页面坏了。整行此时只做一件事——进单元页。 */
+        if (g.items.length) b.appendChild(el("i", "cv"));
         b.setAttribute("aria-expanded", "false");
-        b.onclick = function () {
+        /* D-284：组头能带 id 时，整行分两个动作——点单元名进「整个单元」那一页，
+           点右侧「N 课时 / 三角」只开合这一组。没带 id 的科目照旧整行开合，
+           所以数学 / 英语这批页面不受影响。 */
+        if (g.head.id && spec.onHead) {
+          b.classList.add("has-page");
+          /* 不要用 title：那会把按钮的可访问名整条替换成提示语，读屏读不到单元名 */
+          b.setAttribute("aria-label", g.head.label + (g.head.count ? "，" + g.head.count : "") + "；点单元名看整个单元");
+        }
+        b.onclick = function (ev) {
+          var t = ev.target;
+          /* 空组：没有可展开的东西，整行就是「进整个单元」 */
+          if (!g.items.length) {
+            if (g.head.id && spec.onHead) spec.onHead(g.head.id);
+            return;
+          }
+          var onToggle = t && t.closest && t.closest(".ucount, .cv");
+          if (g.head.id && spec.onHead && !onToggle) { spec.onHead(g.head.id); return; }
           if (wrap.classList.contains("open")) { closeNode(g); return; }
           openNode(g);
           scrollToGroup(g);
@@ -406,6 +458,8 @@ window.SideNav = (function () {
         if (it.cls) n.className += " " + it.cls;
         if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
         n.appendChild(document.createTextNode(it.label));
+        /* 可选小签（语文：宿主课后面的「内容拓展 N」「知识扩展 N」，可并排两个） */
+        tagSpans(it).forEach(function (sp) { n.appendChild(sp); });
         if (it.meta) n.appendChild(el("span", "meta", it.meta));
         if (spec.onPick) {
           n.addEventListener("click", function () {
@@ -429,19 +483,28 @@ window.SideNav = (function () {
     setCurrent(spec.current);
   }
 
-  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮） */
+  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮）
+     组头也能当当前项（D-284：语文点单元名进单元页，此时组头高亮、组内条目都不亮） */
   function setCurrent(id, opts) {
     opts = opts || {};
     if (id == null) return;
-    var target = null, g;
+    var target = null, g, headHit = null;
     for (var i = 0; i < state.groups.length; i++) {
       g = state.groups[i];
+      if (g.btn) g.btn.classList.remove("on");
       Array.prototype.forEach.call(g.body.querySelectorAll(".lbtn"), function (b) {
         var on = b.dataset.id === String(id);
         b.classList.toggle("on", on);
         if (on) target = b;
       });
+      if (g.head && g.head.id && String(g.head.id) === String(id)) headHit = g;
       closeNode(g);
+    }
+    if (headHit) {
+      headHit.btn.classList.add("on");
+      openNode(headHit);
+      if (opts.scroll && headHit.btn.scrollIntoView) headHit.btn.scrollIntoView({ block: "nearest" });
+      return;
     }
     if (!target) return;
     var grp = target.parentNode.parentNode;
@@ -462,8 +525,8 @@ window.SideNav = (function () {
   var el = function(t, c, h){ var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
   var esc = function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
 
-  /* 数字在上、标签在下，跟其它科目同一套 */
-  [['units','单元'],['lessons','课文'],['self_read','篇自读'],['items','条目']].forEach(function(p){
+  /* 数字在上、标签在下，跟其它科目同一套。D-273：与小学语文统一叫「课时」 */
+  [['units','单元'],['lessons','课时'],['self_read','篇自读'],['items','条目']].forEach(function(p){
     var s = el('div','stat');
     s.appendChild(el('b', null, String(S[p[0]] || 0)));
     s.appendChild(el('i', null, p[1]));
@@ -474,11 +537,13 @@ window.SideNav = (function () {
   var units = D.units || [];
   function pg(p){ return p==null ? '' : 'p'+p; }
 
-  /* 左栏两层：单元一组，组里是课文和「这一单元还有」（写作、整本书阅读等独立条目） */
+  /* 左栏两层：单元一组，组里是课文和「这一单元还有」（写作、整本书阅读等独立条目）
+     D-287：组头带单元 id——点单元名直接滚到这一单元的正文块（初中语文一单元就是一整块），
+     点右侧「N 条 / 三角」仍然只开合目录。跟小学语文 D-284 是同一个动作。 */
   var items = [];
   units.forEach(function(u, i){
     var any = (u.items||[]);
-    items.push({ t:'head', label:esc(u.name), count: any.length ? (any.length + ' 条') : '' });
+    items.push({ t:'head', id:'u'+i, label:esc(u.name), count: any.length ? (any.length + ' 条') : '' });
     var k = 0, a = 0;
     any.forEach(function(x){
       if (x.kind === 'ke') {
@@ -498,7 +563,8 @@ window.SideNav = (function () {
     mode:'anchor',
     current:(location.hash||'').replace('#',''),
     items:items,
-    onPick:function(id){ markAnchor(id); }
+    onPick:function(id){ markAnchor(id); },
+    onHead:function(id){ markAnchor(id); }
   });
 
   units.forEach(function(u, i){
@@ -557,6 +623,9 @@ window.SideNav = (function () {
     SideNav.setCurrent(id);
     var t = id ? document.getElementById(id) : null;
     if (t) t.scrollIntoView({ block: 'start' });
+    if (id && location.hash !== '#' + id) {
+      try { history.replaceState(null, '', '#' + id); } catch (e) { /* file:// 下忽略 */ }
+    }
   }
   window.addEventListener('hashchange', function(){
     markAnchor((location.hash||'').replace('#',''));

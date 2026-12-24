@@ -5,6 +5,248 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>语文 · 学习乐园（小学 12 册 + 初中 6 册）</title>
 <style>
+/* 全站视觉底子 —— 三科共用一份，只在这里定义。
+ *
+ * 分工：
+ *   中性层（纸色、墨色、灰、线、圆角、阴影、字体）全站一样；
+ *   科目差异只有一组品牌色（--brand / --brand-soft / --brand-line / --brand-deep），
+ *   由 body 上的 .subj-chn / .subj-math / .subj-en 切换。
+ *
+ * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
+ * 页面自己的样式表写在它后面，需要时可以直接覆盖。
+ *
+ * 为什么是纸色而不是白/冷灰：这是给小学生和家长用的课本工具，
+ * 暖色 + 硬阴影更像一本摊开的书，冷灰 + 蓝渐变是后台管理系统的语言。
+ */
+
+:root {
+  /* —— 纸与墨 —— */
+  --paper: #fff8ee;        /* 页面底 */
+  --paper-2: #fdf1e0;      /* 次级底（表头、代码块、选中行） */
+  --card: #ffffff;         /* 卡片 */
+  --ink: #2e2a26;          /* 正文 */
+  --muted: #7a7168;        /* 次要文字 */
+  --line: #ecdfca;         /* 分隔线、卡片边框 */
+  --line-soft: #f4ebdc;    /* 更弱的分隔线（列表行之间） */
+
+  /* —— 形状 —— */
+  --radius: 18px;          /* 大卡片 */
+  --radius-sm: 12px;       /* 小卡、按钮、输入框 */
+  --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
+
+  /* —— 版心 ——
+     D-287：以前每个模板各自写死 1080，1440 屏两侧白掉 190×2。
+     现在一处定义、各页引用，宽屏自动用满，窄屏仍按 100% 走。
+     定 1320 而不是不限：正文一行还是得在能读的宽度里（约 60–70 个汉字）。 */
+  --page-max: 1320px;
+
+  /* —— 字体 ——
+     拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
+     以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
+  --font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
+          "Hiragino Sans GB", sans-serif;
+  --kai: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", serif;
+
+  /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
+     做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
+  --bg: var(--paper);
+  --dim: var(--muted);
+
+  /* —— 语义色：对/错，三科一样 —— */
+  --ok: #2f7a44;
+  --ok-bg: #f2fbf4;
+  --ok-line: #a8d8b6;
+  --bad: #a33;
+  --bad-bg: #fdf3f3;
+  --bad-line: #e8a1a1;
+
+  /* —— 强调调色板 ——
+     语文页一直在用这六个，以前只写在 style.css 里，别的科目拿不到；
+     提到这里之后各科都能用同一组色，不必再各自抄一遍。 */
+  --sun: #f2a03d;
+  --grass: #47a889;
+  --sky: #5b8def;
+  --berry: #e2707a;
+  --grape: #9b7ede;
+  --olive: #8a9a5b;
+
+  /* 默认语文，避免漏加 class 时没有品牌色可用 */
+  --brand: #b4691f;
+  --brand-soft: #fdf3e4;
+  --brand-line: #f0dcc0;
+  --brand-deep: #8a4d12;
+}
+
+/* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
+   都压在同一明度带里，才不会把纸色搅花。 */
+.subj-chn  { --brand: #b4691f; --brand-soft: #fdf3e4; --brand-line: #f0dcc0; --brand-deep: #8a4d12; }
+.subj-math { --brand: #1e63b0; --brand-soft: #eaf1fa; --brand-line: #c9dcf2; --brand-deep: #154a86; }
+.subj-en   { --brand: #0f766e; --brand-soft: #e6f4f2; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
+.subj-phy  { --brand: #6d28d9; --brand-soft: #f4efff; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
+/* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
+.subj-chem { --brand: #15803d; --brand-soft: #eefbf2; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
+/* 生物取土黄橄榄（叶绿素/土壤之间），和化学的草绿再拉开一档明度 */
+.subj-bio  { --brand: #6b7f19; --brand-soft: #f5f8e6; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(242, 160, 61, .14) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+
+/* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
+   现在只有纸色、大字、一行灰说明，和语文一致。 */
+.page-head { padding: 34px 0 8px; }
+.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .5px; font-weight: 700; }
+.page-head h1 em { font-style: normal; color: var(--brand); }
+.page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.page-head .links a { color: var(--brand); }
+
+/* ==========================================================================
+   册页页头（D-258）：一册一页的所有科目都用这一块
+   --------------------------------------------------------------------------
+   左边：面包屑 / 科目 + 册次 / 一行说明；右边：统计条 + 错题本。
+   以前语文是 .hero 两栏、物理化学是自己写的 header{}，同一件事六套写法。
+   ========================================================================== */
+.book-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 34px 20px 10px;
+}
+.book-head .bh-main { min-width: 0; }
+.book-head .bh-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.book-head .links { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.book-head .links a { color: var(--brand); }
+.book-head h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .5px; font-weight: 700; }
+.book-head h1 em { font-style: normal; color: var(--brand); }
+.book-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 62ch; }
+@media (max-width: 820px) {
+  .book-head { padding-top: 26px; }
+  .book-head .bh-side { align-items: flex-start; }
+}
+
+/* 统计条：一条一个小方块，数字在上、标签在下（语文一直是这么写的） */
+.stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 16px;
+  min-width: 92px;
+  box-shadow: var(--shadow);
+}
+.stat b { display: block; font-size: 22px; line-height: 1.2; }
+.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
+
+/* ==========================================================================
+   左栏目录（D-258）：组头可点收拢，组内是条目
+   --------------------------------------------------------------------------
+   语文（单元→课）、数学（单元）、英语（Unit）、物理化学历史（章/单元/时段）共用。
+   规则：默认收拢、当前条目所在组自动展开、换条目时其余组自动收回、点组头开合。
+   ========================================================================== */
+.units {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}
+@media (max-width: 820px) {
+  .units { position: static; max-height: 34vh; }
+}
+.units .uhead {
+  padding: 8px 14px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-bottom: 1.5px solid var(--line);
+  border-top: 1.5px solid var(--line);
+  border-left: 0;
+  border-right: 0;
+  letter-spacing: 0.03em;
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.units .uhead:hover { background: #f2ebde; color: var(--ink); }
+.units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
+.units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
+.units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
+.units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+/* D-284：组头能进单元页时，单元名与右侧「N 课时 + 三角」是两个动作——
+   标题给可点的提示，课时数那块是纯开合开关。 */
+.units .uhead.has-page .utitle { text-decoration: underline dotted; text-underline-offset: 2px; }
+.units .uhead.has-page .utitle:hover { color: var(--brand); }
+.units .uhead.has-page .ucount,
+.units .uhead.has-page .cv { cursor: pointer; }
+.units .uhead.on { background: var(--brand-soft); color: var(--ink); font-weight: 600; }
+.units .ubody { display: none; }
+.units .ugrp.open .ubody { display: block; }
+/* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
+.units .ugrp.nohead .ubody { display: block; }
+.units .uhead:first-child { border-top: 0; }
+.units .ugrp.nohead:first-child .lbtn:first-child { border-top: 0; }
+
+.lbtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  padding: 9px 14px 9px 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.lbtn:hover { background: var(--line-soft); }
+/* 高亮跟着科目品牌色走：翻到哪科，左栏选中条就是哪科的颜色 */
+.lbtn.on { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); font-weight: 600; }
+.lbtn .no {
+  display: inline;
+  width: auto; height: auto;
+  background: none; border-radius: 0;
+  color: var(--muted); font-size: 11.5px; margin-right: 6px; font-weight: 400;
+}
+.lbtn .meta { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+
+.side-note {
+  padding: 10px 14px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+}
+
 /* 语文册页样式（D-258 起与 tokens.css 分工）
    变量、页头、统计条、左栏目录、通用按钮都已经在 tokens.css 里，
    这里只留语文自己的东西：首页 hero、课文卡片、拼音区、错题本、课外专项。
@@ -13,7 +255,7 @@
   --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
 }
 
-.wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px 64px; }
+.wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 20px 64px; }
 
 /* ---------------- 首页头部 ---------------- */
 .hero {
@@ -154,7 +396,7 @@
   line-height: 1.9;
 }
 
-/* ---------------- 课目页 ---------------- */
+/* ---------------- 课时页 ---------------- */
 .topbar {
   position: sticky;
   top: 0;
@@ -164,7 +406,7 @@
   border-bottom: 1.5px solid var(--line);
 }
 .topbar-inner {
-  max-width: 1020px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 12px 20px;
   display: flex;
@@ -438,9 +680,12 @@
   gap: 10px;
   margin: 26px 0 12px;
   font-size: 16px;
+  flex-wrap: wrap;
 }
 .section-title:first-child { margin-top: 4px; }
 .section-title em { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
+/* 非课本内容的统一标签（D-271）：整块不拆，窄屏时连括号一起换到下一行 */
+.section-title .off { font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 
 .kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 .kp {
@@ -485,27 +730,68 @@
   margin: 0 0 8px;
 }
 
-.ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
-.ex {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px 18px;
-  box-shadow: var(--shadow);
+/* D-277：课文正文（教材原文），从「想一想」搬进「学一学 · 课文练习」。
+   和练习行的黄框区分开：正文不套框，按段留白，页码挂在段尾。 */
+.para {
+  font-size: 15px;
+  line-height: 2;
+  margin: 0 0 12px;
+  padding: 0 2px;
+  text-indent: 0;
 }
-.ex .tag {
-  display: inline-block;
-  font-size: 11px;
-  color: var(--sun);
-  border: 1px solid rgba(242, 160, 61, 0.5);
-  background: rgba(242, 160, 61, 0.1);
-  border-radius: 999px;
-  padding: 2px 9px;
-  margin-bottom: 9px;
+/* D-281：练习行等「一行一条」的素排文字（跟着「课文原文」段走，不再套黄框或卡片） */
+.list-line {
+  font-size: 14px;
+  line-height: 1.95;
+  margin: 0 0 8px;
 }
-.ex h4 { margin: 0 0 8px; font-size: 16px; }
-.ex p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.95; color: #4a443d; white-space: pre-line; }
-.ex .ask { font-size: 13px; color: var(--grass); line-height: 1.8; }
+
+/* 换页分隔线：不再印页码（D-278），只把「教材上换了一处」画出来 */
+.para-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 16px 0;
+  opacity: .7;
+}
+/* 课文标题（教材抽出来的一段，带脚注圈码） */
+.para-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.7;
+  margin: 4px 0 10px;
+}
+
+/* 知识扩展卡的网格、卡壳、标签、难度星、读法小签都收到 templates/extra_cards.css 一处，
+   语文、英语、数学共用（D-291）。这里不再写第二份。 */
+.addl-sechead .star-chip { margin-left: auto; }
+.aidx-row .star-chip { margin-left: 8px; }
+
+/* 单元卡（D-274）：单元级的要求与编排一单元里每课都一样，收成一行可折叠的卡，
+   单元第一课默认展开，其余课只留这一行 */
+.unit-brief {
+  border: 1.5px solid var(--line); border-radius: var(--radius);
+  background: #fffdf7; padding: 10px 14px; margin-bottom: 16px;
+}
+.unit-brief > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: baseline;
+  flex-wrap: wrap; gap: 4px 10px;
+}
+.unit-brief > summary::-webkit-details-marker { display: none; }
+.unit-brief > summary::before {
+  content: "▸"; color: var(--muted); font-size: 12px; margin-right: 2px;
+}
+.unit-brief[open] > summary::before { content: "▾"; }
+.unit-brief > summary b { font-size: 14.5px; }
+.unit-brief .ub-sub { font-size: 11.5px; color: var(--muted); }
+.unit-brief .ub-h {
+  font-size: 12px; color: var(--muted); margin: 12px 0 6px;
+  padding-top: 10px; border-top: 1px dashed var(--line);
+}
+@media (max-width: 560px) {
+  .unit-brief { padding: 8px 10px; }
+  .unit-brief .ub-sub { font-size: 11px; }
+}
+/* 知识扩展卡本体样式在 templates/extra_cards.css（三科共用） */
 
 /* ===== 课外专项（讲一讲）：说明条 / 方法卡 / 词语库 / 易错 / 练一练 ===== */
 .addl-banner {
@@ -589,6 +875,14 @@
   color: #3d7a5e; text-decoration: none; border-bottom: 1px dashed #b7d5c6;
 }
 .addl-back:hover { color: #2f6349; border-bottom-color: #7fb99c; }
+/* 打印练习纸的入口（D-292）：总表与每讲各一处，只是一枚文字按钮，不加卡片壳 */
+.addl-print-lnk {
+  display: inline-block; margin: 0 0 10px; padding: 5px 12px;
+  font-size: 12.5px; color: #8a5a12; text-decoration: none;
+  background: #fdf6e6; border-radius: 999px; box-shadow: inset 0 0 0 1px #f0dcb4;
+}
+.addl-print-lnk:hover { background: #fbeed2; color: #6f4709; }
+.addl-banner .addl-print-lnk { margin: 8px 0 0; }
 .aidx-lines { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
 .aidx-line {
   display: inline-flex; align-items: baseline; gap: 6px;
@@ -775,7 +1069,7 @@
 .wb-opt:disabled { cursor: default; opacity: 0.9; }
 .wb-done { text-align: center; font-size: 15px; padding: 12px 0; }
 
-/* ---------------- 一册一页：左栏课目录 + 右栏内容 ----------------
+/* ---------------- 一册一页：左栏课时目录 + 右栏内容 ----------------
    语文原来是一册两页（目录页 + 课页），两页各背一份全量数据；
    改成和数学、英语同一套骨架：左边一直能看见整册的课，右边换内容不换页。 */
 .crumb { font-size: 12.5px; margin-bottom: 10px; }
@@ -784,7 +1078,7 @@
 
 /* 首页 hero 原来套在 .wrap 里，一册一页后它直接挂在 body 下，得自己定宽度 */
 body[data-page="book"] .hero {
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 38px 20px 18px;
 }
@@ -794,7 +1088,7 @@ body[data-page="book"] .hero {
   grid-template-columns: 268px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 6px 20px 40px;
 }
@@ -829,6 +1123,41 @@ body[data-page="book"] .hero {
   /* 语文的课外专项说明条用绿调（讲N 那几条是绿的），比 tokens 的通用灰底更贴这一列 */
 }
 
+/* ===== D-265 / D-285：左栏小签（内容拓展绿、知识扩展紫）已搬到 templates/extra_cards.css =====
+   小签挂在 SideNav 的课时行上，英语、数学的单元行也用同一个组件，所以样式只写一处（D-291）。 */
+
+.addl-sec {
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 12px;
+  margin: 0 0 14px; background: #fffefb; scroll-margin-top: 14px;
+}
+.addl-sec.flash { animation: addlflash 1.6s ease; }
+@keyframes addlflash {
+  0%, 100% { background: #fffefb; }
+  30% { background: #e9f5ee; }
+  65% { background: #f5faf7; }
+}
+.addl-sechead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.addl-sechead .idx {
+  min-width: 30px; text-align: center; padding: 1px 6px; border-radius: 7px;
+  background: #e6f2ec; color: #2f6b50; font-size: 11.5px; font-weight: 600;
+}
+.addl-sechead b { font-size: 17px; }
+.addl-sechead em { flex: 1 1 200px; font-style: normal; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+.addl-sec .section-title { margin-top: 12px; }
+.addl-sec .addl-trap, .addl-sec .addl-drill, .addl-sec .addl-point { background: #fff; }
+.addl-ops {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line);
+}
+.addl-ops .ansbtn.on { background: #e6f2ec; }
+.addl-stage { margin-top: 10px; }
+.addl-stage .addl-mapnote { margin-top: 0; }
+/* 五个页签在窄屏上要挤得下：只在这个宽度里收一收内边距，别让它横向溢出 */
+@media (max-width: 560px) {
+  .lhead .tabs { gap: 3px; padding: 3px; }
+  .lhead .tabs button { padding: 6px 7px; font-size: 12.5px; }
+}
+
 .lesson-stage {
   background: var(--card);
   border: 1.5px solid var(--line);
@@ -855,7 +1184,7 @@ body[data-page="book"] .hero {
   padding: 4px 0 0;
 }
 .lesson-stage .stage::after { content: none; }
-.foot { max-width: 1080px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+.foot { max-width: var(--page-max); margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
 
 
 
@@ -886,6 +1215,9 @@ body[data-page="book"] .hero {
 }
 .clsep { color: #bfa98a; }
 
+/* D-284：单元页（整单元的知识树）——右栏只这一块内容，页签没有第二个可选的，整条藏掉 */
+body.unit-mode .tabs { display: none; }
+body.unit-mode .lesson-stage > #lesson { margin-top: 10px; }
 /* 首页按学段分组：小学 / 初中 / 跨科目，各一段书架 */
 .section-title .stg-n { font: inherit; color: #c2410c; font-weight: 700; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 8px; }
@@ -938,17 +1270,16 @@ p.more a:hover { border-bottom-color: #b4691f; }
   <div class="hero">
     <div>
       <h1>语文 <span>学习乐园</span></h1>
-      <p>一年级到六年级 12 册教材全部接上知识点；七到九年级 6 册只做<b>单元结构</b>（人教 2024 统编版）。<br>
-         小学每一课按「学一学」（教材要求与知识点）、「想一想」（课文知识树）、「玩一玩」（认字辨调）走，有词语表的册还多一个「辨一辨」；初中一单元一页：扉页引导语 + 课文 + 写作 / 整本书阅读。双击打开就能用，不用联网。</p>
+      <p>一年级到六年级 12 册教材全部按单元接到课时；七到九年级 6 册只做<b>单元结构</b>（人教 2024 统编版）。<br>
+         小学每一课按「学一学」（教材要求）、「想一想」（课文知识树）、「玩一玩」（认字辨调）走，有词语表的册还多一个「辨一辨」；初中一单元一页：扉页引导语 + 课文 + 写作 / 整本书阅读。双击打开就能用，不用联网。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>18</b><span>册</span></div>
       <div class="stat"><b>145</b><span>单元</span></div>
-      <div class="stat"><b>661</b><span>课目</span></div>
-      <div class="stat"><b>7238</b><span>知识点</span></div>
+      <div class="stat"><b>661</b><span>课时</span></div>
     </div>
   </div>
-  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 语数英 38 册 + 物理 3 册</a></div>
+  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 全部 61 册</a></div>
   <div class="section-title" id="pri">小学 · 1–6 年级 · <b class="stg-n">12</b> 册
     <span class="quick">· 学一学 / 想一想 / 玩一玩 · 每课都能点</span>
   </div>
@@ -957,8 +1288,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>一年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>45</b>课目</span>
-          <span><b>545</b>知识点</span>
+          <span><b>45</b>课时</span>
           <span><b>280</b>会认字</span>
           <span><b>100</b>会写字</span>
         </div><div class="flag">辨一辨 53 道同音字题</div>
@@ -967,8 +1297,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>一年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>37</b>课目</span>
-          <span><b>768</b>知识点</span>
+          <span><b>37</b>课时</span>
           <span><b>413</b>会认字</span>
           <span><b>200</b>会写字</span>
         </div><div class="flag">辨一辨 81 道同音字题</div>
@@ -977,8 +1306,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>二年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>36</b>课目</span>
-          <span><b>881</b>知识点</span>
+          <span><b>36</b>课时</span>
           <span><b>477</b>会认字</span>
           <span><b>250</b>会写字</span>
         </div><div class="flag">辨一辨 209 道同音字题</div>
@@ -987,8 +1315,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>二年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>37</b>课目</span>
-          <span><b>870</b>知识点</span>
+          <span><b>37</b>课时</span>
           <span><b>462</b>会认字</span>
           <span><b>250</b>会写字</span>
         </div><div class="flag">辨一辨 225 道同音字题</div>
@@ -997,8 +1324,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>三年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>46</b>课目</span>
-          <span><b>675</b>知识点</span>
+          <span><b>46</b>课时</span>
           <span><b>281</b>会认字</span>
           <span><b>265</b>会写字</span>
         </div><div class="flag">辨一辨 202 道同音字题</div>
@@ -1007,8 +1333,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>三年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>46</b>课目</span>
-          <span><b>648</b>知识点</span>
+          <span><b>46</b>课时</span>
           <span><b>275</b>会认字</span>
           <span><b>262</b>会写字</span>
         </div><div class="flag">辨一辨 232 道同音字题</div>
@@ -1017,8 +1342,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>四年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>47</b>课目</span>
-          <span><b>633</b>知识点</span>
+          <span><b>47</b>课时</span>
           <span><b>264</b>会认字</span>
           <span><b>250</b>会写字</span>
         </div><div class="flag">辨一辨 179 道同音字题</div>
@@ -1027,8 +1351,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>四年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>47</b>课目</span>
-          <span><b>623</b>知识点</span>
+          <span><b>47</b>课时</span>
           <span><b>266</b>会认字</span>
           <span><b>250</b>会写字</span>
         </div><div class="flag">辨一辨 207 道同音字题</div>
@@ -1037,8 +1360,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>五年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>44</b>课目</span>
-          <span><b>551</b>知识点</span>
+          <span><b>44</b>课时</span>
           <span><b>208</b>会认字</span>
           <span><b>252</b>会写字</span>
         </div><div class="flag">辨一辨 188 道同音字题</div>
@@ -1047,8 +1369,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>五年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>44</b>课目</span>
-          <span><b>534</b>知识点</span>
+          <span><b>44</b>课时</span>
           <span><b>211</b>会认字</span>
           <span><b>238</b>会写字</span>
         </div><div class="flag">辨一辨 139 道同音字题</div>
@@ -1057,8 +1378,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>六年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>45</b>课目</span>
-          <span><b>287</b>知识点</span>
+          <span><b>45</b>课时</span>
           <span><b>2</b>会认字</span>
           <span><b>189</b>会写字</span>
         </div><div class="flag">辨一辨 202 道同音字题</div><div class="flag">教材本册没有识字表，会认字为 0 是事实</div>
@@ -1067,8 +1387,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <h2>六年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
-          <span><b>43</b>课目</span>
-          <span><b>223</b>知识点</span>
+          <span><b>43</b>课时</span>
           <span><b>6</b>会认字</span>
           <span><b>120</b>会写字</span>
         </div><div class="flag">辨一辨 177 道同音字题</div><div class="flag">教材本册没有识字表，会认字为 0 是事实</div>
@@ -1083,7 +1402,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
           <span><b>6</b>单元</span>
-          <span><b>24</b>篇课文</span>
+          <span><b>24</b>课时</span>
           <span><b>5</b>篇自读</span>
           <span><b>43</b>条目</span>
         </div>
@@ -1093,7 +1412,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
           <span><b>6</b>单元</span>
-          <span><b>25</b>篇课文</span>
+          <span><b>25</b>课时</span>
           <span><b>5</b>篇自读</span>
           <span><b>44</b>条目</span>
         </div>
@@ -1103,7 +1422,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
           <span><b>6</b>单元</span>
-          <span><b>25</b>篇课文</span>
+          <span><b>25</b>课时</span>
           <span><b>7</b>篇自读</span>
           <span><b>44</b>条目</span>
         </div>
@@ -1113,7 +1432,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
           <span><b>6</b>单元</span>
-          <span><b>24</b>篇课文</span>
+          <span><b>24</b>课时</span>
           <span><b>8</b>篇自读</span>
           <span><b>43</b>条目</span>
         </div>
@@ -1123,7 +1442,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
           <span><b>6</b>单元</span>
-          <span><b>22</b>篇课文</span>
+          <span><b>22</b>课时</span>
           <span><b>7</b>篇自读</span>
           <span><b>37</b>条目</span>
         </div><div class="flag">第六单元源缺（PDF 串页成九下内容）</div>
@@ -1133,7 +1452,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
           <span><b>6</b>单元</span>
-          <span><b>24</b>篇课文</span>
+          <span><b>24</b>课时</span>
           <span><b>9</b>篇自读</span>
           <span><b>38</b>条目</span>
         </div>
@@ -1141,7 +1460,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
   </div>
   <div class="note-box">
     初中六册没有统一生字表、没有拼音注音，颗粒是「篇目 + 活动」，所以只摆<b>结构</b>，
-    不另写「这一单元要会」；小学十二册仍是「课目 + 生字表 + 知识点」。同一科的两种颗粒，
+    不另写「这一单元要会」；小学十二册仍是「课时 + 生字表」。同一科的两种颗粒，
     但目录和地址是同一套：<code>chn/chn-g7a</code> 和 <code>chn/chn-g1a</code> 并排。
   </div>
 </div>

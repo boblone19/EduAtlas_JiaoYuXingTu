@@ -133,6 +133,13 @@ def collect_en():
                            uid, u.get("name"), u.get("no"))
                 rec["corpus"] = {"sentences": u.get("n_sentences"), "words": u.get("n_words")}
                 out.append(rec)
+    # 抽取闸：湘少版单元页是左右两栏，按行读会把右栏串进左栏（en-g6a 第 6 单元曾抽出
+    # 「What can rooms.」这种半句）。凡带中文引号却不成对的，就是串栏了，直接停，不写进概念表。
+    bad = [r for r in out if (r["text"].count("“") != r["text"].count("”"))]
+    if bad:
+        for r in bad:
+            print("抽取损坏（引号不成对）:", r["id"], r["text"])
+        raise SystemExit("build_concepts: 英语目标条文引号不成对，先修抽取，不要往下建图")
     return out
 
 

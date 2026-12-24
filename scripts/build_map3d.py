@@ -213,8 +213,8 @@ for g, arr in by_g.items():
                 continue
             links.append([ai, bj])
 
-# 先修边：Marble dependencies 迁到我校概念上（build_unlock_graph.py）
-UNL = os.path.join(ROOT, "data", "derived", "unlock_edges.json")
+# 先修边：Marble dependencies 迁到我校概念上（build_unlock_graph.py），再过闸门洗一遍（gate_unlock_graph.py）
+UNL = os.path.join(ROOT, "data", "derived", "unlock_edges_clean.json")
 unlock = json.load(open(UNL, encoding="utf-8"))
 IX = {p["id"]: i for i, p in enumerate(points)}
 pre = []
@@ -230,6 +230,8 @@ for p in points:
     n = unlock["nodes"].get(p["id"])
     if n:
         CNT[IX[p["id"]]] = [n["pre"], n["post"], n["preAll"], n["postAll"]]
+    # 零前置点的分类：start 起点 / activity 活动课 / gap 疑似未接线（页面据此写文案）
+    p["ep"] = unlock.get("entry", {}).get(p["id"])
     del p["id"]
 
 subj_count = collections.Counter(c["subject"] for c in cs)

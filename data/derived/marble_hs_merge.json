@@ -1,0 +1,1550 @@
+{
+ "version": 1,
+ "note": "高中扩展层索引。base 的权威源是 data/cache/marble/topics.json，此处只记它的年龄带汇总，不复制条目；ext 条目带 in/out 度数、seam（挂了几个接缝到 base）与认领的 CCSS 码。",
+ "base": {
+  "repo": "https://github.com/withmarbleapp/os-taxonomy",
+  "file": "data/topics.json",
+  "sha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+  "topicCount": 1810,
+  "edgeCount": 3796
+ },
+ "counts": {
+  "baseTopics": 1810,
+  "extTopics": 77,
+  "mergedTopics": 1887,
+  "baseEdges": 3796,
+  "extEdges": 142,
+  "mergedEdges": 3938
+ },
+ "baseByAgeEnd": {
+  "<=8": 488,
+  "9-11": 814,
+  "12-13": 398,
+  "14-15": 110,
+  ">15": 0
+ },
+ "extByGrade": {
+  "G9": 22,
+  "G10": 27,
+  "G11": 23,
+  "G12": 5
+ },
+ "extByDomain": {
+  "Algebra": 35,
+  "Geometry": 24,
+  "Number Representation & Place Value": 6,
+  "Data & Statistics": 6,
+  "Probability": 6
+ },
+ "extRoots": [],
+ "extLeaves": [
+  "mtx_n_complex_roots",
+  "mtx_a_ineq_two_var",
+  "mtx_fn_graph_exp_log",
+  "mtx_fn_exp_vs_poly",
+  "mtx_g_conics",
+  "mtx_g_geo_model",
+  "mtx_trig_model",
+  "mtx_trig_inverse",
+  "mtx_trig_identity",
+  "mtx_d_experiment",
+  "mtx_p_decision"
+ ],
+ "extTopics": [
+  {
+   "id": "mtx_n_rat_exp",
+   "name": "Rational Exponents and Radicals",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 2,
+   "codes": [
+    "N-RN.1",
+    "N-RN.2"
+   ]
+  },
+  {
+   "id": "mtx_n_irr_ops",
+   "name": "Operations with Rational and Irrational Numbers",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "N-RN.3"
+   ]
+  },
+  {
+   "id": "mtx_n_quantity",
+   "name": "Reasoning with Quantities and Units",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "N-Q.1",
+    "N-Q.2",
+    "N-Q.3"
+   ]
+  },
+  {
+   "id": "mtx_n_complex_arith",
+   "name": "Arithmetic with Complex Numbers",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 2,
+   "codes": [
+    "N-CN.1",
+    "N-CN.2",
+    "N-CN.3"
+   ]
+  },
+  {
+   "id": "mtx_n_complex_plane",
+   "name": "The Complex Plane and Modulus",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "N-CN.4",
+    "N-CN.5",
+    "N-CN.6"
+   ]
+  },
+  {
+   "id": "mtx_n_complex_roots",
+   "name": "Complex Solutions of Polynomial Equations",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "N-CN.7",
+    "N-CN.8",
+    "N-CN.9"
+   ]
+  },
+  {
+   "id": "mtx_a_poly_arith",
+   "name": "Arithmetic of Polynomials",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 2,
+   "codes": [
+    "A-APR.1"
+   ]
+  },
+  {
+   "id": "mtx_a_poly_zeros",
+   "name": "Zeros, Factors and the Remainder Theorem",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "A-APR.2",
+    "A-APR.3"
+   ]
+  },
+  {
+   "id": "mtx_a_poly_identity",
+   "name": "Polynomial Identities",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "A-APR.4",
+    "A-APR.5"
+   ]
+  },
+  {
+   "id": "mtx_a_rational_expr",
+   "name": "Rational Expressions and Their Operations",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "A-APR.6",
+    "A-APR.7"
+   ]
+  },
+  {
+   "id": "mtx_a_quad_solve",
+   "name": "Solving Quadratic Equations",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 6,
+   "seam": 2,
+   "codes": [
+    "A-REI.4",
+    "A-REI.4.a",
+    "A-REI.4.b"
+   ]
+  },
+  {
+   "id": "mtx_a_radical_eq",
+   "name": "Radical and Simple Rational Equations",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "A-REI.2"
+   ]
+  },
+  {
+   "id": "mtx_a_reason_steps",
+   "name": "Solving Equations as Reasoning",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "A-REI.1",
+    "A-REI.3"
+   ]
+  },
+  {
+   "id": "mtx_a_ineq_two_var",
+   "name": "Inequalities in Two Variables",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "A-REI.12"
+   ]
+  },
+  {
+   "id": "mtx_a_graph_solve",
+   "name": "Solving Equations Graphically",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "A-REI.10",
+    "A-REI.11"
+   ]
+  },
+  {
+   "id": "mtx_a_systems_linear",
+   "name": "Solving Linear Systems Algebraically",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "A-REI.5",
+    "A-REI.6"
+   ]
+  },
+  {
+   "id": "mtx_a_systems_nonlinear",
+   "name": "Linear and Quadratic Systems",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "A-REI.7"
+   ]
+  },
+  {
+   "id": "mtx_a_systems_matrix",
+   "name": "Matrices and Linear Systems",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "A-REI.8",
+    "A-REI.9"
+   ]
+  },
+  {
+   "id": "mtx_a_create_eq",
+   "name": "Creating Equations from Context",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "A-CED.1",
+    "A-CED.2",
+    "A-CED.3"
+   ]
+  },
+  {
+   "id": "mtx_a_rearrange",
+   "name": "Rearranging Formulas",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "A-CED.4"
+   ]
+  },
+  {
+   "id": "mtx_a_structure",
+   "name": "Reading the Structure of Expressions",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "A-SSE.1",
+    "A-SSE.1.a",
+    "A-SSE.1.b"
+   ]
+  },
+  {
+   "id": "mtx_a_equiv_forms",
+   "name": "Equivalent Forms of Expressions",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "A-SSE.2",
+    "A-SSE.3",
+    "A-SSE.3.a",
+    "A-SSE.3.c"
+   ]
+  },
+  {
+   "id": "mtx_a_quad_vertex",
+   "name": "Quadratic Functions in Vertex Form",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "A-SSE.3.b",
+    "F-IF.8a"
+   ]
+  },
+  {
+   "id": "mtx_a_series",
+   "name": "Summing Geometric Series",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "A-SSE.4",
+    "F-BF.2"
+   ]
+  },
+  {
+   "id": "mtx_fn_def",
+   "name": "Function Definition and Notation",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 5,
+   "seam": 1,
+   "codes": [
+    "F-IF.1",
+    "F-IF.2"
+   ]
+  },
+  {
+   "id": "mtx_fn_features",
+   "name": "Key Features, Domain and Average Rate of Change",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "F-IF.4",
+    "F-IF.5",
+    "F-IF.6"
+   ]
+  },
+  {
+   "id": "mtx_fn_compare",
+   "name": "Comparing Functions in Different Representations",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "F-IF.9"
+   ]
+  },
+  {
+   "id": "mtx_fn_graph_lin_quad",
+   "name": "Graphing Linear and Quadratic Functions",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "F-IF.7a"
+   ]
+  },
+  {
+   "id": "mtx_fn_graph_poly_piece",
+   "name": "Polynomial and Piecewise Function Graphs",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "F-IF.7b",
+    "F-IF.7c"
+   ]
+  },
+  {
+   "id": "mtx_fn_graph_rational",
+   "name": "Graphing Rational Functions",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "F-IF.7d"
+   ]
+  },
+  {
+   "id": "mtx_fn_graph_exp_log",
+   "name": "Graphing Exponential and Logarithmic Functions",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "F-IF.7e"
+   ]
+  },
+  {
+   "id": "mtx_fn_exp_params",
+   "name": "Interpreting Parameters of Exponential Functions",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "F-IF.8b"
+   ]
+  },
+  {
+   "id": "mtx_fn_sequences",
+   "name": "Sequences as Functions",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "F-IF.3",
+    "F-BF.1a",
+    "F-BF.2"
+   ]
+  },
+  {
+   "id": "mtx_fn_compose",
+   "name": "Combining and Composing Functions",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "F-BF.1b",
+    "F-BF.1c"
+   ]
+  },
+  {
+   "id": "mtx_fn_transform",
+   "name": "Transformations of Function Graphs",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "F-BF.3"
+   ]
+  },
+  {
+   "id": "mtx_fn_inverse",
+   "name": "Inverse Functions",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "F-BF.4a",
+    "F-BF.4b",
+    "F-BF.4c",
+    "F-BF.4d"
+   ]
+  },
+  {
+   "id": "mtx_fn_exp_growth",
+   "name": "Exponential Growth and Decay Models",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 3,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "F-LE.1a",
+    "F-LE.1c",
+    "F-LE.2",
+    "F-LE.5"
+   ]
+  },
+  {
+   "id": "mtx_fn_linear_rate",
+   "name": "Constant Rate of Change",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "F-LE.1b"
+   ]
+  },
+  {
+   "id": "mtx_fn_exp_vs_poly",
+   "name": "Exponential Growth Compared with Polynomial Growth",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 4,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "F-LE.3"
+   ]
+  },
+  {
+   "id": "mtx_fn_log",
+   "name": "Logarithms as Inverses of Exponentials",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "F-LE.4",
+    "F-BF.5"
+   ]
+  },
+  {
+   "id": "mtx_g_defs",
+   "name": "Precise Geometric Definitions",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "HSG-CO.A.1"
+   ]
+  },
+  {
+   "id": "mtx_g_rigid",
+   "name": "Rigid Motions and Congruence",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 2,
+   "codes": [
+    "HSG-CO.A.2",
+    "HSG-CO.A.3",
+    "HSG-CO.A.4",
+    "HSG-CO.A.5",
+    "HSG-CO.B.6",
+    "HSG-CO.B.7"
+   ]
+  },
+  {
+   "id": "mtx_g_proof_congruence",
+   "name": "Proving Theorems about Lines, Angles and Triangles",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "HSG-CO.B.8",
+    "HSG-CO.C.9",
+    "HSG-CO.C.10",
+    "HSG-CO.C.11"
+   ]
+  },
+  {
+   "id": "mtx_g_constructions",
+   "name": "Formal Constructions and Inscribed Polygons",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "HSG-CO.D.12",
+    "HSG-CO.D.13"
+   ]
+  },
+  {
+   "id": "mtx_g_similarity",
+   "name": "Similarity Transformations and the AA Criterion",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "HSG-SRT.A.1",
+    "HSG-SRT.A.1.a",
+    "HSG-SRT.A.1.b",
+    "HSG-SRT.A.2",
+    "HSG-SRT.A.3"
+   ]
+  },
+  {
+   "id": "mtx_g_similar_apply",
+   "name": "Using Similarity Criteria",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "HSG-SRT.B.4",
+    "HSG-SRT.B.5"
+   ]
+  },
+  {
+   "id": "mtx_g_trig_ratios",
+   "name": "Defining Trigonometric Ratios",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "HSG-SRT.C.6",
+    "HSG-SRT.C.7"
+   ]
+  },
+  {
+   "id": "mtx_g_right_tri",
+   "name": "Solving Right Triangles",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "HSG-SRT.C.8"
+   ]
+  },
+  {
+   "id": "mtx_g_laws",
+   "name": "Laws of Sines and Cosines",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "HSG-SRT.D.9",
+    "HSG-SRT.D.10",
+    "HSG-SRT.D.11"
+   ]
+  },
+  {
+   "id": "mtx_g_circle_angles",
+   "name": "Circle Angle Relationships",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 3,
+   "out": 3,
+   "seam": 2,
+   "codes": [
+    "HSG-C.A.1",
+    "HSG-C.A.2"
+   ]
+  },
+  {
+   "id": "mtx_g_circle_tangent",
+   "name": "Inscribed, Circumscribed and Tangent Circles",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "HSG-C.A.3",
+    "HSG-C.A.4"
+   ]
+  },
+  {
+   "id": "mtx_g_arc_sector",
+   "name": "Arc Length and Sector Area",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "HSG-C.B.5"
+   ]
+  },
+  {
+   "id": "mtx_g_circle_eq",
+   "name": "The Equation of a Circle",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "HSG-GPE.A.1"
+   ]
+  },
+  {
+   "id": "mtx_g_parabola_eq",
+   "name": "A Parabola as a Locus",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "HSG-GPE.A.2"
+   ]
+  },
+  {
+   "id": "mtx_g_conics",
+   "name": "Ellipses and Hyperbolas",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 5,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "HSG-GPE.A.3"
+   ]
+  },
+  {
+   "id": "mtx_g_coord_proof",
+   "name": "Coordinate Proof and Segment Partitioning",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "HSG-GPE.B.4",
+    "HSG-GPE.B.5",
+    "HSG-GPE.B.6",
+    "HSG-GPE.B.7"
+   ]
+  },
+  {
+   "id": "mtx_g_volume_reason",
+   "name": "Reasoning about Area and Volume Formulas",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 2,
+   "codes": [
+    "HSG-GMD.A.1",
+    "HSG-GMD.A.2",
+    "HSG-GMD.A.3"
+   ]
+  },
+  {
+   "id": "mtx_g_cross_section",
+   "name": "Cross-Sections and Solids of Revolution",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "HSG-GMD.B.4"
+   ]
+  },
+  {
+   "id": "mtx_g_geo_model",
+   "name": "Modelling with Geometry and Density",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 5,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "HSG-MG.A.1",
+    "HSG-MG.A.2",
+    "HSG-MG.A.3"
+   ]
+  },
+  {
+   "id": "mtx_g_vectors",
+   "name": "Vectors: Representation and Operations",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "N-VM.1",
+    "N-VM.2",
+    "N-VM.3",
+    "N-VM.4a",
+    "N-VM.4b",
+    "N-VM.4c",
+    "N-VM.5a",
+    "N-VM.5b"
+   ]
+  },
+  {
+   "id": "mtx_g_matrices",
+   "name": "Matrices and Their Operations",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "N-VM.6",
+    "N-VM.7",
+    "N-VM.8",
+    "N-VM.9",
+    "N-VM.10",
+    "N-VM.11",
+    "N-VM.12"
+   ]
+  },
+  {
+   "id": "mtx_trig_unit_circle",
+   "name": "Radians and the Unit Circle",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 5,
+   "seam": 1,
+   "codes": [
+    "F-TF.1",
+    "F-TF.2",
+    "F-TF.3",
+    "F-TF.4"
+   ]
+  },
+  {
+   "id": "mtx_trig_model",
+   "name": "Modelling Periodic Phenomena",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "F-TF.5"
+   ]
+  },
+  {
+   "id": "mtx_trig_inverse",
+   "name": "Inverse Trigonometric Functions and Equations",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "F-TF.6",
+    "F-TF.7"
+   ]
+  },
+  {
+   "id": "mtx_trig_identity",
+   "name": "Trigonometric Identities",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "F-TF.8",
+    "F-TF.9"
+   ]
+  },
+  {
+   "id": "mtx_d_dist",
+   "name": "Distributions, Centre, Spread and Standard Deviation",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 2,
+   "codes": [
+    "S-ID.1",
+    "S-ID.2",
+    "S-ID.3",
+    "S-ID.4"
+   ]
+  },
+  {
+   "id": "mtx_d_two_way",
+   "name": "Two-Way Frequency Tables",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "S-ID.5"
+   ]
+  },
+  {
+   "id": "mtx_d_scatter",
+   "name": "Scatter Plots and Fitting Functions",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 4,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "S-ID.6",
+    "S-ID.6.a",
+    "S-ID.6.b",
+    "S-ID.6.c"
+   ]
+  },
+  {
+   "id": "mtx_d_linear_model",
+   "name": "Interpreting Linear Models",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "S-ID.7",
+    "S-ID.8",
+    "S-ID.9"
+   ]
+  },
+  {
+   "id": "mtx_d_inference",
+   "name": "Statistics as a Process of Inference",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "S-IC.1",
+    "S-IC.2",
+    "S-IC.3"
+   ]
+  },
+  {
+   "id": "mtx_d_experiment",
+   "name": "Estimating from Samples and Comparing Treatments",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "S-IC.4",
+    "S-IC.5",
+    "S-IC.6"
+   ]
+  },
+  {
+   "id": "mtx_p_events",
+   "name": "Events as Subsets of a Sample Space",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "S-CP.1",
+    "S-CP.2",
+    "S-CP.4"
+   ]
+  },
+  {
+   "id": "mtx_p_conditional",
+   "name": "Conditional Probability and Independence",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "S-CP.3",
+    "S-CP.5",
+    "S-CP.6"
+   ]
+  },
+  {
+   "id": "mtx_p_rules",
+   "name": "The Addition and Multiplication Rules",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "S-CP.7",
+    "S-CP.8"
+   ]
+  },
+  {
+   "id": "mtx_p_perm_comb",
+   "name": "Permutations and Combinations",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "S-CP.9"
+   ]
+  },
+  {
+   "id": "mtx_p_random_var",
+   "name": "Random Variables and Expected Value",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "S-MD.1",
+    "S-MD.2",
+    "S-MD.3",
+    "S-MD.4"
+   ]
+  },
+  {
+   "id": "mtx_p_decision",
+   "name": "Expected Payoff and Fair Decisions",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "S-MD.5",
+    "S-MD.5.a",
+    "S-MD.5.b",
+    "S-MD.6",
+    "S-MD.7"
+   ]
+  }
+ ]
+}

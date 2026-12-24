@@ -1,0 +1,860 @@
+{
+ "version": "hs-v1",
+ "note": "扩展层先修边。指向 mt_ 的边是接缝（挂回 Marble 原库），指向 mtx_ 的边是层内边。hard 边要求前置的年龄上界不超过本主题的起点。",
+ "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+ "edgeCount": 142,
+ "dependencies": [
+  {
+   "topicId": "mtx_n_rat_exp",
+   "prerequisiteId": "mt_hCVPYlF-7Y",
+   "strength": "hard",
+   "reason": "Rational exponents extend the square and cube numbers already met as integers"
+  },
+  {
+   "topicId": "mtx_n_rat_exp",
+   "prerequisiteId": "mt_bO-njVOige",
+   "strength": "soft",
+   "reason": "Power-of-ten notation already accustoms the learner to exponent arithmetic"
+  },
+  {
+   "topicId": "mtx_n_irr_ops",
+   "prerequisiteId": "mtx_n_rat_exp",
+   "strength": "hard",
+   "reason": "Irrational roots are rewritten as rational exponents first"
+  },
+  {
+   "topicId": "mtx_n_irr_ops",
+   "prerequisiteId": "mt_b4lbTOJYwI",
+   "strength": "hard",
+   "reason": "The number-sets topic already separates rational from irrational numbers"
+  },
+  {
+   "topicId": "mtx_n_quantity",
+   "prerequisiteId": "mt_kLQOzZYrd5",
+   "strength": "hard",
+   "reason": "Compound units are the entry point for reasoning about scale and units"
+  },
+  {
+   "topicId": "mtx_n_complex_arith",
+   "prerequisiteId": "mt_hCVPYlF-7Y",
+   "strength": "hard",
+   "reason": "Square roots of negatives build directly on square numbers"
+  },
+  {
+   "topicId": "mtx_n_complex_arith",
+   "prerequisiteId": "mt_w1_intaddsb",
+   "strength": "hard",
+   "reason": "Signed-integer arithmetic is needed to combine real and imaginary parts"
+  },
+  {
+   "topicId": "mtx_n_complex_plane",
+   "prerequisiteId": "mtx_n_complex_arith",
+   "strength": "hard",
+   "reason": "Plotting complex numbers presupposes arithmetic with them"
+  },
+  {
+   "topicId": "mtx_n_complex_roots",
+   "prerequisiteId": "mtx_n_complex_plane",
+   "strength": "hard",
+   "reason": "Roots are read off the complex plane"
+  },
+  {
+   "topicId": "mtx_n_complex_roots",
+   "prerequisiteId": "mtx_a_quad_solve",
+   "strength": "hard",
+   "reason": "The quadratic formula supplies the negative discriminant this topic resolves"
+  },
+  {
+   "topicId": "mtx_a_poly_arith",
+   "prerequisiteId": "mt_KhS7K1Mgrw",
+   "strength": "hard",
+   "reason": "Expanding double brackets is the two-factor case of polynomial multiplication"
+  },
+  {
+   "topicId": "mtx_a_poly_arith",
+   "prerequisiteId": "mt_nNNVrLqPW3",
+   "strength": "hard",
+   "reason": "Collecting like terms is the mechanism for writing a polynomial in standard form"
+  },
+  {
+   "topicId": "mtx_a_poly_zeros",
+   "prerequisiteId": "mtx_a_poly_arith",
+   "strength": "hard",
+   "reason": "Zeros and factors are reasoned about on polynomials already rewritten in standard form"
+  },
+  {
+   "topicId": "mtx_a_poly_zeros",
+   "prerequisiteId": "mt_uESbzWCZIq",
+   "strength": "hard",
+   "reason": "Factorising expressions is the tool that turns zeros into factors"
+  },
+  {
+   "topicId": "mtx_a_poly_identity",
+   "prerequisiteId": "mtx_a_poly_zeros",
+   "strength": "hard",
+   "reason": "Identities are proved using the factor and remainder relationships"
+  },
+  {
+   "topicId": "mtx_a_rational_expr",
+   "prerequisiteId": "mtx_a_poly_zeros",
+   "strength": "hard",
+   "reason": "Cancelling rational expressions requires factoring polynomials"
+  },
+  {
+   "topicId": "mtx_a_quad_solve",
+   "prerequisiteId": "mt_GZuoYaDdWd",
+   "strength": "hard",
+   "reason": "Quadratic graphs already show where the solutions sit before they are computed"
+  },
+  {
+   "topicId": "mtx_a_quad_solve",
+   "prerequisiteId": "mt_uESbzWCZIq",
+   "strength": "hard",
+   "reason": "Factoring is the first solution method a learner applies"
+  },
+  {
+   "topicId": "mtx_a_radical_eq",
+   "prerequisiteId": "mtx_a_quad_solve",
+   "strength": "hard",
+   "reason": "Squaring both sides usually produces a quadratic to finish"
+  },
+  {
+   "topicId": "mtx_a_radical_eq",
+   "prerequisiteId": "mtx_n_rat_exp",
+   "strength": "hard",
+   "reason": "Radicals must be manipulated as exponents before equations are solved"
+  },
+  {
+   "topicId": "mtx_a_reason_steps",
+   "prerequisiteId": "mt_QhFEDyIwSO",
+   "strength": "hard",
+   "reason": "Linear equations are already solved procedurally before the steps are justified"
+  },
+  {
+   "topicId": "mtx_a_ineq_two_var",
+   "prerequisiteId": "mtx_a_reason_steps",
+   "strength": "hard",
+   "reason": "One-variable inequality reasoning carries over to the half-plane"
+  },
+  {
+   "topicId": "mtx_a_graph_solve",
+   "prerequisiteId": "mtx_a_quad_solve",
+   "strength": "hard",
+   "reason": "Graphical solutions are checked against algebraic ones"
+  },
+  {
+   "topicId": "mtx_a_graph_solve",
+   "prerequisiteId": "mtx_fn_graph_lin_quad",
+   "strength": "hard",
+   "reason": "Reading solutions off a graph requires the graph to be drawn correctly"
+  },
+  {
+   "topicId": "mtx_a_systems_linear",
+   "prerequisiteId": "mt_mqgu72aCMz",
+   "strength": "hard",
+   "reason": "Simultaneous equations are already solved informally before elimination is formalised"
+  },
+  {
+   "topicId": "mtx_a_systems_nonlinear",
+   "prerequisiteId": "mtx_a_systems_linear",
+   "strength": "hard",
+   "reason": "Substitution into a nonlinear equation reuses the linear-system method"
+  },
+  {
+   "topicId": "mtx_a_systems_nonlinear",
+   "prerequisiteId": "mtx_a_quad_solve",
+   "strength": "hard",
+   "reason": "The substituted system reduces to a quadratic equation"
+  },
+  {
+   "topicId": "mtx_a_systems_matrix",
+   "prerequisiteId": "mtx_a_systems_linear",
+   "strength": "hard",
+   "reason": "Matrix methods solve the same linear systems already solved by elimination"
+  },
+  {
+   "topicId": "mtx_a_create_eq",
+   "prerequisiteId": "mt_i9rJbuFO3p",
+   "strength": "hard",
+   "reason": "Writing algebraic equations is the one-variable version of this modelling skill"
+  },
+  {
+   "topicId": "mtx_a_rearrange",
+   "prerequisiteId": "mt_3qrCtdoVAU",
+   "strength": "hard",
+   "reason": "Simple formulae are already evaluated; this topic rearranges them"
+  },
+  {
+   "topicId": "mtx_a_structure",
+   "prerequisiteId": "mt_KwdjWEmMNo",
+   "strength": "hard",
+   "reason": "Reading structure needs fluency with algebraic notation"
+  },
+  {
+   "topicId": "mtx_a_equiv_forms",
+   "prerequisiteId": "mtx_a_structure",
+   "strength": "hard",
+   "reason": "Choosing a form presupposes the ability to read what each form reveals"
+  },
+  {
+   "topicId": "mtx_a_equiv_forms",
+   "prerequisiteId": "mtx_a_quad_solve",
+   "strength": "hard",
+   "reason": "Completing the square is the equivalent form used for quadratics"
+  },
+  {
+   "topicId": "mtx_a_quad_vertex",
+   "prerequisiteId": "mtx_a_quad_solve",
+   "strength": "hard",
+   "reason": "Completing the square is first met while solving quadratics"
+  },
+  {
+   "topicId": "mtx_a_quad_vertex",
+   "prerequisiteId": "mt_GZuoYaDdWd",
+   "strength": "hard",
+   "reason": "The vertex is a feature already visible on the quadratic graph"
+  },
+  {
+   "topicId": "mtx_a_series",
+   "prerequisiteId": "mtx_fn_sequences",
+   "strength": "hard",
+   "reason": "Summing a series presupposes explicit and recursive sequence notation"
+  },
+  {
+   "topicId": "mtx_fn_def",
+   "prerequisiteId": "mt_WBdHkc2HTf",
+   "strength": "hard",
+   "reason": "Linear function graphs already show input-output pairing before notation is formalised"
+  },
+  {
+   "topicId": "mtx_fn_features",
+   "prerequisiteId": "mtx_fn_def",
+   "strength": "hard",
+   "reason": "Key features are described in function notation"
+  },
+  {
+   "topicId": "mtx_fn_compare",
+   "prerequisiteId": "mtx_fn_features",
+   "strength": "hard",
+   "reason": "Comparing functions uses the same key-feature vocabulary"
+  },
+  {
+   "topicId": "mtx_fn_graph_lin_quad",
+   "prerequisiteId": "mtx_a_quad_vertex",
+   "strength": "hard",
+   "reason": "Graphing a quadratic well needs vertex form"
+  },
+  {
+   "topicId": "mtx_fn_graph_lin_quad",
+   "prerequisiteId": "mt_WBdHkc2HTf",
+   "strength": "hard",
+   "reason": "Linear graph plotting is already established"
+  },
+  {
+   "topicId": "mtx_fn_graph_poly_piece",
+   "prerequisiteId": "mtx_a_poly_zeros",
+   "strength": "hard",
+   "reason": "Sketching polynomials uses zeros and multiplicity"
+  },
+  {
+   "topicId": "mtx_fn_graph_poly_piece",
+   "prerequisiteId": "mt_GZuoYaDdWd",
+   "strength": "soft",
+   "reason": "Curved graphs are already familiar from quadratics"
+  },
+  {
+   "topicId": "mtx_fn_graph_rational",
+   "prerequisiteId": "mtx_a_rational_expr",
+   "strength": "hard",
+   "reason": "Asymptotes are found from the factored form of a rational expression"
+  },
+  {
+   "topicId": "mtx_fn_graph_exp_log",
+   "prerequisiteId": "mtx_fn_log",
+   "strength": "hard",
+   "reason": "Logarithmic graphs follow from the logarithm definition"
+  },
+  {
+   "topicId": "mtx_fn_graph_exp_log",
+   "prerequisiteId": "mtx_trig_unit_circle",
+   "strength": "soft",
+   "reason": "Trigonometric graphs in the same standard are read with the unit circle"
+  },
+  {
+   "topicId": "mtx_fn_exp_params",
+   "prerequisiteId": "mtx_fn_exp_growth",
+   "strength": "hard",
+   "reason": "Parameters are interpreted on a model the learner has already built"
+  },
+  {
+   "topicId": "mtx_fn_sequences",
+   "prerequisiteId": "mt_HRKzwEQJgO",
+   "strength": "hard",
+   "reason": "Nth-term rules are the arithmetic case of an explicit formula"
+  },
+  {
+   "topicId": "mtx_fn_compose",
+   "prerequisiteId": "mtx_fn_def",
+   "strength": "hard",
+   "reason": "Composition is written and read in function notation"
+  },
+  {
+   "topicId": "mtx_fn_transform",
+   "prerequisiteId": "mtx_fn_def",
+   "strength": "hard",
+   "reason": "Transformations are stated as changes to f(x)"
+  },
+  {
+   "topicId": "mtx_fn_transform",
+   "prerequisiteId": "mt_K0Y15w48SY",
+   "strength": "soft",
+   "reason": "Coordinate transformations give the visual intuition for graph shifts"
+  },
+  {
+   "topicId": "mtx_fn_inverse",
+   "prerequisiteId": "mtx_fn_compose",
+   "strength": "hard",
+   "reason": "Verifying an inverse is done by composition"
+  },
+  {
+   "topicId": "mtx_fn_exp_growth",
+   "prerequisiteId": "mt_bO-njVOige",
+   "strength": "hard",
+   "reason": "Repeated multiplication by ten is the first exponential pattern met"
+  },
+  {
+   "topicId": "mtx_fn_exp_growth",
+   "prerequisiteId": "mtx_fn_def",
+   "strength": "hard",
+   "reason": "The model is written and evaluated as a function"
+  },
+  {
+   "topicId": "mtx_fn_linear_rate",
+   "prerequisiteId": "mt_WBdHkc2HTf",
+   "strength": "hard",
+   "reason": "Constant rate of change is read off a linear graph"
+  },
+  {
+   "topicId": "mtx_fn_exp_vs_poly",
+   "prerequisiteId": "mtx_fn_exp_growth",
+   "strength": "hard",
+   "reason": "The comparison is between growth patterns already constructed"
+  },
+  {
+   "topicId": "mtx_fn_exp_vs_poly",
+   "prerequisiteId": "mtx_fn_graph_poly_piece",
+   "strength": "soft",
+   "reason": "Polynomial growth is familiar from polynomial graphs"
+  },
+  {
+   "topicId": "mtx_fn_log",
+   "prerequisiteId": "mtx_fn_exp_growth",
+   "strength": "hard",
+   "reason": "A logarithm is defined as the inverse of an exponential model"
+  },
+  {
+   "topicId": "mtx_g_defs",
+   "prerequisiteId": "mt_WtIFJSCQIT",
+   "strength": "hard",
+   "reason": "Geometric notation is already used before definitions are made precise"
+  },
+  {
+   "topicId": "mtx_g_rigid",
+   "prerequisiteId": "mt_K0Y15w48SY",
+   "strength": "hard",
+   "reason": "Coordinate transformations already move figures on a grid"
+  },
+  {
+   "topicId": "mtx_g_rigid",
+   "prerequisiteId": "mt_167X6Ax8P7",
+   "strength": "hard",
+   "reason": "Congruent triangles are already recognised before rigid motions explain why"
+  },
+  {
+   "topicId": "mtx_g_proof_congruence",
+   "prerequisiteId": "mtx_g_rigid",
+   "strength": "hard",
+   "reason": "Proofs of congruence rest on the rigid-motion definition"
+  },
+  {
+   "topicId": "mtx_g_proof_congruence",
+   "prerequisiteId": "mt_J03RFlVdas",
+   "strength": "hard",
+   "reason": "Angle sums supply the auxiliary facts used in proofs"
+  },
+  {
+   "topicId": "mtx_g_constructions",
+   "prerequisiteId": "mt_ZrsqGVG-Wt",
+   "strength": "hard",
+   "reason": "Ruler and compass constructions are already performed informally"
+  },
+  {
+   "topicId": "mtx_g_similarity",
+   "prerequisiteId": "mt_y-BuQAfw4B",
+   "strength": "hard",
+   "reason": "Similarity and enlargement is the intuitive version of a dilation"
+  },
+  {
+   "topicId": "mtx_g_similar_apply",
+   "prerequisiteId": "mtx_g_similarity",
+   "strength": "hard",
+   "reason": "Applying criteria presupposes the criteria have been established"
+  },
+  {
+   "topicId": "mtx_g_similar_apply",
+   "prerequisiteId": "mtx_g_proof_congruence",
+   "strength": "soft",
+   "reason": "Deductive habits from congruence proofs transfer here"
+  },
+  {
+   "topicId": "mtx_g_trig_ratios",
+   "prerequisiteId": "mtx_g_similar_apply",
+   "strength": "hard",
+   "reason": "The ratios are constant because similar triangles share them"
+  },
+  {
+   "topicId": "mtx_g_trig_ratios",
+   "prerequisiteId": "mt_KB_Czd7RQH",
+   "strength": "hard",
+   "reason": "Trigonometry basics already names the ratios in right triangles"
+  },
+  {
+   "topicId": "mtx_g_right_tri",
+   "prerequisiteId": "mtx_g_trig_ratios",
+   "strength": "hard",
+   "reason": "Solving a triangle means choosing among the ratios already defined"
+  },
+  {
+   "topicId": "mtx_g_right_tri",
+   "prerequisiteId": "mt_1VmTUxBrNd",
+   "strength": "hard",
+   "reason": "Pythagoras supplies the third side when two are known"
+  },
+  {
+   "topicId": "mtx_g_laws",
+   "prerequisiteId": "mtx_g_right_tri",
+   "strength": "hard",
+   "reason": "The laws generalise right-triangle solving to any triangle"
+  },
+  {
+   "topicId": "mtx_g_circle_angles",
+   "prerequisiteId": "mt_svFa6_mjO_",
+   "strength": "hard",
+   "reason": "Circumference and area work already treats the circle as a figure"
+  },
+  {
+   "topicId": "mtx_g_circle_angles",
+   "prerequisiteId": "mt_xq3YHZ2zeR",
+   "strength": "hard",
+   "reason": "Parts of a circle names the arcs, chords and radii used here"
+  },
+  {
+   "topicId": "mtx_g_circle_angles",
+   "prerequisiteId": "mtx_g_similarity",
+   "strength": "soft",
+   "reason": "The proof that all circles are similar reuses similarity"
+  },
+  {
+   "topicId": "mtx_g_circle_tangent",
+   "prerequisiteId": "mtx_g_circle_angles",
+   "strength": "hard",
+   "reason": "Tangent and inscribed-circle results follow from the angle relationships"
+  },
+  {
+   "topicId": "mtx_g_arc_sector",
+   "prerequisiteId": "mtx_g_circle_angles",
+   "strength": "hard",
+   "reason": "Sector formulas are fractions of the whole circle already analysed"
+  },
+  {
+   "topicId": "mtx_g_arc_sector",
+   "prerequisiteId": "mtx_trig_unit_circle",
+   "strength": "soft",
+   "reason": "Radian measure makes the arc formula immediate"
+  },
+  {
+   "topicId": "mtx_g_circle_eq",
+   "prerequisiteId": "mt_h7zVgCDVmx",
+   "strength": "hard",
+   "reason": "Shapes on a coordinate grid supplies the distance reasoning"
+  },
+  {
+   "topicId": "mtx_g_circle_eq",
+   "prerequisiteId": "mtx_g_circle_angles",
+   "strength": "hard",
+   "reason": "The equation is derived from the circle already characterised geometrically"
+  },
+  {
+   "topicId": "mtx_g_parabola_eq",
+   "prerequisiteId": "mtx_g_circle_eq",
+   "strength": "hard",
+   "reason": "The locus derivation follows the same distance-equality pattern"
+  },
+  {
+   "topicId": "mtx_g_parabola_eq",
+   "prerequisiteId": "mtx_a_quad_vertex",
+   "strength": "hard",
+   "reason": "Vertex form is recognised as the same curve in another guise"
+  },
+  {
+   "topicId": "mtx_g_conics",
+   "prerequisiteId": "mtx_g_parabola_eq",
+   "strength": "hard",
+   "reason": "The ellipse and hyperbola derivations repeat the focus-directrix method"
+  },
+  {
+   "topicId": "mtx_g_coord_proof",
+   "prerequisiteId": "mtx_g_circle_eq",
+   "strength": "hard",
+   "reason": "Coordinate methods are already used to derive the circle equation"
+  },
+  {
+   "topicId": "mtx_g_volume_reason",
+   "prerequisiteId": "mt_Sij9ByyHq6",
+   "strength": "hard",
+   "reason": "Surface area and volume of solids is already computed procedurally"
+  },
+  {
+   "topicId": "mtx_g_volume_reason",
+   "prerequisiteId": "mt_tAJH5BrpOx",
+   "strength": "hard",
+   "reason": "Area and volume formulae are the statements being justified"
+  },
+  {
+   "topicId": "mtx_g_cross_section",
+   "prerequisiteId": "mtx_g_volume_reason",
+   "strength": "hard",
+   "reason": "Cross-sections explain the volume formulas already argued for"
+  },
+  {
+   "topicId": "mtx_g_geo_model",
+   "prerequisiteId": "mtx_g_volume_reason",
+   "strength": "hard",
+   "reason": "Modelling with solids needs the volume formulas"
+  },
+  {
+   "topicId": "mtx_g_vectors",
+   "prerequisiteId": "mt_1VmTUxBrNd",
+   "strength": "hard",
+   "reason": "Vector magnitude is computed with the Pythagorean relationship"
+  },
+  {
+   "topicId": "mtx_g_vectors",
+   "prerequisiteId": "mtx_g_trig_ratios",
+   "strength": "soft",
+   "reason": "Direction of a vector is expressed with trigonometric ratios"
+  },
+  {
+   "topicId": "mtx_g_matrices",
+   "prerequisiteId": "mtx_a_systems_matrix",
+   "strength": "hard",
+   "reason": "Matrices are first met as a way to write linear systems"
+  },
+  {
+   "topicId": "mtx_g_matrices",
+   "prerequisiteId": "mtx_g_vectors",
+   "strength": "soft",
+   "reason": "Matrix-vector multiplication acts on the vectors already represented"
+  },
+  {
+   "topicId": "mtx_trig_unit_circle",
+   "prerequisiteId": "mt_KB_Czd7RQH",
+   "strength": "hard",
+   "reason": "Trigonometry basics fixes the ratios before they are extended past right triangles"
+  },
+  {
+   "topicId": "mtx_trig_unit_circle",
+   "prerequisiteId": "mtx_g_trig_ratios",
+   "strength": "hard",
+   "reason": "The ratio definitions are the starting point for the unit-circle extension"
+  },
+  {
+   "topicId": "mtx_trig_model",
+   "prerequisiteId": "mtx_trig_unit_circle",
+   "strength": "hard",
+   "reason": "Periodic models use the extended trigonometric functions"
+  },
+  {
+   "topicId": "mtx_trig_inverse",
+   "prerequisiteId": "mtx_trig_unit_circle",
+   "strength": "hard",
+   "reason": "Restricting the domain is only meaningful once the full domain is known"
+  },
+  {
+   "topicId": "mtx_trig_identity",
+   "prerequisiteId": "mtx_trig_unit_circle",
+   "strength": "hard",
+   "reason": "Identities are proved from the unit-circle definitions"
+  },
+  {
+   "topicId": "mtx_d_dist",
+   "prerequisiteId": "mt_KCS9GbZgU_",
+   "strength": "hard",
+   "reason": "Quartiles and interquartile range already compare spread"
+  },
+  {
+   "topicId": "mtx_d_dist",
+   "prerequisiteId": "mt_OwYms2tB1L",
+   "strength": "hard",
+   "reason": "Describing distributions supplies the shape vocabulary used here"
+  },
+  {
+   "topicId": "mtx_d_two_way",
+   "prerequisiteId": "mt_bESTSBB0wK",
+   "strength": "hard",
+   "reason": "Pie charts already summarise categorical data before tables are formalised"
+  },
+  {
+   "topicId": "mtx_d_scatter",
+   "prerequisiteId": "mt_8atyuvPUZc",
+   "strength": "hard",
+   "reason": "Scatter graphs and correlation already describe two-variable data"
+  },
+  {
+   "topicId": "mtx_d_scatter",
+   "prerequisiteId": "mtx_fn_def",
+   "strength": "hard",
+   "reason": "Fitting a function requires reading a function from data"
+  },
+  {
+   "topicId": "mtx_d_linear_model",
+   "prerequisiteId": "mtx_d_scatter",
+   "strength": "hard",
+   "reason": "Slope, intercept and correlation are read from the fitted line"
+  },
+  {
+   "topicId": "mtx_d_inference",
+   "prerequisiteId": "mt_4zgPzc6yu5",
+   "strength": "hard",
+   "reason": "Populations, samples and fair sampling is the entry point for inference"
+  },
+  {
+   "topicId": "mtx_d_inference",
+   "prerequisiteId": "mtx_d_dist",
+   "strength": "hard",
+   "reason": "Inference reasons about distributions already characterised"
+  },
+  {
+   "topicId": "mtx_d_experiment",
+   "prerequisiteId": "mtx_d_inference",
+   "strength": "hard",
+   "reason": "Estimating from samples extends the inference process already described"
+  },
+  {
+   "topicId": "mtx_p_events",
+   "prerequisiteId": "mt_1YwOCMMwD8",
+   "strength": "hard",
+   "reason": "Set and Venn-diagram language is already used for outcomes"
+  },
+  {
+   "topicId": "mtx_p_conditional",
+   "prerequisiteId": "mtx_p_events",
+   "strength": "hard",
+   "reason": "Conditional probability is defined on the sample-space events already modelled"
+  },
+  {
+   "topicId": "mtx_p_rules",
+   "prerequisiteId": "mtx_p_conditional",
+   "strength": "hard",
+   "reason": "The rules operate on conditional probabilities"
+  },
+  {
+   "topicId": "mtx_p_rules",
+   "prerequisiteId": "mt_GDtFU5fyUv",
+   "strength": "hard",
+   "reason": "Tree diagrams already organise multi-stage events"
+  },
+  {
+   "topicId": "mtx_p_perm_comb",
+   "prerequisiteId": "mtx_p_events",
+   "strength": "hard",
+   "reason": "Counting outcomes presupposes the sample space"
+  },
+  {
+   "topicId": "mtx_p_random_var",
+   "prerequisiteId": "mtx_p_conditional",
+   "strength": "hard",
+   "reason": "A distribution assigns probabilities to already-defined events"
+  },
+  {
+   "topicId": "mtx_p_decision",
+   "prerequisiteId": "mtx_p_random_var",
+   "strength": "hard",
+   "reason": "Expected payoff is an expected value applied to a choice"
+  },
+  {
+   "topicId": "mtx_fn_exp_growth",
+   "prerequisiteId": "mtx_fn_linear_rate",
+   "strength": "hard",
+   "reason": "Constant rate of change is the contrast case used to argue exponential growth"
+  },
+  {
+   "topicId": "mtx_g_geo_model",
+   "prerequisiteId": "mtx_a_create_eq",
+   "strength": "soft",
+   "reason": "A design problem starts by creating the equations that describe it"
+  },
+  {
+   "topicId": "mtx_n_complex_arith",
+   "prerequisiteId": "mtx_n_irr_ops",
+   "strength": "soft",
+   "reason": "Extending the number system to complex numbers answers the same closure question"
+  },
+  {
+   "topicId": "mtx_g_proof_congruence",
+   "prerequisiteId": "mtx_g_defs",
+   "strength": "hard",
+   "reason": "A proof may only cite the precise definitions established here"
+  },
+  {
+   "topicId": "mtx_g_circle_eq",
+   "prerequisiteId": "mtx_a_rearrange",
+   "strength": "soft",
+   "reason": "Deriving the circle equation is a rearrangement of the distance relation"
+  },
+  {
+   "topicId": "mtx_fn_inverse",
+   "prerequisiteId": "mtx_a_rearrange",
+   "strength": "soft",
+   "reason": "Solving for an inverse means rearranging the formula for the other variable"
+  },
+  {
+   "topicId": "mtx_p_conditional",
+   "prerequisiteId": "mtx_d_two_way",
+   "strength": "hard",
+   "reason": "Conditional probability is read straight out of a two-way frequency table"
+  },
+  {
+   "topicId": "mtx_d_scatter",
+   "prerequisiteId": "mtx_fn_compare",
+   "strength": "soft",
+   "reason": "Fitting a model means comparing candidate functions"
+  },
+  {
+   "topicId": "mtx_g_parabola_eq",
+   "prerequisiteId": "mtx_a_equiv_forms",
+   "strength": "soft",
+   "reason": "Switching between standard and vertex form is an equivalence question"
+  },
+  {
+   "topicId": "mtx_g_circle_tangent",
+   "prerequisiteId": "mtx_g_constructions",
+   "strength": "hard",
+   "reason": "The tangent construction reuses the formal compass-and-straightedge steps"
+  },
+  {
+   "topicId": "mtx_d_inference",
+   "prerequisiteId": "mtx_d_linear_model",
+   "strength": "soft",
+   "reason": "Evaluating a report requires reading the fitted model's slope and correlation"
+  },
+  {
+   "topicId": "mtx_fn_exp_vs_poly",
+   "prerequisiteId": "mtx_fn_exp_params",
+   "strength": "hard",
+   "reason": "Comparing growth requires reading each model's parameters"
+  },
+  {
+   "topicId": "mtx_g_conics",
+   "prerequisiteId": "mtx_a_systems_nonlinear",
+   "strength": "hard",
+   "reason": "A conic is met as the intersection of a conic with a line"
+  },
+  {
+   "topicId": "mtx_n_complex_roots",
+   "prerequisiteId": "mtx_a_poly_identity",
+   "strength": "hard",
+   "reason": "Factoring over the complex numbers uses polynomial identities"
+  },
+  {
+   "topicId": "mtx_a_graph_solve",
+   "prerequisiteId": "mtx_a_radical_eq",
+   "strength": "soft",
+   "reason": "A graphical solution checks the roots found algebraically"
+  },
+  {
+   "topicId": "mtx_g_geo_model",
+   "prerequisiteId": "mtx_n_quantity",
+   "strength": "hard",
+   "reason": "Density and unit reasoning is the arithmetic of geometric modelling"
+  },
+  {
+   "topicId": "mtx_d_scatter",
+   "prerequisiteId": "mtx_a_graph_solve",
+   "strength": "soft",
+   "reason": "Reading a value off a fitted graph reuses graphical solving"
+  },
+  {
+   "topicId": "mtx_p_random_var",
+   "prerequisiteId": "mtx_p_rules",
+   "strength": "soft",
+   "reason": "A distribution is built with the addition and multiplication rules"
+  },
+  {
+   "topicId": "mtx_fn_graph_exp_log",
+   "prerequisiteId": "mtx_fn_transform",
+   "strength": "hard",
+   "reason": "Sketching exponential and logarithmic graphs uses the transformation rules"
+  },
+  {
+   "topicId": "mtx_trig_model",
+   "prerequisiteId": "mtx_g_arc_sector",
+   "strength": "soft",
+   "reason": "Periodic modelling of circular motion uses arc and sector reasoning"
+  },
+  {
+   "topicId": "mtx_g_conics",
+   "prerequisiteId": "mtx_g_coord_proof",
+   "strength": "hard",
+   "reason": "Conics are handled with the coordinate methods established here"
+  },
+  {
+   "topicId": "mtx_g_geo_model",
+   "prerequisiteId": "mtx_g_cross_section",
+   "strength": "hard",
+   "reason": "Modelling a solid uses its cross-sections"
+  },
+  {
+   "topicId": "mtx_g_conics",
+   "prerequisiteId": "mtx_fn_graph_rational",
+   "strength": "hard",
+   "reason": "A hyperbola is the graph of a rational function"
+  },
+  {
+   "topicId": "mtx_g_conics",
+   "prerequisiteId": "mtx_g_circle_tangent",
+   "strength": "soft",
+   "reason": "Tangents to conics extend the tangent-circle work"
+  },
+  {
+   "topicId": "mtx_trig_inverse",
+   "prerequisiteId": "mtx_fn_inverse",
+   "strength": "hard",
+   "reason": "Inverse trigonometric functions are inverse functions with a restricted domain"
+  },
+  {
+   "topicId": "mtx_g_geo_model",
+   "prerequisiteId": "mtx_g_laws",
+   "strength": "soft",
+   "reason": "Surveying and design problems apply the laws of sines and cosines"
+  },
+  {
+   "topicId": "mtx_g_coord_proof",
+   "prerequisiteId": "mtx_g_matrices",
+   "strength": "soft",
+   "reason": "Matrix transformations give a coordinate proof of congruence"
+  },
+  {
+   "topicId": "mtx_p_random_var",
+   "prerequisiteId": "mtx_p_perm_comb",
+   "strength": "hard",
+   "reason": "A distribution over counted outcomes needs permutations and combinations"
+  },
+  {
+   "topicId": "mtx_fn_exp_vs_poly",
+   "prerequisiteId": "mtx_a_series",
+   "strength": "soft",
+   "reason": "A geometric series is the finite version of exponential growth"
+  }
+ ]
+}

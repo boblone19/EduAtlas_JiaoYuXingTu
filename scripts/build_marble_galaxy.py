@@ -27,6 +27,10 @@ from _redirect import STUB_DIR, write_stub
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOPICS = os.path.join(ROOT, "data/cache/marble/topics.json")
 DEPS = os.path.join(ROOT, "data/cache/marble/dependencies.json")
+# D-320 的高中扩展层（Grade 9-12 数学）。默认不并入：单盘 _legacy 仍只画上游，
+# 只有 build_pair（双星系）传 with_hs=True —— 那一盘现在要撑到 18 岁。
+HS_TOPICS = os.path.join(ROOT, "data/marble_hs/topics_hs.json")
+HS_DEPS = os.path.join(ROOT, "data/marble_hs/dependencies_hs.json")
 TPL = os.path.join(ROOT, "web/templates/map3d_marble.html")
 OUT = os.path.join(ROOT, "output/web/_legacy/map3d-marble.html")
 
@@ -126,10 +130,19 @@ DOMCN = {
 TYPES = ["CONCEPTUAL", "PROCEDURAL", "REPRESENTATIONAL", "META", "LANGUAGE"]
 
 
-def build_payload():
-    """组装 payload 并返回（不落盘）——build_pair.py 直接 import 它拿数据。"""
+def build_payload(with_hs=False):
+    """组装 payload 并返回（不落盘）——build_pair.py 直接 import 它拿数据。
+
+    with_hs=True 时把 D-320 的高中扩展层（data/marble_hs/）并进来：
+    mtx_ 条目的 subject 也是 Mathematics、domain 只在既有 12 域内，所以
+    星团 / 旋臂 / 配色都不用新增分支；接缝边（mtx_ → mt_）自动变成盘内引力边。
+    """
     topics = json.load(io.open(TOPICS, encoding="utf-8"))["topics"]
     deps = json.load(io.open(DEPS, encoding="utf-8"))["dependencies"]
+    n_base = len(topics)
+    if with_hs and os.path.exists(HS_TOPICS):
+        topics = topics + json.load(io.open(HS_TOPICS, encoding="utf-8"))["topics"]
+        deps = deps + json.load(io.open(HS_DEPS, encoding="utf-8"))["dependencies"]
     byid = {t["id"]: t for t in topics}
 
     subj_out = []
@@ -207,9 +220,13 @@ def build_payload():
     payload = {
         "meta": {
             "galaxy": "Marble",
-            "src": "withmarble.com · os-taxonomy v1",
+            "src": ("withmarble.com · os-taxonomy v1"
+                    + (" + EduAtlas 高中扩展层 Grade 9-12" if len(topics) > n_base else "")),
             "license": "ODbL-1.0 / CC-BY-SA-4.0",
             "allSubjects": 12, "allTopics": len(topics), "allEdges": len(deps),
+            # 上游基线单独记一份，别让"接缝之后的总数"覆盖掉"上游有多少"
+            "baseTopics": n_base, "hsTopics": len(topics) - n_base,
+            "hsEdges": sum(1 for d in deps if str(d.get("topicId", "")).startswith("mtx_")),
         },
         "subj": subj_out,
         "cells": cells,

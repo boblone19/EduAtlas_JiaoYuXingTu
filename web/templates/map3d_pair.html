@@ -1252,8 +1252,15 @@ function kindName(g, p){
   return (g.kinds && g.kinds[t]) || "";
 }
 
+function jumpCell(ci){
+  if(focus < 0 || !G[focus]) return;
+  enterCell(focus, ci, true);
+  showCellCard(G[focus], ci);
+}
+
 function showCellCard(g, ci){
   const cell = g.cells[ci];
+  const cp = cell.cp || [], co = cell.co || [];
   const byT = {};
   cell.pts.forEach(pi=>{
     const p = g.pts[pi], t = p.t !== undefined ? p.t : p.k;
@@ -1273,6 +1280,12 @@ function showCellCard(g, ci){
     <div class="k">星 型</div>
     <div>${Object.keys(byT).sort((a,b)=>+a-+b).map(t=>
       `<span class="pill">${esc(g.kinds[+t]||"星点")} ${byT[t]}</span>`).join("")}</div>
+    <div class="k">引 力 · 先 会（${cp.length} 个团）</div>
+    ${cp.length ? `<ul>${cp.map(x=>`<li style="cursor:pointer" onclick="jumpCell(${x.c})">${esc(g.cells[x.c].nm)}<span class="pg">${x.n} 条 · ${x.w?"硬":"软"}</span></li>`).join("")}</ul>`
+      : `<div class="why">本团没有从别的星团连进来的点：它要的先修在盘外（更早学段或生活经验），或者这一团还没接线。</div>`}
+    <div class="k">引 力 · 解 锁（${co.length} 个团）</div>
+    ${co.length ? `<ul>${co.map(x=>`<li style="cursor:pointer" onclick="jumpCell(${x.c})">${esc(g.cells[x.c].nm)}<span class="pg">${x.n} 条 · ${x.w?"硬":"软"}</span></li>`).join("")}</ul>`
+      : `<div class="why">本团没有任何点连向后面的星团：后面那一课不靠它开门。</div>`}
     <div class="k">全 部 星 点 · 带 印 刷 页</div>
     <ul>${list.map(pi=>`<li>${esc((g.pts[pi].zh || g.pts[pi].n).slice(0,44))}${g.pts[pi].p ? `<span class="pg">p${g.pts[pi].p}</span>` : ""}</li>`).join("")}</ul>`;
   card.style.display = "block";
@@ -1350,6 +1363,17 @@ function attributionNote(g, p){
     `<div class="why">同一课程实体的多册/多单元归属；主盘不画归属弧线，当前星点位置仍由所属星团决定。</div></div>`;
 }
 
+/* 零前置的几种情况分开说（数据来自 unlock_edges_clean.json 的 entry 字段）：
+   start 本学段起点 / activity 活动课 / peer 并列实例 / gap 疑似还没接线 / hold 抽取待修 */
+function epNote(ep){
+  const t = ep==="activity" ? "活动 · 综合课：这一条本身是把已经会的用起来，不挂先修。"
+          : ep==="peer"     ? "并列实例：和同单元其它几句是同一个句型的不同说法，先后可换，故意不连边。"
+          : ep==="hold"     ? "抽取待修：这一单元的原文串损坏，暂不判先修，等抽取修好再连。"
+          : ep==="gap"      ? "还没连上先修：同单元前面已经有可挂的点，这一条待补边（见 docs/unlock-graph-audit.md）。"
+          :                   "本学段起点：它是学这件事的第一站，要的先修在图外（更早学段或生活经验）。";
+  return `<div style="color:#5f7784;font-size:12px">${t}</div>`;
+}
+
 function showStarCard(g, p){
   const pre = (g.edges||[]).filter(e=>e[1]===p.i).map(e=>e[0]);
   const post = (g.edges||[]).filter(e=>e[0]===p.i).map(e=>e[1]);
@@ -1368,8 +1392,7 @@ function showStarCard(g, p){
     ${covNote(g, p)}
     ${attributionNote(g, p)}
     <div class="k">引 力 · 先 会（${pre.length}）</div>
-    ${pre.length ? `<ul>${pre.slice(0,10).map(nm).join("")}</ul>`
-                 : `<div style="color:#5f7784;font-size:12px">没有直接先修，属起点</div>`}
+    ${pre.length ? `<ul>${pre.slice(0,10).map(nm).join("")}</ul>` : epNote(p.ep)}
     <div class="k">引 力 · 解 锁（${post.length}）</div>
     ${post.length ? `<ul>${post.slice(0,10).map(nm).join("")}</ul>`
                   : `<div style="color:#5f7784;font-size:12px">没有直接下游</div>`}

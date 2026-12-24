@@ -34,6 +34,12 @@
   --radius-sm: 12px;       /* 小卡、按钮、输入框 */
   --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
 
+  /* —— 版心 ——
+     D-287：以前每个模板各自写死 1080，1440 屏两侧白掉 190×2。
+     现在一处定义、各页引用，宽屏自动用满，窄屏仍按 100% 走。
+     定 1320 而不是不限：正文一行还是得在能读的宽度里（约 60–70 个汉字）。 */
+  --page-max: 1320px;
+
   /* —— 字体 ——
      拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
      以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
@@ -119,7 +125,7 @@ button { font-family: inherit; cursor: pointer; }
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 34px 20px 10px;
 }
@@ -193,6 +199,13 @@ button { font-family: inherit; cursor: pointer; }
 .units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
 .units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
 .units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+/* D-284：组头能进单元页时，单元名与右侧「N 课时 + 三角」是两个动作——
+   标题给可点的提示，课时数那块是纯开合开关。 */
+.units .uhead.has-page .utitle { text-decoration: underline dotted; text-underline-offset: 2px; }
+.units .uhead.has-page .utitle:hover { color: var(--brand); }
+.units .uhead.has-page .ucount,
+.units .uhead.has-page .cv { cursor: pointer; }
+.units .uhead.on { background: var(--brand-soft); color: var(--ink); font-weight: 600; }
 .units .ubody { display: none; }
 .units .ugrp.open .ubody { display: block; }
 /* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
@@ -235,6 +248,102 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 
+/* 知识扩展卡（选修 · 非课本内容）：语文课时页签、英语单元页签、数学单元页签共用一副样子。
+   只放卡片本身的规则——网格、卡壳、标签、难度星、问一问。
+   页签条、左栏小签的样式各科跟着自己的模板走（语文在 style.css）。
+   单一来源：改这里就三科一起变；style.css 里不再另写一份。 */
+
+/* D-287：auto-fill 会为多出来的空轨道占位——只有一张卡时也只占 340px，右边空一大片。
+   改 auto-fit 让它把空轨道折掉、单卡铺满；min(340px,100%) 保证窄屏不被 340 撑出横向滚动。 */
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
+
+.ex {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+
+.ex .tag {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--sun);
+  border: 1px solid rgba(242, 160, 61, 0.5);
+  background: rgba(242, 160, 61, 0.1);
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin-bottom: 9px;
+}
+
+.ex h4 { margin: 0 0 8px; font-size: 16px; }
+.ex p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.95; color: #4a443d; white-space: pre-line; }
+.ex .ask { font-size: 13px; color: var(--grass); line-height: 1.8; }
+
+/* 难度星标（D-273 知识扩展卡 / D-274 内容拓展讲）：★ 实心＝难度，☆ 空心＝没到那儿 */
+.star-chip {
+  font-size: 11px; letter-spacing: 1px; line-height: 1;
+  color: #c8a13a; opacity: .85; white-space: nowrap;
+}
+.ex-star { position: absolute; top: 14px; right: 14px; }
+
+/* ===== 左栏课时/单元行后面的小签（D-265 / D-285）=====
+   语文是课时行、英语是单元行、数学是单元行，用的是同一个 SideNav 组件，所以小签也只写这一处。
+   紫＝知识扩展（课本知识卡，选修），绿＝内容拓展（课外专项练习），两类一眼分得开。 */
+.lbtn .tag {
+  display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 6px;
+  background: #e6f2ec; color: #3f7f63; font-size: 10.5px; line-height: 16px;
+  font-variant-numeric: tabular-nums; vertical-align: 1px;
+}
+.lbtn.has-addl .meta { color: #5d8f78; }
+.lbtn.has-addl.on .tag { background: #cfe8da; color: #2f6b50; }
+.lbtn .tag.tag-ext { background: #efe9fb; color: #6d55a8; }
+.lbtn.has-ext.on .tag.tag-ext { background: #ded2f7; color: #513a86; }
+
+/* 组头（单元名那一行）上的小签：物理、化学、历史、生物、初中语文这类单元锚点页用它。
+   组头本身是 flex，签要自己收一点，别把「N 课时」挤掉。 */
+.uhead .tag {
+  flex: 0 0 auto; margin-left: 6px; padding: 0 5px; border-radius: 6px;
+  background: #efe9fb; color: #6d55a8; font-size: 10.5px; line-height: 16px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* 单元锚点页里的知识扩展块（不是页签）：默认收起的一行，点开才铺卡。
+   为什么不做页签：这几科是「一册一页 + 单元锚点」，右栏没有可切换的面板。 */
+.unit-ext {
+  margin: 20px 0 4px; border: 1px dashed var(--brand-line); border-radius: 12px;
+  background: #fffdf7; padding: 10px 14px;
+}
+.unit-ext > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: baseline;
+  flex-wrap: wrap; gap: 4px 8px; font-size: 14px; font-weight: 600; color: var(--ink);
+}
+.unit-ext > summary::-webkit-details-marker { display: none; }
+.unit-ext > summary::before {
+  content: "▸"; color: var(--muted); font-size: 12px; margin-right: 2px;
+}
+.unit-ext[open] > summary::before { content: "▾"; }
+.unit-ext > summary em {
+  font-style: normal; font-weight: 400; color: var(--muted); font-size: 12px;
+}
+.unit-ext[open] > summary { margin-bottom: 12px; }
+
+/* 页签带上数字时的小圆点，三科一致 */
+.ex-count {
+  display: inline-block; min-width: 17px; padding: 0 5px; margin-left: 5px;
+  font-size: 11px; line-height: 17px; border-radius: 999px;
+  background: rgba(0, 0, 0, .06); color: inherit; text-align: center;
+}
+
+/* 选修说明条：卡上方那句「选修 · 非课本内容 · N 张」 */
+.ex-note { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+.ex-note b { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 560px) {
+  .ex { padding: 13px 14px; }
+}
+
 /* 语文册页样式（D-258 起与 tokens.css 分工）
    变量、页头、统计条、左栏目录、通用按钮都已经在 tokens.css 里，
    这里只留语文自己的东西：首页 hero、课文卡片、拼音区、错题本、课外专项。
@@ -243,7 +352,7 @@ button { font-family: inherit; cursor: pointer; }
   --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
 }
 
-.wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px 64px; }
+.wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 20px 64px; }
 
 /* ---------------- 首页头部 ---------------- */
 .hero {
@@ -394,7 +503,7 @@ button { font-family: inherit; cursor: pointer; }
   border-bottom: 1.5px solid var(--line);
 }
 .topbar-inner {
-  max-width: 1020px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 12px 20px;
   display: flex;
@@ -718,21 +827,39 @@ button { font-family: inherit; cursor: pointer; }
   margin: 0 0 8px;
 }
 
-.ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
-.ex {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px 18px;
-  box-shadow: var(--shadow);
-  position: relative;
+/* D-277：课文正文（教材原文），从「想一想」搬进「学一学 · 课文练习」。
+   和练习行的黄框区分开：正文不套框，按段留白，页码挂在段尾。 */
+.para {
+  font-size: 15px;
+  line-height: 2;
+  margin: 0 0 12px;
+  padding: 0 2px;
+  text-indent: 0;
 }
-/* 难度星标（D-273 知识扩展卡 / D-274 内容拓展讲）：★ 实心＝难度，☆ 空心＝没到那儿 */
-.star-chip {
-  font-size: 11px; letter-spacing: 1px; line-height: 1;
-  color: #c8a13a; opacity: .85; white-space: nowrap;
+/* D-281：练习行等「一行一条」的素排文字（跟着「课文原文」段走，不再套黄框或卡片） */
+.list-line {
+  font-size: 14px;
+  line-height: 1.95;
+  margin: 0 0 8px;
 }
-.ex-star { position: absolute; top: 14px; right: 14px; }
+
+/* 换页分隔线：不再印页码（D-278），只把「教材上换了一处」画出来 */
+.para-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 16px 0;
+  opacity: .7;
+}
+/* 课文标题（教材抽出来的一段，带脚注圈码） */
+.para-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.7;
+  margin: 4px 0 10px;
+}
+
+/* 知识扩展卡的网格、卡壳、标签、难度星、读法小签都收到 templates/extra_cards.css 一处，
+   语文、英语、数学共用（D-291）。这里不再写第二份。 */
 .addl-sechead .star-chip { margin-left: auto; }
 .aidx-row .star-chip { margin-left: 8px; }
 
@@ -761,19 +888,7 @@ button { font-family: inherit; cursor: pointer; }
   .unit-brief { padding: 8px 10px; }
   .unit-brief .ub-sub { font-size: 11px; }
 }
-.ex .tag {
-  display: inline-block;
-  font-size: 11px;
-  color: var(--sun);
-  border: 1px solid rgba(242, 160, 61, 0.5);
-  background: rgba(242, 160, 61, 0.1);
-  border-radius: 999px;
-  padding: 2px 9px;
-  margin-bottom: 9px;
-}
-.ex h4 { margin: 0 0 8px; font-size: 16px; }
-.ex p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.95; color: #4a443d; white-space: pre-line; }
-.ex .ask { font-size: 13px; color: var(--grass); line-height: 1.8; }
+/* 知识扩展卡本体样式在 templates/extra_cards.css（三科共用） */
 
 /* ===== 课外专项（讲一讲）：说明条 / 方法卡 / 词语库 / 易错 / 练一练 ===== */
 .addl-banner {
@@ -857,6 +972,14 @@ button { font-family: inherit; cursor: pointer; }
   color: #3d7a5e; text-decoration: none; border-bottom: 1px dashed #b7d5c6;
 }
 .addl-back:hover { color: #2f6349; border-bottom-color: #7fb99c; }
+/* 打印练习纸的入口（D-292）：总表与每讲各一处，只是一枚文字按钮，不加卡片壳 */
+.addl-print-lnk {
+  display: inline-block; margin: 0 0 10px; padding: 5px 12px;
+  font-size: 12.5px; color: #8a5a12; text-decoration: none;
+  background: #fdf6e6; border-radius: 999px; box-shadow: inset 0 0 0 1px #f0dcb4;
+}
+.addl-print-lnk:hover { background: #fbeed2; color: #6f4709; }
+.addl-banner .addl-print-lnk { margin: 8px 0 0; }
 .aidx-lines { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
 .aidx-line {
   display: inline-flex; align-items: baseline; gap: 6px;
@@ -1052,7 +1175,7 @@ button { font-family: inherit; cursor: pointer; }
 
 /* 首页 hero 原来套在 .wrap 里，一册一页后它直接挂在 body 下，得自己定宽度 */
 body[data-page="book"] .hero {
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 38px 20px 18px;
 }
@@ -1062,7 +1185,7 @@ body[data-page="book"] .hero {
   grid-template-columns: 268px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 6px 20px 40px;
 }
@@ -1097,15 +1220,8 @@ body[data-page="book"] .hero {
   /* 语文的课外专项说明条用绿调（讲N 那几条是绿的），比 tokens 的通用灰底更贴这一列 */
 }
 
-/* ===== D-265：专项不再占左栏一行，改成宿主课里的「拓展」页签 =====
-   左栏只在那一课后面挂一个小绿签；右栏那一课的页签末尾多一个「拓展 N」，讲整节长在页内。 */
-.lbtn .tag {
-  display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 6px;
-  background: #e6f2ec; color: #3f7f63; font-size: 10.5px; line-height: 16px;
-  font-variant-numeric: tabular-nums; vertical-align: 1px;
-}
-.lbtn.has-addl .meta { color: #5d8f78; }
-.lbtn.has-addl.on .tag { background: #cfe8da; color: #2f6b50; }
+/* ===== D-265 / D-285：左栏小签（内容拓展绿、知识扩展紫）已搬到 templates/extra_cards.css =====
+   小签挂在 SideNav 的课时行上，英语、数学的单元行也用同一个组件，所以样式只写一处（D-291）。 */
 
 .addl-sec {
   border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 12px;
@@ -1165,7 +1281,7 @@ body[data-page="book"] .hero {
   padding: 4px 0 0;
 }
 .lesson-stage .stage::after { content: none; }
-.foot { max-width: 1080px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+.foot { max-width: var(--page-max); margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
 
 
 
@@ -1196,6 +1312,9 @@ body[data-page="book"] .hero {
 }
 .clsep { color: #bfa98a; }
 
+/* D-284：单元页（整单元的知识树）——右栏只这一块内容，页签没有第二个可选的，整条藏掉 */
+body.unit-mode .tabs { display: none; }
+body.unit-mode .lesson-stage > #lesson { margin-top: 10px; }
 </style>
 </head>
 <body class="subj-chn" data-page="book">
@@ -1203,8 +1322,8 @@ body[data-page="book"] .hero {
   <div class="bh-main">
     <div class="links"><a href="../index.html">← 语文 12 册</a> · <a href="../../index.html">全部科目</a></div>
     <h1>语文 <em>六年级上册</em></h1>
-    <p>教材抽取出来的数据做的三件小工具：<b>学一学</b>（教材要求与知识点）、<b>想一想</b>（课文知识树）、<b>玩一玩</b>（认字辨调）。<br>
-       左边挑一课，右边按「先看、再理、后练」的顺序走；有同音字的那一课还多一个<b>辨一辨</b>，配了课外专项的那一课多一个<b>内容拓展</b>。不联网，也不用安装。</p>
+    <p>教材抽取出来的数据做的两件小工具：<b>学一学</b>（课文原文与练习 · 生字）、<b>玩一玩</b>（认字辨调）。<br>
+       左边挑一课，右边按「先看、后练」的顺序走；<b>想一想</b>按单元来——点左栏的单元名（比如「第一单元·识字」）看这个单元所有课时并起来的知识树。配了课外知识卡的课多一个<b>知识扩展</b>，有同音字的那一课多一个<b>辨一辨</b>，配了课外专项的那一课多一个<b>内容拓展</b>：左栏那一课的课名后面都挂着对应的小签。不联网，也不用安装。</p>
   </div>
   <div class="bh-side">
     <div class="stats" id="stats"></div>
@@ -1224,6 +1343,7 @@ body[data-page="book"] .hero {
         <button data-tab="map">想一想</button>
         <button data-tab="game">玩一玩</button>
         <button data-tab="homo" hidden>辨一辨</button>
+        <button data-tab="ex" hidden>知识扩展</button>
         <button data-tab="addl" hidden>内容拓展</button>
       </div>
     </div>
@@ -1232,6 +1352,7 @@ body[data-page="book"] .hero {
       <section class="panel" data-panel="map" id="panel-map"></section>
       <section class="panel" data-panel="game" id="panel-game"></section>
       <section class="panel" data-panel="homo" id="panel-homo"></section>
+      <section class="panel" data-panel="ex" id="panel-ex"></section>
       <section class="panel" data-panel="addl" id="panel-addl"></section>
     </div>
   </section>
@@ -1767,6 +1888,22 @@ window.SideNav = (function () {
     return n;
   }
 
+  /* 小签（D-265 / D-285 / D-300）：课时行、单元行、组头都用这一处生成。
+     it.tag 可以是字符串，也可以是 {text, cls, title}，或它们的数组（「内容拓展 2」+「知识扩展 1」并排）。 */
+  function tagSpans(it) {
+    var out = [];
+    if (!it || !it.tag) return out;
+    var tags = Array.isArray(it.tag) ? it.tag : [it.tag];
+    tags.forEach(function (t) {
+      var one = (t && t.text != null) ? t : { text: t };
+      if (one.text == null || one.text === "") return;
+      var sp = el("span", "tag" + (one.cls ? " " + one.cls : ""), one.text);
+      if (one.title) sp.title = one.title;
+      out.push(sp);
+    });
+    return out;
+  }
+
   var state = { host: null, groups: [] };
 
   function openNode(g) {
@@ -1814,9 +1951,30 @@ window.SideNav = (function () {
         b.type = "button";
         b.appendChild(el("span", "utitle", g.head.label));
         if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
-        b.appendChild(el("i", "cv"));
+        /* 组头也能挂小签（D-300）：物理、化学、历史、生物、初中语文这类「一册一页 + 单元锚点」的科目，
+           知识扩展是单元级的，签就挂在单元组头上。 */
+        tagSpans(g.head).forEach(function (sp) { b.appendChild(sp); });
+        /* 组里没有条目（例如数学「实践 · 数学游戏」这种纯活动单元）就不画三角：
+           画了能点、点开是空的，人只会以为页面坏了。整行此时只做一件事——进单元页。 */
+        if (g.items.length) b.appendChild(el("i", "cv"));
         b.setAttribute("aria-expanded", "false");
-        b.onclick = function () {
+        /* D-284：组头能带 id 时，整行分两个动作——点单元名进「整个单元」那一页，
+           点右侧「N 课时 / 三角」只开合这一组。没带 id 的科目照旧整行开合，
+           所以数学 / 英语这批页面不受影响。 */
+        if (g.head.id && spec.onHead) {
+          b.classList.add("has-page");
+          /* 不要用 title：那会把按钮的可访问名整条替换成提示语，读屏读不到单元名 */
+          b.setAttribute("aria-label", g.head.label + (g.head.count ? "，" + g.head.count : "") + "；点单元名看整个单元");
+        }
+        b.onclick = function (ev) {
+          var t = ev.target;
+          /* 空组：没有可展开的东西，整行就是「进整个单元」 */
+          if (!g.items.length) {
+            if (g.head.id && spec.onHead) spec.onHead(g.head.id);
+            return;
+          }
+          var onToggle = t && t.closest && t.closest(".ucount, .cv");
+          if (g.head.id && spec.onHead && !onToggle) { spec.onHead(g.head.id); return; }
           if (wrap.classList.contains("open")) { closeNode(g); return; }
           openNode(g);
           scrollToGroup(g);
@@ -1842,8 +2000,8 @@ window.SideNav = (function () {
         if (it.cls) n.className += " " + it.cls;
         if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
         n.appendChild(document.createTextNode(it.label));
-        /* 可选小签（语文课外专项：宿主课后面挂一个绿色的「拓展 N」） */
-        if (it.tag) n.appendChild(el("span", "tag", it.tag));
+        /* 可选小签（语文：宿主课后面的「内容拓展 N」「知识扩展 N」，可并排两个） */
+        tagSpans(it).forEach(function (sp) { n.appendChild(sp); });
         if (it.meta) n.appendChild(el("span", "meta", it.meta));
         if (spec.onPick) {
           n.addEventListener("click", function () {
@@ -1867,19 +2025,28 @@ window.SideNav = (function () {
     setCurrent(spec.current);
   }
 
-  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮） */
+  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮）
+     组头也能当当前项（D-284：语文点单元名进单元页，此时组头高亮、组内条目都不亮） */
   function setCurrent(id, opts) {
     opts = opts || {};
     if (id == null) return;
-    var target = null, g;
+    var target = null, g, headHit = null;
     for (var i = 0; i < state.groups.length; i++) {
       g = state.groups[i];
+      if (g.btn) g.btn.classList.remove("on");
       Array.prototype.forEach.call(g.body.querySelectorAll(".lbtn"), function (b) {
         var on = b.dataset.id === String(id);
         b.classList.toggle("on", on);
         if (on) target = b;
       });
+      if (g.head && g.head.id && String(g.head.id) === String(id)) headHit = g;
       closeNode(g);
+    }
+    if (headHit) {
+      headHit.btn.classList.add("on");
+      openNode(headHit);
+      if (opts.scroll && headHit.btn.scrollIntoView) headHit.btn.scrollIntoView({ block: "nearest" });
+      return;
     }
     if (!target) return;
     var grp = target.parentNode.parentNode;
@@ -2096,16 +2263,24 @@ window.SideNav = (function () {
     D.units.forEach(function (u) {
       var lessons = u.lessons.map(function (id) { return D.index[id]; }).filter(Boolean);
       if (!lessons.length) return;
-      items.push({ t: "head", label: (u.name || u.unit_id), count: lessons.length + " 课时" });
+      /* D-284：组头带上单元 id——点单元名进「整个单元」那一页（想一想按单元看） */
+      items.push({ t: "head", id: u.unit_id, label: (u.name || u.unit_id), count: lessons.length + " 课时" });
       lessons.forEach(function (l, i) {
         var s = D.index[l.lesson_id] || {};
+        /* D-265 / D-274：专项不占左栏一行，只在宿主课后面挂小签；
+           D-285：知识扩展也独立成页签了，同样挂一个小签（另一个色），
+           扫一遍目录就知道这册哪几课还配了卡。两个都有就并排两个签。 */
+        var tags = [];
+        /* 左栏的签数直接数页签那份数据（D.lessons[…].extras），不另取索引里的汇总数——
+           两处各算一次迟早会不一样，右栏写「知识扩展 9」、左栏写 8 的事故不要再犯 */
+        var nExt = ((D.lessons[l.lesson_id] || {}).extras || []).length;
+        if (s.addl) tags.push({ text: "内容拓展" + (s.addl > 1 ? " " + s.addl : ""), cls: "tag-addl" });
+        if (nExt) tags.push({ text: "知识扩展" + (nExt > 1 ? " " + nExt : ""), cls: "tag-ext" });
         items.push({
           t: "item", id: l.lesson_id, no: String(i + 1), label: l.title,
           meta: TYPE_LABEL[l.type] || l.type,
-          /* D-265：专项不再占左栏一行，只在它的宿主课后面挂一个小签，提示「这课还有内容拓展」
-             D-274：页签与小签统一叫「内容拓展」，与学一学里的「知识扩展」区分开 */
-          tag: s.addl ? "内容拓展" + (s.addl > 1 ? " " + s.addl : "") : "",
-          cls: s.addl ? "has-addl" : ""
+          tag: tags,
+          cls: (s.addl ? "has-addl " : "") + (nExt ? "has-ext" : "")
         });
       });
     });
@@ -2113,17 +2288,21 @@ window.SideNav = (function () {
       mode: "switch",
       current: curId,
       items: items,
-      note: (D.addl && D.addl.count)
-        ? "带绿色「内容拓展」小签的课，右栏多一个「内容拓展」页签：那是课外专项 " + D.addl.count + " 讲，"
-          + "不是教材内容，挂在这一课讲得上的那处（课后题 / 园地 / 习作），不混进「N 课」的计数。"
-        : "",
-      onPick: function (id) { goLesson(id); }
+      note: "点单元名（比如「第一单元·识字」）看整个单元的知识树，点右侧课时数只开合目录。"
+        + ((D.addl && D.addl.count)
+          ? "带绿色「内容拓展」小签的课，右栏多一个「内容拓展」页签：那是课外专项 " + D.addl.count + " 讲，"
+            + "不是教材内容，挂在这一课讲得上的那处（课后题 / 园地 / 习作），不混进「N 课」的计数。"
+          : ""),
+      onPick: function (id) { goLesson(id); },
+      onHead: function (uid) { goUnit(uid); }
     });
   }
 
   function goLesson(id, tab) {
     if (!D.lessons[id]) return;
     curLesson = id;
+    curUnit = "";
+    document.body.classList.remove("unit-mode");
     if (tab) curTab = tab;
     /* 换课就把别的单元收回去，只开这一课所在的组：左栏不会越点越长，
        目标课也一定在可见的那一段里（它自己被藏起来时 scrollIntoView 是哑的）。
@@ -2141,6 +2320,187 @@ window.SideNav = (function () {
     try { history.replaceState(null, "", url); } catch (e) { /* file:// 下可能被拒，忽略 */ }
   }
 
+  /* ============================ 单元页（D-284） ============================ */
+  /* 用户口径：「想一想」是按单元来的——把本单元所有课时的知识结构并成一棵树，
+     点左栏的单元名就看整单元；课时页不再单独放一份。 */
+  function unitOf(uid) {
+    return (D.units || []).filter(function (u) { return u.unit_id === uid; })[0] || null;
+  }
+
+  function goUnit(uid) {
+    var u = unitOf(uid);
+    if (!u) return;
+    curUnit = uid;
+    curLesson = "";
+    if (window.SideNav) SideNav.setCurrent(uid, { scroll: false });
+    renderUnit(u);
+    document.body.classList.add("unit-mode");
+    Array.prototype.forEach.call(document.querySelectorAll("#lesson .panel"), function (p) {
+      p.classList.toggle("on", p.dataset.panel === "map");
+    });
+    var st = document.querySelector(".lesson-stage");
+    if (st) {
+      var r = st.getBoundingClientRect();
+      if (r.top < 0) window.scrollTo(0, window.scrollY + r.top - 12);
+    }
+    var url = location.pathname + "?u=" + encodeURIComponent(uid);
+    try { history.replaceState(null, "", url); } catch (e) { /* file:// 下可能被拒，忽略 */ }
+  }
+
+  /* 一个单元里各课的知识点并起来：会认 / 会写 / 拼音按「字（音）」去重，
+     其余的按课时留（同一句「朗读课文」在六课里都出现，合并反而看不出是哪一课要做的）。 */
+  function uniqPoints(packs, type) {
+    var out = [], seen = {};
+    packs.forEach(function (p) {
+      ((p.knowledge || {}).points || []).forEach(function (pt) {
+        if (pt.type !== type) return;
+        var key = type === "pinyin_letter" ? (pt.label + "|" + ((pt.tones || []).join(""))) : pt.label;
+        if (seen[key]) {
+          if (!seen[key].pinyin && pt.pinyin) seen[key].pinyin = pt.pinyin;
+          return;
+        }
+        seen[key] = { label: pt.label, pinyin: pt.pinyin || "", tones: pt.tones || [] };
+        out.push(seen[key]);
+      });
+    });
+    return out;
+  }
+
+  function renderUnit(u) {
+    var packs = (u.lessons || []).map(function (id) { return D.lessons[id]; }).filter(Boolean);
+    var pages = packs.map(function (p) { return (p.content || {}).source_pages; }).filter(Boolean);
+    var p0 = 0, p1 = 0;
+    if (pages.length) {
+      p0 = Math.min.apply(null, pages.map(function (x) { return x.printed_start; }));
+      p1 = Math.max.apply(null, pages.map(function (x) { return x.printed_end; }));
+    }
+    $("#l-title").textContent = u.name || u.unit_id;
+    var bits = [packs.length + " 课时 · 印刷页 " + p0 + "–" + p1];
+    $("#l-sub").textContent = bits.join(" · ");
+    document.title = (u.name || u.unit_id) + " · " + D.bookName;
+    renderLines(u);
+
+    ["game", "map", "explore", "homo", "addl"].forEach(function (t) {
+      var p = $("#panel-" + t);
+      if (p) p.innerHTML = "";
+    });
+    renderUnitMap($("#panel-map"), u, packs);
+  }
+
+  function renderUnitMap(panel, u, packs) {
+    var branches = [];
+
+    /* 单元级的原文（单元编排 / 教材要求）：这几条一单元共用，课时页不再重复，
+       放在这里正好——进单元先看「这一单元要做什么」。 */
+    var goals = u.goals || [];
+    var els = goals.filter(function (g) { return g.type === "element"; });
+    var rest = goals.filter(function (g) { return g.type !== "element"; });
+    if (els.length) {
+      branches.push({
+        label: "教材要求", color: "var(--sun)",
+        children: els.map(function (g) {
+          return { full: g.text, note: g.page ? "单元扉页 p" + g.page : "单元扉页" };
+        })
+      });
+    }
+    if (rest.length) {
+      branches.push({
+        label: "单元编排", color: "var(--olive)",
+        children: rest.map(function (g) {
+          return { full: g.text, note: g.page ? "p" + g.page : "" };
+        })
+      });
+    }
+
+    var reads = uniqPoints(packs, "read_char");
+    if (reads.length) {
+      branches.push({
+        label: "会认字", color: "var(--grass)", strip: true,
+        children: reads.map(function (p) { return { ch: p.label, pinyin: p.pinyin }; })
+      });
+    }
+    var writes = uniqPoints(packs, "write_char");
+    if (writes.length) {
+      branches.push({
+        label: "会写字", color: "var(--sky)", strip: true,
+        children: writes.map(function (p) { return { ch: p.label, pinyin: p.pinyin }; })
+      });
+    }
+    var py = uniqPoints(packs, "pinyin_letter");
+    if (py.length) {
+      branches.push({
+        label: "拼音", color: "var(--sun)",
+        children: py.map(function (p) {
+          return { full: p.label, sub: p.tones.length ? "四声：" + p.tones.join(" ") : "本单元字母" };
+        })
+      });
+    }
+
+    /* 按课时留的两类：每条前面挂课时号，读得出「这是第几课要做的」 */
+    function byLesson(type, label, color, subOf) {
+      var kids = [];
+      packs.forEach(function (p) {
+        var order = u.lessons.indexOf((p.content || {}).lesson_id);
+        var title = (p.content || {}).title || "";
+        ((p.knowledge || {}).points || []).forEach(function (pt) {
+          if (pt.type !== type) return;
+          /* 抽取时有些 culture 点就是把课文名抄了一遍，叶子上已经有「1. 我是中国人」，
+             再来一行「我是中国人」纯属复读（入学教育那几课全是这样） */
+          if (!pt.from && title && sameText(pt.label, title)) return;
+          kids.push({
+            full: pt.label + (pt.from && !sameText(pt.from, pt.label) ? "：" + pt.from : ""),
+            note: (order + 1) + ". " + title,
+            sub: subOf ? subOf(pt) : ""
+          });
+        });
+      });
+      if (kids.length) branches.push({ label: label, color: color, children: kids });
+    }
+    byLesson("text", "我能做到", "var(--berry)", function (pt) {
+      return pt.chars ? "全文 " + pt.chars + " 字" : "";
+    });
+    byLesson("skill", "学方法", "var(--berry)");
+    byLesson("culture", "小知识", "var(--olive)");
+
+    /* 课时清单：树里也留一条入口，点课名直接进那一课（左栏收着的时候不用先展开） */
+    if (packs.length) {
+      branches.push({
+        label: "本单元课时", color: "var(--muted)",
+        children: u.lessons.map(function (id, i) {
+          var l = D.index[id] || {};
+          return { full: (i + 1) + " " + (l.title || id), sub: TYPE_LABEL[l.type] || "", go: id };
+        })
+      });
+    }
+
+    if (!branches.length) {
+      panel.appendChild(el("p", "empty", "这个单元还没有可展示的内容。"));
+      return;
+    }
+    panel.appendChild(buildTree(u.name || u.unit_id, branches));
+    /* 教材单元扉页常印一句「认识 28 个生字，会写 18 个字」，那是只算课文的；
+       这里按课时条目合计（语文园地这类栏目也算），两个数本来就会差几个。
+       差着就必须说出来，否则同一页上两个数字打架。 */
+    var claimR = 0, claimW = 0;
+    rest.concat(els).forEach(function (g) {
+      var s = g.text || "";
+      var mr = /认识[^0-9]{0,6}(\d+)\s*个/.exec(s), mw = /会写[^0-9]{0,6}(\d+)\s*个/.exec(s);
+      if (mr && !claimR) claimR = +mr[1];
+      if (mw && !claimW) claimW = +mw[1];
+    });
+    var gaps = [];
+    if (claimR && reads.length && claimR !== reads.length) gaps.push("会认 " + reads.length + " 字（扉页写 " + claimR + " 个）");
+    if (claimW && writes.length && claimW !== writes.length) gaps.push("会写 " + writes.length + " 字（扉页写 " + claimW + " 个）");
+    var tail = "这棵树把本单元 " + packs.length + " 个课时并成一棵：会认字 / 会写字 / 拼音按字合计（同一课内重复的只算一次），" +
+      "「我能做到 / 学方法 / 小知识」按课时留，每条前面写着是第几课。" +
+      "想看某一课要读的原文，点「本单元课时」里的课名。";
+    if (gaps.length) {
+      tail += "数字口径不同：这里是按课时条目合计（含语文园地这类栏目）——" + gaps.join("、") +
+        "；扉页那句只算课文，所以会比这里少几个。";
+    }
+    panel.appendChild(el("div", "empty", tail));
+  }
+
   /* ============================ 课时页 ============================ */
   function currentLessonId() {
     var m = /[?&]l=([^&]+)/.exec(location.search);
@@ -2149,9 +2509,14 @@ window.SideNav = (function () {
   function currentTab() {
     var m = /[?&]tab=([^&]+)/.exec(location.search);
     var t = m ? m[1] : "explore";
-    return ["explore", "map", "game", "homo", "addl"].indexOf(t) >= 0 ? t : "explore";
+    return ["explore", "map", "game", "homo", "ex", "addl"].indexOf(t) >= 0 ? t : "explore";
   }
-  var curLesson = "", curTab = "explore";
+  /* D-284：「?u=单元」是单元页（整单元想一想），「?l=课时」是课时页 */
+  function currentUnitId() {
+    var m = /[?&]u=([^&]+)/.exec(location.search);
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  var curLesson = "", curTab = "explore", curUnit = "";
   /* 从总表 / 错题本 / 旧链接跳进来时，先记下要定位的那一讲，等宿主课渲染完再滚过去 */
   var pendingAddl = "";
 
@@ -2203,19 +2568,19 @@ window.SideNav = (function () {
       return;
     }
     if (pack.addlIndex) { renderAddlIndex(); return; }
+    document.body.classList.remove("unit-mode");
     setTabs("book");
     var content = pack.content, knowledge = pack.knowledge;
-    var summary = D.index[id] || {};
 
     $("#l-title").textContent = content.title;
     var bits = [content.unit,
                 "印刷页 " + content.source_pages.printed_start + "–" + content.source_pages.printed_end];
-    /* 这里的「知识卡」是学一学里的扩展卡，跟「拓展」页签的课外专项不是一回事，别写成「扩展」 */
-    if (summary.extras) bits.push("知识卡 " + summary.extras);
+    /* D-285：这里原来还写「知识卡 N」。卡数已经写在「知识扩展 N」那个页签上，
+       同一个数不在课头再说一遍；「知识卡」这个叫法也一并撤掉，全站只叫「知识扩展」。 */
     $("#l-sub").textContent = bits.join(" · ");
     document.title = content.title + " · " + D.bookName;
 
-    ["game", "map", "explore", "homo", "addl"].forEach(function (t) {
+    ["game", "map", "explore", "homo", "addl", "ex"].forEach(function (t) {
       var p = $("#panel-" + t);
       if (p) p.innerHTML = "";
     });
@@ -2225,8 +2590,19 @@ window.SideNav = (function () {
     renderLines(unit);
 
     renderGame($("#panel-game"), content, knowledge);
-    renderMap($("#panel-map"), content, knowledge, goals);
-    renderExplore($("#panel-explore"), content, knowledge, goals, pack.extras || []);
+    /* D-284：课时页不再放「想一想」——那棵树按单元来（点左栏单元名看整单元） */
+    renderExplore($("#panel-explore"), content, knowledge, goals);
+
+    /* D-285：知识扩展从学一学的末段独立成页签，和「内容拓展」一个待遇——
+       左栏那一课也挂小签，扫目录就知道哪几课还配了卡。 */
+    var extras = pack.extras || [];
+    var exTab = document.querySelector('#l-tabs button[data-tab="ex"]');
+    if (exTab) {
+      exTab.hidden = !extras.length;
+      exTab.textContent = extras.length > 1 ? "知识扩展 " + extras.length : "知识扩展";
+      if (!extras.length && curTab === "ex") curTab = "explore";
+    }
+    if (extras.length) renderExtras($("#panel-ex"), extras);
 
     // 「辨一辨」只有词语表里配得出同音字的课才有；没题的课直接把页签藏掉
     var homoTab = document.querySelector('#l-tabs button[data-tab="homo"]');
@@ -2252,7 +2628,7 @@ window.SideNav = (function () {
   }
 
   function showTab(tab) {
-    var tabs = ["explore", "map", "game", "homo", "addl"];
+    var tabs = ["explore", "map", "game", "homo", "ex", "addl"];
     if (tabs.indexOf(tab) < 0) tab = "explore";
     // 页签被藏起来时（这一课没同音字 / 没专项）不许停在那个态上
     var btn = document.querySelector('#l-tabs button[data-tab="' + tab + '"]');
@@ -2313,7 +2689,7 @@ window.SideNav = (function () {
     if (!qs.length) {
       panel.appendChild(el("div", "empty",
         "这节课只有拼音字母，字母认读需要听声音，M2 暂不做语音题。" +
-        "可以先点「想一想」看这节课的脑图，或在左边换一节有生字的课。"));
+        "可以先点左边这一课的单元名，看整个单元的知识树，或在左边换一节有生字的课。"));
       return;
     }
 
@@ -2407,9 +2783,10 @@ window.SideNav = (function () {
         next();
       });
       box.appendChild(again);
-      var toMap = el("button", "big-btn ghost", "去想一想");
+      /* D-284：课时页没有「想一想」页签了，这颗按钮改成进它所属的单元页 */
+      var toMap = el("button", "big-btn ghost", "看本单元知识树");
       toMap.addEventListener("click", function () {
-        document.querySelector('.tabs button[data-tab="map"]').click();
+        goUnit((D.index[content.lesson_id] || {}).unit_id || knowledge.unit_id);
       });
       box.appendChild(toMap);
       stage.appendChild(box);
@@ -2539,110 +2916,6 @@ window.SideNav = (function () {
     next();
   }
 
-  /* ---------------- 想一想：知识树 ----------------
-     原来是手绘 SVG（buildSvg）：画布 828px 写死、长句截成「…」要点击才看得全，
-     手机上还把整页撑到 828 宽（scrollWidth 实测），左栏跟着被挤出屏幕。
-     改成和数学同一套缩进列表：文字能折行、能选中、能 Ctrl+F，宽度跟着容器走。
-     「会认字 / 会写字」几十个短词不做缩进（会拉成一条长蛇），排成能换行的胶囊行。 */
-  function renderMap(panel, content, knowledge, goals) {
-    var branches = [];
-
-    if (goals && goals.length) {
-      var els = goals.filter(function (g) { return g.type === "element"; });
-      var rest = goals.filter(function (g) { return g.type !== "element"; });
-      if (els.length) {
-        branches.push({
-          label: "教材要求", color: "var(--sun)",
-          children: els.map(function (g) {
-            return { full: g.text, note: g.page ? "单元扉页 p" + g.page : "单元扉页" };
-          })
-        });
-      }
-      if (rest.length) {
-        branches.push({
-          label: "单元编排", color: "var(--olive)",
-          children: rest.map(function (g) { return { full: g.text }; })
-        });
-      }
-    }
-
-    var bodies = content.blocks.filter(function (b) { return b.kind === "body"; });
-    if (bodies.length) {
-      branches.push({
-        label: "课文", color: "var(--grape)",
-        children: bodies.map(function (b, i) {
-          return {
-            full: b.text,
-            sub: b.pinyin || "",
-            note: bodies.length > 1 ? "第 " + (i + 1) + " 段" : "课文"
-          };
-        })
-      });
-    }
-    var displays = content.blocks.filter(function (b) { return b.kind === "display"; });
-    if (!bodies.length && displays.length) {
-      branches.push({
-        label: "课文", color: "var(--grape)",
-        children: displays.map(function (b) { return { full: b.text }; })
-      });
-    }
-
-    var reads = knowledge.points.filter(function (p) { return p.type === "read_char"; });
-    if (reads.length) {
-      branches.push({
-        label: "会认字", color: "var(--grass)", strip: true,
-        children: reads.map(function (p) { return { ch: p.label, pinyin: p.pinyin || "" }; })
-      });
-    }
-    var writes = knowledge.points.filter(function (p) { return p.type === "write_char"; });
-    if (writes.length) {
-      branches.push({
-        label: "会写字", color: "var(--sky)", strip: true,
-        children: writes.map(function (p) { return { ch: p.label, pinyin: p.pinyin || "" }; })
-      });
-    }
-    var py = knowledge.points.filter(function (p) { return p.type === "pinyin_letter"; });
-    if (py.length) {
-      branches.push({
-        label: "拼音", color: "var(--sun)",
-        children: py.map(function (p) {
-          return {
-            full: p.label,
-            sub: p.tones && p.tones.length ? "四声：" + p.tones.join(" ") : "本课字母"
-          };
-        })
-      });
-    }
-    var skills = knowledge.points.filter(function (p) { return p.type === "skill" || p.type === "text"; });
-    if (skills.length) {
-      branches.push({
-        label: "我能做到", color: "var(--berry)",
-        children: skills.map(function (p) {
-          return {
-            full: p.label + (p.from && !sameText(p.from, p.label) ? "：" + p.from : ""),
-            sub: p.chars ? "全文 " + p.chars + " 字" : ""
-          };
-        })
-      });
-    }
-    var culture = knowledge.points.filter(function (p) { return p.type === "culture"; });
-    if (culture.length) {
-      branches.push({
-        label: "小知识", color: "var(--olive)",
-        children: culture.map(function (p) {
-          return { full: p.label + (p.from && !sameText(p.from, p.label) ? "：" + p.from : "") };
-        })
-      });
-    }
-
-    if (!branches.length) {
-      panel.appendChild(el("p", "empty", "这节课还没有可展示的知识点。"));
-      return;
-    }
-
-    panel.appendChild(buildTree(content.title, branches));
-  }
-
   /* 一棵树只有一个根（本课标题），根下是若干带色的类目，类目下才是条目。
      类目的颜色只写在 --c 上，边框和文字共用，不重复写色值。 */
   /* 抽取时有些点的 label 和 from 是同一句话（「朗读课文」vs「朗读课文。」），
@@ -2689,6 +2962,12 @@ window.SideNav = (function () {
             leaf.title = "打开这一讲（在它挂的那一课里）";
             leaf.onclick = function () { goAddl(c.id); };
           }
+          /* D-284：单元树里的课时叶，点课名进那一课 */
+          if (c.go) {
+            leaf.className = "bub leaf go";
+            leaf.title = "打开这一课";
+            leaf.onclick = function () { goLesson(c.go, "explore"); };
+          }
           k.appendChild(leaf);
           kids.appendChild(k);
         });
@@ -2717,9 +2996,10 @@ window.SideNav = (function () {
       game.hidden = isIndex;
     }
     var map = document.querySelector('#l-tabs button[data-tab="map"]');
-    if (map) map.hidden = isIndex;
+    /* D-284：想一想按单元来，课时页没有这个页签（点左栏单元名看整单元） */
+    if (map) map.hidden = true;
     if (isIndex) {
-      ["homo", "addl"].forEach(function (k) {
+      ["homo", "addl", "ex"].forEach(function (k) {
         var b = document.querySelector('#l-tabs button[data-tab="' + k + '"]');
         if (b) b.hidden = true;
       });
@@ -2734,6 +3014,11 @@ window.SideNav = (function () {
     return bits.join(" · ");
   }
 
+  /* 内容拓展的 A4 练习纸文件名（build_addl_print.py 生成，一册一份）。
+     拼出来而不是写死成静态链接：linkcheck 会把 JS 里的静态 href 值当链接查，
+     而只有配了内容拓展的册才有这个文件。 */
+  var PRINT_PAGE = "addl-print" + ".html";
+
   /* 册级总表：一页把「这册有几讲、分别挂在哪一课、每讲几题」摊平。
      左栏已经不再有「讲N」行（D-265），家长想看全貌只能靠这一页；
      每行点进去是那一讲的宿主课 + 它的「拓展」页签，并滚到那一节。 */
@@ -2741,11 +3026,16 @@ window.SideNav = (function () {
     curTab = "explore";
     setTabs("index");
     var meta = D.addl || {}, ix = meta.index || {}, groups = ix.groups || [];
+    /* 教材里没有对应单元的那些讲单独成组（unit_id 为 __none__），不占「挂在 N 个单元」里的 N */
+    var unitGroups = groups.filter(function (g) { return g.unit_id !== "__none__"; });
+    var freeGroups = groups.filter(function (g) { return g.unit_id === "__none__"; });
+    var freeN = 0;
+    freeGroups.forEach(function (g) { freeN += g.topics.length; });
     $("#l-title").textContent = "课外专项 · 总表";
     $("#l-sub").textContent = [
       "非教材 · 本册 " + meta.count + " 讲",
       "判分题 " + (ix.quiz || 0) + " 道",
-      "挂在 " + groups.length + " 个单元"
+      "挂在 " + unitGroups.length + " 个单元" + (freeN ? " · 另有 " + freeN + " 讲教材里没有对应单元" : "")
     ].join(" · ");
     document.title = "课外专项总表 · " + D.bookName;
 
@@ -2761,7 +3051,13 @@ window.SideNav = (function () {
     banner.appendChild(el("b", null, "课外专项总表"));
     banner.appendChild(el("span", null,
       "这一册的专项不是教材内容，也不单独成课：每一讲都挂在教材里点得到它的那一课（课后题 / 园地 / 习作），"
-      + "右栏那一课多一个「内容拓展」页签，讲方法 → 当场判分 → 做错的进错题本。这里把 " + (meta.count || 0) + " 讲一次看全。"));
+      + "右栏那一课多一个「内容拓展」页签，讲方法 → 当场判分 → 做错的进错题本。这里把 " + (meta.count || 0) + " 讲一次看全。"
+      + (freeN ? "教材里确实没有对应单元的 " + freeN + " 讲单列在最后一组，点开就在这页读。" : "")));
+    var pBook = el("a", "addl-print-lnk", "打印整册练习纸 · A4（每讲一页题 + 一页答案）→");
+    pBook.href = PRINT_PAGE;
+    pBook.target = "_blank";
+    pBook.rel = "noopener";
+    banner.appendChild(pBook);
     panel.appendChild(banner);
 
     /* 两种看法：按单元（挂点在左栏长什么样）／按能力线（这一册每条线各练了几讲）。
@@ -2827,13 +3123,17 @@ window.SideNav = (function () {
           row.appendChild(el("span", "no", "讲" + t.no));
           var mid = el("span", "mid");
           mid.appendChild(el("b", null, t.title));
-          var bits = [t.line, t.band === "阅" ? "阅读方法" : "基础知识"];
+          var bits = [t.line, addlBandTxt(t.band)];
           if (t.anchor) bits.push("挂《" + t.anchor + "》" + (t.page ? " p" + t.page : "") + " 的「内容拓展」");
           mid.appendChild(el("em", null, bits.join(" · ")));
           row.appendChild(mid);
           if (t.star) row.appendChild(starChip(t.star));
           row.appendChild(el("span", "cnt", "讲义题 " + t.drills + " · 判分 " + t.quiz));
-          row.onclick = function () { goAddl(t.id); };
+          row.onclick = function () {
+            /* 教材里没有对应单元的讲没有宿主课（host 为空），全文就渲染在这一页最后那一组里：
+               点行是「滚到它」而不是「换课」，否则 renderLesson 会把总表再画一遍。 */
+            if (!t.host) { showFree(t.id); } else { goAddl(t.id); }
+          };
           list.appendChild(row);
         });
         body.appendChild(list);
@@ -2860,6 +3160,31 @@ window.SideNav = (function () {
         });
         body.appendChild(box);
       }
+
+      /* 教材里没有对应单元的讲：全文直接排在这一页，不硬挂某一课（也没有那一课的右栏位置）。
+         点上面那一组的行就滚到这里，读法、判分、错题本、打印和挂了单元的一样。 */
+      freeGroups.forEach(function (g) {
+        var fh = el("div", "aidx-uhead");
+        fh.appendChild(el("span", "n", g.name));
+        fh.appendChild(el("em", null, g.topics.length + " 讲"));
+        body.appendChild(fh);
+        body.appendChild(el("p", "empty",
+          "这几讲在这一册教材里找不到「非它不可」的锚点——课后题、课文原句、园地练习里都没有它的落点，"
+          + "所以不硬挂某一课。全文就排在这里，读法、判分、错题本和挂了单元的讲一样。"));
+        g.topics.forEach(function (t) {
+          var f = findAddl(t.id);
+          if (f) body.appendChild(addlSection(f.topic));
+        });
+      });
+    }
+
+    function showFree(id) {
+      var box = document.getElementById("addl-" + id);
+      if (!box) return;
+      var top = box.getBoundingClientRect().top + window.scrollY - 14;
+      window.scrollTo(0, top);
+      box.classList.add("flash");
+      setTimeout(function () { box.classList.remove("flash"); }, 1600);
     }
 
     /* 按能力线：一册摊成 N 条枝，叶是讲，点叶子进它挂的那一课的「拓展」。
@@ -2900,6 +3225,11 @@ window.SideNav = (function () {
   /* 内容拓展页签里的一节（一讲）。整讲内容都在这里，不再另开一页：
      头是讲名、出处与难度星，下面是「为什么挂在这一课 → 要做到 → 方法 → 词语库 → 易错 → 讲义上的题 → 锚点」，
      末尾两个按钮把「练一练」和「方法树」就地展开，不切页签、不换页。 */
+  /* 板块名：基 / 阅 / 作 三科一套说法，不按二元猜 */
+  function addlBandTxt(b) {
+    return b === "阅" ? "阅读方法" : (b === "作" ? "习作" : "基础知识");
+  }
+
   function addlSection(t) {
     var sec = el("section", "addl-sec");
     sec.id = "addl-" + t.id;
@@ -2907,12 +3237,12 @@ window.SideNav = (function () {
     head.appendChild(el("span", "idx", "讲" + t.no));
     head.appendChild(el("b", null, t.title));
     head.appendChild(el("em", null,
-      [t.line, t.band === "阅" ? "阅读方法" : "基础知识", addlOrigin(t)]
+      [t.line, addlBandTxt(t.band), addlOrigin(t)]
         .filter(Boolean).join(" · ")));
     /* D-274：讲也有难度星，和知识扩展卡同一套（★实心＝难度，☆空心） */
     if (t.star) head.appendChild(starChip(t.star));
     sec.appendChild(head);
-    if (t.why) sec.appendChild(el("div", "addl-why", "为什么挂在这一课：" + t.why));
+    if (t.why) sec.appendChild(el("div", "addl-why", (t.unit ? "为什么挂在这一课：" : "为什么没挂单元：") + t.why));
     var panel = sec;
 
     if ((t.goals || []).length) {
@@ -2956,6 +3286,16 @@ window.SideNav = (function () {
       panel.appendChild(sectionTitle("容易错的地方", "这一讲最常扣分的一处"));
       panel.appendChild(el("div", "addl-trap", t.trap));
     }
+
+    /* 打印：这一讲的题与答案排成 A4 练习纸（题一页、答案一页）。只印本项目自编的题，
+       讲义原卷与逐题解析不印（D-298）。同一讲的开头，家长要纸就在这里拿。
+       文件名字符串拼出来而不是直接写整串：linkcheck 会把 JS 里的静态 href 值当链接查，
+       而只有配了内容拓展的册才有这个文件。 */
+    var pr = el("a", "addl-print-lnk", "打印这一讲 · A4 练习纸（题一页 / 答案一页）→");
+    pr.href = PRINT_PAGE + "#" + t.id;
+    pr.target = "_blank";
+    pr.rel = "noopener";
+    panel.appendChild(pr);
 
     if ((t.drills || []).length) {
       panel.appendChild(sectionTitle("讲义上的题", t.drills.length + " 题 · 答案另编，点开再看"));
@@ -3046,6 +3386,11 @@ window.SideNav = (function () {
       + "方法整理自本册专项讲义，练习题与答案本项目另编，原卷与解析没有搬进来。"
       + (total ? "每一节末尾「练一练 " + total + " 题」当场判对错，做错自动进错题本。" : "")
       + "讲名右边的星数是难度自评：1 星最好懂，5 星最难。"));
+    var pAll = el("a", "addl-print-lnk", "打印整册练习纸 · A4（" + (D.addl.count || 0) + " 讲，每讲一页题 + 一页答案）→");
+    pAll.href = PRINT_PAGE;
+    pAll.target = "_blank";
+    pAll.rel = "noopener";
+    banner.appendChild(pAll);
     panel.appendChild(banner);
     if (D.addl && D.addl.index) {
       var back = el("a", "addl-back", "← 课外专项总表 · 这册 " + D.addl.count + " 讲都挂在哪一课");
@@ -3225,42 +3570,106 @@ window.SideNav = (function () {
   }
 
   /* ---------------- 学一学 ---------------- */
-  function renderExplore(panel, content, knowledge, goals, extras) {
+  function renderExplore(panel, content, knowledge, goals) {
     var els = (goals || []).filter(function (g) { return g.type === "element"; });
-    var rest = (goals || []).filter(function (g) { return g.type !== "element"; });
-    if (els.length || rest.length) {
-      /* 单元级的「教材要求 + 编排」一单元里每课都一样，摊在每课顶上会把本课生字挤到首屏之外。
+
+    /* D-278：课文与练习是这一课的首屏内容，排在单元卡和生字表之前；
+       单元编排从学一学撤出（落点等第二步的单元视图）。 */
+    var prompts = content.blocks.filter(function (b) { return b.kind === "prompt"; });
+    var words = content.blocks.filter(function (b) {
+      return b.kind === "vocab" && (b.items || []).some(function (i) { return i.length > 1; });
+    });
+    /* D-276：教材里「猜一猜，连一连」这类练习，指令和它要连的字被抽成两块
+       （prompt + 紧随其后的 body）。之前只印指令，页面就只剩一句空话。
+       只在三种指令上把紧随的短字表接回同一行（连一连 / 猜一猜 / 比一比，句末收尾），
+       且要求 body 是 2–12 个纯汉字、与指令同页——这样「读一读。小白兔①」
+       （课文标题）、「提问。我爱阅读」（栏目标题）这类不会被带进来。 */
+    var DRILL_TAIL = /(连一连|猜一猜|比一比)[。.！!？?]?$/;
+    var charTable = function (t) { return /^[\u4e00-\u9fa5]{2,12}$/.test(t || ""); };
+    var mergedBodies = [];
+    var promptLines = prompts.map(function (b) {
+      var i = content.blocks.indexOf(b), nx = i >= 0 ? content.blocks[i + 1] : null;
+      var line = "· " + b.text;
+      if (nx && nx.kind === "body" && nx.page === b.page &&
+          DRILL_TAIL.test((b.text || "").trim()) && charTable((nx.text || "").trim())) {
+        line += "　" + (nx.text || "").trim().split("").join("　");
+        mergedBodies.push(nx);
+      }
+      return line;
+    });
+
+    /* D-277：课文正文（body / display 块）是教材原文，归这一段，按段铺开；
+       之前它只出现在「想一想」的脑图分支里，想看课文点一个页签、想看练习点另一个，
+       两边都不完整。已经并进练习行的那个 body（D-276）不再重复成段；
+       识字课没有整篇课文，这里只有字表与练习，所以段内小标题按需出现，不留空小节。 */
+    var bodies = content.blocks.filter(function (b) {
+      return b.kind === "body" && mergedBodies.indexOf(b) < 0;
+    });
+    var displays = content.blocks.filter(function (b) { return b.kind === "display"; });
+    var paras = bodies.length ? bodies : displays;
+
+    if (paras.length || prompts.length || words.length) {
+      /* D-281：这一段不再套卡片（卡片是 D-279 那一轮加的），改成和「会认字」完全
+         同一副样子——一个 sectionTitle + 素排内容；标题按用户口径叫「课文原文」。
+         D-280：识字课的 body 是「天地人 / 你我他」这种识字词串，副标里说明，
+         不假装是「N 段课文」。 */
+      var slim = content.type === "literacy";
+      if (paras.length) {
+        panel.appendChild(sectionTitle("课文原文", slim ? "识字词串" : paras.length + " 段"));
+        /* 按页分组但不印页码（D-278）：语文园地这类条目里，同一课号下混着
+           好几个栏目（识字加油站 / 字词句运用 / 日积月累 / 和大人一起读），平铺会读成
+           一篇长课文；换页处只画一条淡分隔线，阅读课文同页多段则照常连排。 */
+        var lastPage = null;
+        paras.forEach(function (b, i) {
+          if (i > 0 && b.page && b.page !== lastPage) {
+            panel.appendChild(el("div", "para-sep"));
+          }
+          lastPage = b.page;
+          /* 教材把课文标题也抽成一段（「说话①」，① 是教材的脚注号），放进正文像第一句话。
+             首段如果短、又以圈码收尾，就当标题排，圈码只表示脚注，不参与正文。 */
+          var t = b.text || "";
+          if (!slim && i === 0 && t.length <= 10 && /[①②③④⑤]$/.test(t)) {
+            panel.appendChild(el("div", "para-title", t.replace(/[①②③④⑤]$/, "")));
+          } else {
+            panel.appendChild(el("p", "para", t));
+          }
+        });
+      }
+      if (promptLines.length || words.length) {
+        panel.appendChild(sectionTitle("练习", "教材原文"));
+        promptLines.forEach(function (line) {
+          panel.appendChild(el("div", "list-line", line));
+        });
+        words.forEach(function (b) {
+          panel.appendChild(el("div", "list-line",
+            "· 读一读词语：" + (b.items || []).join("　") + (b.pinyin ? "（" + b.pinyin + "）" : "")));
+        });
+      }
+    }
+    if (els.length) {
+      /* 单元级的「教材要求」一单元里每课都一样，摊在每课顶上会把本课生字挤到首屏之外。
          收成一张默认折叠的单元卡：单元第一课展开（那里是「进单元」的自然位置），其余课只留一行，
-         点一下就展开——信息一条没删，重复的只是那一行（D-274）。 */
+         点一下就展开——信息一条没删，重复的只是那一行（D-274）。
+         D-278：卡片里的「单元编排」列表撤出学一学（用户要求），落点等第二步的单元视图；
+         这一步只留教材要求，summary 也不再报「编排 N 条」。 */
       var unit = (D.units || []).filter(function (u) { return u.unit_id === knowledge.unit_id; })[0];
       var isFirst = !!(unit && (unit.lessons || [])[0] === content.lesson_id);
       var brief = el("details", "unit-brief");
       if (isFirst) brief.open = true;
       var sum = el("summary");
       sum.appendChild(el("b", null, content.unit || "这一单元"));
-      var bits2 = [];
-      if (els.length) bits2.push("单元要求 " + els.length + " 条");
-      if (rest.length) bits2.push("编排 " + rest.length + " 条");
       sum.appendChild(el("span", "ub-sub",
-        bits2.join(" · ") + "（整个单元共用，本课不再重复占地方）"));
+        "单元要求 " + els.length + " 条（整个单元共用，本课不再重复占地方）"));
       brief.appendChild(sum);
-      if (els.length) {
-        brief.appendChild(el("div", "ub-h", "教材要求这一单元做到 · 单元扉页原文"));
-        var box = el("div", "goal-els");
-        els.forEach(function (g) {
-          var row = el("div", "goal-el");
-          row.appendChild(el("span", "t", g.text));
-          if (g.page) row.appendChild(el("span", "p", "p" + g.page));
-          box.appendChild(row);
-        });
-        brief.appendChild(box);
-      }
-      if (rest.length) {
-        brief.appendChild(el("div", "ub-h", "这一单元的编排 · 按教材目录推的"));
-        var ol = el("ol", "goal-list");
-        rest.forEach(function (g) { ol.appendChild(el("li", null, g.text)); });
-        brief.appendChild(ol);
-      }
+      brief.appendChild(el("div", "ub-h", "教材要求这一单元做到 · 单元扉页原文"));
+      var box = el("div", "goal-els");
+      els.forEach(function (g) {
+        var row = el("div", "goal-el");
+        row.appendChild(el("span", "t", g.text));
+        if (g.page) row.appendChild(el("span", "p", "p" + g.page));
+        box.appendChild(row);
+      });
+      brief.appendChild(box);
       panel.appendChild(brief);
     }
 
@@ -3291,49 +3700,38 @@ window.SideNav = (function () {
       }
     });
 
-    var prompts = content.blocks.filter(function (b) { return b.kind === "prompt"; });
-    var words = content.blocks.filter(function (b) {
-      return b.kind === "vocab" && (b.items || []).some(function (i) { return i.length > 1; });
-    });
-    if (prompts.length || words.length) {
-      panel.appendChild(sectionTitle("课文练习", "教材原文"));
-      prompts.forEach(function (b) {
-        panel.appendChild(el("div", "ask-line", "· " + b.text));
-      });
-      words.forEach(function (b) {
-        panel.appendChild(el("div", "ask-line",
-          "· 读一读词语：" + (b.items || []).join("　") + (b.pinyin ? "（" + b.pinyin + "）" : "")));
-      });
-    }
+    /* D-285：知识扩展原来是学一学的最后一段，现在拆成同级页签（和「内容拓展」一个待遇）。
+       学一学只管教材原文 + 生字；选修卡在页签里看，左栏那一课末尾也有小签指路。 */
+  }
 
+  /* 知识扩展页签：本课的选修卡（含自动生成的「同音字·本册」） */
+  function renderExtras(panel, extras) {
     /* 非课本内容的统一标注（D-271）：凡是教材以外的知识，一律写明「选修 · 非课本内容」，
-       并交代三条口径——不计课数、不进检索、不判分。页签「拓展」里的专项用的是同一个标签。 */
+       并交代三条口径——不计课数、不进检索、不判分。页签「内容拓展」里的专项用的是同一个标签。 */
     panel.appendChild(sectionTitle("知识扩展",
       extras.length ? extras.length + " 张 · 不计课数 / 不进检索 / 不判分" : "本课暂无",
       "（选修 · 非课本内容）"));
     if (!extras.length) {
-      panel.appendChild(el("div", "empty",
-        "这一课的扩展卡还没写。现在只有生字多、同音字扎堆的课配了「同音字·本册」卡，" +
-        "其余可以先用「玩一玩」和「想一想」。"));
-    } else {
-      var grid = el("div", "ex-grid");
-      extras.forEach(function (c) {
-        var box = el("div", "ex");
-        box.appendChild(el("span", "tag", c.tag));
-        /* 星级＝这张卡的自评难度（1–5，1 星最好懂）。只有手写的选修卡带 star，
-           自动生成的「同音字·本册」卡是课本内容，不显示星标（D-273）。 */
-        if (c.star) box.appendChild(starChip(c.star, "ex-star"));
-        box.appendChild(el("h4", null, c.title));
-        box.appendChild(el("p", null, c.body));
-        box.appendChild(el("div", "ask", "问一问：" + c.ask));
-        grid.appendChild(box);
-      });
-      panel.appendChild(grid);
-      panel.appendChild(el("div", "empty",
-        "这一节都是选修：不是教材原文，按小学生能懂的说法写，来路写在卡片正文里；" +
-        "「同音字·本册」卡例外，那是从书末字表聚类出来的课本内容。" +
-        "卡片右上角的星数是自评难度：1 星最好懂，5 星最难。"));
+      panel.appendChild(el("div", "empty", "这一课没有扩展卡。"));
+      return;
     }
+    var grid = el("div", "ex-grid");
+    extras.forEach(function (c) {
+      var box = el("div", "ex");
+      box.appendChild(el("span", "tag", c.tag));
+      /* 星级＝这张卡的自评难度（1–5，1 星最好懂）。只有手写的选修卡带 star，
+         自动生成的「同音字·本册」卡是课本内容，不显示星标（D-273）。 */
+      if (c.star) box.appendChild(starChip(c.star, "ex-star"));
+      box.appendChild(el("h4", null, c.title));
+      box.appendChild(el("p", null, c.body));
+      box.appendChild(el("div", "ask", "问一问：" + c.ask));
+      grid.appendChild(box);
+    });
+    panel.appendChild(grid);
+    panel.appendChild(el("div", "empty",
+      "这一节都是选修：不是教材原文，按小学生能懂的说法写，来路写在卡片正文里；" +
+      "「同音字·本册」卡例外，那是从书末字表聚类出来的课本内容。" +
+      "卡片右上角的星数是自评难度：1 星最好懂，5 星最难。"));
   }
 
   function sectionTitle(text, sub, off) {
@@ -3358,6 +3756,16 @@ window.SideNav = (function () {
       if (fold) { pendingAddl = curLesson; curLesson = fold.host; curTab = "addl"; }
     }
     renderStats();
+    /* D-284：?u= 进来就是单元页（整单元的知识树），左栏高亮那一组的组头 */
+    var uid = currentUnitId();
+    if (uid && unitOf(uid)) {
+      renderSide(uid);
+      Array.prototype.forEach.call(document.querySelectorAll("#l-tabs button"), function (b) {
+        b.onclick = function () { showTab(b.dataset.tab); };
+      });
+      goUnit(uid);
+      return;
+    }
     renderSide(curLesson);
     Array.prototype.forEach.call(document.querySelectorAll("#l-tabs button"), function (b) {
       b.onclick = function () { showTab(b.dataset.tab); };

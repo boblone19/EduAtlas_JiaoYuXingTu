@@ -18,7 +18,7 @@ D-150：隐喻升 v2，"星桥"改名"旋臂"、"星轨"改名"递进星桥"（�
   行星   = 技能（math skill）
   小行星 = activity / review / other
   彗星   = 例题、做一做（只有计数，没有题目级数据）
-  引力   = unlock_edges.json 的先修边（628 条）
+  引力   = unlock_edges_clean.json 的先修边（闸门洗过，见 docs/unlock-graph-audit.md）
   旋臂   = process_layer 的 12 条过程能力 × 册（键名仍叫 bridges，保持数据契约不变）
   递进星桥 = chains.json 的 23 条主题链，挂在"单元"上（键名仍叫 chains）
 
@@ -132,7 +132,11 @@ def build_payload():
         id2i[c["id"]] = len(pts) - 1
 
     # ---- 引力：先修边 ----
-    unlock = load("unlock_edges.json")
+    unlock = load("unlock_edges_clean.json")
+    # 零前置点的分类（gate 里算好）：start 起点 / activity 活动课 / gap 疑似未接线
+    _ep = unlock.get("entry", {})
+    for p in pts:
+        p["ep"] = _ep.get(p["i"])
     pre, miss = [], 0
     for e in unlock["edges"]:
         a, b = id2i.get(e["a"]), id2i.get(e["b"])

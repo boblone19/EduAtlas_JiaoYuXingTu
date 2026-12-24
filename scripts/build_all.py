@@ -45,6 +45,15 @@ STEPS = [
     ("数据·三科概念", "scripts/build_concepts.py"),
     ("数据·跨册链条", "scripts/build_chains.py"),
     ("数据·先修解锁图", "scripts/build_unlock_graph.py"),
+    # 结构边只表达「教材把谁排在谁前面」，与上面的语义先修分开存、不进解锁判定（D-136 结论 4）。
+    # 它读 concepts + chains + unlock（只为对照倒挂），所以必须排在先修图之后。
+    ("数据·结构边（教材序）", "scripts/build_struct_edges.py"),
+    # 闸门读 unlock_edges.json + struct_edges.json，产出 unlock_edges_clean.json（严格版），必须排在上面两步之后。
+    ("数据·先修图闸门", "scripts/gate_unlock_graph.py"),
+    # 候选池读闸门产出的 clean 图，所以只能排在闸门之后；它只出清单，不造边。
+    ("数据·L2 候选池", "scripts/build_l2_candidates.py"),
+    # 迁移边台账：读 marble_edge_review.json + concepts，按册列出 keep/drop 与理由，只出 doc。
+    ("数据·迁移边台账", "scripts/report_marble_review.py"),
     # 课外专项讲义（一上）：只抽文本层与页码，给 data/knowledge/chn-g1a/addl_lessons.json 回查；
     # 目录不在时脚本自己跳过（课外专项不是每册都有）
     ("数据·课外专项讲义", "scripts/extract_chn_addl.py"),

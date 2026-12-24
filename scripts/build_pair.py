@@ -37,11 +37,22 @@ OUTER = 596.0                              # 两盘都撑到同一个外径（�
 # 但有 110 条（数学 34 / 英语 30 …）的 ageRangeEnd 到 14–15 岁；原来只铺 11 环（3–13），
 # 延伸段在盘上完全看不见，跟人教版那根拉到 15 岁的轴摆一起就像"海外版缺了两年"。
 # 现在 14、15 两环照年龄刻度画出来但不落星（ghost），只表示"内容还有延伸"。
-DR_MB = (596.0 - 96.0) / 12                 # Marble 盘 13 圈（3–15 岁），两盘外径相同
-# 与 Marble 同一条螺旋斜率：Marble 每岁外旋 0.072 rad、环距 DR_MB。
-# 人教 21 环的环距更密，按世界半径归一，避免直接照搬每环转角后外圈多转近一倍。
-TW_R = 0.072 / DR_MB
+# D-321：接入高中扩展层（D-320）后右盘撑到 18 岁 —— 3–18 岁共 16 环。
+# 环距跟着环数走；螺旋的 dθ/dr 不再从环距推，改为锁死 D-205 时的空间螺距
+# （pitch 是"两盘同一种旋法"的那个量，动了它整盘人教也会跟着拧）。
+MB_A0, MB_A1 = 3, 18
+DR_MB = (OUTER - R0) / (MB_A1 - MB_A0)      # Marble 盘 16 圈（3–18 岁），两盘外径相同
+# 与 Marble 同一条螺旋斜率：D-205 时是每岁外旋 0.072 rad、环距 (596-96)/12。
+# 环数变了但螺距保持不变，所以这里按 13 环的旧环距写死，不从 DR_MB 反推。
+TW_R = 0.072 / ((596.0 - 96.0) / 12.0)
 DEP = 7.0
+
+# 零前置点的分类（start 起点 / activity 活动课 / gap 待补边）：闸门算好写在 clean 图里，
+# 语文、英语的点在这份脚本里从各自的网格重建，得按 id 补回这个字段（否则卡片只会说"属起点"）。
+_EP = {}
+_ep_path = os.path.join(ROOT, "data", "derived", "unlock_edges_clean.json")
+if os.path.exists(_ep_path):
+    _EP = json.load(open(_ep_path, encoding="utf-8")).get("entry", {})
 
 
 def h(n):
@@ -308,7 +319,8 @@ def build_chn_grid(shift=0):
         ci = cell_i[k]
         cells[ci]["n"] += 1
         pts.append({"u": ci, "s": "chn", "nb": "chn", "br": 0, "k": 0,
-                    "n": text, "p": page, "i": pid, "zh": "", "cl": []})
+                    "n": text, "p": page, "i": pid, "zh": "", "cl": [],
+                    "ep": _EP.get(pid)})
 
     for b in list(MS.PRI_BOOKS) + list(MS.JUN_BOOKS):
         m = re.match(r"^chn-g(\d)([ab])$", b)
@@ -358,6 +370,7 @@ def build_en_grid(shift=0):
         nm = c.get("name") or ""
         pts.append({"u": ci, "s": "en", "nb": "en", "br": 0, "k": 0,
                     "n": nm, "p": c.get("printed_page"), "i": c["id"],
+                    "ep": _EP.get(c["id"]),
                     "zh": gloss.get(c["id"], ""),
                     "cl": [x for x in (c.get("clauses") or []) if x and x != nm][:4]})
     return cells, pts
@@ -668,6 +681,7 @@ def build_cn():
                     "k": P[pi]["k"], "w": NB.index(P[pi]["nb"]), "br": P[pi].get("br", 0),
                     "f": 0, "cov": 0, "id": P[pi].get("i"), "s": P[pi]["s"],
                     "p": P[pi].get("p"), "u": c["nm"], "bk": c["bk"],
+                    "ep": P[pi].get("ep"),
                     "bids": _bids})
     # 学前概念各落一颗恒星（k=0 概念）：团里只有它一颗，飞进去看到的就是"这一条概念"
     _cbase = len(cells) - len(pre_cells)
@@ -691,6 +705,37 @@ def build_cn():
             miss += 1
             continue
         edges.append([ia, ib, hh])
+
+    # ---- 单元 → 单元 的引力（D-309）----
+    # 点边是点对点的，星团卡片却要回答「这一团先会哪个团、解锁哪个团」。
+    # 这里把跨团点边聚合到 cells 的 cp（先会）/ co（解锁）上：同一对团只记一行，
+    # 强度取最强（hard 盖 soft），并留一条代表边，卡片可以点进去看那一对点。
+    for c in cells:
+        c.setdefault("cp", [])
+        c.setdefault("co", [])
+    _agg = {}
+    for ia, ib, hh in edges:
+        ca, cb = pts[ia]["c"], pts[ib]["c"]
+        if ca == cb or ca >= len(cells) or cb >= len(cells):
+            continue
+        # 一条点边只产生一个方向：上游团 ca → 下游团 cb。
+        # 早先这里写了双向循环，cp 与 co 于是互为镜像、每团看着都"有两个团先会又解锁同样两个团"，是错的。
+        key = (ca, cb)
+        cur = _agg.get(key)
+        if cur is None:
+            _agg[key] = {"c": cb, "n": 1, "w": hh, "pa": ia, "pb": ib}
+        else:
+            cur["n"] += 1
+            if hh > cur["w"]:                      # 强度取最强
+                cur["w"] = hh
+                cur["pa"], cur["pb"] = ia, ib
+    for (ci, di), v in _agg.items():
+        v["w"] = int(v["w"])
+        cells[ci]["co"].append(dict(v))                # 我 → 下游（解锁）：c = 下游团
+        cells[di]["cp"].append(dict(v, c=ci))          # 上游 → 我（先会）：c = 上游团
+    for c in cells:
+        c["cp"].sort(key=lambda x: (-x["w"], -x["n"]))
+        c["co"].sort(key=lambda x: (-x["w"], -x["n"]))
 
     # ---- 旋臂：12 条过程能力 × 册（原"星桥"）。数据只到"册"，所以画"穿过哪几环、多粗"，
     #      并且**只落在小学数学扇区里**——这 12 条能力是从小学 12 册数学 PDF 逐页数句式得到的，
@@ -733,7 +778,8 @@ def build_cn():
 
 # ============ Marble 侧：科目扇区 → 归并的旋臂 → 域×年龄星团 ============
 def build_mb():
-    d = build_marble_galaxy.build_payload()
+    # D-321：把高中扩展层并进来（mtx_ 条目与 mt_ 同 schema、同 12 域）
+    d = build_marble_galaxy.build_payload(with_hs=True)
     C, P = d["cells"], d["pts"]
     GAP, AGAP, TW = 0.17, 0.085, 0.072
     nsub = len(d["subj"])
@@ -920,15 +966,18 @@ def main():
     mb_sub = (" + ".join("%s %d" % (s["cn"], s["n"]) for s in dmb["subj"])
               + " · 外部对照")
 
-    # D-205：Marble 的 ageRangeStart 最晚 13 岁（所以有星的只有 11 环），
-    # 但 ageRangeEnd 到 14–15 岁：几何 3–15、Algebra 11–14 那些条目都延伸到初中。
-    # 这条轴要说清两件事，否则"3–13"会被读成"海外版比人教版少两年"。
-    _ext = [p for p in pmb if p.get("a2")]
-    _e14 = sum(1 for p in _ext if p["a2"] >= 14)
-    _e15 = sum(1 for p in _ext if p["a2"] >= 15)
-    # 轴文案一行画在盘下（507px 视口就会出界），所以短：细节放 sub 行
-    mb_axis = "星环 = 起点年龄 3–13 岁（11 环有星）· 外两环虚线 = 上界"
-    mb_sub += " · %d 条延伸到 14–15 岁" % _e14
+    # D-321：右盘现在是 3–18 岁 16 环。起点年龄到 17 岁（扩展层 G12），18 岁只有上界，
+    # 所以最后一环照刻度画虚线、不落星 —— 环数从 2 环降到 1 环。
+    _starts = {int(p["a1"]) for p in pmb if p.get("a1") is not None}
+    _ring_n = MB_A1 - MB_A0 + 1
+    _star_rings = len([a for a in range(MB_A0, MB_A1 + 1) if a in _starts])
+    _ghost = _ring_n - _star_rings
+    mb_axis = ("星环 = 起点年龄 %d–%d 岁（%d 环有星）· %s = 上界"
+               % (MB_A0, MB_A1, _star_rings,
+                  "最外一环虚线" if _ghost == 1 else "外 %d 环虚线" % _ghost))
+    _hs = [p for p in pmb if str(p["id"]).startswith("mtx_")]
+    if _hs:
+        mb_sub += " · 高中数学 %d–18 岁由自建扩展层 %d 条补齐" % (min(p["a1"] for p in _hs), len(_hs))
     # 人教版这根轴上"册次"和"起始年龄"是一一对应的（见 data/derived/grade_age.json），
     # 所以轴名把两件事一起写出来——右盘只有年龄，两盘才读得成同一把尺
     cn_ages = [b["age"] for b in dcn["books"] if b.get("age")]
@@ -991,8 +1040,8 @@ def main():
             if multi_cn["affected_points"] else {})},
         {"k": "mb", "title": "星系·海外版", "sub": mb_sub,
          "axis": mb_axis, "side": 1, "enter": "_legacy/map3d-marble.html",
-         # D-205：最后两环没有条目起点，只标上界 —— 虚线画，不落星、不可点
-         "ghost": 2,
+         # D-321：3–18 岁 16 环，起点止于 17 岁，18 岁那一环只标上界（虚线画，不落星、不可点）
+         "ghost": _ghost,
          "kinds": ["恒星 · 概念", "行星 · 程序", "小行星 · 表征",
                    "星云气 · META", "小行星 · 语言"],
          # D-227：调色板按科目表生成，不手写。原来这里硬写两个颜色，
@@ -1004,7 +1053,7 @@ def main():
          "gain": 1.0,
          # 雾的单独系数：Marble 的点稀，同样的雾在它那盘上会盖过星点
          "fogK": 0.50,
-         "ruler": [str(a) + " 岁" for a in range(3, 16)], "cells": cmb, "pts": pmb,
+         "ruler": [str(a) + " 岁" for a in range(MB_A0, MB_A1 + 1)], "cells": cmb, "pts": pmb,
          "edges": emb, "xedges": xmb, "sec": secs_mb, "bands": bands_mb,
          "grav": grav_of(emb, len(pmb), xmb),
          "subj": [{"w": i, "name": s["cn"]} for i, s in enumerate(dmb["subj"])]},

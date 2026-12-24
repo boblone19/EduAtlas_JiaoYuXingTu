@@ -1,17 +1,17 @@
 {
  "version": 1,
- "generated_at": "2026-12-23T10:01:05",
+ "generated_at": "2026-12-24T10:55:01",
  "subjects": {
   "math": 425,
-  "en": 308,
+  "en": 309,
   "chn": 128
  },
  "note": "教材能力型目标原文（micro-topic 层）。name 取首子句或整句，text 为原文，clauses 为切分子句。repeat_of 标同一句原文在多册重复出现，不删。assessment_prompt 人工撰写，未写为 null。",
  "stats": {
-  "count": 861,
+  "count": 862,
   "by_subject": {
    "math": 425,
-   "en": 308,
+   "en": 309,
    "chn": 128
   },
   "by_type": {
@@ -19,7 +19,7 @@
    "math:concept": 137,
    "math:skill": 256,
    "math:review": 12,
-   "en:function": 308,
+   "en:function": 309,
    "chn:reading": 62,
    "chn:writing": 62,
    "chn:other": 4
@@ -40,7 +40,7 @@
     "3": 50,
     "4": 52,
     "5": 28,
-    "6": 24,
+    "6": 25,
     "7": 57,
     "8": 65,
     "9": 32
@@ -54,7 +54,7 @@
   },
   "with_page": {
    "math": 422,
-   "en": 308,
+   "en": 309,
    "chn": 128
   },
   "repeats": 4
@@ -13975,11 +13975,11 @@
   {
    "id": "c:en-g6a-u6-o3",
    "subject": "en",
-   "name": "Anne says, “I can sing a make them happy.”",
-   "text": "Anne says, “I can sing a make them happy.”",
+   "name": "Anne says, “I can sing a Chinese song for them and make them happy.”",
+   "text": "Anne says, “I can sing a Chinese song for them and make them happy.”",
    "clauses": [
     "Anne says",
-    "“I can sing a make them happy.”"
+    "“I can sing a Chinese song for them and make them happy.”"
    ],
    "type": "function",
    "book_id": "en-g6a",
@@ -14003,11 +14003,11 @@
   {
    "id": "c:en-g6a-u6-o4",
    "subject": "en",
-   "name": "Peter asks himself, “What can rooms.”",
-   "text": "Peter asks himself, “What can rooms.”",
+   "name": "Mingming says, “I can help them on the road.”",
+   "text": "Mingming says, “I can help them on the road.”",
    "clauses": [
-    "Peter asks himself",
-    "“What can rooms.”"
+    "Mingming says",
+    "“I can help them on the road.”"
    ],
    "type": "function",
    "book_id": "en-g6a",
@@ -14031,11 +14031,12 @@
   {
    "id": "c:en-g6a-u6-o5",
    "subject": "en",
-   "name": "Mingming says, “I can help them on the road.” them. I can help them to learn new things.” people",
-   "text": "Mingming says, “I can help them on the road.” them. I can help them to learn new things.” people",
+   "name": "Peter asks himself, “What can I do? Um, I can clean their rooms.”",
+   "text": "Peter asks himself, “What can I do? Um, I can clean their rooms.”",
    "clauses": [
-    "Mingming says",
-    "“I can help them on the road.” them. I can help them to learn new things.” people"
+    "Peter asks himself",
+    "“What can I do? Um",
+    "I can clean their rooms.”"
    ],
    "type": "function",
    "book_id": "en-g6a",
@@ -14049,6 +14050,34 @@
    "printed_page": 31,
    "source": "六年级上 第6单元「What can I do?」 p31–35",
    "origin_id": "en-g6a-u6:o5",
+   "repeat_of": null,
+   "assessment_prompt": null,
+   "corpus": {
+    "sentences": 17,
+    "words": 7
+   }
+  },
+  {
+   "id": "c:en-g6a-u6-o6",
+   "subject": "en",
+   "name": "Lulu says, “I can talk with them. I can help them to learn new things.”",
+   "text": "Lulu says, “I can talk with them. I can help them to learn new things.”",
+   "clauses": [
+    "Lulu says",
+    "“I can talk with them. I can help them to learn new things.”"
+   ],
+   "type": "function",
+   "book_id": "en-g6a",
+   "grade": 6,
+   "semester": "a",
+   "unit_id": "en-g6a-u6",
+   "unit_index": 6,
+   "unit_name": "What can I do?",
+   "age_start": 11,
+   "age_end": 12,
+   "printed_page": 31,
+   "source": "六年级上 第6单元「What can I do?」 p31–35",
+   "origin_id": "en-g6a-u6:o6",
    "repeat_of": null,
    "assessment_prompt": null,
    "corpus": {

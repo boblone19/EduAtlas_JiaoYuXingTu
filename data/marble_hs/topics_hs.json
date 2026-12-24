@@ -1,0 +1,1586 @@
+{
+ "version": "hs-v1",
+ "note": "Marble Skill Taxonomy 的高中扩展层（Mathematics，Grade 9-12）。字段与 os-taxonomy v1 的 topics.json 同构；id 用 mtx_ 前缀，与上游 mt_ 不冲突；domain 复用上游 12 个数学域；每条主题至少认领 1 条 CCSS 高中数学课标码。生成脚本 scripts/author_marble_hs.py，校验 scripts/validate_marble_hs.py。",
+ "base": {
+  "repo": "https://github.com/withmarbleapp/os-taxonomy",
+  "file": "data/topics.json",
+  "sha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+  "topicCount": 1810,
+  "edgeCount": 3796
+ },
+ "topicCount": 77,
+ "topics": [
+  {
+   "id": "mtx_n_rat_exp",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "name": "Rational Exponents and Radicals",
+   "description": "Explain why a rational exponent such as x^(1/n) means the nth root, and rewrite radical expressions as rational exponents so the laws of exponents still apply.",
+   "centrality": 0.0,
+   "evidence": [
+    "Rewrite the cube root of x to the fifth as x^(5/3)",
+    "Use the product and power rules on expressions written with rational exponents"
+   ],
+   "assessmentPrompt": "If {{name}} sees the fourth root of x cubed, can they rewrite it with a fractional exponent and still multiply it by x to the half?",
+   "standards": [
+    "ccss-math:N-RN.1",
+    "ccss-math:N-RN.2"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_n_irr_ops",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "name": "Operations with Rational and Irrational Numbers",
+   "description": "Predict and justify whether a sum or product of two numbers is rational or irrational, using the closure properties of the rationals.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Explain why the sum of a rational and an irrational must be irrational",
+    "Give a counterexample showing the product of two irrationals can be rational"
+   ],
+   "assessmentPrompt": "If {{name}} adds 3 to the square root of 2, can they tell you the answer is irrational and say why?",
+   "standards": [
+    "ccss-math:N-RN.3"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_n_quantity",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "name": "Reasoning with Quantities and Units",
+   "description": "Choose and interpret the scale and units of a model, define appropriate quantities for descriptive modelling, and report answers at a sensible level of accuracy.",
+   "centrality": 0.0,
+   "evidence": [
+    "Pick the units and scale for a model of a real situation and say what each variable measures",
+    "Decide how many significant figures an answer deserves given the inputs"
+   ],
+   "assessmentPrompt": "If {{name}} models a phone plan, can they say what the slope measures and why the units are dollars per month?",
+   "standards": [
+    "ccss-math:N-Q.1",
+    "ccss-math:N-Q.2",
+    "ccss-math:N-Q.3"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_n_complex_arith",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "name": "Arithmetic with Complex Numbers",
+   "description": "Know that i squared is -1, add, subtract and multiply complex numbers, and find conjugates and quotients.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Multiply (3 + 2i)(1 - 4i) and simplify",
+    "Divide by a complex number by multiplying by its conjugate"
+   ],
+   "assessmentPrompt": "If {{name}} multiplies two complex numbers, can they keep the real and imaginary parts separate and use i squared equals -1?",
+   "standards": [
+    "ccss-math:N-CN.1",
+    "ccss-math:N-CN.2",
+    "ccss-math:N-CN.3"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_n_complex_plane",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "name": "The Complex Plane and Modulus",
+   "description": "Represent complex numbers as points and as vectors in the complex plane, and interpret modulus and conjugates geometrically.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Plot a complex number and read its real and imaginary parts from the plane",
+    "Explain the modulus as a distance from the origin"
+   ],
+   "assessmentPrompt": "If {{name}} plots 3 - 4i, can they tell you its distance from the origin and what the conjugate looks like on the plane?",
+   "standards": [
+    "ccss-math:N-CN.4",
+    "ccss-math:N-CN.5",
+    "ccss-math:N-CN.6"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_n_complex_roots",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Number Representation & Place Value",
+   "name": "Complex Solutions of Polynomial Equations",
+   "description": "Use complex numbers to solve quadratic equations with negative discriminants, and extend the factor theorem so every polynomial splits over the complex numbers.",
+   "centrality": 0.0395,
+   "evidence": [
+    "Solve x squared plus 4 equals 0 and interpret the two complex roots",
+    "Explain why a degree-n polynomial has exactly n complex roots counted with multiplicity"
+   ],
+   "assessmentPrompt": "If {{name}} meets a quadratic with a negative discriminant, can they produce two complex solutions rather than saying it has none?",
+   "standards": [
+    "ccss-math:N-CN.7",
+    "ccss-math:N-CN.8",
+    "ccss-math:N-CN.9"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_a_poly_arith",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Arithmetic of Polynomials",
+   "description": "Add, subtract and multiply polynomials, and understand polynomials as closed under these operations.",
+   "centrality": 0.0,
+   "evidence": [
+    "Expand the product of two binomials into standard form",
+    "Explain why the sum of two polynomials is always a polynomial"
+   ],
+   "assessmentPrompt": "If {{name}} multiplies (x - 3)(x squared + 2x + 5), can they collect the result into standard form without losing a term?",
+   "standards": [
+    "ccss-math:A-APR.1"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_a_poly_zeros",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Zeros, Factors and the Remainder Theorem",
+   "description": "Connect the zeros of a polynomial to its linear factors, use the remainder theorem, and sketch a polynomial from its zeros and end behaviour.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Show that (x - 2) is a factor exactly when 2 is a zero",
+    "Sketch a cubic given its three zeros and its leading coefficient"
+   ],
+   "assessmentPrompt": "If {{name}} knows a polynomial has zeros at -1, 2 and 5, can they write a matching factored form and sketch its shape?",
+   "standards": [
+    "ccss-math:A-APR.2",
+    "ccss-math:A-APR.3"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_a_poly_identity",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Polynomial Identities",
+   "description": "Prove and use polynomial identities, including the difference of squares, the binomial theorem and identities for sums of cubes.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Prove the difference of squares identity by expanding both sides",
+    "Use the binomial theorem to expand (a + b) to the fourth"
+   ],
+   "assessmentPrompt": "If {{name}} is asked to expand (x + 2) cubed, can they use an identity instead of multiplying three brackets by hand?",
+   "standards": [
+    "ccss-math:A-APR.4",
+    "ccss-math:A-APR.5"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_a_rational_expr",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Rational Expressions and Their Operations",
+   "description": "Rewrite simple rational expressions in different forms, including polynomial long division, and add, subtract, multiply and divide rational expressions.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Divide a cubic by a linear factor and write the quotient plus remainder",
+    "Simplify a sum of two rational expressions over a common denominator"
+   ],
+   "assessmentPrompt": "If {{name}} adds two algebraic fractions, can they find the common denominator and cancel only common factors?",
+   "standards": [
+    "ccss-math:A-APR.6",
+    "ccss-math:A-APR.7"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_a_quad_solve",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Solving Quadratic Equations",
+   "description": "Solve quadratic equations by factoring, completing the square and the quadratic formula, and derive the formula itself by completing the square on the general form.",
+   "centrality": 0.0,
+   "evidence": [
+    "Solve a quadratic by completing the square where factoring does not work",
+    "Derive the quadratic formula from ax squared plus bx plus c equals zero"
+   ],
+   "assessmentPrompt": "If {{name}} faces a quadratic that will not factor, can they reach for the formula and use the discriminant to say how many real solutions exist?",
+   "standards": [
+    "ccss-math:A-REI.4",
+    "ccss-math:A-REI.4.a",
+    "ccss-math:A-REI.4.b"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_a_radical_eq",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Radical and Simple Rational Equations",
+   "description": "Solve equations containing square or cube roots and simple rational equations, and check for extraneous solutions introduced by squaring.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Solve an equation with a square root and identify an extraneous root",
+    "Solve a proportion equation with the variable in a denominator"
+   ],
+   "assessmentPrompt": "If {{name}} squares both sides to remove a root, do they go back and check whether each answer actually satisfies the original equation?",
+   "standards": [
+    "ccss-math:A-REI.2"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_a_reason_steps",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Solving Equations as Reasoning",
+   "description": "Explain each step in solving a linear equation as following from the equality of numbers, and solve linear equations and inequalities in one variable with coefficients that may be letters.",
+   "centrality": 0.0,
+   "evidence": [
+    "Justify each line of a solution by the property used",
+    "Solve a linear inequality and explain when the sign flips"
+   ],
+   "assessmentPrompt": "If {{name}} divides both sides of an inequality by a negative number, do they remember to reverse the inequality sign and can they say why?",
+   "standards": [
+    "ccss-math:A-REI.1",
+    "ccss-math:A-REI.3"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_a_ineq_two_var",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Inequalities in Two Variables",
+   "description": "Graph the solution set of a linear inequality in two variables as a half-plane, and of a system of inequalities as the intersection of half-planes.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Shade the half-plane for y greater than 2x minus 1 and test a point",
+    "Find the feasible region for a pair of linear inequalities"
+   ],
+   "assessmentPrompt": "If {{name}} graphs y is less than x plus 3, can they decide which side to shade by testing a point rather than guessing?",
+   "standards": [
+    "ccss-math:A-REI.12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_a_graph_solve",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Solving Equations Graphically",
+   "description": "Read approximate solutions from graphs of functions, and explain why the intersection points of y = f(x) and y = g(x) solve f(x) = g(x).",
+   "centrality": 0.0395,
+   "evidence": [
+    "Find approximate solutions of an equation from where two graphs cross",
+    "Use a table of values to locate a solution and then check it algebraically"
+   ],
+   "assessmentPrompt": "If {{name}} is given two graphs, can they say that the crossing points are exactly the solutions of f(x) equals g(x)?",
+   "standards": [
+    "ccss-math:A-REI.10",
+    "ccss-math:A-REI.11"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_a_systems_linear",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Solving Linear Systems Algebraically",
+   "description": "Solve systems of linear equations by elimination and substitution, and explain why adding multiples of equations preserves the solution set.",
+   "centrality": 0.0,
+   "evidence": [
+    "Solve a 2x2 system by elimination and verify by substitution",
+    "Explain why a system can have no solution or infinitely many"
+   ],
+   "assessmentPrompt": "If {{name}} adds two equations to eliminate a variable, can they explain why the new equation still holds for every solution?",
+   "standards": [
+    "ccss-math:A-REI.5",
+    "ccss-math:A-REI.6"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_a_systems_nonlinear",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Linear and Quadratic Systems",
+   "description": "Solve a system consisting of one linear and one quadratic equation, algebraically and graphically, and interpret the number of intersection points.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Solve a line-circle or line-parabola system by substitution",
+    "Relate zero, one or two solutions to the graph's intersection pattern"
+   ],
+   "assessmentPrompt": "If {{name}} substitutes a line into a parabola, can they tell from the resulting quadratic whether the graphs meet twice, once or never?",
+   "standards": [
+    "ccss-math:A-REI.7"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_a_systems_matrix",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Matrices and Linear Systems",
+   "description": "Represent a linear system as an augmented matrix, and find the inverse of a matrix to solve the system when it exists.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Write a 2x2 system as an augmented matrix and row-reduce it",
+    "Use a matrix inverse to solve a system and say when no inverse exists"
+   ],
+   "assessmentPrompt": "If {{name}} writes a system as a matrix equation, can they use the inverse matrix to solve it and recognise when the system is singular?",
+   "standards": [
+    "ccss-math:A-REI.8",
+    "ccss-math:A-REI.9"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_a_create_eq",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Creating Equations from Context",
+   "description": "Create equations and inequalities in one or two variables that describe a situation, including systems that represent constraints.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write an equation for a mixture or rate problem before solving it",
+    "Represent a set of constraints as a system of inequalities"
+   ],
+   "assessmentPrompt": "If {{name}} reads a word problem with two unknowns, can they write the two equations first and only then start solving?",
+   "standards": [
+    "ccss-math:A-CED.1",
+    "ccss-math:A-CED.2",
+    "ccss-math:A-CED.3"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_a_rearrange",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Rearranging Formulas",
+   "description": "Rearrange formulas to highlight a quantity of interest, using the same reasoning as when solving equations.",
+   "centrality": 0.0,
+   "evidence": [
+    "Solve a formula for one variable in terms of the others",
+    "Isolate a variable that appears in a denominator or under a root"
+   ],
+   "assessmentPrompt": "If {{name}} needs the radius from a volume formula, can they rearrange it instead of plugging in numbers first?",
+   "standards": [
+    "ccss-math:A-CED.4"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_a_structure",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Reading the Structure of Expressions",
+   "description": "Interpret an expression by seeing its parts as a single entity, a product of factors or a sum of terms, and connect each part to the situation it models.",
+   "centrality": 0.0,
+   "evidence": [
+    "Read a compound interest expression as a product of an initial amount and a growth factor",
+    "Identify the terms and factors of an expression and say what each means in context"
+   ],
+   "assessmentPrompt": "If {{name}} sees 5000(1.04)^t, can they point to the starting amount and to the growth factor and say what each does?",
+   "standards": [
+    "ccss-math:A-SSE.1",
+    "ccss-math:A-SSE.1.a",
+    "ccss-math:A-SSE.1.b"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_a_equiv_forms",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Equivalent Forms of Expressions",
+   "description": "Use factoring, completing the square and exponent laws to produce equivalent forms, and choose the form that reveals zeros, the vertex or the growth rate.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Rewrite a quadratic in factored form to reveal its zeros",
+    "Rewrite an exponential expression to reveal its growth factor"
+   ],
+   "assessmentPrompt": "If {{name}} needs the zeros of a quadratic, do they choose the factored form on purpose instead of expanding everything?",
+   "standards": [
+    "ccss-math:A-SSE.2",
+    "ccss-math:A-SSE.3",
+    "ccss-math:A-SSE.3.a",
+    "ccss-math:A-SSE.3.c"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_a_quad_vertex",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Quadratic Functions in Vertex Form",
+   "description": "Complete the square to write a quadratic in vertex form, and use that form to read off the maximum or minimum and the axis of symmetry.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Complete the square for a quadratic with a leading coefficient other than one",
+    "Read the vertex and axis of symmetry from vertex form"
+   ],
+   "assessmentPrompt": "If {{name}} has a quadratic in standard form, can they complete the square and then state the maximum value directly?",
+   "standards": [
+    "ccss-math:A-SSE.3.b",
+    "ccss-math:F-IF.8a"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_a_series",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Summing Geometric Series",
+   "description": "Derive and use the formula for the sum of a finite geometric series, and interpret the sum in a modelling context.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Derive the finite geometric sum formula by subtracting shifted copies",
+    "Use the formula to sum a doubling pattern over ten steps"
+   ],
+   "assessmentPrompt": "If {{name}} needs the total of a quantity that doubles each period, can they use the sum formula rather than adding term by term?",
+   "standards": [
+    "ccss-math:A-SSE.4",
+    "ccss-math:F-BF.2"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_fn_def",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Function Definition and Notation",
+   "description": "Understand a function as a rule assigning exactly one output to each input, use function notation, and evaluate functions from graphs, tables and expressions.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a graph fails the vertical line test and so is not a function",
+    "Evaluate f(3) from a formula and from a graph"
+   ],
+   "assessmentPrompt": "If {{name}} is given f(x) = 2x - 5, can they compute f(a + 1) rather than only f of a number?",
+   "standards": [
+    "ccss-math:F-IF.1",
+    "ccss-math:F-IF.2"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_fn_features",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Key Features, Domain and Average Rate of Change",
+   "description": "Read intercepts, intervals of increase and decrease, maxima and minima from a graph, relate the domain to the situation, and compute an average rate of change over an interval.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Describe where a graph is increasing and where it is decreasing",
+    "Compute the average rate of change between two points and say what it means in context"
+   ],
+   "assessmentPrompt": "If {{name}} looks at a graph of a falling object, can they tell where it is increasing and what the average rate of change over the first two seconds means?",
+   "standards": [
+    "ccss-math:F-IF.4",
+    "ccss-math:F-IF.5",
+    "ccss-math:F-IF.6"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_fn_compare",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Comparing Functions in Different Representations",
+   "description": "Compare properties of two functions each represented differently — algebraically, graphically, numerically in a table or verbally.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Compare the growth of a function given as a table with one given as an equation",
+    "Decide which of two functions has the larger maximum and justify it"
+   ],
+   "assessmentPrompt": "If {{name}} has one function as a graph and another as a formula, can they compare their rates of change without redrawing both?",
+   "standards": [
+    "ccss-math:F-IF.9"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_fn_graph_lin_quad",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Graphing Linear and Quadratic Functions",
+   "description": "Graph linear and quadratic functions and show intercepts, maxima and minima, using the form that makes each feature easiest to read.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Graph a quadratic by locating its vertex and intercepts",
+    "Sketch a linear function from its slope and intercept"
+   ],
+   "assessmentPrompt": "If {{name}} graphs a quadratic, can they mark the vertex and both intercepts before joining the points?",
+   "standards": [
+    "ccss-math:F-IF.7a"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_fn_graph_poly_piece",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Polynomial and Piecewise Function Graphs",
+   "description": "Graph square root, cube root and piecewise-defined functions including step functions, and graph polynomials showing end behaviour and turning points.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Sketch a piecewise function and check the behaviour at the join",
+    "Describe the end behaviour of a polynomial from its leading term"
+   ],
+   "assessmentPrompt": "If {{name}} graphs a piecewise function, do they check that the two pieces agree or jump at the boundary?",
+   "standards": [
+    "ccss-math:F-IF.7b",
+    "ccss-math:F-IF.7c"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_fn_graph_rational",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Graphing Rational Functions",
+   "description": "Graph rational functions, identifying zeros, vertical asymptotes, horizontal asymptotes and removable discontinuities.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Find the vertical asymptotes of a rational function from its denominator",
+    "Decide whether a factor cancelling top and bottom gives a hole or an asymptote"
+   ],
+   "assessmentPrompt": "If {{name}} sees a factor that cancels in a rational function, can they tell that it leaves a hole rather than an asymptote?",
+   "standards": [
+    "ccss-math:F-IF.7d"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_fn_graph_exp_log",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Graphing Exponential and Logarithmic Functions",
+   "description": "Graph exponential and logarithmic functions, showing intercepts and end behaviour, and use the graphs to compare growth.",
+   "centrality": 0.0395,
+   "evidence": [
+    "Sketch y = 2^x and y = log base 2 of x and explain their symmetry",
+    "Describe the end behaviour of an exponential decay function"
+   ],
+   "assessmentPrompt": "If {{name}} graphs an exponential and its logarithm together, can they explain why the two curves mirror across the line y = x?",
+   "standards": [
+    "ccss-math:F-IF.7e"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_fn_exp_params",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Interpreting Parameters of Exponential Functions",
+   "description": "Interpret the parameters a and b in a(b)^x as an initial value and a growth or decay factor, and convert between growth rates and factors.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Explain why a decay factor of 0.85 means a 15 percent decrease per step",
+    "Convert an annual rate into a monthly factor"
+   ],
+   "assessmentPrompt": "If {{name}} sees a model with factor 1.07 per year, can they say the yearly growth is 7 percent and find the monthly factor?",
+   "standards": [
+    "ccss-math:F-IF.8b"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_fn_sequences",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Sequences as Functions",
+   "description": "Recognise sequences as functions on the integers, and write both an explicit formula and a recursive process for arithmetic and geometric sequences.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write the nth term of an arithmetic sequence in closed form",
+    "Express the same geometric sequence recursively and explicitly"
+   ],
+   "assessmentPrompt": "If {{name}} is given 3, 7, 11, 15, can they produce both the recursive rule and the closed formula for the nth term?",
+   "standards": [
+    "ccss-math:F-IF.3",
+    "ccss-math:F-BF.1a",
+    "ccss-math:F-BF.2"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_fn_compose",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Combining and Composing Functions",
+   "description": "Combine standard function types by addition, subtraction, multiplication and division, and compose functions including in modelling contexts.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Compose two functions and simplify the result",
+    "Build a model by composing a unit conversion with a cost function"
+   ],
+   "assessmentPrompt": "If {{name}} composes a conversion with a pricing rule, can they write the composite function and evaluate it in the right order?",
+   "standards": [
+    "ccss-math:F-BF.1b",
+    "ccss-math:F-BF.1c"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_fn_transform",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Transformations of Function Graphs",
+   "description": "Identify the effect of replacing f(x) by f(x) + k, kf(x), f(kx) and f(x + k) on the graph, and find the value of k from a given graph.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Predict how the graph shifts when 3 is added outside the function",
+    "Given two graphs, find the stretch factor k"
+   ],
+   "assessmentPrompt": "If {{name}} sees f(x) + 3 drawn beside f(x), can they say the whole graph moved up rather than the slope changing?",
+   "standards": [
+    "ccss-math:F-BF.3"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_fn_inverse",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Inverse Functions",
+   "description": "Solve for an inverse function, verify inverses by composition, read inverse values from a graph or table, and restrict the domain to make a function invertible.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Find the inverse of a linear function and verify f(f-inverse(x)) = x",
+    "Explain why a quadratic needs a restricted domain before it has an inverse"
+   ],
+   "assessmentPrompt": "If {{name}} is asked for the inverse of a quadratic, do they state which half of the domain they are using?",
+   "standards": [
+    "ccss-math:F-BF.4a",
+    "ccss-math:F-BF.4b",
+    "ccss-math:F-BF.4c",
+    "ccss-math:F-BF.4d"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_fn_exp_growth",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Exponential Growth and Decay Models",
+   "description": "Prove that linear functions grow by equal differences and exponential functions by equal factors, construct exponential models from data, and interpret their parameters.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Show by computing successive quotients that a table is exponential",
+    "Build a decay model from a half-life and use it to predict a later value"
+   ],
+   "assessmentPrompt": "If {{name}} is given a table of a population over time, can they test equal ratios rather than equal differences to decide whether it is exponential?",
+   "standards": [
+    "ccss-math:F-LE.1a",
+    "ccss-math:F-LE.1c",
+    "ccss-math:F-LE.2",
+    "ccss-math:F-LE.5"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_fn_linear_rate",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Constant Rate of Change",
+   "description": "Recognise situations with a constant rate of change, connect the rate to the slope of the graph, and distinguish it from proportional relationships.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute the rate of change from a table and check it is constant",
+    "Explain the difference between a linear model and a proportional one"
+   ],
+   "assessmentPrompt": "If {{name}} sees a linear graph that does not pass through the origin, can they still name the constant rate of change?",
+   "standards": [
+    "ccss-math:F-LE.1b"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_fn_exp_vs_poly",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Exponential Growth Compared with Polynomial Growth",
+   "description": "Observe that exponential growth eventually exceeds any polynomial growth, and justify the comparison with tables, graphs and quotients.",
+   "centrality": 0.0526,
+   "evidence": [
+    "Compare 2^x with x squared at large values in a table",
+    "Explain why an exponential eventually overtakes a high-degree polynomial"
+   ],
+   "assessmentPrompt": "If {{name}} compares doubling with squaring, can they show that doubling wins once x is large enough?",
+   "standards": [
+    "ccss-math:F-LE.3"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_fn_log",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Logarithms as Inverses of Exponentials",
+   "description": "Express an exponential model as a logarithm, use the inverse relationship between exponents and logarithms, and solve simple exponential equations.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Rewrite 2^x = 32 as a logarithm and solve it",
+    "Use a logarithm to solve for the exponent in a growth model"
+   ],
+   "assessmentPrompt": "If {{name}} needs the time for a population to double, can they take a logarithm of both sides instead of guessing exponents?",
+   "standards": [
+    "ccss-math:F-LE.4",
+    "ccss-math:F-BF.5"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_g_defs",
+   "type": "LANGUAGE",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Precise Geometric Definitions",
+   "description": "Know the precise definitions of angle, circle, perpendicular and parallel lines, and line segment, and use them to justify claims rather than relying on pictures.",
+   "centrality": 0.0,
+   "evidence": [
+    "Define a circle precisely in terms of distance from a centre",
+    "Show that a definition, not a drawing, settles whether a figure is a parallelogram"
+   ],
+   "assessmentPrompt": "If {{name}} is asked whether a shape is a rectangle, do they check the definition rather than trusting how it looks?",
+   "standards": [
+    "ccss-math:HSG-CO.A.1"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_g_rigid",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Rigid Motions and Congruence",
+   "description": "Represent translations, rotations and reflections, describe their effect on figures, and use rigid motions to define congruence between figures.",
+   "centrality": 0.0,
+   "evidence": [
+    "Describe a sequence of rigid motions mapping one triangle onto another",
+    "Explain why two figures are congruent exactly when a rigid motion maps one to the other"
+   ],
+   "assessmentPrompt": "If {{name}} says two triangles are congruent, can they name the sequence of rigid motions that carries one onto the other?",
+   "standards": [
+    "ccss-math:HSG-CO.A.2",
+    "ccss-math:HSG-CO.A.3",
+    "ccss-math:HSG-CO.A.4",
+    "ccss-math:HSG-CO.A.5",
+    "ccss-math:HSG-CO.B.6",
+    "ccss-math:HSG-CO.B.7"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_g_proof_congruence",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Proving Theorems about Lines, Angles and Triangles",
+   "description": "Explain the congruence criteria for triangles, and prove theorems about lines, angles, triangles and parallelograms in a valid deductive chain.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Prove the base angles of an isosceles triangle are equal",
+    "Prove that opposite sides of a parallelogram are congruent"
+   ],
+   "assessmentPrompt": "If {{name}} writes a proof, does every statement after the first cite a definition, a given or a theorem already established?",
+   "standards": [
+    "ccss-math:HSG-CO.B.8",
+    "ccss-math:HSG-CO.C.9",
+    "ccss-math:HSG-CO.C.10",
+    "ccss-math:HSG-CO.C.11"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_g_constructions",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Formal Constructions and Inscribed Polygons",
+   "description": "Make formal geometric constructions with compass and straightedge, and construct inscribed and circumscribed polygons such as an equilateral triangle and a regular hexagon in a circle.",
+   "centrality": 0.0,
+   "evidence": [
+    "Construct the perpendicular bisector of a segment and justify each step",
+    "Inscribe a regular hexagon in a circle and explain why the construction works"
+   ],
+   "assessmentPrompt": "If {{name}} constructs an angle bisector, can they explain why the two arcs produce equal angles rather than just following the steps?",
+   "standards": [
+    "ccss-math:HSG-CO.D.12",
+    "ccss-math:HSG-CO.D.13"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_g_similarity",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Similarity Transformations and the AA Criterion",
+   "description": "Verify the properties of dilations, define similarity in terms of a dilation plus rigid motions, and establish the AA criterion for triangle similarity.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a dilation takes a line to a parallel line",
+    "Use the AA criterion to prove two triangles similar"
+   ],
+   "assessmentPrompt": "If {{name}} shows two pairs of equal angles, can they conclude the triangles are similar and say which criterion they used?",
+   "standards": [
+    "ccss-math:HSG-SRT.A.1",
+    "ccss-math:HSG-SRT.A.1.a",
+    "ccss-math:HSG-SRT.A.1.b",
+    "ccss-math:HSG-SRT.A.2",
+    "ccss-math:HSG-SRT.A.3"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_g_similar_apply",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Using Similarity Criteria",
+   "description": "Prove theorems about triangles using similarity, and solve problems using congruence and similarity criteria, including indirect measurement.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Prove the Pythagorean theorem using similar triangles",
+    "Use similar triangles to find an inaccessible height"
+   ],
+   "assessmentPrompt": "If {{name}} needs the height of a building from its shadow, can they set up a similarity proportion rather than estimating?",
+   "standards": [
+    "ccss-math:HSG-SRT.B.4",
+    "ccss-math:HSG-SRT.B.5"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_g_trig_ratios",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Defining Trigonometric Ratios",
+   "description": "Define sine, cosine and tangent as ratios of side lengths in right triangles, and explain why sine of an angle equals cosine of its complement.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Explain why the ratios depend only on the angle, not on the triangle's size",
+    "Show that sine and cosine of complementary angles are equal"
+   ],
+   "assessmentPrompt": "If {{name}} enlarges a right triangle, can they explain why the sine of the marked angle stays the same?",
+   "standards": [
+    "ccss-math:HSG-SRT.C.6",
+    "ccss-math:HSG-SRT.C.7"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_g_right_tri",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Solving Right Triangles",
+   "description": "Use trigonometric ratios and the Pythagorean theorem to solve right triangles in applied problems, choosing the ratio that connects known and unknown parts.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Find a missing side given one side and one acute angle",
+    "Solve an angle of elevation problem end to end"
+   ],
+   "assessmentPrompt": "If {{name}} knows one side and one angle, can they pick the right ratio instead of trying all three?",
+   "standards": [
+    "ccss-math:HSG-SRT.C.8"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_g_laws",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Laws of Sines and Cosines",
+   "description": "Derive the area formula from sine, prove the laws of sines and cosines, and apply them to non-right triangles.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Derive the triangle area formula using sine",
+    "Decide between the law of sines and the law of cosines for a given triangle"
+   ],
+   "assessmentPrompt": "If {{name}} has a triangle with no right angle, can they choose the law of cosines when three sides or two sides and the included angle are known?",
+   "standards": [
+    "ccss-math:HSG-SRT.D.9",
+    "ccss-math:HSG-SRT.D.10",
+    "ccss-math:HSG-SRT.D.11"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_g_circle_angles",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Circle Angle Relationships",
+   "description": "Prove that all circles are similar, and identify and apply relationships among inscribed angles, radii and chords.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Relate an inscribed angle to the central angle on the same arc",
+    "Explain why an angle in a semicircle is a right angle"
+   ],
+   "assessmentPrompt": "If {{name}} sees an inscribed angle and its central angle sharing an arc, can they state the doubling relationship and justify it?",
+   "standards": [
+    "ccss-math:HSG-C.A.1",
+    "ccss-math:HSG-C.A.2"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_g_circle_tangent",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Inscribed, Circumscribed and Tangent Circles",
+   "description": "Construct the inscribed and circumscribed circles of a triangle, and construct a tangent line from a point outside a circle.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Construct the incircle of a triangle using angle bisectors",
+    "Construct a tangent from an external point and explain why the radius is perpendicular"
+   ],
+   "assessmentPrompt": "If {{name}} constructs a tangent from a point outside a circle, can they explain why the radius at the touch point is perpendicular to it?",
+   "standards": [
+    "ccss-math:HSG-C.A.3",
+    "ccss-math:HSG-C.A.4"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_g_arc_sector",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Arc Length and Sector Area",
+   "description": "Derive the formulas for arc length and sector area using radian measure, and apply them to partial circles.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Derive the sector area formula from the fraction of the circle",
+    "Compute an arc length given a radius and a central angle in radians"
+   ],
+   "assessmentPrompt": "If {{name}} is given a central angle in radians, can they get the arc length by multiplying radius and angle rather than converting to degrees?",
+   "standards": [
+    "ccss-math:HSG-C.B.5"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_g_circle_eq",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "The Equation of a Circle",
+   "description": "Derive the equation of a circle from the definition, and complete the square to read centre and radius from a general equation.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Derive (x - h) squared + (y - k) squared = r squared from the distance formula",
+    "Find the centre and radius of a circle given in expanded form"
+   ],
+   "assessmentPrompt": "If {{name}} sees x squared plus y squared minus 6x plus 4y = 12, can they complete the square to find the centre and radius?",
+   "standards": [
+    "ccss-math:HSG-GPE.A.1"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_g_parabola_eq",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "A Parabola as a Locus",
+   "description": "Derive the equation of a parabola given a focus and a directrix, and connect that definition to the familiar vertex form.",
+   "centrality": 0.0395,
+   "evidence": [
+    "Derive the equation of a parabola from equal distances to focus and directrix",
+    "Relate the focus and directrix to the vertex and focal length"
+   ],
+   "assessmentPrompt": "If {{name}} is given a focus and a directrix, can they derive the equation rather than looking up a formula?",
+   "standards": [
+    "ccss-math:HSG-GPE.A.2"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_g_conics",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Ellipses and Hyperbolas",
+   "description": "Derive the equations of ellipses and hyperbolas given foci, and identify their key features from the equation.",
+   "centrality": 0.0658,
+   "evidence": [
+    "Derive the equation of an ellipse from a constant sum of distances",
+    "Identify the transverse axis and asymptotes of a hyperbola from its equation"
+   ],
+   "assessmentPrompt": "If {{name}} is given the foci of an ellipse, can they derive its equation from the constant-sum definition?",
+   "standards": [
+    "ccss-math:HSG-GPE.A.3"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_g_coord_proof",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Coordinate Proof and Segment Partitioning",
+   "description": "Prove geometric theorems algebraically using coordinates, use slope criteria for parallel and perpendicular lines, divide a segment in a given ratio, and compute perimeter and area from coordinates.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Prove that a quadrilateral is a parallelogram using midpoints and slopes",
+    "Find the point that divides a segment in a given ratio"
+   ],
+   "assessmentPrompt": "If {{name}} proves a shape is a rectangle, do they use slopes and distances rather than only the drawing?",
+   "standards": [
+    "ccss-math:HSG-GPE.B.4",
+    "ccss-math:HSG-GPE.B.5",
+    "ccss-math:HSG-GPE.B.6",
+    "ccss-math:HSG-GPE.B.7"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_g_volume_reason",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Reasoning about Area and Volume Formulas",
+   "description": "Give informal arguments for the formulas for circumference, area, volume of a cylinder, pyramid and cone, and use volume formulas to solve problems.",
+   "centrality": 0.0,
+   "evidence": [
+    "Argue for the volume of a pyramid by comparing with a prism",
+    "Use a volume formula to find a missing dimension"
+   ],
+   "assessmentPrompt": "If {{name}} is asked why a cone is one third of a cylinder, can they give an argument rather than only quoting the formula?",
+   "standards": [
+    "ccss-math:HSG-GMD.A.1",
+    "ccss-math:HSG-GMD.A.2",
+    "ccss-math:HSG-GMD.A.3"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_g_cross_section",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Cross-Sections and Solids of Revolution",
+   "description": "Identify the shapes of two-dimensional cross-sections of three-dimensional objects, and identify three-dimensional objects generated by rotating a two-dimensional figure.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Describe the cross-section of a cylinder cut parallel and perpendicular to its axis",
+    "Name the solid produced by rotating a rectangle about one side"
+   ],
+   "assessmentPrompt": "If {{name}} slices a cone parallel to its base, can they say the cross-section is a circle and why its radius is smaller?",
+   "standards": [
+    "ccss-math:HSG-GMD.B.4"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_g_geo_model",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Modelling with Geometry and Density",
+   "description": "Use geometric shapes to describe objects, apply density concepts in modelling, and solve design problems with geometric constraints.",
+   "centrality": 0.0658,
+   "evidence": [
+    "Model a real object as a combination of solids and estimate its volume",
+    "Use population density to compare two regions"
+   ],
+   "assessmentPrompt": "If {{name}} estimates the paint needed for a room, can they model the walls as rectangles and account for openings?",
+   "standards": [
+    "ccss-math:HSG-MG.A.1",
+    "ccss-math:HSG-MG.A.2",
+    "ccss-math:HSG-MG.A.3"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_g_vectors",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Vectors: Representation and Operations",
+   "description": "Recognise vector quantities with magnitude and direction, represent them geometrically, and add, subtract and scale vectors, including computing magnitude and direction of a resultant.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Add two vectors tip to tail and find the magnitude of the resultant",
+    "Subtract vectors and interpret the result geometrically"
+   ],
+   "assessmentPrompt": "If {{name}} adds two velocity vectors, can they find both the magnitude and direction of the resultant?",
+   "standards": [
+    "ccss-math:N-VM.1",
+    "ccss-math:N-VM.2",
+    "ccss-math:N-VM.3",
+    "ccss-math:N-VM.4a",
+    "ccss-math:N-VM.4b",
+    "ccss-math:N-VM.4c",
+    "ccss-math:N-VM.5a",
+    "ccss-math:N-VM.5b"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_g_matrices",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Algebra",
+   "name": "Matrices and Their Operations",
+   "description": "Use matrices to represent data, add and multiply matrices of appropriate dimensions, find inverses of 2x2 matrices, and use matrices to transform vectors in the plane.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Multiply two matrices and explain why the orders must match",
+    "Find the inverse of a 2x2 matrix and use it to undo a transformation"
+   ],
+   "assessmentPrompt": "If {{name}} multiplies matrices of the wrong order, can they explain why the product is undefined?",
+   "standards": [
+    "ccss-math:N-VM.6",
+    "ccss-math:N-VM.7",
+    "ccss-math:N-VM.8",
+    "ccss-math:N-VM.9",
+    "ccss-math:N-VM.10",
+    "ccss-math:N-VM.11",
+    "ccss-math:N-VM.12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_trig_unit_circle",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Radians and the Unit Circle",
+   "description": "Understand radian measure as an arc length on the unit circle, extend sine and cosine to all real inputs, and use special triangles plus symmetry and periodicity.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Convert between degrees and radians by reasoning about arc length",
+    "Use the unit circle to give sine and cosine at multiples of 30 and 45 degrees"
+   ],
+   "assessmentPrompt": "If {{name}} is asked for the sine of 150 degrees, can they get it from the unit circle's symmetry rather than memorising a table?",
+   "standards": [
+    "ccss-math:F-TF.1",
+    "ccss-math:F-TF.2",
+    "ccss-math:F-TF.3",
+    "ccss-math:F-TF.4"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_trig_model",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Modelling Periodic Phenomena",
+   "description": "Choose trigonometric functions to model periodic phenomena, with amplitude, frequency and midline read from the situation.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Write a model for daily temperature and state its amplitude and period",
+    "Adjust a sine model's midline to fit data that is not centred on zero"
+   ],
+   "assessmentPrompt": "If {{name}} models a tide, can they say what the amplitude and period mean physically and check the model against a data point?",
+   "standards": [
+    "ccss-math:F-TF.5"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_trig_inverse",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Inverse Trigonometric Functions and Equations",
+   "description": "Restrict the domain of trigonometric functions to construct inverses, and use inverse functions to solve trigonometric equations arising in modelling.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Explain why sine needs a restricted domain to have an inverse",
+    "Solve a trigonometric equation for all solutions in a given interval"
+   ],
+   "assessmentPrompt": "If {{name}} solves sine of x equals 0.4, can they give the principal value and also the second solution in the period?",
+   "standards": [
+    "ccss-math:F-TF.6",
+    "ccss-math:F-TF.7"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_trig_identity",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Geometry",
+   "name": "Trigonometric Identities",
+   "description": "Prove and apply the Pythagorean identity, and use the addition and subtraction formulas to derive other identities.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Prove that sine squared plus cosine squared equals one from the unit circle",
+    "Use the addition formula to find the sine of 75 degrees exactly"
+   ],
+   "assessmentPrompt": "If {{name}} needs the sine of 75 degrees, can they build it from 45 and 30 with the addition formula?",
+   "standards": [
+    "ccss-math:F-TF.8",
+    "ccss-math:F-TF.9"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_d_dist",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "name": "Distributions, Centre, Spread and Standard Deviation",
+   "description": "Represent data with plots, compare two distributions by centre and spread, and use mean and standard deviation to fit a normal model.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compare two data sets using mean and standard deviation, not just the means",
+    "Explain what a standard deviation of zero would mean about a data set"
+   ],
+   "assessmentPrompt": "If {{name}} compares two classes' test scores, can they talk about spread as well as average and say which class is more consistent?",
+   "standards": [
+    "ccss-math:S-ID.1",
+    "ccss-math:S-ID.2",
+    "ccss-math:S-ID.3",
+    "ccss-math:S-ID.4"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_d_two_way",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "name": "Two-Way Frequency Tables",
+   "description": "Summarise categorical data in two-way frequency tables, including joint, marginal and conditional relative frequencies.",
+   "centrality": 0.0,
+   "evidence": [
+    "Build a two-way table and compute a conditional relative frequency",
+    "Decide whether two categorical variables appear associated from the table"
+   ],
+   "assessmentPrompt": "If {{name}} reads a two-way table, can they tell the difference between a joint frequency and a conditional one?",
+   "standards": [
+    "ccss-math:S-ID.5"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_d_scatter",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "name": "Scatter Plots and Fitting Functions",
+   "description": "Represent two-variable data on a scatter plot, fit a function to the data, and assess the fit informally using residuals.",
+   "centrality": 0.0395,
+   "evidence": [
+    "Choose between a linear and exponential fit for a scatter plot and justify it",
+    "Plot residuals and say whether the fit shows a pattern"
+   ],
+   "assessmentPrompt": "If {{name}} fits a line to data, can they check the residuals for a curve rather than declaring the fit good?",
+   "standards": [
+    "ccss-math:S-ID.6",
+    "ccss-math:S-ID.6.a",
+    "ccss-math:S-ID.6.b",
+    "ccss-math:S-ID.6.c"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_d_linear_model",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "name": "Interpreting Linear Models",
+   "description": "Interpret the slope and intercept of a linear model in context, compute and interpret the correlation coefficient, and distinguish correlation from causation.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Say what the slope means in the units of the problem",
+    "Explain why a strong correlation does not establish a causal link"
+   ],
+   "assessmentPrompt": "If {{name}} sees a strong correlation between two variables, do they stop short of claiming one causes the other?",
+   "standards": [
+    "ccss-math:S-ID.7",
+    "ccss-math:S-ID.8",
+    "ccss-math:S-ID.9"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_d_inference",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "name": "Statistics as a Process of Inference",
+   "description": "Understand statistics as a process for answering questions with data, decide whether a model is consistent with results, and recognise the purposes of surveys, experiments and observational studies.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Explain why a random sample supports inference to a population",
+    "Say which conclusions an observational study can and cannot support"
+   ],
+   "assessmentPrompt": "If {{name}} reads a headline from a survey, can they ask how the sample was chosen before believing the estimate?",
+   "standards": [
+    "ccss-math:S-IC.1",
+    "ccss-math:S-IC.2",
+    "ccss-math:S-IC.3"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_d_experiment",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Data & Statistics",
+   "name": "Estimating from Samples and Comparing Treatments",
+   "description": "Use sample survey data to estimate a population mean or proportion, use randomised experiment data to compare two treatments, and evaluate reports based on data.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Use a sample proportion and its margin of error to give an interval",
+    "Compare two treatment groups and judge whether the difference is meaningful"
+   ],
+   "assessmentPrompt": "If {{name}} sees two treatment groups, can they compare the difference with the variability before declaring a winner?",
+   "standards": [
+    "ccss-math:S-IC.4",
+    "ccss-math:S-IC.5",
+    "ccss-math:S-IC.6"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_p_events",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "name": "Events as Subsets of a Sample Space",
+   "description": "Describe events as subsets of a sample space, use set operations such as union, intersection and complement, and use two-way tables to check independence.",
+   "centrality": 0.0,
+   "evidence": [
+    "Express events with union and complement notation and compute their probabilities",
+    "Test independence using a two-way frequency table"
+   ],
+   "assessmentPrompt": "If {{name}} writes the event 'A or B', can they handle the overlap rather than adding the two probabilities blindly?",
+   "standards": [
+    "ccss-math:S-CP.1",
+    "ccss-math:S-CP.2",
+    "ccss-math:S-CP.4"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_p_conditional",
+   "type": "CONCEPTUAL",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "name": "Conditional Probability and Independence",
+   "description": "Understand conditional probability, decide whether events are independent, and compute a conditional probability as a fraction of outcomes in the reduced sample space.",
+   "centrality": 0.0263,
+   "evidence": [
+    "Compute a conditional probability from a two-way table",
+    "Explain why P(A given B) can differ sharply from P(A)"
+   ],
+   "assessmentPrompt": "If {{name}} knows a student is in band, can they update the probability of them also doing orchestra rather than reusing the overall rate?",
+   "standards": [
+    "ccss-math:S-CP.3",
+    "ccss-math:S-CP.5",
+    "ccss-math:S-CP.6"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_p_rules",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "name": "The Addition and Multiplication Rules",
+   "description": "Apply the addition rule for unions and the general multiplication rule for intersections, including cases with and without independence.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Use the addition rule with an overlap subtracted",
+    "Apply the general multiplication rule to a two-stage event"
+   ],
+   "assessmentPrompt": "If {{name}} draws two cards without replacement, do they adjust the second probability instead of assuming independence?",
+   "standards": [
+    "ccss-math:S-CP.7",
+    "ccss-math:S-CP.8"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_p_perm_comb",
+   "type": "PROCEDURAL",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "name": "Permutations and Combinations",
+   "description": "Use permutations and combinations to count outcomes and compute probabilities in problems where order matters or does not.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Decide whether a counting problem needs permutations or combinations",
+    "Compute a probability from a combination count"
+   ],
+   "assessmentPrompt": "If {{name}} counts ways to choose a committee, can they see that order does not matter and use combinations?",
+   "standards": [
+    "ccss-math:S-CP.9"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_p_random_var",
+   "type": "REPRESENTATIONAL",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "name": "Random Variables and Expected Value",
+   "description": "Define a random variable, develop its probability distribution theoretically or empirically, and compute and interpret its expected value.",
+   "centrality": 0.0395,
+   "evidence": [
+    "Build the distribution of the sum of two dice",
+    "Compute an expected value and say what it means over many trials"
+   ],
+   "assessmentPrompt": "If {{name}} computes an expected value of 2.5, can they explain that no single trial gives 2.5 but the long-run average does?",
+   "standards": [
+    "ccss-math:S-MD.1",
+    "ccss-math:S-MD.2",
+    "ccss-math:S-MD.3",
+    "ccss-math:S-MD.4"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_p_decision",
+   "type": "META",
+   "subject": "Mathematics",
+   "domain": "Probability",
+   "name": "Expected Payoff and Fair Decisions",
+   "description": "Weigh outcomes of a decision by expected payoff, use probability to make fair decisions, and analyse the costs of strategies and errors.",
+   "centrality": 0.0132,
+   "evidence": [
+    "Compare two strategies by expected payoff including costs",
+    "Choose a fair decision rule between two options"
+   ],
+   "assessmentPrompt": "If {{name}} compares two insurance plans, can they weigh the cost of each outcome by its probability instead of comparing premiums only?",
+   "standards": [
+    "ccss-math:S-MD.5",
+    "ccss-math:S-MD.5.a",
+    "ccss-math:S-MD.5.b",
+    "ccss-math:S-MD.6",
+    "ccss-math:S-MD.7"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  }
+ ]
+}

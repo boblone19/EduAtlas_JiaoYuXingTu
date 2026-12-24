@@ -179,6 +179,12 @@ def build(book: str) -> None:
     extra_p = KNOW / book / "extra_cards.json"
     extras_doc = read_json(extra_p) if extra_p.exists() else {}
     extras_by_unit = (extras_doc or {}).get("units") or (extras_doc or {}).get("lessons") or {}
+    # 零前置四类身份（D-304 / D-307）：册页每条目标旁边挂一枚小签。
+    # 点 id 就是 c:<unit_id>-o<目标序号>（build_concepts 的 collect_en 定的），这里直接对上。
+    ep_map = {}
+    clean_p = ROOT / "data" / "derived" / "unlock_edges_clean.json"
+    if clean_p.exists():
+        ep_map = (read_json(clean_p) or {}).get("entry") or {}
     pool: list[dict] = []
     for d in data:
         # 小学词条写 zh，初中写 cn（另带音标和词性）；页面只认 zh，这里抹平
@@ -199,6 +205,8 @@ def build(book: str) -> None:
             "unit_id": d["unit_id"], "no": d["no"], "name": d["name"],
             "kind": d.get("kind", "unit"), "theme": d.get("theme", ""),
             "pages": d["pages"], "objectives": d.get("objectives", []),
+            "oep": [ep_map.get("c:%s-o%d" % (d["unit_id"], i + 1))
+                    for i, _ in enumerate(d.get("objectives", []))],
             "big_question": d.get("big_question", ""), "look": d.get("look", []),
             "sentences": d["sentences"], "words": d["words"], "cloze": cz, "order": od,
             "extras": extras_by_unit.get(d["unit_id"], []),

@@ -1,0 +1,2249 @@
+{
+ "note": "人判写入（AI 起草，逐条对两端印刷页/单元核对）。verdict = keep / drop；keep 可带 strength 改判与一句 reason。方向同 clean 图：a 先修、b 依赖方。id 一律从 marble_edge_triage.json 里取，不手写。",
+ "version": 1,
+ "batches": [
+  {
+   "name": "小学数学一年级（一上 3 + 一下 13，共 16 条）",
+   "scope": "math-g1a / math-g1b 的 src=marble 边全量",
+   "method": "逐条看两端点的印刷页与单元：同单元顺页的多为真链；跨册只保留「数序延长 / 加减衔接 / 位值→笔算 / 笔算→购物」四类；凡两端只是同属「形状」「加减」这种大簇、教材上并不同步的，drop。"
+  },
+  {
+   "name": "小学数学二年级（二上 13 + 二下 11，共 24 条）",
+   "scope": "math-g2a / math-g2b 的 src=marble 边全量",
+   "method": "同上批口径：先看能不能说出一句「不先学 a 就做不了 b」，说不出的按 Marble 簇内误迁 drop。"
+  },
+  {
+   "name": "小学数学三年级（三上 19 + 三下 10，共 29 条）",
+   "scope": "math-g3a / math-g3b 的 src=marble 边全量",
+   "method": "同前；本批额外处理一处过载：三上「用两步计算解决实际问题」原有 6 条同质入边（会算一步的各种例子），只留最像的两条（乘除两步 hard / 加减各部分关系 soft），其余 4 条 drop。"
+  },
+  {
+   "name": "小学数学四年级（四上 15 + 四下 24，共 39 条）",
+   "scope": "math-g4a / math-g4b 的 src=marble 边全量",
+   "method": "同前批口径。四下 u4（小数）是本册迁移边最密的一段：只留「十分之几 → 小数意义」「十进制进率 → 小数点移动」「整数近似 → 小数近似」这条真链，其余按簇误迁 drop。"
+  },
+  {
+   "name": "小学数学五年级（五上 18 + 五下 31，共 49 条）",
+   "scope": "math-g5a / math-g5b 的 src=marble 边全量",
+   "method": "同前批口径。五下「约分通分」原有 4 条入边（同分母比大小 / 分数基本性质 / 小数意义 / 质数合数），只留「分数基本性质 hard + 质数合数 soft」；「量筒量液体体积」原有 3 条（质量量感×2 + 容积单位），只留容积单位 soft。"
+  },
+  {
+   "name": "小学数学六年级（六上 18 + 六下 17，共 35 条）",
+   "scope": "math-g6a / math-g6b 的 src=marble 边全量",
+   "method": "同前批口径。六上「求一个数的几分之几是多少」原有 5 条入边（只留分数乘法 hard）、六下「比例尺」「正反比例」各有 3~4 条远邻入边（比例尺只留 0 条远邻、正反比例只留比例尺 hard），按过载收掉。"
+  },
+  {
+   "name": "初中数学（七上 2 / 七下 8 / 八上 8 / 八下湘 3 / 八下 8 / 九下湘 8，共 37 条）",
+   "scope": "初中六册的 src=marble 边全量",
+   "method": "同前批口径。九下湘「频率估计概率」原有 4 条入边（列表法 / 样本估计 / 百分数 / 抽样论证），只留百分数 soft；八下「四分位数」原有 3 条（频数直方图 / 中位数 / 极差方差），只留中位数 hard + 极差方差 soft。"
+  },
+  {
+   "name": "第二轮 64 条（第一轮删边后从 A4 捷径里露出来的 marble 边）",
+   "scope": "重跑分诊得到的 64 条",
+   "method": "同口径。本轮出现了原计划里最该有的一条：10 的分与合 → 凑十法（hard）；第一轮它被 A4 当捷径剔掉，删掉「加减含义→凑十法」之后它才露出来。"
+  },
+  {
+   "name": "第三轮 18 条（收敛批）",
+   "scope": "重跑分诊得到的 18 条",
+   "method": "同口径。做完这一批，图上再无 src=marble 且无 reason 的边。"
+  },
+  {
+   "name": "收尾 2 条",
+   "scope": "重跑分诊剩下的 2 条",
+   "method": "同口径。判完后图上 src=marble 且无 reason 的边清零。"
+  }
+ ],
+ "items": [
+  {
+   "a": "c:mg-math-g1a-u2-g1",
+   "b": "c:mg-math-g1a-u3-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "先用 1～5 把「数得出来、比得出多少」这套动作做熟，6～9 的认读与大小比较才有可搬的套路。"
+  },
+  {
+   "a": "c:mg-math-g1a-u5-g1",
+   "b": "c:mg-math-g1a-u5-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "排顺序用的是 11～20 的数序与读法，先认得这些数，才排得出 0～20 的队。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:mg-math-g1a-u6-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "凑十法最后仍要合并成「一共多少」，先有加减含义这层意思，才说得清算的是加法；真正的门槛是 10 的分与合，故降软。"
+  },
+  {
+   "a": "c:mg-math-g1a-u4-g1",
+   "b": "c:mg-math-g1b-u1-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "描画平面图形要的是长方形、正方形、三角形、圆的形状经验，立体图形的「面」不构成它的前置——这条是 Marble 把「形状」一簇整体迁过来的。"
+  },
+  {
+   "a": "c:mg-math-g1b-u1-g1",
+   "b": "c:mg-math-g1b-u1-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "拼新图形用的是刚描画出来的那几种形状，先描过、画过，才知道拿哪两块能拼上。"
+  },
+  {
+   "a": "c:mg-math-g1a-u6-g1",
+   "b": "c:mg-math-g1b-u2-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "十几减 9 常用「想加算减 / 破十」，先把 20 以内进位加算熟，退位减才有可倒推的那一步。"
+  },
+  {
+   "a": "c:mg-math-g1a-u6-g2",
+   "b": "c:mg-math-g1b-u2-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "「求剩下多少」要在「一共有多少」的加法情境里反过来想，先讲过加法那类问题，减法问题才接得上。"
+  },
+  {
+   "a": "c:mg-math-g1a-u5-g1",
+   "b": "c:mg-math-g1b-u3-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "100 以内的数是 11～20 的数序往后接，先会认两位数，才接得住到 100 的读与写。"
+  },
+  {
+   "a": "c:mg-math-g1a-u5-g2",
+   "b": "c:mg-math-g1b-u3-g3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "比大小时用的「先排好再看谁在后面」这套动作，是从 0～20 排队练出来的。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:mg-math-g1b-u4-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "口算两位数加一位数要的是位值与 20 以内加法的熟练，跟「加减含义」不是同一步；这一步已由「认识个位和十位 → 口算」那条真边承担。"
+  },
+  {
+   "a": "c:mg-math-g1b-u3-g2",
+   "b": "c:mg-math-g1b-u4-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "两位数加一位数要按「个位加个位、十位不动」拆开算，先认识个位和十位，才知道该往哪一位上加。"
+  },
+  {
+   "a": "c:mg-math-g1b-u4-g1",
+   "b": "c:mg-math-g1b-u4-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "减法是加法的逆运算，同一单元里先把两位数加一位数算顺，减一位数才有可对照的步骤。"
+  },
+  {
+   "a": "c:mg-math-g1a-u5-g1",
+   "b": "c:sup-math-g1b-u7-s1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "认面额要先认得出票面上的两位数，但元角分真正用的是十进关系，故只作软前置。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:sup-math-g1b-u7-s3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "换钱靠的是「1 元 = 10 角」的组成关系，不是加减含义；Marble 按「数的运算」这一簇迁过来，跨度不对。"
+  },
+  {
+   "a": "c:mg-math-g1b-u5-g2",
+   "b": "c:sup-math-g1b-u7-s4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "找零就是一次减法笔算，先会用竖式算 100 以内的减，购物里才算得出该找多少。"
+  },
+  {
+   "a": "c:mg-math-g1b-u5-g1",
+   "b": "c:sup-math-g1b-u7-s4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "算总价是几个价钱相加，先会用竖式算 100 以内的加，才知道怎么把总价码出来。"
+  },
+  {
+   "a": "c:mg-math-g1a-u4-g1",
+   "b": "c:mg-math-g2a-u1-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "分类课用随手可得的物品按颜色、形状分，立体图形的认识不构成「按标准分类」的前置——Marble 把「图形与几何」一簇迁了过来。"
+  },
+  {
+   "a": "c:mg-math-g1a-u5-g1",
+   "b": "c:mg-math-g2a-u1-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "分类结果要数出每一类有几个，用到 20 以内的数；但门槛很低，降软。"
+  },
+  {
+   "a": "c:mg-math-g2a-u1-g2",
+   "b": "c:sup-math-g2a-u1-s1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "第二次分类是在第一次的结果上接着分，先会自己定一次标准，才谈得上叠加。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:mg-math-g2a-u2-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "乘法就是几个相同加数相加的简写，先有加法含义，才说得清「3 个 4」为什么要写成 3×4。"
+  },
+  {
+   "a": "c:mg-math-g2a-u2-g1",
+   "b": "c:mg-math-g2a-u2-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "口诀是把「几个几相加」压成一句话，先明白乘法的意思，编出来的口诀才有意义可背。"
+  },
+  {
+   "a": "c:mg-math-g2a-u2-g2",
+   "b": "c:mg-math-g2a-u2-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "解决「几个几」的问题要直接调用口诀，先背熟 1～6，才答得出几个几是多少。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:mg-math-g2a-u3-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "平均分靠的是「把一堆物体分成几份同样多」的动作经验，不是加减含义；图上已有别的路径到平均分，这条是 Marble 按「数的运算」簇迁的。"
+  },
+  {
+   "a": "c:mg-math-g2a-u2-g3",
+   "b": "c:mg-math-g2a-u3-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "用口诀求商是「想几乘几得被除数」，先会用乘法口诀解决几个几，才倒得回商。"
+  },
+  {
+   "a": "c:mg-math-g2a-u3-g1",
+   "b": "c:mg-math-g2a-u3-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "除法就是平均分的结果记成算式，先知道什么叫平均分，商才有实际意思。"
+  },
+  {
+   "a": "c:mg-math-g2a-u2-g2",
+   "b": "c:mg-math-g2a-u7-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "7、8、9 的口诀是在 1～6 的口诀上往后接，先有一套编口诀的方法，别一段才编得动。"
+  },
+  {
+   "a": "c:mg-math-g1b-u2-g2",
+   "b": "c:mg-math-g2a-u7-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "两步实际问题里仍要先算「还剩多少」这类一步，先会一步的减法表述，两步才拆得开。"
+  },
+  {
+   "a": "c:mg-math-g1a-u5-g1",
+   "b": "c:sup-math-g2b-u1-s1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "认整时要读 1～12 这些数、数 5 个小格，用到 20 以内的数；但不是认钟的门槛，降软。"
+  },
+  {
+   "a": "c:sup-math-g2b-u1-s1",
+   "b": "c:sup-math-g2b-u1-s3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "几时几分要在钟面上数分针走过几个小格，先认得出大格小格，才数得出分钟。"
+  },
+  {
+   "a": "c:sup-math-g2b-u1-s3",
+   "b": "c:sup-math-g2b-u1-s5",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "算经过多长时间要在钟面上数格，先会读几时几分，才数得准起点与终点。"
+  },
+  {
+   "a": "c:sup-math-g2b-u1-s2",
+   "b": "c:sup-math-g2b-u1-s5",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "算经过多久要用「1 时 = 60 分」换算，先知道这条进率，才换得动。"
+  },
+  {
+   "a": "c:mg-math-g1b-u3-g2",
+   "b": "c:sup-math-g2b-u4-s1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "「10 个一是 1 个十」是把个位十位的进位关系说成一句话，先认识个位和十位，才讲得清满十进一。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g1",
+   "b": "c:mg-math-g2b-u4-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "读写万以内的数靠的是千、万这两个计数单位定位，先知道它们，才读得出四位数。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g2",
+   "b": "c:mg-math-g2b-u4-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "比大小要按数位从高到低比，先会读会写这个数，才拿得到它的数位。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g2",
+   "b": "c:mg-math-g2b-u5-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "笔算万以内的加法要按位对齐、满十进一，先会读会写四位数，才摆得对每一位。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g2",
+   "b": "c:mg-math-g2b-u5-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "笔算减法的连续退位要先认准每一位上的数，先会读会写四位数，才退得对。"
+  },
+  {
+   "a": "c:mg-math-g1b-u2-g2",
+   "b": "c:mg-math-g2b-u5-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "加减各部分的关系是从「求剩下多少」这类问题里抽出来的，先做过这类问题，关系式才不是空话。"
+  },
+  {
+   "a": "c:mg-math-g1b-u3-g3",
+   "b": "c:mg-math-g2a-u5-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "估计物体有多长靠的是长度单位与身体尺的经验，不是数的大小比较；Marble 把「测量」与「数的比较」混成一簇。"
+  },
+  {
+   "a": "c:mg-math-g1b-u3-g3",
+   "b": "c:sup-math-g2a-u5-s1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "间接比较靠「A 比 B 长、B 比 C 长，则 A 比 C 长」的传递推理，与数的大小比较同构，可作软前置。"
+  },
+  {
+   "a": "c:mg-math-g2a-u2-g1",
+   "b": "c:mg-math-g2b-u4-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "计数单位千、万是数位线的往后延伸，与乘法意义无关；这条是 Marble 按「数的表示」簇迁过来的。"
+  },
+  {
+   "a": "c:mg-math-g1a-u4-g1",
+   "b": "c:mg-math-g3a-u1-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "观察物体要先认得长方体这类立体形状才说得清「从哪面看」；但主要靠生活经验，降软。"
+  },
+  {
+   "a": "c:mg-math-g1b-u1-g1",
+   "b": "c:mg-math-g3a-u1-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "把纸盒剪开平铺，前提是知道它有几个面、每个面是什么形状，正是描画过的那一步。"
+  },
+  {
+   "a": "c:mg-math-g2a-u7-g2",
+   "b": "c:mg-math-g3a-u2-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "两步实际问题里最像的那一步已经在二年级练过（先算一半再算另一半），先有那套分步写法，三步才排得下。"
+  },
+  {
+   "a": "c:mg-math-g2b-u5-g3",
+   "b": "c:mg-math-g3a-u2-g3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "各部分关系用来验算和反推，不是两步计算的必由之路。"
+  },
+  {
+   "a": "c:mg-math-g1b-u5-g2",
+   "b": "c:mg-math-g3a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "两步计算的真正门槛是「会分步、会列式」，不是某一种竖式；这一节点已有 6 条同质的「会算一步」入边，按过载收掉。"
+  },
+  {
+   "a": "c:mg-math-g1b-u5-g1",
+   "b": "c:mg-math-g3a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "同上：竖式加法只是「会算」的一条例子，不构成两步问题的硬前置。"
+  },
+  {
+   "a": "c:mg-math-g1b-u2-g2",
+   "b": "c:mg-math-g3a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "「求剩下多少」是情境类型，两步问题要的是把两问拆成两式，前置应是分步经验而非某个情境。"
+  },
+  {
+   "a": "c:mg-math-g1a-u6-g2",
+   "b": "c:mg-math-g3a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "同上：进位加法情境与两步计算不同层，Marble 按「应用题」一簇整体迁过来。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g4",
+   "b": "c:mg-math-g3a-u3-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "认识毫米、分米、千米靠的是量长度时遇到的更小/更大的单位，与数的大小比较无关。"
+  },
+  {
+   "a": "c:sup-math-g2a-u6-s1",
+   "b": "c:mg-math-g3a-u3-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "量身高、腰围时会量出「几厘米多一点」，正是这一「多」逼出毫米，先有量身体的经验才收得住新单位。"
+  },
+  {
+   "a": "c:mg-math-g2a-u2-g1",
+   "b": "c:mg-math-g3a-u3-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "长度单位换算用的是 1 米 = 100 厘米 这类倍数关系，乘法意义只是远因；图上另有替代路径。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g4",
+   "b": "c:sup-math-g3a-u4-s1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "克与千克靠的是掂、称出来的轻重经验，不是万以内数的大小比较。"
+  },
+  {
+   "a": "c:mg-math-g3a-u3-g2",
+   "b": "c:sup-math-g3a-u4-s3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "读秤要读成「几克、几千克」，用到单位与刻度；但读刻度更多是读表，降软。"
+  },
+  {
+   "a": "c:sup-math-g3a-u4-s1",
+   "b": "c:sup-math-g3a-u4-s3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "秤上的刻度标的就是克与千克，先知道这两个单位与 1 千克 = 1000 克，才读得出「指到几」是多少。"
+  },
+  {
+   "a": "c:sup-math-g1b-u7-s4",
+   "b": "c:sup-math-g3a-u4-s4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "给物品选质量单位靠掂量与生活经验，购物算钱不构成它的前置。"
+  },
+  {
+   "a": "c:sup-math-g1b-u7-s4",
+   "b": "c:sup-math-g3a-u4-s5",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "用已知质量的物品当标准去估测，靠的是「一袋盐 500 克」这类量感，与购物找零无关。"
+  },
+  {
+   "a": "c:mg-math-g1b-u3-g3",
+   "b": "c:sup-math-g3a-u4-s6",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "借砝码间接比较轻重用的是传递推理，与数的大小比较同构，可作软前置。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g2",
+   "b": "c:mg-math-g3a-u5-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "整十整百乘一位数靠的是表内口诀与「几个十」，不是万以内数的读写。"
+  },
+  {
+   "a": "c:mg-math-g3b-u3-g1",
+   "b": "c:mg-math-g3b-u3-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "周长公式的简化写法用到「对边相等」，但不用这条也能一条边一条边加出来。"
+  },
+  {
+   "a": "c:mg-math-g3b-u4-g1",
+   "b": "c:mg-math-g3b-u4-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "面积公式算出来的数是「多少个平方厘米」，先认识面积单位，结果才有单位可挂。"
+  },
+  {
+   "a": "c:sup-math-g2b-u1-s3",
+   "b": "c:sup-math-g3b-u6-s5",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "24 时计时法与营业时长都建在「几时几分」的读法上，读不准钟面就改写不了。"
+  },
+  {
+   "a": "c:mg-math-g3a-u8-g1",
+   "b": "c:mg-math-g3a-u8-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "同分母分数比大小比的是「谁取的份数多」，先认识几分之几，才比得动。"
+  },
+  {
+   "a": "c:mg-math-g2a-u3-g2",
+   "b": "c:mg-math-g3b-u2-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "笔算一位数除多位数，每一步都是在试商，用的就是 1～6 的口诀求商。"
+  },
+  {
+   "a": "c:mg-math-g1b-u1-g1",
+   "b": "c:mg-math-g3b-u3-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "长方形、正方形的特征要从「描下来的那个面」认起，但不是唯一入口，降软。"
+  },
+  {
+   "a": "c:sup-math-g2a-u6-s1",
+   "b": "c:mg-math-g3b-u3-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "算周长靠的是「围一圈有多长」，与量身高腰围不是同一件事；图上另有替代路径。"
+  },
+  {
+   "a": "c:sup-math-g3a-u4-s3",
+   "b": "c:mg-math-g3b-u3-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "读秤刻度与周长毫无关系，是 Marble 按「测量」一簇整体迁移留下的。"
+  },
+  {
+   "a": "c:mg-math-g3b-u4-g3",
+   "b": "c:mg-math-g3b-u5-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "复式统计表靠的是分类与合并同类，与面积单位换算无关。"
+  },
+  {
+   "a": "c:sup-math-g2a-u1-s1",
+   "b": "c:mg-math-g3b-u5-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "复式表格就是「按一个标准分完再在组内按另一个标准分」，先有叠加分类的经验，表才立得起来。"
+  },
+  {
+   "a": "c:mg-math-g2a-u2-g1",
+   "b": "c:mg-math-g3b-u4-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "面积单位换算是 100 倍率（1 平方米 = 100 平方分米），靠单位间的进率，不是乘法意义；图上另有替代路径。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g4",
+   "b": "c:mg-math-g4a-u1-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "认识万级、亿级是数位线往后接，与万以内数的大小比较无关；Marble 按「数的表示」一簇迁过来。"
+  },
+  {
+   "a": "c:sup-math-g4a-u1-s1",
+   "b": "c:mg-math-g4a-u1-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "整万整亿改写成「多少个万、多少个亿」，靠的就是相邻单位进率 10 这套十进制写法。"
+  },
+  {
+   "a": "c:mg-math-g2b-u5-g2",
+   "b": "c:mg-math-g4a-u1-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "求近似数用的是「看后一位四舍五入」，与连续退位笔算不是同一步。"
+  },
+  {
+   "a": "c:mg-math-g2b-u5-g3",
+   "b": "c:mg-math-g4a-u1-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "加减各部分关系与近似数的取舍规则无关，属于 Marble 簇内误迁。"
+  },
+  {
+   "a": "c:mg-math-g3b-u4-g2",
+   "b": "c:mg-math-g4a-u3-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "角的大小分类与面积公式毫无关系，跨域错连。"
+  },
+  {
+   "a": "c:mg-math-g3a-u7-g2",
+   "b": "c:mg-math-g4a-u3-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "锐角、直角、钝角、平角、周角都是把角按大小排队，先认识角与角的组成，才排得出这几个名字。"
+  },
+  {
+   "a": "c:mg-math-g3a-u5-g2",
+   "b": "c:mg-math-g4a-u4-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "两位数乘两位数是把第二个因数拆成十位与个位，分别乘一遍再相加，每一步都还是多位数乘一位数。"
+  },
+  {
+   "a": "c:mg-math-g3a-u5-g2",
+   "b": "c:mg-math-g4a-u5-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "「总量 = 每份数 × 份数」是从乘法笔算里抽象出来的模型；但模型也可以从乘法意义直接来，降软。"
+  },
+  {
+   "a": "c:mg-math-g3b-u4-g3",
+   "b": "c:mg-math-g4a-u5-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "行程问题的「路程 = 速度 × 时间」是乘法模型，与面积单位换算无关。"
+  },
+  {
+   "a": "c:mg-math-g4a-u3-g1",
+   "b": "c:mg-math-g4a-u6-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "垂直的判定要用直角，确有一半靠角；平行的判定与角无关，故只作软前置。"
+  },
+  {
+   "a": "c:sup-math-g2a-u1-s1",
+   "b": "c:mg-math-g4a-u6-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "平行四边形、梯形的特征靠对边平行与相等，与「分类再叠加」的方法无关。"
+  },
+  {
+   "a": "c:mg-math-g3b-u3-g1",
+   "b": "c:mg-math-g4a-u6-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "平行四边形就是两组对边分别平行的四边形，先有「对边相等」这层认识，才认得出它的两组平行边。"
+  },
+  {
+   "a": "c:mg-math-g3a-u7-g1",
+   "b": "c:mg-math-g4a-u6-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "线段、射线、直线是「线的种类」，平行与相等是「两条线的位置与长短关系」，不同层；且图上已有替代路径。"
+  },
+  {
+   "a": "c:mg-math-g2a-u1-g2",
+   "b": "c:mg-math-g4a-u7-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "条形统计图是把分类结果画成长条，先会自己定标准分好类，图才画得出来；降软因为图的读法另有门槛。"
+  },
+  {
+   "a": "c:mg-math-g4a-u7-g1",
+   "b": "c:mg-math-g4a-u7-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "一格代表几个单位是在会看一格代表一个的基础上改的，先会看基本条形图，才改得动刻度。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g2",
+   "b": "c:mg-math-g4b-u1-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "0 的运算规律是在写数、算数里反复遇到 0 才总结出来的，先会读写含 0 的多位数，规律才有例子。"
+  },
+  {
+   "a": "c:mg-math-g4a-u4-g2",
+   "b": "c:mg-math-g4b-u1-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "四则运算顺序里「先乘除后加减」要靠会算乘除才体会得到，但顺序本身是规定，降软。"
+  },
+  {
+   "a": "c:mg-math-g4a-u1-g2",
+   "b": "c:mg-math-g4b-u1-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "租船最省钱是「试几种方案再比」，与整万整亿的改写无关。"
+  },
+  {
+   "a": "c:sup-math-g3b-u3-s1",
+   "b": "c:mg-math-g4b-u1-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "周长定义与租船方案选择无关，跨域错连。"
+  },
+  {
+   "a": "c:mg-math-g3a-u2-g3",
+   "b": "c:mg-math-g4b-u1-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "租船要先按人数算出每种船各需几条，正是两步问题的分步列式；先会分两步算，才排得出方案。"
+  },
+  {
+   "a": "c:mg-math-g4b-u1-g1",
+   "b": "c:mg-math-g4b-u1-g3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "算租金时每一步的式子要按顺序算对，先知道四则运算顺序，方案里的数才不会算歪。"
+  },
+  {
+   "a": "c:mg-math-g4b-u1-g1",
+   "b": "c:mg-math-g4b-u3-g3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "用运算律简便计算要改运算顺序，前提是先知道原来的顺序是什么。"
+  },
+  {
+   "a": "c:mg-math-g3a-u5-g2",
+   "b": "c:mg-math-g4b-u3-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "交换律、结合律、分配律都是用乘法笔算的例子验出来的（如 25×12 拆成 25×4×3），先会笔算乘法，律才有依托。"
+  },
+  {
+   "a": "c:mg-math-g3b-u7-g2",
+   "b": "c:mg-math-g4b-u4-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "小数意义来自「十分之几写成 0.1」这种分数与十进的关系，不是小数比大小；图上有别的入边。"
+  },
+  {
+   "a": "c:mg-math-g3a-u8-g4",
+   "b": "c:mg-math-g4b-u4-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "小数就是「把一个整体分成 10 份、100 份取几份」的另一种记法，先会求整体的几分之几，小数的意义才落得下。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g2",
+   "b": "c:mg-math-g4b-u4-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "小数是把位值往小数点右边延伸，先有整数的数位与读写，才接得住小数位；降软。"
+  },
+  {
+   "a": "c:sup-math-g4a-u1-s1",
+   "b": "c:mg-math-g4b-u4-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "小数点每移动一位就放大或缩小 10 倍，用的正是「相邻单位进率 10」。"
+  },
+  {
+   "a": "c:mg-math-g3a-u3-g2",
+   "b": "c:mg-math-g4b-u4-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "小数与单位换算说到底是在乘除进率（1 米 = 100 厘米），先会整数单位的换算，才搬得动小数点。"
+  },
+  {
+   "a": "c:mg-math-g3b-u4-g3",
+   "b": "c:mg-math-g4b-u4-g4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "面积换算的 100 倍率只覆盖面积这一种量，不构成「小数与单位换算」这条通用技能的前置。"
+  },
+  {
+   "a": "c:mg-math-g4b-u4-g3",
+   "b": "c:mg-math-g4b-u4-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "单位换算是把进率搬成小数点移动，先会移动小数点，才换得动。"
+  },
+  {
+   "a": "c:mg-math-g4a-u1-g3",
+   "b": "c:mg-math-g4b-u4-g5",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "整数的四舍五入与小数的一模一样，只是多看一位小数位；先会整数的近似，才迁移得过去。"
+  },
+  {
+   "a": "c:mg-math-g4b-u4-g1",
+   "b": "c:mg-math-g4b-u4-g5",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "求小数近似数要先认准要求保留到哪一位小数，先懂小数意义，才数得清是第几位。"
+  },
+  {
+   "a": "c:mg-math-g1b-u1-g1",
+   "b": "c:mg-math-g4b-u5-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "三角形的边、角、顶点是从三角形本身认识的，与描画立体图形的面无关。"
+  },
+  {
+   "a": "c:mg-math-g4b-u5-g3",
+   "b": "c:mg-math-g4b-u5-g4",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "内角和的验证要先把三角形按角分成几类各拼一拼，分类是方便取样；但内角和本身靠拼角与量角，降软。"
+  },
+  {
+   "a": "c:mg-math-g4a-u3-g2",
+   "b": "c:mg-math-g4b-u5-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "把三个角拼在一起看是不是 180°，前提是量得出每个角是多少度，先会用量角器，才拼得出这个结论。"
+  },
+  {
+   "a": "c:mg-math-g4a-u6-g3",
+   "b": "c:mg-math-g4b-u5-g4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "平行四边形、梯形的特征与三角形内角和不在同一条线上，Marble 按「图形」一簇迁过来。"
+  },
+  {
+   "a": "c:mg-math-g4b-u4-g3",
+   "b": "c:mg-math-g4b-u6-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "小数加减要小数点对齐，这来自位值；小数点移动讲的是倍率，只能作软前置。"
+  },
+  {
+   "a": "c:mg-math-g2a-u3-g1",
+   "b": "c:mg-math-g4b-u8-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "平均数就是「把总数平均分成几份」，先有平均分的动作经验，平均数这个数才有意思。"
+  },
+  {
+   "a": "c:mg-math-g4a-u7-g2",
+   "b": "c:mg-math-g4b-u8-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "复式条形图是在一格代表多个单位的基础上再加一组数据，先会看这种刻度，才读得懂两组条。"
+  },
+  {
+   "a": "c:mg-math-g4a-u4-g2",
+   "b": "c:mg-math-g5a-u2-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "小数乘法先按整数乘算完，再看因数里共有几位小数去点小数点，前提是会算两位数乘两位数。"
+  },
+  {
+   "a": "c:mg-math-g4b-u4-g3",
+   "b": "c:mg-math-g5a-u2-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "点小数点就是让积缩小 10 的若干次方，靠的正是小数点移动的规律。"
+  },
+  {
+   "a": "c:mg-math-g4b-u1-g3",
+   "b": "c:mg-math-g5a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "租船最省钱的方案比较与小数乘法的购物计价不同层，Marble 按「解决问题」一簇迁过来。"
+  },
+  {
+   "a": "c:mg-math-g4b-u4-g3",
+   "b": "c:mg-math-g5a-u3-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "除数是小数时要先把两者的小数点同时右移成整数再除，先会移动小数点，才除得动。"
+  },
+  {
+   "a": "c:mg-math-g4b-u4-g5",
+   "b": "c:mg-math-g5a-u3-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "商的近似数仍用四舍五入，但要多除出一位再舍，比整数近似多一步。"
+  },
+  {
+   "a": "c:mg-math-g5a-u2-g1",
+   "b": "c:mg-math-g5a-u3-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "求商的近似常要用乘法验算「商 × 除数」够不够，先会小数乘法只是方便验算，故降软。"
+  },
+  {
+   "a": "c:mg-math-g5a-u3-g1",
+   "b": "c:mg-math-g5a-u3-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "商的近似数是先除到某一位再舍，先会笔算小数除法，才除得到那一位。"
+  },
+  {
+   "a": "c:mg-math-g4a-u1-g3",
+   "b": "c:mg-math-g5a-u5-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "用字母表示数量关系与求近似数无关，跨域错连。"
+  },
+  {
+   "a": "c:mg-math-g4b-u1-g1",
+   "b": "c:mg-math-g5a-u5-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "运算顺序是计算的规定，用字母表示数量关系靠的是把关系写成式子，不同层。"
+  },
+  {
+   "a": "c:mg-math-g5a-u5-g1",
+   "b": "c:sup-math-g5a-u5-s1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "省略乘号的写法是「字母式」的书写约定，先会写字母式，才谈得上怎么写才简。"
+  },
+  {
+   "a": "c:mg-math-g4b-u4-g1",
+   "b": "c:mg-math-g5a-u5-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "从图形排列里找规律靠观察与递推，与小数意义无关。"
+  },
+  {
+   "a": "c:sup-math-g5a-u5-s1",
+   "b": "c:mg-math-g5a-u5-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "求含字母式子的值就是把数代进写好的式子，先会按规则写出字母式，才代得进去。"
+  },
+  {
+   "a": "c:mg-math-g4b-u5-g3",
+   "b": "c:mg-math-g5a-u6-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "三角形按角分类与面积公式无关；面积靠底和高，不靠角的种类。"
+  },
+  {
+   "a": "c:mg-math-g3b-u4-g2",
+   "b": "c:mg-math-g5a-u6-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "平行四边形、三角形、梯形的面积都是用割补化成长方形推出来的，先会长方形面积，才推得动这三个公式。"
+  },
+  {
+   "a": "c:mg-math-g5a-u5-g1",
+   "b": "c:mg-math-g5a-u6-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "面积公式要写成「S = ah」这种字母式，先会用字母表示关系，公式才写得出来；但公式本身靠割补，降软。"
+  },
+  {
+   "a": "c:mg-math-g4a-u6-g3",
+   "b": "c:mg-math-g5a-u6-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "求面积要认准「底」和「对应的高」，这来自平行四边形的特征，故作软前置。"
+  },
+  {
+   "a": "c:mg-math-g5a-u6-g1",
+   "b": "c:mg-math-g5a-u6-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "组合图形就是几个已会算面积的图形拼起来或挖掉一块，先会三个基本公式，才拆得动组合图形。"
+  },
+  {
+   "a": "c:mg-math-g5a-u8-g1",
+   "b": "c:mg-math-g5a-u8-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "用数量多少判断可能性，前提是已经知道「可能性有大小」这层意思，否则数量的多少没有可比的标尺。"
+  },
+  {
+   "a": "c:mg-math-g1a-u4-g1",
+   "b": "c:mg-math-g5b-u1-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "从三个方向看图形，要先认得出这个立体是什么形状；主要靠空间想象，降软。"
+  },
+  {
+   "a": "c:mg-math-g4b-u3-g3",
+   "b": "c:mg-math-g5b-u2-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "因数和倍数讲的是整除关系，与简便计算无关，Marble 按「数的运算」簇迁过来。"
+  },
+  {
+   "a": "c:mg-math-g4b-u3-g2",
+   "b": "c:mg-math-g5b-u2-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "同上：运算律与整除关系不同层。"
+  },
+  {
+   "a": "c:mg-math-g4a-u1-g2",
+   "b": "c:mg-math-g5b-u2-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "2、5、3 的倍数特征靠看末位与各位数字和，与整万整亿的改写无关。"
+  },
+  {
+   "a": "c:mg-math-g2a-u3-g1",
+   "b": "c:mg-math-g5b-u2-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "倍数特征与平均分无关；这是 Marble 把「除法」一簇整体迁过来的残留。"
+  },
+  {
+   "a": "c:mg-math-g5b-u2-g1",
+   "b": "c:mg-math-g5b-u2-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "说「2 的倍数末位是 0、2、4…」用的是因数和倍数这套话，先有整除关系的定义，特征才说得清。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g1",
+   "b": "c:mg-math-g5b-u2-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "计数单位与倍数特征无关；图上另有替代路径。"
+  },
+  {
+   "a": "c:mg-math-g5a-u6-g1",
+   "b": "c:mg-math-g5b-u3-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "平面图形的面积公式与长方体表面积不是同一件事：表面积是六个面的面积相加，与平面图形公式不同层。"
+  },
+  {
+   "a": "c:mg-math-g3a-u1-g2",
+   "b": "c:mg-math-g5b-u3-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "表面积就是把纸盒剪开平铺后六个面的面积加起来，先做过展开图，才知道要算哪六个面。"
+  },
+  {
+   "a": "c:mg-math-g5b-u3-g1",
+   "b": "c:mg-math-g5b-u3-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "算表面积要先知道长方体有几个面、哪些面相等，先认清面、棱、顶点，才列得出六面之和。"
+  },
+  {
+   "a": "c:mg-math-g5a-u6-g3",
+   "b": "c:mg-math-g5b-u3-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "数方格估的是平面不规则图形的面积，与体积（占空间的大小）不是同一个量。"
+  },
+  {
+   "a": "c:mg-math-g4b-u6-g2",
+   "b": "c:sup-math-g5b-u3-s4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "体积概念靠「用棱长 1 cm 的小正方体摆一摆数个数」，与小数连加无关。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g4",
+   "b": "c:sup-math-g5b-u3-s2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "1 L = 1 dm³ 是容积与体积单位的对应（棱长 1 dm 的立方体），与数的大小比较无关。"
+  },
+  {
+   "a": "c:mg-math-g2a-u2-g1",
+   "b": "c:sup-math-g5b-u3-s2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "同上：容积单位对应的是体积单位，不是乘法意义。"
+  },
+  {
+   "a": "c:sup-math-g3a-u4-s5",
+   "b": "c:sup-math-g5b-u3-s3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "用量筒量液体体积靠读刻度与单位，与「用已知质量估测」不是同一个量。"
+  },
+  {
+   "a": "c:sup-math-g3a-u4-s4",
+   "b": "c:sup-math-g5b-u3-s3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "质量量感换不出容量估计（一纸杯多少毫升）。"
+  },
+  {
+   "a": "c:sup-math-g5b-u3-s2",
+   "b": "c:sup-math-g5b-u3-s3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "估计容器容量要先知道 1 mL、1 L 有多大，先有单位对应关系，估出来的数才有单位可挂。"
+  },
+  {
+   "a": "c:mg-math-g3a-u8-g4",
+   "b": "c:mg-math-g5b-u5-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "分数的意义就是「把整体平均分成几份取几份」，先会求整体的几分之几，意义才落得下。"
+  },
+  {
+   "a": "c:mg-math-g5b-u5-g1",
+   "b": "c:sup-math-g5b-u5-s2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "分数单位是「分成若干份里的那一份」，要先有分数意义（整体与份数），才说得出「一份是多少」。"
+  },
+  {
+   "a": "c:mg-math-g4b-u4-g1",
+   "b": "c:sup-math-g5b-u5-s3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "直线上用点表示分数，与小数在数轴上的位置同构，可作软前置。"
+  },
+  {
+   "a": "c:sup-math-g5b-u5-s2",
+   "b": "c:mg-math-g5b-u5-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "真分数、假分数是按「取的份数与一份的大小」比出来的，先有分数单位，才判得出真假。"
+  },
+  {
+   "a": "c:mg-math-g3a-u8-g2",
+   "b": "c:mg-math-g5b-u5-g4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "约分通分靠分数的基本性质与公因数，同分母比大小只是其中一个用法，不构成前置。"
+  },
+  {
+   "a": "c:mg-math-g5b-u5-g3",
+   "b": "c:mg-math-g5b-u5-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "约分是分子分母同除一个数、通分是同乘一个数，用的正是分数的基本性质。"
+  },
+  {
+   "a": "c:mg-math-g4b-u4-g1",
+   "b": "c:mg-math-g5b-u5-g4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "小数意义与约分通分无关，属 Marble 簇内误迁。"
+  },
+  {
+   "a": "c:mg-math-g5b-u2-g3",
+   "b": "c:mg-math-g5b-u5-g4",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "约分要找公因数，知道质数与合数能更快判断「还能不能再约」；不是必由之路，降软。"
+  },
+  {
+   "a": "c:mg-math-g4b-u5-g4",
+   "b": "c:mg-math-g5b-u5-g5",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "分数与小数互化靠分数意义与除法，与三角形内角和无关。"
+  },
+  {
+   "a": "c:mg-math-g3a-u8-g3",
+   "b": "c:mg-math-g5b-u7-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "三上先算过「分数简单加减」，五下这一步是同名能力的加长版，先有同分母相加的经验，才接得住带假分数的情形。"
+  },
+  {
+   "a": "c:mg-math-g5b-u5-g2",
+   "b": "c:mg-math-g5b-u7-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "带假分数的加减要先把假分数化成带分数或整数，先认识真分数与假分数，才处理得了结果。"
+  },
+  {
+   "a": "c:mg-math-g5b-u7-g1",
+   "b": "c:mg-math-g5b-u7-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "异分母相加要先通分成同分母，先会同分母加减，才接得上通分那一步。"
+  },
+  {
+   "a": "c:mg-math-g5b-u5-g4",
+   "b": "c:mg-math-g5b-u7-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "异分母加减的核心动作是通分，先会约分通分，才把两个分母变成一样。"
+  },
+  {
+   "a": "c:mg-math-g4a-u7-g2",
+   "b": "c:mg-math-g5b-u9-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "折线统计图与条形图共用「一格代表几个单位」的读法，可作软前置；折线图的看趋势另有门槛。"
+  },
+  {
+   "a": "c:mg-math-g4a-u6-g3",
+   "b": "c:mg-math-g6a-u1-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "用数对表示位置靠「先横后纵」的约定与直角坐标系的感觉，与平行四边形、梯形的特征无关。"
+  },
+  {
+   "a": "c:mg-math-g5b-u5-g4",
+   "b": "c:mg-math-g6a-u2-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "分数乘法算完要把结果约到最简，先会约分通分，才收得住最后那一步。"
+  },
+  {
+   "a": "c:mg-math-g6a-u2-g1",
+   "b": "c:mg-math-g6a-u2-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "「求一个数的几分之几是多少」就是一次分数乘法，先会算分数乘分数，才把乘式落成实际问题里的数。"
+  },
+  {
+   "a": "c:mg-math-g5b-u7-g2",
+   "b": "c:mg-math-g6a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "异分母加减是同一个量的合与分，不是「求一个数的几分之几」；这一节点原有 4 条入边，按过载收掉。"
+  },
+  {
+   "a": "c:mg-math-g5b-u7-g4",
+   "b": "c:mg-math-g6a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "「喝果汁」那类题是分数加减的应用，与「求几分之几」的乘法应用不同层。"
+  },
+  {
+   "a": "c:mg-math-g2b-u3-g2",
+   "b": "c:mg-math-g6a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "「一个数的几倍」是整数倍，与「几分之几」的分数倍正好是两类，Marble 按「倍」一词迁过来。"
+  },
+  {
+   "a": "c:mg-math-g5a-u2-g3",
+   "b": "c:mg-math-g6a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "小数乘法的购物计价与分数乘法应用不是同一类量，跨簇错连。"
+  },
+  {
+   "a": "c:mg-math-g6a-u2-g1",
+   "b": "c:mg-math-g6a-u3-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "倒数是「两个数相乘得 1」，要先会算分数乘法，才看得懂乘积为 1 这件事。"
+  },
+  {
+   "a": "c:mg-math-g4b-u1-g1",
+   "b": "c:mg-math-g6a-u3-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "运算顺序与倒数无关；图上另有替代路径。"
+  },
+  {
+   "a": "c:mg-math-g6a-u3-g1",
+   "b": "c:mg-math-g6a-u3-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "分数除法就是「除以一个数等于乘它的倒数」，先有倒数的概念，除法才转得过去。"
+  },
+  {
+   "a": "c:mg-math-g5b-u7-g2",
+   "b": "c:mg-math-g6a-u3-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "「已知几分之几求整体」是分数除法的应用，靠的是除法与倒数，不是异分母加减；图上另有替代路径。"
+  },
+  {
+   "a": "c:mg-math-g5b-u7-g4",
+   "b": "c:mg-math-g6a-u3-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "同上：分数加减的应用不构成分数除法应用的前置。"
+  },
+  {
+   "a": "c:mg-math-g5a-u2-g3",
+   "b": "c:mg-math-g6a-u3-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "小数乘法的实用问题与分数除法应用不同层，跨簇错连。"
+  },
+  {
+   "a": "c:mg-math-g4a-u3-g2",
+   "b": "c:mg-math-g6a-u5-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "扇形的「圆心角」要读出度数，先会用量角器；圆的认识本身主要靠圆心与半径，降软。"
+  },
+  {
+   "a": "c:mg-math-g6a-u5-g1",
+   "b": "c:mg-math-g6a-u5-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "圆的周长靠半径与直径的量，先认识圆（圆心、半径、直径），才说得出周长怎么求。"
+  },
+  {
+   "a": "c:mg-math-g5b-u3-g3",
+   "b": "c:mg-math-g6a-u5-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "圆的面积是把圆割补成长方形推出来的，与长方体体积无关。"
+  },
+  {
+   "a": "c:mg-math-g5b-u5-g5",
+   "b": "c:mg-math-g6a-u7-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "百分数就是分母 100 的分数，先会分数与小数互化，才把「百分之几」读成数。"
+  },
+  {
+   "a": "c:mg-math-g5a-u2-g1",
+   "b": "c:mg-math-g6a-u7-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "折扣、利息、增长率靠的是百分数意义与「求一个数的百分之几」，与小数乘法笔算不同层。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g1",
+   "b": "c:mg-math-g6b-u1-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "负数来自温度、收支这些「相反意义的量」，与计数单位无关；Marble 按「数的表示」簇迁过来。"
+  },
+  {
+   "a": "c:mg-math-g6b-u1-g1",
+   "b": "c:mg-math-g6b-u1-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "在数轴上标负数要先认得出负号与 0 的位置，先认识负数，才放得对点。"
+  },
+  {
+   "a": "c:mg-math-g6a-u7-g2",
+   "b": "c:mg-math-g6b-u2-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "六下的折扣、成数、税率、利率是六上那几类问题的加长版，先会折扣与增长率，才接得住成数与税率。"
+  },
+  {
+   "a": "c:mg-math-g6b-u1-g1",
+   "b": "c:mg-math-g6b-u2-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "负数与百分数问题分属两条线（数系扩展 vs 百分数应用），不构成前置。"
+  },
+  {
+   "a": "c:mg-math-g2b-u2-g2",
+   "b": "c:mg-math-g6b-u2-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "比较促销方式靠算每件单价与百分数，与有余数除法无关。"
+  },
+  {
+   "a": "c:mg-math-g3b-u2-g2",
+   "b": "c:mg-math-g6b-u2-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "同上：笔算除法与促销比较不同层。"
+  },
+  {
+   "a": "c:mg-math-g5b-u3-g2",
+   "b": "c:mg-math-g6b-u4-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "圆柱表面积是「两个圆 + 一个侧面长方形」，与长方体表面积同属「六个面加起来」的思路，可作软前置。"
+  },
+  {
+   "a": "c:sup-math-g5b-u3-s4",
+   "b": "c:mg-math-g6b-u4-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "体积概念与表面积不是同一个量；Marble 按「立体图形」簇整体迁移。"
+  },
+  {
+   "a": "c:mg-math-g5b-u3-g3",
+   "b": "c:mg-math-g6b-u4-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "圆柱体积是「底面积 × 高」，与长方体体积同一个模型，先会长方体体积，才迁移得过去。"
+  },
+  {
+   "a": "c:mg-math-g6a-u2-g3",
+   "b": "c:mg-math-g6b-u5-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "比例尺是「图上距离与实际距离的比」，与分数乘法应用无关。"
+  },
+  {
+   "a": "c:mg-math-g3b-u4-g3",
+   "b": "c:mg-math-g6b-u5-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "面积单位换算与比例尺无关；比例尺用的是长度单位与比。"
+  },
+  {
+   "a": "c:sup-math-g5b-u3-s1",
+   "b": "c:mg-math-g6b-u5-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "容积与比例尺无关，跨域错连。"
+  },
+  {
+   "a": "c:mg-math-g4b-u5-g3",
+   "b": "c:sup-math-g6b-u5-s1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "图形放大缩小讲的是「各边按比放大、内角不变」，与三角形按角分类无关；真正的前置是比与比例。"
+  },
+  {
+   "a": "c:mg-math-g4a-u6-g3",
+   "b": "c:sup-math-g6b-u5-s1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "同上：平行四边形特征不构成放大缩小的前置。"
+  },
+  {
+   "a": "c:mg-math-g6b-u5-g3",
+   "b": "c:mg-math-g6b-u5-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "正、反比例问题里要先由比例尺或比确定两个量的关系，先会比例尺，才判得出是正比例还是反比例。"
+  },
+  {
+   "a": "c:mg-math-g5b-u5-g4",
+   "b": "c:mg-math-g6b-u5-g4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "约分通分是分数运算的技能，与正反比例的判断无关；图上另有替代路径。"
+  },
+  {
+   "a": "c:mg-math-g2b-u3-g2",
+   "b": "c:mg-math-g6b-u5-g4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "整数倍与正反比例不是同一层级的关系判断；图上另有替代路径。"
+  },
+  {
+   "a": "c:mg-math-g7a-u2-g2",
+   "b": "c:mg-math-g7a-u2-g3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "有理数乘除的符号法则与减法统一成加法不是同一步；但同单元里先练过「减法转加法」的转化意识，降软。"
+  },
+  {
+   "a": "c:mg-math-g7a-u4-g1",
+   "b": "c:mg-math-g7a-u4-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "同类项是「字母与指数都相同」，先能说出系数与次数，才判得出两项是不是同一类。"
+  },
+  {
+   "a": "c:mg-math-g7b-u1-g1",
+   "b": "c:mg-math-g7b-u1-g5",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "平行线求角要在两条平行线与截线构成的对顶角、邻补角之间转，先认得出这些角，才转得动。"
+  },
+  {
+   "a": "c:mg-math-g7b-u2-g1",
+   "b": "c:mg-math-g7b-u2-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "无理数是从「开不尽的平方根」认识起的，先会求平方根，才知道 √2 这类数不是有理数。"
+  },
+  {
+   "a": "c:mg-math-g7b-u2-g3",
+   "b": "c:mg-math-g7b-u2-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "立方根同样开出 ∛2 这类无理数，是实数系的第二组例子。"
+  },
+  {
+   "a": "c:mg-math-g6a-u1-g1",
+   "b": "c:mg-math-g7b-u3-g4",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "用坐标表示平移就是「横坐标加几、纵坐标加几」，先会用数对表示位置，才看得懂坐标的变化。"
+  },
+  {
+   "a": "c:mg-math-g7b-u3-g2",
+   "b": "c:mg-math-g7b-u3-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "判断平移后的点落在哪一象限，先要知道各象限的坐标特征。"
+  },
+  {
+   "a": "c:mg-math-g7b-u6-g1",
+   "b": "c:mg-math-g7b-u6-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "总体、个体、样本这些词只在「抽样调查」的语境里有意义，先分清普查与抽样，才说得清这几个概念。"
+  },
+  {
+   "a": "c:mg-math-g5b-u5-g5",
+   "b": "c:mg-math-g7b-u6-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "扇形统计图用的是百分数占比，与分数小数互化的运算技能不同层；读图另有门槛。"
+  },
+  {
+   "a": "c:mg-math-g7b-u6-g3",
+   "b": "c:mg-math-g7b-u6-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "频数分布直方图是把数据分组后数个数再画，先会读、会画三种统计图，才接得住分组这一步。"
+  },
+  {
+   "a": "c:mg-math-g4a-u3-g2",
+   "b": "c:mg-math-g8a-u2-g4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "尺规作角靠的是圆规截取弧长，与量角器读度数不是同一套工具；图上另有替代路径。"
+  },
+  {
+   "a": "c:mg-math-g6a-u5-g1",
+   "b": "c:mg-math-g8a-u2-g4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "尺规作三角形用的是三边或两边夹角，与「认识圆和扇形」无关。"
+  },
+  {
+   "a": "c:mg-math-g8a-u2-g4",
+   "b": "c:mg-math-g8a-u3-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "作垂直平分线与作垂线，都要先会用尺规把一条线段或一个角搬到指定位置。"
+  },
+  {
+   "a": "c:mg-math-g8a-u2-g4",
+   "b": "c:mg-math-g8a-u3-g7",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "作等腰三角形要先在底边上作垂线再截高，正是前面尺规作角与作边的基本功。"
+  },
+  {
+   "a": "c:mg-math-g7a-u4-g3",
+   "b": "c:mg-math-g8a-u4-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "多项式相乘展开后有一堆项，必须先会识别同类项并合并，才收得成最简结果。"
+  },
+  {
+   "a": "c:mg-math-g8a-u4-g3",
+   "b": "c:mg-math-g8a-u4-g5",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "平方差公式是把 (a+b)(a−b) 展开后合并得到的结果，先会整式乘法，公式才推得出。"
+  },
+  {
+   "a": "c:mg-math-g8a-u4-g3",
+   "b": "c:mg-math-g8a-u4-g6",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "完全平方公式同理，是 (a±b)(a±b) 展开合并的结果。"
+  },
+  {
+   "a": "c:mg-math-g8a-u4-g3",
+   "b": "c:mg-math-g8a-u5-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "提公因式是分配律的逆用，先会多项式乘法，才认得出「哪一项是从哪里提出来的」。"
+  },
+  {
+   "a": "c:mg-math-g7b-u3-g2",
+   "b": "c:mg-math-g8b-hn-u1-g4",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "散点图就是把每个数据点按坐标落进坐标系，先懂象限与坐标特征，落点才不歪；降软。"
+  },
+  {
+   "a": "c:sup-math-g3b-u5-s2",
+   "b": "c:mg-math-g8b-hn-u1-g5",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "初中这一条只是把小学「收集→整理→分析→结论」的四步改写成五步，先有小学那套流程，才升得了级。"
+  },
+  {
+   "a": "c:mg-math-g4b-u8-g3",
+   "b": "c:mg-math-g8b-hn-u1-g6",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "用电子表格函数求统计量，靠的是函数用法与数据范围，与复式条形统计图的读法不同层。"
+  },
+  {
+   "a": "c:mg-math-g5a-u5-g2",
+   "b": "c:mg-math-g8b-u5-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "画一次函数图象靠的是「列表—描点—连线」与坐标系，与求含字母式子的值不同层。"
+  },
+  {
+   "a": "c:mg-math-g7b-u3-g2",
+   "b": "c:mg-math-g8b-u5-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "描点前要判断点落在哪个象限，先会看坐标特征，图象才画得对。"
+  },
+  {
+   "a": "c:mg-math-g8b-u5-g2",
+   "b": "c:mg-math-g8b-u5-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "待定系数法是把两点代进 y=kx+b 解方程组，先会画图象、知道图与式的关系，才代得进去。"
+  },
+  {
+   "a": "c:mg-math-g7b-u6-g2",
+   "b": "c:mg-math-g8b-u6-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "用样本平均数估计总体，前提是知道样本与总体各指什么。"
+  },
+  {
+   "a": "c:mg-math-g7b-u6-g2",
+   "b": "c:mg-math-g8b-u6-g4",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "算方差要先有「这组数是样本」这层认识；但方差真正靠的是平均数，降软。"
+  },
+  {
+   "a": "c:mg-math-g7b-u6-g4",
+   "b": "c:mg-math-g8b-u6-g6",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "四分位数是把数据排序后切四段，与频数分布直方图的「分组数个数」不同层。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g3",
+   "b": "c:mg-math-g8b-u6-g6",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "四分位数就是排序后按位置切点，先会求中位数（切两半），才切得动四段。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g5",
+   "b": "c:mg-math-g8b-u6-g6",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "四分位距与极差、方差同属「离散程度」，先懂这些量的意义，四分位距才不是孤立的公式；降软。"
+  },
+  {
+   "a": "c:mg-math-g3a-u8-g2",
+   "b": "c:mg-math-g9b-hn-u1-g4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "P(A)=m/n 用的是「符合条件的结果数 ÷ 全部结果数」，与同分母分数比大小无关。"
+  },
+  {
+   "a": "c:sup-math-g5b-u5-s1",
+   "b": "c:mg-math-g9b-hn-u1-g4",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "概率写成分数就是「部分 ÷ 全部」，与分数与除法的关系同构，可作软前置。"
+  },
+  {
+   "a": "c:mg-math-g9b-hn-u1-g4",
+   "b": "c:mg-math-g9b-hn-u1-g5",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "列表法与树状图是为了数清「全部结果有几个、符合的有几个」，先会算单步的 m/n，才列得动两步。"
+  },
+  {
+   "a": "c:mg-math-g6a-u2-g1",
+   "b": "c:mg-math-g9b-hn-u1-g5",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "分数乘法是算数值，列表法是把结果一一列出，不同层。"
+  },
+  {
+   "a": "c:mg-math-g9b-hn-u1-g5",
+   "b": "c:mg-math-g9b-hn-u1-g6",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "频率估计概率是「做很多次试验看频率稳在哪」，不依赖等可能结果的列举。"
+  },
+  {
+   "a": "c:mg-math-g8b-hn-u1-g2",
+   "b": "c:mg-math-g9b-hn-u1-g6",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "样本估计是统计推断，与频率稳定性的试验估计不是同一条线。"
+  },
+  {
+   "a": "c:mg-math-g6a-u7-g1",
+   "b": "c:mg-math-g9b-hn-u1-g6",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "频率是一个百分比，先懂百分数的意义，才读得懂「频率稳定在 0.6 附近」这句话。"
+  },
+  {
+   "a": "c:mg-math-g8b-hn-u1-g1",
+   "b": "c:mg-math-g9b-hn-u1-g6",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "抽样合理性论证与频率稳定性试验无关，跨线错连。"
+  },
+  {
+   "a": "c:sup-math-g1a-u2-s1",
+   "b": "c:mg-math-g1a-u6-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "凑十法第一步就是把一个数拆开去补满 10，正需要 10 的分与合；这是这一册最该有的一条边。"
+  },
+  {
+   "a": "c:mg-math-g1a-u4-g1",
+   "b": "c:mg-math-g1b-u1-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "拼新图形靠描下来的平面图形，立体图形的认识只是同域远邻；节点已有「描画→拼」这条真边。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:mg-math-g1b-u2-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "退位减靠「想加算减」，真正的入边是 20 以内进位加；加减含义只是远因。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:mg-math-g1b-u4-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "口算两位数减一位数靠位值，与「加减含义」不同层。"
+  },
+  {
+   "a": "c:mg-math-g1a-u3-g1",
+   "b": "c:sup-math-g1b-u7-s1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "认人民币面额靠生活经验与数位认读，与「认识 6～9」无关。"
+  },
+  {
+   "a": "c:mg-math-g1a-u5-g1",
+   "b": "c:mg-math-g2a-u1-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "自己定分类标准靠的是对物品属性的观察，与认数到 20 无关。"
+  },
+  {
+   "a": "c:mg-math-g1a-u4-g1",
+   "b": "c:sup-math-g2a-u1-s1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "叠加分类的方法与立体图形无关。"
+  },
+  {
+   "a": "c:mg-math-g1a-u3-g1",
+   "b": "c:sup-math-g2b-u1-s1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "认钟面靠认 1～12 与数格，与「认识 6～9」不相干。"
+  },
+  {
+   "a": "c:mg-math-g1a-u4-g1",
+   "b": "c:mg-math-g3a-u1-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "剪开纸盒平铺要的是「这个立体有几个面、每个面什么形状」，节点已有「描画立体图形的面 → 剪开平铺」这条真边。"
+  },
+  {
+   "a": "c:mg-math-g1b-u4-g2",
+   "b": "c:mg-math-g3a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "两步问题的入边已按过载收成 2 条（乘除两步 hard、加减各部分关系 soft），这一条是「会算一步」的又一例。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g4",
+   "b": "c:mg-math-g3a-u3-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "长度换算靠 1 米 = 100 厘米的进率，与数的大小比较无关。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g4",
+   "b": "c:sup-math-g3a-u4-s3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "读秤刻度与万以内数的大小比较无关。"
+  },
+  {
+   "a": "c:mg-math-g3a-u3-g1",
+   "b": "c:sup-math-g3a-u4-s3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "认识长度单位不构成读质量刻度的前置，两种量不同。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g1",
+   "b": "c:mg-math-g3a-u5-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "整十整百乘一位数靠表内口诀与「几个十」，与计数单位千、万无关。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g2",
+   "b": "c:mg-math-g3a-u5-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "笔算多位数乘一位数要按位对齐、逐位相乘，先会读写多位数，位才摆得正；降软。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g2",
+   "b": "c:mg-math-g3b-u2-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "笔算除法同理要先认准每一位；是位值背景，不是门槛，降软。"
+  },
+  {
+   "a": "c:mg-math-g1a-u4-g1",
+   "b": "c:mg-math-g3b-u3-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "长方形、正方形的特征从描下来的平面图形认识，节点已有更近的入边。"
+  },
+  {
+   "a": "c:mg-math-g3a-u3-g2",
+   "b": "c:mg-math-g3b-u3-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "周长靠「围一圈有多长」与量长度，不靠单位换算。"
+  },
+  {
+   "a": "c:sup-math-g3a-u4-s1",
+   "b": "c:mg-math-g3b-u3-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "质量单位与周长无关，跨量错连。"
+  },
+  {
+   "a": "c:mg-math-g2a-u5-g1",
+   "b": "c:mg-math-g3b-u3-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "量周长要用厘米、米这样的尺子去量每一条边，先认识长度单位，周长才是量得出来的数。"
+  },
+  {
+   "a": "c:mg-math-g3a-u3-g2",
+   "b": "c:mg-math-g3b-u5-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "表格整理数据靠分类与计数，与单位换算无关。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g4",
+   "b": "c:mg-math-g4a-u1-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "求近似数是「看后一位四舍五入」，与数的大小比较不是同一步。"
+  },
+  {
+   "a": "c:mg-math-g2b-u5-g1",
+   "b": "c:mg-math-g4a-u1-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "连续进位笔算与近似数的取舍规则不同层。"
+  },
+  {
+   "a": "c:mg-math-g3b-u3-g2",
+   "b": "c:mg-math-g4a-u3-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "周长与角的分类毫无关系。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g2",
+   "b": "c:mg-math-g4a-u4-g1",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "整十数乘的口算要写清「几个十乘几」，先会读写大数才有位值感；降软。"
+  },
+  {
+   "a": "c:mg-math-g3a-u7-g1",
+   "b": "c:mg-math-g4a-u6-g1",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "同一平面内两条直线的位置关系，前提是先有「直线可以无限延长」这层认识。"
+  },
+  {
+   "a": "c:mg-math-g1b-u1-g1",
+   "b": "c:mg-math-g4a-u6-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "平行四边形、梯形的特征靠对边平行与相等，节点已有更近的入边（长方形特征）。"
+  },
+  {
+   "a": "c:mg-math-g2a-u1-g1",
+   "b": "c:mg-math-g4a-u7-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "与「会自己定标准分类 → 看条形统计图」重复，保留那一条 soft 即可。"
+  },
+  {
+   "a": "c:mg-math-g4a-u1-g1",
+   "b": "c:mg-math-g4b-u1-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "租船最省钱是方案比较，与数位认识无关。"
+  },
+  {
+   "a": "c:mg-math-g1a-u4-g1",
+   "b": "c:mg-math-g4b-u2-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "观察一组物体与三上「观察物体」同题，节点已有那一条，不重复连。"
+  },
+  {
+   "a": "c:mg-math-g3b-u7-g2",
+   "b": "c:mg-math-g4b-u4-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "小数点移动讲的是倍率规律，与小数比大小不同层。"
+  },
+  {
+   "a": "c:mg-math-g1a-u4-g1",
+   "b": "c:mg-math-g4b-u5-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "三角形的边、角、顶点从三角形本身认识，节点已有更近的入边。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:mg-math-g4b-u8-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "平均数靠平均分，节点已有「平均分 → 平均数」这条真边。"
+  },
+  {
+   "a": "c:mg-math-g1a-u4-g1",
+   "b": "c:mg-math-g5a-u1-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "从不同方向看形状，节点在三上已有对应入边，不重复连。"
+  },
+  {
+   "a": "c:mg-math-g3a-u2-g3",
+   "b": "c:mg-math-g5a-u2-g3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "小数乘法的购物计价要先把「买几件共多少」拆成两步，先会两步问题才列得出式子；降软。"
+  },
+  {
+   "a": "c:mg-math-g2b-u5-g2",
+   "b": "c:mg-math-g5a-u5-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "用字母表示数量关系与减法笔算无关。"
+  },
+  {
+   "a": "c:mg-math-g3a-u2-g3",
+   "b": "c:mg-math-g5a-u5-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "两步计算与字母表示不同层：一个算数、一个写关系。"
+  },
+  {
+   "a": "c:mg-math-g4b-u3-g1",
+   "b": "c:mg-math-g5b-u2-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "加法运算律与整除关系无关。"
+  },
+  {
+   "a": "c:mg-math-g4a-u1-g1",
+   "b": "c:mg-math-g5b-u2-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "数位认识与倍数特征无关。"
+  },
+  {
+   "a": "c:mg-math-g5a-u6-g1",
+   "b": "c:mg-math-g5b-u3-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "面积公式是二维的量，体积是三维，不能互为前置。"
+  },
+  {
+   "a": "c:mg-math-g4a-u4-g2",
+   "b": "c:mg-math-g5b-u3-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "乘法笔算与体积公式不是同一件事。"
+  },
+  {
+   "a": "c:mg-math-g4b-u6-g1",
+   "b": "c:sup-math-g5b-u3-s4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "小数加减与体积概念无关（体积已改接「长方体特征」）。"
+  },
+  {
+   "a": "c:sup-math-g3a-u4-s3",
+   "b": "c:sup-math-g5b-u3-s3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "量筒读数与秤上读数同属「认刻度、读单位」，是同一套读表能力的迁移；降软。"
+  },
+  {
+   "a": "c:sup-math-g1b-u7-s2",
+   "b": "c:sup-math-g5b-u3-s3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "元角分换算是钱币体系，与容量刻度无关。"
+  },
+  {
+   "a": "c:mg-math-g5b-u2-g1",
+   "b": "c:mg-math-g5b-u5-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "约分要找分子分母的公因数，前提是先有因数与倍数这套说法。"
+  },
+  {
+   "a": "c:mg-math-g2b-u4-g2",
+   "b": "c:mg-math-g5b-u5-g5",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "分数小数互化靠分数意义与除法，与整数数位读写不同层。"
+  },
+  {
+   "a": "c:mg-math-g4b-u4-g1",
+   "b": "c:mg-math-g5b-u5-g5",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "小数化成百分数要先懂小数位与十分之几的对应，先有小数的意义，互化才换得动。"
+  },
+  {
+   "a": "c:mg-math-g5b-u2-g3",
+   "b": "c:mg-math-g5b-u7-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "异分母加减靠通分，质数合数只是约分的辅助，不是它的前置。"
+  },
+  {
+   "a": "c:mg-math-g5b-u7-g1",
+   "b": "c:mg-math-g6a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "「求一个数的几分之几」是乘法应用，节点只该接分数乘法。"
+  },
+  {
+   "a": "c:mg-math-g2b-u3-g1",
+   "b": "c:mg-math-g6a-u2-g3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "「倍」与「几分之几」都是「一个量的若干份」，先有倍的经验，分数倍才不陌生；降软。"
+  },
+  {
+   "a": "c:mg-math-g5a-u6-g1",
+   "b": "c:mg-math-g6a-u5-g3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "圆面积也是割补成长方形推出来的，与平行四边形面积同一套思路；降软。"
+  },
+  {
+   "a": "c:mg-math-g4b-u5-g4",
+   "b": "c:mg-math-g6a-u7-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "三角形内角和与百分数意义无关。"
+  },
+  {
+   "a": "c:mg-math-g4a-u4-g2",
+   "b": "c:mg-math-g6b-u2-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "促销比较靠百分数与单价，与乘法笔算不同层。"
+  },
+  {
+   "a": "c:mg-math-g5b-u3-g3",
+   "b": "c:mg-math-g6b-u5-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "体积与比例尺无关。"
+  },
+  {
+   "a": "c:mg-math-g3b-u4-g2",
+   "b": "c:sup-math-g6b-u5-s1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "放大缩小讲的是各边按比放大，与面积公式无关。"
+  },
+  {
+   "a": "c:mg-math-g6a-u2-g1",
+   "b": "c:mg-math-g6b-u5-g4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "分数乘法与正反比例判断不同层。"
+  },
+  {
+   "a": "c:mg-math-g2b-u3-g1",
+   "b": "c:mg-math-g6b-u5-g4",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "正比例就是「一个量随另一个量按倍数变」，先有「倍」的经验，比例关系才看得出来；降软。"
+  },
+  {
+   "a": "c:mg-math-g7a-u2-g1",
+   "b": "c:mg-math-g7a-u2-g3",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "有理数乘除要在「同号得正、异号得负」上判符号，与加法法则同属一套符号运算，先会加法才接得住乘除。"
+  },
+  {
+   "a": "c:mg-math-g4a-u3-g2",
+   "b": "c:mg-math-g7b-u6-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "量角器与统计图无关。"
+  },
+  {
+   "a": "c:mg-math-g4a-u7-g2",
+   "b": "c:mg-math-g7b-u6-g4",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "频数直方图与「一格代表多个单位」的条形图同属分组计数；降软。"
+  },
+  {
+   "a": "c:mg-math-g7b-u3-g1",
+   "b": "c:mg-math-g8b-hn-u1-g4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "画散点图的前提是会在坐标系里定位，先会画平面直角坐标系，点才落得进去。"
+  },
+  {
+   "a": "c:mg-math-g8b-u6-g1",
+   "b": "c:mg-math-g8b-u6-g6",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "四分位数靠排序切点，与平均数、加权平均数无关。"
+  },
+  {
+   "a": "c:mg-math-g7b-u6-g2",
+   "b": "c:mg-math-g8b-u6-g6",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "总体样本的概念与四分位数的计算不同层。"
+  },
+  {
+   "a": "c:mg-math-g9b-hn-u1-g4",
+   "b": "c:mg-math-g9b-hn-u1-g6",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "频率估计概率是试验统计，不依赖等可能试验的 m/n 计算。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:mg-math-g1b-u2-g2",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "「求剩下多少」就是把加法情境反过来问，先有加减含义，才知道「剩下」该用减法。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g1",
+   "b": "c:sup-math-g1b-u7-s1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "认人民币面额靠生活经验，节点已有「认识 11～20 → 人民币」这条更近的 soft。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:sup-math-g1b-u7-s4",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "算总价就是几个价钱相加、找零就是减法，先有加减含义，购物里的两步才算得明白。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g1",
+   "b": "c:sup-math-g2b-u1-s1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "认钟面与「认识 1～5」无关，节点已有「认识 11～20 → 认钟面」这条 soft。"
+  },
+  {
+   "a": "c:mg-math-g1b-u4-g1",
+   "b": "c:mg-math-g3a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "两步问题的入边已收成 2 条，这一条又是「会算一步」的例子。"
+  },
+  {
+   "a": "c:mg-math-g3a-u3-g1",
+   "b": "c:mg-math-g3b-u3-g2",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "量周长要用厘米、分米、米，先认识这些单位，量出来的数才挂得上单位；降软。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:mg-math-g4b-u8-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "用平均数比较两组数据靠平均数意义，节点已有更近的入边。"
+  },
+  {
+   "a": "c:mg-math-g2b-u5-g1",
+   "b": "c:mg-math-g5a-u5-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "连续进位笔算与用字母表示数量关系不同层。"
+  },
+  {
+   "a": "c:mg-math-g1a-u2-g2",
+   "b": "c:mg-math-g5b-u2-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "加减含义与倍数特征无关。"
+  },
+  {
+   "a": "c:mg-math-g3b-u4-g1",
+   "b": "c:mg-math-g5b-u3-g3",
+   "verdict": "keep",
+   "strength": "soft",
+   "reason": "体积单位 cm³ 与面积单位 cm² 是同一套「单位立方/平方」的说法，先认识面积单位，体积单位才不陌生；降软。"
+  },
+  {
+   "a": "c:sup-math-g1b-u7-s1",
+   "b": "c:sup-math-g5b-u3-s3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "人民币面额与容量刻度无关。"
+  },
+  {
+   "a": "c:mg-math-g3a-u8-g3",
+   "b": "c:mg-math-g6a-u2-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "分数加减与分数乘法应用不同层，节点只该接分数乘法。"
+  },
+  {
+   "a": "c:mg-math-g3a-u5-g2",
+   "b": "c:mg-math-g6b-u2-g2",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "促销比较靠百分数与单价，与多位数乘一位数的笔算不同层。"
+  },
+  {
+   "a": "c:mg-math-g5a-u6-g1",
+   "b": "c:mg-math-g6b-u4-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "圆柱体积的底是圆，与平行四边形面积无关。"
+  },
+  {
+   "a": "c:mg-math-g3b-u4-g2",
+   "b": "c:mg-math-g6b-u5-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "面积公式与比例尺无关。"
+  },
+  {
+   "a": "c:mg-math-g3b-u3-g2",
+   "b": "c:sup-math-g6b-u5-s1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "周长与图形放大缩小不同层。"
+  },
+  {
+   "a": "c:mg-math-g5b-u3-g3",
+   "b": "c:mg-math-g6b-u5-g4",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "体积计算与正反比例判断无关。"
+  },
+  {
+   "a": "c:mg-math-g9b-hn-u1-g3",
+   "b": "c:mg-math-g9b-hn-u1-g6",
+   "verdict": "keep",
+   "strength": "hard",
+   "reason": "频率稳定在某个数附近，这个数就是概率；先有「概率是 0～1 之间的数」这层意义，才读得懂频率在逼近什么。"
+  },
+  {
+   "a": "c:mg-math-g1a-u5-g1",
+   "b": "c:mg-math-g5a-u5-g1",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "跨三册且不同主题：用字母表示数量关系与认数到 20 无前置关系。"
+  },
+  {
+   "a": "c:mg-math-g3b-u3-g2",
+   "b": "c:mg-math-g6b-u5-g3",
+   "verdict": "drop",
+   "strength": null,
+   "reason": "周长与比例尺不同主题，跨三册的远邻。"
+  }
+ ]
+}

@@ -34,6 +34,12 @@
   --radius-sm: 12px;       /* 小卡、按钮、输入框 */
   --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
 
+  /* —— 版心 ——
+     D-287：以前每个模板各自写死 1080，1440 屏两侧白掉 190×2。
+     现在一处定义、各页引用，宽屏自动用满，窄屏仍按 100% 走。
+     定 1320 而不是不限：正文一行还是得在能读的宽度里（约 60–70 个汉字）。 */
+  --page-max: 1320px;
+
   /* —— 字体 ——
      拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
      以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
@@ -79,6 +85,8 @@
 .subj-phy  { --brand: #6d28d9; --brand-soft: #f4efff; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
 /* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
 .subj-chem { --brand: #15803d; --brand-soft: #eefbf2; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
+/* 生物取土黄橄榄（叶绿素/土壤之间），和化学的草绿再拉开一档明度 */
+.subj-bio  { --brand: #6b7f19; --brand-soft: #f5f8e6; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
 
 html, body {
   margin: 0;
@@ -117,7 +125,7 @@ button { font-family: inherit; cursor: pointer; }
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
-  max-width: 1080px;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 34px 20px 10px;
 }
@@ -191,6 +199,13 @@ button { font-family: inherit; cursor: pointer; }
 .units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
 .units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
 .units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
+/* D-284：组头能进单元页时，单元名与右侧「N 课时 + 三角」是两个动作——
+   标题给可点的提示，课时数那块是纯开合开关。 */
+.units .uhead.has-page .utitle { text-decoration: underline dotted; text-underline-offset: 2px; }
+.units .uhead.has-page .utitle:hover { color: var(--brand); }
+.units .uhead.has-page .ucount,
+.units .uhead.has-page .cv { cursor: pointer; }
+.units .uhead.on { background: var(--brand-soft); color: var(--ink); font-weight: 600; }
 .units .ubody { display: none; }
 .units .ugrp.open .ubody { display: block; }
 /* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
@@ -233,11 +248,107 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 
+/* 知识扩展卡（选修 · 非课本内容）：语文课时页签、英语单元页签、数学单元页签共用一副样子。
+   只放卡片本身的规则——网格、卡壳、标签、难度星、问一问。
+   页签条、左栏小签的样式各科跟着自己的模板走（语文在 style.css）。
+   单一来源：改这里就三科一起变；style.css 里不再另写一份。 */
+
+/* D-287：auto-fill 会为多出来的空轨道占位——只有一张卡时也只占 340px，右边空一大片。
+   改 auto-fit 让它把空轨道折掉、单卡铺满；min(340px,100%) 保证窄屏不被 340 撑出横向滚动。 */
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
+
+.ex {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+
+.ex .tag {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--sun);
+  border: 1px solid rgba(242, 160, 61, 0.5);
+  background: rgba(242, 160, 61, 0.1);
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin-bottom: 9px;
+}
+
+.ex h4 { margin: 0 0 8px; font-size: 16px; }
+.ex p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.95; color: #4a443d; white-space: pre-line; }
+.ex .ask { font-size: 13px; color: var(--grass); line-height: 1.8; }
+
+/* 难度星标（D-273 知识扩展卡 / D-274 内容拓展讲）：★ 实心＝难度，☆ 空心＝没到那儿 */
+.star-chip {
+  font-size: 11px; letter-spacing: 1px; line-height: 1;
+  color: #c8a13a; opacity: .85; white-space: nowrap;
+}
+.ex-star { position: absolute; top: 14px; right: 14px; }
+
+/* ===== 左栏课时/单元行后面的小签（D-265 / D-285）=====
+   语文是课时行、英语是单元行、数学是单元行，用的是同一个 SideNav 组件，所以小签也只写这一处。
+   紫＝知识扩展（课本知识卡，选修），绿＝内容拓展（课外专项练习），两类一眼分得开。 */
+.lbtn .tag {
+  display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 6px;
+  background: #e6f2ec; color: #3f7f63; font-size: 10.5px; line-height: 16px;
+  font-variant-numeric: tabular-nums; vertical-align: 1px;
+}
+.lbtn.has-addl .meta { color: #5d8f78; }
+.lbtn.has-addl.on .tag { background: #cfe8da; color: #2f6b50; }
+.lbtn .tag.tag-ext { background: #efe9fb; color: #6d55a8; }
+.lbtn.has-ext.on .tag.tag-ext { background: #ded2f7; color: #513a86; }
+
+/* 组头（单元名那一行）上的小签：物理、化学、历史、生物、初中语文这类单元锚点页用它。
+   组头本身是 flex，签要自己收一点，别把「N 课时」挤掉。 */
+.uhead .tag {
+  flex: 0 0 auto; margin-left: 6px; padding: 0 5px; border-radius: 6px;
+  background: #efe9fb; color: #6d55a8; font-size: 10.5px; line-height: 16px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* 单元锚点页里的知识扩展块（不是页签）：默认收起的一行，点开才铺卡。
+   为什么不做页签：这几科是「一册一页 + 单元锚点」，右栏没有可切换的面板。 */
+.unit-ext {
+  margin: 20px 0 4px; border: 1px dashed var(--brand-line); border-radius: 12px;
+  background: #fffdf7; padding: 10px 14px;
+}
+.unit-ext > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: baseline;
+  flex-wrap: wrap; gap: 4px 8px; font-size: 14px; font-weight: 600; color: var(--ink);
+}
+.unit-ext > summary::-webkit-details-marker { display: none; }
+.unit-ext > summary::before {
+  content: "▸"; color: var(--muted); font-size: 12px; margin-right: 2px;
+}
+.unit-ext[open] > summary::before { content: "▾"; }
+.unit-ext > summary em {
+  font-style: normal; font-weight: 400; color: var(--muted); font-size: 12px;
+}
+.unit-ext[open] > summary { margin-bottom: 12px; }
+
+/* 页签带上数字时的小圆点，三科一致 */
+.ex-count {
+  display: inline-block; min-width: 17px; padding: 0 5px; margin-left: 5px;
+  font-size: 11px; line-height: 17px; border-radius: 999px;
+  background: rgba(0, 0, 0, .06); color: inherit; text-align: center;
+}
+
+/* 选修说明条：卡上方那句「选修 · 非课本内容 · N 张」 */
+.ex-note { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+.ex-note b { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 560px) {
+  .ex { padding: 13px 14px; }
+}
+
   *{box-sizing:border-box}
   body{font-size:15px;line-height:1.65}
   /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留英语正文 */
-  .wrap{max-width:1080px;margin:0 auto}
-  main{max-width:1080px;margin:18px auto 40px;padding:0 16px;
+  .wrap{max-width:var(--page-max);margin:0 auto}
+  main{max-width:var(--page-max);margin:18px auto 40px;padding:0 16px;
        display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
   @media(max-width:820px){ main{grid-template-columns:minmax(0,1fr)} }
   .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
@@ -266,6 +377,16 @@ button { font-family: inherit; cursor: pointer; }
   .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
   ul.goals{margin:0 0 14px;padding-left:18px;color:var(--ink)}
   ul.goals li{margin:2px 0}
+  /* 零前置身份小签（D-304 / D-307）：起点 / 活动课 / 并列 / 待补 / 待修。点一下展开一句说明 */
+  ul.goals li .ep-tag{margin-left:8px;border:1px solid var(--line-soft);background:#fff;border-radius:999px;
+        font:inherit;font-size:11px;line-height:1.5;padding:0 7px;color:var(--dim);cursor:pointer;vertical-align:1px}
+  ul.goals li .ep-tag:hover{border-color:var(--brand-line);color:var(--brand-deep)}
+  ul.goals li .ep-tag.start{color:#2f6f4f;border-color:#bcd9c8;background:#f2f9f4}
+  ul.goals li .ep-tag.activity{color:#3c5a86;border-color:#c3d3e8;background:#f3f7fc}
+  ul.goals li .ep-tag.peer{color:#5a5f78;border-color:#cfd3e4;background:#f5f6fb}
+  ul.goals li .ep-tag.gap{color:#946a12;border-color:#e6d3a4;background:#fdf8ec}
+  ul.goals li .ep-tag.hold{color:#8a3b3b;border-color:#e6c2c2;background:#fdf3f3}
+  ul.goals li .ep-note{font-size:12.5px;color:var(--dim);line-height:1.6;margin:3px 0 2px}
   /* 初中五册：扉页有 BIG Question、单元目标和 Look and share；小学八册不出现这三块 */
   .bigq{margin:2px 0 10px;padding:10px 14px;background:var(--brand-soft);border-radius:12px;
         font-size:14px;color:var(--brand-deep);line-height:1.6}
@@ -297,7 +418,7 @@ button { font-family: inherit; cursor: pointer; }
   .quiz .opt.bad{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
   .quiz .tagline{margin-top:12px;font-size:13px;color:var(--dim);min-height:20px}
   .empty{color:var(--dim);font-size:14px}
-  footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
+  footer{max-width:var(--page-max);margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
   .wb-slot{display:flex;gap:8px;margin-top:12px}
   .wb-slot button{border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-deep);border-radius:999px;
                   padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}
@@ -850,6 +971,22 @@ window.SideNav = (function () {
     return n;
   }
 
+  /* 小签（D-265 / D-285 / D-300）：课时行、单元行、组头都用这一处生成。
+     it.tag 可以是字符串，也可以是 {text, cls, title}，或它们的数组（「内容拓展 2」+「知识扩展 1」并排）。 */
+  function tagSpans(it) {
+    var out = [];
+    if (!it || !it.tag) return out;
+    var tags = Array.isArray(it.tag) ? it.tag : [it.tag];
+    tags.forEach(function (t) {
+      var one = (t && t.text != null) ? t : { text: t };
+      if (one.text == null || one.text === "") return;
+      var sp = el("span", "tag" + (one.cls ? " " + one.cls : ""), one.text);
+      if (one.title) sp.title = one.title;
+      out.push(sp);
+    });
+    return out;
+  }
+
   var state = { host: null, groups: [] };
 
   function openNode(g) {
@@ -897,9 +1034,30 @@ window.SideNav = (function () {
         b.type = "button";
         b.appendChild(el("span", "utitle", g.head.label));
         if (g.head.count) b.appendChild(el("span", "ucount", g.head.count));
-        b.appendChild(el("i", "cv"));
+        /* 组头也能挂小签（D-300）：物理、化学、历史、生物、初中语文这类「一册一页 + 单元锚点」的科目，
+           知识扩展是单元级的，签就挂在单元组头上。 */
+        tagSpans(g.head).forEach(function (sp) { b.appendChild(sp); });
+        /* 组里没有条目（例如数学「实践 · 数学游戏」这种纯活动单元）就不画三角：
+           画了能点、点开是空的，人只会以为页面坏了。整行此时只做一件事——进单元页。 */
+        if (g.items.length) b.appendChild(el("i", "cv"));
         b.setAttribute("aria-expanded", "false");
-        b.onclick = function () {
+        /* D-284：组头能带 id 时，整行分两个动作——点单元名进「整个单元」那一页，
+           点右侧「N 课时 / 三角」只开合这一组。没带 id 的科目照旧整行开合，
+           所以数学 / 英语这批页面不受影响。 */
+        if (g.head.id && spec.onHead) {
+          b.classList.add("has-page");
+          /* 不要用 title：那会把按钮的可访问名整条替换成提示语，读屏读不到单元名 */
+          b.setAttribute("aria-label", g.head.label + (g.head.count ? "，" + g.head.count : "") + "；点单元名看整个单元");
+        }
+        b.onclick = function (ev) {
+          var t = ev.target;
+          /* 空组：没有可展开的东西，整行就是「进整个单元」 */
+          if (!g.items.length) {
+            if (g.head.id && spec.onHead) spec.onHead(g.head.id);
+            return;
+          }
+          var onToggle = t && t.closest && t.closest(".ucount, .cv");
+          if (g.head.id && spec.onHead && !onToggle) { spec.onHead(g.head.id); return; }
           if (wrap.classList.contains("open")) { closeNode(g); return; }
           openNode(g);
           scrollToGroup(g);
@@ -925,6 +1083,8 @@ window.SideNav = (function () {
         if (it.cls) n.className += " " + it.cls;
         if (it.no != null) n.appendChild(el("span", "no", String(it.no)));
         n.appendChild(document.createTextNode(it.label));
+        /* 可选小签（语文：宿主课后面的「内容拓展 N」「知识扩展 N」，可并排两个） */
+        tagSpans(it).forEach(function (sp) { n.appendChild(sp); });
         if (it.meta) n.appendChild(el("span", "meta", it.meta));
         if (spec.onPick) {
           n.addEventListener("click", function () {
@@ -948,19 +1108,28 @@ window.SideNav = (function () {
     setCurrent(spec.current);
   }
 
-  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮） */
+  /* 高亮 + 只留当前组展开。target 可以是 id，也可以是条目 DOM（语文切课时会拿到按钮）
+     组头也能当当前项（D-284：语文点单元名进单元页，此时组头高亮、组内条目都不亮） */
   function setCurrent(id, opts) {
     opts = opts || {};
     if (id == null) return;
-    var target = null, g;
+    var target = null, g, headHit = null;
     for (var i = 0; i < state.groups.length; i++) {
       g = state.groups[i];
+      if (g.btn) g.btn.classList.remove("on");
       Array.prototype.forEach.call(g.body.querySelectorAll(".lbtn"), function (b) {
         var on = b.dataset.id === String(id);
         b.classList.toggle("on", on);
         if (on) target = b;
       });
+      if (g.head && g.head.id && String(g.head.id) === String(id)) headHit = g;
       closeNode(g);
+    }
+    if (headHit) {
+      headHit.btn.classList.add("on");
+      openNode(headHit);
+      if (opts.scroll && headHit.btn.scrollIntoView) headHit.btn.scrollIntoView({ block: "nearest" });
+      return;
     }
     if (!target) return;
     var grp = target.parentNode.parentNode;
@@ -974,7 +1143,7 @@ window.SideNav = (function () {
 })();
 </script>
 <script>
-var DATA = {"book_id":"en-g3a","title":"义务教育教科书·英语 三年级上册","units":[{"unit_id":"en-g3a-u1","no":1,"name":"Hello!","kind":"unit","theme":"Greetings","pages":{"printed_start":1,"printed_end":5},"objectives":["Greet people","Say your name","Read letters Aa, Bb, Cc"],"big_question":"","look":[],"sentences":[{"t":"Hello, I’m Peter.","p":1},{"t":"Hello, I’m Lingling.","p":1},{"t":"Good morning.","p":1},{"t":"I’m Mingming.","p":1},{"t":"Good morning, Mingming.","p":1},{"t":"I’m Anne.","p":1},{"t":"Hello, Lingling. I’m Peter.","p":1},{"t":"Good morning, Miss Li.","p":1},{"t":"Hello, Peter.","p":1},{"t":"I’m Miss Li.","p":1},{"t":"Good morning, Anne.","p":2},{"t":"Hello, I’m Miss Li.","p":2},{"t":"Hi, I’m Anne.","p":2},{"t":"Morning, I’m Peter.","p":2},{"t":"Hello, I’m...","p":2},{"t":"Dino Dinosaur.","p":4},{"t":"Hello, I’m Tim.","p":4},{"t":"Help! Help!","p":4},{"t":"Thank you.","p":4},{"t":"You’re welcome.","p":4},{"t":"Let’s sing.","p":5},{"t":"Aa, Bb, Cc.","p":5},{"t":"We learn Aa, Bb, Cc.","p":5},{"t":"We say Aa, Bb, Cc.","p":5},{"t":"We sing Aa, Bb, Cc.","p":5},{"t":"We like Aa, Bb, Cc.","p":5}],"words":[{"w":"hello","zh":"你好"},{"w":"I","zh":"我"},{"w":"am","zh":"是"},{"w":"I’m=I am","zh":""},{"w":"good","zh":"好的"},{"w":"morning","zh":"早上"},{"w":"Miss","zh":"老师（对女教师的尊称）"},{"w":"hi","zh":"你好"}],"cloze":[{"q":"______, I’m Peter.","a":"hello","zh":"你好","o":["good","morning","Miss"],"p":1},{"q":"______ morning.","a":"good","zh":"好的","o":["hello","Miss","hi"],"p":1},{"q":"Good ______, Mingming.","a":"morning","zh":"早上","o":["hello","hi","what"],"p":1},{"q":"Good morning, ______ Li.","a":"Miss","zh":"老师（对女教师的尊称）","o":["hello","hi","what"],"p":1},{"q":"______, I’m Anne.","a":"hi","zh":"你好","o":["good","morning","Miss"],"p":2}],"order":[{"a":"Hello, Lingling. I’m Peter.","w":["Hello,","Lingling.","I’m","Peter."],"p":1},{"a":"Good morning, Miss Li.","w":["Good","morning,","Miss","Li."],"p":1},{"a":"Hello, I’m Miss Li.","w":["Hello,","I’m","Miss","Li."],"p":2},{"a":"We learn Aa, Bb, Cc.","w":["We","learn","Aa,","Bb,","Cc."],"p":5},{"a":"We say Aa, Bb, Cc.","w":["We","say","Aa,","Bb,","Cc."],"p":5},{"a":"We sing Aa, Bb, Cc.","w":["We","sing","Aa,","Bb,","Cc."],"p":5},{"a":"We like Aa, Bb, Cc.","w":["We","like","Aa,","Bb,","Cc."],"p":5}]},{"unit_id":"en-g3a-u2","no":2,"name":"What’s your name?","kind":"unit","theme":"Names","pages":{"printed_start":6,"printed_end":10},"objectives":["Ask someone’s name","Say goodbye","Read letters Dd, Ee, Ff, Gg"],"big_question":"","look":[],"sentences":[{"t":"Good afternoon. I’m Peter.","p":6},{"t":"What’s your name?","p":6},{"t":"Hi, I’m Anne.","p":6},{"t":"Good afternoon, class.","p":6},{"t":"Good afternoon, Miss Li.","p":6},{"t":"Goodbye, Miss Li.","p":6},{"t":"Bye, Peter.","p":6},{"t":"Goodbye, Beibei.","p":6},{"t":"Good afternoon, Peter.","p":6},{"t":"My name is Beibei.","p":6},{"t":"Hi, Anne.","p":6},{"t":"Hello. Stand up, please.","p":7},{"t":"My name is Jiajia.","p":7},{"t":"Miss Li.","p":7},{"t":"Goodbye, Mr Zhang.","p":7},{"t":"My name is Benny.","p":7},{"t":"Good afternoon, Tim.","p":9},{"t":"Good afternoon, Dino.","p":9},{"t":"Hello, I’m Dino.","p":9},{"t":"Hi, Dino. I’m Taotao.","p":9},{"t":"Bye, Taotao.","p":9},{"t":"Bye, Tim and Dino.","p":9},{"t":"Dd, Ee, Dd, Ee, let me see.","p":10},{"t":"Ff, Gg, Ff, Gg, I can see.","p":10},{"t":"Dd, Ee, Ff, Gg, follow me!","p":10},{"t":"Make a card.","p":10}],"words":[{"w":"what","zh":"什么"},{"w":"is","zh":"是"},{"w":"what’s=what is","zh":""},{"w":"your","zh":"你的；你们的"},{"w":"name","zh":"名字"},{"w":"afternoon","zh":"下午"},{"w":"class","zh":"班级；全班"},{"w":"my","zh":"我的"},{"w":"goodbye (bye)","zh":"再见"},{"w":"Mr","zh":"先生"}],"cloze":[{"q":"Good ______. I’m Peter.","a":"afternoon","zh":"下午","o":["what","name","class"],"p":6},{"q":"What’s your ______?","a":"name","zh":"名字","o":["what","afternoon","class"],"p":6},{"q":"Good afternoon, ______.","a":"class","zh":"班级；全班","o":["what","name","goodbye (bye)"],"p":6},{"q":"Goodbye, ______ Zhang.","a":"Mr","zh":"先生","o":["what","name","afternoon"],"p":7}],"order":[{"a":"Good afternoon. I’m Peter.","w":["Good","afternoon.","I’m","Peter."],"p":6},{"a":"Good afternoon, Miss Li.","w":["Good","afternoon,","Miss","Li."],"p":6},{"a":"My name is Beibei.","w":["My","name","is","Beibei."],"p":6},{"a":"Hello. Stand up, please.","w":["Hello.","Stand","up,","please."],"p":7},{"a":"My name is Jiajia.","w":["My","name","is","Jiajia."],"p":7},{"a":"My name is Benny.","w":["My","name","is","Benny."],"p":7},{"a":"Hi, Dino. I’m Taotao.","w":["Hi,","Dino.","I’m","Taotao."],"p":9},{"a":"Bye, Tim and Dino.","w":["Bye,","Tim","and","Dino."],"p":9},{"a":"Dd, Ee, Dd, Ee, let me see.","w":["Dd,","Ee,","Dd,","Ee,","let","me","see."],"p":10},{"a":"Ff, Gg, Ff, Gg, I can see.","w":["Ff,","Gg,","Ff,","Gg,","I","can","see."],"p":10},{"a":"Dd, Ee, Ff, Gg, follow me!","w":["Dd,","Ee,","Ff,","Gg,","follow","me!"],"p":10}]},{"unit_id":"en-g3a-u3","no":3,"name":"How old are you?","kind":"unit","theme":"Age","pages":{"printed_start":11,"printed_end":15},"objectives":["Ask someone’s age","Count from 1 to 10","Read letters Hh, Ii, Jj, Kk"],"big_question":"","look":[],"sentences":[{"t":"How old are you?","p":11},{"t":"I’m nine.","p":11},{"t":"I’m eight.","p":11},{"t":"I’m eight too.","p":11},{"t":"Thank you, Lingling.","p":11},{"t":"How old are you, Lulu?","p":11},{"t":"That’s great, Lulu.","p":11},{"t":"I’m six.","p":12},{"t":"Dino, how old are you?","p":14},{"t":"I don’t know.","p":14},{"t":"You’re six.","p":14},{"t":"How old are you, Tim?","p":14},{"t":"How old are you, Doggie?","p":14},{"t":"Woof, woof.","p":14},{"t":"He’s two.","p":14},{"t":"Let’s play a game.","p":15},{"t":"Let me say.","p":15},{"t":"Read and say.","p":15},{"t":"Learn and play.","p":15},{"t":"Four and three is...","p":15},{"t":"Seven and three is...","p":15}],"words":[{"w":"how","zh":"怎样；多少"},{"w":"old","zh":"（多少） 岁"},{"w":"are","zh":"是"},{"w":"you","zh":"你；你们"},{"w":"too","zh":"也"},{"w":"one","zh":"一"},{"w":"two","zh":"二"},{"w":"three","zh":"三"},{"w":"four","zh":"四"},{"w":"five","zh":"五"},{"w":"six","zh":"六"},{"w":"seven","zh":"七"},{"w":"eight","zh":"八"},{"w":"nine","zh":"九"},{"w":"ten","zh":"十"}],"cloze":[{"q":"______ old are you?","a":"how","zh":"怎样；多少","o":["too","one","two"],"p":11},{"q":"I’m ______.","a":"nine","zh":"九","o":["how","old","too"],"p":11},{"q":"I’m ______.","a":"eight","zh":"八","o":["how","old","too"],"p":11},{"q":"I’m eight ______.","a":"too","zh":"也","o":["how","old","one"],"p":11},{"q":"How ______ are you, Lulu?","a":"old","zh":"（多少） 岁","o":["too","two","three"],"p":11},{"q":"I’m ______.","a":"six","zh":"六","o":["how","old","too"],"p":12},{"q":"He’s ______.","a":"two","zh":"二","o":["how","old","one"],"p":14},{"q":"______ and three is...","a":"four","zh":"四","o":["how","old","too"],"p":15},{"q":"______ and three is...","a":"seven","zh":"七","o":["how","old","too"],"p":15}],"order":[{"a":"How old are you?","w":["How","old","are","you?"],"p":11},{"a":"How old are you, Lulu?","w":["How","old","are","you,","Lulu?"],"p":11},{"a":"Dino, how old are you?","w":["Dino,","how","old","are","you?"],"p":14},{"a":"How old are you, Tim?","w":["How","old","are","you,","Tim?"],"p":14},{"a":"How old are you, Doggie?","w":["How","old","are","you,","Doggie?"],"p":14},{"a":"Let’s play a game.","w":["Let’s","play","a","game."],"p":15}]},{"unit_id":"en-g3a-u4","no":4,"name":"This is my family","kind":"unit","theme":"Family","pages":{"printed_start":21,"printed_end":25},"objectives":["Name family members","Ask about the relations in a family","Read letters Ll, Mm, Nn, Oo, Pp"],"big_question":"","look":[],"sentences":[{"t":"Who’s he?","p":21},{"t":"He’s my brother, Dongdong.","p":21},{"t":"Say cheese!","p":21},{"t":"He’s my brother.","p":21},{"t":"Nice to meet you.","p":21},{"t":"This is my family.","p":21},{"t":"Nice to meet you too, Peter.","p":21},{"t":"She’s my mother.","p":22},{"t":"Who’s she?","p":22},{"t":"OK! This is my sister.","p":22},{"t":"He’s my grandfather.","p":22},{"t":"Ben and Aunt Carol.","p":24},{"t":"Hello, I’m Dino!","p":24},{"t":"Hi, Dino!","p":24},{"t":"This is my cousin, Lily.","p":24},{"t":"Nice to meet you too.","p":24},{"t":"Good afternoon, Tim.","p":24},{"t":"Lucy... Lily...","p":24},{"t":"These letters I can see.","p":25},{"t":"Read them after me.","p":25},{"t":"Draw and say.","p":25},{"t":"This is my father.","p":25},{"t":"His name is Jason.","p":25}],"words":[{"w":"this","zh":"这个"},{"w":"family","zh":"家庭；家人"},{"w":"mother (mum)","zh":"妈妈"},{"w":"father (dad)","zh":"爸爸"},{"w":"who","zh":"谁"},{"w":"who’s=who is","zh":""},{"w":"he","zh":"他"},{"w":"he’s=he is","zh":""},{"w":"brother","zh":"哥哥；弟弟"},{"w":"grandmother","zh":"奶奶；外婆"},{"w":"(grandma)","zh":""},{"w":"grandfather","zh":"爷爷；外公"},{"w":"(grandpa)","zh":""},{"w":"sister","zh":"姐姐；妹妹"},{"w":"she","zh":"她"}],"cloze":[{"q":"He’s my ______, Dongdong.","a":"brother","zh":"哥哥；弟弟","o":["family","mother (mum)","father (dad)"],"p":21},{"q":"This is my ______.","a":"family","zh":"家庭；家人","o":["mother (mum)","who","brother"],"p":21},{"q":"OK! This is my ______.","a":"sister","zh":"姐姐；妹妹","o":["family","mother (mum)","father (dad)"],"p":22},{"q":"He’s my ______.","a":"grandfather","zh":"爷爷；外公","o":["family","mother (mum)","father (dad)"],"p":22}],"order":[{"a":"He’s my brother, Dongdong.","w":["He’s","my","brother,","Dongdong."],"p":21},{"a":"Nice to meet you.","w":["Nice","to","meet","you."],"p":21},{"a":"This is my family.","w":["This","is","my","family."],"p":21},{"a":"Nice to meet you too, Peter.","w":["Nice","to","meet","you","too,","Peter."],"p":21},{"a":"OK! This is my sister.","w":["OK!","This","is","my","sister."],"p":22},{"a":"Ben and Aunt Carol.","w":["Ben","and","Aunt","Carol."],"p":24},{"a":"This is my cousin, Lily.","w":["This","is","my","cousin,","Lily."],"p":24},{"a":"Nice to meet you too.","w":["Nice","to","meet","you","too."],"p":24},{"a":"These letters I can see.","w":["These","letters","I","can","see."],"p":25},{"a":"Read them after me.","w":["Read","them","after","me."],"p":25},{"a":"This is my father.","w":["This","is","my","father."],"p":25},{"a":"His name is Jason.","w":["His","name","is","Jason."],"p":25}]},{"unit_id":"en-g3a-u5","no":5,"name":"Is this your pen?","kind":"unit","theme":"School things","pages":{"printed_start":26,"printed_end":30},"objectives":["Name school things","Ask about the ownership of something","Read letters Qq, Rr, Ss, Tt"],"big_question":"","look":[],"sentences":[{"t":"Is this your pen?","p":26},{"t":"Is this your pen, Benny?","p":26},{"t":"Is this your pen, Peter?","p":26},{"t":"No, it isn’t.","p":26},{"t":"Yes, it is.","p":26},{"t":"Is this your pencil?","p":26},{"t":"Is this your ruler?","p":26},{"t":"Is this a pen?","p":26},{"t":"OK. Thank you.","p":26},{"t":"Yes, it is. / No, it isn’t.","p":27},{"t":"Is this a/your pencil case?","p":27},{"t":"It’s a pencil.","p":27},{"t":"Is this...?","p":29},{"t":"Yes, yes...","p":29},{"t":"Dino, is this your ruler?","p":29},{"t":"This is my bag...","p":29},{"t":"And my football...","p":29},{"t":"Is Qq, Rr, Ss, Tt.","p":30},{"t":"Match and say.","p":30},{"t":"Is this a ruler?","p":30}],"words":[{"w":"pen","zh":"钢笔"},{"w":"a (an)","zh":"一（个；位）"},{"w":"no","zh":"不"},{"w":"it","zh":"它"},{"w":"it’s=it is","zh":""},{"w":"not","zh":"不；不是；没有"},{"w":"isn’t=is not","zh":""},{"w":"yes","zh":"是的"},{"w":"pencil","zh":"铅笔"},{"w":"ruler","zh":"尺子"},{"w":"book","zh":"书"},{"w":"pencil case","zh":"文具盒"},{"w":"schoolbag","zh":"书包"}],"cloze":[{"q":"Is this your ______?","a":"pen","zh":"钢笔","o":["a (an)","ruler","book"],"p":26},{"q":"Is this your ______?","a":"pencil","zh":"铅笔","o":["a (an)","ruler","book"],"p":26},{"q":"Is this your ______?","a":"ruler","zh":"尺子","o":["pen","a (an)","pencil"],"p":26}],"order":[{"a":"Is this your pen?","w":["Is","this","your","pen?"],"p":26},{"a":"Is this your pen, Benny?","w":["Is","this","your","pen,","Benny?"],"p":26},{"a":"Is this your pen, Peter?","w":["Is","this","your","pen,","Peter?"],"p":26},{"a":"Is this your pencil?","w":["Is","this","your","pencil?"],"p":26},{"a":"Is this your ruler?","w":["Is","this","your","ruler?"],"p":26},{"a":"Is this a pen?","w":["Is","this","a","pen?"],"p":26},{"a":"Yes, it is. / No, it isn’t.","w":["Yes,","it","is.","/","No,","it","isn’t."],"p":27},{"a":"Is this a/your pencil case?","w":["Is","this","a/your","pencil","case?"],"p":27},{"a":"Dino, is this your ruler?","w":["Dino,","is","this","your","ruler?"],"p":29},{"a":"Is Qq, Rr, Ss, Tt.","w":["Is","Qq,","Rr,","Ss,","Tt."],"p":30},{"a":"Is this a ruler?","w":["Is","this","a","ruler?"],"p":30}]},{"unit_id":"en-g3a-u6","no":6,"name":"Touch your head","kind":"unit","theme":"Body","pages":{"printed_start":31,"printed_end":35},"objectives":["Name body parts","Listen and act with your body","Read letters Uu, Vv, Ww, Xx, Yy, Zz"],"big_question":"","look":[],"sentences":[{"t":"Touch your head.","p":31},{"t":"Touch your feet.","p":31},{"t":"Touch your ear.","p":31},{"t":"Raise your leg.","p":31},{"t":"Raise your hand.","p":32},{"t":"Benny, you’re out.","p":32},{"t":"Follow me! Touch your head.","p":32},{"t":"Touch your ears and raise your leg.","p":32},{"t":"Hello, Robbie!","p":34},{"t":"Is this a robot, Tim?","p":34},{"t":"Hello, I’m Robbie!","p":34},{"t":"Touch your nose.","p":34},{"t":"Raise my hand.","p":34},{"t":"Touch my nose.","p":34},{"t":"Yes, it is.","p":34},{"t":"We all love you.","p":35},{"t":"Let’s go to bed.","p":35},{"t":"Let’s sing.","p":35}],"words":[{"w":"touch","zh":"摸；接触"},{"w":"head","zh":"头"},{"w":"raise","zh":"举起"},{"w":"hand","zh":"手"},{"w":"foot (pl. feet)","zh":"脚"},{"w":"leg","zh":"腿"},{"w":"ear","zh":"耳朵"},{"w":"eye","zh":"眼睛"},{"w":"nose","zh":"鼻子"},{"w":"mouth","zh":"嘴巴"}],"cloze":[{"q":"______ your head.","a":"touch","zh":"摸；接触","o":["raise","hand","foot (pl. feet)"],"p":31},{"q":"Touch your ______.","a":"ear","zh":"耳朵","o":["head","raise","hand"],"p":31},{"q":"______ your leg.","a":"raise","zh":"举起","o":["touch","head","hand"],"p":31},{"q":"Raise your ______.","a":"hand","zh":"手","o":["touch","foot (pl. feet)","leg"],"p":32},{"q":"Follow me! Touch your ______.","a":"head","zh":"头","o":["raise","foot (pl. feet)","leg"],"p":32},{"q":"Touch your ears and raise your ______.","a":"leg","zh":"腿","o":["head","hand","foot (pl. feet)"],"p":32},{"q":"Touch your ______.","a":"nose","zh":"鼻子","o":["head","raise","hand"],"p":34}],"order":[{"a":"Follow me! Touch your head.","w":["Follow","me!","Touch","your","head."],"p":32},{"a":"Touch your ears and raise your leg.","w":["Touch","your","ears","and","raise","your","leg."],"p":32},{"a":"Is this a robot, Tim?","w":["Is","this","a","robot,","Tim?"],"p":34},{"a":"We all love you.","w":["We","all","love","you."],"p":35},{"a":"Let’s go to bed.","w":["Let’s","go","to","bed."],"p":35}]},{"unit_id":"en-g3a-u7","no":7,"name":"What colour is it?","kind":"unit","theme":"Colours","pages":{"printed_start":41,"printed_end":45},"objectives":["Name some colours","Talk about colours of things"],"big_question":"","look":[],"sentences":[{"t":"It’s green.","p":41},{"t":"What colour is it?","p":41},{"t":"It’s yellow now.","p":41},{"t":"It’s red and yellow.","p":41},{"t":"It’s beautiful!","p":41},{"t":"Look! A rainbow!","p":41},{"t":"It’s blue and purple.","p":41},{"t":"It’s red.","p":42},{"t":"It’s yellow.","p":42},{"t":"It’s purple.","p":42},{"t":"This is a good way.","p":43},{"t":"Let’s colour and say.","p":43},{"t":"Red, yellow and blue.","p":43},{"t":"With colours I play.","p":43},{"t":"It’s green now!","p":44},{"t":"I like cakes.","p":44},{"t":"I want a cake.","p":44},{"t":"I make a cake.","p":44},{"t":"I eat a cake.","p":44},{"t":"Let’s sing and act.","p":45}],"words":[{"w":"colour","zh":"颜色"},{"w":"red","zh":"红色；红色的"},{"w":"yellow","zh":"黄色；黄色的"},{"w":"blue","zh":"蓝色；蓝色的"},{"w":"purple","zh":"紫色；紫色的"},{"w":"green","zh":"绿色；绿色的"},{"w":"orange","zh":"橙色；橙色的橙子；柑橘"},{"w":"pink","zh":"粉色；粉色的"},{"w":"white","zh":"白色；白色的"},{"w":"black","zh":"黑色；黑色的"}],"cloze":[{"q":"It’s ______.","a":"green","zh":"绿色；绿色的","o":["colour","red","yellow"],"p":41},{"q":"What ______ is it?","a":"colour","zh":"颜色","o":["red","yellow","blue"],"p":41},{"q":"It’s ______ now.","a":"yellow","zh":"黄色；黄色的","o":["colour","red","blue"],"p":41},{"q":"It’s ______ and yellow.","a":"red","zh":"红色；红色的","o":["colour","blue","purple"],"p":41},{"q":"It’s ______ and purple.","a":"blue","zh":"蓝色；蓝色的","o":["colour","red","yellow"],"p":41},{"q":"It’s ______.","a":"purple","zh":"紫色；紫色的","o":["colour","red","yellow"],"p":42}],"order":[{"a":"What colour is it?","w":["What","colour","is","it?"],"p":41},{"a":"It’s red and yellow.","w":["It’s","red","and","yellow."],"p":41},{"a":"It’s blue and purple.","w":["It’s","blue","and","purple."],"p":41},{"a":"This is a good way.","w":["This","is","a","good","way."],"p":43},{"a":"Let’s colour and say.","w":["Let’s","colour","and","say."],"p":43},{"a":"Red, yellow and blue.","w":["Red,","yellow","and","blue."],"p":43},{"a":"With colours I play.","w":["With","colours","I","play."],"p":43},{"a":"I want a cake.","w":["I","want","a","cake."],"p":44},{"a":"I make a cake.","w":["I","make","a","cake."],"p":44},{"a":"I eat a cake.","w":["I","eat","a","cake."],"p":44},{"a":"Let’s sing and act.","w":["Let’s","sing","and","act."],"p":45}]},{"unit_id":"en-g3a-u8","no":8,"name":"What’s this?","kind":"unit","theme":"Animals","pages":{"printed_start":46,"printed_end":50},"objectives":["Name some animals","Talk about animals"],"big_question":"","look":[],"sentences":[{"t":"What’s this?","p":46},{"t":"It’s a cow.","p":46},{"t":"It’s a pig.","p":46},{"t":"It’s lovely.","p":46},{"t":"It’s black and white.","p":46},{"t":"What’s that?","p":46},{"t":"It’s a dog.","p":46},{"t":"Quack, quack!","p":47},{"t":"Meow, meow!","p":47},{"t":"It’s a duck.","p":47},{"t":"It’s a cat.","p":47},{"t":"This is “d”.","p":48},{"t":"This is “o”.","p":48},{"t":"This is “g”.","p":48},{"t":"Honk, honk!","p":49},{"t":"Tim, what’s that?","p":49},{"t":"It’s a swan.","p":49},{"t":"Look! A white duck.","p":49},{"t":"No. It’s a goose.","p":49},{"t":"They’re different.","p":49},{"t":"A cat and a rat.","p":49},{"t":"A cap and a hat.","p":49},{"t":"The rat likes the cap.","p":49},{"t":"The cat likes the hat.","p":49},{"t":"A goose?","p":49},{"t":"I see.","p":49},{"t":"Let’s sing.","p":50}],"words":[{"w":"that","zh":"那个"},{"w":"cow","zh":"奶牛"},{"w":"pig","zh":"猪"},{"w":"dog","zh":"狗"},{"w":"sheep","zh":"羊；绵羊"},{"w":"duck","zh":"鸭子"},{"w":"horse","zh":"马"},{"w":"cat","zh":"猫"},{"w":"goose","zh":"鹅"}],"cloze":[{"q":"It’s a ______.","a":"cow","zh":"奶牛","o":["pig","dog","sheep"],"p":46},{"q":"It’s a ______.","a":"pig","zh":"猪","o":["cow","dog","sheep"],"p":46},{"q":"It’s a ______.","a":"dog","zh":"狗","o":["cow","pig","sheep"],"p":46},{"q":"It’s a ______.","a":"duck","zh":"鸭子","o":["cow","pig","sheep"],"p":47},{"q":"It’s a ______.","a":"cat","zh":"猫","o":["pig","dog","sheep"],"p":47},{"q":"No. It’s a ______.","a":"goose","zh":"鹅","o":["cow","pig","dog"],"p":49}],"order":[{"a":"It’s black and white.","w":["It’s","black","and","white."],"p":46},{"a":"Look! A white duck.","w":["Look!","A","white","duck."],"p":49},{"a":"No. It’s a goose.","w":["No.","It’s","a","goose."],"p":49},{"a":"A cat and a rat.","w":["A","cat","and","a","rat."],"p":49},{"a":"A cap and a hat.","w":["A","cap","and","a","hat."],"p":49},{"a":"The rat likes the cap.","w":["The","rat","likes","the","cap."],"p":49},{"a":"The cat likes the hat.","w":["The","cat","likes","the","hat."],"p":49}]},{"unit_id":"en-g3a-u9","no":9,"name":"I like apples","kind":"unit","theme":"Fruit","pages":{"printed_start":51,"printed_end":55},"objectives":["Name some fruit","Talk about fruit you like or don’t like"],"big_question":"","look":[],"sentences":[{"t":"Have some fruit, boys and girls.","p":51},{"t":"I like pears too.","p":51},{"t":"I don’t like lemons.","p":51},{"t":"Thanks! I like apples.","p":51},{"t":"I like oranges.","p":51},{"t":"I like pears.","p":51},{"t":"Thank you, Mr Yang.","p":51},{"t":"I like bananas.","p":52},{"t":"Is this a lemon?","p":52},{"t":"Yes, it is.","p":52},{"t":"I like lemons.","p":52},{"t":"I don’t like bananas.","p":52},{"t":"Match and say.","p":53},{"t":"I like apples.","p":53},{"t":"Tim, is this a ball?","p":54},{"t":"Can I have it?","p":54},{"t":"Yes. It’s sweet.","p":54},{"t":"I don’t like oranges.","p":54},{"t":"Oh! I like oranges now.","p":54},{"t":"No, it isn’t.","p":54},{"t":"It’s an orange.","p":54},{"t":"What’s in the bag?","p":54},{"t":"A book’s in the bag.","p":54},{"t":"What’s in the book?","p":54},{"t":"A picture of the bag.","p":54},{"t":"Fill in the words.","p":55}],"words":[{"w":"like","zh":"喜欢"},{"w":"apple","zh":"苹果"},{"w":"have","zh":"吃；喝"},{"w":"fruit","zh":"水果"},{"w":"pear","zh":"梨"},{"w":"don’t=do not","zh":""},{"w":"lemon","zh":"柠檬"},{"w":"banana","zh":"香蕉"},{"w":"watermelon","zh":"西瓜"}],"cloze":[{"q":"______ some fruit, boys and girls.","a":"have","zh":"吃；喝","o":["apple","pear","lemon"],"p":51},{"q":"I like ______ too.","a":"pear","zh":"梨","o":["apple","have","fruit"],"p":51},{"q":"I don’t like ______.","a":"lemon","zh":"柠檬","o":["apple","have","fruit"],"p":51},{"q":"Thanks! I like ______.","a":"apple","zh":"苹果","o":["have","fruit","pear"],"p":51},{"q":"I like ______.","a":"banana","zh":"香蕉","o":["apple","have","fruit"],"p":52}],"order":[{"a":"Have some fruit, boys and girls.","w":["Have","some","fruit,","boys","and","girls."],"p":51},{"a":"I like pears too.","w":["I","like","pears","too."],"p":51},{"a":"I don’t like lemons.","w":["I","don’t","like","lemons."],"p":51},{"a":"Thanks! I like apples.","w":["Thanks!","I","like","apples."],"p":51},{"a":"Thank you, Mr Yang.","w":["Thank","you,","Mr","Yang."],"p":51},{"a":"Is this a lemon?","w":["Is","this","a","lemon?"],"p":52},{"a":"I don’t like bananas.","w":["I","don’t","like","bananas."],"p":52},{"a":"Tim, is this a ball?","w":["Tim,","is","this","a","ball?"],"p":54},{"a":"Can I have it?","w":["Can","I","have","it?"],"p":54},{"a":"I don’t like oranges.","w":["I","don’t","like","oranges."],"p":54},{"a":"Oh! I like oranges now.","w":["Oh!","I","like","oranges","now."],"p":54},{"a":"What’s in the bag?","w":["What’s","in","the","bag?"],"p":54},{"a":"A book’s in the bag.","w":["A","book’s","in","the","bag."],"p":54},{"a":"What’s in the book?","w":["What’s","in","the","book?"],"p":54}]},{"unit_id":"en-g3a-u10","no":10,"name":"Happy birthday!","kind":"unit","theme":"Birthdays","pages":{"printed_start":56,"printed_end":60},"objectives":["Say “Happy birthday”","Understand the culture of birthdays","Show thanks when taking gifts"],"big_question":"","look":[],"sentences":[{"t":"Happy birthday!","p":56},{"t":"Happy birthday, Anne!","p":56},{"t":"Thank you all!","p":56},{"t":"Here is a gift for you.","p":56},{"t":"Here is a doll for you.","p":56},{"t":"Happy birthday, Mum!","p":56},{"t":"Thank you!","p":56},{"t":"It’s a storybook. I really like it.","p":56},{"t":"And a birthday card for you.","p":56},{"t":"It’s a toy. Thank you!","p":57},{"t":"Happy birthday! Here is a gift for you.","p":57},{"t":"Let’s work in groups.","p":58},{"t":"Ten. I’m ten.","p":58},{"t":"Happy birthday to you!","p":59},{"t":"Thank you, Tim!","p":59},{"t":"Count the candies.","p":59},{"t":"Share with Cody.","p":59},{"t":"Let’s sing.","p":60},{"t":"Happy Birthday to You!","p":60}],"words":[{"w":"happy","zh":"快乐的"},{"w":"birthday","zh":"生日"},{"w":"thank","zh":"谢谢"},{"w":"here","zh":"（在） 这里"},{"w":"gift","zh":"礼物"},{"w":"for","zh":"给"},{"w":"storybook","zh":"故事书"},{"w":"doll","zh":"玩偶；玩具娃娃"},{"w":"card","zh":"卡片"},{"w":"cake","zh":"蛋糕"},{"w":"toy","zh":"玩具"},{"w":"picture","zh":"图画；照片"}],"cloze":[{"q":"______ birthday!","a":"happy","zh":"快乐的","o":["thank","gift","storybook"],"p":56},{"q":"Happy ______, Anne!","a":"birthday","zh":"生日","o":["thank","here","gift"],"p":56},{"q":"______ you all!","a":"thank","zh":"谢谢","o":["happy","birthday","here"],"p":56},{"q":"______ is a gift for you.","a":"here","zh":"（在） 这里","o":["birthday","thank","storybook"],"p":56},{"q":"Here is a ______ for you.","a":"doll","zh":"玩偶；玩具娃娃","o":["happy","birthday","thank"],"p":56},{"q":"It’s a ______. I really like it.","a":"storybook","zh":"故事书","o":["happy","birthday","thank"],"p":56},{"q":"And a birthday ______ for you.","a":"card","zh":"卡片","o":["happy","thank","here"],"p":56},{"q":"It’s a ______. Thank you!","a":"toy","zh":"玩具","o":["happy","birthday","here"],"p":57},{"q":"Happy birthday! Here is a ______ for you.","a":"gift","zh":"礼物","o":["thank","storybook","doll"],"p":57}],"order":[{"a":"Here is a gift for you.","w":["Here","is","a","gift","for","you."],"p":56},{"a":"Here is a doll for you.","w":["Here","is","a","doll","for","you."],"p":56},{"a":"It’s a storybook. I really like it.","w":["It’s","a","storybook.","I","really","like","it."],"p":56},{"a":"And a birthday card for you.","w":["And","a","birthday","card","for","you."],"p":56},{"a":"It’s a toy. Thank you!","w":["It’s","a","toy.","Thank","you!"],"p":57},{"a":"Happy birthday! Here is a gift for you.","w":["Happy","birthday!","Here","is","a","gift","for","you."],"p":57},{"a":"Let’s work in groups.","w":["Let’s","work","in","groups."],"p":58},{"a":"Happy birthday to you!","w":["Happy","birthday","to","you!"],"p":59},{"a":"Happy Birthday to You!","w":["Happy","Birthday","to","You!"],"p":60}]}],"stats":{"sentences":226,"words":111}};
+var DATA = {"book_id":"en-g3a","title":"义务教育教科书·英语 三年级上册","units":[{"unit_id":"en-g3a-u1","no":1,"name":"Hello!","kind":"unit","theme":"Greetings","pages":{"printed_start":1,"printed_end":5},"objectives":["Greet people","Say your name","Read letters Aa, Bb, Cc"],"oep":["start",null,"start"],"big_question":"","look":[],"sentences":[{"t":"Hello, I’m Peter.","p":1},{"t":"Hello, I’m Lingling.","p":1},{"t":"Good morning.","p":1},{"t":"I’m Mingming.","p":1},{"t":"Good morning, Mingming.","p":1},{"t":"I’m Anne.","p":1},{"t":"Hello, Lingling. I’m Peter.","p":1},{"t":"Good morning, Miss Li.","p":1},{"t":"Hello, Peter.","p":1},{"t":"I’m Miss Li.","p":1},{"t":"Good morning, Anne.","p":2},{"t":"Hello, I’m Miss Li.","p":2},{"t":"Hi, I’m Anne.","p":2},{"t":"Morning, I’m Peter.","p":2},{"t":"Hello, I’m...","p":2},{"t":"Dino Dinosaur.","p":4},{"t":"Hello, I’m Tim.","p":4},{"t":"Help! Help!","p":4},{"t":"Thank you.","p":4},{"t":"You’re welcome.","p":4},{"t":"Let’s sing.","p":5},{"t":"Aa, Bb, Cc.","p":5},{"t":"We learn Aa, Bb, Cc.","p":5},{"t":"We say Aa, Bb, Cc.","p":5},{"t":"We sing Aa, Bb, Cc.","p":5},{"t":"We like Aa, Bb, Cc.","p":5}],"words":[{"w":"hello","zh":"你好"},{"w":"I","zh":"我"},{"w":"am","zh":"是"},{"w":"I’m=I am","zh":""},{"w":"good","zh":"好的"},{"w":"morning","zh":"早上"},{"w":"Miss","zh":"老师（对女教师的尊称）"},{"w":"hi","zh":"你好"}],"cloze":[{"q":"______, I’m Peter.","a":"hello","zh":"你好","o":["good","morning","Miss"],"p":1},{"q":"______ morning.","a":"good","zh":"好的","o":["hello","Miss","hi"],"p":1},{"q":"Good ______, Mingming.","a":"morning","zh":"早上","o":["hello","hi","what"],"p":1},{"q":"Good morning, ______ Li.","a":"Miss","zh":"老师（对女教师的尊称）","o":["hello","hi","what"],"p":1},{"q":"______, I’m Anne.","a":"hi","zh":"你好","o":["good","morning","Miss"],"p":2}],"order":[{"a":"Hello, Lingling. I’m Peter.","w":["Hello,","Lingling.","I’m","Peter."],"p":1},{"a":"Good morning, Miss Li.","w":["Good","morning,","Miss","Li."],"p":1},{"a":"Hello, I’m Miss Li.","w":["Hello,","I’m","Miss","Li."],"p":2},{"a":"We learn Aa, Bb, Cc.","w":["We","learn","Aa,","Bb,","Cc."],"p":5},{"a":"We say Aa, Bb, Cc.","w":["We","say","Aa,","Bb,","Cc."],"p":5},{"a":"We sing Aa, Bb, Cc.","w":["We","sing","Aa,","Bb,","Cc."],"p":5},{"a":"We like Aa, Bb, Cc.","w":["We","like","Aa,","Bb,","Cc."],"p":5}],"extras":[]},{"unit_id":"en-g3a-u2","no":2,"name":"What’s your name?","kind":"unit","theme":"Names","pages":{"printed_start":6,"printed_end":10},"objectives":["Ask someone’s name","Say goodbye","Read letters Dd, Ee, Ff, Gg"],"oep":[null,null,null],"big_question":"","look":[],"sentences":[{"t":"Good afternoon. I’m Peter.","p":6},{"t":"What’s your name?","p":6},{"t":"Hi, I’m Anne.","p":6},{"t":"Good afternoon, class.","p":6},{"t":"Good afternoon, Miss Li.","p":6},{"t":"Goodbye, Miss Li.","p":6},{"t":"Bye, Peter.","p":6},{"t":"Goodbye, Beibei.","p":6},{"t":"Good afternoon, Peter.","p":6},{"t":"My name is Beibei.","p":6},{"t":"Hi, Anne.","p":6},{"t":"Hello. Stand up, please.","p":7},{"t":"My name is Jiajia.","p":7},{"t":"Miss Li.","p":7},{"t":"Goodbye, Mr Zhang.","p":7},{"t":"My name is Benny.","p":7},{"t":"Good afternoon, Tim.","p":9},{"t":"Good afternoon, Dino.","p":9},{"t":"Hello, I’m Dino.","p":9},{"t":"Hi, Dino. I’m Taotao.","p":9},{"t":"Bye, Taotao.","p":9},{"t":"Bye, Tim and Dino.","p":9},{"t":"Dd, Ee, Dd, Ee, let me see.","p":10},{"t":"Ff, Gg, Ff, Gg, I can see.","p":10},{"t":"Dd, Ee, Ff, Gg, follow me!","p":10},{"t":"Make a card.","p":10}],"words":[{"w":"what","zh":"什么"},{"w":"is","zh":"是"},{"w":"what’s=what is","zh":""},{"w":"your","zh":"你的；你们的"},{"w":"name","zh":"名字"},{"w":"afternoon","zh":"下午"},{"w":"class","zh":"班级；全班"},{"w":"my","zh":"我的"},{"w":"goodbye (bye)","zh":"再见"},{"w":"Mr","zh":"先生"}],"cloze":[{"q":"Good ______. I’m Peter.","a":"afternoon","zh":"下午","o":["what","name","class"],"p":6},{"q":"What’s your ______?","a":"name","zh":"名字","o":["what","afternoon","class"],"p":6},{"q":"Good afternoon, ______.","a":"class","zh":"班级；全班","o":["what","name","goodbye (bye)"],"p":6},{"q":"Goodbye, ______ Zhang.","a":"Mr","zh":"先生","o":["what","name","afternoon"],"p":7}],"order":[{"a":"Good afternoon. I’m Peter.","w":["Good","afternoon.","I’m","Peter."],"p":6},{"a":"Good afternoon, Miss Li.","w":["Good","afternoon,","Miss","Li."],"p":6},{"a":"My name is Beibei.","w":["My","name","is","Beibei."],"p":6},{"a":"Hello. Stand up, please.","w":["Hello.","Stand","up,","please."],"p":7},{"a":"My name is Jiajia.","w":["My","name","is","Jiajia."],"p":7},{"a":"My name is Benny.","w":["My","name","is","Benny."],"p":7},{"a":"Hi, Dino. I’m Taotao.","w":["Hi,","Dino.","I’m","Taotao."],"p":9},{"a":"Bye, Tim and Dino.","w":["Bye,","Tim","and","Dino."],"p":9},{"a":"Dd, Ee, Dd, Ee, let me see.","w":["Dd,","Ee,","Dd,","Ee,","let","me","see."],"p":10},{"a":"Ff, Gg, Ff, Gg, I can see.","w":["Ff,","Gg,","Ff,","Gg,","I","can","see."],"p":10},{"a":"Dd, Ee, Ff, Gg, follow me!","w":["Dd,","Ee,","Ff,","Gg,","follow","me!"],"p":10}],"extras":[]},{"unit_id":"en-g3a-u3","no":3,"name":"How old are you?","kind":"unit","theme":"Age","pages":{"printed_start":11,"printed_end":15},"objectives":["Ask someone’s age","Count from 1 to 10","Read letters Hh, Ii, Jj, Kk"],"oep":[null,"start",null],"big_question":"","look":[],"sentences":[{"t":"How old are you?","p":11},{"t":"I’m nine.","p":11},{"t":"I’m eight.","p":11},{"t":"I’m eight too.","p":11},{"t":"Thank you, Lingling.","p":11},{"t":"How old are you, Lulu?","p":11},{"t":"That’s great, Lulu.","p":11},{"t":"I’m six.","p":12},{"t":"Dino, how old are you?","p":14},{"t":"I don’t know.","p":14},{"t":"You’re six.","p":14},{"t":"How old are you, Tim?","p":14},{"t":"How old are you, Doggie?","p":14},{"t":"Woof, woof.","p":14},{"t":"He’s two.","p":14},{"t":"Let’s play a game.","p":15},{"t":"Let me say.","p":15},{"t":"Read and say.","p":15},{"t":"Learn and play.","p":15},{"t":"Four and three is...","p":15},{"t":"Seven and three is...","p":15}],"words":[{"w":"how","zh":"怎样；多少"},{"w":"old","zh":"（多少） 岁"},{"w":"are","zh":"是"},{"w":"you","zh":"你；你们"},{"w":"too","zh":"也"},{"w":"one","zh":"一"},{"w":"two","zh":"二"},{"w":"three","zh":"三"},{"w":"four","zh":"四"},{"w":"five","zh":"五"},{"w":"six","zh":"六"},{"w":"seven","zh":"七"},{"w":"eight","zh":"八"},{"w":"nine","zh":"九"},{"w":"ten","zh":"十"}],"cloze":[{"q":"______ old are you?","a":"how","zh":"怎样；多少","o":["too","one","two"],"p":11},{"q":"I’m ______.","a":"nine","zh":"九","o":["how","old","too"],"p":11},{"q":"I’m ______.","a":"eight","zh":"八","o":["how","old","too"],"p":11},{"q":"I’m eight ______.","a":"too","zh":"也","o":["how","old","one"],"p":11},{"q":"How ______ are you, Lulu?","a":"old","zh":"（多少） 岁","o":["too","two","three"],"p":11},{"q":"I’m ______.","a":"six","zh":"六","o":["how","old","too"],"p":12},{"q":"He’s ______.","a":"two","zh":"二","o":["how","old","one"],"p":14},{"q":"______ and three is...","a":"four","zh":"四","o":["how","old","too"],"p":15},{"q":"______ and three is...","a":"seven","zh":"七","o":["how","old","too"],"p":15}],"order":[{"a":"How old are you?","w":["How","old","are","you?"],"p":11},{"a":"How old are you, Lulu?","w":["How","old","are","you,","Lulu?"],"p":11},{"a":"Dino, how old are you?","w":["Dino,","how","old","are","you?"],"p":14},{"a":"How old are you, Tim?","w":["How","old","are","you,","Tim?"],"p":14},{"a":"How old are you, Doggie?","w":["How","old","are","you,","Doggie?"],"p":14},{"a":"Let’s play a game.","w":["Let’s","play","a","game."],"p":15}],"extras":[]},{"unit_id":"en-g3a-u4","no":4,"name":"This is my family","kind":"unit","theme":"Family","pages":{"printed_start":21,"printed_end":25},"objectives":["Name family members","Ask about the relations in a family","Read letters Ll, Mm, Nn, Oo, Pp"],"oep":["start",null,null],"big_question":"","look":[],"sentences":[{"t":"Who’s he?","p":21},{"t":"He’s my brother, Dongdong.","p":21},{"t":"Say cheese!","p":21},{"t":"He’s my brother.","p":21},{"t":"Nice to meet you.","p":21},{"t":"This is my family.","p":21},{"t":"Nice to meet you too, Peter.","p":21},{"t":"She’s my mother.","p":22},{"t":"Who’s she?","p":22},{"t":"OK! This is my sister.","p":22},{"t":"He’s my grandfather.","p":22},{"t":"Ben and Aunt Carol.","p":24},{"t":"Hello, I’m Dino!","p":24},{"t":"Hi, Dino!","p":24},{"t":"This is my cousin, Lily.","p":24},{"t":"Nice to meet you too.","p":24},{"t":"Good afternoon, Tim.","p":24},{"t":"Lucy... Lily...","p":24},{"t":"These letters I can see.","p":25},{"t":"Read them after me.","p":25},{"t":"Draw and say.","p":25},{"t":"This is my father.","p":25},{"t":"His name is Jason.","p":25}],"words":[{"w":"this","zh":"这个"},{"w":"family","zh":"家庭；家人"},{"w":"mother (mum)","zh":"妈妈"},{"w":"father (dad)","zh":"爸爸"},{"w":"who","zh":"谁"},{"w":"who’s=who is","zh":""},{"w":"he","zh":"他"},{"w":"he’s=he is","zh":""},{"w":"brother","zh":"哥哥；弟弟"},{"w":"grandmother","zh":"奶奶；外婆"},{"w":"(grandma)","zh":""},{"w":"grandfather","zh":"爷爷；外公"},{"w":"(grandpa)","zh":""},{"w":"sister","zh":"姐姐；妹妹"},{"w":"she","zh":"她"}],"cloze":[{"q":"He’s my ______, Dongdong.","a":"brother","zh":"哥哥；弟弟","o":["family","mother (mum)","father (dad)"],"p":21},{"q":"This is my ______.","a":"family","zh":"家庭；家人","o":["mother (mum)","who","brother"],"p":21},{"q":"OK! This is my ______.","a":"sister","zh":"姐姐；妹妹","o":["family","mother (mum)","father (dad)"],"p":22},{"q":"He’s my ______.","a":"grandfather","zh":"爷爷；外公","o":["family","mother (mum)","father (dad)"],"p":22}],"order":[{"a":"He’s my brother, Dongdong.","w":["He’s","my","brother,","Dongdong."],"p":21},{"a":"Nice to meet you.","w":["Nice","to","meet","you."],"p":21},{"a":"This is my family.","w":["This","is","my","family."],"p":21},{"a":"Nice to meet you too, Peter.","w":["Nice","to","meet","you","too,","Peter."],"p":21},{"a":"OK! This is my sister.","w":["OK!","This","is","my","sister."],"p":22},{"a":"Ben and Aunt Carol.","w":["Ben","and","Aunt","Carol."],"p":24},{"a":"This is my cousin, Lily.","w":["This","is","my","cousin,","Lily."],"p":24},{"a":"Nice to meet you too.","w":["Nice","to","meet","you","too."],"p":24},{"a":"These letters I can see.","w":["These","letters","I","can","see."],"p":25},{"a":"Read them after me.","w":["Read","them","after","me."],"p":25},{"a":"This is my father.","w":["This","is","my","father."],"p":25},{"a":"His name is Jason.","w":["His","name","is","Jason."],"p":25}],"extras":[]},{"unit_id":"en-g3a-u5","no":5,"name":"Is this your pen?","kind":"unit","theme":"School things","pages":{"printed_start":26,"printed_end":30},"objectives":["Name school things","Ask about the ownership of something","Read letters Qq, Rr, Ss, Tt"],"oep":["start",null,null],"big_question":"","look":[],"sentences":[{"t":"Is this your pen?","p":26},{"t":"Is this your pen, Benny?","p":26},{"t":"Is this your pen, Peter?","p":26},{"t":"No, it isn’t.","p":26},{"t":"Yes, it is.","p":26},{"t":"Is this your pencil?","p":26},{"t":"Is this your ruler?","p":26},{"t":"Is this a pen?","p":26},{"t":"OK. Thank you.","p":26},{"t":"Yes, it is. / No, it isn’t.","p":27},{"t":"Is this a/your pencil case?","p":27},{"t":"It’s a pencil.","p":27},{"t":"Is this...?","p":29},{"t":"Yes, yes...","p":29},{"t":"Dino, is this your ruler?","p":29},{"t":"This is my bag...","p":29},{"t":"And my football...","p":29},{"t":"Is Qq, Rr, Ss, Tt.","p":30},{"t":"Match and say.","p":30},{"t":"Is this a ruler?","p":30}],"words":[{"w":"pen","zh":"钢笔"},{"w":"a (an)","zh":"一（个；位）"},{"w":"no","zh":"不"},{"w":"it","zh":"它"},{"w":"it’s=it is","zh":""},{"w":"not","zh":"不；不是；没有"},{"w":"isn’t=is not","zh":""},{"w":"yes","zh":"是的"},{"w":"pencil","zh":"铅笔"},{"w":"ruler","zh":"尺子"},{"w":"book","zh":"书"},{"w":"pencil case","zh":"文具盒"},{"w":"schoolbag","zh":"书包"}],"cloze":[{"q":"Is this your ______?","a":"pen","zh":"钢笔","o":["a (an)","ruler","book"],"p":26},{"q":"Is this your ______?","a":"pencil","zh":"铅笔","o":["a (an)","ruler","book"],"p":26},{"q":"Is this your ______?","a":"ruler","zh":"尺子","o":["pen","a (an)","pencil"],"p":26}],"order":[{"a":"Is this your pen?","w":["Is","this","your","pen?"],"p":26},{"a":"Is this your pen, Benny?","w":["Is","this","your","pen,","Benny?"],"p":26},{"a":"Is this your pen, Peter?","w":["Is","this","your","pen,","Peter?"],"p":26},{"a":"Is this your pencil?","w":["Is","this","your","pencil?"],"p":26},{"a":"Is this your ruler?","w":["Is","this","your","ruler?"],"p":26},{"a":"Is this a pen?","w":["Is","this","a","pen?"],"p":26},{"a":"Yes, it is. / No, it isn’t.","w":["Yes,","it","is.","/","No,","it","isn’t."],"p":27},{"a":"Is this a/your pencil case?","w":["Is","this","a/your","pencil","case?"],"p":27},{"a":"Dino, is this your ruler?","w":["Dino,","is","this","your","ruler?"],"p":29},{"a":"Is Qq, Rr, Ss, Tt.","w":["Is","Qq,","Rr,","Ss,","Tt."],"p":30},{"a":"Is this a ruler?","w":["Is","this","a","ruler?"],"p":30}],"extras":[]},{"unit_id":"en-g3a-u6","no":6,"name":"Touch your head","kind":"unit","theme":"Body","pages":{"printed_start":31,"printed_end":35},"objectives":["Name body parts","Listen and act with your body","Read letters Uu, Vv, Ww, Xx, Yy, Zz"],"oep":["start",null,null],"big_question":"","look":[],"sentences":[{"t":"Touch your head.","p":31},{"t":"Touch your feet.","p":31},{"t":"Touch your ear.","p":31},{"t":"Raise your leg.","p":31},{"t":"Raise your hand.","p":32},{"t":"Benny, you’re out.","p":32},{"t":"Follow me! Touch your head.","p":32},{"t":"Touch your ears and raise your leg.","p":32},{"t":"Hello, Robbie!","p":34},{"t":"Is this a robot, Tim?","p":34},{"t":"Hello, I’m Robbie!","p":34},{"t":"Touch your nose.","p":34},{"t":"Raise my hand.","p":34},{"t":"Touch my nose.","p":34},{"t":"Yes, it is.","p":34},{"t":"We all love you.","p":35},{"t":"Let’s go to bed.","p":35},{"t":"Let’s sing.","p":35}],"words":[{"w":"touch","zh":"摸；接触"},{"w":"head","zh":"头"},{"w":"raise","zh":"举起"},{"w":"hand","zh":"手"},{"w":"foot (pl. feet)","zh":"脚"},{"w":"leg","zh":"腿"},{"w":"ear","zh":"耳朵"},{"w":"eye","zh":"眼睛"},{"w":"nose","zh":"鼻子"},{"w":"mouth","zh":"嘴巴"}],"cloze":[{"q":"______ your head.","a":"touch","zh":"摸；接触","o":["raise","hand","foot (pl. feet)"],"p":31},{"q":"Touch your ______.","a":"ear","zh":"耳朵","o":["head","raise","hand"],"p":31},{"q":"______ your leg.","a":"raise","zh":"举起","o":["touch","head","hand"],"p":31},{"q":"Raise your ______.","a":"hand","zh":"手","o":["touch","foot (pl. feet)","leg"],"p":32},{"q":"Follow me! Touch your ______.","a":"head","zh":"头","o":["raise","foot (pl. feet)","leg"],"p":32},{"q":"Touch your ears and raise your ______.","a":"leg","zh":"腿","o":["head","hand","foot (pl. feet)"],"p":32},{"q":"Touch your ______.","a":"nose","zh":"鼻子","o":["head","raise","hand"],"p":34}],"order":[{"a":"Follow me! Touch your head.","w":["Follow","me!","Touch","your","head."],"p":32},{"a":"Touch your ears and raise your leg.","w":["Touch","your","ears","and","raise","your","leg."],"p":32},{"a":"Is this a robot, Tim?","w":["Is","this","a","robot,","Tim?"],"p":34},{"a":"We all love you.","w":["We","all","love","you."],"p":35},{"a":"Let’s go to bed.","w":["Let’s","go","to","bed."],"p":35}],"extras":[]},{"unit_id":"en-g3a-u7","no":7,"name":"What colour is it?","kind":"unit","theme":"Colours","pages":{"printed_start":41,"printed_end":45},"objectives":["Name some colours","Talk about colours of things"],"oep":["start",null],"big_question":"","look":[],"sentences":[{"t":"It’s green.","p":41},{"t":"What colour is it?","p":41},{"t":"It’s yellow now.","p":41},{"t":"It’s red and yellow.","p":41},{"t":"It’s beautiful!","p":41},{"t":"Look! A rainbow!","p":41},{"t":"It’s blue and purple.","p":41},{"t":"It’s red.","p":42},{"t":"It’s yellow.","p":42},{"t":"It’s purple.","p":42},{"t":"This is a good way.","p":43},{"t":"Let’s colour and say.","p":43},{"t":"Red, yellow and blue.","p":43},{"t":"With colours I play.","p":43},{"t":"It’s green now!","p":44},{"t":"I like cakes.","p":44},{"t":"I want a cake.","p":44},{"t":"I make a cake.","p":44},{"t":"I eat a cake.","p":44},{"t":"Let’s sing and act.","p":45}],"words":[{"w":"colour","zh":"颜色"},{"w":"red","zh":"红色；红色的"},{"w":"yellow","zh":"黄色；黄色的"},{"w":"blue","zh":"蓝色；蓝色的"},{"w":"purple","zh":"紫色；紫色的"},{"w":"green","zh":"绿色；绿色的"},{"w":"orange","zh":"橙色；橙色的橙子；柑橘"},{"w":"pink","zh":"粉色；粉色的"},{"w":"white","zh":"白色；白色的"},{"w":"black","zh":"黑色；黑色的"}],"cloze":[{"q":"It’s ______.","a":"green","zh":"绿色；绿色的","o":["colour","red","yellow"],"p":41},{"q":"What ______ is it?","a":"colour","zh":"颜色","o":["red","yellow","blue"],"p":41},{"q":"It’s ______ now.","a":"yellow","zh":"黄色；黄色的","o":["colour","red","blue"],"p":41},{"q":"It’s ______ and yellow.","a":"red","zh":"红色；红色的","o":["colour","blue","purple"],"p":41},{"q":"It’s ______ and purple.","a":"blue","zh":"蓝色；蓝色的","o":["colour","red","yellow"],"p":41},{"q":"It’s ______.","a":"purple","zh":"紫色；紫色的","o":["colour","red","yellow"],"p":42}],"order":[{"a":"What colour is it?","w":["What","colour","is","it?"],"p":41},{"a":"It’s red and yellow.","w":["It’s","red","and","yellow."],"p":41},{"a":"It’s blue and purple.","w":["It’s","blue","and","purple."],"p":41},{"a":"This is a good way.","w":["This","is","a","good","way."],"p":43},{"a":"Let’s colour and say.","w":["Let’s","colour","and","say."],"p":43},{"a":"Red, yellow and blue.","w":["Red,","yellow","and","blue."],"p":43},{"a":"With colours I play.","w":["With","colours","I","play."],"p":43},{"a":"I want a cake.","w":["I","want","a","cake."],"p":44},{"a":"I make a cake.","w":["I","make","a","cake."],"p":44},{"a":"I eat a cake.","w":["I","eat","a","cake."],"p":44},{"a":"Let’s sing and act.","w":["Let’s","sing","and","act."],"p":45}],"extras":[]},{"unit_id":"en-g3a-u8","no":8,"name":"What’s this?","kind":"unit","theme":"Animals","pages":{"printed_start":46,"printed_end":50},"objectives":["Name some animals","Talk about animals"],"oep":["start",null],"big_question":"","look":[],"sentences":[{"t":"What’s this?","p":46},{"t":"It’s a cow.","p":46},{"t":"It’s a pig.","p":46},{"t":"It’s lovely.","p":46},{"t":"It’s black and white.","p":46},{"t":"What’s that?","p":46},{"t":"It’s a dog.","p":46},{"t":"Quack, quack!","p":47},{"t":"Meow, meow!","p":47},{"t":"It’s a duck.","p":47},{"t":"It’s a cat.","p":47},{"t":"This is “d”.","p":48},{"t":"This is “o”.","p":48},{"t":"This is “g”.","p":48},{"t":"Honk, honk!","p":49},{"t":"Tim, what’s that?","p":49},{"t":"It’s a swan.","p":49},{"t":"Look! A white duck.","p":49},{"t":"No. It’s a goose.","p":49},{"t":"They’re different.","p":49},{"t":"A cat and a rat.","p":49},{"t":"A cap and a hat.","p":49},{"t":"The rat likes the cap.","p":49},{"t":"The cat likes the hat.","p":49},{"t":"A goose?","p":49},{"t":"I see.","p":49},{"t":"Let’s sing.","p":50}],"words":[{"w":"that","zh":"那个"},{"w":"cow","zh":"奶牛"},{"w":"pig","zh":"猪"},{"w":"dog","zh":"狗"},{"w":"sheep","zh":"羊；绵羊"},{"w":"duck","zh":"鸭子"},{"w":"horse","zh":"马"},{"w":"cat","zh":"猫"},{"w":"goose","zh":"鹅"}],"cloze":[{"q":"It’s a ______.","a":"cow","zh":"奶牛","o":["pig","dog","sheep"],"p":46},{"q":"It’s a ______.","a":"pig","zh":"猪","o":["cow","dog","sheep"],"p":46},{"q":"It’s a ______.","a":"dog","zh":"狗","o":["cow","pig","sheep"],"p":46},{"q":"It’s a ______.","a":"duck","zh":"鸭子","o":["cow","pig","sheep"],"p":47},{"q":"It’s a ______.","a":"cat","zh":"猫","o":["pig","dog","sheep"],"p":47},{"q":"No. It’s a ______.","a":"goose","zh":"鹅","o":["cow","pig","dog"],"p":49}],"order":[{"a":"It’s black and white.","w":["It’s","black","and","white."],"p":46},{"a":"Look! A white duck.","w":["Look!","A","white","duck."],"p":49},{"a":"No. It’s a goose.","w":["No.","It’s","a","goose."],"p":49},{"a":"A cat and a rat.","w":["A","cat","and","a","rat."],"p":49},{"a":"A cap and a hat.","w":["A","cap","and","a","hat."],"p":49},{"a":"The rat likes the cap.","w":["The","rat","likes","the","cap."],"p":49},{"a":"The cat likes the hat.","w":["The","cat","likes","the","hat."],"p":49}],"extras":[]},{"unit_id":"en-g3a-u9","no":9,"name":"I like apples","kind":"unit","theme":"Fruit","pages":{"printed_start":51,"printed_end":55},"objectives":["Name some fruit","Talk about fruit you like or don’t like"],"oep":["start",null],"big_question":"","look":[],"sentences":[{"t":"Have some fruit, boys and girls.","p":51},{"t":"I like pears too.","p":51},{"t":"I don’t like lemons.","p":51},{"t":"Thanks! I like apples.","p":51},{"t":"I like oranges.","p":51},{"t":"I like pears.","p":51},{"t":"Thank you, Mr Yang.","p":51},{"t":"I like bananas.","p":52},{"t":"Is this a lemon?","p":52},{"t":"Yes, it is.","p":52},{"t":"I like lemons.","p":52},{"t":"I don’t like bananas.","p":52},{"t":"Match and say.","p":53},{"t":"I like apples.","p":53},{"t":"Tim, is this a ball?","p":54},{"t":"Can I have it?","p":54},{"t":"Yes. It’s sweet.","p":54},{"t":"I don’t like oranges.","p":54},{"t":"Oh! I like oranges now.","p":54},{"t":"No, it isn’t.","p":54},{"t":"It’s an orange.","p":54},{"t":"What’s in the bag?","p":54},{"t":"A book’s in the bag.","p":54},{"t":"What’s in the book?","p":54},{"t":"A picture of the bag.","p":54},{"t":"Fill in the words.","p":55}],"words":[{"w":"like","zh":"喜欢"},{"w":"apple","zh":"苹果"},{"w":"have","zh":"吃；喝"},{"w":"fruit","zh":"水果"},{"w":"pear","zh":"梨"},{"w":"don’t=do not","zh":""},{"w":"lemon","zh":"柠檬"},{"w":"banana","zh":"香蕉"},{"w":"watermelon","zh":"西瓜"}],"cloze":[{"q":"______ some fruit, boys and girls.","a":"have","zh":"吃；喝","o":["apple","pear","lemon"],"p":51},{"q":"I like ______ too.","a":"pear","zh":"梨","o":["apple","have","fruit"],"p":51},{"q":"I don’t like ______.","a":"lemon","zh":"柠檬","o":["apple","have","fruit"],"p":51},{"q":"Thanks! I like ______.","a":"apple","zh":"苹果","o":["have","fruit","pear"],"p":51},{"q":"I like ______.","a":"banana","zh":"香蕉","o":["apple","have","fruit"],"p":52}],"order":[{"a":"Have some fruit, boys and girls.","w":["Have","some","fruit,","boys","and","girls."],"p":51},{"a":"I like pears too.","w":["I","like","pears","too."],"p":51},{"a":"I don’t like lemons.","w":["I","don’t","like","lemons."],"p":51},{"a":"Thanks! I like apples.","w":["Thanks!","I","like","apples."],"p":51},{"a":"Thank you, Mr Yang.","w":["Thank","you,","Mr","Yang."],"p":51},{"a":"Is this a lemon?","w":["Is","this","a","lemon?"],"p":52},{"a":"I don’t like bananas.","w":["I","don’t","like","bananas."],"p":52},{"a":"Tim, is this a ball?","w":["Tim,","is","this","a","ball?"],"p":54},{"a":"Can I have it?","w":["Can","I","have","it?"],"p":54},{"a":"I don’t like oranges.","w":["I","don’t","like","oranges."],"p":54},{"a":"Oh! I like oranges now.","w":["Oh!","I","like","oranges","now."],"p":54},{"a":"What’s in the bag?","w":["What’s","in","the","bag?"],"p":54},{"a":"A book’s in the bag.","w":["A","book’s","in","the","bag."],"p":54},{"a":"What’s in the book?","w":["What’s","in","the","book?"],"p":54}],"extras":[]},{"unit_id":"en-g3a-u10","no":10,"name":"Happy birthday!","kind":"unit","theme":"Birthdays","pages":{"printed_start":56,"printed_end":60},"objectives":["Say “Happy birthday”","Understand the culture of birthdays","Show thanks when taking gifts"],"oep":["start",null,null],"big_question":"","look":[],"sentences":[{"t":"Happy birthday!","p":56},{"t":"Happy birthday, Anne!","p":56},{"t":"Thank you all!","p":56},{"t":"Here is a gift for you.","p":56},{"t":"Here is a doll for you.","p":56},{"t":"Happy birthday, Mum!","p":56},{"t":"Thank you!","p":56},{"t":"It’s a storybook. I really like it.","p":56},{"t":"And a birthday card for you.","p":56},{"t":"It’s a toy. Thank you!","p":57},{"t":"Happy birthday! Here is a gift for you.","p":57},{"t":"Let’s work in groups.","p":58},{"t":"Ten. I’m ten.","p":58},{"t":"Happy birthday to you!","p":59},{"t":"Thank you, Tim!","p":59},{"t":"Count the candies.","p":59},{"t":"Share with Cody.","p":59},{"t":"Let’s sing.","p":60},{"t":"Happy Birthday to You!","p":60}],"words":[{"w":"happy","zh":"快乐的"},{"w":"birthday","zh":"生日"},{"w":"thank","zh":"谢谢"},{"w":"here","zh":"（在） 这里"},{"w":"gift","zh":"礼物"},{"w":"for","zh":"给"},{"w":"storybook","zh":"故事书"},{"w":"doll","zh":"玩偶；玩具娃娃"},{"w":"card","zh":"卡片"},{"w":"cake","zh":"蛋糕"},{"w":"toy","zh":"玩具"},{"w":"picture","zh":"图画；照片"}],"cloze":[{"q":"______ birthday!","a":"happy","zh":"快乐的","o":["thank","gift","storybook"],"p":56},{"q":"Happy ______, Anne!","a":"birthday","zh":"生日","o":["thank","here","gift"],"p":56},{"q":"______ you all!","a":"thank","zh":"谢谢","o":["happy","birthday","here"],"p":56},{"q":"______ is a gift for you.","a":"here","zh":"（在） 这里","o":["birthday","thank","storybook"],"p":56},{"q":"Here is a ______ for you.","a":"doll","zh":"玩偶；玩具娃娃","o":["happy","birthday","thank"],"p":56},{"q":"It’s a ______. I really like it.","a":"storybook","zh":"故事书","o":["happy","birthday","thank"],"p":56},{"q":"And a birthday ______ for you.","a":"card","zh":"卡片","o":["happy","thank","here"],"p":56},{"q":"It’s a ______. Thank you!","a":"toy","zh":"玩具","o":["happy","birthday","here"],"p":57},{"q":"Happy birthday! Here is a ______ for you.","a":"gift","zh":"礼物","o":["thank","storybook","doll"],"p":57}],"order":[{"a":"Here is a gift for you.","w":["Here","is","a","gift","for","you."],"p":56},{"a":"Here is a doll for you.","w":["Here","is","a","doll","for","you."],"p":56},{"a":"It’s a storybook. I really like it.","w":["It’s","a","storybook.","I","really","like","it."],"p":56},{"a":"And a birthday card for you.","w":["And","a","birthday","card","for","you."],"p":56},{"a":"It’s a toy. Thank you!","w":["It’s","a","toy.","Thank","you!"],"p":57},{"a":"Happy birthday! Here is a gift for you.","w":["Happy","birthday!","Here","is","a","gift","for","you."],"p":57},{"a":"Let’s work in groups.","w":["Let’s","work","in","groups."],"p":58},{"a":"Happy birthday to you!","w":["Happy","birthday","to","you!"],"p":59},{"a":"Happy Birthday to You!","w":["Happy","Birthday","to","You!"],"p":60}],"extras":[]}],"stats":{"sentences":226,"words":111}};
 
 function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls;
   if(text != null) e.textContent = text; return e; }
@@ -1004,14 +1173,20 @@ function drawUnits(){
     mode:'switch',
     current:cur.unit_id,
     items:DATA.units.map(function(u){
+      var nx = (u.extras && u.extras.length) || 0;
       return {t:'item', id:u.unit_id,
               no:(u.kind === 'starter' ? 'Starter ' : 'Unit ') + u.no,
               label:u.name,
+              /* 知识扩展小签（D-291）：和语文课时行后面那枚紫签同一副样子，没有卡的单元不挂 */
+              tag:nx ? [{text:nx > 1 ? '知识扩展 ' + nx : '知识扩展', cls:'tag-ext'}] : null,
+              cls:nx ? 'has-ext' : null,
               meta:(u.theme ? u.theme + ' · ' : '') + 'p' + u.pages.printed_start + '–' + u.pages.printed_end +
                    (u.words.length ? ' · ' + u.words.length + ' 词' : '')};
     }),
     onPick:function(id){
       cur = DATA.units.filter(function(u){ return u.unit_id === id; })[0] || cur;
+      /* 停在「知识扩展」上切到没有卡的单元时，退回课文——否则会进去一张空白页 */
+      if(VIEW === 'ex' && !(cur.extras && cur.extras.length)) VIEW = 'text';
       drawPanel();
     }
   });
@@ -1035,7 +1210,31 @@ function drawPanel(){
   if(cur.objectives.length){
     if(cur.big_question) p.appendChild(el('div','glabel','In this unit, you will'));
     var ul = el('ul','goals');
-    cur.objectives.forEach(function(o){ ul.appendChild(el('li', null, o)); });
+    /* 每条目标旁边的小签来自 unlock_edges_clean.json 的 entry（零前置分类），
+       只在 td 里能查到这个点时才挂；点一下就地展开一句说明，不跳页（册页要能离线看） */
+    var EP_NAME = {start:'起点', activity:'活动课', peer:'并列', gap:'待补', hold:'待修'};
+    var EP_TXT = {
+      start:'本学段起点：这条线在教材里的第一站，它要的先修在图外（更早学段或生活经验）。',
+      activity:'活动 · 综合课：本身就是把已经会的用起来，天然不挂先修。',
+      peer:'并列实例：和本单元其它几句是同一个句型的不同说法，先后可以换，故意不连边。',
+      gap:'还没连上先修：同单元前面已经有可挂的点，这一条待补边（见 docs/unlock-graph-audit.md）。',
+      hold:'抽取待修：这一单元的原文串坏了，暂不判先修，等抽取修好再连。'
+    };
+    cur.objectives.forEach(function(o, i){
+      var li = el('li', null, o);
+      var ep = (cur.oep || [])[i];
+      if(ep && EP_TXT[ep]){
+        var tg = el('button', 'ep-tag ' + ep, EP_NAME[ep]);
+        tg.type = 'button';
+        tg.title = '点一下看「' + EP_NAME[ep] + '」是什么意思';
+        var note = el('div', 'ep-note', EP_TXT[ep]);
+        note.style.display = 'none';
+        tg.onclick = function(){ note.style.display = (note.style.display === 'none' ? '' : 'none'); };
+        li.appendChild(tg);
+        li.appendChild(note);
+      }
+      ul.appendChild(li);
+    });
     p.appendChild(ul);
   }
 
@@ -1047,7 +1246,12 @@ function drawPanel(){
   }
 
   var tabs = el('div','tabs');
-  [['text','课文'], ['words','单词'], ['quiz','练一练']].forEach(function(t){
+  var TABLIST = [['text','课文'], ['words','单词'], ['quiz','练一练']];
+  /* 知识扩展（D-291）：这一单元有卡才出页签；没卡的单元不写「0 张」 */
+  var nEx = (cur.extras && cur.extras.length) || 0;
+  if(nEx) TABLIST.push(['ex','知识扩展 ' + nEx]);
+  if(VIEW === 'ex' && !nEx) VIEW = 'text';
+  TABLIST.forEach(function(t){
     var b = el('button', VIEW === t[0] ? 'on' : '', t[1]);
     b.onclick = function(){ VIEW = t[0]; drawPanel(); };
     tabs.appendChild(b);
@@ -1058,6 +1262,7 @@ function drawPanel(){
   p.appendChild(body);
   if(VIEW === 'text') drawText(body);
   else if(VIEW === 'words') drawWords(body);
+  else if(VIEW === 'ex') drawExtras(body);
   else {
     // 五下、六下没有带中文的词表，认词和填空都以中文为锚，出不了题；这两册只有排序能用
     var QTABS = (cur.words && cur.words.length)
@@ -1111,6 +1316,37 @@ function drawText(box){
     d.appendChild(list(items));
     box.appendChild(d);
   });
+}
+
+function drawExtras(box){
+  var list = cur.extras || [];
+  /* 非课本内容的统一标注（D-271）：选修 · 非课本内容，并交代三条口径 */
+  var note = el('div','ex-note');
+  note.appendChild(el('b', null, '知识扩展'));
+  note.appendChild(document.createTextNode('（选修 · 非课本内容）　' + list.length +
+    ' 张 · 不计课数 / 不进检索 / 不判分'));
+  box.appendChild(note);
+
+  var g = el('div','ex-grid');
+  list.forEach(function(c){
+    var d = el('div','ex');
+    d.appendChild(el('span','tag', c.tag || '知识扩展'));
+    if(c.star){
+      var s = el('div','star-chip ex-star');
+      s.textContent = '★★★★★'.slice(0, c.star) + '☆☆☆☆☆'.slice(0, 5 - c.star);
+      s.title = c.star + ' 星（1 星最好懂，5 星最难）';
+      d.appendChild(s);
+    }
+    d.appendChild(el('h4', null, c.title));
+    var p = el('p'); p.textContent = c.body; d.appendChild(p);
+    if(c.ask) d.appendChild(el('div','ask', '问一问：' + c.ask));
+    g.appendChild(d);
+  });
+  box.appendChild(g);
+
+  box.appendChild(el('div','empty',
+    '这一节都是选修：不是教材原文，按中小学生能懂的说法写，来路写在卡片正文里。' +
+    '卡片右上角的星数是自评难度：1 星最好懂，5 星最难。'));
 }
 
 function drawWords(box){
