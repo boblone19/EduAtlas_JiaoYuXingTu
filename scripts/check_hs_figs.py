@@ -25,6 +25,7 @@ import build_hs_pages as B  # noqa: E402
 FIG = re.compile(r"图\s*(\d+\.\d+)-(\d+)")
 
 bad = 0
+fam = {}
 for bk in B.BOOKS:
     B.use_book(bk)
     for sec, _, _, _ in bk["sections"]:
@@ -52,9 +53,13 @@ for bk in B.BOOKS:
 
         print("%s 图号=%s 引用=%s%s" % (sec, caps or "无", refs or "无",
                                        "  越界=%s" % other if other else ""))
-        if caps and caps != list(range(1, len(caps) + 1)):
+        if caps and caps != list(range(caps[0], caps[0] + len(caps))):
             print("    ✗ 图号不连续：%s" % caps)
             bad += 1
+        if caps:
+            # 8.6 这类长节按三级小节拆页，图号跨页连续（8.6.2 从 8.6-7 起）。
+            # 只要同一图号前缀的几页合起来是 1..n 连续的，就不是漏图。
+            fam.setdefault((bk["code"], figsec), []).extend(caps)
         missing = [n for n in refs if n not in caps]
         if missing:
             print("    ✗ 正文引用了不存在的图号：%s" % missing)
@@ -62,6 +67,13 @@ for bk in B.BOOKS:
         if other:
             print("    ✗ 出现了别节的图号：%s" % other)
             bad += 1
+
+for (code, figsec), nums in sorted(fam.items()):
+    uni = sorted(set(nums))
+    gaps = [n for n in range(1, uni[-1] + 1) if n not in set(uni)]
+    if gaps:
+        print("    ✗ %s 拆页后图号有空洞：缺 %s" % (figsec, gaps))
+        bad += 1
 
 print("\n图号闸门：" + ("不通过 %d 处" % bad if bad else "通过"))
 sys.exit(1 if bad else 0)

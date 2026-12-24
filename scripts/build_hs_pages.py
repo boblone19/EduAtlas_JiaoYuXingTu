@@ -89,6 +89,7 @@ BOOKS = [
         ("8.5", 140, 152, "空间直线、平面的平行"),
         # 8.6 全节 26 页，按教材两级小节拆页（D-397）：8.6.1 / 8.6.2 / 8.6.3 各一页
         ("8.6.1", 153, 155, "直线与直线垂直"),
+        ("8.6.2", 156, 162, "直线与平面垂直"),
         ],
         "summaries": [
             ("7", 100, 102, "小结 · 复习参考题"),
@@ -436,6 +437,8 @@ def _reshape(sec, blocks):
         return _reshape_85(blocks)
     if sec == "8.6.1":
         return _reshape_861(blocks)
+    if sec == "8.6.2":
+        return _reshape_862(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -3860,6 +3863,429 @@ def _reshape_861(blocks):
     sub(f"4.如图，在正三棱柱{it("ABC-A′B′C′")}中，{it('D')}为棱{it('AC')}的中点，"
         f"{it('AB')}={it('BB′')}=2，求证{it('BD')}⊥{it('AC′')}．")
     band(155, 426, 610, 534, 752, "s86-x4.png")
+
+    return [{"kind": "raw", "html": "\n".join(out)}]
+
+
+def _reshape_862(blocks):
+    """8.6.2 直线与平面垂直（书内页 156–162 上半页）。
+
+    这一节跨到 p162：例 6 的推导把 p162 上半页用完，8.6.3 的标题在 p162 下半页，
+    所以本页取 156–162，渲染由 _reshape 拼 raw html，p162 的 8.6.3 部分自然不进页面。
+
+    - 判定定理的「定理」块用 p.thm；旁注先出（float:right）再出定理，视觉上才在右侧。
+    - 图 8.6-8 / 8.6-10 / 8.6-16 / 8.6-17 印在 观察（蓝）/ 探究（绿）色块里，
+      走 bgfix + trimtop，底色替换成 CSS 的 --blue-soft / --green-soft，与页面同色。
+    - 练习 2、3 的「（第 2 题）（第 3 题）」是印刷标号，直接裁进图里，页面不再写图注。
+    - 例 6 的推导全是分式套根式，统一走 p.eq + .frac/.sq，避免 justify 拉宽。
+    """
+    from PIL import Image
+
+    out = []
+
+    def it(s):
+        return "<i>%s</i>" % s
+
+    def para(h):
+        out.append("<p>%s</p>" % h)
+
+    def sub(h):
+        out.append('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        out.append('<p class="eq">%s</p>' % h)
+
+    def example(h):
+        out.append('<div class="example"><p>%s</p></div>' % h)
+
+    def sol(h):
+        out.append('<p class="sol">%s</p>' % h)
+
+    def note(h):
+        out.append('<aside class="note">%s</aside>' % h)
+
+    def drill(name="练习"):
+        out.append('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def crop(page, x0, y0, x1, y1, name, pad=3):
+        return _crop(page, (x0, y0, x1, y1), name, pad=pad)
+
+    def wof(src, cap_px=810):
+        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+
+    def bgfix(src, rgb):
+        p = str(OUT / src)
+        im = Image.open(p).convert("RGB")
+        px = im.load()
+        w, h = im.size
+        import collections
+        cnt = collections.Counter()
+        for xx in range(w):
+            for yy in (0, 1, 2, h - 1, h - 2, h - 3):
+                cnt[px[xx, yy]] += 1
+        for yy in range(h):
+            for xx in (0, 1, 2, w - 1, w - 2, w - 3):
+                cnt[px[xx, yy]] += 1
+        bg = cnt.most_common(1)[0][0]
+        for yy in range(h):
+            for xx in range(w):
+                r, g, b = px[xx, yy]
+                if abs(r - bg[0]) <= 26 and abs(g - bg[1]) <= 26 and abs(b - bg[2]) <= 26:
+                    px[xx, yy] = rgb
+        im.save(p)
+        return src
+
+    def trimtop(src, rgb):
+        q = str(OUT / src)
+        im = Image.open(q).convert("RGB")
+        px = im.load()
+        w, h = im.size
+        y = 0
+        while y < h - 2:
+            n = 0
+            for x in range(w):
+                r, g, b = px[x, y]
+                if abs(r - rgb[0]) > 12 or abs(g - rgb[1]) > 12 or abs(b - rgb[2]) > 12:
+                    n += 1
+            if n > w * 0.8:
+                y += 1
+            else:
+                break
+        if y:
+            im.crop((0, y, w, h)).save(q)
+        return src
+
+    def band(page, x0, y0, x1, y1, name, cap_text=None, cap_px=810, pad=18):
+        src = crop(page, x0, y0, x1, y1, name, pad)
+        out.append('<figure class="fig"><img src="%s" style="width:%dpx" alt="教材插图">'
+                   '</figure>' % (src, wof(src, cap_px)))
+        if cap_text:
+            out.append('<p class="figcap">%s</p>' % cap_text)
+        return src
+
+    def despeck(src, rgb, lo=10, hi=45):
+        q = str(OUT / src)
+        im = Image.open(q).convert("RGB")
+        px = im.load()
+        w, h = im.size
+        for yy in range(h):
+            for xx in range(w):
+                r, g, b = px[xx, yy]
+                d = max(abs(r - rgb[0]), abs(g - rgb[1]), abs(b - rgb[2]))
+                if lo < d <= hi:
+                    px[xx, yy] = rgb
+        # 裁图窗口贴着透印切时会留一条 1px 的残边，直接把最外两圈刷成底色
+        for yy in range(h):
+            for xx in (0, 1, w - 2, w - 1):
+                px[xx, yy] = rgb
+        for xx in range(w):
+            for yy in (0, 1, h - 2, h - 1):
+                px[xx, yy] = rgb
+        im.save(q)
+        return src
+
+    def inband(page, x0, y0, x1, y1, name, rgb=None, cap_text=None, cap_px=220, pad=18):
+        src = crop(page, x0, y0, x1, y1, name, pad)
+        if rgb:
+            bgfix(src, rgb)
+            trimtop(src, rgb)
+            despeck(src, rgb)
+        out.append('<figure class="fig in"><img src="%s" style="width:%dpx" alt="教材插图">'
+                   '</figure>' % (src, wof(src, cap_px)))
+        if cap_text:
+            out.append('<p class="figcap" style="margin:4px 0 8px;text-indent:0">'
+                       '%s</p>' % cap_text)
+        return src
+
+    def side(page, x0, y0, x1, y1, name, cap_text, cap_px=300, pad=6):
+        src = crop(page, x0, y0, x1, y1, name, pad)
+        cap = '<p class="figcap">%s</p>' % cap_text if cap_text else ""
+        out.append('<div class="figside fit"><figure class="fig">'
+                   '<img src="%s" style="width:%dpx" alt="教材插图"></figure>%s</div>'
+                   % (src, wof(src, cap_px), cap))
+        return src
+
+    def row(items, caps=None):
+        out.append('<div class="figrow nat">')
+        for k, (page, x0, y0, x1, y1, name) in enumerate(items):
+            src = crop(page, x0, y0, x1, y1, name)
+            cc = ('<p class="figcap">%s</p>' % caps[k]) if caps else ""
+            out.append('<div class="fc"><figure class="fig">'
+                       '<img src="%s" style="width:%dpx" alt="教材插图"></figure>%s</div>'
+                       % (src, wof(src, 300), cc))
+        out.append('</div>')
+
+    def box_open(cls, tag):
+        out.append('<div class="box %s"><div class="tag">%s</div>' % (cls, tag))
+
+    def box_close():
+        out.append("</div>")
+
+    BLUE = (234, 244, 251)
+    GREEN = (232, 242, 240)
+
+    # ── p156 ──────────────────────────────────────────────────────────────
+    side(156, 346, 54, 542, 200, "s86-7.png", "图 8.6-7", 330, 6)
+    para("在日常生活中，我们对直线与平面垂直有很多感性认识．比如，旗杆与地面的位置关系"
+         "（图8.6-7），教室里相邻墙面的交线与地面的位置关系等，都给我们以直线与平面垂直的"
+         "形象．")
+
+    box_open("observe", "观察")
+    inband(156, 386, 246, 528, 349, "s86-8.png", BLUE, "图 8.6-8", 240)
+    out.append(f'<p>如图8.6-8，在阳光下观察直立于地面的旗杆{it("AB")}及它在地面的影子'
+               f'{it("BC")}．随着时间的变化，影子{it("BC")}的位置在不断地变化，旗杆所在'
+               f'直线{it("AB")}与其影子{it("BC")}所在直线是否保持垂直？</p>')
+    box_close()
+
+    para(f"事实上，随着时间的变化，尽管影子{it('BC')}的位置在不断地变化，但是旗杆"
+         f"{it('AB')}所在直线始终与影子{it('BC')}所在直线垂直．也就是说，旗杆{it('AB')}"
+         f"所在直线与地面上任意一条过点{it('B')}的直线垂直．对于地面上不过点{it('B')}的"
+         f"任意一条直线{it('B′C′')}，总能在地面上找到过点{it('B')}的一条直线与之平行，"
+         f"根据异面直线垂直的定义，可知旗杆{it('AB')}所在直线与直线{it('B′C′')}也垂直．"
+         f"因此，旗杆{it('AB')}所在直线与地面上任意一条直线都垂直．")
+
+    para(f"一般地，如果直线{it('l')}与平面α内的任意一条直线都垂直，我们就说直线{it('l')}"
+         f"与平面α<b class=\"kw\">互相垂直</b>，记作{it('l')}⊥α．直线{it('l')}叫做平面α"
+         f"的<b class=\"kw\">垂线</b>，平面α叫做直线{it('l')}的<b class=\"kw\">垂面</b>．"
+         f"直线与平面垂直时，它们唯一的公共点{it('P')}叫做<b class=\"kw\">垂足</b>．")
+
+    side(156, 413, 525, 557, 630, "s86-9.png", "图 8.6-9", 300, 6)
+    para(f"画直线与平面垂直时，通常把直线画成与表示平面的平行四边形的一边垂直，如图8.6-9"
+         f"所示．")
+
+    box_open("think", "思考")
+    out.append('<p>在同一平面内，过一点有且只有一条直线与已知直线垂直．将这一结论推广到'
+               '空间，过一点垂直于已知平面的直线有几条？为什么？</p>')
+    box_close()
+
+    # ── p157 ──────────────────────────────────────────────────────────────
+    para("可以发现，过一点垂直于已知平面的直线有且只有一条．")
+    para("过一点作垂直于已知平面的直线，则该点与垂足间的线段，叫做这个点到该平面的"
+         "<b class=\"kw\">垂线段</b>，垂线段的长度叫做这个点到该平面的"
+         "<b class=\"kw\">距离</b>．")
+    note("在棱锥的体积公式中，棱锥的高就是棱锥的顶点到底面的距离．")
+
+    para("下面我们来研究直线与平面垂直的判定，即探究直线与平面垂直的充分条件．")
+    para("根据定义可以进行判断，但无法验证一条直线与一个平面内的所有直线都垂直．那么，"
+         "有没有可行的方法？")
+
+    box_open("explore", "探究")
+    inband(157, 386, 270, 522, 366, "s86-10.png", GREEN, "图 8.6-10", 240)
+    out.append(f'<p>如图8.6-10，准备一块三角形的纸片{it("ABC")}，过△{it("ABC")}的顶点'
+               f'{it("A")}翻折纸片，得到折痕{it("AD")}，将翻折后的纸片竖起放置在桌面上'
+               f'（{it("BD")}，{it("DC")}与桌面接触）．</p>')
+    out.append(f'<p>（1）折痕{it("AD")}与桌面垂直吗？</p>')
+    out.append(f'<p>（2）如何翻折才能使折痕{it("AD")}与桌面垂直？为什么？</p>')
+    box_close()
+
+    para(f"容易发现，{it('AD')}所在直线与桌面所在平面α垂直（图8.6-11）的充要条件是折痕"
+         f"{it('AD')}是{it('BC')}边上的高．这时，由于翻折之后垂直关系不变，所以直线"
+         f"{it('AD')}与平面α内的两条相交直线{it('BD')}，{it('DC')}都垂直．")
+    band(157, 126, 473, 458, 564, "s86-11.png", "图 8.6-11", 810, 6)
+
+    para(f"事实上，由基本事实的推论2，平面α可以看作由两条相交直线{it('BD')}，{it('DC')}"
+         f"所唯一确定的，所以当直线{it('AD')}垂直于这两条相交直线时，就能保证直线"
+         f"{it('AD')}与α内所有直线都垂直．")
+    para("一般地，我们有如下判定直线与平面垂直的定理．")
+
+    note("定理体现了“直线与平面垂直”和“直线与直线垂直”的互相转化．")
+    out.append('<p class="thm">定理　如果一条直线与一个平面内的两条相交直线垂直，那么该'
+               '直线与此平面垂直．</p>')
+    para("它可以用符号表示为：")
+    eq(f"{it('m')}⊂α，{it('n')}⊂α，{it('m')}∩{it('n')}={it('P')}，"
+       f"{it('l')}⊥{it('m')}，{it('l')}⊥{it('n')}⇒{it('l')}⊥α．")
+
+    # ── p158 ──────────────────────────────────────────────────────────────
+    box_open("think", "思考")
+    out.append('<p>两条相交直线可以确定一个平面，两条平行直线也可以确定一个平面，那么'
+               '定理中的“两条相交直线”可以改为“两条平行直线”吗？你能从向量的角度解释'
+               '原因吗？如果改为“无数条直线”呢？</p>')
+    box_close()
+
+    example('<span class="no">例 3</span><span class="stem">求证：如果两条平行直线中的一条'
+            '直线垂直于一个平面，那么另一条直线也垂直于这个平面．</span>')
+    para(f"已知：如图8.6-12，{it('a')}∥{it('b')}，{it('a')}⊥α，求证{it('b')}⊥α．")
+    para(f"分析：要证明直线{it('b')}⊥α，根据直线与平面垂直的判定定理可知，只需证明直线"
+         f"{it('b')}垂直于平面α内的两条相交直线即可．")
+    row(((158, 158, 276, 268, 354, "s86-12.png"),
+         (158, 338, 276, 466, 354, "s86-13.png")),
+        caps=("图 8.6-12", "图 8.6-13"))
+
+    sol(f"证明：如图8.6-13，在平面α内取两条相交直线{it('m')}，{it('n')}．")
+    sub(f"∵　直线{it('a')}⊥α，")
+    sub(f"∴　{it('a')}⊥{it('m')}，{it('a')}⊥{it('n')}．")
+    note("你能用直线与平面垂直的定义证明这个结论吗？")
+    sub(f"∵　{it('b')}∥{it('a')}，")
+    sub(f"∴　{it('b')}⊥{it('m')}，{it('b')}⊥{it('n')}．")
+    sub(f"又　{it('m')}⊂α，{it('n')}⊂α，{it('m')}，{it('n')}是两条相交直线，")
+    sub(f"∴　{it('b')}⊥α．")
+
+    para(f"如图8.6-14，一条直线{it('l')}与一个平面α相交，但不与这个平面垂直，这条直线"
+         f"叫做这个平面的<b class=\"kw\">斜线</b>，斜线和平面的交点{it('A')}叫做"
+         f"<b class=\"kw\">斜足</b>．过斜线上斜足以外的一点{it('P')}向平面α引垂线"
+         f"{it('PO')}，过垂足{it('O')}和斜足{it('A')}的直线{it('AO')}叫做斜线在这个平面上"
+         f"的<b class=\"kw\">射影</b>．平面的一条斜线和它在平面上的射影所成的角，叫做这条"
+         f"直线和这个平面所成的角．")
+    note(f"如果{it('AB')}是平面α内的任意一条不与直线{it('AO')}重合的直线，那么直线"
+         f"{it('PA')}与直线{it('AB')}所成的角和直线{it('PA')}与这个平面所成的角的大小"
+         f"关系是什么？")
+    band(158, 160, 656, 292, 742, "s86-14.png", "图 8.6-14")
+
+    # ── p159 ──────────────────────────────────────────────────────────────
+    para("一条直线垂直于平面，我们说它们所成的角是90°；一条直线和平面平行，或在平面内，"
+         "我们说它们所成的角是0°．直线与平面所成的角θ的取值范围是0°≤θ≤90°．")
+
+    example('<span class="no">例 4</span><span class="stem">如图8.6-15，在正方体'
+            + it("ABCD-A₁B₁C₁D₁") + f"中，求直线{it('A₁B')}和平面{it('A₁DCB₁')}"
+            f"所成的角．</span>")
+    para(f"分析：关键是找出直线{it('A₁B')}在平面{it('A₁DCB₁')}上的射影．")
+    side(159, 413, 107, 532, 223, "s86-15.png", "图 8.6-15", 290)
+    sol(f"解：连接{it('BC₁')}，{it('BC₁')}与{it('B₁C')}相交于点{it('O')}，连接"
+        f"{it('A₁O')}．设正方体的棱长为{it('a')}．")
+    sub(f"∵　{it('A₁B₁')}⊥{it('B₁C₁')}，{it('A₁B₁')}⊥{it('B₁B')}，"
+        f"{it('B₁C₁')}∩{it('B₁B')}={it('B₁')}，∴　{it('A₁B₁')}⊥平面{it('BCC₁B₁')}．"
+        f"∴　{it('A₁B₁')}⊥{it('BC₁')}．")
+    sub(f"又　{it('BC₁')}⊥{it('B₁C')}，{it('A₁B₁')}∩{it('B₁C')}={it('B₁')}，"
+        f"∴　{it('BC₁')}⊥平面{it('A₁DCB₁')}．")
+    sub(f"∴　{it('A₁O')}为斜线{it('A₁B')}在平面{it('A₁DCB₁')}上的射影，"
+        f"∠{it('BA₁O')}为{it('A₁B')}和平面{it('A₁DCB₁')}所成的角．")
+    sub(f"在Rt△{it('A₁BO')}中，{it('A₁B')}={_sq('2')}{it('a')}，"
+        f"{it('BO')}=" + _frac("√2", "2") + f"{it('a')}，∴　{it('BO')}="
+        + _frac("1", "2") + f"{it('A₁B')}．")
+    sub(f"∴　∠{it('BA₁O')}=30°．")
+    sub(f"∴　直线{it('A₁B')}和平面{it('A₁DCB₁')}所成的角为30°．")
+
+    drill("练习")
+    sub("1.如果两条直线和一个平面所成的角相等，那么这两条直线一定平行吗？")
+    sub(f"2.如图，四棱锥{it('S-ABCD')}的底面是正方形，{it('SD')}⊥平面{it('ABCD')}，"
+        f"求证：{it('AC')}⊥平面{it('SDB')}．")
+    row(((159, 136, 567, 268, 692, "s86-x2b.png"),
+         (159, 318, 567, 450, 692, "s86-x3b.png")))
+    sub(f"3.如图，在直四棱柱{it('A′B′C′D′-ABCD')}中，当底面四边形{it('ABCD')}满足"
+        f"什么条件时，{it('A′C')}⊥{it('B′D′')}？")
+    sub(f"4.过△{it('ABC')}所在平面α外一点{it('P')}，作{it('PO')}⊥α，垂足为{it('O')}，"
+        f"连接{it('PA')}，{it('PB')}，{it('PC')}．")
+    sub(f"（1）若{it('PA')}={it('PB')}={it('PC')}，则点{it('O')}是△{it('ABC')}的"
+        f"<span class=\"nb\">＿＿＿＿</span>心．")
+
+    # ── p160 ──────────────────────────────────────────────────────────────
+    sub(f"（2）若{it('PA')}={it('PB')}={it('PC')}，∠{it('ACB')}=90°，则点{it('O')}是"
+        f"{it('AB')}边的<span class=\"nb\">＿＿＿＿</span>点．")
+    sub(f"（3）若{it('PA')}⊥{it('PB')}，{it('PB')}⊥{it('PC')}，{it('PC')}⊥{it('PA')}，"
+        f"垂足都为{it('P')}，则点{it('O')}是△{it('ABC')}的"
+        f"<span class=\"nb\">＿＿＿＿</span>心．")
+
+    para(f"下面我们研究直线与平面垂直的性质，即探究在直线{it('a')}与平面α垂直的"
+         f"条件下能推出哪些结论．")
+    para(f"根据已有经验，我们可以探究直线{it('a')}与平面α内的直线的关系．但由定义，"
+         f"{it('a')}与α内的所有直线都垂直．所以，可以探究{it('a')}，α与其他直线"
+         f"或平面的关系．")
+    para("我们知道，在平面内，垂直于同一条直线的两条直线平行．在空间中是否有类似的"
+         "性质呢？")
+
+    box_open("observe", "观察")
+    out.append(f'<p>（1）如图8.6-16，在长方体{it("ABCD-A′B′C′D′")}中，棱{it("AA′")}，'
+               f'{it("BB′")}，{it("CC′")}，{it("DD′")}所在直线都垂直于平面{it("ABCD")}，'
+               f'它们之间具有什么位置关系？</p>')
+    out.append('<div class="figrow nat">')
+    inband(160, 145, 309, 279, 402, "s86-16.png", BLUE, "图 8.6-16", 210)
+    inband(160, 337, 312, 458, 403, "s86-17.png", BLUE, "图 8.6-17", 200)
+    out.append("</div>")
+    out.append(f'<p>（2）如图8.6-17，已知直线{it("a")}，{it("b")}和平面α．如果{it("a")}⊥α，'
+               f'{it("b")}⊥α，那么直线{it("a")}，{it("b")}一定平行吗？</p>')
+    box_close()
+
+    para(f"可以发现，这些直线相互平行．不失一般性，我们以（2）为例加以证明．如图8.6-18，"
+         f"假设{it('b')}与{it('a')}不平行，且{it('b')}∩α={it('O')}．显然点{it('O')}不在"
+         f"直线{it('a')}上，所以点{it('O')}与直线{it('a')}可确定一个平面，在该平面内过点"
+         f"{it('O')}作直线{it('b′')}∥{it('a')}，则直线{it('b')}与{it('b′')}是相交于点"
+         f"{it('O')}的两条不同直线，所以直线{it('b')}与{it('b′')}可确定平面β，设"
+         f"α∩β={it('c')}，则{it('O')}∈{it('c')}．因为{it('a')}⊥α，{it('b')}⊥α，所以"
+         f"{it('a')}⊥{it('c')}，{it('b')}⊥{it('c')}．又因为{it('b′')}∥{it('a')}，所以"
+         f"{it('b′')}⊥{it('c')}．这样在平面β内，经过直线{it('c')}上同一点{it('O')}就有"
+         f"两条直线{it('b')}，{it('b′')}与{it('c')}垂直，显然不可能．因此{it('b')}∥"
+         f"{it('a')}．")
+    side(160, 151, 614, 297, 731, "s86-18.png", "图 8.6-18", 290)
+    note(f"由于无法把两条直线{it('a')}，{it('b')}归入到一个平面内，所以在定理的"
+         f"证明中，无法应用平行直线的判定知识，也无法应用基本事实4．在这种情况下"
+         f"我们采用了“反证法”．")
+
+    # ── p161 ──────────────────────────────────────────────────────────────
+    para("这样，我们得到了直线与平面垂直的一条性质定理：")
+    out.append('<p class="thm">定理　垂直于同一个平面的两条直线平行．</p>')
+    para("直线与平面垂直的性质定理告诉我们，可以由两条直线与一个平面垂直判定这两条直线"
+         "互相平行．直线与平面垂直的性质定理揭示了“平行”与“垂直”之间的内在联系．")
+    para(f"在{it('a')}⊥α的条件下，如果平面α外的直线{it('b')}与直线{it('a')}垂直，你能"
+         f"得到什么结论？如果平面β与平面α平行，你又能得到什么结论？")
+    para("你还能自己提出更多的问题，发现更多的结论吗？")
+
+    example('<span class="no">例 5</span><span class="stem">如图8.6-19，直线'
+            + it("l") + f"平行于平面α，求证：直线{it('l')}上各点到平面α的距离相等．"
+            "</span>")
+    side(161, 393, 212, 532, 297, "s86-19.png", "图 8.6-19", 300)
+    sol(f"证明：过直线{it('l')}上任意两点{it('A')}，{it('B')}分别作平面α的垂线"
+        f"{it('AA₁')}，{it('BB₁')}，垂足分别为{it('A₁')}，{it('B₁')}．")
+    sub(f"∵　{it('AA₁')}⊥α，{it('BB₁')}⊥α，")
+    sub(f"∴　{it('AA₁')}∥{it('BB₁')}．")
+    sub(f"设直线{it('AA₁')}，{it('BB₁')}确定的平面为β，β∩α={it('A₁B₁')}．")
+    sub(f"∵　{it('l')}∥α，")
+    sub(f"∴　{it('l')}∥{it('A₁B₁')}．")
+    sub(f"∴　四边形{it('AA₁B₁B')}是矩形．")
+    sub(f"∴　{it('AA₁')}={it('BB₁')}．")
+    para(f"由{it('A')}，{it('B')}是直线{it('l')}上任取的两点，可知直线{it('l')}上各点到"
+         f"平面α的距离相等．")
+
+    para("一条直线与一个平面平行时，这条直线上任意一点到这个平面的距离，叫做这条"
+         "<b class=\"kw\">直线到这个平面的距离</b>．由例5我们还可以进一步得出，如果两个"
+         "平面平行，那么其中一个平面内的任意一点到另一个平面的距离都相等，我们把它叫做"
+         "<b class=\"kw\">这两个平行平面间的距离</b>．")
+    note("在棱柱、棱台的体积公式中，它们的高就是它们的底面间的距离．")
+
+    example('<span class="no">例 6</span><span class="stem">推导棱台的体积公式'
+            + it("V") + "<sub>棱台</sub>=" + _frac("1", "3") + it("h") + "(" + it("S′")
+            + "+" + _sq("S′S") + "+" + it("S") + f")，其中{it('S′')}，{it('S')}分别是"
+            f"棱台的上、下底面面积，{it('h')}是高．</span>")
+    side(161, 424, 620, 534, 740, "s86-20.png", "图 8.6-20", 210, 12)
+    sol(f"解：如图8.6-20，延长棱台各侧棱交于点{it('P')}，得到截得棱台的棱锥．过点"
+        f"{it('P')}作棱台的下底面的垂线，分别与棱台的上、下底面交于点{it('O′')}，"
+        f"{it('O')}，则{it('PO')}垂直于棱台的上底面（想一想，为什么？），从而"
+        f"{it('O′O')}={it('h')}．")
+
+    # ── p162（8.6.2 的部分，到练习 4 为止）────────────────────────────────
+    para(f"设截得棱台的棱锥的体积为{it('V')}，去掉的棱锥的体积为{it('V′')}、高为"
+         f"{it('h′')}，则{it('PO′')}={it('h′')}．于是")
+    eq(it("V′") + "=" + _frac("1", "3") + it("S′h′") + "，" + it("V") + "="
+       + _frac("1", "3") + it("S") + "(" + it("h′") + "+" + it("h") + ")．")
+    para("所以棱台的体积")
+    eq(it("V") + "<sub>棱台</sub>=" + it("V") + "−" + it("V′") + "="
+       + _frac("1", "3") + it("S") + "(" + it("h′") + "+" + it("h") + ")−"
+       + _frac("1", "3") + it("S′h′") + "=" + _frac("1", "3") + "［" + it("Sh") + "+("
+       + it("S") + "−" + it("S′") + ")" + it("h′") + "］．"
+       + '<span class="nb">\u3000\u3000①</span>')
+    para("由棱台的上、下底面平行，可以证明棱台的上、下底面相似，并且")
+    eq(_frac(it("S′"), it("S")) + "=" + _frac(it("h′") + "<sup>2</sup>",
+                                                 "(" + it("h′") + "+" + it("h")
+                                                 + ")<sup>2</sup>") + "，")
+    para("所以")
+    eq(it("h′") + "=" + _frac(_sq("S′") + it("h"),
+                              _sq("S") + "−" + _sq("S′")) + "，")
+    para("代入①，得")
+    eq(it("V") + "<sub>棱台</sub>=" + _frac("1", "3") + it("h") + "[" + it("S") + "+("
+       + it("S") + "−" + it("S′") + ")" + _frac(_sq("S′"), _sq("S") + "−" + _sq("S′"))
+       + "]")
+    eq("=" + _frac("1", "3") + it("h") + "(" + it("S′") + "+" + _sq("S′S") + "+" + it("S")
+       + ")．")
+
+    drill("练习")
+    sub(f"1.已知直线{it('a')}，{it('b')}和平面α，且{it('a')}⊥{it('b')}，{it('a')}⊥α，"
+        f"则{it('b')}与α的位置关系是<span class=\"nb\">＿＿＿＿</span>．")
+    sub(f"2.已知{it('A')}，{it('B')}两点在平面α的同侧，且它们与α的距离相等，求证："
+        f"直线{it('AB')}∥α．")
+    sub(f"3.如图，{it('EA')}和{it('DC')}都垂直于平面{it('ABC')}，且{it('EA')}="
+        f"2{it('DC')}，{it('F')}是{it('EB')}的中点，求证：{it('DF')}∥平面{it('ABC')}．")
+    band(162, 399, 420, 522, 572, "s86-x4b.png")
+    sub(f"4.求证：垂直于同一条直线的两个平面互相平行．（提示：过这条直线作平面与这两个"
+        f"平面相交，则它们的交线平行．）")
 
     return [{"kind": "raw", "html": "\n".join(out)}]
 
