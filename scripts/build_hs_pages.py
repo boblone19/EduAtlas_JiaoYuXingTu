@@ -81,6 +81,7 @@ BOOKS = [
         ("6.4", 45, 61, "平面向量的应用"),
         ("7.1", 75, 81, "复数的概念"),
         ("7.2", 82, 88, "复数的四则运算"),
+        ("7.3", 90, 98, "复数的三角表示"),
         ],
         "summaries": [],
     },
@@ -412,6 +413,8 @@ def _reshape(sec, blocks):
         return _reshape_71(blocks)
     if sec == "7.2":
         return _reshape_72(blocks)
+    if sec == "7.3":
+        return _reshape_73(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -721,6 +724,9 @@ def build(sec, a, b, title):
     ch = sec.split(".")[0]
     chname = CHAPTERS[ch]
     toc = _toc_html(sec)
+    # 7.3* 是选学章节：编号带星号，页眉信息里补一枚「选学」小签
+    secnum = sec + "*" if sec == "7.3" else sec
+    meta_opt = ' <span class="opt">选学</span>' if sec == "7.3" else ""
     page = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -732,13 +738,14 @@ def build(sec, a, b, title):
 <div class="wrap">
 <nav class="toc">%(toc)s</nav>
 <article>
-<h1 class="sec"><span class="num">%(sec)s</span>%(title)s</h1>
-<div class="sec-meta">%(label)s · %(chname)s · 教材 第 %(a)d–%(b)d 页</div>
+<h1 class="sec"><span class="num">%(secnum)s</span>%(title)s</h1>
+<div class="sec-meta">%(label)s · %(chname)s · 教材 第 %(a)d–%(b)d 页%(meta_opt)s</div>
 %(body)s
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
 </article></div></body></html>""" % dict(sec=sec, title=title, css=CSS, toc=toc,
                                      chname=chname, a=a, b=b, body="\n".join(parts),
+                                     secnum=secnum, meta_opt=meta_opt,
                                      label=_CUR["label"])
     dst = OUT / ("math-a-%s-%s.html" % (_CUR["code"], sec.replace(".", "-")))
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -1562,7 +1569,7 @@ def index_page():
 <style>%(css)s</style></head><body>
 <div class="topbar"><div class="in"><b>高中数学</b><span>人教 A 版</span>
 <span style="color:#c9c9d0">/</span><span>%(nb)d 册 · 已拆到节 %(nb_built)d 册</span>
-<div class="right"><a href="../index.html">← 全站</a></div></div></div>
+<div class="right"><a href="chn-index.html">高中语文 →</a> · <a href="../index.html">← 全站</a></div></div></div>
 <div class="hero"><h1>高中数学<em>人教 A 版 · 必修 + 选择性必修</em></h1>
 <p>按教材册次排。必修第一册 12 节已全部拆完，必修第二册从 6.1 平面向量起逐节推进，一节一页，
 正文按教材原页重排；选择性必修三册的 PDF 还没进管线。册次与年级的对应关系见首页「按年级看」。</p></div>
@@ -8985,6 +8992,684 @@ def _reshape_72(blocks):
 
     return out
 
+
+def _reshape_73(blocks):
+    """7.3 复数的三角表示（书内页 90–97，选学章节）。整节手写整形。
+
+    坏法：
+    - 七个「思考 / 探究」框（块 17/19/49/61/68/87/91）在文本层是空 box，照原页补回；
+    - 向量符号被抽成 `O<sup></sup><sup></sup>Z→`，全节三十余处，一律走 `_v`；
+    - 分式的分子分母被粘成一串（`<span class=fn>√3</span><span class=fd>i</span>2`
+      ＝ √3/2 i），逐处按原页重写成 `_frac_sm` / `_frac`；
+    - 块 30/31 把例 1 的（1）（2）题面、「分析」和图碎片混进同一段；
+    - 块 36/37 把 `arg（1-i）=7π/4` 抽成「7π．」+「4-」两截；
+    - 块 40/76/92/93 的方括号是乱码「熿燀 / 燄燅」，手写 ［］；
+    - 块 62–65 的四行乘法推导被拆成四段，末行还粘着「即 r1(cosθ1+isinθ1)·r2(cosθ2+isinθ2)」；
+    - 块 88 的除法推导粘成一串 `rr1<sub>2</sub>（（ccoossθθ1<sub>2</sub>…`，连白框公式一起重写；
+    - 练习（块 51–58）与习题（块 107–139）的分数被抽成 `cos32π` 这种连写，全部按原式重建。
+    块 127 起是「探究与发现·1 的 n 次方根」独立栏目，不进节页。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def pnj(h):
+        raw('<p class="nj">%s</p>' % h)
+
+    def peq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def peqr(h):
+        raw('<p class="eq" style="padding-left:5em">%s</p>' % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def itnj(h):
+        raw('<p class="sub nj">%s</p>' % h)
+
+    def grp(h):
+        raw('<p class="grp">%s</p>' % h)
+
+    def sol(h, indent=0):
+        st = ' style="padding-left:%gem"' % indent if indent else ""
+        raw('<p class="sol nj"%s>%s</p>' % (st, h))
+
+    def box(cls, tag, txt):
+        raw('<div class="box %s"><div class="tag">%s</div>' % (cls, tag))
+        para(txt)
+        raw("</div>")
+
+    def link(*rows):
+        raw('<div class="lawbox">%s</div>'
+            % "".join("<p>%s</p>" % r for r in rows))
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def chain(lhs, rhs):
+        """连等式：首行左式 + 右式，后续行只给右式，所有 `=` 对齐到同一竖线。"""
+        cells = ["<span>%s</span><span>=%s</span>" % (lhs, rhs[0])]
+        for r in rhs[1:]:
+            cells.append("<span></span><span>=%s</span>" % r)
+        raw('<div class="nj" style="display:grid;grid-template-columns:max-content auto;'
+            'margin:6px 0 0;line-height:1.95;font-family:Times New Roman,serif">%s</div>'
+            % "".join(cells))
+
+    F = _frac
+    Fs = _frac_sm
+    sq = _sq
+    kw = _kw
+    I = "<i>i</i>"
+    Z = "<i>z</i>"
+    A, B = "<i>a</i>", "<i>b</i>"
+    U = "<i>r</i>"
+    T = "<i>θ</i>"
+
+    def zz(k):
+        return "<i>z</i><sub>%s</sub>" % k
+
+    def uu(k):
+        return "<i>r</i><sub>%s</sub>" % k
+
+    def tt(k):
+        return "<i>θ</i><sub>%s</sub>" % k
+
+    def vOZ(sub=None):
+        return _v("O", "Z" if sub is None else "Z<sub>%s</sub>" % sub)
+
+    def vOZp():
+        return _v("O", "Z′")
+
+    def tri(rh, th):
+        """r（cos θ+isin θ）：括号照教材走中文全角。"""
+        return "%s（cos %s+isin %s）" % (rh, th, th)
+
+    def cn(h):
+        """cos θ 的写法（cos 与角之间留一个薄空格）。"""
+        return "cos " + h
+
+    def sn(h):
+        return "sin " + h
+
+    for i, b in enumerate(blocks):
+
+        if i == 0:
+            continue
+
+        # ── p90 引言 + 7.3.1 三角表示式 ────────────────────────────────
+        if i == 1:
+            para("前面我们研究了复数 " + A + "+" + B + I + " 及其四则运算，本节研究复数的"
+                 "另一种重要表示———复数的三角表示．它可以帮助我们进一步认识复数，同时能"
+                 "给复数的运算带来便利．")
+            continue
+        if i == 2:
+            raw(_h2crop(90, (58, 228, 320, 274), "h731h.png"))
+            continue
+        if i == 3:
+            para("我们知道，复数可以用 " + A + "+" + B + I + "（" + A + "，" + B +
+                 "∈<b>R</b>）的形式来表示，复数 " + A + "+" + B + I + " 与复平面内的点 "
+                 "<i>Z</i>（" + A + "，" + B + "）是一一对应的，与平面向量 " + vOZ() + "=（"
+                 + A + "，" + B + "）也是一一对应的．借助复数的几何意义，复数能不能用其他"
+                 "形式来表示呢？")
+            continue
+        if i == 4:
+            raw('<div class="box explore"><div class="tag">探究</div>')
+            raw(_side2(90, (422, 370, 538, 468), "h731.png", "图 7.3-1", 176))
+            para("如图 7.3-1，复数 " + Z + "=" + A + "+" + B + I + " 与向量 " + vOZ() + "=（"
+                 + A + "，" + B + "）一一对应，复数 " + Z + " 由向量 " + vOZ() + " 的坐标（"
+                 + A + "，" + B + "）唯一确定．我们知道向量也可以由它的大小和方向唯一确定，"
+                 "那么能否借助向量的大小和方向这两个要素来表示复数呢？如何表示？")
+            raw("</div>")
+            continue
+        if i == 5:
+            para("向量的大小可以用模来刻画，那么向量的方向如何刻画呢？由图 7.3-1 容易想到，"
+                 "可以借助以 <i>x</i> 轴的非负半轴为始边，以向量 " + vOZ() + " 所在射线（射线 "
+                 "<i>OZ</i>）为终边的角 " + T + " 来刻画 " + vOZ() + " 的方向．")
+            continue
+        if i == 6:
+            box("think", "思考", "你能用向量 " + vOZ() + " 的模和角 " + T + " 来表示复数 "
+                + Z + " 吗？")
+            continue
+        if i == 7:
+            para("记向量的模 |" + vOZ() + "|=|" + A + "+" + B + I + "|=" + U +
+                 "，由图 7.3-1 可以得到，")
+            raw('<p class="eq">%s</p>'
+                % _sys([A + "=" + U + "cos " + T, B + "=" + U + "sin " + T]))
+            continue
+        if i == 8:
+            continue
+
+        # ── p91 三角形式的定义 ─────────────────────────────────────────
+        if i == 9:
+            pnj("所以")
+            peqr(A + "+" + B + I + "=" + U + "cos " + T + "+" + I + U + "sin " + T + "="
+                 + tri(U, T) + "，")
+            pnj("其中")
+            peqr(U + "=" + sq(A + "²+" + B + "²") + "，")
+            peqr("cos " + T + "=" + Fs(A, U) + "，")
+            peqr("sin " + T + "=" + Fs(B, U) + "．")
+            continue
+        if i == 10:
+            raw('<aside class="note"><b>想一想</b><p>当点 <i>Z</i> 在实轴或虚轴上时，这个'
+                "结论成立吗？</p></aside>")
+            continue
+        if i == 11:
+            para("这样，我们就用刻画向量大小的模 " + U + " 和刻画向量方向的角 " + T
+                 + " 表示了复数 " + Z + "．")
+            continue
+        if i == 12:
+            para("一般地，任何一个复数 " + Z + "=" + A + "+" + B + I + " 都可以表示成")
+            peq(tri(U, T))
+            para("的形式．其中，" + U + " 是复数 " + Z + " 的模；" + T + " 是以 <i>x</i> 轴的"
+                 "非负半轴为始边，向量 " + vOZ() + " 所在射线为终边的角，叫做复数 " + Z + "="
+                 + A + "+" + B + I + " 的" + kw("辐角") + "（argument of a complex number）．"
+                 + tri(U, T) + " 叫做复数 " + Z + "=" + A + "+" + B + I + " 的"
+                 + kw("三角表示式") + "，简称" + kw("三角形式") + "．为了与三角形式区分开来，"
+                 + A + "+" + B + I + " 叫做复数的" + kw("代数表示式") + "，简称"
+                 + kw("代数形式") + "．")
+            continue
+        if i == 13:
+            para("显然，任何一个不为零的复数的辐角有无限多个值，且这些值相差 2π 的整数倍．"
+                 "例如，复数 " + I + " 的辐角是 " + Fs("π", "2") + "+2<i>k</i>π，其中 "
+                 "<i>k</i> 可以取任何整数．对于复数 0，因为它对应着零向量，而零向量的方向是"
+                 "任意的，所以复数 0 的辐角也是任意的．我们规定在 0≤" + T + "<2π 范围内的"
+                 "辐角 " + T + " 的值为" + kw("辐角的主值") + "．通常记作 arg " + Z + "，即 0"
+                 "≤arg " + Z + "<2π．例如，arg 1=0，arg " + I + "=" + Fs("π", "2")
+                 + "，arg（−1）=π，arg（−" + I + "）=" + Fs("3π", "2") + "．")
+            continue
+        if i == 14:
+            para("复数的代数形式可以转化为三角形式，三角形式也可以转化为代数形式．我们可以"
+                 "根据运算的需要，将复数的三角形式和代数形式进行互化．")
+            continue
+
+        # ── p91–p92 例 1 ──────────────────────────────────────────────
+        if i == 15:
+            ex("1", "画出下列复数对应的向量，并把这些复数表示成三角形式：")
+            continue
+        if i == 16:
+            itnj("（1）" + Fs("1", "2") + "+" + Fs("√3", "2") + I + "；　　（2）1−" + I + "．")
+            pnj("分析：只要确定复数的模和一个辐角，就能将复数的代数形式转化为三角形式．")
+            continue
+        if i == 17:
+            raw(_side2(91, (405, 604, 528, 744), "h732.png", "图 7.3-2", 202))
+            sol("解：（1）复数 " + Fs("1", "2") + "+" + Fs("√3", "2") + I +
+                " 对应的向量如图 7.3-2 所示，则")
+            peq(U + "=" + sq("（" + Fs("1", "2") + "）²+（" + Fs("√3", "2")
+                             + "）²") + "=1，cos " + T + "=" + Fs("1", "2") + "．")
+            continue
+        if i == 18:
+            pnj("因为与 " + Fs("1", "2") + "+" + Fs("√3", "2") + I + " 对应的点在第一象限，"
+                "所以 arg（" + Fs("1", "2") + "+" + Fs("√3", "2") + I + "）="
+                + Fs("π", "3") + "．")
+            pnj("于是 " + Fs("1", "2") + "+" + Fs("√3", "2") + I + "=cos " + Fs("π", "3")
+                + "+" + I + "sin " + Fs("π", "3") + "．")
+            continue
+        if i == 19:
+            continue
+        if i == 20:
+            continue
+        if i == 21:
+            raw(_side2(92, (432, 134, 542, 240), "h733.png", "图 7.3-3", 188))
+            itnj("（2）复数 1−" + I + " 对应的向量如图 7.3-3 所示，则")
+            peq(U + "=" + sq("1²+（−1）²") + "=" + sq("2")
+                + "，cos " + T + "=" + Fs("1", "√2") + "=" + Fs("√2", "2") + "．")
+            continue
+        if i == 22:
+            pnj("因为与 1−" + I + " 对应的点在第四象限，所以 arg（1−" + I + "）="
+                + Fs("7π", "4") + "．")
+            continue
+        if i == 23:
+            continue
+        if i == 24:
+            continue
+        if i == 25:
+            continue
+        if i == 26:
+            pnj("于是 1−" + I + "=" + sq("2") + "（cos " + Fs("7π", "4") + "+" + I + "sin "
+                 + Fs("7π", "4") + "）．当然，把一个复数表示成三角形式时，辐角 " + T
+                 + " 不一定取主值．例如 " + sq("2") + "［cos（−" + Fs("π", "4") + "）+" + I
+                 + "sin（−" + Fs("π", "4") + "）］也是 1−" + I + " 的三角形式．")
+            continue
+
+        # ── p92 例 2 ──────────────────────────────────────────────────
+        if i == 27:
+            ex("2", "分别指出下列复数的模和一个辐角，画出它们对应的向量，并把这些复数表示成"
+                    "代数形式：")
+            continue
+        if i == 28:
+            itnj("（1）cos π+" + I + "sin π；　　（2）6（cos " + Fs("11π", "6") + "+" + I
+                 + "sin " + Fs("11π", "6") + "）．")
+            continue
+        if i == 29:
+            raw(_side2(92, (401, 386, 505, 478), "h734.png", "图 7.3-4", 168))
+            sol("解：（1）复数 cos π+" + I + "sin π 的模 " + U + "=1，一个辐角 " + T
+                + "=π，对应的向量如图 7.3-4 所示．所以")
+            peq("cos π+" + I + "sin π=−1+0" + I + "=−1．")
+            continue
+        if i == 30:
+            continue
+        if i == 31:
+            raw(_side2(92, (392, 490, 529, 602), "h735.png", "图 7.3-5", 218))
+            itnj("（2）复数 6（cos " + Fs("11π", "6") + "+" + I + "sin " + Fs("11π", "6")
+                 + "）的模 " + U + "=6，一个辐角 " + T + "=" + Fs("11π", "6") + "，对应的向量"
+                 "如图 7.3-5 所示．所以")
+            continue
+        if i == 32:
+            continue
+        if i == 33:
+            chain("6（cos " + Fs("11π", "6") + "+" + I + "sin " + Fs("11π", "6") + "）",
+                  ["6cos " + Fs("11π", "6") + "+（6sin " + Fs("11π", "6") + "）" + I,
+                   "6×" + Fs("√3", "2") + "+6×（−" + Fs("1", "2") + "）" + I,
+                   "3" + sq("3") + "−3" + I + "．"])
+            continue
+        if i == 34:
+            continue
+        if i == 35:
+            continue
+        if i == 36:
+            box("think", "思考", "两个用三角形式表示的复数在什么条件下相等？")
+            continue
+        if i == 37:
+            para("每一个不等于零的复数有唯一的模与辐角的主值，并且由它的模与辐角的主值唯一"
+                 "确定．因此，两个非零复数相等当且仅当它们的模与辐角的主值分别相等．")
+            continue
+
+        # ── p93 练习 ──────────────────────────────────────────────────
+        if i == 38:
+            raw('<h2 class="practice">练习</h2>')
+            item("1．画出下列复数对应的向量，并把这些复数表示成三角形式：")
+            continue
+        if i == 39:
+            raw('<p class="sub nj" style="padding-left:2em">（1）4；　　（2）−' + I
+                + "；　　（3）2" + sq("3") + "+2" + I + "；　　（4）−" + Fs("1", "2") + "−"
+                + Fs("√3", "2") + I + "．</p>")
+            continue
+        if i == 40:
+            item("2．下列复数是不是三角形式？如果不是，把它们表示成三角形式．")
+            continue
+        if i == 41:
+            raw('<p class="sub nj" style="padding-left:2em">（1）' + Fs("1", "2") + "（cos "
+                + Fs("π", "4") + "−" + I + "sin " + Fs("π", "4") + "）；（2）−" + Fs("1", "2")
+                + "（cos " + Fs("π", "3") + "+" + I + "sin " + Fs("π", "3") + "）；</p>")
+            continue
+        if i == 42:
+            raw('<p class="sub nj" style="padding-left:2em">（3）' + Fs("1", "2") + "（sin "
+                + Fs("5π", "12") + "+" + I + "cos " + Fs("5π", "12") + "）；（4）cos "
+                + Fs("7π", "5") + "+" + I + "sin " + Fs("7π", "5") + "；</p>")
+            continue
+        if i == 43:
+            raw('<p class="sub nj" style="padding-left:2em">（5）2（cos ' + Fs("π", "3")
+                + "+" + I + "sin " + Fs("π", "6") + "）．</p>")
+            continue
+        if i == 44:
+            item("3．把下列复数表示成代数形式：")
+            continue
+        if i == 45:
+            raw('<p class="sub nj" style="padding-left:2em">（1）6（cos ' + Fs("3π", "2")
+                + "+" + I + "sin " + Fs("3π", "2") + "）；（2）2（cos " + Fs("5π", "3")
+                + "+" + I + "sin " + Fs("5π", "3") + "）．</p>")
+            continue
+
+        # ── p93 7.3.2 乘、除运算的三角表示 ────────────────────────────
+        if i == 46:
+            raw('<h2 class="sub"><img class="h2img" style="height:36px" src="img/h732h.png" alt="7.3.2 复数乘、除运算的三角表示及其几何意义"></h2>')
+            continue
+        if i == 47:
+            para("前面，我们研究了复数代数形式的乘、除运算，下面我们利用复数的三角表示研究"
+                 "复数的乘、除运算及其几何意义．")
+            continue
+        if i == 48:
+            box("think", "思考", "如果把复数 " + zz(1) + "，" + zz(2) + " 分别写成三角形式 "
+                + zz(1) + "=" + tri(uu(1), tt(1)) + "，" + zz(2) + "=" + tri(uu(2), tt(2))
+                + "，你能计算 " + zz(1) + zz(2) + " 并将结果表示成三角形式吗？")
+            continue
+        if i == 49:
+            para("根据复数的乘法法则以及两角和的正弦、余弦公式，可以得到")
+            chain(zz(1) + zz(2),
+                  [tri(uu(1), tt(1)) + "·" + tri(uu(2), tt(2)),
+                   uu(1) + uu(2) + "（cos " + tt(1) + "+" + I + "sin " + tt(1) + "）（cos "
+                   + tt(2) + "+" + I + "sin " + tt(2) + "）",
+                   uu(1) + uu(2) + "［（cos " + tt(1) + "cos " + tt(2) + "−sin " + tt(1)
+                   + "sin " + tt(2) + "）+" + I + "（sin " + tt(1) + "cos " + tt(2) + "+cos "
+                   + tt(1) + "sin " + tt(2) + "）］",
+                   uu(1) + uu(2) + "［cos（" + tt(1) + "+" + tt(2) + "）+" + I + "sin（"
+                   + tt(1) + "+" + tt(2) + "）］．"])
+            continue
+        if i == 50:
+            continue
+        if i == 51:
+            continue
+        if i == 52:
+            pnj("即")
+            link(tri(uu(1), tt(1)) + "·" + tri(uu(2), tt(2)),
+                 "=" + uu(1) + uu(2) + "［cos（" + tt(1) + "+" + tt(2) + "）+" + I
+                 + "sin（" + tt(1) + "+" + tt(2) + "）］．")
+            continue
+        if i == 53:
+            continue
+        if i == 54:
+            para("这就是说，" + kw("两个复数相乘，积的模等于各复数的模的积，积的辐角等于各"
+                                   "复数的辐角的和") + "．")
+            continue
+        if i == 55:
+            box("explore", "探究", "由复数乘法运算的三角表示，你能得到复数乘法的几何意义吗？")
+            continue
+        if i == 56:
+            para("两个复数 " + zz(1) + "，" + zz(2) + " 相乘时，可以像图 7.3-6 那样，先分别"
+                 "画出与 " + zz(1) + "，" + zz(2) + " 对应的向量 " + vOZ(1) + "，"
+                 + vOZ(2) + "，然后把向量 " + vOZ(1) + " 绕点 <i>O</i> 按逆时针方向旋转角 "
+                 + tt(2) + "（如果 " + tt(2) + "<0，就要把 " + vOZ(1) + " 绕点 <i>O</i> 按"
+                 "顺时针方向旋转角 " + '<span class="nw">|' + tt(2) + "|</span>），再把它的模变为原来的 " + uu(2)
+                 + " 倍，得到向量 " + vOZ() + "，" + vOZ() + " 表示的复数就是积 " + zz(1)
+                 + zz(2) + "．这是复数乘法的几何意义．")
+            raw(_img(94, (168, 262, 297, 402), "h736.png", 232, "图 7.3-6"))
+            continue
+        if i == 57:
+            continue
+        if i == 58:
+            raw('<aside class="note"><b>想一想</b><p>你能解释 ' + I + "²=−1 和"
+                "（−1）²=1 的几何意义吗？</p></aside>")
+            continue
+        if i == 59:
+            continue
+
+        # ── p94 例 3 ──────────────────────────────────────────────────
+        if i == 60:
+            ex("3", "已知 " + zz(1) + "=" + Fs("3", "2") + tri("", Fs("π", "6")) + "，"
+                    + zz(2) + "=2" + tri("", Fs("π", "3")) + "，求 " + zz(1) + zz(2)
+                    + "，请把结果化为代数形式，并作出几何解释．")
+            continue
+        if i == 61:
+            chain("解：" + zz(1) + zz(2),
+                  [Fs("3", "2") + tri("", Fs("π", "6")) + "×2" + tri("", Fs("π", "3")),
+                   Fs("3", "2") + "×2［cos（" + Fs("π", "6") + "+" + Fs("π", "3") + "）+" + I
+                   + "sin（" + Fs("π", "6") + "+" + Fs("π", "3") + "）］",
+                   "3（cos " + Fs("π", "2") + "+" + I + "sin " + Fs("π", "2") + "）",
+                   "3" + I + "．"])
+            continue
+        if i == 62:
+            raw('<aside class="tip"><p>当不要求把计算结果化为代数形式时，也可以用三角形式'
+                "表示．</p></aside>")
+            continue
+        if i == 63:
+            continue
+        if i == 64:
+            continue
+        if i == 65:
+            raw(_side2(94, (409, 618, 494, 750), "h737.png", "图 7.3-7", 152))
+            para("首先作与 " + zz(1) + "，" + zz(2) + " 对应的向量 " + vOZ(1) + "，"
+                 + vOZ(2) + "，然后把向量 " + vOZ(1) + " 绕点 <i>O</i> 按逆时针方向旋转 "
+                 + Fs("π", "3") + "，再将其长度伸长为原来的 2 倍，这样得到一个长度为 3，"
+                 "辐角为 " + Fs("π", "2") + " 的向量 " + vOZ() + "（图 7.3-7）．" + vOZ()
+                 + " 即为积 " + zz(1) + zz(2) + "=3" + I + " 所对应的向量．")
+            continue
+        if i == 66:
+            continue
+        if i == 67:
+            continue
+
+        # ── p95 例 4 ──────────────────────────────────────────────────
+        if i == 68:
+            raw(_side2(95, (343, 64, 509, 172), "h738.png", "图 7.3-8", 258))
+            ex("4", "如图 7.3-8，向量 " + vOZ() + " 对应的复数为 1+" + I + "，把 " + vOZ()
+                    + " 绕点 <i>O</i> 按逆时针方向旋转 120°，得到 " + vOZp() + "．求向量 "
+                    + vOZp() + " 对应的复数（用代数形式表示）．")
+            continue
+        if i == 69:
+            pnj("分析：根据复数乘法的几何意义，向量 " + vOZp() + " 对应的复数是复数 1+" + I
+                + " 与 " + zz(0) + " 的积，其中复数 " + zz(0) + " 的模是 1，辐角的主值是 120°．")
+            continue
+        if i == 70:
+            continue
+        if i == 71:
+            continue
+        if i == 72:
+            sol("解：向量 " + vOZp() + " 对应的复数为")
+            sol("（1+" + I + "）（cos 120°+" + I + "sin 120°）", 1.6)
+            continue
+        if i == 73:
+            sol("=（1+" + I + "）（−" + Fs("1", "2") + "+" + Fs("√3", "2") + I + "）", 1.6)
+            sol("=−" + F("1+" + sq("3"), "2") + "+" + F(sq("3") + "−1", "2") + I + "．", 1.6)
+            continue
+        if i == 74:
+            box("explore", "探究", "复数的除法运算是乘法运算的逆运算．根据复数乘法运算的"
+                "三角表示，你能得出复数除法运算的三角表示吗？")
+            continue
+        if i == 75:
+            para("设 " + zz(1) + "=" + tri(uu(1), tt(1)) + "，" + zz(2) + "="
+                 + tri(uu(2), tt(2)) + "，且 " + zz(2) + "≠0，因为")
+            peq(tri(uu(2), tt(2)) + "·" + Fs(uu(1), uu(2)) + "［cos（" + tt(1) + "−" + tt(2)
+                + "）+" + I + "sin（" + tt(1) + "−" + tt(2) + "）］=" + tri(uu(1), tt(1)) + "，")
+            pnj("所以根据复数除法的定义，有")
+            link(F(tri(uu(1), tt(1)), tri(uu(2), tt(2))) + "=" + Fs(uu(1), uu(2)) + "［cos（"
+                 + tt(1) + "−" + tt(2) + "）+" + I + "sin（" + tt(1) + "−" + tt(2) + "）］．")
+            continue
+        if i == 76:
+            continue
+        if i == 77:
+            para("这就是说，" + kw("两个复数相除，商的模等于被除数的模除以除数的模所得的商，"
+                                   "商的辐角等于被除数的辐角减去除数的辐角所得的差") + "．")
+            continue
+        if i == 78:
+            box("explore", "探究", "类比复数乘法的几何意义，由复数除法运算的三角表示，你能"
+                "得出复数除法的几何意义吗？")
+            continue
+
+        # ── p95–p96 例 5 ──────────────────────────────────────────────
+        if i == 79:
+            ex("5", "计算 4（cos " + Fs("4π", "3") + "+" + I + "sin " + Fs("4π", "3")
+                    + "）÷［2（cos " + Fs("5π", "6") + "+" + I + "sin " + Fs("5π", "6")
+                    + "）］，并把结果化为代数形式．")
+            continue
+        if i == 80:
+            sol("解：原式=2［cos（" + Fs("4π", "3") + "−" + Fs("5π", "6") + "）+" + I
+                + "sin（" + Fs("4π", "3") + "−" + Fs("5π", "6") + "）］")
+            sol("=2（cos " + Fs("π", "2") + "+" + I + "sin " + Fs("π", "2") + "）=2（0+" + I
+                + "）=2" + I + "．", 1.6)
+            continue
+
+        # ── p96 练习 ──────────────────────────────────────────────────
+        if i == 81:
+            raw('<h2 class="practice">练习</h2>')
+            item("1．计算：")
+            continue
+        if i == 82:
+            raw('<p class="sub nj" style="padding-left:2em">（1）8（cos ' + Fs("π", "6")
+                + "+" + I + "sin " + Fs("π", "6") + "）×2（cos " + Fs("π", "4") + "+" + I
+                + "sin " + Fs("π", "4") + "）；</p>")
+            continue
+        if i == 83:
+            raw('<p class="sub nj" style="padding-left:2em">（2）2（cos ' + Fs("4π", "3")
+                + "+" + I + "sin " + Fs("4π", "3") + "）×4（cos " + Fs("5π", "6") + "+" + I
+                + "sin " + Fs("5π", "6") + "）；</p>")
+            continue
+        if i == 84:
+            raw('<p class="sub nj" style="padding-left:2em">（3）' + sq("2") + "（cos 240°+"
+                + I + "sin 240°）×" + Fs("√3", "2") + "（cos 60°+" + I + "sin 60°）；</p>")
+            continue
+        if i == 85:
+            raw('<p class="sub nj" style="padding-left:2em">（4）3（cos 18°+' + I
+                + "sin 18°）×2（cos 54°+" + I + "sin 54°）×5（cos 108°+" + I
+                + "sin 108°）．</p>")
+            continue
+        if i == 86:
+            item("2．计算：")
+            continue
+        if i == 87:
+            raw('<p class="sub nj" style="padding-left:2em">（1）12（cos ' + Fs("7π", "4")
+                + "+" + I + "sin " + Fs("7π", "4") + "）÷［6（cos " + Fs("2π", "3") + "+" + I
+                + "sin " + Fs("2π", "3") + "）］；</p>")
+            continue
+        if i == 88:
+            raw('<p class="sub nj" style="padding-left:2em">（2）' + sq("3") + "（cos 150°+"
+                + I + "sin 150°）÷［" + sq("2") + "（cos 225°+" + I
+                + "sin 225°）］；</p>")
+            continue
+        if i == 89:
+            raw('<p class="sub nj" style="padding-left:2em">（3）2÷（cos ' + Fs("π", "4")
+                + "+" + I + "sin " + Fs("π", "4") + "）；</p>")
+            continue
+        if i == 90:
+            raw('<p class="sub nj" style="padding-left:2em">（4）−' + I + "÷［2（cos 120°+"
+                + I + "sin 120°）］．</p>")
+            continue
+        if i == 91:
+            item("3．在复平面内，把与复数 3−" + sq("3") + I + " 对应的向量绕原点 <i>O</i> "
+                 "按顺时针方向旋转 60°，求与所得的向量对应的复数（用代数形式表示）．")
+            continue
+
+        # ── p96–p97 习题 7.3 ──────────────────────────────────────────
+        if i == 92:
+            raw('<h2 class="practice">习题 7.3</h2>')
+            continue
+        if i == 93:
+            grp("复习巩固")
+            continue
+        if i == 94:
+            item("1．画出下列复数对应的向量，并把这些复数表示成三角形式：")
+            continue
+        if i == 95:
+            raw('<p class="sub nj" style="padding-left:2em">（1）6；　　（2）1+' + I + "；</p>")
+            continue
+        if i == 96:
+            raw('<p class="sub nj" style="padding-left:2em">（3）1−' + sq("3") + I
+                + "；　　（4）−" + Fs("√3", "2") + "+" + Fs("1", "2") + I + "．</p>")
+            continue
+        if i == 97:
+            item("2．把下列复数表示成代数形式：")
+            continue
+        if i == 98:
+            raw('<p class="sub nj" style="padding-left:2em">（1）3' + sq("2") + "（cos "
+                + Fs("π", "4") + "+" + I + "sin " + Fs("π", "4") + "）；（2）8（cos "
+                + Fs("11π", "6") + "+" + I + "sin " + Fs("11π", "6") + "）；</p>")
+            continue
+        if i == 99:
+            raw('<p class="sub nj" style="padding-left:2em">（3）9（cos π+' + I
+                + "sin π）；（4）6（cos " + Fs("4π", "3") + "+" + I + "sin " + Fs("4π", "3")
+                + "）．</p>")
+            continue
+        if i == 100:
+            item("3．计算：")
+            continue
+        if i == 101:
+            raw('<p class="sub nj" style="padding-left:2em">（1）3（cos ' + Fs("π", "3")
+                + "+" + I + "sin " + Fs("π", "3") + "）×3（cos " + Fs("π", "6") + "+" + I
+                + "sin " + Fs("π", "6") + "）；</p>")
+            continue
+        if i == 102:
+            raw('<p class="sub nj" style="padding-left:2em">（2）' + sq("10") + "（cos "
+                + Fs("π", "2") + "+" + I + "sin " + Fs("π", "2") + "）×" + sq("2")
+                + "（cos " + Fs("π", "4") + "+" + I + "sin " + Fs("π", "4") + "）；</p>")
+            continue
+        if i == 103:
+            raw('<p class="sub nj" style="padding-left:2em">（3）10（cos ' + Fs("2π", "3")
+                + "+" + I + "sin " + Fs("2π", "3") + "）÷［5（cos " + Fs("π", "3") + "+" + I
+                + "sin " + Fs("π", "3") + "）］；</p>")
+            continue
+        if i == 104:
+            raw('<p class="sub nj" style="padding-left:2em">（4）12（cos ' + Fs("3π", "2")
+                + "+" + I + "sin " + Fs("3π", "2") + "）÷［6（cos " + Fs("π", "6") + "+" + I
+                + "sin " + Fs("π", "6") + "）］．</p>")
+            continue
+        if i == 105:
+            item("4．计算下列各式，并作出几何解释：")
+            continue
+        if i == 106:
+            raw('<p class="sub nj" style="padding-left:2em">（1）' + sq("2") + "（cos "
+                + Fs("2π", "3") + "+" + I + "sin " + Fs("2π", "3") + "）×2" + sq("2")
+                + "（cos " + Fs("π", "3") + "+" + I + "sin " + Fs("π", "3") + "）；</p>")
+            continue
+        if i == 107:
+            raw('<p class="sub nj" style="padding-left:2em">（2）2（cos 75°+' + I
+                + "sin 75°）×（" + Fs("1", "2") + "−" + Fs("1", "2") + I + "）；</p>")
+            continue
+        if i == 108:
+            raw('<p class="sub nj" style="padding-left:2em">（3）4（cos 300°+' + I
+                + "sin 300°）÷［" + sq("2") + "（cos " + Fs("3π", "4") + "+" + I + "sin "
+                + Fs("3π", "4") + "）］；</p>")
+            continue
+        if i == 109:
+            raw('<p class="sub nj" style="padding-left:2em">（4）（−' + Fs("1", "2") + "+"
+                + Fs("√3", "2") + I + "）÷［2（cos " + Fs("π", "3") + "+" + I + "sin "
+                + Fs("π", "3") + "）］．</p>")
+            continue
+        if i == 110:
+            grp("综合运用")
+            continue
+        if i == 111:
+            raw('<p class="sub nj">5．（1）求证 ' + F("1", "cos " + T + "+" + I + "sin " + T)
+                + "=cos " + T + "−" + I + "sin " + T + "；</p>")
+            continue
+        if i == 112:
+            raw('<p class="sub nj" style="padding-left:2em">（2）写出下列复数 ' + Z + " 的倒数 "
+                + Fs("1", Z) + " 的模与辐角：" + Z + "=4（cos " + Fs("π", "12") + "+" + I
+                + "sin " + Fs("π", "12") + "），　" + Z + "=cos " + Fs("π", "6") + "−" + I
+                + "sin " + Fs("π", "6") + "，　" + Z + "=" + Fs("√2", "2") + "（1−" + I
+                + "）．</p>")
+            continue
+        if i == 113:
+            item("6．求证：")
+            continue
+        if i == 114:
+            raw('<p class="sub nj" style="padding-left:2em">（1）（cos 75°+' + I
+                + "sin 75°）（cos 15°+" + I + "sin 15°）=" + I + "；</p>")
+            continue
+        if i == 115:
+            raw('<p class="sub nj" style="padding-left:2em">（2）（cos 3' + T + "−" + I
+                + "sin 3" + T + "）（cos 2" + T + "−" + I + "sin 2" + T + "）=cos 5" + T
+                + "−" + I + "sin 5" + T + "．</p>")
+            continue
+        if i == 116:
+            item("7．化简：")
+            continue
+        if i == 117:
+            raw('<p class="sub nj" style="padding-left:2em">（1）［'
+                + F("cos 7" + T + "+" + I + "sin 7" + T, "cos 5" + T + "+" + I + "sin 5" + T)
+                + "］·［" + F("cos 2" + T + "+" + I + "sin 2" + T,
+                              "cos 3" + T + "+" + I + "sin 3" + T) + "］；</p>")
+            continue
+        if i == 118:
+            raw('<p class="sub nj" style="padding-left:2em">（2）'
+                + F("cos <i>φ</i>−" + I + "sin <i>φ</i>",
+                    "cos <i>φ</i>+" + I + "sin <i>φ</i>") + "．</p>")
+            continue
+        if i == 119:
+            item("8．设 " + Z + "=" + sq("3") + "−" + I + " 对应的向量为 " + vOZ()
+                 + "，将 " + vOZ() + " 绕点 <i>O</i> 按逆时针方向和顺时针方向分别旋转 45°"
+                 "和 60°，求所得向量对应的复数（用代数形式表示）．")
+            continue
+        if i == 120:
+            grp("拓广探索")
+            continue
+        if i == 121:
+            item("9．如下页图，复平面内的△<i>ABC</i> 是等边三角形，它的两个顶点 <i>A</i>，"
+                 "<i>B</i> 的坐标分别为（1，0），（2，1），求点 <i>C</i> 的坐标．")
+            continue
+        if i == 122:
+            item("10．如下页图，已知平面内并列的三个全等的正方形，利用复数证明∠1+∠2+∠3="
+                 + Fs("π", "2") + "．")
+            continue
+        if i == 123:
+            raw(_figrow2([(98, (123, 58, 245, 160), "h73q9.png", 186, "（第9题）"),
+                          (98, (287, 58, 491, 160), "h73q10.png", 292, "（第10题）")]))
+            continue
+        if i == 124:
+            continue
+        if i == 125:
+            continue
+        if i == 126:
+            continue
+
+        # 块 127 起是「探究与发现·1 的 n 次方根」，独立栏目，不进节页
+        break
+
+    return out
 
 if __name__ == "__main__":
     only = sys.argv[1] if len(sys.argv) > 1 else None
