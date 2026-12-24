@@ -91,7 +91,7 @@ SUBJECTS = [
         "allow_cn": False,
     },
     {
-        # 生物与理化同属上游 Science；锚点来自 AP Biology（U1-U8）的预科池（D-351）。
+        # 生物与理化同属上游 Science；锚点来自 AP Biology（U1-U8）的预科池（D-354）。
         # domain 全部复用上游既有域，生物不需要新增域。
         "subject": "Science",
         "title": "Biology Grade 9-12",
@@ -103,7 +103,7 @@ SUBJECTS = [
         "allow_cn": False,
     },
     {
-        # 计算（D-352）：上游 Computing 52 条最深 13 岁，高中锚点同样只能来自预科池。
+        # 计算（D-355）：上游 Computing 52 条最深 13 岁，高中锚点同样只能来自预科池。
         # 与理科不同，这一科的 subject 就是上游的 "Computing"。
         # 43 条主题把 AP CSA（U1-U10，29 码）与 AP CSP（U1-U5，15 码）全部认领。
         "subject": "Computing",
