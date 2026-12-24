@@ -136,13 +136,14 @@
     #search{flex:1;width:100%}
     #search-results{left:0;right:0;transform:none;width:auto}
     .chip{padding:5px 10px;font-size:11.5px}
-    #legend{font-size:10px;gap:9px;padding:6px 10px;bottom:88px;width:calc(100% - 20px);
+    #legend{font-size:10px;gap:9px;padding:6px 10px;bottom:88px;left:10px;right:46px;transform:none;width:auto;max-width:calc(100vw - 56px);
       justify-content:center;flex-wrap:wrap;border-radius:14px}
     #legend .row{flex-wrap:wrap;gap:7px 12px;justify-content:center}
     #legend .row span{white-space:normal;max-width:100%;line-height:1.5}
     #legend .legend-note,#legend .legend-detail{display:none}
     #hint{display:none}
     #zoomctl{right:10px;bottom:104px}
+    body.card-open #zoomctl{display:none}
     #card{left:10px;right:10px;width:auto;top:auto;bottom:54px;max-height:50%}
     #card li .pg{margin-left:6px;min-width:18px;text-align:right}
     #card .star-link .star-link-name,#card .card-list-name{max-width:calc(100vw - 112px)}
