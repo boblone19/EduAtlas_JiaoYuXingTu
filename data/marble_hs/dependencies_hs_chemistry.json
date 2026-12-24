@@ -1,0 +1,386 @@
+{
+ "version": "hs-v1",
+ "note": "Chemistry 扩展层先修边；指向 mt_ 的边是接缝。",
+ "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+ "edgeCount": 63,
+ "dependencies": [
+  {
+   "topicId": "mtx_chm_mole",
+   "prerequisiteId": "mt_MBTVB-E-S7",
+   "strength": "soft",
+   "reason": "Pure substances and mixtures is where counting matter begins"
+  },
+  {
+   "topicId": "mtx_chm_mixtures",
+   "prerequisiteId": "mt_U_tJvy3cbB",
+   "strength": "hard",
+   "reason": "Separating mixtures is the base topic itself"
+  },
+  {
+   "topicId": "mtx_chm_econfig",
+   "prerequisiteId": "mt_Sc_SorJhXW",
+   "strength": "soft",
+   "reason": "Metals versus non-metals is the first contact with element families"
+  },
+  {
+   "topicId": "mtx_chm_metals",
+   "prerequisiteId": "mt_Sc_SorJhXW",
+   "strength": "hard",
+   "reason": "Metals versus non-metals is the base of metallic bonding"
+  },
+  {
+   "topicId": "mtx_chm_change",
+   "prerequisiteId": "mt_1hgck6ucII",
+   "strength": "hard",
+   "reason": "Physical versus chemical change is the base topic itself"
+  },
+  {
+   "topicId": "mtx_chm_reactions",
+   "prerequisiteId": "mt_v0K6GRi4ZL",
+   "strength": "hard",
+   "reason": "Types of chemical reaction is where equations start"
+  },
+  {
+   "topicId": "mtx_chm_netionic",
+   "prerequisiteId": "mt_QKRYLwaOU8",
+   "strength": "soft",
+   "reason": "Acid reactions and salts is the base of ionic equations"
+  },
+  {
+   "topicId": "mtx_chm_rxtypes",
+   "prerequisiteId": "mt_zsYW61cn_q",
+   "strength": "soft",
+   "reason": "The reactivity series is the base of redox judgement"
+  },
+  {
+   "topicId": "mtx_chm_rate",
+   "prerequisiteId": "mt_v0K6GRi4ZL",
+   "strength": "soft",
+   "reason": "Reaction types is where rate questions first appear"
+  },
+  {
+   "topicId": "mtx_chm_enthalpy-sign",
+   "prerequisiteId": "mt_UoqUPI_uNz",
+   "strength": "hard",
+   "reason": "Reactions that release or absorb heat is the base topic"
+  },
+  {
+   "topicId": "mtx_chm_heat",
+   "prerequisiteId": "mt_DI1cyAyGyN",
+   "strength": "hard",
+   "reason": "Q = mcΔT experiments are the base of heat transfer"
+  },
+  {
+   "topicId": "mtx_chm_equil",
+   "prerequisiteId": "mt_v0K6GRi4ZL",
+   "strength": "soft",
+   "reason": "Reaction types is the base of reversible-reaction talk"
+  },
+  {
+   "topicId": "mtx_chm_bronsted",
+   "prerequisiteId": "mt_AN2kJE6I0s",
+   "strength": "hard",
+   "reason": "Acids, alkalis and pH is the base topic"
+  },
+  {
+   "topicId": "mtx_chm_gibbs",
+   "prerequisiteId": "mt_UoqUPI_uNz",
+   "strength": "soft",
+   "reason": "Heat-releasing reactions are the first energy sign"
+  },
+  {
+   "topicId": "mtx_chm_stoich",
+   "prerequisiteId": "mt_MBTVB-E-S7",
+   "strength": "soft",
+   "reason": "Pure substances is where formula mass is first used"
+  },
+  {
+   "topicId": "mtx_chm_empirical",
+   "prerequisiteId": "mtx_chm_mole",
+   "strength": "hard",
+   "reason": "Percent composition needs the mole"
+  },
+  {
+   "topicId": "mtx_chm_massspec",
+   "prerequisiteId": "mtx_chm_mole",
+   "strength": "soft",
+   "reason": "Isotope abundances are mole-scale counting"
+  },
+  {
+   "topicId": "mtx_chm_ptrends",
+   "prerequisiteId": "mtx_chm_econfig",
+   "strength": "hard",
+   "reason": "Trends are read off the configuration"
+  },
+  {
+   "topicId": "mtx_chm_pes",
+   "prerequisiteId": "mtx_chm_econfig",
+   "strength": "hard",
+   "reason": "PES peaks are subshells already named by configuration"
+  },
+  {
+   "topicId": "mtx_chm_massspec",
+   "prerequisiteId": "mtx_chm_empirical",
+   "strength": "soft",
+   "reason": "Fragment masses are read against formulas"
+  },
+  {
+   "topicId": "mtx_chm_bondtypes",
+   "prerequisiteId": "mtx_chm_econfig",
+   "strength": "soft",
+   "reason": "Outer electrons decide the bond type"
+  },
+  {
+   "topicId": "mtx_chm_lewis",
+   "prerequisiteId": "mtx_chm_bondtypes",
+   "strength": "hard",
+   "reason": "Lewis structures encode the shared pair"
+  },
+  {
+   "topicId": "mtx_chm_ionic",
+   "prerequisiteId": "mtx_chm_bondtypes",
+   "strength": "hard",
+   "reason": "Lattice structure follows from ionic bonding"
+  },
+  {
+   "topicId": "mtx_chm_resonance",
+   "prerequisiteId": "mtx_chm_lewis",
+   "strength": "hard",
+   "reason": "Resonance is a correction to a single Lewis structure"
+  },
+  {
+   "topicId": "mtx_chm_vsepr",
+   "prerequisiteId": "mtx_chm_lewis",
+   "strength": "hard",
+   "reason": "Shape is counted from the Lewis diagram"
+  },
+  {
+   "topicId": "mtx_chm_bondenergy",
+   "prerequisiteId": "mtx_chm_bondtypes",
+   "strength": "hard",
+   "reason": "Bond energies presuppose a covalent bond"
+  },
+  {
+   "topicId": "mtx_chm_imf",
+   "prerequisiteId": "mtx_chm_vsepr",
+   "strength": "hard",
+   "reason": "Intermolecular forces need molecular shape and polarity"
+  },
+  {
+   "topicId": "mtx_chm_states",
+   "prerequisiteId": "mtx_chm_imf",
+   "strength": "soft",
+   "reason": "Phase behaviour follows the strength of attraction"
+  },
+  {
+   "topicId": "mtx_chm_solutions",
+   "prerequisiteId": "mtx_chm_imf",
+   "strength": "hard",
+   "reason": "Solubility is an intermolecular-force question"
+  },
+  {
+   "topicId": "mtx_chm_kmt",
+   "prerequisiteId": "mtx_chm_states",
+   "strength": "soft",
+   "reason": "Gas behaviour is one state's particle account"
+  },
+  {
+   "topicId": "mtx_chm_beer",
+   "prerequisiteId": "mtx_chm_econfig",
+   "strength": "soft",
+   "reason": "Absorption is an electronic transition"
+  },
+  {
+   "topicId": "mtx_chm_spectroscopy",
+   "prerequisiteId": "mtx_chm_beer",
+   "strength": "hard",
+   "reason": "Quantitative analysis builds on absorbance"
+  },
+  {
+   "topicId": "mtx_chm_netionic",
+   "prerequisiteId": "mtx_chm_reactions",
+   "strength": "hard",
+   "reason": "Net ionic equations start from a balanced equation"
+  },
+  {
+   "topicId": "mtx_chm_particulate",
+   "prerequisiteId": "mtx_chm_reactions",
+   "strength": "soft",
+   "reason": "Particle diagrams represent the same equation"
+  },
+  {
+   "topicId": "mtx_chm_change",
+   "prerequisiteId": "mtx_chm_reactions",
+   "strength": "soft",
+   "reason": "A chemical change is an equation's story"
+  },
+  {
+   "topicId": "mtx_chm_rxtypes",
+   "prerequisiteId": "mtx_chm_netionic",
+   "strength": "hard",
+   "reason": "Redox and precipitation are read off the ionic equation"
+  },
+  {
+   "topicId": "mtx_chm_ratelaw",
+   "prerequisiteId": "mtx_chm_rate",
+   "strength": "hard",
+   "reason": "A rate law is fitted to measured rates"
+  },
+  {
+   "topicId": "mtx_chm_collision",
+   "prerequisiteId": "mtx_chm_rate",
+   "strength": "hard",
+   "reason": "Collision reasoning explains the measured rate"
+  },
+  {
+   "topicId": "mtx_chm_elementary",
+   "prerequisiteId": "mtx_chm_ratelaw",
+   "strength": "hard",
+   "reason": "Elementary steps carry their own rate laws"
+  },
+  {
+   "topicId": "mtx_chm_mechanism",
+   "prerequisiteId": "mtx_chm_elementary",
+   "strength": "hard",
+   "reason": "A mechanism is a sequence of elementary steps"
+  },
+  {
+   "topicId": "mtx_chm_catalysis",
+   "prerequisiteId": "mtx_chm_collision",
+   "strength": "hard",
+   "reason": "A catalyst works on the collision barrier"
+  },
+  {
+   "topicId": "mtx_chm_heat",
+   "prerequisiteId": "mtx_chm_enthalpy-sign",
+   "strength": "soft",
+   "reason": "Heat flow explains the observed sign"
+  },
+  {
+   "topicId": "mtx_chm_calorimetry",
+   "prerequisiteId": "mtx_chm_heat",
+   "strength": "hard",
+   "reason": "Calorimetry measures the heat exchanged"
+  },
+  {
+   "topicId": "mtx_chm_phaseenergy",
+   "prerequisiteId": "mtx_chm_heat",
+   "strength": "soft",
+   "reason": "Latent heat is heat with no temperature change"
+  },
+  {
+   "topicId": "mtx_chm_enthalpy",
+   "prerequisiteId": "mtx_chm_calorimetry",
+   "strength": "hard",
+   "reason": "Reaction enthalpies come from calorimetry"
+  },
+  {
+   "topicId": "mtx_chm_hess",
+   "prerequisiteId": "mtx_chm_enthalpy",
+   "strength": "hard",
+   "reason": "Hess's law combines known reaction enthalpies"
+  },
+  {
+   "topicId": "mtx_chm_qk",
+   "prerequisiteId": "mtx_chm_equil",
+   "strength": "hard",
+   "reason": "Q compares a composition with the equilibrium state"
+  },
+  {
+   "topicId": "mtx_chm_equilpart",
+   "prerequisiteId": "mtx_chm_equil",
+   "strength": "soft",
+   "reason": "Particle pictures show the equilibrium mixture"
+  },
+  {
+   "topicId": "mtx_chm_kcalc",
+   "prerequisiteId": "mtx_chm_qk",
+   "strength": "hard",
+   "reason": "K calculations need the equilibrium expression"
+  },
+  {
+   "topicId": "mtx_chm_lechat",
+   "prerequisiteId": "mtx_chm_qk",
+   "strength": "hard",
+   "reason": "A shift is a move of Q relative to K"
+  },
+  {
+   "topicId": "mtx_chm_ksp",
+   "prerequisiteId": "mtx_chm_kcalc",
+   "strength": "soft",
+   "reason": "Ksp is a K with a solubility meaning"
+  },
+  {
+   "topicId": "mtx_chm_phpoh",
+   "prerequisiteId": "mtx_chm_bronsted",
+   "strength": "hard",
+   "reason": "pH quantifies the proton transfer already named"
+  },
+  {
+   "topicId": "mtx_chm_ka",
+   "prerequisiteId": "mtx_chm_phpoh",
+   "strength": "hard",
+   "reason": "Weak-acid pH needs Ka rather than the strong-acid shortcut"
+  },
+  {
+   "topicId": "mtx_chm_buffers",
+   "prerequisiteId": "mtx_chm_ka",
+   "strength": "hard",
+   "reason": "Buffer reasoning needs the Ka equilibrium"
+  },
+  {
+   "topicId": "mtx_chm_titration",
+   "prerequisiteId": "mtx_chm_ka",
+   "strength": "hard",
+   "reason": "Titration curves are weak-acid equilibria traced out"
+  },
+  {
+   "topicId": "mtx_chm_acidstructure",
+   "prerequisiteId": "mtx_chm_bronsted",
+   "strength": "soft",
+   "reason": "Strength is a property of the conjugate pair"
+  },
+  {
+   "topicId": "mtx_chm_acidstructure",
+   "prerequisiteId": "mtx_chm_vsepr",
+   "strength": "soft",
+   "reason": "Conjugate-base stability is read from structure"
+  },
+  {
+   "topicId": "mtx_chm_kineticcontrol",
+   "prerequisiteId": "mtx_chm_gibbs",
+   "strength": "hard",
+   "reason": "Kinetic control is defined against the thermodynamic outcome"
+  },
+  {
+   "topicId": "mtx_chm_kineticcontrol",
+   "prerequisiteId": "mtx_chm_ratelaw",
+   "strength": "soft",
+   "reason": "Timescales come from the rate law"
+  },
+  {
+   "topicId": "mtx_chm_galvanic",
+   "prerequisiteId": "mtx_chm_rxtypes",
+   "strength": "hard",
+   "reason": "A cell is a separated redox reaction"
+  },
+  {
+   "topicId": "mtx_chm_galvanic",
+   "prerequisiteId": "mtx_chm_gibbs",
+   "strength": "soft",
+   "reason": "Cell potential is a free-energy statement"
+  },
+  {
+   "topicId": "mtx_chm_electrolysis",
+   "prerequisiteId": "mtx_chm_galvanic",
+   "strength": "hard",
+   "reason": "Electrolysis is the same cell driven backwards"
+  },
+  {
+   "topicId": "mtx_chm_faraday",
+   "prerequisiteId": "mtx_chm_electrolysis",
+   "strength": "hard",
+   "reason": "Quantitative electrolysis needs the electrode reaction"
+  }
+ ]
+}

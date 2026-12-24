@@ -43,15 +43,22 @@
    "deps": "dependencies_hs_physics.json",
    "topicCount": 57,
    "edgeCount": 75
+  },
+  {
+   "subject": "Science",
+   "topics": "topics_hs_chemistry.json",
+   "deps": "dependencies_hs_chemistry.json",
+   "topicCount": 55,
+   "edgeCount": 63
   }
  ],
  "counts": {
   "baseTopics": 1810,
-  "extTopics": 313,
-  "mergedTopics": 2123,
+  "extTopics": 368,
+  "mergedTopics": 2178,
   "baseEdges": 3796,
-  "extEdges": 501,
-  "mergedEdges": 4297
+  "extEdges": 564,
+  "mergedEdges": 4360
  },
  "baseByAgeEnd": {
   "<=8": 488,
@@ -61,26 +68,28 @@
   ">15": 0
  },
  "extBySubject": {
+  "Science": 112,
   "Mathematics": 104,
   "English": 88,
-  "Science": 57,
   "History": 45,
   "Geography": 19
  },
  "extByGrade": {
-  "G9": 57,
-  "G10": 86,
-  "G11": 102,
-  "G12": 68
+  "G9": 60,
+  "G10": 100,
+  "G11": 125,
+  "G12": 83
  },
  "extByDomain": {
   "Algebra": 51,
   "Reading Comprehension": 38,
   "Geometry": 33,
+  "Chemical Reactions": 27,
+  "Energy": 25,
   "Historical Thinking": 20,
   "Forces & Motion": 20,
+  "Matter & Materials": 20,
   "English Thinking": 17,
-  "Energy": 17,
   "Writing Composition": 15,
   "Modern History": 14,
   "Places & Environments": 13,
@@ -198,7 +207,33 @@
   "mtx_phy_capacitance",
   "mtx_phy_circuits_dc",
   "mtx_phy_induction",
-  "mtx_phy_decay"
+  "mtx_phy_decay",
+  "mtx_chm_mixtures",
+  "mtx_chm_ptrends",
+  "mtx_chm_massspec",
+  "mtx_chm_pes",
+  "mtx_chm_ionic",
+  "mtx_chm_metals",
+  "mtx_chm_resonance",
+  "mtx_chm_bondenergy",
+  "mtx_chm_kmt",
+  "mtx_chm_solutions",
+  "mtx_chm_spectroscopy",
+  "mtx_chm_change",
+  "mtx_chm_stoich",
+  "mtx_chm_particulate",
+  "mtx_chm_mechanism",
+  "mtx_chm_catalysis",
+  "mtx_chm_phaseenergy",
+  "mtx_chm_hess",
+  "mtx_chm_equilpart",
+  "mtx_chm_lechat",
+  "mtx_chm_ksp",
+  "mtx_chm_buffers",
+  "mtx_chm_titration",
+  "mtx_chm_acidstructure",
+  "mtx_chm_kineticcontrol",
+  "mtx_chm_faraday"
  ],
  "extTopics": [
   {
@@ -6124,6 +6159,996 @@
    "codes": [
     "ap-physics-2:U15/radioactive-decay",
     "ap-physics-2:U15/mass-energy"
+   ]
+  },
+  {
+   "id": "mtx_chm_mole",
+   "name": "The Mole and Molar Mass",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U1/moles-molar-mass"
+   ]
+  },
+  {
+   "id": "mtx_chm_mixtures",
+   "name": "Pure Substances, Mixtures and Separation",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U1/mixtures"
+   ]
+  },
+  {
+   "id": "mtx_chm_econfig",
+   "name": "Electron Configuration and the Periodic Table",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 4,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U1/electron-configuration"
+   ]
+  },
+  {
+   "id": "mtx_chm_ptrends",
+   "name": "Periodic Trends from Coulombic Reasoning",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U1/periodic-trends"
+   ]
+  },
+  {
+   "id": "mtx_chm_empirical",
+   "name": "Percent Composition and Empirical Formulas",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U1/elemental-composition"
+   ]
+  },
+  {
+   "id": "mtx_chm_massspec",
+   "name": "Mass Spectrometry and Isotopes",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U1/mass-spectrometry"
+   ]
+  },
+  {
+   "id": "mtx_chm_pes",
+   "name": "Photoelectron Spectroscopy and Shell Structure",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U1/photoelectron"
+   ]
+  },
+  {
+   "id": "mtx_chm_bondtypes",
+   "name": "Ionic, Covalent and Metallic Bonding",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 3,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U2/bond-types"
+   ]
+  },
+  {
+   "id": "mtx_chm_ionic",
+   "name": "Lattice Structure of Ionic Solids",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U2/ionic-solids"
+   ]
+  },
+  {
+   "id": "mtx_chm_metals",
+   "name": "Metals, Alloys and Their Properties",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U2/metals-alloys"
+   ]
+  },
+  {
+   "id": "mtx_chm_lewis",
+   "name": "Lewis Diagrams and the Octet Rule",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U2/lewis-diagrams"
+   ]
+  },
+  {
+   "id": "mtx_chm_resonance",
+   "name": "Resonance and Formal Charge",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U2/resonance-formal-charge"
+   ]
+  },
+  {
+   "id": "mtx_chm_vsepr",
+   "name": "Molecular Geometry and Hybridisation",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U2/vsepr"
+   ]
+  },
+  {
+   "id": "mtx_chm_bondenergy",
+   "name": "Bond Energy and Potential Energy Curves",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U2/intramolecular-energy"
+   ]
+  },
+  {
+   "id": "mtx_chm_imf",
+   "name": "Intermolecular Forces and Their Strength",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U3/intermolecular-forces"
+   ]
+  },
+  {
+   "id": "mtx_chm_states",
+   "name": "States of Matter and Phase Diagrams",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U3/states"
+   ]
+  },
+  {
+   "id": "mtx_chm_kmt",
+   "name": "Kinetic Molecular Theory and Gas Behaviour",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U3/kinetic-molecular"
+   ]
+  },
+  {
+   "id": "mtx_chm_solutions",
+   "name": "Solutions, Solubility and Concentration",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U3/solutions"
+   ]
+  },
+  {
+   "id": "mtx_chm_beer",
+   "name": "Light Absorption and the Beer-Lambert Law",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U3/photons"
+   ]
+  },
+  {
+   "id": "mtx_chm_spectroscopy",
+   "name": "Spectroscopy and Chromatography as Analysis",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U3/spectroscopy"
+   ]
+  },
+  {
+   "id": "mtx_chm_change",
+   "name": "Physical versus Chemical Change",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U4/phys-chem-change"
+   ]
+  },
+  {
+   "id": "mtx_chm_reactions",
+   "name": "Writing and Balancing Chemical Equations",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U4/reaction-intro"
+   ]
+  },
+  {
+   "id": "mtx_chm_netionic",
+   "name": "Net Ionic Equations and Spectator Ions",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U4/net-ionic"
+   ]
+  },
+  {
+   "id": "mtx_chm_stoich",
+   "name": "Stoichiometry and Limiting Reactants",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U4/stoichiometry"
+   ]
+  },
+  {
+   "id": "mtx_chm_particulate",
+   "name": "Particulate Representations of Reactions",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U4/representations"
+   ]
+  },
+  {
+   "id": "mtx_chm_rxtypes",
+   "name": "Precipitation, Acid-Base and Redox Reactions",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U4/reaction-types"
+   ]
+  },
+  {
+   "id": "mtx_chm_rate",
+   "name": "Measuring Reaction Rate",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U5/reaction-rate"
+   ]
+  },
+  {
+   "id": "mtx_chm_ratelaw",
+   "name": "Rate Law and Reaction Order from Data",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U5/rate-law"
+   ]
+  },
+  {
+   "id": "mtx_chm_elementary",
+   "name": "Elementary Steps and the Rate-Determining Step",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U5/elementary-reactions"
+   ]
+  },
+  {
+   "id": "mtx_chm_collision",
+   "name": "Collision Model and Activation Energy",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U5/collision-model"
+   ]
+  },
+  {
+   "id": "mtx_chm_mechanism",
+   "name": "Multi-step Mechanisms and Energy Profiles",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U5/mechanisms"
+   ]
+  },
+  {
+   "id": "mtx_chm_catalysis",
+   "name": "Catalysis, Homogeneous and Heterogeneous",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U5/catalysis"
+   ]
+  },
+  {
+   "id": "mtx_chm_enthalpy-sign",
+   "name": "Endothermic and Exothermic Processes",
+   "subject": "Science",
+   "domain": "Energy",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U6/endo-exo"
+   ]
+  },
+  {
+   "id": "mtx_chm_heat",
+   "name": "Heat Transfer and Thermal Equilibrium",
+   "subject": "Science",
+   "domain": "Energy",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U6/heat-equilibrium"
+   ]
+  },
+  {
+   "id": "mtx_chm_calorimetry",
+   "name": "Calorimetry and Heat Capacity",
+   "subject": "Science",
+   "domain": "Energy",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U6/calorimetry"
+   ]
+  },
+  {
+   "id": "mtx_chm_phaseenergy",
+   "name": "Energy of Phase Changes",
+   "subject": "Science",
+   "domain": "Energy",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U6/phase-energy"
+   ]
+  },
+  {
+   "id": "mtx_chm_enthalpy",
+   "name": "Enthalpy of Reaction and of Formation",
+   "subject": "Science",
+   "domain": "Energy",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U6/enthalpy"
+   ]
+  },
+  {
+   "id": "mtx_chm_hess",
+   "name": "Hess's Law and Enthalpy Cycles",
+   "subject": "Science",
+   "domain": "Energy",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U6/hess"
+   ]
+  },
+  {
+   "id": "mtx_chm_equil",
+   "name": "Reversible Reactions and Dynamic Equilibrium",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U7/equilibrium-intro"
+   ]
+  },
+  {
+   "id": "mtx_chm_qk",
+   "name": "Reaction Quotient Q and Equilibrium Constant K",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U7/reaction-quotient"
+   ]
+  },
+  {
+   "id": "mtx_chm_kcalc",
+   "name": "Calculating K and Equilibrium Concentrations",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U7/k-calculations"
+   ]
+  },
+  {
+   "id": "mtx_chm_equilpart",
+   "name": "Particulate Pictures of Equilibrium",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U7/representations-equilibrium"
+   ]
+  },
+  {
+   "id": "mtx_chm_lechat",
+   "name": "Le Chatelier's Principle and Disturbance",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U7/le-chatelier"
+   ]
+  },
+  {
+   "id": "mtx_chm_ksp",
+   "name": "Solubility Equilibria and the Common-Ion Effect",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U7/solubility"
+   ]
+  },
+  {
+   "id": "mtx_chm_bronsted",
+   "name": "Brønsted-Lowry Acids and Bases",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U8/acids-bases-intro"
+   ]
+  },
+  {
+   "id": "mtx_chm_phpoh",
+   "name": "pH and pOH of Strong Acids and Bases",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U8/ph-poh"
+   ]
+  },
+  {
+   "id": "mtx_chm_ka",
+   "name": "Weak Acid and Base Equilibria, Ka and Kb",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U8/weak-acid"
+   ]
+  },
+  {
+   "id": "mtx_chm_buffers",
+   "name": "Buffers and Buffer Capacity",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U8/buffers"
+   ]
+  },
+  {
+   "id": "mtx_chm_titration",
+   "name": "Acid-Base Titrations and Curves",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U8/titrations"
+   ]
+  },
+  {
+   "id": "mtx_chm_acidstructure",
+   "name": "Molecular Structure and Acid Strength",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U8/molecular-structure-acids"
+   ]
+  },
+  {
+   "id": "mtx_chm_gibbs",
+   "name": "Gibbs Free Energy and Thermodynamic Favouring",
+   "subject": "Science",
+   "domain": "Energy",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ap-chemistry:U9/gibbs"
+   ]
+  },
+  {
+   "id": "mtx_chm_kineticcontrol",
+   "name": "Thermodynamic versus Kinetic Control",
+   "subject": "Science",
+   "domain": "Energy",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U9/kinetic-control"
+   ]
+  },
+  {
+   "id": "mtx_chm_galvanic",
+   "name": "Galvanic Cells and Cell Potential",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U9/galvanic-cells"
+   ]
+  },
+  {
+   "id": "mtx_chm_electrolysis",
+   "name": "Electrolysis and Electrolytic Cells",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U9/electrolysis"
+   ]
+  },
+  {
+   "id": "mtx_chm_faraday",
+   "name": "Faraday's Law and Quantitative Electrolysis",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U9/faraday"
    ]
   }
  ]

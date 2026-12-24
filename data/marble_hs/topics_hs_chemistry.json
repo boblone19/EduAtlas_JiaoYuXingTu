@@ -1,0 +1,1059 @@
+{
+ "version": "hs-v1",
+ "note": "Chemistry（Grade 9-12）扩展层，subject 沿用上游的 Science；锚点用 AP Chemistry（U1-U9）的单元编号，池在 data/marble_hs/standards_precollege_science.json。id 前缀 mtx_chm_。生成 scripts/author_marble_hs_chemistry.py。",
+ "base": {
+  "repo": "https://github.com/withmarbleapp/os-taxonomy",
+  "file": "data/topics.json",
+  "sha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+  "topicCount": 1810,
+  "edgeCount": 3796
+ },
+ "topicCount": 55,
+ "topics": [
+  {
+   "id": "mtx_chm_mole",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "The Mole and Molar Mass",
+   "description": "Convert between particles, moles and grams using Avogadro's number and molar mass, and use the mole as the counting unit that every later stoichiometry calculation rests on.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the molar mass of a compound from its formula",
+    "Convert 18 g of water into moles and into molecules"
+   ],
+   "assessmentPrompt": "Can {{name}} move between grams, moles and particles without losing the unit?",
+   "standards": [
+    "ap-chemistry:U1/moles-molar-mass"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_chm_mixtures",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Pure Substances, Mixtures and Separation",
+   "description": "Distinguish elements, compounds and mixtures at the particle level, and choose a separation method (filtration, distillation, chromatography) from the physical difference it exploits.",
+   "centrality": 0.0,
+   "evidence": [
+    "Classify salt water, air and brass as mixture or compound",
+    "Pick a method to separate sand from salty water and say why"
+   ],
+   "assessmentPrompt": "Can {{name}} justify a separation method from the property difference it uses?",
+   "standards": [
+    "ap-chemistry:U1/mixtures"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_chm_econfig",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Electron Configuration and the Periodic Table",
+   "description": "Write electron configurations for atoms and ions, and read the position of an element in the periodic table as a statement about its outer electrons.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write the configuration of a neutral chlorine atom and of Cl-",
+    "Explain why group 1 metals all form 1+ ions"
+   ],
+   "assessmentPrompt": "Can {{name}} turn a periodic-table position into an electron configuration and back?",
+   "standards": [
+    "ap-chemistry:U1/electron-configuration"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_ptrends",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Periodic Trends from Coulombic Reasoning",
+   "description": "Explain the trends in atomic radius, ionisation energy and electronegativity as the net result of nuclear charge, shielding and distance, rather than as facts to memorise.",
+   "centrality": 0.0,
+   "evidence": [
+    "Rank Na, Mg, Al by first ionisation energy and justify it",
+    "Explain why radius shrinks across a period but grows down a group"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a trend with charge and distance instead of reciting it?",
+   "standards": [
+    "ap-chemistry:U1/periodic-trends"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_empirical",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Percent Composition and Empirical Formulas",
+   "description": "Turn mass data into percent composition, then into an empirical formula and finally a molecular formula using the molar mass.",
+   "centrality": 0.0,
+   "evidence": [
+    "Derive an empirical formula from a combustion analysis",
+    "Explain why the empirical formula alone cannot fix the molecular formula"
+   ],
+   "assessmentPrompt": "Can {{name}} get from mass percents to a formula and say what extra data it needed?",
+   "standards": [
+    "ap-chemistry:U1/elemental-composition"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_massspec",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Mass Spectrometry and Isotopes",
+   "description": "Read a mass spectrum as a set of isotope masses with abundances, and compute the average atomic mass that the periodic table reports.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute average atomic mass from two isotope peaks",
+    "Explain why a mass spectrum of a compound shows fragments"
+   ],
+   "assessmentPrompt": "Can {{name}} read abundances off a spectrum and turn them into an average mass?",
+   "standards": [
+    "ap-chemistry:U1/mass-spectrometry"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_pes",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Photoelectron Spectroscopy and Shell Structure",
+   "description": "Interpret a photoelectron spectrum as binding energies of electrons in different subshells, and link peak positions and areas to configuration and shielding.",
+   "centrality": 0.0,
+   "evidence": [
+    "Match three PES peaks to 1s, 2s and 2p electrons",
+    "Explain why the 2p peak sits at higher binding energy than 2s across a period"
+   ],
+   "assessmentPrompt": "Can {{name}} read subshell structure off a PES spectrum?",
+   "standards": [
+    "ap-chemistry:U1/photoelectron"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_bondtypes",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Ionic, Covalent and Metallic Bonding",
+   "description": "Decide whether a pair of elements will bond ionically, covalently or metallically from electronegativity difference and electron transfer or sharing, and predict the resulting class of substance.",
+   "centrality": 0.0,
+   "evidence": [
+    "Classify the bonding in NaCl, CO2 and copper",
+    "Predict whether a bond between two given elements is polar covalent"
+   ],
+   "assessmentPrompt": "Can {{name}} predict the bond type and the kind of substance it produces?",
+   "standards": [
+    "ap-chemistry:U2/bond-types"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_ionic",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Lattice Structure of Ionic Solids",
+   "description": "Describe an ionic solid as a lattice of alternating ions, and connect lattice energy and ion charge to melting point and solubility.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why MgO melts far above NaCl",
+    "Sketch the arrangement of ions in a simple cubic lattice"
+   ],
+   "assessmentPrompt": "Can {{name}} link ion charge and size to the properties of the solid?",
+   "standards": [
+    "ap-chemistry:U2/ionic-solids"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_metals",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Metals, Alloys and Their Properties",
+   "description": "Explain metallic bonding as a sea of delocalised electrons, and use it to account for conductivity, malleability and the effect of alloying.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why copper conducts but salt water conducts only when liquid",
+    "Explain why steel is harder than pure iron"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a metal property from its delocalised electrons?",
+   "standards": [
+    "ap-chemistry:U2/metals-alloys"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_lewis",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Lewis Diagrams and the Octet Rule",
+   "description": "Draw Lewis diagrams for molecules and polyatomic ions, place lone pairs correctly, and recognise the common exceptions to the octet rule.",
+   "centrality": 0.0,
+   "evidence": [
+    "Draw the Lewis diagram of NH3 and of the ammonium ion",
+    "Identify a molecule that is electron deficient"
+   ],
+   "assessmentPrompt": "Can {{name}} draw a valid Lewis diagram and check the valence-electron count?",
+   "standards": [
+    "ap-chemistry:U2/lewis-diagrams"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_resonance",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Resonance and Formal Charge",
+   "description": "Decide between competing Lewis structures with formal charge, and explain resonance as a single delocalised description rather than rapidly switching structures.",
+   "centrality": 0.0,
+   "evidence": [
+    "Choose the preferred structure of CO2 by formal charge",
+    "Explain why all three N-O bonds in nitrate are equal"
+   ],
+   "assessmentPrompt": "Can {{name}} use formal charge to pick a structure and explain resonance?",
+   "standards": [
+    "ap-chemistry:U2/resonance-formal-charge"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_vsepr",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Molecular Geometry and Hybridisation",
+   "description": "Predict molecular shape and approximate bond angles from electron-domain geometry, and relate the shape to polarity and hybridisation.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict the shape and polarity of H2O and of CO2",
+    "Explain why CH4 is tetrahedral but NH3 is pyramidal"
+   ],
+   "assessmentPrompt": "Can {{name}} go from a formula to a shape and then to a polarity judgement?",
+   "standards": [
+    "ap-chemistry:U2/vsepr"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_bondenergy",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Bond Energy and Potential Energy Curves",
+   "description": "Read a potential-energy curve for a bond, identify the equilibrium length and well depth, and use bond energies to estimate whether a reaction releases or absorbs energy.",
+   "centrality": 0.0,
+   "evidence": [
+    "Read bond length and bond energy off a curve",
+    "Estimate the enthalpy change of a reaction from bond energies"
+   ],
+   "assessmentPrompt": "Can {{name}} read a bond-energy curve and use it to sign an energy change?",
+   "standards": [
+    "ap-chemistry:U2/intramolecular-energy"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_imf",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Intermolecular Forces and Their Strength",
+   "description": "Rank London dispersion, dipole-dipole and hydrogen-bonding forces for given substances, and use the ranking to predict boiling point and solubility.",
+   "centrality": 0.0,
+   "evidence": [
+    "Rank CH4, HCl and H2O by boiling point and justify it",
+    "Explain why ice is less dense than liquid water"
+   ],
+   "assessmentPrompt": "Can {{name}} name the dominant intermolecular force and predict a physical property from it?",
+   "standards": [
+    "ap-chemistry:U3/intermolecular-forces"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_states",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "States of Matter and Phase Diagrams",
+   "description": "Read a phase diagram for the conditions under which each state is stable, and interpret melting, boiling and sublimation as moves across its boundaries.",
+   "centrality": 0.0,
+   "evidence": [
+    "Locate the normal boiling point on a phase diagram",
+    "Explain why CO2 sublimes at room pressure"
+   ],
+   "assessmentPrompt": "Can {{name}} read a phase diagram and predict what happens when conditions change?",
+   "standards": [
+    "ap-chemistry:U3/states"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_kmt",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Kinetic Molecular Theory and Gas Behaviour",
+   "description": "Explain pressure and temperature with the kinetic molecular model, and say which assumptions break down for real gases at high pressure or low temperature.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain pressure in terms of particle collisions",
+    "Say why a real gas deviates from the ideal law near condensation"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a gas law from particle motion and name where the model fails?",
+   "standards": [
+    "ap-chemistry:U3/kinetic-molecular"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_solutions",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Solutions, Solubility and Concentration",
+   "description": "Prepare and describe solutions in molarity, and predict whether a solute will dissolve from like-dissolves-like and from the energetics of the process.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute the molarity of a solution made from a given mass",
+    "Predict whether iodine dissolves better in water or in hexane"
+   ],
+   "assessmentPrompt": "Can {{name}} compute a concentration and predict solubility from structure?",
+   "standards": [
+    "ap-chemistry:U3/solutions"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_beer",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Light Absorption and the Beer-Lambert Law",
+   "description": "Relate the colour absorbed by a solution to photon energy and concentration, and use absorbance to find an unknown concentration.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a blue solution absorbs red light",
+    "Use a calibration line to find a concentration from absorbance"
+   ],
+   "assessmentPrompt": "Can {{name}} connect colour, photon energy and concentration quantitatively?",
+   "standards": [
+    "ap-chemistry:U3/photons"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_spectroscopy",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Spectroscopy and Chromatography as Analysis",
+   "description": "Choose between spectroscopic and chromatographic evidence for a composition question, and state what each method can and cannot establish.",
+   "centrality": 0.0,
+   "evidence": [
+    "Decide which method identifies the ions in a water sample",
+    "Explain what an Rf value does and does not tell you"
+   ],
+   "assessmentPrompt": "Can {{name}} pick an analysis method and say what its result proves?",
+   "standards": [
+    "ap-chemistry:U3/spectroscopy"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_change",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Physical versus Chemical Change",
+   "description": "Separate a physical change from a chemical one by the evidence available, and explain why a change of state or of shape is not a new substance.",
+   "centrality": 0.0,
+   "evidence": [
+    "Classify dissolving, burning and melting",
+    "Say what evidence would settle an ambiguous case"
+   ],
+   "assessmentPrompt": "Can {{name}} justify a change as physical or chemical from evidence, not from appearance?",
+   "standards": [
+    "ap-chemistry:U4/phys-chem-change"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_chm_reactions",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Writing and Balancing Chemical Equations",
+   "description": "Write a skeleton equation for a described reaction, balance it by atom conservation, and add state symbols that match the conditions.",
+   "centrality": 0.0,
+   "evidence": [
+    "Balance a combustion equation",
+    "Add state symbols to a precipitation reaction"
+   ],
+   "assessmentPrompt": "Can {{name}} balance an equation and check that every element is conserved?",
+   "standards": [
+    "ap-chemistry:U4/reaction-intro"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_netionic",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Net Ionic Equations and Spectator Ions",
+   "description": "Turn a full ionic equation into a net ionic equation by removing spectator ions, and use solubility rules to decide what precipitates.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write the net ionic equation for a precipitation reaction",
+    "Identify the spectator ions in an acid-carbonate reaction"
+   ],
+   "assessmentPrompt": "Can {{name}} strip an equation to the species that actually change?",
+   "standards": [
+    "ap-chemistry:U4/net-ionic"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_stoich",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Stoichiometry and Limiting Reactants",
+   "description": "Use mole ratios from a balanced equation to compute expected product mass, identify the limiting reactant, and report percent yield.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the limiting reactant when two masses are given",
+    "Compute the theoretical and percent yield of a product"
+   ],
+   "assessmentPrompt": "Can {{name}} find the limiting reactant and defend the yield calculation?",
+   "standards": [
+    "ap-chemistry:U4/stoichiometry"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_particulate",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Particulate Representations of Reactions",
+   "description": "Translate between a particle diagram, a formula equation and a written description of the same reaction, keeping counts and identities consistent.",
+   "centrality": 0.0,
+   "evidence": [
+    "Draw the particles before and after a reaction",
+    "Spot the particle diagram that cannot represent the given equation"
+   ],
+   "assessmentPrompt": "Can {{name}} read a particle picture as a chemical equation?",
+   "standards": [
+    "ap-chemistry:U4/representations"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_rxtypes",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Precipitation, Acid-Base and Redox Reactions",
+   "description": "Classify a reaction as precipitation, acid-base or oxidation-reduction, assign oxidation states, and identify what is oxidised and what is reduced.",
+   "centrality": 0.0,
+   "evidence": [
+    "Assign oxidation states in a redox reaction and name the oxidising agent",
+    "Decide whether a given reaction is acid-base or redox"
+   ],
+   "assessmentPrompt": "Can {{name}} classify a reaction and track the electrons in it?",
+   "standards": [
+    "ap-chemistry:U4/reaction-types"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_rate",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Measuring Reaction Rate",
+   "description": "Measure a reaction rate from changing concentration, mass or gas volume, and express it per unit time with the sign convention for reactants and products.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute an average rate from concentration-time data",
+    "Explain why rate usually falls as the reaction proceeds"
+   ],
+   "assessmentPrompt": "Can {{name}} measure a rate and say what it is a rate of?",
+   "standards": [
+    "ap-chemistry:U5/reaction-rate"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_ratelaw",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Rate Law and Reaction Order from Data",
+   "description": "Determine the rate law and overall order from initial-rate data, and use the order to predict how a concentration change alters the rate.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the order in each reactant from three runs",
+    "Predict the factor by which rate changes when one concentration doubles"
+   ],
+   "assessmentPrompt": "Can {{name}} extract a rate law from data and use it to predict?",
+   "standards": [
+    "ap-chemistry:U5/rate-law"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_elementary",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Elementary Steps and the Rate-Determining Step",
+   "description": "Write the rate law of an elementary step from its molecularity, and use the slowest step of a mechanism to explain the observed overall rate law.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write the rate law for a bimolecular elementary step",
+    "Identify the rate-determining step from a proposed mechanism"
+   ],
+   "assessmentPrompt": "Can {{name}} connect a mechanism to the rate law it predicts?",
+   "standards": [
+    "ap-chemistry:U5/elementary-reactions"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_collision",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Collision Model and Activation Energy",
+   "description": "Explain why only some collisions react, in terms of energy and orientation, and read activation energy and the effect of temperature off an energy profile.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a small temperature rise can double a rate",
+    "Mark activation energy and ΔH on a profile"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a rate change with collisions and activation energy?",
+   "standards": [
+    "ap-chemistry:U5/collision-model"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_mechanism",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Multi-step Mechanisms and Energy Profiles",
+   "description": "Propose a plausible multi-step mechanism consistent with a rate law, check that it sums to the overall reaction, and match its steps to peaks and intermediates on an energy profile.",
+   "centrality": 0.0,
+   "evidence": [
+    "Check that a proposed mechanism sums to the overall equation",
+    "Identify intermediates and transition states on a two-step profile"
+   ],
+   "assessmentPrompt": "Can {{name}} test a mechanism against the rate law and the energy profile?",
+   "standards": [
+    "ap-chemistry:U5/mechanisms"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_catalysis",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Catalysis, Homogeneous and Heterogeneous",
+   "description": "Explain how a catalyst lowers activation energy without changing ΔH or the equilibrium position, and compare homogeneous with heterogeneous catalysis.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a catalyst raises both forward and reverse rates",
+    "Describe how a solid catalyst surface works"
+   ],
+   "assessmentPrompt": "Can {{name}} explain what a catalyst changes and what it leaves untouched?",
+   "standards": [
+    "ap-chemistry:U5/catalysis"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_enthalpy-sign",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Endothermic and Exothermic Processes",
+   "description": "Read the sign of ΔH as energy leaving or entering the system, and connect it to the temperature change observed and to the bond-breaking and bond-making account.",
+   "centrality": 0.0,
+   "evidence": [
+    "Sign ΔH for a hand warmer and for a cold pack",
+    "Explain the temperature change with bonds broken and formed"
+   ],
+   "assessmentPrompt": "Can {{name}} sign an enthalpy change and explain it with bonds?",
+   "standards": [
+    "ap-chemistry:U6/endo-exo"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_heat",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Heat Transfer and Thermal Equilibrium",
+   "description": "Track heat flow between bodies until thermal equilibrium, and use q = mcΔT with the direction of flow made explicit.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute the final temperature when hot metal meets cool water",
+    "Explain why heat flows from hot to cold and stops at equality"
+   ],
+   "assessmentPrompt": "Can {{name}} compute a heat exchange and state which way the energy went?",
+   "standards": [
+    "ap-chemistry:U6/heat-equilibrium"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_chm_calorimetry",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Calorimetry and Heat Capacity",
+   "description": "Design or read a calorimetry experiment, account for the calorimeter's own heat capacity, and compute the enthalpy change per mole from the temperature data.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute ΔH per mole from a coffee-cup calorimeter run",
+    "Explain why a bomb calorimeter is used for combustion"
+   ],
+   "assessmentPrompt": "Can {{name}} get from temperature data to an enthalpy change per mole?",
+   "standards": [
+    "ap-chemistry:U6/calorimetry"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_phaseenergy",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Energy of Phase Changes",
+   "description": "Explain why temperature stays constant during a phase change, and compute the energy involved with latent heats on a heating curve.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain the flat portions of a heating curve",
+    "Compute the energy to melt a given mass of ice"
+   ],
+   "assessmentPrompt": "Can {{name}} account for the energy that does not raise the temperature?",
+   "standards": [
+    "ap-chemistry:U6/phase-energy"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_enthalpy",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Enthalpy of Reaction and of Formation",
+   "description": "Compute a reaction enthalpy from enthalpies of formation, and interpret a negative ΔH as an enthalpy decrease of the system.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute ΔH from a table of formation enthalpies",
+    "Explain why formation enthalpy of an element is zero"
+   ],
+   "assessmentPrompt": "Can {{name}} build a reaction enthalpy from formation values?",
+   "standards": [
+    "ap-chemistry:U6/enthalpy"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_hess",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Hess's Law and Enthalpy Cycles",
+   "description": "Combine reactions whose enthalpies are known, reversing and scaling them as needed, to obtain an enthalpy that cannot be measured directly.",
+   "centrality": 0.0,
+   "evidence": [
+    "Use Hess's law to get an unmeasurable ΔH",
+    "Explain why the path taken does not change the total"
+   ],
+   "assessmentPrompt": "Can {{name}} assemble an enthalpy cycle and add it up correctly?",
+   "standards": [
+    "ap-chemistry:U6/hess"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_equil",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Reversible Reactions and Dynamic Equilibrium",
+   "description": "Describe equilibrium as equal forward and reverse rates with constant concentrations, and explain why the reaction has not stopped.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why concentrations stay constant at equilibrium",
+    "Say whether a system at equilibrium is static"
+   ],
+   "assessmentPrompt": "Can {{name}} describe equilibrium as a balance of rates, not of amounts?",
+   "standards": [
+    "ap-chemistry:U7/equilibrium-intro"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_qk",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Reaction Quotient Q and Equilibrium Constant K",
+   "description": "Write the equilibrium expression for a reaction, compute Q for any composition, and use the comparison of Q with K to decide the direction of net change.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write K for a reaction with a solid present",
+    "Decide the direction of shift from Q and K"
+   ],
+   "assessmentPrompt": "Can {{name}} compute Q and read the direction from its comparison with K?",
+   "standards": [
+    "ap-chemistry:U7/reaction-quotient"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_kcalc",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Calculating K and Equilibrium Concentrations",
+   "description": "Set up an ICE table, solve for the equilibrium concentrations, and compute K from initial and equilibrium data.",
+   "centrality": 0.0,
+   "evidence": [
+    "Solve an ICE table for a weak dissociation",
+    "Compute K from a measured equilibrium composition"
+   ],
+   "assessmentPrompt": "Can {{name}} build an ICE table and solve it without losing the stoichiometry?",
+   "standards": [
+    "ap-chemistry:U7/k-calculations"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_equilpart",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Particulate Pictures of Equilibrium",
+   "description": "Read a particle diagram of a mixture at equilibrium, decide whether it is at equilibrium, and state what the diagram implies about relative rates.",
+   "centrality": 0.0,
+   "evidence": [
+    "Decide whether a particle picture shows equilibrium",
+    "Explain what a changing particle count implies about Q"
+   ],
+   "assessmentPrompt": "Can {{name}} judge equilibrium from a particle picture rather than from numbers only?",
+   "standards": [
+    "ap-chemistry:U7/representations-equilibrium"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_lechat",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Le Chatelier's Principle and Disturbance",
+   "description": "Predict the direction of shift after a change in concentration, pressure or temperature, and distinguish the effect of a catalyst from a real shift.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict the shift when pressure rises in a gas reaction",
+    "Explain why a catalyst does not move the equilibrium position"
+   ],
+   "assessmentPrompt": "Can {{name}} predict a shift and justify it with rates rather than a slogan?",
+   "standards": [
+    "ap-chemistry:U7/le-chatelier"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_ksp",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Solubility Equilibria and the Common-Ion Effect",
+   "description": "Write Ksp expressions, compute molar solubility, and predict precipitation or the effect of a common ion.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute molar solubility from Ksp",
+    "Explain why adding a common ion lowers solubility"
+   ],
+   "assessmentPrompt": "Can {{name}} use Ksp to predict whether a solid will precipitate?",
+   "standards": [
+    "ap-chemistry:U7/solubility"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_bronsted",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Brønsted-Lowry Acids and Bases",
+   "description": "Identify proton donors and acceptors and their conjugate pairs, and explain why water is amphoteric.",
+   "centrality": 0.0,
+   "evidence": [
+    "Name the conjugate base of a given acid",
+    "Explain why water can act as acid or base"
+   ],
+   "assessmentPrompt": "Can {{name}} spot conjugate pairs and justify amphoteric behaviour?",
+   "standards": [
+    "ap-chemistry:U8/acids-bases-intro"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_phpoh",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "pH and pOH of Strong Acids and Bases",
+   "description": "Convert between hydrogen-ion concentration, pH and pOH for strong acids and bases, and explain the logarithmic scale.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute the pH of a strong acid solution",
+    "Explain why a pH change of one unit means a tenfold change"
+   ],
+   "assessmentPrompt": "Can {{name}} move between concentration, pH and pOH for a strong acid or base?",
+   "standards": [
+    "ap-chemistry:U8/ph-poh"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_chm_ka",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Weak Acid and Base Equilibria, Ka and Kb",
+   "description": "Use Ka or Kb with an ICE table to find the pH of a weak acid or base, and explain why the same concentration gives different pH.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute the pH of a weak acid from Ka",
+    "Explain why Ka and Kb multiply to Kw for a conjugate pair"
+   ],
+   "assessmentPrompt": "Can {{name}} use Ka with an ICE table and check the approximation?",
+   "standards": [
+    "ap-chemistry:U8/weak-acid"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_buffers",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Buffers and Buffer Capacity",
+   "description": "Explain how a weak acid and its conjugate base resist pH change, choose a buffer for a target pH, and say what destroys buffer capacity.",
+   "centrality": 0.0,
+   "evidence": [
+    "Choose a buffer system for a target pH near 5",
+    "Explain why a buffer fails after enough strong acid is added"
+   ],
+   "assessmentPrompt": "Can {{name}} design a buffer and explain its limit?",
+   "standards": [
+    "ap-chemistry:U8/buffers"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_titration",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Acid-Base Titrations and Curves",
+   "description": "Read a titration curve, locate the equivalence point, choose an indicator, and compute an unknown concentration from titration data.",
+   "centrality": 0.0,
+   "evidence": [
+    "Read the equivalence point off a curve",
+    "Explain why the equivalence pH differs for weak and strong acids"
+   ],
+   "assessmentPrompt": "Can {{name}} use a titration curve to get a concentration and pick an indicator?",
+   "standards": [
+    "ap-chemistry:U8/titrations"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_acidstructure",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Molecular Structure and Acid Strength",
+   "description": "Explain differences in acid strength with bond polarity, conjugate-base stability and resonance, rather than with memorised rankings.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why HClO4 is stronger than HClO",
+    "Use conjugate-base stability to rank two acids"
+   ],
+   "assessmentPrompt": "Can {{name}} explain an acid-strength order from structure?",
+   "standards": [
+    "ap-chemistry:U8/molecular-structure-acids"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_gibbs",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Gibbs Free Energy and Thermodynamic Favouring",
+   "description": "Combine ΔH and ΔS into ΔG, predict whether a process is thermodynamically favoured, and find the temperature at which the sign of ΔG changes.",
+   "centrality": 0.0,
+   "evidence": [
+    "Sign ΔG for a reaction that is exothermic but entropy-decreasing",
+    "Find the crossover temperature where ΔG becomes zero"
+   ],
+   "assessmentPrompt": "Can {{name}} combine enthalpy and entropy and say when a reaction is favoured?",
+   "standards": [
+    "ap-chemistry:U9/gibbs"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_kineticcontrol",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Thermodynamic versus Kinetic Control",
+   "description": "Explain how a reaction can be thermodynamically favoured yet not observed on a practical timescale, and predict which product dominates under kinetic or thermodynamic conditions.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why diamond does not turn into graphite at room conditions",
+    "Predict the kinetic product when a reaction is run cold"
+   ],
+   "assessmentPrompt": "Can {{name}} separate the favoured product from the fast product?",
+   "standards": [
+    "ap-chemistry:U9/kinetic-control"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_galvanic",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Galvanic Cells and Cell Potential",
+   "description": "Build and read a galvanic cell, assign oxidation and reduction half-cells, compute the cell potential from standard reduction potentials, and predict spontaneity.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute the cell potential of a two-metal cell",
+    "Say which electrode is the anode and why"
+   ],
+   "assessmentPrompt": "Can {{name}} assemble a cell and get its potential and direction of electron flow?",
+   "standards": [
+    "ap-chemistry:U9/galvanic-cells"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_electrolysis",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Electrolysis and Electrolytic Cells",
+   "description": "Explain electrolysis as a non-spontaneous cell driven by an external supply, and predict the products at each electrode for a given electrolyte.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict the products of electrolysing brine",
+    "Explain why electrolysis needs a power source"
+   ],
+   "assessmentPrompt": "Can {{name}} predict electrode products and explain the energy input?",
+   "standards": [
+    "ap-chemistry:U9/electrolysis"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_faraday",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Faraday's Law and Quantitative Electrolysis",
+   "description": "Use charge, current and time with Faraday's constant to compute the mass or moles deposited or released at an electrode.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute the mass of metal deposited from current and time",
+    "Explain why a two-electron process deposits half as many moles"
+   ],
+   "assessmentPrompt": "Can {{name}} go from current and time to a mass deposited?",
+   "standards": [
+    "ap-chemistry:U9/faraday"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  }
+ ]
+}

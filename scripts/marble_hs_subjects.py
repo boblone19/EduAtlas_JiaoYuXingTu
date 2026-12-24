@@ -77,4 +77,17 @@ SUBJECTS = [
         "extras": ["ap-physics-1", "ap-physics-2"],
         "allow_cn": False,
     },
+    {
+        # 化学与物理同属上游 Science；锚点来自 AP Chemistry（U1-U9）的预科池（D-348）。
+        # 新增域 Chemical Reactions：反应、动力学、平衡、酸碱、电化学在上游小学口径里
+        # 只能塞进 Matter & Materials，会让盘上的族标签说谎。
+        "subject": "Science",
+        "title": "Chemistry Grade 9-12",
+        "topics": "topics_hs_chemistry.json",
+        "deps": "dependencies_hs_chemistry.json",
+        "prefix": "mtx_chm_",
+        "anchors": [],
+        "extras": ["ap-chemistry"],
+        "allow_cn": False,
+    },
 ]
