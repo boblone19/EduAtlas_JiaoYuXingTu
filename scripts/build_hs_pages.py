@@ -730,8 +730,9 @@ def _q12_1():
     """第一章复习参考题第 12（1）题：教材竖排五个等式 + 省略号，抽取挤成了一行。"""
     rows = ["1=1<sup>2</sup>", "1+3=2<sup>2</sup>", "1+3+5=3<sup>2</sup>",
             "1+3+5+7=4<sup>2</sup>", "1+3+5+7+9=5<sup>2</sup>", "……"]
-    body = "，<br>".join(rows[:-1]) + "，<br>" + rows[-1]
-    return '<p class="sub q12">（1）%s</p>' % body
+    body = "，<br>".join(rows)
+    # inline-block 让块内各行左端对齐到「1=1²」那个 1 上，而不是对齐到「（1）」
+    return '<p class="sub q12">（1）<span class="q12b">%s</span></p>' % body
 
 
 def _sum1(blocks):
