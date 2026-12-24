@@ -26,7 +26,7 @@ WEB = {"math": os.path.join(ROOT, "output", "web", "math"),
        # 物理（D-337）：同上，键 = unit_id（phy-g8a-u1 这种）
        "phy": os.path.join(ROOT, "output", "web", "phy")}
 RE = re.compile(r'<script id="ugraph" type="application/json">(.*?)</script>', re.S)
-# A11（D-338）：双星系图的引力必须与 clean 图同一份。图页的点在页面上换了 id（语文小学是
+# A11（D-342）：双星系图的引力必须与 clean 图同一份。图页的点在页面上换了 id（语文小学是
 # ug.chn-<册>.u<单元>.<序>），所以比对时先做别名，再断言「能接的边一条都不许少」。
 PAIR = os.path.join(ROOT, "output", "web", "map3d-pair.html")
 CLEAN = os.path.join(ROOT, "data", "derived", "unlock_edges_clean.json")
@@ -179,7 +179,7 @@ def main():
     for e in errs[:12]:
         print("   ", e)
 
-    # A11（D-338）：双星系图的引力与 clean 图逐条比，端点不在这张图上的不算丢。
+    # A11（D-342）：双星系图的引力与 clean 图逐条比，端点不在这张图上的不算丢。
     pn, pneed, pgaps = check_pair()
     print("A11 图卡引力：图上 %d 条 · clean 图能接 %d 条 · 缺 %d 条" % (pn, pneed, len(pgaps)))
     for e in pgaps[:6]:
