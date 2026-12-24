@@ -2178,11 +2178,10 @@ function hover(x,y){
                  : (h.p ? ((G[h.g.i].cells[h.p.c] || {}).dm || "") : "")) : "";
   if(hoverPt){
     const p = hoverPt, g = h.g;
-    const tag = p.cov===1 ? "教材编了 · Marble 没有"
-              : p.cov===2 ? "Marble 有 · 教材没编"
-              : p.cov===3 ? "Marble 有 · 教材不编 · 学前指南有目标" : kindName(g,p);
-    const dmp = g.cells[p.c].dm ? esc(g.cells[p.c].dm) + " · " : "";
-    tip.innerHTML = `<div>${esc(p.zh || p.n)}</div><div class="t">${esc(g.title)} · ${dmp}${esc(g.cells[p.c].bk)} · ${esc(tag)}${p.hs?' · 自建扩展层':''}</div>`;
+    const cell = g.cells[p.c] || {};
+    const type = kindName(g,p);
+    const sub = [cell.nm, type].filter(Boolean).join(" · ");
+    tip.innerHTML = `<div>${esc(p.zh || p.n)}</div><div class="t">${esc(sub)}</div>`;
     tip.style.display = "block"; placed(x,y);
     cv.style.cursor = "pointer"; cv.classList.add("enter");
   } else if(h && h.cell){
