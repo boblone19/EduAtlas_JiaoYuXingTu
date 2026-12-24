@@ -82,6 +82,7 @@ BOOKS = [
         ("7.1", 75, 81, "复数的概念"),
         ("7.2", 82, 88, "复数的四则运算"),
         ("7.3", 90, 98, "复数的三角表示"),
+        ("8.1", 104, 113, "基本立体图形"),
         ],
         "summaries": [
             ("7", 100, 102, "小结 · 复习参考题"),
@@ -417,6 +418,8 @@ def _reshape(sec, blocks):
         return _reshape_72(blocks)
     if sec == "7.3":
         return _reshape_73(blocks)
+    if sec == "8.1":
+        return _reshape_81(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -1675,6 +1678,306 @@ def _sum7(blocks):
         out.append(b)
 
     return out
+
+
+def _itx(html):
+    """把正文里的字母标记（A、ABCD、A′B′C′D′、O′O 这种）包成数学体斜体。
+
+    教材里点、棱、面一律用斜体字母；PDF 抽出来是直立 ASCII，靠这一处统一补。
+    只认「大写字母开头、后接大写/撇/下角标」的串，且两端不能是小写字母——(polyhedron)、
+    Venn 这类英文词不会被动到。
+    """
+    import re
+
+    pat = re.compile(r"(?<![A-Za-z′])([A-Z][A-Z′₀-₉0-9]{0,15})(?![A-Za-z])")
+    out = []
+    for part in re.split(r"(<[^>]+>)", html):
+        if not part:
+            continue
+        if part.startswith("<"):
+            out.append(part)
+        else:
+            out.append(pat.sub(r"<i>\1</i>", part))
+    return "".join(out)
+
+
+# 8.1 的英文括注在 PDF 里没有空格（solidofrotation、circulartruncatedcone…），
+# en_fix 的词表切不动这些专名，逐条给对照。
+_EN81 = {
+    "solidofrotation": "solid of rotation",
+    "frustumofapyramid": "frustum of a pyramid",
+    "circularcylinder": "circular cylinder",
+    "circularcone": "circular cone",
+    "circulartruncatedcone": "circular truncated cone",
+    "truncatedcone": "truncated cone",
+}
+
+# 图号印在不可解码字形上、整段丢字的四处，按教材原句补回
+_FIX81 = {
+    18: [("如中的棱柱", "如图8.1-5中的棱柱")],
+    34: [("如中的棱台", "如图8.1-8中的棱台")],
+    55: [("如中的奶粉罐", "如图8.1-1中的奶粉罐")],
+    60: [("如中的圆锥", "如图8.1-11中的圆锥")],
+    146: [("以ABCD的一边", "以□ABCD 的一边")],
+}
+
+
+def _n81(t):
+    """正文规整：英文括注补空格、全角数字转半角、六点省略号合一个省略号、
+    判断题的「（　　）」留住空位（别被 fillify 变成一个长下划线）。"""
+    import re
+
+    for a, b in _EN81.items():
+        t = t.replace(a, b)
+    t = t.replace("......", "……").replace(".....", "……").replace("....", "…")
+    t = t.translate(str.maketrans("０１２３４５６７８９", "0123456789"))
+    t = re.sub(r"（[ \u3000]{2,}）", "（\u3000\u3000）", t)
+    # 教材里的 A′B′C′D′ 抽出来常常带个空格（「F ′」），合回去
+    t = re.sub(r"\s+′", "′", t)
+    # 平行四边形符号在 PDF 里是不可解码字形（私用区 \ue0b4），按教材原形补回
+    t = t.replace("\ue0b4", "▱")
+    return t
+
+
+def _reshape_81(blocks):
+    """8.1 基本立体图形（书内页 104–113）：整节手写整形。
+
+    这一节是全书图最多的一节，坏法集中在四处：
+
+    - 图几乎都是「照片/渲染图 + 顶点标注线框图」两件一组共用一条图注（图 8.1-5/7/8/10/11/12/13/15），
+      抽取把两件拆成两个 figure，有的连其中一件的 bbox 都没认出来（图 8.1-6 四个小图只认出两个）。
+      统一改成「按原页整带矩形裁一张」：上下沿卡到图注/（1）（2）标签行之上，横带横跨版心，
+      由 `_crop` 自己收白边，宽度按裁出来的实际像素回算——不靠 bbox 猜图在哪、也不把图放大。
+    - 四处图号引用整段丢字（「如中的棱柱/棱台/奶粉罐/圆锥」），是图号印在不可解码字形上，
+      按教材原句补回 8.1-5 / 8.1-8 / 8.1-1 / 8.1-11。
+    - `1.棱柱`…`8.简单组合体` 八个三级标题在文本层是 item（「１．棱柱」），按二级标题排。
+    - 练习/习题里的（第N题）图注与（1）（2）标签跟图一起裁进图里，不再单独排字；
+      正文图（图 8.1-x）的图注仍是可选中文本，图号闸门照旧数得到。
+      习题页的整块绿色虚线框也一起裁进来——裁的时候横带卡在框内，不把虚线带进图里。
+    """
+    import re
+
+    from PIL import Image
+
+    B = blocks
+    out = []
+    NB = "&nbsp;"
+
+    def raw_text(i):
+        t = B[i]["text"]
+        for a, b in _FIX81.get(i, ()):
+            t = t.replace(a, b)
+        return _n81(t)
+
+    def txt(i):
+        return _itx(fillify(en_fix(esc(raw_text(i)))))
+
+    def para(i):
+        out.append("<p>%s</p>" % txt(i))
+
+    def sub(i):
+        out.append('<p class="sub">%s</p>' % txt(i))
+
+    def note(i):
+        out.append('<aside class="note"><b>想一想</b>%s</aside>' % txt(i))
+
+    def ex(i):
+        t = raw_text(i)
+        m = EXAMPLE_RE.match(t)
+        if m:
+            out.append('<div class="example"><p><span class="no">%s</span>'
+                       '<span class="stem">%s</span></p></div>'
+                       % (esc(m.group(1)), _itx(fillify(en_fix(esc(m.group(2)))))))
+        else:
+            out.append('<div class="example"><p>%s</p></div>' % txt(i))
+
+    def sol(i):
+        t = raw_text(i)
+        m = SOL_RE.match(t)
+        if m:
+            out.append('<p class="sol"><span class="lead">%s：</span>%s</p>'
+                       % (esc(m.group(1)), _itx(fillify(en_fix(esc(m.group(2)))))))
+        else:
+            out.append('<p class="sol">%s</p>' % txt(i))
+
+    def hh(t):
+        out.append('<h2 class="sub">%s</h2>' % t)
+
+    def cap(t):
+        out.append('<p class="figcap">%s</p>' % t)
+
+    def crop(page, x0, y0, x1, y1, name):
+        return _crop(page, (x0, y0, x1, y1), name, pad=3)
+
+    def wof(src, cap_px=810):
+        # 裁图是 3 倍分辨率；教材正文 10.5pt → 17px，即 1.62 px/pt
+        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+
+    def band(page, x0, y0, x1, y1, name, cap_text=None, labels=None):
+        src = crop(page, x0, y0, x1, y1, name)
+        out.append('<figure class="fig"><img src="%s" style="width:%dpx" alt="教材插图">'
+                   '</figure>' % (src, wof(src)))
+        if labels:
+            out.append('<p class="figcap">%s</p>' % labels)
+        if cap_text:
+            cap(cap_text)
+
+    def box(i, inner):
+        tag = B[i].get("tag") or "探究"
+        cls = BOX_CLS.get(tag, "think")
+        out.append('<div class="box %s"><div class="tag">%s</div>' % (cls, tag))
+        out.extend(inner)
+        out.append("</div>")
+
+    def box_para(i, j=0):
+        return "<p>%s</p>" % _itx(fillify(en_fix(esc(_n81(B[i]["inner"][j]["text"])))))
+
+    def drill():
+        out.append('<div class="drill"><h2>练习</h2></div>')
+
+    # ── 正文 p104–p111 ───────────────────────────────────────────────────────
+    note(0)
+    para(2)
+    src = crop(104, 60, 352, 545, 542, "s81-1.png")
+    box(3, [box_para(3),
+            '<figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.1-1"></figure>'
+            % (src, wof(src))])
+    cap("图 8.1-1")
+
+    for i in (4, 5, 6):
+        para(i)
+
+    src_a = crop(105, 165, 101, 310, 213, "s81-2.png")
+    src_b = crop(105, 325, 101, 430, 213, "s81-3.png")
+    out.append('<div class="figrow nat">'
+               '<div><figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.1-2"></figure>'
+               '<p class="figcap">图 8.1-2</p></div>'
+               '<div><figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.1-3"></figure>'
+               '<p class="figcap">图 8.1-3</p></div></div>'
+               % (src_a, wof(src_a, 380), src_b, wof(src_b, 380)))
+
+    for i in (11, 12):
+        para(i)
+
+    hh("1. 棱柱")
+    src = crop(105, 60, 497, 545, 582, "s81-4.png")
+    box(14, [box_para(14),
+             '<figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.1-4"></figure>'
+             % (src, wof(src)),
+             '<p class="figcap">图 8.1-4</p>'])
+
+    for i in (15, 16):
+        para(i)
+
+    band(106, 60, 44, 545, 165, "s81-5.png", "图 8.1-5")
+    para(18)
+    para(19)
+
+    band(106, 60, 357, 545, 428, "s81-6.png", None,
+         "（1）%s（2）%s（3）%s（4）" % (NB * 5, NB * 5, NB * 5))
+    cap("图 8.1-6")
+
+    hh("2. 棱锥")
+    para(24)
+    para(25)
+    band(106, 60, 640, 545, 733, "s81-7.png", "图 8.1-7")
+    para(28)
+
+    hh("3. 棱台")
+    para(30)
+    note(31)
+    band(107, 60, 296, 545, 417, "s81-8.png", "图 8.1-8")
+    para(34)
+
+    ex(35)
+    sol(36)
+    band(107, 60, 592, 545, 693, "s81-9.png", "图 8.1-9")
+
+    drill()
+    sub(39)
+    band(108, 60, 126, 545, 232, "s81-p1.png", None, "（第 1 题）")
+    for i in (44, 45, 46, 47):
+        sub(i)
+    para(48)
+    sub(49)
+    sub(50)
+
+    hh("4. 圆柱")
+    para(52)
+    band(108, 60, 542, 545, 661, "s81-10.png", "图 8.1-10")
+    para(55)
+
+    hh("5. 圆锥")
+    para(57)
+    band(109, 60, 148, 384, 269, "s81-11.png", "图 8.1-11")
+    note(59)
+    para(60)
+
+    hh("6. 圆台")
+    para(62)
+    band(109, 60, 406, 545, 514, "s81-12.png", "图 8.1-12")
+    para(65)
+    box(66, [box_para(66)])
+
+    hh("7. 球")
+    para(68)
+    band(110, 60, 82, 545, 182, "s81-13.png", "图 8.1-13")
+    para(71)
+    box(72, [box_para(72)])
+
+    hh("8. 简单组合体")
+    para(74)
+    band(110, 60, 421, 545, 532, "s81-14.png", None,
+         "（1）%s（2）%s（3）%s（4）" % (NB * 6, NB * 6, NB * 7))
+    cap("图 8.1-14")
+    para(79)
+    note(80)
+    ex(81)
+    sol(82)
+    band(111, 60, 92, 545, 231, "s81-15.png", None, "%s（1）%s（2）" % (NB * 2, NB * 10))
+    cap("图 8.1-15")
+    para(86)
+
+    drill()
+    sub(87)
+    band(111, 60, 414, 545, 514, "s81-p2.png", None, "（第 1 题）")
+    sub(92)
+    band(111, 60, 562, 340, 680, "s81-p3.png", None, "（第 2 题）")
+    band(111, 345, 548, 474, 652, "s81-p4.png", None, "（第 3 题）")
+    sub(99)
+    sub(100)
+
+    # ── 习题 8.1 p112–p113 ─────────────────────────────────────────────────
+    # 横带卡在绿色虚线框内（72–524），题注一律自己排、不裁进图里：
+    # 教材这两页（1）（2）标签行和（第N题）题注行挨得极近，裁到题注就会带进下一题的文字。
+    out.append('<h1 class="sec mid">习题 8.1</h1>')
+    out.append('<p class="grp">复习巩固</p>')
+    sub(103)
+    band(112, 418, 105, 526, 196, "s81-x1.png", None, "（第 1 题）")
+    sub(104)
+    band(112, 78, 196, 440, 412, "s81-x2.png", None, "（第 2 题）")
+    sub(115)
+    band(112, 78, 454, 524, 533, "s81-x3.png", None, "（第 3 题）")
+    sub(119)
+    band(112, 78, 570, 290, 675, "s81-x4.png", None, "（第 4 题）")
+    sub(124)
+    band(112, 300, 655, 526, 764, "s81-x5.png", None, "（第 5 题）")
+
+    out.append('<p class="grp">综合运用</p>')
+    for i in (130, 131, 132, 133, 134):
+        sub(i)
+    sub(135)
+    band(113, 78, 210, 524, 373, "s81-x7.png", None, "（第 7 题）")
+    sub(142)
+    band(113, 80, 437, 330, 522, "s81-x8.png", None, "（第 8 题）")
+    band(113, 340, 437, 474, 522, "s81-x9.png", None, "（第 9 题）")
+    para(146)
+
+    out.append('<p class="grp">拓广探索</p>')
+    for i in (148, 149, 150):
+        sub(i)
+    # reshape 的返回值是块列表，这里整节已排成一段 HTML，装成一个 raw 块交给 render
+    return [{"kind": "raw", "html": "\n".join(out)}]
 
 
 def build_sum(ch, a, b, title):
