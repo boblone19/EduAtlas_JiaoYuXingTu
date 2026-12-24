@@ -50,15 +50,22 @@
    "deps": "dependencies_hs_chemistry.json",
    "topicCount": 55,
    "edgeCount": 63
+  },
+  {
+   "subject": "Science",
+   "topics": "topics_hs_biology.json",
+   "deps": "dependencies_hs_biology.json",
+   "topicCount": 41,
+   "edgeCount": 64
   }
  ],
  "counts": {
   "baseTopics": 1810,
-  "extTopics": 368,
-  "mergedTopics": 2178,
+  "extTopics": 409,
+  "mergedTopics": 2219,
   "baseEdges": 3796,
-  "extEdges": 564,
-  "mergedEdges": 4360
+  "extEdges": 628,
+  "mergedEdges": 4424
  },
  "baseByAgeEnd": {
   "<=8": 488,
@@ -68,27 +75,28 @@
   ">15": 0
  },
  "extBySubject": {
-  "Science": 112,
+  "Science": 153,
   "Mathematics": 104,
   "English": 88,
   "History": 45,
   "Geography": 19
  },
  "extByGrade": {
-  "G9": 60,
-  "G10": 100,
-  "G11": 125,
-  "G12": 83
+  "G9": 62,
+  "G10": 109,
+  "G11": 138,
+  "G12": 100
  },
  "extByDomain": {
   "Algebra": 51,
   "Reading Comprehension": 38,
   "Geometry": 33,
+  "Organisms & Life Processes": 29,
   "Chemical Reactions": 27,
+  "Matter & Materials": 26,
   "Energy": 25,
   "Historical Thinking": 20,
   "Forces & Motion": 20,
-  "Matter & Materials": 20,
   "English Thinking": 17,
   "Writing Composition": 15,
   "Modern History": 14,
@@ -103,11 +111,13 @@
   "Speaking & Listening": 6,
   "Maps & Spatial Skills": 6,
   "Medieval Times": 5,
+  "Ecosystems & Habitats": 5,
   "Atomic & Nuclear Physics": 3,
   "Ancient Egypt": 2,
   "Ancient Greece & Rome": 2,
   "Family & Community History": 2,
-  "Mathematical Thinking": 1
+  "Mathematical Thinking": 1,
+  "The Human Body": 1
  },
  "extRoots": [],
  "extLeaves": [
@@ -233,7 +243,28 @@
   "mtx_chm_titration",
   "mtx_chm_acidstructure",
   "mtx_chm_kineticcontrol",
-  "mtx_chm_faraday"
+  "mtx_chm_faraday",
+  "mtx_bio_water",
+  "mtx_bio_carbslipids",
+  "mtx_bio_proteins",
+  "mtx_bio_nucleic",
+  "mtx_bio_surfacearea",
+  "mtx_bio_osmosis",
+  "mtx_bio_photosynthesis",
+  "mtx_bio_respiration",
+  "mtx_bio_transduction",
+  "mtx_bio_feedback",
+  "mtx_bio_cellcycle",
+  "mtx_bio_environment",
+  "mtx_bio_chisquare",
+  "mtx_bio_translation",
+  "mtx_bio_regulation",
+  "mtx_bio_mutations",
+  "mtx_bio_biotech",
+  "mtx_bio_speciation",
+  "mtx_bio_ancestry",
+  "mtx_bio_biogeochem",
+  "mtx_bio_biodiversity"
  ],
  "extTopics": [
   {
@@ -7149,6 +7180,744 @@
    "seam": 0,
    "codes": [
     "ap-chemistry:U9/faraday"
+   ]
+  },
+  {
+   "id": "mtx_bio_water",
+   "name": "Water, Hydrogen Bonding and Life",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U1/water-hbonding"
+   ]
+  },
+  {
+   "id": "mtx_bio_elements",
+   "name": "Elements of Life and Macromolecule Composition",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U1/elements-life"
+   ]
+  },
+  {
+   "id": "mtx_bio_polymers",
+   "name": "Dehydration Synthesis and Hydrolysis",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U1/macromolecules"
+   ]
+  },
+  {
+   "id": "mtx_bio_carbslipids",
+   "name": "Carbohydrates and Lipids: Structure to Function",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U1/carbohydrates-lipids"
+   ]
+  },
+  {
+   "id": "mtx_bio_proteins",
+   "name": "Protein Structure and Folding",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U1/proteins"
+   ]
+  },
+  {
+   "id": "mtx_bio_nucleic",
+   "name": "Nucleic Acid Structure and Directionality",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U1/nucleic-acids"
+   ]
+  },
+  {
+   "id": "mtx_bio_organelles",
+   "name": "Organelles and Cellular Structures",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U2/cellular-structure"
+   ]
+  },
+  {
+   "id": "mtx_bio_surfacearea",
+   "name": "Cell Size and Surface-Area-to-Volume Ratio",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U2/cell-size"
+   ]
+  },
+  {
+   "id": "mtx_bio_transport",
+   "name": "Membranes and Transport Mechanisms",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U2/membrane-transport"
+   ]
+  },
+  {
+   "id": "mtx_bio_osmosis",
+   "name": "Osmosis, Tonicity and Osmoregulation",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U2/osmoregulation"
+   ]
+  },
+  {
+   "id": "mtx_bio_compartments",
+   "name": "Compartmentalisation and Its Benefits",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U2/compartmentalization"
+   ]
+  },
+  {
+   "id": "mtx_bio_enzymes",
+   "name": "Enzymes, Kinetics and Regulation",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U3/enzymes"
+   ]
+  },
+  {
+   "id": "mtx_bio_atp",
+   "name": "Cellular Energy and ATP Coupling",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U3/cellular-energy"
+   ]
+  },
+  {
+   "id": "mtx_bio_photosynthesis",
+   "name": "Photosynthesis: Light Reactions and Calvin Cycle",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U3/photosynthesis"
+   ]
+  },
+  {
+   "id": "mtx_bio_respiration",
+   "name": "Cellular Respiration and Fermentation",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 2,
+   "codes": [
+    "ap-biology:U3/respiration"
+   ]
+  },
+  {
+   "id": "mtx_bio_signalling",
+   "name": "Local and Long-Distance Cell Signalling",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U4/cell-communication"
+   ]
+  },
+  {
+   "id": "mtx_bio_transduction",
+   "name": "Signal Transduction and Second Messengers",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U4/signal-transduction"
+   ]
+  },
+  {
+   "id": "mtx_bio_feedback",
+   "name": "Feedback and Homeostatic Regulation",
+   "subject": "Science",
+   "domain": "The Human Body",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 2,
+   "codes": [
+    "ap-biology:U4/feedback"
+   ]
+  },
+  {
+   "id": "mtx_bio_cellcycle",
+   "name": "Cell Cycle Phases and Checkpoints",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U4/cell-cycle"
+   ]
+  },
+  {
+   "id": "mtx_bio_meiosis",
+   "name": "Meiosis and the Sources of Genetic Diversity",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U5/meiosis"
+   ]
+  },
+  {
+   "id": "mtx_bio_mendelian",
+   "name": "Mendelian Genetics and Probability",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 3,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U5/mendelian"
+   ]
+  },
+  {
+   "id": "mtx_bio_nonmendelian",
+   "name": "Non-Mendelian Inheritance Patterns",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U5/non-mendelian"
+   ]
+  },
+  {
+   "id": "mtx_bio_environment",
+   "name": "Environment and Phenotype",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U5/environment-phenotype"
+   ]
+  },
+  {
+   "id": "mtx_bio_chisquare",
+   "name": "Chi-Square Analysis of Genetic Data",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U5/chi-square"
+   ]
+  },
+  {
+   "id": "mtx_bio_dnarna",
+   "name": "DNA and RNA Structure",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U6/dna-rna"
+   ]
+  },
+  {
+   "id": "mtx_bio_replication",
+   "name": "DNA Replication and Its Enzymes",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U6/replication"
+   ]
+  },
+  {
+   "id": "mtx_bio_transcription",
+   "name": "Transcription and RNA Processing",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U6/transcription"
+   ]
+  },
+  {
+   "id": "mtx_bio_translation",
+   "name": "Translation and the Genetic Code",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U6/translation"
+   ]
+  },
+  {
+   "id": "mtx_bio_regulation",
+   "name": "Regulation of Gene Expression",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U6/gene-regulation"
+   ]
+  },
+  {
+   "id": "mtx_bio_mutations",
+   "name": "Mutations and Phenotypic Consequences",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U6/mutations"
+   ]
+  },
+  {
+   "id": "mtx_bio_biotech",
+   "name": "PCR, Gel Electrophoresis and Sequencing",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U6/biotechnology"
+   ]
+  },
+  {
+   "id": "mtx_bio_evidence",
+   "name": "Evidence for Evolution and Artificial Selection",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U7/selection-evidence"
+   ]
+  },
+  {
+   "id": "mtx_bio_hardyweinberg",
+   "name": "Hardy-Weinberg Equilibrium and Allele Frequencies",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-biology:U7/hardy-weinberg"
+   ]
+  },
+  {
+   "id": "mtx_bio_phylogeny",
+   "name": "Phylogenetic Trees and Shared Characters",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U7/phylogeny"
+   ]
+  },
+  {
+   "id": "mtx_bio_speciation",
+   "name": "Speciation and Reproductive Isolation",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U7/speciation"
+   ]
+  },
+  {
+   "id": "mtx_bio_ancestry",
+   "name": "Common Ancestry and Continuing Evolution",
+   "subject": "Science",
+   "domain": "Organisms & Life Processes",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U7/common-ancestry"
+   ]
+  },
+  {
+   "id": "mtx_bio_energyflow",
+   "name": "Energy Flow and Trophic Efficiency",
+   "subject": "Science",
+   "domain": "Ecosystems & Habitats",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U8/energy-flow"
+   ]
+  },
+  {
+   "id": "mtx_bio_biogeochem",
+   "name": "Biogeochemical Cycles",
+   "subject": "Science",
+   "domain": "Ecosystems & Habitats",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U8/biogeochemical"
+   ]
+  },
+  {
+   "id": "mtx_bio_populations",
+   "name": "Population Growth and Carrying Capacity",
+   "subject": "Science",
+   "domain": "Ecosystems & Habitats",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U8/population-ecology"
+   ]
+  },
+  {
+   "id": "mtx_bio_community",
+   "name": "Community Interactions and Succession",
+   "subject": "Science",
+   "domain": "Ecosystems & Habitats",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U8/community"
+   ]
+  },
+  {
+   "id": "mtx_bio_biodiversity",
+   "name": "Biodiversity and Ecosystem Resilience",
+   "subject": "Science",
+   "domain": "Ecosystems & Habitats",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-biology:U8/biodiversity"
    ]
   }
  ]

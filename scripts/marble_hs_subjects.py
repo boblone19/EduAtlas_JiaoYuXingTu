@@ -90,4 +90,16 @@ SUBJECTS = [
         "extras": ["ap-chemistry"],
         "allow_cn": False,
     },
+    {
+        # 生物与理化同属上游 Science；锚点来自 AP Biology（U1-U8）的预科池（D-351）。
+        # domain 全部复用上游既有域，生物不需要新增域。
+        "subject": "Science",
+        "title": "Biology Grade 9-12",
+        "topics": "topics_hs_biology.json",
+        "deps": "dependencies_hs_biology.json",
+        "prefix": "mtx_bio_",
+        "anchors": [],
+        "extras": ["ap-biology"],
+        "allow_cn": False,
+    },
 ]

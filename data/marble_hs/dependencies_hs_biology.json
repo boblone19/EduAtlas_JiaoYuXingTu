@@ -1,0 +1,392 @@
+{
+ "version": "hs-v1",
+ "note": "Biology 扩展层先修边；指向 mt_ 的边是接缝。",
+ "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+ "edgeCount": 64,
+ "dependencies": [
+  {
+   "topicId": "mtx_bio_elements",
+   "prerequisiteId": "mt_Be1A88GUpu",
+   "strength": "soft",
+   "reason": "The carbon cycle is where carbon as the element of life is first met"
+  },
+  {
+   "topicId": "mtx_bio_water",
+   "prerequisiteId": "mt_i80I-1MLP2",
+   "strength": "soft",
+   "reason": "How diffusion works begins with water as the medium"
+  },
+  {
+   "topicId": "mtx_bio_polymers",
+   "prerequisiteId": "mt_0NlbulkB5P",
+   "strength": "soft",
+   "reason": "Digestion and enzymes is hydrolysis in the body"
+  },
+  {
+   "topicId": "mtx_bio_proteins",
+   "prerequisiteId": "mt_0NlbulkB5P",
+   "strength": "soft",
+   "reason": "Digestive enzymes are proteins acting on proteins"
+  },
+  {
+   "topicId": "mtx_bio_organelles",
+   "prerequisiteId": "mt_roinupb_7L",
+   "strength": "soft",
+   "reason": "Cancer and stem cells is where cell division is first met"
+  },
+  {
+   "topicId": "mtx_bio_transport",
+   "prerequisiteId": "mt_i80I-1MLP2",
+   "strength": "hard",
+   "reason": "Diffusion is the base case of membrane transport"
+  },
+  {
+   "topicId": "mtx_bio_osmosis",
+   "prerequisiteId": "mt_i80I-1MLP2",
+   "strength": "soft",
+   "reason": "Diffusion across a membrane is osmosis"
+  },
+  {
+   "topicId": "mtx_bio_enzymes",
+   "prerequisiteId": "mt_0NlbulkB5P",
+   "strength": "hard",
+   "reason": "Digestion and enzymes is the base topic itself"
+  },
+  {
+   "topicId": "mtx_bio_respiration",
+   "prerequisiteId": "mt_mquPi2IP-J",
+   "strength": "hard",
+   "reason": "Aerobic respiration is the base topic itself"
+  },
+  {
+   "topicId": "mtx_bio_respiration",
+   "prerequisiteId": "mt_TKZefYXaVS",
+   "strength": "soft",
+   "reason": "Anaerobic respiration is the fermentation case"
+  },
+  {
+   "topicId": "mtx_bio_feedback",
+   "prerequisiteId": "mt_J40cOn7VWn",
+   "strength": "hard",
+   "reason": "How the body stays in balance is the base topic"
+  },
+  {
+   "topicId": "mtx_bio_feedback",
+   "prerequisiteId": "mt_zaXr5wcJD2",
+   "strength": "soft",
+   "reason": "Body temperature regulation is one feedback loop"
+  },
+  {
+   "topicId": "mtx_bio_signalling",
+   "prerequisiteId": "mt_okUMpHsV-P",
+   "strength": "soft",
+   "reason": "Neurons and the brain is synaptic signalling"
+  },
+  {
+   "topicId": "mtx_bio_cellcycle",
+   "prerequisiteId": "mt_roinupb_7L",
+   "strength": "hard",
+   "reason": "Cancer and stem cells is the checkpoint case"
+  },
+  {
+   "topicId": "mtx_bio_meiosis",
+   "prerequisiteId": "mt_6aJUzBYGNs",
+   "strength": "hard",
+   "reason": "Chromosomes, genes and DNA is the base topic"
+  },
+  {
+   "topicId": "mtx_bio_mendelian",
+   "prerequisiteId": "mt_o7FJPDsHiW",
+   "strength": "hard",
+   "reason": "Predicting inherited traits is the base topic"
+  },
+  {
+   "topicId": "mtx_bio_nonmendelian",
+   "prerequisiteId": "mt_o7FJPDsHiW",
+   "strength": "soft",
+   "reason": "Trait prediction is where the simple ratio first fails"
+  },
+  {
+   "topicId": "mtx_bio_environment",
+   "prerequisiteId": "mt_k1HXbEwG8f",
+   "strength": "soft",
+   "reason": "Variation in species is where environment enters"
+  },
+  {
+   "topicId": "mtx_bio_dnarna",
+   "prerequisiteId": "mt_6aJUzBYGNs",
+   "strength": "hard",
+   "reason": "Chromosomes, genes and DNA is the base of the molecule"
+  },
+  {
+   "topicId": "mtx_bio_mutations",
+   "prerequisiteId": "mt_rOqo-8GeKt",
+   "strength": "hard",
+   "reason": "Genetic mutation is the base topic"
+  },
+  {
+   "topicId": "mtx_bio_biotech",
+   "prerequisiteId": "mt_rOqo-8GeKt",
+   "strength": "soft",
+   "reason": "Mutation detection is where the techniques are used"
+  },
+  {
+   "topicId": "mtx_bio_evidence",
+   "prerequisiteId": "mt_ohUnzoI_nx",
+   "strength": "hard",
+   "reason": "Evidence for evolution is the base topic"
+  },
+  {
+   "topicId": "mtx_bio_speciation",
+   "prerequisiteId": "mt_FuVEZ1Ac9s",
+   "strength": "hard",
+   "reason": "How natural selection works is the base mechanism"
+  },
+  {
+   "topicId": "mtx_bio_ancestry",
+   "prerequisiteId": "mt_FuVEZ1Ac9s",
+   "strength": "soft",
+   "reason": "Natural selection is one part of the continuing process"
+  },
+  {
+   "topicId": "mtx_bio_phylogeny",
+   "prerequisiteId": "mt_ohUnzoI_nx",
+   "strength": "soft",
+   "reason": "Evidence for evolution is where trees are read"
+  },
+  {
+   "topicId": "mtx_bio_energyflow",
+   "prerequisiteId": "mt_YvCgDM0Scg",
+   "strength": "hard",
+   "reason": "Toxins in food chains is the base of trophic transfer"
+  },
+  {
+   "topicId": "mtx_bio_biogeochem",
+   "prerequisiteId": "mt_Be1A88GUpu",
+   "strength": "hard",
+   "reason": "The carbon cycle is the base topic"
+  },
+  {
+   "topicId": "mtx_bio_populations",
+   "prerequisiteId": "mt_JSUGQ5Repv",
+   "strength": "soft",
+   "reason": "Species distribution is where population limits are seen"
+  },
+  {
+   "topicId": "mtx_bio_biodiversity",
+   "prerequisiteId": "mt_xSs0xAd6i1",
+   "strength": "hard",
+   "reason": "Biodiversity and resilience is the base topic"
+  },
+  {
+   "topicId": "mtx_bio_community",
+   "prerequisiteId": "mt_-r3B4FQyX3",
+   "strength": "soft",
+   "reason": "Extinction and rapid change is a community-level outcome"
+  },
+  {
+   "topicId": "mtx_bio_polymers",
+   "prerequisiteId": "mtx_bio_elements",
+   "strength": "hard",
+   "reason": "Polymer building needs the element inventory"
+  },
+  {
+   "topicId": "mtx_bio_proteins",
+   "prerequisiteId": "mtx_bio_polymers",
+   "strength": "hard",
+   "reason": "Proteins are polymers built by condensation"
+  },
+  {
+   "topicId": "mtx_bio_nucleic",
+   "prerequisiteId": "mtx_bio_polymers",
+   "strength": "hard",
+   "reason": "Nucleic acids are polymers of nucleotides"
+  },
+  {
+   "topicId": "mtx_bio_carbslipids",
+   "prerequisiteId": "mtx_bio_polymers",
+   "strength": "soft",
+   "reason": "Carbs and lipids are read as built or stored units"
+  },
+  {
+   "topicId": "mtx_bio_water",
+   "prerequisiteId": "mtx_bio_elements",
+   "strength": "soft",
+   "reason": "Water is the medium the elements sit in"
+  },
+  {
+   "topicId": "mtx_bio_transport",
+   "prerequisiteId": "mtx_bio_organelles",
+   "strength": "hard",
+   "reason": "Transport is a property of the plasma membrane"
+  },
+  {
+   "topicId": "mtx_bio_osmosis",
+   "prerequisiteId": "mtx_bio_transport",
+   "strength": "hard",
+   "reason": "Osmosis is transport of water specifically"
+  },
+  {
+   "topicId": "mtx_bio_compartments",
+   "prerequisiteId": "mtx_bio_organelles",
+   "strength": "hard",
+   "reason": "Compartments are what organelles are"
+  },
+  {
+   "topicId": "mtx_bio_surfacearea",
+   "prerequisiteId": "mtx_bio_organelles",
+   "strength": "soft",
+   "reason": "Organelle structure sets the exchange geometry"
+  },
+  {
+   "topicId": "mtx_bio_atp",
+   "prerequisiteId": "mtx_bio_enzymes",
+   "strength": "soft",
+   "reason": "ATP coupling is run by enzymes"
+  },
+  {
+   "topicId": "mtx_bio_photosynthesis",
+   "prerequisiteId": "mtx_bio_atp",
+   "strength": "hard",
+   "reason": "The light reactions make ATP"
+  },
+  {
+   "topicId": "mtx_bio_respiration",
+   "prerequisiteId": "mtx_bio_atp",
+   "strength": "hard",
+   "reason": "Respiration regenerates ATP"
+  },
+  {
+   "topicId": "mtx_bio_photosynthesis",
+   "prerequisiteId": "mtx_bio_compartments",
+   "strength": "soft",
+   "reason": "The chloroplast is the compartment that makes it possible"
+  },
+  {
+   "topicId": "mtx_bio_transduction",
+   "prerequisiteId": "mtx_bio_signalling",
+   "strength": "hard",
+   "reason": "Transduction is the middle stage of the pathway"
+  },
+  {
+   "topicId": "mtx_bio_feedback",
+   "prerequisiteId": "mtx_bio_signalling",
+   "strength": "soft",
+   "reason": "Homeostasis is long-distance signalling closing a loop"
+  },
+  {
+   "topicId": "mtx_bio_cellcycle",
+   "prerequisiteId": "mtx_bio_signalling",
+   "strength": "soft",
+   "reason": "Checkpoints are signalling decisions"
+  },
+  {
+   "topicId": "mtx_bio_mendelian",
+   "prerequisiteId": "mtx_bio_meiosis",
+   "strength": "hard",
+   "reason": "Mendel's ratios come from meiotic segregation"
+  },
+  {
+   "topicId": "mtx_bio_nonmendelian",
+   "prerequisiteId": "mtx_bio_mendelian",
+   "strength": "soft",
+   "reason": "The exceptions are defined against Mendel's ratios"
+  },
+  {
+   "topicId": "mtx_bio_chisquare",
+   "prerequisiteId": "mtx_bio_mendelian",
+   "strength": "hard",
+   "reason": "The test compares data with an expected ratio"
+  },
+  {
+   "topicId": "mtx_bio_environment",
+   "prerequisiteId": "mtx_bio_nonmendelian",
+   "strength": "soft",
+   "reason": "Environment is the other source of deviation"
+  },
+  {
+   "topicId": "mtx_bio_replication",
+   "prerequisiteId": "mtx_bio_dnarna",
+   "strength": "hard",
+   "reason": "Replication needs the double-helix structure"
+  },
+  {
+   "topicId": "mtx_bio_transcription",
+   "prerequisiteId": "mtx_bio_dnarna",
+   "strength": "hard",
+   "reason": "Transcription reads one strand of the same structure"
+  },
+  {
+   "topicId": "mtx_bio_translation",
+   "prerequisiteId": "mtx_bio_transcription",
+   "strength": "hard",
+   "reason": "Translation needs a transcript to read"
+  },
+  {
+   "topicId": "mtx_bio_regulation",
+   "prerequisiteId": "mtx_bio_transcription",
+   "strength": "hard",
+   "reason": "Regulation acts on transcription"
+  },
+  {
+   "topicId": "mtx_bio_mutations",
+   "prerequisiteId": "mtx_bio_replication",
+   "strength": "soft",
+   "reason": "Replication errors are where mutations arise"
+  },
+  {
+   "topicId": "mtx_bio_biotech",
+   "prerequisiteId": "mtx_bio_replication",
+   "strength": "soft",
+   "reason": "PCR is replication done in a tube"
+  },
+  {
+   "topicId": "mtx_bio_hardyweinberg",
+   "prerequisiteId": "mtx_bio_mendelian",
+   "strength": "hard",
+   "reason": "Allele frequencies are Mendel's bookkeeping at population scale"
+  },
+  {
+   "topicId": "mtx_bio_phylogeny",
+   "prerequisiteId": "mtx_bio_evidence",
+   "strength": "hard",
+   "reason": "Trees are a way of reading the evidence"
+  },
+  {
+   "topicId": "mtx_bio_speciation",
+   "prerequisiteId": "mtx_bio_hardyweinberg",
+   "strength": "soft",
+   "reason": "Isolation shows up as diverging frequencies"
+  },
+  {
+   "topicId": "mtx_bio_ancestry",
+   "prerequisiteId": "mtx_bio_phylogeny",
+   "strength": "hard",
+   "reason": "Common ancestry is what a tree asserts"
+  },
+  {
+   "topicId": "mtx_bio_biogeochem",
+   "prerequisiteId": "mtx_bio_energyflow",
+   "strength": "soft",
+   "reason": "Both are matter and energy accounting at ecosystem scale"
+  },
+  {
+   "topicId": "mtx_bio_populations",
+   "prerequisiteId": "mtx_bio_energyflow",
+   "strength": "soft",
+   "reason": "Trophic supply limits population size"
+  },
+  {
+   "topicId": "mtx_bio_community",
+   "prerequisiteId": "mtx_bio_populations",
+   "strength": "hard",
+   "reason": "Interactions are between populations"
+  },
+  {
+   "topicId": "mtx_bio_biodiversity",
+   "prerequisiteId": "mtx_bio_community",
+   "strength": "hard",
+   "reason": "Diversity is a property of the community"
+  }
+ ]
+}

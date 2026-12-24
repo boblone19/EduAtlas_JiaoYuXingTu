@@ -7992,3 +7992,15 @@ Science / History 四科，base 那 34 条地理从来不上盘，扩展层并�
 441×229；1.2/1.4 的 Venn 图与四面体顶点字母未受影响；`check_hs_figs.py` 1.2/1.3/1.4 的
 图号与正文引用一一对上（1.3 引用由 [1,3,4] 补成 [1,2,3,4]，1.4 由「无」补成 [1,2]）；
 `check_subjects.py`、`check_home_stats.py` 通过。
+
+## D-351 生物接手办 9-12：AP Biology 41 码全认领，不新增域（2026-12-24）
+
+**一句话。** 生物沿用理化两轮的写法（subject 写 `Science`、锚点只来自预科池），41 条主题把 AP Biology（U1-U8）的 41 个单元条目全部认领。
+
+**规模与读数。** 41 主题 / 64 边（hard 33 · soft 31）/ 接缝 27 条 / 可回 base 41-41 / 叶子 21 / G9 2 · G10 9 · G11 13 · G12 17。域分布 Organisms & Life Processes 29 · Matter & Materials 6 · Ecosystems & Habitats 5 · The Human Body 1。
+
+**这一科与理化相反：不新增域。** 物理要补「电磁与近代」、化学要补「化学反应」，是因为上游 20 个科学域是小学口径，那两类知识确实没有位置。生物没有这个缺口——细胞、遗传、演化都在 `Organisms & Life Processes`，生态在 `Ecosystems & Habitats`，稳态在 `The Human Body`，生物化学在 `Matter & Materials`。造新族是为了让盘上的标签不说谎，不是为了整齐，所以这里不加第八臂。
+
+**盘上。** 合并层 2,219 主题 / 4,424 边；右盘 1,966 点 / 419 星团、引力 3,857、跨科索 136；码索引 652。
+
+**还剩 Computing。** 池有 AP CSA 29 + CSP 15，但 `LIT` 里没有 Computing 这一科：base 的 52 条计算从未上盘，扩展层并进去同样看不见。做计算这一科时必须同时补第六臂（科目色 + 科目 chip），否则做完了也没人看得见——这是地理那次（D-346 补第五臂）已经验证过的顺序问题。
