@@ -59,6 +59,7 @@
     background:rgba(8,13,22,.72);border:1px solid rgba(110,150,210,.18);
     border-radius:14px;padding:7px 16px;backdrop-filter:blur(8px);pointer-events:none}
   #legend .row{display:flex;gap:16px;align-items:center;white-space:nowrap}
+  #legend .row span{min-width:0}
   #legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
   #legend .ring{width:8px;height:8px;border-radius:50%;background:none;border:1px solid #ffc478}
   #legend .dash{width:8px;height:8px;border-radius:50%;background:none;border:1px dashed #7fd8e8}
@@ -132,8 +133,11 @@
     #search{flex:1;width:100%}
     #search-results{left:0;right:0;transform:none;width:auto}
     .chip{padding:5px 10px;font-size:11.5px}
-    #legend{font-size:10px;gap:9px;padding:6px 10px;bottom:58px;width:calc(100% - 20px);
+    #legend{font-size:10px;gap:9px;padding:6px 10px;bottom:88px;width:calc(100% - 20px);
       justify-content:center;flex-wrap:wrap;border-radius:14px}
+    #legend .row{flex-wrap:wrap;gap:7px 12px;justify-content:center}
+    #legend .row span{white-space:normal;max-width:100%;line-height:1.5}
+    #legend .legend-note,#legend .legend-detail{display:none}
     #hint{display:none}
     #zoomctl{right:10px;bottom:104px}
     #card{left:10px;right:10px;width:auto;top:auto;bottom:54px;max-height:50%}
@@ -2003,7 +2007,7 @@ function buildLegend(){
     // D-241：数学两段合并后，原来算作「跨科」的 21 条（小学数学 ↔ 初中数学）变成同一条
     // 星云内部的边，跨扇区只剩真正跨科目的。0 就写 0，但不加「·缺」——没有跨扇区的边
     // 是数据现状（unlock_edges 全在数学、英语种子边全在英语），不是漏抽
-    return `<span><i style="background:${g.palette[0].c}"></i>${nm} 引力 ${v.n}（强 ${v.strong} · 弱 ${v.weak} · 跨扇区 ${v.x}）`
+    return `<span><i style="background:${g.palette[0].c}"></i>${nm} 引力 ${v.n}<span class="legend-detail">（强 ${v.strong} · 弱 ${v.weak} · 跨扇区 ${v.x}）</span>`
          + ` · ${v.pts}/${v.tot} 点有引力</span>`;
   };
   // D-227：海外版盘上多了科学 / 历史两片星云，而底下这份三态判定只覆盖数学 514 条
@@ -2019,7 +2023,7 @@ function buildLegend(){
       // 借来的：湘教版补充册只补人教缺的节，性质是"中国侧有"，不是"人教版这一版有"
       (m.cn.borrowed ? `<span><span class="ring" style="border-color:#f0c46e;border-style:dashed;margin-right:6px"></span>借 · 湘教版 ${m.cn.borrowed} 条</span>` : "")+
       // D-321：高中扩展层是自建的（D-320），与上游同许可、但不是 Marble 编的，单独一色标出来
-      (m.mb.hs ? `<span><span class="ring" style="border-color:#f0c16e;margin-right:6px"></span>高中扩展层 ${m.mb.hs} 条（自建 · 非上游）</span>` : "")+
+      (m.mb.hs ? `<span><span class="ring" style="border-color:#f0c16e;margin-right:6px"></span>高中扩展层 ${m.mb.hs} 条<span class="legend-note">（自建 · 非上游）</span></span>` : "")+
     `</div><div class="row">`+ gv(G[0], "人教版") + gv(G[1], "Marble") + `</div>`;
 }
 document.getElementById("zin").onclick  = ()=>zoomBy(1.35);
