@@ -346,9 +346,10 @@ const SPR = G.map(g=>{
 });
 
 /* ============ 状态 ============ */
-let spin = true;           // D-206：默认缓转（52 秒一圈，盯着几乎不动）。它是图，但先得像天体
-let spinK = 0;             // D-206：自转的缓入缓出系数（拖拽/悬停/进团 时缓停）
-let diffPh = 0;            // D-206：环间差速的相位（正弦包络来回，永不带劲剪切）
+let spin = false;           // D-345：默认不动 —— 一帧长曝光的静态图，不是转台
+let spinK = 0;             // 镜头绕行的缓入缓出（拖拽/悬停/进团 时缓停）
+let driftK = 0;            // 盘内差速的缓入缓出（每朵星系各自转环，与镜头无关）
+let diffPh = 0;            // D-206 旧口径的遗留变量（D-345 已由每盘独立相位取代，保留仅为调试读数
 let nowMs = 0;             // 给闪烁用的时间轴
 let orbitK = 1;            // D-208：星团内公转的缓停系数（悬停/选星时停）
 let dbgN = 0;              // ?dbg：帧计数（判断循环是不是真的在跑）
@@ -1111,78 +1112,87 @@ function drawField(){
 
 /* 星桥：两朵外缘之间的一条潮汐桥。三条描边叠出"中间细、两端糊"的形状，
    外加十几颗不承载数据的流浪星 —— 它们不接鼠标，也不进任何计数。 */
-function drawBridge(){
+/* 共享旋臂（原来的"星桥"升级版）：一条从人教版外缘甩出去、绕过中间、
+   最终切进海外版外缘的弧。它不是直线 —— 潮汐臂本来就是"从盘缘切线甩出、再被另一端收进去"，
+   画成直线就成了一条连线。
+   纯氛围层：不承载数据、不接鼠标、不进计数。 */
+function armPoint(P0,P1,P2,P3,t){
+  const u = 1-t, a = u*u*u, b = 3*u*u*t, c = 3*u*t*t, d = t*t*t;
+  return {x: a*P0.x + b*P1.x + c*P2.x + d*P3.x,
+          y: a*P0.y + b*P1.y + c*P2.y + d*P3.y};
+}
+function drawSharedArm(){
   const fa = fieldGA();
   if(fa < 0.02) return;
   const A = proj(0,0,0,G[0].px,G[0].py), B = proj(0,0,0,G[1].px,G[1].py);
   const dx = B.x-A.x, dy = B.y-A.y, L = Math.hypot(dx,dy) || 1;
   const ux = dx/L, uy = dy/L, nx = -uy, ny = ux;
-  // 两端各伸进盘内 12%：桥必须"长进"两朵的外缘，不能悬空停在半路
-  const r0 = OUTER*A.s*0.76, r1 = OUTER*B.s*0.76;
-  const S = {x:A.x+ux*r0, y:A.y+uy*r0}, T = {x:B.x-ux*r1, y:B.y-uy*r1};
-  const bow = Math.min(30, L*0.07);
-  const C = {x:(S.x+T.x)/2 + nx*bow, y:(S.y+T.y)/2 + ny*bow};
-  const c = ctx; c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round";
-  // 一条粗而极淡的底座 + 两条略错开的细股：单根线看着像"画了根线"，多股叠起来才像"尘桥"
-  const strands = [
-    {off: 0,  w: 26, a: 0.010},
-    {off: 0,  w: 13, a: 0.016},
-    {off: 0,  w: 5.5,a: 0.024},
-    {off: 0,  w: 1.6,a: 0.040},
-    {off: 9,  w: 6,  a: 0.014},
-    {off: -11,w: 4,  a: 0.012},
-  ];
-  strands.forEach(st=>{
-    const Cs = {x:C.x + nx*st.off, y:C.y + ny*st.off};
-    const Ss = {x:S.x + nx*st.off*0.55, y:S.y + ny*st.off*0.55};
-    const Ts = {x:T.x + nx*st.off*0.35, y:T.y + ny*st.off*0.35};
-    c.beginPath(); c.moveTo(Ss.x,Ss.y); c.quadraticCurveTo(Cs.x,Cs.y,Ts.x,Ts.y);
-    c.strokeStyle = `rgba(192,208,255,${st.a*fa})`; c.lineWidth = st.w; c.stroke();
+  const RR = OUTER*(A.s+B.s)/2;
+  // 端点落在两朵盘缘上、且都偏向同一侧（不是正对正接）：臂要"从盘边擦出去"
+  const rim = (C, dir, ang, len) => ({
+    x: C.x + (dir.x*Math.cos(ang) + nx*Math.sin(ang))*len,
+    y: C.y + (dir.y*Math.cos(ang) + ny*Math.sin(ang))*len
   });
-  // 桥心那一团弥散：没有它，桥和两朵盘之间会留一条"断口"
-  const hz = c.createRadialGradient(C.x,C.y,0, C.x,C.y, Math.max(38, L*0.18));
-  hz.addColorStop(0, `rgba(150,170,235,${0.022*fa})`);
-  hz.addColorStop(1, "rgba(110,130,200,0)");
-  c.fillStyle = hz;
-  c.beginPath(); c.arc(C.x, C.y, Math.max(38, L*0.18), 0, 6.2832); c.fill();
-  const N = 22;
+  const S = rim(A, {x:ux,y:uy}, 0.95, RR*A.s*0.92);
+  const T = rim(B, {x:-ux,y:-uy}, 0.18, RR*B.s*0.92);
+  const P1 = {x:S.x + nx*L*0.09 + ux*L*0.13, y:S.y + ny*L*0.09 + uy*L*0.13};
+  const P2 = {x:T.x + nx*L*0.09 - ux*L*0.13, y:T.y + ny*L*0.09 - uy*L*0.13};
+  const at = t => armPoint(S,P1,P2,T,t);
+  const c = ctx;
+
+  /* 一、里侧暗尘：只压一点点（0.045），位置贴在臂的凹侧 —— 有它臂才有厚度 */
+  c.save(); c.globalCompositeOperation = "source-over"; c.lineCap = "round";
+  [18, 9].forEach((w,wi)=>{
+    c.beginPath();
+    for(let i=0;i<=18;i++){
+      const q = at(i/18);
+      const px = q.x - nx*(11+wi*4), py = q.y - ny*(11+wi*4);
+      i ? c.lineTo(px,py) : c.moveTo(px,py);
+    }
+    c.strokeStyle = `rgba(4,6,13,${(0.050 - wi*0.016)*fa})`;
+    c.lineWidth = w; c.stroke();
+  });
+  c.restore();
+
+  /* 二、臂的底色：三层极淡的宽带（46/20/7px）。单根细线看着就是一根线，
+     宽而极淡的底座才像"一片被拉出来的恒星" */
+  c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+  [[64,0.0110],[26,0.0190],[9,0.0300]].forEach(([w,a])=>{
+    c.beginPath();
+    for(let i=0;i<=20;i++){ const q = at(i/20); i ? c.lineTo(q.x,q.y) : c.moveTo(q.x,q.y); }
+    c.strokeStyle = `rgba(178,198,248,${a*fa})`; c.lineWidth = w; c.stroke();
+  });
+
+  /* 三、臂里的星：这一层才是"看得见"的部分。位置全部由哈希钉死，
+     不接鼠标、不进点数 —— 它是氛围，不是数据 */
+  const N = 320;
   for(let i=0;i<N;i++){
-    const t = h(i*5.7), jt = 1.2 + h(i*9.3) - 0.6;
-    const sp = bezierPoint(S, C, T, 0.10 + 0.80*t);
-    const x = sp.x + nx*jt*16, y = sp.y + ny*jt*16;
-    const tw = reduceMotion ? 0.8 : 0.55 + 0.45*Math.sin(nowMs*0.0016 + h(i*3.1)*6.2832);
-    const s = 0.55 + 1.25*h(i*2.3);
-    c.globalAlpha = (0.09 + 0.13*h(i*1.7)) * tw * fa;
-    c.fillStyle = "rgba(208,224,255,1)";
+    const t = (i + h(i*7.3)) / N;                       // 沿臂均匀，端部再收
+    const taper = Math.min(1, Math.min(t, 1-t)*5.2);     // 两头渐细
+    const lat = (h(i*3.9) + h(i*11.1) + h(i*13.7) - 1.5) * (10 + 8*taper);
+    const q = at(t);
+    const x = q.x + nx*lat, y = q.y + ny*lat;
+    const tw = reduceMotion ? 0.85 : 0.5 + 0.5*Math.sin(nowMs*0.0018 + h(i*2.7)*6.2832);
+    const s = (0.42 + 1.35*h(i*5.1)) * (0.75 + 0.35*taper);
+    const warm = h(i*4.6) > 0.84;
+    c.globalAlpha = (0.20 + 0.34*h(i*1.7)) * tw * fa * (0.82 + 0.55*t);   // 越靠近海外版越亮：被拉扯出来的物质最后是落进去的
+    c.fillStyle = warm ? "rgba(255,226,186,1)" : "rgba(206,222,255,1)";
     c.beginPath(); c.arc(x, y, s, 0, 6.2832); c.fill();
   }
-  // 潮汐尾：试过两朵各甩一道细弧（"擦肩而过"的痕迹），成图后在 1440 宽上读起来
-  // 更像屏幕上的一道划痕，且和臂雾抢纹理 —— 撤掉。桥本身已经把"它们有关系"说完了。
+  /* 四、臂上几个松散星团（大一点的柔光点，暗示"这一段更密"） */
+  for(let i=0;i<6;i++){
+    const t = 0.14 + 0.72*(i/5) + h(i*8.1)*0.05;
+    const q = at(t);
+    const r = 9 + 7*h(i*6.2);
+    const g2 = c.createRadialGradient(q.x,q.y,0, q.x,q.y,r);
+    g2.addColorStop(0, `rgba(198,214,255,${0.10*fa})`);
+    g2.addColorStop(1, "rgba(150,175,240,0)");
+    c.fillStyle = g2;
+    c.beginPath(); c.arc(q.x,q.y,r,0,6.2832); c.fill();
+  }
   c.restore(); c.globalAlpha = 1;
 }
 
-/* 暗尘带（画在星点之后，才真的"遮"）：真实星系感一大半来自遮蔽而不是更亮。
-   一道横过两盘之间的公共尘带，把背后的星压下去，两朵才有"在同一片尘里"的厚度。 */
-function drawFieldLanes(){
-  const fa = fieldGA();
-  if(fa < 0.02) return;
-  const A = proj(0,0,0,G[0].px,G[0].py), B = proj(0,0,0,G[1].px,G[1].py);
-  const dx = B.x-A.x, dy = B.y-A.y, L = Math.hypot(dx,dy) || 1;
-  const ux = dx/L, uy = dy/L, nx = -uy, ny = ux;
-  const c = ctx; c.save(); c.globalCompositeOperation = "source-over"; c.lineCap = "round";
-  [[0.16,0.50,16,0.115,1.0],[0.30,0.70,7,0.075,-1.0]].forEach(([o0,o1,w,a,side])=>{
-    const S = {x:A.x+ux*L*o0 + nx*side*18, y:A.y+uy*L*o0 + ny*side*18};
-    const T = {x:A.x+ux*L*o1 + nx*side*10, y:A.y+uy*L*o1 + ny*side*10};
-    const C = {x:(S.x+T.x)/2 - nx*side*22, y:(S.y+T.y)/2 - ny*side*22};
-    [2.6,1.7,1.0].forEach((k,ki)=>{
-      c.beginPath(); c.moveTo(S.x,S.y); c.quadraticCurveTo(C.x,C.y,T.x,T.y);
-      c.lineWidth = w*k;
-      c.strokeStyle = `rgba(3,5,11,${(a - ki*0.032)*fa})`;
-      c.stroke();
-    });
-  });
-  c.restore();
-}
 /* ============ 引力：只有被选中的那颗星才画它直接的上下游 ============ */
 function drawGravity(g){
   const activeId = pinned>=0 ? pinned : (pinned<0 && hoverPi>=0 && g.i===hoverG ? hoverPi : -1);
@@ -1811,17 +1821,27 @@ function frame(t){
   /* D-206：自转。原来 0.0009（7 秒一圈）像转盘；降到 0.00012（约 52 秒一圈），
      盯着看几乎不动、半分钟才看得出在转——这才是星系该有的速度。
      拖拽 / 悬停星点 / 进了星团 时缓停（运动不能抢点击），松手约 1.4 秒缓入。 */
+  /* D-345 旋转口径：两个星系不该"同速同向"地一起转 —— 那是转台，不是天体。
+     ① 镜头默认不动（一帧长曝光的静态图），想看别的角度就拖；
+     ② 想动的时候，"视角缓转"转的是镜头绕星系群，不是星系自转 —— chip 名字直说；
+     ③ 盘内差速永远在：每朵自己的周期/幅度/方向，外环滞后。慢到看不出在动，
+        但盯二十秒会发现两朵的环在各自转 —— 这才是两个独立天体。 */
   const spOn = spin && drag===null && !hoverPt && pinned<0 && focusCell<0;
   spinK += ((spOn?1:0) - spinK) * Math.min(1, dt/9);
   if(spinK > 0.002){
-    yaw += 0.0005*dt*spinK;   // 0.0009 原速＝2 分钟/圈；这个是 3.5 分钟/圈，缓而不死
-    // 环间差速：正弦包络来回摆（96 秒一个周期），幅度 4°，外环滞后。永远不回卷剪切
-    diffPh = Math.sin(t/96000*6.2832) * spinK;
-    G.forEach(g=>{
+    yaw += 0.0005*dt*spinK;   // 镜头绕行：3.5 分钟一圈
+  }
+  const driftOn = !reduceMotion && drag===null && !hoverPt && pinned<0 && focusCell<0;
+  driftK += ((driftOn?1:0) - driftK) * Math.min(1, dt/9);
+  if(driftK > 0.002){
+    G.forEach((g,gi)=>{
       const dn = Math.max(g.n-1, 1);
+      const per = g.k === "mb" ? 132000 : 96000;      // 两朵周期不同
+      const amp = g.k === "mb" ? -0.052 : 0.044;       // 方向相反、幅度不同（外环约 ±2.5–3°）
+      const ph = amp * Math.sin(t/per*6.2832 + (gi ? 1.15 : 0)) * driftK;
       g.cells.forEach(c=>{
-        const ph = -0.0698*diffPh*(c.li/dn);
-        c.phc = Math.cos(ph); c.phs = Math.sin(ph);
+        const q = ph * (c.li/dn);                      // 内环几乎不动，外环滞后
+        c.phc = Math.cos(q); c.phs = Math.sin(q);
       });
     });
   }
@@ -1891,9 +1911,8 @@ function frame(t){
     if(!NO.has("borrow")) order.forEach(drawBorrowed);
     if(focus>=0 && !NO.has("halo")) drawCellHalo(G[focus]);
     if(focus>=0 && !NO.has("helix")) drawHelix(G[focus]);
-    if(!NO.has("field")) drawBridge();
     order.forEach(g=>{ if(!NO.has("stars")) drawStars(g); });
-    if(!NO.has("field")) drawFieldLanes();
+    if(!NO.has("field")) drawSharedArm();   // 画在星点之后：臂要压在自己盘缘的星上，否则接缝处会被埋掉
     if(DUST_ON) order.forEach(drawDust);
     if(focus>=0 && !NO.has("gravity")) drawGravity(G[focus]);
     if(!NO.has("label")) G.forEach(drawRuler);
@@ -2244,7 +2263,8 @@ function buildChips(){
   }
   const sp = document.createElement("div");
   sp.className = "chip" + (spin?" on":"");
-  sp.textContent = "自转";
+  sp.textContent = "视角缓转";
+  sp.title = "让镜头绕星系群慢慢转一圈（看的是别的角度，不是星系自己在转）。默认关：一帧长曝光的静态图。";
   sp.onclick = ()=>{ spin = !spin; buildChips(); };
   chips.appendChild(sp);
   // D-204：旋臂层默认下线；人教盘飞进态提供显式实验 chip，?arms=1 可直接初始开启。
