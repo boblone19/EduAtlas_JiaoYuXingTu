@@ -48,6 +48,10 @@ STEPS = [
     ("数据·化学点层", "scripts/build_concepts_chem.py"),
     # 化学 L2 边（D-336）：人判的 17 条带因果，幂等追加进 l2_edges.json；闸门会把它们并进同一张图。
     ("数据·化学 L2 边", "scripts/add_l2_edges_chem.py"),
+    # 物理点层（D-337）：119 条章目标搬成点，同化学一套口径，排在闸门之前。
+    ("数据·物理点层", "scripts/build_concepts_phy.py"),
+    # 物理 L2 边（D-337）：人判的 28 条带因果（hard 19 / soft 9），幂等追加进 l2_edges.json。
+    ("数据·物理 L2 边", "scripts/add_l2_edges_phy.py"),
     ("数据·跨册链条", "scripts/build_chains.py"),
     ("数据·先修解锁图", "scripts/build_unlock_graph.py"),
     # 结构边只表达「教材把谁排在谁前面」，与上面的语义先修分开存、不进解锁判定（D-136 结论 4）。

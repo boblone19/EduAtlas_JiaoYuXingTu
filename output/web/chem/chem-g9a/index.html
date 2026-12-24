@@ -870,7 +870,7 @@ window.ExtraCards = (function () {
     /* 知识扩展（D-301）：这一单元有手写卡就加一个默认收起的块 */
     var exb = ExtraCards.block(u);
     if (exb) art.appendChild(exb);
-    /* 这一团在知识图谱里（D-334）：渲染三科共用一份，化学页只负责把本单元那段交出去 */
+    /* 这一团在知识图谱里（D-336）：渲染三科共用一份，化学页只负责把本单元那段交出去 */
     var ug = UGRAPH[u.unit_id];
     if (ug && window.UnitGraph) art.appendChild(UnitGraph.block(ug, {dir:'..'}));
     body.appendChild(art);

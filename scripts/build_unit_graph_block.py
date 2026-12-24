@@ -25,7 +25,9 @@ import subjects                                              # noqa: E402
 CLEAN = os.path.join(ROOT, "data", "derived", "unlock_edges_clean.json")
 CONC = [os.path.join(ROOT, "data", "derived", "concepts.json"),
         os.path.join(ROOT, "data", "derived", "concepts_supplement.json"),
-        os.path.join(ROOT, "data", "derived", "concepts_chem.json")]
+        os.path.join(ROOT, "data", "derived", "concepts_chem.json"),
+        # 物理点层（D-337）
+        os.path.join(ROOT, "data", "derived", "concepts_phy.json")]
 OUT = os.path.join(ROOT, "data", "derived", "unit_graph_block.json")
 
 CN = "一二三四五六七八九"

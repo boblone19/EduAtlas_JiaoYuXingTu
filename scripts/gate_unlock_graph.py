@@ -32,6 +32,8 @@ CON = os.path.join(ROOT, "data", "derived", "concepts.json")
 SUP = os.path.join(ROOT, "data", "derived", "concepts_supplement.json")
 # 化学点层（D-336）：80 条单元目标搬成点，只给化学的边提供 id→册/单元/页 的落点。
 CHEM = os.path.join(ROOT, "data", "derived", "concepts_chem.json")
+# 物理点层（D-337）：119 条章目标搬成点，只给物理的边提供 id→册/单元/页 的落点。
+PHY = os.path.join(ROOT, "data", "derived", "concepts_phy.json")
 SUBJ = os.path.join(ROOT, "data", "subjects.json")
 OUT = os.path.join(ROOT, "data", "derived", "unlock_edges_clean.json")
 DOC = os.path.join(ROOT, "docs", "unlock-graph-audit.md")
@@ -46,7 +48,7 @@ strc = json.load(open(STR, encoding="utf-8"))["edges"]
 book_cn = json.load(open(SUBJ, encoding="utf-8"))["book_names"]
 
 meta = {}
-for p in (CON, SUP, CHEM):
+for p in (CON, SUP, CHEM, PHY):
     if os.path.exists(p):
         for c in json.load(open(p, encoding="utf-8"))["concepts"]:
             meta[c["id"]] = c

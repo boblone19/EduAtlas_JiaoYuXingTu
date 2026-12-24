@@ -27,6 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived" / "phy"
 TPL = ROOT / "web" / "templates"
 OUT = ROOT / "output" / "web" / "phy"
+# 单元图谱块（D-327 / D-337）：三科共用一份聚合，物理页只注入本册那些单元
+GRAPH = ROOT / "data" / "derived" / "unit_graph_block.json"
 
 BOOKS = [
     ("phy-g8a", "八年级上册", "机械运动 · 声现象 · 物态变化 · 光现象 · 透镜 · 质量与密度"),
@@ -51,10 +53,17 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
         return None
     index = read_json(idx_path)
     index["stats"]["extras"] = attach_extra_cards(book, index["units"])
+    # 本册每章对应一段图谱块（键就是 unit_id，与数学/英语/化学一致）
+    blocks = read_json(GRAPH)["units"] if GRAPH.exists() else {}
+    graph = {u["unit_id"]: blocks[u["unit_id"]] for u in index["units_detail"]
+             if u.get("unit_id") and u["unit_id"] in blocks}
     tpl = (TPL / "phy.html").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
             .replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
+            .replace("{{UG_CSS}}", (TPL / "unit_graph.css").read_text(encoding="utf-8"))
+            .replace("{{UG_JS}}", (TPL / "unit_graph.js").read_text(encoding="utf-8"))
+            .replace("{{GRAPH_JSON}}", json.dumps(graph, ensure_ascii=False).replace("</", "<\\/"))
             .replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
             .replace("{{EXTRA_JS}}", (TPL / "extra_cards.js").read_text(encoding="utf-8"))
             .replace("{{BOOK_TITLE}}", f"物理 <em>{name}</em>")
