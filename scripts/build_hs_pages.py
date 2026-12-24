@@ -252,7 +252,7 @@ def build(sec, a, b, title):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%(sec)s %(title)s · 高中数学 人教A版 必修第一册</title>
 <style>%(css)s</style></head><body>
-<div class="topbar"><div class="in"><b>高中数学</b><span>人教 A 版 · 必修第一册</span>
+<div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · 必修第一册</span>
 <span style="color:#c9c9d0">/</span><span>第一章 集合与常用逻辑用语</span>
 <div class="right">%(sec)s %(title)s</div></div></div>
 <div class="wrap">
@@ -272,9 +272,101 @@ def build(sec, a, b, title):
     return dst
 
 
+# 高中数学的册次（人教 A 版必修 + 选择性必修，共 5 册）。学科页按这个顺序列，
+# 只有必修第一册已经拆到节；其余四册等 PDF 进场后再补，页面不写「0 节」这种字样。
+HS_BOOKS = [
+    ("math-a-g1a", "必修 第一册", "第一章 集合与常用逻辑用语"),
+    ("math-a-g1b", "必修 第二册", ""),
+    ("math-a-x1", "选择性必修 第一册", ""),
+    ("math-a-x2", "选择性必修 第二册", ""),
+    ("math-a-x3", "选择性必修 第三册", ""),
+]
+
+INDEX_CSS = """
+:root{--ink:#1b1b1f;--sub:#6a6a72;--line:#e3e3e8;--blue:#0b63b6}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:#f6f6f8;color:var(--ink);font-family:"Microsoft YaHei",sans-serif;
+-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.topbar{background:#fff;border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;align-items:baseline;gap:14px}
+.topbar b{font-size:15px;font-weight:600}
+.topbar span{font-size:13px;color:var(--sub)}
+.topbar .right{margin-left:auto;font-size:12.5px;color:#9a9aa2}
+.topbar .right a{color:var(--blue)}
+.hero{max-width:1240px;margin:0 auto;padding:38px 28px 0}
+.hero h1{font-size:28px;margin:0 0 8px;font-weight:600;color:var(--blue)}
+.hero h1 em{font-style:normal;font-size:15px;color:var(--sub);font-weight:400;margin-left:10px}
+.hero p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.9;max-width:74ch}
+.main{max-width:1240px;margin:0 auto;padding:24px 28px 90px}
+.bk{background:#fff;border:1px solid var(--line);border-radius:3px;padding:24px 30px 26px;margin-bottom:16px}
+.bk h2{font-size:19px;margin:0 0 4px;font-weight:600}
+.bk .bm{font-size:12.5px;color:#a0a0a8;margin-bottom:16px}
+.bk .bm i{font-style:normal;color:#c3c3cb;margin:0 6px}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px}
+.secs a,.secs .off{display:flex;gap:10px;align-items:baseline;padding:11px 14px;border:1px solid var(--line);
+border-radius:4px;font-size:14.5px;background:#fcfcfd;color:#2b2b33}
+.secs a:hover{border-color:var(--blue);color:var(--blue);background:#fff}
+.secs .off{color:#b6b6be;background:#fafafb}
+.secs .n{font-family:"Times New Roman",serif;color:#a9a9b3;font-size:13px}
+.todo{font-size:13px;color:#8a8a92;line-height:1.95;margin:0}
+"""
+
+
+def index_page():
+    """学科页 output/web/hs/index.html：一节一张卡，指向已生成的节页。
+
+    哪节能点、哪册已拆页都按磁盘上的文件现算，不手写「已完成」。
+    还没开始的册合成一张卡，不各占一块——四五张大空卡把页面拉得很长，
+    而它们能说的只有一句「PDF 还没进管线」。
+    """
+    built_books, pending, blocks = 0, [], []
+    for bid, bname, chname in HS_BOOKS:
+        cells, n_built = [], 0
+        if bid == "math-a-g1a":
+            for sec, a, b, t in SECTIONS:
+                fn = "math-a-g1a-%s.html" % sec.replace(".", "-")
+                if (OUT / fn).exists():
+                    n_built += 1
+                    cells.append('<a href="%s"><span class="n">%s</span>%s</a>' % (fn, sec, t))
+                else:
+                    cells.append('<span class="off"><span class="n">%s</span>%s</span>' % (sec, t))
+        if n_built:
+            built_books += 1
+            blocks.append('<section class="bk"><h2>%s</h2><div class="bm">%s<i>·</i>%d 节</div>'
+                          '<div class="secs">%s</div></section>'
+                          % (bname, chname or "已拆到节", n_built, "".join(cells)))
+        else:
+            pending.append(bname)
+    if pending:
+        blocks.append('<section class="bk"><h2>还没开始的册</h2><div class="bm">%d 册</div>'
+                      '<p class="todo">%s<br>这几册的 PDF 还没进抽取管线。接进来之后，'
+                      '这一页会自动多出一张卡。</p></section>'
+                      % (len(pending), " / ".join(pending)))
+    page = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高中数学 人教A版 · 必修与选择性必修</title>
+<style>%(css)s</style></head><body>
+<div class="topbar"><div class="in"><b>高中数学</b><span>人教 A 版</span>
+<span style="color:#c9c9d0">/</span><span>%(nb)d 册 · 已拆到节 %(nb_built)d 册</span>
+<div class="right"><a href="../index.html">← 全站</a></div></div></div>
+<div class="hero"><h1>高中数学<em>人教 A 版 · 必修 + 选择性必修</em></h1>
+<p>按教材册次排。必修第一册已经拆到节，一节一页，正文按教材原页重排；
+其余四册的 PDF 还没进管线。册次与年级的对应关系见首页「按年级看」。</p></div>
+<div class="main">%(blocks)s</div></body></html>""" % dict(
+        css=INDEX_CSS, nb=len(HS_BOOKS), nb_built=built_books, blocks="\n".join(blocks))
+    dst = OUT / "index.html"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(page, encoding="utf-8")
+    return dst
+
+
 if __name__ == "__main__":
     only = sys.argv[1] if len(sys.argv) > 1 else None
     for s, a, b, t in SECTIONS:
         if s in SKIP or (only and s != only):
             continue
         print(s, "->", build(s, a, b, t).name)
+    if not only:
+        print("index ->", index_page().name)

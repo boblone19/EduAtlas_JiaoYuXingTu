@@ -107,6 +107,55 @@ EXTRA_CSS = """
 p.more { margin: 26px 0 0; font-size: 12.8px; line-height: 2; color: #6d675b; }
 p.more a { color: #b4691f; text-decoration: none; border-bottom: 1px solid rgba(180,105,31,.3); }
 p.more a:hover { border-bottom-color: #b4691f; }
+
+/* —— 首页「按年级看」（D-342）——
+   小学初中一册=一个年级，册卡竖排也找得到；高中是模块册（必修第一册 / 选择性必修
+   第二册），五科的「必修第一册」是同一年在学的，竖排会被拆到五个角上。所以补一层
+   年级横切：一行一个年级，一列一个科目，格子里是册的短标签（上/下、必1/选2）。
+   短标签只是索引，全名在 title 和册页标题里。 */
+.viewbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 26px 0 4px;
+  padding: 9px 14px; background: #fff; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; }
+.viewbar .vb-btn { background: none; border: 0; font: inherit; color: var(--muted); cursor: pointer;
+  padding: 4px 13px; border-radius: 999px; }
+.viewbar .vb-btn:hover { color: var(--ink); }
+.viewbar .vb-btn.on { background: var(--ink); color: #fff; }
+.viewbar .vb-links { margin-left: auto; display: flex; gap: 14px; font-size: 13px; }
+.viewbar .vb-links a { color: #b4691f; border-bottom: 1px solid rgba(180,105,31,.3); }
+.band { margin: 24px 0 0; }
+.band-h { display: flex; align-items: baseline; gap: 12px; margin: 0 0 8px; flex-wrap: wrap; }
+.band-h h2 { font-size: 15px; margin: 0; letter-spacing: 2px; color: var(--muted); font-weight: 600; }
+.band-h span { font-size: 12.5px; color: #a08b6c; }
+table.terms { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff;
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 13.5px; }
+table.terms th, table.terms td { padding: 9px 12px; text-align: left; vertical-align: middle;
+  border-bottom: 1px solid #f4ebdc; white-space: nowrap; }
+table.terms thead th { background: var(--paper-2); font-size: 12.5px; color: #6d675b; font-weight: 600; }
+table.terms tbody tr:last-child th, table.terms tbody tr:last-child td { border-bottom: 0; }
+table.terms th.g { width: 92px; font-weight: 700; color: #4a453d; background: #fdfaf3; }
+table.terms .gcol { width: 92px; }
+/* 列宽按内容走（auto），不按屏宽均分：高中只有数学一列时，
+   均分会把那一列拉到 1100px 宽，几个短标签孤零零挂在左边。 */
+table.terms td.na { color: #ded3bf; }
+/* 只有一两列的表（现在的高中）不铺满：铺满会让一个 chip 孤零零挂在一千多像素的格子里 */
+.band.tight table.terms { width: auto; min-width: 560px; }
+table.terms .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px;
+  margin-right: 6px; vertical-align: 1px; }
+.chip { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 10px; border-radius: 7px; min-width: 44px;
+  text-align: center; background: #fff; border: 1px solid var(--line); border-left-width: 3px;
+  font-size: 12.5px; color: #3a352e; }
+.chip:hover { border-color: #c9b995; background: #fffdf7; }
+.s-chn { --sc: #b45309; } .s-math { --sc: #1f4f8b; } .s-en { --sc: #0f766e; }
+.s-phy { --sc: #7c3aed; } .s-chem { --sc: #be123c; } .s-bio { --sc: #15803d; }
+.s-hist { --sc: #a16207; } .s-other { --sc: #8a8275; }
+.chip { border-left-color: var(--sc, #c9b995); }
+.dot { background: var(--sc, #c9b995); }
+.band-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.9; color: #8a8275; }
+.band-note b { color: #8a5a1f; font-weight: 600; }
+@media (max-width: 700px) {
+  table.terms th, table.terms td { padding: 8px 8px; }
+  table.terms th.g { width: 62px; }
+  .chip { min-width: 38px; padding: 2px 7px; }
+}
 """
 
 # 能动手的器材清单只在 build_math_web.py 维护一份（那才是器材的家），门户这里只借个数。
@@ -311,6 +360,68 @@ def bio_stats() -> dict:
     return total
 
 
+SUB_CLS = {"语文": "s-chn", "数学": "s-math", "英语": "s-en", "物理": "s-phy",
+           "化学": "s-chem", "生物": "s-bio", "历史": "s-hist"}
+# 高中预期接入的科目（线框里那五科）。只是用来提示「还差哪几科没进注册表」，
+# 表里的列和行仍然只按注册表现算——接入一科就自动多一列，这句提示自己消失。
+HS_EXPECT = ("语文", "数学", "英语", "物理", "化学")
+BANDS = (
+    ("primary", "小学", "一册就是半年，一行就是一个年级"),
+    ("junior", "初中", "生物七上起、物理八上起、化学九上起"),
+    ("senior", "高中", "模块册按多数学校进度摆：同一年在学的几本并在一行，短标签是「必1 / 选2」"),
+)
+
+
+def book_href(book: str) -> str:
+    """册 → 册页地址。高中还没做册页，先落到学科页（那一页写明哪册已拆到节）。"""
+    if book.startswith("math-a-"):
+        return "hs/index.html"
+    for pre in ("chn", "math", "en", "phy", "chem", "bio", "hist"):
+        if book.startswith(pre + "-"):
+            return "%s/%s/index.html" % (pre, book)
+    return ""
+
+
+def grade_view() -> str:
+    """首页「按年级看」：三个学段各一张表，行=年级，列=科目，格子里是册的短标签。"""
+    out = []
+    for stage, title, note in BANDS:
+        subs, rows = REG.grade_rows(stage)
+        if not subs or not rows:
+            continue
+        head = "".join('<th><i class="dot %s"></i>%s</th>'
+                       % (SUB_CLS.get(s, "s-other"), s) for s in subs)
+        body = []
+        for g in sorted(rows):
+            cells = []
+            for s in subs:
+                items = [x for x in rows[g] if x["subject"] == s]
+                if not items:
+                    cells.append('<td class="na">·</td>')
+                    continue
+                inner = "".join(
+                    '<a class="chip %s" href="%s" title="%s">%s</a>'
+                    % (SUB_CLS.get(s, "s-other"), book_href(x["book"]), x["name"], x["tag"])
+                    for x in items)
+                cells.append("<td>%s</td>" % inner)
+            body.append('<tr><th class="g">%s</th>%s</tr>'
+                        % (REG.GRADE_LABEL.get(g, "%d 年级" % g) if stage == "senior"
+                           else "%s年级" % "一二三四五六七八九"[g - 1], "".join(cells)))
+        band_note = ""
+        if stage == "senior":
+            missing = [s for s in HS_EXPECT if s not in subs]
+            if missing:
+                band_note = ('<p class="band-note">高中目前接了<b>%s</b>；%s 的高中册还没进注册表，'
+                             '接入后这张表会自动补列。</p>'
+                             % (" · ".join(subs), " / ".join(missing)))
+        out.append("""<section class="band%s">
+  <div class="band-h"><h2>%s</h2><span>%s</span></div>
+  <table class="terms"><thead><tr><th class="g">年级</th>%s</tr></thead>
+  <tbody>%s</tbody></table>%s
+</section>""" % (" tight" if len(subs) <= 2 else "", title, note, head, "".join(body), band_note))
+    return "\n".join(out)
+
+
 def main() -> None:
     cards = "\n".join(card(b) for b in BOOKS)
     total_points = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["points"] for b in BOOKS)
@@ -339,6 +450,14 @@ def main() -> None:
     ncard = lambda key: len(REG.card(key)["books"])  # noqa: E731
     n_books = REG.n_books()
     n_subj = REG.n_subj()
+    # 「搜一搜 N 册」数的是进索引的册（search.books 并集）。注册表里可能已经有
+    # 还没进索引的册（高中数学），拿 n_books 去写这句会给出搜不到的数。
+    search_n = len(REG.search_books())
+    grade_html = grade_view()
+    senior_quick = " · ".join(f"{name} {n}" for name, n in REG.stage_counts("senior"))
+    # 高中数学已经拆到节的页数按磁盘上真实的节页数（build_hs_pages 的产物），不手写
+    hs_sections = len(list((OUT / "hs").glob("math-a-g1a-*.html")))
+    hs_open = 1 if hs_sections else 0       # 已拆到节的册数（目前只有必修第一册）
     # 初中段标题下那串「语文 6 · 数学 6 · …」，册数与科目都从注册表数出来
     junior_quick = " · ".join(f"{name} {n}" for name, n in REG.stage_counts("junior"))
     # 搜一搜索引收的是 18 册（借册单页 hn 不进索引），单元数是 len(units) 之和，
@@ -373,7 +492,7 @@ def main() -> None:
       <div class="stat"><b>{total_lessons + cj.get('lessons', 0)}</b><span>课时</span></div>
     </div>
   </div>
-  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 全部 {REG.n_books()} 册</a></div>
+  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 全部 {search_n} 册</a></div>
   <div class="section-title" id="pri">小学 · 1–6 年级 · <b class="stg-n">{len(BOOKS)}</b> 册
     <span class="quick">· 学一学 / 想一想 / 玩一玩 · 每课都能点</span>
   </div>
@@ -405,7 +524,7 @@ def main() -> None:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>课本学习工具（小学 · 初中）</title>
+<title>课本学习工具（小学 · 初中 · 高中）</title>
 <style>
 {css}
 /* 首页是卡片墙：宽屏上原来卡在 900px，四张科目卡挤在中间、两边空一大片；
@@ -428,8 +547,10 @@ def main() -> None:
     <div>
       <h1>课本 <span>学习工具</span></h1>
       <p>把课本变成能点的东西：认字辨调、单元脑图、知识扩展。<br>
+         默认<b>按年级看</b>：一年一行，同一年的书摆在一格里；高中是模块册（必修 / 选择性必修），
+         同一年在学的几本并在一行。<br>
          按学段分开摆：{REG.stage_line('primary')}、
-         {REG.stage_line('junior')}。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
+         {REG.stage_line('junior')}、{REG.stage_line('senior')}。全部是本地网页，双击就能打开，不联网、不用装东西。</p>
     </div>
     <div class="stats">
       <div class="stat"><b>{n_subj}</b><span>科目</span></div>
@@ -437,8 +558,17 @@ def main() -> None:
     </div>
     <div id="wb-slot" class="wb-slot"></div>
   </div>
+  <div class="viewbar">
+    <button class="vb-btn on" data-v="grade" type="button">按年级看</button>
+    <button class="vb-btn" data-v="subj" type="button">按科目看</button>
+    <span class="vb-links"><a href="today.html">今天练 10 道</a><a href="search.html">搜一搜 {search_n} 册</a></span>
+  </div>
+  <div id="view-grade">
+  {grade_html}
+  </div>
+  <div id="view-subj" style="display:none">
   <div class="section-title">小学 · <b class="stg-n">{len(REG.stage_books('primary'))}</b> 册
-    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 {n_books} 册</a></span>
+    <span class="quick">· <a href="today.html">今天练 10 道</a> · <a href="search.html">搜一搜 {search_n} 册</a></span>
     <span class="wk" id="wk-flag"></span>
   </div>
   <div class="shelf">
@@ -557,6 +687,21 @@ def main() -> None:
     </a>
   </div>
 
+  <div class="section-title">高中 · <b class="stg-n">{len(REG.stage_books('senior'))}</b> 册
+    <span class="quick">· {senior_quick}</span>
+  </div>
+  <div class="shelf">
+    <a class="book" href="hs/index.html">
+      <h2>高中数学 <em>{ncard('math-hs')} 册</em></h2>
+      <div class="meta">人教 A 版必修 + 选择性必修：必修第一册已经拆到节，一节一页，正文按教材原页重排（三线表、分式、插图都还原）</div>
+      <div class="nums">
+        <span><b>{hs_open}</b>册拆到节</span>
+        <span><b>{hs_sections}</b>节</span>
+      </div>
+      <div class="flag">其余四册的 PDF 还没进管线；公式以 Unicode 数学符号直接排版，不引 KaTeX</div>
+    </a>
+  </div>
+  </div><!-- /#view-subj -->
   <div class="section-title">跨科目 <span class="quick">· 看知识怎么排、谁先谁后</span></div>
   <div class="shelf">
     <a class="book" href="mathematics.html" style="grid-column: 1 / -1">
@@ -638,6 +783,7 @@ def main() -> None:
 <!--WB_JS-->
 <!--WB_INIT-->
 <!--WK_JS-->
+<!--VIEW_JS-->
 </body>
 </html>
 """
@@ -704,9 +850,31 @@ def main() -> None:
   el.className = 'wk on';
 })();
 </script>"""
+    view_js = """<script>
+(function () {
+  var btns = document.querySelectorAll('.vb-btn');
+  var vg = document.getElementById('view-grade');
+  var vs = document.getElementById('view-subj');
+  if (!btns.length || !vg || !vs) return;
+  function show(v) {
+    vg.style.display = v === 'grade' ? '' : 'none';
+    vs.style.display = v === 'subj' ? '' : 'none';
+    for (var i = 0; i < btns.length; i++)
+      btns[i].classList.toggle('on', btns[i].getAttribute('data-v') === v);
+    try { localStorage.setItem('es.home.view', v); } catch (e) {}
+  }
+  for (var i = 0; i < btns.length; i++)
+    btns[i].onclick = function () { show(this.getAttribute('data-v')); };
+  // 默认是「按年级看」（HTML 里就是它可见）；只有上次主动切到按科目时才跟回来
+  var last = null;
+  try { last = localStorage.getItem('es.home.view'); } catch (e) {}
+  if (last === 'subj') show('subj');
+})();
+</script>"""
     portal = (portal.replace("<!--WB_JS-->", "<script>\n" + wb_js + "\n</script>")
                     .replace("<!--WB_INIT-->", wb_init)
-                    .replace("<!--WK_JS-->", wk_js))
+                    .replace("<!--WK_JS-->", wk_js)
+                    .replace("<!--VIEW_JS-->", view_js))
     # 三张概念地图上的数字都从数据来（主题数、话题数会随拆分/归并变，写死就会错）
     _base = ROOT / "data" / "derived"
     _c = read_json(_base / "concepts.json")["concepts"]

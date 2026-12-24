@@ -285,7 +285,9 @@ def main() -> None:
                             separators=(",", ":")).replace("</", "<\\/")
     # 前端只认声明：kind → 标题字段 / 链接模板 / 分组色 / 字段权重，全部来自注册表
     ui = {
-        "n_books": REG.n_books(),
+        # 搜的是进索引的册（search.books 并集）。注册表册数可能更大——高中数学册已登记
+        # 但还没进索引，用 n_books() 会让页头写「66 册」而里面只有 61 册的内容。
+        "n_books": len(REG.search_books()),
         "search": [{k: q[k] for k in ("kind", "label", "color", "href", "title", "page",
                                       "fields", "unit", "sub", "href2")
                     if k in q} for q in specs],

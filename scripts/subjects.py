@@ -17,10 +17,15 @@ D-270：加一科、加一册时，只改 data/subjects.json 一处；首页册�
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REG_PATH = ROOT / "data" / "subjects.json"
+
+STAGES = ("primary", "junior", "senior")
+STAGE_LABEL = {"primary": "小学", "junior": "初中", "senior": "高中"}
+GRADE_LABEL = {1: "高一", 2: "高二", 3: "高三"}
 
 _cache: dict | None = None
 
@@ -102,8 +107,65 @@ def stage_line(stage: str) -> str:
     for c in cards(stage):
         if c["subject_name"] not in names:
             names.append(c["subject_name"])
-    label = {"primary": "小学", "junior": "初中"}.get(stage, stage)
-    return f"{label} {len(books)} 册（{' · '.join(names)}）"
+    return f"{STAGE_LABEL.get(stage, stage)} {len(books)} 册（{' · '.join(names)}）"
+
+
+_GRADE_RE = re.compile(r"-g(\d)([abc])$")
+TERM_LABEL = {"a": "上", "b": "下", "c": "全"}
+
+
+def term_of(book: str) -> dict | None:
+    """册 → 年级归属。小学初中从册 id 解析（-g1a），高中的模块册读 terms。
+
+    返回 {"grade": 1..3, "tag": "上/下/全" 或 "必1/选2"}；解析不出来就 None，
+    调用方不要把 None 当成 0 或「一年级」显示。
+    """
+    reg = load()
+    hs = (reg.get("terms") or {}).get("books") or {}
+    if book in hs:
+        t = hs[book]
+        return {"grade": int(t["grade"]), "tag": t.get("tag") or "", "module": t.get("module") or ""}
+    m = _GRADE_RE.search(book)
+    if not m:
+        return None
+    return {"grade": int(m.group(1)), "tag": TERM_LABEL.get(m.group(2), ""), "module": ""}
+
+
+def grade_rows(stage: str) -> tuple[list[str], dict[int, list[dict]]]:
+    """首页「按年级看」的一张表：返回 (科目名顺序, {年级: [册条目]})。
+
+    条目 = {subject, tag, book, name}。册按注册表里的顺序放，不另外排序——
+    注册表里「必修一 / 必修二」的先后就是教材的先后。
+    """
+    subs: list[str] = []
+    rows: dict[int, list[dict]] = {}
+    for c in cards(stage):
+        subj = c["subject_name"]
+        if subj not in subs:
+            subs.append(subj)
+        for b in c["books"]:
+            t = term_of(b)
+            if t is None:
+                continue
+            rows.setdefault(t["grade"], []).append(
+                {"subject": subj, "tag": t["tag"], "book": b,
+                 "name": book_names().get(b, b)})
+    return subs, rows
+
+
+def search_books() -> list[str]:
+    """真正进搜索索引的册（各科 search.books 的并集）。
+
+    注册表里的册数可能比这个大——比如高中数学册已经登记、册页也有了，
+    但还没进搜一搜索引。页面上「搜一搜 N 册」要用这个数，不能用 n_books()。
+    """
+    seen, out = set(), []
+    for q in search_specs():
+        for b in q.get("books", []):
+            if b not in seen:
+                seen.add(b)
+                out.append(b)
+    return out
 
 
 def stage_counts(stage: str) -> list[tuple[str, int]]:

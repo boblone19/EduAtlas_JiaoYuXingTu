@@ -32,6 +32,11 @@
   "math-g8b": "八年级下册",
   "math-g9a": "九年级上册",
   "math-g9b": "九年级下册",
+  "math-a-g1a": "数学 必修 第一册（人教 A 版）",
+  "math-a-g1b": "数学 必修 第二册（人教 A 版）",
+  "math-a-x1": "数学 选择性必修 第一册（人教 A 版）",
+  "math-a-x2": "数学 选择性必修 第二册（人教 A 版）",
+  "math-a-x3": "数学 选择性必修 第三册（人教 A 版）",
   "en-g3a": "英语 三年级上册",
   "en-g3b": "英语 三年级下册",
   "en-g4a": "英语 四年级上册",
@@ -63,6 +68,16 @@
   "hist-g8b": "历史 中国历史八年级下册",
   "hist-g9a": "历史 世界历史九年级上册",
   "hist-g9b": "历史 世界历史九年级下册"
+ },
+ "terms": {
+  "note": "高中模块册没法从册 id 看出年级（必修第一册 / 选择性必修第二册），所以在这里登记年级与短标签，供首页「按年级看」排表。小学初中直接解析册 id 的 -g<年级><a|b|c>，不再重复登记。年级归属按多数学校进度摆放，是软标注，不是抽取结果。",
+  "books": {
+   "math-a-g1a": {"grade": 1, "tag": "必1", "module": "必修"},
+   "math-a-g1b": {"grade": 1, "tag": "必2", "module": "必修"},
+   "math-a-x1": {"grade": 2, "tag": "选1", "module": "选择性必修"},
+   "math-a-x2": {"grade": 2, "tag": "选2", "module": "选择性必修"},
+   "math-a-x3": {"grade": 3, "tag": "选3", "module": "选择性必修"}
+  }
  },
  "subjects": [
   {
@@ -284,6 +299,19 @@
       "math-g8b",
       "math-g9a",
       "math-g9b"
+     ]
+    },
+    {
+     "key": "math-hs",
+     "label": "高中数学",
+     "stage": "senior",
+     "href": "hs/index.html",
+     "books": [
+      "math-a-g1a",
+      "math-a-g1b",
+      "math-a-x1",
+      "math-a-x2",
+      "math-a-x3"
      ]
     }
    ],

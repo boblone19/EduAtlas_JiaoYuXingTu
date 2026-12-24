@@ -48,13 +48,20 @@ def main():
     m = re.search(r"<div class=\"stat\"><b>(\d+)</b><span>册</span>", html)
     if m and int(m.group(1)) != n_books:
         bad.append("册数 页面 %s ≠ 数据 %d" % (m.group(1), n_books))
-    # 搜一搜页头的「N 册一起找」是硬编码的，加册最容易漏改这一处
+    # 搜一搜页头的「N 册一起找」是硬编码的，加册最容易漏改这一处。
+    # 这个数用的是「进索引的册」（search_books），不是注册表的 n_books：高中数学册
+    # 已经登记、也能点开，但还没进搜一搜索引，两处数字本来就不该相等（D-345）。
     search = ROOT / "output" / "web" / "search.html"
+    n_indexed = len(REG.search_books())
     if search.exists():
         st = search.read_text(encoding="utf-8")
         m = re.search(r"搜一搜 <span>(\d+) 册一起找", st)
-        if m and int(m.group(1)) != n_books:
-            bad.append("搜一搜 页面 %s 册 ≠ 数据 %d" % (m.group(1), n_books))
+        if m and int(m.group(1)) != n_indexed:
+            bad.append("搜一搜 页面 %s 册 ≠ 进索引的册 %d" % (m.group(1), n_indexed))
+    # 首页视图条与小学那一行的「搜一搜 N 册」同一个口径
+    m = re.search(r"搜一搜 (\d+) 册", html)
+    if m and int(m.group(1)) != n_indexed:
+        bad.append("首页 搜一搜 %s 册 ≠ 进索引的册 %d" % (m.group(1), n_indexed))
     if bad:
         print("! " + "；".join(bad))
         print("  首页是生成的，跑一次 python scripts/build_shelf.py")
