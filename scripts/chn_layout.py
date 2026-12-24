@@ -260,18 +260,21 @@ def _merge_orphans(rows) -> list[dict]:
     return out
 
 
-def group_body(body_rows) -> list[dict]:
+def group_body(body_rows, title_size: float = None) -> list[dict]:
     """正文成块：篇名 / 作者行 / 诗句 / 散文段。一篇之内按「诗 or 文」统一判定。"""
     body_rows = _merge_orphans(body_rows)
+    # 诵读单元的篇名是 18pt（不是课文页的 21pt），调用方可传更低的阈值；
+    # 只在「找篇名」这一步放宽，正文/作者行的 12pt 判据不动。
+    ts = TITLE_SIZE if title_size is None else title_size
     titles = [i for i, l in enumerate(body_rows)
-              if l["size"] >= TITLE_SIZE and not re.fullmatch(r"[\d\s]+", l["text"])]
+              if l["size"] >= ts and not re.fullmatch(r"[\d\s]+", l["text"])]
     if not titles:
         return []
     blocks: list[dict] = []
     for k, ti in enumerate(titles):
         end = titles[k + 1] if k + 1 < len(titles) else len(body_rows)
         part = [l for l in body_rows[ti:end]
-                if BODY_SIZE[0] <= l["size"] <= BODY_SIZE[1] or l["size"] >= TITLE_SIZE
+                if BODY_SIZE[0] <= l["size"] <= BODY_SIZE[1] or l["size"] >= ts
                 or l["marks"]]
         title = body_rows[ti]
         blocks.append({"t": "title", "text": title["text"], "marks": title["marks"],
@@ -340,14 +343,14 @@ def _emit_body(blocks: list, part: list) -> None:
     flush()
 
 
-def extract_lesson(doc, pages, tag="") -> dict:
+def extract_lesson(doc, pages, tag="", title_size=None) -> dict:
     """把一课（若干页）抽成块树；按篇切分后逐篇对账「标记数 = 注释数」。"""
     body, notes = [], []
     for pno in pages:
         bl, no = split_zones(rows_of(doc[pno - 1], pno))
         body += bl
         notes += no
-    blocks = group_body(body)
+    blocks = group_body(body, title_size=title_size)
     lesson = {"blocks": blocks, "notes": group_notes(notes), "tag": tag}
     return lesson
 
@@ -447,7 +450,7 @@ def _tail_text(tail_rows) -> str:
     return "\n".join(p.strip() for p in paras if p.strip())
 
 
-def extract_pieces(doc, pages, tag="") -> list[dict]:
+def extract_pieces(doc, pages, tag="", title_size=None) -> list[dict]:
     """把一课（若干页）抽成「篇」列表，并把每页注释按篇的顺序分给各篇。
 
     一页里出现两篇时（如 85 页下半起《师说》），页底注释先属前一篇、后属后一篇，
@@ -460,7 +463,7 @@ def extract_pieces(doc, pages, tag="") -> list[dict]:
         # 注释必须逐页分组：两栏是按页分的，跨页混在一起会把左栏拼成一坨
         flat_notes += group_notes(no)
     body, tail = _slice_tail(body)
-    blocks = group_body(body)
+    blocks = group_body(body, title_size=title_size)
     idx = [i for i, b in enumerate(blocks) if b["t"] == "title"]
     pieces = []
     for k, i in enumerate(idx):
