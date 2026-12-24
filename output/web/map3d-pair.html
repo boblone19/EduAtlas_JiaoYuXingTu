@@ -409,6 +409,7 @@ function afterFilter(){
   hoverLab = -1; hoverPt = null; hoverPi = -1; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
   lastPinned = lastPinG = lastHover = lastHoverG = lastActive = lastActiveG = -1; pinFocus = hovFocus = 0;
   pulseTarget = pulseG = -1; pulseT0 = 0;
+  pulseCellG = pulseCellC = -1; pulseCellT0 = 0;
   tip.style.display = "none";
   growT0 = performance.now(); crumb(); buildChips(); hint(); syncUrl();
 }
@@ -459,8 +460,9 @@ let lastPinned = -1, lastPinG = -1;
 let lastHover = -1, lastHoverG = -1;
 let lastActive = -1, lastActiveG = -1;
 let pinFocus = 0, hovFocus = 0;
-// P5：搜索/星卡跳转后的目标定位脉冲。只做短暂光环，不改变拾取、状态或数据。
+// P5/P6：搜索/卡片跳转后的目标定位脉冲。只做短暂光环，不改变拾取、状态或数据。
 let pulseTarget = -1, pulseG = -1, pulseT0 = 0, pulseLife = 1200;
+let pulseCellG = -1, pulseCellC = -1, pulseCellT0 = 0, pulseCellLife = 1400;
 let camZ = 1, camZT = 1, panXT = 0, panYT = 0, panUX = 0, panUY = 0;
 const FOCUS_Z = 1.45;      // 飞进去的落点：盘约占屏高七成，另一朵留一条暗弧在边上
 
@@ -1468,6 +1470,7 @@ function setFocus(i){
   hoverLab = -1; hoverPt = null; hoverPi = -1; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
   lastPinned = lastPinG = lastHover = lastHoverG = lastActive = lastActiveG = -1; pinFocus = hovFocus = 0;
   pulseTarget = pulseG = -1; pulseT0 = 0;
+  pulseCellG = pulseCellC = -1; pulseCellT0 = 0;
   legendCov = ""; legendHover = "";
   tip.style.display = "none";
   crumb();
@@ -1558,6 +1561,7 @@ function cellOffsets(g, ci){
 function enterCell(gi, ci, cam){
   const g = G[gi];
   focusCell = ci; pinned = -1;
+  markCellPulse(gi, ci);
   cellOffsets(g, ci);
   if(cam){
     const cell = g.cells[ci];
@@ -1576,6 +1580,7 @@ function exitCell(){
   const g = G[focus];
   if(g){ g.cells.forEach(c=>c.pts.forEach(pi=>{ g.pts[pi].ex = g.pts[pi].ox; g.pts[pi].ez = g.pts[pi].oz; })); }
   focusCell = -1; pinned = -1; cellDX = cellDY = 0;
+  pulseCellG = pulseCellC = -1; pulseCellT0 = 0;
   cellZT = 1; pinZT = 1; pinDX = 0; pinDY = 0;
   if(focus >= 0) camZT = focusZoom;
   closeCard(); crumb(); hint(); buildChips(); syncUrl();
@@ -1604,6 +1609,22 @@ function drawCellHalo(g){
   c.beginPath(); c.moveTo(pts[0].x, pts[0].y);
   for(const q of pts) c.lineTo(q.x, q.y);
   c.stroke(); c.setLineDash([]);
+  const cellPulseAge = nowMs - pulseCellT0;
+  if(pulseCellG===g.i && pulseCellC===focusCell && pulseCellT0>0 && cellPulseAge<pulseCellLife){
+    const ck = Math.max(0, Math.min(1, reduceMotion ? 0.35 : cellPulseAge / pulseCellLife));
+    const pulseR = R * (1.12 + 0.18*ck);
+    c.globalAlpha = (1 - ck) * 0.42;
+    c.strokeStyle = "rgba(126,216,232,1)";
+    c.lineWidth = PX(1.4);
+    c.setLineDash([]);
+    c.beginPath();
+    for(let i=0;i<=N;i++){
+      const a = i/N*6.2832;
+      const q = proj(cq[0] + Math.cos(a)*pulseR, cell.y, cq[1] + Math.sin(a)*pulseR, g.px, g.py);
+      i===0 ? c.moveTo(q.x,q.y) : c.lineTo(q.x,q.y);
+    }
+    c.stroke();
+  }
   c.globalAlpha = 0.62; c.font = "11.5px system-ui"; c.textAlign = "center";
   c.fillStyle = "rgba(178,210,245,0.9)";
   c.fillText(cell.nm, topX, topY - 9);
@@ -1743,6 +1764,10 @@ const STAR_LIST_LIMIT = 10;
 function markPulse(gi, ti){
   pulseG = gi; pulseTarget = ti; pulseT0 = performance.now();
   pulseLife = reduceMotion ? 300 : 1200;
+}
+function markCellPulse(gi, ci){
+  pulseCellG = gi; pulseCellC = ci; pulseCellT0 = performance.now();
+  pulseCellLife = reduceMotion ? 300 : 1400;
 }
 function selectStar(gi, ti){
   const g = G[gi];
