@@ -23,41 +23,88 @@ sys.path.insert(0, str(Path(__file__).parent))
 from hs_section import extract
 
 ROOT = Path(__file__).resolve().parent.parent
-PDF = ROOT / "raw_material/senior-high-school/mathematics" / "人教版_普通高中教科书·数学（A版）必修 第一册.pdf"
+HS_PDF_DIR = ROOT / "raw_material/senior-high-school/mathematics"
+PDF = HS_PDF_DIR / "人教版_普通高中教科书·数学（A版）必修 第一册.pdf"
 OUT = ROOT / "output/web/hs"
 CSS = (ROOT / "web/templates/hs_section.css").read_text(encoding="utf-8")
 
-# 必修第一册的两章。节号的第一段就是章号，页面顶部/左栏/节页 meta 都从这里取章名，
-# 不再每处手写「第一章 集合与常用逻辑用语」。
-CHAPTERS = {
-    "1": "第一章 集合与常用逻辑用语",
-    "2": "第二章 一元二次函数、方程和不等式",
-    "3": "第三章 函数的概念与性质",
-}
-
-SECTIONS = [
-    ("1.1", 9, 13, "集合的概念"),
-    ("1.2", 14, 16, "集合间的基本关系"),
-    ("1.3", 17, 23, "集合的基本运算"),
-    ("1.4", 24, 32, "充分条件与必要条件"),
-    ("1.5", 33, 39, "全称量词与存在量词"),
-    ("2.1", 44, 50, "等式性质与不等式性质"),
-    ("2.2", 51, 56, "基本不等式"),
-    ("2.3", 57, 62, "二次函数与一元二次方程、不等式"),
-    ("3.1", 67, 81, "函数的概念及其表示"),
-    ("3.2", 83, 94, "函数的基本性质"),
-    ("3.3", 96, 98, "幂函数"),
-    ("3.4", 100, 103, "函数的应用（一）"),
+# ── 册注册表 ────────────────────────────────────────────────────────────────
+# 一册一条。`chapters` 的键就是章号（节号第一段），页面顶部/左栏/节页 meta 都从这里取章名，
+# 不再每处手写「第一章 集合与常用逻辑用语」。加一册 = 这里加一条 + 把该册的节范围填进 sections，
+# 不要另起一份清单（同 D-233：科目与册清单只写一份）。
+BOOKS = [
+    {
+        "code": "g1a",                                  # 文件名与链接里的册代号
+        "label": "必修第一册",
+        "path": PDF,
+        "chapters": {
+            "1": "第一章 集合与常用逻辑用语",
+            "2": "第二章 一元二次函数、方程和不等式",
+            "3": "第三章 函数的概念与性质",
+        },
+        "sections": [
+            ("1.1", 9, 13, "集合的概念"),
+            ("1.2", 14, 16, "集合间的基本关系"),
+            ("1.3", 17, 23, "集合的基本运算"),
+            ("1.4", 24, 32, "充分条件与必要条件"),
+            ("1.5", 33, 39, "全称量词与存在量词"),
+            ("2.1", 44, 50, "等式性质与不等式性质"),
+            ("2.2", 51, 56, "基本不等式"),
+            ("2.3", 57, 62, "二次函数与一元二次方程、不等式"),
+            ("3.1", 67, 81, "函数的概念及其表示"),
+            ("3.2", 83, 94, "函数的基本性质"),
+            ("3.3", 96, 98, "幂函数"),
+            ("3.4", 100, 103, "函数的应用（一）"),
+        ],
+        "summaries": [
+            ("1", 40, 42, "小结 · 复习参考题"),
+            ("2", 63, 65, "小结 · 复习参考题"),
+            ("3", 106, 109, "小结 · 复习参考题"),
+        ],
+    },
+    {
+        "code": "g1b",
+        "label": "必修第二册",
+        # 书内页 = 印刷页码 + 7（D-380 已核）。节范围按书内页给，不是 PDF 页序。
+        "path": HS_PDF_DIR / "人教版_普通高中教科书·数学（A版）必修 第二册.pdf",
+        "chapters": {
+            "6": "第六章 平面向量及其应用",
+            "7": "第七章 复数",
+            "8": "第八章 立体几何初步",
+            "9": "第九章 统计",
+            "10": "第十章 概率",
+        },
+        "sections": [
+            ("6.1", 9, 12, "平面向量的概念"),
+        ],
+        "summaries": [],
+    },
 ]
-SKIP = set()             # 1.2 已进管线（原人工定稿页在 D-346 之前）
+# SKIP 里放的节不参与全量重建（留给人工定稿页）。1.2 已进管线，目前为空。
+SKIP = set()
 
-# 章末的「小结 + 复习参考题」不属于任何一节，单独一页（章卡和左栏里挂在章内所有节之后）。
-# 范围按书内页给：(章号, 起始书内页, 结束书内页, 标题)。
-SUMMARIES = [
-    ("1", 40, 42, "小结 · 复习参考题"),
-    ("2", 63, 65, "小结 · 复习参考题"),
-    ("3", 106, 109, "小结 · 复习参考题"),
-]
+# 「当前册」指针：下面的 CHAPTERS / SECTIONS / SUMMARIES 以及 doc() 读的都是这一册。
+# build()/build_sum() 一进门就按节号切册，其余函数（_toc_html、_reshape_*、_crop…）照旧读全局名。
+_CUR = BOOKS[0]
+CHAPTERS = _CUR["chapters"]
+SECTIONS = _CUR["sections"]
+SUMMARIES = _CUR["summaries"]
+
+
+def use_book(bk):
+    """把全局指针切到某一册。"""
+    global _CUR, CHAPTERS, SECTIONS, SUMMARIES
+    _CUR = bk
+    CHAPTERS, SECTIONS, SUMMARIES = bk["chapters"], bk["sections"], bk["summaries"]
+
+
+def book_of(sec):
+    """按节号第一段（章号）定位册——章号在一册里唯一，不会两册都认。"""
+    ch = str(sec).split(".")[0]
+    for bk in BOOKS:
+        if ch in bk["chapters"]:
+            return bk
+    raise SystemExit("节号 %s 不属于已登记的任何一册" % sec)
 
 # 1.5 的最后一句「…使我们」原本跨到下一页首行，抽取范围多给一页再按引导语截断。
 # 第一章小结单独成页（SUMMARIES）之后不需要了：1.5 到书内页 39 就完整收尾，
@@ -76,15 +123,16 @@ NUMBER_ONLY = re.compile(r"^\d+(\.\d+)+$")
 # 填空位：内容 + 2 个以上空格 + 内容；并列小题之间「；    （2）」那种大空档后面是「（」，
 # 不算填空（空格是贪婪的，直接写 (?!（) 会回溯到少一个空格而误判，所以先吃掉空格再判）
 FILL_RE = re.compile(r"(?<=\S) {2,}(?=\s*[^（\s])")
-_DOC = None
+_DOCS = {}
 
 
-def doc():
-    global _DOC
-    if _DOC is None:
-        import pymupdf as fitz
-        _DOC = fitz.open(str(PDF))
-    return _DOC
+def doc(pdf=None):
+    """按册缓存打开的 PDF。不传就走当前册（_CUR）。"""
+    import pymupdf as fitz
+    p = str(pdf or _CUR["path"])
+    if p not in _DOCS:
+        _DOCS[p] = fitz.open(p)
+    return _DOCS[p]
 
 
 def h2_html(b) -> str:
@@ -232,8 +280,13 @@ def table_html(b) -> str:
     return "".join(out)
 
 
-def fig_html(b) -> str:
-    """插图：按矢量簇的 bbox 渲染，再按像素裁掉白边，让图紧贴版面。"""
+def fig_html(b, w=None) -> str:
+    """插图：按矢量簇的 bbox 渲染，再按像素裁掉白边，让图紧贴版面。
+
+    `w` 给出显示宽度（CSS px）。裁图是 3 倍分辨率的 PNG，不写宽度时浏览器按像素 1:1
+    显示，图会变成原页的三倍大——小图（向量示意那种 60–70 pt 宽的）尤其明显。
+    教材正文 10.5 pt 对应页面 17 px，所以 w = 原宽(pt) × 1.62。
+    """
     import io
 
     import pymupdf as fitz
@@ -267,7 +320,8 @@ def fig_html(b) -> str:
     dst = OUT / "img" / name
     dst.parent.mkdir(parents=True, exist_ok=True)
     im.save(dst)
-    return '<figure class="fig"><img src="img/%s" alt="教材插图"></figure>' % name
+    sty = ' style="width:%dpx"' % w if w else ""
+    return '<figure class="fig"><img src="img/%s" alt="教材插图"%s></figure>' % (name, sty)
 
 
 def imgline_html(b) -> str:
@@ -341,6 +395,8 @@ def _reshape(sec, blocks):
         return _reshape_33(blocks)
     if sec == "3.4":
         return _reshape_34(blocks)
+    if sec == "6.1":
+        return _reshape_61(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -599,6 +655,10 @@ def _toc_html(cur):
     toc = []
     for c in CHAPTERS:
         secs_c = [s for s in SECTIONS if s[0].split(".")[0] == c]
+        # 还没拆到节的章不进左栏：必修二先上的 6.1 不该把「第七章 复数 · 0 节」
+        # 这种空章带出来（同一册里逐章补齐时，左栏会跟着一格格长出来）
+        if not secs_c and not any(sc == c for sc, _, _, _ in SUMMARIES):
+            continue
         toc.append('<div class="ch">%s<em>　%d 节</em></div>' % (CHAPTERS[c], len(secs_c)))
         for s, _, _, t in secs_c:
             cls = ' class="on"' if s == cur else ""
@@ -614,9 +674,10 @@ def _toc_html(cur):
 
 
 def build(sec, a, b, title):
+    use_book(book_of(sec))
     parts = []
     a2, b2 = EXTRA.get(sec, (a, b))
-    blocks = extract(str(PDF), a2, b2)["blocks"]
+    blocks = extract(str(_CUR["path"]), a2, b2)["blocks"]
     blocks = _cap_text(sec, blocks)
     blocks = _reshape(sec, blocks)
     for old, new in TEXT_FIX.get(sec, ()):
@@ -642,34 +703,35 @@ def build(sec, a, b, title):
     page = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>%(sec)s %(title)s · 高中数学 人教A版 必修第一册</title>
+<title>%(sec)s %(title)s · 高中数学 人教A版 %(label)s</title>
 <style>%(css)s</style></head><body>
-<div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · 必修第一册</span>
+<div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · %(label)s</span>
 <span style="color:#c9c9d0">/</span><span>%(chname)s</span>
 <div class="right">%(sec)s %(title)s</div></div></div>
 <div class="wrap">
 <nav class="toc">%(toc)s</nav>
 <article>
 <h1 class="sec"><span class="num">%(sec)s</span>%(title)s</h1>
-<div class="sec-meta">必修第一册 · %(chname)s · 教材 第 %(a)d–%(b)d 页</div>
+<div class="sec-meta">%(label)s · %(chname)s · 教材 第 %(a)d–%(b)d 页</div>
 %(body)s
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
 </article></div></body></html>""" % dict(sec=sec, title=title, css=CSS, toc=toc,
-                                     chname=chname, a=a, b=b, body="\n".join(parts))
-    dst = OUT / ("math-a-g1a-%s.html" % sec.replace(".", "-"))
+                                     chname=chname, a=a, b=b, body="\n".join(parts),
+                                     label=_CUR["label"])
+    dst = OUT / ("math-a-%s-%s.html" % (_CUR["code"], sec.replace(".", "-")))
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(page, encoding="utf-8")
     return dst
 
 
-def _figside(b, cap, fit=False):
+def _figside(b, cap, fit=False, w=None):
     """教材右栏绕排的图：图和图注一起浮动，后面正文绕在左边。
     必须排在题干**之前**——float 元素落在题干后面就只会掉到题下方，绕排失效。
     fit=True 时浮动块按图的实宽收窄（八边形那种比 34% 窄得多的图），
     否则定宽 34% 会在图和正文之间留一大条空白。"""
     cls = "figside fit" if fit else "figside"
-    return '<div class="%s">%s<p class="figcap">%s</p></div>' % (cls, fig_html(b), cap)
+    return '<div class="%s">%s<p class="figcap">%s</p></div>' % (cls, fig_html(b, w), cap)
 
 
 def _table_c8():
@@ -1349,29 +1411,31 @@ def _sum3(blocks):
 
 def build_sum(ch, a, b, title):
     """章末页：同一套壳、同一副 CSS，一级标题换成「小结」，第二个一级标题是复习参考题。"""
+    use_book(book_of(str(ch) + ".0"))
     parts = []
-    blocks = _reshape_sum(ch, extract(str(PDF), a, b)["blocks"])
+    blocks = _reshape_sum(ch, extract(str(_CUR["path"]), a, b)["blocks"])
     render(blocks, parts)
     chname = CHAPTERS[ch]
     page = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>%(chname)s %(title)s · 高中数学 人教A版 必修第一册</title>
+<title>%(chname)s %(title)s · 高中数学 人教A版 %(label)s</title>
 <style>%(css)s</style></head><body>
-<div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · 必修第一册</span>
+<div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · %(label)s</span>
 <span style="color:#c9c9d0">/</span><span>%(chname)s</span>
 <div class="right">%(title)s</div></div></div>
 <div class="wrap">
 <nav class="toc">%(toc)s</nav>
 <article>
 <h1 class="sec">小结</h1>
-<div class="sec-meta">必修第一册 · %(chname)s · 教材 第 %(a)d–%(b)d 页</div>
+<div class="sec-meta">%(label)s · %(chname)s · 教材 第 %(a)d–%(b)d 页</div>
 %(body)s
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
 </article></div></body></html>""" % dict(title=title, css=CSS, toc=_toc_html(ch + ".sum"),
-                                     chname=chname, a=a, b=b, body="\n".join(parts))
-    dst = OUT / ("math-a-g1a-%s-sum.html" % ch)
+                                     chname=chname, a=a, b=b, body="\n".join(parts),
+                                     label=_CUR["label"])
+    dst = OUT / ("math-a-%s-%s-sum.html" % (_CUR["code"], ch))
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(page, encoding="utf-8")
     return dst
@@ -1429,27 +1493,33 @@ def index_page():
     built_books, pending, blocks = 0, [], []
     for bid, bname, chname in HS_BOOKS:
         cells, n_built = [], 0
-        if bid == "math-a-g1a":
-            for c in CHAPTERS:
-                secs_c = [s for s in SECTIONS if s[0].split(".")[0] == c]
+        # 册的章与节一律从 BOOKS 注册表取，不在这一页另写一份清单：
+        # 一节做完，这一页自动多一张可点的卡。
+        bk = next((x for x in BOOKS if "math-a-" + x["code"] == bid), None)
+        if bk:
+            for c in bk["chapters"]:
+                secs_c = [s for s in bk["sections"] if s[0].split(".")[0] == c]
                 if not secs_c:
                     continue
                 grp = []
                 for sec, a, b, t in secs_c:
-                    fn = "math-a-g1a-%s.html" % sec.replace(".", "-")
+                    fn = "math-a-%s-%s.html" % (bk["code"], sec.replace(".", "-"))
                     if (OUT / fn).exists():
                         n_built += 1
                         grp.append('<a href="%s"><span class="n">%s</span>%s</a>' % (fn, sec, t))
                     else:
                         grp.append('<span class="off"><span class="n">%s</span>%s</span>' % (sec, t))
-                for sc, _, _, st in SUMMARIES:      # 章末小结挂在章内所有节之后
+                for sc, _, _, st in bk["summaries"]:   # 章末小结挂在章内所有节之后
                     if sc != c:
                         continue
-                    fn2 = "math-a-g1a-%s-sum.html" % c
+                    fn2 = "math-a-%s-%s-sum.html" % (bk["code"], c)
                     if (OUT / fn2).exists():
                         grp.append('<a href="%s"><span class="n">◆</span>%s</a>' % (fn2, st))
                 cells.append('<div class="cch">%s</div><div class="secs">%s</div>'
-                             % (CHAPTERS[c], "".join(grp)))
+                             % (bk["chapters"][c], "".join(grp)))
+            if not chname:
+                chname = " · ".join(bk["chapters"][c].split(" ", 1)[-1] for c in bk["chapters"]
+                                    if any(s[0].split(".")[0] == c for s in bk["sections"]))
         if n_built:
             built_books += 1
             # 外层不能用 .secs：那是个 grid，章名和整章卡片会被当成两个格子并排摆，
@@ -1473,8 +1543,8 @@ def index_page():
 <span style="color:#c9c9d0">/</span><span>%(nb)d 册 · 已拆到节 %(nb_built)d 册</span>
 <div class="right"><a href="../index.html">← 全站</a></div></div></div>
 <div class="hero"><h1>高中数学<em>人教 A 版 · 必修 + 选择性必修</em></h1>
-<p>按教材册次排。必修第一册已经拆到节，一节一页，正文按教材原页重排；
-其余四册的 PDF 还没进管线。册次与年级的对应关系见首页「按年级看」。</p></div>
+<p>按教材册次排。必修第一册 12 节已全部拆完，必修第二册从 6.1 平面向量起逐节推进，一节一页，
+正文按教材原页重排；选择性必修三册的 PDF 还没进管线。册次与年级的对应关系见首页「按年级看」。</p></div>
 <div class="main">%(blocks)s</div></body></html>""" % dict(
         css=INDEX_CSS, nb=len(HS_BOOKS), nb_built=built_books, blocks="\n".join(blocks))
     dst = OUT / "index.html"
@@ -3383,6 +3453,372 @@ def _reshape_34(blocks):
     return out
 
 
+def _v(*ls):
+    """向量的有向线段写法 AB（上方横线 + 右端箭头，长度随字母数自适应）。
+    字母按数学体斜体，与教材一致。"""
+    return '<span class="vec">%s</span>' % "".join("<i>%s</i>" % c for c in ls)
+
+
+def _vm(*ls):
+    """向量的模 |AB|：两根竖线夹一个 _v。"""
+    return '|<span class="vec">%s</span>|' % "".join("<i>%s</i>" % c for c in ls)
+
+
+def _vb(s):
+    """印刷体的向量单字母（a、b、c、零向量 0）：教材是黑体斜体，不带箭头。"""
+    return '<span class="vb">%s</span>' % s
+
+
+def _h2crop(page, rect, name):
+    """小节标题的标题词是方正书版标题字，文本层只留编号。按原页矩形裁一条整标题
+    （编号 + 标题词都在图里），与必修一 3.1.1 / 3.2.2 同法。"""
+    src = _crop(page, rect, name, pad=2)
+    return '<h2 class="sub"><img class="h2img" src="%s" alt="小节标题"></h2>' % src
+
+
+def _reshape_61(blocks):
+    """6.1 平面向量的概念（书内页 9–12）：整节手写整形。
+
+    这一节的坏法集中在向量符号上：
+    - `\\overrightarrow{AB}` 在文本层被拆成「A<sup> </sup><sup> </sup>B→」，模 |AB| 同样碎，
+      约四十处。全部走 `_v` / `_vm` 重排，不靠正则收拾碎片。
+    - 米黄「?」旁注（物理学中常称向量为矢量）被抽到全页最前，原页贴在 p9「在数学中…」段右侧；
+      p10 右上两个蓝框旁注（起点写在终点前 / 印刷用黑体 a）同理，按原页位置插回。
+    - 图 6.1-1（重力）与 6.1-2（浮力）在 p9 底部并排，抽取顺序反过来（浮力在前），按 bbox 重排。
+    - 图 6.1-7 是两块 figure（左侧一组平行向量 + 右侧直线 l 上的三个向量），合成一张。
+    - p12 两个图注「（第1题）（第2题）」被文本层粘成一整段，拆成两列压在各图下方；
+      「（第4题）」粘在第 4 题题干末尾，剥下来还给图注。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def note(h):
+        raw('<aside class="note"><b>想一想</b>%s</aside>' % h)
+
+    def grp(h):
+        raw('<p class="grp">%s</p>' % h)
+
+    def fside(b, cap, w, fit=True):
+        raw(_figside(b, cap, fit, w))
+
+    def fig2(b1, cap1, w1, b2, cap2, w2):
+        """两张图并排（教材 p9 的重力 / 浮力图、p12 的第 1 / 2 题坐标纸）。
+        走 `nat`：图按原页实宽显示、底部对齐，不被 figrow 的定高拉到一样高。"""
+        raw('<div class="figrow nat">%s</div>'
+            % "".join('<div>%s<p class="figcap">%s</p></div>' % (fig_html(bx, wx), cap)
+                      for bx, cap, wx in ((b1, cap1, w1), (b2, cap2, w2))))
+
+    for i, b in enumerate(blocks):
+
+        # ── p9 引言与小节 6.1.1 ────────────────────────────────────────────
+        if i == 0:
+            continue                       # 米黄「?」旁注，挪到「在数学中…」段之前
+        if i == 1:
+            continue                       # h1，页面壳自己写
+        if i == 2:
+            para("我们知道，力、位移、速度等物理量是既有大小、又有方向的量．本节我们将通过对"
+                 "这些量的抽象，形成向量概念及其表示方法；通过研究向量之间的一些特殊关系，"
+                 "初步认识向量的一些特征．")
+            continue
+        if i == 3:
+            raw(_h2crop(9, (56, 258, 340, 298), "h611.png"))
+            continue
+        if i == 4:
+            para("在本章引言中，小船位移的大小是 <i>A</i>，<i>B</i> 两地之间的距离 15 n mile，"
+                 "位移的方向是东南方向；小船航行速度的大小是 10 n mile/h，速度的方向是东南方向．"
+                 "又如，物体受到的重力是竖直向下的（图 6.1-1），物体的质量越大，它受到的重力越大；"
+                 "物体在液体中受到的浮力是竖直向上的（图 6.1-2），物体浸在液体中的体积越大，"
+                 "它受到的浮力越大．")
+            continue
+        if i == 5:
+            # 教材左图 6.1-1（重力）、右图 6.1-2（浮力）并排；抽取顺序是浮力在前
+            fig2(blocks[7], "图 6.1-1", 192, b, "图 6.1-2", 233)
+            continue
+        if i in (6, 7, 8):
+            continue
+        if i == 9:
+            para("力、位移、速度等有各自的特性，而“既有大小，又有方向”是它们的共同属性．"
+                 "我们知道，从一支笔、一棵树、一本书……中，可以抽象出只有大小的数量“1”．"
+                 "类似地，我们可以对力、位移、速度……这些量进行抽象，形成一种新的量．")
+            continue
+        if i == 10:
+            note("物理学中常称向量为矢量，数量为标量，你还能举出物理学中的一些向量和数量吗？")
+            para("在数学中，我们把既有大小又有方向的量叫做向量（vector），而把只有大小没有"
+                 "方向的量称为数量，如年龄、身高、长度、面积、体积、质量等都是数量．")
+            continue
+
+        # ── 6.1.2 向量的几何表示 ──────────────────────────────────────────
+        if i == 11:
+            raw(_h2crop(9, (56, 695, 340, 735), "h612.png"))
+            continue
+        if i == 12:
+            para("由于数量可以用实数表示，而实数与数轴上的点一一对应，所以数量可用数轴上的点"
+                 "表示，而且不同的点表示不同的数量．那么，该如何表示向量呢？")
+            continue
+        if i == 13:
+            para("我们仍以位移为例，小船以 <i>A</i> 为起点，<i>B</i> 为终点，我们可以用连接 "
+                 "<i>A</i>，<i>B</i> 两点的线段长度代表小船行进的距离，并在终点 <i>B</i> 处加上"
+                 "箭头表示小船行驶的方向．于是，这条“带有方向的线段”就可以用来表示位移．"
+                 "受此启发，我们可以用带箭头的线段来表示向量，线段按一定比例（标度）画出，"
+                 "它的长短表示向量的大小，箭头的指向表示向量的方向．")
+            continue
+        if i == 14:
+            note("表示有向线段时，起点一定要写在终点的前面．")
+            fside(blocks[17], "图 6.1-3", 200)
+            para("通常，在线段 <i>AB</i> 的两个端点中，规定一个顺序，假设 <i>A</i> 为起点，"
+                 "<i>B</i> 为终点，我们就说线段 <i>AB</i> 具有方向，具有方向的线段叫做有向线段"
+                 "（directed line segment）（图 6.1-3）．通常在有向线段的终点处画上箭头表示"
+                 "它的方向．以 <i>A</i> 为起点、<i>B</i> 为终点的有向线段记作 " + _v("A", "B")
+                 + "，线段 <i>AB</i> 的长度也叫做有向线段 " + _v("A", "B")
+                 + " 的长度，记作 " + _vm("A", "B") + "．")
+            continue
+        if i == 15:
+            continue                       # 蓝框旁注已在 i==14 插回
+        if i == 16:
+            para("有向线段包含三个要素：起点、方向、长度．知道了有向线段的起点、方向和长度，"
+                 "它的终点就唯一确定了．")
+            continue
+        if i in (17, 18):
+            continue                       # 图 6.1-3 已在 i==14 浮动
+        if i == 19:
+            para("向量可以用有向线段 " + _v("A", "B") + " 来表示，我们把这个向量记作向量 "
+                 + _v("A", "B") + "．有向线段的长度 " + _v("A", "B") + " 表示向量的大小，"
+                 "有向线段的方向表示向量的方向．用有向线段表示向量，使向量有了直观形象．")
+            continue
+        if i == 20:
+            para("向量 " + _v("A", "B") + " 的大小称为向量 " + _v("A", "B")
+                 + " 的长度（或称模），记作 " + _vm("A", "B") + "．长度为 0 的向量叫做零向量"
+                 "（zero vector），记作 " + _vb("0") + "．长度等于 1 个单位长度的向量，"
+                 "叫做单位向量（unit vector）．")
+            continue
+        if i == 21:
+            note("印刷用黑体 %s，书写用 %s．" % (_vb("a"), _v("a")))
+            continue
+        if i == 22:
+            para("向量也可以用字母 %s，%s，%s，…表示．"
+                 % (_vb("a"), _vb("b"), _vb("c")))
+            continue
+
+        # ── 例 1（图 6.1-4 绕排）────────────────────────────────────────
+        if i == 23:
+            fside(blocks[25], "图 6.1-4", 152)
+            raw('<div class="example"><p><span class="no">例 1</span><span class="stem">'
+                '在图 6.1-4 中，分别用向量表示 <i>A</i> 地至 <i>B</i>，<i>C</i> 两地的位移，'
+                '并根据图中的比例尺，求出 <i>A</i> 地至 <i>B</i>，<i>C</i> 两地的实际距离'
+                '（精确到 1 km）．</span></p></div>')
+            continue
+        if i == 24:
+            raw('<p class="sol"><span class="lead">解：</span>%s 表示 <i>A</i> 地至 <i>B</i> 地的'
+                '位移，且 %s≈<span class="fill"></span>；%s 表示 <i>A</i> 地至 <i>C</i> 地的'
+                '位移，且 %s≈<span class="fill"></span>．'
+                % (_v("A", "B"), _vm("A", "B"), _v("A", "C"), _vm("A", "C")))
+            continue
+        if i in (25, 26):
+            continue                       # 图 6.1-4 已在 i==23 浮动
+
+        # ── 6.1.3 相等向量与共线向量 ──────────────────────────────────────
+        if i == 27:
+            raw(_h2crop(10, (66, 613, 360, 653), "h613.png"))
+            continue
+        if i == 28:
+            para("下面，我们通过向量之间的关系进一步认识向量．")
+            continue
+        if i == 29:
+            fside(blocks[30], "图 6.1-5", 113)
+            para("方向相同或相反的非零向量叫做平行向量（parallel vectors）．"
+                 "如图 6.1-5，用有向线段表示的向量 %s 与 %s 是两个平行向量．"
+                 "向量 %s 与 %s 平行，记作 %s∥%s．"
+                 % (_vb("a"), _vb("b"), _vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            continue
+        if i in (30, 31):
+            continue
+        if i == 32:
+            para("我们规定：零向量与任意向量平行，即对于任意向量 %s，都有 %s∥%s．"
+                 % (_vb("a"), _vb("0"), _vb("a")))
+            continue
+        if i == 33:
+            fside(blocks[35], "图 6.1-6", 104)
+            para("长度相等且方向相同的向量叫做相等向量（equal vectors）．"
+                 "如图 6.1-6，用有向线段表示的向量 %s 与 %s 相等，记作 %s=%s．"
+                 % (_vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            continue
+        if i == 34:
+            para("任意两个相等的非零向量，都可用同一条有向线段表示，并且与有向线段的起点"
+                 "无关；同时，两条方向相同且长度相等的有向线段表示同一个向量，因为向量"
+                 "完全由它的模和方向确定．")
+            continue
+        if i in (35, 36):
+            continue                       # 图 6.1-6 已在 i==33 浮动
+        if i == 37:
+            para("如图 6.1-7，%s，%s，%s 是一组平行向量，任作一条与 %s 所在直线平行的"
+                 "直线 <i>l</i>，在 <i>l</i> 上任取一点 <i>O</i>，则可在 <i>l</i> 上分别作出 "
+                 "%s=%s，%s=%s，%s=%s．这就是说，任一组平行向量都可以平移到同一条直线上，"
+                 "因此，平行向量也叫做共线向量（collinear vectors）．"
+                 % (_vb("a"), _vb("b"), _vb("c"), _vb("a"),
+                    _v("O", "A"), _vb("a"), _v("O", "B"), _vb("b"), _v("O", "C"), _vb("c")))
+            continue
+        if i == 38:
+            # 图 6.1-7 由两块 figure 拼成：左侧三条平行向量 a、b、c（第三条第 bbox 漏在
+            # 实体簇外，只按块自带的 223–274 裁会把 c 切掉），右侧直线 l 上的 C、O、B、A。
+            # 下边界留到 287（图注 290.2 起），上边界 217。
+            raw('<figure class="fig"><img src="%s" alt="图 6.1-7" style="width:410px"></figure>'
+                % _crop(11, (164, 217, 421, 287), "f617.png", pad=3))
+            continue
+        if i == 39:
+            continue
+        if i == 40:
+            raw('<p class="figcap">图 6.1-7</p>')
+            continue
+
+        # ── 例 2（图 6.1-8 绕排）────────────────────────────────────────
+        if i == 41:
+            fside(blocks[45], "图 6.1-8", 179)
+            raw('<div class="example"><p><span class="no">例 2</span><span class="stem">'
+                '如图 6.1-8，设 <i>O</i> 是正六边形 <i>ABCDEF</i> 的中心．</span></p></div>')
+            continue
+        if i == 42:
+            item("（1）写出图中的共线向量；")
+            continue
+        if i == 43:
+            item("（2）分别写出图中与 %s，%s，%s 相等的向量．"
+                 % (_v("O", "A"), _v("O", "B"), _v("O", "C")))
+            continue
+        if i == 44:
+            raw('<p class="sol"><span class="lead">解：</span>（1）%s，%s，%s，%s 是共线向量；'
+                '%s，%s，%s，%s 是共线向量；%s，%s，%s，%s 是共线向量．</p>'
+                % (_v("O", "A"), _v("C", "B"), _v("D", "O"), _v("F", "E"),
+                   _v("O", "B"), _v("D", "C"), _v("E", "O"), _v("A", "F"),
+                   _v("O", "C"), _v("A", "B"), _v("E", "D"), _v("F", "O")))
+            continue
+        if i in (45, 46):
+            continue                       # 图 6.1-8 已在 i==41 浮动
+        if i == 47:
+            raw('<p class="sol">（2）%s=%s=%s；%s=%s=%s；%s=%s=%s=%s．</p>'
+                % (_v("O", "A"), _v("C", "B"), _v("D", "O"),
+                   _v("O", "B"), _v("D", "C"), _v("E", "O"),
+                   _v("O", "C"), _v("A", "B"), _v("E", "D"), _v("F", "O")))
+            continue
+
+        # ── 练习（p11）──────────────────────────────────────────────────
+        if i == 48:
+            raw('<h2 class="practice">练习</h2>')
+            item("1. 下列量中哪些是向量？")
+            continue
+        if i == 49:
+            item("悬挂物受到的拉力，压强，摩擦力，频率，加速度．")
+            continue
+        if i == 50:
+            item("2. 画两条有向线段，分别表示一个竖直向下、大小为 18 N 的力和一个水平向左、"
+                 "大小为 28 N 的力．（用 1 cm 长表示 10 N）")
+            continue
+        if i == 51:
+            fside(blocks[54], "（第 3 题）", 195)
+            item("3. 指出图中各向量的长度．（规定小方格的边长为 0.5）")
+            continue
+        if i == 52:
+            item("4. 将向量用具有同一起点 <i>O</i> 的有向线段表示．")
+            continue
+        if i == 53:
+            item("（1）当 %s 与 %s 是相等向量时，判断终点 <i>M</i> 与 <i>N</i> 的位置关系；"
+                 % (_v("O", "M"), _v("O", "N")))
+            continue
+        if i == 54:
+            continue                       # 坐标纸图已在 i==51 浮动
+        if i == 55:
+            # 原块末尾粘着「（第3题）」——已还给第 3 题的图注
+            item("（2）当 %s 与 %s 是平行向量，且 %s=2%s=1 时，求向量 %s 的长度，"
+                 "并判断 %s 的方向与 %s 的方向之间的关系．"
+                 % (_v("O", "M"), _v("O", "N"), _vm("O", "M"), _vm("O", "N"),
+                    _v("M", "N"), _v("M", "N"), _v("O", "N")))
+            continue
+        if i == 56:
+            continue
+
+        # ── 习题 6.1（p12）──────────────────────────────────────────────
+        if i == 57:
+            raw('<h2 class="sub practice">习题 6.1</h2>')
+            continue
+        if i == 58:
+            grp("复习巩固")
+            continue
+        if i == 59:
+            item("1. 在如图所示的坐标纸（规定小方格的边长为 1）中，用直尺和圆规画出下列向量：")
+            continue
+        if i == 60:
+            item("（1）%s=4，点 <i>A</i> 在点 <i>O</i> 正南方向；" % _vm("O", "A"))
+            continue
+        if i == 61:
+            item("（2）%s=2√2，点 <i>B</i> 在点 <i>O</i> 北偏西 45° 方向；" % _vm("O", "B"))
+            continue
+        if i == 62:
+            item("（3）%s=2，点 <i>C</i> 在点 <i>O</i> 南偏西 30° 方向．" % _vm("O", "C"))
+            continue
+        if i == 63:
+            # 两个图注被文本层粘成一整段，各还给自己的图（左第 1 题、右第 2 题）
+            fig2(blocks[65], "（第 1 题）", 176, blocks[64], "（第 2 题）", 274)
+            continue
+        if i in (64, 65):
+            continue
+        if i == 66:
+            item("2. 如图，点 <i>O</i> 是□<i>ABCD</i> 的对角线的交点，且 %s=%s，%s=%s，"
+                 "%s=%s，分别写出□<i>ABCD</i> 和折线 <i>MPQRST</i> 中与 %s，%s，%s 相等的向量．"
+                 % (_v("O", "A"), _vb("a"), _v("O", "B"), _vb("b"), _v("A", "B"), _vb("c"),
+                    _vb("a"), _vb("b"), _vb("c")))
+            continue
+        if i == 67:
+            grp("综合运用")
+            continue
+        if i == 68:
+            item("3. 判断下列结论是否正确（正确的在括号内打“√”，错误的打“×”），"
+                 "并说明理由．")
+            continue
+        if i == 69:
+            item("（1）若 %s 与 %s 都是单位向量，则 %s=%s.（&nbsp;&nbsp;）"
+                 % (_vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            continue
+        if i == 70:
+            item("（2）方向为南偏西 60° 的向量与北偏东 60° 的向量是共线向量．（&nbsp;&nbsp;）")
+            continue
+        if i == 71:
+            item("（3）直角坐标平面上的 <i>x</i> 轴、<i>y</i> 轴都是向量．（&nbsp;&nbsp;）")
+            continue
+        if i == 72:
+            item("（4）若 %s 与 %s 是平行向量，则 %s=%s．（&nbsp;&nbsp;）"
+                 % (_vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            continue
+        if i == 73:
+            item("（5）若用有向线段表示的向量 %s 与 %s 不相等，则点 <i>M</i> 与 <i>N</i> "
+                 "不重合．（&nbsp;&nbsp;）" % (_v("A", "M"), _v("A", "N")))
+            continue
+        if i == 74:
+            item("（6）海拔、温度、角度都不是向量．（&nbsp;&nbsp;）")
+            continue
+        if i == 75:
+            grp("拓广探索")
+            continue
+        if i == 76:
+            fside(blocks[77], "（第 4 题）", 173)
+            item("4. 如图，在矩形 <i>ABCD</i> 中，<i>AB</i>=2<i>BC</i>=2，<i>M</i>，<i>N</i> "
+                 "分别为边 <i>AB</i>，<i>CD</i> 的中点，在以 <i>A</i>，<i>B</i>，<i>C</i>，"
+                 "<i>D</i>，<i>M</i>，<i>N</i> 为起点和终点的所有有向线段表示的向量中，"
+                 "相等的向量共有多少对？")
+            continue
+        if i == 77:
+            continue                       # 第 4 题图已在 i==76 浮动
+
+        out.append(dict(b))
+
+    return out
+
+
 if __name__ == "__main__":
     only = sys.argv[1] if len(sys.argv) > 1 else None
     if not only:
@@ -3390,13 +3826,16 @@ if __name__ == "__main__":
         # 目录里就会攒下一堆没人引用的 fig-pXX-xxx.png（合并图之后尤其明显）。
         for f in (OUT / "img").glob("*.png"):
             f.unlink()
-    for s, a, b, t in SECTIONS:
-        if s in SKIP or (only and s != only):
-            continue
-        print(s, "->", build(s, a, b, t).name)
-    for c, a, b, t in SUMMARIES:
-        if only and only != c + ".sum":
-            continue
-        print(c + ".sum", "->", build_sum(c, a, b, t).name)
+    for bk in BOOKS:
+        use_book(bk)
+        for s, a, b, t in SECTIONS:
+            if s in SKIP or (only and s != only):
+                continue
+            print(s, "->", build(s, a, b, t).name)
+        for c, a, b, t in SUMMARIES:
+            if only and only != c + ".sum":
+                continue
+            print(c + ".sum", "->", build_sum(c, a, b, t).name)
+    use_book(BOOKS[0])
     if not only:
         print("index ->", index_page().name)

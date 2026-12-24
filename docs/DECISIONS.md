@@ -8684,3 +8684,59 @@ A10 问题 0 · A11 `图上 1009 · clean 能接 978 · 缺 0`。
 113 是 8.1 习题、120 是蒙日第二页、130 是祖暅原理第三页、152 是 8.5 习题、173 是文献阅读、
 179／234 是章首引言页、199 是统计软件、226 是大数据第二页、228 是 9.3 报告要求、
 255／260 是上一节习题、270 是孟德尔阅读材料）。
+
+## D-381 必修二接进抽取管线 + 6.1 平面向量的概念落地（向量的排版能力）
+
+**背景**：`build_hs_pages.py` 原本单册硬编码——一个 `PDF` 常量、一套全局 `CHAPTERS/SECTIONS/SUMMARIES`、
+一个 `doc()` 单例，等于「一门课只有一册」。必修二要开工，先得把册做成可注册的东西；
+6.1 又撞上一类新符号：`\overrightarrow{AB}` 在 PDF 文本层被拆成 `A` + 两个私用区字形 + `B→`，
+直接抽出来是乱码，必须有排版能力。
+
+**决定**：
+
+1. **册注册表**：新增 `BOOKS`，每册记 `code / label / path / chapters / sections / summaries`；
+   `CHAPTERS / SECTIONS / SUMMARIES` 改成「当前册」指针，`use_book(bk)` 重绑，
+   `book_of(sec)` 按节号第一段的章号定位册；`doc(pdf=None)` 改按路径缓存 `_DOCS`；
+   产物名 `math-a-<code>-<sec>.html`，topbar／meta／title 的册名取 `_CUR["label"]`。
+   必修二先只登记 6.1，一节做完加一行。
+2. **左栏空章**：`_toc_html` 增加一条——`secs_c` 为空且无小结的章不进左栏。
+   否则 6.1 页会带出「第七章 复数 · 0 节」等四个空章（6.1 只属于第六章）。
+3. **向量的排版能力**（全站一个符号只一种写法）：
+   ```
+   span.vec{position:relative;display:inline-block;line-height:1;text-indent:0;white-space:nowrap}
+   span.vec::before{content:"";position:absolute;left:-.02em;right:.11em;top:-.05em;border-top:1px solid currentColor}
+   span.vec::after{content:"";position:absolute;right:.01em;top:-.155em;
+    border-left:.17em solid currentColor;border-top:.10em solid transparent;border-bottom:.10em solid transparent}
+   span.vb{font-weight:700;font-style:italic}
+   ```
+   三个坑都记下来：① 不能给 `.vec` 加 `padding-top` 抬行盒（基线被推低、横线跑到上一行）；
+   ② `text-indent` 是**继承**属性，段落 `text-indent:2em` 会传进 `.vec`，整块右移、横线宽度算错，
+   必须显式 `text-indent:0`；③ 单字母的「书写体」变体（只画小箭头、不画长横线）在 11px 旁注里
+   箭头被行盒裁掉、几乎看不见，**已回退**，旁注也走 `.vec`。
+   辅助函数 `_v(*ls)`（逐字母 `<i>`）/ `_vm(*ls)`（`|…|`）/ `_vb(s)`（黑体斜体单字母）。
+4. **3x 裁图必须写宽度**：裁图是 3 倍分辨率的 PNG，不写宽度浏览器按像素 1:1 显示＝原页三倍大
+   （图 6.1-5 被撑到 315px、图 6.1-8 压住正文）。`fig_html(b, w=None)` 新增 `w` 写 `style="width:Npx"`，
+   `_figside(…, w=None)` 透传；换算 **w = 原宽(pt) × 1.62**（教材正文 10.5pt ↔ 页面 17px）。
+   不传 `w` 时行为不变，必修一零回归。新增 `.figrow.nat img{height:auto}` 供「按原页实宽并排、
+   底对齐」的两图行（p9 重力／浮力）。
+5. **6.1 的用户拍板**（三处，均已落实到代码）：
+   ① 向量符号按上面这套定稿（横线 1px、箭头 0.17em 宽）；
+   ② 三个小节标题 6.1.1／6.1.2／6.1.3 按 bbox 裁图保留教材标题字，与必修一 3.1.1 同做法
+   （`_h2crop` → `<h2 class="sub"><img class="h2img">`；h2 自带 bbox 右界只到 246，只盖住编号，不能直接用）；
+   ③ 例 1 的填空横线「|AB|≈______」只留空，不填 2.5 这类数值。
+6. **学科页与图号闸门改为按册遍历**：`index_page()` 原来只认 `bid == "math-a-g1a"`，
+   改成从 `BOOKS` 取章／节清单拼卡——一节落地这一页自动多一张可点的卡；
+   `check_hs_figs.py` 原来遍历 `B.SECTIONS` 且把文件名硬写成 `math-a-g1a-%s.html`，
+   改成遍历 `B.BOOKS` 并先 `use_book`，否则 6.1 从未被图号闸门检查过。
+
+**验证**：`build_hs_pages.py` 全量重建 26 页 + index 通过；6.1 图号 1–8 连续、正文引用一致；
+`check_subjects.py`（7 科目 · 66 册）、`check_home_stats.py`（会认 2904 · 会写 2405）通过；
+必修一 3.4 与第三章小结抽查无回归。
+
+**已知坑**：
+① 必修二节号是全角（`６．１`），按节号定位册时先归一；
+② `_crop / fig_html / h2_html` 用的是全局 `_CUR["path"]`，**独立脚本调用前必须先 `use_book`**
+   （本轮因此把 `f617.png` 裁成必修一 p11 的 `{x∈Z|x=2k+1}`，已重裁恢复）；
+③ 块 bbox 会漏掉同一张图上被拆出的第三段实体（图 6.1-7 的向量 c 被切在 y=273.9 之外，
+   矩形放宽到 `(164, 217, 421, 287)` 才收全）。
+

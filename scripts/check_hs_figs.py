@@ -25,14 +25,17 @@ import build_hs_pages as B  # noqa: E402
 FIG = re.compile(r"图\s*(\d+\.\d+)-(\d+)")
 
 bad = 0
-for sec, _, _, _ in B.SECTIONS:
-    page = ROOT / "output" / "web" / "hs" / ("math-a-g1a-%s.html" % sec.replace(".", "-"))
-    if not page.exists():
-        print("缺少页面：%s" % page.name)
-        bad += 1
-        continue
-    html = page.read_text(encoding="utf-8")
-    body = re.sub(r"<style.*?</style>", "", html, flags=re.S)
+for bk in B.BOOKS:
+    B.use_book(bk)
+    for sec, _, _, _ in bk["sections"]:
+        page = ROOT / "output" / "web" / "hs" / ("math-a-%s-%s.html"
+                                                 % (bk["code"], sec.replace(".", "-")))
+        if not page.exists():
+            print("缺少页面：%s" % page.name)
+            bad += 1
+            continue
+        html = page.read_text(encoding="utf-8")
+        body = re.sub(r"<style.*?</style>", "", html, flags=re.S)
 
     # 图注是独立一行 <p class="figcap">图 x.y-n</p>，先单独取出来，再从正文里剔掉，
     # 免得把「图下的号」当成「正文的引用」——那样这条闸门就永远通过了。
