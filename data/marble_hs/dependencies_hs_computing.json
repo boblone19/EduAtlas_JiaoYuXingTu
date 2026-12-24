@@ -1,0 +1,326 @@
+{
+ "version": "hs-v1",
+ "note": "Computing 扩展层先修边；指向 mt_ 的边是接缝。",
+ "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+ "edgeCount": 53,
+ "dependencies": [
+  {
+   "topicId": "mtx_cs_variables",
+   "prerequisiteId": "mt_YZOjP8KHsM",
+   "strength": "hard",
+   "reason": "Variables in programs is the base topic itself"
+  },
+  {
+   "topicId": "mtx_cs_ifelse",
+   "prerequisiteId": "mt_nfGAtwqSvP",
+   "strength": "hard",
+   "reason": "Decisions and input in programs is the base topic"
+  },
+  {
+   "topicId": "mtx_cs_boolean",
+   "prerequisiteId": "mt_iqmt8wL26h",
+   "strength": "soft",
+   "reason": "Decisions and repeats is the base of conditions"
+  },
+  {
+   "topicId": "mtx_cs_whileloop",
+   "prerequisiteId": "mt_6XbAmdmjDb",
+   "strength": "hard",
+   "reason": "Loops in programs is the base topic"
+  },
+  {
+   "topicId": "mtx_cs_nestedloop",
+   "prerequisiteId": "mt_JTuhd-cPiV",
+   "strength": "hard",
+   "reason": "Nested loops in code is the base topic"
+  },
+  {
+   "topicId": "mtx_cs_arrays",
+   "prerequisiteId": "mt_YZOjP8KHsM",
+   "strength": "soft",
+   "reason": "Variables in programs is where holding many values starts"
+  },
+  {
+   "topicId": "mtx_cs_collaboration",
+   "prerequisiteId": "mt_JI0Iv01hCT",
+   "strength": "hard",
+   "reason": "Collaborating in shared documents is the base topic"
+  },
+  {
+   "topicId": "mtx_cs_programdesign",
+   "prerequisiteId": "mt_5CcwPYEafI",
+   "strength": "hard",
+   "reason": "Writing user stories is the base of planning a program"
+  },
+  {
+   "topicId": "mtx_cs_binary",
+   "prerequisiteId": "mt_WQiVj8gIRs",
+   "strength": "hard",
+   "reason": "Binary on and off is the base topic"
+  },
+  {
+   "topicId": "mtx_cs_compression",
+   "prerequisiteId": "mt_sHMpam8zcd",
+   "strength": "hard",
+   "reason": "All data as numbers is the base of encoding"
+  },
+  {
+   "topicId": "mtx_cs_dataanalysis",
+   "prerequisiteId": "mt_sHMpam8zcd",
+   "strength": "soft",
+   "reason": "Numbers as data is where analysis begins"
+  },
+  {
+   "topicId": "mtx_cs_hardware",
+   "prerequisiteId": "mt_GKL5Usnd11",
+   "strength": "hard",
+   "reason": "Inside a computer is the base topic"
+  },
+  {
+   "topicId": "mtx_cs_networks",
+   "prerequisiteId": "mt_Hft-0nxZvB",
+   "strength": "hard",
+   "reason": "Computer networks is the base topic"
+  },
+  {
+   "topicId": "mtx_cs_security",
+   "prerequisiteId": "mt_pWaBywSX9V",
+   "strength": "hard",
+   "reason": "A different password per account is the base of authentication"
+  },
+  {
+   "topicId": "mtx_cs_digitaldivide",
+   "prerequisiteId": "mt_MXxVMCr7_4",
+   "strength": "soft",
+   "reason": "Community impact of digital solutions is where exclusion appears"
+  },
+  {
+   "topicId": "mtx_cs_legal",
+   "prerequisiteId": "mt_0XHRJ49akv",
+   "strength": "soft",
+   "reason": "My digital footprint is the base of data ethics"
+  },
+  {
+   "topicId": "mtx_cs_responsible",
+   "prerequisiteId": "mt_MXxVMCr7_4",
+   "strength": "hard",
+   "reason": "Community impact of digital solutions is the base of impact analysis"
+  },
+  {
+   "topicId": "mtx_cs_arithmetic",
+   "prerequisiteId": "mtx_cs_variables",
+   "strength": "hard",
+   "reason": "Arithmetic needs a variable to hold the result"
+  },
+  {
+   "topicId": "mtx_cs_objects",
+   "prerequisiteId": "mtx_cs_variables",
+   "strength": "hard",
+   "reason": "An object reference is a typed variable"
+  },
+  {
+   "topicId": "mtx_cs_strings",
+   "prerequisiteId": "mtx_cs_objects",
+   "strength": "hard",
+   "reason": "String methods are method calls on an object"
+  },
+  {
+   "topicId": "mtx_cs_mathmethods",
+   "prerequisiteId": "mtx_cs_arithmetic",
+   "strength": "soft",
+   "reason": "Math methods extend the arithmetic already met"
+  },
+  {
+   "topicId": "mtx_cs_references",
+   "prerequisiteId": "mtx_cs_objects",
+   "strength": "hard",
+   "reason": "Aliasing is a property of object references"
+  },
+  {
+   "topicId": "mtx_cs_ifelse",
+   "prerequisiteId": "mtx_cs_boolean",
+   "strength": "hard",
+   "reason": "A branch tests a boolean expression"
+  },
+  {
+   "topicId": "mtx_cs_equivalent",
+   "prerequisiteId": "mtx_cs_boolean",
+   "strength": "hard",
+   "reason": "Equivalence is a claim about boolean expressions"
+  },
+  {
+   "topicId": "mtx_cs_forloop",
+   "prerequisiteId": "mtx_cs_whileloop",
+   "strength": "soft",
+   "reason": "A for loop is a counted while loop"
+  },
+  {
+   "topicId": "mtx_cs_nestedloop",
+   "prerequisiteId": "mtx_cs_forloop",
+   "strength": "hard",
+   "reason": "Nesting needs the single loop already written"
+  },
+  {
+   "topicId": "mtx_cs_classdesign",
+   "prerequisiteId": "mtx_cs_objects",
+   "strength": "hard",
+   "reason": "Designing a class explains where objects come from"
+  },
+  {
+   "topicId": "mtx_cs_accessors",
+   "prerequisiteId": "mtx_cs_classdesign",
+   "strength": "hard",
+   "reason": "Accessors only exist once fields are private"
+  },
+  {
+   "topicId": "mtx_cs_static",
+   "prerequisiteId": "mtx_cs_classdesign",
+   "strength": "soft",
+   "reason": "Static members are a design choice inside a class"
+  },
+  {
+   "topicId": "mtx_cs_arrayalgo",
+   "prerequisiteId": "mtx_cs_arrays",
+   "strength": "hard",
+   "reason": "Array algorithms need traversal"
+  },
+  {
+   "topicId": "mtx_cs_arraymutation",
+   "prerequisiteId": "mtx_cs_arrays",
+   "strength": "hard",
+   "reason": "Shifting is mutation of the same array"
+  },
+  {
+   "topicId": "mtx_cs_arraylist",
+   "prerequisiteId": "mtx_cs_arrays",
+   "strength": "hard",
+   "reason": "A list is the growable version of an array"
+  },
+  {
+   "topicId": "mtx_cs_arraylistremove",
+   "prerequisiteId": "mtx_cs_arraylist",
+   "strength": "hard",
+   "reason": "Removal is a list operation"
+  },
+  {
+   "topicId": "mtx_cs_arraylistalgo",
+   "prerequisiteId": "mtx_cs_arraylist",
+   "strength": "hard",
+   "reason": "List algorithms need the list itself"
+  },
+  {
+   "topicId": "mtx_cs_grid",
+   "prerequisiteId": "mtx_cs_arrays",
+   "strength": "hard",
+   "reason": "A 2D array is an array of arrays"
+  },
+  {
+   "topicId": "mtx_cs_gridalgo",
+   "prerequisiteId": "mtx_cs_grid",
+   "strength": "hard",
+   "reason": "Grid algorithms need a correct traversal"
+  },
+  {
+   "topicId": "mtx_cs_inheritance",
+   "prerequisiteId": "mtx_cs_classdesign",
+   "strength": "hard",
+   "reason": "Inheritance extends a class already designed"
+  },
+  {
+   "topicId": "mtx_cs_polymorphism",
+   "prerequisiteId": "mtx_cs_inheritance",
+   "strength": "hard",
+   "reason": "Dynamic dispatch needs a subclass"
+  },
+  {
+   "topicId": "mtx_cs_abstract",
+   "prerequisiteId": "mtx_cs_polymorphism",
+   "strength": "hard",
+   "reason": "Abstract contracts are used through polymorphism"
+  },
+  {
+   "topicId": "mtx_cs_recursion",
+   "prerequisiteId": "mtx_cs_objects",
+   "strength": "soft",
+   "reason": "Recursion is a method calling methods"
+  },
+  {
+   "topicId": "mtx_cs_searchsort",
+   "prerequisiteId": "mtx_cs_recursion",
+   "strength": "hard",
+   "reason": "Both algorithms are written recursively"
+  },
+  {
+   "topicId": "mtx_cs_programdesign",
+   "prerequisiteId": "mtx_cs_collaboration",
+   "strength": "soft",
+   "reason": "Planning is what a team coordinates on"
+  },
+  {
+   "topicId": "mtx_cs_abstraction",
+   "prerequisiteId": "mtx_cs_programdesign",
+   "strength": "soft",
+   "reason": "Decomposition is the plan made concrete"
+  },
+  {
+   "topicId": "mtx_cs_controlflow",
+   "prerequisiteId": "mtx_cs_ifelse",
+   "strength": "soft",
+   "reason": "Control flow generalises selection"
+  },
+  {
+   "topicId": "mtx_cs_algorithms",
+   "prerequisiteId": "mtx_cs_controlflow",
+   "strength": "hard",
+   "reason": "An algorithm is control flow plus a terminating rule"
+  },
+  {
+   "topicId": "mtx_cs_simulation",
+   "prerequisiteId": "mtx_cs_algorithms",
+   "strength": "soft",
+   "reason": "Simulation is an algorithm run over a model"
+  },
+  {
+   "topicId": "mtx_cs_networks",
+   "prerequisiteId": "mtx_cs_hardware",
+   "strength": "soft",
+   "reason": "Networks connect the machines already described"
+  },
+  {
+   "topicId": "mtx_cs_security",
+   "prerequisiteId": "mtx_cs_networks",
+   "strength": "hard",
+   "reason": "Security is a property of a network exchange"
+  },
+  {
+   "topicId": "mtx_cs_legal",
+   "prerequisiteId": "mtx_cs_security",
+   "strength": "soft",
+   "reason": "Data protection is where security meets law"
+  },
+  {
+   "topicId": "mtx_cs_responsible",
+   "prerequisiteId": "mtx_cs_legal",
+   "strength": "hard",
+   "reason": "Impact analysis needs the legal baseline"
+  },
+  {
+   "topicId": "mtx_cs_digitaldivide",
+   "prerequisiteId": "mtx_cs_responsible",
+   "strength": "soft",
+   "reason": "Access is one dimension of impact"
+  },
+  {
+   "topicId": "mtx_cs_compression",
+   "prerequisiteId": "mtx_cs_binary",
+   "strength": "hard",
+   "reason": "Compression operates on the bit pattern"
+  },
+  {
+   "topicId": "mtx_cs_dataanalysis",
+   "prerequisiteId": "mtx_cs_compression",
+   "strength": "soft",
+   "reason": "Analysing data needs it stored sensibly"
+  }
+ ]
+}

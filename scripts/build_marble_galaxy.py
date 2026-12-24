@@ -45,6 +45,8 @@ LIT = [
     # D-346：地理原先一直不在盘上（base 34 条 + 扩展 19 条整科不可见），
     # 高中学段补齐后没有理由再让它缺席；颜色取玫瑰，和其余四科分开。
     ("Geography",   "geo",  "地理", "Geography",   "#e0a3c8"),
+    # D-352：计算原先整科不在盘上（base 52 条 + 扩展 43 条都不可见），高中段补齐后可算一科。
+    ("Computing", "cs", "计算", "Computing", "#8fb8ff"),
 ]
 
 # 科目内的方向归并：本脚本的分组，用来给一片星云分旋臂（Marble 自己只有平铺的域）
@@ -61,6 +63,12 @@ ARMS = {
                     "Handwriting & Transcription", "Reading Comprehension"]),
         ("说与写", ["Speaking & Listening", "Grammar & Punctuation",
                     "Writing Composition", "English Thinking"]),
+    ],
+    "Computing": [
+        ("编程与算法", ["Algorithms & Programming", "Designing Digital Solutions"]),
+        ("数据与系统", ["Data Representation", "Digital Systems"]),
+        ("智能与安全", ["Artificial Intelligence", "Privacy & Security"]),
+        ("数字协作", ["Digital Tools & Collaboration"]),
     ],
     "Science": [
         ("生命世界", ["Organisms & Life Processes", "The Human Body", "Animals of the World",
@@ -139,6 +147,13 @@ DOMCN = {
     "Family & Community History": "家庭与社区史",
     "Electricity & Magnetism": "电与磁",
     "Chemical Reactions": "化学反应与平衡",
+    "Algorithms & Programming": "算法与编程",
+    "Data Representation": "数据表示",
+    "Digital Systems": "数字系统",
+    "Privacy & Security": "隐私与安全",
+    "Designing Digital Solutions": "数字方案设计",
+    "Digital Tools & Collaboration": "数字工具与协作",
+    "Artificial Intelligence": "人工智能",
     "Atomic & Nuclear Physics": "原子与原子核",
     "Maps & Spatial Skills": "地图与空间技能",
     "Places & Environments": "地方与环境",

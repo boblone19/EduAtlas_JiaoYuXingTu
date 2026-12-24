@@ -102,4 +102,17 @@ SUBJECTS = [
         "extras": ["ap-biology"],
         "allow_cn": False,
     },
+    {
+        # 计算（D-352）：上游 Computing 52 条最深 13 岁，高中锚点同样只能来自预科池。
+        # 与理科不同，这一科的 subject 就是上游的 "Computing"。
+        # 43 条主题把 AP CSA（U1-U10，29 码）与 AP CSP（U1-U5，15 码）全部认领。
+        "subject": "Computing",
+        "title": "Computing Grade 9-12",
+        "topics": "topics_hs_computing.json",
+        "deps": "dependencies_hs_computing.json",
+        "prefix": "mtx_cs_",
+        "anchors": [],
+        "extras": ["ap-cs-a", "ap-cs-principles"],
+        "allow_cn": False,
+    },
 ]

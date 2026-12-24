@@ -8044,3 +8044,17 @@ Science / History 四科，base 那 34 条地理从来不上盘，扩展层并�
 
 验收：1.4 十二处、1.5 八处圈号全部还原成 ①②③…（1.1/1.2/1.3 本来没有，为 0）；
 `check_hs_figs.py`、`check_subjects.py`、`check_home_stats.py` 通过。
+
+## D-352 计算接手办 9-12：AP CSA/CSP 44 码全认领，并把计算整科搬上盘（第六科）（2026-12-24）
+
+**一句话。** 计算按理科同一套写法落层（锚点只来自预科池），43 条主题认领 AP CSA 29 码 + AP CSP 15 码；同时把 Computing 加进 `LIT`，这是本轮唯一必须连带做的结构改动。
+
+**为什么必须同时上盘。** `LIT` 原本只有数学/英语/科学/历史/地理五科，`Computing` 整科从未进盘：base 52 条 + 新扩展 43 条都会是没人看得见的隐形数据。地理那次（D-346）已经出现过同样的问题，处理顺序是先补臂再补内容。
+
+**盘上的位置。** `ARMS["Computing"]` 四臂：编程与算法（Algorithms & Programming + Designing Digital Solutions）· 数据与系统（Data Representation + Digital Systems）· 智能与安全（Artificial Intelligence + Privacy & Security）· 数字协作（Digital Tools & Collaboration）。`DOMCN` 补了 7 个计算域的中文名，`LIT` 里科目色取 `#8fb8ff`。
+
+**不新增域。** 计算的 7 个上游域装得下高中内容：数组/列表/二维数组归 Data Representation（它们是数据结构不是新知识族），继承与递归归 Algorithms & Programming。物理补「电磁与近代」、化学补「化学反应」是因为上游确实没有位置，计算没有这个缺口。
+
+**读数。** 43 主题 / 53 边（hard 36 · soft 17）/ 接缝 17 / 可回 base 43-43 / 叶子 18 / G9 7 · G10 11 · G11 13 · G12 11；ap-cs-a 29-29、ap-cs-principles 15-15。合并层 2,262 主题 / 4,477 边；右盘 2,061 点 / 459 星团；码索引 696。
+
+**至此七科全齐。** 数学 104 · 英语 88 · 历史 45 · 地理 19 · 物理 57 · 化学 55 · 生物 41 · 计算 43，共 452 条扩展主题、696 个已认领码。

@@ -82,6 +82,7 @@ STEPS = [
     ("数据·高中扩展层·物理", "scripts/author_marble_hs_physics.py"),
     ("数据·高中扩展层·化学", "scripts/author_marble_hs_chemistry.py"),
     ("数据·高中扩展层·生物", "scripts/author_marble_hs_biology.py"),
+    ("数据·高中扩展层·计算", "scripts/author_marble_hs_computing.py"),
     ("数据·扩展层闸门", "scripts/validate_marble_hs.py"),
     ("数据·扩展层合并", "scripts/build_marble_hs.py"),
     # 课外专项讲义（一上）：只抽文本层与页码，给 data/knowledge/chn-g1a/addl_lessons.json 回查；

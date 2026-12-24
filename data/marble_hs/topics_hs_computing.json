@@ -1,0 +1,832 @@
+{
+ "version": "hs-v1",
+ "note": "Computing（Grade 9-12）扩展层；锚点用 AP CSA（U1-U10）与 AP CSP（U1-U5）的单元编号，池在 data/marble_hs/standards_precollege_science.json。id 前缀 mtx_cs_。生成 scripts/author_marble_hs_computing.py。",
+ "base": {
+  "repo": "https://github.com/withmarbleapp/os-taxonomy",
+  "file": "data/topics.json",
+  "sha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+  "topicCount": 1810,
+  "edgeCount": 3796
+ },
+ "topicCount": 43,
+ "topics": [
+  {
+   "id": "mtx_cs_variables",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Variables, Types and Assignment",
+   "description": "Declare variables of primitive types, assign and update them, and trace a short program's output line by line without running it.",
+   "centrality": 0.0,
+   "evidence": [
+    "Trace the value of a variable through three assignments",
+    "Predict the printed output of a five-line program"
+   ],
+   "assessmentPrompt": "Can {{name}} trace a program's variables and predict its output?",
+   "standards": [
+    "ap-cs-a:U1/variables-types",
+    "ap-cs-a:U1/output"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_cs_arithmetic",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Arithmetic, Integer Division and Casting",
+   "description": "Evaluate arithmetic expressions with the correct precedence, explain integer division and remainder, and cast between numeric types deliberately.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute 7 / 2 and 7 % 2 in an int context",
+    "Explain what a cast changes and what it loses"
+   ],
+   "assessmentPrompt": "Can {{name}} evaluate an expression and say exactly what the types do to it?",
+   "standards": [
+    "ap-cs-a:U1/arithmetic"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_cs_objects",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Objects, Methods and Parameters",
+   "description": "Create objects, call methods with arguments, and explain the difference between a value parameter and an object reference.",
+   "centrality": 0.0,
+   "evidence": [
+    "Trace a method call that returns a value",
+    "Explain why changing an object in a method is visible to the caller"
+   ],
+   "assessmentPrompt": "Can {{name}} follow an object through method calls and say what changed?",
+   "standards": [
+    "ap-cs-a:U2/objects-methods"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_cs_strings",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "String Methods and Immutability",
+   "description": "Use substring, indexOf, length and concatenation correctly, count indices from zero, and explain why a String method never changes its receiver.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the index of a character and take a substring around it",
+    "Explain why s.toUpperCase() alone changes nothing"
+   ],
+   "assessmentPrompt": "Can {{name}} manipulate a string with correct indices and explain immutability?",
+   "standards": [
+    "ap-cs-a:U2/string-methods"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_cs_mathmethods",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Math Methods and Random Values",
+   "description": "Use Math methods and random numbers correctly, and scale a random double into a required integer range without off-by-one errors.",
+   "centrality": 0.0,
+   "evidence": [
+    "Turn Math.random() into a die roll",
+    "Explain why the upper bound of a random range is exclusive"
+   ],
+   "assessmentPrompt": "Can {{name}} produce a random integer in a stated range and defend the bounds?",
+   "standards": [
+    "ap-cs-a:U2/wrapper-math"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_cs_boolean",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Boolean Expressions and Operator Precedence",
+   "description": "Build boolean expressions with comparison, and, or and not, apply precedence and short-circuit evaluation, and avoid the classic negation mistakes.",
+   "centrality": 0.0,
+   "evidence": [
+    "Evaluate a compound condition with mixed operators",
+    "Explain when the right side of && is never evaluated"
+   ],
+   "assessmentPrompt": "Can {{name}} evaluate a compound condition exactly as the machine would?",
+   "standards": [
+    "ap-cs-a:U3/boolean-logic"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_cs_ifelse",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "if, else if and Nested Selection",
+   "description": "Write selection statements that cover every case, order conditions so that overlapping tests behave as intended, and trace which branch runs.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write a grading rule with four bands",
+    "Explain why the order of else-if branches matters"
+   ],
+   "assessmentPrompt": "Can {{name}} write a branch structure and prove which branch a given input takes?",
+   "standards": [
+    "ap-cs-a:U3/if-else"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_cs_equivalent",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Equivalent Boolean Expressions and De Morgan",
+   "description": "Recognise when two boolean expressions are equivalent, apply De Morgan's laws, and simplify a condition without changing its truth table.",
+   "centrality": 0.0,
+   "evidence": [
+    "Apply De Morgan to a negated conjunction",
+    "Show two expressions agree on all four input combinations"
+   ],
+   "assessmentPrompt": "Can {{name}} prove two conditions equivalent rather than guess?",
+   "standards": [
+    "ap-cs-a:U3/equivalent-logic"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_cs_whileloop",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "while Loops and Loop Invariants",
+   "description": "Write a while loop with a clear termination condition, identify its state variables, and explain why a loop that looks right may never end.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write a loop that reads until a sentinel value",
+    "Find the off-by-one that makes a loop run once too often"
+   ],
+   "assessmentPrompt": "Can {{name}} state the loop's invariant and show that it terminates?",
+   "standards": [
+    "ap-cs-a:U4/while-loops"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_cs_forloop",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "for Loops and Traversal Patterns",
+   "description": "Write counted loops, choose the correct bounds, and use the standard traversal, accumulation and counting patterns.",
+   "centrality": 0.0,
+   "evidence": [
+    "Sum the even numbers below a limit",
+    "Explain why the bound is exclusive in a standard for loop"
+   ],
+   "assessmentPrompt": "Can {{name}} pick the right loop bounds and pattern for the task?",
+   "standards": [
+    "ap-cs-a:U4/for-loops"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_cs_nestedloop",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Nested Loops and Runtime Growth",
+   "description": "Trace nested loops, compute the number of iterations, and explain how nesting changes the growth of running time.",
+   "centrality": 0.0,
+   "evidence": [
+    "Count the iterations of a double loop",
+    "Explain why a nested loop over n is quadratic"
+   ],
+   "assessmentPrompt": "Can {{name}} count the work a nested loop does?",
+   "standards": [
+    "ap-cs-a:U4/nested-loops"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_classdesign",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Designing a Class",
+   "description": "Design a class with private instance variables, a constructor that initialises them, and methods that keep the object consistent.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write a class with two fields and a constructor",
+    "Explain why fields are private"
+   ],
+   "assessmentPrompt": "Can {{name}} design a class whose state cannot be broken from outside?",
+   "standards": [
+    "ap-cs-a:U5/class-design"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_accessors",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Accessors, Mutators and Encapsulation",
+   "description": "Write accessors and mutators, decide when a mutator must validate, and explain what encapsulation protects.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write a setter that rejects an invalid value",
+    "Explain why returning a mutable field directly is a leak"
+   ],
+   "assessmentPrompt": "Can {{name}} write accessors and mutators that preserve the invariant?",
+   "standards": [
+    "ap-cs-a:U5/accessors-mutators"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_static",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Static Members and Class State",
+   "description": "Explain the difference between static and instance members, decide which a design needs, and predict the effect of shared state.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a counter shared by all instances must be static",
+    "Explain why a static method cannot use this"
+   ],
+   "assessmentPrompt": "Can {{name}} say which members belong to the class and which to the object?",
+   "standards": [
+    "ap-cs-a:U5/static"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_references",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "References, Aliasing and Null",
+   "description": "Explain that an object variable holds a reference, trace aliasing when two variables name one object, and handle null safely.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict what happens when two references are assigned",
+    "Explain why a null check comes before a method call"
+   ],
+   "assessmentPrompt": "Can {{name}} trace aliasing and avoid the null trap?",
+   "standards": [
+    "ap-cs-a:U5/references"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_arrays",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "name": "Arrays: Declaration, Traversal and Bounds",
+   "description": "Declare and initialise arrays, traverse them with correct bounds, and explain why the last valid index is length minus one.",
+   "centrality": 0.0,
+   "evidence": [
+    "Sum an int array",
+    "Explain the error at index length"
+   ],
+   "assessmentPrompt": "Can {{name}} traverse an array without stepping outside it?",
+   "standards": [
+    "ap-cs-a:U6/array-basics"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_arrayalgo",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "name": "Standard Array Algorithms",
+   "description": "Write the standard array algorithms — sum, average, minimum, maximum, linear search — and combine them in one pass when possible.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the maximum and its index in one pass",
+    "Explain when two passes are genuinely needed"
+   ],
+   "assessmentPrompt": "Can {{name}} choose between one-pass and multi-pass and justify it?",
+   "standards": [
+    "ap-cs-a:U6/array-algorithms"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_arraymutation",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "name": "Mutating Arrays and Shift Algorithms",
+   "description": "Insert and remove elements by shifting, and explain why mutating while traversing can skip or duplicate elements.",
+   "centrality": 0.0,
+   "evidence": [
+    "Remove an element and close the gap",
+    "Explain what goes wrong when you shift while iterating forward"
+   ],
+   "assessmentPrompt": "Can {{name}} shift correctly and say why traversal order matters?",
+   "standards": [
+    "ap-cs-a:U6/array-mutation"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_arraylist",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "name": "ArrayList Basics and Autoboxing",
+   "description": "Use an ArrayList's add, get, set and size correctly, explain autoboxing, and choose between an array and a list.",
+   "centrality": 0.0,
+   "evidence": [
+    "Build a list and read an element",
+    "Explain why size() is called with parentheses and length is not"
+   ],
+   "assessmentPrompt": "Can {{name}} use a list correctly and justify the choice over an array?",
+   "standards": [
+    "ap-cs-a:U7/arraylist-basics"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_arraylistremove",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "name": "Removing from a List Without Skipping",
+   "description": "Remove elements from a list while traversing it, and explain why the index must not advance after a removal.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write a removal loop that deletes all matching elements",
+    "Explain the skip bug when the index advances anyway"
+   ],
+   "assessmentPrompt": "Can {{name}} remove in a loop without skipping?",
+   "standards": [
+    "ap-cs-a:U7/arraylist-remove"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_cs_arraylistalgo",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "name": "List Algorithms and Enhanced for Limits",
+   "description": "Apply the standard algorithms to lists, and explain what the enhanced for loop cannot do when elements must be removed.",
+   "centrality": 0.0,
+   "evidence": [
+    "Use an enhanced for to compute an average",
+    "Explain why removal inside an enhanced for fails"
+   ],
+   "assessmentPrompt": "Can {{name}} pick the loop form the algorithm actually needs?",
+   "standards": [
+    "ap-cs-a:U7/arraylist-algorithms"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_cs_grid",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "name": "2D Arrays and Row-Major Traversal",
+   "description": "Declare a rectangular 2D array, traverse it row by row and column by column, and keep row and column indices straight.",
+   "centrality": 0.0,
+   "evidence": [
+    "Print a grid row by row",
+    "Explain the difference between length and length of a row"
+   ],
+   "assessmentPrompt": "Can {{name}} traverse a grid in either direction without swapping indices?",
+   "standards": [
+    "ap-cs-a:U8/2d-traversal"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_cs_gridalgo",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "name": "Grid Algorithms and Neighbour Checks",
+   "description": "Write grid algorithms — row sums, search, neighbour checks — and guard the edges so that no index leaves the array.",
+   "centrality": 0.0,
+   "evidence": [
+    "Sum each row of a grid",
+    "Write a neighbour check that stays in bounds at a corner"
+   ],
+   "assessmentPrompt": "Can {{name}} write a grid algorithm that survives the edges?",
+   "standards": [
+    "ap-cs-a:U8/2d-algorithms"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_cs_inheritance",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Inheritance and the super Call",
+   "description": "Extend a class, call the parent constructor with super, override methods deliberately, and explain what a subclass inherits and what it does not.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write a subclass that adds one field",
+    "Explain why the parent constructor runs first"
+   ],
+   "assessmentPrompt": "Can {{name}} extend a class and say exactly what is inherited?",
+   "standards": [
+    "ap-cs-a:U9/inheritance"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_cs_polymorphism",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Polymorphism and Dynamic Dispatch",
+   "description": "Explain why a parent-typed reference can hold a subclass object, which method actually runs, and how that enables generic code.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict which override runs for a parent-typed reference",
+    "Explain why the declared type and the actual type differ in effect"
+   ],
+   "assessmentPrompt": "Can {{name}} predict the method actually called and explain why?",
+   "standards": [
+    "ap-cs-a:U9/polymorphism"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_cs_abstract",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Abstract Classes and Interfaces",
+   "description": "Decide between an abstract class and an interface, write both, and explain what a class promises by implementing one.",
+   "centrality": 0.0,
+   "evidence": [
+    "Turn a shared base into an abstract class",
+    "Explain when an interface is the better contract"
+   ],
+   "assessmentPrompt": "Can {{name}} choose the right contract type and justify it?",
+   "standards": [
+    "ap-cs-a:U9/abstract-interfaces"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_cs_recursion",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Recursive Methods and Base Cases",
+   "description": "Write a recursive method with an explicit base case, trace its call stack, and explain why a missing base case overflows the stack.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write a recursive sum of a range",
+    "Trace the call stack three levels deep"
+   ],
+   "assessmentPrompt": "Can {{name}} write recursion and trace the stack it builds?",
+   "standards": [
+    "ap-cs-a:U10/recursive-methods"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_cs_searchsort",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Recursive Search and Merge Sort",
+   "description": "Implement binary search and merge sort recursively, state why each needs sorted input, and compare their growth with linear search and selection sort.",
+   "centrality": 0.0,
+   "evidence": [
+    "Binary search a sorted array and count the steps",
+    "Explain why merge sort is n log n"
+   ],
+   "assessmentPrompt": "Can {{name}} implement and compare the recursive algorithms on cost?",
+   "standards": [
+    "ap-cs-a:U10/recursive-search-sort"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_cs_collaboration",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Digital Tools & Collaboration",
+   "name": "Collaborative Development and Versioning",
+   "description": "Describe how a team splits work on a program, why version control exists, and what makes a merge conflict happen.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain what a commit records",
+    "Describe how two people editing one file create a conflict"
+   ],
+   "assessmentPrompt": "Can {{name}} describe a team workflow and where it breaks?",
+   "standards": [
+    "ap-cs-principles:U1/collaboration"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_cs_programdesign",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Designing Digital Solutions",
+   "name": "Program Design, Inputs and Outputs",
+   "description": "Turn a problem statement into a program plan with defined inputs, outputs and processing steps before any code is written.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write the input-process-output plan for a quiz app",
+    "Explain why planning first reduces rework"
+   ],
+   "assessmentPrompt": "Can {{name}} turn a requirement into an input-process-output plan?",
+   "standards": [
+    "ap-cs-principles:U1/program-design"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_cs_binary",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "name": "Binary Representation of Data",
+   "description": "Convert between binary and decimal, explain how text, images and sound are encoded as numbers, and why bit depth sets precision.",
+   "centrality": 0.0,
+   "evidence": [
+    "Convert 1011 to decimal and back",
+    "Explain how a pixel colour becomes a number"
+   ],
+   "assessmentPrompt": "Can {{name}} convert and explain what a bit pattern stands for?",
+   "standards": [
+    "ap-cs-principles:U2/binary-representation"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_cs_compression",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "name": "Lossless and Lossy Compression",
+   "description": "Distinguish lossless from lossy compression, explain the trade-off each makes, and choose one for a stated purpose.",
+   "centrality": 0.0,
+   "evidence": [
+    "Choose a format for a legal document and justify it",
+    "Explain what is lost when an image is compressed lossily"
+   ],
+   "assessmentPrompt": "Can {{name}} pick a compression and name what it costs?",
+   "standards": [
+    "ap-cs-principles:U2/data-compression"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_cs_dataanalysis",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "name": "Data Analysis, Cleaning and Visualisation",
+   "description": "Clean a dataset, compute summary statistics, choose a chart that answers the question, and state what the data cannot show.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find an outlier and decide whether to drop it",
+    "Choose the chart that shows a distribution honestly"
+   ],
+   "assessmentPrompt": "Can {{name}} clean, summarise and read a dataset without overclaiming?",
+   "standards": [
+    "ap-cs-principles:U2/data-analysis"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_abstraction",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Abstraction and Procedural Decomposition",
+   "description": "Break a problem into named procedures, hide detail behind a clear interface, and explain why abstraction makes a program easier to change.",
+   "centrality": 0.0,
+   "evidence": [
+    "Split a program into three named procedures",
+    "Explain what a caller needs to know about a procedure"
+   ],
+   "assessmentPrompt": "Can {{name}} decompose a problem and defend the boundaries?",
+   "standards": [
+    "ap-cs-principles:U3/abstractions"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_cs_controlflow",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Sequential, Selection and Iterative Control",
+   "description": "Combine sequence, selection and iteration to express an algorithm, and read a flowchart or pseudocode into the same structure.",
+   "centrality": 0.0,
+   "evidence": [
+    "Turn a flowchart into pseudocode",
+    "Explain which construct a repeated check needs"
+   ],
+   "assessmentPrompt": "Can {{name}} read control flow from a diagram and reproduce it in code?",
+   "standards": [
+    "ap-cs-principles:U3/control-flow"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_cs_algorithms",
+   "type": "PROCEDURAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Algorithm Design and Efficiency",
+   "description": "Design an algorithm for a stated task, compare two solutions by the work they do, and explain why the same output can cost very differently.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compare linear and binary search step counts",
+    "Explain why a nested loop solution is slower on large input"
+   ],
+   "assessmentPrompt": "Can {{name}} compare two algorithms by cost, not by preference?",
+   "standards": [
+    "ap-cs-principles:U3/algorithms"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_simulation",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "name": "Simulation and Modelling",
+   "description": "Explain how a simulation models a system with rules and random variation, and state what a simulation can and cannot predict.",
+   "centrality": 0.0,
+   "evidence": [
+    "Describe the rules a traffic simulation needs",
+    "Explain why one run of a random simulation proves little"
+   ],
+   "assessmentPrompt": "Can {{name}} describe a model's rules and its limits?",
+   "standards": [
+    "ap-cs-principles:U3/simulation"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_hardware",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Digital Systems",
+   "name": "Hardware, Software and the Fetch-Execute Cycle",
+   "description": "Describe the roles of processor, memory and storage, and trace one instruction through fetch, decode and execute.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain the difference between memory and storage",
+    "Trace one instruction through the cycle"
+   ],
+   "assessmentPrompt": "Can {{name}} explain what the machine does with one instruction?",
+   "standards": [
+    "ap-cs-principles:U4/hardware"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_cs_networks",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Digital Systems",
+   "name": "Networks, Packets and the Internet",
+   "description": "Explain how data is split into packets, addressed and reassembled, and why the internet is described as a network of networks.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a message is split into packets",
+    "Describe what an IP address identifies"
+   ],
+   "assessmentPrompt": "Can {{name}} explain how a message reaches a host it has never met?",
+   "standards": [
+    "ap-cs-principles:U4/networks"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_cs_security",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Privacy & Security",
+   "name": "Network Security, Encryption and Authentication",
+   "description": "Explain symmetric and public-key encryption at the level of what each solves, and describe how authentication and certificates stop impersonation.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain what a public key can and cannot do",
+    "Explain how a certificate prevents a fake site"
+   ],
+   "assessmentPrompt": "Can {{name}} explain what encryption protects and what it does not?",
+   "standards": [
+    "ap-cs-principles:U4/security"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_cs_digitaldivide",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Digital Tools & Collaboration",
+   "name": "The Digital Divide and Access",
+   "description": "Explain the digital divide in terms of access, skills and affordability, and identify who is excluded by a design decision.",
+   "centrality": 0.0,
+   "evidence": [
+    "Name three layers of the divide",
+    "Identify who a mobile-only design excludes"
+   ],
+   "assessmentPrompt": "Can {{name}} name who is left out and why?",
+   "standards": [
+    "ap-cs-principles:U5/digital-divide"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_cs_legal",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Privacy & Security",
+   "name": "Legal and Ethical Use of Data",
+   "description": "Distinguish legal from ethical, apply consent and data-minimisation principles, and recognise when a permitted use is still harmful.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why consent alone does not make a use ethical",
+    "Name what data minimisation would remove from a form"
+   ],
+   "assessmentPrompt": "Can {{name}} separate what is allowed from what is right?",
+   "standards": [
+    "ap-cs-principles:U5/legal-ethical"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_cs_responsible",
+   "type": "CONCEPTUAL",
+   "subject": "Computing",
+   "domain": "Privacy & Security",
+   "name": "Responsible Computing and Its Impacts",
+   "description": "Evaluate a computing system's benefits and harms across stakeholders, including bias, energy cost and effect on work.",
+   "centrality": 0.0,
+   "evidence": [
+    "List stakeholders affected by a recommendation system",
+    "Weigh the benefit and harm of automating a decision"
+   ],
+   "assessmentPrompt": "Can {{name}} argue a system's impact from more than one stakeholder's view?",
+   "standards": [
+    "ap-cs-principles:U5/responsible-computing"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  }
+ ]
+}

@@ -57,15 +57,22 @@
    "deps": "dependencies_hs_biology.json",
    "topicCount": 41,
    "edgeCount": 64
+  },
+  {
+   "subject": "Computing",
+   "topics": "topics_hs_computing.json",
+   "deps": "dependencies_hs_computing.json",
+   "topicCount": 43,
+   "edgeCount": 53
   }
  ],
  "counts": {
   "baseTopics": 1810,
-  "extTopics": 409,
-  "mergedTopics": 2219,
+  "extTopics": 452,
+  "mergedTopics": 2262,
   "baseEdges": 3796,
-  "extEdges": 628,
-  "mergedEdges": 4424
+  "extEdges": 681,
+  "mergedEdges": 4477
  },
  "baseByAgeEnd": {
   "<=8": 488,
@@ -79,13 +86,14 @@
   "Mathematics": 104,
   "English": 88,
   "History": 45,
+  "Computing": 43,
   "Geography": 19
  },
  "extByGrade": {
-  "G9": 62,
-  "G10": 109,
-  "G11": 138,
-  "G12": 100
+  "G9": 69,
+  "G10": 120,
+  "G11": 151,
+  "G12": 112
  },
  "extByDomain": {
   "Algebra": 51,
@@ -95,12 +103,14 @@
   "Chemical Reactions": 27,
   "Matter & Materials": 26,
   "Energy": 25,
+  "Algorithms & Programming": 24,
   "Historical Thinking": 20,
   "Forces & Motion": 20,
   "English Thinking": 17,
   "Writing Composition": 15,
   "Modern History": 14,
   "Places & Environments": 13,
+  "Data Representation": 11,
   "Electricity & Magnetism": 10,
   "Probability": 7,
   "Waves, Light & Sound": 7,
@@ -113,11 +123,15 @@
   "Medieval Times": 5,
   "Ecosystems & Habitats": 5,
   "Atomic & Nuclear Physics": 3,
+  "Privacy & Security": 3,
   "Ancient Egypt": 2,
   "Ancient Greece & Rome": 2,
   "Family & Community History": 2,
+  "Digital Tools & Collaboration": 2,
+  "Digital Systems": 2,
   "Mathematical Thinking": 1,
-  "The Human Body": 1
+  "The Human Body": 1,
+  "Designing Digital Solutions": 1
  },
  "extRoots": [],
  "extLeaves": [
@@ -264,7 +278,25 @@
   "mtx_bio_speciation",
   "mtx_bio_ancestry",
   "mtx_bio_biogeochem",
-  "mtx_bio_biodiversity"
+  "mtx_bio_biodiversity",
+  "mtx_cs_strings",
+  "mtx_cs_mathmethods",
+  "mtx_cs_equivalent",
+  "mtx_cs_nestedloop",
+  "mtx_cs_accessors",
+  "mtx_cs_static",
+  "mtx_cs_references",
+  "mtx_cs_arrayalgo",
+  "mtx_cs_arraymutation",
+  "mtx_cs_arraylistremove",
+  "mtx_cs_arraylistalgo",
+  "mtx_cs_gridalgo",
+  "mtx_cs_abstract",
+  "mtx_cs_searchsort",
+  "mtx_cs_dataanalysis",
+  "mtx_cs_abstraction",
+  "mtx_cs_simulation",
+  "mtx_cs_digitaldivide"
  ],
  "extTopics": [
   {
@@ -7918,6 +7950,781 @@
    "seam": 1,
    "codes": [
     "ap-biology:U8/biodiversity"
+   ]
+  },
+  {
+   "id": "mtx_cs_variables",
+   "name": "Variables, Types and Assignment",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ap-cs-a:U1/variables-types",
+    "ap-cs-a:U1/output"
+   ]
+  },
+  {
+   "id": "mtx_cs_arithmetic",
+   "name": "Arithmetic, Integer Division and Casting",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U1/arithmetic"
+   ]
+  },
+  {
+   "id": "mtx_cs_objects",
+   "name": "Objects, Methods and Parameters",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 4,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U2/objects-methods"
+   ]
+  },
+  {
+   "id": "mtx_cs_strings",
+   "name": "String Methods and Immutability",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U2/string-methods"
+   ]
+  },
+  {
+   "id": "mtx_cs_mathmethods",
+   "name": "Math Methods and Random Values",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U2/wrapper-math"
+   ]
+  },
+  {
+   "id": "mtx_cs_boolean",
+   "name": "Boolean Expressions and Operator Precedence",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "ap-cs-a:U3/boolean-logic"
+   ]
+  },
+  {
+   "id": "mtx_cs_ifelse",
+   "name": "if, else if and Nested Selection",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-cs-a:U3/if-else"
+   ]
+  },
+  {
+   "id": "mtx_cs_equivalent",
+   "name": "Equivalent Boolean Expressions and De Morgan",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U3/equivalent-logic"
+   ]
+  },
+  {
+   "id": "mtx_cs_whileloop",
+   "name": "while Loops and Loop Invariants",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-cs-a:U4/while-loops"
+   ]
+  },
+  {
+   "id": "mtx_cs_forloop",
+   "name": "for Loops and Traversal Patterns",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U4/for-loops"
+   ]
+  },
+  {
+   "id": "mtx_cs_nestedloop",
+   "name": "Nested Loops and Runtime Growth",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-cs-a:U4/nested-loops"
+   ]
+  },
+  {
+   "id": "mtx_cs_classdesign",
+   "name": "Designing a Class",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 3,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U5/class-design"
+   ]
+  },
+  {
+   "id": "mtx_cs_accessors",
+   "name": "Accessors, Mutators and Encapsulation",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U5/accessors-mutators"
+   ]
+  },
+  {
+   "id": "mtx_cs_static",
+   "name": "Static Members and Class State",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U5/static"
+   ]
+  },
+  {
+   "id": "mtx_cs_references",
+   "name": "References, Aliasing and Null",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U5/references"
+   ]
+  },
+  {
+   "id": "mtx_cs_arrays",
+   "name": "Arrays: Declaration, Traversal and Bounds",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 4,
+   "seam": 1,
+   "codes": [
+    "ap-cs-a:U6/array-basics"
+   ]
+  },
+  {
+   "id": "mtx_cs_arrayalgo",
+   "name": "Standard Array Algorithms",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U6/array-algorithms"
+   ]
+  },
+  {
+   "id": "mtx_cs_arraymutation",
+   "name": "Mutating Arrays and Shift Algorithms",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U6/array-mutation"
+   ]
+  },
+  {
+   "id": "mtx_cs_arraylist",
+   "name": "ArrayList Basics and Autoboxing",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U7/arraylist-basics"
+   ]
+  },
+  {
+   "id": "mtx_cs_arraylistremove",
+   "name": "Removing from a List Without Skipping",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U7/arraylist-remove"
+   ]
+  },
+  {
+   "id": "mtx_cs_arraylistalgo",
+   "name": "List Algorithms and Enhanced for Limits",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U7/arraylist-algorithms"
+   ]
+  },
+  {
+   "id": "mtx_cs_grid",
+   "name": "2D Arrays and Row-Major Traversal",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U8/2d-traversal"
+   ]
+  },
+  {
+   "id": "mtx_cs_gridalgo",
+   "name": "Grid Algorithms and Neighbour Checks",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U8/2d-algorithms"
+   ]
+  },
+  {
+   "id": "mtx_cs_inheritance",
+   "name": "Inheritance and the super Call",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U9/inheritance"
+   ]
+  },
+  {
+   "id": "mtx_cs_polymorphism",
+   "name": "Polymorphism and Dynamic Dispatch",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U9/polymorphism"
+   ]
+  },
+  {
+   "id": "mtx_cs_abstract",
+   "name": "Abstract Classes and Interfaces",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U9/abstract-interfaces"
+   ]
+  },
+  {
+   "id": "mtx_cs_recursion",
+   "name": "Recursive Methods and Base Cases",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U10/recursive-methods"
+   ]
+  },
+  {
+   "id": "mtx_cs_searchsort",
+   "name": "Recursive Search and Merge Sort",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-a:U10/recursive-search-sort"
+   ]
+  },
+  {
+   "id": "mtx_cs_collaboration",
+   "name": "Collaborative Development and Versioning",
+   "subject": "Computing",
+   "domain": "Digital Tools & Collaboration",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-cs-principles:U1/collaboration"
+   ]
+  },
+  {
+   "id": "mtx_cs_programdesign",
+   "name": "Program Design, Inputs and Outputs",
+   "subject": "Computing",
+   "domain": "Designing Digital Solutions",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-cs-principles:U1/program-design"
+   ]
+  },
+  {
+   "id": "mtx_cs_binary",
+   "name": "Binary Representation of Data",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-cs-principles:U2/binary-representation"
+   ]
+  },
+  {
+   "id": "mtx_cs_compression",
+   "name": "Lossless and Lossy Compression",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-cs-principles:U2/data-compression"
+   ]
+  },
+  {
+   "id": "mtx_cs_dataanalysis",
+   "name": "Data Analysis, Cleaning and Visualisation",
+   "subject": "Computing",
+   "domain": "Data Representation",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-cs-principles:U2/data-analysis"
+   ]
+  },
+  {
+   "id": "mtx_cs_abstraction",
+   "name": "Abstraction and Procedural Decomposition",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-principles:U3/abstractions"
+   ]
+  },
+  {
+   "id": "mtx_cs_controlflow",
+   "name": "Sequential, Selection and Iterative Control",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-cs-principles:U3/control-flow"
+   ]
+  },
+  {
+   "id": "mtx_cs_algorithms",
+   "name": "Algorithm Design and Efficiency",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-cs-principles:U3/algorithms"
+   ]
+  },
+  {
+   "id": "mtx_cs_simulation",
+   "name": "Simulation and Modelling",
+   "subject": "Computing",
+   "domain": "Algorithms & Programming",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-cs-principles:U3/simulation"
+   ]
+  },
+  {
+   "id": "mtx_cs_hardware",
+   "name": "Hardware, Software and the Fetch-Execute Cycle",
+   "subject": "Computing",
+   "domain": "Digital Systems",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-cs-principles:U4/hardware"
+   ]
+  },
+  {
+   "id": "mtx_cs_networks",
+   "name": "Networks, Packets and the Internet",
+   "subject": "Computing",
+   "domain": "Digital Systems",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-cs-principles:U4/networks"
+   ]
+  },
+  {
+   "id": "mtx_cs_security",
+   "name": "Network Security, Encryption and Authentication",
+   "subject": "Computing",
+   "domain": "Privacy & Security",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-cs-principles:U4/security"
+   ]
+  },
+  {
+   "id": "mtx_cs_digitaldivide",
+   "name": "The Digital Divide and Access",
+   "subject": "Computing",
+   "domain": "Digital Tools & Collaboration",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "ap-cs-principles:U5/digital-divide"
+   ]
+  },
+  {
+   "id": "mtx_cs_legal",
+   "name": "Legal and Ethical Use of Data",
+   "subject": "Computing",
+   "domain": "Privacy & Security",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-cs-principles:U5/legal-ethical"
+   ]
+  },
+  {
+   "id": "mtx_cs_responsible",
+   "name": "Responsible Computing and Its Impacts",
+   "subject": "Computing",
+   "domain": "Privacy & Security",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "ap-cs-principles:U5/responsible-computing"
    ]
   }
  ]
