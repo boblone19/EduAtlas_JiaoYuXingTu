@@ -1239,6 +1239,13 @@ function drawGravity(g){
   const rgb = g.palette[g.cells[p0.c].w].rgb.join(",");
   const directEdges = (g.edges||[]).filter(e=>e[0]===activeId || e[1]===activeId);
   const dense = directEdges.length >= 8;
+  const ptSize = (pi, q) => {
+    const p = g.pts[pi];
+    const base = p.t!==undefined ? [4.6,3.6,2.6,2.2,2.6][p.t]||2.6 : (p.k===0 ? 4.6 : p.k===1 ? 3.6 : 2.6);
+    const cv = Number.isFinite(+p.cv) ? Math.min(1, Math.max(0, +p.cv)) : null;
+    const mag = cv == null ? 0.90 : 0.82 + 0.36 * cv;
+    return base * mag * q.s * (1 + 0.5*(p.f||0)) * (g.starK || 1);
+  };
   // 高密度星点先画软边、后画硬边：硬边压在最上层，避免软虚线和硬实线互相抢焦点。
   const orderedEdges = [...directEdges].sort((a,b)=> (a[2] ? 0 : 1) - (b[2] ? 0 : 1));
   orderedEdges.forEach((e,i)=>{
@@ -1249,24 +1256,28 @@ function drawGravity(g){
     const B = proj.apply(null, ptPos(g, o).concat([g.px,g.py]));
     const mx = (A.x+B.x)/2, my = (A.y+B.y)/2;
     const dx = B.x-A.x, dy = B.y-A.y, len = Math.hypot(dx,dy) || 1;
+    const ux = dx/len, uy = dy/len;
     const bow = Math.min(len*0.22, 46) * (pre ? 1 : -1);
     const qx = mx - dy/len*bow, qy = my + dx/len*bow;
     const C = {x:qx, y:qy};
-    const S = pre ? B : A;                        // 流向起点
-    const T = pre ? A : B;                        // 流向终点
+    const rA = ptSize(activeId, A), rB = ptSize(o, B);
+    const Ae = {x: A.x + ux*(rA*0.70 + 1.0), y: A.y + uy*(rA*0.70 + 1.0)};
+    const Be = {x: B.x - ux*(rB*0.70 + 1.4), y: B.y - uy*(rB*0.70 + 1.4)};
+    const S = pre ? Be : Ae;                       // 流向起点
+    const T = pre ? Ae : Be;                       // 流向终点
     const lineBase = pre ? (hard ? 0.52 : 0.34) : (hard ? 0.34 : 0.22);
     let lineAlpha = lineBase;
     if(dense && !hard) lineAlpha *= 0.72;
     if(sameCell && dense) lineAlpha *= 0.85;
     if(isHover) lineAlpha *= 0.55;
     const endAlpha = isHover ? (hard ? 0.42 : dense ? 0.24 : 0.32) : (hard ? 0.85 : dense ? 0.50 : 0.68);
-    c.beginPath(); c.moveTo(A.x,A.y); c.quadraticCurveTo(qx,qy,B.x,B.y);
+    c.beginPath(); c.moveTo(Ae.x,Ae.y); c.quadraticCurveTo(qx,qy,Be.x,Be.y);
     c.strokeStyle = `rgba(${rgb},${lineAlpha})`;
     c.lineWidth = hard ? 1.5 : (dense ? 0.7 : 1.0);
     c.setLineDash(hard ? [] : [4,4]);
     c.stroke(); c.setLineDash([]);
     c.fillStyle = `rgba(${rgb},${endAlpha})`;
-    c.beginPath(); c.arc(B.x,B.y,2.3,0,6.2832); c.fill();
+    c.beginPath(); c.arc(Be.x,Be.y,hard ? 2.1 : 1.6,0,6.2832); c.fill();
 
     if(!isHover){
       // 流向光点是“先会/解锁”的方向信息：系统减少动态时仍慢速弱光移动，但不做强闪烁、不长拖尾。
