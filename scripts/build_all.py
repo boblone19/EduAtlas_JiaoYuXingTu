@@ -54,6 +54,16 @@ STEPS = [
     ("数据·L2 候选池", "scripts/build_l2_candidates.py"),
     # 迁移边台账：读 marble_edge_review.json + concepts，按册列出 keep/drop 与理由，只出 doc。
     ("数据·迁移边台账", "scripts/report_marble_review.py"),
+    # 单元图谱块（D-327）：把 clean 图按「单元」聚一次，给册页内联。
+    # 必须排在闸门之后（读 clean 图）、册页之前（册页要注入它）。
+    ("数据·单元图谱块", "scripts/build_unit_graph_block.py"),
+    # D-320 的高中扩展层：账本 → 四道闸门 → 合并索引（含年龄覆盖图）。
+    # 三步按此序；链条本来就是"任一步失败即停"，所以闸门失败会直接挡住后面的
+    # map3d-pair —— 那一盘现在直接读 data/marble_hs/（D-321），闸门不过就不该出页面。
+    # 扩展层内容没变时 author 只是重写同样字节，三步合计 1~2 秒，不做时间戳短路。
+    ("数据·高中扩展层", "scripts/author_marble_hs.py"),
+    ("数据·扩展层闸门", "scripts/validate_marble_hs.py"),
+    ("数据·扩展层合并", "scripts/build_marble_hs.py"),
     # 课外专项讲义（一上）：只抽文本层与页码，给 data/knowledge/chn-g1a/addl_lessons.json 回查；
     # 目录不在时脚本自己跳过（课外专项不是每册都有）
     ("数据·课外专项讲义", "scripts/extract_chn_addl.py"),
@@ -62,6 +72,9 @@ STEPS = [
     ("数据·生物样例", "scripts/make_sample_bio_index.py"),
     ("页面·语文册页", "scripts/build_web.py"),
     ("页面·数学册页", "scripts/build_math_web.py"),
+    # A10 图页对齐（D-327）：册页里的图谱块必须与单元聚合文件逐单元一致。
+    # 排在册页之后、其余页面前面，抄错的数字这里就挡住，不等到看页面才发现。
+    ("闸门·图页对齐", "scripts/check_graph_pages.py"),
     ("页面·物理册页", "scripts/build_phy_web.py"),
     ("页面·化学册页", "scripts/build_chem_web.py"),
     # 初中语文只抽结构（单元 → 课文 / 活动），没有知识点层：颗粒是篇目，不是生字
@@ -181,3 +194,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

@@ -55,6 +55,36 @@
 .chain-i.now .chain-b{color:var(--brand-deep)}
 @media (max-width:620px){.chain{padding:11px 12px}.chain-r{flex-direction:column;gap:4px}.chain-k{width:auto;padding-top:0}}
 
+  /* 单元图谱块（D-327）：跟 .chain 同一副壳，但内容是「点与点的先修」而不是「同主题在别的册」，
+     所以标题里写「知识图谱」、行名写「先会 / 解锁」，不跟链条的「前面讲过 / 后面还会」混用。 */
+  .ug{margin:0 0 18px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;
+      background:rgba(0,0,0,.014)}
+  .ug-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .ug-h b{font-size:14.5px;color:var(--ink)}
+  .ug-n{font-size:12px;color:var(--dim)}
+  .ug-go{margin-left:auto;font-size:12px;color:var(--brand-deep);text-decoration:none;
+         border:1px solid var(--brand-line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .ug-go:hover{background:var(--brand-soft)}
+  .ug-r{display:flex;gap:12px;padding:5px 0;align-items:flex-start}
+  .ug-k{flex:0 0 46px;font-size:12px;color:var(--dim);padding-top:6px;letter-spacing:.04em}
+  .ug-l{flex:1;display:grid;gap:6px;min-width:0}
+  .ug-i{border-left:3px solid #cbd5e1;background:#fff;border-radius:0 8px 8px 0;padding:7px 10px}
+  .ug-i.hard{border-left-color:#ef4444}
+  .ug-t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .ug-b{font-size:11.5px;color:var(--dim)}
+  .ug-u{font-size:13.5px;color:var(--ink);font-weight:600}
+  .ug-w{font-size:11px;border-radius:999px;padding:0 7px;line-height:1.7;
+        background:#f1f5f9;color:#475569}
+  .ug-i.hard .ug-w{background:#fee2e2;color:#b91c1c}
+  .ug-c{font-size:11.5px;color:var(--dim)}
+  .ug-why{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.6}
+  .ug-empty{font-size:12.5px;color:var(--dim);padding:3px 0}
+  .ug-sup{margin-top:8px}
+  .ug-sup summary{font-size:12px;color:var(--dim);cursor:pointer}
+  .ug-sup-i{font-size:12.5px;color:var(--ink);padding:5px 0 0 12px;position:relative}
+  .ug-sup-i::before{content:"·";position:absolute;left:2px;color:var(--brand)}
+  @media (max-width:620px){.ug{padding:11px 12px}.ug-r{flex-direction:column;gap:4px}.ug-k{flex:none;padding-top:0}}
+
   h3{font-size:15px;margin:22px 0 10px;color:var(--dim);font-weight:600;letter-spacing:.02em}
   h3:first-of-type{margin-top:14px}
   .goals{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -352,11 +382,13 @@
 <script id="data" type="application/json">{{DATA_JSON}}</script>
 <script id="chains" type="application/json">{{CHAINS_JSON}}</script>
 <script id="domains" type="application/json">{{DOMAINS_JSON}}</script>
+<script id="ugraph" type="application/json">{{GRAPH_JSON}}</script>
 <script>{{SIDENAV}}</script>
 <script>
 var DATA = JSON.parse(document.getElementById('data').textContent);
 var CHAINS = JSON.parse(document.getElementById('chains').textContent);
 var DOMAINS = JSON.parse(document.getElementById('domains').textContent);
+var UGRAPH = JSON.parse((document.getElementById('ugraph') || {}).textContent || '{}');
 var TYPE_NAME = {topic:'单元主题', section:'课时', example:'例题', practice:'练习板块'};
 
 function el(tag, cls, text){
@@ -575,6 +607,59 @@ function renderChain(u){
   return box;
 }
 
+/* 这一团在图上的位置（D-327）：跟 map3d-pair 星团卡里的「引力 · 先会 / 解锁」是同一份数据
+   （data/derived/unit_graph_block.json，由 build_unit_graph_block.py 从 clean 图现算）。
+   这里只搬事实，不改口径：w=2 硬门槛、w=1 先学省力；没有边就照实说没有，不写「暂无相关」。 */
+function renderGraph(u){
+  var g = UGRAPH[u.unit_id];
+  if(!g) return null;
+  var box = el('div','ug');
+  var head = el('div','ug-h');
+  head.appendChild(el('b', null, '这一团在知识图谱里'));
+  var bits = [g.n + ' 个知识点'];
+  if(g.inUnit) bits.push('团内 ' + g.inUnit + ' 条先修边');
+  if(g.cp.length) bits.push('先会 ' + g.cp.length + ' 团');
+  if(g.co.length) bits.push('解锁 ' + g.co.length + ' 团');
+  head.appendChild(el('span','ug-n', bits.join(' · ')));
+  var go = el('a','ug-go','在星系图里看');
+  go.href = '../map3d-pair.html';
+  go.title = 'map3d-pair 里同一个单元是一团星，卡片上有同一套先会 / 解锁';
+  head.appendChild(go);
+  box.appendChild(head);
+
+  function item(x){
+    var it = el('div','ug-i' + (x.w >= 2 ? ' hard' : ''));
+    var t = el('div','ug-t');
+    t.appendChild(el('span','ug-b', x.bk));
+    t.appendChild(el('span','ug-u', x.un || x.uid));
+    t.appendChild(el('span','ug-w', x.w >= 2 ? '硬' : '软'));
+    if(x.n > 1) t.appendChild(el('span','ug-c', x.n + ' 条'));
+    it.appendChild(t);
+    if(x.why) it.appendChild(el('div','ug-why', x.why));
+    return it;
+  }
+  function row(k, list, empty){
+    var r = el('div','ug-r');
+    r.appendChild(el('span','ug-k', k));
+    var w = el('div','ug-l');
+    if(list.length) list.forEach(function(x){ w.appendChild(item(x)); });
+    else w.appendChild(el('div','ug-empty', empty));
+    r.appendChild(w);
+    return r;
+  }
+  box.appendChild(row('先会', g.cp, '它本身就是一条线的起点：这一团没有上游门槛。'));
+  box.appendChild(row('解锁', g.co, '这一团是收口：往后没有单元直接靠它站住。'));
+
+  /* 只在图上的点：教材没有单独课时，册页上找不到它们——写清名字，读者才知道图里那几个是什么 */
+  if(g.supNames && g.supNames.length){
+    var det = el('details','ug-sup');
+    det.appendChild(el('summary', null, '另有 ' + g.supNames.length + ' 个点只在图上（教材没有单独课时）'));
+    g.supNames.forEach(function(n){ det.appendChild(el('div','ug-sup-i', n)); });
+    box.appendChild(det);
+  }
+  return box;
+}
+
 function unitById(uid){
   return (DATA.units_detail || []).filter(function(x){ return x.unit_id === uid; })[0] || null;
 }
@@ -636,6 +721,9 @@ function renderUnitView(u, ranges, p){
 
   var chainBox = renderChain(u);
   if(chainBox) p.appendChild(chainBox);
+
+  var graphBox = renderGraph(u);
+  if(graphBox) p.appendChild(graphBox);
 
   var body = el('div');
   p.appendChild(body);
@@ -1495,3 +1583,4 @@ if(want.get('j')) goAddl(want.get('j'));
 </script>
 </body>
 </html>
+

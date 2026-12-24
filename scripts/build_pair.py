@@ -868,6 +868,9 @@ def build_mb():
                             "cv": P[pi]["cv"], "f": 0, "cov": 0, "id": P[pi]["id"], "s": None,
                             "t": P[pi]["t"], "a1": P[pi]["a1"], "a2": P[pi]["a2"],
                             "u": cc["nm"], "bk": cc["bk"], "bids": reserve_bids(P[pi])})
+                # D-321：扩展层来的点单独带一个 hs=1，卡片与提示要写清"自建、非上游"
+                if str(P[pi]["id"]).startswith("mtx_"):
+                    pts[-1]["hs"] = 1
     # 引力：内部先修边（md 上是 [先会, 解锁, 硬/软]），另加跨科目星桥
     pid = {p["id"]: i for i, p in enumerate(pts)}
     mid = [p["id"] for p in d["pts"]]
@@ -976,8 +979,8 @@ def main():
                % (MB_A0, MB_A1, _star_rings,
                   "最外一环虚线" if _ghost == 1 else "外 %d 环虚线" % _ghost))
     _hs = [p for p in pmb if str(p["id"]).startswith("mtx_")]
-    if _hs:
-        mb_sub += " · 高中数学 %d–18 岁由自建扩展层 %d 条补齐" % (min(p["a1"] for p in _hs), len(_hs))
+    # 扩展层的归属不写进 sub 行：这一行在 1440 宽下已经顶到两盘中间，再长就压字。
+    # 归属交给图例的「高中扩展层 77 条（自建 · 非上游）」+ 暖色刻度 + 星点卡片。
     # 人教版这根轴上"册次"和"起始年龄"是一一对应的（见 data/derived/grade_age.json），
     # 所以轴名把两件事一起写出来——右盘只有年龄，两盘才读得成同一把尺
     cn_ages = [b["age"] for b in dcn["books"] if b.get("age")]
@@ -1054,6 +1057,8 @@ def main():
          # 雾的单独系数：Marble 的点稀，同样的雾在它那盘上会盖过星点
          "fogK": 0.50,
          "ruler": [str(a) + " 岁" for a in range(MB_A0, MB_A1 + 1)], "cells": cmb, "pts": pmb,
+         # D-321：14–18 岁这几环的刻度用暖色（模板按 hsRings 上色），提示"这一段不是上游编的"
+         "hsRings": [a - MB_A0 for a in range(min([p["a1"] for p in _hs] or [MB_A1]), MB_A1 + 1)] if _hs else [],
          "edges": emb, "xedges": xmb, "sec": secs_mb, "bands": bands_mb,
          "grav": grav_of(emb, len(pmb), xmb),
          "subj": [{"w": i, "name": s["cn"]} for i, s in enumerate(dmb["subj"])]},
@@ -1072,6 +1077,8 @@ def main():
                    "common": sum(1 for p in pcn if p["s"] == "math" and p["id"] in un_ids),
                    "ownOnly": own_only},
             "mb": {"pts": len(pmb), "cells": len(cmb),
+                   # D-321：其中多少点来自自建高中扩展层（不是 Marble 上游）
+                   "hs": sum(1 for p in pmb if p.get("hs")),
                    "common": sum(1 for p in pmb if p["id"] in has_ids),
                    "theirOnly": their_only, "preOnly": pre_only},
         },

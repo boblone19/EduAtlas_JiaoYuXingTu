@@ -21,6 +21,10 @@ TPL = ROOT / "web" / "templates"
 VENDOR = ROOT / "web" / "vendor"
 OUT = ROOT / "output" / "web" / "math"
 CHAINS = ROOT / "data" / "derived" / "chains.json"
+# 单元图谱块（D-327）：clean 图按单元聚合的一份，跟 map3d-pair 的星团引力同一份事实。
+# 由 build_unit_graph_block.py 现算；缺文件就整块不注入（页面照旧，不编数据）。
+GRAPH = ROOT / "data" / "derived" / "unit_graph_block.json"
+_GRAPH_ALL = json.loads(GRAPH.read_text(encoding="utf-8")).get("units", {}) if GRAPH.exists() else {}
 # 链条是按册切好的：每册只注入自己那几百字节，不让全表进每一页
 _CHAINS_ALL = json.loads(CHAINS.read_text(encoding="utf-8")) if CHAINS.exists() else {}
 CHAINS_DATA = _CHAINS_ALL.get("by_book", {})
@@ -273,6 +277,10 @@ def build_book(book: str) -> dict | None:
     domains_json = json.dumps({d: DOMAINS_DATA[d] for d in _doms if d in DOMAINS_DATA},
                               ensure_ascii=False).replace("</", "<\\/")
     common = (TPL / "wrongbook.js").read_text(encoding="utf-8")
+    # 只注入本册这些单元的图谱块（一册十几个单元，几百字节一个）
+    _uids = [u["unit_id"] for u in index.get("units_detail") or []]
+    graph_json = json.dumps({u: _GRAPH_ALL[u] for u in _uids if u in _GRAPH_ALL},
+                            ensure_ascii=False).replace("</", "<\\/")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
             .replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
@@ -297,7 +305,8 @@ def build_book(book: str) -> dict | None:
             .replace("{{CSS_CONE}}", css_cone)
             .replace("{{DATA_JSON}}", data_json)
             .replace("{{CHAINS_JSON}}", chains_json)
-            .replace("{{DOMAINS_JSON}}", domains_json))
+            .replace("{{DOMAINS_JSON}}", domains_json)
+            .replace("{{GRAPH_JSON}}", graph_json))
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "index.html").write_text(html, encoding="utf-8")
@@ -501,3 +510,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

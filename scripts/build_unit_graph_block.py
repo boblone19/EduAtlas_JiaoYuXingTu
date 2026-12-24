@@ -1,0 +1,141 @@
+# -*- coding: utf-8 -*-
+"""A1（D-327）：把 clean 图按「单元」聚合一份，给册页用。
+
+为什么要有这一步：map3d-pair 的星团卡早就答得出「这一团先会哪个团、解锁哪个团」（D-309），
+但册页（output/web/math/<book>/）读的是 data/knowledge，一个字都不提图——同一条事实两个入口，
+只有图那一边有。这里把同一份边算成单元级聚合，落成 JSON 给册页内联。
+
+口径与 build_pair.build_cn() 保持一致（同一份 clean 图、同一条「只记一个方向」的规矩）：
+  一条点边 a → b（a 是先修），若两点不同单元，就记成上游团 → 下游团 一行；
+  同一对团只留一行，n 记条数，w 取最强（hard=2 / soft=1），留一条代表边（人看的那条 reason）。
+不许在这里另算一套强度，也不许把团内的边往团间搬。
+
+产物：data/derived/unit_graph_block.json
+      {version, note, units:{unit_id:{n, sup, supNames, inUnit, cp[], co[]}}}
+"""
+import io
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CLEAN = os.path.join(ROOT, "data", "derived", "unlock_edges_clean.json")
+CONC = [os.path.join(ROOT, "data", "derived", "concepts.json"),
+        os.path.join(ROOT, "data", "derived", "concepts_supplement.json")]
+OUT = os.path.join(ROOT, "data", "derived", "unit_graph_block.json")
+
+CN = "一二三四五六七八九"
+
+
+def WF(w):
+    """强度：clean 图里写的是 'hard'/'soft'，也有少量旧边写成 2/1，统一折成 2/1。
+    2=硬、1=软，跟 map3d-pair 的 cp/co 用同一套数。"""
+    if isinstance(w, (int, float)):
+        return int(w)
+    return 2 if str(w).strip().lower() in ("hard", "2") else 1
+
+
+def book_label(bid, grade, sem):
+    """册标签：跟页面上的写法一致（「七年级 上」）。湖南版之类带后缀的照后缀走。"""
+    g = CN[grade - 1] + "年级" if 1 <= grade <= 9 else str(grade) + "年级"
+    return g + (" 上" if sem == "a" else " 下")
+
+
+def load_points():
+    pts = []
+    for p in CONC:
+        pts.extend(json.load(io.open(p, encoding="utf-8"))["concepts"])
+    meta = {}
+    for p in pts:
+        meta[p["id"]] = {
+            "unit_id": p.get("unit_id"),
+            "unit_name": p.get("unit_name") or "",
+            "bk": book_label(p["book_id"], p["grade"], p["semester"]),
+            "book_id": p["book_id"],
+            "name": p["name"],
+            "sup": p["id"].startswith("c:sup-"),
+        }
+    return meta
+
+
+def main():
+    meta = load_points()
+    clean = json.load(io.open(CLEAN, encoding="utf-8"))
+    edges = clean["edges"]
+
+    units = {}
+    u_bk, u_un = {}, {}
+    for pid, m in meta.items():
+        uid = m["unit_id"]
+        if not uid:
+            continue
+        u_bk.setdefault(uid, m["bk"])
+        u_un.setdefault(uid, m["unit_name"])
+        u = units.setdefault(uid, {"n": 0, "sup": 0, "supNames": [], "inUnit": 0,
+                                   "cp": [], "co": []})
+        u["n"] += 1
+        if m["sup"]:
+            u["sup"] += 1
+            u["supNames"].append(m["name"])
+
+    agg = {}
+    for e in edges:
+        ma, mb = meta.get(e["a"]), meta.get(e["b"])
+        if not ma or not mb:
+            continue
+        ua, ub = ma["unit_id"], mb["unit_id"]
+        if not ua or not ub:
+            continue
+        if ua == ub:
+            units[ua]["inUnit"] += 1
+            continue
+        k = (ua, ub)
+        cur = agg.get(k)
+        if cur is None:
+            agg[k] = {"uid": ub, "bk": mb["bk"], "un": mb["unit_name"],
+                      "n": 1, "w": WF(e["w"]),
+                      "why": e.get("reason") or "",
+                      "pa": meta[e["a"]]["name"], "pb": meta[e["b"]]["name"]}
+        else:
+            cur["n"] += 1
+            if WF(e["w"]) > cur["w"]:       # 强度取最强；换代表边，reason 跟着换
+                cur["w"] = WF(e["w"])
+                cur["why"] = e.get("reason") or ""
+                cur["pa"], cur["pb"] = meta[e["a"]]["name"], meta[e["b"]]["name"]
+
+    for (ua, ub), v in agg.items():
+        if ua in units:
+            units[ua]["co"].append(dict(v))                    # 我 → 下游（解锁）
+        if ub in units:
+            units[ub]["cp"].append(dict(v, uid=ua,
+                                        bk=u_bk.get(ua, ""), un=u_un.get(ua, "")))
+    for u in units.values():
+        for r in u["cp"]:
+            r.setdefault("bk", u_bk.get(r["uid"], ""))
+            r.setdefault("un", u_un.get(r["uid"], ""))
+        u["cp"].sort(key=lambda x: (-x["w"], -x["n"], x["uid"]))
+        u["co"].sort(key=lambda x: (-x["w"], -x["n"], x["uid"]))
+
+    payload = {
+        "version": "1",
+        "note": "由 scripts/build_unit_graph_block.py 从 unlock_edges_clean.json 现算生成；"
+                "数字不要手改。a=先修，b=依赖方；cp=先会，co=解锁；w 2=硬 1=软。",
+        "units": units,
+    }
+    json.dump(payload, io.open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+    hard = sum(1 for e in edges if WF(e["w"]) == 2)
+    cross = sum(v["n"] for v in agg.values())
+    with_cp = sum(1 for u in units.values() if u["cp"])
+    with_co = sum(1 for u in units.values() if u["co"])
+    print("单元图谱块：%d 个单元（先会 %d / 解锁 %d），跨团边 %d 行，点边 %d（hard %d）"
+          % (len(units), with_cp, with_co, len(agg), len(edges), hard))
+    print("产物：%s" % os.path.relpath(OUT, ROOT))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+

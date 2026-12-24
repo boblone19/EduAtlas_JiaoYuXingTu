@@ -15,14 +15,14 @@
   .hud{position:fixed;z-index:5;pointer-events:none}
   #top{left:22px;top:18px}
   #title{font-size:15px;letter-spacing:.18em;color:#9fb6e8;font-weight:600}
-  #sub{margin-top:5px;font-size:11px;letter-spacing:.05em;color:#4f6280}
+  #sub{margin-top:5px;font-size:11px;letter-spacing:.05em;color:#62799a}
   #crumb{margin-top:6px;display:none;align-items:center;gap:9px;font-size:12px;color:#8298b8}
   #crumb.on{display:flex}
   #crumb a{color:#7fb0f0;text-decoration:none;padding:2px 9px;border-radius:20px;pointer-events:auto;
     border:1px solid rgba(110,150,214,.3);background:rgba(12,20,34,.7);font-size:11.5px}
   #crumb a:hover{border-color:rgba(150,195,255,.6);color:#dcebff}
   #crumb b{color:#cfdcf0;font-weight:500;letter-spacing:.06em}
-  #crumb i{color:#4b5f7c;font-size:11px;font-style:normal}
+  #crumb i{color:#62799a;font-size:11px;font-style:normal}
   #chips{right:20px;top:18px;display:flex;gap:8px;pointer-events:auto}
   .chip{font-size:12.5px;padding:6px 12px;border-radius:20px;cursor:pointer;
     border:1px solid rgba(140,170,230,.22);background:rgba(11,17,30,.72);
@@ -33,7 +33,7 @@
   #empty{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:8;display:none;
     padding:9px 14px;border-radius:12px;background:rgba(9,15,26,.86);border:1px solid rgba(120,160,220,.24);
     color:#b9cbe2;font-size:12.5px;pointer-events:none}
-  #hint{left:50%;bottom:14px;transform:translateX(-50%);font-size:11.5px;color:#42546e;
+  #hint{left:50%;bottom:14px;transform:translateX(-50%);font-size:11.5px;color:#60768f;
     letter-spacing:.05em;text-align:center;line-height:1.7}
   #legend{position:fixed;left:50%;bottom:46px;transform:translateX(-50%);z-index:6;
     display:flex;flex-direction:column;gap:5px;align-items:center;font-size:11.5px;color:#7f93ae;
@@ -55,16 +55,23 @@
     border:1px solid rgba(110,165,220,.22);backdrop-filter:blur(16px);
     box-shadow:0 18px 60px rgba(0,0,0,.65);font-size:13px;line-height:1.68}
   #card h3{font-size:14.5px;font-weight:600;color:#e6eefc;line-height:1.5;padding-right:20px}
-  #card .meta{margin-top:6px;font-size:11.5px;color:#728b96;letter-spacing:.04em}
-  #card .k{font-size:11px;letter-spacing:.14em;color:#54707c;margin:15px 0 6px}
+  #card .meta{margin-top:6px;font-size:11.5px;color:#7d96a2;letter-spacing:.04em}
+  #card .k{font-size:11px;letter-spacing:.14em;color:#688592;margin:15px 0 6px}
   #card ul{list-style:none}
   #card li{padding:4px 0 4px 12px;position:relative;color:#bcd4de;font-size:12.5px}
   #card li:before{content:"";position:absolute;left:0;top:11px;width:4px;height:4px;
     border-radius:50%;background:#3f6a76}
-  #card li .pg{float:right;margin-left:8px;color:#6f8ea0;font-size:10.5px;letter-spacing:.02em}
+  #card li .pg{float:right;margin-left:8px;color:#7b98a8;font-size:10.5px;letter-spacing:.02em}
+  #card .star-link{cursor:pointer;color:#d3e6ef}
+  #card .star-link:hover{color:#ffffff}
+  #card .star-link .star-link-name{display:inline-block;max-width:218px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+  #card .card-list-name{display:inline-block;max-width:218px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+  #card .more{margin:2px 0 0 12px;color:#78929e;font-size:11px}
   #card .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;
     background:rgba(70,140,190,.18);color:#9ccbe8;margin:2px 4px 2px 0}
-  #card .why{color:#6d8794;font-size:11.5px;margin-top:2px}
+  #card .why{color:#78929e;font-size:11.5px;margin-top:2px}
   #card .covnote{margin:9px 0 2px;padding:8px 10px;border-left:2px solid rgba(127,216,232,.55);
     background:rgba(127,216,232,.07);border-radius:6px;color:#b9c8d4;font-size:11.5px;line-height:1.62}
   #card .covnote.cn{border-left-color:rgba(255,196,120,.62);background:rgba(255,196,120,.07)}
@@ -106,6 +113,7 @@
     #hint{display:none}
     #zoomctl{right:10px;bottom:104px}
     #card{left:10px;right:10px;width:auto;top:auto;bottom:54px;max-height:50%}
+    #card .star-link .star-link-name,#card .card-list-name{max-width:calc(100vw - 96px)}
     #backnav{left:10px;bottom:12px;font-size:11.5px}
     #backnav a{padding:5px 10px}
     #backnav a + a{display:none}
@@ -1036,9 +1044,12 @@ function drawRuler(g){
     const hov = hoverLab === li;
     // 年龄是两套时间轴唯一能对读的量：桌面保留对照；窄屏空间有限，年龄只留在悬停提示里
     const showAge = !stack && g.age && g.age[li] && (on || hov || (focus >= 0 && g.i === focus));
+    // D-321：高中扩展层占的那几环（14–18 岁）用暖色刻度标出来。它不是 Marble 上游的内容，
+    // 读者不能从"这一环有星"推断出"Marble 自己覆盖到 18 岁"。
+    const hsr = !!(g.hsRings && g.hsRings.indexOf(li) >= 0);
     const txt = g.ruler[li] + (showAge ? " · " + g.age[li] + " 岁" : "") + (gh ? " 上界" : "");
     const label = stack ? shortRulerLabel(g.ruler[li]) + (gh ? " 上界" : "") : txt;
-    items.push({y: y, on: on, off: off, hov: hov, txt: txt, label: label, li: li, gh: gh});
+    items.push({y: y, on: on, off: off, hov: hov, txt: txt, label: label, li: li, gh: gh, hs: hsr});
   }
   c.font = baseF + "px system-ui";
   let mw = 0; items.forEach(it=>{ mw = Math.max(mw, c.measureText(it.label).width); });
@@ -1059,6 +1070,7 @@ function drawRuler(g){
     c.fillStyle = it.gh ? `rgba(120,142,176,0.20)`
                 : it.off ? `rgba(110,128,154,0.18)`
                 : (on || it.hov) ? `rgba(196,220,255,0.55)`
+                : it.hs ? `rgba(240,193,110,0.28)`
                 : `rgba(${rgb},0.30)`;
     if(left) c.fillRect(tx-8, y-0.5, 8, 1); else c.fillRect(tx, y-0.5, 8, 1);
     // 每个非 ghost 环都保留筛选/双击清单热区；窄屏短标签全量排布。
@@ -1072,7 +1084,9 @@ function drawRuler(g){
     // 上界环的刻度更淡，而且不塞进 g.lab：它没有条目起点，点它过滤不出任何东西
     c.fillStyle = it.gh ? "rgba(120,142,176,0.40)"
                         : (it.off ? "rgba(110,128,154,0.30)"
-                        : (on || it.hov) ? "rgba(196,220,255,0.98)" : "rgba(120,142,176,0.62)");
+                        : (on || it.hov) ? "rgba(196,220,255,0.98)"
+                        : it.hs ? "rgba(240,193,110,0.86)"
+                        : "rgba(120,142,176,0.62)");
     c.fillText(it.label, left ? tx-13 : tx+13, y+4);
     if(it.off){
       c.fillStyle = "rgba(110,128,154,0.35)";
@@ -1108,6 +1122,10 @@ function drawRuler(g){
   c.fillStyle = g.palette[0].c;
   c.fillText(g.title, Math.max(80, Math.min(W-80, mid)), b.y0 - 34);
   c.font = "11px system-ui"; c.fillStyle = "rgba(122,142,172,0.75)";
+  // 两盘各占半屏，口径行比半屏还长时会被画到视口外（人教版那行原来就从左边被切掉）。
+  // 这里按"离最近边界的距离"缩字号，宁可小一号也不丢数字。
+  fitText(g.sub, mid, 11, 8.5);
+  c.fillStyle = "rgba(122,142,172,0.75)";
   c.fillText(g.sub, Math.max(80, Math.min(W-80, mid)), b.y0 - 17);
   c.font = "11px system-ui"; c.fillStyle = "rgba(90,110,140,0.62)";
   c.fillText(g.axis, Math.max(80, Math.min(W-80, mid)), b.y1 + 22);
@@ -1117,6 +1135,18 @@ function drawRuler(g){
 }
 
 /* ============ 飞进去 / 退出来 ============ */
+// 单行文字自适应：按离左右边界里较近的一侧算可用宽度，缩字号直到放得下（最小 minFs）。
+// 只缩不截 —— 口径行里的数字一个都不能少。
+function fitText(txt, mid, fs, minFs){
+  let f = fs;
+  ctx.font = f + "px system-ui";
+  const avail = 2 * Math.min(mid, W - mid) - 24;
+  while(f > minFs && ctx.measureText(txt).width > avail){
+    f = Math.round((f - 0.5) * 10) / 10;
+    ctx.font = f + "px system-ui";
+  }
+  return f;
+}
 function setFocus(i){
   focus = i;
   growT0 = performance.now();                // D-213：进盘就从头长一遍环
@@ -1276,7 +1306,7 @@ function showCellCard(g, ci){
   card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
     <h3>${esc(cell.nm)}</h3>
     <div class="meta">${esc(g.title)} · ${cell.dm?esc(cell.dm)+" · ":""}${esc(cell.bk)}${esc(age)} · ${cell.pts.length} 星点${cell.br?' · <b style="color:#f0c46e">借自湘教版</b>（非人教版）':''}</div>
-    ${cell.nmEn ? `<div class="meta" style="color:#5f7784;margin-top:-2px">${esc(cell.nmEn)}</div>` : ""}
+    ${cell.nmEn ? `<div class="meta" style="color:#718995;margin-top:-2px">${esc(cell.nmEn)}</div>` : ""}
     <div class="k">星 型</div>
     <div>${Object.keys(byT).sort((a,b)=>+a-+b).map(t=>
       `<span class="pill">${esc(g.kinds[+t]||"星点")} ${byT[t]}</span>`).join("")}</div>
@@ -1287,7 +1317,7 @@ function showCellCard(g, ci){
     ${co.length ? `<ul>${co.map(x=>`<li style="cursor:pointer" onclick="jumpCell(${x.c})">${esc(g.cells[x.c].nm)}<span class="pg">${x.n} 条 · ${x.w?"硬":"软"}</span></li>`).join("")}</ul>`
       : `<div class="why">本团没有任何点连向后面的星团：后面那一课不靠它开门。</div>`}
     <div class="k">全 部 星 点 · 带 印 刷 页</div>
-    <ul>${list.map(pi=>`<li>${esc((g.pts[pi].zh || g.pts[pi].n).slice(0,44))}${g.pts[pi].p ? `<span class="pg">p${g.pts[pi].p}</span>` : ""}</li>`).join("")}</ul>`;
+    <ul>${list.map(pi=>{ const full = g.pts[pi].zh || g.pts[pi].n; return `<li><span class="card-list-name" title="${esc(full)}">${esc(full)}</span>${g.pts[pi].p ? `<span class="pg">p${g.pts[pi].p}</span>` : ""}</li>`; }).join("")}</ul>`;
   card.style.display = "block";
 }
 
@@ -1306,7 +1336,8 @@ function showRingCard(g, li){
     html += `<div class="k">${esc(c.nm)}${fullYear} · ${c.pts.length} 点${c.br?' · 借自湘教版':''}</div><ul>`;
     c.pts.forEach(pi=>{
       const p = g.pts[pi];
-      html += `<li>${esc((p.zh || p.n).slice(0,44))}${p.p ? `<span class="pg">p${p.p}</span>` : ""}</li>`;
+      const full = p.zh || p.n;
+      html += `<li><span class="card-list-name" title="${esc(full)}">${esc(full)}</span>${p.p ? `<span class="pg">p${p.p}</span>` : ""}</li>`;
     });
     html += `</ul>`;
   });
@@ -1371,31 +1402,55 @@ function epNote(ep){
           : ep==="hold"     ? "抽取待修：这一单元的原文串损坏，暂不判先修，等抽取修好再连。"
           : ep==="gap"      ? "还没连上先修：同单元前面已经有可挂的点，这一条待补边（见 docs/unlock-graph-audit.md）。"
           :                   "本学段起点：它是学这件事的第一站，要的先修在图外（更早学段或生活经验）。";
-  return `<div style="color:#5f7784;font-size:12px">${t}</div>`;
+  return `<div style="color:#718995;font-size:12px">${t}</div>`;
 }
 
+const STAR_LIST_LIMIT = 10;
+function selectStar(gi, ti){
+  const g = G[gi];
+  if(!g || ti < 0 || ti >= g.pts.length) return;
+  const tp = g.pts[ti];
+  if(tp.c === undefined || !g.cells[tp.c]) return;
+  if(focus !== gi) setFocus(gi);
+  if(focusCell !== tp.c) enterCell(gi, tp.c, true);
+  pinned = ti;
+  showStarCard(g, tp);
+  updatePinCamera();
+  crumb();
+}
 function showStarCard(g, p){
   const pre = (g.edges||[]).filter(e=>e[1]===p.i).map(e=>e[0]);
   const post = (g.edges||[]).filter(e=>e[0]===p.i).map(e=>e[1]);
-  const nm = i => `<li>${esc(g.pts[i].zh || g.pts[i].n.slice(0,46))}</li>`;
+  const starLink = (ti, role) => {
+    const tp = g.pts[ti];
+    const tc = g.cells[tp.c] || {};
+    const full = tp.zh || tp.n;
+    const tip = `${g.title} · ${tc.bk || ""} · ${tc.nm || ""} · ${role}`;
+    return `<li class="star-link" onclick="selectStar(${g.i},${ti})" title="${esc(tip)}">` +
+      `<span class="star-link-name">${esc(full)}</span><span class="pg">${role}</span></li>`;
+  };
+  const moreNote = (total, role) => total > STAR_LIST_LIMIT
+    ? `<div class="more">还有 ${total - STAR_LIST_LIMIT} 个${role}星点未展开</div>` : "";
   const xs = (g.xedges||[]).filter(x=>x.a===p.i);
   const cell = g.cells[p.c];
   const extra = (p.p ? ` · 教材 p${p.p}` : "")
               + (p.a1 !== undefined ? ` · ${p.a1}${p.a2!==p.a1?"–"+p.a2:""} 岁` : "")
-              + (p.br ? ` · <b style="color:#f0c46e">借自湘教版</b>` : "");
+              + (p.br ? ` · <b style="color:#f0c46e">借自湘教版</b>` : "")
+              // D-321：这一条不是 Marble 编的，是本站按同 schema 写的扩展层（同一套 ODbL/CC-BY-SA）
+              + (p.hs ? ` · <b style="color:#f0c16e">高中扩展层</b>（自建 · 非 Marble 上游）` : "");
   const binaryBadge = (Array.isArray(p.bids) && p.bids.length > 1)
     ? `<span class="binary-badge" title="同一课程实体存在多个册/单元归属">✦✦ 双星</span>` : "";
   card.innerHTML = `<div class="x" onclick="closeCard()">×</div>
     <h3>${esc(p.zh || p.n)}${binaryBadge}</h3>
     <div class="meta">${esc(g.title)} · ${esc(cell.bk)} · ${esc(kindName(g,p))}${extra}</div>
-    ${p.zh ? `<div class="meta" style="color:#5f7784;margin-top:-2px">${esc(p.n)}</div>` : ""}
+    ${p.zh ? `<div class="meta" style="color:#718995;margin-top:-2px">${esc(p.n)}</div>` : ""}
     ${covNote(g, p)}
     ${attributionNote(g, p)}
     <div class="k">引 力 · 先 会（${pre.length}）</div>
-    ${pre.length ? `<ul>${pre.slice(0,10).map(nm).join("")}</ul>` : epNote(p.ep)}
+    ${pre.length ? `<ul>${pre.slice(0,STAR_LIST_LIMIT).map(i=>starLink(i,"先会")).join("")}</ul>` + moreNote(pre.length,"先会") : epNote(p.ep)}
     <div class="k">引 力 · 解 锁（${post.length}）</div>
-    ${post.length ? `<ul>${post.slice(0,10).map(nm).join("")}</ul>`
-                  : `<div style="color:#5f7784;font-size:12px">没有直接下游</div>`}
+    ${post.length ? `<ul>${post.slice(0,STAR_LIST_LIMIT).map(i=>starLink(i,"解锁")).join("")}</ul>` + moreNote(post.length,"解锁")
+                  : `<div style="color:#718995;font-size:12px">没有直接下游</div>`}
     ${xs.length ? `<div class="k">跨 科 索 · 跨 科（${xs.length}）</div>` + xs.slice(0,4).map(x=>
       `<div style="color:#c8dde6;font-size:12.5px">${x.dir==="pre"?"需要":"支撑"} · ${esc(x.s)} · ${esc((x.n||"").slice(0,30))}</div>
        <div class="why">${esc((x.r||"").slice(0,90))}</div>`).join("") : ""}`;
@@ -1689,7 +1744,7 @@ function hover(x,y){
               : p.cov===2 ? "Marble 有 · 教材没编"
               : p.cov===3 ? "Marble 有 · 教材不编 · 学前指南有目标" : kindName(g,p);
     const dmp = g.cells[p.c].dm ? esc(g.cells[p.c].dm) + " · " : "";
-    tip.innerHTML = `<div>${esc(p.zh || p.n)}</div><div class="t">${esc(g.title)} · ${dmp}${esc(g.cells[p.c].bk)} · ${esc(tag)}</div>`;
+    tip.innerHTML = `<div>${esc(p.zh || p.n)}</div><div class="t">${esc(g.title)} · ${dmp}${esc(g.cells[p.c].bk)} · ${esc(tag)}${p.hs?' · 自建扩展层':''}</div>`;
     tip.style.display = "block"; placed(x,y);
     cv.style.cursor = "pointer"; cv.classList.add("enter");
   } else if(h && h.cell){
@@ -1802,6 +1857,8 @@ function buildLegend(){
       `<span style="color:#8a9bb0">以上四项仅数学</span>`+
       // 借来的：湘教版补充册只补人教缺的节，性质是"中国侧有"，不是"人教版这一版有"
       (m.cn.borrowed ? `<span><span class="ring" style="border-color:#f0c46e;border-style:dashed;margin-right:6px"></span>借 · 湘教版 ${m.cn.borrowed} 条</span>` : "")+
+      // D-321：高中扩展层是自建的（D-320），与上游同许可、但不是 Marble 编的，单独一色标出来
+      (m.mb.hs ? `<span><span class="ring" style="border-color:#f0c16e;margin-right:6px"></span>高中扩展层 ${m.mb.hs} 条（自建 · 非上游）</span>` : "")+
     `</div><div class="row">`+ gv(G[0], "人教版") + gv(G[1], "Marble") + `</div>`;
 }
 document.getElementById("zin").onclick  = ()=>zoomBy(1.35);

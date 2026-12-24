@@ -224,9 +224,6 @@ def build_payload(with_hs=False):
                     + (" + EduAtlas 高中扩展层 Grade 9-12" if len(topics) > n_base else "")),
             "license": "ODbL-1.0 / CC-BY-SA-4.0",
             "allSubjects": 12, "allTopics": len(topics), "allEdges": len(deps),
-            # 上游基线单独记一份，别让"接缝之后的总数"覆盖掉"上游有多少"
-            "baseTopics": n_base, "hsTopics": len(topics) - n_base,
-            "hsEdges": sum(1 for d in deps if str(d.get("topicId", "")).startswith("mtx_")),
         },
         "subj": subj_out,
         "cells": cells,
@@ -235,6 +232,13 @@ def build_payload(with_hs=False):
         "xedges": xedges,
         "tcount": tcount,
     }
+    # 上游基线单独记一份，别让"接缝之后的总数"覆盖掉"上游有多少"。
+    # 只在并入扩展层时写，这样默认路径的 payload 与 D-320 之前逐字节相同（_legacy 存档页不动）。
+    if len(topics) > n_base:
+        payload["meta"].update({
+            "baseTopics": n_base, "hsTopics": len(topics) - n_base,
+            "hsEdges": sum(1 for d in deps if str(d.get("topicId", "")).startswith("mtx_")),
+        })
 
     return payload
 
