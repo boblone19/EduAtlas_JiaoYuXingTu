@@ -63,6 +63,9 @@
     border-radius:14px;padding:7px 16px;backdrop-filter:blur(8px);pointer-events:none}
   #legend .row{display:flex;gap:16px;align-items:center;white-space:nowrap}
   #legend .row span{min-width:0}
+  #legend .legend-item{pointer-events:auto;cursor:pointer;border-radius:10px;padding:3px 7px;transition:background .16s ease,color .16s ease}
+  #legend .legend-item:hover{color:#dfe9ff}
+  #legend .legend-item.on{background:rgba(52,88,150,.42);color:#eef5ff}
   #legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
   #legend .ring{width:8px;height:8px;border-radius:50%;background:none;border:1px solid #ffc478}
   #legend .dash{width:8px;height:8px;border-radius:50%;background:none;border:1px dashed #7fd8e8}
@@ -351,6 +354,7 @@ let showArms = ARMS_MODE === "1" || ARMS_MODE === "spiral" || ARMS_MODE === "bea
 let armPickMode = false;        // 按住 Alt 时，旋臂线段优先于密集星点/星团被拾取
 // D-204：旋臂层默认下线；?arms=1 仅作连续螺旋实验，?arms=beads 可回看旧珠链画法。
 let showGhost = true;      // 孤星（教材 × Marble 覆盖差）
+let legendCov = "";        // 图例联动：当前临时高亮的覆盖口径，空 = 全部
 // P7a：盘内多选排除筛选。空 Set = 该维度全部选中；被熄灭的科目/环只压暗并禁用拾取，不改变主盘几何。
 let offSubs = new Set();   // 被熄灭的大星云（科目）序号
 let offRings = new Set();  // 被熄灭的星环 li（册 / 年龄圈）
@@ -402,6 +406,18 @@ function afterFilter(){
 }
 function toggleSub(w){ offSubs.has(w) ? offSubs.delete(w) : offSubs.add(w); afterFilter(); }
 function toggleRing(li){ offRings.has(li) ? offRings.delete(li) : offRings.add(li); afterFilter(); }
+function legendMatch(g,p){
+  switch(legendCov){
+    case "common": return !p.cov && !p.br && !p.hs;
+    case "cn": return p.cov===1;
+    case "mb": return p.cov===2;
+    case "pre": return p.cov===3;
+    case "borrow": return !!p.br;
+    case "hs": return !!p.hs;
+    default: return true;
+  }
+}
+function toggleLegendCov(k){ legendCov = legendCov===k ? "" : k; buildLegend(); }
 const emptyEl = document.getElementById("empty");
 function updateEmpty(){
   if(focus<0 || !G[focus]){ emptyEl.style.display = "none"; return; }
@@ -899,6 +915,7 @@ function drawStars(g){
     let dim = ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
     if(inCell) dim *= (p.c===focusCell ? 1 : 0.16);
     if(!pointActive(g, p)) dim *= 0.14;
+    if(legendCov && !legendMatch(g,p)) dim *= 0.14;
     if(pinCell>=0 && p.c!==pinCell) dim *= 0.5;
     if(selected) dim = 1;
     else if(hovered) dim = Math.max(dim, 0.82);
@@ -1254,6 +1271,7 @@ function setFocus(i){
                  g.pts.forEach(p=>{ p.ex = p.ox; p.ez = p.oz; }); });
   closeCard();
   hoverLab = -1; hoverPt = null; hoverPi = -1; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
+  legendCov = "";
   tip.style.display = "none";
   crumb();
   hint();
@@ -1766,6 +1784,7 @@ function hit(x,y){
     g.pts.forEach((p,i)=>{
       if(focusCell>=0 && p.c!==focusCell) return;
       if(!pointActive(g,p)) return;
+      if(legendCov && !legendMatch(g,p)) return;
       const q = proj.apply(null, ptPos(g,i).concat([g.px,g.py]));
       const d = Math.hypot(q.x-x, q.y-y);
       const lim = (p.k===0?8:6.5)*Math.max(camZ,0.85)*(i===pinned?1.25:1);
@@ -2082,17 +2101,19 @@ function buildLegend(){
   // D-227：海外版盘上多了科学 / 历史两片星云，而底下这份三态判定只覆盖数学 514 条
   // （英语 327 条本来就没有对照表）。原来给每项后面挂「（数学）」，四个「（数学）」
   // 一摆就把图例顶出 629px 视口，改成末尾一句总注——一个括号比四个短，也不重复。
+  const item = (key, inner, title) =>
+    `<span class="legend-item${legendCov===key ? " on" : ""}" onclick="toggleLegendCov('${key}')" title="${title}">${inner}</span>`;
   legend.innerHTML =
     `<div class="row">`+
-      `<span><i style="background:#6f9dff"></i>共同 ${m.cn.common} ↔ ${m.mb.common}</span>`+
-      `<span><span class="ring" style="margin-right:6px"></span>教材独有 ${m.cn.ownOnly}</span>`+
-      `<span><span class="dash" style="margin-right:6px"></span>Marble 独有 ${m.mb.theirOnly}</span>`+
-      `<span><span class="gring" style="margin-right:6px"></span>学前有 ${m.mb.preOnly}</span>`+
+      item("common", `<i style="background:#6f9dff"></i>共同 ${m.cn.common} ↔ ${m.mb.common}`, "点击高亮两套体系共同覆盖的星点，再次点击恢复")+
+      item("cn", `<span class="ring" style="margin-right:6px"></span>教材独有 ${m.cn.ownOnly}`, "点击高亮人教版有、Marble 没有的星点")+
+      item("mb", `<span class="dash" style="margin-right:6px"></span>Marble 独有 ${m.mb.theirOnly}`, "点击高亮 Marble 有、教材未编的星点")+
+      item("pre", `<span class="gring" style="margin-right:6px"></span>学前有 ${m.mb.preOnly}`, "点击高亮学前指南有目标、教材不编的星点")+
       `<span style="color:#8a9bb0">以上四项仅数学</span>`+
       // 借来的：湘教版补充册只补人教缺的节，性质是"中国侧有"，不是"人教版这一版有"
-      (m.cn.borrowed ? `<span><span class="ring" style="border-color:#f0c46e;border-style:dashed;margin-right:6px"></span>借 · 湘教版 ${m.cn.borrowed} 条</span>` : "")+
+      (m.cn.borrowed ? item("borrow", `<span class="ring" style="border-color:#f0c46e;border-style:dashed;margin-right:6px"></span>借 · 湘教版 ${m.cn.borrowed} 条`, "点击高亮借自湘教版的补充星点") : "")+
       // D-321：高中扩展层是自建的（D-320），与上游同许可、但不是 Marble 编的，单独一色标出来
-      (m.mb.hs ? `<span><span class="ring" style="border-color:#f0c16e;margin-right:6px"></span>高中扩展层 ${m.mb.hs} 条<span class="legend-note">（自建 · 非上游）</span></span>` : "")+
+      (m.mb.hs ? item("hs", `<span class="ring" style="border-color:#f0c16e;margin-right:6px"></span>高中扩展层 ${m.mb.hs} 条<span class="legend-note">（自建 · 非上游）</span>`, "点击高亮自建高中扩展层星点") : "")+
     `</div><div class="row">`+ gv(G[0], "人教版") + gv(G[1], "Marble") + `</div>`;
 }
 document.getElementById("zin").onclick  = ()=>zoomBy(1.35);
