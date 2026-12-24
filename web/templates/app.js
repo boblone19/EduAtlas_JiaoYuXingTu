@@ -3,6 +3,12 @@
   "use strict";
 
   var D = window.__DATA__ || {};
+  /* 单元图谱块（D-328）：跟 map3d-pair 星团卡里的「先会 / 解锁」同一份数据
+     （data/derived/unit_graph_block.json，由 build_unit_graph_block.py 从 clean 图现算）。 */
+  var UGRAPH = (function () {
+    var s = document.getElementById('ugraph');
+    try { return s ? JSON.parse(s.textContent) : {}; } catch (e) { return {}; }
+  })();
   var TYPE_LABEL = {
     read_char: "会认字",
     write_char: "会写字",
@@ -438,6 +444,60 @@
         "；扉页那句只算课文，所以会比这里少几个。";
     }
     panel.appendChild(el("div", "empty", tail));
+
+    /* 这一团在图上的位置（D-328）：最后放，先让读者看完本单元，再告诉他前后是谁。
+       数据来自 unit_graph_block.json，页面不重算；没有就整块不出现。 */
+    var gb = graphBlock(u);
+    if (gb) panel.appendChild(gb);
+  }
+
+  /* 单元图谱块：先会 / 解锁 两行，每条给「哪一册 · 哪个单元」+ 硬软 + 一句因果；
+     补点（教材没有单独课时的）收进折叠行，只报名字。 */
+  function graphBlock(u) {
+    var g = UGRAPH[u.unit_id];
+    if (!g) return null;
+    var box = el("div", "ug");
+    var head = el("div", "ug-h");
+    head.appendChild(el("b", null, "这一团在知识图谱里"));
+    var bits = [g.n + " 个知识点"];
+    if (g.inUnit) bits.push("团内 " + g.inUnit + " 条先修边");
+    if (g.cp.length) bits.push("先会 " + g.cp.length + " 团");
+    if (g.co.length) bits.push("解锁 " + g.co.length + " 团");
+    head.appendChild(el("span", "ug-n", bits.join(" · ")));
+    var go = el("a", "ug-go", "在星系图里看");
+    go.href = "../../map3d-pair.html";
+    head.appendChild(go);
+    box.appendChild(head);
+
+    function item(x) {
+      var it = el("div", "ug-i" + (x.w >= 2 ? " hard" : ""));
+      var t = el("div", "ug-t");
+      t.appendChild(el("span", "ug-b", x.bk));
+      t.appendChild(el("span", "ug-u", x.un || x.uid));
+      t.appendChild(el("span", "ug-w", x.w >= 2 ? "硬" : "软"));
+      if (x.n > 1) t.appendChild(el("span", "ug-c", x.n + " 条"));
+      it.appendChild(t);
+      if (x.why) it.appendChild(el("div", "ug-why", x.why));
+      return it;
+    }
+    function row(k, list, empty) {
+      var r = el("div", "ug-r");
+      r.appendChild(el("span", "ug-k", k));
+      var w = el("div", "ug-l");
+      if (list.length) list.forEach(function (x) { w.appendChild(item(x)); });
+      else w.appendChild(el("div", "ug-empty", empty));
+      r.appendChild(w);
+      return r;
+    }
+    box.appendChild(row("先会", g.cp, "它本身就是一条线的起点：这一团没有上游门槛。"));
+    box.appendChild(row("解锁", g.co, "这一团是收口：往后没有单元直接靠它站住。"));
+    if (g.supNames && g.supNames.length) {
+      var det = el("details", "ug-sup");
+      det.appendChild(el("summary", null, "另有 " + g.supNames.length + " 个点只在图上（教材没有单独课时）"));
+      g.supNames.forEach(function (n) { det.appendChild(el("div", "ug-sup-i", n)); });
+      box.appendChild(det);
+    }
+    return box;
   }
 
   /* ============================ 课时页 ============================ */

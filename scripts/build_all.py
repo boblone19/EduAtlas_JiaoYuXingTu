@@ -72,9 +72,6 @@ STEPS = [
     ("数据·生物样例", "scripts/make_sample_bio_index.py"),
     ("页面·语文册页", "scripts/build_web.py"),
     ("页面·数学册页", "scripts/build_math_web.py"),
-    # A10 图页对齐（D-327）：册页里的图谱块必须与单元聚合文件逐单元一致。
-    # 排在册页之后、其余页面前面，抄错的数字这里就挡住，不等到看页面才发现。
-    ("闸门·图页对齐", "scripts/check_graph_pages.py"),
     ("页面·物理册页", "scripts/build_phy_web.py"),
     ("页面·化学册页", "scripts/build_chem_web.py"),
     # 初中语文只抽结构（单元 → 课文 / 活动），没有知识点层：颗粒是篇目，不是生字
@@ -82,6 +79,9 @@ STEPS = [
     # 初中历史：单元 → 课 → 课内小标题，颗粒比语文还粗一档，同样只摆结构
     ("页面·初中历史册页", "scripts/build_hist_web.py"),
     ("页面·英语册页", "scripts/build_en_web.py"),
+    # A10 图页对齐（D-327 / D-328）：数学、语文、英语三科册页里的图谱块都要与单元聚合文件逐单元一致。
+    # 必须排在**三科册页都构建完**之后——排在英语前面时拿的是上一轮的英语页，等于没比。
+    ("闸门·图页对齐", "scripts/check_graph_pages.py"),
     # 生物：样例接入（模板抄物理的薄页），验证「新增一科」的接入成本
     ("页面·生物册页", "scripts/build_bio_web.py"),
     ("页面·主题网格", "scripts/build_map.py"),

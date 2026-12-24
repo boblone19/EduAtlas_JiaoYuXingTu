@@ -30,6 +30,25 @@
   .chip:hover{border-color:rgba(160,200,255,.5);color:#dfe9ff}
   .chip.on{background:rgba(28,50,92,.9);border-color:rgba(120,180,255,.55);color:#dcebff}
   .chip.off{opacity:.42;text-decoration:line-through}
+  #searchbox{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:7;pointer-events:auto}
+  #searchline{display:flex;gap:6px;align-items:center}
+  #search{width:230px;padding:6px 12px;border-radius:20px;border:1px solid rgba(140,170,230,.22);
+    background:rgba(11,17,30,.78);color:#dcebff;font-size:12.5px;outline:none;
+    backdrop-filter:blur(8px)}
+  #share{width:34px;height:34px;border-radius:20px;border:1px solid rgba(140,170,230,.22);
+    background:rgba(11,17,30,.78);color:#94a8c4;cursor:pointer;font-size:14px}
+  #share:hover{border-color:rgba(160,200,255,.5);color:#fff}
+  #search::placeholder{color:#78929e}
+  #search:focus{border-color:rgba(160,200,255,.55)}
+  #search-results{position:absolute;top:38px;left:50%;transform:translateX(-50%);width:310px;max-height:330px;
+    overflow:auto;display:none;border-radius:14px;background:rgba(7,12,20,.96);
+    border:1px solid rgba(110,160,220,.26);box-shadow:0 18px 60px rgba(0,0,0,.6);backdrop-filter:blur(12px)}
+  #search-results .sr-group{padding:8px 12px 2px;font-size:10.5px;letter-spacing:.14em;color:#78929e}
+  .sr-item{display:block;width:100%;padding:7px 12px;border:0;background:none;color:#d3e6ef;
+    font-size:12.5px;text-align:left;cursor:pointer}
+  .sr-item:hover{background:rgba(40,70,130,.45);color:#fff}
+  .sr-item .sr-sub{display:block;margin-top:1px;font-size:10.5px;color:#78929e}
+  .sr-empty{padding:12px;color:#78929e;font-size:12px}
   #empty{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:8;display:none;
     padding:9px 14px;border-radius:12px;background:rgba(9,15,26,.86);border:1px solid rgba(120,160,220,.24);
     color:#b9cbe2;font-size:12.5px;pointer-events:none}
@@ -107,6 +126,9 @@
     #crumb i{display:none}
     #crumb b{font-size:11.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
     #chips{right:10px;top:auto;bottom:214px;gap:6px;flex-direction:column;align-items:flex-end}
+    #searchbox{left:12px;right:12px;top:54px;transform:none}
+    #search{flex:1;width:100%}
+    #search-results{left:0;right:0;transform:none;width:auto}
     .chip{padding:5px 10px;font-size:11.5px}
     #legend{font-size:10px;gap:9px;padding:6px 10px;bottom:58px;width:calc(100% - 20px);
       justify-content:center;flex-wrap:wrap;border-radius:14px}
@@ -128,6 +150,13 @@
   <div id="crumb"></div>
 </div>
 <div class="hud" id="chips"></div>
+<div id="searchbox">
+  <div id="searchline">
+    <input id="search" type="search" placeholder="搜索知识点 / 单元 / 册次" autocomplete="off" aria-label="搜索知识点、单元或册次">
+    <button id="share" title="复制当前视图链接" aria-label="复制当前视图链接">🔗</button>
+  </div>
+  <div id="search-results"></div>
+</div>
 <div id="legend"></div>
 <div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（一缕一个域，与 Marble 的 domain 同义）：数学 12（同一条缕从一年级上长到九年级下）· 语文 8 · 英语 7 · 物理 4 · 化学 3</div>
 <div id="empty"></div>
@@ -320,6 +349,23 @@ function ringCardMatches(cell, li){
 }
 function resetFilters(){ offSubs.clear(); offRings.clear(); inspectRing = -1; }
 function filterCount(){ return offSubs.size + offRings.size; }
+function viewUrl(){
+  const q = new URLSearchParams(location.search);
+  if(focus >= 0){
+    q.set("fz", String(focus));
+    if(focusCell >= 0){
+      q.set("c", String(focusCell));
+      if(pinned >= 0) q.set("p", String(pinned)); else q.delete("p");
+    } else { q.delete("c"); q.delete("p"); }
+  } else { q.delete("fz"); q.delete("c"); q.delete("p"); }
+  const subs = [...offSubs].map(String), rings = [...offRings].map(String);
+  subs.length ? q.set("offSubs", subs.join(",")) : q.delete("offSubs");
+  rings.length ? q.set("offRings", rings.join(",")) : q.delete("offRings");
+  return location.origin + location.pathname + "?" + q.toString();
+}
+function syncUrl(){
+  try{ history.replaceState(null, "", viewUrl()); }catch(_){}
+}
 function afterFilter(){
   if(focusCell>=0 && G[focus] && !cellActive(G[focus], G[focus].cells[focusCell])){ exitCell(); closeCard(); }
   else if(inspectRing>=0 && G[focus] && card.style.display==="block"){ showRingCard(G[focus], inspectRing); }
@@ -328,7 +374,7 @@ function afterFilter(){
   resetPinCamera();
   hoverLab = -1; hoverPt = null; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
   tip.style.display = "none";
-  growT0 = performance.now(); crumb(); buildChips(); hint();
+  growT0 = performance.now(); crumb(); buildChips(); hint(); syncUrl();
 }
 function toggleSub(w){ offSubs.has(w) ? offSubs.delete(w) : offSubs.add(w); afterFilter(); }
 function toggleRing(li){ offRings.has(li) ? offRings.delete(li) : offRings.add(li); afterFilter(); }
@@ -1163,6 +1209,7 @@ function setFocus(i){
   crumb();
   hint();
   buildChips();
+  syncUrl();
 }
 /* ============ 星团展开 / 星卡（就地看，不跳页） ============ */
 const card = document.getElementById("card");
@@ -1236,7 +1283,7 @@ function enterCell(gi, ci, cam){
   }
   pinZT = cellZT; pinDX = 0; pinDY = 0;
   showCellCard(g, ci);
-  crumb(); hint(); buildChips();
+  crumb(); hint(); buildChips(); syncUrl();
 }
 
 function exitCell(){
@@ -1245,7 +1292,7 @@ function exitCell(){
   focusCell = -1; pinned = -1; cellDX = cellDY = 0;
   cellZT = 1; pinZT = 1; pinDX = 0; pinDY = 0;
   if(focus >= 0) camZT = focusZoom;
-  closeCard(); crumb(); hint(); buildChips();
+  closeCard(); crumb(); hint(); buildChips(); syncUrl();
 }
 
 /* 展开中的星团外面套一圈虚环：告诉眼睛"这一团现在被摊开了"，也让空团不至于无依无靠
@@ -1417,6 +1464,7 @@ function selectStar(gi, ti){
   showStarCard(g, tp);
   updatePinCamera();
   crumb();
+  syncUrl();
 }
 function showStarCard(g, p){
   const pre = (g.edges||[]).filter(e=>e[1]===p.i).map(e=>e[0]);
@@ -1762,6 +1810,99 @@ function hover(x,y){
 }
 function esc(s){ return String(s).replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m])); }
 
+const searchInput = document.getElementById("search");
+const searchResults = document.getElementById("search-results");
+let searchIndexArr = null;
+let searchMatches = [];
+function normSearchText(s){
+  return String(s ?? "").toLowerCase().replace(/[\s·,，.。、:：（）()「」《》\-_/]+/g, "");
+}
+function buildSearchIndex(){
+  if(searchIndexArr) return;
+  const arr = [];
+  G.forEach((g, gi)=>{
+    g.cells.forEach((c, ci)=>{
+      const cellText = [g.title, c.nm, c.bk, c.dm].join(" ");
+      arr.push({kind:"cell", gi, ci, label:c.nm, sub:`${g.title} · ${c.bk}${c.dm ? " · " + c.dm : ""}`, hay:normSearchText(cellText)});
+      c.pts.forEach(pi=>{
+        const p = g.pts[pi];
+        const starText = [g.title, p.zh, p.n, c.nm, c.bk, c.dm].join(" ");
+        arr.push({kind:"star", gi, ti:pi, label:p.zh || p.n, sub:`${g.title} · ${c.bk}${c.dm ? " · " + c.dm : ""}`, hay:normSearchText(starText)});
+      });
+    });
+  });
+  searchIndexArr = arr;
+}
+function runSearch(q){
+  const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean).map(normSearchText);
+  if(!terms.length) return [];
+  buildSearchIndex();
+  const hits = [];
+  for(const r of searchIndexArr){
+    if(terms.every(t=>r.hay.includes(t))){
+      const label = normSearchText(r.label);
+      const score = label.startsWith(terms[0]) ? 0 : label.includes(terms[0]) ? 1 : 2;
+      hits.push({r, score});
+    }
+  }
+  hits.sort((a,b)=>a.score-b.score || a.r.label.length-b.r.label.length);
+  return hits.map(x=>x.r);
+}
+function renderSearch(){
+  const q = searchInput.value;
+  if(!q.trim()){ searchResults.style.display = "none"; searchMatches = []; return; }
+  const hits = runSearch(q);
+  const stars = hits.filter(r=>r.kind === "star").slice(0, 6);
+  const cells = hits.filter(r=>r.kind === "cell").slice(0, 4);
+  searchMatches = [...stars, ...cells];
+  if(!searchMatches.length){
+    searchResults.innerHTML = `<div class="sr-empty">没有匹配的知识点、单元或册次</div>`;
+    searchResults.style.display = "block";
+    return;
+  }
+  let html = "";
+  if(stars.length){
+    html += `<div class="sr-group">知识点</div>` + stars.map((r,i)=>
+      `<button class="sr-item" data-i="${i}"><span>${esc(r.label)}</span><span class="sr-sub">${esc(r.sub)}</span></button>`).join("");
+  }
+  if(cells.length){
+    html += `<div class="sr-group">单元</div>` + cells.map((r,i)=>
+      `<button class="sr-item" data-i="${stars.length+i}"><span>${esc(r.label)}</span><span class="sr-sub">${esc(r.sub)}</span></button>`).join("");
+  }
+  searchResults.innerHTML = html;
+  searchResults.style.display = "block";
+  searchResults.querySelectorAll(".sr-item").forEach(btn=>{
+    btn.onclick = ()=>searchJump(+btn.dataset.i);
+  });
+}
+function searchJump(i){
+  const r = searchMatches[i];
+  if(!r) return;
+  searchResults.style.display = "none";
+  searchInput.value = "";
+  if(r.kind === "star") selectStar(r.gi, r.ti);
+  else { setFocus(r.gi); enterCell(r.gi, r.ci, true); }
+}
+searchInput.addEventListener("input", renderSearch);
+searchInput.addEventListener("keydown", e=>{
+  if(e.key === "Enter" && searchMatches.length){ e.preventDefault(); searchJump(0); }
+  if(e.key === "Escape"){ searchResults.style.display = "none"; searchInput.blur(); }
+});
+searchInput.addEventListener("blur", ()=>setTimeout(()=>{ searchResults.style.display = "none"; }, 120));
+const shareBtn = document.getElementById("share");
+async function copyViewLink(){
+  const url = viewUrl();
+  try{ await navigator.clipboard.writeText(url); }
+  catch(_){
+    const ta = document.createElement("textarea");
+    ta.value = url; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  shareBtn.textContent = "✓";
+  setTimeout(()=>{ shareBtn.textContent = "🔗"; }, 1200);
+}
+shareBtn.onclick = copyViewLink;
+
 function click(x,y){
   // 标尺标签：单击切换这一环的筛选；双击才打开本环清单
   if(focus>=0){
@@ -1881,6 +2022,8 @@ function boot(){
   resize(); buildChips(); buildLegend(); hint();
   // ?fz=0 / ?fz=1 直接以"飞进去"的状态打开，方便截图与分享
   // ?c=星团序号 直接展开某个星团；?p=星点序号（配合 c）直接选中一颗星看它的引力
+  const qSubs = (Q.get("offSubs") || "").split(",").filter(Boolean).map(Number).filter(Number.isFinite);
+  const qRings = (Q.get("offRings") || "").split(",").filter(Boolean).map(Number).filter(Number.isFinite);
   if(Q.has("fz")) setFocus(+Q.get("fz"));
   if(focus >= 0 && Q.has("c")){
     const ci = +Q.get("c");
@@ -1894,6 +2037,9 @@ function boot(){
       }
     }
   }
+  qSubs.forEach(w=>offSubs.add(w));
+  qRings.forEach(li=>offRings.add(li));
+  buildChips(); updateEmpty(); crumb(); syncUrl();
   requestAnimationFrame(frame);
 }
 boot();

@@ -55,35 +55,7 @@
 .chain-i.now .chain-b{color:var(--brand-deep)}
 @media (max-width:620px){.chain{padding:11px 12px}.chain-r{flex-direction:column;gap:4px}.chain-k{width:auto;padding-top:0}}
 
-  /* 单元图谱块（D-327）：跟 .chain 同一副壳，但内容是「点与点的先修」而不是「同主题在别的册」，
-     所以标题里写「知识图谱」、行名写「先会 / 解锁」，不跟链条的「前面讲过 / 后面还会」混用。 */
-  .ug{margin:0 0 18px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;
-      background:rgba(0,0,0,.014)}
-  .ug-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-  .ug-h b{font-size:14.5px;color:var(--ink)}
-  .ug-n{font-size:12px;color:var(--dim)}
-  .ug-go{margin-left:auto;font-size:12px;color:var(--brand-deep);text-decoration:none;
-         border:1px solid var(--brand-line);border-radius:999px;padding:2px 10px;white-space:nowrap}
-  .ug-go:hover{background:var(--brand-soft)}
-  .ug-r{display:flex;gap:12px;padding:5px 0;align-items:flex-start}
-  .ug-k{flex:0 0 46px;font-size:12px;color:var(--dim);padding-top:6px;letter-spacing:.04em}
-  .ug-l{flex:1;display:grid;gap:6px;min-width:0}
-  .ug-i{border-left:3px solid #cbd5e1;background:#fff;border-radius:0 8px 8px 0;padding:7px 10px}
-  .ug-i.hard{border-left-color:#ef4444}
-  .ug-t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-  .ug-b{font-size:11.5px;color:var(--dim)}
-  .ug-u{font-size:13.5px;color:var(--ink);font-weight:600}
-  .ug-w{font-size:11px;border-radius:999px;padding:0 7px;line-height:1.7;
-        background:#f1f5f9;color:#475569}
-  .ug-i.hard .ug-w{background:#fee2e2;color:#b91c1c}
-  .ug-c{font-size:11.5px;color:var(--dim)}
-  .ug-why{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.6}
-  .ug-empty{font-size:12.5px;color:var(--dim);padding:3px 0}
-  .ug-sup{margin-top:8px}
-  .ug-sup summary{font-size:12px;color:var(--dim);cursor:pointer}
-  .ug-sup-i{font-size:12.5px;color:var(--ink);padding:5px 0 0 12px;position:relative}
-  .ug-sup-i::before{content:"·";position:absolute;left:2px;color:var(--brand)}
-  @media (max-width:620px){.ug{padding:11px 12px}.ug-r{flex-direction:column;gap:4px}.ug-k{flex:none;padding-top:0}}
+  {{UG_CSS}}
 
   h3{font-size:15px;margin:22px 0 10px;color:var(--dim);font-weight:600;letter-spacing:.02em}
   h3:first-of-type{margin-top:14px}
@@ -1583,4 +1555,5 @@ if(want.get('j')) goAddl(want.get('j'));
 </script>
 </body>
 </html>
+
 

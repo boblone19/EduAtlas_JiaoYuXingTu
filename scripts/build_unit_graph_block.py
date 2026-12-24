@@ -50,6 +50,7 @@ def load_points():
     for p in pts:
         meta[p["id"]] = {
             "unit_id": p.get("unit_id"),
+            "key": ukey(p["book_id"], p.get("unit_id"), p.get("unit_index")),
             "unit_name": p.get("unit_name") or "",
             "bk": book_label(p["book_id"], p["grade"], p["semester"]),
             "book_id": p["book_id"],
@@ -57,6 +58,14 @@ def load_points():
             "sup": p["id"].startswith("c:sup-"),
         }
     return meta
+
+
+def ukey(book_id, unit_id, unit_index):
+    """单元键：有 unit_id 就用它（数学 / 英语），语文的 unit_id 是 null，退回「册#第N单元」。
+    语文册页左栏的单元号就是 u1..uN，所以这个键在页面上能直接对起来（见 build_web.py）。"""
+    if unit_id:
+        return unit_id
+    return "%s#u%s" % (book_id, unit_index)
 
 
 def main():
@@ -67,7 +76,7 @@ def main():
     units = {}
     u_bk, u_un = {}, {}
     for pid, m in meta.items():
-        uid = m["unit_id"]
+        uid = m["key"]
         if not uid:
             continue
         u_bk.setdefault(uid, m["bk"])
@@ -84,8 +93,8 @@ def main():
         ma, mb = meta.get(e["a"]), meta.get(e["b"])
         if not ma or not mb:
             continue
-        ua, ub = ma["unit_id"], mb["unit_id"]
-        if not ua or not ub:
+        ua, ub = ma["key"], mb["key"]
+        if not ua or not ub or "#uNone" in ua or "#uNone" in ub:
             continue
         if ua == ub:
             units[ua]["inUnit"] += 1
@@ -137,5 +146,6 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
 
 

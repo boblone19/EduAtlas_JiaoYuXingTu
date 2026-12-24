@@ -40,6 +40,11 @@ BOOK_NAME = {
     "chn-g6a": "语文 六年级上册", "chn-g6b": "语文 六年级下册",
 }
 BOOKS = list(BOOK_NAME)
+# 单元图谱块（D-327）：clean 图按单元聚合，跟 map3d-pair 的星团引力同一份事实。
+# 语文 concept 没有 unit_id，键是「册#第N单元」；文件不存在就整块不注入。
+GRAPH = ROOT / "data" / "derived" / "unit_graph_block.json"
+GRAPH_ALL = (json.loads(GRAPH.read_text(encoding="utf-8")).get("units", {})
+             if GRAPH.exists() else {})
 
 
 def read(p: Path) -> str:
@@ -203,9 +208,17 @@ def build_one(book: str) -> None:
         "addl": addl_meta,
     }
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    # 单元图谱块（D-327 同款）：语文的 concept 没有 unit_id，聚合键是「册#第N单元」，
+    # 页面左栏的单元号正好是 u1..uN，这里按册拼一下就能对上。
+    _g = {}
+    for _k, _v in GRAPH_ALL.items():
+        if _k.startswith(book + "#u"):
+            _g[_k.split("#", 1)[1]] = _v
+    graph_json = json.dumps(_g, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     # 知识扩展卡样式三科共用一份（templates/extra_cards.css），style.css 里不再重写
     css = (read(TPL / "tokens.css") + "\n" + read(TPL / "extra_cards.css") + "\n"
+           + read(TPL / "unit_graph.css") + "\n"
            + read(TPL / "style.css"))
     # 错题本与左栏目录两个模块六科共用，先内联它们，再内联语文自己的交互
     js = (read(TPL / "wrongbook.js") + "\n" + read(TPL / "sidenav.js") + "\n"
@@ -222,6 +235,7 @@ def build_one(book: str) -> None:
     html = (html.replace("{{TITLE}}", f"{BOOK_NAME.get(book, book)} · 学习乐园")
             .replace("{{BOOK_SHORT}}", short).replace("{{CSS}}", css)
             .replace("{{JS}}", js).replace("{{DATA}}", payload)
+            .replace("{{GRAPH_JSON}}", graph_json)
             .replace("{{ADDL_FOOT}}", addl_foot))
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     print(f"-> {(out_dir / 'index.html').relative_to(ROOT)}  {(out_dir / 'index.html').stat().st_size / 1024:.0f} KB")

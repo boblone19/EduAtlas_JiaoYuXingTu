@@ -17,6 +17,10 @@ DERIVED = ROOT / "data" / "derived" / "en"
 KNOW = ROOT / "data" / "knowledge" / "en"
 TPL = ROOT / "web" / "templates"
 OUT = ROOT / "output" / "web" / "en"
+# 单元图谱块（D-328）：clean 图按单元聚合，与 map3d-pair 星团卡同一份事实；缺文件就不注入。
+GRAPH = ROOT / "data" / "derived" / "unit_graph_block.json"
+GRAPH_ALL = (json.loads(GRAPH.read_text(encoding="utf-8")).get("units", {})
+             if GRAPH.exists() else {})
 
 PREFIX = {
     "en-g3a": "三年级上册", "en-g3b": "三年级下册",
@@ -220,6 +224,10 @@ def build(book: str) -> None:
     }
 
     stage = PREFIX.get(book, "")
+    # 单元图谱块（D-328）：键就是 unit_id（英语 concept 有 unit_id，跟数学同一个口径）
+    _uids = [u["unit_id"] for u in full]
+    graph_json = json.dumps({u: GRAPH_ALL[u] for u in _uids if u in GRAPH_ALL},
+                            ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     has_words = bool(n_words)
     junior = book in JUNIOR
     if junior:
@@ -247,6 +255,9 @@ def build(book: str) -> None:
     html = html.replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
     # 知识扩展卡样式与语文、数学共用一份（templates/extra_cards.css，D-291）
     html = html.replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
+    # 单元图谱块样式三科共用（templates/unit_graph.css，D-328）
+    html = html.replace("{{UG_CSS}}", (TPL / "unit_graph.css").read_text(encoding="utf-8"))
+    html = html.replace("{{GRAPH_JSON}}", graph_json)
     html = html.replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
     html = html.replace("{{TITLE}}", f"英语 {stage} · 课本学习页")
     html = html.replace("{{H1}}", f"英语 <em>{stage}</em>")

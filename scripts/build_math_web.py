@@ -284,6 +284,7 @@ def build_book(book: str) -> dict | None:
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
             .replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
+            .replace("{{UG_CSS}}", (TPL / "unit_graph.css").read_text(encoding="utf-8"))
             .replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
             .replace("{{BOOK_TITLE}}", f"数学 <em>{BOOK_NAME[book]}</em>")
             # 浏览器标签栏只认纯文本，带 <em> 会把标签名露成一行源码
