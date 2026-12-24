@@ -39,6 +39,16 @@ font-weight:600;letter-spacing:.12em;padding:5px 18px 6px;border-radius:0 0 12px
 .box.observe{background:var(--blue-soft)}.box.observe .tag{background:var(--blue-tag);color:#0a4f92}
 .box.think{background:var(--warm-soft)}.box.think .tag{background:var(--warm-tag);color:var(--warm-ink)}
 .box.explore{background:var(--green-soft)}.box.explore .tag{background:var(--green-tag);color:var(--green-ink)}
+/* 第三章起出现第四个栏目「归纳」：教材是淡紫灰底 + 深蓝紫标签 */
+.box.sum{background:#eae8f2}.box.sum .tag{background:#cac7de;color:#464478}
+/* 「问题 1」「习题」这种蓝色小标签：教材上题号与题干同段，字号比正文小、颜色取栏目标题蓝 */
+span.qno{font-family:"Microsoft YaHei",sans-serif;font-weight:600;font-size:15px;color:#0a6b9b;
+margin-right:.35em}
+/* 教材上并排在图右侧的旁注：版心放不下并排时改放图注之后，不用 float */
+p.side{font-size:14px;color:#555;border-left:2px solid #cfe3ee;padding:2px 0 2px 10px;
+margin:8px 0 12px}
+/* 多行等式：外层居中、内层左对齐，靠全角空格对齐等号 */
+span.eqblock{display:inline-block;text-align:left}
 .box p:last-child{margin-bottom:0}
 aside.note{float:right;clear:right;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -126,6 +136,20 @@ table.ntab.c8 th,table.ntab.c8 td{border:1px solid #a8bace;padding:9px 12px;text
 vertical-align:middle;font-weight:400}
 table.ntab.c8 thead th{background:#dce8f6;font-weight:600;color:#243447}
 table.ntab.c8 td.blank{height:140px}
+/* 分段函数：教材是一个大括号套若干「式子，条件」行。括号按行数纵向拉高（只拉高不变宽），
+   行内各行左对齐到同一竖线，整体与正文基线居中。 */
+span.pw{display:inline-flex;align-items:center;vertical-align:middle;margin:0 3px}
+span.pw .br{flex:none;font-size:2.1em;line-height:1;transform-origin:center center;margin-right:2px}
+/* 行块必须是 inline-block：flex column 会忽略 <br>，还会把内容挤成逐字竖排 */
+span.pw .ln{display:inline-block;flex:none;font-size:.87em;line-height:1.6;text-align:left;
+white-space:nowrap}
+/* 区间表（表 3.1-2 / 3.1-3）右列的数轴小图：按原页行高裁一条，固定高度不跟单元格撑开 */
+table.ntab.mtx td img.axis{height:34px;width:auto;display:block;margin:1px auto}
+/* 年份、成绩这种列多的表：缩字号、不换行，否则 eleven 列会把版心撑破 */
+table.ntab.mtx.dense{font-size:13.5px;line-height:1.6}
+table.ntab.mtx.dense th,table.ntab.mtx.dense td{padding:6px 5px;white-space:nowrap}
+/* 表 3.1-5 那种「区间 + 税率 + 扣除数」：区间列居中放开，数字列右对齐 */
+table.ntab.mtx td.num{text-align:right;font-variant-numeric:tabular-nums}
 footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
 line-height:1.9}
 @media (max-width:1080px){

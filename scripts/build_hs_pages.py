@@ -32,6 +32,7 @@ CSS = (ROOT / "web/templates/hs_section.css").read_text(encoding="utf-8")
 CHAPTERS = {
     "1": "第一章 集合与常用逻辑用语",
     "2": "第二章 一元二次函数、方程和不等式",
+    "3": "第三章 函数的概念与性质",
 }
 
 SECTIONS = [
@@ -43,6 +44,7 @@ SECTIONS = [
     ("2.1", 44, 50, "等式性质与不等式性质"),
     ("2.2", 51, 56, "基本不等式"),
     ("2.3", 57, 62, "二次函数与一元二次方程、不等式"),
+    ("3.1", 67, 81, "函数的概念及其表示"),
 ]
 SKIP = set()             # 1.2 已进管线（原人工定稿页在 D-346 之前）
 
@@ -59,12 +61,12 @@ SUMMARIES = [
 EXTRA = {}
 STOP_TEXT = {}
 
-BOX_CLS = {"观察": "observe", "思考": "think", "探究": "explore"}
+BOX_CLS = {"观察": "observe", "思考": "think", "探究": "explore", "归纳": "sum"}
 
 EXAMPLE_RE = re.compile(r"^(例\s*\d+)\s*(.*)$", re.S)
 SOL_RE = re.compile(r"^(解|证明|证)\s*[:：]\s*(.*)$", re.S)
 
-KEEP = re.compile(r"(</?(?:sup|sub)>|<span class=\"(?:frac|fn|fd)\">|</?span>)")
+KEEP = re.compile(r"(</?(?:sup|sub)>|<span class=\"(?:frac|fn|fd|qno)\">|</?span>)")
 
 NUMBER_ONLY = re.compile(r"^\d+(\.\d+)+$")
 # 填空位：内容 + 2 个以上空格 + 内容；并列小题之间「；    （2）」那种大空档后面是「（」，
@@ -327,6 +329,8 @@ def _reshape(sec, blocks):
         return blocks
     if sec == "2.3":
         return _reshape_23(blocks)
+    if sec == "3.1":
+        return _reshape_31(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -641,7 +645,7 @@ def build(sec, a, b, title):
 %(body)s
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
-</article></div></body></html>""" % dict(sec=sec, title=title, css=CSS, toc="\n".join(toc),
+</article></div></body></html>""" % dict(sec=sec, title=title, css=CSS, toc=toc,
                                      chname=chname, a=a, b=b, body="\n".join(parts))
     dst = OUT / ("math-a-g1a-%s.html" % sec.replace(".", "-"))
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -675,6 +679,115 @@ def _table_c8():
         '<td class="blank">&nbsp;</td></tr>'
         '</tbody></table>'
     )
+
+
+def _crop(page, rect, name, scale=3, pad=6):
+    """按原页坐标裁一条小图（表格里的数轴、跨页拼起来的连图都走这里）。
+
+    `fig_html` 裁的是「一簇矢量」并按上下正文行收边；这里要的是「按我给的矩形切一条」，
+    不能复用它——表格的行线会被当成图边界。
+    """
+    import io
+
+    import pymupdf as fitz
+    from PIL import Image
+
+    pm = doc()[page - 1].get_pixmap(clip=fitz.Rect(*rect), matrix=fitz.Matrix(scale, scale))
+    im = Image.open(io.BytesIO(pm.tobytes("png"))).convert("RGB")
+    mask = im.convert("L").point(lambda v: 0 if v > 246 else 255)
+    bb = mask.getbbox()
+    if bb:
+        im = im.crop((max(0, bb[0] - pad), max(0, bb[1] - pad),
+                      min(im.width, bb[2] + pad), min(im.height, bb[3] + pad)))
+    dst = OUT / "img" / name
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    im.save(dst)
+    return "img/" + name
+
+
+def _pw(rows, lead="", tail=""):
+    """分段函数：lead（「y=」这种）+ 大括号 + 若干行「式子，条件」。
+
+    括号是个字，纵向按行数 scaleY 拉高；`_sys` 那套 1.5em 的括号只够两行。
+    """
+    scale = 0.62 * len(rows) + 0.4
+    return ('%s<span class="pw"><span class="br" style="transform:scaleY(%.2f)">{</span>'
+            '<span class="ln">%s</span></span>%s' % (lead, scale, "<br>".join(rows), tail))
+
+
+def _t311():
+    """表 3.1-1 恩格尔系数：11 列，抽取只剩「年份y2012…」两串粘连字。"""
+    years = "2012 2013 2014 2015 2016 2017 2018 2019 2020 2021".split()
+    vals = "32.0 30.1 30.0 29.7 29.3 28.6 27.7 27.6 29.2 28.6".split()
+    th = "".join("<td>%s</td>" % y for y in years)
+    td = "".join("<td>%s</td>" % v for v in vals)
+    return ('<table class="ntab mtx dense"><caption>表 3.1-1　我国城镇居民恩格尔系数变化情况</caption>'
+            '<tbody><tr><th>年份 <i>y</i></th>%s</tr>'
+            '<tr><th>恩格尔系数 <i>r</i>（%%）</th>%s</tr></tbody></table>' % (th, td))
+
+
+def _t312():
+    """表 3.1-2 有限区间：右列四条数轴按原页行线各切一条。
+
+    行线（p71）y=657.8/680.5/703.1/725.8/748.5，数轴列 x≈276–400。
+    """
+    y = [657.8, 680.5, 703.1, 725.8, 748.5]
+    left = ["［<i>a</i>，<i>b</i>］", "（<i>a</i>，<i>b</i>）",
+            "［<i>a</i>，<i>b</i>）", "（<i>a</i>，<i>b</i>］"]
+    rows = []
+    for i, lab in enumerate(left):
+        img = _crop(71, (276, y[i] + 1.2, 400, y[i + 1] - 1.2), "ax312-%d.png" % (i + 1))
+        rows.append('<tr><td>%s</td><td><img class="axis" src="%s" alt="数轴"></td></tr>'
+                    % (lab, img))
+    return ('<table class="ntab mtx"><caption>表 3.1-2</caption>'
+            '<thead><tr><th>区间</th><th>数轴表示</th></tr></thead><tbody>%s</tbody></table>'
+            % "".join(rows))
+
+
+def _t313():
+    """表 3.1-3 无限区间：行线（p72）y=160.0/188.3/216.7/245.0/273.3，数轴列 x≈284–414。"""
+    y = [160.0, 188.3, 216.7, 245.0, 273.3]
+    left = ["［<i>a</i>，+∞）", "（<i>a</i>，+∞）",
+            "（−∞，<i>b</i>］", "（−∞，<i>b</i>）"]
+    rows = []
+    for i, lab in enumerate(left):
+        img = _crop(72, (284, y[i] + 1.2, 414, y[i + 1] - 1.2), "ax313-%d.png" % (i + 1))
+        rows.append('<tr><td>%s</td><td><img class="axis" src="%s" alt="数轴"></td></tr>'
+                    % (lab, img))
+    return ('<table class="ntab mtx"><caption>表 3.1-3</caption>'
+            '<thead><tr><th>区间</th><th>数轴表示</th></tr></thead><tbody>%s</tbody></table>'
+            % "".join(rows))
+
+
+def _t314():
+    """表 3.1-4 三名同学的六次成绩：两层表头（姓名 / 测试序号跨六列）。"""
+    head = "".join("<th>第%d次</th>" % i for i in range(1, 7))
+    rows = [("王 伟", "98 87 91 92 88 95"),
+            ("张 城", "90 76 88 75 86 80"),
+            ("赵 磊", "68 65 73 72 75 82"),
+            ("班级平均分", "88.2 78.3 85.4 80.3 75.7 82.6")]
+    body = "".join('<tr><th>%s</th>%s</tr>' % (n, "".join("<td>%s</td>" % v for v in vs.split()))
+                   for n, vs in rows)
+    return ('<table class="ntab mtx dense"><caption>表 3.1-4</caption><thead>'
+            '<tr><th rowspan="2">姓　名</th><th colspan="6">测试序号</th></tr>'
+            '<tr>%s</tr></thead><tbody>%s</tbody></table>' % (head, body))
+
+
+def _t315():
+    """表 3.1-5 个税税率表：四列，区间一列按原页抄（含全角括号与千分位空格）。"""
+    rows = [("1", "［0，36 000］", "3", "0"),
+            ("2", "（36 000，144 000］", "10", "2 520"),
+            ("3", "（144 000，300 000］", "20", "16 920"),
+            ("4", "（300 000，420 000］", "25", "31 920"),
+            ("5", "（420 000，660 000］", "30", "52 920"),
+            ("6", "（660 000，960 000］", "35", "85 920"),
+            ("7", "（960 000，+∞）", "45", "181 920")]
+    body = "".join(
+        '<tr><td>%s</td><td>%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % r
+        for r in rows)
+    return ('<table class="ntab mtx"><caption>表 3.1-5</caption><thead><tr>'
+            '<th>级数</th><th>全年应纳税所得额所在区间</th><th>税率（%）</th><th>速算扣除数</th>'
+            '</tr></thead><tbody>' + body + '</tbody></table>')
 
 
 def _q2():
@@ -1268,6 +1381,508 @@ def _reshape_23(blocks):
     _fix_text(blocks, "√x<sup>2</sup>-4x+9", "√(x<sup>2</sup>-4x+9)")
     _fix_text(blocks, "√-2x<sup>2</sup>+12x-18", "√(-2x<sup>2</sup>+12x-18)")
     return blocks
+
+
+# ---------------------------------------------------------------- 3.1
+# 3.1 是必修一里「表 + 图 + 分段函数」三样都密的第一个节，自动抽取能过的部分很少：
+#   五张表（3.1-1…3.1-5）结构全抽不出来，只剩粘连字；
+#   图 3.1-1（AQI）与练习第 2 题（温度走势）根本没被识别成 figure，页面上只有图注；
+#   分段函数的大括号被切成 4~7 个互不相接的 item，行序还错（例 3 的（3）（4）、例 8 的 7 行）。
+# 所以这一节按原页逐段手写，自动结果只留纯叙述段与已经正确的图。
+SUB31 = re.compile(r"(?<![A-Za-z0-9])([ABC])([1-4])(?![0-9])")
+_QNO = re.compile(r"^(问题\s*\d+)\s*")
+
+
+def _T(s):
+    """3.1 正文段：只补数集下标（A₁…C₄）。
+
+    不要再 esc/fillify——render() 里已经统一做过，这里再转一次会把 `&lt;` 变成
+    `&amp;lt;`，页面上就会出现字面的 `a&lt;b`。
+    """
+    return SUB31.sub(r"\1<sub>\2</sub>", s)
+
+
+def _P31(html, cls=""):
+    return "<p%s>%s</p>" % (' class="%s"' % cls if cls else "", html)
+
+
+def _eq31(html, tag=""):
+    t = '<span class="tag">%s</span>' % tag if tag else ""
+    return '<p class="eq">%s%s</p>' % (html, t)
+
+
+def _reshape_31(blocks):
+    out = []
+    figs = {i: b for i, b in enumerate(blocks) if b["kind"] == "figure"}
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def keep(b):
+        x = dict(b)
+        if x.get("text"):
+            x["text"] = _T(x["text"])
+        # 「问题 1」「问题 2」在教材上是蓝色小标签，和手写的「问题 3」「问题 4」统一
+        m = _QNO.match(x.get("text") or "")
+        if m and x["kind"] == "para":
+            x["text"] = ('<span class="qno">%s</span>'
+                         % m.group(1).replace("问题", "问题 ")) + x["text"][m.end():]
+        out.append(x)
+
+    def drop():
+        pass
+
+    def frac(a, b):
+        return _frac(a, b)
+
+    for i, b in enumerate(blocks):
+        k = b["kind"]
+        t = b.get("text") or ""
+
+        # 章名由页头承担
+        if k == "h1":
+            continue
+
+        # ---- p67：复兴号照片是右栏绕排，必须排在「这里，t 和 s……」之前
+        if i == 5:
+            raw('<div class="figside fit">%s</div>' % fig_html(figs[6]))
+            keep(b)
+            continue
+        if i == 6:
+            continue
+
+        # ---- 问题 1 用更精确的语言（① 单独成行）
+        if i == 10:
+            head, tail = t.split("s=350t．①", 1)
+            raw(_P31(_T(head) + " "))
+            raw(_eq31("s=350<i>t</i>．", "①"))
+            raw(_P31(_T(tail)))
+            continue
+
+        # ---- 问题 2 的工资函数（② 单独成行）
+        if i == 12:
+            head, tail = t.split("w=350d．②", 1)
+            raw(_P31(_T(head)))
+            raw(_eq31("w=350<i>d</i>．", "②"))
+            raw(_P31(_T(tail)))
+            continue
+
+        # ---- 问题 3 之后补 AQI 图（图 3.1-1 没被识别成 figure）
+        if i == 14:
+            raw(_P31('<span class="qno">问题 3</span>图 3.1-1 是某市某日的空气质量指数（Air Quality Index，'
+                     '简称 AQI）变化图．如何根据该图确定这一天内任一时刻 <i>t</i> h 的空气质量指数（AQI）'
+                     '的值 <i>I</i>？你认为这里的 <i>I</i> 是 <i>t</i> 的函数吗？'))
+            raw('<figure class="fig"><img src="%s" alt="图 3.1-1"></figure>'
+                % _crop(68, (100, 342, 508, 512), "aqi31.png", pad=3))
+            raw('<p class="figcap">图 3.1-1</p>')
+            continue
+
+        # ---- 问题 4：恩格尔系数分式被抽成「食总物支支出出金金额额」
+        if i == 17:
+            raw(_P31('<span class="qno">问题 4</span>国际上常用恩格尔系数 <i>r</i>（<i>r</i>='
+                     + frac("食物支出金额", "总支出金额") + "×100%）反映一个地区人民生活质量的高低，"
+                     "恩格尔系数越低，生活质量越高．表 3.1-1 是我国城镇居民恩格尔系数变化情况．"))
+            continue
+
+        # ---- 表 3.1-1：表题进 caption，正文那行「表 3.1-1 我国…」去掉
+        if i == 18:
+            raw(_t311())
+            continue
+        if i == 19:
+            continue
+
+        # ---- 「归纳」栏：教材是第四个栏目框，抽取只剩框内一段话
+        if i == 22:
+            raw('<div class="box sum"><div class="tag">归纳</div>%s</div>' % _P31(_T(t)))
+            continue
+
+        # ---- 函数定义：记作 y=f(x) 单独成行
+        if i == 28:
+            head, tail = t.split("记作y=f（x），x∈A．", 1)
+            raw(_P31(_T(head)))
+            raw(_eq31("<i>y</i>=<i>f</i>(<i>x</i>)，<i>x</i>∈<i>A</i>．"))
+            raw(_P31(_T(tail)))
+            continue
+
+        # ---- 值域的枚举跨行被切成 para + item，并回一段
+        if i == 30:
+            raw(_P31(_T(t + blocks[31]["text"])))
+            continue
+        if i == 31:
+            continue
+
+        # ---- 二次函数值域：分式坏成 {y|y≥(4acb/4a)-²}
+        if i == 33:
+            f = frac("4ac−b<sup>2</sup>", "4a")
+            raw(_P31(
+                "二次函数 <i>y</i>=<i>ax</i><sup>2</sup>+<i>bx</i>+<i>c</i>（<i>a</i>≠0）的定义域是 <b>R</b>，"
+                "值域是 <i>B</i>．当 <i>a</i>&gt;0 时，<i>B</i>={y|y≥" + f + "}；"
+                "当 <i>a</i>&lt;0 时，<i>B</i>={y|y≤" + f + "}．"
+                "对应关系 <i>f</i> 把 <b>R</b> 中的任意一个数 <i>x</i>，对应到 <i>B</i> 中唯一确定的数 "
+                "<i>ax</i><sup>2</sup>+<i>bx</i>+<i>c</i>（<i>a</i>≠0）．"))
+            continue
+
+        # ---- 3.1.1 练习第 1 题（炮弹）：题干跨 item/para 两段，h=130t−5t² 另起一行
+        if i == 42:
+            raw(_P31("1. 一枚炮弹发射后，经过 26 s 落到地面击中目标．炮弹的射高为 845 m，"
+                     "且炮弹距地面的高度 <i>h</i>（单位：m）与时间 <i>t</i>（单位：s）的关系为"))
+            raw(_eq31("<i>h</i>=130<i>t</i>−5<i>t</i><sup>2</sup>．", "①"))
+            raw(_P31("求①所表示的函数的定义域与值域，并用函数的定义描述这个函数．"))
+            continue
+        if i == 43:
+            continue
+
+        # ---- 练习第 2 题：温度走势图（蓝底折线）同样没被识别成 figure
+        if i == 47:
+            raw('<figure class="fig"><img src="%s" alt="（第 2 题）"></figure>'
+                % _crop(71, (88, 116, 493, 203), "temp31.png", pad=3))
+            raw('<p class="figcap">（第 2 题）</p>')
+            continue
+
+        # ---- 练习第 3 题：题干里的「（第3题）」移到图注
+        if i == 48:
+            raw(_P31("3. 集合 <i>A</i>，<i>B</i> 与对应关系 <i>f</i> 如下图所示："))
+            raw('<figure class="fig">%s</figure>' % fig_html(figs[49]))
+            raw('<p class="figcap">（第 3 题）</p>')
+            continue
+        if i == 49:
+            continue
+
+        # ---- 表 3.1-2 / 3.1-3：右列是数轴图，按行线各切一条
+        if i == 59:
+            raw(_t312())
+            continue
+        if i in (60, 61):
+            continue
+        if i == 64:
+            raw(_t313())
+            continue
+        if i in (65, 66):
+            continue
+
+        # ---- 例 2（2）：f(−3) 与 f(2/3) 两个代入各占一行，抽取把分式切成了碎块
+        if i == 74:
+            raw(_P31(
+                "（2）将 −3 与 " + frac("2", "3") + " 代入解析式，有"))
+            raw(_eq31("<i>f</i>(−3)=√(−3+3)+" + frac("1", "−3+2") + "=0−1=−1，"))
+            raw(_eq31("<i>f</i>(" + frac("2", "3") + ")=√(" + frac("2", "3")
+                      + "+3)+" + frac("1", frac("2", "3") + "+2")
+                      + "=√" + frac("11", "3") + "+" + frac("3", "8")
+                      + "=" + frac("√33", "3") + "+" + frac("3", "8") + "．"))
+            continue
+
+        # ---- 例 2（3）：f(a−1) 的分母被咬坏（a1+2）
+        if i == 76:
+            raw(_P31(
+                "<i>f</i>(<i>a</i>)=√(<i>a</i>+3)+" + frac("1", "<i>a</i>+2") + "；"
+                "<i>f</i>(<i>a</i>−1)=√(<i>a</i>−1+3)+" + frac("1", "<i>a</i>−1+2")
+                + "=√(<i>a</i>+2)+" + frac("1", "<i>a</i>+1") + "．"))
+            continue
+
+        # ---- 例 3 的四个选项排成 2×2（教材是两列对齐）
+        if i == 81:
+            raw(_P31("（1）<i>y</i>=(√<i>x</i>)<sup>2</sup>；　　　　"
+                     "（2）<i>u</i>=∛(<i>v</i><sup>3</sup>)；"))
+            continue
+        if i == 82:
+            raw(_P31("（3）<i>y</i>=√(<i>x</i><sup>2</sup>)；　　　　"
+                     "（4）<i>m</i>=" + frac("<i>n</i><sup>2</sup>", "<i>n</i>") + "．"))
+            continue
+        if i == 85:
+            raw(_P31("（2）<i>u</i>=∛(<i>v</i><sup>3</sup>)=<i>v</i>（<i>v</i>∈<b>R</b>），"
+                     "它与函数 <i>y</i>=<i>x</i>（<i>x</i>∈<b>R</b>）不仅对应关系相同，"
+                     "而且定义域也相同，所以这个函数与函数 <i>y</i>=<i>x</i>（<i>x</i>∈<b>R</b>）"
+                     "是同一个函数．"))
+            continue
+
+        # ---- 例 3（3）：分段函数被拆成「{-x，x<0，」「{x，x≥0，」两片，中间夹着正文
+        if i == 86:
+            raw(_P31("（3）<i>y</i>=√(<i>x</i><sup>2</sup>)=|<i>x</i>|="
+                     + _pw(["−<i>x</i>，<i>x</i>&lt;0，", "<i>x</i>，<i>x</i>≥0，"],
+                           tail="　它与函数 <i>y</i>=<i>x</i>（<i>x</i>∈<b>R</b>）")))
+            continue
+        if i in (87, 88):
+            continue
+        if i == 89:
+            raw(_P31(
+                "的定义域都是实数集 <b>R</b>，但是当 <i>x</i>&lt;0 时，它的对应关系与函数 "
+                "<i>y</i>=<i>x</i>（<i>x</i>∈<b>R</b>）不相同．所以这个函数与函数 "
+                "<i>y</i>=<i>x</i>（<i>x</i>∈<b>R</b>）不是同一个函数．"))
+            continue
+
+        # ---- 例 3（4）：m=n²/n 的分子指数被甩到分式外面
+        if i == 90:
+            raw(_P31("（4）<i>m</i>=" + frac("<i>n</i><sup>2</sup>", "<i>n</i>")
+                     + "=<i>n</i>（<i>n</i>∈{<i>n</i>|<i>n</i>≠0}），"
+                     "它与函数 <i>y</i>=<i>x</i>（<i>x</i>∈<b>R</b>）"))
+            continue
+        if i == 91:
+            raw(_P31("的对应关系相同但定义域不相同．所以这个函数与函数 "
+                     "<i>y</i>=<i>x</i>（<i>x</i>∈<b>R</b>）不是同一个函数．"))
+            continue
+
+        # ---- 例 4：解析法那行公式单独居中；列表法的表格手写；旁边的误裁碎图去掉
+        if i == 111:
+            raw(_P31("用解析法可将函数 <i>y</i>=<i>f</i>(<i>x</i>) 表示为"))
+            raw(_eq31("<i>y</i>=5<i>x</i>，<i>x</i>∈{1，2，3，4，5}．"))
+            continue
+        if i == 113:
+            cells = "".join("<td class=\"num\">%d</td>" % v for v in (1, 2, 3, 4, 5))
+            vals = "".join("<td class=\"num\">%d</td>" % v for v in (5, 10, 15, 20, 25))
+            raw('<table class="ntab mtx"><tr><th class="rh">笔记本数 <i>x</i></th>%s</tr>'
+                '<tr><th class="rh">钱数 <i>y</i></th>%s</tr></table>' % (cells, vals))
+            continue
+        if i in (114, 115):
+            continue
+        if i == 116:
+            raw(_P31("用图象法可将函数 <i>y</i>=<i>f</i>(<i>x</i>) 表示为图 3.1-2．"))
+            continue
+        if i == 117:
+            raw('<figure class="fig">%s</figure>' % fig_html(b))
+            continue
+        if i == 118:
+            raw('<p class="figcap">图 3.1-2</p>')
+            continue
+        # 教材上「判断图形是不是函数图象」的思考框在图的右栏，版心放不下并排
+        if i == 102:
+            raw('<p class="side">函数图象既可以是光滑的曲线，也可以是直线、折线、离散的点等．'
+                '那么判断一个图形是不是函数图象的依据是什么？</p>')
+            continue
+
+        # ---- 例 5：分段被压成一行「y={{-x，x<0，{x，x≥0．」
+        if i == 121:
+            raw(_P31("解：由绝对值的概念，我们有"))
+            raw(_eq31(_pw(["−<i>x</i>，<i>x</i>&lt;0，", "<i>x</i>，<i>x</i>≥0．"], lead="<i>y</i>=")))
+            raw(_P31("所以，函数 <i>y</i>=|<i>x</i>| 的图象如图 3.1-3 所示．"))
+            continue
+
+        # ---- 分段函数的定义段：教材原句被图里的大括号切断后错切重组
+        if i == 124:
+            raw(_P31("像例 5 中 " + _pw(["−<i>x</i>，<i>x</i>&lt;0，", "<i>x</i>，<i>x</i>≥0"],
+                                       lead="<i>y</i>=")
+                     + " 这样的函数称为分段函数．生活中，有很多可以用分段函数描述的实际问题，"
+                     "如出租车的计费、个人所得税纳税额等．"))
+            continue
+
+        # ---- 例 6（2）：「由中函数取值的情况」缺「图」字
+        if i == 135:
+            raw(_P31("（2）由图中函数取值的情况，结合函数 <i>M</i>(<i>x</i>) 的定义，"
+                     "可得函数 <i>M</i>(<i>x</i>) 的图象（图 3.1-5）．"))
+            continue
+
+        # ---- 例 6 的 M(x) 解析式：三行分段
+        if i == 138:
+            raw(_P31("结合图 3.1-5，得出函数 <i>M</i>(<i>x</i>) 的解析式为"))
+            raw(_eq31(_pw(["（<i>x</i>+1）<sup>2</sup>，<i>x</i>≤−1，",
+                           "<i>x</i>+1，−1&lt;<i>x</i>≤0，",
+                           "（<i>x</i>+1）<sup>2</sup>，<i>x</i>&gt;0．"], lead="<i>M</i>(<i>x</i>)=")))
+            continue
+
+        # ---- 3.1.2 练习第 1 题：圆柱图是右栏绕排，必须排在题干之前
+        if i == 141:
+            raw(_figside(figs[144], "（第 1 题）", fit=True))
+            raw(_P31("1. 如图，把直截面半径为 25 cm 的圆柱形木头锯成直截面为矩形的木料，"
+                     "如果矩形的一边长为 <i>x</i>（单位：cm），面积为 <i>y</i>（单位：cm<sup>2</sup>），"
+                     "把 <i>y</i> 表示为 <i>x</i> 的函数．"))
+            continue
+        if i == 144:
+            continue
+        if i == 145:
+            raw(_P31("（1）画出函数 <i>f</i>(<i>x</i>)，<i>g</i>(<i>x</i>) 的图象；"))
+            continue
+
+        # ---- 表 3.1-4
+        if i == 149:
+            raw(_t314())
+            continue
+        if i == 150:
+            continue
+
+        # ---- 例 7 的图 3.1-6：图上、图注、旁注按原页顺序（旁注在图右侧，改放图注后）
+        if i == 154:
+            raw('<figure class="fig">%s</figure>' % fig_html(b))
+            raw('<p class="figcap">图 3.1-6</p>')
+            raw('<p class="side">为了更容易看出一个同学的学习情况，我们将表示每位同学成绩的函数图象'
+                '（离散的点）用虚线连接．</p>')
+            continue
+        if i in (155, 156):
+            continue
+
+        # ---- 例 8 题干：左右栏交叉错切，两个公式与右栏旁注要按原页重排
+        if i == 157:
+            raw('<div class="example"><p><span class="no">例 8</span>'
+                "依法纳税是每个公民应尽的义务，个人取得的所得应依照《中华人民共和国个人所得税法》"
+                "向国家缴纳个人所得税（简称个税）．2019 年 1 月 1 日起，个税税额根据应纳税所得额、"
+                "税率和速算扣除数确定，计算公式为</p></div>")
+            raw(_eq31("个税税额=应纳税所得额×税率−速算扣除数．", "①"))
+            raw(_P31("应纳税所得额的计算公式为"))
+            raw(_eq31("应纳税所得额=综合所得收入额−基本减除费用−专项扣除−专项附加扣除"
+                      "−依法确定的其他扣除．", "②"))
+            raw('<p class="side">“综合所得”包括工资、薪金，劳务报酬，稿酬，特许权使用费；'
+                '“专项扣除”包括居民个人按照国家规定的范围和标准缴纳的基本养老保险、基本医疗保险、'
+                '失业保险等社会保险费和住房公积金等；“专项附加扣除”包括子女教育、继续教育、大病医疗、'
+                '住房贷款利息或者住房租金、赡养老人等支出．</p>')
+            raw(_P31("其中，“基本减除费用”（免征额）为每年 60 000 元．税率与速算扣除数见表 3.1-5．"))
+            continue
+        if i == 158:
+            continue
+
+        # ---- 表 3.1-5
+        if i == 159:
+            raw(_t315())
+            continue
+
+        # ---- 例 8 两小问：右栏旁注「专项扣除、专项附加扣除之外…」被塞进了题干中间
+        if i == 160:
+            raw(_P31("（1）设全年应纳税所得额为 <i>t</i>，应缴纳个税税额为 <i>y</i>，求 <i>y</i>=<i>f</i>(<i>t</i>)，"
+                     "并画出图象；"))
+            raw(_P31("（2）小王全年综合所得收入额为 117 600 元，假定缴纳的基本养老保险、"
+                     "基本医疗保险、失业保险等社会保险费和住房公积金占综合所得收入额的比例分别是 "
+                     "8%，2%，1%，9%，专项附加扣除是 9 600 元，依法确定其他扣除是 560 元，"
+                     "那么他全年应缴纳多少综合所得个税？"))
+            raw('<p class="side">专项扣除、专项附加扣除之外，由国务院决定以扣除方式减少纳税的'
+                '优惠政策规定的费用．</p>')
+            continue
+
+        # ---- 例 8 的分析：教材分「第一步/第二步/第三步」三行
+        if i == 161:
+            raw(_P31("分析：根据个税产生办法，可按下列步骤计算应缴纳个税税额："))
+            raw(_P31("第一步，根据②计算出应纳税所得额 <i>t</i>；", "sub"))
+            raw(_P31("第二步，由 <i>t</i> 的值并根据表 3.1-5 得出相应的税率与速算扣除数；", "sub"))
+            raw(_P31("第三步，根据①计算出个税税额 <i>y</i> 的值．", "sub"))
+            continue
+
+        # ---- 例 8（1）的七行分段：抽取切成 4 片且行序打乱
+        if i == 163:
+            raw(_P31("解：（1）根据表 3.1-5，可得函数 <i>y</i>=<i>f</i>(<i>t</i>) 的解析式为"))
+            raw(_eq31(_pw(["0.03<i>t</i>，0≤<i>t</i>≤36 000，",
+                           "0.1<i>t</i>−2 520，36 000&lt;<i>t</i>≤144 000，",
+                           "0.2<i>t</i>−16 920，144 000&lt;<i>t</i>≤300 000，",
+                           "0.25<i>t</i>−31 920，300 000&lt;<i>t</i>≤420 000，",
+                           "0.3<i>t</i>−52 920，420 000&lt;<i>t</i>≤660 000，",
+                           "0.35<i>t</i>−85 920，660 000&lt;<i>t</i>≤960 000，",
+                           "0.45<i>t</i>−181 920，<i>t</i>&gt;960 000．"],
+                           lead="<i>y</i>="), "③"))
+            continue
+        if i in (164, 165, 166):
+            continue
+
+        # ---- 例 8（2）的三行推导：按原页把等号对齐成三行
+        if i == 170:
+            raw(_P31("（2）根据②，小王全年应纳税所得额为"))
+            raw(_eq31('<span class="eqblock">'
+                      '<i>t</i>=117 600−60 000−117 600×（8%+2%+1%+9%）−9 600−560<br>'
+                      '　=0.8×117 600−70 160<br>'
+                      '　=23 920．</span>'))
+            continue
+
+        # ---- 例 8（2）的第二句要补千分位空格（抽取是连写的 23920）
+        if i == 171:
+            raw(_P31("将 <i>t</i> 的值代入③，得 <i>y</i>=0.03×23 920=717.6．"))
+            continue
+
+        # ---- 习题 3.1 的标题要显示成「习题 3.1」
+        if i == 184:
+            raw('<h2 class="sub">习题 3.1</h2>')
+            continue
+
+        # ---- 习题 1：两个分式都被咬坏（x4- / √4x-）
+        if i == 187:
+            raw(_P31("（1）<i>f</i>(<i>x</i>)=" + frac("3<i>x</i>", "<i>x</i>−4")
+                     + "；　　　　（2）<i>f</i>(<i>x</i>)=√(<i>x</i><sup>2</sup>)；"))
+            continue
+        if i == 188:
+            raw(_P31("（3）<i>f</i>(<i>x</i>)=" + frac("6", "<i>x</i><sup>2</sup>−3<i>x</i>+2")
+                     + "；　　　　（4）<i>f</i>(<i>x</i>)="
+                     + frac("√(4−<i>x</i>)", "<i>x</i>−1") + "．"))
+            continue
+
+        # ---- 习题 2（1）（3）：分式与根式都被切开
+        if i == 190:
+            raw(_P31("（1）<i>f</i>(<i>x</i>)=<i>x</i>−1，<i>g</i>(<i>x</i>)="
+                     + frac("<i>x</i><sup>2</sup>", "<i>x</i>") + "−1；"))
+            continue
+        if i == 192:
+            continue
+        if i == 193:
+            raw(_P31("（3）<i>f</i>(<i>x</i>)=<i>x</i><sup>2</sup>，<i>g</i>(<i>x</i>)=∛(<i>x</i><sup>6</sup>)．"))
+            continue
+
+        # ---- 习题 5：分母被咬成 x6-
+        if i == 198:
+            raw(_P31("5. 已知函数 <i>f</i>(<i>x</i>)=" + frac("<i>x</i>+2", "<i>x</i>−6") + "，"))
+            continue
+
+        # ---- 习题 7：分段函数被拆成三段、并且和（2）交错
+        if i == 203:
+            raw(_P31("7. 画出下列函数的图象："))
+            raw(_P31("（1）<i>f</i>(<i>x</i>)="
+                     + _pw(["0，<i>x</i>≤0，", "1，<i>x</i>&gt;0；"])))
+            continue
+        if i in (204, 205):
+            continue
+
+        # ---- 习题 8：矩形图是右栏绕排，必须排在题干之前
+        if i == 207:
+            raw(_figside(figs[209], "（第 8 题）", fit=True))
+            raw(_P31("8. 如图，矩形的面积为 10．如果矩形的长为 <i>x</i>，宽为 <i>y</i>，"
+                     "对角线为 <i>d</i>，周长为 <i>l</i>，那么你能获得关于这些量的哪些函数？"))
+            continue
+        if i == 209:
+            continue
+
+        # ---- 习题 9：题干跨两段，中间夹着第 8 题的图注
+        if i == 208:
+            raw(_P31("9. 一个圆柱形容器的底部直径是 <i>d</i> cm，高是 <i>h</i> cm．"
+                     "现在向容器内每秒注入某种溶液 <i>v</i> cm<sup>3</sup>．"
+                     "求容器内溶液的高度 <i>x</i>（单位：cm）关于"))
+            continue
+        if i == 210:
+            raw(_P31("注入溶液的时间 <i>t</i>（单位：s）的函数解析式，并写出函数的定义域和值域．"))
+            continue
+
+        # ---- 习题 11：坐标轴标签被抽成「-5O26p」，图注错位
+        if i == 216:
+            raw('<figure class="fig">%s</figure>' % fig_html(figs[217]))
+            raw('<p class="figcap">（第 11 题）</p>')
+            continue
+        if i == 217:
+            continue
+        if i == 218:
+            continue
+        if i == 215:
+            raw('<p class="side">图中，曲线 <i>l</i> 与直线 <i>m</i> 无限接近，但永不相交．</p>')
+            continue
+
+        # ---- 习题 14：y=½ax² 被抽成 y=2·(1/a)x²
+        if i == 223:
+            raw(_P31("14. 构建一个问题情境，使其中的变量关系能用解析式 "
+                     "<i>y</i>=" + frac("1", "2") + "<i>ax</i><sup>2</sup>（<i>a</i>&gt;0）来描述．"))
+            continue
+
+        # ---- 习题 16：方程①与两小问被压进同一个 item
+        if i == 230:
+            raw(_P31("16. 给定数集 <i>A</i>=<b>R</b>，<i>B</i>=（−∞，0］，方程"))
+            raw(_eq31("<i>u</i><sup>2</sup>+2<i>v</i>=0．", "①"))
+            raw(_P31("（1）任给 <i>u</i>∈<i>A</i>，对应关系 <i>f</i> 使方程①的解 <i>v</i> 与 <i>u</i> 对应，"
+                     "判断 <i>v</i>=<i>f</i>(<i>u</i>) 是否为函数；"))
+            continue
+
+        keep(b)
+
+    # 文本层把「350 km/h」的斜线吃掉了（问题 1 与思考框里各一处），统一补回
+    for b in out:
+        for cell in [b] + list(b.get("inner") or []):
+            if cell.get("text"):
+                cell["text"] = re.sub(r"(\d+)\s*km\s*/?\s*h", r"\1 km/h", cell["text"])
+                # 量词与单位之间补空格（教材是「350 km」「845 m」），多字母单位才补
+                cell["text"] = re.sub(r"(\d)(km|cm|kg|h)", r"\1 \2", cell["text"])
+        # 手写段里的 <i>/<b> 全去掉：抽取出来的正文本来就没有斜体，
+        # 只给个别变量加斜体反而让同一行里中英混排看着割裂
+        if b.get("html"):
+            h = b["html"].replace("<i>", "").replace("</i>", "")
+            b["html"] = h.replace("<b>", "").replace("</b>", "")
+    return out
 
 
 if __name__ == "__main__":
