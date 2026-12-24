@@ -72,6 +72,8 @@ ARMS = {
                         "Space Systems & Earth's History", "Space Exploration",
                         "Dinosaurs & Paleontology"]),
         ("探究与设计", ["Scientific Inquiry", "Design & Technology"]),
+        # D-347：物理/化学/生物的高中扩展层带进两个上游没有的科学域（Marble 的科学域是小学口径）
+        ("电磁与近代", ["Electricity & Magnetism", "Atomic & Nuclear Physics"]),
     ],
     "History": [
         ("古代文明", ["Ancient Egypt", "Ancient Greece & Rome", "Early Societies"]),
@@ -133,6 +135,8 @@ DOMCN = {
     "Modern History": "近现代史",
     "Historical Thinking": "历史思维",
     "Family & Community History": "家庭与社区史",
+    "Electricity & Magnetism": "电与磁",
+    "Atomic & Nuclear Physics": "原子与原子核",
     "Maps & Spatial Skills": "地图与空间技能",
     "Places & Environments": "地方与环境",
 }

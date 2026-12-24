@@ -1,7 +1,7 @@
 {
  "version": 2,
  "note": "高中锚点课标码（完整键 slug:code）→ 认领它的扩展主题。用于反向查「这个码有没有人写」；码自身存在于 data/cache/marble/curriculum-standards.json（ccss-math / ccss-ela），或 data/marble_hs/standards_precollege.json（ap-* / ib-*）。",
- "codeCount": 480,
+ "codeCount": 556,
  "codes": {
   "ap-calculus-ab:U1/continuity": [
    "mtx_cal_continuity"
@@ -62,6 +62,234 @@
   ],
   "ap-calculus-bc:U9/vector-motion": [
    "mtx_calc_vec_motion"
+  ],
+  "ap-physics-1:U1/displacement-velocity": [
+   "mtx_phy_kin_graphs"
+  ],
+  "ap-physics-1:U1/motion-graphs": [
+   "mtx_phy_kin_graphs"
+  ],
+  "ap-physics-1:U1/projectile-2d": [
+   "mtx_phy_kin_projectile"
+  ],
+  "ap-physics-1:U1/reference-frames": [
+   "mtx_phy_kin_relative"
+  ],
+  "ap-physics-1:U1/scalars-vectors-1d": [
+   "mtx_phy_kin_scalars"
+  ],
+  "ap-physics-1:U2/circular-motion": [
+   "mtx_phy_force_circular"
+  ],
+  "ap-physics-1:U2/free-body-diagrams": [
+   "mtx_phy_force_fbd"
+  ],
+  "ap-physics-1:U2/friction": [
+   "mtx_phy_force_friction"
+  ],
+  "ap-physics-1:U2/gravitation": [
+   "mtx_phy_force_gravity"
+  ],
+  "ap-physics-1:U2/newtons-laws": [
+   "mtx_phy_force_newton2"
+  ],
+  "ap-physics-1:U2/spring-force": [
+   "mtx_phy_force_spring"
+  ],
+  "ap-physics-1:U2/systems-center-of-mass": [
+   "mtx_phy_force_fbd"
+  ],
+  "ap-physics-1:U2/tension": [
+   "mtx_phy_force_tension"
+  ],
+  "ap-physics-1:U3/conservation-energy": [
+   "mtx_phy_energy_conservation"
+  ],
+  "ap-physics-1:U3/kinetic-potential": [
+   "mtx_phy_energy_ke_pe"
+  ],
+  "ap-physics-1:U3/power": [
+   "mtx_phy_energy_power"
+  ],
+  "ap-physics-1:U3/work": [
+   "mtx_phy_energy_work"
+  ],
+  "ap-physics-1:U3/work-energy-theorem": [
+   "mtx_phy_energy_theorem"
+  ],
+  "ap-physics-1:U4/change-momentum": [
+   "mtx_phy_momentum_impulse"
+  ],
+  "ap-physics-1:U4/collisions": [
+   "mtx_phy_collisions"
+  ],
+  "ap-physics-1:U4/conservation-momentum": [
+   "mtx_phy_momentum_conservation"
+  ],
+  "ap-physics-1:U4/momentum-impulse": [
+   "mtx_phy_momentum_impulse"
+  ],
+  "ap-physics-1:U5/linear-rotational": [
+   "mtx_phy_rot_kinematics"
+  ],
+  "ap-physics-1:U5/rotational-inertia": [
+   "mtx_phy_rot_inertia"
+  ],
+  "ap-physics-1:U5/rotational-kinematics": [
+   "mtx_phy_rot_kinematics"
+  ],
+  "ap-physics-1:U5/rotational-newton2": [
+   "mtx_phy_rot_newton2"
+  ],
+  "ap-physics-1:U5/torque": [
+   "mtx_phy_rot_torque"
+  ],
+  "ap-physics-1:U6/angular-momentum": [
+   "mtx_phy_ang_momentum"
+  ],
+  "ap-physics-1:U6/conservation-angular": [
+   "mtx_phy_ang_momentum"
+  ],
+  "ap-physics-1:U6/orbits": [
+   "mtx_phy_roll_orbits"
+  ],
+  "ap-physics-1:U6/rolling": [
+   "mtx_phy_roll_orbits"
+  ],
+  "ap-physics-1:U6/rotational-ke": [
+   "mtx_phy_rot_ke"
+  ],
+  "ap-physics-1:U6/torque-work": [
+   "mtx_phy_rot_ke"
+  ],
+  "ap-physics-1:U7/period-frequency": [
+   "mtx_phy_shm"
+  ],
+  "ap-physics-1:U7/representing-shm": [
+   "mtx_phy_shm_graphs"
+  ],
+  "ap-physics-1:U7/shm-definition": [
+   "mtx_phy_shm"
+  ],
+  "ap-physics-1:U7/shm-energy": [
+   "mtx_phy_shm_energy"
+  ],
+  "ap-physics-1:U8/buoyancy": [
+   "mtx_phy_fluids_buoyancy"
+  ],
+  "ap-physics-1:U8/continuity": [
+   "mtx_phy_fluids_flow"
+  ],
+  "ap-physics-1:U8/density-pressure": [
+   "mtx_phy_fluids_pressure"
+  ],
+  "ap-physics-1:U8/fluid-energy": [
+   "mtx_phy_fluids_flow"
+  ],
+  "ap-physics-1:U8/fluids-fbd": [
+   "mtx_phy_fluids_pressure"
+  ],
+  "ap-physics-2:U10/charge": [
+   "mtx_phy_charge_field"
+  ],
+  "ap-physics-2:U10/charge-distribution": [
+   "mtx_phy_coulomb"
+  ],
+  "ap-physics-2:U10/electric-field": [
+   "mtx_phy_charge_field"
+  ],
+  "ap-physics-2:U10/electric-flux": [
+   "mtx_phy_gauss"
+  ],
+  "ap-physics-2:U10/electric-force-fbd": [
+   "mtx_phy_coulomb"
+  ],
+  "ap-physics-2:U10/electric-potential": [
+   "mtx_phy_potential"
+  ],
+  "ap-physics-2:U11/capacitance": [
+   "mtx_phy_capacitance"
+  ],
+  "ap-physics-2:U11/current-resistance": [
+   "mtx_phy_circuits_ohm"
+  ],
+  "ap-physics-2:U11/dc-circuits": [
+   "mtx_phy_circuits_dc"
+  ],
+  "ap-physics-2:U11/kirchhoff-junction": [
+   "mtx_phy_circuits_kirchhoff"
+  ],
+  "ap-physics-2:U11/kirchhoff-loop": [
+   "mtx_phy_circuits_kirchhoff"
+  ],
+  "ap-physics-2:U11/ohm": [
+   "mtx_phy_circuits_ohm"
+  ],
+  "ap-physics-2:U12/induction": [
+   "mtx_phy_induction"
+  ],
+  "ap-physics-2:U12/magnetic-fields": [
+   "mtx_phy_magnetism"
+  ],
+  "ap-physics-2:U12/magnetic-flux": [
+   "mtx_phy_induction"
+  ],
+  "ap-physics-2:U12/magnetic-force": [
+   "mtx_phy_magnetism"
+  ],
+  "ap-physics-2:U13/images": [
+   "mtx_phy_optics_images"
+  ],
+  "ap-physics-2:U13/reflection-refraction": [
+   "mtx_phy_optics_refraction"
+  ],
+  "ap-physics-2:U14/doppler": [
+   "mtx_phy_doppler"
+  ],
+  "ap-physics-2:U14/em-waves": [
+   "mtx_phy_em_spectrum"
+  ],
+  "ap-physics-2:U14/interference": [
+   "mtx_phy_interference"
+  ],
+  "ap-physics-2:U14/periodic-waves": [
+   "mtx_phy_waves"
+  ],
+  "ap-physics-2:U14/sound": [
+   "mtx_phy_sound"
+  ],
+  "ap-physics-2:U15/atomic-spectra": [
+   "mtx_phy_spectra"
+  ],
+  "ap-physics-2:U15/mass-energy": [
+   "mtx_phy_decay"
+  ],
+  "ap-physics-2:U15/photoelectric": [
+   "mtx_phy_photoelectric"
+  ],
+  "ap-physics-2:U15/radioactive-decay": [
+   "mtx_phy_decay"
+  ],
+  "ap-physics-2:U15/wave-particle": [
+   "mtx_phy_spectra"
+  ],
+  "ap-physics-2:U9/entropy": [
+   "mtx_phy_entropy"
+  ],
+  "ap-physics-2:U9/first-law": [
+   "mtx_phy_thermo_first"
+  ],
+  "ap-physics-2:U9/heat-transfer": [
+   "mtx_phy_heat_transfer"
+  ],
+  "ap-physics-2:U9/ideal-gas-law": [
+   "mtx_phy_ideal_gas"
+  ],
+  "ap-physics-2:U9/thermo-collisions": [
+   "mtx_phy_ideal_gas"
+  ],
+  "ap-physics-2:U9/thermo-systems": [
+   "mtx_phy_thermo_systems"
   ],
   "ap-precalculus:U1/polynomial-rational": [
    "mtx_fn_graph_rational"

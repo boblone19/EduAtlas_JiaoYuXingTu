@@ -1,0 +1,1353 @@
+{
+ "version": "hs-v1",
+ "note": "预科（pre-college）锚点池 · 理科与计算机。Marble 上游的科学课标止于初中、计算课标止于 KS3 / 6 年级，高中段没有可挂的码；本文件按公开预科大纲的【单元编号】建锚（AP Physics 1/2、AP Chemistry、AP Biology 用 College Board 的 CED 单元，AP CSA / CSP 同），条目短名由本项目自写，不复制大纲原文，也不虚构官方细目号。code 形如 <curriculum>:<unit>/<slug>。数学的预科池另在 standards_precollege.json。",
+ "curricula": [
+  {
+   "slug": "ap-physics-1",
+   "name": "AP Physics 1: Algebra-Based (College Board, Fall 2024 framework)",
+   "version": "2024-25",
+   "license": "公开课程大纲的单元编号；条目短名本项目自写",
+   "topics": [
+    {
+     "code": "U1/scalars-vectors-1d",
+     "unit": "Unit 1 Kinematics",
+     "title": "Scalars and vectors in one dimension; sign conventions",
+     "age": 15
+    },
+    {
+     "code": "U1/displacement-velocity",
+     "unit": "Unit 1 Kinematics",
+     "title": "Displacement, velocity and acceleration as vectors",
+     "age": 15
+    },
+    {
+     "code": "U1/motion-graphs",
+     "unit": "Unit 1 Kinematics",
+     "title": "Representing motion with position, velocity and acceleration graphs",
+     "age": 15
+    },
+    {
+     "code": "U1/reference-frames",
+     "unit": "Unit 1 Kinematics",
+     "title": "Reference frames and relative motion",
+     "age": 15
+    },
+    {
+     "code": "U1/projectile-2d",
+     "unit": "Unit 1 Kinematics",
+     "title": "Vectors and projectile motion in two dimensions",
+     "age": 15
+    },
+    {
+     "code": "U2/systems-center-of-mass",
+     "unit": "Unit 2 Force and Translational Dynamics",
+     "title": "Systems, internal versus external forces, centre of mass",
+     "age": 15
+    },
+    {
+     "code": "U2/free-body-diagrams",
+     "unit": "Unit 2 Force and Translational Dynamics",
+     "title": "Forces as interactions; free-body diagrams",
+     "age": 15
+    },
+    {
+     "code": "U2/newtons-laws",
+     "unit": "Unit 2 Force and Translational Dynamics",
+     "title": "Newton's first, second and third laws applied to systems",
+     "age": 15
+    },
+    {
+     "code": "U2/tension",
+     "unit": "Unit 2 Force and Translational Dynamics",
+     "title": "Tension in ideal and non-ideal strings",
+     "age": 15
+    },
+    {
+     "code": "U2/gravitation",
+     "unit": "Unit 2 Force and Translational Dynamics",
+     "title": "Newton's law of gravitation, weight and apparent weight",
+     "age": 15
+    },
+    {
+     "code": "U2/friction",
+     "unit": "Unit 2 Force and Translational Dynamics",
+     "title": "Static and kinetic friction; slipping and sliding",
+     "age": 15
+    },
+    {
+     "code": "U2/spring-force",
+     "unit": "Unit 2 Force and Translational Dynamics",
+     "title": "Hooke's law and spring forces",
+     "age": 15
+    },
+    {
+     "code": "U2/circular-motion",
+     "unit": "Unit 2 Force and Translational Dynamics",
+     "title": "Uniform circular motion, centripetal acceleration, vertical loops",
+     "age": 15
+    },
+    {
+     "code": "U3/work",
+     "unit": "Unit 3 Work, Energy and Power",
+     "title": "Work done by a force, including variable forces",
+     "age": 16
+    },
+    {
+     "code": "U3/kinetic-potential",
+     "unit": "Unit 3 Work, Energy and Power",
+     "title": "Translational kinetic energy and potential energy",
+     "age": 16
+    },
+    {
+     "code": "U3/work-energy-theorem",
+     "unit": "Unit 3 Work, Energy and Power",
+     "title": "Work-energy theorem and energy bar charts",
+     "age": 16
+    },
+    {
+     "code": "U3/conservation-energy",
+     "unit": "Unit 3 Work, Energy and Power",
+     "title": "Conservation of energy in open and closed systems",
+     "age": 16
+    },
+    {
+     "code": "U3/power",
+     "unit": "Unit 3 Work, Energy and Power",
+     "title": "Power as the rate of energy transfer",
+     "age": 16
+    },
+    {
+     "code": "U4/momentum-impulse",
+     "unit": "Unit 4 Linear Momentum",
+     "title": "Linear momentum and impulse; force-time graphs",
+     "age": 16
+    },
+    {
+     "code": "U4/change-momentum",
+     "unit": "Unit 4 Linear Momentum",
+     "title": "Representing and calculating changes in momentum",
+     "age": 16
+    },
+    {
+     "code": "U4/conservation-momentum",
+     "unit": "Unit 4 Linear Momentum",
+     "title": "Conservation of linear momentum in systems",
+     "age": 16
+    },
+    {
+     "code": "U4/collisions",
+     "unit": "Unit 4 Linear Momentum",
+     "title": "Elastic and inelastic collisions in one and two dimensions",
+     "age": 16
+    },
+    {
+     "code": "U5/rotational-kinematics",
+     "unit": "Unit 5 Torque and Rotational Dynamics",
+     "title": "Angular displacement, velocity and acceleration",
+     "age": 16
+    },
+    {
+     "code": "U5/linear-rotational",
+     "unit": "Unit 5 Torque and Rotational Dynamics",
+     "title": "Connecting linear and rotational quantities",
+     "age": 16
+    },
+    {
+     "code": "U5/torque",
+     "unit": "Unit 5 Torque and Rotational Dynamics",
+     "title": "Torque as a vector; lever arms and rotational equilibrium",
+     "age": 16
+    },
+    {
+     "code": "U5/rotational-inertia",
+     "unit": "Unit 5 Torque and Rotational Dynamics",
+     "title": "Rotational inertia of extended bodies",
+     "age": 16
+    },
+    {
+     "code": "U5/rotational-newton2",
+     "unit": "Unit 5 Torque and Rotational Dynamics",
+     "title": "Newton's second law in rotational form",
+     "age": 16
+    },
+    {
+     "code": "U6/rotational-ke",
+     "unit": "Unit 6 Energy and Momentum of Rotating Systems",
+     "title": "Rotational kinetic energy",
+     "age": 17
+    },
+    {
+     "code": "U6/torque-work",
+     "unit": "Unit 6 Energy and Momentum of Rotating Systems",
+     "title": "Rotational work and power",
+     "age": 17
+    },
+    {
+     "code": "U6/angular-momentum",
+     "unit": "Unit 6 Energy and Momentum of Rotating Systems",
+     "title": "Angular momentum and angular impulse",
+     "age": 17
+    },
+    {
+     "code": "U6/conservation-angular",
+     "unit": "Unit 6 Energy and Momentum of Rotating Systems",
+     "title": "Conservation of angular momentum",
+     "age": 17
+    },
+    {
+     "code": "U6/rolling",
+     "unit": "Unit 6 Energy and Momentum of Rotating Systems",
+     "title": "Rolling without slipping",
+     "age": 17
+    },
+    {
+     "code": "U6/orbits",
+     "unit": "Unit 6 Energy and Momentum of Rotating Systems",
+     "title": "Motion of orbiting satellites",
+     "age": 17
+    },
+    {
+     "code": "U7/shm-definition",
+     "unit": "Unit 7 Oscillations",
+     "title": "Defining simple harmonic motion",
+     "age": 17
+    },
+    {
+     "code": "U7/period-frequency",
+     "unit": "Unit 7 Oscillations",
+     "title": "Frequency and period of simple harmonic oscillators",
+     "age": 17
+    },
+    {
+     "code": "U7/representing-shm",
+     "unit": "Unit 7 Oscillations",
+     "title": "Representing and analysing simple harmonic motion",
+     "age": 17
+    },
+    {
+     "code": "U7/shm-energy",
+     "unit": "Unit 7 Oscillations",
+     "title": "Energy of simple harmonic oscillators",
+     "age": 17
+    },
+    {
+     "code": "U8/density-pressure",
+     "unit": "Unit 8 Fluids",
+     "title": "Internal structure, density and pressure in fluids",
+     "age": 17
+    },
+    {
+     "code": "U8/fluids-fbd",
+     "unit": "Unit 8 Fluids",
+     "title": "Forces on and within fluids; free-body diagrams for fluids",
+     "age": 17
+    },
+    {
+     "code": "U8/buoyancy",
+     "unit": "Unit 8 Fluids",
+     "title": "Buoyancy and Archimedes' principle",
+     "age": 17
+    },
+    {
+     "code": "U8/fluid-energy",
+     "unit": "Unit 8 Fluids",
+     "title": "Conservation of energy in fluid flow (Bernoulli)",
+     "age": 17
+    },
+    {
+     "code": "U8/continuity",
+     "unit": "Unit 8 Fluids",
+     "title": "Conservation of mass flow rate and continuity",
+     "age": 17
+    }
+   ],
+   "sourceUrl": "https://apstudents.collegeboard.org/courses/ap-physics-1-algebra-based"
+  },
+  {
+   "slug": "ap-physics-2",
+   "name": "AP Physics 2: Algebra-Based (College Board, Fall 2024 framework)",
+   "version": "2024-25",
+   "license": "公开课程大纲的单元编号；条目短名本项目自写",
+   "topics": [
+    {
+     "code": "U9/thermo-systems",
+     "unit": "Unit 9 Thermodynamics",
+     "title": "Thermodynamic systems and state variables",
+     "age": 16
+    },
+    {
+     "code": "U9/ideal-gas-law",
+     "unit": "Unit 9 Thermodynamics",
+     "title": "Pressure, thermal equilibrium and the ideal gas law",
+     "age": 16
+    },
+    {
+     "code": "U9/thermo-collisions",
+     "unit": "Unit 9 Thermodynamics",
+     "title": "Kinetic theory: temperature and pressure from collisions",
+     "age": 16
+    },
+    {
+     "code": "U9/heat-transfer",
+     "unit": "Unit 9 Thermodynamics",
+     "title": "Heat, energy transfer and thermal equilibrium",
+     "age": 16
+    },
+    {
+     "code": "U9/first-law",
+     "unit": "Unit 9 Thermodynamics",
+     "title": "The first law of thermodynamics and thermodynamic processes",
+     "age": 16
+    },
+    {
+     "code": "U9/entropy",
+     "unit": "Unit 9 Thermodynamics",
+     "title": "Probability, entropy and the second law",
+     "age": 16
+    },
+    {
+     "code": "U10/charge",
+     "unit": "Unit 10 Electric Force, Field and Potential",
+     "title": "Electric charge and conservation of charge",
+     "age": 16
+    },
+    {
+     "code": "U10/charge-distribution",
+     "unit": "Unit 10 Electric Force, Field and Potential",
+     "title": "Charging by friction, conduction and induction",
+     "age": 16
+    },
+    {
+     "code": "U10/electric-force-fbd",
+     "unit": "Unit 10 Electric Force, Field and Potential",
+     "title": "Coulomb's law; electric free-body diagrams",
+     "age": 16
+    },
+    {
+     "code": "U10/electric-field",
+     "unit": "Unit 10 Electric Force, Field and Potential",
+     "title": "Electric fields and field lines",
+     "age": 16
+    },
+    {
+     "code": "U10/electric-flux",
+     "unit": "Unit 10 Electric Force, Field and Potential",
+     "title": "Electric flux and Gauss's law reasoning",
+     "age": 16
+    },
+    {
+     "code": "U10/electric-potential",
+     "unit": "Unit 10 Electric Force, Field and Potential",
+     "title": "Electric potential energy and potential difference",
+     "age": 16
+    },
+    {
+     "code": "U11/current-resistance",
+     "unit": "Unit 11 Electric Circuits",
+     "title": "Current, resistivity and resistance",
+     "age": 16
+    },
+    {
+     "code": "U11/ohm",
+     "unit": "Unit 11 Electric Circuits",
+     "title": "Ohm's law and resistor combinations",
+     "age": 16
+    },
+    {
+     "code": "U11/capacitance",
+     "unit": "Unit 11 Electric Circuits",
+     "title": "Capacitance and energy stored in capacitors",
+     "age": 16
+    },
+    {
+     "code": "U11/kirchhoff-loop",
+     "unit": "Unit 11 Electric Circuits",
+     "title": "Kirchhoff's loop rule",
+     "age": 16
+    },
+    {
+     "code": "U11/kirchhoff-junction",
+     "unit": "Unit 11 Electric Circuits",
+     "title": "Kirchhoff's junction rule and charge conservation",
+     "age": 16
+    },
+    {
+     "code": "U11/dc-circuits",
+     "unit": "Unit 11 Electric Circuits",
+     "title": "Compound direct-current circuits and meters",
+     "age": 16
+    },
+    {
+     "code": "U12/magnetic-fields",
+     "unit": "Unit 12 Magnetism and Electromagnetism",
+     "title": "Magnetic fields and magnetic dipole moments",
+     "age": 17
+    },
+    {
+     "code": "U12/magnetic-force",
+     "unit": "Unit 12 Magnetism and Electromagnetism",
+     "title": "Forces on moving charges and current-carrying wires",
+     "age": 17
+    },
+    {
+     "code": "U12/magnetic-flux",
+     "unit": "Unit 12 Magnetism and Electromagnetism",
+     "title": "Magnetic flux",
+     "age": 17
+    },
+    {
+     "code": "U12/induction",
+     "unit": "Unit 12 Magnetism and Electromagnetism",
+     "title": "Electromagnetic induction, Faraday's law and Lenz's law",
+     "age": 17
+    },
+    {
+     "code": "U13/reflection-refraction",
+     "unit": "Unit 13 Geometric Optics",
+     "title": "Reflection, refraction and absorption",
+     "age": 17
+    },
+    {
+     "code": "U13/images",
+     "unit": "Unit 13 Geometric Optics",
+     "title": "Images formed by lenses and mirrors; ray diagrams",
+     "age": 17
+    },
+    {
+     "code": "U14/periodic-waves",
+     "unit": "Unit 14 Waves, Sound and Physical Optics",
+     "title": "Periodic waves: amplitude, wavelength, period, frequency",
+     "age": 17
+    },
+    {
+     "code": "U14/em-waves",
+     "unit": "Unit 14 Waves, Sound and Physical Optics",
+     "title": "Electromagnetic waves and the spectrum",
+     "age": 17
+    },
+    {
+     "code": "U14/sound",
+     "unit": "Unit 14 Waves, Sound and Physical Optics",
+     "title": "Sound as a pressure wave",
+     "age": 17
+    },
+    {
+     "code": "U14/doppler",
+     "unit": "Unit 14 Waves, Sound and Physical Optics",
+     "title": "The Doppler effect",
+     "age": 17
+    },
+    {
+     "code": "U14/interference",
+     "unit": "Unit 14 Waves, Sound and Physical Optics",
+     "title": "Interference and diffraction",
+     "age": 17
+    },
+    {
+     "code": "U15/radioactive-decay",
+     "unit": "Unit 15 Modern Physics",
+     "title": "Radioactive decay, half-life and nuclear change",
+     "age": 17
+    },
+    {
+     "code": "U15/mass-energy",
+     "unit": "Unit 15 Modern Physics",
+     "title": "Mass-energy equivalence in nuclear processes",
+     "age": 17
+    },
+    {
+     "code": "U15/photoelectric",
+     "unit": "Unit 15 Modern Physics",
+     "title": "The photoelectric effect and photon energy",
+     "age": 17
+    },
+    {
+     "code": "U15/atomic-spectra",
+     "unit": "Unit 15 Modern Physics",
+     "title": "Atomic energy levels and emission spectra",
+     "age": 17
+    },
+    {
+     "code": "U15/wave-particle",
+     "unit": "Unit 15 Modern Physics",
+     "title": "Wave-particle duality and de Broglie wavelength",
+     "age": 17
+    }
+   ],
+   "sourceUrl": "https://apstudents.collegeboard.org/courses/ap-physics-2-algebra-based"
+  },
+  {
+   "slug": "ap-chemistry",
+   "name": "AP Chemistry (College Board, Fall 2020 CED)",
+   "version": "2024-25",
+   "license": "公开课程大纲的单元编号；条目短名本项目自写",
+   "topics": [
+    {
+     "code": "U1/moles-molar-mass",
+     "unit": "Unit 1 Atomic Structure and Properties",
+     "title": "Moles and molar mass",
+     "age": 15
+    },
+    {
+     "code": "U1/mass-spectrometry",
+     "unit": "Unit 1 Atomic Structure and Properties",
+     "title": "Mass spectrometry of elements",
+     "age": 15
+    },
+    {
+     "code": "U1/elemental-composition",
+     "unit": "Unit 1 Atomic Structure and Properties",
+     "title": "Percent composition and empirical formulas",
+     "age": 15
+    },
+    {
+     "code": "U1/mixtures",
+     "unit": "Unit 1 Atomic Structure and Properties",
+     "title": "Composition of mixtures",
+     "age": 15
+    },
+    {
+     "code": "U1/electron-configuration",
+     "unit": "Unit 1 Atomic Structure and Properties",
+     "title": "Atomic structure and electron configuration",
+     "age": 15
+    },
+    {
+     "code": "U1/periodic-trends",
+     "unit": "Unit 1 Atomic Structure and Properties",
+     "title": "Periodic trends and Coulomb's law reasoning",
+     "age": 15
+    },
+    {
+     "code": "U1/photoelectron",
+     "unit": "Unit 1 Atomic Structure and Properties",
+     "title": "Photoelectron spectroscopy",
+     "age": 15
+    },
+    {
+     "code": "U2/bond-types",
+     "unit": "Unit 2 Compound Structure and Properties",
+     "title": "Types of chemical bonds",
+     "age": 15
+    },
+    {
+     "code": "U2/intramolecular-energy",
+     "unit": "Unit 2 Compound Structure and Properties",
+     "title": "Intramolecular force and potential energy curves",
+     "age": 15
+    },
+    {
+     "code": "U2/ionic-solids",
+     "unit": "Unit 2 Compound Structure and Properties",
+     "title": "Structure of ionic solids",
+     "age": 15
+    },
+    {
+     "code": "U2/metals-alloys",
+     "unit": "Unit 2 Compound Structure and Properties",
+     "title": "Structure of metals and alloys",
+     "age": 15
+    },
+    {
+     "code": "U2/lewis-diagrams",
+     "unit": "Unit 2 Compound Structure and Properties",
+     "title": "Lewis diagrams and octet exceptions",
+     "age": 15
+    },
+    {
+     "code": "U2/resonance-formal-charge",
+     "unit": "Unit 2 Compound Structure and Properties",
+     "title": "Resonance structures and formal charge",
+     "age": 15
+    },
+    {
+     "code": "U2/vsepr",
+     "unit": "Unit 2 Compound Structure and Properties",
+     "title": "VSEPR and hybridization; molecular geometry",
+     "age": 15
+    },
+    {
+     "code": "U3/intermolecular-forces",
+     "unit": "Unit 3 Properties of Substances and Mixtures",
+     "title": "Intermolecular forces and their relative strength",
+     "age": 16
+    },
+    {
+     "code": "U3/states",
+     "unit": "Unit 3 Properties of Substances and Mixtures",
+     "title": "Solids, liquids and gases; phase diagrams",
+     "age": 16
+    },
+    {
+     "code": "U3/kinetic-molecular",
+     "unit": "Unit 3 Properties of Substances and Mixtures",
+     "title": "Kinetic molecular theory and deviation from ideality",
+     "age": 16
+    },
+    {
+     "code": "U3/solutions",
+     "unit": "Unit 3 Properties of Substances and Mixtures",
+     "title": "Solutions, mixtures and solubility",
+     "age": 16
+    },
+    {
+     "code": "U3/photons",
+     "unit": "Unit 3 Properties of Substances and Mixtures",
+     "title": "Properties of photons and Beer-Lambert law",
+     "age": 16
+    },
+    {
+     "code": "U3/spectroscopy",
+     "unit": "Unit 3 Properties of Substances and Mixtures",
+     "title": "Spectroscopy and chromatography as separation and analysis",
+     "age": 16
+    },
+    {
+     "code": "U4/reaction-intro",
+     "unit": "Unit 4 Chemical Reactions",
+     "title": "Introduction to chemical reactions and equations",
+     "age": 15
+    },
+    {
+     "code": "U4/net-ionic",
+     "unit": "Unit 4 Chemical Reactions",
+     "title": "Net ionic equations",
+     "age": 15
+    },
+    {
+     "code": "U4/representations",
+     "unit": "Unit 4 Chemical Reactions",
+     "title": "Particulate and symbolic representations of reactions",
+     "age": 15
+    },
+    {
+     "code": "U4/phys-chem-change",
+     "unit": "Unit 4 Chemical Reactions",
+     "title": "Physical versus chemical changes",
+     "age": 15
+    },
+    {
+     "code": "U4/stoichiometry",
+     "unit": "Unit 4 Chemical Reactions",
+     "title": "Stoichiometry and limiting reactants",
+     "age": 15
+    },
+    {
+     "code": "U4/reaction-types",
+     "unit": "Unit 4 Chemical Reactions",
+     "title": "Precipitation, acid-base and oxidation-reduction reactions",
+     "age": 15
+    },
+    {
+     "code": "U5/reaction-rate",
+     "unit": "Unit 5 Kinetics",
+     "title": "Measuring reaction rate",
+     "age": 16
+    },
+    {
+     "code": "U5/rate-law",
+     "unit": "Unit 5 Kinetics",
+     "title": "Rate law and reaction order from data",
+     "age": 16
+    },
+    {
+     "code": "U5/elementary-reactions",
+     "unit": "Unit 5 Kinetics",
+     "title": "Elementary reactions and rate-determining steps",
+     "age": 16
+    },
+    {
+     "code": "U5/collision-model",
+     "unit": "Unit 5 Kinetics",
+     "title": "Collision model and activation energy",
+     "age": 16
+    },
+    {
+     "code": "U5/mechanisms",
+     "unit": "Unit 5 Kinetics",
+     "title": "Multi-step mechanisms and energy profiles",
+     "age": 16
+    },
+    {
+     "code": "U5/catalysis",
+     "unit": "Unit 5 Kinetics",
+     "title": "Catalysis, homogeneous and heterogeneous",
+     "age": 16
+    },
+    {
+     "code": "U6/endo-exo",
+     "unit": "Unit 6 Thermochemistry",
+     "title": "Endothermic and exothermic processes",
+     "age": 16
+    },
+    {
+     "code": "U6/heat-equilibrium",
+     "unit": "Unit 6 Thermochemistry",
+     "title": "Heat transfer and thermal equilibrium",
+     "age": 16
+    },
+    {
+     "code": "U6/calorimetry",
+     "unit": "Unit 6 Thermochemistry",
+     "title": "Heat capacity and calorimetry",
+     "age": 16
+    },
+    {
+     "code": "U6/phase-energy",
+     "unit": "Unit 6 Thermochemistry",
+     "title": "Energy of phase changes",
+     "age": 16
+    },
+    {
+     "code": "U6/enthalpy",
+     "unit": "Unit 6 Thermochemistry",
+     "title": "Enthalpy of reaction and of formation",
+     "age": 16
+    },
+    {
+     "code": "U6/hess",
+     "unit": "Unit 6 Thermochemistry",
+     "title": "Hess's law and enthalpy cycles",
+     "age": 16
+    },
+    {
+     "code": "U7/equilibrium-intro",
+     "unit": "Unit 7 Equilibrium",
+     "title": "Reversible reactions and dynamic equilibrium",
+     "age": 17
+    },
+    {
+     "code": "U7/reaction-quotient",
+     "unit": "Unit 7 Equilibrium",
+     "title": "Reaction quotient Q and equilibrium constant K",
+     "age": 17
+    },
+    {
+     "code": "U7/k-calculations",
+     "unit": "Unit 7 Equilibrium",
+     "title": "Calculating K and equilibrium concentrations",
+     "age": 17
+    },
+    {
+     "code": "U7/representations-equilibrium",
+     "unit": "Unit 7 Equilibrium",
+     "title": "Particulate representations of equilibrium",
+     "age": 17
+    },
+    {
+     "code": "U7/le-chatelier",
+     "unit": "Unit 7 Equilibrium",
+     "title": "Le Châtelier's principle and disturbance of equilibrium",
+     "age": 17
+    },
+    {
+     "code": "U7/solubility",
+     "unit": "Unit 7 Equilibrium",
+     "title": "Solubility equilibria, common-ion effect and pH",
+     "age": 17
+    },
+    {
+     "code": "U8/acids-bases-intro",
+     "unit": "Unit 8 Acids and Bases",
+     "title": "Brønsted-Lowry acids and bases",
+     "age": 17
+    },
+    {
+     "code": "U8/ph-poh",
+     "unit": "Unit 8 Acids and Bases",
+     "title": "pH and pOH of strong acids and bases",
+     "age": 17
+    },
+    {
+     "code": "U8/weak-acid",
+     "unit": "Unit 8 Acids and Bases",
+     "title": "Weak acid and base equilibria; Ka and Kb",
+     "age": 17
+    },
+    {
+     "code": "U8/buffers",
+     "unit": "Unit 8 Acids and Bases",
+     "title": "Buffer composition and buffer capacity",
+     "age": 17
+    },
+    {
+     "code": "U8/titrations",
+     "unit": "Unit 8 Acids and Bases",
+     "title": "Acid-base titrations and titration curves",
+     "age": 17
+    },
+    {
+     "code": "U8/molecular-structure-acids",
+     "unit": "Unit 8 Acids and Bases",
+     "title": "Molecular structure and acid strength",
+     "age": 17
+    },
+    {
+     "code": "U9/gibbs",
+     "unit": "Unit 9 Thermodynamics and Electrochemistry",
+     "title": "Gibbs free energy and thermodynamic favouring",
+     "age": 17
+    },
+    {
+     "code": "U9/kinetic-control",
+     "unit": "Unit 9 Thermodynamics and Electrochemistry",
+     "title": "Thermodynamic versus kinetic control",
+     "age": 17
+    },
+    {
+     "code": "U9/galvanic-cells",
+     "unit": "Unit 9 Thermodynamics and Electrochemistry",
+     "title": "Galvanic cells and cell potential",
+     "age": 17
+    },
+    {
+     "code": "U9/electrolysis",
+     "unit": "Unit 9 Thermodynamics and Electrochemistry",
+     "title": "Electrolysis and electrolytic cells",
+     "age": 17
+    },
+    {
+     "code": "U9/faraday",
+     "unit": "Unit 9 Thermodynamics and Electrochemistry",
+     "title": "Faraday's law and quantitative electrochemistry",
+     "age": 17
+    }
+   ]
+  },
+  {
+   "slug": "ap-biology",
+   "name": "AP Biology (College Board, Fall 2025 framework)",
+   "version": "2024-25",
+   "license": "公开课程大纲的单元编号；条目短名本项目自写",
+   "topics": [
+    {
+     "code": "U1/water-hbonding",
+     "unit": "Unit 1 Chemistry of Life",
+     "title": "Structure of water and hydrogen bonding",
+     "age": 15
+    },
+    {
+     "code": "U1/elements-life",
+     "unit": "Unit 1 Chemistry of Life",
+     "title": "Elements of life and macromolecule composition",
+     "age": 15
+    },
+    {
+     "code": "U1/macromolecules",
+     "unit": "Unit 1 Chemistry of Life",
+     "title": "Dehydration synthesis and hydrolysis of polymers",
+     "age": 15
+    },
+    {
+     "code": "U1/carbohydrates-lipids",
+     "unit": "Unit 1 Chemistry of Life",
+     "title": "Structure and function of carbohydrates and lipids",
+     "age": 15
+    },
+    {
+     "code": "U1/proteins",
+     "unit": "Unit 1 Chemistry of Life",
+     "title": "Protein structure levels and folding",
+     "age": 15
+    },
+    {
+     "code": "U1/nucleic-acids",
+     "unit": "Unit 1 Chemistry of Life",
+     "title": "Nucleic acid structure and directionality",
+     "age": 15
+    },
+    {
+     "code": "U2/cellular-structure",
+     "unit": "Unit 2 Cells",
+     "title": "Organelles and cellular structures",
+     "age": 15
+    },
+    {
+     "code": "U2/cell-size",
+     "unit": "Unit 2 Cells",
+     "title": "Cell size and surface area to volume ratio",
+     "age": 15
+    },
+    {
+     "code": "U2/membrane-transport",
+     "unit": "Unit 2 Cells",
+     "title": "Plasma membrane and transport mechanisms",
+     "age": 15
+    },
+    {
+     "code": "U2/osmoregulation",
+     "unit": "Unit 2 Cells",
+     "title": "Osmosis, tonicity and regulatory mechanisms",
+     "age": 15
+    },
+    {
+     "code": "U2/compartmentalization",
+     "unit": "Unit 2 Cells",
+     "title": "Cellular compartmentalization",
+     "age": 15
+    },
+    {
+     "code": "U3/enzymes",
+     "unit": "Unit 3 Cellular Energetics",
+     "title": "Enzyme structure, kinetics and regulation",
+     "age": 16
+    },
+    {
+     "code": "U3/cellular-energy",
+     "unit": "Unit 3 Cellular Energetics",
+     "title": "Cellular energy and ATP coupling",
+     "age": 16
+    },
+    {
+     "code": "U3/photosynthesis",
+     "unit": "Unit 3 Cellular Energetics",
+     "title": "Photosynthesis: light reactions and Calvin cycle",
+     "age": 16
+    },
+    {
+     "code": "U3/respiration",
+     "unit": "Unit 3 Cellular Energetics",
+     "title": "Cellular respiration and fermentation",
+     "age": 16
+    },
+    {
+     "code": "U4/cell-communication",
+     "unit": "Unit 4 Cell Communication and Cell Cycle",
+     "title": "Local and long-distance cell signalling",
+     "age": 16
+    },
+    {
+     "code": "U4/signal-transduction",
+     "unit": "Unit 4 Cell Communication and Cell Cycle",
+     "title": "Signal transduction pathways and second messengers",
+     "age": 16
+    },
+    {
+     "code": "U4/feedback",
+     "unit": "Unit 4 Cell Communication and Cell Cycle",
+     "title": "Feedback and homeostatic regulation",
+     "age": 16
+    },
+    {
+     "code": "U4/cell-cycle",
+     "unit": "Unit 4 Cell Communication and Cell Cycle",
+     "title": "Cell cycle phases and checkpoints",
+     "age": 16
+    },
+    {
+     "code": "U5/meiosis",
+     "unit": "Unit 5 Heredity",
+     "title": "Meiosis and sources of genetic diversity",
+     "age": 16
+    },
+    {
+     "code": "U5/mendelian",
+     "unit": "Unit 5 Heredity",
+     "title": "Mendelian genetics and probability",
+     "age": 16
+    },
+    {
+     "code": "U5/non-mendelian",
+     "unit": "Unit 5 Heredity",
+     "title": "Non-Mendelian inheritance patterns",
+     "age": 16
+    },
+    {
+     "code": "U5/environment-phenotype",
+     "unit": "Unit 5 Heredity",
+     "title": "Environmental effects on phenotype",
+     "age": 16
+    },
+    {
+     "code": "U5/chi-square",
+     "unit": "Unit 5 Heredity",
+     "title": "Chi-square analysis of genetic data",
+     "age": 16
+    },
+    {
+     "code": "U6/dna-rna",
+     "unit": "Unit 6 Gene Expression and Regulation",
+     "title": "DNA and RNA structure",
+     "age": 17
+    },
+    {
+     "code": "U6/replication",
+     "unit": "Unit 6 Gene Expression and Regulation",
+     "title": "DNA replication and its enzymes",
+     "age": 17
+    },
+    {
+     "code": "U6/transcription",
+     "unit": "Unit 6 Gene Expression and Regulation",
+     "title": "Transcription and RNA processing",
+     "age": 17
+    },
+    {
+     "code": "U6/translation",
+     "unit": "Unit 6 Gene Expression and Regulation",
+     "title": "Translation and the genetic code",
+     "age": 17
+    },
+    {
+     "code": "U6/gene-regulation",
+     "unit": "Unit 6 Gene Expression and Regulation",
+     "title": "Regulation of gene expression in prokaryotes and eukaryotes",
+     "age": 17
+    },
+    {
+     "code": "U6/mutations",
+     "unit": "Unit 6 Gene Expression and Regulation",
+     "title": "Mutations and their phenotypic consequences",
+     "age": 17
+    },
+    {
+     "code": "U6/biotechnology",
+     "unit": "Unit 6 Gene Expression and Regulation",
+     "title": "Biotechnology: PCR, gel electrophoresis, sequencing",
+     "age": 17
+    },
+    {
+     "code": "U7/selection-evidence",
+     "unit": "Unit 7 Natural Selection",
+     "title": "Evidence for evolution and artificial selection",
+     "age": 17
+    },
+    {
+     "code": "U7/hardy-weinberg",
+     "unit": "Unit 7 Natural Selection",
+     "title": "Hardy-Weinberg equilibrium and allele frequencies",
+     "age": 17
+    },
+    {
+     "code": "U7/phylogeny",
+     "unit": "Unit 7 Natural Selection",
+     "title": "Phylogenetic trees and shared characters",
+     "age": 17
+    },
+    {
+     "code": "U7/speciation",
+     "unit": "Unit 7 Natural Selection",
+     "title": "Speciation and reproductive isolation",
+     "age": 17
+    },
+    {
+     "code": "U7/common-ancestry",
+     "unit": "Unit 7 Natural Selection",
+     "title": "Common ancestry and continuing evolution",
+     "age": 17
+    },
+    {
+     "code": "U8/energy-flow",
+     "unit": "Unit 8 Ecology",
+     "title": "Energy flow and trophic efficiency",
+     "age": 17
+    },
+    {
+     "code": "U8/biogeochemical",
+     "unit": "Unit 8 Ecology",
+     "title": "Biogeochemical cycles",
+     "age": 17
+    },
+    {
+     "code": "U8/population-ecology",
+     "unit": "Unit 8 Ecology",
+     "title": "Population growth and carrying capacity",
+     "age": 17
+    },
+    {
+     "code": "U8/community",
+     "unit": "Unit 8 Ecology",
+     "title": "Community interactions and succession",
+     "age": 17
+    },
+    {
+     "code": "U8/biodiversity",
+     "unit": "Unit 8 Ecology",
+     "title": "Biodiversity and ecosystem resilience",
+     "age": 17
+    }
+   ]
+  },
+  {
+   "slug": "ap-cs-a",
+   "name": "AP Computer Science A (College Board, Fall 2020 CED)",
+   "version": "2024-25",
+   "license": "公开课程大纲的单元编号；条目短名本项目自写",
+   "topics": [
+    {
+     "code": "U1/variables-types",
+     "unit": "Unit 1 Primitive Types",
+     "title": "Variables, primitive types and literals",
+     "age": 14
+    },
+    {
+     "code": "U1/arithmetic",
+     "unit": "Unit 1 Primitive Types",
+     "title": "Arithmetic operators, integer division and casting",
+     "age": 14
+    },
+    {
+     "code": "U1/output",
+     "unit": "Unit 1 Primitive Types",
+     "title": "Printing and string concatenation",
+     "age": 14
+    },
+    {
+     "code": "U2/objects-methods",
+     "unit": "Unit 2 Using Objects",
+     "title": "Creating objects and calling methods",
+     "age": 14
+    },
+    {
+     "code": "U2/string-methods",
+     "unit": "Unit 2 Using Objects",
+     "title": "String methods and immutability",
+     "age": 14
+    },
+    {
+     "code": "U2/wrapper-math",
+     "unit": "Unit 2 Using Objects",
+     "title": "Wrapper classes and the Math class",
+     "age": 14
+    },
+    {
+     "code": "U3/boolean-logic",
+     "unit": "Unit 3 Boolean Expressions and if Statements",
+     "title": "Boolean expressions, relational and logical operators",
+     "age": 14
+    },
+    {
+     "code": "U3/if-else",
+     "unit": "Unit 3 Boolean Expressions and if Statements",
+     "title": "if, else if and nested conditionals",
+     "age": 14
+    },
+    {
+     "code": "U3/equivalent-logic",
+     "unit": "Unit 3 Boolean Expressions and if Statements",
+     "title": "Equivalent boolean expressions and De Morgan's laws",
+     "age": 14
+    },
+    {
+     "code": "U4/while-loops",
+     "unit": "Unit 4 Iteration",
+     "title": "while loops and loop control",
+     "age": 15
+    },
+    {
+     "code": "U4/for-loops",
+     "unit": "Unit 4 Iteration",
+     "title": "for loops and standard loop patterns",
+     "age": 15
+    },
+    {
+     "code": "U4/nested-loops",
+     "unit": "Unit 4 Iteration",
+     "title": "Nested iteration and algorithm tracing",
+     "age": 15
+    },
+    {
+     "code": "U5/class-design",
+     "unit": "Unit 5 Writing Classes",
+     "title": "Class design, instance variables and constructors",
+     "age": 15
+    },
+    {
+     "code": "U5/accessors-mutators",
+     "unit": "Unit 5 Writing Classes",
+     "title": "Accessor and mutator methods; encapsulation",
+     "age": 15
+    },
+    {
+     "code": "U5/static",
+     "unit": "Unit 5 Writing Classes",
+     "title": "Static variables and methods",
+     "age": 15
+    },
+    {
+     "code": "U5/references",
+     "unit": "Unit 5 Writing Classes",
+     "title": "Object references, aliasing and null",
+     "age": 15
+    },
+    {
+     "code": "U6/array-basics",
+     "unit": "Unit 6 Array",
+     "title": "Array declaration, initialisation and traversal",
+     "age": 15
+    },
+    {
+     "code": "U6/array-algorithms",
+     "unit": "Unit 6 Array",
+     "title": "Standard array algorithms: sum, max, search",
+     "age": 15
+    },
+    {
+     "code": "U6/array-mutation",
+     "unit": "Unit 6 Array",
+     "title": "Mutating arrays and passing arrays to methods",
+     "age": 15
+    },
+    {
+     "code": "U7/arraylist-basics",
+     "unit": "Unit 7 ArrayList",
+     "title": "ArrayList methods and traversal",
+     "age": 16
+    },
+    {
+     "code": "U7/arraylist-remove",
+     "unit": "Unit 7 ArrayList",
+     "title": "Removing elements while traversing",
+     "age": 16
+    },
+    {
+     "code": "U7/arraylist-algorithms",
+     "unit": "Unit 7 ArrayList",
+     "title": "Algorithms on ArrayLists and wrapper types",
+     "age": 16
+    },
+    {
+     "code": "U8/2d-traversal",
+     "unit": "Unit 8 2D Array",
+     "title": "2D array traversal by row and by column",
+     "age": 16
+    },
+    {
+     "code": "U8/2d-algorithms",
+     "unit": "Unit 8 2D Array",
+     "title": "Algorithms on 2D arrays",
+     "age": 16
+    },
+    {
+     "code": "U9/inheritance",
+     "unit": "Unit 9 Inheritance",
+     "title": "Superclasses, subclasses and the super keyword",
+     "age": 17
+    },
+    {
+     "code": "U9/polymorphism",
+     "unit": "Unit 9 Inheritance",
+     "title": "Polymorphism and dynamic method dispatch",
+     "age": 17
+    },
+    {
+     "code": "U9/abstract-interfaces",
+     "unit": "Unit 9 Inheritance",
+     "title": "Abstract classes and interfaces",
+     "age": 17
+    },
+    {
+     "code": "U10/recursive-methods",
+     "unit": "Unit 10 Recursion",
+     "title": "Recursive methods and base cases",
+     "age": 17
+    },
+    {
+     "code": "U10/recursive-search-sort",
+     "unit": "Unit 10 Recursion",
+     "title": "Recursive searching and sorting",
+     "age": 17
+    }
+   ]
+  },
+  {
+   "slug": "ap-cs-principles",
+   "name": "AP Computer Science Principles (College Board, Fall 2020 CED)",
+   "version": "2024-25",
+   "license": "公开课程大纲的单元编号；条目短名本项目自写",
+   "topics": [
+    {
+     "code": "U1/collaboration",
+     "unit": "Unit 1 Creative Development",
+     "title": "Collaboration tools and pair programming",
+     "age": 14
+    },
+    {
+     "code": "U1/program-design",
+     "unit": "Unit 1 Creative Development",
+     "title": "Program design, documentation and iterative development",
+     "age": 14
+    },
+    {
+     "code": "U2/binary-representation",
+     "unit": "Unit 2 Data",
+     "title": "Binary representation of numbers, text and images",
+     "age": 15
+    },
+    {
+     "code": "U2/data-compression",
+     "unit": "Unit 2 Data",
+     "title": "Lossless and lossy compression",
+     "age": 15
+    },
+    {
+     "code": "U2/data-analysis",
+     "unit": "Unit 2 Data",
+     "title": "Extracting information from data sets and metadata",
+     "age": 15
+    },
+    {
+     "code": "U3/abstractions",
+     "unit": "Unit 3 Algorithms and Programming",
+     "title": "Procedures and abstractions",
+     "age": 15
+    },
+    {
+     "code": "U3/control-flow",
+     "unit": "Unit 3 Algorithms and Programming",
+     "title": "Sequencing, selection and iteration",
+     "age": 15
+    },
+    {
+     "code": "U3/algorithms",
+     "unit": "Unit 3 Algorithms and Programming",
+     "title": "Algorithm efficiency and search/sort",
+     "age": 15
+    },
+    {
+     "code": "U3/simulation",
+     "unit": "Unit 3 Algorithms and Programming",
+     "title": "Modelling and simulation",
+     "age": 15
+    },
+    {
+     "code": "U4/hardware",
+     "unit": "Unit 4 Computer Systems and Networks",
+     "title": "Computing systems, hardware and the internet",
+     "age": 16
+    },
+    {
+     "code": "U4/networks",
+     "unit": "Unit 4 Computer Systems and Networks",
+     "title": "Networks, protocols and fault tolerance",
+     "age": 16
+    },
+    {
+     "code": "U4/security",
+     "unit": "Unit 4 Computer Systems and Networks",
+     "title": "Cyber security, encryption and authentication",
+     "age": 16
+    },
+    {
+     "code": "U5/digital-divide",
+     "unit": "Unit 5 Impact of Computing",
+     "title": "Equity, access and the digital divide",
+     "age": 16
+    },
+    {
+     "code": "U5/legal-ethical",
+     "unit": "Unit 5 Impact of Computing",
+     "title": "Legal and ethical use of data and software",
+     "age": 16
+    },
+    {
+     "code": "U5/responsible-computing",
+     "unit": "Unit 5 Impact of Computing",
+     "title": "Responsible computing and unintended consequences",
+     "age": 16
+    }
+   ]
+  }
+ ],
+ "codeCount": 216
+}

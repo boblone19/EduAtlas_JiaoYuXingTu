@@ -63,4 +63,18 @@ SUBJECTS = [
         "allow_cn": False,
         "code_families": ("D2.Geo.",),
     },
+    {
+        # 物理/化学/生物在上游同属 Science 一科（560 条，最深 14 岁），所以三条登记
+        # 共用 subject="Science"，各自一对文件与前缀；合并层按 subject 汇总。
+        # 锚点只能来自预科池：Marble 的科学课标止于初中（NGSS K-5/MS、UK NC 到 KS3、
+        # ACARA 到 6 年级、安大略科学与技术到 G8），高中段无码可挂（D-347）。
+        "subject": "Science",
+        "title": "Physics Grade 9-12",
+        "topics": "topics_hs_physics.json",
+        "deps": "dependencies_hs_physics.json",
+        "prefix": "mtx_phy_",
+        "anchors": [],
+        "extras": ["ap-physics-1", "ap-physics-2"],
+        "allow_cn": False,
+    },
 ]

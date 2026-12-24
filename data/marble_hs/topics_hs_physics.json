@@ -1,0 +1,1116 @@
+{
+ "version": "hs-v1",
+ "note": "Physics（Grade 9-12）扩展层，subject 沿用上游的 Science；锚点用 AP Physics 1（U1-U8）与 AP Physics 2（U9-U15）的单元编号，池在 data/marble_hs/standards_precollege_science.json。id 前缀 mtx_phy_。生成 scripts/author_marble_hs_physics.py。",
+ "base": {
+  "repo": "https://github.com/withmarbleapp/os-taxonomy",
+  "file": "data/topics.json",
+  "sha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+  "topicCount": 1810,
+  "edgeCount": 3796
+ },
+ "topicCount": 57,
+ "topics": [
+  {
+   "id": "mtx_phy_kin_scalars",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Scalars, Vectors and Sign Conventions",
+   "description": "Distinguish scalar from vector quantities, draw vector arrows to scale, and add vectors in one dimension with signs that match a chosen coordinate system.",
+   "centrality": 0.0,
+   "evidence": [
+    "Classify speed, velocity, distance and displacement as scalar or vector",
+    "Add two opposite displacements with correct signs"
+   ],
+   "assessmentPrompt": "Can {{name}} keep scalars and vectors apart and add them with signs that match the axis?",
+   "standards": [
+    "ap-physics-1:U1/scalars-vectors-1d"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_phy_kin_graphs",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Reading Motion Graphs",
+   "description": "Read position-time and velocity-time graphs for displacement, velocity and acceleration, and translate between a graph, an equation and a written description of the same motion.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the acceleration from the slope of a velocity-time graph",
+    "Sketch the position graph that matches a given velocity graph"
+   ],
+   "assessmentPrompt": "Can {{name}} move between graph, equation and words for the same motion without contradiction?",
+   "standards": [
+    "ap-physics-1:U1/displacement-velocity",
+    "ap-physics-1:U1/motion-graphs"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_phy_kin_relative",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Reference Frames and Relative Motion",
+   "description": "Explain how the description of a motion depends on the reference frame chosen, and convert a velocity between two frames that move at constant velocity relative to each other.",
+   "centrality": 0.0,
+   "evidence": [
+    "Describe a passenger's motion as seen from the platform and from the train",
+    "Convert a walking speed into the ground frame"
+   ],
+   "assessmentPrompt": "Can {{name}} say which frame a velocity is measured in and convert between frames?",
+   "standards": [
+    "ap-physics-1:U1/reference-frames"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_phy_kin_projectile",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Projectile Motion in Two Dimensions",
+   "description": "Resolve a launch velocity into components, treat horizontal and vertical motion independently, and predict range, apex and time of flight for a projectile.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict which of two launches lands first when one is horizontal",
+    "Explain why horizontal velocity stays constant in the model"
+   ],
+   "assessmentPrompt": "Can {{name}} separate the two components of projectile motion and predict where it lands?",
+   "standards": [
+    "ap-physics-1:U1/projectile-2d"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_force_fbd",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Systems, Centre of Mass and Free-Body Diagrams",
+   "description": "Define the system under study, decide which forces are external to it, and draw a free-body diagram that matches the chosen system.",
+   "centrality": 0.0,
+   "evidence": [
+    "Mark the forces on a block on a slope, including friction",
+    "Choose a system so that a tension becomes internal"
+   ],
+   "assessmentPrompt": "Can {{name}} choose a system and draw only the external forces that act on it?",
+   "standards": [
+    "ap-physics-1:U2/systems-center-of-mass",
+    "ap-physics-1:U2/free-body-diagrams"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_force_newton2",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Newton's Laws Applied to Systems",
+   "description": "Apply Newton's first, second and third laws to a system, set up the net-force equation along useful axes, and check the answer against a limiting case.",
+   "centrality": 0.0,
+   "evidence": [
+    "Solve for acceleration of two blocks joined by a string",
+    "Identify the Newton's-third-law partner of a given force"
+   ],
+   "assessmentPrompt": "Can {{name}} turn a free-body diagram into equations and check the result in a limiting case?",
+   "standards": [
+    "ap-physics-1:U2/newtons-laws"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_force_tension",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Tension in Ideal and Real Strings",
+   "description": "Analyse tension in strings that pass over pulleys or connect bodies, and explain why tension is uniform only in an ideal massless string.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compare tension at both ends of a string with mass",
+    "Explain what a pulley changes and what it does not"
+   ],
+   "assessmentPrompt": "Can {{name}} say when tension may be treated as uniform and why?",
+   "standards": [
+    "ap-physics-1:U2/tension"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_force_gravity",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Gravitation, Weight and Apparent Weight",
+   "description": "Use Newton's law of gravitation to relate force, field strength and weight, and distinguish true weight from the reading of a scale in an accelerating frame.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a scale reads less in a descending lift",
+    "Compare gravitational field strength on two planets"
+   ],
+   "assessmentPrompt": "Can {{name}} separate weight, mass and what a scale would actually read?",
+   "standards": [
+    "ap-physics-1:U2/gravitation"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_force_friction",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Static and Kinetic Friction",
+   "description": "Decide whether friction is static or kinetic in a given situation, use the appropriate coefficient, and explain why static friction adjusts rather than being fixed.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a crate does not slide on a tilted ramp below a threshold",
+    "Compare acceleration with and without friction on the same slope"
+   ],
+   "assessmentPrompt": "Can {{name}} decide which friction acts and why static friction is not simply μN?",
+   "standards": [
+    "ap-physics-1:U2/friction"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_force_spring",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Hooke's Law and Spring Forces",
+   "description": "Use Hooke's law to relate extension to force, interpret a force-extension graph, and identify where the linear model stops applying.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the spring constant from a force-extension graph",
+    "Explain what changes once a spring is overstretched"
+   ],
+   "assessmentPrompt": "Can {{name}} read a spring constant from data and say where Hooke's law breaks down?",
+   "standards": [
+    "ap-physics-1:U2/spring-force"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_force_circular",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Circular Motion and Centripetal Force",
+   "description": "Analyse uniform circular motion by identifying the real force that provides the centripetal acceleration, including vertical loops and orbital motion.",
+   "centrality": 0.0,
+   "evidence": [
+    "Name the force acting as centripetal for a car turning on a flat road",
+    "Find the minimum speed at the top of a loop"
+   ],
+   "assessmentPrompt": "Can {{name}} name the physical force behind a centripetal acceleration instead of inventing one?",
+   "standards": [
+    "ap-physics-1:U2/circular-motion"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_rot_kinematics",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Rotational Kinematics",
+   "description": "Describe rotation with angular displacement, velocity and acceleration, and convert between angular quantities and the linear motion of a point on a rotating body.",
+   "centrality": 0.0,
+   "evidence": [
+    "Convert a wheel's angular velocity into the speed of a rim point",
+    "Explain why two points on one rotating disc have different linear speeds"
+   ],
+   "assessmentPrompt": "Can {{name}} move between angular and linear quantities for the same rotating body?",
+   "standards": [
+    "ap-physics-1:U5/rotational-kinematics",
+    "ap-physics-1:U5/linear-rotational"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_rot_torque",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Torque and Rotational Equilibrium",
+   "description": "Calculate torque from force and lever arm, decide its direction, and apply rotational equilibrium to a body with several forces acting on it.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find where to place a pivot so a loaded beam balances",
+    "Explain why a longer spanner loosens a bolt more easily"
+   ],
+   "assessmentPrompt": "Can {{name}} use torque and lever arms to explain balance and turning?",
+   "standards": [
+    "ap-physics-1:U5/torque"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_rot_inertia",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Rotational Inertia",
+   "description": "Explain how mass distribution changes rotational inertia, compare shapes that share a mass, and predict which one is harder to spin up.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compare a hoop and a disc of equal mass rolling down a slope",
+    "Explain why a tightrope walker carries a pole"
+   ],
+   "assessmentPrompt": "Can {{name}} predict how moving mass away from the axis changes the effort of rotation?",
+   "standards": [
+    "ap-physics-1:U5/rotational-inertia"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_rot_newton2",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Newton's Second Law in Rotational Form",
+   "description": "Apply the rotational form of Newton's second law to pulleys, wheels and rolling bodies, and connect the angular acceleration to the linear acceleration of a string or rim.",
+   "centrality": 0.0,
+   "evidence": [
+    "Solve for the acceleration of a mass hanging from a massive pulley",
+    "Explain why the string's acceleration is less than g"
+   ],
+   "assessmentPrompt": "Can {{name}} write and solve a rotational second-law equation for a real rotating system?",
+   "standards": [
+    "ap-physics-1:U5/rotational-newton2"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_ang_momentum",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Angular Momentum and Its Conservation",
+   "description": "Use angular momentum and angular impulse, and explain how a system conserves angular momentum when its rotational inertia changes.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain a skater spinning faster with arms pulled in",
+    "Identify the external torque in a case where angular momentum is not conserved"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a change of spin rate by conservation of angular momentum, not by a new force?",
+   "standards": [
+    "ap-physics-1:U6/angular-momentum",
+    "ap-physics-1:U6/conservation-angular"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_roll_orbits",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Rolling Bodies and Orbiting Satellites",
+   "description": "Explain rolling without slipping as combined translation and rotation, and analyse circular orbits as a balance between gravitational force and centripetal acceleration.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a rolling ball is slower down a slope than a sliding block",
+    "Relate orbital radius to orbital period"
+   ],
+   "assessmentPrompt": "Can {{name}} treat rolling and orbiting as the same rotational physics in different clothing?",
+   "standards": [
+    "ap-physics-1:U6/rolling",
+    "ap-physics-1:U6/orbits"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_fluids_pressure",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Density, Pressure and Forces in Fluids",
+   "description": "Relate density, depth and pressure in a fluid, and analyse the forces acting on a submerged or floating body.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why pressure increases with depth",
+    "Draw the forces on a submerged block"
+   ],
+   "assessmentPrompt": "Can {{name}} connect pressure at depth to the forces on a body in the fluid?",
+   "standards": [
+    "ap-physics-1:U8/density-pressure",
+    "ap-physics-1:U8/fluids-fbd"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_fluids_buoyancy",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Buoyancy and Archimedes' Principle",
+   "description": "Use Archimedes' principle to decide whether a body floats, sinks or stays neutrally buoyant, and predict the submerged fraction.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict the submerged fraction of a floating block",
+    "Explain why a steel ship floats but a steel bolt does not"
+   ],
+   "assessmentPrompt": "Can {{name}} use displaced volume rather than the body's own weight to predict floating?",
+   "standards": [
+    "ap-physics-1:U8/buoyancy"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_fluids_flow",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Forces & Motion",
+   "name": "Continuity and Bernoulli's Equation",
+   "description": "Apply conservation of mass flow rate and conservation of energy in fluid flow to explain how speed and pressure change along a pipe or over a wing.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a narrowing pipe speeds the flow up",
+    "Relate faster flow to lower pressure in a horizontal pipe"
+   ],
+   "assessmentPrompt": "Can {{name}} use continuity and energy conservation to explain pressure changes in flow?",
+   "standards": [
+    "ap-physics-1:U8/fluid-energy",
+    "ap-physics-1:U8/continuity"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_energy_work",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Work Done by a Force",
+   "description": "Calculate work from force and displacement, including the case where force and displacement are not parallel, and recognise when a force does no work.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a centripetal force does no work",
+    "Calculate work when a force acts at an angle to the motion"
+   ],
+   "assessmentPrompt": "Can {{name}} decide whether a force does work, and how much, from force and displacement?",
+   "standards": [
+    "ap-physics-1:U3/work"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_energy_ke_pe",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Kinetic and Potential Energy",
+   "description": "Distinguish translational kinetic energy from gravitational and elastic potential energy, and choose the reference level that makes an energy account simplest.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write the energy account for a ball thrown upward",
+    "Explain what changes when the zero of potential energy moves"
+   ],
+   "assessmentPrompt": "Can {{name}} name which energy stores change and choose a sensible zero level?",
+   "standards": [
+    "ap-physics-1:U3/kinetic-potential"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_energy_theorem",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Work-Energy Theorem",
+   "description": "Use the work-energy theorem to relate net work to the change in kinetic energy, and read the same situation from either a force or an energy account.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the stopping distance from an initial speed and a friction force",
+    "Show that both accounts give the same acceleration"
+   ],
+   "assessmentPrompt": "Can {{name}} solve a motion problem through energy and show it agrees with the force account?",
+   "standards": [
+    "ap-physics-1:U3/work-energy-theorem"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_energy_conservation",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Conservation of Energy in Systems",
+   "description": "Account for energy transfer into and out of a system, decide whether the system is open or closed, and explain where dissipated energy goes.",
+   "centrality": 0.0,
+   "evidence": [
+    "Draw energy bar charts for a falling ball with air resistance",
+    "Explain why mechanical energy is not conserved when friction acts"
+   ],
+   "assessmentPrompt": "Can {{name}} say what crossed the system boundary and where the missing energy went?",
+   "standards": [
+    "ap-physics-1:U3/conservation-energy"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_energy_power",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Power and Efficiency",
+   "description": "Relate power to energy transfer and time, distinguish input from useful output, and compute efficiency for a real device.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compare the power needed to lift a load slowly and quickly",
+    "Compute the efficiency of a motor from input and output"
+   ],
+   "assessmentPrompt": "Can {{name}} convert an energy account into a rate and an efficiency?",
+   "standards": [
+    "ap-physics-1:U3/power"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_momentum_impulse",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Momentum and Impulse",
+   "description": "Use momentum and impulse to explain how a given change of momentum depends on the time over which a force acts, and read the impulse from a force-time graph.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why an airbag reduces injury at the same speed change",
+    "Find impulse as the area under a force-time graph"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a safety device through impulse rather than through a smaller momentum change?",
+   "standards": [
+    "ap-physics-1:U4/momentum-impulse",
+    "ap-physics-1:U4/change-momentum"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_momentum_conservation",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Conservation of Linear Momentum",
+   "description": "Decide when momentum is conserved for a chosen system, and use it where Newton's laws are awkward because forces are unknown or brief.",
+   "centrality": 0.0,
+   "evidence": [
+    "Analyse a collision where friction is negligible during impact",
+    "Explain why momentum is not conserved when an external force acts"
+   ],
+   "assessmentPrompt": "Can {{name}} justify why momentum is conserved in a given collision?",
+   "standards": [
+    "ap-physics-1:U4/conservation-momentum"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_collisions",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Elastic and Inelastic Collisions",
+   "description": "Distinguish elastic from inelastic collisions by what is conserved, and solve one- and two-dimensional collision problems including perfectly inelastic cases.",
+   "centrality": 0.0,
+   "evidence": [
+    "Show that kinetic energy is lost in a perfectly inelastic collision",
+    "Solve a two-dimensional collision with momentum components"
+   ],
+   "assessmentPrompt": "Can {{name}} say what is conserved in each kind of collision and solve for the unknowns?",
+   "standards": [
+    "ap-physics-1:U4/collisions"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_rot_ke",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Rotational Kinetic Energy and Rotational Work",
+   "description": "Include rotational kinetic energy in an energy account, and relate torque acting through an angle to the work done on a rotating body.",
+   "centrality": 0.0,
+   "evidence": [
+    "Include a rolling ball's rotational energy in its total",
+    "Explain where the energy goes when a brake stops a flywheel"
+   ],
+   "assessmentPrompt": "Can {{name}} add rotational kinetic energy and rotational work into a single energy account?",
+   "standards": [
+    "ap-physics-1:U6/rotational-ke",
+    "ap-physics-1:U6/torque-work"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_shm",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Simple Harmonic Motion",
+   "description": "Define the conditions for simple harmonic motion, relate period and frequency to the restoring force, and explain why the period of a pendulum is independent of amplitude for small swings.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a mass on a spring oscillates sinusoidally",
+    "Predict how period changes when mass doubles"
+   ],
+   "assessmentPrompt": "Can {{name}} explain what makes motion simple harmonic and how period depends on the system?",
+   "standards": [
+    "ap-physics-1:U7/shm-definition",
+    "ap-physics-1:U7/period-frequency"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_shm_graphs",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Representing Simple Harmonic Motion",
+   "description": "Represent simple harmonic motion with displacement, velocity and acceleration graphs, and explain their phase relationships and the points of maximum and zero values.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why acceleration is maximum where displacement is maximum",
+    "Find where speed is greatest on a displacement graph"
+   ],
+   "assessmentPrompt": "Can {{name}} explain the phase relationships among displacement, velocity and acceleration?",
+   "standards": [
+    "ap-physics-1:U7/representing-shm"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_shm_energy",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Energy in Simple Harmonic Motion",
+   "description": "Describe the continuous exchange between potential and kinetic energy in an oscillator, and relate amplitude to total energy.",
+   "centrality": 0.0,
+   "evidence": [
+    "Show how total energy changes when amplitude doubles",
+    "Explain where the energy sits at maximum displacement"
+   ],
+   "assessmentPrompt": "Can {{name}} track the energy exchange of an oscillator through one full cycle?",
+   "standards": [
+    "ap-physics-1:U7/shm-energy"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_thermo_systems",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Thermodynamic Systems and State",
+   "description": "Define a thermodynamic system by its boundary, distinguish state variables from process quantities, and describe equilibrium in terms of macroscopic variables.",
+   "centrality": 0.0,
+   "evidence": [
+    "Draw the boundary for a gas in a cylinder with a piston",
+    "Explain why work and heat are not state variables"
+   ],
+   "assessmentPrompt": "Can {{name}} say what is inside the system and why work and heat are path dependent?",
+   "standards": [
+    "ap-physics-2:U9/thermo-systems"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_ideal_gas",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Ideal Gas Law and Kinetic Theory",
+   "description": "Use the ideal gas law to relate pressure, volume and temperature, and explain pressure and temperature in terms of molecular collisions.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict the pressure change when volume halves at constant temperature",
+    "Explain temperature as average molecular kinetic energy"
+   ],
+   "assessmentPrompt": "Can {{name}} move between the gas law and a molecular picture of the same gas?",
+   "standards": [
+    "ap-physics-2:U9/ideal-gas-law",
+    "ap-physics-2:U9/thermo-collisions"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_heat_transfer",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Heat, Temperature and Thermal Equilibrium",
+   "description": "Distinguish heat from temperature and internal energy, and explain conduction, convection and radiation as energy transfer that ends in thermal equilibrium.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why metal feels colder than wood at the same temperature",
+    "Describe the energy flow when two bodies reach equilibrium"
+   ],
+   "assessmentPrompt": "Can {{name}} keep heat, temperature and internal energy apart when explaining a transfer?",
+   "standards": [
+    "ap-physics-2:U9/heat-transfer"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_thermo_first",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "First Law of Thermodynamics",
+   "description": "Apply the first law to isothermal, isobaric, isochoric and adiabatic processes, and use a pressure-volume diagram to find the work done.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the work done from the area under a p-V curve",
+    "Explain why no heat enters in an adiabatic compression"
+   ],
+   "assessmentPrompt": "Can {{name}} apply the first law to a named process and read work from a p-V diagram?",
+   "standards": [
+    "ap-physics-2:U9/first-law"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_entropy",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Entropy and the Second Law",
+   "description": "Explain entropy as a measure of the number of accessible microstates, and use the second law to say which processes can happen spontaneously.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why heat flows from hot to cold rather than the reverse",
+    "Say why a heat engine cannot be perfectly efficient"
+   ],
+   "assessmentPrompt": "Can {{name}} use the second law to rule a process out, not just to describe it?",
+   "standards": [
+    "ap-physics-2:U9/entropy"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_waves",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Waves, Light & Sound",
+   "name": "Wave Properties and the Wave Equation",
+   "description": "Describe a wave by amplitude, wavelength, period, frequency and speed, and use the wave equation to predict how one quantity changes when another is fixed.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find wave speed from wavelength and frequency",
+    "Explain what changes when a wave enters a denser medium"
+   ],
+   "assessmentPrompt": "Can {{name}} use the wave equation and say which quantities the medium fixes?",
+   "standards": [
+    "ap-physics-2:U14/periodic-waves"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_em_spectrum",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Waves, Light & Sound",
+   "name": "The Electromagnetic Spectrum",
+   "description": "Place radio, microwave, infrared, visible, ultraviolet, X-ray and gamma radiation on one spectrum, and relate frequency to energy and to typical uses.",
+   "centrality": 0.0,
+   "evidence": [
+    "Order the bands by frequency and by photon energy",
+    "Explain why ultraviolet is more damaging than infrared"
+   ],
+   "assessmentPrompt": "Can {{name}} reason across the spectrum from frequency to energy and application?",
+   "standards": [
+    "ap-physics-2:U14/em-waves"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_sound",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Waves, Light & Sound",
+   "name": "Sound as a Pressure Wave",
+   "description": "Explain sound as a longitudinal pressure wave, relate loudness and pitch to amplitude and frequency, and explain why sound needs a medium.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why sound cannot travel through a vacuum",
+    "Relate a louder sound to a larger pressure amplitude"
+   ],
+   "assessmentPrompt": "Can {{name}} explain sound through pressure and particle motion, not as a thing that travels?",
+   "standards": [
+    "ap-physics-2:U14/sound"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_doppler",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Waves, Light & Sound",
+   "name": "The Doppler Effect",
+   "description": "Explain the change in observed frequency when source and observer move relative to each other, and apply it to sound and to astronomical redshift.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain the pitch change of a passing siren",
+    "Use redshift to argue a galaxy is receding"
+   ],
+   "assessmentPrompt": "Can {{name}} explain an observed frequency shift by relative motion of source and observer?",
+   "standards": [
+    "ap-physics-2:U14/doppler"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_interference",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Waves, Light & Sound",
+   "name": "Interference and Diffraction",
+   "description": "Explain constructive and destructive interference from path difference, and use double-slit and diffraction patterns to infer wavelength.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict the pattern when path difference is half a wavelength",
+    "Explain why a narrower slit spreads the pattern more"
+   ],
+   "assessmentPrompt": "Can {{name}} connect a path difference to a bright or dark fringe?",
+   "standards": [
+    "ap-physics-2:U14/interference"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_optics_refraction",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Waves, Light & Sound",
+   "name": "Reflection, Refraction and Snell's Law",
+   "description": "Apply the law of reflection and Snell's law to predict a ray's path across a boundary, and explain total internal reflection.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict whether a ray bends toward or away from the normal",
+    "Find the critical angle for a given pair of media"
+   ],
+   "assessmentPrompt": "Can {{name}} predict a refracted ray and explain when total internal reflection occurs?",
+   "standards": [
+    "ap-physics-2:U13/reflection-refraction"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_optics_images",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Waves, Light & Sound",
+   "name": "Images from Lenses and Mirrors",
+   "description": "Construct ray diagrams and use the lens and mirror equations to locate an image, and say whether it is real or virtual, upright or inverted.",
+   "centrality": 0.0,
+   "evidence": [
+    "Locate the image for an object inside the focal length",
+    "Explain why a convex mirror always gives a diminished image"
+   ],
+   "assessmentPrompt": "Can {{name}} predict an image's position and character from a ray diagram and the equation?",
+   "standards": [
+    "ap-physics-2:U13/images"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_charge_field",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Electricity & Magnetism",
+   "name": "Electric Charge and Electric Field",
+   "description": "Explain charging by friction, conduction and induction, and represent the electric field around simple charge distributions with field lines.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a charged rod attracts a neutral scrap of paper",
+    "Sketch the field between two unlike charges"
+   ],
+   "assessmentPrompt": "Can {{name}} explain charging and draw a field that matches the charges?",
+   "standards": [
+    "ap-physics-2:U10/charge",
+    "ap-physics-2:U10/electric-field"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_coulomb",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Electricity & Magnetism",
+   "name": "Coulomb's Law and Electric Forces",
+   "description": "Use Coulomb's law to compute the force between charges, draw an electric free-body diagram, and explain how distance and medium change the force.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compare the force at half the separation",
+    "Draw the forces on a charge between two others"
+   ],
+   "assessmentPrompt": "Can {{name}} compute and draw electric forces and explain the inverse-square dependence?",
+   "standards": [
+    "ap-physics-2:U10/electric-force-fbd",
+    "ap-physics-2:U10/charge-distribution"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_phy_gauss",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Electricity & Magnetism",
+   "name": "Electric Flux and Gauss's Law Reasoning",
+   "description": "Explain electric flux through a surface, and use symmetry arguments to relate flux to enclosed charge without integrating.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why flux through a closed surface depends only on enclosed charge",
+    "Use symmetry to find the field of a charged sphere"
+   ],
+   "assessmentPrompt": "Can {{name}} use flux and symmetry rather than brute-force integration?",
+   "standards": [
+    "ap-physics-2:U10/electric-flux"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_potential",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Electricity & Magnetism",
+   "name": "Electric Potential Energy and Potential Difference",
+   "description": "Distinguish electric potential energy from potential, relate potential difference to work per unit charge, and use equipotentials to describe a field.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why potential can be zero where the field is not",
+    "Compute the work to move a charge across a potential difference"
+   ],
+   "assessmentPrompt": "Can {{name}} keep potential energy and potential apart and use both correctly?",
+   "standards": [
+    "ap-physics-2:U10/electric-potential"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_circuits_ohm",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Electricity & Magnetism",
+   "name": "Current, Resistance and Ohm's Law",
+   "description": "Relate current, charge, time, resistance and potential difference, and analyse series and parallel combinations of resistors.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the equivalent resistance of a mixed network",
+    "Explain why current is the same in series but potential differs"
+   ],
+   "assessmentPrompt": "Can {{name}} reduce a resistor network and explain what is shared and what is divided?",
+   "standards": [
+    "ap-physics-2:U11/current-resistance",
+    "ap-physics-2:U11/ohm"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_phy_capacitance",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Electricity & Magnetism",
+   "name": "Capacitance and Stored Energy",
+   "description": "Relate charge, potential difference and capacitance, compute the energy stored, and explain how a dielectric changes the capacitance.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the energy stored for a given charge and potential difference",
+    "Explain why inserting a dielectric increases capacitance"
+   ],
+   "assessmentPrompt": "Can {{name}} compute stored energy and explain what a dielectric does?",
+   "standards": [
+    "ap-physics-2:U11/capacitance"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_circuits_kirchhoff",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Electricity & Magnetism",
+   "name": "Kirchhoff's Rules and Compound Circuits",
+   "description": "Apply the junction and loop rules to multi-loop circuits, set up the equations consistently, and interpret a negative solution.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write loop equations for a two-battery circuit",
+    "Explain what a negative current means in the solution"
+   ],
+   "assessmentPrompt": "Can {{name}} set up loop and junction equations and interpret their signs?",
+   "standards": [
+    "ap-physics-2:U11/kirchhoff-loop",
+    "ap-physics-2:U11/kirchhoff-junction"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_circuits_dc",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Electricity & Magnetism",
+   "name": "Measuring and Troubleshooting DC Circuits",
+   "description": "Explain how ammeters and voltmeters must be connected, predict the effect of a short or a broken branch, and reason about internal resistance.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why an ammeter has low resistance and a voltmeter high",
+    "Predict what happens to the other bulbs when one is shorted"
+   ],
+   "assessmentPrompt": "Can {{name}} predict what a meter or a fault does to a circuit before calculating?",
+   "standards": [
+    "ap-physics-2:U11/dc-circuits"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_magnetism",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Electricity & Magnetism",
+   "name": "Magnetic Fields and Forces",
+   "description": "Describe magnetic fields from permanent magnets and currents, use the right-hand rule for forces on moving charges and wires, and explain why a magnetic force does no work.",
+   "centrality": 0.0,
+   "evidence": [
+    "Find the direction of force on a current-carrying wire",
+    "Explain why a magnetic force changes direction but not speed"
+   ],
+   "assessmentPrompt": "Can {{name}} apply the right-hand rule and explain why magnetic force does no work?",
+   "standards": [
+    "ap-physics-2:U12/magnetic-fields",
+    "ap-physics-2:U12/magnetic-force"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_induction",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Electricity & Magnetism",
+   "name": "Electromagnetic Induction",
+   "description": "Relate changing magnetic flux to induced emf, use Faraday's and Lenz's laws to predict the direction of an induced current, and explain the origin of the minus sign.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict the direction of induced current when a magnet approaches",
+    "Explain why the induced current opposes the change"
+   ],
+   "assessmentPrompt": "Can {{name}} predict an induced current's direction and justify it by energy conservation?",
+   "standards": [
+    "ap-physics-2:U12/magnetic-flux",
+    "ap-physics-2:U12/induction"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_photoelectric",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Atomic & Nuclear Physics",
+   "name": "The Photoelectric Effect",
+   "description": "Explain why light below a threshold frequency ejects no electrons regardless of intensity, and use photon energy and work function to find the maximum kinetic energy.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why brighter red light ejects nothing while dim blue light does",
+    "Compute the stopping potential from a work function"
+   ],
+   "assessmentPrompt": "Can {{name}} use photon energy and work function to explain the threshold, not intensity?",
+   "standards": [
+    "ap-physics-2:U15/photoelectric"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_spectra",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Atomic & Nuclear Physics",
+   "name": "Atomic Spectra and Wave-Particle Duality",
+   "description": "Relate discrete atomic energy levels to emission and absorption lines, and explain evidence for wave-particle duality including the de Broglie wavelength.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why an emission spectrum is a set of lines",
+    "Compute a de Broglie wavelength for an electron"
+   ],
+   "assessmentPrompt": "Can {{name}} connect quantised energy levels to spectra and to wave-particle duality?",
+   "standards": [
+    "ap-physics-2:U15/atomic-spectra",
+    "ap-physics-2:U15/wave-particle"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_phy_decay",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Atomic & Nuclear Physics",
+   "name": "Radioactive Decay and Mass-Energy",
+   "description": "Distinguish alpha, beta and gamma decay by what changes in the nucleus, use half-life to find remaining activity, and compute the energy released from a mass defect.",
+   "centrality": 0.0,
+   "evidence": [
+    "Predict the daughter nucleus for a beta decay",
+    "Find the fraction remaining after three half-lives"
+   ],
+   "assessmentPrompt": "Can {{name}} predict a decay product and use half-life and mass defect quantitatively?",
+   "standards": [
+    "ap-physics-2:U15/radioactive-decay",
+    "ap-physics-2:U15/mass-energy"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  }
+ ]
+}

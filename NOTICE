@@ -13,12 +13,14 @@ Copyright (c) 2026 boblone19
 3. 海外对照数据 Marble Curriculum（ODbL-1.0 / CC-BY-SA-4.0）
    data/derived/marble_*.json 及相关对照页面中的 Marble Curriculum 数据，版权归 Marble Curriculum 及其贡献者，采用 Open Database License 1.0（ODbL-1.0）与 Creative Commons Attribution-ShareAlike 4.0（CC-BY-SA-4.0）。再分发、修改或基于其生成衍生数据时，须保留来源与许可声明，并以相同许可开放衍生数据；相关页面已标注「外部对照」。
 
-   本项目自建的 Marble 高中扩展层（Marble Grade 9-12 · Mathematics / English / History / Geography）同属 Marble 数据库的衍生数据，适用同一分层：数据层为 data/marble_hs/topics_hs.json、topics_hs_english.json、topics_hs_history.json、topics_hs_geography.json 与对应的 dependencies_hs*.json，以及 scripts/build_marble_hs.py 生成的 data/derived/marble_hs_merge.json、marble_hs_codes.json，适用 ODbL-1.0；其中的文字字段（name、description、evidence、assessmentPrompt 与先修边的 reason）适用 CC-BY-SA-4.0。上游文件不被修改，扩展层以 mtx_ / mtx_en_ / mtx_hist_ / mtx_geo_ 前缀独立存放，上游指纹记在文件的 base.sha256 字段，口径见 docs/marble-hs.md、docs/marble-hs-english.md、docs/marble-hs-history.md 与 docs/marble-hs-geography.md。
+   本项目自建的 Marble 高中扩展层（Marble Grade 9-12 · Mathematics / English / History / Geography / Physics）同属 Marble 数据库的衍生数据，适用同一分层：数据层为 data/marble_hs/topics_hs.json、topics_hs_english.json、topics_hs_history.json、topics_hs_geography.json、topics_hs_physics.json 与对应的 dependencies_hs*.json，以及 scripts/build_marble_hs.py 生成的 data/derived/marble_hs_merge.json、marble_hs_codes.json，适用 ODbL-1.0；其中的文字字段（name、description、evidence、assessmentPrompt 与先修边的 reason）适用 CC-BY-SA-4.0。上游文件不被修改，扩展层以 mtx_ / mtx_en_ / mtx_hist_ / mtx_geo_ / mtx_phy_ 前缀独立存放，上游指纹记在文件的 base.sha256 字段，口径见 docs/marble-hs.md、docs/marble-hs-english.md、docs/marble-hs-history.md 与 docs/marble-hs-geography.md 与 docs/marble-hs-physics.md。
 
 4. 课程标准与公开资料
    义务教育课程标准等公开官方文本的著作权归相应发布机关，本项目仅作对照与引用并标注来源（见 curriculum-std 相关页面与 docs/）。
 
    预科锚点池 data/marble_hs/standards_precollege.json 只记录 AP Calculus AB / AP Calculus BC / AP Precalculus（College Board）与 IB DP Mathematics AA HL（IBO）公开大纲的**单元编号**，条目短名为本项目自写，不复制大纲原文；编号本身属公开事实，不构成对上述机构文本的再分发。口径见 docs/marble-hs.md §4.1 与 docs/DECISIONS.md D-338。
+
+   理科与计算机的预科锚点池 data/marble_hs/standards_precollege_science.json 同口径：只记录 AP Physics 1/2、AP Chemistry、AP Biology（College Board）与 AP Computer Science A / Principles 的**单元编号**，条目短名由本项目自写、不复制大纲原文；编号本身属公开事实。见 docs/marble-hs-physics.md 与 D-347。
 
 5. 第三方依赖
    requirements.txt 中的 pymupdf、pypinyin，以及网页使用的前端库、字体等，各自适用其开源许可，详见各依赖包与库的声明。

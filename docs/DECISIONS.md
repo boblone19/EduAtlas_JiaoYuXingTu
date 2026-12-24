@@ -7919,3 +7919,21 @@ Science / History 四科，base 那 34 条地理从来不上盘，扩展层并�
 
 **验收**　`python scripts/check_hs_figs.py` → 1.1 无图、1.2 图号[1]引用[1]、1.3 图号[1-4]引用[1,3,4]、
 1.4 图号[1,2]引用无、1.5 无图号，闸门通过。
+
+## D-347 物理接手办 9-12：预科池扩到理科与计算机（6 套 216 码），Physics 57 条全认领（2026-12-24）
+
+**用户的定调。** 理化生「像数学那样自建」预科锚点，Computing 也「用 AP 等相关的去补」。这条把两件事一起定下来：Marble 池里没有的高中锚点，一律按公开预科大纲的**单元编号**自建，不拿中国课标顶（cn-hs 归 0 的口径不变）。
+
+**为什么非自建不可（实测）。** 科学：`ngss-k5` 78、`ngss-ms` 59（无 HS）；安大略《科学与技术》码全是 `ON-SCI-2022-G1..G8`；UK NC 的 keyStage 计数 KS1 273 · KS2 363+124 · KS3 137+121，最大 14 岁；ACARA 620 条最大 yearLevel 6。计算：UK Computing 到 KS3、ACARA Digital Technologies 到 6 年级、`cbse-ctai-2026` 21 条是 Classes III-V。**高中科学与计算在池内一条码都没有。**
+
+**池子。** 新增 `data/marble_hs/standards_precollege_science.json`（`scripts/author_precollege_science.py` 生成，216 码）：AP Physics 1（U1-U8，42）· AP Physics 2（U9-U15，34）· AP Chemistry（9 单元，55）· AP Biology（8 单元，41）· AP CSA（10 单元，29）· AP CSP（5 单元，15）。code 形如 `U3/work-energy-theorem`，写进条目标 `ap-physics-1:` 前缀。闸门的 `pre_codes` 与 `code_pool` 现在同时加载两份预科池。
+
+**Physics 的 57 条。** 75 边（hard 43 / soft 32），接缝 25 条，可回 base 57/57，叶子 22，G9 3 · G10 13 · G11 20 · G12 21；`ap-physics-1` **42/42**、`ap-physics-2` **34/34** 全认领。域：Forces & Motion 20 · Energy 17 · Electricity & Magnetism 10 · Waves, Light & Sound 7 · Atomic & Nuclear Physics 3。
+
+**两处结构决定。**
+- **subject 用 `Science`**：上游没有 Physics 科目，物理/化学/生物同属 Science 560 条；三条登记共用 subject，各带一对文件与前缀（`mtx_phy_` / 将来 `mtx_chem_` / `mtx_bio_`），合并层按 subject 汇总。硬造 `Physics` 科目会让 schema 闸门与盘上科目色都对不上。
+- **新增两个科学域** `Electricity & Magnetism`、`Atomic & Nuclear Physics`。Marble 的 20 个科学域是小学口径，电与近代物理无处安放；塞进 `Matter & Materials` 会让盘上的族标签说谎。`ARMS["Science"]` 增加「电磁与近代」一臂，`DOMCN` 补中文名「电与磁」「原子与原子核」。这是对「domain 只复用上游既有域」的一次有意例外，理由写在这里，避免以后被当成疏漏。
+
+**盘上读数。** 合并层 2,123 主题 / 4,297 边（base 1,810 / 3,796 未动），`extBySubject` 数学 104 · 英语 88 · **Science 57** · 历史 45 · 地理 19，码索引 **556**；`map3d-pair.html` 1,460,206 B，右盘 **1,870 点 / 407 星团**。
+
+**还没做。** Chemistry（池 55 码，账本未写）、Biology（41 码）、Computing（CSA 29 + CSP 15）。Computing 还有一个显示问题要处理：`LIT` 目前没有 Computing 这一科，base 的 52 条计算本来就不上盘，扩展层并入后同样不可见——按地理那次的做法，做计算时应把第六臂补上。

@@ -57,13 +57,16 @@ def main():
             code_pool[c["slug"]].add(tp["code"])
 
     # 预科锚点（D-338）：Marble 上游 21 套课标止于高中毕业线，数学的导数/空间向量/
-    # 点积/数学归纳法只能在预科大纲里找锚。
-    pre_path = os.path.join(ROOT, "data", "marble_hs", "standards_precollege.json")
+    # 点积/数学归纳法只能在预科大纲里找锚。理科与计算机的池另立一份（D-347）：
+    # Marble 的科学课标止于初中、计算课标止于 KS3 / 6 年级。
     pre_codes = {}
-    if os.path.exists(pre_path):
-        for c in load(pre_path)["curricula"]:
+    for fn in ("standards_precollege.json", "standards_precollege_science.json"):
+        p = os.path.join(ROOT, "data", "marble_hs", fn)
+        if not os.path.exists(p):
+            continue
+        for c in load(p)["curricula"]:
             pre_codes[c["slug"]] = {tp["code"] for tp in c["topics"]}
-            code_pool[c["slug"]] = pre_codes[c["slug"]]
+            code_pool[c["slug"]] = {tp["code"] for tp in c["topics"]}
 
     # 中国高中课标条目池保留，但扩展层不再挂它（claimed 应为 0）
     cn_path = os.path.join(ROOT, "data", "derived", "curriculum_std_hs.json")

@@ -1,0 +1,458 @@
+{
+ "version": "hs-v1",
+ "note": "Physics 扩展层先修边；指向 mt_ 的边是接缝。",
+ "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+ "edgeCount": 75,
+ "dependencies": [
+  {
+   "topicId": "mtx_phy_kin_scalars",
+   "prerequisiteId": "mt_tXxxCFl32J",
+   "strength": "hard",
+   "reason": "Newton's laws at 12-13 already use speed and velocity as different things"
+  },
+  {
+   "topicId": "mtx_phy_kin_graphs",
+   "prerequisiteId": "mt_YHsUhi4Prc",
+   "strength": "soft",
+   "reason": "Tables, charts and graphs is the base skill for reading motion graphs"
+  },
+  {
+   "topicId": "mtx_phy_kin_projectile",
+   "prerequisiteId": "mt_xkn2sf93WJ",
+   "strength": "soft",
+   "reason": "Investigating forces is the base of two-dimensional motion work"
+  },
+  {
+   "topicId": "mtx_phy_force_fbd",
+   "prerequisiteId": "mt_xkn2sf93WJ",
+   "strength": "hard",
+   "reason": "Investigating forces is where free-body reasoning begins"
+  },
+  {
+   "topicId": "mtx_phy_force_newton2",
+   "prerequisiteId": "mt_tXxxCFl32J",
+   "strength": "hard",
+   "reason": "Newton's first and second laws is the base topic itself"
+  },
+  {
+   "topicId": "mtx_phy_force_gravity",
+   "prerequisiteId": "mt_oLjz18CxDg",
+   "strength": "hard",
+   "reason": "Universal gravitation at 12-13 is the base of gravitational field work"
+  },
+  {
+   "topicId": "mtx_phy_force_friction",
+   "prerequisiteId": "mt_xkn2sf93WJ",
+   "strength": "soft",
+   "reason": "Investigating forces is where friction is first measured"
+  },
+  {
+   "topicId": "mtx_phy_force_spring",
+   "prerequisiteId": "mt_w3_hookelaw",
+   "strength": "hard",
+   "reason": "Deformation and Hooke's law is the base topic itself"
+  },
+  {
+   "topicId": "mtx_phy_force_circular",
+   "prerequisiteId": "mt_1nl396BaVa",
+   "strength": "soft",
+   "reason": "Orbital mechanics at 12-13 is the base circular-motion case"
+  },
+  {
+   "topicId": "mtx_phy_rot_torque",
+   "prerequisiteId": "mt_vuNjYx3qOy",
+   "strength": "hard",
+   "reason": "Moments and turning forces is the base of torque"
+  },
+  {
+   "topicId": "mtx_phy_fluids_pressure",
+   "prerequisiteId": "mt_fkwcCB5px7",
+   "strength": "hard",
+   "reason": "Fluid and atmospheric pressure is the base topic"
+  },
+  {
+   "topicId": "mtx_phy_energy_work",
+   "prerequisiteId": "mt_w3_workdone",
+   "strength": "hard",
+   "reason": "Mechanical work W = Fd is the base topic"
+  },
+  {
+   "topicId": "mtx_phy_energy_power",
+   "prerequisiteId": "mt_ckpA3oZQ44",
+   "strength": "hard",
+   "reason": "Power as watts is the base topic"
+  },
+  {
+   "topicId": "mtx_phy_energy_conservation",
+   "prerequisiteId": "mt_w2A8D76ymp",
+   "strength": "soft",
+   "reason": "Energy resources is where energy accounting starts"
+  },
+  {
+   "topicId": "mtx_phy_heat_transfer",
+   "prerequisiteId": "mt_ySnOkVIu22",
+   "strength": "hard",
+   "reason": "Conduction, convection and radiation is the base topic"
+  },
+  {
+   "topicId": "mtx_phy_thermo_first",
+   "prerequisiteId": "mt_DI1cyAyGyN",
+   "strength": "soft",
+   "reason": "Q = mcΔT heating experiments is the base calorimetry"
+  },
+  {
+   "topicId": "mtx_phy_thermo_systems",
+   "prerequisiteId": "mt_UoqUPI_uNz",
+   "strength": "soft",
+   "reason": "Reactions that release or absorb heat is the base of energy transfer"
+  },
+  {
+   "topicId": "mtx_phy_waves",
+   "prerequisiteId": "mt_w5HzPpOUmj",
+   "strength": "hard",
+   "reason": "Waves and different materials is the base of wave properties"
+  },
+  {
+   "topicId": "mtx_phy_em_spectrum",
+   "prerequisiteId": "mt_XSp-S0wter",
+   "strength": "hard",
+   "reason": "The electromagnetic spectrum is the base topic"
+  },
+  {
+   "topicId": "mtx_phy_optics_images",
+   "prerequisiteId": "mt_FVERuBoCD1",
+   "strength": "hard",
+   "reason": "Ray diagrams and images is the base topic"
+  },
+  {
+   "topicId": "mtx_phy_charge_field",
+   "prerequisiteId": "mt_2qkn8Lhc8e",
+   "strength": "soft",
+   "reason": "Electromagnets at 12-13 is the first contact with fields"
+  },
+  {
+   "topicId": "mtx_phy_circuits_ohm",
+   "prerequisiteId": "mt_H3ZDK0EYNV",
+   "strength": "hard",
+   "reason": "Ohm's law is the base topic"
+  },
+  {
+   "topicId": "mtx_phy_circuits_dc",
+   "prerequisiteId": "mt_loEMaQ8kFA",
+   "strength": "hard",
+   "reason": "Series versus parallel circuits is the base topic"
+  },
+  {
+   "topicId": "mtx_phy_magnetism",
+   "prerequisiteId": "mt__7BVYUN180",
+   "strength": "hard",
+   "reason": "Motors and the motor effect is the base of magnetic force"
+  },
+  {
+   "topicId": "mtx_phy_decay",
+   "prerequisiteId": "mt_bHbpLW1HUg",
+   "strength": "soft",
+   "reason": "Radiometric dating at 11-13 is the base of half-life"
+  },
+  {
+   "topicId": "mtx_phy_kin_graphs",
+   "prerequisiteId": "mtx_phy_kin_scalars",
+   "strength": "hard",
+   "reason": "Reading motion graphs needs the vector vocabulary"
+  },
+  {
+   "topicId": "mtx_phy_kin_relative",
+   "prerequisiteId": "mtx_phy_kin_scalars",
+   "strength": "soft",
+   "reason": "Relative motion is a frame question on the same quantities"
+  },
+  {
+   "topicId": "mtx_phy_kin_projectile",
+   "prerequisiteId": "mtx_phy_kin_graphs",
+   "strength": "hard",
+   "reason": "Projectiles need component-wise graph reasoning"
+  },
+  {
+   "topicId": "mtx_phy_force_fbd",
+   "prerequisiteId": "mtx_phy_kin_projectile",
+   "strength": "soft",
+   "reason": "Free-body reasoning follows once motion is described"
+  },
+  {
+   "topicId": "mtx_phy_force_newton2",
+   "prerequisiteId": "mtx_phy_force_fbd",
+   "strength": "hard",
+   "reason": "The second law needs the free-body diagram"
+  },
+  {
+   "topicId": "mtx_phy_force_tension",
+   "prerequisiteId": "mtx_phy_force_newton2",
+   "strength": "hard",
+   "reason": "Tension problems apply the second law to connected bodies"
+  },
+  {
+   "topicId": "mtx_phy_force_friction",
+   "prerequisiteId": "mtx_phy_force_fbd",
+   "strength": "hard",
+   "reason": "Friction is chosen from the free-body diagram"
+  },
+  {
+   "topicId": "mtx_phy_force_spring",
+   "prerequisiteId": "mtx_phy_force_fbd",
+   "strength": "soft",
+   "reason": "Spring force is another entry in the diagram"
+  },
+  {
+   "topicId": "mtx_phy_force_circular",
+   "prerequisiteId": "mtx_phy_force_newton2",
+   "strength": "hard",
+   "reason": "Circular motion is the second law with a centripetal acceleration"
+  },
+  {
+   "topicId": "mtx_phy_rot_kinematics",
+   "prerequisiteId": "mtx_phy_kin_graphs",
+   "strength": "soft",
+   "reason": "Rotational kinematics mirrors the linear graph work"
+  },
+  {
+   "topicId": "mtx_phy_rot_torque",
+   "prerequisiteId": "mtx_phy_force_newton2",
+   "strength": "soft",
+   "reason": "Torque is the rotational analogue of force"
+  },
+  {
+   "topicId": "mtx_phy_rot_inertia",
+   "prerequisiteId": "mtx_phy_rot_torque",
+   "strength": "hard",
+   "reason": "Rotational inertia matters once torque is set up"
+  },
+  {
+   "topicId": "mtx_phy_rot_newton2",
+   "prerequisiteId": "mtx_phy_rot_inertia",
+   "strength": "hard",
+   "reason": "The rotational second law needs rotational inertia"
+  },
+  {
+   "topicId": "mtx_phy_ang_momentum",
+   "prerequisiteId": "mtx_phy_rot_newton2",
+   "strength": "hard",
+   "reason": "Angular momentum builds on rotational dynamics"
+  },
+  {
+   "topicId": "mtx_phy_roll_orbits",
+   "prerequisiteId": "mtx_phy_ang_momentum",
+   "strength": "soft",
+   "reason": "Rolling combines the linear and angular accounts"
+  },
+  {
+   "topicId": "mtx_phy_fluids_pressure",
+   "prerequisiteId": "mtx_phy_force_fbd",
+   "strength": "soft",
+   "reason": "Pressure on a body is a force problem"
+  },
+  {
+   "topicId": "mtx_phy_fluids_buoyancy",
+   "prerequisiteId": "mtx_phy_fluids_pressure",
+   "strength": "hard",
+   "reason": "Buoyancy needs pressure at depth"
+  },
+  {
+   "topicId": "mtx_phy_fluids_flow",
+   "prerequisiteId": "mtx_phy_fluids_buoyancy",
+   "strength": "soft",
+   "reason": "Flow adds energy conservation to fluid forces"
+  },
+  {
+   "topicId": "mtx_phy_energy_ke_pe",
+   "prerequisiteId": "mtx_phy_energy_work",
+   "strength": "hard",
+   "reason": "Energy stores are defined through work"
+  },
+  {
+   "topicId": "mtx_phy_energy_theorem",
+   "prerequisiteId": "mtx_phy_energy_ke_pe",
+   "strength": "hard",
+   "reason": "The theorem links net work to kinetic energy"
+  },
+  {
+   "topicId": "mtx_phy_energy_conservation",
+   "prerequisiteId": "mtx_phy_energy_theorem",
+   "strength": "soft",
+   "reason": "Conservation extends the single-body theorem to systems"
+  },
+  {
+   "topicId": "mtx_phy_energy_power",
+   "prerequisiteId": "mtx_phy_energy_conservation",
+   "strength": "soft",
+   "reason": "Power is the rate of the transfer already accounted"
+  },
+  {
+   "topicId": "mtx_phy_momentum_impulse",
+   "prerequisiteId": "mtx_phy_force_newton2",
+   "strength": "soft",
+   "reason": "Impulse restates the second law over time"
+  },
+  {
+   "topicId": "mtx_phy_momentum_conservation",
+   "prerequisiteId": "mtx_phy_momentum_impulse",
+   "strength": "hard",
+   "reason": "Conservation of momentum follows from impulse in a system"
+  },
+  {
+   "topicId": "mtx_phy_collisions",
+   "prerequisiteId": "mtx_phy_momentum_conservation",
+   "strength": "hard",
+   "reason": "Collisions are the standard momentum application"
+  },
+  {
+   "topicId": "mtx_phy_rot_ke",
+   "prerequisiteId": "mtx_phy_energy_conservation",
+   "strength": "soft",
+   "reason": "Rotational kinetic energy joins the same account"
+  },
+  {
+   "topicId": "mtx_phy_shm",
+   "prerequisiteId": "mtx_phy_force_spring",
+   "strength": "hard",
+   "reason": "Simple harmonic motion needs the spring force"
+  },
+  {
+   "topicId": "mtx_phy_shm_graphs",
+   "prerequisiteId": "mtx_phy_shm",
+   "strength": "hard",
+   "reason": "Representing SHM follows defining it"
+  },
+  {
+   "topicId": "mtx_phy_shm_energy",
+   "prerequisiteId": "mtx_phy_shm",
+   "strength": "soft",
+   "reason": "Energy exchange follows from the restoring force"
+  },
+  {
+   "topicId": "mtx_phy_thermo_systems",
+   "prerequisiteId": "mtx_phy_heat_transfer",
+   "strength": "soft",
+   "reason": "Heat transfer needs a defined system"
+  },
+  {
+   "topicId": "mtx_phy_ideal_gas",
+   "prerequisiteId": "mtx_phy_thermo_systems",
+   "strength": "hard",
+   "reason": "The gas law describes the system's state"
+  },
+  {
+   "topicId": "mtx_phy_thermo_first",
+   "prerequisiteId": "mtx_phy_ideal_gas",
+   "strength": "hard",
+   "reason": "Processes and work need the state variables"
+  },
+  {
+   "topicId": "mtx_phy_entropy",
+   "prerequisiteId": "mtx_phy_thermo_first",
+   "strength": "soft",
+   "reason": "The second law follows the first"
+  },
+  {
+   "topicId": "mtx_phy_sound",
+   "prerequisiteId": "mtx_phy_waves",
+   "strength": "hard",
+   "reason": "Sound is a wave with a medium"
+  },
+  {
+   "topicId": "mtx_phy_doppler",
+   "prerequisiteId": "mtx_phy_sound",
+   "strength": "hard",
+   "reason": "The Doppler effect needs wave frequency"
+  },
+  {
+   "topicId": "mtx_phy_interference",
+   "prerequisiteId": "mtx_phy_waves",
+   "strength": "soft",
+   "reason": "Interference needs the wave model"
+  },
+  {
+   "topicId": "mtx_phy_optics_refraction",
+   "prerequisiteId": "mtx_phy_waves",
+   "strength": "soft",
+   "reason": "Refraction is a change of wave speed"
+  },
+  {
+   "topicId": "mtx_phy_optics_images",
+   "prerequisiteId": "mtx_phy_optics_refraction",
+   "strength": "hard",
+   "reason": "Image formation needs refraction and reflection"
+  },
+  {
+   "topicId": "mtx_phy_coulomb",
+   "prerequisiteId": "mtx_phy_charge_field",
+   "strength": "hard",
+   "reason": "Coulomb's law quantifies the field picture"
+  },
+  {
+   "topicId": "mtx_phy_gauss",
+   "prerequisiteId": "mtx_phy_charge_field",
+   "strength": "soft",
+   "reason": "Flux formalises the field lines"
+  },
+  {
+   "topicId": "mtx_phy_potential",
+   "prerequisiteId": "mtx_phy_coulomb",
+   "strength": "soft",
+   "reason": "Potential is defined through work on a charge"
+  },
+  {
+   "topicId": "mtx_phy_circuits_ohm",
+   "prerequisiteId": "mtx_phy_potential",
+   "strength": "hard",
+   "reason": "Circuit analysis needs potential difference"
+  },
+  {
+   "topicId": "mtx_phy_capacitance",
+   "prerequisiteId": "mtx_phy_circuits_ohm",
+   "strength": "soft",
+   "reason": "Capacitance adds a second circuit element"
+  },
+  {
+   "topicId": "mtx_phy_circuits_kirchhoff",
+   "prerequisiteId": "mtx_phy_circuits_ohm",
+   "strength": "hard",
+   "reason": "Multi-loop circuits need the Ohm's-law groundwork"
+  },
+  {
+   "topicId": "mtx_phy_circuits_dc",
+   "prerequisiteId": "mtx_phy_circuits_kirchhoff",
+   "strength": "soft",
+   "reason": "Troubleshooting applies the same rules"
+  },
+  {
+   "topicId": "mtx_phy_magnetism",
+   "prerequisiteId": "mtx_phy_circuits_ohm",
+   "strength": "soft",
+   "reason": "Current is the source of the magnetic field"
+  },
+  {
+   "topicId": "mtx_phy_induction",
+   "prerequisiteId": "mtx_phy_magnetism",
+   "strength": "hard",
+   "reason": "Induction needs magnetic flux"
+  },
+  {
+   "topicId": "mtx_phy_photoelectric",
+   "prerequisiteId": "mtx_phy_em_spectrum",
+   "strength": "hard",
+   "reason": "Photon energy comes from the spectrum"
+  },
+  {
+   "topicId": "mtx_phy_spectra",
+   "prerequisiteId": "mtx_phy_photoelectric",
+   "strength": "hard",
+   "reason": "Energy levels follow from photon quanta"
+  },
+  {
+   "topicId": "mtx_phy_decay",
+   "prerequisiteId": "mtx_phy_spectra",
+   "strength": "soft",
+   "reason": "Nuclear change is read with the same energy accounting"
+  }
+ ]
+}
