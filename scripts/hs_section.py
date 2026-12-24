@@ -313,6 +313,48 @@ def _fig_masks(page, box, pad=6.0, sub=False):
     return out
 
 
+def _practice_bands(page):
+    """「练习」栏目那条蓝底渐层标签。
+
+    教材的「练习」不是文字标题，是一块深蓝到浅蓝的渐层色块（3–5 个小矩形首尾相接，同高
+    约 17pt），右边接一串虚线。色块里的「练习」两字是 14pt 白字，字体 FZLTHJW 的 ToUnicode
+    是空的，读出来是乱码，所以文字层拿不到——按色块认位置，栏目标题按教材原文写「练习」。
+
+    判据三条一起卡，避免把插图里的渐层填充块认成标题：块数 ≥3、同一 y、x 首尾相接、
+    整条从版心左界（x0 < 110）起、总宽 150–280。返回 [(x0, y0, x1, y1)]。
+    """
+    cols = []
+    for dr in page.get_drawings():
+        f = dr.get("fill")
+        r = dr["rect"]
+        if not f or not (15 <= r.height <= 19) or r.width < 25:
+            continue
+        if not (f[0] + 0.02 < f[1] < f[2] and f[2] > 0.6):    # 蓝系：r < g < b
+            continue
+        cols.append(r)
+    cols.sort(key=lambda r: (round(r.y0), r.x0))
+    out = []
+    i = 0
+    while i < len(cols):
+        group = [cols[i]]
+        for r in cols[i + 1:]:
+            a = group[-1]
+            if abs(r.y0 - a.y0) > 1.5:
+                break
+            if r.x0 - a.x1 > 2 or r.x0 < a.x0:      # 必须首尾相接、向右推进
+                break
+            group.append(r)
+        if len(group) >= 3:
+            x0 = min(r.x0 for r in group)
+            x1 = max(r.x1 for r in group)
+            y0 = min(r.y0 for r in group)
+            y1 = max(r.y1 for r in group)
+            if x0 < 110 and 150 <= x1 - x0 <= 280:
+                out.append((round(x0, 1), round(y0, 1), round(x1, 1), round(y1, 1)))
+        i += len(group)
+    return out
+
+
 def _figure_block(page, box, page_no, mask=(), sub=False):
     top, bot = _fig_bounds(page, box, sub)
     b = {"kind": "figure", "page": page_no, "y": round(box.y0, 1),
@@ -353,6 +395,7 @@ def extract(pdf: str, a: int, b: int) -> dict:
         boxes = page_boxes(page)
         figs, subs = _merge_figs(page_figures(page, boxes, side_boxes(page)))
         tables = page_tables(page)
+        pbands = _practice_bands(page)
         feeder.left = None        # 左边界是页内量；prev 留着，跨页续句还要靠它
         # 先把本页正文的最左 x0 量出来当边界：跨页第一行常常是新段首行（缩进 2em），
         # 若等它自己充当边界，缩进就恒为 0，这一页的第一段会被并进上一页最后一段。
@@ -374,6 +417,12 @@ def extract(pdf: str, a: int, b: int) -> dict:
                 (tbl["head"] if ln.y < hit[4] - 1 else tbl["rows"]).append(ln.text.strip())
                 continue
             tbl = None
+            # 「练习」标签排在它下面那批题的上方，按 y 落位，越过它的第一行时先输出标题
+            while pbands and pbands[0][1] <= ln.y - 1:
+                _, by0, _, _ = pbands.pop(0)
+                blocks.append({"kind": "h2", "text": "练习", "tag": "practice",
+                               "page": pno + 1, "y": round(by0, 1)})
+                feeder.prev = None
             # 图在正文流里的位置：它的下沿越过这一行，就先把图放进来（图在教材里占一段版面）
             while fi < len(figs) and figs[fi].y1 <= ln.y - 1:
                 _push_fig(blocks, page, figs[fi], pno + 1, subs[fi])
@@ -415,6 +464,10 @@ def extract(pdf: str, a: int, b: int) -> dict:
         while fi < len(figs):          # 页尾剩余的图
             _push_fig(blocks, page, figs[fi], pno + 1, subs[fi])
             fi += 1
+
+        for _, by0, _, _ in pbands:    # 页尾剩余的「练习」标签（标签下没有正文时就落在页末）
+            blocks.append({"kind": "h2", "text": "练习", "tag": "practice",
+                           "page": pno + 1, "y": round(by0, 1)})
 
         sbx = side_boxes(page)
         for ln in side:

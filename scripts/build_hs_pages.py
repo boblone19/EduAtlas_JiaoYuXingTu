@@ -75,7 +75,8 @@ def h2_html(b) -> str:
         pm.save(str(dst))
         return ('<h2 class="sub"><img class="h2img" src="img/%s" alt="%s"></h2>'
                 % (name, html.escape(txt)))
-    return '<h2 class="sub">%s</h2>' % esc(txt)
+    return '<h2 class="%s">%s</h2>' % (
+        "sub practice" if b.get("tag") == "practice" else "sub", esc(txt))
 
 
 _EN_WORDS = set("""
