@@ -74,6 +74,9 @@ STEPS = [
     # D-344：同一层按科目分账本（数学在上，英语各自一对文件；科目清单见
     # scripts/marble_hs_subjects.py）。闸门与合并都读注册表，新增科目只加一行。
     ("数据·高中扩展层·英语", "scripts/author_marble_hs_english.py"),
+    # D-346：History / Geography 共用一份账本（C3 9-12 带；C3 只有编号没有正文，
+    # 学段按 code 后缀判）。
+    ("数据·高中扩展层·史地", "scripts/author_marble_hs_social.py"),
     ("数据·扩展层闸门", "scripts/validate_marble_hs.py"),
     ("数据·扩展层合并", "scripts/build_marble_hs.py"),
     # 课外专项讲义（一上）：只抽文本层与页码，给 data/knowledge/chn-g1a/addl_lessons.json 回查；

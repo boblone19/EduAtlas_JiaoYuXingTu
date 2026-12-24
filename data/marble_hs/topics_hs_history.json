@@ -1,0 +1,871 @@
+{
+ "version": "hs-v1",
+ "note": "History 的高中扩展层（History，Grade 9-12）。字段与 os-taxonomy v1 的 topics.json 同构；id 用 mtx_hist_ 前缀；domain 只复用上游既有域；每条主题至少认领 1 个 C3 9-12 码。生成脚本 scripts/author_marble_hs_social.py，校验 scripts/validate_marble_hs.py。",
+ "base": {
+  "repo": "https://github.com/withmarbleapp/os-taxonomy",
+  "file": "data/topics.json",
+  "sha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+  "topicCount": 1810,
+  "edgeCount": 3796
+ },
+ "topicCount": 45,
+ "topics": [
+  {
+   "id": "mtx_hist_qs_compelling",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Compelling and Supporting Questions",
+   "description": "Turn a topic into a compelling question about an enduring issue, then break it into supporting questions that can actually be answered from available sources.",
+   "centrality": 0.0,
+   "evidence": [
+    "Rewrite 'the Industrial Revolution' as a question about who gained and who lost",
+    "Split one compelling question into three answerable supporting questions"
+   ],
+   "assessmentPrompt": "Can {{name}} turn a topic into a question worth arguing, and into smaller questions the sources can answer?",
+   "standards": [
+    "c3-social-studies:D1.1.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_hist_qs_experts",
+   "type": "META",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Disagreement Among Historians",
+   "description": "Explain where historians and social scientists agree and disagree about a concept or interpretation, and locate the disagreement in evidence, method or framing rather than in carelessness.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Name the point two historians dispute and why their evidence differs",
+    "Distinguish a disagreement about facts from one about how to frame them"
+   ],
+   "assessmentPrompt": "Can {{name}} say exactly what two historians disagree about and what kind of disagreement it is?",
+   "standards": [
+    "c3-social-studies:D1.2.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_qs_contexts",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Contexts That Shape an Inquiry",
+   "description": "Explain how economic, political, social, geographic and cultural contexts shape which questions a society asks about its past, and which it avoids.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show why a question about empire became urgent in one decade and not another",
+    "Name the context that made a topic unaskable at the time"
+   ],
+   "assessmentPrompt": "Can {{name}} explain why a question becomes askable when it does, rather than treating it as timeless?",
+   "standards": [
+    "c3-social-studies:D1.3.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_qs_sources_choose",
+   "type": "PROCEDURAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Choosing Sources for a Question",
+   "description": "Decide which kinds of sources could answer a given question, and justify why some promising-looking sources cannot settle it.",
+   "centrality": 0.0227,
+   "evidence": [
+    "List three source types that could answer a wage question and one that cannot",
+    "Say what a diary could and could not establish about prices"
+   ],
+   "assessmentPrompt": "Can {{name}} pick sources that could actually answer the question, and say why others cannot?",
+   "standards": [
+    "c3-social-studies:D1.4.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_hist_qs_gather",
+   "type": "PROCEDURAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Gathering Information from Multiple Sources",
+   "description": "Gather relevant information from multiple sources, keeping track of who produced each one, when, and for whom, so the notes can be audited later.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Keep a source log with maker, date and purpose for each note",
+    "Mark which notes are direct quotation and which are inference"
+   ],
+   "assessmentPrompt": "Does {{name}}'s research record show where each note came from and how far it can be trusted?",
+   "standards": [
+    "c3-social-studies:D1.5.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_src_sourcing",
+   "type": "PROCEDURAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Sourcing: Maker, Date, Audience, Purpose",
+   "description": "Judge how useful a source is for a specific inquiry by its maker, date, place of origin, intended audience and purpose, and say what that judgement rules out.",
+   "centrality": 0.0,
+   "evidence": [
+    "Show how a propaganda poster's audience limits what it can prove",
+    "Explain why a later memoir is useful for memory but weak for dates"
+   ],
+   "assessmentPrompt": "Can {{name}} judge a source by who made it, when and for whom, and say what it therefore cannot prove?",
+   "standards": [
+    "c3-social-studies:D2.His.11.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_hist_src_corroborate",
+   "type": "PROCEDURAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Corroborating Sources and Their Interpretations",
+   "description": "Analyse the relationship between a set of sources and the secondary interpretations built from them, showing where an interpretation leans on one source and where sources pull apart.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Identify the single source a textbook claim rests on",
+    "Show two sources that conflict and how a historian resolved them"
+   ],
+   "assessmentPrompt": "Can {{name}} show which sources an interpretation leans on, and where those sources disagree?",
+   "standards": [
+    "c3-social-studies:D2.His.9.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_src_limits",
+   "type": "META",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Limits of Evidence",
+   "description": "Detect possible limitations in different kinds of evidence and in competing secondary interpretations, including silence, survival bias and the interests of the record keeper.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Name who is absent from a tax roll and why that absence matters",
+    "Explain why surviving letters over-represent the literate"
+   ],
+   "assessmentPrompt": "Can {{name}} name what a body of evidence systematically cannot show, not only what it does show?",
+   "standards": [
+    "c3-social-studies:D2.His.10.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_ctx_time_place",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Events in Their Own Time and Place",
+   "description": "Explain how an event was shaped by the particular circumstances of its time and place as well as by broader historical contexts, and resist judging it only by present standards.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show which of a decision's features only make sense in its own century",
+    "Name the wider context that made a local conflict possible"
+   ],
+   "assessmentPrompt": "Can {{name}} explain an event through its own circumstances without either excusing it or judging it anachronistically?",
+   "standards": [
+    "c3-social-studies:D2.His.1.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_hist_persp_people",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Perspectives Within an Era",
+   "description": "Analyse the interacting factors that shaped how people in a past era saw their world, and explain how those contexts still shape the categories people use to describe it.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show how a merchant and a peasant could read the same harvest differently",
+    "Name the assumption a modern reader imports into a past debate"
+   ],
+   "assessmentPrompt": "Can {{name}} reconstruct how people in the past saw their situation, including views they would not share?",
+   "standards": [
+    "c3-social-studies:D2.His.4.9-12",
+    "c3-social-studies:D2.His.5.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_persp_historian",
+   "type": "META",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "How the Historian's Position Shapes the History",
+   "description": "Analyse how the perspectives of those writing history shaped the history they produced, including what their questions made visible and what their position made invisible.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show how a national history's audience shaped what it left out",
+    "Compare two accounts written from opposite sides of a conflict"
+   ],
+   "assessmentPrompt": "Can {{name}} explain how a historian's own position shaped the account, not only what the account says?",
+   "standards": [
+    "c3-social-studies:D2.His.6.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_persp_present",
+   "type": "META",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "How the Present Shapes Readings of the Past",
+   "description": "Explain how present-day perspectives and current events shape interpretations of the past, and analyse how a contemporary controversy can reopen a historical question.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show how a recent movement changed which history gets taught",
+    "Trace a present-day debate back to the past it re-reads"
+   ],
+   "assessmentPrompt": "Can {{name}} show how today's concerns change the questions asked of the past, and say so explicitly?",
+   "standards": [
+    "c3-social-studies:D2.His.7.9-12",
+    "c3-social-studies:D2.His.8.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_change_continuity",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Change and Continuity",
+   "description": "Analyse change and continuity across an era, naming what changed for whom, what stayed the same, and how the pace of change differed between groups.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show what stayed the same for rural workers while industry changed",
+    "Name a continuity that survives a political revolution"
+   ],
+   "assessmentPrompt": "Can {{name}} say what changed, for whom, and what did not change at all?",
+   "standards": [
+    "c3-social-studies:D2.His.2.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_hist_significance",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Historical Significance Over Time",
+   "description": "Assess how the significance of an individual's or group's actions changed over time and was shaped by context, rather than fixing significance once and for all.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show how a reformer's reputation rose and fell across a century",
+    "Explain why an unnoticed act mattered more later than at the time"
+   ],
+   "assessmentPrompt": "Can {{name}} explain why something mattered more or less at different points in time?",
+   "standards": [
+    "c3-social-studies:D2.His.3.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_cause_multi",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Multiple and Interacting Causes",
+   "description": "Analyse multiple and interacting causes and effects of a past event, distinguishing necessary from sufficient conditions and showing which causes reinforced each other.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Separate the conditions that made a revolt possible from the spark",
+    "Show two causes that only work together"
+   ],
+   "assessmentPrompt": "Can {{name}} weigh several causes against each other instead of naming one and stopping?",
+   "standards": [
+    "c3-social-studies:D2.His.14.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_cause_trigger",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Long-Term Causes and Triggers",
+   "description": "Distinguish long-term causes from triggering events and build a historical argument that assigns each its proper weight.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show why the assassination alone could not have caused a war",
+    "Rank three long-term pressures by how much they explain"
+   ],
+   "assessmentPrompt": "Can {{name}} keep long-term pressures and the immediate trigger apart when arguing about causes?",
+   "standards": [
+    "c3-social-studies:D2.His.15.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_interp_compare",
+   "type": "META",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Critiquing Rival Interpretations",
+   "description": "Critique the central arguments of secondary works on a related topic, judging credibility, validity and evidentiary support rather than preferring the account that reads better.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Compare two books' theses and test each against the same sources",
+    "Name the evidence an interpretation would need and does not have"
+   ],
+   "assessmentPrompt": "Can {{name}} judge rival interpretations by their evidence rather than by how convincing they sound?",
+   "standards": [
+    "c3-social-studies:D2.His.17.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_interp_sources_used",
+   "type": "META",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "The Sources Behind a Secondary Account",
+   "description": "Critique the appropriateness of the sources a secondary interpretation relies on, including whether those sources could bear the weight the argument puts on them.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Check whether a claim about ordinary life rests only on elite writings",
+    "Show where a secondary work's evidence is thinner than its conclusion"
+   ],
+   "assessmentPrompt": "Can {{name}} tell whether the sources behind an account could actually support its claims?",
+   "standards": [
+    "c3-social-studies:D2.His.13.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_arg_evidence",
+   "type": "PROCEDURAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Integrating Evidence into an Argument",
+   "description": "Integrate evidence from multiple relevant sources and interpretations into a reasoned argument about the past, with claims, evidence and counter-evidence in view.",
+   "centrality": 0.0455,
+   "evidence": [
+    "Build an argument that uses a hostile source against its own side",
+    "Answer the strongest counter-evidence before concluding"
+   ],
+   "assessmentPrompt": "Does {{name}}'s historical argument use several sources, including ones that cut against the claim?",
+   "standards": [
+    "c3-social-studies:D2.His.16.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_hist_inquiry_extend",
+   "type": "PROCEDURAL",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "name": "Following New Questions into New Sources",
+   "description": "Use questions raised by one set of sources to pursue further inquiry, and identify what new evidence would be needed to answer them.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Turn a gap in the record into the next research question",
+    "Name the archive that could settle the question and why it might not exist"
+   ],
+   "assessmentPrompt": "When {{name}} hits a gap, do they turn it into a next question and a next source, rather than stopping?",
+   "standards": [
+    "c3-social-studies:D2.His.12.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_hist_anc_nile",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Ancient Egypt",
+   "name": "River, Surplus and the Egyptian State",
+   "description": "Explain how the Nile's flood cycle, agricultural surplus and labour organisation made a centralised state possible, and how that state's needs reshaped the river's use.",
+   "centrality": 0.0,
+   "evidence": [
+    "Connect the flood calendar to the tax year",
+    "Show what the state needed from farmers and what it gave back"
+   ],
+   "assessmentPrompt": "Can {{name}} connect an environmental cycle to the kind of state that grew around it?",
+   "standards": [
+    "c3-social-studies:D2.His.1.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_hist_anc_polis",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Ancient Greece & Rome",
+   "name": "The Greek Polis and Who Counted as Citizen",
+   "description": "Analyse how the Greek polis defined citizenship, who was excluded from it, and how those exclusions shaped the political ideas the polis produced.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Name three groups inside Athens who could not vote",
+    "Show how exclusion made a particular idea of freedom possible"
+   ],
+   "assessmentPrompt": "Can {{name}} explain who was left out of citizenship and how that shaped the politics that followed?",
+   "standards": [
+    "c3-social-studies:D2.His.4.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_hist_anc_rome",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Ancient Greece & Rome",
+   "name": "From Republic to Empire",
+   "description": "Analyse what changed and what persisted as Rome moved from republic to empire, including which republican institutions survived in form but not in power.",
+   "centrality": 0.0455,
+   "evidence": [
+    "Show which offices continued while real power moved elsewhere",
+    "Name a republican practice that outlived the republic"
+   ],
+   "assessmentPrompt": "Can {{name}} separate what really changed from what kept its old name under the empire?",
+   "standards": [
+    "c3-social-studies:D2.His.2.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_hist_anc_belief",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Ancient Egypt",
+   "name": "Belief Systems and Political Power in Antiquity",
+   "description": "Explain how belief systems legitimated political authority in ancient societies, and how those beliefs were also used to contest it.",
+   "centrality": 0.0455,
+   "evidence": [
+    "Show how a ruler's legitimacy was argued in religious terms",
+    "Name a case where the same belief was turned against the ruler"
+   ],
+   "assessmentPrompt": "Can {{name}} show how belief supported power and also gave people a language to resist it?",
+   "standards": [
+    "c3-social-studies:D2.His.5.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_hist_med_feudal",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Medieval Times",
+   "name": "Feudal Bonds and the Manorial Economy",
+   "description": "Explain how obligations between lords, vassals and peasants organised land, labour and protection, and how local conditions produced very different versions of the same arrangement.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show what each party owed and received in the arrangement",
+    "Explain why the same system looked different in two regions"
+   ],
+   "assessmentPrompt": "Can {{name}} explain feudalism as a set of obligations that varied by place, not a single uniform system?",
+   "standards": [
+    "c3-social-studies:D2.His.1.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_med_islam",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Medieval Times",
+   "name": "The Islamic Golden Age and the Transfer of Knowledge",
+   "description": "Explain how trade routes, patronage and translation moved mathematics, medicine and philosophy between civilisations, and how those conditions made a period of intense scholarship possible.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Trace one text's route from Greek to Arabic to Latin",
+    "Show what patronage made possible that war did not"
+   ],
+   "assessmentPrompt": "Can {{name}} explain how ideas travelled and who paid for them to be preserved?",
+   "standards": [
+    "c3-social-studies:D2.His.1.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_med_crusade",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Medieval Times",
+   "name": "The Crusades as Exchange as well as War",
+   "description": "Analyse the Crusades as both warfare and exchange, tracing the trade, technology and ideas that moved along with armies and assessing which consequences lasted longest.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Name three things that moved with the armies besides soldiers",
+    "Weigh a short-term military outcome against a long-term cultural one"
+   ],
+   "assessmentPrompt": "Can {{name}} explain what the Crusades changed beyond the battlefield, and which effects lasted?",
+   "standards": [
+    "c3-social-studies:D2.His.14.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_med_plague",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Medieval Times",
+   "name": "Plague, Labour and the End of Serfdom",
+   "description": "Analyse how the Black Death interacted with existing labour arrangements, rising wages and landlord responses, and why the same shock produced different outcomes in different regions.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show why labour scarcity strengthened peasants in one region and not another",
+    "Trace a wage demand through to a legal response"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a demographic shock through the social relations it hit, not as a single cause?",
+   "standards": [
+    "c3-social-studies:D2.His.14.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_med_trade",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Medieval Times",
+   "name": "Towns, Trade and the Commercial Revival",
+   "description": "Analyse how revived trade and town charters changed everyday life while rural obligations persisted, naming what changed for merchants, artisans and peasants differently.",
+   "centrality": 0.0682,
+   "evidence": [
+    "Show what a town charter changed for a merchant and what it did not change for a serf",
+    "Name a continuity that survived the commercial revival"
+   ],
+   "assessmentPrompt": "Can {{name}} show who gained from commercial revival and who saw almost no change?",
+   "standards": [
+    "c3-social-studies:D2.His.2.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_hist_em_renaissance",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "Print, Patronage and the Renaissance",
+   "description": "Explain how printing, patronage and urban wealth shaped which classical ideas were recovered, circulated and paid for, and whose work never reached print.",
+   "centrality": 0.0455,
+   "evidence": [
+    "Show what printing changed about the speed of an argument's spread",
+    "Name who could afford to be a patron and what that bought"
+   ],
+   "assessmentPrompt": "Can {{name}} connect a cultural movement to the technology and money that carried it?",
+   "standards": [
+    "c3-social-studies:D2.His.1.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_em_reform",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "Reformation and Confessional Conflict",
+   "description": "Analyse the Reformation as the interaction of theological dispute, printing, political interest and local grievance, and explain why the same ideas produced different outcomes in different states.",
+   "centrality": 0.0455,
+   "evidence": [
+    "Show why a ruler's interest decided whether reform took hold",
+    "Trace how a printed pamphlet reached people who could not read Latin"
+   ],
+   "assessmentPrompt": "Can {{name}} explain why reform succeeded in one place and was crushed in another?",
+   "standards": [
+    "c3-social-studies:D2.His.14.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_em_columbian",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "The Columbian Exchange",
+   "description": "Explain how the transfer of crops, animals, people and diseases across the Atlantic reshaped societies on both sides, and how the consequences differed by region and by social position.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Trace one crop from its arrival to its effect on diet and population",
+    "Explain why disease spread faster than any policy"
+   ],
+   "assessmentPrompt": "Can {{name}} explain the exchange as different consequences for different people, not a single 'exchange'?",
+   "standards": [
+    "c3-social-studies:D2.His.1.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_em_slave_trade",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "The Atlantic Slave Trade and Its Economies",
+   "description": "Analyse the economic and political interests that sustained the Atlantic slave trade, how enslaved people resisted it, and how its profits reached ordinary consumers in Europe.",
+   "centrality": 0.0455,
+   "evidence": [
+    "Trace a profit from a plantation to a European shop",
+    "Name a form of resistance visible in the records"
+   ],
+   "assessmentPrompt": "Can {{name}} explain who profited, how the trade was defended, and how enslaved people resisted?",
+   "standards": [
+    "c3-social-studies:D2.His.4.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_em_science",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "The Scientific Revolution as a Social Change",
+   "description": "Analyse what changed and what persisted as new methods of inquiry spread, including which institutions adopted them quickly and which authorities resisted.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show which institution accepted a new method first and why",
+    "Name a continuity in how knowledge was still authorised"
+   ],
+   "assessmentPrompt": "Can {{name}} treat the Scientific Revolution as a change in institutions and authority, not only in ideas?",
+   "standards": [
+    "c3-social-studies:D2.His.2.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_mod_enlighten",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "Enlightenment Ideas and Revolution",
+   "description": "Distinguish the long-term intellectual and social pressures behind a revolution from the immediate trigger, and assess how much of the outcome the ideas actually explain.",
+   "centrality": 0.0455,
+   "evidence": [
+    "Separate a fiscal crisis from the ideas that shaped the response",
+    "Show which revolutionary measure followed an idea and which followed necessity"
+   ],
+   "assessmentPrompt": "Can {{name}} keep long-term pressures, ideas and the immediate trigger in proportion?",
+   "standards": [
+    "c3-social-studies:D2.His.15.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_hist_mod_industry",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "Industrialisation and Everyday Life",
+   "description": "Analyse how industrialisation changed work, family life, cities and childhood at different rates for different classes, and what persisted in regions it barely touched.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Trace one family's working day before and after the factory",
+    "Name a region or group the change reached late"
+   ],
+   "assessmentPrompt": "Can {{name}} describe industrialisation as uneven change rather than a single national event?",
+   "standards": [
+    "c3-social-studies:D2.His.2.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_mod_imperial",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "Imperialism and the Scramble for Africa",
+   "description": "Analyse the interacting economic, political and ideological causes of late-nineteenth-century imperial expansion, and how African polities shaped and resisted it.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Weigh an economic motive against a strategic one in one case",
+    "Show where African resistance changed the outcome"
+   ],
+   "assessmentPrompt": "Can {{name}} explain imperial expansion through several causes and through the resistance it met?",
+   "standards": [
+    "c3-social-studies:D2.His.14.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_mod_ww1",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "The Origins of the First World War",
+   "description": "Distinguish the alliance structures, imperial rivalry and mobilisation plans that made a general war possible from the July crisis that set it off, and argue about their relative weight.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show how a mobilisation timetable removed a decision",
+    "Explain why the same crisis a decade earlier did not produce a war"
+   ],
+   "assessmentPrompt": "Can {{name}} argue about causes without collapsing the trigger into the underlying pressures?",
+   "standards": [
+    "c3-social-studies:D2.His.15.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_mod_dictators",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "Interwar Dictatorships and Mass Politics",
+   "description": "Analyse how economic crisis, weakened institutions, propaganda and mass mobilisation interacted to produce dictatorial rule, and why similar conditions produced different outcomes elsewhere.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show which institution's failure mattered most in one case",
+    "Explain why a comparable crisis did not end in dictatorship elsewhere"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a dictatorship as several causes interacting, and test it against a case where it did not happen?",
+   "standards": [
+    "c3-social-studies:D2.His.14.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_mod_holocaust",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "The Second World War and the Holocaust",
+   "description": "Integrate documentary, testimonial and statistical evidence into a reasoned account of how the Holocaust was organised and experienced, using sources that cut against simplification.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Use a transport list and a survivor's testimony for different questions",
+    "Show what a statistic can establish that testimony cannot, and the reverse"
+   ],
+   "assessmentPrompt": "Can {{name}} build an account of the Holocaust from different kinds of evidence without flattening them?",
+   "standards": [
+    "c3-social-studies:D2.His.16.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_hist_mod_coldwar",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "The Cold War as a Global System",
+   "description": "Analyse the Cold War as a structure of alliances, nuclear deterrence and proxy conflict, separating its long-term logic from the crises that nearly broke it.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show how deterrence made some crises manageable and others dangerous",
+    "Explain a proxy war through the interests of both patrons"
+   ],
+   "assessmentPrompt": "Can {{name}} explain Cold War crises through the system that produced them?",
+   "standards": [
+    "c3-social-studies:D2.His.15.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_hist_mod_decolon",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "Decolonisation and New States",
+   "description": "Analyse what changed and what persisted through decolonisation, including how colonial economies, borders and institutions survived independence.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show which colonial structure independence left intact",
+    "Name a continuity that shaped a new state's first crisis"
+   ],
+   "assessmentPrompt": "Can {{name}} show what independence changed and what the new states inherited unchanged?",
+   "standards": [
+    "c3-social-studies:D2.His.2.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_hist_mod_global",
+   "type": "CONCEPTUAL",
+   "subject": "History",
+   "domain": "Modern History",
+   "name": "Globalisation since 1990",
+   "description": "Integrate economic, technological and political evidence into an argument about globalisation's effects, differentiating between regions, sectors and groups.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Show why the same trade opening helped one region and hurt another",
+    "Use two data series that point in different directions"
+   ],
+   "assessmentPrompt": "Can {{name}} argue about globalisation with evidence that distinguishes who gained and who lost?",
+   "standards": [
+    "c3-social-studies:D2.His.16.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_hist_fam_local",
+   "type": "PROCEDURAL",
+   "subject": "History",
+   "domain": "Family & Community History",
+   "name": "Local History from Parish and Newspaper Sources",
+   "description": "Reconstruct a local change from parish registers, newspapers and maps, and show where those sources agree, where they diverge and which read the other.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compare a newspaper report with a register entry for the same event",
+    "Show which source would have known about a death first"
+   ],
+   "assessmentPrompt": "Can {{name}} build a local story from several records and show how they correct each other?",
+   "standards": [
+    "c3-social-studies:D2.His.9.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_hist_fam_migration",
+   "type": "PROCEDURAL",
+   "subject": "History",
+   "domain": "Family & Community History",
+   "name": "Family Migration Trails in Public Records",
+   "description": "Use census, ship and employment records to trace a family's movement, and judge each record by who collected it, why, and which people it was likely to miss.",
+   "centrality": 0.0227,
+   "evidence": [
+    "Explain why a census may undercount a household",
+    "Use two records to date a move more precisely than either alone"
+   ],
+   "assessmentPrompt": "Can {{name}} trace a family's movement and say where the records themselves are unreliable?",
+   "standards": [
+    "c3-social-studies:D2.His.11.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  }
+ ]
+}

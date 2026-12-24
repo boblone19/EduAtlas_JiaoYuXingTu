@@ -1,0 +1,194 @@
+{
+ "version": "hs-v1",
+ "note": "Geography 扩展层先修边。指向 mt_ 的边是接缝，指向 mtx_geo_ 的边是层内边。",
+ "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+ "edgeCount": 31,
+ "dependencies": [
+  {
+   "topicId": "mtx_geo_geo_geotech",
+   "prerequisiteId": "mt_eDaSAl6DwW",
+   "strength": "hard",
+   "reason": "Latitude and longitude is the base of every geospatial technique"
+  },
+  {
+   "topicId": "mtx_geo_geo_map_argument",
+   "prerequisiteId": "mt_ejht12jhm2",
+   "strength": "soft",
+   "reason": "Grid references and directions are the base map-reading skill"
+  },
+  {
+   "topicId": "mtx_geo_geo_scale",
+   "prerequisiteId": "mt_QVUW4olzHP",
+   "strength": "hard",
+   "reason": "Local, regional and state scales is exactly this topic's base"
+  },
+  {
+   "topicId": "mtx_geo_geo_regional",
+   "prerequisiteId": "mt_lyxrFwNUqE",
+   "strength": "soft",
+   "reason": "Places in the Asia region is the base regional study"
+  },
+  {
+   "topicId": "mtx_geo_geo_urban",
+   "prerequisiteId": "mt_ZY38c705Ce",
+   "strength": "hard",
+   "reason": "People shaping places is the base form of settlement change"
+  },
+  {
+   "topicId": "mtx_geo_geo_migration",
+   "prerequisiteId": "mt_n3ojDXoaqC",
+   "strength": "hard",
+   "reason": "How countries are interconnected is the base of population movement"
+  },
+  {
+   "topicId": "mtx_geo_geo_food",
+   "prerequisiteId": "mt_hoc__Jx3sa",
+   "strength": "hard",
+   "reason": "Managed environments for food is the base of this supply topic"
+  },
+  {
+   "topicId": "mtx_geo_geo_water",
+   "prerequisiteId": "mt_9wfokahWw6",
+   "strength": "soft",
+   "reason": "Managing natural hazards is the base of resource pressure"
+  },
+  {
+   "topicId": "mtx_geo_geo_political",
+   "prerequisiteId": "mt_wGoYDxnk6_",
+   "strength": "hard",
+   "reason": "Traditional and treaty territories is the base of territorial claims"
+  },
+  {
+   "topicId": "mtx_geo_geo_map_argument",
+   "prerequisiteId": "mtx_geo_geo_geotech",
+   "strength": "hard",
+   "reason": "Reading a map as an argument needs the technique first"
+  },
+  {
+   "topicId": "mtx_geo_geo_scale",
+   "prerequisiteId": "mtx_geo_geo_map_argument",
+   "strength": "hard",
+   "reason": "Scale questions arise once maps are read as claims"
+  },
+  {
+   "topicId": "mtx_geo_geo_projection",
+   "prerequisiteId": "mtx_geo_geo_geotech",
+   "strength": "soft",
+   "reason": "Projection is the technical face of the same distortion question"
+  },
+  {
+   "topicId": "mtx_geo_geo_data_limits",
+   "prerequisiteId": "mtx_geo_geo_geotech",
+   "strength": "hard",
+   "reason": "Limits are judged after using the data"
+  },
+  {
+   "topicId": "mtx_geo_geo_fieldwork",
+   "prerequisiteId": "mtx_geo_geo_geotech",
+   "strength": "soft",
+   "reason": "Fieldwork applies the same data discipline locally"
+  },
+  {
+   "topicId": "mtx_geo_geo_regional",
+   "prerequisiteId": "mtx_geo_geo_scale",
+   "strength": "soft",
+   "reason": "Regional identity is a scale question"
+  },
+  {
+   "topicId": "mtx_geo_geo_urban",
+   "prerequisiteId": "mtx_geo_geo_regional",
+   "strength": "soft",
+   "reason": "Cities are read as regions of a particular kind"
+  },
+  {
+   "topicId": "mtx_geo_geo_food",
+   "prerequisiteId": "mtx_geo_geo_urban",
+   "strength": "soft",
+   "reason": "Feeding a city is a consequence of its growth"
+  },
+  {
+   "topicId": "mtx_geo_geo_migration",
+   "prerequisiteId": "mtx_geo_geo_urban",
+   "strength": "soft",
+   "reason": "Migration shows up as urban growth first"
+  },
+  {
+   "topicId": "mtx_geo_geo_climate",
+   "prerequisiteId": "mtx_geo_geo_scale",
+   "strength": "soft",
+   "reason": "Climate patterns are read at several scales"
+  },
+  {
+   "topicId": "mtx_geo_geo_deforest",
+   "prerequisiteId": "mtx_geo_geo_climate",
+   "strength": "soft",
+   "reason": "Forest loss is analysed inside a climate system"
+  },
+  {
+   "topicId": "mtx_geo_geo_energy",
+   "prerequisiteId": "mtx_geo_geo_urban",
+   "strength": "soft",
+   "reason": "Energy geography is read through settlement and industry"
+  },
+  {
+   "topicId": "mtx_geo_geo_population",
+   "prerequisiteId": "mtx_geo_geo_migration",
+   "strength": "hard",
+   "reason": "Population structure presupposes migration and distribution"
+  },
+  {
+   "topicId": "mtx_geo_geo_water",
+   "prerequisiteId": "mtx_geo_geo_climate",
+   "strength": "soft",
+   "reason": "Scarcity is read against variability"
+  },
+  {
+   "topicId": "mtx_geo_geo_disaster",
+   "prerequisiteId": "mtx_geo_geo_water",
+   "strength": "soft",
+   "reason": "Hazard vulnerability extends resource pressure"
+  },
+  {
+   "topicId": "mtx_geo_geo_globalize",
+   "prerequisiteId": "mtx_geo_geo_energy",
+   "strength": "soft",
+   "reason": "Trade patterns follow energy and industry geography"
+  },
+  {
+   "topicId": "mtx_geo_geo_political",
+   "prerequisiteId": "mtx_geo_geo_regional",
+   "strength": "hard",
+   "reason": "Borders are read against regional identity"
+  },
+  {
+   "topicId": "mtx_geo_geo_tourism",
+   "prerequisiteId": "mtx_geo_geo_urban",
+   "strength": "soft",
+   "reason": "Tourism remakes places already shaped by growth"
+  },
+  {
+   "topicId": "mtx_geo_geo_political",
+   "prerequisiteId": "mtx_geo_geo_disaster",
+   "strength": "soft",
+   "reason": "Disaster response crosses the same borders politics draws"
+  },
+  {
+   "topicId": "mtx_geo_geo_data_limits",
+   "prerequisiteId": "mtx_geo_geo_fieldwork",
+   "strength": "soft",
+   "reason": "Judging data limits builds on having collected some"
+  },
+  {
+   "topicId": "mtx_geo_geo_disaster",
+   "prerequisiteId": "mtx_geo_geo_population",
+   "strength": "soft",
+   "reason": "Population structure sets who is exposed to a hazard"
+  },
+  {
+   "topicId": "mtx_geo_geo_globalize",
+   "prerequisiteId": "mtx_geo_geo_water",
+   "strength": "soft",
+   "reason": "Resource competition is the sharp end of globalisation"
+  }
+ ]
+}

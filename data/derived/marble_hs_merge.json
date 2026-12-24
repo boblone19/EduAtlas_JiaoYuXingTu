@@ -22,15 +22,29 @@
    "deps": "dependencies_hs_english.json",
    "topicCount": 88,
    "edgeCount": 109
+  },
+  {
+   "subject": "History",
+   "topics": "topics_hs_history.json",
+   "deps": "dependencies_hs_history.json",
+   "topicCount": 45,
+   "edgeCount": 76
+  },
+  {
+   "subject": "Geography",
+   "topics": "topics_hs_geography.json",
+   "deps": "dependencies_hs_geography.json",
+   "topicCount": 19,
+   "edgeCount": 31
   }
  ],
  "counts": {
   "baseTopics": 1810,
-  "extTopics": 192,
-  "mergedTopics": 2002,
+  "extTopics": 256,
+  "mergedTopics": 2066,
   "baseEdges": 3796,
-  "extEdges": 319,
-  "mergedEdges": 4115
+  "extEdges": 426,
+  "mergedEdges": 4222
  },
  "baseByAgeEnd": {
   "<=8": 488,
@@ -41,26 +55,36 @@
  },
  "extBySubject": {
   "Mathematics": 104,
-  "English": 88
+  "English": 88,
+  "History": 45,
+  "Geography": 19
  },
  "extByGrade": {
-  "G9": 41,
-  "G10": 56,
-  "G11": 60,
-  "G12": 35
+  "G9": 54,
+  "G10": 73,
+  "G11": 82,
+  "G12": 47
  },
  "extByDomain": {
   "Algebra": 51,
   "Reading Comprehension": 38,
   "Geometry": 33,
+  "Historical Thinking": 20,
   "English Thinking": 17,
   "Writing Composition": 15,
+  "Modern History": 14,
+  "Places & Environments": 13,
   "Probability": 7,
   "Number Representation & Place Value": 6,
   "Data & Statistics": 6,
   "Grammar & Punctuation": 6,
   "Vocabulary": 6,
   "Speaking & Listening": 6,
+  "Maps & Spatial Skills": 6,
+  "Medieval Times": 5,
+  "Ancient Egypt": 2,
+  "Ancient Greece & Rome": 2,
+  "Family & Community History": 2,
   "Mathematical Thinking": 1
  },
  "extRoots": [],
@@ -114,7 +138,32 @@
   "mtx_en_whst_narrative",
   "mtx_en_whst_arg_adv",
   "mtx_en_whst_explain_adv",
-  "mtx_en_whst_research_adv"
+  "mtx_en_whst_research_adv",
+  "mtx_hist_qs_experts",
+  "mtx_hist_qs_contexts",
+  "mtx_hist_persp_present",
+  "mtx_hist_significance",
+  "mtx_hist_interp_sources_used",
+  "mtx_hist_arg_evidence",
+  "mtx_hist_inquiry_extend",
+  "mtx_hist_anc_rome",
+  "mtx_hist_anc_belief",
+  "mtx_hist_med_islam",
+  "mtx_hist_em_renaissance",
+  "mtx_hist_em_slave_trade",
+  "mtx_hist_mod_enlighten",
+  "mtx_hist_mod_imperial",
+  "mtx_hist_mod_holocaust",
+  "mtx_hist_mod_decolon",
+  "mtx_hist_mod_global",
+  "mtx_hist_fam_migration",
+  "mtx_geo_geo_data_limits",
+  "mtx_geo_geo_projection",
+  "mtx_geo_geo_food",
+  "mtx_geo_geo_deforest",
+  "mtx_geo_geo_globalize",
+  "mtx_geo_geo_tourism",
+  "mtx_geo_geo_political"
  ],
  "extTopics": [
   {
@@ -3841,6 +3890,1160 @@
     "ccss-ela:WHST.11-12.8",
     "ccss-ela:WHST.11-12.9",
     "ccss-ela:WHST.11-12.10"
+   ]
+  },
+  {
+   "id": "mtx_hist_qs_compelling",
+   "name": "Compelling and Supporting Questions",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D1.1.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_qs_experts",
+   "name": "Disagreement Among Historians",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D1.2.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_qs_contexts",
+   "name": "Contexts That Shape an Inquiry",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D1.3.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_qs_sources_choose",
+   "name": "Choosing Sources for a Question",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D1.4.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_qs_gather",
+   "name": "Gathering Information from Multiple Sources",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D1.5.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_src_sourcing",
+   "name": "Sourcing: Maker, Date, Audience, Purpose",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.11.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_src_corroborate",
+   "name": "Corroborating Sources and Their Interpretations",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.9.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_src_limits",
+   "name": "Limits of Evidence",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.10.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_ctx_time_place",
+   "name": "Events in Their Own Time and Place",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 5,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.1.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_persp_people",
+   "name": "Perspectives Within an Era",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.4.9-12",
+    "c3-social-studies:D2.His.5.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_persp_historian",
+   "name": "How the Historian's Position Shapes the History",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.6.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_persp_present",
+   "name": "How the Present Shapes Readings of the Past",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.7.9-12",
+    "c3-social-studies:D2.His.8.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_change_continuity",
+   "name": "Change and Continuity",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 6,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.2.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_significance",
+   "name": "Historical Significance Over Time",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.3.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_cause_multi",
+   "name": "Multiple and Interacting Causes",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 8,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.14.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_cause_trigger",
+   "name": "Long-Term Causes and Triggers",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.15.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_interp_compare",
+   "name": "Critiquing Rival Interpretations",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.17.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_interp_sources_used",
+   "name": "The Sources Behind a Secondary Account",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.13.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_arg_evidence",
+   "name": "Integrating Evidence into an Argument",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.16.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_inquiry_extend",
+   "name": "Following New Questions into New Sources",
+   "subject": "History",
+   "domain": "Historical Thinking",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.12.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_anc_nile",
+   "name": "River, Surplus and the Egyptian State",
+   "subject": "History",
+   "domain": "Ancient Egypt",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.1.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_anc_polis",
+   "name": "The Greek Polis and Who Counted as Citizen",
+   "subject": "History",
+   "domain": "Ancient Greece & Rome",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.4.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_anc_rome",
+   "name": "From Republic to Empire",
+   "subject": "History",
+   "domain": "Ancient Greece & Rome",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.2.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_anc_belief",
+   "name": "Belief Systems and Political Power in Antiquity",
+   "subject": "History",
+   "domain": "Ancient Egypt",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.5.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_med_feudal",
+   "name": "Feudal Bonds and the Manorial Economy",
+   "subject": "History",
+   "domain": "Medieval Times",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.1.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_med_islam",
+   "name": "The Islamic Golden Age and the Transfer of Knowledge",
+   "subject": "History",
+   "domain": "Medieval Times",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.1.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_med_crusade",
+   "name": "The Crusades as Exchange as well as War",
+   "subject": "History",
+   "domain": "Medieval Times",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.14.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_med_plague",
+   "name": "Plague, Labour and the End of Serfdom",
+   "subject": "History",
+   "domain": "Medieval Times",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.14.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_med_trade",
+   "name": "Towns, Trade and the Commercial Revival",
+   "subject": "History",
+   "domain": "Medieval Times",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 4,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.2.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_em_renaissance",
+   "name": "Print, Patronage and the Renaissance",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.1.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_em_reform",
+   "name": "Reformation and Confessional Conflict",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.14.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_em_columbian",
+   "name": "The Columbian Exchange",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.1.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_em_slave_trade",
+   "name": "The Atlantic Slave Trade and Its Economies",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.4.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_em_science",
+   "name": "The Scientific Revolution as a Social Change",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.2.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_mod_enlighten",
+   "name": "Enlightenment Ideas and Revolution",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.15.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_mod_industry",
+   "name": "Industrialisation and Everyday Life",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.2.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_mod_imperial",
+   "name": "Imperialism and the Scramble for Africa",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.14.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_mod_ww1",
+   "name": "The Origins of the First World War",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.15.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_mod_dictators",
+   "name": "Interwar Dictatorships and Mass Politics",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.14.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_mod_holocaust",
+   "name": "The Second World War and the Holocaust",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.16.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_mod_coldwar",
+   "name": "The Cold War as a Global System",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.15.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_mod_decolon",
+   "name": "Decolonisation and New States",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.2.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_mod_global",
+   "name": "Globalisation since 1990",
+   "subject": "History",
+   "domain": "Modern History",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.His.16.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_fam_local",
+   "name": "Local History from Parish and Newspaper Sources",
+   "subject": "History",
+   "domain": "Family & Community History",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.9.9-12"
+   ]
+  },
+  {
+   "id": "mtx_hist_fam_migration",
+   "name": "Family Migration Trails in Public Records",
+   "subject": "History",
+   "domain": "Family & Community History",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.His.11.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_geotech",
+   "name": "Geospatial Data and What It Can Show",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 4,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.Geo.1.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_map_argument",
+   "name": "Maps as Arguments About Places",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.Geo.2.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_scale",
+   "name": "Spatial Patterns at Several Scales",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.Geo.3.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_data_limits",
+   "name": "What Geographic Data Leaves Out",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.Geo.1.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_projection",
+   "name": "Projection, Distortion and Choice",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.Geo.2.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_fieldwork",
+   "name": "Fieldwork and Local Spatial Evidence",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "age": [
+    14,
+    15
+   ],
+   "grade": "G9",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.Geo.1.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_regional",
+   "name": "Regional Identity and Environment",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.Geo.5.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_urban",
+   "name": "Urbanisation and the Shape of Cities",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 4,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.Geo.6.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_food",
+   "name": "Feeding Cities: Managed and Modified Environments",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.Geo.6.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_migration",
+   "name": "Migration, Diffusion and Population Distribution",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.Geo.7.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_climate",
+   "name": "Climate Variability and Settlement",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 2,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.Geo.9.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_deforest",
+   "name": "Deforestation and the Carbon Cycle",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    16,
+    17
+   ],
+   "grade": "G11",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.Geo.4.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_water",
+   "name": "Transboundary Rivers and Water Scarcity",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 2,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.Geo.11.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_energy",
+   "name": "Energy Transition and Spatial Inequality",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.Geo.8.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_population",
+   "name": "Population Structure and Physical Systems",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.Geo.10.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_disaster",
+   "name": "Hazards, Vulnerability and Global Supply Chains",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.Geo.12.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_globalize",
+   "name": "Globalisation, Trade and Uneven Development",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.Geo.11.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_tourism",
+   "name": "Tourism and the Remaking of Places",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    15,
+    16
+   ],
+   "grade": "G10",
+   "source": "ext",
+   "in": 1,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "c3-social-studies:D2.Geo.8.9-12"
+   ]
+  },
+  {
+   "id": "mtx_geo_geo_political",
+   "name": "Borders, Sovereignty and Political Geography",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 1,
+   "codes": [
+    "c3-social-studies:D2.Geo.5.9-12"
    ]
   }
  ]

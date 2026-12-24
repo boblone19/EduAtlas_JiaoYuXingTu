@@ -1,0 +1,464 @@
+{
+ "version": "hs-v1",
+ "note": "History 扩展层先修边。指向 mt_ 的边是接缝，指向 mtx_hist_ 的边是层内边。",
+ "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+ "edgeCount": 76,
+ "dependencies": [
+  {
+   "topicId": "mtx_hist_qs_compelling",
+   "prerequisiteId": "mt_TTzJTF-OkG",
+   "strength": "soft",
+   "reason": "Questioning sources at 8-10 is where question-asking starts"
+  },
+  {
+   "topicId": "mtx_hist_src_sourcing",
+   "prerequisiteId": "mt_TTzJTF-OkG",
+   "strength": "hard",
+   "reason": "Sourcing extends the earlier habit of interrogating a source"
+  },
+  {
+   "topicId": "mtx_hist_src_corroborate",
+   "prerequisiteId": "mt_wWlZoLQBR6",
+   "strength": "hard",
+   "reason": "Checking sources against each other is the base form of corroboration"
+  },
+  {
+   "topicId": "mtx_hist_src_limits",
+   "prerequisiteId": "mt_Lu4H4mbsqO",
+   "strength": "hard",
+   "reason": "Evidence versus interpretation is where limits first appear"
+  },
+  {
+   "topicId": "mtx_hist_persp_people",
+   "prerequisiteId": "mt_IlyE-Sm8k5",
+   "strength": "hard",
+   "reason": "Understanding people in their own time is the base form of perspective work"
+  },
+  {
+   "topicId": "mtx_hist_change_continuity",
+   "prerequisiteId": "mt_VXcua6-txq",
+   "strength": "hard",
+   "reason": "Chronology and analysis vocabulary is the base of change/continuity"
+  },
+  {
+   "topicId": "mtx_hist_anc_nile",
+   "prerequisiteId": "mt_5qNMVZi3dQ",
+   "strength": "hard",
+   "reason": "The fall of Egyptian civilisation already asks why a state held together"
+  },
+  {
+   "topicId": "mtx_hist_anc_polis",
+   "prerequisiteId": "mt_EHiM4_qg1R",
+   "strength": "hard",
+   "reason": "Inclusion and exclusion in Athens is the same question at 11-13"
+  },
+  {
+   "topicId": "mtx_hist_anc_rome",
+   "prerequisiteId": "mt__o3TCmfomv",
+   "strength": "hard",
+   "reason": "The fall of the republic is the base narrative this topic analyses"
+  },
+  {
+   "topicId": "mtx_hist_anc_belief",
+   "prerequisiteId": "mt_bhEuF-CCuY",
+   "strength": "soft",
+   "reason": "Sources on Ancient Egypt supply the evidence for belief and power"
+  },
+  {
+   "topicId": "mtx_hist_med_feudal",
+   "prerequisiteId": "mt_8ShghTx0jd",
+   "strength": "hard",
+   "reason": "Magna Carta already shows obligations limiting a lord's power"
+  },
+  {
+   "topicId": "mtx_hist_med_islam",
+   "prerequisiteId": "mt_eosO26KE-Z",
+   "strength": "hard",
+   "reason": "Medieval worlds beyond Europe is the base topic for this content"
+  },
+  {
+   "topicId": "mtx_hist_med_crusade",
+   "prerequisiteId": "mt_eosO26KE-Z",
+   "strength": "soft",
+   "reason": "The same medieval-worlds frame carries the Crusades"
+  },
+  {
+   "topicId": "mtx_hist_med_plague",
+   "prerequisiteId": "mt_Ik-WC2ARPf",
+   "strength": "soft",
+   "reason": "Medieval legacy is where the plague's long consequences first appear"
+  },
+  {
+   "topicId": "mtx_hist_med_trade",
+   "prerequisiteId": "mt_UMOjbmLcbM",
+   "strength": "hard",
+   "reason": "Towns and trade at 9-11 is the base version of the commercial revival"
+  },
+  {
+   "topicId": "mtx_hist_em_renaissance",
+   "prerequisiteId": "mt_rf23aL6KwH",
+   "strength": "hard",
+   "reason": "Printing press and Renaissance is the base topic this extends"
+  },
+  {
+   "topicId": "mtx_hist_em_reform",
+   "prerequisiteId": "mt_rf23aL6KwH",
+   "strength": "soft",
+   "reason": "The same printing-and-Renaissance topic opens the Reformation"
+  },
+  {
+   "topicId": "mtx_hist_em_columbian",
+   "prerequisiteId": "mt_n3ojDXoaqC",
+   "strength": "soft",
+   "reason": "How countries are interconnected is the geographic base for Atlantic exchange"
+  },
+  {
+   "topicId": "mtx_hist_em_slave_trade",
+   "prerequisiteId": "mt_a0yi2vpoUn",
+   "strength": "soft",
+   "reason": "Changing rights in the 1900s extends back to who was counted as a person"
+  },
+  {
+   "topicId": "mtx_hist_em_science",
+   "prerequisiteId": "mt_rf23aL6KwH",
+   "strength": "soft",
+   "reason": "The same print-and-Renaissance base carries new methods of inquiry"
+  },
+  {
+   "topicId": "mtx_hist_mod_enlighten",
+   "prerequisiteId": "mt_QayfDN4rTB",
+   "strength": "hard",
+   "reason": "Federation and the constitution is the base case of ideas becoming institutions"
+  },
+  {
+   "topicId": "mtx_hist_mod_industry",
+   "prerequisiteId": "mt_a0yi2vpoUn",
+   "strength": "soft",
+   "reason": "Changing rights is where industrial social change first shows"
+  },
+  {
+   "topicId": "mtx_hist_mod_imperial",
+   "prerequisiteId": "mt_QayfDN4rTB",
+   "strength": "soft",
+   "reason": "Constitutional settlement is the base for later imperial politics"
+  },
+  {
+   "topicId": "mtx_hist_mod_dictators",
+   "prerequisiteId": "mt_a0yi2vpoUn",
+   "strength": "soft",
+   "reason": "The rights story is the base line this topic breaks"
+  },
+  {
+   "topicId": "mtx_hist_fam_local",
+   "prerequisiteId": "mt_wlhg-ivMh6",
+   "strength": "hard",
+   "reason": "How our community changed is the base local-history inquiry"
+  },
+  {
+   "topicId": "mtx_hist_fam_migration",
+   "prerequisiteId": "mt_0O4mXv3asF",
+   "strength": "soft",
+   "reason": "My family and where we're from is where migration trails begin"
+  },
+  {
+   "topicId": "mtx_hist_qs_sources_choose",
+   "prerequisiteId": "mtx_hist_qs_compelling",
+   "strength": "hard",
+   "reason": "Sources can only be chosen once the question is set"
+  },
+  {
+   "topicId": "mtx_hist_qs_gather",
+   "prerequisiteId": "mtx_hist_qs_sources_choose",
+   "strength": "hard",
+   "reason": "Gathering follows from knowing which sources could answer"
+  },
+  {
+   "topicId": "mtx_hist_qs_contexts",
+   "prerequisiteId": "mtx_hist_qs_compelling",
+   "strength": "soft",
+   "reason": "The context explains why this question is askable now"
+  },
+  {
+   "topicId": "mtx_hist_qs_experts",
+   "prerequisiteId": "mtx_hist_interp_compare",
+   "strength": "soft",
+   "reason": "Expert disagreement is visible once rival interpretations are compared"
+  },
+  {
+   "topicId": "mtx_hist_src_corroborate",
+   "prerequisiteId": "mtx_hist_src_sourcing",
+   "strength": "hard",
+   "reason": "Corroboration presupposes each source has been sourced"
+  },
+  {
+   "topicId": "mtx_hist_src_limits",
+   "prerequisiteId": "mtx_hist_src_corroborate",
+   "strength": "hard",
+   "reason": "Limits show up when sources are set against each other"
+  },
+  {
+   "topicId": "mtx_hist_interp_compare",
+   "prerequisiteId": "mtx_hist_src_limits",
+   "strength": "hard",
+   "reason": "Critiquing interpretations needs the limits of their evidence"
+  },
+  {
+   "topicId": "mtx_hist_interp_sources_used",
+   "prerequisiteId": "mtx_hist_src_limits",
+   "strength": "soft",
+   "reason": "Which sources an account used follows from judging evidence limits"
+  },
+  {
+   "topicId": "mtx_hist_ctx_time_place",
+   "prerequisiteId": "mtx_hist_src_sourcing",
+   "strength": "soft",
+   "reason": "Reading a source in context begins with its own date and purpose"
+  },
+  {
+   "topicId": "mtx_hist_persp_people",
+   "prerequisiteId": "mtx_hist_ctx_time_place",
+   "strength": "hard",
+   "reason": "Perspective requires the event's own time and place"
+  },
+  {
+   "topicId": "mtx_hist_persp_historian",
+   "prerequisiteId": "mtx_hist_persp_people",
+   "strength": "soft",
+   "reason": "A historian's position is read the way any actor's position is read"
+  },
+  {
+   "topicId": "mtx_hist_persp_present",
+   "prerequisiteId": "mtx_hist_persp_historian",
+   "strength": "hard",
+   "reason": "Reading the present into the past follows from seeing the writer's position"
+  },
+  {
+   "topicId": "mtx_hist_change_continuity",
+   "prerequisiteId": "mtx_hist_ctx_time_place",
+   "strength": "soft",
+   "reason": "Change is measured against a context already established"
+  },
+  {
+   "topicId": "mtx_hist_significance",
+   "prerequisiteId": "mtx_hist_change_continuity",
+   "strength": "soft",
+   "reason": "Significance is a judgement about what changed and for whom"
+  },
+  {
+   "topicId": "mtx_hist_cause_multi",
+   "prerequisiteId": "mtx_hist_change_continuity",
+   "strength": "hard",
+   "reason": "Causal analysis starts from what actually changed"
+  },
+  {
+   "topicId": "mtx_hist_cause_trigger",
+   "prerequisiteId": "mtx_hist_cause_multi",
+   "strength": "hard",
+   "reason": "Sorting triggers from causes presupposes several causes"
+  },
+  {
+   "topicId": "mtx_hist_arg_evidence",
+   "prerequisiteId": "mtx_hist_cause_multi",
+   "strength": "hard",
+   "reason": "A causal argument is the backbone of a historical argument"
+  },
+  {
+   "topicId": "mtx_hist_arg_evidence",
+   "prerequisiteId": "mtx_hist_interp_compare",
+   "strength": "soft",
+   "reason": "An argument has to answer rival interpretations"
+  },
+  {
+   "topicId": "mtx_hist_inquiry_extend",
+   "prerequisiteId": "mtx_hist_qs_gather",
+   "strength": "soft",
+   "reason": "New questions come out of the sources already gathered"
+  },
+  {
+   "topicId": "mtx_hist_anc_polis",
+   "prerequisiteId": "mtx_hist_ctx_time_place",
+   "strength": "soft",
+   "reason": "Citizenship is read in its own political context"
+  },
+  {
+   "topicId": "mtx_hist_anc_rome",
+   "prerequisiteId": "mtx_hist_change_continuity",
+   "strength": "soft",
+   "reason": "Republic to empire is a change/continuity case"
+  },
+  {
+   "topicId": "mtx_hist_anc_belief",
+   "prerequisiteId": "mtx_hist_persp_people",
+   "strength": "soft",
+   "reason": "Belief as legitimacy is a perspective question"
+  },
+  {
+   "topicId": "mtx_hist_med_feudal",
+   "prerequisiteId": "mtx_hist_ctx_time_place",
+   "strength": "soft",
+   "reason": "Obligations only make sense in their local conditions"
+  },
+  {
+   "topicId": "mtx_hist_med_islam",
+   "prerequisiteId": "mtx_hist_ctx_time_place",
+   "strength": "soft",
+   "reason": "Transfer of knowledge is explained by routes and patronage"
+  },
+  {
+   "topicId": "mtx_hist_med_crusade",
+   "prerequisiteId": "mtx_hist_cause_multi",
+   "strength": "soft",
+   "reason": "The Crusades are a multi-cause case"
+  },
+  {
+   "topicId": "mtx_hist_med_plague",
+   "prerequisiteId": "mtx_hist_cause_multi",
+   "strength": "hard",
+   "reason": "Plague outcomes are explained by interacting causes"
+  },
+  {
+   "topicId": "mtx_hist_med_trade",
+   "prerequisiteId": "mtx_hist_change_continuity",
+   "strength": "soft",
+   "reason": "Commercial revival is a change/continuity case"
+  },
+  {
+   "topicId": "mtx_hist_em_renaissance",
+   "prerequisiteId": "mtx_hist_cause_multi",
+   "strength": "soft",
+   "reason": "Print and patronage are causes of a cultural shift"
+  },
+  {
+   "topicId": "mtx_hist_em_reform",
+   "prerequisiteId": "mtx_hist_cause_multi",
+   "strength": "hard",
+   "reason": "Reformation outcomes are a multi-cause problem"
+  },
+  {
+   "topicId": "mtx_hist_em_columbian",
+   "prerequisiteId": "mtx_hist_cause_multi",
+   "strength": "soft",
+   "reason": "Exchange consequences are analysed causally"
+  },
+  {
+   "topicId": "mtx_hist_em_slave_trade",
+   "prerequisiteId": "mtx_hist_cause_multi",
+   "strength": "soft",
+   "reason": "Interests sustaining the trade are causes"
+  },
+  {
+   "topicId": "mtx_hist_em_science",
+   "prerequisiteId": "mtx_hist_change_continuity",
+   "strength": "soft",
+   "reason": "Institutional change is measured as change and continuity"
+  },
+  {
+   "topicId": "mtx_hist_mod_enlighten",
+   "prerequisiteId": "mtx_hist_em_reform",
+   "strength": "soft",
+   "reason": "Confessional conflict is the earlier case of ideas and power"
+  },
+  {
+   "topicId": "mtx_hist_mod_industry",
+   "prerequisiteId": "mtx_hist_change_continuity",
+   "strength": "hard",
+   "reason": "Industrialisation is the central change/continuity case"
+  },
+  {
+   "topicId": "mtx_hist_mod_imperial",
+   "prerequisiteId": "mtx_hist_mod_industry",
+   "strength": "hard",
+   "reason": "Industrial capacity is a precondition of imperial expansion"
+  },
+  {
+   "topicId": "mtx_hist_mod_ww1",
+   "prerequisiteId": "mtx_hist_cause_trigger",
+   "strength": "hard",
+   "reason": "The July crisis is the classic trigger problem"
+  },
+  {
+   "topicId": "mtx_hist_mod_dictators",
+   "prerequisiteId": "mtx_hist_mod_ww1",
+   "strength": "hard",
+   "reason": "Interwar politics starts from the war's settlement"
+  },
+  {
+   "topicId": "mtx_hist_mod_holocaust",
+   "prerequisiteId": "mtx_hist_mod_dictators",
+   "strength": "hard",
+   "reason": "The Holocaust is analysed through the regime that organised it"
+  },
+  {
+   "topicId": "mtx_hist_mod_coldwar",
+   "prerequisiteId": "mtx_hist_mod_ww1",
+   "strength": "hard",
+   "reason": "The Cold War order grew out of the two wars"
+  },
+  {
+   "topicId": "mtx_hist_mod_decolon",
+   "prerequisiteId": "mtx_hist_mod_coldwar",
+   "strength": "soft",
+   "reason": "Decolonisation is read against the Cold War frame"
+  },
+  {
+   "topicId": "mtx_hist_mod_global",
+   "prerequisiteId": "mtx_hist_mod_coldwar",
+   "strength": "soft",
+   "reason": "Globalisation follows the order the Cold War left"
+  },
+  {
+   "topicId": "mtx_hist_fam_migration",
+   "prerequisiteId": "mtx_hist_fam_local",
+   "strength": "soft",
+   "reason": "Tracing a family's moves builds on local record work"
+  },
+  {
+   "topicId": "mtx_hist_anc_belief",
+   "prerequisiteId": "mtx_hist_anc_nile",
+   "strength": "soft",
+   "reason": "Kingship joined the river's order to a sacred one"
+  },
+  {
+   "topicId": "mtx_hist_anc_rome",
+   "prerequisiteId": "mtx_hist_anc_polis",
+   "strength": "soft",
+   "reason": "Rome's republic was read through Greek political thought"
+  },
+  {
+   "topicId": "mtx_hist_med_trade",
+   "prerequisiteId": "mtx_hist_med_feudal",
+   "strength": "hard",
+   "reason": "Towns grew out of the manorial economy they gradually replaced"
+  },
+  {
+   "topicId": "mtx_hist_med_trade",
+   "prerequisiteId": "mtx_hist_med_crusade",
+   "strength": "soft",
+   "reason": "Crusade routes carried the trade that revived towns"
+  },
+  {
+   "topicId": "mtx_hist_em_renaissance",
+   "prerequisiteId": "mtx_hist_med_trade",
+   "strength": "soft",
+   "reason": "Urban commercial wealth paid for the Renaissance"
+  },
+  {
+   "topicId": "mtx_hist_em_reform",
+   "prerequisiteId": "mtx_hist_med_plague",
+   "strength": "soft",
+   "reason": "Post-plague labour grievance fed reform currents"
+  },
+  {
+   "topicId": "mtx_hist_em_slave_trade",
+   "prerequisiteId": "mtx_hist_em_columbian",
+   "strength": "soft",
+   "reason": "The Atlantic system began with the Columbian exchange"
+  },
+  {
+   "topicId": "mtx_hist_mod_enlighten",
+   "prerequisiteId": "mtx_hist_em_science",
+   "strength": "hard",
+   "reason": "Enlightenment argument built on the new natural philosophy"
+  }
+ ]
+}

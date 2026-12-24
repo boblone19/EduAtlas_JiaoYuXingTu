@@ -10,9 +10,10 @@
   title     终端输出用的标题
   topics / deps   data/marble_hs/ 下的文件名
   prefix    id 前缀；必须是 mt_ 之后可区分的一段，且以 mtx_ 开头（星图靠 mtx_ 认扩展层）
-  anchors   [(课标 slug, 判据)]：本科目「高中段锚点」池
+  anchors   [(课标 slug, 判据)]：判据拿**整条课标条目**（topic dict）判，判据里可取
+            data.gradeLevel（ccss-math / ccss-ela）或 code 后缀（C3 只有编号没有正文）
   extras    额外允许的锚点池 slug（数学的预科大纲）
-  allow_cn  是否允许挂 cn-hs 条目（数学保留为 0，英语不许）
+  allow_cn  是否允许挂 cn-hs 条目（数学保留为 0，其余科目不许）
 """
 
 SUBJECTS = [
@@ -22,7 +23,7 @@ SUBJECTS = [
         "topics": "topics_hs.json",
         "deps": "dependencies_hs.json",
         "prefix": "mtx_",
-        "anchors": [("ccss-math", lambda d: d.get("gradeLevel") == "High School")],
+        "anchors": [("ccss-math", lambda t: (t.get("data") or {}).get("gradeLevel") == "High School")],
         "extras": ["ap-calculus-ab", "ap-calculus-bc", "ap-precalculus", "ib-math-aa-hl"],
         "allow_cn": True,
     },
@@ -32,8 +33,34 @@ SUBJECTS = [
         "topics": "topics_hs_english.json",
         "deps": "dependencies_hs_english.json",
         "prefix": "mtx_en_",
-        "anchors": [("ccss-ela", lambda d: d.get("gradeLevel") in ("9-10", "11-12"))],
+        "anchors": [("ccss-ela", lambda t: (t.get("data") or {}).get("gradeLevel") in ("9-10", "11-12"))],
         "extras": [],
         "allow_cn": False,
+    },
+    {
+        # C3 在缓存里只存编号、没有条目正文（textIncluded=false），所以学段只能按编号
+        # 后缀判：C3 的 K-2 / 3-5 / 6-8 / 9-12 四档直接写在 code 末尾。
+        "subject": "History",
+        "title": "History Grade 9-12",
+        "topics": "topics_hs_history.json",
+        "deps": "dependencies_hs_history.json",
+        "prefix": "mtx_hist_",
+        "anchors": [("c3-social-studies", lambda t: t["code"].endswith("9-12"))],
+        "extras": [],
+        "allow_cn": False,
+        # C3 是「社会科」总框架，9-12 档 131 条里含 Civ / Eco / Psy / Soc / Anth。
+        # 历史只该为 D1（探究）与 D2.His 负责，其余族在别的科目里，不算本层缺口。
+        "code_families": ("D1.", "D2.His."),
+    },
+    {
+        "subject": "Geography",
+        "title": "Geography Grade 9-12",
+        "topics": "topics_hs_geography.json",
+        "deps": "dependencies_hs_geography.json",
+        "prefix": "mtx_geo_",
+        "anchors": [("c3-social-studies", lambda t: t["code"].endswith("9-12"))],
+        "extras": [],
+        "allow_cn": False,
+        "code_families": ("D2.Geo.",),
     },
 ]

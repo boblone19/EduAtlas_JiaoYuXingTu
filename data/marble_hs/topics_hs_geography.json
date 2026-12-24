@@ -1,0 +1,375 @@
+{
+ "version": "hs-v1",
+ "note": "Geography 的高中扩展层（Geography，Grade 9-12）。字段与 os-taxonomy v1 的 topics.json 同构；id 用 mtx_geo_ 前缀；domain 只复用上游既有域；每条主题至少认领 1 个 C3 9-12 码。生成脚本 scripts/author_marble_hs_social.py，校验 scripts/validate_marble_hs.py。",
+ "base": {
+  "repo": "https://github.com/withmarbleapp/os-taxonomy",
+  "file": "data/topics.json",
+  "sha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
+  "topicCount": 1810,
+  "edgeCount": 3796
+ },
+ "topicCount": 19,
+ "topics": [
+  {
+   "id": "mtx_geo_geo_geotech",
+   "type": "PROCEDURAL",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "name": "Geospatial Data and What It Can Show",
+   "description": "Use maps, satellite imagery and geographic data to display and analyse spatial patterns, and say what resolution and classification choices make visible or hide.",
+   "centrality": 0.0,
+   "evidence": [
+    "Choose a classification scheme and show how it changes the map's message",
+    "Compare a satellite image with a land-use map of the same area"
+   ],
+   "assessmentPrompt": "Can {{name}} make a map or read one, and say what its choices hide as well as show?",
+   "standards": [
+    "c3-social-studies:D2.Geo.1.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_geo_geo_map_argument",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "name": "Maps as Arguments About Places",
+   "description": "Explain relationships between the location of places and regions and their political, cultural and economic environments, treating every map as an argument with a purpose.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Show how a border drawn one way changes who is inside a market",
+    "Explain what a projection choice does to the reader's sense of size"
+   ],
+   "assessmentPrompt": "Can {{name}} read a map as a claim about a place rather than as a neutral picture?",
+   "standards": [
+    "c3-social-studies:D2.Geo.2.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_geo_geo_scale",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "name": "Spatial Patterns at Several Scales",
+   "description": "Use geographic data to analyse how a pattern changes with scale, distinguishing what is true of a neighbourhood, a region and a country at once.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Show a pattern that reverses when you zoom out",
+    "Explain why national averages can mislead about a city"
+   ],
+   "assessmentPrompt": "Can {{name}} show how a spatial pattern changes with scale instead of generalising from one level?",
+   "standards": [
+    "c3-social-studies:D2.Geo.3.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_geo_geo_data_limits",
+   "type": "META",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "name": "What Geographic Data Leaves Out",
+   "description": "Judge the limits of geospatial data: what is counted, at what resolution, by whom, and which people or activities disappear from the record altogether.",
+   "centrality": 0.1111,
+   "evidence": [
+    "Name who is missing from an address-based dataset",
+    "Explain how a coarse grid hides a neighbourhood"
+   ],
+   "assessmentPrompt": "Can {{name}} say what a dataset cannot represent, not only what it measures?",
+   "standards": [
+    "c3-social-studies:D2.Geo.1.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_geo_geo_projection",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "name": "Projection, Distortion and Choice",
+   "description": "Explain why flattening a globe distorts area, shape, distance or direction, and choose a projection for a purpose while stating what it distorts.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Show how one projection makes a continent look larger than it is",
+    "Pick a projection for navigation and say what it preserves"
+   ],
+   "assessmentPrompt": "Can {{name}} choose a projection for a purpose and name what it distorts?",
+   "standards": [
+    "c3-social-studies:D2.Geo.2.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_geo_geo_fieldwork",
+   "type": "PROCEDURAL",
+   "subject": "Geography",
+   "domain": "Maps & Spatial Skills",
+   "name": "Fieldwork and Local Spatial Evidence",
+   "description": "Collect and map local spatial evidence — land use, traffic, services — and turn observations into a map that another person could check.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Design a land-use survey a classmate could repeat",
+    "Map a service gap and say what data would confirm it"
+   ],
+   "assessmentPrompt": "Can {{name}} collect local evidence and map it so someone else could repeat the survey?",
+   "standards": [
+    "c3-social-studies:D2.Geo.1.9-12"
+   ],
+   "ageRangeStart": 14,
+   "ageRangeEnd": 15
+  },
+  {
+   "id": "mtx_geo_geo_regional",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Regional Identity and Environment",
+   "description": "Analyse how the environmental and cultural characteristics of a region shape its political, economic and social decisions, and how regional identity is used politically.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Show how a region's climate shapes its economic argument",
+    "Explain how an identity claim is used to claim resources"
+   ],
+   "assessmentPrompt": "Can {{name}} connect a region's environment to its politics without making the environment destiny?",
+   "standards": [
+    "c3-social-studies:D2.Geo.5.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_geo_geo_urban",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Urbanisation and the Shape of Cities",
+   "description": "Evaluate how settlement growth changes environmental and cultural characteristics of places, including who is displaced and which land is converted.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Trace where a city's expansion put its new residents",
+    "Name an environmental cost that falls on one district only"
+   ],
+   "assessmentPrompt": "Can {{name}} evaluate urban growth by its uneven effects on land and people?",
+   "standards": [
+    "c3-social-studies:D2.Geo.6.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_geo_geo_food",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Feeding Cities: Managed and Modified Environments",
+   "description": "Explain how cities are supplied by managed and modified environments near and far, and evaluate the environmental and social costs of that supply chain.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Trace one food from a modified environment to a city shelf",
+    "Name the cost that is displaced to another region"
+   ],
+   "assessmentPrompt": "Can {{name}} trace how a city is fed and say where the costs of that supply land?",
+   "standards": [
+    "c3-social-studies:D2.Geo.6.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_geo_geo_migration",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Migration, Diffusion and Population Distribution",
+   "description": "Analyse how historical events and the diffusion of ideas, technologies and practices have shaped migration patterns and the distribution of population.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Connect a technology's spread to a migration route",
+    "Explain why a population cluster sits where it does"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a migration pattern through diffusion and history rather than 'push and pull' labels?",
+   "standards": [
+    "c3-social-studies:D2.Geo.7.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_geo_geo_climate",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Climate Variability and Settlement",
+   "description": "Evaluate how long-term climate variability has influenced migration, settlement and resource use, and how societies have adapted or failed to.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Show a settlement pattern that follows a rainfall boundary",
+    "Explain an adaptation that stopped working when variability changed"
+   ],
+   "assessmentPrompt": "Can {{name}} connect long-term climate patterns to where and how people settled?",
+   "standards": [
+    "c3-social-studies:D2.Geo.9.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_geo_geo_deforest",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Deforestation and the Carbon Cycle",
+   "description": "Analyse the reciprocal influences between forest cover, land use and the carbon cycle, showing how a local land decision has consequences at a global scale.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Trace a land clearance to a change in carbon storage",
+    "Show a feedback that makes the loss self-reinforcing"
+   ],
+   "assessmentPrompt": "Can {{name}} follow a local forest decision through to a global system consequence?",
+   "standards": [
+    "c3-social-studies:D2.Geo.4.9-12"
+   ],
+   "ageRangeStart": 16,
+   "ageRangeEnd": 17
+  },
+  {
+   "id": "mtx_geo_geo_water",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Transboundary Rivers and Water Scarcity",
+   "description": "Evaluate how scarcity of shared water shapes cooperation and conflict between states and users, and why upstream and downstream interests diverge.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Explain why an upstream dam is a different problem for each state",
+    "Name an agreement that survived a change in supply"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a water dispute through the geography of upstream and downstream?",
+   "standards": [
+    "c3-social-studies:D2.Geo.11.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_geo_geo_energy",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Energy Transition and Spatial Inequality",
+   "description": "Evaluate how economic activity and political decisions about energy create spatial patterns, including which regions gain infrastructure and which carry the extraction.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Map where extraction happens and where the power is used",
+    "Explain a decision that concentrates cost in one region"
+   ],
+   "assessmentPrompt": "Can {{name}} show how energy decisions distribute benefits and costs across regions?",
+   "standards": [
+    "c3-social-studies:D2.Geo.8.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_geo_geo_population",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Population Structure and Physical Systems",
+   "description": "Evaluate how changes in physical systems influence human populations and how populations in turn modify those systems, using population structure as evidence.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Read a population pyramid for what it implies about past shocks",
+    "Show a case where population change fed back into the environment"
+   ],
+   "assessmentPrompt": "Can {{name}} use population structure as evidence about environment and history together?",
+   "standards": [
+    "c3-social-studies:D2.Geo.10.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_geo_geo_disaster",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Hazards, Vulnerability and Global Supply Chains",
+   "description": "Evaluate the consequences of natural and human-made catastrophes for trade, politics and migration, distinguishing the hazard from the vulnerability that turns it into a disaster.",
+   "centrality": 0.1111,
+   "evidence": [
+    "Show why the same hazard kills far more in one place",
+    "Trace a distant disaster through a supply chain to a local price"
+   ],
+   "assessmentPrompt": "Can {{name}} separate a hazard from the vulnerability that makes it a disaster?",
+   "standards": [
+    "c3-social-studies:D2.Geo.12.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_geo_geo_globalize",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Globalisation, Trade and Uneven Development",
+   "description": "Evaluate how economic globalisation and competition for scarce resources produce both cooperation and conflict, and why the gains are distributed unevenly across places.",
+   "centrality": 0.1111,
+   "evidence": [
+    "Show a trade rule that advantages one producing region",
+    "Explain a resource competition that produced cooperation instead of conflict"
+   ],
+   "assessmentPrompt": "Can {{name}} explain who gains from globalisation geographically, and where conflict comes from?",
+   "standards": [
+    "c3-social-studies:D2.Geo.11.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_geo_geo_tourism",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Tourism and the Remaking of Places",
+   "description": "Evaluate how tourism as an economic activity reshapes places, including housing, labour and the version of local culture that gets performed for visitors.",
+   "centrality": 0.0556,
+   "evidence": [
+    "Show how a rental market changes a neighbourhood",
+    "Explain which local practices survive and which become performance"
+   ],
+   "assessmentPrompt": "Can {{name}} evaluate tourism by what it does to a place, not only by what it earns?",
+   "standards": [
+    "c3-social-studies:D2.Geo.8.9-12"
+   ],
+   "ageRangeStart": 15,
+   "ageRangeEnd": 16
+  },
+  {
+   "id": "mtx_geo_geo_political",
+   "type": "CONCEPTUAL",
+   "subject": "Geography",
+   "domain": "Places & Environments",
+   "name": "Borders, Sovereignty and Political Geography",
+   "description": "Analyse how borders are drawn, disputed and lived, and how territorial claims draw on environmental and cultural characteristics of a region.",
+   "centrality": 0.1111,
+   "evidence": [
+    "Explain a border that cuts a cultural region in two",
+    "Show how a physical feature is used to justify a claim"
+   ],
+   "assessmentPrompt": "Can {{name}} explain a territorial claim through both its geography and its politics?",
+   "standards": [
+    "c3-social-studies:D2.Geo.5.9-12"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  }
+ ]
+}

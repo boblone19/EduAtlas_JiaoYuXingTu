@@ -7799,3 +7799,54 @@ G9=14-15 … G12=17-18、每条至少一个真锚点。两个英语特有的写�
 **现在的样子。** 小学 6 行 3 列（语文 / 数学 / 英语）、初中 3 行 7 列、高中 3 行 1 列（只有数学）。
 高中表下方按注册表现算提示「语文 / 英语 / 物理 / 化学 的高中册还没进注册表」，接入一科就少一个名字，
 全接进来这句自己消失。年级归属是**软标注**（各校进度不同），文案写「按多数学校进度摆」，不写成断言。
+
+## D-346 史地接手办学段：History 45 条 + Geography 19 条到 18 岁，C3 按编号判带，地理补上星图第五臂（2026-12-24）
+
+**背景。** D-344 把扩展层改成多科目注册表之后，第三、四科是 History 与 Geography。两科在 Marble 池里
+**有 9-12 锚点、但没有高中段内容**：base 历史 122 条最深 14 岁（Ancient Egypt 30 · Ancient Greece & Rome 31 ·
+Medieval Times 26 · Modern History 15 · Historical Thinking 11 · Family & Community History 7 · Early Societies 2），
+base 地理更薄——**只有 2 个域、34 条、最深 12 岁**。
+
+**锚点只有编号，没有正文。** C3 Framework（`c3-social-studies`）在 Marble 缓存里 `textIncluded=false`、`data` 为 null，
+条目只有 `{key, code}`，既没有标准原文也没有 `gradeLevel` 字段。两条应对：
+- **学段按 code 后缀判**（`D2.His.11.9-12`），注册表的 anchors 判据因此改为接收**整条课标条目**而不是 `data` 字典
+  （数学/英语两个 lambda 同步改成读 `t["data"]["gradeLevel"]`，读数逐字不动）；
+- **释义自写**：编号属公开框架，每条码对应的技能短名与描述由本项目撰写，不复制 C3 原文（口径同 D-338 的预科池）。
+
+**码族收窄（`code_families`）。** C3 是社会科总框架，9-12 带共 131 条，含 Civ 14 · Eco 15 · Psy 23 · Soc 18 · Anth 15。
+历史只对 `D1.*`（探究 5 条）与 `D2.His.*`（17 条）负责，地理只对 `D2.Geo.*`（12 条）负责，其余族不属于这两科。
+注册表新增 `code_families`，闸门只在本科目负责的族里报缺口——否则清单会把 100 多条别科该管的码印成「未认领」，
+每跑一次都要人肉忽略。
+
+**规模与结构。**
+- History **45 条 / 76 边**（hard 34 / soft 42），接缝 26 条，可回 base 45/45，叶子 18，G9 11 · G10 12 · G11 16 · G12 6；
+  认领 `D1.` + `D2.His.` **22 / 22**。域只复用上游 6 个（Historical Thinking 20 · Modern History 14 · Medieval Times 5 ·
+  Ancient Egypt 2 · Ancient Greece & Rome 2 · Family & Community History 2），没有凭空造域。
+- Geography **19 条 / 31 边**（hard 11 / soft 20），接缝 9 条，可回 base 19/19，叶子 7，G9 2 · G10 5 · G11 6 · G12 6；
+  认领 `D2.Geo.` **12 / 12**。域只有 Maps & Spatial Skills 6 · Places & Environments 13。
+- 两科共用一份账本 `scripts/author_marble_hs_social.py`（一次写四份文件），id 前缀 `mtx_hist_` / `mtx_geo_`。
+
+**规模为什么按 45 / 19 收，不按原估的 55 / 32。** 接缝点决定下限、锚点码决定上限：地理 base 只有 34 条、2 个域，
+可挂的接缝集中在经纬度、网格方向、尺度、食物环境、灾害五个初中主题上，D2.Geo 只有 12 条码。再往上加就只能铺
+「区域地理百科」，既无码可挂，也不是 Marble 的写法。这跟数学（有 CCSS 高中全码）和英语（有 230 条 ELA 码）不同，
+是**上游池子薄**，不是本层偷工。
+
+**叶子分诊。** History 初版 26 条叶子，补 8 条内容链的边（`med_trade←med_feudal` hard、`em_slave_trade←em_columbian`、
+`em_renaissance←med_trade`、`em_reform←med_plague`、`anc_rome←anc_polis`、`anc_belief←anc_nile`、
+`med_trade←med_crusade`、`mod_enlighten←em_science` hard），降到 18；Geography 初版 9 条，补 3 条
+（`geo_data_limits←geo_fieldwork`、`geo_disaster←geo_population`、`geo_globalize←geo_water`），降到 7。
+另有一条**判定不补**：`geo_tourism←geo_globalize` 会让 15 岁的主题要求 17 岁的主题，年龄倒挂且语义不成立。
+剩下 18 + 7 条叶子逐条登记在 `docs/marble-hs-history.md` §4、`docs/marble-hs-geography.md` §4。
+
+**地理原先根本不在星图上（顺带修掉）。** `scripts/build_marble_galaxy.py` 的 `LIT` 只有 Mathematics / English /
+Science / History 四科，base 那 34 条地理从来不上盘，扩展层并入后同样不可见，图例「高中扩展层 N 条」也不计它。
+高中段补齐后没有理由再让整科缺席，本轮加成**第五臂**：玫瑰 `#e0a3c8`，两臂「地图与空间」「地方与环境」，
+`ARMS` / `DOMCN` 同步补中文名。这是视觉/产品决定，取的是「数据有的科目就该在图上」这条一致性，而不是新增内容口径。
+
+**盘上与合并读数（2026-12-24）。** `data/derived/marble_hs_merge.json` v2：merged **2,066 主题 / 4,222 边**
+（base 1,810 / 3,796 未动），`extBySubject` Mathematics 104 · English 88 · History 45 · Geography 19，
+`extByGrade` G9 54 · G10 73 · G11 82 · G12 47，码索引 **480** 条。`output/web/map3d-pair.html` 1,440,503 B，
+右盘 **1,813 点 / 393 星团**（数学 618 · 英语 415 · 科学 560 · 历史 167 · 地理 53），扩展层 256 点全部上盘。
+
+**没做的部分。** 物理 / 化学 / 生物仍缺高中锚点（Marble 的 NGSS 只有 K-5 与 MS，ACARA 只到 6 年级，UK NC 只到 KS3），
+要另建 AP Biology / Chemistry / Physics 预科锚点池；Computing 池内没有任何 ≥14 岁的计算课标，仍在「没有就忽略」里。

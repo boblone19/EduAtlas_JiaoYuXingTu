@@ -161,7 +161,7 @@ def main():
         anchor_sets = {}
         for slug, pred in cfg["anchors"]:
             anchor_sets[slug] = {tp["code"] for c in standards if c["slug"] == slug
-                                 for tp in c["topics"] if pred(tp.get("data") or {})}
+                                 for tp in c["topics"] if pred(tp)}
         allowed = set(anchor_sets) | set(cfg["extras"])
         claimed = collections.defaultdict(set)
         for t in topics:
@@ -265,9 +265,17 @@ def main():
         print("by grade      " + "  ".join("%s=%d" % (g, band[g]) for g in ("G9", "G10", "G11", "G12")))
         print("by domain     " + " · ".join("%s %d" % (d, n) for d, n in doms.most_common()))
         for slug in sorted(anchor_sets):
-            got = len(claimed[slug])
-            print("%-14s codes claimed %d / %d" % (slug + ":", got, len(anchor_sets[slug])))
-            un = sorted(anchor_sets[slug] - claimed[slug])
+            # code_families：社会科这类总框架里，本科目只对某几个族负责，
+            # 报告「还缺多少」时要按族收窄，否则会把别科该管的码算成本科缺口。
+            fams = cfg.get("code_families")
+            scope = anchor_sets[slug]
+            if fams:
+                scope = {c for c in scope if c.startswith(tuple(fams))}
+            got = len(claimed[slug] & scope)
+            print("%-14s codes claimed %d / %d%s" % (
+                slug + ":", got, len(scope),
+                ("  (family %s)" % "·".join(fams)) if fams else ""))
+            un = sorted(scope - claimed[slug])
             if un:
                 print("  unclaimed: %s" % ", ".join(un[:40]))
         for slug in cfg["extras"]:

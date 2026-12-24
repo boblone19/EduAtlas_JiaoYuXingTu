@@ -42,6 +42,9 @@ LIT = [
     ("English",     "en",   "英语", "English",     "#a89cf2"),
     ("Science",     "sci",  "科学", "Science",     "#7ed6a0"),
     ("History",     "hist", "历史", "History",     "#f0b06e"),
+    # D-346：地理原先一直不在盘上（base 34 条 + 扩展 19 条整科不可见），
+    # 高中学段补齐后没有理由再让它缺席；颜色取玫瑰，和其余四科分开。
+    ("Geography",   "geo",  "地理", "Geography",   "#e0a3c8"),
 ]
 
 # 科目内的方向归并：本脚本的分组，用来给一片星云分旋臂（Marble 自己只有平铺的域）
@@ -74,6 +77,10 @@ ARMS = {
         ("古代文明", ["Ancient Egypt", "Ancient Greece & Rome", "Early Societies"]),
         ("中世与近现代", ["Medieval Times", "Modern History"]),
         ("方法与家史", ["Historical Thinking", "Family & Community History"]),
+    ],
+    "Geography": [
+        ("地图与空间", ["Maps & Spatial Skills"]),
+        ("地方与环境", ["Places & Environments"]),
     ],
 }
 
@@ -126,6 +133,8 @@ DOMCN = {
     "Modern History": "近现代史",
     "Historical Thinking": "历史思维",
     "Family & Community History": "家庭与社区史",
+    "Maps & Spatial Skills": "地图与空间技能",
+    "Places & Environments": "地方与环境",
 }
 
 TYPES = ["CONCEPTUAL", "PROCEDURAL", "REPRESENTATIONAL", "META", "LANGUAGE"]
