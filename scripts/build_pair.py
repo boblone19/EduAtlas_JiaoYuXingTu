@@ -304,7 +304,15 @@ def dom_of(u):
 
 
 def build_chn_grid(shift=0):
-    """把语文 18 册的目标摊成 (册, 域) 的格子，返回 (units, pts)。"""
+    """把语文 18 册的目标摊成 (册, 域) 的格子，返回 (units, pts)。
+
+    D-343：小学除「单元目标」外，另摊一层「单元知识点」（concepts 里的科目 chn，128 条，
+    id 就是 clean 图的 c:chn-<册>-u<单元>-i<序>）。册页与 clean 图说的是知识点的先修，
+    图页此前只有目标，两者的编号只是偶尔同号，于是有 7 条边在图外接不上。目标与知识点的
+    正文零重复（已比过），两层并存不会出现两颗同文的星。
+    初中没有知识点层（concepts 里 chn 只有小学），条目正文取 title（此前取 name 取到空，
+    249 个点的名字是空的），id 也改成按单元号 + 条目号，不再撞成 :None。
+    """
     import marble_scopes as MS
     cell_i, cells, pts = {}, [], []
 
@@ -322,6 +330,15 @@ def build_chn_grid(shift=0):
                     "n": text, "p": page, "i": pid, "zh": "", "cl": [],
                     "ep": _EP.get(pid)})
 
+    def dom_of_concept(c):
+        return MS.THINK if (c.get("type") or "") == "other" else MS.cls_goal(c)
+
+    _CTS = {}
+    for c in json.load(open(os.path.join(ROOT, "data", "derived", "concepts.json"),
+                            encoding="utf-8"))["concepts"]:
+        if c.get("subject") == "chn" and (c.get("id") or "").startswith("c:chn-g"):
+            _CTS.setdefault(c["book_id"], []).append(c)
+
     for b in list(MS.PRI_BOOKS) + list(MS.JUN_BOOKS):
         m = re.match(r"^chn-g(\d)([ab])$", b)
         li = build_galaxy.LIDX[(int(m.group(1)), m.group(2))] + shift
@@ -331,13 +348,17 @@ def build_chn_grid(shift=0):
             for u in j["units"]:
                 for g in u.get("goals") or []:
                     add(li, b, MS.cls_goal(g), g.get("text") or "", None, g.get("id"))
+            for c in _CTS.get(b) or []:
+                add(li, b, dom_of_concept(c), c.get("name") or c.get("text") or "",
+                    c.get("printed_page"), c["id"])
         else:
             j = json.load(open(os.path.join(ROOT, "data", "derived", "chn", b,
                                             "outline.json"), encoding="utf-8"))
             for u in j["units"]:
-                for it in u.get("items") or []:
-                    add(li, b, MS.cls_item(it), it.get("name") or "", it.get("page"),
-                        "chn:%s:%s:%s" % (b, u.get("no"), it.get("name")))
+                for i0, it in enumerate(u.get("items") or []):
+                    nm = it.get("name") or it.get("title") or it.get("kind") or ""
+                    add(li, b, MS.cls_item(it), nm, it.get("page"),
+                        "chn:%s:u%s:i%d" % (b, u.get("no"), i0 + 1))
     return cells, pts
 
 
@@ -716,7 +737,9 @@ def build_cn():
     _RX_CHN = re.compile(r"^c:(chn-g\d[ab])-u(\d+)-i(\d+)$")
 
     def _pid(x):
-        """语文小学点在图上换了 id，用一条别名规则对上；其余科目 id 一致。"""
+        """先按原 id 认；认不出再走语文别名（目标层与知识点层同号的历史遗留）。"""
+        if x in ix:
+            return x
         m = _RX_CHN.match(x or "")
         return "ug.%s.u%s.%s" % (m.group(1), m.group(2), m.group(3)) if m else x
 

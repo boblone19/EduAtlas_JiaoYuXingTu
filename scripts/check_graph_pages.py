@@ -39,6 +39,13 @@ def pair_alias(pid):
     return "ug.%s.u%s.%s" % (m.group(1), m.group(2), m.group(3)) if m else pid
 
 
+def _pix(pid, id2i):
+    """先认原 id（知识点层已按 clean 图的 id 上星），认不出再走语文目标层别名。"""
+    if pid in id2i:
+        return id2i[pid]
+    return id2i.get(pair_alias(pid))
+
+
 def check_pair():
     """返回 (图上引力度数, clean 图能接的边数, 缺口列表)。缺口非空就是图页静默丢了引力。"""
     if not (os.path.exists(PAIR) and os.path.exists(CLEAN)):
@@ -52,7 +59,7 @@ def check_pair():
     need = 0
     gaps = []
     for e in json.load(io.open(CLEAN, encoding="utf-8"))["edges"]:
-        ia, ib = id2i.get(pair_alias(e["a"])), id2i.get(pair_alias(e["b"]))
+        ia, ib = _pix(e["a"], id2i), _pix(e["b"], id2i)
         if ia is None or ib is None:
             continue                      # 端点不在这张图上（跨学段 / 无知识点层），不算丢
         need += 1
