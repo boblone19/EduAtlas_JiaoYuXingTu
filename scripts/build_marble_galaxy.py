@@ -80,9 +80,9 @@ ARMS = {
                         "Space Systems & Earth's History", "Space Exploration",
                         "Dinosaurs & Paleontology"]),
         ("探究与设计", ["Scientific Inquiry", "Design & Technology"]),
-        # D-347：物理/化学/生物的高中扩展层带进两个上游没有的科学域（Marble 的科学域是小学口径）
+        # D-359：物理/化学/生物的高中扩展层带进两个上游没有的科学域（Marble 的科学域是小学口径）
         ("电磁与近代", ["Electricity & Magnetism", "Atomic & Nuclear Physics"]),
-        # D-348：化学的高中扩展层带进一个上游没有的域（反应/动力学/平衡/酸碱/电化学）
+        # D-350：化学的高中扩展层带进一个上游没有的域（反应/动力学/平衡/酸碱/电化学）
         ("化学反应与平衡", ["Chemical Reactions"]),
     ],
     "History": [

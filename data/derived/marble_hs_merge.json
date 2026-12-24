@@ -48,8 +48,8 @@
    "subject": "Science",
    "topics": "topics_hs_chemistry.json",
    "deps": "dependencies_hs_chemistry.json",
-   "topicCount": 55,
-   "edgeCount": 63
+   "topicCount": 67,
+   "edgeCount": 99
   },
   {
    "subject": "Science",
@@ -68,11 +68,11 @@
  ],
  "counts": {
   "baseTopics": 1810,
-  "extTopics": 452,
-  "mergedTopics": 2262,
+  "extTopics": 464,
+  "mergedTopics": 2274,
   "baseEdges": 3796,
-  "extEdges": 681,
-  "mergedEdges": 4477
+  "extEdges": 717,
+  "mergedEdges": 4513
  },
  "baseByAgeEnd": {
   "<=8": 488,
@@ -82,7 +82,7 @@
   ">15": 0
  },
  "extBySubject": {
-  "Science": 153,
+  "Science": 165,
   "Mathematics": 104,
   "English": 88,
   "History": 45,
@@ -93,16 +93,16 @@
   "G9": 69,
   "G10": 120,
   "G11": 151,
-  "G12": 112
+  "G12": 124
  },
  "extByDomain": {
   "Algebra": 51,
   "Reading Comprehension": 38,
+  "Chemical Reactions": 34,
   "Geometry": 33,
+  "Matter & Materials": 30,
   "Organisms & Life Processes": 29,
-  "Chemical Reactions": 27,
-  "Matter & Materials": 26,
-  "Energy": 25,
+  "Energy": 26,
   "Algorithms & Programming": 24,
   "Historical Thinking": 20,
   "Forces & Motion": 20,
@@ -232,32 +232,14 @@
   "mtx_phy_circuits_dc",
   "mtx_phy_induction",
   "mtx_phy_decay",
-  "mtx_chm_mixtures",
-  "mtx_chm_ptrends",
-  "mtx_chm_massspec",
-  "mtx_chm_pes",
-  "mtx_chm_ionic",
-  "mtx_chm_metals",
-  "mtx_chm_resonance",
-  "mtx_chm_bondenergy",
-  "mtx_chm_kmt",
-  "mtx_chm_solutions",
-  "mtx_chm_spectroscopy",
-  "mtx_chm_change",
-  "mtx_chm_stoich",
-  "mtx_chm_particulate",
-  "mtx_chm_mechanism",
-  "mtx_chm_catalysis",
-  "mtx_chm_phaseenergy",
-  "mtx_chm_hess",
-  "mtx_chm_equilpart",
-  "mtx_chm_lechat",
-  "mtx_chm_ksp",
-  "mtx_chm_buffers",
-  "mtx_chm_titration",
-  "mtx_chm_acidstructure",
-  "mtx_chm_kineticcontrol",
-  "mtx_chm_faraday",
+  "mtx_chm_instrument",
+  "mtx_chm_polymers",
+  "mtx_chm_fuels",
+  "mtx_chm_industrial",
+  "mtx_chm_plating",
+  "mtx_chm_water",
+  "mtx_chm_blood",
+  "mtx_chm_research",
   "mtx_bio_water",
   "mtx_bio_carbslipids",
   "mtx_bio_proteins",
@@ -6254,7 +6236,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 1,
    "codes": [
     "ap-chemistry:U1/mixtures"
@@ -6290,7 +6272,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U1/periodic-trends"
@@ -6326,7 +6308,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 2,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U1/mass-spectrometry"
@@ -6344,7 +6326,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U1/photoelectron"
@@ -6362,7 +6344,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 1,
-   "out": 3,
+   "out": 4,
    "seam": 0,
    "codes": [
     "ap-chemistry:U2/bond-types"
@@ -6380,7 +6362,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U2/ionic-solids"
@@ -6398,7 +6380,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 1,
    "codes": [
     "ap-chemistry:U2/metals-alloys"
@@ -6434,7 +6416,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U2/resonance-formal-charge"
@@ -6470,7 +6452,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U2/intramolecular-energy"
@@ -6488,7 +6470,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 2,
+   "out": 3,
    "seam": 0,
    "codes": [
     "ap-chemistry:U3/intermolecular-forces"
@@ -6524,7 +6506,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U3/kinetic-molecular"
@@ -6542,7 +6524,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U3/solutions"
@@ -6578,7 +6560,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U3/spectroscopy"
@@ -6596,7 +6578,7 @@
    "grade": "G9",
    "source": "ext",
    "in": 2,
-   "out": 0,
+   "out": 1,
    "seam": 1,
    "codes": [
     "ap-chemistry:U4/phys-chem-change"
@@ -6650,7 +6632,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 1,
    "codes": [
     "ap-chemistry:U4/stoichiometry"
@@ -6668,7 +6650,7 @@
    "grade": "G10",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U4/representations"
@@ -6776,7 +6758,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U5/mechanisms"
@@ -6794,7 +6776,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U5/catalysis"
@@ -6866,7 +6848,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U6/phase-energy"
@@ -6884,7 +6866,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ap-chemistry:U6/enthalpy"
@@ -6902,7 +6884,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U6/hess"
@@ -6974,7 +6956,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U7/representations-equilibrium"
@@ -6992,7 +6974,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U7/le-chatelier"
@@ -7010,7 +6992,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U7/solubility"
@@ -7046,7 +7028,7 @@
    "grade": "G11",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ap-chemistry:U8/ph-poh"
@@ -7082,7 +7064,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U8/buffers"
@@ -7100,7 +7082,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 1,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U8/titrations"
@@ -7117,8 +7099,8 @@
    ],
    "grade": "G12",
    "source": "ext",
-   "in": 2,
-   "out": 0,
+   "in": 3,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U8/molecular-structure-acids"
@@ -7154,7 +7136,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 2,
-   "out": 0,
+   "out": 1,
    "seam": 0,
    "codes": [
     "ap-chemistry:U9/kinetic-control"
@@ -7172,7 +7154,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 2,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ap-chemistry:U9/galvanic-cells"
@@ -7190,7 +7172,7 @@
    "grade": "G12",
    "source": "ext",
    "in": 1,
-   "out": 1,
+   "out": 2,
    "seam": 0,
    "codes": [
     "ap-chemistry:U9/electrolysis"
@@ -7208,10 +7190,231 @@
    "grade": "G12",
    "source": "ext",
    "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U9/faraday"
+   ]
+  },
+  {
+   "id": "mtx_chm_qual",
+   "name": "Qualitative Analysis and Ion Identification",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 1,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U3/spectroscopy",
+    "ap-chemistry:U4/net-ionic"
+   ]
+  },
+  {
+   "id": "mtx_chm_quant",
+   "name": "Quantitative Analysis and Measurement Error",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U8/titrations",
+    "ap-chemistry:U3/photons"
+   ]
+  },
+  {
+   "id": "mtx_chm_instrument",
+   "name": "Instrumental Methods and Data Interpretation",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U1/mass-spectrometry",
+    "ap-chemistry:U1/photoelectron"
+   ]
+  },
+  {
+   "id": "mtx_chm_materials",
+   "name": "Materials Selection: Lattice, Alloy, Polymer",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 3,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U2/metals-alloys",
+    "ap-chemistry:U2/ionic-solids"
+   ]
+  },
+  {
+   "id": "mtx_chm_polymers",
+   "name": "Polymers, Composites and Their Properties",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U2/bond-types"
+   ]
+  },
+  {
+   "id": "mtx_chm_fuels",
+   "name": "Fuels, Energy Density and Combustion",
+   "subject": "Science",
+   "domain": "Energy",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 4,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U6/enthalpy"
+   ]
+  },
+  {
+   "id": "mtx_chm_industrial",
+   "name": "Industrial Process Design: Rate, Yield and Equilibrium",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 5,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U5/catalysis",
+    "ap-chemistry:U7/le-chatelier"
+   ]
+  },
+  {
+   "id": "mtx_chm_batteries",
+   "name": "Batteries, Fuel Cells and Storage",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
+   "out": 1,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U9/galvanic-cells"
+   ]
+  },
+  {
+   "id": "mtx_chm_plating",
+   "name": "Electroplating and Surface Finishing",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 2,
    "out": 0,
    "seam": 0,
    "codes": [
     "ap-chemistry:U9/faraday"
+   ]
+  },
+  {
+   "id": "mtx_chm_water",
+   "name": "Water Treatment and Solubility Control",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 3,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U7/solubility"
+   ]
+  },
+  {
+   "id": "mtx_chm_blood",
+   "name": "Blood Buffers and Physiological pH",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 4,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U8/buffers"
+   ]
+  },
+  {
+   "id": "mtx_chm_research",
+   "name": "Experimental Design and Reporting in Chemistry",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "age": [
+    17,
+    18
+   ],
+   "grade": "G12",
+   "source": "ext",
+   "in": 4,
+   "out": 0,
+   "seam": 0,
+   "codes": [
+    "ap-chemistry:U4/stoichiometry"
    ]
   },
   {

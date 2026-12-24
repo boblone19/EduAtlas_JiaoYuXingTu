@@ -8,7 +8,7 @@
   "topicCount": 1810,
   "edgeCount": 3796
  },
- "topicCount": 55,
+ "topicCount": 67,
  "topics": [
   {
    "id": "mtx_chm_mole",
@@ -1051,6 +1051,239 @@
    "assessmentPrompt": "Can {{name}} go from current and time to a mass deposited?",
    "standards": [
     "ap-chemistry:U9/faraday"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_qual",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Qualitative Analysis and Ion Identification",
+   "description": "Choose tests that identify ions in an unknown sample, read the evidence each test gives, and report a conclusion that the evidence actually supports.",
+   "centrality": 0.0,
+   "evidence": [
+    "Design a test sequence for three unknown cations",
+    "Say what a flame test can and cannot establish"
+   ],
+   "assessmentPrompt": "Can {{name}} pick tests that discriminate and read their evidence honestly?",
+   "standards": [
+    "ap-chemistry:U3/spectroscopy",
+    "ap-chemistry:U4/net-ionic"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_quant",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Quantitative Analysis and Measurement Error",
+   "description": "Choose between titration and absorbance for a concentration question, propagate the uncertainty of the measurement, and state the result with its precision.",
+   "centrality": 0.0,
+   "evidence": [
+    "Decide which method suits a coloured dilute sample",
+    "Report a concentration with a defensible number of figures"
+   ],
+   "assessmentPrompt": "Can {{name}} pick a method and report a number whose precision it can defend?",
+   "standards": [
+    "ap-chemistry:U8/titrations",
+    "ap-chemistry:U3/photons"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_instrument",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Instrumental Methods and Data Interpretation",
+   "description": "Explain what mass spectrometry and photoelectron spectroscopy each measure, and read a spectrum as evidence about isotopes or about subshell energies.",
+   "centrality": 0.0,
+   "evidence": [
+    "Say which instrument distinguishes two isotopes",
+    "Read subshell binding energies off a PES spectrum"
+   ],
+   "assessmentPrompt": "Can {{name}} match a spectrum to the question it can answer?",
+   "standards": [
+    "ap-chemistry:U1/mass-spectrometry",
+    "ap-chemistry:U1/photoelectron"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_materials",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Materials Selection: Lattice, Alloy, Polymer",
+   "description": "Select a material for a stated duty from its bonding and structure, and explain the trade-off between hardness, conductivity and brittleness.",
+   "centrality": 0.0,
+   "evidence": [
+    "Choose a material for a corrosion-resistant joint and justify it",
+    "Explain why an alloy beats the pure metal for a tool"
+   ],
+   "assessmentPrompt": "Can {{name}} justify a material choice from bonding and structure?",
+   "standards": [
+    "ap-chemistry:U2/metals-alloys",
+    "ap-chemistry:U2/ionic-solids"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_polymers",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Polymers, Composites and Their Properties",
+   "description": "Explain how chain length, cross-linking and crystallinity set a polymer's stiffness and melting behaviour, and why a composite beats either component alone.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a thermoset cannot be remelted",
+    "Explain what the fibre adds to a composite"
+   ],
+   "assessmentPrompt": "Can {{name}} predict a polymer property from its chain structure?",
+   "standards": [
+    "ap-chemistry:U2/bond-types"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_fuels",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Energy",
+   "name": "Fuels, Energy Density and Combustion",
+   "description": "Compare fuels by energy per mole and per gram from combustion enthalpies, and explain why the better fuel per gram is not always the better fuel per litre.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compare two fuels by energy per gram",
+    "Explain why hydrogen's energy density by volume is poor"
+   ],
+   "assessmentPrompt": "Can {{name}} compare fuels on the basis that matters for the use?",
+   "standards": [
+    "ap-chemistry:U6/enthalpy"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_industrial",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Industrial Process Design: Rate, Yield and Equilibrium",
+   "description": "Balance the competing demands of rate, equilibrium yield and energy cost in a process, and explain why the chosen conditions are not the maximum of any one of them.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a compromise temperature is used in ammonia synthesis",
+    "Say what raising pressure buys and what it costs"
+   ],
+   "assessmentPrompt": "Can {{name}} defend a set of process conditions as a compromise?",
+   "standards": [
+    "ap-chemistry:U5/catalysis",
+    "ap-chemistry:U7/le-chatelier"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_batteries",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Batteries, Fuel Cells and Storage",
+   "description": "Explain how a battery differs from a fuel cell, why a cell's potential falls under load, and what limits recharging.",
+   "centrality": 0.0,
+   "evidence": [
+    "Explain why a fuel cell needs continuous reactant supply",
+    "Say why a cell voltage drops when current is drawn"
+   ],
+   "assessmentPrompt": "Can {{name}} explain what a cell stores and what it merely converts?",
+   "standards": [
+    "ap-chemistry:U9/galvanic-cells"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_plating",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Electroplating and Surface Finishing",
+   "description": "Compute the current and time needed to deposit a coating of stated thickness, and explain why throwing power and adhesion matter as much as mass.",
+   "centrality": 0.0,
+   "evidence": [
+    "Compute the charge to plate a stated mass of copper",
+    "Explain why a complexing agent is added to a plating bath"
+   ],
+   "assessmentPrompt": "Can {{name}} size a plating job and name what the calculation ignores?",
+   "standards": [
+    "ap-chemistry:U9/faraday"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_water",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Water Treatment and Solubility Control",
+   "description": "Explain how softening, precipitation and ion exchange remove ions, and use Ksp to decide whether a treatment will actually precipitate a contaminant.",
+   "centrality": 0.0,
+   "evidence": [
+    "Decide whether adding lime will precipitate a given ion",
+    "Explain what ion exchange swaps and what it leaves"
+   ],
+   "assessmentPrompt": "Can {{name}} predict whether a treatment removes an ion, and why?",
+   "standards": [
+    "ap-chemistry:U7/solubility"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_blood",
+   "type": "CONCEPTUAL",
+   "subject": "Science",
+   "domain": "Chemical Reactions",
+   "name": "Blood Buffers and Physiological pH",
+   "description": "Explain how the carbonate buffer holds blood pH near 7.4, what acidosis and alkalosis are chemically, and why the buffer's capacity is finite.",
+   "centrality": 0.0,
+   "evidence": [
+    "Write the buffer pair that holds blood pH",
+    "Explain what hyperventilation does to blood pH"
+   ],
+   "assessmentPrompt": "Can {{name}} explain physiological pH control with the buffer chemistry?",
+   "standards": [
+    "ap-chemistry:U8/buffers"
+   ],
+   "ageRangeStart": 17,
+   "ageRangeEnd": 18
+  },
+  {
+   "id": "mtx_chm_research",
+   "type": "PROCEDURAL",
+   "subject": "Science",
+   "domain": "Matter & Materials",
+   "name": "Experimental Design and Reporting in Chemistry",
+   "description": "Design a controlled experiment with one changed variable, choose the measurements that make the claim testable, and report data so that someone else could repeat it.",
+   "centrality": 0.0,
+   "evidence": [
+    "Turn a claim into a testable experiment",
+    "List what a repeatable method must state"
+   ],
+   "assessmentPrompt": "Can {{name}} design an experiment whose result could refute the claim?",
+   "standards": [
+    "ap-chemistry:U4/stoichiometry"
    ],
    "ageRangeStart": 17,
    "ageRangeEnd": 18

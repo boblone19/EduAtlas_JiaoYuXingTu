@@ -2,7 +2,7 @@
 """Marble 高中扩展层 · Biology（Grade 9-12）账本。
 
 锚点用 AP Biology 的单元编号（U1-U8），池在 data/marble_hs/standards_precollege_science.json
-（scripts/author_precollege_science.py）。Marble 上游没有高中生物锚点（D-347 已实测）。
+（scripts/author_precollege_science.py）。Marble 上游没有高中生物锚点（D-359 已实测）。
 
 domain 全部复用上游既有域：U1 生物化学进 Matter & Materials，细胞/遗传/演化进
 Organisms & Life Processes，稳态进 The Human Body，生态进 Ecosystems & Habitats。

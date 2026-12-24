@@ -4,7 +4,7 @@
 锚点用 AP CSA（U1-U10，29 码）+ AP CSP（U1-U5，15 码），池在
 data/marble_hs/standards_precollege_science.json。Marble 上游计算课标最深 13 岁
 （UK Computing 到 KS3、ACARA Digital Technologies 到 6 年级、cbse-ctai 只到 Class V），
-高中段无码可挂（D-347 实测）。
+高中段无码可挂（D-359 实测）。
 
 domain 全部复用上游计算的 7 个域；不新增域——`Algorithms & Programming`、
 `Data Representation`、`Digital Systems`、`Privacy & Security` 已经装得下高中内容。

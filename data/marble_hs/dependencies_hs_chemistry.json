@@ -2,7 +2,7 @@
  "version": "hs-v1",
  "note": "Chemistry 扩展层先修边；指向 mt_ 的边是接缝。",
  "baseSha256": "f81676d305ecdaaff44e958747dc454c225debd431ecfd6a56c88ba0e12cf63e",
- "edgeCount": 63,
+ "edgeCount": 99,
  "dependencies": [
   {
    "topicId": "mtx_chm_mole",
@@ -381,6 +381,222 @@
    "prerequisiteId": "mtx_chm_electrolysis",
    "strength": "hard",
    "reason": "Quantitative electrolysis needs the electrode reaction"
+  },
+  {
+   "topicId": "mtx_chm_qual",
+   "prerequisiteId": "mtx_chm_spectroscopy",
+   "strength": "hard",
+   "reason": "Ion identification uses the analytical methods already met"
+  },
+  {
+   "topicId": "mtx_chm_quant",
+   "prerequisiteId": "mtx_chm_qual",
+   "strength": "hard",
+   "reason": "Quantitative analysis builds on the qualitative tests"
+  },
+  {
+   "topicId": "mtx_chm_quant",
+   "prerequisiteId": "mtx_chm_titration",
+   "strength": "hard",
+   "reason": "Titration is the standard quantitative route"
+  },
+  {
+   "topicId": "mtx_chm_instrument",
+   "prerequisiteId": "mtx_chm_massspec",
+   "strength": "hard",
+   "reason": "The mass spectrometer is one of the instruments"
+  },
+  {
+   "topicId": "mtx_chm_instrument",
+   "prerequisiteId": "mtx_chm_pes",
+   "strength": "soft",
+   "reason": "PES is the other instrument read the same way"
+  },
+  {
+   "topicId": "mtx_chm_materials",
+   "prerequisiteId": "mtx_chm_ionic",
+   "strength": "hard",
+   "reason": "Lattice structure is one material class"
+  },
+  {
+   "topicId": "mtx_chm_materials",
+   "prerequisiteId": "mtx_chm_metals",
+   "strength": "hard",
+   "reason": "Alloys are the other material class"
+  },
+  {
+   "topicId": "mtx_chm_materials",
+   "prerequisiteId": "mtx_chm_ptrends",
+   "strength": "soft",
+   "reason": "Periodic position explains why a metal behaves as it does"
+  },
+  {
+   "topicId": "mtx_chm_polymers",
+   "prerequisiteId": "mtx_chm_materials",
+   "strength": "hard",
+   "reason": "Polymers are a third class inside the same choice"
+  },
+  {
+   "topicId": "mtx_chm_polymers",
+   "prerequisiteId": "mtx_chm_imf",
+   "strength": "hard",
+   "reason": "Chain behaviour is intermolecular forces at scale"
+  },
+  {
+   "topicId": "mtx_chm_polymers",
+   "prerequisiteId": "mtx_chm_bondtypes",
+   "strength": "soft",
+   "reason": "Covalent backbones define the chain"
+  },
+  {
+   "topicId": "mtx_chm_fuels",
+   "prerequisiteId": "mtx_chm_enthalpy",
+   "strength": "hard",
+   "reason": "Energy density is reaction enthalpy per amount"
+  },
+  {
+   "topicId": "mtx_chm_fuels",
+   "prerequisiteId": "mtx_chm_hess",
+   "strength": "soft",
+   "reason": "Comparing fuels needs enthalpy cycles"
+  },
+  {
+   "topicId": "mtx_chm_fuels",
+   "prerequisiteId": "mtx_chm_phaseenergy",
+   "strength": "soft",
+   "reason": "A fuel's phase change takes part of the energy"
+  },
+  {
+   "topicId": "mtx_chm_industrial",
+   "prerequisiteId": "mtx_chm_catalysis",
+   "strength": "hard",
+   "reason": "A catalyst is one lever of process design"
+  },
+  {
+   "topicId": "mtx_chm_industrial",
+   "prerequisiteId": "mtx_chm_lechat",
+   "strength": "hard",
+   "reason": "Equilibrium shift is the other lever"
+  },
+  {
+   "topicId": "mtx_chm_industrial",
+   "prerequisiteId": "mtx_chm_kineticcontrol",
+   "strength": "soft",
+   "reason": "The compromise is a kinetic-versus-thermodynamic judgement"
+  },
+  {
+   "topicId": "mtx_chm_industrial",
+   "prerequisiteId": "mtx_chm_mechanism",
+   "strength": "soft",
+   "reason": "Mechanism knowledge is what makes a catalyst choice possible"
+  },
+  {
+   "topicId": "mtx_chm_industrial",
+   "prerequisiteId": "mtx_chm_kmt",
+   "strength": "soft",
+   "reason": "Pressure effects follow from the gas model"
+  },
+  {
+   "topicId": "mtx_chm_batteries",
+   "prerequisiteId": "mtx_chm_galvanic",
+   "strength": "hard",
+   "reason": "A battery is a galvanic cell packaged"
+  },
+  {
+   "topicId": "mtx_chm_batteries",
+   "prerequisiteId": "mtx_chm_electrolysis",
+   "strength": "soft",
+   "reason": "Recharging runs the same cell backwards"
+  },
+  {
+   "topicId": "mtx_chm_plating",
+   "prerequisiteId": "mtx_chm_faraday",
+   "strength": "hard",
+   "reason": "Plating is quantitative electrolysis applied"
+  },
+  {
+   "topicId": "mtx_chm_plating",
+   "prerequisiteId": "mtx_chm_batteries",
+   "strength": "soft",
+   "reason": "The industrial cell is the same hardware"
+  },
+  {
+   "topicId": "mtx_chm_water",
+   "prerequisiteId": "mtx_chm_ksp",
+   "strength": "hard",
+   "reason": "Treatment decisions are solubility equilibria"
+  },
+  {
+   "topicId": "mtx_chm_water",
+   "prerequisiteId": "mtx_chm_solutions",
+   "strength": "soft",
+   "reason": "Treatment starts from the solution being treated"
+  },
+  {
+   "topicId": "mtx_chm_water",
+   "prerequisiteId": "mtx_chm_mixtures",
+   "strength": "soft",
+   "reason": "Removal is separation by another name"
+  },
+  {
+   "topicId": "mtx_chm_blood",
+   "prerequisiteId": "mtx_chm_buffers",
+   "strength": "hard",
+   "reason": "Physiological pH is a buffer problem"
+  },
+  {
+   "topicId": "mtx_chm_blood",
+   "prerequisiteId": "mtx_chm_phpoh",
+   "strength": "soft",
+   "reason": "pH 7.4 is read on the scale already established"
+  },
+  {
+   "topicId": "mtx_chm_blood",
+   "prerequisiteId": "mtx_chm_acidstructure",
+   "strength": "soft",
+   "reason": "Which buffer pair works follows from acid strength"
+  },
+  {
+   "topicId": "mtx_chm_blood",
+   "prerequisiteId": "mtx_chm_equilpart",
+   "strength": "soft",
+   "reason": "The buffer is an equilibrium mixture pictured at particle level"
+  },
+  {
+   "topicId": "mtx_chm_research",
+   "prerequisiteId": "mtx_chm_stoich",
+   "strength": "hard",
+   "reason": "A quantitative claim needs stoichiometry"
+  },
+  {
+   "topicId": "mtx_chm_research",
+   "prerequisiteId": "mtx_chm_particulate",
+   "strength": "soft",
+   "reason": "Reporting needs a representation others can read"
+  },
+  {
+   "topicId": "mtx_chm_research",
+   "prerequisiteId": "mtx_chm_change",
+   "strength": "soft",
+   "reason": "The claim must separate physical from chemical change"
+  },
+  {
+   "topicId": "mtx_chm_research",
+   "prerequisiteId": "mtx_chm_quant",
+   "strength": "soft",
+   "reason": "Reporting precision comes from the analysis method"
+  },
+  {
+   "topicId": "mtx_chm_acidstructure",
+   "prerequisiteId": "mtx_chm_resonance",
+   "strength": "soft",
+   "reason": "Conjugate-base stability is a resonance question"
+  },
+  {
+   "topicId": "mtx_chm_fuels",
+   "prerequisiteId": "mtx_chm_bondenergy",
+   "strength": "soft",
+   "reason": "Bond energies give the first estimate of a fuel's value"
   }
  ]
 }
