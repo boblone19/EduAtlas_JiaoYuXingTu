@@ -1,0 +1,186 @@
+{
+ "version": 1,
+ "note": "高中语文 L2 先修边（人判，册内）。理由写「为什么必须先会前者」，只连直接边；跨册边等各册点齐了再按能力线连。L1 结构边见 chn_hs_struct.json，不进解锁判定。",
+ "stats": {
+  "count": 25,
+  "hard": 10,
+  "soft": 15
+ },
+ "edges": [
+  {
+   "a": "c:chn-a-g1a-u1-l1-r1",
+   "b": "c:chn-a-g1a-u1-l2-r1",
+   "strength": "soft",
+   "reason": "先能在《沁园春·长沙》里指认意象、说出炼字的妙处，读四首新诗时才能把意象与节奏当作可比较的东西。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u1-l2-r1",
+   "b": "c:chn-a-g1a-u3-l8-r1",
+   "strength": "soft",
+   "reason": "先分清自由诗的意象组合与句式长短，再读乐府、律诗时手上才有可对照的尺子。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u1-l1-r1",
+   "b": "c:chn-a-g1a-u3-l7-r1",
+   "strength": "soft",
+   "reason": "先会读一首词的四言节奏与用典，才能在《短歌行》里听出四言的质朴刚健。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u3-l7-r1",
+   "b": "c:chn-a-g1a-u3-l8-r1",
+   "strength": "soft",
+   "reason": "知道四言与五言在节奏上的差别，才谈得上体会律诗「每联对仗、句法谨严」的严整。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u3-l8-r1",
+   "b": "c:chn-a-g1a-u3-l9-r1",
+   "strength": "hard",
+   "reason": "不先读懂《登高》这类律诗的意境与对仗，就没有可比照的标准去分辨词的豪放与婉约。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u2-l6-r1",
+   "b": "c:chn-a-g1a-u3-l7-r1",
+   "strength": "soft",
+   "reason": "先读出《芣苢》重章叠唱的复沓效果，才容易听出《短歌行》四言的反复咏叹。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u1-l3-r1",
+   "b": "c:chn-a-g1a-u2-l4-r1",
+   "strength": "soft",
+   "reason": "先会从小说的细节里读出人物，才能看出通讯用典型事件与细节写真人。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u2-l4-r1",
+   "b": "c:chn-a-g1a-u2-l5-r1",
+   "strength": "hard",
+   "reason": "不先分清通讯里的事实与人物品质，就无法在新闻评论里把「事实」与「观点」分开来看。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u2-l5-r1",
+   "b": "c:chn-a-g1a-u6-l12-r1",
+   "strength": "hard",
+   "reason": "先能挑出文中的事实与观点，才拆得开《拿来主义》的「破」与「立」。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u6-l12-r1",
+   "b": "c:chn-a-g1a-u6-l11-r1",
+   "strength": "soft",
+   "reason": "先画出破立结合的脉络，再评《反对党八股》的语言风格与针对性才有落点。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u6-l10-r1",
+   "b": "c:chn-a-g1a-u7-l16-r1",
+   "strength": "hard",
+   "reason": "不先借注释与背景读通《劝学》《师说》的文言议论，读《赤壁赋》的文言写景说理会被字词拦住。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u7-l14-r1",
+   "b": "c:chn-a-g1a-u7-l15-r1",
+   "strength": "soft",
+   "reason": "先能在《故都的秋》里看出景如何带出情绪，才能读出《我与地坛》景物背后的生死思考。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u7-l14-r1",
+   "b": "c:chn-a-g1a-u7-l16-r1",
+   "strength": "soft",
+   "reason": "现代散文的景情关系读顺了，读《赤壁赋》景、情、理三层融合时更容易分层。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u1-l1-r1",
+   "b": "c:chn-a-g1a-u1-w1",
+   "strength": "hard",
+   "reason": "不先会指认意象、说出炼字的妙处，写诗时选不出一个能承载情感的核心意象。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u1-l2-r1",
+   "b": "c:chn-a-g1a-u1-w1",
+   "strength": "soft",
+   "reason": "读过自由诗对句式长短的处理，写诗时才知道节奏也是表情的手段。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u2-l4-r1",
+   "b": "c:chn-a-g1a-u2-w1",
+   "strength": "hard",
+   "reason": "不先看清通讯如何用典型事件与细节立人，写人作文只能堆形容词。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u3-l9-r1",
+   "b": "c:chn-a-g1a-u3-w1",
+   "strength": "hard",
+   "reason": "不先能说出《声声慢》叠字怎样一层层加深愁绪，写文学短评就没有可分析的切口。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u1-w1",
+   "b": "c:chn-a-g1a-u3-w1",
+   "strength": "soft",
+   "reason": "先写过诗、知道创作的难处，评诗时才不至于只说空话。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u2-l5-r1",
+   "b": "c:chn-a-g1a-u6-w1",
+   "strength": "hard",
+   "reason": "不先分清事实与观点，议论文的「针对性」会滑成喊口号。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u6-l12-r1",
+   "b": "c:chn-a-g1a-u6-w1",
+   "strength": "hard",
+   "reason": "不会拆破立结构，就组织不出「先驳后立」的针对性议论。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u7-l14-r1",
+   "b": "c:chn-a-g1a-u7-w1",
+   "strength": "hard",
+   "reason": "不先看出《故都的秋》里景与情的对应，写情景交融只能是景情两张皮。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u7-l16-r1",
+   "b": "c:chn-a-g1a-u7-w1",
+   "strength": "soft",
+   "reason": "读过《赤壁赋》景、情、理融合的写法，写散文时多一个可借的范式。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u1-l2-r1",
+   "b": "c:chn-a-g1a-u2-l6-r1",
+   "strength": "soft",
+   "reason": "先听过自由诗里感叹词回环、句子长短造成的复沓，才听得出《芣苢》重章叠唱的复沓。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u6-l12-r1",
+   "b": "c:chn-a-g1a-u6-l13-r1",
+   "strength": "soft",
+   "reason": "先练过「找观点、找支撑」这一路梳理，读结构自由的随笔才不至于读成流水账。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u1-l1-r1",
+   "b": "c:chn-a-g1a-u7-l14-r1",
+   "strength": "soft",
+   "reason": "先会指认词句的妙处，才品得出《故都的秋》短句停顿、《荷塘月色》叠词的诗意。",
+   "src": "l2"
+  }
+ ]
+}
