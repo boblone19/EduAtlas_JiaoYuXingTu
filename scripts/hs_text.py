@@ -296,3 +296,108 @@ def page_lines(page, side_boxes_: list | None = None):
 def page_text(page) -> str:
     body, side = page_lines(page)
     return "\n".join(ln.plain for ln in body)
+
+
+def page_figures(page, box_y=(), side_rects=()) -> list:
+    """找出这一页上的插图区域。
+
+    教材的图是矢量描的：`get_drawings()` 里 fill=None 的描边，加上数轴那种「一条长横线
+    + 一行刻度字」的组合。栏目框、旁注框也有描边，但它们已被 page_boxes / side_boxes 认出，
+    传入排除即可。
+
+    一个反复踩过的坑：图里的刻度/顶点/尺寸是**文字**（9.9pt），必须算进图区；但这些小字
+    在正文里到处都是（公式上标），一旦让它们自己成簇，簇就会被撑到正文范围，再被「图里有
+    正文汉字」误杀一大片。所以小字只做「撑框」，而且只能并入身边的描边簇，不新建簇。
+    """
+    import pymupdf as fitz
+
+    edges, lines = [], []
+    for dr in page.get_drawings():
+        r = dr["rect"]
+        if dr.get("fill") is not None:
+            continue
+        if r.height < 8 and 100 < r.width <= 560:
+            lines.append(fitz.Rect(r))             # 数轴主轴、流程图连线
+            continue
+        if r.width >= 300 or r.height >= 300:      # 表格框线、通栏分隔线
+            continue
+        if r.width < 4 and r.height < 4:           # 端点、圆点
+            continue
+        edges.append(fitz.Rect(r))
+
+    sizes = sorted(sp["size"] for sp in page.get_texttrace() for _ in sp["chars"])
+    med = sizes[len(sizes) // 2] if sizes else 0.0
+    small = []
+    if med:
+        for sp in page.get_texttrace():
+            if sp["size"] >= med * 0.6:
+                continue
+            for c in sp["chars"]:
+                t = norm(decode_char(sp["font"], c[0], c[1]))
+                if len(t) == 1 and "\u4e00" <= t <= "\u9fff":
+                    continue
+                small.append(fitz.Rect(c[3][0], c[3][1] - sp["size"] * 0.8,
+                                       c[3][2], c[3][1] + sp["size"] * 0.25))
+    if not edges and not lines:
+        return []
+
+    def near(a, b, pad=12):
+        e = fitz.Rect(a)
+        e.x0 -= pad
+        e.y0 -= pad
+        e.x1 += pad
+        e.y1 += pad
+        return e.intersects(b)
+
+    def grow(dst, r):
+        # fitz.Rect 的 |= 不就地修改（返回新对象），必须显式写回四个坐标
+        u = dst | r
+        dst.x0, dst.y0, dst.x1, dst.y1 = u.x0, u.y0, u.x1, u.y1
+
+    clusters, has_line = [], []
+    for r in edges + lines:
+        is_line = r.height < 8
+        for k, c in enumerate(clusters):
+            if near(c, r):
+                grow(c, r)
+                has_line[k] = has_line[k] or is_line
+                break
+        else:
+            clusters.append(fitz.Rect(r))
+            has_line.append(is_line)
+    changed = True
+    while changed:                                 # 单遍聚类会漏「先分后连」的簇，收敛一遍
+        changed = False
+        for i in range(len(clusters)):
+            for j in range(i + 1, len(clusters)):
+                if near(clusters[i], clusters[j]):
+                    grow(clusters[i], clusters[j])
+                    has_line[i] = has_line[i] or has_line[j]
+                    clusters.pop(j)
+                    has_line.pop(j)
+                    changed = True
+                    break
+            if changed:
+                break
+
+    for r in small:                                # 小字只撑框，不新建簇
+        for k in range(len(clusters)):
+            if near(clusters[k], r, 14):
+                grow(clusters[k], r)
+                break
+
+    out = []
+    for k, c in enumerate(clusters):
+        if has_line[k]:
+            if c.width < 100 or c.height < 10:     # 数轴：扁，但够宽
+                continue
+        elif c.width < 50 or c.height < 30:
+            continue
+        if any(y0 - 4 <= c.y0 <= y1 + 4 and y0 - 4 <= c.y1 <= y1 + 4
+               for _, y0, y1 in box_y):            # 落在栏目框里
+            continue
+        if any(c.intersects(fitz.Rect(b)) for b in side_rects):
+            continue
+        out.append(c)
+    out.sort(key=lambda r: (r.y0, r.x0))
+    return out

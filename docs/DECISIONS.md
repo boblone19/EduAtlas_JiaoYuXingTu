@@ -7516,3 +7516,57 @@ D-330 把高中数学课标抽成 157 条内容要求、与 77 条 `mtx_` 主题
 **第四步 册页**：`chem.html` 接共用 `unit_graph.js`（只注入本册单元、键就是 unit_id），并补 `?u=<unit_id>` 定位——化学页原本是 `#uN` 锚点导航，别的册页里的「先会 / 解锁」要能直接落到那一章，所以按 unit_id 找到节号再锚。A10 扩到化学：**2 册 / 11 单元一致 · 跨册链接 718 条逐条落点存在（8 条目标册无册页只写文字）· 问题 0**；`build_all` 56 步全绿（162.5s）。
 
 **收口口径**：化学这层边只覆盖章间依赖，章内点与点之间仍然没有边（不是漏，是结构边不算解锁）；要更细就得先把化学重拆成微主题，那是下一阶段的活。
+
+## D-337 预科锚点池：导数/空间向量/归纳法改挂 AP / IB 单元编号，扩展层不再挂中国课标（2026-12-24）
+
+D-335 里那 8 条主题（导数三段、点积、空间向量三段、数学归纳法）当时拿中国高中课标条目当锚点，理由只是"CCSS 里找不到码"。这一轮把范围从 CCSS 扩到 **Marble 池里全部 21 套课标**（5,000+ 条码），结论更硬：
+
+- `derivativ|instantaneous|differential calculus`：CCSS 0、ACARA 0、UK NC 0、Ontario 0、NCERT 0
+- `dot product|scalar product|3-D coordinate`：全 0（唯一命中是 UK KS3 **物理** 的 "Forces as Vectors"，不是数学）
+- `mathematical induction`：全 0
+
+也就是说，这几块在 Marble 全部课标体系里**整体缺席**，不是"切法不同"。**Marble 止步 G8 的根因就是码池止于高中毕业线。**
+
+**处置：新增自立预科锚点池** `data/marble_hs/standards_precollege.json`（三套、12 条码），按公开大纲的**单元编号**建锚，条目短名自写：
+
+| slug | 依据 | 内容 |
+| --- | --- | --- |
+| `ap-calculus-ab` | AP Calculus AB CED (2020) | U2/deriv-def、U2/rules、U3/chain-rule、U4/context、U5/analyze、U5/optimize |
+| `ap-precalculus` | AP Precalculus CED (2023) | U4/vectors |
+| `ib-math-aa-hl` | IB DP Math AA HL（2021 首考） | T1/induction、T3/dot-product、T3/space-vectors、T3/planes-lines、T3/cross-product |
+
+**为什么不只用 AP**：AP Calculus BC 的 Unit 9 是**平面**向量值函数（运动学），没有三维坐标与平面方程；AP Precalculus 的向量单元不含点积。北美 K-12 本就不教 3D 向量与归纳法，IB AA HL 是唯一在高中阶段覆盖两者的公开大纲（北美私立/国际学校普遍开设）。这条要写清，否则"北美"两个字会被 IB 稀释。
+
+**改了什么**
+
+1. `author_marble_hs.py`：那 12 个 code 全部替换——`sq_induction → ib:T1/induction`；`cal_deriv_def → F-IF.6（保留 CCSS 侧部分锚）+ ap:U2/deriv-def`；`cal_deriv_rules → ap:U2/rules + U3/chain-rule`；`cal_deriv_apply → ap:U5/analyze + U5/optimize + U4/context`；`v2_basis` 追加 `ap-precalc:U4/vectors`；`v2_dot → ib:T3/dot-product + ap-precalc:U4/vectors`；`v3_coords → ib:T3/space-vectors`；`v3_ops → ib:T3/space-vectors + cross-product`；`v3_app → ib:T3/planes-lines + cross-product`；`p_normal` 只留 `S-ID.4`。
+2. `validate_marble_hs.py`：codes 闸门读预科池并入 `code_pool`，新增按 slug 的认领报告；`ccss-math:` 仍强制 High School 码（`8.F.4` 是 G8，试挂时被闸门当场拦下，已删）；输出新增 `topics with a non-cn anchor`。
+3. `docs/marble-hs.md` §4.1 写清锚点池与"为什么 IB"；`NOTICE` 第 4 条补预科编号的版权口径。
+
+**结果（全部为实测）**：topics 89 / edges 177（hard 142 / soft 35）不变；`gates: OK`；ccss 185/185；**precollege 12/12（AB 6 · Precalc 1 · IB 5）；cn-hs 0/157；89/89 条都有非中国锚点**；merged 1,899 / 3,973；星图与对照数字不变（锚点不进图）。
+
+**代价**：锚点从"一套课标"变成"三层"（CCSS 185 + 预科 12 + 自建无锚 0），页面与文档引用时必须说清层级，不能笼统说"对齐 CCSS"。
+
+## D-337 必修一插图嵌入：矢量描边聚簇 + 字号分层遮罩，图注/邻行正文不进图（2026-12-24）
+
+教材里的插图全是矢量描边，`page.get_image_info()` 返回 0，位图那套完全用不上。做法是把
+`get_drawings()` 里 `fill=None` 的描边按 12pt 膨胀聚簇，再用小字号文字做「撑框」补齐数轴
+这类只有一根主线、字在描边外的图。三条判据都是踩出来的：
+
+1. **小字只撑框、不新建簇**。数轴的主线 `rect` 高度是 0，光看描边只能得到一个 130×0 的扁条；
+   刻度数字（9.9pt）必须算进来。但小字如果允许自己成簇，正文里的公式上标会把簇撑到整行正文，
+   接着被「图里有正文汉字」误杀一大片。
+2. **小字的字号门槛取页面正文中位数的 0.6 倍**，不能取 0.5。正文 24.7pt、图注 14.4pt、
+   顶点字母 9.9pt，门槛 0.5 会把图注也收进来（图注在教材里紧贴图下方，且 ToUnicode 常是错的，
+   进图就是一行乱码），0.6 正好把 14.4 挡在外面、9.9 放进来。
+3. **裁剪的上下边界由页面上真实字符算**（`_fig_bounds`），左右各留 14pt 容纳紧贴图边的标注；
+   渲染后按像素白边裁，下边只补 2px——补 8px 就会把下一行的字头切进来。
+4. **切进来的外来文字用逐字符白块擦掉**（`_fig_masks` → `fig_html` 涂白）。判据是
+   「纵向上整行落在图内 + 字号小于正文 0.7 倍 = 图自己的标注，不擦」，其余一律擦。
+   按行、按框整体涂会把图本体一起擦掉（p23 的圆被削掉一块）；用「字符中心点是否在图内」判，
+   又会把数轴左端的负号擦掉（15.9pt，紧贴图左边），数轴第一格刻度就成了正数。
+
+已知遗留：个别图的上沿仍会带进半个装饰符号（FzBookMaker 装的矢量字符，不在文本层，遮罩擦不到）。
+要彻底解决需要按 `drawings` 的图层分组精确重画，成本远高于收益，先记在这里。
+
+产物：12 张图（1.3 七张、1.4 四张、1.5 一张）+ 4 张 h2 小节标题裁图，落在 `output/web/hs/img/`。

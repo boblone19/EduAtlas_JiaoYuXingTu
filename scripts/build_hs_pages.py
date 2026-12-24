@@ -113,8 +113,48 @@ def render(blocks, out, in_box=False):
             out.append(f'<aside class="note"><b>想一想</b>{txt}</aside>')
         elif k == "h2":
             out.append(h2_html(b))
+        elif k == "figure":
+            out.append(fig_html(b))
         elif k == "exercise":
             out.append(f'<div class="drill"><h2>{txt}</h2></div>')
+
+
+def fig_html(b) -> str:
+    """插图：按矢量簇的 bbox 渲染，再按像素裁掉白边，让图紧贴版面。"""
+    import io
+
+    import pymupdf as fitz
+    from PIL import Image
+
+    x0, y0, x1, y1 = b["bbox"]
+    # 纵向边界由抽取阶段算好（图与上下正文行之间），横向才留余量。图上下的标签（顶点字母、
+    # 数轴刻度）常常落在描边外几个点，用固定余量要么切标签、要么切进邻行正文。
+    r = fitz.Rect(x0 - 14, b.get("top", y0 - 1), x1 + 14, b.get("bot", y1 + 1))
+    pm = doc()[b["page"] - 1].get_pixmap(clip=r, matrix=fitz.Matrix(3, 3))
+    im = Image.open(io.BytesIO(pm.tobytes("png"))).convert("RGB")
+    if b.get("mask"):                       # 把切进来的邻行正文/框涂白
+        from PIL import ImageDraw
+
+        dr = ImageDraw.Draw(im)
+        for mx0, my0, mx1, my1 in b["mask"]:
+            px0 = max(0, int((mx0 - r.x0) * 3) - 2)
+            py0 = max(0, int((my0 - r.y0) * 3) - 2)
+            px1 = min(im.width, int((mx1 - r.x0) * 3) + 2)
+            py1 = min(im.height, int((my1 - r.y0) * 3) + 2)
+            if px1 > px0 and py1 > py0:
+                dr.rectangle([px0, py0, px1, py1], fill=(255, 255, 255))
+    mask = im.convert("L").point(lambda v: 0 if v > 246 else 255)
+    bb = mask.getbbox()
+    if bb:
+        # 下边只留 2px：图下面就是正文，补 8px 会把下一行的字头带进来
+        bb = (max(0, bb[0] - 8), max(0, bb[1] - 6),
+              min(im.width, bb[2] + 8), min(im.height, bb[3] + 2))
+        im = im.crop(bb)
+    name = "fig-p%d-%d-%d.png" % (b["page"], int(x0), int(y0))
+    dst = OUT / "img" / name
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    im.save(dst)
+    return '<figure class="fig"><img src="img/%s" alt="教材插图"></figure>' % name
 
 
 def build(sec, a, b, title):

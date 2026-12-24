@@ -31,7 +31,7 @@ import sys
 
 import pymupdf as fitz
 
-from hs_text import page_lines
+from hs_text import page_figures, page_lines, side_boxes
 
 END_PUNCT = ("。", ".", "?", "!", "）", ")", "」", "”", "．")
 NOISE = ("仅供个人学习使用", "未经授权")
@@ -151,6 +151,58 @@ class Feeder:
         out.append(self.prev)
 
 
+def _fig_bounds(page, box):
+    """图可裁的上下边界：本页横向与图区重叠的字符里，取上方最近字符的下沿、
+    下方最近字符的上沿。图内的标签落在 box 之内，不参与。"""
+    top, bot = box.y0 - 6, box.y1 + 6
+    for sp in page.get_texttrace():
+        for c in sp["chars"]:
+            r = c[3]
+            if r[2] < box.x0 - 2 or r[0] > box.x1 + 2:
+                continue
+            if r[3] <= box.y0 - 1:
+                if r[3] + 1 > top:
+                    top = r[3] + 1
+            elif r[1] >= box.y1 + 1:
+                if r[1] - 1 < bot:
+                    bot = r[1] - 1
+    return min(top, box.y0), max(bot, box.y1)
+
+
+def _fig_masks(page, box, pad=6.0):
+    """要涂白的字符：贴着图区的「大字号文字」，但**完全落在图区之内**的不涂。
+
+    图内标注（顶点字母、数轴刻度、A∪B 这类）都是 9.9pt 且整个字形框在簇里；
+    切进来的邻行正文（24.7pt）、图注（14.4pt）、下方小标题都跨在图的边界上，
+    所以用「字号 + 是否完全在图内」两条就能分开，比按行/按框涂稳。
+    """
+    sizes = sorted(sp["size"] for sp in page.get_texttrace() for _ in sp["chars"])
+    med = sizes[len(sizes) // 2] if sizes else 0.0
+    out = []
+    for sp in page.get_texttrace():
+        for c in sp["chars"]:
+            r = c[3]
+            if r[2] < box.x0 - pad or r[0] > box.x1 + pad:
+                continue
+            if r[3] < box.y0 - pad or r[1] > box.y1 + pad:
+                continue
+            # 图自己的标注：字在图的纵向范围内、并且字号明显小于正文（刻度 15.9、顶点 9.9、
+            # A∪B 14.4 都在这档；正文 24.7 一律算外来，哪怕它压在图的边界上）
+            in_y = box.y0 - 1 <= r[1] <= box.y1
+            smallish = med and sp["size"] < med * 0.7
+            if in_y and smallish and r[0] >= box.x0 - 14 and r[2] <= box.x1 + 14:
+                continue
+            out.append([round(r[0], 1), round(r[1], 1), round(r[2], 1), round(r[3], 1)])
+    return out
+
+
+def _figure_block(page, box, page_no, mask=()):
+    top, bot = _fig_bounds(page, box)
+    return {"kind": "figure", "page": page_no,
+            "bbox": [round(box.x0, 1), round(box.y0, 1), round(box.x1, 1), round(box.y1, 1)],
+            "top": round(top, 1), "bot": round(bot, 1), "mask": list(mask)}
+
+
 def extract(pdf: str, a: int, b: int) -> dict:
     doc = fitz.open(pdf)
     blocks: list[dict] = []
@@ -161,8 +213,16 @@ def extract(pdf: str, a: int, b: int) -> dict:
         page = doc[pno]
         body, side = page_lines(page)
         boxes = page_boxes(page)
+        figs = page_figures(page, boxes, side_boxes(page))
         cur = None
+        fi = 0
+        prev_bot = 0.0
         for ln in body:
+            # 图在正文流里的位置：它的下沿越过这一行，就先把图放进来（图在教材里占一段版面）
+            while fi < len(figs) and figs[fi].y1 <= ln.y - 1:
+                blocks.append(_figure_block(page, figs[fi], pno + 1,
+                                            _fig_masks(page, figs[fi])))
+                fi += 1
             tag = None
             for t, y0, y1 in boxes:
                 if y0 - 3 <= ln.y <= y1 + 3:
@@ -177,6 +237,12 @@ def extract(pdf: str, a: int, b: int) -> dict:
             else:
                 cur = None
                 feeder.feed(ln, blocks, pno + 1)
+            prev_bot = ln.y + ln.size * 1.15
+
+        while fi < len(figs):          # 页尾剩余的图
+            blocks.append(_figure_block(page, figs[fi], pno + 1,
+                                        _fig_masks(page, figs[fi])))
+            fi += 1
 
         for ln in side:
             t = ln.plain.strip()
