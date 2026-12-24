@@ -112,6 +112,13 @@ table.ntab.mtx td img{display:block;margin:2px auto;max-width:96%}
 line-height:1.15}
 .frac .fn{display:block;padding:0 3px;border-bottom:1px solid currentColor}
 .frac .fd{display:block;padding:0 3px}
+/* 幂函数的分数指数 x^(1/2)：竖式分式塞进上标位，不缩字号就会把整行行高撑开 */
+sup .frac{font-size:.74em;line-height:1.06;vertical-align:-.42em;margin:0}
+sup .frac .fn,sup .frac .fd{padding:0 1px}
+/* 等号对齐分式的中线（推到左缩进位置的隐形占位） */
+.hd{visibility:hidden}
+/* 推导块里的分式按中线对齐，等号才不会浮在分子那一行 */
+p.eq .frac{vertical-align:middle}
 /* 教材把推导摆成居中的独立行（「⇒（a-b）+（b-c）>0」这种），不缩进 */
 p.eq{text-align:center;text-indent:0;margin:9px 0}
 /* 公式编号（1）在教材里是行末右对齐的小字，不跟着公式居中 */
@@ -173,6 +180,16 @@ table.ntab.t32{font-size:14.5px}
 table.ntab.t32 th{background:#eef3f9;text-align:center;font-weight:400;white-space:nowrap}
 table.ntab.t32 td{text-align:center;min-width:42px}
 table.ntab.t32 tr:first-child td{background:#eef3f9}
+/* 表 3.3-1：项目 × 五个幂函数的空白对照表。教材是整表画框线、格心居中、表头行浅蓝、
+   表题是普通黑字（不像三线表那样带底色条），且整表在「探究」框内。 */
+table.ntab.t33{font-size:14.5px;border:1px solid #a8bace;margin:12px 0 16px}
+table.ntab.t33 caption{caption-side:top;background:none;border-bottom:none;
+padding:2px 0 9px;font-weight:400;color:#2b2b33}
+table.ntab.t33 th,table.ntab.t33 td{border:1px solid #a8bace;padding:8px 10px;
+text-align:center;font-weight:400;vertical-align:middle}
+table.ntab.t33 thead th{background:#e6eef8;font-weight:600;color:#243447;white-space:nowrap}
+table.ntab.t33 tbody th{width:112px;background:#fff;white-space:nowrap}
+table.ntab.t33 tbody td{height:30px}
 footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
 line-height:1.9}
 @media (max-width:1080px){

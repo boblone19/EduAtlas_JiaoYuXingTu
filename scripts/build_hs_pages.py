@@ -46,6 +46,7 @@ SECTIONS = [
     ("2.3", 57, 62, "二次函数与一元二次方程、不等式"),
     ("3.1", 67, 81, "函数的概念及其表示"),
     ("3.2", 83, 94, "函数的基本性质"),
+    ("3.3", 96, 98, "幂函数"),
 ]
 SKIP = set()             # 1.2 已进管线（原人工定稿页在 D-346 之前）
 
@@ -334,6 +335,8 @@ def _reshape(sec, blocks):
         return _reshape_31(blocks)
     if sec == "3.2":
         return _reshape_32(blocks)
+    if sec == "3.3":
+        return _reshape_33(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -2502,6 +2505,265 @@ def _reshape_32(blocks):
             h = x["html"].replace("<i>", "").replace("</i>", "")
             x["html"] = h.replace("<b>", "").replace("</b>", "")
     return out
+
+
+def _tab33():
+    """表 3.3-1：项目 × 五个幂函数 的空白对照表（数值格教材本来就是空的，留给学生填）。"""
+    fs = ["<i>y</i>=<i>x</i>", "<i>y</i>=<i>x</i><sup>2</sup>", "<i>y</i>=<i>x</i><sup>3</sup>",
+          "<i>y</i>=<i>x</i><sup>" + _frac("1", "2") + "</sup>", "<i>y</i>=<i>x</i><sup>−1</sup>"]
+    h = ['<table class="ntab t33"><caption>表 3.3-1</caption><thead><tr><th>项目</th>']
+    h += ["<th>%s</th>" % f for f in fs]
+    h.append("</tr></thead><tbody>")
+    for r in ("定义域", "值域", "奇偶性", "单调性"):
+        h.append("<tr><th>%s</th>%s</tr>" % (r, "<td></td>" * 5))
+    h.append("</tbody></table>")
+    return "".join(h)
+
+
+def _reshape_33(blocks):
+    """3.3 幂函数（书内页 96–98）：整节手写整形。
+
+    这一节的坏法很集中：
+    - 两处蓝框旁注（「√S 也可以表示为 S^½」「幂的指数除了可以取整数之外……」）在文本层被抽到
+      全页最前，正文因此断开，必须按原页位置重排回去。
+    - 五个幂函数里的分数指数 x^½ 与负指数 x^−1 被抽成两个连续 <sup>（`x<sup>1</sup><sup>2</sup>`），
+      整节出现十几处。
+    - 例的推导是三条居中公式，其中第二、三条的分子分母各自成段、分数线被当成 figure 抽出，
+      只能按原页分式重写。
+    - 图 3.3-1 的 figure bbox top=115，而该页文字底边 y=119.5，直接裁会带进半行字头，顶边取 121。
+    - p99「阅读与思考·探究函数 y=x+1/x」是独立栏目，整段截断（同 3.1/3.2 口径）。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eqc(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    X = "<i>x</i>"
+    HALF = "<sup>" + _frac("1", "2") + "</sup>"
+
+    def pw(exp):
+        return X + "<sup>%s</sup>" % exp
+
+    for i, b in enumerate(blocks):
+        k = b["kind"]
+        t = b.get("text") or ""
+
+        if k == "h1":
+            continue
+        # p99 的「探究函数 y=x+1/x」是阅读与思考栏目，本节到此为止
+        if k == "h2" and "探究函数" in t:
+            break
+
+        # ---- 两处蓝框旁注被抽到了全页最前，正文里再按原位插回
+        if i in (0, 1):
+            continue
+
+        if i == 3:
+            para("前面学习了函数的概念，利用函数概念和对图象的观察，研究了函数的一些性质．"
+                 "本节我们利用这些知识研究一类新的函数．先看几个实例．")
+            continue
+        if i == 4:
+            item("（1）如果张红以 1 元/kg 的价格购买了某种蔬菜 <i>w</i> kg，"
+                 "那么她需要支付 <i>p</i>=<i>w</i> 元，这里 <i>p</i> 是 <i>w</i> 的函数；")
+            continue
+        if i == 5:
+            item("（2）如果正方形的边长为 <i>a</i>，那么正方形的面积 "
+                 "<i>S</i>=<i>a</i><sup>2</sup>，这里 <i>S</i> 是 <i>a</i> 的函数；")
+            continue
+        if i == 6:
+            item("（3）如果立方体的棱长为 <i>b</i>，那么立方体的体积 "
+                 "<i>V</i>=<i>b</i><sup>3</sup>，这里 <i>V</i> 是 <i>b</i> 的函数；")
+            continue
+        if i == 7:
+            # 教材上这个蓝框旁注贴着（4）的右侧，纵跨到（5）中间
+            note("√<i>S</i> 也可以表示为 <i>S</i>" + HALF + "．")
+            item("（4）如果一个正方形场地的面积为 <i>S</i>，那么这个正方形的边长 "
+                 "<i>c</i>=√<i>S</i>，这里 <i>c</i> 是 <i>S</i> 的函数；")
+            continue
+        if i == 8:
+            item("（5）如果某人 <i>t</i> s 内骑车行进了 1 km，那么他骑车的平均速度 "
+                 "<i>v</i>=" + _frac("1", "<i>t</i>") + " km/s，即 "
+                 "<i>v</i>=<i>t</i><sup>−1</sup>，这里 <i>v</i> 是 <i>t</i> 的函数．")
+            continue
+        if i == 9:
+            raw('<div class="box observe"><div class="tag">观察</div><p>'
+                '观察（1）～（5）中的函数解析式，它们有什么共同特征？</p></div>')
+            continue
+        if i == 10:
+            para("实际上，这些函数的解析式都具有幂的形式，而且都是以幂的底数为自变量；"
+                 "幂的指数都是常数，分别是 1，2，3，" + _frac("1", "2") + "，−1；"
+                 "它们都是形如 " + pw("<i>α</i>") + " 的函数．")
+            continue
+        if i == 11:
+            para("一般地，函数 " + pw("<i>α</i>") + " 叫做幂函数（power function），"
+                 "其中 <i>x</i> 是自变量，<i>α</i> 是常数．")
+            note("幂的指数除了可以取整数之外，还可以取其他实数，当它们取其他实数时幂也具有"
+                 "各自的含义，这些会在后面学习．")
+            continue
+        if i == 12:
+            para("对于幂函数，我们只研究 <i>α</i>=1，2，3，" + _frac("1", "2")
+                 + "，−1 时的图象与性质．")
+            continue
+        if i == 13:
+            raw('<div class="box think"><div class="tag">思考</div><p>'
+                '结合以往学习函数的经验，你认为应该如何研究这些函数？</p></div>')
+            continue
+        if i == 14:
+            para("通常可以先根据函数解析式求出函数的定义域，画出函数的图象；"
+                 "再利用图象和解析式，讨论函数的值域、单调性、奇偶性等问题．")
+            continue
+        if i == 15:
+            para("在同一坐标系中画出函数 <i>y</i>=<i>x</i>，<i>y</i>=<i>x</i><sup>2</sup>，"
+                 "<i>y</i>=<i>x</i><sup>3</sup>，<i>y</i>=" + pw(_frac("1", "2"))
+                 + " 和 <i>y</i>=<i>x</i><sup>−1</sup> 的图象（图 3.3-1）．")
+            continue
+        if i == 16:
+            raw('<figure class="fig"><img src="%s" alt=""></figure>'
+                % _crop(97, (188, 121, 396, 316), "f331.png", pad=2))
+            raw('<p class="figcap">图 3.3-1</p>')
+            continue
+        if i == 17:
+            continue
+        if i == 18:
+            raw('<div class="box explore"><div class="tag">探究</div>'
+                '<p>观察函数图象并结合函数解析式，将你发现的结论写在表 3.3-1 内．</p>'
+                + _tab33()
+                + '<p>这些函数图象有公共点吗？</p></div>')
+            continue
+        if i == 19:
+            continue
+        if i == 20:
+            para("通过图 3.3-1 与表 3.3-1，我们得到：")
+            continue
+        if i == 21:
+            item("（1）函数 <i>y</i>=<i>x</i>，<i>y</i>=<i>x</i><sup>2</sup>，"
+                 "<i>y</i>=<i>x</i><sup>3</sup>，<i>y</i>=" + pw(_frac("1", "2"))
+                 + " 和 <i>y</i>=<i>x</i><sup>−1</sup> 的图象都通过点（1，1）；")
+            continue
+        if i == 22:
+            item("（2）函数 <i>y</i>=<i>x</i>，<i>y</i>=<i>x</i><sup>3</sup>，"
+                 "<i>y</i>=<i>x</i><sup>−1</sup> 是奇函数，"
+                 "函数 <i>y</i>=<i>x</i><sup>2</sup> 是偶函数；")
+            continue
+        if i == 23:
+            item("（3）在区间（0，+∞）上，函数 <i>y</i>=<i>x</i>，"
+                 "<i>y</i>=<i>x</i><sup>2</sup>，<i>y</i>=<i>x</i><sup>3</sup>，<i>y</i>="
+                 + pw(_frac("1", "2")) + " 单调递增，函数 <i>y</i>=<i>x</i><sup>−1</sup>"
+                 "单调递减；")
+            continue
+        if i == 24:
+            item("（4）在第一象限内，函数 <i>y</i>=<i>x</i><sup>−1</sup> 的图象向上与 "
+                 "<i>y</i> 轴无限接近，向右与 <i>x</i> 轴无限接近．")
+            continue
+
+        # ---- 例（教材这一处只有「例」没有编号）：三条居中公式，分数线原被抽成 figure
+        if i == 25:
+            raw('<div class="example"><p><span class="no">例</span>'
+                '<span class="stem">证明幂函数 <i>f</i>(<i>x</i>)=√<i>x</i> 是增函数．'
+                '</span></p></div>')
+            continue
+        if i == 26:
+            raw('<p class="sol"><span class="lead">证明：</span>函数的定义域是［0，+∞）．</p>')
+            continue
+        if i == 27:
+            para("∀<i>x</i><sub>1</sub>，<i>x</i><sub>2</sub>∈［0，+∞），且 "
+                 "<i>x</i><sub>1</sub>&lt;<i>x</i><sub>2</sub>，有")
+            # 三条公式的等号要纵向对齐：第二、三行用等宽隐形占位顶到第一行的等号位置
+            head = ("<i>f</i>(<i>x</i><sub>1</sub>)−<i>f</i>(<i>x</i><sub>2</sub>)")
+            pad = '<span class="hd">%s</span>' % head
+            eqc(head + "=√<i>x</i><sub>1</sub>−√<i>x</i><sub>2</sub>")
+            eqc(pad + "=" + _frac("（√<i>x</i><sub>1</sub>−√<i>x</i><sub>2</sub>）"
+                                  "（√<i>x</i><sub>1</sub>+√<i>x</i><sub>2</sub>）",
+                                  "√<i>x</i><sub>1</sub>+√<i>x</i><sub>2</sub>"))
+            eqc(pad + "=" + _frac("<i>x</i><sub>1</sub>−<i>x</i><sub>2</sub>",
+                                  "√<i>x</i><sub>1</sub>+√<i>x</i><sub>2</sub>") + "．")
+            continue
+        if i in (28, 29, 30, 31, 32):
+            continue
+        if i == 33:
+            para("因为　<i>x</i><sub>1</sub>−<i>x</i><sub>2</sub>&lt;0，"
+                 "√<i>x</i><sub>1</sub>+√<i>x</i><sub>2</sub>&gt;0，")
+            para("所以 <i>f</i>(<i>x</i><sub>1</sub>)&lt;<i>f</i>(<i>x</i><sub>2</sub>)，"
+                 "即幂函数 <i>f</i>(<i>x</i>)=√<i>x</i> 是增函数．")
+            continue
+
+        if i == 34:
+            pass    # h2 练习 走 keep
+
+        # ---- 练习三题：上下标与括号被抽坏，手写
+        if i == 35:
+            item("1. 已知幂函数 <i>y</i>=<i>f</i>(<i>x</i>) 的图象过点（2，√2），"
+                 "求这个函数的解析式．")
+            continue
+        if i == 36:
+            item("2. 利用幂函数的性质，比较下列各题中两个值的大小：")
+            continue
+        if i == 37:
+            item("（1）（−1.5）<sup>3</sup>，（−1.4）<sup>3</sup>；　　　　"
+                 "（2）" + _frac("1", "−1.5") + "，" + _frac("1", "−1.4") + "．")
+            continue
+        if i == 38:
+            item("3. 根据单调性和奇偶性的定义，讨论函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>3</sup>"
+                 " 的单调性，并判断其奇偶性．")
+            continue
+
+        # ---- 习题 3.3
+        if i == 39:
+            raw('<h2 class="sub">习题 3.3</h2>')
+            continue
+        if i == 41:
+            item("1. 画出函数 <i>y</i>=√|<i>x</i>| 的图象，并判断函数的奇偶性，"
+                 "讨论函数的单调性．")
+            continue
+        if i == 43:
+            item("2. 在固定压力差（压力差为常数）下，当气体通过圆形管道时，其流量 <i>v</i>"
+                 "（单位：cm<sup>3</sup>/s）与管道半径 <i>r</i>（单位：cm）的四次方成正比．")
+            continue
+        if i == 44:
+            item("（1）写出气体流量 <i>v</i> 关于管道半径 <i>r</i> 的函数解析式；")
+            continue
+        if i == 45:
+            item("（2）若气体在半径为 3 cm 的管道中，流量为 400 cm<sup>3</sup>/s，"
+                 "求该气体通过半径为 <i>r</i> 的管道时，其流量 <i>v</i> 的表达式；")
+            continue
+        if i == 46:
+            item("（3）已知（2）中的气体通过的管道半径为 5 cm，计算该气体的流量"
+                 "（精确到 1 cm<sup>3</sup>/s）．")
+            continue
+        if i == 47:
+            item("3. 试用描点法画出函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>−2</sup> 的图象，"
+                 "求函数的定义域、值域；讨论函数的单调性、奇偶性，并证明．")
+            continue
+
+        x = dict(b)
+        if x.get("text"):
+            x["text"] = _T33(x["text"])
+        out.append(x)
+
+    for x in out:
+        if x.get("html"):
+            h = x["html"].replace("<i>", "").replace("</i>", "")
+            x["html"] = h.replace("<b>", "").replace("</b>", "")
+    return out
+
+
+def _T33(s):
+    """3.3 正文：分数指数与负指数被抽成两个连续 <sup>（`x<sup>1</sup><sup>2</sup>`）。"""
+    s = s.replace("<sup>1</sup><sup>2</sup>", "<sup>" + _frac("1", "2") + "</sup>")
+    s = re.sub(r"<sup>-</sup><sup>(\d)</sup>", r"<sup>−\1</sup>", s)
+    return s
 
 
 if __name__ == "__main__":
