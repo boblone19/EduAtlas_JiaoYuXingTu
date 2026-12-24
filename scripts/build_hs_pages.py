@@ -79,6 +79,7 @@ BOOKS = [
             ("6.2", 14, 31, "平面向量的运算"),
             ("6.3", 32, 44, "平面向量基本定理及坐标表示"),
         ("6.4", 45, 61, "平面向量的应用"),
+        ("7.1", 75, 81, "复数的概念"),
         ],
         "summaries": [],
     },
@@ -406,6 +407,8 @@ def _reshape(sec, blocks):
         return _reshape_63(blocks)
     if sec == "6.4":
         return _reshape_641(blocks) + _reshape_642(blocks) + _reshape_643(blocks) + _reshape_644(blocks) + _reshape_645(blocks) + _reshape_646(blocks)
+    if sec == "7.1":
+        return _reshape_71(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -7913,6 +7916,501 @@ def _reshape_646(blocks):
             continue
         if i == 279:
             item("23．根据实际需要，利用本节所学的知识完成一次有关测量的实习作业，并写出实习报告（包括测量问题、测量工具、测得数据和计算过程及结论）．")
+            continue
+    return out
+
+
+def _reshape_71(blocks):
+    """7.1 复数的概念（书内页 75–81）：整节手写整形。
+
+    坏法：p75–p79 六个「探究 / 思考」框在文本层只剩空 box，内容整段丢失，照原页补回；
+    p78 正文与右侧蓝框旁注「韦塞尔 1797…阿尔冈图」被抽成逐行交错的串行段（块 41），
+    拆成正文 + aside.note；p79 的不等式组抽成「{z<2，/ {z>1．」的假分式，改走 `_sys`；
+    模 |z|、共轭 z̄ 的符号全部丢失；p77 练习 1、2 的 −2+⅓i、⅐/₂i 被抽成 1/i、2/i。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def sub(h):
+        raw('<p class="sub" style="padding-left:4em">%s</p>' % h)
+
+    def grp(h):
+        raw('<p class="grp">%s</p>' % h)
+
+    def box(cls, tag, txt):
+        raw('<div class="box %s"><div class="tag">%s</div>' % (cls, tag))
+        para(txt)
+        raw("</div>")
+
+    def link(txt):
+        raw('<div class="lawbox"><p>%s</p></div>' % txt)
+
+    F = _frac
+    sq = _sq
+    I = "<i>i</i>"
+    Z = "<i>z</i>"
+    AR = "←→"
+    oz = _v("O", "Z")
+    ovz = _v("O", "Z") + "<sub>1</sub>，<span class=\"vec\"><i>O</i><i>Z</i></span><sub>2</sub>"
+    zb = '<span style="text-decoration:overline"><i>z</i></span>'
+    ZQ = ('<span style="font-family:\'Cambria Math\',\'Segoe UI Symbol\',serif">'
+          "⊊</span>")
+
+    for i, b in enumerate(blocks):
+
+        # ── p75 引言与 7.1.1 ──────────────────────────────────────────────
+        if i == 0:
+            continue                       # 米黄「想一想」，挪到 7.1.1 标题下
+        if i == 1:
+            continue                       # 蓝框欧拉注，挪到「回顾已有的数集扩充过程」段
+        if i == 2:
+            continue                       # h1，页面壳自己写
+        if i == 3:
+            para("在解决求判别式小于 0 的实系数一元二次方程根的问题时，一个自然的想法是，"
+                 "能否像引进无理数而把有理数集扩充到实数集那样，通过引进新的数而使实数集得到"
+                 "扩充，从而使方程变得可解呢？复数概念的引入与这种想法直接相关．")
+            continue
+        if i == 4:
+            raw(_h2crop(75, (54, 250, 272, 294), "h711h.png"))
+            raw('<aside class="note"><b>想一想</b><p>这是为什么？</p></aside>')
+            continue
+        if i == 5:
+            para("从方程的角度看，负实数能不能开平方，就是方程 <i>x</i><sup>2</sup>+<i>a</i>=0"
+                 "（<i>a</i>&gt;0）有没有解，进而可以归结为方程 <i>x</i><sup>2</sup>+1=0 有没有解．")
+            continue
+        if i == 6:
+            box("explore", "探究", "我们知道，方程 <i>x</i><sup>2</sup>+1=0 在实数集中无解．"
+                "联系从自然数集到实数集的扩充过程，你能给出一种方法，适当扩充实数集，"
+                "使这个方程有解吗？")
+            continue
+        if i == 7:
+            para("回顾已有的数集扩充过程，可以看到，每一次扩充都与实际需求密切相关．例如，"
+                 "为了解决正方形对角线的度量，以及 <i>x</i><sup>2</sup>−2=0 这样的方程在有理数集中"
+                 "无解的问题，人们把有理数集扩充到了实数集．数集扩充后，在实数集中规定的加法"
+                 "运算、乘法运算，与原来在有理数集中规定的加法运算、乘法运算协调一致，并且加法"
+                 "和乘法都满足交换律和结合律，乘法对加法满足分配律．")
+            raw('<aside class="tip"><p><i>i</i> 是数学家欧拉（Leonhard Euler，1707—1783）最早'
+                "引入的，它取自 imaginary（想象的，假想的）一词的词头．<i>i</i><sup>2</sup>="
+                "<i>i</i>·<i>i</i>．</p></aside>")
+            continue
+        if i == 8:
+            para("依照这种思想，为了解决 <i>x</i><sup>2</sup>+1=0 这样的方程在实数系中无解的问题，"
+                 "我们设想引入一个新数 " + I + "，使得 <i>x</i>=" + I + " 是方程 "
+                 "<i>x</i><sup>2</sup>+1=0 的解，即使得 " + I + "<sup>2</sup>=−1．")
+            continue
+        if i == 9:
+            box("think", "思考", "把新引进的数 " + I + " 添加到实数集中，我们希望数 " + I +
+                " 和实数之间仍然能像实数那样进行加法和乘法运算，并希望加法和乘法都满足交换律、"
+                "结合律，以及乘法对加法满足分配律．那么，实数系经过扩充后，得到的新数系由哪些"
+                "数组成呢？")
+            continue
+
+        # ── p76 复数的定义 ────────────────────────────────────────────────
+        if i == 10:
+            para("依照以上设想，把实数 <i>b</i> 与 " + I + " 相乘，结果记作 <i>b</i>" + I +
+                 "；把实数 <i>a</i> 与 <i>b</i>" + I + " 相加，结果记作 <i>a</i>+<i>b</i>" + I +
+                 "．注意到所有实数以及 " + I + " 都可以写成 <i>a</i>+<i>b</i>" + I +
+                 "（<i>a</i>，<i>b</i>∈<b>R</b>）的形式，从而这些数都在扩充后的新数集中．")
+            continue
+        if i == 11:
+            para("我们把形如 <i>a</i>+<i>b</i>" + I + "（<i>a</i>，<i>b</i>∈<b>R</b>）的数叫做"
+                 "<b>复数</b>（complex number），其中 " + I + " 叫做<b>虚数单位</b>"
+                 "（imaginary unit）．全体复数构成的集合 C=｛<i>a</i>+<i>b</i>" + I +
+                 "|<i>a</i>，<i>b</i>∈<b>R</b>｝叫做<b>复数集</b>（set of complex numbers）．"
+                 "这样，方程 <i>x</i><sup>2</sup>+1=0 在复数集 C 中就有解 <i>x</i>=" + I + " 了．")
+            continue
+        if i == 12:
+            para("复数通常用字母 " + Z + " 表示，即 " + Z + "=<i>a</i>+<i>b</i>" + I +
+                 "（<i>a</i>，<i>b</i>∈<b>R</b>）．以后不作特殊说明时，复数 " + Z +
+                 "=<i>a</i>+<i>b</i>" + I + " 都有 <i>a</i>，<i>b</i>∈<b>R</b>，其中的 <i>a</i> 与 "
+                 "<i>b</i> 分别叫做复数 " + Z + " 的<b>实部</b>（real part）与<b>虚部</b>"
+                 "（imaginary part）．")
+            continue
+        if i == 13:
+            para("在复数集 C=｛<i>a</i>+<i>b</i>" + I + "|<i>a</i>，<i>b</i>∈<b>R</b>｝中任取两个数 "
+                 "<i>a</i>+<i>b</i>" + I + "，<i>c</i>+<i>d</i>" + I +
+                 "（<i>a</i>，<i>b</i>，<i>c</i>，<i>d</i>∈<b>R</b>），我们规定：")
+            raw('<p class="eq"><i>a</i>+<i>b</i>' + I + " 与 <i>c</i>+<i>d</i>" + I +
+                " 相等当且仅当 <i>a</i>=<i>c</i> 且 <i>b</i>=<i>d</i>．</p>")
+            continue
+        if i == 14:
+            para("对于复数 <i>a</i>+<i>b</i>" + I + "（<i>a</i>，<i>b</i>∈<b>R</b>），当且仅当 "
+                 "<i>b</i>=0 时，它是实数；当且仅当 <i>a</i>=<i>b</i>=0 时，它是实数 0；当 "
+                 "<i>b</i>≠0 时，它叫做<b>虚数</b>（imaginary number）；当 <i>a</i>=0 且 "
+                 "<i>b</i>≠0 时，它叫做<b>纯虚数</b>．")
+            continue
+        if i == 15:
+            raw('<p class="nj">例如，3+2' + I + "，" + F("1", "2") + "−" + sq("3") + I + "，−" +
+                sq("3") + "−" + F("1", "2") + I + "，−0.2" + I + " 都是虚数，它们的实部分别是 3，" +
+                F("1", "2") + "，−" + sq("3") + "，0，虚部分别是 2，−" + sq("3") + "，−" +
+                F("1", "2") + "，−0.2，并且其中只有 −0.2" + I + " 是纯虚数．</p>")
+            continue
+        if i == 16:
+            box("think", "思考", "复数集 C 与实数集 <b>R</b> 之间有什么关系？")
+            continue
+        if i == 17:
+            para("显然，实数集 <b>R</b> 是复数集 C 的真子集，即 <b>R</b>" + ZQ + "C．这样，复数 " + Z +
+                 "=<i>a</i>+<i>b</i>" + I + "（<i>a</i>，<i>b</i>∈<b>R</b>）可以分类如下：")
+            raw('<p class="nj" style="text-indent:0">复数' +
+                _sys(["实数（<i>b</i>=0），", "虚数（<i>b</i>≠0）（当 <i>a</i>=0 时为纯虚数）．"]) +
+                "</p>")
+            para("复数集、实数集、虚数集、纯虚数集之间的关系，可用图 7.1-1 表示．")
+            continue
+        if i == 18:
+            raw(_side2(76, (383, 514, 516, 607), "h711.png", "图 7.1-1", 170, None))
+            continue
+        if i == 19:
+            continue
+        if i == 20:
+            raw('<div class="example"><p><span class="no">例 1</span><span class="stem">当实数 '
+                "<i>m</i> 取什么值时，复数 " + Z + "=<i>m</i>+1+（<i>m</i>−1）" + I +
+                " 是下列数？</span></p></div>")
+            continue
+        if i == 21:
+            raw('<p class="sub" style="padding-left:2em"><span class="qcol">（1）实数；</span>'
+                '<span class="qcol">（2）虚数；</span><span class="qcol">（3）纯虚数．</span></p>')
+            continue
+        if i == 22:
+            raw('<p class="sol">分析：因为 <i>m</i>∈<b>R</b>，所以 <i>m</i>+1，<i>m</i>−1 都是实数．'
+                "由复数 " + Z + "=<i>a</i>+<i>b</i>" + I + "（<i>a</i>，<i>b</i>∈<b>R</b>）是实数、"
+                "虚数和纯虚数的条件可以确定 <i>m</i> 的取值．</p>")
+            continue
+        if i == 23:
+            raw('<p class="sol">解：（1）当 <i>m</i>−1=0，即 <i>m</i>=1 时，复数 ' + Z +
+                " 是实数．</p>")
+            continue
+        if i == 24:
+            raw('<p class="sol" style="padding-left:2.6em">（2）当 <i>m</i>−1≠0，即 <i>m</i>≠1 时，'
+                "复数 " + Z + " 是虚数．</p>")
+            continue
+        if i == 25:
+            raw('<p class="sol" style="padding-left:2.6em">（3）当 <i>m</i>+1=0，且 <i>m</i>−1≠0，'
+                "即 <i>m</i>=−1 时，复数 " + Z + " 是纯虚数．</p>")
+            continue
+
+        # ── p77 练习 + 7.1.2 ─────────────────────────────────────────────
+        if i == 26:
+            raw('<h2 class="practice">练习</h2>')
+            raw('<p class="sub nj">1．说出下列复数的实部和虚部：−2+' + F("1", "3") + I + "，" +
+                sq("2") + "+" + I + "，" + F("√2", "2") + "，−" + sq("3") + I + "，" + I +
+                "，0．</p>")
+            continue
+        if i == 27:
+            item("2．指出下列各数中，哪些是实数，哪些是虚数，哪些是纯虚数．为什么？")
+            continue
+        if i == 28:
+            raw('<p class="sub nj" style="padding-left:2em;text-indent:0">2+' + sq("7") +
+                "，0.618，" + F("2", "7") + I + "，0，" + I + "，5" + I + "+8，3−9" +
+                sq("2") + I + "，" + I + "（1−" + sq("3") + "），" + sq("2") + "−" +
+                sq("2") + I + "．</p>")
+            continue
+        if i == 29:
+            item("3．求满足下列条件的实数 <i>x</i>，<i>y</i> 的值：")
+            continue
+        if i == 30:
+            sub("（1）（<i>x</i>+<i>y</i>）+（<i>y</i>−1）" + I +
+                "=（2<i>x</i>+3<i>y</i>）+（2<i>y</i>+1）" + I + "；")
+            sub("（2）（<i>x</i>+<i>y</i>−3）+（<i>x</i>−2）" + I + "=0．")
+            continue
+        if i == 31:
+            raw(_h2crop(77, (54, 314, 220, 358), "h712h.png"))
+            continue
+        if i == 32:
+            para("我们知道，实数与数轴上的点一一对应，因此实数可以用数轴上的点来表示．"
+                 "复数有什么几何意义呢？")
+            continue
+        if i == 33:
+            box("think", "思考", "根据复数相等的定义，任何一个复数 " + Z + "=<i>a</i>+<i>b</i>" + I +
+                " 都可以由一个有序实数对（<i>a</i>，<i>b</i>）唯一确定；反之也对．由此你能想到"
+                "复数的几何表示方法吗？")
+            continue
+        if i == 34:
+            para("因为任何一个复数 " + Z + "=<i>a</i>+<i>b</i>" + I +
+                 " 都可以由一个有序实数对（<i>a</i>，<i>b</i>）唯一确定，并且任给一个复数也可以唯一"
+                 "确定一个有序实数对，所以复数 " + Z + "=<i>a</i>+<i>b</i>" + I +
+                 " 与有序实数对（<i>a</i>，<i>b</i>）是一一对应的．而有序实数对（<i>a</i>，<i>b</i>）"
+                 "与平面直角坐标系中的点是一一对应的，所以复数集与平面直角坐标系中的点集之间可以"
+                 "建立一一对应关系．")
+            continue
+        if i == 35:
+            para("如图 7.1-2，点 <i>Z</i> 的横坐标是 <i>a</i>，纵坐标是 <i>b</i>，复数 " + Z +
+                 "=<i>a</i>+<i>b</i>" + I + " 可用点 <i>Z</i>（<i>a</i>，<i>b</i>）表示．这个建立了"
+                 "直角坐标系来表示复数的平面叫做<b>复平面</b>，<i>x</i> 轴叫做<b>实轴</b>，<i>y</i> 轴"
+                 "叫做<b>虚轴</b>．显然，实轴上的点都表示实数；除了原点外，虚轴上的点都表示纯虚数．")
+            raw(_side2(77, (416, 521, 521, 631), "h712.png", "图 7.1-2", 150, None))
+            continue
+        if i in (36, 37):
+            continue
+        if i == 38:
+            para("例如，复平面内的原点（0，0）表示实数 0，实轴上的点（2，0）表示实数 2，虚轴上"
+                 "的点（0，−1）表示纯虚数 −" + I + "，点（−2，3）表示复数 −2+3" + I + " 等．")
+            continue
+
+        # ── p78 一一对应 + 模 ─────────────────────────────────────────────
+        if i == 39:
+            para("按照这种表示方法，每一个复数，有复平面内唯一的一个点和它对应；反过来，复平面"
+                 "内的每一个点，有唯一的一个复数和它对应．由此可知，复数集 C 中的数与复平面内的点"
+                 "按如下方式建立了一一对应关系")
+            link("复数 " + Z + "=<i>a</i>+<i>b</i>" + I + " " + AR +
+                 " 复平面内的点 <i>Z</i>（<i>a</i>，<i>b</i>）")
+            para("这是复数的一种几何意义．")
+            continue
+        if i == 40:
+            box("think", "思考", "在平面直角坐标系中，每一个平面向量都可以用一个有序实数对来表示，"
+                "而有序实数对与复数是一一对应的．你能用平面向量来表示复数吗？")
+            continue
+        if i == 41:
+            para("如图 7.1-3，设复平面内的点 <i>Z</i> 表示复数 " + Z + "=<i>a</i>+<i>b</i>" + I +
+                 "，连接 <i>OZ</i>，显然向量 " + oz + " 由点 <i>Z</i> 唯一确定；反过来，点 <i>Z</i> "
+                 "也可以由向量 " + oz + " 唯一确定．因此，复数集 C 中的数与复平面内以原点为起点的"
+                 "向量建立了如下一一对应关系（实数 0 与零向量对应），即")
+            link("复数 " + Z + "=<i>a</i>+<i>b</i>" + I + " " + AR + " 平面向量 " + oz)
+            para("这是复数的另一种几何意义．")
+            para("为方便起见，我们常把复数 " + Z + "=<i>a</i>+<i>b</i>" + I +
+                 " 说成点 <i>Z</i> 或说成向量 " + oz + "，并且规定，相等的向量表示同一个复数．")
+            raw('<aside class="tip"><p>在本书的第六章，我们提到复数的这种几何表示是由韦塞尔在 '
+                "1797 年提出的．后来，阿尔冈出书对此进行讨论，并得到高斯的认同，因此这种几何表示"
+                "也称阿尔冈图（Argand diagram）．正是这种直观的几何表示，揭开了复数的神秘的、"
+                "不可思议的“面纱”，确立了复数在数学中的地位．</p></aside>")
+            continue
+        if i == 42:
+            raw(_side2(78, (287, 273, 393, 383), "h713.png", "图 7.1-3", 165, None))
+            continue
+        if i in (43, 44):
+            continue
+        if i == 45:
+            para("图 7.1-3 中向量 " + oz + " 的模叫做复数 " + Z + "=<i>a</i>+<i>b</i>" + I +
+                 " 的<b>模</b>（modulus of a complex number）或<b>绝对值</b>，记作 |" + Z +
+                 "| 或 |<i>a</i>+<i>b</i>" + I + "|，即")
+            raw('<p class="eq">|' + Z + "|=|<i>a</i>+<i>b</i>" + I + "|=" +
+                sq("<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup>") + "，</p>")
+            para("其中 <i>a</i>，<i>b</i>∈<b>R</b>．")
+            continue
+        if i == 46:
+            para("如果 <i>b</i>=0，那么 " + Z + "=<i>a</i>+<i>b</i>" + I +
+                 " 是一个实数 <i>a</i>，它的模就等于 |<i>a</i>|（<i>a</i> 的绝对值）．")
+            continue
+
+        # ── p78 例 2 与 p79 共轭复数 ─────────────────────────────────────
+        if i == 47:
+            raw('<div class="example"><p><span class="no">例 2</span><span class="stem">设复数 '
+                "<i>z</i><sub>1</sub>=4+3" + I + "，<i>z</i><sub>2</sub>=4−3" + I +
+                "．</span></p></div>")
+            continue
+        if i == 48:
+            sub("（1）在复平面内画出复数 <i>z</i><sub>1</sub>，<i>z</i><sub>2</sub> 对应的点和向量；")
+            continue
+        if i == 49:
+            sub("（2）求复数 <i>z</i><sub>1</sub>，<i>z</i><sub>2</sub> 的模，并比较它们的模的大小．")
+            continue
+        if i == 50:
+            raw('<p class="sol nj">解：（1）如图 7.1-4，复数 <i>z</i><sub>1</sub>，<i>z</i><sub>2</sub> '
+                "对应的点分别为 <i>Z</i><sub>1</sub>，<i>Z</i><sub>2</sub>，对应的向量分别为 " +
+                ovz + "．</p>")
+            raw(_side2(79, (152, 44, 282, 178), "h714.png", "图 7.1-4", 230, None))
+            raw('<aside class="note"><b>想一想</b><p>点 <i>Z</i><sub>1</sub>，<i>Z</i><sub>2</sub> '
+                "有怎样的关系？</p></aside>")
+            continue
+        if i in (51, 52, 53):
+            continue
+        if i == 54:
+            raw('<p class="sol nj" style="padding-left:2.6em">（2）|<i>z</i><sub>1</sub>|=|4+3' + I +
+                "|=" + sq("4<sup>2</sup>+3<sup>2</sup>") + "=5，</p>")
+            raw('<p class="sol nj" style="padding-left:5.2em">|<i>z</i><sub>2</sub>|=|4−3' + I +
+                "|=" + sq("4<sup>2</sup>+（−3）<sup>2</sup>") + "=5．</p>")
+            continue
+        if i == 55:
+            para("所以 |<i>z</i><sub>1</sub>|=|<i>z</i><sub>2</sub>|．")
+            continue
+        if i == 56:
+            continue
+        if i == 57:
+            para("一般地，当两个复数的实部相等，虚部互为相反数时，这两个复数叫做互为"
+                 "<b>共轭复数</b>（conjugate complex number）．虚部不等于 0 的两个共轭复数也叫做"
+                 "共轭虚数．复数 " + Z + " 的共轭复数用 " + zb + " 表示，即如果 " + Z +
+                 "=<i>a</i>+<i>b</i>" + I + "，那么 " + zb + "=<i>a</i>−<i>b</i>" + I + "．")
+            continue
+        if i == 58:
+            box("think", "思考", "如果 <i>z</i><sub>1</sub>，<i>z</i><sub>2</sub> 是共轭复数，"
+                "那么在复平面内它们所对应的点有怎样的关系？")
+            continue
+        if i == 59:
+            raw('<div class="example"><p><span class="no">例 3</span><span class="stem">设 ' + Z +
+                "∈C，在复平面内 " + Z + " 对应的点为 <i>Z</i>，那么满足下列条件的点 <i>Z</i> 的"
+                "集合是什么图形？</span></p></div>")
+            continue
+        if i == 60:
+            raw('<p class="sub" style="padding-left:2em"><span class="qcol">（1）|' + Z +
+                "|=1；</span><span class=\"qcol\">（2）1&lt;|" + Z + "|&lt;2．</span></p>")
+            continue
+        if i == 61:
+            raw('<p class="sol">解：（1）由 |' + Z + "|=1 得，向量 " + oz + " 的模等于 1，所以满足"
+                "条件 |" + Z + "|=1 的点 <i>Z</i> 的集合是以原点 <i>O</i> 为圆心，以 1 为半径的圆．</p>")
+            continue
+        if i == 62:
+            raw('<p class="sol nj" style="padding-left:2.6em">（2）不等式 1&lt;|' + Z + "|&lt;2 可化为"
+                "不等式组</p>")
+            raw('<p class="eq">' + _sys(["|" + Z + "|&lt;2，", "|" + Z + "|&gt;1．"]) + "</p>")
+            raw('<p class="sol nj" style="padding-left:2em">不等式 |' + Z + "|&lt;2 的解集是圆 |" + Z +
+                "|=2 的内部所有的点组成的集合，"
+                "不等式 |" + Z + "|&gt;1 的解集是圆 |" + Z + "|=1 外部所有的点组成的集合，"
+                "这两个集合的交集，就是上述不等式组的解集，也就是满足条件 1&lt;|" + Z +
+                "|&lt;2 的点 <i>Z</i> 的集合．容易看出，所求的集合是以原点 <i>O</i> 为圆心，"
+                "以 1 及 2 为半径的两个圆所夹的圆环，但不包括圆环的边界（图 7.1-5）．</p>")
+            continue
+        if i == 63:
+            raw(_side2(79, (396, 506, 528, 632), "h715.png", "图 7.1-5", 215, None))
+            continue
+        if i == 64:
+            continue
+
+        # ── p80 练习 ─────────────────────────────────────────────────────
+        if i == 65:
+            raw('<h2 class="practice">练习</h2>')
+            item("1．说出图中复平面内各点所表示的复数（每个小方格的边长为 1）．")
+            raw(_side2(80, (378, 80, 531, 218), "h71q1.png", "（第 1 题）", 245, None))
+            continue
+        if i == 66:
+            item("2．在复平面内，描出表示下列复数的点：")
+            continue
+        if i == 67:
+            raw('<p class="sub nj" style="padding-left:2em">（1）2+5' + I + "；　（2）−3+2" + I +
+                "；　（3）2−4" + I + "；</p>")
+            continue
+        if i == 68:
+            raw('<p class="sub nj" style="padding-left:2em">（4）−3−' + I + "；　（5）5；　（6）−3" +
+                I + "．</p>")
+            continue
+        if i == 69:
+            item("3．已知复数 2+" + I + "，−2+4" + I + "，−2" + I + "，4，" + F("3", "2") +
+                 "−4" + I + "，")
+            continue
+        if i == 70:
+            sub("（1）在复平面内画出这些复数对应的向量；")
+            continue
+        if i == 71:
+            continue
+        if i == 72:
+            sub("（2）求这些复数的模．")
+            continue
+        if i == 73:
+            continue
+
+        # ── p80–p81 习题 7.1 ────────────────────────────────────────────
+        if i == 74:
+            raw('<h2 class="practice">习题 7.1</h2>')
+            continue
+        if i == 75:
+            grp("复习巩固")
+            continue
+        if i == 76:
+            item("1．符合下列条件的复数一定存在吗？若存在，请举出例子；若不存在，请说明理由．")
+            continue
+        if i == 77:
+            raw('<p class="sub nj" style="padding-left:2em">（1）实部为 −' + sq("2") +
+                " 的虚数；　（2）虚部为 −" + sq("2") + " 的虚数；　（3）虚部为 −" + sq("2") +
+                " 的纯虚数．</p>")
+            continue
+        if i in (78, 79):
+            continue
+        if i == 80:
+            item("2．当实数 <i>m</i> 取什么值时，复数（<i>m</i><sup>2</sup>−5<i>m</i>+6）+"
+                 "（<i>m</i><sup>2</sup>−3<i>m</i>）" + I + " 是下列数？")
+            continue
+        if i == 81:
+            raw('<p class="sub nj" style="padding-left:2em">（1）实数；　（2）虚数；　（3）纯虚数．</p>')
+            continue
+        if i in (82, 83):
+            continue
+        if i == 84:
+            item("3．求适合下列方程的实数 <i>x</i> 与 <i>y</i> 的值：")
+            continue
+        if i == 85:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（1）（3<i>x</i>+2<i>y</i>）'
+                "+（5<i>x</i>−<i>y</i>）" + I + "=17−2" + I + "；</span>"
+                '<span class="qcol">（2）（<i>x</i>+<i>y</i>−3）+（<i>x</i>−4）' + I +
+                "=0．</span></p>")
+            continue
+        if i == 86:
+            item("4．如果 <i>P</i> 是复平面内表示复数 <i>a</i>+<i>b</i>" + I +
+                 "（<i>a</i>，<i>b</i>∈<b>R</b>）的点，分别指出在下列条件下点 <i>P</i> 的位置．")
+            continue
+        if i == 87:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（1）<i>a</i>&gt;0，'
+                "<i>b</i>&gt;0；</span><span class=\"qcol\">（2）<i>a</i>&lt;0，<i>b</i>&gt;0；</span></p>")
+            continue
+        if i == 88:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（3）<i>a</i>=0，'
+                "<i>b</i>≤0；</span><span class=\"qcol\">（4）<i>b</i>&lt;0．</span></p>")
+            continue
+        if i == 89:
+            raw('<p class="sub nj">5．求复数 <i>z</i><sub>1</sub>=3+4' + I +
+                " 及 <i>z</i><sub>2</sub>=" +
+                F("1", "2") + "−" + sq("2") + I + " 的模，并比较它们的模的大小．</p>")
+            continue
+        if i == 90:
+            grp("综合运用")
+            continue
+        if i == 91:
+            item("6．当实数 <i>m</i> 取什么值时，复平面内表示复数 " + Z + "=（<i>m</i><sup>2</sup>−"
+                 "8<i>m</i>+15）+（<i>m</i><sup>2</sup>−5<i>m</i>−14）" + I +
+                 " 的点分别满足下列条件？")
+            continue
+        if i == 92:
+            sub("（1）位于第四象限；")
+            continue
+        if i == 93:
+            sub("（2）位于第一象限或第三象限；")
+            continue
+        if i == 94:
+            sub("（3）位于直线 <i>y</i>=<i>x</i> 上．")
+            continue
+        if i == 95:
+            item("7．在复平面内，<i>O</i> 是原点，向量 " + _v("O", "A") + " 对应的复数是 2+" + I + "．")
+            continue
+        if i == 96:
+            sub("（1）如果点 <i>A</i> 关于实轴的对称点为点 <i>B</i>，求向量 " + _v("O", "B") +
+                " 对应的复数；")
+            continue
+        if i == 97:
+            sub("（2）如果（1）中点 <i>B</i> 关于虚轴的对称点为点 <i>C</i>，求点 <i>C</i> 对应的复数．")
+            continue
+        if i == 98:
+            item("8．设 " + Z + "∈C，在复平面内 " + Z + " 对应的点为 <i>Z</i>，那么满足下列条件的"
+                 "点 <i>Z</i> 的集合是什么图形？")
+            continue
+        if i == 99:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（1）|' + Z +
+                "|=3；</span><span class=\"qcol\">（2）2≤|" + Z + "|&lt;5．</span></p>")
+            continue
+        if i == 100:
+            item("9．如果复数 " + Z + " 的实部为正数，虚部为 3，那么在复平面内，复数 " + Z +
+                 " 对应的点应位于怎样的图形上？")
+            continue
+        if i == 101:
+            grp("拓广探索")
+            continue
+        if i == 102:
+            item("10．已知复数 " + Z + " 的虚部为 " + sq("3") + "，在复平面内复数 " + Z +
+                 " 对应的向量的模为 2，求这个复数 " + Z + "．")
+            continue
+        if i == 103:
+            item("11．在复平面内指出与复数 <i>z</i><sub>1</sub>=1+2" + I +
+                 "，<i>z</i><sub>2</sub>=" + sq("2") + "+" + sq("3") + I +
+                 "，<i>z</i><sub>3</sub>=" + sq("3") + "−" + sq("2") + I +
+                 "，<i>z</i><sub>4</sub>=−2+" + I + " 对应的点 <i>Z</i><sub>1</sub>，"
+                 "<i>Z</i><sub>2</sub>，<i>Z</i><sub>3</sub>，<i>Z</i><sub>4</sub>．判断这 4 个点"
+                 "是否在同一个圆上，并证明你的结论．")
+            continue
+        if i == 104:
             continue
     return out
 
