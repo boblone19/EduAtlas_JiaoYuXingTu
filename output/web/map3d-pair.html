@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>教育星图 · 星系群</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -25,9 +26,9 @@
   #crumb i{color:#62799a;font-size:11px;font-style:normal}
   #crumb .crumb-axis{flex:0 1 auto;min-width:0;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #chips{right:20px;top:18px;display:flex;gap:8px;pointer-events:auto}
-  .chip{font-size:12.5px;padding:6px 12px;border-radius:20px;cursor:pointer;
+  .chip{font-size:12.5px;padding:6px 12px;border-radius:20px;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;
     border:1px solid rgba(140,170,230,.22);background:rgba(11,17,30,.72);
-    color:#94a8c4;backdrop-filter:blur(8px);transition:.18s;user-select:none;white-space:nowrap}
+    color:#94a8c4;backdrop-filter:blur(8px);transition:.18s;user-select:none;white-space:nowrap;box-sizing:border-box}
   .chip:hover{border-color:rgba(160,200,255,.5);color:#dfe9ff}
   .chip.on{background:rgba(28,50,92,.9);border-color:rgba(120,180,255,.55);color:#dcebff}
   .chip.off{opacity:.42;text-decoration:line-through}
@@ -42,19 +43,20 @@
   #search::placeholder{color:#78929e}
   #search:focus{border-color:rgba(160,200,255,.55)}
   button:focus-visible,a:focus-visible,#card .x:focus-visible{outline:2px solid rgba(160,200,255,.82);outline-offset:2px;border-radius:8px}
-  #search-results{position:absolute;top:38px;left:50%;transform:translateX(-50%);width:310px;max-height:330px;
+  #search-results{position:absolute;top:38px;left:50%;transform:translateX(-50%);width:310px;max-width:calc(100vw - 24px);max-height:min(330px, calc(100vh - 96px));box-sizing:border-box;
     overflow:auto;display:none;border-radius:14px;background:rgba(7,12,20,.96);
     border:1px solid rgba(110,160,220,.26);box-shadow:0 18px 60px rgba(0,0,0,.6);backdrop-filter:blur(12px);
     animation:panelFade .16s ease}
   #search-results .sr-group{padding:8px 12px 2px;font-size:10.5px;letter-spacing:.14em;color:#78929e}
   .sr-item{display:block;width:100%;padding:7px 12px;border:0;background:none;color:#d3e6ef;
-    font-size:12.5px;text-align:left;cursor:pointer}
+    font-size:12.5px;text-align:left;cursor:pointer;min-width:0}
   .sr-item:hover{background:rgba(40,70,130,.45);color:#fff}
-  .sr-item .sr-sub{display:block;margin-top:1px;font-size:10.5px;color:#78929e}
+  .sr-item span{min-width:0;overflow-wrap:anywhere}
+  .sr-item .sr-sub{display:block;margin-top:1px;font-size:10.5px;color:#78929e;overflow-wrap:anywhere}
   .sr-empty{padding:12px;color:#78929e;font-size:12px}
-  #empty{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:8;display:none;
+  #empty{position:fixed;left:50%;top:42%;transform:translateX(-50%);z-index:8;display:none;max-width:calc(100vw - 32px);
     padding:9px 14px;border-radius:12px;background:rgba(9,15,26,.86);border:1px solid rgba(120,160,220,.24);
-    color:#b9cbe2;font-size:12.5px;pointer-events:none}
+    color:#b9cbe2;font-size:12.5px;line-height:1.6;pointer-events:none;text-align:center;overflow-wrap:anywhere}
   #bottom-hud{position:fixed;left:480px;right:56px;bottom:14px;z-index:6;display:flex;
     flex-direction:column;align-items:center;gap:7px;pointer-events:none}
   #hint{position:static;font-size:11.5px;color:#60768f;
@@ -73,7 +75,7 @@
   #legend .ring{width:8px;height:8px;border-radius:50%;background:none;border:1px solid #ffc478}
   #legend .dash{width:8px;height:8px;border-radius:50%;background:none;border:1px dashed #7fd8e8}
   #legend .gring{width:8px;height:8px;border-radius:50%;background:none;border:1px solid #7ed6a0}
-  #tip{position:fixed;z-index:20;max-width:320px;padding:9px 12px;border-radius:9px;
+  #tip{position:fixed;z-index:20;max-width:min(320px, calc(100vw - 20px));padding:9px 12px;border-radius:9px;box-sizing:border-box;
     background:rgba(7,12,20,.94);border:1px solid rgba(110,160,220,.26);
     font-size:12.5px;line-height:1.6;color:#dce8f6;pointer-events:none;display:none;
     box-shadow:0 8px 30px rgba(0,0,0,.6);backdrop-filter:blur(10px);
@@ -88,11 +90,14 @@
     opacity:0;transform:translateX(12px);pointer-events:none;
     transition:opacity .22s ease,transform .22s ease}
   #card.show{opacity:1;transform:none;pointer-events:auto}
-  #card h3{font-size:14.5px;font-weight:600;color:#e6eefc;line-height:1.5;padding-right:20px}
-  #card .meta{margin-top:6px;font-size:11.5px;color:#7d96a2;letter-spacing:.04em}
+  #card::-webkit-scrollbar{width:8px}
+  #card::-webkit-scrollbar-thumb{background:rgba(120,150,190,.28);border-radius:8px}
+  #card::-webkit-scrollbar-track{background:transparent}
+  #card h3{font-size:14.5px;font-weight:600;color:#e6eefc;line-height:1.5;padding-right:20px;overflow-wrap:anywhere;overflow:hidden}
+  #card .meta{margin-top:6px;font-size:11.5px;color:#7d96a2;letter-spacing:.04em;min-width:0;overflow-wrap:anywhere}
   #card .k{font-size:11px;letter-spacing:.14em;color:#688592;margin:15px 0 6px}
   #card ul{list-style:none}
-  #card li{padding:4px 0 4px 12px;position:relative;color:#bcd4de;font-size:12.5px}
+  #card li{padding:4px 0 4px 12px;position:relative;color:#bcd4de;font-size:12.5px;min-width:0;overflow-wrap:anywhere}
   #card li:before{content:"";position:absolute;left:0;top:11px;width:4px;height:4px;
     border-radius:50%;background:#3f6a76}
   #card li .pg{float:right;margin-left:8px;color:#7b98a8;font-size:10.5px;letter-spacing:.02em}
@@ -107,9 +112,9 @@
   #card .more{margin:2px 0 0 12px;color:#78929e;font-size:11px}
   #card .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;
     background:rgba(70,140,190,.18);color:#9ccbe8;margin:2px 4px 2px 0}
-  #card .why{color:#78929e;font-size:11.5px;margin-top:2px}
+  #card .why{color:#78929e;font-size:11.5px;margin-top:2px;overflow-wrap:anywhere}
   #card .covnote{margin:9px 0 2px;padding:8px 10px;border-left:2px solid rgba(127,216,232,.55);
-    background:rgba(127,216,232,.07);border-radius:6px;color:#b9c8d4;font-size:11.5px;line-height:1.62}
+    background:rgba(127,216,232,.07);border-radius:6px;color:#b9c8d4;font-size:11.5px;line-height:1.62;overflow-wrap:anywhere}
   #card .covnote.cn{border-left-color:rgba(255,196,120,.62);background:rgba(255,196,120,.07)}
   #card .covnote.pre{border-left-color:rgba(126,214,160,.62);background:rgba(126,214,160,.07)}
 #card .covnote.hs{border-left-color:rgba(240,193,110,.62);background:rgba(240,193,110,.07)}
@@ -120,7 +125,7 @@
   #card .binary-badge{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:20px;font-size:10.5px;
     letter-spacing:.08em;color:#d8c6ff;background:rgba(151,118,255,.16);border:1px solid rgba(177,151,255,.32);vertical-align:2px}
   #card .attrnote{margin:9px 0 2px;padding:8px 10px;border-left:2px solid rgba(177,151,255,.58);
-    background:rgba(151,118,255,.07);border-radius:6px;color:#c9c2dd;font-size:11.5px;line-height:1.62}
+    background:rgba(151,118,255,.07);border-radius:6px;color:#c9c2dd;font-size:11.5px;line-height:1.62;overflow-wrap:anywhere}
   #card .attrnote .attr-title{color:#e1d8ff;font-weight:600;margin-bottom:4px}
   #card .attrnote ul{margin:2px 0 4px}
   #card .attrnote li{padding:2px 0 2px 12px;color:#d3cde4}
@@ -205,7 +210,7 @@
 </div>
 <div id="bottom-hud">
   <div id="legend"></div>
-  <div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入星系 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（一缕一个域，与 Marble 的 domain 同义）：数学 12（同一条缕从一年级上长到九年级下）· 语文 8 · 英语 7 · 物理 4 · 化学 3</div>
+  <div class="hud" id="hint">拖动旋转 · 滚轮缩放 · 点盘进入 · 金环教材独有 · 青虚环 Marble 独有 · 绿环学前有 · 星缕＝知识域</div>
 </div>
 <div id="empty"></div>
 <div id="tip"></div>
@@ -461,7 +466,9 @@ function updateEmpty(){
   const g = G[focus];
   const anyVisible = g.pts.some(p=>pointActive(g,p));
   emptyEl.style.display = anyVisible ? "none" : "block";
-  if(!anyVisible) emptyEl.textContent = "当前筛选没有可见星点，请恢复部分科目或标尺标签";
+  if(!anyVisible) emptyEl.textContent = filterCount() > 0
+    ? "当前筛选没有可见星点，点击顶部「全部」恢复部分科目或标尺标签"
+    : "当前星系暂时没有可见星点";
 }
 // D-213：环生长。进盘 / 切科目时把时刻记下来，drawRings 按"li×80ms 依次点亮"往外铺，
 // 一根尺从里往外长出来 = "越外面越大/越晚读"，这层意思用动画讲比用文字讲省
@@ -1022,7 +1029,8 @@ function drawStars(g){
     if(inCell) dim *= (p.c===focusCell ? 1 : 0.16);
     if(!pointActive(g, p)) dim *= 0.14;
     const lk = legendEff();
-    if(lk){
+    const legendProtected = selected || hovered || neighbor;
+    if(lk && !legendProtected){
       if(!legendMatch(g,p,lk)) dim *= 0.14;
       else if(pointActive(g,p)) dim = Math.min(dim*1.08, 1);
     }
@@ -1931,10 +1939,10 @@ function crumb(){
 }
 function hint(){
   hintEl.innerHTML = focus<0
-    ? "拖动旋转 · 滚轮缩放 · 点一朵盘飞进去 · 金环＝教材独有，青虚环＝Marble 独有，绿环＝学前有 · 星缕＝知识域（数学 12 · 语文 8 · 英语 7 · 物理 4 · 化学 3）"
+    ? "拖动旋转 · 滚轮缩放 · 点盘进入 · 金环教材独有 · 青虚环 Marble 独有 · 绿环学前有 · 星缕＝知识域"
     : (focusCell<0
-        ? "点子星云就地展开 · 点科目/标尺标签可熄灭对应内容，再点恢复 · 双击标尺看本环清单 · 压住一缕＝点亮这缕的知识域 · Esc 退回两朵并排"
-        : "实线＝强依赖 · 虚线＝弱关联 · 卡里列先会（它靠谁）/ 解锁（谁靠它） · Esc 退回星系 ·「← 星系群」回到两朵并排");
+        ? "点子星云展开 · 点标签熄灭/恢复 · 双击标尺看清单 · Esc 退回两朵并排"
+        : "实线强依赖 · 虚线弱关联 · 先会/解锁见星卡 · Esc 退回星系");
 }
 
 let last = performance.now();
@@ -2148,13 +2156,14 @@ function hit(x,y){
 const tip = document.getElementById("tip");
 function placed(x,y){
   const pad=10, gap=14;
-  const tipW=Math.min(320, tip.offsetWidth || 320);
-  const tipH=tip.offsetHeight || 60;
+  const viewW=Math.max(120, W-pad*2);
+  const tipW=Math.min(320, viewW, tip.offsetWidth || 320);
+  const tipH=Math.min(tip.offsetHeight || 60, H-pad*2);
   let left=x+gap;
-  if(left+tipW > W-pad) left=x-gap-tipW;
+  if(left+tipW > W-pad || x < pad+gap) left=x-gap-tipW;
   left=Math.max(pad, Math.min(left, W-tipW-pad));
   let top=y+gap;
-  if(top+tipH > H-pad) top=y-gap-tipH;
+  if(top+tipH > H-pad || y < pad+gap) top=y-gap-tipH;
   top=Math.max(pad, Math.min(top, H-tipH-pad));
   tip.style.left=left+"px"; tip.style.top=top+"px";
 }
