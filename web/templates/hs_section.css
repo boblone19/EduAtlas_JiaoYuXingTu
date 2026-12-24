@@ -32,7 +32,9 @@ h1.sec .num{font-family:"Times New Roman",serif;margin-right:12px}
 letter-spacing:.04em}
 p{margin:0 0 15px;text-indent:2em;text-align:justify}
 /* 习题与练习的小问行：教材题目之间只隔半行，不沿用正文 p 的 15px 下边距 */
-p.sub{text-indent:0;padding-left:2em;margin:0 0 7px}
+p.sub{text-indent:0;padding-left:2em;margin:0 0 7px;line-height:2}
+/* 习题小问里的竖式分式：按中线对齐并给足行高，不然分子分母会挤成一团 */
+p.sub .frac{vertical-align:middle}
 .box{clear:right;position:relative;border-radius:3px;padding:28px 26px 18px;margin:20px 0 24px}
 .box .tag{position:absolute;left:0;top:0;font-family:"Microsoft YaHei",sans-serif;font-size:13.5px;
 font-weight:600;letter-spacing:.12em;padding:5px 18px 6px;border-radius:0 0 12px 0}
@@ -115,10 +117,12 @@ table.ntab.mtx tbody th{background:#eef3f9;text-align:left;font-weight:400;width
 vertical-align:middle}
 table.ntab.mtx td{text-align:center;vertical-align:middle}
 table.ntab.mtx td img{display:block;margin:2px auto;max-width:96%}
+/* width:max-content：在 text-align:justify 的段落里（例题题干 .stem）inline-block
+   会被撑到整行可用宽，分子那条 border-bottom 就成了一条长横线。 */
 .frac{display:inline-block;vertical-align:-0.45em;text-align:center;font-size:.92em;margin:0 2px;
 line-height:1.15}
-.frac .fn{display:block;padding:0 3px;border-bottom:1px solid currentColor}
-.frac .fd{display:block;padding:0 3px}
+.frac .fn{display:table;margin:0 auto;padding:0 3px;border-bottom:1px solid currentColor}
+.frac .fd{display:table;margin:0 auto;padding:0 3px}
 .frac.sm{font-size:.74em;vertical-align:-.4em}
 .frac.sm .fn{padding:0 2px}
 /* 幂函数的分数指数 x^(1/2)：竖式分式塞进上标位，不缩字号就会把整行行高撑开 */
@@ -131,6 +135,9 @@ p.eq .frac{vertical-align:middle}
 /* 教材把推导摆成居中的独立行（「⇒（a-b）+（b-c）>0」这种），不缩进 */
 p.eq{text-align:center;text-indent:0;margin:9px 0}
 p.calc{text-indent:0;margin:9px 0;padding-left:0;line-height:2}
+/* 带竖式分式的正文段：justify 会把 .frac 这个 inline-block 的可用宽算成整行剩余宽，
+   分子那条 border-bottom 就横贯过去。这类段落改成左对齐，分式才收得回内容宽。 */
+p.nj{text-align:left;text-justify:none}
 /* 公式编号（1）在教材里是行末右对齐的小字，不跟着公式居中 */
 p.eq .tag{float:right;font-size:.9em;color:#5a5a66}
 /* 习题里的三档小标题（复习巩固／综合运用／拓广探索）：教材是蓝字加圆圈图标 */
