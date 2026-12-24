@@ -158,45 +158,103 @@ ACT_TITLE_MIN = 19.0
 INTRO_RE = re.compile(r"^(第[一二三四五六七八九十]+单元|整本书阅读|古诗词诵读|单元学习任务|单元研习任务)")
 
 # 靠灰底 / 画线承载的版块（表格、方框+箭头的结构图）补回页面。
-# 抽取层只看得见字，看不见「这些字在一个表格里」——灰底表整块消失（连表题都没有），
-# 结构图的字会留下、但挤成几段普通段落、箭头方向全丢。这类版块一律按坐标裁图。
-#   (印刷页, 裁图矩形, 图片名, 插在哪个页号的首块之前, 要删掉的正文段前缀)
+# 抽取层只看得见字，看不见「这些字在一个表格里」：灰底表的字要么整块消失（表内 10pt
+# 不在正文口径），要么留下却挤成乱序段落；结构图的字留下、箭头方向全丢。
+# 这类版块一律按坐标裁图，矩形同时用作抽取阶段的「跳过区域」，表内文字不进正文。
+#   (印刷页, 裁图矩形, 图片名, 落位方式)
+# 图片插在「第一个 (页, 行首 y) 严格在矩形右下角之后」的块之前 —— 也就是教材上的原位。
 FIGURES = {
-    "chn-a-g1a-act-u4": [
-        # 附一在 p72 页底，附件二在 p73 顶部：两张都落在「二 家乡文化生活现状调查」之前
-        (72, (58, 602, 530, 776), "chn-tab-1-1.png", 73, ()),
-        (73, (60, 56, 538, 236), "chn-tab-1-2.png", 73, ()),
-        # 附三在 p74 顶部，落在「三 参与家乡文化建设」之前
-        (74, (58, 57, 530, 400), "chn-tab-1-3.png", 74, ()),
+    "chn-a-g1a": [
+        (72, (58, 602, 530, 776), "chn-tab-1-1.png", ()),   # 附一 访谈记录表
+        (73, (60, 56, 538, 236), "chn-tab-1-2.png", ()),    # 附二 历史建筑登记表
+        (74, (58, 57, 530, 400), "chn-tab-1-3.png", ()),    # 附三 调查报告结构表
+        (81, (66, 596, 537, 746), "chn-tab-g1a-81.png", ()),  # 整本书阅读·概念对照表
+        (82, (58, 52, 530, 277), "chn-tab-g1a-82.png", ()),   # 同表下半
     ],
-    "chn-a-x1-act-u4": [
-        # 论证结构图在 p97 页底：图里的五个框已经被抽成正文段，插图标、按前缀删掉那几段
-        (97, (86, 594, 518, 734), "chn-fig-x1-1.png", 97,
-         ("论据2：", "隐含前提2：", "论据1：", "隐含前提1：", "论点：")),
+    "chn-a-g1b": [
+        # 一词多义表：教材印在 p19，但那段文字属「单元学习任务·四」的示例，
+        # 课文页（1-3）里同样收了这段（既有的页归属问题），所以这里只跳过抽取、
+        # 不插图，图统一插到单元任务页的锚点处（见 TASK_FIGS）。
+        (19, (105, 52, 499, 348), None, ()),
+    ],
+    "chn-a-x1": [
+        (90, (83, 404, 531, 670), "chn-tab-x1-90.png", ()),   # 布恩迪亚家族人物表
+        (97, (86, 594, 518, 734), "chn-fig-x1-1.png", ()),    # 论证结构图
+    ],
+}
+
+# 单元任务页里的表格：正文是纯文本（无页/纵向位置），只能按「段落锚点」插图。
+#   (锚点串, 图片名, 印刷页, 裁图矩形)
+# 插在「最后一条含锚点串的段落」之后。锚点取表前正文的末句片段，不用标题，
+# 免得同页多个小标题撞车。
+TASK_FIGS = {
+    "chn-a-g1b": [
+        ("制作卡片", "chn-tab-g1b-19.png", 19, (105, 52, 499, 348)),
+        ("可以参考", "chn-tab-g1b-154.png", 154, (78, 52, 508, 206)),
+    ],
+    "chn-a-x1": [
+        ("以卡片或表格的形式", "chn-tab-x1-53.png", 53, (86, 623, 540, 752)),
+    ],
+    "chn-a-x3": [
+        ("参考下列示例", "chn-tab-x3-89.png", 89, (86, 645, 540, 748)),
     ],
 }
 
 
-def apply_figures(key: str, pieces: list) -> int:
-    """把 FIGURES 里的版块裁成 PNG、插进对应篇的块树。返回插了几张。"""
-    specs = FIGURES.get(key) or FIGURES.get(re.sub(r"\.html$", "", key))
-    if not specs:
-        return 0
+def attach_task_figs(book_code: str, paras: list, span: tuple) -> list:
+    """任务页按锚点插表图；找不到锚点就贴到页末（不能丢图）。
+
+    `span` 是本单元的印刷页区间，只处理落在这个区间里的图 —— 一册的清单共享，
+    别的单元的任务页不该在这儿试落位。
+    """
+    out = list(paras)
+    a, b = span
+    for anchor, name, page, rect in TASK_FIGS.get(book_code, []):
+        if not (a <= page <= b):
+            continue
+        CL.crop_png(BOOK_DOC, page + PAGE_OFF, rect, OUT / "img" / name)
+        fig = ('<figure class="fig"><img src="img/%s" alt="教材原表（图）" '
+               'style="width:min(100%%,%dpx)"></figure>'
+               % (name, int((rect[2] - rect[0]) * 1.62)))
+        idx = None
+        for i, p in enumerate(out):
+            if anchor in p:
+                idx = i
+        if idx is None:
+            out.append(fig)
+        else:
+            out.insert(idx + 1, fig)
+    return out
+
+
+def figs_of(book_code: str) -> list:
+    """本册的图表清单：印刷页 → doc 索引，与抽取阶段同口径。"""
+    return [(page + PAGE_OFF, rect, name, drops) for page, rect, name, drops
+            in FIGURES.get(book_code, [])]
+
+
+def fig_skips(book_code: str, pages) -> list:
+    """本课/本单元范围内需要「跳过抽取」的矩形（表内文字不进正文）。"""
+    return [(pno, rect) for pno, rect, _, _ in figs_of(book_code) if pno in pages]
+
+
+def apply_figures(book_code: str, pieces: list, pages) -> int:
+    """把本册图表裁成 PNG、按教材位置插进对应篇的块树。返回插了几张。
+
+    只处理本课/本单元覆盖的页：一册的图表清单是共享的，别的页不该在这页上试落位。
+    """
     n = 0
-    for page, rect, name, anchor, drops in specs:
+    for pno, rect, name, _drops in figs_of(book_code):
+        if pno not in pages or name is None:
+            continue
         dst = OUT / "img" / name
-        CL.crop_png(BOOK_DOC, page + PAGE_OFF, rect, dst)
+        CL.crop_png(BOOK_DOC, pno, rect, dst)
         blk = {"t": "fig", "src": "img/" + name, "w": int((rect[2] - rect[0]) * 1.62)}
         placed = False
         for pc in pieces:
             blocks = pc["blocks"]
-            if drops:
-                blocks[:] = [b for b in blocks
-                             if not (b["t"] == "p" and b.get("text", "").strip()
-                                     .startswith(drops))]
-            # 块上的 page 是 doc 索引（抽取阶段传的就是 p + PAGE_OFF），锚点写的是印刷页
             idx = next((i for i, b in enumerate(blocks)
-                        if (b.get("page") or 0) >= anchor + PAGE_OFF), None)
+                        if ((b.get("page") or 0), (b.get("y") or 0)) > (pno, rect[3])), None)
             if idx is None:
                 continue
             blocks.insert(idx, dict(blk))
@@ -204,7 +262,9 @@ def apply_figures(key: str, pieces: list) -> int:
             n += 1
             break
         if not placed:
-            print("  ! 图 %s 没找到落位（anchor p%d）" % (name, anchor))
+            # 表在该课最后一页的页底（后面没有正文块了）：贴到末篇末尾，不能丢图
+            pieces[-1]["blocks"].append(dict(blk))
+            n += 1
     return n
 
 
@@ -272,7 +332,7 @@ def build_unit_extras(book: dict, unit: dict, tag_kind: str) -> dict:
     pieces = CL.extract_pieces(BOOK_DOC, pages, tag="%s u%s %s" % (book["code"], unit["no"], tag_kind),
                                title_size=(RECITAL_MIN if tag_kind == RECITAL_KEY
                                            else RECITAL_MIN if act else None),
-                               act_mode=act)
+                               act_mode=act, skip_rects=fig_skips(book["code"], pages))
     if not pieces:
         print("  ! %s u%s %s 抽不出篇（p%d-%d）" % (book["code"], unit["no"], tag_kind, a, b))
         return {}
@@ -293,7 +353,7 @@ def build_unit_extras(book: dict, unit: dict, tag_kind: str) -> dict:
         return {}
     part_intro = "".join(intro_html(pc, hide_head=act) for pc in intro)
     key = extras_key(book["code"], unit, tag_kind)
-    n_fig = apply_figures(key, pieces)
+    n_fig = apply_figures(book["code"], pieces, pages)
     # 诗行还原（短行居中）只给诵读单元；整本书阅读与活动单元是散文，
     # 误用会把「任务1…」「一记录家乡的人和物」整成居中短行。
     vf = tag_kind == RECITAL_KEY
@@ -401,9 +461,11 @@ def build_lesson(book: dict, unit: dict, lesson: dict) -> dict:
     off = PAGE_OFF
     a, b = lesson_range(book, unit, lesson)
     pages = [p + off for p in range(a, b + 1)]
-    pieces = CL.extract_pieces(doc, pages, tag="%s u%s k%s" % (book["code"], unit["no"], lesson["no"]))
+    pieces = CL.extract_pieces(doc, pages, tag="%s u%s k%s" % (book["code"], unit["no"], lesson["no"]),
+                               skip_rects=fig_skips(book["code"], pages))
     if not pieces:
         return {}
+    apply_figures(book["code"], pieces, pages)
     body = "\n".join(piece_html(pc, i, len(pieces)) for i, pc in enumerate(pieces))
     body += tail_html(pieces[-1])
     names = " · ".join(p["title"] for p in lesson["pieces"])
@@ -655,8 +717,8 @@ def unit_task_page(book: dict, unit: dict, last_info: dict) -> str:
         return ""
     n = UNIT_NUM[unit["no"]]
     key = "%s-u%s-task" % (book["code"], n)
-    paras = "".join(task_paras(task["text"]))
     a, b = last_info["pages"]
+    paras = "".join(attach_task_figs(book["code"], task_paras(task["text"]), (a, b)))
     page = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

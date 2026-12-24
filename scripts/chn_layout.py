@@ -318,8 +318,10 @@ def _emit_body(blocks: list, part: list, sub_heads: bool = False,
         if prose:
             b = _join_rows(prose)
             b["t"] = "p"
-            # 块起始页：插图要按页号落位（表格所在页的版块没有文字，只能靠页边界定位）
+            # 块起始页与行首 y：插图要按「教材上的位置」落位（表格所在页的版块没有文字，
+            # 只能靠页号 + 纵向位置定位）
             b["page"] = prose[0].get("page")
+            b["y"] = prose[0].get("y0")
             blocks.append(b)
             prose.clear()
 
@@ -344,7 +346,7 @@ def _emit_body(blocks: list, part: list, sub_heads: bool = False,
                 if r not in rest:
                     flush()
                     blocks.append({"t": "h3", "text": r["text"].strip(), "marks": r["marks"],
-                                   "page": r.get("page")})
+                                   "page": r.get("page"), "y": r.get("y0")})
                     continue
                 if verse:
                     blocks.append({"t": "verse", "text": r["text"], "marks": r["marks"]})
@@ -373,7 +375,7 @@ def _emit_body(blocks: list, part: list, sub_heads: bool = False,
             flush()
             for l in rows:
                 blocks.append({"t": "verse", "text": l["text"], "marks": l["marks"],
-                               "page": l.get("page")})
+                               "page": l.get("page"), "y": l.get("y0")})
             continue
         for l in rows:
             prev = prose[-1] if prose else None
@@ -390,11 +392,31 @@ def _emit_body(blocks: list, part: list, sub_heads: bool = False,
     flush()
 
 
-def extract_lesson(doc, pages, tag="", title_size=None) -> dict:
-    """把一课（若干页）抽成块树；按篇切分后逐篇对账「标记数 = 注释数」。"""
+def _drop_in_rects(rows, pno, skip_rects):
+    """丢掉落在指定矩形里的行：表格 / 结构图那一块交给裁图，文字不再进正文。
+
+    按「行中心」判定，避免把紧贴表格的正文行边角带走。`skip_rects` 是
+    [(doc 页索引, (x0,y0,x1,y1)), ...]，与 `crop_png` 的矩形同源。
+    """
+    if not skip_rects:
+        return rows
+    keep = []
+    for r in rows:
+        cx = (r["x0"] + r["x1"]) / 2
+        cy = (r["y0"] + r["base"]) / 2
+        if any(page == pno and x0 <= cx <= x1 and y0 <= cy <= y1
+               for page, (x0, y0, x1, y1) in skip_rects):
+            continue
+        keep.append(r)
+    return keep
+
+
+def extract_lesson(doc, pages, tag="", title_size=None, skip_rects=None) -> dict:
+    """把一课（若干页）抽成块树；按篇切分后逐篇对账「标记数 = 注释数」。
+    """
     body, notes = [], []
     for pno in pages:
-        bl, no = split_zones(rows_of(doc[pno - 1], pno))
+        bl, no = split_zones(_drop_in_rects(rows_of(doc[pno - 1], pno), pno, skip_rects))
         body += bl
         notes += no
     blocks = group_body(body, title_size=title_size)
@@ -497,7 +519,8 @@ def _tail_text(tail_rows) -> str:
     return "\n".join(p.strip() for p in paras if p.strip())
 
 
-def extract_pieces(doc, pages, tag="", title_size=None, act_mode=False) -> list[dict]:
+def extract_pieces(doc, pages, tag="", title_size=None, act_mode=False,
+                   skip_rects=None) -> list[dict]:
     """把一课（若干页）抽成「篇」列表，并把每页注释按篇的顺序分给各篇。
 
     一页里出现两篇时（如 85 页下半起《师说》），页底注释先属前一篇、后属后一篇，
@@ -508,7 +531,7 @@ def extract_pieces(doc, pages, tag="", title_size=None, act_mode=False) -> list[
     """
     body, flat_notes = [], []
     for pno in pages:
-        bl, no = split_zones(rows_of(doc[pno - 1], pno))
+        bl, no = split_zones(_drop_in_rects(rows_of(doc[pno - 1], pno), pno, skip_rects))
         body += bl
         # 注释必须逐页分组：两栏是按页分的，跨页混在一起会把左栏拼成一坨
         flat_notes += group_notes(no)
