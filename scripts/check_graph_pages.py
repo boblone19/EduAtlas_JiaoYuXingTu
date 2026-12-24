@@ -20,7 +20,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BLOCK = os.path.join(ROOT, "data", "derived", "unit_graph_block.json")
 WEB = {"math": os.path.join(ROOT, "output", "web", "math"),
        "chn": os.path.join(ROOT, "output", "web", "chn"),
-       "en": os.path.join(ROOT, "output", "web", "en")}
+       "en": os.path.join(ROOT, "output", "web", "en"),
+       # 化学（D-336）：页面键就是 unit_id，接法与数学/英语相同
+       "chem": os.path.join(ROOT, "output", "web", "chem")}
 RE = re.compile(r'<script id="ugraph" type="application/json">(.*?)</script>', re.S)
 
 
@@ -134,9 +136,9 @@ def main():
                     links += 1
 
     print("A10 图页对齐：数学 %d 册/%d 单元 · 语文 %d 册/%d 单元 · 英语 %d 册/%d 单元 · "
-          "跨册链接 %d 条（%d 条目标册无册页只写文字）· 问题 %d"
+          "化学 %d 册/%d 单元 · 跨册链接 %d 条（%d 条目标册无册页只写文字）· 问题 %d"
           % (rows.get("math", (0, 0)) + rows.get("chn", (0, 0)) + rows.get("en", (0, 0))
-             + (links, text_only, len(errs))))
+             + rows.get("chem", (0, 0)) + (links, text_only, len(errs))))
     for e in errs[:12]:
         print("   ", e)
     if errs:

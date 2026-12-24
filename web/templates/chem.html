@@ -7,6 +7,7 @@
 <style>
 {{TOKENS}}
 {{EXTRA_CSS}}
+{{UG_CSS}}
   :root{ --topic:#6d28d9; --section:#2563eb; --subhead:#0f766e; --practice:#10b981; --goal:#ef4444; }
   body{font-size:16px;line-height:1.75}
   /* 页头 / 统计条 / 左栏目录都用 tokens.css 那一套（D-258），这里只留化学正文 */
@@ -65,6 +66,8 @@
   「实验活动 N」「跨学科实践活动 N」在教材里是独立条目，单独用暖色和角标标出。
 </footer>
 <script id="data" type="application/json">{{DATA_JSON}}</script>
+<script id="ugraph" type="application/json">{{GRAPH_JSON}}</script>
+<script>{{UG_JS}}</script>
 <script>
 {{SIDENAV}}
 </script>
@@ -74,6 +77,8 @@
 <script>
 (function(){
   var D = JSON.parse(document.getElementById('data').textContent);
+  var UGRAPH = {};
+  try { UGRAPH = JSON.parse((document.getElementById('ugraph')||{}).textContent || '{}'); } catch (e) {}
   var S = D.stats || {};
   var el = function(t, c, h){ var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
   /* 统计条与左栏的写法跟语文、物理一致：数字在上面，标签在下面 */
@@ -149,6 +154,9 @@
     /* 知识扩展（D-301）：这一单元有手写卡就加一个默认收起的块 */
     var exb = ExtraCards.block(u);
     if (exb) art.appendChild(exb);
+    /* 这一团在知识图谱里（D-336）：渲染三科共用一份，化学页只负责把本单元那段交出去 */
+    var ug = UGRAPH[u.unit_id];
+    if (ug && window.UnitGraph) art.appendChild(UnitGraph.block(ug, {dir:'..'}));
     body.appendChild(art);
   });
 
@@ -160,7 +168,12 @@
   window.addEventListener('hashchange', function(){
     markAnchor((location.hash||'').replace('#u',''));
   });
-  if (!location.hash && units.length) location.hash = 'u' + units[0].index;
+  /* ?u=chem-g9a-u1 直达某单元：别的册页里的「先会 / 解锁」都是这么链过来的，
+     本页左栏是按节号锚点走的，所以这里按 unit_id 找到节号再定位。 */
+  var qu = (/[?&]u=([^&]+)/.exec(location.search) || [])[1];
+  var hit = qu ? units.filter(function(x){ return x.unit_id === decodeURIComponent(qu); })[0] : null;
+  if (hit) { location.hash = 'u' + hit.index; markAnchor(hit.index); }
+  else if (!location.hash && units.length) location.hash = 'u' + units[0].index;
   else SideNav.setCurrent((location.hash||'').replace('#u',''));
 })();
 </script>

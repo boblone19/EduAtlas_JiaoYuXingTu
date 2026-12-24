@@ -43,6 +43,11 @@ STEPS = [
     # 下册三册是扫描件（无文本层），走 OCR：目录页定结构、扉页取单元名与要求，只到课
     ("数据·初中历史扫描册", "scripts/extract_hist_scan.py"),
     ("数据·三科概念", "scripts/build_concepts.py"),
+    # 化学点层（D-336）：80 条单元目标搬成点，字段对齐 concepts.json；闸门与单元图谱块都要读它，
+    # 所以排在闸门之前。只搬运、不重抽，跑一次几百毫秒。
+    ("数据·化学点层", "scripts/build_concepts_chem.py"),
+    # 化学 L2 边（D-336）：人判的 17 条带因果，幂等追加进 l2_edges.json；闸门会把它们并进同一张图。
+    ("数据·化学 L2 边", "scripts/add_l2_edges_chem.py"),
     ("数据·跨册链条", "scripts/build_chains.py"),
     ("数据·先修解锁图", "scripts/build_unlock_graph.py"),
     # 结构边只表达「教材把谁排在谁前面」，与上面的语义先修分开存、不进解锁判定（D-136 结论 4）。

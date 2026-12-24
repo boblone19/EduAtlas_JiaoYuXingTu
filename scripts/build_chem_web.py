@@ -27,6 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived" / "chem"
 TPL = ROOT / "web" / "templates"
 OUT = ROOT / "output" / "web" / "chem"
+# 单元图谱块（D-336）：跟数学/语文/英语同一份聚合，只注入本册这些单元
+GRAPH = ROOT / "data" / "derived" / "unit_graph_block.json"
 
 BOOKS = [
     ("chem-g9a", "九年级上册",
@@ -52,10 +54,18 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
         return None
     index = read_json(idx_path)
     index["stats"]["extras"] = attach_extra_cards(book, index["units"])
+    # 只注入本册这些单元的图谱块（键就是 unit_id，跟链接里 ?u= 用的是同一个）
+    graph_all = read_json(GRAPH)["units"] if GRAPH.exists() else {}
+    _uids = [u["unit_id"] for u in index.get("units_detail") or []]
+    graph_json = json.dumps({u: graph_all[u] for u in _uids if u in graph_all},
+                            ensure_ascii=False).replace("</", "<\\/")
     tpl = (TPL / "chem.html").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
             .replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
+            .replace("{{UG_CSS}}", (TPL / "unit_graph.css").read_text(encoding="utf-8"))
+            .replace("{{UG_JS}}", (TPL / "unit_graph.js").read_text(encoding="utf-8"))
+            .replace("{{GRAPH_JSON}}", graph_json)
             .replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
             .replace("{{EXTRA_JS}}", (TPL / "extra_cards.js").read_text(encoding="utf-8"))
             .replace("{{BOOK_TITLE}}", f"化学 <em>{name}</em>")
