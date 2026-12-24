@@ -313,3 +313,14 @@ figure.fig.in{margin:14px 0 0}
 p.figcap.in{margin:6px 0 14px;text-indent:0}
 /* 两图并排、各带自己图注（8.5-12/13、8.5-14/15） */
 .figrow.nat .fc{text-align:center}
+
+/* 统计页（第九章）：均值上划线、大号求和号、样本数据栅格 */
+span.ovl{position:relative;display:inline-block;text-indent:0;line-height:1.1}
+span.ovl::after{content:"";position:absolute;left:0;right:0;top:-.04em;border-top:1px solid currentColor}
+span.big{font-size:1.9em;line-height:1;vertical-align:-.24em;margin:0 1px}
+div.numgrid{margin:10px 0 14px}
+div.numgrid p{text-indent:0;margin:0 0 4px;text-align:center;font-size:15.5px;
+  font-family:"Cambria Math","Times New Roman",serif;letter-spacing:.02em}
+span.sg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.02;margin:0 4px;font-style:normal}
+span.sg>sup,span.sg>sub{font-size:.6em;line-height:1;position:static;vertical-align:baseline}
+span.sg>span{font-size:1.45em;line-height:1}
