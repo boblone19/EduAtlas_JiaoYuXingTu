@@ -26,6 +26,22 @@ FIG = re.compile(r"图\s*(\d+\.\d+)-(\d+)")
 
 bad = 0
 fam = {}
+
+# 预扫描：收集全册各「图 x.y-」前缀下所有页出现过的图号。9.2.2 之类的页会引用
+# 前一小节页上的图（例 3 引 图 9.2-1、练习 3 引 图 9.2-2），这些引用不算漏图。
+allcaps = {}
+for bk in B.BOOKS:
+    for sec, _, _, _ in bk["sections"]:
+        page = ROOT / "output" / "web" / "hs" / ("math-a-%s-%s.html"
+                                                 % (bk["code"], sec.replace(".", "-")))
+        if not page.exists():
+            continue
+        body0 = re.sub(r"<style.*?</style>", "", page.read_text(encoding="utf-8"), flags=re.S)
+        head = ".".join(sec.split(".")[:2])
+        allcaps.setdefault((bk["code"], head), set()).update(
+            int(m) for m in re.findall(
+                r'<p class="figcap"[^>]*>图\s*%s-(\d+)</p>' % re.escape(head), body0))
+
 for bk in B.BOOKS:
     B.use_book(bk)
     for sec, _, _, _ in bk["sections"]:
@@ -61,6 +77,10 @@ for bk in B.BOOKS:
             # 只要同一图号前缀的几页合起来是 1..n 连续的，就不是漏图。
             fam.setdefault((bk["code"], figsec), []).extend(caps)
         missing = [n for n in refs if n not in caps]
+        cross = [n for n in missing if n in allcaps.get((bk["code"], figsec), set())]
+        if cross:
+            print("    · 跨页引用（图在本册其他页）：%s" % cross)
+        missing = [n for n in missing if n not in cross]
         if missing:
             print("    ✗ 正文引用了不存在的图号：%s" % missing)
             bad += 1
