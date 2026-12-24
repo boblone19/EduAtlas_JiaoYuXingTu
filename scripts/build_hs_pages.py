@@ -115,8 +115,23 @@ def render(blocks, out, in_box=False):
             out.append(h2_html(b))
         elif k == "figure":
             out.append(fig_html(b))
+        elif k == "table":
+            out.append(table_html(b))
         elif k == "exercise":
             out.append(f'<div class="drill"><h2>{txt}</h2></div>')
+
+
+def table_html(b) -> str:
+    """教材的三线表：表题 + 单列若干行。表题按教材做浅蓝底居中，其余细线。"""
+    head = "".join(b.get("head") or []).strip()
+    rows = b.get("rows") or []
+    out = ['<table class="ntab">']
+    if head:
+        out.append("<caption>%s</caption>" % esc(head))
+    for r in rows:
+        out.append("<tr><td>%s</td></tr>" % r)
+    out.append("</table>")
+    return "".join(out)
 
 
 def fig_html(b) -> str:

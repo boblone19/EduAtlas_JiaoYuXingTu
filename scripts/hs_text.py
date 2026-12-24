@@ -52,6 +52,7 @@ GLYPH = {
     ("O9-", 6873): "⊊",       # 真包含于
     ("O9-", 6874): "⊋",       # 真包含
     ("O9-", 7031): "∁",       # 补集 ∁UA
+    ("O9-", 6728): "*",       # 正整数集记作 N*（上标的星号，ToUnicode 落在私用区）
     # 方程组的大括号是六段拼起来的（上中下 × 左右），统一成一个花括号
     ("O9-", 5869): "{", ("O9-", 5870): "{", ("O9-", 5871): "{",
     ("O9-", 5875): "}", ("O9-", 5876): "}", ("O9-", 5877): "}",
@@ -296,6 +297,36 @@ def page_lines(page, side_boxes_: list | None = None):
 def page_text(page) -> str:
     body, side = page_lines(page)
     return "\n".join(ln.plain for ln in body)
+
+
+def page_tables(page) -> list:
+    """本页的表格：三条及以上、左右端一致的横线围出来的区块。
+
+    教材的表格是「三线表」画法——一条表头分隔线、一条表底线，加上外框上下边，全是不带
+    填充的单段横线（`get_drawings()` 里 height<2 的那批）。两条横线的是栏目框（观察/思考），
+    三条的才是表。返回 [(x0, y0, x1, y1, 表头分隔线 y)]。
+    """
+    hs = []
+    for dr in page.get_drawings():
+        r = dr["rect"]
+        if dr.get("fill") is None and r.height < 2 and 100 < r.width < 560:
+            hs.append(r)
+    hs.sort(key=lambda r: r.y0)
+    out = []
+    i = 0
+    while i < len(hs):
+        group = [hs[i]]
+        for r in hs[i + 1:]:
+            a = group[-1]
+            if (abs(r.x0 - a.x0) <= 3 and abs(r.x1 - a.x1) <= 3
+                    and r.y0 - a.y0 < 250):
+                group.append(r)
+        if len(group) >= 3:
+            out.append((round(group[0].x0, 1), round(group[0].y0, 1),
+                        round(group[-1].x1, 1), round(group[-1].y0, 1),
+                        round(group[1].y0, 1)))
+        i += len(group)
+    return out
 
 
 def page_figures(page, box_y=(), side_rects=()) -> list:

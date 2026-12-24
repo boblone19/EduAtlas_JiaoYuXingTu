@@ -136,6 +136,7 @@
     #search{flex:1;width:100%}
     #search-results{left:0;right:0;transform:none;width:auto}
     .chip{padding:5px 10px;font-size:11.5px}
+    #tip{max-width:calc(100vw - 20px)}
     #legend{font-size:10px;gap:9px;padding:6px 10px;bottom:88px;left:10px;right:46px;transform:none;width:auto;max-width:calc(100vw - 56px);
       justify-content:center;flex-wrap:wrap;border-radius:14px}
     #legend .row{flex-wrap:wrap;gap:7px 12px;justify-content:center}
@@ -1752,7 +1753,18 @@ function hit(x,y){
   return null;
 }
 const tip = document.getElementById("tip");
-function placed(x,y){ tip.style.left = Math.min(x+16, W-330)+"px"; tip.style.top = Math.min(y+14, H-80)+"px"; }
+function placed(x,y){
+  const pad=10, gap=14;
+  const tipW=Math.min(320, tip.offsetWidth || 320);
+  const tipH=tip.offsetHeight || 60;
+  let left=x+gap;
+  if(left+tipW > W-pad) left=x-gap-tipW;
+  left=Math.max(pad, Math.min(left, W-tipW-pad));
+  let top=y+gap;
+  if(top+tipH > H-pad) top=y-gap-tipH;
+  top=Math.max(pad, Math.min(top, H-tipH-pad));
+  tip.style.left=left+"px"; tip.style.top=top+"px";
+}
 function rulerHit(x,y){
   if(focus<0) return -1;
   const g = G[focus];

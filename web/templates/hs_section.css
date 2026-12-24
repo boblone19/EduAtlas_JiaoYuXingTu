@@ -57,6 +57,12 @@ h2.sub .num{font-family:"Times New Roman",serif;color:#3a3a44;letter-spacing:.01
 h2.sub .h2img{height:38px;display:block}
 figure.fig{clear:right;margin:20px 0 22px;text-align:center}
 figure.fig img{max-width:100%;height:auto;border-radius:2px}
+/* 教材的三线表（1.1 数集记法那张）：表题浅底 + 顶线/表头线/底线，表体无行间线 */
+table.ntab{border-collapse:collapse;width:100%;margin:22px 0 24px;font-size:15px;line-height:1.85;
+border-top:1.5px solid #93a1b1;border-bottom:1.5px solid #93a1b1}
+table.ntab caption{caption-side:top;background:#eef3f9;border-bottom:1px solid #93a1b1;
+padding:8px 12px;color:#2b3a4a;font-weight:600;text-align:center}
+table.ntab td{padding:7px 10px;vertical-align:top}
 .frac{display:inline-block;vertical-align:-0.45em;text-align:center;font-size:.92em;margin:0 2px;
 line-height:1.15}
 .frac .fn{display:block;padding:0 3px;border-bottom:1px solid currentColor}

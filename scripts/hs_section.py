@@ -31,7 +31,7 @@ import sys
 
 import pymupdf as fitz
 
-from hs_text import page_figures, page_lines, side_boxes
+from hs_text import page_figures, page_lines, page_tables, side_boxes
 
 END_PUNCT = ("。", ".", "?", "!", "）", ")", "」", "”", "．")
 NOISE = ("仅供个人学习使用", "未经授权")
@@ -214,10 +214,23 @@ def extract(pdf: str, a: int, b: int) -> dict:
         body, side = page_lines(page)
         boxes = page_boxes(page)
         figs = page_figures(page, boxes, side_boxes(page))
+        tables = page_tables(page)
+        tbl = None
         cur = None
         fi = 0
         prev_bot = 0.0
         for ln in body:
+            # 表格：三线表区块里的文字按行收进去，别再按段落流排（教材是单列表 + 表题）
+            hit = next((t for t in tables if t[1] - 2 <= ln.y <= t[3] + 2), None)
+            if hit:
+                if tbl is None:
+                    tbl = {"kind": "table", "page": pno + 1, "x0": hit[0], "x1": hit[2],
+                           "head": [], "rows": []}
+                    blocks.append(tbl)
+                    feeder.prev = None
+                (tbl["head"] if ln.y < hit[4] - 1 else tbl["rows"]).append(ln.text.strip())
+                continue
+            tbl = None
             # 图在正文流里的位置：它的下沿越过这一行，就先把图放进来（图在教材里占一段版面）
             while fi < len(figs) and figs[fi].y1 <= ln.y - 1:
                 blocks.append(_figure_block(page, figs[fi], pno + 1,
