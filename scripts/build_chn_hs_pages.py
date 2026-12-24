@@ -82,6 +82,11 @@ def piece_html(pc: dict, idx: int, total: int, verse_first: bool = False) -> str
             verse_buf.append(b["text"])
             continue
         flush_verse()
+        if b["t"] == "fig":
+            # 表格 / 结构图按坐标裁的原图，宽度按「原宽 pt × 1.62」给上限，宽表自动缩到版心
+            prose_after.append('<figure class="fig"><img src="%s" alt="教材原表（图）"'
+                               ' style="width:min(100%%,%dpx)"></figure>' % (b["src"], b["w"]))
+            continue
         if b["t"] == "h3":
             # 活动单元的小节标题（「一记录家乡的人和物」），14pt，按正文顺序排。
             prose_after.append('<p class="subh">%s</p>' % inline(b["text"]))
@@ -151,6 +156,56 @@ ACTIVITY_KEY = "act"
 ACT_TITLE_MIN = 19.0
 # 非阅读单元的扉页标题（不是篇目，只当页首导语）
 INTRO_RE = re.compile(r"^(第[一二三四五六七八九十]+单元|整本书阅读|古诗词诵读|单元学习任务|单元研习任务)")
+
+# 靠灰底 / 画线承载的版块（表格、方框+箭头的结构图）补回页面。
+# 抽取层只看得见字，看不见「这些字在一个表格里」——灰底表整块消失（连表题都没有），
+# 结构图的字会留下、但挤成几段普通段落、箭头方向全丢。这类版块一律按坐标裁图。
+#   (印刷页, 裁图矩形, 图片名, 插在哪个页号的首块之前, 要删掉的正文段前缀)
+FIGURES = {
+    "chn-a-g1a-act-u4": [
+        # 附一在 p72 页底，附件二在 p73 顶部：两张都落在「二 家乡文化生活现状调查」之前
+        (72, (58, 602, 530, 776), "chn-tab-1-1.png", 73, ()),
+        (73, (60, 56, 538, 236), "chn-tab-1-2.png", 73, ()),
+        # 附三在 p74 顶部，落在「三 参与家乡文化建设」之前
+        (74, (58, 57, 530, 400), "chn-tab-1-3.png", 74, ()),
+    ],
+    "chn-a-x1-act-u4": [
+        # 论证结构图在 p97 页底：图里的五个框已经被抽成正文段，插图标、按前缀删掉那几段
+        (97, (86, 594, 518, 734), "chn-fig-x1-1.png", 97,
+         ("论据2：", "隐含前提2：", "论据1：", "隐含前提1：", "论点：")),
+    ],
+}
+
+
+def apply_figures(key: str, pieces: list) -> int:
+    """把 FIGURES 里的版块裁成 PNG、插进对应篇的块树。返回插了几张。"""
+    specs = FIGURES.get(key) or FIGURES.get(re.sub(r"\.html$", "", key))
+    if not specs:
+        return 0
+    n = 0
+    for page, rect, name, anchor, drops in specs:
+        dst = OUT / "img" / name
+        CL.crop_png(BOOK_DOC, page + PAGE_OFF, rect, dst)
+        blk = {"t": "fig", "src": "img/" + name, "w": int((rect[2] - rect[0]) * 1.62)}
+        placed = False
+        for pc in pieces:
+            blocks = pc["blocks"]
+            if drops:
+                blocks[:] = [b for b in blocks
+                             if not (b["t"] == "p" and b.get("text", "").strip()
+                                     .startswith(drops))]
+            # 块上的 page 是 doc 索引（抽取阶段传的就是 p + PAGE_OFF），锚点写的是印刷页
+            idx = next((i for i, b in enumerate(blocks)
+                        if (b.get("page") or 0) >= anchor + PAGE_OFF), None)
+            if idx is None:
+                continue
+            blocks.insert(idx, dict(blk))
+            placed = True
+            n += 1
+            break
+        if not placed:
+            print("  ! 图 %s 没找到落位（anchor p%d）" % (name, anchor))
+    return n
 
 
 def intro_html(pc: dict, hide_head: bool = False) -> str:
@@ -238,6 +293,7 @@ def build_unit_extras(book: dict, unit: dict, tag_kind: str) -> dict:
         return {}
     part_intro = "".join(intro_html(pc, hide_head=act) for pc in intro)
     key = extras_key(book["code"], unit, tag_kind)
+    n_fig = apply_figures(key, pieces)
     # 诗行还原（短行居中）只给诵读单元；整本书阅读与活动单元是散文，
     # 误用会把「任务1…」「一记录家乡的人和物」整成居中短行。
     vf = tag_kind == RECITAL_KEY
@@ -285,6 +341,9 @@ p.subh:first-child{margin-top:0}
 /* 「活动提示」是教材的 13pt 小标签，压在节内正文之上，别和正文同级 */
 p.aphint{font:600 13px/1.6 "Microsoft YaHei",sans-serif;color:#8a6d3b;letter-spacing:.5px;
  margin:18px 0 6px;text-indent:0}
+/* 表格 / 结构图：按坐标裁的教材原图，3 倍分辨率，显示宽度按原宽 pt×1.62 封顶 */
+figure.fig{margin:20px 0 26px;text-align:center}
+figure.fig img{display:inline-block;max-width:100%%;height:auto}
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="chn-index.html">高中语文</a></b><span>人教版 · %(label)s</span>
 <div class="right">%(title)s</div></div></div>

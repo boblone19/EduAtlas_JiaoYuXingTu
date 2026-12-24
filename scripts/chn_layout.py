@@ -261,7 +261,7 @@ def _merge_orphans(rows) -> list[dict]:
 
 
 def group_body(body_rows, title_size: float = None, sub_heads: bool = False,
-               body_min: float = None) -> list[dict]:
+               body_min: float = None, force_prose: bool = False) -> list[dict]:
     """正文成块：篇名 / 作者行 / 诗句 / 散文段。一篇之内按「诗 or 文」统一判定。
 
     sub_heads=True 时把 14pt 小节标题（「一记录家乡的人和物」这类）也收进块树，
@@ -285,7 +285,7 @@ def group_body(body_rows, title_size: float = None, sub_heads: bool = False,
                 or (sub_heads and 13.5 < l["size"] < 16) or l["marks"]]
         title = body_rows[ti]
         blocks.append({"t": "title", "text": title["text"], "marks": title["marks"],
-                       "y": title["y0"]})
+                       "y": title["y0"], "page": title.get("page")})
         part = part[1:]
         if not part:
             continue
@@ -300,14 +300,17 @@ def group_body(body_rows, title_size: float = None, sub_heads: bool = False,
         # 诗/文判定与段首缩进都必须按「页」算：跨页的 x0 基准不一样
         # （如《师说》第三页正文被版画挤到右栏、整块 x0 右移 220pt），
         # 拿全篇中位数当左缘会把段首缩进吃平，整篇粘成一段。
-        _emit_body(blocks, part, sub_heads=sub_heads)
+        _emit_body(blocks, part, sub_heads=sub_heads, force_prose=force_prose)
     return blocks
 
 
-def _emit_body(blocks: list, part: list, sub_heads: bool = False) -> None:
+def _emit_body(blocks: list, part: list, sub_heads: bool = False,
+               force_prose: bool = False) -> None:
     """逐页判定「诗 or 文」，散文段落跨页续写（不因翻页断段）。
 
     sub_heads=True（活动单元）时，14pt 小节标题单独成 `h3` 块，不做诗/文判定。
+    force_prose=True（活动单元）时一律按散文排：逻辑单元里 ①②③ 举例是「每行一句、
+    左对齐缩进」，行末普遍收短、右缘参差，会被「右缘齐不齐」判成诗而整段居中。
     """
     prose: list[dict] = []
 
@@ -315,6 +318,8 @@ def _emit_body(blocks: list, part: list, sub_heads: bool = False) -> None:
         if prose:
             b = _join_rows(prose)
             b["t"] = "p"
+            # 块起始页：插图要按页号落位（表格所在页的版块没有文字，只能靠页边界定位）
+            b["page"] = prose[0].get("page")
             blocks.append(b)
             prose.clear()
 
@@ -333,12 +338,13 @@ def _emit_body(blocks: list, part: list, sub_heads: bool = False) -> None:
                             and not re.fullmatch(r"[\d\s]+", r["text"]))]
             # 这一页仍是「诗 or 文」一整块：用全页（含 h3）判，保持版面判断一致
             flush_right = sum(1 for l in rows if l["x1"] >= mx1 - 0.12 * mw) / len(rows)
-            verse = flush_right < 0.6 and len(rest) >= 4 and \
+            verse = (not force_prose) and flush_right < 0.6 and len(rest) >= 4 and \
                 statistics.pstdev([l["x0"] for l in rest]) < 8
             for r in rows:
                 if r not in rest:
                     flush()
-                    blocks.append({"t": "h3", "text": r["text"].strip(), "marks": r["marks"]})
+                    blocks.append({"t": "h3", "text": r["text"].strip(), "marks": r["marks"],
+                                   "page": r.get("page")})
                     continue
                 if verse:
                     blocks.append({"t": "verse", "text": r["text"], "marks": r["marks"]})
@@ -361,12 +367,13 @@ def _emit_body(blocks: list, part: list, sub_heads: bool = False) -> None:
         left = statistics.mode([round(l["x0"]) for l in rows]) if rows else 0
         # 段首缩进要跟「本页出现最多的左缘」比，不能用中位数：《青蒿素》首页正文 291pt、
         # 引文 156pt，中位数落到 156，整页每一行都被判成段首。
-        verse = flush_right < 0.6 and len(rows) >= 4 and \
+        verse = (not force_prose) and flush_right < 0.6 and len(rows) >= 4 and \
             statistics.pstdev([l["x0"] for l in rows]) < 8
         if verse:
             flush()
             for l in rows:
-                blocks.append({"t": "verse", "text": l["text"], "marks": l["marks"]})
+                blocks.append({"t": "verse", "text": l["text"], "marks": l["marks"],
+                               "page": l.get("page")})
             continue
         for l in rows:
             prev = prose[-1] if prose else None
@@ -510,7 +517,7 @@ def extract_pieces(doc, pages, tag="", title_size=None, act_mode=False) -> list[
     else:
         body, tail = _slice_tail(body)
     blocks = group_body(body, title_size=title_size, sub_heads=act_mode,
-                        body_min=(10.4 if act_mode else None))
+                        body_min=(10.4 if act_mode else None), force_prose=act_mode)
     idx = [i for i, b in enumerate(blocks) if b["t"] == "title"]
     pieces = []
     for k, i in enumerate(idx):
@@ -550,6 +557,36 @@ def extract_pieces(doc, pages, tag="", title_size=None, act_mode=False) -> list[
         pieces[-1]["note_residue"] = len(flat_notes) - need
         pieces[-1]["notes_total"] = len(flat_notes)
     return pieces
+
+
+def crop_png(pdf, page, rect, dst, scale=3, pad=4):
+    """把一个版块按矩形裁成 PNG：灰底表格、方框+箭头的结构图都走这里。
+
+    教材里「附一：访谈记录表」这类表是灰底填充 + 画线，没有任何文本交界，
+    抽取层只看见一堆散落的格子文字，行序全乱；结构图（论证链）稍好，但箭头方向会丢。
+    与数学页 `fig_html` / `_crop` 同一口径：3 倍渲染、按非白像素再收一圈、
+    页面按「原宽 pt × 1.62」写显示宽度（不写就按像素 1:1 显示成三倍大）。
+
+    `page` 与 `extract_pieces` 一致，是 doc 里的 1-based 索引（调用方传 印刷页 + offset）。
+    """
+    import io
+    from pathlib import Path
+
+    from PIL import Image
+
+    doc = open_book(pdf) if isinstance(pdf, str) else pdf
+    pm = doc[page - 1].get_pixmap(clip=fitz.Rect(*rect), matrix=fitz.Matrix(scale, scale))
+    im = Image.open(io.BytesIO(pm.tobytes("png"))).convert("RGB")
+    # 阈值定 250：表格灰底 (~242) 要留住，纯白页边才收
+    mask = im.convert("L").point(lambda v: 0 if v > 250 else 255)
+    bb = mask.getbbox()
+    if bb:
+        im = im.crop((max(0, bb[0] - pad), max(0, bb[1] - pad),
+                      min(im.width, bb[2] + pad), min(im.height, bb[3] + pad)))
+    dst = Path(dst)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    im.save(dst)
+    return im.width, im.height
 
 
 CIRCLED = ("①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚"
