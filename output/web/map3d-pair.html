@@ -417,7 +417,12 @@ function viewUrl(){
   const subs = [...offSubs].map(String), rings = [...offRings].map(String);
   subs.length ? q.set("offSubs", subs.join(",")) : q.delete("offSubs");
   rings.length ? q.set("offRings", rings.join(",")) : q.delete("offRings");
-  return location.origin + location.pathname + "?" + q.toString();
+  const qs = q.toString();
+  const hash = location.hash || "";
+  const query = qs ? `?${qs}` : "";
+  // file:// 下 location.origin 是 "null"，不能拼进绝对 URL；历史记录只写 pathname，空查询也不追加 `?`。
+  if(location.protocol === "file:") return `${location.pathname}${query}${hash}`;
+  return `${location.origin}${location.pathname}${query}${hash}`;
 }
 function syncUrl(){
   try{ history.replaceState(null, "", viewUrl()); }catch(_){}
@@ -1956,7 +1961,8 @@ function frame(t){
      ② 想动的时候，"视角缓转"转的是镜头绕星系群，不是星系自转 —— chip 名字直说；
      ③ 盘内差速永远在：每朵自己的周期/幅度/方向，外环滞后。慢到看不出在动，
         但盯二十秒会发现两朵的环在各自转 —— 这才是两个独立天体。 */
-  const spOn = spin && !reduceMotion && drag===null && !hoverPt && pinned<0 && focusCell<0;
+  // 镜头绕行是默认展示视角，速度 3.5 分钟／圈；不随系统减少动态冻结，仍可由「视角缓转」chip 手动关闭。
+  const spOn = spin && drag===null && !hoverPt && pinned<0 && focusCell<0;
   spinK += ((spOn?1:0) - spinK) * Math.min(1, dt/9);
   if(spinK > 0.002){
     yaw += 0.0005*dt*spinK;   // 镜头绕行：3.5 分钟一圈
@@ -2079,6 +2085,14 @@ const NO = new Set((Q.get("no")||"").split(","));
 const STRAND_FOG = Q.get("fog") === "strand";
 const DUST_ON = Q.get("dust") !== "0";
 let drag = null;
+function clearCanvasHover(){
+  if(drag) return;
+  hoverPt = null; hoverPi = -1; hoverG = -1; hoverCell = -1;
+  hoverLab = -1; hoverArm = -1; hoverDm = "";
+  tip.style.display = "none";
+  cv.classList.remove("enter");
+  cv.style.cursor = "";
+}
 cv.addEventListener("pointerdown", e=>{
   drag = {x:e.clientX, y:e.clientY, yaw, pitch, px:panX, py:panY, moved:0, btn:e.button};
   cv.setPointerCapture(e.pointerId); cv.classList.add("drag");
@@ -2103,6 +2117,8 @@ cv.addEventListener("pointerup", e=>{
   if(wasDrag) return;
   click(e.clientX, e.clientY);
 });
+cv.addEventListener("pointerleave", clearCanvasHover);
+cv.addEventListener("pointercancel", ()=>{ drag = null; cv.classList.remove("drag"); clearCanvasHover(); });
 cv.addEventListener("contextmenu", e=>e.preventDefault());
 cv.addEventListener("dblclick", e=>{
   if(focus<0) return;
@@ -2413,7 +2429,7 @@ function buildChips(){
   sp.className = "chip" + (spin?" on":"");
   sp.textContent = "视角缓转";
   sp.title = "让镜头绕星系群慢慢转一圈（3.5 分钟／圈，看的是别的角度，不是星系自己在转）。拖拽时会自动缓停，松手缓入。";
-  sp.onclick = ()=>{ spin = !spin; buildChips(); };
+  sp.onclick = ()=>{ spin = !spin; clearCanvasHover(); buildChips(); };
   chips.appendChild(sp);
   // D-204：旋臂层默认下线；人教盘飞进态提供显式实验 chip，?arms=1 可直接初始开启。
   if(focus>=0 && G[focus].k==="cn" && focusCell<0){

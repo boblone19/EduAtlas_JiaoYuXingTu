@@ -121,7 +121,7 @@ table.ntab.mtx td img{display:block;margin:2px auto;max-width:96%}
    会被撑到整行可用宽，分子那条 border-bottom 就成了一条长横线。 */
 .frac{display:inline-block;vertical-align:-0.45em;text-align:center;font-size:.92em;margin:0 2px;
 line-height:1.15}
-.frac .fn{display:table;width:100%;margin:0 auto;padding:0 3px;border-bottom:1px solid currentColor}
+.frac .fn{display:table;width:100%;margin:0 auto;padding:0 3px 4px;border-bottom:1px solid currentColor}
 .frac .fd{display:table;margin:0 auto;padding:0 3px}
 .frac.sm{font-size:.74em;vertical-align:-.4em}
 .frac.sm .fn{padding:0 2px}
@@ -324,3 +324,4 @@ div.numgrid p{text-indent:0;margin:0 0 4px;text-align:center;font-size:15.5px;
 span.sg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.02;margin:0 4px;font-style:normal}
 span.sg>sup,span.sg>sub{font-size:.6em;line-height:1;position:static;vertical-align:baseline}
 span.sg>span{font-size:1.45em;line-height:1}
+div.numgrid p.ngrp{text-align:left;font-family:inherit;font-size:15px;letter-spacing:0;margin:0 0 3px}
