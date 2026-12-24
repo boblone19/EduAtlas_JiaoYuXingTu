@@ -304,3 +304,12 @@ p.rellast{text-indent:2em;margin:2px 0 16px}
 .figL{float:left;clear:left;width:52%;margin:6px 26px 12px 0;text-align:center}
 .figL figure.fig{margin:0}
 .figL p.figcap{margin:6px 0 0}
+
+/* ── 8.5 空间直线、平面的平行 ───────────────────────────────────────── */
+/* 节目开头的引子：教材把它整体右移成窄栏，读起来像题记 */
+p.intro{margin-left:6.2em;margin-bottom:18px}
+/* 色块里的图（观察/探究）：底色已换成色块底色，图注也留在色块内、字号跟随 */
+figure.fig.in{margin:14px 0 0}
+p.figcap.in{margin:6px 0 14px;text-indent:0}
+/* 两图并排、各带自己图注（8.5-12/13、8.5-14/15） */
+.figrow.nat .fc{text-align:center}
