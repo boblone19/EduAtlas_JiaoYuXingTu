@@ -34,7 +34,7 @@ SECTIONS = [
     ("1.4", 24, 32, "充分条件与必要条件"),
     ("1.5", 33, 40, "全称量词与存在量词"),
 ]
-SKIP = {"1.2"}          # 人工定稿的带图版本
+SKIP = set()             # 1.2 已进管线（原人工定稿页在 D-346 之前）
 
 # 1.5 的最后一句「…使我们」在节末页断行，续句在下一页首行；抽取范围多给一页，
 # 但只收到「请你带着下面的问题」之前的续句，后面的全章复习引导语不属于本节。
@@ -49,6 +49,9 @@ SOL_RE = re.compile(r"^(解|证明|证)\s*[:：]\s*(.*)$", re.S)
 KEEP = re.compile(r"(</?(?:sup|sub)>|<span class=\"(?:frac|fn|fd)\">|</?span>)")
 
 NUMBER_ONLY = re.compile(r"^\d+(\.\d+)+$")
+# 填空位：内容 + 2 个以上空格 + 内容；并列小题之间「；    （2）」那种大空档后面是「（」，
+# 不算填空（空格是贪婪的，直接写 (?!（) 会回溯到少一个空格而误判，所以先吃掉空格再判）
+FILL_RE = re.compile(r"(?<=\S) {2,}(?=\s*[^（\s])")
 _DOC = None
 
 
@@ -77,7 +80,7 @@ def h2_html(b) -> str:
 
 _EN_WORDS = set("""
 sufficient necessary condition conditions quantifier universal existential complement
-complementary union intersection element elements subset subsets proper empty equal
+complementary union intersection element elements subset subsets set sets proper empty equal
 belonging belong and the of is in to only all at least
 """.split())
 
@@ -132,10 +135,17 @@ def esc(s: str) -> str:
     return "".join(out)
 
 
+def fillify(s: str) -> str:
+    """教材的填空位在 PDF 里就是一段空档（没有下划线描边），抽出来是两三个空格。
+    还原成一条横线，位置按「两侧都紧贴内容」判；「（1）…（2）…」这种并列小题之间
+    的大空档后面紧跟「（」，不算填空。"""
+    return FILL_RE.sub('<span class="fill"></span>', s)
+
+
 def render(blocks, out, in_box=False):
     for b in blocks:
         k = b["kind"]
-        txt = en_fix(esc(b.get("text", "")))
+        txt = fillify(en_fix(esc(b.get("text", ""))))
         if k == "box":
             cls = BOX_CLS.get(b["tag"], "think")
             out.append(f'<div class="box {cls}"><div class="tag">{b["tag"]}</div>')
@@ -166,10 +176,16 @@ def render(blocks, out, in_box=False):
             out.append(h2_html(b))
         elif k == "figure":
             out.append(fig_html(b))
+        elif k == "figcap":
+            out.append(f'<p class="figcap">{txt}</p>')
+        elif k == "imgline":
+            out.append(imgline_html(b))
         elif k == "table":
             out.append(table_html(b))
         elif k == "exercise":
             out.append(f'<div class="drill"><h2>{txt}</h2></div>')
+        elif k == "raw":
+            out.append(b["html"])
 
 
 def table_html(b) -> str:
@@ -195,7 +211,7 @@ def fig_html(b) -> str:
     x0, y0, x1, y1 = b["bbox"]
     # 纵向边界由抽取阶段算好（图与上下正文行之间），横向才留余量。图上下的标签（顶点字母、
     # 数轴刻度）常常落在描边外几个点，用固定余量要么切标签、要么切进邻行正文。
-    r = fitz.Rect(x0 - 14, b.get("top", y0 - 1), x1 + 14, b.get("bot", y1 + 1))
+    r = fitz.Rect(x0 - 4, b.get("top", y0 - 1), x1 + 4, b.get("bot", y1 + 1))
     pm = doc()[b["page"] - 1].get_pixmap(clip=r, matrix=fitz.Matrix(3, 3))
     im = Image.open(io.BytesIO(pm.tobytes("png"))).convert("RGB")
     if b.get("mask"):                       # 把切进来的邻行正文/框涂白
@@ -223,10 +239,94 @@ def fig_html(b) -> str:
     return '<figure class="fig"><img src="img/%s" alt="教材插图"></figure>' % name
 
 
+def imgline_html(b) -> str:
+    """一行「有字形、无 unicode」的字（1.2 的图注「图 1.2-1 …」）。
+
+    这行字印在教材上，但 PDF 文本层里它的 unicode 全是空白，抽取拿不到内容，重打也只能
+    打出一串空格。所以按它自己的 bbox 从原页裁一条小图，居中贴回同一位置——版面上和别的
+    正文一样是一行字，不是插画，所以限定高度、不套 figure。
+    """
+    import io
+
+    import pymupdf as fitz
+    from PIL import Image
+
+    x0, y0, x1, y1 = b["bbox"]
+    r = fitz.Rect(x0, y0, x1, y1)
+    pm = doc()[b["page"] - 1].get_pixmap(clip=r, matrix=fitz.Matrix(3, 3))
+    im = Image.open(io.BytesIO(pm.tobytes("png"))).convert("RGB")
+    name = "cap-p%d-%d.png" % (b["page"], int(x0))
+    dst = OUT / "img" / name
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    im.save(dst)
+    return '<p class="figcap"><img src="img/%s" alt="图注"></p>' % name
+
+
+# 教材里有几处「图号」在 PDF 里连字形都没有（不是空白字形，是整串缺失），文本层抽出来
+# 只剩「可以用表示．」这种断口，读不成句。逐处对着原页版面核过之后登记在这里补字——
+# 补的是教材上确实印着的字，不是猜内容。新发现一处就加一行，不要动抽取逻辑去凑。
+TEXT_FIX = {
+    "1.2": [("可以用表示", "可以用图 1.2-1 表示")],
+}
+
+
+def _fix_text(blocks, old, new):
+    for b in blocks:
+        if old in (b.get("text") or ""):
+            b["text"] = b["text"].replace(old, new)
+        if b.get("inner"):
+            _fix_text(b["inner"], old, new)
+
+
+def _reshape(sec, blocks):
+    """p16 第 4 题的方程组在教材里是竖排（一对大括号套两行式子）、而且是绕排的，文本层
+    抽出来只剩「{{2x-y=1}{（x，y）{}」这种碎片，行序也是乱的。逐字对着原页核过之后在这里
+    整形：第 4 题按教材原句重写（方程组用竖排标），第 5 题从碎片尾巴里取回题面。
+    只此一处，新遇到同类问题另起条目，不要拿正则去猜别处。"""
+    if sec != "1.2":
+        return blocks
+    out = []
+    for b in blocks:
+        t = b.get("text") or ""
+        if "4.在平面直角坐标系中" in t:
+            out.append({"kind": "raw", "html": (
+                '<p>4. 在平面直角坐标系中，集合 C＝{(x，y)|y＝x} 表示直线 y＝x，'
+                '从这个角度看，集合 D＝{(x，y)|<span class="sys"><span class="br">{</span>'
+                '<span class="ln"><span>2x－y＝1</span><span>x＋4y＝5</span></span>}'
+                ' 表示什么？集合 C，D 之间有什么关系？</p>')})
+            continue
+        if "{{x+4y=5}" in t and "5.（1）" in t:
+            b = dict(b)
+            b["text"] = "5.（1）" + t.split("5.（1）", 1)[1]
+            b["kind"] = "item"
+            out.append(b)
+            continue
+        out.append(b)
+    return out
+
+
+def _cap_text(sec, blocks):
+    """图号抽不出字的图，按教材的编号规矩把号重打出来：图 <节号>-<本节第几张图>。
+    序号按版面上的 y 排，不按块在数组里的先后——图块有时是页尾补插的，数组顺序会和
+    版面顺序对不上（1.3 就因此错位过一号）。这是教材自己的编法，不是猜内容；原字形在图
+    注那个字号下裁出来只有 8px 宽，糊成一团，重打反而清楚。"""
+    figs = sorted((b["page"], b["y"]) for b in blocks if b["kind"] == "figure")
+    for b in blocks:
+        if b["kind"] == "imgline":
+            n = sum(1 for f in figs if f < (b["page"], b["y"]))
+            b["text"] = "图 %s-%d" % (sec, max(n, 1))
+            b["kind"] = "figcap"
+    return blocks
+
+
 def build(sec, a, b, title):
     parts = []
     a2, b2 = EXTRA.get(sec, (a, b))
     blocks = extract(str(PDF), a2, b2)["blocks"]
+    blocks = _cap_text(sec, blocks)
+    blocks = _reshape(sec, blocks)
+    for old, new in TEXT_FIX.get(sec, ()):
+        _fix_text(blocks, old, new)
     stop = STOP_TEXT.get(sec)
     if stop:
         kept = []

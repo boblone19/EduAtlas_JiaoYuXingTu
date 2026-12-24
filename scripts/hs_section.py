@@ -28,10 +28,12 @@ from __future__ import annotations
 import json
 import re
 import sys
+import unicodedata
 
 import pymupdf as fitz
 
-from hs_text import page_figures, page_lines, page_tables, side_boxes
+from hs_text import (decode_char, norm, page_figures, page_lines, page_tables,
+                     side_boxes)
 
 END_PUNCT = ("。", ".", "?", "!", "）", ")", "」", "”", "．", "？", "！")
 NOISE = ("仅供个人学习使用", "未经授权")
@@ -51,11 +53,17 @@ def page_boxes(page) -> list[tuple[str, float, float]]:
         r = dr["rect"]
         if not f or len(f) < 3:
             continue
-        if r.width <= 400 or not (55 < r.height < 330):
+        # 栏目框的底色块有两种：单行框窄一点（宽 ~470、高 35 上下），多行框高得多。
+        # 原来卡「宽 ≤400 且高 >55」，把 1.2 的单行「思考」框（470×38）整块滤掉了。
+        same_color_tag = BOX_TAG.get(tuple(round(v, 2) for v in f))
+        if not same_color_tag:
             continue
-        tag = BOX_TAG.get(tuple(round(v, 2) for v in f))
-        if tag:
-            out.append((tag, r.y0, r.y1))
+        spans_page = r.x0 < 90 and r.x1 > 495      # 贴着版心左右边，是横贯整栏的框
+        if not (r.width <= 400 or spans_page):
+            continue
+        if not (30 < r.height < 340):
+            continue
+        out.append((same_color_tag, r.y0, r.y1))
     return out
 
 
@@ -101,6 +109,17 @@ class Feeder:
         self.prev = None
         self.last_y = None
         self.last_page = None
+        # 正文左边界：每页/每个栏目框各自从 0 起算。D-346：缩进要跟**左边界**比，
+        # 不能跟上一段首行比——相邻两段都缩进 2em 时两者差 0，永远判不出新段。
+        self.left = None
+        # 当前 prev 属于哪个块列表（正文 / 某个框的 inner）。换了区域就不接续。
+        self.owner = None
+
+    def restart(self):
+        """换区域（进框 / 出框 / 换页）时断掉段落节奏，left 重新量。"""
+        self.prev = None
+        self.left = None
+        self.owner = None
 
     def feed(self, ln, out, page_no):
         plain = ln.plain.strip()
@@ -151,10 +170,15 @@ class Feeder:
         # 缩进只在「上一行已经收句」时才算新段的证据。教材把行内公式（p⇒q、∀x∈M）排成
         # 居中独立行，行首缩进比正文新段首行还大；上一行又以「，」「…」收尾时，这一行必然是
         # 同段续行，缩进多少都不该另起一段。
-        indented = self.prev is not None and ln.x0 - self.prev.get("x0", ln.x0) >= 14
+        # D-346：缩进量量的是「离正文左边界多远」，不是「离上一段首行多远」。左边界用
+        # 自适应的最小值（续行一定贴左边界，段首缩 2em），换区域时由 restart() 归零。
+        if ln.x0:
+            self.left = ln.x0 if self.left is None else min(self.left, ln.x0)
+        indented = self.left is not None and (ln.x0 - self.left) >= 12
+        same_area = self.owner == id(out)
         # 「解：」「例N：」这类块也常被行内公式折行（「…那么」+「A=｛0,…｝．」），一样要接续
         can_join = (kind == "para"
-                    and self.prev and self.prev["kind"] in
+                    and self.prev and same_area and self.prev["kind"] in
                     ("para", "item", "solution", "example", "exercise")
                     and len(prev_txt) > 8                   # 短标题不接续下一行
                     # 上一行已经收句时：缩进算新段证据；选项（item）后面一律开新段，
@@ -166,6 +190,7 @@ class Feeder:
 
         self.prev = {"kind": kind, "text": ln.text, "x0": round(ln.x0, 1),
                      "y": round(ln.y, 1), "page": page_no}
+        self.owner = id(out)
         out.append(self.prev)
 
 
@@ -184,7 +209,40 @@ def _fig_bounds(page, box):
             elif r[1] >= box.y1 + 1:
                 if r[1] - 1 < bot:
                     bot = r[1] - 1
+    # 图注（「图 1.2-1 …」）在 1.2 里是**有 bbox 但 unicode 全空**的文本行（字体映射缺失），
+    # 不是矢量描边，也不在图的簇里——它由 extract 单独收成 "imgline"，这里不并。
     return min(top, box.y0), max(bot, box.y1)
+
+
+def _cap_line(page, box):
+    """图正下方那行图号（「图 1.3-1」）。它是 14.4pt 小字，page_lines 当噪声丢掉了，
+    但字符本身在文本层读得出。按「小字号 + 横着在图宽之内 + 纵向在图下沿 60pt 内 +
+    带『图』字」认，取最靠上的一行拼成文字，返回 (文本, bbox)。"""
+    cs = []
+    for sp in page.get_texttrace():
+        if not (11 < sp["size"] < 23):
+            continue
+        for c in sp["chars"]:
+            t = norm(decode_char(sp["font"], c[0], c[1]))
+            if not t or not t.strip():
+                continue
+            r = c[3]
+            if not (box.y1 - 3 <= r[1] <= box.y1 + 60):
+                continue
+            if not (box.x0 - 10 <= (r[0] + r[2]) / 2 <= box.x1 + 10):
+                continue
+            cs.append((r[1], r[0], t, r))
+    if not cs:
+        return None, None
+    y0 = min(c[0] for c in cs)
+    row = sorted((c for c in cs if c[0] - y0 < 6), key=lambda c: c[1])
+    txt = unicodedata.normalize("NFKC", "".join(c[2] for c in row)).strip()
+    if "图" not in txt or len(txt) < 3:
+        return None, None
+    txt = re.sub(r"^图\s*", "图 ", txt)     # 教材是「图 1.3-1」，字与号之间留一个空隙
+    bbox = [round(min(c[3][0] for c in row) - 2, 1), round(min(c[3][1] for c in row) - 2, 1),
+            round(max(c[3][2] for c in row) + 2, 1), round(max(c[3][3] for c in row) + 2, 1)]
+    return txt, bbox
 
 
 def _fig_masks(page, box, pad=6.0):
@@ -216,9 +274,28 @@ def _fig_masks(page, box, pad=6.0):
 
 def _figure_block(page, box, page_no, mask=()):
     top, bot = _fig_bounds(page, box)
-    return {"kind": "figure", "page": page_no, "y": round(box.y0, 1),
-            "bbox": [round(box.x0, 1), round(box.y0, 1), round(box.x1, 1), round(box.y1, 1)],
-            "top": round(top, 1), "bot": round(bot, 1), "mask": list(mask)}
+    b = {"kind": "figure", "page": page_no, "y": round(box.y0, 1),
+         "bbox": [round(box.x0, 1), round(box.y0, 1), round(box.x1, 1), round(box.y1, 1)],
+         "top": round(top, 1), "bot": round(bot, 1), "mask": list(mask)}
+    capt, cap = _cap_line(page, box)
+    if cap:
+        b["cap"] = cap
+        b["capt"] = capt
+        b["bot"] = min(b["bot"], cap[1] - 0.5)     # 图号别裁进图里，它单独成行
+    return b
+
+
+def _push_fig(blocks, page, box, page_no):
+    """收一张图；图下若有认得出的图号（_cap_bbox），紧跟着放一块 imgline。"""
+    fb = _figure_block(page, box, page_no, _fig_masks(page, box))
+    blocks.append(fb)
+    cap = fb.get("cap")
+    if cap:
+        blocks.append({"kind": "figcap", "page": page_no, "y": cap[1], "bbox": cap,
+                       "text": fb.get("capt") or ""})
+        fb["mask"] = [m for m in fb.get("mask", [])
+                      if not (m[1] >= cap[1] - 2 and m[3] <= cap[3] + 2)]
+    return fb
 
 
 def extract(pdf: str, a: int, b: int) -> dict:
@@ -233,6 +310,11 @@ def extract(pdf: str, a: int, b: int) -> dict:
         boxes = page_boxes(page)
         figs = page_figures(page, boxes, side_boxes(page))
         tables = page_tables(page)
+        feeder.left = None        # 左边界是页内量；prev 留着，跨页续句还要靠它
+        # 先把本页正文的最左 x0 量出来当边界：跨页第一行常常是新段首行（缩进 2em），
+        # 若等它自己充当边界，缩进就恒为 0，这一页的第一段会被并进上一页最后一段。
+        _xs = [l.x0 for l in body if l.size >= 18 and l.x0]
+        feeder.left = min(_xs) if _xs else None
         tbl = None
         cur = None
         fi = 0
@@ -251,9 +333,23 @@ def extract(pdf: str, a: int, b: int) -> dict:
             tbl = None
             # 图在正文流里的位置：它的下沿越过这一行，就先把图放进来（图在教材里占一段版面）
             while fi < len(figs) and figs[fi].y1 <= ln.y - 1:
-                blocks.append(_figure_block(page, figs[fi], pno + 1,
-                                            _fig_masks(page, figs[fi])))
+                _push_fig(blocks, page, figs[fi], pno + 1)
                 fi += 1
+            # 图号已由 figure 认领的那一行（读不出字），正文这边跳过，别重复收一遍。
+            # 注意只跳空行：图号的字形框和邻行正文常常上下压着，按 y 一刀切会把正文整行吃掉。
+            if (not ln.plain.strip()
+                    and any(b.get("cap") and b["cap"][1] - 4 <= ln.y <= b["cap"][3] + 4
+                            for b in blocks if b["kind"] == "figure")):
+                continue
+            # 「整行字符都在、unicode 全是空白」的行：页面上明明印着字，抽出来却是空串。
+            # 这类行是图的编号，收成 imgline 块，渲染时按教材的编号规矩把号重打出来。
+            if (not ln.plain.strip() and ln.x1 - ln.x0 > 25 and 12 < ln.size < 24):
+                bb = [round(ln.x0 - 2, 1), round(ln.y - ln.size * 0.98, 1),
+                      round(ln.x1 + 2, 1), round(ln.y + ln.size * 0.36, 1)]
+                blocks.append({"kind": "imgline", "page": pno + 1, "y": round(ln.y, 1),
+                               "bbox": bb, "size": round(ln.size, 1)})
+                feeder.prev = None
+                continue
             tag = None
             for t, y0, y1 in boxes:
                 if y0 - 3 <= ln.y <= y1 + 3:
@@ -264,16 +360,17 @@ def extract(pdf: str, a: int, b: int) -> dict:
                     cur = {"kind": "box", "tag": tag, "page": pno + 1, "y": round(ln.y, 1),
                            "inner": []}
                     blocks.append(cur)
-                    feeder.prev = None        # 框内另起段落节奏
+                    feeder.restart()      # 框内另起段落节奏，左边界也重新量
                 feeder.feed(ln, cur["inner"], pno + 1)
             else:
+                if cur is not None:
+                    feeder.restart()      # 刚从框里回到正文：框内最后的行不属于这段
                 cur = None
                 feeder.feed(ln, blocks, pno + 1)
             prev_bot = ln.y + ln.size * 1.15
 
         while fi < len(figs):          # 页尾剩余的图
-            blocks.append(_figure_block(page, figs[fi], pno + 1,
-                                        _fig_masks(page, figs[fi])))
+            _push_fig(blocks, page, figs[fi], pno + 1)
             fi += 1
 
         sbx = side_boxes(page)
