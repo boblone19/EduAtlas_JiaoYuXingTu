@@ -396,7 +396,7 @@ function afterFilter(){
   else if(focusCell<0 && inspectRing<0 && card.style.display==="block"){ closeCard(); }
   pinned = -1;
   resetPinCamera();
-  hoverLab = -1; hoverPt = null; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
+  hoverLab = -1; hoverPt = null; hoverPi = -1; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
   tip.style.display = "none";
   growT0 = performance.now(); crumb(); buildChips(); hint(); syncUrl();
 }
@@ -418,7 +418,7 @@ let focusCell = -1;        // 展开中的星团（-1 = 还在星系全景）
 let pinned = -1;           // 选中的星点（只有它才画引力）
 let cellDX = 0, cellDY = 0, cellZT = 1;   // 把星团拉到屏幕中心的那段补偿
 let pinZT = 1, pinDX = 0, pinDY = 0;     // 选中星点后的轻推近与画面偏移补偿
-let hoverPt = null, hoverG = -1, hoverCell = -1;
+let hoverPt = null, hoverPi = -1, hoverG = -1, hoverCell = -1;
 let camZ = 1, camZT = 1, panXT = 0, panYT = 0, panUX = 0, panUY = 0;
 const FOCUS_Z = 1.45;      // 飞进去的落点：盘约占屏高七成，另一朵留一条暗弧在边上
 
@@ -863,28 +863,32 @@ function drawStars(g){
   const pinCell = (pinned>=0 && g.i===focus) ? g.pts[pinned].c : -1;   // 选中的星只属于当前那朵
   const list = g.pts.map((p,i)=>({p,i, q: proj.apply(null, ptPos(g,i).concat([g.px,g.py]))}))
                     .sort((a,b)=> b.q.dep - a.q.dep);
-  const lit = hoverPt;
+  const hoverActive = focus>=0 && pinned<0 && hoverPi>=0 && g.i===hoverG;
+  const activeId = pinned>=0 ? pinned : hoverPi;
+  const activeG = pinned>=0 ? focus : hoverG;
   const neighborSet = new Set();
   const hardNeighborSet = new Set();
   const softNeighborSet = new Set();
-  if(pinned>=0 && g.i===focus){
+  if(activeId>=0 && g.i===activeG){
     (g.edges||[]).forEach(e=>{
       const hard = !!e[2];
-      if(e[0]===pinned){ neighborSet.add(e[1]); (hard?hardNeighborSet:softNeighborSet).add(e[1]); }
-      if(e[1]===pinned){ neighborSet.add(e[0]); (hard?hardNeighborSet:softNeighborSet).add(e[0]); }
+      if(e[0]===activeId){ neighborSet.add(e[1]); (hard?hardNeighborSet:softNeighborSet).add(e[1]); }
+      if(e[1]===activeId){ neighborSet.add(e[0]); (hard?hardNeighborSet:softNeighborSet).add(e[0]); }
     });
   }
   list.forEach(({p,i,q})=>{
     const selected = pinned>=0 && g.i===focus && i===pinned;
-    const hovered = p===lit && g.i===hoverG;
+    const hovered = hoverActive && i===hoverPi;
     const neighbor = neighborSet.has(i);
+    const isPinNeighbor = pinned>=0 && neighbor;
+    const isHoverNeighbor = hoverActive && neighbor;
     // Marble 侧 type 有 5 档，人教版只有 3 档（k）；展开时星点整体放大一点
     const base = p.t!==undefined ? [4.6,3.6,2.6,2.2,2.6][p.t]||2.6 : (p.k===0 ? 4.6 : p.k===1 ? 3.6 : 2.6);
     // 星等只使用真实数值权重：Marble 的 cv 是中心度；人教 pair 侧暂无统一重要度字段，
     // 缺失时保持 0.90 基线。p.n 是名称字符串，不能 +p.n 当权重；印刷页码 p 也不是重要度。
     const cv = Number.isFinite(+p.cv) ? Math.min(1, Math.max(0, +p.cv)) : null;
     const mag = cv == null ? 0.90 : 0.82 + 0.36 * cv;
-    const stateScale = selected ? 1.45 : hovered ? 1.15 : neighbor ? 1.08 : 1;
+    const stateScale = selected ? 1.45 : hovered ? 1.15 : isPinNeighbor ? 1.08 : isHoverNeighbor ? 1.04 : 1;
     const sz = base * mag * q.s * (1 + 0.5*p.f) * stateScale;
     if(sz < 0.35) return;
     /* D-206：闪烁。相位取团内坐标的哈希，不用 Math.random —— 随机闪每帧换脸，是"噪声"不是"天体"。
@@ -898,8 +902,8 @@ function drawStars(g){
     if(pinCell>=0 && p.c!==pinCell) dim *= 0.5;
     if(selected) dim = 1;
     else if(hovered) dim = Math.max(dim, 0.82);
-    else if(hardNeighborSet.has(i)) dim = Math.max(dim, 0.62);
-    else if(softNeighborSet.has(i)) dim = Math.max(dim, 0.42);
+    else if(hardNeighborSet.has(i)) dim = Math.max(dim, isHoverNeighbor ? 0.50 : 0.62);
+    else if(softNeighborSet.has(i)) dim = Math.max(dim, isHoverNeighbor ? 0.36 : 0.42);
     c.globalAlpha = (p.k===0 ? 1 : 0.9) * dim * tw;
     c.drawImage(g.sp[p.w], q.x-sz, q.y-sz, sz*2, sz*2);
     // D-202：贴图的光晕再怎么高清，缩小之后都是一团雾。补一颗实心核：
@@ -929,7 +933,7 @@ function drawStars(g){
     // 人教金环是“教材独有”常驻标记；海外盘的青/绿孤星由「孤星」chip 控制。
     const ghostOn = g.k === "mb" ? showGhost : true;
     if(cov && ghostOn && sz > 1.2){
-      const hot = (p === lit);
+      const hot = (hoverPi === i && g.i === hoverG);
       // 飞进去之后没有同屏的拥挤，环可以回到正常可读的亮度
       const base = focus>=0 ? (power? 0.34 : 0.50) : (power? 0.13 : 0.24);
       c.globalAlpha = (hot ? 0.95 : base) * ((hoverG>=0 && hoverG!==g.i) ? 0.32 : 1) * g.a;
@@ -1004,18 +1008,20 @@ function bezierPoint(S, C, T, t){
 }
 /* ============ 引力：只有被选中的那颗星才画它直接的上下游 ============ */
 function drawGravity(g){
-  if(pinned<0 || g.i!==focus) return;
-  const p0 = g.pts[pinned];
+  const activeId = pinned>=0 ? pinned : (pinned<0 && hoverPi>=0 && g.i===hoverG ? hoverPi : -1);
+  if(activeId<0 || g.i!==focus) return;
+  const isHover = pinned<0 && activeId===hoverPi;
+  const p0 = g.pts[activeId];
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
-  const A = proj.apply(null, ptPos(g, pinned).concat([g.px,g.py]));
+  const A = proj.apply(null, ptPos(g, activeId).concat([g.px,g.py]));
   const rgb = g.palette[g.cells[p0.c].w].rgb.join(",");
-  const directEdges = (g.edges||[]).filter(e=>e[0]===pinned || e[1]===pinned);
+  const directEdges = (g.edges||[]).filter(e=>e[0]===activeId || e[1]===activeId);
   const dense = directEdges.length >= 8;
   // 高密度星点先画软边、后画硬边：硬边压在最上层，避免软虚线和硬实线互相抢焦点。
   const orderedEdges = [...directEdges].sort((a,b)=> (a[2] ? 0 : 1) - (b[2] ? 0 : 1));
   orderedEdges.forEach((e,i)=>{
     const [a,b,hard] = e;
-    const pre = b===pinned;                       // b===pinned：上游先会汇入当前星；否则当前星解锁下游
+    const pre = b===activeId;                      // b===activeId：上游先会汇入当前星；否则当前星解锁下游
     const o = pre ? a : b;
     const sameCell = g.pts[o].c === p0.c;
     const B = proj.apply(null, ptPos(g, o).concat([g.px,g.py]));
@@ -1030,35 +1036,39 @@ function drawGravity(g){
     let lineAlpha = lineBase;
     if(dense && !hard) lineAlpha *= 0.72;
     if(sameCell && dense) lineAlpha *= 0.85;
+    if(isHover) lineAlpha *= 0.55;
+    const endAlpha = isHover ? (hard ? 0.42 : dense ? 0.24 : 0.32) : (hard ? 0.85 : dense ? 0.50 : 0.68);
     c.beginPath(); c.moveTo(A.x,A.y); c.quadraticCurveTo(qx,qy,B.x,B.y);
     c.strokeStyle = `rgba(${rgb},${lineAlpha})`;
     c.lineWidth = hard ? 1.5 : (dense ? 0.7 : 1.0);
     c.setLineDash(hard ? [] : [4,4]);
     c.stroke(); c.setLineDash([]);
-    c.fillStyle = `rgba(${rgb},${hard ? 0.85 : dense ? 0.50 : 0.68})`;
+    c.fillStyle = `rgba(${rgb},${endAlpha})`;
     c.beginPath(); c.arc(B.x,B.y,2.3,0,6.2832); c.fill();
 
-    // 流向光点是“先会/解锁”的方向信息：系统减少动态时仍慢速弱光移动，但不做强闪烁、不长拖尾。
-    const period = reduceMotion ? 3200 : 1900;
-    const phase = (i*173) % period;
-    const t = ((nowMs + phase) % period) / period;
-    const tailT = Math.max(0, t - (reduceMotion ? 0.05 : 0.09));
-    const head = bezierPoint(S, C, T, t);
-    const tail = bezierPoint(S, C, T, tailT);
-    const tailAlpha = reduceMotion ? (hard ? 0.26 : dense ? 0.10 : 0.16) : (hard ? 0.38 : dense ? 0.16 : 0.24);
-    const glowAlpha = reduceMotion ? (hard ? 0.12 : dense ? 0.05 : 0.08) : (hard ? 0.18 : dense ? 0.08 : 0.12);
-    const headAlpha = reduceMotion ? (hard ? 0.78 : dense ? 0.46 : 0.58) : (hard ? 0.95 : dense ? 0.52 : 0.70);
-    c.strokeStyle = `rgba(${rgb},${tailAlpha})`;
-    c.lineWidth = PX(1);
-    c.beginPath(); c.moveTo(tail.x,tail.y); c.lineTo(head.x,head.y); c.stroke();
-    c.fillStyle = `rgba(${rgb},${glowAlpha})`;
-    c.beginPath(); c.arc(head.x,head.y,reduceMotion?3.2:4.2,0,6.2832); c.fill();
-    c.fillStyle = `rgba(${rgb},${headAlpha})`;
-    c.beginPath(); c.arc(head.x,head.y,reduceMotion?(hard?1.8:1.6):(hard?2.2:1.9),0,6.2832); c.fill();
+    if(!isHover){
+      // 流向光点是“先会/解锁”的方向信息：系统减少动态时仍慢速弱光移动，但不做强闪烁、不长拖尾。
+      const period = reduceMotion ? 3200 : 1900;
+      const phase = (i*173) % period;
+      const t = ((nowMs + phase) % period) / period;
+      const tailT = Math.max(0, t - (reduceMotion ? 0.05 : 0.09));
+      const head = bezierPoint(S, C, T, t);
+      const tail = bezierPoint(S, C, T, tailT);
+      const tailAlpha = reduceMotion ? (hard ? 0.26 : dense ? 0.10 : 0.16) : (hard ? 0.38 : dense ? 0.16 : 0.24);
+      const glowAlpha = reduceMotion ? (hard ? 0.12 : dense ? 0.05 : 0.08) : (hard ? 0.18 : dense ? 0.08 : 0.12);
+      const headAlpha = reduceMotion ? (hard ? 0.78 : dense ? 0.46 : 0.58) : (hard ? 0.95 : dense ? 0.52 : 0.70);
+      c.strokeStyle = `rgba(${rgb},${tailAlpha})`;
+      c.lineWidth = PX(1);
+      c.beginPath(); c.moveTo(tail.x,tail.y); c.lineTo(head.x,head.y); c.stroke();
+      c.fillStyle = `rgba(${rgb},${glowAlpha})`;
+      c.beginPath(); c.arc(head.x,head.y,reduceMotion?3.2:4.2,0,6.2832); c.fill();
+      c.fillStyle = `rgba(${rgb},${headAlpha})`;
+      c.beginPath(); c.arc(head.x,head.y,reduceMotion?(hard?1.8:1.6):(hard?2.2:1.9),0,6.2832); c.fill();
+    }
   });
   // 星桥：跨科目的边，另一端不在本盘可见处，就在"离盘心更远"的方向上画一簇出云虚线 + 科目签
-  const xs = (g.xedges||[]).filter(x=>x.a===pinned);
-  if(xs.length){
+  const xs = (g.xedges||[]).filter(x=>x.a===activeId);
+  if(!isHover && xs.length){
     const ctr = proj(0, 0, 0, g.px, g.py);
     let dx = A.x-ctr.x, dy = A.y-ctr.y;
     let base = Math.atan2(dy, dx);
@@ -1243,7 +1253,7 @@ function setFocus(i){
   G.forEach(g=>{ g.aT = (i<0 || g.i===i) ? g.gn : 0.075*g.gn;
                  g.pts.forEach(p=>{ p.ex = p.ox; p.ez = p.oz; }); });
   closeCard();
-  hoverLab = -1; hoverPt = null; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
+  hoverLab = -1; hoverPt = null; hoverPi = -1; hoverG = -1; hoverCell = -1; hoverDm = ""; hoverArm = -1;
   tip.style.display = "none";
   crumb();
   hint();
@@ -1759,7 +1769,7 @@ function hit(x,y){
       const q = proj.apply(null, ptPos(g,i).concat([g.px,g.py]));
       const d = Math.hypot(q.x-x, q.y-y);
       const lim = (p.k===0?8:6.5)*Math.max(camZ,0.85)*(i===pinned?1.25:1);
-      if(d<lim && d<bd){ bd=d; best={g,p,q}; }
+      if(d<lim && d<bd){ bd=d; best={g,p,q,i}; }
     });
   });
   if(best) return best;
@@ -1820,7 +1830,7 @@ function hover(x,y){
   const armPick = !!armBest && ((armPickMode && armDist <= 14) || (!h && armDist < 9));
   if(armPick){
     hoverArm = armBest.j;
-    hoverPt = null; hoverG = focus; hoverDm = "";
+    hoverPt = null; hoverPi = -1; hoverG = focus; hoverDm = "";
     const bk = (G[focus].ruler && G[focus].ruler[armBest.li]) || "";
     const armHint = ARMS_MODE === "beads"
       ? "旧珠链实验：只在这条能力真的出现的环上落点"
@@ -1834,7 +1844,7 @@ function hover(x,y){
   }
   const rli = !h ? rulerHit(x,y) : -1;
   if(rli>=0){
-    hoverLab = rli; hoverPt = null; hoverG = focus; hoverCell = -1; hoverDm = "";
+    hoverLab = rli; hoverPt = null; hoverPi = -1; hoverG = focus; hoverCell = -1; hoverDm = "";
     const g = G[focus];
     const age = (g.age && g.age[rli]) ? ` · ≈ ${g.age[rli]} 岁` : "";
     const state = ringActive(rli) ? "单击熄灭这一环" : "单击恢复这一环";
@@ -1848,7 +1858,7 @@ function hover(x,y){
   if(!h && focus>=0 && showArms && focusCell<0){
     const sd = strandAt(x, y);
     if(sd){
-      hoverArm = -1; hoverPt = null; hoverG = focus; hoverCell = -1; hoverDm = sd.dm;
+      hoverArm = -1; hoverPt = null; hoverPi = -1; hoverG = focus; hoverCell = -1; hoverDm = sd.dm;
       tip.innerHTML = `<div>知识域 · ${esc(sd.dm)}</div><div class="t">${esc(G[focus].title)} · 这一缕＝${esc(sd.dm)} · 点星团展开看里面的星</div>`;
       tip.style.display = "block"; placed(x,y);
       cv.style.cursor = "default"; cv.classList.remove("enter");
@@ -1856,6 +1866,7 @@ function hover(x,y){
     }
   }
   hoverPt = h && h.p ? h.p : null;
+  hoverPi = h && Number.isInteger(h.i) ? h.i : -1;
   hoverG = h ? h.g.i : -1;
   // 递进星桥跟着"鼠标压住的那个子星云"亮——星系这一层才在屏上看得全整条链
   hoverCell = h ? (h.cell ? h.cell.idx : (h.p ? h.p.c : -1)) : -1;
