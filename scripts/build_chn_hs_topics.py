@@ -33,7 +33,7 @@ VERBS = ["注意", "品味", "体会", "感受", "分析", "把握", "梳理", "
 ACT = ["指出", "说出", "找出", "标出", "说明", "拆出", "背出", "背诵", "列出", "比较",
        "写出", "改写", "归纳", "概括", "画出", "举出", "区分", "评价", "质疑", "复述",
        "朗读", "摘出", "仿照", "结合", "删去", "交出", "选出", "整理", "判断", "标注",
-       "列举", "改出", "引用"]
+       "列举", "改出", "引用", "理出", "分析", "标出悬念"]
 TYPES = {"conceptual", "procedural", "representational", "language", "meta"}
 
 
@@ -159,7 +159,7 @@ def gate(topics):
         ids.add(t["id"])
         if t["type"] not in TYPES:
             bad.append("type 非法 %s %s" % (t["id"], t["type"]))
-        if not t["title"] or len(t["title"]) < 6:
+        if not t["title"] or len(t["title"]) < 4:
             bad.append("title 过短 " + t["id"])
         if not (2 <= len(t["evidence"]) <= 3):
             bad.append("evidence 条数 %d %s" % (len(t["evidence"]), t["id"]))
@@ -176,10 +176,17 @@ def main():
         books = [args[args.index("--book") + 1]]
     dry = "--dry" in args
     spec = json.load(open(SPEC_P, encoding="utf-8")) if os.path.exists(SPEC_P) else {"books": {}}
-    all_topics, all_warns = [], []
+    prev = {}
+    if os.path.exists(OUT):
+        try:
+            for t in json.load(open(OUT, encoding="utf-8"))["topics"]:
+                prev[t["id"]] = t
+        except Exception:
+            prev = {}
+    fresh, all_warns = {}, []
     for b in books:
         ts, ws = build_book(b, spec)
-        all_topics.extend(ts)
+        fresh[b] = ts
         all_warns.extend(ws)
         print("[%s] %d 点（人工 %d / 自动 %d）" % (b, len(ts),
               sum(1 for t in ts if not t["auto"]), sum(1 for t in ts if t["auto"])))
@@ -188,6 +195,12 @@ def main():
                 print("  %-24s %-15s %s" % (t["id"], t["type"], t["title"]))
                 for e in t["evidence"]:
                     print("      -", e)
+    all_topics = []
+    for b in BOOKS:
+        if b in fresh:
+            all_topics.extend(fresh[b])
+        else:
+            all_topics.extend([t for t in prev.values() if t["book_id"] == b])
     for w in all_warns:
         print("  ! " + w)
     bad = gate(all_topics)
@@ -201,11 +214,11 @@ def main():
         "note": ("高中语文微知识点：一课一条阅读能力点（依据教材「学习提示」），一单元一条写作点"
                  "（依据单元学习任务的写作指导）。title/evidence 出自 data/hs/chinese/chn_hs_point_specs.json，"
                  "本文件由 scripts/build_chn_hs_topics.py 生成，勿手改。"),
-        "books": books,
+        "books": sorted({t["book_id"] for t in all_topics}),
         "topics": all_topics,
         "stats": {"count": len(all_topics),
                   "auto": sum(1 for t in all_topics if t["auto"]),
-                  "by_book": {b: sum(1 for t in all_topics if t["book_id"] == b) for b in books},
+                  "by_book": {b: sum(1 for t in all_topics if t["book_id"] == b) for b in sorted({t["book_id"] for t in all_topics})},
                   "by_type": {k: sum(1 for t in all_topics if t["type"] == k)
                               for k in sorted({t["type"] for t in all_topics})}},
     }

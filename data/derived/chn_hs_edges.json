@@ -1,10 +1,10 @@
 {
  "version": 1,
- "note": "高中语文 L2 先修边（人判，册内）。理由写「为什么必须先会前者」，只连直接边；跨册边等各册点齐了再按能力线连。L1 结构边见 chn_hs_struct.json，不进解锁判定。",
+ "note": "高中语文 L2 先修边（人判）。理由写「为什么必须先会前者」，只连直接边。册内按单元能力线，跨册按同一体裁/能力族的递进。",
  "stats": {
-  "count": 25,
-  "hard": 10,
-  "soft": 15
+  "count": 50,
+  "hard": 25,
+  "soft": 25
  },
  "edges": [
   {
@@ -180,6 +180,181 @@
    "b": "c:chn-a-g1a-u7-l14-r1",
    "strength": "soft",
    "reason": "先会指认词句的妙处，才品得出《故都的秋》短句停顿、《荷塘月色》叠词的诗意。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u1-l1-r1",
+   "b": "c:chn-a-g1b-u1-l2-r1",
+   "strength": "soft",
+   "reason": "先能读出孔子对四位弟子志向的不同态度，才揣摩得出烛之武说辞因人而异的语气。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u1-l2-r1",
+   "b": "c:chn-a-g1b-u1-l3-r1",
+   "strength": "hard",
+   "reason": "不先理清外交辞令的思路与语气，读《鸿门宴》时人物言行背后的意图会被表面礼节挡住。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u1-l3-r1",
+   "b": "c:chn-a-g1b-u1-w1",
+   "strength": "hard",
+   "reason": "不会从人物言行推出性格与事件走向，阐述观点时容易只表态、不举证。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u2-l4-r1",
+   "b": "c:chn-a-g1b-u2-l5-r1",
+   "strength": "hard",
+   "reason": "不先分清曲词与说白各承担什么，读《雷雨》的潜台词就听不出弦外之音。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u2-l5-r1",
+   "b": "c:chn-a-g1b-u2-l6-r1",
+   "strength": "soft",
+   "reason": "先在《雷雨》里练过抓潜台词，读哈姆莱特独白时才能听出内心冲突。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u2-l5-r1",
+   "b": "c:chn-a-g1b-u2-w1",
+   "strength": "hard",
+   "reason": "抓不住台词里的潜台词，排演时给不出人物动机，评议也只能说「演得好」。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u3-l7-r1",
+   "b": "c:chn-a-g1b-u3-l8-r1",
+   "strength": "hard",
+   "reason": "先能理清科普文章「过程—节点」的写法，才拆得开《中国建筑的特征》里「文法/词汇」这类概念的阐释层次。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u3-l8-r1",
+   "b": "c:chn-a-g1b-u3-l9-r1",
+   "strength": "hard",
+   "reason": "不先会用概念去归类现象，读《说「木叶」》从材料到理论的推进就跟不上。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u3-l9-r1",
+   "b": "c:chn-a-g1b-u3-w1",
+   "strength": "hard",
+   "reason": "不会从材料梳理出问题，写说明事理只能罗列现象。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u5-l10-r1",
+   "b": "c:chn-a-g1b-u5-l11-r1",
+   "strength": "soft",
+   "reason": "先体会过演说用比喻典故鼓动听众，才看得出奏疏与家书的语体差别。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u5-l10-r1",
+   "b": "c:chn-a-g1b-u5-w1",
+   "strength": "hard",
+   "reason": "不知道演讲要对着具体听众说话，写稿会写成一篇作文。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u6-l12-r1",
+   "b": "c:chn-a-g1b-u6-l13-r1",
+   "strength": "hard",
+   "reason": "不先会从人物与环境看命运，读《林教头》时看不出风雪也是「环境」的一部分。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u6-l13-r1",
+   "b": "c:chn-a-g1b-u6-l14-r1",
+   "strength": "soft",
+   "reason": "先理清情节如何推进人物，才比较得出两篇「人化为虫」的荒诞各自落在哪一步。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u6-l12-r1",
+   "b": "c:chn-a-g1b-u6-w1",
+   "strength": "hard",
+   "reason": "不会分析人物与环境的关系，写小说只能编情节，人物立不住。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u8-l15-r1",
+   "b": "c:chn-a-g1b-u8-l16-r1",
+   "strength": "hard",
+   "reason": "不先读懂奏疏「十思」的说理层次，读《阿房宫赋》的铺排与《六国论》的层进会混成一团。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u8-l16-r1",
+   "b": "c:chn-a-g1b-u8-w1",
+   "strength": "hard",
+   "reason": "分不清赋的铺排与论的层进，论证时不知道该铺材料还是该立分论点。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1b-u1-l3-r1",
+   "b": "c:chn-a-g1b-u6-l12-r1",
+   "strength": "soft",
+   "reason": "先会从人物言行看性格，读《祝福》时才能把祥林嫂的遭遇落到具体的社会关系上。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u6-l10-r1",
+   "b": "c:chn-a-g1b-u1-l1-r1",
+   "strength": "hard",
+   "reason": "不先借注释读通《劝学》《师说》的文言议论，读《侍坐》《齐桓晋文之事》会被字词拦住，读不出观点的分歧。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u1-l3-r1",
+   "b": "c:chn-a-g1b-u6-l12-r1",
+   "strength": "hard",
+   "reason": "不先会用小说细节读人物，读《祝福》时只能复述祥林嫂的遭遇，看不出谁在制造她的命运。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u3-l9-r1",
+   "b": "c:chn-a-g1b-u2-l4-r1",
+   "strength": "soft",
+   "reason": "先辨过词的风格与手法，读元杂剧曲词的节奏与本色素语更顺。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u2-l4-r1",
+   "b": "c:chn-a-g1b-u3-l7-r1",
+   "strength": "soft",
+   "reason": "先练过从通讯的典型事件里读事实，读科普文章时更容易抓住「过程—节点」。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u6-l11-r1",
+   "b": "c:chn-a-g1b-u5-l10-r1",
+   "strength": "soft",
+   "reason": "先想过文章「为谁写、为什么写」，写演讲稿时才会先分析听众。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u7-l16-r1",
+   "b": "c:chn-a-g1b-u8-l15-r1",
+   "strength": "soft",
+   "reason": "先读过《赤壁赋》这类文言赋的景情理，读《谏太宗十思疏》的骈散说理才不至于只见字词。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u6-l12-r1",
+   "b": "c:chn-a-g1b-u8-w1",
+   "strength": "hard",
+   "reason": "先会拆「破—立」结构，写「论点—论据—反驳」时才组织得起来。",
+   "src": "l2"
+  },
+  {
+   "a": "c:chn-a-g1a-u1-w1",
+   "b": "c:chn-a-g1b-u2-l4-r1",
+   "strength": "soft",
+   "reason": "写过诗、注意过节奏与炼字，读曲词时对节奏更敏感。",
    "src": "l2"
   }
  ]
