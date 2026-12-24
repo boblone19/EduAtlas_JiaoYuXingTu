@@ -58,11 +58,12 @@
   #hint{left:50%;bottom:14px;transform:translateX(-50%);font-size:11.5px;color:#60768f;
     letter-spacing:.05em;text-align:center;line-height:1.7}
   #legend{position:fixed;left:50%;bottom:46px;transform:translateX(-50%);z-index:6;
-    display:flex;flex-direction:column;gap:5px;align-items:center;font-size:11.5px;color:#7f93ae;
+    display:flex;flex-direction:column;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:#7f93ae;
+    max-width:calc(100vw - 24px);
     background:rgba(8,13,22,.72);border:1px solid rgba(110,150,210,.18);
     border-radius:14px;padding:7px 16px;backdrop-filter:blur(8px);pointer-events:none}
-  #legend .row{display:flex;gap:16px;align-items:center;white-space:nowrap}
-  #legend .row span{min-width:0}
+  #legend .row{display:flex;flex-wrap:wrap;gap:7px 16px;align-items:center;justify-content:center;white-space:normal}
+  #legend .row span{min-width:0;white-space:normal}
   #legend .legend-item{pointer-events:auto;cursor:pointer;border-radius:10px;padding:3px 7px;transition:background .16s ease,color .16s ease}
   #legend .legend-item.pre{background:rgba(52,88,150,.22);color:#dfe9ff}
   #legend .legend-item.on{background:rgba(52,88,150,.42);color:#eef5ff}
@@ -129,6 +130,9 @@
     cursor:pointer;line-height:1;background:none;border:0;padding:0;font:inherit}
   #card .x:hover{color:#cfeaf5}
   #zoomctl{position:fixed;right:20px;bottom:20px;z-index:6;display:flex;flex-direction:column;gap:6px}
+  body.card-open #zoomctl{display:none}
+  body.card-open #legend{display:none}
+  body.search-open #chips{display:none}
   #zoomctl button{width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:15px;
     background:rgba(11,17,30,.8);border:1px solid rgba(140,170,230,.22);color:#94a8c4}
   #zoomctl button:hover{color:#dfe9ff;border-color:rgba(160,200,255,.5)}
@@ -138,6 +142,11 @@
   #backnav a{padding:6px 13px;color:#8fa4c8;text-decoration:none;transition:.15s;white-space:nowrap}
   #backnav a + a{border-left:1px solid rgba(140,170,230,.16)}
   #backnav a:hover{color:#dfe9ff;background:rgba(40,70,130,.45)}
+  @media (max-width:1400px){
+    #searchbox{left:12px;right:12px;top:54px;transform:none}
+    body.in-focus #searchbox{top:82px}
+    #chips{right:12px;top:124px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 24px)}
+  }
   @media (max-width:760px){
     #top{left:12px;top:12px}#title{font-size:12.5px}#sub{display:none}
     #crumb{margin-top:5px;font-size:11px;gap:6px 8px;flex-wrap:wrap;white-space:normal;max-width:calc(100vw - 24px)}
@@ -158,8 +167,6 @@
     #legend .legend-note,#legend .legend-detail{display:none}
     #hint{display:none}
     #zoomctl{right:10px;bottom:104px}
-    body.card-open #zoomctl{display:none}
-    body.card-open #legend{display:none}
     #card{left:10px;right:10px;width:auto;top:auto;bottom:54px;max-height:50%;transform:translateY(12px)}
     #card.show{transform:none}
     #card li .pg{margin-left:6px;min-width:18px;text-align:right}
@@ -2238,6 +2245,7 @@ function esc(s){ return String(s).replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",
 
 const searchInput = document.getElementById("search");
 const searchResults = document.getElementById("search-results");
+const setSearchOpen = open => document.body.classList.toggle("search-open", open);
 let searchIndexArr = null;
 let searchMatches = [];
 function normSearchText(s){
@@ -2276,7 +2284,7 @@ function runSearch(q){
 }
 function renderSearch(){
   const q = searchInput.value;
-  if(!q.trim()){ searchResults.style.display = "none"; searchMatches = []; return; }
+  if(!q.trim()){ searchResults.style.display = "none"; searchMatches = []; setSearchOpen(false); return; }
   const hits = runSearch(q);
   const stars = hits.filter(r=>r.kind === "star").slice(0, 6);
   const cells = hits.filter(r=>r.kind === "cell").slice(0, 4);
@@ -2284,6 +2292,7 @@ function renderSearch(){
   if(!searchMatches.length){
     searchResults.innerHTML = `<div class="sr-empty">没有匹配的知识点、单元或册次</div>`;
     searchResults.style.display = "block";
+    setSearchOpen(true);
     return;
   }
   let html = "";
@@ -2297,6 +2306,7 @@ function renderSearch(){
   }
   searchResults.innerHTML = html;
   searchResults.style.display = "block";
+  setSearchOpen(true);
   searchResults.querySelectorAll(".sr-item").forEach(btn=>{
     btn.onclick = ()=>searchJump(+btn.dataset.i);
   });
@@ -2305,6 +2315,7 @@ function searchJump(i){
   const r = searchMatches[i];
   if(!r) return;
   searchResults.style.display = "none";
+  setSearchOpen(false);
   searchInput.value = "";
   searchInput.blur();
   if(r.kind === "star") selectStar(r.gi, r.ti);
@@ -2317,10 +2328,11 @@ searchInput.addEventListener("keydown", e=>{
     e.preventDefault();
     e.stopPropagation();
     searchResults.style.display = "none";
+    setSearchOpen(false);
     searchInput.blur();
   }
 });
-searchInput.addEventListener("blur", ()=>setTimeout(()=>{ searchResults.style.display = "none"; }, 120));
+searchInput.addEventListener("blur", ()=>setTimeout(()=>{ searchResults.style.display = "none"; setSearchOpen(false); }, 120));
 const shareBtn = document.getElementById("share");
 async function copyViewLink(){
   const url = viewUrl();
@@ -2450,7 +2462,7 @@ document.getElementById("zrst").onclick = ()=>{
 };
 addEventListener("keydown", e=>{
   if(e.key !== "Escape") return;
-  if(searchResults.style.display === "block"){ searchResults.style.display = "none"; return; }
+  if(searchResults.style.display === "block"){ searchResults.style.display = "none"; setSearchOpen(false); return; }
   if(card.style.display === "block"){
     if(pinned >= 0){ closeCard(); return; }
     if(inspectRing >= 0){ closeInspectRingCard(); return; }
