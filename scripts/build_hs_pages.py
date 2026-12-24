@@ -45,6 +45,7 @@ SECTIONS = [
     ("2.2", 51, 56, "基本不等式"),
     ("2.3", 57, 62, "二次函数与一元二次方程、不等式"),
     ("3.1", 67, 81, "函数的概念及其表示"),
+    ("3.2", 83, 94, "函数的基本性质"),
 ]
 SKIP = set()             # 1.2 已进管线（原人工定稿页在 D-346 之前）
 
@@ -331,6 +332,8 @@ def _reshape(sec, blocks):
         return _reshape_23(blocks)
     if sec == "3.1":
         return _reshape_31(blocks)
+    if sec == "3.2":
+        return _reshape_32(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -1882,6 +1885,622 @@ def _reshape_31(blocks):
         if b.get("html"):
             h = b["html"].replace("<i>", "").replace("</i>", "")
             b["html"] = h.replace("<b>", "").replace("</b>", "")
+    return out
+
+
+def _T32(s):
+    """3.2 正文：补下标（x1→x₁、V2→V₂），并把「x<sup>2</sup>1」这种上下标颠倒的恢复。"""
+    s = re.sub(r"<sup>2</sup>([12])", r"<sub>\1</sub><sup>2</sup>", s)
+    return re.sub(r"([xyVp])([012])(?![0-9])", r"\1<sub>\2</sub>", s)
+
+
+def _tab32(cap, rows):
+    """表 3.2-1 / 3.2-2：首列是行头（浅蓝）、首行是列头（浅蓝），中间九列对应表。"""
+    h = ['<table class="ntab mtx t32"><caption>%s</caption>' % cap]
+    for name, cells in rows:
+        h.append("<tr><th>%s</th>%s</tr>"
+                 % (name, "".join("<td>%s</td>" % c for c in cells)))
+    h.append("</table>")
+    return "".join(h)
+
+
+def _reshape_32(blocks):
+    """3.2 函数的基本性质（书内页 83–94）：整节手写整形。
+
+    这一节抽取坏得比较整齐，但坏得很密，按原页逐块重排：
+    - 三处并排图（3.2-1 三幅、3.2-6/3.2-7/3.2-8 各两幅）原 bbox 互相压边，按原页矩形各自裁，
+      走 .figrow 等高并排；教材的「（1）（2）」单独一行、图注再一行。
+    - 表 3.2-1 / 3.2-2 是「首行首列都是表头」的 3×9 对应表，抽取只剩碎片，按原页重写
+      （表 3.2-2 的数值格在教材上本来就是空的，留空让学生填）。
+    - 例 1/2/3/5 的推导是「所以／于是／即 ＋同一行居中公式」，走 .eqr；
+      例 4 的烟花照是右栏绕排（.figside.ph），必须排在题干之前。
+    - p94 下半页起是独立栏目「信息技术应用·用计算机绘制函数图象」，不属本节正文，整段截断。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def side(h):
+        raw('<p class="side">%s</p>' % h)
+
+    def eqc(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def eqr(lbl, h):
+        raw('<p class="eqr"><span class="lbl">%s</span>'
+            '<span class="rhs">%s</span></p>' % (lbl, h))
+
+    def ex(n, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (n, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def prf(h):
+        raw('<p class="sol"><span class="lead">证明：</span>%s</p>' % h)
+
+    def fig1(src, cap="", sub=None):
+        raw('<figure class="fig"><img src="%s" alt=""></figure>' % src)
+        if sub:
+            raw('<p class="subrow">%s</p>' % "".join("<span>%s</span>" % x for x in sub))
+        if cap:
+            raw('<p class="figcap">%s</p>' % cap)
+
+    def figrow(srcs, cap="", sub=None):
+        raw('<div class="figrow">%s</div>'
+            % "".join('<figure><img src="%s" alt=""></figure>' % s for s in srcs))
+        if sub:
+            raw('<p class="subrow">%s</p>' % "".join("<span>%s</span>" % x for x in sub))
+        if cap:
+            raw('<p class="figcap">%s</p>' % cap)
+
+    def picw(page, rect, name, pad=2):
+        """裁图后把栏目框底色刷白：图 3.2-8 / 3.2-9 原在绿框、米黄框里，图要放框外。"""
+        src = _crop(page, rect, name, pad=pad)
+        from PIL import Image
+
+        f = OUT / "img" / name
+        im = Image.open(f).convert("RGB")
+        w, h = im.size
+        px = im.load()
+        for y in range(h):
+            for x in range(w):
+                r, g, bb = px[x, y]
+                # 「亮色但不是纯白」就是栏目框底色（米黄 / 浅绿都落在这个区间），
+                # 曲线是品红、坐标轴是黑或灰蓝，都不满足 g>140 且 b>120，不会被误刷
+                if r > 150 and g > 140 and bb > 120 and bb < 252:
+                    px[x, y] = (255, 255, 255)
+        im.save(f)
+        return src
+
+    F5 = "<i>f</i>(<i>x</i>)=" + _frac("2", "<i>x</i>−1")
+
+    for i, b in enumerate(blocks):
+        k = b["kind"]
+        t = b.get("text") or ""
+
+        if k == "h1":
+            continue
+        # p94 下半页的「信息技术应用」是独立栏目，本节到此为止
+        if k == "h2" and "用计算机" in t:
+            break
+
+        # ---- p83：图 3.2-2 的右栏旁注被抽到了全页最前
+        if i == 0:
+            continue
+
+        # ---- p83 那个空的蓝框 figure：剥掉正文后只剩一个矢量空框，丢掉
+        if i == 4:
+            continue
+
+        # ---- 引言：教材左边是「变化中的不变性……」的蓝框旁注，正文被它切碎
+        if i in (2, 3):
+            if i == 2:
+                side("变化中的不变性就是性质，变化中的规律性也是性质．")
+                para("前面学习了函数的定义和表示法，知道函数 <i>y</i>=<i>f</i>(<i>x</i>)"
+                     "（<i>x</i>∈<i>A</i>）描述了客观世界中变量之间的一种对应关系．这样，"
+                     "我们就可以通过研究函数的变化规律来把握客观世界中事物的变化规律．"
+                     "因此，研究函数的性质，如随着自变量的增大函数值是增大还是减小，"
+                     "有没有最大值或最小值，函数图象有什么特征等，是认识客观规律的重要方法．")
+            continue
+
+        # ---- 图 3.2-1：三幅并排，原 bbox 互相压边 6pt，按原页矩形各自裁
+        if i == 6:
+            figrow([_crop(83, (92, 338, 207, 473), "f321a.png", pad=2),
+                    _crop(83, (215, 338, 349, 473), "f321b.png", pad=2),
+                    _crop(83, (353, 338, 497, 473), "f321c.png", pad=2)],
+                   cap="图 3.2-1")
+            continue
+        if i in (7, 8):
+            continue
+
+        # ---- 3.2.1 的小节标题：标题字是方正书版，只能按原页裁（原 bbox 右端切掉「值」）
+        if i == 9:
+            raw('<h2 class="sub"><img class="h2img" src="%s" alt="3.2.1"></h2>'
+                % _crop(83, (48, 490, 264, 534), "h2-321.png", pad=3))
+            continue
+
+        if i == 10:
+            continue
+
+        # ---- p83 下半：二次函数单调性的符号化描述（x²1 上下标颠倒）
+        if i == 13:
+            para("画出它的图象（如图 3.2-2），可以看到：")
+            para("图象在 <i>y</i> 轴左侧部分从左到右是下降的，也就是说，当 <i>x</i>≤0 时，"
+                 "<i>y</i> 随 <i>x</i> 的增大而减小．用符号语言描述，就是任意取 "
+                 "<i>x</i><sub>1</sub>，<i>x</i><sub>2</sub>∈（−∞，0］，得到 "
+                 "<i>f</i>(<i>x</i><sub>1</sub>)=<i>x</i><sub>1</sub><sup>2</sup>，"
+                 "<i>f</i>(<i>x</i><sub>2</sub>)=<i>x</i><sub>2</sub><sup>2</sup>，"
+                 "那么当 <i>x</i><sub>1</sub>&lt;<i>x</i><sub>2</sub> 时，有 "
+                 "<i>f</i>(<i>x</i><sub>1</sub>)&gt;<i>f</i>(<i>x</i><sub>2</sub>)．"
+                 "这时我们就说函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>2</sup> "
+                 "在区间（−∞，0］上是单调递减的．")
+            continue
+        if i == 14:
+            fig1(_crop(83, (382, 526, 507, 662), "f322.png", pad=3), cap="图 3.2-2")
+            side("你能说明为什么 <i>f</i>(<i>x</i><sub>1</sub>)&gt;"
+                 "<i>f</i>(<i>x</i><sub>2</sub>) 吗？")
+            continue
+        if i == 15:
+            continue
+        if i == 17:
+            side("你能说明为什么 <i>f</i>(<i>x</i><sub>1</sub>)&lt;"
+                 "<i>f</i>(<i>x</i><sub>2</sub>) 吗？")
+            continue
+
+        if i == 20:
+            para("特别地，当函数 <i>f</i>(<i>x</i>) 在它的定义域上单调递增时，"
+                 "我们就称它是增函数（increasing function）．")
+            continue
+
+        # ---- 图 3.2-3：教材是（1）（2）两幅并排 + 各自下方标号 + 居中图注
+        if i == 21:
+            fig1(_crop(84, (145, 311, 460, 428), "f323.png", pad=3),
+                 sub=["（1）", "（2）"], cap="图 3.2-3")
+            continue
+        if i in (22, 23):
+            continue
+
+        if i == 25:
+            para("特别地，当函数 <i>f</i>(<i>x</i>) 在它的定义域上单调递减时，"
+                 "我们就称它是减函数（decreasing function）．")
+            continue
+
+        # ---- 例 1：解里的 ① ② 各带一条居中式、一条「即」式
+        if i == 28:
+            ex("1", "根据定义，研究函数 <i>f</i>(<i>x</i>)=<i>kx</i>+<i>b</i>（<i>k</i>≠0）"
+                    "的单调性．")
+            continue
+        if i == 29:
+            para("分析：根据函数单调性的定义，需要考察当 "
+                 "<i>x</i><sub>1</sub>&lt;<i>x</i><sub>2</sub> 时，"
+                 "<i>f</i>(<i>x</i><sub>1</sub>)&lt;<i>f</i>(<i>x</i><sub>2</sub>) 还是 "
+                 "<i>f</i>(<i>x</i><sub>1</sub>)&gt;<i>f</i>(<i>x</i><sub>2</sub>)．"
+                 "根据实数大小关系的基本事实，只要考察 "
+                 "<i>f</i>(<i>x</i><sub>1</sub>)−<i>f</i>(<i>x</i><sub>2</sub>) 与 0 "
+                 "的大小关系．")
+            continue
+        if i == 30:
+            sol("函数 <i>f</i>(<i>x</i>)=<i>kx</i>+<i>b</i>（<i>k</i>≠0）的定义域是 <b>R</b>．"
+                "∀<i>x</i><sub>1</sub>，<i>x</i><sub>2</sub>∈<b>R</b>，且 "
+                "<i>x</i><sub>1</sub>&lt;<i>x</i><sub>2</sub>，则")
+            eqc("<i>f</i>(<i>x</i><sub>1</sub>)−<i>f</i>(<i>x</i><sub>2</sub>)"
+                "=（<i>kx</i><sub>1</sub>+<i>b</i>）−（<i>kx</i><sub>2</sub>+<i>b</i>）<br>"
+                "　　=<i>k</i>（<i>x</i><sub>1</sub>−<i>x</i><sub>2</sub>）．")
+            para("由 <i>x</i><sub>1</sub>&lt;<i>x</i><sub>2</sub>，得 "
+                 "<i>x</i><sub>1</sub>−<i>x</i><sub>2</sub>&lt;0．所以")
+            para("①当 <i>k</i>&gt;0 时，<i>k</i>（<i>x</i><sub>1</sub>−<i>x</i><sub>2</sub>）"
+                 "&lt;0．于是")
+            eqc("<i>f</i>(<i>x</i><sub>1</sub>)−<i>f</i>(<i>x</i><sub>2</sub>)&lt;0，")
+            eqr("即", "<i>f</i>(<i>x</i><sub>1</sub>)&lt;<i>f</i>(<i>x</i><sub>2</sub>)．")
+            para("这时，<i>f</i>(<i>x</i>)=<i>kx</i>+<i>b</i> 是增函数．")
+            para("②当 <i>k</i>&lt;0 时，<i>k</i>（<i>x</i><sub>1</sub>−<i>x</i><sub>2</sub>）"
+                 "&gt;0．于是")
+            eqc("<i>f</i>(<i>x</i><sub>1</sub>)−<i>f</i>(<i>x</i><sub>2</sub>)&gt;0，")
+            eqr("即", "<i>f</i>(<i>x</i><sub>1</sub>)&gt;<i>f</i>(<i>x</i><sub>2</sub>)．")
+            para("这时，<i>f</i>(<i>x</i>)=<i>kx</i>+<i>b</i> 是减函数．")
+            side("在初中，我们利用函数图象得到了上述结论，这里用严格的推理运算得到了函数 "
+                 "<i>f</i>(<i>x</i>)=<i>kx</i>+<i>b</i> 的单调性．")
+            continue
+        if i in (31, 32, 33, 34, 35, 36):
+            continue
+
+        # ---- 例 2：玻意耳定律；证明里两条分式相等
+        if i == 37:
+            ex("2", "物理学中的玻意耳定律 <i>p</i>=" + _frac("<i>k</i>", "<i>V</i>")
+               + "（<i>k</i> 为正常数）告诉我们，对于一定质量的气体，当其温度不变时，"
+               "体积 <i>V</i> 减小，压强 <i>p</i> 将增大．试对此用函数的单调性证明．")
+            continue
+        if i == 38:
+            para("分析：根据题意，只要证明函数 <i>p</i>="
+                 + _frac("<i>k</i>", "<i>V</i>")
+                 + "（<i>V</i>∈（0，+∞））是减函数即可．")
+            continue
+        if i == 39:
+            prf("∀<i>V</i><sub>1</sub>，<i>V</i><sub>2</sub>∈（0，+∞），且 "
+                "<i>V</i><sub>1</sub>&lt;<i>V</i><sub>2</sub>，则")
+            eqc("<i>p</i><sub>1</sub>−<i>p</i><sub>2</sub>="
+                + _frac("<i>k</i>", "<i>V</i><sub>1</sub>") + "−"
+                + _frac("<i>k</i>", "<i>V</i><sub>2</sub>") + "=<i>k</i>"
+                + _frac("<i>V</i><sub>2</sub>−<i>V</i><sub>1</sub>",
+                        "<i>V</i><sub>1</sub><i>V</i><sub>2</sub>") + "．")
+            para("由 <i>V</i><sub>1</sub>，<i>V</i><sub>2</sub>∈（0，+∞），得 "
+                 "<i>V</i><sub>1</sub><i>V</i><sub>2</sub>&gt;0；")
+            para("由 <i>V</i><sub>1</sub>&lt;<i>V</i><sub>2</sub>，得 "
+                 "<i>V</i><sub>2</sub>−<i>V</i><sub>1</sub>&gt;0．")
+            para("又 <i>k</i>&gt;0，于是")
+            eqc("<i>p</i><sub>1</sub>−<i>p</i><sub>2</sub>&gt;0，")
+            eqr("即", "<i>p</i><sub>1</sub>&gt;<i>p</i><sub>2</sub>．")
+            para("所以，根据函数单调性的定义，函数 <i>p</i>="
+                 + _frac("<i>k</i>", "<i>V</i>")
+                 + "，<i>V</i>∈（0，+∞）是减函数．也就是说，当体积 <i>V</i> 减小时，"
+                 "压强 <i>p</i> 将增大．")
+            continue
+        if i in (40, 41, 42, 43, 44, 45, 46):
+            continue
+
+        # ---- 例 3：y=x+1/x 在(1,+∞)上单调递增；两行等号对齐的长推导
+        if i == 47:
+            ex("3", "根据定义证明函数 <i>y</i>=<i>x</i>+" + _frac("1", "<i>x</i>")
+               + " 在区间（1，+∞）上单调递增．")
+            continue
+        if i == 48:
+            prf("∀<i>x</i><sub>1</sub>，<i>x</i><sub>2</sub>∈（1，+∞），且 "
+                "<i>x</i><sub>1</sub>&lt;<i>x</i><sub>2</sub>，有")
+            eqc("<i>y</i><sub>1</sub>−<i>y</i><sub>2</sub>=（<i>x</i><sub>1</sub>+"
+                + _frac("1", "<i>x</i><sub>1</sub>") + "）−（<i>x</i><sub>2</sub>+"
+                + _frac("1", "<i>x</i><sub>2</sub>") + "）=（<i>x</i><sub>1</sub>−"
+                "<i>x</i><sub>2</sub>）+（" + _frac("1", "<i>x</i><sub>1</sub>") + "−"
+                + _frac("1", "<i>x</i><sub>2</sub>") + "）<br>"
+                "　　=（<i>x</i><sub>1</sub>−<i>x</i><sub>2</sub>）+"
+                + _frac("<i>x</i><sub>2</sub>−<i>x</i><sub>1</sub>",
+                        "<i>x</i><sub>1</sub><i>x</i><sub>2</sub>") + "="
+                + _frac("<i>x</i><sub>1</sub>−<i>x</i><sub>2</sub>",
+                        "<i>x</i><sub>1</sub><i>x</i><sub>2</sub>")
+                + "（<i>x</i><sub>1</sub><i>x</i><sub>2</sub>−1）．")
+            para("由 <i>x</i><sub>1</sub>，<i>x</i><sub>2</sub>∈（1，+∞），得 "
+                 "<i>x</i><sub>1</sub>&gt;1，<i>x</i><sub>2</sub>&gt;1．")
+            eqr("所以", "<i>x</i><sub>1</sub><i>x</i><sub>2</sub>&gt;1，"
+                       "<i>x</i><sub>1</sub><i>x</i><sub>2</sub>−1&gt;0．")
+            para("又由 <i>x</i><sub>1</sub>&lt;<i>x</i><sub>2</sub>，得 "
+                 "<i>x</i><sub>1</sub>−<i>x</i><sub>2</sub>&lt;0．")
+            eqr("于是", _frac("<i>x</i><sub>1</sub>−<i>x</i><sub>2</sub>",
+                              "<i>x</i><sub>1</sub><i>x</i><sub>2</sub>")
+                     + "（<i>x</i><sub>1</sub><i>x</i><sub>2</sub>−1）&lt;0，")
+            eqr("即", "<i>y</i><sub>1</sub>&lt;<i>y</i><sub>2</sub>．")
+            para("所以，函数 <i>y</i>=<i>x</i>+" + _frac("1", "<i>x</i>")
+                 + " 在区间（1，+∞）上单调递增．")
+            continue
+        if i in (49, 50, 51, 52):
+            continue
+
+        # ---- 练习 1 的图与「（第 1 题）」图注错位
+        if i == 55:
+            fig1(_crop(86, (238, 395, 370, 506), "p86q1.png", pad=3))
+            continue
+        if i == 56:
+            raw('<p class="figcap">（第 1 题）</p>')
+            continue
+        if i == 57:
+            side("通过观察图象，先对函数是否具有某种性质做出猜想，然后通过逻辑推理，"
+                 "证明这种猜想的正确性，是研究函数性质的一种常用方法．")
+            continue
+        if i == 60:
+            item("4. 画出反比例函数 <i>y</i>=" + _frac("<i>k</i>", "<i>x</i>")
+                 + " 的图象．")
+            continue
+
+        # ---- 例 4：烟花照片右栏绕排，必须排在题干之前；题干要绕排就不能 clear:right
+        if i == 70:
+            raw('<div class="figside ph"><figure class="fig"><img src="%s" alt="">'
+                '</figure></div>' % _crop(87, (415, 316, 530, 463), "firework.png", pad=2))
+            raw('<div class="example ph"><p><span class="no">例 4</span>'
+                '<span class="stem">“菊花”烟花是最壮观的烟花之一．制造时一般是期望在它'
+                '达到最高点时爆裂．如果烟花距地面的高度 <i>h</i>（单位：m）与时间 '
+                '<i>t</i>（单位：s）之间的关系为 <i>h</i>(<i>t</i>)=−4.9<i>t</i><sup>2</sup>'
+                '+14.7<i>t</i>+18，那么烟花冲出后什么时候是它爆裂的最佳时刻？'
+                '这时距地面的高度是多少（精确到 1 m）？</span></p></div>')
+            continue
+        if i == 71:
+            sol("画出函数 <i>h</i>(<i>t</i>)=−4.9<i>t</i><sup>2</sup>+14.7<i>t</i>+18 "
+                "的图象（图 3.2-4）．显然，函数图象的顶点就是烟花上升的最高点，"
+                "顶点的横坐标就是烟花爆裂的最佳时刻，纵坐标就是这时距地面的高度．")
+            continue
+        if i == 73:
+            fig1(_crop(87, (140, 476, 280, 600), "f324.png", pad=3), cap="图 3.2-4")
+            continue
+        if i in (72, 75):
+            continue
+        if i == 74:
+            side("烟花设计者就是按照这些数据设定引火线的长度，以达到施放烟花的最佳效果．")
+            continue
+        if i == 76:
+            para("由二次函数的知识，对于函数 <i>h</i>(<i>t</i>)=−4.9<i>t</i><sup>2</sup>"
+                 "+14.7<i>t</i>+18，我们有：")
+            eqc("当 <i>t</i>=" + _frac("14.7", "2×（−4.9）") + "=1.5 时，函数有最大值")
+            eqc("<i>h</i>=" + _frac("4×（−4.9）×18−14.7<sup>2</sup>", "4×（−4.9）")
+                + "≈29．")
+            para("于是，烟花冲出后 1.5 s 是它爆裂的最佳时刻，这时距地面的高度约为 29 m．")
+            continue
+        if i == 77:
+            continue
+
+        # ---- 例 5：分母被咬成「x1-」，四行推导全坏
+        if i == 78:
+            ex("5", "已知函数 " + F5 + "（<i>x</i>∈［2，6］），求函数的最大值和最小值．")
+            continue
+        if i == 79:
+            para("分析：由函数 " + F5 + "（<i>x</i>∈［2，6］）的图象（图 3.2-5）可知，"
+                 "函数 " + F5 + " 在区间［2，6］上单调递减．所以，函数 " + F5
+                 + " 在区间［2，6］的两个端点上分别取得最大值和最小值．")
+            continue
+        if i == 80:
+            fig1(_crop(88, (405, 80, 540, 200), "f325.png", pad=3), cap="图 3.2-5")
+            continue
+        if i == 81:
+            continue
+        if i == 82:
+            sol("∀<i>x</i><sub>1</sub>，<i>x</i><sub>2</sub>∈［2，6］，且 "
+                "<i>x</i><sub>1</sub>&lt;<i>x</i><sub>2</sub>，则")
+            eqc("<i>f</i>(<i>x</i><sub>1</sub>)−<i>f</i>(<i>x</i><sub>2</sub>)="
+                + _frac("2", "<i>x</i><sub>1</sub>−1") + "−"
+                + _frac("2", "<i>x</i><sub>2</sub>−1") + "<br>"
+                "　　=" + _frac("2［（<i>x</i><sub>2</sub>−1）−（<i>x</i><sub>1</sub>−1）］",
+                                "（<i>x</i><sub>1</sub>−1）（<i>x</i><sub>2</sub>−1）") + "<br>"
+                "　　=" + _frac("2（<i>x</i><sub>2</sub>−<i>x</i><sub>1</sub>）",
+                                "（<i>x</i><sub>1</sub>−1）（<i>x</i><sub>2</sub>−1）") + "．")
+            para("由 2≤<i>x</i><sub>1</sub>&lt;<i>x</i><sub>2</sub>≤6，得 "
+                 "<i>x</i><sub>2</sub>−<i>x</i><sub>1</sub>&gt;0，"
+                 "（<i>x</i><sub>1</sub>−1）（<i>x</i><sub>2</sub>−1）&gt;0，")
+            eqr("于是", "<i>f</i>(<i>x</i><sub>1</sub>)−<i>f</i>(<i>x</i><sub>2</sub>)&gt;0，")
+            eqr("即", "<i>f</i>(<i>x</i><sub>1</sub>)&gt;<i>f</i>(<i>x</i><sub>2</sub>)．")
+            para("所以，函数 " + F5 + " 在区间［2，6］上单调递减．")
+            para("因此，函数 " + F5 + " 在区间［2，6］的两个端点上分别取得最大值与最小值．"
+                 "在 <i>x</i>=2 时取得最大值，最大值是 2；在 <i>x</i>=6 时取得最小值，"
+                 "最小值是 0.4．")
+            continue
+        if i in (83, 84, 85):
+            continue
+
+        # ---- p92 起：3.2.2 的小节标题同 3.2.1，按原页裁（字是方正书版，text 层取不到）
+        if i == 92:
+            raw('<h2 class="sub"><img class="h2img" src="%s" alt="3.2.2"></h2>'
+                % _crop(89, (48, 50, 262, 94), "h2-322.png", pad=3))
+            continue
+
+        # ---- 3.2.2 起：偶函数定义与表 3.2-1
+        if i == 91:
+            continue    # 该旁注归到 p89 末，见 i == 102
+        if i == 94:
+            para("画出并观察函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>2</sup> 和 "
+                 "<i>g</i>(<i>x</i>)=2−|<i>x</i>| 的图象（图 3.2-6），"
+                 "你能发现这两个函数图象有什么共同特征吗？")
+            continue
+        if i == 95:
+            figrow([_crop(89, (125, 184, 242, 333), "f326a.png", pad=3),
+                    _crop(89, (347, 184, 464, 333), "f326b.png", pad=3)], cap="图 3.2-6")
+            continue
+        if i == 96:
+            continue
+        if i == 97:
+            para("可以发现，这两个函数的图象都关于 <i>y</i> 轴对称．")
+            continue
+        if i == 100:
+            continue
+        if i == 101:
+            raw(_tab32("表 3.2-1", [
+                ("<i>x</i>", ["⋯", "−3", "−2", "−1", "0", "1", "2", "3", "⋯"]),
+                ("<i>f</i>(<i>x</i>)=<i>x</i><sup>2</sup>",
+                 ["⋯", "9", "4", "1", "0", "1", "4", "9", "⋯"]),
+                ("<i>g</i>(<i>x</i>)=2−|<i>x</i>|",
+                 ["⋯", "−1", "0", "1", "2", "1", "0", "−1", "⋯"])]))
+            continue
+        if i == 102:
+            para("可以发现，当自变量取一对相反数时，相应的两个函数值相等．")
+            para("例如，对于函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>2</sup>，有")
+            eqc("<i>f</i>(−3)=9=<i>f</i>(3)；")
+            eqc("<i>f</i>(−2)=4=<i>f</i>(2)；")
+            eqc("<i>f</i>(−1)=1=<i>f</i>(1)．")
+            para("实际上，∀<i>x</i>∈<b>R</b>，都有 "
+                 "<i>f</i>(−<i>x</i>)=(−<i>x</i>)<sup>2</sup>=<i>x</i><sup>2</sup>="
+                 "<i>f</i>(<i>x</i>)，这时称函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>2</sup> "
+                 "为偶函数．")
+            side("请你仿照这个过程，说明函数 <i>g</i>(<i>x</i>)=2−|<i>x</i>| 也是偶函数．")
+            continue
+
+        # ---- p90：偶函数两例的图（右栏那幅是（2），抽取把它排在了（1）前面）
+        if i == 104:
+            para("例如，函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>2</sup>+1，"
+                 "<i>g</i>(<i>x</i>)=" + _frac("2", "<i>x</i><sup>2</sup>+1")
+                 + " 都是偶函数，它们的图象分别如图 3.2-7（1）（2）所示．")
+            continue
+        if i == 105:
+            figrow([_crop(90, (139, 141, 262, 276), "f327a.png", pad=3),
+                    _crop(90, (327, 141, 469, 276), "f327b.png", pad=3)],
+                   sub=["（1）", "（2）"], cap="图 3.2-7")
+            continue
+        if i in (106, 107):
+            continue
+        if i == 108:
+            raw('<div class="box explore"><div class="tag">探究</div><p>'
+                '观察函数 <i>f</i>(<i>x</i>)=<i>x</i> 和 <i>g</i>(<i>x</i>)='
+                + _frac("1", "<i>x</i>")
+                + " 的图象（图 3.2-8），你能发现这两个函数图象有什么共同特征吗？"
+                "你能用符号语言精确地描述这一特征吗？</p></div>")
+            figrow([picw(90, (144, 412, 272, 532), "f328a.png", pad=2),
+                    picw(90, (332, 412, 466, 532), "f328b.png", pad=2)], cap="图 3.2-8")
+            continue
+        if i == 110:
+            continue
+        if i == 111:
+            raw(_tab32("表 3.2-2", [
+                ("<i>x</i>", ["⋯", "", "", "", "", "", "", "", "⋯"]),
+                ("<i>f</i>(<i>x</i>)=<i>x</i>", ["⋯", "", "", "", "", "", "", "", "⋯"]),
+                ("<i>g</i>(<i>x</i>)=" + _frac("1", "<i>x</i>"),
+                 ["⋯", "", "", "", "", "", "", "", "⋯"])]))
+            continue
+
+        # ---- p91：奇函数
+        if i == 113:
+            para("例如，对于函数 <i>f</i>(<i>x</i>)=<i>x</i>，有")
+            eqc("<i>f</i>(−3)=−3=−<i>f</i>(3)；")
+            eqc("<i>f</i>(−2)=−2=−<i>f</i>(2)；")
+            eqc("<i>f</i>(−1)=−1=−<i>f</i>(1)．")
+            para("实际上，∀<i>x</i>∈<b>R</b>，都有 "
+                 "<i>f</i>(−<i>x</i>)=−<i>x</i>=−<i>f</i>(<i>x</i>)．"
+                 "这时称函数 <i>f</i>(<i>x</i>)=<i>x</i> 为奇函数．")
+            side("请你仿照这个过程，说明函数 <i>g</i>(<i>x</i>)="
+                 + _frac("1", "<i>x</i>") + " 也是奇函数．")
+            continue
+        if i in (114, 115):
+            continue
+        if i == 116:
+            para("一般地，设函数 <i>f</i>(<i>x</i>) 的定义域为 <i>D</i>，如果∀<i>x</i>∈"
+                 "<i>D</i>，都有 −<i>x</i>∈<i>D</i>，且 <i>f</i>(−<i>x</i>)="
+                 "−<i>f</i>(<i>x</i>)，那么函数 <i>f</i>(<i>x</i>) 就叫做奇函数"
+                 "（odd function）．")
+            continue
+
+        # ---- 例 6：四小问 + 四段「定义域→f(-x)→结论」
+        if i == 117:
+            ex("6", "判断下列函数的奇偶性：")
+            item("（1）<i>f</i>(<i>x</i>)=<i>x</i><sup>4</sup>；　　　　"
+                 "（2）<i>f</i>(<i>x</i>)=<i>x</i><sup>5</sup>；")
+            item("（3）<i>f</i>(<i>x</i>)=<i>x</i>+" + _frac("1", "<i>x</i>")
+                 + "；　　　（4）<i>f</i>(<i>x</i>)="
+                 + _frac("1", "<i>x</i><sup>2</sup>") + "．")
+            side("奇偶性是函数在它的定义域上的整体性质，所以判断函数的奇偶性应先明确"
+                 "它的定义域．")
+            continue
+        if i in (118, 119, 120):
+            continue
+        if i == 121:
+            sol("（1）函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>4</sup> 的定义域为 <b>R</b>．")
+            para("因为∀<i>x</i>∈<b>R</b>，都有 −<i>x</i>∈<b>R</b>，且")
+            eqc("<i>f</i>(−<i>x</i>)=(−<i>x</i>)<sup>4</sup>=<i>x</i><sup>4</sup>="
+                "<i>f</i>(<i>x</i>)，")
+            para("所以，函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>4</sup> 为偶函数．")
+            continue
+        if i == 123:
+            item("（2）函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>5</sup> 的定义域为 <b>R</b>．")
+            para("因为∀<i>x</i>∈<b>R</b>，都有 −<i>x</i>∈<b>R</b>，且")
+            eqc("<i>f</i>(−<i>x</i>)=(−<i>x</i>)<sup>5</sup>=−<i>x</i><sup>5</sup>="
+                "−<i>f</i>(<i>x</i>)，")
+            para("所以，函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>5</sup> 为奇函数．")
+            continue
+        if i == 125:
+            item("（3）函数 <i>f</i>(<i>x</i>)=<i>x</i>+" + _frac("1", "<i>x</i>")
+                 + " 的定义域为｛<i>x</i>|<i>x</i>≠0｝．")
+            para("因为∀<i>x</i>∈｛<i>x</i>|<i>x</i>≠0｝，都有 −<i>x</i>∈"
+                 "｛<i>x</i>|<i>x</i>≠0｝，且")
+            eqc("<i>f</i>(−<i>x</i>)=−<i>x</i>+" + _frac("1", "−<i>x</i>")
+                + "=−（<i>x</i>+" + _frac("1", "<i>x</i>") + "）=−<i>f</i>(<i>x</i>)，")
+            para("所以，函数 <i>f</i>(<i>x</i>)=<i>x</i>+" + _frac("1", "<i>x</i>")
+                 + " 为奇函数．")
+            continue
+        if i == 127:
+            item("（4）函数 <i>f</i>(<i>x</i>)=" + _frac("1", "<i>x</i><sup>2</sup>")
+                 + " 的定义域为｛<i>x</i>|<i>x</i>≠0｝．")
+            para("因为∀<i>x</i>∈｛<i>x</i>|<i>x</i>≠0｝，都有 −<i>x</i>∈"
+                 "｛<i>x</i>|<i>x</i>≠0｝，且")
+            eqc("<i>f</i>(−<i>x</i>)=" + _frac("1", "（−<i>x</i>）<sup>2</sup>") + "="
+                + _frac("1", "<i>x</i><sup>2</sup>") + "=<i>f</i>(<i>x</i>)，")
+            para("所以，函数 <i>f</i>(<i>x</i>)=" + _frac("1", "<i>x</i><sup>2</sup>")
+                 + " 为偶函数．")
+            continue
+        if i in (122, 124, 126, 128):
+            continue
+
+        # ---- p92 的「思考」框：图 3.2-9 在框内，按框外排（画完底色已刷白）
+        if i == 129:
+            raw('<div class="box think"><div class="tag">思考</div>')
+            raw("<p>（1）判断函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>3</sup>+<i>x</i> "
+                "的奇偶性．</p>")
+            raw("<p>（2）图 3.2-9 是函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>3</sup>+<i>x</i> "
+                "图象的一部分，你能根据 <i>f</i>(<i>x</i>) 的奇偶性画出它在 <i>y</i> 轴"
+                "左边的图象吗？</p>")
+            raw("<p>（3）一般地，如果知道 <i>y</i>=<i>f</i>(<i>x</i>) 为偶（奇）函数，"
+                "那么我们可以怎样简化对它的研究？</p></div>")
+            fig1(picw(92, (432, 88, 526, 218), "f329.png", pad=2), cap="图 3.2-9")
+            continue
+
+        # ---- 练习（p92）：两幅图并排 + 「（第 1 题）」图注
+        if i == 132:
+            figrow([_crop(92, (120, 320, 262, 409), "p92q1a.png", pad=3),
+                    _crop(92, (343, 320, 484, 409), "p92q1b.png", pad=3)],
+                   cap="（第 1 题）")
+            continue
+        if i in (133, 134):
+            continue
+
+        # ---- 习题 3.2
+        if i == 139:
+            raw('<h2 class="sub">习题 3.2</h2>')
+            continue
+        if i == 142:
+            continue    # 坐标轴标签与「（第 1 题）」的碎片，图注改由 i == 143 出
+        if i == 143:
+            fig1(_crop(92, (166, 628, 434, 752), "t32q1.png", pad=2), cap="（第 1 题）")
+            continue
+        if i == 150:
+            item("4. 某汽车租赁公司的月收益 <i>y</i>（单位：元）与每辆车的月租金 "
+                 "<i>x</i>（单位：元）间的关系为 <i>y</i>=−"
+                 + _frac("<i>x</i><sup>2</sup>", "50")
+                 + "+162<i>x</i>−21000，那么，每辆车的月租金为多少元时，租赁公司的月收益最大？"
+                 "最大月收益是多少？")
+            continue
+        if i == 152:
+            item("（1）<i>f</i>(<i>x</i>)=<i>x</i><sup>2</sup>+1；　　　　"
+                 "（2）<i>f</i>(<i>x</i>)="
+                 + _frac("<i>x</i>", "<i>x</i><sup>2</sup>+1") + "．")
+            continue
+        if i == 166:
+            fig1(_crop(93, (375, 603, 520, 678), "t32q10.png", pad=3), cap="（第 10 题）")
+            continue
+        if i == 167:
+            item("11. 已知函数 <i>f</i>(<i>x</i>) 是定义域为 <b>R</b> 的奇函数，"
+                 "当 <i>x</i>≥0 时，")
+            continue
+        if i == 174:
+            continue    # p94 尾部「信息技术应用」的装饰图
+
+        # ---- 最大值定义收尾与「最小值」思考框：英文括注在文本层粘成一串
+        if i == 68:
+            para("那么，我们称 <i>M</i> 是函数 <i>y</i>=<i>f</i>(<i>x</i>) 的最大值"
+                 "（maximum value）．")
+            continue
+        if i == 69:
+            raw('<div class="box think"><div class="tag">思考</div><p>'
+                '你能仿照函数最大值的定义，给出函数 <i>y</i>=<i>f</i>(<i>x</i>) 的最小值'
+                '（minimum value）的定义吗？</p></div>')
+            continue
+
+        # ---- 偶函数定义：同上一处，evenfunction 在文本层粘连
+        if i == 103:
+            para("一般地，设函数 <i>f</i>(<i>x</i>) 的定义域为 <i>D</i>，如果"
+                 "∀<i>x</i>∈<i>D</i>，都有 −<i>x</i>∈<i>D</i>，且 "
+                 "<i>f</i>(−<i>x</i>)=<i>f</i>(<i>x</i>)，那么函数 <i>f</i>(<i>x</i>) "
+                 "就叫做偶函数（even function）．")
+            continue
+
+        x = dict(b)
+        if x.get("text"):
+            x["text"] = _T32(x["text"])
+        out.append(x)
+
+    # 3.1 起统一口径：手写段不带斜体/粗体，全页同一字面
+    for x in out:
+        if x.get("html"):
+            h = x["html"].replace("<i>", "").replace("</i>", "")
+            x["html"] = h.replace("<b>", "").replace("</b>", "")
     return out
 
 
