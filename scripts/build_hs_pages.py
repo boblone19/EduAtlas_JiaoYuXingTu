@@ -42,6 +42,7 @@ SECTIONS = [
     ("1.5", 33, 40, "全称量词与存在量词"),
     ("2.1", 44, 50, "等式性质与不等式性质"),
     ("2.2", 51, 56, "基本不等式"),
+    ("2.3", 57, 62, "二次函数与一元二次方程、不等式"),
 ]
 SKIP = set()             # 1.2 已进管线（原人工定稿页在 D-346 之前）
 
@@ -187,7 +188,11 @@ def render(blocks, out, in_box=False):
         elif k == "h2":
             out.append(h2_html(b))
         elif k == "figure":
-            out.append(fig_html(b))
+            # silent：只裁图、不排版（表 2.3-1 里那三张小抛物线由表自己引文件名）
+            if b.get("silent"):
+                fig_html(b)
+            else:
+                out.append(fig_html(b))
         elif k == "figcap":
             out.append(f'<p class="figcap">{txt}</p>')
         elif k == "imgline":
@@ -312,6 +317,8 @@ def _reshape(sec, blocks):
         # 练习 2（2）：教材是 ≤，文本层把「≤」的横线丢了，抽成 <
         _fix_text(blocks, '<√(xy)', '≤√(xy)')
         return blocks
+    if sec == "2.3":
+        return _reshape_23(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -718,6 +725,210 @@ def index_page():
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(page, encoding="utf-8")
     return dst
+
+
+def _table_23(imgs):
+    """表 2.3-1：四列对应关系表，第一行是三张抛物线小图。
+
+    这张表 page_tables 吃不下：它是「四列 × 四行、首行首列都带底纹、格里有插图」的结构，
+    而 page_tables 只认单列表，抽出来是一个字一格。表里的三张图也被 page_figures 当成
+    正文插图各插了一遍。所以整表按原页重做，图用管线自己裁出来的那三张（imgs 已按 x 排好：
+    Δ>0 在左、Δ<0 在右）。格里的字逐格对原页抄，负号放在分式前面（教材排法）。
+    """
+    neg = "−"
+    b2a = neg + _frac("b", "2a")
+    a0, a1, a2 = imgs
+    return (
+        '<table class="ntab mtx">'
+        '<caption>表 2.3-1　二次函数与一元二次方程、不等式的解的对应关系</caption>'
+        '<thead><tr><th>项目</th><th>Δ&gt;0</th><th>Δ=0</th><th>Δ&lt;0</th></tr></thead>'
+        '<tbody>'
+        '<tr><th>y=ax<sup>2</sup>+bx+c<br>（a&gt;0）的图象</th>'
+        '<td><img src="%s" alt="Δ&gt;0 时的图象"></td>'
+        '<td><img src="%s" alt="Δ=0 时的图象"></td>'
+        '<td><img src="%s" alt="Δ&lt;0 时的图象"></td></tr>'
+        % (a0, a1, a2) +
+        '<tr><th>ax<sup>2</sup>+bx+c=0（a&gt;0）<br>的根</th>'
+        '<td>有两个不相等的实数根<br>x<sub>1</sub>，x<sub>2</sub>'
+        '（x<sub>1</sub>&lt;x<sub>2</sub>）</td>'
+        '<td>有两个相等的实数根<br>x<sub>1</sub>=x<sub>2</sub>=' + b2a + '</td>'
+        '<td>没有实数根</td></tr>'
+        '<tr><th>ax<sup>2</sup>+bx+c&gt;0（a&gt;0）<br>的解集</th>'
+        '<td>｛x|x&lt;x<sub>1</sub>，或 x&gt;x<sub>2</sub>｝</td>'
+        '<td>｛x|x≠' + b2a + '｝</td>'
+        '<td>R</td></tr>'
+        '<tr><th>ax<sup>2</sup>+bx+c&lt;0（a&gt;0）<br>的解集</th>'
+        '<td>｛x|x<sub>1</sub>&lt;x&lt;x<sub>2</sub>｝</td>'
+        '<td>∅</td><td>∅</td></tr>'
+        '</tbody></table>')
+
+
+def _eq(html):
+    return {"kind": "raw", "html": '<p class="eq">%s</p>' % html}
+
+
+def _reshape_23(blocks):
+    """2.3 整形：表 2.3-1、例 4／例 5 的居中公式、根号覆盖面、第 2 题小图与图注。
+
+    这一节文本层抽出来最碎的三处：① 表 2.3-1 整表结构（见 _table_23）；② 例 5 的
+    刹车距离公式，行内两个分式互相串了行，抽成「s=2〔1/v〕0+1180v²」；③ 例题里的
+    「移项整理，得」与紧跟的居中公式被当成了两个普通段落。
+    """
+    out, i = [], 0
+    n = len(blocks)
+    hold = None                    # 竖直上抛那条旁注，等第 4 题之后再落位
+    while i < n:
+        b = blocks[i]
+        k = b.get("kind")
+        t = b.get("text") or ""
+
+        # p61 那两张抛物线（图 2.3-6／2.3-7）的标签「y=x<sup>2</sup>−110x+3 000」里，
+        # 减号和千分位分隔后的首位数字被 mask 当成「切进来的正文」涂白了，图里读成
+        # 「y=x<sup>2</sup> 110x+3 000」。这两张是纯矢量图，框里没有正文，整块不涂。
+        if k == "figure" and b.get("page") == 61:
+            b = dict(b, mask=[])
+            out.append(b)
+            i += 1
+            continue
+
+        # 表 2.3-1：表题一行正文 + 被拆碎的 table + 三张表内小图，整段换成一张真表。
+        # 三张小图仍要过一遍 fig_html：那条路顺手把裁图落到 img/ 下，表里直接用它的文件名。
+        if k == "para" and t.startswith("表2.3-1"):
+            trio, quiet = [], []
+            j = i + 1
+            while j < n and blocks[j].get("kind") in ("table", "figure", "figcap"):
+                bb = blocks[j]
+                if bb.get("kind") == "figure":
+                    b0 = bb["bbox"]
+                    trio.append("img/fig-p%d-%d-%d.png"
+                                % (bb["page"], int(b0[0]), int(b0[1])))
+                    quiet.append(dict(bb, silent=True))
+                j += 1
+            trio.sort(key=lambda s: int(s.rsplit("-", 2)[-2]))     # Δ>0 → Δ=0 → Δ<0
+            out.append({"kind": "raw", "html": _table_23(trio)})
+            out.extend(quiet)
+            i = j
+            continue
+
+        # 例 3：图、右栏旁注、图注的先后是「图 → 注 → 旁注」，教材里旁注浮在图右侧
+        if k == "figure" and i + 2 < n and blocks[i + 1].get("kind") == "note" \
+                and blocks[i + 2].get("kind") == "figcap":
+            out.append(b)
+            out.append(dict(blocks[i + 2]))
+            out.append(dict(blocks[i + 1]))
+            i += 3
+            continue
+
+        # 例 4：「移项整理，得」后面那条式子在教材里是居中的独立行
+        if k == "para" and t.strip() == "x<sup>2</sup>-110x+3000<0．":
+            out.append(_eq(t.strip()))
+            i += 1
+            continue
+
+        # 例 5 的题干：刹车距离公式被抽成了「s=2〔1/v〕0+1180v²」，公式单独起一行
+        if k == "example" and t.startswith("例5") and "刹车距离" in t:
+            head = t.split("：s=")[0] + "："
+            out.append({"kind": "example", "text": head, "page": b.get("page"),
+                        "y": b.get("y")})
+            out.append(_eq("s=" + _frac("1", "20") + "v" + "+"
+                           + _frac("1", "180") + "v<sup>2</sup>．"))
+            i += 1
+            continue
+        if k == "para" and t.strip().startswith("2<span class=\"frac\""):
+            out.append(_eq(_frac("1", "20") + "v" + "+" + _frac("1", "180")
+                           + "v<sup>2</sup>&gt;39.5．"))
+            i += 1
+            continue
+        if k == "para" and t.strip() == "v<sup>2</sup>+9v-7110>0．":
+            out.append(_eq(t.strip()))
+            i += 1
+            continue
+        # 两个根：教材是并排两个分式，分子里含根号
+        if k == "para" and t.strip().startswith("对于方程v<sup>2</sup>+9v-7110=0"):
+            out.append({"kind": "para", "text": "对于方程 v<sup>2</sup>+9v-7110=0，Δ>0，"
+                                                "方程有两个实数根", "page": b.get("page"),
+                        "y": b.get("y")})
+            out.append(_eq("v<sub>1</sub>=" + _frac("−9−√(28521)", "2")
+                           + "，v<sub>2</sub>=" + _frac("−9+√(28521)", "2") + "．"))
+            i += 1
+            continue
+
+        # 第 2 题的示意图在教材里靠右、与题目并排，图注「（第 2 题）」被并进了第 3 题那一行。
+        # 图 + 图注一起做成右侧浮动块，后面的第 3 题像教材那样绕在它左边。
+        if k == "item" and t.startswith("3.某网店") and "（第2题）" in t:
+            # 图文件由这个 silent 块顺手裁出来，排版位置交给下面那段 raw
+            out.append({"kind": "figure", "page": 62, "y": 59.9,
+                        "bbox": [457.9, 59.9, 536.8, 119.2], "top": 59.9, "bot": 119.2,
+                        "mask": [], "silent": True})
+            out.append({"kind": "raw", "html": (
+                '<div class="figside"><figure class="fig">'
+                '<img src="img/fig-p62-457-59.png" alt="第 2 题示意图"></figure>'
+                '<p class="figcap">（第 2 题）</p></div>'
+                '<p class="item">3.某网店销售一批新款削笔器，每个削笔器的最低售价为 15 元．'
+                '若按最低售价销售，每天能卖出 30 个；若一个削笔器的售价每提高 1 元，'
+                '日销售量将减少 2 个．为了使这批削笔器每天获得 400 元以上的销售收入，'
+                '应怎样制定这批削笔器的销售价格？</p>')})
+            i += 1
+            # 后面两段是这道题被拆开的后半截，已经并进上面那段
+            while i < n and ("每天能卖出30个" in (blocks[i].get("text") or "")
+                             or "为了使这批削笔器" in (blocks[i].get("text") or "")):
+                i += 1
+            continue
+
+        # 竖直上抛那条旁注是第 4 题的提示，教材浮在「综合运用」右侧，别停在第 3 题后面
+        if k == "note" and t.startswith("若不计空气阻力"):
+            hold = b
+            i += 1
+            continue
+        if hold is not None and k == "item" and t.startswith("5.已知集合A"):
+            out.append(hold)
+            hold = None
+
+        # 第 6 题的图注在文本层里被当成了一行正文
+        if k == "para" and t.strip() == "（第6题）":
+            out.append({"kind": "figcap", "page": b.get("page"), "y": b.get("y"),
+                        "text": "（第 6 题）"})
+            i += 1
+            continue
+
+        out.append(b)
+        i += 1
+
+    if hold is not None:           # 万一没遇到第 5 题，别把它丢了
+        out.append(hold)
+    blocks = out
+
+    # 文本层多出来的几个强调上标（原文那里没有上标，是强调色的碎片）
+    _fix_text(blocks, "于<sup>-</sup>是", "于是")
+    _fix_text(blocks, "x<sup>2</sup>-<sup>-</sup>12x", "x<sup>2</sup>-12x")
+    _fix_text(blocks, "函数图象<sup>-</sup>得到", "函数图象得到")
+    _fix_text(blocks, "结合<sub>-</sub>图象", "结合图象")
+    _fix_text(blocks, "｝．<sup>-</sup>", "｝．")
+    _fix_text(blocks, "｛x|50<x<60｝，<sup>-</sup>", "｛x|50<x<60｝，")
+    _fix_text(blocks, "习题2.3", "习题 2.3")
+    _fix_text(blocks, "第2.1节的“问题2”", "第 2.1 节的“问题 2”")
+    # 教材里 x₁／x₂／v₁／v₂／v₀ 都是下标，文本层抽出来是平排的 x1／v0
+    sub_var = re.compile(r"(?<![A-Za-z0-9])([xv])([012])(?![0-9])")
+    for b in blocks:
+        if b.get("text"):
+            b["text"] = sub_var.sub(r"\1<sub>\2</sub>", b["text"])
+        if b.get("inner"):
+            for c in b["inner"]:
+                if c.get("text"):
+                    c["text"] = sub_var.sub(r"\1<sub>\2</sub>", c["text"])
+    # 旁注里那条竖直上抛公式：教材是 h=v₀t−½gt²
+    _fix_text(blocks, "h=v<sub>0</sub>t-1/2gt2",
+              "h=v<sub>0</sub>t−" + _frac("1", "2") + "gt<sup>2</sup>")
+    _fix_text(blocks, "m/s2", "m/s<sup>2</sup>")
+    # 例 1 的「有两个不相等的实数根」被分式识别咬走了一段，抽成 3/2 这种假分式
+    _fix_text(blocks, '所以它有两<span class="frac"><span class="fn">3</span>'
+                      '<span class="fd">2</span></span>个实数根．解得x1=2，x2=3．',
+              "所以它有两个不相等的实数根．解得 x<sub>1</sub>=2，x<sub>2</sub>=3．")
+    # 根号覆盖面只吃到第一个字（被盖的内容里有上标，基线差超出容差），这几处按原页补全
+    _fix_text(blocks, "√x<sup>2</sup>+x-12", "√(x<sup>2</sup>+x-12)")
+    _fix_text(blocks, "√x<sup>2</sup>-4x+9", "√(x<sup>2</sup>-4x+9)")
+    _fix_text(blocks, "√-2x<sup>2</sup>+12x-18", "√(-2x<sup>2</sup>+12x-18)")
+    return blocks
 
 
 if __name__ == "__main__":

@@ -712,6 +712,32 @@ def page_figures(page, box_y=(), side_rects=()) -> list:
             clusters.append(fc)
             has_line.append(False)
 
+    # 位图插图（实拍照片）：p57 那张花卉照片在 PDF 里是 5 条 203×23 的带子上下接着排，
+    # 逐条当图会裁出 5 根细条，所以先按「左右对齐 + 上下相接」合并成一张，再按尺寸过滤，
+    # 页眉页脚的小图标也就一起挡掉了。矢量插图不在这里，走上面的描边/填充簇。
+    rasters = []
+    for im in page.get_image_info():
+        r = fitz.Rect(im["bbox"])
+        if r.width < 40 or r.height < 5:
+            continue
+        if r.y0 < 30 or r.y1 > 800:
+            continue
+        rasters.append(r)
+    rasters.sort(key=lambda r: (round(r.x0, 1), r.y0))
+    rmerged = []
+    for r in rasters:
+        m = rmerged[-1] if rmerged else None
+        if m is not None and abs(m.x0 - r.x0) < 2 and abs(m.x1 - r.x1) < 2 \
+                and -1 <= r.y0 - m.y1 <= 2:
+            rmerged[-1] = fitz.Rect(m.x0, m.y0, max(m.x1, r.x1), max(m.y1, r.y1))
+        else:
+            rmerged.append(fitz.Rect(r))
+    for r in rmerged:
+        if r.width < 60 or r.height < 40:
+            continue
+        clusters.append(r)
+        has_line.append(True)                      # 照片自带边框，按带描边处理（宽松那支）
+
     out = []
     for k, c in enumerate(clusters):
         if has_line[k]:

@@ -63,6 +63,10 @@ font-size:15px;font-weight:600;color:#0a6b9b;letter-spacing:.18em;
 margin:30px 0 12px;padding:3px 0 3px 10px;border-left:4px solid #0a6b9b;line-height:1.2}
 figure.fig{clear:right;margin:20px 0 22px;text-align:center}
 figure.fig img{max-width:100%;height:auto;border-radius:2px}
+/* 教材里靠右绕排的小图（2.3 第 2 题的粉底矩形）：图 + 图注一起浮动，后面正文绕在左边 */
+.figside{float:right;width:34%;margin:2px 0 14px 24px;text-align:center}
+.figside figure.fig{margin:0;clear:none}
+.figside p.figcap{margin:6px 0 0}
 /* 图号：教材在图下居中，字号比正文小一号 */
 p.figcap{margin:4px 0 20px;text-align:center;font-size:13.5px;color:#5d5d66;
 letter-spacing:.02em}
@@ -80,6 +84,15 @@ border-top:1.5px solid #93a1b1;border-bottom:1.5px solid #93a1b1}
 table.ntab caption{caption-side:top;background:#eef3f9;border-bottom:1px solid #93a1b1;
 padding:8px 12px;color:#2b3a4a;font-weight:600;text-align:center}
 table.ntab td{padding:7px 10px;vertical-align:top}
+/* 表 2.3-1 那种四列对应关系表：首行首列浅蓝底、格线全画、格里放小图。
+   三线表那套（只画顶/表头/底三条横线）对这种密集对应关系没法读。 */
+table.ntab.mtx{font-size:14.5px;line-height:1.7;border:1px solid #a8bace}
+table.ntab.mtx th,table.ntab.mtx td{border:1px solid #a8bace;padding:7px 9px}
+table.ntab.mtx thead th{background:#e6eef8;text-align:center;font-weight:600;color:#243447}
+table.ntab.mtx tbody th{background:#eef3f9;text-align:left;font-weight:400;width:31%;
+vertical-align:middle}
+table.ntab.mtx td{text-align:center;vertical-align:middle}
+table.ntab.mtx td img{display:block;margin:2px auto;max-width:96%}
 .frac{display:inline-block;vertical-align:-0.45em;text-align:center;font-size:.92em;margin:0 2px;
 line-height:1.15}
 .frac .fn{display:block;padding:0 3px;border-bottom:1px solid currentColor}

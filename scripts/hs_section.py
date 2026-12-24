@@ -446,18 +446,43 @@ def extract(pdf: str, a: int, b: int) -> dict:
         cur = None
         fi = 0
         prev_bot = 0.0
+        prev_y = 0.0
         pend = []                 # 挂起等落位的右栏绕排图，见循环里的说明
         for ln in body:
             # 挂起的绕排图：等正文走到它「所属那一块」的收尾再落位。
-            # 收尾的判据是新块的开头——例题、题号、小节标题、练习/习题——且这一行已经在
-            # 图的上沿之下（图确实是从它上面那一块开始的）。
-            if pend and ln.y > pend[0][0].y0 + 4:
+            # 收尾有两条：① 这一行已经在图的下沿之下（块走完了）；② 这一行是新块的开头
+            # （例题、题号、练习/习题标题、小节标题）——上一块到此结束。
+            if pend:
+                f0 = pend[0][0]
                 nb = classify(ln.plain)
-                if nb in ("example", "item", "exercise") or ln.size >= 26:
+                if ln.y > f0.y1 + 4 or (ln.y > f0.y0 + 4 and
+                                        (nb in ("example", "item", "exercise") or ln.size >= 26)):
                     for f0, sb in pend:
                         _push_fig(blocks, page, f0, pno + 1, sb)
                     pend.clear()
                     feeder.prev = None
+            # 图在正文流里的位置：它的下沿越过这一行，就先把图放进来（图在教材里占一段版面）。
+            # 这一步要排在小标题、表格、练习标签之前：p60 页首那张流程图（图 2.3-5）压着
+            # 「练习」二字，先判标题就会把图甩到标题下面去。
+            while fi < len(figs) and figs[fi].y1 <= ln.y - 1:
+                # 框里印着的图（2.1 探究框内的会标）要放进框的 inner，不能甩到框外
+                f0 = figs[fi]
+                # 右栏绕排图：图挤在版心右侧，且上沿落在上一行的高度范围里——这说明它和
+                # 上一行是并排的，不是上下排。按「下沿越过哪一行」插会正好插进题干中间
+                # （p47 练习第 1（3）题那张绿地仓库图、p59 例 1／例 2 的抛物线图都是这样），
+                # 先挂起，等这一块收尾再落位（见上面的 pend 冲刷）。
+                # 上界不能只写「比上一行行底高」：p58 页首那张图 2.3-1（y0=61）比它下面的
+                # 表格标题（y≈230）高得多，也会被当成绕排挂到整页末尾去。
+                if cur is None and f0.x0 > 360 and prev_y - 26 <= f0.y0 <= prev_bot:
+                    pend.append((f0, subs[fi]))
+                    fi += 1
+                    continue
+                tgt = blocks
+                if cur is not None and any(t == cur["tag"] and y0 - 4 <= f0.y0 and f0.y1 <= y1 + 4
+                                           for t, y0, y1 in boxes):
+                    tgt = cur["inner"]
+                _push_fig(tgt, page, f0, pno + 1, subs[fi])
+                fi += 1
             # 三档小标题的桩：越过它的第一行出现时先把它插进去（同「练习」标签的落位法）
             while edges and edges[0] <= ln.y - 1:
                 ey = edges.pop(0)
@@ -482,24 +507,6 @@ def extract(pdf: str, a: int, b: int) -> dict:
                 blocks.append({"kind": "h2", "text": "练习", "tag": "practice",
                                "page": pno + 1, "y": round(by0, 1)})
                 feeder.prev = None
-            # 图在正文流里的位置：它的下沿越过这一行，就先把图放进来（图在教材里占一段版面）
-            while fi < len(figs) and figs[fi].y1 <= ln.y - 1:
-                # 框里印着的图（2.1 探究框内的会标）要放进框的 inner，不能甩到框外
-                f0 = figs[fi]
-                # 右栏绕排图：图挤在版心右侧、上沿比上一行的底还高，说明它和正文是并排的，
-                # 不是上下排。按「下沿越过哪一行」插会正好插进题干中间（p47 练习第 1（3）题
-                # 那张绿地仓库图、p59 例 1／例 2 的抛物线图都是这样），先挂起，等下一块的
-                # 边界再落位（见下面的 pend 冲刷）。
-                if cur is None and f0.x0 > 360 and f0.y0 < prev_bot:
-                    pend.append((f0, subs[fi]))
-                    fi += 1
-                    continue
-                tgt = blocks
-                if cur is not None and any(t == cur["tag"] and y0 - 4 <= f0.y0 and f0.y1 <= y1 + 4
-                                           for t, y0, y1 in boxes):
-                    tgt = cur["inner"]
-                _push_fig(tgt, page, f0, pno + 1, subs[fi])
-                fi += 1
             # 图号已由 figure 认领的那一行（读不出字），正文这边跳过，别重复收一遍。
             # 注意只跳空行：图号的字形框和邻行正文常常上下压着，按 y 一刀切会把正文整行吃掉。
             if (not ln.plain.strip()
@@ -533,6 +540,7 @@ def extract(pdf: str, a: int, b: int) -> dict:
                 cur = None
                 feeder.feed(ln, blocks, pno + 1)
             prev_bot = ln.y + ln.size * 1.15
+            prev_y = ln.y
 
         while fi < len(figs):          # 页尾剩余的图
             _push_fig(blocks, page, figs[fi], pno + 1, subs[fi])
