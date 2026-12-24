@@ -194,11 +194,19 @@ class Feeder:
         out.append(self.prev)
 
 
-def _fig_bounds(page, box):
+def _fig_bounds(page, box, sub=False):
     """图可裁的上下边界：本页横向与图区重叠的字符里，取上方最近字符的下沿、
-    下方最近字符的上沿。图内的标签落在 box 之内，不参与。"""
+    下方最近字符的上沿。图内的标签落在 box 之内，不参与。
+
+    例外（只有 sub=True，即这张图是由并排两块合并来的时候）：紧贴图下沿（12pt 内）、
+    落在图宽之内、宽 <40pt 的小字算图的一部分——教材并排的两张小图下面标「（1）」「（2）」，
+    只按「下方最近字符上沿」裁会把这两行切掉，图上就剩两个没标号的框。
+    普通单图不这么放，因为图下紧贴的往往是正文公式的残片（1.3 p23 那张就带进来过一个「∩」）。
+    图号（「图 1.3-1」）两种情况下都不算：它由 _cap_line 单独认。
+    """
     top, bot = box.y0 - 6, box.y1 + 6
     for sp in page.get_texttrace():
+        font = sp["font"]
         for c in sp["chars"]:
             r = c[3]
             if r[2] < box.x0 - 2 or r[0] > box.x1 + 2:
@@ -209,9 +217,36 @@ def _fig_bounds(page, box):
             elif r[1] >= box.y1 + 1:
                 if r[1] - 1 < bot:
                     bot = r[1] - 1
-    # 图注（「图 1.2-1 …」）在 1.2 里是**有 bbox 但 unicode 全空**的文本行（字体映射缺失），
-    # 不是矢量描边，也不在图的簇里——它由 extract 单独收成 "imgline"，这里不并。
+                if (sub and sp["size"] < 22 and r[1] - box.y1 < 12
+                        and box.x0 - 4 <= r[0] and r[2] <= box.x1 + 4
+                        and r[2] - r[0] < 40
+                        and norm(decode_char(font, c[0], c[1])) != "图"):
+                    bot = max(bot, r[3] + 2)
     return min(top, box.y0), max(bot, box.y1)
+
+
+def _merge_figs(figs):
+    """同一行上并排放着的两块矢量簇，是教材里一张图的两个小图（例如 1.3 练习第 3 题那张
+    「（1）（2）」并排的 Venn 图）。中间只留几 pt 到几十 pt 的缝，缝里没有字。合并成一块，
+    中间那道空白和两个小图下面的（1）（2）标注才能一起裁进去；不合并就是两张各缺一半的图。
+
+    判据只要三条：上下沿对齐（4pt 内）、x 上首尾相接且缝 < 40pt。并排但各带图号的图，
+    缝通常更宽（要留两行图号的位置），真遇到再收紧。
+
+    返回 (图列表, 合并出来的那些图)。合并出来的图要额外把图下的「（1）」「（2）」
+    当自身的一部分裁进去，普通单图不能这么干（图下紧贴的往往是正文残片）。
+    """
+    out, subs = [], []
+    for f in figs:
+        prev = out[-1] if out else None
+        if (prev is not None and abs(prev.y0 - f.y0) < 4 and abs(prev.y1 - f.y1) < 4
+                and 0 <= f.x0 - prev.x1 < 40):
+            out[-1] = prev | f
+            subs[-1] = True
+        else:
+            out.append(f)
+            subs.append(False)
+    return out, subs
 
 
 def _cap_line(page, box):
@@ -245,7 +280,7 @@ def _cap_line(page, box):
     return txt, bbox
 
 
-def _fig_masks(page, box, pad=6.0):
+def _fig_masks(page, box, pad=6.0, sub=False):
     """要涂白的字符：贴着图区的「大字号文字」，但**完全落在图区之内**的不涂。
 
     图内标注（顶点字母、数轴刻度、A∪B 这类）都是 9.9pt 且整个字形框在簇里；
@@ -268,15 +303,23 @@ def _fig_masks(page, box, pad=6.0):
             smallish = med and sp["size"] < med * 0.7
             if in_y and smallish and r[0] >= box.x0 - 14 and r[2] <= box.x1 + 14:
                 continue
+            # 紧贴图下沿的小字是图的一部分（并排子图下的「（1）」「（2）」），别涂白
+            if (sub and box.y1 <= r[1] < box.y1 + 12 and sp["size"] < 22
+                    and box.x0 - 4 <= r[0] and r[2] <= box.x1 + 4
+                    and r[2] - r[0] < 40
+                    and norm(decode_char(sp["font"], c[0], c[1])) != "图"):
+                continue
             out.append([round(r[0], 1), round(r[1], 1), round(r[2], 1), round(r[3], 1)])
     return out
 
 
-def _figure_block(page, box, page_no, mask=()):
-    top, bot = _fig_bounds(page, box)
+def _figure_block(page, box, page_no, mask=(), sub=False):
+    top, bot = _fig_bounds(page, box, sub)
     b = {"kind": "figure", "page": page_no, "y": round(box.y0, 1),
          "bbox": [round(box.x0, 1), round(box.y0, 1), round(box.x1, 1), round(box.y1, 1)],
          "top": round(top, 1), "bot": round(bot, 1), "mask": list(mask)}
+    if sub:
+        b["sub"] = True       # 由并排两小块合并来的图：图下的（1）（2）已在裁图里
     capt, cap = _cap_line(page, box)
     if cap:
         b["cap"] = cap
@@ -285,9 +328,9 @@ def _figure_block(page, box, page_no, mask=()):
     return b
 
 
-def _push_fig(blocks, page, box, page_no):
-    """收一张图；图下若有认得出的图号（_cap_bbox），紧跟着放一块 imgline。"""
-    fb = _figure_block(page, box, page_no, _fig_masks(page, box))
+def _push_fig(blocks, page, box, page_no, sub=False):
+    """收一张图；图下若有认得出的图号（_cap_line），紧跟着放一块 figcap。"""
+    fb = _figure_block(page, box, page_no, _fig_masks(page, box, sub=sub), sub)
     blocks.append(fb)
     cap = fb.get("cap")
     if cap:
@@ -308,7 +351,7 @@ def extract(pdf: str, a: int, b: int) -> dict:
         page = doc[pno]
         body, side = page_lines(page)
         boxes = page_boxes(page)
-        figs = page_figures(page, boxes, side_boxes(page))
+        figs, subs = _merge_figs(page_figures(page, boxes, side_boxes(page)))
         tables = page_tables(page)
         feeder.left = None        # 左边界是页内量；prev 留着，跨页续句还要靠它
         # 先把本页正文的最左 x0 量出来当边界：跨页第一行常常是新段首行（缩进 2em），
@@ -333,7 +376,7 @@ def extract(pdf: str, a: int, b: int) -> dict:
             tbl = None
             # 图在正文流里的位置：它的下沿越过这一行，就先把图放进来（图在教材里占一段版面）
             while fi < len(figs) and figs[fi].y1 <= ln.y - 1:
-                _push_fig(blocks, page, figs[fi], pno + 1)
+                _push_fig(blocks, page, figs[fi], pno + 1, subs[fi])
                 fi += 1
             # 图号已由 figure 认领的那一行（读不出字），正文这边跳过，别重复收一遍。
             # 注意只跳空行：图号的字形框和邻行正文常常上下压着，按 y 一刀切会把正文整行吃掉。
@@ -370,7 +413,7 @@ def extract(pdf: str, a: int, b: int) -> dict:
             prev_bot = ln.y + ln.size * 1.15
 
         while fi < len(figs):          # 页尾剩余的图
-            _push_fig(blocks, page, figs[fi], pno + 1)
+            _push_fig(blocks, page, figs[fi], pno + 1, subs[fi])
             fi += 1
 
         sbx = side_boxes(page)
@@ -404,7 +447,29 @@ def extract(pdf: str, a: int, b: int) -> dict:
                 break
         blocks.insert(idx, n)
 
+    blocks = _drop_sub_labels(blocks)
     return {"pdf": pdf.rsplit("\\", 1)[-1], "pages": [a, b], "blocks": blocks}
+
+
+def _drop_sub_labels(blocks):
+    """并排子图合并成一张之后，图下那行「（1）（2）」不要了。
+
+    这两个标号已经裁进图里（_fig_bounds 的 sub 例外就是为它开的），抽正文时它又作为一行
+    短文字跟上来，页面上就成了同一句话出现两次。只认紧贴图下沿、整行只有标号的那种，
+    后面「（第3题）」这种真正文不动。
+    """
+    out = []
+    for b in blocks:
+        prev = out[-1] if out else None
+        t = (b.get("text") or "").strip()
+        if (prev is not None and prev.get("kind") == "figure" and prev.get("sub")
+                and b.get("kind") in ("item", "para")
+                and re.fullmatch(r"(?:[（(]\d+[）)])+", t)
+                and b.get("page") == prev.get("page")
+                and b.get("y", 0) - prev.get("bot", 0) < 30):
+            continue
+        out.append(b)
+    return out
 
 
 if __name__ == "__main__":

@@ -309,14 +309,23 @@ def _cap_text(sec, blocks):
     """图号抽不出字的图，按教材的编号规矩把号重打出来：图 <节号>-<本节第几张图>。
     序号按版面上的 y 排，不按块在数组里的先后——图块有时是页尾补插的，数组顺序会和
     版面顺序对不上（1.3 就因此错位过一号）。这是教材自己的编法，不是猜内容；原字形在图
-    注那个字号下裁出来只有 8px 宽，糊成一团，重打反而清楚。"""
+    注那个字号下裁出来只有 8px 宽，糊成一团，重打反而清楚。
+
+    另外把「并排子图自己的（1）（2）」这类图注整块撤掉：图是由两小块合并来的，那两个
+    标号已经印在裁图里，页面再打一行就是同一句话出现两次。"""
     figs = sorted((b["page"], b["y"]) for b in blocks if b["kind"] == "figure")
-    for b in blocks:
+    drop = set()
+    for i, b in enumerate(blocks):
         if b["kind"] == "imgline":
             n = sum(1 for f in figs if f < (b["page"], b["y"]))
             b["text"] = "图 %s-%d" % (sec, max(n, 1))
             b["kind"] = "figcap"
-    return blocks
+        elif b["kind"] == "figcap":
+            if re.fullmatch(r"\s*(?:[（(]\d+[）)])+\s*", b.get("text") or ""):
+                prev = blocks[i - 1] if i else None
+                if prev is not None and prev["kind"] == "figure" and prev.get("sub"):
+                    drop.add(i)
+    return [b for i, b in enumerate(blocks) if i not in drop]
 
 
 def build(sec, a, b, title):
@@ -464,6 +473,11 @@ def index_page():
 
 if __name__ == "__main__":
     only = sys.argv[1] if len(sys.argv) > 1 else None
+    if not only:
+        # 全量重建时先清掉上一轮的裁图：整节推行线、图块坐标会变，旧图不会有人删，
+        # 目录里就会攒下一堆没人引用的 fig-pXX-xxx.png（合并图之后尤其明显）。
+        for f in (OUT / "img").glob("*.png"):
+            f.unlink()
     for s, a, b, t in SECTIONS:
         if s in SKIP or (only and s != only):
             continue

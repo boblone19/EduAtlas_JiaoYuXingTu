@@ -283,7 +283,9 @@ def page_lines(page, side_boxes_: list | None = None):
             html, plain = _render(g)
             # 夹在句子中间的裸图注（「…不全是无理图1.4-1数,…」）剔除；
             # 「（图1.3-1）」这种成句引用保留，读者据此知道此处原书有图（插图本版未嵌入）。
-            html, plain = (re.sub(r"(?<![（(])图\s*\d+\.\d+-\d+(?![）)])", "", s)
+            # 前面是「如」「见」的是正文在指图（「如图1.3-2，还可以利用数轴…」），一律保留，
+            # 否则整句会断成「如，还可以…」。
+            html, plain = (re.sub(r"(?<![（(如见])图\s*\d+\.\d+-\d+(?![）)])", "", s)
                            for s in (html, plain))
             out.append(Line(html, plain, max(c["size"] for c in g),
                             max(c["base"] for c in g),
