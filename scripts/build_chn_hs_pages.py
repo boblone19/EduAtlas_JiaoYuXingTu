@@ -170,6 +170,17 @@ FIGURES = {
         (74, (58, 57, 530, 400), "chn-tab-1-3.png", ()),    # 附三 调查报告结构表
         (81, (66, 596, 537, 746), "chn-tab-g1a-81.png", ()),  # 整本书阅读·概念对照表
         (82, (58, 52, 530, 277), "chn-tab-g1a-82.png", ()),   # 同表下半
+        # 正文插图（画作、照片、古画）。第四个字段：() 按 (页, 图底) 落位；
+        # "top" 表示图与正文左右并排（图在版心一侧、正文不绕排），插在该页首块之后。
+        (23, (68, 57, 414, 289), "chn-img-g1a-23.png", ()),    # 《百合花》插图
+        (33, (65, 57, 443, 293), "chn-img-g1a-33.png", ()),    # 袁隆平
+        (39, (125, 70, 345, 326), "chn-img-g1a-39.png", ()),   # 张秉贵
+        (45, (66, 526, 473, 766), "chn-img-g1a-45.png", ()),   # 钟扬在西藏
+        (67, (342, 102, 538, 493), "chn-img-g1a-67.png", "top"),  # 《声声慢》仕女图（右栏）
+        (86, (58, 58, 268, 350), "chn-img-g1a-86.png", "top"),    # 《论语》木刻（左栏）
+        (114, (153, 57, 530, 327), "chn-img-g1a-114.png", ()),  # 故都的秋
+        (119, (65, 278, 537, 450), "chn-img-g1a-119.png", ()),  # 赤壁赋·山水
+        (121, (402, 58, 537, 459), "chn-img-g1a-121.png", "top"),  # 登泰山记·手卷（右栏）
     ],
     "chn-a-g1b": [
         # 一词多义表：教材印在 p19，但那段文字属「单元学习任务·四」的示例，
@@ -228,8 +239,12 @@ def attach_task_figs(book_code: str, paras: list, span: tuple) -> list:
 
 
 def figs_of(book_code: str) -> list:
-    """本册的图表清单：印刷页 → doc 索引，与抽取阶段同口径。"""
-    return [(page + PAGE_OFF, rect, name, drops) for page, rect, name, drops
+    """本册的图表清单：印刷页 → doc 索引，与抽取阶段同口径。
+
+    每项第四个字段是落位方式：`()`/`""` 走「(页, 图底) 之后的第一个块」；
+    `"top"` 用于图与正文左右并排的页（图占版心一侧、正文不绕排），插在该页首块之后。
+    """
+    return [(page + PAGE_OFF, rect, name, mode) for page, rect, name, mode
             in FIGURES.get(book_code, [])]
 
 
@@ -244,17 +259,24 @@ def apply_figures(book_code: str, pieces: list, pages) -> int:
     只处理本课/本单元覆盖的页：一册的图表清单是共享的，别的页不该在这页上试落位。
     """
     n = 0
-    for pno, rect, name, _drops in figs_of(book_code):
+    for pno, rect, name, mode in figs_of(book_code):
         if pno not in pages or name is None:
             continue
         dst = OUT / "img" / name
         CL.crop_png(BOOK_DOC, pno, rect, dst)
         blk = {"t": "fig", "src": "img/" + name, "w": int((rect[2] - rect[0]) * 1.62)}
+        top = mode == "top"
         placed = False
         for pc in pieces:
             blocks = pc["blocks"]
-            idx = next((i for i, b in enumerate(blocks)
-                        if ((b.get("page") or 0), (b.get("y") or 0)) > (pno, rect[3])), None)
+            if top:
+                # 左右并排页：插在该页首块之后（首块通常是篇名，图紧随篇名下方）
+                head = next((i for i, b in enumerate(blocks)
+                             if (b.get("page") or 0) >= pno), None)
+                idx = None if head is None else head + 1
+            else:
+                idx = next((i for i, b in enumerate(blocks)
+                            if ((b.get("page") or 0), (b.get("y") or 0)) > (pno, rect[3])), None)
             if idx is None:
                 continue
             blocks.insert(idx, dict(blk))
