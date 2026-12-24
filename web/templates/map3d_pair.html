@@ -1157,12 +1157,21 @@ function bbox(g){
   return {x0,y0,x1,y1};
 }
 
-function shortRulerLabel(s){
+function rulerDisplay(g, li, compact){
+  const s = g.ruler[li] || "";
   if(!s) return s;
-  let m = s.match(/幼儿园\s*(小|中|大)/);
-  if(m) return "幼" + m[1];
-  m = s.match(/([一二三四五六七八九十]+)年级\s*(上|下)/);
-  if(m) return m[1] + m[2];
+  if(/幼儿园\s*[小中大]/.test(s)) return compact ? "幼" : "幼儿园";
+  let m = s.match(/([一二三四五六七八九十]+)年级\s*[上下]/);
+  if(m) return m[1] + "年级";
+  if(g.k === "mb"){
+    m = s.match(/^(\d+)\s*岁$/);
+    if(m){
+      const age = +m[1];
+      if(age === 15) return "十年级";
+      if(age === 16) return "十一年级";
+      if(age === 17) return "十二年级";
+    }
+  }
   return s;
 }
 function drawRuler(g){
@@ -1193,7 +1202,7 @@ function drawRuler(g){
     // 读者不能从"这一环有星"推断出"Marble 自己覆盖到 18 岁"。
     const hsr = !!(g.hsRings && g.hsRings.indexOf(li) >= 0);
     const txt = g.ruler[li] + (showAge ? " · " + g.age[li] + " 岁" : "") + (gh ? " 上界" : "");
-    const label = stack ? shortRulerLabel(g.ruler[li]) + (gh ? " 上界" : "") : txt;
+    const label = rulerDisplay(g, li, stack) + (gh ? " 上界" : "");
     items.push({y: y, on: on, off: off, hov: hov, txt: txt, label: label, li: li, gh: gh, hs: hsr});
   }
   c.font = baseF + "px system-ui";
