@@ -83,6 +83,7 @@ BOOKS = [
         ("7.2", 82, 88, "复数的四则运算"),
         ("7.3", 90, 98, "复数的三角表示"),
         ("8.1", 104, 113, "基本立体图形"),
+        ("8.2", 114, 120, "立体图形的直观图"),
         ],
         "summaries": [
             ("7", 100, 102, "小结 · 复习参考题"),
@@ -420,6 +421,8 @@ def _reshape(sec, blocks):
         return _reshape_73(blocks)
     if sec == "8.1":
         return _reshape_81(blocks)
+    if sec == "8.2":
+        return _reshape_82(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -1977,6 +1980,229 @@ def _reshape_81(blocks):
     for i in (148, 149, 150):
         sub(i)
     # reshape 的返回值是块列表，这里整节已排成一段 HTML，装成一个 raw 块交给 render
+    return [{"kind": "raw", "html": "\n".join(out)}]
+
+
+def _n82(t):
+    """8.2 的文本规整：空括号占位、全角数字、六点省略号。"""
+    import re
+
+    t = t.replace("......", "……").replace(".....", "……")
+    t = t.translate(str.maketrans("０１２３４５６７８９", "0123456789"))
+    t = t.replace("（）", "（\u3000\u3000）")
+    t = re.sub(r"（[ \u3000]{2,}）", "（\u3000\u3000）", t)
+    t = re.sub(r"\s+′", "′", t)
+    t = t.replace("\ue0b4", "▱")
+    # 汉字之间残留的单个 ASCII 空格是抽字留下的（「利用 这种画法」），不是排版空格
+    t = re.sub(r"(?<=[\u4e00-\u9fa5]) (?=[\u4e00-\u9fa5])", "", t)
+    return t
+
+
+def _reshape_82(blocks):
+    """8.2 立体图形的直观图（书内页 114–120）。
+
+    这一节是「画法步骤」节：例 1–例 4 都是「例 → 画法（1）（2）（3）」的行文，
+    例 2/例 4 还多一层「分析」。文本层里 `画法：`、`分析：` 与后面的编号混在同一块，
+    例 1 的第（2）步更是把「（1）（2）（3）」三个图注标签和正文粘在一块，
+    所以这里按块手排：标签自己排、题注自己排，图按原页整带裁（同 8.1 的做法）。
+
+    另有两处结构性偏差：
+    - 图 8.2-2 是右栏绕排的小图（文本框让位给它），用 `.figside.fit`。
+    - 8.2 结尾那篇「画法几何与蒙日」是阅读材料（p119–120），按 6.x/7.x 的惯例不进节页，
+      本节到习题 8.2 为止。
+    """
+    import re
+
+    from PIL import Image
+
+    B = blocks
+    out = []
+    NB = "&nbsp;"
+
+    def raw(i):
+        return _n82(B[i]["text"])
+
+    def esc82(s):
+        h = esc(_n82(s))
+        # 竖式分式连同左边的等号、右边的点名（B′C′=½BC）在行末会被拆开，
+        # 拆出来就是「B′C′=」结尾、「½」开头这种断法，按教材的排法整段钉住
+        # （.nb = white-space:nowrap），换行点落到前面的「，」
+        FR = (r'(<span class="frac"><span class="fn">[^<]{1,4}</span>'
+              r'<span class="fd">[^<]{1,4}</span></span>)')
+        h = re.sub(r'([A-Z][A-Z′]{0,3}=)' + FR + r'([A-Z]{1,3})',
+                   r'<span class="nb">\1\2\3</span>', h)
+        h = re.sub(FR + r'([A-Z]{1,3})', r'<span class="nb">\1\2</span>', h)
+        return _itx(fillify(en_fix(h)))
+
+    def para(i):
+        out.append("<p>%s</p>" % esc82(B[i]["text"]))
+
+    def sub(i):
+        out.append('<p class="sub">%s</p>' % esc82(B[i]["text"]))
+
+    def lead(i, word):
+        """「画法：」「分析：」这类带冒号的引导句：冒号前缀加粗，后面照排。"""
+        t = raw(i)
+        if t.startswith(word):
+            t = t[len(word):]
+        out.append('<p class="sol"><span class="lead">%s</span>%s</p>' % (word, esc82(t)))
+
+    def step(i, cut=None):
+        """步骤段落；cut 给了就把块首那段图注标签切掉。"""
+        t = raw(i)
+        if cut:
+            k = t.find(cut)
+            if k > 0:
+                t = t[k:]
+        out.append('<p class="sub">%s</p>' % esc82(t))
+
+    def ex(i):
+        t = raw(i)
+        m = EXAMPLE_RE.match(t)
+        if m:
+            out.append('<div class="example"><p><span class="no">%s</span>'
+                       '<span class="stem">%s</span></p></div>'
+                       % (esc(m.group(1)), esc82(m.group(2))))
+        else:
+            out.append('<div class="example"><p>%s</p></div>' % esc82(t))
+
+    def cap(t):
+        out.append('<p class="figcap">%s</p>' % t)
+
+    def labels(s):
+        cap(s)
+
+    def note(i):
+        out.append('<aside class="note"><b>想一想</b>%s</aside>' % esc82(B[i]["text"]))
+
+    def aside(i):
+        out.append('<aside class="tip">%s</aside>' % esc82(B[i]["text"]))
+
+    def crop(page, x0, y0, x1, y1, name):
+        return _crop(page, (x0, y0, x1, y1), name, pad=3)
+
+    def wof(src, cap_px=810):
+        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+
+    def band(page, x0, y0, x1, y1, name, cap_text=None, lab=None):
+        src = crop(page, x0, y0, x1, y1, name)
+        out.append('<figure class="fig"><img src="%s" style="width:%dpx" alt="教材插图">'
+                   '</figure>' % (src, wof(src)))
+        if lab:
+            labels(lab)
+        if cap_text:
+            cap(cap_text)
+
+    def side(page, x0, y0, x1, y1, name, cap_text):
+        src = crop(page, x0, y0, x1, y1, name)
+        out.append('<div class="figside fit"><figure class="fig">'
+                   '<img src="%s" style="width:%dpx" alt="教材插图"></figure>'
+                   '<p class="figcap">%s</p></div>' % (src, wof(src, 300), cap_text))
+
+    def box(i, inner):
+        cls = BOX_CLS.get(B[i].get("tag") or "观察", "observe")
+        out.append('<div class="box %s"><div class="tag">%s</div>' % (cls, B[i].get("tag") or "观察"))
+        out.extend(inner)
+        out.append("</div>")
+
+    def drill():
+        out.append('<div class="drill"><h2>练习</h2></div>')
+
+    # ── p114 导语 ─────────────────────────────────────────────────────────
+    for i in (1, 2, 3):
+        para(i)
+
+    src1 = crop(114, 148, 456, 458, 562, "s82-1.png")
+    box(4, ["<p>%s</p>" % esc82(B[4]["inner"][0]["text"]),
+            '<figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.2-1"></figure>'
+            % (src1, wof(src1)),
+            '<p class="figcap">图 8.2-1</p>'])
+
+    # 第 5 块与第 6 块内层是同一段的上下两半（教材在这里被蓝色说明框劈开），合回一段
+    out.append("<p>%s%s</p>" % (esc82(B[5]["text"]), esc82(B[6]["inner"][0]["text"])))
+    side(114, 400, 606, 540, 686, "s82-2.png", "图 8.2-2")
+    para(9)
+
+    for i in (10, 11, 12):
+        sub(i)
+    out.append('<p class="nj">%s</p>' % esc82(B[13]["text"]))
+
+    band(115, 168, 246, 414, 330, "s82-3.png", "图 8.2-3")
+
+    ex(16)
+    lead(17, "画法：")
+    band(115, 110, 456, 472, 566, "s82-4.png", None, "（1）%s（2）%s（3）" % (NB * 4, NB * 5))
+    cap("图 8.2-4")
+    step(22, "（2）在图")
+    note(23)
+    step(24)
+
+    # ── p116 ──────────────────────────────────────────────────────────────
+    para(25)
+    band(116, 155, 118, 292, 214, "s82-5.png", "图 8.2-5")
+    aside(27)
+
+    drill()
+    for i in (29, 30, 31, 32, 33, 34):
+        sub(i)
+    # 块 35、36 是教材同一行的两列小题（「（1）矩形；」x81、「（2）平行四边形；」另一列；
+    # 「（3）正三角形；」x81、「（4）正五边形．」x217）。块 35 的列距是一串 ASCII 空格
+    # （HTML 里会被折叠成一个），块 36 的列距抽字时整段丢了，统一补成 4 个全角空格。
+    for i in (35, 36):
+        t = re.sub(r"[ \u3000]{2,}", "\u3000" * 4, B[i]["text"])
+        if "（4）" in t and "（4）" not in t[:6]:
+            t = t.replace("；（4）", "；" + "\u3000" * 4 + "（4）")
+        out.append('<p class="sub">%s</p>' % esc82(t))
+
+    para(37)
+
+    ex(38)
+    lead(39, "分析：")
+    lead(40, "画法：")
+    band(117, 55, 56, 368, 168, "s82-6.png", "图 8.2-6")
+    aside(44)
+    step(41)
+    step(45)
+    step(46)
+
+    ex(47)
+    lead(48, "画法：")
+    band(117, 188, 355, 408, 476, "s82-7.png", "图 8.2-7")
+    for i in (51, 52, 53):
+        step(i)
+    para(54)
+    src8 = crop(117, 126, 661, 218, 740, "s82-8.png")
+    src9 = crop(117, 273, 661, 458, 740, "s82-9.png")
+    out.append('<div class="figrow nat">'
+               '<div><figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.2-8"></figure>'
+               '<p class="figcap">图 8.2-8</p></div>'
+               '<div><figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.2-9"></figure>'
+               '<p class="figcap">图 8.2-9</p></div></div>'
+               % (src8, wof(src8, 300), src9, wof(src9, 460)))
+
+    # ── p118 ──────────────────────────────────────────────────────────────
+    para(59)
+    ex(60)
+    lead(61, "分析：")
+    lead(62, "画法：")
+    band(118, 168, 264, 436, 405, "s82-10.png", "图 8.2-10")
+
+    drill()
+    for i in (66, 67, 68):
+        sub(i)
+
+    # ── 习题 8.2（p118 尾 — p119 中，横带卡在绿色虚线框内）────────────────
+    out.append('<h1 class="sec mid">习题 8.2</h1>')
+    out.append('<p class="grp">复习巩固</p>')
+    for i in (71, 72, 73, 74, 75, 76, 77, 78, 79, 80):
+        sub(i)
+    out.append('<p class="grp">综合运用</p>')
+    for i in (82, 83):
+        sub(i)
+    sub(84)
+    band(119, 385, 195, 517, 356, "s82-x7.png", None, "（第 7 题）")
+    out.append('<p class="grp">拓广探索</p>')
+    out.append('<p class="sub">%s</p>' % esc82(B[86]["text"].replace("（第7题）", "")))
     return [{"kind": "raw", "html": "\n".join(out)}]
 
 
