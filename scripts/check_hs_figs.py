@@ -36,27 +36,32 @@ for bk in B.BOOKS:
             continue
         html = page.read_text(encoding="utf-8")
         body = re.sub(r"<style.*?</style>", "", html, flags=re.S)
+        # 图号的前缀永远只到「节」这一级：8.6 拆成 8.6.1/8.6.2/8.6.3 三页时，
+        # 三页的图仍然叫「图 8.6-n」，所以比对用的号取前两段。
+        figsec = ".".join(sec.split(".")[:2])
 
-    # 图注是独立一行 <p class="figcap">图 x.y-n</p>，先单独取出来，再从正文里剔掉，
-    # 免得把「图下的号」当成「正文的引用」——那样这条闸门就永远通过了。
-    # 图注被裁进图里时页面只留一个 hidden 的图注行，`[^>]*` 让它们也算数。
-    caps = [int(m) for m in re.findall(r'<p class="figcap"[^>]*>图\s*%s-(\d+)</p>' % re.escape(sec), body)]
-    text = re.sub(r"<[^>]+>", "", re.sub(r'<p class="figcap"[^>]*>.*?</p>', "", body, flags=re.S))
-    refs = sorted({int(n) for s, n in FIG.findall(text) if s == sec})
-    other = sorted({"%s-%s" % (s, n) for s, n in FIG.findall(text) if s != sec})
+        # 图注是独立一行 <p class="figcap">图 x.y-n</p>，先单独取出来，再从正文里剔掉，
+        # 免得把「图下的号」当成「正文的引用」——那样这条闸门就永远通过了。
+        # 图注被裁进图里时页面只留一个 hidden 的图注行，`[^>]*` 让它们也算数。
+        caps = [int(m) for m in re.findall(
+            r'<p class="figcap"[^>]*>图\s*%s-(\d+)</p>' % re.escape(figsec), body)]
+        text = re.sub(r"<[^>]+>", "", re.sub(r'<p class="figcap"[^>]*>.*?</p>', "", body,
+                                             flags=re.S))
+        refs = sorted({int(n) for s, n in FIG.findall(text) if s == figsec})
+        other = sorted({"%s-%s" % (s, n) for s, n in FIG.findall(text) if s != figsec})
 
-    print("%s 图号=%s 引用=%s%s" % (sec, caps or "无", refs or "无",
-                                   "  越界=%s" % other if other else ""))
-    if caps and caps != list(range(1, len(caps) + 1)):
-        print("    ✗ 图号不连续：%s" % caps)
-        bad += 1
-    missing = [n for n in refs if n not in caps]
-    if missing:
-        print("    ✗ 正文引用了不存在的图号：%s" % missing)
-        bad += 1
-    if other:
-        print("    ✗ 出现了别节的图号：%s" % other)
-        bad += 1
+        print("%s 图号=%s 引用=%s%s" % (sec, caps or "无", refs or "无",
+                                       "  越界=%s" % other if other else ""))
+        if caps and caps != list(range(1, len(caps) + 1)):
+            print("    ✗ 图号不连续：%s" % caps)
+            bad += 1
+        missing = [n for n in refs if n not in caps]
+        if missing:
+            print("    ✗ 正文引用了不存在的图号：%s" % missing)
+            bad += 1
+        if other:
+            print("    ✗ 出现了别节的图号：%s" % other)
+            bad += 1
 
 print("\n图号闸门：" + ("不通过 %d 处" % bad if bad else "通过"))
 sys.exit(1 if bad else 0)

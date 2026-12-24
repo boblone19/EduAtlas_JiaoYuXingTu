@@ -87,6 +87,8 @@ BOOKS = [
         ("8.3", 121, 128, "简单几何体的表面积与体积"),
         ("8.4", 131, 139, "空间点、直线、平面之间的位置关系"),
         ("8.5", 140, 152, "空间直线、平面的平行"),
+        # 8.6 全节 26 页，按教材两级小节拆页（D-397）：8.6.1 / 8.6.2 / 8.6.3 各一页
+        ("8.6.1", 153, 155, "直线与直线垂直"),
         ],
         "summaries": [
             ("7", 100, 102, "小结 · 复习参考题"),
@@ -432,6 +434,8 @@ def _reshape(sec, blocks):
         return _reshape_84(blocks)
     if sec == "8.5":
         return _reshape_85(blocks)
+    if sec == "8.6.1":
+        return _reshape_861(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -694,23 +698,26 @@ def _toc_html(cur):
     """左栏：按章列节，章内节之后挂这一章的小结页（有才挂，不手写「待补」）。
     cur 是当前页的键：节页用「2.3」，小结页用「2.sum」。"""
     toc = []
+    code = _CUR["code"]
     for c in CHAPTERS:
         secs_c = [s for s in SECTIONS if s[0].split(".")[0] == c]
         # 还没拆到节的章不进左栏：必修二先上的 6.1 不该把「第七章 复数 · 0 节」
         # 这种空章带出来（同一册里逐章补齐时，左栏会跟着一格格长出来）
         if not secs_c and not any(sc == c for sc, _, _, _ in SUMMARIES):
             continue
-        toc.append('<div class="ch">%s<em>　%d 节</em></div>' % (CHAPTERS[c], len(secs_c)))
+        # 节数按两级小节数：8.6 拆成 8.6.1/8.6.2/8.6.3 三页仍算「1 节」
+        nsec = len({".".join(s[0].split(".")[:2]) for s in secs_c})
+        toc.append('<div class="ch">%s<em>　%d 节</em></div>' % (CHAPTERS[c], nsec))
         for s, _, _, t in secs_c:
             cls = ' class="on"' if s == cur else ""
-            toc.append('<a href="math-a-g1a-%s.html"%s><span class="n">%s</span>%s</a>'
-                       % (s.replace(".", "-"), cls, s, t))
+            toc.append('<a href="math-a-%s-%s.html"%s><span class="n">%s</span>%s</a>'
+                       % (code, s.replace(".", "-"), cls, s, t))
         for sc, _, _, st in SUMMARIES:
             if sc != c:
                 continue
             cls = ' class="on"' if cur == sc + ".sum" else ""
-            toc.append('<a href="math-a-g1a-%s-sum.html"%s><span class="n">◆</span>%s</a>'
-                       % (c, cls, st))
+            toc.append('<a href="math-a-%s-%s-sum.html"%s><span class="n">◆</span>%s</a>'
+                       % (code, c, cls, st))
     return "\n".join(toc)
 
 
@@ -3603,6 +3610,256 @@ def _reshape_85(blocks):
     sub(f"（5）当容器倾斜如图（3）所示时，{it('BE')}·{it('BF')}是定值．")
     para("其中所有正确命题的序号是<span class=\"nb\">＿＿＿＿，</span>为什么？")
     band(152, 118, 484, 490, 650, "s85-x15.png")
+
+    return [{"kind": "raw", "html": "\n".join(out)}]
+
+
+def _reshape_861(blocks):
+    """8.6.1 直线与直线垂直（书内页 153–155）。
+
+    8.6 全节 26 页（153–178），按教材自己的两级小节拆页：8.6.1 / 8.6.2 / 8.6.3
+    各一页，习题 8.6 挂在 8.6.3 页尾（与 8.5 同款）。这一页是 8.6.1。
+
+    - 文本层同样丢符号（⊥ ∥ ≐ ⇒ 全无），正文与符号一律手打，f-string 拼字母。
+    - 图 8.6-1 印在「观察」蓝色块里，走 bgfix + trimtop；图 8.6-5 是 (1)(2) 双图，
+      印刷标号与图形同一行坐标，裁图会切字，故两图分裁 + `.subrow` 补标号。
+    - 练习 2、3 的两张图带印刷「（第 2 题）（第 3 题）」，直接裁进图里，页面不再写图注。
+    """
+    from PIL import Image
+
+    out = []
+
+    def it(s):
+        return "<i>%s</i>" % s
+
+    def para(h):
+        out.append("<p>%s</p>" % h)
+
+    def intro(h):
+        out.append('<p class="intro">%s</p>' % h)
+
+    def sub(h):
+        out.append('<p class="sub">%s</p>' % h)
+
+    def example(h):
+        out.append('<div class="example"><p>%s</p></div>' % h)
+
+    def sol(h):
+        out.append('<p class="sol">%s</p>' % h)
+
+    def note(h):
+        out.append('<aside class="note">%s</aside>' % h)
+
+    def drill(name="练习"):
+        out.append('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def subrow(items, wide=False):
+        out.append('<p class="subrow%s">%s</p>'
+                   % (" wide" if wide else "",
+                      "".join("<span>%s</span>" % t for t in items)))
+
+    def crop(page, x0, y0, x1, y1, name, pad=3):
+        return _crop(page, (x0, y0, x1, y1), name, pad=pad)
+
+    def wof(src, cap_px=810):
+        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+
+    def bgfix(src, rgb):
+        p = str(OUT / src)
+        im = Image.open(p).convert("RGB")
+        px = im.load()
+        w, h = im.size
+        import collections
+        cnt = collections.Counter()
+        for xx in range(w):
+            for yy in (0, 1, 2, h - 1, h - 2, h - 3):
+                cnt[px[xx, yy]] += 1
+        for yy in range(h):
+            for xx in (0, 1, 2, w - 1, w - 2, w - 3):
+                cnt[px[xx, yy]] += 1
+        bg = cnt.most_common(1)[0][0]
+        for yy in range(h):
+            for xx in range(w):
+                r, g, b = px[xx, yy]
+                if abs(r - bg[0]) <= 26 and abs(g - bg[1]) <= 26 and abs(b - bg[2]) <= 26:
+                    px[xx, yy] = rgb
+        im.save(p)
+        return src
+
+    def trimtop(src, rgb):
+        q = str(OUT / src)
+        im = Image.open(q).convert("RGB")
+        px = im.load()
+        w, h = im.size
+        y = 0
+        while y < h - 2:
+            n = 0
+            for x in range(w):
+                r, g, b = px[x, y]
+                if abs(r - rgb[0]) > 12 or abs(g - rgb[1]) > 12 or abs(b - rgb[2]) > 12:
+                    n += 1
+            if n > w * 0.8:
+                y += 1
+            else:
+                break
+        if y:
+            im.crop((0, y, w, h)).save(q)
+        return src
+
+    def band(page, x0, y0, x1, y1, name, cap_text=None, cap_px=810):
+        src = crop(page, x0, y0, x1, y1, name)
+        out.append('<figure class="fig"><img src="%s" style="width:%dpx" alt="教材插图">'
+                   '</figure>' % (src, wof(src, cap_px)))
+        if cap_text:
+            out.append('<p class="figcap">%s</p>' % cap_text)
+        return src
+
+    def inband(page, x0, y0, x1, y1, name, rgb=None, cap_text=None, cap_px=600):
+        src = crop(page, x0, y0, x1, y1, name)
+        if rgb:
+            bgfix(src, rgb)
+            trimtop(src, rgb)
+        out.append('<figure class="fig in"><img src="%s" style="width:%dpx" alt="教材插图">'
+                   '</figure>' % (src, wof(src, cap_px)))
+        if cap_text:
+            out.append('<p class="figcap" style="margin:6px 0 14px;text-indent:0">'
+                       '%s</p>' % cap_text)
+        return src
+
+    def side(page, x0, y0, x1, y1, name, cap_text, cap_px=420, pad=12):
+        src = crop(page, x0, y0, x1, y1, name, pad)
+        cap = '<p class="figcap">%s</p>' % cap_text if cap_text else ""
+        out.append('<div class="figside fit"><figure class="fig">'
+                   '<img src="%s" style="width:%dpx" alt="教材插图"></figure>%s</div>'
+                   % (src, wof(src, cap_px), cap))
+        return src
+
+    def row(items, cap=None, caps=None):
+        """一行并排若干图。印刷标号裁进图里的不给 caps；标号是独立文字行的由 caps 逐图补。"""
+        out.append('<div class="figrow nat">')
+        for k, (page, x0, y0, x1, y1, name) in enumerate(items):
+            src = crop(page, x0, y0, x1, y1, name)
+            cc = ('<p class="figcap">%s</p>' % caps[k]) if caps else ""
+            out.append('<div class="fc"><figure class="fig">'
+                       '<img src="%s" style="width:%dpx" alt="教材插图"></figure>%s</div>'
+                       % (src, wof(src, 320), cc))
+        out.append('</div>')
+        if cap:
+            out.append('<p class="figcap">%s</p>' % cap)
+
+    def h2crop(page, rect, name):
+        t = _crop(page, rect, name, pad=2)
+        out.append('<h2 class="sub"><img src="%s" style="height:31px;width:auto" '
+                   'alt="小节标题"></h2>' % t)
+
+    # ── p153 ──────────────────────────────────────────────────────────────
+    intro("与平行关系类似，垂直也是空间直线、平面之间的一种特殊位置关系，它在研究空间图形"
+          "问题中具有重要的作用．类比平行关系的研究过程，本节将研究空间直线、平面之间的"
+          "垂直关系，重点研究这些垂直关系的判定和性质．")
+
+    # 这一页的页题就是「8.6.1 直线与直线垂直」，h1 由模板给出，不再重复裁标题
+    para("空间两条直线的位置关系有三种：平行直线、相交直线和异面直线．在初中我们已经研究"
+         "了平行直线和相交直线．本节我们主要研究异面直线，首先研究如何刻画两条异面直线的"
+         "位置关系．")
+
+    out.append('<div class="box observe"><div class="tag">观察</div>')
+    inband(153, 396, 398, 522, 510, "s86-1.png", (234, 244, 251), "图 8.6-1", 250)
+    out.append(f'<p>如图8.6-1，在正方体{it("ABCD")}-{it("A′B′C′D′")}中，直线'
+               f'{it("A′C′")}与直线{it("AB")}，直线{it("A′D′")}与直线{it("AB")}都是'
+               f'异面直线，直线{it("A′C′")}与{it("A′D′")}相对于直线{it("AB")}的位置'
+               f'相同吗？如果不同，如何表示这种差异呢？</p>')
+    out.append('</div>')
+
+    para("我们知道，平面内两条直线相交形成4个角，其中不大于90°的角称为这两条直线所成的角"
+         "（或夹角），它刻画了一条直线相对于另一条直线倾斜的程度．类似地，我们也可以用"
+         "“异面直线所成的角”来刻画两条异面直线的位置关系．")
+    note("研究异面直线所成的角，就是通过平移把异面直线转化为相交直线．这是研究空间图形的"
+         "一种基本思路，即把空间图形问题转化为平面图形问题．")
+    para(f"如图8.6-2，已知两条异面直线{it('a')}，{it('b')}，经过空间任一点{it('O')}分别"
+         f"作直线{it('a′')}∥{it('a')}，{it('b′')}∥{it('b')}，我们把直线{it('a′')}与"
+         f"{it('b′')}所成的角叫做异面直线{it('a')}与{it('b')}所成的角（或夹角）．")
+    band(153, 110, 676, 340, 759, "s86-2.png", "图 8.6-2")
+
+    # ── p154 ──────────────────────────────────────────────────────────────
+    para(f"如果两条异面直线所成的角是直角，那么我们就说这两条异面直线互相垂直．直线"
+         f"{it('a')}与直线{it('b')}垂直，记作{it('a')}⊥{it('b')}．")
+
+    out.append('<div class="box think side"><div class="tag">思考</div>'
+               f'<p>直线{it("a")}，{it("b")}所成角的大小与点{it("O")}的位置有关吗？</p>'
+               '</div>')
+
+    para(f"当两条直线{it('a')}，{it('b')}相互平行时，我们规定它们所成的角为0°．所以空间"
+         f"两条直线所成角α的取值范围是0°≤α≤90°．")
+
+    example('<span class="no">例 1</span><span class="stem">如图8.6-3，已知正方体'
+            + it("ABCD") + "-" + it("A′B′C′D′") + "．</span>")
+    side(154, 420, 192, 538, 303, "s86-3.png", "图 8.6-3")
+    sub(f"（1）哪些棱所在的直线与直线{it('AA′')}垂直？")
+    sub(f"（2）求直线{it('BA′')}与{it('CC′')}所成的角的大小．")
+    sub(f"（3）求直线{it('BA′')}与{it('AC')}所成的角的大小．")
+    sol(f"解：（1）棱{it('AB')}，{it('BC')}，{it('CD')}，{it('DA')}，{it('A′B′')}，"
+        f"{it('B′C′')}，{it('C′D′')}，{it('D′A′')}所在直线分别与直线{it('AA′')}垂直．")
+    sub(f"（2）因为{it("ABCD-A′B′C′D′")}是正方体，所以{it('BB′')}∥{it('CC′')}，因此"
+        f"∠{it("A′BB′")}为直线{it('BA′')}与{it('CC′')}所成的角．又因为∠{it("A′BB′")}"
+        f"=45°，所以直线{it('BA′')}与{it('CC′')}所成的角等于45°．")
+    side(154, 420, 366, 538, 474, "s86-4.png", "图 8.6-4")
+    sub(f"（3）如图8.6-4，连接{it('A′C′')}．因为{it("ABCD-A′B′C′D′")}是正方体，所以"
+        f"{it('AA′')}≐{it('CC′')}．从而四边形{it("AA′C′C")}是平行四边形，所以{it('AC')}"
+        f"∥{it('A′C′')}．于是∠{it("BA′C′")}为异面直线{it('BA′')}与{it('AC')}所成的角．")
+    para(f"连接{it('BC′')}，易知△{it("A′BC′")}是等边三角形，所以∠{it("BA′C′")}=60°．"
+         f"从而异面直线{it('BA′')}与{it('AC')}所成的角等于60°．")
+
+    example('<span class="no">例 2</span><span class="stem">如图8.6-5（1），在正方体'
+            + it("ABCD-A₁B₁C₁D₁") + f"中，{it('O₁')}为底面{it('A₁B₁C₁D₁')}的中心．"
+            f"求证{it('AO₁')}⊥{it('BD')}．</span>")
+    para(f"分析：要证明{it('AO₁')}⊥{it('BD')}，应先构造直线{it('AO₁')}与{it('BD')}"
+         f"所成的角，若能证明这个角是直角，即得{it('AO₁')}⊥{it('BD')}．")
+    row(((154, 158, 595, 278, 716, "s86-5a.png"),
+         (154, 330, 595, 448, 716, "s86-5b.png")), "图 8.6-5")
+
+    sol(f"证明：如图8.6-5（2），连接{it('B₁D₁')}．")
+    sub(f"∵　{it("ABCD-A₁B₁C₁D₁")}是正方体，")
+
+    # ── p155 ──────────────────────────────────────────────────────────────
+    sub(f"∴　{it('BB₁')}≐{it('DD₁')}．")
+    sub(f"∴　四边形{it("BB₁D₁D")}是平行四边形．")
+    sub(f"∴　{it('B₁D₁')}∥{it('BD')}．")
+    sub(f"∴　直线{it('AO₁')}与{it('B₁D₁')}所成的角即为直线{it('AO₁')}与{it('BD')}"
+        f"所成的角．")
+    sub(f"连接{it('AB₁')}，{it('AD₁')}，易证{it('AB₁')}={it('AD₁')}．")
+    sub(f"又　{it('O₁')}为底面{it('A₁B₁C₁D₁')}的中心，")
+    sub(f"∴　{it('O₁')}为{it('B₁D₁')}的中点，")
+    sub(f"∴　{it('AO₁')}⊥{it('B₁D₁')}．")
+    sub(f"∴　{it('AO₁')}⊥{it('BD')}．")
+
+    side(155, 410, 210, 532, 300, "s86-6.png", "图 8.6-6")
+    para(f"从例1与例2的解答可以看到，为了简便，求异面直线{it('a')}，{it('b')}所成的角时，"
+         f"点{it('O')}常取在两条异面直线中的一条上．例如取在直线{it('b')}上，然后经过点"
+         f"{it('O')}作直线{it('a′')}∥{it('a')}，那么{it('a′')}与{it('b')}所成的角就是"
+         f"异面直线{it('a')}与{it('b')}所成的角（图8.6-6）．")
+
+    drill("练习")
+    sub("1.判断下列命题是否正确，正确的在括号内画“√”，错误的画“×”．")
+    sub("（1）如果两条平行直线中的一条与已知直线垂直，那么另一条也与已知直线垂直．"
+        "（\u3000\u3000）")
+    sub("（2）垂直于同一条直线的两条直线平行．（\u3000\u3000）")
+    sub(f"2.如图，在长方体{it("ABCD-A′B′C′D′")}的各条棱所在直线中，")
+    sub(f"（1）与直线{it('AB')}垂直的直线有<span class=\"nb\">＿＿＿＿</span>条；")
+    sub(f"（2）与直线{it('AB')}异面且垂直的直线有<span class=\"nb\">＿＿＿＿</span>条；")
+    sub(f"（3）与直线{it('AB')}和{it('A′D′')}都垂直的直线有<span class=\"nb\">＿＿＿＿"
+        f"</span>条；")
+    sub(f"（4）与直线{it('AB')}和{it('A′D′')}都垂直且相交的直线是直线"
+        f"<span class=\"nb\">＿＿＿＿</span>．")
+    row(((155, 138, 542, 268, 624, "s86-x2.png"),
+         (155, 322, 542, 436, 624, "s86-x3.png")),
+        caps=("（第 2 题）", "（第 3 题）"))
+    sub(f"3.如图，在长方体{it("ABCD-A′B′C′D′")}中，{it('AB')}={it('AD')}="
+        f"2{_sq('3')}，{it('AA′')}=2，求：")
+    sub(f"（1）直线{it('BC')}和{it('A′C′')}所成的角的大小；")
+    sub(f"（2）直线{it('AA′')}和{it('BC′')}所成的角的大小．")
+    sub(f"4.如图，在正三棱柱{it("ABC-A′B′C′")}中，{it('D')}为棱{it('AC')}的中点，"
+        f"{it('AB')}={it('BB′')}=2，求证{it('BD')}⊥{it('AC′')}．")
+    band(155, 426, 610, 534, 752, "s86-x4.png")
 
     return [{"kind": "raw", "html": "\n".join(out)}]
 
