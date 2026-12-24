@@ -76,6 +76,9 @@ def is_noise(t: str) -> bool:
     return False
 
 
+SHORT_TITLE_BAD = re.compile(r"[，。、；：？！（）()\[\]{}.,;:?!=<>“”\"'…—\-]")
+
+
 def classify(t: str) -> str:
     t = t.lstrip()
     if re.match(r"^例\s*\d+", t):
@@ -96,9 +99,15 @@ class Feeder:
 
     def __init__(self):
         self.prev = None
+        self.last_y = None
+        self.last_page = None
 
     def feed(self, ln, out, page_no):
         plain = ln.plain.strip()
+        prev_y, prev_page = self.last_y, self.last_page
+        if ln.size >= 20:                 # 编号碎片是 14pt 小字，不参与行距参照
+            self.last_y, self.last_page = ln.y, page_no
+        gap = (ln.y - prev_y) if (prev_y is not None and prev_page == page_no) else 0.0
         if is_noise(plain):
             return
         if ln.size >= 34:
@@ -107,13 +116,30 @@ class Feeder:
             self.prev = None
             return
         if ln.size >= 26:
-            out.append({"kind": "h2", "text": plain, "page": page_no})
+            # 小节标题的文字层常落在 FzBookMaker 标题字（gid 无算术关系、ToUnicode 假映射），
+            # 只能拿到编号。这里同时记下 bbox，页面渲染时按 bbox 裁成小图补上标题词。
+            out.append({"kind": "h2", "text": plain, "page": page_no,
+                        "bbox": [round(ln.x0, 1), round(ln.y - ln.size, 1),
+                                 round(ln.x1 + 150, 1), round(ln.y + ln.size * 0.35, 1)],
+                        "size": round(ln.size, 1)})
+            self.prev = None
+            return
+        # 只有标题词、没有编号的小节标题（如「并集」「交集」「补集」）：教材用 23.5 黑体、
+        # 独占一行、不带标点，而且上方留白比正文行距明显大。三条一起卡，才不误伤正文短行。
+        if (ln.size >= 23 and len(plain) <= 6 and not SHORT_TITLE_BAD.search(plain)
+                and gap > ln.size * 1.35
+                and not plain[0].isdigit() and not plain.startswith(("(", "（"))):
+            out.append({"kind": "h2", "text": plain, "page": page_no,
+                        "bbox": [round(ln.x0, 1), round(ln.y - ln.size, 1),
+                                 round(ln.x1 + 30, 1), round(ln.y + ln.size * 0.35, 1)],
+                        "size": round(ln.size, 1), "plain_title": True})
             self.prev = None
             return
 
         kind = classify(plain)
         indented = self.prev is not None and ln.x0 - self.prev.get("x0", ln.x0) >= 14
-        can_join = (kind == "para" and self.prev and self.prev["kind"] == "para"
+        can_join = (kind == "para" and self.prev and self.prev["kind"] in ("para", "item")
+                    and len(self.prev["text"]) > 8          # 短标题不接续下一行
                     and not indented
                     and (not self.prev["text"].endswith(END_PUNCT)
                          or self.prev["text"].endswith((",", "，", "、", ":"))))
@@ -166,7 +192,7 @@ def extract(pdf: str, a: int, b: int) -> dict:
         else:
             merged.append(dict(n))
     for n in merged:
-        idx = next((i for i, x in enumerate(blocks) if x["page"] >= n["page"]), len(blocks))
+        idx = next((i + 1 for i, x in enumerate(blocks) if x["page"] >= n["page"]), len(blocks))
         blocks.insert(idx, n)
 
     return {"pdf": pdf.rsplit("\\", 1)[-1], "pages": [a, b], "blocks": blocks}

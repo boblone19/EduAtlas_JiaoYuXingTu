@@ -43,6 +43,32 @@ SOL_RE = re.compile(r"^(解|证明|证)\s*[:：]\s*(.*)$", re.S)
 
 KEEP = re.compile(r"(</?(?:sup|sub)>|<span class=\"frac\">|</?span>)")
 
+NUMBER_ONLY = re.compile(r"^\d+(\.\d+)+$")
+_DOC = None
+
+
+def doc():
+    global _DOC
+    if _DOC is None:
+        import pymupdf as fitz
+        _DOC = fitz.open(str(PDF))
+    return _DOC
+
+
+def h2_html(b) -> str:
+    """小节标题：编号在文字层，标题词是方正书版标题字（不可解码），按 bbox 裁成小图补上。"""
+    txt = b["text"]
+    if NUMBER_ONLY.match(txt) and b.get("bbox"):
+        import pymupdf as fitz
+        pm = doc()[b["page"] - 1].get_pixmap(clip=fitz.Rect(*b["bbox"]), matrix=fitz.Matrix(3, 3))
+        name = "h2-p%d-%s.png" % (b["page"], txt.replace(".", "_"))
+        dst = OUT / "img" / name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        pm.save(str(dst))
+        return ('<h2 class="sub"><img class="h2img" src="img/%s" alt="%s"></h2>'
+                % (name, html.escape(txt)))
+    return '<h2 class="sub">%s</h2>' % esc(txt)
+
 
 def esc(s: str) -> str:
     """只保留我们自己插的 <sup>/<sub>/<span class=frac>，其余字符转义。"""
@@ -85,7 +111,9 @@ def render(blocks, out, in_box=False):
                 out.append(f'<p class="sol">{txt}</p>')
         elif k == "note":
             out.append(f'<aside class="note"><b>想一想</b>{txt}</aside>')
-        elif k in ("h2", "exercise"):
+        elif k == "h2":
+            out.append(h2_html(b))
+        elif k == "exercise":
             out.append(f'<div class="drill"><h2>{txt}</h2></div>')
 
 
@@ -113,7 +141,8 @@ def build(sec, a, b, title):
 <div class="sec-meta">必修第一册 · 第一章 · 教材 第 %(a)d–%(b)d 页</div>
 %(body)s
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 栏目框按配色识别），
-公式以 Unicode 数学符号直接排版。</footer>
+公式以 Unicode 数学符号直接排版。本版按「全文本 + 行内公式」路线生成：原书的插图（Venn 图、数轴图、几何图）
+未嵌入，正文中以「（图1.3-1）」这样的图号标出位置。</footer>
 </article></div></body></html>""" % dict(sec=sec, title=title, css=CSS, toc="\n".join(toc),
                                      a=a, b=b, body="\n".join(parts))
     dst = OUT / ("math-a-g1a-%s.html" % sec.replace(".", "-"))

@@ -30,6 +30,7 @@
 
 from __future__ import annotations
 
+import re
 import unicodedata
 
 MATH_FONT = ("E-B", "E-H")    # 方正数学字体（斜体 E-BX9、正体 E-BZ9，另有 E-H 一套）
@@ -66,6 +67,10 @@ def decode_char(font: str, uni: int, gid: int) -> str:
         return "."
     if font.startswith(MATH_FONT) and 33 <= gid <= 126:
         return chr(gid - 1)
+    # 上标脚注圈号（❶❷）：F-BZ9 小字号，ToUnicode 假映射成 '?'（gid 253）。
+    # 正文真问号的 gid 恒为 63，故按 gid 区分，直接丢弃——页面不放脚注。
+    if uni == 0x3F and gid != 63:
+        return ""
     return chr(uni)
 
 
@@ -174,11 +179,31 @@ def page_lines(page, side_boxes_: list | None = None):
             if not t:
                 continue
             chars.append({"t": t, "x0": c[3][0], "x1": c[3][2],
-                          "base": c[2][1], "size": size})
+                          "base": c[2][1], "size": size, "f": font})
     if not chars:
         return [], []
 
+    # 否定箭头：教材在「⇒」上叠印一个全角「／」(U+FF0F) 来表示 ⇏。
+    # 两者 x 几乎重合、基线差 2–3pt，按「叠印」判，不能按 x 相邻判（同一行 base 相近的字很多）。
+    drop = []
+    for i, c in enumerate(chars):
+        if c["t"] not in ("/", "\uff0f"):
+            continue
+        for j, n in enumerate(chars):
+            if i == j or n["t"] not in ("⇒", "⇔"):
+                continue
+            if abs(n["base"] - c["base"]) > 6 or abs(n["x0"] - c["x0"]) > 4:
+                continue
+            n["t"] = "⇏" if n["t"] == "⇒" else "⇎"
+            drop.append(i)
+            break
+    for i in reversed(drop):
+        chars.pop(i)
+
     boxes = side_boxes(page) if side_boxes_ is None else side_boxes_
+
+    _sz = sorted(c["size"] for c in chars)
+    med = _sz[len(_sz) // 2] if _sz else 0.0        # 本页正文字号（中位），用来判「半号字」
 
     def in_box(c):
         return any(b[0] - 2 <= c["x0"] and c["x1"] <= b[2] + 2
@@ -232,7 +257,27 @@ def page_lines(page, side_boxes_: list | None = None):
             if id(g) in killed or not g:
                 continue
             g.sort(key=lambda c: c["x0"])
+            gmax = max(c["size"] for c in g)
+            # 插图里的标注（数轴刻度 −1 0 1 2 3 x、角度、尺寸数字）整行只有正文字号的一半，
+            # 且不含中文，会和正文粘成「−10123x下列关系式成立吗?」。整行判为插图标注丢掉。
+            if med and gmax < med * 0.7 and not any(
+                    "\u4e00" <= c.get("t", "") <= "\u9fff" for c in g):
+                continue
+            # 插图里的顶点/边标签（A、B、C、D、l、O…）由绘图软件用三分之一字号单独排，
+            # 会挂到正文行尾（「…垂直,A」）。真上下标（x²、a₁）字号在 0.6 倍以上，不会被误伤。
+            g = [c for c in g
+                 if not (c["size"] < gmax * 0.5 and len(c["t"]) == 1 and not c["t"].isdigit())]
+            # 图中的尺寸数字（1、2、3、4…）同样是插图标注：统一用带「+」前缀的子集斜体排出，
+            # 正文上标不会走这种字体，故按字体 + 字号双条件剔除。
+            g = [c for c in g
+                 if not ("+" in c.get("f", "") and c["size"] < gmax * 0.6 and len(c["t"]) <= 2)]
+            if not g:
+                continue
             html, plain = _render(g)
+            # 夹在句子中间的裸图注（「…不全是无理图1.4-1数,…」）剔除；
+            # 「（图1.3-1）」这种成句引用保留，读者据此知道此处原书有图（插图本版未嵌入）。
+            html, plain = (re.sub(r"(?<![（(])图\s*\d+\.\d+-\d+(?![）)])", "", s)
+                           for s in (html, plain))
             out.append(Line(html, plain, max(c["size"] for c in g),
                             max(c["base"] for c in g),
                             min(c["x0"] for c in g), max(c["x1"] for c in g),
