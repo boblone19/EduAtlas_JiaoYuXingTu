@@ -783,7 +783,8 @@ function drawArmFog(g){
   if(!g.sec || !g.sec.length) return;
   if(focus>=0 && g.i!==focus) return;
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
-  const dim = (focus>=0 ? 1 : 0.62) * (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
+  const pinBg = pinned>=0 ? 1 - 0.28*pinFocus : 1;
+  const dim = (focus>=0 ? 1 : 0.62) * (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * pinBg * g.a;
   const tw = (g.twist || 0) * (g.twistK || 1);
   g.sec.forEach(s=>{
     if(offSubs.has(s.w)) return;
@@ -900,6 +901,7 @@ function drawFog(g){
     // 进了星团：本团亮起来，其余压暗（留一点上下文，不把盘面抽空）
     c.globalAlpha = (inCell ? (hero ? 0.55 : 0.10) : CF)*zf
                     *(hoverG>=0 && hoverG!==g.i ? 0.45 : 1)*g.a
+                    *(hero ? 1 : (pinned>=0 ? 1 - 0.18*pinFocus : 1))
                     *(cell.pre ? 1.6 : 1)
                     *(cellActive(g, cell) ? 1 : 0.18);
     c.drawImage(g.fog[cell.w], p.x-size/2, p.y-size/2, size, size);
@@ -1097,7 +1099,8 @@ function drawStars(g){
 function drawDustStars(g){
   if(focus>=0 && g.i!==focus) return;
   const c = ctx; c.save(); c.globalCompositeOperation = "lighter";
-  const dim = (focus>=0 ? 1 : 0.62) * (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * g.a;
+  const pinBg = pinned>=0 ? 1 - 0.30*pinFocus : 1;
+  const dim = (focus>=0 ? 1 : 0.62) * (hoverG>=0 && hoverG!==g.i ? 0.4 : 1) * pinBg * g.a;
   const tw = (g.twist || 0) * (g.twistK || 1);
 
   (g.sec||[]).forEach((s, si)=>{
