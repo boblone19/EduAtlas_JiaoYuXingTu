@@ -68,6 +68,10 @@ def decode_char(font: str, uni: int, gid: int) -> str:
         return "."
     if font.startswith(MATH_FONT) and 33 <= gid <= 126:
         return chr(gid - 1)
+    # 带圈序号（①②③…）：F-BZ9 字体 gid 9312 起连续就是 ①起连续，ToUnicode 给的是裸数字，
+    # 不按区间还原就印成「命题123」「1若四边形…」。①..⑳ 共 20 个，gid 9312–9331。
+    if font.startswith("F-BZ9") and 9312 <= gid <= 9331:
+        return chr(0x2460 + gid - 9312)
     # 上标脚注圈号（❶❷）：F-BZ9 小字号，ToUnicode 假映射成 '?'（gid 253）。
     # 正文真问号的 gid 恒为 63，故按 gid 区分，直接丢弃——页面不放脚注。
     if uni == 0x3F and gid != 63:
@@ -78,7 +82,10 @@ def decode_char(font: str, uni: int, gid: int) -> str:
 # NFKC 会把中文全角标点也按兼容分解折成半角（，→, （→( ），但教材原文本来就分得清：
 # 中文句子用全角标点、数学式用半角。整串 NFKC 会把这层区分一起抹掉，所以标点原样留下，
 # 只对数字/拉丁/运算符这些真正需要归一的全角字符做兼容分解。
-_KEEP_PUNCT = "\uff0c\uff1b\uff1a\uff1f\uff01\uff08\uff09\uff3b\uff3d\uff5b\uff5d\uff02\uff07\uff0e\uff5e"
+_KEEP_PUNCT = ("\uff0c\uff1b\uff1a\uff1f\uff01\uff08\uff09\uff3b\uff3d\uff5b\uff5d\uff02\uff07\uff0e\uff5e"
+               # 带圈序号 ①..⑳ 也不能折：NFKC 会把它们分解成裸数字「1」，正文里的
+               # 「命题①②③」就成了「命题123」，和第几条根本分不出来。
+               + "".join(chr(c) for c in range(0x2460, 0x2474)))
 
 
 def norm(s: str) -> str:
