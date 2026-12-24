@@ -75,7 +75,8 @@
     font-size:12.5px;line-height:1.6;color:#dce8f6;pointer-events:none;display:none;
     box-shadow:0 8px 30px rgba(0,0,0,.6);backdrop-filter:blur(10px);
     animation:panelFade .15s ease}
-  #tip .t{color:#7387a4;font-size:11px;margin-top:3px}
+  #tip > div:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tip .t{color:#7387a4;font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #card{position:fixed;right:20px;top:64px;width:340px;max-height:calc(100% - 110px);
     overflow:auto;z-index:9;display:none;padding:16px 17px 18px;border-radius:14px;
     background:linear-gradient(180deg,rgba(9,15,26,.96),rgba(5,8,14,.97));
@@ -1783,6 +1784,7 @@ function epNote(ep){
 }
 
 const STAR_LIST_LIMIT = 10;
+const DENSE_CELL_COUNT = 12;
 function markPulse(gi, ti){
   pulseG = gi; pulseTarget = ti; pulseT0 = performance.now();
   pulseLife = reduceMotion ? 300 : 1200;
@@ -2185,7 +2187,11 @@ function hover(x,y){
     cv.style.cursor = "pointer"; cv.classList.add("enter");
   } else if(h && h.cell){
     const c = h.cell;
-    tip.innerHTML = `<div>${esc(c.nm)}</div><div class="t">${esc(h.g.title)} · ${c.dm?esc(c.dm)+" · ":""}${esc(c.bk)} · ${c.pts.length} 星点${c.br?' · 借自湘教版':''} · 点一下展开</div>`;
+    const dense = c.pts.length >= DENSE_CELL_COUNT;
+    const cellSub = dense
+      ? `${esc(h.g.title)} · ${c.pts.length} 星点 · 点一下展开`
+      : `${esc(h.g.title)} · ${c.dm?esc(c.dm)+" · ":""}${esc(c.bk)} · ${c.pts.length} 星点${c.br?' · 借自湘教版':''} · 点一下展开`;
+    tip.innerHTML = `<div>${esc(c.nm)}</div><div class="t">${cellSub}</div>`;
     tip.style.display = "block"; placed(x,y);
     cv.style.cursor = "pointer"; cv.classList.add("enter");
   } else if(h && focus < 0){
