@@ -31,7 +31,8 @@ h1.sec .num{font-family:"Times New Roman",serif;margin-right:12px}
 .sec-meta{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#a0a0a8;margin:0 0 30px;
 letter-spacing:.04em}
 p{margin:0 0 15px;text-indent:2em;text-align:justify}
-p.sub{text-indent:0;padding-left:2em}
+/* 习题与练习的小问行：教材题目之间只隔半行，不沿用正文 p 的 15px 下边距 */
+p.sub{text-indent:0;padding-left:2em;margin:0 0 7px}
 .box{clear:right;position:relative;border-radius:3px;padding:28px 26px 18px;margin:20px 0 24px}
 .box .tag{position:absolute;left:0;top:0;font-family:"Microsoft YaHei",sans-serif;font-size:13.5px;
 font-weight:600;letter-spacing:.12em;padding:5px 18px 6px;border-radius:0 0 12px 0}
@@ -49,10 +50,16 @@ p.side{font-size:14px;color:#555;border-left:2px solid #cfe3ee;padding:2px 0 2px
 margin:8px 0 12px}
 /* 多行等式：外层居中、内层左对齐，靠全角空格对齐等号 */
 span.eqblock{display:inline-block;text-align:left}
+/* 框里的右栏图（6.2 起的思考框）：float 比文字高时框不跟着长，图会溢出框底，
+   所以给框自己清一次浮动。 */
+.box::after{content:"";display:block;clear:both}
+.box .figside{margin-bottom:0}
 .box p:last-child{margin-bottom:0}
 aside.note{float:right;clear:right;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
 color:var(--warm-ink);text-indent:0}
+aside.tip{float:right;clear:right;width:200px;margin:4px 0 18px 30px;background:#e8f1fa;border:1px solid #b9d3e6;border-radius:3px;padding:12px 14px;font-family:KaiTi,"STKaiti",serif;font-size:15px;line-height:1.7}
+aside.tip p{margin:0;text-indent:0}
 aside.note b{display:block;font-family:"Microsoft YaHei",sans-serif;font-size:11.5px;letter-spacing:.14em;
 color:#b08d3a;font-weight:600;margin-bottom:7px}
 .example{clear:right;margin:26px 0 6px}
@@ -112,6 +119,8 @@ table.ntab.mtx td img{display:block;margin:2px auto;max-width:96%}
 line-height:1.15}
 .frac .fn{display:block;padding:0 3px;border-bottom:1px solid currentColor}
 .frac .fd{display:block;padding:0 3px}
+.frac.sm{font-size:.74em;vertical-align:-.4em}
+.frac.sm .fn{padding:0 2px}
 /* 幂函数的分数指数 x^(1/2)：竖式分式塞进上标位，不缩字号就会把整行行高撑开 */
 sup .frac{font-size:.74em;line-height:1.06;vertical-align:-.42em;margin:0}
 sup .frac .fn,sup .frac .fd{padding:0 1px}
@@ -121,6 +130,7 @@ sup .frac .fn,sup .frac .fd{padding:0 1px}
 p.eq .frac{vertical-align:middle}
 /* 教材把推导摆成居中的独立行（「⇒（a-b）+（b-c）>0」这种），不缩进 */
 p.eq{text-align:center;text-indent:0;margin:9px 0}
+p.calc{text-indent:0;margin:9px 0;padding-left:0;line-height:2}
 /* 公式编号（1）在教材里是行末右对齐的小字，不跟着公式居中 */
 p.eq .tag{float:right;font-size:.9em;color:#5a5a66}
 /* 习题里的三档小标题（复习巩固／综合运用／拓广探索）：教材是蓝字加圆圈图标 */
@@ -218,6 +228,12 @@ border-left:.17em solid currentColor;border-top:.10em solid transparent;
 border-bottom:.10em solid transparent}
 /* 印刷体的向量单字母（a、b、c、零向量 0）：教材用黑体斜体，不加箭头 */
 span.vb{font-weight:700;font-style:italic}
+/* 6.2 起：教材正文的重点词是蓝色加粗（向量的加法、平行四边形法则），以及根号——被开方内容压在 √ 后面那条上划线下。 */
+b.kw{color:#0a6b9b}
+/* 根号：被开方内容做成一个 inline-block、顶边画线——text-decoration:overline 会被里面的
+   inline-block（向量符号）和上标切断，画出来是一段一段的虚线。 */
+span.sq{display:inline-block;border-top:1px solid currentColor;padding:0 .18em 0 .04em;
+line-height:1.4;vertical-align:baseline}
 footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
 line-height:1.9}
 @media (max-width:1080px){
@@ -228,3 +244,10 @@ line-height:1.9}
  .figrow{flex-wrap:wrap;gap:14px}
  .figrow img{height:150px}
 }
+
+div.lawbox{display:table;border:1px solid #b9d3e6;border-radius:2px;padding:13px 24px 13px 18px;margin:16px auto 20px}
+div.lawbox p{margin:7px 0;text-indent:0}
+.lawnote{display:flex;gap:26px;align-items:flex-start;clear:right;margin:16px 0 18px}
+.lawnote .lawbox{flex:none}
+.lawnote aside.note{float:none;margin:0;width:196px;flex:none}
+p.thm{text-indent:0;color:#0a6b9b;margin:12px 0;padding-left:2em}

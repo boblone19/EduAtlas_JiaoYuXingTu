@@ -76,6 +76,7 @@ BOOKS = [
         },
         "sections": [
             ("6.1", 9, 12, "平面向量的概念"),
+            ("6.2", 14, 31, "平面向量的运算"),
         ],
         "summaries": [],
     },
@@ -397,6 +398,8 @@ def _reshape(sec, blocks):
         return _reshape_34(blocks)
     if sec == "6.1":
         return _reshape_61(blocks)
+    if sec == "6.2":
+        return _reshape_62(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -421,6 +424,12 @@ def _reshape(sec, blocks):
 
 def _frac(n, d):
     return ('<span class="frac"><span class="fn">%s</span><span class="fd">%s</span></span>'
+            % (n, d))
+
+
+def _frac_sm(n, d):
+    """嵌在大分式里的小分式：缩一号，免得三层叠起来把行高撑爆。"""
+    return ('<span class="frac sm"><span class="fn">%s</span><span class="fd">%s</span></span>'
             % (n, d))
 
 
@@ -3453,6 +3462,15 @@ def _reshape_34(blocks):
     return out
 
 
+def _vsub(*ls):
+    """带下标的向量字母串（习题 6.2 第 17 题（3）的 A₁A₂ 这种多边形顶点）：
+    `_vsub("A","1","A","2")`，下标不进斜体，横线与箭头仍由 .vec 提供。"""
+    h = []
+    for k, t in enumerate(ls):
+        h.append("<sub>%s</sub>" % t if k % 2 else "<i>%s</i>" % t)
+    return '<span class="vec">%s</span>' % "".join(h)
+
+
 def _v(*ls):
     """向量的有向线段写法 AB（上方横线 + 右端箭头，长度随字母数自适应）。
     字母按数学体斜体，与教材一致。"""
@@ -3816,6 +3834,1651 @@ def _reshape_61(blocks):
 
         out.append(dict(b))
 
+    return out
+
+# ── 6.2 平面向量的运算 ──────────────────────────────────────────────────────
+# 这一节的图比 6.1 密得多，而且多数贴着正文行、图注压在两张子图之间：`fig_html` 那套
+# 「一簇矢量 + 上下各留 1pt」会把邻行字头或图注切进来，所以每张图都显式给矩形，
+# 显示宽度一律按原宽(pt) × 1.62（见 D-381）。
+
+
+def _img(page, rect, name, w, cap=None, num=None):
+    """按原页矩形裁一张图，给显示宽度；`cap` 不为空时把图注一起带出来。
+
+    图注被裁进图里（`cap=""`）时用 `num` 补一个 hidden 的图注行：屏幕上不重复显示，
+    但图号仍在 DOM 里，图号闸门照样数得到。"""
+    src = _crop(page, rect, name, pad=2)
+    h = '<figure class="fig"><img src="%s" style="width:%dpx" alt="教材插图"></figure>' % (src, w)
+    if cap:
+        h += '<p class="figcap">%s</p>' % cap
+    elif num:
+        h += '<p class="figcap" hidden>%s</p>' % num
+    return h
+
+
+def _side2(page, rect, name, cap, w, num=None):
+    """教材右栏绕排的图（图 6.2-4 平行四边形、6.2-8 渡船照片、6.2-9 速度合成）。
+    按图实宽收窄，后面正文绕在左边。"""
+    return '<div class="figside fit">%s</div>' % _img(page, rect, name, w, cap, num)
+
+
+def _figrow2(items):
+    """按原页实宽并排若干图，每张自带图注：items = [(page, rect, name, w, cap)]。"""
+    return ('<div class="figrow nat">%s</div>'
+            % "".join("<div>%s</div>" % _img(p, r, n, w, c) for p, r, n, w, c in items))
+
+
+def _kw(s):
+    """教材正文里的重点词（向量的加法、平行四边形法则这类）是蓝色加粗。"""
+    return '<b class="kw">%s</b>' % s
+
+
+def _m(s):
+    """模的竖线：|a|、|a+b| 这种夹黑体字母（或式子）的写法。
+    有向线段（|AB|）走 `_vm`，它里面还要画那条箭头横线，两者不能混。"""
+    return "|%s|" % s
+
+
+def _sq(s):
+    """根号：教材的被开方内容压在上划线下（√ 后接一条横线）。"""
+    return '√<span class="sq">%s</span>' % s
+
+
+def _reshape_621(blocks):
+    """6.2.1 向量的加法运算（书内页 7–10）。
+
+    坏法三处：
+    - 「位移 AB」这类有向线段在文本层全拆成 `A<sup> </sup><sup> </sup>B→`，模与平行四边形
+      符号 □ 直接丢字（「以 OA，OB 为邻边作OACB」），逐句按原页重写，符号走 `_v/_vm/_vb`。
+    - 图 6.2-5 的图形没进任何 figure 块（被并进正文行里的矢量簇），按原页矩形手裁。
+    - p17 的练习标题（绿条「练习」）在文本层整块缺失，手插。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def box(cls, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (cls, tag, inner))
+
+    for i, b in enumerate(blocks[:65]):
+        # ── 节首页：引言 + 6.2.1 ──────────────────────────────────────────
+        if i == 0:
+            continue                                   # h1，页面壳自己写
+        if i == 1:
+            para("我们知道，数能进行运算，因为有了运算而使数的威力无穷．那么，向量是否也能"
+                 "像数一样进行运算呢？人们从向量的物理背景和数的运算中得到启发，引进了向量"
+                 "的运算．")
+            continue
+        if i == 2:
+            para("本节我们就来研究平面向量的运算，探索其运算性质，体会向量运算的作用．")
+            continue
+        if i == 3:
+            raw('<p class="sub">下面先学习向量的加法．</p>')
+            continue
+        if i == 4:
+            raw(_h2crop(14, (62, 294, 224, 334), "h621.png"))
+            continue
+        if i == 5:
+            para("我们知道，位移、力是向量，它们可以合成．能否从位移、力的合成中得到启发，"
+                 "引进向量的加法呢？")
+            continue
+        if i == 6:
+            box("think", "思考",
+                _side2(14, (413, 404, 502, 507), "f621.png", "图 6.2-1", 138)
+                + "<p>如图 6.2-1，某质点从点 <i>A</i> 经过点 <i>B</i> 到点 <i>C</i>，"
+                  "这个质点的位移如何表示？</p>")
+            continue
+        if i == 7:
+            para("物理知识告诉我们，这个质点两次位移 %s，%s 的结果，与从点 <i>A</i> 直接到"
+                 "点 <i>C</i> 的位移 %s 结果相同．因此，位移 %s 可以看作位移 %s 与 %s 合成的．"
+                 "数的加法启发我们，从运算的角度看，%s 可以看作 %s 与 %s 的和，即位移的合成"
+                 "可以看作向量的加法．"
+                 % (_v("A", "B"), _v("B", "C"), _v("A", "C"), _v("A", "C"),
+                    _v("A", "B"), _v("B", "C"), _v("A", "C"), _v("A", "B"), _v("B", "C")))
+            continue
+        if i == 8:
+            para("如图 6.2-2，已知非零向量 %s，%s，在平面内取任意一点 <i>A</i>，作 %s=%s，"
+                 "%s=%s，则向量 %s 叫做 %s 与 %s 的和，记作 %s+%s，即 "
+                 "%s+%s=%s+%s=%s．"
+                 % (_vb("a"), _vb("b"), _v("A", "B"), _vb("a"), _v("B", "C"), _vb("b"),
+                    _v("A", "C"), _vb("a"), _vb("b"), _vb("a"), _vb("b"),
+                    _vb("a"), _vb("b"), _v("A", "B"), _v("B", "C"), _v("A", "C")))
+            continue
+        if i == 9:
+            # 图 6.2-2 两幅：抽取顺序是三角形在前，按原页左「a、b 两向量」右「三角形」重排
+            raw(_figrow2([(14, (207, 658, 260, 748), "f622a.png", 88, ""),
+                          (14, (324, 658, 396, 739), "f622b.png", 117, "")]))
+            continue
+        if i == 10:
+            raw('<p class="figcap">图 6.2-2</p>')
+            continue
+
+        # ── p15：三角形法则 → 平行四边形法则 ───────────────────────────────
+        if i == 11:
+            para("求两个向量和的运算，叫做%s．这种求向量和的方法，称为%s．位移的合成可以"
+                 "看作向量加法三角形法则的物理模型．"
+                 % (_kw("向量的加法"), _kw("向量加法的三角形法则")))
+            continue
+        if i == 12:
+            para("我们再来看力的合成问题．")
+            continue
+        if i == 13:
+            box("think", "思考",
+                _side2(15, (425, 151, 492, 221), "f623.png", "图 6.2-3", 104)
+                + "<p>如图 6.2-3，在光滑的平面上，一个物体同时受到两个外力 <b><i>F</i></b>"
+                  "<sub>1</sub> 与 <b><i>F</i></b><sub>2</sub> 的作用，你能作出这个物体所受"
+                  "的合力 <b><i>F</i></b> 吗？</p>")
+            continue
+        if i == 14:
+            para("我们知道，合力 <b><i>F</i></b> 在以 <i>OA</i>，<i>OB</i> 为邻边的平行四边形的"
+                 "对角线上，并且大小等于这条对角线的长．从运算的角度看，<b><i>F</i></b> 可以"
+                 "看作 <b><i>F</i></b><sub>1</sub> 与 <b><i>F</i></b><sub>2</sub> 的和，即力的"
+                 "合成可以看作向量的加法．")
+            continue
+        if i == 15:
+            raw(_side2(15, (387, 340, 516, 393), "f624.png", "图 6.2-4", 205))
+            para("如图 6.2-4，以同一点 <i>O</i> 为起点的两个已知向量 %s，%s，以 <i>OA</i>，"
+                 "<i>OB</i> 为邻边作□<i>OACB</i>，则以 <i>O</i> 为起点的向量 %s（<i>OC</i> 是"
+                 "□<i>OACB</i> 的对角线）就是向量 %s 与 %s 的和．我们把这种作两个向量和的方法"
+                 "叫做%s．力的合成可以看作向量加法平行四边形法则的物理模型．"
+                 % (_vb("a"), _vb("b"), _v("O", "C"), _vb("a"), _vb("b"),
+                    _kw("向量加法的平行四边形法则")))
+            continue
+        if i in (16, 17):
+            continue                                   # 图 6.2-4 已在 i==15 浮动
+        if i == 18:
+            box("think", "思考", "<p>向量加法的平行四边形法则与三角形法则一致吗？为什么？</p>")
+            continue
+        if i == 19:
+            para("对于零向量与任意向量 %s，我们规定" % _vb("a"))
+            continue
+        if i == 20:
+            eq("%s+%s=%s+%s=%s．"
+               % (_vb("a"), _vb("0"), _vb("0"), _vb("a"), _vb("a")))
+            continue
+
+        # ── 例 1：两种作法 × 图 6.2-5 / 6.2-6 ──────────────────────────────
+        if i == 21:
+            # 例 1 的题干块把「作法 1／作法 2」串成一整段，按原页拆三行
+            raw('<div class="example"><p><span class="no">例 1</span><span class="stem">'
+                '如图 6.2-5，已知向量 %s，%s，求作向量 %s+%s．</span></p>'
+                '<p class="sub"><b>作法 1：</b>在平面内任取一点 <i>O</i>（图 6.2-6（1）），'
+                '作 %s=%s，%s=%s，则 %s=%s+%s．</p>'
+                '<p class="sub"><b>作法 2：</b>在平面内任取一点 <i>O</i>（图 6.2-6（2）），'
+                '作 %s=%s，%s=%s．以 <i>OA</i>，<i>OB</i> 为邻边作□<i>OACB</i>，连接 <i>OC</i>，'
+                '则 %s=%s+%s=%s+%s．</p></div>'
+                % (_vb("a"), _vb("b"), _vb("a"), _vb("b"),
+                   _v("O", "A"), _vb("a"), _v("A", "B"), _vb("b"),
+                   _v("O", "B"), _vb("a"), _vb("b"),
+                   _v("O", "A"), _vb("a"), _v("O", "B"), _vb("b"),
+                   _v("O", "C"), _v("O", "A"), _v("O", "B"), _vb("a"), _vb("b")))
+            continue
+        if i == 22:
+            # 图 6.2-5 的图形没进 figure 块（被并进正文矢量簇），按原页矩形手裁；
+            # 6.2-6 是两幅子图，(1)(2) 压在各图下，图号居中在两幅下方。
+            raw(_figrow2([(15, (104, 650, 236, 726), "f625.png", 214, "图 6.2-5"),
+                          (15, (232, 646, 341, 707), "f626a.png", 176, "（1）"),
+                          (15, (325, 647, 476, 718), "f626b.png", 240, "（2）")]))
+            continue
+        if i == 23:
+            continue
+        if i == 24:
+            raw('<p class="figcap">图 6.2-6</p>')
+            continue
+
+        # ── p16：模的不等式 → 运算律 ───────────────────────────────────────
+        if i == 25:
+            box("explore", "探究",
+                '<p class="sub">（1）如果向量 %s，%s 共线，它们的加法与数的加法有什么关系？'
+                '你能作出向量 %s+%s 吗？</p>'
+                '<p class="sub">（2）结合例 1，探索 %s+%s，%s，%s 之间的关系．</p>'
+                % (_vb("a"), _vb("b"), _vb("a"), _vb("b"),
+                   _vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            continue
+        if i == 26:
+            para("一般地，我们有")
+            continue
+        if i == 27:
+            eq("%s≤%s+%s，" % (_m(_vb("a") + "+" + _vb("b")),
+                              _m(_vb("a")), _m(_vb("b"))))
+            continue
+        if i == 28:
+            para("当且仅当 %s，%s 中有一个是零向量或 %s，%s 是方向相同的非零向量时，"
+                 "等号成立．" % (_vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            continue
+        if i == 29:
+            para("根据数的运算的学习经验，定义了一种运算，就要研究相应的运算律，运算律可以"
+                 "有效地简化运算．")
+            continue
+        if i == 30:
+            box("explore", "探究",
+                "<p>数的加法满足交换律、结合律，向量的加法是否也满足交换律和结合律呢？</p>")
+            continue
+        if i == 31:
+            para("如图 6.2-7（1），作 %s=%s，%s=%s，以 <i>AB</i>，<i>AD</i> 为邻边作"
+                 "□<i>ABCD</i>，容易发现 %s=%s，%s=%s，故 %s=%s+%s=%s+%s．又 "
+                 "%s=%s+%s=%s+%s，所以 %s+%s=%s+%s．"
+                 % (_v("A", "B"), _vb("a"), _v("A", "D"), _vb("b"),
+                    _v("B", "C"), _vb("b"), _v("D", "C"), _vb("a"),
+                    _v("A", "C"), _v("A", "B"), _v("B", "C"), _vb("a"), _vb("b"),
+                    _v("A", "C"), _v("A", "D"), _v("D", "C"), _vb("b"), _vb("a"),
+                    _vb("a"), _vb("b"), _vb("b"), _vb("a")))
+            continue
+        if i == 32:
+            raw(_figrow2([(16, (150, 449, 288, 518), "f627a.png", 220, ""),
+                          (16, (382, 398, 476, 518), "f627b.png", 150, "")]))
+            continue
+        if i == 33:
+            raw('<p class="subrow wide"><span>（1）</span><span>（2）</span></p>')
+            continue
+        if i == 34:
+            raw('<p class="figcap">图 6.2-7</p>')
+            continue
+        if i == 35:
+            # 一句问 + 行末公式，教材排成「一句话 + 居中公式」
+            para("由图 6.2-7（2），你能否验证")
+            eq("（%s+%s）+%s=%s+（%s+%s）？"
+               % (_vb("a"), _vb("b"), _vb("c"), _vb("a"), _vb("b"), _vb("c")))
+            continue
+        if i == 36:
+            para("综上所述，向量的加法满足交换律和结合律．")
+            continue
+
+        # ── 例 2：渡船（图 6.2-8 实景照片绕排）──────────────────────────────
+        if i == 37:
+            raw('<div class="example">'
+                + _side2(16, (351, 628, 533, 716), "f628.png", "图 6.2-8", 290)
+                + '<p><span class="no">例 2</span><span class="stem">长江两岸之间没有大桥的'
+                  '地方，常常通过轮渡进行运输．如图 6.2-8，一艘船从长江南岸 <i>A</i> 地出发，'
+                  '垂直于对岸航行，航行速度的大小为 15 km/h，同时江水的速度为向东 6 km/h．'
+                  '</span></p></div>')
+            continue
+        if i in (38, 39):
+            continue                                   # 图 6.2-8 已在 i==37 浮动
+        if i == 40:
+            item("（1）用向量表示江水速度、船速以及船实际航行的速度；")
+            continue
+        if i == 41:
+            item("（2）求船实际航行的速度的大小（结果保留小数点后一位）与方向（用与江水速度"
+                 "间的夹角表示，精确到 1°）．")
+            continue
+        if i == 42:
+            continue                                   # 只剩两个箭头碎片
+        if i == 43:
+            raw(_side2(17, (447, 92, 500, 183), "f629.png", "图 6.2-9", 75)
+                + '<p class="sol"><span class="lead">解：</span>（1）如图 6.2-9．%s 表示船速，'
+                  '%s 表示江水速度，以 <i>AD</i>，<i>AB</i> 为邻边作□<i>ABCD</i>，则 %s 表示'
+                  '船实际航行的速度．</p>'
+                  % (_v("A", "D"), _v("A", "B"), _v("A", "C")))
+            continue
+        if i in (45, 46):
+            continue                                   # 图 6.2-9 已在 i==43 浮动
+        if i == 44:
+            item("（2）在 Rt△<i>ABC</i> 中，%s=6，%s=15，于是"
+                 % (_vm("A", "B"), _vm("B", "C")))
+            eq("%s=%s=%s=%s≈16.2．"
+               % (_vm("A", "C"),
+                  _sq("%s<sup>2</sup>+%s<sup>2</sup>" % (_vm("A", "B"), _vm("B", "C"))),
+                  _sq("6<sup>2</sup>+15<sup>2</sup>"), _sq("261")))
+            continue
+        if i == 47:
+            para("因为 tan∠<i>CAB</i>=%s=%s，所以利用计算工具可得 ∠<i>CAB</i>≈68°．"
+                 % (_frac(_vm("B", "C"), _vm("A", "B")), _frac("5", "2")))
+            continue
+        if i == 48:
+            continue                                   # 这块是正文行里的矢量簇，被误判成 figure
+        if i == 49:
+            para("因此，船实际航行速度的大小约为 16.2 km/h，方向与江水速度间的夹角约为 68°．")
+            continue
+
+        # ── 练习 ────────────────────────────────────────────────────────
+        if i == 50:
+            raw('<h2 class="practice">练习</h2>')      # 绿条「练习」在文本层整块缺失
+            item("1．如图，在下列各小题中，已知向量 %s，%s，分别用两种方法求作向量 %s+%s．"
+                 % (_vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            continue
+        if i == 51:
+            # 四个小图连同 (1)(2)(3)(4) 一起裁（标号位置就是题意的一部分，逐张对齐还不如原样）
+            raw('<figure class="fig"><img src="%s" style="width:650px" alt="第 1 题"></figure>'
+                % _crop(17, (104, 343, 508, 407), "f62q1.png", pad=2))
+            raw('<p class="figcap">（第 1 题）</p>')
+            continue
+        if i == 52:
+            item("2．当向量 %s，%s 满足什么条件时，|%s+%s|=|%s|－|%s|（或 |%s|－|%s|）？"
+                 % (_vb("a"), _vb("b"), _vb("a"), _vb("b"), _vb("a"), _vb("b"),
+                    _vb("b"), _vb("a")))
+            continue
+        if i == 53:
+            item("3．根据图示填空：")
+            continue
+        if i == 54:
+            raw(_side2(17, (427, 420, 528, 505), "f62q3.png", "（第 3 题）", 157))
+            item('（1）%s+%s=<span class="fill fill5"></span>；' % (_vb("a"), _vb("b")))
+            continue
+        if i == 55:
+            item('（2）%s+%s=<span class="fill fill5"></span>；' % (_vb("c"), _vb("d")))
+            continue
+        if i == 56:
+            continue                                   # 第 3 题图已在 i==54 浮动
+        if i == 57:
+            item('（3）%s+%s+%s=<span class="fill fill5"></span>；'
+                 % (_vb("a"), _vb("b"), _vb("d")))
+            continue
+        if i == 58:
+            item('（4）%s+%s+%s=<span class="fill fill5"></span>．'
+                 % (_vb("c"), _vb("d"), _vb("e")))
+            continue
+        if i == 59:
+            raw(_side2(17, (407, 533, 529, 609), "f62q4.png", "（第 4 题）", 191))
+            item("4．如图，四边形 <i>ABCD</i> 是平行四边形，点 <i>P</i> 在 <i>CD</i> 上，"
+                 "判断下列各式是否正确（正确的在括号内打“√”，错误的打“×”）．")
+            continue
+        if i == 60:
+            item("（1）%s+%s=%s．（&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;）"
+                 % (_v("D", "A"), _v("D", "P"), _v("P", "A")))
+            continue
+        if i == 61:
+            continue                                   # 第 4 题图已在 i==59 浮动
+        if i == 62:
+            item("（2）%s+%s+%s=%s．（&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;）"
+                 % (_v("D", "A"), _v("A", "B"), _v("B", "P"), _v("D", "P")))
+            continue
+        if i == 63:
+            item("（3）%s+%s+%s=%s．（&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;）"
+                 % (_v("A", "B"), _v("B", "C"), _v("C", "P"), _v("P", "A")))
+            continue
+        if i == 64:
+            item("5．有一条东西向的小河，一艘小船从河南岸的渡口出发渡河．小船航行速度的大小为 "
+                 "15 km/h，方向为北偏西 30°，水流的速度为向东 7.5 km/h，求小船实际航行速度"
+                 "的大小与方向．")
+            continue
+    return out
+
+
+def _reshape_62(blocks):
+    """6.2 平面向量的运算（书内页 14–31）。四小节各自成形，末段是习题 6.2。
+    块边界按小节标题与「习题 6.2」的块号切：6.2.1 = 0–64、6.2.2 = 65–96、
+    6.2.3 = 97–158、6.2.4 = 159–257、习题 = 258–末尾。"""
+    out = _reshape_621(blocks[:65])
+    out += _reshape_622(blocks)      # 传整节、按绝对块号分支，切片会让 i==65 全部落空
+    out += _reshape_623(blocks)
+    out += _reshape_624(blocks)
+    out += _reshape_62x(blocks)
+    return out
+
+
+def _reshape_622(blocks):
+    """6.2.2 向量的减法运算（书内页 11–13）。
+
+    这一节的坏法：
+    - 「平行四边形符号 □」与「∥」都丢字（「在四边形OCAB中，OB瓚CA」、`<sub>-</sub>形`），
+      按原页重写；`-(-a)` 里的括号在文本层被拆成上下标，也一并改回。
+    - 图 6.2-11 是三幅（向量 a、向量 b、三角形 OAB），抽取只给了右边那一幅，
+      按原页整条裁；图 6.2-12 的两幅与 (1)(2) 标号粘在一起，按矩形分开裁、标号留在图里。
+    - 作图题 2 的空格被抽成一个伪分式（空白 / a+b），按原页两行五空重排。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def box(cls, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (cls, tag, inner))
+
+    for i, b in enumerate(blocks):
+        if i == 65:
+            raw(_h2crop(18, (60, 50, 285, 96), "h622.png"))
+            continue
+        if i == 66:
+            box("think", "思考",
+                "<p>在数的运算中，减法是加法的逆运算，其运算法则是“减去一个数等于加上这个数"
+                "的相反数”．类比数的减法，向量的减法与加法有什么关系？如何定义向量的减法法则？</p>")
+            continue
+        if i == 67:
+            para("与数 <i>x</i> 的相反数是－<i>x</i> 类似，我们规定，与向量 %s 长度相等、"
+                 "方向相反的向量，叫做 %s 的%s，记作－%s．由于方向反转两次仍回到原来的方向，"
+                 "因此 %s 和－%s 互为相反向量，于是"
+                 % (_vb("a"), _vb("a"), _kw("相反向量"), _vb("a"), _vb("a"), _vb("a")))
+            eq("－（－%s）=%s．" % (_vb("a"), _vb("a")))
+            continue
+        if i == 68:
+            para("我们规定，零向量的相反向量仍是零向量．")
+            continue
+        if i == 69:
+            para("由两个向量和的定义易知")
+            eq("%s+（－%s）=（－%s）+%s=%s，"
+               % (_vb("a"), _vb("a"), _vb("a"), _vb("a"), _vb("0")))
+            para("即任意向量与其相反向量的和是零向量．这样，如果 %s，%s 互为相反向量，那么"
+                 % (_vb("a"), _vb("b")))
+            eq("%s=－%s，%s=－%s，%s+%s=%s．"
+               % (_vb("a"), _vb("b"), _vb("b"), _vb("a"), _vb("a"), _vb("b"), _vb("0")))
+            continue
+        if i == 70:
+            para("向量 %s 加上 %s 的相反向量，叫做 %s 与 %s 的差，即"
+                 % (_vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            eq("%s－%s=%s+（－%s）．"
+               % (_vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            continue
+        if i == 71:
+            para("求两个向量差的运算叫做%s．" % _kw("向量的减法"))
+            continue
+        if i == 72:
+            para("我们看到，向量的减法可以转化为向量的加法来进行：减去一个向量相当于加上"
+                 "这个向量的相反向量．")
+            continue
+        if i == 73:
+            box("explore", "探究", "<p>向量减法的几何意义是什么？</p>")
+            continue
+        if i == 74:
+            raw(_side2(18, (410, 598, 539, 710), "f6210.png", "图 6.2-10", 209))
+            para("如图 6.2-10，设 %s=%s，%s=%s，%s=－%s，连接 <i>AB</i>，由向量减法的"
+                 "定义知"
+                 % (_v("O", "A"), _vb("a"), _v("O", "B"), _vb("b"),
+                    _v("O", "D"), _vb("b")))
+            eq("%s－%s=%s+（－%s）=%s+%s=%s．"
+               % (_vb("a"), _vb("b"), _vb("a"), _vb("b"),
+                  _v("O", "A"), _v("O", "D"), _v("O", "C")))
+            continue
+        if i == 75:
+            para("在四边形 <i>OCAB</i> 中，<i>OB</i>∥<i>CA</i>，所以 <i>OCAB</i> 是平行四边形．"
+                 "所以")
+            eq("%s=%s=%s－%s．" % (_v("B", "A"), _v("O", "C"), _vb("a"), _vb("b")))
+            continue
+        if i in (76, 77):
+            continue                                   # 图 6.2-10 已在 i==74 浮动
+        if i == 78:
+            para("由此，我们得到 %s－%s 的作图方法．" % (_vb("a"), _vb("b")))
+            para("如图 6.2-11，已知向量 %s，%s，在平面内任取一点 <i>O</i>，作 %s=%s，"
+                 "%s=%s，则 %s=%s－%s．即 %s－%s 可以表示为从向量 %s 的终点指向向量 %s 的"
+                 "终点的向量，这是向量减法的几何意义．"
+                 % (_vb("a"), _vb("b"), _v("O", "A"), _vb("a"), _v("O", "B"), _vb("b"),
+                    _v("B", "A"), _vb("a"), _vb("b"), _vb("a"), _vb("b"),
+                    _vb("b"), _vb("a")))
+            continue
+        if i == 79:
+            # 三幅挤在同一行、原页图注只在三角形下方居中，整条裁
+            raw('<figure class="fig"><img src="%s" style="width:418px" alt="图 6.2-11"></figure>'
+                % _crop(19, (152, 95, 410, 168), "f6211.png", pad=2))
+            raw('<p class="figcap">图 6.2-11</p>')
+            continue
+        if i == 80:
+            box("think", "思考",
+                '<p class="sub">（1）在图 6.2-11 中，如果从 %s 的终点到 %s 的终点作向量，'
+                '那么所得向量是什么？</p>'
+                '<p class="sub">（2）如果改变图 6.2-11 中向量 %s 的方向，使 %s∥%s，'
+                '怎样作出 %s－%s 呢？</p>'
+                % (_vb("a"), _vb("b"), _vb("a"), _vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            continue
+        if i == 81:
+            raw('<div class="example"><p><span class="no">例 3</span><span class="stem">'
+                '如图 6.2-12（1），已知向量 %s，%s，%s，%s，求作向量 %s－%s，%s－%s．'
+                '</span></p></div>'
+                % (_vb("a"), _vb("b"), _vb("c"), _vb("d"),
+                   _vb("a"), _vb("b"), _vb("c"), _vb("d")))
+            continue
+        if i == 82:
+            # 题干块里混着「（1）（2）」与一个伪分式（BD / c-d），按原页拆成
+            # 「两幅图 + 图注 + 作法 + 两行结果」
+            raw(_figrow2([(19, (162, 310, 278, 430), "f6212a.png", 188, ""),
+                          (19, (314, 310, 420, 430), "f6212b.png", 172, "")]))
+            raw('<p class="figcap">图 6.2-12</p>')
+            raw('<p class="sub"><b>作法：</b>如图 6.2-12（2），在平面内任取一点 <i>O</i>，'
+                '作 %s=%s，%s=%s，%s=%s，%s=%s．则</p>'
+                % (_v("O", "A"), _vb("a"), _v("O", "B"), _vb("b"),
+                   _v("O", "C"), _vb("c"), _v("O", "D"), _vb("d")))
+            eq("%s=%s－%s，" % (_v("B", "A"), _vb("a"), _vb("b")))
+            eq("%s=%s－%s．" % (_v("D", "C"), _vb("c"), _vb("d")))
+            continue
+        if i in (83, 84):
+            continue                                   # 图 6.2-12 已在 i==82 排好
+        if i == 85:
+            raw('<div class="example">'
+                + _side2(19, (406, 544, 535, 620), "f6213.png", "图 6.2-13", 200)
+                + '<p><span class="no">例 4</span><span class="stem">如图 6.2-13，在□<i>ABCD</i> '
+                  '中，%s=%s，%s=%s，你能用 %s，%s 表示向量 %s，%s 吗？</span></p></div>'
+                  % (_v("A", "B"), _vb("a"), _v("A", "D"), _vb("b"),
+                     _vb("a"), _vb("b"), _v("A", "C"), _v("D", "B")))
+            continue
+        if i == 86:
+            raw('<p class="sol"><span class="lead">解：</span>由向量加法的平行四边形法则，'
+                '我们知道</p>')
+            eq("%s=%s+%s．" % (_v("A", "C"), _vb("a"), _vb("b")))
+            continue
+        if i in (87, 88):
+            continue                                   # 图 6.2-13 已在 i==85 浮动
+        if i == 89:
+            para("同样，由向量的减法，知")
+            eq("%s=%s－%s=%s－%s．"
+               % (_v("D", "B"), _v("A", "B"), _v("A", "D"), _vb("a"), _vb("b")))
+            continue
+        if i == 90:
+            raw('<h2 class="practice">练习</h2>')
+            item("1．如下图，在各小题中，已知 %s，%s，分别求作 %s－%s．"
+                 % (_vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            continue
+        if i == 91:
+            raw('<figure class="fig"><img src="%s" style="width:688px" alt="第 1 题"></figure>'
+                % _crop(20, (105, 50, 528, 140), "f62q1b.png", pad=2))
+            raw('<p class="figcap">（第 1 题）</p>')
+            continue
+        if i == 92:
+            continue                                   # 四小图的 (1)(2)(3)(4) 已在裁图内
+        if i == 93:
+            item("2．填空：")
+            continue
+        if i == 94:
+            raw('<p class="sub">%s－%s=<span class="fill fill5"></span>；'
+                '%s－%s=<span class="fill fill5"></span>；'
+                '%s－%s=<span class="fill fill5"></span>；</p>'
+                % (_v("A", "B"), _v("A", "D"), _v("B", "A"), _v("B", "C"),
+                   _v("B", "C"), _v("B", "A")))
+            raw('<p class="sub">%s－%s=<span class="fill fill5"></span>；'
+                '%s－%s=<span class="fill fill5"></span>．</p>'
+                % (_v("O", "D"), _v("O", "A"), _v("O", "A"), _v("O", "B")))
+            continue
+        if i == 95:
+            item("3．作图验证：－（%s+%s）=－%s－%s．"
+                 % (_vb("a"), _vb("b"), _vb("a"), _vb("b")))
+            continue
+        if i == 96:
+            # 这块黄框旁注在原页右栏、与 6.2.3 开头的段落并排，交给 6.2.3 处理
+            continue
+    return out
+
+
+def _reshape_623(blocks):
+    """6.2.3 向量的数乘运算（书内页 13–16）。
+
+    这一节的坏法：
+    - 3a / -3a 的模全丢（`3a=3a`），文字里还插着三个伪分式（`aaa/OABC`、`aaa/NMP`），
+      按原页逐句重写。
+    - 运算律 (1)(2)(3) 在教材里是一个描边框，抽取成 figure；旁注「你能证明这些运算律吗？」
+      是右侧黄框。两者版面并排，用一个 flex 行同时排。
+    - 例 6 的 1/2 分数被拆成 `-12A→`、`<span class="frac">1/2</span>` 混排，四处全走 `_frac`。
+    - 例 8 的方程组被抽成 `{{t+…=0，` 加一个 figure 大括号，改用 `_sys`。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def box(cls, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (cls, tag, inner))
+
+    def note(txt):
+        raw('<aside class="note"><b>想一想</b>%s</aside>' % txt)
+
+    A, B = _vb("a"), _vb("b")
+    half = lambda x: _frac("1", "2") + x
+
+    for i, b in enumerate(blocks):
+        if i == 97:
+            raw(_h2crop(20, (65, 268, 258, 306), "h623.png"))
+            continue
+        if i == 98:
+            box("explore", "探究",
+                "<p>已知非零向量 %s，作出 %s+%s+%s 和（－%s）+（－%s）+（－%s）．"
+                "它们的长度和方向分别是怎样的？</p>"
+                % (A, A, A, A, A, A, A))
+            continue
+        if i == 99:
+            para("如图 6.2-14，%s=%s+%s+%s=%s+%s+%s．类比数的乘法，我们把 "
+                 "%s+%s+%s 记作 3%s，即 %s=3%s．显然 3%s 的方向与 %s 的方向相同，"
+                 "3%s 的长度是 %s 的长度的 3 倍，即 %s=3%s．"
+                 % (_v("O", "C"), _v("O", "A"), _v("A", "B"), _v("B", "C"),
+                    A, A, A, A, A, A, A, _v("O", "C"), A, A, A, A, A,
+                    _m("3" + A), _m(A)))
+            raw(_side2(20, (391, 414, 528, 517), "f6214.png", "", 222, "图 6.2-14"))
+            para("类似地，由图 6.2-14 可知，%s=%s+%s+%s=（－%s）+（－%s）+（－%s），"
+                 "我们把（－%s）+（－%s）+（－%s）记作－3%s，即 %s=－3%s．显然－3%s 的"
+                 "方向与 %s 的方向相反，－3%s 的长度是 %s 的长度的 3 倍，即 %s=3%s．"
+                 % (_v("P", "N"), _v("P", "Q"), _v("Q", "M"), _v("M", "N"),
+                    A, A, A, A, A, A, A, _v("P", "N"), A, A, A, A, A,
+                    _m("－3" + A), _m(A)))
+            continue
+        if i in (100, 101, 102, 103):
+            continue                                   # 图 6.2-14 已在 i==99 浮动
+        if i == 104:
+            para("一般地，我们规定实数 λ 与向量 %s 的积是一个向量，这种运算叫做%s"
+                 "（scalar multiplication of vectors），记作 λ%s，它的长度与方向规定如下："
+                 % (A, _kw("向量的数乘"), A))
+            continue
+        if i == 105:
+            item("（1）%s=%s；" % (_m("λ" + A), _m("λ") + _m(A)))
+            continue
+        if i == 106:
+            item("（2）当 λ&gt;0 时，λ%s 的方向与 %s 的方向相同；当 λ&lt;0 时，λ%s 的方向"
+                 "与 %s 的方向相反．" % (A, A, A, A))
+            continue
+        if i == 107:
+            para("由（1）可知，当 λ=0 时，λ%s=%s．" % (A, _vb("0")))
+            continue
+        if i == 108:
+            para("由（1）（2）可知，（－1）%s=－%s．" % (A, A))
+            note("<p>你对零向量、相反向量有什么新的认识？</p>")
+            continue
+        if i == 109:
+            box("think", "思考",
+                "<p>如果把非零向量 %s 的长度伸长到原来的 3.5 倍，方向不变得到向量 %s，"
+                "向量 %s 该如何表示？向量 %s，%s 之间的关系怎样？</p>" % (A, B, B, A, B))
+            continue
+        if i == 110:
+            para("根据实数与向量的积的定义，可以验证下面的运算律是成立的．")
+            para("设 λ，μ 为实数，那么")
+            continue
+        if i == 111:
+            continue                                   # 黄框与 114 的描边框并排，见 i==114
+        if i in (112, 113):
+            continue                                   # 三条运算律在 i==114 一起排
+        if i == 114:
+            raw('<div class="lawnote"><div class="lawbox">'
+                '<p>（1）λ（μ%s）=（λμ）%s；</p>'
+                '<p>（2）（λ+μ）%s=λ%s+μ%s；</p>'
+                '<p>（3）λ（%s+%s）=λ%s+λ%s．</p></div>'
+                '<aside class="note"><b>想一想</b><p>你能证明这些运算律吗？</p></aside>'
+                '</div>'
+                % (A, A, A, A, A, A, B, A, B))
+            continue
+        if i == 115:
+            para("特别地，我们有")
+            continue
+        if i == 116:
+            eq("（－λ）%s=－（λ%s）=λ（－%s），" % (A, A, A))
+            eq("λ（%s－%s）=λ%s－λ%s．" % (A, B, A, B))
+            para("向量的加、减、数乘运算统称为%s．向量线性运算的结果仍是向量．"
+                 "对于任意向量 %s，%s，以及任意实数 λ，μ<sub>1</sub>，μ<sub>2</sub>，恒有"
+                 % (_kw("向量的线性运算"), A, B))
+            eq("λ（μ<sub>1</sub>%s±μ<sub>2</sub>%s）=λμ<sub>1</sub>%s±λμ<sub>2</sub>%s．"
+               % (A, B, A, B))
+            continue
+        if i == 117:
+            raw('<div class="example"><p><span class="no">例 5</span>'
+                '<span class="stem">计算：</span></p></div>')
+            continue
+        if i == 118:
+            raw('<p class="sub"><span class="qcol">（1）（－3）×4%s；</span>'
+                '<span class="qcol">（2）3（%s+%s）－2（%s－%s）－%s；</span></p>'
+                % (A, A, B, A, B, A))
+            continue
+        if i == 119:
+            item("（3）（2%s+3%s－%s）－（3%s－2%s+%s）．" % (A, B, _vb("c"), A, B, _vb("c")))
+            continue
+        if i == 120:
+            raw('<p class="sol"><span class="lead">解：</span>（1）原式=（－3×4）%s=－12%s；'
+                '</p>' % (A, A))
+            continue
+        if i == 121:
+            raw('<p class="sol">（2）原式=3%s+3%s－2%s+2%s－%s=5%s；</p>'
+                % (A, B, A, B, A, B))
+            continue
+        if i == 122:
+            raw('<p class="sol">（3）原式=2%s+3%s－%s－3%s+2%s－%s</p>' % (A, B, _vb("c"), A, B, _vb("c")))
+            raw('<p class="eq">=－%s+5%s－2%s．</p>' % (A, B, _vb("c")))
+            continue
+        if i == 123:
+            raw('<div class="example">'
+                + _side2(21, (415, 585, 528, 656), "f6215.png", "图 6.2-15", 183)
+                + '<p><span class="no">例 6</span><span class="stem">如图 6.2-15，□<i>ABCD</i> '
+                  '的两条对角线相交于点 <i>M</i>，且 %s=%s，%s=%s，用 %s，%s 表示 %s，'
+                  '%s，%s 和 %s．</span></p></div>'
+                  % (_v("A", "B"), A, _v("A", "D"), B, A, B,
+                     _v("M", "A"), _v("M", "B"), _v("M", "C"), _v("M", "D")))
+            continue
+        if i == 124:
+            raw('<p class="sol"><span class="lead">解：</span>在□<i>ABCD</i> 中，</p>')
+            eq("%s=%s+%s=%s+%s，" % (_v("A", "C"), _v("A", "B"), _v("A", "D"), A, B))
+            eq("%s=%s－%s=%s－%s．" % (_v("D", "B"), _v("A", "B"), _v("A", "D"), A, B))
+            continue
+        if i in (125, 126):
+            continue                                   # 图 6.2-15 已在 i==123 浮动
+        if i == 127:
+            h = _frac("1", "2")
+            mi = lambda x: "－" + h + x
+            para("由平行四边形的两条对角线互相平分，得")
+            eq(_v("M", "A") + "=" + mi(_v("A", "C")) + "=" + mi("（" + A + "+" + B + "）")
+               + "=" + mi(A) + mi(B) + "，")
+            eq(_v("M", "B") + "=" + h + _v("D", "B") + "=" + h + "（" + A + "－" + B + "）="
+               + h + A + mi(B) + "，")
+            eq(_v("M", "C") + "=" + h + _v("A", "C") + "=" + h + A + "+" + h + B + "，")
+            eq(_v("M", "D") + "=" + mi(_v("D", "B")) + "=" + mi(A) + "+" + h + B + "．")
+            continue
+        if i == 128:
+            raw('<h2 class="practice">练习</h2>')
+            item("1．任画一向量 %s，分别求作向量 %s=4%s，%s=－4%s．"
+                 % (_vb("e"), A, _vb("e"), B, _vb("e")))
+            continue
+        if i == 129:
+            item("2．点 <i>C</i> 在线段 <i>AB</i> 上，且 %s=%s，则 %s=%s%s，"
+                 "%s=%s%s．"
+                 % (_frac(_v("A", "C"), _v("C", "B")), _frac("5", "2"),
+                    _v("A", "C"), '<span class="fill fill5"></span>', _v("A", "B"),
+                    _v("B", "C"), '<span class="fill fill5"></span>', _v("A", "B")))
+            continue
+        if i == 130:
+            item("3．把下列各小题中的向量 %s 表示为实数与向量 %s 的积：" % (B, A))
+            continue
+        if i == 131:
+            raw('<p class="sub"><span class="qcol">（1）%s=3%s，%s=6%s；</span>'
+                '<span class="qcol">（2）%s=8%s，%s=－14%s；</span></p>'
+                % (A, _vb("e"), B, _vb("e"), A, _vb("e"), B, _vb("e")))
+            continue
+        if i == 132:
+            raw('<p class="sub"><span class="qcol">（3）%s=－%s%s，%s=%s%s；</span>'
+                '<span class="qcol">（4）%s=－%s%s，%s=－%s%s．</span></p>'
+                % (A, _frac("2", "3"), _vb("e"), B, _frac("1", "3"), _vb("e"),
+                   A, _frac("3", "4"), _vb("e"), B, _frac("2", "3"), _vb("e")))
+            continue
+        if i == 133:
+            box("explore", "探究",
+                "<p>引入向量数乘运算后，你能发现实数与向量的积与原向量之间的位置关系吗？</p>")
+            continue
+        if i == 134:
+            para("可以发现，实数与向量的积与原向量共线．")
+            para("事实上，对于向量 %s（%s≠%s），%s，如果有一个实数 λ，使 %s=λ%s，"
+                 "那么由向量数乘的定义可知 %s 与 %s 共线．"
+                 % (A, A, _vb("0"), B, B, A, A, B))
+            continue
+        if i == 135:
+            para("反过来，已知向量 %s 与 %s 共线，且向量 %s 的长度是向量 %s 的长度的 μ 倍，"
+                 "即 %s=μ%s，那么当 %s 与 %s 同方向时，有 %s=μ%s；当 %s 与 %s 反方向时，"
+                 "有 %s=－μ%s．"
+                 % (A, B, B, A, _m(B), _m(A), A, B, B, A, A, B, B, A))
+            continue
+        if i == 136:
+            para("综上，我们有如下定理：")
+            raw('<p class="thm">向量 %s（%s≠%s）与 %s 共线的充要条件是：存在唯一一个'
+                '实数 λ，使 %s=λ%s．</p>' % (A, A, _vb("0"), B, B, A))
+            continue
+        if i == 137:
+            para("根据这一定理，设非零向量 %s 位于直线 <i>l</i> 上，那么对于直线 <i>l</i> 上的"
+                 "任意一个向量 %s，都存在唯一的一个实数 λ，使 %s=λ%s．也就是说，位于同一直线"
+                 "上的向量可以由位于这条直线上的一个非零向量表示．" % (A, B, B, A))
+            continue
+        if i == 138:
+            raw('<div class="example">'
+                + _side2(22, (452, 626, 514, 716), "f6216.png", "", 94, "图 6.2-16")
+                + '<p><span class="no">例 7</span><span class="stem">如图 6.2-16，已知任意两个'
+                  '非零向量 %s，%s，试作 %s=%s+%s，%s=%s+2%s，%s=%s+3%s．猜想 <i>A</i>，'
+                  '<i>B</i>，<i>C</i> 三点之间的位置关系，并证明你的猜想．</span></p></div>'
+                  % (A, B, _v("O", "A"), A, B, _v("O", "B"), A, B, _v("O", "C"), A, B))
+            continue
+        if i == 139:
+            para("<b>分析：</b>判断三点之间的位置关系，主要是看这三点是否共线，为此只要看其中"
+                 "一点是否在另两点所确定的直线上．在本题中，应用向量知识判断 <i>A</i>，<i>B</i>，"
+                 "<i>C</i> 三点是否共线，可以通过判断向量 %s，%s 是否共线，即是否存在 λ，"
+                 "使 %s=λ%s 成立．"
+                 % (_v("A", "C"), _v("A", "B"), _v("A", "C"), _v("A", "B")))
+            continue
+        if i == 140:
+            raw('<p class="sol"><span class="lead">解：</span>分别作向量 %s，%s，%s，'
+                '过点 <i>A</i>，<i>C</i> 作直线 <i>AC</i>（图 6.2-17）．观察发现，不论向量 '
+                '%s，%s 怎样变化，点 <i>B</i> 始终在直线 <i>AC</i> 上，猜想 <i>A</i>，'
+                '<i>B</i>，<i>C</i> 三点共线．</p>'
+                % (_v("O", "A"), _v("O", "B"), _v("O", "C"), A, B))
+            raw(_side2(23, (428, 45, 528, 208), "f6217.png", "图 6.2-17", 163))
+            continue
+        if i == 141:
+            para("事实上，因为")
+            continue
+        if i == 142:
+            eq("%s=%s－%s=%s+2%s－（%s+%s）=%s，"
+               % (_v("A", "B"), _v("O", "B"), _v("O", "A"), A, B, A, B, B))
+            eq("%s=%s－%s=%s+3%s－（%s+%s）=2%s，"
+               % (_v("A", "C"), _v("O", "C"), _v("O", "A"), A, B, A, B, B))
+            para("所以 %s=2%s．" % (_v("A", "C"), _v("A", "B")))
+            para("因此，<i>A</i>，<i>B</i>，<i>C</i> 三点共线．")
+            continue
+        if i in (143, 144):
+            continue                                   # 图 6.2-17 已在 i==140 浮动
+        if i == 145:
+            continue                                   # 「因此…三点共线」已并入 i==142
+        if i == 146:
+            raw('<div class="example"><p><span class="no">例 8</span><span class="stem">'
+                '已知 %s，%s 是两个不共线的向量，向量 %s－<i>t</i>%s，%s%s－%s%s 共线，'
+                '求实数 <i>t</i> 的值．</span></p></div>'
+                % (A, B, B, A, half(""), A, _frac("3", "2"), B))
+            continue
+        if i == 147:
+            raw('<p class="sol"><span class="lead">解：</span>由 %s，%s 不共线，易知向量 '
+                '%s%s－%s%s 为非零向量．由向量 %s－<i>t</i>%s，%s%s－%s%s 共线，可知存在实数 '
+                'λ，使得</p>'
+                % (A, B, half(""), A, _frac("3", "2"), B, B, A, half(""), A,
+                   _frac("3", "2"), B))
+            eq("%s－<i>t</i>%s=λ（%s%s－%s%s），"
+               % (B, A, half(""), A, _frac("3", "2"), B))
+            continue
+        if i == 148:
+            para("即")
+            eq("（<i>t</i>+%sλ）%s=（%sλ+1）%s．"
+               % (_frac("1", "2"), A, _frac("3", "2"), B))
+            continue
+        if i == 149:
+            h = _frac("1", "2")
+            big = ('<span class="frac big"><span class="fn">'
+                   + _frac_sm("3", "2") + "λ+1</span><span class=\"fd\"><i>t</i>+"
+                   + _frac_sm("1", "2") + "λ</span></span>")
+            para("由 %s，%s 不共线，必有 <i>t</i>+%sλ=%sλ+1=0．"
+                 % (A, B, h, _frac("3", "2")))
+            eq("否则，不妨设 <i>t</i>+%sλ≠0，则 %s=%s%s．" % (h, A, big, B))
+            para("由两个向量共线的充要条件知，%s，%s 共线，与已知矛盾．" % (A, B))
+            continue
+        if i == 150:
+            continue                                   # 方程组的大括号走 _sys，见 i==151
+        if i == 151:
+            raw('<p class="eqr"><span class="lbl">由</span><span class="rhs">'
+                + _sys(["<i>t</i>+" + _frac("1", "2") + "λ=0，",
+                        _frac("3", "2") + "λ+1=0，"])
+                + "解得 <i>t</i>=" + _frac("1", "3") + "．</span></p>")
+            para("因此，当向量 %s－<i>t</i>%s，%s%s－%s%s 共线时，<i>t</i>=%s．"
+                 % (B, A, half(""), A, _frac("3", "2"), B, _frac("1", "3")))
+            continue
+        if i == 152:
+            raw('<h2 class="practice">练习</h2>')
+            item("1．判断下列各小题中的向量 %s 与 %s 是否共线：" % (A, B))
+            continue
+        if i == 153:
+            raw('<p class="sub"><span class="qcol">（1）%s=－2%s，%s=2%s；</span>'
+                '<span class="qcol">（2）%s=%s<sub>1</sub>－%s<sub>2</sub>，'
+                '%s=－2%s<sub>1</sub>+2%s<sub>2</sub>．</span></p>'
+                % (A, _vb("e"), B, _vb("e"), A, _vb("e"), _vb("e"),
+                   B, _vb("e"), _vb("e")))
+            continue
+        if i == 154:
+            item("2．化简：")
+            continue
+        if i == 155:
+            item("（1）5（3%s－2%s）+4（2%s－3%s）；" % (A, B, B, A))
+            item("（2）%s（%s－2%s）－%s（3%s－2%s）－%s（%s－%s）；"
+                 % (_frac("1", "3"), A, B, _frac("1", "4"), A, B,
+                    _frac("1", "2"), A, B))
+            continue
+        if i == 156:
+            item("（3）（<i>x</i>+<i>y</i>）%s－（<i>x</i>－<i>y</i>）%s．" % (A, A))
+            continue
+        if i == 157:
+            item("3．已知 %s<sub>1</sub>，%s<sub>2</sub> 是两个不共线的向量，%s=%s<sub>1</sub>－2%s<sub>2</sub>，"
+                 "%s=2%s<sub>1</sub>+<i>k</i>%s<sub>2</sub>．若 %s 与 %s 是共线向量，"
+                 "求实数 <i>k</i> 的值．"
+                 % (_vb("e"), _vb("e"), A, _vb("e"), _vb("e"),
+                    B, _vb("e"), _vb("e"), A, B))
+            continue
+        if i == 158:
+            continue                                   # 6.2.4 的旁注（夹角记作〈a，b〉）
+    return out
+
+
+def _calc(lines, lead=""):
+    """多行等号对齐的推导（教材「解：a·b=…，=…，=-10．」这种）。
+    第一行顶格、「解：」直接挂在行首，后续行缩进到等号下面。"""
+    pad = "&emsp;&emsp;" if not lead else "&emsp;&emsp;"
+    body = "<br>".join(
+        [pad + l if i else l for i, l in enumerate(lines)])
+    return ('<p class="calc"><span class="lead">%s</span>'
+            '<span class="eqblock">%s</span></p>' % (lead, body))
+
+
+def _proj(ls, sub="1"):
+    """投影向量 OM₁：箭头只盖住字母，下标 1 落在箭头外（教材就是这么排）。"""
+    return _v(*ls) + "<sub>%s</sub>" % sub
+
+
+def _reshape_624(blocks):
+    """6.2.4 向量的数量积（书内页 17–22）。
+
+    这一节的坏法是「模」整体丢失：`|a|=5` 抽成 `a=5`、`|a||b|cosθ` 抽成 `abcosθ`、
+    `2/3π` 抽成 `23π`、`3/4π` 抽成 `34π`，约六十处。逐句按原页重写，模走 `_m`。
+    另外 186–206 十来段正文被误判成 h2，也一并还原。
+
+    版面：
+    - 图 6.2-18/19/20/21/22 全部按矩形裁；图 6.2-21 三幅并排、标号留在图里。
+    - 数量积定义、运算律 (1)(2)(3)、分配律证明各有一处描边框（教材浅色细框），走 `lawbox`。
+    - p26 右侧两个旁注：橙框「如果 a·b=0…」走 `aside.note`，蓝框「a·a 常常记作 a²」走 `aside.tip`。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def box(cls, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (cls, tag, inner))
+
+    def note(txt):
+        raw('<aside class="note"><b>想一想</b>%s</aside>' % txt)
+
+    A, B = _vb("a"), _vb("b")
+    C3, E = _vb("c"), _vb("e")
+    th = "<i>θ</i>"
+    m = _m
+
+    for i, b in enumerate(blocks):
+        if i == 159:
+            raw(_h2crop(24, (65, 56, 258, 94), "h624.png"))
+            continue
+        if i == 160:
+            para("前面我们学习了向量的加、减运算．类比数的运算，出现了一个自然的问题："
+                 "向量能否相乘？如果能，那么向量的乘法该怎样定义？")
+            continue
+        if i == 161:
+            raw(_side2(24, (423, 112, 539, 180), "f6218.png", "图 6.2-18", 188))
+            para("在物理课中我们学过功的概念．一般地，如果一个物体在力 %s 的作用下产生位移 "
+                 "%s（图 6.2-18），那么力 %s 所做的功"
+                 % (_vb("F"), _vb("s"), _vb("F")))
+            eq("<i>W</i>=%s%s cos %s，" % (m(_vb("F")), m(_vb("s")), th))
+            para("其中 %s 是 %s 与 %s 的夹角．" % (th, _vb("F"), _vb("s")))
+            continue
+        if i in (162, 163):
+            continue                                   # 图 6.2-18 已在 i==161 浮动
+        if i == 164:
+            para("功是一个标量，它由力和位移两个向量来确定．这给我们一种启示，能否把“功”"
+                 "看作两个向量“相乘”的结果呢？受此启发，我们引入向量“数量积”的概念．")
+            continue
+        if i == 165:
+            para("因为力做功的计算公式中涉及力与位移的夹角，所以我们先要定义向量的夹角概念．")
+            continue
+        if i == 166:
+            raw(_side2(24, (425, 288, 514, 390), "f6219.png", "图 6.2-19", 144))
+            para("已知两个非零向量 %s，%s（图 6.2-19），<i>O</i> 是平面上的任意一点，作 "
+                 "%s=%s，%s=%s，则∠<i>AOB</i>=%s（0≤%s≤π）叫做向量 %s 与 %s 的%s．"
+                 % (A, B, _v("O", "A"), A, _v("O", "B"), B, th, th, A, B, _kw("夹角")))
+            continue
+        if i in (167, 168):
+            continue                                   # 图 6.2-19 已在 i==166 浮动
+        if i == 169:
+            para("显然，当 %s=0 时，%s 与 %s 同向；当 %s=π 时，%s 与 %s 反向．"
+                 % (th, A, B, th, A, B))
+            para("如果 %s 与 %s 的夹角是 %s，我们说 %s 与 %s %s，记作 %s⊥%s．"
+                 % (A, B, _frac("π", "2"), A, B, _kw("垂直"), A, B))
+            continue
+        if i == 170:
+            para("已知两个非零向量 %s 与 %s，它们的夹角为 %s，我们把数量 %s%s cos %s 叫做"
+                 "向量 %s 与 %s 的%s（或%s（inner product）），记作 %s·%s，即"
+                 % (A, B, th, m(A), m(B), th, A, B,
+                    _kw("数量积"), _kw("内积"), A, B))
+            eq("%s·%s=%s%s cos %s．" % (A, B, m(A), m(B), th))
+            raw('<aside class="tip"><p>%s，%s 的夹角记作〈%s，%s〉．</p></aside>'
+                % (A, B, A, B))
+            continue
+        if i == 171:
+            para("规定：零向量与任一向量的数量积为 %s．" % _vb("0"))
+            continue
+        if i == 172:
+            para("对比向量的线性运算，我们发现，向量线性运算的结果是一个向量，而两个向量的"
+                 "数量积是一个数量，这个数量的大小与两个向量的长度及其夹角有关．")
+            continue
+        if i == 173:
+            raw('<div class="example"><p><span class="no">例 9</span><span class="stem">'
+                '已知 %s=5，%s=4，%s 与 %s 的夹角 %s=%s，求 %s·%s．</span></p></div>'
+                % (m(A), m(B), A, B, th, _frac("2π", "3"), A, B))
+            continue
+        if i in (174, 175):
+            if i == 174:
+                raw(_calc(["解：%s·%s=%s%s cos %s" % (A, B, m(A), m(B), th),
+                           "=5×4×cos " + _frac("2π", "3"),
+                           "=5×4×（－" + _frac("1", "2") + "）",
+                           "=－10．"]))
+            continue
+        if i == 176:
+            raw('<div class="example"><p><span class="no">例 10</span><span class="stem">'
+                '设 %s=12，%s=9，%s·%s=－54√2，求 %s 与 %s 的夹角 %s．</span></p></div>'
+                % (m(A), m(B), A, B, A, B, th))
+            continue
+        if i == 177:
+            raw('<p class="sol"><span class="lead">解：</span>由 %s·%s=%s%s cos %s，得</p>'
+                % (A, B, m(A), m(B), th))
+            raw('<p class="eq">cos %s=%s=%s=－%s．</p>'
+                % (th,
+                   _frac("%s·%s" % (A, B), "%s%s" % (m(A), m(B))),
+                   _frac("－54" + _sq("2"), "12×9"),
+                   _frac(_sq("2"), "2")))
+            continue
+        if i == 178:
+            para("因为 %s∈［0，π］，所以 %s=%s．" % (th, th, _frac("3π", "4")))
+            continue
+        if i == 179:
+            para("如图 6.2-20（1），设 %s，%s 是两个非零向量，%s=%s，%s=%s，我们考虑如下的"
+                 "变换：过 %s 的起点 <i>A</i> 和终点&nbsp;<i>B</i>，分别作 %s 所在直线的垂线，"
+                 "垂足分别为 <i>A</i><sub>1</sub>，<i>B</i><sub>1</sub>，得到 %s，我们称上述"
+                 "变换为向量 %s 向向量 %s %s（project），%s 叫做向量 %s 在向量 %s 上的"
+                 "%s．"
+                 % (A, B, _v("A", "B"), A, _v("C", "D"), B,
+                    _v("A", "B"), _v("C", "D"), _proj(["A", "B"]),
+                    A, B, _kw("投影"), _proj(["A", "B"]), A, B, _kw("投影向量")))
+            raw(_figrow2([(25, (148, 276, 232, 420), "f6220a.png", 136, ""),
+                          (25, (350, 312, 436, 420), "f6220b.png", 139, "")]))
+            raw('<p class="figcap">图 6.2-20</p>')
+            continue
+        if i in (180, 181, 182):
+            continue                                   # 图 6.2-20 已在 i==179 排好
+        if i == 183:
+            para("如图 6.2-20（2），我们可以在平面内任取一点 <i>O</i>，作 %s=%s，%s=%s．"
+                 "过点 <i>M</i> 作直线 <i>ON</i> 的垂线，垂足为 <i>M</i><sub>1</sub>，则 %s "
+                 "就是向量 %s 在向量 %s 上的投影向量．"
+                 % (_v("O", "M"), A, _v("O", "N"), B,
+                    _proj(["O", "M"]), A, B))
+            continue
+        if i in (184, 185):
+            if i == 184:
+                box("explore", "探究",
+                    "<p>如图 6.2-20（2），设与 %s 方向相同的单位向量为 %s，%s 与 %s 的"
+                    "夹角为 %s，那么 %s 与 %s，%s，%s 之间有怎样的关系？</p>"
+                    % (B, E, A, B, th, _proj(["O", "M"]), E, A, th))
+            continue
+        if i == 186:
+            para("显然，%s 与 %s 共线，于是" % (_proj(["O", "M"]), E))
+            continue
+        if i == 187:
+            eq("%s=λ%s．" % (_proj(["O", "M"]), E))
+            continue
+        if i in (188, 189):
+            if i == 188:
+                para("下面我们探究 λ 与 %s，%s 的关系，进而给出 %s 的明确表达式．我们分 %s "
+                     "为锐角、直角、钝角以及 %s=0，%s=π 等情况进行讨论．"
+                     % (A, th, _proj(["O", "M"]), th, th, th))
+            continue
+        if i == 190:
+            para("当 %s 为锐角（图 6.2-21（1））时，%s 与 %s 方向相同，λ=%s=%s cos %s，"
+                 "所以" % (th, _proj(["O", "M"]), E, m(_proj(["O", "M"])), m(A), th))
+            continue
+        if i == 191:
+            eq("%s=%s%s=%s cos %s %s；"
+               % (_proj(["O", "M"]), m(_proj(["O", "M"])), E, m(A), th, E))
+            continue
+        if i == 192:
+            para("当 %s 为直角（图 6.2-21（2））时，λ=0，所以" % th)
+            continue
+        if i == 193:
+            eq("%s=%s=%s cos %s %s；"
+               % (_proj(["O", "M"]), _vb("0"), m(A), _frac("π", "2"), E))
+            continue
+        if i == 195:
+            para("当 %s 为钝角（图 6.2-21（3））时，%s 与 %s 方向相反，所以"
+                 % (th, _proj(["O", "M"]), E))
+            continue
+        if i == 196:
+            raw('<p class="eq"><span class="eqblock">λ=－%s=－%s cos∠<i>MOM</i><sub>1</sub><br>'
+                '&emsp;&emsp;=－%s cos（π－%s）=%s cos %s，</span></p>'
+                % (m(_proj(["O", "M"])), m(A), m(A), th, m(A), th))
+            continue
+        if i == 197:
+            para("即")
+            eq("%s=%s cos %s %s；" % (_proj(["O", "M"]), m(A), th, E))
+            continue
+        if i in (198, 199, 200, 201, 202):
+            if i == 198:
+                raw(_figrow2([(26, (122, 158, 206, 264), "f6221a.png", 136, ""),
+                              (26, (250, 158, 332, 264), "f6221b.png", 133, ""),
+                              (26, (373, 162, 482, 264), "f6221c.png", 176, "")]))
+                raw('<p class="figcap">图 6.2-21</p>')
+            continue
+        if i == 203:
+            para("当 %s=0 时，λ=%s，所以" % (th, m(A)))
+            continue
+        if i == 204:
+            eq("%s=%s%s=%s cos 0 %s；" % (_proj(["O", "M"]), m(A), E, m(A), E))
+            continue
+        if i == 205:
+            para("当 %s=π 时，λ=－%s，所以" % (th, m(A)))
+            eq("%s=－%s%s=%s cos π %s．"
+               % (_proj(["O", "M"]), m(A), E, m(A), E))
+            continue
+        if i == 206:
+            para("从上面的讨论可知，对于任意的 %s∈［0，π］，都有" % th)
+            eq("%s=%s cos %s %s．" % (_proj(["O", "M"]), m(A), th, E))
+            continue
+        if i == 207:
+            box("explore", "探究",
+                "<p>从上面的探究我们看到，两个非零向量 %s 与 %s 相互平行或垂直时，"
+                "向量 %s 在向量 %s 上的投影向量具有特殊性．这时，它们的数量积又有怎样的"
+                "特殊性？</p>" % (A, B, A, B))
+            continue
+        if i == 208:
+            para("由向量数量积的定义，可以得到向量数量积的如下重要性质．")
+            continue
+        if i == 209:
+            para("设 %s，%s 是非零向量，它们的夹角是 %s，%s 是与 %s 方向相同的单位向量，则"
+                 % (A, B, th, E, B))
+            item("（1）%s·%s=%s·%s=%s cos %s．" % (A, E, E, A, m(A), th))
+            continue
+        if i == 210:
+            item("（2）%s⊥%s ⇔ %s·%s=0．" % (A, B, A, B))
+            note("<p>如果 %s·%s=0，是否有 %s=%s，或 %s=%s？</p>"
+                 % (A, B, A, _vb("0"), B, _vb("0")))
+            continue
+        if i == 211:
+            raw('<p class="sub">（3）当 %s 与 %s 同向时，%s·%s=%s%s；当 %s 与 %s 反向时，'
+                '%s·%s=－%s%s．特别地，%s·%s=%s<sup>2</sup> 或 %s=%s．</p>'
+                % (A, B, A, B, m(A), m(B), A, B, A, B, m(A), m(B),
+                   A, A, m(A), m(A), _sq("%s·%s" % (A, A))))
+            raw('<aside class="tip"><p>%s·%s 常常记作 %s<sup>2</sup>．</p></aside>'
+                % (A, A, A))
+            continue
+        if i == 212:
+            continue                                   # 蓝框旁注已在 i==211 排好
+        if i == 213:
+            para("此外，由 %s≤1 还可以得到" % m("cos " + th))
+            item("（4）%s≤%s%s．" % (m("%s·%s" % (A, B)), m(A), m(B)))
+            continue
+        if i == 214:
+            raw('<h2 class="practice">练习</h2>')
+            item("1．已知 %s=8，%s=6，%s 和 %s 的夹角是 60°，求 %s·%s．"
+                 % (m(_vb("p")), m(_vb("q")), _vb("p"), _vb("q"), _vb("p"), _vb("q")))
+            continue
+        if i == 215:
+            item("2．已知△<i>ABC</i> 中，%s=%s，%s=%s，当 %s·%s&lt;0 或 %s·%s=0 时，"
+                 "试判断△<i>ABC</i> 的形状．"
+                 % (_v("A", "B"), A, _v("A", "C"), B, A, B, A, B))
+            continue
+        if i == 216:
+            item("3．已知 %s=6，%s 为单位向量，当向量 %s，%s 的夹角 %s 分别等于 45°，90°，"
+                 "135° 时，求向量 %s 在向量 %s 上的投影向量．"
+                 % (m(A), E, A, E, th, A, E))
+            continue
+        if i == 217:
+            para("与向量的线性运算一样，定义了向量的数量积后，就要研究数量积运算是否满足"
+                 "一些运算律．")
+            continue
+        if i == 218:
+            box("explore", "探究",
+                "<p>类比数的乘法运算律，结合向量的线性运算的运算律，你能得到数量积运算的"
+                "哪些运算律？你能证明吗？</p>")
+            continue
+        if i == 219:
+            para("由向量数量积的定义，可以发现下列运算律成立：")
+            para("对于向量 %s，%s，%s 和实数 λ，有" % (A, B, C3))
+            continue
+        if i in (220, 221, 222):
+            if i == 220:
+                raw('<div class="lawbox" style="margin:16px auto 20px">'
+                    '<p>（1）%s·%s=%s·%s；</p>'
+                    '<p>（2）（λ%s）·%s=λ（%s·%s）=%s·（λ%s）；</p>'
+                    '<p>（3）（%s+%s）·%s=%s·%s+%s·%s．</p></div>'
+                    % (A, B, B, A, A, B, A, B, A, B, A, B, C3, A, C3, B, C3))
+            continue
+        if i == 223:
+            para("下面我们利用向量投影证明分配律（3）．")
+            continue
+        if i == 224:
+            raw(_side2(27, (381, 488, 542, 610), "f6222.png", "图 6.2-22", 244))
+            raw('<p class="sol"><span class="lead">证明：</span>如图 6.2-22，任取一点 <i>O</i>，'
+                '作 %s=%s，%s=%s，%s=%s，<span style="white-space:nowrap">%s=%s+%s</span>．</p>'
+                % (_v("O", "A"), A, _v("O", "B"), B, _v("O", "C"), C3,
+                   _v("O", "D"), A, B))
+            continue
+        if i in (225, 226):
+            if i == 225:
+                para("设向量 %s，%s，%s+%s 与 %s 的夹角分别为 %s<sub>1</sub>，%s<sub>2</sub>，"
+                     "%s，它们在向量 %s 上的投影向量分别为 %s，%s，%s，与 %s 方向相同的"
+                     "单位向量为 %s，则"
+                     % (A, B, A, B, C3, th, th, th, C3,
+                        _proj(["O", "A"]), _proj(["O", "B"]), _proj(["O", "D"]),
+                        C3, E))
+            continue
+        if i == 227:
+            continue                                   # 图 6.2-22 已在 i==224 浮动
+        if i == 228:
+            continue                                   # 图号在图注里手写
+        if i == 229:
+            eq("%s=%s cos %s<sub>1</sub>%s，"
+               % (_proj(["O", "A"]), m(A), th, E))
+            eq("%s=%s cos %s<sub>2</sub>%s，"
+               % (_proj(["O", "B"]), m(B), th, E))
+            eq("%s=%s cos %s %s．"
+               % (_proj(["O", "D"]), m(A + "+" + B), th, E))
+            continue
+        if i == 230:
+            continue                                   # 三个投影向量已在 i==229 排完
+        if i == 231:
+            continue
+        if i == 232:
+            para("因为 %s=%s，所以 %s=%s．于是"
+                 % (A, _v("B", "D"), _proj(["O", "A"]), _proj(["B", "D"])))
+            continue
+        if i == 233:
+            eq("%s=%s+%s=%s+%s，"
+               % (_proj(["O", "D"]), _proj(["O", "B"]), _proj(["B", "D"]),
+                  _proj(["O", "B"]), _proj(["O", "A"])))
+            continue
+        if i == 234:
+            para("即")
+            continue
+        if i == 235:
+            eq("%s cos %s %s=%s cos %s<sub>1</sub>%s+%s cos %s<sub>2</sub>%s．"
+               % (m(A + "+" + B), th, E, m(A), th, E, m(B), th, E))
+            para("整理，得（%s cos %s－%s cos %s<sub>1</sub>－%s cos %s<sub>2</sub>）%s=%s，"
+                 "所以 %s cos %s－%s cos %s<sub>1</sub>－%s cos %s<sub>2</sub>=0，即 %s cos %s="
+                 "%s cos %s<sub>1</sub>+%s cos %s<sub>2</sub>．所以 %s%s cos %s=%s%s cos %s<sub>1</sub>"
+                 "+%s%s cos %s<sub>2</sub>．"
+                 % (m(A + "+" + B), th, m(A), th, m(B), th, E, _vb("0"),
+                    m(A + "+" + B), th, m(A), th, m(B), th,
+                    m(A + "+" + B), th, m(A), th, m(B), th,
+                    m(A + "+" + B), m(C3), th, m(A), m(C3), th, m(B), m(C3), th))
+            continue
+        if i == 236:
+            para("因此")
+            continue
+        if i == 237:
+            eq("（%s+%s）·%s=%s·%s+%s·%s．" % (A, B, C3, A, C3, B, C3))
+            continue
+        if i == 238:
+            box("think", "思考",
+                "<p>设 %s，%s，%s 是向量，（%s·%s）%s=%s（%s·%s）一定成立吗？为什么？</p>"
+                % (A, B, C3, A, B, C3, A, B, C3))
+            continue
+        if i == 239:
+            raw('<div class="example"><p><span class="no">例 11</span><span class="stem">'
+                '我们知道，对任意 <i>a</i>，<i>b</i>∈<b>R</b>，恒有（<i>a</i>+<i>b</i>）'
+                '<sup>2</sup>=<i>a</i><sup>2</sup>+2<i>ab</i>+<i>b</i><sup>2</sup>，'
+                '（<i>a</i>+<i>b</i>）（<i>a</i>－<i>b</i>）=<i>a</i><sup>2</sup>－'
+                '<i>b</i><sup>2</sup>．对任意向量 %s，%s，是否也有下面类似的结论？'
+                '</span></p></div>' % (A, B))
+            continue
+        if i == 240:
+            item("（1）（%s+%s）<sup>2</sup>=%s<sup>2</sup>+2%s·%s+%s<sup>2</sup>；"
+                 % (A, B, A, A, B, B))
+            continue
+        if i == 241:
+            item("（2）（%s+%s）·（%s－%s）=%s<sup>2</sup>－%s<sup>2</sup>．"
+                 % (A, B, A, B, A, B))
+            continue
+        if i == 242:
+            raw('<p class="sol"><span class="lead">解：</span>（1）（%s+%s）<sup>2</sup>'
+                '=（%s+%s）·（%s+%s）</p>' % (A, B, A, B, A, B))
+            continue
+        if i == 243:
+            eq("=%s·%s+%s·%s+%s·%s+%s·%s=%s<sup>2</sup>+2%s·%s+%s<sup>2</sup>；"
+               % (A, A, A, B, B, A, B, B, A, A, B, B))
+            continue
+        if i == 244:
+            raw('<p class="sol">（2）（%s+%s）·（%s－%s）=%s·%s－%s·%s+%s·%s－%s·%s'
+                '=%s<sup>2</sup>－%s<sup>2</sup>．</p>'
+                % (A, B, A, B, A, A, A, B, B, A, B, B, A, B))
+            continue
+        if i == 245:
+            para("因此，上述结论是成立的．")
+            continue
+        if i == 246:
+            raw('<div class="example"><p><span class="no">例 12</span><span class="stem">'
+                '已知 %s=6，%s=4，%s 与 %s 的夹角为 60°，求（%s+2%s）·（%s－3%s）．'
+                '</span></p></div>' % (m(A), m(B), A, B, A, B, A, B))
+            continue
+        if i == 247:
+            raw('<p class="sol"><span class="lead">解：</span>（%s+2%s）·（%s－3%s）</p>'
+                % (A, B, A, B))
+            continue
+        if i == 248:
+            eq("=%s·%s－3%s·%s+2%s·%s－6%s·%s=%s<sup>2</sup>－%s·%s－6%s<sup>2</sup>"
+               "=%s<sup>2</sup>－%s%s cos %s－6%s<sup>2</sup>"
+               "=6<sup>2</sup>－6×4×cos 60°－6×4<sup>2</sup>=－72．"
+               % (A, A, A, B, B, A, B, B, A, A, B, B,
+                  m(A), m(A), m(B), th, m(B)))
+            continue
+        if i == 249:
+            raw('<div class="example"><p><span class="no">例 13</span><span class="stem">'
+                '已知 %s=3，%s=4，且 %s 与 %s 不共线．当 <i>k</i> 为何值时，向量 %s+<i>k</i>%s '
+                '与 %s－<i>k</i>%s 互相垂直？</span></p></div>'
+                % (m(A), m(B), A, B, A, B, A, B))
+            continue
+        if i == 250:
+            raw('<p class="sol"><span class="lead">解：</span>%s+<i>k</i>%s 与 %s－<i>k</i>%s '
+                '互相垂直的充要条件是（%s+<i>k</i>%s）·（%s－<i>k</i>%s）=0，即 '
+                '%s<sup>2</sup>－<i>k</i><sup>2</sup>%s<sup>2</sup>=0．</p>'
+                % (A, B, A, B, A, B, A, B, A, B))
+            continue
+        if i == 251:
+            para("因为 %s<sup>2</sup>=3<sup>2</sup>=9，%s<sup>2</sup>=4<sup>2</sup>=16，所以 "
+                 "9－16<i>k</i><sup>2</sup>=0．" % (A, B))
+            continue
+        if i == 252:
+            eq("解得 <i>k</i>=±%s．" % _frac("3", "4"))
+            continue
+        if i == 253:
+            para("也就是说，当 <i>k</i>=±%s 时，%s+<i>k</i>%s 与 %s－<i>k</i>%s 互相垂直．"
+                 % (_frac("3", "4"), A, B, A, B))
+            continue
+        if i == 254:
+            raw('<h2 class="practice">练习</h2>')
+            item("1．已知 %s=1，%s=2，%s=3，向量 %s 与 %s 的夹角为 %s，向量 %s 与 %s 的"
+                 "夹角为 %s，计算："
+                 % (m(A), m(B), m(C3), A, B, _frac("π", "6"), B, C3, _frac("π", "4")))
+            continue
+        if i == 255:
+            raw('<p class="sub"><span class="qcol">（1）（%s·%s）%s；</span>'
+                '<span class="qcol">（2）%s（%s·%s）．</span></p>'
+                % (A, B, C3, A, B, C3))
+            continue
+        if i == 256:
+            item("2．已知 %s=%s，%s=1，且 %s－%s 与 %s+2%s 互相垂直，求证 %s⊥%s．"
+                 % (m(A), _sq("2"), m(B), A, B, A, B, A, B))
+            continue
+        if i == 257:
+            item("3．求证：（%s+%s）<sup>2</sup>－（%s－%s）<sup>2</sup>=4%s·%s．"
+                 % (A, B, A, B, A, B))
+            continue
+        if i == 258:
+            break
+    return out
+
+
+def _reshape_62x(blocks):
+    """习题 6.2（书内页 23–25）：24 题分三组，复习巩固 1–12、综合运用 13–20、
+    拓广探索 21–24。题面里向量的有向线段全部损坏，逐题重写；第 9、15、17、22、24
+    题的图按原页矩形裁。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def item(h, lv=1):
+        raw('<p class="sub" style="padding-left:%dem">%s</p>' % (2 * lv, h))
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    A, B, C3 = _vb("a"), _vb("b"), _vb("c")
+    m = _m
+
+    for i, b in enumerate(blocks):
+        if i == 258:
+            raw('<h2 class="practice">习题 6.2</h2>')
+            continue
+        if i == 259:
+            raw('<p class="grp">复习巩固</p>')
+            continue
+        if i == 260:
+            item("1．如果 %s 表示“向东走 10 km”，%s 表示“向西走 5 km”，%s 表示“向北走 "
+                 "10 km”，%s 表示“向南走 5 km”，那么下列向量具有什么意义？"
+                 % (A, B, C3, _vb("d")))
+            continue
+        if i == 261:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（1）%s+%s；</span>'
+                '<span class="qcol">（2）%s+%s；</span>'
+                '<span class="qcol">（3）%s+%s；</span></p>' % (A, A, A, B, A, C3))
+            continue
+        if i == 262:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（4）%s+%s；</span>'
+                '<span class="qcol">（5）%s+%s+%s；</span>'
+                '<span class="qcol">（6）%s+%s+%s．</span></p>'
+                % (B, _vb("d"), B, C3, B, _vb("d"), A, _vb("d")))
+            continue
+        if i == 263:
+            item("2．一架飞机向北飞行 300 km，然后改变方向向西飞行 400 km，求飞机飞行的"
+                 "路程及两次位移的合成．")
+            continue
+        if i == 264:
+            item("3．一艘船垂直于对岸航行，航行速度的大小为 16 km/h，同时河水流速的大小为 "
+                 "4 km/h．求船实际航行的速度的大小与方向（精确到 1°）．")
+            continue
+        if i == 265:
+            item("4．化简：")
+            continue
+        if i == 266:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（1）%s+%s+%s；</span>'
+                '<span class="qcol">（2）（%s+%s）+%s+%s；</span></p>'
+                % (_v("A", "B"), _v("B", "C"), _v("C", "A"),
+                   _v("A", "B"), _v("M", "B"), _v("B", "O"), _v("O", "M")))
+            continue
+        if i == 267:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（3）%s+%s+%s+%s；</span>'
+                '<span class="qcol">（4）%s－%s+%s－%s；</span></p>'
+                % (_v("O", "A"), _v("O", "C"), _v("B", "O"), _v("C", "O"),
+                   _v("A", "B"), _v("A", "C"), _v("B", "D"), _v("C", "D")))
+            continue
+        if i == 268:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（5）%s－%s+%s；</span>'
+                '<span class="qcol">（6）%s－%s－%s；</span></p>'
+                % (_v("O", "A"), _v("O", "D"), _v("A", "D"),
+                   _v("A", "B"), _v("A", "D"), _v("D", "C")))
+            continue
+        if i == 269:
+            raw('<p class="sub" style="padding-left:4em">（7）%s+%s+%s－%s．</p>'
+                % (_v("N", "Q"), _v("Q", "P"), _v("M", "N"), _v("M", "P")))
+            continue
+        if i == 270:
+            item("5．作图验证：")
+            continue
+        if i == 271:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（1）%s（%s+%s）+%s'
+                '（%s－%s）=%s；</span><span class="qcol">（2）%s（%s+%s）－%s（%s－%s）=%s．</span></p>'
+                % (_frac("1", "2"), A, B, _frac("1", "2"), A, B, A,
+                   _frac("1", "2"), A, B, _frac("1", "2"), A, B, B))
+            continue
+        if i == 272:
+            item("6．（1）已知向量 %s，%s，求作向量 %s，使 %s+%s+%s=%s．"
+                 % (A, B, C3, A, B, C3, _vb("0")))
+            continue
+        if i == 273:
+            item("（2）（1）中表示 %s，%s，%s 的有向线段能构成三角形吗？" % (A, B, C3), 2)
+            continue
+        if i == 274:
+            item("7．已知 %s，%s 为两个非零向量，" % (A, B))
+            continue
+        if i == 275:
+            item("（1）求作向量 %s+%s，%s－%s；" % (A, B, A, B), 2)
+            continue
+        if i == 276:
+            item("（2）当向量 %s，%s 成什么位置关系时，满足 %s=%s？（不要求证明）"
+                 % (A, B, m(A + "+" + B), m(A + "－" + B)), 2)
+            continue
+        if i == 277:
+            item("8．化简：")
+            continue
+        if i == 278:
+            item("（1）5（2%s－2%s）+4（2%s－3%s）；" % (A, B, B, A), 2)
+            continue
+        if i == 279:
+            item("（2）6（%s－3%s+%s）－4（－%s+%s－%s）；" % (A, B, C3, A, B, C3), 2)
+            continue
+        if i == 280:
+            item("（3）%s［（3%s－2%s）+5%s－%s（6%s－9%s）］；"
+                 % (_frac("1", "2"), A, B, A, _frac("1", "3"), A, B), 2)
+            continue
+        if i == 281:
+            item("（4）（<i>x</i>－<i>y</i>）（%s+%s）－（<i>x</i>－<i>y</i>）（%s－%s）．"
+                 % (A, B, A, B), 2)
+            continue
+        if i == 282:
+            item("9．如图，%s=%s%s，%s=%s%s．求证 %s=%s%s．"
+                 % (_v("A", "M"), _frac("1", "3"), _v("A", "B"),
+                    _v("A", "N"), _frac("1", "3"), _v("A", "C"),
+                    _v("M", "N"), _frac("1", "3"), _v("B", "C")))
+            raw(_img(30, (421, 235, 528, 320), "f62x9.png", 173, "（第 9 题）"))
+            continue
+        if i == 283:
+            continue                                   # 第 9 题已与图一起排
+        if i == 284:
+            item("10．填空：")
+            continue
+        if i == 285:
+            item("（1）若 %s，%s 满足 %s=2，%s=3，则 %s 的最大值为"
+                 % (A, B, m(A), m(B), m(A + "+" + B))
+                 + '<span class="fill fill5"></span>，最小值为'
+                 '<span class="fill fill5"></span>；', 2)
+            continue
+        if i == 286:
+            item("（2）当不共线的向量 %s，%s 满足" % (A, B)
+                 + '<span class="fill fill8"></span>时，%s+%s 平分 %s 与 %s 的夹角．'
+                 % (A, B, A, B), 2)
+            continue
+        if i == 287:
+            item("11．（1）已知 %s=3，%s=4，且 %s 与 %s 的夹角 %s=150°，求 %s·%s，"
+                 "（%s+%s）<sup>2</sup>，%s；"
+                 % (m(A), m(B), A, B, "<i>θ</i>", A, B, A, B, m(A + "+" + B)), 2)
+            continue
+        if i == 288:
+            item("（2）已知 %s=2，%s=5，且 %s·%s=－3，求 %s，%s．"
+                 % (m(A), m(B), A, B, m(A + "+" + B), m(A + "－" + B)), 2)
+            continue
+        if i == 289:
+            item("12．求证：")
+            continue
+        if i == 290:
+            raw('<p class="eq" style="white-space:nowrap">（λ%s）·%s=λ（%s·%s）=%s·（λ%s）．</p>'
+                % (A, B, A, B, A, B))
+            continue
+        if i == 291:
+            raw('<p class="grp">综合运用</p>')
+            continue
+        if i == 292:
+            item("13．根据下列各小题中的条件，分别判断四边形 <i>ABCD</i> 的形状，并给出证明：")
+            continue
+        if i == 293:
+            item("（1）%s=%s；" % (_v("A", "D"), _v("B", "C")), 2)
+            continue
+        if i == 294:
+            item("（2）%s=%s%s；" % (_v("A", "D"), _frac("1", "3"), _v("B", "C")), 2)
+            continue
+        if i == 295:
+            item("（3）%s=%s，且 %s=%s．"
+                 % (_v("A", "B"), _v("D", "C"), m(_v("A", "B")), m(_v("A", "D"))), 2)
+            continue
+        if i == 296:
+            item("14．在△<i>ABC</i> 中，%s=%s%s，<i>DE</i>∥<i>BC</i>，且与边 <i>AC</i> 相交于点 "
+                 "<i>E</i>，△<i>ABC</i> 的中线 <i>AM</i> 与 <i>DE</i> 相交于点 <i>N</i>．"
+                 "设 %s=%s，%s=%s，用 %s，%s 分别表示向量 %s，%s，%s，%s，%s，%s，%s．"
+                 % (_v("A", "D"), _frac("1", "4"), _v("A", "B"),
+                    _v("A", "B"), A, _v("A", "C"), B, A, B,
+                    _v("A", "E"), _v("B", "C"), _v("D", "E"), _v("D", "B"),
+                    _v("E", "C"), _v("D", "N"), _v("A", "N")))
+            continue
+        if i == 297:
+            item("15．如图，在任意四边形 <i>ABCD</i> 中，<i>E</i>，<i>F</i> 分别为 <i>AD</i>，"
+                 "<i>BC</i> 的中点，求证：%s+%s=2%s．"
+                 % (_v("A", "B"), _v("D", "C"), _v("E", "F")))
+            raw(_img(30, (441, 638, 528, 720), "f62x15.png", 141, "（第 15 题）"))
+            continue
+        if i == 298:
+            continue                                   # 第 15 题的求证句已并进题面
+        if i == 299:
+            continue
+        if i == 300:
+            item("16．飞机从甲地沿北偏西 15° 的方向飞行 1 400 km 到达乙地，再从乙地沿南偏东 "
+                 "75° 的方向飞行 1 400 km 到达丙地．画出飞机飞行的位移示意图，并说明丙地在"
+                 "甲地的什么方向？丙地距甲地多远？")
+            continue
+        if i == 301:
+            continue                                   # 第 16 题题面已在 i==300 排完
+        if i == 302:
+            item("17．（1）如图（1），在△<i>ABC</i> 中，计算 %s+%s+%s；"
+                 % (_v("A", "B"), _v("B", "C"), _v("C", "A")))
+            continue
+        if i == 303:
+            item("（2）如图（2），在四边形 <i>ABCD</i> 中，计算 %s+%s+%s+%s；"
+                 % (_v("A", "B"), _v("B", "C"), _v("C", "D"), _v("D", "A")), 2)
+            continue
+        if i in (304, 305):
+            if i == 304:
+                item("（3）如图（3），在 <i>n</i> 边形 <i>A</i><sub>1</sub><i>A</i><sub>2</sub>"
+                     "<i>A</i><sub>3</sub>…<i>A</i><sub><i>n</i></sub> 中，%s+%s+%s+…+%s+%s=？"
+                     % (_vsub("A", "1", "A", "2"), _vsub("A", "2", "A", "3"),
+                        _vsub("A", "3", "A", "4"),
+                        _vsub("A", "<i>n</i>－1", "A", "<i>n</i>"),
+                        _vsub("A", "<i>n</i>", "A", "1")), 2)
+                item("证明你的结论．", 2)
+            continue
+        if i in (306, 307, 308, 309):
+            if i == 306:
+                raw(_figrow2([(31, (123, 131, 215, 208), "f62x17a.png", 149, ""),
+                              (31, (249, 128, 341, 208), "f62x17b.png", 149, ""),
+                              (31, (382, 127, 462, 208), "f62x17c.png", 130, "")]))
+                raw('<p class="figcap">（第 17 题）</p>')
+            continue
+        if i == 310:
+            continue                                   # 图注已手写
+        if i == 311:
+            item("18．已知 %s=4，%s=3，且（2%s－3%s）·（2%s+%s）=61，求 %s 与 %s 的夹角 %s．"
+                 % (m(A), m(B), A, B, A, B, A, B, "<i>θ</i>"))
+            continue
+        if i == 312:
+            item("19．已知 %s=8，%s=10，且 %s=16，求 %s 与 %s 的夹角 %s（精确到 1°）．"
+                 "（可用计算工具）" % (m(A), m(B), m(A + "+" + B), A, B, "<i>θ</i>"))
+            continue
+        if i == 313:
+            item("20．已知 %s 是非零向量，%s≠%s，求证：%s·%s=%s·%s ⇔ %s⊥（%s－%s）．"
+                 % (A, B, C3, A, B, A, C3, A, B, C3))
+            continue
+        if i == 314:
+            raw('<p class="grp">拓广探索</p>')
+            continue
+        if i == 315:
+            item("21．已知△<i>ABC</i> 的外接圆圆心为 <i>O</i>，且 2%s=%s+%s，%s=%s，则向量 "
+                 "%s 在向量 %s 上的投影向量为（　　）．"
+                 % (_v("A", "O"), _v("A", "B"), _v("A", "C"),
+                    _v("O", "A"), _v("A", "B"), _v("B", "A"), _v("B", "C")))
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（A）%s%s</span>'
+                '<span class="qcol">（B）%s%s</span></p>'
+                % (_frac("1", "4"), _v("B", "C"), _frac(_sq("3"), "4"), _v("B", "C")))
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（C）－%s%s</span>'
+                '<span class="qcol">（D）－%s%s</span></p>'
+                % (_frac("1", "4"), _v("B", "C"), _frac(_sq("3"), "4"), _v("B", "C")))
+            continue
+        if i == 316:
+            item("22．如图，<i>O</i> 是平行四边形 <i>ABCD</i> 外一点，用 %s，%s，%s 表示 %s．"
+                 % (_v("O", "A"), _v("O", "B"), _v("O", "C"), _v("O", "D")))
+            raw(_img(31, (236, 447, 348, 532), "f62x22.png", 181, "（第 22 题）"))
+            continue
+        if i == 317:
+            continue
+        if i == 318:
+            continue                                   # 图注已由 _img 带出
+        if i == 319:
+            item("23．已知 <i>O</i> 为四边形 <i>ABCD</i> 所在平面内一点，且向量 %s，%s，%s，"
+                 "%s 满足等式 %s．"
+                 % (_v("O", "A"), _v("O", "B"), _v("O", "C"), _v("O", "D"),
+                    '<span style="white-space:nowrap">%s+%s=%s+%s</span>'
+                    % (_v("O", "A"), _v("O", "C"), _v("O", "B"), _v("O", "D"))))
+            continue
+        if i == 320:
+            item("（1）作出满足条件的四边形 <i>ABCD</i>．", 2)
+            continue
+        if i == 321:
+            item("（2）四边形 <i>ABCD</i> 有什么特点？请证明你的猜想．", 2)
+            continue
+        if i == 322:
+            item("24．如图，在⊙<i>C</i> 中，是不是只需知道 ⊙<i>C</i> 的半径或弦 <i>AB</i> 的长度，"
+                 "就可以求出 %s·%s 的值？"
+                 % (_v("A", "B"), _v("A", "C")))
+            raw(_img(31, (431, 581, 508, 660), "f62x24.png", 125, "（第 24 题）"))
+            continue
+        if i == 323:
+            continue
     return out
 
 

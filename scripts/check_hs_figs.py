@@ -39,8 +39,9 @@ for bk in B.BOOKS:
 
     # 图注是独立一行 <p class="figcap">图 x.y-n</p>，先单独取出来，再从正文里剔掉，
     # 免得把「图下的号」当成「正文的引用」——那样这条闸门就永远通过了。
-    caps = [int(m) for m in re.findall(r'<p class="figcap">图\s*%s-(\d+)</p>' % re.escape(sec), body)]
-    text = re.sub(r"<[^>]+>", "", re.sub(r'<p class="figcap">.*?</p>', "", body, flags=re.S))
+    # 图注被裁进图里时页面只留一个 hidden 的图注行，`[^>]*` 让它们也算数。
+    caps = [int(m) for m in re.findall(r'<p class="figcap"[^>]*>图\s*%s-(\d+)</p>' % re.escape(sec), body)]
+    text = re.sub(r"<[^>]+>", "", re.sub(r'<p class="figcap"[^>]*>.*?</p>', "", body, flags=re.S))
     refs = sorted({int(n) for s, n in FIG.findall(text) if s == sec})
     other = sorted({"%s-%s" % (s, n) for s, n in FIG.findall(text) if s != sec})
 
