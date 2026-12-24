@@ -78,6 +78,7 @@ BOOKS = [
             ("6.1", 9, 12, "平面向量的概念"),
             ("6.2", 14, 31, "平面向量的运算"),
             ("6.3", 32, 44, "平面向量基本定理及坐标表示"),
+        ("6.4", 45, 61, "平面向量的应用"),
         ],
         "summaries": [],
     },
@@ -403,6 +404,8 @@ def _reshape(sec, blocks):
         return _reshape_62(blocks)
     if sec == "6.3":
         return _reshape_63(blocks)
+    if sec == "6.4":
+        return _reshape_641(blocks) + _reshape_642(blocks) + _reshape_643(blocks) + _reshape_644(blocks) + _reshape_645(blocks) + _reshape_646(blocks)
     if sec != "1.2":
         return blocks
     out = []
@@ -6672,6 +6675,1244 @@ def _reshape_63x(blocks):
             q(16, "用向量方法证明：对于任意的 <i>a</i>，<i>b</i>，<i>c</i>，<i>d</i>∈<b>R</b>，"
                  "恒有不等式（<i>ac</i>+<i>bd</i>）<sup>2</sup>≤（<i>a</i><sup>2</sup>+<i>b</i>"
                  "<sup>2</sup>）（<i>c</i><sup>2</sup>+<i>d</i><sup>2</sup>）．")
+            continue
+    return out
+
+
+def _reshape_641(blocks):
+    """6.4.1 平面几何中的向量方法（书内页 45–47）。
+
+    坏法：块 0 是章扉页的题记（不进正文）；块 6 的「分析」把 AB→/AC→/DE→/BC→ 抽成
+    空的有向线段；块 24 把「第一步」「第二步」和两条式子塞成一段；第 2、3 题的图被抽成
+    两块 figure（顺序是右先左后）+ 一块 imgline，图注「（第2题）（第3题）」粘在末块。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>" + h + "</p>" + "")
+
+    def V(*items):
+        h = '<span class="vec">'
+        for it in items:
+            if isinstance(it, tuple):
+                h += "<i>%s</i><sub>%s</sub>" % it
+            else:
+                h += "<i>%s</i>" % it
+        return h + "</span>"
+
+    a = _vb("a")
+    b = _vb("b")
+    AB, AC, DE, BC = V("A", "B"), V("A", "C"), V("D", "E"), V("B", "C")
+    AD, AE = V("A", "D"), V("A", "E")
+    DB = V("D", "B")
+
+    for i, blk in enumerate(blocks):
+        if i == 0:
+            continue
+        if i == 1:
+            out.append({"kind": "h1", "text": "平面向量的应用"})
+            continue
+        if i == 2:
+            para("前面我们学习了平面向量的概念和运算，并通过平面向量基本定理，把向量的运算"
+                 "化归为实数的运算．本节我们将学习运用向量方法解决平面几何、物理中的问题，"
+                 "感受向量在解决数学和实际问题中的作用．同时我们还将借助向量的运算，探索"
+                 "三角形边长与角度的关系，把解直角三角形问题拓展到解任意三角形问题．")
+            continue
+        if i == 3:
+            raw(_h2crop(45, (58, 283, 300, 330), "h641.png"))
+            continue
+        if i == 4:
+            para("由于向量的线性运算和数量积运算具有鲜明的几何背景，平面几何图形的许多性质，"
+                 "如全等、相似、长度、夹角等都可以由向量的线性运算及数量积表示出来，因此"
+                 "平面几何中的许多问题都可用向量运算的方法加以解决．下面通过两个具体实例，"
+                 "说明向量方法在平面几何中的应用．")
+            continue
+        if i == 5:
+            raw('<div class="example"><p><span class="no">例 1</span><span class="stem">'
+                '如图 6.4-1，<i>DE</i> 是△<i>ABC</i> 的中位线，用向量方法证明：<i>DE</i>∥'
+                '<i>BC</i>，<i>DE</i>=' + _frac("1", "2") + '<i>BC</i>．</span></p></div>')
+            continue
+        if i == 6:
+            raw('<p class="sol">分析：初中证明这个结论时要加辅助线，有一定难度．如果用向量'
+                '方法证明这个结论，可以取｛' + AB + "，" + AC + "｝为基底，用 " + AB + "，"
+                + AC + " 表示 " + DE + "，" + BC + "，证明 " + DE + "=" + _frac("1", "2")
+                + BC + " 即可．</p>")
+            continue
+        if i == 7:
+            raw(_side2(45, (409, 446, 500, 545), "f641.png", "图 6.4-1", 180, None))
+            continue
+        if i == 8:
+            continue
+        if i == 9:
+            raw('<p class="sol"><span class="lead">证明：</span>如图 6.4-2，因为 <i>DE</i> 是'
+                '△<i>ABC</i> 的中位线，所以 ' + AD + "=" + _frac("1", "2") + AB + "，" + AE
+                + "=" + _frac("1", "2") + AC + "．</p>")
+            continue
+        if i == 10:
+            raw('<p class="calc">从而 ' + DE + "=" + AE + "－" + AD + "=" + _frac("1", "2") + AC
+                + "－" + _frac("1", "2") + AB + "=" + _frac("1", "2") + "（" + AC + "－" + AB
+                + "）．</p>")
+            continue
+        if i == 11:
+            raw('<p class="calc">又 ' + BC + "=" + AC + "－" + AB + "，所以 " + DE + "="
+                + _frac("1", "2") + BC + "．</p>")
+            continue
+        if i == 12:
+            raw(_side2(45, (403, 599, 494, 698), "f642.png", "图 6.4-2", 180, None))
+            continue
+        if i == 13:
+            continue
+        if i == 14:
+            raw('<p class="nj">于是 <i>DE</i>∥<i>BC</i>，<i>DE</i>=' + _frac("1", "2")
+                + "<i>BC</i>．</p>")
+            continue
+        if i == 15:
+            para("平面几何经常涉及距离（线段长度）和角度问题，而平面向量的运算，特别是"
+                 "数量积主要涉及向量的模以及向量之间的夹角，因此我们可以用向量方法解决某些"
+                 "几何问题．用向量方法解决几何问题时，通常先用向量表示相应的点、线段、"
+                 "夹角等几何元素，然后通过向量的运算来研究点、线段等元素之间的关系，最后"
+                 "再把运算结果“翻译”成几何关系，便得到几何问题的结论．")
+            continue
+        if i == 16:
+            para("用向量方法解决平面几何问题的“三步曲”：")
+            continue
+        if i == 17:
+            raw('<p class="sub" style="padding-left:2em">（1）建立平面几何与向量的联系，'
+                '用向量表示问题中涉及的几何元素，将平面几何问题转化为向量问题；</p>')
+            continue
+        if i == 18:
+            raw('<p class="sub" style="padding-left:2em">（2）通过向量运算，研究几何元素'
+                '之间的关系，如距离、夹角等问题；</p>')
+            continue
+        if i == 19:
+            raw('<p class="sub" style="padding-left:2em">（3）把运算结果“翻译”成几何关系．</p>')
+            continue
+        if i == 20:
+            raw('<div class="example"><p><span class="no">例 2</span><span class="stem">'
+                '如图 6.4-3，已知平行四边形 <i>ABCD</i>，你能发现对角线 <i>AC</i> 和 '
+                '<i>BD</i> 的长度与两条邻边 <i>AB</i> 和 <i>AD</i> 的长度之间的关系吗？'
+                '</span></p></div>')
+            continue
+        if i == 21:
+            raw(_side2(46, (419, 275, 540, 350), "f643.png", "图 6.4-3", 190, None))
+            continue
+        if i == 22:
+            continue
+        if i == 23:
+            raw('<p class="sol">分析：平行四边形中与两条对角线对应的向量恰是与两条邻边对应'
+                '的两个向量的和与差，我们可以通过向量运算来探索它们的模之间的关系．</p>')
+            continue
+        if i == 24:
+            raw(_side2(46, (419, 398, 540, 472), "f644.png", "图 6.4-4", 190, None))
+            raw('<p class="sol"><span class="lead">解：</span>第一步，建立平面几何与向量的'
+                '联系，用向量表示问题中的几何元素，将平面几何问题转化为向量问题：如图 '
+                '6.4-4，取｛' + AB + "，" + AD + "｝为基底，设 " + AB + "=" + a + "，" + AD
+                + "=" + b + "，则 " + AC + "=" + a + "+" + b + "，" + DB + "=" + a + "－"
+                + b + "．</p>")
+            raw('<p class="calc">第二步，通过向量运算，研究几何元素之间的关系：<br>'
+                + AC + "<sup>2</sup>=（" + a + "+" + b + "）<sup>2</sup>=" + a
+                + "<sup>2</sup>+2" + a + "·" + b + "+" + b + "<sup>2</sup>，<br>" + DB
+                + "<sup>2</sup>=（" + a + "－" + b + "）<sup>2</sup>=" + a
+                + "<sup>2</sup>－2" + a + "·" + b + "+" + b + "<sup>2</sup>．</p>")
+            continue
+        if i == 25:
+            continue
+        if i == 26:
+            continue
+        if i == 27:
+            raw('<aside class="note"><p>你能用自然语言叙述这个关系式的意义吗？</p></aside>')
+            continue
+        if i == 28:
+            raw('<p class="calc">上面两式相加，得 ' + AC + "<sup>2</sup>+" + DB
+                + "<sup>2</sup>=2（" + a + "<sup>2</sup>+" + b + "<sup>2</sup>）．</p>")
+            continue
+        if i == 29:
+            raw('<p class="calc">第三步，把运算结果“翻译”成几何关系：<i>AC</i><sup>2</sup>+'
+                '<i>BD</i><sup>2</sup>=2（<i>AB</i><sup>2</sup>+<i>AD</i><sup>2</sup>）．</p>')
+            continue
+        if i == 30:
+            raw('<p class="grp">练习</p>')
+            raw('<p class="sub" style="padding-left:2em">1．证明：等腰三角形的两个底角相等．</p>')
+            continue
+        if i == 31:
+            raw('<p class="sub" style="padding-left:2em">2．如下页图，正方形 <i>ABCD</i> 的'
+                '边长为 ' + a + "，<i>E</i> 是 <i>AB</i> 的中点，<i>F</i> 是 <i>BC</i> 边上"
+                "靠近点 <i>B</i> 的三等分点，<i>AF</i> 与 <i>DE</i> 交于点 <i>M</i>，求 "
+                "∠<i>EMF</i> 的余弦值．</p>")
+            continue
+        if i == 32:
+            raw('<p class="sub" style="padding-left:2em">3．如图，在△<i>ABC</i> 中，点 <i>O</i> '
+                '是 <i>BC</i> 的中点，过点 <i>O</i> 的直线分别交直线 <i>AB</i>，<i>AC</i> 于'
+                '不同的两点 <i>M</i>，<i>N</i>．</p>')
+            continue
+        if i == 33:
+            raw('<p class="sub" style="padding-left:2em">设 ' + AB + "=<i>m</i>" + V("A", "M")
+                + "，" + AC + "=<i>n</i>" + V("A", "N") + "，求 <i>m</i>+<i>n</i> 的值．</p>")
+            continue
+        if i == 34:
+            raw(_figrow2([(47, (157, 95, 253, 200), "f64q2.png", 150, "（第 2 题）"),
+                          (47, (301, 80, 441, 204), "f64q3.png", 220, "（第 3 题）")]))
+            continue
+        if i in (35, 36, 37):
+            continue
+        if i >= 38:
+            break
+    return out
+
+
+def _reshape_642(blocks):
+    """6.4.2 向量在物理中的应用举例（书内页 47–49）。
+
+    坏法：块 43 的 |F₁|=|G|/(2cos(θ/2)) 被抽成「可以知道GF1=．」，分母「2cos(θ/2)」
+    跑到块 44 最前面；块 44、49 把多个 θ/2、π/3 分式塞成长段；块 48 的探究框两个小问
+    整段丢失（照 p47 原页补）；块 55 的 √(v₁²−v₂²) 抽成 `v=<sup> </sup>√v1²-v2²`，
+    t=d/v 的两个分式挤在一起还多出一个 `05`。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>" + h + "</p>")
+
+    a = _vb("a")
+    th2 = _frac("θ", "2")
+    F1 = "<b>F</b><sub>1</sub>"
+    F2 = "<b>F</b><sub>2</sub>"
+    G = "<b>G</b>"
+    v1 = "<i>v</i><sub>1</sub>"
+    v2 = "<i>v</i><sub>2</sub>"
+
+    for i, blk in enumerate(blocks):
+        if i < 38:
+            continue
+        if i == 38:
+            raw(_h2crop(47, (58, 246, 300, 293), "h642.png"))
+            continue
+        if i == 39:
+            para("下面，我们再来感受一下向量在物理中的应用．")
+            continue
+        if i == 40:
+            raw('<div class="example"><p><span class="no">例 3</span><span class="stem">'
+                '在日常生活中，我们有这样的经验：两个人共提一个旅行包，两个拉力夹角越大'
+                '越费力；在单杠上做引体向上运动，两臂的夹角越小越省力．你能从数学的角度'
+                '解释这种现象吗？</span></p></div>')
+            continue
+        if i == 41:
+            raw('<p class="sol">分析：不妨以两人共提旅行包为例，只要研究清楚两个拉力的合力、'
+                '旅行包所受的重力以及两个拉力的夹角三者之间的关系，就可以获得问题的数学'
+                '解释．</p>')
+            continue
+        if i == 42:
+            raw('<p class="sol"><span class="lead">解：</span>先来看共提旅行包的情况．如图 '
+                '6.4-5，设作用在旅行包上的两个拉力分别为 ' + F1 + "，" + F2
+                + "，为方便起见，我们不妨设 |" + F1 + "|=|" + F2 + "|．另设 " + F1 + "，"
+                + F2 + " 的夹角为 <i>θ</i>，旅行包所受的重力为 " + G + "．</p>")
+            continue
+        if i == 43:
+            raw('<p class="sol">由向量的平行四边形法则、力的平衡以及直角三角形的知识，'
+                '可以知道</p>')
+            raw('<p class="eq">|' + F1 + "|=" + _frac("|" + G + "|", "2<i>cos</i>"
+                + _frac_sm("θ", "2")) + "．</p>")
+            continue
+        if i == 44:
+            raw(_side2(47, (436, 477, 530, 578), "f645.png", "图 6.4-5", 175, None))
+            raw('<p class="sol">这里，|' + G + "| 为定值．分析上面的式子，我们发现，当 "
+                '<i>θ</i> 由 0 逐渐变大到 <i>π</i> 时，' + th2 + " 由 0 逐渐变大到 "
+                + _frac("π", "2") + "，<i>cos</i>" + th2 + " 的值由大逐渐变小，此时 |" + F1
+                + "| 由小逐渐变大；反之，当 <i>θ</i> 由 <i>π</i> 逐渐变小到 0 时，" + th2
+                + " 由 " + _frac("π", "2") + " 逐渐变小到 0，<i>cos</i>" + th2
+                + " 的值由小逐渐变大，此时 |" + F1 + "| 由大逐渐变小．这就是说，" + F1
+                + "，" + F2 + " 之间的夹角越大越费力，夹角越小越省力．</p>")
+            continue
+        if i in (45, 46):
+            continue
+        if i == 47:
+            raw('<p class="sol">同理，在单杠上做引体向上运动，两臂的夹角越小越省力．</p>')
+            continue
+        if i == 48:
+            raw('<div class="box explore"><div class="tag">探究</div>')
+            raw('<p>（1）当 <i>θ</i> 为何值时，|' + F1 + "| 最小？最小值是多少？</p>")
+            raw('<p>（2）|' + F1 + "| 能等于 |" + G + "| 吗？为什么？</p>")
+            raw("</div>")
+            continue
+        if i == 49:
+            raw('<p class="nj">事实上，要使 |' + F1 + "| 最小，只需 <i>cos</i>" + th2
+                + " 最大，此时 <i>cos</i>" + th2 + "=1，可得 <i>θ</i>=0．于是 |" + F1
+                + "| 的最小值为 " + _frac("|" + G + "|", "2") + "．若要使 |" + F1 + "|=|" + G
+                + "|，只需 <i>cos</i>" + th2 + "=" + _frac("1", "2") + "，此时 " + th2 + "="
+                + _frac("π", "3") + "，即 <i>θ</i>=" + '<span style="white-space:nowrap">' + _frac("2π", "3") + "．</span></p>")
+            continue
+        if i == 50:
+            raw('<div class="example"><p><span class="no">例 4</span><span class="stem">'
+                '如图 6.4-6，一条河两岸平行，河的宽度 <i>d</i>=500 m，一艘船从河岸边的 '
+                '<i>A</i> 地出发，向河对岸航行．已知船的速度 <b>v</b><sub>1</sub> 的大小为 '
+                '|' + v1 + "|=10 km/h，水流速度 <b>v</b><sub>2</sub> 的大小为 |" + v2
+                + "|=2 km/h，那么当航程最短时，这艘船行驶完全程需要多长时间"
+                '（精确到 0.1 min）？</span></p></div>')
+            continue
+        if i == 51:
+            raw('<p class="sol">分析：如果水是静止的，那么船只要取垂直于河岸的方向行驶，'
+                '就能使航程最短，此时所用时间也是最短的．考虑到水的流速，要使航程最短，'
+                '船的速度与水流速度的合速度 <b>v</b> 必须垂直于河岸．</p>')
+            continue
+        if i == 52:
+            raw(_side2(48, (364, 135, 540, 278), "f646.png", "图 6.4-6", 235, None))
+            continue
+        if i == 53:
+            continue
+        if i == 54:
+            raw('<p class="sol"><span class="lead">解：</span>设点 <i>B</i> 是河对岸一点，'
+                '<i>AB</i> 与河岸垂直，那么当这艘船实际沿着 <i>AB</i> 方向行驶时，船的航程'
+                '最短．</p>')
+            continue
+        if i == 55:
+            raw('<p class="nj">如图 6.4-7，设 <b>v</b>=<b>v</b><sub>1</sub>+<b>v</b><sub>2</sub>，'
+                '则 |<b>v</b>|=' + _sq("|" + v1 + "|<sup>2</sup>－|" + v2
+                + "|<sup>2</sup>") + "=" + _sq("96") + "（km/h）．此时，船的航行时间</p>")
+            raw('<p class="eq"><i>t</i>=' + _frac("<i>d</i>", "|<b>v</b>|") + "="
+                + _frac("0.5", _sq("96")) + "×60≈3.1（min）．</p>")
+            continue
+        if i == 56:
+            raw(_side2(48, (458, 328, 519, 457), "f647.png", "图 6.4-7", 92, None))
+            continue
+        if i == 57:
+            continue
+        if i == 58:
+            raw('<p class="sol">所以，当航程最短时，这艘船行驶完全程需要 3.1 min．</p>')
+            continue
+        if i == 59:
+            raw('<p class="grp">练习</p>')
+            raw('<p class="sub" style="padding-left:2em">1．一物体在力 <b>F</b> 的作用下，由点 '
+                '<i>A</i>（20，15）移动到点 <i>B</i>（7，0）．已知 <b>F</b>=（4，－5），'
+                '求 <b>F</b> 对该物体所做的功．</p>')
+            continue
+        if i == 60:
+            raw('<p class="sub" style="padding-left:2em">2．如图，一滑轮组中有两个定滑轮 '
+                '<i>A</i>，<i>B</i>，在从连接点 <i>O</i> 出发的三根绳的端点处，挂着 3 个重物，'
+                '它们所受的重力分别为 4 N，4 N 和 4' + _sq("3")
+                + ' N．此时整个系统恰处于平衡状态，求∠<i>AOB</i> 的大小．</p>')
+            continue
+        if i == 61:
+            raw(_side2(48, (414, 571, 540, 648), "f64q2b.png", "（第 2 题）", 175))
+            continue
+        if i == 62:
+            raw('<p class="sub" style="padding-left:2em">3．若平面上的三个力 <b>F</b><sub>1</sub>，'
+                '<b>F</b><sub>2</sub>，<b>F</b><sub>3</sub> 作用于一点，且处于平衡状态．已知 |'
+                '<b>F</b><sub>1</sub>|=1 N，|<b>F</b><sub>2</sub>|=' + _frac(_sq("6") + "+"
+                + _sq("2"), "2") + ' N，<b>F</b><sub>1</sub> 与 <b>F</b><sub>2</sub> 的夹角为 '
+                '45°，求：</p>')
+            continue
+        if i == 63:
+            raw('<p class="sub" style="padding-left:4em">（1）<b>F</b><sub>3</sub> 的大小；</p>')
+            continue
+        if i == 64:
+            raw('<p class="sub" style="padding-left:4em">（2）<b>F</b><sub>3</sub> 与 '
+                '<b>F</b><sub>1</sub> 夹角的大小．</p>')
+            continue
+        if i == 65:
+            raw('<aside class="note"><p>从这里的推导过程，你感受到向量运算的力量了吗？</p>'
+                '</aside>')
+            continue
+        if i >= 66:
+            break
+    return out
+
+
+def _reshape_643(blocks):
+    """6.4.3 余弦定理、正弦定理（书内页 49–55）。
+
+    坏法：h2「6.4.3」的 bbox 只盖住编号，标题「余弦定理、正弦定理」要按原页给宽；
+    块 71/84/87/108/117 是空探究/思考框（内容整段丢，照 p49/p50/p52 原页补）；
+    块 73–80 的推导是「c²=c·c=（a-b）·（a-b）＝a·a+b·b-2a·b＝…」连成一片的文本；
+    块 85 推论把三个分式抽成「cosA=b²+2cb²c-a²」这类乱码；块 92、96、99、100 的
+    分式分子分母被抽平（「342²×+3441²×-4610²」）；块 111 的三个 sin 分式挤在一句里。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>" + h + "</p>")
+
+    def V(*items):
+        h = '<span class="vec">'
+        for it in items:
+            if isinstance(it, tuple):
+                h += "<i>%s</i><sub>%s</sub>" % it
+            else:
+                h += "<i>%s</i>" % it
+        return h + "</span>"
+
+    a, b, c = _vb("a"), _vb("b"), _vb("c")
+    sA = _frac("a", "sin <i>A</i>")
+    sB = _frac("b", "sin <i>B</i>")
+    sC = _frac("c", "sin <i>C</i>")
+    half = _frac("π", "2")
+
+    for i, blk in enumerate(blocks):
+        if i < 66:
+            continue
+        if i == 66:
+            raw(_h2crop(49, (56, 50, 322, 94), "h643.png"))
+            continue
+        if i == 67:
+            para("一个三角形含有各种各样的几何量，例如三边边长、三个内角的度数、面积等，"
+                 "它们之间存在着确定的关系．例如，在初中，我们得到过勾股定理、锐角三角函数，"
+                 "这是直角三角形中的边、角定量关系．对于一般三角形，我们已经定性地研究过"
+                 "三角形的边、角关系，得到了 SSS，SAS，ASA，AAS 等判定三角形全等的方法．"
+                 "这些判定方法表明，给定三角形的三个角、三条边这六个元素中的某些元素，"
+                 "这个三角形就是唯一确定的．那么三角形的其他元素与给定的某些元素有怎样的"
+                 "数量关系？")
+            continue
+        if i == 68:
+            para("下面我们利用向量方法研究这个问题．")
+            continue
+        if i == 69:
+            raw('<p class="h3num">1．余弦定理</p>')
+            continue
+        if i == 70:
+            para("我们知道，两边和它们的夹角分别相等的两个三角形全等．这说明，给定两边"
+                 "及其夹角的三角形是唯一确定的．也就是说，三角形的其他边、角都可以用这两边"
+                 "及其夹角来表示．那么，表示的公式是什么？")
+            continue
+        if i == 71:
+            raw('<div class="box explore"><div class="tag">探究</div>')
+            raw('<p>在△<i>ABC</i> 中，三个角 <i>A</i>，<i>B</i>，<i>C</i> 所对的边分别是 '
+                '<i>a</i>，<i>b</i>，<i>c</i>，怎样用 <i>a</i>，<i>b</i> 和 <i>C</i> 表示 '
+                '<i>c</i>？</p>')
+            raw("</div>")
+            continue
+        if i == 72:
+            para("因为涉及的是三角形的两边长和它们的夹角，所以我们考虑用向量的数量积来探究．")
+            continue
+        if i == 73:
+            raw('<p>如图 6.4-8，设 ' + V("C", "B") + "=" + a + "，" + V("C", "A") + "=" + b + "，" + V("A", "B") + "=" + c + "，那么 <b>c</b>=" + a + "－" + b + '．<span class="tag1">①</span></p>')
+            raw('<p>我们的研究目标是用 |' + a + "|，|" + b + "| 和 <i>C</i> 表示 |" + c + '|，联想到数量积的性质 <b>c</b>·<b>c</b>=|<b>c</b>|<sup>2</sup>，可以考虑用向量 <b>c</b>（即 <b>a</b>－<b>b</b>）与其自身作数量积运算．</p>')
+            continue
+        if i == 74:
+            raw(_side2(49, (399, 443, 532, 540), "f648.png", "图 6.4-8", 200, None))
+            continue
+        if i == 75:
+            continue
+        if i == 76:
+            raw('<p>由<span class="tag1">①</span>得</p>')
+            continue
+        if i in (77, 78):
+            continue
+        if i == 79:
+            raw('<p class="eq">|' + c + "|<sup>2</sup>=" + c + "·" + c + "=（" + a + "－" + b
+                + "）·（" + a + "－" + b + "）<br>"
+                '<span style="display:inline-block;width:6.6em"></span>=' + a + "·" + a + "+"
+                + b + "·" + b + "－2" + a + "·" + b + "<br>"
+                '<span style="display:inline-block;width:6.6em"></span>=|' + a + "|<sup>2</sup>+|"
+                + b + "|<sup>2</sup>－2|" + a + "||" + b + "|<i>cos C</i>．</p>")
+            raw('<p style="text-indent:0">所以</p>')
+            raw('<p class="eq"><i>c</i><sup>2</sup>=<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup>'
+                '－2<i>ab cos C</i>．</p>')
+            raw('<p style="text-indent:0">同理可得</p>')
+            raw('<p class="eq"><i>a</i><sup>2</sup>=<i>b</i><sup>2</sup>+<i>c</i><sup>2</sup>'
+                '－2<i>bc cos A</i>，<br><i>b</i><sup>2</sup>=<i>c</i><sup>2</sup>+'
+                '<i>a</i><sup>2</sup>－2<i>ca cos B</i>．</p>')
+            continue
+        if i == 80:
+            continue
+        if i == 81:
+            raw('<div class="lawbox"><p><b class="law">余弦定理</b>（cosine theorem）　'
+                '三角形中任何一边的平方，等于其他两边平方的和减去这两边与它们夹角的余弦的'
+                '积的两倍．即</p>')
+            raw('<p class="eq"><i>a</i><sup>2</sup>=<i>b</i><sup>2</sup>+<i>c</i><sup>2</sup>'
+                '－2<i>bc cos A</i>，</p>')
+            raw('<p class="eq"><i>b</i><sup>2</sup>=<i>c</i><sup>2</sup>+<i>a</i><sup>2</sup>'
+                '－2<i>ca cos B</i>，</p>')
+            raw('<p class="eq"><i>c</i><sup>2</sup>=<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup>'
+                '－2<i>ab cos C</i>．</p></div>')
+            continue
+        if i == 82:
+            raw('<aside class="note"><p>你能用其他方法证明余弦定理吗？</p></aside>')
+            continue
+        if i == 83:
+            para("利用余弦定理，我们可以从三角形已知的两边及其夹角直接求出第三边．")
+            continue
+        if i == 84:
+            raw('<div class="box think"><div class="tag">思考</div>')
+            raw('<p>余弦定理指出了三角形的三条边与其中的一个角之间的关系．应用余弦定理，'
+                '我们可以解决已知三角形的三边确定三角形的角的问题，怎么确定呢？</p>')
+            raw("</div>")
+            continue
+        if i == 85:
+            raw('<p>由余弦定理，可以得到如下推论：</p>')
+            raw('<p class="eq"><i>cos A</i>=' + _frac("<i>b</i><sup>2</sup>+<i>c</i><sup>2</sup>"
+                "－<i>a</i><sup>2</sup>", "2<i>bc</i>") + "，</p>")
+            raw('<p class="eq"><i>cos B</i>=' + _frac("<i>c</i><sup>2</sup>+<i>a</i><sup>2</sup>"
+                "－<i>b</i><sup>2</sup>", "2<i>ca</i>") + "，</p>")
+            raw('<p class="eq"><i>cos C</i>=' + _frac("<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup>"
+                "－<i>c</i><sup>2</sup>", "2<i>ab</i>") + "．</p>")
+            raw('<p>利用推论，可以由三角形的三边直接计算出三角形的三个角．</p>')
+            raw('<p>从余弦定理及其推论可以看出，三角函数把几何中关于三角形的定性结论变成了'
+                '可定量计算的公式．</p>')
+            continue
+        if i == 86:
+            raw('<aside class="note"><p>余弦定理及其推论把用“SAS”和“SSS”判定三角形全等的'
+                '方法从数量化的角度进行了刻画．</p></aside>')
+            continue
+        if i == 87:
+            raw('<div class="box think"><div class="tag">思考</div>')
+            raw('<p>勾股定理指出了直角三角形中三边之间的关系，余弦定理则指出了三角形的三条边'
+                '与其中的一个角之间的关系．你能说说这两个定理之间的关系吗？</p>')
+            raw("</div>")
+            continue
+        if i == 88:
+            para("如果△<i>ABC</i> 中有一个角是直角，例如，<i>C</i>=90°，这时 <i>cos C</i>=0．"
+                 "由余弦定理可得 <i>c</i><sup>2</sup>=<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup>，"
+                 "这就是勾股定理．由此可见，余弦定理是勾股定理的推广，而勾股定理是余弦定理的"
+                 "特例．")
+            continue
+        if i == 89:
+            para("一般地，三角形的三个角 <i>A</i>，<i>B</i>，<i>C</i> 和它们的对边 <i>a</i>，"
+                 "<i>b</i>，<i>c</i> 叫做三角形的元素．已知三角形的几个元素求其他元素的过程"
+                 "叫做<b>解三角形</b>（solving a triangle）．")
+            continue
+        if i == 90:
+            raw('<div class="example"><p><span class="no">例 5</span><span class="stem">'
+                '在△<i>ABC</i> 中，已知 <i>b</i>=60 cm，<i>c</i>=34 cm，<i>A</i>=41°，'
+                '解这个三角形（角度精确到 1°，边长精确到 1 cm）．</span></p></div>')
+            continue
+        if i == 91:
+            raw('<p class="sol"><span class="lead">解：</span>由余弦定理，得</p>')
+            raw('<p class="eq"><i>a</i><sup>2</sup>=<i>b</i><sup>2</sup>+<i>c</i><sup>2</sup>'
+                '－2<i>bc cos A</i>=60<sup>2</sup>+34<sup>2</sup>－2×60×34×<i>cos</i> 41°'
+                '≈1676.78，</p>')
+            raw('<p class="sol">所以 <i>a</i>≈41（cm）．</p>')
+            continue
+        if i == 92:
+            raw('<p class="nj">由余弦定理的推论，得</p>')
+            raw('<p class="eq"><i>cos B</i>=' + _frac(
+                "<i>c</i><sup>2</sup>+<i>a</i><sup>2</sup>－<i>b</i><sup>2</sup>",
+                "2<i>ca</i>") + "≈" + _frac(
+                "34<sup>2</sup>+41<sup>2</sup>－60<sup>2</sup>", "2×34×41") + "=－"
+                + _frac("763", "2788") + "，</p>")
+            raw('<p class="sol">利用计算器，可得 <i>B</i>≈106°．</p>')
+            continue
+        if i == 93:
+            raw('<p class="sol">所以 <i>C</i>=180°－（<i>A</i>+<i>B</i>）≈180°－（41°+106°）'
+                '=33°．</p>')
+            continue
+        if i == 94:
+            raw('<div class="example"><p><span class="no">例 6</span><span class="stem">'
+                '在△<i>ABC</i> 中，<i>a</i>=7，<i>b</i>=8，锐角 <i>C</i> 满足 <i>sin C</i>='
+                + _frac("3" + _sq("3"), "14") + '，求 <i>B</i>（精确到 1°）．</span></p></div>')
+            continue
+        if i == 95:
+            raw('<p class="sol">分析：由条件可求 <i>cos C</i>，再利用余弦定理及其推论可求出 '
+                '<i>B</i> 的值．</p>')
+            continue
+        if i == 96:
+            raw('<p class="nj"><span class="lead">解：</span>因为 <i>sin C</i>='
+                + _frac("3" + _sq("3"), "14") + '，且 <i>C</i> 为锐角，所以</p>')
+            raw('<p class="eq"><i>cos C</i>=' + _sq("1－<i>sin</i><sup>2</sup><i>C</i>") + "="
+                + _sq("1－（" + _frac("3" + _sq("3"), "14") + "）<sup>2</sup>") + "="
+                + _frac("13", "14") + "．</p>")
+            continue
+        if i in (97, 98):
+            continue
+        if i == 99:
+            raw('<p class="sol">由余弦定理，得</p>')
+            raw('<p class="eq"><i>c</i><sup>2</sup>=<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup>'
+                '－2<i>ab cos C</i>=49+64－2×7×8×' + _frac("13", "14") + "=9，</p>")
+            raw('<p class="sol">所以 <i>c</i>=3．</p>')
+            continue
+        if i == 100:
+            raw('<p class="nj">进而</p>')
+            raw('<p class="eq"><i>cos B</i>=' + _frac(
+                "<i>c</i><sup>2</sup>+<i>a</i><sup>2</sup>－<i>b</i><sup>2</sup>",
+                "2<i>ca</i>") + "=" + _frac("9+49－64", "2×3×7") + "=－"
+                + _frac("1", "7") + "．</p>")
+            continue
+        if i == 101:
+            raw('<p class="sol">利用计算器，可得</p>')
+            continue
+        if i == 102:
+            raw('<p class="eq"><i>B</i>≈98°．</p>')
+            continue
+        if i == 103:
+            raw('<p class="grp">练习</p>')
+            raw('<p class="sub" style="padding-left:2em">1．（1）在△<i>ABC</i> 中，已知 '
+                '<i>b</i>=12.9 cm，<i>c</i>=15.4 cm，<i>A</i>=42.3°，解这个三角形'
+                '（角度精确到 0.1°，边长精确到 0.1 cm）；</p>')
+            continue
+        if i == 104:
+            raw('<p class="sub" style="padding-left:4em">（2）在△<i>ABC</i> 中，已知 '
+                '<i>a</i>=5，<i>b</i>=2，<i>C</i>=' + _frac("π", "3") + "，求 <i>c</i>．</p>")
+            continue
+        if i == 105:
+            raw('<p class="sub" style="padding-left:2em">2．在△<i>ABC</i> 中，已知 <i>a</i>=2，'
+                '<i>b</i>=' + _sq("2") + "，<i>c</i>=" + _sq("3")
+                + "+1，解这个三角形．</p>")
+            continue
+        if i == 106:
+            raw('<p class="sub" style="padding-left:2em">3．在△<i>ABC</i> 中，已知 <i>b</i>=5，'
+                '<i>c</i>=2，锐角 <i>A</i> 满足 <i>sin A</i>=' + _frac(_sq("231"), "20")
+                + "，求 <i>C</i>（精确到 1°）．</p>")
+            continue
+        if i == 107:
+            raw('<p class="h3num">2．正弦定理</p>')
+            continue
+        if i == 108:
+            raw('<div class="box explore"><div class="tag">探究</div>')
+            raw('<p>余弦定理及其推论分别给出了已知两边及其夹角、已知三边直接解三角形的公式．'
+                '如果已知两角和一边，是否也有相应的直接解三角形的公式呢？</p>')
+            raw("</div>")
+            continue
+        if i == 109:
+            para("在初中，我们得到了三角形中等边对等角的结论．实际上，三角形中还有大边对大角，"
+                 "小边对小角的边角关系．从量化的角度看，可以将这个边、角关系转化为：在△"
+                 "<i>ABC</i> 中，设 <i>A</i> 的对边为 <i>a</i>，<i>B</i> 的对边为 <i>b</i>，"
+                 "求 <i>A</i>，<i>B</i>，<i>a</i>，<i>b</i> 之间的定量关系．")
+            continue
+        if i == 110:
+            para("如果得出了这个定量关系，那么就可以直接解决“在△<i>ABC</i> 中，已知 <i>A</i>，"
+                 "<i>B</i>，<i>a</i>，求 <i>b</i>”的问题．")
+            continue
+        if i == 111:
+            raw(_side2(52, (458, 270, 540, 392), "f649.png", "图 6.4-9", 175, None))
+            raw('<p class="nj">我们从熟悉的直角三角形的边、角关系的分析入手．根据锐角三角函数，'
+                '在 Rt△<i>ABC</i> 中（如图 6.4-9），有 <i>sin A</i>=' + _frac("a", "c")
+                + "，<i>sin B</i>=" + _frac("b", "c") + "．</p>")
+            raw('<p class="nj">显然，上述两个关系式在一般三角形中不成立．观察发现，它们有一个'
+                '共同元素 <i>c</i>，利用它把两个式子联系起来，可得 ' + sA + "=" + sB
+                + "=<i>c</i>．</p>")
+            raw('<p class="nj">又因为 <i>sin C</i>=<i>sin</i> 90°=1，所以上式可以写成边与它的'
+                '对角的正弦的比相等的形式，即</p>')
+            raw('<p class="eq">' + sA + "=" + sB + "=" + sC + "．</p>")
+            continue
+        if i in (112, 113):
+            continue
+        if i == 114:
+            para("对于锐角三角形和钝角三角形，以上关系式是否仍然成立？")
+            continue
+        if i == 115:
+            para("因为涉及三角形的边、角关系，所以仍然采用向量方法来研究．")
+            continue
+        if i == 116:
+            para("我们希望获得△<i>ABC</i> 中的边 <i>a</i>，<i>b</i>，<i>c</i> 与它们所对角 "
+                 "<i>A</i>，<i>B</i>，<i>C</i> 的正弦之间的关系式．在向量运算中，两个向量的"
+                 "数量积与长度、角度有关，这就启示我们可以用向量的数量积来探究．")
+            continue
+        if i == 117:
+            raw('<div class="box think"><div class="tag">思考</div>')
+            raw('<p>向量的数量积运算中出现了角的余弦，而我们需要的是角的正弦．如何实现转化？'
+                '</p>')
+            raw("</div>")
+            continue
+        if i == 118:
+            raw('<p class="nj">由诱导公式 <i>cos</i>（' + half + "－<i>α</i>）=<i>sin α</i> "
+                '可知，我们可以通过构造角之间的互余关系，把边与角的余弦关系转化为正弦关系．</p>')
+            continue
+        if i == 119:
+            para("下面先研究锐角三角形的情形．")
+            continue
+        if i == 120:
+            raw('<p class="nj">如图 6.4-10，在锐角△<i>ABC</i> 中，过点 <i>A</i> 作与 '
+                + V("A", "C") + " 垂直的单位向量 <i>j</i>，则 <i>j</i> 与 " + V("A", "B")
+                + " 的夹角为 " + half + "－<i>A</i>，<i>j</i> 与 " + V("C", "B")
+                + " 的夹角为 " + half + "－<i>C</i>．</p>")
+            continue
+        if i == 121:
+            raw(_side2(53, (403, 68, 528, 146), "f6410.png", "图 6.4-10", 215, None))
+            continue
+        if i == 122:
+            continue
+        if i == 123:
+            raw('<p class="nj">因为 ' + V("A", "C") + "+" + V("C", "B") + "=" + V("A", "B") + "，所以</p>")
+            raw('<p class="eq"><i>j</i>·（' + V("A", "C") + "+" + V("C", "B") + "）=<i>j</i>·"
+                + V("A", "B") + "．</p>")
+            raw('<p class="nj">由分配律，得</p>')
+            raw('<p class="eq"><i>j</i>·' + V("A", "C") + "+<i>j</i>·" + V("C", "B") + "=<i>j</i>·"
+                + V("A", "B") + "，</p>")
+            raw('<p class="nj">即</p>')
+            raw('<p class="eq"><i>j</i>|' + V("A", "C") + "|<i>cos</i> " + half + "+<i>j</i>|"
+                + V("C", "B") + "|<i>cos</i>（" + half + "－<i>C</i>）"
+                "=<i>j</i>|" + V("A", "B") + "|<i>cos</i>（" + half + "－<i>A</i>），</p>")
+            raw('<p class="nj">也即 <i>a sin C</i>=<i>c sin A</i>．</p>')
+            raw('<p style="text-indent:0">所以</p>')
+            raw('<p class="eq">' + sA + "=" + sC + "．</p>")
+            continue
+        if i == 124:
+            continue
+        if i == 125:
+            continue
+        if i == 126:
+            raw('<p class="nj">同理，过点 <i>C</i> 作与 ' + V("C", "B") + " 垂直的单位向量 "
+                '<i>m</i>，可得 ' + sB + "=" + sC + "．</p>")
+            raw('<p style="text-indent:0">因此</p>')
+            raw('<p class="eq">' + sA + "=" + sB + "=" + sC + "．</p>")
+            continue
+        if i in (127, 128):
+            continue
+        if i == 129:
+            raw('<p class="nj">当△<i>ABC</i> 是钝角三角形时，不妨设 <i>A</i> 为钝角'
+                '（如图 6.4-11）．过点 <i>A</i> 作与 ' + V("A", "C") + " 垂直的单位向量 "
+                '<i>j</i>，则 <i>j</i> 与 ' + V("A", "B") + " 的夹角为 <i>A</i>－" + half
+                + "，<i>j</i> 与 " + V("C", "B") + " 的夹角为 " + half + "－<i>C</i>．"
+                '仿照上述方法，同样可得</p>')
+            raw('<p class="eq">' + sA + "=" + sB + "=" + sC + "．</p>")
+            continue
+        if i == 130:
+            raw(_side2(53, (412, 472, 519, 559), "f6411.png", "图 6.4-11", 195, None))
+            continue
+        if i == 131:
+            continue
+        if i == 132:
+            raw('<p>综上，我们得到下面的定理：</p>')
+            raw('<div class="lawbox"><p><b class="law">正弦定理</b>（sine theorem）　在一个'
+                '三角形中，各边和它所对角的正弦的比相等，即</p>')
+            raw('<p class="eq">' + sA + "=" + sB + "=" + sC + "．</p></div>")
+            continue
+        if i == 133:
+            raw('<aside class="note"><p>这个公式表达形式的统一性、对称性，不仅使结果更和谐'
+                '优美，而且更突显了三角形边角关系的本质．</p></aside>')
+            continue
+        if i == 134:
+            para("正弦定理给出了任意三角形中三条边与它们各自所对的角的正弦之间的一个定量"
+                 "关系．利用正弦定理，不仅可以解决“已知两角和一边，解三角形”的问题，还可以"
+                 "解决“已知两边和其中一边的对角，解三角形”的问题．")
+            continue
+        if i == 135:
+            para("以上我们利用向量方法获得了正弦定理、余弦定理．事实上，探索和证明这两个定理"
+                 "的方法很多，有些方法甚至比上述方法更加简洁．你还能想到其他方法吗？")
+            continue
+        if i >= 136:
+            break
+    return out
+
+
+def _reshape_644(blocks):
+    """例 7、例 8（书内页 54–55）。
+
+    坏法：块 140–147、157–170 的多行大分式被抽成「（3+si√3n1）2si0n°15°」这种字行乱序，
+    分子分母的括号、`×`、`√` 全散；块 147、163、171 还各挂着一个游离的 `√3/2`、`1/2`
+    （上一行分式的分母），要按原页 p54/p55 的多行版面重排。块 153 的旁注「为什么角 C
+    有两个值？」是 p54 右下角的浮框。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>" + h + "</p>")
+
+    IND = '<span style="display:inline-block;width:1.7em"></span>'
+    sq = _sq
+    F = _frac
+    Fs = _frac_sm
+    cos = "<i>cos</i>"
+    sin = "<i>sin</i>"
+
+    for i, blk in enumerate(blocks):
+        if i < 136:
+            continue
+        if i == 136:
+            raw('<div class="example"><p><span class="no">例 7</span><span class="stem">在△<i>ABC</i> 中，已知 <i>A</i>=15°，<i>B</i>=45°，<i>c</i>=3+' + sq("3") + '，解这个三角形．</span></p></div>')
+            continue
+        if i == 137:
+            raw('<p class="nj"><span class="lead">解：</span>由三角形内角和定理，得 <i>C</i>=180°－（<i>A</i>+<i>B</i>）=180°－（15°+45°）=120°．</p>')
+            continue
+        if i == 138:
+            raw('<p class="sol">由正弦定理，得</p>')
+            continue
+        if i == 139:
+            continue
+        if i in (140, 141, 142, 143, 144):
+            if i == 140:
+                raw('<div class="fqblock">')
+                raw('<p class="eq"><i>a</i>=' + F("c " + sin + " <i>A</i>", sin + " <i>C</i>") + "=" + F("（3+" + sq("3") + "）" + sin + " 15°", sin + " 120°") + "=" + F("（3+" + sq("3") + "）" + sin + "（45°－30°）", sin + " 120°") + "</p>")
+                raw('<p class="eq">' + IND + "=" + F("（3+" + sq("3") + "）（" + sin + " 45°" + cos + " 30°－" + cos + " 45°" + sin + " 30°）", sin + " 120°") + "</p>")
+                raw('<p class="eq">' + IND + "=" + F("（3+" + sq("3") + "）×（" + Fs(sq("2"), "2") + "×" + Fs(sq("3"), "2") + "－" + Fs(sq("2"), "2") + "×" + Fs("1", "2") + "）", Fs(sq("3"), "2")) + "=" + sq("2") + "．</p>")
+                raw("</div>")
+            continue
+        if i in (145, 146, 147, 148):
+            if i == 145:
+                raw('<div class="fqblock">')
+                raw('<p class="eq"><i>b</i>=' + F("c " + sin + " <i>B</i>", sin + " <i>C</i>") + "=" + F("（3+" + sq("3") + "）" + sin + " 45°", sin + " 120°") + "</p>")
+                raw('<p class="eq">' + IND + "=" + F("（3+" + sq("3") + "）×" + Fs(sq("2"), "2"), Fs(sq("3"), "2")) + "=" + sq("6") + "+" + sq("2") + "．</p>")
+                raw("</div>")
+            continue
+        if i == 149:
+            raw('<div class="example"><p><span class="no">例 8</span><span class="stem">在△<i>ABC</i> 中，已知 <i>B</i>=30°，<i>b</i>=' + sq("2") + '，<i>c</i>=2，解这个三角形．</span></p></div>')
+            continue
+        if i == 150:
+            raw('<p class="sol">分析：这是已知三角形两边及其一边的对角求解三角形的问题，可以利用正弦定理．</p>')
+            continue
+        if i == 151:
+            raw('<p class="nj"><span class="lead">解：</span>由正弦定理，得</p>')
+            raw('<p class="eq">' + sin + " <i>C</i>=" + F("c " + sin + " <i>B</i>", "b") + "=" + F("2 " + sin + " 30°", sq("2")) + "=" + F(sq("2"), "2") + "．</p>")
+            continue
+        if i == 152:
+            raw('<p class="sol">因为 <i>c</i>><i>b</i>，<i>B</i>=30°，所以 30°<<i>C</i><180°．</p>')
+            continue
+        if i == 153:
+            raw('<aside class="note"><p>为什么角 <i>C</i> 有两个值？</p></aside>')
+            continue
+        if i == 154:
+            raw('<p class="sol">于是 <i>C</i>=45°，或 <i>C</i>=135°．</p>')
+            continue
+        if i == 155:
+            raw('<p class="sol">（1）当 <i>C</i>=45° 时，<i>A</i>=105°．</p>')
+            continue
+        if i == 156:
+            raw('<p class="sol">此时</p>')
+            continue
+        if i in (157, 158, 159, 160, 161, 162):
+            if i == 157:
+                raw('<div class="fqblock">')
+                raw('<p class="eq"><i>a</i>=' + F("b " + sin + " <i>A</i>", sin + " <i>B</i>") + "=" + F(sq("2") + " " + sin + " 105°", sin + " 30°") + "=" + F(sq("2") + " " + sin + "（60°+45°）", sin + " 30°") + "</p>")
+                raw('<p class="eq">' + IND + "=" + F(sq("2") + "（" + sin + " 60°" + cos + " 45°+" + cos + " 60°" + sin + " 45°）", sin + " 30°") + "</p>")
+                raw('<p class="eq">' + IND + "=" + F(sq("2") + "×（" + Fs(sq("3"), "2") + "×" + Fs(sq("2"), "2") + "+" + Fs("1", "2") + "×" + Fs(sq("2"), "2") + "）", Fs("1", "2")) + "=" + sq("3") + "+1．</p>")
+                raw("</div>")
+            continue
+        if i == 163:
+            raw('<p class="sol">（2）当 <i>C</i>=135° 时，<i>A</i>=15°．</p>')
+            continue
+        if i == 164:
+            raw('<p class="sol">此时</p>')
+            continue
+        if i in (165, 166, 167, 168, 169, 170):
+            if i == 165:
+                raw('<div class="fqblock">')
+                raw('<p class="eq"><i>a</i>=' + F("b " + sin + " <i>A</i>", sin + " <i>B</i>") + "=" + F(sq("2") + " " + sin + " 15°", sin + " 30°") + "=" + F(sq("2") + " " + sin + "（45°－30°）", sin + " 30°") + "</p>")
+                raw('<p class="eq">' + IND + "=" + F(sq("2") + "（" + sin + " 45°" + cos + " 30°－" + cos + " 45°" + sin + " 30°）", sin + " 30°") + "</p>")
+                raw('<p class="eq">' + IND + "=" + F(sq("2") + "×（" + Fs(sq("2"), "2") + "×" + Fs(sq("3"), "2") + "－" + Fs(sq("2"), "2") + "×" + Fs("1", "2") + "）", Fs("1", "2")) + "=" + sq("3") + "－1．</p>")
+                raw("</div>")
+            continue
+        if i == 171:
+            raw('<p>由三角函数的性质可知，在区间（0，<i>π</i>）内，余弦函数单调递减，所以利用余弦定理求角，只有一解；正弦函数在区间（0，' + F("π", "2") + "）内单调递增，在区间（" + F("π", "2") + "，<i>π</i>）内单调递减，所以利用正弦定理求角，可能有两解．</p>")
+            continue
+        if i == 172:
+            raw('<p class="grp">练习</p>')
+            raw('<p class="sub" style="padding-left:2em">1．完成下列解三角形问题（角度精确到 1°，边长精确到 1 cm）：</p>')
+            continue
+        if i == 173:
+            raw('<p class="sub" style="padding-left:4em">（1）在△<i>ABC</i> 中，已知 <i>A</i>=60°，<i>B</i>=45°，<i>c</i>=20 cm；</p>')
+            continue
+        if i == 174:
+            raw('<p class="sub" style="padding-left:4em">（2）在△<i>ABC</i> 中，已知 <i>a</i>=20 cm，<i>b</i>=11 cm，<i>B</i>=30°．</p>')
+            continue
+        if i == 175:
+            raw('<p class="sub" style="padding-left:2em">2．（1）在△<i>ABC</i> 中，已知 <i>a</i>=2，<i>c</i>=' + F("2" + sq("3"), "3") + "，<i>A</i>=120°，求 <i>b</i> 和 <i>C</i>；</p>")
+            continue
+        if i == 176:
+            raw('<p class="sub" style="padding-left:4em">（2）在△<i>ABC</i> 中，已知 <i>b</i>=2，<i>A</i>=45°，<i>C</i>=75°，求 <i>c</i>．</p>')
+            continue
+        if i == 177:
+            raw('<p class="sub" style="padding-left:2em">3．在△<i>ABC</i> 中，已知 <i>cos A</i>=' + F("4", "5") + "，<i>B</i>=" + F("π", "3") + "，<i>b</i>=" + sq("3") + "，求 <i>a</i>，<i>c</i>．</p>")
+            continue
+        if i >= 178:
+            break
+    return out
+
+
+def _reshape_645(blocks):
+    """3.余弦定理、正弦定理应用举例（书内页 55–59）。
+
+    坏法：块 178 把小标题「3.余弦定理、正弦定理应用举例」和后面的正文粘成一句；
+    块 179 正文中间插进「经纬仪」三个字（是右下那台仪器的图注串行）；块 186、189
+    的正弦/余弦定理式被抽成「AC=sin［18a0s°in-（γ（β++δγ）+δ）］」这种字行乱序，
+    189 还是个覆盖三项的大根号；块 194 把例 10 的题干和分析粘在一起；块 212 尾、
+    215 里混进了「（第1题）」图注；块 219 把两个题的图注粘成「（第2题）（第3题）」。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>" + h + "</p>")
+
+    sq = _sq
+    F = _frac
+    sin = "<i>sin</i>"
+    cos = "<i>cos</i>"
+
+    for i, blk in enumerate(blocks):
+        if i < 178:
+            continue
+        if i == 178:
+            raw('<p class="h3num">3．余弦定理、正弦定理应用举例</p>')
+            raw('<p>在实践中，我们经常会遇到测量距离、高度、角度等实际问题．解决这类问题，通常需要借助经纬仪以及卷尺等测量角和距离的工具进行测量．</p>')
+            continue
+        if i == 179:
+            raw('<p>具体测量时，我们常常遇到“不能到达”的困难，这就需要设计恰当的测量方案．下面我们通过几道例题来说明这种情况．需要注意的是，题中为什么要给出这些已知条件，而不是其他的条件．事实上，这些条件往往隐含着相应测量问题在某种特定情境和条件限制下的一个测量方案，而且是这种情境与条件限制下的恰当方案．</p>')
+            continue
+        if i == 180:
+            raw(_side2(55, (412, 612, 515, 762), "jyj.png", "经纬仪", 150))
+            continue
+        if i == 181:
+            raw('<div class="example"><p><span class="no">例 9</span><span class="stem">如图 6.4-12，<i>A</i>，<i>B</i> 两点都在河的对岸（不可到达），设计一种测量 <i>A</i>，<i>B</i> 两点间距离的方法，并求出 <i>A</i>，<i>B</i> 间的距离．</span></p></div>')
+            continue
+        if i == 182:
+            raw('<p class="sol">分析：若测量者在 <i>A</i>，<i>B</i> 两点的对岸取定一点 <i>C</i>（称作测量基点），则在点 <i>C</i> 处只能测出∠<i>ACB</i> 的大小，因而无法解决问题．为此，可以再取一点 <i>D</i>，测出线段 <i>CD</i> 的长，以及∠<i>ACD</i>，∠<i>CDB</i>，∠<i>BDA</i>，这样就可借助正弦定理和余弦定理算出距离了．</p>')
+            continue
+        if i == 183:
+            raw(_side2(56, (411, 136, 542, 208), "f6412.png", "图 6.4-12", 225, None))
+            continue
+        if i == 184:
+            continue
+        if i == 185:
+            raw('<p class="nj"><span class="lead">解：</span>如图 6.4-13，在 <i>A</i>，<i>B</i> 两点的对岸选定两点 <i>C</i>，<i>D</i>，测得 <i>CD</i>=<i>a</i>，并且在 <i>C</i>，<i>D</i> 两点分别测得∠<i>BCA</i>=<i>α</i>，∠<i>ACD</i>=<i>β</i>，∠<i>CDB</i>=<i>γ</i>，∠<i>BDA</i>=<i>δ</i>．</p>')
+            continue
+        if i == 186:
+            raw('<p class="sol">在△<i>ADC</i> 和△<i>BDC</i> 中，由正弦定理，得</p>')
+            raw('<p class="eq"><i>AC</i>=' + F("a " + sin + "（<i>γ</i>+<i>δ</i>）", sin + "[180°－（<i>β</i>+<i>γ</i>+<i>δ</i>）]") + "=" + F("a " + sin + "（<i>γ</i>+<i>δ</i>）", sin + "（<i>β</i>+<i>γ</i>+<i>δ</i>）") + "，</p>")
+            raw('<p class="eq"><i>BC</i>=' + F("a " + sin + " <i>γ</i>", sin + "[180°－（<i>α</i>+<i>β</i>+<i>γ</i>）]") + "=" + F("a " + sin + " <i>γ</i>", sin + "（<i>α</i>+<i>β</i>+<i>γ</i>）") + "．</p>")
+            continue
+        if i == 187:
+            raw(_side2(56, (411, 266, 542, 374), "f6413.png", "图 6.4-13", 235, None))
+            continue
+        if i == 188:
+            continue
+        if i == 189:
+            raw('<p class="sol">于是，在△<i>ABC</i> 中，由余弦定理可得 <i>A</i>，<i>B</i> 两点间的距离</p>')
+            raw('<p class="eq"><i>AB</i>=' + sq("<i>AC</i><sup>2</sup>+<i>BC</i><sup>2</sup>－2<i>AC</i>×<i>BC</i> " + cos + " <i>α</i>") + "</p>")
+            raw('<p class="nj" style="text-indent:0;clear:both;white-space:nowrap">= <span class="bigrad">√</span>［ ' + F("<i>a</i><sup>2</sup>" + sin + "<sup>2</sup>（<i>γ</i>+<i>δ</i>）", sin + "<sup>2</sup>（<i>β</i>+<i>γ</i>+<i>δ</i>）") + ' + ' + F("<i>a</i><sup>2</sup>" + sin + "<sup>2</sup><i>γ</i>", sin + "<sup>2</sup>（<i>α</i>+<i>β</i>+<i>γ</i>）") + ' － ' + F("2<i>a</i><sup>2</sup>" + sin + "（<i>γ</i>+<i>δ</i>）" + sin + " <i>γ</i> " + cos + " <i>α</i>", sin + "（<i>β</i>+<i>γ</i>+<i>δ</i>）" + sin + "（<i>α</i>+<i>β</i>+<i>γ</i>）") + ' ］．</p>')
+            continue
+        if i == 190:
+            continue
+        if i == 191:
+            raw('<div class="box think"><div class="tag">思考</div>')
+            raw('<p>在上述测量方案下，还有其他计算 <i>A</i>，<i>B</i> 两点间距离的方法吗？</p>')
+            raw("</div>")
+            continue
+        if i == 192:
+            raw('<p>在测量过程中，我们把根据测量的需要而确定的线段叫做<b>基线</b>，如例 9 中的 <i>CD</i>．为使测量具有较高的精确度，应根据实际需要选取合适的基线长度．一般来说，基线越长，测量的精确度越高．</p>')
+            continue
+        if i == 193:
+            raw('<p>下面看一个测量高度的问题．</p>')
+            continue
+        if i == 194:
+            raw('<div class="example"><p><span class="no">例 10</span><span class="stem">如图 6.4-14，<i>AB</i> 是底部 <i>B</i> 不可到达的一座建筑物，<i>A</i> 为建筑物的最高点．设计一种测量建筑物高度 <i>AB</i> 的方法，并求出建筑物的高度．</span></p></div>')
+            raw('<p class="sol">分析：由锐角三角函数知识可知，只要获得一点 <i>C</i>（点 <i>C</i> 到地面的距离可求）到建筑物的顶部 <i>A</i> 的距离 <i>CA</i>，并测出由点 <i>C</i> 观察 <i>A</i> 的仰角，就可以计算出建筑物的高度．为此，应再选取一点 <i>D</i>，构造另一个含有 <i>CA</i> 的△<i>ACD</i>，并进行相关的长度和角度的测量，然后通过解三角形的方法计算出 <i>CA</i>．</p>')
+            continue
+        if i == 195:
+            raw(_side2(56, (347, 606, 539, 742), "f6414.png", "图 6.4-14", 230, None))
+            continue
+        if i == 196:
+            continue
+        if i == 197:
+            raw('<p class="nj"><span class="lead">解：</span>如图 6.4-14，选择一条水平基线 <i>HG</i>，使 <i>H</i>，<i>G</i>，<i>B</i> 三点在同一条直线上．在 <i>G</i>，<i>H</i> 两点用测角仪器测得 <i>A</i> 的仰角分别是 <i>α</i>，<i>β</i>，<i>CD</i>=<i>a</i>，测角仪器的高是 <i>h</i>．那么，在△<i>ACD</i> 中，由正弦定理，得</p>')
+            raw('<p class="eq"><i>AC</i>=' + F("a " + sin + " <i>β</i>", sin + "（<i>α</i>－<i>β</i>）") + "．</p>")
+            continue
+        if i == 198:
+            raw('<aside class="note"><p>在实际操作时，使 <i>H</i>，<i>G</i>，<i>B</i> 三点共线不是一件容易的事情．你有什么替代方案吗？</p></aside>')
+            continue
+        if i == 199:
+            raw('<p class="sol">所以，这座建筑物的高度为</p>')
+            raw('<div class="fqblock">')
+            raw('<p class="eq"><i>AB</i>=<i>AE</i>+<i>h</i></p>')
+            raw('<p class="eq">' + '<span style="display:inline-block;width:2.6em"></span>' + "=<i>AC</i> " + sin + " <i>α</i>+<i>h</i></p>")
+            raw('<p class="eq">' + '<span style="display:inline-block;width:2.6em"></span>' + "=" + F("a " + sin + " <i>α</i> " + sin + " <i>β</i>", sin + "（<i>α</i>－<i>β</i>）") + "+<i>h</i>．</p>")
+            raw("</div>")
+            continue
+        if i == 200:
+            raw('<p>下面再来看一个测量角度的问题．</p>')
+            continue
+        if i == 201:
+            raw('<div class="example"><p><span class="no">例 11</span><span class="stem">位于某海域 <i>A</i> 处的甲船获悉，在其正东方向相距 20 n mile 的 <i>B</i> 处有一艘渔船遇险后抛锚等待营救．甲船立即前往救援，同时把消息告知位于甲船南偏西 30°，且与甲船相距 7 n mile 的 <i>C</i> 处的乙船．那么乙船前往营救遇险渔船时的目标方向线（由观测点看目标的视线）的方向是北偏东多少度（精确到 1°）？需要航行的距离是多少海里（精确到 1 n mile）？</span></p></div>')
+            continue
+        if i == 202:
+            raw('<p class="sol">分析：首先应根据“正东方向”“南偏西 30°”“目标方向线”等信息，画出示意图．</p>')
+            continue
+        if i == 203:
+            raw('<p class="sol"><span class="lead">解：</span>根据题意，画出示意图（图 6.4-15）．由余弦定理，得</p>')
+            raw('<p class="eq"><i>BC</i><sup>2</sup>=<i>AB</i><sup>2</sup>+<i>AC</i><sup>2</sup>－2<i>AB</i>·<i>AC</i>·' + cos + " 120°</p>")
+            raw('<p class="eq">' + '<span style="display:inline-block;width:4.6em"></span>' + "=20<sup>2</sup>+7<sup>2</sup>－2×20×7×（－" + F("1", "2") + "）=589．</p>")
+            continue
+        if i == 204:
+            raw(_img(57, (174, 550, 314, 636), "f6415.png", 290, "图 6.4-15"))
+            continue
+        if i == 205:
+            raw('<aside class="note"><p>由于题目中没有给出图形，因此正确理解题意、画出示意图，是解决问题的重要环节．</p></aside>')
+            continue
+        if i == 206:
+            continue
+        if i == 207:
+            raw('<p class="sol">于是</p>')
+            continue
+        if i == 208:
+            raw('<p class="eq"><i>BC</i>≈24（n mile）．</p>')
+            continue
+        if i == 209:
+            raw('<p class="sol">由正弦定理，得</p>')
+            continue
+        if i == 210:
+            raw('<p class="eq">' + F(sin + " <i>C</i>", "20") + "=" + F(sin + " 120°", "24") + "，</p>")
+            raw('<p class="nj">于是</p>')
+            raw('<p class="eq">' + sin + " <i>C</i>=" + F("20×" + sin + " 120°", "24") + "=" + F("20×" + F(sq("3"), "2"), "24") + "=" + F("5" + sq("3"), "12") + "．</p>")
+            continue
+        if i == 211:
+            raw('<p class="sol">由于 0°&lt;<i>C</i>&lt;90°，所以 <i>C</i>≈46°．</p>')
+            continue
+        if i == 212:
+            raw('<p class="sol">因此，乙船前往营救遇险渔船时的方向约是北偏东 46°+30°=76°，大约需要航行 24 n mile．</p>')
+            raw('<p class="grp">练习</p>')
+            raw('<p class="sub" style="padding-left:2em">1．如图，一艘船向正北航行，航行速度的大小为 32.2 n mile/h，在 <i>A</i> 处看灯塔 <i>S</i> 在船的北偏东 20° 的方向上．30 min 后，船航行到 <i>B</i> 处，在 <i>B</i> 处看灯塔在船的北偏东 65° 的方向上．已知距离此灯塔 6.5 n mile 以外的海区为航行安全区域，这艘船可以继续沿正北方向航行吗？</p>')
+            raw(_side2(58, (455, 305, 539, 457), "f64q1.png", "（第 1 题）", 180))
+            continue
+        if i == 213:
+            raw('<p class="sub" style="padding-left:2em">2．如图，在山脚 <i>A</i> 测得山顶 <i>P</i> 的仰角为 <i>α</i>，沿倾斜角为 <i>β</i> 的斜坡向上走 <i>a</i> m 到达 <i>B</i> 处，在 <i>B</i> 处测得山顶 <i>P</i> 的仰角为 <i>γ</i>．求证：山高 <i>h</i>=' + F("a " + sin + " <i>α</i> " + sin + "（<i>γ</i>－<i>α</i>）", sin + "（<i>γ</i>－<i>β</i>）") + "．</p>")
+            continue
+        if i == 214:
+            raw(_side2(58, (357, 514, 517, 621), "f64q2c.png", "（第 2 题）", 215))
+            continue
+        if i == 215:
+            raw('<p class="sub" style="padding-left:2em">3．如图，一艘海轮从 <i>A</i> 出发，沿北偏东 75° 的方向航行 67.5 n mile 后到达海岛 <i>B</i>，然后从 <i>B</i> 出发，沿北偏东 32° 的方向航行 54 n mile 后到达海岛 <i>C</i>．如果下次航行直接从 <i>A</i> 出发到达 <i>C</i>，那么这艘船应该沿怎样的方向航行，需要航行的距离是多少？（角度精确到 0.1°，距离精确到 0.01 n mile）</p>')
+            raw(_side2(58, (87, 511, 303, 621), "f64q3c.png", "（第 3 题）", 215))
+            continue
+        if i in (216, 217, 218, 219):
+            continue
+        if i == 220:
+            continue
+        if i >= 221:
+            break
+    return out
+
+
+def _reshape_646(blocks):
+    """习题 6.4（书内页 59–61）：23 题分三组，复习巩固 1–10、综合运用 11–18、
+    拓广探索 19–23。
+
+    坏法：块 223 第 1 题的单位向量式把分母 |AB|、|AC| 抽丢（只剩箭头），块 224
+    单剩一串「ABACABAC」；块 227、228 把四个选项和下一题题干粘成一行；块 240 尾、
+    247 里混进「（第8题）」「（第12题）」图注；块 255 的中线公式抽成
+    「ma=12 √2（b2+c2）-a2」；块 261、267 的根式丢根号；块 267 把（2）（3）和
+    三个高的公式挤成一段。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def item(h):
+        raw('<p class="sub" style="padding-left:2em">%s</p>' % h)
+
+    def sub(h):
+        raw('<p class="sub" style="padding-left:4em">%s</p>' % h)
+
+    def opts(cells):
+        for k in range(0, len(cells), 2):
+            raw('<p class="sub" style="padding-left:4em">%s</p>'
+                % "".join('<span class="qcol">%s</span>' % c for c in cells[k:k + 2]))
+
+    v = _v
+    m = _vm
+    Fr = _frac
+    sq = _sq
+    a2 = "<i>a</i><sup>2</sup>"
+    b2 = "<i>b</i><sup>2</sup>"
+    c2 = "<i>c</i><sup>2</sup>"
+    sA, sB, sC = "<i>sin</i><i>A</i>", "<i>sin</i><i>B</i>", "<i>sin</i><i>C</i>"
+    cA, cB = "<i>cos</i><i>A</i>", "<i>cos</i><i>B</i>"
+    v1 = '%s<sub>1</sub>' % _vb("v")
+    v2 = '%s<sub>2</sub>' % _vb("v")
+    sA_ = '%s<sub><i>A</i></sub>' % _vb("s")
+    sB_ = '%s<sub><i>B</i></sub>' % _vb("s")
+
+    for i, b in enumerate(blocks):
+        if i < 221:
+            continue
+        if i == 221:
+            raw('<h2 class="practice">习题 6.4</h2>')
+            continue
+        if i == 222:
+            raw('<p class="grp">复习巩固</p>')
+            continue
+        if i == 223:
+            uab = Fr(v("A", "B"), m("A", "B"))
+            uac = Fr(v("A", "C"), m("A", "C"))
+            item('1．若非零向量 %s 与 %s 满足（%s+%s）·%s=0，且 %s·%s=%s，<span style="white-space:nowrap">则△<i>ABC</i> 为（　　）．</span>'
+                 % (v("A", "B"), v("A", "C"), uab, uac, v("B", "C"), uab, uac, Fr("1", "2")))
+            continue
+        if i == 224:
+            continue
+        if i == 225 or i == 226:
+            continue
+        if i == 227:
+            opts(["（A）三边均不相等的三角形", "（B）直角三角形",
+                  "（C）底边和腰不相等的等腰三角形", "（D）等边三角形"])
+            item('2．已知 <i>O</i>，<i>N</i>，<i>P</i> 在△<i>ABC</i> 所在平面内，满足 %s=%s=%s，%s+%s+%s=%s，且 %s·%s=%s·%s=%s·%s，则点 <i>O</i>，<i>N</i>，<i>P</i> 依次是△<i>ABC</i> 的（　　）．'
+                 % (m("O", "A"), m("O", "B"), m("O", "C"),
+                    v("N", "A"), v("N", "B"), v("N", "C"), _vb("0"),
+                    v("P", "A"), v("P", "B"), v("P", "B"), v("P", "C"), v("P", "C"), v("P", "A")))
+            raw('<aside class="note"><p>垂心是三角形三条高所在直线的交点．</p></aside>')
+            continue
+        if i == 228:
+            opts(["（A）重心，外心，垂心", "（B）重心，外心，内心",
+                  "（C）外心，重心，垂心", "（D）外心，重心，内心"])
+            item("3．用向量法证明：直径所对的圆周角是直角．")
+            continue
+        if i == 229:
+            item('4．两个粒子 <i>A</i>，<i>B</i> 从同一发射源发射出来，在某一时刻，它们的位移分别为 <span style="white-space:nowrap">%s=（4，3）</span>，<span style="white-space:nowrap">%s=（2，10）</span>．'
+                 % (sA_, sB_))
+            continue
+        if i == 230:
+            sub("（1）写出此时粒子 <i>B</i> 相对粒子 <i>A</i> 的位移 %s；" % _vb("s"))
+            sub("（2）计算 %s 在 %s 上的投影向量．" % (_vb("s"), sA_))
+            continue
+        if i == 231:
+            item('5．一个人在静水中游泳时，速度的大小为 2%s km/h．当他在水流速度的大小为 2 km/h 的河中游泳时，'
+                 % sq("3"))
+            continue
+        if i == 232:
+            sub("（1）如果他垂直游向河对岸，那么他实际沿什么方向前进（角度精确到 1°）？实际前进速度的大小为多少？")
+            continue
+        if i == 233:
+            sub("（2）他必须朝哪个方向游，才能沿与水流垂直的方向前进（角度精确到 1°）？实际前进速度的大小为多少？")
+            continue
+        if i == 234:
+            item("6．在△<i>ABC</i> 中，分别根据下列条件解三角形（角度精确到 1°，边长精确到 1 cm）：")
+            continue
+        if i == 235:
+            sub("（1）<i>a</i>=49 cm，<i>b</i>=26 cm，<i>C</i>=107°；")
+            continue
+        if i == 236:
+            sub("（2）<i>a</i>=9 cm，<i>b</i>=10 cm，<i>c</i>=15 cm．")
+            continue
+        if i == 237:
+            item("7．在△<i>ABC</i> 中，分别根据下列条件解三角形（角度精确到 1°，边长精确到 1 cm）：")
+            continue
+        if i == 238:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（1）<i>A</i>=70°，<i>C</i>=30°，<i>c</i>=20 cm；</span>'
+                '<span class="qcol">（2）<i>b</i>=26 cm，<i>c</i>=15 cm，<i>C</i>=23°．</span></p>')
+            continue
+        if i == 239:
+            item('8．如图，测量河对岸的塔高 <i>AB</i> 时，可以选取与塔底 <i>B</i> 在同一水平面内的两个测量基点 <i>C</i> 与 <i>D</i>．现测得∠<i>BCD</i>=<i>α</i>，∠<i>BDC</i>=<i>β</i>，<i>CD</i>=<i>s</i>，在点 <i>C</i> 测得塔顶 <i>A</i> 的仰角为 <i>θ</i>，求塔高 <i>AB</i>．')
+            raw(_side2(59, (375, 602, 522, 734), "f64x8.png", "（第 8 题）", 200, None))
+            continue
+        if i == 240:
+            item("9．在气象台 <i>A</i> 的正西方向 300 km 处有一台风中心，它正向东北方向移动，移动速度的大小为 40 km/h，距台风中心 250 km 以内的地区都将受到影响．若台风中心的这种移动趋势不变，气象台所在地是否会受到台风的影响？如果会，大约多长时间后受到影响？持续时间有多长（精确到 1 min）？")
+            continue
+        if i == 241:
+            continue
+        if i == 242:
+            item("10．你能用三角形的边和角的正弦表示三角形的面积吗？")
+            continue
+        if i == 243:
+            raw('<p class="grp">综合运用</p>')
+            continue
+        if i == 244:
+            item('11．已知对任意平面向量 %s=（<i>x</i>，<i>y</i>），把 %s 绕其起点沿逆时针方向旋转 <i>θ</i> 角得到向量 %s=（<i>x</i>%s－<i>y</i>%s，<i>x</i>%s+<i>y</i>%s），叫做把点 <i>B</i> 绕点 <i>A</i> 沿逆时针方向旋转 <i>θ</i> 角得到点 <i>P</i>．已知平面内点 <i>A</i>（1，2），点 <i>B</i>（1+%s，2－2%s），把点 <i>B</i> 绕点 <i>A</i> 沿顺时针方向旋转 %s 后得到点 <i>P</i>，求点 <i>P</i> 的坐标．'
+                 % (v("A", "B"), v("A", "B"), v("A", "P"),
+                    '<i>cos</i><i>θ</i>', '<i>sin</i><i>θ</i>', '<i>sin</i><i>θ</i>', '<i>cos</i><i>θ</i>',
+                    sq("2"), sq("2"), Fr("<i>π</i>", "4")))
+            continue
+        if i == 245:
+            item('12．如图，在△<i>ABC</i> 中，已知 <i>AB</i>=2，<i>AC</i>=5，∠<i>BAC</i>=60°，<i>BC</i>，<i>AC</i> 边上的两条中线 <i>AM</i>，<i>BN</i> 相交于点 <i>P</i>，求∠<i>MPN</i> 的余弦值．')
+            raw(_side2(60, (418, 212, 533, 268), "f64x12.png", "（第 12 题）", 210, None))
+            continue
+        if i == 246:
+            continue
+        if i == 247:
+            item('13．一条河的两岸平行，河的宽度 <i>d</i>=500 m，一艘船从河岸边的 <i>A</i> 处出发到河对岸．已知船在静水中的速度 %s 的大小为 %s=10 km/h，水流速度 %s 的大小为 %s=2 km/h．如果要使船行驶的时间最短，那么船行驶的距离与合速度的大小的比值必须最小．'
+                 % (v1, m(v1), v2, m(v2)))
+            continue
+        if i == 248:
+            raw("<p>此时我们分三种情况讨论：</p>")
+            continue
+        if i == 249:
+            sub("（1）当船逆流行驶，与水流成钝角时；")
+            continue
+        if i == 250:
+            sub("（2）当船顺流行驶，与水流成锐角时；")
+            continue
+        if i == 251:
+            sub("（3）当船垂直于对岸行驶，与水流成直角时．")
+            continue
+        if i == 252:
+            raw("<p>请同学们计算上面三种情况下船行驶的时间，判断是否当船垂直于对岸行驶，与水流成直角时所用时间最短．</p>")
+            continue
+        if i == 253:
+            raw("<p></p>")
+            continue
+        if i == 254:
+            item('14．一条东西方向的河流两岸平行，河宽 250 m，水流的速度为向东 2%s km/h．一艘小货船准备从河的南岸码头 <i>A</i> 处出发，航行到位于河对岸 <i>B</i>（<i>AB</i> 与河的方向垂直）的正西方向并且与 <i>B</i> 相距 250%s m 的码头 <i>C</i> 处卸货．若水流的速度与小货船航行的速度的合速度的大小为 6 km/h，则当小货船的航程最短时，求合速度的方向，并求此时小货船航行速度的大小．'
+                 % (sq("3"), sq("3")))
+            continue
+        if i == 255:
+            ma = "<i>m</i><sub><i>a</i></sub>"
+            mb = "<i>m</i><sub><i>b</i></sub>"
+            mc = "<i>m</i><sub><i>c</i></sub>"
+            item("15．△<i>ABC</i> 的三边分别为 <i>a</i>，<i>b</i>，<i>c</i>，边 <i>BC</i>，<i>CA</i>，<i>AB</i> 上的中线分别记为 %s，%s，%s，利用余弦定理证明" % (ma, mb, mc))
+            raw('<p class="eq">%s=%s%s，</p>' % (ma, Fr("1", "2"), sq("2（%s+%s）－%s" % (b2, c2, a2))))
+            raw('<p class="eq">%s=%s%s，</p>' % (mb, Fr("1", "2"), sq("2（%s+%s）－%s" % (a2, c2, b2))))
+            raw('<p class="eq">%s=%s%s．</p>' % (mc, Fr("1", "2"), sq("2（%s+%s）－%s" % (a2, b2, c2))))
+            continue
+        if i in (256, 257, 258):
+            continue
+        if i == 259:
+            item("16．在△<i>ABC</i> 中，求证：<i>c</i>（<i>a</i>%s－<i>b</i>%s）=%s－%s．" % (cB, cA, a2, b2))
+            continue
+        if i == 260:
+            item("17．证明：设三角形的外接圆的半径是 <i>R</i>，则 <i>a</i>=2<i>R</i>%s，<i>b</i>=2<i>R</i>%s，<i>c</i>=2<i>R</i>%s．" % (sA, sB, sC))
+            continue
+        if i == 261:
+            item("18．利用第 10 题的结论，证明三角形的面积公式")
+            raw('<p class="eq">%s=%s%s%s</p>' % ("<i>S</i>", Fr("1", "2"), a2, Fr("%s %s" % (sB, sC), sA)))
+            continue
+        if i == 262:
+            raw('<p class="grp">拓广探索</p>')
+            continue
+        if i == 263:
+            item("19．如图，在▱<i>ABCD</i> 中，点 <i>E</i>，<i>F</i> 分别是 <i>AD</i>，<i>DC</i> 边的中点，<i>BE</i>，<i>BF</i> 分别与 <i>AC</i> 交于 <i>R</i>，<i>T</i> 两点，你能发现 <i>AR</i>，<i>RT</i>，<i>TC</i> 之间的关系吗？用向量方法证明你的结论．")
+            raw(_side2(61, (378, 82, 520, 168), "f64x19.png", "（第 19 题）", 235, None))
+            continue
+        if i == 264:
+            item("20．已知△<i>ABC</i> 的三个角 <i>A</i>，<i>B</i>，<i>C</i> 的对边分别为 <i>a</i>，<i>b</i>，<i>c</i>，设 <i>p</i>=%s（<i>a</i>+<i>b</i>+<i>c</i>），求证：" % Fr("1", "2"))
+            continue
+        if i == 265:
+            continue
+        if i == 266:
+            sub("（1）三角形的面积 <i>S</i>=%s；" % sq("<i>p</i>（<i>p</i>－<i>a</i>）（<i>p</i>－<i>b</i>）（<i>p</i>－<i>c</i>）"))
+            continue
+        if i == 267:
+            sub("（2）若 <i>r</i> 为三角形的内切圆半径，则")
+            raw('<p class="eq"><i>r</i>=%s；</p>' % sq(Fr("（<i>p</i>－<i>a</i>）（<i>p</i>－<i>b</i>）（<i>p</i>－<i>c</i>）", "<i>p</i>")))
+            sub("（3）把边 <i>BC</i>，<i>AC</i>，<i>AB</i> 上的高分别记为 <i>h</i><sub><i>a</i></sub>，<i>h</i><sub><i>b</i></sub>，<i>h</i><sub><i>c</i></sub>，则")
+            rad = sq("<i>p</i>（<i>p</i>－<i>a</i>）（<i>p</i>－<i>b</i>）（<i>p</i>－<i>c</i>）")
+            raw('<p class="eq">%s=%s%s，</p>' % ("<i>h</i><sub><i>a</i></sub>", Fr("2", "<i>a</i>"), rad))
+            raw('<p class="eq">%s=%s%s，</p>' % ("<i>h</i><sub><i>b</i></sub>", Fr("2", "<i>b</i>"), rad))
+            raw('<p class="eq">%s=%s%s．</p>' % ("<i>h</i><sub><i>c</i></sub>", Fr("2", "<i>c</i>"), rad))
+            continue
+        if i in (268, 269, 270, 271):
+            continue
+        if i == 272:
+            item("21．如图，为了测量两山顶 <i>M</i>，<i>N</i> 间的距离，飞机沿水平方向在 <i>A</i>，<i>B</i> 两点进行测量，<i>A</i>，<i>B</i>，<i>M</i>，<i>N</i> 在同一个铅垂平面内．请设计一个测量方案，包括：")
+            raw(_side2(61, (336, 383, 500, 468), "f64x21.png", "（第 21 题）", 250, None))
+            continue
+        if i == 273 or i == 274:
+            continue
+        if i == 275:
+            sub("（1）指出要测量的数据（用字母表示，并标示在图中）；")
+            continue
+        if i == 276:
+            sub("（2）用文字和公式写出计算 <i>M</i>，<i>N</i> 间的距离的步骤．")
+            continue
+        if i == 277:
+            item("22．已知 <i>a</i>，<i>b</i>，<i>c</i> 分别为△<i>ABC</i> 三个内角 <i>A</i>，<i>B</i>，<i>C</i> 的对边，且 <i>a</i>%s+%s<i>a</i>%s－<i>b</i>－<i>c</i>=0．"
+                 % (cA, sq("3"), sC))
+            continue
+        if i == 278:
+            raw('<p class="sub" style="padding-left:4em"><span class="qcol">（1）求 <i>A</i>；</span>'
+                '<span class="qcol">（2）若 <i>a</i>=2，且△<i>ABC</i> 的面积为 %s，求 <i>b</i>，<i>c</i>．</span></p>'
+                % sq("3"))
+            continue
+        if i == 279:
+            item("23．根据实际需要，利用本节所学的知识完成一次有关测量的实习作业，并写出实习报告（包括测量问题、测量工具、测得数据和计算过程及结论）．")
             continue
     return out
 
