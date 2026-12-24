@@ -1160,18 +1160,10 @@ function bbox(g){
 function rulerDisplay(g, li, compact){
   const s = g.ruler[li] || "";
   if(!s) return s;
+  if(g.k !== "cn") return s;
   if(/幼儿园\s*[小中大]/.test(s)) return compact ? "幼" : "幼儿园";
-  let m = s.match(/([一二三四五六七八九十]+)年级\s*[上下]/);
+  const m = s.match(/([一二三四五六七八九十]+)年级\s*[上下]/);
   if(m) return m[1] + "年级";
-  if(g.k === "mb"){
-    m = s.match(/^(\d+)\s*岁$/);
-    if(m){
-      const age = +m[1];
-      if(age === 15) return "十年级";
-      if(age === 16) return "十一年级";
-      if(age === 17) return "十二年级";
-    }
-  }
   return s;
 }
 function drawRuler(g){
