@@ -25,7 +25,17 @@
 <script>
 (function(){
   var D = JSON.parse(document.getElementById('data').textContent);
-  var CN = ['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
+  var CN1 = ['','一','二','三','四','五','六','七','八','九'];
+  // 讲号中文：1—99（24 讲、40 讲都能对上，不会出现 undefined）
+  function cn(n){
+    n = n | 0;
+    if (n <= 0) return String(n);
+    if (n < 10) return CN1[n];
+    if (n === 10) return '十';
+    if (n < 20) return '十' + CN1[n - 10];
+    var t = Math.floor(n / 10), r = n % 10;
+    return CN1[t] + '十' + (r ? CN1[r] : '');
+  }
   function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function stars(n){ n = Math.max(0, Math.min(5, n|0)); return '★'.repeat(n) + '☆'.repeat(5 - n); }
   function el(tag, cls, html){
@@ -63,7 +73,7 @@
   var toc = el('div', 'toc');
   D.topics.forEach(function(t){
     var row = el('div');
-    row.appendChild(el('div', 'n', '第' + CN[t.no] + '讲'));
+    row.appendChild(el('div', 'n', '第' + cn(t.no) + '讲'));
     row.appendChild(el('div', null, esc(t.title)));
     if (t.unit_cn) row.appendChild(el('div', 'u', '第' + t.unit_cn + '单元'));
     else row.appendChild(el('div', 'u a', '教材无此单元'));
@@ -86,7 +96,7 @@
     lec.id = t.id;
 
     var head = el('div', 'lec-head');
-    head.appendChild(el('span', 'no', '第' + CN[t.no] + '讲'));
+    head.appendChild(el('span', 'no', '第' + cn(t.no) + '讲'));
     head.appendChild(el('h2', null, esc(t.title)));
     head.appendChild(el('span', 'star', stars(t.star)));
     lec.appendChild(head);
@@ -151,13 +161,13 @@
     }
 
     var fl = el('div', 'foot-line');
-    fl.appendChild(el('span', null, esc(D.book_short) + ' · 内容拓展 · 第' + CN[t.no] + '讲 ' + esc(t.title)));
+    fl.appendChild(el('span', null, esc(D.book_short) + ' · 内容拓展 · 第' + cn(t.no) + '讲 ' + esc(t.title)));
     fl.appendChild(el('span', null, '姓名／日期：＿＿＿＿＿＿'));
     lec.appendChild(fl);
 
     /* 答案页 */
     var ans = el('div', 'sheet ans');
-    ans.appendChild(el('h3', null, '第' + CN[t.no] + '讲　' + esc(t.title) + '　参考答案'));
+    ans.appendChild(el('h3', null, '第' + cn(t.no) + '讲　' + esc(t.title) + '　参考答案'));
     var ol = el('ol');
     t.drills.forEach(function(d){
       var li = el('li');
@@ -185,7 +195,7 @@
   /* 工具栏目录 */
   var tocBar = document.getElementById('toc');
   D.topics.forEach(function(t){
-    var a = el('a', null, '第' + CN[t.no] + '讲 ' + esc(t.title));
+    var a = el('a', null, '第' + cn(t.no) + '讲 ' + esc(t.title));
     a.href = '#' + t.id;
     tocBar.appendChild(a);
   });

@@ -114,7 +114,10 @@ def build_one(book: str) -> None:
                 lessons[host].setdefault("addlAttach", []).append(t)
                 host_n[host] = host_n.get(host, 0) + 1
             else:
-                print(f"  ! {t['id']} 找不到宿主课 {host}")
+                # 教材里没有对应单元的讲（unit 为 null）本来就没有宿主课，走 addl-index，
+                # 不算错；有单元却找不到宿主才是数据写错了。
+                if t.get("unit"):
+                    print(f"  ! {t['id']} 找不到宿主课 {host}")
         # 一页可能挂多讲（《棉花姑娘》就挂 2 讲），按讲号排，读起来跟讲序一致
         for lid, pack in lessons.items():
             if pack.get("addlAttach"):
@@ -123,29 +126,43 @@ def build_one(book: str) -> None:
         # 册级总表：一个只读的「目录页」，把各讲按单元摊平。左栏不再有讲N 行，
         # 家长想「这册一共几讲、都挂在哪一课」时全靠这一页。
         groups = []
+        first = lambda t, k: ((t.get("anchor") or [{}])[0] or {}).get(k)
+
+        def row(t):
+            return {
+                "id": t["id"], "no": t["no"], "title": t["title"], "line": t.get("line", ""),
+                "band": t["band"], "quiz": len(t.get("quiz") or []), "drills": len(t.get("drills") or []),
+                "star": t.get("star"),
+                "anchor": first(t, "title") or "", "page": first(t, "page"),
+                "host": t.get("host"), "host_title": first(t, "title") or "",
+            }
+
         for u in index["units"]:
             here = sorted([t for t in topics if t["unit"] == u["unit_id"]],
                           key=lambda x: x.get("order", x["no"]))
             if not here:
                 continue
-            first = lambda t, k: ((t.get("anchor") or [{}])[0] or {}).get(k)
             # 目录里的单元名偶有「第一单元·识字·识字」这种尾巴重复，只在显示时收一次
             uname = re.sub(r"((?:·[^·]+))\1+$", r"\1", (u["name"] or u["unit_id"]))
             groups.append({
                 "unit_id": u["unit_id"], "name": uname,
-                "topics": [{
-                    "id": t["id"], "no": t["no"], "title": t["title"], "line": t.get("line", ""),
-                    "band": t["band"], "quiz": len(t.get("quiz") or []), "drills": len(t.get("drills") or []),
-                    "star": t.get("star"),
-                    "anchor": first(t, "title") or "", "page": first(t, "page"),
-                    "host": t.get("host"), "host_title": first(t, "title") or "",
-                } for t in here],
+                "topics": [row(t) for t in here],
+            })
+        # 教材里确实没有对应单元的讲（unit 为 null）：单独一组，不去硬挂某一课。
+        # 它们的全文挂到 addl-index 这一页自己的「内容拓展」页签里（见 lessons["addl-index"]
+        # 的 addlAttach），总表点一行就跳到那一讲，读法与挂了单元的一样。
+        orphans = sorted([t for t in topics if not t.get("unit")], key=lambda x: x.get("order", x["no"]))
+        if orphans:
+            groups.append({
+                "unit_id": "__none__", "name": "教材没有对应单元（选修）",
+                "topics": [row(t) for t in orphans],
             })
         lessons["addl-index"] = {
             "content": {"lesson_id": "addl-index", "title": "课外专项 · 总表", "type": "addl",
                         "unit": "", "source_pages": {"printed_start": None, "printed_end": None},
                         "blocks": []},
             "knowledge": {"points": []}, "extras": [], "homo": [], "addlIndex": True,
+            "addlAttach": orphans,
         }
         lines = []
         for t in topics:

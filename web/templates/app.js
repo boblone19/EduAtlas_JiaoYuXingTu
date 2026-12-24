@@ -965,11 +965,16 @@
     curTab = "explore";
     setTabs("index");
     var meta = D.addl || {}, ix = meta.index || {}, groups = ix.groups || [];
+    /* 教材里没有对应单元的那些讲单独成组（unit_id 为 __none__），不占「挂在 N 个单元」里的 N */
+    var unitGroups = groups.filter(function (g) { return g.unit_id !== "__none__"; });
+    var freeGroups = groups.filter(function (g) { return g.unit_id === "__none__"; });
+    var freeN = 0;
+    freeGroups.forEach(function (g) { freeN += g.topics.length; });
     $("#l-title").textContent = "课外专项 · 总表";
     $("#l-sub").textContent = [
       "非教材 · 本册 " + meta.count + " 讲",
       "判分题 " + (ix.quiz || 0) + " 道",
-      "挂在 " + groups.length + " 个单元"
+      "挂在 " + unitGroups.length + " 个单元" + (freeN ? " · 另有 " + freeN + " 讲教材里没有对应单元" : "")
     ].join(" · ");
     document.title = "课外专项总表 · " + D.bookName;
 
@@ -985,7 +990,8 @@
     banner.appendChild(el("b", null, "课外专项总表"));
     banner.appendChild(el("span", null,
       "这一册的专项不是教材内容，也不单独成课：每一讲都挂在教材里点得到它的那一课（课后题 / 园地 / 习作），"
-      + "右栏那一课多一个「内容拓展」页签，讲方法 → 当场判分 → 做错的进错题本。这里把 " + (meta.count || 0) + " 讲一次看全。"));
+      + "右栏那一课多一个「内容拓展」页签，讲方法 → 当场判分 → 做错的进错题本。这里把 " + (meta.count || 0) + " 讲一次看全。"
+      + (freeN ? "教材里确实没有对应单元的 " + freeN + " 讲单列在最后一组，点开就在这页读。" : "")));
     var pBook = el("a", "addl-print-lnk", "打印整册练习纸 · A4（每讲一页题 + 一页答案）→");
     pBook.href = PRINT_PAGE;
     pBook.target = "_blank";
@@ -1056,13 +1062,17 @@
           row.appendChild(el("span", "no", "讲" + t.no));
           var mid = el("span", "mid");
           mid.appendChild(el("b", null, t.title));
-          var bits = [t.line, t.band === "阅" ? "阅读方法" : "基础知识"];
+          var bits = [t.line, addlBandTxt(t.band)];
           if (t.anchor) bits.push("挂《" + t.anchor + "》" + (t.page ? " p" + t.page : "") + " 的「内容拓展」");
           mid.appendChild(el("em", null, bits.join(" · ")));
           row.appendChild(mid);
           if (t.star) row.appendChild(starChip(t.star));
           row.appendChild(el("span", "cnt", "讲义题 " + t.drills + " · 判分 " + t.quiz));
-          row.onclick = function () { goAddl(t.id); };
+          row.onclick = function () {
+            /* 教材里没有对应单元的讲没有宿主课（host 为空），全文就渲染在这一页最后那一组里：
+               点行是「滚到它」而不是「换课」，否则 renderLesson 会把总表再画一遍。 */
+            if (!t.host) { showFree(t.id); } else { goAddl(t.id); }
+          };
           list.appendChild(row);
         });
         body.appendChild(list);
@@ -1089,6 +1099,31 @@
         });
         body.appendChild(box);
       }
+
+      /* 教材里没有对应单元的讲：全文直接排在这一页，不硬挂某一课（也没有那一课的右栏位置）。
+         点上面那一组的行就滚到这里，读法、判分、错题本、打印和挂了单元的一样。 */
+      freeGroups.forEach(function (g) {
+        var fh = el("div", "aidx-uhead");
+        fh.appendChild(el("span", "n", g.name));
+        fh.appendChild(el("em", null, g.topics.length + " 讲"));
+        body.appendChild(fh);
+        body.appendChild(el("p", "empty",
+          "这几讲在这一册教材里找不到「非它不可」的锚点——课后题、课文原句、园地练习里都没有它的落点，"
+          + "所以不硬挂某一课。全文就排在这里，读法、判分、错题本和挂了单元的讲一样。"));
+        g.topics.forEach(function (t) {
+          var f = findAddl(t.id);
+          if (f) body.appendChild(addlSection(f.topic));
+        });
+      });
+    }
+
+    function showFree(id) {
+      var box = document.getElementById("addl-" + id);
+      if (!box) return;
+      var top = box.getBoundingClientRect().top + window.scrollY - 14;
+      window.scrollTo(0, top);
+      box.classList.add("flash");
+      setTimeout(function () { box.classList.remove("flash"); }, 1600);
     }
 
     /* 按能力线：一册摊成 N 条枝，叶是讲，点叶子进它挂的那一课的「拓展」。
@@ -1129,6 +1164,11 @@
   /* 内容拓展页签里的一节（一讲）。整讲内容都在这里，不再另开一页：
      头是讲名、出处与难度星，下面是「为什么挂在这一课 → 要做到 → 方法 → 词语库 → 易错 → 讲义上的题 → 锚点」，
      末尾两个按钮把「练一练」和「方法树」就地展开，不切页签、不换页。 */
+  /* 板块名：基 / 阅 / 作 三科一套说法，不按二元猜 */
+  function addlBandTxt(b) {
+    return b === "阅" ? "阅读方法" : (b === "作" ? "习作" : "基础知识");
+  }
+
   function addlSection(t) {
     var sec = el("section", "addl-sec");
     sec.id = "addl-" + t.id;
@@ -1136,12 +1176,12 @@
     head.appendChild(el("span", "idx", "讲" + t.no));
     head.appendChild(el("b", null, t.title));
     head.appendChild(el("em", null,
-      [t.line, t.band === "阅" ? "阅读方法" : "基础知识", addlOrigin(t)]
+      [t.line, addlBandTxt(t.band), addlOrigin(t)]
         .filter(Boolean).join(" · ")));
     /* D-274：讲也有难度星，和知识扩展卡同一套（★实心＝难度，☆空心） */
     if (t.star) head.appendChild(starChip(t.star));
     sec.appendChild(head);
-    if (t.why) sec.appendChild(el("div", "addl-why", "为什么挂在这一课：" + t.why));
+    if (t.why) sec.appendChild(el("div", "addl-why", (t.unit ? "为什么挂在这一课：" : "为什么没挂单元：") + t.why));
     var panel = sec;
 
     if ((t.goals || []).length) {
