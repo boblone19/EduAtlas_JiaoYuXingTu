@@ -113,6 +113,10 @@ p.grp::before{content:"◎";margin-right:8px;font-size:13px;font-weight:400}
 h1.sec.mid{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
 /* 复习参考题里那种长填空：教材横线约 4.4em，比正文 span.fill 的 2.4em 长一截 */
 span.fill.fill5{width:4.4em}
+/* 第一章第 4 题那四问的填空更宽（从「的」一路到「；」，约 8em） */
+span.fill.fill8{width:7.5em}
+/* 第 12（1）题那串等式：教材竖排，第二行起与等号左侧对齐（不是与「（1）」对齐） */
+p.sub.q12{padding-left:3.9em;text-indent:-1.9em}
 /* 一题四小问：教材排两列，列宽各半、左边不留缩进 */
 span.qcol{display:inline-block;width:47%;vertical-align:top;text-indent:0}
 /* 第 8 题的对照表：三列全格线，前两行浅蓝底，末行是一整块空白留着让学生填。

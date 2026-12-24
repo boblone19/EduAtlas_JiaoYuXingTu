@@ -39,7 +39,7 @@ SECTIONS = [
     ("1.2", 14, 16, "集合间的基本关系"),
     ("1.3", 17, 23, "集合的基本运算"),
     ("1.4", 24, 32, "充分条件与必要条件"),
-    ("1.5", 33, 40, "全称量词与存在量词"),
+    ("1.5", 33, 39, "全称量词与存在量词"),
     ("2.1", 44, 50, "等式性质与不等式性质"),
     ("2.2", 51, 56, "基本不等式"),
     ("2.3", 57, 62, "二次函数与一元二次方程、不等式"),
@@ -49,13 +49,15 @@ SKIP = set()             # 1.2 已进管线（原人工定稿页在 D-346 之前
 # 章末的「小结 + 复习参考题」不属于任何一节，单独一页（章卡和左栏里挂在章内所有节之后）。
 # 范围按书内页给：(章号, 起始书内页, 结束书内页, 标题)。
 SUMMARIES = [
+    ("1", 40, 42, "小结 · 复习参考题"),
     ("2", 63, 65, "小结 · 复习参考题"),
 ]
 
-# 1.5 的最后一句「…使我们」在节末页断行，续句在下一页首行；抽取范围多给一页，
-# 但只收到「请你带着下面的问题」之前的续句，后面的全章复习引导语不属于本节。
-EXTRA = {"1.5": (33, 41)}
-STOP_TEXT = {"1.5": "请你带着下面的问题"}
+# 1.5 的最后一句「…使我们」原本跨到下一页首行，抽取范围多给一页再按引导语截断。
+# 第一章小结单独成页（SUMMARIES）之后不需要了：1.5 到书内页 39 就完整收尾，
+# 再往后给一页会把「一、本章知识结构」「二、回顾与思考」整段吃进 1.5 页尾。
+EXTRA = {}
+STOP_TEXT = {}
 
 BOX_CLS = {"观察": "observe", "思考": "think", "探究": "explore"}
 
@@ -702,7 +704,127 @@ def _q4():
 
 
 def _reshape_sum(ch, blocks):
-    """章末「小结 + 复习参考题」页的整形。
+    """章末「小结 + 复习参考题」页的整形。两章的题面形态差得远，按章分派。"""
+    return _sum1(blocks) if ch == "1" else _sum2(blocks)
+
+
+def _q1_1():
+    """第一章复习参考题第 1 题：教材把 (1)(2) 并排成一行、(3) 单起一行。"""
+    return ('<p class="sub"><span class="qcol">（1）A=｛x|x<sup>2</sup>=9｝；</span>'
+            '<span class="qcol">（2）B=｛x∈N|1≤x≤2｝；</span></p>')
+
+
+def _q4_1():
+    """第一章复习参考题第 4 题：四问各留一条长横线，教材上约 8em。
+    抽取出来是「的       ；」，fillify 只会补 2.4em 的短横线，四问读不出要填多长。"""
+    f = '<span class="fill fill8"></span>'
+    return (
+        '<p class="sub">（1）三角形两边上的高相等是这个三角形为等腰三角形的%s；</p>'
+        '<p class="sub">（2）x∈A 是 x∈A∪B 的%s；</p>'
+        '<p class="sub">（3）x∈A 是 x∈A∩B 的%s；</p>'
+        '<p class="sub">（4）x，y 为无理数是 x+y 为无理数的%s．</p>'
+    ) % (f, f, f, f)
+
+
+def _q12_1():
+    """第一章复习参考题第 12（1）题：教材竖排五个等式 + 省略号，抽取挤成了一行。"""
+    rows = ["1=1<sup>2</sup>", "1+3=2<sup>2</sup>", "1+3+5=3<sup>2</sup>",
+            "1+3+5+7=4<sup>2</sup>", "1+3+5+7+9=5<sup>2</sup>", "……"]
+    body = "，<br>".join(rows[:-1]) + "，<br>" + rows[-1]
+    return '<p class="sub q12">（1）%s</p>' % body
+
+
+def _sum1(blocks):
+    """第一章「小结 + 复习参考题 1」（书内页 40–42）。
+
+    与第二章同一套页面分工，但题面形态完全不同：
+    ① 知识结构框图占满整幅、右边一列竖框一直压到 y≈310，而「二、回顾与思考」标题的
+       顶边就在 294 一带——收紧下沿会切断竖框，所以改成整幅裁 + 把标题那一条涂白；
+    ② 第 4 题四问是长横线填空、第 12（1）题是竖排等式，抽取都还原不了，按原页手写；
+    ③ 第 11 题被版心切成两块（后半句成了独立一段）、第 12 题末尾混进了图注。
+    """
+    figs, kept = {}, []
+    for b in blocks:
+        if b["kind"] == "figure" and b["page"] != 40:   # 40 的知识结构框图留在正文流里
+            figs[b["page"]] = b
+            continue
+        kept.append(b)
+
+    out, review_started, pend11 = [], False, None
+    for b in kept:
+        k = b["kind"]
+        t = b.get("text") or ""
+
+        if k == "figure" and b["page"] == 40:
+            b = dict(b)
+            # 「二、回顾与思考」标题压在结构图右下方的空白里，涂白比收下沿安全：
+            # 右边那列竖框「全称量词命题和存在量词命题的否定」一直排到 310。
+            b["mask"] = list(b.get("mask") or []) + [(90, 294, 280, 320)]
+            out.append({"kind": "h2", "text": "一、本章知识结构"})
+            out.append(b)
+            continue
+
+        if k == "para":
+            if t.startswith("......"):       # 省略号已经并进第 12（1）的竖排里
+                continue
+            if pend11 is not None:           # 第 11 题被版心切断的后半句
+                pend11["text"] += t
+                out.append(pend11)
+                pend11 = None
+                continue
+            if not review_started:
+                review_started = True
+                out.append({"kind": "h2", "text": "二、回顾与思考"})
+            out.append(b)
+            continue
+
+        if k == "h2" and t.startswith("复习参考题"):
+            out.append({"kind": "raw", "html": '<h1 class="sec mid">复习参考题 1</h1>'})
+            out.append({"kind": "h3", "text": "复习巩固"})
+            continue
+
+        if k == "item" and t.startswith("（1）A="):
+            out.append({"kind": "raw", "html": _q1_1()})
+            continue
+
+        if k == "item" and t.startswith("4.请用"):
+            out.append(b)
+            out.append({"kind": "raw", "html": _q4_1()})
+            continue
+        if k == "item" and t.startswith(("（1）三角形两边上的高", "（2）x∈A是x∈A∪B",
+                                         "（3）x∈A是x∈A∩B", "（4）x，y为无理数")):
+            continue
+
+        if k == "item" and t.startswith("8.已知集合A"):
+            out.append({"kind": "h3", "text": "综合运用"})
+            out.append(b)
+            continue
+
+        if k == "item" and t.startswith("11.学校举办运动会"):
+            out.append({"kind": "h3", "text": "拓广探索"})
+            pend11 = dict(b)
+            continue
+
+        if k == "item" and t.startswith("12.根据下述事实"):
+            out.append(b)
+            # 图注「（第 12（2）题）」被并进了第 12（1）那一块，图本身排在数列右侧
+            out.append({"kind": "raw", "html": _figside(figs.pop(42), "（第 12（2）题）", fit=True)})
+            continue
+        if k == "item" and t.startswith("（1）1=1"):
+            out.append({"kind": "raw", "html": _q12_1()})
+            continue
+        if k == "item" and t.startswith("（2）如图，在△ABC中"):
+            out.append({"kind": "raw", "html": '<div style="clear:both"></div>'})
+            out.append(b)
+            continue
+
+        out.append(b)
+
+    return out
+
+
+def _sum2(blocks):
+    """第二章「小结 + 复习参考题 2」（书内页 63–65）。
 
     这一页和节页有三处结构性差别，都得在这一层处理：
     ① 四个小标题里只有「复习参考题 2」取得到字（其余是标题字，字框在、字不在），
