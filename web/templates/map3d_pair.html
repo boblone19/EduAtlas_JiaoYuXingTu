@@ -81,6 +81,8 @@
   #card li:before{content:"";position:absolute;left:0;top:11px;width:4px;height:4px;
     border-radius:50%;background:#3f6a76}
   #card li .pg{float:right;margin-left:8px;color:#7b98a8;font-size:10.5px;letter-spacing:.02em}
+  #card li .pg.hard{color:#9ccbe8}
+  #card li .pg.soft{color:#6f8792}
   #card .star-link{cursor:pointer;color:#d3e6ef}
   #card .star-link:hover{color:#ffffff}
   #card .star-link .star-link-name{display:inline-block;max-width:218px;overflow:hidden;
@@ -1482,15 +1484,17 @@ function selectStar(gi, ti){
   syncUrl();
 }
 function showStarCard(g, p){
-  const pre = (g.edges||[]).filter(e=>e[1]===p.i).map(e=>e[0]);
-  const post = (g.edges||[]).filter(e=>e[0]===p.i).map(e=>e[1]);
-  const starLink = (ti, role) => {
+  const relRows = (es, direction) => es.map(e=>({ ti: direction === "pre" ? e[0] : e[1], hard: !!e[2] }));
+  const pre = relRows((g.edges||[]).filter(e=>e[1]===p.i), "pre").sort((a,b)=>Number(b.hard)-Number(a.hard));
+  const post = relRows((g.edges||[]).filter(e=>e[0]===p.i), "post").sort((a,b)=>Number(b.hard)-Number(a.hard));
+  const starLink = (row, role) => {
+    const ti = row.ti;
     const tp = g.pts[ti];
     const tc = g.cells[tp.c] || {};
     const full = tp.zh || tp.n;
-    const tip = `${g.title} · ${tc.bk || ""} · ${tc.nm || ""} · ${role}`;
+    const tip = `${g.title} · ${tc.bk || ""} · ${tc.nm || ""} · ${row.hard ? "硬" : "软"}${role}`;
     return `<li class="star-link" onclick="selectStar(${g.i},${ti})" title="${esc(tip)}">` +
-      `<span class="star-link-name">${esc(full)}</span><span class="pg">${role}</span></li>`;
+      `<span class="star-link-name">${esc(full)}</span><span class="pg ${row.hard ? "hard" : "soft"}">${row.hard ? "硬" : "软"}</span></li>`;
   };
   const moreNote = (total, role) => total > STAR_LIST_LIMIT
     ? `<div class="more">还有 ${total - STAR_LIST_LIMIT} 个${role}星点未展开</div>` : "";
@@ -1510,9 +1514,9 @@ function showStarCard(g, p){
     ${covNote(g, p)}
     ${attributionNote(g, p)}
     <div class="k">引 力 · 先 会（${pre.length}）</div>
-    ${pre.length ? `<ul>${pre.slice(0,STAR_LIST_LIMIT).map(i=>starLink(i,"先会")).join("")}</ul>` + moreNote(pre.length,"先会") : epNote(p.ep)}
+    ${pre.length ? `<ul>${pre.slice(0,STAR_LIST_LIMIT).map(row=>starLink(row,"先会")).join("")}</ul>` + moreNote(pre.length,"先会") : epNote(p.ep)}
     <div class="k">引 力 · 解 锁（${post.length}）</div>
-    ${post.length ? `<ul>${post.slice(0,STAR_LIST_LIMIT).map(i=>starLink(i,"解锁")).join("")}</ul>` + moreNote(post.length,"解锁")
+    ${post.length ? `<ul>${post.slice(0,STAR_LIST_LIMIT).map(row=>starLink(row,"解锁")).join("")}</ul>` + moreNote(post.length,"解锁")
                   : `<div style="color:#718995;font-size:12px">没有直接下游</div>`}
     ${xs.length ? `<div class="k">跨 科 索 · 跨 科（${xs.length}）</div>` + xs.slice(0,4).map(x=>
       `<div style="color:#c8dde6;font-size:12.5px">${x.dir==="pre"?"需要":"支撑"} · ${esc(x.s)} · ${esc((x.n||"").slice(0,30))}</div>
