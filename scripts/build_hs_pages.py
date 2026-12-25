@@ -238,6 +238,7 @@ BOOKS = [
             ("16.3.1", 34, 36, "二项式定理"),
             ("16.3.2", 36, 40, "二项式系数的性质"),
             ("17.1", 49, 53, "条件概率"),
+            ("17.1.2", 54, 58, "全概率公式"),
         ],
         "summaries": [
             ("16", 41, 43, "小结 · 复习参考题"),
@@ -666,6 +667,8 @@ def _reshape(sec, blocks):
         return _reshape141b2(blocks)
     if sec == "15.3.2":
         return _reshape1532b2(blocks)
+    if sec == "17.1.2":
+        return _body1712b2(blocks)
     if sec == "17.1":
         return _body1711b2(blocks)
     if sec == "16.3.2":
@@ -39494,6 +39497,307 @@ def _body1711b2(blocks):
          "袋子中随机摸出 1 个球，摸出的球不再放回．求：")
     item("（1）在第 1 次摸到白球的条件下，第 2 次摸到白球的概率；")
     item("（2）两次都摸到白球的概率．")
+
+    return out
+
+# -*- coding: utf-8 -*-
+def _body1712b2(blocks):
+    """选必三 7.1.2 全概率公式（教材 第 49–53 页，PDF 54–58）＋习题 7.1。
+
+    p54 是本节开头：练习导入两句 + 思考框（a 个红球 b 个蓝球）+ 树状图 7.1-2 +
+    两互斥事件的并求 P(R2) 的推导 + 全概率公式的定义与公式块；p55 是例 4、例 5
+    （含图 7.1-3）；p56 是例 5（2）的收尾、先验/后验概率段、贝叶斯公式（带右侧
+    蓝框旁注）、例 6 与信道图 7.1-4；p57 是例 6 的解、练习 1—2、习题 7.1 的
+    复习巩固 1—4 开头；p58 是习题 7.1 余下的 5—10（p58 下半页的「阅读与思考·
+    贝叶斯公式与人工智能」是独立栏目，按长期口径不进节页）。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq" style="text-align:center">%s</p>' % h)
+
+    def tight(h):
+        raw('<p style="margin:.2em 0">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h.replace("<p>", '<p style="text-indent:2em">'))
+
+    def bnote(h):
+        raw('<aside class="note" style="background:#eef6fb;border:1px solid #a9c9e2;'
+            'border-radius:10px"><p>%s</p></aside>' % h)
+
+    def fbox(h):
+        raw('<div style="text-align:center;margin:.85em 0">'
+            '<span style="display:inline-block;border:1px solid #9dbdd8;background:#f1f7fc;'
+            'padding:.34em 1.15em;border-radius:2px">%s</span></div>' % h)
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">%s</span><span class="stem">%s</span>'
+            '</p></div>' % (no, stem))
+
+    def sol(lead, body):
+        raw('<p class="sol"><span class="lead">%s</span>%s</p>' % (lead, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def figc(src, cap, style):
+        raw('<figure class="fig" style="' + style + '">'
+            '<img src="' + src + '" alt="教材插图"><p class="figcap">' + cap + '</p></figure>')
+
+    fr = _frac_p
+    Om = "Ω"
+    A_ = "<i>A</i>"
+    B_ = "<i>B</i>"
+
+    def pr(s):
+        return "P(" + s + ")"
+
+    def Ai(i, base="A"):
+        return "<i>%s</i><sub>%s</sub>" % (base, i)
+
+    def SIG(up="n", lo="<i>i</i>=1"):
+        return ('<span style="display:inline-flex;flex-direction:column;align-items:center;'
+                'vertical-align:middle;line-height:1.15;margin:0&nbsp;2px">'
+                '<span style="font-size:12.5px">%s</span>'
+                '<span style="font-size:17px;line-height:1">∑</span>'
+                '<span style="font-size:12.5px">%s</span></span>') % (up, lo)
+
+    # ================================================ 引入 + 思考
+    para("在上节计算按对银行储蓄卡密码的概率时，我们首先把一个复杂事件表示为一些简单"
+         "事件运算的结果，然后利用概率的加法公式和乘法公式求其概率．下面，再看一个求"
+         "复杂事件概率的问题．")
+    think("<p>从有 " + "<i>a</i>" + " 个红球和 " + "<i>b</i>" + " 个蓝球的袋子中，每次"
+          "随机摸出 1 个球，摸出的球不再放回．显然，第 1 次摸到红球的概率为 "
+          + fr("<i>a</i>", "<i>a</i>＋<i>b</i>") + "．那么第 2 次摸到红球的概率是多大？"
+          "如何计算这个概率呢？</p>")
+    para("因为抽签具有公平性，所以第 2 次摸到红球的概率也应该是 " + fr("<i>a</i>",
+         "<i>a</i>＋<i>b</i>") + "．但是这个结果并不显然，因为第 2 次摸球的结果受第 1 次"
+         "摸球结果的影响．下面我们给出严格的推导．")
+    para("用 " + Ai("i", "R") + " 表示事件“第 <i>i</i> 次摸到红球”，" + Ai("i", "B")
+         + " 表示事件“第 <i>i</i> 次摸到蓝球”，<i>i</i>＝1，2．如图 7.1-2 所示，事件 "
+         + Ai("2", "R") + " 可按第 1 次可能的摸球结果（红球或蓝球）表示为两个互斥事件的"
+         "并，即 " + Ai("2", "R") + "＝" + Ai("1", "R") + Ai("2", "R") + "∪"
+         + Ai("1", "B") + Ai("2", "R") + "．利用概率的加法公式和乘法公式，得")
+    figc("img/s712a.png", "图 7.1-2", "width:47%;float:right;margin:0 0 .6em 1.2em")
+    eq(pr(Ai("2", "R")) + "＝" + pr(Ai("1", "R") + Ai("2", "R") + "∪" + Ai("1", "B")
+                               + Ai("2", "R")) + "＝" + pr(Ai("1", "R") + Ai("2", "R")) + "＋"
+       + pr(Ai("1", "B") + Ai("2", "R")))
+    eq("＝" + pr(Ai("1", "R")) + pr(Ai("2", "R") + "|" + Ai("1", "R")) + "＋"
+       + pr(Ai("1", "B")) + pr(Ai("2", "R") + "|" + Ai("1", "B")))
+    eq("＝" + fr("<i>a</i>", "<i>a</i>＋<i>b</i>") + "×"
+       + fr("<i>a</i>−1", "<i>a</i>＋<i>b</i>−1") + "＋" + fr("<i>b</i>", "<i>a</i>＋<i>b</i>")
+       + "×" + fr("<i>a</i>", "<i>a</i>＋<i>b</i>−1"))
+    eq("＝" + fr("<i>a</i>", "<i>a</i>＋<i>b</i>") + "．")
+    para("上述过程采用的方法是：按照某种标准，将一个复杂事件表示为两个互斥事件的并，"
+         "再由概率的加法公式和乘法公式求得这个复杂事件的概率．")
+    para("一般地，设 " + Ai("1") + "，" + Ai("2") + "，⋯，" + Ai("<i>n</i>") + " 是一组"
+         "两两互斥的事件，" + Ai("1") + "∪" + Ai("2") + "∪⋯∪" + Ai("<i>n</i>") + "＝"
+         + Om + "，且 " + pr(Ai("<i>i</i>")) + "＞0，<i>i</i>＝1，2，⋯，<i>n</i>，则对"
+         "任意的" + "事件 " + B_ + "⊆" + Om + "，有")
+    fbox(pr(B_) + "＝" + SIG() + pr(Ai("<i>i</i>")) + pr(B_ + "|" + Ai("<i>i</i>")) + "．")
+    para("我们称上面的公式为全概率公式（total probability formula）．全概率公式是"
+         "概率论中最基本的公式之一．")
+
+    # ================================================ 例 4
+    eg("例 4", "某学校有 <i>A</i>，<i>B</i> 两家餐厅，王同学第 1 天午餐时随机地选择一家"
+              "餐厅用餐．如果第 1 天去 <i>A</i> 餐厅，那么第 2 天去 <i>A</i> 餐厅的概率"
+              "为 0.6；如果第 1 天去 <i>B</i> 餐厅，那么第 2 天去 <i>A</i> 餐厅的概率为 "
+              "0.8．计算王同学第 2 天去 <i>A</i> 餐厅用餐的概率．")
+    sol("分析：", "第 2 天去哪家餐厅用餐的概率受第 1 天在哪家餐厅用餐的影响，可根据第 "
+                  "1 天可能去的餐厅，将样本空间表示为“第 1 天去 <i>A</i> 餐厅”和“第 1 "
+                  "天去 <i>B</i> 餐厅”两个互斥事件的并，利用全概率公式求解．")
+    sol("解：", "设 " + Ai("1") + "＝“第 1 天去 <i>A</i> 餐厅用餐”，" + Ai("1", "B")
+                + "＝“第 1 天去 <i>B</i> 餐厅用餐”，" + Ai("2") + "＝“第 2 天去 <i>A</i> "
+                "餐厅用餐”，则 " + Om + "＝" + Ai("1") + "∪" + Ai("1", "B") + "，且 "
+                + Ai("1") + " 与 " + Ai("1", "B") + " 互斥．根据题意得")
+    eq(pr(Ai("1")) + "＝" + pr(Ai("1", "B")) + "＝0.5，" + pr(Ai("2") + "|" + Ai("1"))
+       + "＝0.6，" + pr(Ai("2") + "|" + Ai("1", "B")) + "＝0.8．")
+    para("由全概率公式，得")
+    eq(pr(Ai("2")) + "＝" + pr(Ai("1")) + pr(Ai("2") + "|" + Ai("1")) + "＋"
+       + pr(Ai("1", "B")) + pr(Ai("2") + "|" + Ai("1", "B")))
+    eq("＝0.5×0.6＋0.5×0.8")
+    eq("＝0.7．")
+    para("因此，王同学第 2 天去 <i>A</i> 餐厅用餐的概率为 0.7．")
+
+    # ================================================ 例 5
+    eg("例 5", "有 3 台车床加工同一型号的零件，第 1 台加工的次品率为 6%，第 2，3 台"
+              "加工的次品率均为 5%，加工出来的零件混放在一起．已知第 1，2，3 台车床"
+              "加工的零件数分别占总数的 25%，30%，45%．")
+    item("（1）任取一个零件，计算它是次品的概率；")
+    item("（2）如果取到的零件是次品，计算它是第 <i>i</i>（<i>i</i>＝1，2，3）台车床"
+         "加工的概率．")
+    sol("分析：", "取到的零件可能来自第 1 台车床，也可能来自第 2 台或第 3 台车床，有 3 "
+                  "种可能．设 " + B_ + "＝“任取一个零件为次品”，" + Ai("<i>i</i>")
+                  + "＝“零件为第 <i>i</i> 台车床加工”（<i>i</i>＝1，2，3），如图 7.1-3 "
+                  "所示，可将事件 " + B_ + " 表示为 3 个两两互斥事件的并，利用全概率"
+                  "公式可以计算出事件 " + B_ + " 的概率．")
+    figc("img/s712b.png", "图 7.1-3", "width:33%;float:right;margin:-.4em 0 .6em 1.2em")
+    sol("解：", "设 " + B_ + "＝“任取一个零件为次品”，" + Ai("<i>i</i>") + "＝“零件为第 "
+                "<i>i</i> 台车床加工”（<i>i</i>＝1，2，3），则 " + Om + "＝" + Ai("1")
+                + "∪" + Ai("2") + "∪" + Ai("3") + "，且 " + Ai("1") + "，" + Ai("2")
+                + "，" + Ai("3") + " 两两互斥．根据题意得")
+    eq(pr(Ai("1")) + "＝0.25，" + pr(Ai("2")) + "＝0.3，" + pr(Ai("3")) + "＝0.45，")
+    eq(pr(B_ + "|" + Ai("1")) + "＝0.06，" + pr(B_ + "|" + Ai("2")) + "＝"
+       + pr(B_ + "|" + Ai("3")) + "＝0.05．")
+    para("（1）由全概率公式，得")
+    eq(pr(B_) + "＝" + pr(Ai("1")) + pr(B_ + "|" + Ai("1")) + "＋" + pr(Ai("2"))
+       + pr(B_ + "|" + Ai("2")) + "＋" + pr(Ai("3")) + pr(B_ + "|" + Ai("3")))
+    eq("＝0.25×0.06＋0.3×0.05＋0.45×0.05")
+    eq("＝0.052&nbsp;5．")
+    para("（2）“如果取到的零件是次品，计算它是第 <i>i</i>（<i>i</i>＝1，2，3）台车床"
+         "加工的概率”，就是计算在 " + B_ + " 发生的条件下，事件 " + Ai("<i>i</i>")
+         + " 发生的概率．")
+    eq(pr(Ai("1") + "|" + B_) + "＝" + fr(pr(Ai("1")) + pr(B_ + "|" + Ai("1")), pr(B_))
+       + "＝" + fr("0.25×0.06", "0.052&nbsp;5") + "＝" + fr("2", "7") + "．")
+    para("类似地，可得")
+    eq(pr(Ai("2") + "|" + B_) + "＝" + fr("2", "7") + "，" + pr(Ai("3") + "|" + B_) + "＝"
+       + fr("3", "7") + "．")
+
+    # ================================================ 先验/后验 + 贝叶斯公式
+    think("<p>例 5 中 " + pr(Ai("<i>i</i>")) + "，" + pr(Ai("<i>i</i>") + "|" + B_)
+          + " 的实际意义是什么？</p>")
+    para(pr(Ai("<i>i</i>")) + " 是试验之前就已知的概率，它是第 <i>i</i> 台车床加工的"
+         "零件所占的比例，称为先验概率．当已知抽到的零件是次品（" + B_ + " 发生），"
+         + pr(Ai("<i>i</i>") + "|" + B_) + " 是这件次品来自第 <i>i</i> 台车床加工的"
+         "可能性大小，通常称为后验概率．如果对加工的次品，要求操作员承担相应的责任，"
+         "那么 " + fr("2", "7") + "，" + fr("2", "7") + "，" + fr("3", "7")
+         + " 就分别是第 1，2，3 台车床操作员应承担的份额．")
+    bnote("将例 5 中的问题（2）一般化，可以得到贝叶斯公式．")
+    para("＊<b>贝叶斯公式</b>（Bayes formula）：设 " + Ai("1") + "，" + Ai("2") + "，⋯，"
+         + Ai("<i>n</i>") + " 是一组两两互斥的事件，" + Ai("1") + "∪" + Ai("2")
+         + "∪⋯∪" + Ai("<i>n</i>") + "＝" + Om + "，且 " + pr(Ai("<i>i</i>"))
+         + "＞0，<i>i</i>＝1，2，⋯，<i>n</i>，则对任意的事件 " + B_ + "⊆" + Om
+         + "，" + pr(B_) + "＞0，有")
+    fbox(pr(Ai("<i>i</i>") + "|" + B_) + "＝"
+         + fr(pr(Ai("<i>i</i>")) + pr(B_ + "|" + Ai("<i>i</i>")), pr(B_)) + "＝"
+         + fr(pr(Ai("<i>i</i>")) + pr(B_ + "|" + Ai("<i>i</i>")),
+              SIG("n", "<i>k</i>=1") + pr(Ai("<i>k</i>")) + pr(B_ + "|" + Ai("<i>k</i>")))
+         + "，<i>i</i>＝1，2，⋯，<i>n</i>．")
+    bnote("贝叶斯公式是由英国数学家贝叶斯（T. Bayes，1702—1761）发现的，它用来描述两个"
+          "条件概率之间的关系．")
+
+    # ================================================ 例 6
+    eg("例 6", "在数字通信中，信号是由数字 0 和 1 组成的序列．由于随机因素的干扰，"
+              "发送的信号 0 或 1 有可能被错误地接收为 1 或 0．已知发送信号 0 时，接收"
+              "为 0 和 1 的概率分别为 0.9 和 0.1；发送信号 1 时，接收为 1 和 0 的概率"
+              "分别为 0.95 和 0.05．假设发送信号 0 和 1 是等可能的．")
+    item("（1）分别求接收的信号为 0 和 1 的概率；")
+    item("＊（2）已知接收的信号为 0，求发送的信号是 1 的概率．")
+    sol("分析：", "设 " + A_ + "＝“发送的信号为 0”，" + B_ + "＝“接收到的信号为 0”，"
+                  "为便于求解，我们可将题目中所包含的各种信息用图 7.1-4 直观表示．")
+    figc("img/s712c.png", "图 7.1-4", "width:52%;float:right;margin:0 0 .6em 1.2em")
+    raw('<p style="font-size:.86em;color:#666;text-align:right;margin:.2em 0 0">'
+        '标有 * 号的内容为选学内容，不作考试要求．</p>')
+    sol("解：", "设 " + A_ + "＝“发送的信号为 0”，" + B_ + "＝“接收到的信号为 0”，则 "
+                + '<span class=ovl><i>A</i></span>' + "＝“发送的信号为 1”，"
+                + '<span class=ovl><i>B</i></span>' + "＝“接收到的信号为 1”，由题意得")
+    eq(pr(A_) + "＝" + pr('<span class=ovl><i>A</i></span>') + "＝0.5，"
+       + pr(B_ + "|" + A_) + "＝0.9，")
+    eq(pr('<span class=ovl><i>B</i></span>|' + A_) + "＝0.1，")
+    eq(pr(B_ + "|" + '<span class=ovl><i>A</i></span>') + "＝0.05，"
+       + pr('<span class=ovl><i>B</i></span>|' + '<span class=ovl><i>A</i></span>')
+       + "＝0.95．")
+    para("（1）" + pr(B_) + "＝" + pr(A_) + pr(B_ + "|" + A_) + "＋"
+         + pr('<span class=ovl><i>A</i></span>') + pr(B_ + "|"
+         + '<span class=ovl><i>A</i></span>') + "＝0.5×0.9＋0.5×0.05＝0.475，")
+    eq(pr('<span class=ovl><i>B</i></span>') + "＝1−" + pr(B_) + "＝1−0.475＝0.525．")
+    para("（2）" + pr('<span class=ovl><i>A</i></span>|' + B_) + "＝"
+         + fr(pr('<span class=ovl><i>A</i></span>') + pr(B_ + "|"
+                + '<span class=ovl><i>A</i></span>'), pr(B_)) + "＝"
+         + fr("0.5×0.05", "0.475") + "＝" + fr("1", "19") + "．")
+
+    # ================================================ 练习
+    drill("练习")
+    item("1．现有 12 道四选一的单选题，学生张君对其中 9 道题有思路，3 道题完全没有"
+         "思路．有思路的题做对的概率为 0.9，没有思路的题只好任意猜一个答案，猜对答案"
+         "的概率为 0.25．张君从这 12 道题中随机选择 1 题，求他做对该题的概率．")
+    item("2．两批同种规格的产品，第一批占 40%，次品率为 5%；第二批占 60%，次品率为 "
+         "4%．将两批产品混合，从混合产品中任取 1 件．")
+    item("（1）求这件产品是合格品的概率；")
+    item("＊（2）已知取到的是合格品，求它取自第一批产品的概率．")
+
+    # ================================================ 习题 7.1
+    drill("习题 7.1")
+    raw('<p style="font-weight:700;margin:20px 0 8px">复习巩固</p>')
+    item("1．为了研究不同性别学生患色盲的比例，调查了某学校 2&nbsp;000 名学生，数据"
+         "如右表所示．从这 2&nbsp;000 人中随机选择 1 人．")
+    raw('<div style="float:right;width:46%;margin:0 0 .8em 1.2em;text-align:center">'
+        '<p style="margin:0 0 .25em;font-size:.94em;text-align:right">单位：人</p>'
+        '<table style="width:100%;border-collapse:collapse;'
+        'font-size:.94em">'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0;width:22%">性别</td>'
+        '<td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">色盲</td>'
+        '<td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">非色盲</td>'
+        '<td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">合计</td></tr>'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">男生</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">60</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">1 140</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">1 200</td>'
+        '</tr>'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">女生</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">2</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">798</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">800</td>'
+        '</tr>'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">合计</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">62</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">1 938</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">2 000</td>'
+        '</tr></table></div>')
+    item("（1）已知选到的是男生，求他患色盲的概率；")
+    item("（2）已知选到的是学生色盲，求他是男生的概率．")
+    item("2．从人群中随机选出 1 人，设 " + B_ + "＝“选出的人患有心脏病”，" + "<i>C</i>"
+         + "＝“选出的人是年龄大于 50 岁的心脏病患者”，请你判断 " + pr(B_) + " 和 "
+         + pr("<i>C</i>") + " 的大小关系，并说明理由．")
+    item("3．甲、乙两人向同一目标各射击 1 次，已知甲命中目标的概率为 0.6，乙命中目标"
+         "的概率为 0.5．已知目标至少被命中 1 次，求甲命中目标的概率．")
+    item("4．甲和乙两个箱子中各装有 10 个球，其中甲箱中有 5 个红球、5 个白球，乙箱中"
+         "有 8 个红球、2 个白球．掷一枚质地均匀的骰子，如果点数为 1 或 2，从甲箱子中"
+         "随机摸出 1 个球；如果点数为 3，4，5，6，从乙箱子中随机摸出 1 个球．求摸到"
+         "红球的概率．")
+    item("5．在 <i>A</i>，<i>B</i>，<i>C</i> 三个地区爆发了流感，这三个地区分别有 6%，"
+         "5%，4% 的人患了流感．假设这三个地区的人口数的比为 5∶7∶8，现从这三个地区"
+         "中任意选取一个人．")
+    item("（1）求这个人患流感的概率；")
+    item("＊（2）如果此人患流感，求此人选自 <i>A</i> 地区的概率．")
+    item("6．已知 " + pr(A_) + "＞0，" + pr(B_) + "＞0，" + pr(B_ + "|" + A_) + "＝"
+         + pr(B_) + "．证明：" + pr(A_ + "|" + B_) + "＝" + pr(A_) + "．")
+
+    raw('<p style="font-weight:700;margin:20px 0 8px">综合运用</p>')
+    item("7．一批产品共有 100 件，其中 5 件为不合格品．收货方从中不放回地随机抽取产品"
+         "进行检验，并按以下规则判断是否接受这批产品：如果抽检的第 1 件产品不合格，"
+         "则拒绝整批产品；如果抽检的第 1 件产品合格，则再抽 1 件，如果抽检的第 2 件"
+         "产品合格，则接受整批产品，否则拒绝整批产品．求这批产品被拒绝的概率．")
+    item("8．在孟德尔豌豆试验中，子二代的基因型为 DD，Dd，dd，其中 D 为显性基因，"
+         "<i>d</i> 为隐性基因，且这三种基因型的比为 1∶2∶1．如果在子二代中任意选取 "
+         "2 株豌豆进行随机交配，那么子三代中基因型为 dd 的概率是多大？")
+    item("9．证明条件概率的性质（1）和（2）．")
+
+    raw('<p style="font-weight:700;margin:20px 0 8px">拓广探索</p>')
+    item("10．证明：当 " + pr(A_ + B_) + "＞0 时，" + pr(A_ + B_ + "<i>C</i>") + "＝"
+         + pr(A_) + pr(B_ + "|" + A_) + pr("<i>C</i>|" + A_ + B_) + "．据此你能发现"
+         "计算 " + '<span style="white-space:nowrap">' + pr(Ai("1") + Ai("2") + "⋯"
+         + Ai("<i>n</i>")) + " 的公式吗？</span>")
 
     return out
 
