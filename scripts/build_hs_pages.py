@@ -244,6 +244,7 @@ BOOKS = [
             ("17.3.2", 72, 76, "离散型随机变量的方差"),
             ("17.4.1", 77, 82, "二项分布"),
             ("17.4.2", 82, 86, "超几何分布"),
+            ("17.5", 88, 92, "正态分布"),
         ],
         "summaries": [
             ("16", 41, 43, "小结 · 复习参考题"),
@@ -672,6 +673,8 @@ def _reshape(sec, blocks):
         return _reshape141b2(blocks)
     if sec == "15.3.2":
         return _reshape1532b2(blocks)
+    if sec == "17.5":
+        return _body75b2(blocks)
     if sec == "17.4.2":
         return _body742b2(blocks)
     if sec == "17.4.1":
@@ -41321,6 +41324,280 @@ def _body742b2(blocks):
     raw('<h2 class="sub">拓广探索</h2>')
     item("8．某药厂研制一种新药，宣称对治疗某种疾病的有效率为 90%．随机选择了 10 名"
          "患者，经过使用该药治疗后，治愈的人数不超过 6 人，你是否怀疑药厂的宣传？")
+
+    return out
+
+# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
+def _body75b2(blocks):
+    """选必三 7.5 正态分布（教材 第 83–87 页，PDF 88–92）＋练习＋习题 7.5。
+
+    7.5 是独立一节（没有 7.5.x 子节），页首按 7.2 的形态印 h1「7.5 正态分布」。开头 100 个
+    误差观测值按原页排成 10×10 的数字栅格（无框线、等宽数字）；图 7.5-2/7.5-3 与 7.5-5/7.5-6
+    两两并排；正态密度函数用站内竖式分式与 e 的指数位排。页尾练习 1 的填空只留下划线空位。
+    「信息技术应用　概率分布图及概率计算」（p92 下半）是独立栏目，不进节页。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h, style=' style="text-align:center"'):
+        raw('<p class="eq"%s>%s</p>' % (style, h))
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def qhead(rest):
+        raw('<p><span style="color:#0a6b9b;font-weight:700">问题</span>&nbsp;&nbsp;%s</p>'
+            % rest)
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">%s</span><span class="stem">%s</span>'
+            '</p></div>' % (no, stem))
+
+    def sol(lead, body):
+        raw('<p class="sol"><span class="lead">%s</span>%s</p>' % (lead, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def figc(src, cap, style):
+        raw('<figure class="fig" style="' + style + '">'
+            '<img src="' + src + '" alt="教材插图"><p class="figcap">' + cap + '</p></figure>')
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def tworow(pairs, h=188, gap=46):
+        cells = []
+        for src, cap in pairs:
+            cells.append('<figure class="fig" style="margin:0">'
+                         '<img src="%s" alt="教材插图" style="height:%dpx;width:auto">'
+                         '<p class="figcap">%s</p></figure>' % (src, h, cap))
+        raw('<div style="display:flex;justify-content:center;align-items:flex-end;'
+            'gap:%dpx;margin:16px 0 8px;clear:right">%s</div>' % (gap, "".join(cells)))
+
+    fr = _frac_p
+    sm = _frac_sm
+
+    def sqf(x):
+        return '√<span class="ovl">%s</span>' % x
+
+    def nov(h):
+        """负指数位里的分式：用较小字号、也不带 text-indent。"""
+        return h
+
+    # ================================================ 页首
+    raw('<p class="intro">现实中，除了前面已经研究过的离散型随机变量外，还有大量问题中的随机'
+        '变量不是离散型的，它们的取值往往充满某个区间甚至整个实轴，但取一点的概率为 0，我们'
+        '称这类随机变量为<b>连续型随机变量</b>（continuous random variable）．下面我们看一个'
+        '具体问题．</p>')
+
+    qhead("自动流水线包装的食盐，每袋标准质量为 400&nbsp;g．由于各种不可控制的因素，任意"
+          "抽取一袋食盐，它的质量与标准质量之间或多或少的误差（实际质量减去标准质量）．用 "
+          "<i>X</i> 表示这种误差，则 <i>X</i> 是一个连续型随机变量．检测人员在一次产品检验中，"
+          "随机抽取了 100 袋食盐，获得误差 <i>X</i>（单位：g）的观测值如下：")
+
+    data = [
+        ["−0.6", "−1.4", "−0.7", "3.3", "−2.9", "−5.2", "1.4", "0.1", "4.4", "0.9"],
+        ["−2.6", "−3.4", "−0.7", "−3.2", "−1.7", "2.9", "0.6", "1.7", "2.9", "1.2"],
+        ["0.5", "−3.7", "2.7", "1.1", "−3.0", "−2.6", "−1.9", "1.7", "2.6", "0.4"],
+        ["2.6", "−2.0", "−0.2", "1.8", "−0.7", "−1.3", "−0.5", "−1.3", "0.2", "−2.1"],
+        ["2.4", "−1.5", "−0.4", "3.8", "−0.1", "1.5", "0.3", "−1.8", "0.0", "2.5"],
+        ["3.5", "−4.2", "−1.0", "−0.2", "0.1", "0.9", "1.1", "2.2", "0.9", "−0.6"],
+        ["−4.4", "−1.1", "3.9", "−1.0", "−0.6", "1.7", "0.3", "−2.4", "−0.1", "−1.7"],
+        ["−0.5", "−0.8", "1.7", "1.4", "4.4", "1.2", "−1.8", "−3.1", "−2.1", "−1.6"],
+        ["2.2", "0.3", "4.8", "−0.8", "−3.5", "−2.7", "3.8", "1.4", "−3.5", "−0.9"],
+        ["−2.2", "−0.7", "−1.3", "1.5", "−1.5", "−2.2", "1.0", "1.3", "1.7", "−0.9"],
+    ]
+    rows = []
+    for r in data:
+        rows.append("<tr>" + "".join(
+            '<td style="padding:.16em .62em;text-align:center">%s</td>' % c for c in r) + "</tr>")
+    raw('<table style="margin:.7em auto .9em;border-collapse:collapse;font-size:.95em;'
+        'font-variant-numeric:tabular-nums">' + "".join(rows) + "</table>")
+
+    item("（1）如何描述这 100 个样本误差数据的分布？")
+    item("（2）如何构建适当的概率模型刻画误差 <i>X</i> 的分布？")
+
+    para("根据已学的统计知识，可用频率分布直方图描述这组误差数据的分布，如图 7.5-1 所示．"
+         "频率分布直方图中每个小矩形的面积表示误差落在相应区间内的频率，所有小矩形的面积"
+         "之和为 1．")
+    figc("img/t751.png", "图 7.5-1", "margin:.5em auto 1em;max-width:54%;float:right;"
+                                           "margin-left:26px")
+    para("观察图形可知：误差观测值有正有负，并大致对称地分布在 "
+         '<span style="white-space:nowrap"><i>X</i>＝0</span> 的两侧，而且'
+         "小误差比大误差出现得更频繁．")
+    raw('<p style="clear:both"></p>')
+
+    # ================================================ 钟形曲线
+    para("随着样本数据量越来越大，让分组越来越多，组距越来越小，由频率的稳定性可知，"
+         "频率分布直方图的轮廓就越来越稳定，接近一条光滑的钟形曲线，如图 7.5-2 所示．")
+    tworow([("img/t752.png", "图 7.5-2"), ("img/t753.png", "图 7.5-3")], h=196, gap=44)
+    para("根据频率与概率的关系，可用图 7.5-3 中的钟形曲线（曲线与水平轴之间的区域的面积为 "
+         "1）来描述袋装食盐质量误差的概率分布．例如，任意抽取一袋食盐，误差落在 [−2，−1] "
+         "内的概率，可用图中黄色阴影部分的面积表示．")
+    para("由函数知识可知，图 7.5-3 中的钟形曲线是一个函数．那么，这个函数是否存在解析式呢？")
+    para("答案是肯定的．在数学家的不懈努力下，找到了以下刻画随机误差分布的解析式：")
+
+    exp_up = '−' + fr('(<i>x</i>−<i>μ</i>)<sup>2</sup>', '2<i>σ</i><sup>2</sup>')
+    exp_span = ('<span style="display:inline-block;vertical-align:middle">'
+                '<span style="font-size:.72em;vertical-align:.62em;margin-left:-.26em">'
+                + exp_up + '</span></span>')
+    f_main = fr("1", "<i>σ</i>" + sqf("2<i>π</i>")) + "e" + exp_span
+    eq('<span style="white-space:nowrap">f(<i>x</i>)＝' + f_main
+       + '，<i>x</i>∈<b>R</b>．</span>')
+    para("其中 <i>μ</i>∈<b>R</b>，<i>σ</i>&gt;0 为参数．")
+    para("显然，对任意的 <i>x</i>∈<b>R</b>，f(<i>x</i>)&gt;0，它的图象在 <i>x</i> 轴的上方．"
+         "可以证明 <i>x</i> 轴和曲线之间的区域的面积为 1．我们称 f(<i>x</i>) 为<b>正态密度"
+         "函数</b>，称它的图象为<b>正态密度曲线</b>，简称<b>正态曲线</b>，如图 7.5-4 所示．"
+         "若随机变量 <i>X</i> 的概率分布密度函数为 f(<i>x</i>)，则称随机变量 <i>X</i> 服从"
+         "<b>正态分布</b>（normal distribution），记为 "
+         '<span style="white-space:nowrap"><i>X</i>～<i>N</i>(<i>μ</i>，'
+         "<i>σ</i><sup>2</sup>)</span>．特别地，当 <i>μ</i>＝0，<i>σ</i>＝1 时，称随机变量 "
+         "<i>X</i> 服从<b>标准正态分布</b>．")
+
+    raw('<div style="display:flex;gap:20px;justify-content:center;align-items:flex-start;'
+        'margin:14px 0 8px;clear:both">'
+        '<aside class="note" style="float:none;width:min(48%,308px);margin:0">'
+        '<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">早在 1733 年，'
+        '法国数学家棣莫弗（A. De Moivre，1667—1754）在研究二项概率的近似计算时，已提出了'
+        '正态密度函数的形式，但当时只是作为一个数学表达式．直到德国数学家高斯（C. F. Gauss，'
+        '1777—1855）提出「正态误差」的理论后，正态密度函数才取得「概率分布」的身份．因此，'
+        '人们也称正态分布为高斯分布．</p></aside>'
+        '<aside class="note" style="float:none;width:min(40%,270px);margin:0">'
+        '<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">P(<i>X</i>≤'
+        '<i>x</i>) 只能通过数值积分近似计算，可以查正态分布表或利用计算机软件计算．'
+        'Excel 中对应的函数为 NORM.DIST．</p></aside></div>')
+
+    figc("img/t754.png", "图 7.5-4", "margin:.8em auto 1em;max-width:58%")
+    raw('<p style="clear:both"></p>')
+    para("若 <i>X</i>～<i>N</i>(<i>μ</i>，<i>σ</i><sup>2</sup>)，则如图 7.5-4 所示，<i>X</i> "
+         "取值不超过 <i>x</i> 的概率 P(<i>X</i>≤<i>x</i>) 为图中区域 <i>A</i> 的面积，而 "
+         "P(<i>a</i>≤<i>X</i>≤<i>b</i>) 为图中区域 <i>B</i> 的面积．")
+
+    # ================================================ 正态曲线的特点
+    para("正态分布在概率和统计中占有重要地位，它广泛存在于自然现象、生产和生活实践之中．"
+         "在现实生活中，很多随机变量都服从或近似服从正态分布．例如，某些物理量的测量误差，"
+         "某一地区同年龄人群的身高、体重、肺活量等，一定条件下生长的小麦的株高、穗长、单位"
+         "面积产量，自动流水线生产的各种产品的质量指标（如零件的尺寸、纤维的纤度、电容器的"
+         "电容），某地每年 7 月的平均气温、平均湿度、降水量等，一般都近似服从正态分布．")
+
+    boxraw("observe", "观察",
+           '<p>观察正态曲线及相应的密度函数，你能发现正态曲线的哪些特点？</p>')
+    para("由 <i>X</i> 的密度函数及图象可以发现，正态曲线还有以下特点：")
+    item("（1）曲线是单峰的，它关于直线 <i>x</i>＝<i>μ</i> 对称；")
+    raw('<p class="sub">（2）曲线在 <i>x</i>＝<i>μ</i> 处达到峰值 '
+        + fr("1", "<i>σ</i>" + sqf("2<i>π</i>")) + "；</p>")
+    item("（3）当|<i>x</i>|无限增大时，曲线无限接近 <i>x</i> 轴．")
+
+    boxraw("think", "思考",
+           '<p>一个正态分布由参数 <i>μ</i> 和 <i>σ</i> 完全确定，这两个参数对正态曲线的形状'
+           '有何影响？它们反映正态分布的哪些特征？</p>')
+    para("我们知道，函数 <i>y</i>＝f(<i>x</i>−<i>μ</i>) 的图象可由 <i>y</i>＝f(<i>x</i>) "
+         "的图象平移得到．因此，在参数 <i>σ</i> 取固定值时，正态曲线的位置由 <i>μ</i> 确定，"
+         "且随着 <i>μ</i> 的变化而沿 <i>x</i> 轴平移，如图 7.5-5 所示．")
+    tworow([("img/t755.png", "图 7.5-5"), ("img/t756.png", "图 7.5-6")], h=196, gap=44)
+
+    peak = fr("1", "<i>σ</i>" + sqf("2<i>π</i>"))
+    para("当 <i>μ</i> 取定值时，因为正态曲线的峰值 " + peak + " 与 <i>σ</i> 成反比，而且对"
+         "任意的 <i>σ</i>&gt;0，正态曲线与 <i>x</i> 轴之间的区域的面积总为 1．因此，当 "
+         "<i>σ</i> 较小时，峰值高，正态曲线「瘦高」，表示随机变量 <i>X</i> 的分布比较集中；"
+         "当 <i>σ</i> 较大时，峰值低，正态曲线「矮胖」，表示随机变量 <i>X</i> 的分布比较"
+         "分散，如图 7.5-6 所示．")
+    para("观察图 7.5-5 和图 7.5-6 可以发现，参数 <i>μ</i> 反映了正态分布的集中位置，"
+         "<i>σ</i> 反映了随机变量的分布相对于均值 <i>μ</i> 的离散程度．实际上，我们有")
+    eq("若 <i>X</i>～<i>N</i>(<i>μ</i>，<i>σ</i><sup>2</sup>)，则 E(<i>X</i>)＝<i>μ</i>，"
+       "D(<i>X</i>)＝<i>σ</i><sup>2</sup>．")
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">在实际问题中，'
+         '参数 <i>μ</i>，<i>σ</i> 可以分别用样本均值和样本标准差来估计．</p>')
+
+    # ================================================ 例
+    raw('<p style="clear:both"></p>')
+    eg("例", "李明上学有时坐公交车，有时骑自行车．他各记录了 50 次坐公交车和骑自行车所花的"
+             "时间，经数据分析得到：坐公交车平均用时 30&nbsp;min，样本方差为 36；骑自行车平均"
+             "用时 34&nbsp;min，样本方差为 4．假设坐公交车用时 <i>X</i> 和骑自行车用时 <i>Y</i> "
+             "都服从正态分布．")
+    item("（1）估计 <i>X</i>，<i>Y</i> 的分布中的参数；")
+    item("（2）根据（1）中的估计结果，利用信息技术工具画出 <i>X</i> 和 <i>Y</i> 的分布密度"
+         "曲线；")
+    item("（3）如果某天有 38&nbsp;min 可用，李明应选择哪种交通工具？如果某天只有 "
+         "34&nbsp;min 可用，又应该选择哪种交通工具？请说明理由．")
+    sol("分析：", "对于第（1）问，正态分布由参数 <i>μ</i> 和 <i>σ</i> 完全确定，根据正态分布"
+                 "参数的意义，可以分别用样本均值和样本标准差来估计．对于第（3）问，这是一个"
+                 "概率决策问题，首先要明确决策的准则，在给定的时间内选择不迟到概率大的交通"
+                 "工具；然后结合图形，根据概率的表示，比较概率的大小，作出判断．")
+    sol("解：", "（1）随机变量 <i>X</i> 的样本均值为 30，样本标准差为 6；随机变量 <i>Y</i> 的"
+               "样本均值为 34，样本标准差为 2．用样本均值估计参数 <i>μ</i>，用样本标准差估计"
+               "参数 <i>σ</i>，可以得到")
+    eq("<i>X</i>～<i>N</i>(30，6<sup>2</sup>)，<i>Y</i>～<i>N</i>(34，2<sup>2</sup>)．")
+    para("（2）<i>X</i> 和 <i>Y</i> 的分布密度曲线如图 7.5-7 所示．")
+    figc("img/t757.png", "图 7.5-7", "margin:.5em auto 1em;max-width:46%;float:right;"
+                                           "margin-left:26px")
+    para("（3）应选择在给定时间内不迟到的概率大的交通工具．由图 7.5-7 可知，")
+    eq("P(<i>X</i>≤38)&lt;P(<i>Y</i>≤38)，P(<i>X</i>≤34)&gt;P(<i>Y</i>≤34)．")
+    raw('<p style="clear:both">所以，如果有 38&nbsp;min 可用，那么骑自行车不迟到的概率大，'
+        '应选择骑自行车；如果只有 34&nbsp;min 可用，那么坐公交车不迟到的概率大，应选择坐'
+        '公交车．</p>')
+
+    # ================================================ 3σ 原则
+    para("假设 <i>X</i>～<i>N</i>(<i>μ</i>，<i>σ</i><sup>2</sup>)，可以证明：对给定的 "
+         "<i>k</i>∈<b>N</b><sup>*</sup>，P(<i>μ</i>−<i>kσ</i>≤<i>X</i>≤<i>μ</i>＋<i>kσ</i>) "
+         "是一个只与 <i>k</i> 有关的定值．特别地，")
+    eq("P(<i>μ</i>−<i>σ</i>≤<i>X</i>≤<i>μ</i>＋<i>σ</i>)≈0.682 7，", ' style="text-align:center;margin:.3em 0"')
+    eq("P(<i>μ</i>−2<i>σ</i>≤<i>X</i>≤<i>μ</i>＋2<i>σ</i>)≈0.954 5，", ' style="text-align:center;margin:.3em 0"')
+    eq("P(<i>μ</i>−3<i>σ</i>≤<i>X</i>≤<i>μ</i>＋3<i>σ</i>)≈0.997 3．", ' style="text-align:center;margin:.3em 0 .8em"')
+    para("上述结果可用图 7.5-8 表示．")
+    figc("img/t758.png", "图 7.5-8", "margin:.6em auto 1em;max-width:72%")
+    para("由此可见，尽管正态变量的取值范围是 (−∞，＋∞)，但在一次试验中，<i>X</i> 的取值几乎"
+         "总是落在区间 [<i>μ</i>−3<i>σ</i>，<i>μ</i>＋3<i>σ</i>] 内，而在此区间以外取值的"
+         "概率大约只有 0.002 7，通常认为这种情况几乎不可能发生．")
+    para("在实际应用中，通常认为服从于正态分布 <i>N</i>(<i>μ</i>，<i>σ</i><sup>2</sup>) 的"
+         "随机变量 <i>X</i> 只取 [<i>μ</i>−3<i>σ</i>，<i>μ</i>＋3<i>σ</i>] 中的值，这在"
+         "统计学中称为 <b>3<i>σ</i> 原则</b>．")
+
+    # ================================================ 练习
+    drill("练习")
+    blank = '<span style="display:inline-block;min-width:6.4em;border-bottom:1px solid #333">' \
+            '&nbsp;</span>'
+    blank_s = '<span style="display:inline-block;min-width:3.4em;border-bottom:1px solid #333">' \
+              '&nbsp;</span>'
+    raw('<p class="sub">1．设随机变量 <i>X</i>～<i>N</i>(0，1)，则 <i>X</i> 的密度函数为'
+        + blank + '，<span style="white-space:nowrap">P(<i>X</i>≤0)＝' + blank_s + '</span>'
+        + '，<span style="white-space:nowrap">P(|<i>X</i>|≤1)＝' + blank_s + '</span>'
+        + '，<span style="white-space:nowrap">P(<i>X</i>≤1)＝' + blank_s + '</span>'
+        + '，<span style="white-space:nowrap">P(<i>X</i>&gt;1)＝' + blank_s + '</span>'
+        + '．（精确到 0.000 1）</p>')
+    item("2．设随机变量 <i>X</i>～<i>N</i>(0，2<sup>2</sup>)，随机变量 <i>Y</i>～<i>N</i>(0，"
+         "3<sup>2</sup>)，画出分布密度曲线草图，并指出 P(<i>X</i>≤−2) 与 P(<i>X</i>≤2) 的"
+         "关系，以及 P(|<i>X</i>|≤1) 与 P(|<i>Y</i>|≤1) 之间的大小关系．")
+    item("3．举出两个服从正态分布的随机变量的例子．")
+
+    # ================================================ 习题 7.5
+    drill("习题 7.5")
+    raw('<h2 class="sub">复习巩固</h2>')
+    item("1．对某地区数学考试成绩的数据分析，男生成绩 <i>X</i> 服从正态分布 <i>N</i>(72，"
+         "8<sup>2</sup>)，女生成绩 <i>Y</i> 服从正态分布 <i>N</i>(74，6<sup>2</sup>)．请你从"
+         "不同角度比较男生、女生的考试成绩．")
+    item("2．某市高二年级男生的身高 <i>X</i>（单位：cm）近似服从正态分布 <i>N</i>(170，"
+         "5<sup>2</sup>)，随机选择一名本市高二年级的男生，求下列事件的概率：")
+    item("（1）165&lt;<i>X</i>≤175；")
+    item("（2）<i>X</i>≤165；")
+    item("（3）<i>X</i>&gt;175．")
+    item("3．若 <i>X</i>～<i>N</i>(<i>μ</i>，<i>σ</i><sup>2</sup>)，则 <i>X</i> 位于区域 "
+         "[<i>μ</i>，<i>μ</i>＋<i>σ</i>] 内的概率是多少？")
+    raw('<h2 class="sub">综合运用</h2>')
+    item("4．袋装食盐标准质量为 400&nbsp;g，规定误差的绝对值不超过 4&nbsp;g 就认为合格．"
+         "假设误差服从正态分布，随机抽取 100 袋食盐，误差的样本均值为 0，样本方差为 4．"
+         "请你估计这批袋装食盐的合格率．")
 
     return out
 
