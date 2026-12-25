@@ -172,6 +172,7 @@ BOOKS = [
             ("12.4.1", 87, 89, "圆的标准方程"),
             ("12.4.2", 90, 93, "圆的一般方程"),
             ("12.5.1", 96, 100, "直线与圆的位置关系"),
+            ("12.5.2", 101, 104, "圆与圆的位置关系"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -582,6 +583,8 @@ def _reshape(sec, blocks):
         return _reshape_242(blocks)
     if sec == "12.5.1":
         return _reshape_251(blocks)
+    if sec == "12.5.2":
+        return _reshape_252(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -14635,6 +14638,257 @@ def _reshape_223(blocks):
     return out
 
 
+def _reshape_252(blocks):
+    """选必一 2.5.2 圆与圆的位置关系 + 习题 2.5（教材 第 96–99 页，PDF 101–104）。
+
+    抽取稿的坏法：
+    ① 例 5 解法 1 的方程组是 `{x²+y²+2x+8y-8=0，①{{x²+y²-4x-4y-2=0．②` 双大括号串，
+       ①② 编号粘在式子后面，走 `_sys` 并把编号做成行末 span；
+    ② 「由③，得 y=(1-x)/2」在文本层被塌成 `y=<span class="frac"><span class="fn">1x</span>
+       <span class="fd">2</span></span>-．`（分子 1x 连写、右端还挂个孤零零的减号），
+       按原式 `_frac_p("1−x", "2")` 重建；
+    ③ 例 6 的 `√(x+2)²+y²=√2×√(x-2)²+y²` 在扫码层被当成标题（h2），根号范围也丢了，
+       按 `√((x+2)²+y²)＝√2×√((x−2)²+y²)` 写；
+    ④ 练习 1、2 与习题 2.5 第 13、14 题被并进上一段（「所以点 M 的轨迹与圆 O 相交．1．已知
+       圆 C₁…」），逐题拆开；
+    ⑤ 教材 96、97 两页各有一个无标题的浅蓝／米黄侧注，右浮窄框，走 `sidenote()`／`note()`。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def solx(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def note(h, tag="想一想"):
+        raw('<aside class="note"><b>%s</b><p>%s</p></aside>' % (tag, h))
+
+    def sidenote(h):
+        """教材上无标题的浅蓝侧注：窄条右浮，白底浅蓝描边，跟正文绕排。"""
+        raw('<div style="float:right;clear:right;width:34%%;margin:.4em 0 1em 1.4em;'
+            'border:1px solid #cfe0ee;background:#f5fafd;border-radius:3px;'
+            'padding:12px 14px;font-size:15px;line-height:1.75">%s</div>' % h)
+
+    def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
+        src = _crop(page, rect, name, pad=0, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = 'float:right;width:%d%%;margin:.2em 0 .4em .9em' % w if float_ \
+            else ('width:%d%%' % w if w else '')
+        raw('<figure class="fig" style="%s">%s</figure>' % (style, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def h1mid(t):
+        raw('<h1 class="sec mid">%s</h1>' % t)
+
+    def grp(t):
+        raw('<p class="grp">%s</p>' % t)
+
+    fr = _frac
+    frp = _frac_p
+    X, Y = "<i>x</i>", "<i>y</i>"
+    A_, B_, C_, M_, N_, O_, P_ = ("<i>A</i>", "<i>B</i>", "<i>C</i>", "<i>M</i>",
+                                  "<i>N</i>", "<i>O</i>", "<i>P</i>")
+    Q_, Qp = "<i>Q</i>", "<i>Q</i><span style=\"margin-left:-.22em\">′</span>"
+    L = "<i>l</i>"
+    K = "<i>k</i>"
+    C1, C2 = "<i>C</i><sub>1</sub>", "<i>C</i><sub>2</sub>"
+    R1, R2 = "<i>r</i><sub>1</sub>", "<i>r</i><sub>2</sub>"
+    x1, x2 = "<i>x</i><sub>1</sub>", "<i>x</i><sub>2</sub>"
+    y1, y2 = "<i>y</i><sub>1</sub>", "<i>y</i><sub>2</sub>"
+    P0 = "<i>P</i><sub>0</sub>"
+
+    def sq(s):
+        return s + "<sup>2</sup>"
+
+    def xy2():
+        return sq(X) + "+" + sq(Y)
+
+    # ---------------------------------------------- 引入（教材 96）
+    para("前面我们运用直线的方程、圆的方程，研究了直线与圆的位置关系．现在我们类比上述"
+         "研究方法，运用圆的方程，通过定量计算研究圆与圆的位置关系．")
+    para("我们知道，两个圆之间存在以下三种位置关系：")
+    item("（1）两圆相交，有两个公共点；")
+    item("（2）两圆相切，包括外切与内切，只有一个公共点；")
+    item("（3）两圆相离，包括外离与内含，没有公共点．")
+    think("<p>类比运用直线和圆的方程，研究直线与圆的位置关系的方法，如何利用圆的方程，"
+          "判断它们之间的位置关系？</p>")
+
+    # ---------------------------------------------- 例 5（教材 96–97）
+    ex("5", "已知圆 %s：%s+2%s+8%s−8＝0，圆 %s：%s−4%s−4%s−2＝0，试判断圆 %s 与圆 %s "
+            "的位置关系．" % (C1, xy2(), X, Y, C2, xy2(), X, Y, C1, C2))
+    ana("思路 1：圆 %s 与圆 %s 的位置关系由它们有几个公共点确定，而它们有几个公共点又由"
+        "它们的方程所组成的方程组有几组实数解确定；<br>\u3000\u3000思路 2：借助图形，可以依据圆心距"
+        "与两半径的和 %s+%s 或两半径的差的绝对值 |%s−%s| 的大小关系，判断两圆的位置关系．"
+        % (C1, C2, R1, R2, R1, R2))
+
+    solx("<b>解法 1：</b>将圆 %s 与圆 %s 的方程联立，得到方程组" % (C1, C2))
+    eq(_sys(["%s+2%s+8%s−8＝0，<span style=\"margin-left:2.4em\">①</span>"
+             % (xy2(), X, Y),
+             "%s−4%s−4%s−2＝0．<span style=\"margin-left:2.4em\">②</span>"
+             % (xy2(), X, Y)]))
+    para("①−②，得")
+    eq("%s+2%s−1＝0，<span style=\"margin-left:2.4em\">③</span>" % (X, Y))
+    para("由③，得")
+    eq("%s＝%s" % (Y, frp("1−" + X, "2")))
+    sidenote("画出圆 %s 与圆 %s 以及方程③表示的直线，你发现了什么？你能说明为什么吗？"
+             % (C1, C2))
+    para("把上式代入①，并整理，得")
+    eq("%s−2%s−3＝0．<span style=\"margin-left:2.4em\">④</span>" % (sq(X), X))
+    para("方程④的根的判别式")
+    eq("Δ＝(−2)<sup>2</sup>−4×1×(−3)＝16&gt;0，")
+    para("所以，方程④有两个不相等的实数根 %s，%s．把 %s，%s 分别代入方程③，得到 "
+         "%s，%s．" % (x1, x2, x1, x2, y1, y2))
+    para("因此圆 %s 与圆 %s 有两个公共点 %s(%s，%s)，%s(%s，%s)，这两个圆相交．"
+         % (C1, C2, A_, x1, y1, B_, x2, y2))
+
+    solx("<b>解法 2：</b>把圆 %s 的方程化成标准方程，得" % C1)
+    eq("(%s+1)<sup>2</sup>+(%s+4)<sup>2</sup>＝25，" % (X, Y))
+    para("圆 %s 的圆心是 (−1，−4)，半径 %s＝5．" % (C1, R1))
+    solx("把圆 %s 的方程化成标准方程，得" % C2)
+    eq("(%s−2)<sup>2</sup>+(%s−2)<sup>2</sup>＝10，" % (X, Y))
+    para("圆 %s 的圆心是 (2，2)，半径 %s＝√(10)．" % (C2, R2))
+    para("圆 %s 与圆 %s 的圆心距为" % (C1, C2))
+    eq("√((−1−2)<sup>2</sup>+(−4−2)<sup>2</sup>)＝3√5．")
+    fig(102, (405, 93, 520, 231), "s252a.png", "图 2.5-6", w=25, float_=True)
+    para("圆 %s 与圆 %s 的两半径之和 %s+%s＝5+√(10)，两半径长之差 %s−%s＝5−√(10)．"
+         % (C1, C2, R1, R2, R1, R2))
+    para("因为 5−√(10)＜3√5＜5+√(10)，即 %s−%s＜3√5＜%s+%s，所以圆 %s 与圆 %s 相交"
+         "（图 2.5-6），它们有两个公共点 %s，%s．"
+         % (R1, R2, R1, R2, C1, C2, A_, B_))
+    sidenote("本题只要判断圆 %s 与圆 %s 是否有公共点，并不需求出公共点的坐标，因此不必解"
+             "方程④，具体求出两个实数根．" % (C1, C2))
+    raw('<div style="clear:both"></div>')
+    think("<p>在解法 1 中，如果两圆方程联立消元后得到的方程的 Δ＝0，它说明什么？你能据此"
+          "确定两圆是内切还是外切吗？如何判断两圆是内切还是外切呢？当 Δ＜0 时，两圆是"
+          "什么位置关系？</p>")
+
+    # ---------------------------------------------- 例 6（教材 97）
+    ex("6", "已知圆 %s 的直径 %s%s＝4，动点 %s 与点 %s 的距离是它与点 %s 的距离的 √2 倍．"
+            "试探究点 %s 的轨迹，并判断该轨迹与圆 %s 的位置关系．"
+            % (O_, A_, B_, M_, A_, B_, M_, O_))
+    ana("我们可以通过建立适当的平面直角坐标系，求得满足条件的动点 %s 的轨迹方程，从而"
+        "得到点 %s 的轨迹；通过研究它的轨迹方程与圆 %s 方程的关系，判断这个轨迹与圆 %s "
+        "的位置关系．" % (M_, M_, O_, O_))
+    sol("如图 2.5-7，以线段 %s%s 的中点 %s 为原点，%s%s 所在直线为 %s 轴，线段 %s%s 的"
+        "垂直平分线为 %s 轴，建立平面直角坐标系．由 %s%s＝4，得 %s(−2，0)，%s(2，0)．"
+        % (A_, B_, O_, A_, B_, X, A_, B_, Y, A_, B_, A_, B_))
+    fig(102, (368, 450, 520, 574), "s252b.png", "图 2.5-7", w=29, float_=True)
+    para("设点 %s 的坐标为 (%s，%s)，由 |%s%s|＝√2|%s%s|，得"
+         % (M_, X, Y, M_, A_, M_, B_))
+    eq("√((%s+2)<sup>2</sup>+%s)＝√2×√((%s−2)<sup>2</sup>+%s)，"
+       % (X, sq(Y), X, sq(Y)))
+    note("如果把本例中的“√2 倍”改为“<i>k</i>（<i>k</i>&gt;0）倍”，你能分析并解决这个"
+         "问题吗？")
+    para("化简，得 %s−12%s+%s+4＝0，即 (%s−6)<sup>2</sup>+%s＝32．"
+         % (sq(X), X, sq(Y), X, sq(Y)))
+    para("所以点 %s 的轨迹是以 %s(6，0) 为圆心，半径为 4√2 的一个圆（图 2.5-7）．"
+         % (M_, P_))
+    para("因为两圆的圆心距为 |%s%s|＝6，两圆的半径分别为 "
+         "<span style=\"white-space:nowrap\">%s＝2</span>，"
+         "<span style=\"white-space:nowrap\">%s＝4√2</span>，又 %s−%s＜"
+         "|%s%s|＜%s+%s，所以点 %s 的轨迹与圆 %s 相交．"
+         % (P_, O_, R1, R2, R2, R1, P_, O_, R2, R1, M_, O_))
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 练习（教材 98）
+    drill("练习")
+    item("1．已知圆 %s：%s＝4，圆 %s：%s−8%s−6%s+16＝0，判断圆 %s 与圆 %s 的位置关系．"
+         % (C1, xy2(), C2, xy2(), X, Y, C1, C2))
+    item("2．已知圆 %s：%s+2%s+3%s+1＝0，圆 %s：%s+4%s+3%s+2＝0，证明圆 %s 与圆 %s "
+         "相交，并求圆 %s 与圆 %s 的公共弦所在直线的方程．"
+         % (C1, xy2(), X, Y, C2, xy2(), X, Y, C1, C2, C1, C2))
+
+    # ---------------------------------------------- 习题 2.5（教材 98–99）
+    h1mid("习题 2.5")
+    grp("复习巩固")
+    item("1．判断直线 4%s−3%s＝50 与圆 %s＝100 的位置关系．如果有公共点，求出公共点的"
+         "坐标．" % (X, Y, xy2()))
+    item("2．求下列条件确定的圆的方程，并画出它们的图形：")
+    item("（1）圆心为 %s(3，−5)，且与直线 %s−7%s+2＝0 相切；" % (M_, X, Y))
+    item("（2）圆心在直线 %s＝%s 上，半径为 2，且与直线 %s＝6 相切；" % (Y, X, Y))
+    item("（3）半径为 √(13)，且与直线 2%s−3%s+6＝0 相切于点 (3，4)．" % (X, Y))
+    item("3．求直线 %s：3%s−%s−6＝0 被圆 %s：%s−2%s−4%s＝0 截得的弦 %s%s 的长．"
+         % (L, X, Y, C_, xy2(), X, Y, A_, B_))
+    item("4．求圆心在直线 3%s−%s＝0 上，与 %s 轴相切，且被直线 %s−%s＝0 截得的弦长为 "
+         "2√7 的圆的方程．" % (X, Y, X, X, Y))
+    item("5．求与圆 %s：%s−%s+2%s＝0 关于直线 %s：%s−%s+1＝0 对称的圆的方程．"
+         % (C_, xy2(), X, Y, L, X, Y))
+    item("6．正方形 %s%s%s%s 的边长为 <i>a</i>，在边 %s%s 上取线段 %s%s＝%s，在边 %s%s "
+         "的延长线上取 %s%s＝%s．试证明：直线 %s%s 与 %s%s 的交点 %s 位于正方形 %s%s%s%s "
+         "的外接圆上．"
+         % (A_, B_, C_, "<i>D</i>", B_, C_, B_, "<i>E</i>", fr("<i>a</i>", "3"),
+            C_, "<i>D</i>", C_, "<i>F</i>", fr("<i>a</i>", "2"),
+            A_, "<i>E</i>", B_, "<i>F</i>", M_, A_, B_, C_, "<i>D</i>"))
+    item("7．求经过点 %s(2，−2) 以及圆 %s−6%s＝0 与 %s＝4 交点的圆的方程．"
+         % (M_, xy2(), X, xy2()))
+    grp("综合运用")
+    item("8．求圆心在直线 %s−%s−4＝0 上，并且经过圆 %s+6%s−4＝0 与圆 %s+6%s−28＝0 的"
+         "交点的圆的方程．" % (X, Y, xy2(), X, xy2(), Y))
+    item("9．求圆 %s−4＝0 与圆 %s−4%s+4%s−12＝0 的公共弦的长．"
+         % (xy2(), xy2(), X, Y))
+    item("10．求经过点 %s(3，−1)，且与圆 %s：%s+2%s−6%s+5＝0 相切于点 %s(1，2) 的圆的"
+         "方程．" % (M_, C_, xy2(), X, Y, N_))
+    fig(103, (412, 583, 512, 683), "s252c.png", "（第 11 题）", w=24, float_=True)
+    item("11．如图，某台机器的三个齿轮，%s 与 %s 啮合，%s 与 %s 也啮合．若 %s 轮的直径"
+         "为 200 cm，%s 轮的直径为 120 cm，%s 轮的直径为 250 cm，且∠%s＝45°．试建立适当"
+         "的坐标系，用坐标法求出 %s，%s 两齿轮的中心距离（精确到 1 cm）．"
+         % (A_, B_, C_, B_, A_, B_, C_, A_, A_, C_))
+    item("12．已知 %s(−2，−2)，%s(−2，6)，%s(4，−2) 三点，点 %s 在圆 "
+         "<span style=\"white-space:nowrap\">%s＝4</span> 上运动，求 "
+         "|%s%s|<sup>2</sup>+|%s%s|<sup>2</sup>+|%s%s|<sup>2</sup> 的最大值和最小值．"
+         % (A_, B_, C_, P_, xy2(), P_, A_, P_, B_, P_, C_))
+    raw('<div style="clear:both"></div>')
+    grp("拓广探索")
+    item("13．已知圆 %s＝4，直线 %s：%s＝%s+<i>b</i>．<i>b</i> 为何值时，圆上恰有三个点到"
+         "直线 %s 的距离都等于 1？" % (xy2(), L, Y, X, L))
+    fig(104, (406, 126, 522, 244), "s252d.png", "（第 14 题）", w=26, float_=True)
+    item("14．如图，圆 %s＝8 内有一点 %s(−1，2)，%s%s 为过点 %s 且倾斜角为 α 的弦．"
+         % (xy2(), P0, A_, B_, P0))
+    item("（1）当 α＝135° 时，求 %s%s 的长．" % (A_, B_))
+    item("（2）是否存在弦 %s%s 被点 %s 平分？若存在，写出直线 %s%s 的方程；若不存在，"
+         "请说明理由．" % (A_, B_, P0, A_, B_))
+    item("15．已知点 %s(−2，−3) 和以点 %s 为圆心的圆 (%s−4)<sup>2</sup>+(%s−2)"
+         "<sup>2</sup>＝9．" % (P_, Q_, X, Y))
+    item("（1）画出以 %s%s 为直径，点 %s 为圆心的圆，再求出圆 %s 的方程；"
+         % (P_, Q_, Qp, Qp))
+    item("（2）设圆 %s 与圆 %s 相交于 %s，%s 两点，直线 %s%s，%s%s 是圆 %s 的切线吗？"
+         "为什么？" % (Q_, Qp, A_, B_, P_, A_, P_, B_, Q_))
+    item("（3）求直线 %s%s 的方程．" % (A_, B_))
+    raw('<div style="clear:both"></div>')
+
+    return out
+
+
 def _reshape_251(blocks):
     """选必一 2.5.1 直线与圆的位置关系（教材 第 91–95 页，PDF 96–100）。
 
@@ -14742,9 +14996,9 @@ def _reshape_251(blocks):
 
     # ---------------------------------------------- 引入（教材 91）
     para("我们知道，直线与圆有三种位置关系：")
-    item("(1) 直线与圆相交，有两个公共点；")
-    item("(2) 直线与圆相切，只有一个公共点；")
-    item("(3) 直线与圆相离，没有公共点．")
+    item("（1）直线与圆相交，有两个公共点；")
+    item("（2）直线与圆相切，只有一个公共点；")
+    item("（3）直线与圆相离，没有公共点．")
     think("<p>在初中，我们怎样判断直线与圆的位置关系？根据上述定义，如何利用直线和圆的"
           "方程判断它们之间的位置关系？</p>")
     para("下面，我们通过具体例子进行研究．")
@@ -14824,11 +15078,11 @@ def _reshape_251(blocks):
     # ---------------------------------------------- 练习（教材 93）
     drill("练习")
     item("1．判断下列各组直线 %s 与圆 %s 的位置关系：" % (L, C_))
-    item("(1) %s：%s−%s+1＝0，　　圆 %s：%s<sup>2</sup>+%s<sup>2</sup>＝3；"
+    item("（1）%s：%s−%s+1＝0，　　圆 %s：%s<sup>2</sup>+%s<sup>2</sup>＝3；"
          % (L, X, Y, C_, X, Y))
-    item("(2) %s：3%s+4%s+2＝0，　　圆 %s：%s<sup>2</sup>+%s<sup>2</sup>−2%s＝0；"
+    item("（2）%s：3%s+4%s+2＝0，　　圆 %s：%s<sup>2</sup>+%s<sup>2</sup>−2%s＝0；"
          % (L, X, Y, C_, X, Y, X))
-    item("(3) %s：%s+%s+3＝0，　　圆 %s：%s<sup>2</sup>+%s<sup>2</sup>+2%s＝0．"
+    item("（3）%s：%s+%s+3＝0，　　圆 %s：%s<sup>2</sup>+%s<sup>2</sup>+2%s＝0．"
          % (L, X, Y, C_, X, Y, Y))
     item("2．已知直线 4%s+3%s−35＝0 与圆心在原点的圆 %s 相切，求圆 %s 的方程．"
          % (X, Y, C_, C_))
