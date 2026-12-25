@@ -239,7 +239,7 @@ table.ntab.t45q th,table.ntab.t45q td{padding:3px 10px;font-size:.95em;text-alig
 table.ntab.t45q,table.ntab.t45q th,table.ntab.t45q td{border:1px solid #b9c6d4}
 
 /* 5.1 批：页边绕排小图、归纳蓝字、特殊角双向填空表 */
-figure.fig.lft{float:left;width:26%;margin:4px 22px 8px 0;clear:none}
+figure.fig.lft{float:left;width:18%;margin:2px 20px 6px 0;clear:none}
 p.law{color:#0b63b6;font-weight:600}
 table.ntab.t51{margin:14px auto;border-collapse:collapse}
 table.ntab.t51 th,table.ntab.t51 td{border:1px solid #b9c6d4;min-width:38px;
@@ -249,3 +249,21 @@ table.ntab.t51 th{background:#eaf2f8;font-weight:600;min-width:52px}
 /* 探究框内右浮图：框底色是淡绿，原图带底色需铺白再右浮 */
 div.figcell.r{float:right;margin:0 0 10px 18px}
 div.figcell.r img{background:#fff}
+
+/* 5.2：定义域表、练习填表 */
+table.ntab.t52{margin:12px auto;border-collapse:collapse}
+table.ntab.t52 th,table.ntab.t52 td{border:1px solid #b9c6d4;min-width:56px;
+padding:5px 8px;text-align:center;font-size:.94em}
+table.ntab.t52 th{background:#eaf2f8;font-weight:600}
+table.ntab.t52 tr:first-child th{min-width:74px}
+
+/* 坐标系类小图：教材原大 105–130pt，按 24% 宽居中 */
+figure.fig.xs{width:24%;margin:16px auto 18px}
+figure.fig.xs img{width:100%;height:auto}
+
+/* 5.2 批：框内图必须按容器缩放（原图 980px 会溢出被裁）、表格不撑满、蓝字小节名 */
+div.figcell.r{overflow:hidden}
+div.figcell.r img{width:100%;height:auto}
+table.ntab.t52{width:auto;min-width:300px;max-width:94%;margin-left:0}
+p.grp2{margin:16px 0 4px;font-weight:700;font-size:15px;color:#0a4f92}
+span.odot{font-family:"Cambria Math","Segoe UI Symbol","STIXGeneral",serif}
