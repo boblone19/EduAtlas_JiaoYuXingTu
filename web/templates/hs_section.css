@@ -137,11 +137,14 @@ div.lawbox p{margin:7px 0;text-indent:0}
 p.thm{text-indent:0;color:#0a6b9b;margin:12px 0;padding-left:2em}
 .h3num{font-weight:700;font-size:1.02em;margin:20px 0 10px;text-indent:0}
 .tag1{font-size:.86em;margin-left:.6em;vertical-align:.1em}
-.eq .frac{font-size:1em}
+/* 展示式里的竖式分式是全尺寸，行高 2.5 只把「行」撑开了，-.42em 的下沉在 2.5 行高里
+   显得不够：分子顶到行外、分母贴着行底（5.7 的 5π/31 单独成行时最明显）。
+   改用 vertical-align:middle，让分式整体对齐父级 x-height 中线。 */
+.eq .frac{font-size:1em;vertical-align:middle}
 p.sub .frac{font-size:1em}
 /* 正文/步骤里的竖式分式（8.2 的 ½AD、½MN 这类跑在句子中间的）：全尺寸会把行高撑开、
    段落出现半行空白，按教材的排法缩到 .74em 并抬到中线附近。 */
-p > .frac,p.sub > .frac{font-size:.74em;vertical-align:-.42em;line-height:1.08;margin:0 1px}
+p > .frac,p.sub > .frac{font-size:.74em;vertical-align:-.55em;line-height:1.08;margin:0 1px}
 p > .frac .fn,p > .frac .fd,p.sub > .frac .fn,p.sub > .frac .fd{padding:0 2px}
 p > .frac .fn,p.sub > .frac .fn{padding-bottom:.1em}
 p > .frac .fd,p.sub > .frac .fd{padding-top:.1em}
