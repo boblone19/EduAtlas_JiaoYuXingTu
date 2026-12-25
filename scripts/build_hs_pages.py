@@ -166,6 +166,7 @@ BOOKS = [
             ("12.2.2", 67, 69, "直线的两点式方程"),
             ("12.2.3", 69, 73, "直线的一般式方程"),
             ("12.3.1", 75, 77, "两条直线的交点坐标"),
+            ("12.3.2", 77, 79, "两点间的距离公式"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -564,6 +565,8 @@ def _reshape(sec, blocks):
         return _reshape_223(blocks)
     if sec == "12.3.1":
         return _reshape_231(blocks)
+    if sec == "12.3.2":
+        return _reshape_232(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -14610,6 +14613,162 @@ def _reshape_223(blocks):
     item("15．画出直线 %s：2%s−%s＋3＝0，并在直线 %s 外取若干点，将这些点的坐标代入 "
          "2%s−%s＋3，求它的值；观察有什么规律，并把这个规律表示出来．"
          % (L, X, Y, L, X, Y))
+
+    return out
+
+
+def _reshape_232(blocks):
+    """选必一 2.3.2 两点间的距离公式（教材 第 72–74 页，PDF 77–79）。
+
+    本节的坏法：
+    ① 根号在教材里是「√ + 一条盖住整个被开方式的横线」，文本层只给出 √ 一个符号，
+       `|P₁P₂|=√（x₂-x₁）²+（y₂-y₁）²` 这样排出来会被读成「√（x₂−x₁）² 再加 (y₂−y₁)²」，
+       一律按项目既有口径写成 `√(…整体…)`；
+    ② 例 3 的两条 |PA|、|PB| 在文本层被当成「h2 块 + figure 块」（根号横线是矢量图），
+       按公式行重排；
+    ③ 图 2.3-2 在探究框内右侧、图 2.3-3 在距离公式右侧、图 2.3-4 在例 4 右上，
+       文本层把三张都抽到页末，按 bbox 逐个贴回；
+    ④ 「在▱ABCD 中」的平行四边形符号要么缺字形要么被抽丢，统一用 ▱（U+25B1）。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def prf(h):
+        raw('<p class="sol"><span class="lead">证明：</span>%s</p>' % h)
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
+        src = _crop(page, rect, name, pad=0, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = 'float:right;width:%d%%;margin:.2em 0 .4em .9em' % w if float_ \
+            else ('width:%d%%' % w if w else '')
+        raw('<figure class="fig" style="%s">%s</figure>' % (style, body))
+
+    X, Y = "<i>x</i>", "<i>y</i>"
+    x1, y1 = "<i>x</i><sub>1</sub>", "<i>y</i><sub>1</sub>"
+    x2, y2 = "<i>x</i><sub>2</sub>", "<i>y</i><sub>2</sub>"
+    P1 = "<i>P</i><sub>1</sub>"
+    P2 = "<i>P</i><sub>2</sub>"
+    A, B, C, D = ("<i>A</i>", "<i>B</i>", "<i>C</i>", "<i>D</i>")
+    vP1P2 = '<span class="vec"><i>P</i><sub>1</sub><i>P</i><sub>2</sub></span>'
+    mP1P2 = '<span style="white-space:nowrap">|%s|</span>' % vP1P2
+
+    # ---------------------------------------------- 引入（教材 72）
+    para("我们知道，在各种几何量中，直线段的长度是最基本的．因此，在解析几何中，"
+         "最基本的公式自然是用平面内两点的坐标表示这两点间距离的公式．")
+
+    boxraw("explore", "探究",
+           '<p>如图 2.3-2，已知平面内两点 %s（%s，%s），%s（%s，%s），如何求 %s，%s 间的'
+           '距离 %s？</p>' % (P1, x1, y1, P2, x2, y2, P1, P2, mP1P2))
+    fig(77, (418, 448, 520, 506), "s232a.png", "图 2.3-2", w=25, clean=True)
+
+    para("我们用平面向量的知识来解决．如图 2.3-3，由点 %s（%s，%s），%s（%s，%s），得"
+         % (P1, x1, y1, P2, x2, y2))
+    fig(77, (422, 583, 514, 681), "s232b.png", "图 2.3-3", w=20, float_=True)
+    eq("%s＝（%s−%s，%s−%s）．于是，" % (vP1P2, x2, x1, y2, y1))
+    eq("|%s|＝√((%s−%s)<sup>2</sup>＋(%s−%s)<sup>2</sup>)．" % (vP1P2, x2, x1, y2, y1))
+    para("由此得到 %s（%s，%s），%s（%s，%s）两点间的距离公式"
+         % (P1, x1, y1, P2, x2, y2))
+    raw('<div class="lawbox">|%s%s|＝√((%s−%s)<sup>2</sup>＋(%s−%s)<sup>2</sup>)</div>'
+        % (P1, P2, x2, x1, y2, y1))
+    para("特别地，原点 <i>O</i>（0，0）与任一点 <i>P</i>（%s，%s）间的距离" % (X, Y))
+    eq("|<i>OP</i>|＝√(%s<sup>2</sup>＋%s<sup>2</sup>)．" % (X, Y))
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 思考（教材 73）
+    think("<p>你能利用 %s（%s，%s），%s（%s，%s）构造直角三角形，再用勾股定理推导两点间"
+          "距离公式吗？与向量法比较，你有什么体会？</p>"
+          % (P1, x1, y1, P2, x2, y2))
+
+    # ---------------------------------------------- 例 3（教材 73）
+    ex("3", "已知点 %s（−1，2），%s（2，√7），在 %s 轴上求一点 <i>P</i>，使 |<i>PA</i>|＝"
+            "|<i>PB</i>|，并求 |<i>PA</i>| 的值．" % (A, B, X))
+    sol("设所求点为 <i>P</i>（%s，0），则" % X)
+    eq("|<i>PA</i>|＝√((%s＋1)<sup>2</sup>＋(0−2)<sup>2</sup>)＝√(%s<sup>2</sup>＋2%s＋5)，"
+       % (X, X, X))
+    eq("|<i>PB</i>|＝√((%s−2)<sup>2</sup>＋(0−√7)<sup>2</sup>)＝√(%s<sup>2</sup>−4%s＋11)．"
+       % (X, X, X))
+    para("由 |<i>PA</i>|＝|<i>PB</i>|，得")
+    eq("%s<sup>2</sup>＋2%s＋5＝%s<sup>2</sup>−4%s＋11．" % (X, X, X, X))
+    para("解得 %s＝1．" % X)
+    para("所以，所求点为 <i>P</i>（1，0），且")
+    eq("|<i>PA</i>|＝√((1＋1)<sup>2</sup>＋(0−2)<sup>2</sup>)＝2√2．")
+
+    # ---------------------------------------------- 例 4（教材 73）
+    ex("4", "用坐标法证明：平行四边形两条对角线的平方和等于两条邻边的平方和的两倍．")
+    ana("首先要建立适当的平面直角坐标系，用坐标表示有关的量，然后进行代数运算，最后把"
+        "代数运算的结果“翻译”成几何关系．")
+    fig(78, (394, 380, 524, 473), "s232c.png", "图 2.3-4", w=20, float_=True)
+    prf("如图 2.3-4，四边形 <i>ABCD</i> 是平行四边形．以顶点 %s 为原点，边 <i>AB</i> 所在"
+        "直线为 %s 轴，建立如图所示的平面直角坐标系．" % (A, X))
+    para("在 ▱<i>ABCD</i> 中，点 %s 的坐标是（0，0），设点 %s 的坐标为（<i>a</i>，0），"
+         "点 %s 的坐标为（<i>b</i>，<i>c</i>），由平行四边形的性质，得点 %s 的坐标为"
+         "（<i>a</i>＋<i>b</i>，<i>c</i>）．" % (A, B, D, C))
+    para("由两点间的距离公式，得")
+    eq("|<i>AC</i>|<sup>2</sup>＝(<i>a</i>＋<i>b</i>)<sup>2</sup>＋<i>c</i><sup>2</sup>，"
+       "|<i>BD</i>|<sup>2</sup>＝(<i>b</i>−<i>a</i>)<sup>2</sup>＋<i>c</i><sup>2</sup>，"
+       "|<i>AB</i>|<sup>2</sup>＝<i>a</i><sup>2</sup>，"
+       "|<i>AD</i>|<sup>2</sup>＝<i>b</i><sup>2</sup>＋<i>c</i><sup>2</sup>．")
+    para("所以")
+    eq("|<i>AC</i>|<sup>2</sup>＋|<i>BD</i>|<sup>2</sup>＝2(<i>a</i><sup>2</sup>＋"
+       "<i>b</i><sup>2</sup>＋<i>c</i><sup>2</sup>)，")
+    eq("|<i>AB</i>|<sup>2</sup>＋|<i>AD</i>|<sup>2</sup>＝<i>a</i><sup>2</sup>＋"
+       "<i>b</i><sup>2</sup>＋<i>c</i><sup>2</sup>．")
+    para("所以")
+    eq("|<i>AC</i>|<sup>2</sup>＋|<i>BD</i>|<sup>2</sup>＝2(|<i>AB</i>|<sup>2</sup>＋"
+       "|<i>AD</i>|<sup>2</sup>)，")
+    para("即平行四边形两条对角线的平方和等于两条邻边的平方和的两倍．")
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 坐标法三步骤（教材 74）
+    think("<p>在“平面向量及其应用”的学习中，我们用“向量法”证明过这个命题．你能回忆一下"
+          "证明过程吗？比较“坐标法”和“向量法”，你有什么体会？</p>")
+    para("上述利用“坐标法”解决平面几何问题的基本步骤可以概括为")
+    fig(79, (84, 176, 504, 224), "s232d.png", w=100)
+    think("<p>根据例 4 的条件，你是否还有其他建立坐标系的方法？你能说说建立适当坐标系"
+          "对证明的重要性吗？</p>")
+
+    # ---------------------------------------------- 练习（教材 74）
+    drill("练习")
+    item("1．求下列两点间的距离：")
+    item("（1）%s（6，0），%s（−2，0）；　　（2）<i>C</i>（0，−4），%s（0，−1）；"
+         % (A, B, D))
+    item("（3）<i>P</i>（6，0），<i>Q</i>（0，−2）；　　（4）<i>M</i>（2，1），"
+         "<i>N</i>（5，−1）．")
+    item("2．已知 %s（<i>a</i>，−5）与 %s（0，10）两点间的距离是 17，求 <i>a</i> 的值．"
+         % (A, B))
+    item("3．用坐标法证明：直角三角形斜边的中点到三个顶点的距离相等．")
 
     return out
 
