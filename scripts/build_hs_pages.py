@@ -161,6 +161,7 @@ BOOKS = [
             ("11.4.1", 31, 37, "用空间向量研究直线、平面的位置关系"),
             ("11.4.2", 38, 49, "用空间向量研究距离、夹角问题"),
             ("12.1.1", 56, 60, "倾斜角与斜率"),
+            ("12.1.2", 60, 63, "两条直线平行和垂直的判定"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -549,6 +550,8 @@ def _reshape(sec, blocks):
         return _reshape_111(blocks)
     if sec == "12.1.1":
         return _reshape_121(blocks)
+    if sec == "12.1.2":
+        return _reshape_122(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -13735,6 +13738,235 @@ def _reshape_121(blocks):
             Q, "<i>a</i>", "<i>c</i>", "<i>a</i>"))
     item("5. 经过 %s（0，2），%s（−1，0）两点的直线的方向向量为（1，%s），求 %s 的值．"
          % (A, B, K, K))
+
+    return out
+
+
+def _reshape_122(blocks):
+    """选必一 2.1.2 两条直线平行和垂直的判定（教材 第 55–58 页，PDF 60–63）。
+
+    这一节的坏法：
+    ① 判定的两个方框（l₁∥l₂⇔k₁＝k₂、l₁⊥l₂⇔k₁k₂＝−1）在抽取稿里是散字，
+       按 lawbox 重建，符号 ⇔ 用原文的全角等号；
+    ② 例 2/例 3 的「解：… 由已知可得」后面跟 2–4 行等式，抽取把它们和正文粘成一串，
+       拆成「引句 + 每行一条」；
+    ③ 四张坐标系图（2.1-7/2.1-8/2.1-9/2.1-10）都紧贴正文，竖向上沿容易咬进上一行，
+       按 1:1 页渲染核过再裁；
+    ④ 例 5 的「分析：」与「解：」是两个 lead，分 walk ana/sol 两支。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner, cls=""):
+        raw('<div class="box %s%s"><div class="tag">%s</div>%s</div>'
+            % (kind, (" " + cls) if cls else "", tag, inner))
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def sidebox(tag, html):
+        raw('<div class="box think side"><div class="tag">%s</div>%s</div>' % (tag, html))
+
+    def lawbox(h):
+        raw('<div class="lawbox">%s</div>' % h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def solx(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def h1mid(t):
+        raw('<h1 class="sec mid">%s</h1>' % t)
+
+    def fig(page, rect, name, cap=None, w=None, cls="fig sm", clean=False):
+        src = _crop(page, rect, name, pad=2, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = ' style="width:%d%%"' % w if w else ""
+        raw('<figure class="%s"%s>%s</figure>' % (cls, style, body))
+
+    def fr(a_, b_):
+        return _frac_p(a_, b_)
+
+    def _v(*ls):
+        return '<span class="vec">%s</span>' % "".join(
+            ("<sub>%s</sub>" % t) if t.isdigit() else ("<i>%s</i>" % t) for t in ls)
+
+    X, Y = "<i>x</i>", "<i>y</i>"
+    K, AL, AL1, AL2 = "<i>k</i>", "<i>α</i>", "<i>α</i><sub>1</sub>", "<i>α</i><sub>2</sub>"
+    K1, K2 = "<i>k</i><sub>1</sub>", "<i>k</i><sub>2</sub>"
+    A, B, C, D, P, Q = ("<i>%s</i>" % ch for ch in "ABCDPQ")
+    M, N, R, S = ("<i>%s</i>" % ch for ch in "MNRS")
+    O = "<i>O</i>"
+    L1, L2, L3, L4 = ("<i>l</i><sub>%d</sub>" % i for i in (1, 2, 3, 4))
+
+    # ---------------------------------------------- 教材 55（PDF 60）
+    para("为了在平面直角坐标系中用代数方法表示直线，我们从确定直线位置的几何要素出发，"
+         "引入直线的倾斜角，再利用倾斜角与直线上点的坐标关系引入直线的斜率，从数的角度"
+         "刻画了直线相对于 %s 轴的倾斜程度，并导出了用直线上任意两点的坐标计算斜率的公式，"
+         "从而把几何问题转化为代数问题．下面，我们通过直线的斜率判断两条直线的位置关系．"
+         % X)
+
+    boxraw("think", "思考",
+           "<p>我们知道，平面中两条直线有两种位置关系：相交、平行．当两条直线 %s 与直线 %s "
+           "平行时，它们的斜率 %s 与 %s 满足什么关系？</p>" % (L1, L2, K1, K2))
+    sidebox("想一想", '<p>若没有特别说明，说“两条直线 %s，%s”时，指两条不重合的直线．</p>'
+            % (L1, L2))
+
+    para("如图 2.1-7，若 %s∥%s，则 %s 与 %s 的倾斜角 %s 与 %s 相等，由 %s＝%s，可得 tan "
+         "%s＝tan %s，即 %s＝%s．因此，若 %s∥%s，则 %s＝%s．"
+         % (L1, L2, L1, L2, AL1, AL2, AL1, AL2, AL1, AL2, K1, K2, L1, L2, K1, K2))
+    fig(60, (408, 594, 528, 726), "s122g.png", "图 2.1-7", w=25, cls="fig rgt")
+    para("反之，当 %s＝%s 时，tan %s＝tan %s，由倾斜角的取值范围及正切函数的单调性可知，"
+         "%s＝%s，因此 %s∥%s．" % (K1, K2, AL1, AL2, AL1, AL2, L1, L2))
+    para("于是，对于斜率分别为 %s，%s 的两条直线 %s，%s，有" % (K1, K2, L1, L2))
+    lawbox("%s∥%s⇔%s＝%s．" % (L1, L2, K1, K2))
+
+    # ---------------------------------------------- 教材 56（PDF 61）
+    para("显然，当 %s＝%s＝90° 时，直线的斜率不存在，此时 %s∥%s．"
+         % (AL1, AL2, L1, L2))
+    para("若直线 %s，%s 重合，此时仍然有 %s＝%s．用斜率证明三点共线时，常常用到这个结论．"
+         % (L1, L2, K1, K2))
+
+    ex("2", "已知 %s（2，3），%s（−4，0），%s（−3，1），%s（−1，2），试判断直线 %s%s 与 "
+           "%s%s 的位置关系，并证明你的结论．" % (A, B, P, Q, A, B, P, Q))
+    fig(61, (372, 148, 514, 262), "s122b.png", "图 2.1-8", w=26, cls="fig rgt")
+    sol("如图 2.1-8，由已知可得")
+    solx("直线 %s%s 的斜率 %s%s＝%s＝%s，"
+         % (B, A, K, "<sub>BA</sub>", fr("3−0", "2−（−4）"), fr("1", "2")))
+    solx("直线 %s%s 的斜率 %s%s＝%s＝%s．"
+         % (P, Q, K, "<sub>PQ</sub>", fr("2−1", "−1−（−3）"), fr("1", "2")))
+    solx("因为 %s%s＝%s%s，所以直线 %s%s∥%s%s．"
+         % (K, "<sub>BA</sub>", K, "<sub>PQ</sub>", A, B, P, Q))
+
+    ex("3", "已知四边形 %s%s%s%s 的四个顶点分别为 %s（0，0），%s（2，−1），%s（4，2），"
+           "%s（2，3），试判断四边形 %s%s%s%s 的形状，并给出证明．"
+           % (A, B, C, D, A, B, C, D, A, B, C, D))
+    fig(61, (392, 320, 514, 448), "s122c.png", "图 2.1-9", w=25, cls="fig rgt")
+    sol("如图 2.1-9，由已知可得")
+    solx("%s%s 边所在直线的斜率 %s%s＝−%s，"
+         % (A, B, K, "<sub>AB</sub>", fr("1", "2")))
+    solx("%s%s 边所在直线的斜率 %s%s＝−%s，"
+         % (C, D, K, "<sub>CD</sub>", fr("1", "2")))
+    solx("%s%s 边所在直线的斜率 %s%s＝%s，"
+         % (B, C, K, "<sub>BC</sub>", fr("3", "2")))
+    solx("%s%s 边所在直线的斜率 %s%s＝%s．"
+         % (D, A, K, "<sub>DA</sub>", fr("3", "2")))
+    solx("因为 %s%s＝%s%s，%s%s＝%s%s，所以 %s%s∥%s%s，%s%s∥%s%s．"
+         % (K, "<sub>AB</sub>", K, "<sub>CD</sub>", K, "<sub>BC</sub>", K, "<sub>DA</sub>",
+            A, B, C, D, B, C, D, A))
+    solx("因此四边形 %s%s%s%s 是平行四边形．" % (A, B, C, D))
+
+    para("显然，当两条直线相交时，它们的斜率不相等；反之，当两条直线的斜率不相等时，它们"
+         "相交．在相交的位置关系中，垂直是最特殊的情形．当直线 %s，%s 垂直时，它们的斜率"
+         "除了不相等外，是否还有特殊的数量关系？" % (L1, L2))
+    raw('<p style="text-align:left">设两条直线 %s，%s 的斜率分别为 %s，%s，则直线 %s，%s 的'
+        '方向向量分别是 <span style="white-space:nowrap">%s＝（1，%s），%s＝（1，%s）．'
+        '</span></p>' % (L1, L2, K1, K2, L1, L2, _vb("a"), K1, _vb("b"), K2))
+    eq("%s⊥%s⇔%s⊥%s⇔%s·%s＝0⇔1×1＋%s%s＝0，即 %s%s＝−1．"
+       % (L1, L2, _vb("a"), _vb("b"), _vb("a"), _vb("b"), K1, K2, K1, K2))
+    para("也就是说，%s⊥%s⇔%s%s＝−1．" % (L1, L2, K1, K2))
+    para("当直线 %s 或 %s 的倾斜角为 90° 时，若 %s⊥%s，则另一条直线的倾斜角为 0°；反之"
+         "亦然．" % (L1, L2, L1, L2))
+    para("由上我们得到，如果两条直线都有斜率，且它们互相垂直，那么它们的斜率之积等于 −1；"
+         "反之，如果两条直线的斜率之积等于 −1，那么它们互相垂直．即")
+
+    # ---------------------------------------------- 教材 57（PDF 62）
+    lawbox("%s⊥%s⇔%s%s＝−1．" % (L1, L2, K1, K2))
+
+    ex("4", "已知 %s（−6，0），%s（3，6），%s（0，3），%s（6，−6），试判断直线 %s%s 与 "
+           "%s%s 的位置关系．" % (A, B, P, Q, A, B, P, Q))
+    sol("直线 %s%s 的斜率 %s%s＝%s，" % (A, B, K, "<sub>AB</sub>", fr("2", "3")))
+    solx("直线 %s%s 的斜率 %s%s＝−%s．" % (P, Q, K, "<sub>PQ</sub>", fr("3", "2")))
+    solx("因为 %s%s%s%s＝%s×（−%s）＝−1，所以直线 %s%s⊥%s%s．"
+         % (K, "<sub>AB</sub>", K, "<sub>PQ</sub>", fr("2", "3"), fr("3", "2"),
+            A, B, P, Q))
+
+    ex("5", "已知 %s（5，−1），%s（1，1），%s（2，3）三点，试判断△%s%s%s 的形状．"
+           % (A, B, C, A, B, C))
+    fig(62, (415, 336, 524, 446), "s122d.png", "图 2.1-10", w=25, cls="fig rgt")
+    ana("如图 2.1-10，猜想 %s%s⊥%s%s，△%s%s%s 是直角三角形．" % (A, B, B, C, A, B, C))
+    sol("边 %s%s 所在直线的斜率 %s%s＝−%s，"
+        % (A, B, K, "<sub>AB</sub>", fr("1", "2")))
+    solx("边 %s%s 所在直线的斜率 %s%s＝2．" % (B, C, K, "<sub>BC</sub>"))
+    solx("由 %s%s%s%s＝−1，得 %s%s⊥%s%s，即∠%s%s%s＝90°．"
+         % (K, "<sub>AB</sub>", K, "<sub>BC</sub>", A, B, B, C, A, B, C))
+    solx("所以△%s%s%s 是直角三角形．" % (A, B, C))
+
+    drill("练习")
+    item("1. 判断下列各对直线是否平行或垂直：")
+    item("（1）经过 %s（2，3），%s（−1，0）两点的直线 %s，与经过点 %s（1，0）且斜率为 1 "
+         "的直线 %s；" % (A, B, L1, P, L2))
+    item("（2）经过 %s（3，1），%s（−2，0）两点的直线 %s，与经过点 %s（1，−4）且斜率为 "
+         "−5 的直线 %s．" % (C, D, L3, M, L4))
+    item("2. 试确定 %s 的值，使过 %s（%s，1），%s（−1，%s）两点的直线与过 %s（1，0），"
+         "%s（−5，−2）两点的直线：" % ("<i>m</i>", A, "<i>m</i>", B, "<i>m</i>", P, Q))
+    item("（1）平行；　　　（2）垂直．")
+
+    # ---------------------------------------------- 教材 57–58（PDF 62–63）
+    h1mid("习题 2.1")
+    raw('<p class="grp">复习巩固</p>')
+    item("1. 已知直线斜率的绝对值等于 1，求直线的倾斜角．")
+    item("2. 已知四边形 %s%s%s%s 的四个顶点是 %s（2，3），%s（1，−1），%s（−1，−2），"
+         "%s（−2，2），求四边形 %s%s%s%s 的四条边所在直线的斜率．"
+         % (A, B, C, D, A, B, C, D, A, B, C, D))
+    item("3. %s 为何值时，（1）经过 %s（−%s，6），%s（1，3%s）两点的直线的斜率是 12？"
+         % ("<i>m</i>", A, "<i>m</i>", B, "<i>m</i>"))
+    item("（2）经过 %s（%s，2），%s（−%s，−2%s−1）两点的直线的倾斜角是 60°？"
+         % (A, "<i>m</i>", B, "<i>m</i>", "<i>m</i>"))
+    item("4. 已知 %s（1，2），%s（−1，0），%s（3，4）三点，这三点是否在同一条直线上？"
+         "为什么？" % (A, B, C))
+    item("5. 判断下列不同的直线 %s 与 %s 是否平行：" % (L1, L2))
+    item("（1）%s 的斜率为 2，%s 经过 %s（1，2），%s（4，8）两点；"
+         % (L1, L2, A, B))
+    item("（2）%s 经过 %s（3，3），%s（−5，3）两点，%s 平行于 %s 轴，但不经过 %s，%s "
+         "两点；" % (L1, P, Q, L2, X, P, Q))
+    item("（3）%s 经过 %s（−1，0），%s（−5，−2）两点，%s 经过 %s（−4，3），%s（0，5）"
+         "两点．" % (L1, M, N, L2, R, S))
+    item("6. 判断下列直线 %s 与 %s 是否垂直：" % (L1, L2))
+    item("（1）%s 的斜率为 −%s，%s 经过点 %s（1，1），%s（0，−%s）；"
+         % (L1, fr("2", "3"), L2, A, B, fr("1", "2")))
+    item("（2）%s 的倾斜角为 45°，%s 经过 %s（−2，−1），%s（3，−6）两点；"
+         % (L1, L2, P, Q))
+    item("（3）%s 经过 %s（1，0），%s（4，−5）两点，%s 经过 %s（−6，0），%s（−1，3）"
+         "两点．" % (L1, M, N, L2, R, S))
+    raw('<p class="grp">综合运用</p>')
+    item("7. 过 %s（%s<sup>2</sup>＋2，%s<sup>2</sup>−3），%s（3−%s−%s<sup>2</sup>，2%s）"
+         "两点的直线 %s 的倾斜角为 45°，求 %s 的值．"
+         % (A, "<i>m</i>", "<i>m</i>", B, "<i>m</i>", "<i>m</i>", "<i>m</i>", "<i>l</i>",
+            "<i>m</i>"))
+    item("8. 经过点 %s（0，−1）作直线 %s，若直线 %s 与连接 %s（1，−2），%s（2，1）两点"
+         "的线段总有公共点，求直线 %s 的倾斜角 %s 与斜率 %s 的取值范围，并说明理由．"
+         % (P, "<i>l</i>", "<i>l</i>", A, B, "<i>l</i>", AL, K))
+    item("9. 已知点 %s（2，2）和 %s（5，−2），点 %s 在 %s 轴上，且∠%s%s%s 为直角，"
+         "求点 %s 的坐标．" % (M, N, P, X, M, P, N, P))
+    raw('<p class="grp">拓广探索</p>')
+    item("10. 已知四边形 %s%s%s%s 的四个顶点是 %s（2，2＋2√2），%s（−2，2），"
+         "%s（0，2−2√2），%s（4，2），求证：四边形 %s%s%s%s 为矩形．"
+         % (A, B, C, D, A, B, C, D, A, B, C, D))
 
     return out
 
