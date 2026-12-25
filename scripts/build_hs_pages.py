@@ -199,6 +199,7 @@ BOOKS = [
         },
         "sections": [
             ("14.1", 6, 14, "数列的概念"),
+            ("15.2.2", 81, 83, "导数的四则运算法则"),
             ("15.2.1", 77, 80, "基本初等函数的导数"),
             ("15.1.2", 69, 76, "导数的概念及其几何意义"),
             ("15.1.1", 64, 69, "变化率问题"),
@@ -633,6 +634,8 @@ def _reshape(sec, blocks):
         return _reshape_1332(blocks)
     if sec == "14.1":
         return _reshape141b2(blocks)
+    if sec == "15.2.2":
+        return _reshape1522b2(blocks)
     if sec == "15.2.1":
         return _reshape1521b2(blocks)
     if sec == "15.1.2":
@@ -35543,6 +35546,216 @@ def _reshape1521b2(blocks):
     item("3．求余弦曲线 " + Y_ + "＝cos " + X_ + " 在点 (" + mid("π", "2")
          + "，0) 处的切线方程．")
     item("4．求曲线 " + Y_ + "＝" + X_ + "<sup>1/2</sup> 在点 (4，2) 处的切线方程．")
+
+    return out
+
+def _reshape1522b2(blocks):
+    """选必二 5.2.2 导数的四则运算法则（教材 第 76–78 页，PDF 81–83）。
+
+    p81 顶部接 5.2.1 例 2 的 p₀＝5 情形引入和、差、积、商的导数；两个探究/思考框
+    分别问「[f(x)±g(x)]′ 与 f′(x)、g′(x) 的关系」与「积、商的导数是否等于导数的
+    积、商」；两个蓝边公式框（和差法则、积商法则）；例 3（和差）、例 4（积、商）、
+    例 5（净化费用，四行商法则递等 + 两小问），末接练习 3 题。本节无插图（scan 报的
+    两个 figure 框都是公式框的边线）。
+
+    抽取稿的坏法：所有分式塌成「5284（100-x）」，例 4/例 5 的五六行递等式逐行重建；
+    `[f(x)+g(x)]′` 的方括号与撇号被拆开，按 `[` + f(x)+g(x) + `]′` 重新拼。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>" + h + "</p>")
+
+    def item(h):
+        raw('<p class="sub">' + h + "</p>")
+
+    def eq(h):
+        raw('<p class="eq">' + h + "</p>")
+
+    def drill(t):
+        raw('<div class="drill"><h2>' + t + "</h2></div>")
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box ' + kind + '"><div class="tag">' + tag + "</div>"
+            + inner + "</div>")
+
+    def _ind(h):
+        return h.replace("<p>", '<p style="text-indent:2em">')
+
+    def think(h):
+        boxraw("think", "思考", _ind(h))
+
+    def explore(h):
+        boxraw("explore", "探究", _ind(h))
+
+    def fbox(inner):
+        raw('<div style="border:1px solid #b9d3e6;border-radius:2px;padding:.55em 1.8em;'
+            'width:fit-content;margin:1em auto 1.2em">' + inner + "</div>")
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">' + no
+            + '</span><span class="stem">' + stem + "</span></p></div>")
+
+    def sol(lead, h):
+        raw('<p class="sol"><span class="lead">' + lead + "</span>" + h + "</p>")
+
+    def lim(sub):
+        return ('<span style="display:inline-block;vertical-align:-.38em;text-align:center;'
+                'line-height:.95;margin:0 .1em 0 0">'
+                '<span style="display:block;line-height:1">lim</span>'
+                '<span style="display:block;font-size:.58em;line-height:1;margin-top:-.05em">'
+                + sub + "</span></span>")
+
+    def FF(n, d):
+        return ('<span class="frac"><span class="fn">' + n + "</span>"
+                '<span class="fd">' + d + "</span></span>")
+
+    def mid(n, d):
+        return ('<span class="frac sm" style="margin:0;vertical-align:middle">'
+                '<span class="fn">' + n + '</span><span class="fd">' + d
+                + "</span></span>")
+
+    def cont(h):
+        """递等式的续行：与首行的「＝」对齐（左缩进），不按 eq 居中。"""
+        raw('<p style="margin:.1em 0;text-indent:0;padding-left:4.4em">' + h + "</p>")
+
+    def lead2(h):
+        raw('<p style="margin:.7em 0 .1em;text-indent:0;padding-left:1.6em">' + h + "</p>")
+
+    X_ = "<i>x</i>"
+    Y_ = "<i>y</i>"
+    F_ = "<i>f</i>"
+    G_ = "<i>g</i>"
+    P_ = "<i>p</i>"
+    T_ = "<i>t</i>"
+    C_ = "<i>c</i>"
+    DX = "Δ" + X_
+    DY = "Δ<i>y</i>"
+    FX = F_ + "(" + X_ + ")"
+    GX = G_ + "(" + X_ + ")"
+
+    para("在例 2 中，当 " + P_ + "<sub>0</sub>＝5 时，" + P_ + "(" + T_ + ")＝5×1.05<sup>"
+         + T_ + "</sup>．这时，求 " + P_ + " 关于 " + T_ + " 的导数可以看成求函数 " + F_
+         + "(" + T_ + ")＝5 与 " + G_ + "(" + T_ + ")＝1.05<sup>" + T_ + "</sup> 乘积的"
+         "导数．一般地，如何求两个函数的和、差、积、商的导数呢？")
+
+    explore("设 " + FX + "＝" + X_ + "<sup>2</sup>，" + GX + "＝" + X_ + "，计算 ["
+            + FX + "+" + GX + "]′ 与 [" + FX + "−" + GX + "]′，它们与 " + F_ + "′(" + X_
+            + ") 和 " + G_ + "′(" + X_ + ") 有什么关系？再取几组函数试试，上述关系仍然"
+            "成立吗？由此你能想到什么？")
+
+    para("设 " + Y_ + "＝" + FX + "+" + GX + "＝" + X_ + "<sup>2</sup>+" + X_ + "，因为")
+    eq(FF(DY, DX) + "＝"
+       + FF("(" + X_ + "+" + DX + ")<sup>2</sup>+(" + X_ + "+" + DX + ")−(" + X_
+            + "<sup>2</sup>+" + X_ + ")", DX))
+    eq("＝" + FF("(" + DX + ")<sup>2</sup>+2" + X_ + "·" + DX + "+" + DX, DX))
+    eq("＝" + DX + "+2" + X_ + "+1．")
+    para("所以")
+    eq("[" + FX + "+" + GX + "]′＝" + Y_ + "′＝" + lim(DX + "→0") + " " + FF(DY, DX)
+       + "＝" + lim(DX + "→0") + " (" + DX + "+2" + X_ + "+1)＝2" + X_ + "+1．")
+    para("而")
+    eq(F_ + "′(" + X_ + ")＝(" + X_ + "<sup>2</sup>)′＝2" + X_ + "，" + G_ + "′(" + X_
+       + ")＝" + X_ + "′＝1．")
+    para("所以")
+    eq("[" + FX + "+" + GX + "]′＝" + F_ + "′(" + X_ + ")+" + G_ + "′(" + X_ + ")．")
+    para("同样地，对于上述函数，[" + FX + "−" + GX + "]′＝" + F_ + "′(" + X_ + ")−"
+         + G_ + "′(" + X_ + ")．")
+    para("一般地，对于两个函数 " + FX + " 和 " + GX + " 的和（或差）的导数，我们有如下"
+         "法则：")
+    fbox('<p class="eq" style="margin:.15em 0">[' + FX + "±" + GX + "]′＝" + F_ + "′("
+         + X_ + ")±" + G_ + "′(" + X_ + ")．</p>")
+
+    eg("例 3", "求下列函数的导数：<br>（1）" + Y_ + "＝" + X_ + "<sup>3</sup>−" + X_
+             + "+3；&emsp;&emsp;（2）" + Y_ + "＝2<sup>" + X_ + "</sup>+cos " + X_ + "．")
+    sol("解：", "（1）" + Y_ + "′＝(" + X_ + "<sup>3</sup>−" + X_ + "+3)′")
+    cont("＝(" + X_ + "<sup>3</sup>)′−(" + X_ + ")′+(3)′")
+    cont("＝3" + X_ + "<sup>2</sup>−1；")
+    lead2("（2）" + Y_ + "′＝(2<sup>" + X_ + "</sup>+cos " + X_ + ")′")
+    cont("＝(2<sup>" + X_ + "</sup>)′+(cos " + X_ + ")′")
+    cont("＝2<sup>" + X_ + "</sup> ln 2−sin " + X_ + "．")
+
+    think("设 " + FX + "＝" + X_ + "<sup>2</sup>，" + GX + "＝" + X_ + "，计算 [" + FX + GX
+          + "]′ 与 " + F_ + "′(" + X_ + ")" + G_ + "′(" + X_ + ")，它们是否相等？" + FX
+          + " 与 " + GX + " 商的导数是否等于它们导数的商呢？")
+
+    raw('<p style="text-indent:2em;text-align:left">'
+        "通过计算可知，<span class=\"nw\">[" + FX + GX + "]′</span>＝(" + X_
+        + "<sup>3</sup>)′＝3" + X_ + "<sup>2</sup>，<span class=\"nw\">" + F_ + "′("
+        + X_ + ")" + G_ + "′(" + X_ + ")</span>＝2" + X_ + "·1＝2" + X_ + "，因此 "
+        '<span class="nw">[' + FX + GX + "]′≠" + F_ + "′(" + X_ + ")" + G_ + "′(" + X_
+        + ")</span>．同样地，(" + FF(FX, GX) + ")′ 与 "
+        + mid(F_ + "′(" + X_ + ")", G_ + "′(" + X_ + ")") + " 也不相等．</p>")
+    para("事实上，对于两个函数 " + FX + " 和 " + GX + " 的乘积（或商）的导数，我们有"
+         "如下法则：")
+    fbox('<p class="eq" style="margin:.15em 0">[' + FX + GX + "]′＝" + F_ + "′(" + X_
+         + ")" + GX + "+" + FX + G_ + "′(" + X_ + ")；</p>"
+         '<p class="eq" style="margin:.35em 0 .15em">(' + FF(FX, GX) + ")′＝"
+         + FF(F_ + "′(" + X_ + ")" + GX + "−" + FX + G_ + "′(" + X_ + ")", GX
+              + "<sup>2</sup>") + "　（" + GX + "≠0）．</p>")
+
+    para("由函数的乘积的导数法则可以得出")
+    eq("[c" + FX + "]′＝c′" + FX + "+c" + F_ + "′(" + X_ + ")＝c" + F_ + "′(" + X_
+       + ")，")
+    para("也就是说，常数与函数的积的导数，等于常数与函数的导数的积，即")
+    eq("[c" + FX + "]′＝c" + F_ + "′(" + X_ + ")．")
+
+    eg("例 4", "求下列函数的导数：<br>（1）" + Y_ + "＝" + X_ + "<sup>3</sup>e<sup>" + X_
+             + "</sup>；&emsp;&emsp;（2）" + Y_ + "＝" + FF("2sin " + X_, X_ + "<sup>2</sup>")
+             + "．")
+    sol("解：", "（1）" + Y_ + "′＝(" + X_ + "<sup>3</sup>e<sup>" + X_ + "</sup>)′")
+    cont("＝(" + X_ + "<sup>3</sup>)′e<sup>" + X_ + "</sup>+" + X_ + "<sup>3</sup>(e<sup>"
+         + X_ + "</sup>)′")
+    cont("＝3" + X_ + "<sup>2</sup>e<sup>" + X_ + "</sup>+" + X_ + "<sup>3</sup>e<sup>"
+         + X_ + "</sup>．")
+    lead2("（2）" + Y_ + "′＝(" + FF("2sin " + X_, X_ + "<sup>2</sup>") + ")′")
+    cont("＝" + FF("(2sin " + X_ + ")′" + X_ + "<sup>2</sup>−2sin " + X_ + "(" + X_
+                  + "<sup>2</sup>)′", "(" + X_ + "<sup>2</sup>)<sup>2</sup>"))
+    cont("＝" + FF("2" + X_ + "<sup>2</sup>cos " + X_ + "−4" + X_ + " sin " + X_, X_
+                  + "<sup>4</sup>"))
+    cont("＝" + FF("2" + X_ + "cos " + X_ + "−4sin " + X_, X_ + "<sup>3</sup>") + "．")
+
+    # ------------------------------------------------ 例 5
+    eg("例 5", "日常生活中的饮用水通常是经过净化的．随着水的纯净度的提高，所需净化"
+              "费用不断增加．已知将 1&nbsp;t 水净化到纯净度为 " + X_ + "% 时所需费用"
+              "（单位：元）为")
+    eq(C_ + "(" + X_ + ")＝" + FF("5284", "100−" + X_) + "　（80＜" + X_ + "＜100）．")
+    para("求净化到下列纯净度时，所需净化费用的瞬时变化率：")
+    item("（1）90%；&emsp;&emsp;（2）98%．")
+    sol("解：", "净化费用的瞬时变化率就是净化费用函数的导数．")
+    eq(C_ + "′(" + X_ + ")＝(" + FF("5284", "100−" + X_) + ")′")
+    eq("＝" + FF("5284′×(100−" + X_ + ")−5284×(100−" + X_ + ")′",
+                "(100−" + X_ + ")<sup>2</sup>"))
+    eq("＝" + FF("0×(100−" + X_ + ")−5284×(−1)", "(100−" + X_ + ")<sup>2</sup>"))
+    eq("＝" + FF("5284", "(100−" + X_ + ")<sup>2</sup>") + "．")
+    para("（1）因为 " + C_ + "′(90)＝" + FF("5284", "(100−90)<sup>2</sup>")
+         + "＝52.84，所以，净化到纯净度为 90% 时，净化费用的瞬时变化率是 52.84 "
+         "元/吨．")
+    para("（2）因为 " + C_ + "′(98)＝" + FF("5284", "(100−98)<sup>2</sup>")
+         + "＝1321，所以，净化到纯净度为 98% 时，净化费用的瞬时变化率是 1321 "
+         "元/吨．")
+    para("函数 " + FX + " 在某点处导数的大小表示函数在此点附近变化的快慢．由上述计算"
+         "可知，<span class=\"nw\">" + C_ + "′(98)＝25" + C_ + "′(90)</span>．它表示"
+         "净化到纯净度为 98% 左右时"
+         "净化费用的变化率，大约是净化到纯净度为 90% 左右时净化费用变化率的 25 倍．"
+         "这说明，水的纯净度越高，需要的净化费用就越多，而且净化费用增加的速度也"
+         "越快．")
+
+    # ------------------------------------------------ 练习
+    drill("练习")
+    item("1．运用基本初等函数的导数公式与导数运算法则，重新求解 5.1 节例 2．你是"
+         "否感觉到运算法则给解题带来的方便简捷？")
+    item("2．求下列函数的导数：")
+    para("（1）" + Y_ + "＝2" + X_ + "<sup>3</sup>−3" + X_ + "<sup>2</sup>−4；"
+         "&emsp;&emsp;（2）" + Y_ + "＝3cos " + X_ + "+2<sup>" + X_ + "</sup>；"
+         "&emsp;&emsp;（3）" + Y_ + "＝e<sup>" + X_ + "</sup> ln " + X_ + "；")
+    para("（4）" + Y_ + "＝" + FF("(" + X_ + "<sup>3</sup>+2" + X_ + ")<sup>2</sup>",
+                                "√" + X_) + "；&emsp;&emsp;（5）" + Y_ + "＝"
+         + FF("ln " + X_, X_) + "；&emsp;&emsp;（6）" + Y_ + "＝tan " + X_ + "．")
+    item("3．求曲线 " + Y_ + "＝" + X_ + "<sup>3</sup>+" + FF("3", X_) + " 在点 (1，4) "
+         "处的切线方程．")
 
     return out
 
