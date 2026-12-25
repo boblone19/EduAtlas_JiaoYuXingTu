@@ -199,6 +199,7 @@ BOOKS = [
         },
         "sections": [
             ("14.1", 6, 14, "数列的概念"),
+            ("14.4", 49, 57, "数学归纳法"),
             ("14.3.2", 39, 46, "等比数列的前 n 项和公式"),
             ("14.3.1", 32, 39, "等比数列的概念"),
             ("14.2.2", 23, 31, "等差数列的前 n 项和公式"),
@@ -627,6 +628,8 @@ def _reshape(sec, blocks):
         return _reshape_1332(blocks)
     if sec == "14.1":
         return _reshape141b2(blocks)
+    if sec == "14.4":
+        return _reshape144b2(blocks)
     if sec == "14.3.2":
         return _reshape1432b2(blocks)
     if sec == "14.3.1":
@@ -33736,6 +33739,474 @@ def _reshape1432b2(blocks):
          % (AN, A1, AA("3"), N_, SN, BN, BN, mid(SN, N_)))
     item("（1）数列｛%s｝为等差数列；" % BN)
     item("（2）数列｛%s｝中的任意三项均不能构成等比数列．" % AN)
+
+    return out
+
+def _reshape144b2(blocks):
+    """选必二 4.4 数学归纳法（教材 第 44–52 页，PDF 49–57，选学）。
+
+    本节是**整节无小节号**的一节（h1 直接是「数学归纳法」），结构为：
+    引例（a₁=1、aₙ₊₁=1/(2−aₙ) 猜想 aₙ=1）→ 多米诺骨牌类比 → 归纳法两步 →
+    P(n) 形式的改写 → 例 1（等差数列通项）→ 练习 1–2 →
+    例 2（平方和）→ 例 3（递推猜想通项）→ 例 4（Sₙ 与 nx 比较，双解法）→
+    练习 1–4 → 习题 4.4（复习巩固 / 综合运用 / 拓广探索）。
+
+    版式上要自己搭的：
+    ① **等号链**（例 1 的四行变形、例 2 的六行分式、例 4 的两处不等式链）：
+       整块居中但内部左对齐，第二行起缩进 1.2em 让「＝」对齐 → `chain()`；
+    ② 分式分三档：行内单层 `mid()`、可嵌套繁分数 `FR()`（例 3 的 a₃/a₄/a₅、
+       例 4 的 Sₙ 求和式），连排时该行单独放大 `line-height`；
+    ③ 例 4 用「解法 1：」「解法 2：」两个 lead，`sol()` 的「解：」不能复用，
+       用 `solv()` 自定义 lead。
+
+    抽取稿的坏法：分式全塌成 `1/(2a)-k`、上标 `a<sub>k</sub><sub>+</sub><sub>1</sub>`
+    这种拆字，例 2 的六行链被拆成 6 个独立段落，例 4 的解法 2 三行链塞进一段。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def eqn(h, mark):
+        raw('<p class="eq" style="position:relative">%s'
+            '<span style="position:absolute;right:0">%s</span></p>' % (h, mark))
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h)
+
+    def explore(h):
+        boxraw("explore", "探究", h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def lead(h, tag):
+        raw('<p class="sol"><span class="lead">%s</span>%s</p>' % (tag, h))
+
+    def sol(h):
+        lead(h, "解：")
+
+    def ana(h):
+        lead(h, "分析：")
+
+    def prf(h):
+        lead(h, "证明：")
+
+    def pnote(h, w=None):
+        fl = ('float:right;width:%d%%;margin:.2em 0 .4em 1em;' % w) if w else ''
+        raw('<aside class="note" style="%sbackground:#f4f2fb;border:1px solid #ded9f0;'
+            'border-radius:10px"><p>%s</p></aside>' % (fl, h))
+
+    def fig(page, rect, name, cap=None, w=None, float_=False):
+        src = _crop(page, rect, name, pad=0)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = 'float:right;width:%d%%;margin:.2em 0 .4em .9em' % w if float_ \
+            else ('width:%d%%' % w if w else '')
+        raw('<figure class="fig" style="%s">%s</figure>' % (style, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def grp(name):
+        raw('<p class="grp">%s</p>' % name)
+
+    def FR(n, d, sm=False):
+        fs = 'font-size:.86em;' if sm else ''
+        return ('<span style="display:inline-flex;flex-direction:column;align-items:center;'
+                'vertical-align:middle;%smargin:0 .12em;text-indent:0">'
+                '<span style="padding:0 .24em .08em;border-bottom:1px solid currentColor;'
+                'line-height:1.25;white-space:nowrap">%s</span>'
+                '<span style="padding:.08em .24em 0;line-height:1.25;white-space:nowrap">%s</span>'
+                '</span>' % (fs, n, d))
+
+    def mid(n, d):
+        return ('<span class="frac sm" style="margin:0;vertical-align:middle">'
+                '<span class="fn">%s</span><span class="fd">%s</span></span>' % (n, d))
+
+    def chain(first, rest, lh=2.2, ind="2.6em"):
+        """等号链：整块居中、内部左对齐，第二行起缩进让「＝」对齐。"""
+        parts = [first]
+        for r in rest:
+            parts.append('<span style="padding-left:%s">%s</span>' % (ind, r))
+        raw('<p class="eq" style="line-height:%.1f"><span style="display:inline-block;'
+            'text-align:left">%s</span></p>' % (lh, "<br>".join(parts)))
+
+    N_ = "<i>n</i>"
+    A_ = "<i>a</i>"
+    B_ = "<i>b</i>"
+    K_ = "<i>k</i>"
+    P_ = "<i>P</i>"
+    Q_ = "<i>q</i>"
+    S_ = "<i>S</i>"
+    X_ = "<i>x</i>"
+    D_ = "<i>d</i>"
+    A1 = A_ + "<sub>1</sub>"
+    def AA(k):
+        return A_ + "<sub>" + k + "</sub>"
+    AN = A_ + "<sub>" + N_ + "</sub>"
+    AN1 = A_ + "<sub>" + N_ + "+1</sub>"
+    AK = A_ + "<sub>" + K_ + "</sub>"
+    AK1 = A_ + "<sub>" + K_ + "+1</sub>"
+    SN = S_ + "<sub>" + N_ + "</sub>"
+    SK = S_ + "<sub>" + K_ + "</sub>"
+    SK1 = S_ + "<sub>" + K_ + "+1</sub>"
+    NSTAR = N_ + "∈<b>N</b><sup>*</sup>"
+    KSTAR = K_ + "∈<b>N</b><sup>*</sup>"
+    N0 = N_ + "<sub>0</sub>"
+    N0S = N0 + "∈<b>N</b><sup>*</sup>"
+
+    # ================================================ 引例（教材 44）
+    para("在数列的学习过程中，我们已经用归纳的方法得出了一些结论，例如等差数列｛%s｝的"
+         "通项公式 %s＝%s＋(%s−1)%s 等，但并没有给出严格的数学证明．那么，对于这类与正整数 "
+         "%s 有关的命题，我们怎样证明它对每一个正整数 %s 都成立呢？本节我们就来介绍一种"
+         "重要的证明方法——数学归纳法．" % (AN, AN, A1, N_, D_, N_, N_))
+    explore("已知数列｛%s｝满足 %s＝1，%s＝%s（%s），计算 %s，%s，%s，猜想其通项公式，"
+            "并证明你的猜想．"
+            % (AN, A1, AN1, mid("1", "2−" + AN), NSTAR, AA("2"), AA("3"), AA("4")))
+    para("计算可得 %s＝1，%s＝1，%s＝1．再结合 %s＝1，由此猜想：%s＝1（%s）．如何证明"
+         "这个猜想呢？我们自然会想到从 %s＝5 开始一个个往下验证．一般来说，与正整数 %s "
+         "有关的命题，当 %s 比较小时可以逐个验证，但当 %s 较大时，验证起来会很麻烦．特别是"
+         "证明 %s 取所有正整数都成立的命题时，逐一验证是不可能的．因此，我们需要另辟蹊径，"
+         "寻求一种方法：通过有限个步骤的推理，证明 %s 取所有正整数时命题都成立．"
+         % (AA("2"), AA("3"), AA("4"), A1, AN, NSTAR, N_, N_, N_, N_, N_, N_))
+    fig(49, (368, 490, 508, 598), "s44dom.png", None, w=26, float_=True)
+    para("我们先从多米诺骨牌游戏说起．码放骨牌时，要保证任意相邻的两块骨牌，若前一块骨牌"
+         "倒下，则一定导致后一块骨牌倒下．这样，只要推倒第 1 块骨牌，就可导致第 2 块骨牌"
+         "倒下；而第 2 块骨牌倒下，就可导致第 3 块骨牌倒下；……．总之，不论有多少块骨牌，"
+         "都能全部倒下．")
+    think("在这个游戏中，能使所有多米诺骨牌全部倒下的条件是什么？")
+    para("可以看出，使所有骨牌都能倒下的条件有两个：")
+    item("（1）第一块骨牌倒下；")
+    item("（2）任意相邻的两块骨牌，前一块倒下一定导致后一块倒下．")
+    think("你认为条件（2）的作用是什么？如何用数学语言描述它？")
+    pnote("假设有无限多块多米诺骨牌，我们可以想象前一块推倒后一块的动作将永远进行下去．", 24)
+    para("可以看出，条件（2）实际上是给出了一个递推关系：第 %s 块骨牌倒下⇒第 %s＋1 块骨牌"
+         "倒下．" % (K_, K_))
+    para("这样，只要第 1 块骨牌倒下，其他所有的骨牌就能够相继倒下．事实上，无论有多少块"
+         "骨牌，只要保证（1）（2）成立，那么所有的骨牌一定可以全部倒下．")
+    think("你认为证明前面的猜想“数列的通项公式是 %s＝1（%s）”与上述多米诺骨牌游戏有相似性吗？"
+          "你能类比多米诺骨牌游戏解决这个问题吗？" % (AN, NSTAR))
+    para("显然，如果能得到一个类似于“第 %s 块骨牌倒下⇒第 %s＋1 块骨牌倒下”的递推关系，"
+         "那么猜想的正确性也就得到证明了．为此，我们先回顾一下猜想的获得过程："
+         % (K_, K_))
+    raw('<p class="sub" style="margin-left:2.4em;line-height:2">由 %s＝1，利用递推关系，'
+        '推出 %s＝1；<br>由 %s＝1，利用递推关系，推出 %s＝1；<br>由 %s＝1，利用递推关系，'
+        '推出 %s＝1；</p>' % (A1, AA("2"), AA("2"), AA("3"), AA("3"), AA("4")))
+    raw('<p class="eq" style="letter-spacing:.05em">……</p>')
+    think("归纳上述过程的共性，你能得出推理的一般结构吗？")
+    pnote("这里 %s 是任意的，所有能使猜想成立的正整数都可以作为 %s，并且这样的 %s 也是存在的，"
+          "因为数“1”就是一个例子．" % (K_, K_, K_), 24)
+    para("我们发现，上述过程蕴含着一个与多米诺骨牌游戏的条件（2）类似的递推结构：以 "
+         "%s＝1 成立为条件，推出 %s＝1 也成立．" % (AK, AK1))
+    para("它相当于命题：当 %s＝%s 时猜想成立，则 %s＝%s＋1 时猜想也成立．" % (N_, K_, N_, K_))
+    para("只要能够证明这个命题，我们就可以在 %s＝1 的条件下，由这个命题得到：对任意正整数 "
+         "%s，%s＝1 成立．" % (A1, N_, AN))
+    para("事实上，如果 %s＝%s 时猜想成立，即 %s＝1，那么" % (N_, K_, AK))
+    eq("%s＝%s＝%s＝1，" % (AK1, mid("1", "2−" + AK), mid("1", "2−1")))
+    para("即当 %s＝%s＋1 时，猜想也成立．" % (N_, K_))
+    para("这样，对于猜想“%s＝1”，由 %s＝1 成立，就有 %s＝2 成立；由 %s＝2 成立，就有 "
+         "%s＝3 成立；……．所以，对于任意正整数 %s，猜想都成立，即数列｛%s｝的通项公式是 "
+         "%s＝1（%s）．"
+         % (AN, N_, N_, N_, N_, N_, AN, AN, NSTAR))
+
+    # ================================================ 数学归纳法的两步（教材 46）
+    para("一般地，证明一个与正整数 %s 有关的命题，可按下列步骤进行：" % N_)
+    item("（1）（归纳奠基）证明当 %s＝%s（%s）时命题成立；" % (N_, N0, N0S))
+    item("（2）（归纳递推）以“当 %s＝%s（%s，%s≥%s）时命题成立”为条件，推出“当 %s＝%s＋1 "
+         "时命题也成立”．" % (N_, K_, KSTAR, K_, N0, N_, K_))
+    para("只要完成这两个步骤，就可以断定命题对从 %s 开始的所有正整数 %s 都成立，这种证明"
+         "方法称为数学归纳法（mathematical induction）．" % (N0, N_))
+    think("数学归纳法中的两个步骤之间有什么关系？")
+    para("记 %s(%s) 是一个关于正整数 %s 的命题．我们可以把用数学归纳法证明的形式改写如下："
+         % (P_, N_, N_))
+    para("条件：（1）%s(%s) 为真；（2）若 %s(%s)（%s，%s≥%s）为真，则 %s(%s+1) 也为真．"
+         % (P_, N0, P_, K_, KSTAR, K_, N0, P_, K_))
+    para("结论：%s(%s) 为真．" % (P_, N_))
+    para("在数学归纳法的两步中，第一步验证（或证明）了当 %s＝%s 时结论成立，即命题 %s(%s) "
+         "为真；第二步是证明一种递推关系，实际上是要证明一个新命题："
+         % (N_, N0, P_, N0))
+    eq("若 %s(%s) 为真，则 %s(%s+1) 也为真．" % (P_, K_, P_, K_))
+    para("完成这两步，就有 %s(%s) 真，%s(%s+1) 真……%s(%s) 真，%s(%s+1) 真……．从而完成"
+         "证明．" % (P_, N0, P_, N0, P_, K_, P_, K_))
+
+    # ================================================ 例 1（教材 46–47）
+    ex("1", "用数学归纳法证明：如果｛%s｝是一个公差为 %s 的等差数列，那么" % (AN, D_))
+    eqn("%s＝%s＋(%s−1)%s" % (AN, A1, N_, D_), "①")
+    para("对任何 %s 都成立．" % NSTAR)
+    ana("因为等差数列的通项公式涉及全体正整数，所以用数学归纳法证明的第一步应证明当 %s＝1 "
+        "时命题成立．第二步要明确证明的目标，即要证明一个新命题：如果当 %s＝%s 时①式是"
+        "正确的，那么当 %s＝%s＋1 时①式也是正确的．" % (N_, N_, K_, N_, K_))
+    prf("（1）当 %s＝1 时，左边＝%s，右边＝%s＋0×%s＝%s，①式成立．" % (N_, A1, A1, D_, A1))
+    item("（2）假设当 %s＝%s（%s）时，①式成立，即" % (N_, K_, KSTAR))
+    eq("%s＝%s＋(%s−1)%s，" % (AK, A1, K_, D_))
+    para("根据等差数列的定义，有")
+    eq("%s−%s＝%s，" % (AK1, AK, D_))
+    para("于是")
+    pnote("在证明递推步骤时，必须使用归纳假设，并把“证明的目标”牢记在心．", 24)
+    chain("%s＝%s＋%s" % (AK1, AK, D_),
+          ["＝［%s＋(%s−1)%s］＋%s" % (A1, K_, D_, D_),
+           "＝%s＋［(%s−1)＋1］%s" % (A1, K_, D_),
+           "＝%s＋［(%s+1)−1］%s，" % (A1, K_, D_)])
+    para("即当 %s＝%s＋1 时，①式也成立．" % (N_, K_))
+    para("由（1）（2）可知，①式对任何 %s 都成立．" % NSTAR)
+
+    # ================================================ 练习（教材 47）
+    drill("练习")
+    item("1. 下列各题在应用数学归纳法证明的过程中，有没有错误？如果有错误，错在哪里？")
+    item("（1）求证：当 %s 时，%s＝%s+1．" % (NSTAR, N_, N_))
+    raw('<p class="sub" style="margin-left:1.4em">证明：假设当 %s＝%s（%s）时，等式成立，'
+        '即 %s＝%s+1．</p>' % (N_, K_, KSTAR, K_, K_))
+    raw('<p class="sub" style="margin-left:1.4em">则当 %s＝%s+1 时，左边＝%s+1＝(%s+1)+1＝右边．</p>'
+        % (N_, K_, K_, K_))
+    raw('<p class="sub" style="margin-left:1.4em">所以当 %s＝%s+1 时，等式也成立．</p>'
+        % (N_, K_))
+    raw('<p class="sub" style="margin-left:1.4em">由此得出，对任何 %s，等式 %s＝%s+1 都成立．</p>'
+        % (NSTAR, N_, N_))
+    item("（2）用数学归纳法证明等差数列的前 %s 项和公式是 %s＝%s．"
+         % (N_, SN, mid(N_ + "(" + A1 + "+" + AN + ")", "2")))
+    raw('<p class="sub" style="margin-left:1.4em">证明：①当 %s＝1 时，左边＝%s＝%s，右边＝%s，'
+        '等式成立．</p>' % (N_, S_ + "<sub>1</sub>", A1, A1))
+    raw('<p class="sub" style="margin-left:1.4em">②假设当 %s＝%s（%s）时，等式成立，即 %s＝%s．</p>'
+        % (N_, K_, KSTAR, SK,
+           mid(K_ + "(" + A1 + "+" + AK + ")", "2")))
+    raw('<p class="sub" style="margin-left:1.4em">则当 %s＝%s+1 时，</p>' % (N_, K_))
+    eq("%s＝%s+%s+%s+…+%s+%s，" % (SK1, A1, AA("2"), AA("3"), AK, AK1))
+    eq("%s＝%s+%s+%s+…+%s+%s，" % (SK1, AK1, AK, A_ + "<sub>" + K_ + "−1</sub>",
+                                   AA("2"), A1))
+    para("上面两式相加并除以 2，可得")
+    eq("%s＝%s．" % (SK1, mid("(%s+1)(%s+%s)" % (K_, A1, AK1), "2")))
+    raw('<p class="sub" style="margin-left:1.4em">即当 %s＝%s+1 时，等式也成立．</p>'
+        % (N_, K_))
+    raw('<p class="sub" style="margin-left:1.4em">由①②可知，等差数列的前 %s 项和公式是 '
+        '%s＝%s．</p>' % (N_, SN, mid(N_ + "(" + A1 + "+" + AN + ")", "2")))
+    item("2. 用数学归纳法证明：首项为 %s，公比为 %s 的等比数列的通项公式是 %s＝%s%s<sup>%s−1</sup>，"
+         "前 %s 项和公式是 %s＝%s（%s≠1）．"
+         % (A1, Q_, AN, A1, Q_, N_, N_, SN,
+            mid(A1 + "(1−" + Q_ + "<sup>" + N_ + "</sup>)", "1−" + Q_), Q_))
+
+    # ================================================ 例 2（教材 47–48）
+    ex("2", "用数学归纳法证明：")
+    eqn("1<sup>2</sup>+2<sup>2</sup>+…+%s<sup>2</sup>＝%s%s(%s+1)(2%s+1)（%s）．"
+        % (N_, mid("1", "6"), N_, N_, N_, NSTAR), "①")
+    ana("用数学归纳法证明时，第二步要证明的是一个以“当 %s＝%s 时，①式成立”为条件，得出"
+        "“当 %s＝%s+1 时，①式也成立”的命题，证明时必须用上上述条件．" % (N_, K_, N_, K_))
+    prf("（1）当 %s＝1 时，①式的左边＝1<sup>2</sup>＝1，" % N_)
+    eq("右边＝%s×1×(1+1)×(2×1+1)＝%s＝1，" % (mid("1", "6"), mid("1×2×3", "6")))
+    para("所以①式成立．")
+    item("（2）假设当 %s＝%s（%s）时，①式成立，即" % (N_, K_, KSTAR))
+    eq("1<sup>2</sup>+2<sup>2</sup>+…+%s<sup>2</sup>＝%s%s(%s+1)(2%s+1)，"
+        % (K_, mid("1", "6"), K_, K_, K_))
+    para("在上式两边同时加上 (%s+1)<sup>2</sup>，有" % K_)
+    chain("1<sup>2</sup>+2<sup>2</sup>+…+%s<sup>2</sup>+(%s+1)<sup>2</sup>" % (K_, K_),
+          ["＝%s%s(%s+1)(2%s+1)+(%s+1)<sup>2</sup>" % (mid("1", "6"), K_, K_, K_, K_),
+           "＝%s" % mid("%s(%s+1)(2%s+1)+6(%s+1)<sup>2</sup>" % (K_, K_, K_, K_), "6"),
+           "＝%s" % mid("(%s+1)(2%s<sup>2</sup>+7%s+6)" % (K_, K_, K_), "6"),
+           "＝%s" % mid("(%s+1)(%s+2)(2%s+3)" % (K_, K_, K_), "6"),
+           "＝%s(%s+1)［(%s+1)+1］［2(%s+1)+1］，" % (mid("1", "6"), K_, K_, K_)], lh=3.2, ind="1.2em")
+    para("即当 %s＝%s+1 时，①式也成立．" % (N_, K_))
+    para("由（1）（2）可知，①式对任何 %s 都成立．" % NSTAR)
+
+    # ================================================ 例 3（教材 48–49）
+    ex("3", "已知数列｛%s｝满足 %s＝0，2%s−%s%s＝1（%s），试猜想数列｛%s｝的通项公式，"
+            "并用数学归纳法加以证明．"
+       % (AN, A1, AN1, AN, AN1, NSTAR, AN))
+    ana("先将数列｛%s｝的递推关系 2%s−%s%s＝1 化为 %s＝%s（%s），通过计算 %s，%s，%s，%s "
+        "的值，归纳共性并作出猜想，再应用数学归纳法证明猜想．"
+        % (AN, AN1, AN, AN1, AN1, mid("1", "2−" + AN), NSTAR,
+           AA("2"), AA("3"), AA("4"), AA("5")))
+    sol("由 2%s−%s%s＝1，可得" % (AN1, AN, AN1))
+    eq("%s＝%s（%s）．" % (AN1, mid("1", "2−" + AN), NSTAR))
+    para("由")
+    eq("%s＝0，" % A1)
+    para("可得")
+    eq("%s＝%s＝%s．" % (AA("2"), mid("1", "2−0"), mid("1", "2")))
+    para("同理可得")
+    raw('<p class="eq" style="line-height:3.1">%s＝%s＝%s，%s＝%s＝%s，%s＝%s＝%s．</p>'
+        % (AA("3"), FR("1", "2−" + FR("1", "2", sm=True)), mid("2", "3"),
+           AA("4"), FR("1", "2−" + FR("2", "3", sm=True)), mid("3", "4"),
+           AA("5"), FR("1", "2−" + FR("3", "4", sm=True)), mid("4", "5")))
+    para("归纳上述结果，猜想")
+    eqn("%s＝%s（%s）．" % (AN, mid(N_ + "−1", N_), NSTAR), "①")
+    para("下面用数学归纳法证明这个猜想．")
+    item("（1）当 %s＝1 时，①式左边＝%s＝0，右边＝%s＝0，猜想成立．"
+         % (N_, A1, mid("1−1", "1")))
+    item("（2）假设当 %s＝%s（%s）时，①式成立，即" % (N_, K_, KSTAR))
+    eq("%s＝%s，" % (AK, mid(K_ + "−1", K_)))
+    para("那么")
+    raw('<p class="eq" style="line-height:3.1">%s＝%s＝%s＝%s＝%s，</p>'
+        % (AK1, mid("1", "2−" + AK),
+           FR("1", "2−" + FR(K_ + "−1", K_, sm=True)),
+           mid(K_, K_ + "+1"), mid("(" + K_ + "+1)−1", K_ + "+1")))
+    para("即当 %s＝%s+1 时，猜想也成立．" % (N_, K_))
+    para("由（1）（2）可知，猜想对任何 %s 都成立．" % NSTAR)
+    # ================================================ 例 4（教材 49–51）
+    ex("4", "设 %s 为实数，且 %s>−1，%s≠0，%s 为大于 1 的正整数，记数列 %s，%s(1+%s)，"
+            "%s(1+%s)<sup>2</sup>，…，%s(1+%s)<sup>%s−1</sup>，…的前 %s 项和为 %s，"
+            "试比较 %s 与 %s%s 的大小，并用数学归纳法证明你的结论．"
+       % (X_, X_, X_, N_, X_, X_, X_, X_, X_, X_, X_, N_, N_, SN, SN, N_, X_))
+    ana("该问题中涉及两个字母，%s 是大于 −1 且不等于零的实数，%s 是大于 1 的正整数．一种"
+        "思路是不求和，而直接通过 %s 取特殊值比较 %s 与 %s%s 的大小关系，并作出猜想；另一种"
+        "思路是先由等比数列的求和公式求出 %s，再通过 %s 取特殊值比较 %s 与 %s%s 的大小关系"
+        "后作出猜想．两种做法都必须用数学归纳法证明得到的猜想．"
+        % (X_, N_, N_, SN, N_, X_, SN, N_, SN, N_, X_))
+    lead("由已知可得", "解法 1：")
+    eq("%s＝%s+%s(1+%s)+%s(1+%s)<sup>2</sup>+…+%s(1+%s)<sup>%s−1</sup>．"
+       % (SN, X_, X_, X_, X_, X_, X_, X_, N_))
+    para("当 %s＝2 时，%s＝%s+%s(1+%s)＝%s<sup>2</sup>+2%s，由 %s≠0，知 %s<sup>2</sup>>0，"
+         "可得" % (N_, S_ + "<sub>2</sub>", X_, X_, X_, X_, X_, X_, X_))
+    eq("%s>2%s；" % (S_ + "<sub>2</sub>", X_))
+    para("当 %s＝3 时，%s＝%s+%s(1+%s)+%s(1+%s)<sup>2</sup>＝%s<sup>2</sup>(%s+3)+3%s，由 "
+         "%s>−1 且 %s≠0，知 %s<sup>2</sup>(%s+3)>0，可得"
+         % (N_, S_ + "<sub>3</sub>", X_, X_, X_, X_, X_, X_, X_, X_, X_, X_, X_, X_))
+    eq("%s>3%s．" % (S_ + "<sub>3</sub>", X_))
+    para("由此，我们猜想，当 %s>−1 且 %s≠0，%s 且 %s>1 时，%s>%s%s．"
+         % (X_, X_, NSTAR, N_, SN, N_, X_))
+    para("下面用数学归纳法证明这个猜想．")
+    item("（1）当 %s＝2 时，由上述过程知，猜想成立．" % N_)
+    item("（2）假设当 %s＝%s（%s，且 %s≥2）时，不等式成立，即" % (N_, K_, KSTAR, K_))
+    eq("%s>%s%s，" % (SK, K_, X_))
+    para("则")
+    chain("%s＝%s+%s(1+%s)<sup>%s</sup>" % (SK1, SK, X_, X_, K_),
+          [">%s%s+%s(1+%s)<sup>%s</sup>．" % (K_, X_, X_, X_, K_)], lh=2.6)
+    para("①当 %s>0 时，因为 %s>1，所以 (1+%s)<sup>%s</sup>>1，所以"
+         % (X_, K_, X_, K_))
+    eq("%s(1+%s)<sup>%s</sup>>%s．" % (X_, X_, K_, X_))
+    para("②当 −1&lt;%s&lt;0 时，0&lt;1+%s&lt;1，且 %s<sup>2</sup>>0．又因为 %s>1，所以 "
+         "(1+%s)<sup>%s</sup>&lt;1+%s，可得"
+         % (X_, X_, X_, K_, X_, K_, X_))
+    eq("%s(1+%s)<sup>%s</sup>>%s(1+%s)＝%s+%s<sup>2</sup>>%s．"
+       % (X_, X_, K_, X_, X_, X_, X_, X_))
+    para("综合①②可得，当 %s>−1 且 %s≠0 时，" % (X_, X_))
+    chain("%s>%s%s+%s(1+%s)<sup>%s</sup>" % (SK1, K_, X_, X_, X_, K_),
+          [">%s%s+%s" % (K_, X_, X_),
+           "＝(%s+1)%s．" % (K_, X_)], lh=2.6)
+    para("所以，当 %s＝%s+1 时，猜想也成立．" % (N_, K_))
+    para("由（1）（2）可知，不等式 %s>%s%s 对任何大于 1 的正整数 %s 都成立．"
+         % (SN, N_, X_, N_))
+
+    lead("因为 %s>−1，%s≠0，所以所给数列是等比数列，公比为 1+%s，于是" % (X_, X_, X_), "解法 2：")
+    chain("%s＝%s+%s(1+%s)+%s(1+%s)<sup>2</sup>+…+%s(1+%s)<sup>%s−1</sup>"
+          % (SN, X_, X_, X_, X_, X_, X_, X_, N_),
+          ["＝%s" % mid("%s[1−(%s+1)<sup>%s</sup>]" % (X_, X_, N_), "1−(%s+1)" % X_),
+           "＝(%s+1)<sup>%s</sup>−1．" % (X_, N_)], lh=3)
+    para("当 %s＝2 时，%s＝(1+%s)<sup>2</sup>−1＝%s<sup>2</sup>+2%s，由 %s≠0，知 "
+         "%s<sup>2</sup>>0，可得" % (N_, S_ + "<sub>2</sub>", X_, X_, X_, X_, X_))
+    eq("%s>2%s；" % (S_ + "<sub>2</sub>", X_))
+    para("当 %s＝3 时，%s＝(1+%s)<sup>3</sup>−1＝%s<sup>2</sup>(%s+3)+3%s，由 %s>−1，"
+         "%s≠0，得 %s<sup>2</sup>(%s+3)>0，可得"
+         % (N_, S_ + "<sub>3</sub>", X_, X_, X_, X_, X_, X_, X_, X_))
+    eq("%s>3%s．" % (S_ + "<sub>3</sub>", X_))
+    para("由此，我们猜想，当 %s>−1 且 %s≠0，%s 且 %s>1 时，%s>%s%s．"
+         % (X_, X_, NSTAR, N_, SN, N_, X_))
+    para("下面用数学归纳法证明．")
+    item("（1）当 %s＝2 时，由上述过程知，猜想成立．" % N_)
+    item("（2）假设当 %s＝%s（%s，且 %s≥2）时，不等式 %s>%s%s 成立，即"
+         % (N_, K_, KSTAR, K_, SK, K_, X_))
+    eq("(1+%s)<sup>%s</sup>−1>%s%s，" % (X_, K_, K_, X_))
+    para("亦即")
+    eq("(1+%s)<sup>%s</sup>>1+%s%s，" % (X_, K_, K_, X_))
+    para("由 %s>−1，得 %s+1>0．又因为 %s>1，%s≠0，所以 %s%s<sup>2</sup>>0．于是"
+         % (X_, X_, K_, X_, K_, X_))
+    chain("%s＝(1+%s)<sup>%s+1</sup>−1" % (SK1, X_, K_),
+          ["＝(1+%s)<sup>%s</sup>(1+%s)−1" % (X_, K_, X_),
+           ">(1+%s%s)(1+%s)−1" % (K_, X_, X_),
+           "＝%s%s<sup>2</sup>+(%s+1)%s" % (K_, X_, K_, X_),
+           ">(%s+1)%s．" % (K_, X_)], lh=2.5)
+    para("所以，当 %s＝%s+1 时，猜想也成立．" % (N_, K_))
+    para("由（1）（2）可知，不等式 %s>%s%s 对任何大于 1 的正整数 %s 都成立．"
+         % (SN, N_, X_, N_))
+
+    # ================================================ 练习（教材 51）
+    drill("练习")
+    item("1. 用数学归纳法证明：−1+3−5+…+(−1)<sup>%s</sup>(2%s−1)＝(−1)<sup>%s</sup>%s．"
+         % (N_, N_, N_, N_))
+    item("2. 若数列 %s，%s，%s，…，%s，…的前 %s 项和为 %s，计算 %s，%s，%s，由此推测"
+         "计算 %s 的公式，并用数学归纳法进行证明．"
+         % (mid("1", "1×2"), mid("1", "2×3"), mid("1", "3×4"),
+            mid("1", "%s(%s+1)" % (N_, N_)), N_, SN,
+            S_ + "<sub>1</sub>", S_ + "<sub>2</sub>", S_ + "<sub>3</sub>", SN))
+    item("3. 观察下列两个数列｛%s｝，｛%s｝：" % (AN, B_ + "<sub>" + N_ + "</sub>"))
+    item("数列｛%s｝：1，4，9，16，25，36，49，64，81，…；" % AN)
+    item("数列｛%s｝：2，4，8，16，32，64，128，256，512，…．" % (B_ + "<sub>" + N_ + "</sub>"))
+    para("猜想从第几项起 %s 小于 %s，并证明你的结论．"
+         % (AN, B_ + "<sub>" + N_ + "</sub>"))
+    item("4. 猜想满足 %s＝%s，2%s−%s%s＝1 的数列｛%s｝的通项公式，并用数学归纳法证明你的"
+         "结论．" % (A1, A_, AN1, AN, AN1, AN))
+
+    # ================================================ 习题 4.4（教材 51–52）
+    drill("习题 4.4")
+    grp("复习巩固")
+    item("1. 选择题")
+    para("用数学归纳法证明下列等式：−1+3−5+7+…+(−1)<sup>%s</sup>(2%s−1)+(−1)<sup>%s+1</sup>"
+         "(2%s+1)+(−1)<sup>%s+2</sup>(2%s+3)＝(−1)<sup>%s+2</sup>(%s+2)．"
+         % (N_, N_, N_, N_, N_, N_, N_, N_))
+    para("要验证当 %s＝1 时等式成立，其左边的式子应为（　）．" % N_)
+    para("（A）−1　（B）−1+3　（C）−1+3−5　（D）−1+3−5+7")
+    item("2. 用数学归纳法证明：")
+    item("（1）1+3+5+…+(2%s−1)＝%s<sup>2</sup>；" % (N_, N_))
+    item("（2）1+2+2<sup>2</sup>+…+2<sup>%s−1</sup>＝2<sup>%s</sup>−1；" % (N_, N_))
+    item("（3）1<sup>3</sup>+2<sup>3</sup>+3<sup>3</sup>+…+%s<sup>3</sup>＝［%s%s(%s+1)］"
+         "<sup>2</sup>．" % (N_, mid("1", "2"), N_, N_))
+    item("3. 已知数列｛%s｝满足 %s＝1，4%s−%s%s+2%s＝9（%s）．计算 %s，%s，%s，由此猜想"
+         "数列｛%s｝的通项公式，并用数学归纳法证明．"
+         % (AN, A1, AN1, AN, AN1, AN, NSTAR, AA("2"), AA("3"), AA("4"), AN))
+    item("4. 已知数列 %s，%s，%s，…，%s，…的前 %s 项和为 %s．计算 %s，%s，%s，%s，由此"
+         "猜想 %s 的表达式，并用数学归纳法证明．"
+         % (mid("1", "1×4"), mid("1", "4×7"), mid("1", "7×10"),
+            mid("1", "(3%s−2)(3%s+1)" % (N_, N_)), N_, SN,
+            S_ + "<sub>1</sub>", S_ + "<sub>2</sub>", S_ + "<sub>3</sub>",
+            S_ + "<sub>4</sub>", SN))
+
+    grp("综合运用")
+    item("5. 用数学归纳法证明：%s+%s+…+%s＝%s．"
+         % (mid("1<sup>2</sup>", "1×3"), mid("2<sup>2</sup>", "3×5"),
+            mid("%s<sup>2</sup>" % N_, "(2%s−1)(2%s+1)" % (N_, N_)),
+            mid("%s(%s+1)" % (N_, N_), "2(2%s+1)" % N_)))
+    item("6. 已知数列｛%s｝，｛%s｝的通项公式分别为 %s＝2<sup>%s</sup>，%s＝%s<sup>4</sup>，其中 "
+         "%s．试推断 %s>%s 对哪些正整数 %s 成立，证明你的结论．"
+         % (AN, B_ + "<sub>" + N_ + "</sub>", AN, N_, B_ + "<sub>" + N_ + "</sub>", N_,
+            NSTAR, AN, B_ + "<sub>" + N_ + "</sub>", N_))
+    item("7. 已知数列｛%s｝满足 %s＝1，%s＝%s+1+ln(1+%s)（%s）．试用数学归纳法证明 "
+         "%s>0，并比较 %s 与 %s 的大小关系．"
+         % (X_ + "<sub>" + N_ + "</sub>", X_ + "<sub>1</sub>",
+            X_ + "<sub>" + N_ + "</sub>",
+            X_ + "<sub>" + N_ + "+1</sub>", X_ + "<sub>" + N_ + "+1</sub>", NSTAR,
+            X_ + "<sub>" + N_ + "</sub>",
+            X_ + "<sub>" + N_ + "</sub>", X_ + "<sub>" + N_ + "+1</sub>"))
+
+    grp("拓广探索")
+    item("8. 证明：%s<sup>3</sup>+5%s（%s）能够被 6 整除．" % (N_, N_, NSTAR))
+    item("9. 一本旧教材上有一个关于正整数 %s 的恒等式" % N_)
+    eq("1×2<sup>2</sup>+2×3<sup>2</sup>+…+%s(%s+1)<sup>2</sup>＝%s%s(%s+1)（？）"
+       % (N_, N_, mid("1", "12"), N_, N_))
+    para("其中问号处由于年代久远，只能看出它是关于 %s 的二次三项式，具体的系数已经看不"
+         "清楚了．" % N_)
+    para("请你猜想这个恒等式的形式，并用数学归纳法证明．")
+    item("10. 已知命题：设 %s，%s 为非负实数，%s，%s 为正实数，若 %s+%s＝1，则"
+         % (A1, AA("2"), B_ + "<sub>1</sub>", B_ + "<sub>2</sub>",
+            B_ + "<sub>1</sub>", B_ + "<sub>2</sub>"))
+    eq("%s<sup>%s</sup>%s<sup>%s</sup>≤%s%s+%s%s．"
+       % (A1, B_ + "<sub>1</sub>", AA("2"), B_ + "<sub>2</sub>",
+          A1, B_ + "<sub>1</sub>", AA("2"), B_ + "<sub>2</sub>"))
+    para("请将该命题推广到一般形式，并用数学归纳法证明你所推广的命题．")
+
+    raw('<p style="font-size:.88em;color:#6b7280;margin-top:2em">* 标有 * 的内容为选学内容，'
+        '不作考试要求．</p>')
 
     return out
 
