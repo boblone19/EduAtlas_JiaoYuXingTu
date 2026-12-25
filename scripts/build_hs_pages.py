@@ -170,6 +170,7 @@ BOOKS = [
             ("12.3.3", 79, 82, "点到直线的距离公式"),
             ("12.3.4", 83, 84, "两条平行直线间的距离"),
             ("12.4.1", 87, 89, "圆的标准方程"),
+            ("12.4.2", 90, 93, "圆的一般方程"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -576,6 +577,8 @@ def _reshape(sec, blocks):
         return _reshape_234(blocks)
     if sec == "12.4.1":
         return _reshape_241(blocks)
+    if sec == "12.4.2":
+        return _reshape_242(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -14625,6 +14628,241 @@ def _reshape_223(blocks):
     item("15．画出直线 %s：2%s−%s＋3＝0，并在直线 %s 外取若干点，将这些点的坐标代入 "
          "2%s−%s＋3，求它的值；观察有什么规律，并把这个规律表示出来．"
          % (L, X, Y, L, X, Y))
+
+    return out
+
+
+def _reshape_242(blocks):
+    """选必一 2.4.2 圆的一般方程 + 习题 2.4（教材 第 85–88 页，PDF 90–93）。
+
+    抽取稿的坏法：
+    ① 思考框里「一般地，圆的标准方程…可以变形为 x²+y²+Dx+Ey+F=0 (2) 的形式」这一串
+       全挤在一个段落里，(2) 的编号也粘在式尾，按教材拆成「段 + 居中式 + 段」；
+    ② 配方结果 `(x+D/2)²+(y+E/2)²=(D²+E²−4F)/4` 在文本层被塌成
+       `（x+D2）²+（y+E2）²=D²+E4²-4F`（分母 2 掉进上标、右边分式只剩分子），
+       按原式用 `_frac` 重排；
+    ③ 例 4 的两组方程组（代入式三行、解出的 D/E/F 三行）在文本层是 `{F=0，{D+E+F+2=0`
+       这种双大括号串，走 `_sys(br=6.2)`；
+    ④ 例 5 的 `x=x0+4/2`、`y=y0+3/2` 与 `x0=2x-4，y0=2y-3` 里 x₀／y₀ 的下标被抽成
+       `x<sup>0</sup>`、`y0`（没包 sub），一律重写；
+    ⑤ 练习第 3 题与习题 2.4 第 9 题的图，教材原页图注分别只有「（第 3 题）」；
+       第 9 题在图里没有号，本页不放图（原页那本是纯文字）。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h)
+
+    def expl(h):
+        boxraw("explore", "探究", h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def solx(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def note(h, tag="想一想"):
+        raw('<aside class="note"><b>%s</b><p>%s</p></aside>' % (tag, h))
+
+    def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
+        src = _crop(page, rect, name, pad=0, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = 'float:right;width:%d%%;margin:.2em 0 .4em .9em' % w if float_ \
+            else ('width:%d%%' % w if w else '')
+        raw('<figure class="fig" style="%s">%s</figure>' % (style, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    fr = _frac
+    frp = _frac_p
+    X, Y = "<i>x</i>", "<i>y</i>"
+    A_, B_, C_ = "<i>A</i>", "<i>B</i>", "<i>C</i>"
+    M_, AB_ = "<i>M</i>", "<i>AB</i>"
+    D_, E_, F_ = "<i>D</i>", "<i>E</i>", "<i>F</i>"
+    R = "<i>r</i>"
+    DIS = "%s<sup>2</sup>+%s<sup>2</sup>−4%s" % (D_, E_, F_)
+    x0, y0 = "<i>x</i><sub>0</sub>", "<i>y</i><sub>0</sub>"
+    x1, y1 = "<i>x</i><sub>1</sub>", "<i>y</i><sub>1</sub>"
+    x2, y2 = "<i>x</i><sub>2</sub>", "<i>y</i><sub>2</sub>"
+    M1 = "<i>M</i><sub>1</sub>"
+    M2 = "<i>M</i><sub>2</sub>"
+
+    # ---------------------------------------------- 引入（教材 85）
+    think("<p>我们知道，方程(%s−1)<sup>2</sup>+(%s+2)<sup>2</sup>＝4 表示以(1，−2)为圆心，"
+          "2 为半径的圆．可以将此方程变形为 %s<sup>2</sup>+%s<sup>2</sup>−2%s+4%s+1＝0．</p>"
+          "<p>一般地，圆的标准方程(%s−<i>a</i>)<sup>2</sup>+(%s−<i>b</i>)<sup>2</sup>"
+          "＝%s<sup>2</sup> 可以变形为</p>"
+          '<p style="text-align:center;text-indent:0">%s<sup>2</sup>+%s<sup>2</sup>'
+          '+%s%s+%s%s+%s＝0．<span style="margin-left:2.6em">(2)</span></p>'
+          "<p>的形式．反过来，形如(2)的方程一定能通过恒等变形变为圆的标准方程吗？</p>"
+          % (X, Y, X, Y, X, Y, X, Y, R, X, Y, D_, X, E_, Y, F_))
+
+    # ---------------------------------------------- 配方（教材 86）
+    para("例如，对于方程 %s<sup>2</sup>+%s<sup>2</sup>−2%s−4%s+6＝0，对其进行配方，"
+         "得(%s−1)<sup>2</sup>+(%s−2)<sup>2</sup>＝−1，因为任意一个点的坐标(%s，%s)都不满足"
+         "这个方程，所以这个方程不表示任何图形．所以，形如(2)的方程不一定能通过恒等变形"
+         "变为圆的标准方程．这表明，形如(2)的方程不一定是圆的方程．"
+         % (X, Y, X, Y, X, Y, X, Y))
+    expl("<p>方程 %s<sup>2</sup>+%s<sup>2</sup>+%s%s+%s%s+%s＝0 中的 %s，%s，%s 满足什么"
+         "条件时，这个方程表示圆？</p>" % (X, Y, D_, X, E_, Y, F_, D_, E_, F_))
+    para("将方程(2)的左边配方，并把常数项移到右边，得")
+    eq("(%s+%s)<sup>2</sup>+(%s+%s)<sup>2</sup>＝%s．"
+       '<span style="margin-left:2.6em">①</span>'
+       % (X, fr(D_, "2"), Y, fr(E_, "2"), fr(DIS, "4")))
+    item("(1) 当 %s&gt;0 时，比较方程①和圆的标准方程，可以看出方程(2)表示以(−%s，−%s)"
+         "为圆心，%s√(%s)为半径的圆；"
+         % (DIS, fr(D_, "2"), fr(E_, "2"), fr("1", "2"), DIS))
+    item("(2) 当 %s＝0 时，方程(2)只有实数解 %s＝−%s，%s＝−%s，它表示一个点(−%s，−%s)；"
+         % (DIS, X, fr(D_, "2"), Y, fr(E_, "2"), fr(D_, "2"), fr(E_, "2")))
+    item("(3) 当 %s&lt;0 时，方程(2)没有实数解，它不表示任何图形．" % DIS)
+    para("因此，当 %s&gt;0 时，方程(2)表示一个圆．我们把方程(2)叫做圆的"
+         '<b class="kw">一般方程</b>（general equation of circle）．' % DIS)
+    think("<p>圆的标准方程与圆的一般方程各有什么特点？</p>")
+
+    # ---------------------------------------------- 例 4（教材 86）
+    ex("4", "求过三点 <i>O</i>(0，0)，%s(1，1)，%s(4，2)的圆的方程，并求这个圆的圆心坐标"
+            "和半径．" % (M1, M2))
+    ana("将点 <i>O</i>，%s，%s 的坐标分别代入圆的一般方程，可得一个三元一次方程组，"
+        "解方程组即可求出圆的方程．" % (M1, M2))
+    sol("设圆的方程是")
+    eq("%s<sup>2</sup>+%s<sup>2</sup>+%s%s+%s%s+%s＝0．"
+       '<span style="margin-left:2.6em">①</span>' % (X, Y, D_, X, E_, Y, F_))
+    solx("因为 <i>O</i>，%s，%s 三点都在圆上，所以它们的坐标都是方程①的解．把它们的坐标"
+         "依次代入方程①，得到关于 %s，%s，%s 的一个三元一次方程组" % (M1, M2, D_, E_, F_))
+    eq(_sys(["%s＝0，" % F_,
+             "%s+%s+%s+2＝0，" % (D_, E_, F_),
+             "4%s+2%s+%s+20＝0．" % (D_, E_, F_)], br=6.2))
+
+    # ---------------------------------------------- 续（教材 87）
+    para("解这个方程组，得")
+    eq(_sys(["%s＝−8，" % D_, "%s＝6，" % E_, "%s＝0．" % F_], br=6.2))
+    para("所以，所求圆的方程是")
+    eq("%s<sup>2</sup>+%s<sup>2</sup>−8%s+6%s＝0．" % (X, Y, X, Y))
+    note("与例 2 的方法比较，你有什么体会？")
+    para("由前面的讨论可知，所求圆的圆心坐标是(4，−3)，"
+         '<span style="white-space:nowrap">半径 %s＝%s√(%s)＝5</span>．'
+         % (R, fr("1", "2"), DIS))
+
+    # ---------------------------------------------- 待定系数法（教材 87）
+    para("求圆的方程常用待定系数法，其大致步骤是：")
+    item("(1) 根据题意，选择标准方程或一般方程；")
+    item("(2) 根据条件列出关于 <i>a</i>，<i>b</i>，%s 或 %s，%s，%s 的方程组；"
+         % (R, D_, E_, F_))
+    item("(3) 解出 <i>a</i>，<i>b</i>，%s 或 %s，%s，%s，得到标准方程或一般方程．"
+         % (R, D_, E_, F_))
+
+    # ---------------------------------------------- 例 5（教材 87）
+    ex("5", "已知线段 %s 的端点 %s 的坐标是(4，3)，端点 %s 在圆(%s+1)<sup>2</sup>+%s<sup>2</sup>"
+            "＝4 上运动，求线段 %s 的中点 %s 的轨迹方程．" % (AB_, B_, A_, X, Y, AB_, M_))
+    ana("如图 2.4-4，点 %s 运动引起点 %s 运动，而点 %s 在已知圆上运动，点 %s 的坐标"
+        "满足方程(%s+1)<sup>2</sup>+%s<sup>2</sup>＝4．建立点 %s 与点 %s 坐标之间的关系，"
+        "就可以利用点 %s 的坐标所满足的关系式得到点 %s 的坐标所满足的关系式，求出点 %s "
+        "的轨迹方程．" % (A_, M_, A_, A_, X, Y, M_, A_, A_, M_, M_))
+    fig(92, (394, 390, 524, 503), "s242a.png", "图 2.4-4", w=26, float_=True)
+    sol("设点 %s 的坐标是(%s，%s)，点 %s 的坐标是(%s，%s)．由于点 %s 的坐标是(4，3)，"
+        "且 %s 是线段 %s 的中点，所以"
+        % (M_, X, Y, A_, x0, y0, B_, M_, AB_))
+    eq("%s＝%s，%s＝%s．"
+       % (X, frp("%s+4" % x0, "2"), Y, frp("%s+3" % y0, "2")))
+    para("于是有")
+    eq("%s＝2%s−4，%s＝2%s−3．"
+       '<span style="margin-left:2.6em">①</span>' % (x0, X, y0, Y))
+    para("因为点 %s 在圆(%s+1)<sup>2</sup>+%s<sup>2</sup>＝4 上运动，所以点 %s 的坐标"
+         "满足圆的方程，即" % (A_, X, Y, A_))
+    eq("(%s+1)<sup>2</sup>+%s<sup>2</sup>＝4．"
+       '<span style="margin-left:2.6em">②</span>' % (x0, y0))
+    para("把①代入②，得")
+    eq("(2%s−4+1)<sup>2</sup>+(2%s−3)<sup>2</sup>＝4，" % (X, Y))
+    para("整理，得")
+    eq("(%s−%s)<sup>2</sup>+(%s−%s)<sup>2</sup>＝1．"
+       % (X, frp("3", "2"), Y, frp("3", "2")))
+    note("点 %s 的轨迹方程是指点 %s 的坐标(%s，%s)满足的关系式．轨迹是指点在运动变化"
+         "过程中形成的图形．在解析几何中，我们常常把图形看作点的轨迹(集合)．"
+         % (M_, M_, X, Y))
+    raw('<div style="clear:both"></div>')
+    para("这就是点 %s 的轨迹方程，它表示以(%s，%s)为圆心，半径为 1 的圆．"
+         % (M_, fr("3", "2"), fr("3", "2")))
+
+    # ---------------------------------------------- 练习（教材 88）
+    drill("练习")
+    item("1．求下列各圆的圆心坐标和半径：")
+    item("(1) %s<sup>2</sup>+%s<sup>2</sup>−6%s＝0；　　(2) %s<sup>2</sup>+%s<sup>2</sup>"
+         "+2<i>b</i>%s＝0；" % (X, Y, X, X, Y, Y))
+    item("(3) %s<sup>2</sup>+%s<sup>2</sup>−2<i>a</i>%s−2√3<i>a</i>%s+3<i>a</i>"
+         "<sup>2</sup>＝0．" % (X, Y, X, Y))
+    item("2．判断下列方程分别表示什么图形，并说明理由：")
+    item("(1) %s<sup>2</sup>+%s<sup>2</sup>＝0；　　(2) %s<sup>2</sup>+%s<sup>2</sup>−2%s"
+         "+4%s−6＝0；" % (X, Y, X, Y, X, Y))
+    item("(3) %s<sup>2</sup>+%s<sup>2</sup>+2<i>a</i>%s−<i>b</i><sup>2</sup>＝0．"
+         % (X, Y, X))
+    fig(93, (413, 183, 515, 293), "s242b.png", "（第 3 题）", w=20, float_=True)
+    item("3．如图，在四边形 <i>ABCD</i> 中，<i>AB</i>＝6，<i>CD</i>＝3，且 <i>AB</i>∥"
+         "<i>CD</i>，<i>AD</i>＝<i>BC</i>，<i>AB</i> 与 <i>CD</i> 间的距离为 3，<i>E</i> 为 "
+         "<i>AB</i> 的中点．以点 <i>E</i> 为原点建立如图所示的平面直角坐标系，求等腰梯形 "
+         "<i>ABCD</i> 的外接圆的方程，并求这个圆的圆心坐标和半径．")
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 习题 2.4（教材 88）
+    raw('<h1 class="sec mid">习题 2.4</h1>')
+    raw('<p class="grp">复习巩固</p>')
+    item("1．求下列各圆的圆心坐标和半径，并画出它们的图形：")
+    item("(1) %s<sup>2</sup>+%s<sup>2</sup>−2%s−5＝0；　　(2) %s<sup>2</sup>+%s<sup>2</sup>"
+         "+2%s−4%s−4＝0；" % (X, Y, X, X, Y, X, Y))
+    item("(3) %s<sup>2</sup>+%s<sup>2</sup>+2<i>a</i>%s＝0；　　(4) %s<sup>2</sup>+%s<sup>2"
+         "</sup>−2<i>b</i>%s−2<i>b</i><sup>2</sup>＝0．" % (X, Y, X, X, Y, Y))
+    item("2．求下列各圆的方程，并画出图形：")
+    item("(1) 圆心为点 %s(8，−3)，且过点 %s(5，1)；" % (C_, A_))
+    item("(2) 过 %s(−1，5)，%s(5，5)，%s(6，−2)三点．" % (A_, B_, C_))
+    item("3．已知圆 %s 经过原点和点 %s(2，1)，并且圆心在直线 <i>l</i>：%s−2%s−1＝0 上，"
+         "求圆 %s 的标准方程．" % (C_, A_, X, Y, C_))
+    item("4．圆 %s 的圆心在 %s 轴上，并且过 %s(−1，1)和 %s(1，3)两点，求圆 %s 的方程．"
+         % (C_, X, A_, B_, C_))
+    raw('<p class="grp">综合运用</p>')
+    item("5．已知圆的一条直径的端点分别是 %s(%s，%s)，%s(%s，%s)，求证此圆的方程是"
+         "(%s−%s)(%s−%s)+(%s−%s)(%s−%s)＝0．"
+         % (A_, x1, y1, B_, x2, y2, X, x1, X, x2, Y, y1, Y, y2))
+    item("6．平面直角坐标系中有 %s(0，1)，%s(2，1)，%s(3，4)，<i>D</i>(−1，2)四点，"
+         "这四点是否在同一个圆上？为什么？" % (A_, B_, C_))
+    item("7．已知等腰三角形 %s%s%s 的一个顶点为 %s(4，2)，底边的一个端点为 %s(3，5)，"
+         "求底边的另一个端点 %s 的轨迹方程，并说明它是什么图形．"
+         % (A_, B_, C_, A_, B_, C_))
+    item("8．长为 2<i>a</i> 的线段 %s%s 的两个端点 %s 和 %s 分别在 %s 轴和 %s 轴上滑动，"
+         "求线段 %s%s 的中点的轨迹方程，并说明轨迹的形状．"
+         % (A_, B_, A_, B_, X, Y, A_, B_))
+    raw('<p class="grp">拓广探索</p>')
+    item("9．已知动点 %s 与两个定点 <i>O</i>(0，0)，%s(3，0)的距离的比为 %s，求动点 %s "
+         "的轨迹方程，并说明轨迹的形状．" % (M_, A_, fr("1", "2"), M_))
+    item("10．在平面直角坐标系中，如果点 %s 的坐标(%s，%s)满足" % ("<i>P</i>", X, Y))
+    eq(_sys(["%s＝<i>a</i>+%scos<i>θ</i>，" % (X, R),
+             "%s＝<i>b</i>+%ssin<i>θ</i>，" % (Y, R)]))
+    item("其中 <i>θ</i> 为参数，%s&gt;0．证明：点 %s 的轨迹是圆心为(<i>a</i>，<i>b</i>)，"
+         "半径为 %s 的圆．" % (R, "<i>P</i>", R))
 
     return out
 
