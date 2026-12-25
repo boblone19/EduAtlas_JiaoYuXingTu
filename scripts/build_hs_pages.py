@@ -237,6 +237,7 @@ BOOKS = [
             ("16.2.4", 28, 31, "组合数"),
             ("16.3.1", 34, 36, "二项式定理"),
             ("16.3.2", 36, 40, "二项式系数的性质"),
+            ("17.1", 49, 53, "条件概率"),
         ],
         "summaries": [
             ("16", 41, 43, "小结 · 复习参考题"),
@@ -665,6 +666,8 @@ def _reshape(sec, blocks):
         return _reshape141b2(blocks)
     if sec == "15.3.2":
         return _reshape1532b2(blocks)
+    if sec == "17.1":
+        return _body1711b2(blocks)
     if sec == "16.3.2":
         return _reshape1632b2(blocks)
     if sec == "16.3.1":
@@ -39171,6 +39174,326 @@ def _reshape1632b2(blocks):
          '<sup>*</sup>）．')
     item('（2）请你查阅相关资料，细化上述历程中的某段过程，例如从 3 次到 ' + n
          + ' 次，从二项到 ' + m + ' 项等，说一说数学家是如何发现问题和解决问题的．')
+
+    return out
+
+# -*- coding: utf-8 -*-
+def _body1711b2(blocks):
+    """选必三 7.1.1 条件概率（教材 第 44–48 页，PDF 49–53）。
+
+    p49 是 7.1 组开头：组标题「7.1　条件概率与全概率公式」+ 两段右缩导语（含
+    P(AB)=P(A)P(B) 单独占行），随后是问题 1 与表 7.1-1；p50 是问题 2、条件概率
+    P(B|A)=n(AB)/n(A) 的归纳、图 7.1-1（Venn 图）与条件概率的定义；p51 是探究框、
+    「相互独立 ⇔ P(B|A)=P(B)」两段推导、思考框与概率的乘法公式；p51 末—p53 是
+    例 1（两种方法 + 一段方法对比说明）、条件概率的三条性质、例 2、例 3，p53 末是
+    练习 1—3。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def intro(h):
+        raw('<p class="intro">%s</p>' % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq" style="text-align:center">%s</p>' % h)
+
+    def tight(h):
+        raw('<p style="margin:.2em 0">%s</p>' % h)
+
+    def qhead(tag, rest):
+        raw('<p style="margin:1.4em 0 .5em"><span style="font-weight:700;color:#0a4f92;'
+            'font-size:1.02em">%s</span>　%s</p>' % (tag, rest))
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def explore(h):
+        boxraw("explore", "探究", h.replace("<p>", '<p style="text-indent:2em">'))
+
+    def think(h):
+        boxraw("think", "思考", h.replace("<p>", '<p style="text-indent:2em">'))
+
+    def fbox(h):
+        raw('<div style="text-align:center;margin:.85em 0">'
+            '<span style="display:inline-block;border:1px solid #9dbdd8;background:#f1f7fc;'
+            'padding:.34em 1.15em;border-radius:2px">%s</span></div>' % h)
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">%s</span><span class="stem">%s</span>'
+            '</p></div>' % (no, stem))
+
+    def sol(lead, body):
+        raw('<p class="sol"><span class="lead">%s</span>%s</p>' % (lead, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def figc(src, cap, style):
+        raw('<figure class="fig" style="' + style + '">'
+            '<img src="' + src + '" alt="教材插图"><p class="figcap">' + cap + '</p></figure>')
+
+    fr = _frac_p
+    Om = "Ω"
+    A_, B_, C_ = "<i>A</i>", "<i>B</i>", "<i>C</i>"
+
+    def pr(s):
+        return "P(" + s + ")"
+
+    # ================================================ 组标题 + 导语
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.4em">'
+        '<p style="text-align:left;text-indent:0;font-size:1.18em;font-weight:700;'
+        'color:#1a6f6a;margin:0 0 .8em">7.1　条件概率与全概率公式</p>'
+        '<p class="intro">在必修“概率”一章的学习中，我们遇到过求同一试验中两个事件 '
+        + A_ + ' 与 ' + B_ + ' 同时发生（积事件 ' + A_ + B_ + '）的概率的问题．当事件 '
+        + A_ + ' 与 ' + B_ + ' 相互独立时，有</p>'
+        '<p class="eq" style="text-align:center;text-indent:0">' + pr(A_ + B_) + '＝'
+        + pr(A_) + pr(B_) + '．</p>'
+        '<p class="intro">如果事件 ' + A_ + ' 与 ' + B_ + ' 不相互独立，如何表示积事件 '
+        + A_ + B_ + ' 的概率呢？下面我们从具体问题入手．</p></div>')
+
+    # ================================================ 问题 1 + 表 7.1-1
+    qhead("问题 1", "某个班级有 45 名学生，其中男生、女生的人数及团员的人数如表 7.1-1 "
+                    "所示．")
+    raw('<div style="text-align:center;margin:.7em 0 1em">'
+        '<p style="margin:0 0 .1em">表 7.1-1</p>'
+        '<p style="margin:0 0 .25em;font-size:.94em;text-align:right">单位：人</p>'
+        '<table style="display:inline-table;width:78%;border-collapse:collapse;'
+        'font-size:.96em">'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0;width:22%">性别</td>'
+        '<td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">团员</td>'
+        '<td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">非团员</td>'
+        '<td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">合计</td></tr>'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">男生</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">16</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">9</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">25</td></tr>'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">女生</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">14</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">6</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">20</td></tr>'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em 0">合计</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">30</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">15</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em 0">45</td></tr>'
+        '</table></div>')
+    para("在班级里随机选择一人做代表．")
+    item("（1）选到男生的概率是多少？")
+    item("（2）如果已知选到的是团员，那么选到的是男生的概率是多少？")
+    para("随机选择一人做代表，则样本空间 " + Om + " 包含 45 个等可能的样本点．用 "
+         + A_ + " 表示事件“选到团员”，" + B_ + " 表示事件“选到男生”，根据表 7.1-1 中的"
+         "数据可以得出，<i>n</i>(" + Om + ")＝45，<i>n</i>(" + A_ + ")＝30，<i>n</i>("
+         + B_ + ")＝25．")
+    item("（1）根据古典概型知识可知，选到男生的概率")
+    eq(pr(B_) + "＝" + fr("<i>n</i>(" + B_ + ")", "<i>n</i>(" + Om + ")") + "＝" + fr("25", "45")
+       + "＝" + fr("5", "9") + "；")
+    item("（2）“在选到团员的条件下，选到男生”的概率就是“在事件 " + A_ + " 发生的条件下，"
+         "事件 " + B_ + " 发生”的概率，记为 " + pr(B_ + "|" + A_) + "．此时相当于以 "
+         + A_ + " 为样本空间来考虑事件 " + B_ + " 发生的概率，而在新的样本空间中事件 "
+         + B_ + " 就是积事件 " + A_ + B_ + "，包含的样本点数 <i>n</i>(" + A_ + B_ + ")＝16．"
+         "根据古典概型知识可知，")
+    eq(pr(B_ + "|" + A_) + "＝" + fr("<i>n</i>(" + A_ + B_ + ")", "<i>n</i>(" + A_ + ")")
+       + "＝" + fr("16", "30") + "＝" + fr("8", "15") + "．")
+
+    # ================================================ 问题 2
+    qhead("问题 2", "假定生男孩和生女孩是等可能的，现考虑有两个小孩的家庭．随机选择一个"
+                    "家庭，那么")
+    item("（1）该家庭中两个小孩都是女孩的概率是多大？")
+    item("（2）如果已经知道这个家庭有女孩，那么两个小孩都是女孩的概率又是多大？")
+    para("观察两个小孩的性别，用 <i>b</i> 表示男孩，<i>g</i> 表示女孩，则样本空间 "
+         + Om + "＝｛<i>b</i><i>b</i>，<i>b</i><i>g</i>，<i>g</i><i>b</i>，<i>g</i><i>g</i>｝，"
+         "且所有样本点是等可能的．用 " + A_ + " 表示事件“选择的家庭中有女孩”，" + B_
+         + " 表示事件“选择的家庭中两个小孩都是女孩”，则 " + A_ + "＝｛<i>b</i><i>g</i>，"
+         "<i>g</i><i>b</i>，<i>g</i><i>g</i>｝，" + B_ + "＝｛<i>g</i><i>g</i>｝．")
+    item("（1）根据古典概型知识可知，该家庭中两个小孩都是女孩的概率")
+    eq(pr(B_) + "＝" + fr("<i>n</i>(" + B_ + ")", "<i>n</i>(" + Om + ")") + "＝" + fr("1", "4")
+       + "．")
+    item("（2）“在选择的家庭有女孩的条件下，两个小孩都是女孩”的概率就是“在事件 " + A_
+         + " 发生的条件下，事件 " + B_ + " 发生”的概率，记为 " + pr(B_ + "|" + A_)
+         + "．此时 " + A_ + " 成为样本空间，事件 " + B_ + " 就是积事件 " + A_ + B_
+         + "．根据古典概型知识可知，")
+    eq(pr(B_ + "|" + A_) + "＝" + fr("<i>n</i>(" + A_ + B_ + ")", "<i>n</i>(" + A_ + ")")
+       + "＝" + fr("1", "3") + "．")
+
+    # ================================================ 归纳与定义
+    para("在上面两个问题中，在事件 " + A_ + " 发生的条件下，事件 " + B_ + " 发生的概率都是")
+    eq(pr(B_ + "|" + A_) + "＝" + fr("<i>n</i>(" + A_ + B_ + ")", "<i>n</i>(" + A_ + ")") + "．")
+    para("这个结论对于一般的古典概型仍然成立．事实上，如图 7.1-1 所示，若已知事件 "
+         + A_ + " 发生，则 " + A_ + " 成为样本空间．此时，事件 " + B_ + " 发生的概率是 "
+         + A_ + B_ + " 包含的样本点数与 " + A_ + " 包含的样本点数的比值，即")
+    figc("img/s711a.png", "图 7.1-1", "width:35%;float:right;margin:.1em 0 .6em 1.4em")
+    eq(pr(B_ + "|" + A_) + "＝" + fr("<i>n</i>(" + A_ + B_ + ")", "<i>n</i>(" + A_ + ")")
+       + "．")
+    para("因为")
+    eq(pr(B_ + "|" + A_) + "＝" + fr("<i>n</i>(" + A_ + B_ + ")", "<i>n</i>(" + A_ + ")")
+       + "＝" + fr(_frac_sm("<i>n</i>(" + A_ + B_ + ")", "<i>n</i>(" + Om + ")"),
+                   _frac_sm("<i>n</i>(" + A_ + ")", "<i>n</i>(" + Om + ")"))
+       + "＝" + fr(pr(A_ + B_), pr(A_)) + "，")
+    para("所以，在事件 " + A_ + " 发生的条件下，事件 " + B_ + " 发生的概率还可以通过 "
+         + fr(pr(A_ + B_), pr(A_)) + " 来计算．")
+    para("一般地，设 " + A_ + "，" + B_ + " 为两个随机事件，且 " + pr(A_) + "＞0，我们称")
+    fbox(pr(B_ + "|" + A_) + "＝" + fr(pr(A_ + B_), pr(A_)))
+    para("为在事件 " + A_ + " 发生的条件下，事件 " + B_ + " 发生的条件概率，简称条件概率"
+         "（conditional probability）．")
+
+    # ================================================ 探究：独立与条件概率
+    explore("<p>在问题 1 和问题 2 中，都有 " + pr(B_ + "|" + A_) + "≠" + pr(B_)
+            + "．一般地，" + pr(B_ + "|" + A_) + " 与 " + pr(B_) + " 不一定相等．如果 "
+            + pr(B_ + "|" + A_) + " 与 " + pr(B_) + " 相等，那么事件 " + A_ + " 与 " + B_
+            + " 应满足什么条件？</p>")
+    para("直观上看，当事件 " + A_ + " 与 " + B_ + " 相互独立时，事件 " + A_ + " 发生与否"
+         "不影响事件 " + B_ + " 发生的概率，这等价于 " + pr(B_ + "|" + A_) + "＝" + pr(B_)
+         + " 成立．")
+    para("事实上，若事件 " + A_ + " 与 " + B_ + " 相互独立，即 " + pr(A_ + B_) + "＝" + pr(A_)
+         + pr(B_) + "，且 " + pr(A_) + "＞0，则")
+    eq(pr(B_ + "|" + A_) + "＝" + fr(pr(A_ + B_), pr(A_)) + "＝"
+       + fr(pr(A_) + pr(B_), pr(A_)) + "＝" + pr(B_) + "；")
+    para("反之，若 " + pr(B_ + "|" + A_) + "＝" + pr(B_) + "，且 " + pr(A_) + "＞0，则")
+    eq(pr(B_) + "＝" + fr(pr(A_ + B_), pr(A_)) + "⇒" + pr(A_ + B_) + "＝" + pr(A_) + pr(B_)
+       + "，")
+    para("即事件 " + A_ + " 与 " + B_ + " 相互独立．")
+    para("因此，当 " + pr(A_) + "＞0 时，当且仅当事件 " + A_ + " 与 " + B_ + " 相互独立时，"
+         "有 " + pr(B_ + "|" + A_) + "＝" + pr(B_) + "．")
+
+    # ================================================ 概率的乘法公式
+    think("<p>对于任意两个事件 " + A_ + " 与 " + B_ + "，如果已知 " + pr(A_) + " 与 "
+          + pr(B_ + "|" + A_) + "，如何计算 " + pr(A_ + B_) + " 呢？</p>")
+    para("由条件概率的定义，对任意两个事件 " + A_ + " 与 " + B_ + "，若 " + pr(A_)
+         + "＞0，则")
+    fbox(pr(A_ + B_) + "＝" + pr(A_) + pr(B_ + "|" + A_) + "．")
+    para("我们称上式为概率的乘法公式．")
+
+    # ================================================ 例 1
+    eg("例 1", "在 5 道试题中有 3 道代数题和 2 道几何题，每次从中随机抽出 1 道题，抽出的"
+              "题不再放回．求：")
+    item("（1）第 1 次抽到代数题且第 2 次抽到几何题的概率；")
+    item("（2）在第 1 次抽到代数题的条件下，第 2 次抽到几何题的概率．")
+    sol("分析：", "如果把“第 1 次抽到代数题”和“第 2 次抽到几何题”作为两个事件，那么"
+                  "问题（1）就是积事件的概率，问题（2）就是条件概率．可以先求积事件的"
+                  "概率，再用条件概率公式求条件概率；也可以先求条件概率，再用乘法公式"
+                  "求积事件的概率．")
+    sol("解：", "设 " + A_ + "＝“第 1 次抽到代数题”，" + B_ + "＝“第 2 次抽到几何题”，"
+                "则“第 1 次抽到代数题且第 2 次抽到几何题”就是事件 " + A_ + B_ + "．")
+    para("<b>方法 1</b>　（1）从 5 道试题中每次不放回地随机抽取 2 道，试验的样本空间 "
+         + Om + " 包含 20 个等可能的样本点，即 <i>n</i>(" + Om + ")＝<i>A</i><sub>5</sub>"
+         "<sup>2</sup>＝5×4＝20．")
+    para("因为 <i>n</i>(" + A_ + B_ + ")＝<i>A</i><sub>3</sub><sup>1</sup>×<i>A</i>"
+         "<sub>2</sub><sup>1</sup>＝3×2＝6，所以")
+    eq(pr(A_ + B_) + "＝" + fr("<i>n</i>(" + A_ + B_ + ")", "<i>n</i>(" + Om + ")") + "＝"
+       + fr("6", "20") + "＝" + fr("3", "10") + "．")
+    item("（2）“在第 1 次抽到代数题的条件下，第 2 次抽到几何题”的概率就是事件 " + A_
+         + " 发生的条件下，事件 " + B_ + " 发生的概率．显然 " + pr(A_) + "＝"
+         + fr("3", "5") + "．利用条件概率公式，得")
+    eq(pr(B_ + "|" + A_) + "＝" + fr(pr(A_ + B_), pr(A_)) + "＝"
+       + fr(fr("3", "10"), fr("3", "5")) + "＝" + fr("1", "2") + "．")
+
+    para("<b>方法 2</b>　因为 <i>n</i>(" + A_ + ")＝3×4＝12，<i>n</i>(" + A_ + B_
+         + ")＝3×2＝6，所以")
+    eq(pr(B_ + "|" + A_) + "＝" + fr("<i>n</i>(" + A_ + B_ + ")", "<i>n</i>(" + A_ + ")")
+       + "＝" + fr("6", "12") + "＝" + fr("1", "2") + "．")
+    para("又 " + pr(A_) + "＝" + fr("3", "5") + "，利用乘法公式可得")
+    eq(pr(A_ + B_) + "＝" + pr(A_) + pr(B_ + "|" + A_) + "＝" + fr("3", "5") + "×"
+       + fr("1", "2") + "＝" + fr("3", "10") + "．")
+
+    para("例 1 求条件概率用了两种方法：一种是基于样本空间 " + Om + "，先计算 " + pr(A_)
+         + " 和 " + pr(A_ + B_) + "，再利用条件概率公式求 " + pr(B_ + "|" + A_)
+         + "；另一种是根据条件概率的直观意义，增加了“" + A_ + " 发生”的条件后，样本空间"
+         "缩小为 " + A_ + "，求 " + pr(B_ + "|" + A_) + " 就是以 " + A_ + " 为样本空间"
+         "计算 " + A_ + B_ + " 的概率．")
+    para("在例 1 中，已知第 1 次抽到代数题，这时还余下 4 道试题，其中代数题和几何题"
+         "各 2 道．显然，事件 " + A_ + " 发生的条件下，事件 " + B_ + " 发生的概率为 "
+         + pr(B_ + "|" + A_) + "＝" + fr("2", "4") + "＝" + fr("1", "2") + "，这等价于"
+         "将 " + A_ + " 中的 12 个样本点合并为 4 个等可能的样本点，通常用这种方法求 "
+         + pr(B_ + "|" + A_) + " 更便捷．")
+
+    # ================================================ 条件概率的性质
+    para("条件概率只是缩小了样本空间，因此条件概率同样具有概率的性质．设 " + pr(A_)
+         + "＞0，则")
+    para("（1）" + pr(Om + "|" + A_) + "＝1；")
+    item("（2）如果 " + B_ + " 和 " + C_ + " 是两个互斥事件，则 " + pr(B_ + "∪" + C_ + "|"
+         + A_) + "＝" + pr(B_ + "|" + A_) + "＋" + pr(C_ + "|" + A_) + "；")
+    item("（3）设 <i>B</i> 和 <i>B</i> 互为对立事件，则 "
+         + pr("<span class=ovl><i>B</i></span>|" + A_) + "＝1−" + pr(B_ + "|" + A_) + "．")
+
+    # ================================================ 例 2
+    eg("例 2", "已知 3 张奖券中只有 1 张有奖，甲、乙、丙 3 名同学依次不放回地各随机"
+              "抽取 1 张．他们中奖的概率与抽奖的次序有关吗？")
+    sol("分析：", "要知道中奖概率是否与抽奖次序有关，只要考察甲、乙、丙 3 名同学的"
+                  "中奖概率是否相等．因为只有 1 张有奖，所以“乙中奖”等价于“甲没中奖且"
+                  "乙中奖”，“丙中奖”等价于“甲和乙都没中奖”，利用乘法公式可求出乙、"
+                  "丙中奖的概率．")
+    sol("解：", "用 " + A_ + "，" + B_ + "，" + C_ + " 分别表示甲、乙、丙中奖的事件，则 "
+                + B_ + "＝<span class=ovl><i>A</i></span>" + B_ + "，" + C_
+                + "＝<span class=ovl><i>A</i></span><span class=ovl><i>B</i></span>．")
+    para(pr(A_) + "＝" + fr("1", "3") + "；")
+    eq(pr(B_) + "＝" + pr("<span class=ovl><i>A</i></span>" + B_) + "＝"
+       + pr("<span class=ovl><i>A</i></span>") + pr(B_ + "|"
+       + "<span class=ovl><i>A</i></span>") + "＝" + fr("2", "3") + "×" + fr("1", "2")
+       + "＝" + fr("1", "3") + "；")
+    eq(pr(C_) + "＝" + pr("<span class=ovl><i>A</i></span><span class=ovl><i>B</i></span>")
+       + "＝" + pr("<span class=ovl><i>A</i></span>") + pr("<span class=ovl><i>B</i></span>|"
+       + "<span class=ovl><i>A</i></span>") + "＝" + fr("2", "3") + "×" + fr("1", "2")
+       + "＝" + fr("1", "3") + "．")
+    para("因为 " + pr(A_) + "＝" + pr(B_) + "＝" + pr(C_) + "，所以中奖的概率与抽奖的"
+         "次序无关．")
+    para("事实上，在抽奖问题中，无论是放回随机抽取还是不放回随机抽取，中奖的概率都与"
+         "抽奖的次序无关．")
+
+    # ================================================ 例 3
+    eg("例 3", "银行储蓄卡的密码由 6 位数字组成．某人在银行自助取款机上取钱时，忘记了"
+              "密码的最后 1 位数字．求：")
+    item("（1）任意按最后 1 位数字，不超过 2 次就按对的概率；")
+    item("（2）如果记得密码的最后 1 位是偶数，不超过 2 次就按对的概率．")
+    sol("分析：", "最后 1 位密码“不超过 2 次就按对”等价于“第 1 次按对，或者第 1 次"
+                  "按错但第 2 次按对”．因此，可以先把复杂事件用简单事件表示，再利用"
+                  "概率的性质求解．")
+    sol("解：", "（1）设 <i>A</i><sub><i>i</i></sub>＝“第 <i>i</i> 次按对密码”"
+                "（<i>i</i>＝1，2），则事件“不超过 2 次就按对密码”可表示为")
+    eq(A_ + "＝<i>A</i><sub>1</sub>∪<span class=ovl><i>A</i></span><sub>1</sub><i>A</i>"
+       "<sub>2</sub>．")
+    para("事件 <i>A</i><sub>1</sub> 与 <span class=ovl><i>A</i></span><sub>1</sub><i>A</i>"
+         "<sub>2</sub> 互斥，由概率的加法公式及乘法公式，得")
+    eq(pr(A_) + "＝" + pr("<i>A</i><sub>1</sub>") + "＋"
+       + pr("<span class=ovl><i>A</i></span><sub>1</sub><i>A</i><sub>2</sub>") + "＝"
+       + pr("<i>A</i><sub>1</sub>") + "＋" + pr("<span class=ovl><i>A</i></span><sub>1</sub>")
+       + pr("<i>A</i><sub>2</sub>|<span class=ovl><i>A</i></span><sub>1</sub>") + "＝"
+       + fr("1", "10") + "＋" + fr("9", "10") + "×" + fr("1", "9") + "＝" + fr("1", "5")
+       + "．")
+    para("因此，任意按最后 1 位数字，不超过 2 次就按对的概率为 " + fr("1", "5") + "．")
+    item("（2）设 " + B_ + "＝“最后 1 位密码为偶数”，则")
+    eq(pr(A_ + "|" + B_) + "＝" + pr("<i>A</i><sub>1</sub>|" + B_) + "＋"
+       + pr("<span class=ovl><i>A</i></span><sub>1</sub><i>A</i><sub>2</sub>|" + B_)
+       + "．")
+    eq("＝" + fr("1", "5") + "＋" + fr("4", "5") + "×" + fr("1", "4") + "＝" + fr("2", "5")
+       + "．")
+    para("因此，如果记得密码的最后 1 位是偶数，不超过 2 次就按对的概率为 " + fr("2", "5")
+         + "．")
+
+    # ================================================ 练习
+    drill("练习")
+    item("1．设 " + A_ + "⊆" + B_ + "，且 " + pr(A_) + "＝0.3，" + pr(B_) + "＝0.6．根据"
+         "事件包含关系的意义及条件概率的意义，直接写出 " + pr(B_ + "|" + A_) + " 和 "
+         + pr(A_ + "|" + B_) + " 的值，再由条件概率公式进行验证．")
+    item("2．从一副不含大小王的 52 张扑克牌中，每次随机抽出 1 张扑克牌，抽出的牌不再"
+         "放回．已知第 1 次抽到 <i>A</i> 牌，求第 2 次抽到 <i>A</i> 牌的概率．")
+    item("3．袋子中有 10 个除颜色外完全相同的小球，其中 7 个白球，3 个黑球．每次从"
+         "袋子中随机摸出 1 个球，摸出的球不再放回．求：")
+    item("（1）在第 1 次摸到白球的条件下，第 2 次摸到白球的概率；")
+    item("（2）两次都摸到白球的概率．")
 
     return out
 
