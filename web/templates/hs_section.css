@@ -143,6 +143,8 @@ p.sub .frac{font-size:1em}
    段落出现半行空白，按教材的排法缩到 .74em 并抬到中线附近。 */
 p > .frac,p.sub > .frac{font-size:.74em;vertical-align:-.42em;line-height:1.08;margin:0 1px}
 p > .frac .fn,p > .frac .fd,p.sub > .frac .fn,p.sub > .frac .fd{padding:0 2px}
+p > .frac .fn,p.sub > .frac .fn{padding-bottom:.1em}
+p > .frac .fd,p.sub > .frac .fd{padding-top:.1em}
 /* 竖式分式与紧跟的点名（½AD）整段不可断 */
 span.nb{white-space:nowrap}
 /* 两行展示式（第二行只写「=0.5（m³），」）：两列栅格，左列空着，等号自然对齐 */
@@ -303,3 +305,13 @@ table.ntab.t54c th,table.ntab.t54c td{border:1px solid #b9c6d4;min-width:40px;
 padding:5px 6px;text-align:center;font-size:.94em}
 table.ntab.t54c th:first-child{background:#eaf2f8;font-weight:600;min-width:52px}
 table.ntab.t54b.wide5{min-width:520px}
+
+/* 5.5 批：带右标号的公式框、蓝底旁注框 */
+div.frow{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0}
+div.frow>div.fb{border:1px solid #a9c9e2;padding:9px 20px;text-align:center;line-height:2.4}
+div.frow>div.ft{flex:0 0 auto;white-space:nowrap;text-align:left;font-size:.9em;padding-left:8px;line-height:2.62}
+div.aside{background:#eef6fb;border:1px solid #a9c9e2;border-radius:10px;
+padding:12px 16px;font-size:.93em;line-height:1.9;margin:14px 0}
+div.aside.side{float:right;width:38%;clear:right;margin:6px 0 14px 18px}
+div.aside p{margin:0;text-indent:0}
+p.ftag{text-align:right;font-size:.9em;margin:-6px 6px 12px 0}
