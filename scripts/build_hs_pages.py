@@ -199,6 +199,7 @@ BOOKS = [
         },
         "sections": [
             ("14.1", 6, 14, "数列的概念"),
+            ("15.2.3", 83, 86, "简单复合函数的导数"),
             ("15.2.2", 81, 83, "导数的四则运算法则"),
             ("15.2.1", 77, 80, "基本初等函数的导数"),
             ("15.1.2", 69, 76, "导数的概念及其几何意义"),
@@ -634,6 +635,8 @@ def _reshape(sec, blocks):
         return _reshape_1332(blocks)
     if sec == "14.1":
         return _reshape141b2(blocks)
+    if sec == "15.2.3":
+        return _reshape1523b2(blocks)
     if sec == "15.2.2":
         return _reshape1522b2(blocks)
     if sec == "15.2.1":
@@ -35318,11 +35321,8 @@ def _reshape1521b2(blocks):
         raw('<div class="box ' + kind + '"><div class="tag">' + tag + "</div>"
             + inner + "</div>")
 
-    def _ind(h):
-        return h.replace("<p>", '<p style="text-indent:2em">')
-
     def explore(h):
-        boxraw("explore", "探究", _ind(h))
+        boxraw("explore", "探究", '<p style="text-indent:2em">' + h + "</p>")
 
     def pnote(h, warm=False):
         if warm:
@@ -35549,6 +35549,7 @@ def _reshape1521b2(blocks):
 
     return out
 
+
 def _reshape1522b2(blocks):
     """选必二 5.2.2 导数的四则运算法则（教材 第 76–78 页，PDF 81–83）。
 
@@ -35582,14 +35583,11 @@ def _reshape1522b2(blocks):
         raw('<div class="box ' + kind + '"><div class="tag">' + tag + "</div>"
             + inner + "</div>")
 
-    def _ind(h):
-        return h.replace("<p>", '<p style="text-indent:2em">')
-
     def think(h):
-        boxraw("think", "思考", _ind(h))
+        boxraw("think", "思考", '<p style="text-indent:2em">' + h + "</p>")
 
     def explore(h):
-        boxraw("explore", "探究", _ind(h))
+        boxraw("explore", "探究", '<p style="text-indent:2em">' + h + "</p>")
 
     def fbox(inner):
         raw('<div style="border:1px solid #b9d3e6;border-radius:2px;padding:.55em 1.8em;'
@@ -35756,6 +35754,235 @@ def _reshape1522b2(blocks):
          + FF("ln " + X_, X_) + "；&emsp;&emsp;（6）" + Y_ + "＝tan " + X_ + "．")
     item("3．求曲线 " + Y_ + "＝" + X_ + "<sup>3</sup>+" + FF("3", X_) + " 在点 (1，4) "
          "处的切线方程．")
+
+    return out
+
+
+def _reshape1523b2(blocks):
+    """选必二 5.2.3 简单复合函数的导数（教材 第 79–81 页，PDF 83–86）。
+
+    p83 底部接 5.2.2 练习后起本节：思考框「如何求 y＝ln(2x−1) 的导数呢？」，然后
+    由 y＝ln(2x−1) 的「复合」结构引入复合函数定义，再以 y＝sin 2x 为例用两种算法
+    （先展开成 2sin x cos x 逐项求导 / 拆成 y＝sin u、u＝2x 用链式）对出 y′ₓ＝y′ᵤ·u′ₓ，
+    给出公式框，最后是例 6（三小问，每问四行递等）、例 7（弹簧振子，四行递等 + 代值
+    + 实际意义）。p86 上半是练习 3 题，下半是习题 5.2（复习巩固 1–5、综合运用 6–8），
+    随本节收尾。本节无插图。
+
+    抽取稿的坏法：
+      ① 下标一律丢：y′ₓ、y′ᵤ、u′ₓ、y′ₜ、u′ₜ 全塌成 y′、u′，按语义逐处补回下标；
+      ② 分式塌成「18sin（2π3t-π2）」「2 3x+1」，逐处按原式重建；
+      ③ 例 7 的 2π/3 与 π/2 混在行内，要分清哪个是分式、哪个是 π 的倍数。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>" + h + "</p>")
+
+    def item(h):
+        raw('<p class="sub">' + h + "</p>")
+
+    def eq(h):
+        raw('<p class="eq">' + h + "</p>")
+
+    def grp(t):
+        raw('<p class="grp">' + t + "</p>")
+
+    def drill(t):
+        raw('<div class="drill"><h2>' + t + "</h2></div>")
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box ' + kind + '"><div class="tag">' + tag + "</div>"
+            + inner + "</div>")
+
+    def think(h):
+        boxraw("think", "思考", '<p style="text-indent:2em">' + h + "</p>")
+
+    def fbox(inner):
+        raw('<div style="border:1px solid #b9d3e6;border-radius:2px;padding:.55em 1.8em;'
+            'width:fit-content;margin:1em auto 1.2em">' + inner + "</div>")
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">' + no
+            + '</span><span class="stem">' + stem + "</span></p></div>")
+
+    def sol(lead, h):
+        raw('<p class="sol"><span class="lead">' + lead + "</span>" + h + "</p>")
+
+    def cont(h):
+        raw('<p style="margin:.1em 0;text-indent:0;padding-left:4.4em">' + h + "</p>")
+
+    def lead2(h):
+        raw('<p style="margin:.7em 0 .1em;text-indent:0;padding-left:1.6em">' + h + "</p>")
+
+    def FF(n, d):
+        return ('<span class="frac"><span class="fn">' + n + "</span>"
+                '<span class="fd">' + d + "</span></span>")
+
+    def mid(n, d):
+        return ('<span class="frac sm" style="margin:0;vertical-align:middle">'
+                '<span class="fn">' + n + '</span><span class="fd">' + d
+                + "</span></span>")
+
+    X_ = "<i>x</i>"
+    Y_ = "<i>y</i>"
+    U_ = "<i>u</i>"
+    T_ = "<i>t</i>"
+    F_ = "<i>f</i>"
+    G_ = "<i>g</i>"
+    PI = "π"
+    YX = Y_ + "′<sub>" + X_ + "</sub>"
+    YU = Y_ + "′<sub>" + U_ + "</sub>"
+    UX = U_ + "′<sub>" + X_ + "</sub>"
+    YT = Y_ + "′<sub>" + T_ + "</sub>"
+    UT = U_ + "′<sub>" + T_ + "</sub>"
+    HALF = mid("1", "2")
+    HALFQ = '<span class="nw">（' + X_ + "＞" + HALF + "）</span>"
+
+    think("如何求函数 " + Y_ + "＝ln(2" + X_ + "−1) 的导数呢？")
+
+    para("函数 " + Y_ + "＝ln(2" + X_ + "−1) 不是由基本初等函数通过加、减、乘、除运算"
+         "得到的，所以无法用现有的方法求它的导数．下面，我们先分析这个函数的结构"
+         "特点．")
+    para("若设 " + U_ + "＝2" + X_ + "−1" + HALFQ + "，则 " + Y_ + "＝ln "
+         + U_ + "．从而 " + Y_ + "＝ln(2" + X_ + "−1) 可以看成是由 " + Y_ + "＝ln " + U_
+         + " 和 " + U_ + "＝2" + X_ + "−1" + HALFQ + "经过“复合”得到的，即 "
+         + Y_ + " 可以通过中间变量 " + U_ + " 表示为自变量 " + X_ + " 的函数．")
+    para("如果把 " + Y_ + " 与 " + U_ + " 的关系记作 " + Y_ + "＝" + F_ + "(" + U_ + ")，"
+         + U_ + " 与 " + X_ + " 的关系记作 " + U_ + "＝" + G_ + "(" + X_ + ")，那么这个"
+         "“复合”过程可表示为")
+    eq(Y_ + "＝" + F_ + "(" + U_ + ")＝" + F_ + "(" + G_ + "(" + X_ + "))＝ln(2" + X_
+       + "−1)．")
+    para("一般地，对于两个函数 " + Y_ + "＝" + F_ + "(" + U_ + ") 和 " + U_ + "＝" + G_
+         + "(" + X_ + ")，如果通过中间变量 " + U_ + "，" + Y_ + " 可以表示成 " + X_
+         + " 的函数，那么称这个函数为函数 " + Y_ + "＝" + F_ + "(" + U_ + ") 和 " + U_
+         + "＝" + G_ + "(" + X_ + ") 的复合函数（composite function），记作 " + Y_
+         + "＝" + F_ + "(" + G_ + "(" + X_ + "))．")
+    para("我们遇到的许多函数都可以看成是由两个函数经过“复合”得到的．例如，函数 " + Y_
+         + "＝ln(2" + X_ + "−1) 由 <span class=nw>" + Y_ + "＝ln " + U_ + "</span> 和 " + U_ + "＝2" + X_
+         + "−1" + HALFQ + "复合而成．又如，函数 " + Y_ + "＝sin 2" + X_
+         + " 由 " + Y_ + "＝sin " + U_ + " 和 " + U_ + "＝2" + X_ + " 复合而成．")
+    para("如何求复合函数的导数呢？我们先来研究 " + Y_ + "＝sin 2" + X_ + " 的导数．")
+    para("一个合理的猜想是，函数 " + Y_ + "＝sin 2" + X_ + " 的导数一定与函数 " + Y_
+         + "＝sin " + U_ + "，" + U_ + "＝2" + X_ + " 的导数有关．下面我们就来研究这种"
+         "关系．")
+    para("以 " + YX + " 表示 " + Y_ + " 对 " + X_ + " 的导数，" + YU + " 表示 " + Y_
+         + " 对 " + U_ + " 的导数，" + UX + " 表示 " + U_ + " 对 " + X_ + " 的导数．"
+         "一方面，")
+    eq(YX + "＝(sin 2" + X_ + ")′＝(2sin " + X_ + " cos " + X_ + ")′")
+    eq("＝2[(sin " + X_ + ")′·cos " + X_ + "+sin " + X_ + "·(cos " + X_ + ")′]")
+    eq("＝2[cos " + X_ + "·cos " + X_ + "+sin " + X_ + "·(−sin " + X_ + ")]")
+    eq("＝2(cos<sup>2</sup>" + X_ + "−sin<sup>2</sup>" + X_ + ")")
+    eq("＝2cos 2" + X_ + "．")
+    para("另一方面，" + YU + "＝(sin " + U_ + ")′＝cos " + U_ + "，" + UX + "＝(2" + X_
+         + ")′＝2．")
+    para("可以发现，" + YX + "＝2cos 2" + X_ + "＝cos " + U_ + "·2＝" + YU + "·" + UX
+         + "．")
+    para("一般地，对于由函数 " + Y_ + "＝" + F_ + "(" + U_ + ") 和 " + U_ + "＝" + G_
+         + "(" + X_ + ") 复合而成的函数 " + Y_ + "＝" + F_ + "(" + G_ + "(" + X_
+         + "))，它的导数与函数 " + Y_ + "＝" + F_ + "(" + U_ + ")，" + U_ + "＝" + G_
+         + "(" + X_ + ") 的导数间的关系为")
+    fbox('<p class="eq" style="margin:.15em 0">' + YX + "＝" + YU + "·" + UX + "．</p>")
+    para("即 " + Y_ + " 对 " + X_ + " 的导数等于 " + Y_ + " 对 " + U_ + " 的导数与 " + U_
+         + " 对 " + X_ + " 的导数的乘积．")
+
+    # ------------------------------------------------ 例 6
+    eg("例 6", "求下列函数的导数：<br>（1）" + Y_ + "＝(3" + X_ + "+5)<sup>3</sup>；"
+             "&emsp;&emsp;（2）" + Y_ + "＝e<sup>−0.05" + X_ + "+1</sup>；<br>（3）" + Y_
+             + "＝ln(2" + X_ + "−1)．")
+    sol("解：", "（1）函数 " + Y_ + "＝(3" + X_ + "+5)<sup>3</sup> 可以看作函数 " + Y_
+        + "＝" + U_ + "<sup>3</sup> 和 " + U_ + "＝3" + X_ + "+5 的复合函数．根据复合"
+        "函数的求导法则，有")
+    eq(YX + "＝" + YU + "·" + UX)
+    eq("＝(" + U_ + "<sup>3</sup>)′·(3" + X_ + "+5)′")
+    eq("＝3" + U_ + "<sup>2</sup>×3")
+    eq("＝9(3" + X_ + "+5)<sup>2</sup>．")
+
+    para("（2）函数 " + Y_ + "＝e<sup>−0.05" + X_ + "+1</sup> 可以看作函数 " + Y_ + "＝e"
+         "<sup>" + U_ + "</sup> 和 " + U_ + "＝−0.05" + X_ + "+1 的复合函数．根据复合"
+         "函数的求导法则，有")
+    eq(YX + "＝" + YU + "·" + UX)
+    eq("＝(e<sup>" + U_ + "</sup>)′·(−0.05" + X_ + "+1)′")
+    eq("＝−0.05e<sup>" + U_ + "</sup>")
+    eq("＝−0.05e<sup>−0.05" + X_ + "+1</sup>．")
+
+    para("（3）函数 " + Y_ + "＝ln(2" + X_ + "−1) 可以看作函数 " + Y_ + "＝ln " + U_
+         + " 和 " + U_ + "＝2" + X_ + "−1" + HALFQ + "的复合函数．根据"
+         "复合函数的求导法则，有")
+    eq(YX + "＝" + YU + "·" + UX)
+    eq("＝(ln " + U_ + ")′·(2" + X_ + "−1)′")
+    eq("＝" + FF("1", U_) + "×2")
+    eq("＝" + FF("2", "2" + X_ + "−1") + "．")
+
+    # ------------------------------------------------ 例 7
+    eg("例 7", "某个弹簧振子在振动过程中的位移 " + Y_ + "（单位：mm）与时间 " + T_
+             + "（单位：s）之间的关系为")
+    eq(Y_ + "＝18sin(" + FF("2" + PI, "3") + T_ + "−" + mid(PI, "2") + ")．")
+    para("求函数 " + Y_ + " 在 " + T_ + "＝3 s 时的导数，并解释它的实际意义．")
+    sol("解：", "函数 " + Y_ + "＝18sin(" + FF("2" + PI, "3") + T_ + "−" + mid(PI, "2")
+        + ") 可以看作函数 " + Y_ + "＝18sin " + U_ + " 和 " + U_ + "＝" + FF("2" + PI, "3")
+        + T_ + "−" + mid(PI, "2") + " 的复合函数，根据复合函数的求导法则，有")
+    eq(YT + "＝" + YU + "·" + UT)
+    eq("＝(18sin " + U_ + ")′·(" + FF("2" + PI, "3") + T_ + "−" + mid(PI, "2") + ")′")
+    eq("＝18cos " + U_ + "×" + FF("2" + PI, "3"))
+    eq("＝12" + PI + "cos(" + FF("2" + PI, "3") + T_ + "−" + mid(PI, "2") + ")．")
+    para("当 " + T_ + "＝3 时，" + YT + "＝12" + PI + "cos" + mid("3" + PI, "2") + "＝0．")
+    para("它表示当 " + T_ + "＝3 s 时，弹簧振子振动的瞬时速度为 0&nbsp;mm/s．")
+
+    # ------------------------------------------------ 练习
+    drill("练习")
+    item("1．求下列函数的导数：")
+    para("（1）" + Y_ + "＝" + FF("2", "√(3" + X_ + "+1)") + "；&emsp;&emsp;（2）" + Y_
+         + "＝(1−2" + X_ + ")<sup>3</sup>；&emsp;&emsp;（3）" + Y_ + "＝log<sub>2</sub>(2"
+         + X_ + "+1)；")
+    para("（4）" + Y_ + "＝cos" + mid(X_, "3") + "；&emsp;&emsp;（5）" + Y_
+         + "＝sin(" + FF("3" + PI, "2") + "−3" + X_ + ")；&emsp;&emsp;（6）" + Y_
+         + "＝2<sup>" + X_ + "+1</sup>．")
+    item("2．求下列函数在给定点处的导数：")
+    para("（1）" + Y_ + "＝e<sup>−2" + X_ + "+1</sup> 在 " + X_ + "＝" + HALF
+         + " 处的导数；")
+    para("（2）" + Y_ + "＝ln(5" + X_ + "+2) 在 " + X_ + "＝1 处的导数．")
+    item("3．求曲线 " + Y_ + "＝√(3" + X_ + "−1) 在点 (" + mid("2", "3")
+         + "，1) 处的切线方程．")
+
+    # ------------------------------------------------ 习题 5.2
+    drill("习题 5.2")
+    grp("复习巩固")
+    item("1．求下列函数的导数：")
+    para("（1）" + Y_ + "＝2" + X_ + "<sup>3</sup>−3" + X_ + "<sup>2</sup>+5；"
+         "&emsp;&emsp;（2）" + Y_ + "＝" + FF("2", X_) + "+" + FF("4", X_ + "+1")
+         + "；&emsp;&emsp;（3）" + Y_ + "＝2<sup>" + X_ + "</sup>+log<sub>2</sub>" + X_
+         + "；")
+    para("（4）" + Y_ + "＝" + X_ + "<sup>3</sup>e<sup>" + X_ + "</sup>；&emsp;&emsp;"
+         "（5）" + Y_ + "＝" + FF(X_ + "<sup>3</sup>−1", "sin " + X_) + "；"
+         "&emsp;&emsp;（6）" + Y_ + "＝" + FF("sin " + X_, "sin " + X_ + "+cos " + X_)
+         + "．")
+    item("2．求下列函数的导数：")
+    para("（1）" + Y_ + "＝(" + X_ + "+1)<sup>10</sup>；&emsp;&emsp;（2）" + Y_ + "＝"
+         + FF(X_, "√(2" + X_ + "+1)") + "；&emsp;&emsp;（3）" + Y_ + "＝(2" + X_
+         + "−3)sin(2" + X_ + "+5)；")
+    para("（4）" + Y_ + "＝" + FF("cos(3" + X_ + "−2)", "2" + X_) + "；"
+         "&emsp;&emsp;（5）" + Y_ + "＝(3" + X_ + "+1)<sup>3</sup>ln(3" + X_
+         + ")；&emsp;&emsp;（6）" + Y_ + "＝3<sup>" + X_ + "</sup>e<sup>−" + X_
+         + "</sup>．")
+    item("3．已知函数 " + F_ + "(" + X_ + ")＝13−8" + X_ + "+√2" + X_ + "<sup>2</sup>，"
+         "且 " + F_ + "′(" + X_ + "<sub>0</sub>)＝4．求 " + X_ + "<sub>0</sub>．")
+    item("4．已知函数 " + Y_ + "＝" + X_ + " ln " + X_ + "．")
+    para("（1）求这个函数的导数；")
+    para("（2）求这个函数的图象在点 (1，0) 处的切线方程．")
+    item("5．求曲线 " + Y_ + "＝" + FF("sin " + X_, X_) + " 在点 <i>M</i>(" + PI
+         + "，0) 处的切线方程．")
+    grp("综合运用")
+    item("6．已知函数 " + F_ + "(" + X_ + ") 满足 " + F_ + "(" + X_ + ")＝" + F_
+         + "′(" + mid(PI, "4") + ")sin " + X_ + "−cos " + X_ + "，求 " + F_ + "(" + X_
+         + ") 在 " + X_ + "＝" + mid(PI, "4") + " 处的导数．")
+    item("7．设函数 " + F_ + "(" + X_ + ")＝1−e<sup>" + X_ + "</sup> 的图象与 " + X_
+         + " 轴相交于点 <i>P</i>，求该曲线在点 <i>P</i> 处的切线方程．")
+    item("8．已知函数 " + F_ + "(" + X_ + ")＝" + FF(X_ + "<sup>2</sup>", "2") + "+2" + X_
+         + "−3ln " + X_ + "，求 " + F_ + "′(" + X_ + ") 的导数，并求出 " + F_ + "′("
+         + X_ + ")＞0 的解集．")
 
     return out
 
