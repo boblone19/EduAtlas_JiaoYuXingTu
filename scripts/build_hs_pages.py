@@ -173,6 +173,7 @@ BOOKS = [
             ("12.4.2", 90, 93, "圆的一般方程"),
             ("12.5.1", 96, 100, "直线与圆的位置关系"),
             ("12.5.2", 101, 104, "圆与圆的位置关系"),
+            ("13.1.1", 110, 114, "椭圆及其标准方程"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -586,6 +587,8 @@ def _reshape(sec, blocks):
         return _reshape_251(blocks)
     if sec == "12.5.2":
         return _reshape_252(blocks)
+    if sec == "13.1.1":
+        return _reshape_311(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -14812,6 +14815,293 @@ def _reshape_223(blocks):
     item("15．画出直线 %s：2%s−%s＋3＝0，并在直线 %s 外取若干点，将这些点的坐标代入 "
          "2%s−%s＋3，求它的值；观察有什么规律，并把这个规律表示出来．"
          % (L, X, Y, L, X, Y))
+
+    return out
+
+
+def _reshape_311(blocks):
+    """选必一 3.1.1 椭圆及其标准方程（教材 第 105–109 页，PDF 110–114）。
+
+    本节是第三章开篇，章头（3.1 椭圆 + 导语）与 3.1.1 同在教材 105 页，并进这一页最前面。
+    抽取稿的坏法：
+    ① 105 页的「探究」框里那幅「用细绳画椭圆」的照片（图 3.1-1）在文本层没有独立图块，
+       按框内实际位置 [390,328,530,470] 裁；
+    ② 推导过程中「因为」「所以」「整理，得」这些引导句与居中式本来是同段接排，文本层被
+       拆成 para + h2（`√(x+c)²+y²+√(x−c)²+y²=2a` 那一串被判成标题），逐句接回；
+    ③ 「由椭圆的定义可知，椭圆可看作点集 P=｛M|MF₁+MF₂=2a｝」里的绝对值号全丢，
+       按教材补成 ｛M||MF₁|+|MF₂|＝2a｝；
+    ④ 例 1 的 `2a=√(5/2+2)²+(−3/2)²+√(5/2-2)²+(−3/2)²=2√10` 在文本层塌成
+       `a=√52+22+-3/22+√52-22+-3/22`（根号范围、分式、负号全丢），按原式重排；
+    ⑤ 例 3 的 `k_AM=y/(x+5)`、`k_BM=y/(x−5)` 与「斜率之积」那条乘法式里的分母 `x-5`
+       被抽成 `x5`，按原式重建。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h)
+
+    def explore(h):
+        boxraw("explore", "探究", h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def note(h, tag="想一想"):
+        raw('<aside class="note"><b>%s</b><p>%s</p></aside>' % (tag, h))
+
+    def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
+        src = _crop(page, rect, name, pad=0, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = 'float:right;width:%d%%;margin:.2em 0 .4em .9em' % w if float_ \
+            else ('width:%d%%' % w if w else '')
+        raw('<figure class="fig" style="%s">%s</figure>' % (style, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    fr = _frac
+    frp = _frac_p
+    X, Y = "<i>x</i>", "<i>y</i>"
+    A_, B_, C_, D_, M_, O_, P_ = ("<i>A</i>", "<i>B</i>", "<i>C</i>", "<i>D</i>",
+                                  "<i>M</i>", "<i>O</i>", "<i>P</i>")
+    F1, F2 = "<i>F</i><sub>1</sub>", "<i>F</i><sub>2</sub>"
+    x0, y0 = "<i>x</i><sub>0</sub>", "<i>y</i><sub>0</sub>"
+    a_, b_, c_ = "<i>a</i>", "<i>b</i>", "<i>c</i>"
+
+    def sq(s):
+        return s + "<sup>2</sup>"
+
+    def mid(n, d):
+        """落在圆括号里的分式：按中线对齐，括号才包得住（-0.4em 是给正文行内用的）。"""
+        return ('<span class="frac sm" style="margin:0;vertical-align:middle">'
+                '<span class="fn">%s</span><span class="fd">%s</span></span>' % (n, d))
+
+    def negfr(n, d):
+        """负号与分数线同高：负号跟着分式一起下沉，再用 nowrap 防断开。"""
+        return ('<span class="nw"><span style="vertical-align:-.28em">−</span>'
+                '<span class="frac sm" style="margin:0"><span class="fn">%s</span>'
+                '<span class="fd">%s</span></span></span>' % (n, d))
+
+    # ---------------------------------------------- 章头（教材 105）
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.6em">'
+        '<p style="font-size:1.18em;font-weight:700;color:#1a6f6a;margin:0 0 .8em">'
+        '3.1　椭圆</p>'
+        '<p class="intro">椭圆是圆锥曲线的一种，具有丰富的几何性质，在科研、生产和人类'
+        '生活中具有广泛的应用．那么，椭圆到底有怎样的几何特征？我们该如何利用这些特征'
+        '建立椭圆的方程，从而为研究椭圆的几何性质奠定基础？</p></div>')
+
+    # ---------------------------------------------- 探究（教材 105）
+    explore('<figure class="fig" style="float:right;width:30%%;margin:.2em 0 .4em .8em">'
+            '<img src="%s" alt="教材插图"><p class="figcap">图 3.1-1</p></figure>'
+            '<p>取一条定长的细绳，把它的两端都固定在图板的同一点，套上铅笔，拉紧绳子，'
+            '移动笔尖，这时笔尖（动点）画出的轨迹是一个圆．如果把细绳的两端拉开一段'
+            '距离，分别固定在图板的两点 %s，%s（图 3.1-1），套上铅笔，拉紧绳子，移动'
+            '笔尖，画出的轨迹是什么曲线？</p>'
+            '<p>在这一过程中，移动的笔尖（动点）满足的几何条件是什么？</p>'
+            % (_crop(110, (386, 326, 534, 434), "s311a.png", pad=0), F1, F2))
+    para("把细绳的两端拉开一段距离，笔尖移动的过程中，细绳的长度保持不变，即笔尖到"
+         "两个定点的距离的和等于常数．")
+    para("我们把平面内与两个定点 %s，%s 的距离的和等于常数（大于 |%s%s|）的点的轨迹"
+         "叫做<b class=\"kw\">椭圆</b>（ellipse）．这两个定点叫做椭圆的<b class=\"kw\">"
+         "焦点</b>（focus），两焦点间的距离叫做椭圆的<b class=\"kw\">焦距</b>"
+         "（focus distance），焦距的一半称为半焦距．" % (F1, F2, F1, F2))
+    para("由椭圆的定义可知，上述移动的笔尖（动点）画出的轨迹是椭圆．")
+    para("下面我们根据椭圆的几何特征，选择适当的坐标系，建立椭圆的方程．")
+    think("<p>观察椭圆的形状，你认为怎样建立坐标系才能使所得的椭圆方程形式简单？</p>")
+
+    # ---------------------------------------------- 建系与推导（教材 105–107）
+    para("观察我们画出的图形，可以发现椭圆具有对称性，而且过两个焦点的直线是它的对称"
+         "轴，所以我们以经过椭圆两焦点 %s，%s 的直线为 %s 轴，线段 %s%s 的垂直平分线"
+         "为 %s 轴，建立平面直角坐标系 %s%s%s，如图 3.1-2 所示．"
+         % (F1, F2, X, F1, F2, Y, O_, X, Y))
+    fig(111, (399, 52, 522, 152), "s311b.png", "图 3.1-2", w=30, float_=True)
+    para("设 %s(%s，%s) 是椭圆上任意一点，椭圆的焦距为 2%s（%s&gt;0），那么焦点 %s，"
+         "%s 的坐标分别为 (−%s，0)，(%s，0)．根据椭圆的定义，设点 %s 与焦点 %s，%s 的"
+         "距离的和等于 2%s．" % (M_, X, Y, c_, c_, F1, F2, c_, c_, M_, F1, F2, a_))
+    para("由椭圆的定义可知，椭圆可看作点集")
+    eq("%s＝｛%s||%s%s|+|%s%s|＝2%s｝．" % (P_, M_, M_, F1, M_, F2, a_))
+    note("设为 2%s 能为问题的研究带来方便．" % a_)
+    para("因为")
+    eq("|%s%s|＝√((%s+%s)<sup>2</sup>+%s)，　|%s%s|＝√((%s−%s)<sup>2</sup>+%s)，"
+       % (M_, F1, X, c_, sq(Y), M_, F2, X, c_, sq(Y)))
+    para("所以")
+    eq("√((%s+%s)<sup>2</sup>+%s)+√((%s−%s)<sup>2</sup>+%s)＝2%s．①"
+       % (X, c_, sq(Y), X, c_, sq(Y), a_))
+    para("为了化简方程①，我们将其左边的一个根式移到右边，得")
+    eq("√((%s+%s)<sup>2</sup>+%s)＝2%s−√((%s−%s)<sup>2</sup>+%s)．②"
+       % (X, c_, sq(Y), a_, X, c_, sq(Y)))
+    para("对方程②两边平方，得")
+    eq("(%s+%s)<sup>2</sup>+%s＝4%s<sup>2</sup>−4%s√((%s−%s)<sup>2</sup>+%s)+"
+       "(%s−%s)<sup>2</sup>+%s．"
+       % (X, c_, sq(Y), a_, a_, X, c_, sq(Y), X, c_, sq(Y)))
+    para("整理，得")
+    eq("%s<sup>2</sup>−%s%s＝%s√((%s−%s)<sup>2</sup>+%s)．③"
+       % (a_, c_, X, a_, X, c_, sq(Y)))
+    para("对方程③两边平方，得")
+    eq("%s<sup>4</sup>−2%s<sup>2</sup>%s%s+%s<sup>2</sup>%s<sup>2</sup>＝"
+       "%s<sup>2</sup>%s<sup>2</sup>−2%s<sup>2</sup>%s%s+%s<sup>2</sup>%s<sup>2</sup>"
+       "+%s<sup>2</sup>%s<sup>2</sup>．"
+       % (a_, a_, c_, X, c_, X, a_, X, a_, c_, X, a_, c_, a_, Y))
+    para("整理，得")
+    eq("(%s<sup>2</sup>−%s<sup>2</sup>)%s<sup>2</sup>+%s<sup>2</sup>%s<sup>2</sup>＝"
+       "%s<sup>2</sup>(%s<sup>2</sup>−%s<sup>2</sup>)．④"
+       % (a_, c_, X, a_, Y, a_, a_, c_))
+    para("将方程④两边同除以 %s<sup>2</sup>(%s<sup>2</sup>−%s<sup>2</sup>)，得"
+         % (a_, a_, c_))
+    eq("%s＋%s＝1．⑤" % (frp(sq(X), sq(a_)), frp(sq(Y), sq(a_) + "−" + sq(c_))))
+    para("由椭圆的定义可知，2%s&gt;2%s&gt;0，即 %s&gt;%s&gt;0，所以 %s<sup>2</sup>−"
+         "%s<sup>2</sup>&gt;0．" % (a_, c_, a_, c_, a_, c_))
+
+    # ---------------------------------------------- 图 3.1-3 与 b 的引入
+    think('<figure class="fig" style="float:right;width:32%%;margin:.2em 0 .4em .8em">'
+          '<img src="%s" alt="教材插图"><p class="figcap">图 3.1-3</p></figure>'
+          '<p>观察图 3.1-3，你能从中找出表示 %s，%s，√(%s<sup>2</sup>−%s<sup>2</sup>) '
+          '的线段吗？</p>'
+          % (_crop(111, (398, 636, 528, 748), "s311c.png", pad=0, clean=True), a_, c_,
+             a_, c_))
+    para("由图 3.1-3 可知，|%s%s|＝|%s%s|＝%s，|%s%s|＝|%s%s|＝%s，|%s%s|＝"
+         "√(%s<sup>2</sup>−%s<sup>2</sup>)．令 %s＝|%s%s|＝√(%s<sup>2</sup>−%s<sup>2</sup>)，"
+         "那么方程⑤就是"
+         % (P_, F1, P_, F2, a_, O_, F1, O_, F2, c_, P_, O_, a_, c_, b_, P_, O_,
+            a_, c_))
+    eq("%s＋%s＝1（%s&gt;%s&gt;0）．⑥"
+       % (frp(sq(X), sq(a_)), frp(sq(Y), sq(b_)), a_, b_))
+    para("由于方程②③的两边都是非负实数，因此方程①到方程⑥的变形都是同解变形．这样，"
+         "椭圆上任意一点的坐标 (%s，%s) 都满足方程⑥；反之，以方程⑥的解为坐标的点 "
+         "(%s，%s) 与椭圆的两个焦点 (%s，0)，(−%s，0) 的距离之和为 2%s，即以方程⑥的"
+         "解为坐标的点都在椭圆上．我们称方程⑥是椭圆的方程，这个方程叫做<b class=\"kw\">"
+         "椭圆的标准方程</b>．它表示焦点在 %s 轴上，两个焦点分别是 %s(−%s，0)，"
+         "%s(%s，0) 的椭圆，这里 %s<sup>2</sup>＝%s<sup>2</sup>−%s<sup>2</sup>．"
+         % (X, Y, X, Y, c_, c_, a_, X, F1, c_, F2, c_, c_, a_, b_))
+
+    # ---------------------------------------------- 焦点在 y 轴（教材 107）
+    think('<figure class="fig" style="float:right;width:15%%;margin:.2em 0 .4em 1.2em">'
+          '<img src="%s" alt="教材插图"><p class="figcap">图 3.1-4</p></figure>'
+          '<p>如图 3.1-4，如果焦点 %s，%s 在 %s 轴上，且 %s，%s 的坐标分别为 (0，−%s)，'
+          '(0，%s)，%s，%s，%s 的意义同上，那么椭圆的方程是什么？</p>'
+          % (_crop(112, (464, 282, 528, 410), "s311d.png", pad=0, clean=True),
+             F1, F2, Y, F1, F2, c_, c_, a_, b_, c_))
+    para("容易知道，此时椭圆的方程是")
+    eq("%s＋%s＝1（%s&gt;%s&gt;0），"
+       % (frp(sq(Y), sq(a_)), frp(sq(X), sq(b_)), a_, b_))
+    para("这个方程也是椭圆的标准方程．")
+
+    # ---------------------------------------------- 例 1（教材 107）
+    ex("1", "已知椭圆的两个焦点坐标分别是 (−2，0)，(2，0)，并且经过点"
+            "<span class=\"nw\">（%s，<span style=\"vertical-align:middle\">−</span>%s）"
+            "</span>，求它的标准方程．" % (mid("5", "2"), mid("3", "2")))
+    sol("由于椭圆的焦点在 %s 轴上，所以设它的标准方程为 %s＋%s＝1（%s&gt;%s&gt;0）．"
+        % (X, fr(sq(X), sq(a_)), fr(sq(Y), sq(b_)), a_, b_))
+    para("由椭圆的定义知 %s＝2，" % c_)
+    eq("2%s＝√((%s+2)<sup>2</sup>+(<span style=\"vertical-align:middle\">−</span>%s)"
+       "<sup>2</sup>)+√((%s−2)<sup>2</sup>+(<span style=\"vertical-align:middle\">−</span>%s)"
+       "<sup>2</sup>)＝2√10，" % (a_, mid("5", "2"), mid("3", "2"),
+                                 mid("5", "2"), mid("3", "2")))
+    para("所以 %s＝√10．" % a_)
+    para("所以 %s<sup>2</sup>＝%s<sup>2</sup>−%s<sup>2</sup>＝10−4＝6．"
+         % (b_, a_, c_))
+    para("所以，所求椭圆的标准方程为 %s＋%s＝1．"
+         % (fr(sq(X), "10"), fr(sq(Y), "6")))
+    note("你还能用其他方法求它的标准方程吗？试比较不同方法的特点．")
+
+    # ---------------------------------------------- 例 2（教材 108）
+    ex("2", "如图 3.1-5，在圆 %s＝4 上任取一点 %s，过点 %s 作 %s 轴的垂线段 %s%s，"
+            "%s 为垂足．当点 %s 在圆上运动时，线段 %s%s 的中点 %s 的轨迹是什么？为什么？"
+            "（当点 %s 经过圆与 %s 轴的交点时，规定点 %s 与点 %s 重合．）"
+            % (sq(X) + "+" + sq(Y), P_, P_, X, P_, D_, D_, P_, P_, D_, M_, P_, X, M_, P_))
+    ana("点 %s 在圆 %s＝4 上运动，点 %s 的运动引起点 %s 运动．我们可以由 %s 为线段 "
+        "%s%s 的中点得到点 %s 与点 %s 坐标之间的关系式，并由点 %s 的坐标满足圆的方程"
+        "得到点 %s 的坐标所满足的方程．"
+        % (P_, sq(X) + "+" + sq(Y), P_, M_, M_, P_, D_, M_, P_, P_, M_))
+    fig(113, (410, 51, 522, 164), "s311e.png", "图 3.1-5", w=28, float_=True)
+    sol("设点 %s 的坐标为 (%s，%s)，点 %s 的坐标为 (%s，%s)，则点 %s 的坐标为 "
+        "(%s，0)．由点 %s 是线段 %s%s 的中点，得"
+        % (M_, X, Y, P_, x0, y0, D_, x0, M_, P_, D_))
+    eq("%s＝%s，　%s＝%s" % (X, x0, Y, frp(y0, "2")))
+    para("因为点 %s(%s，%s) 在圆 %s＝4 上，所以"
+         % (P_, x0, y0, sq(X) + "+" + sq(Y)))
+    eq("%s+%s＝4．①" % (sq(x0), sq(y0)))
+    para("把 %s＝%s，%s＝2%s 代入方程①，得" % (x0, X, y0, Y))
+    eq("%s+4%s＝4，" % (sq(X), sq(Y)))
+    para("即")
+    eq("%s＋%s＝1．" % (frp(sq(X), "4"), sq(Y)))
+    para("所以点 %s 的轨迹是椭圆．" % M_)
+    note("寻求点 %s 的坐标 (%s，%s) 中 %s，%s 与 %s，%s 之间的关系，然后消去 %s，%s，"
+         "得到点 %s 的轨迹方程．这是解析几何中求点的轨迹方程常用的方法．利用信息技术，"
+         "可以更方便地探究点 %s 的轨迹的形状．"
+         % (M_, X, Y, X, Y, x0, y0, x0, y0, M_, M_))
+    think("<p>由例 2 我们发现，可以由圆通过“压缩”得到椭圆．你能由圆通过“拉伸”得到"
+          "椭圆吗？如何“拉伸”？由此你能发现椭圆与圆之间的关系吗？</p>")
+
+    # ---------------------------------------------- 例 3（教材 108–109）
+    ex("3", "如图 3.1-6，设 %s，%s 两点的坐标分别为 (−5，0)，(5，0)．直线 %s%s，"
+            "%s%s 相交于点 %s，且它们的斜率之积是 %s，求点 %s 的轨迹方程．"
+            % (A_, B_, A_, M_, B_, M_, M_, negfr("4", "9"), M_))
+    ana("设点 %s 的坐标为 (%s，%s)，那么直线 %s%s，%s%s 的斜率就可用含 %s，%s 的关系式"
+        "分别表示．由直线 %s%s，%s%s 的斜率之积是 %s，可得出 %s，%s 之间的关系式，"
+        "进而得到点 %s 的轨迹方程．"
+        % (M_, X, Y, A_, M_, B_, M_, X, Y, A_, M_, B_, M_, negfr("4", "9"), X, Y, M_))
+    fig(113, (393, 549, 523, 653), "s311f.png", "图 3.1-6", w=30, float_=True)
+    sol("设点 %s 的坐标为 (%s，%s)，因为点 %s 的坐标是 (−5，0)，所以直线 %s%s 的斜率"
+        % (M_, X, Y, A_, A_, M_))
+    eq("%s<sub>%s%s</sub>＝%s（%s≠−5）．"
+       % ("<i>k</i>", A_, M_, frp(Y, X + "+5"), X))
+    para("同理，直线 %s%s 的斜率" % (B_, M_))
+    eq("%s<sub>%s%s</sub>＝%s（%s≠5）．"
+       % ("<i>k</i>", B_, M_, frp(Y, X + "−5"), X))
+    para("由已知，有")
+    eq("%s×%s＝%s（%s≠±5），"
+       % (frp(Y, X + "+5"), frp(Y, X + "−5"), negfr("4", "9"), X))
+    para("化简，得点 %s 的轨迹方程为" % M_)
+    eq("%s＋%s＝1（%s≠±5）．" % (frp(sq(X), "25"), frp(sq(Y), "100"), X))
+    note("运用信息技术，可以探究点 %s 的轨迹形状．" % M_)
+    para("点 %s 的轨迹是除去 (−5，0)，(5，0) 两点的椭圆．" % M_)
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 练习（教材 109）
+    drill("练习")
+    item("1．如果椭圆 %s＋%s＝1 上一点 %s 与焦点 %s 的距离等于 6，那么点 %s 与另一个"
+         "焦点 %s 的距离是%s．"
+         % (fr(sq(X), "100"), fr(sq(Y), "36"), P_, F1, P_, F2,
+            '<span style="display:inline-block;width:3.2em;border-bottom:1px solid #333;'
+            'vertical-align:-.18em"></span>'))
+    item("2．求适合下列条件的椭圆的标准方程：")
+    item("（1）%s＝4，%s＝1，焦点在 %s 轴上；" % (a_, b_, X))
+    item("（2）%s＝4，%s＝√(15)，焦点在 %s 轴上；" % (a_, c_, Y))
+    item("（3）%s+%s＝10，%s＝2√5．" % (a_, b_, c_))
+    item("3．经过椭圆 %s＋%s＝1 的右焦点 %s 作垂直于 %s 轴的直线 %s%s，交椭圆于 %s，"
+         "%s 两点，%s 是椭圆的左焦点．"
+         % (fr(sq(X), "25"), fr(sq(Y), "16"), F2, X, A_, B_, A_, B_, F1))
+    item("（1）求△%s%s%s 的周长；" % (A_, F1, B_))
+    item("（2）如果 %s%s 不垂直于 %s 轴，△%s%s%s 的周长有变化吗？为什么？"
+         % (A_, B_, X, A_, F1, B_))
+    item("4．已知 %s，%s 两点的坐标分别是 (−1，0)，(1，0)，直线 %s%s，%s%s 相交于点 "
+         "%s，且直线 %s%s 的斜率与直线 %s%s 的斜率的商是 2，点 %s 的轨迹是什么？"
+         "为什么？" % (A_, B_, A_, M_, B_, M_, M_, A_, M_, B_, M_, M_))
 
     return out
 
