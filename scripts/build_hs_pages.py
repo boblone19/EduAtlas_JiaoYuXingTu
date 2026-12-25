@@ -235,6 +235,7 @@ BOOKS = [
             ("16.2.2", 22, 25, "排列数"),
             ("16.2.3", 26, 28, "组合"),
             ("16.2.4", 28, 31, "组合数"),
+            ("16.3.1", 34, 36, "二项式定理"),
         ],
         "summaries": [],
     },
@@ -661,6 +662,8 @@ def _reshape(sec, blocks):
         return _reshape141b2(blocks)
     if sec == "15.3.2":
         return _reshape1532b2(blocks)
+    if sec == "16.3.1":
+        return _reshape1631b2(blocks)
     if sec == "16.2.4":
         return _reshape1624b2(blocks)
     if sec == "16.2.3":
@@ -38381,6 +38384,257 @@ def _reshape1624b2(blocks):
          '节目已确定外，4 个音乐节目要求排在第 2，5，7，10 的位置，3 个舞蹈节目要求'
          '排在第 3，6，9 的位置，2 个曲艺节目要求排在第 4，8 的位置，有多少种不同的'
          '排法？')
+
+    return out
+
+# -*- coding: utf-8 -*-
+def _reshape1631b2(blocks):
+    """选必三 6.3.1 二项式定理（教材 29–31 页上，PDF 34–36）。
+
+    p34 是 6.3 组的开头：组标题「6.3　二项式定理」+ 右对齐导语 + 小节标题，
+    然后探究框（(a+b)^2、(a+b)^3 的展开 + 三问）、(a+b)^2 的四行推导、
+    「可以看到……」的通项解释、a^{2-k}b^k 三种 k 的讨论、(a+b)^2 的组合数写法。
+    p35 起是思考框、猜想式（带编号 (1)）、二项式定理的定义段（四个术语加蓝）、
+    通项的记号 T_{k+1}、(1+x)^n 的特例、例 1（(x+1/x)^6 展开）、例 2（两项系数）。
+    p36 是例 2 的解的续、练习 1–5，p36 下半页进 6.3.2。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq" style="text-align:center;margin:.5em 0">%s</p>' % h)
+
+    def tight(h):
+        raw('<p style="margin:.2em 0">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def explore(h):
+        boxraw("explore", "探究", h.replace("<p>", '<p style="text-indent:2em">'))
+
+    def think(h):
+        boxraw("think", "思考", h.replace("<p>", '<p style="text-indent:2em">'))
+
+    def wnote(h):
+        raw('<aside class="note" style="background:#fdf3e3;border:1px solid #f0dfc0;'
+            'border-radius:10px"><p>%s</p></aside>' % h)
+
+    def pnote(h):
+        raw('<aside class="note" style="background:#f2eef8;border:1px solid #ded3ee;'
+            'border-radius:10px"><p>%s</p></aside>' % h)
+
+    def bnote(h):
+        raw('<aside class="note" style="background:#eef6fb;border:1px solid #a9c9e2;'
+            'border-radius:10px"><p>%s</p></aside>' % h)
+
+    def fbox(h, no=""):
+        tail = ('<span style="position:absolute;right:0;top:.55em">%s</span>' % no) if no else ""
+        raw('<div style="text-align:center;margin:.85em 0;position:relative">'
+            '<span style="display:inline-block;border:1px solid #9dbdd8;background:#f1f7fc;'
+            'padding:.34em 1.15em;border-radius:2px">%s</span>%s</div>' % (h, tail))
+
+    def lines(ls, ind="4.6em"):
+        """整段对齐的推导：首行左对齐，其余行按 ind 缩进，使 ＝ 竖着对齐。"""
+        body = ""
+        for i, x in enumerate(ls):
+            pad = '' if i == 0 else ' style="padding-left:%s"' % ind
+            body += '<div%s>%s</div>' % (pad, x)
+        raw('<div style="text-align:center;margin:.6em 0"><div style="display:inline-block;'
+            'text-align:left;line-height:1.95">%s</div></div>' % body)
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">%s</span><span class="stem">%s</span>'
+            '</p></div>' % (no, stem))
+
+    def sol(lead, body):
+        raw('<p class="sol"><span class="lead">%s</span>%s</p>' % (lead, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def blank(cls="fill8"):
+        return '<span class="fill %s"></span>' % cls
+
+    def nw(h):
+        return '<span class=nw>%s</span>' % h
+
+    def P(base, up, lo):
+        def it(s):
+            return s if s.isdigit() else '<i>%s</i>' % s
+        wide = len(up) > 1 or len(lo) > 1
+        return ('<span class=perm>%s<sup%s>%s</sup><sub>%s</sub></span>'
+                % (base, ' class=w' if wide else '', it(up), it(lo)))
+
+    def Fr(num, den, sm=""):
+        cls = "frac" + (" " + sm if sm else "")
+        return ('<span class="%s"><span class="fn">%s</span><span class="fd">%s</span></span>'
+                % (cls, num, den))
+
+    def rt(x, idx=""):
+        head = ('<sup style="font-size:.62em;vertical-align:.68em;margin-right:-.12em">%s</sup>'
+                % idx) if idx else ""
+        return head + '<span class="bigrad">√</span><span class="ovl">%s</span>' % x
+
+    def rt2(x, idx=""):
+        """行内窄用根号：分母、下标的分数里 bigrad（1.7em）会顶破行，换成 1.15em。"""
+        head = ('<sup style="font-size:.62em;vertical-align:.68em;margin-right:-.12em">%s</sup>'
+                % idx) if idx else ""
+        return (head + '<span class="bigrad" style="font-size:1.15em">√</span>'
+                '<span class="ovl">%s</span>' % x)
+
+    a, b, n, k, x = '<i>a</i>', '<i>b</i>', '<i>n</i>', '<i>k</i>', '<i>x</i>'
+
+    def Cq(u, l):
+        return P("C", u, l)
+
+    # ================================================ 组标题 + 导语
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.4em">'
+        '<p style="text-align:left;text-indent:0;font-size:1.18em;font-weight:700;'
+        'color:#1a6f6a;margin:0 0 .8em">6.3　二项式定理</p>'
+        '<p class="intro">上一节学习了排列数公式和组合数公式，本节我们用它们解决一个'
+        '在数学上有着广泛应用的（' + a + '＋' + b + '）<sup>' + n + '</sup>展开的问题．</p></div>')
+
+    # ================================================ 探究：从平方、立方看规律
+    explore('<p>我们知道，</p>'
+            '<p>（' + a + '＋' + b + '）<sup>2</sup>＝' + a + '<sup>2</sup>＋2' + a + b
+            + '＋' + b + '<sup>2</sup>，</p>'
+            '<p>（' + a + '＋' + b + '）<sup>3</sup>＝' + a + '<sup>3</sup>＋3' + a
+            + '<sup>2</sup>' + b + '＋3' + a + b + '<sup>2</sup>＋' + b + '<sup>3</sup>．</p>'
+            '<p>（1）观察以上展开式，分析其运算过程，你能发现什么规律？</p>'
+            '<p>（2）根据你发现的规律，你能写出（' + a + '＋' + b + '）<sup>4</sup>的'
+            '展开式吗？</p>'
+            '<p>（3）进一步地，你能写出（' + a + '＋' + b + '）<sup>5</sup>的展开式吗？</p>')
+
+    para('我们先来分析（' + a + '＋' + b + '）<sup>2</sup>的展开过程．根据多项式乘法法则，')
+    lines(['（' + a + '＋' + b + '）<sup>2</sup>＝（' + a + '＋' + b + '）（' + a + '＋' + b + '）',
+           '＝' + a + '（' + a + '＋' + b + '）＋' + b + '（' + a + '＋' + b + '）',
+           '＝' + a + '×' + a + '＋' + a + '×' + b + '＋' + b + '×' + a + '＋' + b + '×' + b,
+           '＝' + a + '<sup>2</sup>＋2' + a + b + '＋' + b + '<sup>2</sup>．'], "5.6em")
+    para('可以看到，（' + a + '＋' + b + '）<sup>2</sup>是 2 个（' + a + '＋' + b + '）相乘，'
+         '只要从一个（' + a + '＋' + b + '）中选一项（' + a + '或' + b + '），再从另一个'
+         '（' + a + '＋' + b + '）中选一项（' + a + '或' + b + '），相乘就得到展开式的一项．'
+         '于是，由分步乘法计数原理，在合并同类项之前，（' + a + '＋' + b + '）<sup>2</sup>'
+         '的展开式共有 ' + Cq("1", "2") + '×' + Cq("1", "2") + '＝' + nw('2<sup>2</sup>')
+         + ' 项，而且每一项都是 ' + a + '<sup>2-<i>k</i></sup>' + b + '<sup><i>k</i></sup>'
+         '（<i>k</i>＝0，1，2）的形式．')
+    para('下面我们再来分析一下形如 ' + a + '<sup>2-<i>k</i></sup>' + b + '<sup><i>k</i></sup>'
+         ' 的同类项的个数．')
+    para('当 <i>k</i>＝0 时，' + a + '<sup>2-<i>k</i></sup>' + b + '<sup><i>k</i></sup>＝'
+         + a + '<sup>2</sup>，这是由 2 个（' + a + '＋' + b + '）中都不选 ' + b + ' 得到的．'
+         '因此，' + a + '<sup>2</sup> 出现的次数相当于从 2 个（' + a + '＋' + b + '）中取 '
+         '0 个 ' + b + '（都取 ' + a + '）的组合数 ' + Cq("0", "2") + '，即 ' + a
+         + '<sup>2</sup> 只有 1 个．')
+    para('当 <i>k</i>＝1 时，' + a + '<sup>2-<i>k</i></sup>' + b + '<sup><i>k</i></sup>＝'
+         + a + b + '，这是由 1 个（' + a + '＋' + b + '）中选 ' + a + '，另 1 个（' + a
+         + '＋' + b + '）中选 ' + b + ' 得到的．由于 ' + b + ' 选定后，' + a + ' 的选法也'
+         '随之确定，因此，' + a + b + ' 出现的次数相当于从 2 个（' + a + '＋' + b + '）中'
+         '取 1 个 ' + b + ' 的组合数 ' + Cq("1", "2") + '，即 ' + a + b + ' 共有 2 个．')
+    para('当 <i>k</i>＝2 时，' + a + '<sup>2-<i>k</i></sup>' + b + '<sup><i>k</i></sup>＝'
+         + b + '<sup>2</sup>，这是由 2 个（' + a + '＋' + b + '）中都选 ' + b + ' 得到的．'
+         '因此，' + b + '<sup>2</sup> 出现的次数相当于从 2 个（' + a + '＋' + b + '）中取 '
+         '2 个 ' + b + ' 的组合数 ' + Cq("2", "2") + '，即 ' + b + '<sup>2</sup> 只有 1 个．')
+    para('由上述分析可以得到')
+    eq('（' + a + '＋' + b + '）<sup>2</sup>＝' + Cq("0", "2") + a + '<sup>2</sup>＋'
+       + Cq("1", "2") + a + b + '＋' + Cq("2", "2") + b + '<sup>2</sup>．')
+
+    # ================================================ 猜想与二项式定理
+    think('<p>仿照上述过程，你能利用计数原理，写出（' + a + '＋' + b + '）<sup>3</sup>，'
+          '（' + a + '＋' + b + '）<sup>4</sup>的展开式吗？</p>')
+    para('从上述对具体问题的分析得到启发，对于任意正整数 ' + n + '，我们有如下猜想：')
+    fbox('（' + a + '＋' + b + '）<sup><i>n</i></sup>＝' + Cq("0", "n") + a
+         + '<sup><i>n</i></sup>＋' + Cq("1", "n") + a + '<sup><i>n</i>-1</sup>' + b
+         + '<sup>1</sup>＋⋯＋' + Cq("k", "n") + a + '<sup><i>n</i>-<i>k</i></sup>' + b
+         + '<sup><i>k</i></sup>＋⋯＋' + Cq("n", "n") + b + '<sup><i>n</i></sup>，'
+         + n + '∈<b>N</b><sup>*</sup>．', '（1）')
+    para('下面对上述猜想的正确性予以说明．')
+    para('由于（' + a + '＋' + b + '）<sup><i>n</i></sup>是 ' + n + ' 个（' + a + '＋' + b
+         + '）相乘，每个（' + a + '＋' + b + '）在相乘时有两种选择，选 ' + a + ' 或 '
+         + b + '，而且每个（' + a + '＋' + b + '）中的 ' + a + ' 或 ' + b + ' 都选定后，'
+         '将它们相乘就得到展开式的一项．因此，由分步乘法计数原理可知，在合并同类项之前，'
+         '（' + a + '＋' + b + '）<sup><i>n</i></sup>的展开式共有 2<sup><i>n</i></sup>'
+         ' 项，其中每一项都是 ' + a + '<sup><i>n</i>-<i>k</i></sup>' + b
+         + '<sup><i>k</i></sup>（<i>k</i>＝0，1，2，⋯，<i>n</i>）的形式．')
+    para('对于每个 <i>k</i>（<i>k</i>＝0，1，2，⋯，<i>n</i>），对应的项 ' + a
+         + '<sup><i>n</i>-<i>k</i></sup>' + b + '<sup><i>k</i></sup> 是由（<i>n</i>−<i>k</i>）'
+         '个（' + a + '＋' + b + '）中选 ' + a + '，另外 <i>k</i> 个（' + a + '＋' + b
+         + '）中选 ' + b + ' 得到的．由于 ' + b + ' 选定后，' + a + ' 的选法也随之确定，'
+         '因此，' + a + '<sup><i>n</i>-<i>k</i></sup>' + b + '<sup><i>k</i></sup> 出现的'
+         '次数相当于从 ' + n + ' 个（' + a + '＋' + b + '）中取 <i>k</i> 个 ' + b + ' 的'
+         '组合数 ' + Cq("k", "n") + '．这样，（' + a + '＋' + b + '）<sup><i>n</i></sup>的'
+         '展开式中，' + a + '<sup><i>n</i>-<i>k</i></sup>' + b + '<sup><i>k</i></sup> 共有 '
+         + Cq("k", "n") + ' 个，将它们合并同类项，就可以得到上述二项展开式．')
+    para('公式（1）叫做<b class="kw">二项式定理</b>（binomial theorem），右边的多项式'
+         '叫做（' + a + '＋' + b + '）<sup><i>n</i></sup>的<b class="kw">二项展开式</b>，'
+         '其中各项的系数 ' + Cq("k", "n") + '（<i>k</i>＝0，1，2，⋯，<i>n</i>）叫做'
+         '<b class="kw">二项式系数</b>．式中的 ' + Cq("k", "n") + a
+         + '<sup><i>n</i>-<i>k</i></sup>' + b + '<sup><i>k</i></sup> 叫做二项展开式的'
+         '<b class="kw">通项</b>，用 <i>T</i><sub><i>k</i>＋1</sub> 表示，即通项为展开式的'
+         '第 <i>k</i>＋1 项：')
+    eq('<i>T</i><sub><i>k</i>＋1</sub>＝' + Cq("k", "n") + a
+       + '<sup><i>n</i>-<i>k</i></sup>' + b + '<sup><i>k</i></sup>．')
+    para('在二项式定理中，若设 ' + a + '＝1，' + b + '＝' + x + '，则得到公式：')
+    fbox('（1＋' + x + '）<sup><i>n</i></sup>＝' + Cq("0", "n") + '＋' + Cq("1", "n") + x
+         + '＋' + Cq("2", "n") + x + '<sup>2</sup>＋⋯＋' + Cq("k", "n") + x
+         + '<sup><i>k</i></sup>＋⋯＋' + Cq("n", "n") + x + '<sup><i>n</i></sup>．')
+
+    # ------------------------------------------------ 例 1
+    eg('例 1', '求（' + x + '＋' + Fr('1', x) + '）<sup>6</sup>的展开式．')
+    sol('解：', '根据二项式定理，')
+    lines(['（' + x + '＋' + Fr('1', x) + '）<sup>6</sup>＝（' + x + '＋' + x
+           + '<sup>-1</sup>）<sup>6</sup>',
+           '＝' + Cq("0", "6") + x + '<sup>6</sup>＋' + Cq("1", "6") + x
+           + '<sup>5</sup>' + x + '<sup>-1</sup>＋' + Cq("2", "6") + x + '<sup>4</sup>' + x
+           + '<sup>-2</sup>＋' + Cq("3", "6") + x + '<sup>3</sup>' + x + '<sup>-3</sup>＋'
+           + Cq("4", "6") + x + '<sup>2</sup>' + x + '<sup>-4</sup>＋' + Cq("5", "6") + x
+           + '<sup>1</sup>' + x + '<sup>-5</sup>＋' + Cq("6", "6") + x + '<sup>-6</sup>',
+           '＝' + x + '<sup>6</sup>＋6' + x + '<sup>4</sup>＋15' + x + '<sup>2</sup>＋20＋15'
+           + x + '<sup>-2</sup>＋6' + x + '<sup>-4</sup>＋' + x + '<sup>-6</sup>．'], "5em")
+
+    # ------------------------------------------------ 例 2
+    eg('例 2', '（1）求（1＋2' + x + '）<sup>7</sup>的展开式的第 4 项的系数；')
+    item('（2）求（2' + rt(x) + '−' + Fr('1', rt2(x)) + '）<sup>6</sup>的展开式中 '
+         + x + '<sup>2</sup>的系数．')
+    sol('解：', '（1）（1＋2' + x + '）<sup>7</sup>的展开式的第 4 项是')
+    lines(['<i>T</i><sub>3＋1</sub>＝' + Cq("3", "7") + '×1<sup>7-3</sup>×（2' + x
+           + '）<sup>3</sup>',
+           '＝' + Cq("3", "7") + '×2<sup>3</sup>×' + x + '<sup>3</sup>＝35×8×' + x
+           + '<sup>3</sup>',
+           '＝' + nw('280') + x + '<sup>3</sup>．'], "5.4em")
+    para('因此，展开式第 4 项的系数是 280．')
+    bnote('（1＋2' + x + '）<sup>7</sup>的展开式的第 4 项的二项式系数是 ' + Cq("3", "7")
+          + '＝35．一个二项展开式的某一项的二项式系数与这一项的系数是两个不同的概念．')
+    tight('（2）（2' + rt(x) + '−' + Fr('1', rt2(x)) + '）<sup>6</sup>的展开式的通项是')
+    eq(Cq("k", "6") + '（2' + rt(x) + '）<sup>6-<i>k</i></sup>（−'
+       + Fr('1', rt2(x)) + '）<sup><i>k</i></sup>＝（−1）<sup><i>k</i></sup>2'
+       + '<sup>6-<i>k</i></sup>' + Cq("k", "6") + x + '<sup>3-<i>k</i></sup>．')
+    para('根据题意，得')
+    eq('3−<i>k</i>＝2，')
+    eq('<i>k</i>＝1．')
+    para('因此，' + x + '<sup>2</sup>的系数是')
+    eq('（−1）<sup>1</sup>×2<sup>5</sup>×' + Cq("1", "6") + '＝' + nw('−192') + '．')
+
+    # ------------------------------------------------ 练习
+    drill('练习')
+    item('1．写出（<i>p</i>＋<i>q</i>）<sup><i>n</i></sup>的展开式．')
+    item('2．求（2' + a + '＋3' + b + '）<sup>6</sup>的展开式的第 3 项．')
+    item('3．写出（' + rt(x, "3") + '−' + Fr('1', '2' + rt2(x, "3")) + '）<sup><i>n</i></sup>'
+         '的展开式的第 <i>r</i>＋1 项．')
+    item('4．（' + x + '−1）<sup>10</sup>的展开式的第 6 项的系数是（　　）．')
+    raw('<p class="sub qn4 opt4"><span class="qcol">(A) ' + Cq("6", "10") + '</span>'
+        '<span class="qcol">(B) −' + Cq("6", "10") + '</span>'
+        '<span class="qcol">(C) ' + Cq("5", "10") + '</span>'
+        '<span class="qcol">(D) −' + Cq("5", "10") + '</span></p>')
+    item('5．在（' + x + '−1）（' + x + '−2）（' + x + '−3）（' + x + '−4）（' + x
+         + '−5）的展开式中，含 ' + x + '<sup>4</sup> 的项的系数是' + blank("fill6") + '．')
 
     return out
 
