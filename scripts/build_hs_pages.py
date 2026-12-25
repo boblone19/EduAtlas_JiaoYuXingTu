@@ -175,6 +175,7 @@ BOOKS = [
             ("12.5.2", 101, 104, "圆与圆的位置关系"),
             ("13.1.1", 110, 114, "椭圆及其标准方程"),
             ("13.1.2", 114, 120, "椭圆的简单几何性质"),
+            ("13.2.1", 123, 126, "双曲线的标准方程"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -592,6 +593,8 @@ def _reshape(sec, blocks):
         return _reshape_311(blocks)
     if sec == "13.1.2":
         return _reshape_312(blocks)
+    if sec == "13.2.1":
+        return _reshape_1321(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -15172,6 +15175,267 @@ def _reshape_312(blocks):
     item("10．一动圆与圆 %s+6%s+5＝0 外切，同时与圆 %s−6%s−91＝0 内切，求动圆圆心的"
          "轨迹方程，并说明它是什么曲线．"
          % (sq(X) + "+" + sq(Y), X, sq(X) + "+" + sq(Y), X))
+
+    return out
+
+
+def _reshape_1321(blocks):
+    """选必一 3.2.1 双曲线及其标准方程（教材 第 118–121 页，PDF 123–126）。
+
+    本节是第三章第二节的开篇，章头（3.2 双曲线 + 导语）与 3.2.1 同在教材 118 页，并进
+    这一页最前面。抽取稿的坏法：
+    ① 全节的 x²/a²、y²/b² 一律抽成 `ax²2−yb²2`、`ya²2−bx²2` 这种（分子分母粘连、
+       上下标串位），逐条按 `_frac_p(sq(…), sq(…))` 重建；
+    ② 教材 119 页那条「√(x+c)²+y²−√(x−c)²+y²=±2a」被 PDF 判成 h2 标题，紧接的
+       `(c²−a²)x²−a²y²=a²(c²−a²)`「两边同除以…」也全揉成一段，按原式拆行；
+    ③ 图 3.2-1、3.2-2 是「信息技术」框里并排的两张软件截图，文本层只有框、没有图，
+       按框内实际位置 (74,476,262,566)、(300,476,490,566) 裁，并洗掉探究框的薄荷绿底；
+    ④ 图 3.2-6 同样没有 figure 块（只画出两条相交直线），目视定位 (392,178,552,262)；
+    ⑤ 练习第 2 题的 `x²−15y²=15` 与椭圆 `x²/25+y²/9=1` 里的分母被抽成 `x25²`。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(inner):
+        boxraw("think", "思考", inner)
+
+    def explore(inner):
+        boxraw("explore", "探究", inner)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def purple(h):
+        raw('<aside style="float:right;clear:right;width:34%%;border:1px solid #cfc6e6;'
+            'border-radius:6px;background:#faf8ff;padding:10px 12px;font-size:14px;'
+            'line-height:1.8;margin:.2em 0 .8em 1em">%s</aside>' % h)
+
+    def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
+        src = _crop(page, rect, name, pad=0, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = 'float:right;width:%d%%;margin:.2em 0 .4em .9em' % w if float_ \
+            else ('width:%d%%' % w if w else '')
+        raw('<figure class="fig" style="%s">%s</figure>' % (style, body))
+
+    def pair(a, b):
+        """并排两图（各 30%，各自带图注）。a/b = (page, rect, name, cap)。"""
+        cells = []
+        for page, rect, name, cap in (a, b):
+            cells.append('<span style="display:inline-block;width:30%%;vertical-align:top;'
+                         'margin:0 2%%;text-align:center"><img src="%s" alt="教材插图" '
+                         'style="width:100%%">'
+                         '<p class="figcap" style="display:block;margin:.4em 0 0">%s</p></span>'
+                         % (_crop(page, rect, name, pad=0, clean=True), cap))
+        raw('<div class="fig" style="text-align:center;margin:.6em 0 1em">%s</div>'
+            % "".join(cells))
+
+    def drill():
+        raw('<div class="drill"><h2>练习</h2></div>')
+
+    X, Y = "<i>x</i>", "<i>y</i>"
+    A_, B_, C_, M_, O_, P_ = ("<i>A</i>", "<i>B</i>", "<i>C</i>", "<i>M</i>",
+                              "<i>O</i>", "<i>P</i>")
+    F1, F2 = "<i>F</i><sub>1</sub>", "<i>F</i><sub>2</sub>"
+    a_, b_, c_ = "<i>a</i>", "<i>b</i>", "<i>c</i>"
+
+    def sq(s):
+        return s + "<sup>2</sup>"
+
+    def fr(n, d):
+        return _frac(n, d)
+
+    def frp(n, d):
+        return _frac_p(n, d)
+
+    def std():
+        """x²/a²−y²/b²=1（a>0，b>0）"""
+        return ("%s−%s＝1（%s&gt;0，%s&gt;0）"
+                % (frp(sq(X), sq(a_)), frp(sq(Y), sq(b_)), a_, b_))
+
+    def abs2(u, v):
+        """|UV| —— 两点间距离。"""
+        return "|%s%s|" % (u, v)
+
+    # ---------------------------------------------- 章头（教材 118）
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.6em">'
+        '<p style="font-size:1.18em;font-weight:700;color:#1a6f6a;margin:0 0 .8em">'
+        '3.2　双曲线</p>'
+        '<p class="intro">双曲线也是具有广泛应用的一种圆锥曲线，如发电厂冷却塔的外形、'
+        '通过声音时差测定定位等都要用到双曲线的性质．本节我们将类比椭圆的研究方法研究'
+        '双曲线的有关问题．</p></div>')
+
+    # ---------------------------------------------- 3.2.1 标题与引入
+    raw('<h2 class="sub">3.2.1　双曲线及其标准方程</h2>')
+    para("我们知道，平面内与两个定点 %s，%s 的距离的和等于常数（大于 %s）的点的轨迹是"
+         "椭圆．一个自然的问题是：平面内与两个定点的距离的差等于常数的点的轨迹是什么？"
+         "下面我们先利用信息技术探究一下．" % (F1, F2, abs2(F1, F2)))
+
+    # ---------------------------------------------- 探究（教材 118，图 3.2-1/3.2-2）
+    e1 = ("如图 3.2-1，在直线 <i>l</i> 上取两个定点 %s，%s，%s 是直线 <i>l</i> 上的动点．"
+          "在平面内，取定点 %s，%s，以点 %s 为圆心、线段 %s%s 为半径作圆，再以点 %s 为"
+          "圆心、线段 %s%s 为半径作圆．"
+          % (A_, B_, P_, F1, F2, F1, P_, A_, F2, P_, B_))
+    e2 = ("我们知道，当点 %s 在线段 %s%s 上运动时，如果 %s−%s≤%s&lt;%s，那么两圆交点的"
+          "轨迹是椭圆．"
+          % (P_, A_, B_, abs2(P_, A_), abs2(P_, B_), abs2(F1, F2), abs2(A_, B_)))
+    e3 = ("如图 3.2-2，在 %s&lt;%s≤%s＋%s 的条件下，让点 %s 在线段 %s%s 外运动，这时"
+          "动点 %s 满足什么几何条件？两圆交点的轨迹是什么形状？"
+          % (abs2(A_, B_), abs2(F1, F2), abs2(P_, A_), abs2(P_, B_), P_, A_, B_, M_))
+    explore("<p>%s</p><p>%s</p><p>%s</p>" % (e1, e2, e3))
+    pair((123, (74, 476, 262, 566), "s321a.png", "图 3.2-1"),
+         (123, (300, 476, 490, 566), "s321b.png", "图 3.2-2"))
+    para("我们发现，在 %s&lt;%s≤%s＋%s 的条件下，点 %s 在线段 %s%s 外运动时，当点 %s "
+         "靠近定点 %s 时，%s−%s＝%s；当点 %s 靠近定点 %s 时，%s−%s＝%s．总之，点 %s 与"
+         "两个定点 %s，%s 距离的差的绝对值 %s 是一个常数（%s&lt;%s）．这时，两圆交点的"
+         "轨迹是不同于椭圆的曲线，它分左右两支．"
+         % (abs2(A_, B_), abs2(F1, F2), abs2(P_, A_), abs2(P_, B_), P_, A_, B_, M_,
+            F1, abs2(M_, F2), abs2(M_, F1), abs2(A_, B_), M_, F2, abs2(M_, F1),
+            abs2(M_, F2), abs2(A_, B_), M_, F1, F2, abs2(A_, B_), abs2(A_, B_),
+            abs2(F1, F2)))
+
+    # ---------------------------------------------- 定义
+    para("一般地，我们把平面内与两个定点 %s，%s 的距离的差的绝对值等于非零常数（小于 "
+         "%s）的点的轨迹叫做<b class=\"kw\">双曲线</b>（hyperbola）．这两个定点叫做"
+         "双曲线的<b class=\"kw\">焦点</b>，两焦点间的距离叫做双曲线的<b class=\"kw\">"
+         "焦距</b>．" % (F1, F2, abs2(F1, F2)))
+
+    explore("<p>类比求椭圆标准方程的过程，我们如何建立适当的坐标系，得出双曲线的方程？</p>")
+
+    # ---------------------------------------------- 建系与推导（教材 119）
+    para("观察我们画出的双曲线，发现它也具有对称性，而且直线 %s 是它的一条对称轴，"
+         "所以我们取经过两焦点 %s 和 %s 的直线为 %s 轴，线段 %s 的垂直平分线为 %s 轴，"
+         "建立如图 3.2-3 所示的平面直角坐标系 %s%s%s．设 %s(%s，%s) 是双曲线上任意一点，"
+         "双曲线的焦距为 2%s（%s&gt;0），那么，焦点 %s，%s 的坐标分别是 (−%s，0)，"
+         "(%s，0)，又设 %s−%s＝2%s（%s 为大于 0 的常数，%s&lt;%s）．"
+         % (abs2(F1, F2), F1, F2, X, abs2(F1, F2), Y, O_, X, Y, M_, X, Y, c_, c_,
+            F1, F2, c_, c_, abs2(M_, F1), abs2(M_, F2), a_, a_, a_, c_))
+    fig(124, (424, 190, 534, 307), "s321c.png", "图 3.2-3", w=28, float_=True)
+    para("由双曲线的定义，双曲线就是下列点的集合：")
+    eq("%s＝｛%s | ｜%s%s｜−｜%s%s｜＝2%s，0&lt;2%s&lt;%s｝．"
+       % (P_, M_, M_, F1, M_, F2, a_, a_, abs2(F1, F2)))
+    para("因为")
+    eq("%s＝√((%s＋%s)<sup>2</sup>＋%s)，　%s＝√((%s−%s)<sup>2</sup>＋%s)，"
+       % (abs2(M_, F1), X, c_, sq(Y), abs2(M_, F2), X, c_, sq(Y)))
+    para("所以")
+    eq("√((%s＋%s)<sup>2</sup>＋%s)−√((%s−%s)<sup>2</sup>＋%s)＝±2%s．①"
+       % (X, c_, sq(Y), X, c_, sq(Y), a_))
+    para("类比椭圆标准方程的化简过程，化简①，得")
+    eq("(%s−%s)%s−%s%s＝%s(%s−%s)，"
+       % (sq(c_), sq(a_), sq(X), sq(a_), sq(Y), sq(a_), sq(c_), sq(a_)))
+    para("两边同除以 %s(%s−%s)，得" % (sq(a_), sq(c_), sq(a_)))
+    eq("%s−%s＝1．" % (frp(sq(X), sq(a_)),
+                      frp(sq(Y), "(%s−%s)" % (sq(c_), sq(a_)))))
+    purple("你还能在 %s 轴上找一点 %s，使得 %s＝%s 吗？" % (Y, B_, abs2(O_, B_), b_))
+    para("由双曲线的定义知，2%s&gt;2%s，即 %s&gt;%s，所以 %s&gt;0．"
+         % (c_, a_, c_, a_, "(%s−%s)" % (sq(c_), sq(a_))))
+    para("类比椭圆标准方程的建立过程，令 %s＝%s−%s，其中 %s&gt;0，代入上式，得"
+         % (sq(b_), sq(c_), sq(a_), b_))
+    eq("%s．②" % std())
+    raw('<div style="clear:both"></div>')
+    para("从上述过程可以看到，双曲线上任意一点的坐标 (%s，%s) 都是方程②的解；以方程②"
+         "的解为坐标的点 (%s，%s) 与双曲线的两个焦点 %s(−%s，0)，%s(%s，0) 的距离之差"
+         "的绝对值都为 2%s，即以方程②的解为坐标的点都在双曲线上．我们称方程②是双曲线的"
+         "方程，这个方程叫做双曲线的<b class=\"kw\">标准方程</b>．它表示焦点在 %s 轴上，"
+         "焦点分别是 %s(−%s，0)，%s(%s，0) 的双曲线，这里 %s＝%s＋%s．"
+         % (X, Y, X, Y, F1, c_, F2, c_, a_, X, F1, c_, F2, c_,
+            sq(c_), sq(a_), sq(b_)))
+
+    # ---------------------------------------------- 焦点在 y 轴上（教材 120）
+    think("<p>类比焦点在 %s 轴上的椭圆的标准方程，焦点在 %s 轴上的双曲线的标准方程是"
+          "什么？</p>" % (Y, Y))
+    para("如图 3.2-4，双曲线的焦距为 2%s，焦点分别是 %s(0，−%s)，%s(0，%s)，%s，%s "
+         "的意义同上，这时双曲线的方程是"
+         % (c_, F1, c_, F2, c_, a_, b_))
+    fig(125, (416, 128, 524, 272), "s321d.png", "图 3.2-4", w=26, float_=True)
+    eq("%s−%s＝1（%s&gt;0，%s&gt;0），" % (frp(sq(Y), sq(a_)), frp(sq(X), sq(b_)), a_, b_))
+    para("这个方程也是双曲线的标准方程．")
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 例 1
+    ex("1", "已知双曲线的两个焦点分别为 %s(−5，0)，%s(5，0)，双曲线上一点 %s 与 %s，"
+            "%s 的距离差的绝对值等于 6，求双曲线的标准方程．" % (F1, F2, P_, F1, F2))
+    sol("因为双曲线的焦点在 %s 轴上，所以设它的标准方程为" % X)
+    eq("%s．" % std())
+    para("由 2%s＝10，2%s＝6，得 %s＝5，又 %s＝3，因此 %s＝%s−%s＝16．"
+         % (c_, a_, c_, a_, sq(b_), sq("5"), sq("3")))
+    para("所以，双曲线的标准方程为")
+    eq("%s−%s＝1．" % (frp(sq(X), "9"), frp(sq(Y), "16")))
+
+    # ---------------------------------------------- 例 2
+    ex("2", "已知 %s，%s 两地相距 800 m，在 %s 地听到炮弹爆炸声比在 %s 地晚 2 s，"
+            "且声速为 340 m/s，求炮弹爆炸点的轨迹方程．" % (A_, B_, A_, B_))
+    ana("先根据题意判断轨迹的形状．由声速及 %s，%s 两处听到炮弹爆炸声的时间差，可知 "
+        "%s，%s 两处与爆炸点的距离的差为定值，所以爆炸点在以 %s，%s 为焦点的双曲线上．"
+        "因为爆炸点离 %s 处比离 %s 处远，所以爆炸点应在靠近 %s 处的双曲线的一支上．"
+        % (A_, B_, A_, B_, A_, B_, A_, B_, B_))
+    sol("如图 3.2-5，建立平面直角坐标系 %s%s%s，使 %s，%s 两点在 %s 轴上，并且原点 "
+        "%s 与线段 %s%s 的中点重合．" % (O_, X, Y, A_, B_, X, O_, A_, B_))
+    fig(125, (412, 552, 528, 668), "s321e.png", "图 3.2-5", w=27, float_=True)
+    para("设炮弹爆炸点 %s 的坐标为 (%s，%s)，则" % (P_, X, Y))
+    eq("｜%s%s｜−｜%s%s｜＝340×2＝680，" % (P_, A_, P_, B_))
+    para("即 2%s＝680，%s＝340．" % (a_, a_))
+    para("又 %s＝800，所以 2%s＝800，%s＝400，%s＝%s−%s＝44 400．"
+         % (abs2(A_, B_), c_, c_, sq(b_), sq(c_), sq(a_)))
+    para("因为 ｜%s%s｜−｜%s%s｜＝680&gt;0，所以点 %s 的轨迹是双曲线的右支，因此 "
+         "%s≥340．" % (P_, A_, P_, B_, P_, X))
+    para("所以，炮弹爆炸点的轨迹方程为")
+    eq("%s−%s＝1（%s≥340）．"
+       % (frp(sq(X), "115 600"), frp(sq(Y), "44 400"), X))
+    raw('<div style="clear:both"></div>')
+    para("利用两个不同的观测点 %s，%s 测得同一点 %s 发出信号的时间差，可以确定点 %s "
+         "所在双曲线的方程．如果再增设一个观测点 %s，利用 %s，%s（或 %s，%s）两处测得"
+         "的点 %s 发出信号的时间差，就可以确定点 %s 所在另一双曲线的方程．解这两个方程"
+         "组成的方程组，就能确定点 %s 的准确位置，这是双曲线的一个重要应用．"
+         % (A_, B_, P_, P_, C_, B_, C_, A_, C_, P_, P_, P_))
+
+    # ---------------------------------------------- 探究（教材 121，图 3.2-6）
+    explore('<p>如图 3.2-6，点 %s，%s 的坐标分别是 (−5，0)，(5，0)，直线 %s%s，%s%s '
+            '相交于点 %s，且它们的斜率之积是%s，试求点 %s 的轨迹方程，并由点 %s 的轨迹'
+            '方程判断轨迹的形状，与 3.1 例 3 比较，你有什么发现？</p>'
+            '<figure class="fig" style="float:right;width:30%%;margin:.2em 0 .4em .9em">'
+            '<img src="%s" alt="教材插图"><p class="figcap">图 3.2-6</p></figure>'
+            % (A_, B_, A_, M_, B_, M_, M_, _frac("4", "9"), M_, M_,
+               _crop(126, (392, 178, 552, 262), "s321f.png", pad=0, clean=True)))
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 练习（教材 121）
+    drill()
+    item("1. 求适合下列条件的双曲线的标准方程：")
+    item("（1）焦点在 %s 轴上，%s＝4，%s＝3；" % (X, a_, b_))
+    item("（2）焦点在 %s 轴上，经过点 (−√2，−√3)，(%s，√2)；"
+         % (X, fr("√15", "3")))
+    item("（3）焦点为 (0，−6)，(0，6)，且经过点 (2，−5)．")
+    item("2. 求证：双曲线 %s−15%s＝15 与椭圆 %s＋%s＝1 的焦点相同．"
+         % (sq(X), sq(Y), frp(sq(X), "25"), frp(sq(Y), "9")))
+    item("3. 已知方程 %s−%s＝1 表示双曲线，求 %s 的取值范围．"
+         % (frp(sq(X), "2＋<i>m</i>"), frp(sq(Y), "<i>m</i>＋1"), "<i>m</i>"))
+    item("4. 双曲线 %s−%s＝1（%s&gt;0）的两个焦点分别是 %s 与 %s，焦距为 8；%s 是"
+         "双曲线上的一点，且 %s＝5，求 %s 的值．"
+         % (frp(sq(X), sq(a_)), frp(sq(Y), "12"), a_, F1, F2, M_,
+            abs2(M_, F1), abs2(M_, F2)))
 
     return out
 
