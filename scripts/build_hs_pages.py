@@ -199,6 +199,7 @@ BOOKS = [
         },
         "sections": [
             ("14.1", 6, 14, "数列的概念"),
+            ("15.2.1", 77, 80, "基本初等函数的导数"),
             ("15.1.2", 69, 76, "导数的概念及其几何意义"),
             ("15.1.1", 64, 69, "变化率问题"),
             ("14.4", 49, 57, "数学归纳法"),
@@ -632,6 +633,8 @@ def _reshape(sec, blocks):
         return _reshape_1332(blocks)
     if sec == "14.1":
         return _reshape141b2(blocks)
+    if sec == "15.2.1":
+        return _reshape1521b2(blocks)
     if sec == "15.1.2":
         return _reshape1512b2(blocks)
     if sec == "15.1.1":
@@ -35272,6 +35275,274 @@ def _reshape1512b2(blocks):
     item("（1）" + F_ + "(1)＝−5，" + F_ + "′(1)＝−1；　　（2）" + F_ + "(5)＝10，"
          + F_ + "′(5)＝15；")
     item("（3）" + F_ + "(10)＝20，" + F_ + "′(10)＝0．")
+
+    return out
+
+def _reshape1521b2(blocks):
+    """选必二 5.2.1 基本初等函数的导数（教材 第 72–75 页，PDF 77–80）。
+
+    本节是 5.2「导数的运算」的第一个小节：p77 顶部是 5.2 的节群标题与一段导语（并进
+    本节首屏，与 5.1.1 处理第五章章头同口径），随后按 1.–6. 六个蓝色小标题逐个推
+    六个常用函数的导数（c、x、x²、x³、1/x、√x），每个小标题下都是「因为」— 递等式 —
+    「所以」— 结果式 — 一句解释，其中 c、x、x²、x³ 各带一张右浮小图（图 5.2-1~4）。
+    6. 之后是表 5.2-1「基本初等函数的导数公式」（六条，其中第 5、6 条各带一行「特别地」），
+    然后例 1、例 2（含一个橙色旁注）与练习（4 题，含 1 的六小问、2 的四小问）。
+
+    抽取稿的坏法：
+      ① 分式一律塌成 `ΔyΔx=`、`f（x+Δx）-f（x）Δx` 这种串，六组递等式逐行按原式重建；
+      ② 极限式 `limΔx→0` 的趋近条件被甩到行尾，按 lim 下方带 `Δx→0` 的竖排重建；
+      ③ 根号一律塌成 `√x+Δx-x`，六处按 `√(x+Δx)` 重写并补回有理化的分子分母；
+      ④ 表格六条公式的上下标全部塌成一行正文，逐条按 xᵅ、aˣ、logₐx 重排。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>" + h + "</p>")
+
+    def item(h):
+        raw('<p class="sub">' + h + "</p>")
+
+    def eq(h):
+        raw('<p class="eq">' + h + "</p>")
+
+    def drill(t):
+        raw('<div class="drill"><h2>' + t + "</h2></div>")
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box ' + kind + '"><div class="tag">' + tag + "</div>"
+            + inner + "</div>")
+
+    def _ind(h):
+        return h.replace("<p>", '<p style="text-indent:2em">')
+
+    def explore(h):
+        boxraw("explore", "探究", _ind(h))
+
+    def pnote(h, warm=False):
+        if warm:
+            raw('<aside class="note" style="background:#fdf3e3;border:1px solid #f0dfc0;'
+                'border-radius:10px"><p>' + h + "</p></aside>")
+        else:
+            raw('<aside class="note" style="background:#f4f2fb;border:1px solid #ded9f0;'
+                'border-radius:10px"><p>' + h + "</p></aside>")
+
+    def fig(src, cap, style):
+        raw('<figure class="fig" style="' + style + '"><img src="' + src
+            + '" alt="教材插图"><p class="figcap">' + cap + "</p></figure>")
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">' + no
+            + '</span><span class="stem">' + stem + "</span></p></div>")
+
+    def sol(lead, h):
+        raw('<p class="sol"><span class="lead">' + lead + "</span>" + h + "</p>")
+
+    def prob(t):
+        raw('<p style="margin:1.4em 0 .5em;font-weight:700;color:#0a4f92;font-size:1.02em">'
+            + t + "</p>")
+
+    def lim(sub):
+        return ('<span style="display:inline-block;vertical-align:-.38em;text-align:center;'
+                'line-height:.95;margin:0 .1em 0 0">'
+                '<span style="display:block;line-height:1">lim</span>'
+                '<span style="display:block;font-size:.58em;line-height:1;margin-top:-.05em">'
+                + sub + "</span></span>")
+
+    def FF(n, d):
+        return ('<span class="frac"><span class="fn">' + n + "</span>"
+                '<span class="fd">' + d + "</span></span>")
+
+    def mid(n, d):
+        return ('<span class="frac sm" style="margin:0;vertical-align:middle">'
+                '<span class="fn">' + n + '</span><span class="fd">' + d
+                + "</span></span>")
+
+    X_ = "<i>x</i>"
+    Y_ = "<i>y</i>"
+    F_ = "<i>f</i>"
+    A_ = "<i>a</i>"
+    P_ = "<i>p</i>"
+    T_ = "<i>t</i>"
+    DX = "Δ" + X_
+    DY = "Δ<i>y</i>"
+    FX = F_ + "(" + X_ + ")"
+    F1 = F_ + "(" + X_ + "+" + DX + ")−" + F_ + "(" + X_ + ")"
+    X2 = X_ + "<sup>2</sup>"
+    X3 = X_ + "<sup>3</sup>"
+
+    # ================================================ 5.2 节群标题 + 导语
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.6em">'
+        '<p style="font-size:1.02em;font-weight:700;color:#55606e;margin:0 0 .6em">'
+        '5.2　导数的运算</p>'
+        '<p class="intro">由导数的定义可知，一个函数的导数是唯一确定的．在必修第一册中'
+        '我们学过基本初等函数，并且知道，很多复杂的函数都是通过对这些函数进行加、减、'
+        '乘、除等运算得到的．由此自然想到，能否先求出基本初等函数的导数，然后研究出'
+        '导数的“运算法则”，这样就可以利用导数的运算法则和基本初等函数的导数求出复杂'
+        '函数的导数．本节我们就来研究这些问题．</p></div>')
+
+    para("根据导数的定义，求函数 " + Y_ + "＝" + FX + " 的导数，就是求出当 " + DX
+         + "→0 时，" + mid(DY, DX) + " 无限趋近的那个定值．下面我们求几个常用函数的"
+         "导数．")
+
+    # ------------------------------------------------ 1. y=c
+    prob("1. 函数 " + Y_ + "＝" + FX + "＝c 的导数")
+    para("因为")
+    eq(FF(DY, DX) + "＝" + FF(F1, DX) + "＝" + FF("c−c", DX) + "＝0，")
+    para("所以")
+    fig(_crop(77, (426, 436, 526, 520), "s521a.png", pad=0), "图 5.2-1",
+        "float:right;width:17%;margin:.1em 0 .3em 1.1em")
+    eq(Y_ + "′＝" + lim(DX + "→0") + " " + FF(DY, DX) + "＝" + lim(DX + "→0")
+       + " 0＝0，")
+    para("若 " + Y_ + "＝c（图 5.2-1）表示位移关于时间的函数，则 " + Y_ + "′＝0 可以"
+         "解释为某物体的瞬时速度始终为 0，即一直处于静止状态．")
+
+    # ------------------------------------------------ 2. y=x
+    prob("2. 函数 " + Y_ + "＝" + FX + "＝" + X_ + " 的导数")
+    para("因为")
+    eq(FF(DY, DX) + "＝" + FF(F1, DX) + "＝"
+       + FF("(" + X_ + "+" + DX + ")−" + X_, DX) + "＝1，")
+    para("所以")
+    fig(_crop(77, (418, 623, 522, 715), "s521b.png", pad=0), "图 5.2-2",
+        "float:right;width:17%;margin:.1em 0 .3em 1.1em")
+    eq(Y_ + "′＝" + lim(DX + "→0") + " " + FF(DY, DX) + "＝" + lim(DX + "→0")
+       + " 1＝1．")
+    para("若 " + Y_ + "＝" + X_ + "（图 5.2-2）表示位移关于时间的函数，则 " + Y_
+         + "′＝1 可以解释为某物体做瞬时速度为 1 的匀速直线运动．")
+
+    # ------------------------------------------------ 3. y=x^2
+    prob("3. 函数 " + Y_ + "＝" + FX + "＝" + X2 + " 的导数")
+    para("因为")
+    eq(FF(DY, DX) + "＝" + FF(F1, DX) + "＝"
+       + FF("(" + X_ + "+" + DX + ")<sup>2</sup>−" + X2, DX))
+    eq("＝" + FF(X2 + "+2" + X_ + "·" + DX + "+(" + DX + ")<sup>2</sup>−" + X2, DX))
+    eq("＝2" + X_ + "+" + DX + "．")
+    para("所以")
+    fig(_crop(78, (434, 225, 529, 331), "s521c.png", pad=0), "图 5.2-3",
+        "float:right;width:17%;margin:.1em 0 .3em 1.1em")
+    eq(Y_ + "′＝" + lim(DX + "→0") + " " + FF(DY, DX) + "＝" + lim(DX + "→0")
+       + " (2" + X_ + "+" + DX + ")＝2" + X_ + "．")
+    para(Y_ + "′＝2" + X_ + " 表示函数 " + Y_ + "＝" + X2 + " 的图象（图 5.2-3）上点 ("
+         + X_ + "，" + Y_ + ") 处切线的斜率为 2" + X_ + "，说明随着 " + X_ + " 的变化，"
+         "切线的斜率也在变化．另一方面，从导数作为函数在一点的瞬时变化率来看，" + Y_
+         + "′＝2" + X_ + " 表明：当 " + X_ + "＜0 时，随着 " + X_ + " 的增加，|" + Y_
+         + "′| 越来越小，" + Y_ + "＝" + X2 + " 减少得越来越慢；当 " + X_ + "＞0 时，"
+         "随着 " + X_ + " 的增加，|" + Y_ + "′| 越来越大，" + Y_ + "＝" + X2
+         + " 增加得越来越快．若 " + Y_ + "＝" + X2 + " 表示位移关于时间的函数，则 " + Y_
+         + "′＝2" + X_ + " 可以解释为某物体做变速运动，它在时刻 " + X_
+         + " 的瞬时速度为 2" + X_ + "．")
+
+    # ------------------------------------------------ 4. y=x^3
+    prob("4. 函数 " + Y_ + "＝" + FX + "＝" + X3 + " 的导数")
+    para("因为")
+    eq(FF(DY, DX) + "＝" + FF(F1, DX) + "＝"
+       + FF("(" + X_ + "+" + DX + ")<sup>3</sup>−" + X3, DX))
+    eq("＝" + FF(X3 + "+3" + X2 + "·" + DX + "+3" + X_ + "·(" + DX
+                 + ")<sup>2</sup>+(" + DX + ")<sup>3</sup>−" + X3, DX))
+    eq("＝3" + X2 + "+3" + X_ + "·" + DX + "+(" + DX + ")<sup>2</sup>．")
+    para("所以")
+    fig(_crop(78, (444, 544, 524, 659), "s521d.png", pad=0), "图 5.2-4",
+        "float:right;width:15%;margin:.1em 0 .3em 1.1em")
+    eq(Y_ + "′＝" + lim(DX + "→0") + " " + FF(DY, DX) + "＝" + lim(DX + "→0")
+       + " [3" + X2 + "+3" + X_ + "·" + DX + "+(" + DX
+       + ")<sup>2</sup>]＝3" + X2 + "．")
+    para(Y_ + "′＝3" + X2 + " 表示函数 " + Y_ + "＝" + X3 + " 的图象（图 5.2-4）上点 ("
+         + X_ + "，" + Y_ + ") 处切线的斜率为 3" + X2 + "，这说明随着 " + X_
+         + " 的变化，切线的斜率也在变化，且恒为非负数．")
+
+    # ------------------------------------------------ 5. y=1/x
+    prob("5. 函数 " + Y_ + "＝" + FX + "＝" + mid("1", X_) + " 的导数")
+    para("因为")
+    eq(FF(DY, DX) + "＝" + FF(F1, DX) + "＝"
+       + FF(mid("1", X_ + "+" + DX) + "−" + mid("1", X_), DX))
+    eq("＝" + FF(X_ + "−(" + X_ + "+" + DX + ")", X_ + "(" + X_ + "+" + DX + ")" + DX)
+       + "＝" + FF("−1", X2 + "+" + X_ + "·" + DX) + "．")
+    para("所以")
+    eq(Y_ + "′＝" + lim(DX + "→0") + " " + FF(DY, DX) + "＝" + lim(DX + "→0") + " ("
+       + FF("−1", X2 + "+" + X_ + "·" + DX) + ")＝−" + FF("1", X2) + "．")
+
+    explore("画出函数 " + Y_ + "＝" + mid("1", X_) + " 的图象．根据图象，描述它的变化"
+            "情况，并求出曲线在点 (1，1) 处的切线方程．")
+
+    # ------------------------------------------------ 6. y=sqrt(x)
+    prob("6. 函数 " + Y_ + "＝" + FX + "＝√" + X_ + " 的导数")
+    para("因为")
+    eq(FF(DY, DX) + "＝" + FF(F1, DX) + "＝"
+       + FF("√(" + X_ + "+" + DX + ")−√" + X_, DX))
+    eq("＝" + FF("(√(" + X_ + "+" + DX + ")−√" + X_ + ")(√(" + X_ + "+" + DX
+                + ")+√" + X_ + ")", DX + "(√(" + X_ + "+" + DX + ")+√" + X_ + ")"))
+    eq("＝" + FF("1", "√(" + X_ + "+" + DX + ")+√" + X_) + "．")
+    para("所以")
+    eq(Y_ + "′＝" + lim(DX + "→0") + " " + FF(DY, DX) + "＝" + lim(DX + "→0") + " "
+       + FF("1", "√(" + X_ + "+" + DX + ")+√" + X_) + "＝"
+       + FF("1", "2√" + X_) + "．")
+
+    # ------------------------------------------------ 表 5.2-1
+    para("前面我们根据导数的定义求出了一些常用函数的导数．一般地，有下面的基本初等"
+         "函数的导数公式表（表 5.2-1），这些公式可以直接使用．")
+    raw('<p class="tabcap" style="text-align:center;text-indent:0;margin:16px 0 0">'
+        '表 5.2-1</p>')
+    raw('<table class="ntab t51" style="width:78%">'
+        '<thead><tr><th>基本初等函数的导数公式</th></tr></thead><tbody>'
+        "<tr><td style=\"text-align:left\">1．若 " + FX + "＝c（c 为常数），则 " + F_ + "′(" + X_ + ")＝0；</td></tr>"
+        "<tr><td style=\"text-align:left\">2．若 " + FX + "＝" + X_ + "<sup>α</sup>（α∈R，且 α≠0），则 "
+        + F_ + "′(" + X_ + ")＝α" + X_ + "<sup>α−1</sup>；</td></tr>"
+        "<tr><td style=\"text-align:left\">3．若 " + FX + "＝sin " + X_ + "，则 " + F_ + "′(" + X_
+        + ")＝cos " + X_ + "；</td></tr>"
+        "<tr><td style=\"text-align:left\">4．若 " + FX + "＝cos " + X_ + "，则 " + F_ + "′(" + X_
+        + ")＝−sin " + X_ + "；</td></tr>"
+        "<tr><td style=\"text-align:left\">5．若 " + FX + "＝" + A_ + "<sup>" + X_ + "</sup>（" + A_
+        + "＞0，且 " + A_ + "≠1），则 " + F_ + "′(" + X_ + ")＝" + A_ + "<sup>" + X_
+        + "</sup> ln " + A_ + "；<br>"
+        "特别地，若 " + FX + "＝e<sup>" + X_ + "</sup>，则 " + F_ + "′(" + X_
+        + ")＝e<sup>" + X_ + "</sup>；</td></tr>"
+        "<tr><td style=\"text-align:left\">6．若 " + FX + "＝log<sub>" + A_ + "</sub>" + X_ + "（" + A_
+        + "＞0，且 " + A_ + "≠1），则 " + F_ + "′(" + X_ + ")＝" + mid("1", X_ + " ln "
+        + A_) + "；<br>"
+        "特别地，若 " + FX + "＝ln " + X_ + "，则 " + F_ + "′(" + X_ + ")＝"
+        + mid("1", X_) + "．</td></tr>"
+        "</tbody></table>")
+
+    # ------------------------------------------------ 例 1
+    eg("例 1", "求下列函数的导数：<br>（1）" + Y_ + "＝" + X3 + "；（2）" + Y_
+             + "＝log<sub>2</sub>" + X_ + "．")
+    sol("解：", "（1）" + Y_ + "′＝(" + X3 + ")′＝3" + X_ + "<sup>3−1</sup>＝3" + X2
+        + "；")
+    para("（2）" + Y_ + "′＝(log<sub>2</sub>" + X_ + ")′＝" + FF("1", X_ + " ln 2") + "．")
+
+    # ------------------------------------------------ 例 2
+    eg("例 2", "假设某地在 20 年间的年均通货膨胀率为 5%，物价 " + P_ + "（单位：元）"
+             "与时间 " + T_ + "（单位：年）之间的关系为")
+    eq(P_ + "(" + T_ + ")＝" + P_ + "<sub>0</sub>(1+5%)<sup>" + T_ + "</sup>，")
+    para("其中 " + P_ + "<sub>0</sub> 为 " + T_ + "＝0 时的物价．假定某种商品的 " + P_
+         + "<sub>0</sub>＝1，那么在第 10 个年头，这种商品的价格上涨的速度大约是多少"
+         "（精确到 0.01 元/年）？")
+    sol("解：", "根据基本初等函数的导数公式表，有")
+    eq(P_ + "′(" + T_ + ")＝1.05<sup>" + T_ + "</sup> ln 1.05．")
+    pnote("如果某种商品的 <span class=\"nw\">" + P_ + "<sub>0</sub>＝5</span>，那么"
+          "在第 10 个年头，这种商品的价格上涨的速度大约是多少？", warm=True)
+    para("所以")
+    eq(P_ + "′(10)＝1.05<sup>10</sup> ln 1.05≈0.08．")
+    para("所以，在第 10 个年头，这种商品的价格约以 0.08 元/年的速度上涨．")
+
+    # ------------------------------------------------ 练习
+    drill("练习")
+    item("1．求下列函数的导数：")
+    para("（1）" + Y_ + "＝" + mid("1", X3) + "；&emsp;&emsp;（2）" + Y_ + "＝∛(" + X2
+         + ")；&emsp;&emsp;（3）" + Y_ + "＝3<sup>" + X_ + "</sup>；")
+    para("（4）" + Y_ + "＝(" + mid("1", "2") + ")<sup>" + X_ + "</sup>；&emsp;&emsp;（5）"
+         + Y_ + "＝log<sub>2</sub>" + X_ + "；&emsp;&emsp;（6）" + Y_
+         + "＝log<sub>5</sub>" + X_ + "．")
+    item("2．求下列函数在给定点处的导数：")
+    para("（1）" + Y_ + "＝" + X2 + " 在 " + X_ + "＝3 处的导数；")
+    para("（2）" + Y_ + "＝ln " + X_ + " 在 " + X_ + "＝" + mid("2", "3") + " 处的导数；")
+    para("（3）" + Y_ + "＝sin " + X_ + " 在 " + X_ + "＝2π 处的导数；")
+    para("（4）" + Y_ + "＝e<sup>" + X_ + "</sup> 在 " + X_ + "＝0 处的导数．")
+    item("3．求余弦曲线 " + Y_ + "＝cos " + X_ + " 在点 (" + mid("π", "2")
+         + "，0) 处的切线方程．")
+    item("4．求曲线 " + Y_ + "＝" + X_ + "<sup>1/2</sup> 在点 (4，2) 处的切线方程．")
 
     return out
 
