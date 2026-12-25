@@ -177,6 +177,7 @@ BOOKS = [
             ("13.1.2", 114, 120, "椭圆的简单几何性质"),
             ("13.2.1", 123, 126, "双曲线的标准方程"),
             ("13.2.2", 126, 132, "双曲线的简单几何性质"),
+            ("13.3.1", 135, 138, "抛物线及其标准方程"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -598,6 +599,8 @@ def _reshape(sec, blocks):
         return _reshape_1321(blocks)
     if sec == "13.2.2":
         return _reshape_1322(blocks)
+    if sec == "13.3.1":
+        return _reshape_1331(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -15178,6 +15181,224 @@ def _reshape_312(blocks):
     item("10．一动圆与圆 %s+6%s+5＝0 外切，同时与圆 %s−6%s−91＝0 内切，求动圆圆心的"
          "轨迹方程，并说明它是什么曲线．"
          % (sq(X) + "+" + sq(Y), X, sq(X) + "+" + sq(Y), X))
+
+    return out
+
+
+def _reshape_1331(blocks):
+    """选必一 3.3.1 抛物线及其标准方程（教材 第 130–133 页，PDF 135–138）。
+
+    本节是第三章第三节的开篇，章头（3.3 抛物线 + 导语）与 3.3.1 同在教材 130 页，并进
+    这一页最前面。教材 133 页上半是本节练习（要收），下半是「探究与发现：为什么二次函数
+    y=ax²+bx+c 的图象是抛物线」独立栏目（按既定口径不进节页）。
+
+    抽取稿的坏法：
+    ① 图 3.3-1 在「信息技术作图」框的右半，文本层没有 figure 块，目视定位
+       (346,354,545,474)，并洗掉框的薄荷绿底；
+    ② 图 3.3-2 的 `d＝x+p/2` 与 `|MF|＝√((x−p/2)²+y²)` 被抽成 `d=x+ p/2`、
+       `MF=√x-p/2+y²`（根号范围与分式全丢），按原式重建；
+    ③ 「标准方程有哪些不同的形式」那张表在文本层只剩空 table，四行的图形是表内小图
+       （x 108–174、四行 y 450–738），逐行裁出来重排成 4×4 表：图形列四行都填，
+       方程/焦点/准线列只填第一行（教材留给学生填）；
+    ④ 例 2 的三张图（照片、(1) 剖面、(2) 坐标系）是三个独立 figure 块，并排后共用一个图注。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(inner):
+        boxraw("think", "思考", inner)
+
+    def explore(inner):
+        boxraw("explore", "探究", inner)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
+        src = _crop(page, rect, name, pad=0, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = 'float:right;width:%d%%;margin:.2em 0 .4em .9em' % w if float_ \
+            else ('width:%d%%' % w if w else '')
+        raw('<figure class="fig" style="%s">%s</figure>' % (style, body))
+
+    def trio(cells, cap):
+        body = []
+        for page, rect, name, w in cells:
+            body.append('<span style="display:inline-block;width:%d%%;vertical-align:top;'
+                        'margin:0 1%%;text-align:center"><img src="%s" alt="教材插图" '
+                        'style="width:100%%"></span>' % (w, _crop(page, rect, name, pad=0)))
+        raw('<figure class="fig" style="width:80%%;margin:.6em auto 1em;text-align:center">'
+            '%s<p class="figcap" style="margin:.4em 0 0">%s</p></figure>'
+            % ("".join(body), cap))
+
+    def drill():
+        raw('<div class="drill"><h2>练习</h2></div>')
+
+    X, Y = "<i>x</i>", "<i>y</i>"
+    A_, B_, F_, H_, K_, M_, O_, P_ = ("<i>A</i>", "<i>B</i>", "<i>F</i>", "<i>H</i>",
+                                      "<i>K</i>", "<i>M</i>", "<i>O</i>", "<i>P</i>")
+    a_, p_ = "<i>a</i>", "<i>p</i>"
+
+    def sq(s):
+        return s + "<sup>2</sup>"
+
+    def fr(n, d):
+        return _frac(n, d)
+
+    def frp(n, d):
+        return _frac_p(n, d)
+
+    def half(num):
+        return fr(num, "2")
+
+    # ---------------------------------------------- 章头（教材 130）
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.6em">'
+        '<p style="font-size:1.18em;font-weight:700;color:#1a6f6a;margin:0 0 .8em">'
+        '3.3　抛物线</p>'
+        '<p class="intro">通过前面的学习可以发现，如果动点 %s 与定点 %s 的距离和它到'
+        '定直线 <i>l</i>（不过点 %s）的距离之比为 <i>k</i>，当 0&lt;<i>k</i>&lt;1 时，点 '
+        '%s 的轨迹为椭圆；当 <i>k</i>&gt;1 时，点 %s 的轨迹为双曲线．</p>'
+        '<p class="intro">一个自然的问题是：当 <i>k</i>＝1 时，即动点 %s 与定点 %s 的距离'
+        '和它到定直线 <i>l</i> 的距离相等时，点 %s 的轨迹会是什么形状？下面我们就来研究'
+        '这个问题．</p></div>'
+        % (M_, F_, F_, M_, M_, M_, F_, M_))
+
+    # ---------------------------------------------- 3.3.1 探究（教材 130，图 3.3-1）
+    explore('<p>利用信息技术作图．如图 3.3-1，%s 是定点，<i>l</i> 是不经过点 %s 的定'
+            '直线，%s 是直线 <i>l</i> 上任意一点，过点 %s 作 %s%s⊥<i>l</i>，线段 %s%s 的'
+            '垂直平分线 <i>m</i> 交 %s%s 于点 %s．拖动点 %s，点 %s 随之运动，你能发现点 '
+            '%s 满足的几何条件吗？它的轨迹是什么形状？</p>'
+            '<figure class="fig" style="float:right;width:36%%;margin:.2em 0 .4em .9em">'
+            '<img src="%s" alt="教材插图"><p class="figcap">图 3.3-1</p></figure>'
+            % (F_, F_, H_, H_, M_, H_, F_, H_, M_, H_, M_, H_, M_, M_,
+               _crop(135, (351, 357, 543, 470), "s331a.png", pad=0, clean=True)))
+    para("可以发现，在点 %s 随着点 %s 运动的过程中，始终有 %s＝%s，即点 %s 与定点 %s "
+         "的距离等于它到定直线 <i>l</i> 的距离，点 %s 的轨迹形状与二次函数的图象相似．"
+         % (M_, H_, "|%s%s|" % (M_, F_), "|%s%s|" % (M_, H_), M_, F_, M_))
+    raw('<div style="clear:both"></div>')
+    para("我们把平面内与一个定点 %s 和一条定直线 <i>l</i>（<i>l</i> 不经过点 %s）的距离"
+         "相等的点的轨迹叫做<b class=\"kw\">抛物线</b>（parabola）．点 %s 叫做抛物线的"
+         "<b class=\"kw\">焦点</b>，直线 <i>l</i> 叫做抛物线的<b class=\"kw\">准线</b>．"
+         % (F_, F_, F_))
+    think("<p>比较椭圆、双曲线标准方程的建立过程，你认为如何建立坐标系，可能使所求"
+          "抛物线的方程形式简单？</p>")
+
+    # ---------------------------------------------- 建系与推导（教材 130–131）
+    para("根据抛物线的几何特征，如图 3.3-2，我们取经过点 %s 且垂直于直线 <i>l</i> 的"
+         "直线为 %s 轴，垂足为 %s，并使原点与线段 %s%s 的中点重合，建立平面直角坐标系 "
+         "%s%s%s．设 |%s%s|＝%s（%s&gt;0），那么焦点 %s 的坐标为 (%s，0)，准线 <i>l</i> 的"
+         "方程为 %s＝−%s．"
+         % (F_, X, K_, K_, F_, O_, X, Y, K_, F_, p_, p_, F_, half(p_),
+            X, half(p_)))
+    fig(136, (414, 50, 526, 204), "s331b.png", "图 3.3-2", w=27, float_=True)
+    para("设 %s(%s，%s) 是抛物线上任意一点，点 %s 到准线 <i>l</i> 的距离为 <i>d</i>．"
+         "由抛物线的定义，抛物线是点的集合" % (M_, X, Y, M_))
+    eq("%s＝｛%s | |%s%s|＝<i>d</i>｝．" % (P_, M_, M_, F_))
+    para("因为")
+    eq("|%s%s|＝√((%s−%s)<sup>2</sup>＋%s)，　<i>d</i>＝%s＋%s，"
+       % (M_, F_, X, half(p_), sq(Y), X, half(p_)))
+    para("所以")
+    eq("√((%s−%s)<sup>2</sup>＋%s)＝%s＋%s．" % (X, half(p_), sq(Y), X, half(p_)))
+    para("将上式两边平方并化简，得")
+    eq("%s＝2%s%s（%s&gt;0）．①" % (sq(Y), p_, X, p_))
+    raw('<div style="clear:both"></div>')
+    para("从上述过程可以看到，抛物线上任意一点的坐标 (%s，%s) 都是方程①的解，以方程①"
+         "的解为坐标的点 (%s，%s) 与抛物线的焦点 %s(%s，0) 的距离和它到准线 %s＝−%s 的"
+         "距离相等，即以方程①的解为坐标的点都在抛物线上．我们把方程①叫做抛物线的"
+         "<b class=\"kw\">标准方程</b>．它表示焦点在 %s 轴正半轴上，焦点是 %s(%s，0)，"
+         "准线是 %s＝−%s 的抛物线．"
+         % (X, Y, X, Y, F_, half(p_), X, half(p_), X, F_, half(p_), X, half(p_)))
+
+    # ---------------------------------------------- 探究：四种形式的表（教材 131）
+    para("在建立椭圆、双曲线的标准方程时，选择不同的坐标系我们得到了不同形式的标准"
+         "方程．抛物线的标准方程有哪些不同的形式？请探究之后填写下表．")
+    raw('<div class="box explore"><div class="tag">探究</div>'
+        '<table style="width:100%%;border-collapse:collapse;font-size:.94em;'
+        'line-height:1.7;margin:.4em 0 .2em;text-align:center">'
+        '<tr style="background:#e6f0ea">'
+        '<th style="border:1px solid #b9cbc2;padding:7px 4px;width:22%%">图形</th>'
+        '<th style="border:1px solid #b9cbc2;padding:7px 4px;width:28%%">标准方程</th>'
+        '<th style="border:1px solid #b9cbc2;padding:7px 4px;width:24%%">焦点坐标</th>'
+        '<th style="border:1px solid #b9cbc2;padding:7px 4px;width:26%%">准线方程</th></tr>'
+        '<tr><td style="border:1px solid #b9cbc2;padding:6px 4px">'
+        '<img src="%s" alt="教材插图" style="height:64px"></td>'
+        '<td style="border:1px solid #b9cbc2;padding:6px 4px">%s＝2%s%s（%s&gt;0）</td>'
+        '<td style="border:1px solid #b9cbc2;padding:6px 4px">(%s，0)</td>'
+        '<td style="border:1px solid #b9cbc2;padding:6px 4px">%s＝−%s</td></tr>'
+        % (_crop(136, (108, 450, 174, 522), "s331c.png", pad=0),
+           sq(Y), p_, X, p_, half(p_), X, half(p_)))
+    for nm, rc in (("s331d.png", (108, 520, 174, 594)),
+                   ("s331e.png", (108, 592, 174, 666)),
+                   ("s331f.png", (108, 664, 174, 738))):
+        raw('<tr><td style="border:1px solid #b9cbc2;padding:6px 4px">'
+            '<img src="%s" alt="教材插图" style="height:64px"></td>'
+            '<td style="border:1px solid #b9cbc2;padding:6px 4px"></td>'
+            '<td style="border:1px solid #b9cbc2;padding:6px 4px"></td>'
+            '<td style="border:1px solid #b9cbc2;padding:6px 4px"></td></tr>'
+            % _crop(136, rc, nm, pad=0))
+    raw('</table></div>')
+
+    # ---------------------------------------------- 思考 + 例 1（教材 132）
+    think("<p>你能说明二次函数 %s＝%s%s（%s≠0）的图象为什么是抛物线吗？指出它的焦点"
+          "坐标、准线方程．</p>" % (Y, a_, sq(X), a_))
+    ex("1", "（1）已知抛物线的标准方程是 %s＝6%s，求它的焦点坐标和准线方程；"
+            "（2）已知抛物线的焦点是 %s(0，−2)，求它的标准方程．" % (sq(Y), X, F_))
+    sol("（1）因为 %s＝3，抛物线的焦点在 %s 轴正半轴上，所以它的焦点坐标是 (%s，0)，"
+        "准线方程是 <span style=\"white-space:nowrap\">%s＝−%s</span>．"
+        % (p_, X, half("3"), X, half("3")))
+    item("（2）因为抛物线的焦点在 %s 轴负半轴上，且 %s＝2，%s＝4，所以抛物线的标准"
+         "方程是 %s＝−8%s．" % (Y, half(p_), p_, sq(X), Y))
+
+    # ---------------------------------------------- 例 2（卫星接收天线，教材 132）
+    ex("2", "一种卫星接收天线如图 3.3-3 左图所示，其曲面与轴截面的交线为抛物线．在轴"
+            "截面内的卫星波束呈近似平行状态射入形为抛物线的接收天线，经反射聚集到焦点"
+            "处，如图 3.3-3（1）．已知接收天线的口径（直径）为 4.8 m，深度为 1 m．试"
+            "建立适当的坐标系，求抛物线的标准方程和焦点坐标．")
+    trio([(137, (132, 441, 225, 565), "s331g.png", 26),
+          (137, (266, 404, 353, 566), "s331h.png", 30),
+          (137, (352, 402, 472, 568), "s331i.png", 34)], "图 3.3-3")
+    sol("如图 3.3-3（2），在接收天线的轴截面所在平面内建立直角坐标系，使接收天线的"
+        "顶点与原点重合，焦点在 %s 轴上．" % X)
+    para("设抛物线的标准方程是 %s＝2%s%s（%s&gt;0）．由已知条件得，点 %s 的坐标是 "
+         "(1，2.4)，代入方程，得" % (sq(Y), p_, X, p_, A_))
+    eq("2.4%s＝2%s×1，" % ("<sup>2</sup>", p_))
+    para("即 %s＝2.88．" % p_)
+    para("所以，所求抛物线的标准方程是 %s＝5.76%s，焦点坐标是 (1.44，0)．"
+         % (sq(Y), X))
+
+    # ---------------------------------------------- 练习（教材 133）
+    drill()
+    item("1. 根据下列条件写出抛物线的标准方程：")
+    item("（1）焦点是 %s(3，0)；（2）准线方程是 %s＝−%s；（3）焦点到准线的距离是 2．"
+         % (F_, X, fr("1", "4")))
+    item("2. 求下列抛物线的焦点坐标和准线方程：")
+    item("（1）%s＝20%s；（2）%s＝%s；（3）2%s＋5%s＝0；（4）%s＋8%s＝0．"
+         % (sq(Y), X, sq(X), fr("2", "<i>y</i>"), sq(Y), X, sq(X), Y))
+    item("3. 填空．")
+    item("（1）抛物线 %s＝2%s%s（%s&gt;0）上一点 %s 与焦点间的距离是 %s（%s&gt;%s），则点 "
+         "%s 到准线的距离是 ______，点 %s 的横坐标是 ______；"
+         % (sq(Y), p_, X, p_, M_, a_, a_, half(p_), M_, M_))
+    item("（2）抛物线 %s＝12%s 上与焦点的距离等于 9 的点的坐标是 ______．" % (sq(Y), X))
 
     return out
 
