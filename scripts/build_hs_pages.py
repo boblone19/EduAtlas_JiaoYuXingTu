@@ -26,7 +26,12 @@ ROOT = Path(__file__).resolve().parent.parent
 HS_PDF_DIR = ROOT / "raw_material/senior-high-school/mathematics"
 PDF = HS_PDF_DIR / "人教版_普通高中教科书·数学（A版）必修 第一册.pdf"
 OUT = ROOT / "output/web/hs"
-CSS = (ROOT / "web/templates/hs_section.css").read_text(encoding="utf-8")
+# 通用壳 + 理科补丁：拆成两份后必须一起内联，且顺序不可颠倒（通用壳在前）。
+# 壳层只在这里拼一次，别在别处再抄一套样式（D-419）。
+CSS = "\n".join(
+    (ROOT / p).read_text(encoding="utf-8")
+    for p in ("web/templates/section_page.css", "web/templates/hs_section.css")
+)
 
 # ── 册注册表 ────────────────────────────────────────────────────────────────
 # 一册一条。`chapters` 的键就是章号（节号第一段），页面顶部/左栏/节页 meta 都从这里取章名，
@@ -41,6 +46,8 @@ BOOKS = [
             "1": "第一章 集合与常用逻辑用语",
             "2": "第二章 一元二次函数、方程和不等式",
             "3": "第三章 函数的概念与性质",
+            "4": "第四章 指数函数与对数函数",
+            "5": "第五章 三角函数",
         },
         "sections": [
             ("1.1", 9, 13, "集合的概念"),
@@ -55,6 +62,7 @@ BOOKS = [
             ("3.2", 83, 94, "函数的基本性质"),
             ("3.3", 96, 98, "幂函数"),
             ("3.4", 100, 103, "函数的应用（一）"),
+            ("4.1", 111, 117, "指数"),
         ],
         "summaries": [
             ("1", 40, 42, "小结 · 复习参考题"),
@@ -462,6 +470,8 @@ def _reshape(sec, blocks):
         return _reshape_862(blocks)
     if sec == "8.6.3":
         return _reshape_863(blocks)
+    if sec == "4.1":
+        return _reshape_41(blocks)
     if sec == "9.1.1":
         return _reshape_911(blocks)
     if sec == "9.1.2":
@@ -8595,6 +8605,422 @@ def _sum8(blocks):
 
 
 # -*- coding: utf-8 -*-
+# ---------------------------------------------------------------- 4.1 指数
+
+def _rt(i, x):
+    """n 次根式：根指数压成小字贴在 √ 左上，被开方数压在上划线内（教材是 ∛ 那种排法）。
+    平方根没有根指数，`i` 传空串。"""
+    if not i:
+        return '√<span class="sq">%s</span>' % x
+    return '<sup class="ri">%s</sup>√<span class="sq">%s</span>' % (i, x)
+
+
+def _pe(base, m, n=""):
+    """分数指数幂：base 右上角竖排 m/n。文本层会把它抽成 a<sup>m</sup><sup>n</sup> 的平排，
+    这里按教材排成上下两层、中间一条细线；`n` 传空串是「整数或单行指数」（不画那条线）。"""
+    if not n:
+        return '<span class="nb">%s<sup class="px">%s</sup></span>' % (base, m)
+    return ('<span class="nb">%s<span class="pe"><span class="frac"><span class="fn">%s</span>'
+            '<span class="fd">%s</span></span></span></span>' % (base, m, n))
+
+
+def _reshape_41(blocks):
+    """4.1 指数（书内页 104–110）：整节手写。
+
+    这一节的坏法全在根式与分数指数幂上：
+    - 文本层把 ⁿ√a 抽成「<sup>n</sup>√a」，把 a^(m/n) 抽成「a<sup>m</sup><sup>n</sup>」，
+      而且 ⁵√32 会抽成「√<sup>5</sup>32」（根指数跑到被开方数后面），例 1 到例 4 一共
+      七十多处。全部走 `_rt` / `_pe` 重排，不靠正则收拾碎片。
+    - 例 1（4）与 p112 探究框里两个分段式被抽成一串「{a-b，a≥b，{b-a，a<b．」，按分段式重排。
+    - 表 4.1-1 在抽取里只剩「1.41.5」这种两列糊在一起的碎片，五列全部按原页重排。
+    - 图 4.1-1（数轴）与两个小节标题按原页裁图，标题字是方正书版字，文本层取不回来。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def two(a, b):
+        raw('<p class="sub q12"><span class="qcol">%s</span><span class="qcol">%s</span></p>' % (a, b))
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def box(kind, label, h):
+        raw('<div class="box %s"><div class="tag">%s</div><p>%s</p></div>' % (kind, label, h))
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span><span class="stem">%s</span></p></div>'
+            % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def solx(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def grp(name):
+        raw('<p class="grp">%s</p>' % name)
+
+    def lawbox(rows):
+        raw('<div class="lawbox">%s</div>' % "".join("<p>%s</p>" % r for r in rows))
+
+    Ns = '<i>N</i><sup>*</sup>'          # N*
+    Q = '<i>Q</i>'
+    R = '<i>R</i>'
+
+    # ------------------------------------------------ 书内页 104（1-based 111）
+    para("为了研究指数函数，我们需要把指数的范围拓展到全体实数．")
+    para("初中已经学过整数指数幂．在学习幂函数时，我们把正方形场地的边长<i>c</i>关于面积<i>S</i>的函数"
+         "<i>c</i>=%s记作<i>c</i>=%s．像<i>S</i>%s这样以分数为指数的幂，其意义是什么呢？"
+         "下面从已知的平方根、立方根的意义入手展开研究．"
+         % (_rt("", "<i>S</i>"), _pe("<i>S</i>", "1", "2"), _pe("", "1", "2")))
+
+    raw(_h2crop(111, (53.5, 301.0, 246.5, 333.5), "h2-p111-4_1_1.png").replace('<h2 class="sub">', '<h2 class="sub tight">'))
+
+    para("我们知道：")
+    para("如果<i>x</i><sup>2</sup>=<i>a</i>，那么<i>x</i>叫做<i>a</i>的平方根．例如，±2 就是 4 的平方根．")
+    para("如果<i>x</i><sup>3</sup>=<i>a</i>，那么<i>x</i>叫做<i>a</i>的立方根．例如，2 就是 8 的立方根．")
+    para("类似地，由于(±2)<sup>4</sup>=16，我们把 ±2 叫做 16 的 4 次方根；由于 2<sup>5</sup>=32，"
+         "2 叫做 32 的 5 次方根．")
+    para("一般地，如果<i>x</i><sup><i>n</i></sup>=<i>a</i>，那么<i>x</i>叫做<i>a</i>的<i>n</i>次方根，"
+         "其中<i>n</i>&gt;1，且<i>n</i>∈%s．" % Ns)
+    para("当<i>n</i>是奇数时，正数的<i>n</i>次方根是一个正数，负数的<i>n</i>次方根是一个负数．"
+         "这时，<i>a</i>的<i>n</i>次方根用符号%s表示．例如，%s=2，%s=-2，%s=%s．"
+         % (_rt("<i>n</i>", "<i>a</i>"), _rt("5", "32"), _rt("5", "-32"),
+            _rt("6", "(<i>a</i><sup>3</sup>)<sup>3</sup>"), _pe("<i>a</i>", "3×3", "6")))
+    para("当<i>n</i>是偶数时，正数的<i>n</i>次方根有两个，这两个数互为相反数．这时，正数<i>a</i>的正的"
+         "<i>n</i>次方根用符号%s表示，负的<i>n</i>次方根用符号-%s表示．正的<i>n</i>次方根与负的"
+         "<i>n</i>次方根可以合并写成±%s(<i>a</i>&gt;0)．例如，%s=2，-%s=-2，±%s=±2．"
+         % (_rt("<i>n</i>", "<i>a</i>"), _rt("<i>n</i>", "<i>a</i>"), _rt("<i>n</i>", "<i>a</i>"),
+            _rt("4", "16"), _rt("4", "16"), _rt("4", "16")))
+    note("为什么负数没有偶次方根？")
+    para("负数没有偶次方根．")
+    para("0 的任何次方根都是 0，记作%s=0．" % _rt("<i>n</i>", "0"))
+    para("式子%s叫做根式(radical)，这里<i>n</i>叫做根指数，<i>a</i>叫做被开方数．"
+         % _rt("<i>n</i>", "<i>a</i>"))
+    para("根据<i>n</i>次方根的意义，可得")
+    eq("(%s)<sup><i>n</i></sup>=<i>a</i>．" % _rt("<i>n</i>", "<i>a</i>"))
+    para("例如，(%s)<sup>2</sup>=5，(%s)<sup>5</sup>=-3．" % (_rt("", "5"), _rt("5", "-3")))
+
+    # ------------------------------------------------ 书内页 105（1-based 112）
+    box("explore", "探究",
+        "%s表示<i>a</i><sup><i>n</i></sup>的<i>n</i>次方根，%s=<i>a</i>一定成立吗？"
+        "如果不一定成立，那么%s等于什么？"
+        % (_rt("<i>n</i>", "<i>a</i><sup><i>n</i></sup>"),
+           _rt("<i>n</i>", "<i>a</i><sup><i>n</i></sup>"),
+           _rt("<i>n</i>", "<i>a</i><sup><i>n</i></sup>")))
+    para("可以得到：")
+    para("当<i>n</i>为奇数时，%s=<i>a</i>；"
+         % _rt("<i>n</i>", "<i>a</i><sup><i>n</i></sup>"))
+    para("当<i>n</i>为偶数时，%s=|<i>a</i>|=%s"
+         % (_rt("<i>n</i>", "<i>a</i><sup><i>n</i></sup>"),
+            _pw(["<i>a</i>，<i>a</i>≥0，", "-<i>a</i>，<i>a</i>&lt;0．"])))
+
+    ex("1", "求下列各式的值：")
+    two("（1）%s；" % _rt("3", "(-8)<sup>3</sup>"),
+        "（2）%s；" % _rt("", "(-10)<sup>2</sup>"))
+    two("（3）%s；" % _rt("4", "(3-π)<sup>4</sup>"),
+        "（4）%s．" % _rt("", "(<i>a</i>-<i>b</i>)<sup>2</sup>"))
+    sol("（1）%s=-8；" % _rt("3", "(-8)<sup>3</sup>"))
+    solx("（2）%s=|-10|=10；" % _rt("", "(-10)<sup>2</sup>"))
+    solx("（3）%s=|3-π|=π-3；" % _rt("4", "(3-π)<sup>4</sup>"))
+    solx("（4）%s=|<i>a</i>-<i>b</i>|=%s"
+         % (_rt("", "(<i>a</i>-<i>b</i>)<sup>2</sup>"),
+            _pw(["<i>a</i>-<i>b</i>，<i>a</i>≥<i>b</i>，", "<i>b</i>-<i>a</i>，<i>a</i>&lt;<i>b</i>．"])))
+
+    para("根据<i>n</i>次方根的定义和数的运算，我们知道")
+    eq("%s=%s=<i>a</i><sup>2</sup>=%s(<i>a</i>&gt;0)，"
+       % (_rt("5", "<i>a</i><sup>10</sup>"), _rt("5", "(<i>a</i><sup>2</sup>)<sup>5</sup>"),
+          _pe("<i>a</i>", "10", "5")))
+    eq("%s=%s=<i>a</i><sup>3</sup>=%s(<i>a</i>&gt;0)，"
+       % (_rt("4", "<i>a</i><sup>12</sup>"), _rt("4", "(<i>a</i><sup>3</sup>)<sup>4</sup>"),
+          _pe("<i>a</i>", "12", "4")))
+    para("这就是说，当根式的被开方数(看成幂的形式)的指数能被根指数整除时，根式可以表示为"
+         "分数指数幂的形式．")
+    box("think", "思考", "当根式的被开方数的指数不能被根指数整除时，根式是否也可以表示为"
+        "分数指数幂的形式？")
+    para("把根式表示为分数指数幂的形式时，例如，把%s，%s，%s等写成下列形式："
+         % (_rt("3", "<i>a</i><sup>2</sup>"), _rt("", "<i>b</i>"), _rt("4", "<i>c</i><sup>5</sup>")))
+    eq("%s=%s(<i>a</i>&gt;0)，" % (_rt("3", "<i>a</i><sup>2</sup>"), _pe("<i>a</i>", "2", "3")))
+    eq("%s=%s(<i>b</i>&gt;0)，" % (_rt("", "<i>b</i>"), _pe("<i>b</i>", "1", "2")))
+    eq("%s=%s(<i>c</i>&gt;0)，" % (_rt("4", "<i>c</i><sup>5</sup>"), _pe("<i>c</i>", "5", "4")))
+
+    # ------------------------------------------------ 书内页 106（1-based 113）
+    note("数学中，引进一个新的概念或法则时，总希望它与已有的概念或法则相容．")
+    para("我们希望整数指数幂的运算性质，如(<i>a</i><sup><i>r</i></sup>)<sup><i>s</i></sup>="
+         "<i>a</i><sup><i>rs</i></sup>，对分数指数幂仍然适用．")
+    para("由此，我们规定，正数的正分数指数幂的意义是")
+    eq("%s=%s(<i>a</i>&gt;0，<i>m</i>，<i>n</i>∈%s，<i>n</i>&gt;1)．"
+       % (_pe("<i>a</i>", "<i>m</i>", "<i>n</i>"), _rt("<i>n</i>", "<i>a</i><sup><i>m</i></sup>"), Ns))
+    para("于是，在条件<i>a</i>&gt;0，<i>m</i>，<i>n</i>∈%s，<i>n</i>&gt;1 下，根式都可以写成"
+         "分数指数幂的形式．" % Ns)
+    para("正数的负分数指数幂的意义与负整数指数幂的意义相仿，我们规定，")
+    eq("%s=%s=%s(<i>a</i>&gt;0，<i>m</i>，<i>n</i>∈%s，<i>n</i>&gt;1)．"
+       % (_pe("<i>a</i>", "-<i>m</i>", "<i>n</i>"),
+          _frac("1", _pe("<i>a</i>", "<i>m</i>", "<i>n</i>")),
+          _frac("1", _rt("<i>n</i>", "<i>a</i><sup><i>m</i></sup>")), Ns))
+    para("例如，%s=%s=%s，%s=%s=%s．"
+         % (_pe("5", "-3", "4"), _frac("1", _pe("5", "3", "4")), _frac("1", _rt("4", "5<sup>3</sup>")),
+            _pe("<i>a</i>", "-1", "2"), _frac("1", _pe("<i>a</i>", "1", "2")),
+            _frac("1", _rt("", "<i>a</i>"))))
+    note("这里，略去了规定合理性的说明．")
+    para("与 0 的整数指数幂的意义相仿，我们规定，")
+    raw('<p class="thm">0 的正分数指数幂等于 0，0 的负分数指数幂没有意义．</p>')
+    para("规定了分数指数幂的意义以后，幂<i>a</i><sup><i>x</i></sup>中指数<i>x</i>的取值范围"
+         "就从整数拓展到了有理数．")
+    para("整数指数幂的运算性质对于有理数指数幂也同样适用，即对于任意有理数<i>r</i>，<i>s</i>，"
+         "均有下面的运算性质．")
+    lawbox([
+        "(1) <i>a</i><sup><i>r</i></sup><i>a</i><sup><i>s</i></sup>="
+        "<i>a</i><sup><i>r</i>+<i>s</i></sup>(<i>a</i>&gt;0，<i>r</i>，<i>s</i>∈%s)；" % Q,
+        "(2) (<i>a</i><sup><i>r</i></sup>)<sup><i>s</i></sup>="
+        "<i>a</i><sup><i>rs</i></sup>(<i>a</i>&gt;0，<i>r</i>，<i>s</i>∈%s)；" % Q,
+        "(3) (<i>ab</i>)<sup><i>r</i></sup>=<i>a</i><sup><i>r</i></sup>"
+        "<i>b</i><sup><i>r</i></sup>(<i>a</i>&gt;0，<i>b</i>&gt;0，<i>r</i>∈%s)．" % Q,
+    ])
+
+    ex("2", "求值：")
+    two("（1）%s；" % _pe("8", "2", "3"),
+        "（2）%s．" % _pe("(%s)" % _frac("16", "81"), "-3", "4"))
+    sol("（1）%s=(2<sup>3</sup>)%s=2<sup>3×%s</sup>=2<sup>2</sup>=4；"
+         % (_pe("8", "2", "3"), _pe("", "2", "3"), _frac("2", "3")))
+    solx("（2）%s=%s=%s=%s=%s=%s．"
+         % (_pe("(%s)" % _frac("16", "81"), "-3", "4"),
+            _pe("(%s)" % _frac("81", "16"), "3", "4"),
+            _pe("(%s)" % _frac("3<sup>4</sup>", "2<sup>4</sup>"), "3", "4"),
+            _pe("(%s)" % _frac("3", "2"), "4×%s" % _frac("3", "4"), ""),
+            _pe("(%s)" % _frac("3", "2"), "3", ""), _frac("27", "8")))
+
+    ex("3", "用分数指数幂的形式表示并计算下列各式(其中<i>a</i>&gt;0)：")
+    two("（1）<i>a</i><sup>2</sup>·%s；" % _rt("3", "<i>a</i><sup>2</sup>"),
+        "（2）%s．" % _rt("", "<i>a</i>%s" % _rt("", "<i>a</i>")))
+    sol("（1）<i>a</i><sup>2</sup>·%s=<i>a</i><sup>2</sup>%s=%s=%s；"
+         % (_rt("3", "<i>a</i><sup>2</sup>"), _pe("<i>a</i>", "2", "3"),
+            _pe("<i>a</i>", "2+%s" % _frac("2", "3"), ""), _pe("<i>a</i>", "8", "3")))
+    solx("（2）%s=(<i>a</i>·%s)%s=%s=%s．"
+         % (_rt("", "<i>a</i>%s" % _rt("", "<i>a</i>")), _pe("<i>a</i>", "1", "2"),
+            _pe("", "1", "2"), _pe("(<i>a</i><sup>%s</sup>)" % _frac("3", "2"), "1", "2"),
+            _pe("<i>a</i>", "3", "4")))
+
+    # ------------------------------------------------ 书内页 107（1-based 114）
+    ex("4", "计算下列各式(式中字母均是正数)：")
+    two("（1）(2%s%s)(-6%s%s)÷(-3%s%s)；"
+         % (_pe("<i>a</i>", "2", "3"), _pe("<i>b</i>", "1", "2"),
+            _pe("<i>a</i>", "1", "2"), _pe("<i>b</i>", "1", "3"),
+            _pe("<i>a</i>", "1", "6"), _pe("<i>b</i>", "5", "6")),
+        "（2）(%s%s)<sup>8</sup>；"
+        % (_pe("<i>m</i>", "1", "4"), _pe("<i>n</i>", "-3", "8")))
+    item("（3）(%s-%s)÷%s．"
+         % (_rt("3", "<i>a</i><sup>2</sup>"), _rt("", "<i>a</i><sup>3</sup>"),
+            _rt("4", "<i>a</i><sup>2</sup>")))
+    sol("（1）(2%s%s)(-6%s%s)÷(-3%s%s)"
+         % (_pe("<i>a</i>", "2", "3"), _pe("<i>b</i>", "1", "2"),
+            _pe("<i>a</i>", "1", "2"), _pe("<i>b</i>", "1", "3"),
+            _pe("<i>a</i>", "1", "6"), _pe("<i>b</i>", "5", "6")))
+    eq("=[2×(-6)÷(-3)]%s%s"
+       % (_pe("<i>a</i>", "%s+%s-%s" % (_frac("2", "3"), _frac("1", "2"), _frac("1", "6")), ""),
+          _pe("<i>b</i>", "%s+%s-%s" % (_frac("1", "2"), _frac("1", "3"), _frac("5", "6")), "")))
+    eq("=4<i>ab</i><sup>0</sup>")
+    eq("=4<i>a</i>；")
+    solx("（2）(%s%s)<sup>8</sup>=(%s)<sup>8</sup>(%s)<sup>8</sup>"
+         % (_pe("<i>m</i>", "1", "4"), _pe("<i>n</i>", "-3", "8"),
+            _pe("<i>m</i>", "1", "4"), _pe("<i>n</i>", "-3", "8")))
+    eq("=<i>m</i><sup>2</sup><i>n</i><sup>-3</sup>")
+    eq("=%s；" % _frac("<i>m</i><sup>2</sup>", "<i>n</i><sup>3</sup>"))
+    solx("（3）(%s-%s)÷%s=(%s-%s)÷%s"
+         % (_rt("3", "<i>a</i><sup>2</sup>"), _rt("", "<i>a</i><sup>3</sup>"),
+            _rt("4", "<i>a</i><sup>2</sup>"),
+            _pe("<i>a</i>", "2", "3"), _pe("<i>a</i>", "3", "2"), _pe("<i>a</i>", "1", "2")))
+    eq("=%s÷%s-%s÷%s" % (_pe("<i>a</i>", "2", "3"), _pe("<i>a</i>", "1", "2"),
+                         _pe("<i>a</i>", "3", "2"), _pe("<i>a</i>", "1", "2")))
+    eq("=%s-<i>a</i>" % _pe("<i>a</i>", "1", "6"))
+    eq("=%s-<i>a</i>．" % _rt("6", "<i>a</i>"))
+
+    drill("练习")
+    item("1. 用根式的形式表示下列各式(<i>a</i>&gt;0)：")
+    raw('<p class="sub qn4"><span class="qcol">（1）%s；</span><span class="qcol">（2）%s；</span>'
+        '<span class="qcol">（3）%s；</span><span class="qcol">（4）%s．</span></p>'
+        % (_pe("<i>a</i>", "1", "2"), _pe("<i>a</i>", "3", "4"),
+           _pe("<i>a</i>", "-3", "5"), _pe("<i>a</i>", "-5", "6")))
+    item("2. 用分数指数幂的形式表示并计算下列各式：")
+    two("（1）%s(<i>x</i>&gt;0)；" % _rt("3", "<i>x</i><sup>2</sup>"),
+        "（2）%s(<i>m</i>&gt;<i>n</i>)；" % _rt("5", "(<i>m</i>-<i>n</i>)<sup>4</sup>"))
+    two("（3）%s%s(<i>p</i>&gt;0)；" % (_rt("", "<i>p</i><sup>6</sup>"), _rt("5", "<i>p</i><sup>5</sup>")),
+        "（4）%s(<i>a</i>&gt;0)．" % _frac("<i>a</i><sup>3</sup>", _rt("", "<i>a</i>")))
+    item("3. 计算下列各式：")
+    two("（1）%s；" % _pe("(%s)" % _frac("36", "49"), "3", "2"),
+        "（2）2%s×%s×%s；" % (_rt("", "3"), _rt("3", "1.5"), _rt("6", "12")))
+    two("（3）%s%s%s(<i>a</i>&gt;0)；"
+        % (_pe("<i>a</i>", "1", "2"), _pe("<i>a</i>", "1", "3"), _pe("<i>a</i>", "-1", "8")),
+        "（4）2%s(%s-%s)．"
+        % (_pe("<i>x</i>", "-1", "3"),
+           _pe("(%s<i>x</i><sup>%s</sup>)" % (_frac("1", "2"), _frac("1", "3")), "", ""),
+           _pe("2<i>x</i>", "-2", "3")))
+
+    raw(_h2crop(114, (63.9, 650.5, 286.8, 683.5), "h2-p114-4_1_2.png").replace('<h2 class="sub">', '<h2 class="sub tight">'))
+    para("上面我们将<i>a</i><sup><i>x</i></sup>(<i>a</i>&gt;0)中指数<i>x</i>的取值范围从整数"
+         "拓展到了有理数．那么，当指数<i>x</i>是无理数时，<i>a</i><sup><i>x</i></sup>的意义是什么？"
+         "它是一个确定的数吗？如果是，那么它有什么运算性质？")
+    para("在初中的学习中，我们通过有理数认识了一些无理数．类似地，也可以通过有理数指数幂来认识"
+         "无理数指数幂．")
+
+    # ------------------------------------------------ 书内页 108（1-based 115）
+    box("explore", "探究",
+        "根据%s的不足近似值<i>x</i>和过剩近似值<i>y</i>(表 4.1-1)，利用计算工具计算相应的"
+        "5<sup><i>x</i></sup>，5<sup><i>y</i></sup>的近似值并填入表中，观察它们的变化趋势，"
+        "你有什么发现？" % _rt("", "2"))
+
+    rows = [("1.4", "1.5"), ("1.41", "1.42"), ("1.414", "1.415"),
+            ("1.414 2", "1.414 3"), ("1.414 21", "1.414 22"),
+            ("1.414 213", "1.414 214"), ("1.414 213 5", "1.414 213 6"),
+            ("1.414 213 56", "1.414 213 57"), ("1.414 213 562", "1.414 213 563"),
+            ("…", "…")]
+    tb = ['<table class="ntab t33 t411">']
+    tb.append("<caption>表 4.1-1</caption>")
+    tb.append("<thead><tr>"
+              "<th>%s的不足近似值<i>x</i></th><th>5<sup><i>x</i></sup>的近似值</th>"
+              "<th>%s的过剩近似值<i>y</i></th><th>5<sup><i>y</i></sup>的近似值</th></tr></thead>"
+              % (_rt("", "2"), _rt("", "2")))
+    tb.append("<tbody>")
+    for a, b in rows:
+        tb.append("<tr><td>%s</td><td></td><td>%s</td><td></td></tr>" % (a, b))
+    tb.append("</tbody></table>")
+    raw("".join(tb))
+
+    para("可以发现，当%s的不足近似值<i>x</i>和过剩近似值<i>y</i>逐渐逼近%s时，"
+         "5<sup><i>x</i></sup>和 5<sup><i>y</i></sup>都趋向于同一个数，这个数就是 5<sup>%s</sup>．"
+         "也就是说，5<sup>%s</sup>是一串逐渐增大的有理数指数幂 5<sup>1.4</sup>，5<sup>1.41</sup>，"
+         "5<sup>1.414</sup>，5<sup>1.414 2</sup>，…和另一串逐渐减小的有理数指数幂 5<sup>1.5</sup>，"
+         "5<sup>1.42</sup>，5<sup>1.415</sup>，5<sup>1.414 3</sup>，…逐步逼近的结果，"
+         "这个过程可以用图 4.1-1 表示．"
+         % (_rt("", "2"), _rt("", "2"), _rt("", "2"), _rt("", "2")))
+    raw('<figure class="fig"><img src="%s" alt="图 4.1-1"></figure>'
+        % _crop(115, (101.0, 430.0, 486.0, 470.0), "fig-4-1-1.png", pad=4))
+    raw('<p class="figcap">图 4.1-1</p>')
+
+    box("think", "思考", "参照以上过程，你能再给出一个无理数指数幂，如 2<sup>%s</sup>，"
+        "说明它也是一个确定的实数吗？" % _rt("", "3"))
+    para("一般地，无理数指数幂<i>a</i><sup>α</sup>(<i>a</i>&gt;0，α 为无理数)是一个确定的实数．"
+         "这样，我们就将指数幂<i>a</i><sup><i>x</i></sup>(<i>a</i>&gt;0)中指数<i>x</i>的取值范围"
+         "从整数逐步拓展到了实数．实数指数幂是一个确定的实数．")
+    para("整数指数幂的运算性质也适用于实数指数幂，即对于任意实数<i>r</i>，<i>s</i>，均有下面的"
+         "运算性质．")
+    lawbox([
+        "(1) <i>a</i><sup><i>r</i></sup><i>a</i><sup><i>s</i></sup>="
+        "<i>a</i><sup><i>r</i>+<i>s</i></sup>(<i>a</i>&gt;0，<i>r</i>，<i>s</i>∈%s)；" % R,
+        "(2) (<i>a</i><sup><i>r</i></sup>)<sup><i>s</i></sup>="
+        "<i>a</i><sup><i>rs</i></sup>(<i>a</i>&gt;0，<i>r</i>，<i>s</i>∈%s)；" % R,
+        "(3) (<i>ab</i>)<sup><i>r</i></sup>=<i>a</i><sup><i>r</i></sup>"
+        "<i>b</i><sup><i>r</i></sup>(<i>a</i>&gt;0，<i>b</i>&gt;0，<i>r</i>∈%s)．" % R,
+    ])
+
+    # ------------------------------------------------ 书内页 109（1-based 116）
+    drill("练习")
+    item("1. 计算下列各式：")
+    two("（1）(2%s)<sup>2%s</sup>；"
+        % (_rt("3", "<i>m</i>%s" % _rt("3", "<i>m</i>")), _rt("", "3")),
+        "（2）%s%s%s．"
+        % (_pe("<i>a</i>", "π", "3"), _pe("<i>a</i>", "2π", "3"), _pe("<i>a</i>", "-π", "")))
+    item("2. 利用计算工具，探究下列实数指数幂的变化规律：")
+    item("（1）<i>x</i>取负实数，使得|<i>x</i>|的值逐渐增大并趋向于无穷大，计算相应的"
+         "2<sup><i>x</i></sup>(<i>x</i>∈%s)的值，观察变化趋势；" % R)
+    item("（2）<i>x</i>取正实数，使得<i>x</i>的值逐渐增大并趋向于无穷大，计算相应的%s"
+         "(<i>x</i>∈%s)的值，观察变化趋势．"
+         % (_pe("(%s)" % _frac("1", "2"), "<i>x</i>", ""), R))
+
+    raw('<div class="drill"><h2>习题 4.1</h2></div>')
+    grp("复习巩固")
+    item("1. 求下列各式的值：")
+    raw('<p class="sub qn4"><span class="qcol">（1）%s；</span><span class="qcol">（2）%s；</span>'
+        '<span class="qcol">（3）%s；</span><span class="qcol">（4）%s．</span></p>'
+        % (_rt("4", "100<sup>4</sup>"), _rt("5", "(-0.1)<sup>5</sup>"),
+           _rt("", "(π-4)<sup>2</sup>"), _rt("6", "(<i>x</i>-<i>y</i>)<sup>6</sup>")))
+    item("2. 选择题")
+    raw('<p class="sub">（1）设<i>a</i>&gt;0，则下列运算中正确的是（&nbsp;&nbsp;&nbsp;&nbsp;）．</p>')
+    raw('<p class="sub qn4 opt4"><span class="qcol">(A) %s%s=<i>a</i></span>'
+        '<span class="qcol">(B) <i>a</i>÷%s=%s</span>'
+        '<span class="qcol">(C) %s%s=0</span>'
+        '<span class="qcol">(D) (%s)<sup>4</sup>=<i>a</i></span></p>'
+        % (_pe("<i>a</i>", "4", "3"), _pe("<i>a</i>", "3", "4"),
+           _pe("<i>a</i>", "2", "3"), _pe("<i>a</i>", "3", "2"),
+           _pe("<i>a</i>", "2", "3"), _pe("<i>a</i>", "-2", "3"),
+           _pe("<i>a</i>", "1", "4")))
+    raw('<p class="sub">（2）设<i>a</i>&gt;0，<i>m</i>，<i>n</i>是正整数，且<i>n</i>&gt;1，'
+        '则下列各式</p>')
+    eq("%s=%s，<i>a</i><sup>0</sup>=1，%s=%s，"
+       % (_pe("<i>a</i>", "<i>m</i>", "<i>n</i>"), _rt("<i>n</i>", "<i>a</i><sup><i>m</i></sup>"),
+          _pe("<i>a</i>", "-<i>m</i>", "<i>n</i>"), _frac("1", _rt("<i>n</i>", "<i>a</i><sup><i>m</i></sup>"))))
+    raw('<p class="sub">正确的个数是（&nbsp;&nbsp;&nbsp;&nbsp;）．</p>')
+    raw('<p class="sub qn4 opt4"><span class="qcol">(A) 3</span><span class="qcol">(B) 2</span>'
+        '<span class="qcol">(C) 1</span><span class="qcol">(D) 0</span></p>')
+    item("3. 填空题")
+    raw('<p class="sub">（1）在%s，2<sup>%s</sup>，%s，2<sup>-1</sup>中，最大的数是'
+        '<span class="fill fill8"></span>；'
+        % (_pe("(-%s)" % _frac("1", "2"), "-1"), _frac("-1", "2"),
+           _pe("(%s)" % _frac("1", "2"), "-1")))
+    raw('<p class="sub">（2）按从小到大的顺序，可将 2<sup>%s</sup>，3<sup>%s</sup>，'
+        'π<sup>%s</sup>，2<sup>π</sup>重新排列为<span class="fill fill8"></span>'
+        '（可用计算工具）．'
+        % (_pe("", "2", "3"), _rt("", "2"), _rt("", "5")))
+    item("4. 用分数指数幂表示并计算下列各式(式中字母均为正数)：")
+    two("（1）%s；" % _rt("", "%s%s" % (_frac("<i>b</i><sup>3</sup>", "<i>a</i>"),
+                                       _rt("", "%s" % _frac("<i>a</i><sup>2</sup>", "<i>b</i><sup>6</sup>")))),
+        "（2）%s；" % _rt("", "<i>a</i><sup>%s</sup>%s"
+                        % (_frac("1", "2"), _rt("", "<i>a</i><sup>%s</sup>%s"
+                                                % (_frac("1", "2"), _rt("", "<i>a</i>"))))))
+    item("（3）%s．"
+         % _frac("%s%s%s" % (_rt("", "<i>m</i>"), _rt("3", "<i>m</i>"), _rt("4", "<i>m</i>")),
+                 "(%s)<sup>5</sup><i>m</i><sup>%s</sup>"
+                 % (_rt("6", "<i>m</i>"), _frac("1", "4"))))
+    item("5. 计算下列各式(式中字母均为正数)：")
+    two("（1）%s%s%s；" % (_pe("<i>a</i>", "1", "3"), _pe("<i>a</i>", "1", "4"),
+                          _pe("<i>a</i>", "7", "12")),
+        "（2）%s%s÷%s；" % (_pe("<i>a</i>", "2", "3"), _pe("<i>a</i>", "3", "4"),
+                           _pe("<i>a</i>", "5", "6")))
+    two("（3）(%s)<sup>12</sup>；" % (_pe("<i>x</i>", "1", "3") + _pe("<i>y</i>", "-3", "4")),
+        "（4）4%s%s÷(-%s%s%s)．"
+        % (_pe("<i>a</i>", "2", "3"), _pe("<i>b</i>", "-1", "3"),
+           _frac("2", "3"), _pe("<i>a</i>", "-1", "3"), _pe("<i>b</i>", "-1", "3")))
+
+    # ------------------------------------------------ 书内页 110（1-based 117）
+    grp("综合运用")
+    item("6. 如果在某种细菌培养过程中，细菌每 10 min 分裂 1 次(1 个分裂成 2 个)，"
+         "那么经过 1 h，1 个这种细菌可以分裂成<span class=\"fill fill5\"></span>个．")
+    item("7.（1）已知 10<sup><i>m</i></sup>=2，10<sup><i>n</i></sup>=3，求 %s 的值；"
+         % _pe("10", "3<i>m</i>-2<i>n</i>", "2"))
+    item("（2）已知<i>a</i><sup>2<i>x</i></sup>=3，求%s的值．"
+         % _frac("<i>a</i><sup>3<i>x</i></sup>+<i>a</i><sup>-3<i>x</i></sup>",
+                 "<i>a</i><sup><i>x</i></sup>+<i>a</i><sup>-<i>x</i></sup>"))
+    item("8. 已知%s+%s=3(<i>a</i>&gt;0)，求下列各式的值："
+         % (_pe("<i>a</i>", "1", "2"), _pe("<i>a</i>", "-1", "2")))
+    two("（1）<i>a</i>+<i>a</i><sup>-1</sup>；", "（2）<i>a</i><sup>2</sup>+<i>a</i><sup>-2</sup>．")
+    grp("拓广探索")
+    item("9. 从盛有 1 L 纯酒精的容器中倒出%s L，然后用水填满；再倒出%s L，又用水填满……"
+         % (_frac("1", "3"), _frac("1", "3")))
+    item("（1）连续进行 5 次，容器中的纯酒精还剩下多少？")
+    item("（2）连续进行 <i>n</i> 次，容器中的纯酒精还剩下多少？")
+    item("10.（1）当 <i>n</i>=1，2，3，10，100，1 000，10 000，100 000，…时，用计算工具计算"
+         "%s(<i>n</i>∈%s)的值；" % (_pe("(1+%s)" % _frac("1", "<i>n</i>"), "<i>n</i>", ""), Ns))
+    item("（2）当 <i>n</i> 越来越大时，%s的底数越来越小，而指数越来越大，那么%s是否也会"
+         "越来越大？有没有最大值？"
+         % (_pe("(1+%s)" % _frac("1", "<i>n</i>"), "<i>n</i>", ""),
+            _pe("(1+%s)" % _frac("1", "<i>n</i>"), "<i>n</i>", "")))
+    return out
+
+
 def _reshape_911(blocks):
     """第九章 9.1.1 简单随机抽样（书内 180–188 上半）。
 

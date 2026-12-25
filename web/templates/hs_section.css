@@ -1,160 +1,15 @@
-:root{--ink:#1b1b1f;--sub:#6a6a72;--line:#e3e3e8;--blue:#0b63b6;
---blue-soft:#eaf4fb;--blue-tag:#bfe0f4;--warm-soft:#fbf4e4;--warm-tag:#efdfb4;--warm-ink:#7a6428;
---green-soft:#e8f2f0;--green-tag:#c3ddd7;--green-ink:#1f5d52;--note-soft:#fffdf4;--note-line:#efe0b8}
-*{box-sizing:border-box}html,body{margin:0;padding:0}
-body{background:#f6f6f8;color:var(--ink);font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
-font-size:17px;line-height:1.95;-webkit-font-smoothing:antialiased}
-a{color:var(--blue);text-decoration:none}
-i,.m{font-family:"Times New Roman",Times,serif;font-style:italic;padding:0 .5px}
-.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.topbar .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;align-items:baseline;gap:14px;
-font-family:"Microsoft YaHei",sans-serif}
-.topbar b{font-size:15px;font-weight:600}.topbar span{font-size:13px;color:var(--sub)}
-.topbar b a{color:inherit}.topbar b a:hover{color:var(--blue)}
-.topbar .right{margin-left:auto;font-size:12.5px;color:#9a9aa2}
-.wrap{max-width:1240px;margin:0 auto;padding:0 28px 90px;display:grid;grid-template-columns:212px minmax(0,1fr);
-gap:44px;align-items:start}
-.toc{position:sticky;top:64px;padding-top:34px;font-family:"Microsoft YaHei",sans-serif}
-.toc .ch{font-size:12px;color:#9a9aa2;letter-spacing:.06em;margin-bottom:10px}
-.toc .ch em{font-style:normal;color:#c3c3cb}
-.toc a{display:block;font-size:14px;color:#4a4a52;padding:7px 10px 7px 12px;border-radius:6px;
-border-left:2px solid transparent;line-height:1.5}
-.toc a:hover{background:#eeeef2;color:#1b1b1f}
-.toc a.on{background:#fff;color:var(--blue);border-left-color:var(--blue);font-weight:600;
-box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.toc a .n{color:#a9a9b3;font-family:"Times New Roman",serif;margin-right:7px;font-size:13px}
-.toc a.on .n{color:var(--blue)}
-article{background:#fff;border:1px solid var(--line);border-radius:3px;padding:44px 58px 56px;margin-top:34px}
-h1.sec{font-family:"Microsoft YaHei",sans-serif;font-size:27px;line-height:1.4;margin:0 0 6px;font-weight:600;
-color:var(--blue)}
-h1.sec .num{font-family:"Times New Roman",serif;margin-right:12px}
-.sec-meta{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#a0a0a8;margin:0 0 30px;
-letter-spacing:.04em}
-p{margin:0 0 15px;text-indent:2em;text-align:justify}
-/* 习题与练习的小问行：教材题目之间只隔半行，不沿用正文 p 的 15px 下边距 */
-p.sub{text-indent:0;padding-left:2em;margin:0 0 7px;line-height:2}
-/* 习题小问里的竖式分式：按中线对齐并给足行高，不然分子分母会挤成一团 */
-p.sub .frac{vertical-align:middle}
-.box{clear:right;position:relative;border-radius:3px;padding:28px 26px 18px;margin:20px 0 24px}
-.box .tag{position:absolute;left:0;top:0;font-family:"Microsoft YaHei",sans-serif;font-size:13.5px;
-font-weight:600;letter-spacing:.12em;padding:5px 18px 6px;border-radius:0 0 12px 0}
-.box .tag::before{content:"◎";margin-right:7px;font-size:12px}
-.box.observe{background:var(--blue-soft)}.box.observe .tag{background:var(--blue-tag);color:#0a4f92}
-.box.think{background:var(--warm-soft)}.box.think .tag{background:var(--warm-tag);color:var(--warm-ink)}
-.box.explore{background:var(--green-soft)}.box.explore .tag{background:var(--green-tag);color:var(--green-ink)}
-/* 第三章起出现第四个栏目「归纳」：教材是淡紫灰底 + 深蓝紫标签 */
-.box.sum{background:#eae8f2}.box.sum .tag{background:#cac7de;color:#464478}
-/* 「问题 1」「习题」这种蓝色小标签：教材上题号与题干同段，字号比正文小、颜色取栏目标题蓝 */
-span.qno{font-family:"Microsoft YaHei",sans-serif;font-weight:600;font-size:15px;color:#0a6b9b;
-margin-right:.35em}
-/* 教材上并排在图右侧的旁注：版心放不下并排时改放图注之后，不用 float */
-p.side{font-size:14px;color:#555;border-left:2px solid #cfe3ee;padding:2px 0 2px 10px;
-margin:8px 0 12px}
-/* 多行等式：外层居中、内层左对齐，靠全角空格对齐等号 */
-span.eqblock{display:inline-block;text-align:left}
-/* 框里的右栏图（6.2 起的思考框）：float 比文字高时框不跟着长，图会溢出框底，
-   所以给框自己清一次浮动。 */
-.box::after{content:"";display:block;clear:both}
-.box .figside{margin-bottom:0}
-.box p:last-child{margin-bottom:0}
-aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
-border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
-color:var(--warm-ink);text-indent:0}
-aside.tip{float:right;clear:right;text-align:left;width:200px;margin:4px 0 18px 30px;background:#e8f1fa;border:1px solid #b9d3e6;border-radius:3px;padding:12px 14px;font-family:KaiTi,"STKaiti",serif;font-size:15px;line-height:1.7}
-aside.tip p{margin:0;text-indent:0}
-aside.note b{display:block;font-family:"Microsoft YaHei",sans-serif;font-size:11.5px;letter-spacing:.14em;
-color:#b08d3a;font-weight:600;margin-bottom:7px}
-.example{clear:right;margin:26px 0 6px}
-/* 例 4 例外：题干要绕排右边的烟花照片，这一块不能 clear */
-.example.ph{clear:none}
-.example .no{font-family:"Microsoft YaHei",sans-serif;font-weight:600;font-size:15.5px;margin-right:9px}
-.example .stem{font-family:KaiTi,"STKaiti",serif;font-size:18px}
-.sol{margin:8px 0 0;text-indent:2em}
-.sol .lead{font-family:KaiTi,"STKaiti",serif}
-.drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
-.drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
-h2.sub{clear:right;display:flex;align-items:center;gap:16px;font-family:"Microsoft YaHei",sans-serif;
-font-size:21px;font-weight:600;margin:36px 0 14px;color:#2b2b33;line-height:1.3}
-h2.sub .num{font-family:"Times New Roman",serif;color:#3a3a44;letter-spacing:.01em}
-h2.sub .h2img{height:38px;display:block}
-/* 栏目标签（练习）：教材上是蓝底白字的小标签，比小节标题低一级——左边一道色条，
-   字号接近正文，不跟「并集」「交集」那种小节标题抢。 */
-h2.practice{display:block;clear:right;font-family:"Microsoft YaHei",sans-serif;
-font-size:15px;font-weight:600;color:#0a6b9b;letter-spacing:.18em;
-margin:30px 0 12px;padding:3px 0 3px 10px;border-left:4px solid #0a6b9b;line-height:1.2}
-figure.fig{clear:right;margin:20px 0 22px;text-align:center}
-figure.fig img{max-width:100%;height:auto;border-radius:2px}
-/* 教材里靠右绕排的小图（2.3 第 2 题的粉底矩形）：图 + 图注一起浮动，后面正文绕在左边 */
-.figside{float:right;width:34%;margin:2px 0 14px 24px;text-align:center}
-/* 比 34% 窄得多的图（复习参考题第 9 题的八边形）：浮动块按图实宽收窄，
-   否则定宽会在图左边留一大片空白，题干读起来像被截断 */
-.figside.fit{width:auto;max-width:42%}
-.figside figure.fig{margin:0;clear:none}
-.figside p.figcap{margin:6px 0 0}
-/* 图号：教材在图下居中，字号比正文小一号 */
-p.figcap{margin:4px 0 20px;text-align:center;font-size:13.5px;color:#5d5d66;
-letter-spacing:.02em}
-p.figcap img{height:20px;vertical-align:middle;opacity:.92}
-/* 竖排方程组（1.2 第 4 题）：左大括号 + 两行式子，行高按正文的 .72 倍 */
-span.sys{display:inline-flex;align-items:center;vertical-align:-.35em;margin:0 1px}
-span.sys .br{font-size:1.5em;line-height:1;transform:scaleX(.7);margin-right:1px}
-span.sys .ln{display:flex;flex-direction:column;font-size:.78em;line-height:1.45}
-/* 填空：教材上是空档，页面上给一条等宽横线 */
-span.fill{display:inline-block;width:2.4em;border-bottom:1px solid #5a5a62;
-margin:0 .2em;height:1em;vertical-align:-.12em}
-/* 教材的三线表（1.1 数集记法那张）：表题浅底 + 顶线/表头线/底线，表体无行间线 */
-table.ntab{border-collapse:collapse;width:100%;margin:22px 0 24px;font-size:15px;line-height:1.85;
-border-top:1.5px solid #93a1b1;border-bottom:1.5px solid #93a1b1}
-table.ntab caption{caption-side:top;background:#eef3f9;border-bottom:1px solid #93a1b1;
-padding:8px 12px;color:#2b3a4a;font-weight:600;text-align:center}
-table.ntab td{padding:7px 10px;vertical-align:top}
-/* 表 2.3-1 那种四列对应关系表：首行首列浅蓝底、格线全画、格里放小图。
-   三线表那套（只画顶/表头/底三条横线）对这种密集对应关系没法读。 */
-table.ntab.mtx{font-size:14.5px;line-height:1.7;border:1px solid #a8bace}
-table.ntab.mtx th,table.ntab.mtx td{border:1px solid #a8bace;padding:7px 9px}
-table.ntab.mtx thead th{background:#e6eef8;text-align:center;font-weight:600;color:#243447}
-table.ntab.mtx tbody th{background:#eef3f9;text-align:left;font-weight:400;width:31%;
-vertical-align:middle}
-table.ntab.mtx td{text-align:center;vertical-align:middle}
-table.ntab.mtx td img{display:block;margin:2px auto;max-width:96%}
-/* width:max-content：在 text-align:justify 的段落里（例题题干 .stem）inline-block
-   会被撑到整行可用宽，分子那条 border-bottom 就成了一条长横线。 */
-.frac{display:inline-block;vertical-align:-0.45em;text-align:center;font-size:.92em;margin:0 2px;
-line-height:1.15}
-.frac .fn{display:table;width:100%;margin:0 auto;padding:0 3px 4px;border-bottom:1px solid currentColor}
-.frac .fd{display:table;margin:0 auto;padding:0 3px}
-.frac.sm{font-size:.74em;vertical-align:-.4em}
-.frac.sm .fn{padding:0 2px}
-/* 幂函数的分数指数 x^(1/2)：竖式分式塞进上标位，不缩字号就会把整行行高撑开 */
-sup .frac{font-size:.74em;line-height:1.06;vertical-align:-.42em;margin:0}
-sup .frac .fn,sup .frac .fd{padding:0 1px}
-/* 等号对齐分式的中线（推到左缩进位置的隐形占位） */
-.hd{visibility:hidden}
-/* 推导块里的分式按中线对齐，等号才不会浮在分子那一行 */
-p.eq .frac{vertical-align:middle}
-/* 教材把推导摆成居中的独立行（「⇒（a-b）+（b-c）>0」这种），不缩进 */
-p.eq{text-align:center;text-indent:0;margin:9px 0}
-p.calc{text-indent:0;margin:9px 0;padding-left:0;line-height:2}
-/* 带竖式分式的正文段：justify 会把 .frac 这个 inline-block 的可用宽算成整行剩余宽，
-   分子那条 border-bottom 就横贯过去。这类段落改成左对齐，分式才收得回内容宽。 */
-p.nj{text-align:left;text-justify:none}
-span.nw{white-space:nowrap}  /* 绝对值竖线不与内容拆行 */
-/* 行内公式组件不继承段首缩进：inline-block 会把继承来的 text-indent 算进自身宽度，
-   分式的分子横线、根号的上划线就拖出一条长尾（7.1 块 15 实测：2em=34px 全加在横线上）。 */
-.frac,.frac .fn,.frac .fd,.sq,.sys,.sys span{text-indent:0}
-/* 公式编号（1）在教材里是行末右对齐的小字，不跟着公式居中 */
-p.eq .tag{float:right;font-size:.9em;color:#5a5a66}
-/* 习题里的三档小标题（复习巩固／综合运用／拓广探索）：教材是蓝字加圆圈图标 */
-p.grp{clear:right;font-family:"Microsoft YaHei",sans-serif;font-weight:700;font-size:15px;color:#0a4f92;
-margin:18px 0 9px;text-indent:0}
-p.grp::before{content:"◎";margin-right:8px;font-size:13px;font-weight:400}
+/* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
+ *
+ * 这里只放「人教 A 版高中数学某一章某一节」才用得上的东西：
+ * 章末双标题、三档习题小标题的加宽填空、分段函数大括号、向量与根号、区间表 / 税率表 / 幂函数对照表、
+ * 8.4 位置关系的竖栏、8.5 的题记引子、第九章统计的均值上划线与求和号。
+ * 通用件（页头、左栏、正文卡、四色栏目框、例题、旁注、图、三线表、竖式分式、填空）全在 section_page.css，
+ * 不要在这里再写一遍。
+ */
+
 /* 章末「小结」「复习参考题」是同一页里的两个一级标题：第二个与上面拉开、补一道细线，
    不然两个 27px 蓝标题挨着会读成同一层。 */
 h1.sec.mid{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
-/* 复习参考题里那种长填空：教材横线约 4.4em，比正文 span.fill 的 2.4em 长一截 */
-span.fill.fill5{width:4.4em}
-/* 第一章第 4 题那四问的填空更宽（从「的」一路到「；」，约 8em） */
-span.fill.fill8{width:7.5em}
 /* 第 12（1）题那串等式：教材竖排，第二行起与等号左侧对齐（不是与「（1）」对齐） */
 p.sub.q12 span.q12b{display:inline-block;vertical-align:top;text-indent:0}
 /* 一题四小问：教材排两列，列宽各半、左边不留缩进 */
@@ -175,24 +30,15 @@ span.pw .ln{display:inline-block;flex:none;font-size:.87em;line-height:1.6;text-
 white-space:nowrap}
 /* 区间表（表 3.1-2 / 3.1-3）右列的数轴小图：按原页行高裁一条，固定高度不跟单元格撑开 */
 table.ntab.mtx td img.axis{height:34px;width:auto;display:block;margin:1px auto}
-/* 年份、成绩这种列多的表：缩字号、不换行，否则 eleven 列会把版心撑破 */
+/* 年份、成绩这种列多的表：缩字号、不换行，否则十一列会把版心撑破 */
 table.ntab.mtx.dense{font-size:13.5px;line-height:1.6}
 table.ntab.mtx.dense th,table.ntab.mtx.dense td{padding:6px 5px;white-space:nowrap}
 /* 表 3.1-5 那种「区间 + 税率 + 扣除数」：区间列居中放开，数字列右对齐 */
 table.ntab.mtx td.num{text-align:right;font-variant-numeric:tabular-nums}
-/* 3.2 起的并排多图（图 3.2-1 三幅、3.2-6/3.2-7/3.2-8 各两幅）：等高、底边对齐到 x 轴 */
-.figrow{display:flex;justify-content:center;align-items:flex-end;gap:24px;margin:18px 0 2px;clear:right}
-.figrow figure{margin:0;text-align:center}
-.figrow img{height:180px;width:auto;max-width:100%}
-/* 教材在并排图下方标（1）（2）：与图同宽的两列，跟着图注一起走 */
-p.subrow{display:flex;justify-content:space-around;max-width:430px;margin:-2px auto 16px;
-font-size:13.5px;color:#5d5d66;text-indent:0}
-p.subrow span{min-width:110px;text-align:center}
 /* 「所以／于是／即」＋同一行居中公式（例 3、例 5、例 6 的推导）：标签压左，式子居中 */
 p.eqr{display:flex;align-items:baseline;text-indent:0;margin:9px 0}
 p.eqr span.lbl{flex:none;margin-right:.7em}
 p.eqr span.rhs{flex:1;text-align:center}
-/* 例 4 的烟花照片：比「右栏绕排」的 34% 窄得多，按原页比例收窄 */
 /* 例 4 的烟花照片：教材上是竖长条绕排，题干只有三行，宽度一律到 23% 会溢出到「解」下面，
    收窄到 15% 刚好与三行题干齐高 */
 .figside.ph{width:15%}
@@ -201,8 +47,8 @@ table.ntab.t32{font-size:14.5px}
 table.ntab.t32 th{background:#eef3f9;text-align:center;font-weight:400;white-space:nowrap}
 table.ntab.t32 td{text-align:center;min-width:42px}
 table.ntab.t32 tr:first-child td{background:#eef3f9}
-/* 表 3.3-1：项目 × 五个幂函数的空白对照表。教材是整表画框线、格心居中、表头行浅蓝、
-   表题是普通黑字（不像三线表那样带底色条），且整表在「探究」框内。 */
+/* 表 3.3-1：项目 × 五个幂函数的空白对照表。教材是整表画框线、格心居中、表头行浅蓝、表题是普通黑字
+   （不像三线表那样带底色条），且整表在「探究」框内。 */
 table.ntab.t33{font-size:14.5px;border:1px solid #a8bace;margin:12px 0 16px}
 table.ntab.t33 caption{caption-side:top;background:none;border-bottom:none;
 padding:2px 0 9px;font-weight:400;color:#2b2b33}
@@ -220,16 +66,10 @@ p.eq span.eqno{margin-left:.55em;font-size:.98em}
 /* 3.4 第 4 题的三幅小图：三张并排要压到版心内，标号按三等分压在图正下方 */
 .figrow.sm{gap:28px}
 .figrow.sm img{height:130px}
-/* 按原页实宽显示的两图并排（6.1 的重力 / 浮力、第 1 / 2 题坐标纸）：不套定高，
-   各图保持自己的比例，靠 flex-end 让底部对齐。 */
-.figrow.nat img{height:auto}
-p.subrow.wide{max-width:700px}
-p.subrow.wide span{flex:1}
 /* 3 章复习参考题第 11 题：两幅供求曲线要拉开，教材上图间距接近一张图的半宽 */
 .figrow.q11{gap:64px}
-/* 向量符号（6.1 起）：有向线段 AB 画成「上方一条横线 + 右端小三角箭头」，横线长度
-   随字母数自适应（两三个字母的向量不用各写一套），箭头钉在右端、不撑行高。
-   必须显式 text-indent:0 —— text-indent 会被段落继承进来，整块右移且横线宽度算错。 */
+/* 向量符号（6.1 起）：有向线段 AB 画成「上方一条横线 + 右端小三角箭头」，横线长度随字母数自适应，
+   箭头钉在右端、不撑行高。必须显式 text-indent:0 —— text-indent 会被段落继承进来，整块右移且横线宽度算错。 */
 span.vec{position:relative;display:inline-block;line-height:1;text-indent:0;
 white-space:nowrap}
 span.vec::before{content:"";position:absolute;left:-.02em;right:.11em;top:-.05em;
@@ -239,29 +79,43 @@ border-left:.17em solid currentColor;border-top:.10em solid transparent;
 border-bottom:.10em solid transparent}
 /* 印刷体的向量单字母（a、b、c、零向量 0）：教材用黑体斜体，不加箭头 */
 span.vb{font-weight:700;font-style:italic}
-/* 6.2 起：教材正文的重点词是蓝色加粗（向量的加法、平行四边形法则），以及根号——被开方内容压在 √ 后面那条上划线下。 */
+/* 6.2 起：教材正文的重点词是蓝色加粗（向量的加法、平行四边形法则） */
 b.kw{color:#0a6b9b}
-/* 根号：被开方内容做成一个 inline-block、顶边画线——text-decoration:overline 会被里面的
+/* 根号：被开方内容做一个 inline-block、顶边画线——text-decoration:overline 会被里面的
    inline-block（向量符号）和上标切断，画出来是一段一段的虚线。 */
-span.sq{display:inline-block;border-top:1px solid currentColor;padding:0 .18em 0 .04em;
-line-height:1;vertical-align:baseline}
-/* 根号里套分式（7.3 例 1 的 √((1/2)²+(√3/2)²)）：.frac 的 display:table 会打断
-   inline-block 的行内流，横线只覆盖到第一个分式，后面那截掉到横线外。
+span.sq{display:inline;border-top:1px solid currentColor;padding:0 .18em 0 .04em;
+line-height:1;vertical-align:baseline;white-space:nowrap;text-indent:0}
+/* 根号里套分式：.frac 的 display:table 会打断 inline-block 的行内流，横线只覆盖到第一个分式，
    在 .sq 内部改回 inline-table，分式仍竖排但参与行内布局。 */
 .sq .frac{display:inline-table;vertical-align:middle}
 .sq sup,.sq sub{line-height:0;font-size:.72em}
+/* 根号套根号：内层横线会和外层横线重合，往下压一点让两条线分开 */
+.sq .sq{vertical-align:-.12em}
 .sq sup{vertical-align:.55em}
 .sq sub{vertical-align:-.25em}
-footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
-line-height:1.9}
-@media (max-width:1080px){
- .wrap{grid-template-columns:1fr;gap:0}.toc{position:static;padding:22px 0 0;display:flex;flex-wrap:wrap;gap:6px}
- .toc .ch{width:100%}.toc a{border-left:none;border:1px solid var(--line);padding:5px 10px;font-size:13px}
- article{padding:30px 24px 40px;margin-top:18px;overflow-x:hidden}
- aside.note{float:none;width:auto;margin:14px 0}
- .figrow{flex-wrap:wrap;gap:14px}
- .figrow img{height:150px}
-}
+/* 4.1 起：根指数（ⁿ√ 的 n 贴 √ 左上）与分数指数幂（a 右上角竖排 m/n）。
+   指数位的分数直接复用正文那套 .frac，只把外层缩到 .6em 并抬到指数位；
+   自己再写一套 flex 竖排会在 justify 段落里被拉宽，横线跑到 a 后面去。 */
+sup.ri{font-size:.62em;vertical-align:.6em;margin-right:-.1em;line-height:0}
+sup.px{font-size:.72em;vertical-align:.55em;line-height:0}
+span.pe{display:inline-block;font-size:.62em;vertical-align:.62em;margin:-.1em .12em -.1em .08em;
+font-style:normal;line-height:1.1;text-indent:0}
+span.pe .frac{display:inline-table;vertical-align:baseline;font-size:1em;margin:0}
+span.pe .frac .fn,span.pe .frac .fd{padding:0 .05em}
+.sq .frac,.pe .frac{text-indent:0}
+/* 括号里放竖式分式（(36/49) 的 3/2 次这种）时 1.9 的行高托不住分母，会压到下一行 */
+p.sub:has(.frac),p.eq:has(.frac),p.opt:has(.frac){line-height:2.5}
+/* 必修一 4.1 起的小节标题图是按字形 bbox 紧裁的（43px 内字高占满），
+   跟 3.x 那种留白的图不同比例，所以按字高单独定高，否则 34px 时字比 h1 还大。 */
+h2.sub .h2img{height:34px;width:auto}
+h2.sub.tight .h2img{height:24px}
+/* 表 4.1-1：两列留给学生填，要给足高度和宽度，空着也是一格 */
+table.ntab.t411 td{height:26px}
+table.ntab.t411 td:nth-child(2),table.ntab.t411 td:nth-child(4){width:132px}
+table.ntab.t411 th:first-child,table.ntab.t411 th:nth-child(3){width:150px}
+/* 四列并排的小题（练习 1、习题 1、选择题选项）：每列 24%，第 2、4 列之间留出空隙 */
+p.sub.qn4 span.qcol{width:24%}
+p.sub.opt4 span.qcol{width:24%;padding-left:1.2em}
 
 div.lawbox{display:table;overflow:hidden;border:1px solid #b9d3e6;border-radius:2px;padding:13px 24px 13px 18px;margin:16px auto 20px}
 div.lawbox p{margin:7px 0;text-indent:0}
@@ -269,7 +123,6 @@ div.lawbox p{margin:7px 0;text-indent:0}
 .lawnote .lawbox{flex:none}
 .lawnote aside.note{float:none;margin:0;width:196px;flex:none}
 p.thm{text-indent:0;color:#0a6b9b;margin:12px 0;padding-left:2em}
-.box.explore p{margin:3px 0}
 .h3num{font-weight:700;font-size:1.02em;margin:20px 0 10px;text-indent:0}
 .tag1{font-size:.86em;margin-left:.6em;vertical-align:.1em}
 .eq .frac{font-size:1em}
@@ -314,7 +167,7 @@ p.figcap.in{margin:6px 0 14px;text-indent:0}
 /* 两图并排、各带自己图注（8.5-12/13、8.5-14/15） */
 .figrow.nat .fc{text-align:center}
 
-/* 统计页（第九章）：均值上划线、大号求和号、样本数据栅格 */
+/* ── 统计页（第九章）：均值上划线、大号求和号、样本数据栅格 ───────────── */
 span.ovl{position:relative;display:inline-block;text-indent:0;line-height:1.1}
 span.ovl::after{content:"";position:absolute;left:0;right:0;top:-.04em;border-top:1px solid currentColor}
 span.big{font-size:1.9em;line-height:1;vertical-align:-.24em;margin:0 1px}
