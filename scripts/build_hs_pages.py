@@ -240,6 +240,8 @@ BOOKS = [
             ("17.1", 49, 53, "条件概率"),
             ("17.1.2", 54, 58, "全概率公式"),
             ("17.2", 61, 66, "离散型随机变量及其分布列"),
+            ("17.3.1", 67, 72, "离散型随机变量的均值"),
+            ("17.3.2", 72, 76, "离散型随机变量的方差"),
         ],
         "summaries": [
             ("16", 41, 43, "小结 · 复习参考题"),
@@ -668,6 +670,10 @@ def _reshape(sec, blocks):
         return _reshape141b2(blocks)
     if sec == "15.3.2":
         return _reshape1532b2(blocks)
+    if sec == "17.3.2":
+        return _body732b2(blocks)
+    if sec == "17.3.1":
+        return _body731b2(blocks)
     if sec == "17.2":
         return _body172b2(blocks)
     if sec == "17.1.2":
@@ -40110,13 +40116,613 @@ def _body172b2(blocks):
     return out
 
 
+# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
+def _body731b2(blocks):
+    """选必三 7.3.1 离散型随机变量的均值（教材 第 62–67 页，PDF 67–72）。
+
+    本节起页仍是 7.3 组的开头：p67 顶上先印组标题「7.3　离散型随机变量的数字特征」
+    + 一段右缩导语，再接「7.3.1」的正文（问题 1 两名射手 → 频率的平均环数 → 均值的
+    定义 → 例 1 罚球、两点分布的均值、例 2 掷骰子 → 观察框与图 7.3-1 → 探究框
+    E(X＋b)、E(aX) → 例 3 猜歌名、例 4 防洪方案 → 练习）。按 7.1.1 的口径不另印
+    「7.3.1 离散型随机变量的均值」这一行小节标题（页标题由注册表给）。
+    练习的第 1 题表在 p71 末、第 1（2）题的题干与第 2、3 题在 p72 顶上。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h, style=' style="text-align:center"'):
+        raw('<p class="eq"%s>%s</p>' % (style, h))
+
+    def boxraw(kind, tag, inner, extra=""):
+        raw('<div class="box %s"%s><div class="tag">%s</div>%s</div>'
+            % (kind, extra, tag, inner))
+
+    def qhead(rest):
+        raw('<p><span style="color:#0a6b9b;font-weight:700">问题 1</span>&nbsp;&nbsp;%s</p>'
+            % rest)
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">%s</span><span class="stem">%s</span>'
+            '</p></div>' % (no, stem))
+
+    def sol(lead, body):
+        raw('<p class="sol"><span class="lead">%s</span>%s</p>' % (lead, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def figc(src, cap, style):
+        raw('<figure class="fig" style="' + style + '">'
+            '<img src="' + src + '" alt="教材插图"><p class="figcap">' + cap + '</p></figure>')
+
+    def grid(rows, width="86%", fs=".96em"):
+        h = ['<table style="width:%s;border-collapse:collapse;margin:0 auto;font-size:%s">'
+             % (width, fs)]
+        for r in rows:
+            tds = []
+            for i, c in enumerate(r):
+                bg = "background:#d7d9ec;" if i == 0 else ""
+                tds.append('<td style="border:1px solid #8a8fb0;text-align:center;'
+                           'padding:.3em .4em;%s">%s</td>' % (bg, c))
+            h.append("<tr>" + "".join(tds) + "</tr>")
+        h.append("</table>")
+        return "".join(h)
+
+    def figtab(cap, inner):
+        raw('<div style="text-align:center;margin:.6em 0 1em">'
+            '<p style="margin:0 0 .3em;font-weight:600">%s</p>%s</div>' % (cap, inner))
+
+    fr = _frac_p
+    X_ = "<i>X</i>"
+
+    def SIG(up="n", lo="<i>i</i>=1"):
+        return ('<span class="sg"><sup>%s</sup><span>∑</span><sub>%s</sub></span>'
+                % (up, lo))
+
+    # ================================================ 组标题 + 导语
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.4em">'
+        '<p style="text-align:left;text-indent:0;font-size:1.18em;font-weight:700;'
+        'color:#1a6f6a;margin:0 0 .8em">7.3　离散型随机变量的数字特征</p>'
+        '<p class="intro">离散型随机变量的分布列全面地刻画了这个随机变量的取值规律．但在'
+        '解决有些实际问题时，直接使用分布列并不方便．例如，要比较不同班级某次考试成绩，'
+        '通常会比较平均成绩；要比较两名射箭运动员的射箭水平，一般会<em>比较</em>他们射箭的'
+        '成绩（平均环数或总环数）以及稳定性．因此，类似于研究一组数据的均值和方差，我们'
+        '也可以研究离散型随机变量的均值和方差，它们统称为随机变量的数字特征．</p></div>')
+
+    # ================================================ 问题 1
+    qhead("甲、乙两名射击运动员射中目标箭靶的环数的分布列如表 7.3-1 所示．")
+    figtab("表 7.3-1",
+           grid([["环数 <i>X</i>", "7", "8", "9", "10"],
+                 ["甲射中的概率", "0.1", "0.2", "0.3", "0.4"],
+                 ["乙射中的概率", "0.15", "0.25", "0.4", "0.2"]], width="92%"))
+    para("如何比较他们射箭水平的高低呢？")
+    para("类似两组数据的比较，首先比较击中环数的平均环数．如果平均环数相等，再看"
+         "稳定性．")
+    para("假设甲射击 <i>n</i> 次，射中 7 环、8 环、9 环和 10 环的频率分别为 "
+         + fr("<i>n</i><sub>1</sub>", "<i>n</i>") + "，" + fr("<i>n</i><sub>2</sub>", "<i>n</i>")
+         + "，" + fr("<i>n</i><sub>3</sub>", "<i>n</i>") + "，" + fr("<i>n</i><sub>4</sub>", "<i>n</i>")
+         + "，甲 <i>n</i> 次射箭射中的平均环数为")
+    eq("<i>x̄</i>＝7×" + fr("<i>n</i><sub>1</sub>", "<i>n</i>")
+       + "＋8×" + fr("<i>n</i><sub>2</sub>", "<i>n</i>") + "＋9×"
+       + fr("<i>n</i><sub>3</sub>", "<i>n</i>") + "＋10×"
+       + fr("<i>n</i><sub>4</sub>", "<i>n</i>") + "．")
+    para("当 <i>n</i> 足够大时，频率稳定于概率，所以 <i>x̄</i> 稳定于")
+    eq("7×0.1＋8×0.2＋9×0.3＋10×0.4＝9．")
+    para("即甲射中平均环数的稳定值（理论平均值）为 9，这个平均值的大小可以反映甲运动员的"
+         "射箭水平．")
+    para("同理，乙射中环数的平均值为")
+    eq("7×0.15＋8×0.25＋9×0.4＋10×0.2＝8.65．")
+    para("从平均值的角度比较，甲的射箭水平比乙高．")
+    para("一般地，若离散型随机变量 <i>X</i> 的分布列如表 7.3-2 所示，")
+    figtab("表 7.3-2",
+           grid([["<i>X</i>", "<i>x</i><sub>1</sub>", "<i>x</i><sub>2</sub>", "⋯",
+                  "<i>x</i><sub><i>n</i></sub>"],
+                 ["<i>P</i>", "<i>p</i><sub>1</sub>", "<i>p</i><sub>2</sub>", "⋯",
+                  "<i>p</i><sub><i>n</i></sub>"]], width="84%"))
+    raw('<p style="margin:.2em 0">则称</p>')
+    raw('<div style="text-align:center;margin:.85em 0">'
+        '<span style="display:inline-block;border:1px solid #c9c9e0;padding:.5em 1.6em;'
+        'border-radius:2px">'
+        '<div>E(<i>X</i>)＝<i>x</i><sub>1</sub><i>p</i><sub>1</sub>＋<i>x</i><sub>2</sub>'
+        '<i>p</i><sub>2</sub>＋⋯＋<i>x</i><sub><i>n</i></sub><i>p</i><sub><i>n</i></sub></div>'
+        '<div style="margin-top:.35em">＝' + SIG() + "<i>x</i><sub><i>i</i></sub>"
+        '<i>p</i><sub><i>i</i></sub></div></span></div>')
+    para("为随机变量 <i>X</i> 的<b>均值</b>（mean）或<b>数学期望</b>（mathematical "
+         "expectation），数学期望简称<b>期望</b>．均值是随机变量可能取值关于取值概率的加权"
+         "平均数，它综合了随机变量的取值和取值的概率，反映了随机变量取值的平均水平．")
+
+    # ================================================ 例 1
+    eg("例 1", "在篮球比赛中，罚球命中 1 次得 1 分，不中得 0 分．如果某运动员罚球命中的"
+              "概率为 0.8，那么他罚球 1 次的得分 <i>X</i> 的均值是多少？")
+    sol("分析：", "罚球有命中和不中两种可能结果，命中时 <i>X</i>＝1，不中时 <i>X</i>＝0，"
+                  "因此随机变量 <i>X</i> 服从两点分布．<i>X</i> 的均值反映了该运动员罚球 1 次"
+                  "的平均得分水平．")
+    sol("解：", "因为")
+    eq("P(<i>X</i>＝1)＝0.8，P(<i>X</i>＝0)＝0.2，")
+    raw('<p style="margin:.2em 0">所以</p>')
+    eq("E(<i>X</i>)＝0×0.2＋1×0.8＝0.8，")
+    raw('<p style="margin:.2em 0">即该运动员罚球 1 次的得分 <i>X</i> 的均值是 0.8．</p>')
+    para("一般地，如果随机变量 <i>X</i> 服从两点分布，那么")
+    eq("E(<i>X</i>)＝0×(1−<i>p</i>)＋1×<i>p</i>＝<i>p</i>．")
+
+    # ================================================ 例 2
+    eg("例 2", "抛掷一枚质地均匀的骰子，设出现的点数为 <i>X</i>，求 <i>X</i> 的均值．")
+    sol("分析：", "先求出 <i>X</i> 的分布列，再根据定义计算 <i>X</i> 的均值．")
+    sol("解：", "<i>X</i> 的分布列为")
+    eq("P(<i>X</i>＝<i>k</i>)＝" + fr("1", "6") + "，<i>k</i>＝1，2，3，4，5，6．")
+    raw('<p style="margin:.2em 0">因此，</p>')
+    eq("E(<i>X</i>)＝" + fr("1", "6") + "(1＋2＋3＋4＋5＋6)＝3.5．")
+
+    # ================================================ 观察框 + 图 7.3-1
+    boxraw("observe", "观察",
+           '<p style="text-indent:2em">掷一枚质地均匀的骰子，掷出的点数 <i>X</i> '
+           '的均值为 3.5．随机模拟这个试验，重复 60 次和重复 300 次各做 6 次，观测出现的点数并'
+           '计算平均数，根据观测值的平均数（样本均值）绘制统计图，分别如图 7.3-1（1）和（2）'
+           '所示．观察图形，在两组试验中，随机变量的均值与样本均值有何联系与区别？</p>'
+           '<figure class="fig" style="margin:.6em 0 0">'
+           '<img src="img/s731a.png" alt="教材插图"><p class="figcap">图 7.3-1</p></figure>')
+    para("观察图 7.3-1 可以发现：在这 12 组掷骰子试验中，样本均值各不相同，但它们都在掷出"
+         "点数 <i>X</i> 的均值 3.5 附近波动，且重复掷 300 次的样本均值波动幅度明显小于重复 "
+         "60 次的．")
+    para("事实上，随机变量的均值是一个确定的数，而样本均值具有随机性，它围绕随机变量的均值"
+         "波动．随着重复试验次数的增加，样本均值的波动幅度一般会越来越小．因此，我们常用随机"
+         "变量的观测值的均值去估计随机变量的均值．")
+    boxraw("explore", "探究",
+           '<p style="text-indent:2em">如果 <i>X</i> 是一个离散型随机变量，<i>X</i> 加一个'
+           '常数或乘一个常数后，其均值会怎样变化？即 E(<i>X</i>＋<i>b</i>) 和 '
+           'E(<i>aX</i>)（其中 <i>a</i>，<i>b</i> 为常数）分别与 E(<i>X</i>) 有怎样的关系？</p>')
+    para("设 <i>X</i> 的分布列为")
+    eq("P(<i>X</i>＝<i>x</i><sub><i>i</i></sub>)＝<i>p</i><sub><i>i</i></sub>，"
+       "<i>i</i>＝1，2，⋯，<i>n</i>．")
+    raw('<p style="margin:.2em 0">根据随机变量均值的定义，</p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">E(<i>X</i>＋<i>b</i>)＝'
+        '(<i>x</i><sub>1</sub>＋<i>b</i>)<i>p</i><sub>1</sub>＋(<i>x</i><sub>2</sub>＋<i>b</i>)'
+        '<i>p</i><sub>2</sub>＋⋯＋(<i>x</i><sub><i>n</i></sub>＋<i>b</i>)'
+        '<i>p</i><sub><i>n</i></sub></p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">＝(<i>x</i><sub>1</sub>'
+        '<i>p</i><sub>1</sub>＋<i>x</i><sub>2</sub><i>p</i><sub>2</sub>＋⋯＋'
+        '<i>x</i><sub><i>n</i></sub><i>p</i><sub><i>n</i></sub>)＋<i>b</i>('
+        '<i>p</i><sub>1</sub>＋<i>p</i><sub>2</sub>＋⋯＋<i>p</i><sub><i>n</i></sub>)</p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">＝E(<i>X</i>)＋<i>b</i>．</p>')
+    raw('<aside class="note" style="float:right;width:24%;margin:.2em 0 .6em 1.4em;'
+        'background:#fdf6ec;border:1px solid #e0a96d;border-radius:8px;font-size:.94em">'
+        '<p>你能给出证明吗？</p></aside>')
+    para("类似地，可以证明")
+    eq("E(<i>aX</i>)＝<i>a</i>E(<i>X</i>)．")
+    para("一般地，下面的结论成立：")
+    eq("E(<i>aX</i>＋<i>b</i>)＝<i>a</i>E(<i>X</i>)＋<i>b</i>．")
+
+    # ================================================ 例 3
+    eg("例 3", "猜歌名游戏是根据歌曲的主旋律制成的铃声来猜歌名．某嘉宾参加猜歌名节目，猜"
+              "对每首歌曲的歌名相互独立，猜对三首歌曲 A，B，C 歌名的概率及猜对时获得相应的"
+              "公益基金如表 7.3-3 所示．")
+    figtab("表 7.3-3",
+           grid([["歌曲", "A", "B", "C"],
+                 ["猜对的概率", "0.8", "0.6", "0.4"],
+                 ["获得的公益基金/元", "1 000", "2 000", "3 000"]], width="72%"))
+    raw('<p style="margin:.2em 0">规则如下：按照 A，B，C 的顺序猜，只有猜对当前歌曲的歌名'
+        '才有资格猜下一首．求嘉宾获得的公益基金总额 <i>X</i> 的分布列及均值．</p>')
+    sol("分析：", "根据规则，公益基金总额 <i>X</i> 的可能取值有四种情况：猜错 A，获得 0 元"
+                  "基金；猜对 A 而猜错 B，获得 1 000 元基金；猜对 A 和 B 而猜错 C，获得 "
+                  "3 000 元基金；A，B，C 全部猜对，获得 6 000 元基金．因此 <i>X</i> 是一个"
+                  "离散型随机变量，利用独立条件下的乘法公式可求分布列．")
+    sol("解：", "分别用 <i>A</i>，<i>B</i>，<i>C</i> 表示猜对歌曲 A，B，C 歌名的事件，则 "
+                "<i>A</i>，<i>B</i>，<i>C</i> 相互独立．")
+    eq("P(<i>X</i>＝0)＝P(<span class=ovl><i>A</i></span>)＝0.2，")
+    eq("P(<i>X</i>＝1&nbsp;000)＝P(<i>A</i><span class=ovl><i>B</i></span>)＝0.8×0.4＝0.32，")
+    eq("P(<i>X</i>＝3&nbsp;000)＝P(<i>AB</i><span class=ovl><i>C</i></span>)＝"
+       "0.8×0.6×0.6＝0.288，")
+    eq("P(<i>X</i>＝6&nbsp;000)＝P(<i>ABC</i>)＝0.8×0.6×0.4＝0.192．")
+    raw('<p style="margin:.2em 0"><i>X</i> 的分布列如表 7.3-4 所示．</p>')
+    figtab("表 7.3-4",
+           grid([["<i>X</i>", "0", "1&nbsp;000", "3&nbsp;000", "6&nbsp;000"],
+                 ["<i>P</i>", "0.2", "0.32", "0.288", "0.192"]], width="80%"))
+    raw('<aside class="note" style="float:right;width:26%;margin:0 0 .6em 1.4em;'
+        'background:#fdf6ec;border:1px solid #e0a96d;border-radius:8px;font-size:.94em">'
+        '<p>如果改变猜歌的顺序，获得公益基金的均值是否相同？如果不同，你认为哪个顺序获得'
+        '的公益基金均值最大？</p></aside>')
+    raw('<p style="margin:.2em 0"><i>X</i> 的均值为</p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">E(<i>X</i>)＝0×0.2＋'
+        '1&nbsp;000×0.32＋3&nbsp;000×0.288＋6&nbsp;000×0.192</p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">＝2&nbsp;336．</p>')
+
+    # ================================================ 例 4
+    eg("例 4", "根据天气预报，某地区近期有小洪水的概率为 0.25，有大洪水的概率为 0.01．"
+              "该地区某工地上有一台大型设备，遇到大洪水时要损失 60 000 元，遇到小洪水时要"
+              "损失 10 000 元．为保护设备，有以下 3 种方案：")
+    item("方案 1　运走设备，搬运费为 3 800 元；")
+    item("方案 2　建保护围墙，建设费为 2 000 元，但围墙只能防小洪水；")
+    item("方案 3　不采取措施．")
+    raw('<p style="margin:.2em 0">工地的领导该如何决策呢？</p>')
+    sol("分析：", "决策目标为总损失（投入费用与设备损失之和）越小越好．根据题意，各种方案"
+                  "在不同状态下的总损失如表 7.3-5 所示．")
+    raw('<div style="text-align:center;margin:.6em 0 1em">'
+        '<p style="margin:0 0 .3em;font-weight:600">表 7.3-5</p>'
+        '<table style="width:88%;border-collapse:collapse;margin:0 auto;font-size:.94em">'
+        '<tr><td rowspan="2" colspan="2" style="border:1px solid #8a8fb0;background:#d7d9ec;'
+        'text-align:center;padding:.3em">总损失/元</td>'
+        '<td colspan="3" style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em">天气状况</td></tr>'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em">大洪水</td>'
+        '<td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em">小洪水</td>'
+        '<td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.3em">没有洪水</td></tr>'
+        '<tr><td colspan="2" style="border:1px solid #8a8fb0;background:#d7d9ec;'
+        'text-align:center;padding:.3em">概率</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">0.01</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">0.25</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">0.74</td></tr>'
+        '<tr><td rowspan="3" style="border:1px solid #8a8fb0;background:#d7d9ec;'
+        'text-align:center;padding:.3em">方案</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">1</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">3 800</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">3 800</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">3 800</td></tr>'
+        '<tr><td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">2</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">62 000</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">2 000</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">2 000</td></tr>'
+        '<tr><td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">3</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">60 000</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">10 000</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.3em">0</td></tr>'
+        '</table></div>')
+    para("方案 2 和方案 3 的总损失都是随机变量，可以采用期望总损失最小的方案．")
+    sol("解：", "设方案 1、方案 2、方案 3 的总损失分别为 <i>X</i><sub>1</sub>，"
+                "<i>X</i><sub>2</sub>，<i>X</i><sub>3</sub>．")
+    para("采用方案 1，无论有无洪水，都损失 3 800 元．因此，")
+    eq("P(<i>X</i><sub>1</sub>＝3&nbsp;800)＝1．")
+    para("采用方案 2，遇到大洪水时，总损失为 2&nbsp;000＋60&nbsp;000＝62&nbsp;000 元；"
+         "没有大洪水时，总损失为 2&nbsp;000 元．因此，")
+    eq("P(<i>X</i><sub>2</sub>＝62&nbsp;000)＝0.01，P(<i>X</i><sub>2</sub>＝2&nbsp;000)"
+       "＝0.99．")
+    para("采用方案 3，")
+    eq("P(<i>X</i><sub>3</sub>＝60&nbsp;000)＝0.01，P(<i>X</i><sub>3</sub>＝10&nbsp;000)"
+       "＝0.25，P(<i>X</i><sub>3</sub>＝0)＝0.74．")
+    raw('<p style="margin:.2em 0">于是，</p>')
+    eq("E(<i>X</i><sub>1</sub>)＝3&nbsp;800，")
+    eq("E(<i>X</i><sub>2</sub>)＝62&nbsp;000×0.01＋2&nbsp;000×0.99＝2&nbsp;600，")
+    eq("E(<i>X</i><sub>3</sub>)＝60&nbsp;000×0.01＋10&nbsp;000×0.25＋0×0.74＝3&nbsp;100．")
+    para("因此，从期望损失最小的角度，应采取方案 2．")
+    para("值得注意的是，上述结论是通过比较“期望总损失”而得出的．一般地，我们可以这样来"
+         "理解“期望总损失”：如果问题中的天气状况多次发生，那么采用方案 2 将会使总损失减到"
+         "最小．不过，因为洪水是否发生以及洪水发生的大小都是随机的，所以对于个别的"
+         "一次决策，采用方案 2 也不一定是最好的．")
+
+    # ================================================ 练习
+    drill("练习")
+    raw('<p class="sub">1．已知随机变量 <i>X</i> 的分布列为</p>')
+    figtab("",
+           grid([["<i>X</i>", "1", "2", "3", "4", "5"],
+                 ["<i>P</i>", "0.1", "0.3", "0.4", "0.1", "0.1"]], width="72%"))
+    item("（1）求 E(<i>X</i>)；")
+    item("（2）求 E(3<i>X</i>＋2)．")
+    item("2．抛掷一枚硬币，规定正面向上得 1 分，反面向上得 −1 分，求得分 <i>X</i> 的均值．")
+    item("3．甲、乙两台机床生产同一种零件，它们生产的产量相同，在 1&nbsp;h 内生产出的"
+         "次品数分别为 <i>X</i><sub>1</sub>，<i>X</i><sub>2</sub>，其分布列分别为")
+    raw('<div style="display:flex;justify-content:center;gap:34px;align-items:flex-start;'
+        'margin:.6em 0 1em">'
+        '<div style="flex:0 0 40%;text-align:center">'
+        '<p style="margin:0 0 .25em;font-size:.96em">甲机床次品数的分布列</p>'
+        + grid([["<i>X</i><sub>1</sub>", "0", "1", "2", "3"],
+                ["<i>P</i>", "0.4", "0.3", "0.2", "0.1"]], width="100%", fs=".94em")
+        + '</div>'
+        '<div style="flex:0 0 40%;text-align:center">'
+        '<p style="margin:0 0 .25em;font-size:.96em">乙机床次品数的分布列</p>'
+        + grid([["<i>X</i><sub>2</sub>", "0", "1", "2"],
+                ["<i>P</i>", "0.3", "0.5", "0.2"]], width="100%", fs=".94em")
+        + '</div></div>')
+    raw('<p style="margin:.2em 0">哪台机床更好？请解释你所得出结论的实际含义．</p>')
+
+    return out
+
+def _body732b2(blocks):
+    """选必三 7.3.2 离散型随机变量的方差（教材 第 67–71 页，PDF 72–76）＋习题 7.3。
+
+    p72（教材 67）上半还是 7.3.1 的练习，下半起 7.3.2 的小节标题与导语；与 7.3.1 在
+    p72 重叠，按 6.2.1／6.2.2 的惯例处理（后一节从重叠页的下半起）。两幅柱形图
+    图 7.3-2（X）与图 7.3-3（Y）在教材里同行并排。习题 7.3 在 p76，并入本节页尾。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h, style=' style="text-align:center"'):
+        raw('<p class="eq"%s>%s</p>' % (style, h))
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def qhead(rest):
+        raw('<p><span style="color:#0a6b9b;font-weight:700">问题 2</span>&nbsp;&nbsp;%s</p>'
+            % rest)
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">%s</span><span class="stem">%s</span>'
+            '</p></div>' % (no, stem))
+
+    def sol(lead, body):
+        raw('<p class="sol"><span class="lead">%s</span>%s</p>' % (lead, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def grid(rows, width="86%", fs=".96em"):
+        h = ['<table style="width:%s;border-collapse:collapse;margin:0 auto;font-size:%s">'
+             % (width, fs)]
+        for r in rows:
+            tds = []
+            for i, c in enumerate(r):
+                bg = "background:#d7d9ec;" if i == 0 else ""
+                tds.append('<td style="border:1px solid #8a8fb0;text-align:center;'
+                           'padding:.3em .4em;%s">%s</td>' % (bg, c))
+            h.append("<tr>" + "".join(tds) + "</tr>")
+        h.append("</table>")
+        return "".join(h)
+
+    def figtab(cap, inner):
+        raw('<div style="text-align:center;margin:.6em 0 1em">'
+            '<p style="margin:0 0 .3em;font-weight:600">%s</p>%s</div>' % (cap, inner))
+
+    def sidetabs(cap1, t1, cap2, t2):
+        raw('<div style="display:flex;justify-content:center;gap:30px;align-items:flex-start;'
+            'margin:.5em 0 1.1em">'
+            '<div style="flex:0 0 42%;text-align:center">'
+            '<p style="margin:0 0 .25em;font-weight:600">' + cap1 + '</p>' + t1 + '</div>'
+            '<div style="flex:0 0 42%;text-align:center">'
+            '<p style="margin:0 0 .25em;font-weight:600">' + cap2 + '</p>' + t2
+            + '</div></div>')
+
+    fr = _frac_p
+
+    def SIG(up="n", lo="<i>i</i>=1"):
+        return ('<span class="sg"><sup>%s</sup><span>∑</span><sub>%s</sub></span>'
+                % (up, lo))
+
+    def sqf(x):
+        """根号套住参数（√D(X) 这种，横线要压到括号上）。"""
+        return ('<span style="white-space:nowrap">√<span class="ovl" '
+                'style="margin-left:.02em">%s</span></span>' % x)
+
+    # ================================================ 导语
+    para("随机变量的均值是一个重要的数字特征，它反映了随机变量取值的平均水平或分布的"
+         "“集中趋势”．因为随机变量的取值围绕其均值波动，而随机变量的均值无法反映波动幅度"
+         "的大小．所以我们还需要寻找反映随机变量取值波动大小的数字特征．")
+
+    # ================================================ 问题 2
+    qhead("从两名同学中挑出一名代表班级参加射击比赛．根据以往的成绩记录，甲、乙两名同学"
+          "击中目标靶的环数 <i>X</i> 和 <i>Y</i> 的分布列如表 7.3-6 和表 7.3-7 所示．")
+    sidetabs("表 7.3-6",
+             grid([["<i>X</i>", "6", "7", "8", "9", "10"],
+                   ["<i>P</i>", "0.09", "0.24", "0.32", "0.28", "0.07"]],
+                  width="100%", fs=".92em"),
+             "表 7.3-7",
+             grid([["<i>Y</i>", "6", "7", "8", "9", "10"],
+                   ["<i>P</i>", "0.07", "0.22", "0.38", "0.30", "0.03"]],
+                  width="100%", fs=".92em"))
+    para("如何评价这两名同学的射击水平？")
+    para("通过计算可得，")
+    eq("E(<i>X</i>)＝8，E(<i>Y</i>)＝8．")
+    para("因为两个均值相等，所以根据均值不能区分这两名同学的射击水平．")
+    para("评价射击水平，除了要了解击中环数的均值外，还要考虑稳定性，即击中环数的离散"
+         "程度．图 7.3-2 和图 7.3-3 分别是 <i>X</i> 和 <i>Y</i> 的概率分布图，比较两个图形，"
+         "可以发现乙同学的射击成绩更集中于 8 环，即乙同学的射击成绩更稳定．")
+    raw('<div style="display:flex;justify-content:center;gap:34px;align-items:flex-start;'
+        'margin:.6em 0 1.1em">'
+        '<figure class="fig" style="flex:0 0 42%;margin:0">'
+        '<img src="img/s731b.png" alt="教材插图"><p class="figcap">图 7.3-2</p></figure>'
+        '<figure class="fig" style="flex:0 0 42%;margin:0">'
+        '<img src="img/s731c.png" alt="教材插图"><p class="figcap">图 7.3-3</p></figure></div>')
+
+    # ================================================ 思考框
+    boxraw("think", "思考",
+           '<p style="text-indent:2em">怎样定量刻画离散型随机变量取值的离散程度？</p>')
+    para("我们知道，样本方差可以度量一组样本数据的离散程度，它是通过计算所有数据与样本"
+         "均值的“偏差平方的平均值”来实现的．一个自然的问题是，随机变量的离散程度能否用可能"
+         "取值与均值的“偏差平方的平均值”来度量呢？")
+    para("设离散型随机变量 <i>X</i> 的分布列如表 7.3-8 所示．")
+    figtab("表 7.3-8",
+           grid([["<i>X</i>", "<i>x</i><sub>1</sub>", "<i>x</i><sub>2</sub>", "⋯",
+                  "<i>x</i><sub><i>n</i></sub>"],
+                 ["<i>P</i>", "<i>p</i><sub>1</sub>", "<i>p</i><sub>2</sub>", "⋯",
+                  "<i>p</i><sub><i>n</i></sub>"]], width="84%"))
+    para("考虑 <i>X</i> 所有可能取值 <i>x</i><sub><i>i</i></sub> 与 E(<i>X</i>) 的偏差的平方 "
+         "(<i>x</i><sub>1</sub>−E(<i>X</i>))<sup>2</sup>，"
+         "(<i>x</i><sub>2</sub>−E(<i>X</i>))<sup>2</sup>，⋯，"
+         "(<i>x</i><sub><i>n</i></sub>−E(<i>X</i>))<sup>2</sup>．因为 <i>X</i> 取每个值的"
+         "概率不尽相同，所以我们用偏差平方关于取值概率的加权平均，来度量随机变量 <i>X</i> "
+         "取值与其均值 E(<i>X</i>) 的偏离程度．我们称")
+    raw('<div style="text-align:center;margin:.85em 0">'
+        '<span style="display:inline-block;border:1px solid #c9c9e0;padding:.5em 1.6em;'
+        'border-radius:2px">'
+        '<div>D(<i>X</i>)＝(<i>x</i><sub>1</sub>−E(<i>X</i>))<sup>2</sup>'
+        '<i>p</i><sub>1</sub>＋(<i>x</i><sub>2</sub>−E(<i>X</i>))<sup>2</sup>'
+        '<i>p</i><sub>2</sub>＋⋯＋(<i>x</i><sub><i>n</i></sub>−E(<i>X</i>))<sup>2</sup>'
+        '<i>p</i><sub><i>n</i></sub></div>'
+        '<div style="margin-top:.35em">＝' + SIG() + '(<i>x</i><sub><i>i</i></sub>−E(<i>X</i>))'
+        '<sup>2</sup><i>p</i><sub><i>i</i></sub></div></span></div>')
+    para("为随机变量 <i>X</i> 的<b>方差</b>（variance），有时也记为 <i>Var</i>(<i>X</i>)，"
+         "并称 " + sqf("D(<i>X</i>)") + " 为随机变量 <i>X</i> 的<b>标准差</b>"
+         "（standard deviation），记为 <i>σ</i>(<i>X</i>)．")
+    para("随机变量的方差和标准差都可以度量随机变量取值与其均值的偏离程度，反映了随机变量"
+         "取值的离散程度．方差或标准差越小，随机变量的取值越集中；方差或标准差越大，随机"
+         "变量的取值越分散．")
+    para("现在，可以用两名同学射击成绩的方差和标准差来刻画他们射击成绩的稳定性．由方差和"
+         "标准差的定义，两名同学射击成绩的方差和标准差分别为")
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">D(<i>X</i>)＝'
+        + SIG("10", "<i>i</i>=6") + '(<i>i</i>−8)<sup>2</sup>P(<i>X</i>＝<i>i</i>)＝1.16，'
+        + sqf("D(<i>X</i>)") + '≈1.077；</p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">D(<i>Y</i>)＝'
+        + SIG("10", "<i>i</i>=6") + '(<i>i</i>−8)<sup>2</sup>P(<i>Y</i>＝<i>i</i>)＝0.92，'
+        + sqf("D(<i>Y</i>)") + '≈0.959．</p>')
+    raw('<p style="margin:.2em 0">因为 D(<i>Y</i>)&lt;D(<i>X</i>)（等价地，'
+        + sqf("D(<i>Y</i>)") + "&lt;" + sqf("D(<i>X</i>)")
+        + '），所以随机变量 <i>Y</i> 的取值相对更集中，即乙同学的射击成绩相对更稳定．</p>')
+    para("在方差的计算中，利用下面的结论经常可以使计算简化．")
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">D(<i>X</i>)＝'
+        + SIG() + '(<i>x</i><sub><i>i</i></sub>−E(<i>X</i>))<sup>2</sup>'
+        '<i>p</i><sub><i>i</i></sub></p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">＝' + SIG()
+        + '(<i>x</i><sub><i>i</i></sub><sup>2</sup>−2E(<i>X</i>)<i>x</i><sub><i>i</i></sub>'
+        '＋(E(<i>X</i>))<sup>2</sup>)<i>p</i><sub><i>i</i></sub></p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">＝' + SIG()
+        + '<i>x</i><sub><i>i</i></sub><sup>2</sup><i>p</i><sub><i>i</i></sub>−2E(<i>X</i>)'
+        + SIG() + '<i>x</i><sub><i>i</i></sub><i>p</i><sub><i>i</i></sub>＋(E(<i>X</i>))'
+        '<sup>2</sup>' + SIG() + '<i>p</i><sub><i>i</i></sub></p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">＝' + SIG()
+        + '<i>x</i><sub><i>i</i></sub><sup>2</sup><i>p</i><sub><i>i</i></sub>−(E(<i>X</i>))'
+        '<sup>2</sup>．</p>')
+    para("方差描述随机变量取值的离散程度，了解方差的性质，除了简化计算外，还有助于更好"
+         "地理解其本质．")
+
+    # ================================================ 探究框 + 性质
+    boxraw("explore", "探究",
+           '<p style="text-indent:2em">离散型随机变量 <i>X</i> 加上一个常数，方差会有怎样的'
+           '变化？离散型随机变量 <i>X</i> 乘以一个常数，方差又有怎样的变化？它们和期望的性质'
+           '有什么不同？</p>')
+    para("离散型随机变量 <i>X</i> 加上一个常数 <i>b</i>，其均值也相应加上常数 <i>b</i>，"
+         "故不改变 <i>X</i> 与其均值的离散程度，方差保持不变，即")
+    eq("D(<i>X</i>＋<i>b</i>)＝D(<i>X</i>)．")
+    para("而离散型随机变量 <i>X</i> 乘以一个常数 <i>a</i>，其方差变为原方差的 <i>a</i>"
+         "<sup>2</sup> 倍，即")
+    eq("D(<i>aX</i>)＝<i>a</i><sup>2</sup>D(<i>X</i>)．")
+    para("一般地，可以证明下面的结论成立：")
+    eq("D(<i>aX</i>＋<i>b</i>)＝<i>a</i><sup>2</sup>D(<i>X</i>)．")
+
+    # ================================================ 例 5
+    eg("例 5", "抛掷一枚质地均匀的骰子，求掷出的点数 <i>X</i> 的方差．")
+    sol("解：", "随机变量 <i>X</i> 的分布列为")
+    eq("P(<i>X</i>＝<i>k</i>)＝" + fr("1", "6") + "，<i>k</i>＝1，2，3，4，5，6．")
+    raw('<p style="margin:.2em 0">因为</p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">E(<i>X</i>)＝'
+        + fr("7", "2") + "，" + SIG("6", "<i>k</i>=1")
+        + '(<i>k</i><sup>2</sup>×' + fr("1", "6") + ')＝' + fr("1", "6")
+        + "(1<sup>2</sup>＋2<sup>2</sup>＋3<sup>2</sup>＋4<sup>2</sup>＋5<sup>2</sup>＋6"
+        '<sup>2</sup>)＝' + fr("91", "6") + "，</p>")
+    raw('<p style="margin:.2em 0">所以</p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">D(<i>X</i>)＝'
+        + SIG("6", "<i>k</i>=1") + '(<i>k</i><sup>2</sup>×' + fr("1", "6") + ')−('
+        + fr("7", "2") + ')<sup>2</sup>＝' + fr("35", "12") + "．</p>")
+
+    # ================================================ 例 6
+    eg("例 6", "投资 A，B 两种股票，每股收益的分布列分别如表 7.3-9 和表 7.3-10 所示．")
+    sidetabs("表 7.3-9　股票 A 收益的分布列",
+             grid([["收益 <i>X</i>/元", "−1", "0", "2"],
+                   ["概率", "0.1", "0.3", "0.6"]], width="100%", fs=".92em"),
+             "表 7.3-10　股票 B 收益的分布列",
+             grid([["收益 <i>Y</i>/元", "0", "1", "2"],
+                   ["概率", "0.3", "0.4", "0.3"]], width="100%", fs=".92em"))
+    item("（1）投资哪种股票的期望收益大？")
+    item("（2）投资哪种股票的风险较高？")
+    sol("分析：", "股票投资收益是随机变量，期望收益就是随机变量的均值．投资风险是指收益的"
+                  "不确定性，在两种股票期望收益相差不大的情况下，可以用收益的方差来度量它们"
+                  "的投资风险高低，方差越大风险越高，方差越小风险越低．")
+    raw('<aside class="note" style="float:right;width:26%;margin:.2em 0 .6em 1.4em;'
+        'background:#f2f2fb;border:1px solid #b9b9d6;border-radius:8px;font-size:.94em">'
+        '<p>在实际中，可以选择适当的比例投资两种股票，使期望收益最大或风险最小．</p></aside>')
+    sol("解：", "（1）股票 A 和股票 B 投资收益的期望分别为")
+    eq("E(<i>X</i>)＝(−1)×0.1＋0×0.3＋2×0.6＝1.1，")
+    eq("E(<i>Y</i>)＝0×0.3＋1×0.4＋2×0.3＝1．")
+    para("因为 E(<i>X</i>)&gt;E(<i>Y</i>)，所以投资股票 A 的期望收益较大．")
+    raw('<p style="margin:.2em 0">（2）股票 A 和股票 B 投资收益的方差分别为</p>')
+    eq("D(<i>X</i>)＝(−1)<sup>2</sup>×0.1＋0<sup>2</sup>×0.3＋2<sup>2</sup>×0.6−1.1"
+       "<sup>2</sup>＝1.29，")
+    eq("D(<i>Y</i>)＝0<sup>2</sup>×0.3＋1<sup>2</sup>×0.4＋2<sup>2</sup>×0.3−1<sup>2</sup>"
+       "＝0.6．")
+    raw('<p style="margin:.2em 0">因为 E(<i>X</i>) 和 E(<i>Y</i>) 相差不大，且 D(<i>X</i>)'
+        '&gt;D(<i>Y</i>)，所以投资股票 A 比投资股票 B 的风险高．</p>')
+    raw('<div style="clear:both"></div>')
+    para("随机变量的方差是一个重要的数字特征，它刻画了随机变量的取值与其均值的偏离程度，"
+         "或者说反映随机变量取值的离散程度．在不同的实际问题背景中，方差可以有不同的解释．"
+         "例如，如果随机变量是某项技能的测试成绩，那么方差的大小反映了技能的稳定性；如果"
+         "随机变量是加工某种产品的误差，那么方差的大小反映了加工的精度；如果随机变量是风险"
+         "投资的收益，那么方差的大小反映了投资风险的高低；等等．")
+
+    # ================================================ 练习
+    drill("练习")
+    raw('<p class="sub">1．已知随机变量 <i>X</i> 的分布列为</p>')
+    figtab("",
+           grid([["<i>X</i>", "1", "2", "3", "4"],
+                 ["<i>P</i>", "0.2", "0.3", "0.4", "0.1"]], width="66%"))
+    item("求 D(<i>X</i>) 和 <i>σ</i>(2<i>X</i>＋7)．")
+    item("2．若随机变量 <i>X</i> 满足 P(<i>X</i>＝<i>c</i>)＝1，其中 <i>c</i> 为常数，"
+         "求 D(<i>X</i>)．")
+    item("3．甲、乙两个班级同学分别目测数学教科书的长度，其误差 <i>X</i> 和 <i>Y</i>"
+         "（单位：cm）的分布列如下：")
+    sidetabs("甲班的目测误差分布列",
+             grid([["<i>X</i>", "−2", "−1", "0", "1", "2"],
+                   ["<i>P</i>", "0.1", "0.2", "0.4", "0.2", "0.1"]],
+                  width="100%", fs=".92em"),
+             "乙班的目测误差分布列",
+             grid([["<i>Y</i>", "−2", "−1", "0", "1", "2"],
+                   ["<i>P</i>", "0.05", "0.15", "0.6", "0.15", "0.05"]],
+                  width="100%", fs=".92em"))
+    raw('<p style="margin:.2em 0">先直观判断 <i>X</i> 和 <i>Y</i> 的分布哪一个离散程度大，'
+        '再分别计算 <i>X</i> 和 <i>Y</i> 的方差，验证你的判断．</p>')
+
+    # ================================================ 习题 7.3
+    drill("习题 7.3")
+    raw('<h2 class="sub">复习巩固</h2>')
+    item("1．某品牌手机投放市场，每部手机可能发生按定价售出、打折后售出、没有售出而收回"
+         "三种情况．按定价售出每部利润 100 元，打折后售出每部利润 0 元，没有售出而收回每部"
+         "利润 −300 元．据市场分析，发生这三种情况的概率分别为 0.6，0.3，0.1．求每部手机"
+         "利润的均值和方差．")
+    item("2．现要发行 10&nbsp;000 张彩票，其中中奖金额为 2 元的彩票 1&nbsp;000 张，"
+         "10 元的彩票 300 张，50 元的彩票 100 张，100 元的彩票 50 张，1&nbsp;000 元的彩票 "
+         "5 张．1 张彩票中奖金额的均值是多少元？")
+    item("3．随机变量 <i>X</i> 的分布列为 P(<i>X</i>＝0)＝0.2，P(<i>X</i>＝1)＝<i>a</i>，"
+         "P(<i>X</i>＝2)＝<i>b</i>．若 E(<i>X</i>)＝1，求 <i>a</i> 和 <i>b</i>．")
+    item("4．在单项选择题中，每道题有四个选项，其中仅有一个选项正确．如果从四个选项中"
+         "随机选一个，选对的概率为 0.25．请给选对和选错分别赋予合适的分值，使得随机选择时"
+         "得分的均值为 0．")
+    item("5．证明：D(<i>aX</i>＋<i>b</i>)＝<i>a</i><sup>2</sup>D(<i>X</i>)．")
+    raw('<h2 class="sub">综合运用</h2>')
+    item("6．有 A 和 B 两道谜语，张某猜对 A 谜语的概率为 0.8，猜对得奖金 10 元；猜对 B "
+         "谜语的概率为 0.5，猜对得奖金 20 元．规则规定：只有在猜对第一道谜语的情况下，"
+         "才有资格猜第二道．如果猜谜顺序由张某选择，他应该选择先猜哪一道谜语？")
+    item("7．甲、乙两种品牌的手表，它们的日走时误差分别为 <i>X</i> 和 <i>Y</i>"
+         "（单位：s），其分布列为")
+    sidetabs("甲品牌的走时误差分布列",
+             grid([["<i>X</i>", "−1", "0", "1"],
+                   ["<i>P</i>", "0.1", "0.8", "0.1"]], width="100%", fs=".92em"),
+             "乙品牌的走时误差分布列",
+             grid([["<i>Y</i>", "−2", "−1", "0", "1", "2"],
+                   ["<i>P</i>", "0.1", "0.2", "0.4", "0.2", "0.1"]],
+                  width="100%", fs=".92em"))
+    raw('<p style="margin:.2em 0">试比较甲、乙两种品牌手表的性能．</p>')
+    raw('<h2 class="sub">拓广探索</h2>')
+    item("8．设 E(<i>X</i>)＝<i>μ</i>，<i>a</i> 是不等于 <i>μ</i> 的常数，探究 <i>X</i> "
+         "相对于 <i>μ</i> 的偏离程度与 <i>X</i> 相对于 <i>a</i> 的偏离程度的大小关系，并"
+         "说明结论的意义．")
+
+    return out
+
 if __name__ == "__main__":
     only = sys.argv[1] if len(sys.argv) > 1 else None
     if not only:
-        # 全量重建时先清掉上一轮的裁图：整节推行线、图块坐标会变，旧图不会有人删，
-        # 目录里就会攒下一堆没人引用的 fig-pXX-xxx.png（合并图之后尤其明显）。
-        for f in (OUT / "img").glob("*.png"):
-            f.unlink()
+        # 全量重建**不再清空 img/**。这批节图里有一部分是 E:\Temp 下一次性裁图脚本的产物，
+        # 构建脚本重放不出来；曾经因为开头的 unlink 把 130 张图删光，靠重放裁图脚本才补回。
+        # 目录里多几张没人引用的旧图无伤大雅，误删却是不可逆的。收尾时只报一次孤儿图，
+        # 要清理由人决定。
+        pass
     for bk in BOOKS:
         use_book(bk)
         for s, a, b, t in SECTIONS:
