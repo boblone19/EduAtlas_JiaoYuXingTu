@@ -199,6 +199,7 @@ BOOKS = [
         },
         "sections": [
             ("14.1", 6, 14, "数列的概念"),
+            ("15.1.1", 64, 69, "变化率问题"),
             ("14.4", 49, 57, "数学归纳法"),
             ("14.3.2", 39, 46, "等比数列的前 n 项和公式"),
             ("14.3.1", 32, 39, "等比数列的概念"),
@@ -630,6 +631,8 @@ def _reshape(sec, blocks):
         return _reshape_1332(blocks)
     if sec == "14.1":
         return _reshape141b2(blocks)
+    if sec == "15.1.1":
+        return _reshape1511b2(blocks)
     if sec == "14.4":
         return _reshape144b2(blocks)
     if sec == "14.3.2":
@@ -34502,6 +34505,352 @@ def _sum14(blocks):
             + '<span class="frac sm" style="margin:0;vertical-align:middle">'
               '<span class="fn">1−√5</span><span class="fd">2</span></span>'
             + "］<sup>" + N_ + "</sup>"))
+
+    return out
+
+def _reshape1511b2(blocks):
+    """选必二 5.1.1 变化率问题（教材 第 59–64 页，PDF 64–69）。
+
+    本节是第五章开篇：章头（第五章 一元函数的导数及其应用，教材 第 58 页，p63 那页
+    左下有一张跳水台大照片、导语绕排）按既定口径并进本节首屏，只放标题 + 四段导语，
+    章首照片不入页（与 4.1 一致）。
+
+    正文两个「问题」（问题1 跳水运动员的速度 / 问题2 抛物线的切线的斜率）各带
+    探究框、观察框与一张表；表 5.1-1 跨 p65–66 两页（结构行在 p65，数值续表在 p66）。
+    抽取稿的坏法：
+      ① 平均速度符号 v̄ 抽成「v珔」，全篇按上划线重写；
+      ② 分式一律塌成 `h（0.0.22）--h0（0）` 这种串，逐处按原式重建；
+      ③ 极限式 `limh（1+Δt）-h（1）` 的 `Δt→0` 被甩到下一段首，要按 lim 下方带
+         `Δt→0` 的竖排结构重建（站内没有 lim 记号样式，本节自带一份）。
+    图：p67 的图 5.1-1（抛物线 f(x)=x² 的割线与切线，在观察框内）与 p69 的
+    图 5.1-2（h(t) 图象，在思考框内）。图 5.1-2 自带米黄底，裁进来后要把底色
+    刷成思考框的底色，否则框里会浮出一块深黄方块。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def _ind(h):
+        """框内段落补回首行缩进：教材框里的正文是缩进两字的，.box 内 p 未吃到全局缩进。"""
+        return h.replace("<p>", '<p style="text-indent:2em">')
+
+    def think(h):
+        boxraw("think", "思考", _ind(h))
+
+    def explore(h):
+        boxraw("explore", "探究", _ind(h))
+
+    def observe(h):
+        boxraw("observe", "观察", _ind(h))
+
+    def pnote(h):
+        raw('<aside class="note" style="background:#f4f2fb;border:1px solid #ded9f0;'
+            'border-radius:10px"><p>%s</p></aside>' % h)
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def prob(t):
+        raw('<p style="margin:1.25em 0 .5em;font-weight:700;color:#0a4f92;font-size:1.02em">'
+            '%s</p>' % t)
+
+    def crop_tint(page, rect, name, tint=None):
+        """按页坐标裁一张图；`tint` 是框底色，把图里框底色刷成它（图 5.1-2 用）。"""
+        src = _crop(page, rect, name, pad=0)
+        if tint:
+            from PIL import Image
+            p = OUT / "img" / name
+            im = Image.open(p).convert("RGB")
+            px = im.load()
+            for yy in range(im.height):
+                for xx in range(im.width):
+                    if min(px[xx, yy]) > 196:
+                        px[xx, yy] = tint
+            im.save(p)
+        return src
+
+    def FF(n, d):
+        return ('<span class="frac"><span class="fn">%s</span>'
+                '<span class="fd">%s</span></span>' % (n, d))
+
+    def lim(sub):
+        """极限记号：lim 与下方趋近式竖排、行高压到 1，整体下沉让 lim 基线落回正文基线。"""
+        return ('<span style="display:inline-block;vertical-align:-.38em;text-align:center;'
+                'line-height:.95;margin:0 .1em 0 0">'
+                '<span style="display:block;line-height:1">lim</span>'
+                '<span style="display:block;font-size:.58em;line-height:1;margin-top:-.05em">'
+                '%s</span></span>' % sub)
+
+    H_ = "<i>h</i>"
+    T_ = "<i>t</i>"
+    F_ = "<i>f</i>"
+    X_ = "<i>x</i>"
+    K_ = "<i>k</i>"
+    V_ = "<i>v</i>"
+    P_ = "<i>P</i>"
+    VB = ('<span style="border-top:1px solid currentColor;padding-top:.04em">%s</span>'
+          % V_)
+    DT = "Δ" + T_
+    DX = "Δ" + X_
+    DY = "Δ<i>y</i>"
+    H0 = H_ + "(%s)" % T_
+    H1 = H_ + "(%s)" % "1"
+    F1 = F_ + "(1)"
+    X2 = X_ + "<sup>2</sup>"
+
+    # ================================================ 章头
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.6em">'
+        '<p style="font-size:1.18em;font-weight:700;color:#1a6f6a;margin:0 0 .8em">'
+        '第五章　一元函数的导数及其应用</p>'
+        '<p class="intro">为了描述现实世界中的运动、变化现象，在数学中引入了函数．'
+        '刻画静态现象的数与刻画动态现象的函数都是数学中非常重要的概念．在对函数的'
+        '深入研究中，数学家创立了微积分，这是具有划时代意义的伟大创造，被誉为数学史'
+        '上的里程碑．</p>'
+        '<p class="intro">微积分的创立与处理四类科学问题直接相关．一是已知物体运动的'
+        '路程关于时间的函数，求物体在任意时刻的速度与加速度，反之，已知物体的加速度'
+        '关于时间的函数，求速度与路程；二是求曲线的切线；三是求函数的最大值与最小值；'
+        '四是求长度、面积、体积和重心等．历史上科学家们对这些问题的兴趣和研究经久'
+        '不衰，终于在 17 世纪中叶，牛顿和莱布尼茨在前人探索与研究的基础上，凭着他们'
+        '敏锐的直觉和丰富的想象力，各自独立地创立了微积分．</p>'
+        '<p class="intro">导数是微积分的核心内容之一，是现代数学的基本概念，蕴含着'
+        '微积分的基本思想；导数定量地刻画了函数的局部变化，是研究函数增减、变化快慢、'
+        '最大（小）值等性质的基本工具，因而在解决诸如增长率、膨胀率、效率、密度、'
+        '速度、加速度等实际问题中有着广泛应用．</p>'
+        '<p class="intro">在本章，我们将通过丰富的实际背景和具体实例，学习导数的概念'
+        '和导数的基本运算，体会导数的内涵与思想，感悟极限的思想．通过具体实例感受'
+        '导数在研究函数和解决实际问题中的作用，体会导数的意义．</p></div>')
+
+    # ================================================ 节首
+    para('在必修第一册中，我们研究了函数的单调性，并利用函数单调性等知识定性地'
+         '研究了一次函数、指数函数、对数函数增长速度的差异，知道“对数增长”是越来越'
+         '慢的，“指数爆炸”比“直线上升”快得多．进一步地，能否精确定量地刻画变化速度'
+         '的快慢呢？下面我们就来研究这个问题．')
+
+    # ------------------------------------------------ 问题1
+    prob('问题1　跳水运动员的速度')
+    explore('<p>在一次跳水运动中，某运动员在运动过程中的重心相对于水面的高度 '
+            '<i>h</i>（单位：m）与起跳后的时间 <i>t</i>（单位：s）存在函数关系</p>'
+            '<p class="eq" style="margin:.4em 0">%s＝−4.9%s<sup>2</sup>+2.8%s+11．</p>'
+            '<p>如何描述运动员从起跳到入水的过程中运动的快慢程度呢？</p>'
+            % (H0, T_, T_))
+    para('直觉告诉我们，运动员从起跳到入水的过程中，在上升阶段运动得越来越慢，'
+         '在下降阶段运动得越来越快．我们可以把整个运动时间段分成许多小段，用运动员'
+         '在每段时间内的平均速度 %s 近似地描述他的运动状态．' % VB)
+    para('例如，在 0≤<i>t</i>≤0.2 这段时间里，')
+    eq('%s＝%s＝1.82（m/s）；' % (
+        VB, FF("%s(0.2)−%s(0)" % (H_, H_), "0.2−0")))
+    para('在 1≤<i>t</i>≤1.5 这段时间里，')
+    eq('%s＝%s＝−9.45（m/s）．' % (
+        VB, FF("%s(1.5)−%s(1)" % (H_, H_), "1.5−1")))
+    para('一般地，在 <i>t</i><sub>1</sub>≤<i>t</i>≤<i>t</i><sub>2</sub> 这段时间里，')
+    eq('%s＝%s＝−4.9(<i>t</i><sub>1</sub>+<i>t</i><sub>2</sub>)+2.8．' % (
+        VB, FF("%s(<i>t</i><sub>2</sub>)−%s(<i>t</i><sub>1</sub>)" % (H_, H_),
+               "<i>t</i><sub>2</sub>−<i>t</i><sub>1</sub>")))
+
+    # ------------------------------------------------ 瞬时速度
+    think('<p>计算运动员在 0≤<i>t</i>≤%s 这段时间里的平均速度，你发现了什么？'
+          '你认为用平均速度描述运动员的运动状态有什么问题吗？</p>'
+          % FF("4", "7"))
+    para('我们发现，运动员在 0≤<i>t</i>≤%s 这段时间里的平均速度为 0．显然，'
+         '在这段时间内，运动员并不处于静止状态．因此，用平均速度不能准确反映运动员'
+         '在这一时间段里的运动状态．' % FF("4", "7"))
+    para('为了精确刻画运动员的运动状态，需要引入<b class="kw">瞬时速度</b>的概念．'
+         '我们把物体在某一时刻的速度称为瞬时速度（instantaneous velocity）．')
+    explore('<p>瞬时速度与平均速度有什么关系？你能利用这种关系求运动员在 '
+            '<i>t</i>＝1&nbsp;s 时的瞬时速度吗？</p>')
+    pnote('用运动变化的观点研究问题是微积分的重要思想．')
+    para('设运动员在 <i>t</i><sub>0</sub> 时刻附近某一时间段内的平均速度是 %s，'
+         '可以想象，如果不断缩短这一时间段的长度，那么 %s 将越来越趋近于运动员在 '
+         '<i>t</i><sub>0</sub> 时刻的瞬时速度．' % (VB, VB))
+    para('为了求运动员在 <i>t</i>＝1 时的瞬时速度，我们在 <i>t</i>＝1 之后或之前，'
+         '任意取一个时刻 1+%s，%s 是时间改变量，可以是正值，也可以是负值，但不为 0．'
+         '当 %s＞0 时，1+%s 在 1 之后；当 %s＜0 时，1+%s 在 1 之前．当 %s＞0 时，'
+         '把运动员在时间段［1，1+%s］内近似看成做匀速直线运动，计算时间段［1，1+%s］'
+         '内的平均速度 %s，用平均速度 %s 近似表示运动员在 <i>t</i>＝1 时的瞬时速度．'
+         '当 %s＜0 时，在时间段［1+%s，1］内可作类似处理．为了提高近似表示的精确度，'
+         '我们不断缩短时间间隔，得到如下表格（表 5.1-1）．'
+         % (DT, DT, DT, DT, DT, DT, DT, DT, DT, VB, VB, DT, DT))
+
+    # 表 5.1-1（结构行）
+    cellL = (VB + "＝" + FF("%s(1)−%s(1+%s)" % (H_, H_, DT), "1−(1+%s)" % DT)
+             + "<br>＝" + FF("4.9(%s)<sup>2</sup>+7%s" % (DT, DT), "−%s" % DT)
+             + "<br>＝−4.9" + DT + "−7")
+    cellR = (VB + "＝" + FF("%s(1+%s)−%s(1)" % (H_, DT, H_), "(1+%s)−1" % DT)
+             + "<br>＝" + FF("−4.9(%s)<sup>2</sup>−7%s" % (DT, DT), DT)
+             + "<br>＝−4.9" + DT + "−7")
+    raw('<p class="tabcap" style="text-align:center;text-indent:0;margin:18px 0 0">'
+        '表 5.1-1</p>')
+    raw('<table class="ntab t51" style="width:100%;font-size:.9em;line-height:1.4;'
+        'margin:6px 0 4px">'
+        '<colgroup><col style="width:12%"><col><col style="width:12%"><col></colgroup>'
+        '<tr><th colspan="2">当 ' + DT + '＜0 时，在时间段［1+' + DT + '，1］内</th>'
+        '<th colspan="2">当 ' + DT + '＞0 时，在时间段［1，1+' + DT + '］内</th></tr>'
+        '<tr><td>' + DT + '</td><td>' + cellL + '</td>'
+        '<td>' + DT + '</td><td>' + cellR + '</td></tr></table>')
+    # 续表（数值）
+    raw('<p style="text-align:right;margin:.2em 0 .3em;font-size:.86em;color:#6a6a76">续表</p>')
+    rows = [("−0.01", "−6.951", "0.01", "−7.049"),
+            ("−0.001", "−6.995 1", "0.001", "−7.004 9"),
+            ("−0.000 1", "−6.999 51", "0.000 1", "−7.000 49"),
+            ("−0.000 01", "−6.999 951", "0.000 01", "−7.000 049"),
+            ("−0.000 001", "−6.999 995 1", "0.000 001", "−7.000 004 9")]
+    trs = []
+    for a, b, c, d in rows:
+        trs.append('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (a, b, c, d))
+    trs.append('<tr><td colspan="2">……</td><td colspan="2">……</td></tr>')
+    raw('<table class="ntab t51" style="width:100%;font-size:.9em;line-height:1.4;'
+        'margin:0 0 4px">'
+        '<colgroup><col style="width:12%"><col><col style="width:12%"><col></colgroup>'
+        '<tr><th colspan="2">当 ' + DT + '＜0 时，在时间段［1+' + DT + '，1］内</th>'
+        '<th colspan="2">当 ' + DT + '＞0 时，在时间段［1，1+' + DT + '］内</th></tr>'
+        + "".join(trs) + '</table>')
+
+    # ------------------------------------------------ 极限
+    observe('<p>给出 %s 更多的值，利用计算工具计算对应的平均速度 %s 的值．'
+            '当 %s 无限趋近于 0 时，平均速度 %s 有什么变化趋势？</p>'
+            % (DT, VB, DT, VB))
+    para('我们发现，当 %s 无限趋近于 0，即无论 <i>t</i> 从小于 1 的一边，还是从大于 1 '
+         '的一边无限趋近于 1 时，平均速度 %s 都无限趋近于 −7．' % (DT, VB))
+    para('事实上，由 %s＝%s＝−4.9%s−7 可以发现，当 %s 无限趋近于 0 时，−4.9%s 也'
+         '无限趋近于 0，所以 %s 无限趋近于 −7．这与前面得到的结论一致．数学中，'
+         '我们把 −7 叫做“当 %s 无限趋近于 0 时，%s＝%s 的极限”，记为'
+         % (VB, FF("%s(1+%s)−%s(1)" % (H_, DT, H_), "(1+%s)−1" % DT), DT,
+            DT, DT, VB, DT, VB,
+            FF("%s(1+%s)−%s(1)" % (H_, DT, H_), DT)))
+    eq('%s%s＝−7，' % (lim("%s→0" % DT),
+                       FF("%s(1+%s)−%s(1)" % (H_, DT, H_), DT)))
+    para('从物理的角度看，当时间间隔 |%s| 无限趋近于 0 时，平均速度 %s 就无限趋近于 '
+         '<i>t</i>＝1 时的瞬时速度．因此，运动员在 <i>t</i>＝1&nbsp;s 时的瞬时速度 '
+         '<i>v</i>(1)＝−7&nbsp;m/s．' % (DT, VB))
+    think('<p>（1）求运动员在 <i>t</i>＝0.5&nbsp;s 时的瞬时速度；</p>'
+          '<p>（2）如何求运动员从起跳到入水过程中在某一时刻 <i>t</i><sub>0</sub> '
+          '的瞬时速度？</p>')
+
+    # ------------------------------------------------ 练习
+    drill('练习')
+    item('1．求问题1中跳水运动员在 <i>t</i>＝1.5&nbsp;s 时的瞬时速度．')
+    item('2．火箭发射 <i>t</i>&nbsp;s 后，其高度（单位：m）为 %s＝0.9%s<sup>2</sup>．求：'
+         % (H0, T_))
+    item('（1）在 1≤<i>t</i>≤2 这段时间里，火箭爬高的平均速度；')
+    item('（2）发射后第 10&nbsp;s 时，火箭爬高的瞬时速度．')
+    item('3．一个小球从 5&nbsp;m 的高处自由下落，其位移 <i>y</i>（单位：m）与时间 '
+         '<i>t</i>（单位：s）之间的关系为 <span class="nw"><i>y</i>(<i>t</i>)＝−4.9%s'
+         '<sup>2</sup></span>．求 <i>t</i>＝1&nbsp;s 时小球的瞬时速度．' % T_)
+
+    # ------------------------------------------------ 问题2
+    prob('问题2　抛物线的切线的斜率')
+    para('我们知道，如果一条直线与一个圆只有一个公共点，那么这条直线与这个圆相切．'
+         '对于一般的曲线 <i>C</i>，如何定义它的切线呢？下面我们以抛物线 %s＝%s 为例'
+         '进行研究．' % (F_ + "(<i>x</i>)", X2))
+    explore('<p>你认为应该怎样定义抛物线 %s＝%s 在点 <i>P</i><sub>0</sub>(1，1) 处的'
+            '切线？</p>' % (F_ + "(<i>x</i>)", X2))
+    para('与研究瞬时速度类似，为了研究抛物线 %s＝%s 在点 <i>P</i><sub>0</sub>(1，1) '
+         '处的切线，我们通常在点 <i>P</i><sub>0</sub>(1，1) 的附近任取一点 '
+         '<i>P</i>(<i>x</i>，%s)，考察抛物线 %s＝%s 的割线 <i>P</i><sub>0</sub><i>P</i> '
+         '的变化情况．' % (F_ + "(<i>x</i>)", X2, X2, F_ + "(<i>x</i>)", X2))
+    raw('<div class="box observe"><div class="tag">观察</div>'
+        '<aside class="note" style="float:right;width:33%%;margin:.2em 0 .6em 1.2em;'
+        'background:#f4f2fb;border:1px solid #ded9f0;border-radius:10px">'
+        '<p>利用信息技术工具，演示图 5.1-1 中 <i>P</i><sub>0</sub><i>P</i> 的动态'
+        '变化趋势．</p></aside>'
+        '<p>如图 5.1-1，当点 <i>P</i>(<i>x</i>，%s) 沿着抛物线 %s＝%s 趋近于点 '
+        '<i>P</i><sub>0</sub>(1，1) 时，割线 <i>P</i><sub>0</sub><i>P</i> 有什么'
+        '变化趋势？</p>%s</div>'
+        % (X2, F_ + "(<i>x</i>)", X2,
+           '<figure class="fig" style="width:50%%;margin:.6em auto 0">'
+           '<img src="%s" alt="教材插图"><p class="figcap">图 5.1-1</p></figure>'
+           % crop_tint(67, (108, 418, 306, 668), "s511a.png", (234, 244, 251))))
+    para('我们发现，当点 <i>P</i> 无限趋近于点 <i>P</i><sub>0</sub> 时，割线 '
+         '<i>P</i><sub>0</sub><i>P</i> 无限趋近于一个确定的位置，这个确定位置的直线 '
+         '<i>P</i><sub>0</sub><i>T</i> 称为抛物线 %s＝%s 在点 <i>P</i><sub>0</sub>(1，1) '
+         '处的切线．' % (F_ + "(<i>x</i>)", X2))
+
+    # ------------------------------------------------ 割线斜率
+    explore('<p>我们知道，斜率是确定直线的一个要素．如何求抛物线 %s＝%s 在点 '
+            '<i>P</i><sub>0</sub>(1，1) 处的切线 <i>P</i><sub>0</sub><i>T</i> 的斜率 '
+            '<i>k</i><sub>0</sub> 呢？</p>' % (F_ + "(<i>x</i>)", X2))
+    pnote('<span class="odot">❶</span>　%s 可以是正值，也可以是负值，但不为 0．' % DX)
+    para('从上述切线的定义可见，抛物线 %s＝%s 在点 <i>P</i><sub>0</sub>(1，1) 处的'
+         '切线 <i>P</i><sub>0</sub><i>T</i> 的斜率与割线 <i>P</i><sub>0</sub><i>P</i> '
+         '的斜率有内在联系．记 %s＝<i>x</i>−1，❶ 则点 <i>P</i> 的坐标是 '
+         '(1+%s，(1+%s)<sup>2</sup>)．于是，割线 <i>P</i><sub>0</sub><i>P</i> 的斜率'
+         % (F_ + "(<i>x</i>)", X2, DX, DX, DX))
+    eq('%s＝%s＝%s＝%s+2．' % (
+        K_, FF("%s(<i>x</i>)−%s(1)" % (F_, F_), "<i>x</i>−1"),
+        FF("(1+%s)<sup>2</sup>−1" % DX, "(1+%s)−1" % DX), DX))
+    para('我们可以用割线 <i>P</i><sub>0</sub><i>P</i> 的斜率 %s 近似地表示切线 '
+         '<i>P</i><sub>0</sub><i>T</i> 的斜率 <i>k</i><sub>0</sub>，并且可以通过不断'
+         '缩短横坐标间隔 <span class="nw">|%s|</span> 来提高近似表示的精确度，'
+         '得到如下表格（表 5.1-2）．'
+         % (K_, DX))
+    rows2 = [("−0.01", "1.99", "0.01", "2.01"),
+             ("−0.001", "1.999", "0.001", "2.001"),
+             ("−0.000 1", "1.999 9", "0.000 1", "2.000 1"),
+             ("−0.000 01", "1.999 99", "0.000 01", "2.000 01"),
+             ("−0.000 001", "1.999 999", "0.000 001", "2.000 001")]
+    trs2 = ['<tr><th>%s</th><th>%s＝%s+2</th><th>%s</th><th>%s＝%s+2</th></tr>'
+            % (DX, K_, DX, DX, K_, DX)]
+    for a, b, c, d in rows2:
+        trs2.append('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (a, b, c, d))
+    trs2.append('<tr><td colspan="2">……</td><td colspan="2">……</td></tr>')
+    raw('<p class="tabcap" style="text-align:center;text-indent:0;margin:18px 0 0">'
+        '表 5.1-2</p>')
+    raw('<table class="ntab t51" style="width:100%;font-size:.9em;line-height:1.4;'
+        'margin:6px 0 4px">'
+        '<colgroup><col style="width:12%"><col><col style="width:12%"><col></colgroup>'
+        '<tr><th colspan="2">' + DX + '＜0</th><th colspan="2">' + DX + '＞0</th></tr>'
+        + "".join(trs2) + '</table>')
+    observe('<p>利用计算工具计算更多割线 <i>P</i><sub>0</sub><i>P</i> 的斜率 %s 的值，'
+            '当 %s 无限趋近于 0 时，割线 <i>P</i><sub>0</sub><i>P</i> 的斜率 %s 有什么'
+            '变化趋势？</p>' % (K_, DX, K_))
+    para('我们发现，当 %s 无限趋近于 0 时，即无论 <i>x</i> 从小于 1 的一边，还是从'
+         '大于 1 的一边无限趋近于 1 时，割线 <i>P</i><sub>0</sub><i>P</i> 的斜率 %s 都'
+         '无限趋近于 2．' % (DX, K_))
+    para('事实上，由 %s＝%s＝%s+2 可以直接看出，当 %s 无限趋近于 0 时，%s+2 无限'
+         '趋近于 2．我们把 2 叫做“当 %s 无限趋近于 0 时，%s＝%s 的极限”，记为'
+         % (K_, FF("%s(1+%s)−%s(1)" % (F_, DX, F_), DX), DX, DX, DX,
+            DX, K_, FF("%s(1+%s)−%s(1)" % (F_, DX, F_), DX)))
+    eq('%s%s＝2，' % (lim("%s→0" % DX),
+                     FF("%s(1+%s)−%s(1)" % (F_, DX, F_), DX)))
+    para('从几何图形上看，当横坐标间隔 <span class="nw">|%s|</span> 无限变小时，'
+         '点 <i>P</i> 无限趋近于'
+         '点 <i>P</i><sub>0</sub>，于是割线 <i>P</i><sub>0</sub><i>P</i> 无限趋近于'
+         '点 <i>P</i><sub>0</sub> 处的切线 <i>P</i><sub>0</sub><i>T</i>．这时，割线 '
+         '<i>P</i><sub>0</sub><i>P</i> 的斜率 %s 无限趋近于点 <i>P</i><sub>0</sub> 处的'
+         '切线 <i>P</i><sub>0</sub><i>T</i> 的斜率 <i>k</i><sub>0</sub>．因此，切线 '
+         '<i>P</i><sub>0</sub><i>T</i> 的斜率 <i>k</i><sub>0</sub>＝2．' % (DX, K_))
+
+    # ------------------------------------------------ 思考框（图 5.1-2）
+    raw('<div class="box think"><div class="tag">思考</div>'
+        '<figure class="fig" style="float:right;width:40%%;margin:.2em 0 .4em 1.4em">'
+        '<img src="%s" alt="教材插图"><p class="figcap">图 5.1-2</p></figure>'
+        '<p style="text-indent:2em">观察问题1中的函数 %s＝−4.9%s<sup>2</sup>+2.8%s+11 '
+        '的图象（图 5.1-2），平均速度</p>'
+        '<p class="eq" style="margin:.3em 0">%s＝%s</p>'
+        '<p style="text-indent:2em">的几何意义是什么？瞬时速度 <i>v</i>(1) 呢？</p></div>'
+        % (crop_tint(69, (352, 174, 534, 350), "s511b.png", (251, 244, 228)),
+           H0, T_, T_,
+           VB, FF("%s(1+%s)−%s(1)" % (H_, DT, H_), "(1+%s)−1" % DT)))
+
+    drill('练习')
+    item('1．你认为应该怎样定义抛物线 %s＝%s 在点 (<i>x</i><sub>0</sub>，'
+         '<i>x</i><sub>0</sub><sup>2</sup>) 处的切线？试求抛物线 %s＝%s 在点 '
+         '(−1，1) 处切线的斜率．' % (F_ + "(<i>x</i>)", X2, F_ + "(<i>x</i>)", X2))
+    item('2．求抛物线 %s＝%s+1 在点 (0，1) 处的切线方程．'
+         % (F_ + "(<i>x</i>)", X2))
 
     return out
 
