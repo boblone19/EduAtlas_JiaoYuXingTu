@@ -169,6 +169,7 @@ BOOKS = [
             ("12.3.2", 77, 79, "两点间的距离公式"),
             ("12.3.3", 79, 82, "点到直线的距离公式"),
             ("12.3.4", 83, 84, "两条平行直线间的距离"),
+            ("12.4.1", 87, 89, "圆的标准方程"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -573,6 +574,8 @@ def _reshape(sec, blocks):
         return _reshape_233(blocks)
     if sec == "12.3.4":
         return _reshape_234(blocks)
+    if sec == "12.4.1":
+        return _reshape_241(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -648,9 +651,12 @@ def _frac_sm(n, d):
             % (n, d))
 
 
-def _sys(rows, tail=""):
-    return ('<span class="sys"><span class="br">{</span><span class="ln">%s</span></span>%s'
-            % ("".join("<span>%s</span>" % r for r in rows), tail))
+def _sys(rows, tail="", br=None):
+    """左大括号方程组。`br` 给大括号另行指定字号——CSS 里 3.7em 只够罩两行，
+    三行以上的方程组要把括号再放大，否则上下两行露在括号外。"""
+    st = ' style="font-size:%sem"' % br if br else ""
+    return ('<span class="sys"><span class="br"%s>{</span><span class="ln">%s</span></span>%s'
+            % (st, "".join("<span>%s</span>" % r for r in rows), tail))
 
 
 def _reshape_21(blocks):
@@ -14619,6 +14625,241 @@ def _reshape_223(blocks):
     item("15．画出直线 %s：2%s−%s＋3＝0，并在直线 %s 外取若干点，将这些点的坐标代入 "
          "2%s−%s＋3，求它的值；观察有什么规律，并把这个规律表示出来．"
          % (L, X, Y, L, X, Y))
+
+    return out
+
+
+def _reshape_241(blocks):
+    """选必一 2.4.1 圆的标准方程（教材 第 82–84 页，PDF 87–89）。
+
+    本节是第二章「圆的方程」的开篇，章头（2.4 圆的方程 + 章头导语）与 2.4.1 同在
+    教材 82 页，所以章头并进这一页的最前面。抽取稿的坏法：
+    ① 圆心 A、圆上点 M 的坐标在正文里被拆成「（ a ， b ）」这种带空档的串；
+    ② 例 2 的两组三行方程组在文本层被压成 `{（5-a）²+…=r²，{（7-a）²+…` 双大括号串，
+       用 `_sys(br=6.0)` 重建；`span.sys .br` 的 3.7em 只够罩两行；
+    ③ 例 3 解法 2 的 `D（32，-12）`、`kAB=21/21-=-3`、`y+1/2=1/3（x-3/2）` 都是叠排
+       分式塌成一行数字，按原式用 `_frac` 重排；
+    ④ 旁注「圆心在坐标原点…」在原页是右侧黄框，用 `aside.note` 右浮。
+    数学式里的圆括号一律写半角（教材原页就是半角括号，全角「（）」字面留白大，
+    会排成「（ x−a ）²+ （ y−b ）²」这种散架相）。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h)
+
+    def expl(h):
+        boxraw("explore", "探究", h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def solx(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def anax(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def note(h, tag="想一想"):
+        raw('<aside class="note"><b>%s</b><p>%s</p></aside>' % (tag, h))
+
+    def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
+        src = _crop(page, rect, name, pad=0, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = 'float:right;width:%d%%;margin:.2em 0 .4em .9em' % w if float_ \
+            else ('width:%d%%' % w if w else '')
+        raw('<figure class="fig" style="%s">%s</figure>' % (style, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    fr = _frac
+    frp = _frac_p
+    X, Y = "<i>x</i>", "<i>y</i>"
+    A_, B_, C_ = "<i>A</i>", "<i>B</i>", "<i>C</i>"
+    M_, D_ = "<i>M</i>", "<i>D</i>"
+    N_, Q_ = "<i>N</i>", "<i>Q</i>"
+    R = "<i>r</i>"
+    M1 = "<i>M</i><sub>1</sub>"
+    M2 = "<i>M</i><sub>2</sub>"
+    M3 = "<i>M</i><sub>3</sub>"
+    x0, y0 = "<i>x</i><sub>0</sub>", "<i>y</i><sub>0</sub>"
+    M0 = "<i>M</i><sub>0</sub>"
+    # ⊙ 走中文字体，字面居中留白宽，紧贴后面的斜体 A 会看出一个豁口，收一点负边距
+    CIR = '<span style="margin-right:-.12em">⊙</span>'
+
+    # ---------------------------------------------- 章头（教材 82）
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.6em">'
+        '<p style="font-size:1.18em;font-weight:700;color:#1a6f6a;margin:0 0 .8em">'
+        '2.4　圆的方程</p>'
+        '<p class="intro">多边形和圆是平面几何中的两类基本图形．建立直线的方程后，'
+        '我们可以运用它研究多边形这些“直线形”，解决边所在直线的平行或垂直、边与边的交点'
+        '以及点到线段所在直线的距离等问题．类似地，为了研究圆的有关性质，解决与圆有关的问题，'
+        '我们首先需要建立圆的方程．</p></div>')
+
+    # ---------------------------------------------- 引入（教材 82）
+    para("类似于直线方程的建立过程，为建立圆的方程，我们首先考虑确定一个圆的几何要素．")
+    think("<p>在平面直角坐标系中，如何确定一个圆呢？</p>")
+    para("我们知道，圆是平面上到定点的距离等于定长的点的集合．在平面直角坐标系中，"
+         "如果一个圆的圆心坐标和半径确定了，圆就唯一确定了．由此，我们可以建立圆上点的"
+         "坐标应满足的关系式，进而得到圆的方程．")
+    para("如图 2.4-1，在平面直角坐标系中，%s%s 的圆心 %s 的坐标为(<i>a</i>，<i>b</i>)，"
+         "半径为 %s，%s(%s，%s)为圆上任意一点，%s%s 就是以下点的集合"
+         % (CIR, A_, A_, R, M_, X, Y, CIR, A_))
+    eq("<i>P</i>＝｛%s｜|%s%s|＝%s｝．" % (M_, M_, A_, R))
+    fig(87, (403, 500, 515, 611), "s241a.png", "图 2.4-1", w=24, float_=True)
+    para("根据两点间的距离公式，点 %s 的坐标(%s，%s)满足的条件可以表示为" % (M_, X, Y))
+    eq("√((%s−<i>a</i>)<sup>2</sup>+(%s−<i>b</i>)<sup>2</sup>)＝%s，" % (X, Y, R))
+    para("两边平方，得")
+    eq("(%s−<i>a</i>)<sup>2</sup>+(%s−<i>b</i>)<sup>2</sup>＝%s<sup>2</sup>．"
+       '<span style="margin-left:2.8em">(1)</span>' % (X, Y, R))
+    raw('<div style="clear:both"></div>')
+    para("由上述过程可知，若点 %s(%s，%s)在%s%s 上，点 %s 的坐标就满足方程(1)；反过来，"
+         "若点 %s 的坐标(%s，%s)满足方程(1)，就说明点 %s 与圆心 %s 间的距离为 %s，"
+         "点 %s 就在%s%s 上．这时，我们把方程(1)称为圆心为 %s(<i>a</i>，<i>b</i>)，"
+         "半径为 %s 的圆的标准方程(standard equation of circle)．"
+         % (M_, X, Y, CIR, A_, M_, M_, X, Y, M_, A_, R, M_, CIR, A_, A_, R))
+    note("圆心在坐标原点，半径为 %s 的圆的标准方程是什么？" % R)
+
+    # ---------------------------------------------- 例 1（教材 83）
+    ex("1", "求圆心为 %s(2，−3)，半径为 5 的圆的标准方程，并判断点 %s(5，−7)，"
+            "%s(−2，−1)是否在这个圆上．" % (A_, M1, M2))
+    ana("根据点的坐标与圆的方程的关系，只要判断一个点的坐标是否满足圆的方程，"
+        "就可以得到这个点是否在圆上．")
+    sol("圆心为 %s(2，−3)，半径为 5 的圆的标准方程是" % A_)
+    eq("(%s−2)<sup>2</sup>+(%s+3)<sup>2</sup>＝25．" % (X, Y))
+    fig(88, (409, 129, 524, 258), "s241b.png", "图 2.4-2", w=22, float_=True)
+    solx("把点 %s(5，−7)的坐标代入方程(%s−2)<sup>2</sup>+(%s+3)<sup>2</sup>＝25 的左边，"
+         "得(5−2)<sup>2</sup>+(−7+3)<sup>2</sup>＝25，左右两边相等，点 %s 的坐标满足圆的"
+         "方程，所以点 %s 在这个圆上．" % (M1, X, Y, M1, M1))
+    solx("把点 %s(−2，−1)的坐标代入方程(%s−2)<sup>2</sup>+(%s+3)<sup>2</sup>＝25 的左边，"
+         "得(−2−2)<sup>2</sup>+(−1+3)<sup>2</sup>＝20，左右两边不相等，点 %s 的坐标不满足"
+         "圆的方程，所以点 %s 不在这个圆上(图 2.4-2)．" % (M2, X, Y, M2, M2))
+    raw('<div style="clear:both"></div>')
+    expl("<p>点 %s(%s，%s)在圆 %s<sup>2</sup>+%s<sup>2</sup>＝%s<sup>2</sup> 内的条件是"
+         "什么？在圆 %s<sup>2</sup>+%s<sup>2</sup>＝%s<sup>2</sup> 外的条件又是什么？</p>"
+         % (M0, x0, y0, X, Y, R, X, Y, R))
+
+    # ---------------------------------------------- 例 2（教材 83）
+    ex("2", "△%s%s%s 的三个顶点分别是 %s(5，1)，%s(7，−3)，%s(2，−8)，"
+            "求△%s%s%s 的外接圆的标准方程．" % (A_, B_, C_, A_, B_, C_, A_, B_, C_))
+    note("△%s%s%s 的外接圆的圆心是△%s%s%s 的外心，即△%s%s%s 三边垂直平分线的交点．"
+         % (A_, B_, C_, A_, B_, C_, A_, B_, C_))
+    ana("不在同一条直线上的三个点可以确定一个圆，三角形有唯一的外接圆．显然已知的三个点"
+        "不在同一条直线上．只要确定了 <i>a</i>，<i>b</i>，%s，圆的标准方程就确定了．" % R)
+    sol("设所求的方程是")
+    eq("(%s−<i>a</i>)<sup>2</sup>+(%s−<i>b</i>)<sup>2</sup>＝%s<sup>2</sup>．"
+       '<span style="margin-left:2.8em">①</span>' % (X, Y, R))
+    solx("因为 %s(5，1)，%s(7，−3)，%s(2，−8)三点都在圆上，所以它们的坐标都满足方程①．"
+         "于是" % (A_, B_, C_))
+    eq(_sys(["(5−<i>a</i>)<sup>2</sup>+(1−<i>b</i>)<sup>2</sup>＝%s<sup>2</sup>，" % R,
+             "(7−<i>a</i>)<sup>2</sup>+(−3−<i>b</i>)<sup>2</sup>＝%s<sup>2</sup>，" % R,
+             "(2−<i>a</i>)<sup>2</sup>+(−8−<i>b</i>)<sup>2</sup>＝%s<sup>2</sup>，" % R],
+            br=6.2))
+    para("即")
+    eq(_sys(["<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup>−10<i>a</i>−2<i>b</i>+26"
+             "＝%s<sup>2</sup>，" % R,
+             "<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup>−14<i>a</i>+6<i>b</i>+58"
+             "＝%s<sup>2</sup>，" % R,
+             "<i>a</i><sup>2</sup>+<i>b</i><sup>2</sup>−4<i>a</i>+16<i>b</i>+68"
+             "＝%s<sup>2</sup>．" % R], br=6.2))
+
+    # ---------------------------------------------- 续（教材 84）
+    para("观察上面的式子，我们发现，三式两两相减，可以消去 <i>a</i><sup>2</sup>，"
+         "<i>b</i><sup>2</sup>，%s<sup>2</sup>，得到关于 <i>a</i>，<i>b</i> 的二元一次"
+         "方程组" % R)
+    eq(_sys(["<i>a</i>−2<i>b</i>＝8，", "<i>a</i>+<i>b</i>＝−1．"]))
+    para("解此方程组，得")
+    eq(_sys(["<i>a</i>＝2，", "<i>b</i>＝−3，"]))
+    para("代入(5−<i>a</i>)<sup>2</sup>+(1−<i>b</i>)<sup>2</sup>＝%s<sup>2</sup>，"
+         "得 %s<sup>2</sup>＝25．" % (R, R))
+    para("所以，△%s%s%s 的外接圆的标准方程是" % (A_, B_, C_))
+    eq("(%s−2)<sup>2</sup>+(%s+3)<sup>2</sup>＝25．" % (X, Y))
+
+    # ---------------------------------------------- 例 3（教材 84）
+    ex("3", "已知圆心为 %s 的圆经过 %s(1，1)，%s(2，−2)两点，且圆心 %s 在直线 "
+            "<i>l</i>：%s−%s+1＝0 上，求此圆的标准方程．" % (C_, A_, B_, C_, X, Y))
+    ana("设圆心 %s 的坐标为(<i>a</i>，<i>b</i>)．由已知条件可知，|%s%s|＝|%s%s|，"
+        "且 <i>a</i>−<i>b</i>+1＝0．由此可求出圆心坐标和半径．" % (C_, C_, A_, C_, B_))
+    anax("另外，因为线段 %s%s 是圆的一条弦，根据平面几何知识，%s%s 的中点与圆心 %s 的"
+         "连线垂直于 %s%s，由此可得到另一种解法．" % (A_, B_, A_, B_, C_, A_, B_))
+    solx("<b>解法1：</b>设圆心 %s 的坐标为(<i>a</i>，<i>b</i>)．因为圆心 %s 在直线 "
+         "<i>l</i>：%s−%s+1＝0 上，所以" % (C_, C_, X, Y))
+    eq("<i>a</i>−<i>b</i>+1＝0．"
+       '<span style="margin-left:2.8em">①</span>')
+    solx("因为 %s，%s 是圆上两点，所以 |%s%s|＝|%s%s|．" % (A_, B_, C_, A_, C_, B_))
+    para("根据两点间距离公式，有")
+    eq("√((<i>a</i>−1)<sup>2</sup>+(<i>b</i>−1)<sup>2</sup>)＝"
+       "√((<i>a</i>−2)<sup>2</sup>+(<i>b</i>+2)<sup>2</sup>)，")
+    para("即")
+    eq("<i>a</i>−3<i>b</i>−3＝0．"
+       '<span style="margin-left:2.8em">②</span>')
+    solx("由①②可得 <i>a</i>＝−3，<i>b</i>＝−2．所以圆心 %s 的坐标是(−3，−2)．" % C_)
+    para("圆的半径")
+    eq("%s＝|%s%s|＝√((1+3)<sup>2</sup>+(1+2)<sup>2</sup>)＝5．" % (R, A_, C_))
+    para("所以，所求圆的标准方程是")
+    eq("(%s+3)<sup>2</sup>+(%s+2)<sup>2</sup>＝25．" % (X, Y))
+    solx("<b>解法2：</b>如图 2.4-3，设线段 %s%s 的中点为 %s．由 %s，%s 两点的坐标为"
+         "(1，1)，(2，−2)，可得点 %s 的坐标为(%s，%s)，直线 %s%s 的斜率为 "
+         "<i>k</i><sub>%s%s</sub>＝%s＝−3．"
+         % (A_, B_, D_, A_, B_, D_, frp("3", "2"), frp("−1", "2"), A_, B_, A_, B_,
+            frp("−2−1", "2−1")))
+    fig(89, (383, 483, 514, 605), "s241c.png", "图 2.4-3", w=25, float_=True)
+    solx("因此，线段 %s%s 的垂直平分线 <i>l</i>′ 的方程是 %s＝%s%s，即 "
+         "%s−3%s−3＝0．"
+         % (A_, B_, "%s+%s" % (Y, frp("1", "2")), frp("1", "3"),
+            "(%s−%s)" % (X, frp("3", "2")), X, Y))
+    solx("由垂径定理可知，圆心 %s 也在线段 %s%s 的垂直平分线上，所以它的坐标是方程组"
+         % (C_, A_, B_))
+    eq(_sys(["%s−3%s−3＝0，" % (X, Y), "%s−%s+1＝0" % (X, Y)], tail="的解．"))
+    para("解这个方程组，得")
+    eq(_sys(["%s＝−3，" % X, "%s＝−2．" % Y]))
+    para("所以圆心 %s 的坐标是(−3，−2)．" % C_)
+    raw('<div style="clear:both"></div>')
+    para("圆的半径")
+    eq("%s＝|%s%s|＝√((1+3)<sup>2</sup>+(1+2)<sup>2</sup>)＝5．" % (R, A_, C_))
+    para("所以，所求圆的标准方程是")
+    eq("(%s+3)<sup>2</sup>+(%s+2)<sup>2</sup>＝25．" % (X, Y))
+
+    # ---------------------------------------------- 练习（教材 85）
+    drill("练习")
+    item("1．写出下列圆的标准方程：")
+    item("（1）圆心为 %s(−3，4)，半径是 √5；" % C_)
+    item("（2）圆心为 %s(−8，3)，且经过点 %s(−5，−1)．" % (C_, M_))
+    item("2．已知圆的标准方程是(%s−3)<sup>2</sup>+(%s+2)<sup>2</sup>＝16，借助计算工具"
+         "计算，判断下列各点在圆上、圆外，还是在圆内．" % (X, Y))
+    item("（1）%s(4.30，−5.72)；　　（2）%s(5.70，1.08)；　　（3）%s(3，−6)．"
+         % (M1, M2, M3))
+    item("3．已知 %s(4，9)，%s(6，3)两点，求以线段 %s%s 为直径的圆的标准方程，"
+         "并判断点 %s(6，9)，%s(3，3)，%s(5，3)在圆上、圆内，还是在圆外．"
+         % ("<i>P</i><sub>1</sub>", "<i>P</i><sub>2</sub>", "<i>P</i><sub>1</sub>",
+            "<i>P</i><sub>2</sub>", M_, N_, Q_))
+    item("4．已知△<i>AOB</i> 的三个顶点分别是点 %s(4，0)，<i>O</i>(0，0)，"
+         "%s(0，3)，求△<i>AOB</i> 的外接圆的标准方程．" % (A_, B_))
 
     return out
 
