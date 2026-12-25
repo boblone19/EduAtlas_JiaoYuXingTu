@@ -331,3 +331,21 @@ p.ftag{text-align:right;font-size:.9em;margin:-6px 6px 12px 0}
  * 并让 br 竖向拉满 .ln 的高度，使它真正包住两行。
  */
 span.sys .br{font-size:3.7em;line-height:0;align-self:center;display:flex;align-items:center;transform:scaleX(.8);margin-right:2px}
+
+
+/* ── 排列数／组合数符号 A_n^m、C_n^m ────────────────────────────────────────
+   教材把下标 n 与上标 m 竖排叠在 A／C 的右上方（同一列），不是左右错开。
+   .perm 里紧跟的 .ix 是一列两行的上下标容器，上下标各占一行。 */
+/* 上下标各占一行会把行内盒变成 inline-block，段落的 text-align:justify 就会在
+   它两侧摊开字距（实测一处能摊出两字宽的空隙）；所以坚持用行内 sup/sub，
+   靠负边距让下标回到上标正下方，纵向叠成教材那样的一列。 */
+.perm{white-space:nowrap}
+.perm sup{font-size:.66em;line-height:0;vertical-align:.56em;margin-right:-.30em}
+.perm sub{font-size:.66em;line-height:0;vertical-align:-.24em}
+/* 上下标本身不止一个字（m−1、n−m、n−m）时不回拽，否则两行互相压字 */
+.perm sup.w{margin-right:0}
+
+
+
+
+
