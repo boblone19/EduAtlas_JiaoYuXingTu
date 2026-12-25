@@ -199,6 +199,7 @@ BOOKS = [
         },
         "sections": [
             ("14.1", 6, 14, "数列的概念"),
+            ("14.3.1", 32, 39, "等比数列的概念"),
             ("14.2.2", 23, 31, "等差数列的前 n 项和公式"),
             ("14.2.1", 17, 23, "等差数列的概念"),
         ],
@@ -625,6 +626,8 @@ def _reshape(sec, blocks):
         return _reshape_1332(blocks)
     if sec == "14.1":
         return _reshape141b2(blocks)
+    if sec == "14.3.1":
+        return _reshape1431b2(blocks)
     if sec == "14.2.2":
         return _reshape1422b2(blocks)
     if sec == "14.2.1":
@@ -32825,6 +32828,434 @@ def _reshape1422b2(blocks):
          "构成一个数列｛%s｝．" % AN)
     item("（1）写出数列｛%s｝的一个递推公式；*（2）根据（1）中的递推公式，写出"
          "数列｛%s｝的一个通项公式．" % (AN, AN))
+
+    return out
+
+def _reshape1431b2(blocks):
+    """选必二 4.3.1 等比数列的概念（教材 第 27–34 页，PDF 32–39）。
+
+    4.3 是「节」：教材 27 页顶上是「4.3 等比数列」+ 一段导语，下面才是「4.3.1 等比数列
+    的概念」，两者并进本节首屏。本体是四个引例（巴比伦泥版 / 庄子·天下 / 细菌分裂 /
+    复利本利和）→ 探究框 → 除法运算 → 思考框 → 定义与公比 → 等比中项 → 探究框 →
+    通项公式推导 → 与指数函数的关系（图 4.3-1）→ 例 1–例 6 → 练习。
+
+    抽取稿的坏法：
+    ① 引例 1 的三行数列与 ①②③ 序号全挤成一行，且上标 10 被拆成「1」「0」两个字；
+    ② 引例 2 的 1/16、1/32 塌成「116」「312」，引例 3 的「20 min」粘连；
+    ③ 引例 4 的六个本利和挤在一行，⑥ 夹在中间；
+    ④ a₂/a₁＝9 这类分式被抽成 `aa<sup>2</sup><sub>1</sub>` 的错位上下标；
+    ⑤ 例 1 的方程组 {a₁q³＝48，① / a₁q⁵＝12．② 抽成「得{a₁q³=48， ①{a₁q⁵=12．②」；
+    ⑥ 例 3 的 80/q²、80/q 抽成「q80₂」「8q0」；
+    ⑦ 例 5 的 bₙ₊₁/bₙ、例 6 的 aₙ₊₁bₙ₊₁/aₙbₙ 两个分式塌成一串散字；
+    ⑧ 练习 2 的填表与表 4.3-1 只剩空 table（表 4.3-1 是 4 行 8 列，n / aₙbₙ 各两轮）。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h)
+
+    def explore(h):
+        boxraw("explore", "探究", h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def prf(h):
+        raw('<p class="sol"><span class="lead">证明：</span>%s</p>' % h)
+
+    def pnote(h, w=None):
+        fl = ('float:right;width:%d%%;margin:.2em 0 .4em 1em;' % w) if w else ''
+        raw('<aside class="note" style="%sbackground:#f4f2fb;border:1px solid #ded9f0;'
+            'border-radius:10px"><p>%s</p></aside>' % (fl, h))
+
+    def nright(h, w):
+        raw('<aside class="note" style="float:right;width:%d%%;margin:.2em 0 .4em 1em;'
+            'text-align:left"><p style="text-indent:0">%s</p></aside>' % (w, h))
+
+    def fig(page, rect, name, cap=None, w=None, float_=False):
+        src = _crop(page, rect, name, pad=0)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = 'float:right;width:%d%%;margin:.2em 0 .4em .9em' % w if float_ \
+            else ('width:%d%%' % w if w else '')
+        raw('<figure class="fig" style="%s">%s</figure>' % (style, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def FF(n, d):
+        return ('<span class="frac"><span class="fn">%s</span>'
+                '<span class="fd">%s</span></span>' % (n, d))
+
+    def mid(n, d):
+        return ('<span class="frac sm" style="margin:0;vertical-align:middle">'
+                '<span class="fn">%s</span><span class="fd">%s</span></span>' % (n, d))
+
+    def rows2(rows, marks):
+        """居中的两行式子 + 版心右缘的 ①② 标号（教材 29、30 页的方程组写法）。"""
+        cells = []
+        for r, m in zip(rows, marks):
+            cells.append('<p class="eq" style="margin:.15em 0">%s'
+                         '<span style="position:absolute;right:0">%s</span></p>' % (r, m))
+        raw('<div style="position:relative;width:46%;margin:1em auto 1.2em">'
+            + "".join(cells) + '</div>')
+
+    N_ = "<i>n</i>"
+    A_ = "<i>a</i>"
+    B_ = "<i>b</i>"
+    C_ = "<i>c</i>"
+    D_ = "<i>d</i>"
+    F_ = "<i>f</i>"
+    G_ = "<i>G</i>"
+    Q_ = "<i>q</i>"
+    R_ = "<i>r</i>"
+    X_ = "<i>x</i>"
+    M_ = "<i>m</i>"
+    A1 = A_ + "<sub>1</sub>"
+    AN = A_ + "<sub>" + N_ + "</sub>"
+    AN1 = A_ + "<sub>" + N_ + "+1</sub>"
+    AN_1 = A_ + "<sub>" + N_ + "−1</sub>"
+    AM = A_ + "<sub>" + M_ + "</sub>"
+    BN = B_ + "<sub>" + N_ + "</sub>"
+    B1 = B_ + "<sub>1</sub>"
+
+    def sb(s, k):
+        return s + "<sub>%s</sub>" % k
+
+    def sq(s):
+        return s + "<sup>2</sup>"
+
+    def AA(k):
+        return sb(A_, k)
+
+    # ---------------------------------------------- 节首（教材 27）
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.6em">'
+        '<p style="font-size:1.18em;font-weight:700;color:#1a6f6a;margin:0 0 .8em">'
+        '4.3　等比数列</p>'
+        '<p class="intro">我们知道，等差数列的特征是“从第 2 项起，每一项与它的前一项的差都'
+        '等于同一个常数”，类比等差数列的研究思路和方法，从运算的角度出发，你觉得还有怎样'
+        '的数列是值得研究的？</p></div>')
+
+    para("请看下面几个问题中的数列．")
+
+    para("1. 两河流域发掘的古巴比伦时期的泥版上记录了下面的数列：")
+    pnote("古巴比伦人用六十进制记数，这里转化为十进制．", w=25)
+    raw('<div style="width:fit-content;margin:1em auto 1.2em;display:grid;'
+        'grid-template-columns:auto auto;column-gap:1.6em;row-gap:.2em;text-align:left">'
+        '<span>9，9<sup>2</sup>，9<sup>3</sup>，…，9<sup>10</sup>；</span><span>①</span>'
+        '<span>100，100<sup>2</sup>，100<sup>3</sup>，…，100<sup>10</sup>；</span>'
+        '<span>②</span>'
+        '<span>5，5<sup>2</sup>，5<sup>3</sup>，…，5<sup>10</sup>．</span><span>③</span>'
+        '</div>')
+
+    para("2.《庄子·天下》中提到：“一尺之棰，日取其半，万世不竭．”如果把“一尺之棰”的"
+         "长度看成单位“1”，那么从第 1 天开始，各天得到的“棰”的长度依次是")
+    eq(FF("1", "2") + "，" + FF("1", "4") + "，" + FF("1", "8") + "，"
+       + FF("1", "16") + "，" + FF("1", "32") + "，…．④")
+
+    fig(32, (412, 466, 542, 556), "s431a.png", w=24, float_=True)
+    para("3. 在营养和生存空间没有限制的情况下，某种细菌每&nbsp;20&nbsp;min 就通过分裂繁殖"
+         "一代，那么一个这种细菌从第 1 次分裂开始，各次分裂产生的后代个数依次是")
+    eq("2，4，8，16，32，64，…．⑤")
+
+    pnote("复利是指把前一期的利息和本金加在一起算作本金，再计算下一期的利息．", w=25)
+    para("4. 某人存入银行 %s 元，存期为 5 年，年利率为 %s，那么按照复利，他 5 年内每年末"
+         "得到的本利和分别是" % (A_, R_))
+    eq("%s(1+%s)，%s(1+%s)<sup>2</sup>，%s(1+%s)<sup>3</sup>，%s(1+%s)<sup>4</sup>，"
+       "%s(1+%s)<sup>5</sup>．⑥" % (A_, R_, A_, R_, A_, R_, A_, R_, A_, R_))
+
+    explore("<p>类比等差数列的研究，你认为可以通过怎样的运算发现以上数列的取值规律？"
+            "你发现了什么规律？</p>")
+
+    # ---------------------------------------------- 定义与通项（教材 28）
+    para("我们可以通过除法运算探究以上数列的取值规律．")
+    para("如果用｛%s｝表示数列①，那么有" % AN)
+    eq(mid(AA("2"), A1) + "＝9，" + mid(AA("3"), AA("2")) + "＝9，…，"
+       + mid(AA("10"), AA("9")) + "＝9．")
+    para("这表明，数列①有这样的取值规律：从第 2 项起，每一项与它的前一项的比都等于 9．")
+    para("其余几个数列也有这样的取值规律，请你写出相应的规律．")
+    think("<p>类比等差数列的概念，从上述几个数列的规律中，你能抽象出等比数列的概念吗？"
+          "</p>")
+    para("一般地，如果一个数列从第 2 项起，每一项与它的前一项的比都等于同一个常数，那么"
+         "这个数列叫做<b class=\"kw\">等比数列</b>（geometric progression），这个常数叫做"
+         "等比数列的<b class=\"kw\">公比</b>（common ratio），公比通常用字母 %s 表示（显然 "
+         "%s≠0）．例如，数列①～⑥的公比依次是 9，100，5，" % (Q_, Q_)
+         + mid("1", "2") + "，2，1+" + R_ + "．")
+    para("与等差中项类似，如果在 %s 与 %s 中间插入一个数 %s，使 %s，%s，%s 成等比数列，"
+         "那么 %s 叫做 %s 与 %s 的<b class=\"kw\">等比中项</b>（geometric mean）．此时，"
+         "%s＝%s%s．"
+         % (A_, B_, G_, A_, G_, B_, G_, A_, B_, sq(G_), A_, B_))
+    explore("<p>你能根据等比数列的定义推导它的通项公式吗？</p>")
+    para("设一个等比数列｛%s｝的首项为 %s，公比为 %s．根据等比数列的定义，可得"
+         % (AN, A1, Q_))
+    eq("%s＝%s·%s．" % (AN1, AN, Q_))
+    para("所以")
+    eq("%s＝%s%s，<br>%s＝%s%s＝(%s%s)%s＝%s%s，<br>"
+       "%s＝%s%s＝(%s%s)%s＝%s%s，<br>……"
+       % (AA("2"), A1, Q_,
+          AA("3"), AA("2"), Q_, A1, Q_, Q_, A1, sq(Q_),
+          AA("4"), AA("3"), Q_, A1, sq(Q_), Q_, A1, Q_ + "<sup>3</sup>"))
+    para("由此可得")
+    eq("%s＝%s%s<sup>%s−1</sup>（%s≥2）．" % (AN, A1, Q_, N_, N_))
+    para("又 %s＝%s%s<sup>0</sup>＝%s%s<sup>1−1</sup>，这就是说，当 %s＝1 时上式也成立．"
+         % (A1, A1, Q_, A1, Q_, N_))
+    para("因此，首项为 %s，公比为 %s 的等比数列｛%s｝的通项公式为" % (A1, Q_, AN))
+    raw('<div style="border:1px solid #b9d3e6;border-radius:2px;padding:.7em 1.6em;'
+        'width:fit-content;margin:1em auto 1.2em">'
+        '%s＝%s%s<sup>%s−1</sup>．</div>' % (AN, A1, Q_, N_))
+
+    # ---------------------------------------------- 与指数函数的关系（教材 29）
+    para("类似于等差数列与一次函数的关系，由 %s＝%s·%s<sup>%s</sup> 可知，当 %s&gt;0 "
+         "且 %s≠1 时，等比数列｛%s｝的第 %s 项 %s 是函数 %s(%s)＝%s·%s<sup>%s</sup>"
+         "（%s∈R）当 %s＝%s 时的函数值，即 %s＝%s(%s)．%s&gt;0，%s&gt;1 的情形如图 4.3-1 "
+         "所示．"
+         % (AN, mid(A1, Q_), Q_, N_, Q_, Q_, AN, N_, AN,
+            F_, X_, mid(A1, Q_), Q_, X_, X_, X_, N_, AN, F_, N_, A1, Q_))
+    pnote("类比指数函数的性质，说说公比 %s&gt;0 的等比数列的单调性．" % Q_, w=26)
+    nright("公比 %s&gt;0 且 %s≠1 的等比数列｛%s｝的图象有什么特点？" % (Q_, Q_, AN), w=24)
+    fig(34, (145, 170, 278, 386), "s431c.png", "图 4.3-1", w=25)
+    para("反之，任给函数 %s(%s)＝%s%s<sup>%s</sup>（%s，%s 为常数，%s≠0，%s&gt;0，"
+         "且 %s≠1），则 %s(1)＝%s%s，%s(2)＝%s%s<sup>2</sup>，…，%s(%s)＝%s%s<sup>%s</sup>，"
+         "…构成一个等比数列｛%s%s<sup>%s</sup>｝，其首项为 %s%s，公比为 %s．"
+         % (F_, X_, "<i>k</i>", "<i>a</i>", X_, "<i>k</i>", "<i>a</i>", "<i>k</i>",
+            "<i>a</i>", "<i>a</i>", F_, "<i>k</i>", "<i>a</i>", F_, "<i>k</i>",
+            "<i>a</i>", F_, N_, "<i>k</i>", "<i>a</i>", N_,
+            "<i>k</i>", "<i>a</i>", N_, "<i>k</i>", "<i>a</i>", "<i>a</i>"))
+    para("下面，我们利用通项公式解决等比数列的一些问题．")
+
+    # ---------------------------------------------- 例 1（教材 29–30）
+    ex("1", "若等比数列｛%s｝的第 4 项和第 6 项分别为 48 和 12，求｛%s｝的第 5 项．"
+       % (AN, AN))
+    ana("等比数列｛%s｝由 %s，%s 唯一确定，可利用条件列出关于 %s，%s 的方程（组），"
+        "进行求解．" % (AN, A1, Q_, A1, Q_))
+    para("<b>解法 1</b>：由 %s＝48，%s＝12，得"
+         % (AA("4"), AA("6")))
+    rows2(["%s%s<sup>3</sup>＝48，" % (A1, Q_),
+           "%s%s<sup>5</sup>＝12．" % (A1, Q_)], ["①", "②"])
+    para("②的两边分别除以①的两边，得")
+    eq(sq(Q_) + "＝" + FF("1", "4") + "．")
+    para("解得")
+    eq("%s＝%s或−%s．" % (Q_, FF("1", "2"), FF("1", "2")))
+    para("把 %s＝%s 代入①，得" % (Q_, FF("1", "2")))
+    eq("%s＝384．" % A1)
+    para("此时")
+    eq("%s＝%s%s<sup>4</sup>＝384×(%s)<sup>4</sup>＝24．"
+       % (AA("5"), A1, Q_, FF("1", "2")))
+    para("把 %s＝−%s 代入①，得" % (Q_, FF("1", "2")))
+    eq("%s＝−384．" % A1)
+    para("此时")
+    eq("%s＝%s%s<sup>4</sup>＝−384×(−%s)<sup>4</sup>＝−24．"
+       % (AA("5"), A1, Q_, FF("1", "2")))
+    para("因此，｛%s｝的第 5 项是 24 或 −24．" % AN)
+    para("<b>解法 2</b>：因为 %s 是 %s 与 %s 的等比中项，所以 %s＝%s%s＝48×12＝576．"
+         % (AA("5"), AA("4"), AA("6"), sq(AA("5")), AA("4"), AA("6")))
+    para("所以")
+    eq("%s＝±√(576)＝±24．" % AA("5"))
+    para("因此，｛%s｝的第 5 项是 24 或 −24．" % AN)
+
+    # ---------------------------------------------- 例 2（教材 30）
+    ex("2", "已知等比数列｛%s｝的公比为 %s，试用｛%s｝的第 %s 项 %s 表示 %s．"
+       % (AN, Q_, AN, M_, AM, AN))
+    sol("由题意，得")
+    rows2(["%s＝%s%s<sup>%s−1</sup>，" % (AM, A1, Q_, M_),
+           "%s＝%s%s<sup>%s−1</sup>．" % (AN, A1, Q_, N_)], ["①", "②"])
+    para("②的两边分别除以①的两边，得")
+    eq(mid(AN, AM) + "＝%s<sup>%s−%s</sup>，" % (Q_, N_, M_))
+    para("所以")
+    eq("%s＝%s%s<sup>%s−%s</sup>．" % (AN, AM, Q_, N_, M_))
+    pnote("等比数列的任意一项都可以由该数列的某一项和公比表示．", w=24)
+
+    # ---------------------------------------------- 例 3（教材 30–31）
+    ex("3", "数列｛%s｝共有 5 项，前三项成等比数列，后三项成等差数列，第 3 项等于 80，"
+           "第 2 项与第 4 项的和等于 136，第 1 项与第 5 项的和等于 132．求这个数列．" % AN)
+    ana("先利用已知条件表示出数列的各项，再进一步根据条件列方程组求解．")
+    sol("设前三项的公比为 %s，后三项的公差为 %s，则数列的各项依次为"
+        % (Q_, D_))
+    eq(mid("80", sq(Q_)) + "，" + mid("80", Q_) + "，80，80+%s，80+2%s．" % (D_, D_))
+    para("于是得")
+    eq(_sys(["%s+(80+%s)＝136，" % (mid("80", Q_), D_),
+             "%s+(80+2%s)＝132．" % (mid("80", sq(Q_)), D_)]))
+    para("解方程组，得")
+    raw('<div class="eq" style="display:flex;gap:2.6em;justify-content:center">'
+        + _sys(["%s＝2，" % Q_, "%s＝16，" % D_])
+        + '<span>或</span>'
+        + _sys(["%s＝%s，" % (Q_, FF("2", "3")), "%s＝−64．" % D_])
+        + '</div>')
+    para("所以这个数列是 20，40，80，96，112，或 180，120，80，16，−48．")
+
+    # ---------------------------------------------- 练习（教材 31）
+    drill("练习")
+    item("1. 判断下列数列是不是等比数列．如果是，写出它的公比．")
+    item("（1）3，9，15，21，27，33；　　（2）1，1.1，1.21，1.331，1.4641；")
+    item("（3）" + FF("1", "3") + "，" + FF("1", "6") + "，" + FF("1", "9") + "，"
+         + FF("1", "12") + "，" + FF("1", "15") + "，" + FF("1", "18") + "；"
+         "　　（4）4，−8，16，−32，64，−128．")
+    item("2. 已知｛%s｝是一个公比为 %s 的等比数列，在下表中填上适当的数．" % (AN, Q_))
+    raw('<table class="ntab t44b"><thead><tr>'
+        '<th>%s</th><th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr></thead><tbody>'
+        '<tr><td>2</td><td></td><td>8</td><td></td><td></td></tr>'
+        '<tr><td></td><td></td><td>36</td><td></td><td>0.2</td></tr>'
+        '</tbody></table>'
+        % (A1, AA("3"), AA("5"), AA("7"), Q_))
+    item("3. 在等比数列｛%s｝中，%s＝36，%s+%s＝60．求 %s 和公比 %s．"
+         % (AN, "%s%s" % (A1, AA("3")), AA("2"), AA("4"), A1, Q_))
+    item("4. 对于数列｛%s｝，若点 (%s，%s)（%s∈%s<sup>*</sup>）都在函数 %s＝%s%s<sup>%s</sup> "
+         "的图象上，其中 %s，%s 为常数，且 %s≠0，%s≠0，%s≠1，试判断数列｛%s｝是不是"
+         "等比数列，并证明你的结论．"
+         % (AN, N_, AN, N_, "<i>N</i>", "<i>y</i>", C_, Q_, X_,
+            C_, Q_, C_, Q_, Q_, AN))
+    item("5. 已知数列｛%s｝是等比数列．" % AN)
+    item("（1）%s，%s，%s 是否构成等比数列？为什么？%s，%s，%s 呢？"
+         % (AA("3"), AA("5"), AA("7"), A1, AA("5"), AA("9")))
+    item("（2）当 %s&gt;1 时，%s，%s，%s 是否构成等比数列？为什么？"
+         % (N_, AN_1, AN, AN1))
+    item("当 %s&gt;%s&gt;0 时，%s，%s，%s 是否构成等比数列？"
+         % (N_, "<i>k</i>", "%s<sub>%s−<i>k</i></sub>" % (A_, N_), AN,
+            "%s<sub>%s+<i>k</i></sub>" % (A_, N_)))
+
+    # ---------------------------------------------- 例 4（教材 31–32）
+    ex("4", "用 10000 元购买某个理财产品一年．")
+    item("（1）若以月利率 0.400% 的复利计息，12 个月能获得多少利息（精确到 0.01 元）？")
+    item("（2）若以季度复利计息，存 4 个季度，则当每季度利率为多少时，按季结算的利息"
+         "不少于（1）中按月结算的利息（精确到 10<sup>−5</sup>）？")
+    ana("复利是指把前一期的利息与本金之和算作本金，再计算下一期的利息，所以若原始本金为 "
+        "%s 元，每期的利率为 %s，则从第一期开始，各期的本利和 %s(1+%s)，"
+        "%s(1+%s)<sup>2</sup>，…构成等比数列．"
+        % (A_, R_, A_, R_, A_, R_))
+    sol("（1）设这笔钱存 %s 个月以后的本利和组成一个数列｛%s｝，则｛%s｝是等比数列，"
+        "首项 %s＝10<sup>4</sup>(1+0.400%%)，公比 %s＝1+0.400%%，所以 %s＝10<sup>4</sup>"
+        "(1+0.400%%)<sup>12</sup>≈10490.702．"
+        % (N_, AN, AN, A1, Q_, "%s<sub>12</sub>" % A_))
+    para("所以，12 个月后的利息为 10490.702−10<sup>4</sup>≈490.70（元）．")
+    item("（2）设季度利率为 %s，这笔钱存 %s 个季度以后的本利和组成一个数列｛%s｝，"
+         "则｛%s｝也是一个等比数列，首项 %s＝10<sup>4</sup>(1+%s)，公比为 1+%s，于是"
+         % (R_, N_, BN, BN, B1, R_, R_))
+    eq("%s＝10<sup>4</sup>(1+%s)<sup>4</sup>．" % (sb(B_, "4"), R_))
+    para("因此，以季度复利计息，存 4 个季度后的利息为［10<sup>4</sup>(1+%s)<sup>4</sup>−"
+         "10<sup>4</sup>］元．" % R_)
+    para("解不等式 10<sup>4</sup>(1+%s)<sup>4</sup>−10<sup>4</sup>≥490.70，得" % R_)
+    eq("%s≥1.205%%，" % R_)
+    para("所以，当季度利率不小于 1.205% 时，按季结算的利息不少于按月结算的利息．")
+
+    # ---------------------------------------------- 例 5（教材 32）
+    ex("5", "已知数列｛%s｝的首项 %s＝3．" % (AN, A1))
+    item("（1）若｛%s｝为等差数列，公差 %s＝2，证明数列｛3<sup>%s</sup>｝为等比数列；"
+         % (AN, D_, AN))
+    item("（2）若｛%s｝为等比数列，公比 %s＝%s，证明数列｛log<sub>3</sub>%s｝为等差数列．"
+         % (AN, Q_, FF("1", "9"), AN))
+    ana("根据题意，需要从等差数列、等比数列的定义出发，利用指数、对数的知识进行证明．")
+    prf("（1）由 %s＝3，%s＝2，得｛%s｝的通项公式为" % (A1, D_, AN))
+    eq("%s＝2%s+1．" % (AN, N_))
+    para("设 %s＝3<sup>%s</sup>，则" % (BN, AN))
+    eq(mid(sb(B_, N_ + "+1"), BN) + "＝"
+       + mid("3<sup>2(<i>n</i>+1)+1</sup>", "3<sup>2<i>n</i>+1</sup>")
+       + "＝9．")
+    para("又")
+    eq("%s＝3<sup>3</sup>＝27，" % sb(B_, "1"))
+    para("所以，｛3<sup>%s</sup>｝是以 27 为首项，9 为公比的等比数列．" % AN)
+    item("（2）由 %s＝3，%s＝%s，得" % (A1, Q_, FF("1", "9")))
+    eq("%s＝3×(%s)<sup>%s−1</sup>＝3<sup>3−2%s</sup>．" % (AN, FF("1", "9"), N_, N_))
+    para("两边取以 3 为底的对数，得 log<sub>3</sub>%s＝log<sub>3</sub>3<sup>3−2%s</sup>"
+         "＝3−2%s．" % (AN, N_, N_))
+    para("所以")
+    eq("log<sub>3</sub>%s−log<sub>3</sub>%s＝[3−2(%s+1)]−(3−2%s)＝−2．"
+       % (AN1, AN, N_, N_))
+    para("又")
+    eq("log<sub>3</sub>%s＝log<sub>3</sub>3＝1，" % A1)
+    para("所以，｛log<sub>3</sub>%s｝是首项为 1，公差为 −2 的等差数列．" % AN)
+    think("<p>已知 %s&gt;0 且 %s≠1，如果数列｛%s｝是等差数列，那么数列｛%s<sup>%s</sup>｝"
+          "是否一定是等比数列？如果数列｛%s｝是各项均为正的等比数列，那么数列"
+          "｛log<sub>%s</sub>%s｝是否一定是等差数列？</p>"
+          % (B_, B_, AN, B_, AN, AN, B_, AN))
+
+    # ---------------------------------------------- 例 6（教材 33）
+    ex("6", "某工厂去年 12 月试产 1050 个高新电子产品，产品合格率为 90%．从今年 1 月"
+           "开始，工厂在接下来的两年中将生产这款产品．1 月按去年 12 月的产量和产品合格率"
+           "生产，以后每月的产量都在前一个月的基础上提高 5%，产品合格率比前一个月增加 "
+           "0.4%，那么生产该产品一年后，月不合格品的数量能否控制在 100 个以内？")
+    ana("设从今年 1 月起，各月的产量及不合格率分别构成数列｛%s｝，｛%s｝，则各月不合格"
+        "品的数量构成数列｛%s%s｝．由题意可知，数列｛%s｝是等比数列，｛%s｝是等差数列．"
+        "由于数列｛%s%s｝既非等差数列又非等比数列，所以可以先列表观察规律，再寻求问题的"
+        "解决方法．" % (AN, BN, AN, BN, AN, BN, AN, BN))
+    sol("设从今年 1 月起，各月的产量及不合格率分别构成数列｛%s｝，｛%s｝．"
+        % (AN, BN))
+    para("由题意，知")
+    eq("%s＝1050×1.05<sup>%s−1</sup>，" % (AN, N_))
+    eq("%s＝1−[90%%+0.4%%(%s−1)]＝0.104−0.004%s，" % (BN, N_, N_))
+    para("其中 %s＝1，2，…，24，则从今年 1 月起，各月不合格产品的数量是" % N_)
+    eq("%s%s＝1050×1.05<sup>%s−1</sup>×(0.104−0.004%s)" % (AN, BN, N_, N_))
+    eq("　＝1.05<sup>%s</sup>×(104−4%s)．" % (N_, N_))
+    para("由计算工具计算（精确到 0.1），并列表（表 4.3-1）．")
+    raw('<p style="text-align:center;font-size:.88em;color:#444;margin:1em 0 .3em">'
+        '表 4.3-1</p>')
+    raw('<table class="ntab t51"><thead><tr><th>%s</th><th>1</th><th>2</th><th>3</th>'
+        '<th>4</th><th>5</th><th>6</th><th>7</th></tr></thead><tbody>'
+        '<tr><td>%s%s</td><td>105.0</td><td>105.8</td><td>106.5</td><td>107.0</td>'
+        '<td>107.2</td><td>107.2</td><td>106.9</td></tr>'
+        '<tr><td>%s</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td>'
+        '<td>14</td></tr>'
+        '<tr><td>%s%s</td><td>106.4</td><td>105.5</td><td>104.2</td><td>102.6</td>'
+        '<td>100.6</td><td>98.1</td><td>95.0</td></tr>'
+        '</tbody></table>' % (N_, AN, BN, N_, AN, BN))
+    para("观察发现，数列｛%s%s｝先递增，在第 6 项以后递减，所以只要设法证明当 %s≥6 时，"
+         "｛%s%s｝递减，且 %s&lt;100 即可．"
+         % (AN, BN, N_, AN, BN, "%s<sub>13</sub>%s<sub>13</sub>" % (A_, B_)))
+    para("由")
+    eq(mid("%s%s<sub>%s+1</sub>" % (AN, B_, N_), "%s%s" % (AN, BN))
+       + "＝" + mid("1.05<sup><i>n</i>+1</sup>×[104−4(<i>n</i>+1)]",
+                   "1.05<sup><i>n</i></sup>×(104−4<i>n</i>)") + "&lt;1，")
+    para("得")
+    eq("%s&gt;5．" % N_)
+    para("所以，当 %s≥6 时，｛%s%s｝递减．" % (N_, AN, BN))
+    para("又")
+    eq("%s≈98&lt;100，" % ("%s<sub>13</sub>%s<sub>13</sub>" % (A_, B_)))
+    para("所以，当 13≤%s≤24 时，%s%s≤%s&lt;100．"
+         % (N_, AN, BN, "%s<sub>13</sub>%s<sub>13</sub>" % (A_, B_)))
+    nright("为什么 %s≤24？" % N_, w=18)
+    para("所以，生产该产品一年后，月不合格品的数量能控制在 100 个以内．")
+
+    # ---------------------------------------------- 练习（教材 34）
+    drill("练习")
+    item("1. 求满足下列条件的数：")
+    item("（1）在 9 与 243 中间插入 2 个数，使这 4 个数成等比数列；")
+    item("（2）在 160 与 −5 中间插入 4 个数，使这 6 个数成等比数列．")
+    item("2. 设数列｛%s｝，｛%s｝都是等比数列，分别研究下列数列是不是等比数列．若是，"
+         "证明结论；若不是，请说明理由．" % (AN, BN))
+    item("（1）数列｛%s｝，其中 %s＝%s%s；　　（2）数列｛%s｝，其中 %s＝%s．"
+         % ("<i>c</i><sub>" + N_ + "</sub>", "<i>c</i><sub>" + N_ + "</sub>", AN, BN,
+            "<i>d</i><sub>" + N_ + "</sub>", "<i>d</i><sub>" + N_ + "</sub>",
+            mid(AN, BN)))
+    item("3. 某汽车集团计划大力发展新能源汽车，2017 年全年生产新能源汽车 5000 辆．"
+         "如果在后续的几年中，后一年新能源汽车的产量都是前一年的 150%，那么 2025 年"
+         "全年约生产新能源汽车多少辆（精确到 1）？")
+    item("4. 某城市今年空气质量为“优”“良”的天数为 105，力争 2 年后使空气质量为"
+         "“优”“良”的天数达到 240．这个城市空气质量为“优”“良”的天数的年平均增长率"
+         "应达到多少（精确到 0.01）？")
+    item("5. 已知数列｛%s｝的通项公式为 %s＝%s，求使 %s 取得最大值时 %s 的值．"
+         % (AN, AN, mid("%s<sup>3</sup>" % N_, "3<sup>%s</sup>" % N_), AN, N_))
 
     return out
 
