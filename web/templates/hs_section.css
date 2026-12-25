@@ -349,3 +349,7 @@ span.sys .br{font-size:3.7em;line-height:0;align-self:center;display:flex;align-
 
 
 
+
+/* 事件的对立（上划线）：行内文字的上划线直接用 text-decoration 画，
+   比 .ovl 的 ::after 稳（后者在带下标的组合符号上会左右偏移）。 */
+span.bar{text-decoration:overline;text-decoration-thickness:1px}

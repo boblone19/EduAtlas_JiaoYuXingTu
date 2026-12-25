@@ -242,6 +242,8 @@ BOOKS = [
             ("17.2", 61, 66, "离散型随机变量及其分布列"),
             ("17.3.1", 67, 72, "离散型随机变量的均值"),
             ("17.3.2", 72, 76, "离散型随机变量的方差"),
+            ("17.4.1", 77, 82, "二项分布"),
+            ("17.4.2", 82, 86, "超几何分布"),
         ],
         "summaries": [
             ("16", 41, 43, "小结 · 复习参考题"),
@@ -670,6 +672,10 @@ def _reshape(sec, blocks):
         return _reshape141b2(blocks)
     if sec == "15.3.2":
         return _reshape1532b2(blocks)
+    if sec == "17.4.2":
+        return _body742b2(blocks)
+    if sec == "17.4.1":
+        return _body741b2(blocks)
     if sec == "17.3.2":
         return _body732b2(blocks)
     if sec == "17.3.1":
@@ -40712,6 +40718,609 @@ def _body732b2(blocks):
     item("8．设 E(<i>X</i>)＝<i>μ</i>，<i>a</i> 是不等于 <i>μ</i> 的常数，探究 <i>X</i> "
          "相对于 <i>μ</i> 的偏离程度与 <i>X</i> 相对于 <i>a</i> 的偏离程度的大小关系，并"
          "说明结论的意义．")
+
+    return out
+
+# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
+def _body741b2(blocks):
+    """选必三 7.4.1 二项分布（教材 第 72–77 页，PDF 77–82 上半）。
+
+    本节起页仍是 7.4 组的开头：先印组标题「7.4　二项分布与超几何分布」+ 一段右缩导语，
+    再接 7.4.1 的正文（伯努利试验 → n 重伯努利试验 → 思考框 → 探究框 → 图 7.4-1 树状图
+    → 分布列 → 二项分布定义 → 例 1 硬币、例 2 高尔顿板（图 7.4-2、图 7.4-3）、例 3 象棋
+    赛制 → 归纳框 → 二项分布的均值与方差 → 练习 1–4）。按 7.1.1 的口径不另印「7.4.1
+    二项分布」这一行小节标题（页标题由注册表给）。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h, style=' style="text-align:center"'):
+        raw('<p class="eq"%s>%s</p>' % (style, h))
+
+    def boxraw(kind, tag, inner, extra=""):
+        raw('<div class="box %s"%s><div class="tag">%s</div>%s</div>'
+            % (kind, extra, tag, inner))
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">%s</span><span class="stem">%s</span>'
+            '</p></div>' % (no, stem))
+
+    def sol(lead, body):
+        raw('<p class="sol"><span class="lead">%s</span>%s</p>' % (lead, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def figc(src, cap, style):
+        raw('<figure class="fig" style="' + style + '">'
+            '<img src="' + src + '" alt="教材插图"><p class="figcap">' + cap + '</p></figure>')
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def grid(rows, width="86%", fs=".96em"):
+        h = ['<table style="width:%s;border-collapse:collapse;margin:0 auto;font-size:%s">'
+             % (width, fs)]
+        for r in rows:
+            tds = []
+            for i, c in enumerate(r):
+                bg = "background:#d7d9ec;" if i == 0 else ""
+                tds.append('<td style="border:1px solid #8a8fb0;text-align:center;'
+                           'padding:.3em .4em;%s">%s</td>' % (bg, c))
+            h.append("<tr>" + "".join(tds) + "</tr>")
+        h.append("</table>")
+        return "".join(h)
+
+    fr = _frac_p
+
+    def SIG(up="n", lo="<i>i</i>=1"):
+        return ('<span class="sg"><sup>%s</sup><span>∑</span><sub>%s</sub></span>'
+                % (up, lo))
+
+    def C(n, k, wide=False):
+        w = ' class="w"' if wide else ""
+        return ('<span class="perm">C<sup%s>%s</sup><sub>%s</sub></span>' % (w, k, n))
+
+    def dbox(inner):
+        raw('<div style="text-align:center;margin:.85em 0">'
+            '<span style="display:inline-block;border:1px solid #c9c9e0;padding:.5em 1.6em;'
+            'border-radius:2px">' + inner + '</span></div>')
+
+    # ================================================ 组标题 + 导语
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.4em">'
+        '<p style="text-align:left;text-indent:0;font-size:1.18em;font-weight:700;'
+        'color:#1a6f6a;margin:0 0 .8em">7.4　二项分布与超几何分布</p>'
+        '<p class="intro">前面我们学习了离散型随机变量的有关知识，本节将利用这些知识研究'
+        '两类重要的概率模型——二项分布和超几何分布．</p></div>')
+
+    # ================================================ 伯努利试验
+    para("在实际问题中，有许多随机试验与掷硬币试验具有相同的特征，它们只包含两个可能"
+         "结果．例如，检验一件产品结果为合格或不合格，飞碟射击时中靶或脱靶，医学检验结果"
+         "为阳性或阴性等．我们把只包含两个可能结果的试验叫做<b>伯努利试验</b>"
+         "（Bernoulli trials）．")
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">“重复”意味着各次试验成功的概率'
+         '相同．</p>')
+    para("我们将一个伯努利试验独立地重复进行 <i>n</i> 次所组成的随机试验称为 <i>n</i> 重"
+         "伯努利试验．显然，<i>n</i> 重伯努利试验具有如下共同特征：")
+    item("（1）同一个伯努利试验重复做 <i>n</i> 次；")
+    item("（2）各次试验的结果相互独立．")
+
+    # ================================================ 思考框
+    boxraw("think", "思考",
+           '<p style="text-indent:2em">下面 3 个随机试验是否为 <i>n</i> 重伯努利试验？'
+           '如果是，那么其中的伯努利试验是什么？对于每个试验，定义“成功”的事件为 '
+           '<i>A</i>，那么 <i>A</i> 的概率是多大？重复试验的次数是多少？</p>'
+           '<p class="sub">（1）抛掷一枚质地均匀的硬币 10 次．</p>'
+           '<p class="sub">（2）某飞碟运动员每次射击中靶的概率为 0.8，连续射击 3 次．</p>'
+           '<p class="sub">（3）一批产品的次品率为 5%，有放回地随机抽取 20 件．</p>')
+    para("在伯努利试验中，我们关注某个事件 <i>A</i> 是否发生，而在 <i>n</i> 重伯努利"
+         "试验中，我们关注事件 <i>A</i> 发生的次数 <i>X</i>．进一步地，因为 <i>X</i> 是"
+         "一个离散型随机变量，所以我们实际关心的是它的概率分布列．例如，对产品抽样检验，"
+         "随机抽取 <i>n</i> 件，我们关心样本中不合格品数的概率分布列．")
+
+    # ================================================ 探究框
+    boxraw("explore", "探究",
+           '<p style="text-indent:2em">某飞碟运动员每次射击中靶的概率为 0.8．连续 3 次'
+           '射击，中靶次数 <i>X</i> 的概率分布列是怎样的？</p>')
+    para("用 <i>A<sub>i</sub></i> 表示“第 <i>i</i> 次射击中靶”（<i>i</i>＝1，2，3），"
+         "用如图 7.4-1 的树状图表示试验的可能结果．")
+    figc("img/t741.png", "图 7.4-1", "margin:.6em auto 1em;max-width:88%")
+    para("由分步乘法计数原理，3 次独立重复试验共有 2<sup>3</sup>＝8 种可能结果，它们两两"
+         "互斥，每个结果都是 3 个相互独立事件的积．由概率的加法公式和乘法公式得")
+    eq("P(<i>X</i>＝0)＝P(<span class=\"bar\"><i>A</i><sub>1</sub></span>"
+       "<span class=\"bar\"><i>A</i><sub>2</sub></span>"
+       "<span class=\"bar\"><i>A</i><sub>3</sub></span>)＝0.2<sup>3</sup>，")
+    eq("P(<i>X</i>＝1)＝P(<i>A</i><sub>1</sub><span class=\"bar\"><i>A</i><sub>2</sub></span>"
+       "<span class=\"bar\"><i>A</i><sub>3</sub></span>)＋P("
+       "<span class=\"bar\"><i>A</i><sub>1</sub></span><i>A</i><sub>2</sub>"
+       "<span class=\"bar\"><i>A</i><sub>3</sub></span>)＋P("
+       "<span class=\"bar\"><i>A</i><sub>1</sub></span>"
+       "<span class=\"bar\"><i>A</i><sub>2</sub></span><i>A</i><sub>3</sub>)"
+       "＝3×0.8×0.2<sup>2</sup>，")
+    eq("P(<i>X</i>＝2)＝P(<i>A</i><sub>1</sub><i>A</i><sub>2</sub>"
+       "<span class=\"bar\"><i>A</i><sub>3</sub></span>)＋P(<i>A</i><sub>1</sub>"
+       "<span class=\"bar\"><i>A</i><sub>2</sub></span><i>A</i><sub>3</sub>)＋P("
+       "<span class=\"bar\"><i>A</i><sub>1</sub></span><i>A</i><sub>2</sub><i>A</i>"
+       "<sub>3</sub>)＝3×0.8<sup>2</sup>×0.2，")
+    eq("P(<i>X</i>＝3)＝P(<i>A</i><sub>1</sub><i>A</i><sub>2</sub><i>A</i><sub>3</sub>)"
+       "＝0.8<sup>3</sup>．")
+    para("为了简化表示，每次射击用 1 表示中靶，用 0 表示脱靶，那么 3 次射击恰好 2 次中靶"
+         "的所有可能结果可表示为 011，110，101，这三个结果发生的概率都相等，均为 "
+         "0.8<sup>2</sup>×0.2，并且与哪两次中靶无关．因此，3 次射击恰好 2 次中靶的概率为 "
+         + C("3", "2") + "×0.8<sup>2</sup>×0.2．同理可求中靶 0 次、1 次、3 次的概率．"
+         "于是，中靶次数 <i>X</i> 的分布列为")
+    eq("P(<i>X</i>＝<i>k</i>)＝" + C("3", "<i>k</i>")
+       + "×0.8<sup><i>k</i></sup>×0.2<sup>3−<i>k</i></sup>，<i>k</i>＝0，1，2，3．")
+
+    # ================================================ 思考框 2
+    boxraw("think", "思考",
+           '<p style="text-indent:2em">如果连续射击 4 次，类比上面的分析，表示中靶次数 '
+           '<i>X</i> 等于 2 的结果有哪些？写出中靶次数 <i>X</i> 的分布列．</p>')
+
+    # ================================================ 二项分布定义
+    para("一般地，在 <i>n</i> 重伯努利试验中，设每次试验中事件 <i>A</i> 发生的概率为 "
+         "<i>p</i>（0＜<i>p</i>＜1），用 <i>X</i> 表示事件 <i>A</i> 发生的次数，则 "
+         "<i>X</i> 的分布列为")
+    dbox('<div>P(<i>X</i>＝<i>k</i>)＝' + C("<i>n</i>", "<i>k</i>")
+         + '<i>p</i><sup><i>k</i></sup>(1−<i>p</i>)<sup><i>n</i>−<i>k</i></sup>，'
+         '<i>k</i>＝0，1，2，⋯，<i>n</i>．</div>')
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">对比二项分布与二项式定理，'
+         '你能看出它们之间的联系吗？</p>')
+    raw('<p style="margin:.2em 0;clear:both">如果随机变量 <i>X</i> 的分布列具有上式的'
+        '形式，则称随机变量 <i>X</i> 服从<b>二项分布</b>（binomial distribution），'
+        '记作 <span style=\"white-space:nowrap\"><i>X</i>～<i>B</i>(<i>n</i>，<i>p</i>)</span>．</p>')
+    para("由二项式定理，容易得到")
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">'
+        + SIG("n", "<i>k</i>=0") + 'P(<i>X</i>＝<i>k</i>)＝' + SIG("n", "<i>k</i>=0")
+        + C("<i>n</i>", "<i>k</i>")
+        + '<i>p</i><sup><i>k</i></sup>(1−<i>p</i>)<sup><i>n</i>−<i>k</i></sup>'
+        '＝[<i>p</i>＋(1−<i>p</i>)]<sup><i>n</i></sup>＝1．</p>')
+
+    # ================================================ 例 1
+    eg("例 1", "将一枚质地均匀的硬币重复抛掷 10 次，求：")
+    item("（1）恰好出现 5 次正面朝上的概率；")
+    item("（2）正面朝上出现的频率在 [0.4，0.6] 内的概率．")
+    sol("分析：", "抛掷一枚质地均匀的硬币，出现“正面朝上”和“反面朝上”两种结果且可能性"
+                 "相等，这是一个 10 重伯努利试验．因此，正面朝上的次数服从二项分布．")
+    sol("解：", "设 <i>A</i>＝“正面朝上”，则 <i>P</i>(<i>A</i>)＝0.5．用 <i>X</i> 表示"
+               "事件 <i>A</i> 发生的次数，则 <span style=\"white-space:nowrap\"><i>X</i>～<i>B</i>(10，0.5)</span>．")
+    raw('<p style="margin:.2em 0">（1）恰好出现 5 次正面朝上等价于 <i>X</i>＝5，于是</p>')
+    eq("P(<i>X</i>＝5)＝" + C("10", "5") + "×0.5<sup>10</sup>＝" + fr("252", "1 024")
+       + "＝" + fr("63", "256") + "；")
+    raw('<p style="margin:.2em 0">（2）正面朝上出现的频率在 [0.4，0.6] 内等价于 '
+        '4≤<i>X</i>≤6，于是</p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">P(4≤<i>X</i>≤6)＝'
+        + C("10", "4") + '×0.5<sup>10</sup>＋' + C("10", "5")
+        + '×0.5<sup>10</sup>＋' + C("10", "6") + '×0.5<sup>10</sup>＝'
+        + fr("672", "1 024") + "＝" + fr("21", "32") + "．</p>")
+
+    # ================================================ 例 2
+    eg("例 2", "图 7.4-2 是一块高尔顿板的示意图．在一块木板上钉着若干排相互平行但相互"
+               "错开的圆柱形小木钉，小木钉之间留有适当的空隙作为通道，前面挡有一块玻璃．"
+               "将小球从顶端放入，小球下落的过程中，每次碰到小木钉后都等可能地向左或向右"
+               "落下，最后落入底部的格子中．格子从左到右分别编号为 0，1，2，…，10，用 "
+               "<i>X</i> 表示小球最后落入格子的号码，求 <i>X</i> 的分布列．")
+    figc("img/t742.png", "图 7.4-2", "margin:.6em auto 1em;max-width:46%")
+    sol("分析：", "小球落入哪个格子取决于在下落过程中与各小木钉碰撞的结果．设试验为观察"
+                 "小球碰到小木钉后下落的方向，有“向左下落”和“向右下落”两种可能结果，"
+                 "且概率都是 0.5．在下落的过程中，小球共碰撞小木钉 10 次，且每次碰撞后下落"
+                 "方向不受上一次下落方向的影响，因此这是一个 10 重伯努利试验．小球最后落入"
+                 "格子的号码等于向右落下的次数，因此 <i>X</i> 服从二项分布．")
+    sol("解：", "设 <i>A</i>＝“向右下落”，则 <span class=\"bar\"><i>A</i></span>＝"
+               "“向左下落”，且 <i>P</i>(<i>A</i>)＝<i>P</i>("
+               "<span class=\"bar\"><i>A</i></span>)＝0.5．因为小球最后落入格子的号码 "
+               "<i>X</i> 等于事件 <i>A</i> 发生的次数，而小球在下落的过程中共碰撞小木钉 "
+               "10 次，所以 <span style=\"white-space:nowrap\"><i>X</i>～<i>B</i>(10，0.5)</span>．于是，<i>X</i> 的分布列为")
+    eq("P(<i>X</i>＝<i>k</i>)＝" + C("10", "<i>k</i>")
+       + "×0.5<sup>10</sup>，<i>k</i>＝0，1，2，⋯，10．")
+    para("<i>X</i> 的概率分布图如图 7.4-3 所示．")
+    figc("img/t743.png", "图 7.4-3", "margin:.6em auto 1em;max-width:60%")
+
+    # ================================================ 例 3
+    eg("例 3", "甲、乙两选手进行象棋比赛，如果每局比赛甲获胜的概率为 0.6，乙获胜的概率"
+               "为 0.4，那么采用 3 局 2 胜制还是采用 5 局 3 胜制对甲更有利？")
+    sol("分析：", "判断哪个赛制对甲有利，就是看在哪个赛制中甲最终获胜的概率大．可以把"
+                 "“甲最终获胜”这个事件，按可能的比分情况表示为若干事件的和，再利用各局"
+                 "比赛结果的独立性逐个求概率；也可以假定赛完所有 <i>n</i> 局，把 <i>n</i> "
+                 "局比赛看成 <i>n</i> 重伯努利试验，利用二项分布求“甲最终获胜”的概率．")
+    sol("解法 1：", "采用 3 局 2 胜制，甲最终获胜有两种可能的比分 2∶0 或 2∶1，前者是前"
+                   "两局甲连胜，后者是前两局甲、乙各胜一局且第 3 局甲胜．因为每局比赛的"
+                   "结果是独立的，甲最终获胜的概率为")
+    eq("<i>p</i><sub>1</sub>＝0.6<sup>2</sup>＋" + C("2", "1")
+       + "×0.6<sup>2</sup>×0.4＝0.648．")
+    para("类似地，采用 5 局 3 胜制，甲最终获胜有 3 种比分 3∶0，3∶1 或 3∶2．因为每局"
+         "比赛的结果是独立的，所以甲最终获胜的概率为")
+    eq("<i>p</i><sub>2</sub>＝0.6<sup>3</sup>＋" + C("3", "1")
+       + "×0.6<sup>3</sup>×0.4＋" + C("4", "2")
+       + "×0.6<sup>3</sup>×0.4<sup>2</sup>＝0.682 56．")
+    sol("解法 2：", "采用 3 局 2 胜制，不妨设赛满 3 局，用 <i>X</i> 表示 3 局比赛中甲胜的"
+                   "局数，则 <span style=\"white-space:nowrap\"><i>X</i>～<i>B</i>(3，0.6)</span>．甲最终获胜的概率为")
+    eq("<i>p</i><sub>1</sub>＝P(<i>X</i>＝2)＋P(<i>X</i>＝3)＝" + C("3", "2")
+       + "×0.6<sup>2</sup>×0.4＋" + C("3", "3") + "×0.6<sup>3</sup>＝0.648．")
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">为什么假定赛满 3 局或 5 局，'
+         '不影响甲最终获胜的概率？</p>')
+    raw('<p style="margin:.2em 0;clear:both">采用 5 局 3 胜制，不妨设赛满 5 局，用 '
+        '<i>X</i> 表示 5 局比赛中甲胜的局数，则 <span style=\"white-space:nowrap\"><i>X</i>～<i>B</i>(5，0.6)</span>．甲最终获胜的'
+        '概率为</p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap"><i>p</i><sub>2</sub>＝'
+        'P(<i>X</i>＝3)＋P(<i>X</i>＝4)＋P(<i>X</i>＝5)</p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">＝' + C("5", "3")
+        + '×0.6<sup>3</sup>×0.4<sup>2</sup>＋' + C("5", "4")
+        + '×0.6<sup>4</sup>×0.4＋' + C("5", "5") + '×0.6<sup>5</sup></p>')
+    eq("＝0.682 56．")
+    para("因为 <i>p</i><sub>2</sub>＞<i>p</i><sub>1</sub>，所以 5 局 3 胜制对甲有利．"
+         "实际上，比赛局数越多，对实力较强者越有利．")
+
+    # ================================================ 归纳框
+    boxraw("sum", "归纳",
+           '<p style="text-indent:2em">一般地，确定一个二项分布模型的步骤如下：</p>'
+           '<p class="sub">（1）明确伯努利试验及事件 <i>A</i> 的意义，确定事件 <i>A</i> '
+           '发生的概率 <i>p</i>；</p>'
+           '<p class="sub">（2）确定重复试验的次数 <i>n</i>，并判断各次试验的独立性；</p>'
+           '<p class="sub">（3）设 <i>X</i> 为 <i>n</i> 次独立重复试验中事件 <i>A</i> '
+           '发生的次数，则 <span style=\"white-space:nowrap\"><i>X</i>～<i>B</i>(<i>n</i>，<i>p</i>)</span>．</p>')
+    para("对于一个离散型随机变量，除了关心它的概率分布列外，我们还关心它的均值和方差"
+         "等数字特征．因此，一个服从二项分布的随机变量，其均值和方差也是我们关心的．")
+
+    # ================================================ 探究框（均值方差）
+    boxraw("explore", "探究",
+           '<p style="text-indent:2em">假设随机变量 <i>X</i> 服从二项分布 '
+           '<i>B</i>(<i>n</i>，<i>p</i>)，那么 <i>X</i> 的均值和方差各是什么？</p>')
+    para("我们知道，抛掷一枚质地均匀的硬币，“正面朝上”的概率为 0.5，如果掷 100 次硬币，"
+         "期望有 100×0.5＝50 次正面朝上．根据均值的含义，对于服从二项分布的随机变量 "
+         "<i>X</i>，我们猜想 E(<i>X</i>)＝<i>np</i>．")
+    para("我们不妨从简单开始，先考察 <i>n</i> 较小的情况．")
+    item("（1）当 <i>n</i>＝1 时，<i>X</i> 服从两点分布，分布列为")
+    eq("P(<i>X</i>＝0)＝1−<i>p</i>，P(<i>X</i>＝1)＝<i>p</i>．")
+    para("均值和方差分别为")
+    eq("E(<i>X</i>)＝<i>p</i>，D(<i>X</i>)＝<i>p</i>(1−<i>p</i>)．")
+    item("（2）当 <i>n</i>＝2 时，<i>X</i> 的分布列为")
+    eq("P(<i>X</i>＝0)＝(1−<i>p</i>)<sup>2</sup>，P(<i>X</i>＝1)＝2<i>p</i>(1−<i>p</i>)，"
+       "P(<i>X</i>＝2)＝<i>p</i><sup>2</sup>．")
+    para("均值和方差分别为")
+    eq("E(<i>X</i>)＝0×(1−<i>p</i>)<sup>2</sup>＋1×2<i>p</i>(1−<i>p</i>)＋2×<i>p</i>"
+       "<sup>2</sup>＝2<i>p</i>．")
+    eq("D(<i>X</i>)＝0<sup>2</sup>×(1−<i>p</i>)<sup>2</sup>＋1<sup>2</sup>×2<i>p</i>"
+       "(1−<i>p</i>)＋2<sup>2</sup>×<i>p</i><sup>2</sup>−(2<i>p</i>)<sup>2</sup>"
+       "＝2<i>p</i>(1−<i>p</i>)．")
+    para("一般地，可以证明：")
+    para("如果 <span style=\"white-space:nowrap\"><i>X</i>～<i>B</i>(<i>n</i>，<i>p</i>)</span>，那么 E(<i>X</i>)＝<i>np</i>，"
+         "D(<i>X</i>)＝<i>np</i>(1−<i>p</i>)．")
+    para("下面我们对均值进行证明．")
+    para("令 <i>q</i>＝1−<i>p</i>，由 <i>k</i>" + C("<i>n</i>", "<i>k</i>")
+         + "＝<i>n</i>" + C("<i>n</i>−1", "<i>k</i>−1", wide=True) + "，可得")
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">E(<i>X</i>)＝'
+        + SIG("n", "<i>k</i>=0") + '<i>k</i>' + C("<i>n</i>", "<i>k</i>")
+        + '<i>p</i><sup><i>k</i></sup><i>q</i><sup><i>n</i>−<i>k</i></sup>＝'
+        + SIG("n", "<i>k</i>=1") + '<i>n</i>' + C("<i>n</i>−1", "<i>k</i>−1", wide=True)
+        + '<i>p</i><sup><i>k</i></sup><i>q</i><sup><i>n</i>−<i>k</i></sup>＝<i>np</i>'
+        + SIG("n", "<i>k</i>=1") + C("<i>n</i>−1", "<i>k</i>−1", wide=True)
+        + '<i>p</i><sup><i>k</i>−1</sup><i>q</i><sup><i>n</i>−<i>k</i></sup>．</p>')
+    para("令 <i>k</i>−1＝<i>m</i>，则")
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">E(<i>X</i>)＝<i>np</i>'
+        + SIG("n−1", "<i>m</i>=0") + C("<i>n</i>−1", "<i>m</i>")
+        + '<i>p</i><sup><i>m</i></sup><i>q</i><sup><i>n</i>−1−<i>m</i></sup>＝<i>np</i>'
+        '(<i>p</i>＋<i>q</i>)<sup><i>n</i>−1</sup>＝<i>np</i>．</p>')
+    para("二项分布的应用非常广泛．例如，生产过程中的质量控制和抽样方案，都是以二项分布"
+         "为基础的；参加某保险的人群中发生保险事故的人数，试制药品治愈某种疾病的人数，"
+         "感染某种病毒的家禽数等，都可以用二项分布来描述．")
+
+    # ================================================ 练习
+    drill("练习")
+    item("1．将一枚质地均匀的硬币连续抛掷 4 次，<i>X</i> 表示“正面朝上”出现的次数．")
+    item("（1）求 <i>X</i> 的分布列；")
+    item("（2）E(<i>X</i>)＝______，D(<i>X</i>)＝______．")
+    item("2．鸡接种一种疫苗后，有 80% 不会感染某种病毒．如果 5 只鸡接种了疫苗，求：")
+    item("（1）没有鸡感染病毒的概率；")
+    item("（2）恰好有 1 只鸡感染病毒的概率．")
+    item("3．判断下列表述正确与否，并说明理由：")
+    item("（1）12 道四选一的单选题，随机猜结果，猜对答案的题目数 <i>X</i>～"
+         "<i>B</i>(12，0.25)；")
+    item("（2）100 件产品中包含 10 件次品，不放回地随机抽取 6 件，其中的次品数 "
+         "<span style=\"white-space:nowrap\"><i>Y</i>～<i>B</i>(6，0.1)</span>．")
+    item("4．举出两个服从二项分布的随机变量的例子．")
+
+    return out
+
+# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
+import re
+def _body742b2(blocks):
+    """选必三 7.4.2 超几何分布（教材 第 77–81 页，PDF 82 下半–86）＋习题 7.4。
+
+    与 7.4.1 在 PDF 82 重叠（p82 上半是 7.4.1 的练习、下半起 7.4.2 的小节标题），按惯例
+    后一节从重叠页下半起。图 7.4-4 是二项分布与超几何分布的对比柱形图（两色）；习题 7.4
+    第 3 题自带一条质点移动的数轴小图，按题图裁进来。习题 7.4 并入本节页尾。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h, style=' style="text-align:center"'):
+        raw('<p class="eq"%s>%s</p>' % (style, h))
+
+    def boxraw(kind, tag, inner, extra=""):
+        raw('<div class="box %s"%s><div class="tag">%s</div>%s</div>'
+            % (kind, extra, tag, inner))
+
+    def qhead(rest):
+        raw('<p><span style="color:#0a6b9b;font-weight:700">问题</span>&nbsp;&nbsp;%s</p>'
+            % rest)
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">%s</span><span class="stem">%s</span>'
+            '</p></div>' % (no, stem))
+
+    def sol(lead, body):
+        raw('<p class="sol"><span class="lead">%s</span>%s</p>' % (lead, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def figc(src, cap, style):
+        raw('<figure class="fig" style="' + style + '">'
+            '<img src="' + src + '" alt="教材插图"><p class="figcap">' + cap + '</p></figure>')
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def grid(rows, width="86%", fs=".96em"):
+        h = ['<table style="width:%s;border-collapse:collapse;margin:0 auto;font-size:%s">'
+             % (width, fs)]
+        for r in rows:
+            tds = []
+            for i, c in enumerate(r):
+                bg = "background:#d7d9ec;" if i == 0 else ""
+                tds.append('<td style="border:1px solid #8a8fb0;text-align:center;'
+                           'padding:.3em .4em;%s">%s</td>' % (bg, c))
+            h.append("<tr>" + "".join(tds) + "</tr>")
+        h.append("</table>")
+        return "".join(h)
+
+    def figtab(cap, inner):
+        raw('<div style="text-align:center;margin:.6em 0 1em">'
+            '<p style="margin:0 0 .3em;font-weight:600">%s</p>%s</div>' % (cap, inner))
+
+    fr = _frac_p
+
+    def SIG(up="n", lo="<i>i</i>=1"):
+        return ('<span class="sg"><sup>%s</sup><span>∑</span><sub>%s</sub></span>'
+                % (up, lo))
+
+    def _plain(x):
+        return re.sub("<[^>]+>", "", x)
+
+    def C(n, k, wide=None):
+        if wide is None:
+            wide = len(_plain(k)) > 1 or len(_plain(n)) > 1
+        w = ' class="w"' if wide else ""
+        return ('<span class="perm">C<sup%s>%s</sup><sub>%s</sub></span>' % (w, k, n))
+
+    def dbox(inner):
+        raw('<div style="text-align:center;margin:.85em 0">'
+            '<span style="display:inline-block;border:1px solid #c9c9e0;padding:.5em 1.6em;'
+            'border-radius:2px">' + inner + '</span></div>')
+
+    # ================================================ 问题
+    qhead("已知 100 件产品中有 8 件次品，分别采用有放回和不放回的方式随机抽取 4 件．"
+          "设抽取的 4 件产品中次品数为 <i>X</i>，求随机变量 <i>X</i> 的分布列．")
+    para("我们知道，如果采用有放回抽样，则每次抽到次品的概率为 0.08，且各次抽样的结果"
+         "相互独立，此时 <i>X</i> 服从二项分布，即 <i>X</i>～<i>B</i>(4，0.08)．")
+
+    # ================================================ 思考框
+    boxraw("think", "思考",
+           '<p style="text-indent:2em">如果采用不放回抽样，那么抽取的 4 件产品中次品数 '
+           '<i>X</i> 是否也服从二项分布？如果不服从，那么 <i>X</i> 的分布列是什么？</p>')
+    para("采用不放回抽样，虽然每次抽到次品的概率都是 0.08，但每次抽取不是同一个试验，"
+         "而且各次抽取的结果也不独立，不符合 <i>n</i> 重伯努利试验的特征，因此 <i>X</i> "
+         "不服从二项分布．")
+    para("可以根据古典概型求 <i>X</i> 的分布列．由题意可知，<i>X</i> 可能的取值为 0，1，"
+         "2，3，4．从 100 件产品中任取 4 件，样本空间包含 " + C("100", "4")
+         + " 个样本点，且每个样本点都是等可能发生的．其中 4 件产品中恰有 <i>k</i> 件次品的"
+         "结果数为 " + C("8", "<i>k</i>") + C("92", "4−<i>k</i>")
+         + "．由古典概型的知识，得 <i>X</i> 的分布列为")
+    eq("P(<i>X</i>＝<i>k</i>)＝" + fr(C("8", "<i>k</i>") + C("92", "4−<i>k</i>"),
+                                     C("100", "4"))
+       + "，<i>k</i>＝0，1，2，3，4．")
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">计算结果数时，'
+         '考虑抽取的次序和不考虑抽取的次序，对分布列的计算有影响吗？为什么？</p>')
+    raw('<p style="margin:.2em 0;clear:both">计算的具体结果（精确到 0.000 01）如表 7.4-1 '
+        '所示．</p>')
+    figtab("表 7.4-1",
+           grid([["<i>X</i>", "0", "1", "2", "3", "4"],
+                 ["<i>P</i>", "0.712 57", "0.256 21", "0.029 89", "0.001 31", "0.000 02"]],
+                width="90%", fs=".92em"))
+
+    # ================================================ 超几何分布定义
+    para("一般地，假设一批产品共有 <i>N</i> 件，其中有 <i>M</i> 件次品．从 <i>N</i> 件"
+         "产品中随机抽取 <i>n</i> 件（不放回），用 <i>X</i> 表示抽取的 <i>n</i> 件产品中"
+         "的次品数，则 <i>X</i> 的分布列为")
+    dbox('<div>P(<i>X</i>＝<i>k</i>)＝' + fr(C("<i>M</i>", "<i>k</i>")
+                                            + C("<i>N</i>−<i>M</i>", "<i>n</i>−<i>k</i>"),
+                                            C("<i>N</i>", "<i>n</i>"))
+         + '，<i>k</i>＝<i>m</i>，<i>m</i>＋1，<i>m</i>＋2，⋯，<i>r</i>．</div>')
+    para("其中 <i>n</i>，<i>N</i>，<i>M</i>∈<b>N</b><sup>*</sup>，<i>M</i>≤<i>N</i>，"
+         "<i>n</i>≤<i>N</i>，<i>m</i>＝max｛0，<i>n</i>−<i>N</i>＋<i>M</i>｝，"
+         "<i>r</i>＝min｛<i>n</i>，<i>M</i>｝．如果随机变量 <i>X</i> 的分布列具有上式的"
+         "形式，那么称随机变量 <i>X</i> 服从<b>超几何分布</b>（hypergeometric "
+         "distribution）．")
+
+    # ================================================ 例 4
+    eg("例 4", "从 50 名学生中随机选出 5 名学生代表，求甲被选中的概率．")
+    sol("解：", "设 <i>X</i> 表示选出的 5 名学生中含甲的人数（只能取 0 或 1），则 "
+               "<i>X</i> 服从超几何分布，且 <i>N</i>＝50，<i>M</i>＝1，<i>n</i>＝5．"
+               "因此甲被选中的概率为")
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">容易发现，'
+         '每个人被抽到的概率都是 ' + fr("1", "10")
+         + '．这个结论非常直观，这里给出了严格的推导．</p>')
+    eq("P(<i>X</i>＝1)＝" + fr(C("1", "1") + C("4", "49"), C("5", "50"))
+       + "＝" + fr("1", "10") + "．")
+
+    # ================================================ 例 5
+    raw('<p style="clear:both"></p>')
+    eg("例 5", "一批零件共有 30 个，其中有 3 个不合格．随机抽取 10 个零件进行检测，"
+               "求至少有 1 件不合格的概率．")
+    sol("解：", "设抽取的 10 个零件中不合格品数为 <i>X</i>，则 <i>X</i> 服从超几何分布，"
+               "且 <i>N</i>＝30，<i>M</i>＝3，<i>n</i>＝10．<i>X</i> 的分布列为")
+    eq("P(<i>X</i>＝<i>k</i>)＝" + fr(C("3", "<i>k</i>") + C("27", "10−<i>k</i>"),
+                                     C("30", "10"))
+       + "，<i>k</i>＝0，1，2，3．")
+    para("至少有 1 件不合格的概率为")
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">P(<i>X</i>≥1)＝'
+        'P(<i>X</i>＝1)＋P(<i>X</i>＝2)＋P(<i>X</i>＝3)</p>')
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">＝'
+        + fr(C("1", "3") + C("9", "27"), C("10", "30")) + "＋"
+        + fr(C("2", "3") + C("8", "27"), C("10", "30")) + "＋"
+        + fr(C("3", "3") + C("7", "27"), C("10", "30")) + "≈0.719 2．</p>")
+    para("也可以按如下方法求解：")
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">P(<i>X</i>≥1)＝'
+        '1−P(<i>X</i>＝0)＝1−' + fr(C("0", "3") + C("10", "27"), C("10", "30"))
+        + "≈0.719 2．</p>")
+
+    # ================================================ 探究框（均值）
+    boxraw("explore", "探究",
+           '<p style="text-indent:2em">服从超几何分布的随机变量的均值是什么？</p>')
+    para("设随机变量 <i>X</i> 服从超几何分布，则 <i>X</i> 可以解释为从包含 <i>M</i> 件"
+         "次品的 <i>N</i> 件产品中，不放回地随机抽取 <i>n</i> 件产品中的次品数．令 "
+         "<i>p</i>＝" + fr("<i>M</i>", "<i>N</i>")
+         + "，则 <i>p</i> 是 <i>N</i> 件产品的次品率，而 "
+         + fr("<i>X</i>", "<i>n</i>")
+         + " 是抽取的 <i>n</i> 件产品的次品率，我们猜想 E("
+         + fr("<i>X</i>", "<i>n</i>") + ")＝<i>p</i>，即 E(<i>X</i>)＝<i>np</i>．")
+    para("实际上，令 <i>m</i>＝max｛0，<i>n</i>−<i>N</i>＋<i>M</i>｝，<i>r</i>＝min｛"
+         "<i>n</i>，<i>M</i>｝，由随机变量均值的定义：")
+    para("当 <i>m</i>＞0 时，")
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">E(<i>X</i>)＝'
+        + SIG("<i>r</i>", "<i>k</i>=<i>m</i>")
+        + '<i>k</i>' + fr(C("<i>M</i>", "<i>k</i>")
+                          + C("<i>N</i>−<i>M</i>", "<i>n</i>−<i>k</i>"),
+                          C("<i>N</i>", "<i>n</i>"))
+        + '＝<i>M</i>' + SIG("<i>r</i>", "<i>k</i>=<i>m</i>")
+        + fr(C("<i>M</i>−1", "<i>k</i>−1", wide=True)
+             + C("<i>N</i>−<i>M</i>", "<i>n</i>−<i>k</i>"), C("<i>N</i>", "<i>n</i>"))
+        + '．（1）</p>')
+    para("因为 " + SIG("<i>r</i>", "<i>k</i>=<i>m</i>")
+         + C("<i>M</i>−1", "<i>k</i>−1", wide=True)
+         + C("<i>N</i>−<i>M</i>", "<i>n</i>−<i>k</i>") + "＝"
+         + C("<i>N</i>−1", "<i>n</i>−1", wide=True) + "，所以")
+    raw('<p class="eq" style="text-align:center;white-space:nowrap">E(<i>X</i>)＝'
+        + fr("<i>M</i>", C("<i>N</i>", "<i>n</i>"))
+        + SIG("<i>r</i>", "<i>k</i>=<i>m</i>") + C("<i>M</i>−1", "<i>k</i>−1", wide=True)
+        + C("<i>N</i>−<i>M</i>", "<i>n</i>−<i>k</i>") + "＝"
+        + fr("<i>M</i>" + C("<i>N</i>−1", "<i>n</i>−1", wide=True),
+             C("<i>N</i>", "<i>n</i>"))
+        + "＝" + fr("<i>nM</i>", "<i>N</i>") + "＝<i>np</i>．</p>")
+    para("当 <i>m</i>＝0 时，注意到（1）式中间求和的第一项为 0，类似可以证明结论依然"
+         "成立．")
+
+    # ================================================ 例 6
+    eg("例 6", "一个袋子中有 100 个大小相同的球，其中有 40 个黄球、60 个白球，从中随机"
+               "地摸出 20 个球作为样本．用 <i>X</i> 表示样本中黄球的个数．")
+    item("（1）分别就有放回摸球和不放回摸球，求 <i>X</i> 的分布列；")
+    item("（2）分别就有放回摸球和不放回摸球，用样本中黄球的比例估计总体中黄球的比例，"
+         "求误差的绝对值不超过 0.1 的概率．")
+    sol("分析：", "因为只有两种颜色的球，每次摸球都是一个伯努利试验．摸出 20 个球，采用"
+                 "有放回摸球，各次试验的结果相互独立，<i>X</i>～<i>B</i>(20，0.4)；而采用"
+                 "不放回摸球，各次试验的结果不独立，<i>X</i> 服从超几何分布．")
+    sol("解：", "（1）对于有放回摸球，每次摸到黄球的概率为 0.4，且各次试验之间的结果是"
+               "独立的，因此 <i>X</i>～<i>B</i>(20，0.4)，<i>X</i> 的分布列为")
+    eq("<i>p</i><sub>1<i>k</i></sub>＝P(<i>X</i>＝<i>k</i>)＝" + C("20", "<i>k</i>")
+       + "×0.4<sup><i>k</i></sup>×0.6<sup>20−<i>k</i></sup>，<i>k</i>＝0，1，2，⋯，20．")
+    para("对于不放回摸球，各次试验的结果不独立，<i>X</i> 服从超几何分布，<i>X</i> 的"
+         "分布列为")
+    eq("<i>p</i><sub>2<i>k</i></sub>＝P(<i>X</i>＝<i>k</i>)＝"
+       + fr(C("40", "<i>k</i>") + C("60", "20−<i>k</i>"), C("100", "20"))
+       + "，<i>k</i>＝0，1，2，⋯，20．")
+    para("（2）利用统计软件计算出两个分布列的概率值（精确到 0.000 01），如表 7.4-2 "
+         "所示．")
+
+    rows = [["<i>k</i>", "<i>p</i><sub>1<i>k</i></sub>", "<i>p</i><sub>2<i>k</i></sub>",
+             "<i>k</i>", "<i>p</i><sub>1<i>k</i></sub>", "<i>p</i><sub>2<i>k</i></sub>"]]
+    data = [
+        ("0", "0.000 04", "0.000 01", "11", "0.070 99", "0.063 76"),
+        ("1", "0.000 49", "0.000 15", "12", "0.035 50", "0.026 67"),
+        ("2", "0.003 09", "0.001 35", "13", "0.014 56", "0.008 67"),
+        ("3", "0.012 35", "0.007 14", "14", "0.004 85", "0.002 17"),
+        ("4", "0.034 99", "0.025 51", "15", "0.001 29", "0.000 41"),
+        ("5", "0.074 65", "0.065 30", "16", "0.000 27", "0.000 06"),
+        ("6", "0.124 41", "0.124 22", "17", "0.000 04", "0.000 01"),
+        ("7", "0.165 88", "0.179 72", "18", "0.000 00", "0.000 00"),
+        ("8", "0.179 71", "0.200 78", "19", "0.000 00", "0.000 00"),
+        ("9", "0.159 74", "0.174 83", "20", "0.000 00", "0.000 00"),
+        ("10", "0.117 14", "0.119 24", "", "", ""),
+    ]
+    for d in data:
+        rows.append(list(d))
+    figtab("表 7.4-2", grid(rows, width="94%", fs=".9em"))
+
+    para("样本中黄球的比例 <i>f</i><sub>20</sub>＝"
+         + fr("<i>X</i>", "20")
+         + " 是一个随机变量，根据表 7.4-2，计算得：")
+    item("有放回摸球：P(|<i>f</i><sub>20</sub>−0.4|≤0.1)＝P(6≤<i>X</i>≤10)≈0.746 9．")
+    item("不放回摸球：P(|<i>f</i><sub>20</sub>−0.4|≤0.1)＝P(6≤<i>X</i>≤10)≈0.798 8．")
+    para("由例 6 可以发现，在相同的误差限制下，采用不放回摸球估计的结果更可靠些．")
+    para("两种摸球方式下，随机变量 <i>X</i> 分别服从二项分布和超几何分布．虽然这两种"
+         "分布有相等的均值（都是 8），但从两种分布的概率分布图（图 7.4-4）看，超几何分布"
+         "更集中在均值附近．")
+    figc("img/t744.png", "图 7.4-4", "margin:.6em auto 1em;max-width:84%")
+    para("二项分布和超几何分布都可以描述随机抽取的 <i>n</i> 件产品中次品数的分布规律，"
+         "并且二者的均值相同．对于不放回抽样，当 <i>n</i> 远远小于 <i>N</i> 时，每抽取"
+         "一次后，对 <i>N</i> 的影响很小，此时，超几何分布可以用二项分布近似．")
+
+    # ================================================ 练习
+    drill("练习")
+    item("1．一箱 24 罐的饮料中 4 罐有奖券，每张奖券奖励饮料一罐，从中任意抽取 2 罐，"
+         "求这 2 罐中有奖券的概率．")
+    item("2．学校要从 12 名候选人中选 4 名同学组成学生会，已知有 4 名候选人来自甲班．"
+         "假设每名候选人都有相同的机会被选到，求甲班恰有 2 名同学被选到的概率．")
+    item("3．举出两个服从超几何分布的随机变量的例子．")
+
+    # ================================================ 习题 7.4
+    drill("习题 7.4")
+    raw('<h2 class="sub">复习巩固</h2>')
+    item("1．抛掷一枚骰子，当出现 5 点或 6 点时，就说这次试验成功，求在 30 次试验中"
+         "成功次数 <i>X</i> 的均值和方差．")
+    item("2．若某射手每次射击击中目标的概率为 0.9，每次射击的结果相互独立，则在他连续 "
+         "4 次射击中，恰好有一次未击中目标的概率是多大？")
+    item("3．如图，一个质点在随机外力的作用下，从原点 0 出发，每隔 1&nbsp;s 等可能地向"
+         "左或向右移动一个单位，共移动 6 次．求下列事件的概率．")
+    figc("img/t74q3.png", "（第 3 题）", "margin:.4em auto .9em;max-width:74%")
+    item("（1）质点回到原点；")
+    item("（2）质点位于 4 的位置．")
+    item("4．从一副不含大小王的 52 张扑克牌中任意抽出 5 张，求至少有 2 张 A 牌的概率"
+         "（精确到 0.000 01）．")
+    raw('<h2 class="sub">综合运用</h2>')
+    item("5．某射手每次射击击中目标的概率为 0.8，共进行 10 次射击，求（精确到 0.01）：")
+    item("（1）恰有 8 次击中目标的概率；")
+    item("（2）至少有 8 次击中目标的概率．")
+    item("6．有一个摸奖游戏，在一个口袋中装有 10 个红球和 20 个白球，这些球除颜色外"
+         "完全相同，一次从中摸出 5 个球，至少摸到 3 个红球就中奖．求中奖的概率"
+         "（精确到 0.001）．")
+    item("7．一个车间有 3 台车床，它们各自独立工作．设在一段时间内发生故障的车床数为 "
+         "<i>X</i>，在下列两种情形下分别求 <i>X</i> 的分布列．")
+    item("（1）假设这 3 台车床型号相同，它们发生故障的概率都是 20%；")
+    item("（2）这 3 台车床中有 A 型号 2 台，B 型号 1 台，A 型车床发生故障的概率为 10%，"
+         "B 型车床发生故障的概率为 20%．")
+    raw('<h2 class="sub">拓广探索</h2>')
+    item("8．某药厂研制一种新药，宣称对治疗某种疾病的有效率为 90%．随机选择了 10 名"
+         "患者，经过使用该药治疗后，治愈的人数不超过 6 人，你是否怀疑药厂的宣传？")
 
     return out
 
