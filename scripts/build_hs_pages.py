@@ -155,6 +155,7 @@ BOOKS = [
         "sections": [
             ("11.1.1", 7, 11, "空间向量及其线性运算"),
             ("11.1.2", 11, 15, "空间向量的数量积运算"),
+            ("11.2", 16, 20, "空间向量基本定理"),
         ],
         "summaries": [],
     },
@@ -527,6 +528,8 @@ def _reshape(sec, blocks):
         return _reshape_45(blocks)
     if sec == "11.1.2":
         return _reshape_112(blocks)
+    if sec == "11.2":
+        return _reshape_12(blocks)
     if sec == "11.1.1":
         return _reshape_111(blocks)
     if sec == "5.1":
@@ -11239,6 +11242,373 @@ def _reshape_112(blocks):
             "%s=%s" % (_v("C", "A"), _v("C", "B")), E, F, G, H,
             _v("O", "A"), _v("O", "B"), _v("B", "C"), _v("C", "A"),
             vp("E", "F", "G", "H")))
+    return out
+
+
+def _reshape_12(blocks):
+    """选必一 1.2 空间向量基本定理（教材 第 11–15 页，PDF 16–20）。
+
+    抽取稿的坏法：① 定理正文在教材上是蓝字整段，抽取把「定理」两字并进段落且丢了蓝色；
+    ② 例 1 的解跨四行、`OP=OA+AP` 一串被拆散，须按原页重排成一串等式；
+    ③ 例 2 的证明里 `MN=MC₁+C₁N` 被抽成 `21/a-21/b`（分式套碎片），例 3 的
+    `cos〈CE，AG〉` 被抽成 `C E→→·A G→→`，全部重排；
+    ④ 旁注「请你自己给出空间向量基本定理的证明」在抽取里跑到 p16 页首，
+    实际是定理段右侧的蓝框旁注。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def row(a, b):
+        raw('<p class="sub"><span class="qcol">%s</span>'
+            '<span class="qcol">%s</span></p>' % (a, b))
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def eqs(lines):
+        raw('<div class="eqstack">%s</div>'
+            % "".join('<p class="eq">%s</p>' % l for l in lines))
+
+    def box(kind, label, h):
+        raw('<div class="box %s"><div class="tag">%s</div><p>%s</p></div>'
+            % (kind, label, h))
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def ana(h):
+        raw('<p class="ana"><span class="lead">分析：</span>%s</p>' % h)
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">证明：</span>%s</p>' % h)
+
+    def solx(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def fig(page, rect, name, cap=None, cls="fig sm", pad=3, clean=False):
+        src = _crop(page, rect, name, pad=pad, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        raw('<figure class="%s">%s</figure>' % (cls, body))
+
+    def figrow(cells, cls="fig2"):
+        body = []
+        for page, rect, name, cap, pad in cells:
+            src = _crop(page, rect, name, pad=pad)
+            body.append('<figure class="fig"><img src="%s" alt="教材插图">'
+                        '<p class="figcap">%s</p></figure>' % (src, cap))
+        raw('<div class="%s">%s</div>' % (cls, "".join(body)))
+
+    A, B, C, D, E, F, G, H = ("<i>%s</i>" % ch for ch in "ABCDEFGH")
+    O, P, Q, M, N = ("<i>%s</i>" % ch for ch in "OPQMN")
+    a, b, c = _vb("a"), _vb("b"), _vb("c")
+    p, x, y, z = _vb("p"), _vb("x"), _vb("y"), _vb("z")
+    i_, j_, k_ = _vb("i"), _vb("j"), _vb("k")
+    R = "<b>R</b>"
+    HALF = ('<span class="frac"><span class="fn">1</span>'
+            '<span class="fd">2</span></span>')
+    DOT = "%s<i>·</i>%s"
+
+    def q(*t):
+        return "%s(%s)" % ("<i>，</i>", "<i>，</i>".join(t))
+
+    # ---------------------------------------------- 教材 第 11 页（PDF 16）
+    para("我们知道，平面内的任意一个向量 %s 都可以用两个不共线的向量 %s，%s 来表示"
+         "（平面向量基本定理）．类似地，任意一个空间向量能否用任意三个不共面的向量 "
+         "%s，%s，%s 来表示呢？" % (p, a, b, a, b, c))
+    para("我们先从空间中三个不共面的向量两两垂直这一特殊情况开始讨论．")
+    para("如图 1.2-1，设 %s，%s，%s 是空间中三个两两垂直的向量，且表示它们的有向线段有"
+         "公共起点 %s．对于任意一个空间向量 %s=%s，设 %s 为 %s 在 %s，%s 所确定的平面上的"
+         "投影向量，则 %s．又向量 %s，%s 共线，因此存在唯一的实数 %s，使得 %s，从而"
+         % (i_, j_, k_, O, p, _v("O", "P"), _v("O", "Q"), _v("O", "P"), i_, j_,
+            "%s<i>=</i>%s<i>+</i>%s" % (_v("O", "P"), _v("O", "Q"), _v("Q", "P")),
+            _v("Q", "P"), k_, z,
+            "%s<i>=</i>%s%s" % (_v("Q", "P"), z, k_)))
+    eq("%s<i>=</i>%s<i>+</i>%s%s" % (_v("O", "P"), _v("O", "Q"), z, k_))
+    para("而在 %s，%s 所确定的平面上，由平面向量基本定理可知，存在唯一的有序实数对 "
+         "%s，使得" % (i_, j_, q(x, y)))
+    eq("%s<i>=</i>%s%s<i>+</i>%s%s" % (_v("O", "Q"), x, i_, y, j_))
+    para("从而")
+    eq("%s<i>=</i>%s<i>+</i>%s%s<i>=</i>%s%s<i>+</i>%s%s<i>+</i>%s%s"
+        % (_v("O", "P"), _v("O", "Q"), z, k_, x, i_, y, j_, z, k_))
+    fig(16, (388, 246, 530, 404), "s12a.png", "图 1.2-1")
+    para("因此，如果 %s，%s，%s 是空间三个两两垂直的向量，那么对任意一个空间向量 %s，"
+         "存在唯一的有序实数组 %s，使得" % (i_, j_, k_, p, q(x, y, z)))
+    eq("%s<i>=</i>%s%s<i>+</i>%s%s<i>+</i>%s%s" % (p, x, i_, y, j_, z, k_))
+    note("你能证明唯一性吗？")
+    para("我们称 %s%s，%s%s，%s%s 分别为向量 %s 在 %s，%s，%s 上的分向量．"
+         % (x, i_, y, j_, z, k_, p, i_, j_, k_))
+    box("explore", "探究", "在空间中，如果用任意三个不共面的向量 %s，%s，%s 代替两两垂直的"
+        "向量 %s，%s，%s，你能得出类似的结论吗？" % (a, b, c, i_, j_, k_))
+    para("类似平面向量基本定理，我们有空间向量基本定理．")
+    raw('<p class="thm"><b>定理</b>　如果三个向量 %s，%s，%s 不共面，那么对任意一个空间'
+        '向量 %s，存在唯一的有序实数组 %s，使得</p>' % (a, b, c, p, q(x, y, z)))
+    eq("%s<i>=</i>%s%s<i>+</i>%s%s<i>+</i>%s%s" % (p, x, a, y, b, z, c))
+    note("请你自己给出空间向量基本定理的证明．")
+
+    # ---------------------------------------------- 教材 第 12 页（PDF 17）
+    para("由此可知，如果三个向量 %s，%s，%s 不共面，那么所有空间向量组成的集合就是 "
+         "｛%s｜%s=%s%s+%s%s+%s%s，%s，%s，%s∈%s｝．这个集合可看作由向量 %s，%s，%s 生成的，"
+         "我们把｛%s，%s，%s｝叫做空间的一个基底（base），%s，%s，%s 都叫做基向量"
+         "（base vectors）．空间任意三个不共面的向量都可以构成空间的一个基底．"
+         % (a, b, c, p, p, x, a, y, b, z, c, x, y, z, R, a, b, c, a, b, c, a, b, c))
+    para("特别地，如果空间的一个基底中的三个基向量两两垂直，且长度都为 1，那么这个基底"
+         "叫做单位正交基底，常用｛%s，%s，%s｝表示．由空间向量基本定理可知，对空间中的"
+         "任意向量 %s，均可以分解为三个向量 %s%s，%s%s，%s%s，使 %s．像这样，把一个空间"
+         "向量分解为三个两两垂直的向量，叫做把空间向量进行正交分解．"
+         % (i_, j_, k_, a, x, i_, y, j_, z, k_,
+            "%s<i>=</i>%s%s<i>+</i>%s%s<i>+</i>%s%s" % (a, x, i_, y, j_, z, k_)))
+    para("由空间向量基本定理可知，如果把三个不共面的向量作为空间的一个基底，那么所有空间"
+         "向量都可以用三个基向量表示出来．进一步地，所有空间向量间的运算都可以转化为基向量"
+         "间的运算，这为解决问题带来了方便．")
+
+    ex(1, "如图 1.2-2，%s 是四面体 %s 的棱 %s 的中点，点 %s 在线段 %s 上，点 %s 在线段 %s 上，"
+       "且 %s，%s，用向量 %s，%s，%s 表示 %s．"
+       % (M, _v("O", "A", "B", "C"), _v("B", "C"), N, _v("O", "M"), P, _v("A", "N"),
+          "%s=%s%s" % (_v("M", "N"), HALF, _v("O", "N")),
+          "%s=%s%s" % (_v("A", "P"),
+                       '<span class="frac"><span class="fn">3</span>'
+                       '<span class="fd">4</span></span>', _v("A", "N")),
+          _v("O", "A"), _v("O", "B"), _v("O", "C"), _v("O", "P")))
+    ana("%s，%s，%s 是三个不共面的向量，它们构成空间的一个基底｛%s，%s，%s｝，%s 可以用"
+        "基底｛%s，%s，%s｝表示出来．"
+        % (_v("O", "A"), _v("O", "B"), _v("O", "C"),
+           _v("O", "A"), _v("O", "B"), _v("O", "C"), _v("O", "P"),
+           _v("O", "A"), _v("O", "B"), _v("O", "C")))
+    fig(17, (400, 392, 530, 524), "s12b.png", "图 1.2-2")
+    solx("解：%s" % ("%s<i>=</i>%s<i>+</i>%s<i>=</i>%s<i>+</i>%s%s"
+                    % (_v("O", "P"), _v("O", "A"), _v("A", "P"), _v("O", "A"),
+                       '<span class="frac"><span class="fn">3</span>'
+                       '<span class="fd">4</span></span>', _v("A", "N"))))
+    eqs(["<i>=</i>%s<i>+</i>%s（%s<i>−</i>%s）"
+         % (_v("O", "A"),
+            '<span class="frac"><span class="fn">3</span>'
+            '<span class="fd">4</span></span>', _v("O", "N"), _v("O", "A")),
+         "<i>=</i>%s%s<i>+</i>%s%s"
+         % ('<span class="frac"><span class="fn">1</span>'
+            '<span class="fd">4</span></span>', _v("O", "A"),
+            '<span class="frac"><span class="fn">3</span>'
+            '<span class="fd">4</span></span>', _v("O", "N")),
+         "<i>=</i>%s%s<i>+</i>%s（%s<i>+</i>%s）"
+         % ('<span class="frac"><span class="fn">1</span>'
+            '<span class="fd">4</span></span>', _v("O", "A"),
+            '<span class="frac"><span class="fn">3</span>'
+            '<span class="fd">4</span></span>',
+            "%s%s" % ('<span class="frac"><span class="fn">1</span>'
+                      '<span class="fd">3</span></span>', _v("O", "B")),
+            "%s%s" % ('<span class="frac"><span class="fn">1</span>'
+                      '<span class="fd">3</span></span>', _v("O", "C"))),
+         "<i>=</i>%s%s<i>+</i>%s%s<i>+</i>%s%s"
+         % ('<span class="frac"><span class="fn">1</span>'
+            '<span class="fd">4</span></span>', _v("O", "A"),
+            '<span class="frac"><span class="fn">1</span>'
+            '<span class="fd">4</span></span>', _v("O", "B"),
+            '<span class="frac"><span class="fn">1</span>'
+            '<span class="fd">4</span></span>', _v("O", "C"))])
+
+    drill("练习")
+    para("1．已知｛%s，%s，%s｝是空间的一个基底，从 %s，%s，%s 中选哪一个向量，一定可以与"
+         "向量 %s=%s+%s，%s=%s−%s 构成空间的另一个基底？"
+         % (a, b, c, a, b, c, p, a, b, _vb("q"), a, b))
+    para("2．已知 %s，%s，%s，%s 为空间的四个点，且向量 %s，%s，%s 不构成空间的一个基底，"
+         "那么点 %s，%s，%s，%s 是否共面？"
+         % (O, A, B, C, _v("O", "A"), _v("O", "B"), _v("O", "C"), O, A, B, C))
+    para("3．如图，已知平行六面体 %s，点 %s 是侧面 %s 的中心，且 %s，%s，%s．"
+         % (_v("O", "A", "B", "C", "-", "O", "′", "A", "′", "B", "′", "C", "′"),
+            G, _v("B", "B", "′", "C", "′", "C"),
+            "%s=%s" % (_v("O", "A"), a), "%s=%s" % (_v("O", "C"), b),
+            "%s=%s" % (_v("O", "O", "′"), c)))
+    item("（1）｛%s，%s，%s｝是否构成空间的一个基底？" % (a, b, c))
+    fig(17, (378, 632, 530, 745), "s12c.png", "（第 3 题）")
+    item("（2）如果｛%s，%s，%s｝构成空间的一个基底，那么用它表示下列向量：%s，%s，%s，%s．"
+         % (a, b, c, _v("O", "B", "′"), _v("B", "A", "′"), _v("C", "A", "′"),
+            _v("O", "G")))
+
+    # ---------------------------------------------- 教材 第 13 页（PDF 18）
+    ex(2, "如图 1.2-3，在平行六面体 %s 中，%s，%s，%s，%s，%s，%s，%s，%s 分别为 %s，"
+       "%s 的中点．求证 %s．"
+       % (_v("A", "B", "C", "D", "-", "A", "1", "B", "1", "C", "1", "D", "1"),
+          "%s<i>=</i>4" % _vm("A", "B"), "%s<i>=</i>4" % _vm("A", "D"),
+          "%s<i>=</i>5" % _vm("A", "A", "1"), "∠%s<i>=</i>60°" % _v("D", "A", "B"),
+          "∠%s<i>=</i>60°" % _v("B", "A", "A", "1"),
+          "∠%s<i>=</i>60°" % _v("D", "A", "A", "1"),
+          M, N, _v("D", "1", "C", "1"), _v("C", "1", "B", "1"),
+          "%s<i>⊥</i>%s" % (_v("M", "N"), _v("A", "C", "1"))))
+    ana("要证 %s，只需证明 %s．由已知，｛%s，%s，%s｝可构成空间的一个基底．把 %s 和 %s "
+        "分别用基底表示，然后计算 %s 即可．"
+        % ("%s<i>⊥</i>%s" % (_v("M", "N"), _v("A", "C", "1")),
+           "%s<i>=</i>0" % (DOT % (_v("M", "N"), _v("A", "C", "1"))),
+           _v("A", "B"), _v("A", "D"), _v("A", "A", "1"),
+           _v("M", "N"), _v("A", "C", "1"),
+           DOT % (_v("M", "N"), _v("A", "C", "1"))))
+    fig(18, (392, 50, 540, 182), "s12d.png", "图 1.2-3")
+    sol("设 %s，%s，%s，这三个向量不共面，｛%s，%s，%s｝构成空间的一个基底，我们用它们"
+        "表示 %s，%s，则"
+        % ("%s=%s" % (_v("A", "B"), a), "%s=%s" % (_v("A", "D"), b),
+           "%s=%s" % (_v("A", "A", "1"), c), a, b, c,
+           _v("M", "N"), _v("A", "C", "1")))
+    eq("%s<i>=</i>%s<i>+</i>%s<i>=</i>%s%s<i>−</i>%s%s"
+       % (_v("M", "N"), _v("M", "C", "1"), _v("C", "1", "N"), HALF, a, HALF, b))
+    para("%s，所以"
+         % ("%s<i>=</i>%s<i>+</i>%s<i>+</i>%s<i>=</i>%s<i>+</i>%s<i>+</i>%s"
+            % (_v("A", "C", "1"), _v("A", "B"), _v("B", "C"), _v("C", "C", "1"),
+               a, b, c)))
+    eqs(["%s<i>=</i>（%s%s<i>−</i>%s%s）<i>·</i>（%s<i>+</i>%s<i>+</i>%s）"
+         % (DOT % (_v("M", "N"), _v("A", "C", "1")), HALF, a, HALF, b, a, b, c),
+         "<i>=</i>%s%s<i>·</i>%s<i>+</i>%s%s<i>·</i>%s<i>+</i>%s%s<i>·</i>%s<i>−</i>"
+         "%s%s<i>·</i>%s<i>−</i>%s%s<i>·</i>%s<i>−</i>%s%s<i>·</i>%s"
+         % (HALF, a, a, HALF, a, b, HALF, a, c,
+            HALF, b, a, HALF, b, b, HALF, b, c),
+         "<i>=</i>%s<i>×</i>4<sup>2</sup><i>+</i>%s<i>×</i>4<sup>2</sup><i>×</i>cos 60°"
+         "<i>+</i>%s<i>×</i>4<i>×</i>5<i>×</i>cos 60°<i>−</i>%s<i>×</i>4<sup>2</sup>"
+         "<i>×</i>cos 60°<i>−</i>%s<i>×</i>4<sup>2</sup><i>−</i>%s<i>×</i>4<i>×</i>5"
+         "<i>×</i>cos 60°<i>=</i>0．"
+         % (HALF, HALF, HALF, HALF, HALF, HALF)])
+    para("所以 %s．" % ("%s<i>⊥</i>%s" % (_v("M", "N"), _v("A", "C", "1"))))
+
+    ex(3, "如图 1.2-4，正方体 %s 的棱长为 1，%s，%s，%s 分别为 %s，%s，%s 的中点．"
+       % (_v("A", "B", "C", "D", "-", "A", "′", "B", "′", "C", "′", "D", "′"),
+          E, F, G, _v("C", "′", "D", "′"), _v("A", "′", "D", "′"), _v("D", "′", "D")))
+    item("（1）求证：%s；" % ("%s<i>∥</i>%s" % (_v("E", "F"), _v("A", "C"))))
+    item("（2）求 %s 与 %s 所成角的余弦值．" % (_v("C", "E"), _v("A", "G")))
+    ana("（1）要证明 %s，只需证明 %s 与 %s 共线．设 %s，%s，%s，则｛%s，%s，%s｝构成空间"
+        "的一个单位正交基底，把 %s 和 %s 分别用基向量表示，作相应的运算证明它们共线即可．"
+        "（2）要求 %s 与 %s 所成角的余弦值，只需求 %s，%s 所成角的余弦值即可．"
+        % ("%s<i>∥</i>%s" % (_v("E", "F"), _v("A", "C")), _v("E", "F"), _v("A", "C"),
+           "%s=%s" % (_v("D", "A"), i_), "%s=%s" % (_v("D", "C"), j_),
+           "%s=%s" % (_v("D", "D", "′"), k_), i_, j_, k_,
+           _v("E", "F"), _v("A", "C"), _v("C", "E"), _v("A", "G"),
+           _v("C", "E"), _v("A", "G")))
+    fig(18, (418, 566, 540, 678), "s12e.png", "图 1.2-4")
+
+    # ---------------------------------------------- 教材 第 14 页（PDF 19）
+    sol("设 %s，%s，%s，则｛%s，%s，%s｝构成空间的一个单位正交基底．所以"
+        % ("%s=%s" % (_v("D", "A"), i_), "%s=%s" % (_v("D", "C"), j_),
+           "%s=%s" % (_v("D", "D", "′"), k_), i_, j_, k_))
+    eqs(["%s<i>=</i>%s<i>−</i>%s<i>=</i>%s%s<i>−</i>%s%s<i>=</i>%s（%s<i>−</i>%s），"
+         "%s<i>=</i>%s<i>−</i>%s<i>=</i>%s<i>−</i>%s"
+         % (_v("E", "F"), _v("D", "′", "F"), _v("D", "′", "E"), HALF, i_, HALF, j_,
+            HALF, i_, j_, _v("C", "A"), _v("D", "A"), _v("D", "C"), i_, j_)])
+    para("所以 %s．" % ("%s<i>=</i>%s%s" % (_v("E", "F"), HALF, _v("C", "A"))))
+    para("所以 %s．" % ("%s<i>∥</i>%s" % (_v("E", "F"), _v("A", "C"))))
+    solx("（2）解：因为")
+    eqs(["%s<i>=</i>%s<i>+</i>%s<i>=</i>%s%s<i>+</i>%s"
+         % (_v("C", "E"), _v("C", "C", "′"), _v("C", "′", "E"), "<i>−</i>" + HALF, j_, k_),
+         "%s<i>=</i>%s<i>+</i>%s<i>=</i>%s%s<i>+</i>%s%s"
+         % (_v("A", "G"), _v("A", "D"), _v("D", "G"), "<i>−</i>", i_,
+            HALF, k_)])
+    para("所以")
+    eqs(["cos%s<i>=</i>"
+         % "<i>⟨</i>%s<i>，</i>%s<i>⟩</i>" % (_v("C", "E"), _v("A", "G")),
+         "<i>=</i>%s"
+         % ('<span class="frac"><span class="fn">%s<i>·</i>%s</span>'
+            '<span class="fd">|%s||%s|</span></span>'
+            % (_v("C", "E"), _v("A", "G"), _v("C", "E"), _v("A", "G"))),
+         "<i>=</i>%s"
+         % ('<span class="frac"><span class="fn">（%s%s%s<i>+</i>%s）<i>·</i>（%s%s<i>+</i>%s%s）'
+            '</span><span class="fd">%s<i>×</i>%s</span></span>'
+            % ("<i>−</i>", HALF, j_, k_, "<i>−</i>", i_, HALF, k_,
+               '<span class="frac"><span class="fn">√5</span>'
+               '<span class="fd">2</span></span>',
+               '<span class="frac"><span class="fn">√5</span>'
+               '<span class="fd">2</span></span>')),
+         "<i>=</i>%s"
+         % ('<span class="frac"><span class="fn">2</span>'
+            '<span class="fd">5</span></span>')])
+    para("所以 %s 与 %s 所成角的余弦值为 %s．"
+         % (_v("C", "E"), _v("A", "G"),
+            '<span class="frac"><span class="fn">2</span>'
+            '<span class="fd">5</span></span>'))
+
+    drill("练习")
+    para("1．已知四面体 %s，%s，%s．求证：%s．"
+         % (_v("O", "A", "B", "C"), "%s=%s" % (_v("O", "B"), _v("O", "C")),
+            "∠%s<i>=</i>∠%s<i>=</i><i>θ</i>" % (_v("A", "O", "B"), _v("A", "O", "C")),
+            "%s<i>⊥</i>%s" % (_v("O", "A"), _v("B", "C"))))
+    para("2．如图，在平行六面体 %s 中，%s，%s，%s，%s．求 %s 与 %s 所成角的余弦值．"
+         % (_v("A", "B", "C", "D", "-", "A", "′", "B", "′", "C", "′", "D", "′"),
+            "%s<i>=</i>2" % _vm("A", "B"), "%s<i>=</i>2" % _vm("A", "D"),
+            "%s<i>=</i>3" % _vm("A", "A", "′"),
+            "∠%s<i>=</i>∠%s<i>=</i>∠%s<i>=</i>60°"
+            % (_v("B", "A", "D"), _v("B", "A", "A", "′"), _v("D", "A", "A", "′")),
+            _v("B", "C", "′"), _v("C", "A", "′")))
+    para("3．如图，已知正方体 %s，%s 和 %s 相交于点 %s，连接 %s，求证 %s．"
+         % (_v("A", "B", "C", "D", "-", "A", "′", "B", "′", "C", "′", "D", "′"),
+            _v("C", "D", "′"), _v("D", "C", "′"), O, _v("A", "O"),
+            "%s<i>⊥</i>%s" % (_v("A", "O"), _v("C", "D", "′"))))
+    figrow([(19, (146, 562, 276, 676), "s12f.png", "（第 2 题）", 3),
+            (19, (327, 572, 440, 676), "s12g.png", "（第 3 题）", 3)])
+
+    # ---------------------------------------------- 教材 第 15 页（PDF 20）
+    drill("习题 1.2")
+    raw('<h3 class="sub">复习巩固</h3>')
+    para("1．如果向量 %s，%s 与任何向量都不能构成空间的一个基底，那么 %s，%s 间应有什么"
+         "关系？" % (a, b, a, b))
+    para("2．若｛%s，%s，%s｝构成空间的一个基底，则下列向量不共面的是（  ）．"
+         % (a, b, c))
+    row("（A）%s，%s，%s" % ("%s+%s" % (b, c), b, "%s<i>−</i>%s" % (b, c)),
+        "（B）%s，%s，%s" % (a, "%s+%s" % (a, b), "%s<i>−</i>%s" % (a, b)))
+    raw('<p class="sub"><span class="qcol">（C）%s，%s，%s</span>'
+        '<span class="qcol">（D）%s，%s，%s</span></p>'
+        % ("%s+%s" % (a, b), "%s<i>−</i>%s" % (a, b), c,
+           "%s+%s" % (a, b), "%s+%s+%s" % (a, b, c), c))
+    para("3．已知四面体 %s，%s，%s 分别是棱 %s，%s 的中点，且 %s，%s，%s，"
+         "用 %s，%s，%s 表示向量 %s．"
+         % (_v("O", "A", "B", "C"), M, N, _v("O", "A"), _v("B", "C"),
+            "%s=%s" % (_v("O", "A"), a), "%s=%s" % (_v("O", "B"), b),
+            "%s=%s" % (_v("O", "C"), c), a, b, c, _v("M", "N")))
+    para("4．如图，在空间平移 △%s 到 △%s，连接对应顶点．设 %s，%s，%s，%s 是 %s 的"
+         "中点，%s 是 %s 的中点，用基底｛%s，%s，%s｝表示向量 %s，%s．"
+         % (_v("A", "B", "C"), _v("A", "′", "B", "′", "C", "′"),
+            "%s=%s" % (_v("A", "A", "′"), a), "%s=%s" % (_v("A", "B"), b),
+            "%s=%s" % (_v("A", "C"), c), M, _v("B", "C", "′"), N, _v("B", "′", "C", "′"),
+            a, b, c, _v("A", "M"), _v("A", "N")))
+    fig(20, (384, 170, 532, 270), "s12h.png", "（第 4 题）")
+    raw('<h3 class="sub">综合运用</h3>')
+    para("5．如图，在长方体 %s 中，%s 是 %s 与 %s 的交点．若 %s，%s，%s，"
+         "求 %s 的长．"
+         % (_v("A", "B", "C", "D", "-", "A", "1", "B", "1", "C", "1", "D", "1"),
+            M, _v("A", "C"), _v("B", "D"),
+            "%s<i>=</i>2" % _v("D", "1", "A", "1"), "%s<i>=</i>2" % _v("D", "1", "C", "1"),
+            "%s<i>=</i>3" % _v("D", "1", "D"), _v("B", "1", "M")))
+    para("6．如图，平行六面体 %s 的底面 %s 是菱形，且 %s，%s，求证：%s．"
+         % (_v("A", "B", "C", "D", "-", "A", "1", "B", "1", "C", "1", "D", "1"),
+            _v("A", "B", "C", "D"),
+            "∠%s<i>=</i>∠%s<i>=</i>∠%s<i>=</i>60°"
+            % (_v("C", "1", "C", "B"), _v("C", "1", "C", "D"), _v("B", "C", "D")),
+            "%s=%s" % (_v("C", "D"), _v("C", "C", "1")),
+            "%s<i>⊥</i>平面%s" % (_v("C", "A", "1"), _v("C", "1", "B", "D"))))
+    figrow([(20, (170, 380, 274, 503), "s12i.png", "（第 5 题）", 3),
+            (20, (326, 404, 446, 501), "s12j.png", "（第 6 题）", 3)])
+    raw('<h3 class="sub">拓广探索</h3>')
+    para("7．如图，在棱长为 1 的正方体 %s 中，%s，%s 分别为 %s，%s 的中点，"
+         "点 %s 在 %s 上，且 %s．"
+         % (_v("A", "B", "C", "D", "-", "A", "1", "B", "1", "C", "1", "D", "1"),
+            E, F, _v("D", "D", "1"), _v("B", "D"), G, _v("C", "D"),
+            "%s=%s%s" % (_v("C", "G"),
+                         '<span class="frac"><span class="fn">1</span>'
+                         '<span class="fd">4</span></span>', _v("C", "D"))))
+    item("（1）求证：%s；" % ("%s<i>⊥</i>%s" % (_v("E", "F"), _v("B", "1", "C"))))
+    item("（2）求 %s 与 %s 所成角的余弦值．" % (_v("E", "F"), _v("C", "1", "G")))
+    fig(20, (426, 620, 532, 726), "s12k.png", "（第 7 题）")
+    para("8．已知四面体中三组相对棱的中点间的距离都相等，求证：这个四面体相对的棱两两"
+         "垂直．")
     return out
 
 
