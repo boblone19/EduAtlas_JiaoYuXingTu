@@ -324,3 +324,10 @@ padding:12px 16px;font-size:.93em;line-height:1.9;margin:14px 0}
 div.aside.side{float:right;width:38%;clear:right;margin:6px 0 14px 18px}
 div.aside p{margin:0;text-indent:0}
 p.ftag{text-align:right;font-size:.9em;margin:-6px 6px 12px 0}
+
+/* ---------- 竖排方程组（高中补丁） ----------
+ * section_page.css 里 span.sys .br 是 1.5em / scaleX(.7)，在 17px 正文、两行 0.78em 式子下
+ * 大括号只罩住一行半。高中页的方程组出现在 2.3、2.4 这类解析几何节里较多，按 2.1em 放大，
+ * 并让 br 竖向拉满 .ln 的高度，使它真正包住两行。
+ */
+span.sys .br{font-size:3.7em;line-height:0;align-self:center;display:flex;align-items:center;transform:scaleX(.8);margin-right:2px}

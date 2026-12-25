@@ -165,6 +165,7 @@ BOOKS = [
             ("12.2.1", 64, 67, "直线的点斜式方程"),
             ("12.2.2", 67, 69, "直线的两点式方程"),
             ("12.2.3", 69, 73, "直线的一般式方程"),
+            ("12.3.1", 75, 77, "两条直线的交点坐标"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -561,6 +562,8 @@ def _reshape(sec, blocks):
         return _reshape_222(blocks)
     if sec == "12.2.3":
         return _reshape_223(blocks)
+    if sec == "12.3.1":
+        return _reshape_231(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -14607,6 +14610,144 @@ def _reshape_223(blocks):
     item("15．画出直线 %s：2%s−%s＋3＝0，并在直线 %s 外取若干点，将这些点的坐标代入 "
          "2%s−%s＋3，求它的值；观察有什么规律，并把这个规律表示出来．"
          % (L, X, Y, L, X, Y))
+
+    return out
+
+
+def _reshape_231(blocks):
+    """选必一 2.3.1 两条直线的交点坐标（教材 第 70–72 页，PDF 75–77）。
+
+    本节的坏法：
+    ① 方程组在文本层是 `{{A₁x+B₁y+C₁=0，{A₂x+B₂y+C₂=0` 这种双大括号串，
+       一律用 `_sys()`（左大括号 + 两行式子）重建；
+    ② 例 2 的三个小题各有一次「解方程组」，①②编号在式子右端，文本层粘在方程尾部；
+    ③ 例 1 的解「得 {x=−2，{y=2.」末尾是半角句点，教材是「．」；
+    ④ 练习 2（2）的 `y=x/3+2/3` 被抽成两个上下分式。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def solx(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def fig(page, rect, name, cap=None, w=None, cls="fig sm", clean=False):
+        src = _crop(page, rect, name, pad=0, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = ' style="width:%d%%"' % w if w else ""
+        raw('<figure class="%s"%s>%s</figure>' % (cls, style, body))
+
+    def fr(a_, b_):
+        return _frac_p(a_, b_)
+
+    X, Y = "<i>x</i>", "<i>y</i>"
+    A1, B1, C1 = ("<i>A</i><sub>1</sub>", "<i>B</i><sub>1</sub>", "<i>C</i><sub>1</sub>")
+    A2, B2, C2 = ("<i>A</i><sub>2</sub>", "<i>B</i><sub>2</sub>", "<i>C</i><sub>2</sub>")
+    L1, L2 = "<i>l</i><sub>1</sub>", "<i>l</i><sub>2</sub>"
+    P, M = "<i>P</i>", "<i>M</i>"
+
+    # ---------------------------------------------- 2.3 引入（教材 70）
+    para("在平面几何中，我们对直线作了定性研究．引入平面直角坐标系后，我们用二元一次"
+         "方程表示直线，直线的方程就是相应直线上每一点的坐标所满足的一个关系式．这样，"
+         "我们可以通过方程把握直线上的点，进而用代数方法对直线进行定量研究，例如求两条"
+         "直线的交点坐标，平面内与点、直线相关的距离问题等．")
+
+    # ---------------------------------------------- 2.3.1（教材 70）
+    think("<p>已知两条直线</p>"
+          "<p>%s：%s%s＋%s%s＋%s＝0，</p>"
+          "<p>%s：%s%s＋%s%s＋%s＝0</p>"
+          "<p>相交，它们的交点坐标与直线 %s，%s 的方程有什么关系？你能由此得到求两条相交"
+          "直线交点坐标的方法吗？</p>"
+          % (L1, A1, X, B1, Y, C1, L2, A2, X, B2, Y, C2, L1, L2))
+
+    para("设这两条直线的交点为 %s，则点 %s 既在直线 %s 上，也在直线 %s 上．所以点 %s 的"
+         "坐标既满足直线 %s 的方程 %s%s＋%s%s＋%s＝0，也满足直线 %s 的方程 %s%s＋%s%s＋"
+         "%s＝0，即点 %s 的坐标是方程组" % (P, P, L1, L2, P, L1, A1, X, B1, Y, C1, L2,
+                                      A2, X, B2, Y, C2, P))
+    eq(_sys(["%s%s＋%s%s＋%s＝0，" % (A1, X, B1, Y, C1),
+             "%s%s＋%s%s＋%s＝0" % (A2, X, B2, Y, C2)]))
+    para("的解．解这个方程组就可以得到这两条直线的交点坐标．")
+
+    # ---------------------------------------------- 例 1（教材 70）
+    ex("1", "求下列两条直线的交点坐标，并画出图形：%s：3%s＋4%s−2＝0，%s：2%s＋%s＋2＝0．"
+       % (L1, X, Y, L2, X, Y))
+    sol("解方程组")
+    eq(_sys(["3%s＋4%s−2＝0，" % (X, Y), "2%s＋%s＋2＝0，" % (X, Y)], tail="得"))
+    eq(_sys(["%s＝−2，" % X, "%s＝2．" % Y]))
+    para("所以，%s 与 %s 的交点是 %s（−2，2）（图 2.3-1）．" % (L1, L2, M))
+    fig(76, (414, 53, 519, 194), "s231a.png", "图 2.3-1", w=22, cls="fig rgt")
+
+    # ---------------------------------------------- 例 2（教材 71）
+    ex("2", "判断下列各对直线的位置关系．如果相交，求出交点的坐标：")
+    item("（1）%s：%s−%s＝0，　　%s：3%s＋3%s−10＝0；" % (L1, X, Y, L2, X, Y))
+    item("（2）%s：3%s−%s＋4＝0，　　%s：6%s−2%s−1＝0；" % (L1, X, Y, L2, X, Y))
+    item("（3）%s：3%s＋4%s−5＝0，　　%s：6%s＋8%s−10＝0．" % (L1, X, Y, L2, X, Y))
+    ana("解直线 %s，%s 的方程组成的方程组，若方程组有唯一解，则 %s 与 %s 相交，此解就是"
+        "交点的坐标；若方程组无解，则 %s∥%s；若方程组中的两个方程可化成同一个方程，则 "
+        "%s 与 %s 重合．" % (L1, L2, L1, L2, L1, L2, L1, L2))
+    sol("（1）解方程组")
+    eq(_sys(["%s−%s＝0，" % (X, Y), "3%s＋3%s−10＝0，" % (X, Y)], tail="得"))
+    eq(_sys(["%s＝%s，" % (X, fr("5", "3")), "%s＝%s．" % (Y, fr("5", "3"))]))
+    solx("所以，%s 与 %s 相交，交点是 %s（%s，%s）．"
+         % (L1, L2, M, fr("5", "3"), fr("5", "3")))
+    item("（2）解方程组")
+    eq(_sys(["3%s−%s＋4＝0，<span style=\"margin-left:2.4em\">①</span>" % (X, Y),
+             "6%s−2%s−1＝0，<span style=\"margin-left:2.4em\">②</span>" % (X, Y)]))
+    para("①×2−②得 9＝0，矛盾，这个方程组无解，所以 %s 与 %s 无公共点，%s∥%s．"
+         % (L1, L2, L1, L2))
+    item("（3）解方程组")
+    eq(_sys(["3%s＋4%s−5＝0，<span style=\"margin-left:2.4em\">①</span>" % (X, Y),
+             "6%s＋8%s−10＝0，<span style=\"margin-left:2.4em\">②</span>" % (X, Y)]))
+    para("①×2 得 6%s＋8%s−10＝0．" % (X, Y))
+    para("①和②可以化成同一个方程，即①和②表示同一条直线，%s 与 %s 重合．" % (L1, L2))
+
+    think("<p>你能用直线的斜率判断上述各对直线的位置关系吗？比较用斜率判断和解方程组"
+          "这两种方法，你有什么体会？</p>")
+
+    # ---------------------------------------------- 练习（教材 72）
+    drill("练习")
+    item("1．求下列两条直线的交点坐标，并画出图形：")
+    item("（1）%s：2%s＋3%s＝12，　　%s：%s−2%s＝4；" % (L1, X, Y, L2, X, Y))
+    item("（2）%s：%s＝2，　　%s：3%s＋2%s−12＝0．" % (L1, X, L2, X, Y))
+    item("2．判断下列各对直线的位置关系．如果相交，求出交点的坐标：")
+    item("（1）%s：2%s−3%s＝7，　　%s：4%s＋2%s＝1；" % (L1, X, Y, L2, X, Y))
+    item("（2）%s：2%s−6%s＋4＝0，　　%s：%s＝%s＋%s；"
+         % (L1, X, Y, L2, Y, fr(X, "3"), fr("2", "3")))
+    item("（3）%s：（√2−1）%s＋%s＝3，　　%s：%s＋（√2＋1）%s＝2．"
+         % (L1, X, Y, L2, X, Y))
+    item("3．直线 %s 经过原点，且经过直线 2%s−2%s−1＝0 与直线 6%s−4%s＋1＝0 的交点，"
+         "求直线 %s 的方程．" % ("<i>l</i>", X, Y, X, Y, "<i>l</i>"))
 
     return out
 
