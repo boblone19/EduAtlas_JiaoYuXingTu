@@ -236,6 +236,7 @@ BOOKS = [
             ("16.2.3", 26, 28, "组合"),
             ("16.2.4", 28, 31, "组合数"),
             ("16.3.1", 34, 36, "二项式定理"),
+            ("16.3.2", 36, 40, "二项式系数的性质"),
         ],
         "summaries": [],
     },
@@ -662,6 +663,8 @@ def _reshape(sec, blocks):
         return _reshape141b2(blocks)
     if sec == "15.3.2":
         return _reshape1532b2(blocks)
+    if sec == "16.3.2":
+        return _reshape1632b2(blocks)
     if sec == "16.3.1":
         return _reshape1631b2(blocks)
     if sec == "16.2.4":
@@ -38638,6 +38641,322 @@ def _reshape1631b2(blocks):
 
     return out
 
+# -*- coding: utf-8 -*-
+def _reshape1632b2(blocks):
+    """选必三 6.3.2 二项式系数的性质（教材 31 页下–33，PDF 36–38）＋习题 6.3（34–35，PDF 39–40）。
+
+    p36 下是本节开头与「探究」+ 表 6.3-1 的前两行（n＝1，2）；p37 是续表（n＝3–6）、
+    图 6.3-1（杨辉三角的横排写法）、图 6.3-2（n＝6 的 7 个离散点）与三条性质的开头；
+    p38 是性质 1/2/3 与例 3；p39 是例 3 的收尾、练习 1–4、习题 6.3 的前半；
+    p40 是习题 6.3 的 6–11 题（第 11 题带一张历史时间线图）。
+
+    表 6.3-1 在教材里跨页续排（续表带「续表」字样），裁成两张图，第二张的图注写成
+    「表 6.3-1（续）」，表题放图上方（教材表题在上、图题在下）。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq" style="text-align:center;margin:.5em 0">%s</p>' % h)
+
+    def tight(h):
+        raw('<p style="margin:.2em 0">%s</p>' % h)
+
+    def sub(h):
+        raw('<p style="font-weight:700;margin:1.3em 0 .45em">%s</p>' % h)
+
+    def grp(h):
+        raw('<p style="font-weight:700;margin:22px 0 8px">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def explore(h):
+        boxraw("explore", "探究", h.replace("<p>", '<p style="text-indent:2em">'))
+
+    def think(h):
+        boxraw("think", "思考", h.replace("<p>", '<p style="text-indent:2em">'))
+
+    def wnote(h):
+        raw('<aside class="note" style="background:#fdf3e3;border:1px solid #f0dfc0;'
+            'border-radius:10px"><p>%s</p></aside>' % h)
+
+    def pnote(h):
+        raw('<aside class="note" style="background:#f2eef8;border:1px solid #ded3ee;'
+            'border-radius:10px"><p>%s</p></aside>' % h)
+
+    def bnote(h):
+        raw('<aside class="note" style="background:#eef6fb;border:1px solid #a9c9e2;'
+            'border-radius:10px"><p>%s</p></aside>' % h)
+
+    def fig(src, cap, style):
+        raw('<figure class="fig" style="' + style + '"><img src="' + src
+            + '" alt="教材插图"><p class="figcap">' + cap + "</p></figure>")
+
+    def tfig(src, cap, style):
+        raw('<figure class="fig" style="' + style + '"><p class="figcap" '
+            'style="margin:0 0 .32em">' + cap + '</p><img src="' + src
+            + '" alt="教材表格"></figure>')
+
+    def lines(ls, ind="4.6em"):
+        body = ""
+        for i, x in enumerate(ls):
+            pad = '' if i == 0 else ' style="padding-left:%s"' % ind
+            body += '<div%s>%s</div>' % (pad, x)
+        raw('<div style="text-align:center;margin:.6em 0"><div style="display:inline-block;'
+            'text-align:left;line-height:1.95">%s</div></div>' % body)
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">%s</span><span class="stem">%s</span>'
+            '</p></div>' % (no, stem))
+
+    def sol(lead, body):
+        raw('<p class="sol"><span class="lead">%s</span>%s</p>' % (lead, body))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def blank(cls="fill8"):
+        return '<span class="fill %s"></span>' % cls
+
+    def nw(h):
+        return '<span class=nw>%s</span>' % h
+
+    def P(base, up, lo):
+        def it(s):
+            return s if s.isdigit() else '<i>%s</i>' % s
+        wide = len(up) > 1 or len(lo) > 1
+        return ('<span class=perm>%s<sup%s>%s</sup><sub>%s</sub></span>'
+                % (base, ' class=w' if wide else '', it(up), it(lo)))
+
+    def Fr(num, den, sm=""):
+        cls = "frac" + (" " + sm if sm else "")
+        return ('<span class="%s"><span class="fn">%s</span><span class="fd">%s</span></span>'
+                % (cls, num, den))
+
+    def rt(x, idx=""):
+        head = ('<sup style="font-size:.62em;vertical-align:.68em;margin-right:-.12em">%s</sup>'
+                % idx) if idx else ""
+        return head + '<span class="bigrad">√</span><span class="ovl">%s</span>' % x
+
+    def rt2(x, idx=""):
+        head = ('<sup style="font-size:.62em;vertical-align:.68em;margin-right:-.12em">%s</sup>'
+                % idx) if idx else ""
+        return (head + '<span class="bigrad" style="font-size:1.15em">√</span>'
+                '<span class="ovl">%s</span>' % x)
+
+    a, b, n, k, x, r, m = ('<i>a</i>', '<i>b</i>', '<i>n</i>', '<i>k</i>', '<i>x</i>',
+                           '<i>r</i>', '<i>m</i>')
+
+    def Cq(u, l):
+        return P("C", u, l)
+
+    def fk():
+        return '<i>f</i>（' + r + '）'
+
+    # ================================================ 引入与表 6.3-1
+    para('（' + a + '＋' + b + '）<sup><i>n</i></sup>的展开式的二项式系数')
+    eq(Cq("0", "n") + '，' + Cq("1", "n") + '，' + Cq("2", "n") + '，⋯，' + Cq("k", "n")
+       + '，⋯，' + Cq("n", "n"))
+    para('有很多有趣的性质，而且我们可以从不同角度进行研究．')
+    explore('<p>用计算工具计算（' + a + '＋' + b + '）<sup><i>n</i></sup>的展开式的二项式'
+            '系数，并填入表 6.3-1．</p>')
+    rows = ""
+    for i in range(1, 7):
+        cells = "".join('<td style="border:1px solid #8a8fb0;height:1.9em"></td>'
+                        for _ in range(8))
+        rows += ('<tr><td style="border:1px solid #8a8fb0;text-align:center">%d</td>%s</tr>'
+                 % (i, cells))
+    raw('<div style="text-align:center;margin:.5em 0 .2em"><p style="margin:0 0 .3em">'
+        '表 6.3-1</p><table style="display:inline-table;width:78%;border-collapse:collapse;'
+        'font-size:.94em"><tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;'
+        'text-align:center;padding:.34em 0;width:9%"><i>n</i></td>'
+        '<td colspan=8 style="border:1px solid #8a8fb0;background:#d7d9ec;'
+        'text-align:center;padding:.34em 0">（<i>a</i>＋<i>b</i>）<sup><i>n</i></sup>'
+        '的展开式的二项式系数</td></tr>' + rows + '</table></div>')
+    para('通过计算、填表，你发现了什么规律？')
+    para('从表 6.3-1 可以发现，每一行中的系数具有对称性．除此以外还有什么规律呢？'
+         '为了便于发现规律，上表还可以写成如图 6.3-1 所示的形式．')
+    raw('<div style="display:flex;gap:16px;align-items:flex-start;margin:.9em 0 1em">'
+        '<div style="flex:0 0 58%"><figure class="fig" style="margin:0">'
+        '<img src="img/s632c.png" alt="教材插图"><p class="figcap">图 6.3-1</p>'
+        '</figure></div>'
+        '<aside class="note" style="flex:1;margin:0;background:#eef6fb;'
+        'border:1px solid #a9c9e2;border-radius:10px"><p>表示形式的变化常常能帮助'
+        '我们发现某些规律．</p></aside></div>')
+    para('观察图 6.3-1，你还能发现哪些规律？')
+    para('对于（' + a + '＋' + b + '）<sup><i>n</i></sup>的展开式的二项式系数 ' + Cq("0", "n")
+         + '，' + Cq("1", "n") + '，' + Cq("2", "n") + '，⋯，' + Cq("n", "n")
+         + '，我们还可以从函数的角度分析它们．' + Cq("r", "n") + ' 可看成以 ' + r
+         + ' 为自变量的函数 ' + fk() + '，其定义域是')
+    eq('｛0，1，2，⋯，' + n + '｝．')
+    para('对于确定的 ' + n + '，我们还可以画出它的图象．例如，当 <i>n</i>＝6 时，函数 '
+         + fk() + '＝' + Cq("r", "6") + '（<i>r</i>∈｛0，1，2，3，4，5，6｝）的图象是 '
+         '7 个离散点，如图 6.3-2 所示．')
+    fig("img/s632d.png", "图 6.3-2", "width:29%;float:right;margin:.2em 0 .6em 1.4em")
+    explore('<p>（1）观察图 6.3-2，你发现了什么规律？</p>'
+            '<p>（2）请你分别画出 <i>n</i>＝7，8，9 时函数 ' + fk() + '＝' + Cq("r", "n")
+            + ' 的图象，比较它们的异同，你发现了什么规律？</p>')
+    para('分析图 6.3-1 和 6.3-2，可以得到二项式系数的以下性质．')
+
+    # ------------------------------------------------ 1 对称性
+    sub('1．对称性')
+    para('与首末两端“等距离”的两个二项式系数相等．事实上，这一性质可直接由 '
+         + Cq("m", "n") + '＝' + Cq("n-m", "n") + ' 得到．')
+    para('直线 <i>r</i>＝' + Fr(n, '2') + ' 将函数 ' + fk() + '＝' + Cq("r", "n")
+         + ' 的图象分成对称的两部分，它是图象的对称轴．')
+    pnote('你能用组合的意义解释一下这个“组合等式”吗？')
+
+    # ------------------------------------------------ 2 增减性与最大值
+    sub('2．增减性与最大值')
+    para('因为')
+    eq(Cq("k", "n") + '＝' + Fr(n + '（' + n + '−1）⋯（' + n + '−<i>k</i>＋2）（'
+                      + n + '−<i>k</i>＋1）', '（<i>k</i>−1）！<i>k</i>')
+       + '＝' + Cq("k-1", "n") + '·' + Fr(n + '−<i>k</i>＋1', k) + '，')
+    para('即')
+    eq(Fr(Cq("k", "n"), Cq("k-1", "n")) + '＝' + Fr(n + '−<i>k</i>＋1', k) + '，')
+    para('所以，当 ' + Fr(n + '−<i>k</i>＋1', k) + '＞1，即 <i>k</i>＜'
+         + Fr(n + '＋1', '2') + ' 时，' + Cq("k", "n") + ' 随 <i>k</i> 的增加而增大．'
+         '由对称性知，二项式系数的后半部分，' + Cq("k", "n") + ' 随 <i>k</i> 的增加而'
+         '减小．当 ' + n + ' 是偶数时，中间的一项 ' + Cq("n/2", "n") + ' 取得最大值；当 '
+         + n + ' 是奇数时，中间的两项 ' + Cq("(n-1)/2", "n") + ' 与 '
+         + Cq("(n+1)/2", "n") + ' 相等，且同时取得最大值．')
+
+    # ------------------------------------------------ 3 各二项式系数的和
+    sub('3．各二项式系数的和')
+    para('已知')
+    eq('（1＋' + x + '）<sup><i>n</i></sup>＝' + Cq("0", "n") + '＋' + Cq("1", "n") + x
+       + '＋' + Cq("2", "n") + x + '<sup>2</sup>＋⋯＋' + Cq("n", "n") + x
+       + '<sup><i>n</i></sup>，')
+    para('令 <i>x</i>＝1，得')
+    eq('2<sup><i>n</i></sup>＝' + Cq("0", "n") + '＋' + Cq("1", "n") + '＋' + Cq("2", "n")
+       + '＋⋯＋' + Cq("n", "n") + '．')
+    para('这就是说，（' + a + '＋' + b + '）<sup><i>n</i></sup>的展开式的各二项式系数的'
+         '和等于 2<sup><i>n</i></sup>．')
+
+    # ------------------------------------------------ 例 3
+    eg('例 3', '求证：在（' + a + '＋' + b + '）<sup><i>n</i></sup>的展开式中，奇数项的'
+              '二项式系数的和等于偶数项的二项式系数的和．')
+    sol('分析：', '奇数项的二项式系数的和为')
+    eq(Cq("0", "n") + '＋' + Cq("2", "n") + '＋' + Cq("4", "n") + '＋⋯，')
+    para('偶数项的二项式系数的和为')
+    eq(Cq("1", "n") + '＋' + Cq("3", "n") + '＋' + Cq("5", "n") + '＋⋯．')
+    para('由于')
+    eq('（' + a + '＋' + b + '）<sup><i>n</i></sup>＝' + Cq("0", "n") + a
+       + '<sup><i>n</i></sup>＋' + Cq("1", "n") + a + '<sup><i>n</i>-1</sup>' + b + '＋'
+       + Cq("2", "n") + a + '<sup><i>n</i>-2</sup>' + b + '<sup>2</sup>＋⋯＋'
+       + Cq("n", "n") + b + '<sup><i>n</i></sup>')
+    para('中的 ' + a + '，' + b + ' 可以取任意实数，因此我们可以通过对 ' + a + '，'
+         + b + ' 适当赋值来得到上述两个系数和．')
+    wnote('实际上，' + a + '，' + b + ' 既可以取任意实数，也可以取任意多项式，还可以'
+          '是别的．我们可以根据具体问题的需要灵活选取 ' + a + '，' + b + ' 的值．')
+    sol('证明：', '在展开式')
+    eq('（' + a + '＋' + b + '）<sup><i>n</i></sup>＝' + Cq("0", "n") + a
+       + '<sup><i>n</i></sup>＋' + Cq("1", "n") + a + '<sup><i>n</i>-1</sup>' + b + '＋'
+       + Cq("2", "n") + a + '<sup><i>n</i>-2</sup>' + b + '<sup>2</sup>＋⋯＋'
+       + Cq("n", "n") + b + '<sup><i>n</i></sup>')
+    para('中，令 <i>a</i>＝1，<i>b</i>＝−1，则得')
+    eq('（1−1）<sup><i>n</i></sup>＝' + Cq("0", "n") + '−' + Cq("1", "n") + '＋'
+       + Cq("2", "n") + '＋⋯＋（−1）<sup><i>k</i></sup>' + Cq("k", "n") + '＋⋯＋'
+       + '（−1）<sup><i>n</i></sup>' + Cq("n", "n") + '．')
+    para('即')
+    eq('（' + Cq("0", "n") + '＋' + Cq("2", "n") + '＋' + Cq("4", "n") + '＋⋯）−（'
+       + Cq("1", "n") + '＋' + Cq("3", "n") + '＋' + Cq("5", "n") + '＋⋯）＝0，')
+    para('因此，')
+    eq(Cq("0", "n") + '＋' + Cq("2", "n") + '＋' + Cq("4", "n") + '＋⋯＝' + Cq("1", "n")
+       + '＋' + Cq("3", "n") + '＋' + Cq("5", "n") + '＋⋯，')
+    para('即在（' + a + '＋' + b + '）<sup><i>n</i></sup>的展开式中，奇数项的二项式系数的'
+         '和等于偶数项的二项式系数的和．')
+
+    # ------------------------------------------------ 练习
+    drill('练习')
+    item('1．填空题')
+    item('（1）｜' + Cq("1", "n") + '＋' + Cq("2", "n") + '＋⋯＋' + Cq("n", "n")
+         + '｜＝' + blank("fill6") + '；')
+    item('（2）' + Fr(Cq("0", "n+1") + '＋' + Cq("1", "n+1") + '＋⋯＋' + Cq("n", "n+1"),
+                          Cq("1", "n") + '＋' + Cq("2", "n") + '＋⋯＋' + Cq("n", "n"))
+         + '＝' + blank("fill6") + '．')
+    item('2．证明：' + Cq("0", "n") + '＋' + Cq("2", "n") + '＋' + Cq("4", "n") + '＋⋯＝'
+         + Cq("1", "n") + '＋' + Cq("3", "n") + '＋' + Cq("5", "n") + '＋⋯＝'
+         '2<sup><i>n</i>-1</sup>（<i>n</i> 是偶数）．')
+    item('3．写出 <i>n</i> 从 1 到 10 的二项式系数表．')
+    item('4．若一个集合含有 <i>n</i> 个元素，则这个集合共有多少个子集？')
+
+    # ================================================ 习题 6.3（书内页 34–35）
+    raw('<div class="drill"><h2>习题 6.3</h2></div>')
+    grp('复习巩固')
+    item('1．选择题')
+    item('（1）（1−' + x + '）<sup>3</sup>＋（1−' + x + '）<sup>4</sup>＋（1−' + x
+         + '）<sup>5</sup>＋（1−' + x + '）<sup>6</sup>的展开式中，含 ' + x + '<sup>3</sup>'
+         '的项的系数是（　　）．')
+    raw('<p class="sub qn4 opt4"><span class="qcol">(A) 74</span>'
+        '<span class="qcol">(B) 121</span><span class="qcol">(C) −74</span>'
+        '<span class="qcol">(D) −121</span></p>')
+    item('（2）（' + x + '＋1）<sup><i>n</i></sup>的展开式中 ' + x + '<sup>2</sup> 的系数'
+         '为 15，则 <i>n</i>＝（　　）．')
+    raw('<p class="sub qn4 opt4"><span class="qcol">(A) 7</span>'
+        '<span class="qcol">(B) 6</span><span class="qcol">(C) 5</span>'
+        '<span class="qcol">(D) 4</span></p>')
+    item('2．（' + x + '＋<i>y</i>）（' + x + '−<i>y</i>）<sup>8</sup>的展开式中 '
+         + x + '<sup>2</sup><i>y</i><sup>7</sup> 的系数是' + blank("fill6") + '．')
+    item('3．用二项式定理展开：')
+    item('（1）（' + a + '＋' + rt(b, "3") + '）<sup>6</sup>；　　（2）（'
+         + Fr(rt(x), '2') + '−' + Fr('2', rt(x)) + '）<sup>5</sup>．')
+    item('4．化简：')
+    item('（1）（1＋' + rt(x) + '）<sup>5</sup>＋（1−' + rt(x) + '）<sup>5</sup>；　　'
+         '（2）（2' + x + '<sup>' + Fr('1', '2') + '</sup>＋3' + x
+         + '<sup>−' + Fr('1', '2') + '</sup>）<sup>4</sup>＋（2' + x + '<sup>'
+         + Fr('1', '2') + '</sup>−3' + x + '<sup>−' + Fr('1', '2')
+         + '</sup>）<sup>4</sup>．')
+    item('5．（1）求（1−2' + x + '）<sup>15</sup>的展开式的前 4 项；')
+    item('（2）求（2' + a + '<sup>3</sup>−3' + b + '<sup>2</sup>）<sup>10</sup>的展开式'
+         '的第 8 项；')
+    item('（3）求（' + Fr(rt(x), '3') + '−' + Fr('3', rt(x)) + '）<sup>12</sup>的展开式'
+         '的中间一项；')
+    item('（4）求（' + x + rt('<i>y</i>') + '−<i>y</i>' + rt(x) + '）<sup>12</sup>的'
+         '展开式的中间两项．')
+
+    grp('综合运用')
+    item('6．求下列各式的二项展开式中指定项的系数：')
+    item('（1）（1−' + Fr(x, '2') + '）<sup>10</sup>的含 ' + x + '<sup>3</sup> 的项；　　'
+         '（2）（2' + x + '<sup>2</sup>−' + Fr('1', '2' + x) + '）<sup>10</sup>的常数项．')
+    item('7．证明：')
+    item('（1）（' + x + '−' + Fr('1', x) + '）<sup>2<i>n</i></sup>的展开式中常数项是'
+         '（−2）<sup><i>n</i></sup>' + Fr('1×3×5×⋯×（2<i>n</i>−1）', '<i>n</i>！')
+         + '；')
+    item('（2）（1＋' + x + '）<sup>2<i>n</i></sup>的展开式的中间一项是'
+         + Fr('1×3×5×⋯×（2<i>n</i>−1）', '<i>n</i>！') + '（2' + x
+         + '）<sup><i>n</i></sup>．')
+    item('8．已知（1＋' + x + '）<sup><i>n</i></sup>的展开式中第 4 项与第 8 项的二项式'
+         '系数相等，求这两项的二项式系数．')
+    item('9．用二项式定理证明：')
+    item('（1）（<i>n</i>＋1）<sup><i>n</i></sup>−1 能被 <i>n</i><sup>2</sup> 整除；')
+    item('（2）99<sup>10</sup>−1 能被 1 000 整除．')
+
+    grp('拓广探索')
+    item('10．求证：2<sup><i>n</i></sup>−' + Cq("1", "n") + '×2<sup><i>n</i>-1</sup>＋'
+         + Cq("2", "n") + '×2<sup><i>n</i>-2</sup>＋⋯＋（−1）<sup><i>n</i>-1</sup>'
+         + Cq("n-1", "n") + '×2＋（−1）<sup><i>n</i></sup>＝1．')
+    item('11．下图反映了二项式定理产生、完备和推广所走过的漫长历程：')
+    fig("img/s63qn11.png", "（第 11 题）", "width:92%;margin:.7em auto 1em")
+    item('（1）在上述发展过程中，无论是推广还是证明，都是从特殊到一般．如今，'
+         '数学研究的一个发展趋势就是尽可能地一般化．请你试一试，从（' + a + '＋' + b
+         + '）<sup>2</sup>推广到（' + a + '<sub>1</sub>＋' + a + '<sub>2</sub>＋⋯＋'
+         + a + '<sub><i>m</i></sub>）<sup><i>n</i></sup>（<i>m</i>，<i>n</i>∈<b>N</b>'
+         '<sup>*</sup>）．')
+    item('（2）请你查阅相关资料，细化上述历程中的某段过程，例如从 3 次到 ' + n
+         + ' 次，从二项到 ' + m + ' 项等，说一说数学家是如何发现问题和解决问题的．')
+
+    return out
+
 if __name__ == "__main__":
     only = sys.argv[1] if len(sys.argv) > 1 else None
     if not only:
@@ -38658,6 +38977,7 @@ if __name__ == "__main__":
     use_book(BOOKS[0])
     if not only:
         print("index ->", index_page().name)
+
 
 
 
