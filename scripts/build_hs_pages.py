@@ -63,6 +63,7 @@ BOOKS = [
             ("3.3", 96, 98, "幂函数"),
             ("3.4", 100, 103, "函数的应用（一）"),
             ("4.1", 111, 117, "指数"),
+            ("4.2", 118, 127, "指数函数"),
         ],
         "summaries": [
             ("1", 40, 42, "小结 · 复习参考题"),
@@ -472,6 +473,8 @@ def _reshape(sec, blocks):
         return _reshape_863(blocks)
     if sec == "4.1":
         return _reshape_41(blocks)
+    if sec == "4.2":
+        return _reshape_42(blocks)
     if sec == "9.1.1":
         return _reshape_911(blocks)
     if sec == "9.1.2":
@@ -907,8 +910,8 @@ def _pw(rows, lead="", tail="", k=None):
 
 def _t311():
     """表 3.1-1 恩格尔系数：11 列，抽取只剩「年份y2012…」两串粘连字。"""
-    years = "2012 2013 2014 2015 2016 2017 2018 2019 2020 2021".split()
-    vals = "32.0 30.1 30.0 29.7 29.3 28.6 27.7 27.6 29.2 28.6".split()
+    years = "2012&nbsp;2013&nbsp;2014&nbsp;2015&nbsp;2016&nbsp;2017&nbsp;2018&nbsp;2019&nbsp;2020&nbsp;2021".split()
+    vals = "32.0&nbsp;30.1&nbsp;30.0&nbsp;29.7&nbsp;29.3&nbsp;28.6&nbsp;27.7&nbsp;27.6&nbsp;29.2&nbsp;28.6".split()
     th = "".join("<td>%s</td>" % y for y in years)
     td = "".join("<td>%s</td>" % v for v in vals)
     return ('<table class="ntab mtx dense"><caption>表 3.1-1　我国城镇居民恩格尔系数变化情况</caption>'
@@ -952,10 +955,10 @@ def _t313():
 def _t314():
     """表 3.1-4 三名同学的六次成绩：两层表头（姓名 / 测试序号跨六列）。"""
     head = "".join("<th>第%d次</th>" % i for i in range(1, 7))
-    rows = [("王 伟", "98 87 91 92 88 95"),
-            ("张 城", "90 76 88 75 86 80"),
-            ("赵 磊", "68 65 73 72 75 82"),
-            ("班级平均分", "88.2 78.3 85.4 80.3 75.7 82.6")]
+    rows = [("王 伟", "98&nbsp;87&nbsp;91&nbsp;92&nbsp;88&nbsp;95"),
+            ("张 城", "90&nbsp;76&nbsp;88&nbsp;75&nbsp;86&nbsp;80"),
+            ("赵 磊", "68&nbsp;65&nbsp;73&nbsp;72&nbsp;75&nbsp;82"),
+            ("班级平均分", "88.2&nbsp;78.3&nbsp;85.4&nbsp;80.3&nbsp;75.7&nbsp;82.6")]
     body = "".join('<tr><th>%s</th>%s</tr>' % (n, "".join("<td>%s</td>" % v for v in vs.split()))
                    for n, vs in rows)
     return ('<table class="ntab mtx dense"><caption>表 3.1-4</caption><thead>'
@@ -965,13 +968,13 @@ def _t314():
 
 def _t315():
     """表 3.1-5 个税税率表：四列，区间一列按原页抄（含全角括号与千分位空格）。"""
-    rows = [("1", "［0，36 000］", "3", "0"),
-            ("2", "（36 000，144 000］", "10", "2 520"),
-            ("3", "（144 000，300 000］", "20", "16 920"),
-            ("4", "（300 000，420 000］", "25", "31 920"),
-            ("5", "（420 000，660 000］", "30", "52 920"),
-            ("6", "（660 000，960 000］", "35", "85 920"),
-            ("7", "（960 000，+∞）", "45", "181 920")]
+    rows = [("1", "［0，36&nbsp;000］", "3", "0"),
+            ("2", "（36&nbsp;000，144&nbsp;000］", "10", "2&nbsp;520"),
+            ("3", "（144&nbsp;000，300&nbsp;000］", "20", "16&nbsp;920"),
+            ("4", "（300&nbsp;000，420&nbsp;000］", "25", "31&nbsp;920"),
+            ("5", "（420&nbsp;000，660&nbsp;000］", "30", "52&nbsp;920"),
+            ("6", "（660&nbsp;000，960&nbsp;000］", "35", "85&nbsp;920"),
+            ("7", "（960&nbsp;000，+∞）", "45", "181&nbsp;920")]
     body = "".join(
         '<tr><td>%s</td><td>%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % r
         for r in rows)
@@ -1416,12 +1419,12 @@ def _sum3(blocks):
                  "单调性．")
             continue
         if i == 18:
-            item("6. 某公司生产某种电子仪器的固定成本为 20 000 元，每生产一台仪器需增加"
+            item("6. 某公司生产某种电子仪器的固定成本为 20&nbsp;000 元，每生产一台仪器需增加"
                  "投入 100 元，已知总收入 <i>R</i>（单位：元）关于月产量 " + X
                  + "（单位：台）满足函数：")
             eqc(_pw(["400" + X + "−" + _frac("1", "2") + X + "<sup>2</sup>，0≤" + X
                      + "≤400，",
-                     "80 000，" + X + "&gt;400．"], lead="<i>R</i>="))
+                     "80&nbsp;000，" + X + "&gt;400．"], lead="<i>R</i>="))
             continue
         if i == 19:
             item("（1）将利润 <i>P</i>（单位：元）表示为月产量 " + X + " 的函数；")
@@ -2479,7 +2482,7 @@ def _reshape_83(blocks):
         "如果被截正方体的棱长是50 cm，那么石凳的体积是多少？")
     sub("4.求证：直三棱柱的任意两个侧面的面积和大于第三个侧面的面积．")
 
-    # ── p123 8.3.2 ────────────────────────────────────────────────────────
+    # ── p123&nbsp;8.3.2 ────────────────────────────────────────────────────────
     _t = _crop(123, (52, 461, 420, 507), "s83-h2.png", pad=2)
     out.append('<h2 class="sub"><img class="h2img" src="%s" style="height:31px;width:auto" '
                'alt="小节标题"></h2>' % _t)
@@ -2908,7 +2911,7 @@ def _reshape_84(blocks):
     sub("（1）点%s在平面α内，点%s在平面α外；" % (it("A"), it("B")))
     sub("（2）直线%s既在平面α内，又在平面β内．" % it("a"))
 
-    # ── p135 8.4.2 ────────────────────────────────────────────────────────
+    # ── p135&nbsp;8.4.2 ────────────────────────────────────────────────────────
     h2crop(135, (52, 372, 430, 423), "s84-h2.png")
     para("前面我们认识了空间中点、直线、平面之间的一些位置关系，如点在平面内，直线在"
          "平面内，两个平面相交，等等．空间中点、直线、平面之间还有其他位置关系吗？")
@@ -3235,7 +3238,7 @@ def _reshape_85(blocks):
         out.append('<figure class="fig in"><img src="%s" style="width:%dpx" alt="教材插图">'
                    '</figure>' % (src, wof(src, cap_px)))
         if cap_text:
-            out.append('<p class="figcap" style="margin:6px 0 14px;text-indent:0">'
+            out.append('<p class="figcap" style="margin:6px 0&nbsp;14px;text-indent:0">'
                        '%s</p>' % cap_text)
         return src
 
@@ -3794,7 +3797,7 @@ def _reshape_861(blocks):
         out.append('<figure class="fig in"><img src="%s" style="width:%dpx" alt="教材插图">'
                    '</figure>' % (src, wof(src, cap_px)))
         if cap_text:
-            out.append('<p class="figcap" style="margin:6px 0 14px;text-indent:0">'
+            out.append('<p class="figcap" style="margin:6px 0&nbsp;14px;text-indent:0">'
                        '%s</p>' % cap_text)
         return src
 
@@ -4062,7 +4065,7 @@ def _reshape_862(blocks):
         out.append('<figure class="fig in"><img src="%s" style="width:%dpx" alt="教材插图">'
                    '</figure>' % (src, wof(src, cap_px)))
         if cap_text:
-            out.append('<p class="figcap" style="margin:4px 0 8px;text-indent:0">'
+            out.append('<p class="figcap" style="margin:4px 0&nbsp;8px;text-indent:0">'
                        '%s</p>' % cap_text)
         return src
 
@@ -4399,7 +4402,7 @@ def _reshape_863(blocks):
         out.append('<div class="drill"><h2>%s</h2></div>' % name)
 
     def h3(name):
-        out.append('<p style="font-weight:700;margin:22px 0 8px">%s</p>' % name)
+        out.append('<p style="font-weight:700;margin:22px 0&nbsp;8px">%s</p>' % name)
 
     def crop(page, x0, y0, x1, y1, name, pad=3):
         return _crop(page, (x0, y0, x1, y1), name, pad=pad)
@@ -4486,7 +4489,7 @@ def _reshape_863(blocks):
         out.append('<figure class="fig in"><img src="%s" style="width:%dpx" alt="教材插图">'
                    '</figure>' % (src, wof(src, cap_px)))
         if cap_text:
-            out.append('<p class="figcap" style="margin:4px 0 8px;text-indent:0">'
+            out.append('<p class="figcap" style="margin:4px 0&nbsp;8px;text-indent:0">'
                        '%s</p>' % cap_text)
         return src
 
@@ -4524,10 +4527,10 @@ def _reshape_863(blocks):
             bgfix(src, rgb)
             trimtop(src, rgb)
             despeck(src, rgb)
-        out.append('<div style="float:right;width:%dpx;margin:2px 0 10px 18px">'
+        out.append('<div style="float:right;width:%dpx;margin:2px 0&nbsp;10px 18px">'
                    '<figure class="fig in" style="margin:0"><img src="%s" '
                    'style="width:100%%" alt="教材插图"></figure>'
-                   '<p class="figcap" style="margin:4px 0 0;text-indent:0">%s</p></div>'
+                   '<p class="figcap" style="margin:4px 0&nbsp;0;text-indent:0">%s</p></div>'
                    % (cap_px, src, cap_text))
         return src
 
@@ -5036,13 +5039,13 @@ def _reshape_103(blocks):
     exam("2", "一个游戏包含两个随机事件 " + it("A") + " 和 " + it("B") + "，规定事件 " + it("A")
               + " 发生则甲获胜，事件 " + it("B") + " 发生则乙获胜．判断游戏是否公平的标准是事件 "
               + it("A") + " 和 " + it("B") + " 发生的概率是否相等．")
-    para("在游戏过程中甲发现：玩了 10 次时，双方各胜 5 次；但玩到 1 000 次时，自己才胜 300 次，"
+    para("在游戏过程中甲发现：玩了 10 次时，双方各胜 5 次；但玩到 1&nbsp;000 次时，自己才胜 300 次，"
          "而乙却胜了 700 次．据此，甲认为游戏不公平，但乙认为游戏是公平的．你更支持谁的结论？"
          "为什么？")
-    sol("当游戏玩了 10 次时，甲、乙获胜的频率都为 0.5；当游戏玩了 1 000 次时，甲获胜的频率为 "
+    sol("当游戏玩了 10 次时，甲、乙获胜的频率都为 0.5；当游戏玩了 1&nbsp;000 次时，甲获胜的频率为 "
         "0.3，乙获胜的频率为 0.7．根据频率的稳定性，随着试验次数的增加，频率偏离概率很大的"
-        "可能性会越来越小．相对 10 次游戏，1 000 次游戏时的频率接近概率的可能性更大，因此我们"
-        "更愿意相信 1 000 次时的频率离概率更近．而游戏玩到 1 000 次时，甲、乙获胜的频率分别是 "
+        "可能性会越来越小．相对 10 次游戏，1&nbsp;000 次游戏时的频率接近概率的可能性更大，因此我们"
+        "更愿意相信 1&nbsp;000 次时的频率离概率更近．而游戏玩到 1&nbsp;000 次时，甲、乙获胜的频率分别是 "
         "0.3 和 0.7，存在很大差距，所以有理由认为游戏是不公平的．因此，应该支持甲对游戏公平性"
         "的判断．")
 
@@ -5068,11 +5071,11 @@ def _reshape_103(blocks):
         "是 0.5．")
     para("2.用掷两枚硬币做胜负游戏，规定：两枚硬币同时出现正面或同时出现反面算甲胜，一个正面、"
          "一个反面算乙胜．这个游戏公平吗？")
-    para("3.据统计 ABO 血型具有民族和地区差异．在我国 H 省调查了 30 488 人，四种血型的人数如下：")
+    para("3.据统计 ABO 血型具有民族和地区差异．在我国 H 省调查了 30&nbsp;488 人，四种血型的人数如下：")
     out.append('<table class="ntab mtx t32"><thead><tr><th>项目</th><th>A</th><th>B</th>'
                '<th>O</th><th>AB</th></tr></thead><tbody>'
-               '<tr><th>人数</th><td>7 704</td><td>10 765</td><td>8 970</td>'
-               '<td>3 049</td></tr>'
+               '<tr><th>人数</th><td>7&nbsp;704</td><td>10&nbsp;765</td><td>8&nbsp;970</td>'
+               '<td>3&nbsp;049</td></tr>'
                '<tr><th>频率</th><td></td><td></td><td></td><td></td></tr></tbody></table>')
     sub("（1）计算 H 省各种血型的频率并填表（精确到 0.001）；")
     sub("（2）如果从 H 省任意调查一个人的血型，那么他是 O 型血的概率大约是多少？")
@@ -6580,7 +6583,7 @@ def _reshape_1011(blocks):
     def wof(src, cap_px=620):
         return min(cap_px, int(round(Image.open(str(OUT / "img" / src)).width / 3.0 * 1.62)))
 
-    def pic(name, cap_px=620, gap="10px 0 4px"):
+    def pic(name, cap_px=620, gap="10px 0&nbsp;4px"):
         out.append('<figure class="fig" style="margin:%s"><img src="img/%s" style="width:%dpx"'
                    ' alt="教材插图"></figure>' % (gap, name, wof(name, cap_px)))
 
@@ -6682,7 +6685,7 @@ def _reshape_1011(blocks):
     eq("Ω＝｛（0，0，0），（1，0，0），（0，1，0），（0，0，1），")
     eq("&emsp;&emsp;（1，1，0），（1，0，1），（0，1，1），（1，1，1）｝．")
     para("如图 10.1-3，还可以借助树状图帮助我们列出试验的所有可能结果．")
-    pic("s1011-f3.png", 400, "8px 0 4px")
+    pic("s1011-f3.png", 400, "8px 0&nbsp;4px")
     cap("图 10.1-3")
     sub("（2）“恰好两个元件正常”等价于（" + it("x") + "<sub>1</sub>，" + it("x") + "<sub>2</sub>，"
         + it("x") + "<sub>3</sub>）∈Ω，且 " + it("x") + "<sub>1</sub>，" + it("x") + "<sub>2</sub>，"
@@ -6709,7 +6712,7 @@ def _reshape_1011(blocks):
     sub("（1）写出试验的样本空间；")
     sub("（2）对串联电路，写出事件 " + it("M") + "＝“电路是通路”包含的样本点；")
     sub("（3）对并联电路，写出事件 " + it("N") + "＝“电路是断路”包含的样本点．")
-    pic("s1011-p2.png", 470, "12px 0 4px")
+    pic("s1011-p2.png", 470, "12px 0&nbsp;4px")
     cap("（第 2 题）")
     sub("3.袋子中有 9 个大小和质地相同的球，标号为 1，2，3，4，5，6，7，8，9，从中随机摸出一个球．")
     sub("（1）写出试验的样本空间；")
@@ -6786,7 +6789,7 @@ def _reshape_924(blocks):
     def wof(src, cap_px=620):
         return min(cap_px, int(round(Image.open(str(OUT / "img" / src)).width / 3.0 * 1.62)))
 
-    def pic(name, cap_px=620, gap="10px 0 4px"):
+    def pic(name, cap_px=620, gap="10px 0&nbsp;4px"):
         out.append('<figure class="fig" style="margin:%s"><img src="img/%s" style="width:%dpx"'
                    ' alt="教材插图"></figure>' % (gap, name, wof(name, cap_px)))
 
@@ -6804,7 +6807,7 @@ def _reshape_924(blocks):
         out.append('<div class="drill"><h2>%s</h2></div>' % name)
 
     def h3(name):
-        out.append('<p style="font-weight:700;margin:26px 0 10px">%s</p>' % name)
+        out.append('<p style="font-weight:700;margin:26px 0&nbsp;10px">%s</p>' % name)
 
     para("平均数、中位数和众数为我们提供了一组数据的集中趋势的信息，这是概括一组数据的特征的有效"
          "方法．但仅知道集中趋势的信息，很多时候还不能使我们做出有效决策，下面的问题就是一个例子．")
@@ -6817,7 +6820,7 @@ def _reshape_924(blocks):
          "这个角度看，两名运动员之间没有差别．但从图 9.2-13 中看，甲的成绩比较分散，乙的成绩相对"
          "集中，即甲的成绩波动幅度比较大，而乙的成绩比较稳定．可见，他们的射击成绩是存在差异的．"
          "那么，如何度量成绩的这种差异呢？")
-    pic("s924-f13.png", 599, "10px 0 4px")
+    pic("s924-f13.png", 599, "10px 0&nbsp;4px")
     cap("图 9.2-13")
     para("一种简单的度量数据离散程度的方法就是用极差．根据甲、乙运动员的 10 次射击成绩，可以得到"
          "甲命中环数的极差＝10－4＝6，乙命中环数的极差＝9－5＝4．可以发现甲的成绩波动范围比乙的"
@@ -6890,7 +6893,7 @@ def _reshape_924(blocks):
     para("如果要从这两名选手中选择一名参加比赛，要看一下他们的平均成绩在所有参赛选手中的位置．"
          "如果两人都排在前面，就选成绩稳定的乙选手，否则可以选甲．")
 
-    out.append('<p style="margin:20px 0 8px"><b>例 6</b>　在对树人中学高一年级学生身高的调查中，'
+    out.append('<p style="margin:20px 0&nbsp;8px"><b>例 6</b>　在对树人中学高一年级学生身高的调查中，'
                "采用样本量比例分配的分层随机抽样，如果不知道样本数据，只知道抽取了男生 23 人，其"
                "平均数和方差分别为 170.6 和 12.59，抽取了女生 27 人，其平均数和方差分别为 160.6 "
                "和 38.62．你能由这些数据计算出总样本的方差，并对高一年级全体学生的身高方差作出"
@@ -6935,8 +6938,8 @@ def _reshape_924(blocks):
     para("把已知的男生、女生样本平均数和方差的取值代入①，可得")
     eq(it("s") + "<sup>2</sup>＝" + frac("1", "50") + "｛23×［12.59＋（170.6－165.2）<sup>2</sup>］"
        "＋27×［38.62＋（160.6－165.2）<sup>2</sup>］｝")
-    eq("＝51.486 2．")
-    para("我们可以计算出总样本的方差为 51.486 2，并据此估计高一年级学生身高的总体方差为 51.486 2．")
+    eq("＝51.486&nbsp;2．")
+    para("我们可以计算出总样本的方差为 51.486&nbsp;2，并据此估计高一年级学生身高的总体方差为 51.486&nbsp;2．")
     para("样本标准差刻画了数据离平均数波动的幅度大小，平均数和标准差一起能反映数据取值的信息．"
          "例如，根据 9.2.1 节中 100 户居民用户的月均用水量数据，可以计算出样本平均数 " + xb()
          + "＝8.79，样本标准差 " + it("s") + "≈6.20．")
@@ -6947,7 +6950,7 @@ def _reshape_924(blocks):
          + it("s") + "，" + xb() + "＋2" + it("s") + "］＝［－3.61，21.19］外的只有 7 个．也就是"
          "说，绝大部分数据落在［" + xb() + "－2" + it("s") + "，" + xb() + "＋2" + it("s")
          + "］内．")
-    pic("s924-f14.png", 586, "12px 0 4px")
+    pic("s924-f14.png", 586, "12px 0&nbsp;4px")
     cap("图 9.2-14")
 
     drill("练习")
@@ -7123,7 +7126,7 @@ def _reshape_923(blocks):
     def wof(src, cap_px=620):
         return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
 
-    def pic(name, cap_px=620, gap="10px 0 4px", pad=2):
+    def pic(name, cap_px=620, gap="10px 0&nbsp;4px", pad=2):
         src = _crop_from(name)
         out.append('<figure class="fig" style="margin:%s"><img src="%s" style="width:%dpx"'
                    ' alt="教材插图"></figure>' % (gap, src, wof(src, cap_px)))
@@ -7150,7 +7153,7 @@ def _reshape_923(blocks):
          "角度刻画了一组数据的集中趋势．下面我们通过具体实例进一步了解这些量的意义，探究它们之间的"
          "联系与区别，并根据样本的集中趋势估计总体的集中趋势．")
 
-    out.append('<p style="margin:18px 0 8px"><b>例 4</b>　利用 9.2.1 节中 100 户居民用户的月均用水量'
+    out.append('<p style="margin:18px 0&nbsp;8px"><b>例 4</b>　利用 9.2.1 节中 100 户居民用户的月均用水量'
                "的调查数据，计算样本数据的平均数和中位数，并据此估计全市居民用户月均用水量的平均数"
                "和中位数．</p>")
     para("<b>解：</b>根据 9.2.1 节中 100 户居民用户月均用水量的数据，由样本平均数的定义，可得")
@@ -7172,14 +7175,14 @@ def _reshape_923(blocks):
 
     box("explore", "探究", "平均数和中位数都描述了数据的集中趋势，它们的大小关系和数据分布的形态"
         "有关．在图 9.2-8 的三种分布形态中，平均数和中位数的大小存在什么关系？")
-    pic("s923-f8.png", 640, "10px 0 4px", 2)
+    pic("s923-f8.png", 640, "10px 0&nbsp;4px", 2)
     cap("图 9.2-8")
     para("一般来说，对一个单峰的频率分布直方图来说，如果直方图的形状是对称的（图 9.2-8（1）），"
          "那么平均数和中位数应该大体上差不多；如果直方图在右边“拖尾”（图 9.2-8（2）），那么平均数"
          "大于中位数；如果直方图在左边“拖尾”（图 9.2-8（3）），那么平均数小于中位数．也就是说，"
          "和中位数相比，平均数总是在“长尾巴”那边．")
 
-    out.append('<p style="margin:20px 0 8px"><b>例 5</b>　某学校要定制高一年级的校服，学生根据厂家'
+    out.append('<p style="margin:20px 0&nbsp;8px"><b>例 5</b>　某学校要定制高一年级的校服，学生根据厂家'
                "提供的参考身高选择校服规格．据统计，高一年级女生需要不同规格校服的频数如表 9.2-5 "
                "所示．</p>")
     tb = ['<table class="ntab mtx"><caption>表 9.2-5</caption>',
@@ -7195,7 +7198,7 @@ def _reshape_923(blocks):
     para("<b>解：</b>为了更直观地观察数据的特征，我们用条形图来表示表中的数据（图 9.2-9）．可以"
          "发现，选择校服规格为“165”的女生的频数最高，所以用众数 165 作为该校高一年级女生校服的规格"
          "比较合适．")
-    pic("s923-f9.png", 471, "10px 0 4px", 2)
+    pic("s923-f9.png", 471, "10px 0&nbsp;4px", 2)
     cap("图 9.2-9")
     para("由于全国各地的高一年级女生的身高存在一定的差异，所以用一个学校的数据估计全国高一年级"
          "女生的校服规格不合理．")
@@ -7215,7 +7218,7 @@ def _reshape_923(blocks):
     para("因为样本平均数可以表示为数据与它的频率的乘积之和，所以在频率分布直方图中，样本平均数可以"
          "用每个小矩形底边中点的横坐标与小矩形的面积的乘积之和近似代替．如图 9.2-10 所示，可以测出"
          "图中每个小矩形的高度，于是平均数的近似值为")
-    pic("s923-f10.png", 620, "12px 0 4px", 2)
+    pic("s923-f10.png", 620, "12px 0&nbsp;4px", 2)
     cap("图 9.2-10")
     def fq(n_, d_):
         return '<span style="margin:0 .1em">' + frac(n_, d_) + "</span>"
@@ -7230,13 +7233,13 @@ def _reshape_923(blocks):
     eq("0.077×3＋0.107×（" + it("x") + "－4.2）＝0.5，")
     para("得到 " + it("x") + "≈6.71．因此，中位数约为 6.71，如图 9.2-11 所示．这个结果与根据原始"
          "数据求得的中位数 6.8 很接近．")
-    pic("s923-f11.png", 620, "12px 0 4px", 2)
+    pic("s923-f11.png", 620, "12px 0&nbsp;4px", 2)
     cap("图 9.2-11")
     para("在频率分布直方图 9.2-1 中，月均用水量在区间［4.2，7.2）内的居民最多，可以将这个区间的"
          "中点 5.7 作为众数的估计值，如图 9.2-12 所示．众数常用在描述分类型数据中，在这个实际问题"
          "中，众数“5.7”让我们知道月均用水量在区间［4.2，7.2）内的居民用户最多．这个信息具有实际"
          "意义．")
-    pic("s923-f12.png", 620, "12px 0 4px", 2)
+    pic("s923-f12.png", 620, "12px 0&nbsp;4px", 2)
     cap("图 9.2-12")
     para("以上我们讨论了平均数、中位数和众数等特征量在刻画一组数据的集中趋势时的各自特点，并研究了"
          "用样本的特征量估计总体的特征量的方法．需要注意的是，这些特征量有时也会被利用而产生误导．"
@@ -7349,7 +7352,7 @@ def _reshape_922(blocks):
          "百分位数也称为第三四分位数或上四分位数等．另外，像第 1 百分位数，第 5 百分位数，第 95 "
          "百分位数和第 99 百分位数在统计中也经常被使用．")
 
-    out.append('<p style="margin:18px 0 8px"><b>例 2</b>　根据 9.1.2 节问题 3 中女生的样本数据，'
+    out.append('<p style="margin:18px 0&nbsp;8px"><b>例 2</b>　根据 9.1.2 节问题 3 中女生的样本数据，'
                "估计树人中学高一年级女生的第 25，50，75 百分位数．</p>")
     para("<b>解：</b>把 27 名女生的样本数据按从小到大排序，可得")
     out.append('<div class="numgrid"><p>148.0　149.0　154.0　154.0　155.0　155.0　155.5　157.0　157.0</p>'
@@ -7360,7 +7363,7 @@ def _reshape_922(blocks):
          "50，75 百分位数分别约为 155.5，161 和 164．")
     note("由于女生的样本量比较小，所以这里对总体的估计可能会存在比较大的误差．")
 
-    out.append('<p style="margin:20px 0 8px"><b>例 3</b>　根据' + (LINK % "表 9.2-1")
+    out.append('<p style="margin:20px 0&nbsp;8px"><b>例 3</b>　根据' + (LINK % "表 9.2-1")
                + "或" + (LINK % "图 9.2-1") + "，估计月均用水量的样本数据的 80% 和 95% 分位数．</p>")
     para("<b>分析：</b>在某些情况下，我们只能获得整理好的统计表或统计图，与原始数据相比，它们"
          "损失了一些信息．例如由表 9.2-1，我们知道在［16.2，19.2）内有 5 个数据，但不知道这 5 个"
@@ -7412,7 +7415,7 @@ def _reshape_921b(blocks):
     def wof(src, cap_px=620):
         return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
 
-    def pic(page, rect, name, cap_px=620, gap="10px 0 4px", pad=2):
+    def pic(page, rect, name, cap_px=620, gap="10px 0&nbsp;4px", pad=2):
         src = _crop(page, rect, name, 3, pad)
         out.append('<figure class="fig" style="margin:%s"><img src="%s" style="width:%dpx"'
                    ' alt="教材插图"></figure>' % (gap, src, wof(src, cap_px)))
@@ -7448,7 +7451,7 @@ def _reshape_921b(blocks):
          "分布规律．")
 
     # ── 例 1 ──────────────────────────────────────────────────────────────
-    out.append('<p style="margin:16px 0 8px"><b>例 1</b>　已知某市 2015 年全年空气质量等级如'
+    out.append('<p style="margin:16px 0&nbsp;8px"><b>例 1</b>　已知某市 2015 年全年空气质量等级如'
                "表 9.2-2 所示．</p>")
     rows = [("优（AQI≤50）", "83", "22.8%"), ("良（50＜AQI≤100）", "121", "33.2%"),
             ("轻度污染（100＜AQI≤150）", "68", "18.6%"),
@@ -7463,7 +7466,7 @@ def _reshape_921b(blocks):
     out.append("".join(tb))
 
     para("2022 年 5 月和 6 月的空气质量指数如下：")
-    pic(206, (158, 597, 433, 757), "s921b-data.png", 520, "8px 0 12px", 4)
+    pic(206, (158, 597, 433, 757), "s921b-data.png", 520, "8px 0&nbsp;12px", 4)
     para("选择合适的统计图描述数据，并回答下列问题：")
     sub("（1）分析该市 2022 年 6 月的空气质量情况．")
     sub("（2）比较该市 2022 年 5 月和 6 月的空气质量，哪个月的空气质量较好？")
@@ -7479,13 +7482,13 @@ def _reshape_921b(blocks):
          "看出，空气质量等级只有“优”和“良”两种，空气质量为“优”的天数比“良”的天数多，后四个"
          "等级的天数为零．从扇形图中可以看出，空气质量为“优”的天数超过总天数的一半，其余的为"
          "“良”．因此，整体上 6 月的空气质量很好．")
-    pic(207, (96, 440, 316, 580), "s921-f3.png", 380, "10px 0 4px", 2)
+    pic(207, (96, 440, 316, 580), "s921-f3.png", 380, "10px 0&nbsp;4px", 2)
     cap("图 9.2-3")
-    pic(207, (357, 485, 490, 580), "s921-f4.png", 250, "8px 0 4px", 2)
+    pic(207, (357, 485, 490, 580), "s921-f4.png", 250, "8px 0&nbsp;4px", 2)
     cap("图 9.2-4")
     para("我们还可以用折线图展示空气质量指数随时间的变化情况，如图 9.2-5．容易发现，6 月的空气"
          "质量指数在 50 附近波动．")
-    pic(208, (130, 36, 495, 212), "s921-f5.png", 600, "8px 0 4px", 2)
+    pic(208, (130, 36, 495, 212), "s921-f5.png", 600, "8px 0&nbsp;4px", 2)
     cap("图 9.2-5")
 
     para("（2）根据该市 2022 年 5 月的空气质量指数和空气质量分级标准，可以画出该市这个月的不同"
@@ -7493,7 +7496,7 @@ def _reshape_921b(blocks):
     grade_table("表 9.2-4", [17, 14, 0, 0, 0, 0], ["54.84%", "45.16%", "0", "0", "0", "0"])
     para("为了便于比较，我们选用复合条形图，将两组数据同时反映到一个条形图上．通过条形图中柱的"
          "高低，可以更直观地进行两个月的空气质量的比较（图 9.2-6）．")
-    pic(208, (176, 438, 427, 590), "s921-f6.png", 460, "8px 0 4px", 2)
+    pic(208, (176, 438, 427, 590), "s921-f6.png", 460, "8px 0&nbsp;4px", 2)
     cap("图 9.2-6")
     para("由表 9.2-4 和图 9.2-6 可以发现，5 月和 6 月空气质量基本相同．“优”的天数相同，均为 17 天，"
          "5 月“良”的天数比 6 月多 1 天，两个月均没有为轻度污染及以上的天数．")
@@ -7501,7 +7504,7 @@ def _reshape_921b(blocks):
     para("（3）把 2022 年 6 月和 2015 年全年的空气质量进行比较，由于一个月和一年的天数差别很大，"
          "所以直接通过频数比较没有意义，应该转化成频率分布进行比较．可以通过二者的空气质量指数的"
          "频率分布直方图或空气质量等级的频率分布条形图进行比较（图 9.2-7）．")
-    pic(209, (166, 58, 415, 222), "s921-f7.png", 420, "8px 0 4px", 2)
+    pic(209, (166, 58, 415, 222), "s921-f7.png", 420, "8px 0&nbsp;4px", 2)
     cap("图 9.2-7")
     para("通过图 9.2-7 可以看出，2022 年 6 月的空气质量为“优”和“良”的频率都明显高于 2015 年，"
          "而且 2022 年 6 月空气质量为污染的天气频率为 0，明显低于 2015 年．所以从整体上看，2022 年"
@@ -7545,12 +7548,12 @@ def _reshape_921(blocks):
         out.append('<p class="sub">%s</p>' % h)
 
     def h3(name):
-        out.append('<p style="font-weight:700;margin:24px 0 10px">%s</p>' % name)
+        out.append('<p style="font-weight:700;margin:24px 0&nbsp;10px">%s</p>' % name)
 
     def wof(src, cap_px=690):
         return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
 
-    def pic(page, rect, name, cap_px=690, gap="10px 0 12px", pad=2):
+    def pic(page, rect, name, cap_px=690, gap="10px 0&nbsp;12px", pad=2):
         src = _crop(page, rect, name, 3, pad)
         out.append('<figure class="fig" style="margin:%s"><img src="%s" style="width:%dpx"'
                    ' alt="教材插图"></figure>' % (gap, src, wof(src, cap_px)))
@@ -7593,8 +7596,8 @@ def _reshape_921(blocks):
     para("在这个问题中，总体是该市的全体居民用户，个体是每户居民用户，调查的变量是居民用户的"
          "月均用水量．")
     para("假设通过简单随机抽样，获得了 100 户居民用户的月均用水量数据（单位：t）：")
-    pic(200, (111.0, 725.9, 488.8, 776.3), "s921-data-a.png", 690, "8px 0 0", 4)
-    pic(201, (100.7, 50.6, 478.5, 203.1), "s921-data-b.png", 684, "0 0 14px", 4)
+    pic(200, (111.0, 725.9, 488.8, 776.3), "s921-data-a.png", 690, "8px 0&nbsp;0", 4)
+    pic(201, (100.7, 50.6, 478.5, 203.1), "s921-data-b.png", 684, "0&nbsp;0&nbsp;14px", 4)
 
     para("从这组数据我们能发现什么信息呢？如果将这组数据从小到大排序，容易发现，这组数据的最小值"
          "是 1.3 t，最大值是 28.0 t，其他在 1.3 t 至 28.0 t 之间．为了更深入地挖掘数据蕴含的"
@@ -7656,7 +7659,7 @@ def _reshape_921(blocks):
     para("根据表 9.2-1 可以得到如图 9.2-1 所示的频率分布直方图．")
     note("频率分布直方图与频数分布直方图有什么区别？", "思考")
     para("在图 9.2-1 中，横轴表示月均用水量，纵轴表示 " + frac("频率", "组距") + "．")
-    pic(203, (127.6, 275.1, 455.9, 467.4), "s921-f1.png", 620, "10px 0 4px", 2)
+    pic(203, (127.6, 275.1, 455.9, 467.4), "s921-f1.png", 620, "10px 0&nbsp;4px", 2)
     out.append('<p class="figcap">图 9.2-1</p>')
     note("利用统计软件，可以快速、准确地画出频率分布直方图，频率分布直方图把样本数据落在各小组"
          "的比例大小直观化，更有利于我们从整体上把握数据分布的特点．", "思考")
@@ -7684,9 +7687,9 @@ def _reshape_921(blocks):
     box("explore", "探究", "分别以 3 和 27 为组数，对数据进行等距分组，画出 100 户居民用户月均用水量"
         "的频率分布直方图（图 9.2-2）．观察图形，你发现不同的组数对于直方图呈现数据分布规律有"
         "什么影响？")
-    pic(204, (196.2, 255.0, 407.7, 378.9), "s921-f2a.png", 380, "10px 0 4px", 2)
+    pic(204, (196.2, 255.0, 407.7, 378.9), "s921-f2a.png", 380, "10px 0&nbsp;4px", 2)
     out.append('<p class="figcap">（1）“组数为 3”</p>')
-    pic(204, (146.0, 405.0, 458.4, 568.0), "s921-f2b.png", 560, "8px 0 4px", 2)
+    pic(204, (146.0, 405.0, 458.4, 568.0), "s921-f2b.png", 560, "8px 0&nbsp;4px", 2)
     out.append('<p class="figcap">（2）“组数为 27”</p>')
     out.append('<p class="figcap" style="margin-top:2px">图 9.2-2</p>')
 
@@ -7709,7 +7712,7 @@ def _reshape_921(blocks):
     drill("练习")
     sub("1.从某小区抽取 100 户居民用户进行月用电量调查，发现他们的用电量都在 50～350 kW·h 之间，"
         "进行适当分组后（每组为左闭右开的区间），画出如图所示的频率分布直方图．")
-    pic(205, (140.5, 303.0, 451.7, 470.5), "s921-ex1.png", 560, "8px 0 4px", 2)
+    pic(205, (140.5, 303.0, 451.7, 470.5), "s921-ex1.png", 560, "8px 0&nbsp;4px", 2)
     out.append('<p class="figcap">（第 1 题）</p>')
     sub(f"（1）直方图中{it('x')}的值为<span class=\"nb\">＿＿＿＿</span>；")
     sub("（2）在被调查的用户中，用电量落在区间［100，250）内的户数为<span class=\"nb\">＿＿＿＿"
@@ -7717,7 +7720,7 @@ def _reshape_921(blocks):
 
     sub("2.如图，胡晓统计了他爸爸 9 月的手机通话明细清单，发现他爸爸该月共通话 60 次．胡晓按每次"
         "通话时间长短进行分组（每组为左闭右开的区间），画出了频率分布直方图．")
-    pic(205, (168.0, 571.0, 435.5, 718.2), "s921-ex2.png", 480, "8px 0 4px", 2)
+    pic(205, (168.0, 571.0, 435.5, 718.2), "s921-ex2.png", 480, "8px 0&nbsp;4px", 2)
     out.append('<p class="figcap">（第 2 题）</p>')
     sub("（1）通话时长在区间［15，20），［20，30）内的次数分别为多少？")
     sub("（2）区间［20，30）上的小长方形高度低于［15，20）上的小长方形的高度，说明什么？")
@@ -7759,10 +7762,10 @@ def _sum10(blocks):
         out.append('<p class="sub">%s</p>' % h)
 
     def h3(name):
-        out.append('<p style="font-weight:700;margin:24px 0 10px">%s</p>' % name)
+        out.append('<p style="font-weight:700;margin:24px 0&nbsp;10px">%s</p>' % name)
 
     def grp(name):
-        out.append('<p style="font-weight:700;margin:20px 0 8px">%s</p>' % name)
+        out.append('<p style="font-weight:700;margin:20px 0&nbsp;8px">%s</p>' % name)
 
     def drill(name):
         out.append('<div class="drill"><h2>%s</h2></div>' % name)
@@ -7770,7 +7773,7 @@ def _sum10(blocks):
     def wof(src, cap_px=690):
         return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
 
-    def pic(page, rect, name, cap_text=None, cap_px=690, gap="14px 0 6px", pad=3):
+    def pic(page, rect, name, cap_text=None, cap_px=690, gap="14px 0&nbsp;6px", pad=3):
         src = _crop(page, rect, name, 3, pad)
         out.append('<figure class="fig" style="margin:%s"><img src="%s" style="width:%dpx"'
                    ' alt="教材插图"></figure>' % (gap, src, wof(src, cap_px)))
@@ -7781,7 +7784,7 @@ def _sum10(blocks):
     def bigsum():
         # 竖排求和号：上 n、下 i=1（表格内共用 12px 上下限、17px 的 Σ）
         return ('<span style="display:inline-flex;flex-direction:column;align-items:center;'
-                'vertical-align:middle;line-height:1.15;margin:0 2px">'
+                'vertical-align:middle;line-height:1.15;margin:0&nbsp;2px">'
                 '<span style="font-size:12.5px">%s</span>'
                 '<span style="font-size:17px;line-height:1">∑</span>'
                 '<span style="font-size:12.5px"><i>i</i>=1</span></span>') % it("n")
@@ -7798,7 +7801,7 @@ def _sum10(blocks):
 
     # ── 一、本章知识结构 ───────────────────────────────────────────────────
     h3("一、本章知识结构")
-    pic(271, (120, 162, 500, 412), "s10s-f1.png", None, 690, "14px 0 4px")
+    pic(271, (120, 162, 500, 412), "s10s-f1.png", None, 690, "14px 0&nbsp;4px")
 
     # ── 二、回顾与思考 ─────────────────────────────────────────────────────
     h3("二、回顾与思考")
@@ -7893,7 +7896,7 @@ def _sum10(blocks):
     sub("2.如图是一个古典概型的样本空间 Ω 和事件 " + it("A") + " 和 " + it("B") + "，其中 "
         + it("n") + "(Ω)=24，" + it("n") + "(" + it("A") + ")=12，" + it("n") + "("
         + it("B") + ")=8，" + it("n") + "(" + it("A") + "∪" + it("B") + ")=16，那么")
-    pic(273, (244, 512, 352, 580), "s10s-p2.png", "（第 2 题）", 190, "10px 0 4px")
+    pic(273, (244, 512, 352, 580), "s10s-p2.png", "（第 2 题）", 190, "10px 0&nbsp;4px")
     sub("（1）" + it("n") + "(" + it("AB") + ")=______，" + it("P") + "(" + it("AB")
         + ")=______，" + it("P") + "(" + it("A") + "∪" + it("B") + ")=______，" + it("P")
         + '(<span class="ovl"><i>A</i></span><span class="ovl"><i>B</i></span>)=______；')
@@ -7947,7 +7950,7 @@ def _sum10(blocks):
         "面试者共有三次机会，一旦某次答对抽到的题目，则面试通过，否则就一直抽题到第 3 次为止．"
         "用 " + it("Y") + " 表示答对题目，用 " + it("N") + " 表示没有答对题目，假设对抽到的"
         "不同题目能否答对是独立的．")
-    pic(275, (163, 58, 425, 160), "s10s-p8.png", "（第 8 题）", 470, "10px 0 4px")
+    pic(275, (163, 58, 425, 160), "s10s-p8.png", "（第 8 题）", 470, "10px 0&nbsp;4px")
     sub("（1）在下面的树状图中填写样本点，并写出样本空间；")
     sub("（2）求李明第二次答题通过面试的概率；")
     sub("（3）求李明最终通过面试的概率．")
@@ -7985,10 +7988,10 @@ def _sum6(blocks):
         out.append('<p class="sub">%s</p>' % h)
 
     def h3(name):
-        out.append('<p style="font-weight:700;margin:24px 0 10px">%s</p>' % name)
+        out.append('<p style="font-weight:700;margin:24px 0&nbsp;10px">%s</p>' % name)
 
     def grp(name):
-        out.append('<p style="font-weight:700;margin:20px 0 8px">%s</p>' % name)
+        out.append('<p style="font-weight:700;margin:20px 0&nbsp;8px">%s</p>' % name)
 
     def drill(name):
         out.append('<div class="drill"><h2>%s</h2></div>' % name)
@@ -7996,7 +7999,7 @@ def _sum6(blocks):
     def wof(src, cap_px=690):
         return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
 
-    def pic(page, rect, name, cap_text=None, cap_px=690, gap="14px 0 6px", pad=4, px=None):
+    def pic(page, rect, name, cap_text=None, cap_px=690, gap="14px 0&nbsp;6px", pad=4, px=None):
         src = _crop(page, rect, name, 3, pad)
         w = wof(src, cap_px) if px is None else px
         out.append('<figure class="fig" style="margin:%s"><img src="%s" style="width:%dpx"'
@@ -8022,7 +8025,7 @@ def _sum6(blocks):
 
     # ── 一、本章知识结构 ───────────────────────────────────────────────────
     h3("一、本章知识结构")
-    pic(64, (168, 140, 436, 407), "s6s-f1.png", None, 690, "14px 0 4px", 4)
+    pic(64, (168, 140, 436, 407), "s6s-f1.png", None, 690, "14px 0&nbsp;4px", 4)
 
     # ── 二、回顾与思考 ─────────────────────────────────────────────────────
     h3("二、回顾与思考")
@@ -8074,7 +8077,7 @@ def _sum6(blocks):
          + v2("B", "C") + "=" + v2("A", "C") + " 和数量积，我们非常快捷地得到了余弦定理．")
     para("平面向量及其运算与空间向量及其运算紧密联系，与数及其运算也直接相关，在其他学科"
          "（特别是物理）中也有广泛应用．这种联系我们可以用下面的框图表示．")
-    pic(66, (100, 84, 490, 227), "s6s-f2.png", None, 690, "16px 0 6px", 4)
+    pic(66, (100, 84, 490, 227), "s6s-f2.png", None, 690, "16px 0&nbsp;6px", 4)
 
     para("请你带着下面的问题，复习一下全章的内容吧！")
     sub("1.向量的概念是什么？用有向线段如何表示一个向量？")
@@ -8174,7 +8177,7 @@ def _sum6(blocks):
         + _vb("F") + "<sub>2</sub>|=70 N，" + _vb("F") + "<sub>1</sub> 与 " + _vb("F")
         + "<sub>2</sub> 的合力 " + _vb("F") + " 的大小为 100 N，求 cos θ 以及 " + _vb("F")
         + " 与 " + _vb("F") + "<sub>2</sub> 的夹角 β 的余弦值．")
-    pic(67, (406, 638, 524, 728), "s6s-p10.png", "（第 10 题）", 690, "10px 0 4px", 6, 250)
+    pic(67, (406, 638, 524, 728), "s6s-p10.png", "（第 10 题）", 690, "10px 0&nbsp;4px", 6, 250)
 
     sub("11.在△" + it("ABC") + " 中，分别根据下列条件解三角形（角度精确到 1′，边长精确到 "
         "0.01 cm）：")
@@ -8243,7 +8246,7 @@ def _sum6(blocks):
         + "，任意点 " + it("M") + " 关于点 " + it("A") + " 的对称点为 " + it("S") + "，点 "
         + it("S") + " 关于点 " + it("B") + " 的对称点为 " + it("N") + "，用 " + a_ + "，"
         + b_ + " 表示向量 " + v2("M", "N") + "．（本题可以运用信息技术发现规律）")
-    pic(68, (442, 596, 521, 756), "s6s-p16.png", "（第 16 题）", 690, "10px 0 4px", 6, 155)
+    pic(68, (442, 596, 521, 756), "s6s-p16.png", "（第 16 题）", 690, "10px 0&nbsp;4px", 6, 155)
 
     sub("17.一个人骑自行车由 " + it("A") + " 地出发向东骑行了 9 km 到达 " + it("B")
         + " 地，然后由 " + it("B") + " 地向南偏东 30° 方向骑行了 6 km 到达 " + it("C")
@@ -8258,7 +8261,7 @@ def _sum6(blocks):
         + it("AC") + " 分别相交于点 " + it("D") + "，" + it("E") + "．设 " + it("AB")
         + "=" + c_ + "，" + it("BC") + "=" + a_ + "，" + it("CA") + "=" + b_ + "，∠"
         + it("ADE") + "=θ，请用向量方法探究 θ 与△" + it("ABC") + " 的边和角之间的等量关系．")
-    pic(69, (398, 108, 520, 248), "s6s-p19.png", "（第 19 题）", 690, "10px 0 8px", 6, 250)
+    pic(69, (398, 108, 520, 248), "s6s-p19.png", "（第 19 题）", 690, "10px 0&nbsp;8px", 6, 250)
 
     return [{"kind": "raw", "html": "\n".join(out)}]
 
@@ -8285,15 +8288,15 @@ def _sum9(blocks):
         out.append('<p class="sub">%s</p>' % h)
 
     def h3(name):
-        out.append('<p style="font-weight:700;margin:24px 0 10px">%s</p>' % name)
+        out.append('<p style="font-weight:700;margin:24px 0&nbsp;10px">%s</p>' % name)
 
     def grp(name):
-        out.append('<p style="font-weight:700;margin:20px 0 8px">%s</p>' % name)
+        out.append('<p style="font-weight:700;margin:20px 0&nbsp;8px">%s</p>' % name)
 
     def wof(src, cap_px=700):
         return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
 
-    def pic(page, rect, name, cap_px=700, gap="12px 0 14px", pad=6):
+    def pic(page, rect, name, cap_px=700, gap="12px 0&nbsp;14px", pad=6):
         src = _crop(page, rect, name, 3, pad)
         out.append('<figure class="fig" style="margin:%s"><img src="%s" style="width:%dpx"'
                    ' alt="教材数据"></figure>' % (gap, src, wof(src, cap_px)))
@@ -8304,7 +8307,7 @@ def _sum9(blocks):
 
     # ── 一、本章知识结构 ───────────────────────────────────────────────────
     h3("一、本章知识结构")
-    pic(229, (74.7, 146.1, 509.6, 512.0), "s9sum-1.png", 690, "14px 0 6px", 6)
+    pic(229, (74.7, 146.1, 509.6, 512.0), "s9sum-1.png", 690, "14px 0&nbsp;6px", 6)
 
     # ── 二、回顾与思考 ─────────────────────────────────────────────────────
     h3("二、回顾与思考")
@@ -8388,13 +8391,13 @@ def _sum9(blocks):
     sub("（2）你能据此判断小组 A 与小组 B 中哪一个更像是由专业人士组成的吗？")
 
     sub("8.一名学生通过计步仪器，记录了自己 100 天每天走的步数，数据如下：")
-    pic(232, (97.1, 70.4, 495.7, 266.6), "s9sum-q8.png", 690, "8px 0 12px", 4)
+    pic(232, (97.1, 70.4, 495.7, 266.6), "s9sum-q8.png", 690, "8px 0&nbsp;12px", 4)
     sub("（1）画出这组数据的频率分布直方图，并分析数据的分布特点；")
     sub("（2）计算这组数据的平均数、中位数和标准差，并根据这些数值描述这名学生的运动情况．")
 
     sub("9.一家水果店的店长为了解本店苹果的日销售情况，记录了过去 30 天苹果的日销售量（单位：kg），"
         "结果如下：")
-    pic(232, (204.7, 334.4, 424.3, 399.1), "s9sum-q9.png", 420, "8px 0 12px", 4)
+    pic(232, (204.7, 334.4, 424.3, 399.1), "s9sum-q9.png", 420, "8px 0&nbsp;12px", 4)
     sub("（1）请计算该水果店过去 30 天苹果日销售量的中位数、平均数、极差和标准差．")
     sub("（2）一次进货太多，水果会变得不新鲜；进货太少，又不能满足顾客的需求．店长希望每天的苹果"
         "尽量新鲜，又能 80% 地满足顾客的需求（在 100 天中，大约有 80 天可以满足顾客的需求）．"
@@ -8404,13 +8407,13 @@ def _sum9(blocks):
         "目标是否合适，直接影响到公司的经济效益．如果目标定得过高，多数推销员完不成任务，会使"
         "推销员失去信心；如果目标定得太低，将不利于挖掘推销员的工作潜力．下面一组数据是部分推销员"
         "的月销售额（单位：万元）：")
-    pic(232, (102.3, 541.8, 471.3, 662.6), "s9sum-q10.png", 640, "8px 0 6px", 4)
+    pic(232, (102.3, 541.8, 471.3, 662.6), "s9sum-q10.png", 640, "8px 0&nbsp;6px", 4)
     sub("请根据这组样本数据提出使 65% 的职工能够完成销售指标的建议．")
 
     sub("11.为了解某市家庭用电量的情况，该市统计局调查了 200 户居民去年一年的月均用电量"
         "（单位：kW·h），数据从小到大排序如下：")
-    pic(232, (102.2, 711.5, 507.9, 775.7), "s9sum-q11a.png", 690, "8px 0 0", 4)
-    pic(233, (110.2, 51.5, 502.7, 267.2), "s9sum-q11b.png", 686, "0 0 12px", 4)
+    pic(232, (102.2, 711.5, 507.9, 775.7), "s9sum-q11a.png", 690, "8px 0&nbsp;0", 4)
+    pic(233, (110.2, 51.5, 502.7, 267.2), "s9sum-q11b.png", 686, "0&nbsp;0&nbsp;12px", 4)
     sub("为了既满足居民的基本用电需求，又提高能源的利用效率，市政府计划采用阶梯电价，使 75% 的"
         "居民缴费在第一档，20% 的居民缴费在第二档，其余 5% 的居民缴费在第三档．请确定各档的范围．")
 
@@ -8443,7 +8446,7 @@ def _sum8(blocks):
         out.append('<p class="sub">%s</p>' % h)
 
     def h3(name):
-        out.append('<p style="font-weight:700;margin:24px 0 10px">%s</p>' % name)
+        out.append('<p style="font-weight:700;margin:24px 0&nbsp;10px">%s</p>' % name)
 
     def crop(page, x0, y0, x1, y1, name, pad=4):
         return _crop(page, (x0, y0, x1, y1), name, pad=pad)
@@ -8511,7 +8514,7 @@ def _sum8(blocks):
 
     # ── 复习参考题 8 ───────────────────────────────────────────────────────
     drill("复习参考题 8")
-    out.append('<p style="font-weight:700;margin:20px 0 8px">复习巩固</p>')
+    out.append('<p style="font-weight:700;margin:20px 0&nbsp;8px">复习巩固</p>')
 
     sub("1.从多面体角度去考察棱柱、棱锥、棱台，填写下列表格：")
     out.append(
@@ -8884,9 +8887,9 @@ def _reshape_41(blocks):
         "你有什么发现？" % _rt("", "2"))
 
     rows = [("1.4", "1.5"), ("1.41", "1.42"), ("1.414", "1.415"),
-            ("1.414 2", "1.414 3"), ("1.414 21", "1.414 22"),
-            ("1.414 213", "1.414 214"), ("1.414 213 5", "1.414 213 6"),
-            ("1.414 213 56", "1.414 213 57"), ("1.414 213 562", "1.414 213 563"),
+            ("1.414&nbsp;2", "1.414&nbsp;3"), ("1.414&nbsp;21", "1.414&nbsp;22"),
+            ("1.414&nbsp;213", "1.414&nbsp;214"), ("1.414&nbsp;213&nbsp;5", "1.414&nbsp;213&nbsp;6"),
+            ("1.414&nbsp;213&nbsp;56", "1.414&nbsp;213&nbsp;57"), ("1.414&nbsp;213&nbsp;562", "1.414&nbsp;213&nbsp;563"),
             ("…", "…")]
     tb = ['<table class="ntab t33 t411">']
     tb.append("<caption>表 4.1-1</caption>")
@@ -8903,8 +8906,8 @@ def _reshape_41(blocks):
     para("可以发现，当%s的不足近似值<i>x</i>和过剩近似值<i>y</i>逐渐逼近%s时，"
          "5<sup><i>x</i></sup>和 5<sup><i>y</i></sup>都趋向于同一个数，这个数就是 5<sup>%s</sup>．"
          "也就是说，5<sup>%s</sup>是一串逐渐增大的有理数指数幂 5<sup>1.4</sup>，5<sup>1.41</sup>，"
-         "5<sup>1.414</sup>，5<sup>1.414 2</sup>，…和另一串逐渐减小的有理数指数幂 5<sup>1.5</sup>，"
-         "5<sup>1.42</sup>，5<sup>1.415</sup>，5<sup>1.414 3</sup>，…逐步逼近的结果，"
+         "5<sup>1.414</sup>，5<sup>1.414&nbsp;2</sup>，…和另一串逐渐减小的有理数指数幂 5<sup>1.5</sup>，"
+         "5<sup>1.42</sup>，5<sup>1.415</sup>，5<sup>1.414&nbsp;3</sup>，…逐步逼近的结果，"
          "这个过程可以用图 4.1-1 表示．"
          % (_rt("", "2"), _rt("", "2"), _rt("", "2"), _rt("", "2")))
     raw('<figure class="fig"><img src="%s" alt="图 4.1-1"></figure>'
@@ -9012,12 +9015,389 @@ def _reshape_41(blocks):
          % (_frac("1", "3"), _frac("1", "3")))
     item("（1）连续进行 5 次，容器中的纯酒精还剩下多少？")
     item("（2）连续进行 <i>n</i> 次，容器中的纯酒精还剩下多少？")
-    item("10.（1）当 <i>n</i>=1，2，3，10，100，1 000，10 000，100 000，…时，用计算工具计算"
+    item("10.（1）当 <i>n</i>=1，2，3，10，100，1&nbsp;000，10&nbsp;000，100&nbsp;000，…时，用计算工具计算"
          "%s(<i>n</i>∈%s)的值；" % (_pe("(1+%s)" % _frac("1", "<i>n</i>"), "<i>n</i>", ""), Ns))
     item("（2）当 <i>n</i> 越来越大时，%s的底数越来越小，而指数越来越大，那么%s是否也会"
          "越来越大？有没有最大值？"
          % (_pe("(1+%s)" % _frac("1", "<i>n</i>"), "<i>n</i>", ""),
             _pe("(1+%s)" % _frac("1", "<i>n</i>"), "<i>n</i>", "")))
+    return out
+
+
+def _reshape_42(blocks):
+    """4.2 指数函数（书内页 111–120，1-based 118–127）：整节手写。
+
+    这一节数字多、表格多：
+    - 表 4.2-1（15 年 × A/B 两地四列）在抽取里被糊成「６００|２７８|６０９|９|３０９」，
+      左右两地的列对不上，按原页重排五行。
+    - 表 4.2-2（y=2^x 的对应值表）教材故意留空一半，抽取只剩数字，空行要补回来。
+    - 表 4.2-3 格子里嵌着两幅小图，纯 HTML 撑不住，整幅裁图。
+    - 图 4.2-1..4.2-7 七幅图、两个小节标题全部裁图；练习 1 的四选一图象、习题第 5 题的
+      g(x) 图象各裁一张。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def two(a, b):
+        raw('<p class="sub q12"><span class="qcol">%s</span><span class="qcol">%s</span></p>' % (a, b))
+
+    def four(a, b, c2, d):
+        raw('<p class="sub qn4"><span class="qcol">%s</span><span class="qcol">%s</span>'
+            '<span class="qcol">%s</span><span class="qcol">%s</span></p>' % (a, b, c2, d))
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def box(kind, label, h):
+        raw('<div class="box %s"><div class="tag">%s</div><p>%s</p></div>' % (kind, label, h))
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span><span class="stem">%s</span></p></div>'
+            % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def solx(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def grp(name):
+        raw('<p class="grp">%s</p>' % name)
+
+    def figrow(a, b):
+        raw('<div class="fig2">%s</div>' % (a + b))
+
+    def fig(name, cap, alt="教材插图"):
+        return ('<div class="figcell"><figure class="fig"><img src="img/%s" alt="%s"></figure>'
+                '<p class="figcap">%s</p></div>' % (name, alt, cap))
+
+    def figin(name, alt="教材插图"):
+        return '<figure class="fig"><img src="img/%s" alt="%s"></figure>' % (name, alt)
+
+    R = '<i>R</i>'
+    x = '<i>x</i>'
+    y = '<i>y</i>'
+    a = '<i>a</i>'
+    f = '<i>f</i>'
+    g = '<i>g</i>'
+
+    # ================================================ 书内页 111（1-based 118）
+    para("对于幂%s(%s&gt;0)，我们已经把指数%s的范围拓展到了实数．上一章学习了函数的概念和基本性质，"
+         "通过对幂函数的研究，进一步了解了研究一类函数的过程和方法．下面继续研究其他类型的基本初等函数．"
+         % (_pe(a, x), a, x))
+
+    raw(_h2crop(118, (62, 258, 218, 291), "h2-p118-4_2_1.png").replace('<h2 class="sub">', '<h2 class="sub tight">'))
+
+    raw('<p class="sub"><b class="kw">问题 1</b>　随着中国经济高速增长，人民生活水平不断提高，'
+        '旅游成了越来越多家庭的重要生活方式．由于旅游人数不断增加，A，B 两地景区自 2001 年起'
+        '采取了不同的应对措施，A 地提高了景区门票价格，而 B 地则取消了景区门票．表 4.2-1 给出了 A，B '
+        '两地景区 2001 年至 2015 年的游客人次以及逐年增加量．</p>')
+
+    # 表 4.2-1
+    rows = [
+        ("2001", "600", "", "278", ""),
+        ("2002", "609", "9", "309", "31"),
+        ("2003", "620", "11", "344", "35"),
+        ("2004", "631", "11", "383", "39"),
+        ("2005", "641", "10", "427", "44"),
+        ("2006", "650", "9", "475", "48"),
+        ("2007", "661", "11", "528", "53"),
+        ("2008", "671", "10", "588", "60"),
+        ("2009", "681", "10", "655", "67"),
+        ("2010", "691", "10", "729", "74"),
+        ("2011", "702", "11", "811", "82"),
+        ("2012", "711", "9", "903", "92"),
+        ("2013", "721", "10", "1&nbsp;005", "102"),
+        ("2014", "732", "11", "1&nbsp;118", "113"),
+        ("2015", "743", "11", "1&nbsp;244", "126"),
+    ]
+    body = "".join("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % r for r in rows)
+    raw('<table class="ntab t33 t421"><caption>表 4.2-1</caption>'
+        '<thead><tr><th rowspan="2">年份</th><th colspan="2">A 地景区</th><th colspan="2">B 地景区</th></tr>'
+        '<tr><th>人次/万次</th><th>年增加量/万次</th><th>人次/万次</th><th>年增加量/万次</th></tr></thead>'
+        '<tbody>%s</tbody></table>' % body)
+
+    # ================================================ 书内页 112（1-based 119）
+    para("比较两地景区游客人次的变化情况，你发现了怎样的变化规律？")
+    para("为了有利于观察规律，根据表 4.2-1，分别画出 A，B 两地景区采取不同措施后的 15 年游客人次的"
+         "图象（图 4.2-1 和图 4.2-2）．")
+    note("为了便于观察，可以先根据表格中的数据描点，然后用平滑的曲线将离散的点连起来．")
+    figrow(fig("fig-4-2-1.png", "图 4.2-1"),
+           fig("fig-4-2-2.png", "图 4.2-2"))
+    para("观察图象和表格，可以发现，A 地景区的游客人次近似于直线上升（线性增长），年增加量大致相等"
+         "（约为 10 万次）；B 地景区的游客人次则是非线性增长，年增加量越来越大，但从图象和年增加量"
+         "都难以看出变化规律．")
+
+    box("explore", "探究",
+        "我们知道，年增加量是对相邻两年的游客人次做减法得到的．能否通过对 B 地景区每年的游客人次"
+        "做其他运算发现游客人次的变化规律呢？请你试一试．")
+
+    para("从 2002 年起，将 B 地景区每年的游客人次除以上一年的游客人次，可以得到")
+    eq("%s=%s≈1.11，"
+       % (_frac("2002 年游客人次", "2001 年游客人次"), _frac("309", "278")))
+    eq("%s=%s≈1.11，"
+       % (_frac("2003 年游客人次", "2002 年游客人次"), _frac("344", "309")))
+    eq("……")
+    eq("%s=%s≈1.11．"
+       % (_frac("2015 年游客人次", "2014 年游客人次"), _frac("1&nbsp;244", "1&nbsp;118")))
+    para("结果表明，B 地景区的游客人次的年增长率都约为 1.11-1=0.11，是一个常数．")
+    note("做减法可以得到游客人次的年增加量，做除法可以得到游客人次的年增长率．增加量、增长率是"
+         "刻画事物变化规律的两个很重要的量．")
+    para("像这样，增长率为常数的变化方式，我们称为指数增长．因此，B 地景区的游客人次近似于指数增长．")
+    para("显然，从 2001 年开始，B 地景区游客人次的变化规律可以近似描述为：")
+    item("1 年后，游客人次是 2001 年的 1.11<sup>1</sup> 倍；")
+    item("2 年后，游客人次是 2001 年的 1.11<sup>2</sup> 倍；")
+    item("3 年后，游客人次是 2001 年的 1.11<sup>3</sup> 倍；")
+    item("……")
+    item("%s 年后，游客人次是 2001 年的 1.11<sup>%s</sup> 倍．" % (x, x))
+    para("如果设经过%s 年后的游客人次为 2001 年的%s倍，那么" % (x, y))
+    eq("<i>y</i>=1.11<sup><i>x</i></sup>（<i>x</i>∈[0,+∞)）．　　　　①")
+    para("这是一个函数，其中指数%s是自变量．" % x)
+
+    # ================================================ 书内页 113（1-based 120）
+    raw('<p class="sub"><b class="kw">问题 2</b>　当生物死亡后，它机体内原有的碳 14 含量会按确定的比率'
+        '衰减（称为衰减率），大约每经过 5&nbsp;730 年衰减为原来的一半，这个时间称为“半衰期”．按照上述'
+        '变化规律，生物体内碳 14 含量与死亡年数之间有怎样的关系？</p>')
+    para("设死亡生物体内碳 14 含量的年衰减率为%s，如果把刚死亡的生物体内碳 14 含量看成 1 个单位，那么"
+         % '<i>p</i>')
+    item("死亡 1 年后，生物体内碳 14 含量为(1-<i>p</i>)<sup>1</sup>；")
+    item("死亡 2 年后，生物体内碳 14 含量为(1-<i>p</i>)<sup>2</sup>；")
+    item("死亡 3 年后，生物体内碳 14 含量为(1-<i>p</i>)<sup>3</sup>；")
+    item("……")
+    item("死亡 5&nbsp;730 年后，生物体内碳 14 含量为(1-<i>p</i>)<sup>5&nbsp;730</sup>．")
+    para("根据已知条件，(1-<i>p</i>)<sup>5&nbsp;730</sup>=%s，从而 1-<i>p</i>=%s，所以 "
+         "<i>p</i>=1-%s．"
+         % (_frac("1", "2"), _pe("", "1", "5&nbsp;730"), _pe("", "1", "5&nbsp;730")))
+    para("设生物死亡年数为%s，死亡生物体内碳 14 含量为%s，那么%s=(1-<i>p</i>)<sup>%s</sup>，即"
+         % (x, y, y, x))
+    eq("<i>y</i>=%s（<i>x</i>∈[0,+∞)）．　　　　②" % _pe("(%s)" % _frac("1", "2"), x, "5&nbsp;730"))
+    para("这也是一个函数，指数%s是自变量．死亡生物体内碳 14 含量每年都以 1-%s 的衰减率衰减．"
+         "像这样，衰减率为常数的变化方式，我们称为指数衰减．因此，死亡生物体内碳 14 含量呈指数衰减．"
+         % (x, _pe("", "1", "5&nbsp;730")))
+    para("如果用字母%s代替上述①②两式中的底数 1.11 和 %s，那么函数 <i>y</i>=1.11<sup><i>x</i></sup> 和 "
+         "<i>y</i>=%s就可以表示为"
+         % (a, _pe("", "1", "5&nbsp;730"), _pe("(%s)" % _frac("1", "2"), x, "5&nbsp;730")))
+    eq("<i>y</i>=<i>a</i><sup><i>x</i></sup>")
+    para("的形式，其中指数%s是自变量，底数%s是一个大于 0 且不等于 1 的常量．" % (x, a))
+    para("一般地，函数 <i>y</i>=<i>a</i><sup><i>x</i></sup>(<i>a</i>&gt;0，且 <i>a</i>≠1) 叫做"
+         "<b class=\"kw\">指数函数</b>（exponential function），其中指数%s是自变量，定义域是%s．" % (x, R))
+
+    # ================================================ 书内页 114（1-based 121）
+    ex("1", "已知指数函数 <i>f</i>(<i>x</i>)=<i>a</i><sup><i>x</i></sup>(<i>a</i>&gt;0，且 <i>a</i>≠1)，"
+            "且 <i>f</i>(3)=π，求 <i>f</i>(0)，<i>f</i>(1)，<i>f</i>(-3) 的值．")
+    ana("要求 <i>f</i>(0)，<i>f</i>(1)，<i>f</i>(-3) 的值，应先求出 <i>f</i>(<i>x</i>)=<i>a</i><sup><i>x</i></sup> "
+        "的解析式，即先求 <i>a</i> 的值．")
+    sol("因为 <i>f</i>(<i>x</i>)=<i>a</i><sup><i>x</i></sup>，且 <i>f</i>(3)=π，则 <i>a</i><sup>3</sup>=π，"
+        "解得 <i>a</i>=%s，于是" % _pe("", "1", "3"))
+    eq("<i>f</i>(<i>x</i>)=%s．" % _pe("π", "<i>x</i>", "3"))
+    solx("所以，<i>f</i>(0)=π<sup>0</sup>=1，<i>f</i>(1)=%s=%s，<i>f</i>(-3)=π<sup>-1</sup>=%s．"
+         % (_pe("π", "1", "3"), _rt("3", "π"), _frac("1", "π")))
+
+    ex("2", "（1）在问题 1 中，如果平均每位游客出游一次可给当地带来 1&nbsp;000 元（不含门票）的收入，"
+            "A 地景区的门票价格为 150 元，比较这 15 年间 A，B 两地旅游收入变化情况．")
+    item("（2）在问题 2 中，某生物死亡 10&nbsp;000 年后，它体内碳 14 的含量衰减为原来的百分之几？")
+    sol("（1）设经过%s年，游客给 A，B 两地带来的收入分别为 <i>f</i>(<i>x</i>) 和 <i>g</i>(<i>x</i>)，则"
+        % x)
+    eq("<i>f</i>(<i>x</i>)=150×(10<i>x</i>+600)，")
+    eq("<i>g</i>(<i>x</i>)=1&nbsp;000×278×1.11<sup><i>x</i></sup>．")
+    raw('<div class="figside">%s<p class="figcap">图 4.2-3</p></div>'
+        % figin("fig-4-2-3.png", "图 4.2-3"))
+    para("利用计算工具可得，")
+    item("当%s=0 时，<i>f</i>(0)-<i>g</i>(0)=412&nbsp;000．" % x)
+    item("当%s≈10.22 时，<i>f</i>(10.22)≈<i>g</i>(10.22)．" % x)
+    para("结合图 4.2-3 可知：")
+    item("当%s&lt;10.22 时，<i>f</i>(<i>x</i>)&gt;<i>g</i>(<i>x</i>)；" % x)
+    item("当%s&gt;10.22 时，<i>f</i>(<i>x</i>)&lt;<i>g</i>(<i>x</i>)．" % x)
+    item("当%s=14 时，<i>g</i>(14)-<i>f</i>(14)≈347&nbsp;303．" % x)
+    para("这说明，在 2001 年，游客给 A 地带来的收入比 B 地多 412&nbsp;000 万元；随后 10 年，虽然 "
+         "<i>f</i>(<i>x</i>)&gt;<i>g</i>(<i>x</i>)，但 <i>g</i>(<i>x</i>) 的增长速度大于 <i>f</i>(<i>x</i>)；"
+         "根据上述数据，并考虑到实际情况，在 2011 年 3 月某个时刻就有 <i>f</i>(<i>x</i>)=<i>g</i>(<i>x</i>)，"
+         "这时游客给 A 地带来的收入和 B 地差不多；此后，<i>f</i>(<i>x</i>)&lt;<i>g</i>(<i>x</i>)，游客给 B 地"
+         "带来的收入超过了 A 地；由于 <i>g</i>(<i>x</i>) 增长得越来越快，在 2015 年，B 地的收入已经比 A 地"
+         "多 347&nbsp;303 万元了．")
+    solx("（2）设生物死亡%s年后，它体内碳 14 含量为 <i>h</i>(<i>x</i>)．" % x)
+    para("如果把刚死亡的生物体内碳 14 含量看成 1 个单位，那么")
+    eq("<i>h</i>(<i>x</i>)=%s．" % _pe("(%s)" % _frac("1", "2"), x, "5&nbsp;730"))
+    para("当%s=10&nbsp;000 时，利用计算工具求得 <i>h</i>(10&nbsp;000)=%s≈0.30．"
+         % (x, _pe("(%s)" % _frac("1", "2"), "10&nbsp;000", "5&nbsp;730")))
+    para("所以，生物死亡 10&nbsp;000 年后，它体内碳 14 含量衰减为原来的约 30%．")
+    para("在实际问题中，经常会遇到类似于例 2(1) 的指数增长模型：设原有量为 N，每次的增长率为%s，"
+         "经过%s次增长，该量增长到%s，则 <i>y</i>=<i>N</i>(1+<i>p</i>)<sup><i>x</i></sup>"
+         "(<i>x</i>∈N)．形如 <i>y</i>=<i>ka</i><sup><i>x</i></sup>(<i>k</i>∈%s，且 <i>k</i>≠0；"
+         "<i>a</i>&gt;0，且 <i>a</i>≠1) 的函数是刻画指数增长或指数衰减变化规律的非常有用的函数模型．"
+         % ('<i>p</i>', x, y, R))
+
+    # ================================================ 书内页 115（1-based 122）
+    drill("练习")
+    item("1. 下列图象中，有可能表示指数函数的是（　　）．")
+    raw(figin("p122-p1.png", "练习第 1 题的四个图象"))
+    item("2. 已知函数 <i>y</i>=<i>f</i>(<i>x</i>)，<i>x</i>∈%s，且 <i>f</i>(0)=3，%s=2，%s=2，…，"
+         "%s=2，<i>n</i>∈N<sup>*</sup>，求函数 <i>y</i>=<i>f</i>(<i>x</i>) 的一个解析式．"
+         % (R, _frac("<i>f</i>(0.5)", "<i>f</i>(0)"), _frac("<i>f</i>(1)", "<i>f</i>(0.5)"),
+            _frac("<i>f</i>(0.5<i>n</i>)", "<i>f</i>(0.5(<i>n</i>-1))")))
+    item("3. 在某个时期，某湖泊中的蓝细菌每天以 6.25% 的增长率呈指数增长，那么经过 30 天，该湖泊的"
+         "蓝细菌会变为原来的多少倍？（可以使用计算工具）")
+
+    # ================================================ 书内页 116（1-based 123）
+    raw(_h2crop(123, (52, 58, 300, 91), "h2-p123-4_2_2.png").replace('<h2 class="sub">', '<h2 class="sub tight">'))
+    para("下面我们类比研究幂函数性质的过程和方法，进一步研究指数函数．首先画出指数函数的图象，"
+         "然后借助图象研究指数函数的性质．")
+    para("先从简单的函数 <i>y</i>=2<sup><i>x</i></sup> 开始．")
+    para("请同学们完成%s，%s的对应值表 4.2-2，并用描点法画出函数 <i>y</i>=2<sup><i>x</i></sup> 的图象"
+         "（图 4.2-4）．" % (x, y))
+    rows2 = [("-2", ""), ("-1.5", "0.35"), ("-1", ""), ("-0.5", "0.71"), ("0", ""),
+             ("0.5", "1.41"), ("1", ""), ("1.5", "2.83"), ("2", "")]
+    body2 = "".join("<tr><td>%s</td><td>%s</td></tr>" % r for r in rows2)
+    raw('<div class="fig2"><div style="flex:0&nbsp;0&nbsp;34%%">'
+        '<table class="ntab t33 t422"><caption>表 4.2-2</caption>'
+        '<thead><tr><th><i>x</i></th><th><i>y</i></th></tr></thead>'
+        '<tbody>%s</tbody></table></div>'
+        '<div class="figcell" style="flex:0 0 46%%">%s<p class="figcap">图 4.2-4</p></div></div>'
+        % (body2, figin("fig-4-2-4.png", "图 4.2-4")))
+    para("为了得到指数函数 <i>y</i>=<i>a</i><sup><i>x</i></sup>(<i>a</i>&gt;0，且 <i>a</i>≠1) 的性质，"
+         "我们还需要画出更多的具体指数函数的图象进行观察．")
+
+    box("explore", "探究",
+        "画出函数 <i>y</i>=%s 的图象，并与函数 <i>y</i>=2<sup><i>x</i></sup> 的图象进行比较，"
+        "它们有什么关系？能否利用函数 <i>y</i>=2<sup><i>x</i></sup> 的图象，画出函数 <i>y</i>=%s 的图象？"
+        % (_pe("(%s)" % _frac("1", "2"), x), _pe("(%s)" % _frac("1", "2"), x)))
+
+    raw('<div class="figside">%s<p class="figcap">图 4.2-5</p></div>'
+        % figin("fig-4-2-5.png", "图 4.2-5"))
+    para("因为 <i>y</i>=%s=2<sup><i>-x</i></sup>，点(%s，%s)与点(-%s，%s)关于%s轴对称，所以函数 "
+         "<i>y</i>=2<sup><i>x</i></sup> 图象上任意一点 <i>P</i>(%s，%s) 关于%s轴的对称点 "
+         "<i>P</i><sub>1</sub>(-%s，%s) 都在函数 <i>y</i>=%s 的图象上，反之亦然．由此可知，"
+         "底数互为倒数的两个指数函数的图象关于%s轴对称．根据这种对称性，就可以利用一个函数的图象，"
+         "画出另一个函数的图象，比如利用函数 <i>y</i>=2<sup><i>x</i></sup> 的图象，画出 "
+         "<i>y</i>=%s 的图象（图 4.2-5）．"
+         % (_pe("(%s)" % _frac("1", "2"), x), x, y, x, y, y, x, y, y, x, y,
+            _pe("(%s)" % _frac("1", "2"), x), y, _pe("(%s)" % _frac("1", "2"), x)))
+
+    # ================================================ 书内页 117（1-based 124）
+    box("explore", "探究",
+        "选取底数%s(%s&gt;0，且 %s≠1)的若干个不同的值，在同一直角坐标系内画出相应的指数函数的图象．"
+        "观察这些图象的位置、公共点和变化趋势，它们有哪些共性？由此你能概括出指数函数 "
+        "<i>y</i>=<i>a</i><sup><i>x</i></sup>(<i>a</i>&gt;0，且 <i>a</i>≠1) 的值域和性质吗？"
+        % (a, a, a))
+    para("如图 4.2-6，选取底数%s的若干值，用信息技术画图，发现指数函数 <i>y</i>=<i>a</i><sup><i>x</i></sup> "
+         "的图象按底数%s的取值，可分为 0&lt;<i>a</i>&lt;1 和 <i>a</i>&gt;1 两种类型．因此，指数函数的"
+         "性质也可以分 0&lt;<i>a</i>&lt;1 和 <i>a</i>&gt;1 两种情况进行研究．" % (a, a))
+    para("一般地，指数函数的图象和性质如表 4.2-3 所示．")
+    figrow('<div>%s<p class="figcap">图 4.2-6</p></div>' % figin("fig-4-2-6.png", "图 4.2-6"),
+           '<div><p class="tabcap">表 4.2-3</p>%s</div>' % figin("tab-4-2-3.png", "表 4.2-3"))
+
+    ex("3", "比较下列各题中两个值的大小：")
+    item("（1）1.7<sup>2.5</sup>，1.7<sup>3</sup>；　　　（2）0.8<sup>%s</sup>，0.8<sup>%s</sup>；"
+         "　　　（3）1.7<sup>0.3</sup>，0.9<sup>3.1</sup>．"
+         % ("-"+_rt("", "2"), "-"+_rt("", "3")))
+    ana("对于(1)(2)，要比较的两个值可以看作一个指数函数的两个函数值，因此可以直接利用指数函数的"
+        "单调性进行比较；对于(3)，1.7<sup>0.3</sup> 和 0.9<sup>3.1</sup> 不能看作某一个指数函数的两个"
+        "函数值．可以利用函数 <i>y</i>=1.7<sup><i>x</i></sup> 和 <i>y</i>=0.9<sup><i>x</i></sup> 的单调性，"
+        "以及“%s=0 时，%s=1”这条性质把它们联系起来．" % (x, y))
+    sol("（1）1.7<sup>2.5</sup> 和 1.7<sup>3</sup> 可看作函数 <i>y</i>=1.7<sup><i>x</i></sup> 当%s分别取 "
+        "2.5 和 3 时所对应的两个函数值．" % x)
+    solx("因为底数 1.7&gt;1，所以指数函数 <i>y</i>=1.7<sup><i>x</i></sup> 是增函数．")
+    solx("因为 2.5&lt;3，所以 1.7<sup>2.5</sup>&lt;1.7<sup>3</sup>．")
+    solx("（2）同(1)理，因为 0&lt;0.8&lt;1，所以指数函数 <i>y</i>=0.8<sup><i>x</i></sup> 是减函数．")
+    solx("因为-%s&gt;-%s，所以 0.8<sup>%s</sup>&lt;0.8<sup>%s</sup>．"
+         % (_rt("", "2"), _rt("", "3"), "-"+_rt("", "2"), "-"+_rt("", "3")))
+
+    # ================================================ 书内页 118（1-based 125）
+    solx("（3）由指数函数的性质知")
+    eq("1.7<sup>0.3</sup>&gt;1.7<sup>0</sup>=1，")
+    eq("0.9<sup>3.1</sup>&lt;0.9<sup>0</sup>=1，")
+    solx("所以 1.7<sup>0.3</sup>&gt;0.9<sup>3.1</sup>．")
+    note("由例 3 可以看到，利用指数函数的单调性，通过自变量的大小关系可以判断相应函数值的大小关系．")
+
+    ex("4", "如图 4.2-7，某城市人口呈指数增长．")
+    item("（1）根据图象，估计该城市人口每翻一番所需的时间（倍增期）；")
+    item("（2）该城市人口从 80 万人开始，经过 20 年会增长到多少万人？")
+    raw('<div class="figside">%s<p class="figcap">图 4.2-7</p></div>'
+        % figin("fig-4-2-7.png", "图 4.2-7"))
+    ana("（1）因为该城市人口呈指数增长，而同一指数函数的倍增期是相同的，所以可以从图象中选取适当"
+        "的点计算倍增期．（2）要计算 20 年后的人口数，关键是要找到 20 年与倍增期的数量关系．")
+    sol("（1）观察图 4.2-7，发现该城市人口经过 20 年约为 10 万人，经过 40 年约为 20 万人，"
+        "即由 10 万人口增加到 20 万人口所用的时间约为 20 年，所以该城市人口每翻一番所需的时间约为 20 年．")
+    solx("（2）因为倍增期为 20 年，所以每经过 20 年，人口将翻一番．因此，从 80 万人开始，经过 20 年，"
+         "该城市人口大约会增长到 160 万人．")
+
+    drill("练习")
+    item("1. 在同一直角坐标系中画出函数 <i>y</i>=3<sup><i>x</i></sup> 和 <i>y</i>=%s 的图象，"
+         "并说明它们的关系．" % _pe("(%s)" % _frac("1", "3"), x))
+    item("2. 比较下列各题中两个值的大小：")
+    raw('<p class="sub q12"><span class="qcol">（1）6<sup>%s</sup>，7<sup>%s</sup>；</span>'
+        '<span class="qcol">（2）0.3<sup>-3.5</sup>，0.3<sup>-2.3</sup>；</span>'
+        '<span class="qcol">（3）1.2<sup>0.5</sup>，0.5<sup>1.2</sup>．</span></p>'
+        % (_rt("", "2"), _rt("", "2")))
+    item("3. 体内癌细胞初期增加得很缓慢，但到了晚期就急剧增加，画一幅能反映体内癌细胞数量随时间"
+         "变化的示意图．")
+
+    # ================================================ 书内页 119（1-based 126）
+    drill("习题 4.2")
+    grp("复习巩固")
+    item("1. 求下列函数的定义域：")
+    four("（1）<i>y</i>=2<sup class='px'>3-<i>x</i></sup>；",
+         "（2）<i>y</i>=3<sup class='px'>2<i>x</i>+1</sup>；",
+         "（3）<i>y</i>=%s；" % _pe("(%s)" % _frac("1", "2"), "<i>5x</i>"),
+         "（4）<i>y</i>=0.7<sup><i>x</i></sup>．")
+    item("2. 一种产品原来的年产量是%s件，今后%s年内，计划使产量平均每年比上一年增加%s%%，"
+         "写出年产量%s（单位：件）关于经过的年数%s的函数解析式．"
+         % (a, '<i>m</i>', '<i>p</i>', y, x))
+    item("3. 比较满足下列条件的%s，%s的大小：" % ('<i>m</i>', '<i>n</i>'))
+    two("（1）2<sup>m</sup>&lt;2<sup>n</sup>；", "（2）0.2<sup>m</sup>&lt;0.2<sup>n</sup>；")
+    two("（3）<i>a</i><sup>m</sup>&lt;<i>a</i><sup>n</sup>(0&lt;<i>a</i>&lt;1)；",
+        "（4）<i>a</i><sup>m</sup>&gt;<i>a</i><sup>n</sup>(<i>a</i>&gt;1)．")
+    item("4. 设函数 <i>f</i>(<i>x</i>)=<i>Q</i>(1+<i>r</i>)<sup><i>x</i></sup>，且 <i>f</i>(10)=20.23，"
+         "<i>f</i>(11)=23.26．")
+    two("（1）求函数 <i>f</i>(<i>x</i>) 的增长率 <i>r</i>；", "（2）求 <i>f</i>(12) 的值．")
+
+    grp("综合运用")
+    item("5. 求下列函数可能的一个解析式：")
+    item("（1）函数 <i>f</i>(<i>x</i>) 的数据如下表：")
+    raw('<table class="ntab t33 t425"><thead><tr><th><i>x</i></th><th>0</th><th>1</th><th>2</th></tr></thead>'
+        '<tbody><tr><th><i>f</i>(<i>x</i>)</th><td>3.50</td><td>4.20</td><td>5.04</td></tr></tbody></table>')
+    item("（2）函数 <i>g</i>(<i>x</i>) 的图象如下：")
+    raw('<figure class="fig sm"><img src="img/p126-p5.png" alt="第 5 题 g(x) 的图象"></figure>')
+    raw('<p class="figcap">（第 5 题）</p>')
+    item("6. 比较下列各题中两个值的大小：")
+    two("（1）3<sup>0.8</sup>，3<sup>0.7</sup>；", "（2）0.75<sup>-0.1</sup>，0.75<sup>0.1</sup>；")
+    two("（3）1.01<sup>2.7</sup>，1.01<sup>3.5</sup>；", "（4）0.99<sup>3.3</sup>，0.99<sup>4.5</sup>．")
+    item("7. 当死亡生物组织内碳 14 的含量不足死亡前的千分之一时，用一般的放射性探测器就测不到碳 14 了．"
+         "如果死亡生物组织内的碳 14 经过九个“半衰期”后，那么用一般的放射性探测器能测到碳 14 吗？")
+    raw('<aside class="note">复利是一种计算利息的方法，即把前一期的利息和本金加在一起算作本金，'
+        '再计算下一期的利息．我国现行定期储蓄中的自动转存业务就是类似复利计算的储蓄．</aside>')
+    item("8. 按复利计算利息的一种储蓄，本金为%s（单位：元），每期利率为%s，本利和为%s（单位：元），"
+         "存期数为%s．" % (a, '<i>r</i>', y, x))
+    two("（1）写出本利和 %s 关于存期数 %s 的函数解析式；" % (y, x),
+        "（2）如果存入本金 1&nbsp;000 元，每期利率为 2.25%%，试计算 5 期后的本利和．")
+
+    # ================================================ 书内页 120（1-based 127）
+    grp("拓广探索")
+    item("9. 已知函数 <i>y</i>=<i>a</i>%s+<i>b</i> 的图象过原点，且无限接近直线 <i>y</i>=2 但又不与该"
+         "直线相交．" % _pe("(%s)" % _frac("1", "2"), "|<i>x</i>|"))
+    two("（1）求该函数的解析式，并画出图象；", "（2）判断该函数的奇偶性和单调性．")
+    item("10. 已知 <i>f</i>(<i>x</i>)=<i>a</i><sup><i>x</i></sup>，<i>g</i>(<i>x</i>)=%s"
+         "(<i>a</i>&gt;0，且 <i>a</i>≠1)，" % _pe("(%s)" % _frac("1", a), x))
+    two("（1）讨论函数 <i>f</i>(<i>x</i>) 和 <i>g</i>(<i>x</i>) 的单调性．",
+        "（2）如果 <i>f</i>(<i>x</i>)&lt;<i>g</i>(<i>x</i>)，那么 %s 的取值范围是多少？" % x)
+
     return out
 
 
@@ -9117,7 +9497,7 @@ def _reshape_911(blocks):
          "调查了解总体的情况，自然希望抽取的样本数据能很好地反映总体的情况，即样本含有和总体基本相同"
          "的信息．")
     box("explore", "探究",
-        "假设口袋中有红色和白色共 1 000 个小球，除颜色外，小球的大小、质地完全相同．你能通过抽样"
+        "假设口袋中有红色和白色共 1&nbsp;000 个小球，除颜色外，小球的大小、质地完全相同．你能通过抽样"
         "调查的方法估计袋中红球所占的比例吗？")
     para("这里袋中所有小球是调查的总体，每一个小球是个体，小球的颜色是所关心的变量．我们可以从袋中"
          "随机地摸出一个球，记录颜色后放回，摇匀后再摸出一个球，如此重复 " + it("n") + " 次．"
@@ -9126,7 +9506,7 @@ def _reshape_911(blocks):
     para("在有放回地摸球中，同一个小球有可能被摸中多次，极端情况是每次摸到同一个小球，而被重复摸中"
          "的小球只能提供同一个小球的颜色信息．如果我们采用不放回摸球，即从袋中摸出一个球后不再放回"
          "袋中，每次摸球都在余下的球中随机摸取，这样就可以避免同一个小球被重复摸中．特别地，当样本量 "
-         + it("n") + "=1 000 时，不放回摸球已经把袋中的所有球取出，这就完全了解了袋中红球的比例，"
+         + it("n") + "=1&nbsp;000 时，不放回摸球已经把袋中的所有球取出，这就完全了解了袋中红球的比例，"
          "而有放回摸球一般还不能对袋中红球的比例作出准确的判断．")
     para("一般地，设一个总体含有 " + it("N") + "（" + it("N") + " 为正整数）个个体，从中逐个抽取 "
          + it("n") + "（1≤" + it("n") + "<" + it("N") + "）个个体作为样本，如果抽取是放回的，"
@@ -9198,7 +9578,7 @@ def _reshape_911(blocks):
     note("在简单随机抽样调查中，当样本量和总体一样大时，就是全面调查了．")
 
     # ── 练习（184–185）───────────────────────────────────────────────────
-    out.append('<p style="font-weight:700;margin:18px 0 8px">练习</p>')
+    out.append('<p style="font-weight:700;margin:18px 0&nbsp;8px">练习</p>')
     sub("1.在以下调查中，总体、个体各是什么？哪些适合用全面调查？哪些适合用抽样调查？")
     sub("（1）调查一个班级学生每周的体育锻炼时间；")
     sub("（2）调查一个地区结核病的发病率；")
@@ -9224,11 +9604,11 @@ def _reshape_911(blocks):
     para("下面是用随机数法从树人中学高一年级学生中抽取的一个容量为 50 的简单随机样本，他们的身高"
          "变量值（单位：cm）如下：")
     data1 = [
-        "156.0 166.0 157.0 155.0 162.0 168.0 173.0 155.0 157.0 160.0",
-        "175.0 177.0 158.0 155.0 161.0 158.0 161.5 166.0 174.0 170.0",
-        "162.0 155.0 156.0 158.0 183.0 164.0 173.0 155.5 176.0 171.0",
-        "164.5 160.0 149.0 172.0 165.0 176.0 176.0 168.5 171.0 169.0",
-        "156.0 171.0 151.0 158.0 156.0 165.0 158.0 175.0 165.0 171.0",
+        "156.0&nbsp;166.0&nbsp;157.0&nbsp;155.0&nbsp;162.0&nbsp;168.0&nbsp;173.0&nbsp;155.0&nbsp;157.0&nbsp;160.0",
+        "175.0&nbsp;177.0&nbsp;158.0&nbsp;155.0&nbsp;161.0&nbsp;158.0&nbsp;161.5&nbsp;166.0&nbsp;174.0&nbsp;170.0",
+        "162.0&nbsp;155.0&nbsp;156.0&nbsp;158.0&nbsp;183.0&nbsp;164.0&nbsp;173.0&nbsp;155.5&nbsp;176.0&nbsp;171.0",
+        "164.5&nbsp;160.0&nbsp;149.0&nbsp;172.0&nbsp;165.0&nbsp;176.0&nbsp;176.0&nbsp;168.5&nbsp;171.0&nbsp;169.0",
+        "156.0&nbsp;171.0&nbsp;151.0&nbsp;158.0&nbsp;156.0&nbsp;165.0&nbsp;158.0&nbsp;175.0&nbsp;165.0&nbsp;171.0",
     ]
     out.append('<div class="numgrid">%s</div>'
                % "".join("<p>%s</p>" % r for r in data1))
@@ -9274,8 +9654,8 @@ def _reshape_911(blocks):
         "随机抽样的方法，从高一年级学生身高数据中抽取了样本量为 50 和 100 的样本各 10 个，分别计算出"
         "样本平均数，如表 9.1-1 所示．从小明多次抽样所得的结果中，你有什么发现？")
     head = "".join("<th>%d</th>" % k for k in range(1, 11))
-    row50 = "165.2 162.8 164.4 164.4 165.6 164.8 165.3 164.7 165.7 165.0".split()
-    row100 = "164.4 165.0 164.7 164.9 164.6 164.9 165.1 165.2 165.1 165.2".split()
+    row50 = "165.2&nbsp;162.8&nbsp;164.4&nbsp;164.4&nbsp;165.6&nbsp;164.8&nbsp;165.3&nbsp;164.7&nbsp;165.7&nbsp;165.0".split()
+    row100 = "164.4&nbsp;165.0&nbsp;164.7&nbsp;164.9&nbsp;164.6&nbsp;164.9&nbsp;165.1&nbsp;165.2&nbsp;165.1&nbsp;165.2".split()
     out.append('<table class="ntab mtx"><caption>表 9.1-1</caption><thead><tr>'
                '<th rowspan="2">样本量</th><th colspan="10">10 个样本的平均数</th></tr>'
                '<tr>%s</tr></thead><tbody>'
@@ -9300,21 +9680,21 @@ def _reshape_911(blocks):
     para("总体平均数是总体的一项重要特征．另外，某类个体在总体中所占的比例也是人们关心的一项总体"
          "特征，例如全部产品中合格品所占的比例、赞成某项政策的人在整个人群中所占的比例等．")
     para('<b class="kw">问题 2</b>　眼睛是心灵的窗口，保护好视力非常重要．树人中学在“全国爱眼日”前，'
-         "想通过简单随机抽样的方法，了解一下全校 2 174 名学生中视力不低于 5.0 的学生所占的比例，"
+         "想通过简单随机抽样的方法，了解一下全校 2&nbsp;174 名学生中视力不低于 5.0 的学生所占的比例，"
          "你觉得该怎么做？")
     para("在这个问题中，全校学生构成调查的总体，每一位学生是个体，学生的视力是考察的变量．为了便于"
          "问题的描述，我们记“视力不低于 5.0”为 1，“视力低于 5.0”为 0，则第 " + it("i") + "（"
-         + it("i") + "=1，2，…，2 174）个学生的视力变量值为")
+         + it("i") + "=1，2，…，2&nbsp;174）个学生的视力变量值为")
     out.append('<p class="eq"><i>Y</i><sub><i>i</i></sub> = <span class="sys">'
                '<span class="br">{</span><span class="ln">'
                '<span>1，视力不低于 5.0，</span><span>0，视力低于 5.0．</span>'
                '</span></span></p>')
     para("于是，在全校学生中，“视力不低于 5.0”的人数就是 " + it("Y") + "<sub>1</sub>+"
-         + it("Y") + "<sub>2</sub>+…+" + it("Y") + "<sub>2 174</sub>．可以发现，在总体中，"
+         + it("Y") + "<sub>2</sub>+…+" + it("Y") + "<sub>2&nbsp;174</sub>．可以发现，在总体中，"
          "“视力不低于 5.0”的人数所占的比例 " + it("P") + " 就是学生视力变量的总体平均数")
     out.append('<p class="eq"><i>P</i> = %s = <span class="ovl">Y</span>．</p>'
                % _frac(it("Y") + "<sub>1</sub>+" + it("Y") + "<sub>2</sub>+…+" + it("Y")
-                       + "<sub>2 174</sub>", "2 174"))
+                       + "<sub>2&nbsp;174</sub>", "2&nbsp;174"))
     para("类似地，若抽取容量为 " + it("n") + " 的样本，把它们的视力变量值分别记为 " + it("y")
          + "<sub>1</sub>，" + it("y") + "<sub>2</sub>，…，" + it("y") + "<sub>" + it("n")
          + "</sub>，则在样本中，“视力不低于 5.0”的人数所占的比例 " + it("p") + " 就是学生视力变量的"
@@ -9415,12 +9795,12 @@ def _reshape_912(blocks):
 
     # ── 样本观测数据 ─────────────────────────────────────────────────────
     para("我们按上述方法抽取了一个容量为 50 的样本，其观测数据（单位：cm）如下：")
-    boys = ["173.0 174.0 166.0 172.0 170.0 165.0 165.0 168.0 164.0 173.0",
-            "172.0 173.0 175.0 168.0 170.0 172.0 176.0 175.0 168.0 173.0",
-            "167.0 170.0 175.0"]
-    girls = ["163.0 164.0 161.0 157.0 162.0 165.0 158.0 155.0 164.0 162.5",
-             "154.0 154.0 164.0 149.0 159.0 161.0 170.0 171.0 155.0 148.0",
-             "172.0 162.5 158.0 155.5 157.0 163.0 172.0"]
+    boys = ["173.0&nbsp;174.0&nbsp;166.0&nbsp;172.0&nbsp;170.0&nbsp;165.0&nbsp;165.0&nbsp;168.0&nbsp;164.0&nbsp;173.0",
+            "172.0&nbsp;173.0&nbsp;175.0&nbsp;168.0&nbsp;170.0&nbsp;172.0&nbsp;176.0&nbsp;175.0&nbsp;168.0&nbsp;173.0",
+            "167.0&nbsp;170.0&nbsp;175.0"]
+    girls = ["163.0&nbsp;164.0&nbsp;161.0&nbsp;157.0&nbsp;162.0&nbsp;165.0&nbsp;158.0&nbsp;155.0&nbsp;164.0&nbsp;162.5",
+             "154.0&nbsp;154.0&nbsp;164.0&nbsp;149.0&nbsp;159.0&nbsp;161.0&nbsp;170.0&nbsp;171.0&nbsp;155.0&nbsp;148.0",
+             "172.0&nbsp;162.5&nbsp;158.0&nbsp;155.5&nbsp;157.0&nbsp;163.0&nbsp;172.0"]
     out.append('<div class="numgrid"><p class="ngrp">男生</p>%s</div>'
                % "".join("<p>%s</p>" % r for r in boys))
     out.append('<div class="numgrid"><p class="ngrp">女生</p>%s</div>'
@@ -9501,9 +9881,9 @@ def _reshape_912(blocks):
         "平均数如表 9.1-2 所示．与上一小节“探究”中相同样本量的简单随机抽样的结果比较，小明有了一个"
         "重要的发现．你是否也有所发现？")
     head = "".join("<th>%d</th>" % k for k in range(1, 11))
-    r1 = "170.0 170.7 169.8 171.7 172.7 171.9 171.6 170.6 172.6 170.9".split()
-    r2 = "162.2 160.3 159.7 158.1 161.1 158.4 159.7 160.0 160.6 160.2".split()
-    r3 = "165.8 165.1 164.3 164.3 166.4 164.6 165.2 164.9 166.1 165.1".split()
+    r1 = "170.0&nbsp;170.7&nbsp;169.8&nbsp;171.7&nbsp;172.7&nbsp;171.9&nbsp;171.6&nbsp;170.6&nbsp;172.6&nbsp;170.9".split()
+    r2 = "162.2&nbsp;160.3&nbsp;159.7&nbsp;158.1&nbsp;161.1&nbsp;158.4&nbsp;159.7&nbsp;160.0&nbsp;160.6&nbsp;160.2".split()
+    r3 = "165.8&nbsp;165.1&nbsp;164.3&nbsp;164.3&nbsp;166.4&nbsp;164.6&nbsp;165.2&nbsp;164.9&nbsp;166.1&nbsp;165.1".split()
     out.append('<table class="ntab mtx"><caption>表 9.1-2</caption><thead><tr>'
                '<th rowspan="2">样本的“层”</th><th colspan="10">10 个样本的平均数</th></tr>'
                '<tr>%s</tr></thead><tbody>'
@@ -9531,7 +9911,7 @@ def _reshape_912(blocks):
         "结合你所在地区的实际情况，和同学展开讨论．")
 
     # ── 练习 ─────────────────────────────────────────────────────────────
-    out.append('<p style="font-weight:700;margin:18px 0 8px">练习</p>')
+    out.append('<p style="font-weight:700;margin:18px 0&nbsp;8px">练习</p>')
     sub("1.数据 " + it("x") + "<sub>1</sub>，" + it("x") + "<sub>2</sub>，…，" + it("x")
         + "<sub>" + it("m") + "</sub> 的平均数为 " + ov(it("x")) + "，数据 " + it("y") + "<sub>1</sub>，"
         + it("y") + "<sub>2</sub>，…，" + it("y") + "<sub>" + it("n") + "</sub> 的平均数为 "
@@ -9542,7 +9922,7 @@ def _reshape_912(blocks):
               it("m") + "+" + it("n")),
         _frac(it("m"), it("m") + "+" + it("n")), ov(it("x")),
         _frac(it("n"), it("m") + "+" + it("n")), ov(it("y"))))
-    sub("2.有人说：“如果抽样方法设计得好，用样本进行视力调查与对 24 300 名学生进行视力普查的结果"
+    sub("2.有人说：“如果抽样方法设计得好，用样本进行视力调查与对 24&nbsp;300 名学生进行视力普查的结果"
         "差不多．而且对于想要掌握学生视力状况的教育部门来说，节省了人力、物力和财力，抽样调查更可取．”"
         "你认为这种说法有道理吗？为什么？")
     sub("3.高二年级有男生 490 人，女生 510 人，张华按男生、女生进行分层，通过分层随机抽样的方法，"
@@ -9581,7 +9961,7 @@ def _reshape_913(blocks):
         out.append('<p class="eq">%s</p>' % h)
 
     def head(t):
-        out.append('<p style="font-weight:700;margin:18px 0 8px">%s</p>' % t)
+        out.append('<p style="font-weight:700;margin:18px 0&nbsp;8px">%s</p>' % t)
 
     def item(n, t):
         out.append('<p class="sub">%s.%s</p>' % (n, t))
@@ -9628,11 +10008,11 @@ def _reshape_913(blocks):
          "它们合并整理．")
 
     rows = [
-        ("机动车", ["180 321", "54 944", "194 887", "103 386.0"]),
-        ("非机动车", ["14 175", "2 311", "15 737", "2 719.4"]),
-        ("行人乘车人", ["2 242", "1 247", "1 167", "1 403.5"]),
+        ("机动车", ["180&nbsp;321", "54&nbsp;944", "194&nbsp;887", "103&nbsp;386.0"]),
+        ("非机动车", ["14&nbsp;175", "2&nbsp;311", "15&nbsp;737", "2&nbsp;719.4"]),
+        ("行人乘车人", ["2&nbsp;242", "1&nbsp;247", "1&nbsp;167", "1&nbsp;403.5"]),
         ("其他", ["74", "21", "91", "34.1"]),
-        ("总计", ["196 812", "58 523", "211 882", "107 543"]),
+        ("总计", ["196&nbsp;812", "58&nbsp;523", "211&nbsp;882", "107&nbsp;543"]),
     ]
     body = "".join("<tr><th>%s</th>%s</tr>" % (c, "".join("<td>%s</td>" % v for v in vs))
                    for c, vs in rows)
@@ -9681,8 +10061,8 @@ def _reshape_913(blocks):
         + it("r") + ">75，则舍弃，重新抽取．")
     sub("（2）总体编号为 1～75，在 0～99 中产生随机整数 " + it("r") + "，" + it("r") + " 除以 75 "
         "的余数作为抽中的编号．若余数为 0，则抽中 75．")
-    sub("（3）总体编号为 6 001～6 876，在 1～876 范围内产生一个随机整数 " + it("r") + "，把 " + it("r")
-        + "+6 000 作为抽中的编号．")
+    sub("（3）总体编号为 6&nbsp;001～6&nbsp;876，在 1～876 范围内产生一个随机整数 " + it("r") + "，把 " + it("r")
+        + "+6&nbsp;000 作为抽中的编号．")
     item(5, "一支田径队有男运动员 56 人，女运动员 42 人，按性别进行分层，用分层随机抽样的方法从全体"
             "运动员中抽出一个容量为 28 的样本．如果样本按比例分配，那么男、女运动员应各抽取多少名？")
 
@@ -9783,16 +10163,16 @@ a{text-decoration:none;color:inherit}
 .topbar .right{margin-left:auto;font-size:12.5px;color:#9a9aa2}
 .topbar .right a{color:var(--blue)}
 .hero{max-width:1240px;margin:0 auto;padding:38px 28px 0}
-.hero h1{font-size:28px;margin:0 0 8px;font-weight:600;color:var(--blue)}
+.hero h1{font-size:28px;margin:0&nbsp;0&nbsp;8px;font-weight:600;color:var(--blue)}
 .hero h1 em{font-style:normal;font-size:15px;color:var(--sub);font-weight:400;margin-left:10px}
 .hero p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.9;max-width:74ch}
 .main{max-width:1240px;margin:0 auto;padding:24px 28px 90px}
 .bk{background:#fff;border:1px solid var(--line);border-radius:3px;padding:24px 30px 26px;margin-bottom:16px}
-.bk h2{font-size:19px;margin:0 0 4px;font-weight:600}
+.bk h2{font-size:19px;margin:0&nbsp;0&nbsp;4px;font-weight:600}
 .bk .bm{font-size:12.5px;color:#a0a0a8;margin-bottom:16px}
-.bk .bm i{font-style:normal;color:#c3c3cb;margin:0 6px}
+.bk .bm i{font-style:normal;color:#c3c3cb;margin:0&nbsp;6px}
 .secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px}
-.cch{font-size:13px;color:var(--sub);margin:14px 0 9px;letter-spacing:.02em}
+.cch{font-size:13px;color:var(--sub);margin:14px 0&nbsp;9px;letter-spacing:.02em}
 .cch:first-child{margin-top:0}
 .secs a,.secs .off{display:flex;gap:10px;align-items:baseline;padding:11px 14px;border:1px solid var(--line);
 border-radius:4px;font-size:14.5px;background:#fcfcfd;color:#2b2b33}
@@ -9928,9 +10308,9 @@ def _reshape_23(blocks):
         k = b.get("kind")
         t = b.get("text") or ""
 
-        # p61 那两张抛物线（图 2.3-6／2.3-7）的标签「y=x<sup>2</sup>−110x+3 000」里，
+        # p61 那两张抛物线（图 2.3-6／2.3-7）的标签「y=x<sup>2</sup>−110x+3&nbsp;000」里，
         # 减号和千分位分隔后的首位数字被 mask 当成「切进来的正文」涂白了，图里读成
-        # 「y=x<sup>2</sup> 110x+3 000」。这两张是纯矢量图，框里没有正文，整块不涂。
+        # 「y=x<sup>2</sup> 110x+3&nbsp;000」。这两张是纯矢量图，框里没有正文，整块不涂。
         if k == "figure" and b.get("page") == 61:
             b = dict(b, mask=[])
             out.append(b)
@@ -10416,7 +10796,7 @@ def _reshape_31(blocks):
                 '“专项扣除”包括居民个人按照国家规定的范围和标准缴纳的基本养老保险、基本医疗保险、'
                 '失业保险等社会保险费和住房公积金等；“专项附加扣除”包括子女教育、继续教育、大病医疗、'
                 '住房贷款利息或者住房租金、赡养老人等支出．</p>')
-            raw(_P31("其中，“基本减除费用”（免征额）为每年 60 000 元．税率与速算扣除数见表 3.1-5．"))
+            raw(_P31("其中，“基本减除费用”（免征额）为每年 60&nbsp;000 元．税率与速算扣除数见表 3.1-5．"))
             continue
         if i == 158:
             continue
@@ -10430,9 +10810,9 @@ def _reshape_31(blocks):
         if i == 160:
             raw(_P31("（1）设全年应纳税所得额为 <i>t</i>，应缴纳个税税额为 <i>y</i>，求 <i>y</i>=<i>f</i>(<i>t</i>)，"
                      "并画出图象；"))
-            raw(_P31("（2）小王全年综合所得收入额为 117 600 元，假定缴纳的基本养老保险、"
+            raw(_P31("（2）小王全年综合所得收入额为 117&nbsp;600 元，假定缴纳的基本养老保险、"
                      "基本医疗保险、失业保险等社会保险费和住房公积金占综合所得收入额的比例分别是 "
-                     "8%，2%，1%，9%，专项附加扣除是 9 600 元，依法确定其他扣除是 560 元，"
+                     "8%，2%，1%，9%，专项附加扣除是 9&nbsp;600 元，依法确定其他扣除是 560 元，"
                      "那么他全年应缴纳多少综合所得个税？"))
             raw('<p class="side">专项扣除、专项附加扣除之外，由国务院决定以扣除方式减少纳税的'
                 '优惠政策规定的费用．</p>')
@@ -10449,13 +10829,13 @@ def _reshape_31(blocks):
         # ---- 例 8（1）的七行分段：抽取切成 4 片且行序打乱
         if i == 163:
             raw(_P31("解：（1）根据表 3.1-5，可得函数 <i>y</i>=<i>f</i>(<i>t</i>) 的解析式为"))
-            raw(_eq31(_pw(["0.03<i>t</i>，0≤<i>t</i>≤36 000，",
-                           "0.1<i>t</i>−2 520，36 000&lt;<i>t</i>≤144 000，",
-                           "0.2<i>t</i>−16 920，144 000&lt;<i>t</i>≤300 000，",
-                           "0.25<i>t</i>−31 920，300 000&lt;<i>t</i>≤420 000，",
-                           "0.3<i>t</i>−52 920，420 000&lt;<i>t</i>≤660 000，",
-                           "0.35<i>t</i>−85 920，660 000&lt;<i>t</i>≤960 000，",
-                           "0.45<i>t</i>−181 920，<i>t</i>&gt;960 000．"],
+            raw(_eq31(_pw(["0.03<i>t</i>，0≤<i>t</i>≤36&nbsp;000，",
+                           "0.1<i>t</i>−2&nbsp;520，36&nbsp;000&lt;<i>t</i>≤144&nbsp;000，",
+                           "0.2<i>t</i>−16&nbsp;920，144&nbsp;000&lt;<i>t</i>≤300&nbsp;000，",
+                           "0.25<i>t</i>−31&nbsp;920，300&nbsp;000&lt;<i>t</i>≤420&nbsp;000，",
+                           "0.3<i>t</i>−52&nbsp;920，420&nbsp;000&lt;<i>t</i>≤660&nbsp;000，",
+                           "0.35<i>t</i>−85&nbsp;920，660&nbsp;000&lt;<i>t</i>≤960&nbsp;000，",
+                           "0.45<i>t</i>−181&nbsp;920，<i>t</i>&gt;960&nbsp;000．"],
                            lead="<i>y</i>="), "③"))
             continue
         if i in (164, 165, 166):
@@ -10465,14 +10845,14 @@ def _reshape_31(blocks):
         if i == 170:
             raw(_P31("（2）根据②，小王全年应纳税所得额为"))
             raw(_eq31('<span class="eqblock">'
-                      '<i>t</i>=117 600−60 000−117 600×（8%+2%+1%+9%）−9 600−560<br>'
-                      '　=0.8×117 600−70 160<br>'
-                      '　=23 920．</span>'))
+                      '<i>t</i>=117&nbsp;600−60&nbsp;000−117&nbsp;600×（8%+2%+1%+9%）−9&nbsp;600−560<br>'
+                      '　=0.8×117&nbsp;600−70&nbsp;160<br>'
+                      '　=23&nbsp;920．</span>'))
             continue
 
         # ---- 例 8（2）的第二句要补千分位空格（抽取是连写的 23920）
         if i == 171:
-            raw(_P31("将 <i>t</i> 的值代入③，得 <i>y</i>=0.03×23 920=717.6．"))
+            raw(_P31("将 <i>t</i> 的值代入③，得 <i>y</i>=0.03×23&nbsp;920=717.6．"))
             continue
 
         # ---- 习题 3.1 的标题要显示成「习题 3.1」
@@ -11471,9 +11851,9 @@ def _tab34b():
     """习题 3.4 第 5 题的弹簧数据表：首列是量名（F / x），其余五列等宽。"""
     h = ['<table class="ntab mtx t34b"><tbody>']
     h.append("<tr><th><i>F</i></th>%s</tr>"
-             % "".join("<td>%s</td>" % v for v in "1 2 3 4 5".split()))
+             % "".join("<td>%s</td>" % v for v in "1&nbsp;2&nbsp;3&nbsp;4&nbsp;5".split()))
     h.append("<tr><th><i>x</i></th>%s</tr>"
-             % "".join("<td>%s</td>" % v for v in "14.2 28.8 41.3 57.5 70.2".split()))
+             % "".join("<td>%s</td>" % v for v in "14.2&nbsp;28.8&nbsp;41.3&nbsp;57.5&nbsp;70.2".split()))
     h.append("</tbody></table>")
     return "".join(h)
 
@@ -11484,7 +11864,7 @@ def _reshape_34(blocks):
     这一节的坏法全在「大段推导 + 分段函数 + 小表格」上：
     - 例 1 的个税模型有两处分段函数（t 关于 x 两段、y 关于 x 八段），抽取把八行拆成
       六个 item 且混进「y={④」这种编号碎片，只能一次重写成 `_pw`。
-    - 例 2 的里程表分段（五段）被 p102 右栏图 3.4-2 的 y 轴刻度（2 300 / 2 200）串了进来。
+    - 例 2 的里程表分段（五段）被 p102 右栏图 3.4-2 的 y 轴刻度（2&nbsp;300 / 2&nbsp;200）串了进来。
     - 阶梯水价表、弹簧数据表抽取后各自只剩一行粘在一起的碎片，两表手写。
     - p103 的两个小标题（综合运用 / 拓广探索）文本层取错了字（抽成「复习巩固」「综合运用」），
       按原页文字手写。
@@ -11539,7 +11919,7 @@ def _reshape_34(blocks):
             item("（1）求 " + Y + " 关于 " + X + " 的函数解析式；")
             continue
         if i == 4:
-            item("（2）如果小王全年的综合所得由 117 600 元增加到 153 600 元，"
+            item("（2）如果小王全年的综合所得由 117&nbsp;600 元增加到 153&nbsp;600 元，"
                  "那么他全年应缴纳多少综合所得个税？")
             continue
         if i == 5:
@@ -11552,55 +11932,55 @@ def _reshape_34(blocks):
             raw('<p class="sol"><span class="lead">解：</span>（1）由个人应纳税所得额'
                 '计算公式，可得</p>')
             pad = '<span class="hd">%s</span>' % T
-            eqc(T + "=" + X + "−60 000−" + X + "（8%+2%+1%+9%）−9 600−560")
-            eqc(pad + "=0.8" + X + "−70 160．")
+            eqc(T + "=" + X + "−60&nbsp;000−" + X + "（8%+2%+1%+9%）−9&nbsp;600−560")
+            eqc(pad + "=0.8" + X + "−70&nbsp;160．")
             continue
         if i == 7:
-            para("令 " + T + "=0，得 " + X + "=87 700．")
+            para("令 " + T + "=0，得 " + X + "=87&nbsp;700．")
             continue
         if i == 8:
-            para("根据个人应纳税所得额的规定可知，当 0≤" + X + "≤87 700 时，" + T
+            para("根据个人应纳税所得额的规定可知，当 0≤" + X + "≤87&nbsp;700 时，" + T
                  + "=0．所以，个人应纳税所得额 " + T + " 关于综合所得收入额 " + X
                  + " 的函数解析式为")
-            eqc(_pw(["0，0≤" + X + "≤87 700，",
-                     "0.8" + X + "−70 160，" + X + "&gt;87 700．"], lead=T + "="))
+            eqc(_pw(["0，0≤" + X + "≤87&nbsp;700，",
+                     "0.8" + X + "−70&nbsp;160，" + X + "&gt;87&nbsp;700．"], lead=T + "="))
             continue
         if i == 9:
             para("结合 3.1.2 例 8 的解析式③，可得：")
-            para("当 0≤" + X + "≤87 700 时，" + T + "=0，所以 " + Y + "=0；")
+            para("当 0≤" + X + "≤87&nbsp;700 时，" + T + "=0，所以 " + Y + "=0；")
             groups = [
-                ("87 700", "132 700", "0", "36 000", "3%", "0.024", "2 104.8"),
-                ("132 700", "267 700", "36 000", "144 000", "10%", "0.08", "9 536"),
-                ("267 700", "462 700", "144 000", "300 000", "20%", "0.16", "30 952"),
-                ("462 700", "612 700", "300 000", "420 000", "25%", "0.2", "49 460"),
-                ("612 700", "912 700", "420 000", "660 000", "30%", "0.24", "73 968"),
-                ("912 700", "1 287 700", "660 000", "960 000", "35%", "0.28", "110 476"),
+                ("87&nbsp;700", "132&nbsp;700", "0", "36&nbsp;000", "3%", "0.024", "2&nbsp;104.8"),
+                ("132&nbsp;700", "267&nbsp;700", "36&nbsp;000", "144&nbsp;000", "10%", "0.08", "9&nbsp;536"),
+                ("267&nbsp;700", "462&nbsp;700", "144&nbsp;000", "300&nbsp;000", "20%", "0.16", "30&nbsp;952"),
+                ("462&nbsp;700", "612&nbsp;700", "300&nbsp;000", "420&nbsp;000", "25%", "0.2", "49&nbsp;460"),
+                ("612&nbsp;700", "912&nbsp;700", "420&nbsp;000", "660&nbsp;000", "30%", "0.24", "73&nbsp;968"),
+                ("912&nbsp;700", "1&nbsp;287&nbsp;700", "660&nbsp;000", "960&nbsp;000", "35%", "0.28", "110&nbsp;476"),
             ]
             for lo, hi, tlo, thi, rate, k1, k2 in groups:
                 para("当 %s&lt;%s≤%s 时，%s&lt;%s≤%s，所以"
                      % (lo, X, hi, tlo, T, thi))
                 eqc(Y + "=" + T + "×%s−%s=%s%s−%s；" % (rate, k2, k1, X, k2))
-            para("当 " + X + "&gt;1 287 700 时，" + T + "&gt;960 000，所以")
-            eqc(Y + "=" + T + "×45%−181 920=0.36" + X + "−213 492．")
+            para("当 " + X + "&gt;1&nbsp;287&nbsp;700 时，" + T + "&gt;960&nbsp;000，所以")
+            eqc(Y + "=" + T + "×45%−181&nbsp;920=0.36" + X + "−213&nbsp;492．")
             continue
         if i == 10:
             para("所以，函数解析式为")
-            eqc(_pw(["0，0≤" + X + "≤87 700，",
-                     "0.024" + X + "−2 104.8，87 700&lt;" + X + "≤132 700，",
-                     "0.08" + X + "−9 536，132 700&lt;" + X + "≤267 700，",
-                     "0.16" + X + "−30 952，267 700&lt;" + X + "≤462 700，",
-                     "0.2" + X + "−49 460，462 700&lt;" + X + "≤612 700，",
-                     "0.24" + X + "−73 968，612 700&lt;" + X + "≤912 700，",
-                     "0.28" + X + "−110 476，912 700&lt;" + X + "≤1 287 700，",
-                     "0.36" + X + "−213 492，" + X + "&gt;1 287 700．"],
+            eqc(_pw(["0，0≤" + X + "≤87&nbsp;700，",
+                     "0.024" + X + "−2&nbsp;104.8，87&nbsp;700&lt;" + X + "≤132&nbsp;700，",
+                     "0.08" + X + "−9&nbsp;536，132&nbsp;700&lt;" + X + "≤267&nbsp;700，",
+                     "0.16" + X + "−30&nbsp;952，267&nbsp;700&lt;" + X + "≤462&nbsp;700，",
+                     "0.2" + X + "−49&nbsp;460，462&nbsp;700&lt;" + X + "≤612&nbsp;700，",
+                     "0.24" + X + "−73&nbsp;968，612&nbsp;700&lt;" + X + "≤912&nbsp;700，",
+                     "0.28" + X + "−110&nbsp;476，912&nbsp;700&lt;" + X + "≤1&nbsp;287&nbsp;700，",
+                     "0.36" + X + "−213&nbsp;492，" + X + "&gt;1&nbsp;287&nbsp;700．"],
                     lead=Y + "=", tail="<span class=\"eqno\">④</span>"))
             continue
         if i in (11, 12, 13, 14, 15):
             continue
         if i == 16:
-            item("（2）根据④，当 " + X + "=153 600 时，")
-            eqc(Y + "=0.08×153 600−9 536=2 752．")
-            para("所以，小王全年需要缴纳的综合所得个税税额为 2 752 元．")
+            item("（2）根据④，当 " + X + "=153&nbsp;600 时，")
+            eqc(Y + "=0.08×153&nbsp;600−9&nbsp;536=2&nbsp;752．")
+            para("所以，小王全年需要缴纳的综合所得个税税额为 2&nbsp;752 元．")
             continue
         if i == 17:
             continue
@@ -11619,7 +11999,7 @@ def _reshape_34(blocks):
             item("（1）求图 3.4-1 中阴影部分的面积，并说明所求面积的实际含义；")
             continue
         if i == 21:
-            item("（2）假设这辆汽车的里程表在汽车行驶这段路程前的读数为 2 004 km，"
+            item("（2）假设这辆汽车的里程表在汽车行驶这段路程前的读数为 2&nbsp;004 km，"
                  "试建立行驶这段路程时汽车里程表读数 <i>s</i>（单位：km）与时间 " + T
                  + " 的函数解析式，并画出相应的图象．")
             continue
@@ -11651,11 +12031,11 @@ def _reshape_34(blocks):
                 '</figure><p class="figcap">图 3.4-2</p></div>'
                 % _crop(102, (404, 196, 540, 309), "f342.png", pad=2))
             item("（2）根据图 3.4-1，有")
-            eqc(_pw(["50" + T + "+2 004，0≤" + T + "&lt;1，",
-                     "80（" + T + "−1）+2 054，1≤" + T + "&lt;2，",
-                     "90（" + T + "−2）+2 134，2≤" + T + "&lt;3，",
-                     "75（" + T + "−3）+2 224，3≤" + T + "&lt;4，",
-                     "65（" + T + "−4）+2 299，4≤" + T + "≤5．"], lead="<i>s</i>="))
+            eqc(_pw(["50" + T + "+2&nbsp;004，0≤" + T + "&lt;1，",
+                     "80（" + T + "−1）+2&nbsp;054，1≤" + T + "&lt;2，",
+                     "90（" + T + "−2）+2&nbsp;134，2≤" + T + "&lt;3，",
+                     "75（" + T + "−3）+2&nbsp;224，3≤" + T + "&lt;4，",
+                     "65（" + T + "−4）+2&nbsp;299，4≤" + T + "≤5．"], lead="<i>s</i>="))
             continue
         if i in (29, 30):
             continue
@@ -11682,7 +12062,7 @@ def _reshape_34(blocks):
             continue
         if i == 36:
             item("3. 某公司生产某种产品的固定成本为 150 万元，而每件产品的可变成本为 "
-                 "2 500 元，每件产品的售价为 3 500 元．若该公司所生产的产品全部销售出去，则")
+                 "2&nbsp;500 元，每件产品的售价为 3&nbsp;500 元．若该公司所生产的产品全部销售出去，则")
             item("（1）设总成本为 <i>y</i><sub>1</sub>（单位：万元），单位成本为 "
                  "<i>y</i><sub>2</sub>（单位：万元），销售总收入为 <i>y</i><sub>3</sub>"
                  "（单位：万元），总利润为 <i>y</i><sub>4</sub>（单位：万元），分别求出"
@@ -11707,7 +12087,7 @@ def _reshape_34(blocks):
                  "表示为时间 " + T + " 的函数，并分别画出这两个函数的图象．")
             continue
         if i == 41:
-            item("2. 要建造一个容积为 1 200 m<sup>3</sup>，深为 6 m 的长方体无盖蓄水池，"
+            item("2. 要建造一个容积为 1&nbsp;200 m<sup>3</sup>，深为 6 m 的长方体无盖蓄水池，"
                  "池壁的造价为 95 元/m<sup>2</sup>，池底的造价为 135 元/m<sup>2</sup>，"
                  "如何设计水池的长与宽，才能使水池的总造价控制在 7 万元以内"
                  "（精确到 0.1 m）？")
@@ -13700,8 +14080,8 @@ def _reshape_62x(blocks):
         if i == 299:
             continue
         if i == 300:
-            item("16．飞机从甲地沿北偏西 15° 的方向飞行 1 400 km 到达乙地，再从乙地沿南偏东 "
-                 "75° 的方向飞行 1 400 km 到达丙地．画出飞机飞行的位移示意图，并说明丙地在"
+            item("16．飞机从甲地沿北偏西 15° 的方向飞行 1&nbsp;400 km 到达乙地，再从乙地沿南偏东 "
+                 "75° 的方向飞行 1&nbsp;400 km 到达丙地．画出飞机飞行的位移示意图，并说明丙地在"
                  "甲地的什么方向？丙地距甲地多远？")
             continue
         if i == 301:
@@ -16787,7 +17167,7 @@ def _reshape_72(blocks):
         if i == 0:
             continue
 
-        # ── p82 7.2.1 加法 ──────────────────────────────────────────────
+        # ── p82&nbsp;7.2.1 加法 ──────────────────────────────────────────────
         if i == 1:
             para("在上一节，我们把实数集扩充到了复数集．引入新数集后，就要研究其中的数之间"
                  "的运算．下面就来讨论复数集中的运算问题．")
@@ -16909,7 +17289,7 @@ def _reshape_72(blocks):
             continue
         if i == 24:
             raw('<div class="nj" style="display:grid;grid-template-columns:max-content auto;'
-                'margin:6px 0 0;line-height:2;font-family:Times New Roman,serif">'
+                'margin:6px 0&nbsp;0;line-height:2;font-family:Times New Roman,serif">'
                 '<span>|<i>Z</i><sub>1</sub><i>Z</i><sub>2</sub>|=|' +
                 _v("Z<sub>1</sub>", "Z<sub>2</sub>") + "|=|" + zz(2) + "−" + zz(1) + "|</span>"
                 "<span>=|（<i>x</i><sub>2</sub>+<i>y</i><sub>2</sub>" + I + "）−（"
@@ -16955,7 +17335,7 @@ def _reshape_72(blocks):
                 I + "．</p>")
             continue
 
-        # ── p84 7.2.2 乘法 ─────────────────────────────────────────────
+        # ── p84&nbsp;7.2.2 乘法 ─────────────────────────────────────────────
         if i == 33:
             raw(_h2crop(84, (58, 484, 400, 530), "h722h.png"))
             continue
@@ -17350,7 +17730,7 @@ def _reshape_73(blocks):
         for r in rhs[1:]:
             cells.append("<span></span><span>=%s</span>" % r)
         raw('<div class="nj" style="display:grid;grid-template-columns:max-content auto;'
-            'margin:6px 0 0;line-height:1.95;font-family:Times New Roman,serif">%s</div>'
+            'margin:6px 0&nbsp;0;line-height:1.95;font-family:Times New Roman,serif">%s</div>'
             % "".join(cells))
 
     F = _frac
@@ -17608,7 +17988,7 @@ def _reshape_73(blocks):
                 + "+" + I + "sin " + Fs("5π", "3") + "）．</p>")
             continue
 
-        # ── p93 7.3.2 乘、除运算的三角表示 ────────────────────────────
+        # ── p93&nbsp;7.3.2 乘、除运算的三角表示 ────────────────────────────
         if i == 46:
             raw('<h2 class="sub"><img class="h2img" style="height:36px" src="img/h732h.png" alt="7.3.2 复数乘、除运算的三角表示及其几何意义"></h2>')
             continue

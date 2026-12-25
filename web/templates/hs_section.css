@@ -105,6 +105,18 @@ span.pe .frac .fn,span.pe .frac .fd{padding:0 .05em}
 .sq .frac,.pe .frac{text-indent:0}
 /* 括号里放竖式分式（(36/49) 的 3/2 次这种）时 1.9 的行高托不住分母，会压到下一行 */
 p.sub:has(.frac),p.eq:has(.frac),p.opt:has(.frac){line-height:2.5}
+/* 并排放两张图（或表 + 图）：教材 4.2 这种「左右两幅图各自带图注」的版式 */
+div.fig2{display:flex;gap:16px;align-items:flex-start;margin:14px 0;clear:right}
+div.fig2>.figcell{flex:1;min-width:0}
+div.fig2>figure{flex:1;margin:0;min-width:0}
+div.fig2 img{width:100%}
+div.fig2 p.figcap,div.fig2 p.tabcap{margin:6px 0 0;text-align:center}
+div.fig2 table.ntab{margin:0}
+/* 表 4.2-2：留给学生填的那几行要撑起来 */
+table.ntab.t421 td,table.ntab.t421 th{padding:2px 4px}
+table.ntab.t425 td,table.ntab.t425 th{padding:3px 6px}
+table.ntab.t422 td{height:24px}
+table.ntab.t422 td:nth-child(2){width:96px}
 /* 必修一 4.1 起的小节标题图是按字形 bbox 紧裁的（43px 内字高占满），
    跟 3.x 那种留白的图不同比例，所以按字高单独定高，否则 34px 时字比 h1 还大。 */
 h2.sub .h2img{height:34px;width:auto}
@@ -178,3 +190,10 @@ span.sg{display:inline-flex;flex-direction:column;align-items:center;vertical-al
 span.sg>sup,span.sg>sub{font-size:.6em;line-height:1;position:static;vertical-align:baseline}
 span.sg>span{font-size:1.45em;line-height:1}
 div.numgrid p.ngrp{text-align:left;font-family:inherit;font-size:15px;letter-spacing:0;margin:0 0 3px}
+.figside img{width:100%;height:auto;display:block;margin:0 auto}
+.figside{overflow:hidden}
+p:has(.frac){line-height:2.1}
+.figside figure.fig{width:100%;max-width:100%}
+div.fig2 p.figcap{margin:6px 0 0}
+figure.fig.sm{width:34%;margin-left:auto;margin-right:auto}
+figure.fig.sm img{width:100%;height:auto}
