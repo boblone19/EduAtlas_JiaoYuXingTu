@@ -197,3 +197,11 @@ p:has(.frac){line-height:2.1}
 div.fig2 p.figcap{margin:6px 0 0}
 figure.fig.sm{width:34%;margin-left:auto;margin-right:auto}
 figure.fig.sm img{width:100%;height:auto}
+
+/* ── 4.3 对数：设/因为/所以 三行左标右式、多行等式串 ───────────────── */
+div.deriv{display:grid;grid-template-columns:5.4em 1fr;align-items:baseline;
+  margin:5px 0;line-height:2.2}
+div.deriv>span:first-child{text-align:left}
+div.deriv>span:last-child{text-align:center}
+p.eqstack{width:max-content;max-width:100%;margin:8px auto;text-align:left;line-height:2.3}
+div.example p{line-height:2.3}
