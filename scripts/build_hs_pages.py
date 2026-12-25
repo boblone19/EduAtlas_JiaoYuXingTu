@@ -168,6 +168,7 @@ BOOKS = [
             ("12.3.1", 75, 77, "两条直线的交点坐标"),
             ("12.3.2", 77, 79, "两点间的距离公式"),
             ("12.3.3", 79, 82, "点到直线的距离公式"),
+            ("12.3.4", 83, 84, "两条平行直线间的距离"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -570,6 +571,8 @@ def _reshape(sec, blocks):
         return _reshape_232(blocks)
     if sec == "12.3.3":
         return _reshape_233(blocks)
+    if sec == "12.3.4":
+        return _reshape_234(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -14616,6 +14619,177 @@ def _reshape_223(blocks):
     item("15．画出直线 %s：2%s−%s＋3＝0，并在直线 %s 外取若干点，将这些点的坐标代入 "
          "2%s−%s＋3，求它的值；观察有什么规律，并把这个规律表示出来．"
          % (L, X, Y, L, X, Y))
+
+    return out
+
+
+def _reshape_234(blocks):
+    """选必一 2.3.4 两条平行直线间的距离 + 习题 2.3（教材 第 78–79 页，PDF 83–84）。
+
+    本节的坏法：
+    ① 例 7 的解里 `d=|6×4−21×0−1|/√(6²+21²)=23/(3√53)=(23/159)√53` 的三层分式与
+       有理化因子在文本层被拆成「23 / 3√53 / 23 / 159 √(53)」四截，按原式重建；
+    ② 例 8 的通用公式 `|C₁−C₂|/√(A²+B²)` 文本层多次把 C 的上标写成 `C<sup>1</sup>`，
+       一律写 C₁／C₂；
+    ③ 练习第 3 题带一张三平行线 + 折线 ABC 的图，图注是「（第 3 题）」；
+    ④ 习题 2.3 只有「复习巩固 1–8」和「综合运用 9–11」两组，本册这一章没有拓广探索。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def prf(h):
+        raw('<p class="sol"><span class="lead">证明：</span>%s</p>' % h)
+
+    def note(h, tag="想一想"):
+        raw('<aside class="note"><b>%s</b><p>%s</p></aside>' % (tag, h))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
+        src = _crop(page, rect, name, pad=0, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = 'float:right;width:%d%%;margin:.2em 0 .4em .9em' % w if float_ \
+            else ('width:%d%%' % w if w else '')
+        raw('<figure class="fig" style="%s">%s</figure>' % (style, body))
+
+    fr = _frac
+    A_, B_ = "<i>A</i>", "<i>B</i>"
+    C_, X, Y = "<i>C</i>", "<i>x</i>", "<i>y</i>"
+    C1 = "<i>C</i><sub>1</sub>"
+    C2 = "<i>C</i><sub>2</sub>"
+    x0, y0 = "<i>x</i><sub>0</sub>", "<i>y</i><sub>0</sub>"
+    P_ = "<i>P</i>"
+    l1 = "<i>l</i><sub>1</sub>"
+    l2 = "<i>l</i><sub>2</sub>"
+    l3 = "<i>l</i><sub>3</sub>"
+    AB2 = "%s<sup>2</sup>+%s<sup>2</sup>" % (A_, B_)
+
+    # ---------------------------------------------- 引入（教材 78）
+    para("前面我们已经得到了两点间的距离公式、点到直线的距离公式．关于平面上的距离问题，"
+         "两条平行直线间的距离也是值得研究的．")
+    para("两条平行直线间的距离是指夹在这两条平行直线间的公垂线段的长．")
+    think("<p>已知两条平行直线 %s，%s 的方程，如何求 %s 与 %s 间的距离？</p>"
+          % (l1, l2, l1, l2))
+    para("根据两条平行直线间距离的含义，在直线 %s 上任取一点 %s（%s，%s），点 %s（%s，%s）"
+         "到直线 %s 的距离就是直线 %s 与直线 %s 间的距离．这样，求两条平行直线间的距离就"
+         "转化为求点到直线的距离．"
+         % (l1, P_, x0, y0, P_, x0, y0, l2, l1, l2))
+
+    # ---------------------------------------------- 例 7（教材 78）
+    ex("7", "已知两条平行直线 %s：2%s−7%s−8＝0，%s：6%s−21%s−1＝0，求 %s 与 %s 间的"
+            "距离．" % (l1, X, Y, l2, X, Y, l1, l2))
+    ana("在 %s 上选取一点，如 %s 与坐标轴的交点，用点到直线的距离公式求这点到 %s 的"
+        "距离，即 %s 与 %s 间的距离．" % (l1, l1, l2, l1, l2))
+    sol("先求 %s 与 %s 轴的交点 <i>A</i> 的坐标．容易知道，点 <i>A</i> 的坐标为（4，0）．"
+        % (l1, X))
+    note("如何取点，可使计算简单？")
+    para("点 <i>A</i> 到直线 %s 的距离" % l2)
+    eq("<i>d</i>＝%s＝%s＝%s√53，"
+       % (fr("|6×4−21×0−1|", "√(6<sup>2</sup>+21<sup>2</sup>)"),
+          fr("23", "3√53"), fr("23", "159")))
+    para("所以 %s 与 %s 间的距离为 %s√53．"
+         % (l1, l2, fr("23", "159")))
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 例 8（教材 78）
+    ex("8", "求证：两条平行直线 %s%s＋%s%s＋%s＝0 与 %s%s＋%s%s＋%s＝0 间的距离为"
+            % (A_, X, B_, Y, C1, A_, X, B_, Y, C2))
+    eq("<i>d</i>＝%s．" % fr("|%s−%s|" % (C1, C2), "√(%s)" % AB2))
+    ana("两条平行直线间的距离即为这两条平行直线中的一条直线上的一点到另一条直线的距离．")
+    prf("在直线 %s%s＋%s%s＋%s＝0 上任取一点 %s（%s，%s），点 %s（%s，%s）到直线 "
+        "%s%s＋%s%s＋%s＝0 的距离就是这两条平行直线间的距离，即"
+        % (A_, X, B_, Y, C1, P_, x0, y0, P_, x0, y0, A_, X, B_, Y, C2))
+    eq("<i>d</i>＝%s．" % fr("|%s%s<sub>0</sub>＋%s%s<sub>0</sub>＋%s|" % (A_, X, B_, Y, C2),
+                            "√(%s)" % AB2))
+    para("因为点 %s（%s，%s）在直线 %s%s＋%s%s＋%s＝0 上，所以 %s%s<sub>0</sub>＋%s%s<sub>0</sub>"
+         "＋%s＝0，即 %s%s<sub>0</sub>＋%s%s<sub>0</sub>＝−%s，因此"
+         % (P_, x0, y0, A_, X, B_, Y, C1, A_, X, B_, Y, C1,
+            A_, X, B_, Y, C1))
+    eq("<i>d</i>＝%s＝%s＝%s．"
+       % (fr("|%s%s<sub>0</sub>＋%s%s<sub>0</sub>＋%s|" % (A_, X, B_, Y, C2), "√(%s)" % AB2),
+          fr("|−%s＋%s|" % (C1, C2), "√(%s)" % AB2),
+          fr("|%s−%s|" % (C1, C2), "√(%s)" % AB2)))
+
+    # ---------------------------------------------- 练习（教材 79）
+    drill("练习")
+    item("1．求下列两条平行直线间的距离：")
+    item("（1）%s：2%s＋3%s−8＝0，　　%s：2%s＋3%s＋18＝0；" % (l1, X, Y, l2, X, Y))
+    item("（2）%s：3%s＋4%s＝10，　　%s：3%s＋4%s＝0．" % (l1, X, Y, l2, X, Y))
+    item("2．已知两条平行直线 %s：3%s−4%s＋6＝0 与 %s：3%s−4%s＋%s＝0 间的距离为 3，"
+         "求 %s 的值．" % (l1, X, Y, l2, X, Y, C_, C_))
+    fig(84, (402, 78, 524, 198), "s234a.png", "（第 3 题）", w=22, float_=True)
+    item("3．如图，已知直线 %s：%s−2%s＋1＝0 与直线 %s：%s−2%s＋4＝0，在 %s 上任取一点 "
+         "<i>A</i>，在 %s 上任取一点 <i>B</i>，连接 <i>AB</i>，取 <i>AB</i> 靠近点 <i>A</i> "
+         "的三等分点 <i>C</i>，过点 <i>C</i> 作 %s 的平行线 %s．求 %s 与 %s 间的距离．"
+         % (l1, X, Y, l2, X, Y, l1, l2, l1, l3, l1, l3))
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 习题 2.3（教材 79）
+    raw('<h1 class="sec mid">习题 2.3</h1>')
+    raw('<p class="grp">复习巩固</p>')
+    item("1．判断下列各对直线的位置关系．如果相交，求出交点的坐标：")
+    item("（1）%s：2%s−%s＋7＝0，　　%s：%s＋%s＝1；" % (l1, X, Y, l2, X, Y))
+    item("（2）%s：%s−3%s−10＝0，　　%s：%s＝%s；"
+         % (l1, X, Y, l2, Y, fr("%s+5" % X, "3")))
+    item("（3）%s：3%s−5%s＋10＝0，　　%s：9%s−15%s＋30＝0．" % (l1, X, Y, l2, X, Y))
+    item("2．求满足下列条件的直线 <i>l</i> 的方程：")
+    item("（1）经过两条直线 2%s−3%s＋10＝0 和 3%s＋4%s−2＝0 的交点，且垂直于直线 "
+         "3%s−2%s＋4＝0；" % (X, Y, X, Y, X, Y))
+    item("（2）经过两条直线 2%s＋%s−8＝0 和 %s−2%s＋1＝0 的交点，且平行于直线 "
+         "4%s−3%s−7＝0．" % (X, Y, X, Y, X, Y))
+    item("3．已知 <i>A</i>（1，2），<i>B</i>（2，0），<i>M</i>（1，0），<i>N</i>（−4，0），"
+         "<i>P</i>（0，3），<i>Q</i>（−1，1）六个点，线段 <i>AB</i>，<i>MN</i>，<i>PQ</i> "
+         "能围成一个三角形吗？为什么？")
+    item("4．已知 <i>P</i>（<i>a</i>，2），<i>Q</i>（−2，−3），<i>M</i>（1，1）三点，且 "
+         "|<i>PQ</i>|＝|<i>PM</i>|，求 <i>a</i> 的值．")
+    item("5．（1）求在 %s 轴上与点 <i>A</i>（5，12）的距离为 13 的点的坐标；" % X)
+    item("（2）已知点 <i>P</i> 的横坐标是 7，点 <i>P</i> 与点 <i>N</i>（−1，5）间的距离"
+         "等于 10，求点 <i>P</i> 的纵坐标．")
+    item("6．求点 <i>P</i>（−5，7）到直线 12%s＋5%s−3＝0 的距离．" % (X, Y))
+    item("7．求两条平行直线 3%s−2%s−1＝0 与 3%s−2%s＋1＝0 间的距离．" % (X, Y, X, Y))
+    item("8．▱<i>ABCD</i> 的一组对边 <i>AB</i> 和 <i>CD</i> 所在直线的方程分别是 "
+         "6%s＋8%s−3＝0 与 6%s＋8%s＋5＝0，过 ▱<i>ABCD</i> 的两条对角线的交点作与 "
+         "<i>AB</i> 所在直线平行的直线 <i>l</i>，求 <i>l</i> 与 <i>CD</i> 所在直线的距离．"
+         % (X, Y, X, Y))
+    raw('<p class="grp">综合运用</p>')
+    item("9．三条直线 <i>a</i>%s＋2%s＋8＝0，4%s＋3%s＝10 与 2%s−%s＝10 相交于一点，"
+         "求 <i>a</i> 的值．" % (X, Y, X, Y, X, Y))
+    item("10．已知△<i>ABC</i> 的顶点 <i>A</i>（5，1），边 <i>AB</i> 上的中线 <i>CM</i> 所在"
+         "直线方程为 2%s−%s−5＝0，边 <i>AC</i> 上的高 <i>BH</i> 所在直线方程为 "
+         "%s−2%s−5＝0．求：（1）顶点 <i>C</i> 的坐标；（2）直线 <i>BC</i> 的方程．"
+         % (X, Y, X, Y))
+    item("11．在 %s 轴上求一点 <i>P</i>，使以 <i>A</i>（1，2），<i>B</i>（3，4）和 <i>P</i> "
+         "为顶点的三角形的面积为 10．" % X)
 
     return out
 
