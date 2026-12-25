@@ -137,6 +137,26 @@ BOOKS = [
         ("10", 271, 275, "小结 · 复习参考题"),
         ],
     },
+    {
+        "code": "g2a",
+        "label": "选择性必修第一册",
+        # 章号在这册里从 11 起编：三本选必的章号都从「第一章」重排，册内唯一不够用，
+        # 只有全局唯一才能让 book_of()/左栏/闸门都按同一把钥匙找册。页面上显示的是教材编号
+        # （第一章、1.1.1），由 _dsec() 换回来。
+        # 书内页 = PDF 页 − 5（PDF 第 7 页是书内页 2），节范围按 PDF 页给，metaoff 只影响「教材 第 X 页」。
+        "metaoff": -5,
+        "num": {"11": "1", "12": "2", "13": "3"},
+        "path": HS_PDF_DIR / "人教版_普通高中教科书·数学（A版）选择性必修 第一册.pdf",
+        "chapters": {
+            "11": "第一章 空间向量与立体几何",
+            "12": "第二章 直线和圆的方程",
+            "13": "第三章 圆锥曲线的方程",
+        },
+        "sections": [
+            ("11.1.1", 7, 11, "空间向量及其线性运算"),
+        ],
+        "summaries": [],
+    },
 ]
 # SKIP 里放的节不参与全量重建（留给人工定稿页）。1.2 已进管线，目前为空。
 SKIP = set()
@@ -163,6 +183,16 @@ def book_of(sec):
         if ch in bk["chapters"]:
             return bk
     raise SystemExit("节号 %s 不属于已登记的任何一册" % sec)
+
+
+def _dsec(sec):
+    """册内唯一键 → 教材编号。选必一/二/三的章号在注册表里从 11 起编（避免三册都叫「1」），
+    页面上仍要显示「1.1.1」这种教材编号，转换只在这一处做。"""
+    num = _CUR.get("num")
+    if not num:
+        return sec
+    head, _, rest = str(sec).partition(".")
+    return num.get(head, head) + ("." + rest if rest else "")
 
 # 1.5 的最后一句「…使我们」原本跨到下一页首行，抽取范围多给一页再按引导语截断。
 # 第一章小结单独成页（SUMMARIES）之后不需要了：1.5 到书内页 39 就完整收尾，
@@ -494,6 +524,8 @@ def _reshape(sec, blocks):
         return _reshape_44(blocks)
     if sec == "4.5":
         return _reshape_45(blocks)
+    if sec == "11.1.1":
+        return _reshape_111(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -811,7 +843,7 @@ def _toc_html(cur):
         for s, _, _, t in secs_c:
             cls = ' class="on"' if s == cur else ""
             toc.append('<a href="math-a-%s-%s.html"%s><span class="n">%s</span>%s</a>'
-                       % (code, s.replace(".", "-"), cls, s, t))
+                       % (code, s.replace(".", "-"), cls, _dsec(s), t))
         for sc, _, _, st in SUMMARIES:
             if sc != c:
                 continue
@@ -849,7 +881,7 @@ def build(sec, a, b, title):
     chname = CHAPTERS[ch]
     toc = _toc_html(sec)
     # 7.3* 是选学章节：编号带星号，页眉信息里补一枚「选学」小签
-    secnum = sec + "*" if sec == "7.3" else sec
+    secnum = _dsec(sec) + "*" if sec == "7.3" else _dsec(sec)
     meta_opt = ' <span class="opt">选学</span>' if sec == "7.3" else ""
     page = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -863,12 +895,14 @@ def build(sec, a, b, title):
 <nav class="toc">%(toc)s</nav>
 <article>
 <h1 class="sec"><span class="num">%(secnum)s</span>%(title)s</h1>
-<div class="sec-meta">%(label)s · %(chname)s · 教材 第 %(a)d–%(b)d 页%(meta_opt)s</div>
+<div class="sec-meta">%(label)s · %(chname)s · 教材 第 %(pa)d–%(pb)d 页%(meta_opt)s</div>
 %(body)s
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
 </article></div></body></html>""" % dict(sec=sec, title=title, css=CSS, toc=toc,
                                      chname=chname, a=a, b=b, body="\n".join(parts),
+                                     pa=a + _CUR.get("metaoff", 0),
+                                     pb=b + _CUR.get("metaoff", 0),
                                      secnum=secnum, meta_opt=meta_opt,
                                      label=_CUR["label"])
     dst = OUT / ("math-a-%s-%s.html" % (_CUR["code"], sec.replace(".", "-")))
@@ -905,7 +939,7 @@ def _table_c8():
     )
 
 
-def _crop(page, rect, name, scale=3, pad=6):
+def _crop(page, rect, name, scale=3, pad=6, clean=False):
     """按原页坐标裁一条小图（表格里的数轴、跨页拼起来的连图都走这里）。
 
     `fig_html` 裁的是「一簇矢量」并按上下正文行收边；这里要的是「按我给的矩形切一条」，
@@ -918,6 +952,14 @@ def _crop(page, rect, name, scale=3, pad=6):
 
     pm = doc()[page - 1].get_pixmap(clip=fitz.Rect(*rect), matrix=fitz.Matrix(scale, scale))
     im = Image.open(io.BytesIO(pm.tobytes("png"))).convert("RGB")
+    if clean:
+        # 探究／思考框的薄荷绿底色会随矩形一起切进来。底色很浅（三通道都 >196），
+        # 描边、箭头、字母都是深色或高饱和色，按「三通道都浅则垫白」区分，不动线条。
+        px = im.load()
+        for yy in range(im.height):
+            for xx in range(im.width):
+                if min(px[xx, yy]) > 196:
+                    px[xx, yy] = (255, 255, 255)
     mask = im.convert("L").point(lambda v: 0 if v > 246 else 255)
     bb = mask.getbbox()
     if bb:
@@ -10874,6 +10916,294 @@ def _reshape_44(blocks):
     item("13. 比较下列各题中三个值的大小：")
     two("（1）%s，%s，%s；" % (LOG("0.2", "6"), LOG("0.3", "6"), LOG("0.4", "6")),
         "（2）%s，%s，%s．" % (LOG("2", "3"), LOG("3", "4"), LOG("4", "5")))
+
+    return out
+
+
+def _reshape_111(blocks):
+    """选必一 1.1.1 空间向量及其线性运算（教材 第 2–6 页，PDF 7–11）。
+
+    这一节是空间向量的开篇，抽取稿的坏法集中在三处：
+    ① 向量符号全被抽成碎片：`O<sup> </sup><sup> </sup>A→`、`A→′C`、`E H→`，
+       连「模」`|A<sup> </sup><sup> </sup>B→|` 也是碎的。全部走 `_v`/`_vm`/`_vb` 重排。
+    ② 图 1.1-4/1.1-5 在教材上左右并排（减法与数乘），抽取把它们排成上下两块；
+       图 1.1-6 落在「探究」绿框里，抽取整块丢掉了——按页内矢量簇重新切。
+    ③ 例 1 的证明被拆成四段碎行（`AC=AB+AD` 抽成 `→→→AC=AB+AD`），
+       按原页重排成一串等式。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def row(a, b):
+        raw('<p class="sub"><span class="qcol">%s</span>'
+            '<span class="qcol">%s</span></p>' % (a, b))
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def eqs(lines):
+        raw('<div class="eqstack">%s</div>'
+            % "".join('<p class="eq">%s</p>' % l for l in lines))
+
+    def box(kind, label, h):
+        raw('<div class="box %s"><div class="tag">%s</div><p>%s</p></div>'
+            % (kind, label, h))
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def ana(h):
+        raw('<p class="ana"><span class="lead">分析：</span>%s</p>' % h)
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">证明：</span>%s</p>' % h)
+
+    def solx(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def fig(page, rect, name, cap=None, cls="fig sm", pad=0, clean=False):
+        src = _crop(page, rect, name, pad=pad, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        raw('<figure class="%s">%s</figure>' % (cls, body))
+
+    def vp(*items):
+        """带撇的向量（AA′、B′C′）：撇不进斜体，但必须和字母同在一个 .vec 里，
+        否则会画出两道横线再加两个撇。"""
+        return '<span class="vec">%s</span>' % "".join(
+            t if t == "′" else "<i>%s</i>" % t for t in items)
+
+    def figrow(cells, cls="fig2"):
+        body = []
+        for page, rect, name, cap, pad in cells:
+            src = _crop(page, rect, name, pad=pad)
+            body.append('<figure class="fig"><img src="%s" alt="教材插图">'
+                        '<p class="figcap">%s</p></figure>' % (src, cap))
+        raw('<div class="%s">%s</div>' % (cls, "".join(body)))
+
+    A, B, C, D, E, F, G, H = ("<i>%s</i>" % c for c in "ABCDEFGH")
+    O, P, Q, M, N = ("<i>%s</i>" % c for c in "OPQMN")
+    L = "<i>l</i>"
+    AL = "<i>λ</i>"
+    MU = "<i>μ</i>"
+    a = _vb("a")
+    b = _vb("b")
+    c = _vb("c")
+    p = _vb("p")
+    zero = _vb("0")
+    R = "<b>R</b>"
+    ALPHA = "<i>α</i>"
+
+    # ---------------------------------------------- 书内页 2（PDF 7）
+    para("章前图展示的是一个做滑翔伞运动的场景．可以想象，在滑翔过程中，飞行员会受到来自"
+         "不同方向、大小各异的力，例如绳索的拉力、风力、重力等．显然，这些力不在同一个平面内．"
+         "联想用平面向量解决物理问题的方法，能否把平面向量推广到空间向量，从而利用空间向量"
+         "研究滑翔运动呢？下面我们类比平面向量研究空间向量，先从空间向量的概念和表示开始．")
+
+    para("与平面向量一样，在空间，我们把具有大小和方向的量叫做空间向量（space vector），"
+         "空间向量的大小叫做空间向量的长度或模（modulus）．空间向量用字母 %s，%s，%s，… 表示．"
+         "空间中点的位移、物体运动的速度、物体受到的力等都可以用空间向量表示．"
+         % (a, b, c))
+    para("与平面向量一样，空间向量也用有向线段表示，有向线段的长度表示空间向量的模．"
+         "如图 1.1-1，向量 %s 的起点是 %s，终点是 %s，则向量 %s 也可以记作 %s，其模记为 "
+         "|%s| 或 %s．图 1.1-2 所示的正方体中，过同一个顶点 %s 的三条棱上的三条有向线段表示的"
+         "三个向量为 %s，%s，%s，它们是不共面的向量，即它们是不同在任何一个平面内的三个向量．"
+         % (a, A, B, a, _v("A", "B"), a, _vm("A", "B"), O,
+            _v("O", "A"), _v("O", "B"), _v("O", "C")))
+    fig(7, (400, 448, 510, 512), "s111a.png", "图 1.1-1", pad=2)
+    fig(7, (398, 536, 518, 662), "s111b.png", "图 1.1-2", pad=2)
+
+    para("与平面向量一样，我们规定，长度为 0 的向量叫做零向量（zero vector），记为 %s．"
+         "当有向线段的起点 %s 与终点 %s 重合时，%s．模为 1 的向量叫做单位向量（unit vector）．"
+         "与向量 %s 长度相等而方向相反的向量，叫做 %s 的相反向量，记为 −%s．"
+         % (zero, A, B, "%s=%s" % (_v("A", "B"), zero), a, a, a))
+    para("如果表示若干空间向量的有向线段所在的直线互相平行或重合，那么这些向量叫做共线向量"
+         "（collinear vectors）或平行向量（parallel vectors）．我们规定：零向量与任意向量平行，"
+         "即对于任意向量 %s，都有 %s∥%s．" % (a, zero, a))
+
+    # ---------------------------------------------- 书内页 3（PDF 8）
+    para("方向相同且模相等的向量叫做相等向量（equal vectors）．因此，在空间，同向且等长的"
+         "有向线段表示同一向量或相等向量．空间向量是自由的，所以对于空间中的任意两个非零向量，"
+         "我们都可以通过平移使它们的起点重合．因为两条相交直线确定一个平面，所以起点重合的"
+         "两个不共线向量可以确定一个平面，也就是说，任意两个空间向量都可以平移到同一个平面内，"
+         "成为同一平面内的两个向量．如图 1.1-3，已知空间向量 %s，%s，以任意点 %s 为起点，"
+         "作向量 %s=%s，%s=%s，我们就可以把它们平移到同一个平面 %s 内．"
+         % (a, b, O, _v("O", "A"), a, _v("O", "B"), b, ALPHA))
+    fig(8, (400, 186, 538, 252), "s111c.png", "图 1.1-3", pad=2)
+
+    para("数学中，引进一种量后，一个很自然的问题就是要研究它们的运算．由于任意两个空间向量"
+         "都可以通过平移转化为同一平面内的向量，这样任意两个空间向量的运算就可以转化为平面"
+         "向量的运算．由此，我们把平面向量的线性运算推广到空间，定义空间向量的加法、减法"
+         "（图 1.1-4）以及数乘运算（图 1.1-5）：")
+    eqs([
+        "（1）%s＋%s＝%s＋%s＝%s；"
+        % (a, b, _v("O", "A"), _v("A", "B"), _v("O", "B")),
+        "（2）%s－%s＝%s－%s＝%s；"
+        % (a, b, _v("O", "A"), _v("O", "C"), _v("C", "A")),
+        "（3）当 %s＞0 时，%s%s＝%s%s＝%s；"
+        % (AL, AL, a, AL, _v("O", "A"), _v("P", "Q")),
+        "　　　当 %s＜0 时，%s%s＝%s%s＝%s；"
+        % (AL, AL, a, AL, _v("O", "A"), _v("M", "N")),
+        "　　　当 %s＝0 时，%s%s＝%s．" % (AL, AL, a, zero),
+    ])
+    note("想一想，向量线性运算的结果，与向量起点的选择有关系吗？")
+    figrow([
+        (8, (72, 400, 182, 482), "s111d.png", "图 1.1-4", 2),
+        (8, (210, 396, 376, 470), "s111e.png", "图 1.1-5", 2),
+    ])
+    para("与平面向量一样，空间向量的线性运算满足以下运算律（其中 %s，%s∈%s）："
+         % (AL, MU, R))
+    para("交换律：%s＋%s＝%s＋%s；" % (a, b, b, a))
+    para("结合律：（%s＋%s）＋%s＝%s＋（%s＋%s），%s（%s%s）＝（%s%s）%s；"
+         % (a, b, c, a, b, c, AL, MU, a, AL, MU, a))
+    para("分配律：（%s＋%s）%s＝%s%s＋%s%s，%s（%s＋%s）＝%s%s＋%s%s．"
+         % (AL, MU, a, AL, a, MU, a, AL, a, b, AL, a, AL, b))
+    note("你能证明这些运算律吗？证明结合律时，与证明平面向量的结合律有什么不同？")
+    box("explore", "探究",
+        "如图 1.1-6，在平行六面体 <i>ABCD</i>-<i>A</i>′<i>B</i>′<i>C</i>′<i>D</i>′ 中，"
+        "分别标出 %s＋%s＋%s，%s＋%s＋%s 表示的向量．从中你能体会向量加法运算的交换律和"
+        "结合律吗？一般地，三个不共面的向量的和与这三个向量有什么关系？"
+        % (_v("A", "B"), _v("A", "D"), vp("A", "′"),
+           _v("A", "B"), vp("A", "′"), _v("A", "D")))
+    fig(8, (414, 634, 534, 702), "s111f.png", "图 1.1-6", pad=2, clean=True)
+
+    # ---------------------------------------------- 书内页 4（PDF 9）
+    para("可以发现，%s＋%s＋%s＝%s＋%s＋%s＝%s．一般地，对于三个不共面的向量 %s，%s，%s，"
+         "以任意点 %s 为起点，%s，%s，%s 为邻边作平行六面体，则 %s，%s，%s 的和等于以 %s 为"
+         "起点的平行六面体对角线所表示的向量．另外，利用向量加法的交换律和结合律，还可以得到："
+         "有限个向量求和，交换相加向量的顺序，其和不变．"
+         % (_v("A", "B"), _v("A", "D"), vp("A", "′"),
+            _v("A", "B"), vp("A", "′"), _v("A", "D"),
+            vp("A", "′", "C", "′"), a, b, c, O, a, b, c, a, b, c, O))
+    box("explore", "探究",
+        "对任意两个空间向量 %s 与 %s，如果 %s＝%s%s（%s∈%s），%s 与 %s 有什么位置关系？"
+        "反过来，%s 与 %s 有什么位置关系时，%s＝%s%s？"
+        % (a, b, a, AL, b, AL, R, a, b, a, b, a, AL, b))
+    para("类似于平面向量共线的充要条件，对任意两个空间向量 %s，%s（%s≠%s），%s∥%s 的充要"
+         "条件是存在实数 %s，使" % (a, b, b, zero, a, b, AL))
+    eq("%s＝%s%s．" % (a, AL, b))
+    para("如图 1.1-7，%s 是直线 %s 上一点，在直线 %s 上取非零向量 %s，则对于直线 %s 上任意"
+         "一点 %s，由数乘向量的定义及向量共线的充要条件可知，存在实数 %s，使得"
+         % (O, L, L, a, L, P, AL))
+    eq("%s＝%s%s．" % (_v("O", "P"), AL, a))
+    para("我们把与向量 %s 平行的非零向量称为直线 %s 的<b>方向向量</b>（direction vector）．"
+         "这样，直线 %s 上任意一点都可以由直线 %s 上的一点和它的方向向量表示，也就是说，"
+         "直线可以由其上一点和它的方向向量确定．" % (a, L, L, L))
+    fig(9, (410, 292, 524, 364), "s111g.png", "图 1.1-7", pad=2)
+
+    para("如图 1.1-8，如果表示向量 %s 的有向线段 %s 所在的直线 <i>OA</i> 与直线 %s 平行或重合，"
+         "那么称向量 %s 平行于直线 %s．如果直线 <i>OA</i> 平行于平面 %s 或在平面 %s 内，那么"
+         "称向量 %s 平行于平面 %s．平行于同一个平面的向量，叫做<b>共面向量</b>"
+         "（coplanar vectors）．"
+         % (a, _v("O", "A"), L, a, L, ALPHA, ALPHA, a, ALPHA))
+    fig(9, (400, 493, 518, 577), "s111h.png", "图 1.1-8", pad=2)
+    para("我们知道，任意两个空间向量总是共面的，但三个空间向量既可能是共面的，也可能是不"
+         "共面的．那么，什么情况下三个空间向量共面呢？")
+    box("explore", "探究",
+        "对平面内任意两个不共线向量 %s，%s，由平面向量基本定理可知，这个平面内的任意一个"
+        "向量 %s 可以写成 %s＝<i>x</i>%s＋<i>y</i>%s，其中（<i>x</i>，<i>y</i>）是唯一确定的"
+        "有序实数对．对两个不共线的空间向量 %s，%s，如果 %s＝<i>x</i>%s＋<i>y</i>%s，那么"
+        "向量 %s 与向量 %s，%s 有什么位置关系？反过来，向量 %s 与向量 %s，%s 有什么位置关系时，"
+        "%s＝<i>x</i>%s＋<i>y</i>%s？"
+        % (a, b, p, p, a, b, a, b, p, a, b, p, a, b, p, a, b, p, a, b))
+
+    # ---------------------------------------------- 书内页 5（PDF 10）
+    para("可以发现，如果两个向量 %s，%s 不共线，那么向量 %s 与向量 %s，%s 共面的充要条件是"
+         "存在唯一的有序实数对（<i>x</i>，<i>y</i>），使" % (a, b, p, a, b))
+    eq("%s＝<i>x</i>%s＋<i>y</i>%s．" % (p, a, b))
+
+    ex("1", "如图 1.1-9，已知平行四边形 <i>ABCD</i>，过平面 <i>AC</i> 外一点 %s 作射线 "
+            "<i>OA</i>，<i>OB</i>，<i>OC</i>，<i>OD</i>，在四条射线上分别取点 %s，%s，%s，%s，使 "
+            "%s＝%s＝%s＝%s＝<i>k</i>．求证：%s，%s，%s，%s 四点共面．"
+       % (O, E, F, G, H,
+          _frac("<i>OE</i>", "<i>OA</i>"), _frac("<i>OF</i>", "<i>OB</i>"),
+          _frac("<i>OG</i>", "<i>OC</i>"), _frac("<i>OH</i>", "<i>OD</i>"),
+          E, F, G, H))
+    fig(10, (392, 112, 548, 292), "s111i.png", "图 1.1-9", cls="fig md", pad=2)
+    ana("欲证 %s，%s，%s，%s 四点共面，只需证明 %s，%s，%s 共面．而由已知 %s，%s，%s 共面，"
+        "可以利用向量运算由 %s，%s，%s 共面的表达式推得 %s，%s，%s 共面的表达式．"
+        % (E, F, G, H, _v("E", "H"), _v("E", "F"), _v("E", "G"),
+           _v("A", "D"), _v("A", "B"), _v("A", "C"),
+           _v("A", "D"), _v("A", "B"), _v("A", "C"),
+           _v("E", "H"), _v("E", "F"), _v("E", "G")))
+    sol("因为 %s＝%s＝%s＝%s＝<i>k</i>，所以 %s，%s，%s，%s．"
+        % (_frac("<i>OE</i>", "<i>OA</i>"), _frac("<i>OF</i>", "<i>OB</i>"),
+           _frac("<i>OG</i>", "<i>OC</i>"), _frac("<i>OH</i>", "<i>OD</i>"),
+           "%s＝<i>k</i>%s" % (_v("O", "E"), _v("O", "A")),
+           "%s＝<i>k</i>%s" % (_v("O", "F"), _v("O", "B")),
+           "%s＝<i>k</i>%s" % (_v("O", "G"), _v("O", "C")),
+           "%s＝<i>k</i>%s" % (_v("O", "H"), _v("O", "D"))))
+    solx("因为四边形 <i>ABCD</i> 是平行四边形，所以 %s．"
+         % ("%s＝%s＋%s" % (_v("A", "C"), _v("A", "B"), _v("A", "D"))))
+    solx("因此 %s"
+         % ("%s＝%s－%s＝<i>k</i>%s－<i>k</i>%s＝<i>k</i>%s＝<i>k</i>（%s＋%s）"
+            "＝<i>k</i>（%s－%s＋%s－%s）"
+            % (_v("E", "G"), _v("O", "G"), _v("O", "E"), _v("O", "C"), _v("O", "A"),
+               _v("A", "C"), _v("A", "B"), _v("A", "D"),
+               _v("O", "B"), _v("O", "A"), _v("O", "D"), _v("O", "A"))))
+    eqs(["＝%s－%s＋%s－%s＝%s＋%s．"
+         % (_v("O", "F"), _v("O", "E"), _v("O", "H"), _v("O", "E"),
+            _v("E", "F"), _v("E", "H"))])
+    solx("由向量共面的充要条件可知，%s 共面，又 %s 过同一点 %s，从而 %s 四点共面．"
+         % ("%s，%s，%s" % (_v("E", "H"), _v("E", "F"), _v("E", "G")),
+            "%s，%s，%s" % (_v("E", "H"), _v("E", "F"), _v("E", "G")),
+            E, "%s，%s，%s，%s" % (E, F, G, H)))
+    note("选择恰当的向量表示问题中的几何元素，通过向量运算得出几何元素的关系，是解决立体"
+         "几何问题的常用方法．")
+
+    drill("练习")
+    item("1. 举出一些表示三个不同在一个平面内的向量的实例．")
+    item("2. 如图，%s，%s 分别是长方体 <i>ABCD</i>-<i>A</i>′<i>B</i>′<i>C</i>′<i>D</i>′ 的棱 "
+         "<i>AB</i>，<i>CD</i> 的中点．化简下列表达式，并在图中标出化简结果：" % (E, F))
+    row("（1）%s－%s；" % (vp("A", "′"), _v("C", "B")),
+        "（2）%s＋%s＋%s；"
+        % (vp("A", "′"), _v("A", "B"), _v("B") + "<i>′</i>" + _v("C")
+           + "<i>′</i>"))
+    row("（3）%s－%s＋%s；"
+        % (_v("A", "B"), _v("A", "D"), vp("B", "′", "D", "′")),
+        "（4）%s＋%s．" % (_v("A", "B"), _v("C", "F")))
+    fig(10, (415, 588, 528, 658), "s111j.png", "（第 2 题）", pad=2)
+    item("3. 在图 1.1-6 中，用 %s，%s，%s 表示 %s，%s 及 %s．"
+         % (_v("A", "B"), _v("A", "D"), vp("A", "′"),
+            vp("A", "′", "C"),
+            vp("B", "D", "′"), vp("D", "B", "′")))
+    item("4. 如图，已知四面体 <i>ABCD</i>，%s，%s 分别是 <i>BC</i>，<i>CD</i> 的中点．化简下列"
+         "表达式，并在图中标出化简结果：" % (E, F))
+    item("（1）%s＋%s＋%s；" % (_v("A", "B"), _v("B", "C"), _v("C", "D")))
+    row("（2）%s＋%s（%s＋%s）；"
+        % (_v("A", "B"), _frac("1", "2"), _v("B", "D"), _v("B", "C")),
+        "（3）%s－%s（%s＋%s）．"
+        % (_v("A", "F"), _frac("1", "2"), _v("A", "B"), _v("A", "C")))
+    fig(11, (140, 122, 245, 210), "s111k.png", "（第 4 题）", pad=2)
+
+    # ---------------------------------------------- 书内页 6（PDF 11）
+    item("5. 如图，已知正方体 <i>ABCD</i>-<i>A</i>′<i>B</i>′<i>C</i>′<i>D</i>′，%s，%s 分别是"
+         "上底面 <i>A</i>′<i>C</i>′ 和侧面 <i>CD</i>′ 的中心．求下列各式中 <i>x</i>，<i>y</i> 的值："
+         % (E, F))
+    item("（1）%s＝<i>x</i>（%s＋%s＋%s）；"
+         % (vp("A", "′", "C", "′"), _v("A", "B"), _v("B", "C"),
+            vp("C", "′")))
+    row("（2）%s＝%s＋<i>x</i>%s＋<i>y</i>%s；"
+        % (_v("A", "E"), vp("A", "′"), _v("A", "B"), _v("A", "D")),
+        "（3）%s＝%s＋<i>x</i>%s＋<i>y</i>%s．"
+        % (_v("A", "F"), _v("A", "D"), _v("A", "B"), vp("A", "′")))
+    fig(11, (340, 124, 432, 215), "s111l.png", "（第 5 题）", pad=2)
 
     return out
 

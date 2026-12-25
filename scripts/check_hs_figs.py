@@ -31,13 +31,14 @@ fam = {}
 # 前一小节页上的图（例 3 引 图 9.2-1、练习 3 引 图 9.2-2），这些引用不算漏图。
 allcaps = {}
 for bk in B.BOOKS:
+    B.use_book(bk)
     for sec, _, _, _ in bk["sections"]:
         page = ROOT / "output" / "web" / "hs" / ("math-a-%s-%s.html"
                                                  % (bk["code"], sec.replace(".", "-")))
         if not page.exists():
             continue
         body0 = re.sub(r"<style.*?</style>", "", page.read_text(encoding="utf-8"), flags=re.S)
-        head = ".".join(sec.split(".")[:2])
+        head = ".".join(B._dsec(sec).split(".")[:2])
         allcaps.setdefault((bk["code"], head), set()).update(
             int(m) for m in re.findall(
                 r'<p class="figcap"[^>]*>图\s*%s-(\d+)</p>' % re.escape(head), body0))
@@ -55,7 +56,7 @@ for bk in B.BOOKS:
         body = re.sub(r"<style.*?</style>", "", html, flags=re.S)
         # 图号的前缀永远只到「节」这一级：8.6 拆成 8.6.1/8.6.2/8.6.3 三页时，
         # 三页的图仍然叫「图 8.6-n」，所以比对用的号取前两段。
-        figsec = ".".join(sec.split(".")[:2])
+        figsec = ".".join(B._dsec(sec).split(".")[:2])
 
         # 图注是独立一行 <p class="figcap">图 x.y-n</p>，先单独取出来，再从正文里剔掉，
         # 免得把「图下的号」当成「正文的引用」——那样这条闸门就永远通过了。
@@ -67,7 +68,7 @@ for bk in B.BOOKS:
         refs = sorted({int(n) for s, n in FIG.findall(text) if s == figsec})
         other = sorted({"%s-%s" % (s, n) for s, n in FIG.findall(text) if s != figsec})
 
-        print("%s 图号=%s 引用=%s%s" % (sec, caps or "无", refs or "无",
+        print("%s 图号=%s 引用=%s%s" % (B._dsec(sec), caps or "无", refs or "无",
                                        "  越界=%s" % other if other else ""))
         if caps and caps != list(range(caps[0], caps[0] + len(caps))):
             print("    ✗ 图号不连续：%s" % caps)
