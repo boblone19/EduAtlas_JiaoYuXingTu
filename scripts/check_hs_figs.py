@@ -1,4 +1,4 @@
-"""闸门：高中数学节页的「图号」与正文引用必须对得上。
+﻿"""闸门：高中数学节页的「图号」与正文引用必须对得上。
 
 教材的规矩是「图 <节号>-<本节第几张图>」，正文里用「（图 1.3-1）」这种括注引用它。
 管线里图号和图是两条路来的（图号由 _cap_line 从原页小字认，图由矢量簇裁），
@@ -41,7 +41,7 @@ for bk in B.BOOKS:
         head = ".".join(B._dsec(sec).split(".")[:2])
         allcaps.setdefault((bk["code"], head), set()).update(
             int(m) for m in re.findall(
-                r'<p class="figcap"[^>]*>图\s*%s-(\d+)</p>' % re.escape(head), body0))
+                r'<p class="figcap(?: in)?"[^>]*>图\s*%s-(\d+)</p>' % re.escape(head), body0))
 
 for bk in B.BOOKS:
     B.use_book(bk)
@@ -62,8 +62,8 @@ for bk in B.BOOKS:
         # 免得把「图下的号」当成「正文的引用」——那样这条闸门就永远通过了。
         # 图注被裁进图里时页面只留一个 hidden 的图注行，`[^>]*` 让它们也算数。
         caps = [int(m) for m in re.findall(
-            r'<p class="figcap"[^>]*>图\s*%s-(\d+)</p>' % re.escape(figsec), body)]
-        text = re.sub(r"<[^>]+>", "", re.sub(r'<p class="figcap"[^>]*>.*?</p>', "", body,
+            r'<p class="figcap(?: in)?"[^>]*>图\s*%s-(\d+)</p>' % re.escape(figsec), body)]
+        text = re.sub(r"<[^>]+>", "", re.sub(r'<p class="figcap(?: in)?"[^>]*>.*?</p>', "", body,
                                              flags=re.S))
         refs = sorted({int(n) for s, n in FIG.findall(text) if s == figsec})
         other = sorted({"%s-%s" % (s, n) for s, n in FIG.findall(text) if s != figsec})

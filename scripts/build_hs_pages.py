@@ -199,6 +199,7 @@ BOOKS = [
         },
         "sections": [
             ("14.1", 6, 14, "数列的概念"),
+            ("15.3.1", 89, 94, "函数的单调性"),
             ("15.2.3", 83, 86, "简单复合函数的导数"),
             ("15.2.2", 81, 83, "导数的四则运算法则"),
             ("15.2.1", 77, 80, "基本初等函数的导数"),
@@ -635,6 +636,8 @@ def _reshape(sec, blocks):
         return _reshape_1332(blocks)
     if sec == "14.1":
         return _reshape141b2(blocks)
+    if sec == "15.3.1":
+        return _reshape1531b2(blocks)
     if sec == "15.2.3":
         return _reshape1523b2(blocks)
     if sec == "15.2.2":
@@ -35983,6 +35986,347 @@ def _reshape1523b2(blocks):
     item("8．已知函数 " + F_ + "(" + X_ + ")＝" + FF(X_ + "<sup>2</sup>", "2") + "+2" + X_
          + "−3ln " + X_ + "，求 " + F_ + "′(" + X_ + ") 的导数，并求出 " + F_ + "′("
          + X_ + ")＞0 的解集．")
+
+    return out
+
+def _reshape1531b2(blocks):
+    """选必二 5.3.1 函数的单调性（教材 第 84–89 页，PDF 89–94）。
+
+    p89 顶部是 5.3「导数在研究函数中的应用」的节群标题与一段导语，并进本节首屏
+    （与 5.2.1 处理 5.2 节群头同口径）；h2「5.3.1 函数的单调性」紧随其后，故本节
+    从 p89 起切。p94 上半是本节第二个练习，下半接 h2「5.3.2」，故本节到 p94 止。
+
+    全节线索：跳水问题（思考框 + 图 5.3-1）→ 两个反例性的「h′(t) 正负」观察 →
+    一般性追问（思考框）→ 四张基本函数图（观察框 + 图 5.3-2）→ 切线斜率（图 5.3-3）
+    → 单调性判定法则（两段蓝色法则段 + 橙旁注）→ 例 1（三小问 + 图 5.3-4 三联）
+    → 例 2（已知 f′ 符号反推图象，图 5.3-5）→ 思考框（平均变化率）→ 练习 → 三次
+    函数例 3（表 5.3-1 符号表 + 图 5.3-6 + 三步法）→ 探究框（ln x 与 x³ 的增长快慢）
+    → 图 5.3-7 两子图 → 例 4（C₁/C₂ 对应，图 5.3-8）→ 练习。
+
+    抽取稿的坏法：
+      ① 表 5.3-1 整块塌成短句「＋ ０ － ０ ＋」，按原表重建六列三行；
+      ② 图 5.3-1 的两张子图与正文挤在同一行，需按 y 分带裁；
+      ③ 例 3 的 1/3 x³、1/2 x² 系数分式塌成「1 3x³」，按原式重建。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>" + h + "</p>")
+
+    def law(h):
+        raw('<p class="law">' + h + "</p>")
+
+    def item(h):
+        raw('<p class="sub">' + h + "</p>")
+
+    def eq(h):
+        raw('<p class="eq">' + h + "</p>")
+
+    def drill(t):
+        raw('<div class="drill"><h2>' + t + "</h2></div>")
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box ' + kind + '"><div class="tag">' + tag + "</div>"
+            + inner + "</div>")
+
+    def think(h):
+        boxraw("think", "思考", '<p style="text-indent:2em">' + h + "</p>")
+
+    def pnote(h, warm=False):
+        if warm:
+            raw('<aside class="note" style="background:#fdf3e3;border:1px solid #f0dfc0;'
+                'border-radius:10px"><p>' + h + "</p></aside>")
+        else:
+            raw('<aside class="note" style="background:#f4f2fb;border:1px solid #ded9f0;'
+                'border-radius:10px"><p>' + h + "</p></aside>")
+
+    def fig(src, cap, style):
+        raw('<figure class="fig" style="' + style + '"><img src="' + src
+            + '" alt="教材插图"><p class="figcap">' + cap + "</p></figure>")
+
+    def figin(src, cap, style):
+        raw('<figure class="fig in" style="' + style + '"><img src="' + src
+            + '" alt="教材插图"><p class="figcap in">' + cap + "</p></figure>")
+
+    def eg(no, stem):
+        raw('<div class="example"><p><span class="no">' + no
+            + '</span><span class="stem">' + stem + "</span></p></div>")
+
+    def sol(lead, h):
+        raw('<p class="sol"><span class="lead">' + lead + "</span>" + h + "</p>")
+
+    def cont(h):
+        raw('<p style="margin:.1em 0;text-indent:0;padding-left:4.4em">' + h + "</p>")
+
+    def FF(n, d):
+        return ('<span class="frac"><span class="fn">' + n + "</span>"
+                '<span class="fd">' + d + "</span></span>")
+
+    def mid(n, d):
+        return ('<span class="frac sm" style="margin:0;vertical-align:middle">'
+                '<span class="fn">' + n + '</span><span class="fd">' + d
+                + "</span></span>")
+
+    X_ = "<i>x</i>"
+    Y_ = "<i>y</i>"
+    T_ = "<i>t</i>"
+    H_ = "<i>h</i>"
+    V_ = "<i>v</i>"
+    F_ = "<i>f</i>"
+    G_ = "<i>g</i>"
+    A_ = "<i>a</i>"
+    B_ = "<i>b</i>"
+    C_ = "<i>c</i>"
+    D_ = "<i>d</i>"
+    X0 = X_ + "<sub>0</sub>"
+    X1 = X_ + "<sub>1</sub>"
+    FP = F_ + "′(" + X_ + ")"
+    FP0 = F_ + "′(" + X0 + ")"
+    FP1 = F_ + "′(" + X1 + ")"
+    FX = F_ + "(" + X_ + ")"
+    FW = F_ + "′"
+    HP = H_ + "′(" + T_ + ")"
+    VC = V_ + "(" + T_ + ")"
+    HC = H_ + "(" + T_ + ")"
+    GT = "＞"
+    LT = "＜"
+    NE = "≠"
+    T2 = T_ + "<sup>2</sup>"
+    X2 = X_ + "<sup>2</sup>"
+    X3 = X_ + "<sup>3</sup>"
+    C1 = "C<sub>1</sub>"
+    C2 = "C<sub>2</sub>"
+
+    # ── 节群头（5.3）与导语 ─────────────────────────────────────────
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.6em">'
+        '<p style="font-size:1.02em;font-weight:700;color:#55606e;margin:0 0 .6em">'
+        '5.3　导数在研究函数中的应用</p>'
+        '<p class="intro">在必修第一册中，我们通过图象直观，利用不等式、方程等知识，'
+        '研究了函数的单调性、周期性、奇偶性以及最大（小）值等性质．在本章前两节中，'
+        '我们学习了导数的概念和运算，知道导数是关于瞬时变化率的数学表达，它定量地'
+        '刻画了函数的局部变化．能否利用导数更加精确地研究函数的性质呢？本节我们就来'
+        '讨论这个问题．</p></div>')
+
+    # ── 5.3.1 起 ──────────────────────────────────────────────────
+    para("我们先来研究前面学习过的跳水问题．")
+
+    # 思考框 1（含图 5.3-1）
+    raw('<div class="box think"><div class="tag">思考</div>'
+        '<p style="text-indent:2em">图 5.3-1(1) 是某跳水运动员的重心相对于水面的'
+        '高度 ' + H_ + ' 随时间 ' + T_ + ' 变化的函数 ' + HC + '＝−4.9' + T2 + '+2.8'
+        + T_ + '+11 的图象，图 5.3-1(2) 是跳水运动员的速度 ' + V_ + ' 随时间 ' + T_
+        + ' 变化的函数 ' + VC + '＝' + HP + '＝−9.8' + T_ + '+2.8 的图象．' + A_
+        + '＝' + mid("2", "7") + '，' + B_ + ' 是函数 ' + HC + ' 的零点．</p>'
+        '<figure class="fig in" style="width:56%;margin:14px auto 0">'
+        '<img src="img/s531a.png" alt="教材插图">'
+        '<p class="figcap in">图 5.3-1</p></figure>'
+        '<p style="text-indent:2em;margin:6px 0 2px">运动员从起跳到最高点，以及从'
+        '最高点入水这两段时间的运动状态有什么区别？如何从数学上刻画这种区别？</p>'
+        '</div>')
+
+    para("观察图象可以发现：")
+    para("（1）从起跳到最高点，运动员的重心处于上升状态，离水面的高度 " + H_
+         + " 随时间 " + T_ + " 的增加而增加，即 " + HC + " 单调递增．相应地，"
+         + VC + "＝" + HP + GT + "0．")
+    para("（2）从最高点到入水，运动员的重心处于下降状态，离水面的高度 " + H_
+         + " 随时间 " + T_ + " 的增加而减小，即 " + HC + " 单调递减．相应地，"
+         + VC + "＝" + HP + LT + "0．")
+
+    think("我们看到，函数 " + HC + " 的单调性与 " + HP + " 的正负有内在联系．"
+          "那么，我们能否由 " + HP + " 的正负来判断函数 " + HC + " 的单调性呢？")
+
+    para("对于上述跳水问题，可以发现：")
+    para("当 " + T_ + "∈(0, " + A_ + ") 时，" + HP + GT + "0，函数 " + HC
+         + " 的图象是“上升”的，函数 " + HC + " 在 (0, " + A_ + ") 内单调递增；")
+    para("当 " + T_ + "∈(" + A_ + ", " + B_ + ") 时，" + HP + LT + "0，函数 " + HC
+         + " 的图象是“下降”的，函数 " + HC + " 在 (" + A_ + ", " + B_
+         + ") 内单调递减．")
+    para("这种情况是否具有一般性呢？")
+
+    # 观察框（含图 5.3-2）
+    boxraw("observe", "观察",
+           '<p style="text-indent:2em">观察下面一些函数的图象（图 5.3-2），'
+           '探讨函数的单调性与导数的正负的关系．</p>'
+           '<figure class="fig in" style="width:100%;margin:14px auto 0">'
+           '<img src="img/s531b.png" alt="教材插图">'
+           '<p class="figcap in">图 5.3-2</p></figure>')
+
+    # 图 5.3-3 右浮，须写在所在段落之前
+    fig("img/s531c.png", "图 5.3-3", "float:right;width:27%;margin:6px 0 10px 22px")
+    para("如图 5.3-3，导数 " + FP0 + " 表示函数 " + Y_ + "＝" + FX
+         + " 的图象在点 <span class=nw>(" + X0 + ", " + F_ + "(" + X0
+         + "))</span> 处的切线的斜率．"
+         "可以发现：")
+    para("在 " + X_ + "＝" + X0 + " 处，" + FP0 + GT + "0，切线是“左下右上”的上升式，"
+         "函数 " + FX + " 的图象也是上升的，函数 " + FX + " 在 " + X_
+         + "＝" + X0 + " 附近单调递增；")
+    para("在 " + X_ + "＝" + X1 + " 处，" + FP1 + LT + "0，切线是“左上右下”的下降式，"
+         "函数 " + FX + " 的图象也是下降的，函数 " + FX + " 在 " + X_
+         + "＝" + X1 + " 附近单调递减．")
+    raw('<div style="clear:both"></div>')
+
+    para("一般地，函数 " + FX + " 的单调性与导函数 " + FW + "(" + X_
+         + ") 的正负之间具有如下的关系：")
+    law("在某个区间 (" + A_ + ", " + B_ + ") 内，如果 " + FP + GT + "0，那么函数 "
+        + Y_ + "＝" + FX + " 在区间 (" + A_ + ", " + B_ + ") 内单调递增；")
+    law("在某个区间 (" + A_ + ", " + B_ + ") 内，如果 " + FP + LT + "0，那么函数 "
+        + Y_ + "＝" + FX + " 在区间 (" + A_ + ", " + B_ + ") 内单调递减．")
+    pnote("如果在某个区间上恒有 " + FP + "＝0，那么函数 " + FX + " 有什么特性？",
+          warm=True)
+
+    # 例 1
+    eg("例 1", "利用导数判断下列函数的单调性：")
+    item("（1）" + FX + "＝" + X3 + "+3" + X_ + "；　　　　（2）" + FX + "＝sin " + X_
+         + "−" + X_ + "，" + X_ + "∈(0, π)；")
+    item("（3）" + FX + "＝" + FF(X_ + "−1", X_) + "．")
+    sol("解：", "（1）因为 " + FX + "＝" + X3 + "+3" + X_ + "，所以")
+    eq(FP + "＝3" + X2 + "+3＝3(" + X2 + "+1)" + GT + "0，")
+    para("所以，函数 " + FX + "＝" + X3 + "+3" + X_ + " 在 <b>R</b> 上单调递增，"
+         "如图 5.3-4(1) 所示．")
+    fig("img/s531d.png", "图 5.3-4", "width:82%;margin:16px auto")
+    para("（2）因为 " + FX + "＝sin " + X_ + "−" + X_ + "，" + X_
+         + "∈(0, π)，所以")
+    eq(FP + "＝cos " + X_ + "−1" + LT + "0，")
+    para("所以，函数 " + FX + "＝sin " + X_ + "−" + X_ + " 在 (0, π) 内单调递减，"
+         "如图 5.3-4(2) 所示．")
+    para("（3）因为 " + FX + "＝1−" + mid("1", X_) + "，" + X_
+         + "∈(−∞, 0)∪(0, +∞)，所以")
+    eq(FP + "＝" + mid("1", X2) + GT + "0，")
+    para("所以，函数 " + FX + "＝" + FF(X_ + "−1", X_) + " 在区间 (−∞, 0) 和 (0, +∞) "
+         "上单调递增，如图 5.3-4(3) 所示．")
+
+    # 例 2
+    eg("例 2", "已知导函数 " + FW + "(" + X_ + ") 的下列信息：")
+    raw('<p style="text-indent:2em;margin:3px 0">当 1' + LT + X_ + LT + '4 时，'
+        + FP + GT + '0；</p>')
+    raw('<p style="text-indent:2em;margin:3px 0">当 ' + X_ + LT + '1，或 ' + X_
+        + GT + '4 时，' + FP + LT + '0；</p>')
+    raw('<p style="text-indent:2em;margin:3px 0">当 ' + X_ + '＝1，或 ' + X_
+        + '＝4 时，' + FP + '＝0；</p>')
+    para("试画出函数 " + FX + " 图象的大致形状．")
+    fig("img/s531e.png", "图 5.3-5", "float:right;width:22%;margin:2px 0 10px 18px")
+    sol("解：", "当 1" + LT + X_ + LT + "4 时，" + FP + GT + "0，可知 " + FX
+        + " 在区间 (1, 4) 内单调递增；")
+    para("当 " + X_ + LT + "1，或 " + X_ + GT + "4 时，" + FP + LT + "0，可知 " + FX
+         + " 在区间 (−∞, 1) 和 (4, +∞) 上都单调递减；")
+    para("当 " + X_ + "＝1，或 " + X_ + "＝4 时，" + FP + "＝0，这两点比较特殊，"
+         "我们称它们为“稳定点”．")
+    para("综上，函数 " + FX + " 图象的大致形状如图 5.3-5 所示．")
+    raw('<div style="clear:both"></div>')
+
+    think("请同学们回顾一下函数单调性的定义，并思考某个区间上单调的函数 " + Y_
+          + "＝" + FX + " 的平均变化率的几何意义与 " + FP + " 正负的关系．")
+
+    # 练习（第一个）
+    drill("练习")
+    fig("img/s531q3a.png", "（第 3 题）", "float:right;width:22%;margin:0 0 8px 18px")
+    item("1. 判断下列函数的单调性：")
+    item("（1）" + FX + "＝" + X2 + "−2" + X_ + "+4；　　（2）" + FX + "＝e<sup>"
+         + X_ + "</sup>−" + X_ + "．")
+    item("2. 利用导数讨论二次函数 " + FX + "＝" + A_ + X2 + "+" + B_ + X_ + "+" + C_
+         + " 的单调区间．")
+    item("3. 函数 " + Y_ + "＝" + FX + " 的图象如图，试画出函数 " + Y_ + "＝" + FP
+         + " 在区间 (0, " + B_ + ") 内图象的大致形状．")
+    raw('<div style="clear:both"></div>')
+
+    para("形如 " + FX + "＝" + A_ + X3 + "+" + B_ + X2 + "+" + C_ + X_ + "+" + D_
+         + "（" + A_ + NE + "0）的函数应用广泛，下面我们利用导数来研究这类函数的"
+         "单调性．")
+
+    # 例 3
+    eg("例 3", "求函数 " + FX + "＝" + mid("1", "3") + X3 + "−" + mid("1", "2") + X2
+       + "−2" + X_ + "+1 的单调区间．")
+    sol("解：", "函数 " + FX + "＝" + mid("1", "3") + X3 + "−" + mid("1", "2") + X2
+        + "−2" + X_ + "+1 的定义域为 <b>R</b>．对 " + FX + " 求导数，得")
+    eq(FP + "＝" + X2 + "−" + X_ + "−2＝(" + X_ + "+1)(" + X_ + "−2)．")
+    para("令 " + FP + "＝0，解得")
+    eq(X_ + "＝−1，或 " + X_ + "＝2．")
+    para(X_ + "＝−1 和 " + X_ + "＝2 把函数定义域划分成三个区间，" + FP
+         + " 在各区间上的正负，以及 " + FX + " 的单调性如表 5.3-1 所示．")
+
+    # 表 5.3-1
+    raw('<p class="tabcap" style="text-align:center;text-indent:0;margin:16px 0 0">'
+        '表 5.3-1</p>')
+    raw('<table class="ntab t51" style="width:86%;margin:6px auto 18px">'
+        '<colgroup><col style="width:12%"><col style="width:18%">'
+        '<col style="width:12%"><col style="width:18%"><col style="width:12%">'
+        '<col style="width:18%"></colgroup>'
+        '<thead><tr><th></th><th>(−∞, −1)</th><th>−1</th><th>(−1, 2)</th>'
+        '<th>2</th><th>(2, +∞)</th></tr></thead><tbody>'
+        '<tr><th>' + FP + '</th><td>+</td><td>0</td><td>−</td><td>0</td>'
+        '<td>+</td></tr>'
+        '<tr><th>' + FX + '</th><td>单调递增</td><td>' + F_ + '(−1)＝'
+        + mid("13", "6") + '</td><td>单调递减</td><td>' + F_ + '(2)＝−'
+        + mid("7", "3") + '</td><td>单调递增</td></tr></tbody></table>')
+
+    fig("img/s531f.png", "图 5.3-6", "float:right;width:40%;margin:4px 0 10px 20px")
+    para("所以，" + FX + " 的单调增区间是 (−∞, −1) 和 (2, +∞)，单调递减区间是 "
+         "(−1, 2)，如图 5.3-6 所示．")
+    pnote("如果不用导数的方法，直接运用单调性的定义，你如何求解本题？"
+          "运算过程麻烦吗？你有什么体会？", warm=True)
+    raw('<div style="clear:both"></div>')
+
+    para("一般情况下，我们可以通过如下步骤判断函数 " + Y_ + "＝" + FX
+         + " 的单调性：")
+    para("第 1 步，确定函数的定义域；")
+    para("第 2 步，求出导数 " + FP + " 的零点；")
+    para("第 3 步，用 " + FP + " 的零点将 " + FX + " 的定义域划分为若干个区间，"
+         "列表给出 " + FP + " 在各区间上的正负，由此得出函数 " + Y_ + "＝" + FX
+         + " 在定义域内的单调性．")
+
+    # 探究框
+    boxraw("explore", "探究",
+           '<p style="text-indent:2em">研究对数函数 ' + Y_ + '＝ln ' + X_
+           + ' 与幂函数 ' + Y_ + '＝' + X3 + ' 在区间 (0, +∞) 上增长快慢的情况．</p>')
+
+    para("对数函数 " + Y_ + "＝ln " + X_ + " 的导数为 " + Y_ + "′＝" + mid("1", X_)
+         + GT + "0（" + X_ + "∈(0, +∞)），所以 " + Y_ + "＝ln " + X_ + " 在区间 "
+         "(0, +∞) 上单调递增．当 " + X_ + " 越来越大时，" + Y_ + "′＝" + mid("1", X_)
+         + " 越来越小，所以函数 " + Y_ + "＝ln " + X_ + " 递增得越来越慢，图象上升得"
+         "越来越“平缓”（如图 5.3-7(1)）．")
+    fig("img/s531g.png", "图 5.3-7", "width:52%;margin:16px auto")
+    para("幂函数 " + Y_ + "＝" + X3 + " 的导数为 " + Y_ + "′＝3" + X2 + GT + "0（" + X_
+         + "∈(0, +∞)），所以 " + Y_ + "＝" + X3 + " 在区间 (0, +∞) 上单调递增．当 "
+         + X_ + " 越来越大时，" + Y_ + "′＝3" + X2 + " 越来越大，所以函数 " + Y_
+         + "＝" + X3 + " 递增得越来越快，图象上升得越来越“陡峭”（如图 5.3-7(2)）．")
+    para("一般地，如果一个函数在某一范围内导数的绝对值较大，那么函数在这个范围内"
+         "变化得较快，这时函数的图象就比较“陡峭”（向上或向下）；反之，函数在这个"
+         "范围内变化得较慢，函数的图象就比较“平缓”．")
+
+    # 例 4
+    eg("例 4", "设 " + X_ + GT + "0，" + FX + "＝ln " + X_ + "，" + G_ + "(" + X_
+       + ")＝1−" + mid("1", X_) + "，两个函数的图象如图 5.3-8 所示．判断 " + FX
+       + "，" + G_ + "(" + X_ + ") 的图象与 " + C1 + "，" + C2
+       + " 之间的对应关系．")
+    fig("img/s531h.png", "图 5.3-8", "float:right;width:26%;margin:4px 0 10px 20px")
+    sol("解：", "因为 " + FX + "＝ln " + X_ + "，" + G_ + "(" + X_ + ")＝1−"
+        + mid("1", X_) + "，所以")
+    eq(FP + "＝" + mid("1", X_) + "，" + G_ + "′(" + X_ + ")＝" + mid("1", X2) + "．")
+    para("当 " + X_ + "＝1 时，" + FP + "＝" + G_ + "′(" + X_ + ")＝1；")
+    para("当 0" + LT + X_ + LT + "1 时，" + G_ + "′(" + X_ + ")" + GT + FP + GT + "1；")
+    para("当 " + X_ + GT + "1 时，0" + LT + G_ + "′(" + X_ + ")" + LT + FP + LT + "1．")
+    para("所以，" + FX + "，" + G_ + "(" + X_ + ") 在 (0, +∞) 上都是增函数．在区间 "
+         "(0, 1) 内，" + G_ + "(" + X_ + ") 的图象比 " + FX + " 的图象要“陡峭”；"
+         "在区间 (1, +∞) 上，" + G_ + "(" + X_ + ") 的图象比 " + FX
+         + " 的图象要“平缓”．")
+    para("所以，" + FX + "，" + G_ + "(" + X_ + ") 的图象依次是图 5.3-8 中的 " + C2
+         + "，" + C1 + "．")
+    raw('<div style="clear:both"></div>')
+
+    # 练习（第二个）
+    drill("练习")
+    fig("img/s531q3b.png", "（第 3 题）", "float:right;width:24%;margin:0 0 8px 18px")
+    item("1. 判断下列函数的单调性，并求出单调区间：")
+    item("（1）" + FX + "＝3" + X_ + "−" + X3 + "；　　（2）" + FX + "＝" + X3 + "−"
+         + X2 + "−" + X_ + "．")
+    item("2. 证明函数 " + FX + "＝2" + X3 + "−6" + X2 + "+7 在区间 (0, 2) 内单调"
+         "递减．")
+    item("3. 函数 " + Y_ + "＝" + FX + " 的图象如图，试画出函数 " + Y_ + "＝" + FP
+         + " 的图象的大致形状．")
+    raw('<div style="clear:both"></div>')
 
     return out
 
