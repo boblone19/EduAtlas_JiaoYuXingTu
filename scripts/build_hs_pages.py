@@ -154,6 +154,7 @@ BOOKS = [
         },
         "sections": [
             ("11.1.1", 7, 11, "空间向量及其线性运算"),
+            ("11.1.2", 11, 15, "空间向量的数量积运算"),
         ],
         "summaries": [],
     },
@@ -524,6 +525,8 @@ def _reshape(sec, blocks):
         return _reshape_44(blocks)
     if sec == "4.5":
         return _reshape_45(blocks)
+    if sec == "11.1.2":
+        return _reshape_112(blocks)
     if sec == "11.1.1":
         return _reshape_111(blocks)
     if sec == "5.1":
@@ -10917,6 +10920,325 @@ def _reshape_44(blocks):
     two("（1）%s，%s，%s；" % (LOG("0.2", "6"), LOG("0.3", "6"), LOG("0.4", "6")),
         "（2）%s，%s，%s．" % (LOG("2", "3"), LOG("3", "4"), LOG("4", "5")))
 
+    return out
+
+
+def _reshape_112(blocks):
+    """选必一 1.1.2 空间向量的数量积运算（教材 第 6–10 页，PDF 11–15）。
+
+    抽取稿的坏法：① 向量符号碎片化（`A<sup> </sup>→C′`），全走 `_v`/`_vm`；② 图 1.1-10
+    是三个小图横排、图 1.1-11 是三小图带 (1)(2)(3) 标号，都要整条切；③ 投影向量的式子
+    被抽成 `c=acos〈a，b〉b`（比分式套乱），按教材写成 |a|cos〈a，b〉·b/|b|；
+    ④ 例 2 第 (2) 问的展开式在教材上跨两页三行，重排成 eqstack。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def row(a, b):
+        raw('<p class="sub"><span class="qcol">%s</span>'
+            '<span class="qcol">%s</span></p>' % (a, b))
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def eqs(lines):
+        raw('<div class="eqstack">%s</div>'
+            % "".join('<p class="eq">%s</p>' % l for l in lines))
+
+    def box(kind, label, h):
+        raw('<div class="box %s"><div class="tag">%s</div><p>%s</p></div>'
+            % (kind, label, h))
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def ana(h):
+        raw('<p class="ana"><span class="lead">分析：</span>%s</p>' % h)
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">证明：</span>%s</p>' % h)
+
+    def solx(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def fig(page, rect, name, cap=None, cls="fig sm", pad=2, clean=False):
+        src = _crop(page, rect, name, pad=pad, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        raw('<figure class="%s">%s</figure>' % (cls, body))
+
+    def vp(*items):
+        return '<span class="vec">%s</span>' % "".join(
+            t if t == "′" else "<i>%s</i>" % t for t in items)
+
+    def figrow(cells, cls="fig2"):
+        body = []
+        for page, rect, name, cap, pad in cells:
+            src = _crop(page, rect, name, pad=pad)
+            body.append('<figure class="fig"><img src="%s" alt="教材插图">'
+                        '<p class="figcap">%s</p></figure>' % (src, cap))
+        raw('<div class="%s">%s</div>' % (cls, "".join(body)))
+
+    A, B, C, D, E, F, G, H = ("<i>%s</i>" % ch for ch in "ABCDEFGH")
+    O, P, Q, M, N = ("<i>%s</i>" % ch for ch in "OPQMN")
+    L = "<i>l</i>"
+    AL = "<i>λ</i>"
+    a = _vb("a")
+    b = _vb("b")
+    c = _vb("c")
+    m = _vb("m")
+    n = _vb("n")
+    g = _vb("g")
+    lv = _vb("l")
+    zero = _vb("0")
+    ALPHA = "<i>α</i>"
+    BETA = "<i>β</i>"
+    HALF = ('<span class="frac"><span class="fn">π</span>'
+            '<span class="fd">2</span></span>')
+    ANG = "<i>⟨</i>%s<i>，</i>%s<i>⟩</i>"
+    DOT = "%s<i>·</i>%s"
+
+    # ---------------------------------------------- 教材 第 6 页（PDF 11）
+    raw(_h2crop(11, (55, 258, 246, 310), "h112.png"))
+    para("由于任意两个空间向量都可以通过平移转化为同一平面内的向量，因此，两个空间向量的"
+         "夹角和数量积就可以像平面向量那样来定义．")
+    para("如图 1.1-10，已知两个非零向量 %s，%s，在空间任取一点 %s，作 %s=%s，%s=%s，"
+         "则 ∠%s 叫做向量 %s，%s 的夹角，记作 %s．"
+         % (a, b, O, _v("O", "A"), a, _v("O", "B"), b,
+            vp("A", "O", "B"), a, b, ANG % (a, b)))
+    fig(11, (158, 398, 348, 472), "s112a.png", "图 1.1-10")
+    note("通常规定，%s．这样，两个向量的夹角是唯一确定的，且 %s．"
+         % ("0≤" + (ANG % (a, b)) + "≤π", (ANG % (a, b)) + "<i>=</i>" + (ANG % (b, a))))
+    para("如果 %s，那么向量 %s，%s 互相垂直，记作 %s．"
+         % ((ANG % (a, b)) + "<i>=</i>" + HALF, a, b, "%s<i>⊥</i>%s" % (a, b)))
+    para("已知两个非零向量 %s，%s，则 |%s||%s|cos%s 叫做 %s，%s 的数量积（inner product），"
+         "记作 %s，即" % (a, b, a, b, ANG % (a, b), a, b, DOT % (a, b)))
+    eq("%s<i>=</i>|%s||%s|cos%s" % (DOT % (a, b), a, b, ANG % (a, b)))
+    para("特别地，零向量与任意向量的数量积为 0．")
+    para("由向量的数量积定义，当 %s≠%s，%s≠%s 时，可以得到："
+         % (a, zero, b, zero))
+    eqs(["%s<i>⇔</i>%s<i>=</i>0" % ("%s<i>⊥</i>%s" % (a, b), DOT % (a, b)),
+         "%s<i>=</i>|%s||%s|cos%s<i>=</i>|%s|<sup>2</sup>"
+         % (DOT % (a, a), a, a, ANG % (a, a), a)])
+    note("%s 也记作 %s<sup>2</sup>．" % (DOT % (a, a), a))
+    box("think", "思考", "在平面向量的学习中，我们学习了向量的投影．类似地，在空间，"
+        "向量 %s 向向量 %s 的投影有什么意义？向量 %s 向直线 %s 的投影呢？"
+        "向量 %s 向平面 %s 的投影呢？" % (a, b, a, L, a, BETA))
+
+    # ---------------------------------------------- 教材 第 7 页（PDF 12）
+    para("如图 1.1-11（1），在空间，向量 %s 向向量 %s 投影，由于它们是自由向量，因此可以"
+         "先将它们平移到同一个平面 %s 内，进而利用平面上向量的投影，得到与向量 %s 共线的"
+         "向量 %s，%s，向量 %s 称为向量 %s 在向量 %s 上的投影向量．类似地，可以将向量 %s "
+         "向直线 %s 投影（图 1.1-11（2））．"
+         % (a, b, ALPHA, b, c,
+            "%s<i>=</i>|%s|cos%s<i>·</i>"
+            '<span class="frac"><span class="fn">%s</span>'
+            '<span class="fd">|%s|</span></span>'
+            % (c, a, ANG % (a, b), b, b),
+            c, a, b, a, L))
+    fig(12, (146, 149, 464, 246), "s112b.png", "图 1.1-11", cls="fig")
+    para("如图 1.1-11（3），向量 %s 向平面 %s 投影，就是分别由向量 %s 的起点 %s 和终点 %s "
+         "作平面 %s 的垂线，垂足分别为 %s，%s，得到向量 %s，向量 %s 称为向量 %s 在平面 %s "
+         "上的投影向量．这时，向量 %s，%s 的夹角就是向量 %s 所在直线与平面 %s 所成的角．"
+         % (a, BETA, a, A, B, BETA, vp("A", "′"), vp("B", "′"),
+            vp("A", "′", "B", "′"), vp("A", "′", "B", "′"), a, BETA,
+            a, vp("A", "′", "B", "′"), a, BETA))
+    para("空间向量的数量积满足如下的运算律：")
+    eqs(["(%s%s)<i>·</i>%s<i>=</i>%s(%s)，%s<i>∈</i><b>R</b>"
+         % (AL, a, b, AL, DOT % (a, b), AL),
+         "%s<i>·</i>%s<i>=</i>%s<i>·</i>%s（交换律）" % (a, b, b, a),
+         "%s<i>·</i>%s<i>=</i>%s<i>·</i>%s<i>+</i>%s<i>·</i>%s（分配律）"
+         % ("(%s+%s)" % (a, b), c, a, c, b, c)])
+    box("think", "思考", "1．对于三个均不为 0 的数 %s，%s，%s，若 %s，则 %s．"
+        "对于向量 %s，%s，%s，由 %s，你能得到 %s 吗？如果不能，请举出反例．"
+        % ("<i>a</i>", "<i>b</i>", "<i>c</i>", "<i>ab=ac</i>", "<i>b=c</i>",
+           a, b, c, "%s<i>=</i>%s" % (DOT % (a, b), DOT % (a, c)),
+           "%s<i>=</i>%s" % (b, c)))
+    ex(2, "如图 1.1-12，在平行六面体 %s 中，%s，%s，%s，%s，%s．求："
+       % (vp("A", "B", "C", "D", "-", "A", "′", "B", "′", "C", "′", "D", "′"),
+          "%s<i>=</i>5" % _vm("A", "B"), "%s<i>=</i>3" % _vm("A", "D"),
+          "%s<i>=</i>7" % _vm("A", "A", "′"),
+          "∠%s<i>=</i>60°" % vp("B", "A", "D"),
+          "∠%s<i>=</i>∠%s<i>=</i>45°" % (vp("B", "A", "A", "′"),
+                                          vp("D", "A", "A", "′"))))
+    item("（1）%s；" % (DOT % (_v("A", "B"), _v("A", "D"))))
+    item("（2）%s 的长（精确到 0.1）．" % vp("A", "C", "′"))
+    fig(12, (414, 629, 526, 758), "s112c.png", "图 1.1-12")
+    solx("解：（1）%s"
+         % ("%s<i>=</i>|%s||%s|cos%s<i>=</i>5<i>×</i>3<i>×</i>cos 60°<i>=</i>7.5；"
+            % (DOT % (_v("A", "B"), _v("A", "D")),
+               _vm("A", "B"), _vm("A", "D"), ANG % (_v("A", "B"), _v("A", "D")))))
+
+    # ---------------------------------------------- 教材 第 8 页（PDF 13）
+    para("（2）|%s|<sup>2</sup><i>=</i>%s<sup>2</sup>"
+         % (vp("A", "C", "′"),
+            "(%s)" % "+".join([_v("A", "B"), _v("A", "D"), _v("A", "A", "′")])))
+    eqs(["<i>=</i>|%s|<sup>2</sup><i>+</i>|%s|<sup>2</sup><i>+</i>|%s|<sup>2</sup>"
+         "<i>+</i>2%s" % (_vm("A", "B"), _vm("A", "D"), _vm("A", "A", "′"),
+                           "(%s)" % "<i>+</i>".join(
+                               [DOT % (_v("A", "B"), _v("A", "D")),
+                                DOT % (_v("A", "B"), _v("A", "A", "′")),
+                                DOT % (_v("A", "D"), _v("A", "A", "′"))])),
+         "<i>=</i>5<sup>2</sup><i>+</i>3<sup>2</sup><i>+</i>7<sup>2</sup><i>+</i>2"
+         "（5<i>×</i>3<i>×</i>cos 60°<i>+</i>5<i>×</i>7<i>×</i>cos 45°"
+         "<i>+</i>3<i>×</i>7<i>×</i>cos 45°）",
+         "<i>=</i>98<i>+</i>56√2，所以 %s<i>≈</i>13.3．" % vp("A", "C", "′")])
+    para("由于空间向量的线性运算和数量积运算具有鲜明的几何背景，空间图形的许多性质可以由"
+         "向量的线性运算及数量积运算表示出来，因此，立体几何中的许多问题可以用向量运算的"
+         "方法加以解决．")
+    ex(3, "如图 1.1-13，%s，%s 是平面 %s 内的两条相交直线．如果 %s，%s，求证：%s．"
+       % (m, n, ALPHA, "%s<i>⊥</i>%s" % (lv, m), "%s<i>⊥</i>%s" % (lv, n),
+          "%s<i>⊥</i>%s" % (lv, ALPHA)))
+    ana("要证明 %s，就是要证明 %s 垂直于 %s 内的任意一条直线 %s（直线与平面垂直的定义）．"
+        "如果我们能在 %s 和 %s，%s 之间建立某种联系，并由 %s，%s 得到 %s，"
+        "那么就能解决此问题．"
+        % ("%s<i>⊥</i>%s" % (lv, ALPHA), lv, ALPHA, g, g, m, n,
+           "%s<i>⊥</i>%s" % (lv, m), "%s<i>⊥</i>%s" % (lv, n),
+           "%s<i>⊥</i>%s" % (lv, g)))
+    fig(13, (386, 260, 532, 348), "s112d.png", "图 1.1-13")
+    sol("在平面 %s 内作任意一条直线 %s，分别在直线 %s，%s，%s，%s 上取非零向量 %s，%s，"
+        "%s，%s．" % (ALPHA, g, L, m, n, g, lv, m, n, g))
+    para("因为直线 %s 与 %s 相交，所以向量 %s，%s 不平行．由向量共面的充要条件可知，"
+         "存在唯一的有序实数对 %s，使 %s．"
+         % (m, n, m, n, "(%s，%s)" % ("<i>x</i>", "<i>y</i>"),
+            "%s<i>=</i>%s%s<i>+</i>%s%s"
+            % (g, "<i>x</i>", m, "<i>y</i>", n)))
+    para("将上式两边分别与向量 %s 作数量积运算，得 %s．"
+         % (lv, "%s<i>·</i>%s<i>=</i>%s%s<i>·</i>%s<i>+</i>%s%s<i>·</i>%s"
+            % (lv, g, "<i>x</i>", lv, m, "<i>y</i>", lv, n)))
+    para("因为 %s，%s（为什么？），所以 %s．"
+         % ("%s<i>·</i>%s<i>=</i>0" % (lv, m), "%s<i>·</i>%s<i>=</i>0" % (lv, n),
+            "%s<i>·</i>%s<i>=</i>0" % (lv, g)))
+    para("所以 %s．" % ("%s<i>⊥</i>%s" % (lv, g)))
+    para("这就证明了直线 %s 垂直于平面 %s 内的任意一条直线，所以 %s．"
+         % (lv, ALPHA, "%s<i>⊥</i>%s" % (lv, ALPHA)))
+    note("例 3 即为直线与平面垂直的判定定理的证明过程．尝试用综合几何方法证明这个定理，"
+         "并比较两种方法，你能从中体会到向量方法的优越性吗？")
+
+    drill("练习")
+    para("1．如图，在正三棱柱 %s 中，若 %s，则 %s 与 %s 所成角的大小为（  ）．"
+         % (vp("A", "B", "C", "-", "A", "1", "B", "1", "C", "1"),
+            "%s<i>=</i>√2%s" % (_vm("A", "B"), _vm("B", "B", "1")),
+            vp("A", "B", "1"), vp("B", "C", "1")))
+    item("（A）60°　　（B）90°　　（C）105°　　（D）75°")
+    fig(13, (405, 656, 524, 758), "s112e.png", "（第 1 题）")
+    para("2．如图，正方体 %s 的棱长为 1，设 %s，%s，%s，求："
+         % (vp("A", "B", "C", "D", "-", "A", "′", "B", "′", "C", "′", "D", "′"),
+            "%s=%s" % (_v("A", "B"), a), "%s=%s" % (_v("A", "D"), b),
+            "%s=%s" % (vp("A", "A", "′"), c)))
+    # ---------------------------------------------- 教材 第 9 页（PDF 14）
+    item("（1）%s；" % (DOT % (a, "(%s)" % ("%s+%s" % (b, c)))))
+    row("（2）%s；" % (DOT % (a, "(%s)" % ("%s+%s+%s" % (a, b, c)))),
+        "（3）%s．" % (DOT % ("(%s)" % ("%s+%s" % (a, b)),
+                            "(%s)" % ("%s+%s" % (b, c)))))
+    para("3．如图，在平行六面体 %s 中，%s，%s，%s，%s，%s．求："
+         % (vp("A", "B", "C", "D", "-", "A", "′", "B", "′", "C", "′", "D", "′"),
+            "%s<i>=</i>4" % _vm("A", "B"), "%s<i>=</i>3" % _vm("A", "D"),
+            "%s<i>=</i>5" % _vm("A", "A", "′"), "∠%s<i>=</i>90°" % vp("B", "A", "D"),
+            "∠%s<i>=</i>∠%s<i>=</i>60°" % (vp("B", "A", "A", "′"),
+                                            vp("D", "A", "A", "′"))))
+    item("（1）%s；　　（2）%s 的长；　　（3）%s 的长．"
+         % (DOT % (vp("A", "A", "′"), _v("A", "B")), vp("A", "B", "′"),
+            vp("A", "C", "′")))
+    row("（第 2 题）", "（第 3 题）")
+    para("4．如图，线段 %s，%s 在平面 %s 内，%s，%s，且 %s，%s，%s．"
+         "求 %s，%s 两点间的距离．"
+         % (_v("A", "B"), _v("B", "D"), ALPHA, "%s<i>⊥</i>%s" % (_v("B", "D"), _v("A", "B")),
+            "%s<i>⊥</i>%s" % (_v("A", "C"), ALPHA), "%s=%s" % (_v("A", "B"), a),
+            "%s=%s" % (_v("B", "D"), b), "%s=%s" % (_v("A", "C"), c), C, D))
+    figrow([(14, (72, 110, 215, 240), "s112f.png", "（第 2 题）", 2),
+            (14, (228, 120, 352, 240), "s112g.png", "（第 3 题）", 2),
+            (14, (358, 135, 506, 245), "s112h.png", "（第 4 题）", 2)], cls="fig2")
+
+    drill("习题 1.1")
+    raw('<h3 class="sub">复习巩固</h3>')
+    para("1．如图，在长方体 %s 中，%s，%s 分别为棱 %s，%s 的中点．"
+         % (vp("A", "B", "C", "D", "-", "A", "′", "B", "′", "C", "′", "D", "′"),
+            E, F, vp("A", "A", "′"), _v("A", "B")))
+    item("（1）写出与向量 %s 相等的向量；" % _v("B", "C"))
+    item("（2）写出与向量 %s 相反的向量；" % _v("B", "C"))
+    item("（3）写出与向量 %s 平行的向量．" % _v("E", "F"))
+    para("2．如图，已知平行六面体 %s，化简下列表达式，并在图中标出化简结果："
+         % vp("A", "B", "C", "D", "-", "A", "′", "B", "′", "C", "′", "D", "′"))
+    row("（1）%s；" % ("%s+%s" % (_v("A", "B"), _v("B", "C"))),
+        "（2）%s；" % ("%s+%s+%s" % (_v("A", "B"), _v("A", "D"), vp("C", "C", "′"))))
+    row("（3）%s；" % ("%s+%s+%s%s"
+                      % (_v("A", "B"), _v("A", "D"),
+                         '<span class="frac"><span class="fn">1</span>'
+                         '<span class="fd">2</span></span>', vp("C", "C", "′"))),
+        "（4）%s．" % ('<span class="frac"><span class="fn">1</span>'
+                      '<span class="fd">3</span></span>（%s）'
+                      % "+".join([_v("A", "B"), _v("A", "D"),
+                                  vp("A", "A", "′")])))
+    figrow([(14, (143, 482, 290, 580), "s112i.png", "（第 1 题）", 2),
+            (14, (335, 470, 472, 580), "s112j.png", "（第 2 题）", 2)])
+    para("3．证明：如果向量 %s，%s 共线，那么向量 2%s+%s 与 %s 共线．"
+         % (a, b, a, b, a))
+    para("4．如图，已知四面体 %s 的所有棱长都等于 %s，%s，%s，%s 分别是棱 %s，%s，%s "
+         "的中点．求：" % (vp("A", "B", "C", "D"), "<i>a</i>", E, F, G,
+                          _v("A", "B"), _v("A", "D"), _v("D", "C")))
+    row("（1）%s；　（2）%s；　（3）%s；"
+        % (DOT % (_v("A", "B"), _v("A", "C")), DOT % (_v("A", "D"), _v("D", "B")),
+           DOT % (_v("G", "F"), _v("A", "C"))),
+        "（4）%s；　（5）%s；　（6）%s．"
+        % (DOT % (_v("E", "F"), _v("B", "C")), DOT % (_v("F", "G"), _v("B", "A")),
+           DOT % (_v("G", "E"), _v("G", "F"))))
+    fig(14, (420, 632, 535, 740), "s112k.png", "（第 4 题）")
+
+    # ---------------------------------------------- 教材 第 10 页（PDF 15）
+    raw('<h3 class="sub">综合运用</h3>')
+    para("5．如图，在平行六面体 %s 中，%s 与 %s 的交点为 %s．设 %s，%s，%s，"
+         "则下列向量中与 %s 相等的向量是（  ）．"
+         % (vp("A", "B", "C", "D", "-", "A", "1", "B", "1", "C", "1", "D", "1"),
+            _v("A", "C"), _v("B", "D"), M,
+            "%s=%s" % (vp("A", "1", "B", "1"), a), "%s=%s" % (vp("A", "1", "D", "1"), b),
+            "%s=%s" % (vp("A", "1", "A"), c), vp("B", "1", "M")))
+    row("（A）−½%s+½%s+%s　　（B）½%s+½%s+%s" % (a, b, c, a, b, c),
+        "（C）½%s−½%s+%s　　（D）−½%s−½%s+%s" % (a, b, c, a, b, c))
+    para("6．如图，已知 %s，%s，%s，%s 分别为四面体 %s 的棱 %s，%s，%s，%s 的中点，"
+         "求证：%s，%s，%s，%s 四点共面．"
+         % (E, F, G, H, vp("A", "B", "C", "D"),
+            _v("A", "B"), _v("B", "C"), _v("C", "D"), _v("D", "A"), E, F, G, H))
+    para("7．如图，正方体 %s 的棱长为 %s．"
+         % (vp("A", "B", "C", "D", "-", "A", "′", "B", "′", "C", "′", "D", "′"),
+            "<i>a</i>"))
+    item("（1）求 %s 和 %s 的夹角；（2）求证：%s．"
+         % (vp("A", "′", "B"), vp("B", "′", "C"),
+            "%s<i>⊥</i>%s" % (vp("A", "′", "B"), vp("A", "C", "′"))))
+    figrow([(15, (104, 192, 232, 305), "s112l.png", "（第 5 题）", 2),
+            (15, (232, 194, 358, 305), "s112m.png", "（第 6 题）", 2),
+            (15, (360, 188, 492, 305), "s112n.png", "（第 7 题）", 2)], cls="fig2")
+    para("8．用向量方法证明：在平面内的一条直线，如果与这个平面的一条斜线在这个平面上的"
+         "射影垂直，那么它也与这条斜线垂直（三垂线定理）．")
+    raw('<h3 class="sub">拓广探索</h3>')
+    para("9．如图，在四面体 %s 中，%s，%s．求证：%s．"
+         % (vp("O", "A", "B", "C"), "%s<i>⊥</i>%s" % (_v("O", "A"), _v("B", "C")),
+            "%s<i>⊥</i>%s" % (_v("O", "B"), _v("A", "C")),
+            "%s<i>⊥</i>%s" % (_v("O", "C"), _v("A", "B"))))
+    figrow([(15, (148, 528, 274, 648), "s112o.png", "（第 9 题）", 2),
+            (15, (292, 522, 440, 648), "s112p.png", "（第 10 题）", 2)])
+    para("10．如图，在四面体 %s 中，%s，%s，%s，%s，%s，%s 分别是 %s，%s，%s，%s "
+         "的中点．求证：四边形 %s 是矩形．"
+         % (vp("O", "A", "B", "C"), "%s=%s" % (_v("O", "A"), _v("O", "B")),
+            "%s=%s" % (_v("C", "A"), _v("C", "B")), E, F, G, H,
+            _v("O", "A"), _v("O", "B"), _v("B", "C"), _v("C", "A"),
+            vp("E", "F", "G", "H")))
     return out
 
 
