@@ -162,6 +162,7 @@ BOOKS = [
             ("11.4.2", 38, 49, "用空间向量研究距离、夹角问题"),
             ("12.1.1", 56, 60, "倾斜角与斜率"),
             ("12.1.2", 60, 63, "两条直线平行和垂直的判定"),
+            ("12.2.1", 64, 67, "直线的点斜式方程"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -552,6 +553,8 @@ def _reshape(sec, blocks):
         return _reshape_121(blocks)
     if sec == "12.1.2":
         return _reshape_122(blocks)
+    if sec == "12.2.1":
+        return _reshape_221(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -13967,6 +13970,236 @@ def _reshape_122(blocks):
     item("10. 已知四边形 %s%s%s%s 的四个顶点是 %s（2，2＋2√2），%s（−2，2），"
          "%s（0，2−2√2），%s（4，2），求证：四边形 %s%s%s%s 为矩形．"
          % (A, B, C, D, A, B, C, D, A, B, C, D))
+
+    return out
+
+
+def _reshape_221(blocks):
+    """选必一 2.2.1 直线的点斜式方程（教材 第 59–62 页，PDF 64–67）。
+
+    本节的坏法：
+    ① 引入段被切成两块（PDF 第 1 段写“完全确定的”后直接接“那么”，缺句号），合并成一段；
+    ② 斜率公式是上下叠排的分式，抽取成 `yy0 / xx0 --` 两串粘连，按 _frac 重建；
+    ③ 四个居中公式（k=…、y−y₀=k（x−x₀）、y−y₀=0、x−x₀=0、y−b=k（x−0））都要单独成行；
+    ④ 两个方框（点斜式、斜截式）在抽取里是空 box，按 lawbox 重建；
+    ⑤ 图 2.2-2 与图 2.2-3 是并排两小图、各带图号，但图 2.2-3 的图注在抽取里丢了；
+    ⑥ 「截距是距离吗？」是橙色旁注，抽出后被塞进正文中间（“我们把方程 y=  截距是距离吗？kx+b”）。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h)
+
+    def aside(h):
+        raw('<div class="aside">%s</div>' % h)
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def lawbox(h):
+        raw('<div class="lawbox">%s</div>' % h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def solx(h):
+        raw('<p class="sol">%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def fig(page, rect, name, cap=None, w=None, cls="fig sm", clean=False):
+        src = _crop(page, rect, name, pad=0, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = ' style="width:%d%%"' % w if w else ""
+        raw('<figure class="%s"%s>%s</figure>' % (cls, style, body))
+
+    def fig2(p1, r1, n1, c1, p2, r2, n2, c2, w=45):
+        a = _crop(p1, r1, n1, pad=0)
+        b = _crop(p2, r2, n2, pad=0)
+        raw('<div class="fig2" style="align-items:flex-end">'
+        '<figure style="text-align:center"><img src="%s" alt="教材插图" '
+        'style="width:%d%%"><p class="figcap">%s</p></figure>'
+        '<figure style="text-align:center"><img src="%s" alt="教材插图" '
+        'style="width:%d%%"><p class="figcap">%s</p></figure></div>'
+        % (a, w, c1, b, w, c2))
+
+    def fr(a_, b_):
+        return _frac_p(a_, b_)
+
+    def frl(a_, b_):
+        return _frac(a_, b_)
+
+    X, Y = "<i>x</i>", "<i>y</i>"
+    X0 = "<i>x</i><sub>0</sub>"
+    Y0 = "<i>y</i><sub>0</sub>"
+    X1 = "<i>x</i><sub>1</sub>"
+    Y1 = "<i>y</i><sub>1</sub>"
+    X2 = "<i>x</i><sub>2</sub>"
+    Y2 = "<i>y</i><sub>2</sub>"
+    K, AL = "<i>k</i>", "<i>α</i>"
+    K1 = "<i>k</i><sub>1</sub>"
+    K2 = "<i>k</i><sub>2</sub>"
+    B1 = "<i>b</i><sub>1</sub>"
+    B2 = "<i>b</i><sub>2</sub>"
+    P = "<i>P</i>"
+    P0 = "<i>P</i><sub>0</sub>"
+    P1 = "<i>P</i><sub>1</sub>"
+    L, L1, L2 = "<i>l</i>", "<i>l</i><sub>1</sub>", "<i>l</i><sub>2</sub>"
+
+    # ---------------------------------------------- 2.2 节引入（教材 59）
+    para("我们知道，给定一点和一个方向可以唯一确定一条直线．这样，在平面直角坐标系中，"
+         "给定一个点 %s（%s，%s）和斜率 %s（或倾斜角），就能唯一确定一条直线．也就是说，"
+         "这条直线上任意一点的坐标（%s，%s）与点 %s 的坐标（%s，%s）和斜率 %s 之间的关系是"
+         "完全确定的．那么，这一关系如何表示呢？下面我们就来研究这个问题．"
+         % (P0, X0, Y0, K, X, Y, P0, X0, Y0, K))
+    raw('<div class="aside" style="width:42%%;margin-left:auto">建立直线的方程，就是利用'
+        '确定直线位置的几何要素，建立直线上任意一点的横坐标 %s，纵坐标 %s 所满足的'
+        '关系式．</div>' % (X, Y))
+
+    # ---------------------------------------------- 2.2.1 点斜式（教材 59）
+    para("如图 2.2-1，直线 %s 经过点 %s（%s，%s），且斜率为 %s．设 %s（%s，%s）是直线 "
+         "%s 上不同于点 %s 的任意一点，因为直线 %s 的斜率为 %s，由斜率公式得"
+         % (L, P0, X0, Y0, K, P, X, Y, L, P0, L, K))
+    fig(64, (412, 314, 522, 411), "s221a.png", "图 2.2-1", w=26, cls="fig rgt")
+    eq("%s＝%s" % (K, frl("%s−%s" % (Y, Y0), "%s−%s" % (X, X0))))
+    para("即")
+    lawbox("%s−%s＝%s（%s−%s）．" % (Y, Y0, K, X, X0))
+    note("点 %s 的坐标（%s，%s）满足关系式 %s−%s＝%s（%s−%s）吗？"
+         % (P0, X0, Y0, Y, Y0, K, X, X0))
+
+    para("由上述推导过程可知：")
+    item("（1）直线 %s 上每一个点的坐标（%s，%s）都满足关系式 %s−%s＝%s（%s−%s）；"
+         % (L, X, Y, Y, Y0, K, X, X0))
+    item("反过来，我们还可以验证（2）坐标满足关系式 %s−%s＝%s（%s−%s）的每一个点都在"
+         "直线 %s 上．" % (Y, Y0, K, X, X0, L))
+    para("事实上，若点 %s（%s，%s）的坐标 %s，%s 满足关系式 %s−%s＝%s（%s−%s），则"
+         % (P1, X1, Y1, X1, Y1, Y, Y0, K, X, X0))
+    eq("%s−%s＝%s（%s−%s）．" % (Y1, Y0, K, X1, X0))
+    para("当 %s＝%s 时，%s＝%s，这时点 %s 与 %s 重合，显然有点 %s 在直线 %s 上；当 %s≠%s 时，"
+         "有 %s＝%s，这表明过点 %s，%s 的直线 %s 的斜率为 %s．因为直线 %s，%s 的斜率都为 "
+         "%s，且都过点 %s，所以它们重合．所以，点 %s 在直线 %s 上．"
+         % (X1, X0, Y1, Y0, P1, P0, P1, L, X1, X0, K,
+            fr("%s−%s" % (Y1, Y0), "%s−%s" % (X1, X0)), P1, P0, L1, K, L, L1, K, P0,
+            P1, L))
+
+    # ---------------------------------------------- 教材 60
+    para("由（1）（2）可得：坐标满足关系式 %s−%s＝%s（%s−%s）的点一定在直线 %s 上；直线 "
+         "%s 上任意一点的坐标一定满足关系式 %s−%s＝%s（%s−%s）．我们把方程"
+         % (Y, Y0, K, X, X0, L, L, Y, Y0, K, X, X0))
+    eq("%s−%s＝%s（%s−%s）" % (Y, Y0, K, X, X0))
+    para("称为过点 %s（%s，%s），斜率为 %s 的直线 %s 的方程．" % (P0, X0, Y0, K, L))
+    para("方程 %s−%s＝%s（%s−%s）由直线上一个定点（%s，%s）及该直线的斜率 %s 确定，我们把它"
+         "叫做直线的点斜式方程，简称点斜式（point-slope form）．"
+         % (Y, Y0, K, X, X0, X0, Y0, K))
+
+    think("<p>（1）当直线 %s 的倾斜角为 0° 时，直线 %s 的方程是什么？为什么？</p>"
+          "<p>（2）当直线 %s 的倾斜角为 90° 时，直线 %s 的方程如何表示？为什么？</p>"
+          % (L, L, L, L))
+
+    para("当直线 %s 的倾斜角为 0° 时（图 2.2-2），tan 0°＝0，即 %s＝0，这时直线 %s 与 %s 轴"
+         "平行或重合，直线 %s 的方程是" % (L, K, L, X, L))
+    eq("%s−%s＝0，即 %s＝%s．" % (Y, Y0, Y, Y0))
+    fig2(65, (144, 370, 244, 455), "s221b.png", "图 2.2-2",
+         65, (357, 352, 440, 461), "s221c.png", "图 2.2-3")
+    para("当直线 %s 的倾斜角为 90° 时（图 2.2-3），由于 tan 90° 无意义，直线没有斜率，这时"
+         "直线 %s 与 %s 轴平行或重合，它的方程不能用点斜式表示．又因为这时直线 %s 上每一点"
+         "的横坐标都等于 %s，所以它的方程是" % (L, L, Y, L, X0))
+    eq("%s−%s＝0，即 %s＝%s．" % (X, X0, X, X0))
+
+    # ---------------------------------------------- 例 1（教材 60）
+    ex("1", "直线 %s 经过点 %s（−2，3），且倾斜角 %s＝45°，求直线 %s 的点斜式方程，"
+            "并画出直线 %s．" % (L, P0, AL, L, L))
+    sol("直线 %s 经过点 %s（−2，3），斜率 %s＝tan 45°＝1，代入点斜式方程得"
+        % (L, P0, K))
+    eq("%s−3＝%s＋2．" % (Y, X))
+    solx("画图时，只需再找出直线 %s 上的另一点 %s（%s，%s），例如，取 %s＝−1，则 %s＝4，"
+         "得点 %s 的坐标为（−1，4），过 %s，%s 两点的直线即为所求，如图 2.2-4 所示．"
+         % (L, P1, X1, Y1, X1, Y1, P1, P0, P1))
+    fig(65, (420, 577, 512, 693), "s221d.png", "图 2.2-4", w=20, cls="fig sm")
+
+    # ---------------------------------------------- 斜截式（教材 61）
+    para("下面我们看点斜式的一种特殊情形：如果斜率为 %s 的直线 %s 过点 %s（0，%s），这时 "
+         "%s 是直线 %s 与 %s 轴的交点，代入直线的点斜式方程，得" % (K, L, P0, "<i>b</i>",
+                                                            P0, L, Y))
+    eq("%s−<i>b</i>＝%s（%s−0），" % (Y, K, X))
+    para("即")
+    lawbox("%s＝%s%s＋<i>b</i>．" % (Y, K, X))
+    para("我们把直线 %s 与 %s 轴的交点（0，%s）的纵坐标 %s 叫做直线 %s 在 %s 轴上的"
+         "<b class=\"kw\">截距</b>（intercept）．这样，方程 %s＝%s%s＋%s 由直线的斜率 %s 与它"
+         "在 %s 轴上的截距 %s 确定，我们把方程 %s＝%s%s＋%s 叫做直线的斜截式方程，简称斜截式"
+         "（slope-intercept form）．其中，%s 和 %s 均有明显的几何意义：%s 是直线的斜率，"
+         "%s 是直线在 %s 轴上的截距．"
+         % (L, Y, "<i>b</i>", "<i>b</i>", L, Y, Y, K, X, "<i>b</i>", K, Y,
+            "<i>b</i>", Y, K, X, "<i>b</i>", K, "<i>b</i>", K, "<i>b</i>", Y))
+    note("截距是距离吗？")
+
+    think("<p>方程 %s＝%s%s＋%s 与我们学过的一次函数表达式类似．我们知道，一次函数的图象是"
+          "一条直线，你如何从直线方程的角度认识一次函数 %s＝%s%s＋%s？你能说出一次函数 "
+          "%s＝2%s−1，%s＝3%s 及 %s＝−%s＋3 图象的特点吗？</p>"
+          % (Y, K, X, "<i>b</i>", Y, K, X, "<i>b</i>", Y, X, Y, X, Y, X))
+
+    # ---------------------------------------------- 例 2（教材 61）
+    ex("2", "已知直线 %s：%s＝%s%s＋%s，%s：%s＝%s%s＋%s，试讨论：（1）%s∥%s 的条件"
+            "是什么？（2）%s⊥%s 的条件是什么？"
+       % (L1, Y, K1, X, B1, L2, Y, K2, X, B2, L1, L2, L1, L2))
+    ana("回顾前面用斜率判断两条直线平行、垂直的结论，可以发现 %s∥%s 或 %s⊥%s 时，%s，%s "
+        "与 %s，%s 应满足的关系．" % (L1, L2, L1, L2, K1, K2, B1, B2))
+    sol("（1）若 %s∥%s，则 %s＝%s，此时 %s，%s 与 %s 轴的交点不同，即 %s≠%s；反之，若 "
+        "%s＝%s，且 %s≠%s，则 %s∥%s．"
+        % (L1, L2, K1, K2, L1, L2, Y, B1, B2, K1, K2, B1, B2, L1, L2))
+    item("（2）若 %s⊥%s，则 %s%s＝−1；反之，若 %s%s＝−1，则 %s⊥%s．"
+         % (L1, L2, K1, K2, K1, K2, L1, L2))
+
+    para("由例 2 我们得到，对于直线 %s：%s＝%s%s＋%s，%s：%s＝%s%s＋%s，"
+         % (L1, Y, K1, X, B1, L2, Y, K2, X, B2))
+    eq("%s∥%s⇔%s＝%s，且 %s≠%s；" % (L1, L2, K1, K2, B1, B2))
+    eq("%s⊥%s⇔%s%s＝−1．" % (L1, L2, K1, K2))
+
+    # ---------------------------------------------- 练习（教材 61–62）
+    drill("练习")
+    item("1．写出下列直线的点斜式方程：")
+    item("（1）经过点 %s（3，−1），斜率是 √2；" % "<i>A</i>")
+    item("（2）经过点 %s（−√2，2），倾斜角是 30°；" % "<i>B</i>")
+    item("（3）经过点 %s（0，3），倾斜角是 0°；" % "<i>C</i>")
+    item("（4）经过点 %s（−4，−2），倾斜角是 %s．" % ("<i>D</i>", fr("2π", "3")))
+    item("2．填空题．")
+    item("（1）已知直线的点斜式方程是 %s−2＝%s−1，那么此直线的斜率是<span class=\"fill\">"
+         "</span>，倾斜角是<span class=\"fill\"></span>；" % (Y, X))
+    item("（2）已知直线的点斜式方程是 %s＋2＝√3（%s＋1），那么此直线的斜率是"
+         "<span class=\"fill\"></span>，倾斜角是<span class=\"fill\"></span>．" % (Y, X))
+    item("3．写出下列直线的斜截式方程：")
+    item("（1）斜率是 %s，在 %s 轴上的截距是 −2；" % (fr("√3", "2"), Y))
+    item("（2）斜率是 −2，在 %s 轴上的截距是 4．" % Y)
+    item("4．判断下列各对直线是否平行或垂直：")
+    item("（1）%s：%s＝%s%s＋3，%s：%s＝%s%s−2；　　"
+         "（2）%s：%s＝%s%s，%s：%s＝−%s%s．"
+         % (L1, Y, fr("1", "2"), X, L2, Y, fr("1", "2"), X,
+            L1, Y, fr("5", "3"), X, L2, Y, fr("3", "5"), X))
 
     return out
 
