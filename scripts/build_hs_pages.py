@@ -167,6 +167,7 @@ BOOKS = [
             ("12.2.3", 69, 73, "直线的一般式方程"),
             ("12.3.1", 75, 77, "两条直线的交点坐标"),
             ("12.3.2", 77, 79, "两点间的距离公式"),
+            ("12.3.3", 79, 82, "点到直线的距离公式"),
         ],
         "summaries": [
             ("11", 50, 54, "小结 · 复习参考题"),
@@ -567,6 +568,8 @@ def _reshape(sec, blocks):
         return _reshape_231(blocks)
     if sec == "12.3.2":
         return _reshape_232(blocks)
+    if sec == "12.3.3":
+        return _reshape_233(blocks)
     if sec == "5.1":
         return _reshape_51(blocks)
     if sec == "5.2":
@@ -14613,6 +14616,219 @@ def _reshape_223(blocks):
     item("15．画出直线 %s：2%s−%s＋3＝0，并在直线 %s 外取若干点，将这些点的坐标代入 "
          "2%s−%s＋3，求它的值；观察有什么规律，并把这个规律表示出来．"
          % (L, X, Y, L, X, Y))
+
+    return out
+
+
+def _reshape_233(blocks):
+    """选必一 2.3.3 点到直线的距离公式（教材 第 74–77 页，PDF 79–82）。
+
+    本节的坏法：
+    ① 两套推导的公式在文本层碎成「分式 + figure 块」的混合串，垂足坐标
+       `B²x₀A-₂A+BBy₀₂-AC` 这种上下标错位一律重建；
+    ② 向量写法 `P<sup> </sup><sup> </sup>Q→`（PQ 后的箭头被拆成两个空上标加箭头）改走
+       `.vec`；单位向量 n 是黑体，走 `_vb`；
+    ③ 三张图（图 2.3-5 在探究框内、图 2.3-6 在页右上、图 2.3-7 在例 6 右上）按 bbox 贴回；
+    ④ 例 5／例 6 右侧的两个「问号」旁注（直线 l 有什么特性／你还有其他解法吗）走 `aside.note`。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def think(h):
+        boxraw("think", "思考", h)
+
+    def ex(no, stem):
+        raw('<div class="example"><p><span class="no">例 %s</span>'
+            '<span class="stem">%s</span></p></div>' % (no, stem))
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def note(h, tag="想一想"):
+        raw('<aside class="note"><b>%s</b><p>%s</p></aside>' % (tag, h))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
+        src = _crop(page, rect, name, pad=0, clean=clean)
+        body = '<img src="%s" alt="教材插图">' % src
+        if cap:
+            body += '<p class="figcap">%s</p>' % cap
+        style = 'float:right;width:%d%%;margin:.2em 0 .4em .9em' % w if float_ \
+            else ('width:%d%%' % w if w else '')
+        raw('<figure class="fig" style="%s">%s</figure>' % (style, body))
+
+    fr = _frac
+    frs = _frac_sm
+    frp = _frac_p
+    A_, B_ = "<i>A</i>", "<i>B</i>"
+    C_, X, Y = "<i>C</i>", "<i>x</i>", "<i>y</i>"
+    x0, y0 = "<i>x</i><sub>0</sub>", "<i>y</i><sub>0</sub>"
+    x1, y1 = "<i>x</i><sub>1</sub>", "<i>y</i><sub>1</sub>"
+    x2, y2 = "<i>x</i><sub>2</sub>", "<i>y</i><sub>2</sub>"
+    P_, Q_, M_ = "<i>P</i>", "<i>Q</i>", "<i>M</i>"
+    l_ = "<i>l</i>"
+    d_ = "<i>d</i>"
+    AB2 = "%s<sup>2</sup>+%s<sup>2</sup>" % (A_, B_)
+
+    def vec(*ls):
+        return '<span class="vec">%s</span>' % "".join(ls)
+
+    vPQ = vec("<i>P</i><i>Q</i>")
+    vPM = vec("<i>P</i><i>M</i>")
+    nvb = _vb("n")
+
+    # ---------------------------------------------- 2.3.3 开头（教材 74）
+    boxraw("explore", "探究",
+           '<p>如图 2.3-5，已知点 %s（%s，%s），直线 %s：%s%s＋%s%s＋%s＝0，如何求点 %s 到'
+           '直线 %s 的距离？</p>'
+           % (P_, x0, y0, l_, A_, X, B_, Y, C_, P_, l_))
+    fig(79, (413, 584, 520, 668), "s233a.png", "图 2.3-5", w=22, clean=True)
+    para("点 %s 到直线 %s 的距离，就是从点 %s 到直线 %s 的垂线段 <i>PQ</i> 的长度，其中 %s "
+         "是垂足（图 2.3-5）．因此，求出垂足 %s 的坐标，利用两点间的距离公式求出 |<i>PQ</i>|，"
+         "就可以得到点 %s 到直线 %s 的距离．" % (P_, l_, P_, l_, Q_, Q_, P_, l_))
+
+    # ---------------------------------------------- 解方程组法（教材 75）
+    para("设 %s≠0，%s≠0．由 <i>PQ</i>⊥%s，以及直线 %s 的斜率为 −%s，可得 %s 的垂线 "
+         "<i>PQ</i> 的斜率为 %s，因此，垂线 <i>PQ</i> 的方程为 %s−%s＝%s(%s−%s)，即 "
+         "%s%s−%s%s＝%s%s<sub>0</sub>−%s%s<sub>0</sub>．"
+         % (A_, B_, l_, l_, fr(A_, B_), l_, fr(B_, A_),
+            Y, y0, fr(B_, A_), X, x0, B_, X, A_, Y, B_, X, A_, Y))
+    para("解方程组")
+    eq(_sys(["%s%s＋%s%s＋%s＝0，" % (A_, X, B_, Y, C_),
+             "%s%s−%s%s＝%s%s<sub>0</sub>−%s%s<sub>0</sub>，"
+             % (B_, X, A_, Y, B_, X, A_, Y)],
+            tail='<span style="margin-left:2.6em">①</span>'))
+    para("得直线 %s 与 <i>PQ</i> 的交点坐标，即垂足 %s 的坐标为" % (l_, Q_))
+    eq("（%s，%s）．"
+       % (fr("%s<sup>2</sup>%s−%s%s%s−%s%s" % (B_, x0, A_, B_, y0, A_, C_),
+             "%s<sup>2</sup>+%s<sup>2</sup>" % (A_, B_)),
+          fr("−%s%s%s＋%s<sup>2</sup>%s−%s%s" % (A_, B_, x0, A_, y0, B_, C_),
+             "%s<sup>2</sup>+%s<sup>2</sup>" % (A_, B_))))
+    para("于是")
+    eq("|<i>PQ</i>|＝√(((%s<sup>2</sup>%s−%s%s%s−%s%s)/(%s)−%s<sub>0</sub>)<sup>2</sup>"
+       "＋((−%s%s%s＋%s<sup>2</sup>%s−%s%s)/(%s)−%s<sub>0</sub>)<sup>2</sup>)"
+       % (B_, x0, A_, B_, y0, A_, C_, AB2, X,
+          A_, B_, x0, A_, y0, B_, C_, AB2, Y))
+    eq("＝√((%s%s＋%s%s＋%s)<sup>2</sup>/(%s))＝%s．"
+       % (A_, x0, B_, y0, C_, AB2,
+          fr("|%s%s＋%s%s＋%s|" % (A_, x0, B_, y0, C_), "√(%s)" % AB2)))
+    para("因此，点 %s（%s，%s）到直线 %s：%s%s＋%s%s＋%s＝0 的距离"
+         % (P_, x0, y0, l_, A_, X, B_, Y, C_))
+    raw('<div class="lawbox">%s＝%s</div>'
+        % (d_, fr("|%s%s＋%s%s＋%s|" % (A_, x0, B_, y0, C_), "√(%s)" % AB2)))
+    para("可以验证，当 %s＝0，或 %s＝0 时，上述公式仍然成立．" % (A_, B_))
+
+    think("<p>上述方法中，我们根据点到直线距离的定义，将点到直线的距离转化为两点之间的距离，"
+          "思路自然但运算量较大．反思求解过程，你发现引起复杂运算的原因了吗？由此能否给出"
+          "简化运算的方法？</p>")
+    para("在上述方法中，若设垂足 %s 的坐标为（%s，%s），则" % (Q_, X, Y))
+    eq("|<i>PQ</i>|＝√((%s−%s<sub>0</sub>)<sup>2</sup>＋(%s−%s<sub>0</sub>)<sup>2</sup>)．"
+       '<span style="float:right">②</span>' % (X, X, Y, Y))
+    para("对于②式，你能给出它的几何意义吗？结合方程组①，能否直接求出 (%s−%s<sub>0</sub>)"
+         "<sup>2</sup>＋(%s−%s<sub>0</sub>)<sup>2</sup>，进而求出 |<i>PQ</i>| 呢？请你试一试！"
+         % (X, X, Y, Y))
+
+    # ---------------------------------------------- 向量投影法（教材 76）
+    boxraw("explore", "探究",
+           "<p>我们知道，向量是解决距离、角度问题的有力工具．能否用向量方法求点到直线的"
+           "距离？</p>")
+    fig(81, (388, 50, 512, 138), "s233b.png", "图 2.3-6", w=18, float_=True)
+    para("如图 2.3-6，点 %s 到直线 %s 的距离，就是向量 %s 的模．" % (P_, l_, vPQ))
+    para("设 %s（%s，%s）是直线 %s 上的任意一点，%s 是与直线 %s 的方向向量垂直的单位向量，"
+         "则 %s 是 %s 在 %s 上的投影向量，|%s|＝|%s·%s|．"
+         % (M_, X, Y, l_, nvb, l_, vPQ, vPM, nvb, vPQ, vPM, nvb))
+    think("<p>如何利用直线 %s 的方程得到与 %s 的方向向量垂直的单位向量 %s？</p>"
+          % (l_, l_, nvb))
+    para("设 %s（%s，%s），%s（%s，%s）是直线 %s：%s%s＋%s%s＋%s＝0 上的任意两点，则 %s＝"
+         "（%s−%s，%s−%s）是直线 %s 的方向向量．把 %s%s<sub>1</sub>＋%s%s<sub>1</sub>＋%s＝0，"
+         "%s%s<sub>2</sub>＋%s%s<sub>2</sub>＋%s＝0 两式相减，得 %s（%s−%s）＋%s（%s−%s）＝0．"
+         "由平面向量的数量积运算可知，向量（%s，%s）与向量（%s−%s，%s−%s）垂直．向量 "
+         "%s（%s，%s）就是与直线 %s 的方向向量垂直的一个单位向量．我们取 %s＝%s（%s，%s），"
+         "从而"
+         % (P_ + "<sub>1</sub>", x1, y1, P_ + "<sub>2</sub>", x2, y2, l_, A_, X, B_, Y, C_,
+            vec("<i>P</i><sub>1</sub><i>P</i><sub>2</sub>"),
+            x2, x1, y2, y1, l_, A_, X, B_, Y, C_, A_, X, B_, Y, C_,
+            A_, x2, x1, B_, y2, y1, A_, B_, x2, x1, y2, y1,
+            fr("1", "√(%s)" % AB2), A_, B_, l_, nvb, fr("1", "√(%s)" % AB2), A_, B_))
+    eq("%s·%s＝(%s−%s<sub>0</sub>，%s−%s<sub>0</sub>)·%s(%s，%s)"
+       % (vPM, nvb, X, X, Y, Y, fr("1", "√(%s)" % AB2), A_, B_))
+    eq("＝%s［%s(%s−%s<sub>0</sub>)＋%s(%s−%s<sub>0</sub>)］"
+       % (fr("1", "√(%s)" % AB2), A_, X, X, B_, Y, Y))
+    eq("＝%s(%s%s＋%s%s−%s%s<sub>0</sub>−%s%s<sub>0</sub>)．"
+       % (fr("1", "√(%s)" % AB2), A_, X, B_, Y, A_, X, B_, Y))
+    para("因为点 %s（%s，%s）在直线 %s 上，所以 %s%s＋%s%s＋%s＝0．所以 %s%s＋%s%s＝−%s．"
+         "代入上式，得" % (M_, X, Y, l_, A_, X, B_, Y, C_, A_, X, B_, Y, C_))
+    eq("%s·%s＝%s(−%s%s<sub>0</sub>−%s%s<sub>0</sub>−%s)．"
+       % (vPM, nvb, fr("1", "√(%s)" % AB2), A_, X, B_, Y, C_))
+    para("因此")
+    eq("|<i>PQ</i>|＝|%s|＝|%s·%s|＝%s．"
+       % (vPQ, vPM, nvb, fr("|%s%s<sub>0</sub>＋%s%s<sub>0</sub>＋%s|" % (A_, X, B_, Y, C_),
+                            "√(%s)" % AB2)))
+    think("<p>比较上述两种方法，第一种方法从定义出发，把问题转化为求两点间的距离，通过代数"
+          "运算得到结果，思路自然；第二种方法利用向量投影，通过向量运算求出结果，简化了运算．"
+          "除了上述两种方法，你还有其他推导方法吗？</p>")
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 例 5（教材 77）
+    ex("5", "求点 %s（−1，2）到直线 %s：3%s＝2 的距离．" % (P_, l_, X))
+    ana("将直线 %s 的方程写成 3%s−2＝0，再用点到直线的距离公式求解．" % (l_, X))
+    note("直线 %s 有什么特性？由此你能给出简便解法吗？" % l_)
+    sol("点 %s（−1，2）到直线 %s：3%s−2＝0 的距离" % (P_, l_, X))
+    eq("%s＝%s＝%s．" % (d_, fr("|3×(−1)−2|", "√(3<sup>2</sup>+0<sup>2</sup>)"),
+                       fr("5", "3")))
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 例 6（教材 77）
+    ex("6", "已知△<i>ABC</i> 的三个顶点分别是 %s（1，3），%s（3，1），%s（−1，0），求"
+            "△<i>ABC</i> 的面积．" % ("<i>A</i>", "<i>B</i>", "<i>C</i>"))
+    ana("由三角形面积公式可知，只要利用距离公式求出边 <i>AB</i> 的长和边 <i>AB</i> 上的高"
+        "即可．")
+    fig(82, (409, 193, 522, 309), "s233c.png", "图 2.3-7", w=22, float_=True)
+    sol("如图 2.3-7，设边 <i>AB</i> 上的高为 <i>h</i>，则")
+    eq("<i>S</i><sub>△<i>ABC</i></sub>＝%s|<i>AB</i>|<i>h</i>．" % fr("1", "2"))
+    eq("|<i>AB</i>|＝√((3−1)<sup>2</sup>＋(1−3)<sup>2</sup>)＝2√2．")
+    para("边 <i>AB</i> 上的高 <i>h</i> 就是点 %s 到直线 <i>AB</i> 的距离．"
+         % "<i>C</i>")
+    para("边 <i>AB</i> 所在直线 %s 的方程为" % l_)
+    eq("%s＝%s，" % (fr("%s−3" % Y, "1−3"), fr("%s−1" % X, "3−1")))
+    para("即 %s＋%s−4＝0．" % (X, Y))
+    para("点 %s（−1，0）到直线 %s：%s＋%s−4＝0 的距离" % ("<i>C</i>", l_, X, Y))
+    eq("<i>h</i>＝%s＝%s．"
+       % (fr("|−1+0−4|", "√(1<sup>2</sup>+1<sup>2</sup>)"), fr("5", "√2")))
+    para("因此，<i>S</i><sub>△<i>ABC</i></sub>＝%s×2√2×%s＝5．"
+         % (frp("1", "2"), frp("5", "√2")))
+    note("你还有其他解法吗？")
+    raw('<div style="clear:both"></div>')
+
+    # ---------------------------------------------- 练习（教材 77）
+    drill("练习")
+    item("1．求原点到下列直线的距离：")
+    item("（1）%s：3%s＋2%s−26＝0；　　（2）%s：%s＝%s．" % (l_, X, Y, l_, X, Y))
+    item("2．求下列点到直线的距离：")
+    item("（1）<i>A</i>（−2，3），　　%s：3%s＋4%s＋3＝0；" % (l_, X, Y))
+    item("（2）<i>B</i>（1，0），　　%s：√3%s＋%s−√3＝0；" % (l_, X, Y))
+    item("（3）<i>C</i>（1，−2），　　%s：4%s＋3%s＝0．" % (l_, X, Y))
+    item("3．已知点 %s（−1，2）到直线 %s：4%s−3%s＋%s＝0 的距离为 1，求 %s 的值．"
+         % (P_, l_, X, Y, C_, C_))
 
     return out
 
