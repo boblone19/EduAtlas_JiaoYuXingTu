@@ -2,7 +2,7 @@
 
 ## 1 锚点与科目归属
 
-Marble 上游计算课标最深 13 岁（UK Computing 到 KS3、ACARA Digital Technologies 到 6 年级、cbse-ctai 只到 Class V），高中段无码可挂（D-347 实测）。计算用预科池里的 **AP CSA（U1-U10，29 码）+ AP CSP（U1-U5，15 码）**，本层 **44/44 全认领**。
+Marble 上游计算课标最深 13 岁（UK Computing 到 KS3、ACARA Digital Technologies 到 6 年级、cbse-ctai 只到 Class V），高中段无码可挂（D-359 实测）。计算用预科池里的 **AP CSA（U1-U10，29 码）+ AP CSP（U1-U5，15 码）**，本层 **44/44 全认领**。
 
 与理科不同，这一科的 `subject` 就是上游的 `Computing`（计算本来是一科，不用挂到 Science 下）。
 

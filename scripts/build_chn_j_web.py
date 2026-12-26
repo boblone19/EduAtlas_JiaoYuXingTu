@@ -67,7 +67,12 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
             .replace("{{SIDENAV}}", (TPL / "sidenav.js").read_text(encoding="utf-8"))
             .replace("{{BOOK_TITLE}}", f"语文 <em>{name}</em>")
-            .replace("{{PAGE_SUB}}", esc(brief) + "　·　人教 2024 统编版"))
+            .replace("{{PAGE_SUB}}", esc(brief) + "　·　人教 2024 统编版")
+            .replace("{{HOME_LABEL}}", "语文")
+            .replace("{{BOOK_LABEL}}", name)
+            .replace("{{CURRENT_LABEL}}", f"语文 {name}")
+            .replace("{{RIGHT_LABEL}}", esc(brief) + "　·　人教 2024 统编版")
+            .replace("{{HOME_HREF}}", "../index.html"))
     html = html.replace("{{DATA_JSON}}",
                         json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     out = OUT / book
@@ -83,12 +88,14 @@ def retire_old_dir() -> None:
     for sub in [None] + [b for b, _, _ in BOOKS]:
         # 壳实际落在 _redirects/chn-j/ 下（册页壳还多一层 chn-g7a/），所以到 output/web/ 是 3 或 4 层
         up = "../../../" if sub is None else "../../../../"
-        target = up + "chn/index.html#jhs" if sub is None else f"{up}chn/{sub}/index.html"
+        # 初中 6 册 2026-12-26 已并进节页体系、老 `chn/<book>/index.html` 已删，
+        # 壳的目标改指新的册桥 `jr/chn/<book>/<book>-unit.html`（册架壳仍指 chn/index.html#jhs）。
+        target = up + "chn/index.html#jhs" if sub is None else f"{up}jr/chn/{sub}/{sub}-unit.html"
         path = os.path.join("output", "web", "_legacy", "_redirects", "chn-j",
                             "index.html" if sub is None else os.path.join(sub, "index.html"))
         write_stub(path, target,
                    f"初中语文已并进 <b>chn/</b>（{'六册册架' if sub is None else sub}）",
-                   label="chn/index.html")
+                   label="chn/index.html" if sub is None else f"jr/chn/{sub}/{sub}-unit.html")
     if OUT_OLD.exists():
         shutil.rmtree(OUT_OLD)
         print(f"删除旧目录 output/web/chn-j/（映射壳存进 _legacy/_redirects/chn-j/）")
@@ -97,6 +104,11 @@ def retire_old_dir() -> None:
 def main() -> None:
     n = 0
     for book, name, brief in BOOKS:
+        # 已并进节页体系的册（`output/web/jr/chn/<book>/<book>-unit.html` 在）不再生成老册页：
+        # 那批册的老页 2026-12-26 已删，这里再生成就是把它复活，册架上会出现两套入口。
+        if (ROOT / "output" / "web" / "jr" / "chn" / book / f"{book}-unit.html").exists():
+            print(f"{book}: 已并入节页体系（jr/chn/{book}/），跳过老册页")
+            continue
         st = build_book(book, name, brief)
         if st:
             n += 1

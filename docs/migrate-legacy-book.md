@@ -83,7 +83,46 @@
 >    按 PDF 实测重排为独立组（10 首连续 110–119），`gen_chn_pages.py` 的 `unit_prefix` 加「古诗词」→ 前缀 `9`，出 9.1–9.10 不撞号。
 > 5. 图片渲染**不要丢后台批跑**（后台沙箱写文件审核会把单页从 1s 拖到 26s，7 分钟只出 16 张），前台逐册/三册一批最稳（~60–90s/册）。
 >
-> 文本层这一层的口径（拼音映射、字号口径、逐字定位）见 `docs/textlayer.md`。
+> 文本层这一层的口径（拼音映射、字号口径、逐字定位、双栏间隙）见 `docs/textlayer.md`。
+>
+> **初中语文 6 册（`chn-g7a`–`chn-g9b`）全部完成**：产物落 `output/web/jr/chn/<book>/`（节页 249 个、单元页 35 张、册桥 6 张），
+> `output/web/chn/` 下 6 个初中目录的 `index.html` 已清零；册卡、门户、搜索一律走 `jr/chn/<book>/<book>-unit.html`。
+>
+> | 册 | 单元 | 节 | 页图 | 闸门 |
+> | --- | --- | --- | --- | --- |
+> | `chn-g7a` | 6 | 43 | 153 | 0 错 0 警 |
+> | `chn-g7b` | 6 | 44 | 173 | 0 错 0 警 |
+> | `chn-g8a` | 6 | 44 | 160 | 0 错 0 警 |
+> | `chn-g8b` | 6 | 43 | 154 | 0 错 0 警 |
+> | `chn-g9a` | 5（第六单元源缺） | 37 | 127 | 0 错 0 警 |
+> | `chn-g9b` | 6 | 38 | 146 | 0 错 0 警 |
+>
+> **初中语文和小学语文是两套源数据**：小学是 `extract_chinese.py` 的 `lessons/*.json` + `knowledge_index.json`；
+> 初中只有 `extract_chn_junior.py` 的 `outline.json`（单元 → items，`kind` = ke / 任务一·二·三 / 阅读综合实践 / 写作 /
+> 整本书阅读 / 专题学习活动 / 课外古诗词诵读 / 综合性学习 / 名著导读 / 口语交际），节页链路只认小学那套。
+> 所以先补一层**格式翻译**：`scripts/gen_chn_junior_toc.py` 把 outline 翻成 `toc.json` + `knowledge_index.json`
+> （ke 走 `X.N`，其余走 `X.r`/`X.r2`…；节范围 = 本条页 → 下一条页−1，末条用 `printed_end` → 下单元扉页−1 → 全册印刷页上限）。
+>
+> **初中链路（6 册通用）**：
+> `gen_chn_junior_toc.py <book>` → `gen_chn_pages.py <book>` → `gen_section_links.py <book>` → `gen_chn_textlayer.py <book>`
+> → `section_page.py <book>` → `build_chn_jr_web.py <book>` → `check_textlayer.py` + `check_section_links.py`。
+> （初中不跑 `build_chn_web.py`，见下面第 4 条。）
+>
+> **五处坑**：
+> 1. **pdf→印刷页偏移是 +7，不是小学的 +5**（`gen_chn_pages.py` 的 `BOOKS` 里初中 6 册 `off` 已改；照抄 +5 会让整册页图偏 2 页，只能整批重跑）。
+> 2. **`outline.page_count` 是 PDF 页数**：末条兜底要 `page_count - page_offset` 才是印刷页上限，否则 `doc[166]` 直接 `IndexError`（七上 166→153 页）。
+> 3. **节号排序要按页序**：`gen_section_links.py` 的 `sort_key` 原按 `order={"r":98,"b":97}`，会把 `1.r2/1.r3` 排到 `1.r` 前、
+>    把第五单元的「任务一 5.r」甩到单元末；改成 `(pages[0], pages[1], 章号, 字母+数字)` 即回到教材顺序。
+> 4. **老册页模板不同、注入孔不存在**：`build_chn_web.py` 靠 `id="units"` / `lessonOrder` / `renderSide` 注入，对初中老页直接报
+>    「注入孔没找到」。初中另写 `scripts/build_chn_jr_web.py`：直接 `import section_page`，用 `shell()`/`toc_for()`/`css_for()`
+>    出 `uN.html`（单元导语 + 节卡）与 `<book>-unit.html`（全册单元卡），左栏、顶栏、纸色、字号层级与节页同源；
+>    节页顶栏「单元页 ↗」走 `section_page.unit_href()`，它优先认 `<book>/<uid>.html`，正好命中这里产出的文件名，渲染器一行没改。
+> 5. **文本层闸门两处放宽**（`check_textlayer.py`）：① 顶部越界只拦「整段都在框外」（`y+h<0`）——「专题学习活动」「整本书阅读」
+>    这类栏目标签骑在裁切顶边上（y≈−0.02）；② 层数比对改成按「有字的页」计数——纯图片页（整本书阅读封面、古诗词插图）
+>    `lines` 为空、渲染器不挂 `<span class="tl">`，按总页数比会假报「图有 N 张只挂 N−1 层」。
+>
+> **九上第六单元源缺**：`outline.json` 的 `units[5]` 的 `items` 为空（源 PDF 这一单元串页成了九下《曹刿论战》等篇目），
+> toc 生成时直接跳过该单元（九上只有 5 个单元），`build_shelf.py` 的 g9a 册卡挂 flag「第六单元源缺」。换源后再补。
 >
 > **小学数学 12 册（g1a–g6b）全部完成**：`output/web/math/` 下 12 个数学册目录只剩 `addl-print.html`，`index.html` 已清零；
 > `output/web/math/index.html` 与 `output/web/index.html` 的 12 张数学卡片 / 年级表 chip 全部指向 `prim/math/<book>/<book>-unit.html`。
@@ -281,8 +320,8 @@ Remove-Item output\web\math\math-g3a\index.html -Force
 
 ## 附：还没迁的册
 
-小学数学 12 册里三上（`math-g3a`）、三下（`math-g3b`）、一上（`math-g1a`）、一下（`math-g1b`）、二上（`math-g2a`）、二下（`math-g2b`）已迁完；
-其余 6 册都还没做节页，初中 6 册也一样（先做节页，再回来跑这份清单）。
+小学数学 12 册已全部迁完；初中数学 7 册（含湘教借册）已迁完；语文 18 册（小学 12 + 初中 6）已迁完。
+剩下的是英语、物理、化学、生物、历史（各自先做节页，再回来跑这份清单）。
 一册的迁移成本主要在第 3 步之后的人工核对，脚本部分是三分钟的事。
 
 三下的额外经验（中年级、纯手写 DSL 的第一册）：
