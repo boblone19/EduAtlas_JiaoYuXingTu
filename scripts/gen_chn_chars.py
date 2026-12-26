@@ -141,6 +141,26 @@ def build(book: str) -> dict:
                 for ch in b.get("text") or "":
                     if is_han(ch) and ch not in seq:
                         seq.append(ch)
+        if not seq:
+            # 初中册没有 lessons 目录：直接从本节页文本层取汉字，按版面顺序（先 y 后 x）
+            runs = []
+            for pno in sec_pages(sec):
+                pg = (pt.get("pages") or {}).get(pno)
+                if not pg:
+                    continue
+                for ln in pg.get("lines") or []:
+                    for r in ln.get("runs") or []:
+                        if r.get("k") not in ("text", "title"):
+                            continue
+                        t = (r.get("t") or "").strip()
+                        if t:
+                            runs.append((round(float(r.get("y") or 0), 4),
+                                         round(float(r.get("x") or 0), 4), t))
+            runs.sort()
+            for _y, _x, t in runs:
+                for ch in t:
+                    if is_han(ch) and ch not in seq:
+                        seq.append(ch)
         rows = []
         for ch in seq:
             if ch in pair:

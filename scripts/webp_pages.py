@@ -13,10 +13,14 @@
     python scripts/webp_pages.py chn-g1a                 # 转换，PNG 先留着（对比用）
     python scripts/webp_pages.py chn-g1a --drop-png      # 转换并删掉 PNG（真瘦身）
     python scripts/webp_pages.py chn-g1a --q 88          # 调质量
+    python scripts/webp_pages.py chn-g1a --method 6      # 更慢更小（默认 4）
     python scripts/webp_pages.py chn-g1a --report        # 只看现状，不写文件
 
 PNG 删了也能恢复：`gen_chn_pages.py <book>` / `gen_jr_pages.py <book>` / `gen_g4_pages.py` 等
 页图生成器会按同一套裁切参数重出（口径见 docs/migrate-legacy-book.md）。
+
+method：libwebp 的编码档位，0 最快、6 最慢。6 在几册（如 chn-g8b）上出现过
+「几十分钟转不动一张」的情况，日常批量用 4；要极限压体积再单独对某册上 6。
 """
 from __future__ import annotations
 
@@ -45,23 +49,28 @@ def page_dirs(book: str) -> list[Path]:
     return out
 
 
-def convert(book: str, q: int, drop_png: bool, report: bool) -> None:
+def convert(book: str, q: int, drop_png: bool, report: bool, method: int = 4) -> None:
     dirs = page_dirs(book)
     if not dirs:
-        sys.exit(f"没找到 {book} 的页图目录（应该在 output/web/prim|jr/<科目>/{book}/img/{book}/）")
+        sys.exit(f"没找到 {book} 的页图目录（应该在 output/web/prim|jr/<科目>/{book}/img/<book>/）")
     tot_png = tot_webp = 0
-    n_conv = n_skip = 0
+    n_conv = n_skip = n_err = 0
     for d in dirs:
         pngs = sorted(d.glob("*.png"))
-        print(f"{d.relative_to(ROOT)}：{len(pngs)} 张")
-        for p in pngs:
+        print(f"{d.relative_to(ROOT)}：{len(pngs)} 张", flush=True)
+        for i, p in enumerate(pngs, 1):
             tot_png += p.stat().st_size
             if report:
                 continue
-            with Image.open(p) as im:
-                im = im.convert("RGB") if im.mode != "RGB" else im
-                buf = io.BytesIO()
-                im.save(buf, "WEBP", quality=q, method=6)
+            try:
+                with Image.open(p) as im:
+                    im = im.convert("RGB") if im.mode != "RGB" else im
+                    buf = io.BytesIO()
+                    im.save(buf, "WEBP", quality=q, method=method)
+            except Exception as e:  # 单张坏图不该拖死整册
+                n_err += 1
+                print(f"  ! {p.name}: {e}", flush=True)
+                continue
             data = buf.getvalue()
             wp = p.with_suffix(".webp")
             # 只有真省下空间才采用（个别纯色图 WebP 可能更大，那种留着 PNG）
@@ -74,6 +83,8 @@ def convert(book: str, q: int, drop_png: bool, report: bool) -> None:
             tot_webp += len(data)
             if drop_png:
                 p.unlink()
+            if i % 20 == 0:
+                print(f"  … {i}/{len(pngs)}", flush=True)
     if report:
         n_webp = sum(p.stat().st_size for d in dirs for p in d.glob("*.webp"))
         n_png_left = sum(p.stat().st_size for d in dirs for p in d.glob("*.png"))
@@ -81,7 +92,8 @@ def convert(book: str, q: int, drop_png: bool, report: bool) -> None:
               f"PNG 仍在盘上 {n_png_left / 1048576:.1f} MB")
         return
     left = sum(p.stat().st_size for d in dirs for p in d.glob("*.png"))
-    print(f"转换 {n_conv} 张、跳过 {n_skip} 张（WebP 不够小）")
+    print(f"转换 {n_conv} 张、跳过 {n_skip} 张（WebP 不够小）"
+          + (f"、出错 {n_err} 张" if n_err else ""))
     print(f"原 PNG {tot_png / 1048576:.1f} MB → 采用后合计 {tot_webp / 1048576:.1f} MB"
           f"（{tot_webp / max(tot_png, 1) * 100:.0f}%）" + ("；PNG 已删" if drop_png else f"；PNG 仍在盘上 {left / 1048576:.1f} MB"))
     if not drop_png:
@@ -92,10 +104,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("book")
     ap.add_argument("--q", type=int, default=86, help="WebP 质量（默认 86）")
+    ap.add_argument("--method", type=int, default=4, help="libwebp 编码档位 0–6（默认 4，6 最慢）")
     ap.add_argument("--drop-png", action="store_true", help="转换后删掉 PNG")
     ap.add_argument("--report", action="store_true", help="只报告现状")
     a = ap.parse_args()
-    convert(a.book, a.q, a.drop_png, a.report)
+    convert(a.book, a.q, a.drop_png, a.report, a.method)
 
 
 if __name__ == "__main__":
