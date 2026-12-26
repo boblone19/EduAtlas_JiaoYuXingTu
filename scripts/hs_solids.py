@@ -906,8 +906,102 @@ def s81p4() -> str:
     return wrap(W, H, "".join(s), "三角形 ABC")
 
 
+def s81x8() -> str:
+    """练习第 8 题：长方体 A′B′C′D′-ABCD 被平面截出的四边形 EFGH。
+
+    蓝色斜二测线稿（隐藏棱 A-D、D-D′、D-C 走蓝虚线），截面米色平涂、粉色描边：
+    E 在 A′B′ 上、H 在 D′C′ 上、G 在 C′C 上、F 在 B′B 上，其中 H-G 段被盒体挡住走粉虚线。
+    顶点核对：A′+C′=(342,115) 与 B′+D′=(341,120) 对齐，是平行四边形。
+    """
+    W, H = 346, 231
+    A, B, C, D = (28, 217), (253, 217), (317, 149), (88, 152)
+    A1, B1, C1, D1 = (30, 91), (252, 90), (312, 24), (89, 30)
+    E, F, G2, H2 = (177, 97), (250, 162), (310, 96), (240, 31)
+    s = [_pg([E, H2, G2, F], SUM_BEI, 0, fill=SUM_BEI)]
+    for a, b in ((A, B), (A, A1), (B, B1), (A1, B1), (B, C), (C, C1),
+                 (B1, C1), (D1, C1), (A1, D1)):
+        s.append(_ln(a, b, LINE_BLUE, 2.6))
+    for a, b in ((A, D), (D, D1), (D, C)):
+        s.append(_ln(a, b, LINE_BLUE, 2.4, "11 7"))
+    for a, b, dsh in ((E, H2, None), (H2, G2, "10 7"), (G2, F, None), (F, E, None)):
+        s.append(_ln(a, b, MAG, 3.0, dsh))
+    s += [_tx(10, 83, "A\u2032", "middle", 27),
+          _tx(266, 102, "B\u2032", "middle", 27),
+          _tx(315, 16, "C\u2032", "middle", 27),
+          _tx(86, 22, "D\u2032", "middle", 27),
+          _tx(6, 226, "A", "middle", 27),
+          _tx(268, 228, "B", "middle", 27),
+          _tx(330, 156, "C", "middle", 27),
+          _tx(64, 158, "D", "middle", 27),
+          _tx(172, 85, "E", "middle", 27),
+          _tx(230, 186, "F", "middle", 27),
+          _tx(330, 100, "G", "middle", 27),
+          _tx(247, 20, "H", "middle", 27)]
+    return wrap(W, H, "".join(s), "练习第 8 题 长方体被平面截出的四边形 EFGH")
+
+
+def _ellfill(cx, cy, rx, ry, color):
+    """实心椭圆（多边形拟合，配合 _arc 画前后半弧）。"""
+    n = 72
+    pts = [(cx + rx * math.cos(2 * math.pi * i / n),
+            cy + ry * math.sin(2 * math.pi * i / n)) for i in range(n)]
+    return _pg(pts, color, 0, fill=color)
+
+
+def s81x5() -> str:
+    """练习第 5 题：两幅组合体——(1) 圆锥与圆台同底相接，(2) 圆锥立在长方体顶面上。
+
+    两幅的底面椭圆都用米色平涂，前弧黑实线、后弧蓝虚线（后弧被体挡住）。
+    (2) 的长方体走斜二测，隐藏棱（左上、顶后、左后竖、底后、左下）全是蓝虚线，
+    顶面扁椭圆与底面四边形同色——与原图一致。
+    """
+    W, H = 432, 271
+    s = []
+    # ---- (1) 圆锥 + 圆台
+    P1, C1, R1, C2, R2 = (95, 3), (85, 115), (82, 20), (83, 185), (40, 11)
+    s.append(_ellfill(C1[0], C1[1], R1[0], R1[1], SUM_BEI))
+    s.append(_ellfill(C2[0], C2[1], R2[0], R2[1], SUM_BEI))
+    s.append(_arc(C1[0], C1[1], R1[0], R1[1], 0, 180, INK, 2.8))
+    s.append(_arc(C1[0], C1[1], R1[0], R1[1], 180, 360, LINE_BLUE, 2.6, "10 7"))
+    s.append(_arc(C2[0], C2[1], R2[0], R2[1], 0, 180, INK, 2.8))
+    s.append(_arc(C2[0], C2[1], R2[0], R2[1], 180, 360, LINE_BLUE, 2.6, "10 7"))
+    s.append(_ln(P1, (C1[0] - R1[0], C1[1]), INK, 2.8))
+    s.append(_ln(P1, (C1[0] + R1[0], C1[1]), INK, 2.8))
+    s.append(_ln((C1[0] - R1[0], C1[1]), (C2[0] - R2[0], C2[1]), INK, 2.8))
+    s.append(_ln((C1[0] + R1[0], C1[1]), (C2[0] + R2[0], C2[1]), INK, 2.8))
+    # ---- (2) 圆锥 + 长方体
+    FX0, FX1, FY0, FY1 = 229, 382, 146, 210      # 前面
+    DX, DY = 46, -23                             # 斜二测深度
+    BX0, BX1 = FX0 + DX, FX1 + DX
+    BY0, BY1 = FY0 + DY, FY1 + DY
+    EB = (328, 135, 100, 12)                     # 顶面扁椭圆
+    P2 = (329, 31)
+    s.append(_pg([(FX0, FY1), (FX1, FY1), (BX1, BY1), (BX0, BY1)], SUM_BEI, 0, fill=SUM_BEI))
+    s.append(_ellfill(EB[0], EB[1], EB[2], EB[3], SUM_BEI))
+    s.append(_arc(EB[0], EB[1], EB[2], EB[3], 0, 180, INK, 2.8))
+    s.append(_arc(EB[0], EB[1], EB[2], EB[3], 180, 360, LINE_BLUE, 2.6, "10 7"))
+    for a, b in (((FX0, FY0), (FX1, FY0)), ((FX0, FY0), (FX0, FY1)),
+                 ((FX0, FY1), (FX1, FY1)), ((FX1, FY0), (FX1, FY1)),
+                 ((FX1, FY0), (BX1, BY0)), ((FX1, FY1), (BX1, BY1)),
+                 ((BX1, BY0), (BX1, BY1))):
+        s.append(_ln(a, b, INK, 2.8))
+    for a, b in (((FX0, FY0), (BX0, BY0)), ((BX0, BY0), (BX1, BY0)),
+                 ((BX0, BY0), (BX0, BY1)), ((BX0, BY1), (BX1, BY1)),
+                 ((FX0, FY1), (BX0, BY1))):
+        s.append(_ln(a, b, LINE_BLUE, 2.6, "10 7"))
+    s.append(_ln(P2, (228, 145), INK, 2.8))
+    s.append(_ln(P2, (424, 124), INK, 2.8))
+    s.append(_ln(P2, (330, 147), INK, 2.8))
+    s.append(_ln(P2, (272, 125), LINE_BLUE, 2.6, "10 7"))
+    s += [_tx(85, 255, "(1)", "middle", 29),
+          _tx(328, 255, "(2)", "middle", 29)]
+    return wrap(W, H, "".join(s), "练习第 5 题 圆锥与圆台、圆锥与长方体")
+
+
 # ================================================================== 8.2 立体图形的直观图
 BLUE = "#2aa8e0"      # 教材里的青色坐标轴 / 母线
+LINE_BLUE = "#1a9be0"  # 8.1 练习线稿的蓝色（含隐藏棱虚线）
+SUM_BEI = "#f2dfc6"    # 8.1 练习第 8 题：截面米色平涂
 
 
 def _ln(a, b, color=INK, lw=LW, dash=None):
@@ -2190,6 +2284,8 @@ def s863t19() -> str:
 SUM_BLUE = "#a9e0f9"     # 第 4 题：四角浅蓝
 SUM_TAN1 = "#e3d3c6"     # 第 8 题：顶面浅棕
 SUM_TAN2 = "#cdb8ac"     # 第 8 题：前/右面深棕
+SUM_ORG = "#fee6c1"      # 第 7 题：斜棱柱顶面橙
+SUM_GRY = "#d0d2d4"      # 第 7 题：投影底面灰
 
 
 def _txr(x, y, t, fs=26, rot=-90, anchor="middle"):
@@ -2401,6 +2497,51 @@ def s8sumq14() -> str:
     return wrap(W, H, "".join(s), "复习参考题 第 14 题 四棱锥 P-ABCD", bg=None)
 
 
+def s8sumq7() -> str:
+    """复习参考题第 7 题：斜棱柱 ABCD-A′B′C′D′ 与它在平面 α 上的投影。
+
+    顶面 ABCD 是平行四边形（A+C 与 B+D 都落在 (562,151)，实测差 2px），底面
+    A′B′C′D′ 是压扁后的同形四边形——原图就是这样画的（投影到斜平面被压扁），
+    不按严格平移重排，以保持与原图一致的观感。DD′ 与 D′C′ 走洋红虚线，α 上边
+    被柱体挡住的一段（x 172→321）走黑虚线，其余三段实线。
+    """
+    W, H = 459, 296
+    A, B, C, D = (201, 75), (313, 123), (362, 78), (248, 26)
+    A2, B2, C2, D2 = (128, 253), (260, 248), (307, 204), (174, 204)
+    s = []
+    # 两块平涂：底面灰、顶面橙（左下列先画，顶面后画压在上层）
+    s.append(_pg([A2, B2, C2, D2], SUM_GRY, 0, fill=SUM_GRY))
+    s.append(_pg([A, B, C, D], SUM_ORG, 0, fill=SUM_ORG))
+    # 平面 α：上边中段被柱体遮住
+    s.append(_ln((135, 167), (10, 291), INK, 2.0))
+    s.append(_ln((10, 291), (324, 291), INK, 2.0))
+    s.append(_ln((449, 167), (324, 291), INK, 2.0))
+    s.append(_ln((135, 167), (172, 167), INK, 2.0))
+    s.append(_ln((172, 167), (321, 167), INK, 1.9, "9 7"))
+    s.append(_ln((321, 167), (449, 167), INK, 2.0))
+    # 柱体侧棱与底面
+    for a, b in ((A, A2), (B, B2), (C, C2)):
+        s.append(_ln(a, b, INK, 2.3))
+    s.append(_ln(D, D2, MAG, 2.6, "8 6"))
+    s.append(_ln(A2, B2, INK, 2.4))
+    s.append(_ln(B2, C2, INK, 2.2))
+    s.append(_ln(A2, D2, INK, 1.7))
+    s.append(_ln(D2, C2, MAG, 2.6, "8 6"))
+    # 顶面四边
+    for a, b in ((A, B), (B, C), (C, D), (D, A)):
+        s.append(_ln(a, b, INK, 2.3))
+    s += [_tx(239, 27, "D", "middle", 27),
+          _tx(184, 76, "A", "middle", 27),
+          _tx(377, 78, "C", "middle", 27),
+          _tx(311, 114, "B", "middle", 27),
+          _tx(104, 256, "A\u2032", "middle", 27),
+          _tx(272, 270, "B\u2032", "middle", 27),
+          _tx(327, 204, "C\u2032", "start", 27),
+          _tx(196, 192, "D\u2032", "middle", 27),
+          _tx(44, 283, "\u03b1", "middle", 28)]
+    return wrap(W, H, "".join(s), "复习参考题 第 7 题 斜棱柱在平面 α 上的投影", bg=None)
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
@@ -2408,6 +2549,7 @@ def main() -> None:
             ("s81-3.svg", s813()), ("s81-10.svg", s8110()), ("s81-11.svg", s8111()),
             ("s81-12.svg", s8112()), ("s81-13.svg", s8113()), ("s81-15.svg", s8115()),
             ("s81-x1.svg", s81x1()), ("s81-x9.svg", s81x9()), ("s81-p4.svg", s81p4()),
+            ("s81-x8.svg", s81x8()), ("s81-x5.svg", s81x5()),
             ("s81-4.svg", s814()),
             ("s82-3.svg", s823()), ("s82-7.svg", s827()), ("s82-8.svg", s828()),
             ("s82-9.svg", s829()), ("s82-x7.svg", s82x7()), ("s82-6.svg", s826()),
@@ -2434,7 +2576,8 @@ def main() -> None:
             ("s863-t11.svg", s863t11()), ("s863-t12.svg", s863t12()),
             ("s863-t14.svg", s863t14()), ("s863-t15.svg", s863t15()),
             ("s863-t18.svg", s863t18()), ("s863-t19.svg", s863t19()),
-            ("s8sum-q4.svg", s8sumq4()), ("s8sum-q8.svg", s8sumq8()),
+            ("s8sum-q4.svg", s8sumq4()), ("s8sum-q7.svg", s8sumq7()),
+            ("s8sum-q8.svg", s8sumq8()),
             ("s8sum-q9.svg", s8sumq9()), ("s8sum-q11.svg", s8sumq11()),
             ("s8sum-q12.svg", s8sumq12()), ("s8sum-q13.svg", s8sumq13()),
             ("s8sum-q14.svg", s8sumq14())]
