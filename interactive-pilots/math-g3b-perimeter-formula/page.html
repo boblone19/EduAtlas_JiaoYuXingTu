@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>长方形和正方形的周长 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .t-title { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-note { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-note-strong { font: 600 27px var(--font-sans); fill: var(--text-1); }
+#figure .t-read { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .answer-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .panel-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .kind-name { font: 700 42px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .kind-sub { font: 600 23px var(--font-sans); fill: var(--text-2); text-anchor: middle; }
+#figure .attr-k { font: 600 22px var(--font-sans); fill: var(--text-2); }
+#figure .tbl-cell { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .lab { font: 700 24px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .lab.sm { font-size: 20px; font-weight: 600; fill: var(--text-2); }
+#figure .lab.halo { paint-order: stroke; stroke: var(--page, #f3f5f9); stroke-width: 5px; stroke-linejoin: round; }
+#figure .opt-box { fill: #ffffff; stroke: #c6d0e0; stroke-width: 2.5; }
+#figure .opt-box:hover { stroke: var(--brand, #2D55B2); }
+#figure .opt-hit { fill: transparent; cursor: pointer; }
+.bd-controls { gap: 10px; padding-left: 20px; padding-right: 20px; }
+.bd-btn:disabled { opacity: .4; cursor: default; }
+.bd-controls .bd-seg button { min-width: 0; padding: 0 14px; font-size: 22px; }
+.bd-controls .bd-btn { min-width: 0; padding: 0 18px; font-size: 22px; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">长方形和正方形的周长</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 3.4</button>
+        <span class="bd-reading" id="read-main" hidden>
+          <span class="bd-reading-name" id="read-name"></span>
+          <span class="bd-reading-value" id="read-v">0</span>
+          <span class="bd-reading-unit" id="read-u"></span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage">
+      <svg id="figure" role="img" aria-label="长方形和正方形的周长互动课件">
+        <g id="scene"></g>
+      </svg>
+    </main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">①长方形周长</button>
+        <button type="button">②正方形周长</button>
+        <button type="button">③练一练</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s1">
+        <div class="bd-seg" id="m1-seg" role="radiogroup" aria-label="算法">
+          <button type="button" aria-checked="true">连加</button>
+          <button type="button">简便算法</button>
+        </div>
+        <button class="bd-btn" type="button" id="s1-step">加一条边</button>
+        <button class="bd-btn" type="button" id="s1-zero">重来</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s2" hidden>
+        <button class="bd-btn" type="button" id="s2-step">下一步</button>
+        <button class="bd-btn" type="button" id="s2-zero">重来</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s3" hidden>
+        <button class="bd-btn" type="button" id="s3-zero">再做一次</button>
+      </div>
+      <button class="bd-btn" type="button" id="reset"></button>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+var INIT = { scene: 0, m1: 'add', step1: 0, step2: 0, opt: null, wrong: [], done: false };
+var state = JSON.parse(JSON.stringify(INIT));
+
+var svg = $('figure'), scene = $('scene'), L = null;
+var measureCtx = null;
+var FONT_STACK = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+var INK = '#26324a', BLUE = '#2D55B2', GRAY = '#9aa7bd', GREEN = '#1a9e57', ORANGE = '#e08a2b', RED = '#E8645A';
+var C_LONG = '#4C9BE8', C_WIDE = '#5BBF8A';
+
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  var fs = a['font-size']; delete a['font-size'];
+  var fill = a.fill; delete a.fill;
+  var el = svgEl(parent, 'text', a, cls, str);
+  if (fs !== undefined) el.style.fontSize = fs + 'px';
+  if (fill !== undefined) el.style.fill = fill;
+  return el;
+}
+function mtext(x, y, str, cls, attrs) { return text(scene, x, y, str, cls, attrs); }
+function card(x, y, w, h) { svgEl(scene, 'rect', { x: x, y: y, width: w, height: h, rx: 20 }, 'card-bg'); }
+function mrect(x, y, w, h, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, width: w, height: h, rx: 16 }, attrs || {});
+  return svgEl(scene, 'rect', a, cls || '');
+}
+function measureW(str, fs, weight) {
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  measureCtx.font = (weight || 600) + ' ' + fs + 'px ' + FONT_STACK;
+  return measureCtx.measureText(str).width;
+}
+function wrapText(str, maxW, fs, weight) {
+  var lines = [], cur = '';
+  for (var i = 0; i < str.length; i++) {
+    var test = cur + str[i];
+    if (cur && measureW(test, fs, weight) > maxW) { lines.push(cur); cur = str[i]; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function fitText(x, y, str, cls, maxW, fs, attrs, weight) {
+  var wgt = weight || (cls.indexOf('strong') >= 0 ? 700 : (cls.indexOf('note') >= 0 ? 400 : 600));
+  var f = fs;
+  while (f > 17 && measureW(str, f, wgt) > maxW) f -= 1;
+  return mtext(x, y, str, cls, Object.assign({ 'font-size': f }, attrs || {}));
+}
+function rightCard(kindName, sub) {
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, kindName, 'kind-name', { 'font-size': 40 });
+  mtext(1270, 170, sub, 'kind-sub');
+}
+
+// ── 场景① 长方形 6×4 ──
+var R1 = { x: 180, y: 255, w: 360, h: 240 };
+var E1 = [
+  { x1: 180, y1: 495, x2: 540, y2: 495, c: C_LONG, tag: '长 6' }, // 底
+  { x1: 540, y1: 255, x2: 540, y2: 495, c: C_WIDE, tag: '宽 4' }, // 右
+  { x1: 180, y1: 255, x2: 540, y2: 255, c: C_LONG, tag: '长 6' }, // 顶
+  { x1: 180, y1: 255, x2: 180, y2: 495, c: C_WIDE, tag: '宽 4' }  // 左
+];
+function render1() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '长方形的周长：长 6 厘米、宽 4 厘米', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '切换算法，点「下一步」，看两种算法怎样得到 20 厘米。', 't-note', { 'text-anchor': 'start' });
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 176, '一个长方形有 2 条长和 2 条宽', 't-note-strong', { 'text-anchor': 'start' });
+
+  // 底图形
+  svgEl(scene, 'rect', { x: R1.x, y: R1.y, width: R1.w, height: R1.h, fill: '#eef3fb', stroke: '#c3cede', 'stroke-width': 4 });
+  var step = state.step1, mode = state.m1;
+  var activeCount = mode === 'add' ? step : (step === 0 ? 0 : step === 1 ? 2 : 4);
+  E1.forEach(function (e, i) {
+    var on = i < activeCount;
+    svgEl(scene, 'line', {
+      x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2,
+      stroke: on ? e.c : '#c3cede', 'stroke-width': on ? 9 : 4, 'stroke-linecap': 'round'
+    });
+  });
+  // 尺寸标注
+  mtext(360, 530, '6 厘米', 'lab halo', { 'font-size': 24, fill: C_LONG });
+  mtext(158, 382, '4 厘米', 'lab halo', { 'text-anchor': 'end', 'font-size': 24, fill: C_WIDE });
+
+  // 算式卡
+  mrect(580, 250, 300, 250, 'answer-bg');
+  mtext(730, 296, mode === 'add' ? '连加算法' : '简便算法', 't-note', { 'font-size': 22 });
+  var expr, note;
+  if (mode === 'add') {
+    expr = ['先量一条长……', '6', '6 ＋ 4', '6 ＋ 4 ＋ 6', '6＋4＋6＋4＝20（厘米）'][step];
+    note = step === 4 ? '四条边长度相加' : '按顺序把四条边加起来';
+  } else {
+    expr = ['想一想：有几组（长＋宽）？', '6 ＋ 4 ＝ 10（厘米）', '（6＋4）×2＝20（厘米）'][step];
+    note = ['2 条长、2 条宽', '先算一组长＋宽', '两组这样的长度'][step];
+  }
+  fitText(730, 372, expr, 't-read', 264, step === 4 || (mode === 'easy' && step === 2) ? 24 : 27,
+    { fill: (step === (mode === 'add' ? 4 : 2)) ? GREEN : INK }, 700);
+  mtext(730, 430, note, 'lab sm', { 'font-size': 20, fill: BLUE });
+  if (mode === 'easy' && step === 2) {
+    mtext(730, 468, '长方形周长＝（长＋宽）×2', 'lab sm', { 'font-size': 19, fill: GREEN });
+  }
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 656, '长方形的周长＝（长＋宽）×2，也可以把四条边连加。', 't-read', 780, 24, { 'text-anchor': 'start' }, 700);
+  fitText(104, 695, '因为有 2 条长和 2 条宽，先算一组（长＋宽），再乘 2。', 't-note', 780, 22, { 'text-anchor': 'start' }, 400);
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '本例：（6＋4）×2＝20（厘米），连加也是 20 厘米。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '计算周长前先看清长、宽的单位是否相同。', 't-note', 820, 21, {}, 400);
+
+  rightCard('长方形周长', '（长＋宽）×2');
+  mtext(1004, 252, '为什么可以乘 2？', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 200, 'answer-bg');
+  ['长方形有 2 条长、2 条宽；', '一组「长＋宽」是 6＋4＝10；', '两组就是 10×2＝20（厘米）。'].forEach(function (t, i) {
+    mtext(1032, 322 + i * 48, t, 't-read', { 'text-anchor': 'start', 'font-size': 23 });
+  });
+  mtext(1004, 500, '两种算法', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 516, 532, 324, 'answer-bg');
+  var lines = wrapText('连加：长＋宽＋长＋宽；简便：（长＋宽）×2。结果相同，简便算法更快。', 476, 23, 400);
+  lines.forEach(function (ln, i) { mtext(1032, 570 + i * 40, ln, 't-read', { 'text-anchor': 'start', 'font-size': 23 }); });
+  mtext(1032, 742, '注意：周长是长度，', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+  mtext(1032, 774, '单位用厘米、米等。', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+}
+
+// ── 场景② 正方形 5×5 ──
+function render2() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '正方形的周长：边长 5 厘米', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '点「下一步」，看四条相等的边怎样计算。', 't-note', { 'text-anchor': 'start' });
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 176, '正方形的 4 条边都相等', 't-note-strong', { 'text-anchor': 'start' });
+
+  var x = 180, y = 240, s = 280, step = state.step2;
+  svgEl(scene, 'rect', { x: x, y: y, width: s, height: s, fill: '#eef3fb', stroke: '#c3cede', 'stroke-width': 4 });
+  var sqEdges = [
+    { x1: x, y1: y + s, x2: x + s, y2: y + s },
+    { x1: x + s, y1: y, x2: x + s, y2: y + s },
+    { x1: x, y1: y, x2: x + s, y2: y },
+    { x1: x, y1: y, x2: x, y2: y + s }
+  ];
+  sqEdges.forEach(function (e, i) {
+    svgEl(scene, 'line', {
+      x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2,
+      stroke: step >= 1 ? C_LONG : '#c3cede', 'stroke-width': step >= 1 ? 9 : 4, 'stroke-linecap': 'round'
+    });
+  });
+  mtext(x + s / 2, y + s + 32, '5 厘米', 'lab halo', { 'font-size': 24, fill: C_LONG });
+
+  mrect(520, 250, 360, 250, 'answer-bg');
+  mtext(700, 296, '计算过程', 't-note', { 'font-size': 22 });
+  var expr2 = ['先看四条边……', '5＋5＋5＋5＝20（厘米）', '5 × 4＝20（厘米）', '正方形周长＝边长×4'][step];
+  fitText(700, 372, expr2, 't-read', 320, step === 3 ? 26 : 27, { fill: step === 3 ? GREEN : INK }, 700);
+  var note2 = ['四条边一样长', '连加', '4 个 5 相加，可以用乘法', '边长是 5 厘米，周长 20 厘米'][step];
+  mtext(700, 430, note2, 'lab sm', { 'font-size': 20, fill: BLUE });
+  if (step === 3) mtext(700, 468, '正方形是特殊的长方形', 'lab sm', { 'font-size': 19, fill: GREEN });
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 656, '正方形的周长＝边长×4。', 't-read', 780, 25, { 'text-anchor': 'start' }, 700);
+  fitText(104, 695, '因为 4 条边都相等，连加可以写成乘法。', 't-note', 780, 22, { 'text-anchor': 'start' }, 400);
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '例：边长 5 厘米，周长 5×4＝20（厘米）。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '如果边长是 6 分米，周长就是 24 分米。', 't-note', 820, 21, {}, 400);
+
+  rightCard('正方形周长', '边长 × 4');
+  mtext(1004, 252, '和长方形的关系', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 200, 'answer-bg');
+  ['正方形的 4 条边都相等；', '它是长和宽相等的长方形；', '所以也能用（边长＋边长）×2，', '结果同样是边长×4。'].forEach(function (t, i) {
+    mtext(1032, 318 + i * 42, t, 't-read', { 'text-anchor': 'start', 'font-size': 22 });
+  });
+  mtext(1004, 500, '记忆小窍门', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 516, 532, 324, 'answer-bg');
+  var lines2 = wrapText('长方形记「两长两宽」：（长＋宽）×2；正方形记「四条等边」：边长×4。', 476, 23, 400);
+  lines2.forEach(function (ln, i) { mtext(1032, 570 + i * 40, ln, 't-read', { 'text-anchor': 'start', 'font-size': 23 }); });
+  mtext(1032, 742, '算完后用连加检查一遍，', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+  mtext(1032, 774, '避免漏边或算错。', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+}
+
+// ── 场景③ 练一练 ──
+var OPTS = [
+  { k: 'A', v: '8 米', ok: false, why: '8 米只是一组「长＋宽」，还要再乘 2。' },
+  { k: 'B', v: '16 米', ok: true, why: '（5＋3）×2＝16（米），正确！' },
+  { k: 'C', v: '15 米', ok: false, why: '15 米是 5×3，那是面积的思路，不是周长。' }
+];
+function render3() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '练一练：花坛的周长', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '先想清楚有几条长、几条宽，再选答案。', 't-note', { 'text-anchor': 'start' });
+  mrect(80, 132, 840, 470, 'panel-bg');
+  fitText(500, 208, '一个长方形花坛，长 5 米，宽 3 米。它的周长是多少米？', 't-read', 780, 26, {}, 700);
+
+  var x0 = 125, cw = 230, gap = 30, y = 250, ch = 120;
+  OPTS.forEach(function (o, i) {
+    var x = x0 + i * (cw + gap);
+    var isWrong = state.wrong.indexOf(o.k) >= 0;
+    var isRight = state.done && o.ok;
+    var fill = '#ffffff', stroke = '#c6d0e0', sw = 2.5;
+    if (isRight) { fill = '#e7f7ee'; stroke = GREEN; sw = 3.5; }
+    else if (isWrong) { fill = '#fdf0e6'; stroke = ORANGE; sw = 3.5; }
+    else if (state.done) { fill = '#f4f6f9'; stroke = '#dde3ec'; }
+    mrect(x, y, cw, ch, '', { fill: fill, stroke: stroke, 'stroke-width': sw, rx: 16 });
+    var labelColor = isRight ? GREEN : (isWrong ? ORANGE : BLUE);
+    var valueColor = isRight ? GREEN : (isWrong ? ORANGE : INK);
+    mtext(x + 34, y + 52, o.k, 'lab', { 'font-size': 26, fill: labelColor });
+    mtext(x + cw / 2 + 14, y + 74, o.v, 'kind-name', { 'font-size': 40, fill: valueColor });
+    svgEl(scene, 'rect', { x: x, y: y, width: cw, height: ch, rx: 16, 'class': 'opt-hit', 'data-opt': o.k });
+  });
+
+  // 反馈区
+  mrect(125, 408, 750, 150, 'answer-bg');
+  if (state.done) {
+    var ro = OPTS.filter(function (q) { return q.ok; })[0];
+    mtext(500, 462, '回答正确 ✓', 't-read', { 'font-size': 28, fill: GREEN });
+    fitText(500, 508, ro.why, 't-read', 700, 23, { fill: INK }, 600);
+    fitText(500, 544, '周长＝（5＋3）×2＝16（米）', 't-note', 700, 22, { fill: GREEN }, 600);
+  } else if (state.wrong.length) {
+    var lastWrong = state.opt || state.wrong[state.wrong.length - 1];
+    var wo = OPTS.filter(function (q) { return q.k === lastWrong; })[0];
+    mtext(500, 462, '再想一想', 't-read', { 'font-size': 28, fill: ORANGE });
+    fitText(500, 508, wo.why, 't-read', 700, 23, { fill: INK }, 600);
+    mtext(500, 544, '换一个答案再试一次。', 't-note', { 'font-size': 21, fill: BLUE });
+  } else {
+    mtext(500, 470, '点一个答案试一试', 't-read', { 'font-size': 26, fill: GRAY });
+    mtext(500, 514, '提示：长方形有 2 条长和 2 条宽。', 't-note', { 'font-size': 22 });
+  }
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 656, '解决周长问题，先找图形的边，再选对算法。', 't-read', 780, 24, { 'text-anchor': 'start' }, 600);
+  fitText(104, 695, '长方形用（长＋宽）×2，正方形用边长×4。', 't-note', 780, 22, { 'text-anchor': 'start' }, 400);
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '注意单位：花坛用「米」，书本边长常用「厘米」。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '周长是一周的长度，不要和面积混淆。', 't-note', 820, 21, {}, 400);
+
+  rightCard('解题步骤', '先想边，再计算');
+  mtext(1004, 252, '花坛题这样想', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 220, 'answer-bg');
+  ['① 长方形：2 条长、2 条宽；', '② 长 5 米、宽 3 米；', '③（5＋3）×2＝16（米）。'].forEach(function (t, i) {
+    mtext(1032, 324 + i * 54, t, 't-read', { 'text-anchor': 'start', 'font-size': 23 });
+  });
+  mtext(1004, 520, '易混提醒', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 536, 532, 304, 'answer-bg');
+  var lines = wrapText('8 米只是一组长＋宽；15 米是 5×3，属于面积思路。周长要把一周的边都算上。', 476, 23, 400);
+  lines.forEach(function (ln, i) { mtext(1032, 590 + i * 40, ln, 't-read', { 'text-anchor': 'start', 'font-size': 23 }); });
+  mtext(1032, 760, '答完可以用连加验证：', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+  mtext(1032, 792, '5＋3＋5＋3＝16（米）。', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+}
+
+// ── 调度 ──
+function syncSegs() {
+  function mark(id, idx) {
+    $(id).querySelectorAll('button').forEach(function (b, i) {
+      b.setAttribute('aria-checked', i === idx ? 'true' : 'false');
+    });
+  }
+  mark('scene-seg', state.scene);
+  mark('m1-seg', state.m1 === 'add' ? 0 : 1);
+}
+function draw() {
+  scene.textContent = '';
+  L = { unit: 1, X: function (x) { return x; }, Y: function (y) { return y; } };
+  svg.setAttribute('viewBox', '0 0 1600 880');
+  $('ctrl-s1').hidden = state.scene !== 0;
+  $('ctrl-s2').hidden = state.scene !== 1;
+  $('ctrl-s3').hidden = state.scene !== 2;
+  $('read-main').hidden = false;
+  syncSegs();
+
+  if (state.scene === 0) {
+    $('hint').textContent = '切换算法并分步演示长方形周长';
+    $('read-name').textContent = '算法';
+    $('read-v').textContent = state.m1 === 'add' ? '连加' : '简便';
+    $('read-u').textContent = '';
+    var max1 = state.m1 === 'add' ? 4 : 2;
+    $('s1-step').textContent = state.step1 >= max1 ? '重新演示' : '下一步';
+    render1();
+  } else if (state.scene === 1) {
+    $('hint').textContent = '分步演示正方形周长';
+    $('read-name').textContent = '步骤';
+    $('read-v').textContent = state.step2;
+    $('read-u').textContent = ' / 3';
+    $('s2-step').textContent = state.step2 >= 3 ? '重新演示' : '下一步';
+    render2();
+  } else {
+    $('hint').textContent = '点击选项，判断花坛的周长';
+    $('read-name').textContent = '作答';
+    $('read-v').textContent = state.done ? '正确' : (state.wrong.length ? '再试' : '未选');
+    $('read-u').textContent = (state.wrong.length && !state.done) ? ('已试 ' + state.wrong.length + ' 次') : '';
+    render3();
+  }
+}
+
+toggles($('scene-seg'), function (i) { state.scene = i; draw(); });
+toggles($('m1-seg'), function (i) { state.m1 = i === 0 ? 'add' : 'easy'; state.step1 = 0; draw(); });
+
+scene.addEventListener('click', function (e) {
+  var hit = e.target.closest ? e.target.closest('[data-opt]') : null;
+  if (!hit) return;
+  var k = hit.getAttribute('data-opt');
+  if (state.done || state.wrong.indexOf(k) >= 0) return;
+  var picked = OPTS.filter(function (q) { return q.k === k; })[0];
+  state.opt = k;
+  if (picked.ok) { state.done = true; }
+  else { state.wrong.push(k); }
+  draw();
+});
+
+$('s1-step').addEventListener('click', function () {
+  var max1 = state.m1 === 'add' ? 4 : 2;
+  state.step1 = state.step1 >= max1 ? 0 : state.step1 + 1;
+  draw();
+});
+$('s1-zero').addEventListener('click', function () { state.step1 = 0; draw(); });
+$('s2-step').addEventListener('click', function () { state.step2 = state.step2 >= 3 ? 0 : state.step2 + 1; draw(); });
+$('s2-zero').addEventListener('click', function () { state.step2 = 0; draw(); });
+$('s3-zero').addEventListener('click', function () { state.opt = null; state.wrong = []; state.done = false; draw(); });
+
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>
