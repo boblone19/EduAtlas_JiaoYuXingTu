@@ -3607,7 +3607,7 @@ def _reshape_81(blocks):
     # ── 正文 p104–p111 ───────────────────────────────────────────────────────
     note(0)
     para(2)
-    src = crop(104, 60, 352, 545, 542, "s81-1.png")
+    src = crop(104, 60, 352, 545, 542, "s81-1.webp")
     box(3, [box_para(3),
             '<figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.1-1"></figure>'
             % (src, wof(src))])
@@ -3664,7 +3664,7 @@ def _reshape_81(blocks):
 
     drill()
     sub(39)
-    band(108, 60, 126, 545, 232, "s81-p1.png", None, "（第 1 题）")
+    band(108, 60, 126, 545, 232, "s81-p1.webp", None, "（第 1 题）")
     for i in (44, 45, 46, 47):
         sub(i)
     para(48)
@@ -3696,7 +3696,7 @@ def _reshape_81(blocks):
 
     hh("8. 简单组合体")
     para(74)
-    band(110, 60, 421, 545, 532, "s81-14.png", None,
+    band(110, 60, 421, 545, 532, "s81-14.webp", None,
          "（1）%s（2）%s（3）%s（4）" % (NB * 6, NB * 6, NB * 7))
     cap("图 8.1-14")
     para(79)
@@ -3709,9 +3709,9 @@ def _reshape_81(blocks):
 
     drill()
     sub(87)
-    band(111, 60, 414, 545, 514, "s81-p2.png", None, "（第 1 题）")
+    band(111, 60, 414, 545, 514, "s81-p2.webp", None, "（第 1 题）")
     sub(92)
-    band(111, 60, 562, 340, 680, "s81-p3.png", None, "（第 2 题）")
+    band(111, 60, 562, 340, 680, "s81-p3.webp", None, "（第 2 题）")
     band(111, 345, 548, 474, 652, "s81-p4.png", None, "（第 3 题）")
     sub(99)
     sub(100)
@@ -3724,9 +3724,9 @@ def _reshape_81(blocks):
     sub(103)
     band(112, 418, 105, 526, 196, "s81-x1.png", None, "（第 1 题）")
     sub(104)
-    band(112, 78, 196, 440, 412, "s81-x2.png", None, "（第 2 题）")
+    band(112, 78, 196, 440, 412, "s81-x2.webp", None, "（第 2 题）")
     sub(115)
-    band(112, 78, 454, 524, 533, "s81-x3.png", None, "（第 3 题）")
+    band(112, 78, 454, 524, 533, "s81-x3.webp", None, "（第 3 题）")
     sub(119)
     band(112, 78, 570, 290, 675, "s81-x4.png", None, "（第 4 题）")
     sub(124)
@@ -3736,7 +3736,7 @@ def _reshape_81(blocks):
     for i in (130, 131, 132, 133, 134):
         sub(i)
     sub(135)
-    band(113, 78, 210, 524, 373, "s81-x7.png", None, "（第 7 题）")
+    band(113, 78, 210, 524, 373, "s81-x7.webp", None, "（第 7 题）")
     sub(142)
     band(113, 80, 437, 330, 522, "s81-x8.png", None, "（第 8 题）")
     band(113, 340, 437, 474, 522, "s81-x9.png", None, "（第 9 题）")
