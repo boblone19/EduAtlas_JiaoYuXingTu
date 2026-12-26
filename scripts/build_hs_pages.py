@@ -247,6 +247,8 @@ BOOKS = [
             ("17.5", 88, 92, "正态分布"),
             ("18.1.1", 98, 101, "变量的相关关系"),
             ("18.1.2", 101, 109, "样本相关系数"),
+            ("18.2.1", 110, 112, "一元线性回归模型"),
+            ("18.2.2", 112, 125, "一元线性回归模型参数的最小二乘估计"),
         ],
         "summaries": [
             ("16", 41, 43, "小结 · 复习参考题"),
@@ -676,6 +678,10 @@ def _reshape(sec, blocks):
         return _reshape141b2(blocks)
     if sec == "15.3.2":
         return _reshape1532b2(blocks)
+    if sec == "18.2.2":
+        return _body1822b2(blocks)
+    if sec == "18.2.1":
+        return _body1821b2(blocks)
     if sec == "18.1.2":
         return _body1812b2(blocks)
     if sec == "18.1.1":
@@ -42326,6 +42332,890 @@ def _body1812b2(blocks):
          "村庄，其中 3 个村庄附近栖息的天鹅较多，婴儿出生率也较高；2 个村庄附近栖息的"
          "天鹅较少，婴儿的出生率也较低．有人认为婴儿出生率和天鹅数之间存在相关关系，并"
          "得出一个结论：天鹅能够带来孩子．你同意这个结论吗？为什么？")
+
+    return out
+
+def _body1821b2(blocks):
+    """选必三 8.2.1 一元线性回归模型（教材 第 105–107 页上半，PDF 110–112 上半）。
+
+    本节是 8.2 组的开头：印组标题「8.2　一元线性回归模型及其应用」+ 两段右缩导语，再接
+    8.2.1 正文（表 8.2-1 十四对父子身高 → 图 8.2-1 散点图绕排 → 思考框 → 不能用函数刻画 →
+    一元线性回归模型与式 (1) 方程组、右侧「为什么假设 E(e)=0」旁注 → 术语段 → 子总体解释 →
+    思考框 → 产生随机误差的三条原因 → 练习 1–3）。页标题由注册表给，不另印小节行。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h, style=' style="text-align:center"'):
+        raw('<p class="eq"%s>%s</p>' % (style, h))
+
+    def boxraw(kind, tag, inner, extra=""):
+        raw('<div class="box %s"%s><div class="tag">%s</div>%s</div>'
+            % (kind, extra, tag, inner))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def figc(src, cap, style):
+        body = '<img src="' + src + '" alt="教材插图">'
+        if cap:
+            body += '<p class="figcap">' + cap + '</p>'
+        raw('<figure class="fig" style="' + style + '">' + body + '</figure>')
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def grid(rows, width="88%", fs=".96em", mode="col"):
+        h = ['<table style="width:%s;border-collapse:collapse;margin:.5em auto;'
+             'font-size:%s">' % (width, fs)]
+        for ri, r in enumerate(rows):
+            tds = []
+            for i, c in enumerate(r):
+                if mode == "all":
+                    bg = "background:#d7d9ec;" if (ri == 0 or i == 0) else ""
+                elif mode == "row":
+                    bg = "background:#d7d9ec;" if ri == 0 else ""
+                else:
+                    bg = "background:#d7d9ec;" if i == 0 else ""
+                tds.append('<td style="border:1px solid #8a8fb0;text-align:center;'
+                           'padding:.24em .3em;%s">%s</td>' % (bg, c))
+            h.append("<tr>" + "".join(tds) + "</tr>")
+        h.append("</table>")
+        return "".join(h)
+
+    x, y = "<i>x</i>", "<i>Y</i>"
+    xi, yi = "<i>x</i><sub><i>i</i></sub>", "<i>y</i><sub><i>i</i></sub>"
+
+    # ================================================ 组标题 + 导语
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.4em">'
+        '<p style="text-align:left;text-indent:0;font-size:1.18em;font-weight:700;'
+        'color:#1a6f6a;margin:0 0 .8em">8.2　一元线性回归模型及其应用</p>'
+        '<p class="intro">通过前面的学习我们已经了解到，根据成对样本数据的散点图和样本'
+        '相关系数，可以推断两个变量是否存在相关关系、是正相关还是负相关，以及线性相关'
+        '程度的强弱等．进一步地，如果能像建立函数模型刻画两个变量之间的确定性关系那样，'
+        '通过建立适当的统计模型刻画两个随机变量的相关关系，那么我们就可以利用这个模型'
+        '研究两个变量之间的随机关系，并通过模型进行预测．</p>'
+        '<p class="intro">下面我们研究当两个变量线性相关时，如何利用成对样本数据建立'
+        '统计模型，并利用模型进行预测的问题．</p></div>')
+
+    # ================================================ 表 8.2-1 + 图 8.2-1
+    para("生活经验告诉我们，儿子的身高与父亲的身高不仅线性相关，而且还是正相关，即父亲"
+         "的身高较高时，儿子的身高通常也较高．为了进一步研究两者之间的关系，有人调查了"
+         "某所高校 14 名男大学生的身高及其父亲的身高，得到的数据如表 8.2-1 所示．")
+    raw('<p style="text-align:center;text-indent:0;font-weight:700;font-size:.96em;'
+        'margin:.9em 0 .2em">表 8.2-1</p>'
+        + grid([["编号", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12",
+                 "13", "14"],
+                ["父亲身高/cm", "174", "170", "173", "169", "182", "172", "180", "172",
+                 "168", "166", "182", "173", "164", "180"],
+                ["儿子身高/cm", "176", "176", "170", "170", "185", "176", "178", "174",
+                 "170", "168", "178", "172", "165", "182"]], width="100%", fs=".84em",
+          mode="all"))
+
+    raw('<figure class="fig" style="float:right;width:54%;margin:.6em 0 1em 1.4em">'
+        '<img src="img/t821.png" alt="教材插图"><p class="figcap">图 8.2-1</p></figure>')
+    para("利用前面表示数据的方法，以横轴表示父亲身高、纵轴表示儿子身高建立直角坐标系，"
+         "再将表 8.2-1 中的成对样本数据表示为散点图，如图 8.2-1 所示．可以发现，散点大致"
+         "分布在一条从左下角到右上角的直线附近，表明儿子身高和父亲身高线性相关．利用统计"
+         "软件，求得样本相关系数为 <i>r</i>≈0.886，表明儿子身高和父亲身高正线性相关，"
+         "且相关程度较高．")
+    raw('<div style="clear:both"></div>')
+
+    boxraw("think", "思考",
+           '<p class="sub" style="text-indent:2em">根据表 8.2-1 中的数据，儿子身高和父亲'
+           '身高这两个变量之间的关系可以用函数模型刻画吗？</p>')
+
+    para("在表 8.2-1 的数据中，存在父亲身高相同，而儿子身高不同的情况．例如，第 6 个和"
+         "第 8 个观测的父亲身高均为 172&nbsp;cm，而对应的儿子身高分别为 176&nbsp;cm 和 "
+         "174&nbsp;cm；同样，第 3，4 两个观测中，儿子身高都是 170&nbsp;cm，而父亲身高"
+         "分别为 173&nbsp;cm 和 169&nbsp;cm．可见儿子身高和父亲身高之间不是函数关系，"
+         "也就不能用函数模型刻画．")
+    para("图 8.2-1 中的散点大致分布在一条直线附近，表明儿子身高和父亲身高这两个变量之间"
+         "有较强的线性相关关系，因此我们可以用一次函数来刻画父亲身高对儿子身高的影响，"
+         "而把影响儿子身高的其他因素，如母亲身高、生活环境、饮食习惯等作为随机误差，得到"
+         "刻画两个变量之间关系的线性回归模型．其中，随机误差是一个随机变量．")
+    para("用 " + x + " 表示父亲身高，" + y + " 表示儿子身高，<i>e</i> 表示随机误差．"
+         "假定随机误差 <i>e</i> 的均值为 0，方差为与父亲身高无关的定值 <i>σ</i><sup>2</sup>，"
+         "则它们之间的关系可以表示为")
+
+    # ================================================ 式 (1) 方程组
+    raw('<div class="eq" style="display:flex;justify-content:center;align-items:stretch">'
+        '<svg viewBox="0 0 10 46" preserveAspectRatio="none" '
+        'style="width:10px;height:100%;display:block;flex:0 0 auto">'
+        '<path d="M8.4 .8 Q2.2 .8 2.2 7.6 L2.2 17.6 Q2.2 23 .6 23 '
+        'Q2.2 23 2.2 28.4 L2.2 38.4 Q2.2 45.2 8.4 45.2" fill="none" '
+        'stroke="#1c1c1c" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>'
+        '<span style="padding-left:.5em;text-align:left;line-height:2">' + y
+        + '＝<i>bx</i>＋<i>a</i>＋<i>e</i>，<br>E(<i>e</i>)＝0，D(<i>e</i>)＝'
+        '<i>σ</i><sup>2</sup>．</span>'
+        '<span style="align-self:center;margin-left:2.2em">（1）</span></div>')
+
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">为什么假设 '
+         'E(<i>e</i>)＝0，而不假设其为某个不为 0 的常数？</p>')
+    raw('<div style="clear:both"></div>')
+
+    para("我们称（1）式为 " + y + " 关于 " + x + " 的<b>一元线性回归模型</b>"
+         "（simple linear regression model）．其中，" + y + " 称为<b>因变量</b>或"
+         "<b>响应变量</b>，" + x + " 称为<b>自变量</b>或<b>解释变量</b>；<i>a</i> 和 "
+         "<i>b</i> 为模型的未知参数，<i>a</i> 称为截距参数，<i>b</i> 称为斜率参数；"
+         "<i>e</i> 是 " + y + " 与 <i>bx</i>＋<i>a</i> 之间的随机误差．模型中的 " + y
+         + " 也是随机变量，其值虽然不能由变量 " + x + " 的值确定，但是却能表示为 "
+         "<i>bx</i>＋<i>a</i> 与 <i>e</i> 的和（叠加），前一部分由 " + x + " 所确定，"
+         "后一部分是随机的．如果 <i>e</i>＝0，那么 " + y + " 与 " + x + " 之间的关系就"
+         "可用一元线性函数模型来描述．")
+    para("对于父亲身高 " + x + " 和儿子身高 " + y + " 的一元线性回归模型（1），可以解释为"
+         "父亲身高为 " + xi + " 的所有男大学生的身高组成一个子总体，该子总体的均值为 "
+         "<i>bx</i><sub><i>i</i></sub>＋<i>a</i>，即该子总体的均值与父亲身高是线性函数"
+         "关系．而对于父亲身高为 " + xi + " 的某一名男大学生，他的身高 " + yi
+         + " 并不一定为 <i>bx</i><sub><i>i</i></sub>＋<i>a</i>，它仅是该子总体中的一个"
+         "观测值，这个观测值与均值有一个误差项 <i>e</i><sub><i>i</i></sub>＝" + yi
+         + "－(<i>bx</i><sub><i>i</i></sub>＋<i>a</i>)．")
+
+    boxraw("think", "思考",
+           '<p class="sub" style="text-indent:2em">你能结合具体实例解释产生模型（1）中'
+           '随机误差项的原因吗？</p>')
+
+    para("在研究儿子身高与父亲身高的关系时，产生随机误差 <i>e</i> 的原因有：")
+    item("（1）除父亲身高外，其他可能影响儿子身高的因素，比如母亲身高、生活环境、饮食"
+         "习惯和锻炼时间等；")
+    item("（2）在测量儿子身高时，由于测量工具、测量精度所产生的测量误差；")
+    item("（3）实际问题中，我们不知道儿子身高和父亲身高的相关关系是什么，可以利用一元"
+         "线性回归模型来近似这种关系，这种近似也是产生随机误差 <i>e</i> 的原因．")
+
+    # ================================================ 练习
+    drill("练习")
+    item("1．说明函数模型与回归模型的区别，并分别举出两个应用函数模型和回归模型的例子．")
+    item("2．在一元线性回归模型（1）中，参数 <i>b</i> 的含义是什么？")
+    item("3．将图 8.2-1 中的点按父亲身高的大小次序用折线连起来，所得到的图象是一个"
+         "折线图，可以用这条折线表示儿子身高和父亲身高之间的关系吗？")
+
+    return out
+
+def _body1822b2(blocks):
+    """选必三 8.2.2 一元线性回归模型参数的最小二乘估计（教材 第 107 页下半–120 页，
+    PDF 112 下半–125）。含探究/思考/观察框、图 8.2-2～8.2-17、例题（树高与胸径）、
+    问题（百米飞人，非线性回归 ①②）、R²、练习与习题 8.2。"""
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h, big=False):
+        raw('<p class="sub"%s>%s</p>' % (' style="text-indent:0"' if big else "", h))
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def eqs(lines, ind="4.2em"):
+        raw('<div class="eq" style="text-align:left;padding-left:%s;line-height:2.2">%s</div>'
+            % (ind, "<br>".join(lines)))
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def exerc(name):
+        raw('<div class="exerc"><h2>%s</h2></div>' % name)
+
+    def figc(src, cap, style):
+        body = '<img src="' + src + '" alt="教材插图">'
+        if cap:
+            body += '<p class="figcap">' + cap + '</p>'
+        raw('<figure class="fig" style="' + style + '">' + body + '</figure>')
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def grid(rows, width="88%", fs=".94em", mode="row", head=1):
+        h = ['<table style="width:%s;border-collapse:collapse;margin:.5em auto;'
+             'font-size:%s">' % (width, fs)]
+        for ri, r in enumerate(rows):
+            tds = []
+            for i, c in enumerate(r):
+                if mode == "all":
+                    bg = "background:#d7d9ec;" if (ri < head or i == 0) else ""
+                elif mode == "row":
+                    bg = "background:#d7d9ec;" if ri < head else ""
+                else:
+                    bg = "background:#d7d9ec;" if i == 0 else ""
+                tds.append('<td style="border:1px solid #8a8fb0;text-align:center;'
+                           'padding:.22em .28em;%s">%s</td>' % (bg, c))
+            h.append("<tr>" + "".join(tds) + "</tr>")
+        h.append("</table>")
+        return "".join(h)
+
+    def body(txt):
+        raw('<div class="example"><span class="no">例</span>'
+            '<span class="stem">' + txt + '</span></div>')
+
+    def sol(h):
+        raw('<p class="sol"><span class="lead">解：</span>%s</p>' % h)
+
+    def ana(h):
+        raw('<p class="sol"><span class="lead">分析：</span>%s</p>' % h)
+
+    def cap(t):
+        raw('<p style="text-align:center;text-indent:0;font-weight:700;font-size:.94em;'
+        'margin:.9em 0 .2em">%s</p>' % t)
+
+    x, y = "<i>x</i>", "<i>Y</i>"
+    xi, yi = "<i>x</i><sub><i>i</i></sub>", "<i>y</i><sub><i>i</i></sub>"
+    xb, yb = "<i>x&#772;</i>", "<i>y&#772;</i>"
+    yh = "ŷ"
+    SIG = "∑"
+
+    # ==================================================== 节首 + 探究
+    para("在一元线性回归模型中，表达式 " + y + "＝<i>bx</i>＋<i>a</i>＋<i>e</i> 刻画的"
+         "是变量 " + y + " 与变量 " + x + " 之间的线性相关关系，其中参数 <i>a</i> 和 "
+         "<i>b</i> 未知，需要根据成对样本数据进行估计．由模型的建立过程可知，参数 "
+         "<i>a</i> 和 <i>b</i> 刻画了变量 " + y + " 与变量 " + x + " 的线性关系，因此"
+         "通过成对样本数据估计这两个参数，相当于寻找一条适当的直线，使表示成对样本数据"
+         "的这些散点在整体上与这条直线最接近．")
+
+    boxraw("explore", "探究",
+           '<p class="sub" style="text-indent:2em">利用散点图 8.2-1 找出一条直线，使各散点'
+           '在整体上与此直线尽可能接近．</p>')
+
+    para("有的同学可能会想，可以采用测量的方法，先画出一条直线，测量出各点与它的距离，"
+         "然后移动直线，到达一个使距离的和最小的位置．测量出此时的斜率和截距，就可得到"
+         "一条直线，如图 8.2-2 所示．")
+
+    raw('<div style="display:flex;gap:3%;justify-content:center;align-items:flex-start;'
+        'margin:1.2em 0 .6em">'
+        '<figure class="fig" style="flex:0 0 48%;margin:0"><img src="img/t822.png" '
+        'alt="教材插图"><p class="figcap">图 8.2-2</p></figure>'
+        '<figure class="fig" style="flex:0 0 48%;margin:0"><img src="img/t823.png" '
+        'alt="教材插图"><p class="figcap">图 8.2-3</p></figure></div>')
+
+    para("有的同学可能会想，可以在图中选择这样的两点画直线，使得直线两侧的点的个数基本"
+         "相同，把这条直线作为所求直线，如图 8.2-3 所示．")
+
+    figc("img/t824.png", "图 8.2-4", "width:52%;margin:1.2em auto")
+
+    para("还有的同学会想，在散点图中多取几对点，确定出几条直线的方程，再分别求出这些"
+         "直线的斜率、截距的平均数，将这两个平均数作为所求直线的斜率和截距如图 8.2-4 "
+         "所示．")
+    para("同学们不妨去实践一下，看看这些方法是不是真的可行．")
+    para("上面这些方法虽然有一定的道理，但比较难操作，我们需要另辟蹊径．")
+    para("先进一步明确我们面临的任务：从成对样本数据出发，用数学的方法刻画“从整体上"
+         "看，各散点与直线最接近”．")
+
+    raw('<figure class="fig" style="float:right;width:52%;margin:.4em 0 1em 1.4em">'
+        '<img src="img/t825.png" alt="教材插图"><p class="figcap">图 8.2-5</p></figure>')
+    para("我们通常会想到利用点到直线 <i>y</i>＝<i>bx</i>＋<i>a</i> 的“距离”来刻画散点"
+         "与该直线的接近程度，然后用所有“距离”之和刻画所有样本观测数据与该直线的接近"
+         "程度．我们设满足一元线性回归模型的两个变量的 <i>n</i> 对样本数据为 ("
+         + xi + "，" + yi + ")，(" + "<i>x</i><sub>2</sub>，<i>y</i><sub>2</sub>)，…，("
+         "<i>x</i><sub><i>n</i></sub>，<i>y</i><sub><i>n</i></sub>)，由 " + yi
+         + "＝<i>bx</i><sub><i>i</i></sub>＋<i>a</i>＋<i>e</i><sub><i>i</i></sub>"
+         "(<i>i</i>＝1，2，…，<i>n</i>)，得 |" + yi + "－(<i>bx</i><sub><i>i</i></sub>"
+         "＋<i>a</i>)|＝|<i>e</i><sub><i>i</i></sub>|．显然 |<i>e</i><sub><i>i</i></sub>|"
+         "越小，表示点(" + xi + "，" + yi + ")与点(" + xi + "，<i>bx</i><sub><i>i</i>"
+         "</sub>＋<i>a</i>)的“距离”越小，即样本数据点离直线 <i>y</i>＝<i>bx</i>＋<i>a</i> "
+         "的竖直距离越小，如图 8.2-5 所示．特别地，当 <i>e</i><sub><i>i</i></sub>＝0 时，"
+         "表示点(" + xi + "，" + yi + ")在这条直线上．")
+    raw('<div style="clear:both"></div>')
+
+    para("因此，可以用这 <i>n</i> 个竖直距离之和")
+    eq(SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>|" + yi + "－(<i>bx</i><sub><i>i</i>"
+       "</sub>＋<i>a</i>)|")
+    para("来刻画各样本观测数据与直线 <i>y</i>＝<i>bx</i>＋<i>a</i> 的“整体接近程度”．")
+    para("在实际应用中，因为绝对值使得计算不方便，所以人们通常用各散点到直线的竖直距离"
+         "的平方之和")
+    eq("<i>Q</i>＝" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>(" + yi +
+       "－<i>bx</i><sub><i>i</i></sub>－<i>a</i>)<sup>2</sup>")
+    para("来刻画“整体接近程度”．")
+    para("在上式中，" + xi + "，" + yi + "(<i>i</i>＝1，2，3，…，<i>n</i>) 是已知的成对"
+         "样本数据，所以 <i>Q</i> 由 <i>a</i> 和 <i>b</i> 所决定，即它是 <i>a</i> 和 "
+         "<i>b</i> 的函数．因为 <i>Q</i> 还可以表示为 " + SIG
+         + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup><i>e</i><sub><i>i</i></sub><sup>2"
+         "</sup>，即它是随机误差的平方和，这个和当然越小越好，所以我们取使 <i>Q</i> "
+         "达到最小的 <i>a</i> 和 <i>b</i> 的值，作为截距和斜率的估计值．")
+    para("下面利用成对样本数据求使 <i>Q</i> 取最小值的 <i>a</i>，<i>b</i>．")
+    para("记 " + xb + "＝<span style=\"display:inline-block;text-align:center;"
+         "vertical-align:-.6em;font-size:.9em\"><span style=\"border-bottom:1px solid "
+         "currentColor;padding:0 .3em\">1</span><br><span style=\"padding:0 .3em\"><i>n</i>"
+         "</span></span>" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>"
+         + xi + "，" + yb + "＝<span style=\"display:inline-block;text-align:center;"
+         "vertical-align:-.6em;font-size:.9em\"><span style=\"border-bottom:1px solid "
+         "currentColor;padding:0 .3em\">1</span><br><span style=\"padding:0 .3em\"><i>n</i>"
+         "</span></span>" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>"
+         + yi + "．因为")
+
+    # ==================================================== Q 的配方推导（p109）
+    eqs([
+        "<i>Q</i>(<i>a</i>，<i>b</i>)＝" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>("
+        + yi + "－<i>bx</i><sub><i>i</i></sub>－<i>a</i>)<sup>2</sup>",
+        "＝" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>[" + yi + "－<i>bx</i><sub>"
+        "<i>i</i></sub>－(" + yb + "－<i>b</i>" + xb + ")＋(" + yb + "－<i>b</i>" + xb
+        + ")－<i>a</i>]<sup>2</sup>",
+        "＝" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>[(" + yi + "－" + yb + ")－"
+        "<i>b</i>(" + xi + "－" + xb + ")＋(" + yb + "－<i>b</i>" + xb + ")－<i>a</i>]"
+        "<sup>2</sup>",
+        "＝" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>[(" + yi + "－" + yb + ")－"
+        "<i>b</i>(" + xi + "－" + xb + ")]<sup>2</sup>＋2" + SIG + "<sub><i>i</i>＝1</sub>"
+        "<sup><i>n</i></sup>[(" + yi + "－" + yb + ")－<i>b</i>(" + xi + "－" + xb
+        + ")]×[(" + yb + "－<i>b</i>" + xb + ")－<i>a</i>]＋<i>n</i>[(" + yb + "－<i>b</i>"
+        + xb + ")－<i>a</i>]<sup>2</sup>，",
+    ])
+    para("注意到")
+    eqs([
+        SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>[(" + yi + "－" + yb + ")－<i>b</i>("
+        + xi + "－" + xb + ")](" + yb + "－<i>b</i>" + xb + "－<i>a</i>)",
+        "＝(" + yb + "－<i>b</i>" + xb + "－<i>a</i>)" + SIG + "<sub><i>i</i>＝1</sub>"
+        "<sup><i>n</i></sup>[(" + yi + "－" + yb + ")－<i>b</i>(" + xi + "－" + xb + ")]",
+        "＝(" + yb + "－<i>b</i>" + xb + "－<i>a</i>)[" + SIG + "<sub><i>i</i>＝1</sub>"
+        "<sup><i>n</i></sup>(" + yi + "－" + yb + ")－<i>b</i>" + SIG
+        + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>(" + xi + "－" + xb + ")]",
+        "＝(" + yb + "－<i>b</i>" + xb + "－<i>a</i>)[(<i>n</i>" + yb + "－<i>n</i>" + yb
+        + ")－<i>b</i>(<i>n</i>" + xb + "－<i>n</i>" + xb + ")]",
+        "＝0，",
+    ], ind="6em")
+    para("所以")
+    eq("<i>Q</i>(<i>a</i>，<i>b</i>)＝" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>[("
+       + yi + "－" + yb + ")－<i>b</i>(" + xi + "－" + xb + ")]<sup>2</sup>＋<i>n</i>(" + yb
+       + "－<i>b</i>" + xb + "－<i>a</i>)<sup>2</sup>．")
+    para("上式右边各项均为非负数，且前 <i>n</i> 项与 <i>a</i> 无关．所以，要使 <i>Q</i> "
+         "取到最小值，<i>n</i>(" + yb + "－<i>b</i>" + xb + "－<i>a</i>)<sup>2</sup> 的值应"
+         "为 0，即 <i>a</i>＝" + yb + "－<i>b</i>" + xb + "．此时")
+    eqs([
+        "<i>Q</i>(<i>a</i>，<i>b</i>)＝" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>[("
+        + yi + "－" + yb + ")－<i>b</i>(" + xi + "－" + xb + ")]<sup>2</sup>",
+        "＝<i>b</i><sup>2</sup>" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>(" + xi
+        + "－" + xb + ")<sup>2</sup>－2<i>b</i>" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i>"
+        "</sup>(" + xi + "－" + xb + ")(" + yi + "－" + yb + ")＋" + SIG
+        + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>(" + yi + "－" + yb + ")<sup>2</sup>．",
+    ])
+    para("上式是关于 <i>b</i> 的二次函数，因此要使 <i>Q</i> 取得最小值，当且仅当 <i>b</i> "
+         "的取值为")
+    eq("<i>b&#770;</i>＝<span style=\"display:inline-block;vertical-align:middle;"
+       "text-align:center;font-size:.95em\"><span style=\"display:block;"
+       "border-bottom:1px solid currentColor;padding:0 .3em\">" + SIG
+       + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>(" + xi + "－" + xb + ")(" + yi + "－"
+       + yb + ")</span><span style=\"display:block;padding:0 .3em\">" + SIG
+       + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>(" + xi + "－" + xb
+       + ")<sup>2</sup></span></span>．")
+    para("综上，当 <i>a</i>，<i>b</i> 的取值为")
+    raw('<div class="eq" style="display:flex;justify-content:center;align-items:stretch">'
+        '<svg viewBox="0 0 10 46" preserveAspectRatio="none" '
+        'style="width:10px;height:100%;display:block;flex:0 0 auto">'
+        '<path d="M8.4 .8 Q2.2 .8 2.2 7.6 L2.2 17.6 Q2.2 23 .6 23 Q2.2 23 2.2 28.4 '
+        'L2.2 38.4 Q2.2 45.2 8.4 45.2" fill="none" stroke="#1c1c1c" stroke-width="1.3" '
+        'vector-effect="non-scaling-stroke"/></svg>'
+        '<span style="padding-left:.5em;text-align:left;line-height:2.1">'
+        '<i>b&#770;</i>＝<span style="display:inline-block;vertical-align:middle;'
+        'text-align:center;font-size:.95em"><span style="display:block;'
+        'border-bottom:1px solid currentColor;padding:0 .3em">' + SIG
+        + '<sub><i>i</i>＝1</sub><sup><i>n</i></sup>(' + xi + '－' + xb + ')(' + yi + '－'
+        + yb + ')</span><span style="display:block;padding:0 .3em">' + SIG
+        + '<sub><i>i</i>＝1</sub><sup><i>n</i></sup>(' + xi + '－' + xb + ')<sup>2</sup>'
+        '</span></span>，<br><i>a&#770;</i>＝' + yb + '－<i>b&#770;</i>' + xb
+        + '</span><span style="align-self:center;margin-left:2.2em">（2）</span></div>')
+    para("时，<i>Q</i> 达到最小．")
+
+    # ==================================================== 经验回归方程（p110）
+    para("我们将 " + yh + "＝<i>b&#770;x</i>＋<i>a&#770;</i> 称为 " + y + " 关于 " + x
+         + " 的<b>经验回归方程</b>，也称<b>经验回归函数</b>或<b>经验回归公式</b>，其图形"
+         "称为<b>经验回归直线</b>．这种求经验回归方程的方法叫做<b>最小二乘法</b>，求得的 "
+         "<i>b&#770;</i>，<i>a&#770;</i> 叫做 <i>b</i>，<i>a</i> 的<b>最小二乘估计</b>"
+         "（least squares estimate）．")
+
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">这里的“二乘”'
+         '是平方的意思．</p>')
+
+    para("对于表 8.2-1 中的数据，利用公式（2）可以计算出 <i>b&#770;</i>＝0.839，"
+         "<i>a&#770;</i>＝28.957，得到儿子身高 " + y + " 关于父亲身高 " + x
+         + " 的经验回归方程为")
+    eq(yh + "＝0.839<i>x</i>＋28.957，")
+    para("相应的经验回归直线如图 8.2-6 所示．")
+
+    raw('<figure class="fig" style="float:left;width:50%;margin:.4em 1.6em 1em 0">'
+        '<img src="img/t826.png" alt="教材插图"><p class="figcap">图 8.2-6</p></figure>')
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">利用统计软件'
+         '求经验回归模型，有些电子表格软件可以用数据分析中的“回归”分析工具或通过'
+         '“添加趋势线”得到；R 软件可以用函数 lm 计算参数的最小二乘估计结果．</p>')
+    raw('<div style="clear:both"></div>')
+
+    boxraw("think", "思考",
+           '<p class="sub" style="text-indent:2em">当 <i>x</i>＝176 时，' + yh
+           + '≈177．如果一位父亲的身高为 176&nbsp;cm，他儿子长大成人后的身高一定是 '
+           '177&nbsp;cm 吗？为什么？</p>')
+
+    raw('<figure class="fig" style="float:right;width:40%;margin:.2em 0 .8em 1.4em">'
+        '<aside class="note" style="float:none;width:auto;margin:0">'
+        '<p style="text-indent:0;text-align:left;font-size:.92em;margin:0">'
+        '英国著名统计学家高尔顿（F．Galton，1822—1911）把这种后代的身高向中间值靠近的'
+        '趋势称为“回归现象”．后来，人们把由一个或多个变量的变化去推测另一个变量的变化'
+        '的方法称为回归分析．</p></aside></figure>')
+    para("显然不一定，因为还有其他影响儿子身高的因素，父亲身高不能完全决定儿子身高．不过，"
+         "我们可以作出推测，当父亲身高为 176&nbsp;cm 时，儿子身高一般在 177&nbsp;cm 左右．")
+    raw('<div style="clear:both"></div>')
+    para("实际上，如果把这所学校父亲身高为 176&nbsp;cm 的所有儿子身高作为一个子总体，"
+         "那么 177&nbsp;cm 是这个子总体的均值的估计值．")
+    para("这里的经验回归方程 " + yh + "＝0.839<i>x</i>＋28.957，其斜率可以解释为父亲"
+         "身高每增加 1&nbsp;cm，其儿子身高平均增加 0.839&nbsp;cm．分析模型还可以发现，"
+         "高个子父亲有生高个子儿子的趋势，但一群高个子父亲的儿子们的平均身高要低于父亲们"
+         "的平均身高，例如")
+    eq("<i>x</i>＝185(cm)，则 " + yh + "＝184.172(cm)；")
+    para("矮个子父亲有生矮个子儿子的趋势，但一群矮个子父亲的儿子们的平均身高要高于父亲们"
+         "的平均身高，例如")
+
+    # ==================================================== 残差（p111）
+    eq("<i>x</i>＝170(cm)，则 " + yh + "＝171.587(cm)．")
+    para("对于响应变量 " + y + "，通过观测得到的数据称为<b>观测值</b>，通过经验回归方程"
+         "得到的 " + yh + " 称为<b>预测值</b>，观测值减去预测值所得的差称为<b>残差</b>．"
+         "残差是随机误差的估计结果，通过对残差的分析可以判断模型刻画数据的效果，以及判断"
+         "原始数据中是否存在可疑数据等，这方面工作称为<b>残差分析</b>．")
+    para("例如，对于表 8.2-1 中的第 6 个观测，父亲身高为 172&nbsp;cm，其儿子身高的观测"
+         "值为")
+    eq("<i>y</i><sub>6</sub>＝176(cm)，")
+    para("预测值为")
+    eq(yh + "<sub>6</sub>＝0.839×172＋28.957＝173.265(cm)，")
+    para("残差为")
+    eq("176－173.265＝2.735(cm)．")
+    para("类似地，可以得到其他的残差，如表 8.2-2 所示．")
+
+    cap("表 8.2-2")
+    rows = [["编号", "父亲身高/cm", "儿子身高观测值/cm", "儿子身高预测值/cm", "残差/cm"]]
+    data = [("1", "174", "176", "174.943", "1.057"), ("2", "170", "176", "171.587", "4.413"),
+            ("3", "173", "170", "174.104", "－4.104"), ("4", "169", "170", "170.748", "－0.748"),
+            ("5", "182", "185", "181.655", "3.345"), ("6", "172", "176", "173.265", "2.735"),
+            ("7", "180", "178", "179.977", "－1.977"), ("8", "172", "174", "173.265", "0.735"),
+            ("9", "168", "170", "169.909", "0.091"), ("10", "166", "168", "168.231", "－0.231"),
+            ("11", "182", "178", "181.655", "－3.655"), ("12", "173", "172", "174.104",
+                                                       "－2.104"),
+            ("13", "164", "165", "166.553", "－1.553"), ("14", "180", "182", "179.977",
+                                                         "2.023")]
+    rows += [list(r) for r in data]
+    raw(grid(rows, width="92%", fs=".92em", mode="row"))
+
+    para("为了使数据更加直观，用父亲身高作为横坐标，残差作为纵坐标，可以画出残差图，如图 "
+         "8.2-7 所示．")
+    figc("img/t827.png", "图 8.2-7", "width:50%;margin:1.1em auto")
+
+    # ==================================================== 残差分析（p112）
+    para("观察表 8.2-2 可以看到，残差有正有负，残差的绝对值最大是 4.413．观察残差的散点图"
+         "可以发现，残差比较均匀地分布在横轴的两侧．说明残差比较符合一元线性回归模型的"
+         "假定，是均值为 0、方差为 <i>σ</i><sup>2</sup> 的随机变量的观测值．可见，通过"
+         "观察残差图可以直观判断模型是否满足一元线性回归模型的假设．")
+    para("一般地，建立经验回归方程后，通常需要对模型刻画数据的效果进行分析．借助残差分析"
+         "还可以对模型进行改进，使我们能根据改进模型作出更符合实际的预测与决策．")
+
+    boxraw("think", "思考",
+           '<p class="sub" style="text-indent:2em;margin:0">观察图 8.2-8 中四幅残差图，'
+           '你认为哪一个残差满足一元线性回归模型中对随机误差的假定？</p>')
+
+    raw('<figure class="fig" style="width:80%;margin:1.2em auto 1.4em">'
+        '<img src="img/t828.png" alt="教材插图">'
+        '<p class="figcap">图 8.2-8　四种类型的残差图</p></figure>')
+
+    para("根据一元线性回归模型中对随机误差的假定，残差应是均值为 0、方差为 "
+         "<i>σ</i><sup>2</sup> 的随机变量的观测值．在图 8.2-8 中，图（1）显示残差与观测"
+         "时间有线性关系，应将时间变量纳入模型；图（2）显示残差与观测时间有非线性关系，"
+         "应在模型中加入时间的非线性函数部分；图（3）说明残差的方差不是一个常数，随观测"
+         "时间变大而变大；图（4）的残差比较均匀地分布在以取值为 0 的横轴为对称轴的水平"
+         "带状区域内．可见，在图 8.2-8 中，只有图（4）满足一元线性回归模型对随机误差的"
+         "假定．")
+
+    # ==================================================== 练习（p113）
+    drill("练习")
+    item("1．对一元线性回归模型参数 <i>a</i> 和 <i>b</i> 的估计中，有人认为：“估计方法"
+         "不止一种，根据不同的样本观测数据到直线‘整体接近程度’的定义，可以得到参数 "
+         "<i>a</i> 和 <i>b</i> 不同的估计，只要‘整体接近程度’合理即可．”你觉得这个说法"
+         "对吗？")
+    item("2．假如女儿身高 <i>y</i>（单位：cm）关于父亲身高 <i>x</i>（单位：cm）的经验"
+         "回归方程为 " + yh + "＝0.81<i>x</i>＋25.82．已知父亲身高为 175&nbsp;cm，请估计"
+         "女儿的身高．")
+    item("3．根据 8.1.1 节表 8.1-1 中的数据，建立人体的脂肪含量关于年龄的经验回归方程，"
+         "画出残差图，描述残差图的特点．")
+    item("4．计算表 8.2-2 中的所有残差之和，你能发现什么规律？")
+    item("5．假设变量 <i>x</i> 与变量 " + y + " 的 <i>n</i> 对观测数据为 ("
+         "<i>x</i><sub>1</sub>，<i>y</i><sub>1</sub>)，(<i>x</i><sub>2</sub>，"
+         "<i>y</i><sub>2</sub>)，…，(<i>x</i><sub><i>n</i></sub>，"
+         "<i>y</i><sub><i>n</i></sub>)，两个变量满足一元线性回归模型", big=True)
+    raw('<div class="eq" style="display:flex;justify-content:center;align-items:stretch;'
+        'margin:.2em 0 1em"><svg viewBox="0 0 10 46" preserveAspectRatio="none" '
+        'style="width:10px;height:100%;display:block;flex:0 0 auto">'
+        '<path d="M8.4 .8 Q2.2 .8 2.2 7.6 L2.2 17.6 Q2.2 23 .6 23 Q2.2 23 2.2 28.4 '
+        'L2.2 38.4 Q2.2 45.2 8.4 45.2" fill="none" stroke="#1c1c1c" stroke-width="1.3" '
+        'vector-effect="non-scaling-stroke"/></svg>'
+        '<span style="padding-left:.5em;text-align:left;line-height:2.1">' + y
+        + '＝<i>bx</i>＋<i>e</i>，<br>E(<i>e</i>)＝0，D(<i>e</i>)＝<i>σ</i><sup>2</sup>．'
+        '</span></div>')
+    item("请写出参数 <i>b</i> 的最小二乘估计．")
+
+    # ==================================================== 例（树高与胸径，p113）
+    body('经验表明，一般树的胸径（树的主干在地面以上 1.3&nbsp;m 处的直径）越大，树就'
+         '越高．由于测量树高比测量胸径困难，因此研究人员希望由胸径预测树高．在研究树高'
+         '与胸径之间的关系时，某林场收集了某种树的一些数据（表 8.2-3），试根据这些数据'
+         '建立树高关于胸径的经验回归方程．')
+
+    cap("表 8.2-3")
+    rows = [["编号", "1", "2", "3", "4", "5", "6"],
+            ["胸径/cm", "18.1", "20.1", "22.2", "24.4", "26.0", "28.3"],
+            ["树高/m", "18.8", "19.2", "21.0", "21.0", "22.1", "22.1"],
+            ["编号", "7", "8", "9", "10", "11", "12"],
+            ["胸径/cm", "29.6", "32.4", "33.7", "35.7", "38.3", "40.2"],
+            ["树高/m", "22.4", "22.6", "23.0", "24.3", "23.9", "24.7"]]
+    raw(grid(rows, width="86%", fs=".92em", mode="col"))
+
+    ana("因为要由胸径预测树高，所以要以成对样本数据的胸径为横坐标、树高为纵坐标画出"
+        "散点，进而得到散点图，再根据散点图推断树高与胸径是否线性相关．如果是，再利用"
+        "公式（2）计算出 <i>b&#770;</i>，<i>a&#770;</i> 即可．")
+    sol("以胸径为横坐标、树高为纵坐标作散点图，得到图 8.2-9．")
+    raw('<figure class="fig" style="float:right;width:52%;margin:.2em 0 .8em 1.4em">'
+        '<img src="img/t829.png" alt="教材插图"><p class="figcap">图 8.2-9</p></figure>')
+    raw('<p class="sol">在图 8.2-9 中，散点大致分布在一条从左下角到右上角的直线附近，'
+        '表明两个变量线性相关，并且是正相关，因此可以用一元线性回归模型刻画树高与胸径'
+        '之间的关系．</p>')
+    raw('<div style="clear:both"></div>')
+
+    # ==================================================== p114
+    para("用 <i>d</i> 表示胸径，<i>h</i> 表示树高，根据最小二乘法，计算可得经验回归"
+         "方程为")
+    eq("<i>h</i>＝0.249&nbsp;3<i>d</i>＋14.84，")
+    para("相应的经验回归直线如图 8.2-10 所示．")
+    figc("img/t8210.png", "图 8.2-10", "width:48%;margin:1.1em auto")
+
+    para("根据经验回归方程，由表 8.2-3 中胸径的数据可以计算出树高的预测值（精确到 0.1）"
+         "以及相应的残差，如表 8.2-4 所示．")
+    cap("表 8.2-4")
+    rows = [["编号", "胸径/cm", "树高观测值/m", "树高预测值/m", "残差/m"]]
+    data = [("1", "18.1", "18.8", "19.4", "－0.6"), ("2", "20.1", "19.2", "19.9", "－0.7"),
+            ("3", "22.2", "21.0", "20.4", "0.6"), ("4", "24.4", "21.0", "20.9", "0.1"),
+            ("5", "26.0", "22.1", "21.3", "0.8"), ("6", "28.3", "22.1", "21.9", "0.2"),
+            ("7", "29.6", "22.4", "22.2", "0.2"), ("8", "32.4", "22.6", "22.9", "－0.3"),
+            ("9", "33.7", "23.0", "23.2", "－0.2"), ("10", "35.7", "24.3", "23.7", "0.6"),
+            ("11", "38.3", "23.9", "24.4", "－0.5"), ("12", "40.2", "24.7", "24.9", "－0.2")]
+    rows += [list(r) for r in data]
+    raw(grid(rows, width="92%", fs=".94em", mode="row"))
+
+    para("以胸径为横坐标，残差为纵坐标，作残差图，得到图 8.2-11．")
+    figc("img/t8211.png", "图 8.2-11", "width:50%;margin:1.1em auto")
+    para("观察残差表和残差图，可以看到，残差的绝对值最大是 0.8，所有残差分布在以横轴为"
+         "对称轴、宽度小于 2 的带状区域内．可见经验回归方程较好地刻画了树高与胸径的关系，"
+         "我们可以根据经验回归方程由胸径预测树高．")
+
+    # ==================================================== 问题（百米飞人，p115）
+    raw('<p style="margin:1.4em 0 1em"><span style="color:#1a6f6a;font-weight:700;'
+        'font-size:1.02em">问题</span>　人们常将男子短跑 100&nbsp;m 的高水平运动员称为'
+        '“百米飞人”．表 8.2-5 给出了 1968 年之前男子短跑 100&nbsp;m 世界纪录产生的'
+        '年份和世界纪录的数据．试依据这些成对数据，建立男子短跑 100&nbsp;m 世界纪录关于'
+        '纪录产生年份的经验回归方程．</p>')
+
+    cap("表 8.2-5")
+    rows = [["编号", "1", "2", "3", "4", "5", "6", "7", "8"],
+            ["年份", "1896", "1912", "1921", "1930", "1936", "1956", "1960", "1968"],
+            ["纪录/s", "11.80", "10.60", "10.40", "10.30", "10.20", "10.10", "10.00", "9.95"]]
+    raw(grid(rows, width="94%", fs=".92em", mode="col"))
+
+    para("以成对数据中的世界纪录产生年份为横坐标，世界纪录为纵坐标作散点图，得到图 "
+         "8.2-12．")
+    figc("img/t8212.png", "图 8.2-12", "width:52%;margin:1.1em auto")
+    para("在图 8.2-12 中，散点看上去大致分布在一条直线附近，似乎可用一元线性回归模型"
+         "建立经验回归方程．")
+    para("用 " + y + " 表示男子短跑 100&nbsp;m 的世界纪录，<i>t</i> 表示纪录产生的年份，"
+         "利用一元线性回归模型")
+    raw('<div class="eq" style="display:flex;justify-content:center;align-items:stretch">'
+        '<svg viewBox="0 0 10 46" preserveAspectRatio="none" '
+        'style="width:10px;height:100%;display:block;flex:0 0 auto">'
+        '<path d="M8.4 .8 Q2.2 .8 2.2 7.6 L2.2 17.6 Q2.2 23 .6 23 Q2.2 23 2.2 28.4 '
+        'L2.2 38.4 Q2.2 45.2 8.4 45.2" fill="none" stroke="#1c1c1c" stroke-width="1.3" '
+        'vector-effect="non-scaling-stroke"/></svg>'
+        '<span style="padding-left:.5em;text-align:left;line-height:2.1">' + y
+        + '＝<i>bt</i>＋<i>a</i>＋<i>e</i>，<br>E(<i>e</i>)＝0，D(<i>e</i>)＝<i>σ</i>'
+        '<sup>2</sup></span></div>')
+    para("来刻画世界纪录和世界纪录产生年份之间的关系．根据最小二乘法，由表中的数据得到"
+         "经验回归方程为")
+    eq(yh + "<sub>1</sub>＝－0.020&nbsp;337&nbsp;43<i>t</i>＋49.769&nbsp;130&nbsp;31．"
+       '<span style="float:right">①</span>')
+    para("将经验回归直线叠加到散点图，得到图 8.2-13．")
+    figc("img/t8213.png", "图 8.2-13", "width:52%;margin:1.1em auto")
+
+    # ==================================================== 观察（p116）
+    boxraw("explore", "观察",
+           '<p class="sub" style="text-indent:2em">从图 8.2-13 中可以看到，经验回归方程①'
+           '较好地刻画了散点的变化趋势．请再仔细观察图形，你能看出其中存在的问题吗？</p>')
+
+    para("以经验回归直线为参照，可以发现经验回归方程的不足之处，以及散点的更为精细的"
+         "分布特征．例如，第一个世界纪录所对应的散点远离经验回归直线，并且前后两时间段"
+         "中的散点都在经验回归直线的上方，中间时间段的散点都在经验回归直线的下方．这说明"
+         "散点并不是随机分布在经验回归直线的周围，而是围绕着经验回归直线有一定的变化"
+         "规律，即成对样本数据呈现出明显的非线性相关的特征．")
+
+    boxraw("think", "思考",
+           '<p class="sub" style="text-indent:2em">你能对模型进行修改，以使其更好地反映'
+           '散点的分布特征吗？</p>')
+
+    para("仔细观察图 8.2-12，可以发现散点更趋向于落在中间下凸且递减的某条曲线附近．"
+         "回顾已有的函数知识，可以发现函数 <i>y</i>＝－ln&nbsp;<i>x</i> 的图象具有类似"
+         "的形状特征．注意到 100&nbsp;m 短跑的第一个世界纪录产生于 1896 年，因此可以认为"
+         "散点是集中在曲线")
+    eq("<i>y</i>＝<i>f</i>(<i>t</i>)＝<i>c</i><sub>1</sub>＋<i>c</i><sub>2</sub>ln"
+       "(<i>t</i>－1&nbsp;895)")
+    para("的周围，其中 <i>c</i><sub>1</sub> 和 <i>c</i><sub>2</sub> 为未知的参数，且 "
+         "<i>c</i><sub>2</sub>＜0．")
+    para("用上述函数刻画数据变化的趋势，这是一个非线性经验回归函数，其中 "
+         "<i>c</i><sub>1</sub>，<i>c</i><sub>2</sub> 是待定参数．现在问题转化为如何利用"
+         "成对数据估计参数 <i>c</i><sub>1</sub> 和 <i>c</i><sub>2</sub>．")
+    para("为了利用一元线性回归模型估计参数 <i>c</i><sub>1</sub> 和 <i>c</i><sub>2</sub>，"
+         "我们引进一个中间变量 " + x + "，令 " + x + "＝ln(<i>t</i>－1&nbsp;895)．通过 "
+         + x + "＝ln(<i>t</i>－1&nbsp;895)，将年份变量数据进行变换，得到新的成对数据"
+         "（精确到 0.01），如表 8.2-6 所示．")
+
+    cap("表 8.2-6")
+    rows = [["编号", "1", "2", "3", "4", "5", "6", "7", "8"],
+            ["<i>x</i>", "0.00", "2.83", "3.26", "3.56", "3.71", "4.11", "4.17", "4.29"],
+            [y + "/s", "11.80", "10.60", "10.40", "10.30", "10.20", "10.10", "10.00", "9.95"]]
+    raw(grid(rows, width="94%", fs=".92em", mode="col"))
+
+    para("如果表 8.2-6 对应的散点图呈现出很强的线性相关特征，我们就可以借助一元线性回归"
+         "模型和新的成对数据，对参数 <i>c</i><sub>1</sub> 和 <i>c</i><sub>2</sub> 作出"
+         "估计，进而可以得到 " + y + " 关于 <i>t</i> 的非线性经验回归方程．")
+    para("在直角坐标系中画出表 8.2-6 中成对数据的散点图，如图 8.2-14 所示，散点的分布"
+         "呈现出很强的线性相关特征．")
+
+    # ==================================================== p117
+    figc("img/t8214.png", "图 8.2-14", "width:52%;margin:1.1em auto")
+    para("因此，用一元线性回归模型")
+    raw('<div class="eq" style="display:flex;justify-content:center;align-items:stretch">'
+        '<svg viewBox="0 0 10 46" preserveAspectRatio="none" '
+        'style="width:10px;height:100%;display:block;flex:0 0 auto">'
+        '<path d="M8.4 .8 Q2.2 .8 2.2 7.6 L2.2 17.6 Q2.2 23 .6 23 Q2.2 23 2.2 28.4 '
+        'L2.2 38.4 Q2.2 45.2 8.4 45.2" fill="none" stroke="#1c1c1c" stroke-width="1.3" '
+        'vector-effect="non-scaling-stroke"/></svg>'
+        '<span style="padding-left:.5em;text-align:left;line-height:2.1">' + y
+        + '＝<i>c</i><sub>2</sub><i>x</i>＋<i>c</i><sub>1</sub>＋<i>u</i>，<br>'
+        'E(<i>u</i>)＝0，D(<i>u</i>)＝<i>δ</i><sup>2</sup></span></div>')
+    para("拟合表 8.2-6 中的成对数据，得到经验回归方程")
+    eq(yh + "<sub>2</sub>＝－0.426&nbsp;439&nbsp;8<i>x</i>＋11.801&nbsp;265&nbsp;3，"
+       '<span style="float:right">（∗）</span>')
+    para("再在图 8.2-14 中画出（∗）式所对应的经验回归直线，得到图 8.2-15．")
+    figc("img/t8215.png", "图 8.2-15", "width:52%;margin:1.1em auto")
+    para("图 8.2-15 表明，经验回归方程（∗）对于表 8.2-6 中的成对数据具有非常好的拟合"
+         "精度．将图 8.2-15 与图 8.2-13 进行对比，可以发现 " + x + " 和 " + y
+         + " 之间的线性相关程度比原始样本数据的线性相关程度强得多．")
+    para("将 " + x + "＝ln(<i>t</i>－1&nbsp;895) 代入（∗）式，得到由创纪录年份预报世界"
+         "纪录的经验回归方程")
+    eq(yh + "<sub>2</sub>＝－0.426&nbsp;439&nbsp;8ln(<i>t</i>－1&nbsp;895)＋11.801&nbsp;"
+       "265&nbsp;3．<span style=\"float:right\">②</span>")
+    para("在同一直角坐标系中画出成对数据散点图、非线性经验回归方程②的图象（蓝色）以及"
+         "经验回归方程①的图象（红色），如图 8.2-16 所示．我们发现，散点图中各散点都非常"
+         "靠近②的图象，表明非线性经验回归方程②对于原始数据的拟合效果远远好于经验回归"
+         "方程①．")
+
+    figc("img/t8216.png", "图 8.2-16", "width:56%;margin:1.1em auto")
+    para("下面通过残差来比较这两个经验回归方程对数据刻画的好坏．在表 8.2-5 中，用 "
+         "<i>t</i><sub><i>i</i></sub> 表示编号为 <i>i</i> 的年份数据，用 "
+         "<i>y</i><sub><i>i</i></sub> 表示编号为 <i>i</i> 的纪录数据，则经验回归方程①和"
+         "②的残差计算公式分别为")
+    eqs([
+        "<i>e</i>&#770;<sub><i>i</i></sub>＝<i>y</i><sub><i>i</i></sub>＋0.020&nbsp;337&nbsp;"
+        "43<i>t</i><sub><i>i</i></sub>－49.769&nbsp;130&nbsp;31，<i>i</i>＝1，2，…，8；",
+        "<i>u</i>&#770;<sub><i>i</i></sub>＝<i>y</i><sub><i>i</i></sub>＋0.426&nbsp;439&nbsp;"
+        "8ln(<i>t</i><sub><i>i</i></sub>－1&nbsp;895)－11.801&nbsp;265&nbsp;3，"
+        "<i>i</i>＝1，2，…，8．",
+    ], ind="3em")
+
+    # ==================================================== p118
+    para("两个经验回归方程的残差（精确到 0.001）如表 8.2-7 所示．观察各项残差的绝对值，"
+         "发现经验回归方程②远远小于①，即经验回归方程②的拟合效果要远远好于①．")
+    cap("表 8.2-7")
+    rows = [["编号", "1", "2", "3", "4", "5", "6", "7", "8"],
+            ["<i>t</i>", "1896", "1912", "1921", "1930", "1936", "1956", "1960", "1968"],
+            ["<i>e</i>&#770;", "0.591", "－0.284", "－0.301", "－0.218", "－0.196", "0.111",
+             "0.092", "0.205"],
+            ["<i>u</i>&#770;", "－0.001", "0.007", "－0.012", "0.015", "－0.018", "0.052",
+             "－0.021", "－0.022"]]
+    raw(grid(rows, width="94%", fs=".92em", mode="col"))
+
+    para("在一般情况下，直接比较两个模型的残差比较困难，因为在某些散点上一个模型的残差"
+         "的绝对值比另一个模型的小，而另一些散点的情况则相反．可以通过比较残差的平方和"
+         "来比较两个模型的效果．由")
+    eq("<i>Q</i><sub>1</sub>＝" + SIG + "<sub><i>i</i>＝1</sub><sup>8</sup>("
+       "<i>e</i>&#770;<sub><i>i</i></sub>)<sup>2</sup>≈0.669，<i>Q</i><sub>2</sub>＝" + SIG
+       + "<sub><i>i</i>＝1</sub><sup>8</sup>(<i>u</i>&#770;<sub><i>i</i></sub>)<sup>2</sup>"
+       "≈0.004，")
+    para("可知 <i>Q</i><sub>2</sub> 小于 <i>Q</i><sub>1</sub>．因此在残差平方和最小的"
+         "标准下，非线性回归模型")
+    raw('<div class="eq" style="display:flex;justify-content:center;align-items:stretch">'
+        '<svg viewBox="0 0 10 46" preserveAspectRatio="none" '
+        'style="width:10px;height:100%;display:block;flex:0 0 auto">'
+        '<path d="M8.4 .8 Q2.2 .8 2.2 7.6 L2.2 17.6 Q2.2 23 .6 23 Q2.2 23 2.2 28.4 '
+        'L2.2 38.4 Q2.2 45.2 8.4 45.2" fill="none" stroke="#1c1c1c" stroke-width="1.3" '
+        'vector-effect="non-scaling-stroke"/></svg>'
+        '<span style="padding-left:.5em;text-align:left;line-height:2.1">' + y
+        + '＝<i>c</i><sub>2</sub>ln(<i>t</i>－1&nbsp;895)＋<i>c</i><sub>1</sub>＋<i>u</i>，'
+        '<br>E(<i>u</i>)＝0，D(<i>u</i>)＝<i>δ</i><sup>2</sup></span></div>')
+    para("的拟合效果要优于一元线性回归模型的拟合效果．")
+    para("也可以用决定系数 <i>R</i><sup>2</sup> 来比较两个模型的拟合效果，<i>R</i>"
+         "<sup>2</sup> 的计算公式为")
+    eq("<i>R</i><sup>2</sup>＝1－<span style=\"display:inline-block;vertical-align:middle;"
+       "text-align:center;font-size:.95em\"><span style=\"display:block;"
+       "border-bottom:1px solid currentColor;padding:0 .3em\">" + SIG
+       + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>(<i>y</i><sub><i>i</i></sub>－"
+       "<i>y</i>&#770;<sub><i>i</i></sub>)<sup>2</sup></span>"
+       "<span style=\"display:block;padding:0 .3em\">" + SIG
+       + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>(<i>y</i><sub><i>i</i></sub>－" + yb
+       + ")<sup>2</sup></span></span>．")
+    para("在 <i>R</i><sup>2</sup> 表达式中，" + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i>"
+         "</sup>(<i>y</i><sub><i>i</i></sub>－" + yb + ")<sup>2</sup> 与经验回归方程无关，"
+         "残差平方和 " + SIG + "<sub><i>i</i>＝1</sub><sup><i>n</i></sup>("
+         "<i>y</i><sub><i>i</i></sub>－<i>y</i>&#770;<sub><i>i</i></sub>)<sup>2</sup> "
+         "与经验回归方程有关．因此 <i>R</i><sup>2</sup> 越大，表示残差平方和越小，即模型"
+         "的拟合效果越好；<i>R</i><sup>2</sup> 越小，表示残差平方和越大，即模型的拟合"
+         "效果越差．")
+    para("由表 8.2-7 容易算出经验回归方程①和②的 <i>R</i><sup>2</sup> 分别约为 0.732&nbsp;"
+         "5 和 0.998&nbsp;3，因此经验回归方程②的刻画效果比经验回归方程①的好很多．")
+    para("另外，我们还可以用新的观测数据来检验模型的拟合效果．事实上，我们还有 1968 年"
+         "之后的男子短跑 100&nbsp;m 世界纪录数据，如表 8.2-8 所示．")
+
+    # ==================================================== p119
+    cap("表 8.2-8")
+    rows = [["编号", "9", "10", "11", "12", "13", "14"],
+            ["<i>t</i>", "1983", "1988", "1991", "1991", "1994", "1996"],
+            [y + "/s", "9.93", "9.92", "9.90", "9.86", "9.85", "9.84"],
+            ["编号", "15", "16", "17", "18", "19", "20"],
+            ["<i>t</i>", "1999", "2005", "2007", "2008", "2008", "2009"],
+            [y + "/s", "9.79", "9.77", "9.74", "9.72", "9.69", "9.58"]]
+    raw(grid(rows, width="94%", fs=".92em", mode="col"))
+
+    para("在散点图 8.2-12 中，绘制表 8.2-8 中的散点（绿色），再添加经验回归方程①所对应"
+         "的经验回归直线（红色），以及经验回归方程②所对应的经验回归曲线（蓝色），得到图 "
+         "8.2-17．显然绿色散点分布在蓝色经验回归曲线的附近，远离红色经验回归直线，表明"
+         "经验回归方程②对于新数据的预报效果远远好于①．")
+    figc("img/t8217.png", "图 8.2-17", "width:64%;margin:1.1em auto")
+
+    boxraw("think", "思考",
+           '<p class="sub" style="text-indent:2em">在上述问题情境中，男子短跑 100&nbsp;m '
+           '世界纪录和纪录产生年份之间呈现出对数关系，能借助于样本相关系数刻画这种关系的'
+           '强弱吗？</p>')
+
+    para("在使用经验回归方程进行预测时，需要注意下列问题：")
+    item("（1）经验回归方程只适用于所研究的样本的总体．例如，根据我国父亲身高与儿子身高"
+         "的数据建立的经验回归方程，不能用来描述美国父亲身高与儿子身高之间的关系．同样，"
+         "根据生长在南方多雨地区的树高与胸径的数据建立的经验回归方程，不能用来描述北方"
+         "干旱地区的树高与胸径之间的关系．")
+    item("（2）经验回归方程一般都有时效性．例如，根据 20 世纪 80 年代的父亲身高与儿子"
+         "身高的数据建立的经验回归方程，不能用来描述现在的父亲身高与儿子身高之间的关系．")
+    item("（3）解释变量的取值不能离样本数据的范围太远．一般解释变量的取值在样本数据"
+         "范围内，经验回归方程的预报效果会比较好，超出这个范围越远，预报的效果越差．")
+    item("（4）不能期望经验回归方程得到的预报值就是响应变量的精确值．事实上，它是响应"
+         "变量的可能取值的平均值．")
+
+    # ==================================================== 练习（p120）
+    drill("练习")
+    item("1．在回归分析中，分析残差能够帮助我们解决哪些问题？")
+    item("2．2003—2012 年我国的国内生产总值（GDP）的数据（摘自国家统计局网站）如下：",
+         big=True)
+    rows = [["年份", "GDP/亿元", "年份", "GDP/亿元"],
+            ["2003", "137&nbsp;422.0", "2008", "319&nbsp;244.6"],
+            ["2004", "161&nbsp;840.2", "2009", "348&nbsp;517.7"],
+            ["2005", "187&nbsp;318.9", "2010", "412&nbsp;119.3"],
+            ["2006", "219&nbsp;438.5", "2011", "487&nbsp;940.2"],
+            ["2007", "270&nbsp;092.3", "2012", "538&nbsp;580.0"]]
+    raw(grid(rows, width="72%", fs=".92em", mode="row"))
+    item("（1）作 GDP 和年份的散点图，根据该图猜想它们之间的关系可以用什么模型描述；")
+    item("（2）建立年份为解释变量，GDP 为响应变量的一元线性回归模型，并计算残差；")
+    item("（3）根据你得到的一元线性回归模型，预测 2023 年的 GDP，看看你的预测值与实际的 "
+         "GDP 的误差是多少；")
+    item("（4）你认为这个模型能较好地刻画 GDP 和年份的关系吗？请说明理由．")
+    item("（5）随着时间的发展，又收集到 2013—2022 年的 GDP 数据（摘自国家统计局网站）"
+         "如下：")
+    rows = [["年份", "GDP/亿元", "年份", "GDP/亿元"],
+            ["2013", "592&nbsp;963.2", "2018", "919&nbsp;281.1"],
+            ["2014", "643&nbsp;563.1", "2019", "986&nbsp;515.2"],
+            ["2015", "688&nbsp;858.2", "2020", "1&nbsp;013&nbsp;567.0"],
+            ["2016", "746&nbsp;395.1", "2021", "1&nbsp;149&nbsp;237.0"],
+            ["2017", "832&nbsp;035.9", "2022", "1&nbsp;204&nbsp;724.0"]]
+    raw(grid(rows, width="72%", fs=".92em", mode="row"))
+    item("建立年份（2003—2022）为解释变量，GDP 为响应变量的经验回归方程，并预测 2023 年"
+         "的 GDP，与实际的 GDP 误差是多少？你能发现什么？")
+
+    # ==================================================== 习题 8.2
+    exerc("习题 8.2")
+    raw('<p class="exerc-h">复习巩固</p>')
+    item("1．如果散点图中所有的散点都落在一条斜率为非 0 的直线上，请回答下列问题：",
+         big=True)
+    item("（1）解释变量和响应变量的关系是什么？")
+    item("（2）<i>R</i><sup>2</sup> 是多少？")
+    item("2．一个车间为了规定工时定额，需要确定加工零件所花费的时间，为此进行了 10 次"
+         "试验，收集数据如表所示．", big=True)
+    rows = [["零件数/个", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100"],
+            ["加工时间/min", "62", "68", "75", "81", "89", "95", "102", "108", "115", "122"]]
+    raw(grid(rows, width="96%", fs=".86em", mode="col"))
+    item("（1）画出散点图；")
+    item("（2）建立加工时间关于零件数的一元线性回归模型；")
+    item("（3）关于加工零件的个数与加工时间，你能得出什么结论？")
+    item("3．根据 8.1.2 节例 2 中某城市居民年收入与 A 商品销售额的数据：", big=True)
+    item("（1）建立 A 商品销售额关于居民年收入的一元线性回归模型；")
+    item("（2）如果这座城市的居民的年收入为 40 亿元，估计 A 商品的销售额是多少．")
+
+    raw('<p class="exerc-h">综合运用</p>')
+    item("4．人口问题是关乎国计民生的大问题．下表是 1949—2022 年我国的人口总数（摘自"
+         "国家统计局网站）．", big=True)
+    rows = [["年份", "总人口/万人", "年份", "总人口/万人", "年份", "总人口/万人"]]
+    c1 = [("1949", "54&nbsp;167"), ("1950", "55&nbsp;196"), ("1951", "56&nbsp;300"),
+          ("1955", "61&nbsp;465"), ("1960", "66&nbsp;207"), ("1965", "72&nbsp;538"),
+          ("1970", "82&nbsp;992"), ("1971", "85&nbsp;229"), ("1972", "87&nbsp;177"),
+          ("1973", "89&nbsp;211"), ("1974", "90&nbsp;859"), ("1975", "92&nbsp;420"),
+          ("1976", "93&nbsp;717"), ("1977", "94&nbsp;974"), ("1978", "96&nbsp;259"),
+          ("1979", "97&nbsp;542"), ("1980", "98&nbsp;705"), ("1981", "100&nbsp;072"),
+          ("1982", "101&nbsp;654"), ("1983", "103&nbsp;008")]
+    c2 = [("1984", "104&nbsp;357"), ("1985", "105&nbsp;851"), ("1986", "107&nbsp;507"),
+          ("1987", "109&nbsp;300"), ("1988", "111&nbsp;026"), ("1989", "112&nbsp;704"),
+          ("1990", "114&nbsp;333"), ("1991", "115&nbsp;823"), ("1992", "117&nbsp;171"),
+          ("1993", "118&nbsp;517"), ("1994", "119&nbsp;850"), ("1995", "121&nbsp;121"),
+          ("1996", "122&nbsp;389"), ("1997", "123&nbsp;626"), ("1998", "124&nbsp;761"),
+          ("1999", "125&nbsp;786"), ("2000", "126&nbsp;743"), ("2001", "127&nbsp;627"),
+          ("2002", "128&nbsp;453"), ("2003", "129&nbsp;227"), ("2004", "129&nbsp;988")]
+    c3 = [("2005", "130&nbsp;756"), ("2006", "131&nbsp;448"), ("2007", "132&nbsp;129"),
+          ("2008", "132&nbsp;802"), ("2009", "133&nbsp;450"), ("2010", "134&nbsp;091"),
+          ("2011", "134&nbsp;916"), ("2012", "135&nbsp;922"), ("2013", "136&nbsp;726"),
+          ("2014", "137&nbsp;646"), ("2015", "138&nbsp;326"), ("2016", "139&nbsp;232"),
+          ("2017", "140&nbsp;011"), ("2018", "140&nbsp;541"), ("2019", "141&nbsp;008"),
+          ("2020", "141&nbsp;212"), ("2021", "141&nbsp;260"), ("2022", "141&nbsp;175")]
+    for k in range(max(len(c1), len(c2), len(c3))):
+        a = list(c1[k]) if k < len(c1) else ["", ""]
+        b = list(c2[k]) if k < len(c2) else ["", ""]
+        c = list(c3[k]) if k < len(c3) else ["", ""]
+        rows.append(a + b + c)
+    raw(grid(rows, width="86%", fs=".8em", mode="row"))
+    item("（1）画出散点图；")
+    item("（2）建立总人口数关于年份的一元线性回归模型；")
+    item("（3）直接用上面建立的回归模型预测 2023 年的我国人口总数，得到的结果合理吗？"
+         "为什么？")
+
+    item("5．在某地区的一段时间内观测到的不小于某震级 " + x + " 的地震数 <i>N</i> 的数据"
+         "如下表：", big=True)
+    m1 = ["3.0", "3.2", "3.4", "3.6", "3.8", "4.0", "4.2", "4.4", "4.6", "4.8", "5.0"]
+    n1 = ["28&nbsp;381", "20&nbsp;380", "14&nbsp;795", "10&nbsp;695", "7&nbsp;641",
+          "5&nbsp;502", "3&nbsp;842", "2&nbsp;698", "1&nbsp;919", "1&nbsp;356", "973"]
+    m2 = ["5.2", "5.4", "5.6", "5.8", "6.0", "6.2", "6.4", "6.6", "6.8", "7.0", ""]
+    n2 = ["746", "604", "435", "274", "206", "148", "98", "57", "41", "25", ""]
+    rows = [["震级 " + x] + m1, ["地震数 <i>N</i>"] + n1, ["震级 " + x] + m2,
+            ["地震数 <i>N</i>"] + n2]
+    raw(grid(rows, width="98%", fs=".8em", mode="col"))
+    para("试建立经验回归方程表示二者之间的关系，该模型对预测地震有帮助吗？")
+
+    raw('<p class="exerc-h">拓广探索</p>')
+    item("6．生活中有许多变量之间的关系是值得我们去研究的．例如，数学成绩、物理成绩和"
+         "化学成绩两两之间是相关的吗？哪两个学科成绩之间相关性更大，你能解释其中的原因吗？"
+         "语文成绩对数学成绩有影响吗？等等，请用你们班的某次考试成绩，研究它们之间的关系．"
+         "如果它们之间有关系，请建立统计模型进行分析．", big=True)
 
     return out
 
