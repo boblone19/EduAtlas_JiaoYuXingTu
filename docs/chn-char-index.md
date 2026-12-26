@@ -22,8 +22,13 @@
   （`src=tl` 文本层配对，`src=auto` pypinyin 补）。
 - 节标题与册名：`data/sections/<book>.json` 的 `sections[].no/title` 与 `book_label`。
   册表不硬编码，册名一律从 `book_label`（「人教版 · 三年级上册」→ 位置 chip 上缩成「三上」）取。
-- CSS：`web/templates/tokens.css` + `style.css` 内联进页面，另加脚本里那段 `.tools/.zrow/.lrow`
-  专属样式。产物是单文件，`file://` 双击可用、不联网。
+- CSS：内联 `web/templates/section_page.css` + `prim_section.css`——**与语文节页同一份**，
+  另加脚本里那段 `.tools/.zrow/.lrow` 专属样式。色号一律取节页的
+  `--paper/#f6f6f8`、`--card`、`--line`、`--blue/#0b63b6`、`--warm-*`，不引入新颜色；
+  字体沿用节页的分工（数据与按钮 Microsoft YaHei，汉字本体跟 body 的宋体）。
+  这样从节页进来、或从这里点回节页，纸色与字色不跳。第一版误用了首页那套
+  tokens.css + style.css（米黄底 + 橙色），和节页的冷灰 + 蓝并排一眼两支笔，已改。
+  产物仍是单文件，`file://` 双击可用、不联网。
 
 ## 三个口径
 

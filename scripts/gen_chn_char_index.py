@@ -185,23 +185,20 @@ __CSS__
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="hero">
-    <div>
-      <h1>字词索引 <span>小学语文 12 册</span></h1>
-      <p>查一个字：在<b>哪几册、哪几课</b>出现，要求<b>会认</b>还是<b>会写</b>，那一课读什么音。<br>
-         数据取自每册教材的识字表 / 写字表，不是全文检索；点课名直接跳到那一课的节页。</p>
-    </div>
-    <div class="stats">
-      <div class="stat"><b>__NCHAR__</b><span>个字</span></div>
-      <div class="stat"><b>__NREN__</b><span>会认点位</span></div>
-      <div class="stat"><b>__NXIE__</b><span>会写点位</span></div>
-    </div>
-  </div>
+<div class="topbar"><div class="in">
+  <b><a href="index.html">小学语文</a></b>
+  <span>人教版 · 1–6 年级 · 12 册</span>
+  <span style="color:#c9c9d0">/</span><span>字词索引</span>
+  <div class="right">__NCHAR__ 字 · __NSEC__ 节 ·
+    <a href="../search.html">搜一搜</a> · <a href="../index.html">全部科目</a></div>
+</div></div>
 
-  <div class="section-title"><a href="../index.html">← 全部科目</a> ·
-    <a href="index.html">语文书架</a> ·
-    <a href="../search.html">搜一搜 全部 61 册</a></div>
+<div class="ix">
+<article>
+  <h1 class="sec">字词索引</h1>
+  <div class="sec-meta">小学语文 12 册 · __NCHAR__ 个字 · 会认 __NREN__ 点 · 会写 __NXIE__ 点 · __NSEC__ 节有字表</div>
+  <p class="ix-lede">查一个字：在哪几册、哪几课出现，要求会认还是会写，那一课读什么音。
+     数据取自每册教材的识字表 / 写字表，不是全文检索；点课名直接跳到那一课的节页。</p>
 
   <div class="tools">
     <input id="q" type="search" autocomplete="off" placeholder="输入汉字或拼音：霜 / shuang / sh">
@@ -215,20 +212,21 @@ __CSS__
       <button data-v="lesson">按课看</button>
     </div>
   </div>
-  <div class="hint" id="meta"></div>
+  <div class="ix-hint" id="meta"></div>
 
   <div id="list" class="zlist"></div>
-  <div class="more" id="more" hidden><button id="morebtn">显示更多</button></div>
+  <div class="ix-more" id="more" hidden><button id="morebtn">显示更多</button></div>
 
   <div id="lessons" class="lessons" hidden></div>
 
-  <div class="note-box">
+  <div class="ix-note">
     <b>三个口径</b>：① 一节课里重复出现的同一个字只算一次，因为教材的识字表不重复列字；
     ② 字头拼音取这个字在 12 册里出现最多的读音，多音字每个位置各记各的音
     （「数」在有的课是 shǔ、有的课是 shù）；位置上的音先验过该字的读音集，
     串了音的那一处就不标音，宁可空着也不印错的音，实际教学仍以该课词音为准；
     ③ 六年级上下册没有识字表（教材只列写字表），那两册「会认」为 0 是事实，不是漏抓。
   </div>
+</article>
 </div>
 
 <script>
@@ -250,7 +248,7 @@ function rowsFor(ch) {
       '<span class="bk">' + b.short + '</span>' +
       '<span class="no">' + s.no + '</span>' +
       '<span class="nm">' + (s.t || '（复习）') + '</span>' + p +
-      '<span class="k k' + kind + '">' + KIND[kind] + '</span></a>';
+      '<span class="pk pk' + kind + '">' + KIND[kind] + '</span></a>';
   }).join('');
 }
 
@@ -276,7 +274,7 @@ function renderChars() {
   const total = hit.length;
   const slice = hit.slice(0, state.shown);
   document.getElementById('list').innerHTML = slice.map(rowHtml).join('') ||
-    '<p class="empty">没有这个字。换个写法，或只输入拼音首字母试试。</p>';
+    '<p class="ix-empty">没有这个字。换个写法，或只输入拼音首字母试试。</p>';
   document.getElementById('meta').textContent = q
     ? '「' + q + '」命中 ' + total + ' 个字' + (total > slice.length ? '，已显示前 ' + slice.length + ' 个' : '')
     : '共 ' + total + ' 个字，按拼音排序' + (total > slice.length ? '，已显示前 ' + slice.length + ' 个' : '');
@@ -371,63 +369,87 @@ renderChars();
 """
 
 EXTRA_CSS = """
-/* 字词索引：顶部工具条 + 字条列表 + 按课视图。配色沿用站内 tokens.css 的 --ink/--line/--paper-2。 */
-.tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 20px 0 8px; }
-#q { flex: 1 1 280px; min-width: 220px; padding: 11px 14px; font-size: 15px; color: var(--ink);
-  background: #fff; border: 1px solid var(--line); border-radius: 10px; outline: none;
-  font-family: inherit; }
-#q:focus { border-color: #b45309; box-shadow: 0 0 0 3px rgba(180, 83, 9, .12); }
-.seg { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.seg button { border: 0; background: transparent; padding: 10px 15px; font-size: 13.5px; cursor: pointer;
-  color: #6d675b; font-family: inherit; }
+/* 字词索引：顶栏 + 工具条 + 字条列表 + 按课视图。
+   色号一律取节页那套（section_page.css 的 --paper/--card/--line/--blue/--warm-*），
+   不引入新颜色；字体按节页的分工：数据与按钮 YaHei、汉字本体跟着 body 的宋体。 */
+.ix { max-width: 1040px; margin: 0 auto; padding: 0 28px 90px; }
+.ix article { padding: 40px 52px 44px; }
+.ix-lede { font-family: "Microsoft YaHei", sans-serif; font-size: 13.5px; line-height: 1.85;
+  color: var(--sub); margin: 14px 0 0; max-width: 720px; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 26px 0 10px; }
+#q { flex: 1 1 280px; min-width: 220px; padding: 9px 13px; font: 15px/1.4 "Microsoft YaHei", sans-serif;
+  color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 3px; outline: none; }
+#q:focus { border-color: var(--blue-tag); box-shadow: 0 0 0 3px var(--blue-soft); }
+.seg { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 9px 14px; cursor: pointer;
+  font: 13px "Microsoft YaHei", sans-serif; color: var(--sub); }
 .seg button + button { border-left: 1px solid var(--line); }
-.seg button.on { background: #b45309; color: #fff; }
-.hint { margin: 0 0 14px; font-size: 13px; color: #8a8275; letter-spacing: .3px; }
-.zlist { display: flex; flex-direction: column; gap: 8px; }
-.zrow { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: start;
-  background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
-.zrow:hover { border-color: #dfd3c2; }
+.seg button.on { background: var(--blue); color: #fff; }
+.ix-hint { margin: 2px 0 16px; font: 12.5px "Microsoft YaHei", sans-serif; color: var(--mute); }
+
+.zlist { display: flex; flex-direction: column; gap: 6px; }
+.zrow { display: grid; grid-template-columns: 82px 1fr; gap: 16px; align-items: start;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 3px; padding: 9px 14px; }
+.zrow:hover { border-color: var(--blue-tag); background: var(--blue-soft); }
 .zh { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-.zc { font-size: 30px; font-weight: 700; color: #2f2b26; letter-spacing: 0; }
-.zp { margin-top: 3px; font-size: 12px; color: #a8763a; font-family: ui-monospace, Menlo, Consolas, monospace; }
-.zpos { display: flex; flex-wrap: wrap; gap: 6px; }
-.pos { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 9px; text-decoration: none;
-  background: var(--paper-2); border: 1px solid var(--line); border-radius: 8px; font-size: 13px;
-  color: #4a453d; }
-.pos:hover { background: #fdf3e4; border-color: #f0dcc0; }
-.pos .bk { font-size: 11.5px; color: #fff; background: #b45309; border-radius: 4px; padding: 0 5px; }
-.pos .no { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: #8a8275; }
-.pos .nm { color: #2f2b26; }
-.pos .py { font-style: normal; font-size: 11.5px; color: #a8763a; font-family: ui-monospace, Menlo, Consolas, monospace; }
-.k { font-size: 11px; border-radius: 4px; padding: 0 5px; }
-.k1 { color: #9a3412; background: #fde8d5; }
-.k2 { color: #1f4f8b; background: #e2ecff; }
-.more { margin: 18px 0 30px; text-align: center; }
-.more button { padding: 10px 22px; font-size: 13.5px; font-family: inherit; cursor: pointer; color: #b4691f;
-  background: #fff; border: 1px solid #f0dcc0; border-radius: 999px; }
-.more button:hover { background: #fdf3e4; }
-.empty { padding: 30px 0; text-align: center; color: #8a8275; font-size: 14px; }
-.lessons { display: flex; flex-direction: column; gap: 10px; }
-.lessons .bk { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 0 18px; }
-.lessons .bk > summary { padding: 14px 0; cursor: pointer; font-size: 15px; color: var(--ink); list-style: none; }
+.zc { font-size: 27px; font-weight: 600; color: var(--ink); letter-spacing: 0; }
+.zp { margin-top: 2px; font: 11.5px ui-monospace, Consolas, monospace; color: var(--sub); }
+.zpos { display: flex; flex-wrap: wrap; gap: 5px; }
+.pos { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 8px; text-decoration: none;
+  background: #fff; border: 1px solid var(--line); border-radius: 3px;
+  font: 13px/1.6 "Microsoft YaHei", sans-serif; color: var(--ink); }
+.pos:hover { border-color: var(--blue-tag); background: var(--blue-soft); }
+.pos .bk { font-size: 11px; color: #fff; background: var(--blue); border-radius: 2px; padding: 0 5px; }
+.pos .no { font: 12px ui-monospace, Consolas, monospace; color: var(--mute); }
+.pos .nm { color: var(--ink); }
+.pos .py { font-style: normal; font: 11.5px ui-monospace, Consolas, monospace; color: var(--mute); }
+.pk { font-size: 11px; border-radius: 2px; padding: 0 5px; font-family: "Microsoft YaHei", sans-serif; }
+.pk1 { color: var(--blue); background: var(--blue-soft); border: 1px solid var(--blue-tag); }
+.pk2 { color: var(--warm-ink); background: var(--warm-soft); border: 1px solid var(--warm-tag); }
+
+.ix-more { margin: 20px 0 0; text-align: center; }
+.ix-more button { padding: 8px 20px; cursor: pointer; font: 13px "Microsoft YaHei", sans-serif;
+  color: var(--blue); background: #fff; border: 1px solid var(--blue-tag); border-radius: 3px; }
+.ix-more button:hover { background: var(--blue-soft); }
+.ix-empty { padding: 26px 0; text-align: center; font: 14px "Microsoft YaHei", sans-serif; color: var(--mute); }
+
+.lessons { display: flex; flex-direction: column; gap: 8px; }
+.lessons .bk { background: #fff; border: 1px solid var(--line); border-radius: 3px; padding: 0 16px; }
+.lessons .bk > summary { padding: 12px 0; cursor: pointer; list-style: none;
+  font: 15px "Microsoft YaHei", sans-serif; color: var(--ink); }
 .lessons .bk > summary::-webkit-details-marker { display: none; }
-.lessons .bk > summary b { font-size: 16px; letter-spacing: .5px; }
-.lessons .bk > summary em { font-style: normal; margin-left: 10px; font-size: 12.5px; color: #8a8275; }
-.lessons .bk[open] > summary { border-bottom: 1px dashed var(--line); margin-bottom: 4px; }
-.lwrap { padding: 6px 0 14px; }
-.lrow { display: grid; grid-template-columns: 230px 1fr; gap: 10px 16px; padding: 9px 0;
-  border-bottom: 1px dashed #eee7dc; }
+/* 去掉原生 marker 后自己补一个折叠指示，否则册行看不出能点 */
+.lessons .bk > summary::before { content: "▸"; margin-right: 8px; font-size: 12px; color: var(--mute); }
+.lessons .bk[open] > summary::before { content: "▾"; }
+.lessons .bk > summary b { font-size: 15.5px; font-weight: 600; }
+.lessons .bk > summary em { font-style: normal; margin-left: 10px;
+  font: 12.5px "Microsoft YaHei", sans-serif; color: var(--mute); }
+.lessons .bk[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.lwrap { padding: 4px 0 12px; }
+.lrow { display: grid; grid-template-columns: 220px 1fr; gap: 8px 16px; padding: 8px 0;
+  border-bottom: 1px dashed var(--line); }
 .lrow:last-child { border-bottom: 0; }
-.lh a { color: #b45309; text-decoration: none; font-size: 13.5px; line-height: 1.5; }
-.lh a:hover { border-bottom: 1px solid #b45309; }
-.lg { grid-column: 2; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.tag { font-size: 11px; border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
-.chip { font-family: inherit; font-size: 17px; line-height: 1.5; min-width: 30px; padding: 0 4px; cursor: pointer;
-  color: #2f2b26; background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; }
-.chip:hover { background: #fdf3e4; border-color: #f0dcc0; color: #b45309; }
+.lh a { color: var(--blue); text-decoration: none; font: 13.5px/1.6 "Microsoft YaHei", sans-serif; }
+.lh a:hover { border-bottom: 1px solid var(--blue-tag); }
+.lg { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.tag { font-size: 11px; border-radius: 2px; padding: 1px 6px; margin-right: 4px;
+  font-family: "Microsoft YaHei", sans-serif; }
+.tag.k1 { color: var(--blue); background: var(--blue-soft); border: 1px solid var(--blue-tag); }
+.tag.k2 { color: var(--warm-ink); background: var(--warm-soft); border: 1px solid var(--warm-tag); }
+.chip { font-family: inherit; font-size: 16.5px; line-height: 1.5; min-width: 28px; padding: 0 3px;
+  cursor: pointer; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 3px; }
+.chip:hover { border-color: var(--blue-tag); background: var(--blue-soft); color: var(--blue); }
+
+.ix-note { margin: 28px 0 0; padding: 14px 18px; font-size: 13px; line-height: 1.9; color: #3b4a56;
+  background: var(--tip-soft); border: 1px solid var(--tip-line); border-radius: 3px; }
+
+@media print { .tools, .ix-more, .topbar .right, .ix-hint { display: none; } }
 @media (max-width: 720px) {
-  .zrow { grid-template-columns: 64px 1fr; }
-  .zc { font-size: 24px; }
+  .ix { padding: 0 12px 60px; }
+  .ix article { padding: 24px 18px 30px; }
+  .zrow { grid-template-columns: 58px 1fr; gap: 10px; }
+  .zc { font-size: 22px; }
   .lrow { grid-template-columns: 1fr; }
   .lg { grid-column: 1; }
 }
@@ -452,13 +474,14 @@ def verify(data: dict) -> list[str]:
 
 def main() -> int:
     data = build_data()
-    css = (TPL / "tokens.css").read_text(encoding="utf-8") + \
-          (TPL / "style.css").read_text(encoding="utf-8") + EXTRA_CSS
+    css = (TPL / "section_page.css").read_text(encoding="utf-8") + \
+          (TPL / "prim_section.css").read_text(encoding="utf-8") + EXTRA_CSS
     st = data["stat"]
     html = PAGE.replace("__CSS__", css)
     html = html.replace("__NCHAR__", str(st["chars"]))
     html = html.replace("__NREN__", str(st["ren"]))
     html = html.replace("__NXIE__", str(st["xie"]))
+    html = html.replace("__NSEC__", str(st["secs"]))
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = html.replace("__DATA__", payload)
     OUT.parent.mkdir(parents=True, exist_ok=True)

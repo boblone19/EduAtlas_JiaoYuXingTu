@@ -5,1274 +5,581 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>字词索引 · 小学语文 12 册</title>
 <style>
-/* 全站视觉底子 —— 三科共用一份，只在这里定义。
+/* 教材页通用壳 —— 全站「一课一节一页」共用这一份。
  *
- * 分工：
- *   中性层（纸色、墨色、灰、线、圆角、阴影、字体）全站一样；
- *   科目差异只有一组品牌色（--brand / --brand-soft / --brand-line / --brand-deep），
- *   由 body 上的 .subj-chn / .subj-math / .subj-en 切换。
+ * 取名口径：section = 教材上的「节 / 课时」，一册里最小的可读单位。
  *
- * 构建脚本把这个文件内联进每个页面的 <style> 开头（保持单文件、双击即用），
- * 页面自己的样式表写在它后面，需要时可以直接覆盖。
+ * 分工（与 tokens.css 同一套路，只在这里定义一次）：
+ *   ① 颜色：四个栏目色 + 纸白 + 墨色 + 线色，全部做成变量；
+ *      学科差别只允许改这组变量，不许在页面里另写色号。
+ *   ② 版式：页头 / 左栏目录 / 白纸正文卡 / 标题层级 / 段落缩进 / 图 / 表 / 例题 / 旁注 / 填空。
+ *   ③ 与学科无关。高中那 45 节页现在的样子，就是这份文件 + hs_section.css（理科专用补丁）拼出来的。
  *
- * 为什么是纸色而不是白/冷灰：这是给小学生和家长用的课本工具，
- * 暖色 + 硬阴影更像一本摊开的书，冷灰 + 蓝渐变是后台管理系统的语言。
+ * 为什么四色是这四个：
+ *   它们不是设计出来的，是从人教 A 版高中数学教材的栏目底色上取的样
+ *   （观察 0.83/0.89/0.96 淡蓝、思考 0.94/0.88/0.79 淡黄、探究 0.84/0.89/0.88 淡青、归纳 淡紫灰）。
+ *   取样的目的是让页面在配色上跟教材对得上：学生翻书和看屏幕，同一种栏目是同一个颜色。
+ *   其它学科接入时保留这四个色位、只换栏目标签名（见 docs/section-page-template.md 的对位表），
+ *   不要为某个学科另造一套色 —— 那样一换册就认不出是同一套材料。
  */
 
-:root {
+:root{
+  /* —— 颜色：栏目四色（默认取人教 A 版高中数学） —— */
+  --blue:#0b63b6;          /* 主色 / 标题 / 链接 */
+  --blue-soft:#eaf4fb;     /* 观察 · 看 · 读 · 量 */
+  --blue-tag:#bfe0f4;
+  --warm-soft:#fbf4e4;     /* 思考 · 做一做 · 动手 */
+  --warm-tag:#efdfb4;
+  --warm-ink:#7a6428;
+  --green-soft:#e8f2f0;    /* 探究 · 结论 · 说一说 */
+  --green-tag:#c3ddd7;
+  --green-ink:#1f5d52;
+  --sum-soft:#eae8f2;      /* 归纳 · 整理与复习 */
+  --sum-tag:#cac7de;
+  --sum-ink:#464478;
+  --note-soft:#fffdf4;     /* 旁注小卡 */
+  --note-line:#efe0b8;
+  --tip-soft:#e8f1fa;       /* 页内提示小卡（非栏目框） */
+  --tip-line:#b9d3e6;
   /* —— 纸与墨 —— */
-  --paper: #fff8ee;        /* 页面底 */
-  --paper-2: #fdf1e0;      /* 次级底（表头、代码块、选中行） */
-  --card: #ffffff;         /* 卡片 */
-  --ink: #2e2a26;          /* 正文 */
-  --muted: #7a7168;        /* 次要文字 */
-  --line: #ecdfca;         /* 分隔线、卡片边框 */
-  --line-soft: #f4ebdc;    /* 更弱的分隔线（列表行之间） */
-
-  /* —— 形状 —— */
-  --radius: 18px;          /* 大卡片 */
-  --radius-sm: 12px;       /* 小卡、按钮、输入框 */
-  --shadow: 0 2px 0 rgba(46, 42, 38, .16);   /* 硬阴影，像纸叠在纸上 */
-
-  /* —— 版心 ——
-     D-287：以前每个模板各自写死 1080，1440 屏两侧白掉 190×2。
-     现在一处定义、各页引用，宽屏自动用满，窄屏仍按 100% 走。
-     定 1320 而不是不限：正文一行还是得在能读的宽度里（约 60–70 个汉字）。 */
-  --page-max: 1320px;
-
-  /* —— 字体 ——
-     拉丁字母先走系统 UI 字体（Segoe UI / SF），中文回落到雅黑。
-     以前是雅黑优先，英语页那些弯引号（I’m）会被排出一段莫名的空隙。 */
-  --font: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
-          "Hiragino Sans GB", sans-serif;
-  --kai: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", serif;
-
-  /* 老页面里写的是 --bg / --dim（数学、英语、today 那几页），
-     做成别名就不用逐条改三百处 CSS，也不会两套变量各走各的。 */
-  --bg: var(--paper);
-  --dim: var(--muted);
-
-  /* —— 语义色：对/错，三科一样 —— */
-  --ok: #2f7a44;
-  --ok-bg: #f2fbf4;
-  --ok-line: #a8d8b6;
-  --bad: #a33;
-  --bad-bg: #fdf3f3;
-  --bad-line: #e8a1a1;
-
-  /* —— 强调调色板 ——
-     语文页一直在用这六个，以前只写在 style.css 里，别的科目拿不到；
-     提到这里之后各科都能用同一组色，不必再各自抄一遍。 */
-  --sun: #f2a03d;
-  --grass: #47a889;
-  --sky: #5b8def;
-  --berry: #e2707a;
-  --grape: #9b7ede;
-  --olive: #8a9a5b;
-
-  /* 默认语文，避免漏加 class 时没有品牌色可用 */
-  --brand: #b4691f;
-  --brand-soft: #fdf3e4;
-  --brand-line: #f0dcc0;
-  --brand-deep: #8a4d12;
+  --paper:#f6f6f8;         /* 页面底：偏冷的中性灰，衬白纸正文卡 */
+  --card:#fff;             /* 正文卡 */
+  --ink:#1b1b1f;           /* 正文 */
+  --sub:#6a6a72;
+  --line:#e3e3e8;
+  --mute:#9a9aa2;
 }
 
-/* 三科只换这一组。色相分开是为了翻到哪科一眼认得出，
-   都压在同一明度带里，才不会把纸色搅花。 */
-.subj-chn  { --brand: #b4691f; --brand-soft: #fdf3e4; --brand-line: #f0dcc0; --brand-deep: #8a4d12; }
-.subj-math { --brand: #1e63b0; --brand-soft: #eaf1fa; --brand-line: #c9dcf2; --brand-deep: #154a86; }
-.subj-en   { --brand: #0f766e; --brand-soft: #e6f4f2; --brand-line: #bfe0db; --brand-deep: #0a5a54; }
-.subj-phy  { --brand: #6d28d9; --brand-soft: #f4efff; --brand-line: #ddd0fb; --brand-deep: #4c1d95; }
-/* 化学用草绿，和英语的青绿（#0f766e）差一个色相段，翻页时不会混 */
-.subj-chem { --brand: #15803d; --brand-soft: #eefbf2; --brand-line: #c7ecd5; --brand-deep: #0f5e2d; }
-/* 生物取土黄橄榄（叶绿素/土壤之间），和化学的草绿再拉开一档明度 */
-.subj-bio  { --brand: #6b7f19; --brand-soft: #f5f8e6; --brand-line: #dde6b8; --brand-deep: #4c5c0f; }
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+font-size:17px;line-height:1.95;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+i,.m{font-family:"Times New Roman",Times,serif;font-style:italic;padding:0 .5px}
 
-html, body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--paper);
-  background-image: radial-gradient(rgba(242, 160, 61, .14) 1.4px, transparent 1.4px);
-  background-size: 22px 22px;
-  color: var(--ink);
-  font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
-}
+/* ── 页头 ───────────────────────────────────────────────────────────── */
+.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;align-items:baseline;gap:14px;
+font-family:"Microsoft YaHei",sans-serif}
+.topbar b{font-size:15px;font-weight:600}.topbar span{font-size:13px;color:var(--sub)}
+.topbar b a{color:inherit}.topbar b a:hover{color:var(--blue)}
+.topbar .right{margin-left:auto;font-size:12.5px;color:var(--mute)}
 
-*, *::before, *::after { box-sizing: border-box; }
+/* ── 骨架：左栏目录 + 正文卡 ─────────────────────────────────────────── */
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px 90px;display:grid;grid-template-columns:212px minmax(0,1fr);
+gap:44px;align-items:start}
+/* 左栏目录的样式在 section_toc.css（与单元页 prim/<uid>.html 共用一份），这里不再写 */
+article{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:44px 58px 56px;margin-top:34px}
+h1.sec{font-family:"Microsoft YaHei",sans-serif;font-size:27px;line-height:1.4;margin:0 0 6px;font-weight:600;
+color:var(--blue)}
+h1.sec .num{font-family:"Times New Roman",serif;margin-right:12px}
+.sec-meta{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#a0a0a8;margin:0 0 30px;
+letter-spacing:.04em}
 
-a { color: inherit; text-decoration: none; }
-button { font-family: inherit; cursor: pointer; }
+/* ── 正文与段落 ─────────────────────────────────────────────────────── */
+p{margin:0 0 15px;text-indent:2em;text-align:justify}
+/* 习题与练习的小问行：教材题目之间只隔半行，不沿用正文 p 的 15px 下边距 */
+p.sub{text-indent:0;padding-left:2em;margin:0 0 7px;line-height:2}
+p.sub .frac{vertical-align:middle}
+/* 二级标题（小标题 / 栏目下的分段名） */
+h2.sub{clear:right;display:flex;align-items:center;gap:16px;font-family:"Microsoft YaHei",sans-serif;
+font-size:21px;font-weight:600;margin:36px 0 14px;color:#2b2b33;line-height:1.3}
+h2.sub .num{font-family:"Times New Roman",serif;color:#3a3a44;letter-spacing:.01em}
+h2.sub .h2img{height:38px;display:block}
+/* 练习标题：教材上是蓝底白字的小标签，比小节标题低一级——左边一道色条 */
+h2.practice{display:block;clear:right;font-family:"Microsoft YaHei",sans-serif;
+font-size:15px;font-weight:600;color:#0a6b9b;letter-spacing:.18em;
+margin:30px 0 12px;padding:3px 0 3px 10px;border-left:4px solid #0a6b9b;line-height:1.2}
+/* 题号：教材上题号与题干同段，字号比正文小、颜色取栏目标题蓝 */
+span.qno{font-family:"Microsoft YaHei",sans-serif;font-weight:600;font-size:15px;color:#0a6b9b;
+margin-right:.35em}
+/* 教材三档小标题（复习巩固／综合运用／拓广探索） */
+p.grp{clear:right;font-family:"Microsoft YaHei",sans-serif;font-weight:700;font-size:15px;color:#0a4f92;
+margin:18px 0 9px;text-indent:0}
+p.grp::before{content:"◎";margin-right:8px;font-size:13px;font-weight:400}
 
-/* 页头：三科同一套写法。以前数学英语是一整块蓝渐变，那是仪表盘的做法；
-   现在只有纸色、大字、一行灰说明，和语文一致。 */
-.page-head { padding: 34px 0 8px; }
-.page-head h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: .5px; font-weight: 700; }
-.page-head h1 em { font-style: normal; color: var(--brand); }
-.page-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
-.page-head .links { margin-top: 10px; font-size: 13px; color: var(--muted); }
-.page-head .links a { color: var(--brand); }
+/* ── 栏目框：整宽彩底 + 左上凸出标签 ─────────────────────────────────── */
+.box{clear:right;position:relative;border-radius:3px;padding:28px 26px 18px;margin:20px 0 24px}
+.box .tag{position:absolute;left:0;top:0;font-family:"Microsoft YaHei",sans-serif;font-size:13.5px;
+font-weight:600;letter-spacing:.12em;padding:5px 18px 6px;border-radius:0 0 12px 0}
+.box .tag::before{content:"◎";margin-right:7px;font-size:12px}
+.box.observe{background:var(--blue-soft)}.box.observe .tag{background:var(--blue-tag);color:#0a4f92}
+.box.think{background:var(--warm-soft)}.box.think .tag{background:var(--warm-tag);color:var(--warm-ink)}
+.box.explore{background:var(--green-soft)}.box.explore .tag{background:var(--green-tag);color:var(--green-ink)}
+.box.sum{background:var(--sum-soft)}.box.sum .tag{background:var(--sum-tag);color:var(--sum-ink)}
+.box.explore p{margin:3px 0}
+/* 框里的图与文字高度不一致时，float 会溢出框底，所以给框自己清一次浮动 */
+.box::after{content:"";display:block;clear:both}
+.box .figside{margin-bottom:0}
+.box p:last-child{margin-bottom:0}
 
-/* ==========================================================================
-   册页 / 单元页页头：与节页顶栏（section_page.css 的 .topbar）同一副骨架
-   --------------------------------------------------------------------------
-   单行面包屑：品牌粗链接 / 版别·年级灰字 / 分隔 / 当前段；右侧弱化定位。
-   错题入口留在最右。原六格统计条已整体移除。
-   配色取自 math-g3a-1-1.html：品牌 15px/600 #1b1b1f，辅助段 13px #6a6a72，
-   分隔号 #c9c9d0，右侧弱化 12.5px #9a9aa2。
-   ========================================================================== */
-.book-head {
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
-.book-head .in {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 12px 28px;
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  flex-wrap: wrap;
-  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
-}
-.book-head .home { font-size: 15px; font-weight: 600; color: #1b1b1f; }
-.book-head .home a { color: inherit; text-decoration: none; }
-.book-head .home a:hover { color: var(--brand); }
-.book-head .book, .book-head .cur { font-size: 13px; color: #6a6a72; }
-.book-head .sep { font-size: 13px; color: #c9c9d0; }
-.book-head .cur a { color: inherit; text-decoration: none; border-bottom: 1px dotted transparent; }
-.book-head .cur a:hover { color: var(--brand); border-bottom-color: var(--brand-line); }
-.book-head .right { margin-left: auto; font-size: 12.5px; color: #9a9aa2; }
-.book-head .bh-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-@media (max-width: 820px) {
-  .book-head .in { gap: 10px; }
-  .book-head .right, .book-head .bh-side { margin-left: 0; }
-}
+/* 教材的「结论 / 口诀」块：细边、居中、不绕排（小学数学的 1厘米=10毫米 就这一型） */
+.concl{clear:both;margin:22px auto 26px;width:max-content;max-width:100%;background:var(--green-soft);
+border:1px solid var(--green-tag);border-radius:4px;padding:12px 44px;text-align:center;
+font-size:20px;letter-spacing:.04em;color:var(--green-ink)}
+/* 例题下的「想：……」提示行：楷体、暗红，缩在题干下面 */
+p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font-size:16px;color:#b0393c}
 
-/* ==========================================================================
-   左栏目录（D-258）：组头可点收拢，组内是条目
-   --------------------------------------------------------------------------
-   语文（单元→课）、数学（单元）、英语（Unit）、物理化学历史（章/单元/时段）共用。
-   规则：默认收拢、当前条目所在组自动展开、换条目时其余组自动收回、点组头开合。
-   ========================================================================== */
-.units {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  position: sticky;
-  top: 14px;
-  max-height: calc(100vh - 36px);
-  overflow-y: auto;
-}
-@media (max-width: 820px) {
-  .units { position: static; max-height: 34vh; }
-}
-.units .uhead {
-  padding: 8px 14px 6px;
-  font-size: 11.5px;
-  color: var(--muted);
-  background: var(--paper-2);
-  border-bottom: 1.5px solid var(--line);
-  border-top: 1.5px solid var(--line);
-  border-left: 0;
-  border-right: 0;
-  letter-spacing: 0.03em;
-  position: sticky;
-  top: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.units .uhead:hover { background: #f2ebde; color: var(--ink); }
-.units .uhead .utitle { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.units .uhead .ucount { flex: 0 0 auto; opacity: .8; }
-.units .uhead .cv { flex: 0 0 auto; width: 10px; font-style: normal; opacity: .75; }
-.units .uhead .cv::before { content: "▸"; display: inline-block; transition: transform .16s; }
-.units .ugrp.open .uhead .cv::before { transform: rotate(90deg); }
-/* D-284：组头能进单元页时，单元名与右侧「N 课时 + 三角」是两个动作——
-   标题给可点的提示，课时数那块是纯开合开关。 */
-.units .uhead.has-page .utitle { text-decoration: underline dotted; text-underline-offset: 2px; }
-.units .uhead.has-page .utitle:hover { color: var(--brand); }
-.units .uhead.has-page .ucount,
-.units .uhead.has-page .cv { cursor: pointer; }
-.units .uhead.on { background: var(--brand-soft); color: var(--ink); font-weight: 600; }
-.units .ubody { display: none; }
-.units .ugrp.open .ubody { display: block; }
-/* 无组头的目录（条目直接排下来）：一直展开，不画三角 */
-.units .ugrp.nohead .ubody { display: block; }
-.units .uhead:first-child { border-top: 0; }
-.units .ugrp.nohead:first-child .lbtn:first-child { border-top: 0; }
+/* ── 例题 / 解答 / 习题 ─────────────────────────────────────────────── */
+.example{clear:right;margin:26px 0 6px}
+/* 题干要绕排右边小图时，这一块不能 clear */
+.example.ph{clear:none}
+.example .no{font-family:"Microsoft YaHei",sans-serif;font-weight:600;font-size:15.5px;margin-right:9px}
+.example .stem{font-family:KaiTi,"STKaiti",serif;font-size:18px}
+.sol{margin:8px 0 0;text-indent:2em}
+.sol .lead{font-family:KaiTi,"STKaiti",serif}
+.drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
+.drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
-.lbtn {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--line-soft);
-  padding: 9px 14px 9px 16px;
-  cursor: pointer;
-  font: inherit;
-  font-size: 14px;
-  color: var(--ink);
-  line-height: 1.45;
-}
-.lbtn:hover { background: var(--line-soft); }
-/* 高亮跟着科目品牌色走：翻到哪科，左栏选中条就是哪科的颜色 */
-.lbtn.on { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); font-weight: 600; }
-.lbtn .no {
-  display: inline;
-  width: auto; height: auto;
-  background: none; border-radius: 0;
-  color: var(--muted); font-size: 11.5px; margin-right: 6px; font-weight: 400;
-}
-.lbtn .meta { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 400; }
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
 
-.side-note {
-  padding: 10px 14px;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--muted);
-  background: var(--paper-2);
-  border-top: 1px solid var(--line);
-}
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
 
-/* 语文册页样式（D-258 起与 tokens.css 分工）
-   变量、页头、统计条、左栏目录、通用按钮都已经在 tokens.css 里，
-   这里只留语文自己的东西：首页 hero、课文卡片、拼音区、错题本、课外专项。
-   字体在这里覆盖一次：语文页面中文占绝对多数，雅黑优先比系统 UI 字体更稳。 */
-:root {
-  --font: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
-}
+/* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
+aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
+border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
+color:var(--warm-ink);text-indent:0}
+aside.tip{float:right;clear:right;text-align:left;width:200px;margin:4px 0 18px 30px;background:var(--tip-soft);border:1px solid var(--tip-line);border-radius:3px;padding:12px 14px;font-family:KaiTi,"STKaiti",serif;font-size:15px;line-height:1.7}
+aside.tip p{margin:0;text-indent:0}
+aside.note b{display:block;font-family:"Microsoft YaHei",sans-serif;font-size:11.5px;letter-spacing:.14em;
+color:#b08d3a;font-weight:600;margin-bottom:7px}
+/* 并排在图右侧的旁注：版心放不下并排时改放图注之后，不用 float */
+p.side{font-size:14px;color:#555;border-left:2px solid var(--tip-line);padding:2px 0 2px 10px;
+margin:8px 0 12px}
 
-.wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 20px 64px; }
+/* ── 图 ─────────────────────────────────────────────────────────────── */
+figure.fig{clear:right;margin:20px 0 22px;text-align:center}
+figure.fig img{max-width:100%;height:auto;border-radius:2px}
+/* 教材插图多是白底，贴进彩底栏目框时给一层白卡，读起来像"插进书里的图" */
+figure.fig img.bg{background:#fff}
+/* 靠右绕排的小图：图 + 图注一起浮动，后面正文绕在左边 */
+.figside{float:right;width:34%;margin:2px 0 14px 24px;text-align:center}
+/* 比 34% 窄得多的图：浮动块按图实宽收窄，否则定宽会在图左边留一大片空白 */
+.figside.fit{width:auto;max-width:42%}
+.figside figure.fig{margin:0;clear:none}
+.figside p.figcap{margin:6px 0 0}
+p.figcap{margin:4px 0 20px;text-align:center;font-size:13.5px;color:#5d5d66;
+letter-spacing:.02em}
+p.figcap img{height:20px;vertical-align:middle;opacity:.92}
+/* 并排多图：等高、底边对齐，各图保持自己的比例 */
+.figrow{display:flex;justify-content:center;align-items:flex-end;gap:24px;margin:18px 0 2px;clear:right}
+.figrow figure{margin:0;text-align:center}
+.figrow img{height:180px;width:auto;max-width:100%}
+.figrow.nat img{height:auto}
+/* 并排图下方的（1）（2）小标：与图同宽的两列，跟着图注走 */
+p.subrow{display:flex;justify-content:space-around;max-width:430px;margin:-2px auto 16px;
+font-size:13.5px;color:#5d5d66;text-indent:0}
+p.subrow span{min-width:110px;text-align:center}
+p.subrow.wide{max-width:700px}
+p.subrow.wide span{flex:1}
 
-/* ---------------- 首页头部 ---------------- */
-.hero {
-  padding: 44px 0 22px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-.hero h1 {
-  margin: 0 0 8px;
-  font-size: 34px;
-  letter-spacing: 1px;
-}
-.hero h1 span { color: var(--sun); }
-.hero p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
-}
-.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
-/* .stats / .stat 已在 tokens.css 定义，这里不再重复 */
+/* ── 表 ─────────────────────────────────────────────────────────────── */
+/* 三线表：表题浅底 + 顶线/表头线/底线，表体无行间线 */
+table.ntab{border-collapse:collapse;width:100%;margin:22px 0 24px;font-size:15px;line-height:1.85;
+border-top:1.5px solid #93a1b1;border-bottom:1.5px solid #93a1b1}
+table.ntab caption{caption-side:top;background:#eef3f9;border-bottom:1px solid #93a1b1;
+padding:8px 12px;color:#2b3a4a;font-weight:600;text-align:center}
+table.ntab td{padding:7px 10px;vertical-align:top}
+/* 四列对应关系表：首行首列浅蓝底、格线全画，格里可放小图 */
+table.ntab.mtx{font-size:14.5px;line-height:1.7;border:1px solid #a8bace}
+table.ntab.mtx th,table.ntab.mtx td{border:1px solid #a8bace;padding:7px 9px}
+table.ntab.mtx thead th{background:#e6eef8;text-align:center;font-weight:600;color:#243447}
+table.ntab.mtx tbody th{background:#eef3f9;text-align:left;font-weight:400;width:31%;
+vertical-align:middle}
+table.ntab.mtx td{text-align:center;vertical-align:middle}
+table.ntab.mtx td img{display:block;margin:2px auto;max-width:96%}
 
-/* ---------------- 单元 ---------------- */
-.unit { margin-top: 34px; }
-.unit-head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 6px;
-}
-.unit-head h2 { margin: 0; font-size: 19px; }
-.unit-head em {
-  font-style: normal;
-  font-size: 12px;
-  color: var(--muted);
-  border: 1px dashed var(--line);
-  border-radius: 999px;
-  padding: 2px 9px;
-}
-.goals {
-  margin: 8px 0 16px;
-  padding: 0;
-  list-style: none;
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.9;
-}
-.goals li::before { content: "· "; color: var(--sun); font-weight: 700; }
+/* ── 行内公式：竖式分式 / 方程组 / 填空线 ───────────────────────────── */
+/* width:max-content：在 text-align:justify 的段落里 inline-block 会被撑到整行宽，
+   分子那条 border-bottom 就成了一条长横线。 */
+.frac{display:inline-block;vertical-align:-0.45em;text-align:center;font-size:.92em;margin:0 2px;
+line-height:1.15}
+.frac .fn{display:table;width:100%;margin:0 auto;padding:0 3px 4px;border-bottom:1px solid currentColor}
+.frac .fd{display:table;margin:0 auto;padding:0 3px}
+.frac.sm{font-size:.74em;vertical-align:-.4em}
+.frac.sm .fn{padding:0 2px}
+sup .frac{font-size:.74em;line-height:1.06;vertical-align:-.42em;margin:0}
+sup .frac .fn,sup .frac .fd{padding:0 1px}
+.hd{visibility:hidden}
+p.eq .frac{vertical-align:middle}
+/* 教材把推导摆成居中的独立行，不缩进 */
+p.eq{text-align:center;text-indent:0;margin:9px 0}
+p.calc{text-indent:0;margin:9px 0;padding-left:0;line-height:2}
+/* 带竖式分式的正文段：justify 会把 .frac 的可用宽算成整行剩余宽，改左对齐 */
+p.nj{text-align:left;text-justify:none}
+span.nw{white-space:nowrap}
+.frac,.frac .fn,.frac .fd,.sys,.sys span{text-indent:0}
+p.eq .tag{float:right;font-size:.9em;color:#5a5a66}
+/* 竖排方程组：左大括号 + 两行式子，行高按正文的 .72 倍 */
+span.sys{display:inline-flex;align-items:center;vertical-align:-.35em;margin:0 1px}
+span.sys .br{font-size:1.5em;line-height:1;transform:scaleX(.7);margin-right:1px}
+span.sys .ln{display:flex;flex-direction:column;font-size:.78em;line-height:1.45}
+/* 多行等式：外层居中、内层左对齐，靠全角空格对齐等号 */
+span.eqblock{display:inline-block;text-align:left}
+/* 填空：教材上是空档，页面上给一条等宽横线 */
+span.fill{display:inline-block;width:2.4em;border-bottom:1px solid #5a5a62;
+margin:0 .2em;height:1em;vertical-align:-.12em}
+span.fill.fill5{width:4.4em}
+span.fill.fill8{width:7.5em}
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
-  gap: 14px;
-}
-.card {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px 16px 12px;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: transform 0.12s ease, border-color 0.12s ease;
-}
-.card:hover { transform: translateY(-2px); border-color: var(--sun); }
-.card-top { display: flex; align-items: center; gap: 8px; }
-.no {
-  width: 26px;
-  height: 26px;
-  flex: 0 0 26px;
-  border-radius: 9px;
-  background: var(--paper-2);
-  color: var(--muted);
-  font-size: 12px;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-}
-.card h3 {
-  margin: 0;
-  font-size: 18px;
-  font-family: var(--kai);
-  letter-spacing: 1px;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.chip {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  color: #fff;
-  white-space: nowrap;
-}
-.chip.read_char { background: var(--grass); }
-.chip.write_char { background: var(--sky); }
-.chip.pinyin_letter, .chip.pinyin_syllable { background: var(--sun); }
-.chip.text { background: var(--grape); }
-.chip.skill { background: var(--berry); }
-.chip.culture { background: var(--olive); }
-.chip.orientation { background: var(--olive); }
-.chip.literacy { background: var(--grass); }
-.chip.pinyin { background: var(--sun); }
-.chip.reading { background: var(--grape); }
-.chip.appendix { background: #b3a695; }
-.chip.ghost { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
+/* 顶栏章节名与左栏组头的「单元页」入口（桥文件驱动，没有桥的册不出现链接） */
+.topbar .unit-link{color:inherit;text-decoration:none;border-bottom:1px dotted transparent}
+.topbar .unit-link:hover{color:#0b63b6;border-bottom-color:#bfe0f4}
+.topbar .unit-link .ul-i{font-size:11px;color:#9a9aa2;margin-left:6px;border:1px solid #e3e3e8;
+  border-radius:999px;padding:0 7px;vertical-align:1px;letter-spacing:0}
+.topbar .unit-link:hover .ul-i{color:#0b63b6;border-color:#bfe0f4;background:#f0f7fe}
+.toc .ch a{display:inline;color:inherit;text-decoration:none;border:0;padding:0;margin:0;
+  font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dotted transparent}
+.toc .ch a:hover{color:#0b63b6;border-bottom-color:#bfe0f4}
 
-.card-meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
-.card-meta b { color: var(--ink); font-weight: 600; }
-.actions { display: flex; gap: 8px; margin-top: 2px; }
-.actions a {
-  flex: 1;
-  text-align: center;
-  font-size: 13px;
-  padding: 8px 0;
-  border-radius: 11px;
-  border: 1.5px solid var(--line);
-  background: var(--paper);
-  transition: background 0.12s ease, border-color 0.12s ease;
-}
-.actions a:hover { background: var(--paper-2); border-color: var(--sun); }
-.actions a.primary { background: var(--sun); border-color: var(--sun); color: #fff; font-weight: 600; }
-.actions a.primary:hover { filter: brightness(1.05); }
+/* ── 本单元导航条（节页 ↔ 册页互链）────────────────────────────────────
+   桥文件 data/derived/math/<book>/section_links.json 存在才渲染，高中节页等没有桥的
+   册一行 CSS 也不会命中。色号沿用纸墨层，不引入新色。 */
+.unit-nav{margin:36px 0 6px;max-width:660px;padding-top:18px;border-top:1px solid var(--line)}
+.unit-nav .un-h{font-size:13px;color:var(--mute);line-height:1.9}
+.unit-nav .un-h b{color:#3d3a34;font-size:13.5px;letter-spacing:.02em}
+.unit-nav .un-h span{margin-left:8px}
+.unit-nav .un-h .un-go{float:right;color:#4a6b58;text-decoration:none;border-bottom:1px dotted #9dc4ae}
+.unit-nav .un-h .un-go:hover{color:#1c4e3c;border-bottom-color:#1c4e3c}
+.unit-nav ol{list-style:none;margin:11px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.unit-nav li a{display:inline-flex;align-items:baseline;gap:6px;padding:5px 11px;font-size:13.5px;
+  color:#4a4438;text-decoration:none;background:#faf6ea;border:1px solid #e6dfcb;border-radius:8px}
+.unit-nav li a em{font-style:normal;color:#8b8371;font-size:12px}
+.unit-nav li a .n{font-size:12px;color:#8b8371;font-variant-numeric:tabular-nums}
+.unit-nav li a:hover{border-color:#d9cfae}
+.unit-nav li a.on{background:#fdf3d4;border-color:#e8d9a8;color:#8a5a12;font-weight:600}
+.unit-nav li a.on .n,.unit-nav li a.on em{color:#a8894e}
 
-.foot {
-  margin-top: 46px;
-  padding-top: 18px;
-  border-top: 1.5px dashed var(--line);
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.9;
+/* ── 页脚与窄屏 ─────────────────────────────────────────────────────── */
+footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
+line-height:1.9}
+/* 页末「内容取自哪几页」的说明条：渲染器统一挂在正文卡外面，不参与版心 */
+.page-note{max-width:1240px;margin:0 auto;padding:0 28px 46px;font-family:"Microsoft YaHei",sans-serif;
+font-size:12.5px;color:var(--mute);line-height:1.8}
+@media (max-width:1080px){
+ .wrap{grid-template-columns:1fr;gap:0}.toc{position:static;padding:22px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+ .toc .ch{width:100%}.toc a{border-left:none;border:1px solid var(--line);padding:5px 10px;font-size:13px}
+ article{padding:30px 24px 40px;margin-top:18px;overflow-x:hidden}
+ aside.note{float:none;width:auto;margin:14px 0}
+ .figrow{flex-wrap:wrap;gap:14px}
+ .figrow img{height:150px}
 }
 
-/* ---------------- 课时页 ---------------- */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: rgba(255, 248, 238, 0.94);
-  backdrop-filter: blur(8px);
-  border-bottom: 1.5px solid var(--line);
-}
-.topbar-inner {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 12px 20px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.back {
-  font-size: 13px;
-  color: var(--muted);
-  border: 1.5px solid var(--line);
-  background: var(--card);
-  border-radius: 999px;
-  padding: 6px 13px;
-}
-.back:hover { border-color: var(--sun); color: var(--ink); }
-.topbar .title { font-family: var(--kai); font-size: 21px; letter-spacing: 1px; }
-.topbar .unitname { font-size: 12px; color: var(--muted); }
-.tabs { margin-left: auto; display: flex; gap: 6px; background: var(--paper-2); padding: 4px; border-radius: 999px; }
-.tabs button {
-  border: none;
-  background: transparent;
-  padding: 7px 15px;
-  border-radius: 999px;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-.tabs button.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: var(--shadow); }
+/* ── 打印：A4 讲义 ──────────────────────────────────────────────────
+   课时页是教材原页还原，内容多的课自然跨多页；这里只保证分页整齐、图/题/表不被切半，
+   不强行压成一页。打印时去掉顶栏、左栏目录、本单元导航条、页末说明等非正文件。 */
+.print-btn{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:var(--sub);background:#fff;
+ border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;margin-right:10px}
+.print-btn:hover{border-color:var(--blue);color:var(--blue)}
 
-.panel { display: none; padding-top: 22px; }
-.panel.on { display: block; }
-
-/* ---------------- 游戏 ---------------- */
-.game-bar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 13px;
-  color: var(--muted);
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-}
-.progress {
-  flex: 1;
-  min-width: 140px;
-  height: 9px;
-  background: var(--paper-2);
-  border-radius: 999px;
-  overflow: hidden;
-}
-.progress i {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, var(--sun), var(--grass));
-  border-radius: 999px;
-  transition: width 0.28s ease;
-}
-.game-bar b { color: var(--ink); }
-
-.stage {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 24px;
-  box-shadow: var(--shadow);
-  padding: 30px 24px 26px;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-.stage::after {
-  content: "";
-  position: absolute;
-  inset: auto -40px -60px auto;
-  width: 180px;
-  height: 180px;
-  background: radial-gradient(circle, rgba(242, 160, 61, 0.16), transparent 70%);
-  pointer-events: none;
-}
-.ask { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
-.subject {
-  font-family: var(--kai);
-  font-size: 104px;
-  line-height: 1.15;
-  margin: 4px 0 6px;
-  letter-spacing: 4px;
-}
-.subject.py {
-  font-family: var(--font);
-  font-size: 84px;
-  letter-spacing: 2px;
-}
-.hint { font-size: 12.5px; color: var(--muted); min-height: 20px; }
-
-.options {
-  margin: 22px auto 0;
-  max-width: 560px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.opt {
-  font-size: 26px;
-  padding: 16px 8px;
-  border-radius: 16px;
-  border: 1.5px solid var(--line);
-  background: var(--paper);
-  letter-spacing: 1px;
-  transition: transform 0.1s ease, background 0.12s ease;
-}
-.opt:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--sun); }
-.opt:disabled { cursor: default; }
-.opt.right { background: #e6f6ee; border-color: var(--grass); color: #1f7a5c; font-weight: 700; }
-.opt.wrong { background: #fdecee; border-color: var(--berry); color: #b23b48; }
-.opt.dim { opacity: 0.45; }
-
-/* 辨一辨：同音字选字 */
-.homo-ask {
-  font-size: 14px; color: var(--muted); text-align: center;
-  max-width: 560px; margin: 0 auto 4px; line-height: 1.6;
-}
-.homo-word {
-  text-align: center;
-  font-size: 46px;
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 1.5;
-  margin: 22px 0 2px;
-}
-.homo-word > span:not(.homo-box) { padding: 0 6px; }
-.homo-box {
-  display: inline-block;
-  position: relative;
-  width: 60px;
-  height: 64px;
-  margin: 0 6px;
-  vertical-align: -14px;
-  border: 2px dashed #cfc4b4;
-  border-radius: 12px;
-  background: #fdfbf7;
-}
-.homo-box em {
-  position: absolute;
-  top: -24px;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  font-style: normal;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--sky);
-}
-.homo-box i {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-style: normal;
-  letter-spacing: 0;
-}
-.homo-box.right { border-style: solid; border-color: var(--grass); background: #e6f6ee; color: #1f7a5c; }
-.homo-box.wrong { border-style: solid; border-color: var(--berry); background: #fdecee; color: #b23b48; }
-.homo-tip {
-  text-align: center; font-size: 13px; color: var(--muted); margin-top: 12px;
-}
-.homo-opts { max-width: 460px; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
-.homo-opts .opt { font-size: 28px; padding: 18px 6px; }
-
-.result { text-align: center; }.stars { font-size: 40px; letter-spacing: 6px; color: var(--sun); }
-.result h2 { margin: 6px 0 4px; font-size: 24px; }
-.result p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
-.recap {
-  text-align: left;
-  max-width: 460px;
-  margin: 0 auto 18px;
-  background: var(--paper);
-  border: 1.5px dashed var(--line);
-  border-radius: 14px;
-  padding: 12px 16px;
-  font-size: 14px;
-  line-height: 2;
-}
-.recap b { font-family: var(--kai); font-size: 20px; margin-right: 6px; }
-.recap span { color: var(--muted); }
-.recap .ok { color: var(--grass); }
-.big-btn {
-  border: 1.5px solid var(--sun);
-  background: var(--sun);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 600;
-  padding: 12px 30px;
-  border-radius: 999px;
-  box-shadow: var(--shadow);
-}
-.big-btn.ghost { background: var(--card); color: var(--ink); border-color: var(--line); margin-left: 8px; }
-
-/* ---------------- 想一想：知识树 ----------------
-   缩进列表 + 左边一条竖线，条目按类目着色。原来是手绘 SVG，理由见 D-064。 */
-.tree { margin: 6px 0 2px; }
-.map, .map ul { list-style: none; margin: 0; padding: 0; }
-.map ul {
-  margin-left: 15px;
-  padding-left: 20px;
-  border-left: 2px solid var(--line);
-}
-.map li { position: relative; padding: 4px 0; }
-.map ul > li::before {
-  content: "";
-  position: absolute;
-  left: -20px;
-  top: 21px;
-  width: 20px;
-  height: 2px;
-  background: var(--line);
-}
-.bub {
-  display: inline-block;
-  max-width: 100%;
-  padding: 6px 13px;
-  border: 1.5px solid var(--line);
-  border-radius: 11px;
-  background: var(--card);
-  font-size: 13.5px;
-  line-height: 1.65;
-}
-.bub i { font-style: normal; font-size: 11.5px; color: var(--muted); margin-left: 8px; }
-.bub.root {
-  background: #b4691f;
-  border-color: #b4691f;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 600;
-  padding: 8px 16px;
-  letter-spacing: 0.5px;
-}
-.bub.br { border-color: var(--c); color: var(--c); font-weight: 600; }
-/* 长条目要能折行，短条目不该被拉成一条通栏；fit-content + max-width 两头都照顾 */
-.bub.leaf { display: block; width: fit-content; }
-.bub.leaf small { color: var(--muted); font-size: 11.5px; margin-right: 2px; }
-.bub.leaf em { display: block; font-style: normal; color: var(--muted); font-size: 12px; margin-top: 1px; }
-/* 胶囊行不做缩进列表（几十个字会拉成一条长蛇），但要和上面的树枝对齐成"同一个分支下" */
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 2px 15px;
-  padding-left: 20px;
-  border-left: 2px solid var(--line);
-}
-.ch {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  padding: 5px 6px;
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
-}
-.ch b { font-family: var(--kai); font-size: 18px; font-weight: 600; line-height: 1.25; }
-.ch em { font-style: normal; font-size: 10.5px; color: var(--muted); line-height: 1.3; }
-
-/* ---------------- 学一学 ---------------- */
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 26px 0 12px;
-  font-size: 16px;
-  flex-wrap: wrap;
-}
-.section-title:first-child { margin-top: 4px; }
-.section-title em { font-style: normal; font-size: 12px; color: var(--muted); font-weight: 400; }
-/* 非课本内容的统一标签（D-271）：整块不拆，窄屏时连括号一起换到下一行 */
-.section-title .off { font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
-
-.kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
-.kp {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  padding: 10px 6px;
-  text-align: center;
-  box-shadow: var(--shadow);
-}
-.kp .ch { font-family: var(--kai); font-size: 30px; line-height: 1.2; }
-.kp .py { font-size: 12px; color: var(--muted); margin-top: 2px; }
-.kp .py.ref::after { content: "?"; font-size: 9px; vertical-align: super; color: var(--sun); }
-
-.goal-list { margin: 0; padding-left: 20px; font-size: 14px; line-height: 2; }
-.goal-list li::marker { color: var(--sun); }
-
-/* 教材要求（单元扉页 ◎ 原文）：这是老师备课的依据，比推导出来的编排更该被看见 */
-.goal-els { margin: 0 0 4px; }
-.goal-el {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  background: var(--card);
-  border-left: 4px solid var(--sun);
-  border-radius: 8px;
-  padding: 10px 14px;
-  margin: 0 0 8px;
-  font-size: 14.5px;
-  line-height: 1.8;
-}
-.goal-el .t { flex: 1 1 auto; min-width: 0; }
-.goal-el .p { flex: 0 0 auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-.ask-line {
-  background: var(--card);
-  border-left: 4px solid var(--sun);
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 13.5px;
-  line-height: 1.8;
-  margin: 0 0 8px;
+@page{size:A4;margin:14mm 13mm 16mm}
+@media print{
+ body{background:#fff;font-size:12pt;line-height:1.6}
+ .topbar,.toc,.unit-nav,.page-note,.print-btn{display:none !important}
+ .wrap{display:block;max-width:none;padding:0;gap:0}
+ article{border:none;box-shadow:none;margin:0;padding:0;max-width:none}
+ /* 标题 / 例题 / 图 / 表 / 结论 / 旁注不拦腰切断 */
+ h1.sec,h2.sub,h2.practice,p.grp,.box,.example,figure.fig,.figrow,
+ table.ntab,.concl,aside.note,aside.tip,p.subrow{break-inside:avoid;page-break-inside:avoid}
+ h1.sec,h2.sub,h2.practice,p.grp{break-after:avoid;page-break-after:avoid}
+ figure.fig img{max-height:72mm;max-width:100%}
+ .figrow img{max-height:52mm}
+ p{orphans:2;widows:2}
+ a{color:var(--ink)}
 }
 
-/* D-277：课文正文（教材原文），从「想一想」搬进「学一学 · 课文练习」。
-   和练习行的黄框区分开：正文不套框，按段留白，页码挂在段尾。 */
-.para {
-  font-size: 15px;
-  line-height: 2;
-  margin: 0 0 12px;
-  padding: 0 2px;
-  text-indent: 0;
-}
-/* D-281：练习行等「一行一条」的素排文字（跟着「课文原文」段走，不再套黄框或卡片） */
-.list-line {
-  font-size: 14px;
-  line-height: 1.95;
-  margin: 0 0 8px;
-}
+/* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
+ *
+ * 这里只放「小学数学跟高中数学不一样、而通用壳也不该管」的部分：
+ *   ① 小学课本字号偏大、行距更松（正文 17.5px / 行高 2.05，高中是 17 / 1.95）；
+ *   ② 口诀条（1厘米＝10毫米）在小学课本上是「大字号居中一行」，是全页的落点，
+ *      比壳里的通用 .concl 再大一号；
+ *   ③ 填空是「（　）」括号里留空档，不是高中那种等宽横线格；
+ *   ④ 小学插图多是白底实拍，压进彩底栏目框时要垫一层白卡，才像"插进书里的图"；
+ *   ⑤ 插图宽度档（w70/w80/w86/w92/w98）：小学一课时 3–6 张图、大小不一，得按图收宽。
+ *
+ * 色号一律不在这里写：色位继承 section_page.css 的 tokens，换学科只换栏目标签名，
+ * 见 docs/section-page-template.md 的对位表。
+ */
 
-/* 换页分隔线：不再印页码（D-278），只把「教材上换了一处」画出来 */
-.para-sep {
-  height: 1px;
-  background: var(--line);
-  margin: 16px 0;
-  opacity: .7;
-}
-/* 课文标题（教材抽出来的一段，带脚注圈码） */
-.para-title {
-  font-size: 16.5px;
-  font-weight: 700;
-  line-height: 1.7;
-  margin: 4px 0 10px;
-}
+body{font-size:17.5px;line-height:2.05}
+article{max-width:900px}
 
-/* 知识扩展卡的网格、卡壳、标签、难度星、读法小签都收到 templates/extra_cards.css 一处，
-   语文、英语、数学共用（D-291）。这里不再写第二份。 */
-.addl-sechead .star-chip { margin-left: auto; }
-.aidx-row .star-chip { margin-left: 8px; }
+/* 结论 / 口诀条 */
+.concl{padding:14px 46px;font-size:21px;letter-spacing:.06em}
 
-/* 单元卡（D-274）：单元级的要求与编排一单元里每课都一样，收成一行可折叠的卡，
-   单元第一课默认展开，其余课只留这一行 */
-.unit-brief {
-  border: 1.5px solid var(--line); border-radius: var(--radius);
-  background: #fffdf7; padding: 10px 14px; margin-bottom: 16px;
-}
-.unit-brief > summary {
-  cursor: pointer; list-style: none; display: flex; align-items: baseline;
-  flex-wrap: wrap; gap: 4px 10px;
-}
-.unit-brief > summary::-webkit-details-marker { display: none; }
-.unit-brief > summary::before {
-  content: "▸"; color: var(--muted); font-size: 12px; margin-right: 2px;
-}
-.unit-brief[open] > summary::before { content: "▾"; }
-.unit-brief > summary b { font-size: 14.5px; }
-.unit-brief .ub-sub { font-size: 11.5px; color: var(--muted); }
-.unit-brief .ub-h {
-  font-size: 12px; color: var(--muted); margin: 12px 0 6px;
-  padding-top: 10px; border-top: 1px dashed var(--line);
-}
-@media (max-width: 560px) {
-  .unit-brief { padding: 8px 10px; }
-  .unit-brief .ub-sub { font-size: 11px; }
-}
-/* 知识扩展卡本体样式在 templates/extra_cards.css（三科共用） */
+/* 「想：……」提示行（教材上是暗红楷体，挂在例题下面、缩进两格） */
+p.hint{font-size:16px;color:#b0393c}
 
-/* ===== 课外专项（讲一讲）：说明条 / 方法卡 / 词语库 / 易错 / 练一练 ===== */
-.addl-banner {
-  display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
-  background: #f4f9f6; border: 1px solid #d9e9df; border-radius: 12px;
-  padding: 10px 14px; margin: 12px 0 0; font-size: 13px; color: #41604f;
-}
-.addl-banner b { background: #e0f0e7; color: #2f7a58; border-radius: 8px; padding: 2px 8px; font-size: 11.5px; font-weight: 600; }
-.addl-banner span { flex: 1 1 320px; line-height: 1.85; }
-.addl-why {
-  margin: 10px 0 0; padding: 9px 12px; border-left: 3px solid #bcd9c9;
-  background: #fbfdfc; font-size: 13px; color: #4a443d; line-height: 1.9;
-}
-.addl-mapnote {
-  margin: 12px 0 14px; padding: 9px 12px; border-left: 3px solid #d8e6dd;
-  background: #f8fbf9; font-size: 12.5px; color: #5c6f65; line-height: 1.85;
-}
-/* 总表两种看法：按单元 / 按能力线（分段控件只换中间那块，说明条和出处不动） */
-.aidx-seg {
-  display: inline-flex; gap: 4px; margin: 16px 0 4px; padding: 4px;
-  border-radius: 11px; background: #f4f7f5; box-shadow: inset 0 0 0 1px #e3ebe6;
-}
-.aidx-seg button {
-  border: none; background: none; font: inherit; font-size: 12.5px; color: #55706a;
-  padding: 4px 13px; border-radius: 8px; cursor: pointer;
-}
-.aidx-seg button.on {
-  background: #fff; color: #2f7a58; font-weight: 600;
-  box-shadow: 0 1px 2px rgba(47, 79, 66, .10);
-}
-.aidx-body { margin-top: 4px; }
-.tree .bub.go { cursor: pointer; }
-.tree .bub.go:hover { border-color: #9dc4b0; background: #f4fbf7; }
-.addl-point {
-  border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
-  margin: 0 0 10px; background: #fffdf9;
-}
-.addl-point h4 { margin: 0 0 6px; font-size: 15.5px; }
-.addl-point p { margin: 0; font-size: 13.5px; line-height: 1.95; color: #4a443d; }
-.addl-steps { margin: 8px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.95; color: #4a443d; }
-.addl-steps li::marker { color: var(--grass); }
-.addl-eg {
-  margin-top: 8px; font-family: var(--kai); font-size: 14px; color: #2e2a26;
-  background: #f7f4ec; border-radius: 8px; padding: 5px 10px; line-height: 1.8;
-}
-.addl-bank { border-top: 1px dashed var(--line); padding: 10px 0 2px; margin: 0 0 6px; }
-.addl-bank .bn { font-size: 14px; font-weight: 600; color: #3f7f63; margin-bottom: 4px; }
-.addl-trap {
-  background: #fff6f3; border: 1px solid #f3d8cf; border-radius: 12px;
-  padding: 11px 14px; font-size: 13.5px; line-height: 1.95; color: #6b4438;
-}
-.addl-drill { border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; margin: 0 0 10px; }
-.addl-drill .q { font-size: 14px; line-height: 1.9; }
-.addl-passage { margin: 8px 0; padding: 10px 12px; background: #fbf7ef; border-radius: 8px; }
-.addl-passage p { margin: 0 0 4px; text-indent: 2em; font-size: 13.5px; line-height: 1.9; font-family: var(--kai); }
-.addl-drill .ansbtn {
-  margin-top: 8px; font: inherit; font-size: 12.5px; padding: 4px 12px; border-radius: 999px;
-  border: 1px solid #cfe3d8; background: #f4f9f6; color: #2f7a58; cursor: pointer;
-}
-.addl-drill .ansbtn:hover { background: #e6f2ec; }
-.addl-ans {
-  margin-top: 9px; padding: 9px 12px; background: #f2f8f4; border-radius: 8px;
-  font-size: 13px; line-height: 1.9; color: #2f5a45;
-}
-.addl-ans b { display: block; margin-bottom: 3px; }
-.addl-ans span { color: #4a6656; }
-.addl-anchor .arow {
-  display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
-  padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px;
-}
-.addl-anchor .arow .p { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.addl-anchor .arow .w { flex: 1 1 260px; color: #5a534b; line-height: 1.8; }
-.addl-cta {
-  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-  margin: 4px 0 0; font-size: 13px; color: var(--muted);
-}
+/* （　）里的空档 */
+span.bk{display:inline-block;min-width:2.2em;height:1em;border-bottom:1px solid #4a4a52;
+vertical-align:-.1em;margin:0 .15em}
 
-/* 册级总表：把各讲按单元摊平，一行一讲 */
-.addl-back {
-  display: inline-block; margin: 2px 0 10px; font-size: 12.5px;
-  color: #3d7a5e; text-decoration: none; border-bottom: 1px dashed #b7d5c6;
-}
-.addl-back:hover { color: #2f6349; border-bottom-color: #7fb99c; }
-/* 打印练习纸的入口（D-292）：总表与每讲各一处，只是一枚文字按钮，不加卡片壳 */
-.addl-print-lnk {
-  display: inline-block; margin: 0 0 10px; padding: 5px 12px;
-  font-size: 12.5px; color: #8a5a12; text-decoration: none;
-  background: #fdf6e6; border-radius: 999px; box-shadow: inset 0 0 0 1px #f0dcb4;
-}
-.addl-print-lnk:hover { background: #fbeed2; color: #6f4709; }
-.addl-banner .addl-print-lnk { margin: 8px 0 0; }
-.aidx-lines { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
-.aidx-line {
-  display: inline-flex; align-items: baseline; gap: 6px;
-  padding: 4px 11px; border-radius: 999px; background: #f2f7f4;
-  box-shadow: inset 0 0 0 1px #dfece5; font-size: 12.5px; color: #3d5a4e;
-}
-.aidx-line b { font-weight: 600; }
-.aidx-line i { font-style: normal; color: #6f8a7e; font-variant-numeric: tabular-nums; }
-.aidx-uhead {
-  display: flex; align-items: baseline; gap: 8px;
-  margin: 20px 0 6px; padding-bottom: 6px; border-bottom: 1.5px solid #e4ece7;
-}
-.aidx-uhead .n { font-size: 14px; font-weight: 600; color: #2f4f42; }
-.aidx-uhead em { font-style: normal; font-size: 12px; color: var(--muted); }
-.aidx-list { display: flex; flex-direction: column; }
-.aidx-row {
-  display: flex; align-items: baseline; gap: 10px; width: 100%;
-  font: inherit; text-align: left; background: none; border: none;
-  padding: 9px 4px; border-bottom: 1px dashed #eef2ef; cursor: pointer;
-}
-.aidx-row:hover { background: #f7fbf8; }
-.aidx-row .no {
-  flex: none; min-width: 42px; white-space: nowrap; font-size: 12px; font-weight: 600;
-  color: #2f7a58; background: #e6f2ec; border-radius: 6px;
-  padding: 2px 5px; text-align: center;
-}
-.aidx-row .mid { flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.aidx-row .mid b { font-size: 14px; font-weight: 500; color: #33302b; line-height: 1.6; }
-.aidx-row .mid em { font-style: normal; font-size: 12px; color: var(--muted); line-height: 1.7; }
-.aidx-row .cnt {
-  flex: none; font-size: 11.5px; color: #7d8b84;
-  font-variant-numeric: tabular-nums;
-}
-.aidx-blank { margin-top: 2px; }
-.aidx-blank .brow {
-  display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
-  padding: 7px 0; border-bottom: 1px dashed #eef2ef; font-size: 12.5px;
-}
-.aidx-blank .brow b { flex: none; color: #6b6259; font-weight: 500; }
-.aidx-blank .brow span { flex: 1 1 260px; color: var(--muted); line-height: 1.8; }
-@media (max-width: 560px) {
-  .aidx-row { flex-wrap: wrap; }
-  .aidx-row .cnt { margin-left: 44px; }
-}
+/* 插图：白卡底 + 宽度档 */
+figure.fig img{background:#fff;border-radius:3px}
+/* 教材插图本身是白底方块（如「做一做」里的实物图）：给一圈浅边和圆角，变成一张「图卡」，
+   否则白底贴在米色练习框上就是一块脏白。 */
+figure.fig.card img{background:#fff;border:1px solid #e6e2d4;border-radius:10px;padding:8px 10px;box-sizing:border-box}
+/* box/practice 的富文本里手写的白底实物图，同样按「图卡」画 */
+.box img.card,.practice img.card{background:#fff;border:1px solid #e6e2d4;border-radius:10px;padding:8px 10px;box-sizing:border-box}
+figure.fig.w70 img{width:70%}
+figure.fig.w80 img{width:80%}
+figure.fig.w86 img{width:86%}
+figure.fig.w92 img{width:92%}
+figure.fig.w98 img{width:98%}
+.box .figcap{margin:6px 0 2px}
 
-/* 练一练（判分）：一题一屏 */
-.aq-bar { font-size: 12px; color: var(--muted); margin: 14px 0 10px; font-variant-numeric: tabular-nums; }
-.aq-q { font-size: 16px; line-height: 2; margin-bottom: 10px; }
-.aq-opts { display: flex; flex-direction: column; gap: 8px; }
-.aq-opt {
-  font: inherit; font-size: 15px; text-align: left; padding: 10px 14px;
-  border-radius: 12px; border: 1.5px solid var(--line); background: #fff;
-  cursor: pointer; line-height: 1.7; transition: background .15s, border-color .15s;
-}
-.aq-opt:hover:enabled { background: #fbf7ef; border-color: #e2d6c0; }
-.aq-opt:disabled { cursor: default; }
-.aq-opt.ok { background: #eef8f0; border-color: #9ed3ae; color: #23633c; }
-.aq-opt.bad { background: #fdf0ed; border-color: #eab8ab; color: #8c3a28; }
-.aq-why {
-  margin-top: 12px; padding: 10px 13px; border-radius: 10px;
-  background: #f7f4ec; font-size: 13px; line-height: 1.9; color: #4a443d;
-}
-.aq-next {
-  margin-top: 12px; font: inherit; font-size: 14px; padding: 8px 18px;
-  border-radius: 999px; border: none; background: var(--grass); color: #fff; cursor: pointer;
-}
-.aq-next:hover { filter: brightness(1.05); }
-.aq-done { padding: 18px 4px; }
-.aq-done .big { font-size: 24px; font-weight: 700; letter-spacing: .5px; }
-.aq-done .sub { margin-top: 8px; font-size: 13.5px; color: var(--muted); line-height: 1.9; }
-.aq-acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-.ansbtn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
-.empty {
-  background: var(--card);
-  border: 1.5px dashed var(--line);
-  border-radius: 14px;
-  padding: 18px 20px;
-  font-size: 13.5px;
-  color: var(--muted);
-  line-height: 1.9;
-}
+/* 旁注：高中数学页是「右侧浮动小卡」配双栏行文；小学是单栏居中，浮动会把正文挤出一段空档，
+   所以小学版把小卡收回栏内、居中放，位置跟着上下文走。 */
+aside.note{float:none;width:auto;max-width:560px;margin:16px auto 20px;text-align:left}
 
-@media (max-width: 620px) {
-  .hero h1 { font-size: 26px; }
-  .subject { font-size: 78px; }
-  .options { grid-template-columns: 1fr; }
-  .tabs { margin-left: 0; width: 100%; justify-content: space-between; }
-  /* 上面那条 flex:1 会把「玩一玩」压成两行，右栏页签要按内容宽 */
-  .lhead .tabs { justify-content: flex-start; gap: 2px; }
-  .lhead .tabs button { flex: 0 0 auto; white-space: nowrap; padding: 6px 9px; font-size: 13px; }
-  .tabs button { flex: 1; }
+/* 节内板块标签（阅读理解 / 分析解答 / 回顾反思 / 成长小档案）：教材是蓝色小方块 + 蓝字，
+   比正文高一级、但远没有高中数学页的 21px 那么重，所以这里压到 17px 并去掉 16px 的空号位。 */
+h2.sub{font-size:17px;letter-spacing:.06em;color:#0a6b9b;margin:28px 0 10px;gap:0;line-height:1.5}
+h2.sub::before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:2px;
+background:#0a6b9b;margin-right:9px}
 
-  /* 手机上首屏要尽早出现「可点的东西」：页头压薄、统计两列、右栏标题让位 */
-  body[data-page="book"] .hero { padding: 24px 18px 12px; }
-  .stats { gap: 8px; }
-  .stat { flex: 1 1 calc(50% - 4px); min-width: 0; padding: 8px 12px; }
-  .stat b { font-size: 19px; }
-  .lhead h2 { font-size: 22px; }
-  .lesson-stage { padding: 14px 12px; }
-}
+/* 递等式（横式竖排：首行算式，下面逐行 = 结果）：教材是紧挨着的一竖列，
+   用 p.sol 一行一块会拉出 8px×行数的空隙，所以单独给一个紧凑块。 */
+.deng{margin:6px 0 14px 2em;text-indent:0}
+.deng p{margin:1px 0;text-indent:0;line-height:1.55}
 
-/* ---------------- 错题本 ---------------- */
-.wb-slot { display: flex; align-items: center; gap: 8px; }
-.wb-badge {
-  border: 1.5px dashed var(--line);
-  background: var(--card);
-  color: var(--muted);
-  font-size: 12.5px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.wb-badge.on { border-style: solid; border-color: var(--berry); color: var(--berry); }
-.wb-badge:hover { border-color: var(--berry); }
+/* ---- 活动单元（曹冲称象）用的三种版块 ---- */
+/* 结论等式：教材是细绿框里一行大字，居中 */
+p.eq{display:block;width:fit-content;margin:14px auto;padding:7px 22px;
+border:1px solid #b6d8c6;background:#fbfefb;font-size:18px;color:#1c4e3c;letter-spacing:.02em}
+/* 页末星号脚注 */
+p.fn{margin:12px 0 4px;font-size:14px;color:#6b6b6b}
+/* 填空行（认一认：读刻度后填单位前的数），三格一排 */
+p.fills{display:flex;justify-content:space-around;gap:12px;margin:10px 0 4px;font-size:16px}
+/* 小调查表：教材是细蓝线表格 */
+table.qtable{border-collapse:collapse;margin:12px auto 4px;width:100%;max-width:640px;font-size:15px}
+table.qtable th,table.qtable td{border:1px solid #7fb4cf;padding:9px 6px;text-align:center;font-weight:400}
+table.qtable th{background:#f2f9fc;color:#0a5b7d}
+table.qtable tr td{height:34px}
 
-.wb-mask {
-  position: fixed; inset: 0; z-index: 60;
-  background: rgba(46, 42, 38, 0.42);
-  display: flex; align-items: center; justify-content: center;
-  padding: 20px;
-}
-.wb-box {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  width: min(680px, 100%);
-  max-height: 86vh;
-  display: flex; flex-direction: column;
-  box-shadow: 0 18px 48px rgba(46, 42, 38, 0.24);
-}
-.wb-head {
-  display: flex; align-items: center; gap: 12px;
-  padding: 15px 20px;
-  border-bottom: 1.5px solid var(--line);
-}
-.wb-head h3 { margin: 0; font-size: 17px; font-family: var(--kai); letter-spacing: 0.5px; }
-.wb-x {
-  margin-left: auto; border: none;
-  width: 30px; height: 30px; border-radius: 50%;
-  background: var(--paper-2); color: var(--muted);
-  font-size: 18px; line-height: 1;
-}
-.wb-body { padding: 15px 20px 20px; overflow: auto; }
-.wb-tip { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
-.wb-list { display: flex; flex-direction: column; gap: 8px; }
-.wb-row {
-  display: flex; align-items: center; gap: 10px;
-  background: var(--paper);
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  padding: 9px 12px;
-}
-.wb-main { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
-.wb-main b { font-size: 19px; font-family: var(--kai); }
-.wb-ans { color: var(--grass); font-size: 14px; }
-.wb-mine { color: var(--berry); font-size: 12.5px; text-decoration: line-through; }
-.wb-meta { color: var(--muted); font-size: 11.5px; }
-.wb-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.wb-n { font-size: 12px; color: var(--berry); background: #fdeef0; border-radius: 999px; padding: 2px 8px; }
-.wb-go { font-size: 12px; color: var(--sky); white-space: nowrap; }
-.wb-acts { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-.wb-btn {
-  border: 1.5px solid var(--sun); background: var(--sun); color: #fff;
-  font-size: 14px; padding: 9px 18px; border-radius: 999px;
-}
-.wb-btn.ghost { background: transparent; color: var(--muted); border-color: var(--line); }
-.wb-empty { color: var(--muted); font-size: 13.5px; line-height: 1.8; padding: 16px 4px; }
-.wb-bar { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
-.wb-q {
-  font-size: 54px; line-height: 1.2; font-family: var(--kai);
-  text-align: center; margin: 6px 0 2px; letter-spacing: 4px;
-}
-.wb-q.big { font-size: 62px; }
-.wb-ask { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 16px; }
-.wb-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
-.wb-opt {
-  border: 1.5px solid var(--line); background: #fff;
-  border-radius: 12px; padding: 12px 6px;
-  font-size: 21px; letter-spacing: 0.5px;      /* 拼音只差声调符号，字号小了分不出来 */
-}
-.wb-opt:hover:not(:disabled) { border-color: var(--sun); }
-.wb-opt.ok { background: #e8f6f0; border-color: var(--grass); color: #2f6f5b; }
-.wb-opt.bad { background: #fdeef0; border-color: var(--berry); color: #a2333f; }
-.wb-opt:disabled { cursor: default; opacity: 0.9; }
-.wb-done { text-align: center; font-size: 15px; padding: 12px 0; }
+/* ---- 小讲堂 / 成长小档案（4.4）用的三件 ---- */
+/* 绿框里的小标题：教材是框内居中的一行小字标题 */
+.box h3.bt{text-align:center;font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.04em;margin:2px 0 10px}
+/* 并列等式：生活单位换算，2 x 2 一格一个细框 */
+.eqgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;max-width:460px;margin:14px auto}
+.eqgrid p.eq{display:block;margin:0;padding:6px 10px;font-size:16px}
+/* 书写横线（成长小档案：写一写或画一画） */
+.wlines{margin:10px 0 22px}
+.wlines span{display:block;height:34px;border-bottom:1px solid #c9c4b4}
+/* 评价表：左描述、右三颗星，表头不需要 */
+table.qtable.eval{max-width:600px}
+table.qtable.eval td:first-child{text-align:left;padding-left:18px;border-color:#9dc3d4}
+table.qtable.eval td:last-child{width:150px;color:#d1483f;font-size:17px;letter-spacing:.16em}
 
-/* ---------------- 一册一页：左栏课时目录 + 右栏内容 ----------------
-   语文原来是一册两页（目录页 + 课页），两页各背一份全量数据；
-   改成和数学、英语同一套骨架：左边一直能看见整册的课，右边换内容不换页。 */
-.crumb { font-size: 12.5px; margin-bottom: 10px; }
-.crumb a { color: var(--muted); text-decoration: none; }
-.crumb a:hover { color: var(--sun); }
+/* 绿框里的表格与书写线要跟着框宽走 */
+.box table.qtable{max-width:100%;margin:8px 0 2px}
+.box .wlines span{height:38px}
+.box .eqgrid{max-width:100%}
 
-/* 首页 hero 原来套在 .wrap 里，一册一页后它直接挂在 body 下，得自己定宽度 */
-body[data-page="book"] .hero {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 38px 20px 18px;
-}
+/* 绿底插图（杆秤那种本来就画在绿框里的图）不要再垫白底，否则边缘露一圈白 */
+figure.fig img.green,.box img.green{background:transparent}
+/* 并列等式在绿框里收到 440px，别铺满整框 */
+.box .eqgrid{max-width:440px}
+/* 评价表行高给足，别让文字压到框线 */
+table.qtable.eval td{height:auto;padding:12px 6px}
 
-.layout {
-  display: grid;
-  grid-template-columns: 268px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 6px 20px 40px;
-}
-/* minmax(0,1fr) 而不是 1fr：1fr 的最小值是 auto（= 内容 min-content），
-   左栏里一行长文本就能把列撑到 390，整页跟着横向溢出 20px。 */
-@media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+/* ---- 口算乘法（5.1）用的两件 ---- */
+/* 想一想：题干后面跟一条教材式填空横线 */
+p.think{margin:18px 0 10px;font-size:17px;color:var(--ink)}
+p.think .blank{display:inline-block;width:4.4em;height:1.1em;border-bottom:1.5px solid #b9a67e;margin-left:.25em;vertical-align:-3px}
+/* 口算题阵：三列，一列一题，题与题之间留够改错位置 */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 26px;margin:14px 0 4px;font-size:17px}
+.grid3 span{white-space:nowrap}
 
-/* .units / .uhead / .ubody / .lbtn / .side-note 已在 tokens.css（D-258 抽出，六科共用）。
-   这里只留语文课外专项那几个「讲N」行的配色，它挂在同一套 .lbtn 上。 */
+/* ---- 笔算乘法（5.2）用的几件 ---- */
+/* 算式标签与浅绿算式条：教材把「小红用加法算：」和一条绿底算式并排放 */
+p.lab{margin:16px 0 2px;font-size:16.5px;color:#3c4a52}
+p.eqline{display:block;width:fit-content;max-width:100%;margin:8px auto 6px;padding:9px 26px;
+  background:#e9f3ef;border-radius:10px;font-size:17px;text-indent:0;text-align:center;letter-spacing:.02em}
+/* 四列题阵：做一做里一屏四题 */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 18px;margin:12px 0 4px;font-size:16.5px}
+.grid4 span{white-space:nowrap}
+@media (max-width:700px){.grid4{grid-template-columns:repeat(2,1fr)}}
+/* 绿框里的计算法则：两条有序，行距放宽 */
+.box ol.rules{margin:6px 0 2px;padding-left:1.6em;font-size:17px;line-height:1.9}
+.box ol.rules li{margin:2px 0}
+/* 结论一句话：框内居中、字稍大 */
+.box p.big{text-align:center;font-size:18px;margin:6px 0 2px;letter-spacing:.03em}
 
-/* ===== 课外专项（影子课）：挂在主单元末尾，右栏只有「讲一讲」 ===== */
-.lbtn.addl { background: #f8fbf9; color: #3d5a4e; box-shadow: inset 3px 0 0 #dfeee7; }
-.lbtn.addl .no {
-  display: inline-block; min-width: 15px; padding: 0 3px; border-radius: 6px;
-  background: #e6f2ec; color: #3f7f63; font-size: 10.5px; text-align: center;
-}
-.lbtn.addl .meta { color: #5d8f78; }
-.lbtn.addl:hover { background: #eef6f1; }
-.lbtn.addl.on { background: #e6f2ec; box-shadow: inset 3px 0 0 var(--grass); font-weight: 600; }
-/* 总表那一行放在所有单元之上，用实心一点的绿把它和「讲N」区分开 */
-.lbtn.addl.aidx {
-  margin-bottom: 8px; background: #eef7f2; box-shadow: inset 3px 0 0 #8cc0a4;
-  font-weight: 600;
-}
-.lbtn.addl.aidx .no { background: #cfe8da; color: #2f6b50; }
-.lbtn.addl.aidx:hover { background: #e4f2ea; }
-.lbtn.addl.aidx.on { background: #dcefe4; box-shadow: inset 3px 0 0 var(--grass); }
-.side-note {
-  margin: 10px 12px 16px; padding: 9px 11px; border-radius: 10px;
-  background: #f8fbf9; border: 1px dashed #d9e9df;
-  font-size: 11.5px; line-height: 1.8; color: #5d8f78;
-  /* 语文的课外专项说明条用绿调（讲N 那几条是绿的），比 tokens 的通用灰底更贴这一列 */
-}
+/* 居中纯算式行（例1 的 24＝20＋4 那种，教材就是一行字，不套框） */
+p.eqc{text-align:center;text-indent:0;margin:12px 0;font-size:17px}
 
-/* ===== D-265 / D-285：左栏小签（内容拓展绿、知识扩展紫）已搬到 templates/extra_cards.css =====
-   小签挂在 SideNav 的课时行上，英语、数学的单元行也用同一个组件，所以样式只写一处（D-291）。 */
+/* 学号设计方案框（6.2）：教材是浅绿边圆角大框，里面写方案 */
+.planbox{border:1px solid #a9c9c0;border-radius:10px;padding:14px 22px 16px;margin:12px 0 22px;background:#fbfdfb}
+.planbox p{margin:0 0 4px;color:#3c4a52;font-size:16.5px}
+.planbox .wlines{margin:4px 0 0}
+.planbox .wlines span{height:40px}
 
-.addl-sec {
-  border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 12px;
-  margin: 0 0 14px; background: #fffefb; scroll-margin-top: 14px;
-}
-.addl-sec.flash { animation: addlflash 1.6s ease; }
-@keyframes addlflash {
-  0%, 100% { background: #fffefb; }
-  30% { background: #e9f5ee; }
-  65% { background: #f5faf7; }
-}
-.addl-sechead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-.addl-sechead .idx {
-  min-width: 30px; text-align: center; padding: 1px 6px; border-radius: 7px;
-  background: #e6f2ec; color: #2f6b50; font-size: 11.5px; font-weight: 600;
-}
-.addl-sechead b { font-size: 17px; }
-.addl-sechead em { flex: 1 1 200px; font-style: normal; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
-.addl-sec .section-title { margin-top: 12px; }
-.addl-sec .addl-trap, .addl-sec .addl-drill, .addl-sec .addl-point { background: #fff; }
-.addl-ops {
-  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-  margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line);
-}
-.addl-ops .ansbtn.on { background: #e6f2ec; }
-.addl-stage { margin-top: 10px; }
-.addl-stage .addl-mapnote { margin-top: 0; }
-/* 五个页签在窄屏上要挤得下：只在这个宽度里收一收内边距，别让它横向溢出 */
-@media (max-width: 560px) {
-  .lhead .tabs { gap: 3px; padding: 3px; }
-  .lhead .tabs button { padding: 6px 7px; font-size: 12.5px; }
-}
-
-.lesson-stage {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 20px 24px 26px;
-  min-height: 380px;
-}
-.lhead { border-bottom: 1.5px solid var(--line); padding-bottom: 6px; }
-.lhead h2 {
-  margin: 0 0 5px;
-  font-size: 24px;
-  font-family: var(--kai);
-  letter-spacing: 0.5px;
-}
-.lhead .lsub { font-size: 12.5px; color: var(--muted); }
-.lhead .tabs { margin: 12px 0 8px; display: inline-flex; }
-/* 游戏区原来自己就是一张卡片（border + 光晕）；外层已经有卡片了，里面这层退成纯内容，
-   否则一册一页里是「卡片套卡片」，右下角那团橙色光晕也会跑到外框边上 */
-.lesson-stage .stage {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 4px 0 0;
-}
-.lesson-stage .stage::after { content: none; }
-.foot { max-width: var(--page-max); margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+/* 教材里的活动标签（说一说 / 想一想 / 议一议 / 试一试）：黄底圆角小块 */
+p.step{display:inline-block;background:#fdf3d4;color:#8a5a12;border-radius:16px;
+  padding:2px 16px;font-size:15.5px;line-height:1.5;margin:18px 0 10px 2em;text-indent:0;letter-spacing:.04em}
 
 
+/* ── 几何示意图（内联 SVG）── */
+.geo{display:block;margin:14px auto 4px;max-width:100%;height:auto}
+.geo text{font-family:"Times New Roman",Georgia,serif;font-size:17px;font-style:italic;fill:#3d3a34}
+.ltr{font-family:Georgia,"Times New Roman",serif;font-style:italic;padding:0 1px}
+.box table.qtable.plain td{border-color:#dfd6c2}
+p.sub .blank{display:inline-block;width:3.4em;height:1.1em;border-bottom:1.5px solid #b9a67e;margin:0 .25em;vertical-align:-3px}
+.ltr{display:inline-block;padding:0 1px}
 
-/* ===== 单元能力线（语文）：这一课的要素落在哪条线上、全六年第几次 ===== */
-.chline {
-  margin: 9px 0 13px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: #fffaf2;
-  border: 1px solid #efdfc6;
-  font-size: 12.5px;
-  line-height: 1.8;
-}
-.clrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.clrow + .clrow { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #f1e5d3; }
-.clname { font-weight: 650; color: #8a4f14; }
-.clpos { font-size: 11.5px; color: #a08a6d; letter-spacing: .02em; }
-.clk { font-size: 11.5px; color: #b3a48e; margin-left: 4px; }
-.clgo {
-  color: #7a5b33;
-  text-decoration: none;
-  border-bottom: 1px dotted #dcbe92;
-}
-.clgo:hover { color: #8a4f14; border-bottom-color: #b4691f; }
-.clend { font-style: normal; font-size: 11.5px; color: #b3a48e; }
-@media (max-width: 640px) {
-  .chline { font-size: 12px; line-height: 1.75; padding: 8px 10px; }
-}
-.clsep { color: #bfa98a; }
+/* ── 分数算式（8.2 起）：居中无框算式与三列算式格 ── */
+p.eqn{display:block;text-align:center;text-indent:0;margin:14px 0 10px;font-size:19px;color:#3d3a34;letter-spacing:.03em}
+p.eqn .bl,.eqgrid3 .bl{display:inline-block;width:4em;border-bottom:1.4px solid #6b6257;margin-left:.4em;vertical-align:-7px}
+.eqgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 18px;margin:16px 0 8px;font-size:18px;color:#3d3a34}
+.eqgrid3>div{text-align:left;white-space:nowrap;padding-left:.4em}
 
-/* D-284：单元页（整单元的知识树）——右栏只这一块内容，页签没有第二个可选的，整条藏掉 */
-body.unit-mode .tabs { display: none; }
-body.unit-mode .lesson-stage > #lesson { margin-top: 10px; }
-/* 字词索引：顶部工具条 + 字条列表 + 按课视图。配色沿用站内 tokens.css 的 --ink/--line/--paper-2。 */
-.tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 20px 0 8px; }
-#q { flex: 1 1 280px; min-width: 220px; padding: 11px 14px; font-size: 15px; color: var(--ink);
-  background: #fff; border: 1px solid var(--line); border-radius: 10px; outline: none;
-  font-family: inherit; }
-#q:focus { border-color: #b45309; box-shadow: 0 0 0 3px rgba(180, 83, 9, .12); }
-.seg { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.seg button { border: 0; background: transparent; padding: 10px 15px; font-size: 13.5px; cursor: pointer;
-  color: #6d675b; font-family: inherit; }
+/* 小学层：行内竖式分式改垂直居中，避免分子冒高 */
+.frac{vertical-align:middle}
+
+
+/* 三步式解决问题的小标题（8.3 起）*/
+h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margin:20px 0 8px;padding-left:10px;border-left:3px solid #9dc4ae;text-indent:0}
+
+
+/* 四列算式格（8.r 练习比大小）*/
+.eqgrid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 12px;margin:16px 0 8px;font-size:18px;color:#3d3a34}
+.eqgrid4>div{text-align:center;white-space:nowrap}
+.eqgrid4 .cir,.eqgrid3 .cir{display:inline-block;width:1.35em;height:1.35em;line-height:1.32em;border:1.2px solid #6b6257;border-radius:50%;font-size:.82em;text-align:center;margin:0 .22em;vertical-align:2px;color:transparent}
+
+
+/* ===== 9.2 练习与关联 ===== */
+.eqgrid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;margin:6px 0 10px;padding-left:2.2em;font-size:1.02em}
+.eqgrid2>div{white-space:nowrap}
+.eqgrid4.bx{gap:10px 14px;padding-left:0}
+.eqgrid4.bx>div{white-space:normal}
+.eqgrid4.bx .d{border:1px solid #9fc4d6;border-radius:3px;padding:5px 6px;text-align:center;font-size:1.02em}
+
+.geoline{display:block;margin:10px auto 6px;max-width:80%;height:auto}
+.geoline line{stroke:#3d4a52;stroke-width:1.5}
+.geoline circle{fill:#3d4a52}
+.geoline text{font:italic 16px "Times New Roman","Songti SC",serif;fill:#2f3a42}
+
+/* ===== 9.3 搭配问题 ===== */
+/* 教材人物对话气泡：左起，第二句略右移，纸色底 + 细边 */
+.qa{display:flex;flex-direction:column;gap:9px;margin:12px 0 16px}
+.qa p{margin:0;max-width:78%;background:#faf6ea;border:1px solid #e6dfcb;border-radius:14px;
+  padding:8px 15px;color:#3f3a30;font-size:16px;line-height:1.75;text-indent:0}
+.qa p.r{margin-left:16%}
+
+/* ===== 三下 u5 数据统计表 ===== */
+.tbl{margin:14px 0 18px;overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.6;
+  background:#fff;border:1px solid #d8dee6}
+.tbl th,.tbl td{border:1px solid #d8dee6;padding:8px 10px;text-align:center;color:#1b1b1f}
+.tbl th{background:#eef4fb;color:#123a5c;font-weight:600}
+.tbl tr:nth-child(even) td{background:#fafbfd}
+
+/* 字词索引：顶栏 + 工具条 + 字条列表 + 按课视图。
+   色号一律取节页那套（section_page.css 的 --paper/--card/--line/--blue/--warm-*），
+   不引入新颜色；字体按节页的分工：数据与按钮 YaHei、汉字本体跟着 body 的宋体。 */
+.ix { max-width: 1040px; margin: 0 auto; padding: 0 28px 90px; }
+.ix article { padding: 40px 52px 44px; }
+.ix-lede { font-family: "Microsoft YaHei", sans-serif; font-size: 13.5px; line-height: 1.85;
+  color: var(--sub); margin: 14px 0 0; max-width: 720px; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 26px 0 10px; }
+#q { flex: 1 1 280px; min-width: 220px; padding: 9px 13px; font: 15px/1.4 "Microsoft YaHei", sans-serif;
+  color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 3px; outline: none; }
+#q:focus { border-color: var(--blue-tag); box-shadow: 0 0 0 3px var(--blue-soft); }
+.seg { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 9px 14px; cursor: pointer;
+  font: 13px "Microsoft YaHei", sans-serif; color: var(--sub); }
 .seg button + button { border-left: 1px solid var(--line); }
-.seg button.on { background: #b45309; color: #fff; }
-.hint { margin: 0 0 14px; font-size: 13px; color: #8a8275; letter-spacing: .3px; }
-.zlist { display: flex; flex-direction: column; gap: 8px; }
-.zrow { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: start;
-  background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
-.zrow:hover { border-color: #dfd3c2; }
+.seg button.on { background: var(--blue); color: #fff; }
+.ix-hint { margin: 2px 0 16px; font: 12.5px "Microsoft YaHei", sans-serif; color: var(--mute); }
+
+.zlist { display: flex; flex-direction: column; gap: 6px; }
+.zrow { display: grid; grid-template-columns: 82px 1fr; gap: 16px; align-items: start;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 3px; padding: 9px 14px; }
+.zrow:hover { border-color: var(--blue-tag); background: var(--blue-soft); }
 .zh { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-.zc { font-size: 30px; font-weight: 700; color: #2f2b26; letter-spacing: 0; }
-.zp { margin-top: 3px; font-size: 12px; color: #a8763a; font-family: ui-monospace, Menlo, Consolas, monospace; }
-.zpos { display: flex; flex-wrap: wrap; gap: 6px; }
-.pos { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 9px; text-decoration: none;
-  background: var(--paper-2); border: 1px solid var(--line); border-radius: 8px; font-size: 13px;
-  color: #4a453d; }
-.pos:hover { background: #fdf3e4; border-color: #f0dcc0; }
-.pos .bk { font-size: 11.5px; color: #fff; background: #b45309; border-radius: 4px; padding: 0 5px; }
-.pos .no { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: #8a8275; }
-.pos .nm { color: #2f2b26; }
-.pos .py { font-style: normal; font-size: 11.5px; color: #a8763a; font-family: ui-monospace, Menlo, Consolas, monospace; }
-.k { font-size: 11px; border-radius: 4px; padding: 0 5px; }
-.k1 { color: #9a3412; background: #fde8d5; }
-.k2 { color: #1f4f8b; background: #e2ecff; }
-.more { margin: 18px 0 30px; text-align: center; }
-.more button { padding: 10px 22px; font-size: 13.5px; font-family: inherit; cursor: pointer; color: #b4691f;
-  background: #fff; border: 1px solid #f0dcc0; border-radius: 999px; }
-.more button:hover { background: #fdf3e4; }
-.empty { padding: 30px 0; text-align: center; color: #8a8275; font-size: 14px; }
-.lessons { display: flex; flex-direction: column; gap: 10px; }
-.lessons .bk { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 0 18px; }
-.lessons .bk > summary { padding: 14px 0; cursor: pointer; font-size: 15px; color: var(--ink); list-style: none; }
+.zc { font-size: 27px; font-weight: 600; color: var(--ink); letter-spacing: 0; }
+.zp { margin-top: 2px; font: 11.5px ui-monospace, Consolas, monospace; color: var(--sub); }
+.zpos { display: flex; flex-wrap: wrap; gap: 5px; }
+.pos { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 8px; text-decoration: none;
+  background: #fff; border: 1px solid var(--line); border-radius: 3px;
+  font: 13px/1.6 "Microsoft YaHei", sans-serif; color: var(--ink); }
+.pos:hover { border-color: var(--blue-tag); background: var(--blue-soft); }
+.pos .bk { font-size: 11px; color: #fff; background: var(--blue); border-radius: 2px; padding: 0 5px; }
+.pos .no { font: 12px ui-monospace, Consolas, monospace; color: var(--mute); }
+.pos .nm { color: var(--ink); }
+.pos .py { font-style: normal; font: 11.5px ui-monospace, Consolas, monospace; color: var(--mute); }
+.pk { font-size: 11px; border-radius: 2px; padding: 0 5px; font-family: "Microsoft YaHei", sans-serif; }
+.pk1 { color: var(--blue); background: var(--blue-soft); border: 1px solid var(--blue-tag); }
+.pk2 { color: var(--warm-ink); background: var(--warm-soft); border: 1px solid var(--warm-tag); }
+
+.ix-more { margin: 20px 0 0; text-align: center; }
+.ix-more button { padding: 8px 20px; cursor: pointer; font: 13px "Microsoft YaHei", sans-serif;
+  color: var(--blue); background: #fff; border: 1px solid var(--blue-tag); border-radius: 3px; }
+.ix-more button:hover { background: var(--blue-soft); }
+.ix-empty { padding: 26px 0; text-align: center; font: 14px "Microsoft YaHei", sans-serif; color: var(--mute); }
+
+.lessons { display: flex; flex-direction: column; gap: 8px; }
+.lessons .bk { background: #fff; border: 1px solid var(--line); border-radius: 3px; padding: 0 16px; }
+.lessons .bk > summary { padding: 12px 0; cursor: pointer; list-style: none;
+  font: 15px "Microsoft YaHei", sans-serif; color: var(--ink); }
 .lessons .bk > summary::-webkit-details-marker { display: none; }
-.lessons .bk > summary b { font-size: 16px; letter-spacing: .5px; }
-.lessons .bk > summary em { font-style: normal; margin-left: 10px; font-size: 12.5px; color: #8a8275; }
-.lessons .bk[open] > summary { border-bottom: 1px dashed var(--line); margin-bottom: 4px; }
-.lwrap { padding: 6px 0 14px; }
-.lrow { display: grid; grid-template-columns: 230px 1fr; gap: 10px 16px; padding: 9px 0;
-  border-bottom: 1px dashed #eee7dc; }
+/* 去掉原生 marker 后自己补一个折叠指示，否则册行看不出能点 */
+.lessons .bk > summary::before { content: "▸"; margin-right: 8px; font-size: 12px; color: var(--mute); }
+.lessons .bk[open] > summary::before { content: "▾"; }
+.lessons .bk > summary b { font-size: 15.5px; font-weight: 600; }
+.lessons .bk > summary em { font-style: normal; margin-left: 10px;
+  font: 12.5px "Microsoft YaHei", sans-serif; color: var(--mute); }
+.lessons .bk[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.lwrap { padding: 4px 0 12px; }
+.lrow { display: grid; grid-template-columns: 220px 1fr; gap: 8px 16px; padding: 8px 0;
+  border-bottom: 1px dashed var(--line); }
 .lrow:last-child { border-bottom: 0; }
-.lh a { color: #b45309; text-decoration: none; font-size: 13.5px; line-height: 1.5; }
-.lh a:hover { border-bottom: 1px solid #b45309; }
-.lg { grid-column: 2; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.tag { font-size: 11px; border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
-.chip { font-family: inherit; font-size: 17px; line-height: 1.5; min-width: 30px; padding: 0 4px; cursor: pointer;
-  color: #2f2b26; background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; }
-.chip:hover { background: #fdf3e4; border-color: #f0dcc0; color: #b45309; }
+.lh a { color: var(--blue); text-decoration: none; font: 13.5px/1.6 "Microsoft YaHei", sans-serif; }
+.lh a:hover { border-bottom: 1px solid var(--blue-tag); }
+.lg { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.tag { font-size: 11px; border-radius: 2px; padding: 1px 6px; margin-right: 4px;
+  font-family: "Microsoft YaHei", sans-serif; }
+.tag.k1 { color: var(--blue); background: var(--blue-soft); border: 1px solid var(--blue-tag); }
+.tag.k2 { color: var(--warm-ink); background: var(--warm-soft); border: 1px solid var(--warm-tag); }
+.chip { font-family: inherit; font-size: 16.5px; line-height: 1.5; min-width: 28px; padding: 0 3px;
+  cursor: pointer; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 3px; }
+.chip:hover { border-color: var(--blue-tag); background: var(--blue-soft); color: var(--blue); }
+
+.ix-note { margin: 28px 0 0; padding: 14px 18px; font-size: 13px; line-height: 1.9; color: #3b4a56;
+  background: var(--tip-soft); border: 1px solid var(--tip-line); border-radius: 3px; }
+
+@media print { .tools, .ix-more, .topbar .right, .ix-hint { display: none; } }
 @media (max-width: 720px) {
-  .zrow { grid-template-columns: 64px 1fr; }
-  .zc { font-size: 24px; }
+  .ix { padding: 0 12px 60px; }
+  .ix article { padding: 24px 18px 30px; }
+  .zrow { grid-template-columns: 58px 1fr; gap: 10px; }
+  .zc { font-size: 22px; }
   .lrow { grid-template-columns: 1fr; }
   .lg { grid-column: 1; }
 }
@@ -1280,23 +587,20 @@ body.unit-mode .lesson-stage > #lesson { margin-top: 10px; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="hero">
-    <div>
-      <h1>字词索引 <span>小学语文 12 册</span></h1>
-      <p>查一个字：在<b>哪几册、哪几课</b>出现，要求<b>会认</b>还是<b>会写</b>，那一课读什么音。<br>
-         数据取自每册教材的识字表 / 写字表，不是全文检索；点课名直接跳到那一课的节页。</p>
-    </div>
-    <div class="stats">
-      <div class="stat"><b>2974</b><span>个字</span></div>
-      <div class="stat"><b>3156</b><span>会认点位</span></div>
-      <div class="stat"><b>2459</b><span>会写点位</span></div>
-    </div>
-  </div>
+<div class="topbar"><div class="in">
+  <b><a href="index.html">小学语文</a></b>
+  <span>人教版 · 1–6 年级 · 12 册</span>
+  <span style="color:#c9c9d0">/</span><span>字词索引</span>
+  <div class="right">2974 字 · 350 节 ·
+    <a href="../search.html">搜一搜</a> · <a href="../index.html">全部科目</a></div>
+</div></div>
 
-  <div class="section-title"><a href="../index.html">← 全部科目</a> ·
-    <a href="index.html">语文书架</a> ·
-    <a href="../search.html">搜一搜 全部 61 册</a></div>
+<div class="ix">
+<article>
+  <h1 class="sec">字词索引</h1>
+  <div class="sec-meta">小学语文 12 册 · 2974 个字 · 会认 3156 点 · 会写 2459 点 · 350 节有字表</div>
+  <p class="ix-lede">查一个字：在哪几册、哪几课出现，要求会认还是会写，那一课读什么音。
+     数据取自每册教材的识字表 / 写字表，不是全文检索；点课名直接跳到那一课的节页。</p>
 
   <div class="tools">
     <input id="q" type="search" autocomplete="off" placeholder="输入汉字或拼音：霜 / shuang / sh">
@@ -1310,20 +614,21 @@ body.unit-mode .lesson-stage > #lesson { margin-top: 10px; }
       <button data-v="lesson">按课看</button>
     </div>
   </div>
-  <div class="hint" id="meta"></div>
+  <div class="ix-hint" id="meta"></div>
 
   <div id="list" class="zlist"></div>
-  <div class="more" id="more" hidden><button id="morebtn">显示更多</button></div>
+  <div class="ix-more" id="more" hidden><button id="morebtn">显示更多</button></div>
 
   <div id="lessons" class="lessons" hidden></div>
 
-  <div class="note-box">
+  <div class="ix-note">
     <b>三个口径</b>：① 一节课里重复出现的同一个字只算一次，因为教材的识字表不重复列字；
     ② 字头拼音取这个字在 12 册里出现最多的读音，多音字每个位置各记各的音
     （「数」在有的课是 shǔ、有的课是 shù）；位置上的音先验过该字的读音集，
     串了音的那一处就不标音，宁可空着也不印错的音，实际教学仍以该课词音为准；
     ③ 六年级上下册没有识字表（教材只列写字表），那两册「会认」为 0 是事实，不是漏抓。
   </div>
+</article>
 </div>
 
 <script>
@@ -1345,7 +650,7 @@ function rowsFor(ch) {
       '<span class="bk">' + b.short + '</span>' +
       '<span class="no">' + s.no + '</span>' +
       '<span class="nm">' + (s.t || '（复习）') + '</span>' + p +
-      '<span class="k k' + kind + '">' + KIND[kind] + '</span></a>';
+      '<span class="pk pk' + kind + '">' + KIND[kind] + '</span></a>';
   }).join('');
 }
 
@@ -1371,7 +676,7 @@ function renderChars() {
   const total = hit.length;
   const slice = hit.slice(0, state.shown);
   document.getElementById('list').innerHTML = slice.map(rowHtml).join('') ||
-    '<p class="empty">没有这个字。换个写法，或只输入拼音首字母试试。</p>';
+    '<p class="ix-empty">没有这个字。换个写法，或只输入拼音首字母试试。</p>';
   document.getElementById('meta').textContent = q
     ? '「' + q + '」命中 ' + total + ' 个字' + (total > slice.length ? '，已显示前 ' + slice.length + ' 个' : '')
     : '共 ' + total + ' 个字，按拼音排序' + (total > slice.length ? '，已显示前 ' + slice.length + ' 个' : '');
