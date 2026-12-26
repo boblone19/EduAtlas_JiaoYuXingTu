@@ -1,8 +1,9 @@
-"""抽取语文教材：PDF -> 册级 meta / 目录 / 课级 JSON + 人工校对用 Markdown。
+"""抽取语文教材：PDF -> 册级 meta / 目录 / 课级 JSON（可选：人工校对用 Markdown）。
 
 设计约束（见 docs/SPEC.md）
 --------------------------
 1. JSON 是权威源，Markdown 只是由它生成的校对视图，单向，不反向解析；
+   该校对视图自 2026-12-26 起默认不写（`WRITE_REVIEW = False`，见 D-009 修订）；
 2. 每个块都必须带 page（课本印刷页码），保证「可追溯到原页」；
 3. 拼音一律经 data/pinyin_map.json 还原；出现未登记的编码字母时，
    不静默保留乱码，而是在 warnings 里点名，并把原文留在 pinyin_raw。
@@ -39,6 +40,10 @@ MANIFEST = ROOT / "data" / "manifest.csv"
 PY_MAP = ROOT / "data" / "pinyin_map.json"
 DERIVED = ROOT / "data" / "derived"
 REVIEW = ROOT / "output" / "review"
+# 2026-12-26：Markdown 校对稿停写（D-009 修订）。理由见 docs/DECISIONS.md——
+# 524 份逐课 md 曾长期跟着 git 走（1.4 MB），而正文层后来的修正不会回写它，
+# 作为「校对底本」已经比数据旧。要恢复校对视图：把这里改成 True 再重跑该册。
+WRITE_REVIEW = False
 
 PY_FONT = "HanyuXi"
 DOT_FONT = "Kenten"          # 着重号（字下小圆点），文本层里是数字 3，必须剔除
@@ -1047,10 +1052,14 @@ def main() -> None:
     out_dir = DERIVED / "chn" / book_id
     rev_dir = REVIEW / book_id
     # 清掉上一轮产物，避免改名/改结构后残留旧文件造成「看起来对、其实是旧的」
-    for stale in list((out_dir / "lessons").glob("*.json")) + list(rev_dir.glob("*.md")):
-        stale.unlink()
+    stale = list((out_dir / "lessons").glob("*.json"))
+    if WRITE_REVIEW:
+        stale += list(rev_dir.glob("*.md"))
+    for f in stale:
+        f.unlink()
     (out_dir / "lessons").mkdir(parents=True, exist_ok=True)
-    rev_dir.mkdir(parents=True, exist_ok=True)
+    if WRITE_REVIEW:
+        rev_dir.mkdir(parents=True, exist_ok=True)
 
     doc = pymupdf.open(pdf)
     entries, offset = parse_toc(doc)
@@ -1120,8 +1129,9 @@ def main() -> None:
     for les in lessons:
         (out_dir / "lessons" / f"{les['lesson_id']}.json").write_text(
             json.dumps(les, ensure_ascii=False, indent=2), encoding="utf-8")
-        (rev_dir / f"{les['lesson_id']}.md").write_text(
-            render_md(les, meta), encoding="utf-8")
+        if WRITE_REVIEW:
+            (rev_dir / f"{les['lesson_id']}.md").write_text(
+                render_md(les, meta), encoding="utf-8")
 
     kinds = collections.Counter(b["kind"] for l in lessons for b in l["blocks"])
     warn = sum(len(l["warnings"]) for l in lessons)
@@ -1129,7 +1139,8 @@ def main() -> None:
     types = collections.Counter(l["type"] for l in lessons)
     print(f"课数目 {len(lessons)}（{dict(types)}），块 {blocks}，告警 {warn}")
     print(f"块类型 {dict(kinds.most_common())}")
-    print(f"-> {out_dir.relative_to(ROOT)} | {rev_dir.relative_to(ROOT)}")
+    print(f"-> {out_dir.relative_to(ROOT)}" +
+          (f" | {rev_dir.relative_to(ROOT)}" if WRITE_REVIEW else ""))
 
 
 if __name__ == "__main__":
