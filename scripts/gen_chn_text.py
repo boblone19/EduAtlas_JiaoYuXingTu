@@ -51,11 +51,13 @@ HEAD_Y = 0.16         # 页眉行只在页面顶部 16% 内
 
 # PDF 里有一部分拼音是图形或丢失的（一上 1.3《口耳目》整页 pinyin run 为 0），
 # 补音范围按册分两档：
-#   FULL_PY_BOOKS 一年级：全文注音课本，每个字都要有；缺一个就没法读。
-#   MARK_PY_BOOKS 二年级：也全文注音，但只补本课生字就够——全篇补会把多音字风险放大。
+#   FULL_PY_BOOKS 一二年级：全文注音课本，每个字都要有；缺一个就没法读。
+#   MARK_PY_BOOKS 只在个别册「文本层拼音基本齐、只差生字」时用，补本课生字即可。
 # 三到六年级教材本来就只给难字注音，不补。
-FULL_PY_BOOKS = {"chn-g1a", "chn-g1b"}
-MARK_PY_BOOKS = {"chn-g2a", "chn-g2b"}
+# 二下原先是 MARK 档，结果 7185 个汉字只有 1736 个带音（24%），整册读不下去——
+# 人教二下同样是全文注音课本，归 FULL 档。
+FULL_PY_BOOKS = {"chn-g1a", "chn-g1b", "chn-g2b"}
+MARK_PY_BOOKS = {"chn-g2a"}
 
 
 # ── 页 → 行 ────────────────────────────────────────────────────────────────
@@ -430,6 +432,10 @@ PHRASES = {
     "坐如钟": [["zuò"], ["rú"], ["zhōng"]],
     # 「一会儿」不给词条的话 pypinyin 输出 huìr + er，儿化音被拆成两半
     "一会儿": [["yí"], ["huì"], ["er"]],
+    # 「抱着」不给词条会读成 bào zháo——「着」当动态助词时是 zhe
+    "抱着": [["bào"], ["zhe"]],
+    "教他": [["jiāo"], ["tā"]],
+    "教的": [["jiāo"], ["de"]],
 }
 
 
@@ -479,10 +485,47 @@ def flatten(segs):
     return cells
 
 
+def fix_particles(cells, filled):
+    """修结构助词「地」「得」。
+
+    pypinyin 把单字「地」默认读 dì、「得」默认读 dé，于是「高兴地说」成了 gāo xìng dì shuō、
+    「写得舒服」成了 xiě dé shū fú。教材原页有拼音时用的是对的音，只有**补出来的**那个字会错，
+    所以这里只动 `filled` 里那几个位置，PDF 原有的音一概不碰。
+
+    判据用前后字表，不用词性：教材里「地」作实义就是「土地/地上/地方/草地/园地」这一小撮，
+    「得」作实义就是「得到/得意/心得」，其余都是轻声助词。
+    """
+    DI_DÌ_PREV = set("土大草雪田空陆园遍场基球震产当区块落阵天高平洼荒沙坡山湿旱盆场耕荒")
+    DI_DÌ_NEXT = set("里上下面方点图下毯质球势震段区头板处主层表窖界带角形基")
+    DE_DÉ_NEXT = set("到意知救出分胜奖益过不了以宠逞")
+    DE_DĚI_PREV = set("我你他她它咱您俺都也还就才正")
+
+    for i in sorted(filled):
+        ch = cells[i][0]
+        if ch not in "地得":
+            continue
+        prev = cells[i - 1][0] if i else ""
+        nxt = cells[i + 1][0] if i + 1 < len(cells) else ""
+        if ch == "地":
+            if prev in DI_DÌ_PREV or nxt in DI_DÌ_NEXT:
+                cells[i][1] = "dì"
+            elif HAN.match(prev or "一"):
+                cells[i][1] = "de"
+        else:
+            if prev == "心" and nxt == "体":
+                cells[i][1] = "dé"
+            elif nxt in DE_DÉ_NEXT:
+                cells[i][1] = "dé"
+            elif prev in DE_DĚI_PREV:
+                cells[i][1] = "děi"
+            elif HAN.match(prev or "一"):
+                cells[i][1] = "de"
+
+
 def fill_pinyin(segs, stat, mode="mark", marks=frozenset()):
     """补注音。
 
-    mode="all"  一年级的全文注音课本：缺音的字全补（教材该页本来就每字有拼音）。
+    mode="all"  全文注音课本：缺音的字全补（教材该页本来就每字有拼音）。
     mode="mark" 其余年级：只补本课生字（课文只给难字注音，全篇补反而不像原书）。
     """
     cells = flatten(segs)
@@ -490,6 +533,7 @@ def fill_pinyin(segs, stat, mode="mark", marks=frozenset()):
         return segs
     text = "".join(c[0] for c in cells)
     auto = sent_pinyin(text)
+    filled = set()
     for i, c in enumerate(cells):
         if c[1] or not HAN.match(c[0]):
             continue
@@ -498,7 +542,10 @@ def fill_pinyin(segs, stat, mode="mark", marks=frozenset()):
         v = auto[i] if i < len(auto) else ""
         if v and v != c[0]:
             c[1] = v
+            filled.add(i)
             stat["filled"] = stat.get("filled", 0) + 1
+    if filled:
+        fix_particles(cells, filled)
     out, buf = [], ""
     for ch, p in cells:
         if p:

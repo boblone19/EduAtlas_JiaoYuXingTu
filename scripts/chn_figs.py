@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 import pymupdf as fitz
-from PIL import Image
+from PIL import Image, ImageStat
 
 ROOT = Path(r"E:\Github\EduAtlas_JiaoYuXingTu")
 JPAGE = ROOT / "data" / "sections"
@@ -29,6 +29,33 @@ MAX_AREA = 0.82       # 接近整页的是背景/整页图，不是插图
 EDGE_BAND = 0.34      # 字只压在框边一条带里（占框高不到这个比例）就当图注/条带裁掉
 MID_TEXT = 0.10       # 字穿在图中部时，字面积占比低于它算「字是画面元素」
 MID_CHARS = 20        # 中部文字超过这么多字就当成页面底图，不是插图
+MIN_STD = 6.0         # 灰度标准差低于它就是纸底纹理/纯色块，不是插图
+TOL = 0.6             # 黑名单坐标容差（pt）
+
+
+def is_blank(img) -> bool:
+    """几乎纯色的一片（纸底、纯色块）。只拦这一类，浅底花纹边框走黑名单。
+
+    试过用「近白像素占比」兜底浅底花纹边框，但白底真插图（太阳笑脸、螳螂、
+    手指人、雪花剪纸）也是近白铺底，直接误杀 70 张里的三十多张，所以撤了。
+    """
+    return ImageStat.Stat(img.convert("L")).stddev[0] < MIN_STD
+
+
+def load_blocklist(book: str) -> dict:
+    """人工确认的装饰件：{页码: [(x0,y0), ...]}，坐标容差 TOL pt。"""
+    path = ROOT / "data" / "derived" / "chn" / "_fig_blocklist.json"
+    if not path.exists():
+        return {}
+    raw = json.loads(path.read_text(encoding="utf-8")).get(book, {})
+    return {int(k): [tuple(v) for v in vs] for k, vs in raw.items()}
+
+
+def blocked(bl: dict, pno: int, clip) -> bool:
+    for x0, y0 in bl.get(pno, []):
+        if abs(clip.x0 - x0) <= TOL and abs(clip.y0 - y0) <= TOL:
+            return True
+    return False
 
 
 def book_dir(book: str) -> Path:
@@ -51,6 +78,7 @@ def main(argv):
 
     doc = fitz.open(pdf_path)
     out_dir = book_dir(book) / "img"
+    bl = load_blocklist(book)
     pages = {}
     kept = skipped = 0
 
@@ -75,6 +103,9 @@ def main(argv):
             clip = fitz.Rect(max(bb.x0, box[0] - 8), max(bb.y0, box[1] - 8),
                              min(bb.x1, box[2] + 8), min(bb.y1, box[3] + 8))
             if clip.is_empty:
+                skipped += 1
+                continue
+            if blocked(bl, pno, clip):
                 skipped += 1
                 continue
             # 教材 PDF 是「底图 + 文字层」叠出来的，图像对象里可能已经烧进印好的字。
@@ -121,6 +152,12 @@ def main(argv):
             if not dry:
                 pix = page.get_pixmap(clip=clip, matrix=fitz.Matrix(SCALE, SCALE))
                 img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+                # 纸底纹理、花纹边框、扉页浅底也能过尺寸和面积两道闸：尺寸够大、框里没字。
+                # 它们的共同点是整幅几乎都是近白纸面，只压着淡淡花纹或几个孤立大字；
+                # 真插图要么底色不白（水墨、彩图），要么明暗起伏足够大。
+                if is_blank(img):
+                    skipped += 1
+                    continue
                 out_dir.mkdir(parents=True, exist_ok=True)
                 img.save(out_dir / name, "WEBP", quality=88, method=4)
             rows.append({"file": name, "w": int((clip.x1 - clip.x0) * SCALE),
