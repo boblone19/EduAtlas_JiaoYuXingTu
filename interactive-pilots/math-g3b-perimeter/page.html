@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周长 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .t-title { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-note { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-note-strong { font: 600 27px var(--font-sans); fill: var(--text-1); }
+#figure .t-read { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .answer-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .panel-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .kind-name { font: 700 44px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .kind-sub { font: 600 23px var(--font-sans); fill: var(--text-2); text-anchor: middle; }
+#figure .attr-k { font: 600 22px var(--font-sans); fill: var(--text-2); }
+#figure .attr-v { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .tbl-cell { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .lab { font: 700 24px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .lab.sm { font-size: 20px; font-weight: 600; fill: var(--text-2); }
+#figure .lab.halo { paint-order: stroke; stroke: var(--page, #f3f5f9); stroke-width: 5px; stroke-linejoin: round; }
+#figure .shape-name { font: 600 21px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .pick-hit { fill: transparent; cursor: pointer; }
+.bd-controls { gap: 10px; padding-left: 20px; padding-right: 20px; }
+.bd-btn:disabled { opacity: .4; cursor: default; }
+.bd-controls .bd-seg button { min-width: 0; padding: 0 14px; font-size: 22px; }
+.bd-controls .bd-btn { min-width: 0; padding: 0 18px; font-size: 22px; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">周长</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 3.3</button>
+        <span class="bd-reading" id="read-main" hidden>
+          <span class="bd-reading-name" id="read-name"></span>
+          <span class="bd-reading-value" id="read-v">0</span>
+          <span class="bd-reading-unit" id="read-u"></span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage">
+      <svg id="figure" role="img" aria-label="周长互动课件">
+        <defs>
+          <marker id="arwBlue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#2D55B2"></path>
+          </marker>
+        </defs>
+        <g id="scene"></g>
+      </svg>
+    </main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">①描一描</button>
+        <button type="button">②怎样量周长</button>
+        <button type="button">③展开成一条线段</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s1">
+        <button class="bd-btn" type="button" id="s1-trace">描一段</button>
+        <button class="bd-btn" type="button" id="s1-zero">重新描</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s2" hidden>
+        <div class="bd-seg" id="m2-seg" role="radiogroup" aria-label="测量方法">
+          <button type="button" aria-checked="true">绕线法</button>
+          <button type="button">量边相加</button>
+        </div>
+        <button class="bd-btn" type="button" id="s2-step">绕一周</button>
+        <button class="bd-btn" type="button" id="s2-zero">重来</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s3" hidden>
+        <div class="bd-seg" id="e3-seg" role="radiogroup" aria-label="展开图形">
+          <button type="button" aria-checked="true">三角形</button>
+          <button type="button">长方形</button>
+        </div>
+        <button class="bd-btn" type="button" id="s3-step">展开一条边</button>
+        <button class="bd-btn" type="button" id="s3-zero">重新展开</button>
+      </div>
+      <button class="bd-btn" type="button" id="reset"></button>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+var INIT = { scene: 0, shape: 'leaf', trace: 0, m2: 'wrap', wStep: 0, sStep: 0, eShape: 'tri', eStep: 0 };
+var state = JSON.parse(JSON.stringify(INIT));
+
+var svg = $('figure'), scene = $('scene'), L = null;
+var measureCtx = null;
+var FONT_STACK = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+var INK = '#26324a', BLUE = '#2D55B2', GRAY = '#9aa7bd', GREEN = '#1a9e57', ORANGE = '#e08a2b', RED = '#E8645A';
+var EDGE_COLORS = ['#4C9BE8', '#5BBF8A', '#F2C94C', '#E8645A'];
+
+// 六个图形（局部坐标，约 ±95）；closed=false 表示有开口
+var SHAPES = {
+  leaf:  { name: '树叶', closed: true, vein: true, d: 'M0,-96 C 52,-72 74,-24 58,30 C 46,70 20,92 0,97 C -20,92 -46,70 -58,30 C -74,-24 -52,-72 0,-96 Z' },
+  tri:   { name: '三角形', closed: true, d: 'M0,-85 L95,70 L-95,70 Z' },
+  circle:{ name: '圆', closed: true,  d: 'M0,-90 A90,90 0 1 1 0,90 A90,90 0 1 1 0,-90 Z' },
+  rect:  { name: '长方形', closed: true, d: 'M-95,-60 L95,-60 L95,60 L-95,60 Z' },
+  star:  { name: '五角星', closed: true, d: 'M0,-95 L24,-32 L90,-29 L38,12 L56,77 L0,40 L-56,77 L-38,12 L-90,-29 L-24,-32 Z' },
+  open:  { name: '开口图形', closed: false, d: 'M-95,60 L-95,-60 L95,-60 L95,60 L25,60' }
+};
+var SHAPE_ORDER = ['leaf', 'tri', 'circle', 'rect', 'star', 'open'];
+
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  var fs = a['font-size']; delete a['font-size'];
+  var fill = a.fill; delete a.fill;
+  var el = svgEl(parent, 'text', a, cls, str);
+  if (fs !== undefined) el.style.fontSize = fs + 'px';
+  if (fill !== undefined) el.style.fill = fill;
+  return el;
+}
+function mtext(x, y, str, cls, attrs) { return text(scene, x, y, str, cls, attrs); }
+function card(x, y, w, h) { svgEl(scene, 'rect', { x: x, y: y, width: w, height: h, rx: 20 }, 'card-bg'); }
+function mrect(x, y, w, h, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, width: w, height: h, rx: 16 }, attrs || {});
+  return svgEl(scene, 'rect', a, cls || '');
+}
+function measureW(str, fs, weight) {
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  measureCtx.font = (weight || 600) + ' ' + fs + 'px ' + FONT_STACK;
+  return measureCtx.measureText(str).width;
+}
+function wrapText(str, maxW, fs, weight) {
+  var lines = [], cur = '';
+  for (var i = 0; i < str.length; i++) {
+    var test = cur + str[i];
+    if (cur && measureW(test, fs, weight) > maxW) { lines.push(cur); cur = str[i]; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function fitText(x, y, str, cls, maxW, fs, attrs, weight) {
+  var wgt = weight || (cls.indexOf('strong') >= 0 ? 700 : (cls.indexOf('note') >= 0 ? 400 : 600));
+  var f = fs;
+  while (f > 17 && measureW(str, f, wgt) > maxW) f -= 1;
+  return mtext(x, y, str, cls, Object.assign({ 'font-size': f }, attrs || {}));
+}
+
+// 描边图形：在 (cx,cy) 放 scale 倍的 shape，progress 0..100
+function tracedShape(cx, cy, sc, key, progress, opts) {
+  opts = opts || {};
+  var sh = SHAPES[key];
+  var g = svgEl(scene, 'g', { transform: 'translate(' + cx + ' ' + cy + ') scale(' + sc + ')' });
+  svgEl(g, 'path', { d: sh.d, fill: opts.fill || '#eef3fb', stroke: '#c3cede', 'stroke-width': 4, 'stroke-linejoin': 'round' });
+  if (sh.vein) {
+    svgEl(g, 'path', { d: 'M0,-78 C 4,-30 4,30 0,80', fill: 'none', stroke: '#c3cede', 'stroke-width': 3, 'stroke-linecap': 'round' });
+  }
+  if (progress > 0) {
+    var col = opts.color || BLUE;
+    if (progress >= 100 && sh.closed) col = GREEN;
+    if (progress >= 100 && !sh.closed) col = ORANGE;
+    svgEl(g, 'path', {
+      d: sh.d, fill: 'none', stroke: col, 'stroke-width': 7, 'stroke-linejoin': 'round',
+      'stroke-linecap': 'round', pathLength: 100,
+      'stroke-dasharray': 100, 'stroke-dashoffset': 100 - progress
+    });
+  }
+  return g;
+}
+
+// ── 场景① 描一描 ──
+function render1() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '描一描：哪些图形有周长？', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '点右侧选一个图形，再点「描一段」，沿边线描一周。', 't-note', { 'text-anchor': 'start' });
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 176, '从一点出发，沿边线描，回到起点', 't-note-strong', { 'text-anchor': 'start' });
+
+  var key = state.shape, sh = SHAPES[key];
+  // 大舞台
+  tracedShape(285, 372, 1.08, key, state.trace);
+  mtext(285, 540, sh.name, 'lab', { 'font-size': 26 });
+  if (state.trace >= 100) {
+    if (sh.closed) {
+      mtext(285, 576, '首尾相接，正好一周 ✓', 'lab sm halo', { fill: GREEN, 'font-size': 23 });
+    } else {
+      mtext(285, 576, '有开口，没有围成一周', 'lab sm halo', { fill: ORANGE, 'font-size': 23 });
+    }
+  } else {
+    mtext(285, 576, '已描 ' + state.trace + '%', 'lab sm halo', { fill: GRAY });
+  }
+
+  // 右侧选择卡 2×3
+  var x0 = 556, y0 = 200, cw = 156, ch = 116, gx = 16, gy = 14;
+  SHAPE_ORDER.forEach(function (k, i) {
+    var col = i % 2, row = Math.floor(i / 2);
+    var x = x0 + col * (cw + gx), y = y0 + row * (ch + gy);
+    var active = k === key;
+    mrect(x, y, cw, ch, '', { fill: active ? '#e8f0fe' : '#ffffff', stroke: active ? BLUE : '#d4dce9', 'stroke-width': active ? 3.5 : 2, rx: 14 });
+    var gg = svgEl(scene, 'g', { transform: 'translate(' + (x + cw / 2) + ' ' + (y + 48) + ') scale(0.40)' });
+    svgEl(gg, 'path', { d: SHAPES[k].d, fill: 'none', stroke: active ? BLUE : '#8a97ad', 'stroke-width': 6, 'stroke-linejoin': 'round' });
+    mtext(x + cw / 2, y + ch - 14, SHAPES[k].name, 'shape-name', { 'font-size': 20, fill: active ? BLUE : INK });
+    svgEl(scene, 'rect', { x: x, y: y, width: cw, height: ch, rx: 14, 'class': 'pick-hit', 'data-shape': k });
+  });
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 656, '封闭图形一周的长度，是它的周长。', 't-read', 780, 25, { 'text-anchor': 'start' }, 700);
+  var sub = sh.closed
+    ? (state.trace >= 100 ? '这个图形首尾相接，描出的这一周就是它的周长。' : '它是封闭图形，可以从一点沿边描一周再回到起点。')
+    : '这个图形有开口，不能围成一周，所以没有周长。';
+  fitText(104, 695, sub, 't-note', 780, 22, { 'text-anchor': 'start', fill: sh.closed ? BLUE : ORANGE }, 600);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '描边线时要紧贴图形的边，不重复、不漏掉，最后回到起点。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '树叶、三角形、圆、长方形、五角星都是封闭图形。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, '周长是一周的长度', 'kind-name', { 'font-size': 38 });
+  mtext(1270, 170, '封闭图形才有周长', 'kind-sub');
+
+  mtext(1004, 252, '三个关键词', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 196, 'answer-bg');
+  [['封闭图形', '首尾相接'], ['一周', '从起点回到起点'], ['长度', '用长度单位表示']].forEach(function (r, i) {
+    var yy = 312 + i * 48;
+    mtext(1032, yy, r[0], 'attr-k', { 'text-anchor': 'start', 'font-size': 24 });
+    mtext(1490, yy, r[1], 'tbl-cell', { 'text-anchor': 'end', 'font-size': 23 });
+  });
+
+  mtext(1004, 496, '辨一辨', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 512, 532, 328, 'answer-bg');
+  var lines = wrapText('有开口、没有首尾相接的图形，不能描出完整的一周，因此没有周长。', 476, 23, 400);
+  lines.forEach(function (ln, i) { mtext(1032, 566 + i * 40, ln, 't-read', { 'text-anchor': 'start', 'font-size': 23 }); });
+  mtext(1032, 720, '想一想：钟面的一圈、课本封面的边，', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+  mtext(1032, 752, '它们的周长分别是什么？', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+}
+
+// ── 场景② 怎样量周长 ──
+function render2() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '怎样量出周长？', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '曲线可以用线绕，线段围成的图形可以量每条边再相加。', 't-note', { 'text-anchor': 'start' });
+  mrect(80, 132, 840, 470, 'panel-bg');
+
+  if (state.m2 === 'wrap') renderWrap(); else renderSum();
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  if (state.m2 === 'wrap') {
+    fitText(104, 656, '绕线法：用线绕树叶一周，再把线拉直量出长度。', 't-read', 780, 24, { 'text-anchor': 'start' }, 600);
+    fitText(104, 695, '适合树叶、圆等弯曲的边线；线要紧贴边线。', 't-note', 780, 22, { 'text-anchor': 'start' }, 400);
+  } else {
+    fitText(104, 656, '量边相加法：量出每一条边的长度，再把它们加起来。', 't-read', 780, 24, { 'text-anchor': 'start' }, 600);
+    fitText(104, 695, '适合三角形、长方形等由线段围成的图形。', 't-note', 780, 22, { 'text-anchor': 'start' }, 400);
+  }
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '不管用哪种方法，得到的都是封闭图形一周的长度。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '测量时要统一长度单位，读数时视线与尺面垂直。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, state.m2 === 'wrap' ? '绕线法' : '量边相加', 'kind-name', { 'font-size': 44 });
+  mtext(1270, 170, state.m2 === 'wrap' ? '化曲为直' : '逐条测量再求和', 'kind-sub');
+
+  mtext(1004, 252, '方法要点', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 210, 'answer-bg');
+  var pts = state.m2 === 'wrap'
+    ? ['① 线紧贴边线绕一周；', '② 在线的重合处做记号；', '③ 把线拉直，用直尺量。']
+    : ['① 量出每条边的长度；', '② 把所有边的长度相加；', '③ 和就是这个图形的周长。'];
+  pts.forEach(function (t, i) { mtext(1032, 320 + i * 52, t, 't-read', { 'text-anchor': 'start', 'font-size': 23 }); });
+
+  mtext(1004, 510, '选哪种方法？', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 526, 532, 314, 'answer-bg');
+  var adv = wrapText('边是弯曲的（如树叶、圆），用绕线法；边是直的线段（如三角形、长方形），可以量边相加，也可以把各边展开成一条线段。', 476, 23, 400);
+  adv.forEach(function (ln, i) { mtext(1032, 580 + i * 40, ln, 't-read', { 'text-anchor': 'start', 'font-size': 23 }); });
+  mtext(1032, 760, '两种方法结果应该相同。', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+}
+
+function renderWrap() {
+  var step = state.wStep;
+  mtext(112, 176, '绕树叶一周，再拉直量长度', 't-note-strong', { 'text-anchor': 'start' });
+  if (step < 2) {
+    tracedShape(300, 372, 1.18, 'leaf', step === 1 ? 100 : 0, { color: RED });
+    // 右侧步骤卡
+    mrect(586, 250, 300, 210, 'answer-bg');
+    var msg = step === 0
+      ? ['用一根线紧贴树叶的边，', '绕它一周。', '', '点下方「绕一周」开始。']
+      : ['线已经绕树叶一周，', '在重合处做记号。', '', '点「拉直」量一量。'];
+    msg.forEach(function (t, i) {
+      if (t) mtext(610, 306 + i * 42, t, i === 3 ? 't-note' : 't-read', { 'text-anchor': 'start', 'font-size': i === 3 ? 21 : 23, fill: i === 3 ? BLUE : INK });
+    });
+  } else {
+    // 直尺 + 拉直的线（12 厘米）
+    var x0 = 150, yLine = 386, yRuler = 410, cm = 40, cmN = 12;
+    mtext(420, 232, '把线拉直，对齐直尺的 0 刻度', 't-note-strong', { 'font-size': 24 });
+    mtext(390, 322, '这条线长 12 厘米，树叶的周长就是 12 厘米', 't-read', { 'font-size': 25, fill: RED });
+    svgEl(scene, 'line', { x1: x0, y1: yLine, x2: x0 + cm * cmN, y2: yLine, stroke: RED, 'stroke-width': 6, 'stroke-linecap': 'round' });
+    svgEl(scene, 'line', { x1: x0, y1: yLine - 12, x2: x0, y2: yLine + 12, stroke: RED, 'stroke-width': 4 });
+    svgEl(scene, 'line', { x1: x0 + cm * cmN, y1: yLine - 12, x2: x0 + cm * cmN, y2: yLine + 12, stroke: RED, 'stroke-width': 4 });
+    mrect(x0 - 10, yRuler, cm * cmN + 34, 86, '', { fill: '#ffffff', stroke: '#7fb2e5', 'stroke-width': 3 });
+    for (var i = 0; i <= cmN * 10; i++) {
+      var x = x0 + i * (cm / 10);
+      var major = i % 10 === 0, half = i % 5 === 0;
+      var len = major ? 26 : (half ? 18 : 10);
+      svgEl(scene, 'line', { x1: x, y1: yRuler, x2: x, y2: yRuler + len, stroke: INK, 'stroke-width': major ? 2.5 : 1.2 });
+      if (major) mtext(x, yRuler + 52, String(i / 10), 'lab sm', { 'font-size': 20 });
+    }
+    mtext(x0 + cm * cmN / 2, yRuler + 110, '单位：厘米', 'lab sm', { 'font-size': 19, fill: GRAY });
+  }
+}
+
+function renderSum() {
+  var step = state.sStep; // 0..3
+  mtext(112, 176, '量出三角形每条边，再相加', 't-note-strong', { 'text-anchor': 'start' });
+  // 直角三角形 3-4-5，每 cm 55px
+  var A = { x: 210, y: 470 }, B = { x: 430, y: 470 }, C = { x: 210, y: 305 };
+  var edges = [
+    { p: [A, C], len: '3', mid: { x: 176, y: 392 }, anchor: 'end' },
+    { p: [A, B], len: '4', mid: { x: 320, y: 502 }, anchor: 'middle' },
+    { p: [B, C], len: '5', mid: { x: 345, y: 372 }, anchor: 'start' }
+  ];
+  // 底填充
+  svgEl(scene, 'polygon', { points: A.x + ',' + A.y + ' ' + B.x + ',' + B.y + ' ' + C.x + ',' + C.y, fill: '#eef3fb', stroke: '#c3cede', 'stroke-width': 4, 'stroke-linejoin': 'round' });
+  edges.forEach(function (e, i) {
+    var done = step > i;
+    svgEl(scene, 'line', {
+      x1: e.p[0].x, y1: e.p[0].y, x2: e.p[1].x, y2: e.p[1].y,
+      stroke: done ? EDGE_COLORS[i] : '#c3cede', 'stroke-width': done ? 8 : 4, 'stroke-linecap': 'round'
+    });
+    mtext(e.mid.x, e.mid.y, e.len + ' cm', 'lab halo', {
+      'text-anchor': e.anchor, 'font-size': 24, fill: done ? EDGE_COLORS[i] : GRAY
+    });
+  });
+  // 算式
+  var expr;
+  if (step === 0) expr = '先量第一条边……';
+  else if (step === 1) expr = '3';
+  else if (step === 2) expr = '3 ＋ 4 ＝ 7（厘米）';
+  else expr = '3 ＋ 4 ＋ 5 ＝ 12（厘米）';
+  mrect(560, 296, 316, 160, 'answer-bg');
+  mtext(718, 352, '周长算式', 't-note', { 'font-size': 22 });
+  fitText(718, 414, expr, 't-read', 280, 27, { fill: step === 3 ? GREEN : INK }, 700);
+  if (step === 3) mtext(718, 442, '三角形周长是 12 厘米', 'lab sm', { fill: GREEN, 'font-size': 21 });
+}
+
+// ── 场景③ 展开成一条线段 ──
+var EXP = {
+  tri: { name: '三角形', lens: [3, 4, 5], colors: [EDGE_COLORS[0], EDGE_COLORS[1], EDGE_COLORS[2]], pts: [[180, 220], [180, 340], [340, 340]] },
+  rect: { name: '长方形', lens: [5, 3, 5, 3], colors: [EDGE_COLORS[0], EDGE_COLORS[1], EDGE_COLORS[0], EDGE_COLORS[1]], pts: [[180, 225], [380, 225], [380, 345], [180, 345]] }
+};
+function render3() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '把各条边展开，首尾相接成一条线段', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '选图形，点「展开一条边」，看周长怎样变成一条线段。', 't-note', { 'text-anchor': 'start' });
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 176, '圆规和直尺可以把边画成首尾相接的一条线段', 't-note-strong', { 'text-anchor': 'start' });
+
+  var cfg = EXP[state.eShape], n = cfg.lens.length, step = state.eStep;
+  // 上方原图形
+  var polyPts = cfg.pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ');
+  svgEl(scene, 'polygon', { points: polyPts, fill: '#eef3fb', stroke: '#c3cede', 'stroke-width': 4, 'stroke-linejoin': 'round' });
+  // 高亮已展开的边（按顺序闭合）
+  for (var i = 0; i < step && i < n; i++) {
+    var a = cfg.pts[i], b = cfg.pts[(i + 1) % n];
+    svgEl(scene, 'line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: cfg.colors[i], 'stroke-width': 8, 'stroke-linecap': 'round' });
+  }
+  mtext(265, 372, cfg.name + '（' + cfg.lens.join('、') + ' cm）', 'lab sm', { fill: GRAY, 'font-size': 21 });
+
+  // 下方展开线段：总长按比例
+  var total = cfg.lens.reduce(function (s, v) { return s + v; }, 0);
+  var maxW = 480, unit = maxW / total, xStart = 120, y = 478;
+  svgEl(scene, 'line', { x1: xStart, y1: y, x2: xStart + maxW, y2: y, stroke: '#d4dce9', 'stroke-width': 3, 'stroke-dasharray': '6 6' });
+  var cx = xStart;
+  for (var j = 0; j < n; j++) {
+    var segW = cfg.lens[j] * unit;
+    if (j < step) {
+      svgEl(scene, 'line', { x1: cx, y1: y, x2: cx + segW, y2: y, stroke: cfg.colors[j], 'stroke-width': 16, 'stroke-linecap': 'butt' });
+      mtext(cx + segW / 2, y - 16, cfg.lens[j] + ' cm', 'lab halo', { 'font-size': 22, fill: cfg.colors[j] });
+      svgEl(scene, 'line', { x1: cx, y1: y - 14, x2: cx, y2: y + 14, stroke: INK, 'stroke-width': 2.5 });
+    }
+    cx += segW;
+  }
+  if (step >= n) {
+    svgEl(scene, 'line', { x1: cx, y1: y - 14, x2: cx, y2: y + 14, stroke: INK, 'stroke-width': 2.5 });
+    mtext(xStart + maxW / 2, y + 52, '这条线段长 ' + total + ' 厘米，就是' + cfg.name + '的周长', 't-read', { fill: GREEN, 'font-size': 25 });
+  } else {
+    mtext(xStart + maxW / 2, y + 52, '已展开 ' + step + ' / ' + n + ' 条边', 'lab sm', { fill: GRAY, 'font-size': 21 });
+  }
+
+  // 右侧说明卡（上移缩短，避免与展开线段重叠）
+  mrect(650, 206, 246, 206, 'answer-bg');
+  var tip = step >= n
+    ? ['所有边首尾相接，', '拼成一条线段；', '线段的长度', '就是图形的周长。']
+    : ['把每条边依次', '搬到同一条直线上，', '首尾相接。', '', '点「展开一条边」。'];
+  tip.forEach(function (t, k) {
+    if (t) mtext(672, 252 + k * 40, t, k === 4 ? 't-note' : 't-read', { 'text-anchor': 'start', 'font-size': k === 4 ? 20 : 22, fill: k === 4 ? BLUE : INK });
+  });
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 656, '线段围成的图形，周长可以展开成一条首尾相接的线段。', 't-read', 780, 24, { 'text-anchor': 'start' }, 600);
+  fitText(104, 695, '展开前后长度不变，这条线段的长度就是周长。', 't-note', 780, 22, { 'text-anchor': 'start' }, 400);
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '这也是「量边相加」的直观表示：各段长度之和就是线段总长。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '例如三角形 3＋4＋5＝12（厘米）。', 't-note', 820, 21, {}, 400);
+
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, '化曲为直，展开求和', 'kind-name', { 'font-size': 36 });
+  mtext(1270, 170, '周长是一条线段的长度', 'kind-sub');
+  mtext(1004, 252, '要点', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 210, 'answer-bg');
+  ['① 每条边的长度不变；', '② 依次首尾相接；', '③ 拼成的线段总长＝周长。'].forEach(function (t, i) {
+    mtext(1032, 322 + i * 52, t, 't-read', { 'text-anchor': 'start', 'font-size': 23 });
+  });
+  mtext(1004, 510, '本节小结', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 526, 532, 314, 'answer-bg');
+  var sum = wrapText('封闭图形一周的长度叫周长。曲线边用绕线法，线段边可以量边相加，也可以展开成一条线段。', 476, 23, 400);
+  sum.forEach(function (ln, i) { mtext(1032, 580 + i * 40, ln, 't-read', { 'text-anchor': 'start', 'font-size': 23 }); });
+  mtext(1032, 760, '下一节：长方形和正方形的周长公式。', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+}
+
+// ── 调度 ──
+function syncSegs() {
+  function mark(id, idx) {
+    $(id).querySelectorAll('button').forEach(function (b, i) {
+      b.setAttribute('aria-checked', i === idx ? 'true' : 'false');
+    });
+  }
+  mark('scene-seg', state.scene);
+  mark('m2-seg', state.m2 === 'wrap' ? 0 : 1);
+  mark('e3-seg', state.eShape === 'tri' ? 0 : 1);
+}
+function draw() {
+  scene.textContent = '';
+  L = { unit: 1, X: function (x) { return x; }, Y: function (y) { return y; } };
+  svg.setAttribute('viewBox', '0 0 1600 880');
+  $('ctrl-s1').hidden = state.scene !== 0;
+  $('ctrl-s2').hidden = state.scene !== 1;
+  $('ctrl-s3').hidden = state.scene !== 2;
+  $('read-main').hidden = false;
+  syncSegs();
+
+  if (state.scene === 0) {
+    $('hint').textContent = '选图形，沿边线描一周，判断有没有周长';
+    $('read-name').textContent = '描边';
+    $('read-v').textContent = state.trace + '%';
+    $('read-u').textContent = '';
+    render1();
+  } else if (state.scene === 1) {
+    $('hint').textContent = '选择测量方法，分步量出周长';
+    $('read-name').textContent = '方法';
+    $('read-v').textContent = state.m2 === 'wrap' ? '绕线' : '相加';
+    $('read-u').textContent = '';
+    $('s2-step').textContent = state.m2 === 'wrap'
+      ? (state.wStep === 0 ? '绕一周' : state.wStep === 1 ? '拉直' : '再演示')
+      : (state.sStep === 0 ? '量第一条边' : state.sStep === 1 ? '量第二条边' : state.sStep === 2 ? '量第三条边' : '重新量');
+    render2();
+  } else {
+    $('hint').textContent = '把图形的边逐条展开，拼成一条线段';
+    $('read-name').textContent = '展开';
+    $('read-v').textContent = state.eStep;
+    $('read-u').textContent = ' / ' + EXP[state.eShape].lens.length + ' 条';
+    $('s3-step').disabled = state.eStep >= EXP[state.eShape].lens.length;
+    render3();
+  }
+}
+
+toggles($('scene-seg'), function (i) { state.scene = i; draw(); });
+toggles($('m2-seg'), function (i) { state.m2 = i === 0 ? 'wrap' : 'sum'; state.wStep = 0; state.sStep = 0; draw(); });
+toggles($('e3-seg'), function (i) { state.eShape = i === 0 ? 'tri' : 'rect'; state.eStep = 0; draw(); });
+
+// SVG 内图形选择（事件委托，draw 重建子元素不影响）
+scene.addEventListener('click', function (e) {
+  var hit = e.target.closest ? e.target.closest('[data-shape]') : null;
+  if (hit) { state.shape = hit.getAttribute('data-shape'); state.trace = 0; draw(); }
+});
+
+$('s1-trace').addEventListener('click', function () { state.trace = Math.min(100, state.trace + 10); draw(); });
+$('s1-zero').addEventListener('click', function () { state.trace = 0; draw(); });
+$('s2-step').addEventListener('click', function () {
+  if (state.m2 === 'wrap') { state.wStep = (state.wStep + 1) % 3; }
+  else { state.sStep = state.sStep >= 3 ? 0 : state.sStep + 1; }
+  draw();
+});
+$('s2-zero').addEventListener('click', function () {
+  if (state.m2 === 'wrap') state.wStep = 0; else state.sStep = 0;
+  draw();
+});
+$('s3-step').addEventListener('click', function () {
+  if (state.eStep < EXP[state.eShape].lens.length) state.eStep++;
+  draw();
+});
+$('s3-zero').addEventListener('click', function () { state.eStep = 0; draw(); });
+
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>
