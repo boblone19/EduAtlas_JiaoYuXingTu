@@ -404,6 +404,51 @@ toc 67 href 缺 0、67 处页图引用缺 0、PNG 67 / WebP 67 / HTML 82。本�
 8. **G 栏语音是十个双辅音连缀**：U1 `gl`、U2 `pl`、U3 `sl`、U4 `br`、U5 `cr`、U6 `sk`、U7 `sm`、U8 `sp`、U9 `st`、U10 `str`；
    与五上的 `ee/oa/oo/ou/ar…` 元音组合完全换了一套，节页要按辅音连缀讲「不插元音」，别讲成长短音。
 
+**湘少版第八册（最后一册）也铺完了（`en-g6b` 六下，2026-12-26）**：**13 组 56 节**
+（U1–U9 各 4 节 + Review 1/2/3 各 4 节 + `Read More` 四个故事**八页八节**），`book_label`「湘少版 · 六年级下册」、`unit_opener: 0`；
+页图 p1–p56 共 56 张（PNG 29.8MB → WebP 6.3MB，21%，**PNG 未删**，等拍板）；
+**裁窗 `(0, 2, 533, 742)`——八册里唯一一册不是 726**（见下第 4 条）、`dpi_scale 2.0` 出 1066×1480；
+56 张节页 + 13 张单元页 + 册桥 `en-g6b-unit.html` 共 **70 个 HTML**；
+`check_section_links.py en-g6b`「13 单元 56 节 错误 0 警告 0 闸门通过」，`verify.py en-g6b`：
+toc 56 href 缺 0、56 处页图引用缺 0、PNG 56 / WebP 56 / HTML 70。四张截面目检（2.3 / 8.4 / RM.3 / RM.6）+ 册桥全部通过。
+本册与六上的差别：
+
+1. **单元只有 4 页**（六上是 5 页）：p1 `A Let's Listen and Say` / p2 `B Let's Learn` + `C Let's Practise` / p3 `D Let's Read` /
+   p4 `E Let's Write` + `F Let's Have Fun`。**没有 G 语音栏、没有单元首页目标框**，形态与五上/五下同型，六上那套「A Look」「G Let's Chant」
+   「Objectives & Tasks」不能套。
+2. **9 个单元而不是 10 个**，Review 各 **4 页**：`Let's Know More` 一页（p13 运动 / p29 四地季节 / p45 聚会六步）+
+   `Assessment A·B`（听力）+ `C·D`（读写）+ `E I can do it` + `F I like to do it`——一句话一页四面切四节，与六上「Know More 占两页五节」不同。
+3. **Read More 是四个故事、每个故事「故事页 + Activities 页」共 8 节**（p49–56）：`The Flute Player`（吹笛人带走老鼠）、
+   `I Want to Be a Spaceman!`（Andy 与曾祖父 Neil Armstrong）、`Write It on a Stone`（沙上写伤心、石上写好话）、
+   `I'll Miss You!`（小学毕业、周杰一家搬去北京）。组名沿用六上的 `Let's Read More · Stories from Around the World`，
+   **8 节的 RM 组在 `gen_section_links` 里正常排，不用改脚本**；Activities 页每页三题，多为开放题（喜好勾选、说自己），
+   只有第 2 题是判断型，答案要按故事内容给。
+4. **裁窗必须单独量**：`measure_text_bottom.py 六年级下册` 报 p1–p69 一律 **734.1**、p70 起附录才 726.0；
+   照前七册的 726 会切掉正文下沿 8pt（人教帕 734 那册的经验反过来了），所以下沿取 **742**（余 7.9）。
+   p49 图目检确认页码「1」完整在图内。**跨册套 726 是这册唯一会踩的结构坑。**
+5. **正文止 p56**：p57–p69 是练习附录、p70 起词表，一律不出图；四个故事之后没有单元词表页。
+6. **唯一解清单**（都写进 box）：
+   2.3 三题 = **(c) Fairy tales / (c) Read more books / 配对：仙子→fairy tale、实验→science book、飞碟地球→space story**；
+   3.3 三问 = 80 岁 / 太极 + 长走 / 米饭配菜鱼鸡，五判断 = **(b)(d)(e) ✔**、(a)(c) ✘；
+   4.3 六题打钩**全 ✔**（六句都与短文意思一致）；
+   5.3 三题 = 四季 / **(d) Winter** / 同季 England·Canada·USA·Germany，不同季 Australia·New Zealand；
+   6.4 E 五句 = dance / learn to play the piano / write to his friends / fly his kite / sing English songs；
+   7.4 E 五空 = **tired / happy / difficult / clever / hungry**；
+   8.3 六图 = picnic in the park / class party / play games / see a film / go to the museum / **She goes shopping**；
+   8.4 E 六空 = **party / games / songs / clothes / cakes / International Children's Day**，
+   F 纵横 = **watch / sang / home（横）· party / cakes / games（竖）**；
+   9.4 E 四配对 = Big Ben→英国、Eiffel→法国、Golden Gate→美国、Great Wall→中国；
+   R2.3 C = stars·is / a ball·water and land / moon·a ball，D 六空 = **Tree Planting Day / warm and nice / got up early / with his friends / worked hard / make the place beautiful**；
+   R3.3 C 五句 = **the USA / France / China / Australia / the UK**；
+   RM.2 活动 2 = **(d) A rat**；RM.6 活动 2 = 左栏四条全钩、右栏只钩 (c)(d)。
+7. **goal 78 字闸门一次过**：初稿最长 77（RM），合成器「goal 超 78 字：无」。
+8. **本册两处文案初稿写错、目检时改净**（照六上的流程，四张截图不是走过场）：2.3 第 3 题原来把三张图写成「科学书=实验器材、
+   童话=城堡仙子」，实际左图是仙子、中图是两个孩子做实验、右图是飞碟与地球，改成按图逐一配对；7.1 的 goal 原来写了
+   `I'm not good at …`，但本册没有这个说法，改成正文里真有的 `I'm not clever.`。
+9. **生成器口径**：`scripts/gen_en_pages.py` 加 `BOOKS["en-g6b"]`（裁窗 742、pages (1,56)）；
+   合成器 `E:\Temp\en-sec\xs_g6b_build.py` 从六上版派生，只需把 `glob("xs_g6a_*")` 改成 `xs_g6b_*`
+   （`ki.note` 已是「Read More 四个故事八页八节」，不用再改）。
+
 **人教·PEP 旧版第一册也已铺完（`en-rm-g5b` 五下，2014 年版，2026-12-26）**：7 组 46 节
 （6 单元 × 7 节 + Recycle 1/2 各 2 节），`book_label` 为「人教版（PEP）· 五年级下册」；
 页图 p2–p69 共 68 张（PNG 53.6MB → WebP 7.0MB，13%，PNG 未删），裁窗 `(14, 2, 508, 706)`、页码保留在图内；
@@ -517,7 +562,7 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
      补后 g3a 43、g5b 55、g6b 43，正好等于各册 HTML 数；数学语文全小写，计数不变（math-g3a 37、chn-g1a 50）。
 6. **清老页**：全仓扫 0 引用后再删 `output/web/en/<book>/index.html`。前提已明确（练习页签弃用、不并入），
    但**时序**是等湘少 + 初中 13 册进完节页体系，不是现在——现在删等于把 13 册的内容入口一起删掉。
-7. ~~最后再做湘少 8 册~~ 🔄 进行中（2026-12-26 起）：
+7. ~~最后再做湘少 8 册~~ ✅ 已完成（2026-12-26，8 册 520 节）：
    - ✅ 第一册 `en-g3a` 三上整册落页（13 组 65 节，闸门 0 错 0 警告，见 §五末）。
    - ✅ 第二册 `en-g3b` 三下整册落页（13 组 65 节，闸门 0 错 0 警告，见 §五末）。
    - ✅ 第三册 `en-g4a` 四上整册落页（**14 组 67 节**，多一组 Read More 两节，闸门 0 错 0 警告，见 §五末）。
@@ -525,8 +570,15 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
    - ✅ 第五册 `en-g5a` 五上整册落页（**14 组 67 节**；第 5 页栏序改为 H 前 G 后、本册无 I 栏，见 §五末）。
    - ✅ 第六册 `en-g5b` 五下整册落页（**17 组 66 节**；一单元 4 页、Review 各 4 页、正文止 p66，见 §五末；PNG 66 张已删净）。
    - ✅ 第七册 `en-g6a` 六上整册落页（**14 组 67 节**；每单元首页多目标框、栏目改全名、Review 的 Let's Know More 占两页，见 §五末；PNG 67 张未删）。
-   - 待做：`en-g6b`（湘少只剩这一册），
-     每册先 `struct_xs.py` 量正文止页与活动分布（四上/四下实测：F+G 同页、正文止 p67、p66–67 是 Read More），再照 §四 裁窗。
+   - ✅ 第八册 `en-g6b` 六下整册落页（**13 组 56 节**；一单元 4 页、Review 各 4 页、Read More 四故事八节、
+     裁窗 742 唯一一册不同，见 §五末；PNG 56 张未删）。**至此湘少 8 册 520 节全部落页**，闸门均 0 错 0 警告。
+   - 收尾待做（8 册都已完成，进入「接入口」阶段）：
+     ① 老册页 `output/web/en/<book>/index.html`（湘少 8 + 初中 5）等初中 5 册也进节页体系后再整批删；
+     ② `output/web/en/index.html`（湘少段仍指老册页）、`data/subjects.json`、`data/section_pages.json` 三处一次性重建改成指向册桥；
+     ③ 湘少 8 册页图共 520 张（g3a/g3b/g4a/g4b/g5a/g5b 的 397 张已删净，g6a 67 张 + g6b 56 张待拍板）；
+     ④ push（main 已累计约 136 个未 push 提交）。
+   - 下一册开工时的通用步骤（湘少已全做完，留给初中英语照用）：每册先 `struct_xs.py` 量正文止页与活动分布
+     （四上/四下实测：F+G 同页、正文止 p67、p66–67 是 Read More），再照 §四 裁窗。
      三上/三下是「89 页、正文 p1–p65、p66 起是单元词表 + 字母表不出图」，**四上/四下已打破这条**（正文到 p67），
      所以**别跨册套**：先 `struct_xs.py` 看清止页再 `gen_en_pages.py`，`measure_text_bottom.py` 也要看最底那一页，别只看多数页。
    - 三上落完后还未接的入口：`output/web/en/index.html`（湘少段仍指老册页）、

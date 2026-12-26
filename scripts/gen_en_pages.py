@@ -178,6 +178,20 @@ BOOKS = {
         "pages": (1, 67),
         "dpi_scale": 2.0,
     },
+    # 六下：结构回到「一单元 4 页」（与五下同类，但只有 **9 个单元**）：p1 `Let's Listen and Say` /
+    # p2 `Let's Learn` + `Let's Practise` / p3 `Let's Read` / p4 `Let's Write` + `Let's Have Fun`；
+    # 三个 Review 也各 4 页（p13–16 / p29–32 / p45–48），p49–p56 是 Let's Read More 的**四个故事、每个两页**
+    # （p49–50 The Flute Player、p51–52 I Want to Be a Spaceman!、p53–54 Write It on a Stone、
+    # p55–56 I'll Miss You!），正文止 p56；p57–p69 是练习附录、p70 起是词表，都不出图（89 页）。
+    # **正文最底 734.1**（p1–p69 全同，p70 起附录才 726.0）——这一册比前七册低 13pt，
+    # 726 会切掉正文下沿，裁窗必须放到 (0, 2, 533, 742)，下沿余 7.9、仍切在页脚装饰带之内。
+    "en-g6b": {
+        "pdf": "raw_material/elementary-school/english/湘少版_义务教育教科书·英语_六年级下册.pdf",
+        "off": 7,                     # pdf8 = 第 1 页
+        "box": (0, 2, 533, 742),
+        "pages": (1, 56),
+        "dpi_scale": 2.0,
+    },
 }
 
 
