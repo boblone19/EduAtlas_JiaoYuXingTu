@@ -570,6 +570,7 @@ def _sec_chars(no: str):
 
 
 WORD = re.compile(r"[0-9A-Za-z\u3400-\u9fff]")
+HAN_CH = re.compile(r"[\u3400-\u9fff]")
 
 
 def segs_html(segs, ren=frozenset(), xie=frozenset(), drop_space=False,
@@ -638,6 +639,14 @@ TX_CSS = """
 .tx.tx-glyph{text-indent:0;text-align:center;font-size:34px;letter-spacing:.34em;margin:16px 0 22px}
 /* 生字行是「本课要认/要写的字」的罗列，大字下再压一条粗横线像画表格，去掉下划线只留颜色 */
 .tx.tx-glyph b.cx,.tx.tx-glyph i.cr{border-bottom:0}
+/* 课文页页脚那排「会认/会写」的字：页底「本课字卡」已经带拼音列过一遍，这里再排成 34px
+   大字等于同一批字印两遍，还把正文挤成配角（三上 7.1 一页古诗下面顶着一行 34px 生字）。
+   整块字都落在本课字卡里、本节又有实质正文时降成小字行，字和点读都还在。 */
+.tx.tx-glyph-sm{text-indent:0;text-align:left;font-size:16px;line-height:2;letter-spacing:.16em;
+  margin:14px 0 20px;color:#5b6678}
+.tx.tx-glyph-sm b.cx,.tx.tx-glyph-sm i.cr{border-bottom:0}
+/* 降级后字只有 16px，顶上再压 5px 的 rt 会糊成一条线；拼音在页底「本课字卡」里有 */
+.tx.tx-glyph-sm ruby rt{display:none}
 .tx.tx-task{font-size:15.5px;color:#46536a;text-indent:0;background:#f7f9fc;
   border-left:3px solid #c9d5e6;padding:9px 15px;border-radius:0 6px 6px 0;margin:20px 0 10px}
 .tx-note{margin:0 0 7px;font-size:12.5px;line-height:1.9;color:#8b95a7;text-indent:0}
@@ -893,6 +902,8 @@ def tx_html(sec: dict) -> str:
                               if str(p) in pages})
     if not blocks:      # 拼音单元这类页没有正文块，但插图还是得露出来
         return ""
+    body_han = sum(len(HAN_CH.findall(b.get("t") or "")) for b in blocks
+                   if b["kind"] in ("body", "poem"))
     out = []
     for b in blocks:
         k = b["kind"]
@@ -920,8 +931,15 @@ def tx_html(sec: dict) -> str:
             else:
                 out.append(f'<p class="tx-note">{segs_html(b["segs"], ren, xie)}</p>')
         elif k == "glyph":
-            # 生字行：字之间本来就带着 PDF 的对齐空格，靠 letter-spacing 排，别留空格
-            out.append(f'<p class="tx tx-glyph">{segs_html(b["segs"], ren, xie, True)}</p>')
+            # 生字行：字之间本来就带着 PDF 的对齐空格，靠 letter-spacing 排，别留空格。
+            # 但「整块字都在本课字卡里 + 本节有实质正文」的那种是课文页页脚的会认/会写条，
+            # 页底字卡已经有同样一批字（还带拼音），这里再放大一遍就成了正文的对手。
+            glyph_cls = "tx tx-glyph"
+            if body_han >= 40:
+                cjk = {c for c in (b.get("t") or "") if HAN_CH.match(c)}
+                if cjk and cjk <= (ren | xie):
+                    glyph_cls = "tx tx-glyph-sm"
+            out.append(f'<p class="{glyph_cls}">{segs_html(b["segs"], ren, xie, True)}</p>')
         elif k == "terms":
             # 词表：园地里的词语/成语/课程表，按小字居中排，不进生字行那套 34px 大字
             out.append(f'<p class="tx-terms">{segs_html(b["segs"], ren, xie, keep_fw=True)}</p>')
