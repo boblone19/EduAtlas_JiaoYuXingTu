@@ -127,6 +127,27 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
 .drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
 .drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -705,7 +726,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="intro">在用导数研究函数的单调性时，我们发现利用导数的正负可以判断函数的增减．如果函数在某些点处的导数为 0，那么在这些点处函数有什么性质呢？</p>
 <p class="num">1. 函数的极值</p>
 <p>观察 5.3-9，我们发现，当 <i>t</i>＝<i>a</i> 时，跳水运动员距水面的高度最大．那么，函数 <i>h</i>(<i>t</i>) 在此点处的导数是多少呢？此点附近的图象有什么特点？相应地，导数的正负性有什么变化规律？</p>
-<figure class="fig" style="width:64%;margin:16px auto"><img src="img/s532a.png" alt="教材插图"><div style="display:flex;justify-content:space-around;margin-top:4px"><p class="figcap">图 5.3-9</p><p class="figcap">图 5.3-10</p></div></figure>
+<figure class="fig" style="width:92%;margin:16px auto"><img src="img/s532.svg" alt="教材插图"><div style="display:flex;justify-content:space-around;margin-top:4px"><p class="figcap">图 5.3-9</p><p class="figcap">图 5.3-10</p></div></figure>
 <p>放大 <i>t</i>＝<i>a</i> 附近函数 <i>h</i>(<i>t</i>) 的图象，如图 5.3-10，可以看出，<i>h</i>′(<i>a</i>)＝0；在 <i>t</i>＝<i>a</i> 的附近，当 <i>t</i>＜<i>a</i> 时，函数 <i>h</i>(<i>t</i>) 单调递增，<i>h</i>′(<i>t</i>)＞0；当 <i>t</i>＞<i>a</i> 时，函数 <i>h</i>(<i>t</i>) 单调递减，<i>h</i>′(<i>t</i>)＜0．这就是说，在 <i>t</i>＝<i>a</i> 附近，函数值先增（当 <i>t</i>＜<i>a</i> 时，<i>h</i>′(<i>t</i>)＞0）后减（当 <i>t</i>＞<i>a</i> 时，<i>h</i>′(<i>t</i>)＜0）．这样，当 <i>t</i> 在 <i>a</i> 的附近从小到大经过 <i>a</i> 时，<i>h</i>′(<i>t</i>) 先正后负，且 <i>h</i>′(<i>t</i>) 连续变化，于是 <i>h</i>′(<i>a</i>)＝0．</p>
 <p>对于一般的函数 <i>y</i>＝<i>f</i>(<i>x</i>)，是否也有同样的性质呢？</p>
 <div class="box explore"><div class="tag">探究</div><p style="text-indent:2em">如图 5.3-11，函数 <i>y</i>＝<i>f</i>(<i>x</i>) 在 <i>x</i>＝<i>a</i>，<i>b</i>，<i>c</i>，<i>d</i>，<i>e</i> 等点处的函数值与这些点附近的函数值有什么关系？<i>y</i>＝<i>f</i>(<i>x</i>) 在这些点处的导数值是多少？在这些点附近，<i>y</i>＝<i>f</i>(<i>x</i>) 的导数的正负性有什么规律？</p><figure class="fig in" style="width:100%;margin:14px auto 0"><img src="img/s532c.png" alt="教材插图"><p class="figcap in">图 5.3-11</p></figure></div>

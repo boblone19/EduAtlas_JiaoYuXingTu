@@ -127,6 +127,27 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
 .drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
 .drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -319,6 +340,15 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -719,14 +749,14 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <h1 class="sec"><span class="num">3.1.1</span>椭圆及其标准方程</h1>
 <div class="sec-meta">选择性必修第一册 · 第三章 圆锥曲线的方程 · 教材 第 105–109 页</div>
 <div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.6em"><p style="font-size:1.18em;font-weight:700;color:#1a6f6a;margin:0 0 .8em">3.1　椭圆</p><p class="intro">椭圆是圆锥曲线的一种，具有丰富的几何性质，在科研、生产和人类生活中具有广泛的应用．那么，椭圆到底有怎样的几何特征？我们该如何利用这些特征建立椭圆的方程，从而为研究椭圆的几何性质奠定基础？</p></div>
-<div class="box explore"><div class="tag">探究</div><figure class="fig" style="float:right;width:30%;margin:.2em 0 .4em .8em"><img src="img/s311a.png" alt="教材插图"><p class="figcap">图 3.1-1</p></figure><p>取一条定长的细绳，把它的两端都固定在图板的同一点，套上铅笔，拉紧绳子，移动笔尖，这时笔尖（动点）画出的轨迹是一个圆．如果把细绳的两端拉开一段距离，分别固定在图板的两点 <i>F</i><sub>1</sub>，<i>F</i><sub>2</sub>（图 3.1-1），套上铅笔，拉紧绳子，移动笔尖，画出的轨迹是什么曲线？</p><p>在这一过程中，移动的笔尖（动点）满足的几何条件是什么？</p></div>
+<div class="box explore"><div class="tag">探究</div><figure class="fig" style="float:right;width:30%;margin:.2em 0 .4em .8em"><img src="img/s311a.webp" alt="教材插图"><p class="figcap">图 3.1-1</p></figure><p>取一条定长的细绳，把它的两端都固定在图板的同一点，套上铅笔，拉紧绳子，移动笔尖，这时笔尖（动点）画出的轨迹是一个圆．如果把细绳的两端拉开一段距离，分别固定在图板的两点 <i>F</i><sub>1</sub>，<i>F</i><sub>2</sub>（图 3.1-1），套上铅笔，拉紧绳子，移动笔尖，画出的轨迹是什么曲线？</p><p>在这一过程中，移动的笔尖（动点）满足的几何条件是什么？</p></div>
 <p>把细绳的两端拉开一段距离，笔尖移动的过程中，细绳的长度保持不变，即笔尖到两个定点的距离的和等于常数．</p>
 <p>我们把平面内与两个定点 <i>F</i><sub>1</sub>，<i>F</i><sub>2</sub> 的距离的和等于常数（大于 |<i>F</i><sub>1</sub><i>F</i><sub>2</sub>|）的点的轨迹叫做<b class="kw">椭圆</b>（ellipse）．这两个定点叫做椭圆的<b class="kw">焦点</b>（focus），两焦点间的距离叫做椭圆的<b class="kw">焦距</b>（focus distance），焦距的一半称为半焦距．</p>
 <p>由椭圆的定义可知，上述移动的笔尖（动点）画出的轨迹是椭圆．</p>
 <p>下面我们根据椭圆的几何特征，选择适当的坐标系，建立椭圆的方程．</p>
 <div class="box think"><div class="tag">思考</div><p>观察椭圆的形状，你认为怎样建立坐标系才能使所得的椭圆方程形式简单？</p></div>
 <p>观察我们画出的图形，可以发现椭圆具有对称性，而且过两个焦点的直线是它的对称轴，所以我们以经过椭圆两焦点 <i>F</i><sub>1</sub>，<i>F</i><sub>2</sub> 的直线为 <i>x</i> 轴，线段 <i>F</i><sub>1</sub><i>F</i><sub>2</sub> 的垂直平分线为 <i>y</i> 轴，建立平面直角坐标系 <i>O</i><i>x</i><i>y</i>，如图 3.1-2 所示．</p>
-<figure class="fig" style="float:right;width:30%;margin:.2em 0 .4em .9em"><img src="img/s311b.png" alt="教材插图"><p class="figcap">图 3.1-2</p></figure>
+<figure class="fig" style="float:right;width:30%;margin:.2em 0 .4em .9em"><img src="img/s311b.svg" alt="教材插图"><p class="figcap">图 3.1-2</p></figure>
 <p>设 <i>M</i>(<i>x</i>，<i>y</i>) 是椭圆上任意一点，椭圆的焦距为 2<i>c</i>（<i>c</i>&gt;0），那么焦点 <i>F</i><sub>1</sub>，<i>F</i><sub>2</sub> 的坐标分别为 (−<i>c</i>，0)，(<i>c</i>，0)．根据椭圆的定义，设点 <i>M</i> 与焦点 <i>F</i><sub>1</sub>，<i>F</i><sub>2</sub> 的距离的和等于 2<i>a</i>．</p>
 <p>由椭圆的定义可知，椭圆可看作点集</p>
 <p class="eq"><i>P</i>＝｛<i>M</i>||<i>M</i><i>F</i><sub>1</sub>|+|<i>M</i><i>F</i><sub>2</sub>|＝2<i>a</i>｝．</p>
@@ -748,11 +778,11 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>将方程④两边同除以 <i>a</i><sup>2</sup>(<i>a</i><sup>2</sup>−<i>c</i><sup>2</sup>)，得</p>
 <p class="eq"><span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>x</i><sup>2</sup></span><span class="fd"><i>a</i><sup>2</sup></span></span>＋<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>y</i><sup>2</sup></span><span class="fd"><i>a</i><sup>2</sup>−<i>c</i><sup>2</sup></span></span>＝1．⑤</p>
 <p>由椭圆的定义可知，2<i>a</i>&gt;2<i>c</i>&gt;0，即 <i>a</i>&gt;<i>c</i>&gt;0，所以 <i>a</i><sup>2</sup>−<i>c</i><sup>2</sup>&gt;0．</p>
-<div class="box think"><div class="tag">思考</div><figure class="fig" style="float:right;width:32%;margin:.2em 0 .4em .8em"><img src="img/s311c.png" alt="教材插图"><p class="figcap">图 3.1-3</p></figure><p>观察图 3.1-3，你能从中找出表示 <i>a</i>，<i>c</i>，√(<i>a</i><sup>2</sup>−<i>c</i><sup>2</sup>) 的线段吗？</p></div>
+<div class="box think"><div class="tag">思考</div><figure class="fig" style="float:right;width:32%;margin:.2em 0 .4em .8em"><img src="img/s311c.svg" alt="教材插图"><p class="figcap">图 3.1-3</p></figure><p>观察图 3.1-3，你能从中找出表示 <i>a</i>，<i>c</i>，√(<i>a</i><sup>2</sup>−<i>c</i><sup>2</sup>) 的线段吗？</p></div>
 <p>由图 3.1-3 可知，|<i>P</i><i>F</i><sub>1</sub>|＝|<i>P</i><i>F</i><sub>2</sub>|＝<i>a</i>，|<i>O</i><i>F</i><sub>1</sub>|＝|<i>O</i><i>F</i><sub>2</sub>|＝<i>c</i>，|<i>P</i><i>O</i>|＝√(<i>a</i><sup>2</sup>−<i>c</i><sup>2</sup>)．令 <i>b</i>＝|<i>P</i><i>O</i>|＝√(<i>a</i><sup>2</sup>−<i>c</i><sup>2</sup>)，那么方程⑤就是</p>
 <p class="eq"><span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>x</i><sup>2</sup></span><span class="fd"><i>a</i><sup>2</sup></span></span>＋<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>y</i><sup>2</sup></span><span class="fd"><i>b</i><sup>2</sup></span></span>＝1（<i>a</i>&gt;<i>b</i>&gt;0）．⑥</p>
 <p>由于方程②③的两边都是非负实数，因此方程①到方程⑥的变形都是同解变形．这样，椭圆上任意一点的坐标 (<i>x</i>，<i>y</i>) 都满足方程⑥；反之，以方程⑥的解为坐标的点 (<i>x</i>，<i>y</i>) 与椭圆的两个焦点 (<i>c</i>，0)，(−<i>c</i>，0) 的距离之和为 2<i>a</i>，即以方程⑥的解为坐标的点都在椭圆上．我们称方程⑥是椭圆的方程，这个方程叫做<b class="kw">椭圆的标准方程</b>．它表示焦点在 <i>x</i> 轴上，两个焦点分别是 <i>F</i><sub>1</sub>(−<i>c</i>，0)，<i>F</i><sub>2</sub>(<i>c</i>，0) 的椭圆，这里 <i>c</i><sup>2</sup>＝<i>a</i><sup>2</sup>−<i>b</i><sup>2</sup>．</p>
-<div class="box think"><div class="tag">思考</div><figure class="fig" style="float:right;width:15%;margin:.2em 0 .4em 1.2em"><img src="img/s311d.png" alt="教材插图"><p class="figcap">图 3.1-4</p></figure><p>如图 3.1-4，如果焦点 <i>F</i><sub>1</sub>，<i>F</i><sub>2</sub> 在 <i>y</i> 轴上，且 <i>F</i><sub>1</sub>，<i>F</i><sub>2</sub> 的坐标分别为 (0，−<i>c</i>)，(0，<i>c</i>)，<i>a</i>，<i>b</i>，<i>c</i> 的意义同上，那么椭圆的方程是什么？</p></div>
+<div class="box think"><div class="tag">思考</div><figure class="fig" style="float:right;width:15%;margin:.2em 0 .4em 1.2em"><img src="img/s311d.svg" alt="教材插图"><p class="figcap">图 3.1-4</p></figure><p>如图 3.1-4，如果焦点 <i>F</i><sub>1</sub>，<i>F</i><sub>2</sub> 在 <i>y</i> 轴上，且 <i>F</i><sub>1</sub>，<i>F</i><sub>2</sub> 的坐标分别为 (0，−<i>c</i>)，(0，<i>c</i>)，<i>a</i>，<i>b</i>，<i>c</i> 的意义同上，那么椭圆的方程是什么？</p></div>
 <p>容易知道，此时椭圆的方程是</p>
 <p class="eq"><span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>y</i><sup>2</sup></span><span class="fd"><i>a</i><sup>2</sup></span></span>＋<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>x</i><sup>2</sup></span><span class="fd"><i>b</i><sup>2</sup></span></span>＝1（<i>a</i>&gt;<i>b</i>&gt;0），</p>
 <p>这个方程也是椭圆的标准方程．</p>
@@ -766,7 +796,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <aside class="note"><b>想一想</b><p>你还能用其他方法求它的标准方程吗？试比较不同方法的特点．</p></aside>
 <div class="example"><p><span class="no">例 2</span><span class="stem">如图 3.1-5，在圆 <i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>＝4 上任取一点 <i>P</i>，过点 <i>P</i> 作 <i>x</i> 轴的垂线段 <i>P</i><i>D</i>，<i>D</i> 为垂足．当点 <i>P</i> 在圆上运动时，线段 <i>P</i><i>D</i> 的中点 <i>M</i> 的轨迹是什么？为什么？（当点 <i>P</i> 经过圆与 <i>x</i> 轴的交点时，规定点 <i>M</i> 与点 <i>P</i> 重合．）</span></p></div>
 <p class="sol"><span class="lead">分析：</span>点 <i>P</i> 在圆 <i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>＝4 上运动，点 <i>P</i> 的运动引起点 <i>M</i> 运动．我们可以由 <i>M</i> 为线段 <i>P</i><i>D</i> 的中点得到点 <i>M</i> 与点 <i>P</i> 坐标之间的关系式，并由点 <i>P</i> 的坐标满足圆的方程得到点 <i>M</i> 的坐标所满足的方程．</p>
-<figure class="fig" style="float:right;width:28%;margin:.2em 0 .4em .9em"><img src="img/s311e.png" alt="教材插图"><p class="figcap">图 3.1-5</p></figure>
+<figure class="fig" style="float:right;width:28%;margin:.2em 0 .4em .9em"><img src="img/s311e.svg" alt="教材插图"><p class="figcap">图 3.1-5</p></figure>
 <p class="sol"><span class="lead">解：</span>设点 <i>M</i> 的坐标为 (<i>x</i>，<i>y</i>)，点 <i>P</i> 的坐标为 (<i>x</i><sub>0</sub>，<i>y</i><sub>0</sub>)，则点 <i>D</i> 的坐标为 (<i>x</i><sub>0</sub>，0)．由点 <i>M</i> 是线段 <i>P</i><i>D</i> 的中点，得</p>
 <p class="eq"><i>x</i>＝<i>x</i><sub>0</sub>，　<i>y</i>＝<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>y</i><sub>0</sub></span><span class="fd">2</span></span></p>
 <p>因为点 <i>P</i>(<i>x</i><sub>0</sub>，<i>y</i><sub>0</sub>) 在圆 <i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>＝4 上，所以</p>
@@ -780,7 +810,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="box think"><div class="tag">思考</div><p>由例 2 我们发现，可以由圆通过“压缩”得到椭圆．你能由圆通过“拉伸”得到椭圆吗？如何“拉伸”？由此你能发现椭圆与圆之间的关系吗？</p></div>
 <div class="example"><p><span class="no">例 3</span><span class="stem">如图 3.1-6，设 <i>A</i>，<i>B</i> 两点的坐标分别为 (−5，0)，(5，0)．直线 <i>A</i><i>M</i>，<i>B</i><i>M</i> 相交于点 <i>M</i>，且它们的斜率之积是 <span class="nw"><span style="vertical-align:-.28em">−</span><span class="frac sm" style="margin:0"><span class="fn">4</span><span class="fd">9</span></span></span>，求点 <i>M</i> 的轨迹方程．</span></p></div>
 <p class="sol"><span class="lead">分析：</span>设点 <i>M</i> 的坐标为 (<i>x</i>，<i>y</i>)，那么直线 <i>A</i><i>M</i>，<i>B</i><i>M</i> 的斜率就可用含 <i>x</i>，<i>y</i> 的关系式分别表示．由直线 <i>A</i><i>M</i>，<i>B</i><i>M</i> 的斜率之积是 <span class="nw"><span style="vertical-align:-.28em">−</span><span class="frac sm" style="margin:0"><span class="fn">4</span><span class="fd">9</span></span></span>，可得出 <i>x</i>，<i>y</i> 之间的关系式，进而得到点 <i>M</i> 的轨迹方程．</p>
-<figure class="fig" style="float:right;width:30%;margin:.2em 0 .4em .9em"><img src="img/s311f.png" alt="教材插图"><p class="figcap">图 3.1-6</p></figure>
+<figure class="fig" style="float:right;width:30%;margin:.2em 0 .4em .9em"><img src="img/s311f.svg" alt="教材插图"><p class="figcap">图 3.1-6</p></figure>
 <p class="sol"><span class="lead">解：</span>设点 <i>M</i> 的坐标为 (<i>x</i>，<i>y</i>)，因为点 <i>A</i> 的坐标是 (−5，0)，所以直线 <i>A</i><i>M</i> 的斜率</p>
 <p class="eq"><i>k</i><sub><i>A</i><i>M</i></sub>＝<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>y</i></span><span class="fd"><i>x</i>+5</span></span>（<i>x</i>≠−5）．</p>
 <p>同理，直线 <i>B</i><i>M</i> 的斜率</p>

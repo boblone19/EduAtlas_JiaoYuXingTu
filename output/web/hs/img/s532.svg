@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img"
+     aria-label="图 5.3-9 与图 5.3-10：跳水高度函数的极大值点与导数正负">
+  <defs>
+    <marker id="ax" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7" markerHeight="7"
+            orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#222"/></marker>
+    <marker id="or" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="7.5" markerHeight="7.5"
+            orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f0a020"/></marker>
+  </defs>
+  <rect width="760" height="320" fill="#fff"/>
+  <g stroke="#222" stroke-width="2" fill="none" stroke-linecap="round">
+    <line x1="96" y1="258" x2="96" y2="52" marker-end="url(#ax)"/>
+    <line x1="76" y1="258" x2="268" y2="258" marker-end="url(#ax)"/>
+  </g>
+  <g font-family="Times New Roman, serif" font-style="italic" font-size="22" fill="#222">
+    <text x="78" y="46">h</text>
+    <text x="256" y="288">t</text>
+    <text x="70" y="286">O</text>
+    <text x="106" y="286">a</text>
+    <text x="148" y="286">b</text>
+  </g>
+  <path d="M96 212 C97 156 103 106 117 101 C133 99 148 178 153 252 C155 276 157 292 158 302"
+        fill="none" stroke="#e5007d" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="118" y1="107" x2="118" y2="258" stroke="#2aa8e0" stroke-width="2"
+        stroke-dasharray="7 6"/>
+  <ellipse cx="118" cy="101" rx="15" ry="12" fill="none" stroke="#222" stroke-width="1.5"
+           stroke-dasharray="4 4"/>
+  <path d="M134 106 L448 250" stroke="#f0a020" stroke-width="2" fill="none"
+        marker-end="url(#or)"/>
+  <line x1="392" y1="118" x2="748" y2="118" stroke="#2aa8e0" stroke-width="2.6"/>
+  <path d="M478 268 C496 186 512 118 566 116 C620 118 636 186 654 268"
+        fill="none" stroke="#e5007d" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="566" y1="118" x2="566" y2="284" stroke="#2aa8e0" stroke-width="2"
+        stroke-dasharray="7 6"/>
+  <text x="566" y="100" text-anchor="middle" font-family="Times New Roman, serif"
+        font-style="italic" font-size="23" fill="#222">h′(a)=0</text>
+  <text x="428" y="178" text-anchor="middle" font-family="SimSun, 宋体, serif"
+        font-size="19" fill="#1a1a1a">单调递增</text>
+  <text x="420" y="210" text-anchor="end" font-family="Times New Roman, serif"
+        font-style="italic" font-size="21" fill="#1a1a1a">h′(t)</text>
+  <text x="425" y="210" text-anchor="start" font-family="Times New Roman, serif"
+        font-size="21" fill="#1a1a1a">&gt;0</text>
+  <text x="702" y="178" text-anchor="middle" font-family="SimSun, 宋体, serif"
+        font-size="19" fill="#1a1a1a">单调递减</text>
+  <text x="694" y="210" text-anchor="end" font-family="Times New Roman, serif"
+        font-style="italic" font-size="21" fill="#1a1a1a">h′(t)</text>
+  <text x="699" y="210" text-anchor="start" font-family="Times New Roman, serif"
+        font-size="21" fill="#1a1a1a">&lt;0</text>
+</svg>

@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>长方体和正方体的表面积 · 展开图探究</title>
+<style>/*@inline base.css*/</style>
+<style>
+/* 试点课件补充样式：只使用 base.css 语义变量 */
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#sidePanel {
+  position: absolute; top: 24px; right: 24px; bottom: 24px; width: 38.5%;
+  box-sizing: border-box; background: var(--page); border: 2px solid var(--fill);
+  border-radius: var(--radius-lg); padding: 24px 28px;
+  display: flex; flex-direction: column; gap: 16px; overflow: hidden; z-index: 1;
+}
+.panel-title { margin: 0; font-size: var(--size-l2); line-height: 1.25; font-weight: 600; }
+.panel-text { margin: 0; font-size: var(--size-l3); line-height: 1.45; color: var(--text-1); }
+.panel-sub { margin: 0; font-size: var(--size-l4); line-height: 1.45; color: var(--text-2); }
+.state-card {
+  border-radius: var(--radius-md); padding: 14px 20px; font-size: var(--size-l4);
+  line-height: 1.5; background: var(--fill); border-left: 8px solid var(--guide);
+}
+.state-card.is-ok { background: var(--cat-3-fill); border-left-color: var(--cat-3-line); }
+.state-card.is-bad { background: var(--alert-fill); border-left-color: var(--alert-line); }
+.rule-card {
+  background: var(--surface); border: 2px solid var(--fill); border-radius: var(--radius-md);
+  padding: 14px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; justify-content: center;
+}
+#panel-area .panel-sub:last-child { margin-top: auto; }
+.face-chips { display: flex; gap: 12px; flex-wrap: wrap; }
+.face-chip {
+  min-width: 64px; text-align: center; padding: 8px 14px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 2px solid var(--fill);
+  font-size: var(--size-l3); font-weight: 600;
+}
+.dim-row { display: flex; align-items: center; gap: 12px; }
+.dim-row .bd-slider-name { width: auto; min-width: 78px; flex: none; white-space: nowrap; font-size: var(--size-l3); }
+.dim-row .bd-slider { flex: 1 1 auto; min-width: 0; width: 100%; }
+.dim-row .bd-slider input { flex: 1 1 auto; width: auto; min-width: 80px; }
+.dim-row .bd-slider-value { min-width: 76px; text-align: right; font-size: var(--size-l3); }
+.face-list { display: flex; flex-direction: column; gap: 10px; }
+.face-row {
+  display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box;
+  background: var(--surface); border: 2px solid var(--fill); border-radius: var(--radius-md);
+  padding: 10px 18px; cursor: pointer; text-align: left;
+  font: 400 var(--size-l4)/1.3 var(--font-sans); color: var(--text-1);
+}
+.face-row:hover { border-color: var(--text-2); }
+.face-row.active { border-color: var(--text-1); box-shadow: var(--shadow-raise); }
+/* 器材的面名文字盖在面中央，必须放行指针，否则点文字不触发面选择 */
+#figure .bd-label { pointer-events: none; }
+.face-row .swatch { width: 34px; height: 34px; border-radius: 8px; flex: none; border: 2px solid; }
+.sw-ab { background: var(--cat-1-fill); border-color: var(--cat-1-line); }
+.sw-ah { background: var(--cat-2-fill); border-color: var(--cat-2-line); }
+.sw-bh { background: var(--cat-3-fill); border-color: var(--cat-3-line); }
+.face-row .fr-name { font-size: var(--size-l3); font-weight: 600; white-space: nowrap; }
+.face-row .fr-val { margin-left: auto; font-family: var(--font-num); font-size: var(--size-l4); white-space: nowrap; }
+.formula-card {
+  background: var(--surface); border: 2px solid var(--fill); border-radius: var(--radius-md);
+  padding: 14px 20px; display: flex; flex-direction: column; gap: 8px;
+}
+.formula-main { font-size: var(--size-l2); line-height: 1.3; }
+.formula-sub { font-size: var(--size-l3); line-height: 1.35; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+#quiz {
+  position: absolute; inset: 24px; z-index: 2; box-sizing: border-box;
+  background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+  padding: 56px 88px; display: flex; flex-direction: column; justify-content: center;
+}
+#quiz .bd-choice-question { font-size: var(--size-l2); line-height: 1.5; font-weight: 600; margin: 0 0 36px; flex: none; }
+#quiz .bd-choice-options { flex: 1 1 auto; grid-template-rows: 1fr 1fr; gap: 28px 32px; margin: 4px 0 24px; min-height: 0; }
+#quiz .bd-choice-option {
+  padding: 24px 32px; border-radius: var(--radius-md); background: var(--page);
+  box-shadow: var(--shadow-raise); font-size: var(--size-l3); height: 100%;
+}
+#quiz .bd-choice-feedback { font-size: var(--size-l3); line-height: 1.5; margin: 0; flex: none; }
+#preset-actions { display: flex; gap: 16px; flex: none; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title">长方体和正方体的表面积</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 3.2</button>
+        <span class="bd-reading" id="read-edges">
+          <span class="bd-reading-name">留下的棱</span>
+          <span class="bd-reading-value" id="edges-v">5</span>
+          <span class="bd-reading-unit">条</span>
+        </span>
+        <span class="bd-reading bd-reading-emphasis" id="read-S" hidden>
+          <span class="bd-reading-name">表面积</span>
+          <span class="bd-reading-value" id="S-v">148</span>
+          <span class="bd-reading-unit">dm²</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="bd-stage" id="stage">
+      <svg id="figure" aria-label="长方体展开图探究区"><g id="scene"></g></svg>
+
+      <aside id="sidePanel">
+        <section id="panel-cut" style="display:flex;flex-direction:column;gap:16px;">
+          <h2 class="panel-title">剪开棱，展开六个面</h2>
+          <p class="panel-text">点一点立体上的棱，可以剪开或接上；再用下方「播放」，看六个面怎样展开成一整片。</p>
+          <div class="state-card is-ok" id="net-state">
+            <span id="net-state-text"></span>
+          </div>
+          <div class="rule-card">
+            <p class="panel-text" style="font-weight:600;">展开成一整片的条件</p>
+            <p class="panel-sub">12 条棱中剪开 7 条、留下 5 条，这 5 条棱把 6 个面连成一个整体；剪多了或剪散了都展不平。</p>
+          </div>
+          <div class="face-chips">
+            <span class="face-chip">上</span><span class="face-chip">下</span>
+            <span class="face-chip">前</span><span class="face-chip">后</span>
+            <span class="face-chip">左</span><span class="face-chip">右</span>
+          </div>
+          <p class="panel-sub">展开图上的字，就是六个面的名字；橙色棱表示已经剪开。</p>
+        </section>
+
+        <section id="panel-area" hidden style="display:flex;flex-direction:column;gap:14px;">
+          <div class="bd-seg" role="radiogroup" id="mode">
+            <button type="button" aria-checked="true">长方体</button>
+            <button type="button" aria-checked="false">正方体</button>
+          </div>
+
+          <div class="dim-row">
+            <span class="bd-slider-name" id="sl-a-name">长 a</span>
+            <label class="bd-slider">
+              <input id="sl-a" type="range" min="3" max="10" step="1" value="6" aria-label="长">
+              <span class="bd-slider-value" id="a-v">6 dm</span>
+            </label>
+          </div>
+          <div class="dim-row" id="row-b">
+            <span class="bd-slider-name">宽 b</span>
+            <label class="bd-slider">
+              <input id="sl-b" type="range" min="2" max="8" step="1" value="5" aria-label="宽">
+              <span class="bd-slider-value" id="b-v">5 dm</span>
+            </label>
+          </div>
+          <div class="dim-row" id="row-h">
+            <span class="bd-slider-name">高 h</span>
+            <label class="bd-slider">
+              <input id="sl-h" type="range" min="2" max="8" step="1" value="4" aria-label="高">
+              <span class="bd-slider-value" id="h-v">4 dm</span>
+            </label>
+          </div>
+
+          <div class="face-list" id="face-rows">
+            <button type="button" class="face-row" data-group="ab">
+              <span class="swatch sw-ab"></span>
+              <span class="fr-name">上、下</span>
+              <span class="fr-val" id="val-ab">每个 30 · 共 60 dm²</span>
+            </button>
+            <button type="button" class="face-row" data-group="ah">
+              <span class="swatch sw-ah"></span>
+              <span class="fr-name">前、后</span>
+              <span class="fr-val" id="val-ah">每个 24 · 共 48 dm²</span>
+            </button>
+            <button type="button" class="face-row" data-group="bh">
+              <span class="swatch sw-bh"></span>
+              <span class="fr-name">左、右</span>
+              <span class="fr-val" id="val-bh">每个 20 · 共 40 dm²</span>
+            </button>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-main" id="formula-main"></div>
+            <div class="formula-sub" id="formula-sub"></div>
+          </div>
+          <p class="panel-sub">相对的面面积相等；正方体的 6 个面完全相同。点面或点上面的行，可以对照高亮。</p>
+        </section>
+      </aside>
+
+      <div class="bd-quiz" id="quiz" hidden></div>
+    </main>
+
+    <footer class="bd-controls">
+      <div class="bd-playback" id="playback-wrap">
+        <button class="bd-btn" type="button" id="play"></button>
+        <label class="bd-slider">
+          <span class="bd-slider-name">展开</span>
+          <input id="t" type="range" min="0" max="1" step="0.01" value="0" aria-label="展开进度">
+          <span class="bd-slider-value" id="t-value">0%</span>
+        </label>
+      </div>
+      <div id="preset-actions">
+        <button class="bd-btn" type="button" id="btn-standard">标准剪法</button>
+        <button class="bd-btn" type="button" id="btn-all">全部接上</button>
+      </div>
+      <div class="bd-actions">
+        <div class="bd-step">
+          <button class="bd-btn bd-btn-icon" type="button" id="prev" aria-label="上一步"></button>
+          <button class="bd-btn" type="button" id="next"></button>
+        </div>
+        <button class="bd-btn" type="button" id="reset"></button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>/*@inline instruments/math.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+/* ============ 参数表（默认值与教材例 1 一致：6×5×4 dm；正方体 5 dm） ============
+ * 驱动量：step 步骤；mode 长方体/正方体；a/b/h 尺寸（整数 dm）；cut 剪开的棱；t 展开进度 0…1；focus 选中的面。
+ * 布局按极值：a≤10、b/h≤8，boxNet 用 radius 按完全展开范围自动缩放，不出实验区。 */
+var STD_CUT = ['上前', '上左', '上右', '前左', '前右', '后左', '后右']; // 留下 下前/下后/下左/下右/上后 5 条棱，连成一片
+var INIT = { step: 0, mode: 'cuboid', a: 6, b: 5, h: 4, cut: STD_CUT.slice(), t: 0, focus: null };
+var state = JSON.parse(JSON.stringify(INIT));
+
+var FACE_GROUP = { '上': 'ab', '下': 'ab', '前': 'ah', '后': 'ah', '左': 'bh', '右': 'bh' };
+var GROUP_COLOR = { ab: 'var(--cat-1-fill)', ah: 'var(--cat-2-fill)', bh: 'var(--cat-3-fill)' };
+
+/* ============ 纯模型：所有读数与派生量都从这里算 ============ */
+function dimsOf(s) { return s.mode === 'cube' ? [s.a, s.a, s.a] : [s.a, s.b, s.h]; }
+function model(s) {
+  var d = dimsOf(s), a = d[0], b = d[1], h = d[2];
+  var ab = a * b, ah = a * h, bh = b * h;
+  return {
+    d: d, a: a, b: b, h: h,
+    ab: ab, ah: ah, bh: bh,
+    S: 2 * (ab + ah + bh),
+    net: boxNetModel(s.cut)
+  };
+}
+
+var svg = $('figure'), scene = $('scene');
+var player = playback($('play'), $('t'), function (t) {
+  state.t = t;
+  var m = model(state);
+  if (!m.net.ok && t > 0.001) {   // 剪法不能展平：停在立体并把进度归零
+    player.pause();
+    state.t = 0;
+    $('t').value = 0;
+  }
+  draw();
+}, 0.5);
+
+toggles($('mode'), function (i) {
+  state.mode = i === 1 ? 'cube' : 'cuboid';
+  applyModeUI();
+  draw();
+});
+
+var STEPS = [
+  { hint: '点棱剪开，再播放展开' },
+  { hint: '拖动尺寸，找三组相对的面' },
+  { hint: '想一想：布罩有几个面？' }
+];
+var stepperApi = stepper($('prev'), $('next'), $('hint'), STEPS, function (i) { applyStep(i); });
+
+var quizApi = choice($('quiz'), {
+  question: '一个长 0.75 m、宽 0.5 m、高 1.6 m 的简易衣柜需要换布罩（没有底面）。至少需要多少平方米布料？',
+  options: ['4.375 m²', '4.75 m²', '4.0 m²', '2.375 m²'],
+  answer: 0,
+  right: '没有底面，要算上面和四个侧面，共 5 个面：0.75×0.5＋2×0.75×1.6＋2×0.5×1.6＝4.375 m²。',
+  wrong: '布罩没有底面，但上面和四个侧面都要用布，一共 5 个面；先确定面数，再列式计算。'
+});
+
+/* ============ 控件事件 ============ */
+['sl-a', 'sl-b', 'sl-h'].forEach(function (id) {
+  $(id).addEventListener('input', function () {
+    state.a = Number($('sl-a').value);
+    state.b = Number($('sl-b').value);
+    state.h = Number($('sl-h').value);
+    draw();
+  });
+});
+$('btn-standard').addEventListener('click', function () {
+  player.pause();
+  state.cut = STD_CUT.slice();
+  state.t = 0; state.focus = null;
+  $('t').value = 0;
+  draw();
+});
+$('btn-all').addEventListener('click', function () {
+  player.pause();
+  state.cut = [];
+  state.t = 0; state.focus = null;
+  $('t').value = 0;
+  draw();
+});
+// 图上点击委托：步 1 点棱剪开/接上；任意步点面高亮对应组
+svg.addEventListener('click', function (e) {
+  var el = e.target;
+  if (!el || !el.getAttribute) return;
+  var edge = el.getAttribute('data-edge');
+  var face = el.getAttribute('data-face');
+  if (state.step === 0 && edge) {
+    var i = state.cut.indexOf(edge);
+    if (i >= 0) state.cut.splice(i, 1); else state.cut.push(edge);
+    state.focus = null;
+    var nm = boxNetModel(state.cut);
+    if (!nm.ok) { player.pause(); state.t = 0; $('t').value = 0; }
+    draw();
+  } else if (face) {
+    state.focus = state.focus === face ? null : face;
+    draw();
+  }
+});
+// 右侧面行点击 → 高亮对应组的代表面
+Array.prototype.forEach.call(document.querySelectorAll('.face-row'), function (row) {
+  row.addEventListener('click', function () {
+    var g = row.getAttribute('data-group');
+    var rep = g === 'ab' ? '上' : g === 'ah' ? '前' : '左';
+    state.focus = state.focus === rep ? null : rep;
+    draw();
+  });
+});
+
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  quizApi.reset();
+  applyModeUI();
+  applyStep(0);
+});
+
+/* ============ 视图更新 ============ */
+function applyModeUI() {
+  var cube = state.mode === 'cube';
+  $('row-b').hidden = cube;
+  $('row-h').hidden = cube;
+  $('sl-a-name').textContent = cube ? '棱长 a' : '长 a';
+}
+
+function applyStep(i) {
+  state.step = i;
+  $('playback-wrap').hidden = i !== 0;
+  $('preset-actions').hidden = i !== 0;
+  $('panel-cut').hidden = i !== 0;
+  $('panel-area').hidden = i !== 1;
+  $('quiz').hidden = i !== 2;
+  $('read-edges').hidden = i !== 0;
+  $('read-S').hidden = i !== 1;
+  if (i === 1) {   // 进入面积步：保持完全展开
+    player.pause();
+    state.t = 1;
+    $('t').value = 1;
+  }
+  if (i === 2) player.pause();
+  draw();
+}
+
+function updateCutState(net) {
+  var card = $('net-state'), txt = $('net-state-text');
+  card.classList.remove('is-ok', 'is-bad');
+  if (net.ok) {
+    card.classList.add('is-ok');
+    txt.textContent = '已剪开 ' + net.cut + ' 条棱，留下 ' + net.uncut + ' 条；5 条棱把 6 个面连成一片，可以播放展开。';
+  } else {
+    card.classList.add('is-bad');
+    txt.textContent = net.reason + '。点一点棱调整剪开的位置，让留下的棱正好 5 条并连在一起。';
+  }
+  $('edges-v').textContent = net.uncut;
+}
+
+function updateAreaPanel(m) {
+  $('a-v').textContent = m.a + ' dm';
+  $('b-v').textContent = m.b + ' dm';
+  $('h-v').textContent = m.h + ' dm';
+  $('val-ab').textContent = '每个 ' + m.ab + ' · 共 ' + (2 * m.ab) + ' dm²';
+  $('val-ah').textContent = '每个 ' + m.ah + ' · 共 ' + (2 * m.ah) + ' dm²';
+  $('val-bh').textContent = '每个 ' + m.bh + ' · 共 ' + (2 * m.bh) + ' dm²';
+  if (state.mode === 'cube') {
+    $('formula-main').innerHTML = tex('$S=6a^2$');
+    $('formula-sub').innerHTML = tex('$6×' + m.a + '^2=' + m.S + '$ dm²');
+  } else {
+    $('formula-main').innerHTML = tex('$S=2(ab+ah+bh)$');
+    $('formula-sub').innerHTML = tex('$2(' + m.a + '×' + m.b + '+' + m.a + '×' + m.h + '+' + m.b + '×' + m.h + ')=' + m.S + '$ dm²');
+  }
+  var fg = state.focus ? FACE_GROUP[state.focus] : null;
+  Array.prototype.forEach.call(document.querySelectorAll('.face-row'), function (row) {
+    row.classList.toggle('active', row.getAttribute('data-group') === fg);
+  });
+  $('S-v').textContent = m.S;
+}
+
+function colorFaces() {
+  var paths = scene.querySelectorAll('path[data-face]');
+  Array.prototype.forEach.call(paths, function (p) {
+    var f = p.getAttribute('data-face');
+    if (state.focus === f) p.style.fill = 'var(--observe-fill)';
+    else p.style.fill = GROUP_COLOR[FACE_GROUP[f]];
+  });
+}
+// 面积步：展开图上的剪开棱不再用焦点橙，统一成墨色，贴近教材展开图
+function neutralEdges() {
+  Array.prototype.forEach.call(scene.querySelectorAll('line.bd-observe'), function (l) {
+    l.style.stroke = 'var(--ink)';
+  });
+}
+function unionBB(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  var x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+  var r = Math.max(a.x + a.width, b.x + b.width);
+  var bo = Math.max(a.y + a.height, b.y + b.height);
+  return { x: x, y: y, width: r - x, height: bo - y };
+}
+// boxNet 的文字字号固定、不随 unit 缩放：先用 unit=1 探针量出面与棱的几何包围盒，
+// 再反推 unit 让当前形态（立体/半展开/全展开）精确撑满左区并居中。
+function renderNet(m, A) {
+  var targetCx = A.x + A.w / 2, targetCy = A.y + A.h / 2;
+  var tw = A.w - 72, th = A.h - 84;
+  scene.textContent = '';
+  var probe = svgEl(scene, 'g', {});
+  boxNet(probe, 0, 0, {
+    size: m.d, unit: 1, cut: state.cut, t: state.t, sequential: true,
+    names: false, yaw: -0.8, pitch: 1.0
+  });
+  var geo = unionBB(probe.children[0] && probe.children[0].getBBox(),
+                   probe.children[1] && probe.children[1].getBBox());
+  scene.textContent = '';
+  var k = Math.min(tw / geo.width, th / geo.height);
+  var bcx = geo.x + geo.width / 2, bcy = geo.y + geo.height / 2;
+  boxNet(scene, targetCx - bcx * k, targetCy - bcy * k, {
+    size: m.d, unit: k, cut: state.cut, t: state.t, sequential: true,
+    focus: state.step === 0 ? state.focus : null,
+    names: true, yaw: -0.8, pitch: 1.0
+  });
+  if (state.step === 1) { colorFaces(); neutralEdges(); }
+}
+
+function draw() {
+  var m = model(state);
+  updateCutState(m.net);
+  updateAreaPanel(m);
+  $('t-value').textContent = Math.round(state.t * 100) + '%';
+
+  if (state.step === 2) { svg.hidden = true; return; }
+  svg.hidden = false;
+
+  // 左 58% 放展开图，右侧是面板；fit 只负责设置 viewBox 与可用区域
+  var L = fit(svg, [0, 0, 1, 1], { area: { x: 0, w: 0.58 }, pad: 24 });
+  renderNet(m, L.area);
+}
+
+// 从教材节页入口进入时带 ?back=<相对节页路径>；只接受站内相对路径，单独打开文件时不显示
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+applyModeUI();
+applyStep(0);
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>
