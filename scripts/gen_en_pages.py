@@ -130,6 +130,18 @@ BOOKS = {
         "pages": (1, 67),
         "dpi_scale": 2.0,
     },
+    # 四下：与四上完全同构（89 页、正文 533×754、off 7、文字最底 720.9 除 p48 的 724.9），
+    # 裁窗沿用 (0, 2, 533, 726)：下沿 726 刚好容下 p48 的 724.9，仍切在页码装饰带之内。
+    # 正文止页同为 p67：p1–p60 = 10 单元（A 首页 / B+C / D+E / F+G 同页 / H+I），
+    # p16–20 / p36–40 / p61–65 = 三个 Review，p66–p67 是 Let's Read More 的两篇
+    # （p66 David and the Big, Bad Man、p67 Golden Monkeys），p68 起是词表与附录，不出图。
+    "en-g4b": {
+        "pdf": "raw_material/elementary-school/english/湘少版_义务教育教科书·英语_四年级下册.pdf",
+        "off": 7,                     # pdf8 = 第 1 页
+        "box": (0, 2, 533, 726),
+        "pages": (1, 67),
+        "dpi_scale": 2.0,
+    },
 }
 
 

@@ -267,6 +267,37 @@ U1–U10 各 5 节 + Review 1/2/3 各 5 节 + **新增 `Read More` 2 节**（`RM
 6. 四上的 goal 长度同样卡 78 字（三下踩过的坑）：本轮初稿有 6 组超长（u7 94 字最狠），
    合成后用 `max(len(goal))` 自查再压，最后 14 组全部 ≤78。
 
+**湘少版第四册也铺完了（`en-g4b` 四下，2026-12-26）**：**14 组 67 节**，与四上完全同构
+（U1–U10 各 5 节 + Review 1/2/3 各 5 节 + `Read More` 2 节）；`book_label`「湘少版 · 四年级下册」、`unit_opener: 0`；
+页图 p1–p67 共 67 张（PNG 40.6MB → WebP 8.2MB，20%，**PNG 已删净**，备份在 `E:\Temp\eduatlas-en-pilot\png-backup\en-g4b`），
+裁窗**沿用** `(0, 2, 533, 726)`、`dpi_scale 2.0`；67 张节页 + 14 张单元页 + 册桥 `en-g4b-unit.html` 共 82 个 HTML；
+`check_section_links.py en-g4b`「14 单元 67 节 错误 0 警告 0 闸门通过」，`verify.py en-g4b`：
+toc 67 href 缺 0、67 处页图引用缺 0、PNG 67 / WebP 67 / HTML 82。四下的结构虽然是四上的翻版，仍有五处必须单独记：
+
+1. **裁窗没改，但下沿余量变小了**：四上正文最底 720.9，四下最底是 **p48 的 724.9**，
+   `726` 只余 1.1pt 仍容得下（再往上收到 724 会切掉那一页的字，往下放会把页码带进来）。**别照四上「还有 5pt 余量」的印象往下收。**
+2. **Read More 是两篇互不相干的独立故事**：p66 `David and the Big, Bad Man`（苏格兰小镇、扔石头）、
+   p67 `Golden Monkeys`（金丝猴 Qinmou、砍树与护林），两页各有自己的 `Stories from Around the World` 版头，
+   不是四上那种「同一系列两篇」。chapter 仍取组名、靠 `gen_section_links.py` 整串匹配，写法与四上相同。
+3. **这两篇是长段落，box 里必须按段抄原文**：p66 两段、p67 三段，节页的 box 用「第一段/第二段/第三段」分段标签把原文排全，
+   再做 but 转折、引号 `“home”`、`stop sb. from doing` 这类点读——只写译文的话，学生回到原文找不到依据。
+4. **D 栏标题这一册有五种，节标题必须逐页照抄结构量出来的**：`D Listen and Tick`（U1/U6/U8）、
+   `D Listen and Match`（U2/U5/U9）、`D Listen, Write and Choose`（U3）、`D Listen and Write Numbers`（U4）、
+   `D Listen and Number`（U7/U10）。四上只有 Tick/Match 两种，套上一册会写错节名。
+5. **G 栏这次多为「有唯一解」的算题，答案要把算式一起写进 box**：U4.4 故事书 35 + 图画书 30 = **sixty-five**；
+   U4.3 缺数题 15+23+26+27=91、100−91=**9**；R2.4 判断第 1 题 23+22=**45**（文中写 fifty-four 是错项，别照着抄）。
+   另外 U4.5 的 I 栏是「七个圆、三条线各凑 100」，box 里只写思路不写唯一解——这题解法不唯一。
+
+附一条语音线：本册 H 栏从字母走到字母组合，**U1 `Uu` 长音 /juː/ 与 U2 `Uu` 短音 /ʌ/ 相邻出现（同一字母两种音，全册第一次）**，
+U3 `Vv`、U4 `Ww`、U5 `Xx`、U6 `Yy`、U7 `Zz`，之后转组合：U8 `ai` /eɪ/、U9 `ea` /iː/、U10 `ea` /e/（同一组合两种音）。
+
+**踩到一个真坑：删 PNG 之前必须重建一次节页，否则 67 个图全断。** `webp_pages.py` 只产 `.webp`、**不改 HTML 里的引用**；
+「页面优先取 `.webp`」是 `section_page.py` 的 `_img()` 在**渲染时**按「同目录有无同名 webp」决定的。
+四下这次是先 `section_page.py`、后 `webp_pages.py`，所以 HTML 里字面还是 `p001.png`；
+PNG 一删，`verify.py` 立刻报「页图引用 67 缺文件 67」。正确顺序是 `webp_pages.py` → **再跑一遍 `section_page.py`** → `verify.py`，
+重建后引用变 `img/en-g4b/p001.webp`、缺文件 0（四下已按此修好，节页截图确认图从 WebP 正常渲染）。
+四上当时没撞上，是因为它的节页本来就是在 webp 生成之后才渲的——**这个顺序依赖不能靠运气，按上面四步走**。
+
 **人教·PEP 旧版第一册也已铺完（`en-rm-g5b` 五下，2014 年版，2026-12-26）**：7 组 46 节
 （6 单元 × 7 节 + Recycle 1/2 各 2 节），`book_label` 为「人教版（PEP）· 五年级下册」；
 页图 p2–p69 共 68 张（PNG 53.6MB → WebP 7.0MB，13%，PNG 未删），裁窗 `(14, 2, 508, 706)`、页码保留在图内；
@@ -384,10 +415,11 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
    - ✅ 第一册 `en-g3a` 三上整册落页（13 组 65 节，闸门 0 错 0 警告，见 §五末）。
    - ✅ 第二册 `en-g3b` 三下整册落页（13 组 65 节，闸门 0 错 0 警告，见 §五末）。
    - ✅ 第三册 `en-g4a` 四上整册落页（**14 组 67 节**，多一组 Read More 两节，闸门 0 错 0 警告，见 §五末）。
-   - 待做：`en-g4b` → `en-g5a/en-g5b` → `en-g6a/en-g6b`，
-     每册先 `struct_xs.py` 量正文止页与活动分布（四上实测：F+G 同页、正文止 p67、p66–67 是 Read More，离 p65 差两页），再照 §四 裁窗。
-     三上/三下是「89 页、正文 p1–p65、p66 起是单元词表 + 字母表不出图」，**四上已打破这条**（正文到 p67），
-     所以**别跨册套**：先 `struct_xs.py` 看清止页再 `gen_en_pages.py`。
+   - ✅ 第四册 `en-g4b` 四下整册落页（**14 组 67 节**，与四上同构；裁窗沿用但下沿只剩 1.1pt 余量，见 §五末）。
+   - 待做：`en-g5a/en-g5b` → `en-g6a/en-g6b`，
+     每册先 `struct_xs.py` 量正文止页与活动分布（四上/四下实测：F+G 同页、正文止 p67、p66–67 是 Read More），再照 §四 裁窗。
+     三上/三下是「89 页、正文 p1–p65、p66 起是单元词表 + 字母表不出图」，**四上/四下已打破这条**（正文到 p67），
+     所以**别跨册套**：先 `struct_xs.py` 看清止页再 `gen_en_pages.py`，`measure_text_bottom.py` 也要看最底那一页，别只看多数页。
    - 三上落完后还未接的入口：`output/web/en/index.html`（湘少段仍指老册页）、
      `data/subjects.json`（湘少 8 册仍是 `en` 分组、search 走老 `units.json`）、`section_pages.json` 账本。
      接法照人教那段（`rm_books()` 的判据是「派生数据 + 册桥都在」，`book_href()` 的 en 分支已能自动认），
