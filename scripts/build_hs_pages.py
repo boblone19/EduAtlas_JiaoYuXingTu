@@ -43006,7 +43006,12 @@ def _body1822b2(blocks):
     eq(yh + "<sub>1</sub>＝－0.020&nbsp;337&nbsp;43<i>t</i>＋49.769&nbsp;130&nbsp;31．"
        '<span style="float:right">①</span>')
     para("将经验回归直线叠加到散点图，得到图 8.2-13．")
-    figc("img/t8213.svg", "图 8.2-13", "width:52%;margin:1.1em auto")
+    from hs_widgets import w8213, W8213_JS, W8213_PRINT_CSS
+    raw('<figure class="fig" style="width:64%;margin:1.1em auto">' + w8213()
+        + '<p class="figcap">图 8.2-13（可拖动斜率与上下位置，勾「显示残差」看各点的偏差）'
+        '</p></figure>')
+    raw('<style>' + W8213_PRINT_CSS + '</style>')
+    raw('<script>' + W8213_JS + '</script>')
 
     # ==================================================== 观察（p116）
     boxraw("explore", "观察",

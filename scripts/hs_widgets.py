@@ -975,4 +975,151 @@ W56A_JS = r"""
 W56A_PRINT_CSS = "@media print{.w56a input{display:none!important}}"
 
 
+# ------------------------------------------------------------------ 8.2.2 图 8.2-13
+S8213 = [(1896, 11.80), (1912, 10.60), (1921, 10.40), (1930, 10.30),
+         (1936, 10.20), (1956, 10.10), (1960, 10.00), (1968, 9.95)]
+F82_OX, F82_XS = 66.0, 6.0225      # 横轴：1890 年落在 x=66，每 10 年 60.225 px
+F82_OY, F82_YS = 300.0, 93.84      # 纵轴：9.5 s 落在 y=300，每 0.5 s 46.92 px
+F82_K = -0.02033743                # 课本方程①的斜率
+F82_B = 49.76913031                # 课本方程①的截距
+F82_XC, F82_YC = 1934.875, 10.418745  # 拖动时的旋转中心＝课本①在 x̄ 处的值
+
+
+def _f82_px(x):
+    return F82_OX + (x - 1890) * F82_XS
+
+
+def _f82_py(y):
+    return F82_OY - (y - 9.5) * F82_YS
+
+
+def w8213() -> str:
+    """8.2.2 图 8.2-13：百米纪录散点 + 可拖的经验回归直线，勾选可看残差。"""
+    s = ['<div class="w8213">',
+         '<svg viewBox="0 0 640 376" style="width:100%;height:auto;display:block" '
+         'role="img" aria-label="男子 100 米世界纪录随年份的散点图与经验回归直线，'
+         '可拖动斜率与上下位置，观察残差平方和的变化">']
+    s.append('<defs><clipPath id="w8213-clip"><rect x="66" y="56" width="530" '
+             'height="244"/></clipPath></defs>')
+    s.append('<rect width="640" height="376" fill="#fff"/>')
+    s.append('<rect x="66" y="56" width="530" height="244" fill="#d8eaf8"/>')
+    s.append('<g stroke="#94a3ad" stroke-width="1">')
+    for i in range(6):
+        yy = _f82_py(9.5 + i * 0.5)
+        s.append('<line x1="66" y1="%.1f" x2="596" y2="%.1f"/>' % (yy, yy))
+    s.append('</g>')
+    s.append('<g stroke="#1a1a1a" stroke-width="1.6" fill="none">'
+             '<line x1="66" y1="300" x2="66" y2="44"/>'
+             '<line x1="48" y1="300" x2="612" y2="300"/>'
+             '<path d="M66 52 l-5 10 h10 z" fill="#1a1a1a" stroke="none"/>'
+             '<path d="M604 300 l10 -5 v10 z" fill="#1a1a1a" stroke="none"/></g>')
+    s.append('<g font-family="SimSun,\u5b8b\u4f53,serif" font-size="19" fill="#1a1a1a">')
+    for i in range(6):
+        yv = 9.5 + i * 0.5
+        s.append('<text x="56" y="%.1f" text-anchor="end">%.1f</text>'
+                 % (_f82_py(yv) + 6.5, yv))
+    for xv in range(1890, 1980, 10):
+        s.append('<text x="%.1f" y="326" text-anchor="middle">%d</text>'
+                 % (_f82_px(xv), xv))
+    s.append('<text x="66" y="36" font-size="21">\u7eaa\u5f55/s</text>')
+    s.append('<text x="596.0" y="354.0" text-anchor="end" font-size="20" '
+             'stroke="#fff" stroke-width="3.5" paint-order="stroke">\u5e74\u4efd</text>')
+    s.append('</g>')
+    # 残差竖线（默认隐藏）
+    s.append('<g id="w8213-res" stroke="#5b6670" stroke-width="1.2" '
+             'stroke-dasharray="3 2.5" style="display:none" clip-path="url(#w8213-clip)">')
+    for i in range(len(S8213)):
+        s.append('<line id="w8213-r%d" x1="0" y1="0" x2="0" y2="0"/>' % i)
+    s.append('</g>')
+    # 散点
+    s.append('<g fill="#1a1a1a">')
+    for xv, yv in S8213:
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.6"/>'
+                 % (_f82_px(xv), _f82_py(yv)))
+    s.append('</g>')
+    # 回归直线
+    s.append('<line id="w8213-line" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" '
+             'stroke="#e5007d" stroke-width="2.0" clip-path="url(#w8213-clip)"/>'
+             % (_f82_px(1890), _f82_py(F82_K * 1890 + F82_B),
+                _f82_px(1978), _f82_py(F82_K * 1978 + F82_B)))
+    s.append('</svg>')
+
+    s.append('<div class="w8213-in" style="margin:.35em 0 0;font-size:.85em;color:#333;'
+             'line-height:1.65">')
+    s.append('<span id="w8213-out"></span>')
+    s.append('<label style="display:block;margin:.3em 0 0">'
+             '<input id="w8213-reson" type="checkbox"> \u663e\u793a\u6b8b\u5dee</label>')
+    s.append('<label style="display:block;margin:.2em 0 0">'
+             '<span style="display:inline-block;width:3.4em">\u659c\u7387</span>'
+             '<input id="w8213-rk" type="range" min="-30" max="30" step="1" value="0" '
+             'style="width:calc(100% - 4em);vertical-align:middle;accent-color:#e5007d">'
+             '</label>')
+    s.append('<label style="display:block;margin:.2em 0 0">'
+             '<span style="display:inline-block;width:3.4em">\u4e0a\u4e0b\u79fb</span>'
+             '<input id="w8213-rb" type="range" min="-60" max="60" step="1" value="0" '
+             'style="width:calc(100% - 4em);vertical-align:middle;accent-color:#e5007d">'
+             '</label>')
+    s.append('<button id="w8213-rs" type="button" style="margin:.35em 0 0;padding:.12em .8em;'
+             'font:inherit;color:#c2185b;background:#fff;border:1px solid #e5a8bf;'
+             'border-radius:4px;cursor:pointer">\u56de\u5230\u8bfe\u672c\u2460</button>')
+    s.append('</div></div>')
+    return "".join(s)
+
+
+W8213_JS = r"""
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var P = [[1896, 11.80], [1912, 10.60], [1921, 10.40], [1930, 10.30],
+           [1936, 10.20], [1956, 10.10], [1960, 10.00], [1968, 9.95]];
+  var K = -0.02033743, B = 49.76913031, XC = 1934.875, YC = 10.418745;
+  var OX = 66, XS = 6.0225, OY = 300, YS = 93.84;
+  function X(x) { return OX + (x - 1890) * XS; }
+  function Y(y) { return OY - (y - 9.5) * YS; }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.w8213'), function (box) {
+    var line = box.querySelector('#w8213-line'),
+        rk = box.querySelector('#w8213-rk'), rb = box.querySelector('#w8213-rb'),
+        out = box.querySelector('#w8213-out'), res = box.querySelector('#w8213-res'),
+        ron = box.querySelector('#w8213-reson'), bt = box.querySelector('#w8213-rs');
+
+    function draw() {
+      var k = K + parseFloat(rk.value) * 0.0001,
+          dy = parseFloat(rb.value) * 0.005,
+          i, p, yh, ss = 0, ln;
+      // 线绕 (XC, YC) 转，默认 k=K、dy=0 时正好是课本①
+      function f(x) { return YC + dy + k * (x - XC); }
+      line.setAttribute('x1', X(1890).toFixed(1));
+      line.setAttribute('y1', Y(f(1890)).toFixed(1));
+      line.setAttribute('x2', X(1978).toFixed(1));
+      line.setAttribute('y2', Y(f(1978)).toFixed(1));
+      for (i = 0; i < P.length; i++) {
+        p = P[i];
+        yh = f(p[0]);
+        ss += (p[1] - yh) * (p[1] - yh);
+        ln = box.querySelector('#w8213-r' + i);
+        ln.setAttribute('x1', X(p[0]).toFixed(1));
+        ln.setAttribute('y1', Y(p[1]).toFixed(1));
+        ln.setAttribute('x2', X(p[0]).toFixed(1));
+        ln.setAttribute('y2', Y(yh).toFixed(1));
+      }
+      out.innerHTML = '直线 <i>ŷ</i> = ' + k.toFixed(5) + '<i>t</i> ' +
+        (YC + dy - k * XC >= 0 ? '+ ' : '\u2212 ') +
+        Math.abs(YC + dy - k * XC).toFixed(4) +
+        '，<b style="color:#c2185b">\u03a3(<i>y</i> \u2212 <i>\u0177</i>)\u00b2 = ' +
+        ss.toFixed(3) + '</b>';
+      res.style.display = ron.checked ? '' : 'none';
+    }
+    [rk, rb].forEach(function (r) { r.addEventListener('input', draw); });
+    ron.addEventListener('change', draw);
+    bt.addEventListener('click', function () { rk.value = 0; rb.value = 0; draw(); });
+    draw();
+  });
+})();
+"""
+
+W8213_PRINT_CSS = ("@media print{.w8213 input,.w8213 button{display:none!important}"
+                   ".w8213 #w8213-res{display:none!important}}")
+
+
+
 

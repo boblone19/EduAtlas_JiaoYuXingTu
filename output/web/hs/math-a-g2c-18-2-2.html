@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -839,7 +867,58 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>来刻画世界纪录和世界纪录产生年份之间的关系．根据最小二乘法，由表中的数据得到经验回归方程为</p>
 <p class="eq">ŷ<sub>1</sub>＝－0.020&nbsp;337&nbsp;43<i>t</i>＋49.769&nbsp;130&nbsp;31．<span style="float:right">①</span></p>
 <p>将经验回归直线叠加到散点图，得到图 8.2-13．</p>
-<figure class="fig" style="width:52%;margin:1.1em auto"><img src="img/t8213.svg" alt="教材插图"><p class="figcap">图 8.2-13</p></figure>
+<figure class="fig" style="width:64%;margin:1.1em auto"><div class="w8213"><svg viewBox="0 0 640 376" style="width:100%;height:auto;display:block" role="img" aria-label="男子 100 米世界纪录随年份的散点图与经验回归直线，可拖动斜率与上下位置，观察残差平方和的变化"><defs><clipPath id="w8213-clip"><rect x="66" y="56" width="530" height="244"/></clipPath></defs><rect width="640" height="376" fill="#fff"/><rect x="66" y="56" width="530" height="244" fill="#d8eaf8"/><g stroke="#94a3ad" stroke-width="1"><line x1="66" y1="300.0" x2="596" y2="300.0"/><line x1="66" y1="253.1" x2="596" y2="253.1"/><line x1="66" y1="206.2" x2="596" y2="206.2"/><line x1="66" y1="159.2" x2="596" y2="159.2"/><line x1="66" y1="112.3" x2="596" y2="112.3"/><line x1="66" y1="65.4" x2="596" y2="65.4"/></g><g stroke="#1a1a1a" stroke-width="1.6" fill="none"><line x1="66" y1="300" x2="66" y2="44"/><line x1="48" y1="300" x2="612" y2="300"/><path d="M66 52 l-5 10 h10 z" fill="#1a1a1a" stroke="none"/><path d="M604 300 l10 -5 v10 z" fill="#1a1a1a" stroke="none"/></g><g font-family="SimSun,宋体,serif" font-size="19" fill="#1a1a1a"><text x="56" y="306.5" text-anchor="end">9.5</text><text x="56" y="259.6" text-anchor="end">10.0</text><text x="56" y="212.7" text-anchor="end">10.5</text><text x="56" y="165.7" text-anchor="end">11.0</text><text x="56" y="118.8" text-anchor="end">11.5</text><text x="56" y="71.9" text-anchor="end">12.0</text><text x="66.0" y="326" text-anchor="middle">1890</text><text x="126.2" y="326" text-anchor="middle">1900</text><text x="186.4" y="326" text-anchor="middle">1910</text><text x="246.7" y="326" text-anchor="middle">1920</text><text x="306.9" y="326" text-anchor="middle">1930</text><text x="367.1" y="326" text-anchor="middle">1940</text><text x="427.4" y="326" text-anchor="middle">1950</text><text x="487.6" y="326" text-anchor="middle">1960</text><text x="547.8" y="326" text-anchor="middle">1970</text><text x="66" y="36" font-size="21">纪录/s</text><text x="596.0" y="354.0" text-anchor="end" font-size="20" stroke="#fff" stroke-width="3.5" paint-order="stroke">年份</text></g><g id="w8213-res" stroke="#5b6670" stroke-width="1.2" stroke-dasharray="3 2.5" style="display:none" clip-path="url(#w8213-clip)"><line id="w8213-r0" x1="0" y1="0" x2="0" y2="0"/><line id="w8213-r1" x1="0" y1="0" x2="0" y2="0"/><line id="w8213-r2" x1="0" y1="0" x2="0" y2="0"/><line id="w8213-r3" x1="0" y1="0" x2="0" y2="0"/><line id="w8213-r4" x1="0" y1="0" x2="0" y2="0"/><line id="w8213-r5" x1="0" y1="0" x2="0" y2="0"/><line id="w8213-r6" x1="0" y1="0" x2="0" y2="0"/><line id="w8213-r7" x1="0" y1="0" x2="0" y2="0"/></g><g fill="#1a1a1a"><circle cx="102.1" cy="84.2" r="3.6"/><circle cx="198.5" cy="196.8" r="3.6"/><circle cx="252.7" cy="215.5" r="3.6"/><circle cx="306.9" cy="224.9" r="3.6"/><circle cx="343.0" cy="234.3" r="3.6"/><circle cx="463.5" cy="243.7" r="3.6"/><circle cx="487.6" cy="253.1" r="3.6"/><circle cx="535.8" cy="257.8" r="3.6"/></g><line id="w8213-line" x1="66.0" y1="128.1" x2="596.0" y2="296.1" stroke="#e5007d" stroke-width="2.0" clip-path="url(#w8213-clip)"/></svg><div class="w8213-in" style="margin:.35em 0 0;font-size:.85em;color:#333;line-height:1.65"><span id="w8213-out"></span><label style="display:block;margin:.3em 0 0"><input id="w8213-reson" type="checkbox"> 显示残差</label><label style="display:block;margin:.2em 0 0"><span style="display:inline-block;width:3.4em">斜率</span><input id="w8213-rk" type="range" min="-30" max="30" step="1" value="0" style="width:calc(100% - 4em);vertical-align:middle;accent-color:#e5007d"></label><label style="display:block;margin:.2em 0 0"><span style="display:inline-block;width:3.4em">上下移</span><input id="w8213-rb" type="range" min="-60" max="60" step="1" value="0" style="width:calc(100% - 4em);vertical-align:middle;accent-color:#e5007d"></label><button id="w8213-rs" type="button" style="margin:.35em 0 0;padding:.12em .8em;font:inherit;color:#c2185b;background:#fff;border:1px solid #e5a8bf;border-radius:4px;cursor:pointer">回到课本①</button></div></div><p class="figcap">图 8.2-13（可拖动斜率与上下位置，勾「显示残差」看各点的偏差）</p></figure>
+<style>@media print{.w8213 input,.w8213 button{display:none!important}.w8213 #w8213-res{display:none!important}}</style>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var P = [[1896, 11.80], [1912, 10.60], [1921, 10.40], [1930, 10.30],
+           [1936, 10.20], [1956, 10.10], [1960, 10.00], [1968, 9.95]];
+  var K = -0.02033743, B = 49.76913031, XC = 1934.875, YC = 10.418745;
+  var OX = 66, XS = 6.0225, OY = 300, YS = 93.84;
+  function X(x) { return OX + (x - 1890) * XS; }
+  function Y(y) { return OY - (y - 9.5) * YS; }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.w8213'), function (box) {
+    var line = box.querySelector('#w8213-line'),
+        rk = box.querySelector('#w8213-rk'), rb = box.querySelector('#w8213-rb'),
+        out = box.querySelector('#w8213-out'), res = box.querySelector('#w8213-res'),
+        ron = box.querySelector('#w8213-reson'), bt = box.querySelector('#w8213-rs');
+
+    function draw() {
+      var k = K + parseFloat(rk.value) * 0.0001,
+          dy = parseFloat(rb.value) * 0.005,
+          i, p, yh, ss = 0, ln;
+      // 线绕 (XC, YC) 转，默认 k=K、dy=0 时正好是课本①
+      function f(x) { return YC + dy + k * (x - XC); }
+      line.setAttribute('x1', X(1890).toFixed(1));
+      line.setAttribute('y1', Y(f(1890)).toFixed(1));
+      line.setAttribute('x2', X(1978).toFixed(1));
+      line.setAttribute('y2', Y(f(1978)).toFixed(1));
+      for (i = 0; i < P.length; i++) {
+        p = P[i];
+        yh = f(p[0]);
+        ss += (p[1] - yh) * (p[1] - yh);
+        ln = box.querySelector('#w8213-r' + i);
+        ln.setAttribute('x1', X(p[0]).toFixed(1));
+        ln.setAttribute('y1', Y(p[1]).toFixed(1));
+        ln.setAttribute('x2', X(p[0]).toFixed(1));
+        ln.setAttribute('y2', Y(yh).toFixed(1));
+      }
+      out.innerHTML = '直线 <i>ŷ</i> = ' + k.toFixed(5) + '<i>t</i> ' +
+        (YC + dy - k * XC >= 0 ? '+ ' : '\u2212 ') +
+        Math.abs(YC + dy - k * XC).toFixed(4) +
+        '，<b style="color:#c2185b">\u03a3(<i>y</i> \u2212 <i>\u0177</i>)\u00b2 = ' +
+        ss.toFixed(3) + '</b>';
+      res.style.display = ron.checked ? '' : 'none';
+    }
+    [rk, rb].forEach(function (r) { r.addEventListener('input', draw); });
+    ron.addEventListener('change', draw);
+    bt.addEventListener('click', function () { rk.value = 0; rb.value = 0; draw(); });
+    draw();
+  });
+})();
+</script>
 <div class="box explore"><div class="tag">观察</div><p class="sub" style="text-indent:2em">从图 8.2-13 中可以看到，经验回归方程①较好地刻画了散点的变化趋势．请再仔细观察图形，你能看出其中存在的问题吗？</p></div>
 <p>以经验回归直线为参照，可以发现经验回归方程的不足之处，以及散点的更为精细的分布特征．例如，第一个世界纪录所对应的散点远离经验回归直线，并且前后两时间段中的散点都在经验回归直线的上方，中间时间段的散点都在经验回归直线的下方．这说明散点并不是随机分布在经验回归直线的周围，而是围绕着经验回归直线有一定的变化规律，即成对样本数据呈现出明显的非线性相关的特征．</p>
 <div class="box think"><div class="tag">思考</div><p class="sub" style="text-indent:2em">你能对模型进行修改，以使其更好地反映散点的分布特征吗？</p></div>

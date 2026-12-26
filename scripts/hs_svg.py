@@ -305,9 +305,8 @@ def c18_all():
 
     out.append(("t8212.svg", _scatter(SPRINT, (1890, 1978), (9.5, 12.1), S_XT, S_YT,
                                       "年份", "纪录/s", color="#1a1a1a", r=3.6)))
-    out.append(("t8213.svg", _scatter(SPRINT, (1890, 1978), (9.5, 12.1), S_XT, S_YT,
-                                      "年份", "纪录/s", color="#1a1a1a", r=3.6,
-                                      lines=[(1896, 11.42, 1972, 9.92, "#e5007d", 2.0)])))
+    # t8213（图 8.2-13：散点 + 经验回归直线）已改成页内可拖动组件 w8213（D-515），
+    # 这里不再生成，免得重建时又冒出一张没人引用的矢量图。
     out.append(("t8214.svg", _scatter(XFORM, (-0.2, 5), (9.5, 12.1), [0, 1, 2, 3, 4, 5], S_YT,
                                       "x", "Y/s", color="#1a1a1a", r=3.6)))
     out.append(("t8215.svg", _scatter(XFORM, (-0.2, 5), (9.5, 12.1), [0, 1, 2, 3, 4, 5], S_YT,
