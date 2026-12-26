@@ -249,10 +249,13 @@ BOOKS = [
             ("18.1.2", 101, 109, "样本相关系数"),
             ("18.2.1", 110, 112, "一元线性回归模型"),
             ("18.2.2", 112, 125, "一元线性回归模型参数的最小二乘估计"),
+            ("18.3.1", 129, 133, "分类变量与列联表"),
+            ("18.3.2", 133, 141, "独立性检验"),
         ],
         "summaries": [
             ("16", 41, 43, "小结 · 复习参考题"),
             ("17", 94, 96, "小结 · 复习参考题"),
+            ("18", 142, 145, "小结 · 复习参考题"),
         ],
     },
 ]
@@ -678,6 +681,10 @@ def _reshape(sec, blocks):
         return _reshape141b2(blocks)
     if sec == "15.3.2":
         return _reshape1532b2(blocks)
+    if sec == "18.3.2":
+        return _body1832b2(blocks)
+    if sec == "18.3.1":
+        return _body1831b2(blocks)
     if sec == "18.2.2":
         return _body1822b2(blocks)
     if sec == "18.2.1":
@@ -1528,6 +1535,8 @@ def _reshape_sum(ch, blocks):
         return _sum16(blocks)
     if ch == "17":
         return _sum17(blocks)
+    if ch == "18":
+        return _sum18(blocks)
     if ch == "1":
         return _sum1(blocks)
     if ch == "2":
@@ -42820,7 +42829,7 @@ def _body1822b2(blocks):
 
     raw('<figure class="fig" style="width:80%;margin:1.2em auto 1.4em">'
         '<img src="img/t828.png" alt="教材插图">'
-        '<p class="figcap">图 8.2-8　四种类型的残差图</p></figure>')
+        '<p class="figcap">图 8.2-8</p></figure>')
 
     para("根据一元线性回归模型中对随机误差的假定，残差应是均值为 0、方差为 "
          "<i>σ</i><sup>2</sup> 的随机变量的观测值．在图 8.2-8 中，图（1）显示残差与观测"
@@ -43216,6 +43225,973 @@ def _body1822b2(blocks):
          "化学成绩两两之间是相关的吗？哪两个学科成绩之间相关性更大，你能解释其中的原因吗？"
          "语文成绩对数学成绩有影响吗？等等，请用你们班的某次考试成绩，研究它们之间的关系．"
          "如果它们之间有关系，请建立统计模型进行分析．", big=True)
+
+    return out
+
+def _body1831b2(blocks):
+    """选必三 8.3.1 分类变量与列联表（教材 第 124–128 页，PDF 129–133 上半）。
+
+    组标题「8.3　列联表与独立性检验」+ 三段右缩导语；正文含「问题」（体育锻炼）、
+    古典概型与条件概率两解、表 8.3-1（2×2 列联表，复合表头）、列联表定义与旁注、
+    例 1（甲乙两校数学优秀率）、表 8.3-2、图 8.3-1 等高堆积条形图、思考框、练习 1–4。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h):
+        raw('<p class="sub">%s</p>' % h)
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def figc(src, cap, style):
+        body = '<img src="' + src + '" alt="教材插图">'
+        if cap:
+            body += '<p class="figcap">' + cap + '</p>'
+        raw('<figure class="fig" style="' + style + '">' + body + '</figure>')
+
+    def head(t):
+        raw('<p style="text-align:center;text-indent:0;font-weight:700;font-size:.94em;'
+        'margin:.9em 0 .2em">%s</p>' % t)
+
+    def unit(t="单位：人"):
+        raw('<p style="text-align:right;text-indent:0;font-size:.9em;'
+            'margin:1.1em 7&#37; -.2em">' + t + '</p>')
+
+    def ct(head1, head2, c1, c2, r1h, r1, r2h, r2, toth, tot, width="72%", fs=".94em"):
+        """2×2 列联表：复合表头（行名 + 组名跨列 + 合计）。"""
+        T = ('<table style="width:%s;border-collapse:collapse;margin:.4em auto;font-size:%s">'
+             % (width, fs))
+        T += ('<tr><td rowspan="2" style="border:1px solid #8a8fb0;text-align:center;'
+              'background:#d7d9ec;padding:.24em .3em">%s</td>'
+              '<td colspan="2" style="border:1px solid #8a8fb0;text-align:center;'
+              'background:#d7d9ec;padding:.24em .3em">%s</td>'
+              '<td rowspan="2" style="border:1px solid #8a8fb0;text-align:center;'
+              'background:#d7d9ec;padding:.24em .3em">%s</td></tr>' % (head1, head2, toth))
+        T += ('<tr><td style="border:1px solid #8a8fb0;text-align:center;'
+              'background:#d7d9ec;padding:.24em .3em">%s</td>'
+              '<td style="border:1px solid #8a8fb0;text-align:center;'
+              'background:#d7d9ec;padding:.24em .3em">%s</td></tr>' % (c1, c2))
+        T += ('<tr><td style="border:1px solid #8a8fb0;text-align:center;background:#d7d9ec;'
+              'padding:.24em .3em">%s</td><td style="border:1px solid #8a8fb0;'
+              'text-align:center;padding:.24em .3em">%s</td>'
+              '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">%s</td>'
+              '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">%s</td>'
+              '</tr>' % (r1h, r1[0], r1[1], r1[2]))
+        T += ('<tr><td style="border:1px solid #8a8fb0;text-align:center;background:#d7d9ec;'
+              'padding:.24em .3em">%s</td><td style="border:1px solid #8a8fb0;'
+              'text-align:center;padding:.24em .3em">%s</td>'
+              '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">%s</td>'
+              '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">%s</td>'
+              '</tr>' % (r2h, r2[0], r2[1], r2[2]))
+        T += ('<tr><td style="border:1px solid #8a8fb0;text-align:center;background:#d7d9ec;'
+              'padding:.24em .3em">%s</td><td style="border:1px solid #8a8fb0;'
+              'text-align:center;padding:.24em .3em">%s</td>'
+              '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">%s</td>'
+              '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">%s</td>'
+              '</tr>' % (toth, tot[0], tot[1], tot[2]))
+        T += "</table>"
+        raw(T)
+
+    def fr(num, den, tail=""):
+        return ('<span style="display:inline-block;vertical-align:middle;text-align:center;'
+                'font-size:.95em"><span style="display:block;border-bottom:1px solid '
+                'currentColor;padding:0 .3em">%s</span><span style="display:block;'
+                'padding:0 .3em">%s</span></span>%s' % (num, den, tail))
+
+    X, Y = "<i>X</i>", "<i>Y</i>"
+
+    # ================================================== 组标题 + 导语
+    raw('<div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.4em">'
+        '<p style="text-align:left;text-indent:0;font-size:1.18em;font-weight:700;'
+        'color:#1a6f6a;margin:0 0 .8em">8.3　列联表与独立性检验</p>'
+        '<p class="intro">前面两节所讨论的变量，如人的身高、树的胸径、树的高度、短跑 '
+        '100&nbsp;m 世界纪录和创纪录的时间等，都是数值变量．数值变量的取值为实数，'
+        '其大小和运算都有实际含义．</p>'
+        '<p class="intro">在现实生活中，人们经常需要回答一定范围内的两种现象或性质之间'
+        '是否存在关联性或相互影响的问题．例如，就读不同学校是否对学生的成绩有影响，不同'
+        '班级学生用于体育锻炼的时间是否有差别，吸烟是否会增加患肺癌的风险，等等．本节将要'
+        '学习的独立性检验方法为我们提供了解决这类问题的方案．</p>'
+        '<p class="intro">在讨论上述问题时，为了表述方便，我们经常会使用一种特殊的随机'
+        '变量，以区别不同的现象或性质，这类随机变量称为<b>分类变量</b>．分类变量的取值'
+        '可以用实数表示，例如，学生所在的班级可以用 1，2，3 等表示，男性、女性可以用 1，'
+        '0 表示，等等．在很多时候，这些数值只作为编号使用，并没有通常的大小和运算意义．'
+        '本节我们主要讨论取值于 {0，1} 的分类变量的关联性问题．</p></div>')
+
+    # ================================================== 问题（体育锻炼）
+    para("如何利用统计数据判断一对分类变量之间是否具有关联性呢？对于这样的统计问题，"
+         "有时可以利用普查数据，通过比较相关的比率给出问题的准确回答，但在大多数情况下，"
+         "需要借助概率的观点和方法．我们先看下面的具体问题．")
+    raw('<p style="margin:1.2em 0 1em"><span style="color:#1a6f6a;font-weight:700;'
+        'font-size:1.02em">问题</span>　为了有针对性地提高学生体育锻炼的积极性，某中学'
+        '需要了解性别因素是否对本校学生体育锻炼的经常性有影响，为此对学生是否经常锻炼的'
+        '情况进行了普查．全校学生的普查数据如下：523 名女生中有 331 名经常锻炼；601 名'
+        '男生中有 473 名经常锻炼．你能利用这些数据，说明该校女生和男生在体育锻炼的经常性'
+        '方面是否存在差异吗？</p>')
+    para("这是一个简单的统计问题．最直接的解答方法是，比较经常锻炼的学生在女生和男生"
+         "中的比率．为了方便，我们设")
+    eq("<i>f</i><sub>0</sub>＝" + fr("经常锻炼的女生数", "女生总数") + "，<i>f</i><sub>1"
+       "</sub>＝" + fr("经常锻炼的男生数", "男生总数") + "．")
+    para("那么，只要求出 <i>f</i><sub>0</sub> 和 <i>f</i><sub>1</sub> 的值，通过比较这"
+         "两个值的大小，就可以知道女生和男生在锻炼的经常性方面是否有差异．由所给的数据，"
+         "经计算得到")
+    eq("<i>f</i><sub>0</sub>＝" + fr("331", "523") + "≈0.633，<i>f</i><sub>1</sub>＝"
+       + fr("473", "601") + "≈0.787．")
+    para("由")
+    eq("<i>f</i><sub>1</sub>－<i>f</i><sub>0</sub>≈0.787－0.633＝0.154")
+    para("可知，男生经常锻炼的比率比女生高出 15.4 个百分点，所以该校的女生和男生在体育"
+         "锻炼的经常性方面有差异，而且男生更经常锻炼．")
+    para("上面的问题还可以通过建立一个古典概型，使用条件概率的语言，给出另外一种解答"
+         "方法．用 <i>Ω</i> 表示该校全体学生构成的集合，这是我们所关心的对象的总体．考虑"
+         "以 <i>Ω</i> 为样本空间的古典概型，并定义一对分类变量 " + X + " 和 " + Y
+         + " 如下：对于 <i>Ω</i> 中的每一名学生，分别令")
+
+    # X、Y 的 0-1 定义（两行带大括号）
+    raw('<div class="eq" style="display:flex;justify-content:center;align-items:center;'
+        'gap:2.4em">'
+        '<span style="display:flex;align-items:stretch">'
+        '<svg viewBox="0 0 10 46" preserveAspectRatio="none" style="width:10px;height:100%;'
+        'display:block;flex:0 0 auto"><path d="M8.4 .8 Q2.2 .8 2.2 7.6 L2.2 17.6 Q2.2 23 '
+        '.6 23 Q2.2 23 2.2 28.4 L2.2 38.4 Q2.2 45.2 8.4 45.2" fill="none" stroke="#1c1c1c" '
+        'stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>'
+        '<span style="padding-left:.4em;text-align:left;line-height:2.05">' + X
+        + '＝<span style="display:inline-block;text-align:left">｛<br>｛</span>'
+        '<span style="display:inline-block;text-align:left;line-height:2.05">0，　该生为女生，'
+        '<br>1，　该生为男生，</span></span></span>'
+        '<span style="display:flex;align-items:stretch">'
+        '<svg viewBox="0 0 10 46" preserveAspectRatio="none" style="width:10px;height:100%;'
+        'display:block;flex:0 0 auto"><path d="M8.4 .8 Q2.2 .8 2.2 7.6 L2.2 17.6 Q2.2 23 '
+        '.6 23 Q2.2 23 2.2 28.4 L2.2 38.4 Q2.2 45.2 8.4 45.2" fill="none" stroke="#1c1c1c" '
+        'stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>'
+        '<span style="padding-left:.4em;text-align:left;line-height:2.05">' + Y
+        + '＝<span style="display:inline-block;text-align:left">｛<br>｛</span>'
+        '<span style="display:inline-block;text-align:left;line-height:2.05">0，　该生不经常'
+        '锻炼，<br>1，　该生经常锻炼．</span></span></span></div>')
+
+    para("我们希望通过比较条件概率 <i>P</i>(" + Y + "＝1|" + X + "＝0) 和 <i>P</i>(" + Y
+         + "＝1|" + X + "＝1) 回答上面的问题．按照条件概率的直观解释，如果从该校女生和男生"
+         "中各随机选取一名学生，那么该女生属于经常锻炼群体的概率是 <i>P</i>(" + Y + "＝1|"
+         + X + "＝0)，而该男生属于经常锻炼群体的概率是 <i>P</i>(" + Y + "＝1|" + X
+         + "＝1)．因此，“性别对体育锻炼的经常性没有影响”可以描述为")
+    eq("<i>P</i>(" + Y + "＝1|" + X + "＝0)＝<i>P</i>(" + Y + "＝1|" + X + "＝1)；")
+    para("而“性别对体育锻炼的经常性有影响”可以描述为")
+    eq("<i>P</i>(" + Y + "＝1|" + X + "＝0)≠<i>P</i>(" + Y + "＝1|" + X + "＝1)．")
+    para("为了清楚起见，我们用表格整理数据，如表 8.3-1 所示．")
+    unit()
+    head("表 8.3-1")
+    ct("性别", "锻炼", "不经常（" + Y + "＝0）", "经常（" + Y + "＝1）",
+       "女生（" + X + "＝0）", ["192", "331", "523"],
+       "男生（" + X + "＝1）", ["128", "473", "601"],
+       "合计", ["320", "804", "1&nbsp;124"], width="78%")
+
+    para("我们用 {" + X + "＝0，" + Y + "＝1} 表示事件{" + X + "＝0}和{" + Y + "＝1} 的"
+         "积事件，用{" + X + "＝1，" + Y + "＝1}表示事件{" + X + "＝1} 和{" + Y
+         + "＝1} 的积事件．根据古典概型和条件概率的计算公式，我们有")
+    eq("<i>P</i>(" + Y + "＝1|" + X + "＝0)＝" + fr("<i>n</i>(" + X + "＝0，" + Y
+       + "＝1)", "<i>n</i>(" + X + "＝0)") + "＝" + fr("331", "523") + "≈0.633，")
+    eq("<i>P</i>(" + Y + "＝1|" + X + "＝1)＝" + fr("<i>n</i>(" + X + "＝1，" + Y
+       + "＝1)", "<i>n</i>(" + X + "＝1)") + "＝" + fr("473", "601") + "≈0.787．")
+    para("由 <i>P</i>(" + Y + "＝1|" + X + "＝1) 大于 <i>P</i>(" + Y + "＝1|" + X
+         + "＝0) 可以作出判断，在该校的学生中，性别对体育锻炼的经常性有影响，即该校的"
+         "女生和男生在体育锻炼的经常性方面存在差异，而且男生更经常锻炼．")
+
+    # ================================================== 列联表定义 + 旁注
+    para("在实践中，由于保存原始数据的成本较高，人们经常按研究问题的需要，将数据分类"
+         "统计，并做成表格加以保存．我们将如表 8.3-1 这种形式的数据统计表称为 2×2 "
+         "<b>列联表</b>（contingency table）．2×2 列联表给出了成对分类变量数据的交叉"
+         "分类频数．以表 8.3-1 为例，它包含了 " + X + " 和 " + Y + " 的如下信息：最后一"
+         "行的前两个数分别是事件{" + Y + "＝0}和{" + Y + "＝1} 中样本点的个数；最后一列的"
+         "前两个数分别是事件{" + X + "＝0}和{" + X + "＝1} 中样本点的个数；中间的四个格"
+         "中的数是表格的核心部分，给出了事件{" + X + "＝<i>x</i>，" + Y + "＝<i>y</i>}("
+         "<i>x</i>，<i>y</i>＝0，1) 中样本点的个数；右下角格中的数是样本空间中样本点的"
+         "总数．")
+
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">将所关心的'
+         '对象的全体看成古典概型的样本空间，就可以用概率的语言刻画相关的问题，进而用'
+         '频率稳定于概率的原理推断问题的答案．很多统计方法都是基于这种思想建立起来的．</p>')
+
+    para("在上面问题的两种解答中，使用了学校全部学生的调查数据，利用这些数据能够完全"
+         "确定解答问题所需的比率和条件概率．然而，对于大多数实际问题，我们无法获得所关心"
+         "的全部对象的数据，因此无法准确计算出有关的比率或条件概率．在这种情况下，上述"
+         "古典概型和条件概率的观点为我们提供了一个解决问题的思路．比较简单的做法是利用"
+         "随机抽样获得一定数量的样本数据，再利用随机事件发生的频率稳定于概率的原理对问题"
+         "答案作出推断．")
+
+    # ================================================== 例 1
+    raw('<div class="example"><span class="no">例 1</span><span class="stem">为比较甲、'
+        '乙两所学校学生的数学水平，采用简单随机抽样的方法抽取 88 名学生．通过测验得到了'
+        '如下数据：甲校 43 名学生中有 10 名数学成绩优秀；乙校 45 名学生中有 7 名数学成绩'
+        '优秀．试分析两校学生中数学成绩优秀率之间是否存在差异．</span></div>')
+    raw('<p class="sol"><span class="lead">解：</span>用 <i>Ω</i> 表示两所学校全体学生'
+        '构成的集合．考虑以 <i>Ω</i> 为样本空间的古典概型．对于 <i>Ω</i> 中每一名学生，'
+        '定义分类变量 ' + X + ' 和 ' + Y + ' 如下：</p>')
+    raw('<div class="eq" style="display:flex;justify-content:center;align-items:center;'
+        'gap:2.4em">'
+        '<span style="display:flex;align-items:stretch">'
+        '<svg viewBox="0 0 10 46" preserveAspectRatio="none" style="width:10px;height:100%;'
+        'display:block;flex:0 0 auto"><path d="M8.4 .8 Q2.2 .8 2.2 7.6 L2.2 17.6 Q2.2 23 '
+        '.6 23 Q2.2 23 2.2 28.4 L2.2 38.4 Q2.2 45.2 8.4 45.2" fill="none" stroke="#1c1c1c" '
+        'stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>'
+        '<span style="padding-left:.4em;text-align:left;line-height:2.05">' + X
+        + '＝<span style="display:inline-block;text-align:left">｛<br>｛</span>'
+        '<span style="display:inline-block;text-align:left;line-height:2.05">0，　该生来自'
+        '甲校，<br>1，　该生来自乙校，</span></span></span>'
+        '<span style="display:flex;align-items:stretch">'
+        '<svg viewBox="0 0 10 46" preserveAspectRatio="none" style="width:10px;height:100%;'
+        'display:block;flex:0 0 auto"><path d="M8.4 .8 Q2.2 .8 2.2 7.6 L2.2 17.6 Q2.2 23 '
+        '.6 23 Q2.2 23 2.2 28.4 L2.2 38.4 Q2.2 45.2 8.4 45.2" fill="none" stroke="#1c1c1c" '
+        'stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>'
+        '<span style="padding-left:.4em;text-align:left;line-height:2.05">' + Y
+        + '＝<span style="display:inline-block;text-align:left">｛<br>｛</span>'
+        '<span style="display:inline-block;text-align:left;line-height:2.05">0，　该生数学'
+        '成绩不优秀，<br>1，　该生数学成绩优秀．</span></span></span></div>')
+    para("我们将所给数据整理成表 8.3-2．")
+    unit()
+    head("表 8.3-2")
+    ct("学校", "数学成绩", "不优秀（" + Y + "＝0）", "优秀（" + Y + "＝1）",
+       "甲校（" + X + "＝0）", ["33", "10", "43"],
+       "乙校（" + X + "＝1）", ["38", "7", "45"],
+       "合计", ["71", "17", "88"], width="78%")
+
+    para("表 8.3-2 是关于分类变量 " + X + " 和 " + Y + " 的抽样数据的 2×2 列联表：最后"
+         "一行的前两个数分别是事件{" + Y + "＝0}和{" + Y + "＝1} 的频数；最后一列的前两个"
+         "数分别是事件{" + X + "＝0}和{" + X + "＝1} 的频数；中间的四个格中的数是事件{"
+         + X + "＝<i>x</i>，" + Y + "＝<i>y</i>}（<i>x</i>，<i>y</i>＝0，1）的频数；右下"
+         "角格中的数是样本容量．因此，甲校学生中数学成绩不优秀和数学成绩优秀的频率分别为")
+    eq(fr("33", "43") + "≈0.767&nbsp;4 和 " + fr("10", "43") + "≈0.232&nbsp;6；")
+    para("乙校学生中数学成绩不优秀和数学成绩优秀的频率分别为")
+    eq(fr("38", "45") + "≈0.844&nbsp;4 和 " + fr("7", "45") + "≈0.155&nbsp;6．")
+
+    raw('<figure class="fig" style="float:left;width:44%;margin:.6em 1.6em 1em 0">'
+        '<img src="img/t831.png" alt="教材插图"><p class="figcap">图 8.3-1</p></figure>')
+    para("我们可以用等高堆积条形图直观地展示上述计算结果，如图 8.3-1 所示．")
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">利用统计软件'
+         '画条形图，有些电子表格软件可以通过插入图表，从图表类型中选取条形图；R 软件'
+         '可以用函数 barplot．</p>')
+    raw('<div style="clear:both"></div>')
+    para("在图 8.3-1 中，左边的蓝色和红色条的高度分别是甲校学生中数学成绩不优秀和数学"
+         "成绩优秀的频率；右边的蓝色和红色条的高度分别是乙校学生中数学成绩不优秀和数学"
+         "成绩优秀的频率．通过比较发现，两个学校学生抽样数据中数学成绩优秀的频率存在差异，"
+         "甲校的频率明显高于乙校的频率．依据频率稳定于概率的原理，我们可以推断 <i>P</i>("
+         + Y + "＝1|" + X + "＝0)＞<i>P</i>(" + Y + "＝1|" + X + "＝1)．也就是说，如果"
+         "从甲校和乙校各随机选取一名学生，那么甲校学生数学成绩优秀的概率大于乙校学生数学"
+         "成绩优秀的概率．因此，可以认为两校学生的数学成绩优秀率存在差异，甲校学生的数学"
+         "成绩优秀率比乙校学生的高．")
+
+    boxraw("think", "思考",
+           '<p class="sub" style="text-indent:2em">你认为“两校学生的数学成绩优秀率存在'
+           '差异”这一结论是否有可能是错误的？</p>')
+
+    para("事实上，“两校学生的数学成绩优秀率存在差异”这个结论是根据两个频率间存在差异"
+         "推断出来的．有可能出现这种情况：在随机抽取的这个样本中，两个频率间确实存在差异，"
+         "但两校学生的数学成绩优秀率实际上是没有差别的．这就是说，样本的随机性导致了两个"
+         "频率间出现较大差异．在这种情况下，我们推断出的结论就是错误的．后面我们将讨论"
+         "犯这种错误的概率大小问题．")
+
+    # ================================================== 练习
+    drill("练习")
+    item("1．成语“名师出高徒”可以解释为“知名老师指导出高水平学生的概率较大”，即老师的"
+         "名声与学生的水平之间有关联．你能举出更多的描述生活中两种属性或现象之间关联的"
+         "成语吗？")
+    item("2．例 1 中的随机抽样数据是否足够确定与 " + X + " 和 " + Y + " 有关的所有概率和"
+         "条件概率？为什么？")
+    item("3．根据有关规定，香烟盒上必须印上“吸烟有害健康”的警示语．那么")
+    item("（1）吸烟是否对每位烟民一定会引发健康问题？")
+    item("（2）有人说吸烟不一定引起健康问题，因此可以吸烟．这种说法对吗？")
+    item("4．假设在本小节“问题”中，只是随机抽取了 44 名学生，按照性别和体育锻炼情况"
+         "整理为如下的列联表：")
+    unit()
+    ct("性别", "锻炼", "不经常", "经常", "女生", ["5", "15", "20"],
+       "男生", ["6", "18", "24"], "合计", ["11", "33", "44"], width="74%")
+    item("（1）据此推断性别因素是否影响学生锻炼的经常性；")
+    item("（2）说明你的推断结论是否可能犯错，并解释原因．")
+
+    return out
+
+def _body1832b2(blocks):
+    """选必三 8.3.2 独立性检验（教材 第 128–136 页，PDF 133–141）。
+
+    含零假设与等式的等价变形、表 8.3-3 符号列联表、χ² 统计量的构造与化简、
+    临界值表 8.3-4、例 2／例 3／例 4、观察与思考框、练习 1–4、习题 8.3。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>%s</p>" % h)
+
+    def item(h, big=False):
+        raw('<p class="sub"%s>%s</p>' % (' style="text-indent:0"' if big else "", h))
+
+    def eq(h):
+        raw('<p class="eq">%s</p>' % h)
+
+    def boxraw(kind, tag, inner):
+        raw('<div class="box %s"><div class="tag">%s</div>%s</div>' % (kind, tag, inner))
+
+    def drill(name):
+        raw('<div class="drill"><h2>%s</h2></div>' % name)
+
+    def exerc(name):
+        raw('<div class="exerc"><h2>%s</h2></div>' % name)
+
+    def note(h):
+        raw('<aside class="note">%s</aside>' % h)
+
+    def head(t):
+        raw('<p style="text-align:center;text-indent:0;font-weight:700;font-size:.94em;'
+            'margin:.9em 0 .2em">%s</p>' % t)
+
+    def unit(t="单位：人"):
+        raw('<p style="text-align:right;text-indent:0;font-size:.9em;'
+            'margin:1.1em 7&#37; -.2em">' + t + '</p>')
+
+    def fr(num, den, tail=""):
+        return ('<span style="display:inline-block;vertical-align:middle;text-align:center;'
+                'font-size:.95em"><span style="display:block;border-bottom:1px solid '
+                'currentColor;padding:0 .3em">%s</span><span style="display:block;'
+                'padding:0 .3em">%s</span></span>%s' % (num, den, tail))
+
+    def ct(head1, head2, c1, c2, r1h, r1, r2h, r2, toth, tot, width="76%", fs=".92em",
+           r1_label=None, r2_label=None, tot_label=None):
+        r1l = r1_label if r1_label is not None else r1h
+        r2l = r2_label if r2_label is not None else r2h
+        tl = tot_label if tot_label is not None else toth
+        b = "border:1px solid #8a8fb0;text-align:center;padding:.24em .3em;"
+        H = "background:#d7d9ec;"
+        T = ('<table style="width:%s;border-collapse:collapse;margin:.4em auto;'
+             'font-size:%s">' % (width, fs))
+        T += ('<tr><td rowspan="2" style="' + b + H + '">' + head1 + '</td>'
+              '<td colspan="2" style="' + b + H + '">' + head2 + '</td>'
+              '<td rowspan="2" style="' + b + H + '">' + toth + '</td></tr>')
+        T += ('<tr><td style="' + b + H + '">' + c1 + '</td>'
+              '<td style="' + b + H + '">' + c2 + '</td></tr>')
+        for lab, vals in ((r1l, r1), (r2l, r2)):
+            T += ('<tr><td style="' + b + H + '">' + lab + '</td>'
+                  '<td style="' + b + '">' + vals[0] + '</td>'
+                  '<td style="' + b + '">' + vals[1] + '</td>'
+                  '<td style="' + b + '">' + vals[2] + '</td></tr>')
+        T += ('<tr><td style="' + b + H + '">' + tl + '</td>'
+              '<td style="' + b + '">' + tot[0] + '</td>'
+              '<td style="' + b + '">' + tot[1] + '</td>'
+              '<td style="' + b + '">' + tot[2] + '</td></tr>')
+        T += "</table>"
+        raw(T)
+
+    X, Y = "<i>X</i>", "<i>Y</i>"
+    chi = "χ<sup>2</sup>"
+
+    # ==================================================== 节首
+    para("前面我们通过 2×2 列联表整理成对分类变量的样本观测数据，并根据随机事件频率的"
+         "稳定性推断两个分类变量之间是否有关联．对于随机样本而言，因为频率具有随机性，"
+         "频率与概率之间存在误差，所以我们的推断可能犯错误，而且在样本容量较小时，犯错误"
+         "的可能性会较大．因此，需要找到一种更为合理的推断方法，同时也希望能对出现错误"
+         "推断的概率有一定的控制或估算．")
+    para("考虑以 <i>Ω</i> 为样本空间的古典概型．设 " + X + " 和 " + Y + " 为定义在 "
+         "<i>Ω</i> 上，取值于 {0，1} 的成对分类变量．我们希望判断事件{" + X + "＝1}和{"
+         + Y + "＝1} 之间是否有关联．注意到{" + X + "＝0}和{" + X + "＝1}，{" + Y
+         + "＝0}和{" + Y + "＝1} 都是互为对立事件，与前面的讨论类似，我们需要判断下面的"
+         "假定关系")
+    eq("<i>H</i><sub>0</sub>：<i>P</i>(" + Y + "＝1|" + X + "＝0)＝<i>P</i>(" + Y
+       + "＝1|" + X + "＝1)")
+    para("是否成立，通常称 <i>H</i><sub>0</sub> 为<b>零假设</b>或<b>原假设</b>"
+         "（null hypothesis）．这里，<i>P</i>(" + Y + "＝1|" + X + "＝0) 表示从{" + X
+         + "＝0}中随机选取一个样本点，该样本点属于{" + X + "＝0，" + Y + "＝1} 的概率；"
+         "而 <i>P</i>(" + Y + "＝1|" + X + "＝1) 表示从{" + X + "＝1} 中随机选取一个"
+         "样本点，该样本点属于{" + X + "＝1，" + Y + "＝1} 的概率．")
+    para("由条件概率的定义可知，零假设 <i>H</i><sub>0</sub> 等价于")
+    eq(fr("<i>P</i>(" + X + "＝0，" + Y + "＝1)", "<i>P</i>(" + X + "＝0)") + "＝"
+       + fr("<i>P</i>(" + X + "＝1，" + Y + "＝1)", "<i>P</i>(" + X + "＝1)") + "，")
+    para("或")
+    eq("<i>P</i>(" + X + "＝0，" + Y + "＝1)<i>P</i>(" + X + "＝1)＝<i>P</i>(" + X
+       + "＝1，" + Y + "＝1)<i>P</i>(" + X + "＝0)．"
+       '<span style="float:right">①</span>')
+    para("注意到{" + X + "＝0}和{" + X + "＝1} 为对立事件，于是 <i>P</i>(" + X
+         + "＝0)＝1－<i>P</i>(" + X + "＝1)．再由概率的性质，我们有")
+    eq("<i>P</i>(" + X + "＝0，" + Y + "＝1)＝<i>P</i>(" + Y + "＝1)－<i>P</i>(" + X
+       + "＝1，" + Y + "＝1)．")
+    para("由此推得①式等价于")
+    eq("<i>P</i>(" + X + "＝1)<i>P</i>(" + Y + "＝1)＝<i>P</i>(" + X + "＝1，" + Y
+       + "＝1)．")
+    para("因此，零假设 <i>H</i><sub>0</sub> 等价于{" + X + "＝1}与{" + Y + "＝1} 独立．")
+    para("根据已经学过的概率知识，下面的四条性质彼此等价：")
+    item("{" + X + "＝0}与{" + Y + "＝0}独立；{" + X + "＝0}与{" + Y + "＝1}独立；")
+    item("{" + X + "＝1}与{" + Y + "＝0}独立；{" + X + "＝1}与{" + Y + "＝1}独立．")
+    para("如果这些性质成立，我们就称分类变量 " + X + " 和 " + Y + " 独立．这相当于下面"
+         "四个等式成立：")
+    eq("<i>P</i>(" + X + "＝0，" + Y + "＝0)＝<i>P</i>(" + X + "＝0)<i>P</i>(" + Y
+       + "＝0)；")
+    eq("<i>P</i>(" + X + "＝0，" + Y + "＝1)＝<i>P</i>(" + X + "＝0)<i>P</i>(" + Y
+       + "＝1)；")
+    raw('<div class="eq" style="display:flex;align-items:center;justify-content:center;'
+        'gap:2.6em"><span style="display:inline-block;text-align:left"><i>P</i>(' + X
+        + '＝1，' + Y + '＝0)＝<i>P</i>(' + X
+        + '＝1)<i>P</i>(' + Y + '＝0)；<br><i>P</i>(' + X + '＝1，' + Y + '＝1)＝'
+        '<i>P</i>(' + X + '＝1)<i>P</i>(' + Y + '＝1)．</span>'
+        '<span>②</span></div>')
+    para("因此，我们可以用概率语言，将零假设改述为")
+    eq("<i>H</i><sub>0</sub>：分类变量 " + X + " 和 " + Y + " 独立．")
+    para("假定我们通过简单随机抽样得到了 " + X + " 和 " + Y + " 的抽样数据列联表，如表 "
+         "8.3-3 所示．")
+
+    head("表 8.3-3")
+    ct(X, Y, Y + "＝0", Y + "＝1", X + "＝0", ["<i>a</i>", "<i>b</i>", "<i>a</i>＋<i>b</i>"],
+       X + "＝1", ["<i>c</i>", "<i>d</i>", "<i>c</i>＋<i>d</i>"], "合计",
+       ["<i>a</i>＋<i>c</i>", "<i>b</i>＋<i>d</i>",
+        "<i>n</i>＝<i>a</i>＋<i>b</i>＋<i>c</i>＋<i>d</i>"], width="78%")
+
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">对于随机'
+         '样本，表 8.3-3 中的频数 <i>a</i>，<i>b</i>，<i>c</i>，<i>d</i> 都是随机变量，'
+         '而表 8.3-2 中的相应数据是这些随机变量的一次观测结果．</p>')
+
+    para("表 8.3-3 是关于分类变量 " + X + " 和 " + Y + " 的抽样数据的 2×2 列联表：最后"
+         "一行的前两个数分别是事件{" + Y + "＝0}和{" + Y + "＝1} 的频数；最后一列的前两个"
+         "数分别是事件{" + X + "＝0}和{" + X + "＝1} 的频数；中间的四个数 <i>a</i>，<i>b</i>，"
+         "<i>c</i>，<i>d</i> 是事件{" + X + "＝<i>x</i>，" + Y + "＝<i>y</i>}（<i>x</i>，"
+         "<i>y</i>＝0，1）的频数；右下角格中的数 <i>n</i> 是样本容量．")
+
+    boxraw("think", "思考",
+           '<p class="sub" style="text-indent:2em;margin:0">如何基于②中的四个等式及'
+           '列联表 8.3-3 中的数据，构造适当的统计量，对成对分类变量 ' + X + ' 和 ' + Y
+           + ' 是否相互独立作出推断？</p>')
+
+    para("在零假设 <i>H</i><sub>0</sub> 成立的条件下，根据频率稳定于概率的原理，由②中"
+         "的第一个等式，我们可以用概率 <i>P</i>(" + X + "＝0)和 <i>P</i>(" + Y
+         + "＝0)对应的频率的乘积")
+    eq(fr("(<i>a</i>＋<i>b</i>)(<i>a</i>＋<i>c</i>)", "<i>n</i><sup>2</sup>"))
+    para("估计概率 <i>P</i>(" + X + "＝0，" + Y + "＝0)，而把")
+    eq(fr("(<i>a</i>＋<i>b</i>)(<i>a</i>＋<i>c</i>)", "<i>n</i>"))
+    para("视为事件{" + X + "＝0，" + Y + "＝0} 发生的频数的期望值（或预期值）．这样，"
+         "该频数的观测值 <i>a</i> 和期望值 " + fr("(<i>a</i>＋<i>b</i>)(<i>a</i>＋<i>c</i>)",
+                                            "<i>n</i>") + " 应该比较接近．")
+    para("综合②中的四个式子，如果零假设 <i>H</i><sub>0</sub> 成立，下面四个量的取值都"
+         "不应该太大：")
+    raw('<div class="eq" style="display:flex;justify-content:center;align-items:center;'
+        'gap:.4em;flex-wrap:wrap;line-height:2.6">'
+        '<span>|</span><span><i>a</i>－' + fr("(<i>a</i>＋<i>b</i>)(<i>a</i>＋<i>c</i>)",
+                                             "<i>n</i>") + '</span><span>|，</span>'
+        '<span>|</span><span><i>b</i>－' + fr("(<i>a</i>＋<i>b</i>)(<i>b</i>＋<i>d</i>)",
+                                             "<i>n</i>") + '</span><span>|，</span>'
+        '<span style="width:100%"></span>'
+        '<span>|</span><span><i>c</i>－' + fr("(<i>c</i>＋<i>d</i>)(<i>a</i>＋<i>c</i>)",
+                                             "<i>n</i>") + '</span><span>|，</span>'
+        '<span>|</span><span><i>d</i>－' + fr("(<i>c</i>＋<i>d</i>)(<i>b</i>＋<i>d</i>)",
+                                             "<i>n</i>") + '</span><span>|．</span>'
+        '<span style="margin-left:1.2em">③</span></div>')
+    para("反之，当这些量的取值较大时，就可以推断 <i>H</i><sub>0</sub> 不成立．")
+    para("但是，我们并不能直接用③中的值的大小来推断 <i>H</i><sub>0</sub> 是否成立．为此"
+         "需要找到一个既合理又能够计算分布的统计量．一般来说，若频数的期望值较大，则③中"
+         "相应的差的绝对值也会较大；而若频数的期望值较小，则③中相应的差的绝对值也会较小．"
+         "为了合理地平衡这种影响，我们将四个差的绝对值取平方后分别除以相应的期望值再求和，"
+         "得到如下的统计量：")
+
+    # χ² 展开式（四项，外层竖式分式，内层用斜线）
+    def term(num_letter, m1, m2):
+        exp = "(" + m1 + ")(" + m2 + ")/<i>n</i>"
+        return (fr("(" + num_letter + "－" + exp + ")<sup>2</sup>", exp))
+
+    raw('<div class="eq" style="text-align:center;line-height:3.4">' + chi + "＝"
+        + term("<i>a</i>", "<i>a</i>＋<i>b</i>", "<i>a</i>＋<i>c</i>") + "＋"
+        + term("<i>b</i>", "<i>a</i>＋<i>b</i>", "<i>b</i>＋<i>d</i>") + "＋"
+        '<br>' + term("<i>c</i>", "<i>c</i>＋<i>d</i>", "<i>a</i>＋<i>c</i>") + "＋"
+        + term("<i>d</i>", "<i>c</i>＋<i>d</i>", "<i>b</i>＋<i>d</i>") + "．</div>")
+
+    para("该表达式可化简为")
+    eq(chi + "＝" + fr("<i>n</i>(<i>ad</i>－<i>bc</i>)<sup>2</sup>",
+                      "(<i>a</i>＋<i>b</i>)(<i>c</i>＋<i>d</i>)(<i>a</i>＋<i>c</i>)"
+                      "(<i>b</i>＋<i>d</i>)") + "．"
+       '<span style="float:right">（1）</span>')
+    para("统计学家建议，用随机变量 " + chi + " 取值的大小作为判断零假设 <i>H</i><sub>0"
+         "</sub> 是否成立的依据，当它比较大时推断 <i>H</i><sub>0</sub> 不成立，否则认为 "
+         "<i>H</i><sub>0</sub> 成立．那么，究竟 " + chi + " 大到什么程度，可以推断 "
+         "<i>H</i><sub>0</sub> 不成立呢？或者说，怎样确定判断 " + chi + " 大小的标准呢？")
+    para("根据小概率事件在一次试验中不大可能发生的规律，上面的想法可以通过确定一个与 "
+         "<i>H</i><sub>0</sub> 相矛盾的小概率事件来实现．在假定 <i>H</i><sub>0</sub> 的"
+         "条件下，对于有放回简单随机抽样，当样本容量 <i>n</i> 充分大时，统计学家得到了 "
+         + chi + " 的近似分布．忽略 " + chi + " 的实际分布与该近似分布的误差后，对于任何"
+         "小概率值 <i>α</i>，可以找到相应的正实数 <i>x</i><sub><i>α</i></sub>，使得下面"
+         "关系成立：")
+    eq("<i>P</i>(" + chi + "≥<i>x</i><sub><i>α</i></sub>)＝<i>α</i>．"
+       '<span style="float:right">④</span>')
+
+    # ==================================================== 临界值
+    para("我们称 <i>x</i><sub><i>α</i></sub> 为 <i>α</i> 的<b>临界值</b>，这个临界值"
+         "就可作为判断 " + chi + " 大小的标准．概率值 <i>α</i> 越小，临界值 "
+         "<i>x</i><sub><i>α</i></sub> 越大．当总体很大时，抽样有、无放回对 " + chi
+         + " 的分布影响较小．因此，在应用中往往不严格要求抽样必须是有放回的．")
+    para("由④式可知，只要把概率值 <i>α</i> 取得充分小，在假设 <i>H</i><sub>0</sub> "
+         "成立的情况下，事件{" + chi + "≥<i>x</i><sub><i>α</i></sub>} 是不大可能发生的．"
+         "根据这个规律，如果该事件发生，我们就可以推断 <i>H</i><sub>0</sub> 不成立．"
+         "不过这个推断有可能犯错误，但犯错误的概率不会超过 <i>α</i>．")
+    para("基于小概率值 <i>α</i> 的检验规则是：")
+    item("当 " + chi + "≥<i>x</i><sub><i>α</i></sub> 时，我们就推断 <i>H</i><sub>0</sub> "
+         "不成立，即认为 " + X + " 和 " + Y + " 不独立，该推断犯错误的概率不超过 "
+         "<i>α</i>；")
+    item("当 " + chi + "＜<i>x</i><sub><i>α</i></sub> 时，我们没有充分证据推断 "
+         "<i>H</i><sub>0</sub> 不成立，可以认为 " + X + " 和 " + Y + " 独立．")
+    para("这种利用 " + chi + " 的取值推断分类变量 " + X + " 和 " + Y + " 是否独立的方法"
+         "称为 " + chi + " <b>独立性检验</b>，读作“卡方独立性检验”，简称<b>独立性检验</b>"
+         "（test of independence）．")
+    para("表 8.3-4 给出了 " + chi + " 独立性检验中 5 个常用的小概率值和相应的临界值．")
+
+    head("表 8.3-4")
+    raw('<table style="width:76%;border-collapse:collapse;margin:.4em auto;font-size:.92em">'
+        '<tr><td style="border:1px solid #8a8fb0;text-align:center;background:#d7d9ec;'
+        'padding:.24em .3em"><i>α</i></td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">0.1</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">0.05</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">0.01</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">0.005</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">0.001</td>'
+        '</tr><tr><td style="border:1px solid #8a8fb0;text-align:center;background:#d7d9ec;'
+        'padding:.24em .3em"><i>x</i><sub><i>α</i></sub></td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">2.706</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">3.841</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">6.635</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">7.879</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.24em .3em">10.828</td>'
+        '</tr></table>')
+
+    para("例如，对于小概率值 <i>α</i>＝0.05，我们有如下的具体检验规则：")
+    item("（1）当 " + chi + "≥<i>x</i><sub>0.05</sub>＝3.841 时，我们推断 <i>H</i><sub>0"
+         "</sub> 不成立，即认为 " + X + " 和 " + Y + " 不独立，该推断犯错误的概率不超过 "
+         "0.05；")
+    item("（2）当 " + chi + "＜<i>x</i><sub>0.05</sub>＝3.841 时，我们没有充分证据推断 "
+         "<i>H</i><sub>0</sub> 不成立，可以认为 " + X + " 和 " + Y + " 独立．")
+
+    # ==================================================== 例 2
+    raw('<div class="example"><span class="no">例 2</span><span class="stem">依据小概率值 '
+        '<i>α</i>＝0.1 的 ' + chi + ' 独立性检验，分析例 1 中的抽样数据，能否据此推断'
+        '两校学生的数学成绩优秀率有差异？</span></div>')
+    raw('<p class="sol"><span class="lead">解：</span>零假设为</p>')
+    eq("<i>H</i><sub>0</sub>：分类变量 " + X + " 与 " + Y + " 相互独立，即两校学生的"
+       "数学成绩优秀率无差异．")
+    para("根据表 8.3-2 中的数据，计算得到")
+    eq(chi + "＝" + fr("88×（33×7－10×38）<sup>2</sup>",
+                      "43×45×71×17") + "≈0.837＜2.706＝<i>x</i><sub>0.1</sub>．")
+    para("根据小概率值 <i>α</i>＝0.1 的 " + chi + " 独立性检验，没有充分证据推断 "
+         "<i>H</i><sub>0</sub> 不成立，因此可以认为 <i>H</i><sub>0</sub> 成立，即认为两校"
+         "的数学成绩优秀率没有差异．")
+
+    boxraw("think", "思考",
+           '<p class="sub" style="text-indent:2em;margin:0">例 1 和例 2 都是基于同一组'
+           '数据的分析，但却得出了不同的结论，你能说明其中的原因吗？</p>')
+
+    # ==================================================== 例 2 后的说明 + 旁注
+    para("事实上，如前所述，例 1 只是根据一个样本的两个频率间存在差异得出两校学生数学"
+         "成绩优秀率有差异的结论，并没有考虑由样本随机性可能导致的错误，所以那里的推断"
+         "依据不太充分．在例 2 中，我们用 " + chi + " 独立性检验对零假设 <i>H</i><sub>0"
+         "</sub> 进行了检验．通过计算，发现 " + chi + "≈0.837 小于 <i>α</i>＝0.1 所对应的"
+         "临界值 2.706，因此认为没有充分证据推断 <i>H</i><sub>0</sub> 不成立，所以接受 "
+         "<i>H</i><sub>0</sub>，推断出两校学生的数学成绩优秀率没有显著差异的结论．这个"
+         "检验结果意味着，抽样数据中两个频率的差异很有可能是由样本随机性导致的．因此，"
+         "只根据频率的差异得出两校学生的数学成绩优秀率有差异的结论是不可靠的．")
+
+    note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">当我们接受'
+         '零假设 <i>H</i><sub>0</sub> 时，也可能犯错误．我们不知道犯这类错误的概率 '
+         '<i>p</i> 的大小，但是知道，若 <i>α</i> 越大，则 <i>p</i> 越小．</p>')
+
+    para("由此可见，相对于简单比较两个频率的推断，用 " + chi + " 独立性检验得到的结果"
+         "更理性、更全面，理论依据也更充分．")
+
+    # ==================================================== 例 3
+    raw('<div class="example"><span class="no">例 3</span><span class="stem">某儿童医院'
+        '用甲、乙两种疗法治疗小儿消化不良．采用有放回简单随机抽样的方法对治疗情况进行'
+        '检查，得到了如下数据：抽到接受甲种疗法的患儿 67 名，其中未治愈 15 名，治愈 52 '
+        '名；抽到接受乙种疗法的患儿 69 名，其中未治愈 6 名，治愈 63 名．试根据小概率值 '
+        '<i>α</i>＝0.005 的独立性检验，分析乙种疗法的效果是否比甲种疗法好．</span></div>')
+    raw('<p class="sol"><span class="lead">解：</span>零假设为</p>')
+    eq("<i>H</i><sub>0</sub>：疗法与疗效独立，即两种疗法效果没有差异．")
+    para("将所给数据进行整理，得到两种疗法治疗数据的列联表，如表 8.3-5 所示．")
+    unit()
+    head("表 8.3-5")
+    ct("疗法", "疗效", "未治愈", "治愈", "甲", ["15", "52", "67"],
+       "乙", ["6", "63", "69"], "合计", ["21", "115", "136"], width="74%")
+    para("根据列联表中的数据，经计算得到")
+    eq(chi + "＝" + fr("136×（15×63－52×6）<sup>2</sup>", "67×69×21×115")
+       + "≈4.881＜7.879＝<i>x</i><sub>0.005</sub>．")
+    para("根据小概率值 <i>α</i>＝0.005 的独立性检验，没有充分证据推断 <i>H</i><sub>0"
+         "</sub> 不成立，因此可以认为 <i>H</i><sub>0</sub> 成立，即认为两种疗法效果没有"
+         "差异．")
+
+    boxraw("explore", "观察",
+           '<p class="sub" style="text-indent:2em;margin:0">在表 8.3-5 中，若对调两种'
+           '疗法的位置或对调两种疗效的位置，则表达式（1）中 <i>a</i>，<i>b</i>，<i>c</i>，'
+           '<i>d</i> 的赋值都会相应地改变．这样做会影响 ' + chi + ' 取值的计算结果吗？</p>')
+
+    # ==================================================== 例 4
+    raw('<div class="example"><span class="no">例 4</span><span class="stem">为研究吸烟'
+        '是否与肺癌有关，某肿瘤研究所采取有放回简单随机抽样的方法，调查了 9&nbsp;965 人，'
+        '得到成对样本观测数据的分类统计结果，如表 8.3-6 所示．依据小概率值 <i>α</i>＝'
+        '0.001 的独立性检验，分析吸烟是否会增加患肺癌的风险．</span></div>')
+    unit()
+    head("表 8.3-6")
+    ct("吸烟", "肺癌", "非肺癌患者", "肺癌患者",
+       "非吸烟者", ["7&nbsp;775", "42", "7&nbsp;817"],
+       "吸烟者", ["2&nbsp;099", "49", "2&nbsp;148"],
+       "合计", ["9&nbsp;874", "91", "9&nbsp;965"], width="80%")
+    raw('<p class="sol"><span class="lead">解：</span>零假设为</p>')
+    eq("<i>H</i><sub>0</sub>：吸烟与患肺癌之间无关联．")
+    para("根据列联表中的数据，经计算得到")
+    eq(chi + "＝" + fr("9&nbsp;965×（7&nbsp;775×49－42×2&nbsp;099）<sup>2</sup>",
+                      "7&nbsp;817×2&nbsp;148×9&nbsp;874×91")
+       + "≈56.632＞10.828＝<i>x</i><sub>0.001</sub>．")
+    para("根据小概率值 <i>α</i>＝0.001 的独立性检验，我们推断 <i>H</i><sub>0</sub> 不"
+         "成立，即认为吸烟与患肺癌有关联，此推断犯错误的概率不大于 0.001．")
+    para("根据表 8.3-6 中的数据计算，不吸烟者中不患肺癌和患肺癌的频率分别为")
+    eq(fr("7&nbsp;775", "7&nbsp;817") + "≈0.994&nbsp;6 和 " + fr("42", "7&nbsp;817")
+       + "≈0.005&nbsp;4；")
+    para("吸烟者中不患肺癌和患肺癌的频率分别为")
+    eq(fr("2&nbsp;099", "2&nbsp;148") + "≈0.977&nbsp;2 和 " + fr("49", "2&nbsp;148")
+       + "≈0.022&nbsp;8．")
+    para("由")
+    eq(fr("0.022&nbsp;8", "0.005&nbsp;4") + "≈4.2")
+    para("可见，在被调查者中，吸烟者患肺癌的频率是不吸烟者患肺癌的频率的 4 倍以上．"
+         "于是，根据频率稳定于概率的原理，我们可以认为吸烟者患肺癌的概率明显大于不吸烟者"
+         "患肺癌的概率，即吸烟更容易引发肺癌．")
+
+    para("总结上面的例子，应用独立性检验解决实际问题大致应包括以下几个主要环节：")
+    item("（1）提出零假设 <i>H</i><sub>0</sub>：" + X + " 和 " + Y + " 相互独立，并给出"
+         "在问题中的解释．")
+    item("（2）根据抽样数据整理出 2×2 列联表，计算 " + chi + " 的值，并与临界值 "
+         "<i>x</i><sub><i>α</i></sub> 比较．")
+    item("（3）根据检验规则得出推断结论．")
+    item("（4）在 " + X + " 和 " + Y + " 不独立的情况下，根据需要，通过比较相应的频率，"
+         "分析 " + X + " 和 " + Y + " 间的影响规律．")
+    para("注意，上述几个环节的内容可以根据不同情况进行调整．例如，在有些时候，分类变量"
+         "的抽样数据列联表是问题中给定的．")
+
+    # ==================================================== 思考（反证法对比）
+    boxraw("think", "思考",
+           '<p class="sub" style="text-indent:2em;margin:0">独立性检验的思想类似于我们'
+           '常用的反证法，你能指出二者之间的相同和不同之处吗？</p>')
+
+    para("简单地说，反证法是在某种假设 <i>H</i><sub>0</sub> 之下，推出一个矛盾结论，"
+         "从而证明 <i>H</i><sub>0</sub> 不成立；而独立性检验是在零假设 <i>H</i><sub>0"
+         "</sub> 之下，如果出现一个与 <i>H</i><sub>0</sub> 相矛盾的小概率事件，就推断 "
+         "<i>H</i><sub>0</sub> 不成立，且该推断犯错误的概率不大于这个小概率．另外，在"
+         "全部逻辑推理正确的情况下，反证法不会犯错误，但独立性检验会犯随机性错误．")
+    para("独立性检验的本质是比较观测值与期望值之间的差异，由 " + chi + " 所代表的这种"
+         "差异的大小是通过确定适当的小概率值进行判断的．这是一种非常重要的推断方法，不仅"
+         "有相当广泛的应用，也开启了人类认识世界的一种新的思维方式．")
+
+    # ==================================================== 练习
+    drill("练习")
+    item("1．对于例 3 中的抽样数据，采用小概率值 <i>α</i>＝0.05 的独立性检验，分析乙种"
+         "疗法的效果是否比甲种疗法好．")
+    item("2．根据同一抽查数据推断两个分类变量之间是否有关联，应用不同的小概率值，是否"
+         "会得出不同的结论？为什么？")
+    item("3．为考察某种药物 A 对预防疾病 B 的效果，进行了动物试验，根据 105 个有放回"
+         "简单随机样本的数据，得到如下列联表：")
+    unit("单位：只")
+    ct("药物 A", "疾病 B", "未患病", "患病", "未服用", ["29", "15", "44"],
+       "服用", ["47", "14", "61"], "合计", ["76", "29", "105"], width="74%")
+    item("依据 <i>α</i>＝0.05 的独立性检验，分析药物 A 对预防疾病 B 的有效性．")
+    item("4．从某学校获取了容量为 400 的有放回简单随机样本，将所得数学和语文期末考试成绩"
+         "的样本观测数据整理如下：")
+    unit()
+    ct("数学成绩", "语文成绩", "不优秀", "优秀",
+       "不优秀", ["212", "61", "273"], "优秀", ["54", "73", "127"],
+       "合计", ["266", "134", "400"], width="74%")
+    item("依据 <i>α</i>＝0.05 的独立性检验，能否认为数学成绩与语文成绩有关联？")
+
+    # ==================================================== 习题 8.3
+    exerc("习题 8.3")
+    raw('<p class="exerc-h">复习巩固</p>')
+    item("1．为什么必须基于成对样本数据推断两个分类变量之间是否有关联？", big=True)
+    item("2．为什么 " + chi + " 独立性检验方法不适用于普查数据？")
+    item("3．等高堆积条形图在两个分类变量之间关联性的研究中能够起到什么作用？")
+    item("4．对于已经获取的成对样本数据，检验结论“两个变量之间有关联”的实际含义是"
+         "什么？检验结论“两个变量之间没有关联”的实际含义又是什么？")
+
+    raw('<p class="exerc-h">综合运用</p>')
+    item("5．为了研究高三年级学生的性别和身高是否大于 170&nbsp;cm 的关联性，调查了某中学"
+         "所有高三年级的学生，整理得到如下列联表：", big=True)
+    unit()
+    ct("性别", "身高", "低于 170&nbsp;cm", "不低于 170&nbsp;cm",
+       "女", ["81", "16", "97"], "男", ["28", "75", "103"],
+       "合计", ["109", "91", "200"], width="82%")
+    para("请画出列联表的等高堆积条形图，判断该中学高三年级学生的性别和身高是否有关联．"
+         "如果结论是性别与身高有关联，请解释它们之间如何相互影响．")
+    item("6．第 5 题中的身高变量是数值型变量还是分类变量？为什么？", big=True)
+    item("7．从第 5 题的高三学生中获取容量为 40 的有放回简单随机样本，由样本数据整理"
+         "得到如下列联表：", big=True)
+    unit()
+    ct("性别", "身高", "低于 170&nbsp;cm", "不低于 170&nbsp;cm",
+       "女", ["14", "7", "21"], "男", ["8", "11", "19"],
+       "合计", ["22", "18", "40"], width="82%")
+    item("（1）依据 <i>α</i>＝0.05 的独立性检验，能否认为该中学高三年级学生的性别与"
+         "身高有关联？解释所得结论的实际含义．")
+    item("（2）得到的结论与第 5 题的一致吗？如果不一致，你认为原因是什么．")
+    item("8．调查某医院一段时间内婴儿出生的时间和性别的关联性，得到如下的列联表：",
+         big=True)
+    unit()
+    ct("性别", "出生时间", "晚上", "白天", "女", ["24", "31", "55"],
+       "男", ["8", "26", "34"], "合计", ["32", "57", "89"], width="74%")
+    para("依据 <i>α</i>＝0.1 的独立性检验，能否认为性别与出生时间有关联？解释所得结论"
+         "的实际含义．")
+
+    raw('<p class="exerc-h">拓广探索</p>')
+    item("9．对例 1 列联表 8.3-2 中的数据，依据 <i>α</i>＝0.1 的独立性检验，我们已经"
+         "知道独立性检验的结论是学校和成绩无关．如果表 8.3-2 中所有数据都扩大为原来的 "
+         "10 倍，在相同的检验标准下，再用独立性检验推断学校和数学成绩之间的关联性，结论"
+         "还一样吗？请你试着解释其中的原因．", big=True)
+
+    return out
+
+def _sum18(blocks):
+    """选必三 第八章「小结 + 复习参考题 8」（教材 第 137–140 页，PDF 142–145）。
+
+    与 _sum11…_sum17 同一副分工：知识结构图整块裁、回顾与思考按教材分段、复习参考题按
+    「复习巩固 / 综合运用 / 拓广探索」三组。本章要手写的地方：
+    ① 知识结构图是横向框线图（成对数据 → 数值变量／分类变量；数值变量 → 相关性 →
+       样本相关系数、一元线性回归模型；分类变量 → 2×2 列联表 → 独立性检验），
+       按 (120,132,477,223) 整块裁成 img/s18.png；
+    ② 「回顾与思考」正文四段，之后「请你带着下面的问题」列 10 问；
+    ③ 复习巩固 1、2 两题各带一张原页图（散点图 img/r8q1.png、残差图 img/r8q2.png），
+       第 2 题的模型写成三行方程组（Y＝bx＋a＋e／E(e)＝0／D(e)＝σ²）；
+    ④ 综合运用第 6 题三级跳远成绩表按 4 组「年份＋成绩/m」并排（1896—2021，右两列为空），
+       第 7 题轮胎表 9 列两行，第 8 题药物列联表；拓广探索第 9 题 31 城平均高温表
+       按 2 组「城市＋1 月＋7 月」并排（右侧最后一格无数据）。
+    """
+    out = []
+
+    def raw(h):
+        out.append({"kind": "raw", "html": h})
+
+    def para(h):
+        raw("<p>" + h + "</p>")
+
+    def item(h):
+        raw('<p class="sub">' + h + "</p>")
+
+    def eq(h):
+        raw('<p class="eq">' + h + "</p>")
+
+    def h2(t):
+        out.append({"kind": "h2", "text": t})
+
+    def h3(t):
+        out.append({"kind": "h3", "text": t})
+
+    def figc(src, cap, w, mg="16px auto", fl=""):
+        style = ("float:right;width:%d%%;margin:%s" % (w, mg)) if fl \
+            else ("width:%d%%;margin:%s" % (w, mg))
+        body = ('<img src="' + src + '" alt="教材插图" '
+                'style="width:100%;height:auto">')
+        if cap:
+            body += '<p class="figcap">' + cap + "</p>"
+        raw('<figure class="fig" style="' + style + '">' + body + "</figure>")
+
+    def ntab(rows, width="52%", fs=".96em", nowrap=False):
+        nw = "white-space:nowrap;" if nowrap else ""
+        h = ['<table style="width:%s;border-collapse:collapse;margin:.7em auto 1em;'
+             'font-size:%s" border="0">' % (width, fs)]
+        for r in rows:
+            tds = []
+            for i, c in enumerate(r):
+                bg = "background:#d7d9ec;" if i == 0 else ""
+                tds.append('<td style="border:1px solid #8a8fb0;text-align:center;'
+                           'padding:.32em .6em;%s%s">%s</td>' % (bg, nw, c))
+            h.append("<tr>" + "".join(tds) + "</tr>")
+        h.append("</table>")
+        return "".join(h)
+
+    def brace(lines, tail=""):
+        """三行方程组：左侧内联大括号 + 三行左对齐式子。"""
+        return ('<span style="display:inline-flex;align-items:stretch;vertical-align:middle">'
+                '<svg viewBox="0 0 10 66" preserveAspectRatio="none" '
+                'style="width:10px;height:100%;display:block;flex:0 0 auto">'
+                '<path d="M8.4 .8 Q2.2 .8 2.2 10.6 L2.2 26.4 Q2.2 33 .6 33 '
+                'Q2.2 33 2.2 39.6 L2.2 55.4 Q2.2 65.2 8.4 65.2" fill="none" '
+                'stroke="#1c1c1c" stroke-width="1.3" '
+                'vector-effect="non-scaling-stroke"/></svg>'
+                '<span style="padding-left:.4em;text-align:left;line-height:1.95">'
+                + "<br>".join(lines) + "</span></span>" + tail)
+
+    x, y, Y = "<i>x</i>", "<i>y</i>", "<i>Y</i>"
+    a, b = "<i>a</i>", "<i>b</i>"
+    e, E, D = "<i>e</i>", "<i>E</i>", "<i>D</i>"
+    chi = "<i>χ</i><sup>2</sup>"
+
+    # ================================================ 一、本章知识结构
+    h2("一、本章知识结构")
+    figc("img/s18.png", "", 88)
+
+    # ================================================ 二、回顾与思考
+    h2("二、回顾与思考")
+    para("在必修课程中学习过用样本观测数据推断变量的统计特征的方法，本章我们学习用"
+         "成对样本观测数据推断两个变量之间关系的方法．贯穿本章的主要思想依然是通过"
+         "样本估计总体的思想．")
+    para("对两个数值型变量，通过样本散点图可以直观描述它们之间的相关关系，通过样本"
+         "相关系数可以定量地度量它们之间线性相关的程度，进而推断两个变量之间的相关"
+         "关系．对两个相关的变量，我们常常用回归模型刻画一个变量对另一个变量的影响，"
+         "不同的相关关系用不同的回归模型．一元线性回归模型主要用于刻画线性相关的两个"
+         "变量之间的关系，通常根据样本数据，用最小二乘法估计出模型的参数，得到经验"
+         "回归模型．通过分析残差可以对模型进行评价和改进，使模型不断完善．如果模型"
+         "比较好地刻画了两个变量的关系，我们就可以根据自变量的取值去预测因变量的取值，"
+         "进而帮助我们决策．")
+    para("对两个分类变量，可以通过 2×2 列联表反映两个变量之间的有关统计信息，据此"
+         "我们可以从直观上推断两个变量是否有关联．独立性检验是对变量之间的关联性"
+         "进行统计推断，这种推断基于小概率原理，这与基于逻辑矛盾的反证法有所不同．"
+         "为了使拒绝零假设犯错误的概率更小，就要取更小的概率值 <i>α</i>．")
+    para("回归分析和独立性检验都是基于成对样本观测数据进行估计或推断，采用了归纳推理"
+         "的方法，所以得出的结论都可能犯错误，这是用样本估计总体所得出的统计结论的"
+         "一个特点，体现了统计学的特性．事实上，统计学面向随机现象，探究或然性下的"
+         "规律性，即使是同样的数据，也允许人们根据自己对数据背景的理解，采用不同的"
+         "推断方法进行分析，得出不同的推断结论，其判断结论的准则是“好”与“坏”．当然，"
+         "所采用的方法越好，所得结论犯错误的概率越小．所以，面对具体问题，我们要尽量"
+         "选择合适的、好的统计方法．")
+    para("请你带着下面的问题，复习一下全章的内容吧！")
+    item("1．举例说明成对数据是如何形成的．")
+    item("2．举例说明什么叫相关关系，它与函数关系有什么区别？")
+    item("3．借助样本相关系数和回归模型，可以刻画两个变量的非线性相关程度的高低吗？")
+    item("4．一元线性回归模型中，模型参数 " + a + " 和 " + b + " 的统计意义是什么？")
+    item("5．最小二乘原理是什么？你能说一说它的基本思想是什么？")
+    item("6．举例说明用条件概率的语言刻画两个分类变量关联性的关键点是什么？")
+    item("7．分类变量和数值变量有何本质不同？")
+    item("8．独立性检验的基本思想是什么？它和反证法有何异同？")
+    item("9．若依据 <i>α</i>＝0.05 的独立性检验，结论是两个变量之间有关联，如何解释"
+         "这个结论？如果是两个变量之间没有关联，又该如何解释这个结论？")
+    item("10．通过本章的学习，你对统计方法和确定性方法的差异性有哪些新的认识？")
+
+    # ================================================ 复习参考题 8
+    h2("复习参考题 8")
+    h3("复习巩固")
+
+    item("1．变量 " + x + " 与 " + y + " 的成对样本数据的散点图如下图所示，据此可以"
+         "推断变量 " + x + " 与 " + y + " 之间（　　）．")
+    figc("img/r8q1.png", "（第 1 题）", 64)
+    item("（A）很可能存在负相关")
+    item("（B）一定存在正相关")
+    item("（C）很可能存在正相关")
+    item("（D）一定不存在负相关")
+
+    raw('<p class="sub">2．根据变量 ' + Y + " 和 " + x + " 的成对样本数据，由一元线性"
+        "回归模型</p>")
+    raw('<div class="eq" style="margin:.5em 0 .7em">' + brace(
+        [Y + "＝" + b + x + "＋" + a + "＋" + e + "，",
+         E + "(" + e + ")＝0，",
+         D + "(" + e + ")＝<i>σ</i><sup>2</sup>"]) + "</div>")
+    item("得到经验回归模型 <i>ŷ</i>＝<i>b̂</i>" + x + "＋<i>â</i>，对应的残差如图"
+         "所示．模型误差（　　）．")
+    figc("img/r8q2.png", "（第 2 题）", 64)
+    item("（A）满足一元线性回归模型的所有假设")
+    item("（B）不满足一元线性回归模型的 " + E + "(" + e + ")＝0 的假设")
+    item("（C）不满足一元线性回归模型的 " + D + "(" + e + ")＝<i>σ</i><sup>2</sup> 的假设")
+    item("（D）不满足一元线性回归模型的 " + E + "(" + e + ")＝0 和 " + D + "(" + e
+         + ")＝<i>σ</i><sup>2</sup> 的假设")
+
+    item("3．根据分类变量 " + x + " 与 " + y + " 的成对样本数据，计算得到 " + chi
+         + "＝2.974．依据 <i>α</i>＝0.05 的独立性检验，结论为（　　）．")
+    item("（A）变量 " + x + " 与 " + y + " 不独立")
+    item("（B）变量 " + x + " 与 " + y + " 不独立，这个结论犯错误的概率不超过 0.05")
+    item("（C）变量 " + x + " 与 " + y + " 独立")
+    item("（D）变量 " + x + " 与 " + y + " 独立，这个结论犯错误的概率不超过 0.05")
+    item("4．8.3 节例 4 中推断吸烟与患肺癌是有关联的，能用一元线性回归模型建立它们"
+         "之间的关系吗？为什么？")
+
+    h3("综合运用")
+
+    item("5．根据 8.1.2 节例 3 中的数据，建立臂展关于身高的经验回归模型，画出残差图，"
+         "描述残差图的特点．")
+    item("6．下表是 1896—2021 年男子三级跳远奥运会冠军的成绩．请分析这组数据，能用"
+         "一元线性回归模型刻画这组数据吗？")
+    raw(ntab([["年份", "成绩/m", "年份", "成绩/m", "年份", "成绩/m", "年份", "成绩/m"],
+              ["1896", "13.71", "1932", "15.72", "1972", "17.35", "2004", "17.79"],
+              ["1900", "14.47", "1936", "16.00", "1976", "17.29", "2008", "17.67"],
+              ["1904", "14.35", "1948", "15.40", "1980", "17.35", "2012", "17.81"],
+              ["1908", "14.92", "1952", "16.22", "1984", "17.25", "2016", "17.86"],
+              ["1912", "14.64", "1956", "16.35", "1988", "17.61", "2021", "17.98"],
+              ["1920", "14.50", "1960", "16.81", "1992", "18.17", "", ""],
+              ["1924", "15.53", "1964", "16.85", "1996", "18.09", "", ""],
+              ["1928", "15.21", "1968", "17.39", "2000", "17.71", "", ""]],
+             width="92%", fs=".92em"))
+    item("7．汽车轮胎凹槽深度是影响汽车刹车的因素，汽车行驶会导致轮胎面磨损．某实验室"
+         "通过试验测得行驶里程与某品牌轮胎凹槽深度的数据，请根据数据建立轮胎凹槽深度"
+         "和汽车行驶里程的关系，并解释模型的含义．")
+    raw(ntab([["行驶里程/万 km", "0.00", "0.64", "1.29", "1.93", "2.57", "3.22",
+               "3.86", "4.51", "5.15"],
+              ["轮胎凹槽深度/mm", "10.02", "8.37", "7.39", "6.48", "5.82", "5.20",
+               "4.55", "4.16", "3.82"]],
+             width="94%", fs=".86em"))
+
+    item("8．为考察某种药物预防疾病的效果，进行动物试验，得到如下列联表：")
+    raw('<p style="text-align:right;margin:.2em 0 0;font-size:.94em">单位：只</p>')
+    raw('<table style="width:66%;border-collapse:collapse;margin:.2em auto 1em;'
+        'font-size:.96em" border="0">'
+        '<tr><td rowspan="2" style="border:1px solid #8a8fb0;background:#d7d9ec;'
+        'text-align:center;padding:.32em .6em">药物</td>'
+        '<td colspan="2" style="border:1px solid #8a8fb0;background:#d7d9ec;'
+        'text-align:center;padding:.32em .6em">疾病</td>'
+        '<td rowspan="2" style="border:1px solid #8a8fb0;background:#d7d9ec;'
+        'text-align:center;padding:.32em .6em">合计</td></tr>'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.32em .6em">未患病</td>'
+        '<td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.32em .6em">患病</td></tr>'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.32em .6em">未服用</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.32em .6em">75</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.32em .6em">66</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.32em .6em">141</td>'
+        '</tr>'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.32em .6em">服用</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.32em .6em">112</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.32em .6em">47</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.32em .6em">159</td>'
+        '</tr>'
+        '<tr><td style="border:1px solid #8a8fb0;background:#d7d9ec;text-align:center;'
+        'padding:.32em .6em">合计</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.32em .6em">187</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.32em .6em">113</td>'
+        '<td style="border:1px solid #8a8fb0;text-align:center;padding:.32em .6em">300</td>'
+        '</tr></table>')
+    item("依据 <i>α</i>＝0.05 的独立性检验，能否认为药物有效呢？如何解释得到的结论？")
+
+    h3("拓广探索")
+
+    item("9．气象部门由每天的最高气温的数据，得到每月最高气温的平均数，简称平均高温．"
+         "下表是 2017 年 31 个城市 1 月和 7 月的平均高温数据．")
+    raw(ntab([["城市", "1 月平均高温<br>/℃", "7 月平均高温<br>/℃",
+               "城市", "1 月平均高温<br>/℃", "7 月平均高温<br>/℃"],
+              ["北京", "3", "32", "南京", "9", "35"],
+              ["成都", "12", "32", "南宁", "20", "33"],
+              ["重庆", "12", "36", "上海", "10", "36"],
+              ["福州", "17", "36", "沈阳", "−3", "31"],
+              ["广州", "21", "33", "石家庄", "3", "33"],
+              ["贵阳", "9", "28", "太原", "3", "32"],
+              ["哈尔滨", "−11", "30", "天津", "3", "33"],
+              ["海口", "22", "32", "乌鲁木齐", "−3", "32"],
+              ["杭州", "11", "36", "武汉", "10", "34"],
+              ["合肥", "9", "35", "西安", "8", "36"],
+              ["呼和浩特", "−3", "30", "西宁", "4", "27"],
+              ["济南", "6", "33", "银川", "2", "32"],
+              ["昆明", "17", "24", "长春", "−8", "29"],
+              ["拉萨", "8", "23", "长沙", "11", "35"],
+              ["兰州", "5", "33", "郑州", "7", "34"],
+              ["南昌", "13", "35", "", "", ""]],
+             width="94%", fs=".86em", nowrap=True))
+    item("（1）画出并观察各城市 1 月与 7 月的平均高温的散点图，你认为 1 月与 7 月的"
+         "平均高温有线性趋势吗？描述散点图的特点．")
+    item("（2）结合地理知识并用统计方法分析表中的数据，解释这两个月平均高温的关系．")
 
     return out
 
