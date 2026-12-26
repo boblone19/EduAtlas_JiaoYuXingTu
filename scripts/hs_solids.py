@@ -2728,6 +2728,11 @@ X2_TOP = "#e4785c"
 X2_RIGHT = "#b72930"
 X2_LINE = "#3a1c19"
 
+X6_FRONT = "#d8bb9a"  # 8.3 习题第 6 题：烟筒（正四棱台＋正四棱柱）各面平涂色，原图实测
+X6_SIDE = "#c2a385"
+X6_DEEP = "#b79170"
+X6_LINE = "#211f1e"
+
 
 def s83x2() -> str:
     """习题第 2 题：棱长 4 的正方体由 64 个单位小正方体拼成（三面各 4×4 分格）。
@@ -2833,6 +2838,83 @@ def s83x1x2() -> str:
     return wrap(W, H, "".join(s), "习题第 1、2 题")
 
 
+def s83x6() -> str:
+    """习题第 6 题：烟筒（下部正四棱台、上部正四棱柱），带 40/80/10/50 四个尺寸。
+
+    原图 `s83-x6x7.webp` 把第 6 题和第 7 题（六角螺母**照片**）印在同一张裁图里，
+    照片那半不能矢量，所以在这里按题号拆开：本图只取左半（原图 x 0..300、y 0..340），
+    右半另存 `s83-x7.webp`。拆分后两半的显示宽按各自 viewBox/像素宽算，与原图同比例。
+
+    实测（原图 1x 坐标）：棱柱前脸 x 50.8..163.5、y 46..269，纵深向量 (39.5,−38)；
+    棱台上底＝棱柱下底，下底边 50 是上底边 40 的 1.25 倍（实测 140.6 / 112.7），
+    垂直方向再下移 22px，四个侧面按此生成，不逐点手写。
+    """
+    W, H = 300, 340
+    LWP, LWF = 2.6, 3.2
+    s = []
+
+    FTL, FTR = (50.8, 46.0), (163.5, 46.0)
+    FBL, FBR = (50.8, 269.0), (163.5, 269.0)
+    BTL, BTR, BBL, BBR = (90.3, 8.0), (203.0, 8.0), (90.3, 231.0), (203.0, 231.0)
+    S1, S2, S3, S4 = (37.0, 292.0), (177.6, 292.0), (78.0, 254.0), (217.0, 254.0)
+
+    # 着色面（先铺，再压线）
+    s.append(_pg([FTL, FTR, BTR, BTL], "none", 0, SUM_BEI))
+    s.append(_pg([FTL, FTR, FBR, FBL], "none", 0, X6_FRONT))
+    s.append(_pg([FTR, BTR, BBR, FBR], "none", 0, X6_SIDE))
+    s.append(_pg([FBL, FBR, S2, S1], "none", 0, X6_SIDE))
+    s.append(_pg([FBR, BBR, S4, S2], "none", 0, X6_DEEP))
+
+    # 棱柱可见棱
+    for a, b in ((FTL, FTR), (FTR, BTR), (BTR, BTL), (BTL, FTL),
+                 (FTL, FBL), (FTR, FBR), (FBR, FBL),
+                 (BTR, BBR), (BBR, FBR)):
+        s.append(_ln(a, b, X6_LINE, LWP))
+    # 棱柱被挡的三条棱：青虚线（原图就是蓝虚线）
+    for a, b in ((BTL, BBL), (BBL, BBR), (FBL, BBL)):
+        s.append(_ln(a, b, LINE_BLUE, 2.8, "9 7"))
+    # 棱台可见棱
+    for a, b in ((FBL, S1), (FBR, S2), (BBR, S4), (S1, S2), (S2, S4)):
+        s.append(_ln(a, b, X6_LINE, LWF))
+    # 棱台被挡的三条棱：黑虚线
+    for a, b in ((BBL, S3), (S3, S4), (S1, S3)):
+        s.append(_ln(a, b, X6_LINE, 2.6, "8 7"))
+
+    # ── 尺寸标注（蓝色，两端实心小箭头）
+    def dim(a, b, ext=(), text=None, fs=30, rot=0, tp=(0, 0)):
+        s.append(_ln(a, b, LINE_BLUE, 1.5))
+        for p, q in ext:
+            s.append(_ln(p, q, LINE_BLUE, 1.0))
+        ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        s.append(_arr(b[0], b[1], ang, LINE_BLUE, 9.5))
+        s.append(_arr(a[0], a[1], ang + 180, LINE_BLUE, 9.5))
+        if text:
+            if rot:
+                s.append(_txr(tp[0], tp[1], text, fs, rot))
+            else:
+                s.append(_tx(tp[0], tp[1], text, "middle", fs, False))
+
+    # 40：量顶面的纵深边（界线是两条水平短线）
+    dim((30, 42), (66, 4), [((42, 3), (88, 3)), ((7, 43), (47, 43))],
+        "40", 30, -47, (33.5, 24))
+    # 80：量棱柱的高
+    dim((228.5, 228), (228.5, 6), [((205, 4), (248, 4)), ((206, 228), (248, 228))],
+        "80", 30, 90, (217, 117.5))
+    # 10：量棱台的高（界线垂直于侧棱）
+    dim((41, 264), (30, 281), [((32, 257), (49, 267)), ((19, 282), (36, 292))],
+        "10", 30, -42, (19.5, 272))
+    # 50：量棱台下底边长（尺寸线被数字压断）
+    s.append(_ln((37, 315), (88, 315), LINE_BLUE, 1.5))
+    s.append(_ln((128, 315), (177, 315), LINE_BLUE, 1.5))
+    s.append(_ln((37, 292), (37, 335), LINE_BLUE, 1.0))
+    s.append(_ln((177, 292), (177, 335), LINE_BLUE, 1.0))
+    s.append(_arr(37, 315, 180, LINE_BLUE, 9.5))
+    s.append(_arr(177, 315, 0, LINE_BLUE, 9.5))
+    s.append(_tx(107, 326, "50", "middle", 30, False))
+
+    return wrap(W, H, "".join(s), "习题第 6 题 烟筒（正四棱台＋正四棱柱）")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
@@ -2850,7 +2932,7 @@ def main() -> None:
             ("s82-10.svg", s8210()), ("s82-2.svg", s822()), ("s82-5.svg", s825()),
             ("s82-4.svg", s824()),
             ("s83-1.svg", s831()), ("s83-x2.svg", s83x2()), ("s83-x1x2.svg", s83x1x2()),
-            ("s84-3.svg", s843()), ("s84-4.svg", s844()),
+            ("s83-x6.svg", s83x6()), ("s84-3.svg", s843()), ("s84-4.svg", s844()),
             ("s84-14.svg", s8414()), ("s84-17.svg", s8417()), ("s84-11.svg", s8411()),
             ("s85-1.svg", s851()), ("s85-12.svg", s8512()),
             ("s85-13.svg", s8513()), ("s85-17.svg", s8517()),
