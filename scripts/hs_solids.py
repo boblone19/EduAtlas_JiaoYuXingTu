@@ -332,10 +332,78 @@ def s819() -> str:
                 "图 8.1-9 多面体的分类：棱锥与四面体、棱柱与直棱柱/平行六面体（交为长方体）、棱台")
 
 
+# ------------------------------------------------------------------ 图 8.1-2 多面体的面/棱/顶点
+S812_A = (-1.14, 1.62, 0.0)
+S812_B = (-0.38, 0.76, 0.0)
+S812_C = (1.10, 1.14, 0.0)
+S812_E = (-0.14, 1.17, 1.58)
+S812_F = (-0.14, 1.17, -1.44)
+
+
+def s812() -> str:
+    """图 8.1-2：双三棱锥（六面体），标注面（EAB，橙色）、棱（EC）、顶点（C），
+    内部虚线为截面 △ABC 与上下顶点连线。"""
+    W, H = 300, 329
+    cam = Cam(150, 230, 105, el=30)
+    P = {k: cam(*v) for k, v in [("A", S812_A), ("B", S812_B), ("C", S812_C),
+                                ("E", S812_E), ("F", S812_F)]}
+
+    def seg(p, q, dash=False, w=LW):
+        x1, y1 = P[p]
+        x2, y2 = P[q]
+        return ('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" '
+                'stroke-width="%.1f"%s/>'
+                % (x1, y1, x2, y2, INK, w, ' stroke-dasharray="9 7"' if dash else ""))
+
+    s = ['<polygon points="%s" fill="#f6ddc8"/>' % _fmt([P["E"], P["A"], P["B"]])]
+    # 被遮挡：截面 △ABC 的 AC 边、上下顶点连线
+    s.append('<g stroke="%s" stroke-width="%d" stroke-dasharray="9 7">' % (HID, LW - 0.2))
+    for p, q in [("A", "C"), ("E", "F")]:
+        x1, y1 = P[p]
+        x2, y2 = P[q]
+        s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (x1, y1, x2, y2))
+    s.append("</g>")
+    s.append('<g stroke="%s" stroke-width="%d" stroke-linejoin="round">' % (INK, LW))
+    for p, q in [("E", "A"), ("E", "B"), ("E", "C"), ("A", "B"), ("B", "C"),
+                 ("A", "F"), ("B", "F"), ("C", "F")]:
+        x1, y1 = P[p]
+        x2, y2 = P[q]
+        s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (x1, y1, x2, y2))
+    s.append("</g>")
+
+    def tx(x, y, t, anchor="middle", fs=21):
+        return ('<text x="%.1f" y="%.1f" text-anchor="%s" font-size="%d" '
+                'font-family="SimSun,serif" fill="#222">%s</text>' % (x, y, anchor, fs, t))
+
+    ax, ay = P["A"]
+    s.append(tx(ax - 12, ay + 6, "A", "end"))
+    bx, by = P["B"]
+    s.append(tx(bx - 10, by + 16, "B", "end"))
+    cx, cy = P["C"]
+    s.append(tx(cx + 10, cy + 8, "C", "start"))
+    ex, ey = P["E"]
+    s.append(tx(ex, ey - 10, "E"))
+    fx, fy = P["F"]
+    s.append(tx(fx, fy + 18, "F"))
+    # D：截面与轴线在投影上的交点附近（辅助点，不参与几何）
+    s.append(tx(152, 140, "D"))
+    # 三条标注引线：面 / 棱 / 顶点
+    s.append('<g stroke="%s" stroke-width="1.4">' % PINK)
+    s.append('<line x1="92" y1="42" x2="114" y2="102"/>')
+    s.append('<line x1="252" y1="96" x2="214" y2="114"/>')
+    s.append('<line x1="264" y1="182" x2="262" y2="280"/>')
+    s.append("</g>")
+    s.append(tx(56, 34, "面", "start"))
+    s.append(tx(258, 96, "棱", "start"))
+    s.append(tx(230, 288, "顶点", "middle"))
+    return wrap(W, H, "".join(s),
+                "图 8.1-2 多面体的面（橙色三角形）、棱（EC）、顶点（C）")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
-            ("s81-8.svg", s818()), ("s81-9.svg", s819())]
+            ("s81-8.svg", s818()), ("s81-9.svg", s819()), ("s81-2.svg", s812())]
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
