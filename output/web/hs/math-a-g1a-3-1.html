@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3.1 函数的概念及其表示 · 高中数学 人教A版 必修第一册</title>
+<style>/* 教材页通用壳 —— 全站「一课一节一页」共用这一份。
+ *
+ * 取名口径：section = 教材上的「节 / 课时」，一册里最小的可读单位。
+ *
+ * 分工（与 tokens.css 同一套路，只在这里定义一次）：
+ *   ① 颜色：四个栏目色 + 纸白 + 墨色 + 线色，全部做成变量；
+ *      学科差别只允许改这组变量，不许在页面里另写色号。
+ *   ② 版式：页头 / 左栏目录 / 白纸正文卡 / 标题层级 / 段落缩进 / 图 / 表 / 例题 / 旁注 / 填空。
+ *   ③ 与学科无关。高中那 45 节页现在的样子，就是这份文件 + hs_section.css（理科专用补丁）拼出来的。
+ *
+ * 为什么四色是这四个：
+ *   它们不是设计出来的，是从人教 A 版高中数学教材的栏目底色上取的样
+ *   （观察 0.83/0.89/0.96 淡蓝、思考 0.94/0.88/0.79 淡黄、探究 0.84/0.89/0.88 淡青、归纳 淡紫灰）。
+ *   取样的目的是让页面在配色上跟教材对得上：学生翻书和看屏幕，同一种栏目是同一个颜色。
+ *   其它学科接入时保留这四个色位、只换栏目标签名（见 docs/section-page-template.md 的对位表），
+ *   不要为某个学科另造一套色 —— 那样一换册就认不出是同一套材料。
+ */
+
+:root{
+  /* —— 颜色：栏目四色（默认取人教 A 版高中数学） —— */
+  --blue:#0b63b6;          /* 主色 / 标题 / 链接 */
+  --blue-soft:#eaf4fb;     /* 观察 · 看 · 读 · 量 */
+  --blue-tag:#bfe0f4;
+  --warm-soft:#fbf4e4;     /* 思考 · 做一做 · 动手 */
+  --warm-tag:#efdfb4;
+  --warm-ink:#7a6428;
+  --green-soft:#e8f2f0;    /* 探究 · 结论 · 说一说 */
+  --green-tag:#c3ddd7;
+  --green-ink:#1f5d52;
+  --sum-soft:#eae8f2;      /* 归纳 · 整理与复习 */
+  --sum-tag:#cac7de;
+  --sum-ink:#464478;
+  --note-soft:#fffdf4;     /* 旁注小卡 */
+  --note-line:#efe0b8;
+  --tip-soft:#e8f1fa;       /* 页内提示小卡（非栏目框） */
+  --tip-line:#b9d3e6;
+  /* —— 纸与墨 —— */
+  --paper:#f6f6f8;         /* 页面底：偏冷的中性灰，衬白纸正文卡 */
+  --card:#fff;             /* 正文卡 */
+  --ink:#1b1b1f;           /* 正文 */
+  --sub:#6a6a72;
+  --line:#e3e3e8;
+  --mute:#9a9aa2;
+}
+
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+font-size:17px;line-height:1.95;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+i,.m{font-family:"Times New Roman",Times,serif;font-style:italic;padding:0 .5px}
+
+/* ── 页头 ───────────────────────────────────────────────────────────── */
+.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;align-items:baseline;gap:14px;
+font-family:"Microsoft YaHei",sans-serif}
+.topbar b{font-size:15px;font-weight:600}.topbar span{font-size:13px;color:var(--sub)}
+.topbar b a{color:inherit}.topbar b a:hover{color:var(--blue)}
+.topbar .right{margin-left:auto;font-size:12.5px;color:var(--mute)}
+
+/* ── 骨架：左栏目录 + 正文卡 ─────────────────────────────────────────── */
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px 90px;display:grid;grid-template-columns:212px minmax(0,1fr);
+gap:44px;align-items:start}
+/* 左栏目录的样式在 section_toc.css（与单元页 prim/<uid>.html 共用一份），这里不再写 */
+article{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:44px 58px 56px;margin-top:34px}
+h1.sec{font-family:"Microsoft YaHei",sans-serif;font-size:27px;line-height:1.4;margin:0 0 6px;font-weight:600;
+color:var(--blue)}
+h1.sec .num{font-family:"Times New Roman",serif;margin-right:12px}
+.sec-meta{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#a0a0a8;margin:0 0 30px;
+letter-spacing:.04em}
+
+/* ── 正文与段落 ─────────────────────────────────────────────────────── */
+p{margin:0 0 15px;text-indent:2em;text-align:justify}
+/* 习题与练习的小问行：教材题目之间只隔半行，不沿用正文 p 的 15px 下边距 */
+p.sub{text-indent:0;padding-left:2em;margin:0 0 7px;line-height:2}
+p.sub .frac{vertical-align:middle}
+/* 二级标题（小标题 / 栏目下的分段名） */
+h2.sub{clear:right;display:flex;align-items:center;gap:16px;font-family:"Microsoft YaHei",sans-serif;
+font-size:21px;font-weight:600;margin:36px 0 14px;color:#2b2b33;line-height:1.3}
+h2.sub .num{font-family:"Times New Roman",serif;color:#3a3a44;letter-spacing:.01em}
+h2.sub .h2img{height:38px;display:block}
+/* 练习标题：教材上是蓝底白字的小标签，比小节标题低一级——左边一道色条 */
+h2.practice{display:block;clear:right;font-family:"Microsoft YaHei",sans-serif;
+font-size:15px;font-weight:600;color:#0a6b9b;letter-spacing:.18em;
+margin:30px 0 12px;padding:3px 0 3px 10px;border-left:4px solid #0a6b9b;line-height:1.2}
+/* 题号：教材上题号与题干同段，字号比正文小、颜色取栏目标题蓝 */
+span.qno{font-family:"Microsoft YaHei",sans-serif;font-weight:600;font-size:15px;color:#0a6b9b;
+margin-right:.35em}
+/* 教材三档小标题（复习巩固／综合运用／拓广探索） */
+p.grp{clear:right;font-family:"Microsoft YaHei",sans-serif;font-weight:700;font-size:15px;color:#0a4f92;
+margin:18px 0 9px;text-indent:0}
+p.grp::before{content:"◎";margin-right:8px;font-size:13px;font-weight:400}
+
+/* ── 栏目框：整宽彩底 + 左上凸出标签 ─────────────────────────────────── */
+.box{clear:right;position:relative;border-radius:3px;padding:28px 26px 18px;margin:20px 0 24px}
+.box .tag{position:absolute;left:0;top:0;font-family:"Microsoft YaHei",sans-serif;font-size:13.5px;
+font-weight:600;letter-spacing:.12em;padding:5px 18px 6px;border-radius:0 0 12px 0}
+.box .tag::before{content:"◎";margin-right:7px;font-size:12px}
+.box.observe{background:var(--blue-soft)}.box.observe .tag{background:var(--blue-tag);color:#0a4f92}
+.box.think{background:var(--warm-soft)}.box.think .tag{background:var(--warm-tag);color:var(--warm-ink)}
+.box.explore{background:var(--green-soft)}.box.explore .tag{background:var(--green-tag);color:var(--green-ink)}
+.box.sum{background:var(--sum-soft)}.box.sum .tag{background:var(--sum-tag);color:var(--sum-ink)}
+.box.explore p{margin:3px 0}
+/* 框里的图与文字高度不一致时，float 会溢出框底，所以给框自己清一次浮动 */
+.box::after{content:"";display:block;clear:both}
+.box .figside{margin-bottom:0}
+.box p:last-child{margin-bottom:0}
+
+/* 教材的「结论 / 口诀」块：细边、居中、不绕排（小学数学的 1厘米=10毫米 就这一型） */
+.concl{clear:both;margin:22px auto 26px;width:max-content;max-width:100%;background:var(--green-soft);
+border:1px solid var(--green-tag);border-radius:4px;padding:12px 44px;text-align:center;
+font-size:20px;letter-spacing:.04em;color:var(--green-ink)}
+/* 例题下的「想：……」提示行：楷体、暗红，缩在题干下面 */
+p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font-size:16px;color:#b0393c}
+
+/* ── 例题 / 解答 / 习题 ─────────────────────────────────────────────── */
+.example{clear:right;margin:26px 0 6px}
+/* 题干要绕排右边小图时，这一块不能 clear */
+.example.ph{clear:none}
+.example .no{font-family:"Microsoft YaHei",sans-serif;font-weight:600;font-size:15.5px;margin-right:9px}
+.example .stem{font-family:KaiTi,"STKaiti",serif;font-size:18px}
+.sol{margin:8px 0 0;text-indent:2em}
+.sol .lead{font-family:KaiTi,"STKaiti",serif}
+.drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
+.drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
+
+/* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
+aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
+border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
+color:var(--warm-ink);text-indent:0}
+aside.tip{float:right;clear:right;text-align:left;width:200px;margin:4px 0 18px 30px;background:var(--tip-soft);border:1px solid var(--tip-line);border-radius:3px;padding:12px 14px;font-family:KaiTi,"STKaiti",serif;font-size:15px;line-height:1.7}
+aside.tip p{margin:0;text-indent:0}
+aside.note b{display:block;font-family:"Microsoft YaHei",sans-serif;font-size:11.5px;letter-spacing:.14em;
+color:#b08d3a;font-weight:600;margin-bottom:7px}
+/* 并排在图右侧的旁注：版心放不下并排时改放图注之后，不用 float */
+p.side{font-size:14px;color:#555;border-left:2px solid var(--tip-line);padding:2px 0 2px 10px;
+margin:8px 0 12px}
+
+/* ── 图 ─────────────────────────────────────────────────────────────── */
+figure.fig{clear:right;margin:20px 0 22px;text-align:center}
+figure.fig img{max-width:100%;height:auto;border-radius:2px}
+/* 教材插图多是白底，贴进彩底栏目框时给一层白卡，读起来像"插进书里的图" */
+figure.fig img.bg{background:#fff}
+/* 靠右绕排的小图：图 + 图注一起浮动，后面正文绕在左边 */
+.figside{float:right;width:34%;margin:2px 0 14px 24px;text-align:center}
+/* 比 34% 窄得多的图：浮动块按图实宽收窄，否则定宽会在图左边留一大片空白 */
+.figside.fit{width:auto;max-width:42%}
+.figside figure.fig{margin:0;clear:none}
+.figside p.figcap{margin:6px 0 0}
+p.figcap{margin:4px 0 20px;text-align:center;font-size:13.5px;color:#5d5d66;
+letter-spacing:.02em}
+p.figcap img{height:20px;vertical-align:middle;opacity:.92}
+/* 并排多图：等高、底边对齐，各图保持自己的比例 */
+.figrow{display:flex;justify-content:center;align-items:flex-end;gap:24px;margin:18px 0 2px;clear:right}
+.figrow figure{margin:0;text-align:center}
+.figrow img{height:180px;width:auto;max-width:100%}
+.figrow.nat img{height:auto}
+/* 并排图下方的（1）（2）小标：与图同宽的两列，跟着图注走 */
+p.subrow{display:flex;justify-content:space-around;max-width:430px;margin:-2px auto 16px;
+font-size:13.5px;color:#5d5d66;text-indent:0}
+p.subrow span{min-width:110px;text-align:center}
+p.subrow.wide{max-width:700px}
+p.subrow.wide span{flex:1}
+
+/* ── 表 ─────────────────────────────────────────────────────────────── */
+/* 三线表：表题浅底 + 顶线/表头线/底线，表体无行间线 */
+table.ntab{border-collapse:collapse;width:100%;margin:22px 0 24px;font-size:15px;line-height:1.85;
+border-top:1.5px solid #93a1b1;border-bottom:1.5px solid #93a1b1}
+table.ntab caption{caption-side:top;background:#eef3f9;border-bottom:1px solid #93a1b1;
+padding:8px 12px;color:#2b3a4a;font-weight:600;text-align:center}
+table.ntab td{padding:7px 10px;vertical-align:top}
+/* 四列对应关系表：首行首列浅蓝底、格线全画，格里可放小图 */
+table.ntab.mtx{font-size:14.5px;line-height:1.7;border:1px solid #a8bace}
+table.ntab.mtx th,table.ntab.mtx td{border:1px solid #a8bace;padding:7px 9px}
+table.ntab.mtx thead th{background:#e6eef8;text-align:center;font-weight:600;color:#243447}
+table.ntab.mtx tbody th{background:#eef3f9;text-align:left;font-weight:400;width:31%;
+vertical-align:middle}
+table.ntab.mtx td{text-align:center;vertical-align:middle}
+table.ntab.mtx td img{display:block;margin:2px auto;max-width:96%}
+
+/* ── 行内公式：竖式分式 / 方程组 / 填空线 ───────────────────────────── */
+/* width:max-content：在 text-align:justify 的段落里 inline-block 会被撑到整行宽，
+   分子那条 border-bottom 就成了一条长横线。 */
+.frac{display:inline-block;vertical-align:-0.45em;text-align:center;font-size:.92em;margin:0 2px;
+line-height:1.15}
+.frac .fn{display:table;width:100%;margin:0 auto;padding:0 3px 4px;border-bottom:1px solid currentColor}
+.frac .fd{display:table;margin:0 auto;padding:0 3px}
+.frac.sm{font-size:.74em;vertical-align:-.4em}
+.frac.sm .fn{padding:0 2px}
+sup .frac{font-size:.74em;line-height:1.06;vertical-align:-.42em;margin:0}
+sup .frac .fn,sup .frac .fd{padding:0 1px}
+.hd{visibility:hidden}
+p.eq .frac{vertical-align:middle}
+/* 教材把推导摆成居中的独立行，不缩进 */
+p.eq{text-align:center;text-indent:0;margin:9px 0}
+p.calc{text-indent:0;margin:9px 0;padding-left:0;line-height:2}
+/* 带竖式分式的正文段：justify 会把 .frac 的可用宽算成整行剩余宽，改左对齐 */
+p.nj{text-align:left;text-justify:none}
+span.nw{white-space:nowrap}
+.frac,.frac .fn,.frac .fd,.sys,.sys span{text-indent:0}
+p.eq .tag{float:right;font-size:.9em;color:#5a5a66}
+/* 竖排方程组：左大括号 + 两行式子，行高按正文的 .72 倍 */
+span.sys{display:inline-flex;align-items:center;vertical-align:-.35em;margin:0 1px}
+span.sys .br{font-size:1.5em;line-height:1;transform:scaleX(.7);margin-right:1px}
+span.sys .ln{display:flex;flex-direction:column;font-size:.78em;line-height:1.45}
+/* 多行等式：外层居中、内层左对齐，靠全角空格对齐等号 */
+span.eqblock{display:inline-block;text-align:left}
+/* 填空：教材上是空档，页面上给一条等宽横线 */
+span.fill{display:inline-block;width:2.4em;border-bottom:1px solid #5a5a62;
+margin:0 .2em;height:1em;vertical-align:-.12em}
+span.fill.fill5{width:4.4em}
+span.fill.fill8{width:7.5em}
+
+/* 顶栏章节名与左栏组头的「单元页」入口（桥文件驱动，没有桥的册不出现链接） */
+.topbar .unit-link{color:inherit;text-decoration:none;border-bottom:1px dotted transparent}
+.topbar .unit-link:hover{color:#0b63b6;border-bottom-color:#bfe0f4}
+.topbar .unit-link .ul-i{font-size:11px;color:#9a9aa2;margin-left:6px;border:1px solid #e3e3e8;
+  border-radius:999px;padding:0 7px;vertical-align:1px;letter-spacing:0}
+.topbar .unit-link:hover .ul-i{color:#0b63b6;border-color:#bfe0f4;background:#f0f7fe}
+.toc .ch a{display:inline;color:inherit;text-decoration:none;border:0;padding:0;margin:0;
+  font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dotted transparent}
+.toc .ch a:hover{color:#0b63b6;border-bottom-color:#bfe0f4}
+
+/* ── 本单元导航条（节页 ↔ 册页互链）────────────────────────────────────
+   桥文件 data/derived/math/<book>/section_links.json 存在才渲染，高中节页等没有桥的
+   册一行 CSS 也不会命中。色号沿用纸墨层，不引入新色。 */
+.unit-nav{margin:36px 0 6px;max-width:660px;padding-top:18px;border-top:1px solid var(--line)}
+.unit-nav .un-h{font-size:13px;color:var(--mute);line-height:1.9}
+.unit-nav .un-h b{color:#3d3a34;font-size:13.5px;letter-spacing:.02em}
+.unit-nav .un-h span{margin-left:8px}
+.unit-nav .un-h .un-go{float:right;color:#4a6b58;text-decoration:none;border-bottom:1px dotted #9dc4ae}
+.unit-nav .un-h .un-go:hover{color:#1c4e3c;border-bottom-color:#1c4e3c}
+.unit-nav ol{list-style:none;margin:11px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.unit-nav li a{display:inline-flex;align-items:baseline;gap:6px;padding:5px 11px;font-size:13.5px;
+  color:#4a4438;text-decoration:none;background:#faf6ea;border:1px solid #e6dfcb;border-radius:8px}
+.unit-nav li a em{font-style:normal;color:#8b8371;font-size:12px}
+.unit-nav li a .n{font-size:12px;color:#8b8371;font-variant-numeric:tabular-nums}
+.unit-nav li a:hover{border-color:#d9cfae}
+.unit-nav li a.on{background:#fdf3d4;border-color:#e8d9a8;color:#8a5a12;font-weight:600}
+.unit-nav li a.on .n,.unit-nav li a.on em{color:#a8894e}
+
+/* ── 页脚与窄屏 ─────────────────────────────────────────────────────── */
+footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
+line-height:1.9}
+/* 页末「内容取自哪几页」的说明条：渲染器统一挂在正文卡外面，不参与版心 */
+.page-note{max-width:1240px;margin:0 auto;padding:0 28px 46px;font-family:"Microsoft YaHei",sans-serif;
+font-size:12.5px;color:var(--mute);line-height:1.8}
+@media (max-width:1080px){
+ .wrap{grid-template-columns:1fr;gap:0}.toc{position:static;padding:22px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+ .toc .ch{width:100%}.toc a{border-left:none;border:1px solid var(--line);padding:5px 10px;font-size:13px}
+ article{padding:30px 24px 40px;margin-top:18px;overflow-x:hidden}
+ aside.note{float:none;width:auto;margin:14px 0}
+ .figrow{flex-wrap:wrap;gap:14px}
+ .figrow img{height:150px}
+}
+
+/* ── 打印：A4 讲义 ──────────────────────────────────────────────────
+   课时页是教材原页还原，内容多的课自然跨多页；这里只保证分页整齐、图/题/表不被切半，
+   不强行压成一页。打印时去掉顶栏、左栏目录、本单元导航条、页末说明等非正文件。 */
+.print-btn{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:var(--sub);background:#fff;
+ border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;margin-right:10px}
+.print-btn:hover{border-color:var(--blue);color:var(--blue)}
+
+@page{size:A4;margin:14mm 13mm 16mm}
+@media print{
+ body{background:#fff;font-size:12pt;line-height:1.6}
+ .topbar,.toc,.unit-nav,.page-note,.print-btn{display:none !important}
+ .wrap{display:block;max-width:none;padding:0;gap:0}
+ article{border:none;box-shadow:none;margin:0;padding:0;max-width:none}
+ /* 标题 / 例题 / 图 / 表 / 结论 / 旁注不拦腰切断 */
+ h1.sec,h2.sub,h2.practice,p.grp,.box,.example,figure.fig,.figrow,
+ table.ntab,.concl,aside.note,aside.tip,p.subrow{break-inside:avoid;page-break-inside:avoid}
+ h1.sec,h2.sub,h2.practice,p.grp{break-after:avoid;page-break-after:avoid}
+ figure.fig img{max-height:72mm;max-width:100%}
+ .figrow img{max-height:52mm}
+ p{orphans:2;widows:2}
+ a{color:var(--ink)}
+}
+
+
+/* 左栏目录（.toc）——节页与「一单元一页」（prim/<uid>.html）共用这一份。
+   两处数值必须一致，否则从节页点单元名过去时左栏会跳一下。
+   节页由 section_page.py 注入；单元页由 build_math_web.py 注入（包在 UNIT_SKIN 里，
+   只覆盖宽度与 sticky 位置，不动字号与配色）。 */
+
+.toc{position:sticky;top:64px;padding-top:34px;font-family:"Microsoft YaHei",sans-serif}
+/* 组头：单元名与「N 课时」分置两侧；一上的单元名长（「第一单元 5以内数的认识和加、减法」），
+   不分栏的话「3 课时」会被挤到第三行去，看着像多了一个组。 */
+.toc .ch{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+font-size:12px;color:var(--mute);letter-spacing:.06em;margin-bottom:10px;line-height:1.45}
+/* 组名占满中间剩余宽度并靠左：短单元名（如「欢乐购物街」）在 space-between 下会被顶到行中间，
+   看起来像居中；flex:1 后组名紧跟箭头，课时数仍靠右。 */
+.toc .ch-label{flex:1 1 auto;min-width:0;text-align:left}
+.toc .ch em{font-style:normal;color:#c3c3cb;flex:0 0 auto;white-space:nowrap}
+.toc a{display:block;font-size:14px;color:#4a4a52;padding:7px 10px 7px 12px;border-radius:6px;
+border-left:2px solid transparent;line-height:1.5;text-decoration:none}
+.toc a:hover{background:#eeeef2;color:var(--ink)}
+.toc a.on{background:#fff;color:var(--blue);border-left-color:var(--blue);font-weight:600;
+box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.toc a .n{color:#a9a9b3;font-family:"Times New Roman",serif;margin-right:7px;font-size:13px}
+.toc a.on .n{color:var(--blue)}
+/* 组头当入口时（当前章）才给链接，其余组头保持纯文字，避免整栏处处可点 */
+.toc .ch a{flex:1 1 auto;min-width:0;text-align:left;display:inline;color:inherit;text-decoration:none;border:0;padding:0;margin:0;
+font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dotted transparent}
+.toc .ch a:hover{color:#0b63b6;border-bottom-color:#bfe0f4}
+/* 单元页：这一单元是当前所处的单元，组头加深，但不做成链接（点了还是本页） */
+.toc .ch.cur{color:var(--ink)}
+
+/* 组折叠（details 原生，无 JS）：未到达的单元默认收起，只显组头；当前单元展开。 */
+.toc .grp{margin-bottom:10px}
+.toc .grp>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;
+  justify-content:space-between;gap:8px}
+.toc .grp>summary::-webkit-details-marker{display:none}
+.toc .ch-mark{flex:0 0 auto;width:10px;color:#c3c3cb}
+.toc .ch-mark::before{content:"▸";display:inline-block;transition:transform .16s ease}
+.toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
+.toc .ubody{display:none}
+.toc .grp[open] .ubody{display:block}
+
+/* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
+ *
+ * 这里只放「人教 A 版高中数学某一章某一节」才用得上的东西：
+ * 章末双标题、三档习题小标题的加宽填空、分段函数大括号、向量与根号、区间表 / 税率表 / 幂函数对照表、
+ * 8.4 位置关系的竖栏、8.5 的题记引子、第九章统计的均值上划线与求和号。
+ * 通用件（页头、左栏、正文卡、四色栏目框、例题、旁注、图、三线表、竖式分式、填空）全在 section_page.css，
+ * 不要在这里再写一遍。
+ */
+
+/* 章末「小结」「复习参考题」是同一页里的两个一级标题：第二个与上面拉开、补一道细线，
+   不然两个 27px 蓝标题挨着会读成同一层。 */
+h1.sec.mid{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
+/* 第 12（1）题那串等式：教材竖排，第二行起与等号左侧对齐（不是与「（1）」对齐） */
+p.sub.q12 span.q12b{display:inline-block;vertical-align:top;text-indent:0}
+/* 一题四小问：教材排两列，列宽各半、左边不留缩进 */
+span.qcol{display:inline-block;width:47%;vertical-align:top;text-indent:0}
+/* 第 8 题的对照表：三列全格线，前两行浅蓝底，末行是一整块空白留着让学生填。
+   三线表那套（只画顶/表头/底）对这种「等比着填」的表格读不出列边界。 */
+table.ntab.c8{border:1px solid #a8bace;font-size:15px;line-height:1.8}
+table.ntab.c8 th,table.ntab.c8 td{border:1px solid #a8bace;padding:9px 12px;text-align:center;
+vertical-align:middle;font-weight:400}
+table.ntab.c8 thead th{background:#dce8f6;font-weight:600;color:#243447}
+table.ntab.c8 td.blank{height:140px}
+/* 分段函数：教材是一个大括号套若干「式子，条件」行。括号按行数纵向拉高（只拉高不变宽），
+   行内各行左对齐到同一竖线，整体与正文基线居中。 */
+span.pw{display:inline-flex;align-items:center;vertical-align:middle;margin:0 3px}
+span.pw .br{flex:none;font-size:2.1em;line-height:1;transform-origin:center center;margin-right:2px}
+/* 行块必须是 inline-block：flex column 会忽略 <br>，还会把内容挤成逐字竖排 */
+span.pw .ln{display:inline-block;flex:none;font-size:.87em;line-height:1.6;text-align:left;
+white-space:nowrap}
+/* 区间表（表 3.1-2 / 3.1-3）右列的数轴小图：按原页行高裁一条，固定高度不跟单元格撑开 */
+table.ntab.mtx td img.axis{height:34px;width:auto;display:block;margin:1px auto}
+/* 年份、成绩这种列多的表：缩字号、不换行，否则十一列会把版心撑破 */
+table.ntab.mtx.dense{font-size:13.5px;line-height:1.6}
+table.ntab.mtx.dense th,table.ntab.mtx.dense td{padding:6px 5px;white-space:nowrap}
+/* 表 3.1-5 那种「区间 + 税率 + 扣除数」：区间列居中放开，数字列右对齐 */
+table.ntab.mtx td.num{text-align:right;font-variant-numeric:tabular-nums}
+/* 「所以／于是／即」＋同一行居中公式（例 3、例 5、例 6 的推导）：标签压左，式子居中 */
+p.eqr{display:flex;align-items:baseline;text-indent:0;margin:9px 0}
+p.eqr span.lbl{flex:none;margin-right:.7em}
+p.eqr span.rhs{flex:1;text-align:center}
+/* 例 4 的烟花照片：教材上是竖长条绕排，题干只有三行，宽度一律到 23% 会溢出到「解」下面，
+   收窄到 15% 刚好与三行题干齐高 */
+.figside.ph{width:15%}
+/* 表 3.2-1 / 3.2-2：首行首列都是表头（教材两处都刷浅蓝），格心居中 */
+table.ntab.t32{font-size:14.5px}
+table.ntab.t32 th{background:#eef3f9;text-align:center;font-weight:400;white-space:nowrap}
+table.ntab.t32 td{text-align:center;min-width:42px}
+table.ntab.t32 tr:first-child td{background:#eef3f9}
+/* 表 3.3-1：项目 × 五个幂函数的空白对照表。教材是整表画框线、格心居中、表头行浅蓝、表题是普通黑字
+   （不像三线表那样带底色条），且整表在「探究」框内。 */
+table.ntab.t33{font-size:14.5px;border:1px solid #a8bace;margin:12px 0 16px}
+table.ntab.t33 caption{caption-side:top;background:none;border-bottom:none;
+padding:2px 0 9px;font-weight:400;color:#2b2b33}
+table.ntab.t33 th,table.ntab.t33 td{border:1px solid #a8bace;padding:8px 10px;
+text-align:center;font-weight:400;vertical-align:middle}
+table.ntab.t33 thead th{background:#e6eef8;font-weight:600;color:#243447;white-space:nowrap}
+table.ntab.t33 tbody th{width:112px;background:#fff;white-space:nowrap}
+table.ntab.t33 tbody td{height:30px}
+/* 3.4 习题 3 的阶梯水价表：只有表头行是浅蓝（无行头），第一列宽、水价列窄 */
+table.ntab.mtx.t34a thead th:last-child{width:26%;white-space:nowrap}
+/* 3.4 习题 5 的弹簧数据表：首列是量名 F / x，六列等宽居中 */
+table.ntab.mtx.t34b tbody th{width:auto;text-align:center;white-space:nowrap}
+/* 3.4 例 1 的八段式解析式右端挂着方程编号 ④ */
+p.eq span.eqno{margin-left:.55em;font-size:.98em}
+/* 3.4 第 4 题的三幅小图：三张并排要压到版心内，标号按三等分压在图正下方 */
+.figrow.sm{gap:28px}
+.figrow.sm img{height:130px}
+/* 3 章复习参考题第 11 题：两幅供求曲线要拉开，教材上图间距接近一张图的半宽 */
+.figrow.q11{gap:64px}
+/* 向量符号（6.1 起）：有向线段 AB 画成「上方一条横线 + 右端小三角箭头」，横线长度随字母数自适应，
+   箭头钉在右端、不撑行高。必须显式 text-indent:0 —— text-indent 会被段落继承进来，整块右移且横线宽度算错。 */
+span.vec{position:relative;display:inline-block;line-height:1;text-indent:0;
+white-space:nowrap}
+span.vec::before{content:"";position:absolute;left:-.02em;right:.11em;top:-.05em;
+border-top:1px solid currentColor}
+span.vec::after{content:"";position:absolute;right:.01em;top:-.155em;
+border-left:.17em solid currentColor;border-top:.10em solid transparent;
+border-bottom:.10em solid transparent}
+/* 印刷体的向量单字母（a、b、c、零向量 0）：教材用黑体斜体，不加箭头 */
+span.vb{font-weight:700;font-style:italic}
+/* 6.2 起：教材正文的重点词是蓝色加粗（向量的加法、平行四边形法则） */
+b.kw{color:#0a6b9b}
+/* 根号：被开方内容做一个 inline-block、顶边画线——text-decoration:overline 会被里面的
+   inline-block（向量符号）和上标切断，画出来是一段一段的虚线。 */
+span.sq{display:inline;border-top:1px solid currentColor;padding:0 .18em 0 .04em;
+line-height:1;vertical-align:baseline;white-space:nowrap;text-indent:0}
+/* 根号里套分式：.frac 的 display:table 会打断 inline-block 的行内流，横线只覆盖到第一个分式，
+   在 .sq 内部改回 inline-table，分式仍竖排但参与行内布局。 */
+.sq .frac{display:inline-table;vertical-align:middle}
+.sq sup,.sq sub{line-height:0;font-size:.72em}
+/* 根号套根号：内层横线会和外层横线重合，往下压一点让两条线分开 */
+.sq .sq{vertical-align:-.12em}
+.sq sup{vertical-align:.55em}
+.sq sub{vertical-align:-.25em}
+/* 4.1 起：根指数（ⁿ√ 的 n 贴 √ 左上）与分数指数幂（a 右上角竖排 m/n）。
+   指数位的分数直接复用正文那套 .frac，只把外层缩到 .6em 并抬到指数位；
+   自己再写一套 flex 竖排会在 justify 段落里被拉宽，横线跑到 a 后面去。 */
+sup.ri{font-size:.62em;vertical-align:.6em;margin-right:-.1em;line-height:0}
+sup.px{font-size:.72em;vertical-align:.55em;line-height:0}
+span.pe{display:inline-block;font-size:.62em;vertical-align:.62em;margin:-.1em .12em -.1em .08em;
+font-style:normal;line-height:1.1;text-indent:0}
+span.pe .frac{display:inline-table;vertical-align:baseline;font-size:1em;margin:0}
+span.pe .frac .fn,span.pe .frac .fd{padding:0 .05em}
+.sq .frac,.pe .frac{text-indent:0}
+/* 括号里放竖式分式（(36/49) 的 3/2 次这种）时 1.9 的行高托不住分母，会压到下一行 */
+p.sub:has(.frac),p.eq:has(.frac),p.opt:has(.frac){line-height:2.5}
+/* 并排放两张图（或表 + 图）：教材 4.2 这种「左右两幅图各自带图注」的版式 */
+div.fig2{display:flex;gap:16px;align-items:flex-start;margin:14px 0;clear:right}
+div.fig2>.figcell{flex:1;min-width:0}
+div.fig2>figure{flex:1;margin:0;min-width:0}
+div.fig2 img{width:100%}
+div.fig2 p.figcap,div.fig2 p.tabcap{margin:6px 0 0;text-align:center}
+div.fig2 table.ntab{margin:0}
+/* 表 4.2-2：留给学生填的那几行要撑起来 */
+table.ntab.t421 td,table.ntab.t421 th{padding:2px 4px}
+table.ntab.t425 td,table.ntab.t425 th{padding:3px 6px}
+table.ntab.t422 td{height:24px}
+table.ntab.t422 td:nth-child(2){width:96px}
+/* 必修一 4.1 起的小节标题图是按字形 bbox 紧裁的（43px 内字高占满），
+   跟 3.x 那种留白的图不同比例，所以按字高单独定高，否则 34px 时字比 h1 还大。 */
+h2.sub .h2img{height:34px;width:auto}
+h2.sub.tight .h2img{height:24px}
+/* 表 4.1-1：两列留给学生填，要给足高度和宽度，空着也是一格 */
+table.ntab.t411 td{height:26px}
+table.ntab.t411 td:nth-child(2),table.ntab.t411 td:nth-child(4){width:132px}
+table.ntab.t411 th:first-child,table.ntab.t411 th:nth-child(3){width:150px}
+/* 四列并排的小题（练习 1、习题 1、选择题选项）：每列 24%，第 2、4 列之间留出空隙 */
+p.sub.qn4 span.qcol{width:24%}
+p.sub.opt4 span.qcol{width:24%;padding-left:1.2em}
+
+div.lawbox{display:table;overflow:hidden;border:1px solid #b9d3e6;border-radius:2px;padding:13px 24px 13px 18px;margin:16px auto 20px}
+div.lawbox p{margin:7px 0;text-indent:0}
+.lawnote{display:flex;gap:26px;align-items:flex-start;clear:right;margin:16px 0 18px}
+.lawnote .lawbox{flex:none}
+.lawnote aside.note{float:none;margin:0;width:196px;flex:none}
+p.thm{text-indent:0;color:#0a6b9b;margin:12px 0;padding-left:2em}
+.h3num{font-weight:700;font-size:1.02em;margin:20px 0 10px;text-indent:0}
+.tag1{font-size:.86em;margin-left:.6em;vertical-align:.1em}
+/* 展示式里的竖式分式是全尺寸，行高 2.5 只把「行」撑开了，-.42em 的下沉在 2.5 行高里
+   显得不够：分子顶到行外、分母贴着行底（5.7 的 5π/31 单独成行时最明显）。
+   改用 vertical-align:middle，让分式整体对齐父级 x-height 中线。 */
+.eq .frac{font-size:1em;vertical-align:middle}
+p.sub .frac{font-size:1em}
+/* 正文/步骤里的竖式分式（8.2 的 ½AD、½MN 这类跑在句子中间的）：全尺寸会把行高撑开、
+   段落出现半行空白，按教材的排法缩到 .74em 并抬到中线附近。 */
+p > .frac,p.sub > .frac{font-size:.74em;vertical-align:-.55em;line-height:1.08;margin:0 1px}
+p > .frac .fn,p > .frac .fd,p.sub > .frac .fn,p.sub > .frac .fd{padding:0 2px}
+p > .frac .fn,p.sub > .frac .fn{padding-bottom:.1em}
+p > .frac .fd,p.sub > .frac .fd{padding-top:.1em}
+/* 竖式分式与紧跟的点名（½AD）整段不可断 */
+span.nb{white-space:nowrap}
+/* 两行展示式（第二行只写「=0.5（m³），」）：两列栅格，左列空着，等号自然对齐 */
+.eqq{display:grid;grid-template-columns:auto auto;width:max-content;margin:6px auto 12px;
+     text-align:left;text-indent:0}
+.eqq>span{white-space:nowrap;padding:0 0 2px}
+.fqblock{display:table;margin:12px auto 14px}
+.fqblock .eq{text-align:left;text-indent:0;margin:5px 0}
+.bigrad{font-size:1.7em;line-height:1;vertical-align:-.12em;margin-right:2px}
+/* 5 章复习参考题第 6 题的填空表：4 行 × 8 列，首列是浅蓝行头、其余整格线留白给学生填 */
+table.ntab.t55{border:1px solid #a8bace;font-size:15px;line-height:1.9;margin:12px 0 16px}
+table.ntab.t55 th,table.ntab.t55 td{border:1px solid #a8bace;padding:7px 6px;
+text-align:center;font-weight:400;vertical-align:middle}
+table.ntab.t55 tbody th{background:#e6eef8;width:104px;font-weight:400;white-space:nowrap}
+table.ntab.t55 td{height:34px;min-width:56px}
+
+/* 选学章（7.3*）：标题编号旁与 sec-meta 里的「选学」小签。教材页脚注明
+   「标有 * 的内容为选学内容，不作考试要求」，页面只在页头提示一次。 */
+span.opt{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:2px;
+  background:#f1ece1;color:#8a6a30;font-size:11.5px;letter-spacing:.02em}
+
+/* ── 8.4 空间点线面位置关系 ─────────────────────────────────────────── */
+.rel{display:grid;grid-template-columns:auto 1fr;align-items:center;margin:10px 0 6px;padding-left:10px}
+.rel .lbl{padding-right:16px;white-space:nowrap}
+.rel .rows{border-left:1px solid #c6c6ce;padding-left:18px}
+.rel p{margin:3px 0;text-indent:0}
+p.rellast{text-indent:2em;margin:2px 0 16px}
+.box.think.side{float:right;clear:right;width:35%;margin:2px 0 16px 26px;padding:36px 16px 14px;font-size:.95em}
+.box.think.side p{line-height:1.8;margin:0}
+.figL{float:left;clear:left;width:52%;margin:6px 26px 12px 0;text-align:center}
+.figL figure.fig{margin:0}
+.figL p.figcap{margin:6px 0 0}
+
+/* ── 8.5 空间直线、平面的平行 ───────────────────────────────────────── */
+/* 节目开头的引子：教材把它整体右移成窄栏，读起来像题记 */
+p.intro{margin-left:6.2em;margin-bottom:18px}
+/* 色块里的图（观察/探究）：底色已换成色块底色，图注也留在色块内、字号跟随 */
+figure.fig.in{margin:14px 0 0}
+p.figcap.in{margin:6px 0 14px;text-indent:0}
+/* 两图并排、各带自己图注（8.5-12/13、8.5-14/15） */
+.figrow.nat .fc{text-align:center}
+
+/* ── 统计页（第九章）：均值上划线、大号求和号、样本数据栅格 ───────────── */
+span.ovl{position:relative;display:inline-block;text-indent:0;line-height:1.1}
+span.ovl::after{content:"";position:absolute;left:0;right:0;top:-.04em;border-top:1px solid currentColor}
+span.big{font-size:1.9em;line-height:1;vertical-align:-.24em;margin:0 1px}
+div.numgrid{margin:10px 0 14px}
+div.numgrid p{text-indent:0;margin:0 0 4px;text-align:center;font-size:15.5px;
+  font-family:"Cambria Math","Times New Roman",serif;letter-spacing:.02em}
+span.sg{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.02;margin:0 4px;font-style:normal}
+span.sg>sup,span.sg>sub{font-size:.6em;line-height:1;position:static;vertical-align:baseline}
+span.sg>span{font-size:1.45em;line-height:1}
+div.numgrid p.ngrp{text-align:left;font-family:inherit;font-size:15px;letter-spacing:0;margin:0 0 3px}
+.figside img{width:100%;height:auto;display:block;margin:0 auto}
+.figside{overflow:hidden}
+p:has(.frac){line-height:2.1}
+.figside figure.fig{width:100%;max-width:100%}
+div.fig2 p.figcap{margin:6px 0 0}
+figure.fig.sm{width:34%;margin-left:auto;margin-right:auto}
+figure.fig.sm img{width:100%;height:auto}
+
+/* ── 4.3 对数：设/因为/所以 三行左标右式、多行等式串 ───────────────── */
+div.deriv{display:grid;grid-template-columns:5.4em 1fr;align-items:baseline;
+  margin:5px 0;line-height:2.2}
+div.deriv>span:first-child{text-align:left}
+div.deriv>span:last-child{text-align:center}
+p.eqstack{width:max-content;max-width:100%;margin:8px auto;text-align:left;line-height:2.3}
+div.example p{line-height:2.3}
+
+/* ---------- 4.4 对数函数 ---------- */
+table.ntab.t44b{width:auto;margin:8px auto}
+table.ntab.t44b th,table.ntab.t44b td{padding:3px 2px;font-size:.95em;text-align:center;
+  min-width:34px;white-space:nowrap}
+table.ntab.t44b,table.ntab.t44b th,table.ntab.t44b td{border:1px solid #b9c6d4}
+table.ntab.t441,table.ntab.t443,table.ntab.t444,table.ntab.t445{width:auto;margin:0 auto}
+table.ntab.t441 th,table.ntab.t441 td{padding:3px 10px;text-align:center;min-width:52px}
+table.ntab.t443 th,table.ntab.t443 td,table.ntab.t444 th,table.ntab.t444 td,
+table.ntab.t445 th,table.ntab.t445 td{padding:3px 9px;text-align:center;min-width:58px}
+table.ntab.t441,table.ntab.t441 th,table.ntab.t441 td,
+table.ntab.t443,table.ntab.t443 th,table.ntab.t443 td,
+table.ntab.t444,table.ntab.t444 th,table.ntab.t444 td,
+table.ntab.t445,table.ntab.t445 th,table.ntab.t445 td{border:1px solid #b9c6d4}
+table.ntab.t441 th,table.ntab.t443 th,table.ntab.t444 th,table.ntab.t445 th{line-height:2.4}
+span.nw{white-space:nowrap}
+sub.lgf,sup.lgf{font-size:.62em}
+div.fig2 p.tabcap{text-align:center;margin:0 0 6px}
+div.fig2 table.ntab{margin:0 auto}
+
+/* ---------- 4.5 函数的应用（二） ---------- */
+figure.fig.md{width:46%;margin-left:auto;margin-right:auto}
+figure.fig.md img{width:100%;height:auto}
+table.ntab.t45a{width:auto;margin:0 auto}
+table.ntab.t45a th,table.ntab.t45a td{padding:3px 5px;font-size:.95em;text-align:center;
+  min-width:30px;white-space:nowrap}
+table.ntab.t45a,table.ntab.t45a th,table.ntab.t45a td{border:1px solid #b9c6d4}
+table.ntab.t45a tr:first-child th{background:#eaf2f8}
+table.ntab.t45q{width:auto;margin:8px auto}
+table.ntab.t45q th,table.ntab.t45q td{padding:3px 10px;font-size:.95em;text-align:center;
+  min-width:62px;white-space:nowrap}
+table.ntab.t45q,table.ntab.t45q th,table.ntab.t45q td{border:1px solid #b9c6d4}
+
+/* 5.1 批：页边绕排小图、归纳蓝字、特殊角双向填空表 */
+figure.fig.lft{float:left;width:18%;margin:2px 20px 6px 0;clear:none}
+p.law{color:#0b63b6;font-weight:600}
+table.ntab.t51{margin:14px auto;border-collapse:collapse}
+table.ntab.t51 th,table.ntab.t51 td{border:1px solid #b9c6d4;min-width:38px;
+padding:5px 6px;text-align:center;font-size:.94em}
+table.ntab.t51 th{background:#eaf2f8;font-weight:600;min-width:52px}
+
+/* 探究框内右浮图：框底色是淡绿，原图带底色需铺白再右浮 */
+div.figcell.r{float:right;margin:0 0 10px 18px}
+div.figcell.r img{background:#fff}
+
+/* 5.2：定义域表、练习填表 */
+table.ntab.t52{margin:12px auto;border-collapse:collapse}
+table.ntab.t52 th,table.ntab.t52 td{border:1px solid #b9c6d4;min-width:56px;
+padding:5px 8px;text-align:center;font-size:.94em}
+table.ntab.t52 th{background:#eaf2f8;font-weight:600}
+table.ntab.t52 tr:first-child th{min-width:74px}
+
+/* 坐标系类小图：教材原大 105–130pt，按 24% 宽居中 */
+figure.fig.xs{width:24%;margin:16px auto 18px}
+figure.fig.xs img{width:100%;height:auto}
+
+/* 5.2 批：框内图必须按容器缩放（原图 980px 会溢出被裁）、表格不撑满、蓝字小节名 */
+div.figcell.r{overflow:hidden}
+div.figcell.r img{width:100%;height:auto}
+table.ntab.t52{width:auto;min-width:300px;max-width:94%;margin-left:0}
+p.grp2{margin:16px 0 4px;font-weight:700;font-size:15px;color:#0a4f92}
+span.odot{font-family:"Cambria Math","Segoe UI Symbol","STIXGeneral",serif}
+
+/* 5.3 批：右绕排小图、七列填表、转化框图、右栏思考框 */
+figure.fig.rgt{float:right;width:24%;margin:2px 0 8px 22px;clear:right}
+figure.fig.rgt img{width:100%;height:auto}
+table.ntab.t53{width:auto;margin:14px 0;border-collapse:collapse}
+table.ntab.t53 th,table.ntab.t53 td{border:1px solid #b9c6d4;min-width:58px;
+padding:5px 6px;text-align:center;font-size:.94em}
+table.ntab.t53 tr th{background:#eaf2f8;font-weight:600}
+table.ntab.t53 tr:first-child th{min-width:44px}
+div.flow{margin:14px auto 6px;max-width:600px}
+div.flow .frow{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+div.flow .fbox{flex:1;border:1px solid #7fb3dd;color:#0b63b6;text-align:center;
+padding:6px 4px;font-size:14.5px;line-height:1.45;background:#f7fbfe}
+div.flow .farr{flex:0 0 128px;color:#555;font-size:13.5px;text-align:center}
+div.box.think.side{float:right;width:200px;margin:6px 0 12px 18px;clear:right}
+div.box.think.side .tag{font-size:13px}
+div.box.think.side p{font-size:14px;text-indent:0;margin:4px 0 0}
+
+/* 5.4 批：横贯版心的曲线图、编号小节名、多列值表 */
+figure.fig.wide{width:94%;margin:16px auto}
+figure.fig.wide img{width:100%;height:auto}
+p.num{font-weight:700;margin:20px 0 8px;font-size:16px}
+p.cpara{text-indent:2em;margin:0 0 10px}
+table.ntab.t54{width:auto;margin:12px auto;border-collapse:collapse}
+table.ntab.t54 th,table.ntab.t54 td{border:1px solid #b9c6d4;min-width:52px;
+padding:5px 8px;text-align:center;font-size:.94em}
+table.ntab.t54 th{background:#eaf2f8;font-weight:600}
+table.ntab.t54b{width:auto;min-width:420px;margin:12px auto;border-collapse:collapse}
+table.ntab.t54b th,table.ntab.t54b td{border:1px solid #b9c6d4;min-width:56px;
+padding:6px 8px;text-align:center;font-size:.94em;height:26px}
+table.ntab.t54b th{background:#eaf2f8;font-weight:600}
+table.ntab.t54c{width:auto;margin:12px auto;border-collapse:collapse}
+table.ntab.t54c th,table.ntab.t54c td{border:1px solid #b9c6d4;min-width:40px;
+padding:5px 6px;text-align:center;font-size:.94em}
+table.ntab.t54c th:first-child{background:#eaf2f8;font-weight:600;min-width:52px}
+table.ntab.t54b.wide5{min-width:520px}
+
+/* 5.5 批：带右标号的公式框、蓝底旁注框 */
+div.frow{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0}
+div.frow>div.fb{border:1px solid #a9c9e2;padding:9px 20px;text-align:center;line-height:2.4}
+div.frow>div.ft{flex:0 0 auto;white-space:nowrap;text-align:left;font-size:.9em;padding-left:8px;line-height:2.62}
+div.aside{background:#eef6fb;border:1px solid #a9c9e2;border-radius:10px;
+padding:12px 16px;font-size:.93em;line-height:1.9;margin:14px 0}
+div.aside.side{float:right;width:38%;clear:right;margin:6px 0 14px 18px}
+div.aside p{margin:0;text-indent:0}
+p.ftag{text-align:right;font-size:.9em;margin:-6px 6px 12px 0}
+
+/* ---------- 竖排方程组（高中补丁） ----------
+ * section_page.css 里 span.sys .br 是 1.5em / scaleX(.7)，在 17px 正文、两行 0.78em 式子下
+ * 大括号只罩住一行半。高中页的方程组出现在 2.3、2.4 这类解析几何节里较多，按 2.1em 放大，
+ * 并让 br 竖向拉满 .ln 的高度，使它真正包住两行。
+ */
+span.sys .br{font-size:3.7em;line-height:0;align-self:center;display:flex;align-items:center;transform:scaleX(.8);margin-right:2px}
+
+
+/* ── 排列数／组合数符号 A_n^m、C_n^m ────────────────────────────────────────
+   教材把下标 n 与上标 m 竖排叠在 A／C 的右上方（同一列），不是左右错开。
+   .perm 里紧跟的 .ix 是一列两行的上下标容器，上下标各占一行。 */
+/* 上下标各占一行会把行内盒变成 inline-block，段落的 text-align:justify 就会在
+   它两侧摊开字距（实测一处能摊出两字宽的空隙）；所以坚持用行内 sup/sub，
+   靠负边距让下标回到上标正下方，纵向叠成教材那样的一列。 */
+.perm{white-space:nowrap}
+.perm sup{font-size:.66em;line-height:0;vertical-align:.56em;margin-right:-.30em}
+.perm sub{font-size:.66em;line-height:0;vertical-align:-.24em}
+/* 上下标本身不止一个字（m−1、n−m、n−m）时不回拽，否则两行互相压字 */
+.perm sup.w{margin-right:0}
+
+
+
+
+
+
+/* 事件的对立（上划线）：行内文字的上划线直接用 text-decoration 画，
+   比 .ovl 的 ::after 稳（后者在带下标的组合符号上会左右偏移）。 */
+span.bar{text-decoration:overline;text-decoration-thickness:1px}
+</style></head><body>
+<div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · 必修第一册</span>
+<span style="color:#c9c9d0">/</span><span>第三章 函数的概念与性质</span>
+<div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>3.1 函数的概念及其表示</div></div></div>
+<div class="wrap">
+<nav class="toc"><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第一章 集合与常用逻辑用语</span><em>　5 节</em></summary><div class="ubody">
+<a href="math-a-g1a-1-1.html"><span class="n">1.1</span>集合的概念</a>
+<a href="math-a-g1a-1-2.html"><span class="n">1.2</span>集合间的基本关系</a>
+<a href="math-a-g1a-1-3.html"><span class="n">1.3</span>集合的基本运算</a>
+<a href="math-a-g1a-1-4.html"><span class="n">1.4</span>充分条件与必要条件</a>
+<a href="math-a-g1a-1-5.html"><span class="n">1.5</span>全称量词与存在量词</a>
+<a href="math-a-g1a-1-sum.html"><span class="n">◆</span>小结 · 复习参考题</a>
+</div></details>
+<details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第二章 一元二次函数、方程和不等式</span><em>　3 节</em></summary><div class="ubody">
+<a href="math-a-g1a-2-1.html"><span class="n">2.1</span>等式性质与不等式性质</a>
+<a href="math-a-g1a-2-2.html"><span class="n">2.2</span>基本不等式</a>
+<a href="math-a-g1a-2-3.html"><span class="n">2.3</span>二次函数与一元二次方程、不等式</a>
+<a href="math-a-g1a-2-sum.html"><span class="n">◆</span>小结 · 复习参考题</a>
+</div></details>
+<details class="grp open" open><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第三章 函数的概念与性质</span><em>　4 节</em></summary><div class="ubody">
+<a href="math-a-g1a-3-1.html" class="on"><span class="n">3.1</span>函数的概念及其表示</a>
+<a href="math-a-g1a-3-2.html"><span class="n">3.2</span>函数的基本性质</a>
+<a href="math-a-g1a-3-3.html"><span class="n">3.3</span>幂函数</a>
+<a href="math-a-g1a-3-4.html"><span class="n">3.4</span>函数的应用（一）</a>
+<a href="math-a-g1a-3-sum.html"><span class="n">◆</span>小结 · 复习参考题</a>
+</div></details>
+<details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第四章 指数函数与对数函数</span><em>　5 节</em></summary><div class="ubody">
+<a href="math-a-g1a-4-1.html"><span class="n">4.1</span>指数</a>
+<a href="math-a-g1a-4-2.html"><span class="n">4.2</span>指数函数</a>
+<a href="math-a-g1a-4-3.html"><span class="n">4.3</span>对数</a>
+<a href="math-a-g1a-4-4.html"><span class="n">4.4</span>对数函数</a>
+<a href="math-a-g1a-4-5.html"><span class="n">4.5</span>函数的应用（二）</a>
+<a href="math-a-g1a-4-sum.html"><span class="n">◆</span>小结 · 复习参考题</a>
+</div></details>
+<details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第五章 三角函数</span><em>　7 节</em></summary><div class="ubody">
+<a href="math-a-g1a-5-1.html"><span class="n">5.1</span>任意角和弧度制</a>
+<a href="math-a-g1a-5-2.html"><span class="n">5.2</span>三角函数的概念</a>
+<a href="math-a-g1a-5-3.html"><span class="n">5.3</span>诱导公式</a>
+<a href="math-a-g1a-5-4.html"><span class="n">5.4</span>三角函数的图象与性质</a>
+<a href="math-a-g1a-5-5.html"><span class="n">5.5</span>三角恒等变换</a>
+<a href="math-a-g1a-5-6.html"><span class="n">5.6</span>函数 y=Asin（ωx＋φ）</a>
+<a href="math-a-g1a-5-7.html"><span class="n">5.7</span>三角函数的应用</a>
+<a href="math-a-g1a-5-sum.html"><span class="n">◆</span>小结 · 复习参考题</a>
+</div></details></nav>
+<article>
+<h1 class="sec"><span class="num">3.1</span>函数的概念及其表示</h1>
+<div class="sec-meta">必修第一册 · 第三章 函数的概念与性质 · 教材 第 67–81 页</div>
+<p>在初中我们已经接触过函数的概念，知道函数是刻画变量之间对应关系的数学模型和工具．例如，正方形的周长l与边长x的对应关系是l=4x，而且对于每一个确定的x都有唯一的l与之对应，所以l是x的函数．这个函数与正比例函数y=4x相同吗？又如，你能用已有的函数知识判断y=x与y=<span class="frac"><span class="fn">x<sup>2</sup></span><span class="fd">x</span></span>是否相同吗？要解决这些问题，就需要进一步学习函数概念．</p>
+<h2 class="sub"><img class="h2img" src="img/h2-p67-3_1_1.png" alt="3.1.1"></h2>
+<p>先分析以下问题．</p>
+<p><span class="qno">问题 1</span>某“复兴号”高速列车加速到350 km/h后保持匀速运行半小时．这段时间内，列车行进的路程s（单位：km）与运行时间t（单位：h）的关系可以表示为s=350t．</p>
+<div class="figside fit"><figure class="fig"><img src="img/fig-p67-374-396.png" alt="教材插图"></figure></div>
+<p>这里，t和s是两个变量，而且对于t的每一个确定的值，s都有唯一确定的值与之对应，所以s是t的函数．</p>
+<div class="box think"><div class="tag">思考</div>
+<p>有人说：“根据对应关系s=350t，这趟列车加速到350 km/h后，运行1 h就前进了350 km．”你认为这个说法正确吗？</p>
+</div>
+<p>根据问题1的条件，我们不能判断列车以350 km/h运行半小时后的情况，所以上述说法不正确．显然，其原因是没有关注到t的变化范围．</p>
+<p>下面用更精确的语言表示问题1中s与t的对应关系．</p>
+<p>列车行进的路程s与运行时间t的对应关系是 </p>
+<p class="eq">s=350t．<span class="tag">①</span></p>
+<p>其中，t的变化范围是数集A<sub>1</sub>=｛t|0≤t≤0.5｝，s的变化范围是数集B<sub>1</sub>=｛s|0≤s≤175｝．对于数集A<sub>1</sub>中的任一时刻t，按照对应关系①，在数集B<sub>1</sub>中都有唯一确定的路程s和它对应．</p>
+<p><span class="qno">问题 2</span>某电气维修公司要求工人每周工作至少1天，至多6天．如果公司确定的工资标准是每人每天350元，而且每周付一次工资，那么你认为该怎样确定一个工人每周的工资？一个工人的工资w（单位：元）是他工作天数d的函数吗？</p>
+<p>显然，工资w是一周工作天数d的函数，其对应关系是</p>
+<p class="eq">w=350d．<span class="tag">②</span></p>
+<p>其中，d的变化范围是数集A<sub>2</sub>=｛1，2，3，4，5，6｝，w的变化范围是数集B<sub>2</sub>=｛350，700，1050，1400，1750，2100｝．对于数集A<sub>2</sub>中的任一个工作天数d，按照对应关系②，在数集B<sub>2</sub>中都有唯一确定的工资w与它对应．</p>
+<aside class="note"><b>想一想</b>问题1和问题2中的函数有相同的对应关系，你认为它们是同一个函数吗？为什么？</aside>
+<p><span class="qno">问题 3</span>图 3.1-1 是某市某日的空气质量指数（Air Quality Index，简称 AQI）变化图．如何根据该图确定这一天内任一时刻 t h 的空气质量指数（AQI）的值 I？你认为这里的 I 是 t 的函数吗？</p>
+<figure class="fig"><img src="img/aqi31.png" alt="图 3.1-1"></figure>
+<p class="figcap">图 3.1-1</p>
+<p>从图3.1-1中的曲线可知，t的变化范围是数集A<sub>3</sub>=｛t|0≤t≤24｝，AQI的值I都在数集B<sub>3</sub>=｛I|0&lt;I&lt;150｝中．对于数集A<sub>3</sub>中的任一时刻t，按照图3.1-1中曲线所给定的对应关系，在数集B<sub>3</sub>中都有唯一确定的AQI的值I与之对应．因此，这里的I是t的函数．</p>
+<aside class="note"><b>想一想</b>你能根据图3.1-1找到中午12时的AQI的值吗？</aside>
+<p><span class="qno">问题 4</span>国际上常用恩格尔系数 r（r=<span class="frac"><span class="fn">食物支出金额</span><span class="fd">总支出金额</span></span>×100%）反映一个地区人民生活质量的高低，恩格尔系数越低，生活质量越高．表 3.1-1 是我国城镇居民恩格尔系数变化情况．</p>
+<table class="ntab mtx dense"><caption>表 3.1-1　我国城镇居民恩格尔系数变化情况</caption><tbody><tr><th>年份 y</th><td>2012&nbsp;2013&nbsp;2014&nbsp;2015&nbsp;2016&nbsp;2017&nbsp;2018&nbsp;2019&nbsp;2020&nbsp;2021</td></tr><tr><th>恩格尔系数 r（%）</th><td>32.0&nbsp;30.1&nbsp;30.0&nbsp;29.7&nbsp;29.3&nbsp;28.6&nbsp;27.7&nbsp;27.6&nbsp;29.2&nbsp;28.6</td></tr></tbody></table>
+<p>你认为按表3.1-1给出的对应关系，恩格尔系数r是年份y的函数吗？如果是，你会用怎样的语言来刻画这个函数？</p>
+<p>这里，y的取值范围是数集A<sub>4</sub>=｛2012，2013，2014，2015，2016，2017，2018，2019，2020，2021｝；根据恩格尔系数的定义可知，r的取值范围是数集B<sub>4</sub>=｛r|0&lt;r≤1｝．对于数集A<sub>4</sub>中的任意一个年份y，根据表3.1-1所给定的对应关系，在数集B<sub>4</sub>中都有唯一确定的恩格尔系数r与之对应．所以，r是y的函数．</p>
+<div class="box sum"><div class="tag">归纳</div><p>上述问题1～问题4中的函数有哪些共同特征？由此你能概括出函数概念的本质特征吗？</p></div>
+<p>上述问题的共同特征有：</p>
+<p class="sub">（1）都包含两个非空数集，用A，B来表示；</p>
+<p class="sub">（2）都有一个对应关系；</p>
+<p class="sub">（3）尽管对应关系的表示方法不同，但它们都有如下特性：对于数集A中的任意一个数x，按照对应关系，在数集B中都有唯一确定的数y和它对应．</p>
+<p>事实上，除解析式、图象、表格外，还有其他表示对应关系的方法．为了表示方便，我们引进符号f统一表示对应关系．</p>
+<p>一般地，设A，B是非空的实数集，如果对于集合A中的任意一个数x，按照某种确定的对应关系f，在集合B中都有唯一确定的数y和它对应，那么就称f：A→B为从集合A到集合B的一个函数（function），</p>
+<p class="eq">y=f(x)，x∈A．</p>
+<p>其中，x叫做自变量，x的取值范围A叫做函数的定义域（domain）；与x的值相对应的y值叫做函数值，函数值的集合｛f（x）|x∈A｝叫做函数的值域（range）．</p>
+<aside class="note"><b>想一想</b>17世纪后期，德国数学家莱布尼茨第一次将“function”一词作为专门的数学术语；19世纪，李善兰首次将function翻译成“函数”．</aside>
+<p>显然，值域是集合B的子集．在问题1与问题2中，值域就是B<sub>1</sub>和B<sub>2</sub>；在问题3中，值域是数集B<sub>3</sub>的真子集；在问题4中，值域C<sub>4</sub>=｛0.32，0.301，0.3，0.297，0.293，0.286，0.277，0.276，0.292｝，是数集B<sub>4</sub>=｛r|0<r≤1｝的真子集．</p>
+<p>我们所熟悉的一次函数y=ax+b（a≠0）的定义域是R，值域也是R．对应关系f把R中的任意一个数x，对应到R中唯一确定的数ax+b（a≠0）．</p>
+<p>二次函数 y=ax<sup>2</sup>+bx+c（a≠0）的定义域是 R，值域是 B．当 a&gt;0 时，B={y|y≥<span class="frac"><span class="fn">4ac−b<sup>2</sup></span><span class="fd">4a</span></span>}；当 a&lt;0 时，B={y|y≤<span class="frac"><span class="fn">4ac−b<sup>2</sup></span><span class="fd">4a</span></span>}．对应关系 f 把 R 中的任意一个数 x，对应到 B 中唯一确定的数 ax<sup>2</sup>+bx+c（a≠0）．</p>
+<div class="box think"><div class="tag">思考</div>
+<p>反比例函数y=<span class="frac"><span class="fn">k</span><span class="fd">x</span></span>（k≠0）的定义域、对应关系和值域各是什么？请用函数定义描述这个函数．</p>
+</div>
+<div class="example"><p><span class="no">例1</span><span class="stem">函数的解析式是舍弃问题的实际背景而抽象出来的，它所反映的两个量之间的对应关系，可以广泛地用于刻画一类事物中的变量关系和规律．例如，正比例函数y=kx（k≠0）可以用来刻画匀速运动中路程与时间的关系、一定密度的物体的质量与体积的关系、圆的周长与半径的关系等．</span></p></div>
+<p>试构建一个问题情境，使其中的变量关系可以用解析式y=x（10-x）来描述．</p>
+<p class="sol"><span class="lead">解：</span>把y=x（10-x）看成二次函数，那么它的定义域是R，值域是B=｛y|y≤25｝．对应关系f把R中的任意一个数x，对应到B中唯一确定的数x（10-x）．</p>
+<p>如果对x的取值范围作出限制，例如x∈｛x|0&lt;x&lt;10｝，那么可以构建如下情境：长方形的周长为20，设一边长为x，面积为y，那么y=x（10-x）．</p>
+<p>其中，x的取值范围是A=｛x|0&lt;x&lt;10｝，y的取值范围是B=｛y|0&lt;y≤25｝．对应关系f把每一个长方形的边长x，对应到唯一确定的面积x（10-x）．</p>
+<div class="box explore"><div class="tag">探究</div>
+<p>构建其他可用解析式y=x（10-x）描述其中变量关系的问题情境．</p>
+</div>
+<h2 class="sub practice">练习</h2>
+<p>1. 一枚炮弹发射后，经过 26 s 落到地面击中目标．炮弹的射高为 845 m，且炮弹距地面的高度 h（单位：m）与时间 t（单位：s）的关系为</p>
+<p class="eq">h=130t−5t<sup>2</sup>．<span class="tag">①</span></p>
+<p>求①所表示的函数的定义域与值域，并用函数的定义描述这个函数．</p>
+<p class="sub">2.某日8时至次日8时（次日的时间前加0表示）某市的温度走势如图所示．</p>
+<p class="sub">（1）求对应关系为图中曲线的函数的定义域与值域；</p>
+<p class="sub">（2）根据图象，求这一天12时所对应的温度．</p>
+<figure class="fig"><img src="img/temp31.png" alt="（第 2 题）"></figure>
+<p class="figcap">（第 2 题）</p>
+<p>3. 集合 A，B 与对应关系 f 如下图所示：</p>
+<figure class="fig"><figure class="fig"><img src="img/fig-p71-241-240.png" alt="教材插图"></figure></figure>
+<p class="figcap">（第 3 题）</p>
+<p>f：A→B是否为从集合A到集合B的函数？如果是，那么定义域、值域与对应关系各是什么？</p>
+<p class="sub">4.构建一个问题情境，使其中的变量关系能用解析式y=√x来描述．</p>
+<p>研究函数时常会用到区间的概念．</p>
+<p>设a，b是两个实数，而且a&lt;b．我们规定：</p>
+<p class="sub">（1）满足不等式a≤x≤b的实数x的集合叫做闭区间，表示为［a，b］；</p>
+<p class="sub">（2）满足不等式a&lt;x&lt;b的实数x的集合叫做开区间，表示为（a，b）；</p>
+<p class="sub">（3）满足不等式a≤x&lt;b或a&lt;x≤b的实数x的集合叫做半开半闭区间，分别表示为［a，b），（a，b］．</p>
+<p>这里的实数a与b都叫做相应区间的端点．</p>
+<p>这些区间的几何表示如表3.1-2所示．在数轴表示时，用实心点表示包括在区间内的端点，用空心点表示不包括在区间内的端点．</p>
+<table class="ntab mtx"><caption>表 3.1-2</caption><thead><tr><th>区间</th><th>数轴表示</th></tr></thead><tbody><tr><td>［a，b］</td><td><img class="axis" src="img/ax312-1.png" alt="数轴"></td></tr><tr><td>（a，b）</td><td><img class="axis" src="img/ax312-2.png" alt="数轴"></td></tr><tr><td>［a，b）</td><td><img class="axis" src="img/ax312-3.png" alt="数轴"></td></tr><tr><td>（a，b］</td><td><img class="axis" src="img/ax312-4.png" alt="数轴"></td></tr></tbody></table>
+<p>实数集R可以用区间表示为（-∞，+∞），“∞”读作“无穷大”，“-∞”读作“负无穷大”，“+∞”读作“正无穷大”．</p>
+<p>满足x≥a，x&gt;a，x≤b，x&lt;b的实数x的集合，可以用区间分别表示为［a，+∞），（a，+∞），（-∞，b］，（-∞，b）．这些区间的几何表示如表3.1-3所示．</p>
+<table class="ntab mtx"><caption>表 3.1-3</caption><thead><tr><th>区间</th><th>数轴表示</th></tr></thead><tbody><tr><td>［a，+∞）</td><td><img class="axis" src="img/ax313-1.png" alt="数轴"></td></tr><tr><td>（a，+∞）</td><td><img class="axis" src="img/ax313-2.png" alt="数轴"></td></tr><tr><td>（−∞，b］</td><td><img class="axis" src="img/ax313-3.png" alt="数轴"></td></tr><tr><td>（−∞，b）</td><td><img class="axis" src="img/ax313-4.png" alt="数轴"></td></tr></tbody></table>
+<div class="example"><p><span class="no">例2</span><span class="stem">已知函数f（x）=√(x+3)+<span class="frac"><span class="fn">1</span><span class="fd">x+2</span></span>，</span></p></div>
+<aside class="note"><b>想一想</b>在函数定义中，我们用符号y=f（x）表示函数，其中f（x）表示x对应的函数值，而不是f乘x．</aside>
+<p class="sub">（1）求函数的定义域；</p>
+<p class="sub">（2）求f（-3），f（<span class="frac"><span class="fn">2</span><span class="fd">3</span></span>）的值；</p>
+<p class="sub">（3）当a&gt;0时，求f（a），f（a-1）的值．</p>
+<p>分析：函数的定义域通常由问题的实际背景确定．如果只给出解析式y=f（x），而没有指明它的定义域，那么函数的定义域就是指能使这个式子有意义的实数的集合．</p>
+<p class="sol"><span class="lead">解：</span>（1）使根式√(x+3)有意义的实数x的集合是｛x|x≥-3｝，使分式<span class="frac"><span class="fn">1</span><span class="fd">x+2</span></span>有意义的实数x的集合是｛x|x≠-2｝．所以，这个函数的定义域是｛x|x≥-3｝∩｛x|x≠-2｝=｛x|x≥-3，且x≠-2｝，即［-3，-2）∪（-2，+∞）．</p>
+<p>（2）将 −3 与 <span class="frac"><span class="fn">2</span><span class="fd">3</span></span> 代入解析式，有</p>
+<p class="eq">f(−3)=√(−3+3)+<span class="frac"><span class="fn">1</span><span class="fd">−3+2</span></span>=0−1=−1，</p>
+<p class="eq">f(<span class="frac"><span class="fn">2</span><span class="fd">3</span></span>)=√(<span class="frac"><span class="fn">2</span><span class="fd">3</span></span>+3)+<span class="frac"><span class="fn">1</span><span class="fd"><span class="frac"><span class="fn">2</span><span class="fd">3</span></span>+2</span></span>=√<span class="frac"><span class="fn">11</span><span class="fd">3</span></span>+<span class="frac"><span class="fn">3</span><span class="fd">8</span></span>=<span class="frac"><span class="fn">√33</span><span class="fd">3</span></span>+<span class="frac"><span class="fn">3</span><span class="fd">8</span></span>．</p>
+<p class="sub">（3）因为a&gt;0，所以f（a），f（a-1）有意义．</p>
+<p>f(a)=√(a+3)+<span class="frac"><span class="fn">1</span><span class="fd">a+2</span></span>；f(a−1)=√(a−1+3)+<span class="frac"><span class="fn">1</span><span class="fd">a−1+2</span></span>=√(a+2)+<span class="frac"><span class="fn">1</span><span class="fd">a+1</span></span>．</p>
+<p>由函数的定义可知，一个函数的构成要素为：定义域、对应关系和值域．因为值域是由定义域和对应关系决定的，所以，如果两个函数的定义域相同，并且对应关系完全一致，即相同的自变量对应的函数值也相同，那么这两个函数是同一个函数．</p>
+<p>两个函数如果仅有对应关系相同，但定义域不相同，那么它们不是同一个函数．例如，前面的问题1和问题2中，尽管两个函数的对应关系都是y=350x，但它们的定义域不相同，因此它们不是同一个函数；同时，它们的定义域都不是R，而是R的真子集，因此它们与正比例函数y=350x（x∈R）也不是同一个函数．</p>
+<p>此外，函数u=t<sup>2</sup>，t∈（-∞，+∞），x=y<sup>2</sup>，y∈（-∞，+∞）与y=x<sup>2</sup>，x∈（-∞，+∞），虽然表示它们的字母不同，但因为它们的对应关系和定义域相同，所以它们是同一个函数．</p>
+<div class="example"><p><span class="no">例3</span><span class="stem">下列函数中哪个与函数y=x是同一个函数？</span></p></div>
+<p>（1）y=(√x)<sup>2</sup>；　　　　（2）u=∛(v<sup>3</sup>)；</p>
+<p>（3）y=√(x<sup>2</sup>)；　　　　（4）m=<span class="frac"><span class="fn">n<sup>2</sup></span><span class="fd">n</span></span>．</p>
+<p class="sol"><span class="lead">解：</span>（1）y=（√x）<sup>2</sup>=x（x∈｛x|x≥0｝），它与函数y=x（x∈R）虽然对应关系相同，但是定义域不相同，所以这个函数与函数y=x（x∈R）不是同一个函数．</p>
+<aside class="note"><b>想一想</b>也可以利用信息技术画出例3中四个函数的图象，根据图象进行判断．</aside>
+<p>（2）u=∛(v<sup>3</sup>)=v（v∈R），它与函数 y=x（x∈R）不仅对应关系相同，而且定义域也相同，所以这个函数与函数 y=x（x∈R）是同一个函数．</p>
+<p>（3）y=√(x<sup>2</sup>)=|x|=<span class="pw"><span class="br" style="transform:scaleY(1.64)">{</span><span class="ln">−x，x&lt;0，<br>x，x≥0，</span></span>　它与函数 y=x（x∈R）</p>
+<p>的定义域都是实数集 R，但是当 x&lt;0 时，它的对应关系与函数 y=x（x∈R）不相同．所以这个函数与函数 y=x（x∈R）不是同一个函数．</p>
+<p>（4）m=<span class="frac"><span class="fn">n<sup>2</sup></span><span class="fd">n</span></span>=n（n∈{n|n≠0}），它与函数 y=x（x∈R）</p>
+<p>的对应关系相同但定义域不相同．所以这个函数与函数 y=x（x∈R）不是同一个函数．</p>
+<div class="box think"><div class="tag">思考</div>
+<p>至此，我们在初中学习的基础上，运用集合语言和对应关系刻画了函数，并引进了符号y=f（x），明确了函数的构成要素．比较函数的这两种定义，你对函数有什么新的认识？</p>
+</div>
+<h2 class="sub practice">练习</h2>
+<p class="sub">1.求下列函数的定义域：</p>
+<p class="sub">（1）f（x）=<span class="frac"><span class="fn">1</span><span class="fd">4x+7</span></span>；     （2）f（x）=√(1-x)+√(x+3)-1．</p>
+<p class="sub">2.已知函数f（x）=3x<sup>3</sup>+2x，</p>
+<p class="sub">（1）求f（2），f（-2），f（2）+f（-2）的值；</p>
+<p class="sub">（2）求f（a），f（-a），f（a）+f（-a）的值．</p>
+<p class="sub">3.判断下列各组中的函数是否为同一个函数，并说明理由：</p>
+<p class="sub">（1）表示炮弹飞行高度h与时间t关系的函数h=130t-5t<sup>2</sup>和二次函数y=130x-5x<sup>2</sup>；</p>
+<p class="sub">（2）f（x）=1和g（x）=x<sup>0</sup>．</p>
+<p class="side">函数图象既可以是光滑的曲线，也可以是直线、折线、离散的点等．那么判断一个图形是不是函数图象的依据是什么？</p>
+<h2 class="sub"><img class="h2img" src="img/h2-p74-3_1_2.png" alt="3.1.2"></h2>
+<p>我们在初中已经接触过函数的三种表示法：解析法、列表法和图象法．</p>
+<p>解析法，就是用解析式表示两个变量之间的对应关系，如3.1.1的问题1、2．</p>
+<p>列表法，就是列出表格来表示两个变量之间的对应关系，如3.1.1的问题4．</p>
+<p>图象法，就是用图象表示两个变量之间的对应关系，如3.1.1的问题3．</p>
+<p>这三种方法是常用的函数表示法．</p>
+<div class="example"><p><span class="no">例4</span><span class="stem">某种笔记本的单价是5元，买x（x∈｛1，2，3，4，5｝）个笔记本需要y元．试用函数的三种表示法表示函数y=f（x）．</span></p></div>
+<p class="sol"><span class="lead">解：</span>这个函数的定义域是数集｛1，2，3，4，5｝．</p>
+<p>用解析法可将函数 y=f(x) 表示为</p>
+<p class="eq">y=5x，x∈{1，2，3，4，5}．</p>
+<p>用列表法可将函数y=f（x）表示为</p>
+<table class="ntab mtx"><tr><th class="rh">笔记本数 x</th><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">4</td><td class="num">5</td></tr><tr><th class="rh">钱数 y</th><td class="num">5</td><td class="num">10</td><td class="num">15</td><td class="num">20</td><td class="num">25</td></tr></table>
+<p>用图象法可将函数 y=f(x) 表示为图 3.1-2．</p>
+<figure class="fig"><figure class="fig"><img src="img/fig-p74-176-624.png" alt="教材插图"></figure></figure>
+<p class="figcap">图 3.1-2</p>
+<div class="box think"><div class="tag">思考</div>
+<p class="sub">（1）比较函数的三种表示法，它们各自的特点是什么？</p>
+<p class="sub">（2）所有函数都能用解析法表示吗？请你举出实例加以说明．</p>
+</div>
+<div class="example"><p><span class="no">例5</span><span class="stem">画出函数y=|x|的图象．</span></p></div>
+<p>解：由绝对值的概念，我们有</p>
+<p class="eq">y=<span class="pw"><span class="br" style="transform:scaleY(1.64)">{</span><span class="ln">−x，x&lt;0，<br>x，x≥0．</span></span></p>
+<p>所以，函数 y=|x| 的图象如图 3.1-3 所示．</p>
+<figure class="fig"><img src="img/fig-p75-412-152.png" alt="教材插图"></figure>
+<p class="figcap">图 3.1-3</p>
+<p>像例 5 中 y=<span class="pw"><span class="br" style="transform:scaleY(1.64)">{</span><span class="ln">−x，x&lt;0，<br>x，x≥0</span></span> 这样的函数称为分段函数．生活中，有很多可以用分段函数描述的实际问题，如出租车的计费、个人所得税纳税额等．</p>
+<div class="example"><p><span class="no">例6</span><span class="stem">给定函数f（x）=x+1，g（x）=（x+1）<sup>2</sup>，x∈R，</span></p></div>
+<p class="sub">（1）在同一直角坐标系中画出函数f（x），g（x）的图象；</p>
+<p class="sub">（2）x∈R，用M（x）表示f（x），g（x）中的最大者，记为M（x）=max｛f（x），g（x）｝．</p>
+<p>例如，当x=2时，M（2）=max｛f（2），g（2）｝=max｛3，9｝=9．</p>
+<p>请分别用图象法和解析法表示函数M（x）．</p>
+<p class="sol"><span class="lead">解：</span>（1）在同一直角坐标系中画出函数f（x），g（x）的图象（图3.1-4）．</p>
+<figure class="fig"><img src="img/fig-p75-71-520.png" alt="教材插图"></figure>
+<p class="figcap">图 3.1-4</p>
+<figure class="fig"><img src="img/fig-p75-331-520.png" alt="教材插图"></figure>
+<p class="figcap">图 3.1-5</p>
+<p>（2）由图中函数取值的情况，结合函数 M(x) 的定义，可得函数 M(x) 的图象（图 3.1-5）．</p>
+<p>由（x+1）<sup>2</sup>=x+1，得x（x+1）=0．</p>
+<p>解得x=-1，或x=0．</p>
+<p>结合图 3.1-5，得出函数 M(x) 的解析式为</p>
+<p class="eq">M(x)=<span class="pw"><span class="br" style="transform:scaleY(2.26)">{</span><span class="ln">（x+1）<sup>2</sup>，x≤−1，<br>x+1，−1&lt;x≤0，<br>（x+1）<sup>2</sup>，x&gt;0．</span></span></p>
+<aside class="note"><b>想一想</b>你能用其他方法求出M（x）的解析式吗？</aside>
+<h2 class="sub practice">练习</h2>
+<div class="figside fit"><figure class="fig"><img src="img/fig-p76-435-188.png" alt="教材插图"></figure><p class="figcap">（第 1 题）</p></div>
+<p>1. 如图，把直截面半径为 25 cm 的圆柱形木头锯成直截面为矩形的木料，如果矩形的一边长为 x（单位：cm），面积为 y（单位：cm<sup>2</sup>），把 y 表示为 x 的函数．</p>
+<p class="sub">2.画出函数y=|x-2|的图象．</p>
+<p class="sub">3.给定函数f（x）=-x+1，g（x）=（x-1）<sup>2</sup>，x∈R，</p>
+<p>（1）画出函数 f(x)，g(x) 的图象；</p>
+<p class="sub">（2）x∈R，用m（x）表示f（x），g（x）中的最小者，记为m（x）=min｛f（x），g（x）｝，请分别用图象法和解析法表示函数m（x）．</p>
+<p>对于一个具体的问题，如果涉及函数，那么应当学会选择恰当的方法表示问题中的函数关系．</p>
+<div class="example"><p><span class="no">例7</span><span class="stem">表3.1-4是某校高一（1）班三名同学在高一学年度六次数学测试的成绩及班级平均分表．</span></p></div>
+<table class="ntab mtx dense"><caption>表 3.1-4</caption><thead><tr><th rowspan="2">姓　名</th><th colspan="6">测试序号</th></tr><tr><th>第1次</th><th>第2次</th><th>第3次</th><th>第4次</th><th>第5次</th><th>第6次</th></tr></thead><tbody><tr><th>王 伟</th><td>98&nbsp;87&nbsp;91&nbsp;92&nbsp;88&nbsp;95</td></tr><tr><th>张 城</th><td>90&nbsp;76&nbsp;88&nbsp;75&nbsp;86&nbsp;80</td></tr><tr><th>赵 磊</th><td>68&nbsp;65&nbsp;73&nbsp;72&nbsp;75&nbsp;82</td></tr><tr><th>班级平均分</th><td>88.2&nbsp;78.3&nbsp;85.4&nbsp;80.3&nbsp;75.7&nbsp;82.6</td></tr></tbody></table>
+<p>请你对这三位同学在高一学年的数学学习情况做一个分析．</p>
+<p class="sol"><span class="lead">解：</span>从表3.1-4中可以知道每位同学在每次测试中的成绩，但不太容易分析每位同学的成绩变化情况．如果将每位同学的“成绩”与“测试序号”之间的函数关系分别用图象（均为6个离散的点）表示出来，如图3.1-6，那么就能直观地看到每位同学成绩变化的情况，这对我们的分析很有帮助．</p>
+<p>从图3.1-6可以看到，王伟同学的数学学习成绩始终高于班级平均水平，学习情况比较稳定而且成绩优秀．张城同学的数学学习成绩不稳定，总是在班级平均水平上下波动，而且波动幅度较大．赵磊同学的数学学习成绩低于班级平均水平，但表示他成绩变化的图象呈上升趋势，表明他的数学成绩在稳步提高．</p>
+<figure class="fig"><figure class="fig"><img src="img/fig-p77-93-94.png" alt="教材插图"></figure></figure>
+<p class="figcap">图 3.1-6</p>
+<p class="side">为了更容易看出一个同学的学习情况，我们将表示每位同学成绩的函数图象（离散的点）用虚线连接．</p>
+<div class="example"><p><span class="no">例 8</span>依法纳税是每个公民应尽的义务，个人取得的所得应依照《中华人民共和国个人所得税法》向国家缴纳个人所得税（简称个税）．2019 年 1 月 1 日起，个税税额根据应纳税所得额、税率和速算扣除数确定，计算公式为</p></div>
+<p class="eq">个税税额=应纳税所得额×税率−速算扣除数．<span class="tag">①</span></p>
+<p>应纳税所得额的计算公式为</p>
+<p class="eq">应纳税所得额=综合所得收入额−基本减除费用−专项扣除−专项附加扣除−依法确定的其他扣除．<span class="tag">②</span></p>
+<p class="side">“综合所得”包括工资、薪金，劳务报酬，稿酬，特许权使用费；“专项扣除”包括居民个人按照国家规定的范围和标准缴纳的基本养老保险、基本医疗保险、失业保险等社会保险费和住房公积金等；“专项附加扣除”包括子女教育、继续教育、大病医疗、住房贷款利息或者住房租金、赡养老人等支出．</p>
+<p>其中，“基本减除费用”（免征额）为每年 60&nbsp;000 元．税率与速算扣除数见表 3.1-5．</p>
+<table class="ntab mtx"><caption>表 3.1-5</caption><thead><tr><th>级数</th><th>全年应纳税所得额所在区间</th><th>税率（%）</th><th>速算扣除数</th></tr></thead><tbody><tr><td>1</td><td>［0，36&nbsp;000］</td><td class="num">3</td><td class="num">0</td></tr><tr><td>2</td><td>（36&nbsp;000，144&nbsp;000］</td><td class="num">10</td><td class="num">2&nbsp;520</td></tr><tr><td>3</td><td>（144&nbsp;000，300&nbsp;000］</td><td class="num">20</td><td class="num">16&nbsp;920</td></tr><tr><td>4</td><td>（300&nbsp;000，420&nbsp;000］</td><td class="num">25</td><td class="num">31&nbsp;920</td></tr><tr><td>5</td><td>（420&nbsp;000，660&nbsp;000］</td><td class="num">30</td><td class="num">52&nbsp;920</td></tr><tr><td>6</td><td>（660&nbsp;000，960&nbsp;000］</td><td class="num">35</td><td class="num">85&nbsp;920</td></tr><tr><td>7</td><td>（960&nbsp;000，+∞）</td><td class="num">45</td><td class="num">181&nbsp;920</td></tr></tbody></table>
+<p>（1）设全年应纳税所得额为 t，应缴纳个税税额为 y，求 y=f(t)，并画出图象；</p>
+<p>（2）小王全年综合所得收入额为 117&nbsp;600 元，假定缴纳的基本养老保险、基本医疗保险、失业保险等社会保险费和住房公积金占综合所得收入额的比例分别是 8%，2%，1%，9%，专项附加扣除是 9&nbsp;600 元，依法确定其他扣除是 560 元，那么他全年应缴纳多少综合所得个税？</p>
+<p class="side">专项扣除、专项附加扣除之外，由国务院决定以扣除方式减少纳税的优惠政策规定的费用．</p>
+<p>分析：根据个税产生办法，可按下列步骤计算应缴纳个税税额：</p>
+<p class="sub">第一步，根据②计算出应纳税所得额 t；</p>
+<p class="sub">第二步，由 t 的值并根据表 3.1-5 得出相应的税率与速算扣除数；</p>
+<p class="sub">第三步，根据①计算出个税税额 y 的值．</p>
+<p>由于不同应纳税所得额t对应不同的税率与速算扣除数，所以y是t的分段函数．</p>
+<p>解：（1）根据表 3.1-5，可得函数 y=f(t) 的解析式为</p>
+<p class="eq">y=<span class="pw"><span class="br" style="transform:scaleY(4.74)">{</span><span class="ln">0.03t，0≤t≤36&nbsp;000，<br>0.1t−2&nbsp;520，36&nbsp;000&lt;t≤144&nbsp;000，<br>0.2t−16&nbsp;920，144&nbsp;000&lt;t≤300&nbsp;000，<br>0.25t−31&nbsp;920，300&nbsp;000&lt;t≤420&nbsp;000，<br>0.3t−52&nbsp;920，420&nbsp;000&lt;t≤660&nbsp;000，<br>0.35t−85&nbsp;920，660&nbsp;000&lt;t≤960&nbsp;000，<br>0.45t−181&nbsp;920，t&gt;960&nbsp;000．</span></span><span class="tag">③</span></p>
+<p>函数图象如图3.1-7所示．</p>
+<figure class="fig"><img src="img/fig-p78-178-380.png" alt="教材插图"></figure>
+<p class="figcap">图 3.1-7</p>
+<p>（2）根据②，小王全年应纳税所得额为</p>
+<p class="eq"><span class="eqblock">t=117&nbsp;600−60&nbsp;000−117&nbsp;600×（8%+2%+1%+9%）−9&nbsp;600−560<br>　=0.8×117&nbsp;600−70&nbsp;160<br>　=23&nbsp;920．</span></p>
+<p>将 t 的值代入③，得 y=0.03×23&nbsp;920=717.6．</p>
+<p>所以，小王应缴纳的综合所得个税税额为717.6元．</p>
+<h2 class="sub practice">练习</h2>
+<p class="sub">1.下图中哪几个图象与下述三件事分别吻合得最好？请你为剩下的那个图象写出一件事．</p>
+<p class="sub">（1）我离开家不久，发现自己把作业本忘在家里了，于是返回家里找到了作业本再上学；</p>
+<p class="sub">（2）我骑着车离开家后一路匀速行驶，只是在途中遇到一次交通堵塞，耽搁了一些时间；</p>
+<p class="sub">（3）我从家出发后，心情轻松，一路缓缓加速行进．</p>
+<figure class="fig"><img src="img/fig-p79-88-168.png" alt="教材插图"></figure>
+<p>（第1题）</p>
+<p class="sub">2.某市“招手即停”公共汽车的票价按下列规则制定：</p>
+<p class="sub">（1）5 km以内（含5 km），票价2元；</p>
+<p class="sub">（2）5 km以上，每增加5 km，票价增加1元（不足5 km的按5 km计算）．</p>
+<p>如果某条线路的总里程为20 km，请根据题意，写出票价与里程之间的函数解析式，并画出函数的图象．</p>
+<h2 class="sub">习题 3.1</h2>
+<p class="grp">复习巩固</p>
+<p class="sub">1.求下列函数的定义域：</p>
+<p>（1）f(x)=<span class="frac"><span class="fn">3x</span><span class="fd">x−4</span></span>；　　　　（2）f(x)=√(x<sup>2</sup>)；</p>
+<p>（3）f(x)=<span class="frac"><span class="fn">6</span><span class="fd">x<sup>2</sup>−3x+2</span></span>；　　　　（4）f(x)=<span class="frac"><span class="fn">√(4−x)</span><span class="fd">x−1</span></span>．</p>
+<p class="sub">2.下列哪一组中的函数f（x）与g（x）是同一个函数？</p>
+<p>（1）f(x)=x−1，g(x)=<span class="frac"><span class="fn">x<sup>2</sup></span><span class="fd">x</span></span>−1；</p>
+<p class="sub">（2）f（x）=x<sup>2</sup>，g（x）=（√x）<sup>4</sup>；</p>
+<p>（3）f(x)=x<sup>2</sup>，g(x)=∛(x<sup>6</sup>)．</p>
+<p class="sub">3.画出下列函数的图象，并说出函数的定义域、值域：</p>
+<p class="sub">（1）y=3x；（2）y=<span class="frac"><span class="fn">8</span><span class="fd">x</span></span>；</p>
+<p class="sub">（3）y=-4x+5；（4）y=x<sup>2</sup>-6x+7．</p>
+<p class="sub">4.已知函数f（x）=3x<sup>2</sup>-5x+2，求f（-√2），f（-a），f（a+3），f（a）+f（3）的值．</p>
+<p>5. 已知函数 f(x)=<span class="frac"><span class="fn">x+2</span><span class="fd">x−6</span></span>，</p>
+<p class="sub">（1）点（3，14）在f（x）的图象上吗？</p>
+<p class="sub">（2）当x=4时，求f（x）的值．</p>
+<p class="sub">（3）当f（x）=2时，求x的值．</p>
+<p class="sub">6.若f（x）=x<sup>2</sup>+bx+c，且f（1）=0，f（3）=0，求f（-1）的值．</p>
+<p>7. 画出下列函数的图象：</p>
+<p>（1）f(x)=<span class="pw"><span class="br" style="transform:scaleY(1.64)">{</span><span class="ln">0，x≤0，<br>1，x&gt;0；</span></span></p>
+<p class="grp">综合运用</p>
+<div class="figside fit"><figure class="fig"><img src="img/fig-p80-406-292.png" alt="教材插图"></figure><p class="figcap">（第 8 题）</p></div>
+<p>8. 如图，矩形的面积为 10．如果矩形的长为 x，宽为 y，对角线为 d，周长为 l，那么你能获得关于这些量的哪些函数？</p>
+<p>9. 一个圆柱形容器的底部直径是 d cm，高是 h cm．现在向容器内每秒注入某种溶液 v cm<sup>3</sup>．求容器内溶液的高度 x（单位：cm）关于</p>
+<p>注入溶液的时间 t（单位：s）的函数解析式，并写出函数的定义域和值域．</p>
+<p class="sub">10.一个老师用5分制对数学作业评分．一次作业中，第一小组同学按座位序号1，2，3，4，5，6的次序，得分依次是5，3，4，2，4，5．你会怎样表示这次作业的得分情况？用x，y分别表示序号和对应的得分，y是x的函数吗？如果是，那么它的定义域、值域和对应关系各是什么？</p>
+<p class="sub">11.函数r=f（p）的图象如图所示，</p>
+<p class="sub">（1）函数r=f（p）的定义域、值域各是什么？</p>
+<p class="sub">（2）r取何值时，只有唯一的p值与之对应？</p>
+<p class="side">图中，曲线 l 与直线 m 无限接近，但永不相交．</p>
+<figure class="fig"><figure class="fig"><img src="img/fig-p80-146-536.png" alt="教材插图"></figure></figure>
+<p class="figcap">（第 11 题）</p>
+<p class="sub">12.画出定义域为｛x|-3≤x≤8，且x≠5｝，值域为｛y|-1≤y≤2，y≠0｝的一个函数的图象．</p>
+<p class="sub">（1）将你的图象和其他同学的相比较，有什么差别吗？</p>
+<p class="sub">（2）如果平面直角坐标系中点P（x，y）的坐标满足-3≤x≤8，-1≤y≤2，那么其中哪些点不能在图象上？</p>
+<p class="sub">13.函数f（x）=［x］的函数值表示不超过x的最大整数，例如，［-3.5］=-4，［2.1］=2．当x∈（-2.5，3］时，写出函数f（x）的解析式，并画出函数的图象．</p>
+<p>14. 构建一个问题情境，使其中的变量关系能用解析式 y=<span class="frac"><span class="fn">1</span><span class="fd">2</span></span>ax<sup>2</sup>（a&gt;0）来描述．</p>
+<p class="grp">拓广探索</p>
+<p class="sub">15.如图所示，一座小岛距离海岸线上最近的点P的距离是2 km，从点P沿海岸正东12 km处有一个城镇．</p>
+<p class="sub">（1）假设一个人驾驶的小船的平均速度为3 km/h，步行的速度是5 km/h，t（单位：h）表示他从小岛到城镇的时间，x（单位：km）表示此人将船停在海岸处距点P的距离．请将t表示为x的函数．</p>
+<p class="sub">（2）如果将船停在距点P4 km处，那么从小岛到城镇要多长时间（精确到0.1 h）？</p>
+<figure class="fig"><img src="img/fig-p81-154-284.png" alt="教材插图"></figure>
+<p>（第15题）</p>
+<p>16. 给定数集 A=R，B=（−∞，0］，方程</p>
+<p class="eq">u<sup>2</sup>+2v=0．<span class="tag">①</span></p>
+<p>（1）任给 u∈A，对应关系 f 使方程①的解 v 与 u 对应，判断 v=f(u) 是否为函数；</p>
+<p class="sub">（2）任给v∈B，对应关系g使方程①的解u与v对应，判断u=g（v）是否为函数．</p>
+<p class="sub">17.探究是否存在函数f（x），g（x）满足条件：</p>
+<p class="sub">（1）定义域相同，值域相同，但对应关系不同；</p>
+<p class="sub">（2）值域相同，对应关系相同，但定义域不同．</p>
+<p class="sub">18.在一个展现人脑智力的综艺节目中，一位参加节目的少年能将圆周率π准确地记忆到小数点后面200位，更神奇的是，当主持人说出小数点后面的位数时，这位少年都能准确地说出该数位上的数字．如果记圆周率π小数点后第n位上的数字为y，那么你认为y是n的函数吗？</p>
+<p>如果是，请写出函数的定义域、值域与对应关系；如果不是，请说明理由．</p>
+<footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
+公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
+</article></div></body></html>
