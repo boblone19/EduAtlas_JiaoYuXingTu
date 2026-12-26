@@ -101,6 +101,21 @@ def _img(src: str) -> str:
     return src[:-4] + ".webp" if (Path(_IMG["dir"]) / src).with_suffix(".webp").exists() else src
 
 
+_IMG_SRC_RE = re.compile(r'(<img\b[^>]*?\bsrc=["\'])([^"\']+?\.png)(["\'])', re.IGNORECASE)
+
+
+def _img_html(html: str) -> str:
+    """富文本字段（box/p/note/raw 等手写 HTML 串）里的 <img src=.png> 也走 _img()。
+
+    结构化 fig 块在 fig() 里已替换；但 data/sections 里有些图直接写在
+    kind=box 的 html 字符串中，渲染时原样输出，需要在块渲染出口统一补一次。
+    没有同名 .webp 时 _img() 原样返回，故对未转换/阈值跳过的图零影响。
+    """
+    if not html or ".png" not in html:
+        return html
+    return _IMG_SRC_RE.sub(lambda m: m.group(1) + _img(m.group(2)) + m.group(3), html)
+
+
 def fig(d):
     """插图。width 三选一，按优先级：wpt（教材原宽，pt）> w（宽度档 70/80/86/92/98）> 不设（满栏）。
 
@@ -948,7 +963,7 @@ def build(book: dict, only: str | None = None) -> list[Path]:
             # 有正文重建数据：文字在前、原页扫图收进「对照教材原页」，字卡照旧在最后
             body = tx + orig_figs(sec) + char_cards(sec)
         else:
-            body = render_blocks(sec["blocks"]) + char_cards(sec)
+            body = _img_html(render_blocks(sec["blocks"])) + char_cards(sec)
         page = shell(
             home_href=book.get("home_href", "#"),
             home_label=book["home_label"],
