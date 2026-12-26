@@ -955,7 +955,9 @@ def tx_html(sec: dict) -> str:
                 out.append(f'<p class="tx tx-label">{segs_html(head, ren, xie)}</p>')
                 out.append(f'<p class="tx-note">{segs_html(tail, ren, xie)}</p>')
             else:
-                out.append(f'<p class="tx-note">{segs_html(b["segs"], ren, xie)}</p>')
+                # keep_fw：小字词表（「白色　雪白　米白　奶白」）的词间隔是全角空格，
+                # tidy 只对词表行保留它们，这里照原样落出来，不能当版面填充丢掉。
+                out.append(f'<p class="tx-note">{segs_html(b["segs"], ren, xie, keep_fw=True)}</p>')
         elif k == "glyph":
             # 生字行：字之间本来就带着 PDF 的对齐空格，靠 letter-spacing 排，别留空格。
             # 但「整块字都在本课字卡里 + 本节有实质正文」的那种是课文页页脚的会认/会写条，

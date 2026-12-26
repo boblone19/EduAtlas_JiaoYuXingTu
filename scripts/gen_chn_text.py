@@ -443,6 +443,13 @@ def line_obj(ln):
     chars = line_chars(ln)
     gaps = word_gaps(ln)
     plain = "".join(ch for ch, _ in chars)
+    # run 末尾挂着全角空白的词表行（二上园地四「白色／雪白／米白／奶白」那种一个 U+2003
+    # 当词间隔的排法）：净空当量出来往往只有一两处，`word_gaps` 的 1.2 字宽闸只认出一半，
+    # 剩下的词仍旧粘在一起。`spaced_seps` 自带「整行纯汉字 + ≥2 处间隔 + 至少三条且都
+    # 不超过 5 字」几道闸，认出来的比 `word_gaps` 全，才换用它。
+    seps = [(k, 1.0) for k in spaced_seps(ln, re.sub(r"\s", "", plain))]
+    if len(seps) > len(gaps):
+        gaps = seps
     items = []
     if gaps:
         # 按间隔把这一行切成几段，量每段几个字：段段单字是「生字条」（逐字等距排），
@@ -577,6 +584,88 @@ def word_gaps(ln):
     if any(g > 3.5 for g, _ in gaps):
         return []
     return [(k, round(g, 2)) for g, k in gaps if 1.2 <= g <= 3.5]
+
+
+SPC_CH = "\u0020\u00a0\u2002\u2003\u2009\u200a"
+
+
+def run_seps(ln):
+    """行内「词与词之间」的空白，按 **run 边界** 认 → [(空前的字数, 空白/字宽)]。
+
+    和 `word_gaps` 分工不同：那个量 run 之间的**净空当**，够 1.2 字宽才算词间隔。
+    可教材排词表常用一个全角空白（约 1.0 字宽），而且这个空白常常就挂在前一个 run 的
+    末尾（「从前\\u2003」+「喜鹊」），两个 run 紧贴、净空当是 0，按宽度永远量不出来——
+    二上园地四的「白色／雪白／米白／奶白」就是这么滚成一句的。这里改认「前一个 run 的
+    文本以空白结尾」：那是印出来的词间隔本身，不是版面对齐留下的填充。
+
+    只在 run 边界上断，绝不切 run 内部：词表里也有词被 PDF 拆进两个 run
+    （「从」+「前喜鹊」），按空白断不会切到词中间，也就不会切出「从前　喜　鹊」。
+
+    行内还有一道 >3.5 字宽的空白时返回空：那是多栏表格/课表（一上 9.3 笔画名称表、
+    9.4 偏旁表）被按 y 合成了一行，拆栏是 `table_marks` 的事，这里不碰。
+    """
+    rs = [r for r in sorted(ln.get("runs") or [], key=lambda r: r.get("x", 0.0))
+          if r.get("k") != "pinyin"]
+    ws = []
+    for r in rs:
+        t = r.get("t") or ""
+        # 字宽只拿「末尾不是空白」的 run 估：run 的 w 含尾随空白，拿它除字数会把
+        # 「从前\u2003」算成 3 个字宽，后面所有间隔跟着缩水。
+        if t and t[-1] not in SPC_CH:
+            ws.extend([r.get("w", 0.0) / len(t)] * len(t))
+    if not ws:
+        return []
+    ws.sort()
+    cw = ws[len(ws) // 2]
+    if not cw:
+        return []
+    out, n, prev = [], 0, None
+    for r in rs:
+        t = FILL.sub("", r.get("t") or "")
+        if not t:
+            continue
+        if prev is not None:
+            pt = prev.get("t") or ""
+            gap = (r.get("x", 0.0) - (prev.get("x", 0.0) + prev.get("w", 0.0))) / cw
+            if gap > 3.5:
+                return []
+            if (pt and pt[-1] in SPC_CH) or gap >= 0.95:
+                out.append((n, round(max(gap, 0.0), 2)))
+        n += len(t)
+        prev = r
+    return out
+
+
+def spaced_seps(ln, plain):
+    """这一行该在哪儿落全角空格 → 下标列表（词表用）。
+
+    只在「整行纯汉字、≥4 字」（`is_glyphish`：教材把并列词条横排就是这个样子）时启用，
+    再加两条闸，宁可放过不要错切：
+      · ≥2 处间隔——一处多半是生字条/田字格之间的间隙，不是词表；
+      · 分出来的条目里至少两条是两字以上——否则那是生字条「天　地　人」的节律。
+    """
+    if not is_glyphish(plain):
+        return []
+    seps = run_seps(ln)
+    if len(seps) < 2:
+        return []
+    idxs = [k for k, _ in seps]
+    items, start = [], 0
+    for k in idxs:
+        items.append(plain[start:k])
+        start = k
+    items.append(plain[start:])
+    items = [s for s in items if s]
+    if len(items) < 3:
+        return []
+    # 条目长度要像词，不能像句子：一行里出现 6 字以上的条目，多半是「词表 + 本课生字条」
+    # 被并进了同一行（二下园地三「…合唱团」后面跟着「识组文」这种），切开只会把
+    # 生字条尾巴拖进词表，整页更乱。这类一律放过，留原样。
+    if max(len(s) for s in items) > 5:
+        return []
+    if sum(1 for s in items if len(s) >= 2) < max(2, int(0.8 * len(items))):
+        return []
+    return idxs
 
 
 def is_glyph_row(rows, i):
@@ -1548,6 +1637,27 @@ def join_pages(blocks):
     return out + notes
 
 
+def keep_seps(b):
+    """这一块里的全角空格是**词条分隔**，不是版面填充 → 别在 tidy 里清掉。
+
+    园地词表常被排成小字行（`note`）：二上园地四的「白色　雪白　米白　奶白」四行、
+    三下园地七的八条成语。这些行不是生字行（`glyph` 才保留全角空格），按老规矩
+    一律清空格，四条词就粘成「白色雪白米白奶白」一句；所以这里按「行本身是不是
+    一串等长词条」放行：≥3 条、都不过 5 字、八成以上是两字以上。
+    """
+    if b.get("kind") not in ("note", "terms"):
+        return False
+    t = b.get("t") or ""
+    if "\u3000" not in t:
+        return False
+    items = [s for s in t.split("\u3000") if s]
+    if len(items) < 3:
+        return False
+    if max(len(s) for s in items) > 5:
+        return False
+    return sum(1 for s in items if len(s) >= 2) >= max(2, int(0.8 * len(items)))
+
+
 def tidy_section(blocks, marks=frozenset()):
     blocks = tidy_sec(join_pages(blocks), marks)
     for b in blocks:
@@ -1558,6 +1668,8 @@ def tidy_section(blocks, marks=frozenset()):
                 b["segs"] = fix_quotes(b["segs"])
         # 全角空格只剩生字行有用（「天　地　人」靠它分词），正文/儿歌/课后题里的都是版面填充
         if b["kind"] != "glyph":
+            if keep_seps(b):
+                continue
             if b["kind"] == "poem":
                 b["lines"] = [[[s.replace("\u3000", ""), p] for s, p in ln] for ln in b["lines"]]
             elif b.get("segs"):
