@@ -26,11 +26,13 @@ ROOT = Path(__file__).resolve().parent.parent
 HS_PDF_DIR = ROOT / "raw_material/senior-high-school/mathematics"
 PDF = HS_PDF_DIR / "人教版_普通高中教科书·数学（A版）必修 第一册.pdf"
 OUT = ROOT / "output/web/hs"
-# 通用壳 + 理科补丁：拆成两份后必须一起内联，且顺序不可颠倒（通用壳在前）。
-# 壳层只在这里拼一次，别在别处再抄一套样式（D-419）。
+# 通用壳 + 左栏目录 + 理科补丁：三份必须一起内联，且顺序不可颠倒（通用壳在前）。
+# 左栏目录（section_toc.css）与小学/初中节页共用同一份（D-499）：两边字体、圆角、
+# 当前项白卡、details 折叠都走这一处，高中再抄一套必然漂移。
 CSS = "\n".join(
     (ROOT / p).read_text(encoding="utf-8")
-    for p in ("web/templates/section_page.css", "web/templates/hs_section.css")
+    for p in ("web/templates/section_page.css", "web/templates/section_toc.css",
+              "web/templates/hs_section.css")
 )
 
 # ── 册注册表 ────────────────────────────────────────────────────────────────
@@ -198,19 +200,20 @@ BOOKS = [
             "15": "第五章 一元函数的导数及其应用",
         },
         "sections": [
+            # 按教材顺序排（D-500）：这份列表同时是左栏的节序，乱序会让左栏倒着长
             ("14.1", 6, 14, "数列的概念"),
-            ("15.3.2", 94, 104, "函数的极值与最大（小）值"),
-            ("15.3.1", 89, 94, "函数的单调性"),
-            ("15.2.3", 83, 86, "简单复合函数的导数"),
-            ("15.2.2", 81, 83, "导数的四则运算法则"),
-            ("15.2.1", 77, 80, "基本初等函数的导数"),
-            ("15.1.2", 69, 76, "导数的概念及其几何意义"),
-            ("15.1.1", 64, 69, "变化率问题"),
-            ("14.4", 49, 57, "数学归纳法"),
-            ("14.3.2", 39, 46, "等比数列的前 n 项和公式"),
-            ("14.3.1", 32, 39, "等比数列的概念"),
-            ("14.2.2", 23, 31, "等差数列的前 n 项和公式"),
             ("14.2.1", 17, 23, "等差数列的概念"),
+            ("14.2.2", 23, 31, "等差数列的前 n 项和公式"),
+            ("14.3.1", 32, 39, "等比数列的概念"),
+            ("14.3.2", 39, 46, "等比数列的前 n 项和公式"),
+            ("14.4", 49, 57, "数学归纳法"),
+            ("15.1.1", 64, 69, "变化率问题"),
+            ("15.1.2", 69, 76, "导数的概念及其几何意义"),
+            ("15.2.1", 77, 80, "基本初等函数的导数"),
+            ("15.2.2", 81, 83, "导数的四则运算法则"),
+            ("15.2.3", 83, 86, "简单复合函数的导数"),
+            ("15.3.1", 89, 94, "函数的单调性"),
+            ("15.3.2", 94, 104, "函数的极值与最大（小）值"),
         ],
         "summaries": [
             ("14", 58, 63, "小结 · 复习参考题"),
@@ -1050,9 +1053,15 @@ def _cap_text(sec, blocks):
 
 def _toc_html(cur):
     """左栏：按章列节，章内节之后挂这一章的小结页（有才挂，不手写「待补」）。
-    cur 是当前页的键：节页用「2.3」，小结页用「2.sum」。"""
+    cur 是当前页的键：节页用「2.3」，小结页用「2.sum」。
+
+    结构与小学/初中节页同构（D-499）：一章一个 <details class="grp">，组头是可点的
+    <summary class="ch">（三角标记 + 章名 + 「N 节」），节链接包在 .ubody 里。当前章
+    带 open 展开，其余章只显组头——131 页的高中册，左栏若把整册节名平铺下来就没法找了。
+    高中册没有「章页」，所以组头是 span.ch-label，不做成链接。"""
     toc = []
     code = _CUR["code"]
+    curch = cur.split(".")[0]
     for c in CHAPTERS:
         secs_c = [s for s in SECTIONS if s[0].split(".")[0] == c]
         # 还没拆到节的章不进左栏：必修二先上的 6.1 不该把「第七章 复数 · 0 节」
@@ -1061,7 +1070,13 @@ def _toc_html(cur):
             continue
         # 节数按两级小节数：8.6 拆成 8.6.1/8.6.2/8.6.3 三页仍算「1 节」
         nsec = len({".".join(s[0].split(".")[:2]) for s in secs_c})
-        toc.append('<div class="ch">%s<em>　%d 节</em></div>' % (CHAPTERS[c], nsec))
+        is_cur = (c == curch)
+        toc.append('<details class="grp%s"%s><summary class="ch">'
+                   '<span class="ch-mark" aria-hidden="true"></span>'
+                   '<span class="ch-label">%s</span><em>　%d 节</em></summary>'
+                   '<div class="ubody">'
+                   % (" open" if is_cur else "", " open" if is_cur else "",
+                      CHAPTERS[c], nsec))
         for s, _, _, t in secs_c:
             cls = ' class="on"' if s == cur else ""
             toc.append('<a href="math-a-%s-%s.html"%s><span class="n">%s</span>%s</a>'
@@ -1072,6 +1087,7 @@ def _toc_html(cur):
             cls = ' class="on"' if cur == sc + ".sum" else ""
             toc.append('<a href="math-a-%s-%s-sum.html"%s><span class="n">◆</span>%s</a>'
                        % (code, c, cls, st))
+        toc.append("</div></details>")
     return "\n".join(toc)
 
 
@@ -1112,7 +1128,7 @@ def build(sec, a, b, title):
 <style>%(css)s</style></head><body>
 <div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · %(label)s</span>
 <span style="color:#c9c9d0">/</span><span>%(chname)s</span>
-<div class="right">%(sec)s %(title)s</div></div></div>
+<div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>%(sec)s %(title)s</div></div></div>
 <div class="wrap">
 <nav class="toc">%(toc)s</nav>
 <article>
@@ -23675,7 +23691,7 @@ def build_sum(ch, a, b, title):
 <style>%(css)s</style></head><body>
 <div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · %(label)s</span>
 <span style="color:#c9c9d0">/</span><span>%(chname)s</span>
-<div class="right">%(title)s</div></div></div>
+<div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>%(title)s</div></div></div>
 <div class="wrap">
 <nav class="toc">%(toc)s</nav>
 <article>

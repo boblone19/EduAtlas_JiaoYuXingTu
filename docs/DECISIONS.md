@@ -11234,3 +11234,44 @@ PDF 142–145）三页落地。沿用 D-495/D-496 的版式与裁图口径，本
    12 册按字去重 2904／2405 不变。
 
 
+## D-499　高中数学节页左栏与小学/初中统一：共用 section_toc.css 的折叠目录
+
+高中数学 131 页的左栏此前是「平铺」：章名一行（灰字 + 「N 节」），下面把全册节名一路排下来，
+宽屏下连圆角、当前项白卡、折叠三角都没有；同一屏上的小学/初中节页（`section_page.py` 产物）
+却是 details 折叠 + 组头「▸ 单元名 … N 课时」+ 当前节白卡。两套视觉并排时一眼能看出来。
+
+改法（只动高中，不动小学/初中）：
+
+1. **左栏样式改为共用一份 `web/templates/section_toc.css`**：`build_hs_pages.py` 的内联 CSS
+   拼接从 `section_page.css + hs_section.css` 变为 `section_page.css + section_toc.css +
+   hs_section.css`，顺序不可颠倒（`section_page.css` 的 @media 窄屏平铺规则在前，
+   `section_toc.css` 的 sticky／折叠规则在后才能覆盖）。这样左栏的字号（组头 12px、
+   节名 14px、序号 13px Times）、圆角 6px、hover 灰底、当前项白卡 + 蓝左边线 + 阴影，
+   三学段共用一处数值，以后不会各自改一套。
+2. **`_toc_html` 输出改成与小学同构的结构**：一章一个
+   `<details class="grp"><summary class="ch"><span class="ch-mark"></span>
+   <span class="ch-label">第 N 章 …</span><em>　M 节</em></summary><div class="ubody">…</div></details>`。
+   当前章带 ` open` 展开，其余章只显组头（131 页的高中册，左栏若整册平铺会翻不到）；
+   章末「◆小结 · 复习参考题」仍挂在本章节列表末尾，章末页自身也会高亮。
+3. **组头不做链接**：高中册没有「章页」（小学/初中那层单元页），所以组头是
+   `span.ch-label`；CSS 里 `.toc .ch a` 那条（组头当入口用）在高中不会命中，留着不影响。
+4. **顶栏补「打印本课时」按钮**：小学节页顶栏右侧有这枚按钮，高中只有节名。按钮与样式
+   （`.print-btn`）本来就在 `section_page.css` 里、`@media print` 也已把 `.topbar/.toc`
+   隐藏，所以只在节页与章末页的 `.right` 里插一个 `<button class="print-btn"
+   onclick="window.print()">打印本课时</button>`；正文 `body{font-size:12pt;line-height:1.6}`
+   的打印口径与小学习以为常的那份一致。
+5. **正文排版本来就同源**：body 17px/1.95、`h1.sec` 27px、`h2.sub` 21px、`p.sub` 行高 2、
+   `article` 内边距、`.wrap` 栅格 `212px + minmax(0,1fr) / gap 44px` 三学段完全一致
+   （都派生自同一份基座），这轮没有改正文，只补左栏与顶栏。
+
+## D-500　选必二 sections 按教材顺序重排（左栏曾倒着长）
+
+`BOOKS["g2b"]["sections"]` 原来是「先建哪节就先登记哪节」的顺序（14.1、15.3.2、15.3.1、
+…、14.2.1），页面产物不受影响（按节号取名），但这份列表同时是左栏的节序——换成折叠目录后
+左栏赫然从 5.3.2 往下排到 5.1.1。改为教材顺序：14.1 / 14.2.1 / 14.2.2 / 14.3.1 / 14.3.2 /
+14.4 / 15.1.1 / 15.1.2 / 15.2.1 / 15.2.2 / 15.2.3 / 15.3.1 / 15.3.2。
+其余四册（g1a、g1b、g2a、g2c）经核对本来就是顺序登记的，不动。
+
+全量重建 131 页后四道闸门复跑：图号闸门通过、注册表与产物一致、首页与数据一致。
+
+
