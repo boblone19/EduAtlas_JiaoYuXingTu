@@ -659,6 +659,24 @@ figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
   .tx-fig{margin:14px 0}
   .tx-fig img{max-width:80%;max-height:150mm;break-inside:avoid}
 }
+/* 识字课词卡：书上是一组插图各挂一个词（一下 1.1 的四幅扇面），文本层只认「一行字」，
+   于是同一排的「夏雨」「秋霜」被并成一块、又被 glyph 判据当生字行放大，出现一小一大一小。
+   靠节里声明的 kind:"cards" 还原成卡片组；卡片里的词仍走 segs_html，注音与生字上色不变。 */
+.tx-cards{margin:20px 0 26px;text-indent:0}
+.tx-cards .cd-row{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin:0 0 14px}
+.tx-cards .cd-row:last-child{margin-bottom:0}
+/* 定宽而不是 min-width：拼音长短会把卡片撑成不等宽（「秋霜」的 shuāng 比「夏雨」宽一截） */
+.tx-cards .card{width:172px;box-sizing:border-box;flex:0 0 auto;padding:18px 12px 15px;
+  background:#fcfcfe;border:1px solid #e6e8ee;
+  border-radius:8px;text-align:center;font:400 30px/1.7 "Songti SC","Source Han Serif SC",SimSun,serif;
+  color:#1c2430;letter-spacing:.12em;cursor:pointer;transition:background .15s,border-color .15s}
+.tx-cards .card:hover{background:#f5f9fe;border-color:#cddcec}
+.tx-cards .card ruby rt{font:400 .46em/1.2 "Microsoft YaHei",sans-serif;color:#6a7787;letter-spacing:0}
+/* letter-spacing 会给最后一个字也留一份间距，居中时整词看着偏右，用负边距抵掉 */
+.tx-cards .card ruby:last-child{margin-right:-.12em}
+.tx-cards b.cx{font-weight:400;color:#bb3a2c;border-bottom:0}
+.tx-cards i.cr{font-style:normal;color:#1f5fbf;border-bottom:0}
+
 /* 对照原页：正文之后的折叠区，展开就是原来那几张整页扫描图 */
 .orig{margin:36px 0 0;border-top:1px solid #e6e8ee;padding-top:18px}
 .orig>summary{cursor:pointer;font-size:13.5px;color:#1f5fbf;list-style:none;display:flex;
@@ -672,6 +690,7 @@ figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
   .orig{display:none!important}
   .tx-wrap{border:0;padding:0;box-shadow:none}
   .tx,.tx.p-poem,.tx.tx-big,.tx.tx-glyph{break-inside:avoid}
+  .tx-cards,.tx-cards .cd-row,.tx-cards .card{break-inside:avoid}
 }
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学语文</a></b><span>人教版 · 六年级上册</span>
@@ -834,6 +853,9 @@ if(lb){
       var r=ev.target.closest("ruby"), b=ev.target.closest("b.cx,i.cr"), p=ev.target.closest("p");
       if(r){ var ch=plain(r); if(ch) speak(ch,0.72); return; }
       if(b){ speak(plain(b),0.72); return; }
+      /* 词卡：整张卡就是一个词，点空白也念整个词，不要只念一个字 */
+      var c=ev.target.closest(".card");
+      if(c){ var w=plain(c); if(w) speak(w,0.8); return; }
       if(p){ var t=plain(p); if(t) speak(t,0.9); }
     });
     wrap.style.cursor="default";

@@ -647,6 +647,24 @@ TX_CSS = """
   .tx-fig{margin:14px 0}
   .tx-fig img{max-width:80%;max-height:150mm;break-inside:avoid}
 }
+/* 识字课词卡：书上是一组插图各挂一个词（一下 1.1 的四幅扇面），文本层只认「一行字」，
+   于是同一排的「夏雨」「秋霜」被并成一块、又被 glyph 判据当生字行放大，出现一小一大一小。
+   靠节里声明的 kind:"cards" 还原成卡片组；卡片里的词仍走 segs_html，注音与生字上色不变。 */
+.tx-cards{margin:20px 0 26px;text-indent:0}
+.tx-cards .cd-row{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin:0 0 14px}
+.tx-cards .cd-row:last-child{margin-bottom:0}
+/* 定宽而不是 min-width：拼音长短会把卡片撑成不等宽（「秋霜」的 shuāng 比「夏雨」宽一截） */
+.tx-cards .card{width:172px;box-sizing:border-box;flex:0 0 auto;padding:18px 12px 15px;
+  background:#fcfcfe;border:1px solid #e6e8ee;
+  border-radius:8px;text-align:center;font:400 30px/1.7 "Songti SC","Source Han Serif SC",SimSun,serif;
+  color:#1c2430;letter-spacing:.12em;cursor:pointer;transition:background .15s,border-color .15s}
+.tx-cards .card:hover{background:#f5f9fe;border-color:#cddcec}
+.tx-cards .card ruby rt{font:400 .46em/1.2 "Microsoft YaHei",sans-serif;color:#6a7787;letter-spacing:0}
+/* letter-spacing 会给最后一个字也留一份间距，居中时整词看着偏右，用负边距抵掉 */
+.tx-cards .card ruby:last-child{margin-right:-.12em}
+.tx-cards b.cx{font-weight:400;color:#bb3a2c;border-bottom:0}
+.tx-cards i.cr{font-style:normal;color:#1f5fbf;border-bottom:0}
+
 /* 对照原页：正文之后的折叠区，展开就是原来那几张整页扫描图 */
 .orig{margin:36px 0 0;border-top:1px solid #e6e8ee;padding-top:18px}
 .orig>summary{cursor:pointer;font-size:13.5px;color:#1f5fbf;list-style:none;display:flex;
@@ -660,6 +678,7 @@ TX_CSS = """
   .orig{display:none!important}
   .tx-wrap{border:0;padding:0;box-shadow:none}
   .tx,.tx.p-poem,.tx.tx-big,.tx.tx-glyph{break-inside:avoid}
+  .tx-cards,.tx-cards .cd-row,.tx-cards .card{break-inside:avoid}
 }
 """
 
@@ -680,6 +699,9 @@ TX_JS = """<script>
       var r=ev.target.closest("ruby"), b=ev.target.closest("b.cx,i.cr"), p=ev.target.closest("p");
       if(r){ var ch=plain(r); if(ch) speak(ch,0.72); return; }
       if(b){ speak(plain(b),0.72); return; }
+      /* 词卡：整张卡就是一个词，点空白也念整个词，不要只念一个字 */
+      var c=ev.target.closest(".card");
+      if(c){ var w=plain(c); if(w) speak(w,0.8); return; }
       if(p){ var t=plain(p); if(t) speak(t,0.9); }
     });
     wrap.style.cursor="default";
@@ -724,6 +746,68 @@ def merge_figs(blocks, pages):
     return out
 
 
+# ── 识字课词卡（图/词并列的版面）────────────────────────────────────────────
+# 文本层只看见「一行字」，词卡页的并列关系它看不见：一下 1.1《春夏秋冬》四幅扇面各挂
+# 一个词，PDF 把同排的「夏雨」「秋霜」聚成一块「夏雨秋霜」，又因为整行纯汉字满 4 字被判
+# 成生字行（glyph），渲染出来就是一小一大一小三行。
+# 不在通用判据上做文章：全站汉字行里的横向大间隙有 987 处，绝大多数是田字格示范、偏旁表
+# 和词表，一刀切会把它们拆碎。改成节级显式声明——节里写 kind:"cards" 给出每行几张卡，
+# 正文块里被这些词顺序拼出来的那几块让位给卡片，拼音沿用块里本来配好的 segs。
+CARD_KINDS = ("body", "glyph", "big")
+
+
+def cards_def(sec: dict):
+    for b in sec.get("blocks") or []:
+        if b.get("kind") == "cards":
+            return b
+    return None
+
+
+def cards_plan(blocks, words, sec_no="?"):
+    """按 words 顺序消费 blocks，返回 (被吃掉的块序号集合, 逐字 [(字, 拼音), ...])。
+
+    要求整块覆盖：被吃的块一个汉字都不能剩，否则正文会留下半句。切不齐就报错——
+    数据里写的词和正文块对不上时，宁可构建当场失败，也不要静默出一张错卡。
+    """
+    flat = []                       # [(块序号, 字, 拼音)]
+    for i, b in enumerate(blocks):
+        if b.get("kind") not in CARD_KINDS:
+            continue
+        for s, p in b.get("segs") or []:
+            for ch in s:
+                if not ch.isspace():
+                    flat.append((i, ch, p))
+    want = "".join(words)
+    hit = None
+    for i in range(len(flat) - len(want) + 1):
+        if "".join(ch for _, ch, _ in flat[i:i + len(want)]) == want:
+            hit = i
+            break
+    if hit is None:
+        raise SystemExit(f"节 {sec_no}：cards 里写的词（{want}）在正文块里拼不出来")
+    win = flat[hit:hit + len(want)]
+    used = []
+    for i, _, _ in win:
+        if i not in used:
+            used.append(i)
+    for i in used:      # 整块覆盖：被吃的块首尾汉字都得落在窗口里
+        idxs = [k for k, (j, _, _) in enumerate(flat) if j == i]
+        if idxs[0] < hit or idxs[-1] >= hit + len(want):
+            raise SystemExit(f"节 {sec_no}：cards 的边界切在第 {i} 块中间，该块还有字没进卡")
+    return set(used), [(ch, p) for _, ch, p in win]
+
+
+def cards_html(cd: dict, cells, ren=frozenset(), xie=frozenset()) -> str:
+    rows, k = [], 0
+    for row in cd["rows"]:
+        box = []
+        for w in row:
+            seg, k = cells[k:k + len(w)], k + len(w)
+            box.append(f'<div class="card">{segs_html(seg, ren, xie)}</div>')
+        rows.append('<div class="cd-row">' + "".join(box) + "</div>")
+    return '<div class="tx-cards">' + "".join(rows) + "</div>"
+
+
 def tx_html(sec: dict) -> str:
     """一节 → 正文区 HTML；没有重建数据返回空串（页面维持纯图）。"""
     rec = _TX["secs"].get(sec["no"])
@@ -731,8 +815,19 @@ def tx_html(sec: dict) -> str:
         return ""
     ren, xie = _sec_chars(sec["no"])
     pages = _FIG["pages"]
-    blocks = merge_figs(rec.get("blocks") or [], {p: pages[str(p)] for p in (rec.get("pages") or [])
-                                                  if str(p) in pages})
+    raw = list(rec.get("blocks") or [])
+    cd = cards_def(sec)
+    if cd:
+        words = [w for row in cd["rows"] for w in row]
+        used, cells = cards_plan(raw, words, sec["no"])
+        first = min(used)
+        anchor = raw[first]
+        raw = [b for i, b in enumerate(raw) if i not in used]
+        # 第一张卡落在原位置：图画按 (page, y) 归位，卡片组才不会跳到整页图后面
+        raw.insert(first, {"kind": "_cards", "cd": cd, "cells": cells,
+                           "page": anchor.get("page"), "y": anchor.get("y")})
+    blocks = merge_figs(raw, {p: pages[str(p)] for p in (rec.get("pages") or [])
+                              if str(p) in pages})
     if not blocks:      # 拼音单元这类页没有正文块，但插图还是得露出来
         return ""
     out = []
@@ -740,6 +835,8 @@ def tx_html(sec: dict) -> str:
         k = b["kind"]
         if k == "_fig":
             out.append(fig_html(b["item"], b["no"]))
+        elif k == "_cards":
+            out.append(cards_html(b["cd"], b["cells"], ren, xie))
         elif k == "poem":
             body = "<br>".join(segs_html(ln, ren, xie) for ln in b["lines"])
             out.append(f'<p class="tx p-poem">{body}</p>')
