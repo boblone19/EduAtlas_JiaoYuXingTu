@@ -453,11 +453,397 @@ def s813() -> str:
                 "图 8.1-3 旋转体：平面曲线 OAA′O′ 绕轴 OO′ 旋转形成的曲面所围成的几何体")
 
 
+# ------------------------------------------------------------------ 图 8.1-10 圆柱
+def s8110() -> str:
+    """图 8.1-10：圆柱——左为着色体，右为线稿，标注轴/母线/底面/侧面。"""
+    W, H = 794, 357
+    s = ['<defs><linearGradient id="g10cyl" x1="0" y1="0" x2="1" y2="0">'
+         '<stop offset="0" stop-color="#e6f0f8"/><stop offset=".26" stop-color="#a8c6dc"/>'
+         '<stop offset=".54" stop-color="#6d95b5"/><stop offset=".8" stop-color="#8fb3cd"/>'
+         '<stop offset="1" stop-color="#c2d9e9"/></linearGradient></defs>']
+
+    # 左：着色圆柱
+    x0, t0, b0, r0, s0 = 152.0, 82.0, 286.0, 116.0, 30.0
+    s.append('<path d="M%.1f,%.1f L%.1f,%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f L%.1f,%.1f '
+             'A%.1f,%.1f 0 0 1 %.1f,%.1f Z" fill="url(#g10cyl)"/>'
+             % (x0 - r0, t0, x0 - r0, b0, r0, s0, x0 + r0, b0, x0 + r0, t0, r0, s0, x0 - r0, t0))
+    s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#d8e8f4"/>' % (x0, t0, r0, s0))
+
+    # 右：线稿
+    x1, t1, b1, r1, s1 = 468.0, 88.0, 282.0, 104.0, 27.0
+    s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#d9e8f4" stroke="%s" '
+             'stroke-width="2.2"/>' % (x1, t1, r1, s1, INK))
+    # 底面：前半实、后半虚
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.2"/>' % (x1 - r1, b1, r1, s1, x1 + r1, b1, INK))
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.2" stroke-dasharray="9 6"/>' % (x1 - r1, b1, r1, s1, x1 + r1, b1, INK))
+    # 左右轮廓
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2"/>'
+             % (x1 - r1, t1, x1 - r1, b1, INK))
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2"/>'
+             % (x1 + r1, t1, x1 + r1, b1, INK))
+
+    # 轴（黑虚线，贯穿）
+    s.append('<line x1="%.1f" y1="16" x2="%.1f" y2="342" stroke="%s" stroke-width="2.8" '
+             'stroke-dasharray="13 9"/>' % (x1, x1, INK))
+    # 轴顶端的旋转箭头
+    s.append('<path d="M%.1f,26 A26,11 0 0 1 %.1f,26" fill="none" stroke="%s" stroke-width="2.2"/>'
+             % (x1 - 26, x1 + 26, PINK))
+    s.append('<path d="M%.1f,20 L%.1f,26 L%.1f,32" fill="none" stroke="%s" stroke-width="2.2"/>'
+             % (x1 + 26, x1 + 20, x1 + 26, PINK))
+
+    # 顶面半径 A′—O′、底面半径 A—O（青虚线）
+    s.append('<g stroke="%s" stroke-width="2.0" stroke-dasharray="9 6" fill="none">' % HID)
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (x1 - r1, t1, x1, t1))
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (x1 - r1, b1, x1, b1))
+    s.append("</g>")
+    # 母线：左 A′—A 在轮廓上、右 B′—B 在面内侧
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.6"/>'
+             % (x1 - r1, t1, x1 - r1, b1, PINK))
+    bx = x1 + 0.72 * r1
+    dy = 0.694 * s1
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.6"/>'
+             % (bx, t1 + dy, bx, b1 + dy, PINK))
+    # 心点 O′、O
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (x1, t1, INK))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (x1, b1, INK))
+
+    def tx(x, y, t, anchor="middle", fs=30):
+        return ('<text x="%.0f" y="%.0f" text-anchor="%s" font-size="%d" '
+                'font-family="SimSun,serif" fill="#222">%s</text>' % (x, y, anchor, fs, t))
+
+    s.append(tx(x1 - r1 - 6, t1 - 8, "A\u2032", "end"))
+    s.append(tx(x1 + 6, t1 - 10, "O\u2032", "middle"))
+    s.append(tx(bx + 8, t1 + dy - 10, "B\u2032", "start"))
+    s.append(tx(x1 - r1 - 6, b1 + 20, "A", "end"))
+    s.append(tx(x1 + 8, b1 + 30, "O", "start"))
+    s.append(tx(bx + 10, b1 + dy + 22, "B", "start"))
+    # 四条引线
+    s.append('<g stroke="%s" stroke-width="1.5">' % PINK)
+    s.append('<line x1="536" y1="20" x2="498" y2="24"/>')
+    s.append('<line x1="352" y1="140" x2="372" y2="136"/>')
+    s.append('<line x1="352" y1="212" x2="404" y2="252"/>')
+    s.append('<line x1="600" y1="150" x2="576" y2="148"/>')
+    s.append("</g>")
+    s.append(tx(540, 26, "轴", "start"))
+    s.append(tx(348, 146, "母线", "end"))
+    s.append(tx(348, 218, "底面", "end"))
+    s.append(tx(604, 156, "侧面", "start"))
+    return wrap(W, H, "".join(s),
+                "图 8.1-10 圆柱 OO′：旋转轴、母线、底面、侧面")
+
+
+# ------------------------------------------------------------------ 图 8.1-11 圆锥
+def s8111() -> str:
+    """图 8.1-11：圆锥——左着色，右线稿，标 S/A/B/O 与母线、半径。"""
+    W, H = 500, 363
+    s = ['<defs><linearGradient id="g11cone" x1="0" y1="0" x2="1" y2="0">'
+         '<stop offset="0" stop-color="#eaf8f4"/><stop offset=".24" stop-color="#a5dbd0"/>'
+         '<stop offset=".52" stop-color="#4fae9e"/><stop offset=".78" stop-color="#7fcabd"/>'
+         '<stop offset="1" stop-color="#cbeee7"/></linearGradient></defs>']
+    # 左：着色圆锥
+    ax, ay, arx, ary, asx, asy = 92.0, 306.0, 83.0, 26.0, 92.0, 48.0
+    s.append('<path d="M%.1f,%.1f L%.1f,%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f Z" fill="url(#g11cone)"/>'
+             % (asx, asy, ax - arx, ay, arx, ary, ax + arx, ay))
+    # 右：线稿
+    sx, sy, ox, oy, rx, ry = 396.0, 50.0, 394.0, 308.0, 100.0, 30.0
+    # 底面：前半实、后半虚
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.2"/>' % (ox - rx, oy, rx, ry, ox + rx, oy, INK))
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.2" stroke-dasharray="9 6"/>' % (ox - rx, oy, rx, ry, ox + rx, oy, INK))
+    # 右侧轮廓（顶点到底面右端）
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2"/>'
+             % (sx, sy, ox + rx, oy, INK))
+    # 轴
+    s.append('<line x1="%.1f" y1="4" x2="%.1f" y2="356" stroke="%s" stroke-width="2.6" '
+             'stroke-dasharray="12 8"/>' % (ox, ox, INK))
+    # 旋转箭头
+    s.append('<path d="M%.1f,14 A26,10 0 0 1 %.1f,14" fill="none" stroke="%s" stroke-width="2.2"/>'
+             % (ox - 26, ox + 26, PINK))
+    s.append('<path d="M%.1f,8 L%.1f,14 L%.1f,20" fill="none" stroke="%s" stroke-width="2.2"/>'
+             % (ox + 26, ox + 20, ox + 26, PINK))
+    A = (ox - rx, oy)
+    B = (ox + 0.60 * rx, oy + 0.80 * ry)
+    # 两条母线
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.6"/>'
+             % (sx, sy, A[0], A[1], HID))
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.6"/>'
+             % (sx, sy, B[0], B[1], PINK))
+    # 半径 A—O、O—B
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.0" '
+             'stroke-dasharray="8 5"/>' % (A[0], A[1], ox, oy, HID))
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.0" '
+             'stroke-dasharray="8 5"/>' % (ox, oy, B[0], B[1], PINK))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (ox, oy, INK))
+
+    def tx(x, y, t, anchor="middle", fs=30):
+        return ('<text x="%.0f" y="%.0f" text-anchor="%s" font-size="%d" '
+                'font-family="SimSun,serif" fill="#222">%s</text>' % (x, y, anchor, fs, t))
+
+    s.append(tx(sx - 6, sy + 4, "S", "end"))
+    s.append(tx(A[0] - 6, A[1] + 6, "A", "end"))
+    s.append(tx(ox, oy + 26, "O", "middle"))
+    s.append(tx(B[0] + 10, B[1] + 18, "B", "start"))
+    return wrap(W, H, "".join(s), "图 8.1-11 圆锥 SO：母线、底面、半径")
+
+
+# ------------------------------------------------------------------ 图 8.1-12 圆台
+def _ell_pt(Cx, Cy, RX, RY, ROT, th):
+    a = math.radians(ROT)
+    return (Cx + RX * math.cos(th) * math.cos(a) - RY * math.sin(th) * math.sin(a),
+            Cy + RX * math.cos(th) * math.sin(a) + RY * math.sin(th) * math.cos(a))
+
+
+def _ell_tangents(Cx, Cy, RX, RY, ROT, V):
+    """从外点 V 向旋转椭圆作切线，返回两条切点的参数角。"""
+    a = math.radians(ROT)
+    ca, sa = math.cos(a), math.sin(a)
+
+    def g(t):
+        ct, st = math.cos(t), math.sin(t)
+        dx = -RX * st * ca - RY * ct * sa
+        dy = -RX * st * sa + RY * ct * ca
+        qx, qy = _ell_pt(Cx, Cy, RX, RY, ROT, t)
+        return (qx - V[0]) * dy - (qy - V[1]) * dx
+
+    roots, N = [], 1440
+    pt, pg = 0.0, g(0.0)
+    for i in range(1, N + 1):
+        t = 2 * math.pi * i / N
+        cg = g(t)
+        if pg * cg < 0:
+            lo, hi, glo = pt, t, pg
+            for _ in range(50):
+                mid = (lo + hi) / 2.0
+                if glo * g(mid) <= 0:
+                    hi = mid
+                else:
+                    lo, glo = mid, g(mid)
+            roots.append((lo + hi) / 2.0)
+        pt, pg = t, cg
+    return roots
+
+
+def _cone_d(Cx, Cy, RX, RY, ROT, V, n=40):
+    """斜置圆锥的侧影路径：顶点 V + 底面椭圆远侧弧。"""
+    ts = _ell_tangents(Cx, Cy, RX, RY, ROT, V)
+    if len(ts) < 2:
+        ts = [0.0, math.pi]
+    t1, t2 = ts[0], ts[1]
+    sp = (t2 - t1) % (2 * math.pi)
+    c1 = [t1 + sp * i / n for i in range(n + 1)]
+    c2 = [t2 + (2 * math.pi - sp) * i / n for i in range(n + 1)]
+
+    def _avg(pth):
+        return sum(math.dist(_ell_pt(Cx, Cy, RX, RY, ROT, t), V) for t in pth) / len(pth)
+
+    pth = c1 if _avg(c1) > _avg(c2) else c2
+    return "M%.1f,%.1f L" % V + " L".join(
+        "%.1f,%.1f" % _ell_pt(Cx, Cy, RX, RY, ROT, t) for t in pth) + " Z"
+
+
+def s8112() -> str:
+    """图 8.1-12：圆台——左为截去的锥体 + 圆台，右为线稿（S、O′、O）。"""
+    W, H = 587, 311
+    s = ['<defs><linearGradient id="g12t" x1="0" y1="0" x2="1" y2="0">'
+         '<stop offset="0" stop-color="#eaf2fa"/><stop offset=".24" stop-color="#a9c8e0"/>'
+         '<stop offset=".52" stop-color="#5f8ab0"/><stop offset=".8" stop-color="#8cb0ce"/>'
+         '<stop offset="1" stop-color="#cbe0ef"/></linearGradient>',
+         '<linearGradient id="g12c" x1="0" y1="1" x2="1" y2="0">'
+         '<stop offset="0" stop-color="#cfe2f2"/><stop offset=".32" stop-color="#9dbfd9"/>'
+         '<stop offset=".58" stop-color="#5d87ad"/><stop offset=".82" stop-color="#8aafcb"/>'
+         '<stop offset="1" stop-color="#c6dcec"/></linearGradient></defs>']
+    # ---- 左：圆台 + 上方截去的锥体
+    tcx, tcy, rtx, rty = 148.0, 186.0, 84.0, 21.0
+    bcx, bcy, rbx, rby = 148.0, 278.0, 116.0, 27.0
+    s.append('<path d="M%.1f,%.1f L%.1f,%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f L%.1f,%.1f '
+             'A%.1f,%.1f 0 0 1 %.1f,%.1f Z" fill="url(#g12t)"/>'
+             % (tcx - rtx, tcy, bcx - rbx, bcy, rbx, rby, bcx + rbx, bcy,
+                tcx + rtx, tcy, rtx, rty, tcx - rtx, tcy))
+    s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#d7e7f4"/>'
+             % (tcx, tcy, rtx, rty))
+    # 上方截去的倒锥：底面椭圆在左下（近圆视角），顶点在右上
+    Cx, Cy, RX, RY, ROT = 88.0, 78.0, 48.0, 22.0, -25.0
+    V = (200.0, 30.0)
+    s.append('<ellipse cx="%.0f" cy="%.0f" rx="%.0f" ry="%.0f" transform="rotate(%.0f %.0f %.0f)" '
+             'fill="#d3e5f3"/>' % (Cx, Cy, RX, RY, ROT, Cx, Cy))
+    s.append('<path d="%s" fill="#9dbfd9"/>' % _cone_d(Cx, Cy, RX, RY, ROT, V))
+    s.append('<ellipse cx="%.0f" cy="%.0f" rx="%.0f" ry="%.0f" transform="rotate(%.0f %.0f %.0f)" '
+             'fill="none" stroke="%s" stroke-width="1.8"/>' % (Cx, Cy, RX, RY, ROT, Cx, Cy, INK))
+    # ---- 右：线稿
+    S = (470.0, 30.0)
+    k = (145.0 - 30.0) / (265.0 - 30.0)
+    ocx, ocy_b, orb, orb_y = 470.0, 265.0, 104.0, 29.0
+    ory_t, ort, tyy = orb_y * k, orb * k, 145.0
+    # 下底面：前实后虚
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.2"/>' % (ocx - orb, ocy_b, orb, orb_y, ocx + orb, ocy_b, INK))
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.2" stroke-dasharray="9 6"/>'
+             % (ocx - orb, ocy_b, orb, orb_y, ocx + orb, ocy_b, INK))
+    # 上底面：整椭圆（青色）
+    s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.6"/>' % (ocx, tyy, ort, ory_t, HID))
+    # 轮廓：上底面两端 → 下底面两端
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2"/>'
+             % (ocx - ort, tyy, ocx - orb, ocy_b, INK))
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2"/>'
+             % (ocx + ort, tyy, ocx + orb, ocy_b, INK))
+    # S 到上底面两端的虚线（截去的锥面）
+    s.append('<g stroke="%s" stroke-width="2.0" stroke-dasharray="8 6">' % INK)
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (S[0], S[1], ocx - ort, tyy))
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (S[0], S[1], ocx + ort, tyy))
+    s.append("</g>")
+    # 轴 O′—O
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.4" '
+             'stroke-dasharray="11 7"/>' % (ocx, tyy, ocx, ocy_b, INK))
+    # 旋转箭头
+    s.append('<path d="M%.1f,12 A22,9 0 0 1 %.1f,12" fill="none" stroke="%s" stroke-width="2.0"/>'
+             % (S[0] - 22, S[0] + 22, PINK))
+    s.append('<path d="M%.1f,6 L%.1f,12 L%.1f,18" fill="none" stroke="%s" stroke-width="2.0"/>'
+             % (S[0] + 22, S[0] + 16, S[0] + 22, PINK))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (ocx, tyy, INK))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (ocx, ocy_b, INK))
+
+    def tx(x, y, t, anchor="middle", fs=30):
+        return ('<text x="%.0f" y="%.0f" text-anchor="%s" font-size="%d" '
+                'font-family="SimSun,serif" fill="#222">%s</text>' % (x, y, anchor, fs, t))
+
+    s.append(tx(S[0] - 8, S[1] + 4, "S", "end"))
+    s.append(tx(ocx - 22, tyy + 6, "O\u2032", "end"))
+    s.append(tx(ocx - 14, ocy_b + 8, "O", "end"))
+    return wrap(W, H, "".join(s), "图 8.1-12 圆台：由圆锥截得，上底面 O′、下底面 O")
+
+
+# ------------------------------------------------------------------ 图 8.1-13 球
+def s8113() -> str:
+    """图 8.1-13：球——左着色球，右线稿（球心 O、半径、直径、赤道虚椭圆）。"""
+    W, H = 663, 300
+    s = ['<defs><radialGradient id="g13ball" cx=".32" cy=".28" r=".82">'
+         '<stop offset="0" stop-color="#ffb3a3"/><stop offset=".35" stop-color="#e0655c"/>'
+         '<stop offset=".72" stop-color="#b83a34"/><stop offset="1" stop-color="#8b2722"/>'
+         '</radialGradient></defs>']
+    # 左：着色球
+    s.append('<circle cx="98" cy="152" r="92" fill="url(#g13ball)"/>')
+    # 右：线稿球
+    Cx, Cy, R = 340.0, 158.0, 110.0
+    s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="2.2"/>'
+             % (Cx, Cy, R, INK))
+    # 赤道：整条虚线椭圆（左右略微超出圆）
+    s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="34" fill="none" stroke="%s" '
+             'stroke-width="2.0" stroke-dasharray="9 6"/>' % (Cx, Cy, R + 4, INK))
+    # 竖直轴
+    s.append('<line x1="%.1f" y1="6" x2="%.1f" y2="%d" stroke="%s" stroke-width="2.4" '
+             'stroke-dasharray="12 8"/>' % (Cx, Cx, H - 2, INK))
+    # 旋转箭头
+    s.append('<path d="M%.1f,22 A26,11 0 0 1 %.1f,22" fill="none" stroke="%s" stroke-width="2.2"/>'
+             % (Cx - 26, Cx + 26, PINK))
+    s.append('<path d="M%.1f,15 L%.1f,22 L%.1f,29" fill="none" stroke="%s" stroke-width="2.2"/>'
+             % (Cx + 26, Cx + 19, Cx + 26, PINK))
+    # 直径（水平粉虚线）
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2" '
+             'stroke-dasharray="9 6"/>' % (Cx, Cy, Cx + R, Cy, PINK))
+    # 半径（青色实线，指向右上球面）
+    rx_ = Cx + R * 0.7071
+    ry_ = Cy - R * 0.7071
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2"/>'
+             % (Cx, Cy, rx_, ry_, HID))
+    # 另一条半径（左下，青色虚线，与教材对称）
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.0" '
+             'stroke-dasharray="8 6"/>' % (Cx, Cy, Cx - R * 0.7071, Cy + R * 0.7071, HID))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.6" fill="%s"/>' % (Cx, Cy, INK))
+
+    def tx(x, y, t, anchor="start", fs=26):
+        return ('<text x="%.0f" y="%.0f" text-anchor="%s" font-size="%d" '
+                'font-family="SimSun,serif" fill="#222">%s</text>' % (x, y, anchor, fs, t))
+
+    # 三条引线 + 词条
+    s.append('<g stroke="%s" stroke-width="1.6" fill="none">' % PINK)
+    s.append('<line x1="492" y1="56" x2="%.1f" y2="%.1f"/>' % ((Cx + rx_) / 2 + 8, (Cy + ry_) / 2 - 4))
+    s.append('<line x1="492" y1="110" x2="%.1f" y2="%.1f"/>' % (Cx + R * 0.68, Cy - 2))
+    s.append('<polyline points="492,164 %.1f,198 %.1f,%.1f"/>'
+             % (Cx + 84, Cx + 10, Cy + 12))
+    s.append("</g>")
+    s.append(tx(498, 64, "半径"))
+    s.append(tx(498, 118, "直径"))
+    s.append(tx(498, 172, "球心"))
+    s.append('<text x="%.0f" y="%.0f" text-anchor="end" font-size="26" font-family="SimSun,serif" '
+             'fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">O</text>'
+             % (Cx - 12, Cy + 10))
+    return wrap(W, H, "".join(s), "图 8.1-13 球：球心 O、半径、直径")
+
+
+# ------------------------------------------------------------------ 图 8.1-15 组合旋转体
+def s8115() -> str:
+    """图 8.1-15：左为直角梯形 ABCD（绕轴），右为圆柱上接圆锥的组合体截面。"""
+    W, H = 611, 417
+    s = []
+    DASH = 'stroke-dasharray="16 6 3 6"'
+
+    def tx(x, y, t, anchor="middle", fs=26, fill="#222"):
+        return ('<text x="%.0f" y="%.0f" text-anchor="%s" font-size="%d" '
+                'font-family="SimSun,serif" fill="%s">%s</text>' % (x, y, anchor, fs, fill, t))
+
+    # ---- 左：直角梯形（截面图形）
+    ax = 50.0
+    s.append('<line x1="%.1f" y1="8" x2="%.1f" y2="400" stroke="%s" stroke-width="2.2" %s/>'
+             % (ax, ax, HID, DASH))
+    s.append('<polyline points="%.1f,50 %.1f,175 %.1f,322 %.1f,318" fill="none" stroke="%s" '
+             'stroke-width="2.4" stroke-linejoin="round"/>' % (ax, 180.0, 180.0, ax, HID))
+    s.append(tx(ax - 10, 44, "A", "end"))
+    s.append(tx(ax - 10, 330, "B", "end"))
+    s.append(tx(192, 182, "D", "start"))
+    s.append(tx(192, 330, "C", "start"))
+
+    # ---- 右：组合体
+    cx, ty, by, rx, ry = 460.0, 180.0, 330.0, 112.0, 32.0
+    # 轴
+    s.append('<line x1="%.1f" y1="8" x2="%.1f" y2="400" stroke="%s" stroke-width="2.2" %s/>'
+             % (cx, cx, HID, DASH))
+    # 顶面椭圆：前半实、后半虚
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.2"/>' % (cx - rx, ty, rx, ry, cx + rx, ty, INK))
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.2" stroke-dasharray="9 6"/>' % (cx - rx, ty, rx, ry, cx + rx, ty, INK))
+    # 底面椭圆：前半实、后半虚
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.2"/>' % (cx - rx, by, rx, ry, cx + rx, by, INK))
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.2" stroke-dasharray="9 6"/>' % (cx - rx, by, rx, ry, cx + rx, by, INK))
+    # 圆柱左轮廓 + 圆锥左母线（黑）
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2"/>'
+             % (cx - rx, ty, cx - rx, by, INK))
+    s.append('<line x1="%.1f" y1="48" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2"/>'
+             % (cx, cx - rx, ty, INK))
+    # 蓝色截面：A→D（锥右母线）、D→C（柱右轮廓）、C→B（底面半径）
+    s.append('<polyline points="%.1f,48 %.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.4" stroke-linejoin="round"/>'
+             % (cx, cx + rx, ty, cx + rx, by, cx, by, HID))
+    # 粉色虚线：E—D、B—C
+    s.append('<g stroke="%s" stroke-width="2.2" stroke-dasharray="10 7">' % PINK)
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (cx + 8, ty, cx + rx, ty))
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (cx + 8, by, cx + rx, by))
+    s.append("</g>")
+    # 中心点
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (cx, ty, INK))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (cx, by, INK))
+    # 字母
+    s.append(tx(cx - 24, 42, "A", "end"))
+    s.append(tx(cx + 14, ty - 8, "E", "start"))
+    s.append(tx(cx + 14, by + 24, "B", "start"))
+    s.append(tx(cx + rx + 10, ty + 6, "D", "start"))
+    s.append(tx(cx + rx + 10, by + 6, "C", "start"))
+    return wrap(W, H, "".join(s), "图 8.1-15 圆柱与圆锥的组合体及其轴截面 ABCD")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
             ("s81-8.svg", s818()), ("s81-9.svg", s819()), ("s81-2.svg", s812()),
-            ("s81-3.svg", s813())]
+            ("s81-3.svg", s813()), ("s81-10.svg", s8110()), ("s81-11.svg", s8111()),
+            ("s81-12.svg", s8112()), ("s81-13.svg", s8113()), ("s81-15.svg", s8115())]
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
