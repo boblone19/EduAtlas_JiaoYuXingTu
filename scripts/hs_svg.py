@@ -156,6 +156,8 @@ def main() -> None:
     figs += c13c()
     figs += c13d()
     figs += c13e()
+    figs += c13f()
+    figs += c13g()
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
@@ -1916,6 +1918,353 @@ def c13e():
     return [("s331a.svg", e331a()), ("s331b.svg", e331b()), ("s331c.svg", e331c()),
             ("s331d.svg", e331d()), ("s331e.svg", e331e()), ("s331f.svg", e331f()),
             ("s331h.svg", e331h()), ("s331i.svg", e331i())]
+
+
+
+# ============================================================ 13.3.2 抛物线的简单几何性质
+
+
+def e332a() -> str:
+    """图 3.3-4：直线 l 过焦点 F 交抛物线于 A、B，A′、B′ 在准线上。"""
+    O, a = (67.0, 95.0), 17.8
+    fant = 2.0 * a
+    s = [_arrow(30, 95, 152, 95), _arrow(67, 182, 67, 8)]
+    s.append(_mtxt("x", "", 136, 118, fs=19))
+    s.append(_mtxt("y", "", 79, 17, fs=19))
+    s.append(_vl13(O[0] - a, 16, 172, INK13, 1.9))
+    s.append(_par13(O[0], O[1], fant, 84, 1))
+    s.append(_par13(O[0], O[1], fant, 84, -1))
+    A, B = (138.7, 23.5), (71.5, 112.9)
+    s.append(_lx13(28, 138, 146, 14, PINK13, 2.0))
+    s.append(_mtxt("l", "", 148, 44, fs=19))
+    s.append(_lx13(O[0] - a, A[1], A[0], A[1], INK13, 1.7))
+    s.append(_lx13(O[0] - a, B[1], B[0], B[1], INK13, 1.7))
+    for x, y in ((O[0] - a, A[1]), (O[0] - a, B[1])):
+        s.append('<path d="M%.1f %.1f h9 M%.1f %.1f v9" fill="none" stroke="%s" '
+                 'stroke-width="1.3"/>' % (x, y, x, y, INK13))
+    for x, y in (A, B, (O[0] + a, 95)):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (x, y, INK13))
+    s.append(_mtxt("A", "", A[0] - 9, A[1] - 10, fs=19))
+    s.append(_mtxt("B", "", B[0] - 18, B[1] + 18, fs=19))
+    s.append(_pr13("A", O[0] - a - 22, A[1] + 2, fs=19))
+    s.append(_pr13("B", O[0] - a - 22, B[1] + 2, fs=19))
+    s.append(_mtxt("F", "", O[0] + a + 3, 122, fs=19))
+    s.append(_mtxt("O", "", O[0] - 20, 122, fs=19))
+    return _wrap(160, 190, "".join(s))
+
+
+def e332b() -> str:
+    """图 3.3-5：过 F 的弦 AB，直线 OA 交准线于 D，DB 平行于 x 轴。"""
+    O, a = (68.0, 100.0), 28.0
+    s = [_arrow(22, 100, 150, 100), _arrow(68, 186, 68, 8)]
+    s.append(_mtxt("x", "", 134, 123, fs=19))
+    s.append(_mtxt("y", "", 77, 16, fs=19))
+    s.append(_vl13(O[0] - a, 16, 178, INK13, 1.9))
+    s.append(_mtxt("l", "", 28, 34, fs=19))
+    s.append(_par13(O[0], O[1], 2 * a, 56, 1))
+    s.append(_par13(O[0], O[1], 2 * a, 44, -1))
+    A, B, D = (116.9, 26.0), (84.0, 142.4), (40.0, 142.4)
+    s.append(_lx13(A[0], A[1], B[0], B[1], INK13, 2.0))
+    s.append(_lx13(A[0] + 7, A[1] - 6, O[0], O[1], PINK13, 2.0))
+    s.append(_lx13(D[0] - 14, D[1], B[0] + 44, D[1], PINK13, 2.0))
+    for x, y in (A, B, D, (O[0] + a, 100)):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (x, y, INK13))
+    s.append(_mtxt("A", "", A[0] + 2, A[1] - 9, fs=19))
+    s.append(_mtxt("B", "", B[0] + 16, B[1] - 4, fs=19))
+    s.append(_mtxt("D", "", D[0] - 24, D[1] + 2, fs=19))
+    s.append(_mtxt("F", "", O[0] + a + 1, 123, fs=19))
+    s.append(_mtxt("O", "", O[0] - 18, 123, fs=19))
+    return _wrap(155, 190, "".join(s))
+
+
+def e332c() -> str:
+    """图 3.3-6：B 在过 C 的竖直线上，M 在 OB 上，矩形 DMEC 与交点 P（P 在 OE 与 MD 的交点）。"""
+    s = [_arrow(30, 55, 160, 55), _arrow(38, 158, 38, 8)]
+    s.append(_mtxt("x", "", 146, 78, fs=19))
+    s.append(_mtxt("y", "", 47, 16, fs=19))
+    O, C, D, B, M, E = ((38, 55), (128, 55), (95, 55), (128, 145),
+                        (95, 105), (128, 105))
+    P = (95.0, 86.7)
+    s.append(_lx13(*O, *B, PINK13, 2.0))
+    s.append(_lx13(*O, *E, PINK13, 2.0))
+    s.append(_lx13(M[0], M[1], M[0], D[1], BLUE13, 2.0))
+    s.append(_lx13(M[0], M[1], E[0], E[1], BLUE13, 2.0))
+    s.append(_lx13(C[0], C[1], B[0], B[1], BLUE13, 2.0))
+    for x, y in (O, C, D, B, M, E, P):
+        s.append('<circle cx="%.1f" cy="%.1f" r="2.8" fill="%s"/>' % (x, y, INK13))
+    s.append(_mtxt("O", "", O[0] - 18, O[1] + 22, fs=19))
+    s.append(_mtxt("C", "", C[0] + 2, C[1] - 10, fs=19))
+    s.append(_mtxt("D", "", D[0] - 2, D[1] - 10, fs=19))
+    s.append(_mtxt("B", "", B[0] + 12, B[1] + 12, fs=19))
+    s.append(_mtxt("M", "", M[0] - 20, M[1] + 14, fs=19))
+    s.append(_mtxt("E", "", E[0] + 13, E[1] + 4, fs=19))
+    s.append(_mtxt("P", "", P[0] + 15, P[1] - 2, fs=19))
+    return _wrap(165, 165, "".join(s))
+
+
+def e332d() -> str:
+    """图 3.3-7：抛物拱 AOB，AB 为水平弦。"""
+    A, O, B = (14.0, 92.0), (65.0, 22.0), (116.0, 92.0)
+    k = (92.0 - 22.0) / ((65.0 - 14.0) ** 2)
+    pts = []
+    for i in range(49):
+        x = 14.0 + 102.0 * i / 48.0
+        pts.append((x, 22.0 + k * (x - 65.0) ** 2))
+    s = ['<polyline points="%s" fill="none" stroke="%s" stroke-width="2.6"/>'
+         % (" ".join("%.1f,%.1f" % q for q in pts), INK13)]
+    s.append(_lx13(A[0], A[1], B[0], B[1], BLUE13, 1.8, "7 5"))
+    s.append(_lx13(O[0], O[1] + 6, O[0], A[1], BLUE13, 1.8, "7 5"))
+    for x, y in (A, O, B):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.0" fill="%s"/>' % (x, y, INK13))
+    s.append('<rect x="%.1f" y="%.1f" width="7" height="7" fill="%s" '
+             'transform="rotate(45 65 92)"/>' % (61.5, 88.5, BLUE13))
+    s.append(_mtxt("O", "", O[0] + 3, O[1] - 10, fs=19))
+    s.append(_mtxt("A", "", A[0] - 2, A[1] + 20, fs=19))
+    s.append(_mtxt("B", "", B[0] - 4, B[1] + 20, fs=19))
+    return _wrap(130, 120, "".join(s))
+
+
+def e332f() -> str:
+    """习题第 5 题：F 为焦点，M 在抛物线上，∠MFx＝60°。"""
+    O, a = (24.0, 62.0), 16.0
+    s = [_arrow(4, 62, 78, 62), _arrow(24, 116, 24, 4)]
+    s.append(_mtxt("x", "", 68, 80, fs=15))
+    s.append(_mtxt("y", "", 31, 12, fs=15))
+    s.append(_par13(O[0], O[1], 2 * a, 44, 1))
+    s.append(_par13(O[0], O[1], 2 * a, 30, -1))
+    M, F = (59.4, 28.4), (40.0, 62.0)
+    s.append(_lx13(F[0], F[1], M[0], M[1], PINK13, 2.2))
+    for x, y in (M, F):
+        s.append('<circle cx="%.1f" cy="%.1f" r="2.6" fill="%s"/>' % (x, y, INK13))
+    s.append(_mtxt("M", "", M[0] - 10, M[1] - 9, fs=15))
+    s.append(_mtxt("F", "", F[0] - 9, F[1] + 17, fs=15))
+    s.append(_mtxt("O", "", O[0] - 19, O[1] + 17, fs=15))
+    return _wrap(80, 120, "".join(s))
+
+
+def e332g() -> str:
+    """习题第 6 题：直线 y＝x−2 与抛物线 y²＝2x 交于 A、B，O 为原点。"""
+    O = (22.0, 54.0)
+    S = 10.0
+    s = [_arrow(4, 54, 78, 54), _arrow(22, 112, 22, 4)]
+    s.append(_mtxt("x", "", 68, 72, fs=15))
+    s.append(_mtxt("y", "", 29, 12, fs=15))
+    s.append(_par13(O[0], O[1], 2 * 0.5 * S, 50, 1))
+    s.append(_par13(O[0], O[1], 2 * 0.5 * S, 44, -1))
+    A, B = (29.6, 66.4), (74.4, 21.6)
+    s.append(_lx13(12, 62, 70, 4, INK13, 2.0))
+    s.append(_lx13(A[0], A[1], B[0], B[1], PINK13, 2.2))
+    for x, y in (A, B, (27.0, 54.0)):
+        s.append('<circle cx="%.1f" cy="%.1f" r="2.5" fill="%s"/>' % (x, y, INK13))
+    s.append(_mtxt("A", "", A[0] + 8, A[1] + 12, fs=15))
+    s.append(_mtxt("B", "", B[0] + 3, B[1] - 7, fs=15))
+    s.append(_mtxt("F", "", 14, 62, fs=15))
+    s.append(_mtxt("O", "", O[0] - 18, O[1] - 3, fs=15))
+    return _wrap(80, 116, "".join(s))
+
+
+def e332h() -> str:
+    """习题第 7 题：吊车梁鱼腹部分 AOB 宽 7 m、高 0.7 m。"""
+    A, B, O = (20.0, 50.0), (110.0, 50.0), (65.0, 72.0)
+    k = (72.0 - 50.0) / (45.0 ** 2)
+    pts = []
+    for i in range(49):
+        x = 20.0 + 90.0 * i / 48.0
+        pts.append((x, 72.0 - k * (x - 65.0) ** 2))
+    s = ['<path d="M8 18 H122 V50 H110 %s H20 V50 H8 Z" fill="#c9d3da" stroke="%s" '
+         'stroke-width="1.6"/>' % (" ".join("L%.1f %.1f" % q for q in pts), INK13)]
+    # 尺寸 7
+    s.append(_arrow(20, 94, 110, 94))
+    s.append(_arrow(110, 94, 20, 94))
+    s.append(_mtxt("7", "", 65, 91, fs=15))
+    # 尺寸 0.7（竖排，放右侧）
+    s.append(_arrow(126, 50, 126, 72))
+    s.append(_arrow(126, 72, 126, 50))
+    s.append('<text x="136" y="61" font-size="14" fill="%s" text-anchor="middle" '
+             'font-family="Times New Roman,serif" transform="rotate(-90 136 61)">0.7</text>'
+             % INK13)
+    s.append(_arrow(8, 72, 132, 72))
+    s.append(_arrow(65, 84, 65, 8))
+    s.append(_mtxt("A", "", A[0] + 4, A[1] - 8, fs=15))
+    s.append(_mtxt("B", "", B[0] - 8, B[1] - 8, fs=15))
+    s.append(_mtxt("O", "", O[0] - 4, O[1] + 16, fs=15))
+    s.append(_mtxt("x", "", 120, 92, fs=15))
+    s.append(_mtxt("y", "", 71, 14, fs=15))
+    return _wrap(144, 104, "".join(s))
+
+
+def c13f():
+    return [("s332a.svg", e332a()), ("s332b.svg", e332b()), ("s332c.svg", e332c()),
+            ("s332d.svg", e332d()), ("s332f.svg", e332f()), ("s332g.svg", e332g()),
+            ("s332h.svg", e332h())]
+
+
+
+
+# ============================================================ 第 13 章小结 · 复习参考题
+
+
+def _box13(x, y, w, h, txt, color=BLUE13, fs=13):
+    """结构框图里的白底描边小方框（文字居中）。"""
+    return ('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#fff" stroke="%s" '
+            'stroke-width="1"/>' % (x, y, w, h, color)
+            + '<text x="%.1f" y="%.1f" font-size="%d" fill="#1a1a1a" text-anchor="middle" '
+              'font-family="Songti SC,SimSun,serif">%s</text>'
+              % (x + w / 2.0, y + h / 2.0 + fs * 0.36, fs, txt))
+
+
+def _dbl13(x1, y1, x2, y2, color=INK13, wid=1.1, h=4.0):
+    """双向尺寸箭头（两端都是实心三角）。"""
+    return (_lx13(x1, y1, x2, y2, color, wid) + _arw13(x2, y2, x1, y1, color, wid, h)
+            + _arw13(x1, y1, x2, y2, color, wid, h))
+
+
+def e13a() -> str:
+    """第 13 章知识结构框图。"""
+    L = BLUE13
+    s = ['<g stroke="%s" stroke-width="1" fill="none">' % L]
+    s.append('<path d="M210 32 V44 M46 44 H374 M46 44 V58 M210 44 V58 M374 44 V58"/>')
+    s.append('<path d="M46 84 V100 M210 84 V100 M374 84 V100 M46 100 H374"/>')
+    s.append('<path d="M210 100 V118"/>')
+    s.append('<path d="M210 146 V176 M210 204 V234 M210 262 V294"/>')
+    s.append('<path d="M302 249 H322 M322 241 V368"/>')
+    for yy in (241, 269, 297, 325, 358):
+        s.append('<path d="M322 %d H340"/>' % yy)
+    for x, y in ((210, 116), (210, 174), (210, 232), (210, 292)):
+        s.append('<path d="M%.1f %.1f l-3.4 -5.6 h6.8 Z" fill="%s" stroke="none"/>' % (x, y, L))
+    s.append('</g>')
+    s.append(_box13(145, 6, 130, 26, "用平面截圆锥"))
+    s.append(_box13(1, 58, 90, 26, "椭圆"))
+    s.append(_box13(165, 58, 90, 26, "双曲线"))
+    s.append(_box13(329, 58, 90, 26, "抛物线"))
+    s.append(_box13(125, 120, 170, 26, "三种圆锥曲线的定义"))
+    s.append(_box13(118, 178, 184, 26, "三种圆锥曲线的标准方程"))
+    s.append(_box13(118, 236, 184, 26, "三种圆锥曲线的几何性质"))
+    s.append(_box13(125, 296, 170, 26, "三种圆锥曲线的应用"))
+    s.append('<text x="218" y="168" font-size="13" fill="#1a1a1a" '
+             'font-family="Songti SC,SimSun,serif">坐标法</text>')
+    for i, t in enumerate(("范围", "顶点", "对称性", "离心率")):
+        s.append(_box13(340, 229 + i * 28, 72, 22, t))
+    s.append('<rect x="340" y="338" width="72" height="40" fill="#fff" stroke="%s" '
+             'stroke-width="1"/>' % L)
+    s.append('<text x="376" y="355" font-size="12" fill="#1a1a1a" text-anchor="middle" '
+             'font-family="Songti SC,SimSun,serif">渐近线</text>')
+    s.append('<text x="376" y="370" font-size="9.5" fill="#1a1a1a" text-anchor="middle" '
+             'font-family="Songti SC,SimSun,serif">（双曲线）</text>')
+    return _wrap(420, 386, "".join(s))
+
+
+def e13b() -> str:
+    """复习参考题第 1 题：以 OA 为半径的圆与椭圆的交点。"""
+    O = (68.0, 86.0)
+    s = [_arw13(10, 86, 146, 86), _arw13(68, 150, 68, 20)]
+    s.append(_mtxt("x", "", 140, 104, fs=16))
+    s.append(_mtxt("y", "", 76, 26, fs=16))
+    s.append('<circle cx="%.1f" cy="%.1f" r="44" fill="none" stroke="%s" stroke-width="1.9"/>'
+             % (O[0], O[1], BLUE13))
+    s.append('<ellipse cx="%.1f" cy="%.1f" rx="40" ry="27" fill="none" stroke="%s" '
+             'stroke-width="1.9"/>' % (O[0], O[1], PINK13))
+    for xx in (108.0, 24.0, 90.0):
+        s.append('<circle cx="%.1f" cy="86" r="2.6" fill="%s"/>' % (xx, INK13))
+    s.append(_mtxt("A", "", 118, 80, fs=16))
+    s.append(_mtxt("B", "", 14, 80, fs=16))
+    s.append(_mtxt("F", "2", 98, 105, fs=16))
+    s.append(_mtxt("O", "", 52, 105, fs=16))
+    return _wrap(158, 168, "".join(s))
+
+
+def e13c() -> str:
+    """复习参考题第 8 题：椭圆上的 P、B 与两个焦点。"""
+    O = (72.0, 76.0)
+    s = [_arw13(6, 76, 144, 76), _arw13(72, 140, 72, 14)]
+    s.append(_mtxt("x", "", 138, 94, fs=16))
+    s.append(_mtxt("y", "", 80, 22, fs=16))
+    s.append('<ellipse cx="%.1f" cy="%.1f" rx="52" ry="36" fill="none" stroke="%s" '
+             'stroke-width="1.9"/>' % (O[0], O[1], BLUE13))
+    P, B, F1, F2, A = (36.0, 50.0), (76.0, 40.5), (36.0, 76.0), (108.0, 76.0), (124.0, 76.0)
+    s.append(_lx13(P[0], P[1], B[0], B[1], PINK13, 1.9))
+    s.append(_lx13(P[0], P[1], F1[0], F1[1], PINK13, 1.9))
+    for x, y in (P, B, F1, F2, A):
+        s.append('<circle cx="%.1f" cy="%.1f" r="2.6" fill="%s"/>' % (x, y, INK13))
+    s.append(_mtxt("P", "", P[0] - 11, P[1] - 4, fs=16))
+    s.append(_mtxt("B", "", B[0] + 11, B[1] + 2, fs=16))
+    s.append(_mtxt("F", "1", F1[0] - 13, F1[1] + 18, fs=16))
+    s.append(_mtxt("F", "2", F2[0] + 1, F2[1] + 18, fs=16))
+    s.append(_mtxt("A", "", A[0] + 11, A[1] - 3, fs=16))
+    s.append(_mtxt("O", "", O[0] - 16, O[1] + 18, fs=16))
+    return _wrap(148, 148, "".join(s))
+
+
+def e13d() -> str:
+    """复习参考题第 10 题：过 O 的两条射线交抛物线于 A、B，O 到 AB 的垂足 D。"""
+    O = (50.0, 75.0)
+    s = [_arw13(8, 75, 142, 75), _arw13(50, 142, 50, 14)]
+    s.append(_mtxt("x", "", 134, 93, fs=16))
+    s.append(_mtxt("y", "", 58, 24, fs=16))
+    s.append(_par13(O[0], O[1], 60.0, 40, 1))
+    s.append(_par13(O[0], O[1], 60.0, 35, -1))
+    A, B, D = (62.0, 37.0), (76.0, 131.0), (67.8, 72.1)
+    s.append(_lx13(O[0], O[1], 69, 14, INK13, 1.9))
+    s.append(_lx13(O[0], O[1], 79, 140, INK13, 1.9))
+    s.append(_lx13(69, 14, 79, 140, PINK13, 1.9))
+    s.append(_lx13(O[0], O[1], D[0], D[1], PINK13, 1.9))
+    for x, y in (A, B, D, O):
+        s.append('<circle cx="%.1f" cy="%.1f" r="2.6" fill="%s"/>' % (x, y, INK13))
+    s.append(_mtxt("A", "", A[0] + 13, A[1] - 5, fs=16))
+    s.append(_mtxt("B", "", B[0] + 13, B[1] + 11, fs=16))
+    s.append(_mtxt("D", "", D[0] + 12, D[1] - 5, fs=16))
+    s.append(_mtxt("O", "", O[0] - 15, O[1] + 17, fs=16))
+    return _wrap(148, 148, "".join(s))
+
+
+def e13e() -> str:
+    """复习参考题第 14 题：抛物线形隧道截面，标注 6 m／2 m／3 m／3 m／8 m。"""
+    GY = 100.0          # 地面
+    SW = 15.0           # 每米像素
+    s = [_lx13(12, GY, 170, GY, INK13, 1.6)]
+    pts = []
+    for i in range(49):
+        x = -60.0 + 120.0 * i / 48.0
+        pts.append("%.1f %.1f" % (90 + x, 70.0 - 60.0 * (1 - (x / 60.0) ** 2)))
+    s.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2"/>'
+             % (" ".join(pts), BLUE13))
+    s.append(_lx13(30, 70, 30, GY, INK13, 1.6))
+    s.append(_lx13(150, 70, 150, GY, INK13, 1.6))
+    for x in (90,):
+        s.append(_vl13(x, 70, GY, INK13, 1.1, "5 4"))
+    s.append(_lx13(30, 70, 150, 70, INK13, 1.1, "5 4"))
+    for xx in (45, 135):
+        s.append(_lx13(xx, 90, xx, 100, INK13, 1.2))
+    s.append(_mtxt("A", "", 38, 94, fs=13))
+    s.append(_mtxt("B", "", 140, 94, fs=13))
+    s.append('<text x="126" y="26" font-size="12" fill="%s" text-anchor="middle" '
+             'font-family="Songti SC,SimSun,serif">抛物线</text>' % INK13)
+    s.append(_dbl13(16, 10, 16, GY))
+    s.append('<text x="10" y="58" font-size="12" fill="%s" text-anchor="middle" '
+             'font-family="Times New Roman,serif" transform="rotate(-90 10 58)">6 m</text>'
+             % INK13)
+    s.append(_dbl13(162, 70, 162, GY))
+    s.append('<text x="172" y="88" font-size="12" fill="%s" text-anchor="middle" '
+             'font-family="Times New Roman,serif" transform="rotate(-90 172 88)">2 m</text>'
+             % INK13)
+    s.append(_dbl13(45, 112, 90, 112))
+    s.append(_dbl13(90, 112, 135, 112))
+    s.append('<text x="66" y="109" font-size="12" fill="%s" text-anchor="middle" '
+             'font-family="Times New Roman,serif">3 m</text>' % INK13)
+    s.append('<text x="114" y="109" font-size="12" fill="%s" text-anchor="middle" '
+             'font-family="Times New Roman,serif">3 m</text>' % INK13)
+    s.append(_dbl13(30, 132, 150, 132))
+    s.append('<text x="90" y="148" font-size="12" fill="%s" text-anchor="middle" '
+             'font-family="Times New Roman,serif">8 m</text>' % INK13)
+    for x in (30, 150):
+        s.append(_vl13(x, GY, 136, INK13, 0.9, "3 3"))
+    return _wrap(182, 154, "".join(s))
+
+
+def c13g():
+    return [("s13a.svg", e13a()), ("s13b.svg", e13b()), ("s13c.svg", e13c()),
+            ("s13d.svg", e13d()), ("s13e.svg", e13e())]
+
 
 
 if __name__ == "__main__":
