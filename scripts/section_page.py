@@ -34,6 +34,7 @@ PATCHES = {
     "chn.prim": "prim_section.css",      # 小学语文（整页还原，与小学数学同档）
     "chn.jhs": "prim_section.css",       # 初中语文（同上）
     "chn.hs": "chn_hs_section.css",      # 高中语文（待拆成补丁层，见文档"未完成"）
+    "en.prim": "prim_section.css",      # 小学英语（人教·精通，整页还原 + 台词稿；课本规格同小学档）
 }
 
 
@@ -495,6 +496,10 @@ def load_textlayer(book_id: str) -> dict:
 # 语文节页原先是几张扫描图；有了正文块之后，文字成为主体，原页图收进「对照教材原页」折叠区，
 # 想核对版式再展开。图不删：图是教材原貌（图注、表格、田字格都在里面）。
 _TX = {"secs": {}}
+# 正文里的插图：scripts/chn_figs.py 从 PDF 单独抠出来的图像对象（示意图、配图、地图…），
+# 按页 + y 坐标插回正文对应位置。原页扫描图仍留在「对照教材原页」折叠区，两者不冲突：
+# 一个是「图本身」，一个是「图在页面上的样子」。
+_FIG = {"pages": {}}
 
 
 def load_text_blocks(book_id: str) -> dict:
@@ -502,6 +507,13 @@ def load_text_blocks(book_id: str) -> dict:
     if not p.exists():
         return {}
     return (json.loads(p.read_text(encoding="utf-8")) or {}).get("sections") or {}
+
+
+def load_page_figs(book_id: str) -> dict:
+    p = ROOT / "data" / "derived" / "chn" / book_id / "page_figs.json"
+    if not p.exists():
+        return {}
+    return (json.loads(p.read_text(encoding="utf-8")) or {}).get("pages") or {}
 
 
 def _sec_chars(no: str):
@@ -580,6 +592,15 @@ TX_CSS = """
 .tx-note{margin:0 0 7px;font-size:12.5px;line-height:1.9;color:#8b95a7;text-indent:0}
 .tx-note:last-child{margin-bottom:0}
 .tx-wrap .tx-note+.tx{margin-top:16px}
+/* 正文里的插图（从 PDF 单独抠出来的图像对象）。
+   小图不放大——放大只是把低清图糊满屏幕，不如让它按原尺寸待着。 */
+.tx-fig{margin:26px 0;text-align:center;text-indent:0}
+.tx-fig img{max-width:min(100%,640px);height:auto;border-radius:10px;
+  box-shadow:0 2px 10px rgba(20,30,50,.10);background:#fff}
+@media print{
+  .tx-fig{margin:14px 0}
+  .tx-fig img{max-width:80%;max-height:150mm;break-inside:avoid}
+}
 /* 对照原页：正文之后的折叠区，展开就是原来那几张整页扫描图 */
 .orig{margin:36px 0 0;border-top:1px solid #e6e8ee;padding-top:18px}
 .orig>summary{cursor:pointer;font-size:13.5px;color:#1f5fbf;list-style:none;display:flex;
@@ -621,16 +642,59 @@ TX_JS = """<script>
 </script>"""
 
 
+def fig_html(item: dict, pno: str) -> str:
+    """正文里的一张插图。不写图注——教材图注已经作为 note 块在正文里了，
+    这里再编一句是伪造原文。"""
+    src = "img/" + item["file"]
+    alt = f"教材第 {pno} 页插图"
+    return (f'<figure class="tx-fig"><img src="{e(src)}" alt="{e(alt)}" loading="lazy"'
+            f' decoding="async" width="{item.get("w") or ""}"'
+            f' height="{item.get("h") or ""}"></figure>')
+
+
+def merge_figs(blocks, pages):
+    """把某一节各页的插图按 y 坐标插进正文块之间。
+
+    只做「按阅读顺序就近」：某页的图落在哪两个块之间，就插在那两个块之间。
+    """
+    pend = []
+    for pno in sorted(pages, key=int):
+        for it in pages[pno]:
+            pend.append((int(pno), it.get("y0") or 0, it))
+    pend.sort(key=lambda t: (t[0], t[1]))
+    out = []
+    for b in blocks:
+        bp, by = b.get("page"), b.get("y")
+        while pend:
+            fp, fy, it = pend[0]
+            if fp < bp or (fp == bp and by is not None and fy < by):
+                out.append({"kind": "_fig", "no": fp, "item": it})
+                pend.pop(0)
+            else:
+                break
+        out.append(b)
+    for fp, fy, it in pend:
+        out.append({"kind": "_fig", "no": fp, "item": it})
+    return out
+
+
 def tx_html(sec: dict) -> str:
     """一节 → 正文区 HTML；没有重建数据返回空串（页面维持纯图）。"""
     rec = _TX["secs"].get(sec["no"])
-    if not rec or not rec.get("blocks"):
+    if not rec:
         return ""
     ren, xie = _sec_chars(sec["no"])
+    pages = _FIG["pages"]
+    blocks = merge_figs(rec.get("blocks") or [], {p: pages[str(p)] for p in (rec.get("pages") or [])
+                                                  if str(p) in pages})
+    if not blocks:      # 拼音单元这类页没有正文块，但插图还是得露出来
+        return ""
     out = []
-    for b in rec["blocks"]:
+    for b in blocks:
         k = b["kind"]
-        if k == "poem":
+        if k == "_fig":
+            out.append(fig_html(b["item"], b["no"]))
+        elif k == "poem":
             body = "<br>".join(segs_html(ln, ren, xie) for ln in b["lines"])
             out.append(f'<p class="tx p-poem">{body}</p>')
         elif k == "note":
@@ -866,6 +930,7 @@ def build(book: dict, only: str | None = None) -> list[Path]:
     _READ["on"] = bool(pages)
     _READ["chars"] = load_chars(book) if pages else {}
     _TX["secs"] = load_text_blocks(book["book_id"]) if pages else {}
+    _FIG["pages"] = load_page_figs(book["book_id"]) if pages else {}
     if pages:
         css = css + TL_CSS + READ_CSS + TX_CSS
     out_dir = ROOT / book.get("out_dir", f"output/web/prim/math/{book['book_id']}")

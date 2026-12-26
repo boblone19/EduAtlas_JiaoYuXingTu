@@ -640,13 +640,17 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
         rows = [r for r in rows if r["t"].strip()]
         body = [r for r in rows if r["kind"] == "body"]
         if len(body) >= 3 and all(len(r["t"].strip()) == 1 for r in body):
-            blocks.append(dict(glyph_block(body, ren_order), page=n))
+            blk = dict(glyph_block(body, ren_order), page=n)
+            blk["y"] = round(min(r["y"] for r in body), 3)
+            blocks.append(blk)
             continue
         page_blocks = []
         for b in group_rows(rows):
             blk = finish_block(b)
             if blk:
                 blk["page"] = n
+                # y 留着是为了把 PDF 里单独抠出来的插图插回正文对应位置
+                blk["y"] = round(b["rows"][0]["y"], 3)
                 page_blocks.append(blk)
         blocks.extend(tidy_page(page_blocks))
     blocks = tidy_section(blocks)

@@ -1,0 +1,143 @@
+"""从语文教材 PDF 里单独抠出插图（示意图 / 地图 / 图表 / 配图）。
+
+教材 PDF 不是一堆扫描图：每页的插图是**独立的嵌入图像对象**，带精确 bbox。
+所以「整页扫描图里看不出哪块是图」这个前提其实是错的——图本来就能单独拿出来。
+
+用法：
+    python scripts/chn_figs.py chn-g1a              # 全书
+    python scripts/chn_figs.py chn-g1a --pages 11,12
+    python scripts/chn_figs.py chn-g1a --dry        # 只统计不写盘
+
+产物：
+    output/web/prim/chn/<book>/img/<book>-p<页>-<n>.webp
+    data/derived/chn/<book>/page_figs.json  → {pages: {页码: [{file,w,h,x0,y0,x1,y1}]}}
+"""
+import json
+import sys
+from pathlib import Path
+
+import pymupdf as fitz
+from PIL import Image
+
+ROOT = Path(r"E:\Github\EduAtlas_JiaoYuXingTu")
+JPAGE = ROOT / "data" / "sections"
+
+SCALE = 3.0          # 渲染倍率：bbox 单位是 pt，3x ≈ 216dpi，网页够用
+MIN_W, MIN_H = 55, 45    # 小于这个的是装饰点、页眉小图标
+MIN_AREA = 0.055      # 占版心面积比：再小就是边角料
+MAX_AREA = 0.82       # 接近整页的是背景/整页图，不是插图
+EDGE_BAND = 0.34      # 字只压在框边一条带里（占框高不到这个比例）就当图注/条带裁掉
+MID_TEXT = 0.10       # 字穿在图中部时，字面积占比低于它算「字是画面元素」
+MID_CHARS = 20        # 中部文字超过这么多字就当成页面底图，不是插图
+
+
+def book_dir(book: str) -> Path:
+    if book.startswith("chn-g") and book[5] in "123456":
+        return ROOT / "output" / "web" / "prim" / "chn" / book
+    return ROOT / "output" / "web" / "jr" / "chn" / book
+
+
+def main(argv):
+    book = argv[1]
+    only, dry = set(), "--dry" in argv
+    if "--pages" in argv:
+        only = {int(x) for x in argv[argv.index("--pages") + 1].split(",") if x.strip()}
+
+    meta = json.loads((ROOT / "data" / "derived" / "chn" / book / "pages_text.json").read_text(encoding="utf-8"))
+    pdf_path = ROOT / meta["pdf"]
+    off = meta["off"]
+    box = meta["box"]                      # 版心 [x0,y0,x1,y1]
+    page_area = (box[2] - box[0]) * (box[3] - box[1])
+
+    doc = fitz.open(pdf_path)
+    out_dir = book_dir(book) / "img"
+    pages = {}
+    kept = skipped = 0
+
+    for pno in sorted(int(k) for k in meta["pages"]):
+        if only and pno not in only:
+            continue
+        page = doc[pno + off - 1]
+        items = []
+        for im in page.get_images(full=True):
+            try:
+                bb = page.get_image_bbox(im)
+            except Exception:
+                continue
+            w, h = bb.x1 - bb.x0, bb.y1 - bb.y0
+            if w < MIN_W or h < MIN_H:
+                skipped += 1
+                continue
+            ratio = (w * h) / page_area
+            if ratio < MIN_AREA or ratio > MAX_AREA:
+                skipped += 1
+                continue
+            clip = fitz.Rect(max(bb.x0, box[0] - 8), max(bb.y0, box[1] - 8),
+                             min(bb.x1, box[2] + 8), min(bb.y1, box[3] + 8))
+            if clip.is_empty:
+                skipped += 1
+                continue
+            # 教材 PDF 是「底图 + 文字层」叠出来的，图像对象里可能已经烧进印好的字。
+            #   ① 框里没字 → 纯插图，整块留；
+            #   ② 字压在框的顶/底一条带上（图注、生字条带、页脚水印）→ 把带裁掉；
+            #   ③ 字铺满框的中段 → 页面底图，裁出来只会和正文重复，丢掉。
+            words = page.get_text("words", clip=clip)
+            if words:
+                ch = clip.height
+                band = ch * EDGE_BAND
+                topw = [w for w in words if w[3] <= clip.y0 + band]
+                botw = [w for w in words if w[1] >= clip.y1 - band]
+                midw = [w for w in words if w not in topw and w not in botw]
+                y0, y1 = clip.y0, clip.y1
+                if not midw:            # 字全挤在上下两条边里，中间干净才敢裁
+                    if topw:
+                        y0 = max(w[3] for w in topw) + 22
+                    if botw:
+                        y1 = min(w[1] for w in botw) - 22
+                clip = fitz.Rect(clip.x0, y0, clip.x1, y1)
+                if midw:
+                    # 少数插图把大字当画面元素（1.3 那三个孩子身上的「口耳目手足」），
+                    # 这种字是几个孤零零的大字；页面底图压过来的是成段正文。
+                    nchar = sum(len(w[4]) for w in midw)
+                    ink = sum(max(0.0, w[2] - w[0]) * max(0.0, w[3] - w[1]) for w in midw)
+                    if nchar > MID_CHARS or ink / max(1.0, (clip.x1 - clip.x0) * clip.height) > MID_TEXT:
+                        skipped += 1
+                        continue
+                if clip.height < MIN_H:
+                    skipped += 1
+                    continue
+                ratio = ((clip.x1 - clip.x0) * clip.height) / page_area
+                if ratio < MIN_AREA:
+                    skipped += 1
+                    continue
+            items.append({"clip": clip, "ratio": ratio})
+        if not items:
+            continue
+        items.sort(key=lambda d: (round(d["clip"].y0, 1), d["clip"].x0))
+        rows = []
+        for i, it in enumerate(items, 1):
+            clip = it["clip"]
+            name = f"fig-p{pno}-{i}.webp"
+            if not dry:
+                pix = page.get_pixmap(clip=clip, matrix=fitz.Matrix(SCALE, SCALE))
+                img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+                out_dir.mkdir(parents=True, exist_ok=True)
+                img.save(out_dir / name, "WEBP", quality=88, method=4)
+            rows.append({"file": name, "w": int((clip.x1 - clip.x0) * SCALE),
+                         "h": int((clip.y1 - clip.y0) * SCALE),
+                         "x0": round(clip.x0, 1), "y0": round(clip.y0, 1),
+                         "x1": round(clip.x1, 1), "y1": round(clip.y1, 1),
+                         "ratio": round(it["ratio"], 3)})
+            kept += 1
+        pages[str(pno)] = rows
+
+    if not dry:
+        dst = ROOT / "data" / "derived" / "chn" / book / "page_figs.json"
+        dst.write_text(json.dumps({"book": book, "pages": pages}, ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+    print(f"{book}: 图 {kept} 张 / 页 {len(pages)} 页（跳过 {skipped} 个装饰件）"
+          + ("  [dry]" if dry else f" → {out_dir.relative_to(ROOT)}"))
+
+
+if __name__ == "__main__":
+    main(sys.argv)
