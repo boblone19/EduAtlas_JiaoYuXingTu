@@ -236,9 +236,17 @@ def split_note_columns(lines):
         parts, cur = [], [rs[0]]
         for a, b in zip(rs, rs[1:]):
             gap = b.get("x", 0.0) - (a.get("x", 0.0) + a.get("w", 0.0))
-            # 落在边界右侧（不是「恰好等于边界」）：右栏自己折行时行首会缩进
-            on_bound = any(b.get("x", 0.0) >= bx - 0.02 for bx in bounds)
-            if gap >= 1.6 * cw and on_bound and "".join(r.get("t") or "" for r in cur).strip():
+            # 确认了这一页有栏边界之后就按**位置**拆：右栏行首落在边界右侧，左栏文字从不越过
+            # 边界（边界正是这么认出来的）。原来只要求 gap ≥1.6 字宽，四下 6.1
+            # 「…囊，用口袋③〔通〕通晓，明白。」左栏写满到边界跟前、只剩 1.3 字宽，就漏拆。
+            starts_right = any(b.get("x", 0.0) >= bx - 0.02
+                               and (a.get("x", 0.0) + a.get("w", 0.0)) <= bx + 0.03
+                               for bx in bounds)
+            # 圈号自己是个窄 run，右栏的〔〕词条起点会比它再靠右一点：绝不能把圈号跟它的
+            # 词条拆开（拆开就成了没编号的一串「〔折枝〕压弯树枝。」）。
+            lone_no = re.fullmatch(r"[①②③④⑤⑥⑦⑧⑨⑩]", (a.get("t") or "").strip())
+            if (not lone_no) and (gap >= 1.6 * cw or starts_right) \
+                    and "".join(r.get("t") or "" for r in cur).strip():
                 parts.append(cur)
                 cur = [b]
             else:
