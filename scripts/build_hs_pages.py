@@ -35122,6 +35122,8 @@ def _reshape1511b2(blocks):
          '处的切线，我们通常在点 <i>P</i><sub>0</sub>(1，1) 的附近任取一点 '
          '<i>P</i>(<i>x</i>，%s)，考察抛物线 %s＝%s 的割线 <i>P</i><sub>0</sub><i>P</i> '
          '的变化情况．' % (F_ + "(<i>x</i>)", X2, X2, F_ + "(<i>x</i>)", X2))
+    from hs_widgets import w511a, W511A_JS, W511A_PRINT_CSS
+    _fig511 = w511a()
     raw('<div class="box observe"><div class="tag">观察</div>'
         '<aside class="note" style="float:right;width:33%%;margin:.2em 0 .6em 1.2em;'
         'background:#f4f2fb;border:1px solid #ded9f0;border-radius:10px">'
@@ -35131,9 +35133,11 @@ def _reshape1511b2(blocks):
         '<i>P</i><sub>0</sub>(1，1) 时，割线 <i>P</i><sub>0</sub><i>P</i> 有什么'
         '变化趋势？</p>%s</div>'
         % (X2, F_ + "(<i>x</i>)", X2,
-           '<figure class="fig" style="width:50%%;margin:.6em auto 0">'
-           '<img src="%s" alt="教材插图"><p class="figcap">图 5.1-1</p></figure>'
-           % crop_tint(67, (108, 418, 306, 668), "s511a.png", (234, 244, 251))))
+           '<figure class="fig" style="width:56%%;margin:.6em auto 0">'
+           '%s<p class="figcap">图 5.1-1（可拖动 P）</p></figure>'
+           % _fig511))
+    raw('<style>%s</style>' % W511A_PRINT_CSS)
+    raw('<script>%s</script>' % W511A_JS)
     para('我们发现，当点 <i>P</i> 无限趋近于点 <i>P</i><sub>0</sub> 时，割线 '
          '<i>P</i><sub>0</sub><i>P</i> 无限趋近于一个确定的位置，这个确定位置的直线 '
          '<i>P</i><sub>0</sub><i>T</i> 称为抛物线 %s＝%s 在点 <i>P</i><sub>0</sub>(1，1) '

@@ -341,6 +341,15 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
 
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
  * 这里只放「人教 A 版高中数学某一章某一节」才用得上的东西：
@@ -761,7 +770,34 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>我们知道，如果一条直线与一个圆只有一个公共点，那么这条直线与这个圆相切．对于一般的曲线 <i>C</i>，如何定义它的切线呢？下面我们以抛物线 <i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup> 为例进行研究．</p>
 <div class="box explore"><div class="tag">探究</div><p style="text-indent:2em">你认为应该怎样定义抛物线 <i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup> 在点 <i>P</i><sub>0</sub>(1，1) 处的切线？</p></div>
 <p>与研究瞬时速度类似，为了研究抛物线 <i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup> 在点 <i>P</i><sub>0</sub>(1，1) 处的切线，我们通常在点 <i>P</i><sub>0</sub>(1，1) 的附近任取一点 <i>P</i>(<i>x</i>，<i>x</i><sup>2</sup>)，考察抛物线 <i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup> 的割线 <i>P</i><sub>0</sub><i>P</i> 的变化情况．</p>
-<div class="box observe"><div class="tag">观察</div><aside class="note" style="float:right;width:33%;margin:.2em 0 .6em 1.2em;background:#f4f2fb;border:1px solid #ded9f0;border-radius:10px"><p>利用信息技术工具，演示图 5.1-1 中 <i>P</i><sub>0</sub><i>P</i> 的动态变化趋势．</p></aside><p>如图 5.1-1，当点 <i>P</i>(<i>x</i>，<i>x</i><sup>2</sup>) 沿着抛物线 <i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup> 趋近于点 <i>P</i><sub>0</sub>(1，1) 时，割线 <i>P</i><sub>0</sub><i>P</i> 有什么变化趋势？</p><figure class="fig" style="width:50%;margin:.6em auto 0"><img src="img/s511a.png" alt="教材插图"><p class="figcap">图 5.1-1</p></figure></div>
+<div class="box observe"><div class="tag">观察</div><aside class="note" style="float:right;width:33%;margin:.2em 0 .6em 1.2em;background:#f4f2fb;border:1px solid #ded9f0;border-radius:10px"><p>利用信息技术工具，演示图 5.1-1 中 <i>P</i><sub>0</sub><i>P</i> 的动态变化趋势．</p></aside><p>如图 5.1-1，当点 <i>P</i>(<i>x</i>，<i>x</i><sup>2</sup>) 沿着抛物线 <i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup> 趋近于点 <i>P</i><sub>0</sub>(1，1) 时，割线 <i>P</i><sub>0</sub><i>P</i> 有什么变化趋势？</p><figure class="fig" style="width:56%;margin:.6em auto 0"><div class="w511a"><svg viewBox="0 0 200 310" style="width:100%;height:auto;display:block" role="img" aria-label="抛物线 y=x² 上点 P 沿曲线趋近 P₀(1,1)，割线 P₀P 的斜率趋近切线 P₀T 的斜率 2"><path d="M6 280.0 H190 M190 280.0 l-3.4 -7 v14 Z" fill="#111" stroke="#111" stroke-width="1.3"/><path d="M50.0 300 V10 M50.0 10 l-3.4 7 h6.8 Z" fill="#111" stroke="#111" stroke-width="1.3"/><text x="184.0" y="271.0" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="13" fill="#111">x</text><text x="62.0" y="18.0" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="13" fill="#111">y</text><text x="39.0" y="293.0" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="13" fill="#111">O</text><path d="M110.0 280.0 v5" stroke="#111" stroke-width="1.1"/><text x="110.0" y="297.0" text-anchor="middle" font-family="Times New Roman,serif" font-size="12" fill="#111">1</text><path d="M170.0 280.0 v5" stroke="#111" stroke-width="1.1"/><text x="170.0" y="297.0" text-anchor="middle" font-family="Times New Roman,serif" font-size="12" fill="#111">2</text><path d="M50.0 220.0 h-5" stroke="#111" stroke-width="1.1"/><text x="42.0" y="224.0" text-anchor="end" font-family="Times New Roman,serif" font-size="12" fill="#111">1</text><path d="M50.0 160.0 h-5" stroke="#111" stroke-width="1.1"/><text x="42.0" y="164.0" text-anchor="end" font-family="Times New Roman,serif" font-size="12" fill="#111">2</text><path d="M50.0 100.0 h-5" stroke="#111" stroke-width="1.1"/><text x="42.0" y="104.0" text-anchor="end" font-family="Times New Roman,serif" font-size="12" fill="#111">3</text><path d="M50.0 40.0 h-5" stroke="#111" stroke-width="1.1"/><text x="42.0" y="44.0" text-anchor="end" font-family="Times New Roman,serif" font-size="12" fill="#111">4</text><path d="M6.8 248.9 L9.8 253.0 L12.7 256.9 L15.7 260.4 L18.7 263.6 L21.6 266.6 L24.6 269.3 L27.6 271.6 L30.6 273.7 L33.5 275.5 L36.5 277.0 L39.5 278.1 L42.4 279.0 L45.4 279.6 L48.4 280.0 L51.3 280.0 L54.3 279.7 L57.3 279.1 L60.2 278.3 L63.2 277.1 L66.2 275.6 L69.1 273.9 L72.1 271.8 L75.1 269.5 L78.1 266.9 L81.0 264.0 L84.0 260.7 L87.0 257.2 L89.9 253.4 L92.9 249.3 L95.9 244.9 L98.8 240.2 L101.8 235.3 L104.8 230.0 L107.7 224.4 L110.7 218.6 L113.7 212.4 L116.7 206.0 L119.6 199.2 L122.6 192.2 L125.6 184.8 L128.5 177.2 L131.5 169.3 L134.5 161.1 L137.4 152.6 L140.4 143.8 L143.4 134.7 L146.3 125.3 L149.3 115.6 L152.3 105.6 L155.2 95.4 L158.2 84.8 L161.2 74.0 L164.2 62.8 L167.1 51.4 L170.1 39.6 L173.1 27.6 L176.0 15.3 L179.0 2.6" fill="none" stroke="#111" stroke-width="1.9"/><text x="125.0" y="64.0" text-anchor="middle" font-family="Times New Roman,serif" font-size="13" fill="#111">y = x²</text><path d="M83.0 274.0 L179.6 80.8" fill="none" stroke="#1aa3e0" stroke-width="1.9"/><text x="187.6" y="84.8" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="14" fill="#1aa3e0">T</text><line id="w511a-sec" x1="99.2" y1="252.3" x2="163.1" y2="60.6" stroke="#e5007d" stroke-width="1.9"/><circle cx="110.0" cy="220.0" r="3.4" fill="#1aa3e0" stroke="#fff" stroke-width="1.1"/><circle id="w511a-p" cx="170.0" cy="40.0" r="3.6" fill="#e5007d" stroke="#fff" stroke-width="1.1"/><text x="94.0" y="226.0" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="14" fill="#111">P<tspan dy="4" font-size="10">0</tspan></text><text id="w511a-plab" x="182.0" y="36.0" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="14" fill="#111">P</text></svg><div class="w511a-in" style="margin:.3em 0 0;font-size:.85em;color:#333;line-height:1.5"><span id="w511a-out"><i>x</i> = 2.00，割线 <i>k</i> = 3.00（切线 <i>k</i><sub>0</sub> = 2.00）</span><input id="w511a-rng" type="range" min="0" max="100" step="1" value="9" aria-label="点 P 在抛物线上的位置" style="display:block;width:100%;margin:.25em 0 0;accent-color:#c2185b"><span style="font-size:.92em;color:#777">向右拖＝让 <i>P</i> 沿抛物线趋近 <i>P</i><sub>0</sub>，看割线怎么变成切线</span></div></div><p class="figcap">图 5.1-1（可拖动 P）</p></figure></div>
+<style>@media print{.w511a input{display:none!important}}</style>
+<script>
+(function () {
+  var box = document.querySelector('.w511a');
+  if (!box) return;
+  var X0 = 50, Y0 = 280, S = 60,
+      sec = box.querySelector('#w511a-sec'),
+      pP = box.querySelector('#w511a-p'), lP = box.querySelector('#w511a-plab'),
+      rng = box.querySelector('#w511a-rng'), out = box.querySelector('#w511a-out');
+  function at(el, k, v) { el.setAttribute(k, v.toFixed(1)); }
+  function draw(v) {
+    var x = 1.02 + (100 - v) / 100 * 1.08,
+        x0 = X0 + S, y0 = Y0 - S,
+        x1 = X0 + S * x, y1 = Y0 - S * x * x,
+        dx = x1 - x0, dy = y1 - y0, n = Math.sqrt(dx * dx + dy * dy) || 1;
+    dx /= n; dy /= n;
+    at(sec, 'x1', x0 - dx * 34); at(sec, 'y1', y0 - dy * 34);
+    at(sec, 'x2', x0 + dx * 168); at(sec, 'y2', y0 + dy * 168);
+    at(pP, 'cx', x1); at(pP, 'cy', y1);
+    at(lP, 'x', x1 + 12); at(lP, 'y', y1 - 4);
+    out.innerHTML = '<i>x</i> = ' + x.toFixed(2) + '，割线 <i>k</i> = ' +
+      (x + 1).toFixed(2) + '（切线 <i>k</i><sub>0</sub> = 2.00）';
+  }
+  rng.addEventListener('input', function () { draw(parseFloat(rng.value)); });
+  draw(parseFloat(rng.value));
+})();
+</script>
 <p>我们发现，当点 <i>P</i> 无限趋近于点 <i>P</i><sub>0</sub> 时，割线 <i>P</i><sub>0</sub><i>P</i> 无限趋近于一个确定的位置，这个确定位置的直线 <i>P</i><sub>0</sub><i>T</i> 称为抛物线 <i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup> 在点 <i>P</i><sub>0</sub>(1，1) 处的切线．</p>
 <div class="box explore"><div class="tag">探究</div><p style="text-indent:2em">我们知道，斜率是确定直线的一个要素．如何求抛物线 <i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup> 在点 <i>P</i><sub>0</sub>(1，1) 处的切线 <i>P</i><sub>0</sub><i>T</i> 的斜率 <i>k</i><sub>0</sub> 呢？</p></div>
 <aside class="note" style="background:#f4f2fb;border:1px solid #ded9f0;border-radius:10px"><p><span class="odot">❶</span>　Δ<i>x</i> 可以是正值，也可以是负值，但不为 0．</p></aside>

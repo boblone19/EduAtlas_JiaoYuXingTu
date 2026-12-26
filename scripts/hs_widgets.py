@@ -434,5 +434,140 @@ W331H_JS = r"""
 
 W331H_PRINT_CSS = "@media print{.w331h input{display:none!important}}"
 
+# ---------------------------------------------------------------- 15.1.1 图 5.1-1
+
+S511_X0, S511_Y0 = 50.0, 280.0        # 原点在画布中的位置
+S511_S = 60.0                         # 每个单位对应的 SVG 单位
+S511_XMIN, S511_XMAX = -0.72, 2.15    # 抛物线的绘制范围
+
+
+def _p511(x, y):
+    """数学坐标 → 屏幕坐标。"""
+    return S511_X0 + S511_S * x, S511_Y0 - S511_S * y
+
+
+def _par511(x0=S511_XMIN, x1=S511_XMAX, n=58):
+    pts = []
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n
+        px, py = _p511(x, x * x)
+        pts.append("%s%.1f %.1f" % ("M" if i == 0 else "L", px, py))
+    return " ".join(pts)
+
+
+def _seg511(px, py, dx, dy, t0, t1):
+    """从 (px,py) 沿 (dx,dy) 方向（已归一）取 t∈[t0,t1] 的一段。"""
+    return (px + dx * t0, py + dy * t0, px + dx * t1, py + dy * t1)
+
+
+def _sec511(x):
+    """返回割线 P0P 在画布内的一段（两端点屏幕坐标）。"""
+    import math
+    x0, y0 = _p511(1.0, 1.0)
+    x1, y1 = _p511(x, x * x)
+    dx, dy = x1 - x0, y1 - y0
+    n = math.hypot(dx, dy) or 1.0
+    return _seg511(x0, y0, dx / n, dy / n, -34.0, 168.0)
+
+
+def w511a() -> str:
+    """15.1.1 图 5.1-1：P 沿抛物线 y=x² 趋近 P₀(1,1)，割线 P₀P 的斜率趋近切线斜率 2。"""
+    x = 2.0
+    sx1, sy1, sx2, sy2 = _sec511(x)
+    px, py = _p511(x, x * x)
+    p0x, p0y = _p511(1.0, 1.0)
+    tk0 = _p511(0.55, 2 * 0.55 - 1)
+    tk1 = _p511(2.16, 2 * 2.16 - 1)
+    k = x + 1
+    v = (2.10 - x) / 1.08 * 100.0
+    s = ['<div class="w511a">',
+         '<svg viewBox="0 0 200 310" style="width:100%;height:auto;display:block" '
+         'role="img" aria-label="抛物线 y=x² 上点 P 沿曲线趋近 P₀(1,1)，割线 P₀P 的斜率'
+         '趋近切线 P₀T 的斜率 2">']
+    # 坐标轴
+    s.append('<path d="M6 %.1f H190 M190 %.1f l-3.4 -7 v14 Z" fill="#111" stroke="#111" '
+             'stroke-width="1.3"/>' % (S511_Y0, S511_Y0))
+    s.append('<path d="M%.1f 300 V10 M%.1f 10 l-3.4 7 h6.8 Z" fill="#111" stroke="#111" '
+             'stroke-width="1.3"/>' % (S511_X0, S511_X0))
+    s.append(_mt322("x", "", 184, S511_Y0 - 9))
+    s.append(_mt322("y", "", S511_X0 + 12, 18))
+    s.append(_mt322("O", "", S511_X0 - 11, S511_Y0 + 13))
+    # 刻度
+    for xv in (1, 2):
+        cx, cy = _p511(xv, 0)
+        s.append('<path d="M%.1f %.1f v5" stroke="#111" stroke-width="1.1"/>' % (cx, cy))
+        s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman,'
+                 'serif" font-size="12" fill="#111">%d</text>' % (cx, cy + 17, xv))
+    for yv in (1, 2, 3, 4):
+        cx, cy = _p511(0, yv)
+        s.append('<path d="M%.1f %.1f h-5" stroke="#111" stroke-width="1.1"/>' % (cx, cy))
+        s.append('<text x="%.1f" y="%.1f" text-anchor="end" font-family="Times New Roman,'
+                 'serif" font-size="12" fill="#111">%d</text>' % (cx - 8, cy + 4, yv))
+    # 抛物线
+    s.append('<path d="%s" fill="none" stroke="#111" stroke-width="1.9"/>' % _par511())
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman,serif" '
+             'font-size="13" fill="#111">y = x²</text>' % _p511(1.25, 3.6))
+    # 切线 P₀T
+    s.append('<path d="M%.1f %.1f L%.1f %.1f" fill="none" stroke="#1aa3e0" '
+             'stroke-width="1.9"/>' % (tk0[0], tk0[1], tk1[0], tk1[1]))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman,serif" '
+             'font-style="italic" font-size="14" fill="#1aa3e0">T</text>'
+             % (tk1[0] + 8, tk1[1] + 4))
+    # 割线 P₀P
+    s.append('<line id="w511a-sec" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#e5007d" '
+             'stroke-width="1.9"/>' % (sx1, sy1, sx2, sy2))
+    # 点
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="#1aa3e0" stroke="#fff" '
+             'stroke-width="1.1"/>' % (p0x, p0y))
+    s.append('<circle id="w511a-p" cx="%.1f" cy="%.1f" r="3.6" fill="#e5007d" stroke="#fff" '
+             'stroke-width="1.1"/>' % (px, py))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman,serif" '
+             'font-style="italic" font-size="14" fill="#111">P<tspan dy="4" font-size="10">0'
+             '</tspan></text>' % (p0x - 16, p0y + 6))
+    s.append('<text id="w511a-plab" x="%.1f" y="%.1f" text-anchor="middle" '
+             'font-family="Times New Roman,serif" font-style="italic" font-size="14" '
+             'fill="#111">P</text>' % (px + 12, py - 4))
+    s.append('</svg>')
+    s.append('<div class="w511a-in" style="margin:.3em 0 0;font-size:.85em;color:#333;'
+             'line-height:1.5"><span id="w511a-out"><i>x</i> = %.2f，割线 '
+             '<i>k</i> = %.2f（切线 <i>k</i><sub>0</sub> = 2.00）</span>'
+             '<input id="w511a-rng" type="range" min="0" max="100" step="1" value="%d" '
+             'aria-label="点 P 在抛物线上的位置" '
+             'style="display:block;width:100%%;margin:.25em 0 0;accent-color:#c2185b">'
+             '<span style="font-size:.92em;color:#777">向右拖＝让 <i>P</i> 沿抛物线趋近 '
+             '<i>P</i><sub>0</sub>，看割线怎么变成切线</span></div></div>'
+             % (x, k, round(v)))
+    return "".join(s)
+
+
+W511A_JS = r"""
+(function () {
+  var box = document.querySelector('.w511a');
+  if (!box) return;
+  var X0 = 50, Y0 = 280, S = 60,
+      sec = box.querySelector('#w511a-sec'),
+      pP = box.querySelector('#w511a-p'), lP = box.querySelector('#w511a-plab'),
+      rng = box.querySelector('#w511a-rng'), out = box.querySelector('#w511a-out');
+  function at(el, k, v) { el.setAttribute(k, v.toFixed(1)); }
+  function draw(v) {
+    var x = 1.02 + (100 - v) / 100 * 1.08,
+        x0 = X0 + S, y0 = Y0 - S,
+        x1 = X0 + S * x, y1 = Y0 - S * x * x,
+        dx = x1 - x0, dy = y1 - y0, n = Math.sqrt(dx * dx + dy * dy) || 1;
+    dx /= n; dy /= n;
+    at(sec, 'x1', x0 - dx * 34); at(sec, 'y1', y0 - dy * 34);
+    at(sec, 'x2', x0 + dx * 168); at(sec, 'y2', y0 + dy * 168);
+    at(pP, 'cx', x1); at(pP, 'cy', y1);
+    at(lP, 'x', x1 + 12); at(lP, 'y', y1 - 4);
+    out.innerHTML = '<i>x</i> = ' + x.toFixed(2) + '，割线 <i>k</i> = ' +
+      (x + 1).toFixed(2) + '（切线 <i>k</i><sub>0</sub> = 2.00）';
+  }
+  rng.addEventListener('input', function () { draw(parseFloat(rng.value)); });
+  draw(parseFloat(rng.value));
+})();
+"""
+
+W511A_PRINT_CSS = "@media print{.w511a input{display:none!important}}"
+
 
 
