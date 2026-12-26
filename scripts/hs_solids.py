@@ -400,10 +400,64 @@ def s812() -> str:
                 "图 8.1-2 多面体的面（橙色三角形）、棱（EC）、顶点（C）")
 
 
+# ------------------------------------------------------------------ 图 8.1-3 旋转体
+def s813() -> str:
+    """图 8.1-3：平面曲线 OAA′O′ 绕轴 OO′ 旋转成的旋转体（母线粉、轴蓝、遮挡处虚线）。"""
+    W, H = 210, 329
+    AXL = 105.0
+    T_CY, T_RX, T_RY = 72.0, 78.0, 17.0
+    B_CY, B_RX, B_RY = 250.0, 72.0, 16.0
+    s = []
+    # 轴（蓝虚线，贯穿上下）
+    s.append('<line x1="%.1f" y1="8" x2="%.1f" y2="322" stroke="#00a0e9" '
+             'stroke-width="2.6" stroke-dasharray="14 9"/>' % (AXL, AXL))
+    # 底面：前半实线、后半虚线
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="%.1f"/>'
+             % (AXL - B_RX, B_CY, B_RX, B_RY, AXL + B_RX, B_CY, INK, LW))
+    s.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="%.1f" stroke-dasharray="10 7"/>'
+             % (AXL - B_RX, B_CY, B_RX, B_RY, AXL + B_RX, B_CY, INK, LW))
+    # 顶面整圆
+    s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="%s" '
+             'stroke-width="%.1f"/>' % (AXL, T_CY, T_RX, T_RY, INK, LW))
+    # 右轮廓（实）
+    s.append('<path d="M%.1f,%.1f C%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="%.1f"/>'
+             % (AXL + T_RX, T_CY, 190, 120, 190, 205, AXL + B_RX, B_CY, INK, LW))
+    # 左母线 A′→A（粉实线）
+    s.append('<path d="M%.1f,%.1f C%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.4"/>'
+             % (AXL - T_RX, T_CY, 22, 120, 22, 205, AXL - B_RX, B_CY, PINK))
+    # 母线 A′→O′→B′（粉实线）
+    s.append('<path d="M%.1f,%.1f L%.1f,%.1f L%.1f,%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.4"/>' % (AXL - T_RX, T_CY, AXL, T_CY, 152, 60, PINK))
+    # B′→B（被遮的旋转母线，粉虚线）
+    s.append('<path d="M152,60 C166,120 160,185 145,237" fill="none" stroke="%s" '
+             'stroke-width="2.4" stroke-dasharray="10 8"/>' % PINK)
+
+    def tx(x, y, t, anchor="middle", fs=21):
+        return ('<text x="%.0f" y="%.0f" text-anchor="%s" font-size="%d" '
+                'font-family="SimSun,serif" fill="#222">%s</text>' % (x, y, anchor, fs, t))
+
+    s.append(tx(8, 62, "A\u2032", "end"))
+    s.append(tx(158, 52, "B\u2032", "start"))
+    s.append(tx(112, 90, "O\u2032", "start"))
+    s.append(tx(24, 272, "A", "end"))
+    s.append(tx(140, 234, "B", "start"))
+    s.append(tx(112, 272, "O", "start"))
+    # "轴" 标注
+    s.append('<line x1="58" y1="20" x2="98" y2="20" stroke="%s" stroke-width="1.4"/>' % PINK)
+    s.append(tx(12, 27, "轴", "start"))
+    return wrap(W, H, "".join(s),
+                "图 8.1-3 旋转体：平面曲线 OAA′O′ 绕轴 OO′ 旋转形成的曲面所围成的几何体")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
-            ("s81-8.svg", s818()), ("s81-9.svg", s819()), ("s81-2.svg", s812())]
+            ("s81-8.svg", s818()), ("s81-9.svg", s819()), ("s81-2.svg", s812()),
+            ("s81-3.svg", s813())]
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")

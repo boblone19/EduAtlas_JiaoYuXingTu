@@ -3617,7 +3617,7 @@ def _reshape_81(blocks):
         para(i)
 
     src_a = crop(105, 165, 101, 310, 213, "s81-2.svg")
-    src_b = crop(105, 325, 101, 430, 213, "s81-3.png")
+    src_b = crop(105, 325, 101, 430, 213, "s81-3.svg")
     out.append('<div class="figrow nat">'
                '<div><figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.1-2"></figure>'
                '<p class="figcap">图 8.1-2</p></div>'
