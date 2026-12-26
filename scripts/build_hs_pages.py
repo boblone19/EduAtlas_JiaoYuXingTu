@@ -15868,7 +15868,7 @@ def _reshape_1331(blocks):
             '<figure class="fig" style="float:right;width:36%%;margin:.2em 0 .4em .9em">'
             '<img src="%s" alt="教材插图"><p class="figcap">图 3.3-1</p></figure>'
             % (F_, F_, H_, H_, M_, H_, F_, H_, M_, H_, M_, H_, M_, M_,
-               _crop(135, (351, 357, 543, 470), "s331a.png", pad=0, clean=True)))
+               _crop(135, (351, 357, 543, 470), "s331a.svg", pad=0, clean=True)))
     para("可以发现，在点 %s 随着点 %s 运动的过程中，始终有 %s＝%s，即点 %s 与定点 %s "
          "的距离等于它到定直线 <i>l</i> 的距离，点 %s 的轨迹形状与二次函数的图象相似．"
          % (M_, H_, "|%s%s|" % (M_, F_), "|%s%s|" % (M_, H_), M_, F_, M_))
@@ -15887,7 +15887,7 @@ def _reshape_1331(blocks):
          "方程为 %s＝−%s．"
          % (F_, X, K_, K_, F_, O_, X, Y, K_, F_, p_, p_, F_, half(p_),
             X, half(p_)))
-    fig(136, (414, 50, 526, 204), "s331b.png", "图 3.3-2", w=27, float_=True)
+    fig(136, (414, 50, 526, 204), "s331b.svg", "图 3.3-2", w=27, float_=True)
     para("设 %s(%s，%s) 是抛物线上任意一点，点 %s 到准线 <i>l</i> 的距离为 <i>d</i>．"
          "由抛物线的定义，抛物线是点的集合" % (M_, X, Y, M_))
     eq("%s＝｛%s | |%s%s|＝<i>d</i>｝．" % (P_, M_, M_, F_))
@@ -15922,11 +15922,11 @@ def _reshape_1331(blocks):
         '<td style="border:1px solid #b9cbc2;padding:6px 4px">%s＝2%s%s（%s&gt;0）</td>'
         '<td style="border:1px solid #b9cbc2;padding:6px 4px">(%s，0)</td>'
         '<td style="border:1px solid #b9cbc2;padding:6px 4px">%s＝−%s</td></tr>'
-        % (_crop(136, (108, 450, 174, 522), "s331c.png", pad=0),
+        % (_crop(136, (108, 450, 174, 522), "s331c.svg", pad=0),
            sq(Y), p_, X, p_, half(p_), X, half(p_)))
-    for nm, rc in (("s331d.png", (108, 520, 174, 594)),
-                   ("s331e.png", (108, 592, 174, 666)),
-                   ("s331f.png", (108, 664, 174, 738))):
+    for nm, rc in (("s331d.svg", (108, 520, 174, 594)),
+                   ("s331e.svg", (108, 592, 174, 666)),
+                   ("s331f.svg", (108, 664, 174, 738))):
         raw('<tr><td style="border:1px solid #b9cbc2;padding:6px 4px">'
             '<img src="%s" alt="教材插图" style="height:64px"></td>'
             '<td style="border:1px solid #b9cbc2;padding:6px 4px"></td>'
@@ -15951,9 +15951,9 @@ def _reshape_1331(blocks):
             "截面内的卫星波束呈近似平行状态射入形为抛物线的接收天线，经反射聚集到焦点"
             "处，如图 3.3-3（1）．已知接收天线的口径（直径）为 4.8 m，深度为 1 m．试"
             "建立适当的坐标系，求抛物线的标准方程和焦点坐标．")
-    trio([(137, (132, 441, 225, 565), "s331g.png", 26),
-          (137, (266, 404, 353, 566), "s331h.png", 30),
-          (137, (352, 402, 472, 568), "s331i.png", 34)], "图 3.3-3")
+    trio([(137, (132, 441, 225, 565), "s331g.webp", 24),
+          (137, (266, 404, 353, 566), "s331h.svg", 31),
+          (137, (352, 402, 472, 568), "s331i.svg", 37)], "图 3.3-3")
     sol("如图 3.3-3（2），在接收天线的轴截面所在平面内建立直角坐标系，使接收天线的"
         "顶点与原点重合，焦点在 %s 轴上．" % X)
     para("设抛物线的标准方程是 %s＝2%s%s（%s&gt;0）．由已知条件得，点 %s 的坐标是 "

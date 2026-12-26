@@ -155,6 +155,7 @@ def main() -> None:
     figs += c13b()
     figs += c13c()
     figs += c13d()
+    figs += c13e()
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
@@ -1686,6 +1687,235 @@ def c13d():
             ("s322d2.svg", e322d2()), ("s322d3.svg", e322d3()), ("s322e.svg", e322e()),
             ("s322f.svg", e322f()), ("s322g.svg", e322g())]
 
+
+
+# ============================================================ 13.3.1 抛物线及其标准方程
+
+
+def _arw13(x1, y1, x2, y2, color=INK13, wid=1.9, h=5.2):
+    """画布仅 90 来像素的小图用细箭头（_arrow 的箭头按 480 画布设计，太大）。"""
+    import math
+    a = math.atan2(y2 - y1, x2 - x1)
+    bx, by = x2 - h * math.cos(a), y2 - h * math.sin(a)
+    px, py = h * 0.62 * -math.sin(a), h * 0.62 * math.cos(a)
+    return ('<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f Z" fill="%s"/>'
+            '<path d="M%.1f %.1f L%.1f %.1f" fill="none" stroke="%s" stroke-width="%.1f"/>'
+            % (x2, y2, bx + px, by + py, bx - px, by - py, color,
+               x1, y1, bx + px * 0.9, by + py * 0.9, color, wid))
+
+
+# ============================================================ 13.3.1 抛物线及其标准方程
+
+
+def _arw13(x1, y1, x2, y2, color=INK13, wid=1.5, h=4.6):
+    """画布只有 96 来像素的小图专用细箭头（_arrow 的箭头按 480 画布设计，太大）。"""
+    import math
+    a = math.atan2(y2 - y1, x2 - x1)
+    bx, by = x2 - h * math.cos(a), y2 - h * math.sin(a)
+    px, py = h * 0.60 * -math.sin(a), h * 0.60 * math.cos(a)
+    return ('<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f Z" fill="%s"/>'
+            '<path d="M%.1f %.1f L%.1f %.1f" fill="none" stroke="%s" stroke-width="%.1f"/>'
+            % (x2, y2, bx + px, by + py, bx - px, by - py, color,
+               x1, y1, bx + px * 0.9, by + py * 0.9, color, wid))
+
+
+def _par13(vx, vy, fant, xr, vs=1, color=BLUE13, wid=2.2, n=52, dash=None):
+    """屏幕抛物线：顶点 (vx, vy)、焦准距 fant（屏幕像素），x′∈[0, xr]，vs 选上下支。
+
+    y′² = 2·fant·x′；顶点到焦点的距离是 fant/2，到准线也是 fant/2。
+    """
+    d = ' stroke-dasharray="%s"' % dash if dash else ""
+    pts = []
+    for i in range(n + 1):
+        x = xr * i / float(n)
+        y = (2.0 * fant * x) ** 0.5
+        pts.append((vx + x, vy + vs * y))
+    return ('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f"%s/>'
+            % (" ".join("%.1f,%.1f" % q for q in pts), color, wid, d))
+
+
+def _vert13(vx, vy, f, yr, vs=1, color=BLUE13, wid=2.2, n=48):
+    """屏幕抛物线 y′ = vs·(x′)²/(2f)：vs=+1 开口向下，vs=−1 开口向上。"""
+    pts = []
+    for i in range(n + 1):
+        x = -yr + 2.0 * yr * i / float(n)
+        pts.append((vx + x, vy + vs * (x * x) / (2.0 * f)))
+    return ('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f"/>'
+            % (" ".join("%.1f,%.1f" % q for q in pts), color, wid))
+
+
+def _hpar13(vx, vy, f, yr, vs=1, color=BLUE13, wid=2.2, n=48):
+    """屏幕抛物线 x′ = vs·(y′)²/(2f)：vs=+1 开口向右，vs=−1 开口向左。"""
+    pts = []
+    for i in range(n + 1):
+        y = -yr + 2.0 * yr * i / float(n)
+        pts.append((vx + vs * (y * y) / (2.0 * f), vy + y))
+    return ('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f"/>'
+            % (" ".join("%.1f,%.1f" % q for q in pts), color, wid))
+
+
+def e331a() -> str:
+    """图 3.3-1：H 在准线 l 上，MH⊥l，线段 HF 的中垂线 m 交 MH 的延长线于 M。"""
+    s = []
+    s.append(_lx13(52, 8, 52, 176, INK13, 2.0))
+    s.append(_mtxt("l", "", 40, 168, fs=20))
+    s.append(_lx13(8, 134, 200, 7, BLUE13, 2.0))
+    s.append(_mtxt("m", "", 30, 96, fs=20))
+    H, M, F = (52, 52), (116, 52), (116, 116)
+    s.append(_lx13(*H, *M, "#e07b00", 2.0))
+    s.append(_lx13(*M, *F, "#e07b00", 2.0))
+    s.append(_lx13(*H, *F, "#e07b00", 2.0))
+    s.append(_par13(84, 116, 64, 44, 1, PINK13, 2.2, dash="2 4"))
+    s.append(_par13(84, 116, 64, 32, -1, PINK13, 2.2, dash="2 4"))
+    for x, y in (H, M, F, (84, 84)):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (x, y, INK13))
+    s.append(_mtxt("H", "", H[0] - 15, H[1] - 11, fs=20))
+    s.append(_mtxt("M", "", M[0] + 18, M[1] - 8, fs=20))
+    s.append(_mtxt("F", "", F[0] + 4, F[1] + 31, fs=20))
+    s.append(_mtxt("E", "", 72, 76, fs=20))
+    return _wrap(210, 184, "".join(s), bg=None)
+
+
+def e331b() -> str:
+    """图 3.3-2：准线 l 过垂足 K，O 是 KF 的中点，M 在抛物线上，d＝|MH|。"""
+    s = [_arrow(14, 100, 150, 100), _arrow(68, 172, 68, 8)]
+    s.append(_mtxt("x", "", 138, 122, fs=19))
+    s.append(_mtxt("y", "", 78, 15, fs=19))
+    s.append(_vl13(30, 18, 166, INK13, 1.9))
+    s.append(_mtxt("l", "", 18, 32, fs=19))
+    s.append(_par13(68, 100, 76, 36, 1))
+    s.append(_par13(68, 100, 76, 36, -1))
+    Mx, My = 104, 26
+    s.append(_lx13(30, My, Mx, My, PINK13, 1.9))
+    s.append(_lx13(Mx, My, 106, 100, PINK13, 1.9))
+    s.append(_mtxt("d", "", 46, My - 10, fs=18))
+    for x, y in ((30, 100), (68, 100), (106, 100), (Mx, My), (30, My)):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.0" fill="%s"/>' % (x, y, INK13))
+    s.append(_mtxt("K", "", 22, 124, fs=19))
+    s.append(_mtxt("O", "", 52, 124, fs=19))
+    s.append(_mtxt("F", "", 108, 124, fs=19))
+    s.append(_mtxt("M", "", Mx + 17, My + 4, fs=19))
+    s.append(_mtxt("H", "", 20, My + 21, fs=19))
+    return _wrap(160, 180, "".join(s))
+
+
+def _pq(kind) -> str:
+    """四种开口的抛物线小图（96×96）。水平开口 f=24（顶点到焦点 12），
+    垂直开口 f=14 —— 竖向空间更紧，教材原图里竖直那两把的焦点也确实更贴近顶点。"""
+    s = []
+    if kind == "r":
+        s = [_arw13(4, 48, 90, 48), _arw13(40, 90, 40, 6)]
+        s.append(_mtxt("x", "", 76, 68, fs=14))
+        s.append(_mtxt("y", "", 48, 18, fs=14))
+        s.append(_vl13(28, 18, 78, PINK13, 2.0))
+        s.append(_mtxt("l", "", 24, 84, fs=14))
+        s.append(_hpar13(40, 48, 24.0, 30, 1))
+        s.append('<circle cx="52" cy="48" r="2.6" fill="%s"/>' % INK13)
+        s.append(_mtxt("F", "", 55, 66, fs=14))
+        s.append(_mtxt("O", "", 27, 66, fs=14))
+    elif kind == "l":
+        s = [_arw13(6, 48, 92, 48), _arw13(56, 90, 56, 6)]
+        s.append(_mtxt("x", "", 78, 68, fs=14))
+        s.append(_mtxt("y", "", 64, 18, fs=14))
+        s.append(_vl13(68, 18, 78, PINK13, 2.0))
+        s.append(_mtxt("l", "", 72, 84, fs=14))
+        s.append(_hpar13(56, 48, 24.0, 30, -1))
+        s.append('<circle cx="44" cy="48" r="2.6" fill="%s"/>' % INK13)
+        s.append(_mtxt("F", "", 25, 66, fs=14))
+        s.append(_mtxt("O", "", 61, 66, fs=14))
+    elif kind == "u":
+        s = [_arw13(4, 52, 90, 52), _arw13(40, 90, 40, 4)]
+        s.append(_mtxt("x", "", 76, 72, fs=14))
+        s.append(_mtxt("y", "", 48, 17, fs=14))
+        s.append(_lx13(10, 64, 70, 64, PINK13, 2.0))
+        s.append(_mtxt("l", "", 13, 60, fs=14))
+        s.append(_vert13(40, 52, 14.0, 28, -1))
+        s.append('<circle cx="40" cy="45" r="2.6" fill="%s"/>' % INK13)
+        s.append(_mtxt("F", "", 22, 47, fs=14))
+        s.append(_mtxt("O", "", 24, 72, fs=14))
+    else:
+        s = [_arw13(4, 44, 90, 44), _arw13(40, 6, 40, 92)]
+        s.append(_mtxt("x", "", 76, 64, fs=14))
+        s.append(_mtxt("y", "", 48, 16, fs=14))
+        s.append(_lx13(10, 32, 70, 32, PINK13, 2.0))
+        s.append(_mtxt("l", "", 13, 28, fs=14))
+        s.append(_vert13(40, 44, 14.0, 28, 1))
+        s.append('<circle cx="40" cy="51" r="2.6" fill="%s"/>' % INK13)
+        s.append(_mtxt("F", "", 22, 55, fs=14))
+        s.append(_mtxt("O", "", 47, 62, fs=14))
+    return _wrap(96, 96, "".join(s))
+
+
+def e331c() -> str:
+    return _pq("r")
+
+
+def e331d() -> str:
+    return _pq("l")
+
+
+def e331e() -> str:
+    return _pq("u")
+
+
+def e331f() -> str:
+    return _pq("d")
+
+
+def e331h() -> str:
+    """图 3.3-3（1）：一束平行波束射入抛物面，反射后聚于焦点。"""
+    vx, vy, fant = 20.0, 98.0, 45.0
+    s = [_par13(vx, vy, fant, 86, 1), _par13(vx, vy, fant, 86, -1)]
+    s.append(_vl13(104, 6, 186, INK13, 1.7, "9 6"))
+    beams = (56, 74, 138, 156)
+    for yy in beams:
+        xy = vx + (yy - vy) ** 2 / (2 * fant)
+        s.append(_lx13(128, yy, xy + 2, yy, PINK13, 1.7))
+        s.append('<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f" fill="none" stroke="%s" '
+                 'stroke-width="1.7"/>' % (xy + 9, yy - 3.8, xy, yy, xy + 9, yy + 3.8, PINK13))
+    for yy in (56, 156):
+        xy = vx + (yy - vy) ** 2 / (2 * fant)
+        s.append(_lx13(xy, yy, 101, vy, PINK13, 1.7))
+        s.append('<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f" fill="none" stroke="%s" '
+                 'stroke-width="1.7"/>' % (91, vy - 5.5, 101, vy, 91, vy + 5.5, PINK13))
+    # 馈源：喇叭口 + 小箱 + 支杆
+    s.append('<rect x="99" y="92" width="15" height="12" rx="1.5" fill="#c9d3da" stroke="%s" '
+             'stroke-width="1.3"/>' % INK13)
+    s.append('<rect x="112" y="95" width="12" height="6" rx="1" fill="#c9d3da" stroke="%s" '
+             'stroke-width="1.3"/>' % INK13)
+    s.append(_lx13(124, vy, 134, vy, INK13, 2.0))
+    s.append(_lx13(101, vy, 90, vy, INK13, 1.4, "4 3"))
+    s.append(_mtxt("(1)", "", 70, 206, fs=17))
+    return _wrap(140, 210, "".join(s), bg=None)
+
+
+def e331i() -> str:
+    """图 3.3-3（2）：顶点在原点、焦点在 x 轴的抛物线，A(1, 2.4)、B(1, −2.4)。"""
+    O = (78.0, 100.0)
+    S = 28.0
+    fx = O[0] + 1.44 * S
+    s = [_arrow(6, O[1], 156, O[1]), _arrow(O[0], 194, O[0], 6)]
+    s.append(_mtxt("x", "", 142, O[1] + 25, fs=19))
+    s.append(_mtxt("y", "", O[0] + 9, 14, fs=19))
+    s.append(_vl13(O[0] - 1.44 * S, 26, 172, PINK13, 1.8, "6 4"))
+    s.append(_mtxt("l", "", O[0] - 1.44 * S - 13, 172, fs=18))
+    s.append(_vl13(O[0] + S, 22, 178, INK13, 1.6))
+    s.append(_par13(O[0], O[1], 2 * 1.44 * S, 40, 1))
+    s.append(_par13(O[0], O[1], 2 * 1.44 * S, 40, -1))
+    for x, y in ((O[0] + S, O[1] - 2.4 * S), (O[0] + S, O[1] + 2.4 * S), (fx, O[1]), O):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (x, y, INK13))
+    s.append(_mtxt("A", "", O[0] + S + 17, O[1] - 2.4 * S - 1, fs=19))
+    s.append(_mtxt("B", "", O[0] + S + 17, O[1] + 2.4 * S + 13, fs=19))
+    s.append(_mtxt("F", "", fx + 2, O[1] + 28, fs=19))
+    s.append(_mtxt("O", "", O[0] - 19, O[1] + 24, fs=19))
+    s.append(_mtxt("(2)", "", 80, 193, fs=17))
+    return _wrap(160, 200, "".join(s))
+
+
+def c13e():
+    return [("s331a.svg", e331a()), ("s331b.svg", e331b()), ("s331c.svg", e331c()),
+            ("s331d.svg", e331d()), ("s331e.svg", e331e()), ("s331f.svg", e331f()),
+            ("s331h.svg", e331h()), ("s331i.svg", e331i())]
 
 
 if __name__ == "__main__":
