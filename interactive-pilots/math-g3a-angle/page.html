@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>角的认识 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+/* 角的认识课件补充样式：只使用 base.css 语义变量 */
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .t-title { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-note { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-note-strong { font: 600 27px var(--font-sans); fill: var(--text-1); }
+#figure .t-read { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .t-read-strong { font: 700 30px var(--font-sans); fill: var(--correct-text); }
+#figure .answer-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .panel-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .kind-name { font: 700 48px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .kind-sub { font: 600 23px var(--font-sans); fill: var(--text-2); text-anchor: middle; }
+#figure .attr-k { font: 600 22px var(--font-sans); fill: var(--text-2); }
+#figure .attr-v { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .tbl-head { font: 700 21px var(--font-sans); fill: var(--text-2); }
+#figure .tbl-cell { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .tbl-cell.on { fill: var(--subject-line); }
+#figure .ang-label { font: 700 24px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .ang-label.sm { font-size: 21px; font-weight: 600; fill: var(--text-2); }
+#figure .ang-label.halo { paint-order: stroke; stroke: var(--page, #f3f5f9); stroke-width: 5px; stroke-linejoin: round; }
+#figure .ang-label.blue { fill: #2D55B2; }
+#figure .arc-blue { fill: none; stroke: #2D55B2; stroke-width: 4; }
+#figure .arc-gray { fill: none; stroke: #9aa7bd; stroke-width: 3; }
+#figure .shape-fill { fill: #f2f6ff; stroke: #26324a; stroke-width: 8; stroke-linejoin: round; }
+#figure .rt-mark { fill: none; stroke: #2D55B2; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+#figure .rt-dot { fill: #2D55B2; }
+#figure .wrong-ring { fill: rgba(224,138,43,.14); stroke: #e08a2b; stroke-width: 5; }
+#figure .corner-hit { fill: transparent; cursor: pointer; }
+.bd-controls { gap: 10px; padding-left: 20px; padding-right: 20px; }
+.bd-btn:disabled { opacity: .45; cursor: default; }
+.bd-controls .bd-seg button { min-width: 0; padding: 0 14px; font-size: 22px; }
+#cmp-seg button, #shape-seg button { padding: 0 13px; }
+.bd-controls .bd-btn { min-width: 0; padding: 0 18px; font-size: 22px; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">角的认识</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 7.2</button>
+        <span class="bd-reading" id="read-main" hidden>
+          <span class="bd-reading-name" id="read-name"></span>
+          <span class="bd-reading-value" id="read-v">0</span>
+          <span class="bd-reading-unit" id="read-u"></span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage">
+      <svg id="figure" role="img" aria-label="角的认识互动课件">
+        <defs>
+          <marker id="arwInk" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#26324a"></path>
+          </marker>
+          <marker id="arwBlue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#2D55B2"></path>
+          </marker>
+          <marker id="arwGray" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#9aa7bd"></path>
+          </marker>
+        </defs>
+        <g id="scene"></g>
+      </svg>
+    </main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">①认识角</button>
+        <button type="button" aria-checked="false">②比一比直角</button>
+        <button type="button" aria-checked="false">③数直角</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s1">
+        <div class="bd-seg" id="open-seg" role="radiogroup" aria-label="张口大小">
+          <button type="button" aria-checked="true">张口小</button>
+          <button type="button">张口中</button>
+          <button type="button">张口大</button>
+        </div>
+      </div>
+      <div class="bd-actions" id="ctrl-s2" hidden>
+        <div class="bd-seg" id="cmp-seg" role="radiogroup" aria-label="选择角的类型">
+          <button type="button" aria-checked="true">锐角</button>
+          <button type="button">直角</button>
+          <button type="button">钝角</button>
+        </div>
+      </div>
+      <div class="bd-actions" id="ctrl-s3" hidden>
+        <div class="bd-seg" id="shape-seg" role="radiogroup" aria-label="选择图形">
+          <button type="button" aria-checked="true">长方形</button>
+          <button type="button">正方形</button>
+          <button type="button">直角三角形</button>
+        </div>
+        <button class="bd-btn" type="button" id="s3-clear">重新数</button>
+      </div>
+      <button class="bd-btn" type="button" id="reset"></button>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+// ── 状态（三年级不出现度数，只用张口与直角比较）──
+var INIT = { scene: 0, open: 0, cmp: 0, shape: 0, found: {}, wrong: null };
+var state = JSON.parse(JSON.stringify(INIT));
+
+// 场景① 张口三档（都在直角以内，先讲张口变化，不提前分类）
+var OPEN = [
+  { name: '张口小', deg: 30, word: '小', concl: '两边张开得小，角就小。' },
+  { name: '张口中', deg: 58, word: '中', concl: '两边张开得大一些，角也大一些。' },
+  { name: '张口大', deg: 82, word: '大', concl: '两边张开得更大，角就更大。' }
+];
+// 场景② 与直角比较
+var CMP = [
+  { key: 'acute', name: '锐角', deg: 50, rel: '比直角小', read: '更小',
+    reason: '另一条边落在直角的里面，所以这个角比直角小，是锐角。' },
+  { key: 'right', name: '直角', deg: 90, rel: '和直角一样大', read: '相等',
+    reason: '另一条边与三角尺的直角边重合，这个角就是直角。' },
+  { key: 'obtuse', name: '钝角', deg: 128, rel: '比直角大', read: '更大',
+    reason: '另一条边落在直角的外面，所以这个角比直角大，是钝角。' }
+];
+// 场景③ 图形与角（dir 为直角符号两条边的内部单位方向）
+var SHAPES = [
+  { key: 'rect', name: '长方形', n: 4, corners: [
+    { id: 'r-tl', x: 250, y: 232, rt: true,  dirs: [{ x: 1, y: 0 }, { x: 0, y: 1 }] },
+    { id: 'r-tr', x: 810, y: 232, rt: true,  dirs: [{ x: -1, y: 0 }, { x: 0, y: 1 }] },
+    { id: 'r-br', x: 810, y: 556, rt: true,  dirs: [{ x: -1, y: 0 }, { x: 0, y: -1 }] },
+    { id: 'r-bl', x: 250, y: 556, rt: true,  dirs: [{ x: 1, y: 0 }, { x: 0, y: -1 }] }
+  ]},
+  { key: 'sq', name: '正方形', n: 4, corners: [
+    { id: 's-tl', x: 352, y: 238, rt: true, dirs: [{ x: 1, y: 0 }, { x: 0, y: 1 }] },
+    { id: 's-tr', x: 688, y: 238, rt: true, dirs: [{ x: -1, y: 0 }, { x: 0, y: 1 }] },
+    { id: 's-br', x: 688, y: 574, rt: true, dirs: [{ x: -1, y: 0 }, { x: 0, y: -1 }] },
+    { id: 's-bl', x: 352, y: 574, rt: true, dirs: [{ x: 1, y: 0 }, { x: 0, y: -1 }] }
+  ]},
+  { key: 'tri', name: '直角三角形', n: 1, corners: [
+    { id: 't-rt', x: 300, y: 556, rt: true, dirs: [{ x: 1, y: 0 }, { x: 0, y: -1 }] },
+    { id: 't-b',  x: 800, y: 556, rt: false },
+    { id: 't-c',  x: 300, y: 240, rt: false }
+  ]}
+];
+
+var svg = $('figure'), scene = $('scene'), L = null;
+var measureCtx = null;
+var FONT_STACK = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+var INK = '#26324a', BLUE = '#2D55B2', GRAY = '#9aa7bd', GRID = '#d7deea';
+
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  var fs = a['font-size'];
+  delete a['font-size'];
+  var el = svgEl(parent, 'text', a, cls, str);
+  if (fs !== undefined) el.style.fontSize = fs + 'px';
+  return el;
+}
+function mtext(x, y, str, cls, attrs) { return text(scene, x, y, str, cls, attrs); }
+function card(x, y, w, h) { svgEl(scene, 'rect', { x: x, y: y, width: w, height: h, rx: 20 }, 'card-bg'); }
+function mrect(x, y, w, h, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, width: w, height: h, rx: 16 }, attrs || {});
+  return svgEl(scene, 'rect', a, cls || '');
+}
+function measureW(str, fs, weight) {
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  measureCtx.font = (weight || 600) + ' ' + fs + 'px ' + FONT_STACK;
+  return measureCtx.measureText(str).width;
+}
+function wrapText(str, maxW, fs, weight) {
+  var lines = [], cur = '';
+  for (var i = 0; i < str.length; i++) {
+    var test = cur + str[i];
+    if (cur && measureW(test, fs, weight) > maxW) { lines.push(cur); cur = str[i]; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function weightOf(cls) {
+  if (cls.indexOf('strong') >= 0) return 700;
+  if (cls.indexOf('note') >= 0) return 400;
+  return 600;
+}
+function fitText(x, y, str, cls, maxW, fs, attrs, weight) {
+  var wgt = weight || weightOf(cls);
+  var f = fs;
+  while (f > 17 && measureW(str, f, wgt) > maxW) f -= 1;
+  var a = Object.assign({ 'font-size': f }, attrs || {});
+  return mtext(x, y, str, cls, a);
+}
+function polar(cx, cy, r, deg) {
+  var a = deg * Math.PI / 180;
+  return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) };
+}
+function arcPath(cx, cy, r, a0, a1) {
+  var p0 = polar(cx, cy, r, a0), p1 = polar(cx, cy, r, a1);
+  var large = (a1 - a0) > 180 ? 1 : 0;
+  return 'M' + p0.x.toFixed(1) + ',' + p0.y.toFixed(1) +
+         ' A' + r + ',' + r + ' 0 ' + large + ' 0 ' +
+         p1.x.toFixed(1) + ',' + p1.y.toFixed(1);
+}
+function rightMark(v, d1, d2, s, cls) {
+  var p1 = { x: v.x + d1.x * s, y: v.y + d1.y * s };
+  var p2 = { x: v.x + d2.x * s, y: v.y + d2.y * s };
+  var q = { x: v.x + (d1.x + d2.x) * s, y: v.y + (d1.y + d2.y) * s };
+  svgEl(scene, 'path', { d: 'M' + p1.x + ',' + p1.y + ' L' + q.x + ',' + q.y + ' L' + p2.x + ',' + p2.y }, cls || 'rt-mark');
+}
+
+// ── 场景① 认识角、张口 ──
+function render1() {
+  var o = OPEN[state.open];
+  card(40, 20, 920, 840);
+  mtext(80, 66, '认识角：顶点和两条边', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '从一个点引出两条射线，就得到一个角；改变张口，看看角的大小。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 178, '角由一个顶点和两条射线组成', 't-note-strong', { 'text-anchor': 'start' });
+
+  var O = { x: 380, y: 500 }, LEN = 300;
+  var H = { x: O.x + LEN, y: O.y };
+  var P = polar(O.x, O.y, LEN, o.deg);
+  // 两条射线
+  svgEl(scene, 'line', { x1: O.x, y1: O.y, x2: H.x, y2: H.y, stroke: INK, 'stroke-width': 9,
+    'stroke-linecap': 'round', 'marker-end': 'url(#arwInk)' });
+  svgEl(scene, 'line', { x1: O.x, y1: O.y, x2: P.x, y2: P.y, stroke: BLUE, 'stroke-width': 9,
+    'stroke-linecap': 'round', 'marker-end': 'url(#arwBlue)' });
+  // 角弧与 ∠1
+  svgEl(scene, 'path', { d: arcPath(O.x, O.y, 66, 0, o.deg), class: 'arc-blue' });
+  var one = polar(O.x, O.y, 100, o.deg / 2);
+  mtext(one.x, one.y + 9, '1', 'line-label', { 'font-size': 26, fill: BLUE });
+  // 顶点
+  svgEl(scene, 'circle', { cx: O.x, cy: O.y, r: 12, fill: INK });
+  mtext(O.x - 6, O.y + 40, '顶点', 'ang-label');
+  // 边标签（水平边下方；斜边外侧）
+  mtext((O.x + H.x) / 2 + 30, O.y + 38, '边', 'ang-label sm');
+  var mid = polar(O.x, O.y, LEN * 0.56, o.deg);
+  var out = polar(mid.x, mid.y, 30, o.deg + 90);
+  mtext(out.x, out.y + 7, '边', 'ang-label sm');
+
+  mtext(500, 580, o.concl, 't-note', { 'font-size': 24 });
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 658, '从一个点引出两条射线所组成的图形叫做角。', 't-read', 780, 24, { 'text-anchor': 'start' }, 600);
+  fitText(104, 697, '这个点是角的顶点，两条射线是角的两条边，记作 ∠1。', 't-note', 780, 21, { 'text-anchor': 'start' }, 400);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '生活中处处有角：剪刀、钟面、三角尺上都能找到角。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '角的大小看两条边张开的程度，张口越大，角越大。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, o.name, 'kind-name', { 'font-size': 46 });
+  mtext(1270, 170, '两条边张开的程度', 'kind-sub');
+
+  mtext(1004, 252, '角的各部分', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 176, 'answer-bg');
+  var attrs = [
+    ['顶点', '两条边的公共端点'],
+    ['边', '两条射线'],
+    ['记法', '记作 ∠1（读：角一）']
+  ];
+  attrs.forEach(function (r, i) {
+    var yy = 308 + i * 50;
+    mtext(1032, yy, r[0], 'attr-k', { 'text-anchor': 'start' });
+    fitText(1150, yy, r[1], 'attr-v', 360, 21, { 'text-anchor': 'start' }, 600);
+  });
+
+  mtext(1004, 482, '折扇的启示', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 498, 532, 250, 'answer-bg');
+  var fan = wrapText('打开折扇，扇口张开得越大，角就越大。角的大小只看张口，和边画得长短没有关系。', 476, 23, 400);
+  fan.forEach(function (ln, i) {
+    mtext(1032, 552 + i * 40, ln, 't-read', { 'text-anchor': 'start', 'font-size': 23 });
+  });
+  mtext(1032, 712, '两边是射线，可以向一端无限延伸。', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+
+  mrect(1004, 764, 532, 76, 'answer-bg');
+  mtext(1270, 795, '比角的大小，要看张口，', 't-note', { 'font-size': 21 });
+  mtext(1270, 823, '不是看边的长短。', 't-note', { 'font-size': 21 });
+}
+
+// ── 场景② 三角尺比直角 ──
+function render2() {
+  var c = CMP[state.cmp];
+  card(40, 20, 920, 840);
+  mtext(80, 66, '用三角尺上的直角比一比', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '顶点对齐、一条边对齐，看另一条边落在直角的里面、重合还是外面。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 178, '灰色是三角尺上的直角，蓝色是要比较的角', 't-note-strong', { 'text-anchor': 'start' });
+
+  var O = { x: 360, y: 470 }, LEN = 250;
+  var H = { x: O.x + LEN, y: O.y }, V = { x: O.x, y: O.y - LEN };
+  // 基准直角（灰）
+  svgEl(scene, 'line', { x1: O.x, y1: O.y, x2: H.x, y2: H.y, stroke: GRAY, 'stroke-width': 10, 'stroke-linecap': 'round' });
+  svgEl(scene, 'line', { x1: O.x, y1: O.y, x2: V.x, y2: V.y, stroke: GRAY, 'stroke-width': 10, 'stroke-linecap': 'round' });
+  rightMark(O, { x: 1, y: 0 }, { x: 0, y: -1 }, 36, 'arc-gray');
+  // 待测角（蓝）：水平边与基准重合，画斜边 + 角弧
+  var P = polar(O.x, O.y, LEN, c.deg);
+  svgEl(scene, 'line', { x1: O.x, y1: O.y, x2: P.x, y2: P.y, stroke: BLUE, 'stroke-width': 8,
+    'stroke-linecap': 'round', 'marker-end': 'url(#arwBlue)' });
+  svgEl(scene, 'path', { d: arcPath(O.x, O.y, 72, 0, c.deg), class: 'arc-blue' });
+  svgEl(scene, 'circle', { cx: O.x, cy: O.y, r: 11, fill: INK });
+
+  // 标签
+  mtext(485, 508, '对齐的一条边', 'ang-label sm');
+  var mp = polar(O.x, O.y, LEN * 0.62, c.deg);
+  var ol = polar(mp.x, mp.y, 48, c.deg + 90);
+  mtext(ol.x, ol.y + 7, '待测角的边', 'ang-label sm halo blue');
+  mtext(O.x, 544, '顶点对齐', 'ang-label');
+
+  mtext(500, 580, c.reason, 't-note', { 'font-size': 23 });
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 658, c.name + '：' + c.rel + '。', 't-read-strong', 780, 25, { 'text-anchor': 'start' }, 700);
+  fitText(104, 697, '用三角尺上的直角比一比，就能判断一个角是不是直角、是锐角还是钝角。', 't-note', 780, 21, { 'text-anchor': 'start' }, 400);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '锐角比直角小，钝角比直角大。', 't-read', 820, 24, {}, 600);
+  fitText(500, 817, '每个三角尺上都有一个直角，另外两个角都是锐角。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, c.name, 'kind-name');
+  mtext(1270, 170, c.rel, 'kind-sub');
+
+  mtext(1004, 252, '怎样用三角尺比', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 250, 'answer-bg');
+  var steps = ['① 顶点对准三角尺直角的顶点；', '② 一条边对齐直角的一条边；', '③ 看另一条边的位置。'];
+  steps.forEach(function (t, i) {
+    fitText(1032, 322 + i * 62, t, 't-read', 476, 23, { 'text-anchor': 'start' }, 600);
+  });
+
+  mtext(1004, 556, '三种角的关系', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 572, 532, 268, 'answer-bg');
+  var rows = [
+    { t: '锐角  比直角小', k: 'acute' },
+    { t: '直角  和直角一样大', k: 'right' },
+    { t: '钝角  比直角大', k: 'obtuse' }
+  ];
+  rows.forEach(function (r, i) {
+    var yy = 636 + i * 66;
+    var on = r.k === c.key;
+    if (on) mrect(1016, yy - 32, 508, 48, '', { fill: 'var(--subject-fill)', stroke: 'none', rx: 10 });
+    mtext(1032, yy, r.t, 'tbl-cell' + (on ? ' on' : ''), { 'text-anchor': 'start', 'font-size': 24 });
+  });
+}
+
+// ── 场景③ 数直角 ──
+function render3() {
+  var sh = SHAPES[state.shape];
+  var foundCount = sh.corners.filter(function (c) { return c.rt && state.found[c.id]; }).length;
+  var done = foundCount === sh.n;
+  card(40, 20, 920, 840);
+  mtext(80, 66, '数一数图形中的直角', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '点一点图形中的角，把直角找出来；找错了会有提示。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+
+  // 图形
+  if (sh.key === 'rect') {
+    svgEl(scene, 'rect', { x: 250, y: 232, width: 560, height: 324, rx: 4, class: 'shape-fill' });
+  } else if (sh.key === 'sq') {
+    svgEl(scene, 'rect', { x: 352, y: 238, width: 336, height: 336, rx: 4, class: 'shape-fill' });
+  } else {
+    svgEl(scene, 'polygon', { points: '300,556 800,556 300,240', class: 'shape-fill' });
+  }
+
+  // 角：已找到的直角符号 + 错误圈 + 热区
+  sh.corners.forEach(function (c) {
+    if (c.rt && state.found[c.id]) {
+      rightMark(c, c.dirs[0], c.dirs[1], 30, 'rt-mark');
+      svgEl(scene, 'circle', { cx: c.x, cy: c.y, r: 9, class: 'rt-dot' });
+    }
+    if (state.wrong === c.id) {
+      svgEl(scene, 'circle', { cx: c.x, cy: c.y, r: 26, class: 'wrong-ring' });
+    }
+    svgEl(scene, 'circle', { cx: c.x, cy: c.y, r: 36, class: 'corner-hit', 'data-corner': c.id });
+  });
+
+  mtext(500, 182, sh.name + '：点击你认为是直角的角', 't-note-strong', { 'font-size': 23 });
+
+  // 底部反馈卡
+  mrect(80, 618, 840, 112, 'answer-bg');
+  var main, sub;
+  if (state.wrong) {
+    main = '这个角比直角小，是锐角，不是直角。';
+    sub = '再用三角尺上的直角比一比：顶点对齐、一条边对齐。';
+  } else if (done) {
+    main = '找齐了！' + sh.name + '一共有 ' + sh.n + ' 个直角。';
+    sub = sh.key === 'tri' ? '直角三角形只有 1 个直角，另外两个角是锐角。' : '长方形和正方形的四个角都是直角。';
+  } else if (foundCount > 0) {
+    main = '已经找到 ' + foundCount + ' 个直角，继续找一找。';
+    sub = '找完后可以点下方「重新数」再试一次。';
+  } else {
+    main = '点一点图形中的角，找出所有直角。';
+    sub = '可以用三角尺上的直角比一比，重合的就是直角。';
+  }
+  fitText(104, 658, main, done ? 't-read-strong' : 't-read', 780, 24, { 'text-anchor': 'start' }, 700);
+  fitText(104, 697, sub, 't-note', 780, 21, { 'text-anchor': 'start' }, 400);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '数一数下面的图形中各有几个直角。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '长方形、正方形、直角三角形，分别有几个直角？', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 108, '已找到 ' + foundCount + ' / ' + sh.n, 'kind-name', { 'font-size': 44 });
+  mtext(1270, 168, sh.name + '中的直角', 'kind-sub');
+
+  mtext(1004, 252, '图形里的直角', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 162, 'answer-bg');
+  var info = [
+    { n: '长方形', v: '4 个', k: 'rect' },
+    { n: '正方形', v: '4 个', k: 'sq' },
+    { n: '直角三角形', v: '1 个', k: 'tri' }
+  ];
+  info.forEach(function (r, i) {
+    var yy = 306 + i * 46;
+    var on = r.k === sh.key;
+    if (on) mrect(1016, yy - 28, 508, 40, '', { fill: 'var(--subject-fill)', stroke: 'none', rx: 9 });
+    mtext(1032, yy, r.n, 'tbl-cell' + (on ? ' on' : ''), { 'text-anchor': 'start', 'font-size': 22 });
+    mtext(1490, yy, r.v, 'tbl-cell' + (on ? ' on' : ''), { 'text-anchor': 'end', 'font-size': 22 });
+  });
+
+  mtext(1004, 462, '怎样数直角', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 478, 532, 362, 'answer-bg');
+  var how = [
+    '① 用三角尺上的直角比一比；',
+    '② 顶点对齐，一条边对齐；',
+    '③ 完全重合的角就是直角；',
+    '④ 长方形、正方形各有 4 个直角，',
+    '   直角三角形只有 1 个直角。'
+  ];
+  how.forEach(function (t, i) {
+    mtext(1032, 532 + i * 52, t, i >= 3 ? 't-note' : 't-read',
+      { 'text-anchor': 'start', 'font-size': i >= 3 ? 21 : 23 });
+  });
+}
+
+// ── 调度 ──
+function syncSegs() {
+  function mark(id, idx) {
+    $(id).querySelectorAll('button').forEach(function (b, i) {
+      b.setAttribute('aria-checked', i === idx ? 'true' : 'false');
+    });
+  }
+  mark('scene-seg', state.scene);
+  mark('open-seg', state.open);
+  mark('cmp-seg', state.cmp);
+  mark('shape-seg', state.shape);
+}
+function draw() {
+  scene.textContent = '';
+  L = { unit: 1, X: function (x) { return x; }, Y: function (y) { return y; } };
+  svg.setAttribute('viewBox', '0 0 1600 880');
+  $('ctrl-s1').hidden = state.scene !== 0;
+  $('ctrl-s2').hidden = state.scene !== 1;
+  $('ctrl-s3').hidden = state.scene !== 2;
+  $('read-main').hidden = false;
+  syncSegs();
+
+  if (state.scene === 0) {
+    var o = OPEN[state.open];
+    $('hint').textContent = '切换张口大小，观察角的变化';
+    $('read-name').textContent = '张口';
+    $('read-v').textContent = o.word;
+    $('read-u').textContent = '';
+    render1();
+  } else if (state.scene === 1) {
+    var c = CMP[state.cmp];
+    $('hint').textContent = '选择锐角、直角或钝角，看另一条边的位置';
+    $('read-name').textContent = '与直角比';
+    $('read-v').textContent = c.read;
+    $('read-u').textContent = '';
+    render2();
+  } else {
+    var sh = SHAPES[state.shape];
+    var n = sh.corners.filter(function (x) { return x.rt && state.found[x.id]; }).length;
+    $('hint').textContent = '点击图形中的角，找出所有直角';
+    $('read-name').textContent = '直角';
+    $('read-v').textContent = n;
+    $('read-u').textContent = '/ ' + sh.n + ' 个';
+    render3();
+  }
+}
+
+toggles($('scene-seg'), function (i) { state.scene = i; draw(); });
+toggles($('open-seg'), function (i) { state.open = i; draw(); });
+toggles($('cmp-seg'), function (i) { state.cmp = i; draw(); });
+toggles($('shape-seg'), function (i) {
+  state.shape = i; state.found = {}; state.wrong = null; draw();
+});
+$('s3-clear').addEventListener('click', function () { state.found = {}; state.wrong = null; draw(); });
+
+// 场景③ 点角
+svg.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-corner]') : null;
+  if (!el || !scene.contains(el) || state.scene !== 2) return;
+  var id = el.getAttribute('data-corner');
+  var sh = SHAPES[state.shape];
+  var c = sh.corners.filter(function (x) { return x.id === id; })[0];
+  if (!c) return;
+  if (c.rt) { state.found[id] = true; state.wrong = null; }
+  else { state.wrong = id; }
+  draw();
+});
+
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>
