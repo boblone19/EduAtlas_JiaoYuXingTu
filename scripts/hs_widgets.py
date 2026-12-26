@@ -2,8 +2,9 @@
 """页面内联互动控件（D-501 的 B 类产路：内联 SVG + 原生 JS，默认态与教材原图一致，
 每节最多一张，@media print 冻结控件）。
 
-目前有 13.3.2 习题第 8 题的拱桥水位（拖动水位，给出水面宽度）与 13.2.2 图 3.2-9 的
-双曲线渐近线（沿右支拖动 M，看 x_M 变大时 d 变小但不为 0）。
+目前有 13.3.2 习题第 8 题的拱桥水位（拖动水位，给出水面宽度）、13.2.2 图 3.2-9 的
+双曲线渐近线（沿右支拖动 M，看 x_M 变大时 d 变小但不为 0），以及 13.3.1 图 3.3-1
+的抛物线定义（沿准线拖动 H，M 随之运动并画出抛物线）。
 """
 
 S332 = 22.5          # 每米对应的 SVG 单位
@@ -269,5 +270,169 @@ W322C_JS = r"""
 """
 
 W322C_PRINT_CSS = "@media print{.w322c input{display:none!important}}"
+
+# ---------------------------------------------------------------- 13.3.1 图 3.3-1
+
+S331_LX = 50.0                        # 准线 l：x = 50
+S331_FX, S331_FY = 150.0, 110.0       # 定点 F
+S331_VX, S331_VY = 100.0, 110.0       # 抛物线顶点（F 到 l 的中点）
+S331_P4 = 200.0                       # 4p = 2·|F 到 l| = 200
+S331_H0Y = 48.0                       # 默认 H 的 y（取教材原图中 H 的位置）
+S331_UNIT = 26.0                      # 1 个长度单位对应的 SVG 单位
+S331_Y0, S331_Y1 = 20.0, 168.0        # 滑块映射的 H 的 y 范围
+S331_MS = 80.0                        # m 的半长
+
+
+def _par331(y0=6.0, y1=184.0, n=44):
+    """抛物线 (y−110)² = 200(x−100)，屏幕坐标逐点取。"""
+    pts = []
+    for i in range(n + 1):
+        y = y0 + (y1 - y0) * i / n
+        x = S331_VX + (y - S331_VY) ** 2 / S331_P4
+        pts.append("%s%.1f %.1f" % ("M" if i == 0 else "L", x, y))
+    return " ".join(pts)
+
+
+def _ext331(ex, ey, ux, uy, sgn, L):
+    """从 E 沿 sgn·u 出发，返回到画布边界（x∈[2,202], y∈[2,188]）为止的长度，上限 L。
+
+    直接给固定半长时，H 拖到两端会把 m 推到画布外被 viewBox 硬裁，端点像被切断；
+    按边界缩短后线自然收在画框内。
+    """
+    ax, ay = ux * sgn, uy * sgn
+    tx = (202 - ex) / ax if ax > 0 else (2 - ex) / ax if ax < 0 else 1e9
+    ty = (188 - ey) / ay if ay > 0 else (2 - ey) / ay if ay < 0 else 1e9
+    return max(min(L, abs(tx), abs(ty)), 10.0)
+
+
+def _m331(hy):
+    """给定 H 的 y（H 在准线上），返回 H、M、E 与 m 的两端点。
+
+    M 是线段 FH 的垂直平分线 m 与 MH（MH⊥l，即水平）的交点，于是恒有
+    |MF| = |MH| = M 到准线的距离，M 落在抛物线上。
+    """
+    import math
+    hx = S331_LX
+    mx = S331_VX + (hy - S331_VY) ** 2 / S331_P4
+    ex, ey = (hx + S331_FX) / 2.0, (hy + S331_FY) / 2.0
+    dx, dy = S331_FX - hx, S331_FY - hy
+    n = math.hypot(dx, dy) or 1.0
+    ux, uy = -dy / n, dx / n
+    L1 = _ext331(ex, ey, ux, uy, 1, S331_MS)
+    L2 = _ext331(ex, ey, ux, uy, -1, S331_MS)
+    return (hx, hy), (mx, hy), (ex, ey), (ex - ux * L2, ey - uy * L2,
+                                          ex + ux * L1, ey + uy * L1)
+
+
+def w331h() -> str:
+    """13.3.1 图 3.3-1：拖动准线上的点 H，M（FH 垂直平分线与 MH 的交点）随之运动并画出抛物线。"""
+    (hx, hy), (mx, my), (ex, ey), (m1x, m1y, m2x, m2y) = _m331(S331_H0Y)
+    val = (S331_H0Y - S331_Y0) / (S331_Y1 - S331_Y0) * 100.0
+    d = (mx - S331_LX) / S331_UNIT
+    # M 的标签沿 FH 方向（m 的法向）外移，H 拖到两端时也不会贴到画布边或压住 m
+    import math as _math
+    _dx, _dy = S331_FX - S331_LX, S331_FY - S331_H0Y
+    _n = _math.hypot(_dx, _dy) or 1.0
+    _ux, _uy = -_dy / _n, _dx / _n
+    mxl, myl = mx + 13 * _uy, my - 13 * _ux
+    s = ['<div class="w331h">',
+         '<svg viewBox="0 0 204 190" style="width:100%;height:auto;display:block" '
+         'role="img" aria-label="抛物线定义：H 在定直线 l 上，M 是线段 FH 的垂直平分线 m '
+         '与 MH 的交点，拖动 H 时 M 的轨迹是一条抛物线">']
+    # 准线 l 与抛物线轨迹
+    s.append('<line x1="%.1f" y1="4" x2="%.1f" y2="186" stroke="#111" stroke-width="2"/>'
+             % (S331_LX, S331_LX))
+    s.append(_mt322("l", "", S331_LX - 13, 40))
+    s.append('<path d="%s" fill="none" stroke="#e5007d" stroke-width="1.8" '
+             'stroke-dasharray="3 4"/>' % _par331())
+    # FH、m、MH
+    s.append('<line id="w331h-fh" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#9a9a9a" '
+             'stroke-width="1.6"/>' % (hx, hy, S331_FX, S331_FY))
+    s.append('<line id="w331h-m" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#1aa3e0" '
+             'stroke-width="1.9"/>' % (m1x, m1y, m2x, m2y))
+    s.append('<line id="w331h-mh" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#e07b00" '
+             'stroke-width="1.9"/>' % (hx, hy, mx, my))
+    # H 处的直角（MH⊥l）
+    s.append('<path id="w331h-rt" d="M%.1f %.1f L%.1f %.1f L%.1f %.1f" fill="none" '
+             'stroke="#e07b00" stroke-width="1.1"/>'
+             % (hx, hy - 6, hx + 6, hy - 6, hx + 6, hy))
+    # 点与标签
+    s.append('<circle id="w331h-e" cx="%.1f" cy="%.1f" r="2.6" fill="#111"/>' % (ex, ey))
+    s.append('<circle id="w331h-h" cx="%.1f" cy="%.1f" r="3.2" fill="#111"/>' % (hx, hy))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="#111"/>' % (S331_FX, S331_FY))
+    s.append('<circle id="w331h-mm" cx="%.1f" cy="%.1f" r="3.4" fill="#e5007d" stroke="#fff" '
+             'stroke-width="1.1"/>' % (mx, my))
+    s.append('<text id="w331h-hlab" x="%.1f" y="%.1f" text-anchor="middle" '
+             'font-family="Times New Roman,serif" font-style="italic" font-size="14" '
+             'fill="#111">H</text>' % (S331_LX - 11, hy + 5))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman,serif" '
+             'font-style="italic" font-size="14" fill="#111">F</text>'
+             % (S331_FX + 10, S331_FY + 6))
+    s.append('<text id="w331h-mlab" x="%.1f" y="%.1f" text-anchor="middle" '
+             'font-family="Times New Roman,serif" font-style="italic" font-size="14" '
+             'fill="#111">M</text>' % (mxl, myl))
+    s.append('<text id="w331h-elab" x="%.1f" y="%.1f" text-anchor="middle" '
+             'font-family="Times New Roman,serif" font-style="italic" font-size="14" '
+             'fill="#111">E</text>' % (ex - 13, ey - 2))
+    s.append('<text id="w331h-lmlab" x="%.1f" y="%.1f" text-anchor="middle" '
+             'font-family="Times New Roman,serif" font-size="13" fill="#1aa3e0">m</text>'
+             % (m1x + 12, m1y + 10))
+    s.append('</svg>')
+    s.append('<div class="w331h-in" style="margin:.3em 0 0;font-size:.85em;color:#333;'
+             'line-height:1.5"><span id="w331h-out">|<i>MF</i>| = |<i>MH</i>| = %.2f</span>'
+             '<input id="w331h-rng" type="range" min="0" max="100" step="1" value="%d" '
+             'aria-label="点 H 在准线上的位置" '
+             'style="display:block;width:100%%;margin:.25em 0 0;accent-color:#c2185b">'
+             '<span style="font-size:.92em;color:#777">拖动滑块＝沿直线 <i>l</i> 拖动点 <i>H'
+             '</i>，看点 <i>M</i> 画出什么</span></div></div>' % (d, round(val)))
+    return "".join(s)
+
+
+W331H_JS = r"""
+(function () {
+  var box = document.querySelector('.w331h');
+  if (!box) return;
+  var LX = 50, FX = 150, FY = 110, VX = 100, P4 = 200, UNIT = 26, L = 80,
+      fh = box.querySelector('#w331h-fh'), lm = box.querySelector('#w331h-m'),
+      mh = box.querySelector('#w331h-mh'), rt = box.querySelector('#w331h-rt'),
+      pH = box.querySelector('#w331h-h'), lH = box.querySelector('#w331h-hlab'),
+      pM = box.querySelector('#w331h-mm'), lM = box.querySelector('#w331h-mlab'),
+      pE = box.querySelector('#w331h-e'), lE = box.querySelector('#w331h-elab'),
+      lml = box.querySelector('#w331h-lmlab'),
+      rng = box.querySelector('#w331h-rng'), out = box.querySelector('#w331h-out');
+  function at(el, k, v) { el.setAttribute(k, v.toFixed(1)); }
+  function ext(ex, ey, ux, uy, sgn, L) {
+    var ax = ux * sgn, ay = uy * sgn,
+        tx = ax > 0 ? (202 - ex) / ax : ax < 0 ? (2 - ex) / ax : 1e9,
+        ty = ay > 0 ? (188 - ey) / ay : ay < 0 ? (2 - ey) / ay : 1e9;
+    return Math.max(Math.min(L, Math.abs(tx), Math.abs(ty)), 10);
+  }
+  function draw(v) {
+    var hy = 20 + 1.48 * v,
+        mx = VX + (hy - FY) * (hy - FY) / P4,
+        ex = (LX + FX) / 2, ey = (hy + FY) / 2,
+        dx = FX - LX, dy = FY - hy, n = Math.sqrt(dx * dx + dy * dy) || 1,
+        ux = -dy / n, uy = dx / n,
+        L1 = ext(ex, ey, ux, uy, 1, L), L2 = ext(ex, ey, ux, uy, -1, L);
+    at(fh, 'y1', hy); at(fh, 'y2', FY);
+    at(lm, 'x1', ex - ux * L2); at(lm, 'y1', ey - uy * L2);
+    at(lm, 'x2', ex + ux * L1); at(lm, 'y2', ey + uy * L1);
+    at(lml, 'x', ex - ux * L2 + 12); at(lml, 'y', ey - uy * L2 + 10);
+    at(mh, 'y1', hy); at(mh, 'y2', hy); at(mh, 'x2', mx);
+    rt.setAttribute('d', 'M' + LX + ' ' + (hy - 6).toFixed(1) + ' L' + (LX + 6) + ' ' +
+      (hy - 6).toFixed(1) + ' L' + (LX + 6) + ' ' + hy.toFixed(1));
+    at(pH, 'cy', hy); at(lH, 'y', hy + 5);
+    at(pM, 'cx', mx); at(pM, 'cy', hy);
+    at(lM, 'x', mx + 13 * uy); at(lM, 'y', hy - 13 * ux);
+    at(pE, 'cx', ex); at(pE, 'cy', ey); at(lE, 'x', ex - 13); at(lE, 'y', ey - 2);
+    out.innerHTML = '|<i>MF</i>| = |<i>MH</i>| = ' + ((mx - LX) / UNIT).toFixed(2);
+  }
+  rng.addEventListener('input', function () { draw(parseFloat(rng.value)); });
+  draw(parseFloat(rng.value));
+})();
+"""
+
+W331H_PRINT_CSS = "@media print{.w331h input{display:none!important}}"
+
 
 

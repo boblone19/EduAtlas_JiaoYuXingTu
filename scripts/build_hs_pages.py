@@ -15861,14 +15861,16 @@ def _reshape_1331(blocks):
         % (M_, F_, F_, M_, M_, M_, F_, M_))
 
     # ---------------------------------------------- 3.3.1 探究（教材 130，图 3.3-1）
+    from hs_widgets import w331h, W331H_JS, W331H_PRINT_CSS
     explore('<p>利用信息技术作图．如图 3.3-1，%s 是定点，<i>l</i> 是不经过点 %s 的定'
             '直线，%s 是直线 <i>l</i> 上任意一点，过点 %s 作 %s%s⊥<i>l</i>，线段 %s%s 的'
             '垂直平分线 <i>m</i> 交 %s%s 于点 %s．拖动点 %s，点 %s 随之运动，你能发现点 '
             '%s 满足的几何条件吗？它的轨迹是什么形状？</p>'
-            '<figure class="fig" style="float:right;width:36%%;margin:.2em 0 .4em .9em">'
-            '<img src="%s" alt="教材插图"><p class="figcap">图 3.3-1</p></figure>'
-            % (F_, F_, H_, H_, M_, H_, F_, H_, M_, H_, M_, H_, M_, M_,
-               _crop(135, (351, 357, 543, 470), "s331a.svg", pad=0, clean=True)))
+            '<figure class="fig" style="float:right;width:46%%;margin:.2em 0 .4em .9em">'
+            '%s<p class="figcap">图 3.3-1（可拖动 H）</p></figure>'
+            % (F_, F_, H_, H_, M_, H_, F_, H_, M_, H_, M_, H_, M_, M_, w331h()))
+    raw('<style>%s</style>' % W331H_PRINT_CSS)
+    raw('<script>%s</script>' % W331H_JS)
     para("可以发现，在点 %s 随着点 %s 运动的过程中，始终有 %s＝%s，即点 %s 与定点 %s "
          "的距离等于它到定直线 <i>l</i> 的距离，点 %s 的轨迹形状与二次函数的图象相似．"
          % (M_, H_, "|%s%s|" % (M_, F_), "|%s%s|" % (M_, H_), M_, F_, M_))
