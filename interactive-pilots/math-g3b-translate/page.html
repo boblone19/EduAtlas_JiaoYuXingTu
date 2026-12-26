@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平移 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .t-title { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-note { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-note-strong { font: 600 27px var(--font-sans); fill: var(--text-1); }
+#figure .t-read { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .t-read-strong { font: 700 30px var(--font-sans); fill: var(--correct-text); }
+#figure .answer-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .panel-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .kind-name { font: 700 46px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .kind-sub { font: 600 23px var(--font-sans); fill: var(--text-2); text-anchor: middle; }
+#figure .attr-k { font: 600 22px var(--font-sans); fill: var(--text-2); }
+#figure .attr-v { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .tbl-cell { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .tbl-cell.on { fill: var(--subject-line); }
+#figure .lab { font: 700 24px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .lab.sm { font-size: 20px; font-weight: 600; fill: var(--text-2); }
+#figure .lab.halo { paint-order: stroke; stroke: var(--page, #f3f5f9); stroke-width: 5px; stroke-linejoin: round; }
+#figure .phen-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .phen-bg.done-ok { stroke: #1a9e57; stroke-width: 3; }
+#figure .phen-bg.done-no { stroke: #e08a2b; stroke-width: 3; }
+#figure .judge-btn { cursor: pointer; }
+#figure .judge-btn rect { stroke-width: 2; }
+#figure .house-hit { fill: transparent; cursor: pointer; }
+#figure .house-ring { fill: none; stroke: #2D55B2; stroke-width: 5; stroke-dasharray: 12 8; }
+#figure .house-ring.ok { stroke: #1a9e57; }
+#figure .house-ring.bad { stroke: #e08a2b; }
+.bd-controls { gap: 10px; padding-left: 20px; padding-right: 20px; }
+.bd-btn:disabled { opacity: .4; cursor: default; }
+.bd-controls .bd-seg button { min-width: 0; padding: 0 14px; font-size: 22px; }
+.bd-controls .bd-btn { min-width: 0; padding: 0 18px; font-size: 22px; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">平移</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 1.2</button>
+        <span class="bd-reading" id="read-main" hidden>
+          <span class="bd-reading-name" id="read-name"></span>
+          <span class="bd-reading-value" id="read-v">0</span>
+          <span class="bd-reading-unit" id="read-u"></span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage">
+      <svg id="figure" role="img" aria-label="平移互动课件">
+        <defs>
+          <marker id="arwInk" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#26324a"></path>
+          </marker>
+          <marker id="arwBlue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#2D55B2"></path>
+          </marker>
+          <marker id="arwGray" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#9aa7bd"></path>
+          </marker>
+          <marker id="arwGreen" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#1a9e57"></path>
+          </marker>
+          <marker id="arwOrange" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#e08a2b"></path>
+          </marker>
+        </defs>
+        <g id="scene"></g>
+      </svg>
+    </main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">①认识平移</button>
+        <button type="button" aria-checked="false">②找平移现象</button>
+        <button type="button" aria-checked="false">③小房子重合</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s1">
+        <div class="bd-seg" id="dir-seg" role="radiogroup" aria-label="运动方向">
+          <button type="button" aria-checked="true">竖直向上</button>
+          <button type="button">竖直向下</button>
+          <button type="button">水平向右</button>
+          <button type="button">斜着向下</button>
+        </div>
+        <button class="bd-btn" type="button" id="step-prev">← 上一步</button>
+        <button class="bd-btn" type="button" id="step-next">下一步 →</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s2" hidden>
+        <button class="bd-btn" type="button" id="s2-reset">重新判断</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s3" hidden>
+        <button class="bd-btn" type="button" id="s3-answer">显示分组答案</button>
+        <button class="bd-btn" type="button" id="s3-clear">重新选择</button>
+      </div>
+      <button class="bd-btn" type="button" id="reset"></button>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+// ── 状态 ──
+var INIT = { scene: 0, dir: 0, step: 0, judge: {}, sel: [], showAnswer: false };
+var state = JSON.parse(JSON.stringify(INIT));
+
+// 场景① 四个方向：起点 base、每步向量 v（均在舞台内）
+var DIRS = [
+  { name: '竖直向上', base: { x: 430, y: 520 }, v: { x: 0, y: -62 }, note: '电梯竖直向上运动，是平移。' },
+  { name: '竖直向下', base: { x: 430, y: 250 }, v: { x: 0, y: 62 }, note: '电梯竖直向下运动，是平移。' },
+  { name: '水平向右', base: { x: 190, y: 392 }, v: { x: 100, y: 0 }, note: '推拉窗沿水平方向移动，是平移。' },
+  { name: '斜着向下', base: { x: 235, y: 275 }, v: { x: 86, y: 58 }, note: '小朋友沿滑梯斜着向下滑，也是平移。' }
+];
+var STEPS = 4;
+
+// 场景② 六个现象（yes=平移）
+var PHEN = [
+  { id: 'window', name: '推拉窗', yes: true,  why: '窗扇沿水平方向直线移动，方向不变，是平移。' },
+  { id: 'cable',  name: '空中缆车', yes: true,  why: '缆车沿钢索方向移动，形状、方向都不变，是平移。' },
+  { id: 'lift',   name: '电梯', yes: true,  why: '电梯沿竖直方向上下移动，是平移。' },
+  { id: 'wheel',  name: '转动的转轮', yes: false, why: '转轮绕着中心轴转动，方向一直在变，不是平移。' },
+  { id: 'swing',  name: '健身漫步机', yes: false, why: '摆杆绕支点来回摆动，不是沿直线移动，不是平移。' },
+  { id: 'clock',  name: '钟表指针', yes: false, why: '指针绕中心转动，方向不断改变，不是平移。' }
+];
+
+// 场景③ 六座房子：rot 为整体旋转角（SVG 顺时针为正）
+var HOUSES = [
+  { id: 1, x: 225, y: 282, rot: 0 },
+  { id: 2, x: 475, y: 282, rot: -90 },
+  { id: 3, x: 725, y: 282, rot: 0 },
+  { id: 4, x: 225, y: 478, rot: 180 },
+  { id: 5, x: 475, y: 478, rot: -90 },
+  { id: 6, x: 725, y: 478, rot: 0 }
+];
+function houseById(id) { return HOUSES.filter(function (h) { return h.id === id; })[0]; }
+
+var svg = $('figure'), scene = $('scene'), L = null;
+var measureCtx = null;
+var FONT_STACK = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+var INK = '#26324a', BLUE = '#2D55B2', GRAY = '#9aa7bd', RED = '#E8645A', ORANGE = '#F0B28A', GREEN = '#1a9e57', ORANGE2 = '#e08a2b';
+
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  var fs = a['font-size'];
+  delete a['font-size'];
+  var fill = a.fill;
+  delete a.fill;
+  var el = svgEl(parent, 'text', a, cls, str);
+  if (fs !== undefined) el.style.fontSize = fs + 'px';
+  if (fill !== undefined) el.style.fill = fill;
+  return el;
+}
+function mtext(x, y, str, cls, attrs) { return text(scene, x, y, str, cls, attrs); }
+function card(x, y, w, h) { svgEl(scene, 'rect', { x: x, y: y, width: w, height: h, rx: 20 }, 'card-bg'); }
+function mrect(x, y, w, h, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, width: w, height: h, rx: 16 }, attrs || {});
+  return svgEl(scene, 'rect', a, cls || '');
+}
+function measureW(str, fs, weight) {
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  measureCtx.font = (weight || 600) + ' ' + fs + 'px ' + FONT_STACK;
+  return measureCtx.measureText(str).width;
+}
+function wrapText(str, maxW, fs, weight) {
+  var lines = [], cur = '';
+  for (var i = 0; i < str.length; i++) {
+    var test = cur + str[i];
+    if (cur && measureW(test, fs, weight) > maxW) { lines.push(cur); cur = str[i]; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function weightOf(cls) {
+  if (cls.indexOf('strong') >= 0) return 700;
+  if (cls.indexOf('note') >= 0) return 400;
+  return 600;
+}
+function fitText(x, y, str, cls, maxW, fs, attrs, weight) {
+  var wgt = weight || weightOf(cls);
+  var f = fs;
+  while (f > 17 && measureW(str, f, wgt) > maxW) f -= 1;
+  var a = Object.assign({ 'font-size': f }, attrs || {});
+  return mtext(x, y, str, cls, a);
+}
+
+// 标准正立小房子，以 (cx,cy) 为中心；rot 旋转；opts.ghost 半透明、opts.ring 高亮
+function drawHouse(cx, cy, rot, opts) {
+  opts = opts || {};
+  var g = svgEl(scene, 'g', { transform: 'translate(' + cx + ',' + cy + ') rotate(' + rot + ')' });
+  var op = opts.ghost ? 0.42 : 1;
+  var common = { stroke: INK, 'stroke-width': 4, 'stroke-linejoin': 'round', opacity: op };
+  // 墙
+  svgEl(g, 'rect', Object.assign({ x: -48, y: -18, width: 96, height: 62, fill: '#ffffff' }, common));
+  // 屋顶
+  svgEl(g, 'polygon', Object.assign({ points: '-58,-16 0,-62 58,-16', fill: RED }, common));
+  // 门（右下竖门）
+  svgEl(g, 'rect', Object.assign({ x: 13, y: 8, width: 25, height: 36, fill: ORANGE }, common, { 'stroke-width': 3 }));
+  svgEl(g, 'circle', { cx: 19, cy: 27, r: 3.6, fill: INK, opacity: op });
+  return g;
+}
+
+// 现象图标：以 (cx,cy) 为中心，约 120×92
+function drawIcon(id, cx, cy) {
+  var sw = { stroke: INK, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  if (id === 'window') {
+    svgEl(scene, 'rect', Object.assign({ x: cx - 46, y: cy - 38, width: 92, height: 76, fill: '#eaf2fb' }, sw));
+    svgEl(scene, 'line', { x1: cx, y1: cy - 38, x2: cx, y2: cy + 38, stroke: INK, 'stroke-width': 4 });
+    svgEl(scene, 'line', { x1: cx - 46, y1: cy, x2: cx + 46, y2: cy, stroke: INK, 'stroke-width': 3, opacity: .5 });
+    svgEl(scene, 'line', { x1: cx - 40, y1: cy - 19, x2: cx - 13, y2: cy - 19, stroke: BLUE, 'stroke-width': 4, 'marker-end': 'url(#arwBlue)' });
+  } else if (id === 'cable') {
+    svgEl(scene, 'line', { x1: cx - 56, y1: cy - 34, x2: cx + 56, y2: cy - 50, stroke: GRAY, 'stroke-width': 4 });
+    svgEl(scene, 'line', { x1: cx + 6, y1: cy - 44, x2: cx + 6, y2: cy - 18, stroke: INK, 'stroke-width': 4 });
+    svgEl(scene, 'rect', Object.assign({ x: cx - 26, y: cy - 18, width: 64, height: 44, rx: 10, fill: '#f6c343' }, sw));
+    svgEl(scene, 'rect', { x: cx - 16, y: cy - 8, width: 18, height: 16, rx: 3, fill: '#eaf2fb', stroke: INK, 'stroke-width': 3 });
+    svgEl(scene, 'rect', { x: cx + 6, y: cy - 8, width: 18, height: 16, rx: 3, fill: '#eaf2fb', stroke: INK, 'stroke-width': 3 });
+  } else if (id === 'lift') {
+    svgEl(scene, 'rect', Object.assign({ x: cx - 34, y: cy - 44, width: 68, height: 88, rx: 6, fill: '#f2f6ff' }, { stroke: GRAY, 'stroke-width': 4 }));
+    svgEl(scene, 'rect', Object.assign({ x: cx - 22, y: cy - 14, width: 44, height: 40, rx: 4, fill: BLUE }, { stroke: INK, 'stroke-width': 3 }));
+    svgEl(scene, 'line', { x1: cx, y1: cy - 34, x2: cx, y2: cy - 22, stroke: GREEN, 'stroke-width': 4, 'marker-end': 'url(#arwGreen)' });
+    svgEl(scene, 'line', { x1: cx, y1: cy + 34, x2: cx, y2: cy + 24, stroke: ORANGE2, 'stroke-width': 4, 'marker-end': 'url(#arwOrange)' });
+  } else if (id === 'wheel') {
+    svgEl(scene, 'line', { x1: cx, y1: cy + 44, x2: cx, y2: cy - 6, stroke: INK, 'stroke-width': 6 });
+    svgEl(scene, 'circle', { cx: cx - 20, cy: cy - 18, r: 24, fill: 'none', stroke: '#e8b400', 'stroke-width': 8 });
+    svgEl(scene, 'circle', { cx: cx + 20, cy: cy - 18, r: 24, fill: 'none', stroke: '#e8b400', 'stroke-width': 8 });
+    svgEl(scene, 'circle', { cx: cx, cy: cy - 18, r: 6, fill: INK });
+    svgEl(scene, 'path', { d: 'M' + (cx - 40) + ',' + (cy + 18) + ' A44,44 0 0 1 ' + (cx + 34) + ',' + (cy + 26), fill: 'none', stroke: ORANGE2, 'stroke-width': 4, 'marker-end': 'url(#arwOrange)' });
+  } else if (id === 'swing') {
+    svgEl(scene, 'line', { x1: cx - 44, y1: cy + 44, x2: cx - 14, y2: cy - 34, stroke: INK, 'stroke-width': 6 });
+    svgEl(scene, 'line', { x1: cx + 44, y1: cy + 44, x2: cx + 14, y2: cy - 34, stroke: INK, 'stroke-width': 6 });
+    svgEl(scene, 'line', { x1: cx - 14, y1: cy - 34, x2: cx + 14, y2: cy - 34, stroke: INK, 'stroke-width': 6 });
+    svgEl(scene, 'line', { x1: cx, y1: cy - 34, x2: cx - 22, y2: cy + 24, stroke: BLUE, 'stroke-width': 5 });
+    svgEl(scene, 'line', { x1: cx, y1: cy - 34, x2: cx + 22, y2: cy + 24, stroke: BLUE, 'stroke-width': 5 });
+    svgEl(scene, 'line', { x1: cx - 28, y1: cy + 24, x2: cx + 28, y2: cy + 24, stroke: INK, 'stroke-width': 7, 'stroke-linecap': 'round' });
+    svgEl(scene, 'path', { d: 'M' + (cx - 34) + ',' + (cy + 4) + ' A40,40 0 0 1 ' + (cx + 34) + ',' + (cy + 4), fill: 'none', stroke: ORANGE2, 'stroke-width': 4, 'marker-end': 'url(#arwOrange)' });
+  } else if (id === 'clock') {
+    svgEl(scene, 'circle', Object.assign({ cx: cx, cy: cy, r: 42, fill: '#ffffff' }, sw));
+    svgEl(scene, 'line', { x1: cx, y1: cy, x2: cx, y2: cy - 26, stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round' });
+    svgEl(scene, 'line', { x1: cx, y1: cy, x2: cx + 20, y2: cy + 8, stroke: BLUE, 'stroke-width': 5, 'stroke-linecap': 'round' });
+    svgEl(scene, 'circle', { cx: cx, cy: cy, r: 4.5, fill: INK });
+    svgEl(scene, 'path', { d: 'M' + (cx - 52) + ',' + (cy - 30) + ' A56,56 0 0 1 ' + (cx + 46) + ',' + (cy - 34), fill: 'none', stroke: ORANGE2, 'stroke-width': 4, 'marker-end': 'url(#arwOrange)' });
+  }
+}
+
+// ── 场景① 认识平移 ──
+function render1() {
+  var d = DIRS[state.dir];
+  card(40, 20, 920, 840);
+  mtext(80, 66, '平移：沿直线移动一定距离', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '选一选运动方向，再点「下一步」，观察物体移动时什么变了、什么没变。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 176, d.name + '：物体沿一条直线移动', 't-note-strong', { 'text-anchor': 'start' });
+
+  // 图例（与小标题同行右侧）
+  svgEl(scene, 'rect', { x: 688, y: 156, width: 30, height: 20, rx: 4, fill: 'none', stroke: GRAY, 'stroke-width': 3, 'stroke-dasharray': '7 5' });
+  mtext(726, 172, '起点', 'lab sm', { 'text-anchor': 'start' });
+  svgEl(scene, 'rect', { x: 792, y: 156, width: 30, height: 20, rx: 4, fill: BLUE });
+  mtext(830, 172, '现在', 'lab sm', { 'text-anchor': 'start' });
+
+  var p0 = d.base, v = d.v;
+  function pos(k) { return { x: p0.x + v.x * k, y: p0.y + v.y * k }; }
+  var end = pos(STEPS);
+  // 轨道
+  svgEl(scene, 'line', { x1: p0.x, y1: p0.y, x2: end.x, y2: end.y, stroke: GRAY, 'stroke-width': 4, 'stroke-dasharray': '10 10', 'stroke-linecap': 'round' });
+  // 起点虚线轮廓
+  drawBox(p0.x, p0.y, true);
+  // 已走轨迹
+  var cur = pos(state.step);
+  if (state.step > 0) {
+    svgEl(scene, 'line', { x1: p0.x, y1: p0.y, x2: cur.x, y2: cur.y, stroke: BLUE, 'stroke-width': 6, 'stroke-linecap': 'round', 'marker-end': 'url(#arwBlue)' });
+  }
+  // 各步小点
+  for (var k = 0; k <= STEPS; k++) {
+    var pk = pos(k);
+    svgEl(scene, 'circle', { cx: pk.x, cy: pk.y, r: k === state.step ? 9 : 5, fill: k <= state.step ? BLUE : '#c6cfdf' });
+  }
+  // 当前物体（始终正立，不随方向转动）
+  drawBox(cur.x, cur.y, false);
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 656, '物体沿某一方向移动一定的距离，这样的运动叫做平移。', 't-read', 780, 24, { 'text-anchor': 'start' }, 600);
+  fitText(104, 695, d.note, 't-note', 780, 22, { 'text-anchor': 'start', fill: BLUE }, 600);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '电梯、缆车、推拉窗、滑梯、传送带，都可以看作平移。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '平移只改变位置，物体本身不转动、也不翻转。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, d.name, 'kind-name', { 'font-size': 42 });
+  mtext(1270, 170, '沿直线移动一定距离', 'kind-sub');
+
+  mtext(1004, 252, '平移的特点', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 214, 'answer-bg');
+  var feats = [
+    ['形状', '不变'], ['大小', '不变'], ['方向', '不变'], ['位置', '改变']
+  ];
+  feats.forEach(function (r, i) {
+    var yy = 312 + i * 44;
+    mtext(1032, yy, r[0], 'attr-k', { 'text-anchor': 'start', 'font-size': 23 });
+    mtext(1490, yy, r[1], 'tbl-cell', { 'text-anchor': 'end', 'font-size': 23, fill: r[1] === '改变' ? BLUE : GREEN });
+  });
+
+  mtext(1004, 512, '生活中的平移', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 528, 532, 312, 'answer-bg');
+  var lives = wrapText('电梯上下、缆车沿钢索、推拉窗、小朋友滑滑梯、传送带送货物，都是沿直线移动。', 476, 23, 400);
+  lives.forEach(function (ln, i) {
+    mtext(1032, 580 + i * 40, ln, 't-read', { 'text-anchor': 'start', 'font-size': 23 });
+  });
+  mtext(1032, 760, '想一想：风扇转动、钟表指针，', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+  mtext(1032, 792, '为什么不是平移？到场景②找一找。', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+}
+
+// 移动对象：电梯厢样式方块（始终正立）
+function drawBox(cx, cy, ghost) {
+  var g = svgEl(scene, 'g', {});
+  if (ghost) {
+    svgEl(g, 'rect', { x: cx - 55, y: cy - 43, width: 110, height: 86, rx: 12, fill: 'none', stroke: GRAY, 'stroke-width': 4, 'stroke-dasharray': '9 7' });
+  } else {
+    svgEl(g, 'rect', { x: cx - 48, y: cy - 36, width: 96, height: 72, rx: 10, fill: BLUE, stroke: INK, 'stroke-width': 4 });
+    svgEl(g, 'line', { x1: cx, y1: cy - 36, x2: cx, y2: cy + 36, stroke: '#ffffff', 'stroke-width': 3, opacity: .7 });
+    svgEl(g, 'rect', { x: cx - 34, y: cy - 22, width: 26, height: 22, rx: 3, fill: '#eaf2fb' });
+    svgEl(g, 'rect', { x: cx + 8, y: cy - 22, width: 26, height: 22, rx: 3, fill: '#eaf2fb' });
+  }
+}
+
+// ── 场景② 找平移现象 ──
+function render2() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '找一找：哪些现象是平移？', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '先看物体是不是沿直线移动、方向有没有变，再点卡片下方的判断。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+
+  var CW = 250, CH = 200, X0 = 104, Y0 = 150, GX = 20, GY = 18;
+  PHEN.forEach(function (p, i) {
+    var r = Math.floor(i / 3), c = i % 3;
+    var x = X0 + c * (CW + GX), y = Y0 + r * (CH + GY);
+    var choice = state.judge[p.id];
+    var answered = choice !== undefined;
+    var right = choice === p.yes;
+    var cls = 'phen-bg' + (answered ? (right ? ' done-ok' : ' done-no') : '');
+    mrect(x, y, CW, CH, cls);
+    drawIcon(p.id, x + CW / 2, y + 58);
+    mtext(x + CW / 2, y + 130, p.name, 'lab', { 'font-size': 23 });
+    // 判定按钮
+    judgeBtn(x + 20, y + 144, 98, 36, '平移', p.id, true, choice);
+    judgeBtn(x + CW - 118, y + 144, 98, 36, '不是', p.id, false, choice);
+    if (answered) {
+      mtext(x + CW - 22, y + 30, right ? '✓' : '↻', 'lab', {
+        'font-size': 30, fill: right ? GREEN : ORANGE2
+      });
+    }
+  });
+
+  // 底部反馈
+  var answeredIds = PHEN.filter(function (p) { return state.judge[p.id] !== undefined; });
+  var correctIds = PHEN.filter(function (p) { return state.judge[p.id] === p.yes; });
+  var lastWrong = PHEN.filter(function (p) { return state.judge[p.id] === false && p.yes === true; })[0]
+    || PHEN.filter(function (p) { return state.judge[p.id] === true && p.yes === false; })[0];
+  mrect(80, 618, 840, 112, 'answer-bg');
+  var main, sub;
+  if (correctIds.length === PHEN.length) {
+    main = '全部判断正确！平移是沿直线移动，方向不变。';
+    sub = '转动、摆动时方向一直在变，不是平移。';
+  } else if (lastWrong) {
+    main = '再想一想：「' + lastWrong.name + '」是不是沿直线移动？';
+    sub = lastWrong.why;
+  } else if (answeredIds.length > 0) {
+    main = '已经判断 ' + answeredIds.length + ' 个，答对 ' + correctIds.length + ' 个，继续。';
+    sub = '拿不准时，盯住物体上的一个点，看它走过的路线是不是直线。';
+  } else {
+    main = '点每张卡片下方的「平移 / 不是」做出判断。';
+    sub = '平移时物体的方向不变；绕轴转动或来回摆动不是平移。';
+  }
+  fitText(104, 658, main, correctIds.length === PHEN.length ? 't-read-strong' : 't-read', 780, 24, { 'text-anchor': 'start' }, 700);
+  fitText(104, 697, sub, 't-note', 780, 21, { 'text-anchor': 'start' }, 400);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '判断小窍门：看路线是不是一条直线，看方向有没有改变。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '平移不转动、不翻转；转动和摆动不属于平移。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 106, '已判断 ' + answeredIds.length + ' / 6', 'kind-name', { 'font-size': 42 });
+  mtext(1270, 166, '其中答对 ' + correctIds.length + ' 个', 'kind-sub');
+
+  mtext(1004, 252, '判断小窍门', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 214, 'answer-bg');
+  var tips = ['① 看运动路线是不是直线；', '② 平移时物体方向不变；', '③ 绕轴转动、来回摆动，', '   方向一直在变，不是平移。'];
+  tips.forEach(function (t, i) {
+    mtext(1032, 312 + i * 44, t, i >= 2 ? 't-note' : 't-read', { 'text-anchor': 'start', 'font-size': i >= 2 ? 21 : 23 });
+  });
+
+  mtext(1004, 512, '生活中的现象', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 528, 532, 312, 'answer-bg');
+  mtext(1032, 572, '是平移：', 'attr-k', { 'text-anchor': 'start', fill: GREEN, 'font-size': 23 });
+  wrapText('电梯、缆车、推拉窗、滑梯、传送带。', 476, 22, 600).forEach(function (ln, i) {
+    mtext(1032, 606 + i * 34, ln, 't-read', { 'text-anchor': 'start', 'font-size': 22 });
+  });
+  mtext(1032, 700, '不是平移：', 'attr-k', { 'text-anchor': 'start', fill: ORANGE2, 'font-size': 23 });
+  wrapText('风扇、方向盘、钟表指针、旋转门等。', 476, 22, 600).forEach(function (ln, i) {
+    mtext(1032, 734 + i * 34, ln, 't-read', { 'text-anchor': 'start', 'font-size': 22 });
+  });
+}
+
+function judgeBtn(x, y, w, h, label, id, val, choice) {
+  var active = choice === val;
+  var fill = active ? (val ? '#e3f6ea' : '#fdeedc') : 'var(--surface)';
+  var stroke = active ? (val ? GREEN : ORANGE2) : 'var(--line)';
+  var txt = active ? (val ? '#157a45' : '#b5651d') : 'var(--text-2)';
+  var g = svgEl(scene, 'g', { class: 'judge-btn', 'data-judge': id, 'data-val': val ? '1' : '0' });
+  svgEl(g, 'rect', { x: x, y: y, width: w, height: h, rx: 17, fill: fill, stroke: stroke });
+  text(g, x + w / 2, y + 24, label, 'lab sm', { fill: txt, 'font-size': 20 });
+}
+
+// ── 场景③ 小房子重合 ──
+function render3() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '哪几座小房子能通过平移重合？', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '先点一座，再点另一座，看一看平移后能不能完全重合。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+
+  var sel = state.sel;
+  var a = sel[0] ? houseById(sel[0]) : null;
+  var b = sel[1] ? houseById(sel[1]) : null;
+  var compare = a && b;
+  var sameRot = compare && a.rot === b.rot;
+
+  // 轨迹箭头（A→B）
+  if (compare) {
+    svgEl(scene, 'line', {
+      x1: a.x, y1: a.y, x2: b.x, y2: b.y,
+      stroke: sameRot ? GREEN : ORANGE2, 'stroke-width': 4, 'stroke-dasharray': '10 8',
+      'marker-end': sameRot ? 'url(#arwGreen)' : 'url(#arwOrange)'
+    });
+  }
+
+  // 六座房子（先画房子与编号）
+  HOUSES.forEach(function (h) {
+    drawHouse(h.x, h.y, h.rot);
+    svgEl(scene, 'circle', { cx: h.x, cy: h.y + 92, r: 19, fill: 'var(--surface)', stroke: INK, 'stroke-width': 2.5 });
+    mtext(h.x, h.y + 100, String(h.id), 'lab', { 'font-size': 22 });
+  });
+
+  // 比较副本：把 A 平移到 B 的位置（半透明）
+  if (compare) {
+    drawHouse(b.x, b.y, a.rot, { ghost: true });
+  }
+
+  // 选中框（在副本之上）
+  HOUSES.forEach(function (h) {
+    if (sel.indexOf(h.id) < 0) return;
+    var ringCls = compare ? (sameRot ? 'house-ring ok' : 'house-ring bad') : 'house-ring';
+    svgEl(scene, 'rect', { x: h.x - 72, y: h.y - 78, width: 144, height: 150, rx: 16, class: ringCls });
+  });
+
+  // 热区最后画，保证比较副本出现后仍可点击
+  HOUSES.forEach(function (h) {
+    svgEl(scene, 'rect', { x: h.x - 80, y: h.y - 84, width: 160, height: 182, rx: 14, class: 'house-hit', 'data-house': h.id });
+  });
+
+  // 底部反馈
+  mrect(80, 618, 840, 112, 'answer-bg');
+  var main, sub;
+  if (!a) {
+    main = '点一座小房子，把它选出来。';
+    sub = '提示：平移不改变房子的形状、大小和方向。';
+  } else if (!b) {
+    main = '已选 ① 号房子，再点另一座房子比一比。'.replace('①', String(a.id));
+    sub = '看看两座房子的屋顶方向、门的位置是不是一样。';
+  } else if (sameRot) {
+    main = '能重合！' + a.id + ' 号和 ' + b.id + ' 号形状、大小、方向都相同，平移后完全重合。';
+    sub = '它们只是位置不同。';
+  } else {
+    main = '不能重合：' + a.id + ' 号和 ' + b.id + ' 号方向不同，平移不会改变朝向。';
+    sub = '平移只改变位置；要让方向不同的房子重合，需要转动，但转动不是平移。';
+  }
+  fitText(104, 658, main, sameRot ? 't-read-strong' : 't-read', 780, 24, { 'text-anchor': 'start' }, 700);
+  fitText(104, 697, sub, 't-note', 780, 21, { 'text-anchor': 'start' }, 400);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '平移不改变图形的形状、大小和方向，只改变位置。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '方向相同的房子才能通过平移相互重合。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  var head, subHead;
+  if (!compare) { head = '点选两座房子'; subHead = '试一试能否平移重合'; }
+  else if (sameRot) { head = '可以重合'; subHead = a.id + ' 号与 ' + b.id + ' 号方向相同'; }
+  else { head = '不能重合'; subHead = a.id + ' 号与 ' + b.id + ' 号方向不同'; }
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, head, 'kind-name', { 'font-size': 42 });
+  mtext(1270, 170, subHead, 'kind-sub', { 'font-size': 21 });
+
+  mtext(1004, 252, '分组答案', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 250, 'answer-bg');
+  if (state.showAnswer) {
+    var groups = [
+      ['① ③ ⑥', '正立，方向相同', GREEN],
+      ['② ⑤', '朝左，方向相同', BLUE],
+      ['④', '倒立，单独一组', ORANGE2]
+    ];
+    groups.forEach(function (g, i) {
+      var yy = 318 + i * 68;
+      mtext(1032, yy, g[0], 'tbl-cell', { 'text-anchor': 'start', 'font-size': 26, fill: g[2] });
+      mtext(1180, yy, g[1], 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+    });
+  } else {
+    var hide = wrapText('先在左边点两座房子试一试，再点下方「显示分组答案」核对。', 476, 23, 400);
+    hide.forEach(function (ln, i) {
+      mtext(1032, 330 + i * 40, ln, 't-read', { 'text-anchor': 'start', 'font-size': 23 });
+    });
+  }
+
+  mtext(1004, 548, '为什么', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 564, 532, 276, 'answer-bg');
+  var why = [
+    '· 平移时房子的朝向不变；',
+    '· ①③⑥ 都是正立，可互相重合；',
+    '· ②⑤ 都朝左，也可互相重合；',
+    '· ④ 倒立，和谁的方向都不同；',
+    '· ②⑤ 与 ①③⑥ 之间不能靠平移重合。'
+  ];
+  why.forEach(function (t, i) {
+    mtext(1032, 612 + i * 44, t, i === 0 ? 't-read-strong' : 't-note',
+      { 'text-anchor': 'start', 'font-size': i === 0 ? 23 : 21 });
+  });
+}
+
+// ── 调度 ──
+function syncSegs() {
+  function mark(id, idx) {
+    $(id).querySelectorAll('button').forEach(function (b, i) {
+      b.setAttribute('aria-checked', i === idx ? 'true' : 'false');
+    });
+  }
+  mark('scene-seg', state.scene);
+  mark('dir-seg', state.dir);
+}
+function draw() {
+  scene.textContent = '';
+  L = { unit: 1, X: function (x) { return x; }, Y: function (y) { return y; } };
+  svg.setAttribute('viewBox', '0 0 1600 880');
+  $('ctrl-s1').hidden = state.scene !== 0;
+  $('ctrl-s2').hidden = state.scene !== 1;
+  $('ctrl-s3').hidden = state.scene !== 2;
+  $('read-main').hidden = false;
+  syncSegs();
+
+  $('step-prev').disabled = state.step === 0;
+  $('step-next').disabled = state.step === STEPS;
+  $('s3-answer').textContent = state.showAnswer ? '隐藏分组答案' : '显示分组答案';
+
+  if (state.scene === 0) {
+    var d = DIRS[state.dir];
+    $('hint').textContent = '选择方向并逐步移动，观察什么变了、什么没变';
+    $('read-name').textContent = '步数';
+    $('read-v').textContent = state.step;
+    $('read-u').textContent = '/ ' + STEPS;
+    render1();
+  } else if (state.scene === 1) {
+    var done = PHEN.filter(function (p) { return state.judge[p.id] !== undefined; }).length;
+    var ok = PHEN.filter(function (p) { return state.judge[p.id] === p.yes; }).length;
+    $('hint').textContent = '判断每个现象是不是平移';
+    $('read-name').textContent = '已判断';
+    $('read-v').textContent = done;
+    $('read-u').textContent = '/ 6（对 ' + ok + '）';
+    render2();
+  } else {
+    $('hint').textContent = '点两座房子，比较平移后能否重合';
+    $('read-name').textContent = '已选';
+    $('read-v').textContent = state.sel.length;
+    $('read-u').textContent = '/ 2 座';
+    render3();
+  }
+}
+
+toggles($('scene-seg'), function (i) { state.scene = i; draw(); });
+toggles($('dir-seg'), function (i) { state.dir = i; state.step = 0; draw(); });
+$('step-prev').addEventListener('click', function () { if (state.step > 0) { state.step--; draw(); } });
+$('step-next').addEventListener('click', function () { if (state.step < STEPS) { state.step++; draw(); } });
+$('s2-reset').addEventListener('click', function () { state.judge = {}; draw(); });
+$('s3-answer').addEventListener('click', function () { state.showAnswer = !state.showAnswer; draw(); });
+$('s3-clear').addEventListener('click', function () { state.sel = []; draw(); });
+
+// SVG 点击委托：判定按钮 / 房子
+svg.addEventListener('click', function (e) {
+  var j = e.target.closest ? e.target.closest('[data-judge]') : null;
+  if (j && scene.contains(j) && state.scene === 1) {
+    state.judge[j.getAttribute('data-judge')] = j.getAttribute('data-val') === '1';
+    draw();
+    return;
+  }
+  var h = e.target.closest ? e.target.closest('[data-house]') : null;
+  if (h && scene.contains(h) && state.scene === 2) {
+    var id = parseInt(h.getAttribute('data-house'), 10);
+    if (state.sel.length >= 2) state.sel = [id];
+    else if (state.sel.indexOf(id) < 0) state.sel.push(id);
+    else state.sel = [];
+    draw();
+  }
+});
+
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>
