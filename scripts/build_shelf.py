@@ -180,7 +180,10 @@ def card(book: str) -> str:
     forms = "四形态：学一学 · 想一想 · 玩一玩 · 辨一辨" if n_homo else \
             "三形态：学一学 · 想一想 · 玩一玩"
     homo_line = f'<div class="flag">辨一辨 {n_homo} 道同音字题</div>' if n_homo else ""
-    return f"""      <a class="book" href="{book}/index.html">
+    # 已并进节页体系的册（语文一上起）：册卡直达册桥，老 <book>/index.html 退役
+    bridge = OUT / "prim" / "chn" / book / f"{book}-unit.html"
+    href = f"../prim/chn/{book}/{book}-unit.html" if bridge.exists() else f"{book}/index.html"
+    return f"""      <a class="book" href="{href}">
         <h2>{grade}<em>{term}</em></h2>
         <div class="meta">{forms}</div>
         <div class="nums">
@@ -299,7 +302,11 @@ def card_j(book: str) -> str:
     """初中语文的册卡：数字口径是「单元 / 课时 / 篇自读 / 条目」，没有生字表。"""
     st = read_json(DERIVED / book / "outline.json")["stats"]
     flag = '<div class="flag">第六单元源缺（PDF 串页成九下内容）</div>' if book == "chn-g9a" else ""
-    return f"""      <a class="book" href="{book}/index.html">
+    # 已并进节页体系的册（语文一上起）：册卡直达册桥，老 <book>/index.html 退役
+    # 初中语文落在 jr/chn/<book>/，与初中数学同一套分段
+    bridge = OUT / "jr" / "chn" / book / f"{book}-unit.html"
+    href = f"../jr/chn/{book}/{book}-unit.html" if bridge.exists() else f"{book}/index.html"
+    return f"""      <a class="book" href="{href}">
         <h2>{CHN_J_NAME[book]}</h2>
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
@@ -378,8 +385,23 @@ def book_href(book: str) -> str:
         return "hs/index.html"
     if book.startswith("chn-a-"):          # 高中语文五册合一张索引页，没有单册页
         return "hs/chn-index.html"
+    # 数学册：已并进节页体系的（桥文件 + 节页体系那份单元页都在）走 prim/math/<book>-unit.html，
+    # 老的 math/<book>/index.html 对该册退役，这里不再指过去（否则删掉就断链）
+    # 初中册（七上–九下）同口径但在 jr/math/<book>/，与小学分家。
+    if book.startswith("math-g"):
+        seg = "jr" if book.split("-g")[1][0] in "789" else "prim"
+        if ((MATH_DERIVED / book / "section_links.json").exists()
+                and (OUT / seg / "math" / book / ("%s-unit.html" % book)).exists()):
+            return "%s/math/%s/%s-unit.html" % (seg, book, book)
     for pre in ("chn", "math", "en", "phy", "chem", "bio", "hist"):
         if book.startswith(pre + "-"):
+            # 语文册已并进节页体系的（语文一上起）：走 prim/chn/<book>/<book>-unit.html，
+            # 老 chn/<book>/index.html 对该册退役，不再指过去（否则删掉就断链）
+            if pre == "chn":
+                seg = "jr" if book.split("-g")[1][0] in "789" else "prim"
+                if (DERIVED / book / "section_links.json").exists() and \
+                        (OUT / seg / "chn" / book / f"{book}-unit.html").exists():
+                    return f"{seg}/chn/{book}/{book}-unit.html"
             return "%s/%s/index.html" % (pre, book)
     return ""
 

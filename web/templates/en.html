@@ -83,7 +83,7 @@
   .quiz .tagline{margin-top:12px;font-size:13px;color:var(--dim);min-height:20px}
   .empty{color:var(--dim);font-size:14px}
   footer{max-width:var(--page-max);margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
-  .wb-slot{display:flex;gap:8px;margin-top:12px}
+  .wb-slot{display:flex;gap:8px;align-items:center}
   .wb-slot button{border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-deep);border-radius:999px;
                   padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}
   @media (max-width:820px){ aside{max-height:34vh} }
@@ -98,14 +98,15 @@
 </head>
 <body class="subj-en">
 <header class="book-head">
-  <div class="bh-main">
-    <div class="links"><a href="../index.html">← 英语 13 册</a> · <a href="../../index.html">全站首页</a></div>
-    <h1>{{H1}}</h1>
-    <p>{{SUB}}</p>
-  </div>
-  <div class="bh-side">
-    <div class="stats" id="chips"></div>
-    <div class="wb-slot" id="wb-slot"></div>
+  <div class="in">
+    <b class="home"><a href="{{HOME_HREF}}">{{HOME_LABEL}}</a></b>
+    <span class="book">{{BOOK_LABEL}}</span>
+    <span class="sep">/</span>
+    <span class="cur">{{CURRENT_LABEL}}</span>
+    <div class="right">{{RIGHT_LABEL}}</div>
+    <div class="bh-side">
+      <div class="wb-slot" id="wb-slot"></div>
+    </div>
   </div>
 </header>
 <main>
@@ -130,12 +131,14 @@ var poolAll = [];
 DATA.units.forEach(function(u){ u.words.forEach(function(w){ if(w.zh) poolAll.push(w); }); });
 
 var chips = document.getElementById('chips');
-var chipRows = [['单元', DATA.units.length], ['课文句子', DATA.stats.sentences]];
-if(DATA.stats.words) chipRows.push(['单词', DATA.stats.words]);   // 没有词表的册不显示「0 单词」
-/* 数字在上、标签在下，跟语文、数学、物理、化学同一套 */
-chipRows.forEach(function(x){
-  var c = el('div','stat'); c.appendChild(el('b', null, String(x[1]))); c.appendChild(el('i', null, x[0])); chips.appendChild(c);
-});
+if(chips){
+  var chipRows = [['单元', DATA.units.length], ['课文句子', DATA.stats.sentences]];
+  if(DATA.stats.words) chipRows.push(['单词', DATA.stats.words]);   // 没有词表的册不显示「0 单词」
+  /* 数字在上、标签在下，跟语文、数学、物理、化学同一套 */
+  chipRows.forEach(function(x){
+    var c = el('div','stat'); c.appendChild(el('b', null, String(x[1]))); c.appendChild(el('i', null, x[0])); chips.appendChild(c);
+  });
+}
 
 var VIEW = 'text';
 var QT = 'word';          // 练一练的题型：认词 / 填空

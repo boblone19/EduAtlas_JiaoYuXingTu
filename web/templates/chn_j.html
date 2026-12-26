@@ -50,13 +50,12 @@
 </head>
 <body class="subj-chn">
 <header class="book-head">
-  <div class="bh-main">
-    <div class="links"><a href="../index.html">← 初中语文六册</a> · <a href="../../index.html">全站首页</a></div>
-    <h1>{{BOOK_TITLE}}</h1>
-    <p>{{PAGE_SUB}}</p>
-  </div>
-  <div class="bh-side">
-    <div class="stats" id="stats"></div>
+  <div class="in">
+    <b class="home"><a href="{{HOME_HREF}}">{{HOME_LABEL}}</a></b>
+    <span class="book">{{BOOK_LABEL}}</span>
+    <span class="sep">/</span>
+    <span class="cur">{{CURRENT_LABEL}}</span>
+    <div class="right">{{RIGHT_LABEL}}</div>
   </div>
 </header>
 <main class="layout">
@@ -80,12 +79,15 @@
   var esc = function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
 
   /* 数字在上、标签在下，跟其它科目同一套。D-273：与小学语文统一叫「课时」 */
-  [['units','单元'],['lessons','课时'],['self_read','篇自读'],['items','条目']].forEach(function(p){
-    var s = el('div','stat');
-    s.appendChild(el('b', null, String(S[p[0]] || 0)));
-    s.appendChild(el('i', null, p[1]));
-    document.getElementById('stats').appendChild(s);
-  });
+  var statsBox = document.getElementById('stats');
+  if(statsBox){
+    [['units','单元'],['lessons','课时'],['self_read','篇自读'],['items','条目']].forEach(function(p){
+      var s = el('div','stat');
+      s.appendChild(el('b', null, String(S[p[0]] || 0)));
+      s.appendChild(el('i', null, p[1]));
+      statsBox.appendChild(s);
+    });
+  }
 
   var nav = document.getElementById('nav'), body = document.getElementById('body');
   var units = D.units || [];

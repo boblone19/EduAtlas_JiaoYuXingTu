@@ -10,15 +10,15 @@
 </head>
 <body class="subj-chn" data-page="book">
 <header class="book-head">
-  <div class="bh-main">
-    <div class="links"><a href="../index.html">← 语文 12 册</a> · <a href="../../index.html">全部科目</a></div>
-    <h1>语文 <em>{{BOOK_SHORT}}</em></h1>
-    <p>教材抽取出来的数据做的两件小工具：<b>学一学</b>（课文原文与练习 · 生字）、<b>玩一玩</b>（认字辨调）。<br>
-       左边挑一课，右边按「先看、后练」的顺序走；<b>想一想</b>按单元来——点左栏的单元名（比如「第一单元·识字」）看这个单元所有课时并起来的知识树。配了课外知识卡的课多一个<b>知识扩展</b>，有同音字的那一课多一个<b>辨一辨</b>，配了课外专项的那一课多一个<b>内容拓展</b>：左栏那一课的课名后面都挂着对应的小签。不联网，也不用安装。</p>
-  </div>
-  <div class="bh-side">
-    <div class="stats" id="stats"></div>
-    <div id="wb-slot" class="wb-slot"></div>
+  <div class="in">
+    <b class="home"><a href="{{HOME_HREF}}">{{HOME_LABEL}}</a></b>
+    <span class="book">{{BOOK_LABEL}}</span>
+    <span class="sep">/</span>
+    <span class="cur">{{CURRENT_LABEL}}</span>
+    <div class="right">{{RIGHT_LABEL}}</div>
+    <div class="bh-side">
+      <div id="wb-slot" class="wb-slot"></div>
+    </div>
   </div>
 </header>
 

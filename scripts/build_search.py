@@ -304,6 +304,19 @@ def main() -> None:
         foot_parts.append(f"{q.get('foot_label') or q['label']} {n} 册（{q['note']}）")
     foot = "索引来自 %d 册教材抽取结果：%s。" % (ui["n_books"], "，".join(foot_parts))
 
+    # 已并进节页体系的册：跳转直达册桥（老 <book>/index.html 退役后不会断链）
+    subj_of = {"math": "math", "chn": "chn", "en": "en", "phy": "phy",
+               "chem": "chem", "bio": "bio", "hist": "hist"}
+    bookhref = {}
+    for subj, dirs in (("prim", None), ("jr", None)):
+        base = ROOT / "output" / "web" / subj
+        if not base.exists():
+            continue
+        for bdir in base.glob("*/*"):
+            book = bdir.name
+            if (bdir / f"{book}-unit.html").exists():
+                bookhref[book] = f"{subj}/{bdir.parent.name}/{book}/{book}-unit.html"
+
     # D-265：变量与 reset 已从 style.css 挪进 tokens.css，这里必须一起注入
     html = (TPL / "search.html").read_text(encoding="utf-8")
     html = (html.replace("{{CSS}}", (TPL / "tokens.css").read_text(encoding="utf-8")
@@ -311,6 +324,9 @@ def main() -> None:
                 .replace("{{N_BOOKS}}", str(ui["n_books"]))
                 .replace("{{FOOT}}", foot)
                 .replace("{{SEARCH_UI}}", ui_json)
+                .replace("</body>", "<script>window.__BOOKHREF="
+                         + json.dumps(bookhref, ensure_ascii=False, separators=(",", ":"))
+                         + ";</script></body>")
                 .replace("{{INDEX_JSON}}", index_json))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "search.html").write_text(html, encoding="utf-8")

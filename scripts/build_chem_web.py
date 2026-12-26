@@ -72,6 +72,11 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
             # 标签栏只认纯文本，带 <em> 会把标签名露成一行源码
             .replace("{{BOOK_TITLE_TEXT}}", f"化学 {name}")
             .replace("{{PAGE_SUB}}", esc(brief) + "　·　人教 2024 版")
+            .replace("{{HOME_LABEL}}", "化学")
+            .replace("{{BOOK_LABEL}}", name)
+            .replace("{{CURRENT_LABEL}}", f"化学 {name}")
+            .replace("{{RIGHT_LABEL}}", esc(brief) + "　·　人教 2024 版")
+            .replace("{{HOME_HREF}}", "../index.html")
             .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
     out = OUT / book
     out.mkdir(parents=True, exist_ok=True)

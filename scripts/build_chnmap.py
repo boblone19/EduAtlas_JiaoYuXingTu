@@ -491,6 +491,16 @@ html = html.replace('viewBox="0 0 1700 700"', 'viewBox="0 0 %d %d"' % (payload["
 html = html.replace('role="img" aria-label="小学语文 128 条单元要素按册次与能力线排布的可视化"',
                     'role="img" aria-label="小学语文 12 册的单元要素与单元目标按册次与列排布的可视化"')
 
+# 已并进节页体系的册：链接改走册桥（prim/chn/<book>/<book>-unit.html?l=…），
+# 老的 chn/<book>/index.html 对那些册已退役，不替换就会点出 404。
+import re as _re
+
+def _bridge(m):
+    book = m.group(1)
+    tgt = ROOT / "output" / "web" / "prim" / "chn" / book / (book + "-unit.html")
+    return ("prim/chn/%s/%s-unit.html" % (book, book)) if tgt.exists() else m.group(0)
+
+html = _re.sub(r"chn/(chn-g\d[a-b])/index\.html", _bridge, html)
 OUT.write_text(html, encoding="utf-8")
 
 print("点 %d 条（先决 %d / 能力线 %d / 归纳 %d）| 列 %d | 画布 %d × %d" % (

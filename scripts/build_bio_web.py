@@ -57,6 +57,11 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
             .replace("{{PAGE_TITLE}}", f"生物 {name}")
             .replace("{{BOOK_TITLE}}", f"生物 <em>{name}</em>")
             .replace("{{PAGE_SUB}}", esc(brief) + "　·　人教 2024 课标修订　·　<b>样例数据</b>（页码为占位）")
+            .replace("{{HOME_LABEL}}", "生物")
+            .replace("{{BOOK_LABEL}}", name)
+            .replace("{{CURRENT_LABEL}}", f"生物 {name}")
+            .replace("{{RIGHT_LABEL}}", esc(brief) + "　·　人教 2024 课标修订　·　<b>样例数据</b>（页码为占位）")
+            .replace("{{HOME_HREF}}", "../index.html")
             .replace("{{DATA_JSON}}", json.dumps(index, ensure_ascii=False).replace("</", "<\\/")))
     out = OUT / book
     out.mkdir(parents=True, exist_ok=True)

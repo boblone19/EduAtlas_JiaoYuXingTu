@@ -120,6 +120,11 @@ def build_book(book: str, name: str, brief: str) -> dict | None:
             .replace("{{BOOK_TITLE_TEXT}}", f"历史 {name}")
             .replace("{{BOOK_TITLE}}", f"历史 <em>{name}</em>")
             .replace("{{PAGE_SUB}}", esc(brief) + "　·　人教 2024 统编版")
+            .replace("{{HOME_LABEL}}", "历史")
+            .replace("{{BOOK_LABEL}}", name)
+            .replace("{{CURRENT_LABEL}}", name)
+            .replace("{{RIGHT_LABEL}}", esc(brief) + "　·　人教 2024 统编版")
+            .replace("{{HOME_HREF}}", "../index.html")
             .replace("{{FOOT}}", foot))
     html = html.replace("{{DATA_JSON}}",
                         json.dumps(payload, ensure_ascii=False).replace("</", "<\\/"))

@@ -86,6 +86,20 @@ def hint(d):      return f'<p class="hint">{d["html"]}</p>'
 def sol(d):       return f'<p class="sol">{d["html"]}</p>'
 
 
+_IMG = {"dir": None}
+
+
+def _img(src: str) -> str:
+    """页图取哪个文件：同目录有 `.webp`（`scripts/webp_pages.py` 转的）就用它。
+
+    数据层 `data/sections/<book>.json` 里记的永远是 `.png`（原始产物名，可从 PDF 重出），
+    换格式是展示层的事——这样「转了一半」「没转的册」「刚重出图还没转」三种状态能同时成立。
+    """
+    if not src.endswith(".png") or _IMG["dir"] is None:
+        return src
+    return src[:-4] + ".webp" if (Path(_IMG["dir"]) / src).with_suffix(".webp").exists() else src
+
+
 def fig(d):
     """插图。width 三选一，按优先级：wpt（教材原宽，pt）> w（宽度档 70/80/86/92/98）> 不设（满栏）。
 
@@ -103,19 +117,20 @@ def fig(d):
         cls = "fig w%d" % d["w"] if d.get("w") else "fig"
     if d.get("card"):
         cls += " card"
+    src = _img(d["src"])
     tl = text_layer(d.get("alt", ""))
     if tl:
         cls += " has-tl"
         cap = f"\n<p class=\"figcap\">{d['cap']}</p>" if d.get("cap") else ""
-        return (f'<figure class="{cls}"><img src="{d["src"]}" alt="{e(d.get("alt", ""))}"{style}>'
+        return (f'<figure class="{cls}"><img src="{src}" alt="{e(d.get("alt", ""))}"{style}>'
                 f'{tl}</figure>{cap}')
     cap = f'\n<p class="figcap">{d["cap"]}</p>' if d.get("cap") else ""
-    return (f'<figure class="{cls}"><img src="{d["src"]}" alt="{e(d.get("alt", ""))}"{style}>'
+    return (f'<figure class="{cls}"><img src="{src}" alt="{e(d.get("alt", ""))}"{style}>'
             f'</figure>{cap}')
 
 
 def figrow(d):
-    cells = "".join(f'<figure><img src="{s}" alt=""></figure>' for s in d["srcs"])
+    cells = "".join(f'<figure><img src="{_img(s)}" alt=""></figure>' for s in d["srcs"])
     sub_ = ""
     if d.get("caps"):
         sub_ = '<p class="subrow">' + "".join(f"<span>{c}</span>" for c in d["caps"]) + "</p>"
@@ -160,6 +175,206 @@ body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
 .tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
 @media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
 """
+
+
+# ── 第三层：点读 / 本课字卡 / 朗读本课 / 看图放大 ──────────────────────────
+# 语音一律走浏览器自带的 Web Speech（speechSynthesis）：静态站里不放音频文件，
+# 双击本地 html（file://）也能用，音色跟系统走（Edge/Chrome 的「中文（普通话）」）。
+# 只对语文册注入（判据是「这一册有文本层」），数学等科目页面一个字节都不变。
+READ_CSS = """
+/* ===== 第三层：点读 / 字卡 / 朗读本课 / 看图放大 ===== */
+figure.fig img{cursor:zoom-in}
+/* 点读模式：文字仍透明（不遮原图），只给一层极淡的底与虚线，告诉人「这里能点」 */
+body.read-on figure.has-tl .tl i{background:rgba(31,95,191,.07);
+  outline:1px dashed rgba(31,95,191,.34);outline-offset:1px;cursor:pointer}
+.tl i{cursor:pointer}
+/* 命中 / 正在朗读的那一行：只染底色，不改字色，核对态下也不会被盖住 */
+figure.has-tl .tl i.hit{background:rgba(255,196,0,.5)!important}
+figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
+.chars{margin:44px 0 0;border-top:1px solid #e6e8ee;padding-top:24px}
+.chars-h{margin:0;font-size:16px;color:#1c2430;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.chars-h em{font-style:normal;font-weight:400;font-size:12.5px;color:#8b95a7}
+.cc-grid{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.cc{position:relative;width:64px;height:64px;padding:0;border:1px solid #cfd8e6;border-radius:6px;
+  background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.cc:hover{border-color:#9fb9dd;box-shadow:0 2px 10px rgba(31,95,191,.12)}
+.cc:active{background:#f4f9ff}
+.cc s{position:absolute;top:5px;left:0;right:0;font-size:10.5px;line-height:1;color:#7c8798;
+  text-decoration:none;text-align:center;font-family:"Microsoft YaHei",sans-serif}
+.cc b{position:absolute;left:0;right:0;bottom:2px;top:16px;display:grid;place-items:center;
+  font:400 28px/1 "Songti SC","Source Han Serif SC",SimSun,serif;color:#1c2430}
+/* 田字格的十字线（细，颜色浅，别抢字） */
+.cc::before,.cc::after{content:"";position:absolute;background:#e3e9f3}
+.cc::before{left:50%;top:14%;bottom:14%;width:1px}
+.cc::after{top:50%;left:14%;right:14%;height:1px}
+.cc.hit{background:#eef6ff;border-color:#7fb0e6}
+.cc-tip{font-size:12.5px;color:#8b95a7;margin:10px 0 0}
+/* 看图放大 */
+#lb{position:fixed;inset:0;z-index:60;display:none;background:rgba(10,14,22,.93);
+  overflow:auto;padding:28px 24px 56px;text-align:center}
+#lb.on{display:block}
+#lb img{max-width:none;background:#fff;box-shadow:0 12px 44px rgba(0,0,0,.55)}
+#lb .lb-hint{position:fixed;left:0;right:0;bottom:16px;color:#c8d3e6;font-size:12.5px;pointer-events:none}
+@media print{#lb,.chars,.rd-btn,.play-btn{display:none!important}
+  figure.fig img{cursor:auto}}
+"""
+
+READ_JS = """<script>
+(function(){
+var has=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+function speak(t,rate){ if(!has||!t) return; speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(t); u.lang="zh-CN"; u.rate=rate||0.92; speechSynthesis.speak(u); }
+/* 本课字卡：点字听读音（语速放慢一点，低年级听得清） */
+document.querySelectorAll(".cc").forEach(function(b){
+  b.addEventListener("click",function(){ var c=b.querySelector("b"); if(!c) return;
+    b.classList.add("hit"); setTimeout(function(){b.classList.remove("hit")},420);
+    speak(c.textContent,0.78); }); });
+/* 点读：文本层一段字/一个拼音；已经拉了选区就不读（用户是在选字查词） */
+document.querySelectorAll("figure.has-tl .tl i").forEach(function(el){
+  el.addEventListener("click",function(){
+    var sel=""; try{ sel=window.getSelection().toString() }catch(e){}
+    if(sel&&sel.length>1) return;
+    var t=(el.textContent||"").trim(); if(!t) return;
+    el.classList.add("hit"); setTimeout(function(){el.classList.remove("hit")},520);
+    speak(t, el.getAttribute("data-k")==="pinyin"?0.7:0.92); }); });
+/* 点读模式开关（记在 localStorage，翻页不丢） */
+var rb=document.querySelector(".rd-btn");
+if(rb){ var on=false; try{ on=localStorage.getItem("edu_read")==="1" }catch(e){}
+  var set=function(v){ document.body.classList.toggle("read-on",v);
+    rb.setAttribute("aria-pressed",v?"true":"false"); rb.textContent=v?"关闭点读":"点读";
+    try{ localStorage.setItem("edu_read",v?"1":"0") }catch(e){} };
+  set(on); rb.onclick=function(){ set(!document.body.classList.contains("read-on")) }; }
+/* 朗读本课：把文本层的字按「行」拼回去，逐行读，读到哪行点亮哪行 */
+var lines=null, idx=0, playing=false, pb=document.querySelector(".play-btn");
+function grab(){ var out=[];
+  document.querySelectorAll("figure.has-tl").forEach(function(f){
+    var items=[].slice.call(f.querySelectorAll(".tl i")).filter(function(i){
+      var k=i.getAttribute("data-k"); return k==="text"||k==="title"; });
+    if(!items.length) return;
+    var rows=[];
+    items.forEach(function(i){
+      var t=parseFloat(i.style.top)||0, l=parseFloat(i.style.left)||0, r=null;
+      for(var j=0;j<rows.length;j++){ if(Math.abs(rows[j].t-t)<1.2){ r=rows[j]; break } }
+      if(r) r.items.push([l,i]); else rows.push({t:t,items:[[l,i]]}); });
+    rows.sort(function(a,b){ return a.t-b.t });
+    rows.forEach(function(r){
+      r.items.sort(function(a,b){ return a[0]-b[0] });
+      var txt=r.items.map(function(x){ return x[1].textContent }).join("").trim();
+      if(txt) out.push({t:txt,els:r.items.map(function(x){ return x[1] })}); }); });
+  return out; }
+function mark(i){ if(!lines) return;
+  lines.forEach(function(l,k){ l.els.forEach(function(e){ e.classList.toggle("reading",k===i) }) });
+  var el=lines[i]&&lines[i].els[0];
+  if(el&&el.scrollIntoView) el.scrollIntoView({block:"center",behavior:"smooth"}); }
+function stop(){ playing=false; if(has) speechSynthesis.cancel();
+  if(lines) lines.forEach(function(l){ l.els.forEach(function(e){ e.classList.remove("reading") }) });
+  if(pb){ pb.textContent="朗读本课"; pb.setAttribute("aria-pressed","false") } }
+function play(){
+  if(!has){ alert("这个浏览器没有语音合成，换 Edge 或 Chrome 再试"); return; }
+  if(playing){ stop(); return; }
+  if(!lines) lines=grab();
+  if(!lines.length) return;
+  idx=0; playing=true; pb.textContent="停止朗读"; pb.setAttribute("aria-pressed","true");
+  (function next(){
+    if(!playing||idx>=lines.length){ stop(); return; }
+    mark(idx);
+    var u=new SpeechSynthesisUtterance(lines[idx].t); u.lang="zh-CN"; u.rate=0.9;
+    u.onend=function(){ if(!playing) return; idx++; setTimeout(next,150) };
+    u.onerror=function(){ if(!playing) return; idx++; setTimeout(next,150) };
+    speechSynthesis.speak(u); })(); }
+if(pb) pb.onclick=play;
+window.addEventListener("beforeunload",function(){ if(has) speechSynthesis.cancel() });
+/* 看图放大：点整页图全屏，滚轮缩放，点空白或 Esc 关 */
+var lb=document.getElementById("lb"), lbImg=lb&&lb.querySelector("img"), z=1;
+function lset(){ if(lbImg&&lbImg.naturalWidth) lbImg.style.width=Math.round(lbImg.naturalWidth*z)+"px"; }
+function lopen(src,alt){ if(!lb||!lbImg) return; lbImg.alt=alt||""; lbImg.src=src;
+  lb.classList.add("on"); document.body.style.overflow="hidden";
+  var fit=(window.innerWidth-80)/1200; z=Math.min(1,Math.max(0.3,fit));
+  if(lbImg.complete) lset(); else lbImg.onload=lset; }
+function lclose(){ if(!lb) return; lb.classList.remove("on"); document.body.style.overflow=""; }
+document.querySelectorAll("figure.fig img").forEach(function(im){
+  im.addEventListener("click",function(){ lopen(im.currentSrc||im.src, im.alt) }); });
+if(lb){
+  lb.addEventListener("click",function(e){ if(e.target===lb) lclose() });
+  lb.addEventListener("wheel",function(e){
+    if(!lb.classList.contains("on")) return; e.preventDefault();
+    z=Math.max(0.3,Math.min(4,z*(e.deltaY<0?1.12:0.9))); lset(); },{passive:false});
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") lclose() });
+}
+})();
+</script>"""
+
+# 本课字卡的字表：`data/derived/chn/<book>/lessons/*.json` 的 blocks[].char_pinyin。
+# 那是「这一课正文逐字 + 拼音」，去重后就是本课要认的字（低年级正文每个字都带拼音）。
+# 课与节的对应只能按「（章，标题）」匹配：lesson 的 `no` 字段全是 null，`lesson_id` 也不在
+# `data/sections/<book>.json` 里；章名要去掉「·识字」「·汉语拼音」这类后缀，标题要去掉空格
+#（教材里是「a o e」，lesson 里常写成「aoe」）。一上 49 节能对上 47 节，剩下两节不出字卡。
+_READ = {"on": False, "chars": {}}
+
+
+def _nc(s: str) -> str:
+    return re.split(r"[·\s]", (s or "").strip())[0]
+
+
+def _nt(s: str) -> str:
+    return re.sub(r"\s+", "", s or "")
+
+
+def load_chars(book: dict) -> dict:
+    """字卡字表：{节号: [(字, 拼音), ...]}。
+
+    主源是 `gen_chn_chars.py` 出的 `chars.json`（节号 → 字表，读音优先取教材拼音，
+    取不到的用 pypinyin 补），没有那份文件才退回 lessons 的 `char_pinyin`
+    （它只在字表页上有，课文页是空的，所以只是兜底）。
+    """
+    d = derived_dir(book)
+    p = d / "chars.json"
+    if p.exists():
+        try:
+            j = json.loads(p.read_text(encoding="utf-8"))
+            out = {}
+            for no, rows in (j.get("sections") or {}).items():
+                cs = [(r.get("c"), r.get("p")) for r in rows if r.get("c") and r.get("p")]
+                if cs:
+                    out[no] = cs
+            if out:
+                return out
+        except Exception:
+            pass
+    ls = d / "lessons"
+    out = {}
+    if not ls.is_dir():
+        return out
+    for f in sorted(ls.glob("*.json")):
+        try:
+            j = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        rows, seen = [], set()
+        for b in j.get("blocks") or []:
+            for it in (b.get("char_pinyin") or []):
+                ch = (it.get("ch") or "").strip()
+                py = (it.get("pinyin") or "").strip()
+                if len(ch) == 1 and "\u4e00" <= ch <= "\u9fff" and py and ch not in seen:
+                    seen.add(ch)
+                    rows.append((ch, py))
+        if rows:
+            out[(_nc(j.get("unit") or ""), _nt(j.get("title") or ""))] = rows
+    return out
+
+
+def char_cards(sec: dict) -> str:
+    rows = (_READ["chars"].get(sec.get("no"))
+            or _READ["chars"].get((_nc(sec.get("chapter") or ""), _nt(sec.get("title") or "")))
+            or [])
+    if not rows:
+        return ""
+    cells = "".join(f'<button class="cc" type="button" title="点一下听读音">'
+                    f'<s>{e(py)}</s><b>{e(ch)}</b></button>' for ch, py in rows[:80])
+    more = f'<p class="cc-tip">共 {len(rows)} 个字，这里列前 80 个。</p>' if len(rows) > 80 else ""
+    return (f'<section class="chars"><h2 class="chars-h">本课字卡'
+            f'<em>点字听读音 · 共 {len(rows)} 字</em></h2>'
+            f'<div class="cc-grid">{cells}</div>{more}</section>')
 
 
 def text_layer(alt: str) -> str:
@@ -334,6 +549,16 @@ def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no
     tl_btn = ('<button class="tl-btn" type="button" aria-pressed="false" '
               'title="把这一页的文字描出来，核对文本层与图片是否对齐">显示文字</button>'
               if _TL["pages"] else "")
+    # 第三层（只有语文册注入）：点读 + 朗读本课 + 看图放大
+    rd_btn = ('<button class="rd-btn tl-btn" type="button" aria-pressed="false" '
+              'title="打开后点图上任意一个字/拼音听读音">点读</button>'
+              '<button class="play-btn tl-btn" type="button" aria-pressed="false" '
+              'title="从第一行起逐行朗读本课，读到哪行点亮哪行">朗读本课</button>'
+              if _READ["on"] else "")
+    lb_html = ('<div id="lb" role="dialog" aria-label="看图"><img alt="">'
+               '<span class="lb-hint">滚轮缩放 · 点空白处或按 Esc 关闭</span></div>'
+               if _READ["on"] else "")
+    read_js = READ_JS if _READ["on"] else ""
     tl_js = """<script>
 (function(){var b=document.querySelector(".tl-btn");if(!b)return;
 function set(v){document.body.classList.toggle("tl-show",v);b.setAttribute("aria-pressed",v?"true":"false");
@@ -360,7 +585,7 @@ window.addEventListener("resize",function(){fit();});
 <style>@@CSS@@</style></head><body>
 <div class="topbar"><div class="in"><b><a href="{home_href}">{e(home_label)}</a></b><span>{e(book_label)}</span>
 <span style="color:#c9c9d0">/</span><span>{ch_html}</span>
-<div class="right">{tl_btn}<button class="print-btn" type="button" onclick="window.print()">打印本课时</button>{e(sec_label)}</div></div></div>
+<div class="right">{tl_btn}{rd_btn}<button class="print-btn" type="button" onclick="window.print()">打印本课时</button>{e(sec_label)}</div></div></div>
 <div class="wrap">
 <nav class="toc">{''.join(toc_html)}</nav>
 <article>
@@ -372,7 +597,9 @@ window.addEventListener("resize",function(){fit();});
 </article>
 </div>
 {f'<div class="page-note">{footer}</div>' if footer else ''}
+{lb_html}
 {tl_js}
+{read_js}
 </body></html>
 """
 
@@ -395,16 +622,23 @@ def build(book: dict, only: str | None = None) -> list[Path]:
     css = css_for(patch)
     pages = load_textlayer(book["book_id"])
     _TL["pages"] = pages
+    # 第三层的开关就是「这一册有没有文本层」：语文有、数学没有，
+    # 数学页连 READ_CSS 都不拼，产物与以前逐字节一致。
+    _READ["on"] = bool(pages)
+    _READ["chars"] = load_chars(book) if pages else {}
     if pages:
-        css = css + TL_CSS
+        css = css + TL_CSS + READ_CSS
     out_dir = ROOT / book.get("out_dir", f"output/web/prim/math/{book['book_id']}")
     out_dir.mkdir(parents=True, exist_ok=True)
+    # 图在页面里写成相对本册目录的路径，`_img()` 要按同一处去找同名 .webp
+    _IMG["dir"] = out_dir
     written = []
     for sec in book["sections"]:
         if only and sec["no"] != only:
             continue
         fname = f'{book["book_id"]}-{sec["no"].replace(".", "-")}.html'
         num = "◆" if sec["no"].endswith(".r") else sec["no"]  # 汇总页不占课时号，与左栏一致
+        body = render_blocks(sec["blocks"]) + char_cards(sec)
         page = shell(
             home_href=book.get("home_href", "#"),
             home_label=book["home_label"],
@@ -412,7 +646,7 @@ def build(book: dict, only: str | None = None) -> list[Path]:
             chapter_label=sec["chapter"],
             sec_label=f'{num} {sec["title"]}',
             sec_no=num, sec_title=sec["title"],
-            meta=sec["meta"], toc=toc_for(book, fname), body=render_blocks(sec["blocks"]),
+            meta=sec["meta"], toc=toc_for(book, fname), body=body,
             footer=sec.get("footer", book.get("footer", "")),
             nav=unit_nav(book, sec, out_dir),
             chapter_href=unit_href(book, sec, out_dir),

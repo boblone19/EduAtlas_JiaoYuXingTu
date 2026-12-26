@@ -341,8 +341,10 @@
 
     var body = el("div", "bk-b");
     var jump = el("a", "bk-open", "打开这一册 →");
-    /* book 是 "chn-g1a" 这种带科目前缀的 id，目录结构是 chn/chn-g1a/index.html */
-    jump.href = book.slice(0, book.indexOf("-")) + "/" + book + "/index.html";
+    /* book 是 "chn-g1a" 这种带科目前缀的 id；已并进节页体系的册走册桥（构建器注入 BOOKHREF），
+       其余册仍是老目录 <科目>/<册>/index.html */
+    jump.href = (window.__BOOKHREF && window.__BOOKHREF[book])
+      || (book.slice(0, book.indexOf("-")) + "/" + book + "/index.html");
     body.appendChild(jump);
 
     var curUnit = null, list = null;
