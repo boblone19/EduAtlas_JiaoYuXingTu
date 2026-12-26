@@ -213,6 +213,11 @@ def page_lines(pg):
         if set(txt) <= set("①②③④⑤⑥⑦⑧⑨⑩ "):
             i += 1
             continue
+        # 纯标点行：五下「书法欣赏」那页印了一整行「。，。，。，」当笔画范字，
+        # 没有汉字，留下来会被 join_pages 拼到下一段开头，读成「。，。，4制定…」。
+        if re.fullmatch(r"[，。！？；：、…—·（）“”‘’《》\s]+", txt):
+            i += 1
+            continue
         if ks == {"note"} and len(txt) <= 3 and txt.strip() in "①②③④⑤⑥⑦⑧⑨⑩":
             i += 1
             continue
