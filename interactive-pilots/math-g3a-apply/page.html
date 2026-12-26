@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分数的简单应用 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+/* 分数的简单应用课件补充样式：只使用 base.css 语义变量 */
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .t-title { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-note { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-note-strong { font: 600 27px var(--font-sans); fill: var(--text-1); }
+#figure .t-read { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .t-read-strong { font: 700 31px var(--font-sans); fill: var(--correct-text); }
+#figure .frac-num, #figure .frac-den {
+  font: 700 62px var(--font-num); fill: var(--text-1);
+  text-anchor: middle; dominant-baseline: central;
+}
+#figure .frac-bar { stroke: var(--text-1); stroke-width: 6; stroke-linecap: round; }
+#figure .frac-op {
+  font: 700 46px var(--font-num); fill: var(--text-1);
+  text-anchor: middle; dominant-baseline: central;
+}
+#figure .answer-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+/* 集合分组 */
+#figure .grp { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .grp.on { fill: var(--subject-fill); stroke: var(--subject-line); stroke-width: 3; }
+#figure .grp.obs { fill: var(--observe-fill); stroke: var(--observe-line); stroke-width: 3; }
+#figure .grp.click { cursor: pointer; }
+#figure .grp.click:hover { stroke-width: 4.5; }
+#figure .grp-title {
+  font: 700 23px var(--font-num); fill: var(--text-2);
+  text-anchor: middle; dominant-baseline: central; pointer-events: none;
+}
+#figure .grp-title.on { fill: var(--subject-line); }
+#figure .grp-title.obs { fill: var(--observe-line); }
+#figure .dot { stroke: none; }
+#figure .dot.sub { fill: var(--subject-line); }
+#figure .dot.obs { fill: var(--observe-line); }
+#figure .dot.off { fill: var(--fill); stroke: var(--line); stroke-width: 1.5; }
+#figure .step-line { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .step-line.on { font: 700 26px var(--font-sans); fill: var(--subject-line); }
+#ctrl-s1, #ctrl-s2, #ctrl-s3 { display: flex; align-items: center; gap: 10px; }
+.bd-controls { gap: 10px; padding-left: 20px; padding-right: 20px; }
+.bd-btn:disabled { opacity: .45; cursor: default; }
+.stepper {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface); border: 2px solid var(--fill); border-radius: 999px; padding: 4px 10px;
+}
+.stepper button {
+  width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--subject-line);
+  background: var(--surface); color: var(--subject-line);
+  font: 700 26px/1 var(--font-num); cursor: pointer; padding: 0;
+}
+.stepper button:hover:not(:disabled) { background: var(--subject-fill); }
+.stepper .st-val { min-width: 104px; text-align: center; font: 700 21px var(--font-num); color: var(--text-1); }
+/* 本课件控件组较多，紧凑化切换按钮（覆盖 base.css 的 min-width:128） */
+.bd-controls .bd-seg button { min-width: 0; padding: 0 14px; font-size: 22px; }
+#s1-seg button, #s2-seg button, #s3-seg button { padding: 0 13px; }
+.bd-controls .bd-btn { min-width: 0; padding: 0 18px; font-size: 22px; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">分数的简单应用</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 8.3</button>
+        <span class="bd-reading" id="read-main" hidden>
+          <span class="bd-reading-name" id="read-name"></span>
+          <span class="bd-reading-value" id="read-v">0</span>
+          <span class="bd-reading-unit" id="read-u"></span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage">
+      <svg id="figure" role="img" aria-label="分数的简单应用互动课件">
+        <g id="scene"></g>
+      </svg>
+    </main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">①分一分</button>
+        <button type="button" aria-checked="false">②取几份</button>
+        <button type="button" aria-checked="false">③解决问题</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s1">
+        <div class="bd-seg" id="s1-seg" role="radiogroup" aria-label="选择物品盒">
+          <button type="button" aria-checked="true">苹果4</button>
+          <button type="button">苹果6</button>
+          <button type="button">苹果12</button>
+          <button type="button">橡皮8</button>
+          <button type="button">笔记本10</button>
+        </div>
+      </div>
+      <div class="bd-actions" id="ctrl-s2" hidden>
+        <div class="bd-seg" id="s2-seg" role="radiogroup" aria-label="选择分物情境">
+          <button type="button" aria-checked="true">24瓶·3份</button>
+          <button type="button">24瓶·6份</button>
+          <button type="button">9个△·3份</button>
+          <button type="button">10根·5份</button>
+        </div>
+      </div>
+      <div class="bd-actions" id="ctrl-s3" hidden>
+        <div class="bd-seg" id="s3-seg" role="radiogroup" aria-label="选择应用题">
+          <button type="button" aria-checked="true">12人·1/3女</button>
+          <button type="button">45本·4/9书</button>
+        </div>
+        <div class="stepper" id="s3-step">
+          <button type="button" id="s3-prev" aria-label="上一步">‹</button>
+          <span class="st-val" id="s3-name">第 1 / 4 步</span>
+          <button type="button" id="s3-next" aria-label="下一步">›</button>
+        </div>
+      </div>
+      <button class="bd-btn" type="button" id="reset"></button>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+// ── 参数表与预设（所有 N 都能被 d 整除）──
+var S1 = [
+  { key: 'a4', N: 4, unit: '个苹果', d: 2, shape: 'circle',
+    compare: '三盒都分 2 份，每份个数不同（2、3、6 个），却都是 1/2。' },
+  { key: 'a6', N: 6, unit: '个苹果', d: 2, shape: 'circle',
+    compare: '三盒都分 2 份，每份个数不同（2、3、6 个），却都是 1/2。' },
+  { key: 'a12', N: 12, unit: '个苹果', d: 2, shape: 'circle',
+    compare: '三盒都分 2 份，每份个数不同（2、3、6 个），却都是 1/2。' },
+  { key: 'eraser', N: 8, unit: '块橡皮', d: 8, shape: 'sq',
+    compare: '8 块橡皮平均分成 8 份，每份 1 块，是这盒橡皮的 1/8。' },
+  { key: 'note', N: 10, unit: '本笔记本', d: 5, shape: 'sq',
+    compare: '10 本笔记本平均分成 5 摞，每摞 2 本，是这包笔记本的 1/5。' }
+];
+var S2 = [
+  { key: 'w3', N: 24, unit: '瓶矿泉水', short: '瓶', d: 3, shape: 'circle', k: 2,
+    tip: '24 瓶分 3 份，每份 8 瓶；取 2 份是 16 瓶。',
+    example: '8×2＝16，2/3 是 16 瓶。',
+    tasks: ['· 点组改变取的份数；', '· 1/3 是 8 瓶，2/3 是 16 瓶；',
+            '· 3/3 就是整箱 24 瓶；', '· 换“24 瓶分 6 份”再试。'] },
+  { key: 'w6', N: 24, unit: '瓶矿泉水', short: '瓶', d: 6, shape: 'circle', k: 1,
+    tip: '平均分成 6 份，每份 4 瓶；几份就是几个 1/6。',
+    example: '每份 4 瓶，取 k 份是 4×k 瓶。',
+    tasks: ['· 1/6 是 4 瓶，2/6 是 8 瓶；', '· 3/6 是 12 瓶，也就是一半；',
+            '· 6/6 是整箱 24 瓶；', '· 分子表示取了几份。'] },
+  { key: 'tri', N: 9, unit: '个△', short: '个', d: 3, shape: 'tri', k: 1,
+    tip: '9 个△分 3 份，每份 3 个；1/3 红、2/3 蓝。',
+    example: '1/3 是 3 个，2/3 是 6 个。',
+    tasks: ['· 点组选择红色的 1 份（3 个）；', '· 点到 2 份，就是蓝色 6 个；',
+            '· 3 份合起来是全部 9 个△；', '· 每份的个数同样多。'] },
+  { key: 'stick', N: 10, unit: '根小棒', short: '根', d: 5, shape: 'sq', k: 2,
+    tip: '10 根小棒分 5 份，每份 2 根；取它的 2/5。',
+    example: '每份 2 根，2/5 是 4 根。',
+    tasks: ['· 2/5 表示取这样的 2 份；', '· 每份 2 根，2 份是 4 根；',
+            '· 点组可以取 1～5 份；', '· 5/5 就是全部 10 根。'] }
+];
+var S3 = [
+  { key: 'people', N: 12, unit: '名学生', d: 3, shape: 'circle', k1: 1, k2: 2,
+    q: '航模小组有 12 名学生，其中 1/3 是女生，2/3 是男生。男、女生各有多少人？',
+    qLines: ['航模小组有 12 名学生，其中 1/3 是女生，2/3 是男生。', '男、女生各有多少人？'],
+    answer: '女生有 4 人，男生有 8 人。' },
+  { key: 'books', N: 45, unit: '本图书', d: 9, shape: 'sq', k1: 4, k2: 0,
+    q: '图书角有 45 本图书，其中 4/9 是故事书。故事书有多少本？',
+    qLines: ['图书角有 45 本图书，其中 4/9 是故事书。', '故事书有多少本？'],
+    answer: '故事书有 20 本。' }
+];
+var STEP_INFO = {
+  people: [
+    { name: '阅读理解', lines: ['“其中 1/3 是女生，2/3 是男生”，要把 12 人平均分成 3 份。', '1 份是女生，2 份是男生。'],
+      formula: '12 人平均分成 3 份：女生 1 份、男生 2 份', sub: '先想清楚每个分数表示这样的几份。' },
+    { name: '分析解答：先求 1 份', lines: ['把 12 人平均分成 3 组，每组人数同样多。'],
+      formula: '12 ÷ 3 ＝ 4（人）', sub: '每 1 份有 4 人。' },
+    { name: '求女生人数（1 份）', lines: ['女生占 1/3，就是这样的 1 组。'],
+      formula: '4 × 1 ＝ 4（人）', sub: '女生有 4 人。' },
+    { name: '求男生人数并检验（2 份）', lines: ['男生占 2/3，有这样的 2 组：4×2＝8（人）。', '检验：4＋8＝12（人），与总人数相符。'],
+      formula: '4 × 2 ＝ 8（人）；4 ＋ 8 ＝ 12（人）', sub: '答：女生有 4 人，男生有 8 人。' }
+  ],
+  books: [
+    { name: '阅读理解', lines: ['45 本图书，其中 4/9 是故事书。', '要把 45 本平均分成 9 份，故事书占其中 4 份。'],
+      formula: '45 本平均分成 9 份：故事书占 4 份', sub: '先求 1 份有多少本。' },
+    { name: '分析解答：先求 1 份', lines: ['把 45 本平均分成 9 组（份），每组同样多。'],
+      formula: '45 ÷ 9 ＝ 5（本）', sub: '每 1 份有 5 本。' },
+    { name: '求故事书（4 份）', lines: ['故事书占 4/9，就是这样的 4 份。'],
+      formula: '5 × 4 ＝ 20（本）', sub: '故事书有 20 本。' },
+    { name: '回顾反思', lines: ['其余 5 份是其他图书：5×5＝25（本）。', '检验：20＋25＝45（本），与总数相符。'],
+      formula: '5 × 5 ＝ 25（本）；20 ＋ 25 ＝ 45（本）', sub: '答：故事书有 20 本。' }
+  ]
+};
+var INIT = { scene: 0, s1: 0, pick1: 0, s2: 0, k2: S2[0].k, s3: 0, step3: 0 };
+var state = JSON.parse(JSON.stringify(INIT));
+var RANGE = [0, 0, 1600, 880];
+
+var svg = $('figure'), scene = $('scene'), L = null;
+var measureCtx = null;
+var FONT_STACK = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  var fs = a['font-size'];
+  delete a['font-size'];
+  var el = svgEl(parent, 'text', a, cls, str);
+  // CSS 类的 font 简写优先级高于 font-size 表现属性，字号须用内联 style 才能覆盖
+  if (fs !== undefined) el.style.fontSize = fs + 'px';
+  return el;
+}
+function mtext(x, y, str, cls, attrs) {
+  return text(scene, L.X(x), L.Y(y), str, cls, attrs);
+}
+function card(x, y, w, h) {
+  svgEl(scene, 'rect', { x: L.X(x), y: L.Y(y), width: w * L.unit, height: h * L.unit, rx: 20 }, 'card-bg');
+}
+function mrect(x, y, w, h, cls, attrs) {
+  var a = Object.assign({
+    x: L.X(x), y: L.Y(y), width: w * L.unit, height: h * L.unit, rx: 16
+  }, attrs || {});
+  return svgEl(scene, 'rect', a, cls || '');
+}
+function fraction(cx, cy, num, den, fs) {
+  var w = Math.max(String(num).length, String(den).length) * fs * 0.66 + fs * 0.5;
+  var g = svgEl(scene, 'g', {});
+  svgEl(g, 'line', {
+    x1: L.X(cx - w / 2), y1: L.Y(cy), x2: L.X(cx + w / 2), y2: L.Y(cy), class: 'frac-bar'
+  });
+  text(g, L.X(cx), L.Y(cy - fs * 0.52), String(num), 'frac-num', { 'font-size': fs });
+  text(g, L.X(cx), L.Y(cy + fs * 0.58), String(den), 'frac-den', { 'font-size': fs });
+  return w;
+}
+function itemWidth(it, fs) {
+  if (it.f) return Math.max(String(it.f[0]).length, String(it.f[1]).length) * fs * 0.66 + fs * 0.5;
+  if (it.int !== undefined) return String(it.int).length * fs * 0.62;
+  return fs * 0.62;
+}
+function fracRow(cx, cy, items, fs, maxW) {
+  var gap = Math.round(fs * 0.42);
+  function totalAt(f) {
+    var s = 0;
+    items.forEach(function (it, i) { s += itemWidth(it, f); if (i < items.length - 1) s += Math.round(f * 0.42); });
+    return s;
+  }
+  while (fs > 24 && totalAt(fs) > maxW) fs -= 2;
+  gap = Math.round(fs * 0.42);
+  var total = totalAt(fs), x = cx - total / 2;
+  items.forEach(function (it, i) {
+    var w = itemWidth(it, fs);
+    if (it.f) fraction(x + w / 2, cy, it.f[0], it.f[1], fs);
+    else if (it.int !== undefined) text(scene, L.X(x + w / 2), L.Y(cy), String(it.int), 'frac-num', { 'font-size': fs });
+    else text(scene, L.X(x + w / 2), L.Y(cy), it.op, 'frac-op', { 'font-size': fs });
+    x += w + (i < items.length - 1 ? gap : 0);
+  });
+}
+function measureW(str, fs, weight) {
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  measureCtx.font = (weight || 600) + ' ' + fs + 'px ' + FONT_STACK;
+  return measureCtx.measureText(str).width;
+}
+// 按真实字体度量折行（用于题干等多行文本）
+function wrapText(str, maxW, fs, weight) {
+  var lines = [], cur = '';
+  for (var i = 0; i < str.length; i++) {
+    var test = cur + str[i];
+    if (cur && measureW(test, fs, weight) > maxW) { lines.push(cur); cur = str[i]; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function weightOf(cls) {
+  if (cls.indexOf('strong') >= 0) return 700;
+  if (cls.indexOf('note') >= 0) return 400;
+  return 600;
+}
+// 单行文本超宽时自动缩字号，保证不溢出卡片
+function fitText(x, y, str, cls, maxW, fs, attrs, weight) {
+  var wgt = weight || weightOf(cls);
+  var f = fs;
+  while (f > 17 && measureW(str, f, wgt) > maxW) f -= 1;
+  var a = Object.assign({ 'font-size': f }, attrs || {});
+  return mtext(x, y, str, cls, a);
+}
+function taskLines(x, yTop, yBottom, lines, fs) {
+  var n = lines.length;
+  var gap = n <= 1 ? 0 : (yBottom - yTop) / (n - 1);
+  lines.forEach(function (t, i) {
+    fitText(x, yTop + i * gap, t, 't-note', 476, fs || 22, { 'text-anchor': 'start' }, 400);
+  });
+}
+function layoutDots(size, aw, ah) {
+  var best = null;
+  for (var c = size; c >= 1; c--) {
+    var rows = Math.ceil(size / c);
+    var cellW = aw / c, cellH = ah / rows;
+    var d = Math.min(cellW, cellH);
+    if (!best || d > best.d * 1.18) best = { c: c, rows: rows, d: d, cellW: cellW, cellH: cellH };
+  }
+  return best;
+}
+function triPath(cx, cy, r) {
+  var h = r * 1.18;
+  return 'M' + L.X(cx) + ' ' + L.Y(cy - h * 0.62) +
+         ' L' + L.X(cx + r * 0.98) + ' ' + L.Y(cy + h * 0.55) +
+         ' L' + L.X(cx - r * 0.98) + ' ' + L.Y(cy + h * 0.55) + ' Z';
+}
+function groups(x, y, w, h, N, d, opts) {
+  opts = opts || {};
+  var size = N / d, gap = 18, padX = 12, headH = 38, padB = 10;
+  var gw = (w - gap * (d - 1)) / d;
+  for (var gi = 0; gi < d; gi++) {
+    var gx = x + gi * (gw + gap);
+    var tone = opts.tone ? opts.tone(gi) : 'none';
+    var clickable = !!opts.clickable;
+    var boxAttrs = {
+      x: L.X(gx), y: L.Y(y), width: gw * L.unit, height: h * L.unit, rx: 14,
+      class: 'grp ' + (tone === 'sub' ? 'on' : tone === 'obs' ? 'obs' : '') + (clickable ? ' click' : '')
+    };
+    if (clickable) { boxAttrs['data-group'] = gi; boxAttrs.role = 'button'; boxAttrs.tabindex = '0'; }
+    svgEl(scene, 'rect', boxAttrs);
+    var title = opts.title ? opts.title(gi) : ('第' + (gi + 1) + '份');
+    var tfs = d >= 8 ? 19 : (d >= 5 ? 21 : 23);
+    mtext(gx + gw / 2, y + 26, title, 'grp-title ' + (tone === 'sub' ? 'on' : tone === 'obs' ? 'obs' : ''), { 'font-size': tfs });
+
+    var ax = gx + padX, ay = y + headH, aw = gw - 2 * padX, ah = h - headH - padB;
+    var lay = layoutDots(size, aw, ah);
+    var r = Math.max(8, Math.min(lay.d * 0.34, 40));
+    for (var i = 0; i < size; i++) {
+      var col = i % lay.c, row = Math.floor(i / lay.c);
+      var cx = ax + (col + 0.5) * lay.cellW;
+      var cy = ay + (row + 0.5) * lay.cellH;
+      var cls = 'dot ' + (tone === 'sub' ? 'sub' : tone === 'obs' ? 'obs' : 'off');
+      var dattr = clickable ? { 'data-group': gi } : {};
+      if (opts.shape === 'tri') {
+        svgEl(scene, 'path', Object.assign({ d: triPath(cx, cy, r), class: cls }, dattr));
+      } else if (opts.shape === 'sq') {
+        svgEl(scene, 'rect', Object.assign({
+          x: L.X(cx - r), y: L.Y(cy - r), width: 2 * r * L.unit, height: 2 * r * L.unit,
+          rx: r * 0.28, class: cls
+        }, dattr));
+      } else {
+        svgEl(scene, 'circle', Object.assign({ cx: L.X(cx), cy: L.Y(cy), r: r * L.unit, class: cls }, dattr));
+      }
+    }
+  }
+}
+
+// ── 场景一 ──
+function render1() {
+  var p = S1[state.s1], N = p.N, d = p.d, each = N / d, pick = state.pick1;
+  card(40, 20, 920, 840);
+  mtext(80, 66, '分一分：把一群物体看作一个整体', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '平均分成 ' + d + ' 份，每份是这个整体的 1/' + d + '；点任意一组把它圈出来。', 't-note', { 'text-anchor': 'start' });
+
+  groups(80, 132, 840, 486, N, d, {
+    shape: p.shape, clickable: true,
+    tone: function (gi) { return gi === pick ? 'sub' : 'none'; },
+    title: function () { return '1/' + d; }
+  });
+
+  mrect(80, 632, 840, 104, 'answer-bg');
+  fitText(104, 670, N + ' ' + p.unit + '平均分成 ' + d + ' 份：每份是 1/' + d + '，有 ' + each + ' ' + p.unit + '。',
+    't-read', 780, 23, { 'text-anchor': 'start' }, 600);
+  fitText(104, 708, p.compare, 't-note', 780, 21, { 'text-anchor': 'start' }, 400);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 782, '平均分成 ' + d + ' 份中的 1 份，就用 1/' + d + ' 表示。', 't-read', 820, 25, {}, 600);
+  fitText(500, 817, '分数表示的是份数关系，不是物体的个数。', 't-note', 820, 22, {}, 400);
+
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 180, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  fracRow(1270, 104, [{ f: [1, d] }], 58, 240);
+  fitText(1270, 196, '每份有 ' + each + ' ' + p.unit, 't-read', 480, 23, {}, 600);
+
+  mtext(1004, 262, '算理', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 280, 532, 244, 'answer-bg');
+  var r1 = [
+    '· 把 ' + N + ' ' + p.unit + '看成 1 个整体。',
+    '· 平均分成 ' + d + ' 份，每份是 1/' + d + '。',
+    '· 每份有 ' + N + '÷' + d + '＝' + each + ' 个。',
+    '· 圈出的 1 份，也是 ' + each + ' 个。',
+    '· 个数不同，分数可以相同。'
+  ];
+  r1.forEach(function (t, i) {
+    fitText(1032, 326 + i * 40, t, i === 4 ? 't-read-strong' : 't-read', 476, 22,
+      { 'text-anchor': 'start' }, i === 4 ? 700 : 600);
+  });
+
+  mtext(1004, 560, '动手试一试', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 578, 532, 258, 'answer-bg');
+  taskLines(1032, 628, 808, [
+    '· 切换三盒苹果，都平均分成 2 份；',
+    '· 数一数每份各几个，为什么都是 1/2；',
+    '· 橡皮 8 块分 8 份，每份 1/8、1 块；',
+    '· 笔记本 10 本分 5 份，每份 1/5、2 本；',
+    '· 想一想：它们还能平均分成几份？'
+  ], 22);
+}
+
+// ── 场景二 ──
+function render2() {
+  var p = S2[state.s2], N = p.N, d = p.d, each = N / d, k = state.k2, M = each * k;
+  card(40, 20, 920, 840);
+  mtext(80, 66, '取几份：几分之几是多少', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '每份是 1/' + d + '，有 ' + each + ' 个；点组选出要取的份数。', 't-note', { 'text-anchor': 'start' });
+
+  groups(80, 132, 840, 486, N, d, {
+    shape: p.shape, clickable: true,
+    tone: function (gi) { return gi < k ? 'sub' : 'none'; },
+    title: function () { return '1/' + d; }
+  });
+
+  mrect(80, 632, 840, 104, 'answer-bg');
+  fitText(104, 670, '取 ' + k + ' 份就是 ' + k + ' 个 1/' + d + '，即 ' + k + '/' + d + '，共 ' + M + ' ' + p.unit + '。',
+    't-read', 780, 23, { 'text-anchor': 'start' }, 600);
+  fitText(104, 708, p.tip, 't-note', 780, 21, { 'text-anchor': 'start' }, 400);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 782, N + '÷' + d + '＝' + each + '（' + p.short + '）；' + each + '×' + k + '＝' + M + '（' + p.short + '）',
+    't-read', 820, 25, {}, 600);
+  fitText(500, 817, '先求 1 份有多少，再求这样的 k 份是多少。', 't-note', 820, 22, {}, 400);
+
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 180, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  fracRow(1270, 104, [{ f: [k, d] }], 58, 240);
+  fitText(1270, 196, '共 ' + M + ' ' + p.unit + '（每份 ' + each + ' 个）', 't-read', 480, 22, {}, 600);
+
+  mtext(1004, 262, '算理', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 280, 532, 244, 'answer-bg');
+  var r2 = [
+    '· 平均分成 ' + d + ' 份，每份是 1/' + d + '。',
+    '· 取 k 份，就是 k 个 1/' + d + '。',
+    '· 先算 ' + N + '÷' + d + '＝' + each + '，再乘 k。',
+    '· ' + p.example,
+    '· 分子是几，就取这样的几份。'
+  ];
+  r2.forEach(function (t, i) {
+    fitText(1032, 326 + i * 40, t, i === 4 ? 't-read-strong' : 't-read', 476, 22,
+      { 'text-anchor': 'start' }, i === 4 ? 700 : 600);
+  });
+
+  mtext(1004, 560, '动手试一试', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 578, 532, 258, 'answer-bg');
+  taskLines(1032, 630, 792, p.tasks, 22);
+}
+
+// ── 场景三 ──
+function render3() {
+  var p = S3[state.s3], step = state.step3, N = p.N, d = p.d, each = N / d;
+  var info = STEP_INFO[p.key][step];
+  card(40, 20, 920, 840);
+  mtext(80, 66, '用一用：求一个数的几分之几', 't-title', { 'text-anchor': 'start' });
+
+  mrect(80, 112, 840, 116, 'answer-bg');
+  var qlines = p.qLines || wrapText(p.q, 786, 24, 600);
+  var qy = 112 + (116 - qlines.length * 32) / 2 + 23;
+  qlines.forEach(function (ln, i) {
+    mtext(104, qy + i * 32, ln, 't-read', { 'text-anchor': 'start', 'font-size': 24 });
+  });
+
+  function tone(gi) {
+    if (step < 2) return 'none';
+    if (p.key === 'people') {
+      if (step === 2) return gi < 1 ? 'sub' : 'none';
+      return gi < 1 ? 'sub' : (gi < 3 ? 'obs' : 'none');
+    }
+    return gi < p.k1 ? 'sub' : 'none';
+  }
+  groups(80, 240, 840, 324, N, d, {
+    shape: p.shape, tone: tone,
+    title: function (gi) { return '第' + (gi + 1) + '组'; }
+  });
+
+  mrect(80, 578, 840, 154, 'answer-bg');
+  mtext(104, 612, '第 ' + (step + 1) + ' 步 · ' + info.name, 'name-strong', { 'text-anchor': 'start' });
+  info.lines.forEach(function (ln, i) {
+    fitText(104, 650 + i * 34, ln, 't-note', 792, 23, { 'text-anchor': 'start' }, 400);
+  });
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 782, info.formula, 't-read', 820, 25, {}, 600);
+  fitText(500, 817, info.sub, 't-note', 820, 22, {}, 400);
+
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 180, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  var items, note;
+  if (step === 0) {
+    if (p.key === 'people') {
+      items = [{ f: [1, d] }, { op: '，' }, { f: [2, d] }];
+      note = '女生 1/3，男生 2/3';
+    } else {
+      items = [{ f: [p.k1, d] }];
+      note = '故事书占 4/9';
+    }
+  } else if (step === 1) {
+    items = [{ int: N }, { op: '÷' }, { int: d }, { op: '=' }, { int: each }];
+    note = '先求 1 份是多少';
+  } else if (step === 2) {
+    var m1 = each * p.k1;
+    items = [{ int: each }, { op: '×' }, { int: p.k1 }, { op: '=' }, { int: m1 }];
+    note = p.key === 'people' ? '女生 1 组：' + m1 + ' 人' : '故事书 4 份：' + m1 + ' 本';
+  } else {
+    if (p.key === 'people') items = [{ int: 4 }, { op: '+' }, { int: 8 }, { op: '=' }, { int: 12 }];
+    else items = [{ int: 20 }, { op: '+' }, { int: 25 }, { op: '=' }, { int: 45 }];
+    note = '检验：部分之和等于总数';
+  }
+  fracRow(1270, 110, items, 50, 470);
+  fitText(1270, 196, note, 't-read', 480, 23, {}, 600);
+
+  mtext(1004, 262, '解题步骤', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 280, 532, 300, 'answer-bg');
+  var stepNames = ['阅读理解', '分析解答', '求一部分', '回顾反思'];
+  stepNames.forEach(function (nm, i) {
+    mtext(1032, 332 + i * 66, (i + 1) + '  ' + nm, 'step-line' + (i === step ? ' on' : ''), { 'text-anchor': 'start' });
+  });
+
+  mtext(1004, 600, '答语', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 618, 532, 218, 'answer-bg');
+  if (step < 3) {
+    var waitLines = wrapText('跟着“上一步 / 下一步”完成分析，最后一步写出完整答语。', 476, 25, 400);
+    waitLines.forEach(function (ln, i) {
+      mtext(1032, 672 + i * 38, ln, 't-note', { 'text-anchor': 'start' });
+    });
+  } else {
+    var ansLines = wrapText(p.answer, 476, 27, 700);
+    var ay = 668 + (218 - ansLines.length * 40) / 2;
+    ansLines.forEach(function (ln, i) {
+      mtext(1032, ay + i * 40, ln, 't-read-strong', { 'text-anchor': 'start' });
+    });
+  }
+}
+
+// ── 调度与控件 ──
+function syncSegs() {
+  function mark(id, idx) {
+    var btns = $(id).querySelectorAll('button');
+    btns.forEach(function (b, i) { b.setAttribute('aria-checked', i === idx ? 'true' : 'false'); });
+  }
+  mark('scene-seg', state.scene);
+  mark('s1-seg', state.s1);
+  mark('s2-seg', state.s2);
+  mark('s3-seg', state.s3);
+}
+function draw() {
+  scene.textContent = '';
+  // 本课件是固定版面信息图：用 1600×880 设计稿 + viewBox 整体等比缩放，
+  // 几何坐标与字号同尺度（fit 的 unit 只缩几何、不缩文字，会导致长文本溢出卡片）。
+  L = { unit: 1, X: function (x) { return x; }, Y: function (y) { return y; } };
+  svg.setAttribute('viewBox', '0 0 1600 880');
+  $('ctrl-s1').hidden = state.scene !== 0;
+  $('ctrl-s2').hidden = state.scene !== 1;
+  $('ctrl-s3').hidden = state.scene !== 2;
+  $('read-main').hidden = false;
+  syncSegs();
+
+  if (state.scene === 0) {
+    var p1 = S1[state.s1];
+    $('hint').textContent = '点一组把它圈出来，体会 1/d 与每份个数';
+    $('read-name').textContent = '每份';
+    $('read-v').textContent = p1.N / p1.d;
+    $('read-u').textContent = p1.unit;
+    render1();
+  } else if (state.scene === 1) {
+    var p2 = S2[state.s2];
+    var k2 = state.k2;
+    $('hint').textContent = '点组选择取几份，看 k/d 与总个数';
+    $('read-name').textContent = '取出';
+    $('read-v').textContent = (p2.N / p2.d) * k2;
+    $('read-u').textContent = p2.unit;
+    render2();
+  } else {
+    var p3 = S3[state.s3];
+    $('hint').textContent = '用“上一步 / 下一步”分步解决应用题';
+    $('read-name').textContent = '步骤';
+    $('read-v').textContent = (state.step3 + 1) + '/4';
+    $('read-u').textContent = '';
+    $('s3-name').textContent = '第 ' + (state.step3 + 1) + ' / 4 步';
+    $('s3-prev').disabled = state.step3 === 0;
+    $('s3-next').disabled = state.step3 === 3;
+    render3();
+  }
+}
+
+toggles($('scene-seg'), function (i) { state.scene = i; draw(); });
+toggles($('s1-seg'), function (i) { state.s1 = i; state.pick1 = 0; draw(); });
+toggles($('s2-seg'), function (i) { state.s2 = i; state.k2 = S2[i].k; draw(); });
+toggles($('s3-seg'), function (i) { state.s3 = i; state.step3 = 0; draw(); });
+$('s3-prev').addEventListener('click', function () {
+  if (state.step3 > 0) { state.step3--; draw(); }
+});
+$('s3-next').addEventListener('click', function () {
+  if (state.step3 < 3) { state.step3++; draw(); }
+});
+
+svg.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-group]') : null;
+  if (!el || !scene.contains(el)) return;
+  var gi = parseInt(el.getAttribute('data-group'), 10);
+  if (isNaN(gi)) return;
+  if (state.scene === 0) {
+    state.pick1 = gi;
+    draw();
+  } else if (state.scene === 1) {
+    var d = S2[state.s2].d, k = state.k2;
+    if (gi >= d) return;
+    if (gi === k - 1) k = gi;
+    else k = gi + 1;
+    state.k2 = k;
+    draw();
+  }
+});
+svg.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  var el = e.target.closest ? e.target.closest('[data-group]') : null;
+  if (!el || !scene.contains(el)) return;
+  e.preventDefault();
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+});
+
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>
