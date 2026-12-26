@@ -397,18 +397,17 @@ def unit_html(book: str, html: str, with_toc: bool = False) -> str:
     整册总览页仍是老式左栏（带折叠与页码），不要按 212px 压窄。
     """
     name = f"{book}-unit.html"
-    # 新位置在 output/web/prim/math/<book>/（比旧 prim/ 根多一层）：册架、全站首页、
-    # 内容拓展打印页的相对前缀都按新深度重算。
+    # 新位置在 output/web/<stage>/math/<book>/（stage=prim|jr，均为 web 下三级目录）：
+    # 册架、全站首页、内容拓展打印页的相对前缀都按新深度重算。
     h = (html.replace("addl-print.html", f"../../../math/{book}/addl-print.html")
               .replace("index.html?", name + "?")
               .replace('href="index.html"', f'href="{name}"')
-              # 原页在 math/<book>/ 下，页头「← 数学 12 册」指向 ../index.html（册架）；
-              # 新位置上两级才到 output/web/，册架是 ../../math/index.html
-              .replace('href="../index.html"', 'href="../../math/index.html"')
-              # 页头第二个「全站首页」原本是 ../../index.html（math/<book>/ → output/web/），
-              # 新位置上两级即到 output/web/，保持 ../../index.html
-              .replace('href="../../index.html"', 'href="../../index.html"'))
-    inject = ("<script>window.__UNIT_BASE=\"../../math/\";window.__MERGED="
+              # 原页在 output/web/math/<book>/ 下，页头「← 数学 12 册」指向 ../index.html（册架）；
+              # 新位置 web/<stage>/math/<book>/ 上三级才到 output/web/，册架是 ../../../math/index.html
+              .replace('href="../index.html"', 'href="../../../math/index.html"')
+              # 「全站首页」原是 ../../index.html（math/<book>/ → output/web/），新位置深一级，改 ../../../index.html
+              .replace('href="../../index.html"', 'href="../../../index.html"'))
+    inject = ("<script>window.__UNIT_BASE=\"../../../math/\";window.__MERGED="
               + json.dumps(merged_map(), ensure_ascii=False) + ";</script>")
     skin = ""
     if with_toc:
@@ -460,7 +459,7 @@ def build_unit_page(book: str, html: str) -> Path:
 
 
 def build_unit_pages(book: str, html: str) -> list[Path]:
-    """一单元一页：prim/<uid>.html（如 math-g3a-u1.html）。
+    """一单元一页：<stage>/math/<book>/<uid>.html（小学 prim、初中 jr，如 math-g3a-u1.html）。
 
     和节页同级同目录、和册总览同一套样式，区别只在于**打开就停在那个单元**（不靠 ?u= 参数，
     双击文件、复制地址都停得住）。节页顶栏与左栏组头就指向这里，老册页因此可以整页淘汰。

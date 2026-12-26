@@ -199,8 +199,8 @@
 |---|---|---|---|---|
 | 高中数学 | 5 | 未拆 | 63 | 基准口径，已落两册 |
 | 高中语文 | 5 | 未拆 | 103 | 外壳同构，样式仍是整份文件（待拆补丁层） |
-| 小学数学 | 12 | 160 | 1 | **本轮打样：三上 3.1** |
-| 初中数学 | 6 | 97 | 0 | 补丁同小学，内容未写 |
+| 小学数学 | 12 | 160 | 365 | 2026-12-26 已全部建到 `prim/math/` 并过闸门（g5b 有 52 张裁图未生成，见下） |
+| 初中数学 | 6（+g9b-hn 借册） | 97 | 7 册 | 2026-12-26 起统一在 `jr/math/`；仍是较早产物，组头直达单元页等收口待补，`prim/math/` 副本已清理 |
 | 初中物理 | 3 | 92 | 0 | 待定栏目标签名 |
 | 初中化学 | 2 | 47 | 0 | 待定栏目标签名 |
 | 小学语文/英语、初中语文/英语/生物/历史 | 32 | 未拆 | 0 | 待接 |
@@ -214,6 +214,8 @@
 5. 第 5 批：小学语文/英语——语文要额外处理「会认字/会写字」字表与课文原文的排版，
    英语要处理 `Let's …` 的英文行高与音标字体；这两科不能直接套数学的段落口径。
 6. 收尾：把 `chn_hs_section.css` 从「整份文件」拆成「补丁层」，让高中语文 103 页也吃同一份壳。
+
+> **2026-12-26 验收遗留**：小学 12 册闸门 0 硬错误；`math-g5b` 有 52 个课时裁图（`img/math-g5b/math-g5b-10-1-*.png` 等，集中在 3-7、5-x、6-4、9-x、10-x、11-x）从未生成，页面引用存在但磁盘无文件，需重跑裁图管线补齐；`math-g3a` 3.1/3.2/3.r 三条页码 WARN 为既有数据缺口。
 
 ---
 
@@ -408,13 +410,15 @@
 
 ## 册页 ↔ 节页：桥文件（2026-12-25 起）
 
-节页（`output/web/prim/math/<book>/<book>-<no>.html`）与册级单元导航页（`output/web/math/<book>/index.html`）
+节页（`output/web/<stage>/math/<book>/<book>-<no>.html`，小学 `stage=prim`、初中 `stage=jr`）与册级单元导航页（`output/web/math/<book>/index.html`）
 **不做数据合并**，用一张派生桥连接：
 
-**目录布局（2026-12-25 起）**：小学数学按「学科 / 册」聚拢在 `output/web/prim/math/<book>/`——
-该册的节页 `<book>-<no>.html`、一单元一页 `<uid>.html`、册桥 `<book>-unit.html` 同册同目录，
-裁图落在 `img/<book>/`（页内 `src="img/<book>/…"` 仍是裸相对路径）。同册页面之间用裸文件名互链，
+**目录布局（2026-12-26 定版）**：数学按学段分两个根，**`prim/math/` 只放小学 12 册（g1a–g6b），初中 6 册（g7a–g9b，含 g9b-hn 借册）一律放 `jr/math/`，`prim/math/` 下不得保留任何 g7–g9 目录或重复副本**；`build_math_web.py` 的 `book_dir()` 按 `is_junior()` 路由，重建不会再写回 prim。数据层不按学段拆：注册表仍在 `data/sections/math-<book>.json`、桥与派生仍在 `data/derived/math/<book>/`。
+
+每个册目录内，节页 `<book>-<no>.html`、一单元一页 `<uid>.html`、册桥 `<book>-unit.html` 同册同目录，
+裁图落在 `img/<book>/`（页内 `src="img/<book>/…"` 是裸相对路径）。同册页面之间用裸文件名互链，
 所以三类页面必须同册同目录；按类型拆到三个目录会迫使每条 href 补相对路径，不要这么做。
+`prim/math/<book>/` 与 `jr/math/<book>/` 相对 `output/web/` 都是三级深度，跨目录回册架统一用 `../../../math/index.html`。
 
 1. `scripts/gen_section_links.py <book>` → `data/derived/math/<book>/section_links.json`
    - 输入：`data/derived/math/<book>/knowledge_index.json`（单元/目标/知识点）+ `data/sections/<book>.json`（节）
@@ -444,17 +448,24 @@
 
 | 文件 | 谁指向它 | 打开是什么 |
 | --- | --- | --- |
-| `output/web/prim/math/<book>/<uid>.html`（如 `math-g3a-u1.html`） | 节页顶栏章节名、左栏当前章组头、页底「本单元」条 | 一打开就停在那个单元（`var pick = "<uid>"` 写死），不用参数、双击也停得住 |
-| `output/web/prim/math/<book>/<book>-unit.html` | `math/index.html` 册架卡片、全站首页年级表的册 chip | 整册总览：共享静态折叠目录（未到单元全折叠、组名链接到对应 `<uid>.html`），面板只展默认/`?u=` 单元，无页内自由切换 |
+| `output/web/<stage>/math/<book>/<uid>.html`（小学 `prim`、初中 `jr`，如 `math-g3a-u1.html`） | 节页顶栏章节名、左栏当前章组头、页底「本单元」条 | 一打开就停在那个单元（`var pick = "<uid>"` 写死），不用参数、双击也停得住 |
+| `output/web/<stage>/math/<book>/<book>-unit.html` | `math/index.html` 册架卡片、全站首页年级表的册 chip | 整册总览：共享静态折叠目录（未到单元全折叠、组名链接到对应 `<uid>.html`），面板只展默认/`?u=` 单元，无页内自由切换 |
 | `output/web/math/<book>/index.html` | **融合后不再生成**（老入口退役） | — |
+
+语文同一套入口（小学 `output/web/prim/chn/<book>/`、初中 `output/web/jr/chn/<book>/`），文件名与指向完全一致：
+单元页 `<uid>.html`、册桥 `<book>-unit.html`。产出方式分两支——小学是 `build_chn_web.py` 把**已有的老册页**改造成
+`uN.html`（注入孔 `id="units"` / `lessonOrder`）；初中老页是另一份模板、没有注入孔，由 `build_chn_jr_web.py`
+直接 `import section_page`，用 `shell()` / `toc_for()` / `css_for()` 生成，因此左栏、顶栏、纸色、字号层级天然同源。
+节页顶栏的 `unit_href()` 优先认 `<book>/<uid>.html`，两支都不用改渲染器。
 
 生成方式（`build_math_web.py`）：
 
-- `unit_html(book, html, with_toc=...)` 把册级导航页改造成 prim/ 版本：自引用 `index.html?` → `<book>-unit.html?`；
-  页在 `prim/math/<book>/`（比老 `prim/` 根多一层），页头两条链接分别改成 `../../math/index.html`（册架）与 `../../index.html`（全站首页）；
+- `unit_html(book, html, with_toc=...)` 把册级导航页改造成节页体系版本（小学落 `prim/math/<book>/`、初中落 `jr/math/<book>/`，两者相对 `output/web/` 同为三级深度）：自引用 `index.html?` → `<book>-unit.html?`；
+  页头两条链接分别改成 `../../../math/index.html`（册架，回 `output/web/math/index.html`）与 `../../../index.html`（全站首页）；
   打印页 `addl-print.html` 保留在 `math/<book>/` 下，用 `../../../math/<book>/addl-print.html` 指；
   末尾插 `UNIT_SKIN`（+ `with_toc=True` 时的 `UNIT_TOC_SKIN` 与共享 `section_toc.css`）+ 两个注入
-  `window.__UNIT_BASE="../../math/"`、`window.__MERGED={…}`。
+  `window.__UNIT_BASE="../../../math/"`（非融合册跨册链接的前缀，融合册运行时不用）、`window.__MERGED={…}`。
+  注意深度坑：页面在 `web/<stage>/math/<book>/`，到 `web/math/` 必须上三级；曾误写成 `../../math/`（解析到 `web/<stage>/math/`，该目录无 index），2026-12-26 已批量修正 19 册产物并改生成器。
 - `build_unit_pages(book, html)` 按 `section_links.json` 的单元 id 逐一出 `<uid>.html`，
   改三处：`var pick = want.get('u');` → `var pick = "<uid>";`；把老左栏换成节页那一份；正文标题对齐左栏。
 - `build_unit_page(book, html)` 出整册总览 `<book>-unit.html`：同样 `with_toc=True` 换共享静态目录
