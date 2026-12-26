@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分数的简单计算 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+/* 分数简单计算课件补充样式：只使用 base.css 语义变量 */
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .t-title { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-note { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-note-strong { font: 600 27px var(--font-sans); fill: var(--text-1); }
+#figure .t-formula { font: 700 46px var(--font-sans); fill: var(--text-1); }
+#figure .t-read { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .t-read-strong { font: 700 31px var(--font-sans); fill: var(--correct-text); }
+#figure .dim-text { font: 600 25px var(--font-sans); fill: var(--text-1); }
+#figure .part { cursor: pointer; stroke: var(--subject-line); stroke-width: 3; transition: fill .12s; }
+#figure .part:hover { stroke: var(--text-1); stroke-width: 4.5; }
+#figure .part.sel { fill: var(--subject-fill); }
+#figure .part.bad { fill: var(--observe-fill); }
+#figure .part.merge { fill: var(--cat-3-fill); }
+#figure .part.off { fill: var(--surface); }
+#figure .part.rm {
+  fill: var(--surface); stroke: var(--text-2); stroke-width: 3;
+  stroke-dasharray: 10 7;
+}
+#figure .part.locked { cursor: default; }
+#figure .part.locked:hover { stroke: var(--subject-line); stroke-width: 3; }
+#figure .part-label {
+  font: 700 30px var(--font-num); fill: var(--text-1);
+  pointer-events: none; text-anchor: middle; dominant-baseline: central;
+}
+#figure .part-label.small { font-size: 21px; }
+#figure .rm-mark {
+  font: 700 42px var(--font-num); fill: var(--text-2);
+  pointer-events: none; text-anchor: middle; dominant-baseline: central;
+}
+#figure .frac-num, #figure .frac-den {
+  font: 700 62px var(--font-num); fill: var(--text-1);
+  text-anchor: middle; dominant-baseline: central;
+}
+#figure .frac-bar { stroke: var(--text-1); stroke-width: 6; stroke-linecap: round; }
+#figure .frac-op {
+  font: 700 46px var(--font-num); fill: var(--text-1);
+  text-anchor: middle; dominant-baseline: central;
+}
+#figure .name-label { font: 600 24px var(--font-sans); fill: var(--text-2); }
+#figure .name-strong { font: 700 27px var(--font-sans); fill: var(--text-1); }
+#figure .answer-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#ctrl-s1, #ctrl-s2, #ctrl-s3 { display: flex; align-items: center; gap: 14px; }
+.bd-btn:disabled { opacity: .45; cursor: default; }
+.stepper {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 2px solid var(--fill); border-radius: 999px; padding: 5px 14px;
+}
+.stepper button {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--subject-line);
+  background: var(--surface); color: var(--subject-line);
+  font: 700 30px/1 var(--font-num); cursor: pointer; padding: 0;
+}
+.stepper button:hover:not(:disabled) { background: var(--subject-fill); }
+.stepper .st-val { min-width: 190px; text-align: center; font: 700 27px var(--font-num); color: var(--text-1); }
+/* 本课件控件组较多，紧凑化切换按钮（覆盖 base.css 的 min-width:128） */
+.bd-controls .bd-seg button { min-width: 0; padding: 0 22px; }
+#nadd-seg button, #n1-seg button { padding: 0 16px; }
+.bd-controls .bd-btn { min-width: 0; padding: 0 22px; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">分数的简单计算</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 8.2</button>
+        <span class="bd-reading" id="read-main" hidden>
+          <span class="bd-reading-name" id="read-name"></span>
+          <span class="bd-reading-value" id="read-v">0</span>
+          <span class="bd-reading-unit" id="read-u"></span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage">
+      <svg id="figure" role="img" aria-label="分数的简单计算互动课件">
+        <g id="scene"></g>
+      </svg>
+    </main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">① 加一加</button>
+        <button type="button" aria-checked="false">② 减一减</button>
+        <button type="button" aria-checked="false">③ 1减几</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s1">
+        <div class="bd-seg" id="nadd-seg" role="radiogroup" aria-label="平均分成几份">
+          <button type="button">2</button>
+          <button type="button">5</button>
+          <button type="button">6</button>
+          <button type="button">7</button>
+          <button type="button" aria-checked="true">8</button>
+          <button type="button">9</button>
+        </div>
+      </div>
+      <div class="bd-actions" id="ctrl-s2" hidden>
+        <div class="stepper" id="sub-step">
+          <button type="button" id="sub-prev" aria-label="上一道题">‹</button>
+          <span class="st-val" id="sub-name">2/8 − 1/8</span>
+          <button type="button" id="sub-next" aria-label="下一道题">›</button>
+        </div>
+      </div>
+      <div class="bd-actions" id="ctrl-s3" hidden>
+        <div class="bd-seg" id="n1-seg" role="radiogroup" aria-label="把 1 平均分成几份">
+          <button type="button" aria-checked="true">4 份</button>
+          <button type="button">8 份</button>
+          <button type="button">10 份</button>
+        </div>
+      </div>
+      <button class="bd-btn" type="button" id="reset"></button>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+// ── 参数表 ──
+// 场景一 加法：nAdd 分母；a 弟弟的份数；b 哥哥的份数（a+b<=n）
+// 场景二 减法：sub 预设题；rm[i] 第 i 份是否被去掉（仅 k 份内可点）
+// 场景三 1减几：n1 分母；used1[i] 是否用去
+var NADD = [2, 5, 6, 7, 8, 9];
+var N1 = [4, 8, 10];
+var SUB_PRESETS = [
+  { label: '2/8 − 1/8', n: 8, k: 2, d: 1 },
+  { label: '4/5 − 2/5', n: 5, k: 4, d: 2 },
+  { label: '8/9 − 7/9', n: 9, k: 8, d: 7 },
+  { label: '5/6 − 1/6', n: 6, k: 5, d: 1 }
+];
+function rmFor(p) {
+  var arr = new Array(p.n).fill(false);
+  for (var i = 0; i < p.d; i++) arr[i] = true;
+  return arr;
+}
+function usedFor(n) {
+  var k = { 4: 3, 8: 3, 10: 7 }[n] || 0;
+  var arr = new Array(n).fill(false);
+  for (var i = 0; i < k; i++) arr[i] = true;
+  return arr;
+}
+var INIT = {
+  scene: 0, nAdd: 8, a: 1, b: 2,
+  sub: 0, rm: rmFor(SUB_PRESETS[0]),
+  n1: 4, used1: usedFor(4)
+};
+var state = JSON.parse(JSON.stringify(INIT));
+var RANGE = [0, 0, 1600, 880];
+
+var svg = $('figure'), scene = $('scene'), L = null;
+
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  return svgEl(parent, 'text', a, cls, str);
+}
+function mtext(x, y, str, cls, attrs) {
+  return text(scene, L.X(x), L.Y(y), str, cls, attrs);
+}
+function card(x, y, w, h) {
+  svgEl(scene, 'rect', { x: L.X(x), y: L.Y(y), width: w * L.unit, height: h * L.unit, rx: 20 }, 'card-bg');
+}
+function mrect(x, y, w, h, cls, attrs) {
+  var a = Object.assign({
+    x: L.X(x), y: L.Y(y), width: w * L.unit, height: h * L.unit, rx: 16
+  }, attrs || {});
+  return svgEl(scene, 'rect', a, cls || '');
+}
+function swatch(x, y, fillVar) {
+  svgEl(scene, 'rect', {
+    x: L.X(x), y: L.Y(y), width: 34 * L.unit, height: 34 * L.unit, rx: 7,
+    fill: 'var(' + fillVar + ')', stroke: 'var(--subject-line)', 'stroke-width': 2
+  });
+}
+// 手绘竖式分式，返回设计宽度
+function fraction(cx, cy, num, den, fs) {
+  var w = Math.max(String(num).length, String(den).length) * fs * 0.66 + fs * 0.5;
+  var g = svgEl(scene, 'g', {});
+  svgEl(g, 'line', {
+    x1: L.X(cx - w / 2), y1: L.Y(cy), x2: L.X(cx + w / 2), y2: L.Y(cy), class: 'frac-bar'
+  });
+  text(g, L.X(cx), L.Y(cy - fs * 0.52), String(num), 'frac-num', { 'font-size': fs });
+  text(g, L.X(cx), L.Y(cy + fs * 0.58), String(den), 'frac-den', { 'font-size': fs });
+  return w;
+}
+function itemWidth(it, fs) {
+  if (it.f) {
+    return Math.max(String(it.f[0]).length, String(it.f[1]).length) * fs * 0.66 + fs * 0.5;
+  }
+  if (it.int !== undefined) return String(it.int).length * fs * 0.62;
+  return fs * 0.62; // 运算符
+}
+// 一行竖式算式：items = [{f:[n,d]} | {int:1} | {op:'+'}]，超宽自动缩字号
+function fracRow(cx, cy, items, fs, maxW) {
+  var gap = Math.round(fs * 0.42);
+  function totalAt(f) {
+    var s = 0;
+    items.forEach(function (it, i) { s += itemWidth(it, f); if (i < items.length - 1) s += Math.round(f * 0.42); });
+    return s;
+  }
+  while (fs > 26 && totalAt(fs) > maxW) fs -= 2;
+  gap = Math.round(fs * 0.42);
+  var total = totalAt(fs), x = cx - total / 2;
+  items.forEach(function (it, i) {
+    var w = itemWidth(it, fs);
+    if (it.f) {
+      fraction(x + w / 2, cy, it.f[0], it.f[1], fs);
+    } else if (it.int !== undefined) {
+      text(scene, L.X(x + w / 2), L.Y(cy), String(it.int), 'frac-num', { 'font-size': fs });
+    } else {
+      text(scene, L.X(x + w / 2), L.Y(cy), it.op, 'frac-op', { 'font-size': fs });
+    }
+    x += w + (i < items.length - 1 ? gap : 0);
+  });
+}
+// 等宽份数条；clsOf(i) 返回格子类名；opts.clickable(i)/row/label/mark
+function bars(x, y, w, h, n, clsOf, opts) {
+  opts = opts || {};
+  var cw = w / n;
+  for (var i = 0; i < n; i++) {
+    var cx = x + cw * i;
+    var clickable = opts.clickable ? opts.clickable(i) : true;
+    var attrs = {
+      x: L.X(cx), y: L.Y(y), width: cw * L.unit, height: h * L.unit, rx: 6,
+      class: 'part ' + clsOf(i) + (clickable ? '' : ' locked')
+    };
+    if (clickable) {
+      attrs['data-part'] = i;
+      if (opts.row) attrs['data-row'] = opts.row;
+      attrs.role = 'button';
+      attrs.tabindex = '0';
+      attrs['aria-label'] = (opts.ariaPrefix || '第') + (i + 1) + '份';
+    }
+    svgEl(scene, 'rect', attrs);
+    if (opts.label) {
+      var lb = opts.label(i);
+      if (lb) mtext(cx + cw / 2, y + h / 2 + 2, lb, 'part-label' + (n >= 8 ? ' small' : ''), {});
+    }
+    if (opts.mark) {
+      var mk = opts.mark(i);
+      if (mk) mtext(cx + cw / 2, y + h / 2 + 2, mk, 'rm-mark', {});
+    }
+  }
+}
+
+// ── 场景一：加一加 ──
+function render1() {
+  var n = state.nAdd, a = state.a, b = state.b, c = a + b;
+  card(40, 20, 920, 840);
+  mtext(80, 66, '加一加：同分母分数相加', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '一个西瓜，弟弟吃了 a 份，哥哥吃了 b 份，一共吃了几份？', 't-note', { 'text-anchor': 'start' });
+
+  mtext(80, 148, '弟弟吃的（点格子改 a）', 'name-strong', { 'text-anchor': 'start' });
+  mtext(944, 148, a + '/' + n, 't-read-strong', { 'text-anchor': 'end' });
+  bars(80, 160, 840, 82, n, function (i) { return i < a ? 'sel' : 'off'; }, { row: 'a' });
+
+  mtext(80, 284, '哥哥吃的（点格子改 b）', 'name-strong', { 'text-anchor': 'start' });
+  mtext(944, 284, b + '/' + n, 't-read-strong', { 'text-anchor': 'end' });
+  bars(80, 296, 840, 82, n, function (i) { return i < b ? 'bad' : 'off'; }, { row: 'b' });
+
+  mtext(80, 420, '一共吃的（蓝 a 份 + 橙 b 份）', 'name-strong', { 'text-anchor': 'start' });
+  mtext(944, 420, c + '/' + n, 't-read-strong', { 'text-anchor': 'end' });
+  bars(80, 432, 840, 104, n, function (i) {
+    if (i < a) return 'sel';
+    if (i < c) return 'bad';
+    return 'off';
+  }, { clickable: function () { return false; } });
+
+  swatch(80, 572, '--subject-fill');
+  mtext(124, 596, '弟弟的 a 份', 't-note', { 'text-anchor': 'start' });
+  swatch(330, 572, '--observe-fill');
+  mtext(374, 596, '哥哥的 b 份', 't-note', { 'text-anchor': 'start' });
+  svgEl(scene, 'rect', { x: L.X(580), y: L.Y(572), width: 17 * L.unit, height: 34 * L.unit, rx: 6, fill: 'var(--subject-fill)', stroke: 'var(--subject-line)', 'stroke-width': 2 });
+  svgEl(scene, 'rect', { x: L.X(597), y: L.Y(572), width: 17 * L.unit, height: 34 * L.unit, rx: 6, fill: 'var(--observe-fill)', stroke: 'var(--subject-line)', 'stroke-width': 2 });
+  mtext(624, 596, '合起来的 c 份', 't-note', { 'text-anchor': 'start' });
+
+  mtext(80, 668, '点上面两条的格子改变份数；换分母后，每一份的大小也跟着变。', 't-note', { 'text-anchor': 'start' });
+  mtext(80, 704, '相加时每一份同样大，所以分母不变，只把分子相加。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(64, 748, 872, 88, 'answer-bg', {});
+  mtext(500, 783, a + ' 个 1/' + n + ' 加 ' + b + ' 个 1/' + n + '，是 ' + c + ' 个 1/' + n, 't-read');
+  mtext(500, 819, c === n ? '刚好是 1 个整体：' + n + '/' + n + '＝1' : '分母不变，分子相加：' + a + '/' + n + ' ＋ ' + b + '/' + n + ' ＝ ' + c + '/' + n, 't-note');
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 180, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  fracRow(1270, 136, [
+    { f: [a, n] }, { op: '+' }, { f: [b, n] }, { op: '=' }, { f: [c, n] }
+  ], 60, 480);
+
+  mtext(1004, 262, '算理', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 280, 532, 244, 'answer-bg', {});
+  mtext(1032, 328, '· 分母都是 ' + n + '，每一份同样大。', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1032, 376, '· ' + a + '/' + n + ' 是 ' + a + ' 个 1/' + n + '，', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1052, 414, b + '/' + n + ' 是 ' + b + ' 个 1/' + n + '。', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1032, 462, '· 合起来是 ' + c + ' 个 1/' + n + '。', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1032, 500, '· 分母不变，分子相加。', 't-read-strong', { 'text-anchor': 'start', 'font-size': 25 });
+
+  mtext(1004, 560, '动手试一试', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 578, 532, 258, 'answer-bg', {});
+  mtext(1032, 626, '· 点 A、B 两条的格子，改变 a 和 b；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 672, '· 换一换分母 2 / 5 / 6 / 7 / 8 / 9；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 718, '· 试试 1/2 ＋ 1/2，结果是多少；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 764, '· 再试试 3/5 ＋ 1/5、2/7 ＋ 2/7。', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 810, '两个加数合起来不能超过 1 个整体。', 'name-label', { 'text-anchor': 'start' });
+}
+
+// ── 场景二：减一减 ──
+function render2() {
+  var p = SUB_PRESETS[state.sub];
+  var n = p.n, k = p.k;
+  var d = state.rm.filter(Boolean).length;
+  var r = k - d;
+  card(40, 20, 920, 840);
+  mtext(80, 66, '减一减：同分母分数相减', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '原来涂了 ' + k + ' 份；点蓝色格子去掉，看看还剩几份。', 't-note', { 'text-anchor': 'start' });
+
+  mtext(80, 150, '原来涂色的 ' + k + ' 份（蓝色保留，虚框表示去掉）', 'name-strong', { 'text-anchor': 'start' });
+  bars(80, 164, 840, 200, n, function (i) {
+    if (i >= k) return 'off';
+    return state.rm[i] ? 'rm' : 'sel';
+  }, {
+    clickable: function (i) { return i < k; },
+    mark: function (i) { return (i < k && state.rm[i]) ? '−' : null; }
+  });
+
+  // 图例卡
+  mrect(80, 388, 840, 150, 'answer-bg', {});
+  swatch(108, 414, '--subject-fill');
+  mtext(152, 438, '还剩 ' + r + '/' + n, 't-read', { 'text-anchor': 'start', 'font-size': 26 });
+  svgEl(scene, 'rect', {
+    x: L.X(356), y: L.Y(414), width: 34 * L.unit, height: 34 * L.unit, rx: 7,
+    fill: 'var(--surface)', stroke: 'var(--text-2)', 'stroke-width': 3, 'stroke-dasharray': '10 7'
+  });
+  mtext(400, 438, '去掉 ' + d + '/' + n, 't-read', { 'text-anchor': 'start', 'font-size': 26 });
+  svgEl(scene, 'rect', {
+    x: L.X(600), y: L.Y(414), width: 34 * L.unit, height: 34 * L.unit, rx: 7,
+    fill: 'var(--surface)', stroke: 'var(--subject-line)', 'stroke-width': 3
+  });
+  mtext(644, 438, '原来没有的份', 't-note', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(108, 498, '点蓝色格子去掉，再点一次放回；只能去掉原来涂色的 ' + k + ' 份。', 't-note', { 'text-anchor': 'start', 'font-size': 24 });
+
+  mtext(80, 588, '去掉的是同样大的 1/' + n + '，所以分母不变，分子相减。', 't-note', { 'text-anchor': 'start' });
+  mtext(80, 624, '用下面的题目切换，看看四道教材里的减法题。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(64, 748, 872, 88, 'answer-bg', {});
+  mtext(500, 783, k + ' 个 1/' + n + ' 去掉 ' + d + ' 个 1/' + n + '，还剩 ' + r + ' 个 1/' + n, 't-read');
+  mtext(500, 819, '分母不变，分子相减：' + k + '/' + n + ' － ' + d + '/' + n + ' ＝ ' + r + '/' + n, 't-note');
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 180, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  fracRow(1270, 136, [
+    { f: [k, n] }, { op: '−' }, { f: [d, n] }, { op: '=' }, { f: [r, n] }
+  ], 60, 480);
+
+  mtext(1004, 262, '算理', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 280, 532, 244, 'answer-bg', {});
+  mtext(1032, 328, '· ' + k + '/' + n + ' 表示 ' + k + ' 个 1/' + n + '。', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1032, 376, '· 去掉 ' + d + ' 个 1/' + n + '，', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1052, 414, '还剩 ' + r + ' 个 1/' + n + '。', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1032, 462, '· 分母不变，分子相减。', 't-read-strong', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1032, 500, '· 去掉的份数不能比原来多。', 't-note', { 'text-anchor': 'start', 'font-size': 24 });
+
+  mtext(1004, 560, '动手试一试', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 578, 532, 258, 'answer-bg', {});
+  mtext(1032, 626, '· 点蓝色格子去掉，再点放回；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 672, '· 用 ‹ › 切换四道减法题；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 718, '· 试试 4/5 − 2/5、8/9 − 7/9；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 764, '· 5/6 − 1/6 的结果是 4/6，', 't-note', { 'text-anchor': 'start' });
+  mtext(1052, 800, '表示还剩 4 个 1/6。', 'name-label', { 'text-anchor': 'start' });
+}
+
+// ── 场景三：1 减几分之几 ──
+function render3() {
+  var n = state.n1;
+  var k = state.used1.filter(Boolean).length;
+  var r = n - k;
+  card(40, 20, 920, 840);
+  mtext(80, 66, '1 减几分之几', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '一张彩纸是 1 个整体；点格子表示用去或剩下，看看还剩多少。', 't-note', { 'text-anchor': 'start' });
+
+  mtext(80, 150, '这一整条表示 1（平均分成 ' + n + ' 份）', 'name-strong', { 'text-anchor': 'start' });
+  bars(80, 164, 840, 200, n, function (i) { return state.used1[i] ? 'bad' : 'sel'; }, {
+    mark: function (i) { return state.used1[i] ? '用' : null; }
+  });
+
+  mrect(80, 404, 840, 118, 'answer-bg', {});
+  mtext(500, 450, '1 可以看作 ' + n + ' 个 1/' + n + '，也就是 ' + n + '/' + n, 't-read-strong');
+  mtext(500, 492, '把 1 换成 ' + n + '/' + n + '，再按同分母减法计算', 't-note');
+
+  swatch(112, 556, '--observe-fill');
+  mtext(156, 580, '用去 ' + k + ' 份（' + k + '/' + n + '）', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  swatch(500, 556, '--subject-fill');
+  mtext(544, 580, '剩下 ' + r + ' 份（' + r + '/' + n + '）', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(80, 650, '点任意格子，在“用去”和“剩下”之间切换；换 4 / 8 / 10 份再试。', 't-note', { 'text-anchor': 'start' });
+  mtext(80, 686, '例如彩绳用去 7/10，剩下的就是 3/10。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(64, 748, 872, 88, 'answer-bg', {});
+  mtext(500, 783, '1 − ' + k + '/' + n + ' ＝ ' + n + '/' + n + ' − ' + k + '/' + n + ' ＝ ' + r + '/' + n, 't-read');
+  mtext(500, 819, '先把 1 写成 ' + n + '/' + n + '，分母不变，分子相减：' + n + ' − ' + k + ' ＝ ' + r, 't-note');
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 180, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  fracRow(1270, 136, [
+    { int: 1 }, { op: '−' }, { f: [k, n] }, { op: '=' },
+    { f: [n, n] }, { op: '−' }, { f: [k, n] }, { op: '=' }, { f: [r, n] }
+  ], 52, 480);
+
+  mtext(1004, 262, '算理', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 280, 532, 244, 'answer-bg', {});
+  mtext(1032, 328, '· 1 是一个完整的整体。', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1032, 376, '· 平均分成 ' + n + ' 份，1 就是 ' + n + '/' + n + '。', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1032, 424, '· 从 ' + n + '/' + n + ' 里去掉 ' + k + '/' + n + '，', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1052, 462, '还剩 ' + r + '/' + n + '。', 't-read', { 'text-anchor': 'start', 'font-size': 25 });
+  mtext(1032, 500, '· 1 − k/n ＝ (n−k)/n。', 't-read-strong', { 'text-anchor': 'start', 'font-size': 25 });
+
+  mtext(1004, 560, '动手试一试', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 578, 532, 258, 'answer-bg', {});
+  mtext(1032, 626, '· 点格子表示用去或剩下；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 672, '· 换 4 份 / 8 份 / 10 份；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 718, '· 例：1 − 3/4 ＝ 1/4；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 764, '· 彩绳用去 7/10，剩下 3/10；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 810, '剩下的比用去的少 4/10。', 'name-label', { 'text-anchor': 'start' });
+}
+
+// ── 绘制调度 ──
+function syncSegs() {
+  function mark(id, idx) {
+    var btns = $(id).querySelectorAll('button');
+    btns.forEach(function (b, i) { b.setAttribute('aria-checked', i === idx ? 'true' : 'false'); });
+  }
+  mark('scene-seg', state.scene);
+  mark('nadd-seg', NADD.indexOf(state.nAdd));
+  mark('n1-seg', N1.indexOf(state.n1));
+}
+function draw() {
+  scene.textContent = '';
+  L = fit(svg, RANGE, { pad: 24, yUp: false });
+  $('ctrl-s1').hidden = state.scene !== 0;
+  $('ctrl-s2').hidden = state.scene !== 1;
+  $('ctrl-s3').hidden = state.scene !== 2;
+  $('read-main').hidden = false;
+  syncSegs();
+  $('sub-name').textContent = SUB_PRESETS[state.sub].label;
+
+  if (state.scene === 0) {
+    var c = state.a + state.b;
+    $('hint').textContent = '点格子改 a、b，看分子怎样相加';
+    $('read-name').textContent = '一共';
+    $('read-v').textContent = c + '/' + state.nAdd;
+    $('read-u').textContent = '';
+    render1();
+  } else if (state.scene === 1) {
+    var p = SUB_PRESETS[state.sub];
+    var d = state.rm.filter(Boolean).length;
+    var r = p.k - d;
+    $('hint').textContent = '点蓝色格子去掉，看分子怎样相减';
+    $('read-name').textContent = '还剩';
+    $('read-v').textContent = r + '/' + p.n;
+    $('read-u').textContent = '';
+    $('sub-name').textContent = p.label;
+    render2();
+  } else {
+    var k = state.used1.filter(Boolean).length;
+    var rr = state.n1 - k;
+    $('hint').textContent = '先把 1 看成几分之几，再相减';
+    $('read-name').textContent = '还剩';
+    $('read-v').textContent = rr + '/' + state.n1;
+    $('read-u').textContent = '';
+    render3();
+  }
+}
+
+function setPrefix(row, i) {
+  if (row === 'a') {
+    var nvA = (i + 1 === state.a) ? 0 : i + 1;
+    state.a = nvA;
+    if (state.a + state.b > state.nAdd) state.b = state.nAdd - state.a;
+  } else {
+    var nvB = (i + 1 === state.b) ? 0 : i + 1;
+    state.b = nvB;
+    if (state.a + state.b > state.nAdd) state.a = state.nAdd - state.b;
+  }
+  draw();
+}
+
+// ── 控件事件 ──
+toggles($('scene-seg'), function (i) { state.scene = i; draw(); });
+toggles($('nadd-seg'), function (i) {
+  state.nAdd = NADD[i];
+  state.a = Math.min(state.a, state.nAdd);
+  state.b = Math.min(state.b, state.nAdd - state.a);
+  draw();
+});
+toggles($('n1-seg'), function (i) {
+  state.n1 = N1[i];
+  state.used1 = usedFor(state.n1);
+  draw();
+});
+function stepSub(delta) {
+  state.sub = (state.sub + delta + SUB_PRESETS.length) % SUB_PRESETS.length;
+  state.rm = rmFor(SUB_PRESETS[state.sub]);
+  draw();
+}
+$('sub-prev').addEventListener('click', function () { stepSub(-1); });
+$('sub-next').addEventListener('click', function () { stepSub(1); });
+
+svg.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-part]') : null;
+  if (!el || !scene.contains(el)) return;
+  var i = parseInt(el.getAttribute('data-part'), 10);
+  if (isNaN(i)) return;
+  if (state.scene === 0) {
+    setPrefix(el.getAttribute('data-row') || 'a', i);
+  } else if (state.scene === 1) {
+    var p = SUB_PRESETS[state.sub];
+    if (i >= p.k) return;
+    state.rm[i] = !state.rm[i];
+    draw();
+  } else {
+    state.used1[i] = !state.used1[i];
+    draw();
+  }
+});
+svg.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  var el = e.target.closest ? e.target.closest('[data-part]') : null;
+  if (!el || !scene.contains(el)) return;
+  e.preventDefault();
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+});
+
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+// 从教材节页进入时带 ?back=<相对节页路径>；只接受站内相对路径
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>
