@@ -250,9 +250,92 @@ def s815() -> str:
                 "图 8.1-5 六棱柱 ABCDEF-A′B′C′D′E′F′：标注侧面、侧棱、底面、顶点")
 
 
+# ------------------------------------------------------------------ 图 8.1-8 棱台
+S818_BASE = [(-1.00, -0.50), (0.20, -0.85), (1.05, -0.05), (-0.25, 0.55)]
+S818_K, S818_H = 0.55, 0.95
+
+
+def _frustum(base, k, h):
+    """由底面与相似比 k、高 h 得顶面点列，以及原棱锥顶点（侧棱延长交点）。"""
+    cx = sum(p[0] for p in base) / len(base)
+    cy = sum(p[1] for p in base) / len(base)
+    top = [(cx + k * (x - cx), cy + k * (y - cy), h) for (x, y) in base]
+    return top, (cx, cy, h / (1.0 - k))
+
+
+def s818() -> str:
+    """图 8.1-8：棱台——左两幅着色体（原棱锥 + 截出的棱台），右为线稿，标注上/下底面与 O。"""
+    W, H = 1020, 360
+    body = []
+    top, o = _frustum(S818_BASE, S818_K, S818_H)
+    b2 = [(p[0], p[1]) for p in S818_BASE]
+
+    # 左一：被截的原棱锥（绿色），左二：棱台（绿色）
+    cam1 = Cam(100, 300, 100, el=28)
+    body.append(solid([(x * 0.92, y * 0.92) for (x, y) in b2], cam1, apex=o,
+                      side_colors={0: "#8fb59a", 1: "#6f9977"}, no_hidden=True))
+    cam2 = Cam(330, 300, 100, el=28)
+    body.append(solid(b2, cam2, top=top, top_fill="#d6e4d5",
+                      side_colors={0: "#8fb59a", 1: "#6f9977"}, no_hidden=True))
+
+    # 右：线稿 + 虚线侧棱延长线交于 O
+    camR = Cam(800, 288, 118, el=28)
+    body.append(solid(b2, camR, top=top, base_fill="#dcdcdc", top_fill="#cfe2f3",
+                      hidden_extra=[(o, t) for t in top]))
+    body.append(label(camR, *o, "O", dx=0, dy=-14))
+    for i, t in enumerate("ABCD"):
+        body.append(label(camR, b2[i][0], b2[i][1], 0, t, dx=(-10, 4, 14, 0)[i], dy=(18, 20, 6, -4)[i]))
+        body.append(label(camR, *top[i], t + "\u2032",
+                          dx=(-14, 6, 18, 2)[i], dy=(-4, -10, -10, -8)[i]))
+    # 引线：上底面→A′B′C′D′ 面内、下底面→ABCD 面内
+    body.append(leader(camR, (-0.10, -0.30, S818_H), (1.02, -0.10, S818_H), "上底面", anchor="start", dy=6))
+    body.append(leader(camR, (0.34, -0.20, 0.0), (1.00, -0.62, 0.0), "下底面", anchor="start", dy=16))
+    return wrap(W, H, "".join(body),
+                "图 8.1-8 棱台：用平行于棱锥底面的平面截棱锥，截面与底面之间的部分；O 为原棱锥顶点")
+
+
+# ------------------------------------------------------------------ 图 8.1-9 多面体关系
+def s819() -> str:
+    """图 8.1-9：多面体的分类关系（集合示意，纯矢量，不带立体投影）。"""
+    W, H = 1200, 310
+    BLUE, CY, MG, INK2 = "#b9d1ea", "#00a0e9", "#e6007e", "#333333"
+
+    def ell(cx, cy, rx, ry, stroke, fill="none", sw=2.6):
+        return ('<ellipse cx="%d" cy="%d" rx="%d" ry="%d" fill="%s" stroke="%s" '
+                'stroke-width="%.1f"/>' % (cx, cy, rx, ry, fill, stroke, sw))
+
+    def tx(x, y, s, fs=30, anchor="middle"):
+        return ('<text x="%d" y="%d" text-anchor="%s" font-size="%d" '
+                'font-family="SimSun,serif" fill="#222">%s</text>' % (x, y, anchor, fs, s))
+
+    s = ['<rect x="0" y="0" width="%d" height="%d" fill="#dbe3ec"/>' % (W, H)]
+    s.append(tx(32, 48, "多面体", 30, anchor="start"))
+    # 左：棱锥 ⊃ 四面体
+    s.append(ell(240, 165, 170, 105, INK2, BLUE, 3.0))
+    s.append(ell(282, 170, 102, 70, CY))
+    s.append(tx(108, 178, "棱锥"))
+    s.append(tx(282, 180, "四面体"))
+    # 中：棱柱 = 直棱柱 ∪ 平行六面体，交 = 长方体
+    s.append(ell(625, 165, 200, 105, INK2, BLUE, 3.0))
+    s.append(ell(570, 165, 110, 85, CY))
+    s.append(ell(700, 165, 100, 85, CY))
+    s.append(ell(632, 165, 38, 50, MG))
+    s.append(tx(620, 84, "棱柱"))
+    s.append(tx(515, 178, "直棱柱"))
+    s.append(tx(738, 152, "平行"))
+    s.append(tx(738, 190, "六面体"))
+    s.append(tx(632, 176, "长方体", 21))
+    # 右：棱台
+    s.append(ell(998, 170, 178, 100, INK2, BLUE, 3.0))
+    s.append(tx(998, 180, "棱台"))
+    return wrap(W, H, "".join(s),
+                "图 8.1-9 多面体的分类：棱锥与四面体、棱柱与直棱柱/平行六面体（交为长方体）、棱台")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
-    figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815())]
+    figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
+            ("s81-8.svg", s818()), ("s81-9.svg", s819())]
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
