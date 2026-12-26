@@ -35,6 +35,16 @@ CSS = "\n".join(
               "web/templates/hs_section.css")
 )
 
+# ── A 类图换 SVG ────────────────────────────────────────────────────────────
+# 键 = fig_html 里的裁图名（页面 img 的 src 就是它），值 = 同目录下的 SVG。
+# 表里命中就不裁 PDF 位图，直接发 SVG：viewBox 与换下来的位图同尺寸、显示宽度仍由
+# 调用方的 w 决定，所以版面零改动。D-501 的产路，生成器见 scripts/hs_flat.py。
+SVG_SWAP = {
+    "fig-p10-413-237.png": "s61-3.svg",     # 图 6.1-3 起点→终点的向量
+    "fig-p10-428-629.png": "s61-5.svg",     # 图 6.1-5 两个方向不同的向量 a、b
+    "fig-p11-435-63.png": "s61-6.svg",      # 图 6.1-6 两个方向相同的向量 a、b
+}
+
 # ── 册注册表 ────────────────────────────────────────────────────────────────
 # 一册一条。`chapters` 的键就是章号（节号第一段），页面顶部/左栏/节页 meta 都从这里取章名，
 # 不再每处手写「第一章 集合与常用逻辑用语」。加一册 = 这里加一条 + 把该册的节范围填进 sections，
@@ -486,6 +496,12 @@ def fig_html(b, w=None) -> str:
     from PIL import Image
 
     x0, y0, x1, y1 = b["bbox"]
+    sw = SVG_SWAP.get("fig-p%d-%d-%d.png" % (b["page"], int(x0), int(y0)))
+    if sw:
+        # A 类结构图已重画成 SVG（scripts/hs_flat.py）：只换 src，显示宽度仍走调用方的
+        # w，viewBox 与换下来的位图同尺寸，所以版面零改动（D-501 / D-554）。
+        sty = ' style="width:%dpx"' % w if w else ""
+        return '<figure class="fig"><img src="img/%s" alt="教材插图"%s></figure>' % (sw, sty)
     # 纵向边界由抽取阶段算好（图与上下正文行之间），横向才留余量。图上下的标签（顶点字母、
     # 数轴刻度）常常落在描边外几个点，用固定余量要么切标签、要么切进邻行正文。
     r = fitz.Rect(x0 - 4, b.get("top", y0 - 1), x1 + 4, b.get("bot", y1 + 1))
