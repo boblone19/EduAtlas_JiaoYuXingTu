@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
 """立体几何示意图生成器（D-501 的 A 类产路：可计算结构图 → 纯 SVG）。
 
-做法：斜二测投影 (X, Y, Z) → 屏幕
-    屏幕 x = cx + (X + kx·Y)·s
-    屏幕 y = cy − (Z + ky·Y)·s
-XOY 是水平面，+Y 朝屏幕里（所以 Y 越大越靠上、越靠右），Z 是高度。
+投影：正交立体投影，先绕 Z 转方位角 az、再按仰角 el 俯视
 
-几何体一律由「底面正 n 边形 + 高度 + 顶面平移」定义，因此棱柱、棱锥、棱台（以及
-圆柱/圆锥/圆台）共用一套可见性判定：底面投影的下半圈是朝向观察者的一面，画实线；
-上半圈被挡住，画教材惯用的青色虚线。侧棱只有在它两侧的侧面都被挡住时才虚线。
+    屏幕 x = cx + s·(x·cos az − y·sin az)
+    屏幕 y = cy − s·z·cos el − s·(x·sin az + y·cos az)·sin el
+
+±X 对称（az=0 时 X 轴正对屏幕水平），+Y 朝屏幕里即靠上——这是教材立体图的画法。
+（固定斜二测会让后方顶点单向偏移、整排图看着歪，见 D-517。）
+
+体：底面是水平面上的多边形（逆时针），顶面可以是等长的另一圈顶点（棱柱/棱台）
+或单个 apex（棱锥）。可见性按「侧面投影后的有向面积与底面反号」判定，对任意凸
+底面都成立；底边、侧棱跟着所属侧面走，被遮挡的画教材惯用的青色虚线。
 
 用法：python scripts/hs_solids.py           # 写出全部 SVG 到 output/web/hs/img
 """
@@ -22,18 +25,12 @@ IMG = ROOT / "output" / "web" / "hs" / "img"
 
 INK = "#1a1a1a"       # 轮廓
 HID = "#2aa8e0"       # 被遮挡的棱（教材惯用的青色虚线）
+PINK = "#e6007e"      # 引线
 LW = 2.2
 
 
 class Cam:
-    """正交立体投影：先绕 Z 转方位角 az，再按仰角 el 俯视。
-
-        屏幕 x = cx + s·(x·cos az − y·sin az)
-        屏幕 y = cy − s·z·cos el − s·(x·sin az + y·cos az)·sin el
-
-    ±X 对称（az=0 时 X 轴正对屏幕水平方向），+Y 朝屏幕里即靠上——这正是教材立体
-    图的画法，比固定斜二测更接近原图（斜二测会让后方顶点单向偏移、图看着歪）。
-    """
+    """正交立体投影相机（说明见模块 docstring）。"""
 
     def __init__(self, cx, cy, s, az=0.0, el=18.0):
         self.cx, self.cy, self.s = cx, cy, s
@@ -51,79 +48,126 @@ def _fmt(pts):
     return " ".join("%.1f,%.1f" % p for p in pts)
 
 
-def _ring(n, rad, rot, z, cam, shift=(0.0, 0.0)):
-    """水平面上的正 n 边形（角度 rot 起、每 2π/n 一个顶点），整体平移 shift 后投影。"""
+def _area2(pts):
+    s = 0.0
+    n = len(pts)
+    for i in range(n):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % n]
+        s += x1 * y2 - x2 * y1
+    return 0.5 * s
+
+
+def _ring(n, rad, rot, z=0.0, shift=(0.0, 0.0)):
+    """水平面上的正 n 边形顶点（3D 坐标），角度 rot 起、每 2π/n 一个。"""
     out = []
     for i in range(n):
         a = math.radians(rot) + 2.0 * math.pi * i / n
-        out.append(cam(rad * math.cos(a) + shift[0], rad * math.sin(a) + shift[1], z))
+        out.append((rad * math.cos(a) + shift[0],
+                    rad * math.sin(a) + shift[1], z))
     return out
+
+
+def solid(base, cam, apex=None, top=None, side_fill=None, base_fill=None,
+          top_fill=None, side_colors=None, hidden_extra=(), visible_extra=(),
+          no_hidden=False):
+    """任意凸多面体的斜面示意。
+
+    base       底面顶点 [(x, y), ...]，从上方看逆时针
+    apex       棱锥顶点 (x, y, z)
+    top        棱柱/棱台顶面顶点 [(x, y, z), ...]，与 base 等长
+    side_fill  可见侧面统填色；side_colors 按侧面序号单独给色（优先）
+    hidden_extra / visible_extra  额外的虚线/实线线段（3D 端点对），供辅助线用
+    no_hidden  不画被遮挡的棱（教材里的着色立体图只画轮廓，不画虚线）
+    """
+    b = [cam(x, y) for (x, y, _) in [(p[0], p[1], 0.0) for p in base]]
+    n = len(b)
+    if apex is not None:
+        ap = cam(*apex)
+        t = [ap] * n
+        sides = [[b[i], b[(i + 1) % n], ap] for i in range(n)]
+    else:
+        t = [cam(*p) for p in top]
+        sides = [[b[i], b[(i + 1) % n], t[(i + 1) % n], t[i]] for i in range(n)]
+
+    neg = _area2(b) < 0.0
+    vis = [(_area2(sp) > 0) != neg for sp in sides]
+
+    s = []
+    if base_fill:
+        s.append('<polygon points="%s" fill="%s"/>' % (_fmt(b), base_fill))
+    if side_fill or side_colors:
+        for i in range(n):
+            if vis[i]:
+                col = (side_colors or {}).get(i, side_fill)
+                if col:
+                    s.append('<polygon points="%s" fill="%s"/>' % (_fmt(sides[i]), col))
+    if top_fill and apex is None:
+        s.append('<polygon points="%s" fill="%s"/>' % (_fmt(t), top_fill))
+
+    hid, vls = [], []
+    for i in range(n):
+        j = (i + 1) % n
+        # 底面第 i 条边：跟着第 i 个侧面走
+        (vls if vis[i] else hid).append((b[i], b[j]))
+        # 侧棱 i：属于第 i-1 与第 i 两个侧面，任一可见即实线
+        (vls if (vis[i - 1] or vis[i]) else hid).append((b[i], t[i]))
+    if apex is None:
+        for i in range(n):
+            vls.append((t[i], t[(i + 1) % n]))
+    for (p, q) in hidden_extra:
+        hid.append((cam(*p), cam(*q)))
+    for (p, q) in visible_extra:
+        vls.append((cam(*p), cam(*q)))
+
+    if hid and not no_hidden:
+        s.append('<g stroke="%s" stroke-width="%d" stroke-dasharray="9 7">%s</g>'
+                 % (HID, LW, "".join(
+                     '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (a + b2)
+                     for a, b2 in hid)))
+    s.append('<g stroke="%s" stroke-width="%d" stroke-linejoin="round">%s</g>'
+             % (INK, LW, "".join(
+                 '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (a + b2)
+                 for a, b2 in vls)))
+    return "".join(s)
 
 
 def prismoid(n, rad, H, cam, rot=90.0, top_shift=(0.0, 0.0), top_rad=None,
              side_fill=None, base_fill=None, top_fill=None):
-    """棱柱 / 棱台 / 棱锥的通用体：底面 n 边形（半径 rad，高 0）→ 顶面（半径 top_rad，高 H）。
-
-    top_rad=0 就是棱锥；top_shift 非零就是斜棱柱。返回 SVG 片段（面填充 → 虚线 → 实线）。
-    """
+    """正 n 边形的棱柱 / 棱台 / 棱锥（top_rad=0 即棱锥）。"""
     rt = rad if top_rad is None else top_rad
-    base = _ring(n, rad, rot, 0.0, cam)
-    top = _ring(n, rt, rot, H, cam, top_shift)
-    cyb = sum(p[1] for p in base) / n
-
-    # 第 i 个侧面由 base[i] → base[i+1] → top[i+1] → top[i] 围成；
-    # 底边中点在屏幕下方（y 更大）即朝向观察者。
-    front = []
-    for i in range(n):
-        j = (i + 1) % n
-        my = (base[i][1] + base[j][1]) / 2.0
-        front.append(my > cyb)
-
-    s = []
-    if side_fill:
-        for i in range(n):
-            if front[i]:
-                j = (i + 1) % n
-                s.append('<polygon points="%s" fill="%s"/>'
-                         % (_fmt([base[i], base[j], top[j], top[i]]), side_fill))
-    if base_fill:
-        s.append('<polygon points="%s" fill="%s"/>' % (_fmt(base), base_fill))
-    if top_fill:
-        s.append('<polygon points="%s" fill="%s"/>' % (_fmt(top), top_fill))
-
-    # 被遮挡的棱：底面后半圈的边、两侧面都朝后的侧棱
-    hid = []
-    for i in range(n):
-        j = (i + 1) % n
-        if not front[i]:
-            hid.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>'
-                       % (base[i] + base[j]))
-        if (not front[i - 1]) and (not front[i]):
-            hid.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>'
-                       % (base[i] + top[i]))
-    if hid:
-        s.append('<g stroke="%s" stroke-width="%d" stroke-dasharray="9 7" '
-                 'stroke-linecap="butt">%s</g>' % (HID, LW, "".join(hid)))
-
-    vis = []
-    for i in range(n):
-        j = (i + 1) % n
-        if front[i]:
-            vis.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>'
-                       % (base[i] + base[j]))
-        vis.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>' % (top[i] + top[j]))
-        if front[i - 1] or front[i]:
-            vis.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>'
-                       % (base[i] + top[i]))
-    s.append('<g stroke="%s" stroke-width="%d" stroke-linejoin="round">%s</g>'
-             % (INK, LW, "".join(vis)))
-    return "".join(s)
+    base = _ring(n, rad, rot)
+    if rt <= 0.0:
+        return solid(base, cam, apex=(top_shift[0], top_shift[1], H),
+                     side_fill=side_fill, base_fill=base_fill, top_fill=top_fill)
+    top = _ring(n, rt, rot, H, top_shift)
+    return solid(base, cam, top=top, side_fill=side_fill,
+                 base_fill=base_fill, top_fill=top_fill)
 
 
-def wrap(w, h, body, label):
+def label(cam, x, y, z, text, dx=0.0, dy=0.0, anchor="middle", fs=26, italic=True):
+    """顶点字母：默认斜体 Times，带白描边压在线上也能看清。"""
+    px, py = cam(x, y, z)
+    return ('<text x="%.1f" y="%.1f" text-anchor="%s" font-size="%d" '
+            'font-family="Times New Roman,serif"%s fill="#111" stroke="#fff" '
+            'stroke-width="3.4" paint-order="stroke">%s</text>'
+            % (px + dx, py + dy, anchor, fs, ' font-style="italic"' if italic else "", text))
+
+
+def leader(cam, p, q, text, fs=25, anchor="end", color=PINK, dy=6):
+    """引线标注：从标注点 p 拉一条粉色直线到文字 q（两端都是 3D 坐标）。"""
+    a, b = cam(*p), cam(*q)
+    return ('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.4"/>'
+            % (a + b + (color,)) +
+            '<text x="%.1f" y="%.1f" text-anchor="%s" font-size="%d" '
+            'font-family="SimSun,宋体,serif" fill="#111">%s</text>'
+            % (b[0], b[1] + dy, anchor, fs, text))
+
+
+def wrap(w, h, body, label_text):
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" '
             'aria-label="%s"><rect width="%d" height="%d" fill="#fff"/>%s</svg>'
-            % (w, h, label, w, h, body))
+            % (w, h, label_text, w, h, body))
 
 
 # ------------------------------------------------------------------ 图 8.1-6 四种棱柱
@@ -131,27 +175,84 @@ def s816() -> str:
     """图 8.1-6：四种棱柱——(1) 三棱柱直立 (2) 三棱柱斜 (3) 五棱柱直立 (4) 四棱柱斜。"""
     W, H = 1020, 213
     body = []
-
-    # (1) 三棱柱：一条边朝前，后顶点朝后
-    c1 = Cam(92, 178, 115)
-    body.append(prismoid(3, 0.68, 1.20, c1, rot=90))
-    # (2) 斜三棱柱：顶面向右上平移
-    c2 = Cam(305, 178, 115)
-    body.append(prismoid(3, 0.68, 1.20, c2, rot=90, top_shift=(0.34, 0.20)))
-    # (3) 五棱柱
-    c3 = Cam(600, 178, 115)
-    body.append(prismoid(5, 0.72, 1.20, c3, rot=90))
-    # (4) 斜四棱柱：正方形，四角朝前后左右
-    c4 = Cam(880, 178, 115)
-    body.append(prismoid(4, 0.62, 1.20, c4, rot=45, top_shift=(0.14, 0.10)))
-
+    body.append(prismoid(3, 0.68, 1.20, Cam(92, 178, 115), rot=90))
+    body.append(prismoid(3, 0.68, 1.20, Cam(305, 178, 115), rot=90, top_shift=(0.34, 0.20)))
+    body.append(prismoid(5, 0.72, 1.20, Cam(600, 178, 115), rot=90))
+    body.append(prismoid(4, 0.62, 1.20, Cam(880, 178, 115), rot=45, top_shift=(0.14, 0.10)))
     return wrap(W, H, "".join(body),
                 "图 8.1-6 四种棱柱：(1) 三棱柱 (2) 斜三棱柱 (3) 五棱柱 (4) 斜四棱柱")
 
 
+# ------------------------------------------------------------------ 图 8.1-7 三棱锥
+S817_BASE = [(-0.95, -0.62), (0.42, -0.80), (1.05, 0.18), (-0.35, 0.52)]
+S817_APEX = (-0.12, -0.12, 1.66)
+
+
+def s817() -> str:
+    """图 8.1-7：棱锥——左为着色立体，右为线稿，标注顶点/侧棱/底面/侧面。"""
+    W, H = 687, 251
+    body = []
+    # 左：着色体（顶面聚成 S，正面浅蓝、右侧面稍深）
+    camL = Cam(176, 200, 104)
+    body.append(solid(S817_BASE, camL, apex=S817_APEX,
+                      side_colors={0: "#b6cfe1", 1: "#6d95b5"}, no_hidden=True))
+    # 右：线稿 + 顶点字母 + 引线
+    camR = Cam(478, 200, 104)
+    body.append(solid(S817_BASE, camR, apex=S817_APEX,
+                      base_fill="#cfe2f3", side_colors={1: "#f6ddc8"}))
+    body.append(label(camR, *S817_APEX, "S", dx=0, dy=-12))
+    body.append(label(camR, -0.95, -0.62, 0, "A", dx=-8, dy=20))
+    body.append(label(camR, 0.42, -0.80, 0, "B", dx=6, dy=20))
+    body.append(label(camR, 1.05, 0.18, 0, "C", dx=14, dy=6))
+    body.append(label(camR, -0.35, 0.52, 0, "D", dx=-2, dy=-8))
+    # 引线：顶点→S 右侧、侧棱→SA 中点、底面→底面内部、侧面→SBC 面
+    body.append(leader(camR, (-0.12, -0.12, 1.66), (0.42, -0.05, 1.66), "顶点", anchor="start", dy=4))
+    body.append(leader(camR, (-0.62, -0.42, 0.78), (-0.95, -0.62, 0.86), "侧棱", anchor="end", dy=4))
+    body.append(leader(camR, (-0.10, -0.12, 0.0), (-1.28, -0.22, 0.0), "底面", anchor="end", dy=16))
+    body.append(leader(camR, (0.72, -0.30, 0.72), (0.58, -0.92, 1.10), "侧面", anchor="start", dy=-2))
+    return wrap(W, H, "".join(body),
+                "图 8.1-7 棱锥：底面 ABCD 是多边形，其余各面都是有公共顶点 S 的三角形")
+
+
+# ------------------------------------------------------------------ 图 8.1-5 六棱柱
+S815_R, S815_H, S815_ROT = 0.78, 1.55, -120.0
+
+
+def s815() -> str:
+    """图 8.1-5：六棱柱——左为着色立体，右为线稿，标注侧面/侧棱/底面/顶点。"""
+    W, H = 792, 301
+    body = []
+    ring = _ring(6, S815_R, S815_ROT)
+    b2 = [(p[0], p[1]) for p in ring]
+    top = [(p[0], p[1], S815_H) for p in ring]
+
+    camL = Cam(180, 246, 118)
+    body.append(solid(b2, camL, top=top, top_fill="#cfe0ee",
+                      side_colors={0: "#bcd5e6", 1: "#6d95b5", 5: "#9fc0d8"},
+                      no_hidden=True))
+
+    camR = Cam(596, 246, 118)
+    body.append(solid(b2, camR, top=top, base_fill="#e2e2e2", top_fill="#cfe2f3",
+                      side_colors={5: "#f6ddc8"}))
+
+    # 顶点字母：A…F 在底面、A′…F′ 在顶面
+    pts_b = [("A", -6, 22), ("B", 8, 22), ("C", 16, 8), ("D", 8, -8),
+             ("E", -8, -8), ("F", -18, 6)]
+    for i, (t, dx, dy) in enumerate(pts_b):
+        body.append(label(camR, b2[i][0], b2[i][1], 0, t, dx=dx, dy=dy))
+        body.append(label(camR, b2[i][0], b2[i][1], S815_H, t + "\u2032", dx=dx, dy=dy - 4))
+    # 引线：侧面→FA 面中部、侧棱→A-A′、底面→底面中前、顶点→C
+    body.append(leader(camR, (-0.585, -0.34, 0.72), (-1.14, -0.30, 0.86), "侧面", anchor="end", dy=4))
+    body.append(leader(camR, (-0.39, -0.675, 0.52), (-1.10, -0.62, 0.38), "侧棱", anchor="end", dy=4))
+    body.append(leader(camR, (0.0, -0.30, 0.0), (-1.12, -0.78, 0.0), "底面", anchor="end", dy=18))
+    body.append(leader(camR, (0.78, 0.0, 0.0), (1.14, 0.10, 0.0), "顶点", anchor="start", dy=18))
+    return wrap(W, H, "".join(body),
+                "图 8.1-5 六棱柱 ABCDEF-A′B′C′D′E′F′：标注侧面、侧棱、底面、顶点")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
-    figs = [("s81-6.svg", s816())]
+    figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815())]
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
