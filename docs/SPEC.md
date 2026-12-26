@@ -284,7 +284,7 @@ M3 新增的课级字段（12 册通用，`chn-g1a` 单册阶段没有）：
 - 五下、六下**版式不同**：多栏并排 + 对话框窄行，文本层行序不是阅读序，必须按 span 坐标聚类切句
   （`extract_english2.py`，见 D-054）。这两册没有单元目标页，书末 Word List 只有英文没有中文，
   所以 `objectives: []`、`words: []`——认词和填空都出不了题，只做课文和排序。
-- 错题本沿用共用模块（`web/templates/wrongbook.js`），record 带 `opts`，门户总账可跳回
+- 错题本沿用共用模块（`web/templates/wrongbook.js`），record 带 `opts`，首页总账可跳回该册
   `en/<book>/index.html?u=<unit>&tab=quiz`。
 
 
@@ -341,7 +341,7 @@ extras[]   知识扩展卡（教材之外，标注来源）
 
 约定：
 
-- **同目录分段**：初中语文 / 数学 / 英语与小学同处 `chn/`、`math/`、`en/`，靠年级 `g7+` 与门户 `#jhs` 锚点分段，不另开顶层目录；物理 / 化学 / 历史是新增学科目录。
+- **同目录分段**：初中语文 / 数学 / 英语与小学同处 `chn/`、`math/`、`en/`，靠年级 `g7+` 与科目书架页的 `#jhs` 锚点分段，不另开顶层目录；物理 / 化学 / 历史是新增学科目录。
 - **纯结构层学科**（初中语文、历史及英语部分册）只保证「单元 → 课 / 篇目 / 章节」结构与印刷页码可追溯，不产生字表、单元目标、知识点 JSON；星图与概念地图对这些学科只取结构节点，不编造知识点。
 - **扫描件 OCR 例外**：初中历史下册等扫描 PDF 无文本层，走 `extract_hist_scan.py` OCR；OCR 文本必须按页抽检、保留页码与来源，错误不静默吞掉（见 §6、§11）。
 - **借证据不冒充**：湘教 `-hn` 补充册与海外 Marble 数据都不是人教版正文，`meta` / 数据内用 `borrowed` / `source` 标明，地图与星图上与人教版区分。
@@ -386,7 +386,7 @@ extras[]   知识扩展卡（教材之外，标注来源）
 | 学科概念地图 | `mathematics.html`、`chnmap.html`、`enmap.html`、`phymap.html`、`chemmap.html`、`histmap.html` | `concepts.json` + 学科结构，共用 `scripts/gridmap.py` |
 | 星图 | `map3d-pair.html`（双星系群） | `build_pair.py` + `concepts.json` / `marble_*` |
 | 对照 / 参照 | `marble.html`、`marble-cover.html`、`marble-curriculum.html`、`curriculum-std.html`、`process.html` | `marble_*`、`curriculum_std*`、`process_layer.json` |
-| 工具 | `search.html`、`today.html`、`index.html`（门户） | `build_search.py` / `build_today.py` / `build_shelf.py` |
+| 工具 | `search.html`、`today.html`、`index.html`（首页指南） | `build_search.py` / `build_today.py` / `build_shelf.py`（+ `home_guide.py`） |
 
 小学段三种学习形态如下：
 
@@ -433,12 +433,14 @@ extras[]   知识扩展卡（教材之外，标注来源）
 - **去重**：同一题反复错只累加 `n`，不刷屏；总量上限 300 条，超出按时间淘汰最旧的。
 - **重练**：四选一引擎由调用方提供选项生成器，语文用「同音节不同声调」，数学用本单元口算的错项。
 - **清空**：按册清空，`confirm` 二次确认，只删本册条目。
-- **跨册汇总（M4.9）**：门户 `output/web/index.html` 也注入同一个 `wrongbook.js`，页顶一个「错题本 N 道」，
-  点开是**全部册次**的清单：按时间倒序，每行前面挂「语文 · 二年级上册」这样的册标签，右侧「去看看」直接深链到那一课或那个单元。
-  顶部先按册数一遍（「共 6 道，分散在 4 册：语文·二年级上册 2 道 · …」），家长一眼看得出错在哪册。
-- **跨册重练的选项从哪来**：门户没有各科题库（不带 `drills.json`、不带拼音表），所以 `defaultOptions()`
+- **跨册汇总（M4.9）**：首页 `output/web/index.html` 也注入同一个 `wrongbook.js`，顶栏一个「错题本 N 道」，
+  点开是**全部册次**的清单：按时间倒序，每行前面挂「语文 三年级上册」这样的册标签，右侧「去看看」落到**那一册的册首页**。
+  顶部先按册数一遍（「共 6 道，分散在 4 册：语文 三年级上册 1 道 · …」），家长一眼看得出错在哪册。
+  「去看看」只到册、不下潜到课时：节页体系里 `data/sections/*.json` 的 `ref` 多为空，`chn` 还有 `-r` 之类的文件名，
+  从错题记录拼不出稳定的课时地址（D-525）。
+- **跨册重练的选项从哪来**：首页没有各科题库（不带 `drills.json`、不带拼音表），所以 `defaultOptions()`
   按答案的形状造干扰项——纯数字走 ±1、±10，带声调的拼音走「同音节换四个声调」，还不够就从别的错题答案里借。
-  比单册页面里那个生成器弱一点，但不为了门户一份去复制 45 万字的题库。
+  比单册页面里那个生成器弱一点，但不为了首页一份去复制 45 万字的题库。
 - **降级**：`localStorage` 不可用（隐私模式等）时退到内存，面板里明说「这次关掉就没了」。
 - **边界**：数据只在这个浏览器里，换机器、清缓存即丢；不做账号、不做跨设备同步。
 
@@ -575,7 +577,7 @@ extras[]   知识扩展卡（教材之外，标注来源）
 | 项 | 约定 |
 | --- | --- |
 | 数学总览（`math/index.html`） | 页头一段话说明总件数并提供「↓ 跳到能动手的地方」；底部「能动手的地方（N 处）」区块，一处一张卡：器材名 + 年级册次 + 单元 + 教材第几页 + 一句话。有器材的册卡片右上角标签从「可浏览」换成「能动手 N 件」，并多一行橙色小字列出名字（五上「旋转 · 转一转」、五下「摆一摆」、六上「拼一拼」、六下「卷一卷 · 切拼 · 倒三次」） |
-| 门户 | **不列器材卡**（D-057）。7 处全是数学的，摆在门户上会让家长以为语文、英语也有；门户只保留一句可核对的文字——数学卡 flag 写「其中 7 处还能动手」，整张卡可点，进去就是器材区 |
+| 首页 | **不列器材卡，也不再留 flag 文案**（D-057 原口径是门户保留一句「其中 7 处还能动手」，D-525 换页后这句一并去掉）。7 处全是数学的，摆在首页会让家长以为语文、英语也有；器材入口只在 `math/index.html` 书架与各册页 |
 | 深链 | 卡片链接是 `<book>/index.html?u=<unit_id>&tab=<key>`（相对 `math/`），册页用 `URLSearchParams` 读 `u` 和 `tab`，打开就落在那个单元、那个页签上（`?tab=drill` 给口算错题跳转用的也是这一套） |
 | 清单 | 只维护一份：`INSTRUMENTS` 和 `math_instruments()` 都在 `scripts/build_math_web.py`，`build_shelf.py` 只 import 它拿个数 |
 | 边界 | 语文册没有器材，所以「能动手的地方」只出现在数学书架；不做「器材收藏」「玩过进度」这类需要存储的东西 |
@@ -668,12 +670,21 @@ extras[]   知识扩展卡（教材之外，标注来源）
 - `curriculum-std.html`（`build_curriculum_std.py` / `build_curriculum_std_2025.py` / `build_curriculum_std_activities.py`）：义务教育课程标准（2022 版与 2025 修订口径）条目与活动对照；`diff_curriculum_std.py` 对比两版差异。
 - **约定**：Marble 数据按其官方许可使用并在页脚标注来源，只做跨体系对照，不与人教版正文混写；课标条目标注年份与出处；对照结论是「覆盖 / 差异」的导航信息，不构成教材改写。
 
-### 5.18 门户学段分组与「今天练」
+### 5.18 首页指南（原门户）
 
-- 门户 `output/web/index.html`（`build_shelf.py`）：小学与初中分学段 / 分学科呈现，跨科目区入口到六张概念地图、星图与 Marble / 课标对照；顶部为 `today.html`、`search.html`。
+- 首页 `output/web/index.html` 由 `scripts/build_shelf.py` 调 `scripts/home_guide.py` 渲染（D-525）。
+  它不再是一面卡片墙，而是**节页体系里的一页**：顶栏沿用节页 `topbar` 骨架，白色扉页写定位与四个总数，
+  左栏 206px 粘性目录（滚动高亮），右栏八张 3px 白卡：01 改了什么 / 02 一页里有什么（手绘 SVG 版式图 + 六处图例）
+  / 03 怎么用 / 04 小学数学 12 册 / 05 小学语文 12 册 / 06 其余科目（含可折叠学年表）/ 07 六张图 / 08 工具。
+- **所有数字现算**：单元与课时读 `data/sections/<book>.json` 的 `toc`（`ch` 以「第」开头的算编号单元，其余算专题）；
+  互动课件数点磁盘 `interactive/*.html`；内容拓展讲数读 `addl-print.html` 里的内联 `topics`；
+  语文会写字读 `data/derived/chn/<book>/knowledge_index.json`；会认 / 会写合计复用 `build_shelf.chn_chars()`。
+  首页不手写任何统计数字，`scripts/check_home_stats.py` 比对产物与数据。
+- **册表直链册首页**：老册页 `math/<book>/index.html`、`chn/<book>/index.html` 已随节页体系删除，
+  首页的册名一律指 `prim/math/<book>/<book>-unit.html`、`prim/chn/<book>/<book>-unit.html`（`build_shelf.book_href()` 给出，学长未改版册仍指老 `index.html`）。
+- 页顶保留共用错题本徽标（§5.2），落点到册首页；`today.html`、`search.html` 从「08 工具」进。
 - `today.html`（`build_today.py`）：按年级 / 学段聚合当日可练内容（小学口算、认字、英语等），数据来自各科已构建产物；初中段若无可练题库则不硬造，页面如实说明。
-- 门户注入共用错题本 `web/templates/wrongbook.js`（见 §5.2），跨册汇总；门户不带各科题库，跨册重练选项由答案形状生成（§5.2）。
-- 学段 / 册数口径以门户静态文案与 `build_shelf.py` 为准（本文不写死数字，避免随开科过时）。
+- 学段 / 册数口径以注册表 `data/subjects.json` 与 `build_shelf.py` 为准（本文不写死数字，避免随开科过时）。
 
 
 
@@ -895,7 +906,7 @@ extras[]   知识扩展卡（教材之外，标注来源）
 
 **初中六科链路**（详见 §4.9）：数学 `extract_math_junior.py`（+ `extract_math_supp.py` 湘教证据）→ `build_math_knowledge.py` → `build_math_web.py`；语文 `extract_chn_junior.py` → `build_chn_j_web.py`；英语 `extract_en_junior.py` → `build_en_web.py`；物理 `extract_phys_junior.py` → `build_phys_knowledge.py` → `build_phy_web.py`；化学 `extract_chem_junior.py` → `build_chem_knowledge.py` → `build_chem_web.py`；历史 `extract_hist_junior.py` / `extract_hist_scan.py` → `build_hist_web.py`。
 
-**跨册 / 图谱 / 对照链路**（详见 §4.10、§5.15–§5.18）：`build_concepts.py` 汇总统一概念库 → `build_chains.py` / `build_unlock_graph.py` / `build_process_layer.py` 生成跨册产物，`grade_age.json` 由总控编排生成；`build_chn_lines.py` 等生成学科结构线；`build_*map.py` 配合 `gridmap.py` 出六张概念地图；`build_pair.py` 出双星系星图；`build_marble_*.py` 与 `build_curriculum_std*.py` 出对照页；最后 `build_search.py` / `build_today.py` / `build_shelf.py` 出检索、今天练与门户。
+**跨册 / 图谱 / 对照链路**（详见 §4.10、§5.15–§5.18）：`build_concepts.py` 汇总统一概念库 → `build_chains.py` / `build_unlock_graph.py` / `build_process_layer.py` 生成跨册产物，`grade_age.json` 由总控编排生成；`build_chn_lines.py` 等生成学科结构线；`build_*map.py` 配合 `gridmap.py` 出六张概念地图；`build_pair.py` 出双星系星图；`build_marble_*.py` 与 `build_curriculum_std*.py` 出对照页；最后 `build_search.py` / `build_today.py` / `build_shelf.py` 出检索、今天练与首页指南。
 
 **总控 `scripts/build_all.py`**：按依赖顺序编排全部步骤（当前约 38 步，以 `python scripts/build_all.py --list` 实际输出为准），支持 `--list`（只列步骤）、`--full`（全量重建）、`--only <step>`（只跑某步）、`--no-check`（跳过校验）；任一步非零即停。`requirements.txt` 仅含 `pymupdf` 与 `pypinyin`，网页构建本身只用 Python 标准库。
 
@@ -946,7 +957,7 @@ assets/              从教材裁出的插图等媒体资源
 output/
   review/            Markdown 校对稿
   web/               可直接双击打开的静态站点（数据内联、不联网）
-    index.html                 门户（小学 + 初中分学段，六科入口 + 跨科目区）
+    index.html                 首页指南（节页壳的八章导览：改了什么 / 一页里有什么 / 怎么用 / 各科册表 / 六张图 / 工具）
     search.html / today.html   跨册检索（60 册）/ 今天练
     mathematics.html 等六张学科概念地图（mathematics / chnmap / enmap / phymap / chemmap / histmap）
     map3d-pair.html            双星系星图（唯一现行星图入口）
@@ -955,7 +966,7 @@ output/
     _legacy/                   已退役旧页面（map3d.html 等），仅存档
 ```
 
-网页目录按**科目分层**，和数据层 `data/derived/<科目>/` 一一对应：门户 → 科目书架 → 册 → 课 / 单元；初中与小学同处一个学科目录，靠年级与 `#jhs` 锚点分段（见 §4.9、D-030）。
+网页目录按**科目分层**，和数据层 `data/derived/<科目>/` 一一对应：首页 → 科目书架 → 册 → 课 / 单元；小学 24 册（数学、语文）走节页族 `prim/<科目>/<book>/`，先册总览 `<book>-unit.html` 再节页 `<book>-<u>-<n>.html`。初中与小学同处一个学科目录，靠年级与科目书架页上的 `#jhs` 锚点分段（见 §4.9、D-030）。
 
 铁律三条：**原始件只读**；**产物可重建**（任何 data/ 下的内容都能由脚本从 raw_material 重跑出来）；**清单唯一**（不靠文件名猜册次，只认 manifest）。
 
@@ -965,8 +976,11 @@ output/
 
 | 件 | 位置 | 谁在用 |
 | --- | --- | --- |
-| 变量与 reset、`.book-head`（页头）、`.stats/.stat`（统计条）、`.units/.uhead/.ubody/.lbtn/.side-note`（左栏）、`.subj-*`（品牌色） | `web/templates/tokens.css` | 六科全部册页 + 门户首页 + 搜一搜 |
+| 变量与 reset、`.book-head`（页头）、`.stats/.stat`（统计条）、`.units/.uhead/.ubody/.lbtn/.side-note`（左栏）、`.subj-*`（品牌色） | `web/templates/tokens.css` | 六科全部册页 + 搜一搜 |
 | 左栏渲染器 `SideNav.render / setCurrent`（组头开合、当前组自动展开、切条目收回其余组） | `web/templates/sidenav.js` | 六科全部册页 |
+
+首页指南（`scripts/home_guide.py`）**不引 tokens.css**：它要抄节页壳的冷纸配色，而 tokens.css 是暖纸一套；
+为避免互相污染，首页 CSS 全部写在自己的常量里，`wrongbook.js` 的 `.wb-*` 样式也照新皮肤重画了一份。
 
 推论（新增学科时照办）：
 
@@ -1001,7 +1015,7 @@ output/
 | M9 外部对照与过程层 | Marble 对照、课标对照、过程能力层、今天练 | 已完成：`marble.html` 家族、`curriculum-std.html`（2022 / 2025）、`process.html`、`today.html`（D-134 / D-163 / D-164 / D-232） |
 | M10 总控与门面 | `build_all.py` 总控、README 门面瘦身 | 已完成：`--list / --full / --only / --no-check`；README 只做门面导航，技术契约归本文（2026-12-22） |
 
-> 表中册数 / 星点数为阶段口径，会随开科与抽取变化；当前权威规模以门户 `index.html`、`build_all.py --list` 与 `data/derived/` 实际产物为准。
+> 表中册数 / 星点数为阶段口径，会随开科与抽取变化；当前权威规模以首页 `index.html`、`build_all.py --list` 与 `data/derived/` 实际产物为准。
 
 ## 11. 风险
 
