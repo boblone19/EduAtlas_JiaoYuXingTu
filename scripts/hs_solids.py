@@ -3321,6 +3321,147 @@ def s836() -> str:
     return wrap(W, H, "".join(s), "图 8.3-6 球内接于圆柱，球的半径为 R、球心为 O")
 
 
+S833_FILL = "#aae0f9"   # 侧面展开图的平涂（原图实测 170,224,249，与 S835_FILL 同值）
+S833_MAG = "#ec008b"    # 圆柱/圆锥/圆台的母线（原图实测 236,0,139，与 S836_MAG 同值）
+S833_CYAN = "#00adef"   # 半径 r、r′ 的青色虚线（原图实测 0,173,239，与 S836_BLUE 同值）
+
+
+def s833() -> str:
+    """图 8.3-3：圆柱、圆锥、圆台的侧面展开图（替换 `s83-3.webp` 1193×378）。
+
+    纯线稿＋平涂，没有照片/手绘/分式 → A 类，整张重画成 SVG。viewBox 取旧位图尺寸
+    1193×378（1 单位 = 3× 渲染的 1px = 6× 的 2px），`wof` 算出的显示宽 644px 与位图一致，
+    版面零改动。三组「立体图 ＋ 展开图」从左到右排，中间一组与右侧一组的展开图是扇形/扇环。
+
+    量测（PDF 第 123 页 clip (60,630)-(545,762) 按 6× 渲染，换算 x = x6/2 − 19、
+    y = y6/2 − 40；与旧位图做 1:1 掩膜对齐后最优点在 (x6,y6)=(200,30)，即
+    x = (x6−200)/2、y = (y6−30)/2，直接取这对常数）：
+
+      公共  黑线一律 2.5（5px@6×，椭圆/母线/虚线弧同宽），洋红母线 2.7，青虚线 2.6，
+            黑点 r 3.25（13px@6×）。三个立体图的椭圆扁率统一 ≈0.435，即同一套 3D 变换：
+            圆柱 (56.0, 165.33/340.02) 52.1×22.7；圆锥底 (565.7, 343.04) 68.5×29.8；
+            圆台顶 (904.26, 173.61) 24.8×10.2、底 (904.10, 342.54) 68.1×29.5。
+            底面椭圆一律「前弧实线 + 后弧黑虚线」，顶面整圈实线。
+      圆柱  两条母线 x=3.94 / 108.08（= 圆心 ± rx，与椭圆极点重合），y 165.33…340.02；
+            展开矩形 从右母线 (108.1,165.5) 到 (422.5,340.5)，上、下、右三边黑虚线 12/12，
+            内部平涂；「2πr」在矩形下方 (268, 369.5) 居中。
+      圆锥  顶点 (565.4,167.3)（两条母线拟合求交），母线端点 (501.0,332.4)/(632.5,335.7)；
+            扇形 圆心=顶点、R=187.25（填充边界实测 186.0 ＋ 半个线宽），
+            角度 −61.8°…+68.3°（右侧边界就是那条洋红母线，故只画一条虚线半径＋整段虚线弧）；
+            「2πr」沿弧切向旋转 −59°（原图三字中心连线实测 −58.6°）。
+      圆台  母线 (878.6,174.8)→(836.9,336.2)、(929.9,173.3)→(970.6,334.7)；
+            扇环 圆心 (902,62)、内弧 R=113.0（填充 114.3 − 半线宽）、外弧 R=290.0（填充 288.7 ＋ 半线宽），
+            内弧 75.84°→7.2°、外弧 6.6°→75.84°；左侧直边就是那条洋红母线（圆心到母线角度 75.84°
+            与内弧端点同角，原图即如此），右侧直边是近水平的虚线（(1014,76)→(1190,95)，
+            比真径向差 0.6°，照原样画）。两条字：2πr′ 在弧内蓝底上（无白描边）、2πr 在弧外。
+            圆台顶面另有两条细洋红引线 1.2：(881.5,155.5)→(890.5,173.5) 从 r′ 字引到青色半径、
+            (906.5,177)→(913,193) 从圆心引到 O′ 字——原图把小椭圆的 O′ 与 r′ 都摆在外面。
+      半径  三条青虚线都从圆心黑点画到椭圆边界、角度 −24°/−16.7°/−15.4°（实测），
+            刻度 5.6/6.4；圆台顶面 r′ 是向左近水平（−173°）。
+    """
+    W, H = 1193, 378
+    s = []
+
+    def apts(cx, cy, R, a0, a1, n=120):
+        return [(cx + R * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                 cy + R * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+    def blk(lw=2.5):
+        return lw
+
+    def ell(cx, cy, rx, ry):                       # 整圈实线椭圆
+        s.append('<ellipse cx="%.2f" cy="%.2f" rx="%.2f" ry="%.2f" fill="none" '
+                 'stroke="%s" stroke-width="%.1f"/>' % (cx, cy, rx, ry, INK, blk()))
+
+    def cylbase(cx, cy, rx, ry):                   # 底面：前弧实线 + 后弧黑虚线
+        s.append(_arc(cx, cy, rx, ry, 0, 180, INK, blk()))
+        s.append(_arc(cx, cy, rx, ry, 180, 360, INK, blk(), "12 12"))
+
+    def rad(cx, cy, ang, rx, ry, tag=None):        # 青色半径：圆心 → 椭圆边界
+        a = math.radians(ang)
+        t = 1.0 / math.sqrt((math.cos(a) / rx) ** 2 + (math.sin(a) / ry) ** 2)
+        s.append(_ln((cx, cy), (cx + t * math.cos(a), cy + t * math.sin(a)),
+                     S833_CYAN, 2.6, "5.6 6.4"))
+
+    def txr(x, y, t, rot, fs=30, halo=True):
+        h = ' stroke="#fff" stroke-width="3" paint-order="stroke"' if halo else ""
+        s.append('<text x="%.1f" y="%.1f" dy="0.32em" text-anchor="middle" font-size="%d" '
+                 'font-family="Times New Roman,serif" font-style="italic" '
+                 'transform="rotate(%.1f %.1f %.1f)" fill="#111"%s>%s</text>'
+                 % (x, y, fs, rot, x, y, h, t))
+
+    # ── 左：圆柱 + 矩形展开图
+    CRX, CRY, CXT, CXB = 52.10, 22.70, 165.33, 340.02
+    CX = 56.01
+    s.append('<rect x="108.1" y="165.5" width="314.4" height="175.0" fill="%s"/>' % S833_FILL)
+    s.append(_ln((108.1, 165.5), (422.5, 165.5), INK, blk(), "12 12"))
+    s.append(_ln((108.1, 340.5), (422.5, 340.5), INK, blk(), "12 12"))
+    s.append(_ln((422.5, 165.5), (422.5, 340.5), INK, blk(), "12 12"))
+    for x in (CX - CRX, CX + CRX):
+        s.append(_ln((x, CXT), (x, CXB), S833_MAG, 2.7))
+    ell(CX, CXT, CRX, CRY)
+    cylbase(56.04, CXB, 52.17, 22.65)
+    rad(56.04, CXB, 156.0, 52.17, 22.65)
+    s.append(_dot(56.01, 165.33, 3.25))
+    s.append(_dot(56.04, 340.02, 3.25))
+    s.append(_tx(38.75, 179, "O′"))
+    s.append(_tx(71, 356, "O"))
+    s.append(_tx(34.5, 345.5, "r"))
+    s.append(_tx(121.3, 262, "l"))
+    s.append(_tx(268, 369.5, "2πr"))
+
+    # ── 中：圆锥 + 扇形展开图
+    APX, APY = 565.4, 167.3
+    KRX, KRY, KCY = 68.46, 29.83, 343.04
+    Rk, KA0, KA1 = 187.25, -61.8, 68.3
+    s.append(_pg([(APX, APY)] + apts(APX, APY, Rk, KA0, KA1), "none", 0, S833_FILL))
+    s.append(_pg(apts(APX, APY, Rk, KA0, KA1), INK, blk(), dash="12 12", close=False))
+    s.append(_ln((APX, APY), apts(APX, APY, Rk, KA0, KA0)[0], INK, blk(), "13 11"))
+    cylbase(565.70, KCY, KRX, KRY)
+    s.append(_ln((APX, APY), (501.0, 332.4), S833_MAG, 2.7))
+    s.append(_ln((APX, APY), (632.5, 335.7), S833_MAG, 2.7))
+    s.append(_dot(564.83, 342.45, 3.25))
+    rad(564.83, 342.45, 165.3, KRX, KRY)
+    s.append(_tx(553.5, 167.5, "S"))
+    s.append(_tx(610.8, 250, "l"))
+    s.append(_tx(535, 348, "r"))
+    s.append(_tx(583, 349.5, "O"))
+    txr(744.75, 262.25, "2πr", -59)
+
+    # ── 右：圆台 + 扇环展开图
+    TRX, TRY, TCY = 24.81, 10.23, 173.61
+    BRX, BRY, BCY = 68.12, 29.51, 342.54
+    RCX, RCY, RIN, ROUT = 902.0, 62.0, 113.0, 290.0
+    AI0, AI1, AO1 = 75.84, 6.4, 5.6
+    ring = apts(RCX, RCY, RIN, AI0, AI1) + apts(RCX, RCY, ROUT, AO1, AI0)
+    s.append(_pg(ring, "none", 0, S833_FILL))
+    s.append(_pg(apts(RCX, RCY, RIN, AI0, AI1), INK, blk(), dash="12 12", close=False))
+    s.append(_ln(apts(RCX, RCY, RIN, AI1, AI1)[0], apts(RCX, RCY, ROUT, AO1, AO1)[0],
+                 INK, blk(), "12 12"))
+    s.append(_pg(apts(RCX, RCY, ROUT, AO1, AI0), INK, blk(), dash="12 12", close=False))
+    ell(904.26, TCY, TRX, TRY)
+    cylbase(904.10, BCY, BRX, BRY)
+    s.append(_ln((878.6, 174.8), (836.9, 336.2), S833_MAG, 2.7))
+    s.append(_ln((929.9, 173.3), (970.6, 334.7), S833_MAG, 2.7))
+    s.append(_ln((881.5, 155.5), (890.5, 173.5), S833_MAG, 1.2))     # r′ 引出线
+    s.append(_ln((906.5, 177.0), (913.0, 193.0), S833_MAG, 1.2))     # O′ 引出线
+    s.append(_dot(904.25, 173.55, 3.25))
+    s.append(_dot(904.00, 342.94, 3.25))
+    rad(904.00, 342.94, 164.8, BRX, BRY)
+    rad(904.25, 173.55, 174.3, TRX, TRY)
+    s.append(_tx(882, 159.5, "r′"))
+    s.append(_tx(916, 214.5, "O′"))
+    s.append(_tx(962.3, 265, "l"))
+    s.append(_tx(876.5, 347, "r"))
+    s.append(_tx(916.5, 361.5, "O"))
+    txr(999.75, 153.75, "2πr′", -46, halo=False)
+    txr(1103.25, 295.75, "2πr", -42)
+
+    return wrap(W, H, "".join(s),
+                "图 8.3-3 圆柱、圆锥、圆台的侧面展开图：圆柱展开成矩形，"
+                "圆锥展开成半径 l、弧长 2πr 的扇形，圆台展开成扇环、两弧长分别为 2πr 与 2πr′")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
@@ -3340,7 +3481,7 @@ def main() -> None:
             ("s83-1.svg", s831()), ("s83-x2.svg", s83x2()), ("s83-x1x2.svg", s83x1x2()),
             ("s83-x6.svg", s83x6()), ("s83-x3x4.svg", s83x3x4()),
             ("s83-x9.svg", s83x9()),
-            ("s83-5.svg", s835()), ("s83-6.svg", s836()),
+            ("s83-5.svg", s835()), ("s83-6.svg", s836()), ("s83-3.svg", s833()),
             ("s84-3.svg", s843()), ("s84-4.svg", s844()),
             ("s84-14.svg", s8414()), ("s84-17.svg", s8417()), ("s84-11.svg", s8411()),
             ("s85-1.svg", s851()), ("s85-12.svg", s8512()),
