@@ -2186,6 +2186,221 @@ def s863t19() -> str:
     return wrap(W, H, "".join(s), "练习 三棱柱 ABC-A₁B₁C₁", bg=None)
 
 
+# ============================================== 8 章末小结 · 复习参考题（第 4/8/9/11/12/13/14 题）
+SUM_BLUE = "#a9e0f9"     # 第 4 题：四角浅蓝
+SUM_TAN1 = "#e3d3c6"     # 第 8 题：顶面浅棕
+SUM_TAN2 = "#cdb8ac"     # 第 8 题：前/右面深棕
+
+
+def _txr(x, y, t, fs=26, rot=-90, anchor="middle"):
+    """旋转文字（竖排尺寸数字用），白描边压断尺寸线。"""
+    return ('<text x="%.1f" y="%.1f" text-anchor="%s" font-size="%d" '
+            'font-family="Times New Roman,serif" transform="rotate(%d %.1f %.1f)" fill="#111" '
+            'stroke="#fff" stroke-width="3.4" paint-order="stroke">%s</text>'
+            % (x, y, anchor, fs, rot, x, y, t))
+
+
+def s8sumq4() -> str:
+    """复习参考题第 4 题：正方形被 8 条过中心的线段切成 8 块，四角填浅蓝，标注 x / 5 / 10。
+
+    坐标全部来自原图画线量测：正方形 (9,9)-(246,246)，八条射线落在各边中点上下
+    127.5±58 处，图心 O=(127.5,127.5)。"5" 恰好是 O 到底边的距离、"10" 的一半，可自校验。
+    """
+    W, H = 294, 288
+    O = (127.5, 127.5)
+    T1, T2 = (69.5, 9), (185.5, 9)
+    R1, R2 = (246, 69.5), (246, 185.5)
+    B1, B2 = (185.5, 246), (69.5, 246)
+    L1, L2 = (9, 185.5), (9, 69.5)
+    s = []
+    for kite in ([(9, 9), T1, O, L2], [T2, (246, 9), R1, O],
+                 [R2, (246, 246), B1, O], [B2, (9, 246), L1, O]):
+        s.append(_pg(kite, SUM_BLUE, 0, fill=SUM_BLUE))
+    s.append(_pg([(9, 9), (246, 9), (246, 246), (9, 246)], INK, 2.4))
+    for p in (T1, T2, R1, R2, B1, B2, L1, L2):
+        s.append(_ln(O, p, INK, 1.9))
+    # 右侧整体高度 10
+    s.append(_ln((275, 9), (275, 246), INK, 1.5))
+    s.append(_arr(275, 9, 270, INK, 9))
+    s.append(_arr(275, 246, 90, INK, 9))
+    s.append(_txr(278, 128, "10"))
+    # 中心到底边 5
+    s.append(_ln((127.5, 127.5), (127.5, 246), INK, 1.5))
+    s.append(_arr(127.5, 127.5, 270, INK, 9))
+    s.append(_arr(127.5, 246, 90, INK, 9))
+    s.append(_txr(136, 187, "5"))
+    # 底边两落点之间 x
+    s.append(_ln((68, 246), (68, 283), GRAY, 1.5))
+    s.append(_ln((189, 246), (189, 283), GRAY, 1.5))
+    s.append(_ln((68, 264), (189, 264), INK, 1.5))
+    s.append(_arr(68, 264, 180, INK, 9))
+    s.append(_arr(189, 264, 0, INK, 9))
+    s.append(_tx(128, 273, "x", "middle", 26))
+    return wrap(W, H, "".join(s), "复习参考题 第 4 题 正方形分割与尺寸标注", bg=None)
+
+
+def s8sumq8() -> str:
+    """复习参考题第 8 题：正方体 ABCD-A₁B₁C₁D₁，E 在 B₁C₁ 上，虚线 CE。
+
+    原图三面都带浅棕套色（顶面浅、前右面深），这里按同样两层**平涂**还原（不叠半透明）；
+    E 落在 B₁C₁ 上（实测 (242,80)，代回 B₁C₁ 得 y=80.5，吻合）。
+    """
+    W, H = 333, 294
+    A, B, C, D = (41, 281), (237, 281), (296, 233), (102, 233)
+    A1, B1, C1, D1 = (41, 86), (235, 86), (295, 39), (102, 39)
+    E = (242, 80)
+    s = []
+    s.append(_pg([A1, B1, C1, D1], SUM_TAN1, 0, fill=SUM_TAN1))
+    s.append(_pg([A, B, B1, A1], SUM_TAN2, 0, fill=SUM_TAN2))
+    s.append(_pg([B, C, C1, B1], SUM_TAN2, 0, fill=SUM_TAN2))
+    for a, b in ((A, B), (B, C), (A, A1), (B, B1), (C, C1),
+                 (A1, B1), (B1, C1), (C1, D1), (D1, A1)):
+        s.append(_ln(a, b, INK, 2.2))
+    for a, b in ((D1, D), (D, A), (D, C)):
+        s.append(_ln(a, b, INK, 2.0, "9 7"))
+    s.append(_ln(E, C, MAG, 2.8, "9 8"))
+    s.append(_dot(E[0], E[1]))
+    s += [_txs(102, 27, "D", "1", "middle", 26),
+          _txs(20, 82, "A", "1", "middle", 26),
+          _txs(212, 118, "B", "1", "middle", 26),
+          _txs(286, 21, "C", "1", "middle", 26),
+          _tx(121, 226, "D", "middle", 26),
+          _tx(27, 289, "A", "middle", 26),
+          _tx(246, 288, "B", "middle", 26),
+          _tx(314, 234, "C", "start", 26),
+          _tx(217, 68, "E", "middle", 26)]
+    return wrap(W, H, "".join(s), "复习参考题 第 8 题 正方体 ABCDA₁B₁C₁D₁", bg=None)
+
+
+def s8sumq9() -> str:
+    """复习参考题第 9 题：三棱锥 P-ABC，D 为 AB 中点、E 为 PB 中点，DE 为实线粉。
+
+    AB、PB 走青色（原图强调的两条棱），AC 是被遮挡的黑虚线；D/E 都落在对应棱的中点
+    （代回线段核对：D=(90,208)=AB 中点，E=(188,133)=PB 中点）。
+    """
+    W, H = 267, 261
+    P, A, B, C = (227, 32), (31, 181), (149, 235), (229, 183)
+    D = (90, 208)
+    E = (188, 133)
+    s = []
+    s.append(_ln(P, A, INK, 2.3))
+    s.append(_ln(P, C, INK, 2.3))
+    s.append(_ln(B, C, INK, 2.3))
+    s.append(_ln(A, C, INK, 2.0, "9 7"))
+    s.append(_ln(P, B, CYAN, 2.8))
+    s.append(_ln(A, B, CYAN, 2.8))
+    s.append(_ln(D, E, MAG, 2.8))
+    s += [_tx(226, 27, "P", "middle", 27),
+          _tx(16, 205, "A", "middle", 27),
+          _tx(146, 260, "B", "middle", 27),
+          _tx(240, 191, "C", "start", 27),
+          _tx(74, 239, "D", "middle", 27),
+          _tx(198, 142, "E", "middle", 27)]
+    return wrap(W, H, "".join(s), "复习参考题 第 9 题 三棱锥 P-ABC", bg=None)
+
+
+def s8sumq11() -> str:
+    """复习参考题第 11 题：四面体 A-BCD，M 在 AD 上，P 在 BM 上，Q 在 AC 上。
+
+    青虚线 B→M、粉虚线 P→Q；BD 被遮挡走黑虚线。P=(162,166) 代回 BM 得 y=166，
+    Q=(202,224) 代回 AC 得 x=202，都为交点。
+    """
+    W, H = 322, 308
+    A, B, C, D = (283, 33), (31, 213), (174, 291), (283, 212)
+    M, P, Q = (283, 123), (162, 166), (202, 224)
+    s = []
+    for a, b in ((A, B), (A, C), (A, D), (B, C), (C, D)):
+        s.append(_ln(a, b, INK, 2.3))
+    s.append(_ln(B, D, INK, 2.0, "9 7"))
+    s.append(_ln(B, M, CYAN, 2.6, "9 7"))
+    s.append(_ln(P, Q, MAG, 2.6, "8 7"))
+    s += [_tx(283, 24, "A", "middle", 27),
+          _tx(17, 219, "B", "middle", 27),
+          _tx(174, 306, "C", "middle", 27),
+          _tx(290, 222, "D", "start", 27),
+          _tx(299, 132, "M", "middle", 27),
+          _tx(151, 168, "P", "middle", 27),
+          _tx(176, 248, "Q", "middle", 27)]
+    return wrap(W, H, "".join(s), "复习参考题 第 11 题 四面体 A-BCD", bg=None)
+
+
+def s8sumq12() -> str:
+    """复习参考题第 12 题：正方体中平面 A₁BC₁ 与体对角线 B₁D 交于 H（△A₁C₁B 的重心）。
+
+    斜二测：A₁(40,86) B₁(229,86) C₁(289,37) D₁(102,37)，底面同宽下移 186。三条粉线是
+    平面 A₁BC₁ 的三边，四条青虚线是隐藏棱 + B₁D；H=(185,132) 与重心
+    ((40+289+229)/3,(86+37+272)/3)=(186,132) 吻合，也在 B₁D 上。
+    """
+    W, H = 326, 286
+    A, B, C, D = (40, 272), (229, 272), (289, 222), (102, 222)
+    A1, B1, C1, D1 = (40, 86), (229, 86), (289, 37), (102, 37)
+    HQ = (185, 132)
+    s = []
+    for a, b in ((A, B), (B, C), (A, A1), (B, B1), (C, C1),
+                 (A1, B1), (B1, C1), (C1, D1), (D1, A1)):
+        s.append(_ln(a, b, INK, 2.2))
+    for a, b in ((D1, D), (D, A), (D, C), (B1, D)):
+        s.append(_ln(a, b, CYAN, 2.2, "9 7"))
+    for a, b in ((A1, C1), (A1, B), (B, C1)):
+        s.append(_ln(a, b, MAG, 2.6))
+    s.append(_dot(HQ[0], HQ[1], 3.8))
+    s += [_txs(16, 86, "A", "1", "middle", 26),
+          _txs(102, 27, "D", "1", "middle", 26),
+          _txs(212, 77, "B", "1", "middle", 26),
+          _txs(280, 16, "C", "1", "middle", 26),
+          _tx(81, 228, "D", "middle", 26),
+          _tx(167, 137, "H", "middle", 26),
+          _tx(12, 278, "A", "middle", 26),
+          _tx(232, 285, "B", "middle", 26),
+          _tx(300, 233, "C", "start", 26)]
+    return wrap(W, H, "".join(s), "复习参考题 第 12 题 正方体中的平面 A₁BC₁", bg=None)
+
+
+def s8sumq13() -> str:
+    """复习参考题第 13 题：三棱锥 P-ABC（∠ACB=90°，PA⊥底面），M 为 PB 中点。
+
+    PA 竖直、M=(170,163) 为 PB 中点；AB 在底面被遮，走青虚线；AM 走粉虚线。
+    """
+    W, H = 342, 330
+    P, A, B, C = (35, 70), (35, 257), (305, 256), (115, 307)
+    M = (170, 163)
+    s = []
+    for a, b in ((P, A), (P, B), (P, C), (A, C), (B, C)):
+        s.append(_ln(a, b, INK, 2.3))
+    s.append(_ln(A, B, CYAN, 2.6, "9 7"))
+    s.append(_ln(A, M, MAG, 2.6, "8 7"))
+    s += [_tx(24, 73, "P", "middle", 27),
+          _tx(22, 273, "A", "middle", 27),
+          _tx(319, 269, "B", "middle", 27),
+          _tx(115, 325, "C", "middle", 27),
+          _tx(184, 154, "M", "middle", 27)]
+    return wrap(W, H, "".join(s), "复习参考题 第 13 题 三棱锥 P-ABC", bg=None)
+
+
+def s8sumq14() -> str:
+    """复习参考题第 14 题：四棱锥 P-ABCD，M 为 PD 中点。
+
+    底面用斜二测：A(31,151) B(94,196) C(278,195)，D=A+C-B=(215,150)——代回后 AD 为
+    水平线、DC∥AB，与原图青虚线位置一致；M=(168,90) 是 PD 中点。
+    """
+    W, H = 298, 217
+    P, A, B, C, D = (121, 31), (31, 151), (94, 196), (278, 195), (215, 150)
+    M = (168, 90)
+    s = []
+    for a, b in ((P, A), (P, B), (P, C), (A, B), (B, C)):
+        s.append(_ln(a, b, INK, 2.3))
+    for a, b in ((A, D), (D, C), (P, D)):
+        s.append(_ln(a, b, CYAN, 2.2, "9 7"))
+    s.append(_ln(A, M, MAG, 2.4, "8 7"))
+    s += [_tx(116, 27, "P", "middle", 26),
+          _tx(17, 159, "A", "middle", 26),
+          _tx(92, 216, "B", "middle", 26),
+          _tx(280, 212, "C", "middle", 26),
+          _tx(187, 148, "D", "middle", 26),
+          _tx(146, 95, "M", "middle", 26)]
+    return wrap(W, H, "".join(s), "复习参考题 第 14 题 四棱锥 P-ABCD", bg=None)
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
@@ -2218,7 +2433,11 @@ def main() -> None:
             ("s863-t4.svg", s863t4()), ("s863-t5.svg", s863t5()),
             ("s863-t11.svg", s863t11()), ("s863-t12.svg", s863t12()),
             ("s863-t14.svg", s863t14()), ("s863-t15.svg", s863t15()),
-            ("s863-t18.svg", s863t18()), ("s863-t19.svg", s863t19())]
+            ("s863-t18.svg", s863t18()), ("s863-t19.svg", s863t19()),
+            ("s8sum-q4.svg", s8sumq4()), ("s8sum-q8.svg", s8sumq8()),
+            ("s8sum-q9.svg", s8sumq9()), ("s8sum-q11.svg", s8sumq11()),
+            ("s8sum-q12.svg", s8sumq12()), ("s8sum-q13.svg", s8sumq13()),
+            ("s8sum-q14.svg", s8sumq14())]
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
