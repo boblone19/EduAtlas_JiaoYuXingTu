@@ -126,6 +126,27 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
 .drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
 .drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -318,6 +339,15 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
 
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
@@ -517,18 +547,18 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="sec-meta">三年级上册 · 第四单元 曹冲称象的故事 · 教材 第 34–35 页</div>
 
 <h2 class="sub">比一比</h2>
-<figure class="fig"><img src="img/math-g3a/p39-compare.png" alt="找一些物品掂一掂，比一比轻重：鸡蛋、橙子、苹果摆在桌上，男生拿橙子说橙子比鸡蛋重，女生两手各拿一个说这样比不出来" style="width:100%"></figure>
-<figure class="fig"><img src="img/math-g3a/p39-scale.png" alt="电子秤上苹果显示 226 克、橙子显示 195 克，女生说苹果比橙子大约重 30 克" style="width:100%"></figure>
+<figure class="fig"><img src="img/math-g3a/p39-compare.webp" alt="找一些物品掂一掂，比一比轻重：鸡蛋、橙子、苹果摆在桌上，男生拿橙子说橙子比鸡蛋重，女生两手各拿一个说这样比不出来" style="width:100%"></figure>
+<figure class="fig"><img src="img/math-g3a/p39-scale.webp" alt="电子秤上苹果显示 226 克、橙子显示 195 克，女生说苹果比橙子大约重 30 克" style="width:100%"></figure>
 <p>掂一掂只能比出谁轻谁重；要知道重多少，还得用秤称出质量再比较。</p>
 <h2 class="sub">称一称</h2>
 <p>称一称常见的物品，看看 1 克、1 千克或 1 吨这样的物品有多少。</p>
-<figure class="fig"><img src="img/math-g3a/p39-gram2.png" alt="天平一边放砝码，标着 1 g；吊秤下挂一袋西红柿；男生说 5 粒黄豆大约是 1 克，女生说 1 千克西红柿大约有 6 个" style="width:100%"></figure>
+<figure class="fig"><img src="img/math-g3a/p39-gram2.webp" alt="天平一边放砝码，标着 1 g；吊秤下挂一袋西红柿；男生说 5 粒黄豆大约是 1 克，女生说 1 千克西红柿大约有 6 个" style="width:100%"></figure>
 <p>分小组选择合适的秤，称一称大家带来的物品有多重。</p>
-<figure class="fig"><img src="img/math-g3a/p40-ton2.png" alt="杆秤称一袋粮食，旁边排开 10 袋；女生说 1 袋粮食重 100 千克，10 袋重 1 吨" style="width:100%"></figure>
-<figure class="fig"><img src="img/math-g3a/p40-group.png" alt="四五个同学围着桌子，有人用盘秤称水果，有人拿着带来的物品，气泡里问 5 个梨有多重、回答说重 1 千克" style="width:100%"></figure>
+<figure class="fig"><img src="img/math-g3a/p40-ton2.webp" alt="杆秤称一袋粮食，旁边排开 10 袋；女生说 1 袋粮食重 100 千克，10 袋重 1 吨" style="width:100%"></figure>
+<figure class="fig"><img src="img/math-g3a/p40-group.webp" alt="四五个同学围着桌子，有人用盘秤称水果，有人拿着带来的物品，气泡里问 5 个梨有多重、回答说重 1 千克" style="width:100%"></figure>
 <h2 class="sub">选一选</h2>
 <p>计量下面的物体有多重，用哪个单位合适？</p>
-<figure class="fig"><img src="img/math-g3a/p40-choose.png" alt="一辆卡车、一个梨、一只小狗，各配一个括号准备填单位" style="width:100%"></figure>
+<figure class="fig"><img src="img/math-g3a/p40-choose.webp" alt="一辆卡车、一个梨、一只小狗，各配一个括号准备填单位" style="width:100%"></figure>
 <p class="fills"><span>（　　　　）</span><span>（　　　　）</span><span>（　　　　）</span></p>
 <h2 class="sub">想一想</h2>
 <p>如果要称出特别轻的物体的质量，你有什么办法吗？</p>
@@ -542,4 +572,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 </article>
 </div>
 <div class="page-note">第四单元（教材第 34–35 页）</div>
+
+
+
+
 </body></html>

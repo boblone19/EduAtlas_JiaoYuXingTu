@@ -126,6 +126,27 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
 .drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
 .drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -318,6 +339,15 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
 
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
@@ -519,14 +549,14 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="example"><p><span class="no">1</span><span class="stem">坐过山车每人 20 元，3 人需要多少钱？</span></p></div>
 <p class="sol">20×3＝</p>
 <p class="side">20＋20＋20＝60</p>
-<figure class="fig"><img src="img/math-g3a/p45-rods1.png" alt="三捆小棒，每捆十根，一共 60 根" style="width:32%"></figure>
+<figure class="fig"><img src="img/math-g3a/p45-rods1.webp" alt="三捆小棒，每捆十根，一共 60 根" style="width:32%"></figure>
 <p class="side">20 是 2 个十，2 个十乘 3 是 6 个十，就是 60。</p>
-<figure class="fig"><img src="img/math-g3a/p45-map20.png" alt="20×3=60，2 个十乘 3 得 6 个十" style="width:29%"></figure>
+<figure class="fig"><img src="img/math-g3a/p45-map20.webp" alt="20×3=60，2 个十乘 3 得 6 个十" style="width:29%"></figure>
 <p class="think">想一想：200×3＝<span class="blank"></span></p>
 <div class="example"><p><span class="no">2</span><span class="stem">坐碰碰车每人 12 元，3 人需要多少钱？</span></p></div>
 <p class="sol">12×3＝</p>
 <p class="side">12 是由 1 个十和 2 个一组成的，先算 1 个十乘 3，再算……</p>
-<div class="figrow"><figure><img src="img/math-g3a/p45-rods2.png" alt=""></figure><figure><img src="img/math-g3a/p45-sum12.png" alt=""></figure></div>
+<div class="figrow"><figure><img src="img/math-g3a/p45-rods2.webp" alt=""></figure><figure><img src="img/math-g3a/p45-sum12.webp" alt=""></figure></div>
 <p class="think">想一想：12×4＝<span class="blank"></span></p>
 <div class="box think"><div class="tag">做一做</div>
 <p>口算下面各题，说一说你是怎样想的。</p><div class="grid3"><span>10×7＝</span><span>20×7＝</span><span>200×7＝</span><span>21×4＝</span><span>23×2＝</span><span>32×3＝</span></div>
@@ -541,4 +571,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 </article>
 </div>
 <div class="page-note">第五单元（教材第 40 页）</div>
+
+
+
+
 </body></html>

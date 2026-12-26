@@ -126,6 +126,27 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
 .drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
 .drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -318,6 +339,15 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
 
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
@@ -520,9 +550,9 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <p class="sol">24×2＝</p>
 <p class="side">我会口算，24 是由 2 个十和 4 个一组成的，先算……</p>
 <p class="eqc">24＝20＋4</p>
-<figure class="fig"><img src="img/math-g3a/p48-steps.png" alt="4×2=8；20×2=40；40+8=48" style="width:26%"></figure>
+<figure class="fig"><img src="img/math-g3a/p48-steps.webp" alt="4×2=8；20×2=40；40+8=48" style="width:26%"></figure>
 <p>口算过程还可以用竖式表示。</p>
-<figure class="fig"><img src="img/math-g3a/p48-vert.png" alt="虚线框里先算 4×2＝8、再算 20×2＝40，两步合成 48；右边是简写的竖式" style="width:59%"></figure>
+<figure class="fig"><img src="img/math-g3a/p48-vert.webp" alt="虚线框里先算 4×2＝8、再算 20×2＝40，两步合成 48；右边是简写的竖式" style="width:59%"></figure>
 <p class="think">试一试：213×2＝<span class="blank"></span></p>
 <div class="box think"><div class="tag">做一做</div>
 <p>列竖式计算。</p><div class="grid4"><span>34×2</span><span>12×4</span><span>312×3</span><span>211×4</span></div>
@@ -531,26 +561,26 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <p class="sol">16×3＝</p>
 <p class="side">16 是由 1 个十和 6 个一组成的，先算……</p>
 <p class="eqc">16＝10＋6</p>
-<figure class="fig"><img src="img/math-g3a/p49-rods.png" alt="三捆小棒是 3 个十，虚线框里的 6 个一小方块是 6×3 的那部分" style="width:57%"></figure>
-<figure class="fig"><img src="img/math-g3a/p49-steps.png" alt="6×3=18；10×3=30；30+18=48" style="width:27%"></figure>
+<figure class="fig"><img src="img/math-g3a/p49-rods.webp" alt="三捆小棒是 3 个十，虚线框里的 6 个一小方块是 6×3 的那部分" style="width:57%"></figure>
+<figure class="fig"><img src="img/math-g3a/p49-steps.webp" alt="6×3=18；10×3=30；30+18=48" style="width:27%"></figure>
 <p>这个过程可以用竖式表示。</p>
-<figure class="fig"><img src="img/math-g3a/p49-vert.png" alt="个位 6×3＝18，写 8 进 1；十位 1×3＝3，加上进上来的 1 得 4" style="width:57%"></figure>
+<figure class="fig"><img src="img/math-g3a/p49-vert.webp" alt="个位 6×3＝18，写 8 进 1；十位 1×3＝3，加上进上来的 1 得 4" style="width:57%"></figure>
 <p>想一想：十位上的 4 是怎样得来的？</p>
 <p class="think">试一试：162×4＝<span class="blank"></span></p>
-<figure class="fig"><img src="img/math-g3a/p49-trial.png" alt="162×4 的竖式框架：百位、十位、个位各留一个方框待填" style="width:21%"></figure>
+<figure class="fig"><img src="img/math-g3a/p49-trial.webp" alt="162×4 的竖式框架：百位、十位、个位各留一个方框待填" style="width:21%"></figure>
 <p>你能说一说乘的顺序吗？</p>
 <div class="box think"><div class="tag">做一做</div>
 <p>1. 列竖式计算。</p>
 </div>
-<figure class="fig"><img src="img/math-g3a/p49-dyz1.png" alt="四个待算的竖式：27×2、51×5、421×3、253×2" style="width:90%"></figure>
+<figure class="fig"><img src="img/math-g3a/p49-dyz1.webp" alt="四个待算的竖式：27×2、51×5、421×3、253×2" style="width:90%"></figure>
 <div class="box think"><div class="tag">做一做（续）</div>
 <p>2. 列竖式计算。</p><div class="grid4"><span>39×2</span><span>41×8</span><span>52×4</span><span>27×4</span><span>193×2</span><span>318×3</span><span>284×2</span><span>612×7</span></div>
 </div>
 <div class="example"><p><span class="no">3</span><span class="stem">9 箱矿泉水一共有多少瓶？</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p50-scene.png" alt="两个学生在数矿泉水箱，每箱 24 瓶" style="width:55%"></figure>
-<figure class="fig"><img src="img/math-g3a/p50-vert.png" alt="24×9＝216：个位 9×4＝36 写 6 进 3，十位 9×2＝18 加进位 3 得 21；右侧用 20×9=180、30×9=270 判断得数在 180 和 270 之间" style="width:83%"></figure>
+<figure class="fig"><img src="img/math-g3a/p50-scene.webp" alt="两个学生在数矿泉水箱，每箱 24 瓶" style="width:55%"></figure>
+<figure class="fig"><img src="img/math-g3a/p50-vert.webp" alt="24×9＝216：个位 9×4＝36 写 6 进 3，十位 9×2＝18 加进位 3 得 21；右侧用 20×9=180、30×9=270 判断得数在 180 和 270 之间" style="width:83%"></figure>
 <p class="think">试一试：326×8＝<span class="blank"></span></p>
-<figure class="fig"><img src="img/math-g3a/p50-trial.png" alt="326×8 的竖式框架：个位已写 8，百位、十位、个位前面的三个方框待填" style="width:20%"></figure>
+<figure class="fig"><img src="img/math-g3a/p50-trial.webp" alt="326×8 的竖式框架：个位已写 8，百位、十位、个位前面的三个方框待填" style="width:20%"></figure>
 <p class="sub">讨论：多位数乘一位数的乘法怎样计算？</p>
 <div class="box explore"><div class="tag">计算法则</div>
 <ol class="rules"><li>从个位起，用一位数依次乘多位数的每一位。</li><li>哪一位乘得的积满几十，就向前一位进几。</li></ol>
@@ -559,7 +589,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <p>列竖式计算。</p><div class="grid4"><span>48×7</span><span>64×8</span><span>137×6</span><span>179×4</span></div>
 </div>
 <div class="example"><p><span class="no">4</span><span class="stem">7 个盘子里一共有多少个桃子？</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p54-scene.png" alt="七只猴子守着七个空盘子" style="width:77%"></figure>
+<figure class="fig"><img src="img/math-g3a/p54-scene.webp" alt="七只猴子守着七个空盘子" style="width:77%"></figure>
 <p class="lab">小红用加法算：</p><p class="eqline">0＋0＋0＋0＋0＋0＋0＝0（个）</p><p class="lab">小明用乘法算：</p><p class="eqline">0×7＝0（个）　　7×0＝0（个）</p>
 <p class="lab">想一想：</p><div class="grid3"><span>0×3＝</span><span>9×0＝</span><span>0×0＝</span></div>
 <div class="box explore"><div class="tag">结论</div>
@@ -571,18 +601,18 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="example"><p><span class="no">5</span><span class="stem">运动场的看台分为 8 个区，每个区有 604 个座位。运动场一共有多少个座位？</span></p></div>
 <p class="sol">604×8＝</p>
 <p class="side">600×8＝4800，应该比 4800 个多一些。</p>
-<figure class="fig"><img src="img/math-g3a/p55-vert5.png" alt="竖式 604×8，十位留空，红箭头问「十位上写几？」" style="width:22%"></figure>
+<figure class="fig"><img src="img/math-g3a/p55-vert5.webp" alt="竖式 604×8，十位留空，红箭头问「十位上写几？」" style="width:22%"></figure>
 <div class="box think"><div class="tag">做一做</div>
 <p>1. 把乘得的积填在下面的空格里。</p><table class="qtable"><tr><th>×</th><th>106</th><th>205</th><th>207</th><th>408</th><th>396</th><th>657</th></tr><tr><th>4</th><td></td><td></td><td></td><td></td><td></td><td></td></tr></table><p>2. 列竖式计算。</p><div class="grid4"><span>420×6</span><span>370×5</span><span>130×9</span><span>260×7</span></div>
 </div>
 <div class="example"><p><span class="no">6</span><span class="stem">学校图书室买了 3 套科普丛书，每套 280 元。一共花了多少钱？</span></p></div>
 <p class="sol">280×3＝</p>
-<figure class="fig"><img src="img/math-g3a/p55-two.png" alt="两种写法：小明这样写是 280×3 满位算；还可以这样写把末尾的 0 单列，先算 28×3＝84，再添 0" style="width:78%"></figure>
+<figure class="fig"><img src="img/math-g3a/p55-two.webp" alt="两种写法：小明这样写是 280×3 满位算；还可以这样写把末尾的 0 单列，先算 28×3＝84，再添 0" style="width:78%"></figure>
 <div class="example"><p><span class="no">7</span><span class="stem">学校组织 987 名学生去植物园参观，每张门票 8 元。8000 元买门票够不够？</span></p></div>
 <p class="sub">阅读理解</p>
 <p>知道了学生人数和门票价格，要解决「8000 元买门票够不够」的问题。</p>
 <p class="sub">分析解答</p>
-<figure class="fig"><img src="img/math-g3a/p56-solve.png" alt="左边用竖式算出 987×8＝7896，7896＜8000；右边把 987 看成 1000，8×987＜8000" style="width:92%"></figure>
+<figure class="fig"><img src="img/math-g3a/p56-solve.webp" alt="左边用竖式算出 987×8＝7896，7896＜8000；右边把 987 看成 1000，8×987＜8000" style="width:92%"></figure>
 <p>答：8000 元买门票够了。</p>
 <p class="sub">回顾反思</p>
 <p class="side">有时用估算就能很方便地解决问题。</p>
@@ -600,4 +630,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 </article>
 </div>
 <div class="page-note">第五单元（教材第 43–51 页）</div>
+
+
+
+
 </body></html>

@@ -126,6 +126,27 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
 .drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
 .drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -318,6 +339,15 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
 
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
@@ -519,7 +549,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="example"><p><span class="no">4</span><span class="stem">剪纸小组要剪 96 张窗花。第一天剪了 14 张，第二天剪了 15 张，还剩多少张没剪？</span></p></div>
 <h2 class="sub">阅读理解</h2>
 <p class="side">我画线段图表示已知条件和问题。</p>
-<figure class="fig"><img src="img/math-g3a/p17-line.png" alt="96 张窗花的线段图：先剪 14 张、再剪 15 张，剩下的 ? 张" style="width:54%"></figure>
+<figure class="fig"><img src="img/math-g3a/p17-line.webp" alt="96 张窗花的线段图：先剪 14 张、再剪 15 张，剩下的 ? 张" style="width:54%"></figure>
 <p class="figcap">整条线段表示 96 张，左边两段是 14 张、15 张，右边是要求的部分。</p>
 <h2 class="sub">分析解答</h2>
 <p class="side">我用总数先减去第一天剪的数量，再减去第二天剪的数量。</p>
@@ -541,9 +571,9 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="example"><p><span class="no">5</span><span class="stem">在劳动课上，小明做了 8 朵花，小红做的比小明少 3 朵，小军做的是小红的 2 倍。小军做了多少朵花？</span></p></div>
 <h2 class="sub">阅读理解</h2>
 <p class="side">我画线段图表示已知条件和问题。</p>
-<figure class="fig"><img src="img/math-g3a/p18-line.png" alt="小明 8 朵、小红少 3 朵、小军是小红的 2 倍的线段图" style="width:53%"></figure>
+<figure class="fig"><img src="img/math-g3a/p18-line.webp" alt="小明 8 朵、小红少 3 朵、小军是小红的 2 倍的线段图" style="width:53%"></figure>
 <h2 class="sub">分析解答</h2>
-<figure class="fig"><img src="img/math-g3a/p18-map.png" alt="例5 的两种思路：左图从条件推到问题，右图从问题找回条件" style="width:95%"></figure>
+<figure class="fig"><img src="img/math-g3a/p18-map.webp" alt="例5 的两种思路：左图从条件推到问题，右图从问题找回条件" style="width:95%"></figure>
 <p>两种思考方法都是先求出小红做的朵数。</p>
 <div class="deng"><p>8－3＝5（朵）</p><p>5×2＝10（朵）</p></div>
 <p>综合算式：（8－3）×2</p>
@@ -567,14 +597,14 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="box think"><div class="tag">做一做</div>
 <p><span class="qno">1</span>书店一共进了 80 本童话书。上一周卖了 25 本，这一周卖了 38 本，还剩多少本？</p>
 <p><span class="qno">2</span>学校举行篮球比赛，比赛分为上半场和下半场。</p>
-<figure class="fig" style="width:92%"><img class="card" src="img/math-g3a/p20-q2.png" alt="记分牌上蓝队 42 分、红队 38 分，两名同学在说上下半场的得分情况"></figure>
+<figure class="fig" style="width:92%"><img class="card" src="img/math-g3a/p20-q2.webp" alt="记分牌上蓝队 42 分、红队 38 分，两名同学在说上下半场的得分情况"></figure>
 <p>上半场红队得了多少分？</p>
 <p><span class="qno">3</span>王大伯家原来有 13 只兔子，又买来 11 只。将这些兔子平均放入 8 个笼子里，每个笼子里放几只？</p>
 <p><span class="qno">4</span>小丽买了 1 支自动铅笔和 4 个笔记本，一共用了 19 元。每支自动铅笔 3 元，每个笔记本多少钱？</p>
-<figure class="fig" style="width:40%"><img class="card" src="img/math-g3a/p20-pencil.png" alt="自动铅笔 3 元，笔记本价钱待求"></figure>
+<figure class="fig" style="width:40%"><img class="card" src="img/math-g3a/p20-pencil.webp" alt="自动铅笔 3 元，笔记本价钱待求"></figure>
 <p><span class="qno">5</span>每条毛巾 12 元，现在有促销活动，每条便宜 3 元。妈妈买了 3 条毛巾，需要付多少钱？</p>
 <p><span class="qno">6</span>王阿姨去买菜。</p>
-<figure class="fig" style="width:54%"><img class="card" src="img/math-g3a/p20-veg.png" alt="三把蔬菜分别是 3 元/把、4 元/把、5 元/把"></figure>
+<figure class="fig" style="width:54%"><img class="card" src="img/math-g3a/p20-veg.webp" alt="三把蔬菜分别是 3 元/把、4 元/把、5 元/把"></figure>
 <p class="sub">（1）说一说算式（4＋3）×2 表示什么意思。</p>
 <p class="sub">（2）请你提出其他数学问题并解答。</p>
 </div>
@@ -588,4 +618,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 </article>
 </div>
 <div class="page-note">第二单元（教材第 6–19 页）</div>
+
+
+
+
 </body></html>

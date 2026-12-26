@@ -126,6 +126,27 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
 .drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
 .drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -318,6 +339,15 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
 
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
@@ -517,41 +547,41 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="sec-meta">三年级上册 · 第一单元 观察物体 · 教材 第 1–4 页</div>
 
 <p>下面左边的四幅图分别是谁看到的？为什么他们看到的样子不同？</p>
-<div class="figrow"><figure><img src="img/math-g3a/p1-panda.png" alt=""></figure><figure><img src="img/math-g3a/p1-scene.png" alt=""></figure></div><p class="subrow"><span>从不同方向看到的熊猫</span><span>小明、小红、小丽、小亮在看熊猫玩具</span></p>
+<div class="figrow"><figure><img src="img/math-g3a/p1-panda.webp" alt=""></figure><figure><img src="img/math-g3a/p1-scene.webp" alt=""></figure></div><p class="subrow"><span>从不同方向看到的熊猫</span><span>小明、小红、小丽、小亮在看熊猫玩具</span></p>
 <div class="concl">从不同方向看到的形状是不同的。</div>
 <div class="example"><p><span class="no">1</span><span class="stem">下面右边的三幅图分别是谁看到的？</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p1-q1b.png" alt="三个孩子围桌看一个长方体，右边三幅图分别是他们看到的形状" style="width:92%"></figure>
+<figure class="fig"><img src="img/math-g3a/p1-q1b.webp" alt="三个孩子围桌看一个长方体，右边三幅图分别是他们看到的形状" style="width:92%"></figure>
 <p>再照上面的样子观察一下长方体、圆柱和球。</p>
 <div class="example"><p><span class="no">2</span><span class="stem">说一说，猜一猜。</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p2-q2.png" alt="桌面上摆着长方体、圆柱、球和一个正方体" style="width:42%"></figure>
+<figure class="fig"><img src="img/math-g3a/p2-q2.webp" alt="桌面上摆着长方体、圆柱、球和一个正方体" style="width:42%"></figure>
 <p class="side">我观察一个立体图形，看到的一个面是正方形。</p>
 <p class="side">可能是正方体，因为正方体的面都是正方形。也可能是……</p>
 <div class="box think"><div class="tag">做一做</div>
 <p><span class="qno">1</span>填一填。</p>
-<figure class="fig" style="width:52%"><img src="img/math-g3a/p2-cube.png" alt="写着 5、1、3 的正方体，小明、小红、小亮从不同方向看"></figure>
+<figure class="fig" style="width:52%"><img src="img/math-g3a/p2-cube.webp" alt="写着 5、1、3 的正方体，小明、小红、小亮从不同方向看"></figure>
 <p class="side">正方体相对两个面上的数，和是 7。</p>
 <p>小明看到的数是（　　）。</p>
 <p>小红看到的数是（　　）。</p>
 <p>小亮看到的数是（　　）。</p>
 <p><span class="qno">2</span>下面右边的三幅图分别是谁看到的？</p>
-<figure class="fig" style="width:86%"><img src="img/math-g3a/p2-q2b.png" alt="三个孩子从不同方向看桌上的红绿方块，右边三幅图分别是他们看到的"></figure>
+<figure class="fig" style="width:86%"><img src="img/math-g3a/p2-q2b.webp" alt="三个孩子从不同方向看桌上的红绿方块，右边三幅图分别是他们看到的"></figure>
 </div>
 <div class="example"><p><span class="no">3</span><span class="stem">把长方体纸盒剪开，平铺在桌面上。</span></p></div>
 <aside class="note"><b>注意：</b>每个面都至少有一条边和其他的面相连。</aside>
 <p>（1）需要剪开几条边？想一想，描一描。</p>
 <p class="side">这个纸盒只要剪开一条边就可以了。</p>
 <p class="side">这个纸盒需要剪开……</p>
-<figure class="fig"><img src="img/math-g3a/p3-cut.png" alt="沿一条边把纸盒剪开的两张照片" style="width:68%"></figure>
-<figure class="fig"><img src="img/math-g3a/p3-box.png" alt="一个没有开口的长方体纸盒" style="width:19%"></figure>
+<figure class="fig"><img src="img/math-g3a/p3-cut.webp" alt="沿一条边把纸盒剪开的两张照片" style="width:68%"></figure>
+<figure class="fig"><img src="img/math-g3a/p3-box.webp" alt="一个没有开口的长方体纸盒" style="width:19%"></figure>
 <p>这个纸盒没有开口，需要剪开几条边？</p>
 <p>（2）剪一剪，说一说。</p>
-<figure class="fig"><img src="img/math-g3a/p3-stand.png" alt="立着的长方体纸盒" style="width:18%"></figure>
+<figure class="fig"><img src="img/math-g3a/p3-stand.webp" alt="立着的长方体纸盒" style="width:18%"></figure>
 <p class="side">要把接缝处多余的部分剪掉哟！</p>
-<figure class="fig"><img src="img/math-g3a/p3-flat.png" alt="两个同样的纸盒剪开后平铺得到的两种展开图" style="width:58%"></figure>
+<figure class="fig"><img src="img/math-g3a/p3-flat.webp" alt="两个同样的纸盒剪开后平铺得到的两种展开图" style="width:58%"></figure>
 <p class="side">都有三组相同的面，每组中的两个面都不相连。</p>
 <p class="side">这两个同样的纸盒，剪开的边不同，得到的图形也不同。</p>
 <p>（3）你能在剪开后的图形上找到原来纸盒上的 6 个面吗？想一想，说一说。</p>
-<figure class="fig"><img src="img/math-g3a/p4-front.png" alt="在展开图上先标出“前”看到的面，再围起来验证，“后”与“前”相对" style="width:90%"></figure>
+<figure class="fig"><img src="img/math-g3a/p4-front.webp" alt="在展开图上先标出“前”看到的面，再围起来验证，“后”与“前”相对" style="width:90%"></figure>
 <p class="side">我先确定从“前面”看到的那个面，再围起来看一看……</p>
 <p class="side">“后”与“前”相对，应该写在……</p>
 <div class="box think"><div class="tag">做一做</div>
@@ -559,8 +589,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 </div>
 <h2 class="practice">练习一</h2>
 <p><span class="qno">1</span>下面各幅图分别是从哪个位置看到的？把相应的序号填在括号里。</p>
-<figure class="fig"><img src="img/math-g3a/p4-tea.png" alt="茶壶和两个茶杯，①从前面看、②从上面看、③从右面看" style="width:51%"></figure>
-<figure class="fig"><img src="img/math-g3a/p4-tea2.png" alt="从三个位置看到的三幅图，下面待填序号" style="width:96%"></figure>
+<figure class="fig"><img src="img/math-g3a/p4-tea.webp" alt="茶壶和两个茶杯，①从前面看、②从上面看、③从右面看" style="width:51%"></figure>
+<figure class="fig"><img src="img/math-g3a/p4-tea2.webp" alt="从三个位置看到的三幅图，下面待填序号" style="width:96%"></figure>
 <p class="sub">（　　）　　　　　（　　）　　　　　（　　）</p>
 
 <div class="unit-nav">
@@ -570,4 +600,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 </article>
 </div>
 <div class="page-note">第一单元（教材第 1–4 页）</div>
+
+
+
+
 </body></html>

@@ -126,6 +126,27 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
 .drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
 .drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -318,6 +339,15 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
 
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
@@ -517,33 +547,33 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="sec-meta">三年级上册 · 第七单元 线和角 · 教材 第 66–68 页</div>
 
 <p>在生活中，我们经常看到各种角。</p>
-<figure class="fig"><img src="img/math-g3a/p71-real.png" alt="剪刀、钟面、三角尺三件实物，红色箭头分别指向从它们身上抽象出的三个角" style="width:79%"></figure>
+<figure class="fig"><img src="img/math-g3a/p71-real.webp" alt="剪刀、钟面、三角尺三件实物，红色箭头分别指向从它们身上抽象出的三个角" style="width:79%"></figure>
 <p>从一个点引出两条射线得到的图形是<em>角</em>。这个点是角的<em>顶点</em>，这两条射线是角的两条<em>边</em>。</p>
-<figure class="fig"><img src="img/math-g3a/p71-part.png" alt="一个角：顶点处有两条边，角内标着 1，顶点、两条边分别用文字标出" style="width:38%"></figure>
+<figure class="fig"><img src="img/math-g3a/p71-part.webp" alt="一个角：顶点处有两条边，角内标着 1，顶点、两条边分别用文字标出" style="width:38%"></figure>
 <p>角通常用符号“∠”来表示，上面的图里这个角可以记作“∠1”。</p>
 <p>打开折扇，看看角有什么变化。</p>
 <p class="side">张口越大，角越大。</p>
-<figure class="fig"><img src="img/math-g3a/p71-fan.png" alt="同一把折扇从合拢到张开的四连图，扇口由窄变宽" style="width:61%"></figure>
+<figure class="fig"><img src="img/math-g3a/p71-fan.webp" alt="同一把折扇从合拢到张开的四连图，扇口由窄变宽" style="width:61%"></figure>
 <div class="example"><p><span class="no">1</span><span class="stem">先画一个点，再以这个点为顶点，借助尺子向不同的方向画两条射线，就画出一个角。</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p71-draw.png" alt="画角两步：先画一个点，再从这点出发画出两条射线" style="width:61%"></figure>
+<figure class="fig"><img src="img/math-g3a/p71-draw.webp" alt="画角两步：先画一个点，再从这点出发画出两条射线" style="width:61%"></figure>
 <p class="step">做一做</p>
 <p>指一指哪里有角。</p>
-<figure class="fig"><img src="img/math-g3a/p72-objects.png" alt="折纸船、少年宫路牌、三角形警示牌三件实物" style="width:80%"></figure>
-<figure class="fig"><img src="img/math-g3a/p72-rights.png" alt="三角尺的直角、椅子的直角、体操凳的直角，都用红线标出" style="width:79%"></figure>
+<figure class="fig"><img src="img/math-g3a/p72-objects.webp" alt="折纸船、少年宫路牌、三角形警示牌三件实物" style="width:80%"></figure>
+<figure class="fig"><img src="img/math-g3a/p72-rights.webp" alt="三角尺的直角、椅子的直角、体操凳的直角，都用红线标出" style="width:79%"></figure>
 <p>上面用红线标出的角都是<em>直角</em>。</p>
 <p class="side">每个三角尺上都有一个直角。</p>
 <p>要知道一个角是不是直角，可以用三角尺上的直角比一比。</p>
 <p>你能用纸折一个直角吗？</p>
-<figure class="fig"><img src="img/math-g3a/p72-fold.png" alt="用一张圆纸折出直角的三步：对折一次，再对折一次，展开一角就是直角" style="width:75%"></figure>
+<figure class="fig"><img src="img/math-g3a/p72-fold.webp" alt="用一张圆纸折出直角的三步：对折一次，再对折一次，展开一角就是直角" style="width:75%"></figure>
 <div class="example"><p><span class="no">2</span><span class="stem">可以用三角尺画直角。</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p72-drawright.png" alt="用三角尺画直角三步：先画一个点，把三角尺的直角顶点对准这个点，沿两条直角边画出直角并标上直角符号" style="width:71%"></figure>
+<figure class="fig"><img src="img/math-g3a/p72-drawright.webp" alt="用三角尺画直角三步：先画一个点，把三角尺的直角顶点对准这个点，沿两条直角边画出直角并标上直角符号" style="width:71%"></figure>
 <p class="step">做一做</p>
 <p class="sub">（1）课桌面可以看作什么图形？这个图形中有直角吗？</p>
 <p class="sub">（2）数一数下面的图形中各有几个直角。</p>
-<figure class="fig"><img src="img/math-g3a/p73-shapes.png" alt="长方形、正方形、直角三角形三个图形" style="width:80%"></figure>
+<figure class="fig"><img src="img/math-g3a/p73-shapes.webp" alt="长方形、正方形、直角三角形三个图形" style="width:80%"></figure>
 <div class="example"><p><span class="no">3</span><span class="stem">用三角尺上的直角比一比。</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p73-flag.png" alt="中国少年先锋队中队旗与红领巾，上面标出需要比较的角" style="width:84%"></figure>
-<figure class="fig"><img src="img/math-g3a/p73-three.png" alt="三组对比：锐角比直角小、直角、钝角比直角大，每组都用三角尺的直角叠放比较" style="width:71%"></figure>
+<figure class="fig"><img src="img/math-g3a/p73-flag.webp" alt="中国少年先锋队中队旗与红领巾，上面标出需要比较的角" style="width:84%"></figure>
+<figure class="fig"><img src="img/math-g3a/p73-three.webp" alt="三组对比：锐角比直角小、直角、钝角比直角大，每组都用三角尺的直角叠放比较" style="width:71%"></figure>
 <div class="concl"><b>锐角</b>比直角小，<b>钝角</b>比直角大。</div>
 <p>找一找哪些物体上有锐角、直角或钝角。</p>
 <p class="side">每个三角尺上都有两个锐角……</p>
@@ -560,4 +590,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 </article>
 </div>
 <div class="page-note">第七单元（教材第 66–68 页）</div>
+
+
+
+
 </body></html>

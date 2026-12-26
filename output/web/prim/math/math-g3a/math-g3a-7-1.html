@@ -126,6 +126,27 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
 .drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
 .drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -318,6 +339,15 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
 
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
@@ -517,7 +547,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="sec-meta">三年级上册 · 第七单元 线和角 · 教材 第 61–64 页</div>
 
 <p>一根拉紧的线，绷紧的弦，都可以看作线段。</p>
-<figure class="fig"><img src="img/math-g3a/p66-cord.png" alt="两只手拉紧的一根线，以及一张绷紧了弦的弓" style="width:71%"></figure>
+<figure class="fig"><img src="img/math-g3a/p66-cord.webp" alt="两只手拉紧的一根线，以及一张绷紧了弦的弓" style="width:71%"></figure>
 <p>线段有两个端点，可以分别用大写字母 A、B 表示。</p>
 <svg class="geo" viewBox="0 0 320 62" width="320" height="62" role="img"
  aria-label="线段 AB：线段有两个端点 A、B">
@@ -537,7 +567,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <text x="196" y="48" text-anchor="middle">B</text>
 </svg>
 <p>射线可以用它的一个端点和它上面的另一个点来表示，上面的图可以记作射线 AB。</p>
-<figure class="fig"><img src="img/math-g3a/p66-beam.png" alt="夜景中城市上空交错射出的蓝色光束" style="width:48%"></figure>
+<figure class="fig"><img src="img/math-g3a/p66-beam.webp" alt="夜景中城市上空交错射出的蓝色光束" style="width:48%"></figure>
 <p class="side">像图中这样的光束就可以看作射线。</p>
 <p>把线段向两端无限延伸，就得到<em>直线</em>。直线没有端点，是无限长的。</p>
 <svg class="geo" viewBox="0 0 320 62" width="320" height="62" role="img"
@@ -559,29 +589,29 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <table class="qtable plain"><tr><td><b>名称</b></td><td><b>端点</b></td><td><b>能不能量出长度</b></td><td><b>表示方法</b></td></tr><tr><td>线段</td><td>两个端点</td><td>可以量出长度</td><td>线段 AB</td></tr><tr><td>射线</td><td>一个端点</td><td>不能量出长度</td><td>射线 AB</td></tr><tr><td>直线</td><td>没有端点</td><td>不能量出长度</td><td>直线 AB 或直线 <span class="ltr">l</span></td></tr></table>
 </div>
 <div class="example"><p><span class="no">1</span><span class="stem">小明上学有几条路？哪条路最近？</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p67-route.png" alt="小明上学的路线图：小明家、邮局、学校、商店四个地点，家到学校有三条路可走" style="width:61%"></figure>
+<figure class="fig"><img src="img/math-g3a/p67-route.webp" alt="小明上学的路线图：小明家、邮局、学校、商店四个地点，家到学校有三条路可走" style="width:61%"></figure>
 <div class="concl">两点间所有连线中线段最短，这条线段的长度叫作<b>两点间的距离</b>。</div>
 <p class="step">做一做</p>
 <p>下面的图形，（　　）是线段，（　　）是射线，（　　）是直线。</p>
-<figure class="fig"><img src="img/math-g3a/p67-six.png" alt="六个图形：①一条带一个端点的线 ②线段 ③一段圆弧 ④一条带两个端点的竖线 ⑤一条带一个端点的斜线 ⑥一条曲线" style="width:88%"></figure>
+<figure class="fig"><img src="img/math-g3a/p67-six.webp" alt="六个图形：①一条带一个端点的线 ②线段 ③一段圆弧 ④一条带两个端点的竖线 ⑤一条带一个端点的斜线 ⑥一条曲线" style="width:88%"></figure>
 <p>李叔叔要从家去超市，走哪条路最近？</p>
-<figure class="fig"><img src="img/math-g3a/p67-three.png" alt="家到超市的三条路：①向上绕的弧线 ②直的线段 ③向下绕的折线" style="width:58%"></figure>
+<figure class="fig"><img src="img/math-g3a/p67-three.webp" alt="家到超市的三条路：①向上绕的弧线 ②直的线段 ③向下绕的折线" style="width:58%"></figure>
 <div class="example"><p><span class="no">2</span><span class="stem">怎样比较右面两条线段的长短？</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p68-seg2.png" alt="两条线段：虚线画的 AB 与实线画的 CD，AB 略短且倾斜" style="width:39%"></figure>
+<figure class="fig"><img src="img/math-g3a/p68-seg2.webp" alt="两条线段：虚线画的 AB 与实线画的 CD，AB 略短且倾斜" style="width:39%"></figure>
 <p class="side">用尺子分别量出它们的长度，再进行比较。</p>
 <p class="side">不用尺子测量长度，还有其他办法进行比较吗？</p>
 <p>圆规是用来画圆的工具，也可以用它量出同样长度的线段。</p>
-<figure class="fig"><img src="img/math-g3a/p68-compass.png" alt="用圆规比线段长短的两步：先把有针尖的脚固定在 AB 的端点 A 上，另一只脚落在 B 处；再把针尖固定在 CD 的端点 C 上，转动后另一只脚落在 D 的右侧" style="width:88%"></figure>
+<figure class="fig"><img src="img/math-g3a/p68-compass.webp" alt="用圆规比线段长短的两步：先把有针尖的脚固定在 AB 的端点 A 上，另一只脚落在 B 处；再把针尖固定在 CD 的端点 C 上，转动后另一只脚落在 D 的右侧" style="width:88%"></figure>
 <p>线段 AB 比线段 CD 短。</p>
 <p class="side">可以记作 AB＜CD。</p>
 <p class="step">想一想</p>
 <p>像上面那样比较线段 AB 和线段 CD 的长短，点 A 与点 C 重合。</p>
-<figure class="fig"><img src="img/math-g3a/p68-coincide.png" alt="线段 AB 与线段 CD 叠在一起，点 A 与点 C 重合，点 D 落在点 B 的右侧" style="width:40%"></figure>
+<figure class="fig"><img src="img/math-g3a/p68-coincide.webp" alt="线段 AB 与线段 CD 叠在一起，点 A 与点 C 重合，点 D 落在点 B 的右侧" style="width:40%"></figure>
 <p class="sub">（1）如果点 B 与点 D 重合，那么 AB <span class="blank"></span> CD。</p>
 <p class="sub">（2）如果点 B 在点 D 的右侧，那么 AB <span class="blank"></span> CD。</p>
 <p class="step">做一做</p>
 <p>用圆规比一比下面每组线段的长短。</p>
-<figure class="fig"><img src="img/math-g3a/p69-dyz.png" alt="两组比较：（1）两条交叉的线段 AB 与 CD，下方写 AB（　）CD；（2）点 C 在上、点 D 在交点处、AB 为水平线段的图形，下方写 AB（　）CD" style="width:67%"></figure>
+<figure class="fig"><img src="img/math-g3a/p69-dyz.webp" alt="两组比较：（1）两条交叉的线段 AB 与 CD，下方写 AB（　）CD；（2）点 C 在上、点 D 在交点处、AB 为水平线段的图形，下方写 AB（　）CD" style="width:67%"></figure>
 <p style="text-align:left">在直线 <span class="ltr">l</span> 上画一条 3 厘米长的线段 AB，再画一条线段 BC，使 BC＝AB。</p>
 
 <div class="unit-nav">
@@ -593,4 +623,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 </article>
 </div>
 <div class="page-note">第七单元（教材第 61–64 页）</div>
+
+
+
+
 </body></html>
