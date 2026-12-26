@@ -1935,14 +1935,21 @@ def s86x3() -> str:
 
 
 # ══════════════════════════════════════ 8.6.2 直线与平面垂直
-def _txs(x, y, main, sub, anchor="middle", fs=26):
+def _txs(x, y, main, sub, anchor="middle", fs=26, dy=None, subfs=None):
     """带下标的标注（A₁、B₁）。Times 里没有 U+2081 的字形，直接排会变豆腐块，
-    所以拆成主轴 + 下沉小一号的副轴。"""
+    所以拆成主轴 + 下沉小一号的副轴。
+
+    dy/subfs 默认按 fs 折算（历史各图都用这套），需要贴原书小下标时可显式传
+    dy=3、subfs≈0.7fs（8.3 习题第 3 题的 A₁/B₁/C₁ 实测下沉 3px、字号 21）。
+    """
+    dy = int(round(fs * 0.34)) if dy is None else dy
+    subfs = int(round(fs * 0.72)) if subfs is None else subfs
     return ('<text x="%.0f" y="%.0f" text-anchor="%s" font-size="%d" '
             'font-family="Times New Roman,serif" font-style="italic" fill="#111" '
             'stroke="#fff" stroke-width="3" paint-order="stroke">%s'
             '<tspan dy="%d" font-size="%d">%s</tspan></text>'
-            % (x, y, anchor, fs, main, int(round(fs * 0.34)), int(round(fs * 0.72)), sub))
+            % (x, y, anchor, fs, main, dy, subfs, sub))
+
 
 
 def s869() -> str:
@@ -2733,6 +2740,10 @@ X6_SIDE = "#c2a385"
 X6_DEEP = "#b79170"
 X6_LINE = "#211f1e"
 
+X3_CREAM = "#fdf0ce"  # 8.3 习题第 4 题：圆锥侧面平涂（原图实测 253,240,206）
+X3_CYAN = "#23a8d8"   # 第 3/4 题的青色虚线（水的远棱、圆柱侧壁与椭圆），原图实测 39,168,216
+X3_MAG = "#c21a6e"    # 第 4 题的轴线洋红，原图实测 194,24,113
+
 
 def s83x2() -> str:
     """习题第 2 题：棱长 4 的正方体由 64 个单位小正方体拼成（三面各 4×4 分格）。
@@ -2915,6 +2926,99 @@ def s83x6() -> str:
     return wrap(W, H, "".join(s), "习题第 6 题 烟筒（正四棱台＋正四棱柱）")
 
 
+def s83x3x4() -> str:
+    """习题第 3、4 题：左「直三棱柱盛水」＋ 右「圆锥挖去圆柱」的共用裁图改纯 SVG。
+
+    原图 `s83-x3x4.webp`（877×384）是一张共用裁图，两个题注「（第 3 题）」「（第 4 题）」
+    也烤在位图里（页面是 `band(127,78,96,524,232,"…")`，没传 `cap_text`）。两幅都是线稿＋
+    平涂，直接按原坐标重画成一张 SVG，页面仍是一个 `band`，显示宽 474px 不变。
+
+    第 3 题：三棱柱 ABC-A₁B₁C₁ 横放，面 AA₁B₁B 水平（水就盛在这个面上），水面过 AC、BC、
+    A₁C₁、B₁C₁ 的中点。实测顶点 A(26,298.5) A₁(300,298.5) C(65.7,111.5) C₁(341,111.5)
+    B(83,230.5) B₁(356,230.5)——四个中点代回去共面（近边 M_AC-M_A₁C₁ 水平、远边与它平行），
+    与题干「水面恰好过这四个中点」自洽。水面的近边落在前脸 CC₁A₁A 上（实线），远边和左边
+    被体挡住（青虚线），右边落在右端面 A₁B₁C₁ 上（实线）。
+
+    第 4 题：圆锥 P-O，P(744,22.5)、底面椭圆心 (743.5,280.5) rx=126.5 ry=40.5；过 PO 中点
+    O′(744,151.5) 的截面为底面挖去圆柱，圆柱投影半径 65、上下椭圆 ry=20.8（=40.5×65/126.5），
+    侧壁与上下椭圆都画青虚线（都在圆锥里，被挡）。两条母线按书里的画法连到椭圆的左右极点。
+    圆锥后半个底弧黑虚线，轴线洋红虚线并在 O 处折向右侧极点。
+    """
+    W, H = 877, 384
+    s = []
+
+    def _half(cx, cy, rx, ry, a0, a1, n=48):
+        return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                 cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n)))
+                for i in range(n + 1)]
+
+    # ══ 第 3 题：三棱柱盛水
+    A, A1 = (26.0, 298.5), (300.0, 298.5)
+    C, C1 = (65.7, 111.5), (341.0, 111.5)
+    B, B1 = (83.0, 230.5), (356.0, 230.5)
+    MAC = ((A[0] + C[0]) / 2.0, (A[1] + C[1]) / 2.0)          # 46, 205
+    MA1C1 = ((A1[0] + C1[0]) / 2.0, (A1[1] + C1[1]) / 2.0)    # 320.5, 205
+    MBC = ((B[0] + C[0]) / 2.0, (B[1] + C[1]) / 2.0)          # 74.4, 171
+    MB1C1 = ((B1[0] + C1[0]) / 2.0, (B1[1] + C1[1]) / 2.0)    # 348.5, 171
+
+    # 水的三块：水面（近边到远边的平行四边形）、前脸水面以下、右端面水面以下
+    s.append(_pg([MAC, MA1C1, MB1C1, MBC], SUM_BLUE, 0, fill=SUM_BLUE))
+    s.append(_pg([MAC, MA1C1, A1, A], SUM_BLUE, 0, fill=SUM_BLUE))
+    s.append(_pg([MA1C1, MB1C1, B1, A1], SUM_BLUE, 0, fill=SUM_BLUE))
+
+    for a, b in ((C, C1), (C, A), (C1, A1), (C1, B1), (B1, A1), (A, A1),
+                 (MAC, MA1C1), (MA1C1, MB1C1)):
+        s.append(_ln(a, b, INK, 2.6))
+    for a, b in ((C, B), (A, B), (B, B1), (MBC, MB1C1), (MBC, MAC)):
+        s.append(_ln(a, b, X3_CYAN, 2.4, "13 9"))
+
+    s.append(_tx(53, 119, "C", "middle", 30))
+    s.append(_txs(362, 122, "C", "1", "middle", 30, dy=3, subfs=21))
+    s.append(_tx(70, 236, "B", "middle", 30))
+    s.append(_txs(377, 241, "B", "1", "middle", 30, dy=3, subfs=21))
+    s.append(_tx(14, 313, "A", "middle", 30))
+    s.append(_txs(314, 314, "A", "1", "middle", 30, dy=3, subfs=21))
+
+    # ══ 第 4 题：圆锥挖去圆柱
+    P, O, Op = (744.0, 22.5), (744.0, 280.5), (744.0, 151.5)
+    CX, CY, RX, RY = 743.5, 280.5, 126.5, 40.5
+    LCX, RCX = 679.0, 809.0          # 圆柱两壁
+    CRX, CRY = 65.0, 20.8            # 圆柱椭圆
+
+    # 圆锥：底面椭圆整块米黄 + 母线围出的侧面
+    s.append(_ellfill(CX, CY, RX, RY, X3_CREAM))
+    s.append(_pg([P] + _half(CX, CY, RX, RY, 0, 180), X3_CREAM, 0, fill=X3_CREAM))
+    # 圆柱：上椭圆整块灰 + 两壁围出的内壁
+    s.append(_ellfill(744, 151.5, CRX, CRY, SUM_GRY))
+    s.append(_pg([(LCX, 151.5), (RCX, 151.5)] + _half(744, 280.5, CRX, CRY, 0, 180),
+                 SUM_GRY, 0, fill=SUM_GRY))
+
+    s.append(_arc(CX, CY, RX, RY, 0, 180, INK, 2.8))            # 底面椭圆前弧
+    s.append(_arc(CX, CY, RX, RY, 180, 360, INK, 2.6, "9 8"))   # 后弧被圆柱挡住
+    s.append(_ln(P, (CX - RX, CY), INK, 2.8))
+    s.append(_ln(P, (CX + RX, CY), INK, 2.8))
+    s.append(_arc(744, 151.5, CRX, CRY, 0, 180, X3_CYAN, 2.6))
+    s.append(_arc(744, 151.5, CRX, CRY, 180, 360, X3_CYAN, 2.4, "10 8"))
+    s.append(_arc(744, 280.5, CRX, CRY, 0, 180, X3_CYAN, 2.4, "10 8"))
+    s.append(_arc(744, 280.5, CRX, CRY, 180, 360, X3_CYAN, 2.4, "10 8"))
+    s.append(_ln((LCX, 151.5), (LCX, 280.5), X3_CYAN, 2.4, "10 8"))
+    s.append(_ln((RCX, 151.5), (RCX, 280.5), X3_CYAN, 2.4, "10 8"))
+    s.append(_ln(P, O, X3_MAG, 2.4, "10 7"))
+    s.append(_ln(O, (CX + RX, CY), X3_MAG, 2.4, "10 7"))
+    s.append(_dot(744, 151.5, 3.6))
+    s.append(_dot(744, 280.5, 3.6))
+
+    s.append(_tx(731, 22, "P", "middle", 30))
+    s.append(_tx(723, 163, "O′", "middle", 30))
+    s.append(_tx(723, 292, "O", "middle", 30))
+
+    # ══ 两个题注（烤在位图里的，按原位置重排）
+    s.append(_tx(205.5, 375, "（第 3 题）", "middle", 29, False))
+    s.append(_tx(744, 375, "（第 4 题）", "middle", 29, False))
+
+    return wrap(W, H, "".join(s), "习题第 3 题 直三棱柱盛水 / 第 4 题 圆锥挖去圆柱")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
@@ -2932,7 +3036,8 @@ def main() -> None:
             ("s82-10.svg", s8210()), ("s82-2.svg", s822()), ("s82-5.svg", s825()),
             ("s82-4.svg", s824()),
             ("s83-1.svg", s831()), ("s83-x2.svg", s83x2()), ("s83-x1x2.svg", s83x1x2()),
-            ("s83-x6.svg", s83x6()), ("s84-3.svg", s843()), ("s84-4.svg", s844()),
+            ("s83-x6.svg", s83x6()), ("s83-x3x4.svg", s83x3x4()),
+            ("s84-3.svg", s843()), ("s84-4.svg", s844()),
             ("s84-14.svg", s8414()), ("s84-17.svg", s8417()), ("s84-11.svg", s8411()),
             ("s85-1.svg", s851()), ("s85-12.svg", s8512()),
             ("s85-13.svg", s8513()), ("s85-17.svg", s8517()),
