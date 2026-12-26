@@ -1188,6 +1188,9 @@ def _crop(page, rect, name, scale=3, pad=6, clean=False):
     import pymupdf as fitz
     from PIL import Image
 
+    if name.endswith(".svg"):
+        # 手画矢量图直接引用，不必回 PDF 裁一遍（rect 只作语义上的原图位置留档）
+        return "img/" + name
     pm = doc()[page - 1].get_pixmap(clip=fitz.Rect(*rect), matrix=fitz.Matrix(scale, scale))
     im = Image.open(io.BytesIO(pm.tobytes("png"))).convert("RGB")
     if clean:
@@ -16740,11 +16743,13 @@ def _reshape_1321(blocks):
         """并排两图（各 30%，各自带图注）。a/b = (page, rect, name, cap)。"""
         cells = []
         for page, rect, name, cap in (a, b):
-            cells.append('<span style="display:inline-block;width:30%%;vertical-align:top;'
-                         'margin:0 2%%;text-align:center"><img src="%s" alt="教材插图" '
+            src = ("img/" + name) if name.endswith(".svg") \
+                else _crop(page, rect, name, pad=0, clean=True)
+            cells.append('<span style="display:inline-block;width:44%%;vertical-align:top;'
+                         'margin:0 1%%;text-align:center"><img src="%s" alt="教材插图" '
                          'style="width:100%%">'
                          '<p class="figcap" style="display:block;margin:.4em 0 0">%s</p></span>'
-                         % (_crop(page, rect, name, pad=0, clean=True), cap))
+                         % (src, cap))
         raw('<div class="fig" style="text-align:center;margin:.6em 0 1em">%s</div>'
             % "".join(cells))
 
@@ -16801,8 +16806,8 @@ def _reshape_1321(blocks):
           "动点 %s 满足什么几何条件？两圆交点的轨迹是什么形状？"
           % (abs2(A_, B_), abs2(F1, F2), abs2(P_, A_), abs2(P_, B_), P_, A_, B_, M_))
     explore("<p>%s</p><p>%s</p><p>%s</p>" % (e1, e2, e3))
-    pair((123, (74, 476, 262, 566), "s321a.png", "图 3.2-1"),
-         (123, (300, 476, 490, 566), "s321b.png", "图 3.2-2"))
+    pair((123, (74, 476, 262, 566), "s321a.svg", "图 3.2-1"),
+         (123, (300, 476, 490, 566), "s321b.svg", "图 3.2-2"))
     para("我们发现，在 %s&lt;%s≤%s＋%s 的条件下，点 %s 在线段 %s%s 外运动时，当点 %s "
          "靠近定点 %s 时，%s−%s＝%s；当点 %s 靠近定点 %s 时，%s−%s＝%s．总之，点 %s 与"
          "两个定点 %s，%s 距离的差的绝对值 %s 是一个常数（%s&lt;%s）．这时，两圆交点的"
@@ -16828,7 +16833,7 @@ def _reshape_1321(blocks):
          "(%s，0)，又设 %s−%s＝2%s（%s 为大于 0 的常数，%s&lt;%s）．"
          % (abs2(F1, F2), F1, F2, X, abs2(F1, F2), Y, O_, X, Y, M_, X, Y, c_, c_,
             F1, F2, c_, c_, abs2(M_, F1), abs2(M_, F2), a_, a_, a_, c_))
-    fig(124, (424, 190, 534, 307), "s321c.png", "图 3.2-3", w=28, float_=True)
+    fig(124, (424, 190, 534, 307), "s321c.svg", "图 3.2-3", w=28, float_=True)
     para("由双曲线的定义，双曲线就是下列点的集合：")
     eq("%s＝｛%s | ｜%s%s｜−｜%s%s｜＝2%s，0&lt;2%s&lt;%s｝．"
        % (P_, M_, M_, F1, M_, F2, a_, a_, abs2(F1, F2)))
@@ -16865,7 +16870,7 @@ def _reshape_1321(blocks):
     para("如图 3.2-4，双曲线的焦距为 2%s，焦点分别是 %s(0，−%s)，%s(0，%s)，%s，%s "
          "的意义同上，这时双曲线的方程是"
          % (c_, F1, c_, F2, c_, a_, b_))
-    fig(125, (416, 128, 524, 272), "s321d.png", "图 3.2-4", w=26, float_=True)
+    fig(125, (416, 128, 524, 272), "s321d.svg", "图 3.2-4", w=26, float_=True)
     eq("%s−%s＝1（%s&gt;0，%s&gt;0），" % (frp(sq(Y), sq(a_)), frp(sq(X), sq(b_)), a_, b_))
     para("这个方程也是双曲线的标准方程．")
     raw('<div style="clear:both"></div>')
@@ -16889,7 +16894,7 @@ def _reshape_1321(blocks):
         % (A_, B_, A_, B_, A_, B_, A_, B_, B_))
     sol("如图 3.2-5，建立平面直角坐标系 %s%s%s，使 %s，%s 两点在 %s 轴上，并且原点 "
         "%s 与线段 %s%s 的中点重合．" % (O_, X, Y, A_, B_, X, O_, A_, B_))
-    fig(125, (412, 552, 528, 668), "s321e.png", "图 3.2-5", w=27, float_=True)
+    fig(125, (412, 552, 528, 668), "s321e.svg", "图 3.2-5", w=27, float_=True)
     para("设炮弹爆炸点 %s 的坐标为 (%s，%s)，则" % (P_, X, Y))
     eq("｜%s%s｜−｜%s%s｜＝340×2＝680，" % (P_, A_, P_, B_))
     para("即 2%s＝680，%s＝340．" % (a_, a_))
@@ -16914,7 +16919,7 @@ def _reshape_1321(blocks):
             '<figure class="fig" style="float:right;width:30%%;margin:.2em 0 .4em .9em">'
             '<img src="%s" alt="教材插图"><p class="figcap">图 3.2-6</p></figure>'
             % (A_, B_, A_, M_, B_, M_, M_, _frac("4", "9"), M_, M_,
-               _crop(126, (392, 178, 552, 262), "s321f.png", pad=0, clean=True)))
+               "img/s321f.svg"))
     raw('<div style="clear:both"></div>')
 
     # ---------------------------------------------- 练习（教材 121）

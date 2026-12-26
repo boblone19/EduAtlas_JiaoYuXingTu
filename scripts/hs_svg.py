@@ -153,6 +153,7 @@ def main() -> None:
     figs += c18_all()
     figs += c13a()
     figs += c13b()
+    figs += c13c()
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
@@ -1152,6 +1153,254 @@ def c13b():
     return [("s312a.svg", e312a()), ("s312b.svg", e312b()), ("s312c.svg", e312c()),
             ("s312d.svg", e312d()), ("s312e.svg", e312e()), ("s312g.svg", e312g()),
             ("s312h.svg", e312h()), ("s312i.svg", e312i()), ("s312j.svg", e312j())]
+
+
+# ============================================================ 13.2 双曲线
+def _hyp13(a, b, color=BLUE13, dash=None, wid=2.4, xr=None, n=56, branch=0):
+    """左右开口双曲线 x²/a² − y²/b² = 1 的两支（折线采样，屏幕坐标）。
+
+    branch=0 两支都画，1 只画右支，−1 只画左支。
+    """
+    d = ' stroke-dasharray="%s"' % dash if dash else ""
+    xr = a * 2.3 if xr is None else xr
+    out = []
+    for sgn in ((1, -1) if branch == 0 else (branch,)):
+        for vs in (1, -1):
+            pts = []
+            for i in range(n + 1):
+                x = a + (xr - a) * i / float(n)
+                y = b * (((x / a) ** 2 - 1.0) ** 0.5)
+                pts.append(p13(sgn * x, vs * y))
+            out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f"%s/>'
+                       % (" ".join("%.1f,%.1f" % q for q in pts), color, wid, d))
+    return "".join(out)
+
+
+def _hypv13(a, b, color=BLUE13, dash=None, wid=2.4, yr=None, n=56):
+    """上下开口双曲线 y²/a² − x²/b² = 1 的两支。"""
+    d = ' stroke-dasharray="%s"' % dash if dash else ""
+    yr = a * 2.3 if yr is None else yr
+    out = []
+    for sgn in (1, -1):
+        for vs in (1, -1):
+            pts = []
+            for i in range(n + 1):
+                y = a + (yr - a) * i / float(n)
+                x = b * (((y / a) ** 2 - 1.0) ** 0.5)
+                pts.append(p13(vs * x, sgn * y))
+            out.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f"%s/>'
+                       % (" ".join("%.1f,%.1f" % q for q in pts), color, wid, d))
+    return "".join(out)
+
+
+def _dl13(x, y, left, right="", fs=19, gap=92):
+    """数据面板一行：左列 left，右列 right（相对 x 偏移 92）。"""
+    o = ('<text x="%.1f" y="%.1f" font-family="Times New Roman, Times, serif" '
+         'font-size="%d" fill="%s">%s</text>' % (x, y, fs, INK13, left))
+    if right:
+        o += ('<text x="%.1f" y="%.1f" font-family="Times New Roman, Times, serif" '
+              'font-size="%d" fill="%s">%s</text>' % (x + gap, y, fs, INK13, right))
+    return o
+
+
+def _sub13(base, sub):
+    """斜体变量 + 下标（Times）。用于数据面板里的 |MF₁| 一类。"""
+    return ('<tspan font-style="italic">%s</tspan><tspan font-size="15" dy="4">%s</tspan>'
+            '<tspan font-size="21" dy="-4">%s</tspan>' % (base, sub, ""))
+
+
+def e321a() -> str:
+    """图 3.2-1：P 在 AB 上，以 F₁/F₂ 为圆心的两圆交于 M、M′，轨迹为椭圆。"""
+    S = 30.0
+    s = []
+    # 直线 l（蓝色虚线）+ 定点 A、B 与动点 P
+    s.append('<line x1="18" y1="44" x2="420" y2="44" stroke="%s" stroke-width="1.9" '
+             'stroke-dasharray="11 6"/>' % BLUE13)
+    s.append(_mtxt("l", "", 26, 28, anchor="start", fs=24))
+    Ax, Px, Bx = 150.0, 150.0 + 3.92 * S, 150.0 + 4.85 * S
+    for x in (Ax, Px, Bx):
+        s.append('<circle cx="%.1f" cy="44" r="3.4" fill="%s"/>' % (x, INK13))
+    s.append(_mtxt("A", "", Ax, 28, fs=24))
+    s.append(_mtxt("P", "", Px - 9, 28, fs=24))
+    s.append(_mtxt("B", "", Bx + 12, 28, fs=24))
+    # 焦半径相等的两圆：圆心 F₁ 半径 |PA|、圆心 F₂ 半径 |PB|
+    F1 = (290.0, 285.0)
+    F2 = (290.0 + 4.0 * S, 285.0)
+    r1 = (Px - Ax)
+    r2 = (Bx - Px)
+    s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="1.9" '
+             'stroke-dasharray="9 6"/>' % (F1[0], F1[1], r1, INK13))
+    s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="2.2"/>'
+             % (F2[0], F2[1], r2, BLUE13))
+    for p in (F1, F2):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (p[0], p[1], INK13))
+    s.append(_mtxt("F", "1", F1[0] - 26, F1[1] - 10, fs=24))
+    s.append(_mtxt("F", "2", F2[0] - 22, F2[1] + 14, fs=24))
+    # 两个交点 M、M′
+    Mx = F1[0] + 3.81 * S
+    My1 = F1[1] - 0.911 * S
+    My2 = F1[1] + 0.911 * S
+    s.append(_seg13_screen((Mx, My1), (Mx, My2), INK13, 1.7, "4 4"))
+    for yy in (My1, My2):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (Mx, yy, INK13))
+    s.append(_mtxt("M", "", Mx + 17, My1 - 6, fs=24))
+    s.append(_mtxt("M", "′", Mx + 21, My2 + 18, fs=24))
+    # 数据面板（与原截图同四行）
+    s.append(_dl13(12, 100, '<tspan font-style="italic">|PA|</tspan>=3.92',
+                   '<tspan font-style="italic">|MF</tspan><tspan font-size="14" dy="4">1</tspan>'
+                   '<tspan font-size="19" dy="-4">|</tspan>=3.92', gap=84))
+    s.append(_dl13(12, 132, '<tspan font-style="italic">|PB|</tspan>=0.93',
+                   '<tspan font-style="italic">|MF</tspan><tspan font-size="14" dy="4">2</tspan>'
+                   '<tspan font-size="19" dy="-4">|</tspan>=0.93', gap=84))
+    s.append(_dl13(12, 176, '<tspan font-style="italic">|PA|+|PB|</tspan>=4.85', gap=84))
+    s.append(_dl13(12, 210, '<tspan font-style="italic">|MF</tspan><tspan font-size="14" dy="4">1'
+                   '</tspan><tspan font-size="19" dy="-4">|+|MF</tspan>'
+                   '<tspan font-size="14" dy="4">2</tspan>'
+                   '<tspan font-size="19" dy="-4">|</tspan>=4.85', gap=84))
+    return _wrap(440, 340, "".join(s))
+
+
+def e321b() -> str:
+    """图 3.2-2：P 在 AB 外，|PA|−|PB| 为定值，两圆交点轨迹是双曲线两支。"""
+    global S13, CX13, CY13
+    S = 14.0
+    F1 = (260.0, 252.0)
+    S13, CX13, CY13 = S, F1[0], F1[1]
+    s = []
+    s.append('<line x1="18" y1="42" x2="420" y2="42" stroke="%s" stroke-width="1.9" '
+             'stroke-dasharray="11 6"/>' % BLUE13)
+    s.append(_mtxt("l", "", 26, 26, anchor="start", fs=24))
+    Ax, Px, Bx = 200.0, 200.0 + 5.97 * S, 200.0 + 5.97 * S - 1.12 * S
+    for x in (Ax, Bx, Px):
+        s.append('<circle cx="%.1f" cy="42" r="3.4" fill="%s"/>' % (x, INK13))
+    s.append(_mtxt("A", "", Ax, 26, fs=24))
+    s.append(_mtxt("B", "", Bx - 7, 26, fs=24))
+    s.append(_mtxt("P", "", Px + 13, 26, fs=24))
+    F2 = (F1[0] + 5.0 * S, F1[1])
+    r1 = (Px - Ax)
+    r2 = (Px - Bx)
+    s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="1.9" '
+             'stroke-dasharray="9 6"/>' % (F1[0], F1[1], r1, INK13))
+    s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="2.2"/>'
+             % (F2[0], F2[1], r2, BLUE13))
+    # 双曲线：2a=4.85、2c=5.0，渐近线很陡，与原教材图一致
+    a2, c2 = 4.85 / 2.0, 3.0
+    b2 = (c2 * c2 - a2 * a2) ** 0.5
+    s.append(_hyp13(a2, b2, BLUE13, wid=2.2, xr=8.0))
+    for p in (F1, F2):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (p[0], p[1], INK13))
+    s.append(_mtxt("F", "1", F1[0] - 24, F1[1] - 12, fs=24))
+    s.append(_mtxt("F", "2", F2[0] - 24, F2[1] + 16, fs=24))
+    Mx = F1[0] + 5.939 * S
+    My1 = F1[1] - 0.61 * S
+    My2 = F1[1] + 0.61 * S
+    s.append(_seg13_screen((Mx, My1), (Mx, My2), INK13, 1.7, "4 4"))
+    for yy in (My1, My2):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (Mx, yy, INK13))
+    s.append(_mtxt("M", "", Mx + 18, My1 - 8, fs=24))
+    s.append(_mtxt("M", "′", Mx + 22, My2 + 22, fs=24))
+    s.append(_dl13(12, 76, '<tspan font-style="italic">|PA|</tspan>=5.97',
+                   '<tspan font-style="italic">|MF</tspan><tspan font-size="14" dy="4">1</tspan>'
+                   '<tspan font-size="19" dy="-4">|</tspan>=5.97', gap=84))
+    s.append(_dl13(12, 106, '<tspan font-style="italic">|PB|</tspan>=1.12',
+                   '<tspan font-style="italic">|MF</tspan><tspan font-size="14" dy="4">2</tspan>'
+                   '<tspan font-size="19" dy="-4">|</tspan>=1.12', gap=84))
+    s.append(_dl13(12, 146, '<tspan font-style="italic">|PA|−|PB|</tspan>=4.85', gap=84))
+    s.append(_dl13(12, 176, '<tspan font-style="italic">|MF</tspan><tspan font-size="14" dy="4">1'
+                   '</tspan><tspan font-size="19" dy="-4">|−|MF</tspan>'
+                   '<tspan font-size="14" dy="4">2</tspan>'
+                   '<tspan font-size="19" dy="-4">|</tspan>=4.85', gap=84))
+    return _wrap(440, 340, "".join(s))
+
+
+def e321c() -> str:
+    """图 3.2-3：焦点在 x 轴的双曲线，M 到两焦点连线。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 68.0, 200.0, 168.0
+    a, b = 1.0, 0.78
+    c = (a * a + b * b) ** 0.5
+    s = [_axes13(2.62, 2.02, w=400)]
+    s.append(_hyp13(a, b, BLUE13, wid=2.4, xr=2.35))
+    F1, F2 = (-c, 0), (c, 0)
+    s.append(_dot13(F1))
+    s.append(_dot13(F2))
+    M = (1.62, b * ((1.62 / a) ** 2 - 1) ** 0.5)
+    s.append(_dot13(M))
+    s.append(_seg13(M, F1, PINK13, 1.9, dash="8 5"))
+    s.append(_seg13(M, F2, PINK13, 1.9, dash="8 5"))
+    s.append(_mtxt("F", "1", p13(*F1)[0] + 2, p13(*F1)[1] + 30))
+    s.append(_mtxt("F", "2", p13(*F2)[0] + 2, p13(*F2)[1] + 30))
+    s.append(_mtxt("M", "", p13(*M)[0] + 18, p13(*M)[1] - 2))
+    return _wrap(400, 336, "".join(s))
+
+
+def e321d() -> str:
+    """图 3.2-4：焦点在 y 轴的双曲线（上下开口），M 在左上支。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 60.0, 180.0, 200.0
+    a, b = 1.0, 0.86
+    c = (a * a + b * b) ** 0.5
+    s = [_axes13(2.62, 2.72, w=360)]
+    s.append(_hypv13(a, b, BLUE13, wid=2.4, yr=2.1))
+    F1, F2 = (0, -c), (0, c)
+    s.append(_dot13(F1))
+    s.append(_dot13(F2))
+    M = (-b * ((1.55 / a) ** 2 - 1) ** 0.5, 1.55)
+    s.append(_dot13(M))
+    s.append(_seg13(M, F1, PINK13, 1.9, dash="8 5"))
+    s.append(_seg13(M, F2, PINK13, 1.9, dash="8 5"))
+    s.append(_mtxt("F", "1", p13(*F1)[0] + 14, p13(*F1)[1] + 26))
+    s.append(_mtxt("F", "2", p13(*F2)[0] + 14, p13(*F2)[1] - 6))
+    s.append(_mtxt("M", "", p13(*M)[0] - 20, p13(*M)[1] - 2))
+    return _wrap(360, 400, "".join(s))
+
+
+def e321e() -> str:
+    """图 3.2-5：例 2 的坐标系图——A、B 在 x 轴上，P 在双曲线右支上。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 68.0, 200.0, 168.0
+    a, c = 1.0, 400.0 / 340.0
+    b = (c * c - a * a) ** 0.5
+    s = [_axes13(2.62, 2.02, w=400)]
+    s.append(_hyp13(a, b, BLUE13, wid=2.4, xr=2.35, branch=1))
+    s.append(_hyp13(a, b, BLUE13, wid=2.0, dash="9 6", xr=2.35, branch=-1))
+    A, B = (-c, 0), (c, 0)
+    s.append(_dot13(A))
+    s.append(_dot13(B))
+    P = (1.62, b * ((1.62 / a) ** 2 - 1) ** 0.5)
+    s.append(_dot13(P))
+    s.append(_seg13(P, A, PINK13, 2.0))
+    s.append(_seg13(P, B, PINK13, 2.0))
+    s.append(_mtxt("A", "", p13(*A)[0] - 4, p13(*A)[1] + 30))
+    s.append(_mtxt("B", "", p13(*B)[0] + 4, p13(*B)[1] + 30))
+    s.append(_mtxt("P", "", p13(*P)[0] + 16, p13(*P)[1] - 6))
+    return _wrap(400, 336, "".join(s))
+
+
+def e321f() -> str:
+    """图 3.2-6：A、B 在 x 轴上，AM 与 BM 的斜率之积为 4/9，交于 M。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 46.0, 168.0, 214.0
+    s = [_axes13(3.4, 2.0, w=460)]
+    A, B = (-1.0, 0.0), (1.0, 0.0)
+    m1, m2 = 0.5, 4.0 / 9.0 / 0.5
+    xm = (m2 * B[0] - m1 * A[0]) / (m2 - m1)
+    ym = m1 * (xm - A[0])
+    s.append(_seg13((-2.4, m1 * (-2.4 - A[0])), (xm + 0.42, m1 * (xm + 0.42 - A[0])), BLUE13, 2.2))
+    s.append(_seg13((0.18, m2 * (0.18 - B[0])), (xm + 0.14, m2 * (xm + 0.14 - B[0])), BLUE13, 2.2))
+    s.append(_dot13(A))
+    s.append(_dot13(B))
+    s.append(_dot13((xm, ym)))
+    s.append(_mtxt("A", "", p13(*A)[0] + 2, p13(*A)[1] + 30))
+    s.append(_mtxt("B", "", p13(*B)[0] + 2, p13(*B)[1] + 30))
+    s.append(_mtxt("M", "", p13(xm, ym)[0] + 6, p13(xm, ym)[1] - 16))
+    return _wrap(460, 300, "".join(s), bg=None)
+
+
+def c13c():
+    return [("s321a.svg", e321a()), ("s321b.svg", e321b()), ("s321c.svg", e321c()),
+            ("s321d.svg", e321d()), ("s321e.svg", e321e()), ("s321f.svg", e321f())]
+
 
 if __name__ == "__main__":
     main()
