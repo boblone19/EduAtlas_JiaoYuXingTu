@@ -1,0 +1,278 @@
+/* 教材页通用壳 —— 全站「一课一节一页」共用这一份。
+ *
+ * 取名口径：section = 教材上的「节 / 课时」，一册里最小的可读单位。
+ *
+ * 分工（与 tokens.css 同一套路，只在这里定义一次）：
+ *   ① 颜色：四个栏目色 + 纸白 + 墨色 + 线色，全部做成变量；
+ *      学科差别只允许改这组变量，不许在页面里另写色号。
+ *   ② 版式：页头 / 左栏目录 / 白纸正文卡 / 标题层级 / 段落缩进 / 图 / 表 / 例题 / 旁注 / 填空。
+ *   ③ 与学科无关。高中那 45 节页现在的样子，就是这份文件 + hs_section.css（理科专用补丁）拼出来的。
+ *
+ * 为什么四色是这四个：
+ *   它们不是设计出来的，是从人教 A 版高中数学教材的栏目底色上取的样
+ *   （观察 0.83/0.89/0.96 淡蓝、思考 0.94/0.88/0.79 淡黄、探究 0.84/0.89/0.88 淡青、归纳 淡紫灰）。
+ *   取样的目的是让页面在配色上跟教材对得上：学生翻书和看屏幕，同一种栏目是同一个颜色。
+ *   其它学科接入时保留这四个色位、只换栏目标签名（见 docs/section-page-template.md 的对位表），
+ *   不要为某个学科另造一套色 —— 那样一换册就认不出是同一套材料。
+ */
+
+:root{
+  /* —— 颜色：栏目四色（默认取人教 A 版高中数学） —— */
+  --blue:#0b63b6;          /* 主色 / 标题 / 链接 */
+  --blue-soft:#eaf4fb;     /* 观察 · 看 · 读 · 量 */
+  --blue-tag:#bfe0f4;
+  --warm-soft:#fbf4e4;     /* 思考 · 做一做 · 动手 */
+  --warm-tag:#efdfb4;
+  --warm-ink:#7a6428;
+  --green-soft:#e8f2f0;    /* 探究 · 结论 · 说一说 */
+  --green-tag:#c3ddd7;
+  --green-ink:#1f5d52;
+  --sum-soft:#eae8f2;      /* 归纳 · 整理与复习 */
+  --sum-tag:#cac7de;
+  --sum-ink:#464478;
+  --note-soft:#fffdf4;     /* 旁注小卡 */
+  --note-line:#efe0b8;
+  --tip-soft:#e8f1fa;       /* 页内提示小卡（非栏目框） */
+  --tip-line:#b9d3e6;
+  /* —— 纸与墨 —— */
+  --paper:#f6f6f8;         /* 页面底：偏冷的中性灰，衬白纸正文卡 */
+  --card:#fff;             /* 正文卡 */
+  --ink:#1b1b1f;           /* 正文 */
+  --sub:#6a6a72;
+  --line:#e3e3e8;
+  --mute:#9a9aa2;
+}
+
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+font-size:17px;line-height:1.95;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+i,.m{font-family:"Times New Roman",Times,serif;font-style:italic;padding:0 .5px}
+
+/* ── 页头 ───────────────────────────────────────────────────────────── */
+.topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;align-items:baseline;gap:14px;
+font-family:"Microsoft YaHei",sans-serif}
+.topbar b{font-size:15px;font-weight:600}.topbar span{font-size:13px;color:var(--sub)}
+.topbar b a{color:inherit}.topbar b a:hover{color:var(--blue)}
+.topbar .right{margin-left:auto;font-size:12.5px;color:var(--mute)}
+
+/* ── 骨架：左栏目录 + 正文卡 ─────────────────────────────────────────── */
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px 90px;display:grid;grid-template-columns:212px minmax(0,1fr);
+gap:44px;align-items:start}
+/* 左栏目录的样式在 section_toc.css（与单元页 prim/<uid>.html 共用一份），这里不再写 */
+article{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:44px 58px 56px;margin-top:34px}
+h1.sec{font-family:"Microsoft YaHei",sans-serif;font-size:27px;line-height:1.4;margin:0 0 6px;font-weight:600;
+color:var(--blue)}
+h1.sec .num{font-family:"Times New Roman",serif;margin-right:12px}
+.sec-meta{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#a0a0a8;margin:0 0 30px;
+letter-spacing:.04em}
+
+/* ── 正文与段落 ─────────────────────────────────────────────────────── */
+p{margin:0 0 15px;text-indent:2em;text-align:justify}
+/* 习题与练习的小问行：教材题目之间只隔半行，不沿用正文 p 的 15px 下边距 */
+p.sub{text-indent:0;padding-left:2em;margin:0 0 7px;line-height:2}
+p.sub .frac{vertical-align:middle}
+/* 二级标题（小标题 / 栏目下的分段名） */
+h2.sub{clear:right;display:flex;align-items:center;gap:16px;font-family:"Microsoft YaHei",sans-serif;
+font-size:21px;font-weight:600;margin:36px 0 14px;color:#2b2b33;line-height:1.3}
+h2.sub .num{font-family:"Times New Roman",serif;color:#3a3a44;letter-spacing:.01em}
+h2.sub .h2img{height:38px;display:block}
+/* 练习标题：教材上是蓝底白字的小标签，比小节标题低一级——左边一道色条 */
+h2.practice{display:block;clear:right;font-family:"Microsoft YaHei",sans-serif;
+font-size:15px;font-weight:600;color:#0a6b9b;letter-spacing:.18em;
+margin:30px 0 12px;padding:3px 0 3px 10px;border-left:4px solid #0a6b9b;line-height:1.2}
+/* 题号：教材上题号与题干同段，字号比正文小、颜色取栏目标题蓝 */
+span.qno{font-family:"Microsoft YaHei",sans-serif;font-weight:600;font-size:15px;color:#0a6b9b;
+margin-right:.35em}
+/* 教材三档小标题（复习巩固／综合运用／拓广探索） */
+p.grp{clear:right;font-family:"Microsoft YaHei",sans-serif;font-weight:700;font-size:15px;color:#0a4f92;
+margin:18px 0 9px;text-indent:0}
+p.grp::before{content:"◎";margin-right:8px;font-size:13px;font-weight:400}
+
+/* ── 栏目框：整宽彩底 + 左上凸出标签 ─────────────────────────────────── */
+.box{clear:right;position:relative;border-radius:3px;padding:28px 26px 18px;margin:20px 0 24px}
+.box .tag{position:absolute;left:0;top:0;font-family:"Microsoft YaHei",sans-serif;font-size:13.5px;
+font-weight:600;letter-spacing:.12em;padding:5px 18px 6px;border-radius:0 0 12px 0}
+.box .tag::before{content:"◎";margin-right:7px;font-size:12px}
+.box.observe{background:var(--blue-soft)}.box.observe .tag{background:var(--blue-tag);color:#0a4f92}
+.box.think{background:var(--warm-soft)}.box.think .tag{background:var(--warm-tag);color:var(--warm-ink)}
+.box.explore{background:var(--green-soft)}.box.explore .tag{background:var(--green-tag);color:var(--green-ink)}
+.box.sum{background:var(--sum-soft)}.box.sum .tag{background:var(--sum-tag);color:var(--sum-ink)}
+.box.explore p{margin:3px 0}
+/* 框里的图与文字高度不一致时，float 会溢出框底，所以给框自己清一次浮动 */
+.box::after{content:"";display:block;clear:both}
+.box .figside{margin-bottom:0}
+.box p:last-child{margin-bottom:0}
+
+/* 教材的「结论 / 口诀」块：细边、居中、不绕排（小学数学的 1厘米=10毫米 就这一型） */
+.concl{clear:both;margin:22px auto 26px;width:max-content;max-width:100%;background:var(--green-soft);
+border:1px solid var(--green-tag);border-radius:4px;padding:12px 44px;text-align:center;
+font-size:20px;letter-spacing:.04em;color:var(--green-ink)}
+/* 例题下的「想：……」提示行：楷体、暗红，缩在题干下面 */
+p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font-size:16px;color:#b0393c}
+
+/* ── 例题 / 解答 / 习题 ─────────────────────────────────────────────── */
+.example{clear:right;margin:26px 0 6px}
+/* 题干要绕排右边小图时，这一块不能 clear */
+.example.ph{clear:none}
+.example .no{font-family:"Microsoft YaHei",sans-serif;font-weight:600;font-size:15.5px;margin-right:9px}
+.example .stem{font-family:KaiTi,"STKaiti",serif;font-size:18px}
+.sol{margin:8px 0 0;text-indent:2em}
+.sol .lead{font-family:KaiTi,"STKaiti",serif}
+.drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
+.drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
+
+/* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
+aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
+border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
+color:var(--warm-ink);text-indent:0}
+aside.tip{float:right;clear:right;text-align:left;width:200px;margin:4px 0 18px 30px;background:var(--tip-soft);border:1px solid var(--tip-line);border-radius:3px;padding:12px 14px;font-family:KaiTi,"STKaiti",serif;font-size:15px;line-height:1.7}
+aside.tip p{margin:0;text-indent:0}
+aside.note b{display:block;font-family:"Microsoft YaHei",sans-serif;font-size:11.5px;letter-spacing:.14em;
+color:#b08d3a;font-weight:600;margin-bottom:7px}
+/* 并排在图右侧的旁注：版心放不下并排时改放图注之后，不用 float */
+p.side{font-size:14px;color:#555;border-left:2px solid var(--tip-line);padding:2px 0 2px 10px;
+margin:8px 0 12px}
+
+/* ── 图 ─────────────────────────────────────────────────────────────── */
+figure.fig{clear:right;margin:20px 0 22px;text-align:center}
+figure.fig img{max-width:100%;height:auto;border-radius:2px}
+/* 教材插图多是白底，贴进彩底栏目框时给一层白卡，读起来像"插进书里的图" */
+figure.fig img.bg{background:#fff}
+/* 靠右绕排的小图：图 + 图注一起浮动，后面正文绕在左边 */
+.figside{float:right;width:34%;margin:2px 0 14px 24px;text-align:center}
+/* 比 34% 窄得多的图：浮动块按图实宽收窄，否则定宽会在图左边留一大片空白 */
+.figside.fit{width:auto;max-width:42%}
+.figside figure.fig{margin:0;clear:none}
+.figside p.figcap{margin:6px 0 0}
+p.figcap{margin:4px 0 20px;text-align:center;font-size:13.5px;color:#5d5d66;
+letter-spacing:.02em}
+p.figcap img{height:20px;vertical-align:middle;opacity:.92}
+/* 并排多图：等高、底边对齐，各图保持自己的比例 */
+.figrow{display:flex;justify-content:center;align-items:flex-end;gap:24px;margin:18px 0 2px;clear:right}
+.figrow figure{margin:0;text-align:center}
+.figrow img{height:180px;width:auto;max-width:100%}
+.figrow.nat img{height:auto}
+/* 并排图下方的（1）（2）小标：与图同宽的两列，跟着图注走 */
+p.subrow{display:flex;justify-content:space-around;max-width:430px;margin:-2px auto 16px;
+font-size:13.5px;color:#5d5d66;text-indent:0}
+p.subrow span{min-width:110px;text-align:center}
+p.subrow.wide{max-width:700px}
+p.subrow.wide span{flex:1}
+
+/* ── 表 ─────────────────────────────────────────────────────────────── */
+/* 三线表：表题浅底 + 顶线/表头线/底线，表体无行间线 */
+table.ntab{border-collapse:collapse;width:100%;margin:22px 0 24px;font-size:15px;line-height:1.85;
+border-top:1.5px solid #93a1b1;border-bottom:1.5px solid #93a1b1}
+table.ntab caption{caption-side:top;background:#eef3f9;border-bottom:1px solid #93a1b1;
+padding:8px 12px;color:#2b3a4a;font-weight:600;text-align:center}
+table.ntab td{padding:7px 10px;vertical-align:top}
+/* 四列对应关系表：首行首列浅蓝底、格线全画，格里可放小图 */
+table.ntab.mtx{font-size:14.5px;line-height:1.7;border:1px solid #a8bace}
+table.ntab.mtx th,table.ntab.mtx td{border:1px solid #a8bace;padding:7px 9px}
+table.ntab.mtx thead th{background:#e6eef8;text-align:center;font-weight:600;color:#243447}
+table.ntab.mtx tbody th{background:#eef3f9;text-align:left;font-weight:400;width:31%;
+vertical-align:middle}
+table.ntab.mtx td{text-align:center;vertical-align:middle}
+table.ntab.mtx td img{display:block;margin:2px auto;max-width:96%}
+
+/* ── 行内公式：竖式分式 / 方程组 / 填空线 ───────────────────────────── */
+/* width:max-content：在 text-align:justify 的段落里 inline-block 会被撑到整行宽，
+   分子那条 border-bottom 就成了一条长横线。 */
+.frac{display:inline-block;vertical-align:-0.45em;text-align:center;font-size:.92em;margin:0 2px;
+line-height:1.15}
+.frac .fn{display:table;width:100%;margin:0 auto;padding:0 3px 4px;border-bottom:1px solid currentColor}
+.frac .fd{display:table;margin:0 auto;padding:0 3px}
+.frac.sm{font-size:.74em;vertical-align:-.4em}
+.frac.sm .fn{padding:0 2px}
+sup .frac{font-size:.74em;line-height:1.06;vertical-align:-.42em;margin:0}
+sup .frac .fn,sup .frac .fd{padding:0 1px}
+.hd{visibility:hidden}
+p.eq .frac{vertical-align:middle}
+/* 教材把推导摆成居中的独立行，不缩进 */
+p.eq{text-align:center;text-indent:0;margin:9px 0}
+p.calc{text-indent:0;margin:9px 0;padding-left:0;line-height:2}
+/* 带竖式分式的正文段：justify 会把 .frac 的可用宽算成整行剩余宽，改左对齐 */
+p.nj{text-align:left;text-justify:none}
+span.nw{white-space:nowrap}
+.frac,.frac .fn,.frac .fd,.sys,.sys span{text-indent:0}
+p.eq .tag{float:right;font-size:.9em;color:#5a5a66}
+/* 竖排方程组：左大括号 + 两行式子，行高按正文的 .72 倍 */
+span.sys{display:inline-flex;align-items:center;vertical-align:-.35em;margin:0 1px}
+span.sys .br{font-size:1.5em;line-height:1;transform:scaleX(.7);margin-right:1px}
+span.sys .ln{display:flex;flex-direction:column;font-size:.78em;line-height:1.45}
+/* 多行等式：外层居中、内层左对齐，靠全角空格对齐等号 */
+span.eqblock{display:inline-block;text-align:left}
+/* 填空：教材上是空档，页面上给一条等宽横线 */
+span.fill{display:inline-block;width:2.4em;border-bottom:1px solid #5a5a62;
+margin:0 .2em;height:1em;vertical-align:-.12em}
+span.fill.fill5{width:4.4em}
+span.fill.fill8{width:7.5em}
+
+/* 顶栏章节名与左栏组头的「单元页」入口（桥文件驱动，没有桥的册不出现链接） */
+.topbar .unit-link{color:inherit;text-decoration:none;border-bottom:1px dotted transparent}
+.topbar .unit-link:hover{color:#0b63b6;border-bottom-color:#bfe0f4}
+.topbar .unit-link .ul-i{font-size:11px;color:#9a9aa2;margin-left:6px;border:1px solid #e3e3e8;
+  border-radius:999px;padding:0 7px;vertical-align:1px;letter-spacing:0}
+.topbar .unit-link:hover .ul-i{color:#0b63b6;border-color:#bfe0f4;background:#f0f7fe}
+.toc .ch a{display:inline;color:inherit;text-decoration:none;border:0;padding:0;margin:0;
+  font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dotted transparent}
+.toc .ch a:hover{color:#0b63b6;border-bottom-color:#bfe0f4}
+
+/* ── 本单元导航条（节页 ↔ 册页互链）────────────────────────────────────
+   桥文件 data/derived/math/<book>/section_links.json 存在才渲染，高中节页等没有桥的
+   册一行 CSS 也不会命中。色号沿用纸墨层，不引入新色。 */
+.unit-nav{margin:36px 0 6px;max-width:660px;padding-top:18px;border-top:1px solid var(--line)}
+.unit-nav .un-h{font-size:13px;color:var(--mute);line-height:1.9}
+.unit-nav .un-h b{color:#3d3a34;font-size:13.5px;letter-spacing:.02em}
+.unit-nav .un-h span{margin-left:8px}
+.unit-nav .un-h .un-go{float:right;color:#4a6b58;text-decoration:none;border-bottom:1px dotted #9dc4ae}
+.unit-nav .un-h .un-go:hover{color:#1c4e3c;border-bottom-color:#1c4e3c}
+.unit-nav ol{list-style:none;margin:11px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.unit-nav li a{display:inline-flex;align-items:baseline;gap:6px;padding:5px 11px;font-size:13.5px;
+  color:#4a4438;text-decoration:none;background:#faf6ea;border:1px solid #e6dfcb;border-radius:8px}
+.unit-nav li a em{font-style:normal;color:#8b8371;font-size:12px}
+.unit-nav li a .n{font-size:12px;color:#8b8371;font-variant-numeric:tabular-nums}
+.unit-nav li a:hover{border-color:#d9cfae}
+.unit-nav li a.on{background:#fdf3d4;border-color:#e8d9a8;color:#8a5a12;font-weight:600}
+.unit-nav li a.on .n,.unit-nav li a.on em{color:#a8894e}
+
+/* ── 页脚与窄屏 ─────────────────────────────────────────────────────── */
+footer.pilot{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#a8a8b0;margin-top:26px;
+line-height:1.9}
+/* 页末「内容取自哪几页」的说明条：渲染器统一挂在正文卡外面，不参与版心 */
+.page-note{max-width:1240px;margin:0 auto;padding:0 28px 46px;font-family:"Microsoft YaHei",sans-serif;
+font-size:12.5px;color:var(--mute);line-height:1.8}
+@media (max-width:1080px){
+ .wrap{grid-template-columns:1fr;gap:0}.toc{position:static;padding:22px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+ .toc .ch{width:100%}.toc a{border-left:none;border:1px solid var(--line);padding:5px 10px;font-size:13px}
+ article{padding:30px 24px 40px;margin-top:18px;overflow-x:hidden}
+ aside.note{float:none;width:auto;margin:14px 0}
+ .figrow{flex-wrap:wrap;gap:14px}
+ .figrow img{height:150px}
+}
+
+/* ── 打印：A4 讲义 ──────────────────────────────────────────────────
+   课时页是教材原页还原，内容多的课自然跨多页；这里只保证分页整齐、图/题/表不被切半，
+   不强行压成一页。打印时去掉顶栏、左栏目录、本单元导航条、页末说明等非正文件。 */
+.print-btn{font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:var(--sub);background:#fff;
+ border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;margin-right:10px}
+.print-btn:hover{border-color:var(--blue);color:var(--blue)}
+
+@page{size:A4;margin:14mm 13mm 16mm}
+@media print{
+ body{background:#fff;font-size:12pt;line-height:1.6}
+ .topbar,.toc,.unit-nav,.page-note,.print-btn{display:none !important}
+ .wrap{display:block;max-width:none;padding:0;gap:0}
+ article{border:none;box-shadow:none;margin:0;padding:0;max-width:none}
+ /* 标题 / 例题 / 图 / 表 / 结论 / 旁注不拦腰切断 */
+ h1.sec,h2.sub,h2.practice,p.grp,.box,.example,figure.fig,.figrow,
+ table.ntab,.concl,aside.note,aside.tip,p.subrow{break-inside:avoid;page-break-inside:avoid}
+ h1.sec,h2.sub,h2.practice,p.grp{break-after:avoid;page-break-after:avoid}
+ figure.fig img{max-height:72mm;max-width:100%}
+ .figrow img{max-height:52mm}
+ p{orphans:2;widows:2}
+ a{color:var(--ink)}
+}
+

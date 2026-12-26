@@ -1,0 +1,38 @@
+/* 左栏目录（.toc）——节页与「一单元一页」（prim/<uid>.html）共用这一份。
+   两处数值必须一致，否则从节页点单元名过去时左栏会跳一下。
+   节页由 section_page.py 注入；单元页由 build_math_web.py 注入（包在 UNIT_SKIN 里，
+   只覆盖宽度与 sticky 位置，不动字号与配色）。 */
+
+.toc{position:sticky;top:64px;padding-top:34px;font-family:"Microsoft YaHei",sans-serif}
+/* 组头：单元名与「N 课时」分置两侧；一上的单元名长（「第一单元 5以内数的认识和加、减法」），
+   不分栏的话「3 课时」会被挤到第三行去，看着像多了一个组。 */
+.toc .ch{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+font-size:12px;color:var(--mute);letter-spacing:.06em;margin-bottom:10px;line-height:1.45}
+/* 组名占满中间剩余宽度并靠左：短单元名（如「欢乐购物街」）在 space-between 下会被顶到行中间，
+   看起来像居中；flex:1 后组名紧跟箭头，课时数仍靠右。 */
+.toc .ch-label{flex:1 1 auto;min-width:0;text-align:left}
+.toc .ch em{font-style:normal;color:#c3c3cb;flex:0 0 auto;white-space:nowrap}
+.toc a{display:block;font-size:14px;color:#4a4a52;padding:7px 10px 7px 12px;border-radius:6px;
+border-left:2px solid transparent;line-height:1.5;text-decoration:none}
+.toc a:hover{background:#eeeef2;color:var(--ink)}
+.toc a.on{background:#fff;color:var(--blue);border-left-color:var(--blue);font-weight:600;
+box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.toc a .n{color:#a9a9b3;font-family:"Times New Roman",serif;margin-right:7px;font-size:13px}
+.toc a.on .n{color:var(--blue)}
+/* 组头当入口时（当前章）才给链接，其余组头保持纯文字，避免整栏处处可点 */
+.toc .ch a{flex:1 1 auto;min-width:0;text-align:left;display:inline;color:inherit;text-decoration:none;border:0;padding:0;margin:0;
+font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dotted transparent}
+.toc .ch a:hover{color:#0b63b6;border-bottom-color:#bfe0f4}
+/* 单元页：这一单元是当前所处的单元，组头加深，但不做成链接（点了还是本页） */
+.toc .ch.cur{color:var(--ink)}
+
+/* 组折叠（details 原生，无 JS）：未到达的单元默认收起，只显组头；当前单元展开。 */
+.toc .grp{margin-bottom:10px}
+.toc .grp>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;
+  justify-content:space-between;gap:8px}
+.toc .grp>summary::-webkit-details-marker{display:none}
+.toc .ch-mark{flex:0 0 auto;width:10px;color:#c3c3cb}
+.toc .ch-mark::before{content:"▸";display:inline-block;transition:transform .16s ease}
+.toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
+.toc .ubody{display:none}
+.toc .grp[open] .ubody{display:block}

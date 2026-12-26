@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import sys
+from html import escape as _esc
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -212,6 +213,285 @@ def apply_addl(book: str, index: dict) -> int:
     return len(topics)
 
 
+def apply_sections(book: str, index: dict) -> int:
+    """教材正文（新课）：把 data/derived/math/<book>/section_links.json 挂到单元上。
+
+    桥由 scripts/gen_section_links.py 从「knowledge_index（语义层）+ data/sections（正文层）」
+    派生，两边不改结构、只靠这张桥相连。没有桥的册（节页还没做）就不出这一块，页面照旧。
+    """
+    path = DERIVED / book / "section_links.json"
+    index.setdefault("sections", {})
+    if not path.exists():
+        return 0
+    link = read_json(path)
+    n = 0
+    for uid, u in (link.get("units") or {}).items():
+        secs = u.get("sections") or []
+        if not secs:
+            continue
+        # 桥里的 rel 是按老册页位置写的带前缀路径；节页、单元页、总览桥都在
+        # output/web/prim/math/<book>/ 同目录，这里只取文件名，避免相对路径解析成双 prim 死链。
+        index["sections"][uid] = [
+            {"no": s["no"], "title": s["title"], "rel": Path(s["rel"]).name, "pages": s.get("pages")}
+            for s in secs
+        ]
+        n += len(secs)
+    return n
+
+
+UNIT_SKIN = """<style>
+/* 册级导航页搬进节页体系（output/web/prim/math/<book>/）后的皮肤。
+   对齐课时页壳层：纸色、正文卡（宽/圆角/内边距/边距）、版心宽、标题与副信息字体层级，
+   取值取自 section_page.css（.wrap / article / h1.sec / .sec-meta），不改交互。
+   从节页点「本单元」跳过来时，宽度、白卡、底色、标题都不跳。 */
+:root{--paper:#f6f6f8;--paper-2:#fbfbfc;--card:#fff;--ink:#1b1b1f;--muted:#7a7a82;
+--sub:#6a6a72;--mute:#9a9aa2;--blue:#0b63b6;
+--line:#e3e3e8;--line-soft:#f0f0f3;--shadow:0 1px 2px rgba(27,27,31,.06)}
+html,body{background-image:none}
+/* 壳对齐课时页（section_page.py 的 .wrap / article）：外宽、栅格、白卡与正文字体一致，
+   从节页点「本单元」跳过来时宽度、卡片圆角/内边距、底色都不跳。 */
+body{font-family:"Songti SC","Source Han Serif SC",SimSun,serif}
+/* 页头单行对齐课时页 .topbar：baseline、不换行、同 padding；去掉老模板的 wrap 与居中 */
+.book-head .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;
+  align-items:baseline;flex-wrap:nowrap;gap:14px}
+.book-head .right{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.book-head .bh-side{flex:0 0 auto}
+.wb-badge{padding:3px 12px;font-size:12.5px}
+main{max-width:1240px;margin:0 auto;padding:0 28px 90px}
+#panel h2{font-family:"Microsoft YaHei",sans-serif;color:var(--blue);font-size:27px;font-weight:600;margin:0 0 6px}
+#panel h3{font-family:"Microsoft YaHei",sans-serif}
+#panel .sub{font-family:"Microsoft YaHei",sans-serif;color:#a0a0a8;font-size:12.5px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:3px;
+  padding:44px 58px 56px;margin:34px 0 0;max-width:900px}
+footer{max-width:1240px;margin:0 auto;padding:0 28px 46px}
+</style>"""
+
+# 一单元一页专用：左栏换节页那一套（宽度与 .wrap 对齐 212 + 44，sticky 让开页头）
+UNIT_TOC_SKIN = """<style>
+.layout{grid-template-columns:212px minmax(0,1fr);gap:44px}
+.layout .toc{position:sticky;top:16px;padding-top:34px}
+/* 左栏顶部留白与右栏面板 margin-top(34px) 齐平，两栏顶边平行；页头压矮，统计与错题入口保留 */
+.book-head{padding:0;gap:14px;align-items:baseline}
+.book-head h1{font-size:20px;letter-spacing:0;margin:0 0 4px}
+.book-head p{display:none}
+.book-head .links{margin-bottom:6px}
+</style>"""
+
+
+def unit_names(book: str) -> dict:
+    """{uid: 节页左栏那一行的组名}（如 math-g3a-u5 → 第五单元 多位数乘一位数）。
+
+    老索引里的 no_cn 是教材印刷号（「四、」），节页左栏用的是顺序号（「第五单元」），
+    同屏会撞出两个编号。单元页把正文标题对齐成左栏那一句，一处口径。
+    """
+    p = ROOT / "data" / "sections" / f"{book}.json"
+    link_p = DERIVED / book / "section_links.json"
+    if not (p.exists() and link_p.exists()):
+        return {}
+    data = json.loads(p.read_text(encoding="utf-8"))
+    s2u = json.loads(link_p.read_text(encoding="utf-8")).get("section_to_unit") or {}
+    out = {}
+    for g in data.get("toc") or []:
+        for it in g["items"]:
+            uid = s2u.get(it.get("no"))
+            if uid and uid not in out:
+                out[uid] = g["ch"]
+                break
+    return out
+
+
+def section_labels(book: str) -> dict:
+    """顶栏面包屑两段标签：品牌（home_label）、版别·年级（book_label）。
+
+    节页注册表 data/sections/<book>.json 里现成的就取它；没有（初中册、借册）
+    退回学科名 + 册名，保证顶栏不出现裸占位符。
+    """
+    p = ROOT / "data" / "sections" / f"{book}.json"
+    if p.exists():
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return {"home": d.get("home_label") or "数学", "book": d.get("book_label") or BOOK_NAME[book]}
+    return {"home": "数学", "book": BOOK_NAME.get(book, book)}
+
+
+def sections_toc(book: str, cur_uid: str) -> str:
+    """节页左栏那一份（.toc）：组头 + 各节，当前单元组头加深。
+
+    数据取 data/sections/<book>.json 的 toc，链接就是节页文件名，
+    所以单元页左栏与节页左栏是同一份目录、同一个点击结果（点节 → 打开那一节的页）。
+    """
+    p = ROOT / "data" / "sections" / f"{book}.json"
+    link_p = DERIVED / book / "section_links.json"
+    if not (p.exists() and link_p.exists()):
+        return ""
+    data = json.loads(p.read_text(encoding="utf-8"))
+    s2u = json.loads(link_p.read_text(encoding="utf-8")).get("section_to_unit") or {}
+    out = []
+    for g in data.get("toc") or []:
+        em = f'<em>\u3000{_esc(g["em"])}</em>' if g.get("em") else ""
+        cur = any(s2u.get(it.get("no")) == cur_uid for it in g["items"])
+        head_cls = "ch cur" if cur else "ch"
+        uid = next((s2u.get(it.get("no")) for it in g["items"] if s2u.get(it.get("no"))), "")
+        # 组名即单元页入口：点单元名跳到独立单元页 <uid>.html；箭头仍负责展开/收起课时列表
+        label = _esc(g["ch"])
+        label_html = (f'<a href="{_esc(uid)}.html">{label}</a>' if uid
+                      else f'<span class="ch-label">{label}</span>')
+        head = (f'<summary class="{head_cls}"><span class="ch-mark" aria-hidden="true"></span>'
+                f'{label_html}{em}</summary>')
+        links = []
+        for it in g["items"]:
+            links.append(f'<a href="{_esc(it.get("href") or "#")}">'
+                         f'<span class="n">{_esc(it["no"])}</span>{_esc(it["title"])}</a>')
+        out.append(f'<details class="grp{" open" if cur else ""}"{" open" if cur else ""}>'
+                   f'{head}<div class="ubody">{"".join(links)}</div></details>')
+    return '<nav class="toc" id="units">' + "".join(out) + "</nav>"
+
+
+PRIM = ROOT / "output" / "web" / "prim"
+# 节页体系按「学科 / 册」分目录：output/web/prim/math/<book>/，节页、单元页、册桥同册聚拢
+PRIM_SUB = PRIM / "math"
+# 初中册与小学同级分家：output/web/jr/math/<book>/（相对深度与 prim/math/<book>/ 一样，
+# 单元页里 ../../ 与 ../../../ 的改写不用分叉）。七上–九下都走这里。
+JR_SUB = ROOT / "output" / "web" / "jr" / "math"
+
+
+def is_junior(book: str) -> bool:
+    return book.startswith(("math-g7", "math-g8", "math-g9"))
+
+
+def book_dir(book: str) -> Path:
+    return (JR_SUB if is_junior(book) else PRIM_SUB) / book
+
+
+def prim_book(book: str) -> Path:
+    return book_dir(book)
+
+
+def is_merged(book: str) -> bool:
+    """这一册是否已经并进节页体系：桥文件在，说明节页已做、两套内容已对上。
+
+    融合的册以 <book>-unit.html 为唯一入口，math/<book>/index.html 退役；
+    没融合的册照旧（桥由 scripts/gen_section_links.py 派生，不手写）。
+    """
+    return (DERIVED / book / "section_links.json").exists()
+
+
+def unit_uids(book: str) -> list[str]:
+    """桥文件里这一册的单元 id（顺序即页面顺序）；没融合的册返回空。"""
+    p = DERIVED / book / "section_links.json"
+    if not p.exists():
+        return []
+    return list((json.loads(p.read_text(encoding="utf-8")).get("units") or {}).keys())
+
+
+def merged_map() -> dict:
+    """已经并进节页体系、且有单页单元配置的册：{book_id: true}。
+    单元页里画「这条线」时用它决定点进单页还是回老册页。"""
+    return {b: True for b in BOOKS if is_merged(b) and unit_uids(b)
+            and (prim_book(b) / f"{b}-unit.html").exists()}
+
+
+def unit_html(book: str, html: str, with_toc: bool = False) -> str:
+    """把册级导航页改造成 prim/ 下的版本：自引用换成本地文件 + 补皮肤与两个注入。
+
+    with_toc=True 时额外带上节页左栏那份 CSS 与宽度覆盖——只给「一单元一页」用；
+    整册总览页仍是老式左栏（带折叠与页码），不要按 212px 压窄。
+    """
+    name = f"{book}-unit.html"
+    # 新位置在 output/web/prim/math/<book>/（比旧 prim/ 根多一层）：册架、全站首页、
+    # 内容拓展打印页的相对前缀都按新深度重算。
+    h = (html.replace("addl-print.html", f"../../../math/{book}/addl-print.html")
+              .replace("index.html?", name + "?")
+              .replace('href="index.html"', f'href="{name}"')
+              # 原页在 math/<book>/ 下，页头「← 数学 12 册」指向 ../index.html（册架）；
+              # 新位置上两级才到 output/web/，册架是 ../../math/index.html
+              .replace('href="../index.html"', 'href="../../math/index.html"')
+              # 页头第二个「全站首页」原本是 ../../index.html（math/<book>/ → output/web/），
+              # 新位置上两级即到 output/web/，保持 ../../index.html
+              .replace('href="../../index.html"', 'href="../../index.html"'))
+    inject = ("<script>window.__UNIT_BASE=\"../../math/\";window.__MERGED="
+              + json.dumps(merged_map(), ensure_ascii=False) + ";</script>")
+    skin = ""
+    if with_toc:
+        toc_css = (TPL / "section_toc.css").read_text(encoding="utf-8")
+        skin = "<style>" + toc_css + "</style>" + UNIT_TOC_SKIN
+    return h.replace("</head>", skin + UNIT_SKIN + inject + "</head>")
+
+
+def apply_unit_names(book: str, h: str) -> str:
+    """正文标题对齐左栏：老索引的「四、」/裸章名换成节页左栏那一句（「第五单元 …」/「第二十五章 …」）。
+
+    单元页与册桥都要过一遍，否则同一册里点左侧组头（单元页）和点进册子（桥页）看到两个标题。
+    """
+    names = unit_names(book)
+    if not names:
+        return h
+    fix = ("(function(){var N=" + json.dumps(names, ensure_ascii=False) + ";"
+           "Object.keys(N).forEach(function(k){"
+           "[DATA.units, DATA.units_detail].forEach(function(L){"
+           "(L||[]).forEach(function(u){ if(u.unit_id===k){ u.name=N[k]; u.no_cn=''; u.kind=''; } });"
+           "});});})();")
+    return h.replace("renderStats();", fix + "renderStats();", 1)
+
+
+def build_unit_page(book: str, html: str) -> Path:
+    """整册总览桥 `<book>-unit.html`：册架/全站首页进来的书级入口。
+
+    与一单元一页同一份皮肤与左栏：左栏换成节页体系那份静态折叠目录（未到单元全折叠、
+    组头纯文字不可点、课时直达节页），老版 SideNav 的页内自由切换一并关掉。面板仍按
+    默认单元（或 ?u= 深链）渲染；不做访问态持久化。
+    """
+    base = unit_html(book, html, with_toc=True)
+    anchor = "var pick = want.get('u');"
+    nav_old = '<nav class="units" id="units"></nav>'
+    if anchor in base and nav_old in base:
+        toc = sections_toc(book, "")
+        if toc:
+            base = base.replace(nav_old, toc)
+            # 左栏已静态给出：老 SideNav 换成空壳（render 不画第二套目录），保留 renderNav
+            # 只取默认单元 id 供面板首屏渲染；?u= 深链仍由脚本原有逻辑落到对应单元。
+            base = base.replace(
+                "var first = renderNav();",
+                'window.SideNav = {setCurrent:function(){},render:function(){}}; var first = renderNav();')
+    p = prim_book(book) / f"{book}-unit.html"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    out = apply_unit_names(book, base.replace("@@CUR@@", "本册导航"))
+    p.write_text(out, encoding="utf-8")
+    return p
+
+
+def build_unit_pages(book: str, html: str) -> list[Path]:
+    """一单元一页：prim/<uid>.html（如 math-g3a-u1.html）。
+
+    和节页同级同目录、和册总览同一套样式，区别只在于**打开就停在那个单元**（不靠 ?u= 参数，
+    双击文件、复制地址都停得住）。节页顶栏与左栏组头就指向这里，老册页因此可以整页淘汰。
+    """
+    base = unit_html(book, html, with_toc=True)
+    anchor = "var pick = want.get('u');"
+    nav_old = '<nav class="units" id="units"></nav>'
+    if anchor not in base or nav_old not in base:
+        return []
+    out = []
+    for uid in unit_uids(book):
+        h = base.replace(anchor, f'var pick = "{uid}";')
+        # 左栏由节页体系静态给（.toc，与节页同一份目录）；老页的 SideNav 目录不再渲染，
+        # 否则会往同一个 #units 里画第二套（带折叠箭头、页码的老样子）
+        toc = sections_toc(book, uid)
+        if toc:
+            h = h.replace(nav_old, toc)
+            # 左栏已由节页体系静态给出：把老页的 SideNav 换成空壳——不能置 null，
+            # 初始化脚本里 else 分支会无条件调 SideNav.setCurrent(pick)，null 会抛错把整页打断
+            h = h.replace("var first = renderNav();",
+                          'window.SideNav = {setCurrent:function(){},render:function(){}}; '
+                          f'var first = "{uid}";')
+            # 正文标题对齐左栏：老索引的「四、」换成节页那句「第五单元 …」，同屏不留两个编号
+            h = h.replace("@@CUR@@", unit_names(book).get(uid) or "本册导航")
+            h = apply_unit_names(book, h)
+        p = prim_book(book) / f"{uid}.html"
+        p.write_text(h, encoding="utf-8")
+        out.append(p)
+    return out
+
+
 def build_book(book: str) -> dict | None:
     idx_path = DERIVED / book / "knowledge_index.json"
     if not idx_path.exists():
@@ -238,6 +518,10 @@ def build_book(book: str) -> dict | None:
     index["stats"]["addl"] = apply_addl(book, index)
     # 知识扩展（D-291）：只有写了 extra_cards.json 的册才有单元页签，其余册照旧
     index["stats"]["extras"] = apply_extras(book, index)
+    # 教材正文（新课）：只有做了节页、且生成了桥文件的册才出这一块
+    index["stats"]["sections"] = apply_sections(book, index)
+    # 小学单元页右栏不再重复「教材正文」节入口卡（左栏目录已直达各课时）；初中保留这张卡
+    index["sec_card"] = is_junior(book)
 
     # 器材：只有挂了数据的册才内联对应器材（boxNet 11 KB / spinner 4 KB），其余册这几处留空
     has_net = apply_net(book, index) > 0
@@ -281,6 +565,7 @@ def build_book(book: str) -> dict | None:
     _uids = [u["unit_id"] for u in index.get("units_detail") or []]
     graph_json = json.dumps({u: _GRAPH_ALL[u] for u in _uids if u in _GRAPH_ALL},
                             ensure_ascii=False).replace("</", "<\\/")
+    _lbl = section_labels(book)
     html = (tpl
             .replace("{{TOKENS}}", (TPL / "tokens.css").read_text(encoding="utf-8"))
             .replace("{{EXTRA_CSS}}", (TPL / "extra_cards.css").read_text(encoding="utf-8"))
@@ -290,6 +575,11 @@ def build_book(book: str) -> dict | None:
             .replace("{{BOOK_TITLE}}", f"数学 <em>{BOOK_NAME[book]}</em>")
             # 浏览器标签栏只认纯文本，带 <em> 会把标签名露成一行源码
             .replace("{{BOOK_TITLE_TEXT}}", f"数学 {BOOK_NAME[book]}")
+            .replace("{{HOME_LABEL}}", _lbl["home"])
+            .replace("{{BOOK_LABEL}}", _lbl["book"])
+            .replace("{{HOME_HREF}}", "../index.html")
+            .replace("{{CURRENT_LABEL}}", "@@CUR@@")
+            .replace("{{RIGHT_LABEL}}", "单元导航：先看「要学什么」，再看教材拆成哪几个课时、哪几道例题。")
             .replace("{{JS_COMMON}}", common)
             .replace("{{JS_NET}}", js_net)
             .replace("{{CSS_NET}}", css_net)
@@ -311,7 +601,14 @@ def build_book(book: str) -> dict | None:
             .replace("{{GRAPH_JSON}}", graph_json))
     out_dir = OUT / book
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    # 同步出一份进节页体系：节页的「本单元」条指向这一份，删掉 math/<book>/index.html 也不断链
+    build_unit_page(book, html)
+    # 一单元一页：节页顶栏/左栏组头直接指向它，点「第X单元 …」= 打开那一页
+    build_unit_pages(book, html)
+    # 已经并进节页体系的册（桥文件在 + 单元页在）不再写 math/<book>/index.html：
+    # 内容全在同目录的 <book>-unit.html 里，重建也不会把删掉的老页复活。
+    if not (is_merged(book) and (prim_book(book) / f"{book}-unit.html").exists()):
+        (out_dir / "index.html").write_text(html, encoding="utf-8")
 
     has = {"net": has_net, "spin": has_spin, "rot": has_rot, "circ": has_circ,
            "cyl": has_cyl, "cut": has_cut, "cone": has_cone}
@@ -352,11 +649,19 @@ def seg_of(book: str) -> str:
     return "prim" if book.split("-g")[1][0] in "123456" else "jhs"
 
 
+def book_href(book: str, base: str = "") -> str:
+    """册架里一本书点进去的地址：融合过的册走节页体系那份单元页，其余仍是老册页。"""
+    if is_merged(book) and (prim_book(book) / f"{book}-unit.html").exists():
+        seg = "jr" if is_junior(book) else "prim"
+        return f"../{seg}/math/{book}/{book}-unit.html"
+    return f"{base}{book}/index.html"
+
+
 def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
     tokens = (TPL / "tokens.css").read_text(encoding="utf-8")
     instruments = math_instruments()
     tool_cards = "\n".join(
-        f'''    <a class="card tcard" href="{t['book']}/index.html?u={t['unit']}&tab={t['key']}">
+        f'''    <a class="card tcard" href="{book_href(t['book'])}?u={t['unit']}&tab={t['key']}">
       <div class="g">{t['name']}</div>
       <div class="n">{BOOK_NAME[t['book']]} · {t['unit_name']}</div>
       <div class="n">教材第 {t['page']} 页</div>
@@ -383,7 +688,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
                 hn = '\n      <div class="n hn">另：湘教版 1.3 后的「十字相乘法与分组分解法」已并入知识层（两页旁栏，不单列页）</div>'
             if book == "math-g9b":
                 hn = '\n      <div class="n hn">另：3.2「直棱柱、圆锥的侧面展开图」与「概率」借湘教版，单列一页（见本页末尾）</div>'
-            cards.append(f'''    <a class="card" data-seg="{seg_of(book)}" href="{book}/index.html">
+            cards.append(f'''    <a class="card" data-seg="{seg_of(book)}" href="{book_href(book)}">
       <div class="g">{name}</div>
       <div class="n">{stats["units"]} 单元 · {stats["sections"]} 课时</div>
       <div class="n">{stats["examples"]} 例题 · {stats["goals"]} 条目标{drill_note}</div>{tool_line}{addl_line}{hn}
@@ -469,7 +774,7 @@ def build_shelf(rows: list[tuple[str, dict | None]]) -> None:
   <div class="sep" data-seg="jhs">初中 · 七至九年级（6 册）</div>
 {chr(10).join(jhs)}
   </div>
-  <p class="booknote" data-seg="jhs">九下的 3.2「直棱柱、圆锥的侧面展开图」与「概率」在湘教版里独立成节/成章，单列一页：<a href="math-g9b-hn/index.html">打开「侧面展开图 / 概率」→</a>
+  <p class="booknote" data-seg="jhs">九下的 3.2「直棱柱、圆锥的侧面展开图」与「概率」在湘教版里独立成节/成章，单列一页：<a href="../jr/math/math-g9b-hn/math-g9b-hn-unit.html">打开「侧面展开图 / 概率」→</a>
      （这一页不进 18 册的册号与统计，只补人教缺的那两块。）</p>
   <div class="tools" id="tools" data-seg="prim">
     <h2>能动手的地方 <b>{len(instruments)}</b> 处</h2>
