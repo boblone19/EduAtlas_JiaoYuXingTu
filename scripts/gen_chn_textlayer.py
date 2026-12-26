@@ -206,6 +206,19 @@ def build_page(page: pymupdf.Page, pdf_no: int, printed: int | None,
 
     # 按视觉行聚类：同一行的字 y0 几乎相同，行间距按字号 0.55 倍容差
     raw.sort(key=lambda r: (r["y0"], r["x0"]))
+
+    def _touch(row, r):
+        """r 跟这一行在横向上是不是挨着（中间没有栏间白）。"""
+        rx0 = min(q["x0"] for q in row)
+        rx1 = max(q["x1"] for q in row)
+        if r["x0"] > rx1:
+            gap = r["x0"] - rx1
+        elif r["x1"] < rx0:
+            gap = rx0 - r["x1"]
+        else:
+            gap = -1.0
+        return gap <= 0.5 * max(r["size"], row[0]["size"])
+
     rows: list[list[dict]] = []
     for r in raw:
         hit = None
@@ -215,7 +228,19 @@ def build_page(page: pymupdf.Page, pdf_no: int, printed: int | None,
             # 同行要求字号基本一致。旁批是页边小字（0.019）配正文（0.025），放宽到
             # 0.6~1.7 会把它并进正文行，读出来就是「准备往旁边倒去。图中的老屋“等等」。
             sr = (ref["size"] / r["size"]) if r["size"] else 1.0
-            if abs(r["y0"] - ref["y0"]) <= tol and 0.85 <= sr <= 1.18:
+            if abs(r["y0"] - ref["y0"]) > tol:
+                continue
+            # 差一档字号的 span 有两种：贴在同一行里的（上标①②、行内小字说明、标题下的
+            # 「[唐] 白居易」）要并；隔着栏间白、而且一边是页边旁注一边是正文的，就是两栏，
+            # 并起来会把旁批塞进句子中间——五下《我的朋友容容》「容容总是搬着椅子，爬」
+            # +「写了容容的动作，」+「上去，踮起脚」。所以 0.90~1.11 之外还要求
+            # 「一边 note、一边不是 note」且横向不挨着，两个条件缺一不可。
+            if not (0.90 <= sr <= 1.11):
+                kinds = {q["k"] for q in row}
+                mixed = ("note" in kinds) != (r["k"] == "note")
+                if mixed and not _touch(row, r):
+                    continue
+            if 0.85 <= sr <= 1.18:
                 hit = row
                 break
         if hit is None:
@@ -264,6 +289,15 @@ def build_page(page: pymupdf.Page, pdf_no: int, printed: int | None,
             else:
                 spread.append(r)
         row = spread
+        # 拼音 run 靠「贴着它的那个字」找宿主。整行只有旁注/页面元素时，底下没有字给它贴：
+        # 五下 78 页「踮」的 diǎn 落在上一行旁批的 y 上，被并进旁批行，把行宽从 0.175
+        # 撑到 0.558，于是旁批行「够宽不像小字」，判据认不出它，排成 34px 生字行。
+        # 这类孤儿拼音直接丢掉（宁缺：真丢了只是少一个注音，留着会毁掉整行分类）。
+        if any(r["k"] == "note" for r in row) and \
+                all(r["k"] in ("note", "pinyin", "folio") for r in row):
+            row = [r for r in row if r["k"] != "pinyin"]
+            if not row:
+                continue
         for i, r in enumerate(row):
             nxt = row[i + 1]["x0"] if i + 1 < len(row) else x1
             own = r["x1"] - r["x0"]

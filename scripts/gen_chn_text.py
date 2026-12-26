@@ -442,8 +442,16 @@ def is_glyph_row(rows, i):
         # 行内带词间隔：并列的几个词条，本来就不是一句连着的话（见第 2 条）。
         return True
     prev = r
-    for k in range(i + 1, min(i + 3, len(rows))):
+    k, steps = i + 1, 0
+    # 只沿同一层的正文行往下看，跳过挂在页边的旁批（`keep`，按段聚成一串的那种）。
+    # 旁批常与正文行几乎同 y（五下《我的朋友容容》0.606 vs 0.609），一步踩到旁批上，
+    # 真正的下一行就过不了行距判据，句子被当成生字条。只跳旁批、不跳所有 note：
+    # 古诗的「[宋] 叶绍翁」这类小字著者行也是 note，跳过它就会一路怼到诗行上去。
+    while k < len(rows) and steps < 2:
         nxt = rows[k]
+        k += 1
+        if nxt.get("keep"):
+            continue
         h = max(prev["h"], nxt["h"]) or 0.03
         dy = (nxt["y"] - prev["y"]) / h
         # 下一行只会往左退（段首缩进那行 x 偏右，续行回到栏左），不会更靠右；
@@ -451,9 +459,14 @@ def is_glyph_row(rows, i):
         # 是缩进的段首）与它下面 0.079 起的续行会被当成两处不同的东西。
         if not (0.9 <= dy <= 2.1 and nxt["x"] <= r["x"] + 0.02):
             break
+        # 下面这行要是以栏目/清单符号开头（「◇课文说被青苔包裹的……」），那它跟本行
+        # 是两件并列的东西，不是这半句话的后半截，到此为止。
+        if nxt["t"].lstrip()[:1] in "◇◎●○※":
+            break
         if SENT_PUNCT.search(nxt["t"]):
             return False
         prev = nxt
+        steps += 1
     return True
 
 
