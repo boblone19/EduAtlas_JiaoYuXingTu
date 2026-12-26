@@ -10970,8 +10970,12 @@ def _reshape_42(blocks):
          "的图象按底数%s的取值，可分为 0&lt;<i>a</i>&lt;1 和 <i>a</i>&gt;1 两种类型．因此，指数函数的"
          "性质也可以分 0&lt;<i>a</i>&lt;1 和 <i>a</i>&gt;1 两种情况进行研究．" % (a, a))
     para("一般地，指数函数的图象和性质如表 4.2-3 所示．")
-    figrow('<div>%s<p class="figcap">图 4.2-6</p></div>' % figin("fig-4-2-6.png", "图 4.2-6"),
-           '<div><p class="tabcap">表 4.2-3</p>%s</div>' % figin("tab-4-2-3.png", "表 4.2-3"))
+    from hs_widgets import w4fa, W4FA_JS, W4FA_PRINT_CSS
+    raw('<div class="fig2"><div style="flex:0 0 46%%">%s<p class="figcap">图 4.2-6（可拖动 a）</p>'
+        '</div><div style="flex:1;min-width:0"><p class="tabcap">表 4.2-3</p>%s</div></div>'
+        % (w4fa(), figin("tab-4-2-3.png", "表 4.2-3")))
+    raw('<style>%s</style>' % W4FA_PRINT_CSS)
+    raw('<script>%s</script>' % W4FA_JS)
 
     ex("3", "比较下列各题中两个值的大小：")
     item("（1）1.7<sup>2.5</sup>，1.7<sup>3</sup>；　　　（2）0.8<sup>%s</sup>，0.8<sup>%s</sup>；"
@@ -11685,9 +11689,12 @@ def _reshape_44(blocks):
 
     para("一般地，对数函数的图象和性质如表 4.4-2 所示．")
 
-    figrow(figcell('<figure class="fig">%s<p class="figcap">图 4.4-4</p></figure>'
-                   % figin("fig-4-4-4.png", "底数不同的对数函数图象")),
+    from hs_widgets import w4fb, W4FB_JS, W4FB_PRINT_CSS
+    figrow(figcell('<div class="w4fb-cell">%s<p class="figcap">图 4.4-4（可拖动 a）</p></div>'
+                   % w4fb()),
            figcell('<figure class="fig">%s</figure>' % figin("tab-4-4-2.png", "表 4.4-2 对数函数的图象和性质")))
+    raw('<style>%s</style>' % W4FB_PRINT_CSS)
+    raw('<script>%s</script>' % W4FB_JS)
 
     ex("3", "比较下列各题中两个值的大小：")
     three("（1）%s，%s；" % (LOG("2", "3.4"), LOG("2", "8.5")),

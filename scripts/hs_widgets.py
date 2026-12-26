@@ -3,8 +3,11 @@
 每节最多一张，@media print 冻结控件）。
 
 目前有 13.3.2 习题第 8 题的拱桥水位（拖动水位，给出水面宽度）、13.2.2 图 3.2-9 的
-双曲线渐近线（沿右支拖动 M，看 x_M 变大时 d 变小但不为 0），以及 13.3.1 图 3.3-1
-的抛物线定义（沿准线拖动 H，M 随之运动并画出抛物线）。
+双曲线渐近线（沿右支拖动 M，看 x_M 变大时 d 变小但不为 0）、13.3.1 图 3.3-1
+的抛物线定义（沿准线拖动 H，M 随之运动并画出抛物线）、15.1.1 图 5.1-1 的割线
+趋近切线（拖动 P 沿抛物线趋近 P₀，看割线斜率收向切线斜率），以及 4.2 图 4.2-6
+指数函数族、4.4 图 4.4-4 对数函数族（保留教材原图的整族曲线做默认态，滑块扫
+底数 a 高亮当前一条）。
 """
 
 S332 = 22.5          # 每米对应的 SVG 单位
@@ -568,6 +571,235 @@ W511A_JS = r"""
 """
 
 W511A_PRINT_CSS = "@media print{.w511a input{display:none!important}}"
+
+# ---------------------------------------------------------------- 4.2 图 4.2-6 / 4.4 图 4.4-4
+# 两处都是「选若干个底数 a 画同一族图象，看位置、公共点和变化趋势」，教材原图只是把
+# 六个（五个）底数的曲线叠在一张图上。互动版保留原族的全部曲线做默认态，再加一个
+# 扫 a 的滑块把「当前这条」高亮出来。
+
+F42_OX, F42_OY = 110.0, 210.0     # 指数族：原点、1 单位对应的 x / y 长度
+F42_SX, F42_SY = 38.0, 24.0
+F42_X0, F42_X1 = -2.6, 3.9
+F42_YMAX = 8.4
+
+F44_OX, F44_OY = 70.0, 120.0      # 对数族
+F44_SX, F44_SY = 42.0, 34.0
+F44_X0, F44_X1 = 0.05, 5.4
+F44_YMAX = 2.7
+
+F42_A = (2.0, 3.0, 4.0, 0.5, 1.0 / 3, 0.25)
+F44_A = (2.0, 3.0, 4.0, 0.25, 1.0 / 3)
+
+
+def _exp_path(a, ox, oy, sx, sy, x0, x1, ymax, n=140):
+    """y = a^x 的一段折线；y 超过 ymax 即停。"""
+    pts, started = [], False
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n
+        y = a ** x
+        if y > ymax:
+            if started:
+                break
+            continue
+        pts.append("%s%.1f %.1f" % ("M" if not started else "L", ox + sx * x, oy - sy * y))
+        started = True
+    return " ".join(pts)
+
+
+def _log_path(a, ox, oy, sx, sy, x0, x1, ymax, n=140):
+    """y = log_a x 的一段折线；对数刻度采样，靠近 0 处不至于太疏。"""
+    import math
+    pts, started = [], False
+    for i in range(n + 1):
+        x = x0 * (x1 / x0) ** (i / float(n))
+        y = math.log(x) / math.log(a)
+        if abs(y) > ymax:
+            if started:
+                break
+            continue
+        pts.append("%s%.1f %.1f" % ("M" if not started else "L", ox + sx * x, oy - sy * y))
+        started = True
+    return " ".join(pts)
+
+
+def _axes42():
+    """指数族的坐标轴与刻度。"""
+    s = ['<path d="M20 %.1f H292 M292 %.1f l-3.4 -7 v14 Z" fill="#111" stroke="#111" '
+         'stroke-width="1.3"/>' % (F42_OY, F42_OY)]
+    s.append('<path d="M%.1f 224 V10 M%.1f 10 l-3.4 7 h6.8 Z" fill="#111" stroke="#111" '
+             'stroke-width="1.3"/>' % (F42_OX, F42_OX))
+    s.append(_mt322("x", "", 285, F42_OY - 9))
+    s.append(_mt322("y", "", F42_OX + 13, 20))
+    s.append(_mt322("O", "", F42_OX - 11, F42_OY + 14))
+    for xv in (-2, -1, 1, 2, 3):
+        s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman,'
+                 'serif" font-size="11" fill="#111">%d</text>'
+                 % (F42_OX + F42_SX * xv, F42_OY + 15, xv))
+    for yv in (1, 2, 3, 4, 5, 6, 8):
+        s.append('<text x="%.1f" y="%.1f" text-anchor="end" font-family="Times New Roman,'
+                 'serif" font-size="11" fill="#111">%d</text>'
+                 % (F42_OX - 7, F42_OY - F42_SY * yv + 4, yv))
+    return "".join(s)
+
+
+def _axes44():
+    s = ['<path d="M20 %.1f H293 M293 %.1f l-3.4 -7 v14 Z" fill="#111" stroke="#111" '
+         'stroke-width="1.3"/>' % (F44_OY, F44_OY)]
+    s.append('<path d="M%.1f 228 V12 M%.1f 12 l-3.4 7 h6.8 Z" fill="#111" stroke="#111" '
+             'stroke-width="1.3"/>' % (F44_OX, F44_OX))
+    s.append(_mt322("x", "", 284, F44_OY - 12))
+    s.append(_mt322("y", "", F44_OX + 13, 22))
+    s.append(_mt322("O", "", F44_OX - 12, F44_OY + 14))
+    for xv in (1, 2, 3, 4, 5):
+        s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman,'
+                 'serif" font-size="11" fill="#111">%d</text>'
+                 % (F44_OX + F44_SX * xv, F44_OY + 15, xv))
+    for yv in (-2, -1, 1, 2):
+        s.append('<text x="%.1f" y="%.1f" text-anchor="end" font-family="Times New Roman,'
+                 'serif" font-size="11" fill="#111">%d</text>'
+                 % (F44_OX - 7, F44_OY - F44_SY * yv + 4, yv))
+    return "".join(s)
+
+
+def w4fa() -> str:
+    """4.2 图 4.2-6：指数函数族。默认六条（a=2,3,4,½,⅓,¼），滑块扫 a 高亮当前一条。"""
+    s = ['<div class="w4fa">',
+         '<svg viewBox="0 0 300 230" style="width:100%;height:auto;display:block" '
+         'role="img" aria-label="底数不同的指数函数图象：a 大于 1 时上升、a 在 0 与 1 之间时'
+         '下降，都过点 (0,1)">']
+    s.append(_axes42())
+    # 参考族（教材原图的六条）
+    for a in F42_A:
+        col = "#1a8fd0" if a > 1 else "#e5007d"
+        s.append('<path d="%s" fill="none" stroke="%s" stroke-width="1.5" opacity=".42"/>'
+                 % (_exp_path(a, F42_OX, F42_OY, F42_SX, F42_SY, F42_X0, F42_X1, F42_YMAX), col))
+    # 公共点 (0,1)：只画点，坐标写在读数里，图上再标会压在曲线上
+    s.append('<circle cx="%.1f" cy="%.1f" r="2.8" fill="#111"/>'
+             % (F42_OX, F42_OY - F42_SY))
+    # 当前曲线（这族曲线把画布占满，图上不挂浮动公式标签，公式写进下方读数行）
+    s.append('<path id="w4fa-cur" d="%s" fill="none" stroke="#c2185b" stroke-width="2.6"/>'
+             % _exp_path(2.0, F42_OX, F42_OY, F42_SX, F42_SY, F42_X0, F42_X1, F42_YMAX))
+    s.append('</svg>')
+    v = 200                                   # 滑块直接以 a×100 为刻度：25 → 400
+    s.append('<div class="w4fa-in" style="margin:.3em 0 0;font-size:.85em;color:#333;'
+             'line-height:1.5"><span id="w4fa-out"><i>a</i> = 2.00：'
+             '<b style="color:#c2185b">y = 2<sup>x</sup></b> 过点 (0，1)，'
+             '<i>a</i>&gt;1 时上升</span>'
+             '<input id="w4fa-rng" type="range" min="25" max="400" step="1" value="%d" '
+             'aria-label="底数 a" '
+             'style="display:block;width:100%%;margin:.25em 0 0;accent-color:#c2185b">'
+             '<span style="font-size:.92em;color:#777">拖动滑块改变 <i>a</i>（0.25–4）</span>'
+             '</div></div>' % round(v))
+    return "".join(s)
+
+
+W4FA_JS = r"""
+(function () {
+  var box = document.querySelector('.w4fa');
+  if (!box) return;
+  var OX = 110, OY = 210, SX = 38, SY = 24, X0 = -2.6, X1 = 3.9, YMAX = 8.4,
+      cur = box.querySelector('#w4fa-cur'),
+      rng = box.querySelector('#w4fa-rng'), out = box.querySelector('#w4fa-out');
+  function path(a) {
+    var d = [], started = false, i, x, y;
+    for (i = 0; i <= 140; i++) {
+      x = X0 + (X1 - X0) * i / 140;
+      y = Math.pow(a, x);
+      if (y > YMAX) { if (started) break; continue; }
+      d.push((started ? 'L' : 'M') + (OX + SX * x).toFixed(1) + ' ' + (OY - SY * y).toFixed(1));
+      started = true;
+    }
+    return d.join(' ');
+  }
+  function fnText(a) {
+    var t = Math.abs(a - Math.round(a)) < 0.02 ? String(Math.round(a)) : a.toFixed(2);
+    return 'y = ' + t + '<sup>x</sup>';
+  }
+  function draw(a) {
+    cur.setAttribute('d', path(a));
+    out.innerHTML = '<i>a</i> = ' + a.toFixed(2) + '：' +
+      '<b style="color:#c2185b">' + fnText(a) + '</b>' +
+      (Math.abs(a - 1) < 1e-9
+        ? ' 是常数函数，不是指数函数'
+        : ' 过点 (0，1)，' + (a > 1 ? '<i>a</i>&gt;1 时上升' : '<i>a</i>&lt;1 时下降'));
+  }
+  rng.addEventListener('input', function () { draw(parseFloat(rng.value) / 100); });
+  draw(parseFloat(rng.value) / 100);
+})();
+"""
+
+W4FA_PRINT_CSS = "@media print{.w4fa input{display:none!important}}"
+
+
+def w4fb() -> str:
+    """4.4 图 4.4-4：对数函数族。默认五条，滑块扫 a 高亮当前一条（a≠1）。"""
+    s = ['<div class="w4fb">',
+         '<svg viewBox="0 0 300 240" style="width:100%;height:auto;display:block" '
+         'role="img" aria-label="底数不同的对数函数图象：a 大于 1 时上升、a 在 0 与 1 之间时'
+         '下降，都过点 (1,0)">']
+    s.append(_axes44())
+    for a in F44_A:
+        col = "#1a8fd0" if a > 1 else "#e5007d"
+        s.append('<path d="%s" fill="none" stroke="%s" stroke-width="1.5" opacity=".42"/>'
+                 % (_log_path(a, F44_OX, F44_OY, F44_SX, F44_SY, F44_X0, F44_X1, F44_YMAX), col))
+    s.append('<circle cx="%.1f" cy="%.1f" r="2.8" fill="#111"/>' % (F44_OX + F44_SX, F44_OY))
+    s.append('<path id="w4fb-cur" d="%s" fill="none" stroke="#c2185b" stroke-width="2.6"/>'
+             % _log_path(2.0, F44_OX, F44_OY, F44_SX, F44_SY, F44_X0, F44_X1, F44_YMAX))
+    s.append('</svg>')
+    v = 75                                   # 对数族用 2 的幂刻度：v=75 → a=2
+    s.append('<div class="w4fb-in" style="margin:.3em 0 0;font-size:.85em;color:#333;'
+             'line-height:1.5"><span id="w4fb-out"><i>a</i> = 2.00：'
+             '<b style="color:#c2185b">y = log<sub>2</sub> <i>x</i></b> 过点 (1，0)，'
+             '<i>a</i>&gt;1 时上升</span>'
+             '<input id="w4fb-rng" type="range" min="0" max="100" step="1" value="%d" '
+             'aria-label="底数 a" '
+             'style="display:block;width:100%%;margin:.25em 0 0;accent-color:#c2185b">'
+             '<span style="font-size:.92em;color:#777">拖动滑块改变 <i>a</i>'
+             '（0.25–4，<i>a</i>≠1）</span></div></div>' % round(v))
+    return "".join(s)
+
+
+W4FB_JS = r"""
+(function () {
+  var box = document.querySelector('.w4fb');
+  if (!box) return;
+  var OX = 70, OY = 120, SX = 42, SY = 34, X0 = 0.05, X1 = 5.4, YMAX = 2.7,
+      cur = box.querySelector('#w4fb-cur'),
+      rng = box.querySelector('#w4fb-rng'), out = box.querySelector('#w4fb-out');
+  function mapA(v) {
+    return 0.25 * Math.pow(2, v / 25);        // v=0→0.25, 25→0.5, 50→1, 75→2, 100→4
+  }
+  function path(a) {
+    var d = [], started = false, i, x, y, la = Math.log(a);
+    if (Math.abs(la) < 1e-9) return '';
+    for (i = 0; i <= 140; i++) {
+      x = X0 * Math.pow(X1 / X0, i / 140);
+      y = Math.log(x) / la;
+      if (Math.abs(y) > YMAX) { if (started) break; continue; }
+      d.push((started ? 'L' : 'M') + (OX + SX * x).toFixed(1) + ' ' + (OY - SY * y).toFixed(1));
+      started = true;
+    }
+    return d.join(' ');
+  }
+  function draw(v) {
+    var a = mapA(v), t;
+    cur.setAttribute('d', path(a));
+    if (Math.abs(a - 1) < 1e-9) {
+      out.innerHTML = '<i>a</i> = 1 不是有效的对数底数（<i>y</i> = log<sub>1</sub><i>x</i> '
+        + '无定义），滑动越过它看两侧';
+      return;
+    }
+    t = Math.abs(a - Math.round(a)) < 0.02 ? String(Math.round(a)) : a.toFixed(2);
+    out.innerHTML = '<i>a</i> = ' + a.toFixed(2) + '：'
+      + '<b style="color:#c2185b">y = log<sub>' + t + '</sub> <i>x</i></b>'
+      + ' 过点 (1，0)，' + (a > 1 ? '<i>a</i>&gt;1 时上升' : '<i>a</i>&lt;1 时下降');
+  }
+  rng.addEventListener('input', function () { draw(parseFloat(rng.value)); });
+  draw(parseFloat(rng.value));
+})();
+"""
+
+W4FB_PRINT_CSS = "@media print{.w4fb input{display:none!important}}"
 
 
 
