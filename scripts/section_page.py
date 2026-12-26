@@ -153,16 +153,22 @@ def figrow(d):
     return f'<div class="figrow">{cells}</div>{sub_}'
 
 
+def _safe_internal_src(src: str, what: str) -> str:
+    """入口卡 src 只允许站内相对路径：拒绝协议外链、协议相对 URL、根路径与反斜杠绝对路径。"""
+    src = (src or "").strip()
+    if (not src or re.match(r"^[a-z][a-z0-9+.-]*:", src, re.I)
+            or src.startswith(("//", "/", "\\"))):
+        raise SystemExit(f"{what} 的 src 必须是站内相对路径：{src!r}")
+    return src
+
+
 def interactive(d):
     """互动课件入口卡：课件是同册 interactive/ 目录下的自包含 HTML，新标签打开。
 
     内容层只给站内相对 src 与文案；src 拒绝协议外链/根路径，避免把远程页面或
     绝对路径塞进教材站。课件自身离线可用，不依赖这里的任何脚本。
     """
-    src = (d.get("src") or "").strip()
-    if (not src or re.match(r"^[a-z][a-z0-9+.-]*:", src, re.I)
-            or src.startswith(("//", "/", "\\"))):
-        raise SystemExit(f"interactive 的 src 必须是站内相对路径：{src!r}")
+    src = _safe_internal_src(d.get("src"), "interactive")
     title = e(d.get("title", "互动课件"))
     desc = d.get("desc", "")
     cta = e(d.get("cta", "打开互动课件"))
@@ -173,6 +179,31 @@ def interactive(d):
             '<polyline points="2 15.5 12 22 22 15.5"/></svg>')
     return (
         '<a class="widget-card" href="' + html.escape(src, quote=True) + '" '
+        'target="_blank" rel="noopener">'
+        f'<span class="wc-ico">{icon}</span>'
+        f'<span class="wc-main"><span class="wc-title">{title}</span>{desc_html}</span>'
+        f'<span class="wc-cta">{cta}<span aria-hidden="true">↗</span></span></a>'
+    )
+
+
+def addl(d):
+    """内容拓展（选修）入口卡：直达同册 addl-print.html 的某一讲（笔记/练习/答案），新标签打开。
+
+    与 interactive 共用 .widget-card 结构与站内相对路径校验，金色主题由 .addl-card 修饰。
+    topic 只用于构建期 topic↔section 映射校验，不渲染到页面。
+    """
+    src = _safe_internal_src(d.get("src"), "addl")
+    title = e(d.get("title", "内容拓展"))
+    desc = d.get("desc", "")
+    cta = e(d.get("cta", "打开拓展练习"))
+    desc_html = f'<span class="wc-desc">{e(desc)}</span>' if desc else ""
+    icon = ('<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" '
+            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>'
+            '<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'
+            '<path d="M9 7h7M9 11h7"/></svg>')
+    return (
+        '<a class="widget-card addl-card" href="' + html.escape(src, quote=True) + '" '
         'target="_blank" rel="noopener">'
         f'<span class="wc-ico">{icon}</span>'
         f'<span class="wc-main"><span class="wc-title">{title}</span>{desc_html}</span>'
@@ -750,7 +781,7 @@ def raw(d):       return d["html"]
 RENDER = {
     "p": p_, "sub": sub, "h2": h2, "side": sg, "box": box, "concl": concl,
     "example": example, "hint": hint, "sol": sol, "fig": fig, "figrow": figrow,
-    "interactive": interactive, "note": note, "raw": raw,
+    "interactive": interactive, "addl": addl, "note": note, "raw": raw,
 }
 
 

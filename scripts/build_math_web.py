@@ -210,6 +210,36 @@ def apply_addl(book: str, index: dict) -> int:
         "by_unit": by_unit,
         "note": data.get("_说明") or "",
     }
+    # 二期 B：节页 kind=addl 卡片的 topic↔section 映射闸门。
+    # 映射权威在 data/sections/<book>.json 的 addl 块位置（块所在节即挂载节）；
+    # 这里反向校验 topic 存在、src hash 一致、节在 section_links 中且与 topic.unit 不冲突。
+    sec_p = ROOT / "data" / "sections" / f"{book}.json"
+    if sec_p.exists():
+        sec_doc = json.loads(sec_p.read_text(encoding="utf-8"))
+        s2u: dict = {}
+        link_p = DERIVED / book / "section_links.json"
+        if link_p.exists():
+            s2u = (json.loads(link_p.read_text(encoding="utf-8")) or {}).get("section_to_unit") or {}
+        topic_by_id = {t["id"]: t for t in topics}
+        for sec in sec_doc.get("sections") or []:
+            for blk in sec.get("blocks") or []:
+                if blk.get("kind") != "addl":
+                    continue
+                no = sec.get("no")
+                tid = blk.get("topic") or ""
+                if tid not in topic_by_id:
+                    raise SystemExit(f"{book}: 节 {no} 的 addl 块 topic {tid!r} 不在 addl_lessons.json")
+                src = blk.get("src") or ""
+                if not src.startswith("addl-print.html#") or src.split("#", 1)[1] != tid:
+                    raise SystemExit(f"{book}: 节 {no} addl 块 src {src!r} 必须是 addl-print.html#{tid}")
+                if s2u:
+                    uid = s2u.get(no)
+                    if not uid:
+                        raise SystemExit(f"{book}: addl 块所在节 {no} 不在 section_links.section_to_unit")
+                    want_unit = topic_by_id[tid].get("unit")
+                    if want_unit and want_unit != uid:
+                        raise SystemExit(
+                            f"{book}: 讲 {tid} 数据 unit={want_unit}，但挂载节 {no} 属于 {uid}，映射不一致")
     return len(topics)
 
 
@@ -360,7 +390,29 @@ def sections_toc(book: str, cur_uid: str) -> str:
                 links.append(f'<a href="{href}">{label}</a>')
         out.append(f'<details class="grp{" open" if cur else ""}"{" open" if cur else ""}>'
                    f'{head}<div class="ubody">{"".join(links)}</div></details>')
-    return '<nav class="toc" id="units">' + "".join(out) + "</nav>"
+    # 二期 B：有 addl_lessons.json 的册，在静态左栏顶部放「内容拓展总表」入口。
+    # 单元页/总览页与 <book>-unit.html 同目录，用裸文件名 + 深链（?u=addl-index）。
+    addl_entry = ""
+    addl_p = KNOW / book / "addl_lessons.json"
+    if addl_p.exists():
+        try:
+            n_addl = len((json.loads(addl_p.read_text(encoding="utf-8")) or {}).get("topics") or [])
+        except (OSError, ValueError):
+            n_addl = 0
+        if n_addl:
+            addl_entry = (
+                f'<a class="toc-addl" href="{book}-unit.html?u=addl-index" '
+                f'title="内容拓展总表（{n_addl} 讲：随堂笔记 · 练习 · 答案）">'
+                '<span class="ta-ico" aria-hidden="true">'
+                '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" '
+                'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+                '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>'
+                '<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>'
+                f'<span class="ta-txt"><b>内容拓展 · {n_addl} 讲</b>'
+                '<em>随堂笔记 · 练习 · 答案</em></span>'
+                '<span class="ta-arrow" aria-hidden="true">↗</span></a>'
+            )
+    return '<nav class="toc" id="units">' + addl_entry + "".join(out) + "</nav>"
 
 
 PRIM = ROOT / "output" / "web" / "prim"
