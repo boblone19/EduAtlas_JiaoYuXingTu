@@ -166,6 +166,18 @@ BOOKS = {
         "pages": (1, 66),
         "dpi_scale": 2.0,
     },
+    # 六上：回到 **10 个单元 × 5 页**（与五上同构），但栏目换了三个名字——
+    # p1 `A Look, Listen and Say`（不是 Let's Listen and Say）、p2 `B Listen and Learn` + `C Let's Practise`、
+    # p3 `D Let's Read`、p4 `E Let's Write` + `F Let's Learn to Learn`、p5 `G Let's Chant` + `H Read and Think`；
+    # 三个 Review 各 **5 页**（p16–20 / p36–40 / p61–65），p66–p67 是 Let's Read More 两篇，
+    # 正文止 p67，p68 起是单元词表 + 附录（89 页）。文字最底 720.9/721.4，裁窗 (0, 2, 533, 726)，余 5.1。
+    "en-g6a": {
+        "pdf": "raw_material/elementary-school/english/湘少版_义务教育教科书·英语_六年级上册.pdf",
+        "off": 7,                     # pdf8 = 第 1 页
+        "box": (0, 2, 533, 726),
+        "pages": (1, 67),
+        "dpi_scale": 2.0,
+    },
 }
 
 

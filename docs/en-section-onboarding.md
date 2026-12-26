@@ -366,6 +366,44 @@ toc 67 href 缺 0、67 处页图引用缺 0（字面已全是 `.webp`，所以�
    Lingling 做风筝）、5.4 E 五空（Word Bank 六选五，顺序合理即可）、4.4 E 两条舍规、8.4 E 两空指路——
    box 里给「可用答案 + 判断办法」，不要写成唯一解。
 
+**湘少版第七册也铺完了（`en-g6a` 六上，2026-12-26）**：**14 组 67 节**
+（U1–U10 各 5 节 + Review 1/2/3 各 5 节 + `Read More` 2 节），`book_label`「湘少版 · 六年级上册」、`unit_opener: 0`；
+页图 p1–p67 共 67 张（PNG 35.3MB → WebP 7.8MB，22%，**PNG 未删**，等拍板）；
+裁窗沿用 `(0, 2, 533, 726)`、`dpi_scale 2.0`；67 张节页 + 14 张单元页 + 册桥 `en-g6a-unit.html` 共 **82 个 HTML**；
+`check_section_links.py en-g6a`「14 单元 67 节 错误 0 警告 0 闸门通过」，`verify.py en-g6a`：
+toc 67 href 缺 0、67 处页图引用缺 0、PNG 67 / WebP 67 / HTML 82。本册与五上/五下的差别：
+
+1. **每单元第 1 页多一个目标框**：p1 顶部有 `Objectives & Tasks of Unit N` 两行（如 U1「Talk about what you did during
+   the holidays / Introduce your hometown or cities in China」），这是五上、五下都没有的；写进 X.1 的 box，标题用「本单元两件事」
+   （U2 是三件），别漏——它就是本单元的落点，册桥 goal 也按它写。
+2. **栏目全部改回全名，且 `A` 换成 `Look`**：p1 `A Look, Listen and Say`（五下是 `A Let's Listen and Say`）、
+   p2 `B Listen and Learn` + `C Let's Practise`、p3 `D Let's Read`、p4 `E Let's Write` + `F Let's Learn to Learn`、
+   p5 `G Let's Chant` + `H Read and Think`。五下那套「D Let's Read / E Let's Write / F Let's Have Fun」不能套。
+3. **`dump_ord.py` 在 p4/p5 会把右栏排到左栏前**（U2/U3/U5/U8/U9/U10 报「先 F 后 E」），
+   但按 x 坐标 E 恒在左（x≈52）、F 在右（x≈251–436），G 恒在左、H 在右——**按 x 判栏，别按 dump 的行序改标题**。
+4. **Review 的 `Let's Know More` 占两页五节**：第一页（p16 Travelling around China / p36 Outings, picnics and parties /
+   p61 Let's compare!）→ 第二页（p17 Flying to the moon / p37 Services for the elderly / p62 Let's save water!）→
+   `Assessment A·B`（全听力）→ `Assessment C·D`（读写）→ `E I can do it` + `Self-Assessment`。
+   五上/五下的 Review 是「Let's Know More 一页 + Assessment 两页 + I can do it」，页数分配不同，别照抄节名。
+5. **正文止 p67**：p66–67 是 `Let's Read More` 两篇（p66 `A Helping Hand` 纽约地铁站扶老人、p67 `Two Trees` 加拿大圣诞转送圣诞树），
+   **两篇都落在「给与帮」上**（五下也是呼应型，五上是不相干的两篇）；p68–p70 单元词表、p71 起附录、p81 有 `1=H` 歌曲。
+   `measure_text_bottom.py` 报 p1–p68 一律 **720.9**、p69/71/73 才 721.4，所以 726 下沿余 5.1，与五上同宽。
+6. **唯一解清单**（都写进 box）：
+   8.3 D 四题 = **✔ ✔ ✘ ✔**（第 3 题 Judy 才是小的那个）；
+   8.2 C 四条线 = the second shorter than the third / the first the shortest / 第四线照图比；
+   4.3 表格 = 北京 `Saturday · sunny and cool · go to the park, go to the zoo, have fun` / 广州 `Next Monday · a big storm · stay at home, park cars in safe places`；
+   R1.4 C 六空 = **went / had / went / learned / do / write**、D 五句 = celebrating the Mid-Autumn Festival / eating mooncakes / drinking tea /
+   enjoying watching the moon / very happy；
+   R2.4 C 四句 = three pots of yogurt / some fruit / some bread and candy / meet（at the park at eight o'clock）、
+   D 三空 = **cloudy / light rain / heavy rain**（表上 New York 6–9℃ cloudy、London 6–10℃ light rain、Sydney 22–25℃ heavy rain）；
+   R3.3 B 三组 = **shorter+taller / longer+shorter+shortest / bigger+smaller+white cat**；
+   R3.4 D 六空 = **talk / decorate / gifts / eat / sing / celebrate**；
+   RM p66 四题 = **Y / Y / Y / N**（回报是信 + 六张电影票，不是钱）。
+7. **goal 78 字闸门这册一次过**：初稿最长 73（U10），合成器「goal 超 78 字：无」——五下踩过 7 处之后，
+   这册写 goal 时就按住「一句问 + 一句答 + 一个能力」三截写。
+8. **G 栏语音是十个双辅音连缀**：U1 `gl`、U2 `pl`、U3 `sl`、U4 `br`、U5 `cr`、U6 `sk`、U7 `sm`、U8 `sp`、U9 `st`、U10 `str`；
+   与五上的 `ee/oa/oo/ou/ar…` 元音组合完全换了一套，节页要按辅音连缀讲「不插元音」，别讲成长短音。
+
 **人教·PEP 旧版第一册也已铺完（`en-rm-g5b` 五下，2014 年版，2026-12-26）**：7 组 46 节
 （6 单元 × 7 节 + Recycle 1/2 各 2 节），`book_label` 为「人教版（PEP）· 五年级下册」；
 页图 p2–p69 共 68 张（PNG 53.6MB → WebP 7.0MB，13%，PNG 未删），裁窗 `(14, 2, 508, 706)`、页码保留在图内；
@@ -486,7 +524,8 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
    - ✅ 第四册 `en-g4b` 四下整册落页（**14 组 67 节**，与四上同构；裁窗沿用但下沿只剩 1.1pt 余量，见 §五末）。
    - ✅ 第五册 `en-g5a` 五上整册落页（**14 组 67 节**；第 5 页栏序改为 H 前 G 后、本册无 I 栏，见 §五末）。
    - ✅ 第六册 `en-g5b` 五下整册落页（**17 组 66 节**；一单元 4 页、Review 各 4 页、正文止 p66，见 §五末；PNG 66 张已删净）。
-   - 待做：`en-g6a` / `en-g6b`（湘少只剩这两册），
+   - ✅ 第七册 `en-g6a` 六上整册落页（**14 组 67 节**；每单元首页多目标框、栏目改全名、Review 的 Let's Know More 占两页，见 §五末；PNG 67 张未删）。
+   - 待做：`en-g6b`（湘少只剩这一册），
      每册先 `struct_xs.py` 量正文止页与活动分布（四上/四下实测：F+G 同页、正文止 p67、p66–67 是 Read More），再照 §四 裁窗。
      三上/三下是「89 页、正文 p1–p65、p66 起是单元词表 + 字母表不出图」，**四上/四下已打破这条**（正文到 p67），
      所以**别跨册套**：先 `struct_xs.py` 看清止页再 `gen_en_pages.py`，`measure_text_bottom.py` 也要看最底那一页，别只看多数页。
