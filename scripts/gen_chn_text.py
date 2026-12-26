@@ -486,6 +486,12 @@ def line_obj(ln):
            "y": ln.get("y", 0.0), "kind": kind}
     if "_col" in ln:                 # 双栏注释拆出来的行：第几栏，供 group_rows 重排
         obj["_col"] = ln["_col"]
+    if ln.get("_trow") is not None:  # 表格里的一行：单元格文字，见 table_marks
+        obj["_trow"] = ln["_trow"]
+        obj["_tid"] = ln.get("_tid")
+        obj["_tcols"] = ln.get("_tcols")
+    if ln.get("_tdrop"):             # 这一排已并进上一行的表格行
+        obj["_tdrop"] = True
     if bubble:
         obj["keep"] = True     # 旁批留在原位，不跟脚注一起挪节末
     if gaps:
@@ -726,6 +732,163 @@ def poem_marks(rows):
     return rows
 
 
+def _table_cells(ln):
+    """一行里的几个单元格：run 之间空白 ≥1.2 字宽就断开（表格列距最窄的约 1.5 字宽）。"""
+    rs = sorted(ln["runs"], key=lambda r: r.get("x", 0.0))
+    if len(rs) < 3:
+        return []
+    ss = [r.get("s") or 0.0 for r in rs if r.get("s")]
+    cw = (sum(ss) / len(ss) * 1.25) if ss else 0.024
+    groups = [[rs[0]]]
+    for a, b in zip(rs, rs[1:]):
+        if b.get("x", 0.0) - (a.get("x", 0.0) + a.get("w", 0.0)) >= 1.2 * cw:
+            groups.append([b])
+        else:
+            groups[-1].append(b)
+    out = []
+    for c in groups:
+        out.append([round(min(r.get("x", 0.0) for r in c), 3),
+                    "".join(r.get("t") or "" for r in c).strip()])
+    return out
+
+
+TABLE_PUNCT = re.compile(r"[，。！？（）()]")
+
+
+def _row_cells(ln):
+    """一行拆成 [(起点 x, 文字)]：run 之间空白 ≥1.2 字宽就断开（表格列距最窄约 1.5 字宽）。"""
+    c = _table_cells(ln)
+    if c:
+        return c
+    t = "".join(r.get("t") or "" for r in ln.get("runs") or []).strip()
+    return [[round(ln.get("x", 0.0), 3), t]] if t else []
+
+
+def _col_cluster(xs, gap=0.05, least=2):
+    """一维等距聚类：相距 <gap 的并作一列；只留出现 ≥least 次的列。"""
+    cl = []
+    for x in sorted(xs):
+        if cl and x - cl[-1][-1] < gap:
+            cl[-1].append(x)
+        else:
+            cl.append([x])
+    return [sum(c) / len(c) for c in cl if len(c) >= least]
+
+
+def table_marks(rows):
+    """把整块表格（笔画名称表、常用偏旁名称表、课程表）收成 table 块（行×列）。
+
+    这些版面文本层是按行给出的：每行是一排单元格。病在并段——一行「一　横　一　斜钩」
+    被当成一句正文，几十行再并成一段，整张表就横向滚成一长串。这里在并段之前认出来，
+    交给 `table` 块单独排。
+
+    判据（都要成立）：①页面上有 ≥3 行、每行 ≥3 个单元格（列距 ≥1.2 字宽）；②把这些
+    单元格起点聚类能聚出 ≥3 列，每列至少重复 2 次（表格的列竖直对齐，正文的换行对不齐）；
+    ③首列到末列铺开 ≥0.35。认出来后按「列」重新切整个区域：同一 y 上的行（课表的节次列与
+    课程行、两张并排的半张表）并成同一排，同一列里的 run 按 x 序接起来。宁可漏，不能把
+    正文段落拆成表。
+    """
+    if not rows:
+        return rows
+
+    def h_of(r):
+        return (r.get("h") or max((x.get("h") or 0.0 for x in r["runs"]), default=0.0)
+                or 0.03)
+
+    def t_of(r):
+        return r.get("t") or "".join(x.get("t") or "" for x in r["runs"])
+
+    hits = [(i, r) for i, r in enumerate(rows) if len(_table_cells(r)) >= 3]
+    if len(hits) < 3:
+        return rows
+    # 候选行按 y 分组；两组之间夹着正文长句就分成两张表
+    groups, cur = [], []
+    for i, r in hits:
+        if cur:
+            pi, pr = cur[-1]
+            gap = r["y"] - pr["y"]
+            if gap <= 4.0 * max(h_of(r), h_of(pr)):
+                cur.append((i, r))
+                continue
+        if len(cur) >= 3:
+            groups.append(cur)
+        cur = [(i, r)]
+    if len(cur) >= 3:
+        groups.append(cur)
+
+    tid = 0
+    for g in groups:
+        r0, r1 = g[0][1], g[-1][1]
+        hs = sorted(h_of(r) for _i, r in g)
+        h0 = hs[len(hs) // 2]
+        y0, y1 = r0["y"] - 0.3 * h0, r1["y"] + 2.2 * h0
+        region = [r for r in rows if y0 <= r["y"] <= y1]
+        # 列要按「单元格起点」聚类，不能按 run 起点：正文/表头常是逐字 run，
+        # 字距 0.03 会把整张表串成一两列。
+        cols = _col_cluster([x for r in region for x, _t in _row_cells(r)])
+        if len(cols) < 3 or cols[-1] - cols[0] < 0.35:
+            continue
+        # 同一 y 上并排的行（课表节次列、右半张表）并成一排
+        bands, band = [], []
+        for r in sorted(region, key=lambda r: r["y"]):
+            # 表格边上竖排的「上」「午」这类旁注不进格子（会被粘成「第五节下」），
+            # 也不留在外面——它会插在表的中间把一张表劈成几块。
+            if r.get("_bubble") and len(_row_cells(r)) < 2:
+                r["_tdrop"] = True
+                continue
+            if band and r["y"] - band[0]["y"] <= 0.6 * h0:
+                band.append(r)
+            else:
+                if band:
+                    bands.append(band)
+                band = [r]
+        if band:
+            bands.append(band)
+        grids, filled, off, tot = [], 0, 0, 0
+        for band in bands:
+            grid = [""] * len(cols)
+            for r in band:
+                for x, t in _row_cells(r):
+                    idx, best = 0, 9.9
+                    for k, cx in enumerate(cols):
+                        if abs(x - cx) < best:
+                            idx, best = k, abs(x - cx)
+                    if best > 0.03:
+                        off += 1
+                    tot += 1
+                    grid[idx] += t
+            grids.append(grid)
+            filled += len([c for c in grid if c])
+        # 表格是「铺满的格子」：要么每列都在多数排上有字（列撑得住），要么格子几乎不留空。
+        # 「连一连」那种几个字散在大片空白上、列位逐排错开的，两条都不占。
+        support = [sum(1 for g in grids if g[k]) for k in range(len(cols))]
+        dense = filled >= 0.85 * len(bands) * len(cols)
+        full = len(bands) >= 5 and min(support) >= 0.6 * len(bands)
+        if len(bands) < 3 or not (dense or full):
+            continue
+        # 格子对不齐（十个里有半个以上不在列心上）就不是表格的排版
+        if tot and off > 0.1 * tot:
+            continue
+        # 格子是「词条、词组的断片」，不是句子：带句读或括号的一定是正文/填空题
+        cells = [c for g in grids for c in g if c]
+        lens = [len(HAN.findall(c)) for c in cells]
+        lens.sort()
+        if not lens or lens[len(lens) // 2] > 8 or lens[-1] > 20:
+            continue
+        if any(TABLE_PUNCT.search(c) for c in cells):
+            continue
+        tid += 1
+        for band, grid in zip(bands, grids):
+            for k, r in enumerate(band):
+                if k == 0:
+                    r["_trow"] = grid
+                    r["_tcols"] = len(cols)
+                    r["_tid"] = tid
+                else:
+                    r["_tdrop"] = True     # 这一排已经并进上一行的表格行
+    return rows
+
+
 def group_rows(rows):
     """把同一页的行分成块：big 行各自成块；正文行按行距与首行缩进并段。
 
@@ -772,8 +935,23 @@ def group_rows(rows):
             blocks.append((verse_cur["rows"][0]["y"], verse_cur["rows"][0]["x"], verse_cur))
             verse_cur = None
 
+    table_cur = None
+
     for i, r in enumerate(rows):
-        if r.get("keep"):
+        if r.get("_tdrop"):               # 这一排已经并进上一行的表格行
+            continue
+        if r.get("_trow") is not None:
+            flush()
+            flush_verse()
+            note_cur = None
+            if table_cur is None or table_cur.get("_tid") != r.get("_tid"):
+                table_cur = {"kind": "table", "rows": [], "_tid": r.get("_tid"),
+                             "cols": r.get("_tcols"), "_y": r["y"], "_x": r["x"]}
+                blocks.append((r["y"], r["x"], table_cur))
+            table_cur["rows"].append(r["_trow"])
+            continue
+        table_cur = None
+        if r.get("keep"):                 # 旁批（含表格里的竖排「上」「午」）留在原位
             continue
         role = r.get("_role")
         if role == "verse":
@@ -860,6 +1038,8 @@ def group_rows(rows):
     # 注释最后统一挪到节末注区，那里只按块的先后念，所以把每段连续的这类块按
     # 「先左栏整列、再右栏整列」重排（栏内保持 y 序），读起来才是 ①②③… 一栏到底。
     def _colof(b):
+        if b.get("kind") == "table":      # 表格块的行是单元格列表，没有 _col
+            return None
         cols = {r.get("_col") for r in b["rows"]}
         return cols.pop() if len(cols) == 1 else None
 
@@ -891,6 +1071,12 @@ def is_drill(t: str) -> bool:
 
 
 def finish_block(b):
+    if b.get("kind") == "table":
+        # 表格块的行是「一排单元格」，不是行对象：不能走下面的 segs 拼接
+        rows = [list(r) for r in b["rows"]]
+        return {"kind": "table", "rows": rows, "cols": b.get("cols"),
+                "_y": b.get("_y"), "_x": b.get("_x"),
+                "t": "\n".join("".join(c for c in r if c) for r in rows)}
     rows = b["rows"]
     segs = []
     for r in rows:
@@ -1421,7 +1607,7 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
         if not pg:
             continue
         used.append(n)
-        rows = [line_obj(ln) for ln in page_lines(pg)]
+        rows = [line_obj(ln) for ln in table_marks(page_lines(pg))]
         rows = [r for r in rows if r["t"].strip()]
         body = [r for r in rows if r["kind"] == "body"]
         if len(body) >= 3 and all(len(r["t"].strip()) == 1 for r in body):
@@ -1435,7 +1621,8 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
             if blk:
                 blk["page"] = n
                 # y 留着是为了把 PDF 里单独抠出来的插图插回正文对应位置
-                blk["y"] = round(b["rows"][0]["y"], 3)
+                blk["y"] = round(b.get("_y") if b.get("_y") is not None
+                                 else b["rows"][0]["y"], 3)
                 page_blocks.append(blk)
         blocks.extend(tidy_page(page_blocks))
     blocks = tidy_section(blocks, marks)

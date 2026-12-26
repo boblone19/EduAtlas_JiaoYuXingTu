@@ -678,6 +678,17 @@ TX_CSS = """
 .tx-terms{text-indent:0;text-align:center;font-size:16px;line-height:2.0;letter-spacing:.04em;
   word-break:break-all;margin:12px 0 18px}
 .tx-terms ruby rt{display:none}
+/* 表格（课程表、笔画名称表、偏旁名称表）。
+   文本层把这些版面按行吐出来，并段后会横向滚成一长串（「语文语文数学语文数学…」）；
+   块里带 rows 的就按真表格排：列宽自适应、窄屏可横向滚动，不拆字。 */
+.tx-table{width:100%;margin:16px 0 20px;border-collapse:collapse;font-size:15.5px;
+  line-height:1.7;background:#fff;table-layout:auto}
+.tx-table td{border:1px solid #e3e8f0;padding:7px 10px;text-align:center;
+  vertical-align:middle;word-break:break-word}
+.tx-table td:first-child{color:#5b6678;background:#f7f9fc;white-space:nowrap}
+.tx-table tr:first-child td{color:#0b63b6;background:#eaf4fb;font-weight:600}
+.tx-table-wrap{overflow-x:auto;margin:16px 0 20px}
+.tx-table-wrap .tx-table{margin:0;min-width:520px}
 /* 正文里的插图（从 PDF 单独抠出来的图像对象）。
    小图不放大——放大只是把低清图糊满屏幕，不如让它按原尺寸待着。 */
 .tx-fig{margin:26px 0;text-align:center;text-indent:0}
@@ -718,6 +729,7 @@ TX_CSS = """
   .orig{display:none!important}
   .tx-wrap{border:0;padding:0;box-shadow:none}
   .tx,.tx.p-poem,.tx.tx-big,.tx.tx-glyph,.tx.tx-work,.tx.tx-author{break-inside:avoid}
+.tx-table-wrap,.tx-table{break-inside:avoid}
   .tx-cards,.tx-cards .cd-row,.tx-cards .card{break-inside:avoid}
 }
 """
@@ -954,6 +966,15 @@ def tx_html(sec: dict) -> str:
                 if cjk and cjk <= (ren | xie):
                     glyph_cls = "tx tx-glyph-sm"
             out.append(f'<p class="{glyph_cls}">{segs_html(b["segs"], ren, xie, True)}</p>')
+        elif k == "table":
+            # 表格块（见 gen_chn_text.table_marks）：rows 是「一排若干格」
+            trs = []
+            for row in (b.get("rows") or []):
+                tds = "".join(f"<td>{html.escape(c)}</td>" if c else "<td></td>"
+                              for c in row)
+                trs.append(f"<tr>{tds}</tr>")
+            out.append('<div class="tx-table-wrap"><table class="tx-table"><tbody>'
+                       + "".join(trs) + "</tbody></table></div>")
         elif k == "terms":
             # 词表：园地里的词语/成语/课程表，按小字居中排，不进生字行那套 34px 大字
             out.append(f'<p class="tx-terms">{segs_html(b["segs"], ren, xie, keep_fw=True)}</p>')
