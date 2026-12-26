@@ -31,7 +31,7 @@ def run(book_id: str):
     if not crops_p.exists():
         raise SystemExit(f"缺 {crops_p}")
     pdf = ROOT / "raw_material/elementary-school/mathematics" / PDFS[book_id]
-    out_dir = ROOT / "output/web/prim/math" / book_id / "img" / book_id
+    out_dir = ROOT / "output/web/prim/math" / book_id  / "img"
     out_dir.mkdir(parents=True, exist_ok=True)
     crops = json.loads(crops_p.read_text(encoding="utf-8"))
     doc = pymupdf.open(pdf)

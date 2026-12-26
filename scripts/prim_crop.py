@@ -10,7 +10,7 @@
 
 清单格式
     [{"name": "p25-road", "pdf": 25, "rect": [80, 133, 301, 252], "note": "运动场跑道"}]
-    name 会变成 output/web/prim/math/<book>/img/<book>/<name>.png，内容层按 img/<book>/<name>.png 引用。
+    name 会变成 output/web/prim/math/<book>/img/<name>.png，内容层按 img/<name>.png 引用。
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import pymupdf as fitz
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "raw_material/elementary-school/mathematics"
 SEC = ROOT / "data/sections"
-# 图随册进 output/web/prim/math/<book>/img/<book>/（与节页同册子目录）
+# 图随册进 output/web/prim/math/<book>/img/（img 下直接放图，与节页同册目录）
 IMG_ROOT = ROOT / "output/web/prim/math"
 
 CN = {
@@ -48,7 +48,7 @@ def main(argv):
     if pdf is None:
         raise SystemExit(f"缺 PDF：{book}")
     doc = fitz.open(pdf)
-    out = IMG_ROOT / book / "img" / book
+    out = IMG_ROOT / book  / "img"
     out.mkdir(parents=True, exist_ok=True)
     n = 0
     for c in spec:

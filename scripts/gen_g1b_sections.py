@@ -14,7 +14,7 @@
 
 用法：
     python scripts\\gen_g1b_sections.py          # 只写 data/sections/math-g1b.json
-    python scripts\\gen_g1b_sections.py --crop   # 顺带裁图到 output/web/prim/math/math-g1b/img/math-g1b/
+    python scripts\\gen_g1b_sections.py --crop   # 顺带裁图到 output/web/prim/math/math-g1b/img/
 """
 import json
 import sys
@@ -24,7 +24,7 @@ import pymupdf
 
 ROOT = Path(__file__).resolve().parent.parent
 PDF = ROOT / "raw_material/elementary-school/mathematics/人教版_义务教育教科书·数学_一年级下册.pdf"
-IMG_DIR = ROOT / "output/web/prim/math/math-g1b/img/math-g1b"
+IMG_DIR = ROOT / "output/web/prim/math/math-g1b/img"
 JSON_P = ROOT / "data/sections/math-g1b.json"
 CROPS_P = ROOT / "data/sections/math-g1b.crops.json"
 
@@ -334,7 +334,7 @@ def build_section(s: dict) -> dict:
         if h and h != s["title"]:
             blocks.append({"kind": "h2", "num": "", "text": h})
         for printed in plist:
-            blocks.append({"kind": "fig", "src": f"img/math-g1b/{fig_name(s['no'], printed)}",
+            blocks.append({"kind": "fig", "src": f"img/{fig_name(s['no'], printed)}",
                            "cap": f"教材第 {printed} 页", "alt": f"教材第 {printed} 页"})
     if s.get("points"):
         li = "".join(f"<p>{x}</p>" for x in s["points"])

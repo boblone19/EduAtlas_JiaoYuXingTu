@@ -72,7 +72,7 @@ PLAN = [
 
 def main():
     doc = fitz.open(PDF)
-    img_dir = G.IMG_ROOT / BOOK / "img" / BOOK
+    img_dir = G.IMG_ROOT / BOOK  / "img"
     img_dir.mkdir(parents=True, exist_ok=True)
     for f in img_dir.glob("*.png"):
         f.unlink()

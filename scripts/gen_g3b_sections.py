@@ -12,7 +12,7 @@
 
 用法：
     python scripts\\gen_g3b_sections.py          # 写 data/sections/math-g3b.json
-    python scripts\\gen_g3b_sections.py --crop   # 顺带裁图到 output/web/prim/math/math-g3b/img/math-g3b/
+    python scripts\\gen_g3b_sections.py --crop   # 顺带裁图到 output/web/prim/math/math-g3b/img/
 """
 import json
 import sys
@@ -22,7 +22,7 @@ import pymupdf
 
 ROOT = Path(__file__).resolve().parent.parent
 PDF = ROOT / "raw_material/elementary-school/mathematics/人教版_义务教育教科书·数学_三年级下册.pdf"
-IMG_DIR = ROOT / "output/web/prim/math/math-g3b/img/math-g3b"
+IMG_DIR = ROOT / "output/web/prim/math/math-g3b/img"
 JSON_P = ROOT / "data/sections/math-g3b.json"
 CROPS_P = ROOT / "data/sections/math-g3b.crops.json"
 
@@ -83,7 +83,7 @@ def RAW(html):          return {"kind": "raw", "html": html}
 
 def F(page, rect, alt, cap=None, wpt=None):
     name = _register(_CUR[0], page, rect)
-    d = {"kind": "fig", "src": f"img/math-g3b/{name}", "alt": alt,
+    d = {"kind": "fig", "src": f"img/{name}", "alt": alt,
          "wpt": wpt or round(rect[2] - rect[0], 1)}
     if cap:
         d["cap"] = cap
@@ -92,14 +92,14 @@ def F(page, rect, alt, cap=None, wpt=None):
 
 def FR(items, caps=None):
     """并排两张图：items = [(page, rect, alt), ...]"""
-    srcs = [f"img/math-g3b/{_register(_CUR[0], p, r)}" for p, r, _a in items]
+    srcs = [f"img/{_register(_CUR[0], p, r)}" for p, r, _a in items]
     return {"kind": "figrow", "srcs": srcs, "caps": caps or [a for _p, _r, a in items]}
 
 
 def IMG(page, rect, w=86, alt=""):
     """正文/框内嵌图（返回 HTML 片段）。"""
     name = _register(_CUR[0], page, rect)
-    return f'<figure class="fig" style="width:{w}%"><img src="img/math-g3b/{name}" alt="{alt}"></figure>'
+    return f'<figure class="fig" style="width:{w}%"><img src="img/{name}" alt="{alt}"></figure>'
 
 
 class Sec:
