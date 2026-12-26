@@ -370,6 +370,18 @@ YARD_LABELS = frozenset("""
 
 SENT_PUNCT = re.compile(r"[，。！？；：、…—（）“”‘’《》]")
 
+# 只剩符号的行：并行清单项的「◇」「◎」、分栏留下的控制符。这类行接成一串只会得到
+# 「◇◇◇◇」，所以 note 接串要绕开它们。
+SYMBOL_ONLY = re.compile(r"^[◇◎●○※\s\u0007\u2002\u2003\u2009]+$")
+
+
+def _symbol_only(t: str) -> bool:
+    return bool(SYMBOL_ONLY.match(t or ""))
+
+
+def _plain(t: str) -> str:
+    return re.sub(r"\s", "", t or "")
+
 
 def is_glyphish(t: str) -> bool:
     """整行只有汉字、没有标点、4 字以上 —— 教材把本课生字横排一遍就是这样。
@@ -510,6 +522,7 @@ def group_rows(rows):
             blocks.append((r["y"], r["x"], cur))
 
     cur = None
+    note_cur = None
 
     def flush():
         nonlocal cur
@@ -525,7 +538,31 @@ def group_rows(rows):
             r["kind"] = "note"
         if r["kind"] != "body":
             flush()
-            blocks.append((r["y"], r["x"], {"kind": r["kind"], "rows": [r]}))
+            # 注释栏、页脚注释这类 note 行没被标成旁批（`_bubble`），原先是一行一块，
+            # 折行的注释就读成「①〔项羽〕秦朝末年的起义」/「军领袖。」两块。同栏、
+            # 行距正常、又不是另起一个圈号，就接成一条。中间隔着正文行（古诗页的
+            # 注释栏与诗行并排）也要接，所以不看正文块的 flush。
+            # 只接 note→note。大字行（识字课那排「天地人」）各有各的块，
+            # 接起来会被 finish_block 只取第一行，白白丢掉「你我他」。
+            if note_cur is not None and r["kind"] == "note" and note_cur["kind"] == "note":
+                prev = note_cur["rows"][-1]
+                h = max(prev["h"], r["h"]) or 0.03
+                overlap = (min(prev["x"] + prev.get("w", 0), r["x"] + r.get("w", 0))
+                           - max(prev["x"], r["x"]))
+                if (overlap > 0.005 and 0.8 <= (r["y"] - prev["y"]) / h <= 4.0
+                        and not NOTE_START.match(r["t"].strip())
+                        # 「◇」「◎」开头是并列清单的另一项，不是上一项的后半截。
+                        and not re.match(r"^[◇◎●○※]", r["t"].strip())
+                        # 只剩一个「◇」「◎」的清单项符号行别接：几何上确实竖着排，
+                        # 接起来就成一串「◇◇◇◇」。栏目名（「识字加油站」）同理，
+                        # 它得单独站一行，不能和下面的说明并成一条。
+                        and not _symbol_only(r["t"]) and not _symbol_only(prev["t"])
+                        and _plain(r["t"]) not in YARD_LABELS
+                        and _plain(prev["t"]) not in YARD_LABELS):
+                    note_cur["rows"].append(r)
+                    continue
+            note_cur = {"kind": r["kind"], "rows": [r]}
+            blocks.append((r["y"], r["x"], note_cur))
             continue
         # 脚注（「①本文选自……，有改动。」）在页脚常和正文末行挨得很近，
         # 会被行距判据并进正文段落，读起来像课文里插了一句话。见到圈号就断开。
