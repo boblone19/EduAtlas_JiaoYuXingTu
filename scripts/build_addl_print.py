@@ -132,7 +132,14 @@ def build(book: str) -> None:
             .replace("{{DATA}}", json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")))
 
     subject = book.split("-")[0]
-    out = ROOT / "output" / "web" / subject / book / "addl-print.html"
+    # 数学按学段归位到节页体系（与 build_math_web.is_junior/book_dir 同口径）：
+    # 小学 output/web/prim/math/<book>/、初中 output/web/jr/math/<book>/；
+    # 语文/英语等共用本构建器的学科仍走旧 output/web/<subject>/<book>/，产物不变。
+    if subject == "math":
+        stage = "jr" if book.startswith(("math-g7", "math-g8", "math-g9")) else "prim"
+        out = ROOT / "output" / "web" / stage / "math" / book / "addl-print.html"
+    else:
+        out = ROOT / "output" / "web" / subject / book / "addl-print.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
     qn = sum(len(t["drills"]) + len(t["quiz"]) for t in topics)

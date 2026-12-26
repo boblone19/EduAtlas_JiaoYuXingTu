@@ -415,9 +415,9 @@ def unit_html(book: str, html: str, with_toc: bool = False) -> str:
     """
     name = f"{book}-unit.html"
     # 新位置在 output/web/<stage>/math/<book>/（stage=prim|jr，均为 web 下三级目录）：
-    # 册架、全站首页、内容拓展打印页的相对前缀都按新深度重算。
-    h = (html.replace("addl-print.html", f"../../../math/{book}/addl-print.html")
-              .replace("index.html?", name + "?")
+    # 册架、全站首页的相对前缀按新深度重算；内容拓展打印页 addl-print.html 已与单元页同目录
+    # （build_addl_print.py 按学段落盘），模板里的裸文件名直接可用，不再回退旧 output/web/math/。
+    h = (html.replace("index.html?", name + "?")
               .replace('href="index.html"', f'href="{name}"')
               # 原页在 output/web/math/<book>/ 下，页头「← 数学 12 册」指向 ../index.html（册架）；
               # 新位置 web/<stage>/math/<book>/ 上三级才到 output/web/，册架是 ../../../math/index.html
