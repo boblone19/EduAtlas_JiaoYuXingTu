@@ -147,6 +147,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -349,6 +356,18 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
   background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
 .toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
 
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
+
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
  * 这里只放「小学数学跟高中数学不一样、而通用壳也不该管」的部分：
@@ -550,7 +569,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="example"><p><span class="no">1</span><span class="stem">下面是北京到几个城市的飞行里程。</span></p></div>
 <table class="qtable plain" style="max-width:640px"><tr><th>航线</th><th>北京—成都</th><th>北京—广州</th><th>北京—三亚</th><th>北京—乌鲁木齐</th></tr><tr><td>飞行里程/千米</td><td>1542</td><td>1908</td><td>2543</td><td>2464</td></tr></table>
 <p class="sub">（1）在（　　）里填上合适的单位。</p>
-<figure class="fig"><img src="img/math-g3a/p100-plane.webp" alt="一架正在起飞的民航客机" style="width:36%"></figure>
+<figure class="fig"><img src="img/p100-plane.webp" alt="一架正在起飞的民航客机" style="width:36%"></figure>
 <p class="sub">1 小时飞行约 900（　　）。</p>
 <p class="sub">最大起飞质量约 72（　　）。</p>
 <p class="sub">机身全长约 39（　　）。</p>
@@ -558,12 +577,12 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <p class="sub">（3）一架飞机可载客 164 人。估一估 5 架这样的飞机能不能一次运走 1000 人。</p>
 <p class="sub">（4）从北京到三亚乘坐火车大约需要 40 小时，乘坐飞机大约需要 4 小时。火车硬卧车厢上铺票价 733 元，飞机经济舱全价票的价格大约是它的 6 倍，飞机经济舱全价票大约多少元？</p>
 <div class="example"><p><span class="no">2</span><span class="stem">（1）下面的图形里有几个角？哪几个角是直角？（2）画一条直线，使图形内的直角增加到 3 个。</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p100-quad.webp" alt="一个四边形，左上角是直角，右边一条斜边" style="width:32%"></figure>
+<figure class="fig"><img src="img/p100-quad.webp" alt="一个四边形，左上角是直角，右边一条斜边" style="width:32%"></figure>
 <div class="example"><p><span class="no">3</span><span class="stem">连一连。</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p101-scene.webp" alt="三个孩子围坐在桌旁，桌上放着一个房子形状的立体模型，小明在左，小红在后，小亮在对面，小丽在右" style="width:52%"></figure>
-<figure class="fig"><img src="img/math-g3a/p101-views.webp" alt="四行并排：小红、小亮、小丽、小明各对着一个看到的形状，从上到下依次是能看见盒盖的、看不见盖的、只有正面方块的、侧面带门窗的" style="width:32%"></figure>
+<figure class="fig"><img src="img/p101-scene.webp" alt="三个孩子围坐在桌旁，桌上放着一个房子形状的立体模型，小明在左，小红在后，小亮在对面，小丽在右" style="width:52%"></figure>
+<figure class="fig"><img src="img/p101-views.webp" alt="四行并排：小红、小亮、小丽、小明各对着一个看到的形状，从上到下依次是能看见盒盖的、看不见盖的、只有正面方块的、侧面带门窗的" style="width:32%"></figure>
 <div class="example"><p><span class="no">4</span><span class="stem">下面是用分数砌成的“分数墙”。</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p101-wall.webp" alt="分数墙：最上层是 1，往下依次是两个二分之一、三个三分之一，一直到九个九分之一" style="width:48%"></figure>
+<figure class="fig"><img src="img/p101-wall.webp" alt="分数墙：最上层是 1，往下依次是两个二分之一、三个三分之一，一直到九个九分之一" style="width:48%"></figure>
 <p class="sub">（1）在“分数墙”里你能找到哪些分数？把它们从小到大排列起来。</p>
 <p class="sub">（2）1 里面有几个 <span class="frac"><span class="fn">1</span><span class="fd">2</span></span>、几个 <span class="frac"><span class="fn">1</span><span class="fd">3</span></span>、几个 <span class="frac"><span class="fn">1</span><span class="fd">4</span></span>……几个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span>？</p>
 <p class="sub">（3）哪几个不同分数相加的和等于 1？</p>
@@ -581,7 +600,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="eqgrid4 bx"><div class=d>1700×3</div><div class=d>192×3</div><div class=d>302×8</div><div class=d>42×6</div></div>
 <div class="eqgrid4 bx"><div class=d>252</div><div class=d>576</div><div class=d>5100</div><div class=d>2416</div></div>
 <p class="sub">5 从李老师家到学校有 4 千米，到超市有 2500 米。从书店到学校有 2 千米。</p>
-<figure class="fig"><img src="img/math-g3a/p102-road.webp" alt="一条横向的路上依次是李老师家、书店、超市、学校" style="width:86%"></figure>
+<figure class="fig"><img src="img/p102-road.webp" alt="一条横向的路上依次是李老师家、书店、超市、学校" style="width:86%"></figure>
 <p class="sub">（1）书店到超市的距离是（　　）米。</p>
 <p class="sub">（2）李老师每分钟骑行 220 米，他 20 分钟能骑到学校吗？</p>
 <p class="sub">6 计算。</p>
@@ -596,23 +615,23 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <p class="sub">12 分别以下面的三个点为顶点，画一个锐角、直角和钝角。</p>
 <svg class="geoline" viewBox="0 0 620 90" role="img" aria-label="横排三个点，分别标着 A、B、C"><circle cx="90" cy="36" r="2.6"/><circle cx="310" cy="36" r="2.6"/><circle cx="530" cy="36" r="2.6"/><text x="82" y="72">A</text><text x="302" y="72">B</text><text x="522" y="72">C</text></svg>
 <p class="sub">13 下面各幅图分别是从哪个位置看到的？把相应的序号填在横线上。</p>
-<figure class="fig"><img src="img/math-g3a/p104-view.webp" alt="桌上摆着圆柱、球、长方体，标出上面、右面、前面三个观察方向；下面三幅是看到的形状，各留一条横线填序号" style="width:83%"></figure>
+<figure class="fig"><img src="img/p104-view.webp" alt="桌上摆着圆柱、球、长方体，标出上面、右面、前面三个观察方向；下面三幅是看到的形状，各留一条横线填序号" style="width:83%"></figure>
 <p class="sub">14 看图填一填。</p>
-<figure class="fig"><img src="img/math-g3a/p104-fruit.webp" alt="一个西瓜等于两个哈密瓜；六个菠萝等于四个哈密瓜；西瓜 6 千克，求一个哈密瓜和一个菠萝各多少千克" style="width:85%"></figure>
+<figure class="fig"><img src="img/p104-fruit.webp" alt="一个西瓜等于两个哈密瓜；六个菠萝等于四个哈密瓜；西瓜 6 千克，求一个哈密瓜和一个菠萝各多少千克" style="width:85%"></figure>
 <p class="sub">15 王叔叔和 3 名同事乘火车出差。（1）如果他们往返都买二等座票，2000 元够吗？（2）请你提出其他数学问题并解答。</p>
 <table class="qtable plain" style="max-width:300px"><tr><th>一等座票价</th><th>二等座票价</th></tr><tr><td>354 元</td><td>245 元</td></tr></table>
 <p class="sub">16 爷爷今年 64 岁，小红的年龄是爷爷的 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span>，爸爸的年龄是小红的 4 倍。小红和爸爸各是多少岁？</p>
 <p class="sub">17 某垃圾转运站运来厨余垃圾和其他垃圾共 90 吨，其中其他垃圾占 <span class="frac"><span class="fn">2</span><span class="fd">3</span></span>。经过智能分拣系统进行精细分拣后，其他垃圾中的 <span class="frac"><span class="fn">1</span><span class="fd">2</span></span> 被拣出回收利用。回收利用的其他垃圾有多少吨？</p>
 <p class="sub">18 王叔叔家和李叔叔家相距 18 千米，两人同时从家出发，骑自行车相向而行。下图表示的是经过 10 分钟后他们所在的位置。</p>
-<figure class="fig"><img src="img/math-g3a/p105-axis.webp" alt="一条标着刻度的线段，左端是王叔叔家，右端是李叔叔家，两个箭头分别标出王叔叔和李叔叔 10 分钟后的位置" style="width:85%"></figure>
+<figure class="fig"><img src="img/p105-axis.webp" alt="一条标着刻度的线段，左端是王叔叔家，右端是李叔叔家，两个箭头分别标出王叔叔和李叔叔 10 分钟后的位置" style="width:85%"></figure>
 <p class="sub">（1）这时王叔叔和李叔叔共走了全程的几分之几？是多少千米？</p>
 <p class="sub">（2）照这样计算，再过多少分钟两人能够相遇？在图上画一画，说一说。</p>
 <p class="sub">19 28 人去划船。（1）如果每条船都坐满，可以怎样租船？（2）如果租一条大船 40 元，租一条小船 30 元，哪种租船方案最省钱？</p>
-<figure class="fig"><img src="img/math-g3a/p105-sign.webp" alt="一块木牌，上面写着小船限坐 4 人，大船限坐 6 人" style="width:25%"></figure>
+<figure class="fig"><img src="img/p105-sign.webp" alt="一块木牌，上面写着小船限坐 4 人，大船限坐 6 人" style="width:25%"></figure>
 <p class="sub">20 某电动汽车生产厂要完成一批订单，原计划每天组装 300 台，5 天完成。由于客户追加订购量，实际每天比原计划多组装 50 台，还多用了 2 天才完成任务。客户追加订购了多少台电动汽车？</p>
 <p class="step">思考题</p>
 <p>货架上摆放着大、中、小三种规格的牙膏。已知小盒牙膏每盒 50 克，每层摆放的牙膏总质量相同。大盒、中盒牙膏每盒各多少克？</p>
-<figure class="fig"><img src="img/math-g3a/p105-shelf.webp" alt="三层货架，每层摆着若干盒不同规格的牙膏，大盒最高、小盒最矮" style="width:38%"></figure>
+<figure class="fig"><img src="img/p105-shelf.webp" alt="三层货架，每层摆着若干盒不同规格的牙膏，大盒最高、小盒最矮" style="width:38%"></figure>
 
 <div class="unit-nav">
   <div class="un-h"><b>本单元 · 复习与关联</b>

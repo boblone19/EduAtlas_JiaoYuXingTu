@@ -147,6 +147,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -349,6 +356,18 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
   background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
 .toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
 
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
+
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
  * 这里只放「小学数学跟高中数学不一样、而通用壳也不该管」的部分：
@@ -549,14 +568,14 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="example"><p><span class="no">1</span><span class="stem">坐过山车每人 20 元，3 人需要多少钱？</span></p></div>
 <p class="sol">20×3＝</p>
 <p class="side">20＋20＋20＝60</p>
-<figure class="fig"><img src="img/math-g3a/p45-rods1.webp" alt="三捆小棒，每捆十根，一共 60 根" style="width:32%"></figure>
+<figure class="fig"><img src="img/p45-rods1.webp" alt="三捆小棒，每捆十根，一共 60 根" style="width:32%"></figure>
 <p class="side">20 是 2 个十，2 个十乘 3 是 6 个十，就是 60。</p>
-<figure class="fig"><img src="img/math-g3a/p45-map20.webp" alt="20×3=60，2 个十乘 3 得 6 个十" style="width:29%"></figure>
+<figure class="fig"><img src="img/p45-map20.webp" alt="20×3=60，2 个十乘 3 得 6 个十" style="width:29%"></figure>
 <p class="think">想一想：200×3＝<span class="blank"></span></p>
 <div class="example"><p><span class="no">2</span><span class="stem">坐碰碰车每人 12 元，3 人需要多少钱？</span></p></div>
 <p class="sol">12×3＝</p>
 <p class="side">12 是由 1 个十和 2 个一组成的，先算 1 个十乘 3，再算……</p>
-<div class="figrow"><figure><img src="img/math-g3a/p45-rods2.webp" alt=""></figure><figure><img src="img/math-g3a/p45-sum12.webp" alt=""></figure></div>
+<div class="figrow"><figure><img src="img/p45-rods2.webp" alt=""></figure><figure><img src="img/p45-sum12.webp" alt=""></figure></div>
 <p class="think">想一想：12×4＝<span class="blank"></span></p>
 <div class="box think"><div class="tag">做一做</div>
 <p>口算下面各题，说一说你是怎样想的。</p><div class="grid3"><span>10×7＝</span><span>20×7＝</span><span>200×7＝</span><span>21×4＝</span><span>23×2＝</span><span>32×3＝</span></div>

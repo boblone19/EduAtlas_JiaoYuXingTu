@@ -147,6 +147,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -349,6 +356,18 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
   background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
 .toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
 
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
+
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
  * 这里只放「小学数学跟高中数学不一样、而通用壳也不该管」的部分：
@@ -550,25 +569,25 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="example"><p><span class="no">1</span><span class="stem">一个西瓜，弟弟吃了它的 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span>，哥哥吃了它的 <span class="frac"><span class="fn">2</span><span class="fd">8</span></span>。</span></p></div>
 <p class="sub">（1）两人一共吃了这个西瓜的几分之几？</p>
 <p class="eqn"><span class="frac"><span class="fn">1</span><span class="fd">8</span></span> + <span class="frac"><span class="fn">2</span><span class="fd">8</span></span> = <span class="bl"></span></p>
-<figure class="fig"><img src="img/math-g3a/p86-circles.png" alt="两个各涂了八分之一的圆，箭头指向一个涂了八分之三的圆，下方分别标着（　）个八分之一" style="width:34%"></figure>
+<figure class="fig"><img src="img/p86-circles.png" alt="两个各涂了八分之一的圆，箭头指向一个涂了八分之三的圆，下方分别标着（　）个八分之一" style="width:34%"></figure>
 <p class="hint">想：1 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span> 加 2 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span> 是 3 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span>，就是 <span class="frac"><span class="fn">3</span><span class="fd">8</span></span>。</p>
 <p class="sub">（2）哥哥比弟弟多吃了这个西瓜的几分之几？</p>
 <p class="eqn"><span class="frac"><span class="fn">2</span><span class="fd">8</span></span> − <span class="frac"><span class="fn">1</span><span class="fd">8</span></span> = <span class="bl"></span></p>
-<figure class="fig"><img src="img/math-g3a/p86-wm.webp" alt="涂了八分之二的圆箭头指向涂了八分之一的圆，一个小女孩举着一块说“去掉（　）个八分之一”" style="width:77%"></figure>
+<figure class="fig"><img src="img/p86-wm.webp" alt="涂了八分之二的圆箭头指向涂了八分之一的圆，一个小女孩举着一块说“去掉（　）个八分之一”" style="width:77%"></figure>
 <p class="hint">想：2 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span> 减去 1 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span> 是 1 个 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span>，就是 <span class="frac"><span class="fn">1</span><span class="fd">8</span></span>。</p>
 <p class="step">做一做</p>
 <p>计算下面各题。</p>
 <div class="eqgrid3"><div><span class="frac"><span class="fn">3</span><span class="fd">5</span></span> + <span class="frac"><span class="fn">1</span><span class="fd">5</span></span> = <span class="bl"></span></div><div><span class="frac"><span class="fn">4</span><span class="fd">5</span></span> − <span class="frac"><span class="fn">2</span><span class="fd">5</span></span> = <span class="bl"></span></div><div><span class="frac"><span class="fn">8</span><span class="fd">9</span></span> − <span class="frac"><span class="fn">7</span><span class="fd">9</span></span> = <span class="bl"></span></div><div><span class="frac"><span class="fn">2</span><span class="fd">7</span></span> + <span class="frac"><span class="fn">2</span><span class="fd">7</span></span> = <span class="bl"></span></div><div><span class="frac"><span class="fn">5</span><span class="fd">6</span></span> − <span class="frac"><span class="fn">1</span><span class="fd">6</span></span> = <span class="bl"></span></div><div><span class="frac"><span class="fn">1</span><span class="fd">2</span></span> + <span class="frac"><span class="fn">1</span><span class="fd">2</span></span> = <span class="bl"></span></div></div>
 <h2 class="sub">1 减几分之几</h2>
 <div class="example"><p><span class="no">2</span><span class="stem">一张彩纸，用去它的 <span class="frac"><span class="fn">3</span><span class="fd">4</span></span>，剩下它的几分之几？</span></p></div>
-<figure class="fig"><img src="img/math-g3a/p87-paper.webp" alt="三个长方形：第一个整张涂满，第二个涂了四分之三，第三个只留四分之一；下方男孩说“一张彩纸用 1 来表示”，机器人说“1 可以看作 4 个四分之一，就是四分之四”" style="width:89%"></figure>
+<figure class="fig"><img src="img/p87-paper.webp" alt="三个长方形：第一个整张涂满，第二个涂了四分之三，第三个只留四分之一；下方男孩说“一张彩纸用 1 来表示”，机器人说“1 可以看作 4 个四分之一，就是四分之四”" style="width:89%"></figure>
 <p class="eqn">1 − <span class="frac"><span class="fn">3</span><span class="fd">4</span></span> = <span class="bl"></span> = <span class="bl"></span></p>
 <p class="step">做一做</p>
 <p class="sub">1 看图计算。</p>
-<figure class="fig"><img src="img/math-g3a/p87-sq.webp" alt="两个画了对角虚线的正方形表示同分母分数相加；一个整圆箭头指向被取走一块的两个半圆，表示相减" style="width:86%"></figure>
+<figure class="fig"><img src="img/p87-sq.webp" alt="两个画了对角虚线的正方形表示同分母分数相加；一个整圆箭头指向被取走一块的两个半圆，表示相减" style="width:86%"></figure>
 <p class="sub">2 玲玲用一根彩绳的 <span class="frac"><span class="fn">7</span><span class="fd">10</span></span> 编了一个中国结，用剩下的彩绳编了一条手链。编手链用了这根彩绳的几分之几？比编中国结少用了彩绳的几分之几？</p>
 <p class="sub">3 一瓶果汁正好倒了 5 杯，3 个孩子和 2 位老人每人喝了一杯。</p>
-<figure class="fig"><img src="img/math-g3a/p87-juice.webp" alt="一瓶果汁和排成一排的 5 杯果汁，女孩说“这瓶果汁正好倒了 5 杯”，阿姨说“3 个孩子和 2 位老人每人喝了一杯”" style="width:93%"></figure>
+<figure class="fig"><img src="img/p87-juice.webp" alt="一瓶果汁和排成一排的 5 杯果汁，女孩说“这瓶果汁正好倒了 5 杯”，阿姨说“3 个孩子和 2 位老人每人喝了一杯”" style="width:93%"></figure>
 <p class="sub">（1）每人喝了 1 瓶果汁的 <span class="frac"><span class="fn">（　　）</span><span class="fd">（　　）</span></span>，也就是 <span class="frac"><span class="fn">（　　）</span><span class="fd">（　　）</span></span> 瓶。</p>
 <p class="sub">（2）孩子们比老人们多喝了 <span class="frac"><span class="fn">（　　）</span><span class="fd">（　　）</span></span> 瓶果汁。</p>
 
