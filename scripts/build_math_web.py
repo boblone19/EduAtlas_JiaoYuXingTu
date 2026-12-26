@@ -271,16 +271,27 @@ def apply_sections(book: str, index: dict) -> int:
 
 UNIT_SKIN = """<style>
 /* 册级导航页搬进节页体系（output/web/prim/math/<book>/）后的皮肤。
-   对齐课时页壳层：纸色、正文卡（宽/圆角/内边距/边距）、版心宽、标题与副信息字体层级，
-   取值取自 section_page.css（.wrap / article / h1.sec / .sec-meta），不改交互。
-   从节页点「本单元」跳过来时，宽度、白卡、底色、标题都不跳。 */
-:root{--paper:#f6f6f8;--paper-2:#fbfbfc;--card:#fff;--ink:#1b1b1f;--muted:#7a7a82;
---sub:#6a6a72;--mute:#9a9aa2;--blue:#0b63b6;
---line:#e3e3e8;--line-soft:#f0f0f3;--shadow:0 1px 2px rgba(27,27,31,.06)}
+   唯一视觉基准：math-g3a-5-2.html（section_page.css + section_toc.css + prim_section.css）。
+   本块在 math.html 内联样式、extra_cards.css、unit_graph.css 之后注入，同特异性后置生效。
+   原则：壳层 / 排印 / 令牌 / UI 控件字体与节页一致；面板内独有 widget（来龙去脉、知识图谱、
+   测验、拓展）保留结构与语义色，只收敛圆角、边框、阴影、主色与字体分工，不改交互。 */
+:root{
+  --paper:#f6f6f8; --paper-2:#fbfbfc; --card:#fff; --ink:#1b1b1f;
+  --muted:#6a6a72; --sub:#6a6a72; --mute:#9a9aa2; --blue:#0b63b6;
+  --line:#e3e3e8; --line-soft:#f0f0f3;
+  --radius:3px; --radius-sm:8px;
+  --shadow:0 1px 2px rgba(27,27,31,.06);
+}
+/* tokens.css 的 .subj-math 品牌蓝偏深（#1e63b0），用 body.subj-math 提特异性统一到节页 #0b63b6 */
+body.subj-math{
+  --brand:#0b63b6; --brand-soft:#eaf4fb; --brand-line:#bfe0f4; --brand-deep:#0a4f92;
+}
 html,body{background-image:none}
-/* 壳对齐课时页（section_page.py 的 .wrap / article）：外宽、栅格、白卡与正文字体一致，
-   从节页点「本单元」跳过来时宽度、卡片圆角/内边距、底色都不跳。 */
-body{font-family:"Songti SC","Source Han Serif SC",SimSun,serif}
+/* 排印对齐 prim_section.css：小学节页正文宋体 17.5px / 2.05；UI 控件另用雅黑（见下） */
+body{
+  font-family:"Songti SC","Source Han Serif SC",SimSun,serif;
+  font-size:17.5px; line-height:2.05; color:#1b1b1f; background-color:#f6f6f8;
+}
 /* 页头单行对齐课时页 .topbar：baseline、不换行、同 padding；去掉老模板的 wrap 与居中 */
 .book-head .in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;
   align-items:baseline;flex-wrap:nowrap;gap:14px}
@@ -288,23 +299,81 @@ body{font-family:"Songti SC","Source Han Serif SC",SimSun,serif}
 .book-head .bh-side{flex:0 0 auto}
 .wb-badge{padding:3px 12px;font-size:12.5px}
 main{max-width:1240px;margin:0 auto;padding:0 28px 90px}
-#panel h2{font-family:"Microsoft YaHei",sans-serif;color:var(--blue);font-size:27px;font-weight:600;margin:0 0 6px}
-#panel h3{font-family:"Microsoft YaHei",sans-serif}
-#panel .sub{font-family:"Microsoft YaHei",sans-serif;color:#a0a0a8;font-size:12.5px}
+/* 标题层级对齐 h1.sec / .sec-meta：雅黑 27/600 蓝、行高 1.4；副信息 12.5 #a0a0a8。
+   .sub 只取 #panel 直接子级（h2 下那一行），避免误伤答题完成态 .aq-done .sub。 */
+#panel h2{font-family:"Microsoft YaHei",sans-serif;color:var(--blue);font-size:27px;
+  font-weight:600;line-height:1.4;margin:0 0 6px}
+#panel h3{font-family:"Microsoft YaHei",sans-serif;font-size:16px;font-weight:600;
+  line-height:1.45;color:#1b1b1f;letter-spacing:.01em}
+#panel h4{font-family:"Microsoft YaHei",sans-serif}
+#panel > .sub{font-family:"Microsoft YaHei",sans-serif;color:#a0a0a8;font-size:12.5px;line-height:2.05}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:3px;
   padding:44px 58px 56px;margin:34px 0 0;max-width:900px}
-footer{max-width:1240px;margin:0 auto;padding:0 28px 46px}
+footer{max-width:1240px;margin:0 auto;padding:0 28px 46px;
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}
+
+/* —— 面板内 UI 控件统一雅黑 + 紧凑行高（节页分工：标题/标签/按钮/编号/元信息用雅黑，
+   题干、描述、说明等正文保持宋体继承）—— */
+#panel button,#panel summary,#panel .tab,#panel .tabs,
+#panel .chain-t,#panel .chain-k,#panel .chain-n,#panel .chain-dom,#panel .chain-dom-h b,
+#panel .chain-i,#panel .chain-b,#panel .chain-more,#panel .chain-dom-det>summary,
+#panel .ug-h b,#panel .ug-go,#panel .ug-k,#panel .ug-u,#panel .ug-w,#panel .ug-b,#panel .ug-n,
+#panel .bub,#panel .no-sec,#panel .src-line,
+#panel .addl-band b,#panel .addl-band span,#panel .addl-sec .sechead b,#panel .addl-sec .sechead em,
+#panel .addl-sec .idx,#panel .addl-sec h4,#panel .addl-chain,#panel .addl-print-lnk,
+#panel .unit-sec .us-h,#panel .unit-sec li .no,#panel .unit-sec li .pg,
+#panel .unit-addl,#panel .unit-addl a,
+#panel .ex .h,#panel .ex .tag,#panel .ex h4,#panel .star-chip,
+#panel .lex-h,#panel .chip,#panel .ins-h,#panel .ins-go,#panel .ex-go,#panel .sec-go,
+#panel .chip-go,#panel .ansbtn,#panel .aq-next,#panel .aq-bar,#panel .aq-opt,
+#panel .quiz .bar,#panel .quiz .opt,#panel .aq-done .sub,#panel .net-btn,#panel .uhead{
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;line-height:1.6;
+}
+
+/* —— 内盒容器收敛到节页语言：细边、8px 微圆、白/极浅底、去重阴影（主白卡仍是 3px）—— */
+#panel .chain,#panel .ug,#panel .addl-sec,#panel .unit-sec,#panel .lex,#panel .ex,
+#panel .addl-drill,#panel .unit-addl,#panel .ins-bar,#panel .addl-banner,
+#panel .net-card,#panel .net-board{border-radius:8px;box-shadow:none}
+#panel .chain,#panel .ug{background:#fafbfc}
+#panel .ex,#panel .lex,#panel .unit-sec,#panel .addl-drill{background:#fff}
+#panel .addl-sec .why,#panel .addl-ans,#panel .aq-why{background:#f7f8fa}
+#panel .bub{border-radius:8px}
+#panel .bub.root{background:#0b63b6;background-image:none;border-color:#0b63b6;
+  box-shadow:0 1px 2px rgba(27,27,31,.14)}
+#panel .quiz .opt,#panel .aq-opt{border-radius:8px}
+
+/* —— 内容拓展（addl）与节页金色 addl 卡同一套金：单元行入口、总表序号、横幅 —— */
+#panel .unit-addl{border:1px dashed #e3c489;background:#fdf8ee}
+#panel .unit-addl a{color:#8a5a12}
+#panel .unit-addl a:hover{color:#a9741a}
+#panel .addl-sec .idx{background:#c98a2b}
+#panel .addl-banner{border-color:#e3c489;border-left-color:#c98a2b;background:#fdf8ee}
+#panel .addl-banner b{color:#8a5a12}
+/* addl 总表 20 讲锚点导航纳入金色 addl 体系（href 精确限定，不影响其他 .chip 的语义绿/蓝）。
+   边框是 JS 内联样式，需 !important 才能压过。 */
+#panel a.chip[href^="#addl-"]{background:#fdf8ee;color:#8a5a12;border-color:#e3c489 !important}
+#panel a.chip[href^="#addl-"]:hover{background:#f6e8cb}
+
+/* 窄屏对齐节页 section_page.css 的 1080px 兜底：左栏转横向换行胶囊、白卡收内边距。
+   金色 .toc-addl 入口卡排除在普通胶囊化之外，保持整行金卡。 */
+@media (max-width:1080px){
+  .layout{grid-template-columns:1fr;gap:0}
+  .layout .toc{position:static;padding:22px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+  .layout .toc .ch{width:100%}
+  .layout .toc a:not(.toc-addl){border-left:none;border:1px solid var(--line);
+    padding:5px 10px;font-size:13px}
+  .layout .toc .toc-addl{width:100%}
+  .panel{padding:30px 24px 40px;margin-top:18px;overflow-x:hidden}
+}
 </style>"""
 
 # 一单元一页专用：左栏换节页那一套（宽度与 .wrap 对齐 212 + 44，sticky 让开页头）
 UNIT_TOC_SKIN = """<style>
+/* 左栏栅格与节页 .wrap 一致：212px 目录 + 1fr，gap 44。
+   sticky top 与节页 .toc 同为 64px（56px 顶栏 + 8px 间隙），避免滚动时钻到吸顶页头下；
+   padding-top:34px 让左栏首行与右栏白卡 margin-top:34px 顶边齐平。 */
 .layout{grid-template-columns:212px minmax(0,1fr);gap:44px}
-.layout .toc{position:sticky;top:16px;padding-top:34px}
-/* 左栏顶部留白与右栏面板 margin-top(34px) 齐平，两栏顶边平行；页头压矮，统计与错题入口保留 */
-.book-head{padding:0;gap:14px;align-items:baseline}
-.book-head h1{font-size:20px;letter-spacing:0;margin:0 0 4px}
-.book-head p{display:none}
-.book-head .links{margin-bottom:6px}
+.layout .toc{position:sticky;top:64px;padding-top:34px}
 </style>"""
 
 
