@@ -522,17 +522,22 @@ def fix_particles(cells, filled):
                 cells[i][1] = "de"
 
 
-def fill_pinyin(segs, stat, mode="mark", marks=frozenset()):
+def fill_pinyin(segs, stat, mode="mark", marks=frozenset(), fix=True):
     """补注音。
 
     mode="all"  全文注音课本：缺音的字全补（教材该页本来就每字有拼音）。
     mode="mark" 其余年级：只补本课生字（课文只给难字注音，全篇补反而不像原书）。
+
+    fix=False 用于生字表/词语行（无标点的纯字串）：那里的「地」「得」是单字本音
+    （地 dì、得 dé），不是结构助词，不能按前后字去猜轻声。
     """
     cells = flatten(segs)
     if not cells:
         return segs
     text = "".join(c[0] for c in cells)
-    auto = sent_pinyin(text)
+    # 生字表/词语行按单字本音注，不走整句分词：「玩得急」「跳绳当…」这种生字串
+    # 被分词器读成 wán de / tiào shéng dāng，全错。
+    auto = sent_pinyin(text) if fix else [py_of_char(c) for c in text]
     filled = set()
     for i, c in enumerate(cells):
         if c[1] or not HAN.match(c[0]):
@@ -544,7 +549,7 @@ def fill_pinyin(segs, stat, mode="mark", marks=frozenset()):
             c[1] = v
             filled.add(i)
             stat["filled"] = stat.get("filled", 0) + 1
-    if filled:
+    if filled and fix:
         fix_particles(cells, filled)
     out, buf = [], ""
     for ch, p in cells:
@@ -562,10 +567,13 @@ def fill_pinyin(segs, stat, mode="mark", marks=frozenset()):
 
 def fill_rec(rec, stat, mode="mark", marks=frozenset()):
     for b in rec["blocks"]:
+        # 生字表/词语行（kind=glyph 且整行没有标点）是单字串，不做助词猜测：
+        # 一上识字表「明阳地场」里的「地」被当成助词读成 de，就是这条漏掉的。
+        pure_glyph = b["kind"] == "glyph" and not re.search(r"[，。！？；：、“”‘’…—（）]", b.get("t", ""))
         if b["kind"] == "poem":
-            b["lines"] = [fill_pinyin(ln, stat, mode, marks) for ln in b["lines"]]
+            b["lines"] = [fill_pinyin(ln, stat, mode, marks, not pure_glyph) for ln in b["lines"]]
         elif b.get("segs"):
-            b["segs"] = fill_pinyin(b["segs"], stat, mode, marks)
+            b["segs"] = fill_pinyin(b["segs"], stat, mode, marks, not pure_glyph)
 
 
 def tidy_sec(blocks):
