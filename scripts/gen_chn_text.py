@@ -49,10 +49,13 @@ BIG_H = 0.09          # 字高 ≥ 此值 → 教材大字（识字课那一排�
 PY_DY = (0.008, 0.045)   # 拼音行到汉字行的垂直距离
 HEAD_Y = 0.16         # 页眉行只在页面顶部 16% 内
 
-# 一、二年级是全文注音课本（每个字上面都有拼音），但 PDF 里有一部分拼音是图形/丢失的。
-# 只给这几册的**本课生字**补 pypinyin 本音：识字表本来就标音，补上不错位；
-# 中高年级教材只给难字注音，全篇补音反而不像原书。
-FILL_BOOKS = {"chn-g1a", "chn-g1b", "chn-g2a", "chn-g2b"}
+# PDF 里有一部分拼音是图形或丢失的（一上 1.3《口耳目》整页 pinyin run 为 0），
+# 补音范围按册分两档：
+#   FULL_PY_BOOKS 一年级：全文注音课本，每个字都要有；缺一个就没法读。
+#   MARK_PY_BOOKS 二年级：也全文注音，但只补本课生字就够——全篇补会把多音字风险放大。
+# 三到六年级教材本来就只给难字注音，不补。
+FULL_PY_BOOKS = {"chn-g1a", "chn-g1b"}
+MARK_PY_BOOKS = {"chn-g2a", "chn-g2b"}
 
 
 # ── 页 → 行 ────────────────────────────────────────────────────────────────
@@ -251,7 +254,11 @@ def is_glyphish(t: str) -> bool:
     """
     s = re.sub(r"\s", "", t)
     han = HAN.findall(s)
-    return len(han) >= 4 and len(han) == len(s)
+    if len(han) < 4 or len(han) != len(s):
+        return False
+    # 田字格示范「了了了子子子」也是整行纯汉字，但那是同一个字连排三遍，
+    # 不是字表。这里先挡掉，否则它绕过 is_drill 直接变成生字行。
+    return not re.search(r"(.)\1\1", s)
 
 
 def group_rows(rows):
@@ -414,50 +421,104 @@ def tidy_page(bs):
 
 _PY = {}
 
+# pypinyin 的词库认不出的课文词组。一年级课本是全文注音，逐字取音会把多音字读错
+# （「行如风」的「行」默认 háng），所以把课上真出现过的词组补进它自己的词库。
+PHRASES = {
+    "行如风": [["xíng"], ["rú"], ["fēng"]],
+    "卧如弓": [["wò"], ["rú"], ["gōng"]],
+    "站如松": [["zhàn"], ["rú"], ["sōng"]],
+    "坐如钟": [["zuò"], ["rú"], ["zhōng"]],
+    # 「一会儿」不给词条的话 pypinyin 输出 huìr + er，儿化音被拆成两半
+    "一会儿": [["yí"], ["huì"], ["er"]],
+}
+
+
+def _load_phrases():
+    try:
+        from pypinyin import load_phrases_dict
+        load_phrases_dict(PHRASES)
+    except Exception:
+        pass
+
+
+def sent_pinyin(text: str):
+    """整句一次过 pypinyin：走分词，比逐字准。返回与 text 等长的音节表。
+
+    `errors=lambda x: list(x)` 保证非汉字字符也逐字占位，下标才能对上。
+    """
+    if not _PY.get("_loaded"):
+        _load_phrases()
+        _PY["_loaded"] = True
+    try:
+        from pypinyin import pinyin, Style
+        out = pinyin(text, style=Style.TONE, heteronym=False,
+                     errors=lambda x: list(x))
+        flat = [x[0] for x in out]
+        if len(flat) == len(text):
+            return flat
+    except Exception:
+        pass
+    return [ch for ch in text]
+
 
 def py_of_char(ch: str) -> str:
     """单字本音（pypinyin）。识字表要的是这个字怎么读，不做「一/不」变调。"""
     if ch in _PY:
         return _PY[ch]
-    try:
-        from pypinyin import pinyin, Style
-        v = pinyin(ch, style=Style.TONE, heteronym=False)[0][0]
-    except Exception:
-        v = ""
+    v = sent_pinyin(ch)[0] if HAN.match(ch) else ""
     _PY[ch] = v
     return v
 
 
-def fill_pinyin(segs, marks, stat):
-    """给「本课生字」补上教材没抓到的注音（低年级课本全篇注音，缺了就没法读）。"""
-    out = []
+def flatten(segs):
+    """segs → 逐字表 [(字, 拼音|null)]。一个 seg 只有一个拼音，归给它的首字。"""
+    cells = []
     for s, p in segs:
-        if p or not any(HAN.match(c) for c in s):
-            out.append([s, p])
+        for i, ch in enumerate(s):
+            cells.append([ch, p if i == 0 else None])
+    return cells
+
+
+def fill_pinyin(segs, stat, mode="mark", marks=frozenset()):
+    """补注音。
+
+    mode="all"  一年级的全文注音课本：缺音的字全补（教材该页本来就每字有拼音）。
+    mode="mark" 其余年级：只补本课生字（课文只给难字注音，全篇补反而不像原书）。
+    """
+    cells = flatten(segs)
+    if not cells:
+        return segs
+    text = "".join(c[0] for c in cells)
+    auto = sent_pinyin(text)
+    for i, c in enumerate(cells):
+        if c[1] or not HAN.match(c[0]):
             continue
-        buf = ""
-        for ch in s:
-            if HAN.match(ch) and ch in marks:
-                v = py_of_char(ch)
-                if v:
-                    if buf:
-                        out.append([buf, None])
-                        buf = ""
-                    out.append([ch, v])
-                    stat["filled"] = stat.get("filled", 0) + 1
-                    continue
+        if mode != "all" and c[0] not in marks:
+            continue
+        v = auto[i] if i < len(auto) else ""
+        if v and v != c[0]:
+            c[1] = v
+            stat["filled"] = stat.get("filled", 0) + 1
+    out, buf = [], ""
+    for ch, p in cells:
+        if p:
+            if buf:
+                out.append([buf, None])
+                buf = ""
+            out.append([ch, p])
+        else:
             buf += ch
-        if buf:
-            out.append([buf, None])
+    if buf:
+        out.append([buf, None])
     return out
 
 
-def fill_rec(rec, marks, stat):
+def fill_rec(rec, stat, mode="mark", marks=frozenset()):
     for b in rec["blocks"]:
         if b["kind"] == "poem":
-            b["lines"] = [fill_pinyin(ln, marks, stat) for ln in b["lines"]]
+            b["lines"] = [fill_pinyin(ln, stat, mode, marks) for ln in b["lines"]]
         elif b.get("segs"):
-            b["segs"] = fill_pinyin(b["segs"], marks, stat)
+            b["segs"] = fill_pinyin(b["segs"], stat, mode, marks)
 
 
 def tidy_sec(blocks):
@@ -568,7 +629,7 @@ def tidy_section(blocks):
     return [b for b in blocks if b["kind"] != "note"] + notes
 
 
-def build_section(sec, pages, ren_order=(), marks=(), fill=False):
+def build_section(sec, pages, ren_order=(), marks=(), mode=""):
     blocks, used = [], []
     for n in section_pages(sec):
         pg = pages.get(str(n))
@@ -592,8 +653,8 @@ def build_section(sec, pages, ren_order=(), marks=(), fill=False):
     chars = sum(len(re.sub(r"\s", "", b["t"])) for b in blocks)
     han = sum(len(HAN.findall(b["t"])) for b in blocks)
     stat = {"chars": chars, "han": han, "filled": 0}
-    if fill and marks:
-        fill_rec({"blocks": blocks}, set(marks), stat)
+    if mode:
+        fill_rec({"blocks": blocks}, stat, mode, frozenset(marks or ()))
     py = sum(1 for b in blocks for s in _all_segs(b) if s[1])
     stat["pinyin"] = py
     return {"no": sec["no"], "pages": used, "blocks": blocks, "stat": stat}
@@ -631,14 +692,15 @@ def main(argv):
     chars_p = ROOT / "data" / "derived" / "chn" / book / "chars.json"
     chars = json.loads(chars_p.read_text(encoding="utf-8")) if chars_p.exists() else {}
     out = {"book": book, "sections": {}}
-    fill = book in FILL_BOOKS
+    mode = ("all" if book in FULL_PY_BOOKS
+            else "mark" if book in MARK_PY_BOOKS else "")
     for sec in data["sections"]:
         if only and sec["no"] != only:
             continue
         rec0 = (chars.get("sections") or {}).get(sec["no"]) or {}
         ren = [r.get("c") for r in (rec0.get("ren") or []) if r.get("c")]
         xie = [r.get("c") for r in (rec0.get("xie") or []) if r.get("c")]
-        rec = build_section(sec, pages, ren, marks=set(ren) | set(xie), fill=fill)
+        rec = build_section(sec, pages, ren, marks=set(ren) | set(xie), mode=mode)
         out["sections"][sec["no"]] = rec
         if dump:
             st = rec["stat"]
