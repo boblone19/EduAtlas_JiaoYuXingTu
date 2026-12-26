@@ -674,15 +674,19 @@ extras[]   知识扩展卡（教材之外，标注来源）
 
 - 首页 `output/web/index.html` 由 `scripts/build_shelf.py` 调 `scripts/home_guide.py` 渲染（D-525）。
   它不再是一面卡片墙，而是**节页体系里的一页**：顶栏沿用节页 `topbar` 骨架，白色扉页写定位与四个总数，
-  左栏 206px 粘性目录（滚动高亮），右栏八张 3px 白卡：01 改了什么 / 02 一页里有什么（手绘 SVG 版式图 + 六处图例）
-  / 03 怎么用 / 04 小学数学 12 册 / 05 小学语文 12 册 / 06 其余科目（含可折叠学年表）/ 07 六张图 / 08 工具。
+  左栏 206px 粘性目录（滚动高亮），右栏七张 3px 白卡：01 改了什么 / 02 一页里有什么（手绘 SVG 版式图 + 六处图例）
+  / 03 怎么用 / 04 小学课本（**一科一个页签**：数学 / 语文，见 D-526）/ 05 其余科目（含可折叠学年表）/ 06 六张图 / 07 工具。
+- **小学课本的页签按数据自动长出来**：`TAB_ORDER` 里只有「该科小学册全部走 `prim/` 册页」的科目才建页签
+  （`_tabs()` 逐册问 `book_href()`），所以小学英语的节页一进管线，这一页会自己多一个「英语」页签、
+  同时从 05 其余科目的小表里撤走，不需要改模板；页签状态记在 hash（`#books-math` / `#books-chn`，老锚点 `#math` / `#chn` 也认），
+  打印时 CSS 把 `.tabs` 藏掉、所有 `.panel` 摊开，一科一表。
 - **所有数字现算**：单元与课时读 `data/sections/<book>.json` 的 `toc`（`ch` 以「第」开头的算编号单元，其余算专题）；
   互动课件数点磁盘 `interactive/*.html`；内容拓展讲数读 `addl-print.html` 里的内联 `topics`；
   语文会写字读 `data/derived/chn/<book>/knowledge_index.json`；会认 / 会写合计复用 `build_shelf.chn_chars()`。
   首页不手写任何统计数字，`scripts/check_home_stats.py` 比对产物与数据。
 - **册表直链册首页**：老册页 `math/<book>/index.html`、`chn/<book>/index.html` 已随节页体系删除，
   首页的册名一律指 `prim/math/<book>/<book>-unit.html`、`prim/chn/<book>/<book>-unit.html`（`build_shelf.book_href()` 给出，学长未改版册仍指老 `index.html`）。
-- 页顶保留共用错题本徽标（§5.2），落点到册首页；`today.html`、`search.html` 从「08 工具」进。
+- 页顶保留共用错题本徽标（§5.2），落点到册首页；`today.html`、`search.html` 从「07 工具」进。
 - `today.html`（`build_today.py`）：按年级 / 学段聚合当日可练内容（小学口算、认字、英语等），数据来自各科已构建产物；初中段若无可练题库则不硬造，页面如实说明。
 - 学段 / 册数口径以注册表 `data/subjects.json` 与 `build_shelf.py` 为准（本文不写死数字，避免随开科过时）。
 

@@ -30,6 +30,10 @@ DERIVED = ROOT / "data" / "derived"
 
 GR_CN = "一二三四五六"
 
+# 小学课本那张表按这个顺序出页签；哪一科的册还没进节页族（href 不在 prim/ 下）就先不出现
+TAB_ORDER = (("math", "数学"), ("chn", "语文"), ("en", "英语"))
+TAB_LABEL = dict(TAB_ORDER)
+
 CSS = """
 /* 首页 = 节页体系里的一页。配色/字形/圆角全部沿用 prim 节页：
    冷纸 #f6f6f8、白卡 3px、内盒 8px、雅黑标题 + 宋体正文、蓝 #0b63b6、
@@ -161,6 +165,22 @@ table.books td.na{color:#c9c9d1;padding-top:16px}
 .notes li::before{content:"·";position:absolute;left:4px;color:#b9b9c1}
 .notes b{color:#4a4a52;font-weight:600}
 .notes a{color:var(--blue-deep);border-bottom:1px solid var(--blue-tag)}
+
+/* 小学课本：一科一个页签（数学 / 语文，英语改版后自己会多一个） */
+.tabs{display:flex;gap:4px;margin:18px 0 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{appearance:none;-webkit-appearance:none;border:0;background:none;cursor:pointer;
+  padding:9px 15px 11px;margin-bottom:-1px;border-bottom:2px solid transparent;border-radius:3px 3px 0 0;
+  font:600 14.5px/1.4 "Microsoft YaHei",sans-serif;color:#8a8a92;
+  transition:color .12s,background .12s}
+.tabs button:hover{color:var(--blue-deep);background:#f6fafd}
+.tabs button[aria-selected="true"]{color:var(--blue-deep);border-bottom-color:var(--blue)}
+.tabs button em{font:400 11.5px/1 "Microsoft YaHei",sans-serif;font-style:normal;color:#a8a8b0;margin-left:7px}
+.tabs button[aria-selected="true"] em{color:var(--blue)}
+.tabs button:focus-visible{outline:2px solid var(--blue-tag);outline-offset:-2px}
+.panel[hidden]{display:none}
+.card .panel .psub{margin:0 0 18px;font-size:12.5px;line-height:1.95;color:#a0a0a8;
+  text-indent:0;text-align:left}
+.card .panel .psub b{color:#7a7a82;font-weight:600}
 
 /* 其余学段 */
 table.reg{width:100%;border-collapse:collapse;font-size:13.5px;margin:2px 0 0}
@@ -314,6 +334,7 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
   .versus{grid-template-columns:1fr}
   .legend{grid-template-columns:1fr}
   .tools{grid-template-columns:1fr}
+  .tabs button{padding:8px 11px 10px;font-size:13.5px}
   table.books th.g{width:52px;padding-top:16px}
   .bk-m{flex-direction:column;align-items:flex-start;gap:5px}
   table.reg .why{display:none}
@@ -337,6 +358,10 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
   .gbar,.toc{display:none}
   .layout{display:block;padding:0}
   .card{break-inside:avoid;border-color:#ddd}
+  /* 页签在纸上点不动：印的时候把每一科都摊开，一科一表 */
+  .tabs{display:none}
+  .panel[hidden]{display:block}
+  .panel+.panel{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
 }
 """
 
@@ -409,6 +434,44 @@ SVG_ANATOMY = """<svg viewBox="0 0 880 326" role="img" aria-labelledby="anatT">
 </svg>"""
 
 
+TABS_JS = """<script>
+(function () {
+  var tabs = [].slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+  if (!tabs.length) return;
+  function pick(i, remember) {
+    tabs.forEach(function (b, j) {
+      var on = i === j;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      var p = document.getElementById(b.getAttribute('aria-controls'));
+      if (p) p.hidden = !on;
+    });
+    if (remember) {
+      // 用 replace 而不是 hash=，免得点几下页签就多几条后退记录；file:// 下同页 fragment 不重载
+      try { location.replace('#books-' + tabs[i].getAttribute('data-subj')); } catch (e) {}
+    }
+  }
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () { pick(i, true); });
+    b.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      var j = (i + d + tabs.length) % tabs.length;
+      pick(j, true);
+      tabs[j].focus();
+    });
+  });
+  // 老锚点 #math / #chn 和新锚点 #books-math 都能直接把页签翻到那一科
+  var h = location.hash.replace('#', ''), k;
+  for (k = 0; k < tabs.length; k++) {
+    var s = tabs[k].getAttribute('data-subj');
+    if (h === s || h === 'books-' + s) { pick(k, false); break; }
+  }
+})();
+</script>"""
+
+
 def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -467,26 +530,42 @@ def cell(book: str, href_fn) -> str:
             % (href_fn(book), name, short, meta, "".join(tags)))
 
 
-def book_table(subj: str, href_fn) -> str:
-    rows = []
+def prim_books(subj: str) -> list[str]:
+    """小学段某科的册：注册表里有几册就是几册（英语从三年级起，所以没有一年级两册）。"""
+    out = []
     for g in range(1, 7):
-        cells = "".join(cell(f"{subj}-g{g}{t}", href_fn) for t in ("a", "b"))
-        rows.append(f'<tr><th class="g">{GR_CN[g - 1]}年级</th>{cells}</tr>')
+        for t in ("a", "b"):
+            b = f"{subj}-g{g}{t}"
+            if b in _NAMES:
+                out.append(b)
+    return out
+
+
+def book_table(books, href_fn) -> str:
+    by: dict = {}
+    for b in books:
+        m = re.search(r"-g(\d)([ab])$", b)
+        by.setdefault(int(m.group(1)), {})[m.group(2)] = b
+    rows = []
+    for g in sorted(by):
+        cells = []
+        for t in ("a", "b"):
+            b = by[g].get(t)
+            cells.append(cell(b, href_fn) if b else '<td class="na"></td>')
+        rows.append('<tr><th class="g">%s年级</th>%s</tr>' % (GR_CN[g - 1], "".join(cells)))
     return ('<table class="books"><thead><tr><th class="g">年级</th>'
             '<th>上册</th><th>下册</th></tr></thead><tbody>%s</tbody></table>' % "".join(rows))
 
 
-def subject_totals(subj: str) -> tuple[int, int, int, int]:
+def subject_totals(books) -> tuple[int, int, int, int]:
     """(单元, 专题, 课时, 有拓展练习纸的册数)"""
     u = x = l = a = 0
-    for g in range(1, 7):
-        for t in ("a", "b"):
-            book = f"{subj}-g{g}{t}"
-            nu, nx, nl = sec_counts(book)
-            u += nu
-            x += nx
-            l += nl
-            a += 1 if addl_n(book) else 0
+    for book in books:
+        nu, nx, nl = sec_counts(book)
+        u += nu
+        x += nx
+        l += nl
+        a += 1 if addl_n(book) else 0
     return u, x, l, a
 
 
@@ -516,8 +595,42 @@ def _map_numbers() -> dict:
     }
 
 
-def _other_stages() -> str:
-    """旧版学段：小学英语 8 册 + 初中 7 科 29 册 + 高中 2 科 10 册。册数与入口全从注册表读。"""
+def _tabs(book_href, subj_block) -> tuple[str, list, list]:
+    """小学课本那张表：一科一个页签。
+
+    只给「册已经进节页族」（`book_href` 落在 `prim/` 下）的科目建页签——英语现在还是一册一页，
+    等它的节页进 pipeline，这一页会自己多一个页签，不用改这里，也不用改模板。
+    返回 (html, [(科目, 名字, 册)], 各科名)。
+    """
+    items = []
+    for subj, label in TAB_ORDER:
+        books = prim_books(subj)
+        if len(books) < 6:
+            continue
+        hrefs = [book_href(b) for b in books]
+        if not all(h.startswith("prim/") for h in hrefs):
+            continue
+        items.append((subj, label, books))
+    btns, panels = [], []
+    for i, (subj, label, books) in enumerate(items):
+        on = i == 0
+        btns.append('<button type="button" role="tab" id="tb-%s" aria-controls="pn-%s" '
+                    'aria-selected="%s" data-subj="%s" tabindex="%d">%s<em>%d 册</em></button>'
+                    % (subj, subj, "true" if on else "false", subj, 0 if on else -1, label, len(books)))
+        sub, notes = subj_block(subj, books)
+        panels.append('<div class="panel" role="tabpanel" id="pn-%s" aria-labelledby="tb-%s"%s>'
+                      '<p class="psub">%s</p>%s%s</div>'
+                      % (subj, subj, "" if on else " hidden", sub, book_table(books, book_href), notes))
+    html = ('<div class="tabs" role="tablist" aria-label="按科目看册表">%s</div>%s'
+            % ("".join(btns), "".join(panels)))
+    return html, items, [label for _, label, _ in items]
+
+
+def _other_stages(skip=()) -> str:
+    """旧版学段：小学英语 8 册 + 初中 7 科 29 册 + 高中 2 科 10 册。册数与入口全从注册表读。
+
+    `skip` 收的是已经有页签的科目（英语一改版就从小表里撤走），免得同一科在页面上出现两遍。
+    """
     cards = {c["key"]: c for c in _REG.cards()}
     rows = []
 
@@ -527,7 +640,8 @@ def _other_stages() -> str:
                     '<td class="go"><a href="%s">进书架 ↗</a></td></tr>'
                     % (c["label"], len(c["books"]), why, c["href"]))
 
-    row("en-pri", "一册一页：课文句子 · 单元词表 · 练一练")
+    if "en-pri" not in skip:
+        row("en-pri", "一册一页：课文句子 · 单元词表 · 练一练")
     for key, why in (
         ("chn-jhs", "七上–九下：一单元一页，引导语 · 课文 · 写作 · 整本书阅读"),
         ("math-jhs", "七上–九下：单元目标 · 课时 · 例题 · 单元脑图"),
@@ -539,6 +653,8 @@ def _other_stages() -> str:
         ("math-hs", "必修第一册已拆到节（29 节）；其余四册 PDF 未进管线"),
         ("chn-hs", "必修上 / 下 + 选择性必修上 / 中 / 下：一课一页，注释与学习提示都在"),
     ):
+        if key in skip:
+            continue
         row(key, why)
     return ('<table class="reg"><thead><tr><th>学段 · 科目</th><th class="cnt">册</th>'
             '<th class="why">旧版里有什么</th><th class="go"></th></tr></thead>'
@@ -609,12 +725,14 @@ def render(grade_html: str, book_href) -> str:
     _REG = REG
     _NAMES = REG.book_names()
     cc = chn_chars()
-    m_u, m_x, m_l, m_a = subject_totals("math")
-    c_u, c_x, c_l, c_a = subject_totals("chn")
+    math_books = prim_books("math")
+    chn_books = prim_books("chn")
+    m_u, m_x, m_l, m_a = subject_totals(math_books)
+    c_u, c_x, c_l, c_a = subject_totals(chn_books)
     # 12 册的拓展讲数若一致，就写清「每册 N 讲」；不一致只说「每册一份」，不在首页写死数字
-    addl_set = {addl_n(f"math-g{g}{t}") for g in range(1, 7) for t in ("ab")}
+    addl_set = {addl_n(b) for b in math_books}
     a_txt = ("每册 %d 讲内容拓展" % addl_set.pop()) if len(addl_set) == 1 else "每册一份内容拓展"
-    n_widget = sum(widget_n(f"math-g{g}{t}") for g in range(1, 7) for t in ("ab"))
+    n_widget = sum(widget_n(b) for b in math_books)
     sheets = m_l + c_l
     mp = _map_numbers()
     # 学年表里没有某科的那一格，build_shelf.grade_view() 会填一个「·」占位；首页这边留空更干净
@@ -622,14 +740,49 @@ def render(grade_html: str, book_href) -> str:
 
     n_subj_v, n_books_v = REG.n_subj(), REG.n_books()
     search_n = len(REG.search_books())
-    new_books = 24
-    # 还没改版的册数 = 注册表总册数 − 已改版的 24 册；不另写一份名单
-    n_old = n_books_v - new_books
 
-    math_sub = ("%d 册 · %d 单元（另 %d 个不编号的专题） · %d 课时 · %s"
-                % (12, m_u, m_x, m_l, a_txt))
-    chn_sub = ("12 册 · %d 单元（另 %d 个专题） · %d 课时 · <b>%d</b>会认字 · <b>%d</b>会写字"
-               "（12 册按字去重）" % (c_u, c_x, c_l, cc["read"], cc["write"]))
+    def subj_block(subj, books):
+        """一科一段：上面一行小字（多少册 / 单元 / 课时），下面是表和说明。"""
+        u, x, l, a = subject_totals(books)
+        n = len(books)
+        if subj == "math":
+            sub = ("小学数学 %d 册 · %d 单元（另 %d 个不编号的专题） · %d 课时 · %s"
+                   % (n, u, x, l, a_txt))
+            notes = ('<ul class="notes">'
+                     '<li><b>单元按教材编号</b>；教材里不编号的活动课（生活中的负数、体育中的数学、'
+                     '水是生命之源）单独记「专题」。</li>'
+                     '<li><b>内容拓展</b>是每册一份 A4 练习纸（随堂笔记 + 练习 + 答案），'
+                     '节页上的金卡直接跳到对应那一讲。</li>'
+                     '<li><b>互动课件</b>先做了 %d 个（三年级下册、五年级下册），其余节的蓝卡位置留着，'
+                     '没内容就不显示。</li>'
+                     '<li>整段书架：<a class="lk" href="math/index.html?seg=prim">小学数学 %d 册 一页排开</a>。</li>'
+                     '</ul>' % (n_widget, n))
+        elif subj == "chn":
+            sub = ("小学语文 %d 册 · %d 单元（另 %d 个专题） · %d 课时 · <b>%d</b>会认字 · "
+                   "<b>%d</b>会写字（%d 册按字去重）" % (n, u, x, l, cc["read"], cc["write"], n))
+            notes = ('<ul class="notes">'
+                     '<li><b>课时按教材篇目算</b>：一篇课文、一次习作、一个语文园地，各算一课。</li>'
+                     '<li><b>会认 / 会写</b>是 %d 册按字去重后的合计数，单册字数在节页生字表和字词索引里。</li>'
+                     '<li>按字查课文：<a class="lk" href="chn/chars.html">字词索引</a>（一字一条，回链到那一课）。</li>'
+                     '<li>整段书架：<a class="lk" href="chn/index.html">小学语文 %d 册 一页排开</a>。</li>'
+                     '</ul>' % (n, n))
+        else:
+            sub = "小学%s %d 册 · %d 单元 · %d 课时" % (TAB_LABEL.get(subj, ""), n, u, l)
+            notes = ('<ul class="notes">'
+                     '<li>册表跟着数据走：单元、课时、专题数都从 <code>data/sections</code> 现读。</li>'
+                     '<li>整段书架：<a class="lk" href="%s/index.html">小学%s %d 册 一页排开</a>。</li>'
+                     '</ul>' % (subj, TAB_LABEL.get(subj, ""), n))
+        return sub, notes
+
+    book_tabs, tab_items, tab_labels = _tabs(book_href, subj_block)
+    new_books = sum(len(books) for _, _, books in tab_items)
+    # 还没改版的册数 = 注册表总册数 − 已经进页签的册；不另写一份名单
+    n_old = n_books_v - new_books
+    have = {subj for subj, _, _ in tab_items}
+    rest = ([] if "en" in have else ["小学英语"]) + ["初中", "高中"]
+    rest_txt = "、".join(rest)
+    tab_toc = " / ".join(tab_labels)
+    tab_names = "、".join("小学" + l for l in tab_labels)
 
     wb_js, wb_init = _wrongbook(book_href)
     page = f"""<!doctype html>
@@ -637,7 +790,7 @@ def render(grade_html: str, book_href) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>课本指南 · 小学数学与语文 24 册 · EduAtlas</title>
+<title>课本指南 · {tab_names} {new_books} 册 · EduAtlas</title>
 <style>{CSS}</style>
 </head>
 <body class="guide">
@@ -646,16 +799,16 @@ def render(grade_html: str, book_href) -> str:
   <span class="book">人教版 · 义务教育教科书</span>
   <span class="sep">/</span><span class="cur">首页指南</span>
   <div class="wb-slot" id="wb-slot"></div>
-  <div class="right">小学数学 · 小学语文已改版 <b>{new_books}</b> 册　·　双击打开，不联网</div>
+  <div class="right">{tab_names}已改版 <b>{new_books}</b> 册　·　双击打开，不联网</div>
 </div></header>
 
 <div class="hero"><div class="in">
   <p class="kick"><span class="nw">一册一页总览</span>　·　<span class="nw">一单元一页</span>　·　<span class="nw">一课一节一页</span></p>
   <h1>课本<span>指南</span></h1>
-  <p class="lead">小学数学、小学语文两套 12 册换了版式：<b>册总览 → 单元页 → 一课一节一页</b>，
+  <p class="lead">{tab_names}共 {new_books} 册换了版式：<b>册总览 → 单元页 → 一课一节一页</b>，
      不再是<span class="nw">「一整册塞进一个网页」</span>。教材原页、栏目框、例题与练习都落在各自那一页上，
      地址也从一册细到一节。<br>
-     剩下的小学英语、初中、高中仍是旧版一册一页，入口照旧。这一页说清新版怎么排、从哪儿点进去。</p>
+     剩下的{rest_txt}仍是旧版一册一页，入口照旧。这一页说清新版怎么排、从哪儿点进去。</p>
   <div class="stats">
     <div class="stat"><b>{n_subj_v}</b><span>科目</span></div>
     <div class="stat"><b>{n_books_v}</b><span>册</span></div>
@@ -670,11 +823,10 @@ def render(grade_html: str, book_href) -> str:
   <a href="#diff"><span class="n">01</span>改了什么</a>
   <a href="#anatomy"><span class="n">02</span>一页里有什么</a>
   <a href="#howto"><span class="n">03</span>怎么用</a>
-  <a href="#math"><span class="n">04</span>小学数学 12 册</a>
-  <a href="#chn"><span class="n">05</span>小学语文 12 册</a>
-  <a href="#others"><span class="n">06</span>其余科目</a>
-  <a href="#maps"><span class="n">07</span>六张图</a>
-  <a href="#tools"><span class="n">08</span>工具</a>
+  <a href="#books"><span class="n">04</span>小学课本（{tab_toc}）</a>
+  <a href="#others"><span class="n">05</span>其余科目</a>
+  <a href="#maps"><span class="n">06</span>六张图</a>
+  <a href="#tools"><span class="n">07</span>工具</a>
 </nav>
 
 <div class="col">
@@ -700,7 +852,7 @@ def render(grade_html: str, book_href) -> str:
       </ul></div>
     </div>
     <p>代价是多点一次：以前在册页里点页签，现在是册 → 单元 → 课时。所以下面把三层的入口和每页有什么写清楚，
-       找册的那张表就在第 04、05 节。</p>
+       找册的那张表就在第 04 节。</p>
   </section>
 
   <section class="card" id="anatomy">
@@ -727,7 +879,8 @@ def render(grade_html: str, book_href) -> str:
     <p class="sub">三步：选册 → 看单元 → 进课时</p>
     <div class="steps">
       <div class="step"><span class="sn">1</span><h4>选册</h4>
-        <p>在 04、05 两张表里按年级点「上册 / 下册」，一进就是这一册的册总览。</p></div>
+        <p>在 04 节那张表里按年级点「上册 / 下册」，一进就是这一册的册总览；
+           换科点表上面那一排页签。</p></div>
       <div class="step"><span class="sn">2</span><h4>看单元</h4>
         <p>册总览一单元一段：要学什么、在知识图谱里接哪、跨册的来龙去脉，
            点单元名进单元页。</p></div>
@@ -737,34 +890,16 @@ def render(grade_html: str, book_href) -> str:
     <p>手机上左栏会收成顶部一排胶囊，其余一样。所有页面都是单文件，双击打开，不联网、不用装东西。</p>
   </section>
 
-  <section class="card" id="math">
-    <h2><span class="no">04</span>小学数学</h2>
-    <p class="sub">{math_sub}</p>
-    {book_table("math", book_href)}
-    <ul class="notes">
-      <li><b>单元按教材编号</b>；教材里不编号的活动课（生活中的负数、体育中的数学、水是生命之源）单独记「专题」。</li>
-      <li><b>内容拓展</b>是每册一份 A4 练习纸（随堂笔记 + 练习 + 答案），节页上的金卡直接跳到对应那一讲。</li>
-      <li><b>互动课件</b>先做了 {n_widget} 个（三年级下册、五年级下册），其余节的蓝卡位置留着，没内容就不显示。</li>
-      <li>整段书架：<a class="lk" href="math/index.html?seg=prim">小学数学 12 册 一页排开</a>。</li>
-    </ul>
-  </section>
-
-  <section class="card" id="chn">
-    <h2><span class="no">05</span>小学语文</h2>
-    <p class="sub">{chn_sub}</p>
-    {book_table("chn", book_href)}
-    <ul class="notes">
-      <li><b>课时按教材篇目算</b>：一篇课文、一次习作、一个语文园地，各算一课。</li>
-      <li><b>会认 / 会写</b>是 12 册按字去重后的合计数，单册字数在节页生字表和字词索引里。</li>
-      <li>按字查课文：<a class="lk" href="chn/chars.html">字词索引</a>（一字一条，回链到那一课）。</li>
-      <li>整段书架：<a class="lk" href="chn/index.html">小学语文 12 册 一页排开</a>。</li>
-    </ul>
+  <section class="card" id="books">
+    <h2><span class="no">04</span>小学课本</h2>
+    <p class="sub">按年级摆成一张表，一科一个页签；同一行左右是上下学期，点册名进册总览</p>
+    {book_tabs}
   </section>
 
   <section class="card" id="others">
-    <h2><span class="no">06</span>其余科目</h2>
-    <p class="sub">小学英语、初中、高中共 {n_old} 册还没换成新版：高中数学必修第一册已经拆到节，其余仍是一册一页</p>
-    {_other_stages()}
+    <h2><span class="no">05</span>其余科目</h2>
+    <p class="sub">{rest_txt}共 {n_old} 册还没换成新版：高中数学必修第一册已经拆到节，其余仍是一册一页</p>
+    {_other_stages(skip=("en-pri",) if "en" in have else ())}
     <details class="yearbox">
       <summary>全站学年表：一年一行，同一年的书摆在一格里</summary>
       {grade_html}
@@ -772,7 +907,7 @@ def render(grade_html: str, book_href) -> str:
   </section>
 
   <section class="card" id="maps">
-    <h2><span class="no">07</span>六张图</h2>
+    <h2><span class="no">06</span>六张图</h2>
     <p class="sub">不是书架，是看「知识怎么排、什么先学」；纵轴都是册次，横轴各是各的</p>
     <ul class="mapl">
       <li><a href="mathematics.html"><span class="mh">数学<em>{mp['n_theme']} 条主题</em></span></a>
@@ -799,7 +934,7 @@ def render(grade_html: str, book_href) -> str:
   </section>
 
   <section class="card" id="tools">
-    <h2><span class="no">08</span>工具</h2>
+    <h2><span class="no">07</span>工具</h2>
     <p class="sub">不按册走、随手能用的几样</p>
     <div class="tools">
       <a class="tool" href="today.html"><b>今天练 10 道</b>
@@ -813,7 +948,7 @@ def render(grade_html: str, book_href) -> str:
       <a class="tool" href="process.html"><b>过程能力层</b>
         <span>教材天天在练的动作：观察、操作、说理、记录。</span></a>
       <div class="tool static"><b>错题本</b>
-        <span>在每个节页右上角，同一台机器的所有页面共用一份。</span></div>
+        <span>在每个节页与这一页右上角，同一台机器的所有页面共用一份。</span></div>
     </div>
   </section>
 </div>
@@ -825,6 +960,7 @@ def render(grade_html: str, book_href) -> str:
   本页不联网、不需要服务器，双击即可打开。
 </footer>
 
+{TABS_JS}
 <script>
 (function () {{
   var links = [].slice.call(document.querySelectorAll('#toc a[href^="#"]'));

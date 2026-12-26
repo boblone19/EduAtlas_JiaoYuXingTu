@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>课本指南 · 小学数学与语文 24 册 · EduAtlas</title>
+<title>课本指南 · 小学数学、小学语文 24 册 · EduAtlas</title>
 <style>
 /* 首页 = 节页体系里的一页。配色/字形/圆角全部沿用 prim 节页：
    冷纸 #f6f6f8、白卡 3px、内盒 8px、雅黑标题 + 宋体正文、蓝 #0b63b6、
@@ -135,6 +135,22 @@ table.books td.na{color:#c9c9d1;padding-top:16px}
 .notes li::before{content:"·";position:absolute;left:4px;color:#b9b9c1}
 .notes b{color:#4a4a52;font-weight:600}
 .notes a{color:var(--blue-deep);border-bottom:1px solid var(--blue-tag)}
+
+/* 小学课本：一科一个页签（数学 / 语文，英语改版后自己会多一个） */
+.tabs{display:flex;gap:4px;margin:18px 0 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{appearance:none;-webkit-appearance:none;border:0;background:none;cursor:pointer;
+  padding:9px 15px 11px;margin-bottom:-1px;border-bottom:2px solid transparent;border-radius:3px 3px 0 0;
+  font:600 14.5px/1.4 "Microsoft YaHei",sans-serif;color:#8a8a92;
+  transition:color .12s,background .12s}
+.tabs button:hover{color:var(--blue-deep);background:#f6fafd}
+.tabs button[aria-selected="true"]{color:var(--blue-deep);border-bottom-color:var(--blue)}
+.tabs button em{font:400 11.5px/1 "Microsoft YaHei",sans-serif;font-style:normal;color:#a8a8b0;margin-left:7px}
+.tabs button[aria-selected="true"] em{color:var(--blue)}
+.tabs button:focus-visible{outline:2px solid var(--blue-tag);outline-offset:-2px}
+.panel[hidden]{display:none}
+.card .panel .psub{margin:0 0 18px;font-size:12.5px;line-height:1.95;color:#a0a0a8;
+  text-indent:0;text-align:left}
+.card .panel .psub b{color:#7a7a82;font-weight:600}
 
 /* 其余学段 */
 table.reg{width:100%;border-collapse:collapse;font-size:13.5px;margin:2px 0 0}
@@ -288,6 +304,7 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
   .versus{grid-template-columns:1fr}
   .legend{grid-template-columns:1fr}
   .tools{grid-template-columns:1fr}
+  .tabs button{padding:8px 11px 10px;font-size:13.5px}
   table.books th.g{width:52px;padding-top:16px}
   .bk-m{flex-direction:column;align-items:flex-start;gap:5px}
   table.reg .why{display:none}
@@ -311,6 +328,10 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
   .gbar,.toc{display:none}
   .layout{display:block;padding:0}
   .card{break-inside:avoid;border-color:#ddd}
+  /* 页签在纸上点不动：印的时候把每一科都摊开，一科一表 */
+  .tabs{display:none}
+  .panel[hidden]{display:block}
+  .panel+.panel{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
 }
 </style>
 </head>
@@ -320,13 +341,13 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
   <span class="book">人教版 · 义务教育教科书</span>
   <span class="sep">/</span><span class="cur">首页指南</span>
   <div class="wb-slot" id="wb-slot"></div>
-  <div class="right">小学数学 · 小学语文已改版 <b>24</b> 册　·　双击打开，不联网</div>
+  <div class="right">小学数学、小学语文已改版 <b>24</b> 册　·　双击打开，不联网</div>
 </div></header>
 
 <div class="hero"><div class="in">
   <p class="kick"><span class="nw">一册一页总览</span>　·　<span class="nw">一单元一页</span>　·　<span class="nw">一课一节一页</span></p>
   <h1>课本<span>指南</span></h1>
-  <p class="lead">小学数学、小学语文两套 12 册换了版式：<b>册总览 → 单元页 → 一课一节一页</b>，不再是<span class="nw">「一整册塞进一个网页」</span>。教材原页、栏目框、例题与练习都落在各自那一页上，地址也从一册细到一节。<br>剩下的小学英语、初中、高中仍是旧版一册一页，入口照旧。这一页说清新版怎么排、从哪儿点进去。</p>
+  <p class="lead">小学数学、小学语文共 24 册换了版式：<b>册总览 → 单元页 → 一课一节一页</b>，不再是<span class="nw">「一整册塞进一个网页」</span>。教材原页、栏目框、例题与练习都落在各自那一页上，地址也从一册细到一节。<br>剩下的小学英语、初中、高中仍是旧版一册一页，入口照旧。这一页说清新版怎么排、从哪儿点进去。</p>
   <div class="stats">
     <div class="stat"><b>7</b><span>科目</span></div>
     <div class="stat"><b>71</b><span>册</span></div>
@@ -341,11 +362,10 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
   <a href="#diff"><span class="n">01</span>改了什么</a>
   <a href="#anatomy"><span class="n">02</span>一页里有什么</a>
   <a href="#howto"><span class="n">03</span>怎么用</a>
-  <a href="#math"><span class="n">04</span>小学数学 12 册</a>
-  <a href="#chn"><span class="n">05</span>小学语文 12 册</a>
-  <a href="#others"><span class="n">06</span>其余科目</a>
-  <a href="#maps"><span class="n">07</span>六张图</a>
-  <a href="#tools"><span class="n">08</span>工具</a>
+  <a href="#books"><span class="n">04</span>小学课本（数学 / 语文）</a>
+  <a href="#others"><span class="n">05</span>其余科目</a>
+  <a href="#maps"><span class="n">06</span>六张图</a>
+  <a href="#tools"><span class="n">07</span>工具</a>
 </nav>
 
 <div class="col">
@@ -367,7 +387,7 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
         <li>同一节还能挂<b>互动课件</b>与<b>练习纸</b></li>
       </ul></div>
     </div>
-    <p>代价是多点一次：以前在册页里点页签，现在是册 → 单元 → 课时。所以下面把三层的入口和每页有什么写清楚，找册的那张表就在第 04、05 节。</p>
+    <p>代价是多点一次：以前在册页里点页签，现在是册 → 单元 → 课时。所以下面把三层的入口和每页有什么写清楚，找册的那张表就在第 04 节。</p>
   </section>
 
   <section class="card" id="anatomy">
@@ -455,7 +475,7 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
     <p class="sub">三步：选册 → 看单元 → 进课时</p>
     <div class="steps">
       <div class="step"><span class="sn">1</span><h4>选册</h4>
-        <p>在 04、05 两张表里按年级点「上册 / 下册」，一进就是这一册的册总览。</p></div>
+        <p>在 04 节那张表里按年级点「上册 / 下册」，一进就是这一册的册总览；换科点表上面那一排页签。</p></div>
       <div class="step"><span class="sn">2</span><h4>看单元</h4>
         <p>册总览一单元一段：要学什么、在知识图谱里接哪、跨册的来龙去脉，点单元名进单元页。</p></div>
       <div class="step"><span class="sn">3</span><h4>进课时</h4>
@@ -464,32 +484,14 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
     <p>手机上左栏会收成顶部一排胶囊，其余一样。所有页面都是单文件，双击打开，不联网、不用装东西。</p>
   </section>
 
-  <section class="card" id="math">
-    <h2><span class="no">04</span>小学数学</h2>
-    <p class="sub">12 册 · 84 单元（另 20 个不编号的专题） · 365 课时 · 每册 20 讲内容拓展</p>
-    <table class="books"><thead><tr><th class="g">年级</th><th>上册</th><th>下册</th></tr></thead><tbody><tr><th class="g">一年级</th><td><a class="bk" href="prim/math/math-g1a/math-g1a-unit.html" title="数学 一年级上册"><span class="bk-t">一年级上册</span><span class="bk-m"><span class="num">6 单元 · 19 课时</span><i class="tg">1 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g1b/math-g1b-unit.html" title="数学 一年级下册"><span class="bk-t">一年级下册</span><span class="bk-m"><span class="num">7 单元 · 28 课时</span><i class="tg">1 专题</i></span></a></td></tr><tr><th class="g">二年级</th><td><a class="bk" href="prim/math/math-g2a/math-g2a-unit.html" title="数学 二年级上册"><span class="bk-t">二年级上册</span><span class="bk-m"><span class="num">6 单元 · 33 课时</span><i class="tg">2 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g2b/math-g2b-unit.html" title="数学 二年级下册"><span class="bk-t">二年级下册</span><span class="bk-m"><span class="num">5 单元 · 43 课时</span><i class="tg">2 专题</i></span></a></td></tr><tr><th class="g">三年级</th><td><a class="bk" href="prim/math/math-g3a/math-g3a-unit.html" title="数学 三年级上册"><span class="bk-t">三年级上册</span><span class="bk-m"><span class="num">8 单元 · 27 课时</span><i class="tg">1 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g3b/math-g3b-unit.html" title="数学 三年级下册"><span class="bk-t">三年级下册</span><span class="bk-m"><span class="num">7 单元 · 48 课时</span><i class="tg">1 专题</i><i class="tg w">互动 2</i></span></a></td></tr><tr><th class="g">四年级</th><td><a class="bk" href="prim/math/math-g4a/math-g4a-unit.html" title="数学 四年级上册"><span class="bk-t">四年级上册</span><span class="bk-m"><span class="num">8 单元 · 23 课时</span><i class="tg">1 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g4b/math-g4b-unit.html" title="数学 四年级下册"><span class="bk-t">四年级下册</span><span class="bk-m"><span class="num">8 单元 · 27 课时</span><i class="tg">3 专题</i></span></a></td></tr><tr><th class="g">五年级</th><td><a class="bk" href="prim/math/math-g5a/math-g5a-unit.html" title="数学 五年级上册"><span class="bk-t">五年级上册</span><span class="bk-m"><span class="num">8 单元 · 29 课时</span><i class="tg">1 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g5b/math-g5b-unit.html" title="数学 五年级下册"><span class="bk-t">五年级下册</span><span class="bk-m"><span class="num">9 单元 · 32 课时</span><i class="tg">2 专题</i><i class="tg w">互动 1</i></span></a></td></tr><tr><th class="g">六年级</th><td><a class="bk" href="prim/math/math-g6a/math-g6a-unit.html" title="数学 六年级上册"><span class="bk-t">六年级上册</span><span class="bk-m"><span class="num">6 单元 · 27 课时</span><i class="tg">3 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g6b/math-g6b-unit.html" title="数学 六年级下册"><span class="bk-t">六年级下册</span><span class="bk-m"><span class="num">6 单元 · 29 课时</span><i class="tg">2 专题</i></span></a></td></tr></tbody></table>
-    <ul class="notes">
-      <li><b>单元按教材编号</b>；教材里不编号的活动课（生活中的负数、体育中的数学、水是生命之源）单独记「专题」。</li>
-      <li><b>内容拓展</b>是每册一份 A4 练习纸（随堂笔记 + 练习 + 答案），节页上的金卡直接跳到对应那一讲。</li>
-      <li><b>互动课件</b>先做了 3 个（三年级下册、五年级下册），其余节的蓝卡位置留着，没内容就不显示。</li>
-      <li>整段书架：<a class="lk" href="math/index.html?seg=prim">小学数学 12 册 一页排开</a>。</li>
-    </ul>
-  </section>
-
-  <section class="card" id="chn">
-    <h2><span class="no">05</span>小学语文</h2>
-    <p class="sub">12 册 · 94 单元（另 4 个专题） · 524 课时 · <b>2904</b>会认字 · <b>2405</b>会写字（12 册按字去重）</p>
-    <table class="books"><thead><tr><th class="g">年级</th><th>上册</th><th>下册</th></tr></thead><tbody><tr><th class="g">一年级</th><td><a class="bk" href="prim/chn/chn-g1a/chn-g1a-unit.html" title="语文 一年级上册"><span class="bk-t">一年级上册</span><span class="bk-m"><span class="num">8 单元 · 49 课时</span><i class="tg">2 专题</i><i class="tg">会写 100 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g1b/chn-g1b-unit.html" title="语文 一年级下册"><span class="bk-t">一年级下册</span><span class="bk-m"><span class="num">8 单元 · 40 课时</span><i class="tg">1 专题</i><i class="tg">会写 200 字</i></span></a></td></tr><tr><th class="g">二年级</th><td><a class="bk" href="prim/chn/chn-g2a/chn-g2a-unit.html" title="语文 二年级上册"><span class="bk-t">二年级上册</span><span class="bk-m"><span class="num">8 单元 · 36 课时</span><i class="tg">会写 250 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g2b/chn-g2b-unit.html" title="语文 二年级下册"><span class="bk-t">二年级下册</span><span class="bk-m"><span class="num">8 单元 · 37 课时</span><i class="tg">会写 250 字</i></span></a></td></tr><tr><th class="g">三年级</th><td><a class="bk" href="prim/chn/chn-g3a/chn-g3a-unit.html" title="语文 三年级上册"><span class="bk-t">三年级上册</span><span class="bk-m"><span class="num">8 单元 · 46 课时</span><i class="tg">会写 265 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g3b/chn-g3b-unit.html" title="语文 三年级下册"><span class="bk-t">三年级下册</span><span class="bk-m"><span class="num">8 单元 · 46 课时</span><i class="tg">会写 262 字</i></span></a></td></tr><tr><th class="g">四年级</th><td><a class="bk" href="prim/chn/chn-g4a/chn-g4a-unit.html" title="语文 四年级上册"><span class="bk-t">四年级上册</span><span class="bk-m"><span class="num">8 单元 · 47 课时</span><i class="tg">会写 250 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g4b/chn-g4b-unit.html" title="语文 四年级下册"><span class="bk-t">四年级下册</span><span class="bk-m"><span class="num">8 单元 · 47 课时</span><i class="tg">会写 250 字</i></span></a></td></tr><tr><th class="g">五年级</th><td><a class="bk" href="prim/chn/chn-g5a/chn-g5a-unit.html" title="语文 五年级上册"><span class="bk-t">五年级上册</span><span class="bk-m"><span class="num">8 单元 · 44 课时</span><i class="tg">会写 252 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g5b/chn-g5b-unit.html" title="语文 五年级下册"><span class="bk-t">五年级下册</span><span class="bk-m"><span class="num">8 单元 · 44 课时</span><i class="tg">会写 238 字</i></span></a></td></tr><tr><th class="g">六年级</th><td><a class="bk" href="prim/chn/chn-g6a/chn-g6a-unit.html" title="语文 六年级上册"><span class="bk-t">六年级上册</span><span class="bk-m"><span class="num">8 单元 · 45 课时</span><i class="tg">会写 189 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g6b/chn-g6b-unit.html" title="语文 六年级下册"><span class="bk-t">六年级下册</span><span class="bk-m"><span class="num">6 单元 · 43 课时</span><i class="tg">1 专题</i><i class="tg">会写 120 字</i></span></a></td></tr></tbody></table>
-    <ul class="notes">
-      <li><b>课时按教材篇目算</b>：一篇课文、一次习作、一个语文园地，各算一课。</li>
-      <li><b>会认 / 会写</b>是 12 册按字去重后的合计数，单册字数在节页生字表和字词索引里。</li>
-      <li>按字查课文：<a class="lk" href="chn/chars.html">字词索引</a>（一字一条，回链到那一课）。</li>
-      <li>整段书架：<a class="lk" href="chn/index.html">小学语文 12 册 一页排开</a>。</li>
-    </ul>
+  <section class="card" id="books">
+    <h2><span class="no">04</span>小学课本</h2>
+    <p class="sub">按年级摆成一张表，一科一个页签；同一行左右是上下学期，点册名进册总览</p>
+    <div class="tabs" role="tablist" aria-label="按科目看册表"><button type="button" role="tab" id="tb-math" aria-controls="pn-math" aria-selected="true" data-subj="math" tabindex="0">数学<em>12 册</em></button><button type="button" role="tab" id="tb-chn" aria-controls="pn-chn" aria-selected="false" data-subj="chn" tabindex="-1">语文<em>12 册</em></button></div><div class="panel" role="tabpanel" id="pn-math" aria-labelledby="tb-math"><p class="psub">小学数学 12 册 · 84 单元（另 20 个不编号的专题） · 365 课时 · 每册 20 讲内容拓展</p><table class="books"><thead><tr><th class="g">年级</th><th>上册</th><th>下册</th></tr></thead><tbody><tr><th class="g">一年级</th><td><a class="bk" href="prim/math/math-g1a/math-g1a-unit.html" title="数学 一年级上册"><span class="bk-t">一年级上册</span><span class="bk-m"><span class="num">6 单元 · 19 课时</span><i class="tg">1 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g1b/math-g1b-unit.html" title="数学 一年级下册"><span class="bk-t">一年级下册</span><span class="bk-m"><span class="num">7 单元 · 28 课时</span><i class="tg">1 专题</i></span></a></td></tr><tr><th class="g">二年级</th><td><a class="bk" href="prim/math/math-g2a/math-g2a-unit.html" title="数学 二年级上册"><span class="bk-t">二年级上册</span><span class="bk-m"><span class="num">6 单元 · 33 课时</span><i class="tg">2 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g2b/math-g2b-unit.html" title="数学 二年级下册"><span class="bk-t">二年级下册</span><span class="bk-m"><span class="num">5 单元 · 43 课时</span><i class="tg">2 专题</i></span></a></td></tr><tr><th class="g">三年级</th><td><a class="bk" href="prim/math/math-g3a/math-g3a-unit.html" title="数学 三年级上册"><span class="bk-t">三年级上册</span><span class="bk-m"><span class="num">8 单元 · 27 课时</span><i class="tg">1 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g3b/math-g3b-unit.html" title="数学 三年级下册"><span class="bk-t">三年级下册</span><span class="bk-m"><span class="num">7 单元 · 48 课时</span><i class="tg">1 专题</i><i class="tg w">互动 2</i></span></a></td></tr><tr><th class="g">四年级</th><td><a class="bk" href="prim/math/math-g4a/math-g4a-unit.html" title="数学 四年级上册"><span class="bk-t">四年级上册</span><span class="bk-m"><span class="num">8 单元 · 23 课时</span><i class="tg">1 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g4b/math-g4b-unit.html" title="数学 四年级下册"><span class="bk-t">四年级下册</span><span class="bk-m"><span class="num">8 单元 · 27 课时</span><i class="tg">3 专题</i></span></a></td></tr><tr><th class="g">五年级</th><td><a class="bk" href="prim/math/math-g5a/math-g5a-unit.html" title="数学 五年级上册"><span class="bk-t">五年级上册</span><span class="bk-m"><span class="num">8 单元 · 29 课时</span><i class="tg">1 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g5b/math-g5b-unit.html" title="数学 五年级下册"><span class="bk-t">五年级下册</span><span class="bk-m"><span class="num">9 单元 · 32 课时</span><i class="tg">2 专题</i><i class="tg w">互动 1</i></span></a></td></tr><tr><th class="g">六年级</th><td><a class="bk" href="prim/math/math-g6a/math-g6a-unit.html" title="数学 六年级上册"><span class="bk-t">六年级上册</span><span class="bk-m"><span class="num">6 单元 · 27 课时</span><i class="tg">3 专题</i></span></a></td><td><a class="bk" href="prim/math/math-g6b/math-g6b-unit.html" title="数学 六年级下册"><span class="bk-t">六年级下册</span><span class="bk-m"><span class="num">6 单元 · 29 课时</span><i class="tg">2 专题</i></span></a></td></tr></tbody></table><ul class="notes"><li><b>单元按教材编号</b>；教材里不编号的活动课（生活中的负数、体育中的数学、水是生命之源）单独记「专题」。</li><li><b>内容拓展</b>是每册一份 A4 练习纸（随堂笔记 + 练习 + 答案），节页上的金卡直接跳到对应那一讲。</li><li><b>互动课件</b>先做了 3 个（三年级下册、五年级下册），其余节的蓝卡位置留着，没内容就不显示。</li><li>整段书架：<a class="lk" href="math/index.html?seg=prim">小学数学 12 册 一页排开</a>。</li></ul></div><div class="panel" role="tabpanel" id="pn-chn" aria-labelledby="tb-chn" hidden><p class="psub">小学语文 12 册 · 94 单元（另 4 个专题） · 524 课时 · <b>2904</b>会认字 · <b>2405</b>会写字（12 册按字去重）</p><table class="books"><thead><tr><th class="g">年级</th><th>上册</th><th>下册</th></tr></thead><tbody><tr><th class="g">一年级</th><td><a class="bk" href="prim/chn/chn-g1a/chn-g1a-unit.html" title="语文 一年级上册"><span class="bk-t">一年级上册</span><span class="bk-m"><span class="num">8 单元 · 49 课时</span><i class="tg">2 专题</i><i class="tg">会写 100 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g1b/chn-g1b-unit.html" title="语文 一年级下册"><span class="bk-t">一年级下册</span><span class="bk-m"><span class="num">8 单元 · 40 课时</span><i class="tg">1 专题</i><i class="tg">会写 200 字</i></span></a></td></tr><tr><th class="g">二年级</th><td><a class="bk" href="prim/chn/chn-g2a/chn-g2a-unit.html" title="语文 二年级上册"><span class="bk-t">二年级上册</span><span class="bk-m"><span class="num">8 单元 · 36 课时</span><i class="tg">会写 250 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g2b/chn-g2b-unit.html" title="语文 二年级下册"><span class="bk-t">二年级下册</span><span class="bk-m"><span class="num">8 单元 · 37 课时</span><i class="tg">会写 250 字</i></span></a></td></tr><tr><th class="g">三年级</th><td><a class="bk" href="prim/chn/chn-g3a/chn-g3a-unit.html" title="语文 三年级上册"><span class="bk-t">三年级上册</span><span class="bk-m"><span class="num">8 单元 · 46 课时</span><i class="tg">会写 265 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g3b/chn-g3b-unit.html" title="语文 三年级下册"><span class="bk-t">三年级下册</span><span class="bk-m"><span class="num">8 单元 · 46 课时</span><i class="tg">会写 262 字</i></span></a></td></tr><tr><th class="g">四年级</th><td><a class="bk" href="prim/chn/chn-g4a/chn-g4a-unit.html" title="语文 四年级上册"><span class="bk-t">四年级上册</span><span class="bk-m"><span class="num">8 单元 · 47 课时</span><i class="tg">会写 250 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g4b/chn-g4b-unit.html" title="语文 四年级下册"><span class="bk-t">四年级下册</span><span class="bk-m"><span class="num">8 单元 · 47 课时</span><i class="tg">会写 250 字</i></span></a></td></tr><tr><th class="g">五年级</th><td><a class="bk" href="prim/chn/chn-g5a/chn-g5a-unit.html" title="语文 五年级上册"><span class="bk-t">五年级上册</span><span class="bk-m"><span class="num">8 单元 · 44 课时</span><i class="tg">会写 252 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g5b/chn-g5b-unit.html" title="语文 五年级下册"><span class="bk-t">五年级下册</span><span class="bk-m"><span class="num">8 单元 · 44 课时</span><i class="tg">会写 238 字</i></span></a></td></tr><tr><th class="g">六年级</th><td><a class="bk" href="prim/chn/chn-g6a/chn-g6a-unit.html" title="语文 六年级上册"><span class="bk-t">六年级上册</span><span class="bk-m"><span class="num">8 单元 · 45 课时</span><i class="tg">会写 189 字</i></span></a></td><td><a class="bk" href="prim/chn/chn-g6b/chn-g6b-unit.html" title="语文 六年级下册"><span class="bk-t">六年级下册</span><span class="bk-m"><span class="num">6 单元 · 43 课时</span><i class="tg">1 专题</i><i class="tg">会写 120 字</i></span></a></td></tr></tbody></table><ul class="notes"><li><b>课时按教材篇目算</b>：一篇课文、一次习作、一个语文园地，各算一课。</li><li><b>会认 / 会写</b>是 12 册按字去重后的合计数，单册字数在节页生字表和字词索引里。</li><li>按字查课文：<a class="lk" href="chn/chars.html">字词索引</a>（一字一条，回链到那一课）。</li><li>整段书架：<a class="lk" href="chn/index.html">小学语文 12 册 一页排开</a>。</li></ul></div>
   </section>
 
   <section class="card" id="others">
-    <h2><span class="no">06</span>其余科目</h2>
+    <h2><span class="no">05</span>其余科目</h2>
     <p class="sub">小学英语、初中、高中共 47 册还没换成新版：高中数学必修第一册已经拆到节，其余仍是一册一页</p>
     <table class="reg"><thead><tr><th>学段 · 科目</th><th class="cnt">册</th><th class="why">旧版里有什么</th><th class="go"></th></tr></thead><tbody><tr><th>小学英语</th><td class="cnt">8 册</td><td class="why">一册一页：课文句子 · 单元词表 · 练一练</td><td class="go"><a href="en/index.html">进书架 ↗</a></td></tr><tr><th>初中语文</th><td class="cnt">6 册</td><td class="why">七上–九下：一单元一页，引导语 · 课文 · 写作 · 整本书阅读</td><td class="go"><a href="chn/index.html#jhs">进书架 ↗</a></td></tr><tr><th>初中数学</th><td class="cnt">6 册</td><td class="why">七上–九下：单元目标 · 课时 · 例题 · 单元脑图</td><td class="go"><a href="math/index.html?seg=jhs">进书架 ↗</a></td></tr><tr><th>初中英语</th><td class="cnt">5 册</td><td class="why">七上–九上（这套没有九下）：BIG Question · Section A/B · 词表</td><td class="go"><a href="en/index.html#jhs">进书架 ↗</a></td></tr><tr><th>初中物理</th><td class="cnt">3 册</td><td class="why">八上 / 八下 / 九全：目标 · 课时 · 课内知识点 · 练习页</td><td class="go"><a href="phy/index.html">进书架 ↗</a></td></tr><tr><th>初中化学</th><td class="cnt">2 册</td><td class="why">九上 / 九下：目标 · 课题 · 课题内小标题 · 练习页</td><td class="go"><a href="chem/index.html">进书架 ↗</a></td></tr><tr><th>初中生物</th><td class="cnt">1 册</td><td class="why">七上：单元目标 · 章 · 节 · 节内小标题</td><td class="go"><a href="bio/index.html">进书架 ↗</a></td></tr><tr><th>初中历史</th><td class="cnt">6 册</td><td class="why">七上–九下：单元 · 课 · 时段</td><td class="go"><a href="hist/index.html">进书架 ↗</a></td></tr><tr><th>高中数学</th><td class="cnt">5 册</td><td class="why">必修第一册已拆到节（29 节）；其余四册 PDF 未进管线</td><td class="go"><a href="hs/index.html">进书架 ↗</a></td></tr><tr><th>高中语文</th><td class="cnt">5 册</td><td class="why">必修上 / 下 + 选择性必修上 / 中 / 下：一课一页，注释与学习提示都在</td><td class="go"><a href="hs/chn-index.html">进书架 ↗</a></td></tr></tbody></table>
     <details class="yearbox">
@@ -513,7 +515,7 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
   </section>
 
   <section class="card" id="maps">
-    <h2><span class="no">07</span>六张图</h2>
+    <h2><span class="no">06</span>六张图</h2>
     <p class="sub">不是书架，是看「知识怎么排、什么先学」；纵轴都是册次，横轴各是各的</p>
     <ul class="mapl">
       <li><a href="mathematics.html"><span class="mh">数学<em>23 条主题</em></span></a>
@@ -533,7 +535,7 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
   </section>
 
   <section class="card" id="tools">
-    <h2><span class="no">08</span>工具</h2>
+    <h2><span class="no">07</span>工具</h2>
     <p class="sub">不按册走、随手能用的几样</p>
     <div class="tools">
       <a class="tool" href="today.html"><b>今天练 10 道</b>
@@ -547,7 +549,7 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
       <a class="tool" href="process.html"><b>过程能力层</b>
         <span>教材天天在练的动作：观察、操作、说理、记录。</span></a>
       <div class="tool static"><b>错题本</b>
-        <span>在每个节页右上角，同一台机器的所有页面共用一份。</span></div>
+        <span>在每个节页与这一页右上角，同一台机器的所有页面共用一份。</span></div>
     </div>
   </section>
 </div>
@@ -555,6 +557,42 @@ body.guide{--berry:#b0243a;--grass:#16794f;--sky:#0b63b6;--paper-2:#f0f1f4;
 
 <footer>数据全部来自教材抽取：单元、课时、页码都是教材印刷页码，可逐条翻书核对。首页由 <b>scripts/build_shelf.py</b> 生成，数字跟着数据走，不手写。本页不联网、不需要服务器，双击即可打开。</footer>
 
+<script>
+(function () {
+  var tabs = [].slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+  if (!tabs.length) return;
+  function pick(i, remember) {
+    tabs.forEach(function (b, j) {
+      var on = i === j;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      var p = document.getElementById(b.getAttribute('aria-controls'));
+      if (p) p.hidden = !on;
+    });
+    if (remember) {
+      // 用 replace 而不是 hash=，免得点几下页签就多几条后退记录；file:// 下同页 fragment 不重载
+      try { location.replace('#books-' + tabs[i].getAttribute('data-subj')); } catch (e) {}
+    }
+  }
+  tabs.forEach(function (b, i) {
+    b.addEventListener('click', function () { pick(i, true); });
+    b.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      var j = (i + d + tabs.length) % tabs.length;
+      pick(j, true);
+      tabs[j].focus();
+    });
+  });
+  // 老锚点 #math / #chn 和新锚点 #books-math 都能直接把页签翻到那一科
+  var h = location.hash.replace('#', ''), k;
+  for (k = 0; k < tabs.length; k++) {
+    var s = tabs[k].getAttribute('data-subj');
+    if (h === s || h === 'books-' + s) { pick(k, false); break; }
+  }
+})();
+</script>
 <script>
 (function () {
   var links = [].slice.call(document.querySelectorAll('#toc a[href^="#"]'));
