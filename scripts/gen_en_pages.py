@@ -142,6 +142,18 @@ BOOKS = {
         "pages": (1, 67),
         "dpi_scale": 2.0,
     },
+    # 五上：结构与四上/四下同构（89 页、off 7、每单元 5 页），但本册只有 A–H 八个活动（没有 I Let's Have Fun），
+    # 且每单元第 5 页栏序是「H 在前、G 在后」，故 5 节切法 = A / B+C / D+E / F / H+G；
+    # 文字最底 p1–p67 全是 720.9（p69 起附录才到 721.4，已出图范围外），裁窗沿用 (0, 2, 533, 726)，下沿余量 5.1。
+    # 正文止页同为 p67：p1–p60 = 10 单元，p16–20 / p36–40 / p61–65 = 三个 Review，
+    # p66–p67 是 Let's Read More 两篇（p66 The Story of Nian、p67 A Big Fire），p68 起是单元词表与附录。
+    "en-g5a": {
+        "pdf": "raw_material/elementary-school/english/湘少版_义务教育教科书·英语_五年级上册.pdf",
+        "off": 7,                     # pdf8 = 第 1 页
+        "box": (0, 2, 533, 726),
+        "pages": (1, 67),
+        "dpi_scale": 2.0,
+    },
 }
 
 
