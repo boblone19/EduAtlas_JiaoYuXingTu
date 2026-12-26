@@ -126,6 +126,27 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
 .drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
 .drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -534,17 +555,53 @@ body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
   border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
 .tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
 @media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+/* ===== 第三层：点读 / 字卡 / 朗读本课 / 看图放大 ===== */
+figure.fig img{cursor:zoom-in}
+/* 点读模式：文字仍透明（不遮原图），只给一层极淡的底与虚线，告诉人「这里能点」 */
+body.read-on figure.has-tl .tl i{background:rgba(31,95,191,.07);
+  outline:1px dashed rgba(31,95,191,.34);outline-offset:1px;cursor:pointer}
+.tl i{cursor:pointer}
+/* 命中 / 正在朗读的那一行：只染底色，不改字色，核对态下也不会被盖住 */
+figure.has-tl .tl i.hit{background:rgba(255,196,0,.5)!important}
+figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
+.chars{margin:44px 0 0;border-top:1px solid #e6e8ee;padding-top:24px}
+.chars-h{margin:0;font-size:16px;color:#1c2430;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.chars-h em{font-style:normal;font-weight:400;font-size:12.5px;color:#8b95a7}
+.cc-grid{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.cc{position:relative;width:64px;height:64px;padding:0;border:1px solid #cfd8e6;border-radius:6px;
+  background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.cc:hover{border-color:#9fb9dd;box-shadow:0 2px 10px rgba(31,95,191,.12)}
+.cc:active{background:#f4f9ff}
+.cc s{position:absolute;top:5px;left:0;right:0;font-size:10.5px;line-height:1;color:#7c8798;
+  text-decoration:none;text-align:center;font-family:"Microsoft YaHei",sans-serif}
+.cc b{position:absolute;left:0;right:0;bottom:2px;top:16px;display:grid;place-items:center;
+  font:400 28px/1 "Songti SC","Source Han Serif SC",SimSun,serif;color:#1c2430}
+/* 田字格的十字线（细，颜色浅，别抢字） */
+.cc::before,.cc::after{content:"";position:absolute;background:#e3e9f3}
+.cc::before{left:50%;top:14%;bottom:14%;width:1px}
+.cc::after{top:50%;left:14%;right:14%;height:1px}
+.cc.hit{background:#eef6ff;border-color:#7fb0e6}
+.cc-tip{font-size:12.5px;color:#8b95a7;margin:10px 0 0}
+/* 看图放大 */
+#lb{position:fixed;inset:0;z-index:60;display:none;background:rgba(10,14,22,.93);
+  overflow:auto;padding:28px 24px 56px;text-align:center}
+#lb.on{display:block}
+#lb img{max-width:none;background:#fff;box-shadow:0 12px 44px rgba(0,0,0,.55)}
+#lb .lb-hint{position:fixed;left:0;right:0;bottom:16px;color:#c8d3e6;font-size:12.5px;pointer-events:none}
+@media print{#lb,.chars,.rd-btn,.play-btn{display:none!important}
+  figure.fig img{cursor:auto}}
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="#">小学语文</a></b><span>人教版 · 六年级下册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="u1.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">古诗词诵读<span class="ul-i">单元页 ↗</span></a></span>
-<div class="right"><button class="tl-btn" type="button" aria-pressed="false" title="把这一页的文字描出来，核对文本层与图片是否对齐">显示文字</button><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>9.5 江上渔者</div></div></div>
+<div class="right"><button class="tl-btn" type="button" aria-pressed="false" title="把这一页的文字描出来，核对文本层与图片是否对齐">显示文字</button><button class="rd-btn tl-btn" type="button" aria-pressed="false" title="打开后点图上任意一个字/拼音听读音">点读</button><button class="play-btn tl-btn" type="button" aria-pressed="false" title="从第一行起逐行朗读本课，读到哪行点亮哪行">朗读本课</button><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>9.5 江上渔者</div></div></div>
 <div class="wrap">
 <nav class="toc"><details class="grp open" open><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><a href="u1.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">古诗词诵读 ↗</a><em>　10 课</em></summary><div class="ubody"><a href="chn-g6b-9-1.html"><span class="n">9.1</span>采薇（节选）</a><a href="chn-g6b-9-2.html"><span class="n">9.2</span>送元二使安西</a><a href="chn-g6b-9-3.html"><span class="n">9.3</span>春夜喜雨</a><a href="chn-g6b-9-4.html"><span class="n">9.4</span>早春呈水部张十八员外</a><a href="chn-g6b-9-5.html" class="on"><span class="n">9.5</span>江上渔者</a><a href="chn-g6b-9-6.html"><span class="n">9.6</span>泊船瓜洲</a><a href="chn-g6b-9-7.html"><span class="n">9.7</span>游园不值</a><a href="chn-g6b-9-8.html"><span class="n">9.8</span>卜算子·送鲍浩然之浙东</a><a href="chn-g6b-9-9.html"><span class="n">9.9</span>浣溪沙</a><a href="chn-g6b-9-10.html"><span class="n">9.10</span>清平乐</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第一单元</span><em>　7 课</em></summary><div class="ubody"><a href="chn-g6b-1-1.html"><span class="n">1.1</span>北京的春节</a><a href="chn-g6b-1-2.html"><span class="n">1.2</span>腊八粥</a><a href="chn-g6b-1-3.html"><span class="n">1.3</span>古诗三首</a><a href="chn-g6b-1-4.html"><span class="n">1.4</span>藏戏</a><a href="chn-g6b-1-5.html"><span class="n">1.5</span>即兴发言</a><a href="chn-g6b-1-6.html"><span class="n">1.6</span>家乡的风俗</a><a href="chn-g6b-1-r.html"><span class="n">1.r</span>语文园地</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第二单元</span><em>　7 课</em></summary><div class="ubody"><a href="chn-g6b-2-1.html"><span class="n">2.1</span>鲁滨逊漂流记（节选）</a><a href="chn-g6b-2-2.html"><span class="n">2.2</span>骑鹅旅行记（节选）</a><a href="chn-g6b-2-3.html"><span class="n">2.3</span>汤姆·索亚历险记（节选）</a><a href="chn-g6b-2-4.html"><span class="n">2.4</span>同读一本书</a><a href="chn-g6b-2-5.html"><span class="n">2.5</span>写作品梗概</a><a href="chn-g6b-2-r.html"><span class="n">2.r</span>语文园地</a><a href="chn-g6b-2-b.html"><span class="n">2.b</span>快乐读书吧：漫步世界名著花园</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第三单元</span><em>　4 课</em></summary><div class="ubody"><a href="chn-g6b-3-1.html"><span class="n">3.1</span>匆匆</a><a href="chn-g6b-3-2.html"><span class="n">3.2</span>那个星期天</a><a href="chn-g6b-3-3.html"><span class="n">3.3</span>别了，语文课</a><a href="chn-g6b-3-4.html"><span class="n">3.4</span>让真情自然流露</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第四单元</span><em>　6 课</em></summary><div class="ubody"><a href="chn-g6b-4-1.html"><span class="n">4.1</span>古诗三首</a><a href="chn-g6b-4-2.html"><span class="n">4.2</span>十六年前的回忆</a><a href="chn-g6b-4-3.html"><span class="n">4.3</span>为人民服务</a><a href="chn-g6b-4-4.html"><span class="n">4.4</span>董存瑞舍身炸暗堡</a><a href="chn-g6b-4-5.html"><span class="n">4.5</span>奋斗的历程</a><a href="chn-g6b-4-r.html"><span class="n">4.r</span>语文园地</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第五单元</span><em>　7 课</em></summary><div class="ubody"><a href="chn-g6b-5-1.html"><span class="n">5.1</span>文言文二则</a><a href="chn-g6b-5-2.html"><span class="n">5.2</span>真理诞生于一百个问号之后</a><a href="chn-g6b-5-3.html"><span class="n">5.3</span>表里的生物</a><a href="chn-g6b-5-4.html"><span class="n">5.4</span>他们那时候多有趣啊</a><a href="chn-g6b-5-5.html"><span class="n">5.5</span>辩论</a><a href="chn-g6b-5-6.html"><span class="n">5.6</span>插上科学的翅膀飞</a><a href="chn-g6b-5-r.html"><span class="n">5.r</span>语文园地</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第六单元</span><em>　2 课</em></summary><div class="ubody"><a href="chn-g6b-6-r.html"><span class="n">6.r</span>回忆往事</a><a href="chn-g6b-6-r2.html"><span class="n">6.r2</span>依依惜别</a></div></details></nav>
 <article>
 <h1 class="sec"><span class="num">9.5</span>江上渔者</h1>
 <div class="sec-meta">六年级下册 · 古诗词诵读 · 教材 第 114–114 页</div>
 
-<figure class="fig w100 has-tl"><img src="img/chn-g6b/chn-g6b-9-5-1.png" alt="教材第 114 页"><span class="tl" aria-hidden="true"><i data-k="note" data-w="1.70" style="left:28.24%;top:7.92%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>①</b></i><i data-k="note" data-w="1.70" style="left:54.78%;top:7.92%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>②</b></i><i data-k="note" data-w="4.47" style="left:64.43%;top:8.76%;width:4.47%;height:1.93%;font-size:2.23cqw"><b>注释</b></i><i data-k="text" data-w="5.59" style="left:11.77%;top:8.52%;width:5.59%;height:3.21%;font-size:3.83cqw"><b>4 </b></i><i data-k="text" data-w="3.75" style="left:17.36%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>早</b></i><i data-k="text" data-w="3.75" style="left:21.11%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>春</b></i><i data-k="text" data-w="3.75" style="left:24.87%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>呈</b></i><i data-k="text" data-w="3.75" style="left:28.62%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>水</b></i><i data-k="text" data-w="3.75" style="left:32.37%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>部</b></i><i data-k="text" data-w="3.75" style="left:36.13%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>张</b></i><i data-k="text" data-w="3.75" style="left:39.88%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>十</b></i><i data-k="text" data-w="3.75" style="left:43.63%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>八</b></i><i data-k="text" data-w="3.75" style="left:47.39%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>员</b></i><i data-k="text" data-w="3.83" style="left:51.14%;top:8.52%;width:3.83%;height:3.21%;font-size:3.83cqw"><b>外</b></i><i data-k="text" data-w="1.37" style="left:26.90%;top:14.44%;width:1.37%;height:2.11%;font-size:2.55cqw"><b>[</b></i><i data-k="text" data-w="2.87" style="left:28.26%;top:14.44%;width:2.87%;height:2.11%;font-size:2.55cqw"><b>唐</b></i><i data-k="text" data-w="1.05" style="left:31.14%;top:14.44%;width:1.05%;height:2.11%;font-size:2.55cqw"><b>]</b></i><i data-k="text" data-w="2.55" style="left:33.46%;top:14.44%;width:2.55%;height:2.11%;font-size:2.55cqw"><b>韩</b></i><i data-k="text" data-w="2.55" style="left:37.29%;top:14.44%;width:2.55%;height:2.11%;font-size:2.55cqw"><b>愈</b></i><i data-k="note" data-w="20.93" style="left:64.43%;top:13.61%;width:20.93%;height:1.85%;font-size:2.23cqw"><b>① 〔呈〕恭敬地送上。</b></i><i data-k="note" data-w="26.54" style="left:64.43%;top:16.03%;width:26.54%;height:1.85%;font-size:2.23cqw"><b>② 〔水部张十八员外〕指唐代</b></i><i data-k="pinyin" data-w="1.80" style="left:45.30%;top:18.64%;width:1.80%;height:2.00%;font-size:2.13cqw"><b>sū</b></i><i data-k="note" data-w="22.92" style="left:68.05%;top:18.46%;width:22.92%;height:1.85%;font-size:2.23cqw"><b>诗人张籍，他在同族兄弟</b></i><i data-k="note" data-w="1.70" style="left:24.38%;top:20.17%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>③</b></i><i data-k="note" data-w="1.70" style="left:47.54%;top:20.45%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>④</b></i><i data-k="note" data-w="22.92" style="left:68.05%;top:20.88%;width:22.92%;height:1.85%;font-size:2.23cqw"><b>中排行第十八，曾任水部</b></i><i data-k="text" data-w="4.60" style="left:16.33%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>天</b></i><i data-k="text" data-w="4.60" style="left:20.92%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>街</b></i><i data-k="text" data-w="4.60" style="left:25.52%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>小</b></i><i data-k="text" data-w="4.60" style="left:30.11%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>雨</b></i><i data-k="text" data-w="4.60" style="left:34.71%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>润</b></i><i data-k="text" data-w="4.60" style="left:39.31%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>如</b></i><i data-k="text" data-w="4.60" style="left:43.90%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>酥</b></i><i data-k="text" data-w="3.83" style="left:48.50%;top:20.44%;width:3.83%;height:3.07%;font-size:3.83cqw"><b>，</b></i><i data-k="note" data-w="8.23" style="left:68.05%;top:23.30%;width:8.23%;height:1.85%;font-size:2.23cqw"><b>员外郎。</b></i><i data-k="text" data-w="9.19" style="left:16.33%;top:25.36%;width:9.19%;height:3.07%;font-size:3.83cqw"><b>草色</b></i><i data-k="text" data-w="4.60" style="left:25.52%;top:25.36%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>遥</b></i><i data-k="text" data-w="4.60" style="left:30.11%;top:25.36%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>看</b></i><i data-k="text" data-w="4.60" style="left:34.71%;top:25.36%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>近</b></i><i data-k="text" data-w="4.60" style="left:39.31%;top:25.36%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>却</b></i><i data-k="text" data-w="4.60" style="left:43.90%;top:25.36%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>无</b></i><i data-k="text" data-w="3.83" style="left:48.50%;top:25.36%;width:3.83%;height:3.07%;font-size:3.83cqw"><b>。</b></i><i data-k="note" data-w="2.23" style="left:64.43%;top:25.71%;width:2.23%;height:1.93%;font-size:2.23cqw"><b>③</b></i><i data-k="note" data-w="19.03" style="left:66.66%;top:25.72%;width:19.03%;height:1.85%;font-size:2.23cqw"><b> 〔天街〕京城街道。</b></i><i data-k="note" data-w="2.23" style="left:64.43%;top:28.13%;width:2.23%;height:1.93%;font-size:2.23cqw"><b>④</b></i><i data-k="note" data-w="24.31" style="left:66.66%;top:28.14%;width:24.31%;height:1.85%;font-size:2.23cqw"><b> 〔润如酥〕形容春雨滋润</b></i><i data-k="note" data-w="1.70" style="left:47.54%;top:30.14%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>⑤</b></i><i data-k="note" data-w="17.87" style="left:68.05%;top:30.56%;width:17.87%;height:1.85%;font-size:2.23cqw"><b>细腻。酥，酥油。</b></i><i data-k="text" data-w="4.60" style="left:16.33%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>最</b></i><i data-k="text" data-w="4.60" style="left:20.92%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>是</b></i><i data-k="text" data-w="4.60" style="left:25.52%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>一</b></i><i data-k="text" data-w="4.60" style="left:30.11%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>年</b></i><i data-k="text" data-w="4.60" style="left:34.71%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>春</b></i><i data-k="text" data-w="4.60" style="left:39.31%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>好</b></i><i data-k="text" data-w="4.60" style="left:43.90%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>处</b></i><i data-k="text" data-w="3.83" style="left:48.50%;top:30.28%;width:3.83%;height:3.07%;font-size:3.83cqw"><b>，</b></i><i data-k="note" data-w="2.23" style="left:64.43%;top:32.97%;width:2.23%;height:1.93%;font-size:2.23cqw"><b>⑤</b></i><i data-k="note" data-w="10.10" style="left:66.66%;top:32.99%;width:10.10%;height:1.85%;font-size:2.23cqw"><b> 〔处〕时。</b></i><i data-k="note" data-w="1.70" style="left:24.32%;top:35.01%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>⑥</b></i><i data-k="note" data-w="2.23" style="left:64.43%;top:35.39%;width:2.23%;height:1.93%;font-size:2.23cqw"><b>⑥</b></i><i data-k="note" data-w="19.03" style="left:66.66%;top:35.41%;width:19.03%;height:1.85%;font-size:2.23cqw"><b> 〔绝胜〕远远胜过。</b></i><i data-k="text" data-w="4.60" style="left:16.33%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>绝</b></i><i data-k="text" data-w="4.60" style="left:20.92%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>胜</b></i><i data-k="text" data-w="4.60" style="left:25.52%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>烟</b></i><i data-k="text" data-w="4.60" style="left:30.11%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>柳</b></i><i data-k="text" data-w="4.60" style="left:34.71%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>满</b></i><i data-k="text" data-w="4.60" style="left:39.31%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>皇</b></i><i data-k="text" data-w="4.60" style="left:43.90%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>都</b></i><i data-k="text" data-w="3.83" style="left:48.50%;top:35.20%;width:3.83%;height:3.07%;font-size:3.83cqw"><b>。</b></i></span></figure>
+<figure class="fig w100 has-tl"><img src="img/chn-g6b/chn-g6b-9-5-1.webp" alt="教材第 114 页"><span class="tl" aria-hidden="true"><i data-k="note" data-w="1.70" style="left:28.24%;top:7.92%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>①</b></i><i data-k="note" data-w="1.70" style="left:54.78%;top:7.92%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>②</b></i><i data-k="note" data-w="4.47" style="left:64.43%;top:8.76%;width:4.47%;height:1.93%;font-size:2.23cqw"><b>注释</b></i><i data-k="text" data-w="5.59" style="left:11.77%;top:8.52%;width:5.59%;height:3.21%;font-size:3.83cqw"><b>4 </b></i><i data-k="text" data-w="3.75" style="left:17.36%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>早</b></i><i data-k="text" data-w="3.75" style="left:21.11%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>春</b></i><i data-k="text" data-w="3.75" style="left:24.87%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>呈</b></i><i data-k="text" data-w="3.75" style="left:28.62%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>水</b></i><i data-k="text" data-w="3.75" style="left:32.37%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>部</b></i><i data-k="text" data-w="3.75" style="left:36.13%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>张</b></i><i data-k="text" data-w="3.75" style="left:39.88%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>十</b></i><i data-k="text" data-w="3.75" style="left:43.63%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>八</b></i><i data-k="text" data-w="3.75" style="left:47.39%;top:8.52%;width:3.75%;height:3.21%;font-size:3.83cqw"><b>员</b></i><i data-k="text" data-w="3.83" style="left:51.14%;top:8.52%;width:3.83%;height:3.21%;font-size:3.83cqw"><b>外</b></i><i data-k="text" data-w="1.37" style="left:26.90%;top:14.44%;width:1.37%;height:2.11%;font-size:2.55cqw"><b>[</b></i><i data-k="text" data-w="2.87" style="left:28.26%;top:14.44%;width:2.87%;height:2.11%;font-size:2.55cqw"><b>唐</b></i><i data-k="text" data-w="1.05" style="left:31.14%;top:14.44%;width:1.05%;height:2.11%;font-size:2.55cqw"><b>]</b></i><i data-k="text" data-w="2.55" style="left:33.46%;top:14.44%;width:2.55%;height:2.11%;font-size:2.55cqw"><b>韩</b></i><i data-k="text" data-w="2.55" style="left:37.29%;top:14.44%;width:2.55%;height:2.11%;font-size:2.55cqw"><b>愈</b></i><i data-k="note" data-w="20.93" style="left:64.43%;top:13.61%;width:20.93%;height:1.85%;font-size:2.23cqw"><b>① 〔呈〕恭敬地送上。</b></i><i data-k="note" data-w="26.54" style="left:64.43%;top:16.03%;width:26.54%;height:1.85%;font-size:2.23cqw"><b>② 〔水部张十八员外〕指唐代</b></i><i data-k="pinyin" data-w="1.80" style="left:45.30%;top:18.64%;width:1.80%;height:2.00%;font-size:2.13cqw"><b>sū</b></i><i data-k="note" data-w="22.92" style="left:68.05%;top:18.46%;width:22.92%;height:1.85%;font-size:2.23cqw"><b>诗人张籍，他在同族兄弟</b></i><i data-k="note" data-w="1.70" style="left:24.38%;top:20.17%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>③</b></i><i data-k="note" data-w="1.70" style="left:47.54%;top:20.45%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>④</b></i><i data-k="note" data-w="22.92" style="left:68.05%;top:20.88%;width:22.92%;height:1.85%;font-size:2.23cqw"><b>中排行第十八，曾任水部</b></i><i data-k="text" data-w="4.60" style="left:16.33%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>天</b></i><i data-k="text" data-w="4.60" style="left:20.92%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>街</b></i><i data-k="text" data-w="4.60" style="left:25.52%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>小</b></i><i data-k="text" data-w="4.60" style="left:30.11%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>雨</b></i><i data-k="text" data-w="4.60" style="left:34.71%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>润</b></i><i data-k="text" data-w="4.60" style="left:39.31%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>如</b></i><i data-k="text" data-w="4.60" style="left:43.90%;top:20.44%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>酥</b></i><i data-k="text" data-w="3.83" style="left:48.50%;top:20.44%;width:3.83%;height:3.07%;font-size:3.83cqw"><b>，</b></i><i data-k="note" data-w="8.23" style="left:68.05%;top:23.30%;width:8.23%;height:1.85%;font-size:2.23cqw"><b>员外郎。</b></i><i data-k="text" data-w="9.19" style="left:16.33%;top:25.36%;width:9.19%;height:3.07%;font-size:3.83cqw"><b>草色</b></i><i data-k="text" data-w="4.60" style="left:25.52%;top:25.36%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>遥</b></i><i data-k="text" data-w="4.60" style="left:30.11%;top:25.36%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>看</b></i><i data-k="text" data-w="4.60" style="left:34.71%;top:25.36%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>近</b></i><i data-k="text" data-w="4.60" style="left:39.31%;top:25.36%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>却</b></i><i data-k="text" data-w="4.60" style="left:43.90%;top:25.36%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>无</b></i><i data-k="text" data-w="3.83" style="left:48.50%;top:25.36%;width:3.83%;height:3.07%;font-size:3.83cqw"><b>。</b></i><i data-k="note" data-w="2.23" style="left:64.43%;top:25.71%;width:2.23%;height:1.93%;font-size:2.23cqw"><b>③</b></i><i data-k="note" data-w="19.03" style="left:66.66%;top:25.72%;width:19.03%;height:1.85%;font-size:2.23cqw"><b> 〔天街〕京城街道。</b></i><i data-k="note" data-w="2.23" style="left:64.43%;top:28.13%;width:2.23%;height:1.93%;font-size:2.23cqw"><b>④</b></i><i data-k="note" data-w="24.31" style="left:66.66%;top:28.14%;width:24.31%;height:1.85%;font-size:2.23cqw"><b> 〔润如酥〕形容春雨滋润</b></i><i data-k="note" data-w="1.70" style="left:47.54%;top:30.14%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>⑤</b></i><i data-k="note" data-w="17.87" style="left:68.05%;top:30.56%;width:17.87%;height:1.85%;font-size:2.23cqw"><b>细腻。酥，酥油。</b></i><i data-k="text" data-w="4.60" style="left:16.33%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>最</b></i><i data-k="text" data-w="4.60" style="left:20.92%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>是</b></i><i data-k="text" data-w="4.60" style="left:25.52%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>一</b></i><i data-k="text" data-w="4.60" style="left:30.11%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>年</b></i><i data-k="text" data-w="4.60" style="left:34.71%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>春</b></i><i data-k="text" data-w="4.60" style="left:39.31%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>好</b></i><i data-k="text" data-w="4.60" style="left:43.90%;top:30.28%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>处</b></i><i data-k="text" data-w="3.83" style="left:48.50%;top:30.28%;width:3.83%;height:3.07%;font-size:3.83cqw"><b>，</b></i><i data-k="note" data-w="2.23" style="left:64.43%;top:32.97%;width:2.23%;height:1.93%;font-size:2.23cqw"><b>⑤</b></i><i data-k="note" data-w="10.10" style="left:66.66%;top:32.99%;width:10.10%;height:1.85%;font-size:2.23cqw"><b> 〔处〕时。</b></i><i data-k="note" data-w="1.70" style="left:24.32%;top:35.01%;width:1.70%;height:1.47%;font-size:1.7cqw"><b>⑥</b></i><i data-k="note" data-w="2.23" style="left:64.43%;top:35.39%;width:2.23%;height:1.93%;font-size:2.23cqw"><b>⑥</b></i><i data-k="note" data-w="19.03" style="left:66.66%;top:35.41%;width:19.03%;height:1.85%;font-size:2.23cqw"><b> 〔绝胜〕远远胜过。</b></i><i data-k="text" data-w="4.60" style="left:16.33%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>绝</b></i><i data-k="text" data-w="4.60" style="left:20.92%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>胜</b></i><i data-k="text" data-w="4.60" style="left:25.52%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>烟</b></i><i data-k="text" data-w="4.60" style="left:30.11%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>柳</b></i><i data-k="text" data-w="4.60" style="left:34.71%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>满</b></i><i data-k="text" data-w="4.60" style="left:39.31%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>皇</b></i><i data-k="text" data-w="4.60" style="left:43.90%;top:35.20%;width:4.60%;height:3.07%;font-size:3.83cqw"><b>都</b></i><i data-k="text" data-w="3.83" style="left:48.50%;top:35.20%;width:3.83%;height:3.07%;font-size:3.83cqw"><b>。</b></i></span></figure>
 <p class="figcap">教材第 114 页</p>
 
 <div class="unit-nav">
@@ -556,6 +613,7 @@ body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
 </article>
 </div>
 <div class="page-note">古诗词诵读（教材第 114–114 页）</div>
+<div id="lb" role="dialog" aria-label="看图"><img alt=""><span class="lb-hint">滚轮缩放 · 点空白处或按 Esc 关闭</span></div>
 <script>
 (function(){var b=document.querySelector(".tl-btn");if(!b)return;
 function set(v){document.body.classList.toggle("tl-show",v);b.setAttribute("aria-pressed",v?"true":"false");
@@ -574,6 +632,90 @@ function fit(){document.querySelectorAll(".tl i").forEach(function(el){
 fit();
 if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit);}
 window.addEventListener("resize",function(){fit();});
+})();
+</script>
+<script>
+(function(){
+var has=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+function speak(t,rate){ if(!has||!t) return; speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(t); u.lang="zh-CN"; u.rate=rate||0.92; speechSynthesis.speak(u); }
+/* 本课字卡：点字听读音（语速放慢一点，低年级听得清） */
+document.querySelectorAll(".cc").forEach(function(b){
+  b.addEventListener("click",function(){ var c=b.querySelector("b"); if(!c) return;
+    b.classList.add("hit"); setTimeout(function(){b.classList.remove("hit")},420);
+    speak(c.textContent,0.78); }); });
+/* 点读：文本层一段字/一个拼音；已经拉了选区就不读（用户是在选字查词） */
+document.querySelectorAll("figure.has-tl .tl i").forEach(function(el){
+  el.addEventListener("click",function(){
+    var sel=""; try{ sel=window.getSelection().toString() }catch(e){}
+    if(sel&&sel.length>1) return;
+    var t=(el.textContent||"").trim(); if(!t) return;
+    el.classList.add("hit"); setTimeout(function(){el.classList.remove("hit")},520);
+    speak(t, el.getAttribute("data-k")==="pinyin"?0.7:0.92); }); });
+/* 点读模式开关（记在 localStorage，翻页不丢） */
+var rb=document.querySelector(".rd-btn");
+if(rb){ var on=false; try{ on=localStorage.getItem("edu_read")==="1" }catch(e){}
+  var set=function(v){ document.body.classList.toggle("read-on",v);
+    rb.setAttribute("aria-pressed",v?"true":"false"); rb.textContent=v?"关闭点读":"点读";
+    try{ localStorage.setItem("edu_read",v?"1":"0") }catch(e){} };
+  set(on); rb.onclick=function(){ set(!document.body.classList.contains("read-on")) }; }
+/* 朗读本课：把文本层的字按「行」拼回去，逐行读，读到哪行点亮哪行 */
+var lines=null, idx=0, playing=false, pb=document.querySelector(".play-btn");
+function grab(){ var out=[];
+  document.querySelectorAll("figure.has-tl").forEach(function(f){
+    var items=[].slice.call(f.querySelectorAll(".tl i")).filter(function(i){
+      var k=i.getAttribute("data-k"); return k==="text"||k==="title"; });
+    if(!items.length) return;
+    var rows=[];
+    items.forEach(function(i){
+      var t=parseFloat(i.style.top)||0, l=parseFloat(i.style.left)||0, r=null;
+      for(var j=0;j<rows.length;j++){ if(Math.abs(rows[j].t-t)<1.2){ r=rows[j]; break } }
+      if(r) r.items.push([l,i]); else rows.push({t:t,items:[[l,i]]}); });
+    rows.sort(function(a,b){ return a.t-b.t });
+    rows.forEach(function(r){
+      r.items.sort(function(a,b){ return a[0]-b[0] });
+      var txt=r.items.map(function(x){ return x[1].textContent }).join("").trim();
+      if(txt) out.push({t:txt,els:r.items.map(function(x){ return x[1] })}); }); });
+  return out; }
+function mark(i){ if(!lines) return;
+  lines.forEach(function(l,k){ l.els.forEach(function(e){ e.classList.toggle("reading",k===i) }) });
+  var el=lines[i]&&lines[i].els[0];
+  if(el&&el.scrollIntoView) el.scrollIntoView({block:"center",behavior:"smooth"}); }
+function stop(){ playing=false; if(has) speechSynthesis.cancel();
+  if(lines) lines.forEach(function(l){ l.els.forEach(function(e){ e.classList.remove("reading") }) });
+  if(pb){ pb.textContent="朗读本课"; pb.setAttribute("aria-pressed","false") } }
+function play(){
+  if(!has){ alert("这个浏览器没有语音合成，换 Edge 或 Chrome 再试"); return; }
+  if(playing){ stop(); return; }
+  if(!lines) lines=grab();
+  if(!lines.length) return;
+  idx=0; playing=true; pb.textContent="停止朗读"; pb.setAttribute("aria-pressed","true");
+  (function next(){
+    if(!playing||idx>=lines.length){ stop(); return; }
+    mark(idx);
+    var u=new SpeechSynthesisUtterance(lines[idx].t); u.lang="zh-CN"; u.rate=0.9;
+    u.onend=function(){ if(!playing) return; idx++; setTimeout(next,150) };
+    u.onerror=function(){ if(!playing) return; idx++; setTimeout(next,150) };
+    speechSynthesis.speak(u); })(); }
+if(pb) pb.onclick=play;
+window.addEventListener("beforeunload",function(){ if(has) speechSynthesis.cancel() });
+/* 看图放大：点整页图全屏，滚轮缩放，点空白或 Esc 关 */
+var lb=document.getElementById("lb"), lbImg=lb&&lb.querySelector("img"), z=1;
+function lset(){ if(lbImg&&lbImg.naturalWidth) lbImg.style.width=Math.round(lbImg.naturalWidth*z)+"px"; }
+function lopen(src,alt){ if(!lb||!lbImg) return; lbImg.alt=alt||""; lbImg.src=src;
+  lb.classList.add("on"); document.body.style.overflow="hidden";
+  var fit=(window.innerWidth-80)/1200; z=Math.min(1,Math.max(0.3,fit));
+  if(lbImg.complete) lset(); else lbImg.onload=lset; }
+function lclose(){ if(!lb) return; lb.classList.remove("on"); document.body.style.overflow=""; }
+document.querySelectorAll("figure.fig img").forEach(function(im){
+  im.addEventListener("click",function(){ lopen(im.currentSrc||im.src, im.alt) }); });
+if(lb){
+  lb.addEventListener("click",function(e){ if(e.target===lb) lclose() });
+  lb.addEventListener("wheel",function(e){
+    if(!lb.classList.contains("on")) return; e.preventDefault();
+    z=Math.max(0.3,Math.min(4,z*(e.deltaY<0?1.12:0.9))); lset(); },{passive:false});
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") lclose() });
+}
 })();
 </script>
 </body></html>

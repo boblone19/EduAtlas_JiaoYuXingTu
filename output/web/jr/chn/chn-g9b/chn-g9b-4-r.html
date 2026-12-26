@@ -126,6 +126,27 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
 .drill{clear:right;margin-top:40px;border-top:1px solid var(--line);padding-top:26px}
 .drill h2{font-family:"Microsoft YaHei",sans-serif;font-size:18px;font-weight:600;margin:0 0 16px}
 
+/* ── 互动课件入口卡（interactive 块；新标签打开同册 interactive/ 下的自包含课件） ── */
+.widget-card{display:flex;align-items:center;gap:18px;clear:both;margin:22px 0 26px;
+  padding:18px 22px;border:1px solid var(--tip-line);border-left:6px solid var(--blue);
+  border-radius:8px;background:var(--blue-soft);color:var(--ink);text-decoration:none;
+  box-shadow:0 1px 2px rgba(27,27,31,.05);
+  transition:box-shadow .15s ease,transform .15s ease,border-color .15s ease}
+.widget-card:hover{box-shadow:0 6px 18px rgba(11,99,182,.14);transform:translateY(-1px);
+  border-color:var(--blue)}
+.widget-card .wc-ico{flex:none;width:48px;height:48px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:var(--blue-tag);color:#0a4f92}
+.widget-card .wc-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.widget-card .wc-title{font-family:"Microsoft YaHei",sans-serif;font-size:17px;font-weight:600;
+  color:#0a4f92;line-height:1.4}
+.widget-card .wc-desc{font-size:14px;line-height:1.7;color:var(--sub);text-indent:0}
+.widget-card .wc-cta{flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:14.5px;
+  font-weight:600;color:var(--blue);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.widget-card .wc-cta span{font-size:16px}
+@media (max-width:760px){.widget-card{flex-wrap:wrap;gap:12px;padding:16px}
+  .widget-card .wc-cta{margin-left:66px}}
+@media print{.widget-card{display:none}}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -534,10 +555,46 @@ body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
   border-radius:999px;background:#fff;color:var(--sub);cursor:pointer}
 .tl-btn[aria-pressed="true"]{border-color:#bfd8ef;background:#eef4fb;color:var(--blue)}
 @media print{body.tl-show figure.has-tl .tl i{color:transparent;background:transparent;outline:0}}
+
+/* ===== 第三层：点读 / 字卡 / 朗读本课 / 看图放大 ===== */
+figure.fig img{cursor:zoom-in}
+/* 点读模式：文字仍透明（不遮原图），只给一层极淡的底与虚线，告诉人「这里能点」 */
+body.read-on figure.has-tl .tl i{background:rgba(31,95,191,.07);
+  outline:1px dashed rgba(31,95,191,.34);outline-offset:1px;cursor:pointer}
+.tl i{cursor:pointer}
+/* 命中 / 正在朗读的那一行：只染底色，不改字色，核对态下也不会被盖住 */
+figure.has-tl .tl i.hit{background:rgba(255,196,0,.5)!important}
+figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
+.chars{margin:44px 0 0;border-top:1px solid #e6e8ee;padding-top:24px}
+.chars-h{margin:0;font-size:16px;color:#1c2430;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.chars-h em{font-style:normal;font-weight:400;font-size:12.5px;color:#8b95a7}
+.cc-grid{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.cc{position:relative;width:64px;height:64px;padding:0;border:1px solid #cfd8e6;border-radius:6px;
+  background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.cc:hover{border-color:#9fb9dd;box-shadow:0 2px 10px rgba(31,95,191,.12)}
+.cc:active{background:#f4f9ff}
+.cc s{position:absolute;top:5px;left:0;right:0;font-size:10.5px;line-height:1;color:#7c8798;
+  text-decoration:none;text-align:center;font-family:"Microsoft YaHei",sans-serif}
+.cc b{position:absolute;left:0;right:0;bottom:2px;top:16px;display:grid;place-items:center;
+  font:400 28px/1 "Songti SC","Source Han Serif SC",SimSun,serif;color:#1c2430}
+/* 田字格的十字线（细，颜色浅，别抢字） */
+.cc::before,.cc::after{content:"";position:absolute;background:#e3e9f3}
+.cc::before{left:50%;top:14%;bottom:14%;width:1px}
+.cc::after{top:50%;left:14%;right:14%;height:1px}
+.cc.hit{background:#eef6ff;border-color:#7fb0e6}
+.cc-tip{font-size:12.5px;color:#8b95a7;margin:10px 0 0}
+/* 看图放大 */
+#lb{position:fixed;inset:0;z-index:60;display:none;background:rgba(10,14,22,.93);
+  overflow:auto;padding:28px 24px 56px;text-align:center}
+#lb.on{display:block}
+#lb img{max-width:none;background:#fff;box-shadow:0 12px 44px rgba(0,0,0,.55)}
+#lb .lb-hint{position:fixed;left:0;right:0;bottom:16px;color:#c8d3e6;font-size:12.5px;pointer-events:none}
+@media print{#lb,.chars,.rd-btn,.play-btn{display:none!important}
+  figure.fig img{cursor:auto}}
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="#">初中语文</a></b><span>人教版 · 九年级下册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="u4.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第四单元<span class="ul-i">单元页 ↗</span></a></span>
-<div class="right"><button class="tl-btn" type="button" aria-pressed="false" title="把这一页的文字描出来，核对文本层与图片是否对齐">显示文字</button><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>◆ 修改润色</div></div></div>
+<div class="right"><button class="tl-btn" type="button" aria-pressed="false" title="把这一页的文字描出来，核对文本层与图片是否对齐">显示文字</button><button class="rd-btn tl-btn" type="button" aria-pressed="false" title="打开后点图上任意一个字/拼音听读音">点读</button><button class="play-btn tl-btn" type="button" aria-pressed="false" title="从第一行起逐行朗读本课，读到哪行点亮哪行">朗读本课</button><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>◆ 修改润色</div></div></div>
 <div class="wrap">
 <nav class="toc"><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第一单元</span><em>　5 课</em></summary><div class="ubody"><a href="chn-g9b-1-1.html"><span class="n">1.1</span>祖国啊, 我亲爱的祖国</a><a href="chn-g9b-1-2.html"><span class="n">1.2</span>梅岭三章</a><a href="chn-g9b-1-3.html"><span class="n">1.3</span>短诗五首</a><a href="chn-g9b-1-4.html"><span class="n">1.4</span>海燕</a><a href="chn-g9b-1-r.html"><span class="n">1.r</span>学习扩写</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第二单元</span><em>　6 课</em></summary><div class="ubody"><a href="chn-g9b-2-1.html"><span class="n">2.1</span>孔乙己</a><a href="chn-g9b-2-2.html"><span class="n">2.2</span>变色龙</a><a href="chn-g9b-2-3.html"><span class="n">2.3</span>溜索</a><a href="chn-g9b-2-4.html"><span class="n">2.4</span>蒲柳人家（节选）</a><a href="chn-g9b-2-r.html"><span class="n">2.r</span>审题立意</a><a href="chn-g9b-2-r2.html"><span class="n">2.r2</span>岁月如歌——我们的初中生活</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第三单元</span><em>　7 课</em></summary><div class="ubody"><a href="chn-g9b-3-1.html"><span class="n">3.1</span>鱼我所欲也</a><a href="chn-g9b-3-2.html"><span class="n">3.2</span>唐雎不辱使命</a><a href="chn-g9b-3-3.html"><span class="n">3.3</span>送东阳马生序</a><a href="chn-g9b-3-4.html"><span class="n">3.4</span>词四首</a><a href="chn-g9b-3-r.html"><span class="n">3.r</span>布局谋篇</a><a href="chn-g9b-3-r2.html"><span class="n">3.r2</span>《儒林外史》·讽刺作品的阅读</a><a href="chn-g9b-3-r3.html"><span class="n">3.r3</span>课外古诗词诵读</a></div></details><details class="grp open" open><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><a href="u4.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">第四单元 ↗</a><em>　6 课</em></summary><div class="ubody"><a href="chn-g9b-4-1.html"><span class="n">4.1</span>短文两篇</a><a href="chn-g9b-4-2.html"><span class="n">4.2</span>山水画的意境</a><a href="chn-g9b-4-3.html"><span class="n">4.3</span>无言之美</a><a href="chn-g9b-4-4.html"><span class="n">4.4</span>驱遣我们的想象</a><a href="chn-g9b-4-r.html" class="on"><span class="n">4.r</span>修改润色</a><a href="chn-g9b-4-r2.html"><span class="n">4.r2</span>辩论</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第五单元</span><em>　6 课</em></summary><div class="ubody"><a href="chn-g9b-5-r.html"><span class="n">5.r</span>阅读与思考</a><a href="chn-g9b-5-1.html"><span class="n">5.1</span>屈原（节选）</a><a href="chn-g9b-5-2.html"><span class="n">5.2</span>天下第一楼（节选）</a><a href="chn-g9b-5-3.html"><span class="n">5.3</span>枣儿</a><a href="chn-g9b-5-r2.html"><span class="n">5.r2</span>准备与排练</a><a href="chn-g9b-5-r3.html"><span class="n">5.r3</span>演出与评议</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">第六单元</span><em>　8 课</em></summary><div class="ubody"><a href="chn-g9b-6-1.html"><span class="n">6.1</span>曹刿论战</a><a href="chn-g9b-6-2.html"><span class="n">6.2</span>邹忌讽齐王纳谏</a><a href="chn-g9b-6-3.html"><span class="n">6.3</span>陈涉世家</a><a href="chn-g9b-6-4.html"><span class="n">6.4</span>出师表</a><a href="chn-g9b-6-5.html"><span class="n">6.5</span>诗词曲五首</a><a href="chn-g9b-6-r.html"><span class="n">6.r</span>有创意地表达</a><a href="chn-g9b-6-r2.html"><span class="n">6.r2</span>《简·爱》·外国小说的阅读</a><a href="chn-g9b-6-r3.html"><span class="n">6.r3</span>课外古诗词诵读</a></div></details></nav>
 <article>
@@ -549,7 +606,7 @@ body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
 <figure class="fig w100 has-tl"><img src="img/chn-g9b/chn-g9b-4-r-2.png" alt="教材第 91 页"><span class="tl" aria-hidden="true"><i data-k="note" data-w="86.83" style="left:8.94%;top:2.60%;width:86.83%;height:1.97%;font-size:2.34cqw"><b>直叙，粗线条勾勒，就很难打动人；可以适当补充一些描写性语句，如描写人物、描绘</b></i><i data-k="note" data-w="86.86" style="left:8.94%;top:5.41%;width:86.86%;height:1.97%;font-size:2.34cqw"><b>场面等。又如写景，除了视觉描写，还可以补充听觉、味觉、触觉等的描写；有了静态</b></i><i data-k="note" data-w="86.83" style="left:8.94%;top:8.23%;width:86.83%;height:1.97%;font-size:2.34cqw"><b>描写，不妨增加一些动态描写；还可以从远近、上下、左右等不同角度进行描写。此外，</b></i><i data-k="note" data-w="86.86" style="left:8.94%;top:11.04%;width:86.86%;height:1.97%;font-size:2.34cqw"><b>适当炼字、炼句，恰当运用一些修辞手法，可以使文章更加生动形象，富有感染力。比</b></i><i data-k="note" data-w="86.86" style="left:8.94%;top:13.85%;width:86.86%;height:1.97%;font-size:2.34cqw"><b>如郭沫若写剧本《屈原》，有一句台词初稿为“你是无耻的文人”，在排演时接受演员</b></i><i data-k="note" data-w="82.85" style="left:8.94%;top:16.66%;width:82.85%;height:1.97%;font-size:2.34cqw"><b>的意见，改为“你这无耻的文人”，一字之差，力度迥然有别。这就是炼字的功效。</b></i><i data-k="text" data-w="2.77" style="left:8.94%;top:25.26%;width:2.77%;height:2.21%;font-size:2.77cqw"><b>写</b></i><i data-k="text" data-w="2.77" style="left:11.71%;top:25.26%;width:2.77%;height:2.21%;font-size:2.77cqw"><b>作</b></i><i data-k="text" data-w="2.77" style="left:14.47%;top:25.26%;width:2.77%;height:2.21%;font-size:2.77cqw"><b>实</b></i><i data-k="text" data-w="2.77" style="left:17.24%;top:25.26%;width:2.77%;height:2.21%;font-size:2.77cqw"><b>践</b></i><i data-k="note" data-w="2.34" style="left:8.94%;top:30.81%;width:2.34%;height:1.97%;font-size:2.34cqw"><b>一</b></i><i data-k="note" data-w="67.87" style="left:13.62%;top:30.81%;width:67.87%;height:1.97%;font-size:2.34cqw"><b>阅读下面的短文，根据你的理解和感受，试着修改润色这篇习作。</b></i><i data-k="note" data-w="9.15" style="left:47.79%;top:33.61%;width:9.15%;height:2.02%;font-size:2.34cqw"><b>寻人启事</b></i><i data-k="note" data-w="77.08" style="left:18.73%;top:36.48%;width:77.08%;height:1.87%;font-size:2.34cqw"><b>一节作文课上，老师一边讲寻人启事的要点，一边叫我们写一则寻找妈妈的</b></i><i data-k="note" data-w="11.42" style="left:14.05%;top:39.29%;width:11.42%;height:1.87%;font-size:2.34cqw"><b>寻人启事。</b></i><i data-k="note" data-w="56.83" style="left:18.73%;top:42.10%;width:56.83%;height:1.87%;font-size:2.34cqw"><b>“最前面的是姓名和性别。”同学们快速地写下几个字。</b></i><i data-k="note" data-w="77.08" style="left:18.73%;top:44.91%;width:77.08%;height:1.87%;font-size:2.34cqw"><b>“然后就是年龄。”我和大部分同学很快就写好了两个数字；有的同学想了</b></i><i data-k="note" data-w="74.99" style="left:14.05%;top:47.72%;width:74.99%;height:1.87%;font-size:2.34cqw"><b>几秒也很快写上了；还有的同学涂涂抹抹写了好几次也没写出准确的数来。</b></i><i data-k="note" data-w="77.06" style="left:18.73%;top:50.54%;width:77.06%;height:1.87%;font-size:2.34cqw"><b>“写好了吗？再然后就是外貌特征。你们知道什么是外貌特征吗？”“我妈妈</b></i><i data-k="note" data-w="81.72" style="left:14.05%;top:53.35%;width:81.72%;height:1.87%;font-size:2.34cqw"><b>有一颗痣！”一位同学说道。“很好，”老师说，“要写出具体位置哦。”我们都</b></i><i data-k="note" data-w="81.72" style="left:14.05%;top:56.16%;width:81.72%;height:1.87%;font-size:2.34cqw"><b>努力地回想着。脸上好像是有颗痣，可我怎么知道在哪儿？胳膊上应该有条疤，可</b></i><i data-k="note" data-w="78.73" style="left:14.05%;top:58.97%;width:78.73%;height:1.87%;font-size:2.34cqw"><b>是到底有没有啊？我胡乱编了几条特征写了上去。大部分同学则干脆空着不写。</b></i><i data-k="note" data-w="77.07" style="left:18.73%;top:61.78%;width:77.07%;height:1.87%;font-size:2.34cqw"><b>“下面是很重要的一点——穿着。今天早上看到妈妈时她穿着什么衣服</b></i><i data-k="note" data-w="81.76" style="left:14.05%;top:64.60%;width:81.76%;height:1.87%;font-size:2.34cqw"><b>呢？”“我妈好像有一件紫色的上衣吧？”“我记得她穿过一条黑裤子，是今天</b></i><i data-k="note" data-w="81.74" style="left:14.05%;top:67.41%;width:81.74%;height:1.87%;font-size:2.34cqw"><b>吗？”……平时哪个同学的衣服很好看，或是穿了双名牌鞋，大家很快就都发现</b></i><i data-k="note" data-w="81.72" style="left:14.05%;top:70.22%;width:81.72%;height:1.87%;font-size:2.34cqw"><b>了；虽然没当面见过最喜欢的明星，但他在什么场合穿了什么衣服，都一清二楚。</b></i><i data-k="note" data-w="76.49" style="left:14.05%;top:73.03%;width:76.49%;height:1.87%;font-size:2.34cqw"><b>可是早上刚送自己来上补习班的妈妈穿的是什么样子的衣服，却没有注意过。</b></i><i data-k="note" data-w="77.06" style="left:18.73%;top:75.84%;width:77.06%;height:1.87%;font-size:2.34cqw"><b>最后，一则简单的寻人启事，竟没有一个人写完整。可当我回家后请妈妈写一</b></i><i data-k="note" data-w="49.52" style="left:14.05%;top:78.66%;width:49.52%;height:1.87%;font-size:2.34cqw"><b>则寻找我的寻人启事时，她却写得又迅速又具体。</b></i><i data-k="note" data-w="43.53" style="left:52.26%;top:81.47%;width:43.53%;height:1.87%;font-size:2.34cqw"><b>（改编自孙道荣《寻找妈妈的寻人启事》）</b></i><i data-k="note" data-w="7.02" style="left:17.88%;top:84.22%;width:7.02%;height:2.02%;font-size:2.34cqw"><b>提示：</b></i><i data-k="note" data-w="2.34" style="left:17.88%;top:87.03%;width:2.34%;height:1.92%;font-size:2.34cqw"><b>1. </b></i><i data-k="note" data-w="70.21" style="left:20.80%;top:87.09%;width:70.21%;height:1.87%;font-size:2.34cqw"><b>仔细阅读文章，发现其长处与不足，不足之处就是需要修改的地方。</b></i><i data-k="note" data-w="2.34" style="left:17.88%;top:89.84%;width:2.34%;height:1.92%;font-size:2.34cqw"><b>2. </b></i><i data-k="note" data-w="75.74" style="left:20.80%;top:89.90%;width:75.74%;height:1.87%;font-size:2.34cqw"><b>从内容和语言两个角度修改文章，使内容更充实，语言更流畅，有表现力。</b></i><i data-k="note" data-w="2.34" style="left:17.88%;top:92.65%;width:2.34%;height:1.92%;font-size:2.34cqw"><b>3. </b></i><i data-k="note" data-w="65.53" style="left:20.80%;top:92.71%;width:65.53%;height:1.87%;font-size:2.34cqw"><b>无论是改动还是增删，动笔前都要反复斟酌，以防与原意不符。</b></i></span></figure>
 <p class="figcap">教材第 91 页</p>
 <figure class="fig w100 has-tl"><img src="img/chn-g9b/chn-g9b-4-r-3.png" alt="教材第 92 页"><span class="tl" aria-hidden="true"><i data-k="note" data-w="2.34" style="left:4.12%;top:2.60%;width:2.34%;height:1.97%;font-size:2.34cqw"><b>二</b></i><i data-k="note" data-w="70.21" style="left:8.80%;top:2.60%;width:70.21%;height:1.97%;font-size:2.34cqw"><b>选一篇自己这学期写的作文，从“言”和“意”两个方面进行修改。</b></i><i data-k="note" data-w="7.02" style="left:13.05%;top:5.35%;width:7.02%;height:2.02%;font-size:2.34cqw"><b>提示：</b></i><i data-k="note" data-w="2.34" style="left:13.05%;top:8.17%;width:2.34%;height:1.92%;font-size:2.34cqw"><b>1. </b></i><i data-k="note" data-w="74.96" style="left:15.98%;top:8.23%;width:74.96%;height:1.87%;font-size:2.34cqw"><b>重读以前的作文，你可能在布局谋篇上又有了更好的想法，不妨作一些修</b></i><i data-k="note" data-w="4.68" style="left:8.59%;top:11.04%;width:4.68%;height:1.87%;font-size:2.34cqw"><b>改。</b></i><i data-k="note" data-w="2.34" style="left:13.05%;top:13.79%;width:2.34%;height:1.92%;font-size:2.34cqw"><b>2. </b></i><i data-k="note" data-w="74.96" style="left:15.98%;top:13.85%;width:74.96%;height:1.87%;font-size:2.34cqw"><b>可以尝试边朗读边修改。通过朗读，往往会更容易发现哪些地方顺畅，哪</b></i><i data-k="note" data-w="58.51" style="left:8.59%;top:16.66%;width:58.51%;height:1.87%;font-size:2.34cqw"><b>些地方拗口。也可以读给同学听，请他们提出修改建议。</b></i><i data-k="note" data-w="2.34" style="left:13.05%;top:19.41%;width:2.34%;height:1.92%;font-size:2.34cqw"><b>3. </b></i><i data-k="note" data-w="49.15" style="left:15.98%;top:19.47%;width:49.15%;height:1.87%;font-size:2.34cqw"><b>修改之后与原稿进行对比，说说你修改的理由。</b></i><i data-k="note" data-w="2.34" style="left:4.12%;top:25.10%;width:2.34%;height:1.97%;font-size:2.34cqw"><b>三</b></i><i data-k="note" data-w="82.16" style="left:8.81%;top:25.10%;width:82.16%;height:1.97%;font-size:2.34cqw"><b>回顾自己以往的写作情况，如写了哪些文章，哪几篇写得好，哪几篇不太好，好</b></i><i data-k="note" data-w="82.19" style="left:8.80%;top:27.91%;width:82.19%;height:1.97%;font-size:2.34cqw"><b>或不好的原因是什么，等等。以《谈谈我的写作》为题，写一篇作文。不少于</b></i><i data-k="note" data-w="3.51" style="left:8.80%;top:30.66%;width:3.51%;height:1.92%;font-size:2.34cqw"><b>600</b></i><i data-k="note" data-w="4.68" style="left:12.60%;top:30.72%;width:4.68%;height:1.97%;font-size:2.34cqw"><b>字。</b></i><i data-k="note" data-w="7.02" style="left:13.64%;top:33.47%;width:7.02%;height:2.02%;font-size:2.34cqw"><b>提示：</b></i><i data-k="note" data-w="2.93" style="left:13.05%;top:36.29%;width:2.93%;height:1.92%;font-size:2.34cqw"><b> 1. </b></i><i data-k="note" data-w="56.17" style="left:16.56%;top:36.35%;width:56.17%;height:1.87%;font-size:2.34cqw"><b>首先梳理自己写作的基本情况，用简洁的语言作介绍。</b></i><i data-k="note" data-w="2.93" style="left:13.05%;top:39.10%;width:2.93%;height:1.92%;font-size:2.34cqw"><b> 2. </b></i><i data-k="note" data-w="65.53" style="left:16.56%;top:39.16%;width:65.53%;height:1.87%;font-size:2.34cqw"><b>总结写作中表现好的方面，想想不足的地方，提出改进的办法。</b></i><i data-k="note" data-w="3.12" style="left:13.05%;top:41.91%;width:3.12%;height:1.92%;font-size:2.34cqw"><b> 3. </b></i><i data-k="note" data-w="75.25" style="left:16.87%;top:41.97%;width:75.25%;height:1.87%;font-size:2.34cqw"><b>写完后先放一段时间，再进行修改，看看除了字、词、句以外，立意、</b></i><i data-k="note" data-w="44.47" style="left:8.59%;top:44.78%;width:44.47%;height:1.87%;font-size:2.34cqw"><b>结构等方面是否还需要进一步调整、完善。</b></i><i data-k="note" data-w="71.89" style="left:13.95%;top:54.80%;width:71.89%;height:1.79%;font-size:2.23cqw"><b>有人说，写文章只该顺其自然，不要在一字一语的小节上太多留意，只要</b></i><i data-k="note" data-w="76.36" style="left:9.45%;top:57.74%;width:76.36%;height:1.79%;font-size:2.23cqw"><b>通体看来没有错，即使带着些小毛病也没关系。如果留意了那些小节，医治了</b></i><i data-k="note" data-w="76.41" style="left:9.45%;top:60.67%;width:76.41%;height:1.79%;font-size:2.23cqw"><b>那些小毛病，那就像个规矩人似的，四平八稳，无可非议，然而也只成个规矩</b></i><i data-k="note" data-w="76.40" style="left:9.45%;top:63.61%;width:76.40%;height:1.79%;font-size:2.23cqw"><b>人，缺乏活力，少有生气。文章的活力和生气全仗信笔挥洒，没有拘忌，才能</b></i><i data-k="note" data-w="62.55" style="left:9.45%;top:66.55%;width:62.55%;height:1.79%;font-size:2.23cqw"><b>表现出来。你下笔，多所拘忌，就把这些东西赶得一干二净了。</b></i><i data-k="note" data-w="71.88" style="left:13.95%;top:69.48%;width:71.88%;height:1.79%;font-size:2.23cqw"><b>这个话当然有道理，可是不能一概而论。至少学习写作的人不该把这个话</b></i><i data-k="note" data-w="46.91" style="left:9.45%;top:72.42%;width:46.91%;height:1.79%;font-size:2.23cqw"><b>作为根据，因而纵容自己，下笔任它马马虎虎。</b></i><i data-k="note" data-w="73.00" style="left:13.95%;top:75.36%;width:73.00%;height:1.79%;font-size:2.23cqw"><b>写文章就是说话，也就是想心思。思想，语言，文字，三样其实是一样。</b></i><i data-k="note" data-w="70.32" style="left:9.45%;top:78.30%;width:70.32%;height:1.79%;font-size:2.23cqw"><b>若说写文章不妨马虎，那就等于说想心思不妨马虎。想心思怎么马虎得</b></i><i data-k="note" data-w="0.99" style="left:80.05%;top:78.24%;width:0.99%;height:1.83%;font-size:2.23cqw"><b>?</b></i><i data-k="note" data-w="4.51" style="left:81.34%;top:78.30%;width:4.51%;height:1.79%;font-size:2.23cqw"><b>养成</b></i><i data-k="note" data-w="76.41" style="left:9.45%;top:81.23%;width:76.41%;height:1.79%;font-size:2.23cqw"><b>了习惯，随时随地都马虎地想，非但自己吃亏，甚至影响到社会，把种种事情</b></i><i data-k="note" data-w="76.41" style="left:9.45%;top:84.17%;width:76.41%;height:1.79%;font-size:2.23cqw"><b>弄糟。向来看重“修辞立其诚”，目的不在乎写成什么好文章，却在乎绝不马</b></i><i data-k="note" data-w="76.41" style="left:9.45%;top:87.11%;width:76.41%;height:1.79%;font-size:2.23cqw"><b>虎地想。想得认真，是一层。运用相当的语言文字，把那想得认真的心思表达</b></i><i data-k="note" data-w="59.48" style="left:9.45%;top:90.04%;width:59.48%;height:1.79%;font-size:2.23cqw"><b>出来，又是一层。两层功夫合起来，就叫作“修辞立其诚”。</b></i><i data-k="note" data-w="29.04" style="left:53.45%;top:92.98%;width:29.04%;height:1.88%;font-size:2.23cqw"><b>——叶圣陶《谈文章的修改》</b></i></span></figure>
-<p class="figcap">教材第 92 页</p>
+<p class="figcap">教材第 92 页</p><section class="chars"><h2 class="chars-h">本课字卡<em>点字听读音 · 共 8 字</em></h2><div class="cc-grid"><button class="cc" type="button" title="点一下听读音"><s>xiě</s><b>写</b></button><button class="cc" type="button" title="点一下听读音"><s>zuò</s><b>作</b></button><button class="cc" type="button" title="点一下听读音"><s>xiū</s><b>修</b></button><button class="cc" type="button" title="点一下听读音"><s>gǎi</s><b>改</b></button><button class="cc" type="button" title="点一下听读音"><s>rùn</s><b>润</b></button><button class="cc" type="button" title="点一下听读音"><s>sè</s><b>色</b></button><button class="cc" type="button" title="点一下听读音"><s>shí</s><b>实</b></button><button class="cc" type="button" title="点一下听读音"><s>jiàn</s><b>践</b></button></div></section>
 
 <div class="unit-nav">
   <div class="un-h"><b>本单元 · 第四单元</b>
@@ -560,6 +617,7 @@ body.tl-show figure.has-tl .tl i{color:#0b63b6;background:rgba(11,99,182,.10);
 </article>
 </div>
 <div class="page-note">第四单元（教材第 90–92 页）</div>
+<div id="lb" role="dialog" aria-label="看图"><img alt=""><span class="lb-hint">滚轮缩放 · 点空白处或按 Esc 关闭</span></div>
 <script>
 (function(){var b=document.querySelector(".tl-btn");if(!b)return;
 function set(v){document.body.classList.toggle("tl-show",v);b.setAttribute("aria-pressed",v?"true":"false");
@@ -578,6 +636,90 @@ function fit(){document.querySelectorAll(".tl i").forEach(function(el){
 fit();
 if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit);}
 window.addEventListener("resize",function(){fit();});
+})();
+</script>
+<script>
+(function(){
+var has=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+function speak(t,rate){ if(!has||!t) return; speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(t); u.lang="zh-CN"; u.rate=rate||0.92; speechSynthesis.speak(u); }
+/* 本课字卡：点字听读音（语速放慢一点，低年级听得清） */
+document.querySelectorAll(".cc").forEach(function(b){
+  b.addEventListener("click",function(){ var c=b.querySelector("b"); if(!c) return;
+    b.classList.add("hit"); setTimeout(function(){b.classList.remove("hit")},420);
+    speak(c.textContent,0.78); }); });
+/* 点读：文本层一段字/一个拼音；已经拉了选区就不读（用户是在选字查词） */
+document.querySelectorAll("figure.has-tl .tl i").forEach(function(el){
+  el.addEventListener("click",function(){
+    var sel=""; try{ sel=window.getSelection().toString() }catch(e){}
+    if(sel&&sel.length>1) return;
+    var t=(el.textContent||"").trim(); if(!t) return;
+    el.classList.add("hit"); setTimeout(function(){el.classList.remove("hit")},520);
+    speak(t, el.getAttribute("data-k")==="pinyin"?0.7:0.92); }); });
+/* 点读模式开关（记在 localStorage，翻页不丢） */
+var rb=document.querySelector(".rd-btn");
+if(rb){ var on=false; try{ on=localStorage.getItem("edu_read")==="1" }catch(e){}
+  var set=function(v){ document.body.classList.toggle("read-on",v);
+    rb.setAttribute("aria-pressed",v?"true":"false"); rb.textContent=v?"关闭点读":"点读";
+    try{ localStorage.setItem("edu_read",v?"1":"0") }catch(e){} };
+  set(on); rb.onclick=function(){ set(!document.body.classList.contains("read-on")) }; }
+/* 朗读本课：把文本层的字按「行」拼回去，逐行读，读到哪行点亮哪行 */
+var lines=null, idx=0, playing=false, pb=document.querySelector(".play-btn");
+function grab(){ var out=[];
+  document.querySelectorAll("figure.has-tl").forEach(function(f){
+    var items=[].slice.call(f.querySelectorAll(".tl i")).filter(function(i){
+      var k=i.getAttribute("data-k"); return k==="text"||k==="title"; });
+    if(!items.length) return;
+    var rows=[];
+    items.forEach(function(i){
+      var t=parseFloat(i.style.top)||0, l=parseFloat(i.style.left)||0, r=null;
+      for(var j=0;j<rows.length;j++){ if(Math.abs(rows[j].t-t)<1.2){ r=rows[j]; break } }
+      if(r) r.items.push([l,i]); else rows.push({t:t,items:[[l,i]]}); });
+    rows.sort(function(a,b){ return a.t-b.t });
+    rows.forEach(function(r){
+      r.items.sort(function(a,b){ return a[0]-b[0] });
+      var txt=r.items.map(function(x){ return x[1].textContent }).join("").trim();
+      if(txt) out.push({t:txt,els:r.items.map(function(x){ return x[1] })}); }); });
+  return out; }
+function mark(i){ if(!lines) return;
+  lines.forEach(function(l,k){ l.els.forEach(function(e){ e.classList.toggle("reading",k===i) }) });
+  var el=lines[i]&&lines[i].els[0];
+  if(el&&el.scrollIntoView) el.scrollIntoView({block:"center",behavior:"smooth"}); }
+function stop(){ playing=false; if(has) speechSynthesis.cancel();
+  if(lines) lines.forEach(function(l){ l.els.forEach(function(e){ e.classList.remove("reading") }) });
+  if(pb){ pb.textContent="朗读本课"; pb.setAttribute("aria-pressed","false") } }
+function play(){
+  if(!has){ alert("这个浏览器没有语音合成，换 Edge 或 Chrome 再试"); return; }
+  if(playing){ stop(); return; }
+  if(!lines) lines=grab();
+  if(!lines.length) return;
+  idx=0; playing=true; pb.textContent="停止朗读"; pb.setAttribute("aria-pressed","true");
+  (function next(){
+    if(!playing||idx>=lines.length){ stop(); return; }
+    mark(idx);
+    var u=new SpeechSynthesisUtterance(lines[idx].t); u.lang="zh-CN"; u.rate=0.9;
+    u.onend=function(){ if(!playing) return; idx++; setTimeout(next,150) };
+    u.onerror=function(){ if(!playing) return; idx++; setTimeout(next,150) };
+    speechSynthesis.speak(u); })(); }
+if(pb) pb.onclick=play;
+window.addEventListener("beforeunload",function(){ if(has) speechSynthesis.cancel() });
+/* 看图放大：点整页图全屏，滚轮缩放，点空白或 Esc 关 */
+var lb=document.getElementById("lb"), lbImg=lb&&lb.querySelector("img"), z=1;
+function lset(){ if(lbImg&&lbImg.naturalWidth) lbImg.style.width=Math.round(lbImg.naturalWidth*z)+"px"; }
+function lopen(src,alt){ if(!lb||!lbImg) return; lbImg.alt=alt||""; lbImg.src=src;
+  lb.classList.add("on"); document.body.style.overflow="hidden";
+  var fit=(window.innerWidth-80)/1200; z=Math.min(1,Math.max(0.3,fit));
+  if(lbImg.complete) lset(); else lbImg.onload=lset; }
+function lclose(){ if(!lb) return; lb.classList.remove("on"); document.body.style.overflow=""; }
+document.querySelectorAll("figure.fig img").forEach(function(im){
+  im.addEventListener("click",function(){ lopen(im.currentSrc||im.src, im.alt) }); });
+if(lb){
+  lb.addEventListener("click",function(e){ if(e.target===lb) lclose() });
+  lb.addEventListener("wheel",function(e){
+    if(!lb.classList.contains("on")) return; e.preventDefault();
+    z=Math.max(0.3,Math.min(4,z*(e.deltaY<0?1.12:0.9))); lset(); },{passive:false});
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") lclose() });
+}
 })();
 </script>
 </body></html>
