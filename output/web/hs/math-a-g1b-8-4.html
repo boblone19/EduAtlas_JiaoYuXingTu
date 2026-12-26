@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -762,7 +790,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <figure class="fig"><img src="img/s84-2.png" style="width:410px" alt="教材插图"></figure>
 <p class="figcap">图 8.4-2</p>
 <p>在日常生活中，我们常常可以看到这样的现象：自行车用一个脚架和两个车轮着地就可以“站稳”，三脚架的三脚着地就可以支撑照相机（图8.4-2）．由这些事实和类似经验，可以得到下面的基本事实：</p>
-<div class="figside fit"><figure class="fig"><img src="img/s84-3.png" style="width:214px" alt="教材插图"></figure><p class="figcap">图 8.4-3</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s84-3.svg" style="width:214px" alt="教材插图"></figure><p class="figcap">图 8.4-3</p></div>
 <p><b class="kw">基本事实 1</b>　过不在一条直线上的三个点，有且只有一个平面（图8.4-3）．</p>
 <p>基本事实1给出了确定一个平面的依据．它也可以简单说成“不共线的三点确定一个平面”．不在一条直线上的三个点<i>A</i>，<i>B</i>，<i>C</i>所确定的平面，可以记成平面<i>ABC</i>．</p>
 <p>直线上有无数个点，平面内有无数个点，直线、平面都可以看作点的集合．点<i>A</i>在直线<i>l</i>上，记作<i>A</i>∈<i>l</i>；点<i>B</i>在直线<i>l</i>外，记作<i>B</i>∉<i>l</i>；点<i>A</i>在平面α内，记作<i>A</i>∈α；点<i>P</i>在平面α外，记作<i>P</i>∉α．</p>
@@ -770,7 +798,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>如果直线<i>l</i>与平面α有一个公共点<i>P</i>，直线<i>l</i>是否在平面α内？如果直线<i>l</i>与平面α有两个公共点呢？</p>
 </div>
 <p>在实际生活中，我们有这样的经验：如果一根直尺边缘上的任意两点在桌面上，那么直尺的整个边缘就落在了桌面上．上述经验和类似的事实可以归纳为以下基本事实：</p>
-<div class="figside fit"><figure class="fig"><img src="img/s84-4.png" style="width:184px" alt="教材插图"></figure><p class="figcap">图 8.4-4</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s84-4.svg" style="width:184px" alt="教材插图"></figure><p class="figcap">图 8.4-4</p></div>
 <p><b class="kw">基本事实 2</b>　如果一条直线上的两个点在一个平面内，那么这条直线在这个平面内（图8.4-4）．</p>
 <p>利用基本事实2，可以判断直线是否在平面内．</p>
 <p>平面内有无数条直线，平面可以看作直线的集合．如果直线<i>l</i>上所有点都在平面α内，就说直线<i>l</i>在平面α内，记作<i>l</i>⊂α；否则，就说直线<i>l</i>不在平面α内，记作<i>l</i>⊄α．</p>
@@ -829,7 +857,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="box observe"><div class="tag">观察</div>
 <p>我们知道，长方体有8个顶点，12条棱，6个面．12条棱对应12条棱所在的直线，6个面对应6个面所在的平面．观察如图8.4-11所示的长方体<i>ABCD-A′B′C′D′</i>，你能发现这些顶点、直线、平面之间的位置关系吗？</p>
 <p>观察你所在的教室，你能找到上述位置关系的一些实例吗？你能再举出一些表示这些位置关系的其他实例吗？</p>
-<div class="figside fit"><figure class="fig"><img src="img/s84-11.png" style="width:194px" alt="教材插图"></figure><p class="figcap">图 8.4-11</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s84-11.svg" style="width:216px" alt="教材插图"></figure><p class="figcap">图 8.4-11</p></div>
 </div>
 <p>空间中点与直线的位置关系有两种：点在直线上和点在直线外．如图8.4-11中，点<i>A</i>在直线<i>AB</i>上，在直线<i>A′B′</i>外．空间中点与平面的位置关系也有两种：点在平面内和点在平面外．如图8.4-11中，点<i>A</i>在平面<i>ABCD</i>内，在平面<i>A′B′C′D′</i>外．</p>
 <p>下面我们研究空间中直线、平面之间的位置关系．</p>
@@ -859,7 +887,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>在图8.4-11中，平面<i>ABCD</i>与平面<i>A′B′C′D′</i>没有公共点；平面<i>ABCD</i>与平面<i>BCC′B′</i>有一条公共直线<i>BC</i>．再结合生活实例，我们可以看出，两个平面之间的位置关系有且只有以下两种：</p>
 <p class="sub">（1）<b class="kw">两个平面平行</b>———没有公共点；</p>
 <p class="sub">（2）<b class="kw">两个平面相交</b>———有一条公共直线．</p>
-<div class="figside fit"><figure class="fig"><img src="img/s84-14.png" style="width:151px" alt="教材插图"></figure><p class="figcap">图 8.4-14</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s84-14.svg" style="width:151px" alt="教材插图"></figure><p class="figcap">图 8.4-14</p></div>
 <p>画两个互相平行的平面时，要注意使表示平面的两个平行四边形的对应边平行（图8.4-14）．</p>
 <p>平面α与平面β平行，记作α∥β．</p>
 <div class="box explore"><div class="tag">探究</div>
@@ -874,7 +902,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sol"><span class="lead">解：</span>在（1）中，α∩β=<i>l</i>，<i>a</i>∩α=<i>A</i>，<i>a</i>∩β=<i>B</i>．</p>
 <p class="sub">在（2）中，α∩β=<i>l</i>，<i>a</i>⊂α，<i>b</i>⊂β，<i>a</i>∩<i>l</i>=<i>P</i>，<i>b</i>∩<i>l</i>=<i>P</i>，<i>a</i>∩<i>b</i>=<i>P</i>．</p>
 <div class="example"><p><span class="no">例2</span> 如图8.4-17，<i>AB</i>∩α=<i>B</i>，<i>A</i>∉α，<i>a</i>⊂α，<i>B</i>∉<i>a</i>．直线<i>AB</i>与<i>a</i>具有怎样的位置关系？为什么？</p></div>
-<figure class="fig"><img src="img/s84-17.png" style="width:180px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s84-17.svg" style="width:180px" alt="教材插图"></figure>
 <p class="figcap">图 8.4-17</p>
 <aside class="note">例2告诉我们一种判断异面直线的方法：与一个平面相交的直线和这个平面内不经过交点的直线是异面直线．</aside>
 <p class="sol"><span class="lead">解：</span>直线<i>AB</i>与<i>a</i>是异面直线．理由如下．</p>

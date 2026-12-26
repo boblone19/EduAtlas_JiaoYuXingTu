@@ -164,10 +164,12 @@ def leader(cam, p, q, text, fs=25, anchor="end", color=PINK, dy=6):
             % (b[0], b[1] + dy, anchor, fs, text))
 
 
-def wrap(w, h, body, label_text):
+def wrap(w, h, body, label_text, bg="#fff"):
+    """bg=None 时不留底色，用于嵌在有底色容器里的图（如 8.4-11 在「观察」框内）。"""
+    base = "" if bg is None else '<rect width="%d" height="%d" fill="%s"/>' % (w, h, bg)
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" '
-            'aria-label="%s"><rect width="%d" height="%d" fill="#fff"/>%s</svg>'
-            % (w, h, label_text, w, h, body))
+            'aria-label="%s">%s%s</svg>'
+            % (w, h, label_text, base, body))
 
 
 # ------------------------------------------------------------------ 图 8.1-6 四种棱柱
@@ -1283,6 +1285,107 @@ def s824() -> str:
                 "图 8.2-4 正六边形 ABCDEF 的斜二测：(1) 原形 (2) 画法 (3) 直观图")
 
 
+# ================================================================== 8.3 / 8.4 平面与多面体
+CYAN = "#00a0e9"      # 8.4 起教材画平面用的亮青
+MAG = "#e6007e"       # 直线用粉
+
+
+def _dot(x, y, r=3.4):
+    return '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (x, y, r, INK)
+
+
+def _quad(p, color=INK, lw=2.6):
+    """平面表示：教材的斜二测平行四边形，p = 左上、右上、右下、左下。"""
+    return _pg(p, color, lw, close=True)
+
+
+def s831() -> str:
+    """图 8.3-1：正四面体 P-ABC，A 在底面内部（被遮挡的三条棱用青虚线）。"""
+    W, H = 303, 246
+    P, B, C, A = (150, 26), (93, 220), (265, 220), (176, 180)
+    s = [_pg([P, B, C], INK, 2.7),
+         _ln(P, A, HID, 2.7, "10 7"), _ln(A, B, HID, 2.7, "10 7"),
+         _ln(A, C, HID, 2.7, "10 7")]
+    s.append(_tx(150, 20, "P", fs=28))
+    s.append(_tx(86, 238, "B", "end", fs=28))
+    s.append(_tx(272, 238, "C", "start", fs=28))
+    s.append(_tx(188, 172, "A", "start", fs=28))
+    return wrap(W, H, "".join(s), "图 8.3-1 正四面体 P-ABC")
+
+
+def s843() -> str:
+    """图 8.4-3：平面 α 内的三点 A、B、C。"""
+    W, H = 397, 117
+    s = [_quad([(150, 6), (380, 6), (284, 96), (54, 96)])]
+    s += [_dot(163, 87), _dot(272, 87), _dot(241, 21)]
+    s.append(_tx(83, 99, "α", fs=30))
+    s.append(_tx(177, 101, "A", "start", fs=30))
+    s.append(_tx(287, 101, "C", "start", fs=30))
+    s.append(_tx(256, 32, "B", "start", fs=30))
+    return wrap(W, H, "".join(s), "图 8.4-3 平面 α 内的三点 A、B、C")
+
+
+def s844() -> str:
+    """图 8.4-4：平面 α 内的直线 l，l 上取 A、B 两点。原裁图切掉了上边，这里补全。"""
+    W, H = 341, 124
+    s = [_quad([(85, 6), (325, 6), (247, 115), (7, 115)])]
+    s.append(_ln((88, 34), (247, 87), MAG, 3.2))
+    s += [_dot(123, 47), _dot(217, 75)]
+    s.append(_tx(47, 102, "α", fs=30))
+    s.append(_tx(112, 66, "A", fs=30))
+    s.append(_tx(206, 96, "B", fs=30))
+    s.append(_tx(178, 40, "l", fs=30))
+    return wrap(W, H, "".join(s), "图 8.4-4 平面 α 内的直线 l 与两点 A、B")
+
+
+def s8414() -> str:
+    """图 8.4-14：两个平面 α（青）与 β（黑），表示平面与平面的平行位置关系。"""
+    W, H = 279, 203
+    s = [_quad([(67, 3), (270, 3), (206, 80), (3, 80)], CYAN, 2.8),
+         _quad([(80, 123), (277, 123), (203, 198), (6, 198)], INK, 2.8)]
+    s.append(_tx(37, 70, "α", fs=30))
+    s.append(_tx(47, 179, "β", fs=30))
+    return wrap(W, H, "".join(s), "图 8.4-14 平面 α 与平面 β")
+
+
+def s8417() -> str:
+    """图 8.4-17：直线与平面相交——直线上点 A 在面外、B 在面内，面内另有直线 a。"""
+    W, H = 334, 245
+    s = [_quad([(99, 90), (331, 90), (236, 185), (4, 185)])]
+    s.append(_ln((135, 4), (194, 238), MAG, 3.2))
+    s.append(_ln((92, 156), (235, 156), CYAN, 4.6))
+    s += [_dot(144, 38), _dot(163, 121)]
+    s.append(_tx(37, 177, "α", fs=30))
+    s.append(_tx(175, 32, "A", "start", fs=30))
+    s.append(_tx(181, 112, "B", "start", fs=30))
+    s.append(_tx(135, 146, "a", fs=30))
+    return wrap(W, H, "".join(s), "图 8.4-17 直线与平面相交")
+
+
+def s8411() -> str:
+    """图 8.4-11：长方体 ABCD-A′B′C′D′，被遮挡的棱 D′D、AD、DC 用青虚线。
+
+    原裁图四周贴边，A/B 与 A′ 的字母被切掉一半，重画时补足留白。
+    """
+    W, H = 400, 290
+    A1, B1, C1, D1 = (40, 140), (270, 140), (312, 100), (80, 100)
+    A, B, C, D = (40, 250), (270, 250), (312, 210), (80, 210)
+    s = [_quad([A1, B1, C1, D1], INK, 2.7),
+         _ln(B1, B, INK, 2.7), _ln(C1, C, INK, 2.7), _ln(A1, A, INK, 2.7),
+         _ln(A, B, INK, 2.7), _ln(B, C, INK, 2.7),
+         _ln(D1, D, HID, 2.7, "10 7"), _ln(A, D, HID, 2.7, "10 7"),
+         _ln(D, C, HID, 2.7, "10 7")]
+    s.append(_tx(32, 134, "A′", "end", fs=30))
+    s.append(_tx(70, 92, "D′", fs=30))
+    s.append(_tx(320, 94, "C′", "start", fs=30))
+    s.append(_tx(262, 132, "B′", "end", fs=30))
+    s.append(_tx(30, 250, "A", "end", fs=30))
+    s.append(_tx(276, 250, "B", "start", fs=30))
+    s.append(_tx(320, 208, "C", "start", fs=30))
+    s.append(_tx(56, 204, "D", "end", fs=30))
+    return wrap(W, H, "".join(s), "图 8.4-11 长方体 ABCD-A′B′C′D′", bg=None)
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
@@ -1294,7 +1397,9 @@ def main() -> None:
             ("s82-3.svg", s823()), ("s82-7.svg", s827()), ("s82-8.svg", s828()),
             ("s82-9.svg", s829()), ("s82-x7.svg", s82x7()), ("s82-6.svg", s826()),
             ("s82-10.svg", s8210()), ("s82-2.svg", s822()), ("s82-5.svg", s825()),
-            ("s82-4.svg", s824())]
+            ("s82-4.svg", s824()),
+            ("s83-1.svg", s831()), ("s84-3.svg", s843()), ("s84-4.svg", s844()),
+            ("s84-14.svg", s8414()), ("s84-17.svg", s8417()), ("s84-11.svg", s8411())]
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
