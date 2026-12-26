@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -779,14 +807,14 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="example"><p><span class="no">例 2</span><span class="stem">一辆汽车在某段路程中行驶的平均速率 <i>v</i>（单位：km/h）与时间 <i>t</i>（单位：h）的关系如图 3.4-1 所示，</span></p></div>
 <p class="sub">（1）求图 3.4-1 中阴影部分的面积，并说明所求面积的实际含义；</p>
 <p class="sub">（2）假设这辆汽车的里程表在汽车行驶这段路程前的读数为 2&nbsp;004 km，试建立行驶这段路程时汽车里程表读数 <i>s</i>（单位：km）与时间 <i>t</i> 的函数解析式，并画出相应的图象．</p>
-<figure class="fig"><img src="img/f341.png" alt=""></figure>
+<figure class="fig"><img src="img/f341.webp" alt=""></figure>
 <p class="figcap">图 3.4-1</p>
 <aside class="note">你能根据图 3.4-1 画出汽车行驶路程关于时间变化的图象吗？</aside>
 <p>分析：当时间 <i>t</i> 在［0，5］内变化时，对于任意的时刻 <i>t</i> 都有唯一确定的行驶路程与之相对应．根据图 3.4-1，在时间段［0，1），［1，2），［2，3），［3，4），［4，5］内行驶的平均速率分别为 50 km/h，80 km/h，90 km/h，75 km/h，65 km/h，因此在每个时间段内，行驶路程与时间的关系也不一样，需要分段表述．</p>
 <p class="sol"><span class="lead">解：</span>（1）阴影部分的面积为</p>
 <p class="eq">50×1+80×1+90×1+75×1+65×1=360．</p>
 <p>阴影部分的面积表示汽车在这 5 h 内行驶的路程为 360 km．</p>
-<div class="figside"><figure class="fig"><img src="img/f342.png" alt=""></figure><p class="figcap">图 3.4-2</p></div>
+<div class="figside"><figure class="fig"><img src="img/f342.webp" alt=""></figure><p class="figcap">图 3.4-2</p></div>
 <p class="sub">（2）根据图 3.4-1，有</p>
 <p class="eq"><i>s</i>=<span class="pw"><span class="br" style="transform:scaleY(3.50)">{</span><span class="ln">50<i>t</i>+2&nbsp;004，0≤<i>t</i>&lt;1，<br>80（<i>t</i>−1）+2&nbsp;054，1≤<i>t</i>&lt;2，<br>90（<i>t</i>−2）+2&nbsp;134，2≤<i>t</i>&lt;3，<br>75（<i>t</i>−3）+2&nbsp;224，3≤<i>t</i>&lt;4，<br>65（<i>t</i>−4）+2&nbsp;299，4≤<i>t</i>≤5．</span></span></p>
 <p>这个函数的图象如图 3.4-2 所示．</p>
@@ -809,7 +837,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（1）试说明图（1）上点 <i>A</i>，点 <i>B</i> 以及射线 <i>AB</i> 上的点的实际意义；</p>
 <p class="sub">（2）由于目前本条线路亏损，公司有关人员提出了两种扭亏为盈的建议，如图（2）（3）所示．</p>
 <p class="sub">你能根据图象，说明这两种建议是什么吗？</p>
-<div class="figrow sm"><figure><img src="img/f344a.png" alt=""></figure><figure><img src="img/f344b.png" alt=""></figure><figure><img src="img/f344c.png" alt=""></figure></div>
+<div class="figrow sm"><figure><img src="img/f344a.webp" alt=""></figure><figure><img src="img/f344b.webp" alt=""></figure><figure><img src="img/f344c.webp" alt=""></figure></div>
 <p class="subrow wide"><span>（1）</span><span>（2）</span><span>（3）</span></p>
 <p class="figcap">（第 4 题）</p>
 <p class="sub">5. 下表是拉力 <i>F</i>（单位：N）与弹簧伸长长度 <i>x</i>（单位：cm）的相关数据：</p>

@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -752,7 +780,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>由此可知，求方程 <i>f</i>(<i>x</i>)=0 的实数解，就是确定函数 <i>y</i>=<i>f</i>(<i>x</i>) 的零点．一般地，对于不能用公式求解的方程 <i>f</i>(<i>x</i>)=0，我们可以把它与相应的函数 <i>y</i>=<i>f</i>(<i>x</i>) 联系起来，利用函数的图象和性质找出零点，从而得到方程的解．</p>
 <p>下面从考察二次函数存在零点时函数图象的特征，以及零点附近函数值的变化规律入手．</p>
 <div class="box explore"><div class="tag">探究</div><p>对于二次函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>2</sup>&minus;2<i>x</i>&minus;3，观察它的图象（图 4.5-1），发现它在区间［2，4］上有零点．这时，函数图象与 <i>x</i> 轴有什么关系？在区间［&minus;2，0］上是否也有这种关系？你认为应如何利用函数 <i>f</i>(<i>x</i>) 的取值规律来刻画这种关系？</p><p>再任意画几个函数的图象，观察函数零点所在区间，以及这一区间内函数图象与 <i>x</i> 轴的关系，并探究用 <i>f</i>(<i>x</i>) 的取值刻画这种关系的方法．</p></div>
-<aside class="figside"><figure class="fig"><img src="img/fig-4-5-1.png" alt="二次函数 f(x)=x²-2x-3 的图象"></figure><p class="figcap">图 4.5-1</p></aside>
+<aside class="figside"><figure class="fig"><img src="img/fig-4-5-1.webp" alt="二次函数 f(x)=x²-2x-3 的图象"></figure><p class="figcap">图 4.5-1</p></aside>
 <p>可以发现，在零点附近，函数图象是连续不断的，并且“穿过”<i>x</i> 轴．函数在端点 <i>x</i>=2 和 <i>x</i>=4 的取值异号，即 <i>f</i>(2)<i>f</i>(4)&lt;0，函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>2</sup>&minus;2<i>x</i>&minus;3 在区间（2，4）内有零点 <i>x</i>=3，它是方程 <i>x</i><sup>2</sup>&minus;2<i>x</i>&minus;3=0 的一个根．同样地，<i>f</i>(&minus;2)<i>f</i>(0)&lt;0，函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>2</sup>&minus;2<i>x</i>&minus;3 在（&minus;2，0）内有零点 <i>x</i>=&minus;1，它是方程 <i>x</i><sup>2</sup>&minus;2<i>x</i>&minus;3=0 的另一个根．</p>
 <p>一般地，我们有：</p>
 <p class="thm"><b class="kw">函数零点存在定理</b>&#160;&#160;如果函数 <i>y</i>=<i>f</i>(<i>x</i>) 在区间［<i>a</i>，<i>b</i>］上的图象是一条连续不断的曲线，且有 <i>f</i>(<i>a</i>)<i>f</i>(<i>b</i>)&lt;0，那么，函数 <i>y</i>=<i>f</i>(<i>x</i>) 在区间<span class="nw">（<i>a</i>，<i>b</i>）</span>内至少有一个零点，即存在 <span class="nw"><i>c</i>&isin;（<i>a</i>，<i>b</i>）</span>，使得 <i>f</i>(<i>c</i>)=0，这个 <i>c</i> 也就是方程 <i>f</i>(<i>x</i>)=0 的解．</p>
@@ -761,13 +789,13 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sol"><span class="lead">解：</span>设函数 <i>f</i>(<i>x</i>)=<span class="nw">ln&#8201;<i>x</i>+2<i>x</i>&minus;6</span>，利用计算工具，列出函数 <i>y</i>=<i>f</i>(<i>x</i>) 的对应值表（表 4.5-1），并画出图象（图 4.5-2）．</p>
 <p class="tabcap">表 4.5-1</p>
 <table class="ntab t45a"><tr><th><i>x</i></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr><tr><td><i>y</i></td><td>&minus;4</td><td>&minus;1.306&#8201;9</td><td>1.098&#8201;6</td><td>3.386&#8201;3</td><td>5.609&#8201;4</td><td>7.791&#8201;8</td><td>9.945&#8201;9</td><td>12.079&#8201;4</td><td>14.197&#8201;2</td></tr></table>
-<figure class="fig sm"><img src="img/fig-4-5-2.png" alt="函数与 x 轴的公共点"><p class="figcap">图 4.5-2</p></figure>
+<figure class="fig sm"><img src="img/fig-4-5-2.webp" alt="函数与 x 轴的公共点"><p class="figcap">图 4.5-2</p></figure>
 <p>由表 4.5-1 和图 4.5-2 可知，<i>f</i>(2)&lt;0，<i>f</i>(3)&gt;0，则 <i>f</i>(2)<i>f</i>(3)&lt;0．由函数零点存在定理可知，函数 <i>f</i>(<i>x</i>)=<span class="nw">ln&#8201;<i>x</i>+2<i>x</i>&minus;6</span> 在区间（2，3）内至少有一个零点．</p>
 <p>容易证明，函数 <i>f</i>(<i>x</i>)=<span class="nw">ln&#8201;<i>x</i>+2<i>x</i>&minus;6</span>，<i>x</i>&isin;（0，+&infin;）是增函数，所以它只有一个零点，即相应方程 <span class="nw">ln&#8201;<i>x</i>+2<i>x</i>&minus;6</span>=0 只有一个实数解．</p>
 <aside class="note">为什么由图 4.5-2 和 <i>f</i>(2)<i>f</i>(3)&lt;0 还不能说明函数 <i>f</i>(<i>x</i>) 只有一个零点？你能证明函数 <i>y</i>=<i>f</i>(<i>x</i>) 是增函数吗？</aside>
 <div class="drill"><h2>练习</h2></div>
 <p class="sub">1．图（1）（2）（3）分别为函数 <i>y</i>=<i>f</i>(<i>x</i>) 在三个不同范围的图象．能否仅根据其中一个图象，得出函数 <i>y</i>=<i>f</i>(<i>x</i>) 在某个区间只有一个零点的判断？为什么？</p>
-<figure class="fig"><img src="img/p151-q1figs.png" alt="函数 y=f(x) 在三个不同范围的图象"></figure>
+<figure class="fig"><img src="img/p151-q1figs.webp" alt="函数 y=f(x) 在三个不同范围的图象"></figure>
 <p class="sub">2．利用计算工具画出函数的图象，并指出下列函数零点所在的大致区间：</p>
 <p class="sub q12"><span class="qcol">（1）<i>f</i>(<i>x</i>)=&minus;<i>x</i><sup>3</sup>&minus;3<i>x</i>+5；</span><span class="qcol">（2）<i>f</i>(<i>x</i>)=2<i>x</i><span class="nw">ln&#8201;(<i>x</i>&minus;2)</span>&minus;3；</span></p>
 <p class="sub q12"><span class="qcol">（3）<i>f</i>(<i>x</i>)=<i>e</i><sup><i>x</i>&minus;1</sup>+4<i>x</i>&minus;4；</span><span class="qcol">（4）<i>f</i>(<i>x</i>)=3(<i>x</i>+2)(<i>x</i>&minus;3)(<i>x</i>+4)+<i>x</i>．</span></p>
@@ -779,7 +807,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <aside class="note">一般地，称 <i>x</i>=<span class="frac"><span class="fn"><i>a</i>+<i>b</i></span><span class="fd">2</span></span> 为区间（<i>a</i>，<i>b</i>）的中点．</aside>
 <p>再取区间（2.5，3）的中点 2.75，用计算工具算得 <i>f</i>(2.75)&asymp;0.512．因为 <i>f</i>(2.5)<i>f</i>(2.75)&lt;0，所以零点在区间（2.5，2.75）内．</p>
 <p>由于（2，3）&#8839;（2.5，3）&#8839;（2.5，2.75），所以零点所在的范围变小了．如果重复上述步骤，那么零点所在的范围会越来越小（如表 4.5-2 和图 4.5-3）．这样，我们就可以通过有限次重复相同的步骤，将零点所在范围缩小到满足一定精确度的区间，区间内的任意一点都可以作为函数零点的近似值．为了方便，我们把区间的一个端点作为零点的近似值．</p>
-<div class="fig2"><div class="figcell"><img src="img/tab-4-5-2.png" alt="表 4.5-2"></div><div class="figcell"><img src="img/fig-4-5-3.png" alt="图 4.5-3"><p class="figcap">图 4.5-3</p></div></div>
+<div class="fig2"><div class="figcell"><img src="img/tab-4-5-2.webp" alt="表 4.5-2"></div><div class="figcell"><img src="img/fig-4-5-3.webp" alt="图 4.5-3"><p class="figcap">图 4.5-3</p></div></div>
 <p>例如，当精确度为 0.01 时，因为 |2.539&#8201;062&#8201;5&minus;2.531&#8201;25|=0.007&#8201;812&#8201;5&lt;0.01，所以区间（<span class='nw'>2.531&#8201;25</span>，<span class='nw'>2.539&#8201;062&#8201;5</span>）内任意一点都可以作为零点的近似值，也可以将 <i>x</i>=2.531&#8201;25 作为函数 <i>f</i>(<i>x</i>)=<span class="nw">ln&#8201;<i>x</i>+2<i>x</i>&minus;6</span> 零点的近似值，也即方程 <span class="nw">ln&#8201;<i>x</i>+2<i>x</i>&minus;6</span>=0 的近似解．</p>
 <p>对于在区间［<i>a</i>，<i>b</i>］上图象连续不断且 <i>f</i>(<i>a</i>)<i>f</i>(<i>b</i>)&lt;0 的函数 <i>y</i>=<i>f</i>(<i>x</i>)，通过不断地把它的零点所在区间一分为二，使所得区间的两个端点逐步逼近零点，进而得到零点近似值的方法叫做<b class="kw">二分法</b>（bisection method）．</p>
 <p>给定精确度 <i>ε</i>，用二分法求函数 <i>y</i>=<i>f</i>(<i>x</i>) 零点 <i>x</i><sub>0</sub> 的近似值的一般步骤如下：</p>
@@ -796,7 +824,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sol"><span class="lead">解：</span>原方程即 2<sup><i>x</i></sup>+3<i>x</i>&minus;7=0，令 <i>f</i>(<i>x</i>)=2<sup><i>x</i></sup>+3<i>x</i>&minus;7，用信息技术画出函数 <i>y</i>=<i>f</i>(<i>x</i>) 的图象（图 4.5-4），并列出它的对应值表（表 4.5-3）．</p>
 <p class="tabcap">表 4.5-3</p>
 <table class="ntab t45a"><tr><th><i>x</i></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr><tr><td><i>y</i></td><td>&minus;6</td><td>&minus;2</td><td>3</td><td>10</td><td>21</td><td>40</td><td>75</td><td>142</td><td>273</td></tr></table>
-<figure class="fig sm"><img src="img/fig-4-5-4.png" alt="函数与 x 轴的公共点"><p class="figcap">图 4.5-4</p></figure>
+<figure class="fig sm"><img src="img/fig-4-5-4.webp" alt="函数与 x 轴的公共点"><p class="figcap">图 4.5-4</p></figure>
 <p>观察图 4.5-4 或表 4.5-3，可知 <i>f</i>(1)<i>f</i>(2)&lt;0，说明该函数在区间（1，2）内存在零点 <i>x</i><sub>0</sub>．</p>
 <p>取区间（1，2）的中点 <i>x</i><sub>1</sub>=1.5，用信息技术算得 <i>f</i>(1.5)&asymp;0.33．因为 <i>f</i>(1)<i>f</i>(1.5)&lt;0，所以 <i>x</i><sub>0</sub>&isin;（1，1.5）．</p>
 <p>再取区间（1，1.5）的中点 <i>x</i><sub>2</sub>=1.25，用信息技术算得 <i>f</i>(1.25)&asymp;&minus;0.87．因为 <i>f</i>(1.25)<i>f</i>(1.5)&lt;0，所以 <i>x</i><sub>0</sub>&isin;（1.25，1.5）．</p>
@@ -805,7 +833,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="eq">|1.375&minus;<span class='nw'>1.437&#8201;5</span>|=<span class='nw'>0.062&#8201;5</span>&lt;0.1，</p>
 <p>所以，原方程的近似解可取为 1.375．</p>
 <p>由例 2 可见，用二分法求方程的近似解，计算量较大，而且是重复相同的步骤．因此，可以通过设计一定的计算程序，借助信息技术完成计算．图 4.5-5 就是表示二分法求方程近似解过程的程序框图．有兴趣的同学，可以在此基础上用有关算法语言编写程序，利用信息技术求方程的近似解．</p>
-<figure class="fig md"><img src="img/fig-4-5-5.png" alt="二分法求方程近似解过程的程序框图"><p class="figcap">图 4.5-5</p></figure>
+<figure class="fig md"><img src="img/fig-4-5-5.webp" alt="二分法求方程近似解过程的程序框图"><p class="figcap">图 4.5-5</p></figure>
 <div class="drill"><h2>练习</h2></div>
 <p class="sub">1．借助信息技术，用二分法求函数 <i>f</i>(<i>x</i>)=<i>x</i><sup>3</sup>+1.1<i>x</i><sup>2</sup>+0.9<i>x</i>&minus;1.4 在区间（0，1）内零点的近似值（精确度为 0.1）．</p>
 <p class="sub">2．借助信息技术，用二分法求方程 <i>x</i>=3&minus;<span class="nw">lg&#8201;<i>x</i></span> 在区间（2，3）内的近似解（精确度为 0.1）．</p>
@@ -825,10 +853,10 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sol">因此，用马尔萨斯人口增长模型建立的我国在 1950～1959 年期间的人口增长模型为</p>
 <p class="eqstack"><i>y</i>=55&#8201;196e<sup>0.021&#8201;876<i>t</i></sup>，<i>t</i>&isin;［0，9］．</p>
 <p class="sol">（2）分别取 <i>t</i>=1，2，&hellip;，8，由 <i>y</i>=55&#8201;196e<sup>0.021&#8201;876<i>t</i></sup> 可得我国在 1951～1958 年间的各年末人口总数；查阅国家统计局网站，得到我国 1951～1958 年各年末的实际人口总数，如表 4.5-4 所示．</p>
-<figure class="fig"><img src="img/tab-4-5-4.png" alt="我国 1951—1958 年各年末人口总数与实际人口总数"></figure>
+<figure class="fig"><img src="img/tab-4-5-4.webp" alt="我国 1951—1958 年各年末人口总数与实际人口总数"></figure>
 <aside class="note">尽管对马尔萨斯人口理论存在一些争议，但它对人口学和经济学的发展都产生了一定的影响．上网了解，还有哪些人口模型，它们与我们所学的函数有怎样的关系？</aside>
 <p>根据 1950～1959 年我国人口总数的实际数据画出散点图，并画出函数 <i>y</i>=55&#8201;196e<sup>0.021&#8201;876<i>t</i></sup>（<i>t</i>&isin;［0，9］）的图象（图 4.5-6）．</p>
-<figure class="fig"><img src="img/fig-4-5-6.png" alt="人口散点图与指数增长模型图象"><p class="figcap">图 4.5-6</p></figure>
+<figure class="fig"><img src="img/fig-4-5-6.webp" alt="人口散点图与指数增长模型图象"><p class="figcap">图 4.5-6</p></figure>
 <p>由表 4.5-4 和图 4.5-6 可以看出，所得模型与 1950～1959 年的实际人口数据基本吻合．</p>
 <p class="sol">（3）将 <i>y</i>=130&#8201;000 代入</p>
 <p class="eqstack"><i>y</i>=55&#8201;196e<sup>0.021&#8201;876<i>t</i></sup>，</p>
@@ -873,21 +901,21 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sol"><span class="lead">分析：</span>我们可以先建立三种投资方案所对应的函数模型，再通过比较它们的增长情况，为选择投资方案提供依据．</p>
 <p class="sol"><span class="lead">解：</span>设第 <i>x</i> 天所得回报是 <i>y</i> 元，则方案一可以用函数 <i>y</i>=40（<i>x</i>&isin;<b>N</b><sup>*</sup>）进行描述；方案二可以用函数 <i>y</i>=10<i>x</i>（<i>x</i>&isin;<b>N</b><sup>*</sup>）进行描述；方案三可以用函数 <i>y</i>=0.4&times;2<sup><i>x</i>&minus;1</sup>（<i>x</i>&isin;<b>N</b><sup>*</sup>）进行描述．三个模型中，第一个是常数函数，后两个都是增函数．要对三个方案作出选择，就要对它们的增长情况进行分析．</p>
 <p>我们先用信息技术计算一下三种方案所得回报的增长情况（表 4.5-5）．</p>
-<figure class="fig"><img src="img/tab-4-5-5.png" alt="三种方案所得回报的增长情况"></figure>
+<figure class="fig"><img src="img/tab-4-5-5.webp" alt="三种方案所得回报的增长情况"></figure>
 <p>再画出三个函数的图象（图 4.5-7）．</p>
-<figure class="fig"><img src="img/fig-4-5-7.png" alt="三种投资方案回报的函数图象"><p class="figcap">图 4.5-7</p></figure>
+<figure class="fig"><img src="img/fig-4-5-7.webp" alt="三种投资方案回报的函数图象"><p class="figcap">图 4.5-7</p></figure>
 <aside class="note">函数图象是分析问题的好帮手．为了便于观察，用虚线连接离散的点．</aside>
 <p>由表 4.5-5 和图 4.5-7 可知，方案一的函数是常数函数，方案二、方案三的函数都是增函数，但方案三的函数与方案二的函数的增长情况很不相同．可以看到，尽管方案一、方案二在第 1 天所得回报分别是方案三的 100 倍和 25 倍，但它们的增长量固定不变，而方案三是“指数增长”，其“增长量”是成倍增加的，从第 7 天开始，方案三比其他两个方案增长得快得多，这种增长速度是方案一、方案二所无法企及的．从每天所得回报看，在第 1～3 天，方案一最多；在第 4 天，方案一和方案二一样多，方案三最少；在第 5～8 天，方案二最多；第 9 天开始，方案三比其他两个方案所得回报多得多，到第 30 天，所得回报已超过 2 亿元．</p>
 <aside class="note">根据这里的分析，是否应作这样的选择：投资 5 天以下选方案一，投资 5～8 天选方案二，投资 8 天以上选方案三？</aside>
 <p>下面再看累计的回报数．通过信息技术列表如下（表 4.5-6）．</p>
-<figure class="fig"><img src="img/tab-4-5-6.png" alt="三种方案的累计回报数"></figure>
+<figure class="fig"><img src="img/tab-4-5-6.webp" alt="三种方案的累计回报数"></figure>
 <p>因此，投资 1～6 天，应选择方案一；投资 7 天，应选择方案一或方案二；投资 8～10 天，应选择方案二；投资 11 天（含 11 天）以上，则应选择方案三．</p>
 <p>上述例子只是一种假想情况，但从中可以看到，不同的函数增长模型，增长变化存在很大差异．</p>
 <div class="example"><p><span class="no">例 6</span><span class="stem">某公司为了实现 1&#8201;000 万元利润的目标，准备制定一个激励销售人员的奖励方案：在销售利润达到 10 万元时，按销售利润进行奖励，且奖金 y（单位：万元）随销售利润 x（单位：万元）的增加而增加，但奖金总数不超过 5 万元，同时奖金不超过利润的 25%．现有三个奖励模型：<i>y</i>=0.25<i>x</i>，<i>y</i>=<span class="nw">log<sub>2</sub>&#8201;<i>x</i></span>+1，<i>y</i>=1.002<sup><i>x</i></sup>，其中哪个模型能符合公司的要求？</span></p></div>
 <p class="sol"><span class="lead">分析：</span>本例提供了三个不同增长方式的奖励模型，要求选择其中一个函数刻画奖金总数与销售利润的关系．由于公司总的利润目标为 1&#8201;000 万元，所以销售人员的销售利润一般不会超过公司总的利润．于是，只需在区间［10，1000］上，寻找并验证所选函数是否满足两条要求：第一，奖金总数不超过 5 万元，即最大值不大于 5；第二，奖金不超过利润的 25%，即 <i>y</i>&le;0.25<i>x</i>．</p>
 <p>不妨先画出函数图象，通过观察函数图象，得到初步的结论，再通过具体计算，确认结果．</p>
 <p class="sol"><span class="lead">解：</span>借助信息技术画出函数 <i>y</i>=5，<i>y</i>=0.25<i>x</i>，<i>y</i>=<span class="nw">log<sub>2</sub>&#8201;<i>x</i></span>+1，<i>y</i>=1.002<sup><i>x</i></sup> 的图象（图 4.5-8）．观察图象发现，在区间［10，1000］上，模型 <i>y</i>=0.25<i>x</i>，<i>y</i>=1.002<sup><i>x</i></sup> 的图象都有一部分在直线 <i>y</i>=5 的上方，只有模型 <i>y</i>=<span class="nw">log<sub>2</sub>&#8201;<i>x</i></span>+1 的图象始终在 <i>y</i>=5 的下方，这说明只有按模型 <i>y</i>=<span class="nw">log<sub>2</sub>&#8201;<i>x</i></span>+1 进行奖励时才符合公司的要求．</p>
-<figure class="fig"><img src="img/fig-4-5-8.png" alt="三个奖励模型与直线 y=5 的图象"><p class="figcap">图 4.5-8</p></figure>
+<figure class="fig"><img src="img/fig-4-5-8.webp" alt="三个奖励模型与直线 y=5 的图象"><p class="figcap">图 4.5-8</p></figure>
 <p>下面通过计算确认上述判断．</p>
 <p>先计算哪个模型的奖金总数不超过 5 万元．</p>
 <p>对于模型 <i>y</i>=0.25<i>x</i>，它在区间［10，1000］上单调递增，而且当 <i>x</i>=20 时，<i>y</i>=5，因此，当 <i>x</i>&gt;20 时，<i>y</i>&gt;5，所以该模型不符合要求；</p>
@@ -895,29 +923,29 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>对于模型 <i>y</i>=<span class="nw">log<sub>2</sub>&#8201;<i>x</i></span>+1，它在区间［10，1000］上单调递增，而且当 <i>x</i>=1000 时，<i>y</i>=<span class="nw">log<sub>2</sub>&#8201;<span class='nw'>1&#8201;000</span></span>+1&asymp;4.55&lt;5，所以它符合奖金总数不超过 5 万元的要求．</p>
 <p>再计算按模型 <i>y</i>=<span class="nw">log<sub>2</sub>&#8201;<i>x</i></span>+1 奖励时，奖金是否不超过利润的 25%，即当 <i>x</i>&isin;［10，1000］时，是否有 <i>y</i>&le;0.25<i>x</i>，即 <span class="nw">log<sub>2</sub>&#8201;<i>x</i></span>+1&le;0.25<i>x</i> 成立．</p>
 <p>令 <i>f</i>(<i>x</i>)=<span class="nw">log<sub>2</sub>&#8201;<i>x</i></span>+1&minus;0.25<i>x</i>，<i>x</i>&isin;［10，1000］．利用信息技术画出它的图象（图 4.5-9）．</p>
-<figure class="fig"><img src="img/fig-4-5-9.png" alt="函数 f(x)=log₂x+1-0.25x 的图象"><p class="figcap">图 4.5-9</p></figure>
+<figure class="fig"><img src="img/fig-4-5-9.webp" alt="函数 f(x)=log₂x+1-0.25x 的图象"><p class="figcap">图 4.5-9</p></figure>
 <p>由图象可知函数 <i>f</i>(<i>x</i>) 在区间［10，1000］上单调递减，因此</p>
 <p class="eq"><i>f</i>(<i>x</i>)&le;<i>f</i>(10)&asymp;&minus;0.316&#8201;7&lt;0．</p>
 <p>即</p>
 <p class="eq"><span class="nw">log<sub>2</sub>&#8201;<i>x</i></span>+1&lt;0.25<i>x</i>．</p>
 <p>所以，当 <i>x</i>&isin;［10，1000］时，<i>y</i>&le;0.25<i>x</i>，说明按模型 <i>y</i>=<span class="nw">log<sub>2</sub>&#8201;<i>x</i></span>+1 奖励，奖金不会超过利润的 25%．</p>
 <p>综上所述，模型 <i>y</i>=<span class="nw">log<sub>2</sub>&#8201;<i>x</i></span>+1 确实能符合公司要求．</p>
-<figure class="fig"><img src="img/fig-4-5-gn.png" alt="用函数建立数学模型解决实际问题的基本过程"></figure>
+<figure class="fig"><img src="img/fig-4-5-gn.webp" alt="用函数建立数学模型解决实际问题的基本过程"></figure>
 <div class="drill"><h2>练习</h2></div>
 <p class="sub">1．某地今年 1 月，2 月，3 月患某种传染病的人数分别为 52，61，68．为了预测以后各月的患病人数，甲选择了模型 <i>y</i>=<i>a</i><i>x</i><sup>2</sup>+<i>b</i><i>x</i>+<i>c</i>，乙选择了模型 <i>y</i>=<i>p</i>q<sup><i>x</i></sup>+<i>r</i>，其中 <i>y</i> 为患病人数，<i>x</i> 为月份数，<i>a</i>，<i>b</i>，<i>c</i>，<i>p</i>，<i>q</i>，<i>r</i> 都是常数．结果 4 月，5 月，6 月份的患病人数分别为 74，78，83，你认为谁选择的模型更符合实际？</p>
 <p class="sub">2．由于提高了养殖技术并扩大了养殖规模，某地的肉鸡产量在不断增加．2008～2018 年的 11 年，上市的肉鸡产量如下：</p>
-<figure class="fig"><img src="img/p161-q2tab1.png" alt="2008—2018 年某地上市的肉鸡产量"></figure>
+<figure class="fig"><img src="img/p161-q2tab1.webp" alt="2008—2018 年某地上市的肉鸡产量"></figure>
 <p class="sub">同期该地的人口数如下：</p>
-<figure class="fig"><img src="img/p161-q2tab2.png" alt="2008—2018 年同期该地的人口数"></figure>
+<figure class="fig"><img src="img/p161-q2tab2.webp" alt="2008—2018 年同期该地的人口数"></figure>
 <p class="sub">（1）分别求出能近似地反映上述两组数据变化规律的函数；</p>
 <p class="sub">（2）如果 2017 年该地上市的肉鸡基本能满足本地的需求，那么 2018 年是否能满足市场的需求？</p>
 <p class="sub">（3）按上述两表的变化趋势，你对该地 2018 年后肉鸡市场的发展有何建议？</p>
 <div class="drill"><h2>习题 4.5</h2></div>
 <p class="grp">复习巩固</p>
 <p class="sub">1．下列函数图象与 x 轴均有交点，其中不能用二分法求其零点的是______．（填写上所有符合条件的图号）</p>
-<figure class="fig"><img src="img/p162-q1figs.png" alt="四幅函数图象"></figure>
+<figure class="fig"><img src="img/p162-q1figs.webp" alt="四幅函数图象"></figure>
 <p class="sub">2．已知函数 y=f(x) 的图象是一条连续不断的曲线，且有如下对应值表：</p>
-<figure class="fig"><img src="img/p162-q2tab.png" alt="函数 y=f(x) 的对应值表"></figure>
+<figure class="fig"><img src="img/p162-q2tab.webp" alt="函数 y=f(x) 的对应值表"></figure>
 <p class="sub">函数 y=f(x) 在哪个区间内一定有零点？为什么？</p>
 <p class="sub">3．已知函数 f(x)=x³−2x+1，求证：方程 f(x)=x 在（−1，2）内至少有两个实数解．</p>
 <p class="sub">4．利用信息技术，用二分法求函数 <i>f</i>(<i>x</i>)=<span class="nw">ln&#8201;<i>x</i></span>&minus;<span class="frac"><span class="fn">2</span><span class="fd"><i>x</i></span></span> 的零点（精确度为 0.1）．</p>
@@ -936,13 +964,13 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">④若浮萍蔓延到 2 m²，3 m²，6 m² 所经过的时间分别是 <i>t</i><sub>1</sub>，<i>t</i><sub>2</sub>，<i>t</i><sub>3</sub>，则 <i>t</i><sub>1</sub>+<i>t</i><sub>2</sub>=<i>t</i><sub>3</sub>．</p>
 <p class="sub">其中正确的说法是（　&#160;）．</p>
 <p class="sub">（A）①②&#160;&#160;&#160;&#160;（B）①②③&#160;&#160;&#160;&#160;（C）①②④&#160;&#160;&#160;&#160;（D）①②③④</p>
-<figure class="fig sm"><img src="img/p162-q9fig.png" alt="浮萍面积与时间关系的图象"><p class="figcap">（第 9 题）</p></figure>
+<figure class="fig sm"><img src="img/p162-q9fig.webp" alt="浮萍面积与时间关系的图象"><p class="figcap">（第 9 题）</p></figure>
 <p class="sub">10．一种药在病人血液中的量保持在 1&#8201;500 mg 以上时才有疗效．现给某病人的静脉注射了这种药 2&#8201;500 mg，如果药在血液中以每小时 20% 的比例衰减，为保证有疗效，最迟应在什么时候再向病人的血液补充这种药（精确到 0.1 h）？</p>
 <p class="sub">11．人类已进入大数据时代．目前，数据量已经从 TB（1 TB=<span class='nw'>1&#8201;024</span> GB）级别跃升到 PB（1 PB=<span class='nw'>1&#8201;024</span> TB），EB（1 EB=<span class='nw'>1&#8201;024</span> PB）乃至 ZB（1 ZB=<span class='nw'>1&#8201;024</span> EB）级别．经研究结果表明，2008 年全球产生的数据量为 0.49 ZB，2009 年的数据量为 0.8 ZB，2010 年增长到 1.2 ZB，2011 年的数据量更是高达 1.82 ZB．</p>
 <p class="sub">（1）为了较好地描述 2008 年起全球产生的数据量与时间 x（单位：年）的关系，根据上述数据信息，从函数 f(x)=kx+b 和 g(x)=abˣ 中选择一个，并求出解析式．</p>
 <p class="sub">（2）根据（1）中所求函数模型，估计 2018 年全球所产生的数据量，并与所公布数据比较，你有何看法？</p>
 <p class="sub">12．某地不同身高的未成年男性的体重平均值如下表：</p>
-<figure class="fig"><img src="img/p163-q12tab.png" alt="某地不同身高的未成年男性的体重平均值"></figure>
+<figure class="fig"><img src="img/p163-q12tab.webp" alt="某地不同身高的未成年男性的体重平均值"></figure>
 <p class="sub">（1）根据表中提供的数据建立恰当的函数模型，使它能近似地反映这个地区未成年男性平均体重 y（单位：kg）与身高 x（单位：cm）的函数关系，并写出这个函数的解析式；</p>
 <p class="sub">（2）若体重超过相同身高男性体重平均值的 1.2 倍为偏胖，低于 0.8 倍为偏瘦，那么该地一名身高为 175 cm，体重为 78 kg 的在校男生的体重是否正常？</p>
 <p class="grp">拓广探索</p>

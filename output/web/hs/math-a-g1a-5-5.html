@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -752,7 +780,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>下面，我们来探究 cos（<i>α</i>－<i>β</i>）与角 <i>α</i>，<i>β</i> 的正弦、余弦之间的关系．</p>
 <p>不妨令 <i>α</i>≠2<i>k</i>π＋<i>β</i>，<i>k</i>∈<b>Z</b>．</p>
 <p>如图 5.5-1，设单位圆与 <i>x</i> 轴的正半轴相交于点 <i>A</i>（1，0），以 <i>x</i> 轴非负半轴为始边作角 <i>α</i>，<i>β</i>，<i>α</i>－<i>β</i>，它们的终边分别与单位圆相交于点 P<sub>1</sub>（cos <i>α</i>，sin <i>α</i>），<i>A</i><sub>1</sub>（cos <i>β</i>，sin <i>β</i>），<i>P</i>（cos（<i>α</i>－<i>β</i>），sin（<i>α</i>－<i>β</i>））．</p>
-<figure class="fig md"><img src="img/s55-1.png" alt=""><p class="figcap">图 5.5-1</p></figure>
+<figure class="fig md"><img src="img/s55-1.webp" alt=""><p class="figcap">图 5.5-1</p></figure>
 <div class="aside"><p>任意一个圆绕着其圆心旋转任意角后都与原来的圆重合，这一性质叫做圆的旋转对称性．</p></div>
 <p>连接 <i>A</i><sub>1</sub>P<sub>1</sub>，<i>AP</i>．若把扇形 <i>OAP</i> 绕着点 <i>O</i> 旋转 <i>β</i> 角，则点 <i>A</i>，<i>P</i> 分别与点 <i>A</i><sub>1</sub>，P<sub>1</sub> 重合．根据圆的旋转对称性可知，弧 <i>AP</i> 与弧 <i>A</i><sub>1</sub>P<sub>1</sub> 重合，从而弧 <i>AP</i>＝弧 <i>A</i><sub>1</sub>P<sub>1</sub>，所以 <i>AP</i>＝<i>A</i><sub>1</sub>P<sub>1</sub>．</p>
 <p>根据两点间的距离公式，得</p>
@@ -970,7 +998,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>取 <i>A</i>＝5，则 cos <i>φ</i>＝<span class="frac"><span class="fn">3</span><span class="fd">5</span></span>，sin <i>φ</i>＝<span class="frac"><span class="fn">4</span><span class="fd">5</span></span>．</p>
 <p>由 <i>y</i>＝5sin（<i>x</i>＋<i>φ</i>）可知，所求周期为 2π，最大值为 5，最小值为－5．</p>
 <div class="example"><p><span class="no">例 10</span><span class="stem">如图 5.5-2，在扇形 <i>OPQ</i> 中，半径 <i>OP</i>＝1，圆心角∠<i>POQ</i>＝<span class="frac"><span class="fn">π</span><span class="fd">3</span></span>，<i>C</i> 是扇形弧上的动点，矩形 <i>ABCD</i> 内接于扇形．记∠<i>POC</i>＝<i>α</i>，求当角 <i>α</i> 取何值时，矩形 <i>ABCD</i> 的面积最大？并求出这个最大面积．</span></p></div>
-<figure class="fig md"><img src="img/s55-2.png" alt=""><p class="figcap">图 5.5-2</p></figure>
+<figure class="fig md"><img src="img/s55-2.webp" alt=""><p class="figcap">图 5.5-2</p></figure>
 <p class="sol"><span class="lead">分析：</span>可先建立矩形 <i>ABCD</i> 的面积 <i>S</i> 与 <i>α</i> 之间的函数关系 <i>S</i>＝<i>f</i>（<i>α</i>），再求函数 <i>S</i>＝<i>f</i>（<i>α</i>）的最大值．</p>
 <p class="sol"><span class="lead">解：</span>在 Rt△<i>OBC</i> 中，<i>OB</i>＝cos <i>α</i>，<i>BC</i>＝sin <i>α</i>．</p>
 <p>在 Rt△<i>OAD</i> 中，<span class="frac"><span class="fn"><i>DA</i></span><span class="fd"><i>OA</i></span></span>＝tan <span class="frac"><span class="fn">π</span><span class="fd">3</span></span>＝√3．</p>
@@ -1030,7 +1058,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">19. 你能利用所给图形，证明下列两个等式吗？</p>
 <p class="eq"><span class="frac"><span class="fn">1</span><span class="fd">2</span></span>（sin <i>α</i>＋sin <i>β</i>）＝sin<span class="frac"><span class="fn"><i>α</i>＋<i>β</i></span><span class="fd">2</span></span>cos<span class="frac"><span class="fn"><i>α</i>－<i>β</i></span><span class="fd">2</span></span>；</p>
 <p class="eq"><span class="frac"><span class="fn">1</span><span class="fd">2</span></span>（cos <i>α</i>＋cos <i>β</i>）＝cos<span class="frac"><span class="fn"><i>α</i>＋<i>β</i></span><span class="fd">2</span></span>cos<span class="frac"><span class="fn"><i>α</i>－<i>β</i></span><span class="fd">2</span></span>．</p>
-<figure class="fig sm"><img src="img/s55-che19.png" alt=""><p class="figcap">（第 19 题）</p></figure>
+<figure class="fig sm"><img src="img/s55-che19.webp" alt=""><p class="figcap">（第 19 题）</p></figure>
 <p class="sub">20. 设 <i>f</i>（<i>α</i>）＝sin<sup><i>x</i></sup><i>α</i>＋cos<sup><i>x</i></sup><i>α</i>，<i>x</i>∈｛<i>n</i>｜<i>n</i>＝2<i>k</i>，<i>k</i>∈<b>N</b><sub>＋</sub>｝．利用三角变换，估计 <i>f</i>（<i>α</i>）在 <i>x</i>＝2，4，6 时的取值情况，进而猜想 <i>x</i> 取一般值时 <i>f</i>（<i>α</i>）的取值范围．</p>
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>

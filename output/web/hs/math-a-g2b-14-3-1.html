@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -730,7 +758,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div style="width:fit-content;margin:1em auto 1.2em;display:grid;grid-template-columns:auto auto;column-gap:1.6em;row-gap:.2em;text-align:left"><span>9，9<sup>2</sup>，9<sup>3</sup>，…，9<sup>10</sup>；</span><span>①</span><span>100，100<sup>2</sup>，100<sup>3</sup>，…，100<sup>10</sup>；</span><span>②</span><span>5，5<sup>2</sup>，5<sup>3</sup>，…，5<sup>10</sup>．</span><span>③</span></div>
 <p>2.《庄子·天下》中提到：“一尺之棰，日取其半，万世不竭．”如果把“一尺之棰”的长度看成单位“1”，那么从第 1 天开始，各天得到的“棰”的长度依次是</p>
 <p class="eq"><span class="frac"><span class="fn">1</span><span class="fd">2</span></span>，<span class="frac"><span class="fn">1</span><span class="fd">4</span></span>，<span class="frac"><span class="fn">1</span><span class="fd">8</span></span>，<span class="frac"><span class="fn">1</span><span class="fd">16</span></span>，<span class="frac"><span class="fn">1</span><span class="fd">32</span></span>，…．④</p>
-<figure class="fig" style="float:right;width:24%;margin:.2em 0 .4em .9em"><img src="img/s431a.png" alt="教材插图"></figure>
+<figure class="fig" style="float:right;width:24%;margin:.2em 0 .4em .9em"><img src="img/s431a.webp" alt="教材插图"></figure>
 <p>3. 在营养和生存空间没有限制的情况下，某种细菌每&nbsp;20&nbsp;min 就通过分裂繁殖一代，那么一个这种细菌从第 1 次分裂开始，各次分裂产生的后代个数依次是</p>
 <p class="eq">2，4，8，16，32，64，…．⑤</p>
 <aside class="note" style="float:right;width:25%;margin:.2em 0 .4em 1em;background:#f4f2fb;border:1px solid #ded9f0;border-radius:10px"><p>复利是指把前一期的利息和本金加在一起算作本金，再计算下一期的利息．</p></aside>
@@ -758,7 +786,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>类似于等差数列与一次函数的关系，由 <i>a</i><sub><i>n</i></sub>＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn"><i>a</i><sub>1</sub></span><span class="fd"><i>q</i></span></span>·<i>q</i><sup><i>n</i></sup> 可知，当 <i>q</i>&gt;0 且 <i>q</i>≠1 时，等比数列｛<i>a</i><sub><i>n</i></sub>｝的第 <i>n</i> 项 <i>a</i><sub><i>n</i></sub> 是函数 <i>f</i>(<i>x</i>)＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn"><i>a</i><sub>1</sub></span><span class="fd"><i>q</i></span></span>·<i>q</i><sup><i>x</i></sup>（<i>x</i>∈R）当 <i>x</i>＝<i>n</i> 时的函数值，即 <i>a</i><sub><i>n</i></sub>＝<i>f</i>(<i>n</i>)．<i>a</i><sub>1</sub>&gt;0，<i>q</i>&gt;1 的情形如图 4.3-1 所示．</p>
 <aside class="note" style="float:right;width:26%;margin:.2em 0 .4em 1em;background:#f4f2fb;border:1px solid #ded9f0;border-radius:10px"><p>类比指数函数的性质，说说公比 <i>q</i>&gt;0 的等比数列的单调性．</p></aside>
 <aside class="note" style="float:right;width:24%;margin:.2em 0 .4em 1em;text-align:left"><p style="text-indent:0">公比 <i>q</i>&gt;0 且 <i>q</i>≠1 的等比数列｛<i>a</i><sub><i>n</i></sub>｝的图象有什么特点？</p></aside>
-<figure class="fig" style="width:25%"><img src="img/s431c.png" alt="教材插图"><p class="figcap">图 4.3-1</p></figure>
+<figure class="fig" style="width:25%"><img src="img/s431c.webp" alt="教材插图"><p class="figcap">图 4.3-1</p></figure>
 <p>反之，任给函数 <i>f</i>(<i>x</i>)＝<i>k</i><i>a</i><sup><i>x</i></sup>（<i>k</i>，<i>a</i> 为常数，<i>k</i>≠0，<i>a</i>&gt;0，且 <i>a</i>≠1），则 <i>f</i>(1)＝<i>k</i><i>a</i>，<i>f</i>(2)＝<i>k</i><i>a</i><sup>2</sup>，…，<i>f</i>(<i>n</i>)＝<i>k</i><i>a</i><sup><i>n</i></sup>，…构成一个等比数列｛<i>k</i><i>a</i><sup><i>n</i></sup>｝，其首项为 <i>k</i><i>a</i>，公比为 <i>a</i>．</p>
 <p>下面，我们利用通项公式解决等比数列的一些问题．</p>
 <div class="example"><p><span class="no">例 1</span><span class="stem">若等比数列｛<i>a</i><sub><i>n</i></sub>｝的第 4 项和第 6 项分别为 48 和 12，求｛<i>a</i><sub><i>n</i></sub>｝的第 5 项．</span></p></div>

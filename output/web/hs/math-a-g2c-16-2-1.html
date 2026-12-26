@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -738,7 +766,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p style="margin:1.3em 0 .5em;font-weight:700;color:#0a4f92;font-size:1.02em">问题1　从甲、乙、丙 3 名同学中选出 2 名参加一项活动，其中 1 名同学参加上午的活动，另 1 名同学参加下午的活动，有几种不同的选法？</p>
 <p>此时，要完成的一件事是“选出 2 名同学参加活动，1 名同学参加上午的活动，另 1 名同学参加下午的活动”，可以分两个步骤：第 1 步，确定参加上午活动的同学，从 3 人中任选 1 人，有 3 种选法；第 2 步，确定参加下午活动的同学，当参加上午活动的同学确定后，参加下午活动的同学只能从剩下的 2 人中去选，有 2 种选法．</p>
 <p>根据分步乘法计数原理，不同的选法种数为 <span class=nw>3×2＝6</span>．这 6 种不同的选法如图 6.2-1 所示．</p>
-<figure class="fig" style="float:right;width:40%;margin:.2em 0 .6em 1.4em"><img src="img/s621a.png" alt="教材插图"><p class="figcap">图 6.2-1</p></figure>
+<figure class="fig" style="float:right;width:40%;margin:.2em 0 .6em 1.4em"><img src="img/s621a.webp" alt="教材插图"><p class="figcap">图 6.2-1</p></figure>
 <p>如果把上面问题中被取出的对象叫做元素，那么问题可叙述为：从 3 个不同的元素 <i>a</i>，<i>b</i>，<i>c</i> 中任意取出 2 个，并按一定的顺序排成一列，共有多少种不同的排列方法？</p>
 <p>所有不同的排列是</p>
 <p class="eq" style="text-align:center"><i>ab</i>，<i>ac</i>，<i>ba</i>，<i>bc</i>，<i>ca</i>，<i>cb</i>，</p>
@@ -748,7 +776,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p style="margin:1.3em 0 .5em;font-weight:700;color:#0a4f92;font-size:1.02em">问题2　从 1，2，3，4 这 4 个数字中，每次取出 3 个排成一个三位数，共可得到多少个不同的三位数？</p>
 <p>显然，从 4 个数字中，每次取出 3 个，按“百位、十位、个位”的顺序排成一列，就得到一个三位数．因此有多少种不同的排列方法就有多少个不同的三位数．可以分三个步骤来解决这个问题：第 1 步，确定百位上的数字，从 1，2，3，4 这 4 个数字中任取 1 个，有 4 种方法；第 2 步，确定十位上的数字，当百位上的数字确定后，十位上的数字只能从余下的 3 个数字中去取，有 3 种方法；第 3 步，确定个位上的数字，当百位、十位上的数字确定后，个位的数字只能从余下的 2 个数字中去取，有 2 种方法．</p>
 <p>根据分步乘法计数原理，从 1，2，3，4 这 4 个不同的数字中，每次取出 3 个数字，按“百位、十位、个位”的顺序排成一列，不同的排法种数为 <span class=nw>4×3×2＝24</span>．因而共可得到 24 个不同的三位数，如图 6.2-2 所示．</p>
-<figure class="fig" style="width:82%;margin:.8em auto 1em"><img src="img/s621b.png" alt="教材插图"><p class="figcap">图 6.2-2</p></figure>
+<figure class="fig" style="width:82%;margin:.8em auto 1em"><img src="img/s621b.webp" alt="教材插图"><p class="figcap">图 6.2-2</p></figure>
 <p>由此可写出所有的三位数：</p>
 <p class="eq" style="text-align:center;line-height:1.9">123，124，132，134，142，143，<br>213，214，231，234，241，243，<br>312，314，321，324，341，342，<br>412，413，421，423，431，432．</p>
 <p>同样，问题 2 可以归结为：从 4 个不同的元素 <i>a</i>，<i>b</i>，<i>c</i>，<i>d</i> 中任意取出 3 个，并按照一定的顺序排成一列，共有多少种不同的排列方法？</p>

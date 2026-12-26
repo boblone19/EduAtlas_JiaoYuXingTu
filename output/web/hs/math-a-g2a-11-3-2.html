@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -755,13 +783,13 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="eq"><span class="vec"><i>P</i><i>1</i><i>P</i><i>2</i></span><i>=</i><span class="vec"><i>O</i><i>P</i><i>2</i></span><i>−</i><span class="vec"><i>O</i><i>P</i><i>1</i></span><i>=</i>（<span class="vb">x</span><sub>2</sub><i>−</i><span class="vb">x</span><sub>1</sub>，<span class="vb">y</span><sub>2</sub><i>−</i><span class="vb">y</span><sub>1</sub>，<span class="vb">z</span><sub>2</sub><i>−</i><span class="vb">z</span><sub>1</sub>）</p>
 <p>于是</p>
 <p class="eq">|<span class="vec"><i>P</i><i>1</i><i>P</i><i>2</i></span>|<i>=</i>√（<span class="vec"><i>P</i><i>1</i><i>P</i><i>2</i></span><i>·</i><span class="vec"><i>P</i><i>1</i><i>P</i><i>2</i></span>）<i>=</i>√（（<span class="vb">x</span><sub>2</sub><i>−</i><span class="vb">x</span><sub>1</sub>）<sup>2</sup><i>+</i>（<span class="vb">y</span><sub>2</sub><i>−</i><span class="vb">y</span><sub>1</sub>）<sup>2</sup><i>+</i>（<span class="vb">z</span><sub>2</sub><i>−</i><span class="vb">z</span><sub>1</sub>）<sup>2</sup>）</p>
-<figure class="fig sm"><img src="img/s132a.png" alt="教材插图"><p class="figcap">图 1.3-7</p></figure>
+<figure class="fig sm"><img src="img/s132a.webp" alt="教材插图"><p class="figcap">图 1.3-7</p></figure>
 <p>所以</p>
 <p class="eq"><span class="vec"><i>P</i><i>1</i><i>P</i><i>2</i></span><i>=</i>|<span class="vec"><i>P</i><i>1</i><i>P</i><i>2</i></span>|<i>=</i>√（（<span class="vb">x</span><sub>2</sub><i>−</i><span class="vb">x</span><sub>1</sub>）<sup>2</sup><i>+</i>（<span class="vb">y</span><sub>2</sub><i>−</i><span class="vb">y</span><sub>1</sub>）<sup>2</sup><i>+</i>（<span class="vb">z</span><sub>2</sub><i>−</i><span class="vb">z</span><sub>1</sub>）<sup>2</sup>）．这就是空间两点间的距离公式．</p>
 <p>将空间向量的运算与向量的坐标表示结合起来，不仅可以解决夹角和距离的计算问题，而且可以使一些问题的解决变得简单．</p>
 <div class="example"><p><span class="no">例 2</span><span class="stem">如图 1.3-8，在正方体 <span class="vec"><i>A</i><i>B</i><i>C</i><i>D</i><i>-</i><i>A</i><i>1</i><i>B</i><i>1</i><i>C</i><i>1</i><i>D</i><i>1</i></span> 中，<i>E</i>，<i>F</i> 分别是 <span class="vec"><i>B</i><i>B</i><i>1</i></span>，<span class="vec"><i>D</i><i>1</i><i>A</i><i>1</i></span> 的中点．求证 <span class="vec"><i>E</i><i>F</i></span><i>⊥</i><span class="vec"><i>D</i><i>A</i><i>1</i></span>．</span></p></div>
 <p class="ana"><span class="lead">分析：</span>要证明 <span class="vec"><i>E</i><i>F</i></span><i>⊥</i><span class="vec"><i>D</i><i>A</i><i>1</i></span>，只要求证 <span class="vec"><i>E</i><i>F</i></span><i>·</i><span class="vec"><i>D</i><i>A</i><i>1</i></span><i>=</i>0．我们只要用坐标表示 <span class="vec"><i>E</i><i>F</i></span>，<span class="vec"><i>D</i><i>A</i><i>1</i></span>，并进行数量积运算即可．</p>
-<figure class="fig sm"><img src="img/s132b.png" alt="教材插图"><p class="figcap">图 1.3-8</p></figure>
+<figure class="fig sm"><img src="img/s132b.webp" alt="教材插图"><p class="figcap">图 1.3-8</p></figure>
 <p class="sol"><span class="lead">证明：</span>不妨设正方体的棱长为 1，建立如图 1.3-8 所示的空间直角坐标系 <i>O</i><span class="vb">x</span><span class="vb">y</span><span class="vb">z</span>，则 <i>E</i>（1，1，<span class="frac"><span class="fn">1</span><span class="fd">2</span></span>），<i>F</i>（<span class="frac"><span class="fn">1</span><span class="fd">2</span></span>，<span class="frac"><span class="fn">1</span><span class="fd">2</span></span>，1），所以 <span class="vec"><i>E</i><i>F</i></span><i>=</i>（<i>−</i><span class="frac"><span class="fn">1</span><span class="fd">2</span></span>，<i>−</i><span class="frac"><span class="fn">1</span><span class="fd">2</span></span>，<span class="frac"><span class="fn">1</span><span class="fd">2</span></span>）．</p>
 <p>又 <span class="vec"><i>A</i><i>1</i></span>（1，0，1），<i>D</i>（0，0，0），所以 <span class="vec"><i>D</i><i>A</i><i>1</i></span><i>=</i>（1，0，1）．</p>
 <p>所以 <span class="vec"><i>E</i><i>F</i></span><i>·</i><span class="vec"><i>D</i><i>A</i><i>1</i></span><i>=</i>0<i>×</i>1<i>+</i>（<i>−</i><span class="frac"><span class="fn">1</span><span class="fd">2</span></span>）<i>×</i>0<i>+</i><span class="frac"><span class="fn">1</span><span class="fd">2</span></span><i>×</i>1<i>=</i>0．</p>
@@ -771,7 +799,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（1）求 <span class="vec"><i>A</i><i>M</i></span> 的长．</p>
 <p class="sub">（2）求 <span class="vec"><i>B</i><i>E</i><i>1</i></span> 与 <span class="vec"><i>D</i><i>F</i><i>1</i></span> 所成角的余弦值．</p>
 <p class="ana"><span class="lead">分析：</span>（1）利用条件建立适当的空间直角坐标系，写出点 <i>A</i>，<i>M</i> 的坐标，利用空间两点间的距离公式求出 <span class="vec"><i>A</i><i>M</i></span> 的长．（2）<span class="vec"><i>B</i><i>E</i><i>1</i></span> 与 <span class="vec"><i>D</i><i>F</i><i>1</i></span> 所成的角就是 <span class="vec"><i>B</i><i>E</i><i>1</i></span>，<span class="vec"><i>D</i><i>F</i><i>1</i></span> 所成的角或它的补角．因此，可以通过 <span class="vec"><i>B</i><i>E</i><i>1</i></span>，<span class="vec"><i>D</i><i>F</i><i>1</i></span> 的坐标运算得到结果．</p>
-<figure class="fig sm"><img src="img/s132c.png" alt="教材插图"><p class="figcap">图 1.3-9</p></figure>
+<figure class="fig sm"><img src="img/s132c.webp" alt="教材插图"><p class="figcap">图 1.3-9</p></figure>
 <p class="sol">解：（1）建立如图 1.3-9 所示的空间直角坐标系 <i>O</i><span class="vb">x</span><span class="vb">y</span><span class="vb">z</span>，则点 <i>A</i> 的坐标为 （1，0，0），点 <i>M</i> 的坐标为 （<span class="frac"><span class="fn">1</span><span class="fd">2</span></span>，1，<span class="frac"><span class="fn">1</span><span class="fd">2</span></span>）．于是</p>
 <p class="eq"><span class="vec"><i>A</i><i>M</i></span><i>=</i>√（（<span class="frac"><span class="fn">1</span><span class="fd">2</span></span><i>−</i>1）<sup>2</sup><i>+</i>（1<i>−</i>0）<sup>2</sup><i>+</i>（<span class="frac"><span class="fn">1</span><span class="fd">2</span></span><i>−</i>0）<sup>2</sup>）<i>=</i><span class="frac"><span class="fn">√6</span><span class="fd">2</span></span>．</p>
 <p class="sub">（2）由已知，得</p>
@@ -789,7 +817,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>3．在 <span class="vb">z</span> 轴上求一点 <i>M</i>，使点 <i>M</i> 到点 <i>A</i>（1，0，2） 与点 <i>B</i>（1，-3，1） 的距离相等．</p>
 <p>4．如图，正方体 <span class="vec"><i>O</i><i>A</i><i>B</i><i>C</i><i>-</i><i>D</i><i>′</i><i>A</i><i>′</i><i>B</i><i>′</i><i>C</i><i>′</i></span> 的棱长为 <span class="vb">a</span>，点 <i>N</i>，<i>M</i> 分别在 <span class="vec"><i>A</i><i>C</i></span>，<span class="vec"><i>B</i><i>C</i><i>′</i></span> 上，<span class="vec"><i>A</i><i>N</i></span><i>=</i>2<span class="vec"><i>C</i><i>N</i></span>，<span class="vec"><i>B</i><i>M</i></span><i>=</i>2<span class="vec"><i>M</i><i>C</i><i>′</i></span>，求 <span class="vec"><i>M</i><i>N</i></span> 的长．</p>
 <p>5．如图，在正方体 <span class="vec"><i>A</i><i>B</i><i>C</i><i>D</i><i>-</i><i>A</i><i>1</i><i>B</i><i>1</i><i>C</i><i>1</i><i>D</i><i>1</i></span> 中，<i>M</i> 是 <span class="vec"><i>A</i><i>B</i></span> 的中点，求 <span class="vec"><i>D</i><i>B</i><i>1</i></span> 与 <span class="vec"><i>C</i><i>M</i></span> 所成角的余弦值．</p>
-<div class="fig2"><figure class="fig"><img src="img/s132d.png" alt="教材插图"><p class="figcap">（第 4 题）</p></figure><figure class="fig"><img src="img/s132e.png" alt="教材插图"><p class="figcap">（第 5 题）</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s132d.webp" alt="教材插图"><p class="figcap">（第 4 题）</p></figure><figure class="fig"><img src="img/s132e.webp" alt="教材插图"><p class="figcap">（第 5 题）</p></figure></div>
 <div class="drill"><h2>习题 1.3</h2></div>
 <h3 class="sub">复习巩固</h3>
 <p>1．在空间直角坐标系 <i>O</i><span class="vb">x</span><span class="vb">y</span><span class="vb">z</span> 中，三个非零向量 <span class="vb">a</span>，<span class="vb">b</span>，<span class="vb">c</span> 分别平行于 <span class="vb">x</span> 轴、<span class="vb">y</span> 轴、<span class="vb">z</span> 轴，它们的坐标各有什么特点？</p>
@@ -797,7 +825,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub"><span class="qcol">（1）与点 <span class="vb">M</span> 关于 <span class="vb">x</span> 轴对称的点；</span><span class="qcol">（2）与点 <span class="vb">M</span> 关于 <span class="vb">y</span> 轴对称的点；</span></p>
 <p class="sub"><span class="qcol">（3）与点 <span class="vb">M</span> 关于 <span class="vb">z</span> 轴对称的点；</span><span class="qcol">（4）与点 <span class="vb">M</span> 关于原点对称的点．</span></p>
 <p>3．如图，正方体 <span class="vec"><i>O</i><i>A</i><i>B</i><i>C</i><i>-</i><i>D</i><i>′</i><i>A</i><i>′</i><i>B</i><i>′</i><i>C</i><i>′</i></span> 的棱长为 <span class="vb">a</span>，<i>E</i>，<i>F</i>，<i>G</i>，<i>H</i>，<span class="vb">I</span>，<span class="vb">J</span> 分别是棱 <span class="vec"><i>C</i><i>′</i><i>D</i><i>′</i></span>，<span class="vec"><i>D</i><i>′</i><i>A</i><i>′</i></span>，<span class="vec"><i>A</i><i>′</i><i>A</i></span>，<span class="vec"><i>A</i><i>B</i></span>，<span class="vec"><i>B</i><i>C</i></span>，<span class="vec"><i>C</i><i>C</i><i>′</i></span> 的中点，写出正六边形 <span class="vec"><i>E</i><i>F</i><i>G</i><i>H</i><i>I</i><i>J</i></span> 各顶点的坐标．</p>
-<figure class="fig sm"><img src="img/s132f.png" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
+<figure class="fig sm"><img src="img/s132f.webp" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
 <p>4．先在空间直角坐标系中标出 <i>A</i>，<i>B</i> 两点，再求它们之间的距离：</p>
 <p class="sub"><span class="qcol">（1）<i>A</i>（2，3，5），<i>B</i>（3，1，4）；</span><span class="qcol">（2）<i>A</i>（6，0，1），<i>B</i>（3，5，7）．</span></p>
 <h3 class="sub">综合运用</h3>
@@ -807,7 +835,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>7．已知 <i>A</i>（3，5，-7），<i>B</i>（-2，4，3），求 <span class="vec"><i>A</i><i>B</i></span>，<span class="vec"><i>B</i><i>A</i></span>，线段 <span class="vec"><i>A</i><i>B</i></span> 的中点坐标及线段 <span class="vec"><i>A</i><i>B</i></span> 的长．</p>
 <h3 class="sub">拓广探索</h3>
 <p>8．如图，在正方体 <span class="vec"><i>A</i><i>B</i><i>C</i><i>D</i><i>-</i><i>A</i><i>1</i><i>B</i><i>1</i><i>C</i><i>1</i><i>D</i><i>1</i></span> 中，<i>M</i>，<i>N</i> 分别为棱 <span class="vec"><i>A</i><i>1</i><i>A</i></span> 和 <span class="vec"><i>B</i><i>1</i><i>B</i></span> 的中点，求 <span class="vec"><i>C</i><i>M</i></span> 和 <span class="vec"><i>D</i><i>1</i><i>N</i></span> 所成角的余弦值．</p>
-<figure class="fig sm"><img src="img/s132g.png" alt="教材插图"><p class="figcap">（第 8 题）</p></figure>
+<figure class="fig sm"><img src="img/s132g.webp" alt="教材插图"><p class="figcap">（第 8 题）</p></figure>
 <p>9．｛<span class="vb">a</span>，<span class="vb">b</span>，<span class="vb">c</span>｝是空间的一个单位正交基底，向量 <span class="vb">p</span><i>=</i><span class="vb">a</span><i>+</i>2<span class="vb">b</span><i>+</i>3<span class="vb">c</span>，｛<span class="vb">a</span><i>+</i><span class="vb">b</span>，<span class="vb">a</span><i>−</i><span class="vb">b</span>，<span class="vb">c</span>｝是空间的另一个基底，用基底｛<span class="vb">a</span><i>+</i><span class="vb">b</span>，<span class="vb">a</span><i>−</i><span class="vb">b</span>，<span class="vb">c</span>｝表示向量 <span class="vb">p</span>．</p>
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>

@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -789,7 +817,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（3）如图1.4-1，四边形ABCD的对角线互相垂直，但它不是菱形，p⇏q，所以，q不是p的必要条件．</p>
 <p class="sub">（4）显然，p⇒q，所以，q是p的必要条件．</p>
 <p class="sub">（5）由于（-1）×0=1×0，但-1≠1，p⇏q，所以，q不是p的必要条件．</p>
-<figure class="fig"><img src="img/fig-p26-404-339.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p26-404-339.webp" alt="教材插图"></figure>
 <p class="figcap">图 1.4-1</p>
 <p class="sub">（6）由于1×√2=√2为无理数，但1，√2不全是无理数，p⇏q，所以，q不是p的必要条件．</p>
 <p>一般地，要判断“若p，则q”形式的命题中q是否为p的必要条件，只需判断是否有“p⇒q”，即“若p，则q”是否为真命题．</p>
@@ -808,7 +836,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">2.下列“若p，则q”形式的命题中，哪些命题中的q是p的必要条件？</p>
 <p class="sub">（1）若直线l与⊙O有且仅有一个交点，则l为⊙O的一条切线；</p>
 <p class="sub">（2）若x是无理数，则x<sup>2</sup>也是无理数．</p>
-<figure class="fig"><img src="img/fig-p27-414-319.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p27-414-319.webp" alt="教材插图"></figure>
 <p class="sub">3.如图，直线a与b被直线l所截，分别得到了∠1，∠2，∠3和∠4.请根据这些信息，写出几个“a∥b”的充分条件和必要条件．（第3题）</p>
 <aside class="note"><b>想一想</b>将命题“若p，则q”中的条件p和结论q互换，就得到一个新的命题“若q，则p”，称这个命题为原命题的逆命题．</aside>
 <h2 class="sub"><img class="h2img" src="img/h2-p27-1_4_2.png" alt="1.4.2"></h2>
@@ -842,7 +870,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>分析：设p：d=r，q：直线l与⊙O相切．要证p是q的充要条件，只需分别证明充分性（p⇒q）和必要性（q⇒p）即可．</p>
 <p class="sol"><span class="lead">证明：</span>设p：d=r，q：直线l与⊙O相切．</p>
 <p class="sub">（1）充分性（p⇒q）：如图1.4-2，作OP⊥l于点P，则OP=d.若d=r，则点P在⊙O上．在直线l上任取一点Q（异于点P），连接OQ.在Rt△OPQ中，OQ&gt;OP=r.所以，除点P外直线l上的点都在⊙O的外部，即直线l与⊙O仅有一个公共点P.所以直线l与⊙O相切．</p>
-<figure class="fig"><img src="img/fig-p29-406-203.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p29-406-203.webp" alt="教材插图"></figure>
 <p class="figcap">图 1.4-2</p>
 <p class="sub">（2）必要性（q⇒p）：若直线l与⊙O相切，不妨设切点为P，则OP⊥l.因此，d=OP=r．</p>
 <p>由（1）（2）可得，d=r是直线l与⊙O相切的充要条件．</p>
@@ -851,7 +879,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（1）p：三角形为等腰三角形，q：三角形存在两角相等；</p>
 <p class="sub">（2）p：⊙O内两条弦相等，q：⊙O内两条弦所对的圆周角相等；</p>
 <p class="sub">（3）p：A∩B为空集，q：A与B之一为空集．</p>
-<figure class="fig"><img src="img/fig-p29-413-445.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p29-413-445.webp" alt="教材插图"></figure>
 <p class="sub">2.分别写出“两个三角形全等”和“两个三角形相似”的几个充要条件．</p>
 <p class="sub">3.证明：如图，AC=BD是梯形ABCD为等腰梯形的充要条件.（第3题）</p>
 <h2 class="sub">习题1.4</h2>
@@ -884,26 +912,26 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>通过前面的学习我们发现，对于一种几何图形或几何图形之间的关系，可以通过充要条件给出它的等价定义，通过充分条件给出它的判定定理，通过必要条件给出它的性质定理．利用充分条件、必要条件梳理已学的几何命题，可以促进我们更深入地理解几何图形及其关系．下面以相似三角形为例进行说明．</p>
 <p>为了方便，我们记q：两个三角形相似．</p>
 <p class="sub">1.相似三角形的定义三角形的相似是三角形之间的一种关系，它的定义是：三个角分别相等、三条边成比例的两个三角形叫做相似三角形．</p>
-<figure class="fig"><img src="img/fig-p31-57-60.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p31-57-60.webp" alt="教材插图"></figure>
 <p>记p：三个角分别相等且三条边成比例．因为p⇒q，q⇒p，所以p是q的充要条件．</p>
 <p>三条边、三个内角是三角形的六个要素，相似三角形的定义从两个三角形各要素间的相互关系给出了两个三角形相似的充要条件．</p>
 <p class="sub">2.相似三角形的判定相似三角形的判定指出了“满足什么条件的两个三角形相似”．初中学过如下判定定理：</p>
 <p class="sub">（1）三边成比例的两个三角形相似；</p>
 <p class="sub">（2）两边成比例且夹角相等的两个三角形相似；</p>
 <p class="sub">（3）两角分别相等的两个三角形相似．</p>
-<figure class="fig"><img src="img/fig-p31-231-82.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p31-231-82.webp" alt="教材插图"></figure>
 <p>记p1：三边成比例，p2：两边成比例且夹角相等，p3：两角分别相等，我们有p1⇒q，p2⇒q，p3⇒q，即p1，p2，p3分别给出了q的一个充分条件．</p>
 <p>上述判定定理分别从两个三角形的边、边角、角等要素之间的相互关系给出了相似三角形的充分条件．事实上，我们还可以给出相似三角形的其他充分条件，例如“相似于同一个三角形的两个三角形相似”（这表明，“相似”具有传递性）．</p>
 <p>利用判定定理我们可以判定两个三角形是相似三角形．</p>
 <p>想一想：（1）你能给出相似三角形的其他充分条件吗？（2）利用判定定理可以判定两个三角形不是相似三角形吗？为什么？</p>
 <p class="sub">3.相似三角形的性质相似三角形的性质给出了两个三角形相似所必须满足的条件．换言之，如果不满足这个条件，那么这两个三角形就一定不相似．在初中，我们学过的相似三角形性质定理有：</p>
-<figure class="fig"><img src="img/fig-p31-438-82.png" alt="教材插图"></figure>
-<figure class="fig"><img src="img/fig-p31-59-82.png" alt="教材插图"></figure>
-<figure class="fig"><img src="img/fig-p31-58-82.png" alt="教材插图"></figure>
-<figure class="fig"><img src="img/fig-p31-67-91.png" alt="教材插图"></figure>
-<figure class="fig"><img src="img/fig-p31-58-257.png" alt="教材插图"></figure>
-<figure class="fig"><img src="img/fig-p31-265-501.png" alt="教材插图"></figure>
-<figure class="fig"><img src="img/fig-p31-58-501.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p31-438-82.webp" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p31-59-82.webp" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p31-58-82.webp" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p31-67-91.webp" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p31-58-257.webp" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p31-265-501.webp" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p31-58-501.webp" alt="教材插图"></figure>
 <p class="sub">（1）相似三角形对应线段的比都相等（等于相似比），特别地，相似三角形的对应边之比、对应高之比、对应中线之比、对应角平分线之比都相等（等于相似比）；</p>
 <p class="sub">（2）相似三角形的对应角相等；</p>
 <p class="sub">（3）相似三角形周长的比等于对应边之比（相似比）；</p>
@@ -916,12 +944,12 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（2）两边成比例且夹角相等的两个三角形叫做相似三角形；</p>
 <p class="sub">（3）两角分别相等的两个三角形叫做相似三角形．</p>
 <p>由上述任意一个定义出发，我们也可以推出相似三角形的其他性质，你能试一试吗？</p>
-<figure class="fig"><img src="img/fig-p32-67-59.png" alt="教材插图"></figure>
-<figure class="fig"><img src="img/fig-p32-275-59.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p32-67-59.webp" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p32-275-59.webp" alt="教材插图"></figure>
 <p>请你仿照上述思路，对等腰三角形、直角三角形、平行四边形（矩形、菱形、正方形）等图形的知识进行梳理．</p>
-<figure class="fig"><img src="img/fig-p32-482-59.png" alt="教材插图"></figure>
-<figure class="fig"><img src="img/fig-p32-76-68.png" alt="教材插图"></figure>
-<figure class="fig"><img src="img/fig-p32-67-488.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p32-482-59.webp" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p32-76-68.webp" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p32-67-488.webp" alt="教材插图"></figure>
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
 </article></div></body></html>

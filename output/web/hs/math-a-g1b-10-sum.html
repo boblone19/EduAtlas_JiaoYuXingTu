@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -749,7 +777,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <h1 class="sec">小结</h1>
 <div class="sec-meta">必修第二册 · 第十章 概率 · 教材 第 271–275 页</div>
 <p style="font-weight:700;margin:24px 0&nbsp;10px">一、本章知识结构</p>
-<figure class="fig" style="margin:14px 0&nbsp;4px"><img src="img/s10s-f1.png" style="width:507px" alt="教材插图"></figure>
+<figure class="fig" style="margin:14px 0&nbsp;4px"><img src="img/s10s-f1.webp" style="width:507px" alt="教材插图"></figure>
 <p style="font-weight:700;margin:24px 0&nbsp;10px">二、回顾与思考</p>
 <p>在自然界和人类社会存在的各种现象中，有些在一定条件下能预知结果，称为确定性现象；有些不能预知结果，称为不确定性现象．我们把在一定条件下不能事先预知结果，但在大量重复观测下，各个结果出现的频率具有稳定性的现象称为随机现象．概率论是研究随机现象规律性的数学分支．</p>
 <p>在本章，我们在明确概率的研究对象的基础上，引进了样本点和有限样本空间的概念，并把随机事件定义为样本空间的子集，再类比集合的关系和运算，研究了随机事件的关系和运算；然后，我们重点研究了古典概型的特征、古典概率的定义及计算，探究了概率的基本性质；接着，利用概率讨论了事件之间的一种特殊关系，即事件的独立性，并利用独立性简化某些概率计算；最后，我们研究了随机事件频率的稳定性，以及用频率估计概率时很实用的随机模拟方法．</p>
@@ -774,7 +802,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（2）用集合表示“第一次取出的是红球”的事件；</p>
 <p class="sub">（3）用集合表示“两次取出的球颜色相同”的事件．</p>
 <p class="sub">2.如图是一个古典概型的样本空间 Ω 和事件 <i>A</i> 和 <i>B</i>，其中 <i>n</i>(Ω)=24，<i>n</i>(<i>A</i>)=12，<i>n</i>(<i>B</i>)=8，<i>n</i>(<i>A</i>∪<i>B</i>)=16，那么</p>
-<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s10s-p2.png" style="width:159px" alt="教材插图"></figure>
+<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s10s-p2.webp" style="width:159px" alt="教材插图"></figure>
 <p class="figcap">（第 2 题）</p>
 <p class="sub">（1）<i>n</i>(<i>AB</i>)=______，<i>P</i>(<i>AB</i>)=______，<i>P</i>(<i>A</i>∪<i>B</i>)=______，<i>P</i>(<span class="ovl"><i>A</i></span><span class="ovl"><i>B</i></span>)=______；</p>
 <p class="sub">（2）事件 <i>A</i> 与 <i>B</i> 互斥吗？事件 <i>A</i> 与 <i>B</i> 相互独立吗？</p>
@@ -809,7 +837,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">④ <i>D</i>=“取出的鞋是一只左脚一只右脚的，但不是一双鞋”．</p>
 <p style="font-weight:700;margin:20px 0&nbsp;8px">拓广探索</p>
 <p class="sub">8.某高校的入学面试中有 3 道难度相当的题目，李明答对每道题目的概率都是 0.6．若每位面试者共有三次机会，一旦某次答对抽到的题目，则面试通过，否则就一直抽题到第 3 次为止．用 <i>Y</i> 表示答对题目，用 <i>N</i> 表示没有答对题目，假设对抽到的不同题目能否答对是独立的．</p>
-<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s10s-p8.png" style="width:411px" alt="教材插图"></figure>
+<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s10s-p8.webp" style="width:411px" alt="教材插图"></figure>
 <p class="figcap">（第 8 题）</p>
 <p class="sub">（1）在下面的树状图中填写样本点，并写出样本空间；</p>
 <p class="sub">（2）求李明第二次答题通过面试的概率；</p>

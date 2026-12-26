@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -753,16 +781,16 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>在［0，2π］上任取一个值 <i>x</i><sub>0</sub>，如何利用正弦函数的定义，确定正弦函数值 sin <i>x</i><sub>0</sub>，并画出点 <i>T</i>（<i>x</i><sub>0</sub>，sin <i>x</i><sub>0</sub>）？</p>
 </div>
 <p>如图 5.4-1，在直角坐标系中画出以原点 <i>O</i> 为圆心的单位圆，⊙<i>O</i> 与 <i>x</i> 轴正半轴的交点为 <i>A</i>（1，0）．在单位圆上，将点 <i>A</i> 绕着点 <i>O</i> 旋转 <i>x</i><sub>0</sub> 弧度至点 <i>B</i>，根据正弦函数的定义，点 <i>B</i> 的纵坐标 <i>y</i><sub>0</sub>=sin <i>x</i><sub>0</sub>．由此，以 <i>x</i><sub>0</sub> 为横坐标，<i>y</i><sub>0</sub> 为纵坐标画点，即得到函数图象上的点 <i>T</i>（<i>x</i><sub>0</sub>，sin <i>x</i><sub>0</sub>）．</p>
-<figure class="fig wide"><img src="img/s54-1.png" alt=""><p class="figcap">图 5.4-1</p></figure>
+<figure class="fig wide"><img src="img/s54-1.webp" alt=""><p class="figcap">图 5.4-1</p></figure>
 <p>若把 <i>x</i> 轴上从 0 到 2π 这一段分成 12 等份，使 <i>x</i><sub>0</sub> 的值分别为 0，<span class="frac"><span class="fn">π</span><span class="fd">6</span></span>，<span class="frac"><span class="fn">π</span><span class="fd">3</span></span>，<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>，…，2π，它们所对应的角的终边与单位圆的交点将圆周 12 等分，再按上述画点 <i>T</i>（<i>x</i><sub>0</sub>，sin <i>x</i><sub>0</sub>）的方法，就可画出自变量取这些值时对应的函数图象上的点（图 5.4-2）．</p>
-<figure class="fig wide"><img src="img/s54-2.png" alt=""><p class="figcap">图 5.4-2</p></figure>
+<figure class="fig wide"><img src="img/s54-2.webp" alt=""><p class="figcap">图 5.4-2</p></figure>
 <p>事实上，利用信息技术，可使 <i>x</i><sub>0</sub> 在区间［0，2π］上取到足够多的值而画出足够多的点 <i>T</i>（<i>x</i><sub>0</sub>，sin <i>x</i><sub>0</sub>），将这些点用光滑的曲线连接起来，可得到比较精确的函数 <i>y</i>=sin <i>x</i>，<i>x</i>∈［0，2π］的图象（图 5.4-3）．</p>
-<figure class="fig wide"><img src="img/s54-3.png" alt=""><p class="figcap">图 5.4-3</p></figure>
+<figure class="fig wide"><img src="img/s54-3.webp" alt=""><p class="figcap">图 5.4-3</p></figure>
 <div class="box think"><div class="tag">思考</div>
 <p>根据函数 <i>y</i>=sin <i>x</i>，<i>x</i>∈［0，2π］的图象，你能想象函数 <i>y</i>=sin <i>x</i>，<i>x</i>∈<b>R</b> 的图象吗？</p>
 </div>
 <p>由诱导公式一可知，函数 <i>y</i>=sin <i>x</i>，<i>x</i>∈［2<i>k</i>π，2（<i>k</i>+1）π］，<i>k</i>∈<b>Z</b> 且 <i>k</i>≠0 的图象与 <i>y</i>=sin <i>x</i>，<i>x</i>∈［0，2π］的图象形状完全一致．因此将函数 <i>y</i>=sin <i>x</i>，<i>x</i>∈［0，2π］的图象不断向左、向右平移（每次移动 2π 个单位长度），就可以得到正弦函数 <i>y</i>=sin <i>x</i>，<i>x</i>∈<b>R</b> 的图象（图 5.4-4）．</p>
-<figure class="fig wide"><img src="img/s54-4.png" alt=""><p class="figcap">图 5.4-4</p></figure>
+<figure class="fig wide"><img src="img/s54-4.webp" alt=""><p class="figcap">图 5.4-4</p></figure>
 <p>正弦函数的图象叫做<b class="kw">正弦曲线</b>（sine curve），是一条“波浪起伏”的连续光滑曲线．</p>
 <div class="box think"><div class="tag">思考</div>
 <p>在确定正弦函数的图象形状时，应抓住哪些关键点？</p>
@@ -778,7 +806,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="eq"><i>y</i>=cos <i>x</i>=sin（<i>x</i>+<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>），<i>x</i>∈<b>R</b>．</p>
 <div class="box think side"><div class="tag">思考</div><p>你能说明理由吗？</p></div>
 <p>而函数 <i>y</i>=sin（<i>x</i>+<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>），<i>x</i>∈<b>R</b> 的图象可以通过正弦函数 <i>y</i>=sin <i>x</i>，<i>x</i>∈<b>R</b> 的图象向左平移 <span class="frac"><span class="fn">π</span><span class="fd">2</span></span> 个单位长度而得到．所以，将正弦函数的图象向左平移 <span class="frac"><span class="fn">π</span><span class="fd">2</span></span> 个单位长度，就得到余弦函数的图象，如图 5.4-5 所示．</p>
-<figure class="fig wide"><img src="img/s54-5.png" alt=""><p class="figcap">图 5.4-5</p></figure>
+<figure class="fig wide"><img src="img/s54-5.webp" alt=""><p class="figcap">图 5.4-5</p></figure>
 <p>余弦函数 <i>y</i>=cos <i>x</i>，<i>x</i>∈<b>R</b> 的图象叫做<b class="kw">余弦曲线</b>（cosine curve）．它是与正弦曲线具有相同形状的“波浪起伏”的连续光滑曲线．</p>
 <div class="box explore"><div class="tag">探究</div>
 <p>类似于用“五点法”画正弦函数图象，找出余弦函数在区间［−π，π］上相应的五个关键点，将它们的坐标填入表 5.4-1，然后画出 <i>y</i>=cos <i>x</i>，<i>x</i>∈［−π，π］的简图．</p><p class="tabcap">表 5.4-1</p><table class="ntab t54b wide5"><tr><th><i>x</i></th><td></td><td></td><td></td><td></td><td></td></tr><tr><th>cos <i>x</i></th><td></td><td></td><td></td><td></td><td></td></tr></table>
@@ -788,11 +816,11 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sol"><span class="lead">解：</span>（1）按五个关键点列表：</p>
 <table class="ntab t54"><tr><th><i>x</i></th><th>0</th><th><span class="frac"><span class="fn">π</span><span class="fd">2</span></span></th><th>π</th><th><span class="frac"><span class="fn">3π</span><span class="fd">2</span></span></th><th>2π</th></tr><tr><th>sin <i>x</i></th><td>0</td><td>1</td><td>0</td><td>−1</td><td>0</td></tr><tr><th>1+sin <i>x</i></th><td>1</td><td>2</td><td>1</td><td>0</td><td>1</td></tr></table>
 <p>描点并将它们用光滑的曲线连接起来（图 5.4-6）：</p>
-<figure class="fig md"><img src="img/s54-6.png" alt=""><p class="figcap">图 5.4-6</p></figure>
+<figure class="fig md"><img src="img/s54-6.webp" alt=""><p class="figcap">图 5.4-6</p></figure>
 <p class="sol"><span class="lead">解：</span>（2）按五个关键点列表：</p>
 <table class="ntab t54"><tr><th><i>x</i></th><th>0</th><th><span class="frac"><span class="fn">π</span><span class="fd">2</span></span></th><th>π</th><th><span class="frac"><span class="fn">3π</span><span class="fd">2</span></span></th><th>2π</th></tr><tr><th>cos <i>x</i></th><td>1</td><td>0</td><td>−1</td><td>0</td><td>1</td></tr><tr><th>−cos <i>x</i></th><td>−1</td><td>0</td><td>1</td><td>0</td><td>−1</td></tr></table>
 <p>描点并将它们用光滑的曲线连接起来（图 5.4-7）：</p>
-<figure class="fig md"><img src="img/s54-7.png" alt=""><p class="figcap">图 5.4-7</p></figure>
+<figure class="fig md"><img src="img/s54-7.webp" alt=""><p class="figcap">图 5.4-7</p></figure>
 <div class="box think"><div class="tag">思考</div>
 <p>你能利用函数 <i>y</i>=sin <i>x</i>，<i>x</i>∈［0，2π］的图象，通过图象变换得到 <i>y</i>=1+sin <i>x</i>，<i>x</i>∈［0，2π］的图象吗？同样地，利用函数 <i>y</i>=cos <i>x</i>，<i>x</i>∈［0，2π］的图象，通过怎样的图象变换就能得到函数 <i>y</i>=−cos <i>x</i>，<i>x</i>∈［0，2π］的图象？</p>
 </div>
@@ -862,7 +890,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">4. 设函数 <i>f</i>（<i>x</i>）（<i>x</i>∈<b>R</b>）是以 2 为最小正周期的周期函数，且当 <i>x</i>∈［0，2］时，<i>f</i>（<i>x</i>）=<span class="nw">（<i>x</i>−1）<sup class="px">2</sup></span>．求 <i>f</i>（3），<i>f</i>（<span class="frac"><span class="fn">7</span><span class="fd">2</span></span>）的值．</p>
 <p class="num">3. 单调性</p>
 <p>根据正弦函数的周期性，我们可以先在它的一个周期的区间（如［−<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>，<span class="frac"><span class="fn">3π</span><span class="fd">2</span></span>］）上讨论它的单调性，再利用它的周期性，将单调性扩展到整个定义域．</p>
-<figure class="fig xs"><img src="img/s54-8.png" alt=""><p class="figcap">图 5.4-8</p></figure>
+<figure class="fig xs"><img src="img/s54-8.webp" alt=""><p class="figcap">图 5.4-8</p></figure>
 <p>观察图 5.4-8，可以看到：</p>
 <p>当 <i>x</i> 由 −<span class="frac"><span class="fn">π</span><span class="fd">2</span></span> 增大到 <span class="frac"><span class="fn">π</span><span class="fd">2</span></span> 时，曲线逐渐上升，sin <i>x</i> 的值由 −1 增大到 1；当 <i>x</i> 由 <span class="frac"><span class="fn">π</span><span class="fd">2</span></span> 增大到 <span class="frac"><span class="fn">3π</span><span class="fd">2</span></span> 时，曲线逐渐下降，sin <i>x</i> 的值由 1 减小到 −1．</p>
 <p>sin <i>x</i> 的值的变化情况如表 5.4-2 所示：</p>
@@ -954,11 +982,11 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="box explore"><div class="tag">探究</div>
 <p>如何画出函数 <i>y</i>=tan <i>x</i>，<i>x</i>∈［0，<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>）的图象？</p>
 </div>
-<figure class="fig sm"><img src="img/s54-9.png" alt=""><p class="figcap">图 5.4-9</p></figure>
+<figure class="fig sm"><img src="img/s54-9.webp" alt=""><p class="figcap">图 5.4-9</p></figure>
 <p>如图 5.4-9，设 <i>x</i>∈［0，<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>），在直角坐标系中画出角 <i>x</i> 的终边与单位圆的交点 <i>B</i>（<i>x</i><sub>0</sub>，<i>y</i><sub>0</sub>）．过点 <i>B</i> 作 <i>x</i> 轴的垂线，垂足为 <i>M</i>；过点 <i>A</i>（1，0）作 <i>x</i> 轴的垂线与角 <i>x</i> 的终边交于点 <i>T</i>，则</p>
 <p class="eq">tan <i>x</i>=<span class="frac"><span class="fn"><i>y</i><sub>0</sub></span><span class="fd"><i>x</i><sub>0</sub></span></span>=<span class="frac"><span class="fn"><i>MB</i></span><span class="fd"><i>OM</i></span></span>=<span class="frac"><span class="fn"><i>AT</i></span><span class="fd"><i>OA</i></span></span>=<i>AT</i>．</p>
 <p>由此可见，当 <i>x</i>∈［0，<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>）时，线段 <i>AT</i> 的长度就是相应角 <i>x</i> 的正切值．我们可以利用线段 <i>AT</i> 画出函数 <i>y</i>=tan <i>x</i>，<i>x</i>∈［0，<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>）的图象，如图 5.4-10 所示．</p>
-<figure class="fig md"><img src="img/s54-10.png" alt=""><p class="figcap">图 5.4-10</p></figure>
+<figure class="fig md"><img src="img/s54-10.webp" alt=""><p class="figcap">图 5.4-10</p></figure>
 <p>观察图 5.4-10 可知，当 <i>x</i>∈［0，<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>）时，随着 <i>x</i> 的增大，线段 <i>AT</i> 的长度也在增大，而且当 <i>x</i> 趋向于 <span class="frac"><span class="fn">π</span><span class="fd">2</span></span> 时，<i>AT</i> 的长度趋向于无穷大．相应地，函数 <i>y</i>=tan <i>x</i>，<i>x</i>∈［0，<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>）的图象从左向右呈不断上升趋势，且向右上方无限逼近直线 <i>x</i>=<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>．</p>
 <div class="box explore"><div class="tag">探究</div>
 <p>你能借助以上结论，并根据正切函数的性质，画出正切函数的图象吗？正切函数的图象有怎样的特征？</p>
@@ -966,7 +994,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>根据正切函数是奇函数，只要画 <i>y</i>=tan <i>x</i>，<i>x</i>∈［0，<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>）的图象关于原点的对称图形，就可得到 <i>y</i>=tan <i>x</i>，<i>x</i>∈（−<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>，0］的图象；根据正切函数的周期性，只要把函数 <i>y</i>=tan <i>x</i>，<i>x</i>∈（−<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>，<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>）的图象向左、右平移，每次平移 π 个单位，就可得到正切函数</p>
 <p class="eq"><i>y</i>=tan <i>x</i>，<i>x</i>∈<b>R</b>，<i>x</i>≠<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>+<i>k</i>π，<i>k</i>∈<b>Z</b></p>
 <p>的图象，我们把它叫做<b class="kw">正切曲线</b>（tangent curve）（图 5.4-11）．</p>
-<figure class="fig md"><img src="img/s54-11.png" alt=""><p class="figcap">图 5.4-11</p></figure>
+<figure class="fig md"><img src="img/s54-11.webp" alt=""><p class="figcap">图 5.4-11</p></figure>
 <p>从图 5.4-11 可以看出，正切曲线是由被与 <i>y</i> 轴平行的一系列直线 <i>x</i>=<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>+<i>k</i>π，<i>k</i>∈<b>Z</b> 所隔开的无穷多支形状相同的曲线组成的．</p>
 <p class="num">3. 单调性</p>
 <p>观察正切曲线可知，正切函数在区间（−<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>，<span class="frac"><span class="fn">π</span><span class="fd">2</span></span>）上单调递增．</p>
@@ -1038,7 +1066,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="grp">拓广探索</p>
 <p class="sub">17. 在直角坐标系中，已知⊙<i>O</i> 是以原点 <i>O</i> 为圆心，半径长为 2 的圆，角 <i>x</i>（rad）的终边与⊙<i>O</i> 的交点为 <i>B</i>，求点 <i>B</i> 的纵坐标 <i>y</i> 关于 <i>x</i> 的函数解析式，并借助信息技术画出其图象．</p>
 <p class="sub">18. 已知函数 <i>y</i>=<i>f</i>（<i>x</i>）（<i>x</i>∈<b>R</b>）是周期函数，周期为 2，其部分图象如图所示，</p>
-<figure class="fig md"><img src="img/s54-che18.png" alt=""><p class="figcap">（第 18 题）</p></figure>
+<figure class="fig md"><img src="img/s54-che18.webp" alt=""><p class="figcap">（第 18 题）</p></figure>
 <p class="sub">（1）写出函数 <i>y</i>=<i>f</i>（<i>x</i>）的解析式；</p>
 <p class="sub">（2）画出函数 <i>y</i>=<i>f</i>（<i>x</i>+1）的图象．</p>
 <p class="sub">19. 容易知道，正弦函数 <i>y</i>=sin <i>x</i> 是奇函数，正弦曲线关于原点对称，即原点是正弦曲线的对称中心．除原点外，正弦曲线还有其他对称中心吗？如果有，那么对称中心的坐标是什么？另外，正弦曲线是轴对称图形吗？如果是，那么对称轴的方程是什么？你能用已经学过的正弦函数性质解释上述现象吗？对余弦函数和正切函数，讨论上述同样的问题．</p>

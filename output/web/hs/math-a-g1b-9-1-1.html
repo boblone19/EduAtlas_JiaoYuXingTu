@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -749,7 +777,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <h1 class="sec"><span class="num">9.1.1</span>简单随机抽样</h1>
 <div class="sec-meta">必修第二册 · 第九章 统计 · 教材 第 180–188 页</div>
 <p>统计的研究对象是数据，核心是通过数据分析研究和解决问题．因此，首先要设法获取与问题有关的数据，从而为解决问题奠定基础．</p>
-<div class="figside ph" style="width:20%"><figure class="fig"><img src="img/s911-photo.png" style="width:100%" alt="教材插图"></figure></div>
+<div class="figside ph" style="width:20%"><figure class="fig"><img src="img/s911-photo.webp" style="width:100%" alt="教材插图"></figure></div>
 <p>例如，准确掌握全国的人口数据，可以为科学制定国民经济和社会发展规划及其他方针政策提供依据．2020年我国进行了第七次人口普查，对全国人口普遍地、逐户逐人地进行一次性调查登记．调查内容包括每位居民的姓名、性别、年龄、民族、受教育程度等．这里，居民为调查对象，而居民的性别、年龄、民族、受教育程度等是要调查的指标．由于不同调查对象的指标值往往不同，它是一个变化的量，所以常把指标称为变量．像人口普查这样，对每一个调查对象都进行调查的方法，称为全面调查，又称<b class="kw">普查</b>．在一个调查中，我们把调查对象的全体称为<b class="kw">总体</b>（population），组成总体的每一个调查对象称为<b class="kw">个体</b>（individual）．为了强调调查目的，也可以把调查对象的某些指标的全体作为总体，每一个调查对象的相应指标作为个体．</p>
 <p>由于人口普查需要花费巨大的财力、物力，因而不宜经常进行．为了及时掌握全国人口变动状况，我国每年还会进行一次人口变动情况的调查．这种调查是抽取一部分居民进行调查，根据抽取的居民情况来推断总体的人口变动情况．</p>
 <p>像这样，根据一定目的，从总体中抽取一部分个体进行调查，并以此为依据对总体的情况作出估计和推断的调查方法，称为<b class="kw">抽样调查</b>（sampling survey）．我们把从总体中抽取的那部分个体称为<b class="kw">样本</b>（sample），样本中包含的个体数称为<b class="kw">样本容量</b>，简称<b class="kw">样本量</b>．调查样本获得的变量值称为样本的观测数据，简称样本数据．</p>
@@ -780,12 +808,12 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>进入计算器的计算模式（不同的计算器型号可能会有不同），调出生成随机数的函数并设置参数，例如 RandInt#（1，712），按“=”键即可生成 1～712 范围内的整数随机数．重复按“=”键，可以生成多个随机数．这样产生的随机数可能会有重复．</p>
 <p class="sub">②用电子表格软件生成随机数</p>
 <p>在电子表格软件的任一单元格中，输入“=RANDBETWEEN（1，712）”，即可生成一个 1～712 范围内的整数随机数．再利用电子表格软件的自动填充功能，可以快速生成大量的随机数（图 9.1-1）．这样产生的随机数可能会有重复．</p>
-<figure class="fig"><img src="img/s911-f1.png" style="width:306px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s911-f1.webp" style="width:306px" alt="教材插图"></figure>
 <p class="figcap">图 9.1-1</p>
 <p class="sub">③用 R 统计软件生成随机数</p>
 <p>在 R 软件的控制台中，输入“sample（1：712，50，replace=F）”，按回车键，就可以得到 50 个1～712 范围内的不重复的整数随机数（图 9.1-2）．</p>
 <aside class="note"><b>想一想</b>R 软件是免费的统计软件，该软件具有比较强大的数据处理、绘图和分析等统计功能，在统计学研究和学习中被广泛使用．</aside>
-<figure class="fig"><img src="img/s911-f2.png" style="width:424px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s911-f2.webp" style="width:424px" alt="教材插图"></figure>
 <p class="figcap">图 9.1-2</p>
 <p>随着信息技术的发展，人们越来越多地利用计算器、数学软件、统计软件等工具来生成随机数．尤其是一些统计软件，可以非常方便地按要求生成各种随机数．用信息技术工具产生随机数最大的优点是方便、快捷．</p>
 <div class="box explore"><div class="tag">探究</div><p>用简单随机抽样方法抽取样本，样本量是否越大越好？</p></div>
@@ -801,7 +829,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">2.如图，由均匀材质制成的一个正二十面体（每个面都是正三角形），将 20 个面平分成 10 组，第 1 组标上 0，第 2 组标上 1，…，第 10 组标上 9．</p>
 <p class="sub">（1）投掷正二十面体，若把朝上一面的数字作为投掷结果，则出现 0，1，2，…，9 是等可能的吗？</p>
 <p class="sub">（2）三个正二十面体分别涂上红、黄、蓝三种颜色，分别代表百位、十位、个位，同时投掷可以产生一个三位数（百位为 0 的也看作三位数），它是 000～999 范围内的随机数吗？</p>
-<figure class="fig"><img src="img/s911-x2.png" style="width:181px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s911-x2.webp" style="width:181px" alt="教材插图"></figure>
 <p class="figcap">（第 2 题）</p>
 <p class="sub">3.实验室的笼子里共有 100 只小白鼠，现要从中抽取 10 只作试验用．下列两种情况是否属于简单随机抽样？请说明理由．</p>
 <p class="sub">（1）每次不经任何挑选地抓一只，抓满 10 只为止；</p>
@@ -824,7 +852,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="box explore"><div class="tag">探究</div><p>小明想考察一下简单随机抽样的估计效果．若树人中学高一年级学生的平均身高为 165.0 cm，小明用简单随机抽样的方法，从高一年级学生身高数据中抽取了样本量为 50 和 100 的样本各 10 个，分别计算出样本平均数，如表 9.1-1 所示．从小明多次抽样所得的结果中，你有什么发现？</p></div>
 <table class="ntab mtx"><caption>表 9.1-1</caption><thead><tr><th rowspan="2">样本量</th><th colspan="10">10 个样本的平均数</th></tr><tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody><tr><th>样本量为 50</th><td>165.2&nbsp;162.8&nbsp;164.4&nbsp;164.4&nbsp;165.6&nbsp;164.8&nbsp;165.3&nbsp;164.7&nbsp;165.7&nbsp;165.0</td></tr><tr><th>样本量为 100</th><td>164.4&nbsp;165.0&nbsp;164.7&nbsp;164.9&nbsp;164.6&nbsp;164.9&nbsp;165.1&nbsp;165.2&nbsp;165.1&nbsp;165.2</td></tr></tbody></table>
 <p>为了更方便地观察数据，以便我们分析样本平均数的特点以及与总体平均数的关系，我们把这 20 次试验的平均数用图形表示出来，如图 9.1-3 所示．图中的红线表示树人中学高一年级全体学生身高的平均数．</p>
-<figure class="fig"><img src="img/s911-f3.png" style="width:415px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s911-f3.webp" style="width:415px" alt="教材插图"></figure>
 <p class="figcap">图 9.1-3</p>
 <p>从试验结果看，不管样本量为 50，还是为 100，不同样本的平均数往往是不同的．由于样本的选取是随机的，因此样本平均数也具有随机性，这与总体平均数是一个确定的数不同．虽然在所有 20 个样本平均数中，与总体平均数完全一致的很少，但除了样本量为 50 的第 2 个样本外，样本平均数偏离总体平均数都不超过 1 cm，即大部分样本平均数离总体平均数不远，在总体平均数附近波动．比较样本量为 50 和样本量为 100 的样本平均数，还可以发现样本量为 100 的波动幅度明显小于样本量为 50 的，这与我们对增加样本量可以提高估计效果的认识是一致的．</p>
 <p>总体平均数是总体的一项重要特征．另外，某类个体在总体中所占的比例也是人们关心的一项总体特征，例如全部产品中合格品所占的比例、赞成某项政策的人在整个人群中所占的比例等．</p>

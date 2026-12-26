@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -747,7 +775,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <h2 class="sub"><img class="h2img" src="img/h2-p67-3_1_1.png" alt="3.1.1"></h2>
 <p>先分析以下问题．</p>
 <p><span class="qno">问题 1</span>某“复兴号”高速列车加速到350 km/h后保持匀速运行半小时．这段时间内，列车行进的路程s（单位：km）与运行时间t（单位：h）的关系可以表示为s=350t．</p>
-<div class="figside fit"><figure class="fig"><img src="img/fig-p67-374-396.png" alt="教材插图"></figure></div>
+<div class="figside fit"><figure class="fig"><img src="img/fig-p67-374-396.webp" alt="教材插图"></figure></div>
 <p>这里，t和s是两个变量，而且对于t的每一个确定的值，s都有唯一确定的值与之对应，所以s是t的函数．</p>
 <div class="box think"><div class="tag">思考</div>
 <p>有人说：“根据对应关系s=350t，这趟列车加速到350 km/h后，运行1 h就前进了350 km．”你认为这个说法正确吗？</p>
@@ -763,7 +791,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>其中，d的变化范围是数集A<sub>2</sub>=｛1，2，3，4，5，6｝，w的变化范围是数集B<sub>2</sub>=｛350，700，1050，1400，1750，2100｝．对于数集A<sub>2</sub>中的任一个工作天数d，按照对应关系②，在数集B<sub>2</sub>中都有唯一确定的工资w与它对应．</p>
 <aside class="note"><b>想一想</b>问题1和问题2中的函数有相同的对应关系，你认为它们是同一个函数吗？为什么？</aside>
 <p><span class="qno">问题 3</span>图 3.1-1 是某市某日的空气质量指数（Air Quality Index，简称 AQI）变化图．如何根据该图确定这一天内任一时刻 t h 的空气质量指数（AQI）的值 I？你认为这里的 I 是 t 的函数吗？</p>
-<figure class="fig"><img src="img/aqi31.png" alt="图 3.1-1"></figure>
+<figure class="fig"><img src="img/aqi31.webp" alt="图 3.1-1"></figure>
 <p class="figcap">图 3.1-1</p>
 <p>从图3.1-1中的曲线可知，t的变化范围是数集A<sub>3</sub>=｛t|0≤t≤24｝，AQI的值I都在数集B<sub>3</sub>=｛I|0&lt;I&lt;150｝中．对于数集A<sub>3</sub>中的任一时刻t，按照图3.1-1中曲线所给定的对应关系，在数集B<sub>3</sub>中都有唯一确定的AQI的值I与之对应．因此，这里的I是t的函数．</p>
 <aside class="note"><b>想一想</b>你能根据图3.1-1找到中午12时的AQI的值吗？</aside>
@@ -802,10 +830,10 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">2.某日8时至次日8时（次日的时间前加0表示）某市的温度走势如图所示．</p>
 <p class="sub">（1）求对应关系为图中曲线的函数的定义域与值域；</p>
 <p class="sub">（2）根据图象，求这一天12时所对应的温度．</p>
-<figure class="fig"><img src="img/temp31.png" alt="（第 2 题）"></figure>
+<figure class="fig"><img src="img/temp31.webp" alt="（第 2 题）"></figure>
 <p class="figcap">（第 2 题）</p>
 <p>3. 集合 A，B 与对应关系 f 如下图所示：</p>
-<figure class="fig"><figure class="fig"><img src="img/fig-p71-241-240.png" alt="教材插图"></figure></figure>
+<figure class="fig"><figure class="fig"><img src="img/fig-p71-241-240.webp" alt="教材插图"></figure></figure>
 <p class="figcap">（第 3 题）</p>
 <p>f：A→B是否为从集合A到集合B的函数？如果是，那么定义域、值域与对应关系各是什么？</p>
 <p class="sub">4.构建一个问题情境，使其中的变量关系能用解析式y=√x来描述．</p>
@@ -871,7 +899,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>用列表法可将函数y=f（x）表示为</p>
 <table class="ntab mtx"><tr><th class="rh">笔记本数 x</th><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">4</td><td class="num">5</td></tr><tr><th class="rh">钱数 y</th><td class="num">5</td><td class="num">10</td><td class="num">15</td><td class="num">20</td><td class="num">25</td></tr></table>
 <p>用图象法可将函数 y=f(x) 表示为图 3.1-2．</p>
-<figure class="fig"><figure class="fig"><img src="img/fig-p74-176-624.png" alt="教材插图"></figure></figure>
+<figure class="fig"><figure class="fig"><img src="img/fig-p74-176-624.webp" alt="教材插图"></figure></figure>
 <p class="figcap">图 3.1-2</p>
 <div class="box think"><div class="tag">思考</div>
 <p class="sub">（1）比较函数的三种表示法，它们各自的特点是什么？</p>
@@ -881,7 +909,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>解：由绝对值的概念，我们有</p>
 <p class="eq">y=<span class="pw"><span class="br" style="transform:scaleY(1.64)">{</span><span class="ln">−x，x&lt;0，<br>x，x≥0．</span></span></p>
 <p>所以，函数 y=|x| 的图象如图 3.1-3 所示．</p>
-<figure class="fig"><img src="img/fig-p75-412-152.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p75-412-152.webp" alt="教材插图"></figure>
 <p class="figcap">图 3.1-3</p>
 <p>像例 5 中 y=<span class="pw"><span class="br" style="transform:scaleY(1.64)">{</span><span class="ln">−x，x&lt;0，<br>x，x≥0</span></span> 这样的函数称为分段函数．生活中，有很多可以用分段函数描述的实际问题，如出租车的计费、个人所得税纳税额等．</p>
 <div class="example"><p><span class="no">例6</span><span class="stem">给定函数f（x）=x+1，g（x）=（x+1）<sup>2</sup>，x∈R，</span></p></div>
@@ -890,9 +918,9 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>例如，当x=2时，M（2）=max｛f（2），g（2）｝=max｛3，9｝=9．</p>
 <p>请分别用图象法和解析法表示函数M（x）．</p>
 <p class="sol"><span class="lead">解：</span>（1）在同一直角坐标系中画出函数f（x），g（x）的图象（图3.1-4）．</p>
-<figure class="fig"><img src="img/fig-p75-71-520.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p75-71-520.webp" alt="教材插图"></figure>
 <p class="figcap">图 3.1-4</p>
-<figure class="fig"><img src="img/fig-p75-331-520.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p75-331-520.webp" alt="教材插图"></figure>
 <p class="figcap">图 3.1-5</p>
 <p>（2）由图中函数取值的情况，结合函数 M(x) 的定义，可得函数 M(x) 的图象（图 3.1-5）．</p>
 <p>由（x+1）<sup>2</sup>=x+1，得x（x+1）=0．</p>
@@ -901,7 +929,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="eq">M(x)=<span class="pw"><span class="br" style="transform:scaleY(2.26)">{</span><span class="ln">（x+1）<sup>2</sup>，x≤−1，<br>x+1，−1&lt;x≤0，<br>（x+1）<sup>2</sup>，x&gt;0．</span></span></p>
 <aside class="note"><b>想一想</b>你能用其他方法求出M（x）的解析式吗？</aside>
 <h2 class="sub practice">练习</h2>
-<div class="figside fit"><figure class="fig"><img src="img/fig-p76-435-188.png" alt="教材插图"></figure><p class="figcap">（第 1 题）</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/fig-p76-435-188.webp" alt="教材插图"></figure><p class="figcap">（第 1 题）</p></div>
 <p>1. 如图，把直截面半径为 25 cm 的圆柱形木头锯成直截面为矩形的木料，如果矩形的一边长为 x（单位：cm），面积为 y（单位：cm<sup>2</sup>），把 y 表示为 x 的函数．</p>
 <p class="sub">2.画出函数y=|x-2|的图象．</p>
 <p class="sub">3.给定函数f（x）=-x+1，g（x）=（x-1）<sup>2</sup>，x∈R，</p>
@@ -913,7 +941,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>请你对这三位同学在高一学年的数学学习情况做一个分析．</p>
 <p class="sol"><span class="lead">解：</span>从表3.1-4中可以知道每位同学在每次测试中的成绩，但不太容易分析每位同学的成绩变化情况．如果将每位同学的“成绩”与“测试序号”之间的函数关系分别用图象（均为6个离散的点）表示出来，如图3.1-6，那么就能直观地看到每位同学成绩变化的情况，这对我们的分析很有帮助．</p>
 <p>从图3.1-6可以看到，王伟同学的数学学习成绩始终高于班级平均水平，学习情况比较稳定而且成绩优秀．张城同学的数学学习成绩不稳定，总是在班级平均水平上下波动，而且波动幅度较大．赵磊同学的数学学习成绩低于班级平均水平，但表示他成绩变化的图象呈上升趋势，表明他的数学成绩在稳步提高．</p>
-<figure class="fig"><figure class="fig"><img src="img/fig-p77-93-94.png" alt="教材插图"></figure></figure>
+<figure class="fig"><figure class="fig"><img src="img/fig-p77-93-94.webp" alt="教材插图"></figure></figure>
 <p class="figcap">图 3.1-6</p>
 <p class="side">为了更容易看出一个同学的学习情况，我们将表示每位同学成绩的函数图象（离散的点）用虚线连接．</p>
 <div class="example"><p><span class="no">例 8</span>依法纳税是每个公民应尽的义务，个人取得的所得应依照《中华人民共和国个人所得税法》向国家缴纳个人所得税（简称个税）．2019 年 1 月 1 日起，个税税额根据应纳税所得额、税率和速算扣除数确定，计算公式为</p></div>
@@ -934,7 +962,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>解：（1）根据表 3.1-5，可得函数 y=f(t) 的解析式为</p>
 <p class="eq">y=<span class="pw"><span class="br" style="transform:scaleY(4.74)">{</span><span class="ln">0.03t，0≤t≤36&nbsp;000，<br>0.1t−2&nbsp;520，36&nbsp;000&lt;t≤144&nbsp;000，<br>0.2t−16&nbsp;920，144&nbsp;000&lt;t≤300&nbsp;000，<br>0.25t−31&nbsp;920，300&nbsp;000&lt;t≤420&nbsp;000，<br>0.3t−52&nbsp;920，420&nbsp;000&lt;t≤660&nbsp;000，<br>0.35t−85&nbsp;920，660&nbsp;000&lt;t≤960&nbsp;000，<br>0.45t−181&nbsp;920，t&gt;960&nbsp;000．</span></span><span class="tag">③</span></p>
 <p>函数图象如图3.1-7所示．</p>
-<figure class="fig"><img src="img/fig-p78-178-380.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p78-178-380.webp" alt="教材插图"></figure>
 <p class="figcap">图 3.1-7</p>
 <p>（2）根据②，小王全年应纳税所得额为</p>
 <p class="eq"><span class="eqblock">t=117&nbsp;600−60&nbsp;000−117&nbsp;600×（8%+2%+1%+9%）−9&nbsp;600−560<br>　=0.8×117&nbsp;600−70&nbsp;160<br>　=23&nbsp;920．</span></p>
@@ -945,7 +973,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（1）我离开家不久，发现自己把作业本忘在家里了，于是返回家里找到了作业本再上学；</p>
 <p class="sub">（2）我骑着车离开家后一路匀速行驶，只是在途中遇到一次交通堵塞，耽搁了一些时间；</p>
 <p class="sub">（3）我从家出发后，心情轻松，一路缓缓加速行进．</p>
-<figure class="fig"><img src="img/fig-p79-88-168.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p79-88-168.webp" alt="教材插图"></figure>
 <p>（第1题）</p>
 <p class="sub">2.某市“招手即停”公共汽车的票价按下列规则制定：</p>
 <p class="sub">（1）5 km以内（含5 km），票价2元；</p>
@@ -972,7 +1000,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>7. 画出下列函数的图象：</p>
 <p>（1）f(x)=<span class="pw"><span class="br" style="transform:scaleY(1.64)">{</span><span class="ln">0，x≤0，<br>1，x&gt;0；</span></span></p>
 <p class="grp">综合运用</p>
-<div class="figside fit"><figure class="fig"><img src="img/fig-p80-406-292.png" alt="教材插图"></figure><p class="figcap">（第 8 题）</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/fig-p80-406-292.webp" alt="教材插图"></figure><p class="figcap">（第 8 题）</p></div>
 <p>8. 如图，矩形的面积为 10．如果矩形的长为 x，宽为 y，对角线为 d，周长为 l，那么你能获得关于这些量的哪些函数？</p>
 <p>9. 一个圆柱形容器的底部直径是 d cm，高是 h cm．现在向容器内每秒注入某种溶液 v cm<sup>3</sup>．求容器内溶液的高度 x（单位：cm）关于</p>
 <p>注入溶液的时间 t（单位：s）的函数解析式，并写出函数的定义域和值域．</p>
@@ -981,7 +1009,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（1）函数r=f（p）的定义域、值域各是什么？</p>
 <p class="sub">（2）r取何值时，只有唯一的p值与之对应？</p>
 <p class="side">图中，曲线 l 与直线 m 无限接近，但永不相交．</p>
-<figure class="fig"><figure class="fig"><img src="img/fig-p80-146-536.png" alt="教材插图"></figure></figure>
+<figure class="fig"><figure class="fig"><img src="img/fig-p80-146-536.webp" alt="教材插图"></figure></figure>
 <p class="figcap">（第 11 题）</p>
 <p class="sub">12.画出定义域为｛x|-3≤x≤8，且x≠5｝，值域为｛y|-1≤y≤2，y≠0｝的一个函数的图象．</p>
 <p class="sub">（1）将你的图象和其他同学的相比较，有什么差别吗？</p>
@@ -992,7 +1020,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">15.如图所示，一座小岛距离海岸线上最近的点P的距离是2 km，从点P沿海岸正东12 km处有一个城镇．</p>
 <p class="sub">（1）假设一个人驾驶的小船的平均速度为3 km/h，步行的速度是5 km/h，t（单位：h）表示他从小岛到城镇的时间，x（单位：km）表示此人将船停在海岸处距点P的距离．请将t表示为x的函数．</p>
 <p class="sub">（2）如果将船停在距点P4 km处，那么从小岛到城镇要多长时间（精确到0.1 h）？</p>
-<figure class="fig"><img src="img/fig-p81-154-284.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p81-154-284.webp" alt="教材插图"></figure>
 <p>（第15题）</p>
 <p>16. 给定数集 A=R，B=（−∞，0］，方程</p>
 <p class="eq">u<sup>2</sup>+2v=0．<span class="tag">①</span></p>

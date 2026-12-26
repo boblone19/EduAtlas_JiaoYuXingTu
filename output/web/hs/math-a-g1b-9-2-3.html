@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -759,7 +787,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="box explore"><div class="tag">探究</div><p>小明用统计软件计算了 100 户居民用水量的平均数和中位数．但在录入数据时，不小心把一个数据 7.7 录成了 77．请计算录入数据的平均数和中位数，并与真实的样本平均数和中位数作比较．哪个量的值变化更大？你能解释其中的原因吗？</p></div>
 <p>通过简单计算可以发现，平均数由原来的 8.79 t 变为 9.483 t，中位数没有变化，还是 6.8 t．这是因为样本平均数与每一个样本数据有关，样本中的任何一个数据的改变都会引起平均数的改变；但中位数只利用了样本数据中间位置的一个或两个值，并未利用其他数据，所以不是任何一个样本数据的改变都会引起中位数的改变．因此，与中位数比较，平均数反映出样本数据中的更多信息，对样本中的极端值更加敏感．</p>
 <div class="box explore"><div class="tag">探究</div><p>平均数和中位数都描述了数据的集中趋势，它们的大小关系和数据分布的形态有关．在图 9.2-8 的三种分布形态中，平均数和中位数的大小存在什么关系？</p></div>
-<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s923-f8.png" style="width:640px" alt="教材插图"></figure>
+<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s923-f8.webp" style="width:640px" alt="教材插图"></figure>
 <p class="figcap">图 9.2-8</p>
 <p>一般来说，对一个单峰的频率分布直方图来说，如果直方图的形状是对称的（图 9.2-8（1）），那么平均数和中位数应该大体上差不多；如果直方图在右边“拖尾”（图 9.2-8（2）），那么平均数大于中位数；如果直方图在左边“拖尾”（图 9.2-8（3）），那么平均数小于中位数．也就是说，和中位数相比，平均数总是在“长尾巴”那边．</p>
 <p style="margin:20px 0&nbsp;8px"><b>例 5</b>　某学校要定制高一年级的校服，学生根据厂家提供的参考身高选择校服规格．据统计，高一年级女生需要不同规格校服的频数如表 9.2-5 所示．</p>
@@ -767,7 +795,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>如果用一个量来代表该校高一年级女生所需校服的规格，那么在中位数、平均数和众数中，哪个量比较合适？试讨论用表 9.2-5 中的数据估计全国高一年级女生校服规格的合理性．</p>
 <p><b>分析：</b>虽然校服规格是用数字表示的，但它们事实上是几种不同的类别．对于这样的分类数据，用众数作为这组数据的代表比较合适．</p>
 <p><b>解：</b>为了更直观地观察数据的特征，我们用条形图来表示表中的数据（图 9.2-9）．可以发现，选择校服规格为“165”的女生的频数最高，所以用众数 165 作为该校高一年级女生校服的规格比较合适．</p>
-<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s923-f9.png" style="width:450px" alt="教材插图"></figure>
+<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s923-f9.webp" style="width:450px" alt="教材插图"></figure>
 <p class="figcap">图 9.2-9</p>
 <p>由于全国各地的高一年级女生的身高存在一定的差异，所以用一个学校的数据估计全国高一年级女生的校服规格不合理．</p>
 <p>众数只利用了出现次数最多的那个值的信息．众数只能告诉我们它比其他值出现的次数多，但并未告诉我们它比别的数值多的程度．因此，众数只能传递数据中的信息的很少一部分，对极端值也不敏感．</p>
@@ -775,7 +803,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="box explore"><div class="tag">探究</div><p>样本的平均数、中位数和众数可以分别作为总体的平均数、中位数和众数的估计，但在某些情况下我们无法获知原始的样本数据．例如，我们在报纸、网络上获得的往往是已经整理好的统计表或统计图．这时该如何估计样本的平均数、中位数和众数？你能以<a href="math-a-g1b-9-2-1a.html">图 9.2-1</a> 中频率分布直方图提供的信息为例，给出估计方法吗？</p></div>
 <p>在频率分布直方图中，我们无法知道每个组内的数据是如何分布的．此时，通常假设它们在组内均匀分布．这样就可以获得样本的平均数、中位数和众数的近似估计，进而估计总体的平均数、中位数和众数．</p>
 <p>因为样本平均数可以表示为数据与它的频率的乘积之和，所以在频率分布直方图中，样本平均数可以用每个小矩形底边中点的横坐标与小矩形的面积的乘积之和近似代替．如图 9.2-10 所示，可以测出图中每个小矩形的高度，于是平均数的近似值为</p>
-<figure class="fig" style="margin:12px 0&nbsp;4px"><img src="img/s923-f10.png" style="width:583px" alt="教材插图"></figure>
+<figure class="fig" style="margin:12px 0&nbsp;4px"><img src="img/s923-f10.webp" style="width:583px" alt="教材插图"></figure>
 <p class="figcap">图 9.2-10</p>
 <p class="eq">0.077×3×<span style="margin:0 .1em"><span class="frac"><span class="fn">1.2+2.4</span><span class="fd">2</span></span></span>＋0.107×3×<span style="margin:0 .1em"><span class="frac"><span class="fn">4.2+7.2</span><span class="fd">2</span></span></span>＋…＋0.007×3×<span style="margin:0 .1em"><span class="frac"><span class="fn">25.2+28.2</span><span class="fd">2</span></span></span>＝8.96，</p>
 <p>这个结果与根据原始数据计算的样本平均数 8.79 相差不大．</p>
@@ -784,10 +812,10 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>因此中位数落在区间［4.2，7.2）内．设中位数为 <i>x</i>，由</p>
 <p class="eq">0.077×3＋0.107×（<i>x</i>－4.2）＝0.5，</p>
 <p>得到 <i>x</i>≈6.71．因此，中位数约为 6.71，如图 9.2-11 所示．这个结果与根据原始数据求得的中位数 6.8 很接近．</p>
-<figure class="fig" style="margin:12px 0&nbsp;4px"><img src="img/s923-f11.png" style="width:583px" alt="教材插图"></figure>
+<figure class="fig" style="margin:12px 0&nbsp;4px"><img src="img/s923-f11.webp" style="width:583px" alt="教材插图"></figure>
 <p class="figcap">图 9.2-11</p>
 <p>在频率分布直方图 9.2-1 中，月均用水量在区间［4.2，7.2）内的居民最多，可以将这个区间的中点 5.7 作为众数的估计值，如图 9.2-12 所示．众数常用在描述分类型数据中，在这个实际问题中，众数“5.7”让我们知道月均用水量在区间［4.2，7.2）内的居民用户最多．这个信息具有实际意义．</p>
-<figure class="fig" style="margin:12px 0&nbsp;4px"><img src="img/s923-f12.png" style="width:586px" alt="教材插图"></figure>
+<figure class="fig" style="margin:12px 0&nbsp;4px"><img src="img/s923-f12.webp" style="width:586px" alt="教材插图"></figure>
 <p class="figcap">图 9.2-12</p>
 <p>以上我们讨论了平均数、中位数和众数等特征量在刻画一组数据的集中趋势时的各自特点，并研究了用样本的特征量估计总体的特征量的方法．需要注意的是，这些特征量有时也会被利用而产生误导．例如，假设你到人力市场去找工作，有一个企业老板告诉你，“我们企业员工的年平均收入是 20 万元”，你该如何理解这句话？</p>
 <p>这句话是真实的，但它可能描述的是差异巨大的实际情况．例如，可能这个企业的工资水平普遍较高，也就是员工年收入的中位数、众数与平均数差不多；也可能是绝大多数员工的年收入较低（如大多数是 5 万元左右），而少数员工的年收入很高，甚至达到 100 万元，在这种情况下年收入的平均数就比中位数大得多．尽管在后一种情况下，用中位数或众数比用平均数更合理些，但这个企业的老板为了招揽员工，却用了平均数．</p>

@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -770,13 +798,13 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（1）当自变量 <i>x</i> 由 1 变到 1.1 时，函数的平均变化率；</p>
 <p class="sub">（2）函数在 <i>x</i>＝1 处的导数．</p>
 <p>我们知道，导数 <i>f</i>′(<i>x</i><sub>0</sub>) 表示函数 <i>y</i>＝<i>f</i>(<i>x</i>) 在 <i>x</i>＝<i>x</i><sub>0</sub> 处的瞬时变化率，反映了函数 <i>y</i>＝<i>f</i>(<i>x</i>) 在 <i>x</i>＝<i>x</i><sub>0</sub> 附近的变化情况．那么导数 <i>f</i>′(<i>x</i><sub>0</sub>) 的几何意义是什么？</p>
-<div class="box think"><div class="tag">思考</div><figure class="fig" style="float:right;width:38%;margin:.2em 0 .4em 1.2em"><img src="img/s512c.png" alt="教材插图"><p class="figcap">图 5.1-3</p></figure><p style="text-indent:2em">观察函数 <i>y</i>＝<i>f</i>(<i>x</i>) 的图象（图 5.1-3），平均变化率</p><p class="eq" style="margin:.3em 0"><span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">Δ<i>y</i></span><span class="fd">Δ<i>x</i></span></span>＝<span class="frac"><span class="fn"><i>f</i>(<i>x</i><sub>0</sub>+Δ<i>x</i>)−<i>f</i>(<i>x</i><sub>0</sub>)</span><span class="fd">Δ<i>x</i></span></span></p><p style="text-indent:2em">表示什么？瞬时变化率</p><p class="eq" style="margin:.3em 0"><i>f</i>′(<i>x</i><sub>0</sub>)＝<span style="display:inline-block;vertical-align:-.38em;text-align:center;line-height:.95;margin:0 .1em 0 0"><span style="display:block;line-height:1">lim</span><span style="display:block;font-size:.58em;line-height:1;margin-top:-.05em">Δ<i>x</i>→0</span></span> <span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">Δ<i>y</i></span><span class="fd">Δ<i>x</i></span></span> ＝ <span style="display:inline-block;vertical-align:-.38em;text-align:center;line-height:.95;margin:0 .1em 0 0"><span style="display:block;line-height:1">lim</span><span style="display:block;font-size:.58em;line-height:1;margin-top:-.05em">Δ<i>x</i>→0</span></span> <span class="frac"><span class="fn"><i>f</i>(<i>x</i><sub>0</sub>+Δ<i>x</i>)−<i>f</i>(<i>x</i><sub>0</sub>)</span><span class="fd">Δ<i>x</i></span></span></p><p style="text-indent:2em">表示什么？</p></div>
+<div class="box think"><div class="tag">思考</div><figure class="fig" style="float:right;width:38%;margin:.2em 0 .4em 1.2em"><img src="img/s512c.webp" alt="教材插图"><p class="figcap">图 5.1-3</p></figure><p style="text-indent:2em">观察函数 <i>y</i>＝<i>f</i>(<i>x</i>) 的图象（图 5.1-3），平均变化率</p><p class="eq" style="margin:.3em 0"><span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">Δ<i>y</i></span><span class="fd">Δ<i>x</i></span></span>＝<span class="frac"><span class="fn"><i>f</i>(<i>x</i><sub>0</sub>+Δ<i>x</i>)−<i>f</i>(<i>x</i><sub>0</sub>)</span><span class="fd">Δ<i>x</i></span></span></p><p style="text-indent:2em">表示什么？瞬时变化率</p><p class="eq" style="margin:.3em 0"><i>f</i>′(<i>x</i><sub>0</sub>)＝<span style="display:inline-block;vertical-align:-.38em;text-align:center;line-height:.95;margin:0 .1em 0 0"><span style="display:block;line-height:1">lim</span><span style="display:block;font-size:.58em;line-height:1;margin-top:-.05em">Δ<i>x</i>→0</span></span> <span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">Δ<i>y</i></span><span class="fd">Δ<i>x</i></span></span> ＝ <span style="display:inline-block;vertical-align:-.38em;text-align:center;line-height:.95;margin:0 .1em 0 0"><span style="display:block;line-height:1">lim</span><span style="display:block;font-size:.58em;line-height:1;margin-top:-.05em">Δ<i>x</i>→0</span></span> <span class="frac"><span class="fn"><i>f</i>(<i>x</i><sub>0</sub>+Δ<i>x</i>)−<i>f</i>(<i>x</i><sub>0</sub>)</span><span class="fd">Δ<i>x</i></span></span></p><p style="text-indent:2em">表示什么？</p></div>
 <p>容易发现，平均变化率</p>
 <p class="eq"><span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">Δ<i>y</i></span><span class="fd">Δ<i>x</i></span></span>＝<span class="frac"><span class="fn"><i>f</i>(<i>x</i><sub>0</sub>+Δ<i>x</i>)−<i>f</i>(<i>x</i><sub>0</sub>)</span><span class="fd">Δ<i>x</i></span></span></p>
 <p>表示割线 <i>P</i><sub>0</sub><i>P</i> 的斜率．</p>
 <aside class="note" style="background:#fdf3e3;border:1px solid #f0dfc0;border-radius:10px"><p>此处的切线定义与初中所学过的圆的切线定义有什么不同？</p></aside>
 <p>如图 5.1-4，在曲线 <i>y</i>＝<i>f</i>(<i>x</i>) 上任取一点 <i>P</i>(<i>x</i>，<i>f</i>(<i>x</i>))，如果当点 <i>P</i>(<i>x</i>，<i>f</i>(<i>x</i>)) 沿着曲线 <i>y</i>＝<i>f</i>(<i>x</i>) 无限趋近于点 <i>P</i><sub>0</sub>(<i>x</i><sub>0</sub>，<i>f</i>(<i>x</i><sub>0</sub>)) 时，割线 <i>P</i><sub>0</sub><i>P</i> 无限趋近于一个确定的位置，这个确定位置的直线 <i>P</i><sub>0</sub><i>T</i> 称为曲线 <i>y</i>＝<i>f</i>(<i>x</i>) 在点 <i>P</i><sub>0</sub> 处的<b class="kw">切线</b>（tangent line）．</p>
-<figure class="fig" style="width:56%;margin:.6em auto 1.2em"><img src="img/s512d.png" alt="教材插图"><p class="figcap">图 5.1-4</p></figure>
+<figure class="fig" style="width:56%;margin:.6em auto 1.2em"><img src="img/s512d.webp" alt="教材插图"><p class="figcap">图 5.1-4</p></figure>
 <aside class="note" style="background:#f4f2fb;border:1px solid #ded9f0;border-radius:10px"><p>利用信息技术工具，演示图 5.1-4 中 <i>P</i><sub>0</sub><i>P</i> 的动态变化效果．做一做，看一看！</p></aside>
 <p>与问题 2 中抛物线的割线和切线之间的关系类似，容易知道，割线 <i>P</i><sub>0</sub><i>P</i> 的斜率</p>
 <p class="eq"><i>k</i>＝<span class="frac"><span class="fn"><i>f</i>(<i>x</i>)−<i>f</i>(<i>x</i><sub>0</sub>)</span><span class="fd"><i>x</i>−<i>x</i><sub>0</sub></span></span>．</p>
@@ -786,9 +814,9 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>继续观察图 5.1-4，可以发现点 <i>P</i><sub>0</sub> 处的切线 <i>P</i><sub>0</sub><i>T</i> 比任何一条割线更贴近点 <i>P</i><sub>0</sub> 附近的曲线．进一步地，利用信息技术工具将点 <i>P</i><sub>0</sub> 附近的曲线不断放大（图 5.1-5），可以发现点 <i>P</i><sub>0</sub> 附近的曲线越来越接近直线．因此，在点 <i>P</i><sub>0</sub> 附近，曲线 <i>y</i>＝<i>f</i>(<i>x</i>) 可以用点 <i>P</i><sub>0</sub> 处的切线 <i>P</i><sub>0</sub><i>T</i> 近似代替．<span class="odot">❶</span></p>
 <aside class="note" style="background:#f4f2fb;border:1px solid #ded9f0;border-radius:10px"><p>数学上常用简单的对象刻画复杂的对象．例如，用有理数 3.141&nbsp;6 近似代替无理数 π．这里，我们用曲线上某点处的切线近似代替这一点附近的曲线，这是微积分中重要的思想方法——以直代曲．</p></aside>
 <div style="clear:both"></div>
-<figure class="fig" style="width:62%;margin:.4em auto 1.2em"><img src="img/s512e.png" alt="教材插图"><p class="figcap">图 5.1-5</p></figure>
+<figure class="fig" style="width:62%;margin:.4em auto 1.2em"><img src="img/s512e.webp" alt="教材插图"><p class="figcap">图 5.1-5</p></figure>
 <div class="example"><p><span class="no">例 4</span><span class="stem">图 5.1-6 是跳水运动中某运动员的重心相对于水面的高度随时间变化的函数 <i>h</i>(<i>t</i>)＝−4.9<i>t</i><sup>2</sup>+2.8<i>t</i>+11 的图象．根据图象，请描述、比较曲线 <i>h</i>(<i>t</i>) 在 <i>t</i>＝<i>t</i><sub>0</sub>，<i>t</i><sub>1</sub>，<i>t</i><sub>2</sub> 附近的变化情况．</span></p></div>
-<figure class="fig" style="float:right;width:33%;margin:.2em 0 .4em 1.2em"><img src="img/s512f.png" alt="教材插图"><p class="figcap">图 5.1-6</p></figure>
+<figure class="fig" style="float:right;width:33%;margin:.2em 0 .4em 1.2em"><img src="img/s512f.webp" alt="教材插图"><p class="figcap">图 5.1-6</p></figure>
 <aside class="note" style="background:#f4f2fb;border:1px solid #ded9f0;border-radius:10px"><p>为使横轴中各点明确区分，本图坐标系中横、纵轴的单位长度选取不一致．</p></aside>
 <p class="sol"><span class="lead">解：</span>我们用曲线 <i>h</i>(<i>t</i>) 在 <i>t</i>＝<i>t</i><sub>0</sub>，<i>t</i><sub>1</sub>，<i>t</i><sub>2</sub> 处的切线斜率，刻画曲线 <i>h</i>(<i>t</i>) 在上述三个时刻附近的变化情况．</p>
 <p class="sub">（1）当 <span class="nw"><i>t</i>＝<i>t</i><sub>0</sub></span> 时，曲线 <i>h</i>(<i>t</i>) 在 <span class="nw"><i>t</i>＝<i>t</i><sub>0</sub></span> 处的切线 <i>l</i><sub>0</sub> 平行于 <i>t</i> 轴，<i>h</i>′(<i>t</i><sub>0</sub>)＝0．这时，在 <span class="nw"><i>t</i>＝<i>t</i><sub>0</sub></span> 附近曲线比较平坦，几乎没有升降．</p>
@@ -796,7 +824,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（3）当 <span class="nw"><i>t</i>＝<i>t</i><sub>2</sub></span> 时，曲线 <i>h</i>(<i>t</i>) 在 <span class="nw"><i>t</i>＝<i>t</i><sub>2</sub></span> 处的切线 <i>l</i><sub>2</sub> 的斜率 <i>h</i>′(<i>t</i><sub>2</sub>)＜0．这时，在 <span class="nw"><i>t</i>＝<i>t</i><sub>2</sub></span> 附近曲线下降，即函数 <i>h</i>(<i>t</i>) 在 <span class="nw"><i>t</i>＝<i>t</i><sub>2</sub></span> 附近也单调递减．</p>
 <p>从图 5.1-6 可以看出，直线 <i>l</i><sub>1</sub> 的倾斜程度小于直线 <i>l</i><sub>2</sub> 的倾斜程度，这说明曲线 <i>h</i>(<i>t</i>) 在 <span class="nw"><i>t</i>＝<i>t</i><sub>1</sub></span> 附近比在 <span class="nw"><i>t</i>＝<i>t</i><sub>2</sub></span> 附近下降得缓慢．</p>
 <div class="example"><p><span class="no">例 5</span><span class="stem">图 5.1-7 是人体血管中药物浓度 <i>c</i>＝<i>f</i>(<i>t</i>)（单位：mg/mL）随时间 <i>t</i>（单位：min）变化的函数图象．根据图象，估计 <i>t</i>＝0.2，0.4，0.6，0.8 min 时，血管中药物浓度的瞬时变化率（精确到 0.1）．</span></p></div>
-<figure class="fig" style="width:92%;margin:.5em auto 1em"><img src="img/s512g.png" alt="教材插图"><p class="figcap">图 5.1-7</p></figure>
+<figure class="fig" style="width:92%;margin:.5em auto 1em"><img src="img/s512g.webp" alt="教材插图"><p class="figcap">图 5.1-7</p></figure>
 <p class="sol"><span class="lead">解：</span>血管中某一时刻药物浓度的瞬时变化率，就是药物浓度 <i>f</i>(<i>t</i>) 在此刻的导数，从图象上看，它表示曲线 <i>f</i>(<i>t</i>) 在此点处的切线的斜率．</p>
 <p>如图 5.1-7，画出曲线上某点处的切线，利用网格估计这条切线的斜率，可以得到此时刻药物浓度瞬时变化率的近似值．</p>
 <p>作 <i>t</i>＝0.8 处的切线，并在切线上取两点，如 (0.7，0.91)，(1.0，0.48)，则该切线的斜率</p>
@@ -811,7 +839,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="eq"><i>f</i>′(<i>x</i>)＝<i>y</i>′＝<span style="display:inline-block;vertical-align:-.38em;text-align:center;line-height:.95;margin:0 .1em 0 0"><span style="display:block;line-height:1">lim</span><span style="display:block;font-size:.58em;line-height:1;margin-top:-.05em">Δ<i>x</i>→0</span></span> <span class="frac"><span class="fn"><i>f</i>(<i>x</i>+Δ<i>x</i>)−<i>f</i>(<i>x</i>)</span><span class="fd">Δ<i>x</i></span></span>．</p>
 <div class="drill"><h2>练习</h2></div>
 <p class="sub">1．根据图 5.1-6，描述曲线 <i>h</i>(<i>t</i>) 在 <i>t</i>＝<i>t</i><sub>1</sub>，<i>t</i><sub>2</sub> 附近增（减）以及增（减）快慢的情况．</p>
-<figure class="fig" style="float:right;width:26%;margin:.2em 0 .4em 1em"><img src="img/s512q2.png" alt="教材插图"><p class="figcap">（第 2 题）</p></figure>
+<figure class="fig" style="float:right;width:26%;margin:.2em 0 .4em 1em"><img src="img/s512q2.webp" alt="教材插图"><p class="figcap">（第 2 题）</p></figure>
 <p class="sub">2．函数 <i>f</i>(<i>x</i>) 的图象如图所示，下列数值排序正确的是（　　）．</p>
 <p class="sub">（A）<i>f</i>′(1)＞<i>f</i>′(2)＞<i>f</i>′(3)＞0　　（B）<i>f</i>′(1)＜<i>f</i>′(2)＜<i>f</i>′(3)＜0</p>
 <p class="sub">（C）0＜<i>f</i>′(1)＜<i>f</i>′(2)＜<i>f</i>′(3)　　（D）<i>f</i>′(1)＞<i>f</i>′(2)＞0＞<i>f</i>′(3)</p>
@@ -826,9 +854,9 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（2）<i>t</i>＝2&nbsp;s 时的瞬时速度．</p>
 <p class="sub">4．已知车轮旋转的角度 θ（单位：rad）与时间 <i>t</i>（单位：s）之间的关系为 θ(<i>t</i>)＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">25π<i>t</i><sup>2</sup></span><span class="fd">8</span></span>．求车轮转动开始后第 3.2&nbsp;s 时的瞬时角速度．</p>
 <p class="sub">5．小明骑车上学，开始时匀速行驶，途中因交通堵塞停留了一段时间，后为了赶时间加快速度行驶．与以上事件吻合得最好的图象是（　　）．</p>
-<figure class="fig" style="width:92%;margin:.4em auto 1em"><img src="img/s512q5.png" alt="教材插图"><p class="figcap">（第 5 题）</p></figure>
+<figure class="fig" style="width:92%;margin:.4em auto 1em"><img src="img/s512q5.webp" alt="教材插图"><p class="figcap">（第 5 题）</p></figure>
 <p class="sub">6．如图，试描述函数 <i>f</i>(<i>x</i>) 在 <i>x</i>＝−5，−4，−2，0，1 附近的变化情况．</p>
-<figure class="fig" style="width:30%;margin:.4em auto 1em"><img src="img/s512q6.png" alt="教材插图"><p class="figcap">（第 6 题）</p></figure>
+<figure class="fig" style="width:30%;margin:.4em auto 1em"><img src="img/s512q6.webp" alt="教材插图"><p class="figcap">（第 6 题）</p></figure>
 <p class="sub">7．求曲线 <i>y</i>＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">1</span><span class="fd">2</span></span><i>x</i><sup>2</sup>−2 在点 (1，<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">−3</span><span class="fd">2</span></span>) 处的切线的倾斜角．</p>
 <p class="grp">综合运用</p>
 <p class="sub">8．一个质量为 <i>m</i>＝3&nbsp;kg 的物体做直线运动，设位移 <i>y</i>（单位：m）与时间 <i>t</i>（单位：s）之间的关系为 <i>y</i>(<i>t</i>)＝1+<i>t</i><sup>2</sup>，并且物体的动能 <i>E</i><sub><i>k</i></sub>＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">1</span><span class="fd">2</span></span><i>mv</i><sup>2</sup>．求物体开始运动后第 5&nbsp;s 时的动能．</p>
@@ -837,7 +865,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（2）汽车在笔直的公路上不断加速行驶；</p>
 <p class="sub">（3）汽车在笔直的公路上不断减速行驶．</p>
 <p class="sub">10．如图，已知函数 <i>f</i>(<i>x</i>) 的图象，试画出其导函数 <i>f</i>′(<i>x</i>) 图象的大致形状．</p>
-<figure class="fig" style="width:66%;margin:.4em auto 1em"><img src="img/s512q10.png" alt="教材插图"><p class="figcap">（第 10 题）</p></figure>
+<figure class="fig" style="width:66%;margin:.4em auto 1em"><img src="img/s512q10.webp" alt="教材插图"><p class="figcap">（第 10 题）</p></figure>
 <p class="grp">拓广探索</p>
 <p class="sub">11．在一次跳水运动中，<i>t</i>&nbsp;s 时运动员的重心相对于水面的高度（单位：m）是 <i>h</i>(<i>t</i>)＝−4.9<i>t</i><sup>2</sup>+2.8<i>t</i>+11．高度 <i>h</i> 关于时间 <i>t</i> 的导数是速度 <i>v</i>，速度 <i>v</i> 关于时间 <i>t</i> 的导数 <i>v</i>′ 的物理意义是什么？试求 <i>v</i>，<i>v</i>′ 关于时间 <i>t</i> 的函数解析式．</p>
 <p class="sub">12．根据下列条件，分别画出函数 <i>y</i>＝<i>f</i>(<i>x</i>) 的图象在点附近的大致形状：</p>

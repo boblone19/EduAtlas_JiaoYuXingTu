@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -735,7 +763,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <h1 class="sec">小结</h1>
 <div class="sec-meta">选择性必修第三册 · 第七章 随机变量及其分布 · 教材 第 89–91 页</div>
 <h2 class="sub">一、本章知识结构</h2>
-<figure class="fig" style="width:88%;margin:16px auto"><img src="img/s17.png" alt="教材插图" style="width:100%;height:auto"></figure>
+<figure class="fig" style="width:88%;margin:16px auto"><img src="img/s17.webp" alt="教材插图" style="width:100%;height:auto"></figure>
 <h2 class="sub">二、回顾与思考</h2>
 <p>本章我们在已有概率学习的基础上，研究了在一个事件发生的条件下，求另一个事件发生的概率问题，从而得到了条件概率的计算方法．这一方法的基本思想是利用一些已知条件，通过缩小样本空间的方法计算概率．利用条件概率，我们得到了一般的概率乘法公式．特别地，当两个事件相互独立时，乘法公式就是求两个独立事件的积事件的概率公式．有了这些知识，当我们面对一个复杂事件时，就可以先把它表示为一些简单事件运算的结果，再利用概率的加法公式和乘法公式计算出复杂事件的概率．这是全概率公式蕴含的数学思想方法，体现了利用研究对象的性质探寻解决问题的方法、将复杂问题化归为简单问题的数学思想．</p>
 <p>在古典概型的学习中我们发现，为了计算随机事件的概率，往往需要为不同背景的问题建立不同的样本空间，这样“单个地”处理问题显然是麻烦而不经济的．类似于引入函数概念，通过函数描述现实世界中变量关系和规律一样，本章我们先引入随机变量的概念，建立起样本空间到实数集的对应关系，为随机事件的表示带来方便；然后再引入分布列概念，建立起随机变量取值与其概率的对应关系．有了随机变量及其分布列的概念，就可以将不同背景的概率问题转化为统一的数学问题，从而为我们利用各种数学工具，系统、全面地研究随机现象奠定基础．</p>

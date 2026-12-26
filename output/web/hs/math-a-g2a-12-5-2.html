@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -768,7 +796,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>圆 <i>C</i><sub>2</sub> 的圆心是 (2，2)，半径 <i>r</i><sub>2</sub>＝√(10)．</p>
 <p>圆 <i>C</i><sub>1</sub> 与圆 <i>C</i><sub>2</sub> 的圆心距为</p>
 <p class="eq">√((−1−2)<sup>2</sup>+(−4−2)<sup>2</sup>)＝3√5．</p>
-<figure class="fig" style="float:right;width:25%;margin:.2em 0 .4em .9em"><img src="img/s252a.png" alt="教材插图"><p class="figcap">图 2.5-6</p></figure>
+<figure class="fig" style="float:right;width:25%;margin:.2em 0 .4em .9em"><img src="img/s252a.webp" alt="教材插图"><p class="figcap">图 2.5-6</p></figure>
 <p>圆 <i>C</i><sub>1</sub> 与圆 <i>C</i><sub>2</sub> 的两半径之和 <i>r</i><sub>1</sub>+<i>r</i><sub>2</sub>＝5+√(10)，两半径长之差 <i>r</i><sub>1</sub>−<i>r</i><sub>2</sub>＝5−√(10)．</p>
 <p>因为 5−√(10)＜3√5＜5+√(10)，即 <i>r</i><sub>1</sub>−<i>r</i><sub>2</sub>＜3√5＜<i>r</i><sub>1</sub>+<i>r</i><sub>2</sub>，所以圆 <i>C</i><sub>1</sub> 与圆 <i>C</i><sub>2</sub> 相交（图 2.5-6），它们有两个公共点 <i>A</i>，<i>B</i>．</p>
 <div style="float:right;clear:right;width:34%;margin:.4em 0 1em 1.4em;border:1px solid #cfe0ee;background:#f5fafd;border-radius:3px;padding:12px 14px;font-size:15px;line-height:1.75">本题只要判断圆 <i>C</i><sub>1</sub> 与圆 <i>C</i><sub>2</sub> 是否有公共点，并不需求出公共点的坐标，因此不必解方程④，具体求出两个实数根．</div>
@@ -777,7 +805,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="example"><p><span class="no">例 6</span><span class="stem">已知圆 <i>O</i> 的直径 <i>A</i><i>B</i>＝4，动点 <i>M</i> 与点 <i>A</i> 的距离是它与点 <i>B</i> 的距离的 √2 倍．试探究点 <i>M</i> 的轨迹，并判断该轨迹与圆 <i>O</i> 的位置关系．</span></p></div>
 <p class="sol"><span class="lead">分析：</span>我们可以通过建立适当的平面直角坐标系，求得满足条件的动点 <i>M</i> 的轨迹方程，从而得到点 <i>M</i> 的轨迹；通过研究它的轨迹方程与圆 <i>O</i> 方程的关系，判断这个轨迹与圆 <i>O</i> 的位置关系．</p>
 <p class="sol"><span class="lead">解：</span>如图 2.5-7，以线段 <i>A</i><i>B</i> 的中点 <i>O</i> 为原点，<i>A</i><i>B</i> 所在直线为 <i>x</i> 轴，线段 <i>A</i><i>B</i> 的垂直平分线为 <i>y</i> 轴，建立平面直角坐标系．由 <i>A</i><i>B</i>＝4，得 <i>A</i>(−2，0)，<i>B</i>(2，0)．</p>
-<figure class="fig" style="float:right;width:29%;margin:.2em 0 .4em .9em"><img src="img/s252b.png" alt="教材插图"><p class="figcap">图 2.5-7</p></figure>
+<figure class="fig" style="float:right;width:29%;margin:.2em 0 .4em .9em"><img src="img/s252b.webp" alt="教材插图"><p class="figcap">图 2.5-7</p></figure>
 <p>设点 <i>M</i> 的坐标为 (<i>x</i>，<i>y</i>)，由 |<i>M</i><i>A</i>|＝√2|<i>M</i><i>B</i>|，得</p>
 <p class="eq">√((<i>x</i>+2)<sup>2</sup>+<i>y</i><sup>2</sup>)＝√2×√((<i>x</i>−2)<sup>2</sup>+<i>y</i><sup>2</sup>)，</p>
 <aside class="note"><b>想一想</b><p>如果把本例中的“√2 倍”改为“<i>k</i>（<i>k</i>&gt;0）倍”，你能分析并解决这个问题吗？</p></aside>
@@ -804,13 +832,13 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">8．求圆心在直线 <i>x</i>−<i>y</i>−4＝0 上，并且经过圆 <i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>+6<i>x</i>−4＝0 与圆 <i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>+6<i>y</i>−28＝0 的交点的圆的方程．</p>
 <p class="sub">9．求圆 <i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>−4＝0 与圆 <i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>−4<i>x</i>+4<i>y</i>−12＝0 的公共弦的长．</p>
 <p class="sub">10．求经过点 <i>M</i>(3，−1)，且与圆 <i>C</i>：<i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>+2<i>x</i>−6<i>y</i>+5＝0 相切于点 <i>N</i>(1，2) 的圆的方程．</p>
-<figure class="fig" style="float:right;width:24%;margin:.2em 0 .4em .9em"><img src="img/s252c.png" alt="教材插图"><p class="figcap">（第 11 题）</p></figure>
+<figure class="fig" style="float:right;width:24%;margin:.2em 0 .4em .9em"><img src="img/s252c.webp" alt="教材插图"><p class="figcap">（第 11 题）</p></figure>
 <p class="sub">11．如图，某台机器的三个齿轮，<i>A</i> 与 <i>B</i> 啮合，<i>C</i> 与 <i>B</i> 也啮合．若 <i>A</i> 轮的直径为 200 cm，<i>B</i> 轮的直径为 120 cm，<i>C</i> 轮的直径为 250 cm，且∠<i>A</i>＝45°．试建立适当的坐标系，用坐标法求出 <i>A</i>，<i>C</i> 两齿轮的中心距离（精确到 1 cm）．</p>
 <p class="sub">12．已知 <i>A</i>(−2，−2)，<i>B</i>(−2，6)，<i>C</i>(4，−2) 三点，点 <i>P</i> 在圆 <span style="white-space:nowrap"><i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>＝4</span> 上运动，求 |<i>P</i><i>A</i>|<sup>2</sup>+|<i>P</i><i>B</i>|<sup>2</sup>+|<i>P</i><i>C</i>|<sup>2</sup> 的最大值和最小值．</p>
 <div style="clear:both"></div>
 <p class="grp">拓广探索</p>
 <p class="sub">13．已知圆 <i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>＝4，直线 <i>l</i>：<i>y</i>＝<i>x</i>+<i>b</i>．<i>b</i> 为何值时，圆上恰有三个点到直线 <i>l</i> 的距离都等于 1？</p>
-<figure class="fig" style="float:right;width:26%;margin:.2em 0 .4em .9em"><img src="img/s252d.png" alt="教材插图"><p class="figcap">（第 14 题）</p></figure>
+<figure class="fig" style="float:right;width:26%;margin:.2em 0 .4em .9em"><img src="img/s252d.webp" alt="教材插图"><p class="figcap">（第 14 题）</p></figure>
 <p class="sub">14．如图，圆 <i>x</i><sup>2</sup>+<i>y</i><sup>2</sup>＝8 内有一点 <i>P</i><sub>0</sub>(−1，2)，<i>A</i><i>B</i> 为过点 <i>P</i><sub>0</sub> 且倾斜角为 α 的弦．</p>
 <p class="sub">（1）当 α＝135° 时，求 <i>A</i><i>B</i> 的长．</p>
 <p class="sub">（2）是否存在弦 <i>A</i><i>B</i> 被点 <i>P</i><sub>0</sub> 平分？若存在，写出直线 <i>A</i><i>B</i> 的方程；若不存在，请说明理由．</p>

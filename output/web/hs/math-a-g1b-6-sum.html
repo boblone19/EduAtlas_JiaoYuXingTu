@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -749,7 +777,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <h1 class="sec">小结</h1>
 <div class="sec-meta">必修第二册 · 第六章 平面向量及其应用 · 教材 第 64–69 页</div>
 <p style="font-weight:700;margin:24px 0&nbsp;10px">一、本章知识结构</p>
-<figure class="fig" style="margin:14px 0&nbsp;4px"><img src="img/s6s-f1.png" style="width:412px" alt="教材插图"></figure>
+<figure class="fig" style="margin:14px 0&nbsp;4px"><img src="img/s6s-f1.webp" style="width:412px" alt="教材插图"></figure>
 <p style="font-weight:700;margin:24px 0&nbsp;10px">二、回顾与思考</p>
 <p>向量是刻画现实世界中“既有大小又有方向的量”的数学工具．本章我们类比数及其运算，学习了向量及其运算，以及向量运算的几何意义，并用向量方法解决了一些几何问题、物理问题，特别是用向量方法研究了任意三角形的边角关系，得到了正弦定理、余弦定理．其研究的内容、过程是：向量现实背景、几何背景→向量的概念→向量的运算和运算律→相关知识的联系→实际应用．</p>
 <p>我们通过分析位移、力、速度等了解了向量的实际背景，引入了向量概念．其中，位移是向量的最佳现实模型．定义向量概念时，我们首先明确了向量的内涵（大小、方向），并用有向线段表示向量，然后认识了单位向量、零向量等“特殊”向量，明确了两向量的平行、相等、共线等“特殊关系”．这里，明确数学对象的内涵及表示是定义一个数学对象的基本要求．</p>
@@ -760,7 +788,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>通过本章的学习我们发现，与集合是一种特殊的运算对象类似，向量也是一种不同于实数的运算对象，而向量运算与实数运算既有差别又有共性．在定义向量的运算法则，探索其相应的运算律时，我们总是类比数及其运算来发现和提出问题．因此，本章的学习对于提高我们对数学运算的认识水平，理解数学运算和逻辑推理的关系等，都有很大的帮助．</p>
 <p>用向量方法解决平面几何问题，其特色是仅用向量加法法则（称为“向量回路”）、向量数乘的意义及其运算律、向量数量积的意义和运算律（特别是相互垂直的向量数量积为 0），以及平面向量基本定理等 4 条基本法则、定理，与平面几何有大量基本事实、定理比较，向量法在解决某些几何问题时简捷得多．例如，利用“三角形回路” <span class="vec"><i>A</i><i>B</i></span>+<span class="vec"><i>B</i><i>C</i></span>=<span class="vec"><i>A</i><i>C</i></span> 和数量积，我们非常快捷地得到了余弦定理．</p>
 <p>平面向量及其运算与空间向量及其运算紧密联系，与数及其运算也直接相关，在其他学科（特别是物理）中也有广泛应用．这种联系我们可以用下面的框图表示．</p>
-<figure class="fig" style="margin:16px 0&nbsp;6px"><img src="img/s6s-f2.png" style="width:588px" alt="教材插图"></figure>
+<figure class="fig" style="margin:16px 0&nbsp;6px"><img src="img/s6s-f2.webp" style="width:588px" alt="教材插图"></figure>
 <p>请你带着下面的问题，复习一下全章的内容吧！</p>
 <p class="sub">1.向量的概念是什么？用有向线段如何表示一个向量？</p>
 <p class="sub">2.你能说说向量的加法、减法、向量的数乘运算、向量的数量积是如何定义的吗？</p>
@@ -808,7 +836,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">8.已知向量 <span class="vb">a</span>=(1，0)，<span class="vb">b</span>=(1，1)．当 λ 为何值时，<span class="vb">a</span>+λ<span class="vb">b</span> 与 <span class="vb">a</span> 垂直？</p>
 <p class="sub">9.已知向量 <span class="vb">a</span> 与 <span class="vb">b</span> 的夹角为 30°，|<span class="vb">a</span>|=√<span class="sq">3</span>，|<span class="vb">b</span>|=2，求 |<span class="vb">a</span>+<span class="vb">b</span>|，|<span class="vb">a</span>−<span class="vb">b</span>| 的值．</p>
 <p class="sub">10.如图，支座 <i>A</i> 受 <span class="vb">F</span><sub>1</sub>，<span class="vb">F</span><sub>2</sub> 两个力的作用，已知 <span class="vb">F</span><sub>1</sub> 与水平线成 θ 角，|<span class="vb">F</span><sub>1</sub>|=40 N，<span class="vb">F</span><sub>2</sub> 沿水平方向，|<span class="vb">F</span><sub>2</sub>|=70 N，<span class="vb">F</span><sub>1</sub> 与 <span class="vb">F</span><sub>2</sub> 的合力 <span class="vb">F</span> 的大小为 100 N，求 cos θ 以及 <span class="vb">F</span> 与 <span class="vb">F</span><sub>2</sub> 的夹角 β 的余弦值．</p>
-<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s6s-p10.png" style="width:250px" alt="教材插图"></figure>
+<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s6s-p10.webp" style="width:250px" alt="教材插图"></figure>
 <p class="figcap">（第 10 题）</p>
 <p class="sub">11.在△<i>ABC</i> 中，分别根据下列条件解三角形（角度精确到 1′，边长精确到 0.01 cm）：</p>
 <p class="sub">（1）<i>a</i>=12 cm，<i>b</i>=5 cm，<i>A</i>=120°；</p>
@@ -837,13 +865,13 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（2）若 <span class="vb">a</span>+<span class="vb">b</span>=<span class="vb">c</span>，<span class="vb">a</span>−<span class="vb">b</span>=<span class="vb">d</span>，则 |<span class="vb">a</span>|=|<span class="vb">b</span>|⇔<span class="vb">c</span>⊥<span class="vb">d</span>．</p>
 <p class="sub">15.已知△<i>P</i><sub>1</sub><i>P</i><sub>2</sub><i>P</i><sub>3</sub>，向量 <span class="vec"><i>O</i><i>P</i><sub>1</sub></span>，<span class="vec"><i>O</i><i>P</i><sub>2</sub></span>，<span class="vec"><i>O</i><i>P</i><sub>3</sub></span> 满足条件 <span class="vec"><i>O</i><i>P</i><sub>1</sub></span>+<span class="vec"><i>O</i><i>P</i><sub>2</sub></span>+<span class="vec"><i>O</i><i>P</i><sub>3</sub></span>=<b>0</b>，|<span class="vec"><i>O</i><i>P</i><sub>1</sub></span>|=|<span class="vec"><i>O</i><i>P</i><sub>2</sub></span>|=|<span class="vec"><i>O</i><i>P</i><sub>3</sub></span>|．求证：△<i>P</i><sub>1</sub><i>P</i><sub>2</sub><i>P</i><sub>3</sub> 是等边三角形．</p>
 <p class="sub">16.如图，已知 <span class="vec"><i>O</i><i>A</i></span>=<span class="vb">a</span>，<span class="vec"><i>O</i><i>B</i></span>=<span class="vb">b</span>，任意点 <i>M</i> 关于点 <i>A</i> 的对称点为 <i>S</i>，点 <i>S</i> 关于点 <i>B</i> 的对称点为 <i>N</i>，用 <span class="vb">a</span>，<span class="vb">b</span> 表示向量 <span class="vec"><i>M</i><i>N</i></span>．（本题可以运用信息技术发现规律）</p>
-<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s6s-p16.png" style="width:155px" alt="教材插图"></figure>
+<figure class="fig" style="margin:10px 0&nbsp;4px"><img src="img/s6s-p16.webp" style="width:155px" alt="教材插图"></figure>
 <p class="figcap">（第 16 题）</p>
 <p class="sub">17.一个人骑自行车由 <i>A</i> 地出发向东骑行了 9 km 到达 <i>B</i> 地，然后由 <i>B</i> 地向南偏东 30° 方向骑行了 6 km 到达 <i>C</i> 地，再从 <i>C</i> 地向北偏东 30° 骑行了 16 km 到达 <i>D</i> 地，求这个人由 <i>A</i> 地到 <i>D</i> 地的位移（角度精确到 1°）．</p>
 <p style="font-weight:700;margin:20px 0&nbsp;8px">拓广探索</p>
 <p class="sub">18.设计一种借助两个观察点 <i>C</i>，<i>D</i>（其中 <i>C</i>，<i>D</i> 之间的距离是 <i>d</i>）测量航船的航向与速度的方法．</p>
 <p class="sub">19.如图，直线 <i>l</i> 与△<i>ABC</i> 的边 <i>AB</i>，<i>AC</i> 分别相交于点 <i>D</i>，<i>E</i>．设 <i>AB</i>=<span class="vb">c</span>，<i>BC</i>=<span class="vb">a</span>，<i>CA</i>=<span class="vb">b</span>，∠<i>ADE</i>=θ，请用向量方法探究 θ 与△<i>ABC</i> 的边和角之间的等量关系．</p>
-<figure class="fig" style="margin:10px 0&nbsp;8px"><img src="img/s6s-p19.png" style="width:250px" alt="教材插图"></figure>
+<figure class="fig" style="margin:10px 0&nbsp;8px"><img src="img/s6s-p19.webp" style="width:250px" alt="教材插图"></figure>
 <p class="figcap">（第 19 题）</p>
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>

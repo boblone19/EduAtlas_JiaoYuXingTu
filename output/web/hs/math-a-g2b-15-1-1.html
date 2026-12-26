@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -349,6 +356,18 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
   padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
   background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
 .toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -811,7 +830,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>事实上，由 <i>k</i>＝<span class="frac"><span class="fn"><i>f</i>(1+Δ<i>x</i>)−<i>f</i>(1)</span><span class="fd">Δ<i>x</i></span></span>＝Δ<i>x</i>+2 可以直接看出，当 Δ<i>x</i> 无限趋近于 0 时，Δ<i>x</i>+2 无限趋近于 2．我们把 2 叫做“当 Δ<i>x</i> 无限趋近于 0 时，<i>k</i>＝<span class="frac"><span class="fn"><i>f</i>(1+Δ<i>x</i>)−<i>f</i>(1)</span><span class="fd">Δ<i>x</i></span></span> 的极限”，记为</p>
 <p class="eq"><span style="display:inline-block;vertical-align:-.38em;text-align:center;line-height:.95;margin:0 .1em 0 0"><span style="display:block;line-height:1">lim</span><span style="display:block;font-size:.58em;line-height:1;margin-top:-.05em">Δ<i>x</i>→0</span></span><span class="frac"><span class="fn"><i>f</i>(1+Δ<i>x</i>)−<i>f</i>(1)</span><span class="fd">Δ<i>x</i></span></span>＝2，</p>
 <p>从几何图形上看，当横坐标间隔 <span class="nw">|Δ<i>x</i>|</span> 无限变小时，点 <i>P</i> 无限趋近于点 <i>P</i><sub>0</sub>，于是割线 <i>P</i><sub>0</sub><i>P</i> 无限趋近于点 <i>P</i><sub>0</sub> 处的切线 <i>P</i><sub>0</sub><i>T</i>．这时，割线 <i>P</i><sub>0</sub><i>P</i> 的斜率 <i>k</i> 无限趋近于点 <i>P</i><sub>0</sub> 处的切线 <i>P</i><sub>0</sub><i>T</i> 的斜率 <i>k</i><sub>0</sub>．因此，切线 <i>P</i><sub>0</sub><i>T</i> 的斜率 <i>k</i><sub>0</sub>＝2．</p>
-<div class="box think"><div class="tag">思考</div><figure class="fig" style="float:right;width:40%;margin:.2em 0 .4em 1.4em"><img src="img/s511b.png" alt="教材插图"><p class="figcap">图 5.1-2</p></figure><p style="text-indent:2em">观察问题1中的函数 <i>h</i>(<i>t</i>)＝−4.9<i>t</i><sup>2</sup>+2.8<i>t</i>+11 的图象（图 5.1-2），平均速度</p><p class="eq" style="margin:.3em 0"><span style="border-top:1px solid currentColor;padding-top:.04em"><i>v</i></span>＝<span class="frac"><span class="fn"><i>h</i>(1+Δ<i>t</i>)−<i>h</i>(1)</span><span class="fd">(1+Δ<i>t</i>)−1</span></span></p><p style="text-indent:2em">的几何意义是什么？瞬时速度 <i>v</i>(1) 呢？</p></div>
+<div class="box think"><div class="tag">思考</div><figure class="fig" style="float:right;width:40%;margin:.2em 0 .4em 1.4em"><img src="img/s511b.webp" alt="教材插图"><p class="figcap">图 5.1-2</p></figure><p style="text-indent:2em">观察问题1中的函数 <i>h</i>(<i>t</i>)＝−4.9<i>t</i><sup>2</sup>+2.8<i>t</i>+11 的图象（图 5.1-2），平均速度</p><p class="eq" style="margin:.3em 0"><span style="border-top:1px solid currentColor;padding-top:.04em"><i>v</i></span>＝<span class="frac"><span class="fn"><i>h</i>(1+Δ<i>t</i>)−<i>h</i>(1)</span><span class="fd">(1+Δ<i>t</i>)−1</span></span></p><p style="text-indent:2em">的几何意义是什么？瞬时速度 <i>v</i>(1) 呢？</p></div>
 <div class="drill"><h2>练习</h2></div>
 <p class="sub">1．你认为应该怎样定义抛物线 <i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup> 在点 (<i>x</i><sub>0</sub>，<i>x</i><sub>0</sub><sup>2</sup>) 处的切线？试求抛物线 <i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup> 在点 (−1，1) 处切线的斜率．</p>
 <p class="sub">2．求抛物线 <i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup>+1 在点 (0，1) 处的切线方程．</p>

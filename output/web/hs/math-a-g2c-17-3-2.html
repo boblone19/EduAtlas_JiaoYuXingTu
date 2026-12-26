@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -742,7 +770,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="eq" style="text-align:center">E(<i>X</i>)＝8，E(<i>Y</i>)＝8．</p>
 <p>因为两个均值相等，所以根据均值不能区分这两名同学的射击水平．</p>
 <p>评价射击水平，除了要了解击中环数的均值外，还要考虑稳定性，即击中环数的离散程度．图 7.3-2 和图 7.3-3 分别是 <i>X</i> 和 <i>Y</i> 的概率分布图，比较两个图形，可以发现乙同学的射击成绩更集中于 8 环，即乙同学的射击成绩更稳定．</p>
-<div style="display:flex;justify-content:center;gap:34px;align-items:flex-start;margin:.6em 0 1.1em"><figure class="fig" style="flex:0 0 42%;margin:0"><img src="img/s731b.png" alt="教材插图"><p class="figcap">图 7.3-2</p></figure><figure class="fig" style="flex:0 0 42%;margin:0"><img src="img/s731c.png" alt="教材插图"><p class="figcap">图 7.3-3</p></figure></div>
+<div style="display:flex;justify-content:center;gap:34px;align-items:flex-start;margin:.6em 0 1.1em"><figure class="fig" style="flex:0 0 42%;margin:0"><img src="img/s731b.webp" alt="教材插图"><p class="figcap">图 7.3-2</p></figure><figure class="fig" style="flex:0 0 42%;margin:0"><img src="img/s731c.webp" alt="教材插图"><p class="figcap">图 7.3-3</p></figure></div>
 <div class="box think"><div class="tag">思考</div><p style="text-indent:2em">怎样定量刻画离散型随机变量取值的离散程度？</p></div>
 <p>我们知道，样本方差可以度量一组样本数据的离散程度，它是通过计算所有数据与样本均值的“偏差平方的平均值”来实现的．一个自然的问题是，随机变量的离散程度能否用可能取值与均值的“偏差平方的平均值”来度量呢？</p>
 <p>设离散型随机变量 <i>X</i> 的分布列如表 7.3-8 所示．</p>

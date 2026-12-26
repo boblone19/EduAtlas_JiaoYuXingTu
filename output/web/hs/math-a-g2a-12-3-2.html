@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -741,9 +769,9 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="sec-meta">选择性必修第一册 · 第二章 直线和圆的方程 · 教材 第 72–74 页</div>
 <p>我们知道，在各种几何量中，直线段的长度是最基本的．因此，在解析几何中，最基本的公式自然是用平面内两点的坐标表示这两点间距离的公式．</p>
 <div class="box explore"><div class="tag">探究</div><p>如图 2.3-2，已知平面内两点 <i>P</i><sub>1</sub>（<i>x</i><sub>1</sub>，<i>y</i><sub>1</sub>），<i>P</i><sub>2</sub>（<i>x</i><sub>2</sub>，<i>y</i><sub>2</sub>），如何求 <i>P</i><sub>1</sub>，<i>P</i><sub>2</sub> 间的距离 <span style="white-space:nowrap">|<span class="vec"><i>P</i><sub>1</sub><i>P</i><sub>2</sub></span>|</span>？</p></div>
-<figure class="fig" style="width:25%"><img src="img/s232a.png" alt="教材插图"><p class="figcap">图 2.3-2</p></figure>
+<figure class="fig" style="width:25%"><img src="img/s232a.webp" alt="教材插图"><p class="figcap">图 2.3-2</p></figure>
 <p>我们用平面向量的知识来解决．如图 2.3-3，由点 <i>P</i><sub>1</sub>（<i>x</i><sub>1</sub>，<i>y</i><sub>1</sub>），<i>P</i><sub>2</sub>（<i>x</i><sub>2</sub>，<i>y</i><sub>2</sub>），得</p>
-<figure class="fig" style="float:right;width:20%;margin:.2em 0 .4em .9em"><img src="img/s232b.png" alt="教材插图"><p class="figcap">图 2.3-3</p></figure>
+<figure class="fig" style="float:right;width:20%;margin:.2em 0 .4em .9em"><img src="img/s232b.webp" alt="教材插图"><p class="figcap">图 2.3-3</p></figure>
 <p class="eq"><span class="vec"><i>P</i><sub>1</sub><i>P</i><sub>2</sub></span>＝（<i>x</i><sub>2</sub>−<i>x</i><sub>1</sub>，<i>y</i><sub>2</sub>−<i>y</i><sub>1</sub>）．于是，</p>
 <p class="eq">|<span class="vec"><i>P</i><sub>1</sub><i>P</i><sub>2</sub></span>|＝√((<i>x</i><sub>2</sub>−<i>x</i><sub>1</sub>)<sup>2</sup>＋(<i>y</i><sub>2</sub>−<i>y</i><sub>1</sub>)<sup>2</sup>)．</p>
 <p>由此得到 <i>P</i><sub>1</sub>（<i>x</i><sub>1</sub>，<i>y</i><sub>1</sub>），<i>P</i><sub>2</sub>（<i>x</i><sub>2</sub>，<i>y</i><sub>2</sub>）两点间的距离公式</p>
@@ -763,7 +791,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="eq">|<i>PA</i>|＝√((1＋1)<sup>2</sup>＋(0−2)<sup>2</sup>)＝2√2．</p>
 <div class="example"><p><span class="no">例 4</span><span class="stem">用坐标法证明：平行四边形两条对角线的平方和等于两条邻边的平方和的两倍．</span></p></div>
 <p class="sol"><span class="lead">分析：</span>首先要建立适当的平面直角坐标系，用坐标表示有关的量，然后进行代数运算，最后把代数运算的结果“翻译”成几何关系．</p>
-<figure class="fig" style="float:right;width:20%;margin:.2em 0 .4em .9em"><img src="img/s232c.png" alt="教材插图"><p class="figcap">图 2.3-4</p></figure>
+<figure class="fig" style="float:right;width:20%;margin:.2em 0 .4em .9em"><img src="img/s232c.webp" alt="教材插图"><p class="figcap">图 2.3-4</p></figure>
 <p class="sol"><span class="lead">证明：</span>如图 2.3-4，四边形 <i>ABCD</i> 是平行四边形．以顶点 <i>A</i> 为原点，边 <i>AB</i> 所在直线为 <i>x</i> 轴，建立如图所示的平面直角坐标系．</p>
 <p>在 ▱<i>ABCD</i> 中，点 <i>A</i> 的坐标是（0，0），设点 <i>B</i> 的坐标为（<i>a</i>，0），点 <i>D</i> 的坐标为（<i>b</i>，<i>c</i>），由平行四边形的性质，得点 <i>C</i> 的坐标为（<i>a</i>＋<i>b</i>，<i>c</i>）．</p>
 <p>由两点间的距离公式，得</p>
@@ -777,7 +805,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div style="clear:both"></div>
 <div class="box think"><div class="tag">思考</div><p>在“平面向量及其应用”的学习中，我们用“向量法”证明过这个命题．你能回忆一下证明过程吗？比较“坐标法”和“向量法”，你有什么体会？</p></div>
 <p>上述利用“坐标法”解决平面几何问题的基本步骤可以概括为</p>
-<figure class="fig" style="width:100%"><img src="img/s232d.png" alt="教材插图"></figure>
+<figure class="fig" style="width:100%"><img src="img/s232d.webp" alt="教材插图"></figure>
 <div class="box think"><div class="tag">思考</div><p>根据例 4 的条件，你是否还有其他建立坐标系的方法？你能说说建立适当坐标系对证明的重要性吗？</p></div>
 <div class="drill"><h2>练习</h2></div>
 <p class="sub">1．求下列两点间的距离：</p>

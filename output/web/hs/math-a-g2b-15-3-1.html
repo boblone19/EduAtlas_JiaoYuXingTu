@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -725,7 +753,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="sec-meta">选择性必修第二册 · 第五章 一元函数的导数及其应用 · 教材 第 84–89 页</div>
 <div style="border-bottom:1px solid #e6e6ee;padding-bottom:1em;margin:0 0 1.6em"><p style="font-size:1.02em;font-weight:700;color:#55606e;margin:0 0 .6em">5.3　导数在研究函数中的应用</p><p class="intro">在必修第一册中，我们通过图象直观，利用不等式、方程等知识，研究了函数的单调性、周期性、奇偶性以及最大（小）值等性质．在本章前两节中，我们学习了导数的概念和运算，知道导数是关于瞬时变化率的数学表达，它定量地刻画了函数的局部变化．能否利用导数更加精确地研究函数的性质呢？本节我们就来讨论这个问题．</p></div>
 <p>我们先来研究前面学习过的跳水问题．</p>
-<div class="box think"><div class="tag">思考</div><p style="text-indent:2em">图 5.3-1(1) 是某跳水运动员的重心相对于水面的高度 <i>h</i> 随时间 <i>t</i> 变化的函数 <i>h</i>(<i>t</i>)＝−4.9<i>t</i><sup>2</sup>+2.8<i>t</i>+11 的图象，图 5.3-1(2) 是跳水运动员的速度 <i>v</i> 随时间 <i>t</i> 变化的函数 <i>v</i>(<i>t</i>)＝<i>h</i>′(<i>t</i>)＝−9.8<i>t</i>+2.8 的图象．<i>a</i>＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">2</span><span class="fd">7</span></span>，<i>b</i> 是函数 <i>h</i>(<i>t</i>) 的零点．</p><figure class="fig in" style="width:56%;margin:14px auto 0"><img src="img/s531a.png" alt="教材插图"><p class="figcap in">图 5.3-1</p></figure><p style="text-indent:2em;margin:6px 0 2px">运动员从起跳到最高点，以及从最高点入水这两段时间的运动状态有什么区别？如何从数学上刻画这种区别？</p></div>
+<div class="box think"><div class="tag">思考</div><p style="text-indent:2em">图 5.3-1(1) 是某跳水运动员的重心相对于水面的高度 <i>h</i> 随时间 <i>t</i> 变化的函数 <i>h</i>(<i>t</i>)＝−4.9<i>t</i><sup>2</sup>+2.8<i>t</i>+11 的图象，图 5.3-1(2) 是跳水运动员的速度 <i>v</i> 随时间 <i>t</i> 变化的函数 <i>v</i>(<i>t</i>)＝<i>h</i>′(<i>t</i>)＝−9.8<i>t</i>+2.8 的图象．<i>a</i>＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">2</span><span class="fd">7</span></span>，<i>b</i> 是函数 <i>h</i>(<i>t</i>) 的零点．</p><figure class="fig in" style="width:56%;margin:14px auto 0"><img src="img/s531a.webp" alt="教材插图"><p class="figcap in">图 5.3-1</p></figure><p style="text-indent:2em;margin:6px 0 2px">运动员从起跳到最高点，以及从最高点入水这两段时间的运动状态有什么区别？如何从数学上刻画这种区别？</p></div>
 <p>观察图象可以发现：</p>
 <p>（1）从起跳到最高点，运动员的重心处于上升状态，离水面的高度 <i>h</i> 随时间 <i>t</i> 的增加而增加，即 <i>h</i>(<i>t</i>) 单调递增．相应地，<i>v</i>(<i>t</i>)＝<i>h</i>′(<i>t</i>)＞0．</p>
 <p>（2）从最高点到入水，运动员的重心处于下降状态，离水面的高度 <i>h</i> 随时间 <i>t</i> 的增加而减小，即 <i>h</i>(<i>t</i>) 单调递减．相应地，<i>v</i>(<i>t</i>)＝<i>h</i>′(<i>t</i>)＜0．</p>
@@ -734,8 +762,8 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>当 <i>t</i>∈(0, <i>a</i>) 时，<i>h</i>′(<i>t</i>)＞0，函数 <i>h</i>(<i>t</i>) 的图象是“上升”的，函数 <i>h</i>(<i>t</i>) 在 (0, <i>a</i>) 内单调递增；</p>
 <p>当 <i>t</i>∈(<i>a</i>, <i>b</i>) 时，<i>h</i>′(<i>t</i>)＜0，函数 <i>h</i>(<i>t</i>) 的图象是“下降”的，函数 <i>h</i>(<i>t</i>) 在 (<i>a</i>, <i>b</i>) 内单调递减．</p>
 <p>这种情况是否具有一般性呢？</p>
-<div class="box observe"><div class="tag">观察</div><p style="text-indent:2em">观察下面一些函数的图象（图 5.3-2），探讨函数的单调性与导数的正负的关系．</p><figure class="fig in" style="width:100%;margin:14px auto 0"><img src="img/s531b.png" alt="教材插图"><p class="figcap in">图 5.3-2</p></figure></div>
-<figure class="fig" style="float:right;width:27%;margin:6px 0 10px 22px"><img src="img/s531c.png" alt="教材插图"><p class="figcap">图 5.3-3</p></figure>
+<div class="box observe"><div class="tag">观察</div><p style="text-indent:2em">观察下面一些函数的图象（图 5.3-2），探讨函数的单调性与导数的正负的关系．</p><figure class="fig in" style="width:100%;margin:14px auto 0"><img src="img/s531b.webp" alt="教材插图"><p class="figcap in">图 5.3-2</p></figure></div>
+<figure class="fig" style="float:right;width:27%;margin:6px 0 10px 22px"><img src="img/s531c.webp" alt="教材插图"><p class="figcap">图 5.3-3</p></figure>
 <p>如图 5.3-3，导数 <i>f</i>′(<i>x</i><sub>0</sub>) 表示函数 <i>y</i>＝<i>f</i>(<i>x</i>) 的图象在点 <span class=nw>(<i>x</i><sub>0</sub>, <i>f</i>(<i>x</i><sub>0</sub>))</span> 处的切线的斜率．可以发现：</p>
 <p>在 <i>x</i>＝<i>x</i><sub>0</sub> 处，<i>f</i>′(<i>x</i><sub>0</sub>)＞0，切线是“左下右上”的上升式，函数 <i>f</i>(<i>x</i>) 的图象也是上升的，函数 <i>f</i>(<i>x</i>) 在 <i>x</i>＝<i>x</i><sub>0</sub> 附近单调递增；</p>
 <p>在 <i>x</i>＝<i>x</i><sub>1</sub> 处，<i>f</i>′(<i>x</i><sub>1</sub>)＜0，切线是“左上右下”的下降式，函数 <i>f</i>(<i>x</i>) 的图象也是下降的，函数 <i>f</i>(<i>x</i>) 在 <i>x</i>＝<i>x</i><sub>1</sub> 附近单调递减．</p>
@@ -750,7 +778,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sol"><span class="lead">解：</span>（1）因为 <i>f</i>(<i>x</i>)＝<i>x</i><sup>3</sup>+3<i>x</i>，所以</p>
 <p class="eq"><i>f</i>′(<i>x</i>)＝3<i>x</i><sup>2</sup>+3＝3(<i>x</i><sup>2</sup>+1)＞0，</p>
 <p>所以，函数 <i>f</i>(<i>x</i>)＝<i>x</i><sup>3</sup>+3<i>x</i> 在 <b>R</b> 上单调递增，如图 5.3-4(1) 所示．</p>
-<figure class="fig" style="width:82%;margin:16px auto"><img src="img/s531d.png" alt="教材插图"><p class="figcap">图 5.3-4</p></figure>
+<figure class="fig" style="width:82%;margin:16px auto"><img src="img/s531d.webp" alt="教材插图"><p class="figcap">图 5.3-4</p></figure>
 <p>（2）因为 <i>f</i>(<i>x</i>)＝sin <i>x</i>−<i>x</i>，<i>x</i>∈(0, π)，所以</p>
 <p class="eq"><i>f</i>′(<i>x</i>)＝cos <i>x</i>−1＜0，</p>
 <p>所以，函数 <i>f</i>(<i>x</i>)＝sin <i>x</i>−<i>x</i> 在 (0, π) 内单调递减，如图 5.3-4(2) 所示．</p>
@@ -762,7 +790,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p style="text-indent:2em;margin:3px 0">当 <i>x</i>＜1，或 <i>x</i>＞4 时，<i>f</i>′(<i>x</i>)＜0；</p>
 <p style="text-indent:2em;margin:3px 0">当 <i>x</i>＝1，或 <i>x</i>＝4 时，<i>f</i>′(<i>x</i>)＝0；</p>
 <p>试画出函数 <i>f</i>(<i>x</i>) 图象的大致形状．</p>
-<figure class="fig" style="float:right;width:22%;margin:2px 0 10px 18px"><img src="img/s531e.png" alt="教材插图"><p class="figcap">图 5.3-5</p></figure>
+<figure class="fig" style="float:right;width:22%;margin:2px 0 10px 18px"><img src="img/s531e.webp" alt="教材插图"><p class="figcap">图 5.3-5</p></figure>
 <p class="sol"><span class="lead">解：</span>当 1＜<i>x</i>＜4 时，<i>f</i>′(<i>x</i>)＞0，可知 <i>f</i>(<i>x</i>) 在区间 (1, 4) 内单调递增；</p>
 <p>当 <i>x</i>＜1，或 <i>x</i>＞4 时，<i>f</i>′(<i>x</i>)＜0，可知 <i>f</i>(<i>x</i>) 在区间 (−∞, 1) 和 (4, +∞) 上都单调递减；</p>
 <p>当 <i>x</i>＝1，或 <i>x</i>＝4 时，<i>f</i>′(<i>x</i>)＝0，这两点比较特殊，我们称它们为“稳定点”．</p>
@@ -770,7 +798,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div style="clear:both"></div>
 <div class="box think"><div class="tag">思考</div><p style="text-indent:2em">请同学们回顾一下函数单调性的定义，并思考某个区间上单调的函数 <i>y</i>＝<i>f</i>(<i>x</i>) 的平均变化率的几何意义与 <i>f</i>′(<i>x</i>) 正负的关系．</p></div>
 <div class="drill"><h2>练习</h2></div>
-<figure class="fig" style="float:right;width:22%;margin:0 0 8px 18px"><img src="img/s531q3a.png" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
+<figure class="fig" style="float:right;width:22%;margin:0 0 8px 18px"><img src="img/s531q3a.webp" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
 <p class="sub">1. 判断下列函数的单调性：</p>
 <p class="sub">（1）<i>f</i>(<i>x</i>)＝<i>x</i><sup>2</sup>−2<i>x</i>+4；　　（2）<i>f</i>(<i>x</i>)＝e<sup><i>x</i></sup>−<i>x</i>．</p>
 <p class="sub">2. 利用导数讨论二次函数 <i>f</i>(<i>x</i>)＝<i>a</i><i>x</i><sup>2</sup>+<i>b</i><i>x</i>+<i>c</i> 的单调区间．</p>
@@ -785,7 +813,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p><i>x</i>＝−1 和 <i>x</i>＝2 把函数定义域划分成三个区间，<i>f</i>′(<i>x</i>) 在各区间上的正负，以及 <i>f</i>(<i>x</i>) 的单调性如表 5.3-1 所示．</p>
 <p class="tabcap" style="text-align:center;text-indent:0;margin:16px 0 0">表 5.3-1</p>
 <table class="ntab t51" style="width:86%;margin:6px auto 18px"><colgroup><col style="width:12%"><col style="width:18%"><col style="width:12%"><col style="width:18%"><col style="width:12%"><col style="width:18%"></colgroup><thead><tr><th></th><th>(−∞, −1)</th><th>−1</th><th>(−1, 2)</th><th>2</th><th>(2, +∞)</th></tr></thead><tbody><tr><th><i>f</i>′(<i>x</i>)</th><td>+</td><td>0</td><td>−</td><td>0</td><td>+</td></tr><tr><th><i>f</i>(<i>x</i>)</th><td>单调递增</td><td><i>f</i>(−1)＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">13</span><span class="fd">6</span></span></td><td>单调递减</td><td><i>f</i>(2)＝−<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">7</span><span class="fd">3</span></span></td><td>单调递增</td></tr></tbody></table>
-<figure class="fig" style="float:right;width:40%;margin:4px 0 10px 20px"><img src="img/s531f.png" alt="教材插图"><p class="figcap">图 5.3-6</p></figure>
+<figure class="fig" style="float:right;width:40%;margin:4px 0 10px 20px"><img src="img/s531f.webp" alt="教材插图"><p class="figcap">图 5.3-6</p></figure>
 <p>所以，<i>f</i>(<i>x</i>) 的单调增区间是 (−∞, −1) 和 (2, +∞)，单调递减区间是 (−1, 2)，如图 5.3-6 所示．</p>
 <aside class="note" style="background:#fdf3e3;border:1px solid #f0dfc0;border-radius:10px"><p>如果不用导数的方法，直接运用单调性的定义，你如何求解本题？运算过程麻烦吗？你有什么体会？</p></aside>
 <div style="clear:both"></div>
@@ -795,11 +823,11 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>第 3 步，用 <i>f</i>′(<i>x</i>) 的零点将 <i>f</i>(<i>x</i>) 的定义域划分为若干个区间，列表给出 <i>f</i>′(<i>x</i>) 在各区间上的正负，由此得出函数 <i>y</i>＝<i>f</i>(<i>x</i>) 在定义域内的单调性．</p>
 <div class="box explore"><div class="tag">探究</div><p style="text-indent:2em">研究对数函数 <i>y</i>＝ln <i>x</i> 与幂函数 <i>y</i>＝<i>x</i><sup>3</sup> 在区间 (0, +∞) 上增长快慢的情况．</p></div>
 <p>对数函数 <i>y</i>＝ln <i>x</i> 的导数为 <i>y</i>′＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">1</span><span class="fd"><i>x</i></span></span>＞0（<i>x</i>∈(0, +∞)），所以 <i>y</i>＝ln <i>x</i> 在区间 (0, +∞) 上单调递增．当 <i>x</i> 越来越大时，<i>y</i>′＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">1</span><span class="fd"><i>x</i></span></span> 越来越小，所以函数 <i>y</i>＝ln <i>x</i> 递增得越来越慢，图象上升得越来越“平缓”（如图 5.3-7(1)）．</p>
-<figure class="fig" style="width:52%;margin:16px auto"><img src="img/s531g.png" alt="教材插图"><p class="figcap">图 5.3-7</p></figure>
+<figure class="fig" style="width:52%;margin:16px auto"><img src="img/s531g.webp" alt="教材插图"><p class="figcap">图 5.3-7</p></figure>
 <p>幂函数 <i>y</i>＝<i>x</i><sup>3</sup> 的导数为 <i>y</i>′＝3<i>x</i><sup>2</sup>＞0（<i>x</i>∈(0, +∞)），所以 <i>y</i>＝<i>x</i><sup>3</sup> 在区间 (0, +∞) 上单调递增．当 <i>x</i> 越来越大时，<i>y</i>′＝3<i>x</i><sup>2</sup> 越来越大，所以函数 <i>y</i>＝<i>x</i><sup>3</sup> 递增得越来越快，图象上升得越来越“陡峭”（如图 5.3-7(2)）．</p>
 <p>一般地，如果一个函数在某一范围内导数的绝对值较大，那么函数在这个范围内变化得较快，这时函数的图象就比较“陡峭”（向上或向下）；反之，函数在这个范围内变化得较慢，函数的图象就比较“平缓”．</p>
 <div class="example"><p><span class="no">例 4</span><span class="stem">设 <i>x</i>＞0，<i>f</i>(<i>x</i>)＝ln <i>x</i>，<i>g</i>(<i>x</i>)＝1−<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">1</span><span class="fd"><i>x</i></span></span>，两个函数的图象如图 5.3-8 所示．判断 <i>f</i>(<i>x</i>)，<i>g</i>(<i>x</i>) 的图象与 C<sub>1</sub>，C<sub>2</sub> 之间的对应关系．</span></p></div>
-<figure class="fig" style="float:right;width:26%;margin:4px 0 10px 20px"><img src="img/s531h.png" alt="教材插图"><p class="figcap">图 5.3-8</p></figure>
+<figure class="fig" style="float:right;width:26%;margin:4px 0 10px 20px"><img src="img/s531h.webp" alt="教材插图"><p class="figcap">图 5.3-8</p></figure>
 <p class="sol"><span class="lead">解：</span>因为 <i>f</i>(<i>x</i>)＝ln <i>x</i>，<i>g</i>(<i>x</i>)＝1−<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">1</span><span class="fd"><i>x</i></span></span>，所以</p>
 <p class="eq"><i>f</i>′(<i>x</i>)＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">1</span><span class="fd"><i>x</i></span></span>，<i>g</i>′(<i>x</i>)＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">1</span><span class="fd"><i>x</i><sup>2</sup></span></span>．</p>
 <p>当 <i>x</i>＝1 时，<i>f</i>′(<i>x</i>)＝<i>g</i>′(<i>x</i>)＝1；</p>
@@ -809,7 +837,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>所以，<i>f</i>(<i>x</i>)，<i>g</i>(<i>x</i>) 的图象依次是图 5.3-8 中的 C<sub>2</sub>，C<sub>1</sub>．</p>
 <div style="clear:both"></div>
 <div class="drill"><h2>练习</h2></div>
-<figure class="fig" style="float:right;width:24%;margin:0 0 8px 18px"><img src="img/s531q3b.png" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
+<figure class="fig" style="float:right;width:24%;margin:0 0 8px 18px"><img src="img/s531q3b.webp" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
 <p class="sub">1. 判断下列函数的单调性，并求出单调区间：</p>
 <p class="sub">（1）<i>f</i>(<i>x</i>)＝3<i>x</i>−<i>x</i><sup>3</sup>；　　（2）<i>f</i>(<i>x</i>)＝<i>x</i><sup>3</sup>−<i>x</i><sup>2</sup>−<i>x</i>．</p>
 <p class="sub">2. 证明函数 <i>f</i>(<i>x</i>)＝2<i>x</i><sup>3</sup>−6<i>x</i><sup>2</sup>+7 在区间 (0, 2) 内单调递减．</p>

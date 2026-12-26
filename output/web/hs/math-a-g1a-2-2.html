@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -753,7 +781,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>只要把上述过程倒过来，就能直接推出基本不等式了．</p>
 <div class="box explore"><div class="tag">探究</div>
 <p>在图2.2-1中，AB是圆的直径，点C是AB上一点，AC=a，BC=b.过点C作垂直于AB的弦DE，连接AD，BD.你能利用这个图形，得出基本不等式的几何解释吗？</p>
-<figure class="fig"><img src="img/fig-p52-430-114.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p52-430-114.webp" alt="教材插图"></figure>
 <p class="figcap">图 2.2-1</p>
 </div>
 <p>如图2.2-1，可证△ACD∽△DCB，因而CD=√(ab).由于CD小于或等于圆的半径，用不等式表示为√(ab)≤<span class="frac"><span class="fn">a+b</span><span class="fd">2</span></span>．显然，当且仅当点C与圆心重合，即当a=b时，上述不等式的等号成立．</p>
@@ -787,7 +815,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>由 √(xy)≤<span class="frac"><span class="fn">x+y</span><span class="fd">2</span></span>=128=9，可得xy≤81，当且仅当x=y=9时，上式等号成立．</p>
 <p>因此，当这个矩形菜园是边长为9m的正方形时，菜园的面积最大，最大面积是81m<sup>2</sup>．</p>
 <div class="example"><p><span class="no">例4</span><span class="stem">某工厂要建造一个长方体形无盖贮水池，其容积为4800m<sup>3</sup>，深为3m.如果池底每平方米的造价为150元，池壁每平方米的造价为120元，那么怎样设计水池能使总造价最低？最低总造价是多少？</span></p></div>
-<figure class="fig"><img src="img/fig-p54-401-586.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/fig-p54-401-586.webp" alt="教材插图"></figure>
 <p>分析：贮水池呈长方体形，它的高是3m，池底的边长没有确定．如果池底的边长确定了，那么水池的总造价也就确定了．因此，应当考察池底的边长取什么值时，水池的总造价最低．</p>
 <p class="sol"><span class="lead">解：</span>设贮水池池底的相邻两条边的边长分别为xm，ym，水池的总造价为z元．根据题意，有z=150×<span class="frac"><span class="fn">4800</span><span class="fd">3</span></span>+120（2×3x+2×3y）</p>
 <p>=240000+720（x+y）.</p>

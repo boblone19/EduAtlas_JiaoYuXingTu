@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -740,7 +768,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <h1 class="sec">小结</h1>
 <div class="sec-meta">选择性必修第一册 · 第二章 直线和圆的方程 · 教材 第 100–103 页</div>
 <h2 class="sub">一、本章知识结构</h2>
-<figure class="fig"><img src="img/s12s1.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s12s1.webp" alt="教材插图"></figure>
 <h2 class="sub">二、回顾与思考</h2>
 <p>本章在平面直角坐标系中探究确定直线、圆的几何要素，并利用坐标表示这些几何要素，进而得到直线、圆上的点的坐标所满足的关系式，建立直线的方程、圆的方程；通过它们的方程，用代数方法研究有关几何问题，包括两条直线的位置关系，特别是两条直线的平行与垂直，两条直线的交点坐标，各种距离问题，以及直线与圆、圆与圆的位置关系等．在研究和解决这些问题的过程中，我们可以不断体会解析几何的基本思想方法——坐标法．</p>
 <p>坐标法是研究和解决几何问题的重要方法，它建立了几何与代数间的联系，体现了数形结合的思想方法．用坐标法解决平面几何问题的“三步曲”是：</p>
@@ -748,7 +776,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">第二步：通过代数运算，解决代数问题；</p>
 <p class="sub">第三步：把代数运算的结果“翻译”成几何结论．</p>
 <p>坐标法、综合法、向量法都是研究平面图形的重要方法．这些方法可以推广到空间中．</p>
-<figure class="fig"><img src="img/s12s2.png" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s12s2.webp" alt="教材插图"></figure>
 <p>请你带着下面的问题，复习一下全章内容吧！</p>
 <p class="sub">1．在直角坐标系中，我们是如何探索确定直线位置的几何要素的？它与平面几何中确定直线位置的几何要素有什么差异？</p>
 <p class="sub">2．直线的倾斜程度、倾斜角、斜率三者之间有什么关系？如何用直线上两点的坐标表示这条直线的斜率？直线的方向向量在刻画直线的倾斜角、斜率方面有什么作用？</p>

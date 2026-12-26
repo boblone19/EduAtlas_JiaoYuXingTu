@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -743,13 +771,13 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>在平面向量中，我们以平面直角坐标系中与 <span class="vb">x</span> 轴、<span class="vb">y</span> 轴方向相同的两个单位向量 <span class="vb">i</span>，<span class="vb">j</span> 为基底，建立了向量的坐标与点的坐标的一一对应关系，从而把平面向量的运算化归为数的运算．类似地，为了把空间向量的运算化归为数的运算，能否利用空间向量基本定理和空间的单位正交基底，建立空间直角坐标系，进而建立空间向量的坐标与空间点的坐标的一一对应呢？下面我们就来研究这个问题．</p>
 <p>我们知道，平面直角坐标系由平面内两条互相垂直、原点重合的数轴组成．利用单位正交基底概念，我们还可以这样理解平面直角坐标系：如图 1.3-1，在平面内选定一点 <i>O</i> 和一个单位正交基底｛<span class="vb">i</span>，<span class="vb">j</span>｝，以 <i>O</i> 为原点，分别以 <span class="vb">i</span>，<span class="vb">j</span> 的方向为正方向、以它们的长为单位长度建立两条数轴：<span class="vb">x</span> 轴、<span class="vb">y</span> 轴，那么我们就建立了一个平面直角坐标系．</p>
 <p>类似地，在空间选定一点 <i>O</i> 和一个单位正交基底｛<span class="vb">i</span>，<span class="vb">j</span>，<span class="vb">k</span>｝（图 1.3-2）．以点 <i>O</i> 为原点，分别以 <span class="vb">i</span>，<span class="vb">j</span>，<span class="vb">k</span> 的方向为正方向、以它们的长为单位长度建立三条数轴：<span class="vb">x</span> 轴、<span class="vb">y</span> 轴、<span class="vb">z</span> 轴，它们都叫做坐标轴．这时我们就建立了一个空间直角坐标系 <i>O</i><span class="vb">x</span><span class="vb">y</span><span class="vb">z</span>，<i>O</i> 叫做原点，<span class="vb">i</span>，<span class="vb">j</span>，<span class="vb">k</span> 都叫做坐标向量，通过每两条坐标轴的平面叫做坐标平面，分别称为 <i>O</i><span class="vb">x</span><span class="vb">y</span> 平面，<i>O</i><span class="vb">y</span><span class="vb">z</span> 平面，<i>O</i><span class="vb">z</span><span class="vb">x</span> 平面，它们把空间分成八个部分．</p>
-<div class="fig2"><figure class="fig"><img src="img/s131a.png" alt="教材插图"><p class="figcap">图 1.3-1</p></figure><figure class="fig"><img src="img/s131b.png" alt="教材插图"><p class="figcap">图 1.3-2</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s131a.webp" alt="教材插图"><p class="figcap">图 1.3-1</p></figure><figure class="fig"><img src="img/s131b.webp" alt="教材插图"><p class="figcap">图 1.3-2</p></figure></div>
 <p>画空间直角坐标系 <i>O</i><span class="vb">x</span><span class="vb">y</span><span class="vb">z</span> 时，一般使 ∠<span class="vb">x</span><i>O</i><span class="vb">y</span>=135°（或 45°），∠<span class="vb">y</span><i>O</i><span class="vb">z</span>=90°．在空间直角坐标系中，让右手拇指指向 <span class="vb">x</span> 轴的正方向，食指指向 <span class="vb">y</span> 轴的正方向，如果中指指向 <span class="vb">z</span> 轴的正方向，则称这个坐标系为右手直角坐标系．本书建立的坐标系都是右手直角坐标系．</p>
 <div class="box think"><div class="tag">思考</div><p>在平面直角坐标系中，每一个点和向量都可用一对有序实数（即它的坐标）表示．对空间直角坐标系中的每一个点和向量，是否也有类似的表示呢？</p></div>
 <p>在空间直角坐标系 <i>O</i><span class="vb">x</span><span class="vb">y</span><span class="vb">z</span> 中（图 1.3-3），<span class="vb">i</span>，<span class="vb">j</span>，<span class="vb">k</span> 为坐标向量，对空间任意一点 <i>A</i>，对应一个向量 <span class="vec"><i>O</i><i>A</i></span>，且点 <i>A</i> 的位置由向量 <span class="vec"><i>O</i><i>A</i></span> 唯一确定，由空间向量基本定理，存在唯一的有序实数组 （<span class="vb">x</span>，<span class="vb">y</span>，<span class="vb">z</span>），使</p>
 <p class="eq"><span class="vec"><i>O</i><i>A</i></span><i>=</i><span class="vb">x</span><span class="vb">i</span><i>+</i><span class="vb">y</span><span class="vb">j</span><i>+</i><span class="vb">z</span><span class="vb">k</span></p>
 <p>在单位正交基底｛<span class="vb">i</span>，<span class="vb">j</span>，<span class="vb">k</span>｝下与向量 <span class="vec"><i>O</i><i>A</i></span> 对应的有序实数组 （<span class="vb">x</span>，<span class="vb">y</span>，<span class="vb">z</span>），叫做点 <i>A</i> 在空间直角坐标系中的坐标，记作 <i>A</i>（<span class="vb">x</span>，<span class="vb">y</span>，<span class="vb">z</span>），其中 <span class="vb">x</span> 叫做点 <i>A</i> 的横坐标，<span class="vb">y</span> 叫做点 <i>A</i> 的纵坐标，<span class="vb">z</span> 叫做点 <i>A</i> 的竖坐标．</p>
-<div class="fig2"><figure class="fig"><img src="img/s131c.png" alt="教材插图"><p class="figcap">图 1.3-3</p></figure><figure class="fig"><img src="img/s131d.png" alt="教材插图"><p class="figcap">图 1.3-4</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s131c.webp" alt="教材插图"><p class="figcap">图 1.3-3</p></figure><figure class="fig"><img src="img/s131d.webp" alt="教材插图"><p class="figcap">图 1.3-4</p></figure></div>
 <p>在空间直角坐标系 <i>O</i><span class="vb">x</span><span class="vb">y</span><span class="vb">z</span> 中，给定向量 <span class="vb">a</span>，作 <span class="vec"><i>O</i><i>A</i></span>=<span class="vb">a</span>（图 1.3-4）．由空间向量基本定理，存在唯一的有序实数组 （<span class="vb">x</span>，<span class="vb">y</span>，<span class="vb">z</span>），使</p>
 <p class="eq"><span class="vb">a</span><i>=</i><span class="vb">x</span><span class="vb">i</span><i>+</i><span class="vb">y</span><span class="vb">j</span><i>+</i><span class="vb">z</span><span class="vb">k</span></p>
 <p>有序实数组 （<span class="vb">x</span>，<span class="vb">y</span>，<span class="vb">z</span>） 叫做 <span class="vb">a</span> 在空间直角坐标系 <i>O</i><span class="vb">x</span><span class="vb">y</span><span class="vb">z</span> 中的坐标，上式可简记作 <span class="vb">a</span><i>=</i>（<span class="vb">x</span>，<span class="vb">y</span>，<span class="vb">z</span>）．这样，在空间直角坐标系中，空间中的点和向量都可以用三个有序实数表示．</p>
@@ -758,9 +786,9 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>事实上，如图 1.3-5，过点 <i>A</i> 分别作垂直于 <span class="vb">x</span> 轴、<span class="vb">y</span> 轴和 <span class="vb">z</span> 轴的平面，依次交 <span class="vb">x</span> 轴、<span class="vb">y</span> 轴和 <span class="vb">z</span> 轴于点 <i>B</i>，<i>C</i> 和 <i>D</i>．</p>
 <aside class="note">你能给出证明吗？</aside>
 <p>可以证明 <span class="vec"><i>O</i><i>A</i></span> 在 <span class="vb">x</span> 轴、<span class="vb">y</span> 轴、<span class="vb">z</span> 轴上的投影向量分别为 <span class="vec"><i>O</i><i>B</i></span>，<span class="vec"><i>O</i><i>C</i></span>，<span class="vec"><i>O</i><i>D</i></span>，且 <span class="vec"><i>O</i><i>A</i></span><i>=</i><span class="vec"><i>O</i><i>B</i></span><i>+</i><span class="vec"><i>O</i><i>C</i></span><i>+</i><span class="vec"><i>O</i><i>D</i></span>．设点 <i>B</i>，<i>C</i> 和 <i>D</i> 在 <span class="vb">x</span> 轴、<span class="vb">y</span> 轴和 <span class="vb">z</span> 轴上的坐标分别是 <span class="vb">x</span>，<span class="vb">y</span> 和 <span class="vb">z</span>，那么点 <i>A</i>（向量 <span class="vec"><i>O</i><i>A</i></span>）的坐标为 （<span class="vb">x</span>，<span class="vb">y</span>，<span class="vb">z</span>）．</p>
-<figure class="fig sm"><img src="img/s131e.png" alt="教材插图"><p class="figcap">图 1.3-5</p></figure>
+<figure class="fig sm"><img src="img/s131e.webp" alt="教材插图"><p class="figcap">图 1.3-5</p></figure>
 <div class="example"><p><span class="no">例 1</span><span class="stem">如图 1.3-6，在长方体 <span class="vec"><i>O</i><i>A</i><i>B</i><i>C</i><i>-</i><i>D</i><i>′</i><i>A</i><i>′</i><i>B</i><i>′</i><i>C</i><i>′</i></span> 中，<span class="vec"><i>O</i><i>A</i></span><i>=</i>3，<span class="vec"><i>O</i><i>C</i></span><i>=</i>4，<span class="vec"><i>O</i><i>D</i><i>′</i></span><i>=</i>2，以｛<span class="frac"><span class="fn">1</span><span class="fd">3</span></span><span class="vec"><i>O</i><i>A</i></span>，<span class="frac"><span class="fn">1</span><span class="fd">4</span></span><span class="vec"><i>O</i><i>C</i></span>，<span class="frac"><span class="fn">1</span><span class="fd">2</span></span><span class="vec"><i>O</i><i>D</i><i>′</i></span>｝为单位正交基底，建立如图所示的空间直角坐标系 <i>O</i><span class="vb">x</span><span class="vb">y</span><span class="vb">z</span>．</span></p></div>
-<figure class="fig sm"><img src="img/s131f.png" alt="教材插图"><p class="figcap">图 1.3-6</p></figure>
+<figure class="fig sm"><img src="img/s131f.webp" alt="教材插图"><p class="figcap">图 1.3-6</p></figure>
 <p class="sub">（1）写出 <span class="vec"><i>D</i><i>′</i></span>，<i>C</i>，<span class="vec"><i>A</i><i>′</i></span>，<span class="vec"><i>B</i><i>′</i></span> 四点的坐标；</p>
 <p class="sub">（2）写出向量 <span class="vec"><i>A</i><i>′</i><i>B</i><i>′</i></span>，<span class="vec"><i>B</i><i>′</i><i>B</i></span>，<span class="vec"><i>A</i><i>′</i><i>C</i><i>′</i></span>，<span class="vec"><i>A</i><i>C</i><i>′</i></span> 的坐标．</p>
 <p class="sol">解：（1）点 <span class="vec"><i>D</i><i>′</i></span> 在 <span class="vb">z</span> 轴上，且 <span class="vec"><i>O</i><i>D</i><i>′</i></span><i>=</i>2，所以 <span class="vec"><i>O</i><i>D</i><i>′</i></span><i>=</i>0<span class="vb">i</span><i>+</i>0<span class="vb">j</span><i>+</i>2<span class="vb">k</span>．所以点 <span class="vec"><i>D</i><i>′</i></span> 的坐标是 （0，0，2）．</p>
@@ -779,7 +807,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>3．在长方体 <span class="vec"><i>O</i><i>A</i><i>B</i><i>C</i><i>-</i><i>D</i><i>′</i><i>A</i><i>′</i><i>B</i><i>′</i><i>C</i><i>′</i></span> 中，<span class="vec"><i>O</i><i>A</i></span><i>=</i>3，<span class="vec"><i>O</i><i>C</i></span><i>=</i>4，<span class="vec"><i>O</i><i>D</i><i>′</i></span><i>=</i>3，<span class="vec"><i>A</i><i>′</i><i>C</i><i>′</i></span> 与 <span class="vec"><i>B</i><i>′</i><i>D</i><i>′</i></span> 相交于点 <i>P</i>，建立如图所示的空间直角坐标系 <i>O</i><span class="vb">x</span><span class="vb">y</span><span class="vb">z</span>．</p>
 <p class="sub">（1）写出点 <i>C</i>，<span class="vec"><i>B</i><i>′</i></span>，<i>P</i> 的坐标；</p>
 <p class="sub">（2）写出向量 <span class="vec"><i>B</i><i>B</i><i>′</i></span>，<span class="vec"><i>A</i><i>′</i><i>C</i><i>′</i></span> 的坐标．</p>
-<figure class="fig sm"><img src="img/s131g.png" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
+<figure class="fig sm"><img src="img/s131g.webp" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
 <p>4．已知点 <i>B</i> 是点 <i>A</i>（3，4，5） 在坐标平面 <i>O</i><span class="vb">x</span><span class="vb">y</span> 内的射影，求 |<span class="vec"><i>O</i><i>B</i></span>|．</p>
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>

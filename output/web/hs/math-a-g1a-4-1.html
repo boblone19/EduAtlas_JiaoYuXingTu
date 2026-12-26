@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -831,7 +859,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="box explore"><div class="tag">探究</div><p>根据√<span class="sq">2</span>的不足近似值<i>x</i>和过剩近似值<i>y</i>(表 4.1-1)，利用计算工具计算相应的5<sup><i>x</i></sup>，5<sup><i>y</i></sup>的近似值并填入表中，观察它们的变化趋势，你有什么发现？</p></div>
 <table class="ntab t33 t411"><caption>表 4.1-1</caption><thead><tr><th>√<span class="sq">2</span>的不足近似值<i>x</i></th><th>5<sup><i>x</i></sup>的近似值</th><th>√<span class="sq">2</span>的过剩近似值<i>y</i></th><th>5<sup><i>y</i></sup>的近似值</th></tr></thead><tbody><tr><td>1.4</td><td></td><td>1.5</td><td></td></tr><tr><td>1.41</td><td></td><td>1.42</td><td></td></tr><tr><td>1.414</td><td></td><td>1.415</td><td></td></tr><tr><td>1.414&nbsp;2</td><td></td><td>1.414&nbsp;3</td><td></td></tr><tr><td>1.414&nbsp;21</td><td></td><td>1.414&nbsp;22</td><td></td></tr><tr><td>1.414&nbsp;213</td><td></td><td>1.414&nbsp;214</td><td></td></tr><tr><td>1.414&nbsp;213&nbsp;5</td><td></td><td>1.414&nbsp;213&nbsp;6</td><td></td></tr><tr><td>1.414&nbsp;213&nbsp;56</td><td></td><td>1.414&nbsp;213&nbsp;57</td><td></td></tr><tr><td>1.414&nbsp;213&nbsp;562</td><td></td><td>1.414&nbsp;213&nbsp;563</td><td></td></tr><tr><td>…</td><td></td><td>…</td><td></td></tr></tbody></table>
 <p>可以发现，当√<span class="sq">2</span>的不足近似值<i>x</i>和过剩近似值<i>y</i>逐渐逼近√<span class="sq">2</span>时，5<sup><i>x</i></sup>和 5<sup><i>y</i></sup>都趋向于同一个数，这个数就是 5<sup>√<span class="sq">2</span></sup>．也就是说，5<sup>√<span class="sq">2</span></sup>是一串逐渐增大的有理数指数幂 5<sup>1.4</sup>，5<sup>1.41</sup>，5<sup>1.414</sup>，5<sup>1.414&nbsp;2</sup>，…和另一串逐渐减小的有理数指数幂 5<sup>1.5</sup>，5<sup>1.42</sup>，5<sup>1.415</sup>，5<sup>1.414&nbsp;3</sup>，…逐步逼近的结果，这个过程可以用图 4.1-1 表示．</p>
-<figure class="fig"><img src="img/fig-4-1-1.png" alt="图 4.1-1"></figure>
+<figure class="fig"><img src="img/fig-4-1-1.webp" alt="图 4.1-1"></figure>
 <p class="figcap">图 4.1-1</p>
 <div class="box think"><div class="tag">思考</div><p>参照以上过程，你能再给出一个无理数指数幂，如 2<sup>√<span class="sq">3</span></sup>，说明它也是一个确定的实数吗？</p></div>
 <p>一般地，无理数指数幂<i>a</i><sup>α</sup>(<i>a</i>&gt;0，α 为无理数)是一个确定的实数．这样，我们就将指数幂<i>a</i><sup><i>x</i></sup>(<i>a</i>&gt;0)中指数<i>x</i>的取值范围从整数逐步拓展到了实数．实数指数幂是一个确定的实数．</p>

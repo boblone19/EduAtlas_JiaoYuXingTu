@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -767,7 +795,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="eq" style="text-align:center">P(<i>X</i>＝<i>k</i>)＝<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn">1</span><span class="fd">6</span></span>，<i>k</i>＝1，2，3，4，5，6．</p>
 <p style="margin:.2em 0">因此，</p>
 <p class="eq" style="text-align:center">E(<i>X</i>)＝<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn">1</span><span class="fd">6</span></span>(1＋2＋3＋4＋5＋6)＝3.5．</p>
-<div class="box observe"><div class="tag">观察</div><p style="text-indent:2em">掷一枚质地均匀的骰子，掷出的点数 <i>X</i> 的均值为 3.5．随机模拟这个试验，重复 60 次和重复 300 次各做 6 次，观测出现的点数并计算平均数，根据观测值的平均数（样本均值）绘制统计图，分别如图 7.3-1（1）和（2）所示．观察图形，在两组试验中，随机变量的均值与样本均值有何联系与区别？</p><figure class="fig" style="margin:.6em 0 0"><img src="img/s731a.png" alt="教材插图"><p class="figcap">图 7.3-1</p></figure></div>
+<div class="box observe"><div class="tag">观察</div><p style="text-indent:2em">掷一枚质地均匀的骰子，掷出的点数 <i>X</i> 的均值为 3.5．随机模拟这个试验，重复 60 次和重复 300 次各做 6 次，观测出现的点数并计算平均数，根据观测值的平均数（样本均值）绘制统计图，分别如图 7.3-1（1）和（2）所示．观察图形，在两组试验中，随机变量的均值与样本均值有何联系与区别？</p><figure class="fig" style="margin:.6em 0 0"><img src="img/s731a.webp" alt="教材插图"><p class="figcap">图 7.3-1</p></figure></div>
 <p>观察图 7.3-1 可以发现：在这 12 组掷骰子试验中，样本均值各不相同，但它们都在掷出点数 <i>X</i> 的均值 3.5 附近波动，且重复掷 300 次的样本均值波动幅度明显小于重复 60 次的．</p>
 <p>事实上，随机变量的均值是一个确定的数，而样本均值具有随机性，它围绕随机变量的均值波动．随着重复试验次数的增加，样本均值的波动幅度一般会越来越小．因此，我们常用随机变量的观测值的均值去估计随机变量的均值．</p>
 <div class="box explore"><div class="tag">探究</div><p style="text-indent:2em">如果 <i>X</i> 是一个离散型随机变量，<i>X</i> 加一个常数或乘一个常数后，其均值会怎样变化？即 E(<i>X</i>＋<i>b</i>) 和 E(<i>aX</i>)（其中 <i>a</i>，<i>b</i> 为常数）分别与 E(<i>X</i>) 有怎样的关系？</p></div>
