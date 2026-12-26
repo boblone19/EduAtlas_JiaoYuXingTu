@@ -1,0 +1,1576 @@
+{
+ "book_id": "math-g9a",
+ "subject_stage": "math.jhs",
+ "patch": "prim_section.css",
+ "home_href": "#",
+ "home_label": "初中数学",
+ "book_label": "人教版 · 九年级上册",
+ "out_dir": "output/web/jr/math/math-g9a",
+ "footer": "内容取自人教版数学九年级上册，按教材原页整页还原（保留公式、竖式与图例原样）；本页由 scripts/section_page.py 依据 data/sections/math-g9a.json 渲染。",
+ "toc": [
+  {
+   "ch": "第二十五章 一元二次方程",
+   "em": "3 节",
+   "items": [
+    {
+     "no": "25.1",
+     "title": "一元二次方程的概念",
+     "href": "math-g9a-25-1.html"
+    },
+    {
+     "no": "25.2",
+     "title": "降次——解一元二次方程",
+     "href": "math-g9a-25-2.html"
+    },
+    {
+     "no": "25.3",
+     "title": "实际问题与一元二次方程",
+     "href": "math-g9a-25-3.html"
+    }
+   ]
+  },
+  {
+   "ch": "第二十六章 二次函数",
+   "em": "4 节",
+   "items": [
+    {
+     "no": "26.1",
+     "title": "二次函数的概念",
+     "href": "math-g9a-26-1.html"
+    },
+    {
+     "no": "26.2",
+     "title": "二次函数的图象和性质",
+     "href": "math-g9a-26-2.html"
+    },
+    {
+     "no": "26.3",
+     "title": "二次函数与一元二次方程",
+     "href": "math-g9a-26-3.html"
+    },
+    {
+     "no": "26.4",
+     "title": "实际问题与二次函数",
+     "href": "math-g9a-26-4.html"
+    }
+   ]
+  },
+  {
+   "ch": "第二十七章 反比例函数",
+   "em": "4 节",
+   "items": [
+    {
+     "no": "27.1",
+     "title": "反比例函数的概念",
+     "href": "math-g9a-27-1.html"
+    },
+    {
+     "no": "27.2",
+     "title": "反比例函数的图象和性质",
+     "href": "math-g9a-27-2.html"
+    },
+    {
+     "no": "27.3",
+     "title": "实际问题与反比例函数",
+     "href": "math-g9a-27-3.html"
+    },
+    {
+     "no": "27.r",
+     "title": "综合与实践·高铁列车运行中的数量关系",
+     "href": "math-g9a-27-r.html"
+    }
+   ]
+  },
+  {
+   "ch": "第二十八章 旋转",
+   "em": "2 节",
+   "items": [
+    {
+     "no": "28.1",
+     "title": "图形的旋转",
+     "href": "math-g9a-28-1.html"
+    },
+    {
+     "no": "28.2",
+     "title": "中心对称",
+     "href": "math-g9a-28-2.html"
+    }
+   ]
+  },
+  {
+   "ch": "第二十九章 圆",
+   "em": "3 节",
+   "items": [
+    {
+     "no": "29.1",
+     "title": "圆的有关概念",
+     "href": "math-g9a-29-1.html"
+    },
+    {
+     "no": "29.2",
+     "title": "圆的有关性质",
+     "href": "math-g9a-29-2.html"
+    },
+    {
+     "no": "29.3",
+     "title": "弧长和扇形面积",
+     "href": "math-g9a-29-3.html"
+    }
+   ]
+  },
+  {
+   "ch": "第三十章 直线与圆的位置关系",
+   "em": "4 节",
+   "items": [
+    {
+     "no": "30.1",
+     "title": "直线与圆",
+     "href": "math-g9a-30-1.html"
+    },
+    {
+     "no": "30.2",
+     "title": "三角形的内切圆",
+     "href": "math-g9a-30-2.html"
+    },
+    {
+     "no": "30.3",
+     "title": "正多边形与圆",
+     "href": "math-g9a-30-3.html"
+    },
+    {
+     "no": "30.r",
+     "title": "综合与实践·生活中的优化问题",
+     "href": "math-g9a-30-r.html"
+    }
+   ]
+  }
+ ],
+ "sections": [
+  {
+   "no": "25.1",
+   "title": "一元二次方程的概念",
+   "chapter": "第二十五章 一元二次方程",
+   "meta": "九年级上册 · 一元二次方程 · 教材 第 1–4 页",
+   "footer": "第二十五章 一元二次方程（教材第 1–4 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-1-1.png",
+     "w": 100,
+     "alt": "教材第 1 页",
+     "cap": "教材第 1 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-1-2.png",
+     "w": 100,
+     "alt": "教材第 2 页",
+     "cap": "教材第 2 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-1-3.png",
+     "w": 100,
+     "alt": "教材第 3 页",
+     "cap": "教材第 3 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-1-4.png",
+     "w": 100,
+     "alt": "教材第 4 页",
+     "cap": "教材第 4 页"
+    }
+   ]
+  },
+  {
+   "no": "25.2",
+   "title": "降次——解一元二次方程",
+   "chapter": "第二十五章 一元二次方程",
+   "meta": "九年级上册 · 一元二次方程 · 教材 第 5–19 页",
+   "footer": "第二十五章 一元二次方程（教材第 5–19 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-1.png",
+     "w": 100,
+     "alt": "教材第 5 页",
+     "cap": "教材第 5 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-2.png",
+     "w": 100,
+     "alt": "教材第 6 页",
+     "cap": "教材第 6 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-3.png",
+     "w": 100,
+     "alt": "教材第 7 页",
+     "cap": "教材第 7 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-4.png",
+     "w": 100,
+     "alt": "教材第 8 页",
+     "cap": "教材第 8 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-5.png",
+     "w": 100,
+     "alt": "教材第 9 页",
+     "cap": "教材第 9 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-6.png",
+     "w": 100,
+     "alt": "教材第 10 页",
+     "cap": "教材第 10 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-7.png",
+     "w": 100,
+     "alt": "教材第 11 页",
+     "cap": "教材第 11 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-8.png",
+     "w": 100,
+     "alt": "教材第 12 页",
+     "cap": "教材第 12 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-9.png",
+     "w": 100,
+     "alt": "教材第 13 页",
+     "cap": "教材第 13 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-10.png",
+     "w": 100,
+     "alt": "教材第 14 页",
+     "cap": "教材第 14 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-11.png",
+     "w": 100,
+     "alt": "教材第 15 页",
+     "cap": "教材第 15 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-12.png",
+     "w": 100,
+     "alt": "教材第 16 页",
+     "cap": "教材第 16 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-13.png",
+     "w": 100,
+     "alt": "教材第 17 页",
+     "cap": "教材第 17 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-14.png",
+     "w": 100,
+     "alt": "教材第 18 页",
+     "cap": "教材第 18 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-2-15.png",
+     "w": 100,
+     "alt": "教材第 19 页",
+     "cap": "教材第 19 页"
+    }
+   ]
+  },
+  {
+   "no": "25.3",
+   "title": "实际问题与一元二次方程",
+   "chapter": "第二十五章 一元二次方程",
+   "meta": "九年级上册 · 一元二次方程 · 教材 第 20–28 页",
+   "footer": "第二十五章 一元二次方程（教材第 20–28 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-3-1.png",
+     "w": 100,
+     "alt": "教材第 20 页",
+     "cap": "教材第 20 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-3-2.png",
+     "w": 100,
+     "alt": "教材第 21 页",
+     "cap": "教材第 21 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-3-3.png",
+     "w": 100,
+     "alt": "教材第 22 页",
+     "cap": "教材第 22 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-3-4.png",
+     "w": 100,
+     "alt": "教材第 23 页",
+     "cap": "教材第 23 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-3-5.png",
+     "w": 100,
+     "alt": "教材第 24 页",
+     "cap": "教材第 24 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-3-6.png",
+     "w": 100,
+     "alt": "教材第 25 页",
+     "cap": "教材第 25 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-3-7.png",
+     "w": 100,
+     "alt": "教材第 26 页",
+     "cap": "教材第 26 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-3-8.png",
+     "w": 100,
+     "alt": "教材第 27 页",
+     "cap": "教材第 27 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-25-3-9.png",
+     "w": 100,
+     "alt": "教材第 28 页",
+     "cap": "教材第 28 页"
+    }
+   ]
+  },
+  {
+   "no": "26.1",
+   "title": "二次函数的概念",
+   "chapter": "第二十六章 二次函数",
+   "meta": "九年级上册 · 二次函数 · 教材 第 29–32 页",
+   "footer": "第二十六章 二次函数（教材第 29–32 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-1-1.png",
+     "w": 100,
+     "alt": "教材第 29 页",
+     "cap": "教材第 29 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-1-2.png",
+     "w": 100,
+     "alt": "教材第 30 页",
+     "cap": "教材第 30 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-1-3.png",
+     "w": 100,
+     "alt": "教材第 31 页",
+     "cap": "教材第 31 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-1-4.png",
+     "w": 100,
+     "alt": "教材第 32 页",
+     "cap": "教材第 32 页"
+    }
+   ]
+  },
+  {
+   "no": "26.2",
+   "title": "二次函数的图象和性质",
+   "chapter": "第二十六章 二次函数",
+   "meta": "九年级上册 · 二次函数 · 教材 第 33–45 页",
+   "footer": "第二十六章 二次函数（教材第 33–45 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-1.png",
+     "w": 100,
+     "alt": "教材第 33 页",
+     "cap": "教材第 33 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-2.png",
+     "w": 100,
+     "alt": "教材第 34 页",
+     "cap": "教材第 34 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-3.png",
+     "w": 100,
+     "alt": "教材第 35 页",
+     "cap": "教材第 35 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-4.png",
+     "w": 100,
+     "alt": "教材第 36 页",
+     "cap": "教材第 36 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-5.png",
+     "w": 100,
+     "alt": "教材第 37 页",
+     "cap": "教材第 37 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-6.png",
+     "w": 100,
+     "alt": "教材第 38 页",
+     "cap": "教材第 38 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-7.png",
+     "w": 100,
+     "alt": "教材第 39 页",
+     "cap": "教材第 39 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-8.png",
+     "w": 100,
+     "alt": "教材第 40 页",
+     "cap": "教材第 40 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-9.png",
+     "w": 100,
+     "alt": "教材第 41 页",
+     "cap": "教材第 41 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-10.png",
+     "w": 100,
+     "alt": "教材第 42 页",
+     "cap": "教材第 42 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-11.png",
+     "w": 100,
+     "alt": "教材第 43 页",
+     "cap": "教材第 43 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-12.png",
+     "w": 100,
+     "alt": "教材第 44 页",
+     "cap": "教材第 44 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-2-13.png",
+     "w": 100,
+     "alt": "教材第 45 页",
+     "cap": "教材第 45 页"
+    }
+   ]
+  },
+  {
+   "no": "26.3",
+   "title": "二次函数与一元二次方程",
+   "chapter": "第二十六章 二次函数",
+   "meta": "九年级上册 · 二次函数 · 教材 第 46–50 页",
+   "footer": "第二十六章 二次函数（教材第 46–50 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-3-1.png",
+     "w": 100,
+     "alt": "教材第 46 页",
+     "cap": "教材第 46 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-3-2.png",
+     "w": 100,
+     "alt": "教材第 47 页",
+     "cap": "教材第 47 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-3-3.png",
+     "w": 100,
+     "alt": "教材第 48 页",
+     "cap": "教材第 48 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-3-4.png",
+     "w": 100,
+     "alt": "教材第 49 页",
+     "cap": "教材第 49 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-3-5.png",
+     "w": 100,
+     "alt": "教材第 50 页",
+     "cap": "教材第 50 页"
+    }
+   ]
+  },
+  {
+   "no": "26.4",
+   "title": "实际问题与二次函数",
+   "chapter": "第二十六章 二次函数",
+   "meta": "九年级上册 · 二次函数 · 教材 第 51–62 页",
+   "footer": "第二十六章 二次函数（教材第 51–62 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-1.png",
+     "w": 100,
+     "alt": "教材第 51 页",
+     "cap": "教材第 51 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-2.png",
+     "w": 100,
+     "alt": "教材第 52 页",
+     "cap": "教材第 52 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-3.png",
+     "w": 100,
+     "alt": "教材第 53 页",
+     "cap": "教材第 53 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-4.png",
+     "w": 100,
+     "alt": "教材第 54 页",
+     "cap": "教材第 54 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-5.png",
+     "w": 100,
+     "alt": "教材第 55 页",
+     "cap": "教材第 55 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-6.png",
+     "w": 100,
+     "alt": "教材第 56 页",
+     "cap": "教材第 56 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-7.png",
+     "w": 100,
+     "alt": "教材第 57 页",
+     "cap": "教材第 57 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-8.png",
+     "w": 100,
+     "alt": "教材第 58 页",
+     "cap": "教材第 58 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-9.png",
+     "w": 100,
+     "alt": "教材第 59 页",
+     "cap": "教材第 59 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-10.png",
+     "w": 100,
+     "alt": "教材第 60 页",
+     "cap": "教材第 60 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-11.png",
+     "w": 100,
+     "alt": "教材第 61 页",
+     "cap": "教材第 61 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-26-4-12.png",
+     "w": 100,
+     "alt": "教材第 62 页",
+     "cap": "教材第 62 页"
+    }
+   ]
+  },
+  {
+   "no": "27.1",
+   "title": "反比例函数的概念",
+   "chapter": "第二十七章 反比例函数",
+   "meta": "九年级上册 · 反比例函数 · 教材 第 63–66 页",
+   "footer": "第二十七章 反比例函数（教材第 63–66 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-1-1.png",
+     "w": 100,
+     "alt": "教材第 63 页",
+     "cap": "教材第 63 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-1-2.png",
+     "w": 100,
+     "alt": "教材第 64 页",
+     "cap": "教材第 64 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-1-3.png",
+     "w": 100,
+     "alt": "教材第 65 页",
+     "cap": "教材第 65 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-1-4.png",
+     "w": 100,
+     "alt": "教材第 66 页",
+     "cap": "教材第 66 页"
+    }
+   ]
+  },
+  {
+   "no": "27.2",
+   "title": "反比例函数的图象和性质",
+   "chapter": "第二十七章 反比例函数",
+   "meta": "九年级上册 · 反比例函数 · 教材 第 67–73 页",
+   "footer": "第二十七章 反比例函数（教材第 67–73 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-2-1.png",
+     "w": 100,
+     "alt": "教材第 67 页",
+     "cap": "教材第 67 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-2-2.png",
+     "w": 100,
+     "alt": "教材第 68 页",
+     "cap": "教材第 68 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-2-3.png",
+     "w": 100,
+     "alt": "教材第 69 页",
+     "cap": "教材第 69 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-2-4.png",
+     "w": 100,
+     "alt": "教材第 70 页",
+     "cap": "教材第 70 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-2-5.png",
+     "w": 100,
+     "alt": "教材第 71 页",
+     "cap": "教材第 71 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-2-6.png",
+     "w": 100,
+     "alt": "教材第 72 页",
+     "cap": "教材第 72 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-2-7.png",
+     "w": 100,
+     "alt": "教材第 73 页",
+     "cap": "教材第 73 页"
+    }
+   ]
+  },
+  {
+   "no": "27.3",
+   "title": "实际问题与反比例函数",
+   "chapter": "第二十七章 反比例函数",
+   "meta": "九年级上册 · 反比例函数 · 教材 第 74–86 页",
+   "footer": "第二十七章 反比例函数（教材第 74–86 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-1.png",
+     "w": 100,
+     "alt": "教材第 74 页",
+     "cap": "教材第 74 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-2.png",
+     "w": 100,
+     "alt": "教材第 75 页",
+     "cap": "教材第 75 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-3.png",
+     "w": 100,
+     "alt": "教材第 76 页",
+     "cap": "教材第 76 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-4.png",
+     "w": 100,
+     "alt": "教材第 77 页",
+     "cap": "教材第 77 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-5.png",
+     "w": 100,
+     "alt": "教材第 78 页",
+     "cap": "教材第 78 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-6.png",
+     "w": 100,
+     "alt": "教材第 79 页",
+     "cap": "教材第 79 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-7.png",
+     "w": 100,
+     "alt": "教材第 80 页",
+     "cap": "教材第 80 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-8.png",
+     "w": 100,
+     "alt": "教材第 81 页",
+     "cap": "教材第 81 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-9.png",
+     "w": 100,
+     "alt": "教材第 82 页",
+     "cap": "教材第 82 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-10.png",
+     "w": 100,
+     "alt": "教材第 83 页",
+     "cap": "教材第 83 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-11.png",
+     "w": 100,
+     "alt": "教材第 84 页",
+     "cap": "教材第 84 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-12.png",
+     "w": 100,
+     "alt": "教材第 85 页",
+     "cap": "教材第 85 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-3-13.png",
+     "w": 100,
+     "alt": "教材第 86 页",
+     "cap": "教材第 86 页"
+    }
+   ]
+  },
+  {
+   "no": "27.r",
+   "title": "综合与实践·高铁列车运行中的数量关系",
+   "chapter": "第二十七章 反比例函数",
+   "meta": "九年级上册 · 反比例函数 · 教材 第 87–90 页",
+   "footer": "第二十七章 反比例函数（教材第 87–90 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-r-1.png",
+     "w": 100,
+     "alt": "教材第 87 页",
+     "cap": "教材第 87 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-r-2.png",
+     "w": 100,
+     "alt": "教材第 88 页",
+     "cap": "教材第 88 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-r-3.png",
+     "w": 100,
+     "alt": "教材第 89 页",
+     "cap": "教材第 89 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-27-r-4.png",
+     "w": 100,
+     "alt": "教材第 90 页",
+     "cap": "教材第 90 页"
+    }
+   ]
+  },
+  {
+   "no": "28.1",
+   "title": "图形的旋转",
+   "chapter": "第二十八章 旋转",
+   "meta": "九年级上册 · 旋转 · 教材 第 91–98 页",
+   "footer": "第二十八章 旋转（教材第 91–98 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-1-1.png",
+     "w": 100,
+     "alt": "教材第 91 页",
+     "cap": "教材第 91 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-1-2.png",
+     "w": 100,
+     "alt": "教材第 92 页",
+     "cap": "教材第 92 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-1-3.png",
+     "w": 100,
+     "alt": "教材第 93 页",
+     "cap": "教材第 93 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-1-4.png",
+     "w": 100,
+     "alt": "教材第 94 页",
+     "cap": "教材第 94 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-1-5.png",
+     "w": 100,
+     "alt": "教材第 95 页",
+     "cap": "教材第 95 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-1-6.png",
+     "w": 100,
+     "alt": "教材第 96 页",
+     "cap": "教材第 96 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-1-7.png",
+     "w": 100,
+     "alt": "教材第 97 页",
+     "cap": "教材第 97 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-1-8.png",
+     "w": 100,
+     "alt": "教材第 98 页",
+     "cap": "教材第 98 页"
+    }
+   ]
+  },
+  {
+   "no": "28.2",
+   "title": "中心对称",
+   "chapter": "第二十八章 旋转",
+   "meta": "九年级上册 · 旋转 · 教材 第 99–112 页",
+   "footer": "第二十八章 旋转（教材第 99–112 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-1.png",
+     "w": 100,
+     "alt": "教材第 99 页",
+     "cap": "教材第 99 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-2.png",
+     "w": 100,
+     "alt": "教材第 100 页",
+     "cap": "教材第 100 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-3.png",
+     "w": 100,
+     "alt": "教材第 101 页",
+     "cap": "教材第 101 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-4.png",
+     "w": 100,
+     "alt": "教材第 102 页",
+     "cap": "教材第 102 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-5.png",
+     "w": 100,
+     "alt": "教材第 103 页",
+     "cap": "教材第 103 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-6.png",
+     "w": 100,
+     "alt": "教材第 104 页",
+     "cap": "教材第 104 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-7.png",
+     "w": 100,
+     "alt": "教材第 105 页",
+     "cap": "教材第 105 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-8.png",
+     "w": 100,
+     "alt": "教材第 106 页",
+     "cap": "教材第 106 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-9.png",
+     "w": 100,
+     "alt": "教材第 107 页",
+     "cap": "教材第 107 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-10.png",
+     "w": 100,
+     "alt": "教材第 108 页",
+     "cap": "教材第 108 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-11.png",
+     "w": 100,
+     "alt": "教材第 109 页",
+     "cap": "教材第 109 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-12.png",
+     "w": 100,
+     "alt": "教材第 110 页",
+     "cap": "教材第 110 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-13.png",
+     "w": 100,
+     "alt": "教材第 111 页",
+     "cap": "教材第 111 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-28-2-14.png",
+     "w": 100,
+     "alt": "教材第 112 页",
+     "cap": "教材第 112 页"
+    }
+   ]
+  },
+  {
+   "no": "29.1",
+   "title": "圆的有关概念",
+   "chapter": "第二十九章 圆",
+   "meta": "九年级上册 · 圆 · 教材 第 113–122 页",
+   "footer": "第二十九章 圆（教材第 113–122 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-1-1.png",
+     "w": 100,
+     "alt": "教材第 113 页",
+     "cap": "教材第 113 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-1-2.png",
+     "w": 100,
+     "alt": "教材第 114 页",
+     "cap": "教材第 114 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-1-3.png",
+     "w": 100,
+     "alt": "教材第 115 页",
+     "cap": "教材第 115 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-1-4.png",
+     "w": 100,
+     "alt": "教材第 116 页",
+     "cap": "教材第 116 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-1-5.png",
+     "w": 100,
+     "alt": "教材第 117 页",
+     "cap": "教材第 117 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-1-6.png",
+     "w": 100,
+     "alt": "教材第 118 页",
+     "cap": "教材第 118 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-1-7.png",
+     "w": 100,
+     "alt": "教材第 119 页",
+     "cap": "教材第 119 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-1-8.png",
+     "w": 100,
+     "alt": "教材第 120 页",
+     "cap": "教材第 120 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-1-9.png",
+     "w": 100,
+     "alt": "教材第 121 页",
+     "cap": "教材第 121 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-1-10.png",
+     "w": 100,
+     "alt": "教材第 122 页",
+     "cap": "教材第 122 页"
+    }
+   ]
+  },
+  {
+   "no": "29.2",
+   "title": "圆的有关性质",
+   "chapter": "第二十九章 圆",
+   "meta": "九年级上册 · 圆 · 教材 第 123–133 页",
+   "footer": "第二十九章 圆（教材第 123–133 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-2-1.png",
+     "w": 100,
+     "alt": "教材第 123 页",
+     "cap": "教材第 123 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-2-2.png",
+     "w": 100,
+     "alt": "教材第 124 页",
+     "cap": "教材第 124 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-2-3.png",
+     "w": 100,
+     "alt": "教材第 125 页",
+     "cap": "教材第 125 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-2-4.png",
+     "w": 100,
+     "alt": "教材第 126 页",
+     "cap": "教材第 126 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-2-5.png",
+     "w": 100,
+     "alt": "教材第 127 页",
+     "cap": "教材第 127 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-2-6.png",
+     "w": 100,
+     "alt": "教材第 128 页",
+     "cap": "教材第 128 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-2-7.png",
+     "w": 100,
+     "alt": "教材第 129 页",
+     "cap": "教材第 129 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-2-8.png",
+     "w": 100,
+     "alt": "教材第 130 页",
+     "cap": "教材第 130 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-2-9.png",
+     "w": 100,
+     "alt": "教材第 131 页",
+     "cap": "教材第 131 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-2-10.png",
+     "w": 100,
+     "alt": "教材第 132 页",
+     "cap": "教材第 132 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-2-11.png",
+     "w": 100,
+     "alt": "教材第 133 页",
+     "cap": "教材第 133 页"
+    }
+   ]
+  },
+  {
+   "no": "29.3",
+   "title": "弧长和扇形面积",
+   "chapter": "第二十九章 圆",
+   "meta": "九年级上册 · 圆 · 教材 第 134–146 页",
+   "footer": "第二十九章 圆（教材第 134–146 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-1.png",
+     "w": 100,
+     "alt": "教材第 134 页",
+     "cap": "教材第 134 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-2.png",
+     "w": 100,
+     "alt": "教材第 135 页",
+     "cap": "教材第 135 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-3.png",
+     "w": 100,
+     "alt": "教材第 136 页",
+     "cap": "教材第 136 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-4.png",
+     "w": 100,
+     "alt": "教材第 137 页",
+     "cap": "教材第 137 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-5.png",
+     "w": 100,
+     "alt": "教材第 138 页",
+     "cap": "教材第 138 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-6.png",
+     "w": 100,
+     "alt": "教材第 139 页",
+     "cap": "教材第 139 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-7.png",
+     "w": 100,
+     "alt": "教材第 140 页",
+     "cap": "教材第 140 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-8.png",
+     "w": 100,
+     "alt": "教材第 141 页",
+     "cap": "教材第 141 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-9.png",
+     "w": 100,
+     "alt": "教材第 142 页",
+     "cap": "教材第 142 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-10.png",
+     "w": 100,
+     "alt": "教材第 143 页",
+     "cap": "教材第 143 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-11.png",
+     "w": 100,
+     "alt": "教材第 144 页",
+     "cap": "教材第 144 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-12.png",
+     "w": 100,
+     "alt": "教材第 145 页",
+     "cap": "教材第 145 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-29-3-13.png",
+     "w": 100,
+     "alt": "教材第 146 页",
+     "cap": "教材第 146 页"
+    }
+   ]
+  },
+  {
+   "no": "30.1",
+   "title": "直线与圆",
+   "chapter": "第三十章 直线与圆的位置关系",
+   "meta": "九年级上册 · 直线与圆的位置关系 · 教材 第 147–157 页",
+   "footer": "第三十章 直线与圆的位置关系（教材第 147–157 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-1-1.png",
+     "w": 100,
+     "alt": "教材第 147 页",
+     "cap": "教材第 147 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-1-2.png",
+     "w": 100,
+     "alt": "教材第 148 页",
+     "cap": "教材第 148 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-1-3.png",
+     "w": 100,
+     "alt": "教材第 149 页",
+     "cap": "教材第 149 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-1-4.png",
+     "w": 100,
+     "alt": "教材第 150 页",
+     "cap": "教材第 150 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-1-5.png",
+     "w": 100,
+     "alt": "教材第 151 页",
+     "cap": "教材第 151 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-1-6.png",
+     "w": 100,
+     "alt": "教材第 152 页",
+     "cap": "教材第 152 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-1-7.png",
+     "w": 100,
+     "alt": "教材第 153 页",
+     "cap": "教材第 153 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-1-8.png",
+     "w": 100,
+     "alt": "教材第 154 页",
+     "cap": "教材第 154 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-1-9.png",
+     "w": 100,
+     "alt": "教材第 155 页",
+     "cap": "教材第 155 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-1-10.png",
+     "w": 100,
+     "alt": "教材第 156 页",
+     "cap": "教材第 156 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-1-11.png",
+     "w": 100,
+     "alt": "教材第 157 页",
+     "cap": "教材第 157 页"
+    }
+   ]
+  },
+  {
+   "no": "30.2",
+   "title": "三角形的内切圆",
+   "chapter": "第三十章 直线与圆的位置关系",
+   "meta": "九年级上册 · 直线与圆的位置关系 · 教材 第 158–160 页",
+   "footer": "第三十章 直线与圆的位置关系（教材第 158–160 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-2-1.png",
+     "w": 100,
+     "alt": "教材第 158 页",
+     "cap": "教材第 158 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-2-2.png",
+     "w": 100,
+     "alt": "教材第 159 页",
+     "cap": "教材第 159 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-2-3.png",
+     "w": 100,
+     "alt": "教材第 160 页",
+     "cap": "教材第 160 页"
+    }
+   ]
+  },
+  {
+   "no": "30.3",
+   "title": "正多边形与圆",
+   "chapter": "第三十章 直线与圆的位置关系",
+   "meta": "九年级上册 · 直线与圆的位置关系 · 教材 第 161–172 页",
+   "footer": "第三十章 直线与圆的位置关系（教材第 161–172 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-1.png",
+     "w": 100,
+     "alt": "教材第 161 页",
+     "cap": "教材第 161 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-2.png",
+     "w": 100,
+     "alt": "教材第 162 页",
+     "cap": "教材第 162 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-3.png",
+     "w": 100,
+     "alt": "教材第 163 页",
+     "cap": "教材第 163 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-4.png",
+     "w": 100,
+     "alt": "教材第 164 页",
+     "cap": "教材第 164 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-5.png",
+     "w": 100,
+     "alt": "教材第 165 页",
+     "cap": "教材第 165 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-6.png",
+     "w": 100,
+     "alt": "教材第 166 页",
+     "cap": "教材第 166 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-7.png",
+     "w": 100,
+     "alt": "教材第 167 页",
+     "cap": "教材第 167 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-8.png",
+     "w": 100,
+     "alt": "教材第 168 页",
+     "cap": "教材第 168 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-9.png",
+     "w": 100,
+     "alt": "教材第 169 页",
+     "cap": "教材第 169 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-10.png",
+     "w": 100,
+     "alt": "教材第 170 页",
+     "cap": "教材第 170 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-11.png",
+     "w": 100,
+     "alt": "教材第 171 页",
+     "cap": "教材第 171 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-3-12.png",
+     "w": 100,
+     "alt": "教材第 172 页",
+     "cap": "教材第 172 页"
+    }
+   ]
+  },
+  {
+   "no": "30.r",
+   "title": "综合与实践·生活中的优化问题",
+   "chapter": "第三十章 直线与圆的位置关系",
+   "meta": "九年级上册 · 直线与圆的位置关系 · 教材 第 173–178 页",
+   "footer": "第三十章 直线与圆的位置关系（教材第 173–178 页）",
+   "blocks": [
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-r-1.png",
+     "w": 100,
+     "alt": "教材第 173 页",
+     "cap": "教材第 173 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-r-2.png",
+     "w": 100,
+     "alt": "教材第 174 页",
+     "cap": "教材第 174 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-r-3.png",
+     "w": 100,
+     "alt": "教材第 175 页",
+     "cap": "教材第 175 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-r-4.png",
+     "w": 100,
+     "alt": "教材第 176 页",
+     "cap": "教材第 176 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-r-5.png",
+     "w": 100,
+     "alt": "教材第 177 页",
+     "cap": "教材第 177 页"
+    },
+    {
+     "kind": "fig",
+     "src": "img/math-g9a/math-g9a-30-r-6.png",
+     "w": 100,
+     "alt": "教材第 178 页",
+     "cap": "教材第 178 页"
+    }
+   ]
+  }
+ ]
+}
