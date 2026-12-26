@@ -1,0 +1,667 @@
+# -*- coding: utf-8 -*-
+"""把语文整页扫描图的文本层重建为**可读正文块**（`data/derived/chn/<book>/text_blocks.json`）。
+
+背景
+    语文节页原先整节就是几张扫描图，站内搜不到一个字、不能复制、手机上看要放大。
+    `pages_text.json`（`scripts/gen_chn_textlayer.py` 出的）里其实有每页的文字、字号、坐标，
+    只是过去只用来在图上叠一层「透明可选文字」。这里把它提升成真正的正文。
+
+用法
+    python scripts/gen_chn_text.py chn-g1a              # 出全册
+    python scripts/gen_chn_text.py chn-g1a 1.2          # 只出一节
+    python scripts/gen_chn_text.py chn-g1a --dump 1.2   # 打印这一节重建结果，不写文件
+
+产物
+    {"book": "chn-g1a", "sections": {"1.2": {"no","pages","blocks":[...],"stat":{}}}}
+    block 五种：
+        big  教材正文的大字（识字课那一排「天地人」，字高 ≥ 0.09 页高）
+        p    段落（连续正文行合并，段间按首行缩进断开）
+        poem 诗行/儿歌（组内每行都短、各行 x 对齐）
+        note 图注与脚注（(图)傅抱石 绘、① 本文是民间歌谣…）
+        cap  栏目名（「和大人一起读」这类页眉栏目）
+
+    每个块用 `segs` 表达带拼音的正文：[[文本, 拼音或 null], ...] 依次拼接即正文 `t`。
+    拼音是逐字对齐好的（教材原注音，还原后），渲染直接做 <ruby>。
+
+判据从哪来（都是实测，别凭猜）
+    · 拼音行在汉字行上方 0.010–0.040 页高，x 起点接近 → 认作同一行的注音。
+    · 拼音 run 的 `p` 字段是还原好的音节（`ps=ok`），`t` 是 PDF 私有编码（`hR` 这种），不能用。
+    · 页眉「2 金木水火土」= y<0.16 且以数字开头且很短；**不能**用 y<0.05 一刀切——
+      跨页续文会从 y=0.02 开始（《小白兔和小灰兔》那一页），一刀切会把正文切掉。
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+HAN = re.compile(r"[\u4e00-\u9fff]")
+PUNCT = re.compile(r"[，。！？、；：“”‘’（）《》…—·\s]")
+PAGE_NO = re.compile(r"第\s*(\d+)\s*页")
+# PDF 文本层用各种空格做版面对齐（半角、不换行、en space…），都不是正文；
+# 只留全角空格 U+3000——生字行「天　地　人」靠它分隔。
+FILL = re.compile(r"[\u0020\u00a0\u2002\u2003\u2009\u200a]")
+
+BIG_H = 0.09          # 字高 ≥ 此值 → 教材大字（识字课那一排）
+PY_DY = (0.008, 0.045)   # 拼音行到汉字行的垂直距离
+HEAD_Y = 0.16         # 页眉行只在页面顶部 16% 内
+
+# 一、二年级是全文注音课本（每个字上面都有拼音），但 PDF 里有一部分拼音是图形/丢失的。
+# 只给这几册的**本课生字**补 pypinyin 本音：识字表本来就标音，补上不错位；
+# 中高年级教材只给难字注音，全篇补音反而不像原书。
+FILL_BOOKS = {"chn-g1a", "chn-g1b", "chn-g2a", "chn-g2b"}
+
+
+# ── 页 → 行 ────────────────────────────────────────────────────────────────
+def line_chars(ln):
+    """一行 → [(字符, 中心 x)]；run 内多字符时按宽度均分，保证标点/连写字也能定位。
+
+    run 按 x 排序再展开：PDF 里标点常被单独放在一个后置的 run 里（`啊！` 的 `！` 可能排在
+    `啊` 前面），不排序会读成「！啊秋天来了」。
+    """
+    out = []
+    for r in sorted(ln["runs"], key=lambda r: r.get("x", 0.0)):
+        if r.get("k") == "pinyin":
+            continue
+        t = FILL.sub("", r.get("t") or "")   # 空格填充不是正文
+        if not t:
+            continue
+        x0, w, n = r.get("x", 0.0), r.get("w", 0.0), len(t)
+        for i, ch in enumerate(t):
+            out.append((ch, x0 + w * (i + 0.5) / n))
+    return out
+
+
+def py_cells(ln):
+    out = []
+    for r in ln["runs"]:
+        if r.get("k") != "pinyin":
+            continue
+        py = (r.get("p") or "").strip()
+        if py:
+            out.append((py, r.get("x", 0.0) + r.get("w", 0.0) / 2))
+    return out
+
+
+def line_h(ln):
+    hs = [r.get("h", 0.0) for r in ln["runs"] if r.get("k") != "pinyin"]
+    hs = [h for h in hs if h]
+    return sorted(hs)[len(hs) // 2] if hs else 0.0
+
+
+def line_text(ln):
+    return "".join(r.get("t") or "" for r in ln["runs"] if r.get("k") != "pinyin")
+
+
+def is_py_line(ln):
+    return bool(ln["runs"]) and all(r.get("k") == "pinyin" for r in ln["runs"])
+
+
+def align(hans, pys, skip=0.008, far=0.06):
+    """单调对齐汉字与音节：`hans`/`pys` 都是 [(值, 中心x)]，返回 {汉字下标: 拼音}。
+
+    教材里最常见是一字一音，个数相等直接配；个数不等（连写字、多字 run、脚注里的
+    「儿」这类）走 DP，允许两边跳过，代价是跳过一个 0.008 页宽、配错一个 = 水平距离。
+    配不上就不标——宁缺不错。
+    """
+    n, m = len(hans), len(pys)
+    if not n or not m:
+        return {}
+    INF = float("inf")
+    dp = [[INF] * (m + 1) for _ in range(n + 1)]
+    dp[0][0] = 0.0
+    for i in range(n + 1):
+        row = dp[i]
+        for j in range(m + 1):
+            cur = row[j]
+            if cur == INF:
+                continue
+            if i < n and j < m:
+                c = abs(hans[i][1] - pys[j][1])
+                if c < far and cur + c < dp[i + 1][j + 1]:
+                    dp[i + 1][j + 1] = cur + c
+            if i < n and cur + skip < dp[i + 1][j]:
+                dp[i + 1][j] = cur + skip
+            if j < m and cur + skip < dp[i][j + 1]:
+                dp[i][j + 1] = cur + skip
+    out, i, j = {}, n, m
+    while i > 0 and j > 0:
+        if dp[i][j] == dp[i - 1][j - 1] + abs(hans[i - 1][1] - pys[j - 1][1]) \
+                and abs(hans[i - 1][1] - pys[j - 1][1]) < far:
+            out[i - 1] = pys[j - 1][0]
+            i, j = i - 1, j - 1
+        elif dp[i][j] == dp[i - 1][j] + skip:
+            i -= 1
+        else:
+            j -= 1
+    return out
+
+
+def build_line(ln):
+    """一行 → {t, segs, h, x, y, kind}，拼音已逐字贴上。"""
+    chars = line_chars(ln)
+    han_idx = [k for k, (ch, _) in enumerate(chars) if HAN.match(ch)]
+    pys = py_cells(ln)
+    mapping = align([chars[k] for k in han_idx], pys) if pys else {}
+    # 汉字下标 → 拼音
+    py_of = {han_idx[k]: p for k, p in mapping.items()}
+    segs, buf = [], ""
+    for k, (ch, _) in enumerate(chars):
+        py = py_of.get(k)
+        if py:
+            if buf:
+                segs.append([buf, None])
+                buf = ""
+            segs.append([ch, py])
+        else:
+            buf += ch
+    if buf:
+        segs.append([buf, None])
+    t = "".join(s for s, _ in segs)
+    return {"t": t, "segs": segs, "h": line_h(ln), "x": ln.get("x", 0.0),
+            "y": ln.get("y", 0.0), "kind": "body"}
+
+
+# ── 行 → 块 ────────────────────────────────────────────────────────────────
+def page_lines(pg):
+    """一页 → 分类后的行列表（去掉页眉、把拼音行并进它下面那行）。"""
+    lines = sorted(pg["lines"], key=lambda l: l.get("y", 0.0))
+    out, i = [], 0
+    while i < len(lines):
+        ln = lines[i]
+        if is_py_line(ln):
+            # 拼音行本身不产出行：它只服务下一行；找不到宿主就丢掉（页眉角标下的孤立拼音）
+            if i + 1 < len(lines):
+                nxt = lines[i + 1]
+                if not is_py_line(nxt) and PY_DY[0] <= nxt.get("y", 0) - ln.get("y", 0) <= PY_DY[1] \
+                        and abs(nxt.get("x", 0) - ln.get("x", 0)) < 0.06:
+                    py = py_cells(ln)
+                    nxt = dict(nxt)
+                    nxt["runs"] = list(nxt["runs"])
+                    nxt["_py"] = py          # 交给 build_line 用
+                    lines[i + 1] = nxt
+                    i += 1
+                    continue
+            i += 1
+            continue
+        txt = line_text(ln).strip()
+        if not txt:
+            i += 1
+            continue
+        y, x = ln.get("y", 0.0), ln.get("x", 0.0)
+        ks = {r.get("k") for r in ln["runs"]}
+        # 页眉：顶部、纯数字/字母开头且很短（「2 金木水火土」「1 天地人」）；角标「①」单独一行
+        if y < HEAD_Y and re.match(r"^[0-9０-９a-zA-Z]+", txt) and len(txt) <= 14:
+            i += 1
+            continue
+        if set(txt) <= set("①②③④⑤⑥⑦⑧⑨⑩ "):
+            i += 1
+            continue
+        if ks == {"note"} and len(txt) <= 3 and txt.strip() in "①②③④⑤⑥⑦⑧⑨⑩":
+            i += 1
+            continue
+        i += 1
+        ln = dict(ln)
+        ln["_txt"] = txt
+        ln.setdefault("_py", None)
+        out.append(ln)
+    return out
+
+
+def line_obj(ln):
+    """分类过的行 → 带拼音的正文行对象。"""
+    chars = line_chars(ln)
+    han_idx = [k for k, (ch, _) in enumerate(chars) if HAN.match(ch)]
+    pys = ln.get("_py") or []
+    mapping = align([chars[k] for k in han_idx], pys) if pys else {}
+    py_of = {han_idx[k]: p for k, p in mapping.items()}
+    segs, buf = [], ""
+    for k, (ch, _) in enumerate(chars):
+        py = py_of.get(k)
+        if py:
+            if buf:
+                segs.append([buf, None])
+                buf = ""
+            segs.append([ch, py])
+        else:
+            buf += ch
+    if buf:
+        segs.append([buf, None])
+    t = "".join(s for s, _ in segs)
+    ks = {r.get("k") for r in ln["runs"]}
+    kind = "note" if ks == {"note"} else "body"
+    h = line_h(ln)
+    if kind == "body" and h >= BIG_H:
+        kind = "big"
+    return {"t": t, "segs": segs, "h": h, "x": ln.get("x", 0.0),
+            "y": ln.get("y", 0.0), "kind": kind}
+
+
+NOTE_START = re.compile(r"^[①②③④⑤⑥⑦⑧⑨⑩]")
+
+
+def is_glyphish(t: str) -> bool:
+    """整行只有汉字、没有标点、4 字以上 —— 教材把本课生字横排一遍就是这样。
+
+    比的是「一行像不像字表」，不是句子：句子总有标点或虚词连着。
+    判出来要**先断开**，否则它会被并进下面那道题（「……耀肢整按照故事的发展顺序，说说……」）。
+    """
+    s = re.sub(r"\s", "", t)
+    han = HAN.findall(s)
+    return len(han) >= 4 and len(han) == len(s)
+
+
+def group_rows(rows):
+    """把同一页的行分成块：big 行各自成块；正文行按行距与首行缩进并段。"""
+    blocks, cur = [], None
+
+    def flush():
+        nonlocal cur
+        if cur:
+            blocks.append(cur)
+            cur = None
+
+    for r in rows:
+        if r["kind"] != "body":
+            flush()
+            blocks.append({"kind": r["kind"], "rows": [r]})
+            continue
+        # 脚注（「①本文选自……，有改动。」）在页脚常和正文末行挨得很近，
+        # 会被行距判据并进正文段落，读起来像课文里插了一句话。见到圈号就断开。
+        if NOTE_START.match(r["t"].strip()):
+            flush()
+            blocks.append({"kind": "note", "rows": [r]})
+            continue
+        if is_glyphish(r["t"]):
+            flush()
+            blocks.append({"kind": "glyph", "rows": [r]})
+            continue
+        if cur is None:
+            cur = {"kind": "body", "rows": [r]}
+            continue
+        prev = cur["rows"][-1]
+        h = max(prev["h"], r["h"]) or 0.03
+        dy = r["y"] - prev["y"]
+        base_x = min(x["x"] for x in cur["rows"])
+        indented = (r["x"] - base_x) > 1.5 * h
+        if 1.0 <= dy / h <= 2.4 and not indented:
+            cur["rows"].append(r)
+        else:
+            flush()
+            cur = {"kind": "body", "rows": [r]}
+    flush()
+    return blocks
+
+
+TASK = re.compile(r"^(朗读课文|背诵课文|认识田字格|读一读|说一说|写一写|连一连|看图|和大人一起读|"
+                  r"口语交际|语文园地|快乐读书吧|读读|演一演|想一想)")
+
+
+def is_drill(t: str) -> bool:
+    """田字格示范那类「口口口耳耳耳」：连续三连同字出现两次以上，不是课文。
+
+    不用「不同字数 / 总字数」判：练习页常把示范字和提示语印在同一行
+    （「了了了子子子大大大人人人借助拼音朗读课文。」），比例判据会漏。
+    """
+    s = PUNCT.sub("", t)
+    return len(re.findall(r"(.)\1\1", s)) >= 2
+
+
+def finish_block(b):
+    rows = b["rows"]
+    segs = []
+    for r in rows:
+        segs.extend(r["segs"])
+    kind = b["kind"]
+    if kind == "body":
+        if TASK.match(rows[0]["t"].strip()):
+            return {"kind": "task", "segs": segs, "t": "".join(s for s, _ in segs)}
+        if is_drill("".join(r["t"] for r in rows)):
+            return None
+        # 光秃秃的三字以内碎片（「竖中线」「一」）：田字格标注、散落图注，不是课文。
+        # 带注音的短块要留——《秋天》里「啊！秋天来了！」只有 7 字但那是正文。
+        # **纯汉字的**才删：汉语拼音单元那几页整页就是 a o e，删了就成空节。
+        plain = re.sub(r"\s", "", "".join(r["t"] for r in rows))
+        only_han = all(HAN.match(c) or PUNCT.match(c) for c in plain)
+        if len(plain) <= 3 and only_han and not any(p for r in rows for _, p in r["segs"] if p):
+            return None
+        # 生字行：一连串互不相同、中间无标点的字（「秋气了树叶黄片从来飞」）——
+        # 那是教材把本课生字横排一遍，不是句子，按大字格子排比按正文排读着清楚。
+        han = "".join(HAN.findall(plain))
+        if 4 <= len(han) <= 14 and len(set(han)) == len(han) and not PUNCT.findall(plain.replace(" ", "")):
+            return {"kind": "glyph", "segs": segs, "t": "".join(s for s, _ in segs)}
+        is_short = all(len(PUNCT.sub("", r["t"])) <= 12 for r in rows)
+        xs = [r["x"] for r in rows]
+        aligned = (max(xs) - min(xs)) < 0.02
+        if len(rows) >= 2 and is_short and aligned:
+            kind = "poem"
+    if kind == "poem":
+        return {"kind": "poem", "lines": [[[s, p] for s, p in r["segs"]] for r in rows],
+                "t": "\n".join(r["t"] for r in rows)}
+    if kind == "big":
+        return {"kind": "big", "segs": rows[0]["segs"], "t": rows[0]["t"]}
+    return {"kind": kind, "segs": segs, "t": "".join(s for s, _ in segs)}
+
+
+def glyph_block(rows, ren_order):
+    """散落大字页（「耳」「口」「目」「手」「足」各贴一处，y 一路往下）→ 一行本课生字。
+
+    这页的字本来贴在插图对应部位上，按 y 读出来顺序是乱的（耳口目手足 → 耳口目手足），
+    所以顺序取教材识字表：chars.json 的会认字先出，其余按原顺序补在后面。
+    """
+    cells = []
+    for r in rows:
+        for s, p in r["segs"]:
+            if s.strip():
+                cells.append((s.strip(), p))
+    idx = {c: i for i, c in enumerate(ren_order)}
+    cells.sort(key=lambda cp: idx.get(cp[0], 999))
+    return {"kind": "glyph", "segs": [[c, p] for c, p in cells], "t": "".join(c for c, _ in cells)}
+
+
+# ── 节 ─────────────────────────────────────────────────────────────────────
+def section_pages(sec):
+    nums = []
+    for b in sec.get("blocks") or []:
+        if b.get("kind") != "fig":
+            continue
+        m = PAGE_NO.search(b.get("alt") or "")
+        if m:
+            n = int(m.group(1))
+            if n not in nums:
+                nums.append(n)
+    return nums
+
+
+def split_chars(segs):
+    """一段多字文本拆成单字 seg（生字行要逐字排版才好注音）。"""
+    out = []
+    for s, p in segs:
+        if len(s) <= 1:
+            out.append([s, p])
+        else:
+            out.extend([ch, p if p else None] for ch in s)
+    return out
+
+
+def tidy_page(bs):
+    """同一页上的排版收尾：多个大字行并成一个生字行，重复的生字行删掉。
+
+    一上《天地人》就这样：教材印了「天地人」「你我他」两行大字，下面再横排一遍
+    「天 地 人 你 我 他」。三行并列在网页上显得啰嗦，合成一行六个大字正好。
+    """
+    bigs = [b for b in bs if b["kind"] == "big"]
+    if not bigs:
+        return bs
+    # 比的是**字符集合**，不是整串：big 的 segs 常是「天地人」一整串
+    big_set = {c for b in bigs for s, _ in b.get("segs") or [] for c in s if c.strip()}
+    out = [b for b in bs if b["kind"] != "glyph"
+           or not set(HAN.findall(b["t"])) <= big_set]
+    if len(bigs) > 1:
+        rows = []
+        for b in bigs:
+            rows.extend(split_chars([(s, p) for s, p in b.get("segs") or [] if s.strip()]))
+        merged = {"kind": "glyph", "page": bigs[0].get("page"), "segs": rows,
+                  "t": "".join(s for s, _ in rows)}
+        at = next(i for i, b in enumerate(out) if b["kind"] == "big")
+        out = [b for b in out if b["kind"] != "big"]
+        out.insert(at, merged)
+    return out
+
+
+_PY = {}
+
+
+def py_of_char(ch: str) -> str:
+    """单字本音（pypinyin）。识字表要的是这个字怎么读，不做「一/不」变调。"""
+    if ch in _PY:
+        return _PY[ch]
+    try:
+        from pypinyin import pinyin, Style
+        v = pinyin(ch, style=Style.TONE, heteronym=False)[0][0]
+    except Exception:
+        v = ""
+    _PY[ch] = v
+    return v
+
+
+def fill_pinyin(segs, marks, stat):
+    """给「本课生字」补上教材没抓到的注音（低年级课本全篇注音，缺了就没法读）。"""
+    out = []
+    for s, p in segs:
+        if p or not any(HAN.match(c) for c in s):
+            out.append([s, p])
+            continue
+        buf = ""
+        for ch in s:
+            if HAN.match(ch) and ch in marks:
+                v = py_of_char(ch)
+                if v:
+                    if buf:
+                        out.append([buf, None])
+                        buf = ""
+                    out.append([ch, v])
+                    stat["filled"] = stat.get("filled", 0) + 1
+                    continue
+            buf += ch
+        if buf:
+            out.append([buf, None])
+    return out
+
+
+def fill_rec(rec, marks, stat):
+    for b in rec["blocks"]:
+        if b["kind"] == "poem":
+            b["lines"] = [fill_pinyin(ln, marks, stat) for ln in b["lines"]]
+        elif b.get("segs"):
+            b["segs"] = fill_pinyin(b["segs"], marks, stat)
+
+
+def tidy_sec(blocks):
+    """整节收尾：生字行互相包含时，用字多的那行顶替字少的那行的位置。
+
+    一上《口耳目手足》第 11 页印五个大字、第 12 页生字行又把这五个字连同「站坐」
+    排一遍。两行并列是同一批字排两遍；但位置要留在第 11 页那一行上，
+    否则整节的顺序会变成「儿歌 → 生字」，和教材翻页顺序相反。
+    """
+    gl = [i for i, b in enumerate(blocks) if b["kind"] == "glyph"]
+    chars = {i: set(HAN.findall(blocks[i]["t"])) for i in gl}
+    drop, repl = set(), {}
+    for i in gl:
+        for j in gl:
+            if i == j or j in drop or not chars[i]:
+                continue
+            if chars[i] < chars[j]:
+                repl[i], _ = j, drop.add(j)
+                break
+    out = [blocks[repl[i]] if i in repl else b
+           for i, b in enumerate(blocks) if i not in drop]
+    # 生字行在教材里常排成两三行（一栏满了换行），中间没有别的内容，接成一串；
+    # 会认表和写字表会重复出现同一个字，按首次出现去重。
+    merged = []
+    for b in out:
+        if merged and b["kind"] == "glyph" and merged[-1]["kind"] == "glyph":
+            seen = {s for s, _ in merged[-1]["segs"]}
+            add = [[s, p] for s, p in b["segs"] if s not in seen]
+            merged[-1]["segs"] += add
+            merged[-1]["t"] += "".join(s for s, _ in add)
+        else:
+            merged.append(b)
+    return merged
+
+
+def fix_quotes(segs):
+    """PDF 文本层把中文引号抽成 ASCII 直引号，按出现顺序还原成「“」「”」。"""
+    n, out = 0, []
+    for s, p in segs:
+        if '"' not in s:
+            out.append([s, p])
+            continue
+        buf = ""
+        for ch in s:
+            buf += ("“" if n % 2 == 0 else "”") if ch == '"' else ch
+            n += ch == '"'
+        out.append([buf, p])
+    return out
+
+
+SENT_END = re.compile(r"[。！？…：；」”』】]$")
+
+
+def join_pages(blocks):
+    """跨页续文接回去：上一页末句没写完（「……隆隆的雷」）、下一页接着「声；他的左眼……」，
+    两段在网页上会变成「雷」/「声；……」两个段落，句子被劈成两半。"""
+    out, notes = [], []
+    for b in blocks:
+        if b["kind"] == "note":
+            notes.append(b)
+            continue
+        if (out and out[-1]["kind"] == "body" and b["kind"] == "body"
+                and not SENT_END.search(out[-1]["t"].rstrip())):
+            out[-1]["t"] += b["t"]
+            out[-1]["segs"] = (out[-1].get("segs") or []) + (b.get("segs") or [])
+        else:
+            out.append(b)
+    return out + notes
+
+
+def tidy_section(blocks):
+    blocks = tidy_sec(join_pages(blocks))
+    for b in blocks:
+        if b["kind"] != "glyph":
+            if b["kind"] == "poem":
+                b["lines"] = [fix_quotes(ln) for ln in b["lines"]]
+            elif b.get("segs"):
+                b["segs"] = fix_quotes(b["segs"])
+        # 全角空格只剩生字行有用（「天　地　人」靠它分词），正文/儿歌/课后题里的都是版面填充
+        if b["kind"] != "glyph":
+            if b["kind"] == "poem":
+                b["lines"] = [[[s.replace("\u3000", ""), p] for s, p in ln] for ln in b["lines"]]
+            elif b.get("segs"):
+                b["segs"] = [[s.replace("\u3000", ""), p] for s, p in b["segs"]]
+            if b.get("t"):
+                b["t"] = b["t"].replace("\u3000", "")
+    # 生字行最后过一遍：一个字只留一次（会认表和写字表常把同一个字排两遍，
+    # 而且 PDF 抽出来的字常带尾随空格，得先 strip 才认得出是同一个字）
+    for b in blocks:
+        if b["kind"] != "glyph":
+            continue
+        seen, segs = set(), []
+        for s, p in b.get("segs") or []:
+            one = s.strip()
+            if not one:
+                continue
+            # 一个 seg 可能是「斧缓浊丈」一整串，得拆到字才比得出重复
+            for ch in one:
+                if ch in seen:
+                    continue
+                seen.add(ch)
+                segs.append([ch, p if len(one) == 1 else None])
+        b["segs"] = segs
+        b["t"] = "".join(s for s, _ in segs)
+    # 脚注和图注在教材页脚，位置常被夹在两句正文之间（跨页时尤其明显）。
+    # 统一挪到节末，正文才读得连贯。
+    notes = [b for b in blocks if b["kind"] == "note"]
+    return [b for b in blocks if b["kind"] != "note"] + notes
+
+
+def build_section(sec, pages, ren_order=(), marks=(), fill=False):
+    blocks, used = [], []
+    for n in section_pages(sec):
+        pg = pages.get(str(n))
+        if not pg:
+            continue
+        used.append(n)
+        rows = [line_obj(ln) for ln in page_lines(pg)]
+        rows = [r for r in rows if r["t"].strip()]
+        body = [r for r in rows if r["kind"] == "body"]
+        if len(body) >= 3 and all(len(r["t"].strip()) == 1 for r in body):
+            blocks.append(dict(glyph_block(body, ren_order), page=n))
+            continue
+        page_blocks = []
+        for b in group_rows(rows):
+            blk = finish_block(b)
+            if blk:
+                blk["page"] = n
+                page_blocks.append(blk)
+        blocks.extend(tidy_page(page_blocks))
+    blocks = tidy_section(blocks)
+    chars = sum(len(re.sub(r"\s", "", b["t"])) for b in blocks)
+    han = sum(len(HAN.findall(b["t"])) for b in blocks)
+    stat = {"chars": chars, "han": han, "filled": 0}
+    if fill and marks:
+        fill_rec({"blocks": blocks}, set(marks), stat)
+    py = sum(1 for b in blocks for s in _all_segs(b) if s[1])
+    stat["pinyin"] = py
+    return {"no": sec["no"], "pages": used, "blocks": blocks, "stat": stat}
+
+
+def _all_segs(b):
+    if b["kind"] == "poem":
+        out = []
+        for ln in b["lines"]:
+            out.extend(ln)
+        return out
+    return b.get("segs") or []
+
+
+def main(argv):
+    if len(argv) < 2:
+        raise SystemExit(__doc__)
+    book = argv[1]
+    only = None
+    dump = False
+    for a in argv[2:]:
+        if a == "--dump":
+            dump = True
+        elif a == "--report":
+            dump = True
+        else:
+            only = a
+    sec_p = ROOT / "data" / "sections" / f"{book}.json"
+    pt_p = ROOT / "data" / "derived" / "chn" / book / "pages_text.json"
+    for p in (sec_p, pt_p):
+        if not p.exists():
+            raise SystemExit(f"缺文件：{p}")
+    data = json.loads(sec_p.read_text(encoding="utf-8"))
+    pages = json.loads(pt_p.read_text(encoding="utf-8"))["pages"]
+    chars_p = ROOT / "data" / "derived" / "chn" / book / "chars.json"
+    chars = json.loads(chars_p.read_text(encoding="utf-8")) if chars_p.exists() else {}
+    out = {"book": book, "sections": {}}
+    fill = book in FILL_BOOKS
+    for sec in data["sections"]:
+        if only and sec["no"] != only:
+            continue
+        rec0 = (chars.get("sections") or {}).get(sec["no"]) or {}
+        ren = [r.get("c") for r in (rec0.get("ren") or []) if r.get("c")]
+        xie = [r.get("c") for r in (rec0.get("xie") or []) if r.get("c")]
+        rec = build_section(sec, pages, ren, marks=set(ren) | set(xie), fill=fill)
+        out["sections"][sec["no"]] = rec
+        if dump:
+            st = rec["stat"]
+            print(f"\n===== {sec['no']} {sec['title']}  页{rec['pages']} "
+                  f"字{st['chars']} 汉字{st['han']} 注音{st['pinyin']}")
+            for b in rec["blocks"]:
+                if b["kind"] == "poem":
+                    body = " / ".join("".join(s for s, _ in ln) for ln in b["lines"])
+                else:
+                    body = b["t"]
+                pys = [s[1] for s in _all_segs(b) if s[1]]
+                tail = f"   〔注音 {len(pys)}〕" if pys else ""
+                print(f"  [{b['kind']:5}] {body}{tail}")
+    if dump and only:
+        return
+    dst = ROOT / "data" / "derived" / "chn" / book / "text_blocks.json"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    tot = sum(v["stat"]["chars"] for v in out["sections"].values())
+    py = sum(v["stat"]["pinyin"] for v in out["sections"].values())
+    print(f"{book}: {len(out['sections'])} 节，正文 {tot} 字，带注音 {py} 字 → "
+          f"{dst.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

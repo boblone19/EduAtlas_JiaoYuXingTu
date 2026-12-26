@@ -275,7 +275,16 @@ if(rb){ var on=false; try{ on=localStorage.getItem("edu_read")==="1" }catch(e){}
   set(on); rb.onclick=function(){ set(!document.body.classList.contains("read-on")) }; }
 /* 朗读本课：把文本层的字按「行」拼回去，逐行读，读到哪行点亮哪行 */
 var lines=null, idx=0, playing=false, pb=document.querySelector(".play-btn");
-function grab(){ var out=[];
+/* 去掉 <em> 拼音再取文本：否则「朗读本课」会把注音一起念出来 */
+function plain(el){ var c=el.cloneNode(true);
+  c.querySelectorAll("rt").forEach(function(x){ x.remove() });
+  return (c.textContent||"").trim(); }
+function grab(){
+  /* 有正文区就逐段读正文（比逐行读图上的字自然），没有才退回读文本层 */
+  var ps=[].slice.call(document.querySelectorAll(".tx"));
+  if(ps.length) return ps.map(function(p){ return {t:plain(p), els:[p]} })
+                         .filter(function(x){ return x.t; });
+  var out=[];
   document.querySelectorAll("figure.has-tl").forEach(function(f){
     var items=[].slice.call(f.querySelectorAll(".tl i")).filter(function(i){
       var k=i.getAttribute("data-k"); return k==="text"||k==="title"; });
@@ -481,6 +490,181 @@ def load_textlayer(book_id: str) -> dict:
     return data.get("pages", {})
 
 
+# ── 正文重建（整页图 → 可读文字）────────────────────────────────────────────
+# 数据来自 scripts/gen_chn_text.py 的 data/derived/chn/<book>/text_blocks.json。
+# 语文节页原先是几张扫描图；有了正文块之后，文字成为主体，原页图收进「对照教材原页」折叠区，
+# 想核对版式再展开。图不删：图是教材原貌（图注、表格、田字格都在里面）。
+_TX = {"secs": {}}
+
+
+def load_text_blocks(book_id: str) -> dict:
+    p = ROOT / "data" / "derived" / "chn" / book_id / "text_blocks.json"
+    if not p.exists():
+        return {}
+    return (json.loads(p.read_text(encoding="utf-8")) or {}).get("sections") or {}
+
+
+def _sec_chars(no: str):
+    rec = _READ["chars"].get(no) or {}
+    if isinstance(rec, list):
+        return set(), set()
+    return ({c for c, _ in (rec.get("ren") or [])}, {c for c, _ in (rec.get("xie") or [])})
+
+
+WORD = re.compile(r"[0-9A-Za-z\u3400-\u9fff]")
+
+
+def segs_html(segs, ren=frozenset(), xie=frozenset(), drop_space=False) -> str:
+    """[[文本, 拼音|null], ...] → HTML。有拼音的字做字块+注音，本课生字上色（会写红、会认蓝）。
+
+    只有汉字/字母才做 1em 字块；标点直接跟着走。否则「口、耳、目」的顿号各自占一个
+    1em 方框、顿号缩在框的左下角，看起来像每个字之间空了半格。
+    """
+    out, buf = [], []
+
+    def flush():
+        if buf:
+            out.append(e("".join(buf)))
+            buf.clear()
+
+    if drop_space:
+        segs = [[re.sub(r"[\s\u2002\u3000]", "", s), p] for s, p in segs]
+        segs = [[s, p] for s, p in segs if s]
+    for s, p in segs:
+        for ch in s:
+            # 中文正文没有词间空格：PDF 文本层那些空格全是版面对齐用的，
+            # 留着就是「儿： " 你要到哪里去？ "」这种引号两侧的空洞
+            if ch.isspace():
+                continue
+            if not WORD.match(ch):
+                buf.append(ch)
+                continue
+            flush()
+            inner = (f'<b class="cx">{e(ch)}</b>' if ch in xie
+                     else f'<i class="cr">{e(ch)}</i>' if ch in ren else e(ch))
+            if p:
+                out.append(f"<ruby>{inner}<rt>{e(p)}</rt></ruby>")
+                p = None      # 一个 seg 只有一个拼音，给了首字后面不再重复
+            else:
+                out.append(inner)
+    flush()
+    return "".join(out)
+
+
+TX_CSS = """
+/* ===== 正文区：整页图重建出来的可读文字 ===== */
+.tx-wrap{margin:8px 0 0;padding:28px 34px 22px;background:#fff;border:1px solid #e6e8ee;
+  border-radius:12px;box-shadow:0 1px 3px rgba(20,30,50,.04)}
+.tx{margin:0 0 16px;font:400 19px/2.05 "Songti SC","Source Han Serif SC",SimSun,serif;
+  color:#1c2430;text-indent:2em;text-align:left;word-break:break-word}
+/* 中文逐字断行天然两端齐，不需要 justify。反过来 justify 会把每个 inline-block 字块
+   之间的空隙拉开，一行字被撑得稀稀拉拉（第一版就是这样）。 */
+.tx:last-child{margin-bottom:0}
+/* 注音用 <ruby>：rt 比字宽时浏览器自己把那个字块加宽，行内字距随之均匀拉开——
+   教材就是这么排的。曾试过「每字固定 1em 的 inline-block + 拼音绝对定位」，
+   汉字是紧凑了，可 diǎnr、kōngzhōng 这种长音节横向溢出，直接压到隔壁字上。 */
+.tx ruby{ruby-align:center;ruby-position:over}
+.tx ruby rt{font:400 .42em/1.25 "Microsoft YaHei",sans-serif;color:#6a7787;
+  letter-spacing:0;font-style:normal}
+.tx b.cx{font-weight:400;color:#bb3a2c;border-bottom:2px solid #f2c4bc;cursor:pointer}
+.tx i.cr{font-style:normal;color:#1f5fbf;border-bottom:2px dotted #a8c3e6;cursor:pointer}
+.tx button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.tx.p-poem{text-indent:0;text-align:center;line-height:2.25;margin:10px 0 22px;font-size:20px}
+.tx.tx-big{text-indent:0;text-align:center;font-size:40px;line-height:1.75;letter-spacing:.1em;
+  margin:20px 0 24px}
+.tx.tx-glyph{text-indent:0;text-align:center;font-size:34px;letter-spacing:.34em;margin:16px 0 22px}
+/* 生字行是「本课要认/要写的字」的罗列，大字下再压一条粗横线像画表格，去掉下划线只留颜色 */
+.tx.tx-glyph b.cx,.tx.tx-glyph i.cr{border-bottom:0}
+.tx.tx-task{font-size:15.5px;color:#46536a;text-indent:0;background:#f7f9fc;
+  border-left:3px solid #c9d5e6;padding:9px 15px;border-radius:0 6px 6px 0;margin:20px 0 10px}
+.tx-note{margin:0 0 7px;font-size:12.5px;line-height:1.9;color:#8b95a7;text-indent:0}
+.tx-note:last-child{margin-bottom:0}
+.tx-wrap .tx-note+.tx{margin-top:16px}
+/* 对照原页：正文之后的折叠区，展开就是原来那几张整页扫描图 */
+.orig{margin:36px 0 0;border-top:1px solid #e6e8ee;padding-top:18px}
+.orig>summary{cursor:pointer;font-size:13.5px;color:#1f5fbf;list-style:none;display:flex;
+  align-items:center;gap:8px;padding:5px 0;user-select:none}
+.orig>summary::-webkit-details-marker{display:none}
+.orig>summary::before{content:"▸";color:#9fb9dd;transition:transform .15s;display:inline-block}
+.orig[open]>summary::before{transform:rotate(90deg)}
+.orig>summary em{font-style:normal;color:#8b95a7;font-size:12.5px}
+.orig .figs{padding:18px 0 4px}
+@media print{
+  .orig{display:none!important}
+  .tx-wrap{border:0;padding:0;box-shadow:none}
+  .tx,.tx.p-poem,.tx.tx-big,.tx.tx-glyph{break-inside:avoid}
+}
+"""
+
+TX_JS = """<script>
+(function(){
+  var has=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+  function speak(t,rate){ if(!has||!t) return; speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t); u.lang="zh-CN";
+    u.rate=rate||0.92; speechSynthesis.speak(u); }
+  /* 去掉 <em> 里的拼音再取文本：否则「朗读本课」会把注音一起念出来 */
+  function plain(el){ if(!el) return "";
+    var c=el.cloneNode(true);
+    c.querySelectorAll("rt").forEach(function(x){ x.remove() });
+    return (c.textContent||"").trim(); }
+  var wrap=document.querySelector(".tx-wrap");
+  if(wrap){
+    wrap.addEventListener("click",function(ev){
+      var r=ev.target.closest("ruby"), b=ev.target.closest("b.cx,i.cr"), p=ev.target.closest("p");
+      if(r){ var ch=plain(r); if(ch) speak(ch,0.72); return; }
+      if(b){ speak(plain(b),0.72); return; }
+      if(p){ var t=plain(p); if(t) speak(t,0.9); }
+    });
+    wrap.style.cursor="default";
+  }
+})();
+</script>"""
+
+
+def tx_html(sec: dict) -> str:
+    """一节 → 正文区 HTML；没有重建数据返回空串（页面维持纯图）。"""
+    rec = _TX["secs"].get(sec["no"])
+    if not rec or not rec.get("blocks"):
+        return ""
+    ren, xie = _sec_chars(sec["no"])
+    out = []
+    for b in rec["blocks"]:
+        k = b["kind"]
+        if k == "poem":
+            body = "<br>".join(segs_html(ln, ren, xie) for ln in b["lines"])
+            out.append(f'<p class="tx p-poem">{body}</p>')
+        elif k == "note":
+            out.append(f'<p class="tx-note">{segs_html(b["segs"], ren, xie)}</p>')
+        elif k == "glyph":
+            # 生字行：字之间本来就带着 PDF 的对齐空格，靠 letter-spacing 排，别留空格
+            out.append(f'<p class="tx tx-glyph">{segs_html(b["segs"], ren, xie, True)}</p>')
+        else:
+            cls = {"body": "tx", "big": "tx tx-big", "glyph": "tx tx-glyph",
+                   "task": "tx tx-task"}.get(k, "tx")
+            out.append(f'<p class="{cls}">{segs_html(b["segs"], ren, xie)}</p>')
+    if not out:
+        return ""
+    return '<section class="tx-wrap">' + "".join(out) + "</section>"
+
+
+def orig_figs(sec: dict) -> str:
+    """原页扫描图 → 「对照教材原页」折叠区。图不删，从主体降为可展开的核对件。"""
+    figs = [b for b in sec.get("blocks") or [] if b.get("kind") == "fig"]
+    if not figs:
+        return ""
+    pages = []
+    for b in figs:
+        m = re.search(r"第\s*(\d+)\s*页", b.get("alt") or "")
+        if m and m.group(1) not in pages:
+            pages.append(m.group(1))
+    label = "、".join(pages) if pages else ""
+    tip = f'<em>第 {label} 页</em>' if label else ""
+    inner = "\n".join(fig(b) for b in figs)
+    return (f'<details class="orig"><summary>对照教材原页{tip}'
+            f'<span style="color:#9fb9dd">（版式、插图、田字格都在原图里）</span></summary>'
+            f'<div class="figs">{inner}</div></details>')
+
+
 def raw(d):       return d["html"]
 
 
@@ -612,6 +796,7 @@ def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no
                '<span class="lb-hint">滚轮缩放 · 点空白处或按 Esc 关闭</span></div>'
                if _READ["on"] else "")
     read_js = READ_JS if _READ["on"] else ""
+    tx_js = TX_JS if _TX["secs"] else ""
     tl_js = """<script>
 (function(){var b=document.querySelector(".tl-btn");if(!b)return;
 function set(v){document.body.classList.toggle("tl-show",v);b.setAttribute("aria-pressed",v?"true":"false");
@@ -653,6 +838,7 @@ window.addEventListener("resize",function(){fit();});
 {lb_html}
 {tl_js}
 {read_js}
+{tx_js}
 </body></html>
 """
 
@@ -679,8 +865,9 @@ def build(book: dict, only: str | None = None) -> list[Path]:
     # 数学页连 READ_CSS 都不拼，产物与以前逐字节一致。
     _READ["on"] = bool(pages)
     _READ["chars"] = load_chars(book) if pages else {}
+    _TX["secs"] = load_text_blocks(book["book_id"]) if pages else {}
     if pages:
-        css = css + TL_CSS + READ_CSS
+        css = css + TL_CSS + READ_CSS + TX_CSS
     out_dir = ROOT / book.get("out_dir", f"output/web/prim/math/{book['book_id']}")
     out_dir.mkdir(parents=True, exist_ok=True)
     # 图在页面里写成相对本册目录的路径，`_img()` 要按同一处去找同名 .webp
@@ -691,7 +878,12 @@ def build(book: dict, only: str | None = None) -> list[Path]:
             continue
         fname = f'{book["book_id"]}-{sec["no"].replace(".", "-")}.html'
         num = "◆" if sec["no"].endswith(".r") else sec["no"]  # 汇总页不占课时号，与左栏一致
-        body = render_blocks(sec["blocks"]) + char_cards(sec)
+        tx = tx_html(sec)
+        if tx:
+            # 有正文重建数据：文字在前、原页扫图收进「对照教材原页」，字卡照旧在最后
+            body = tx + orig_figs(sec) + char_cards(sec)
+        else:
+            body = render_blocks(sec["blocks"]) + char_cards(sec)
         page = shell(
             home_href=book.get("home_href", "#"),
             home_label=book["home_label"],
