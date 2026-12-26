@@ -7,26 +7,40 @@
 两层都只对 `chn-*` 生效。数学册的节页是重排文字，产物逐字节不变——判据在
 `section_page.py`：`_READ["on"] = bool(pages)`（这一册有 `pages_text.json` 才注入）。
 
-## 第二层：页图转 WebP
+## 第二层：页图转 WebP（小学语文已全量淘汰 PNG）
 
 ```powershell
-python scripts/webp_pages.py chn-g1b                  # 单册，默认 q=86
-python scripts/webp_pages.py chn-g1b --q 80           # 压得更狠
-python scripts/webp_pages.py chn-g1b --drop-png       # 转完删掉 PNG（不可回退，见下）
-python scripts/webp_pages.py chn-g1b --report         # 只看现状，不写文件
+python scripts/webp_pages.py chn-g1b                        # 单册，默认 q=86，够小才采用
+python scripts/webp_pages.py chn-g1b --q 80                 # 压得更狠
+python scripts/webp_pages.py chn-g1b --force --drop-png     # 有 PNG 就转 webp，转完删 PNG（现行口径）
+python scripts/webp_pages.py chn-g1b --report               # 只看现状，不写文件
 ```
 
-脚本按 `output/web/{prim,jr}/chn/<book>/img/<book>/*.png` 自动找图，同名写 `.webp`：
+脚本找图两种目录形态都认：**新口径扁平** `output/web/{prim,jr}/chn/<book>/img/*.png`（img 下直接就是图），
+**旧口径嵌套** `…/img/<book>/*.png`（初中 6 册仍是这种，兼容保留）。同名写 `.webp`。
 
-- 转换后 `len(webp) >= len(png) * 0.85` 就**放弃这一个小图**，不写 webp（纯线条、纯色块转 WebP 往往更大）。
-- 只有 `--drop-png` 才删 PNG。不删的情况下 PNG 与 WebP 双份，磁盘会变大，但随时能删。
-- PNG 可以重出：原始 PDF 与 `scripts/gen_chn_pages.py` 还在，删错了重跑即可。所以 `--drop-png` 只是「要花时间重做」，不是丢数据。
+编码口径（2026-12-26 起）：**每张图同时算一次 lossy(q=86) 与 lossless，取体积小的那个。**
+
+- 照片/彩色插图层：lossy 通常只有原图 1/3，用它。
+- 纯文字/线稿层（P 模式量化 PNG，占剩余 PNG 的绝大多数）：lossy 几乎不省（常 96–100%），
+  但 **lossless 稳定省 25% 且像素零损失**，所以这类图不会再「因不够小而跳过」。
+- 默认模式仍保留旧的 `len(webp) >= len(png) * 0.85 就跳过` 判据；`--force` 关掉这条，
+  只要盘上有 PNG 就产出 webp（已有 webp 比新编码更小的则沿用旧的）。
+- `--drop-png` 才删 PNG。**小学语文 12 册已按 `--force --drop-png` 全量跑完**：
+  1377 张全部 WebP、0 张 PNG、`img/` 下无子目录，合计 206 MB → 184 MB。
+- PNG 可以重出：原始 PDF 与 `scripts/gen_chn_pages.py` 还在（出图目录已同步改成扁平 `img/`），
+  删错了重跑即可。所以 `--drop-png` 只是「要花时间重做」，不是丢数据。
 
 **页面侧怎么用**：`section_page.py` 的 `_img()` 在拼 HTML 时，若同目录存在同名 `.webp` 就写 webp，
-否则退回 `.png`。数据层（`data/sections/<book>.json` 里的 `src`）永远是 `.png`，
+否则退回 `.png`。数据层（`data/sections/<book>.json` 里的 `src`）写的是 `.png` 原始产物名，
 格式换不换是展示层的事——所以「转了一半 / 没转 / 刚重出图」三种状态可以同时成立，不会图裂。
 
-一上实测（109 张）：26.5 MB → 采用后 10.9 MB（41%），95 张转换成功、14 张因不够小跳过。
+**路径口径**：小学语文 12 册的 `src` 已是 `img/<文件名>`（数据层同步改完 1377 处）；
+初中语文仍为 `img/<册名>/<文件名>`，要扁平化就照小学的做法走一遍：
+改 `data/sections/chn-g*.json` 的 `src` → 搬文件到 `img/` → 跑 `webp_pages.py --force --drop-png` → 重渲染。
+
+一上实测：109 张 → 11.4 MB；全 12 册 1377 张 / 184.4 MB（最初 PNG 口径 540 MB，累计 −66%）。
+
 
 ## 第三层：点读、朗读本课、字卡、看图放大
 

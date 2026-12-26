@@ -102,7 +102,8 @@ def build_book(book: str):
     toc = json.loads((DER / book / "toc.json").read_text(encoding="utf-8"))
     off = conf["off"]
 
-    img_dir = (IMG_ROOT_JR if jr else IMG_ROOT) / book / "img" / book
+    # 页图口径：`<stage>/chn/<book>/img/*.png` —— img 下直接就是图，不再套一层册名目录。
+    img_dir = (IMG_ROOT_JR if jr else IMG_ROOT) / book / "img"
     img_dir.mkdir(parents=True, exist_ok=True)
     for f in img_dir.glob("*.png"):
         f.unlink()
@@ -130,7 +131,7 @@ def build_book(book: str):
                 page = doc[printed + off - 1]
                 fn = f"{book}-{no.replace('.', '-')}-{i}.png"
                 page_image(page, img_dir, fn)
-                blocks.append({"kind": "fig", "src": f"img/{book}/{fn}", "w": 100,
+                blocks.append({"kind": "fig", "src": f"img/{fn}", "w": 100,
                                "alt": f"教材第 {printed} 页", "cap": f"教材第 {printed} 页"})
             sections.append({
                 "no": no, "title": les["title"], "chapter": chapter,
