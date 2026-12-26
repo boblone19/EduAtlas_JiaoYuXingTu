@@ -3629,7 +3629,7 @@ def _reshape_81(blocks):
         para(i)
 
     hh("1. 棱柱")
-    src = crop(105, 60, 497, 545, 582, "s81-4.png")
+    src = crop(105, 60, 497, 545, 582, "s81-4.svg")
     box(14, [box_para(14),
              '<figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.1-4"></figure>'
              % (src, wof(src)),
@@ -3712,7 +3712,7 @@ def _reshape_81(blocks):
     band(111, 60, 414, 545, 514, "s81-p2.webp", None, "（第 1 题）")
     sub(92)
     band(111, 60, 562, 340, 680, "s81-p3.webp", None, "（第 2 题）")
-    band(111, 345, 548, 474, 652, "s81-p4.png", None, "（第 3 题）")
+    band(111, 345, 548, 474, 652, "s81-p4.svg", None, "（第 3 题）")
     sub(99)
     sub(100)
 
@@ -3722,15 +3722,15 @@ def _reshape_81(blocks):
     out.append('<h1 class="sec mid">习题 8.1</h1>')
     out.append('<p class="grp">复习巩固</p>')
     sub(103)
-    band(112, 418, 105, 526, 196, "s81-x1.png", None, "（第 1 题）")
+    band(112, 418, 105, 526, 196, "s81-x1.svg", None, "（第 1 题）")
     sub(104)
     band(112, 78, 196, 440, 412, "s81-x2.webp", None, "（第 2 题）")
     sub(115)
     band(112, 78, 454, 524, 533, "s81-x3.webp", None, "（第 3 题）")
     sub(119)
-    band(112, 78, 570, 290, 675, "s81-x4.png", None, "（第 4 题）")
+    band(112, 78, 570, 290, 675, "s81-x4.webp", None, "（第 4 题）")
     sub(124)
-    band(112, 300, 655, 526, 764, "s81-x5.png", None, "（第 5 题）")
+    band(112, 300, 655, 526, 764, "s81-x5.webp", None, "（第 5 题）")
 
     out.append('<p class="grp">综合运用</p>')
     for i in (130, 131, 132, 133, 134):
@@ -3738,8 +3738,8 @@ def _reshape_81(blocks):
     sub(135)
     band(113, 78, 210, 524, 373, "s81-x7.webp", None, "（第 7 题）")
     sub(142)
-    band(113, 80, 437, 330, 522, "s81-x8.png", None, "（第 8 题）")
-    band(113, 340, 437, 474, 522, "s81-x9.png", None, "（第 9 题）")
+    band(113, 80, 437, 330, 522, "s81-x8.webp", None, "（第 8 题）")
+    band(113, 340, 437, 474, 522, "s81-x9.svg", None, "（第 9 题）")
     para(146)
 
     out.append('<p class="grp">拓广探索</p>')

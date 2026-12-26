@@ -656,8 +656,8 @@ def s8112() -> str:
          '<stop offset=".58" stop-color="#5d87ad"/><stop offset=".82" stop-color="#8aafcb"/>'
          '<stop offset="1" stop-color="#c6dcec"/></linearGradient></defs>']
     # ---- 左：圆台 + 上方截去的锥体
-    tcx, tcy, rtx, rty = 148.0, 186.0, 84.0, 21.0
-    bcx, bcy, rbx, rby = 148.0, 278.0, 116.0, 27.0
+    tcx, tcy, rtx, rty = 148.0, 176.0, 100.0, 24.0
+    bcx, bcy, rbx, rby = 148.0, 282.0, 140.0, 27.0
     s.append('<path d="M%.1f,%.1f L%.1f,%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f L%.1f,%.1f '
              'A%.1f,%.1f 0 0 1 %.1f,%.1f Z" fill="url(#g12t)"/>'
              % (tcx - rtx, tcy, bcx - rbx, bcy, rbx, rby, bcx + rbx, bcy,
@@ -665,8 +665,8 @@ def s8112() -> str:
     s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#d7e7f4"/>'
              % (tcx, tcy, rtx, rty))
     # 上方截去的倒锥：底面椭圆在左下（近圆视角），顶点在右上
-    Cx, Cy, RX, RY, ROT = 88.0, 78.0, 48.0, 22.0, -25.0
-    V = (200.0, 30.0)
+    Cx, Cy, RX, RY, ROT = 92.0, 82.0, 52.0, 34.0, -25.0
+    V = (196.0, 32.0)
     s.append('<ellipse cx="%.0f" cy="%.0f" rx="%.0f" ry="%.0f" transform="rotate(%.0f %.0f %.0f)" '
              'fill="#d3e5f3"/>' % (Cx, Cy, RX, RY, ROT, Cx, Cy))
     s.append('<path d="%s" fill="#9dbfd9"/>' % _cone_d(Cx, Cy, RX, RY, ROT, V))
@@ -761,12 +761,12 @@ def s8113() -> str:
 
     # 三条引线 + 词条
     s.append('<g stroke="%s" stroke-width="1.6" fill="none">' % PINK)
-    s.append('<line x1="492" y1="56" x2="%.1f" y2="%.1f"/>' % ((Cx + rx_) / 2 + 8, (Cy + ry_) / 2 - 4))
-    s.append('<line x1="492" y1="110" x2="%.1f" y2="%.1f"/>' % (Cx + R * 0.68, Cy - 2))
-    s.append('<polyline points="492,164 %.1f,198 %.1f,%.1f"/>'
+    s.append('<line x1="492" y1="48" x2="%.1f" y2="%.1f"/>' % ((Cx + rx_) / 2 + 8, (Cy + ry_) / 2 - 4))
+    s.append('<line x1="492" y1="112" x2="%.1f" y2="%.1f"/>' % (Cx + R * 0.68, Cy - 2))
+    s.append('<polyline points="492,178 %.1f,208 %.1f,%.1f"/>'
              % (Cx + 84, Cx + 10, Cy + 12))
     s.append("</g>")
-    s.append(tx(498, 64, "半径"))
+    s.append(tx(498, 56, "半径"))
     s.append(tx(498, 118, "直径"))
     s.append(tx(498, 172, "球心"))
     s.append('<text x="%.0f" y="%.0f" text-anchor="end" font-size="26" font-family="SimSun,serif" '
@@ -838,12 +838,79 @@ def s8115() -> str:
     return wrap(W, H, "".join(s), "图 8.1-15 圆柱与圆锥的组合体及其轴截面 ABCD")
 
 
+# ------------------------------------------------------------------ 图 8.1-4 长方体
+def s814() -> str:
+    """图 8.1-4：左为着色长方体，右为线稿 ABCD-A′B′C′D′。"""
+    W, H = 1405, 255
+    base = [(-1.5, -0.9), (1.5, -0.9), (1.5, 0.9), (-1.5, 0.9)]
+    top = [(x, y, 1.9) for x, y in base]
+    camL = Cam(210, 194, 78, az=-25, el=18)
+    camR = Cam(1090, 194, 78, az=-25, el=18)
+    s = [solid(base, camL, top=top, side_colors={0: "#a9c2a2", 1: "#8cab8f"},
+               top_fill="#c8dabe", base_fill="#a9c2a2", no_hidden=True),
+         solid(base, camR, top=top)]
+    for p, t, dx, dy, an in [
+            (base[0], "A", -8, 12, "end"), (base[1], "B", 8, 12, "start"),
+            (base[2], "C", 8, 6, "start"), (base[3], "D", -6, 8, "end"),
+            (top[0], "A\u2032", -8, -4, "end"), (top[1], "B\u2032", 6, -6, "start"),
+            (top[2], "C\u2032", 6, -2, "start"), (top[3], "D\u2032", -4, -6, "end")]:
+        s.append(label(camR, p[0], p[1], p[2] if len(p) > 2 else 0.0, t, dx, dy, an, fs=28))
+    return wrap(W, H, "".join(s), "图 8.1-4 长方体 ABCD-A′B′C′D′")
+
+
+# ------------------------------------------------------------------ 习题：简单立体 / 平面图
+def s81x1() -> str:
+    """练习第 1 题：长方体 ABCD-A₁B₁C₁D₁ 的线稿（8 个顶点，隐藏棱青色虚线）。"""
+    W, H = 316, 221
+    cam = Cam(158, 170, 66, az=-25, el=18)
+    base = [(-1.5, -0.9), (1.5, -0.9), (1.5, 0.9), (-1.5, 0.9)]
+    top = [(x, y, 2.0) for x, y in base]
+    s = [solid(base, cam, top=top)]
+    for p, t, dx, dy, an in [
+            (base[0], "A", -10, 12, "end"), (base[1], "B", 10, 12, "start"),
+            (base[2], "C", 10, 6, "start"), (base[3], "D", -8, 8, "end"),
+            (top[0], "A\u2081", -4, -6, "end"), (top[1], "B\u2081", 6, -8, "start"),
+            (top[2], "C\u2081", 6, -2, "start"), (top[3], "D\u2081", -4, -6, "end")]:
+        s.append(label(cam, p[0], p[1], p[2] if len(p) > 2 else 0.0, t, dx, dy, an, fs=28))
+    return wrap(W, H, "".join(s), "长方体 ABCD-A₁B₁C₁D₁")
+
+
+def s81x9() -> str:
+    """练习第 9 题：平行四边形 ABCD。"""
+    W, H = 111, 237
+    P = [(28, 64), (24, 206), (88, 184), (92, 40)]
+    s = ['<polygon points="%s" fill="none" stroke="#1a9be0" stroke-width="3.4" '
+         'stroke-linejoin="round"/>' % " ".join("%d,%d" % p for p in P)]
+    for (x, y), t, dx, dy, an in [(P[0], "A", -6, -4, "end"), (P[1], "B", -6, 12, "end"),
+                                  (P[2], "C", 2, 12, "start"), (P[3], "D", 2, -6, "middle")]:
+        s.append('<text x="%d" y="%d" text-anchor="%s" font-size="30" '
+                 'font-family="Times New Roman,serif" font-style="italic" fill="#111">%s</text>'
+                 % (x + dx, y + dy, an, t))
+    return wrap(W, H, "".join(s), "平行四边形 ABCD")
+
+
+def s81p4() -> str:
+    """练习第 3 题：三角形 ABC。"""
+    W, H = 170, 278
+    P = [(38, 22), (32, 252), (140, 176)]
+    s = ['<polygon points="%s" fill="none" stroke="#1a9be0" stroke-width="3.6" '
+         'stroke-linejoin="round"/>' % " ".join("%d,%d" % p for p in P)]
+    for (x, y), t, dx, dy, an in [(P[0], "A", -8, 12, "end"), (P[1], "B", -8, 4, "end"),
+                                  (P[2], "C", 6, 12, "start")]:
+        s.append('<text x="%d" y="%d" text-anchor="%s" font-size="30" '
+                 'font-family="Times New Roman,serif" font-style="italic" fill="#111">%s</text>'
+                 % (x + dx, y + dy, an, t))
+    return wrap(W, H, "".join(s), "三角形 ABC")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
             ("s81-8.svg", s818()), ("s81-9.svg", s819()), ("s81-2.svg", s812()),
             ("s81-3.svg", s813()), ("s81-10.svg", s8110()), ("s81-11.svg", s8111()),
-            ("s81-12.svg", s8112()), ("s81-13.svg", s8113()), ("s81-15.svg", s8115())]
+            ("s81-12.svg", s8112()), ("s81-13.svg", s8113()), ("s81-15.svg", s8115()),
+            ("s81-x1.svg", s81x1()), ("s81-x9.svg", s81x9()), ("s81-p4.svg", s81p4()),
+            ("s81-4.svg", s814())]
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
