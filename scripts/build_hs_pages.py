@@ -40,9 +40,100 @@ CSS = "\n".join(
 # 表里命中就不裁 PDF 位图，直接发 SVG：viewBox 与换下来的位图同尺寸、显示宽度仍由
 # 调用方的 w 决定，所以版面零改动。D-501 的产路，生成器见 scripts/hs_flat.py。
 SVG_SWAP = {
+    # 键＝PDF 原页裁剪图的文件名（fig-* 走 fig_html，f6xx 走 _crop），值＝同名替换的 SVG。
+    # 第 6 章 89 张位图插图按图形性质逐张转矢量：86 张转成 SVG（尺寸与旧图逐像素同框、版面不动），
+    # 3 张判回 C 类保留 WebP（f64q3c、f64x21 为渐变/纹理填充，f64x8 框内含位图）。
+    # 转图脚本 scripts/hs_flat.py，判类与尺寸口径见 docs/DECISIONS.md D-554/D-556。
+    # 手绘三图（6.1-3/5/6）本来就是按原图重画的矢量。
     "fig-p10-413-237.png": "s61-3.svg",     # 图 6.1-3 起点→终点的向量
     "fig-p10-428-629.png": "s61-5.svg",     # 图 6.1-5 两个方向不同的向量 a、b
     "fig-p11-435-63.png": "s61-6.svg",      # 图 6.1-6 两个方向相同的向量 a、b
+    "f617.png": "s617.svg",
+    "f621.png": "s621.svg",     # 图 6.2-1
+    "f622a.png": "s622a.svg",
+    "f622b.png": "s622b.svg",
+    "f623.png": "s623.svg",     # 图 6.2-3
+    "f624.png": "s624.svg",     # 图 6.2-4
+    "f625.png": "s625.svg",
+    "f626a.png": "s626a.svg",
+    "f626b.png": "s626b.svg",
+    "f627a.png": "s627a.svg",
+    "f627b.png": "s627b.svg",
+    "f628.png": "s628.svg",     # 图 6.2-8
+    "f629.png": "s629.svg",     # 图 6.2-9
+    "f62q1.png": "s62q1.svg",
+    "f62q3.png": "s62q3.svg",     # （第 3 题）
+    "f62q4.png": "s62q4.svg",     # （第 4 题）
+    "f6210.png": "s6210.svg",     # 图 6.2-10
+    "f6211.png": "s6211.svg",
+    "f6212a.png": "s6212a.svg",
+    "f6212b.png": "s6212b.svg",
+    "f6213.png": "s6213.svg",     # 图 6.2-13
+    "f62q1b.png": "s62q1b.svg",
+    "f6214.png": "s6214.svg",
+    "f6215.png": "s6215.svg",     # 图 6.2-15
+    "f6216.png": "s6216.svg",
+    "f6217.png": "s6217.svg",     # 图 6.2-17
+    "f6218.png": "s6218.svg",     # 图 6.2-18
+    "f6219.png": "s6219.svg",     # 图 6.2-19
+    "f6220a.png": "s6220a.svg",
+    "f6220b.png": "s6220b.svg",
+    "f6221a.png": "s6221a.svg",
+    "f6221b.png": "s6221b.svg",
+    "f6221c.png": "s6221c.svg",
+    "f6222.png": "s6222.svg",     # 图 6.2-22
+    "f62x9.png": "s62x9.svg",
+    "f62x15.png": "s62x15.svg",
+    "f62x17a.png": "s62x17a.svg",
+    "f62x17b.png": "s62x17b.svg",
+    "f62x17c.png": "s62x17c.svg",
+    "f62x22.png": "s62x22.svg",
+    "f62x24.png": "s62x24.svg",
+    "f631.png": "s631.svg",     # 图 6.3-1
+    "f632.png": "s632.svg",
+    "f633.png": "s633.svg",     # 图 6.3-3
+    "f634.png": "s634.svg",     # 图 6.3-4
+    "f635.png": "s635.svg",     # 图 6.3-5
+    "f636.png": "s636.svg",     # 图 6.3-6
+    "f63q1.png": "s63q1.svg",
+    "f63q2.png": "s63q2.svg",
+    "f63q3.png": "s63q3.svg",
+    "f637.png": "s637.svg",     # 图 6.3-7
+    "f638.png": "s638.svg",
+    "f639.png": "s639.svg",     # 图 6.3-9
+    "f6310.png": "s6310.svg",     # 图 6.3-10
+    "f6311.png": "s6311.svg",
+    "f6312.png": "s6312.svg",     # 图 6.3-12
+    "f6313.png": "s6313.svg",     # 图 6.3-13
+    "f6314.png": "s6314.svg",     # 图 6.3-14
+    "f6315.png": "s6315.svg",     # 图 6.3-15
+    "f6316.png": "s6316.svg",
+    "f6317.png": "s6317.svg",
+    "f6318.png": "s6318.svg",
+    "f6319.png": "s6319.svg",     # 图 6.3-19
+    "f6320.png": "s6320.svg",
+    "f641.png": "s641.svg",     # 图 6.4-1
+    "f642.png": "s642.svg",     # 图 6.4-2
+    "f643.png": "s643.svg",     # 图 6.4-3
+    "f644.png": "s644.svg",     # 图 6.4-4
+    "f64q2.png": "s64q2.svg",
+    "f64q3.png": "s64q3.svg",
+    "f645.png": "s645.svg",     # 图 6.4-5
+    "f646.png": "s646.svg",     # 图 6.4-6
+    "f647.png": "s647.svg",     # 图 6.4-7
+    "f64q2b.png": "s64q2b.svg",     # （第 2 题）
+    "f648.png": "s648.svg",     # 图 6.4-8
+    "f649.png": "s649.svg",     # 图 6.4-9
+    "f6410.png": "s6410.svg",     # 图 6.4-10
+    "f6411.png": "s6411.svg",     # 图 6.4-11
+    "f6412.png": "s6412.svg",     # 图 6.4-12
+    "f6413.png": "s6413.svg",     # 图 6.4-13
+    "f6414.png": "s6414.svg",     # 图 6.4-14
+    "f6415.png": "s6415.svg",
+    "f64q1.png": "s64q1.svg",     # （第 1 题）
+    "f64q2c.png": "s64q2c.svg",     # （第 2 题）
+    "f64x12.png": "s64x12.svg",     # （第 12 题）
+    "f64x19.png": "s64x19.svg",     # （第 19 题）
 }
 
 # ── 册注册表 ────────────────────────────────────────────────────────────────
@@ -1243,6 +1334,9 @@ def _crop(page, rect, name, scale=3, pad=6, clean=False):
 
     if name.endswith(".svg"):
         # 手画矢量图直接引用，不必回 PDF 裁一遍（rect 只作语义上的原图位置留档）
+        return "img/" + name
+    name = SVG_SWAP.get(name, name)       # 已转矢量的那张：换成同名 s*.svg，尺寸同框
+    if name.endswith(".svg"):
         return "img/" + name
     # 同名 WebP 已存在就直接引用：图已转码，重建时不再回 PDF 重裁、也不会覆盖回 PNG。
     # 想重新取图时把同名 .webp 删掉即可回到原路径。
