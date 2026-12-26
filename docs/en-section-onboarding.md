@@ -330,6 +330,42 @@ toc 67 href 缺 0、67 处页图引用缺 0（字面已全是 `.webp`，所以�
 8. **goal 78 字闸门第三次踩到**：本轮初稿 u2 83 / u6 81 / u7 81 / u8 83，压到全册最长 77 字。合成器本身就打
    「goal 超 78 字」清单，跑完先看这一行，别等册桥卡片切成半句才发现。
 
+**湘少版第六册也铺完了（`en-g5b` 五下，2026-12-26）**：**17 组 66 节**，
+= **12 个单元 × 4 页**（不是前十册的 10×5）+ **4 个 Review 各 4 页** + `Read More` 2 节；
+`book_label`「湘少版 · 五年级下册」、`unit_opener: 0`；裁窗仍 `(0, 2, 533, 726)`、`dpi_scale 2.0`、`off=7`；
+66 张节页 + 17 张单元页（`-u1…-u12`、`-r1…-r4`、`-rm`）+ 册桥 `en-g5b-unit.html` 共 **84 个 HTML**；
+页图 p1–p66 共 66 张（PNG 38.5MB → WebP 7.5MB，19%）。本册与四上/四下/五上的差别：
+
+1. **一单元只有 4 页，栏目改用全名**：p1 `A Let's Listen and Say`、p2 `B Let's Learn` + `C Let's Practise`、
+   p3 `D Let's Read`、p4 `E Let's Write` + `F Let's Have Fun`，所以节是 **X.1–X.4**。
+   四上/四下/五上那套「5 页 5 节、第 5 页 G/H 栏」**整段不能套**。
+2. **Review 也是 4 页起 4 节，顺序固定**：`Let's Know More`（p29 那页是三个节日 / p45 城市里的三处地方 /
+   p13 上网查三种吃虫植物）→ `Assessment A·B`（全听力，无文字可抄）→ `Assessment C·D`（读写）→ `E I can do it` + `F I like to do it`。
+   p30 与 p62 这两页**文字层几乎全空**（只有题号与图），节页正文只能写「考什么 + 怎么听」，别硬凑原文。
+3. **正文止 p66**：p65–p66 是 `Let's Read More` 两篇（p65 `David and the Big, Bad Man` 苏格兰、p66 `The Old Man and the Mountains` 愚公移山），
+   p67 起才是词表附录。`measure_text_bottom.py` 对 p1–p82 一律报 **724.1 / 723.9**（整页同值，疑为页框线不是文字），
+   所以 726 下沿只剩 1.9pt，比五上（720.9，余 5.1）更紧——**别以为 724 是正文底，就放心加窗**。
+4. **两篇 Read More 主题是呼应的**（弱小对强大：矮个子对巨人、老人对两座山），
+   与五上「两篇互不相干」不同，节页可以对照着写一句；答案 p65 选第二项（throws a stone into the man's eye）、
+   p66 Y/Y/N/Y（Zhi Sou 只嘲笑没帮忙）。
+5. **唯一解清单**（都写进 box，别留空）：
+   11.2 十人成绩名次 = **1 Henry 14″00 · 2 Peter 14″11 · 3 David 14″31 · 4 Tom 14″35 · 5 Bob 14″40 ·
+   6 William 14″43 · 7 Nick 14″50 · 8 Paul 15″02 · 9 Mike 15″08 · 10 Frank 15″12**（秒数越小越快）；
+   R3.3 C 五句 = **F / T / F / F / T**、D 三空 = **left / go along / right**；
+   R4.3 C 三选 = **A / B / B**、D 五答 = Last Saturday / It was sunny. / Lingling and Lucy. / Peter. / They were so excited.；
+   R2.3 D 四节日 = **8th March、12th March、10th September、1st October**；
+   10.4 E 四城天气 = windy / rainy / sunny / cloudy；9.3 判断题 = **T / F / F / F**（他只是帮补语文，不是语文老师）。
+6. **地图题的「左右」一律以走路的人为准**：R3.3 D 是本册最容易写错的一题（红点向东 → 第一个路口 West Street、
+   第二个 East Street → 北边是火车站 → **左转**、沿线走车站落**右手边**）。
+7. **goal 78 字闸门第四次踩到，而且踩得最狠**：初稿 7 处超长（u2 **109**、u1 88、u8 85、u7 84、u5 82、u3 81、u10 80），
+   压到全册最长 **77**（u9）。合成器那行「goal 超 78 字」要当硬闸看。
+8. **PNG 尚未删**：本轮按「gen → webp → 合成 → 链接 → 单元页 → 节页 → verify」四步走，HTML 字面已全是 `.webp`（`.png` 命中 0），
+   `verify.py` = toc 66 href 缺 0、66 处页图引用缺 0、PNG 66 / WebP 66 / HTML 84。
+   删图按惯例**先备份到 `E:\Temp\eduatlas-en-pilot\png-backup\en-g5b`、逐张核字节再删**，需用户点头。
+9. **本册答案是「开放题」的那几处要留两种都可**：R1.3 D 四句看图写话（Peter 听音乐 / Anne 看电视 / Mingming 看书 /
+   Lingling 做风筝）、5.4 E 五空（Word Bank 六选五，顺序合理即可）、4.4 E 两条舍规、8.4 E 两空指路——
+   box 里给「可用答案 + 判断办法」，不要写成唯一解。
+
 **人教·PEP 旧版第一册也已铺完（`en-rm-g5b` 五下，2014 年版，2026-12-26）**：7 组 46 节
 （6 单元 × 7 节 + Recycle 1/2 各 2 节），`book_label` 为「人教版（PEP）· 五年级下册」；
 页图 p2–p69 共 68 张（PNG 53.6MB → WebP 7.0MB，13%，PNG 未删），裁窗 `(14, 2, 508, 706)`、页码保留在图内；
@@ -449,7 +485,8 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
    - ✅ 第三册 `en-g4a` 四上整册落页（**14 组 67 节**，多一组 Read More 两节，闸门 0 错 0 警告，见 §五末）。
    - ✅ 第四册 `en-g4b` 四下整册落页（**14 组 67 节**，与四上同构；裁窗沿用但下沿只剩 1.1pt 余量，见 §五末）。
    - ✅ 第五册 `en-g5a` 五上整册落页（**14 组 67 节**；第 5 页栏序改为 H 前 G 后、本册无 I 栏，见 §五末）。
-   - 待做：`en-g5b` → `en-g6a/en-g6b`，
+   - ✅ 第六册 `en-g5b` 五下整册落页（**17 组 66 节**；一单元 4 页、Review 各 4 页、正文止 p66，见 §五末；PNG 66 张未删）。
+   - 待做：`en-g6a` / `en-g6b`（湘少只剩这两册），
      每册先 `struct_xs.py` 量正文止页与活动分布（四上/四下实测：F+G 同页、正文止 p67、p66–67 是 Read More），再照 §四 裁窗。
      三上/三下是「89 页、正文 p1–p65、p66 起是单元词表 + 字母表不出图」，**四上/四下已打破这条**（正文到 p67），
      所以**别跨册套**：先 `struct_xs.py` 看清止页再 `gen_en_pages.py`，`measure_text_bottom.py` 也要看最底那一页，别只看多数页。

@@ -154,6 +154,18 @@ BOOKS = {
         "pages": (1, 67),
         "dpi_scale": 2.0,
     },
+    # 五下：**结构与前面五册都不同**——12 个单元（不是 10），每单元 **4 页**（不是 5），
+    # 一页一块、栏目改用全名：p1 Let's Listen and Say / p2 Let's Learn + Let's Practise /
+    # p3 Let's Read / p4 Let's Write + Let's Have Fun；四个 Review 也各 4 页（p13–16 / p29–32 /
+    # p45–48 / p61–64），p65–p66 是 Let's Read More 两篇，正文止 p66，p67 起是词表与附录（89 页）。
+    # 文字最底 724.1（疑为页框线，p1–p82 全页一致），裁窗沿用 (0, 2, 533, 726)，下沿余量 1.9。
+    "en-g5b": {
+        "pdf": "raw_material/elementary-school/english/湘少版_义务教育教科书·英语_五年级下册.pdf",
+        "off": 7,                     # pdf8 = 第 1 页
+        "box": (0, 2, 533, 726),
+        "pages": (1, 66),
+        "dpi_scale": 2.0,
+    },
 }
 
 
