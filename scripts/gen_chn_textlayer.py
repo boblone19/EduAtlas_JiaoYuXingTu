@@ -298,6 +298,13 @@ def build_page(page: pymupdf.Page, pdf_no: int, printed: int | None,
             row = [r for r in row if r["k"] != "pinyin"]
             if not row:
                 continue
+            # 丢掉孤儿拼音之后必须重算这一行的框：x0/x1 是丢之前算的，那个拼音的框
+            # 一直伸到正文栏（五下 p80 旁批行 w 0.175 → 0.413 / 0.873），旁批行
+            # 「够宽不像小字」，`_small` 的 w<=0.30 认不出它，折行也接不成一串。
+            x0 = min(r["x0"] for r in row)
+            y0 = min(r["y0"] for r in row)
+            x1 = max(r["x1"] for r in row)
+            y1 = max(r["y1"] for r in row)
         for i, r in enumerate(row):
             nxt = row[i + 1]["x0"] if i + 1 < len(row) else x1
             own = r["x1"] - r["x0"]
