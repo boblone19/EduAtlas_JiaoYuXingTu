@@ -221,7 +221,9 @@ figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
 .chars{margin:44px 0 0;border-top:1px solid #e6e8ee;padding-top:24px}
 .chars-h{margin:0;font-size:16px;color:#1c2430;font-weight:600;display:flex;align-items:baseline;gap:10px}
 .chars-h em{font-style:normal;font-weight:400;font-size:12.5px;color:#8b95a7}
-.cc-grid{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.cc-h{margin:20px 0 0;font-size:13.5px;color:#4d5867;font-weight:600;display:flex;align-items:baseline;gap:8px}
+.cc-h em{font-style:normal;font-weight:400;font-size:12px;color:#8b95a7}
+.cc-grid{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .cc{position:relative;width:64px;height:64px;padding:0;border:1px solid #cfd8e6;border-radius:6px;
   background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .cc:hover{border-color:#9fb9dd;box-shadow:0 2px 10px rgba(31,95,191,.12)}
@@ -360,10 +362,21 @@ def load_chars(book: dict) -> dict:
         try:
             j = json.loads(p.read_text(encoding="utf-8"))
             out = {}
-            for no, rows in (j.get("sections") or {}).items():
-                cs = [(r.get("c"), r.get("p")) for r in rows if r.get("c") and r.get("p")]
-                if cs:
-                    out[no] = cs
+            for no, rec in (j.get("sections") or {}).items():
+                if isinstance(rec, dict):
+                    grp = {}
+                    for g in ("ren", "xie", "all"):
+                        cs = [(r.get("c"), r.get("p")) for r in (rec.get(g) or [])
+                              if r.get("c") and r.get("p")]
+                        if cs:
+                            grp[g] = cs
+                    if grp:
+                        out[no] = grp
+                else:
+                    cs = [(r.get("c"), r.get("p")) for r in (rec or [])
+                          if r.get("c") and r.get("p")]
+                    if cs:
+                        out[no] = {"all": cs}
             if out:
                 return out
         except Exception:
@@ -391,17 +404,30 @@ def load_chars(book: dict) -> dict:
 
 
 def char_cards(sec: dict) -> str:
-    rows = (_READ["chars"].get(sec.get("no"))
-            or _READ["chars"].get((_nc(sec.get("chapter") or ""), _nt(sec.get("title") or "")))
-            or [])
-    if not rows:
+    """字卡区：会认字 / 会写字 两组（教材识字表·写字表口径）；旧数据（整页取字）走「本课字卡」单组。"""
+    rec = (_READ["chars"].get(sec.get("no"))
+           or _READ["chars"].get((_nc(sec.get("chapter") or ""), _nt(sec.get("title") or "")))
+           or {})
+    if not rec:
         return ""
-    cells = "".join(f'<button class="cc" type="button" title="点一下听读音">'
-                    f'<s>{e(py)}</s><b>{e(ch)}</b></button>' for ch, py in rows[:80])
-    more = f'<p class="cc-tip">共 {len(rows)} 个字，这里列前 80 个。</p>' if len(rows) > 80 else ""
+    if isinstance(rec, list):
+        rec = {"all": rec}
+    parts, meta = [], []
+    for g, label in (("ren", "会认字"), ("xie", "会写字"), ("all", "本课字卡")):
+        rows = rec.get(g) or []
+        if not rows:
+            continue
+        cells = "".join(f'<button class="cc" type="button" title="点一下听读音">'
+                        f'<s>{e(py)}</s><b>{e(ch)}</b></button>' for ch, py in rows[:80])
+        more = f'<p class="cc-tip">共 {len(rows)} 个字，这里列前 80 个。</p>' if len(rows) > 80 else ""
+        parts.append(f'<h3 class="cc-h">{label}<em>{len(rows)} 字</em></h3>'
+                     f'<div class="cc-grid">{cells}</div>{more}')
+        meta.append(f"{label} {len(rows)}")
+    if not parts:
+        return ""
     return (f'<section class="chars"><h2 class="chars-h">本课字卡'
-            f'<em>点字听读音 · 共 {len(rows)} 字</em></h2>'
-            f'<div class="cc-grid">{cells}</div>{more}</section>')
+            f'<em>点字听读音 · {" · ".join(meta)}</em></h2>'
+            + "".join(parts) + '</section>')
 
 
 def text_layer(alt: str) -> str:
