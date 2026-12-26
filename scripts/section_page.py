@@ -637,7 +637,19 @@ TX_CSS = """
   border-left:3px solid #c9d5e6;padding:9px 15px;border-radius:0 6px 6px 0;margin:20px 0 10px}
 .tx-note{margin:0 0 7px;font-size:12.5px;line-height:1.9;color:#8b95a7;text-indent:0}
 .tx-note:last-child{margin-bottom:0}
+/* 眉批/提示语不注音：教材上这类页边小字本来就没标拼音，12.5px 的字顶着 5px 的 rt
+   只会糊成一团（一上园地「你能猜出这是什么吗？」） */
+.tx-note ruby rt{display:none}
 .tx-wrap .tx-note+.tx{margin-top:16px}
+/* 教材栏目名（「识字加油站」「日积月累」…）：在 PDF 里与眉批同形（贴边小字），
+   但它是这一栏的标题，压成灰小字就等于把园地的骨架抹掉了。用左侧蓝竖条还原。
+   line-height 给到 2.6：一年级全册注音，rt 要占掉半个字高，1.7 会让拼音压在字上。 */
+.tx-label{margin:26px 0 10px;padding-left:10px;border-left:3px solid #0b63b6;text-indent:0;
+  font:600 15.5px/2.6 "Microsoft YaHei","PingFang SC",sans-serif;color:#0b63b6;letter-spacing:.02em}
+.tx-label:first-child{margin-top:0}
+/* 栏目名不带注音：教材上这行本来就没标拼音，而且 15.5px 的雅黑顶着 rt 会把拼音压进字里 */
+.tx-label ruby rt{display:none}
+.tx-wrap .tx-label+.tx{margin-top:4px}
 /* 正文里的插图（从 PDF 单独抠出来的图像对象）。
    小图不放大——放大只是把低清图糊满屏幕，不如让它按原尺寸待着。 */
 .tx-fig{margin:26px 0;text-align:center;text-indent:0}
@@ -727,7 +739,15 @@ def merge_figs(blocks, pages):
     """
     pend = []
     for pno in sorted(pages, key=int):
+        seen = set()
         for it in pages[pno]:
+            # PDF 里同一张图常被两个内容流各提一次，bbox 一模一样（一上语文园地一那两张
+            # 「识字加油站」整块扇图/page_figs 全站 39 页各多一张）。同一个框只收一张。
+            k = (round(it.get("x0") or 0, 1), round(it.get("y0") or 0, 1),
+                 round(it.get("x1") or 0, 1), round(it.get("y1") or 0, 1))
+            if k in seen:
+                continue
+            seen.add(k)
             pend.append((int(pno), it.get("y0") or 0, it))
     pend.sort(key=lambda t: (t[0], t[1]))
     out = []
@@ -808,6 +828,38 @@ def cards_html(cd: dict, cells, ren=frozenset(), xie=frozenset()) -> str:
     return '<div class="tx-cards">' + "".join(rows) + "</div>"
 
 
+_TX_LABELS = frozenset("""
+识字加油站 字词句运用 词句段运用 日积月累 书写提示 我的发现 展示台 交流平台
+初试身手 习作例文 口语交际 快乐读书吧 阅读链接 资料袋 拓展活动 和大人一起读
+语文园地 综合性学习 古诗词诵读 识字表 写字表 习作
+""".split())
+# 长的先比：「习作例文」要压过「习作」
+_TX_LABEL_ORDER = sorted(_TX_LABELS, key=len, reverse=True)
+
+
+def _tx_plain(b: dict) -> str:
+    return "".join((s[0] if isinstance(s, (list, tuple)) else str(s))
+                   for s in (b.get("segs") or []))
+
+
+def _segs_cut(segs, n: int):
+    """segs 前 n 个字符 / 其余。栏目名与提示语被文本层并成一块时要在这里劈开。"""
+    head, tail, seen = [], [], 0
+    for s in segs:
+        t = s[0] if isinstance(s, (list, tuple)) else str(s)
+        py = s[1] if isinstance(s, (list, tuple)) and len(s) > 1 else None
+        left = n - seen
+        if left >= len(t):
+            head.append(s)
+        elif left <= 0:
+            tail.append(s)
+        else:
+            head.append([t[:left], py])
+            tail.append([t[left:], py])
+        seen += len(t)
+    return head, tail
+
+
 def tx_html(sec: dict) -> str:
     """一节 → 正文区 HTML；没有重建数据返回空串（页面维持纯图）。"""
     rec = _TX["secs"].get(sec["no"])
@@ -841,7 +893,21 @@ def tx_html(sec: dict) -> str:
             body = "<br>".join(segs_html(ln, ren, xie) for ln in b["lines"])
             out.append(f'<p class="tx p-poem">{body}</p>')
         elif k == "note":
-            out.append(f'<p class="tx-note">{segs_html(b["segs"], ren, xie)}</p>')
+            # 教材栏目名（「识字加油站」「日积月累」这类）在文本层里与眉批同形——都是贴边的
+            # 小字块，只能靠那 2~6 个字认。整块正好是栏目名就按栏目名排；栏目名后面还粘着
+            # 提示语时（「字词句运用读一读，比一比。」）在栏目名末尾劈开，前段当栏目名。
+            t = _tx_plain(b)
+            body = t.lstrip(" 　\u3000")
+            pad = len(t) - len(body)
+            hit = next((L for L in _TX_LABEL_ORDER if body.startswith(L)), None)
+            if hit and body[len(hit):].strip(" 　\u3000") == "":
+                out.append(f'<p class="tx tx-label">{segs_html(b["segs"], ren, xie)}</p>')
+            elif hit:
+                head, tail = _segs_cut(b["segs"], pad + len(hit))
+                out.append(f'<p class="tx tx-label">{segs_html(head, ren, xie)}</p>')
+                out.append(f'<p class="tx-note">{segs_html(tail, ren, xie)}</p>')
+            else:
+                out.append(f'<p class="tx-note">{segs_html(b["segs"], ren, xie)}</p>')
         elif k == "glyph":
             # 生字行：字之间本来就带着 PDF 的对齐空格，靠 letter-spacing 排，别留空格
             out.append(f'<p class="tx tx-glyph">{segs_html(b["segs"], ren, xie, True)}</p>')

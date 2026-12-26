@@ -229,19 +229,65 @@ def page_lines(pg):
     # 旁批：贴在左右页边的眉批小字（三上「预测」单元整课都是）。它字号比正文小一档、
     # 行宽窄、贴着栏边。不标出来的话，它会被当成段落的下一行并进正文——
     # 「…一个小小的声音在它门」+「祥，它应该会答」+「暴风雨，我找不到…」。
+    #
+    # 判定按「段」而不是按「行」：同一句旁批折成三行时，行宽与行首 x 都随行内容浮动，
+    # 逐行判就会出现「第一行算眉批、后两行算脚注」——二下 3.2 的「结合第一自然段，我」
+    # 留在正文里当灰字，「知道了“孤单”的意思。」（下一行，只是宽了 0.017）却跑去了节末，
+    # 一句话被劈在页面两头。所以先把贴边的候选小字按 x 区间重叠接成段，再对整段定性，
+    # 整段一起 keep 或一起不 keep。
     sizes = [r["s"] for ln in out for r in ln["runs"] if r.get("k") == "text" and r.get("s")]
     ms = 0.0
     if sizes:
         sizes.sort()
         ms = sizes[len(sizes) // 2]
-    for ln in out:
+
+    def _small(ln):
         s = max((r.get("s") or 0) for r in ln["runs"]) or 0.0
+        x, w, y = ln.get("x", 1.0), ln.get("w", 1.0), ln.get("y", 0.0)
+        # y 放到 0.97：贴栏边的眉批常一直排到页面下沿（二下 3.2 的「…我还能说几个」
+        # 第三行在 y=0.96）。真正的页脚页码在 textlayer 已按「贴边 + ≤6 字 + 无标点」丢掉，
+        # 这里还有段级「首行 y ≤ 0.92」把纯页脚挡在外面。
+        # 字号只做「比正文小一档」的粗筛（0.9×median）：三上的旁批是 0.85、二下的是 0.58，
+        # 收紧到 0.72 会把三上整单元的旁批挤回正文。宁滥勿缺——真眉批漏了会并进正文句子，
+        # 多收一条只是多一段小灰字。
+        return (bool(ms) and s <= ms * 0.9 and w <= 0.30 and 0.04 <= y <= 0.97
+                # 左栏仍卡在 0.13：正文左对齐的短句（二下 3.2「读一读，记一记。」x=0.084）
+                # 就贴在这儿，放宽到 0.22 会把习题第三小题从 task 块里揪出来当眉批。
+                and (x <= 0.13 or x >= 0.60))
+
+    def _footnote(ln):
         # 页脚的「本文作者××，选作课文时有改动」也是小字贴边，但它是脚注（该去节末），
         # 不是眉批。按开头认，比按 y 认稳（三上末尾那条眉批爬到 y=0.89 了）。
-        footnote = bool(re.match(r"^本文(作者|是自编|选自|节选|改编)", ln.get("_txt", "")))
-        ln["_bubble"] = bool(ms and s <= ms * 0.9 and ln.get("w", 1) <= 0.24 and not footnote
-                             and 0.05 <= ln.get("y", 0) <= 0.92
-                             and (ln.get("x", 1) <= 0.13 or ln.get("x", 0) >= 0.70))
+        return bool(re.match(r"^本文(作者|是自编|选自|节选|改编)", ln.get("_txt", "")))
+
+    for ln in out:
+        ln["_bubble"] = False
+    groups, cur = [], None
+    for ln in sorted([ln for ln in out if _small(ln)],
+                     key=lambda l: (l.get("x", 0) + l.get("w", 0) / 2 >= 0.5, l.get("y", 0))):
+        if cur:
+            prev = cur[-1]
+            h = max(prev.get("h") or 0.02, ln.get("h") or 0.02) or 0.03
+            overlap = (min(prev.get("x", 0) + prev.get("w", 0), ln.get("x", 0) + ln.get("w", 0))
+                       - max(prev.get("x", 0), ln.get("x", 0)))
+            if overlap > 0.005 and 0.8 <= (ln.get("y", 0) - prev.get("y", 0)) / h <= 4.0:
+                cur.append(ln)
+                continue
+        cur = [ln]
+        groups.append(cur)
+    for g in groups:
+        if _footnote(g[0]):
+            continue
+        if not 0.05 <= g[0].get("y", 0) <= 0.92:
+            continue
+        # 古诗词诵读单元的「注释」栏也长这样（贴右页边、小字、窄列），但它该去节末注区，
+        # 不是眉批。按标号认：一段里带两个以上圈码或「〔」就是注释。
+        txt = "".join(ln.get("_txt", "") for ln in g)
+        if len(re.findall(r"[①②③④⑤⑥⑦⑧⑨⑩]", txt)) >= 2 or txt.count("〔") >= 2:
+            continue
+        if sum(ln.get("w", 0) for ln in g) / len(g) <= 0.30:
+            for ln in g:
+                ln["_bubble"] = True
     return out
 
 
