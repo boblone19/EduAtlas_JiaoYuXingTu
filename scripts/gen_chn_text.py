@@ -294,6 +294,24 @@ def page_lines(pg):
 def line_obj(ln):
     """分类过的行 → 带拼音的正文行对象。"""
     chars = line_chars(ln)
+    gaps = word_gaps(ln)
+    plain = "".join(ch for ch, _ in chars)
+    items = []
+    if gaps:
+        # 按间隔把这一行切成几段，量每段几个字：段段单字是「生字条」（逐字等距排），
+        # 段段两三字才是词表。这个量要在插入全角空格之前算。
+        start = 0
+        for idx, _ in gaps:
+            items.append(idx - start)
+            start = idx
+        items.append(len(plain) - start)
+    if gaps and is_glyphish(re.sub(r"\s", "", plain)):
+        # 词表/成语表：把词条之间的宽空白写成全角空格，一块里几条词就分得开
+        # （「摇头晃脑　披头散发　张牙舞爪　提心吊胆」）。正文不动：它的宽空白是版面对齐，
+        # tidy_section 里也会把非生字行的全角空格清掉。
+        for idx, _ in sorted(gaps, reverse=True):
+            if 0 < idx <= len(chars):
+                chars.insert(idx, ("\u3000", chars[min(idx, len(chars) - 1)][1]))
     han_idx = [k for k, (ch, _) in enumerate(chars) if HAN.match(ch)]
     pys = ln.get("_py") or []
     mapping = align([chars[k] for k in han_idx], pys) if pys else {}
@@ -321,6 +339,9 @@ def line_obj(ln):
            "y": ln.get("y", 0.0), "kind": kind}
     if bubble:
         obj["keep"] = True     # 旁批留在原位，不跟脚注一起挪节末
+    if gaps:
+        obj["spread"] = len(gaps)     # 行内词条间隔数，见 word_gaps()
+        obj["spread_items"] = items   # 每段几个字：段段单字是生字条，两三字才是词条
     return obj
 
 
@@ -353,14 +374,57 @@ def is_glyphish(t: str) -> bool:
     return not re.search(r"(.)\1\1", s)
 
 
+def word_gaps(ln):
+    """这一行里「词与词之间」的宽空白 → [(空前的字数, 空白宽度/字宽)]。
+
+    教材排词表、成语表时用两三个半角空格把词条隔开（三上园地一
+    「摇头晃脑　披头散发　张牙舞爪　提心吊胆」一行里就有三处约 1.5 字宽的空白），
+    PDF 文本层把它们落成一串空白 run。正文句子整行是连续排的，不会有这种空隙，
+    所以「行内有 1.2–3.5 字宽的空白」是「这行是并列的几个词条」的硬证据。
+
+    **行内还有一道 ≥3.5 字宽的空白时返回空**：那不是词表，是多栏表格/课表被按 y
+    合成了一行（一上园地三的课程表、p109 的笔画名称表、p110 的偏旁表），
+    拆栏是另一件事，这里一律不碰，保持它们原来的样子。
+    """
+    rs = [r for r in sorted(ln["runs"], key=lambda r: r.get("x", 0.0)) if r.get("k") != "pinyin"]
+    ws = []
+    for r in rs:
+        t = FILL.sub("", r.get("t") or "")
+        if t:
+            ws.extend([r.get("w", 0.0) / len(t)] * len(t))
+    if not ws:
+        return []
+    ws.sort()
+    cw = ws[len(ws) // 2]
+    if not cw:
+        return []
+    gaps, prev, n = [], None, 0
+    for r in rs:
+        t = FILL.sub("", r.get("t") or "")
+        if not t:
+            continue
+        if prev is not None:
+            gaps.append(((r.get("x", 0.0) - (prev.get("x", 0.0) + prev.get("w", 0.0))) / cw, n))
+        n += len(t)
+        prev = r
+    if any(g > 3.5 for g, _ in gaps):
+        return []
+    return [(k, round(g, 2)) for g, k in gaps if 1.2 <= g <= 3.5]
+
+
 def is_glyph_row(rows, i):
     """这一行是不是教材把本课生字横排一遍的「生字条」。
 
-    只在 is_glyphish 之上再加两条，都来自「生字条不长在句子里」这个事实：
+    只在 is_glyphish 之上再加三条，都来自「生字条不长在句子里」这个事实：
 
     1. **园地栏目名不算**（`YARD_LABELS`）。「识字加油站」「日积月累」也是 4 字纯汉字、
        字字不同，会被当成生字表放大成 34px；它其实是栏目名，该按小灰字 + 竖条排。
-    2. **紧跟一句带标点的话、且左对齐同一栏 → 不是生字条，是那句话的上半截。**
+    2. **行内带词间隔 → 一定是并列的词条**（`word_gaps`）。三上园地一那两行成语
+       「摇头晃脑　披头散发　张牙舞爪　提心吊胆」，行内三处 1.5 字宽空白，本来就不是
+       一句话；但下面紧接的「怎样朗读能更好地表达句子的意思？」带标点，按第 3 条会被
+       判成「这句问话的上半截」，八条成语就这么并进了题干，读成
+       「说说你的发现。摇头晃脑披头散发……怎样朗读……」。
+    3. **紧跟一句带标点的话、且左对齐同一栏 → 不是生字条，是那句话的上半截。**
        文本层把「乌鸦看见旁边有许多小石」折在上一行、「子，想出办法来了。」折在下一行，
        上行恰好 11 个互不相同的汉字，就被放大成生字行，句子从中间断开。
        判据用「下一行有标点」而不是「下一行是不是汉字」：词表、田字格示范排在一起时
@@ -374,6 +438,9 @@ def is_glyph_row(rows, i):
         return False
     if plain in YARD_LABELS:
         return False
+    if r.get("spread"):
+        # 行内带词间隔：并列的几个词条，本来就不是一句连着的话（见第 2 条）。
+        return True
     prev = r
     for k in range(i + 1, min(i + 3, len(rows))):
         nxt = rows[k]
@@ -506,7 +573,9 @@ def finish_block(b):
         # 的话），别再在这里按「4–14 字、字字不同」把它翻回生字行。
         if (4 <= len(han) <= 14 and len(set(han)) == len(han) and not PUNCT.findall(plain.replace(" ", ""))
                 and not rows[0].get("_noglyph")):
-            return {"kind": "glyph", "segs": segs, "t": "".join(s for s, _ in segs)}
+            return {"kind": "glyph", "segs": segs, "t": "".join(s for s, _ in segs),
+                    "spread": rows[0].get("spread") or 0,
+                    "spread_items": rows[0].get("spread_items") or []}
         is_short = all(len(PUNCT.sub("", r["t"])) <= 12 for r in rows)
         xs = [r["x"] for r in rows]
         aligned = (max(xs) - min(xs)) < 0.02
@@ -518,6 +587,9 @@ def finish_block(b):
     if kind == "big":
         return {"kind": "big", "segs": rows[0]["segs"], "t": rows[0]["t"]}
     d = {"kind": kind, "segs": segs, "t": "".join(s for s, _ in segs)}
+    if kind == "glyph" and rows[0].get("spread"):
+        d["spread"] = rows[0]["spread"]
+        d["spread_items"] = rows[0].get("spread_items") or []
     if rows[0].get("keep"):
         d["keep"] = True
     return d
@@ -592,6 +664,74 @@ def _yard_terms(blocks, sec):
         nb = dict(b)
         nb["kind"] = "note" if len(t) <= 8 else "terms"
         out.append(nb)
+    return out
+
+
+def is_glyph_sheet(b, marks):
+    """这一条生字行的字是不是全在本课生字表里 → 它是教材的生字条/写字表，不是词表。
+
+    这是 `word_list_items` 的兜底：教材把本课生字横排时，字与字之间有时也留宽一点的
+    间隔（二上 p4「登唐依尽欲穷层瀑布炉紫烟遥照」就有一处），光看间隔会把生字条
+    当成词表。生字条的定义在这里很干脆——**整行的字就是本课要认/要写的字**。
+    """
+    han = set(HAN.findall(b.get("t") or ""))
+    if not han:
+        return False
+    return han <= set(marks)
+
+
+def word_list_items(b, min_items=2):
+    """一条生字行如果是「词表」（行内有词间隔、分出的词条大多两字以上）→ 词条列表。
+
+    返回 None 表示它不是词表：行内没有间隔（真生字条是逐字等距排的），
+    或者分出来的段段是单字（生字条那种「天　地　人」式分隔），
+    或者同一条目出现两次（多栏表格被按 y 合成了行，比如课程表）。
+
+    `min_items` 用来分开两种用法：认词表（2 条就够，「披着碧绿的衣裳　鼓着大大的眼睛」）
+    和决定要不要把相邻两条生字行接起来（要 3 条以上才不接——写字表上「两　两　条　条」
+    这种四字两段的格子行必须照旧接进本课生字条）。
+    """
+    items = [s for s in (b.get("t") or "").split("\u3000") if s.strip()]
+    if len(items) < min_items:
+        return None
+    if not b.get("spread") or sum(1 for s in items if len(s) >= 2) < 2:
+        return None
+    if any(len(s) >= 2 and items.count(s) > 1 for s in set(items)):
+        return None
+    return items
+
+
+def _spread_terms(blocks, marks=frozenset()):
+    """词表行 → terms（教材上那是 16px 小字词表，不是 34px 生字条）。
+
+    和 `_yard_terms` 分工不同：那个按「节是不是园地」整页归类，这个只看行本身——
+    课文页课后「读一读，记一记」下面的词串（「树根　树干　树枝　树梢」
+    「光彩夺目的图画　旷亮无比的天空」）也有词间隔，同样该按小字词表排，
+    不能因为它们长在课文页就放大成 34px。
+
+    门槛见 `word_list_items`：两个以上间隔，或整行 8 字以上且分成两个长词条；
+    再加一条 `is_glyph_sheet` 兜底：整行字全在本课生字表里的，那是生字条，照旧放大。
+    """
+    out = []
+    for b in blocks:
+        if b.get("kind") != "glyph" or is_glyph_sheet(b, marks):
+            out.append(b)
+            continue
+        items = word_list_items(b)
+        n = len(re.sub(r"\s", "", b.get("t") or ""))
+        if items and (b.get("spread", 0) >= 2 or n >= 8):
+            nb = dict(b)
+            nb["kind"] = "terms"
+            out.append(nb)
+        elif b.get("spread"):
+            # 既不是生字条、也不够当词表（多栏表格被合成一行，如 p109 笔画名称表）：
+            # 保持改判据之前的样子，把行内的全角空格收回，别在 34px 大字里夹空档。
+            nb = dict(b)
+            nb["segs"] = [[s.replace("\u3000", ""), p] for s, p in b.get("segs") or []]
+            nb["t"] = (b.get("t") or "").replace("\u3000", "")
+            out.append(nb)
+        else:
+            out.append(b)
     return out
 
 
@@ -775,7 +915,7 @@ def fill_rec(rec, stat, mode="mark", marks=frozenset()):
             b["segs"] = fill_pinyin(b["segs"], stat, mode, marks, not pure_glyph)
 
 
-def tidy_sec(blocks):
+def tidy_sec(blocks, marks=frozenset()):
     """整节收尾：生字行互相包含时，用字多的那行顶替字少的那行的位置。
 
     一上《口耳目手足》第 11 页印五个大字、第 12 页生字行又把这五个字连同「站坐」
@@ -803,8 +943,12 @@ def tidy_sec(blocks):
     for b in out:
         # 同一页上挨着的两条生字行是同一张表排不下换的行；跨页的就不是了
         # （一下《春夏秋冬》第 2 页的「春风吹 夏雨落……」会被并进第 3 页的识字表）。
+        # 词表行不接：三上园地一那两行成语各是一个整齐的词条行，接起来就读成
+        # 「…提心吊胆面红耳赤…」一句，词条之间连个分隔都没有。
         if (merged and b["kind"] == "glyph" and merged[-1]["kind"] == "glyph"
-                and b.get("page") == merged[-1].get("page")):
+                and b.get("page") == merged[-1].get("page")
+                and (is_glyph_sheet(b, marks) or is_glyph_sheet(merged[-1], marks)
+                     or not word_list_items(b, 3) and not word_list_items(merged[-1], 3))):
             seen = {s for s, _ in merged[-1]["segs"]}
             add = [[s, p] for s, p in b["segs"] if s not in seen]
             merged[-1]["segs"] += add
@@ -849,8 +993,8 @@ def join_pages(blocks):
     return out + notes
 
 
-def tidy_section(blocks):
-    blocks = tidy_sec(join_pages(blocks))
+def tidy_section(blocks, marks=frozenset()):
+    blocks = tidy_sec(join_pages(blocks), marks)
     for b in blocks:
         if b["kind"] != "glyph":
             if b["kind"] == "poem":
@@ -867,13 +1011,25 @@ def tidy_section(blocks):
                 b["t"] = b["t"].replace("\u3000", "")
     # 生字行最后过一遍：一个字只留一次（会认表和写字表常把同一个字排两遍，
     # 而且 PDF 抽出来的字常带尾随空格，得先 strip 才认得出是同一个字）
+    # 词表不能这么收：「迎上去　穿衣裳　甩手」那一行里「上」「去」是词的一部分，
+    # 收重字会把「追上去」削成「追」。判「是不是生字条」用字表（is_glyph_sheet），
+    # 不靠有没有间隔——二上 p4 的生字条里也夹着一处宽间隔。
     for b in blocks:
         if b["kind"] != "glyph":
+            continue
+        if is_glyph_sheet(b, marks):
+            # 生字条的间隔是排版留白，不是词条分隔：先清掉再收重字
+            b["segs"] = [[s.replace("\u3000", ""), p] for s, p in b.get("segs") or []]
+            b["t"] = (b.get("t") or "").replace("\u3000", "")
+        elif b.get("spread"):
             continue
         seen, segs = set(), []
         for s, p in b.get("segs") or []:
             one = s.strip()
             if not one:
+                # 整段就是全角空格的 seg：词表（terms）靠它把词条分开，别当空 seg 丢掉
+                if s and not s.strip("\u3000"):
+                    segs.append([s, None])
                 continue
             # 一个 seg 可能是「斧缓浊丈」一整串，得拆到字才比得出重复
             for ch in one:
@@ -913,8 +1069,9 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
                 blk["y"] = round(b["rows"][0]["y"], 3)
                 page_blocks.append(blk)
         blocks.extend(tidy_page(page_blocks))
-    blocks = tidy_section(blocks)
+    blocks = tidy_section(blocks, marks)
     blocks = _yard_terms(blocks, sec)
+    blocks = _spread_terms(blocks, marks)
     chars = sum(len(re.sub(r"\s", "", b["t"])) for b in blocks)
     han = sum(len(HAN.findall(b["t"])) for b in blocks)
     stat = {"chars": chars, "han": han, "filled": 0}

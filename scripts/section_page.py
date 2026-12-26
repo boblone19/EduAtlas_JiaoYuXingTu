@@ -572,7 +572,8 @@ def _sec_chars(no: str):
 WORD = re.compile(r"[0-9A-Za-z\u3400-\u9fff]")
 
 
-def segs_html(segs, ren=frozenset(), xie=frozenset(), drop_space=False) -> str:
+def segs_html(segs, ren=frozenset(), xie=frozenset(), drop_space=False,
+              keep_fw=False) -> str:
     """[[文本, 拼音|null], ...] → HTML。有拼音的字做字块+注音，本课生字上色（会写红、会认蓝）。
 
     只有汉字/字母才做 1em 字块；标点直接跟着走。否则「口、耳、目」的顿号各自占一个
@@ -592,6 +593,10 @@ def segs_html(segs, ren=frozenset(), xie=frozenset(), drop_space=False) -> str:
         for ch in s:
             # 中文正文没有词间空格：PDF 文本层那些空格全是版面对齐用的，
             # 留着就是「儿： " 你要到哪里去？ "」这种引号两侧的空洞
+            if ch == "\u3000" and keep_fw:
+                # 词表里的全角空格是词条分隔（并列成语/词语），要留着；正文里的空格一律丢
+                buf.append(ch)
+                continue
             if ch.isspace():
                 continue
             if not WORD.match(ch):
@@ -919,7 +924,7 @@ def tx_html(sec: dict) -> str:
             out.append(f'<p class="tx tx-glyph">{segs_html(b["segs"], ren, xie, True)}</p>')
         elif k == "terms":
             # 词表：园地里的词语/成语/课程表，按小字居中排，不进生字行那套 34px 大字
-            out.append(f'<p class="tx-terms">{segs_html(b["segs"], ren, xie)}</p>')
+            out.append(f'<p class="tx-terms">{segs_html(b["segs"], ren, xie, keep_fw=True)}</p>')
         else:
             cls = {"body": "tx", "big": "tx tx-big", "glyph": "tx tx-glyph",
                    "terms": "tx-terms", "task": "tx tx-task"}.get(k, "tx")
