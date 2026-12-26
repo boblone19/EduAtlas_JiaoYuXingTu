@@ -564,6 +564,37 @@ def split_chars(segs):
     return out
 
 
+def _yard_terms(blocks, sec):
+    """园地/读书吧页里的「生字行」多半是词表、成语表、课程表，不是本课生字。
+
+    文本层认「整行纯汉字、无标点、≥4 字」-> 生字行，判据本身没错，但园地页这么排会把
+    课程表（「道德与法治语文体育健康科学音乐写字美术综合实践活动班会」）和成语表
+    （「志存高远精忠报国大义凛然…」）放大成 34px 大字，一页撑四五行，教材上这是小字词表。
+
+    所以只在园地页（节号末段带 r/b）做一次归类，课文页一律不动——课文页里 cov 高的才是
+    生字条，cov 低的多是课文标题，标题放大并不难看，一刀切会把标题也压成小字：
+      · 与本节标题互含 → 保留生字行（它就是这一页的大标题）
+      · ≤8 字 → note（「梳理与交流」「阅读材料」「你读过吗」这类栏目小标题）
+      · 更长 → terms（词表、成语表、课程表，16px 居中换行）
+    """
+    if not re.search(r"[rb]\d*$", (sec.get("no") or "").strip()):
+        return blocks
+    title = re.sub(r"[\s·・（）()：:，,]", "", sec.get("title") or "")
+    out = []
+    for b in blocks:
+        if b.get("kind") != "glyph":
+            out.append(b)
+            continue
+        t = re.sub(r"\s", "", b.get("t") or "")
+        if title and (t == title or title.startswith(t) or t.startswith(title)):
+            out.append(b)
+            continue
+        nb = dict(b)
+        nb["kind"] = "note" if len(t) <= 8 else "terms"
+        out.append(nb)
+    return out
+
+
 def tidy_page(bs):
     """同一页上的排版收尾：多个大字行并成一个生字行，重复的生字行删掉。
 
@@ -883,6 +914,7 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
                 page_blocks.append(blk)
         blocks.extend(tidy_page(page_blocks))
     blocks = tidy_section(blocks)
+    blocks = _yard_terms(blocks, sec)
     chars = sum(len(re.sub(r"\s", "", b["t"])) for b in blocks)
     han = sum(len(HAN.findall(b["t"])) for b in blocks)
     stat = {"chars": chars, "han": han, "filled": 0}

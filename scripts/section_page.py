@@ -650,6 +650,12 @@ TX_CSS = """
 /* 栏目名不带注音：教材上这行本来就没标拼音，而且 15.5px 的雅黑顶着 rt 会把拼音压进字里 */
 .tx-label ruby rt{display:none}
 .tx-wrap .tx-label+.tx{margin-top:4px}
+/* 词表（园地「识字加油站」的词语、「日积月累」的成语、课程表…）。
+   文本层只看见「一整行纯汉字」，按生字行排会被放大成 34px，一页撑四五行；教材上这是
+   小字词表。字距收到 .04em、居中、允许按字断行，长度落在一屏内。 */
+.tx-terms{text-indent:0;text-align:center;font-size:16px;line-height:2.0;letter-spacing:.04em;
+  word-break:break-all;margin:12px 0 18px}
+.tx-terms ruby rt{display:none}
 /* 正文里的插图（从 PDF 单独抠出来的图像对象）。
    小图不放大——放大只是把低清图糊满屏幕，不如让它按原尺寸待着。 */
 .tx-fig{margin:26px 0;text-align:center;text-indent:0}
@@ -911,9 +917,12 @@ def tx_html(sec: dict) -> str:
         elif k == "glyph":
             # 生字行：字之间本来就带着 PDF 的对齐空格，靠 letter-spacing 排，别留空格
             out.append(f'<p class="tx tx-glyph">{segs_html(b["segs"], ren, xie, True)}</p>')
+        elif k == "terms":
+            # 词表：园地里的词语/成语/课程表，按小字居中排，不进生字行那套 34px 大字
+            out.append(f'<p class="tx-terms">{segs_html(b["segs"], ren, xie)}</p>')
         else:
             cls = {"body": "tx", "big": "tx tx-big", "glyph": "tx tx-glyph",
-                   "task": "tx tx-task"}.get(k, "tx")
+                   "terms": "tx-terms", "task": "tx tx-task"}.get(k, "tx")
             out.append(f'<p class="{cls}">{segs_html(b["segs"], ren, xie)}</p>')
     if not out:
         return ""
