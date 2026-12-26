@@ -91,7 +91,9 @@ for s in book["sections"]:
     slot["sections"].append({
         "no": s["no"], "title": s["title"],
         "href": name, "rel": f"{REL_PREFIX}/{name}",
-        "pages": parse_pages(s.get("footer")),
+        # footer 缺失时（如 g3a 第三单元三节）回退 meta 的「教材 第 a–b 页」，
+        # 否则桥里 pages=null，闸门只给 WARN 且单元内排序掉到最后。
+        "pages": parse_pages(s.get("footer")) or parse_pages(s.get("meta")),
     })
 
 # 单元内按页序排（教材顺序就是页序）。
