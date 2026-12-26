@@ -7,7 +7,8 @@
 的抛物线定义（沿准线拖动 H，M 随之运动并画出抛物线）、15.1.1 图 5.1-1 的割线
 趋近切线（拖动 P 沿抛物线趋近 P₀，看割线斜率收向切线斜率），以及 4.2 图 4.2-6
 指数函数族、4.4 图 4.4-4 对数函数族（保留教材原图的整族曲线做默认态，滑块扫
-底数 a 高亮当前一条）。
+底数 a 高亮当前一条），以及 5.6 例 1 的 y=Asin(ωx+φ) 参数实验台（默认态等同
+图 5.6-7，勾「显示五点」即图 5.6-8，一条组件覆盖两图）。
 """
 
 S332 = 22.5          # 每米对应的 SVG 单位
@@ -800,6 +801,178 @@ W4FB_JS = r"""
 """
 
 W4FB_PRINT_CSS = "@media print{.w4fb input{display:none!important}}"
+
+
+# ---------------------------------------------------------------- 5.6 图 5.6-7 / 5.6-8
+# 例 1「画出函数 y=2sin(3x−π/6) 的简图」配两张图：5.6-7 是变换结果（实线 2sin(3x−π/6)
+# 与虚线 sin x 对照），5.6-8 是同一个函数用五点法标出的五个关键点。两图讲同一件事，
+# 合成一个组件：默认态＝5.6-7（无五点、有整数刻度），打开「五点」＝5.6-8。
+
+S56_OX, S56_OY = 60.0, 115.0
+S56_SX, S56_SY = 73.0, 38.0
+S56_X0, S56_X1 = -0.5, 6.6
+
+S56_W = [(1, 3), (1, 2), (1, 1), (3, 2), (2, 1), (3, 1), (4, 1)]   # ω 的离散档位
+S56_WN = (1, 1, 1, 3, 2, 3, 4)
+S56_WD = (3, 2, 1, 2, 1, 1, 1)
+S56_W_DEF = 5                                                      # → ω = 3
+
+
+def _s56_axes():
+    s = ['<path d="M20 %.1f H578 M578 %.1f l-4 -8 v16 Z" fill="#111" stroke="#111" '
+         'stroke-width="1.4"/>' % (S56_OY, S56_OY)]
+    s.append('<path d="M%.1f 216 V16 M%.1f 16 l-4 8 h8 Z" fill="#111" stroke="#111" '
+             'stroke-width="1.4"/>' % (S56_OX, S56_OX))
+    s.append('<g stroke="#fff" stroke-width="2.8" paint-order="stroke">')
+    s.append(_mt322("x", "", 566, S56_OY - 13))
+    s.append(_mt322("y", "", S56_OX + 15, 28))
+    s.append(_mt322("O", "", S56_OX - 15, S56_OY + 20))
+    s.append('<g id="w56-ticks">')
+    for xv in range(1, 7):
+        px = S56_OX + S56_SX * xv
+        s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman,'
+                 'serif" font-size="12" fill="#111">%d</text>' % (px, S56_OY + 18, xv))
+    s.append('</g>')
+    for yv in (-2, -1, 1, 2):
+        s.append('<text x="%.1f" y="%.1f" text-anchor="end" font-family="Times New Roman,'
+                 'serif" font-size="12" fill="#111">%d</text>'
+                 % (S56_OX - 11, S56_OY - S56_SY * yv + 4, yv))
+    s.append('</g>')
+    return "".join(s)
+
+
+def _s56_sin():
+    import math as _m
+    pts = []
+    n = 260
+    for i in range(n + 1):
+        x = S56_X0 + (S56_X1 - S56_X0) * i / n
+        pts.append("%s%.1f %.1f" % ("M" if i == 0 else "L",
+                                    S56_OX + S56_SX * x, S56_OY - S56_SY * _m.sin(x)))
+    return " ".join(pts)
+
+
+def w56a() -> str:
+    """5.6 例 1：y=Asin(ωx+φ) 参数实验台（A/ω/φ 三滑块 + 五点开关）。"""
+    s = ['<div class="w56a">',
+         '<svg viewBox="0 0 600 230" style="width:100%;height:auto;display:block" '
+         'role="img" aria-label="例 1 的函数 y 等于 2 倍 sin(3x 减六分之π) 与 y 等于 sin x 的'
+         '图象对照，可改 A、ω、φ 并显示五点">']
+    s.append(_s56_axes())
+    s.append('<path d="%s" fill="none" stroke="#1aa3e0" stroke-width="1.5" '
+             'stroke-dasharray="6 4"/>' % _s56_sin())
+    s.append('<path id="w56-cur" d="" fill="none" stroke="#e5007d" stroke-width="2.4"/>')
+    s.append('<g id="w56-five" style="display:none">')
+    for i in range(5):
+        s.append('<circle id="w56-p%d" cx="0" cy="0" r="3.4" fill="#e5007d"/>' % i)
+    s.append('</g>')
+    s.append('<g id="w56-fx" style="display:none">')
+    for i in range(5):
+        s.append('<text id="w56-t%d" x="0" y="0" text-anchor="middle" '
+                 'font-family="Times New Roman,serif" font-size="11" fill="#111" '
+                 'stroke="#fff" stroke-width="2.6" paint-order="stroke">.</text>' % i)
+    s.append('</g>')
+    s.append('</svg>')
+
+    s.append('<div class="w56-in" style="margin:.35em 0 0;font-size:.85em;color:#333;'
+             'line-height:1.6">')
+    s.append('<span id="w56-fn" style="color:#e5007d;font-family:\'Times New Roman\',serif;'
+             'font-size:1.15em"></span>')
+    s.append('<br><span id="w56-out"></span>')
+    s.append('<label style="display:block;margin:.3em 0 0">'
+             '<input id="w56-five-on" type="checkbox"> 显示五点</label>')
+    rows = [("A", "w56-ra", 40, 320, 5, 200),
+            ("ω", "w56-rw", 0, len(S56_W) - 1, 1, S56_W_DEF),
+            ("φ", "w56-rp", 0, 24, 1, 10)]
+    for name, rid, lo, hi, step, val in rows:
+        s.append('<label style="display:block;margin:.2em 0 0">'
+                 '<span style="display:inline-block;width:1.6em"><i>%s</i></span>'
+                 '<input id="%s" type="range" min="%d" max="%d" step="%d" value="%d" '
+                 'style="width:calc(100%% - 2.2em);vertical-align:middle;accent-color:#e5007d">'
+                 '</label>' % (name, rid, lo, hi, step, val))
+    s.append('</div></div>')
+    return "".join(s)
+
+
+W56A_JS = r"""
+(function () {
+  var box = document.querySelector('.w56a');
+  if (!box) return;
+  var OX = 60, OY = 115, SX = 73, SY = 38, X0 = -0.5, X1 = 6.6,
+      WN = [1, 1, 1, 3, 2, 3, 4], WD = [3, 2, 1, 2, 1, 1, 1],
+      cur = box.querySelector('#w56-cur'),
+      fn = box.querySelector('#w56-fn'), out = box.querySelector('#w56-out'),
+      ra = box.querySelector('#w56-ra'), rw = box.querySelector('#w56-rw'),
+      rp = box.querySelector('#w56-rp'), five = box.querySelector('#w56-five-on'),
+      gDot = box.querySelector('#w56-five'), gFx = box.querySelector('#w56-fx'),
+      ticks = box.querySelector('#w56-ticks');
+
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function fr(n, d) {                      // 分数（只用于 π 的倍数）
+    if (n === 0) return '0';
+    var s = n < 0 ? '−' : '';
+    n = Math.abs(n);
+    var g = gcd(n, d); n /= g; d /= g;
+    if (d === 1) return s + (n === 1 ? 'π' : n + 'π');
+    return s + (n === 1 ? 'π' : n + 'π') + '/' + d;
+  }
+
+  function draw() {
+    var A = parseFloat(ra.value) / 100,
+        wi = parseInt(rw.value, 10),
+        wn = WN[wi], wd = WD[wi], w = wn / wd,
+        pv = parseInt(rp.value, 10) - 12,
+        phi = pv * Math.PI / 12;
+
+    // 曲线
+    var d = [], n = 420, i, x, y;
+    for (i = 0; i <= n; i++) {
+      x = X0 + (X1 - X0) * i / n;
+      y = A * Math.sin(w * x + phi);
+      d.push((i ? 'L' : 'M') + (OX + SX * x).toFixed(1) + ' ' + (OY - SY * y).toFixed(1));
+    }
+    cur.setAttribute('d', d.join(' '));
+
+    // 五点：ωx+φ = kπ/2
+    var xs = [], ys = [], k;
+    for (k = 0; k < 5; k++) {
+      xs.push((k * Math.PI / 2 - phi) / w);
+      ys.push(A * Math.sin(k * Math.PI / 2));
+    }
+    for (k = 0; k < 5; k++) {
+      var c = box.querySelector('#w56-p' + k);
+      c.setAttribute('cx', (OX + SX * xs[k]).toFixed(1));
+      c.setAttribute('cy', (OY - SY * ys[k]).toFixed(1));
+      // x/π = (6k − pv)/(12·ω) → 分子 (6k−pv)·wd，分母 12·wn
+      var t = box.querySelector('#w56-t' + k);
+      t.setAttribute('x', (OX + SX * xs[k]).toFixed(1));
+      t.setAttribute('y', (OY + 18).toFixed(1));
+      t.textContent = fr((6 * k - pv) * wd, 12 * wn);
+    }
+
+    // 读数
+    var wTxt = wd === 1 ? String(wn) : wn + '/' + wd;
+    var tTxt = fr(2 * wd, wn);
+    var aTxt = A.toFixed(1).replace(/\.0$/, '');
+    fn.innerHTML = 'y = ' + (A === 1 ? '' : aTxt) +
+      'sin(' + (w === 1 ? '' : wTxt) + 'x' +
+      (phi === 0 ? '' : (phi > 0 ? ' + ' : ' − ') + fr(Math.abs(pv), 12)) + ')';
+    out.innerHTML = '<i>A</i> = ' + A.toFixed(1) + '，<i>ω</i> = ' + wTxt +
+      '，<i>φ</i> = ' + fr(pv, 12) + '，<i>T</i> = ' + tTxt +
+      '，值域［−' + A.toFixed(1) + '，' + A.toFixed(1) + '］；虚线为 <i>y</i> = sin&#8201;<i>x</i>';
+
+    var on = five.checked;
+    gDot.style.display = on ? '' : 'none';
+    gFx.style.display = on ? '' : 'none';
+    ticks.style.display = on ? 'none' : '';
+  }
+  [ra, rw, rp].forEach(function (r) { r.addEventListener('input', draw); });
+  five.addEventListener('change', draw);
+  draw();
+})();
+"""
+
+W56A_PRINT_CSS = "@media print{.w56a input{display:none!important}}"
 
 
 

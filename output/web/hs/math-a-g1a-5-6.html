@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -807,11 +835,89 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>从上述步骤可以清楚地看到，参数 <i>A</i>，ω，<i>φ</i> 是如何对函数图象产生影响的．</p>
 <div class="example"><p><span class="no">例 1</span><span class="stem">画出函数 <i>y</i>＝2sin（3<i>x</i>－<span class="frac"><span class="fn">π</span><span class="fd">6</span></span>） 的简图．</span></p></div>
 <p class="sol"><span class="lead">解：</span>先画出函数 <i>y</i>＝sin（<i>x</i>） 的图象；再把正弦曲线向右平移 <span class="frac"><span class="fn">π</span><span class="fd">6</span></span> 个单位长度，得到函数 <i>y</i>＝sin（<i>x</i>－<span class="frac"><span class="fn">π</span><span class="fd">6</span></span>） 的图象；然后使曲线上各点的横坐标变为原来的 <span class="frac"><span class="fn">1</span><span class="fd">3</span></span>，得到函数 <i>y</i>＝sin（3<i>x</i>－<span class="frac"><span class="fn">π</span><span class="fd">6</span></span>） 的图象；最后把曲线上各点的纵坐标变为原来的 2 倍，这时的曲线就是函数 <i>y</i>＝2sin（3<i>x</i>－<span class="frac"><span class="fn">π</span><span class="fd">6</span></span>） 的图象，如<span class='nw'>图 5.6-7</span> 所示．</p>
-<figure class="fig wide"><img src="img/s56-7.png" alt=""><p class="figcap">图 5.6-7</p></figure>
+<figure class="fig wide"><div class="w56a"><svg viewBox="0 0 600 230" style="width:100%;height:auto;display:block" role="img" aria-label="例 1 的函数 y 等于 2 倍 sin(3x 减六分之π) 与 y 等于 sin x 的图象对照，可改 A、ω、φ 并显示五点"><path d="M20 115.0 H578 M578 115.0 l-4 -8 v16 Z" fill="#111" stroke="#111" stroke-width="1.4"/><path d="M60.0 216 V16 M60.0 16 l-4 8 h8 Z" fill="#111" stroke="#111" stroke-width="1.4"/><g stroke="#fff" stroke-width="2.8" paint-order="stroke"><text x="566.0" y="102.0" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="13" fill="#111">x</text><text x="75.0" y="28.0" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="13" fill="#111">y</text><text x="45.0" y="135.0" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="13" fill="#111">O</text><g id="w56-ticks"><text x="133.0" y="133.0" text-anchor="middle" font-family="Times New Roman,serif" font-size="12" fill="#111">1</text><text x="206.0" y="133.0" text-anchor="middle" font-family="Times New Roman,serif" font-size="12" fill="#111">2</text><text x="279.0" y="133.0" text-anchor="middle" font-family="Times New Roman,serif" font-size="12" fill="#111">3</text><text x="352.0" y="133.0" text-anchor="middle" font-family="Times New Roman,serif" font-size="12" fill="#111">4</text><text x="425.0" y="133.0" text-anchor="middle" font-family="Times New Roman,serif" font-size="12" fill="#111">5</text><text x="498.0" y="133.0" text-anchor="middle" font-family="Times New Roman,serif" font-size="12" fill="#111">6</text></g><text x="49.0" y="195.0" text-anchor="end" font-family="Times New Roman,serif" font-size="12" fill="#111">-2</text><text x="49.0" y="157.0" text-anchor="end" font-family="Times New Roman,serif" font-size="12" fill="#111">-1</text><text x="49.0" y="81.0" text-anchor="end" font-family="Times New Roman,serif" font-size="12" fill="#111">1</text><text x="49.0" y="43.0" text-anchor="end" font-family="Times New Roman,serif" font-size="12" fill="#111">2</text></g><path d="M23.5 133.2 L25.5 132.3 L27.5 131.4 L29.5 130.4 L31.5 129.5 L33.5 128.5 L35.5 127.5 L37.5 126.6 L39.4 125.6 L41.4 124.6 L43.4 123.5 L45.4 122.5 L47.4 121.5 L49.4 120.5 L51.4 119.5 L53.4 118.4 L55.4 117.4 L57.4 116.4 L59.4 115.3 L61.4 114.3 L63.4 113.2 L65.4 112.2 L67.4 111.2 L69.3 110.1 L71.3 109.1 L73.3 108.1 L75.3 107.1 L77.3 106.1 L79.3 105.1 L81.3 104.1 L83.3 103.1 L85.3 102.1 L87.3 101.1 L89.3 100.2 L91.3 99.2 L93.3 98.3 L95.3 97.3 L97.3 96.4 L99.3 95.5 L101.2 94.7 L103.2 93.8 L105.2 92.9 L107.2 92.1 L109.2 91.3 L111.2 90.5 L113.2 89.7 L115.2 88.9 L117.2 88.2 L119.2 87.5 L121.2 86.8 L123.2 86.1 L125.2 85.4 L127.2 84.8 L129.2 84.1 L131.1 83.6 L133.1 83.0 L135.1 82.4 L137.1 81.9 L139.1 81.4 L141.1 80.9 L143.1 80.5 L145.1 80.1 L147.1 79.7 L149.1 79.3 L151.1 79.0 L153.1 78.7 L155.1 78.4 L157.1 78.1 L159.1 77.9 L161.0 77.7 L163.0 77.5 L165.0 77.3 L167.0 77.2 L169.0 77.1 L171.0 77.0 L173.0 77.0 L175.0 77.0 L177.0 77.0 L179.0 77.1 L181.0 77.1 L183.0 77.2 L185.0 77.4 L187.0 77.5 L189.0 77.7 L191.0 77.9 L192.9 78.2 L194.9 78.5 L196.9 78.8 L198.9 79.1 L200.9 79.4 L202.9 79.8 L204.9 80.2 L206.9 80.6 L208.9 81.1 L210.9 81.6 L212.9 82.1 L214.9 82.6 L216.9 83.2 L218.9 83.8 L220.9 84.4 L222.8 85.0 L224.8 85.6 L226.8 86.3 L228.8 87.0 L230.8 87.7 L232.8 88.4 L234.8 89.2 L236.8 90.0 L238.8 90.7 L240.8 91.6 L242.8 92.4 L244.8 93.2 L246.8 94.1 L248.8 94.9 L250.8 95.8 L252.7 96.7 L254.7 97.7 L256.7 98.6 L258.7 99.5 L260.7 100.5 L262.7 101.4 L264.7 102.4 L266.7 103.4 L268.7 104.4 L270.7 105.4 L272.7 106.4 L274.7 107.4 L276.7 108.4 L278.7 109.5 L280.7 110.5 L282.6 111.5 L284.6 112.6 L286.6 113.6 L288.6 114.6 L290.6 115.7 L292.6 116.7 L294.6 117.7 L296.6 118.8 L298.6 119.8 L300.6 120.8 L302.6 121.9 L304.6 122.9 L306.6 123.9 L308.6 124.9 L310.6 125.9 L312.6 126.9 L314.5 127.9 L316.5 128.8 L318.5 129.8 L320.5 130.7 L322.5 131.7 L324.5 132.6 L326.5 133.5 L328.5 134.4 L330.5 135.3 L332.5 136.2 L334.5 137.0 L336.5 137.9 L338.5 138.7 L340.5 139.5 L342.5 140.3 L344.4 141.0 L346.4 141.8 L348.4 142.5 L350.4 143.2 L352.4 143.9 L354.4 144.6 L356.4 145.2 L358.4 145.8 L360.4 146.4 L362.4 147.0 L364.4 147.5 L366.4 148.1 L368.4 148.6 L370.4 149.0 L372.4 149.5 L374.3 149.9 L376.3 150.3 L378.3 150.7 L380.3 151.0 L382.3 151.3 L384.3 151.6 L386.3 151.9 L388.3 152.1 L390.3 152.3 L392.3 152.5 L394.3 152.7 L396.3 152.8 L398.3 152.9 L400.3 153.0 L402.3 153.0 L404.3 153.0 L406.2 153.0 L408.2 152.9 L410.2 152.9 L412.2 152.8 L414.2 152.6 L416.2 152.5 L418.2 152.3 L420.2 152.1 L422.2 151.8 L424.2 151.6 L426.2 151.3 L428.2 150.9 L430.2 150.6 L432.2 150.2 L434.2 149.8 L436.1 149.4 L438.1 148.9 L440.1 148.4 L442.1 147.9 L444.1 147.4 L446.1 146.9 L448.1 146.3 L450.1 145.7 L452.1 145.0 L454.1 144.4 L456.1 143.7 L458.1 143.0 L460.1 142.3 L462.1 141.6 L464.1 140.9 L466.0 140.1 L468.0 139.3 L470.0 138.5 L472.0 137.7 L474.0 136.8 L476.0 136.0 L478.0 135.1 L480.0 134.2 L482.0 133.3 L484.0 132.4 L486.0 131.5 L488.0 130.5 L490.0 129.6 L492.0 128.6 L494.0 127.6 L496.0 126.6 L497.9 125.6 L499.9 124.6 L501.9 123.6 L503.9 122.6 L505.9 121.6 L507.9 120.6 L509.9 119.6 L511.9 118.5 L513.9 117.5 L515.9 116.5 L517.9 115.4 L519.9 114.4 L521.9 113.3 L523.9 112.3 L525.9 111.3 L527.8 110.2 L529.8 109.2 L531.8 108.2 L533.8 107.2 L535.8 106.2 L537.8 105.2 L539.8 104.2 L541.8 103.2" fill="none" stroke="#1aa3e0" stroke-width="1.5" stroke-dasharray="6 4"/><path id="w56-cur" d="" fill="none" stroke="#e5007d" stroke-width="2.4"/><g id="w56-five" style="display:none"><circle id="w56-p0" cx="0" cy="0" r="3.4" fill="#e5007d"/><circle id="w56-p1" cx="0" cy="0" r="3.4" fill="#e5007d"/><circle id="w56-p2" cx="0" cy="0" r="3.4" fill="#e5007d"/><circle id="w56-p3" cx="0" cy="0" r="3.4" fill="#e5007d"/><circle id="w56-p4" cx="0" cy="0" r="3.4" fill="#e5007d"/></g><g id="w56-fx" style="display:none"><text id="w56-t0" x="0" y="0" text-anchor="middle" font-family="Times New Roman,serif" font-size="11" fill="#111" stroke="#fff" stroke-width="2.6" paint-order="stroke">.</text><text id="w56-t1" x="0" y="0" text-anchor="middle" font-family="Times New Roman,serif" font-size="11" fill="#111" stroke="#fff" stroke-width="2.6" paint-order="stroke">.</text><text id="w56-t2" x="0" y="0" text-anchor="middle" font-family="Times New Roman,serif" font-size="11" fill="#111" stroke="#fff" stroke-width="2.6" paint-order="stroke">.</text><text id="w56-t3" x="0" y="0" text-anchor="middle" font-family="Times New Roman,serif" font-size="11" fill="#111" stroke="#fff" stroke-width="2.6" paint-order="stroke">.</text><text id="w56-t4" x="0" y="0" text-anchor="middle" font-family="Times New Roman,serif" font-size="11" fill="#111" stroke="#fff" stroke-width="2.6" paint-order="stroke">.</text></g></svg><div class="w56-in" style="margin:.35em 0 0;font-size:.85em;color:#333;line-height:1.6"><span id="w56-fn" style="color:#e5007d;font-family:'Times New Roman',serif;font-size:1.15em"></span><br><span id="w56-out"></span><label style="display:block;margin:.3em 0 0"><input id="w56-five-on" type="checkbox"> 显示五点</label><label style="display:block;margin:.2em 0 0"><span style="display:inline-block;width:1.6em"><i>A</i></span><input id="w56-ra" type="range" min="40" max="320" step="5" value="200" style="width:calc(100% - 2.2em);vertical-align:middle;accent-color:#e5007d"></label><label style="display:block;margin:.2em 0 0"><span style="display:inline-block;width:1.6em"><i>ω</i></span><input id="w56-rw" type="range" min="0" max="6" step="1" value="5" style="width:calc(100% - 2.2em);vertical-align:middle;accent-color:#e5007d"></label><label style="display:block;margin:.2em 0 0"><span style="display:inline-block;width:1.6em"><i>φ</i></span><input id="w56-rp" type="range" min="0" max="24" step="1" value="10" style="width:calc(100% - 2.2em);vertical-align:middle;accent-color:#e5007d"></label></div></div><p class="figcap">图 5.6-7（可改 <i>A</i>、<i>ω</i>、<i>φ</i>；勾选「显示五点」即图 5.6-8）</p></figure>
+<style>@media print{.w56a input{display:none!important}}</style>
+<script>
+(function () {
+  var box = document.querySelector('.w56a');
+  if (!box) return;
+  var OX = 60, OY = 115, SX = 73, SY = 38, X0 = -0.5, X1 = 6.6,
+      WN = [1, 1, 1, 3, 2, 3, 4], WD = [3, 2, 1, 2, 1, 1, 1],
+      cur = box.querySelector('#w56-cur'),
+      fn = box.querySelector('#w56-fn'), out = box.querySelector('#w56-out'),
+      ra = box.querySelector('#w56-ra'), rw = box.querySelector('#w56-rw'),
+      rp = box.querySelector('#w56-rp'), five = box.querySelector('#w56-five-on'),
+      gDot = box.querySelector('#w56-five'), gFx = box.querySelector('#w56-fx'),
+      ticks = box.querySelector('#w56-ticks');
+
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function fr(n, d) {                      // 分数（只用于 π 的倍数）
+    if (n === 0) return '0';
+    var s = n < 0 ? '−' : '';
+    n = Math.abs(n);
+    var g = gcd(n, d); n /= g; d /= g;
+    if (d === 1) return s + (n === 1 ? 'π' : n + 'π');
+    return s + (n === 1 ? 'π' : n + 'π') + '/' + d;
+  }
+
+  function draw() {
+    var A = parseFloat(ra.value) / 100,
+        wi = parseInt(rw.value, 10),
+        wn = WN[wi], wd = WD[wi], w = wn / wd,
+        pv = parseInt(rp.value, 10) - 12,
+        phi = pv * Math.PI / 12;
+
+    // 曲线
+    var d = [], n = 420, i, x, y;
+    for (i = 0; i <= n; i++) {
+      x = X0 + (X1 - X0) * i / n;
+      y = A * Math.sin(w * x + phi);
+      d.push((i ? 'L' : 'M') + (OX + SX * x).toFixed(1) + ' ' + (OY - SY * y).toFixed(1));
+    }
+    cur.setAttribute('d', d.join(' '));
+
+    // 五点：ωx+φ = kπ/2
+    var xs = [], ys = [], k;
+    for (k = 0; k < 5; k++) {
+      xs.push((k * Math.PI / 2 - phi) / w);
+      ys.push(A * Math.sin(k * Math.PI / 2));
+    }
+    for (k = 0; k < 5; k++) {
+      var c = box.querySelector('#w56-p' + k);
+      c.setAttribute('cx', (OX + SX * xs[k]).toFixed(1));
+      c.setAttribute('cy', (OY - SY * ys[k]).toFixed(1));
+      // x/π = (6k − pv)/(12·ω) → 分子 (6k−pv)·wd，分母 12·wn
+      var t = box.querySelector('#w56-t' + k);
+      t.setAttribute('x', (OX + SX * xs[k]).toFixed(1));
+      t.setAttribute('y', (OY + 18).toFixed(1));
+      t.textContent = fr((6 * k - pv) * wd, 12 * wn);
+    }
+
+    // 读数
+    var wTxt = wd === 1 ? String(wn) : wn + '/' + wd;
+    var tTxt = fr(2 * wd, wn);
+    var aTxt = A.toFixed(1).replace(/\.0$/, '');
+    fn.innerHTML = 'y = ' + (A === 1 ? '' : aTxt) +
+      'sin(' + (w === 1 ? '' : wTxt) + 'x' +
+      (phi === 0 ? '' : (phi > 0 ? ' + ' : ' − ') + fr(Math.abs(pv), 12)) + ')';
+    out.innerHTML = '<i>A</i> = ' + A.toFixed(1) + '，<i>ω</i> = ' + wTxt +
+      '，<i>φ</i> = ' + fr(pv, 12) + '，<i>T</i> = ' + tTxt +
+      '，值域［−' + A.toFixed(1) + '，' + A.toFixed(1) + '］；虚线为 <i>y</i> = sin&#8201;<i>x</i>';
+
+    var on = five.checked;
+    gDot.style.display = on ? '' : 'none';
+    gFx.style.display = on ? '' : 'none';
+    ticks.style.display = on ? 'none' : '';
+  }
+  [ra, rw, rp].forEach(function (r) { r.addEventListener('input', draw); });
+  five.addEventListener('change', draw);
+  draw();
+})();
+</script>
 <p>下面用“五点法”画函数 <i>y</i>＝2sin（3<i>x</i>－<span class="frac"><span class="fn">π</span><span class="fd">6</span></span>） 在一个周期（<i>T</i>＝<span class="frac"><span class="fn">2π</span><span class="fd">3</span></span>）内的图象．</p>
 <p>令 <i>X</i>＝3<i>x</i>－<span class="frac"><span class="fn">π</span><span class="fd">6</span></span>，则 <i>x</i>＝<span class="frac"><span class="fn">1</span><span class="fd">3</span></span>（<i>X</i>＋<span class="frac"><span class="fn">π</span><span class="fd">6</span></span>）．列表（表 5.6-1），描点画图（<span class='nw'>图 5.6-8</span>）．</p>
 <p class="tabcap">表 5.6-1</p><table class="ntab t54"><tr><th><i>X</i></th><th>0</th><th><span class="frac"><span class="fn">π</span><span class="fd">2</span></span></th><th>π</th><th><span class="frac"><span class="fn">3π</span><span class="fd">2</span></span></th><th>2π</th></tr><tr><th><i>x</i></th><td><span class="frac"><span class="fn">π</span><span class="fd">18</span></span></td><td><span class="frac"><span class="fn">2π</span><span class="fd">9</span></span></td><td><span class="frac"><span class="fn">7π</span><span class="fd">18</span></span></td><td><span class="frac"><span class="fn">5π</span><span class="fd">9</span></span></td><td><span class="frac"><span class="fn">13π</span><span class="fd">18</span></span></td></tr><tr><th><i>y</i></th><td>0</td><td>2</td><td>0</td><td>－2</td><td>0</td></tr></table>
-<figure class="fig sm"><img src="img/s56-8.png" alt=""><p class="figcap">图 5.6-8</p></figure>
+<div class="aside"><p>把上面图 5.6-7 的「显示五点」勾上，标出的五个点就是图 5.6-8 里描出的点；对照表 5.6-1 与读数行，可以核对 <i>ω</i>、<i>φ</i> 变化时这五点的横坐标如何随之移动．</p></div>
 <div class="example"><p><span class="no">例 2</span><span class="stem">摩天轮是一种大型转轮状的机械建筑设施，游客坐在摩天轮的座舱里慢慢地往上转，可以从高处俯瞰四周景色．如<span class='nw'>图 5.6-9</span>，某摩天轮最高点距离地面高度为 120 m，转盘直径为 110 m，设置有 48 个座舱，开启后按逆时针方向匀速旋转，游客在座舱转到距离地面最近的位置进舱，转一周大约需要 30 min．</span></p></div>
 <figure class="fig sm"><img src="img/s56-9.png" alt=""><p class="figcap">图 5.6-9</p></figure>
 <p class="sub">（1）游客甲坐上摩天轮的座舱，开始转动 <i>t</i> min 后距离地面的高度为 <i>H</i> m，求在转动一周的过程中，<i>H</i> 关于 <i>t</i> 的函数解析式；</p>
