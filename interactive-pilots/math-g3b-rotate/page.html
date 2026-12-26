@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旋转 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .t-title { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-note { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-note-strong { font: 600 27px var(--font-sans); fill: var(--text-1); }
+#figure .t-read { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .t-read-strong { font: 700 30px var(--font-sans); fill: var(--correct-text); }
+#figure .answer-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .panel-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .kind-name { font: 700 44px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .kind-sub { font: 600 23px var(--font-sans); fill: var(--text-2); text-anchor: middle; }
+#figure .attr-k { font: 600 22px var(--font-sans); fill: var(--text-2); }
+#figure .attr-v { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .tbl-cell { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .lab { font: 700 24px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .lab.sm { font-size: 20px; font-weight: 600; fill: var(--text-2); }
+#figure .lab.halo { paint-order: stroke; stroke: var(--page, #f3f5f9); stroke-width: 5px; stroke-linejoin: round; }
+#figure .clock-num { font: 700 27px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+.bd-controls { gap: 10px; padding-left: 20px; padding-right: 20px; }
+.bd-btn:disabled { opacity: .4; cursor: default; }
+.bd-controls .bd-seg button { min-width: 0; padding: 0 14px; font-size: 22px; }
+.bd-controls .bd-btn { min-width: 0; padding: 0 18px; font-size: 22px; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">旋转</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 1.3</button>
+        <span class="bd-reading" id="read-main" hidden>
+          <span class="bd-reading-name" id="read-name"></span>
+          <span class="bd-reading-value" id="read-v">0</span>
+          <span class="bd-reading-unit" id="read-u"></span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage">
+      <svg id="figure" role="img" aria-label="旋转互动课件">
+        <defs>
+          <marker id="arwBlue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#2D55B2"></path>
+          </marker>
+          <marker id="arwGray" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#9aa7bd"></path>
+          </marker>
+          <clipPath id="topClip"><circle cx="322" cy="392" r="172"></circle></clipPath>
+        </defs>
+        <g id="scene"></g>
+      </svg>
+    </main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">①认识旋转</button>
+        <button type="button" aria-checked="false">②顺时针和逆时针</button>
+        <button type="button" aria-checked="false">③陀螺的圆轨迹</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s1">
+        <div class="bd-seg" id="dir1-seg" role="radiogroup" aria-label="旋转方向">
+          <button type="button" aria-checked="true">顺时针</button>
+          <button type="button">逆时针</button>
+        </div>
+        <button class="bd-btn" type="button" id="s1-step">转一步</button>
+        <button class="bd-btn" type="button" id="s1-zero">归零</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s2" hidden>
+        <div class="bd-seg" id="dir2-seg" role="radiogroup" aria-label="时针方向">
+          <button type="button" aria-checked="true">顺时针</button>
+          <button type="button">逆时针</button>
+        </div>
+        <button class="bd-btn" type="button" id="s2-step">走一大格</button>
+        <button class="bd-btn" type="button" id="s2-zero">回到 12</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s3" hidden>
+        <div class="bd-seg" id="top-seg" role="radiogroup" aria-label="选择陀螺上的点">
+          <button type="button" aria-checked="true">全部点</button>
+          <button type="button">点 A</button>
+          <button type="button">点 B</button>
+          <button type="button">点 C</button>
+        </div>
+        <button class="bd-btn" type="button" id="s3-step">转一步</button>
+        <button class="bd-btn" type="button" id="s3-zero">清零</button>
+      </div>
+      <button class="bd-btn" type="button" id="reset"></button>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+var INIT = { scene: 0, d1: 1, a1: 0, d2: 1, h2: 0, topSel: 'all', topStep: 0 };
+var state = JSON.parse(JSON.stringify(INIT));
+
+var svg = $('figure'), scene = $('scene'), L = null;
+var measureCtx = null;
+var FONT_STACK = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+var INK = '#26324a', BLUE = '#2D55B2', GRAY = '#9aa7bd', GREEN = '#1a9e57', ORANGE2 = '#e08a2b';
+var LEAF = ['#4C9BE8', '#5BBF8A', '#F2C94C', '#E8645A'];
+var TOP_PTS = [
+  { id: 'A', r: 46, color: '#E0B52E' },
+  { id: 'B', r: 96, color: '#4C9BE8' },
+  { id: 'C', r: 148, color: '#E8645A' }
+];
+
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  var fs = a['font-size'];
+  delete a['font-size'];
+  var fill = a.fill;
+  delete a.fill;
+  var el = svgEl(parent, 'text', a, cls, str);
+  if (fs !== undefined) el.style.fontSize = fs + 'px';
+  if (fill !== undefined) el.style.fill = fill;
+  return el;
+}
+function mtext(x, y, str, cls, attrs) { return text(scene, x, y, str, cls, attrs); }
+function card(x, y, w, h) { svgEl(scene, 'rect', { x: x, y: y, width: w, height: h, rx: 20 }, 'card-bg'); }
+function mrect(x, y, w, h, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, width: w, height: h, rx: 16 }, attrs || {});
+  return svgEl(scene, 'rect', a, cls || '');
+}
+function measureW(str, fs, weight) {
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  measureCtx.font = (weight || 600) + ' ' + fs + 'px ' + FONT_STACK;
+  return measureCtx.measureText(str).width;
+}
+function wrapText(str, maxW, fs, weight) {
+  var lines = [], cur = '';
+  for (var i = 0; i < str.length; i++) {
+    var test = cur + str[i];
+    if (cur && measureW(test, fs, weight) > maxW) { lines.push(cur); cur = str[i]; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function weightOf(cls) {
+  if (cls.indexOf('strong') >= 0) return 700;
+  if (cls.indexOf('note') >= 0) return 400;
+  return 600;
+}
+function fitText(x, y, str, cls, maxW, fs, attrs, weight) {
+  var wgt = weight || weightOf(cls);
+  var f = fs;
+  while (f > 17 && measureW(str, f, wgt) > maxW) f -= 1;
+  var a = Object.assign({ 'font-size': f }, attrs || {});
+  return mtext(x, y, str, cls, a);
+}
+// 以 12 点方向为 0°，顺时针为正
+function polar12(cx, cy, r, deg) {
+  var a = deg * Math.PI / 180;
+  return { x: cx + r * Math.sin(a), y: cy - r * Math.cos(a) };
+}
+function arc12(cx, cy, r, a0, a1, dir) {
+  var p0 = polar12(cx, cy, r, a0), p1 = polar12(cx, cy, r, a1);
+  var delta = Math.abs(a1 - a0);
+  var large = delta > 180 ? 1 : 0;
+  var sweep = dir === -1 ? 0 : 1;
+  return 'M' + p0.x.toFixed(1) + ',' + p0.y.toFixed(1) +
+         ' A' + r + ',' + r + ' 0 ' + large + ' ' + sweep + ' ' +
+         p1.x.toFixed(1) + ',' + p1.y.toFixed(1);
+}
+
+// ── 场景① 认识旋转：风车 ──
+function render1() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '认识旋转：绕着一个点转动', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '选好方向，点「转一步」，观察风车叶片和中心的变化。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 176, '风车的叶片绕着中心点转动', 't-note-strong', { 'text-anchor': 'start' });
+
+  var C = { x: 392, y: 392 }, R = 150;
+  // 立杆（在叶片后方）
+  svgEl(scene, 'line', { x1: C.x, y1: C.y + 6, x2: C.x, y2: 566, stroke: '#b58a4a', 'stroke-width': 13, 'stroke-linecap': 'round' });
+  // 方向示意弧
+  var d = state.d1;
+  var arcD = d === 1 ? arc12(C.x, C.y, 186, 300, 400, 1) : arc12(C.x, C.y, 186, 60, -40, -1);
+  svgEl(scene, 'path', { d: arcD, fill: 'none', stroke: BLUE, 'stroke-width': 5, 'stroke-linecap': 'round', 'marker-end': 'url(#arwBlue)' });
+  mtext(C.x, 208, d === 1 ? '顺时针方向' : '逆时针方向', 'lab sm halo', { fill: BLUE });
+
+  // 旋转叶片组：外层定位到中心，内层整体转角，每片再绕中心分布
+  var wrap = svgEl(scene, 'g', { transform: 'translate(' + C.x + ' ' + C.y + ')' });
+  var g = svgEl(wrap, 'g', { transform: 'rotate(' + state.a1 + ')' });
+  for (var i = 0; i < 4; i++) {
+    var lg = svgEl(g, 'g', { transform: 'rotate(' + (i * 90) + ')' });
+    svgEl(lg, 'path', {
+      d: 'M0,0 C 26,-26 96,-34 148,-8 C 118,22 48,30 0,0 Z',
+      fill: LEAF[i], stroke: INK, 'stroke-width': 3.5, 'stroke-linejoin': 'round'
+    });
+  }
+  // 中心（固定，不随叶片转）
+  svgEl(scene, 'circle', { cx: C.x, cy: C.y, r: 17, fill: '#ffffff', stroke: INK, 'stroke-width': 4 });
+  svgEl(scene, 'circle', { cx: C.x, cy: C.y, r: 9, fill: '#E8645A' });
+
+  // 右侧说明小卡
+  mrect(610, 252, 272, 200, 'answer-bg');
+  var note = wrapText('叶片绕一个固定的点转动，这个点叫旋转中心；中心不动，叶片方向不断改变。', 228, 22, 400);
+  note.forEach(function (ln, k) {
+    mtext(632, 302 + k * 38, ln, 't-read', { 'text-anchor': 'start', 'font-size': 22 });
+  });
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 656, '像风车叶片、直升机螺旋桨这样，绕着某一点转动的运动是旋转。', 't-read', 780, 24, { 'text-anchor': 'start' }, 600);
+  fitText(104, 695, d === 1 ? '现在叶片沿顺时针方向转动：中心不动，方向在变。' : '现在叶片沿逆时针方向转动：中心不动，方向在变。', 't-note', 780, 22, { 'text-anchor': 'start', fill: BLUE }, 600);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '平移沿直线移动，方向不变；旋转绕着一个点转动，方向不断改变。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '旋转不改变物体的形状和大小，只改变它的朝向和位置。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, d === 1 ? '顺时针旋转' : '逆时针旋转', 'kind-name', { 'font-size': 42 });
+  mtext(1270, 170, '绕旋转中心转动', 'kind-sub');
+
+  mtext(1004, 252, '旋转的特点', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 178, 'answer-bg');
+  var feats = [['旋转中心', '固定不动'], ['方向', '不断改变'], ['形状大小', '不变']];
+  feats.forEach(function (r, i) {
+    var yy = 312 + i * 46;
+    mtext(1032, yy, r[0], 'attr-k', { 'text-anchor': 'start', 'font-size': 23 });
+    mtext(1490, yy, r[1], 'tbl-cell', { 'text-anchor': 'end', 'font-size': 23, fill: i === 1 ? ORANGE2 : GREEN });
+  });
+
+  mtext(1004, 478, '生活中的旋转', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 494, 532, 346, 'answer-bg');
+  var lives = wrapText('风车、直升机螺旋桨、钟表指针、方向盘、水车、石磨、水龙头开关，都在绕着一个点转动。', 476, 23, 400);
+  lives.forEach(function (ln, i) {
+    mtext(1032, 548 + i * 40, ln, 't-read', { 'text-anchor': 'start', 'font-size': 23 });
+  });
+  mtext(1032, 690, '想一想：电梯上下、缆车前进，', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+  mtext(1032, 722, '为什么不是旋转？', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+}
+
+// ── 场景② 顺时针 / 逆时针：钟面 ──
+function render2() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '顺时针和逆时针', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '点「走一大格」，看时针怎样绕钟面中心转动。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 176, '钟面上的时针绕中心点旋转', 't-note-strong', { 'text-anchor': 'start' });
+
+  var C = { x: 372, y: 402 }, R = 172;
+  // 方向弧（钟面外圈）
+  var d = state.d2;
+  var arcD = d === 1 ? arc12(C.x, C.y, 202, 300, 400, 1) : arc12(C.x, C.y, 202, 60, -40, -1);
+  svgEl(scene, 'path', { d: arcD, fill: 'none', stroke: BLUE, 'stroke-width': 5, 'stroke-linecap': 'round', 'marker-end': 'url(#arwBlue)' });
+  // 表盘
+  svgEl(scene, 'circle', { cx: C.x, cy: C.y, r: R + 10, fill: '#ffffff', stroke: '#7fb2e5', 'stroke-width': 9 });
+  // 刻度与数字
+  for (var h = 1; h <= 12; h++) {
+    var ang = h * 30;
+    var p1 = polar12(C.x, C.y, R - 12, ang), p2 = polar12(C.x, C.y, R - 2, ang);
+    svgEl(scene, 'line', { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round' });
+    var pn = polar12(C.x, C.y, R - 40, ang);
+    mtext(pn.x, pn.y + 9, String(h), 'clock-num');
+  }
+  // 时针（默认指向 12，按 h2*30 旋转）
+  var hh = state.h2;
+  var hg = svgEl(scene, 'g', { transform: 'rotate(' + (hh * 30) + ' ' + C.x + ' ' + C.y + ')' });
+  svgEl(hg, 'line', { x1: C.x, y1: C.y + 16, x2: C.x, y2: C.y - 96, stroke: INK, 'stroke-width': 13, 'stroke-linecap': 'round' });
+  svgEl(hg, 'polygon', { points: (C.x - 11) + ',' + (C.y - 88) + ' ' + C.x + ',' + (C.y - 112) + ' ' + (C.x + 11) + ',' + (C.y - 88), fill: INK });
+  svgEl(scene, 'circle', { cx: C.x, cy: C.y, r: 15, fill: INK });
+  svgEl(scene, 'circle', { cx: C.x, cy: C.y, r: 6, fill: '#ffffff' });
+
+  // 右侧当前指向卡
+  mrect(596, 262, 286, 210, 'answer-bg');
+  mtext(739, 312, '时针现在指向', 't-note', { 'font-size': 22 });
+  mtext(739, 392, hh === 0 ? '12' : String(hh), 'kind-name', { 'font-size': 76 });
+  mtext(739, 440, d === 1 ? '沿 12→1→2→3 方向' : '沿 12→11→10→9 方向', 'lab sm', { fill: BLUE });
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 656, '与时针旋转方向相同的是顺时针旋转，方向相反的是逆时针旋转。', 't-read', 780, 24, { 'text-anchor': 'start' }, 600);
+  fitText(104, 695, d === 1 ? '现在是顺时针：时针按 1→2→3……→12 的方向走。' : '现在是逆时针：时针按 12→11→10……→1 的反方向走。', 't-note', 780, 22, { 'text-anchor': 'start', fill: BLUE }, 600);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '判断方向时，盯住钟面上时针走动的方向。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '钟面的中心就是时针旋转的中心。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, d === 1 ? '顺时针' : '逆时针', 'kind-name', { 'font-size': 46 });
+  mtext(1270, 170, '以时针走动方向为标准', 'kind-sub');
+
+  mtext(1004, 252, '怎样判断', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 196, 'answer-bg');
+  var how = [
+    '① 先看钟面上时针怎样走；',
+    '② 与它方向相同 → 顺时针；',
+    '③ 与它方向相反 → 逆时针。'
+  ];
+  how.forEach(function (t, i) {
+    mtext(1032, 320 + i * 50, t, i === 0 ? 't-read' : 't-read', { 'text-anchor': 'start', 'font-size': 23 });
+  });
+
+  mtext(1004, 496, '生活中的方向', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 512, 532, 328, 'answer-bg');
+  var life = wrapText('钟表指针、风车、方向盘、水车都有固定的转动方向；开门、拧水龙头也有顺时针和逆时针之分。', 476, 23, 400);
+  life.forEach(function (ln, i) {
+    mtext(1032, 566 + i * 40, ln, 't-read', { 'text-anchor': 'start', 'font-size': 23 });
+  });
+  mtext(1032, 700, '顺时针转和逆时针转，结果可能不同，', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+  mtext(1032, 732, '操作时要看清方向。', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+}
+
+// ── 场景③ 陀螺的圆轨迹 ──
+function render3() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '陀螺转一转：每个点走出什么形状？', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '选一个点（或全部），点「转一步」，观察它绕中心走过的路线。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 176, '陀螺上的点绕中心旋转，轨迹是圆', 't-note-strong', { 'text-anchor': 'start' });
+
+  var C = { x: 322, y: 392 }, R = 172;
+  // 盘面（裁剪网格）
+  svgEl(scene, 'circle', { cx: C.x, cy: C.y, r: R, fill: '#fbfaff', stroke: '#9b7bb8', 'stroke-width': 3 });
+  var grid = svgEl(scene, 'g', { 'clip-path': 'url(#topClip)' });
+  for (var gx = C.x - R; gx <= C.x + R; gx += 34) {
+    svgEl(grid, 'line', { x1: gx, y1: C.y - R, x2: gx, y2: C.y + R, stroke: '#e3dcef', 'stroke-width': 1.5 });
+  }
+  for (var gy = C.y - R; gy <= C.y + R; gy += 34) {
+    svgEl(grid, 'line', { x1: C.x - R, y1: gy, x2: C.x + R, y2: gy, stroke: '#e3dcef', 'stroke-width': 1.5 });
+  }
+  // 裁剪圆本身（clipPath 用的是固定 330,388，这里盘面中心 322,392 略有偏移，改用同中心：下面覆盖）
+  // 轨迹与点
+  var stepDeg = state.topStep * 45;
+  var base = 90; // 三点初始沿正右方向
+  TOP_PTS.forEach(function (p) {
+    var show = state.topSel === 'all' || state.topSel === p.id;
+    if (!show) return;
+    // 完整轨迹圆（淡）
+    svgEl(scene, 'circle', { cx: C.x, cy: C.y, r: p.r, fill: 'none', stroke: p.color, 'stroke-width': 3, opacity: .28, 'stroke-dasharray': '7 7' });
+    // 已走过的弧（满 360° 时弧的起终点重合，改用完整圆）
+    if (state.topStep > 0) {
+      if (stepDeg >= 360) {
+        svgEl(scene, 'circle', { cx: C.x, cy: C.y, r: p.r, fill: 'none', stroke: p.color, 'stroke-width': 5 });
+      } else {
+        svgEl(scene, 'path', { d: arc12(C.x, C.y, p.r, base, base + stepDeg, 1), fill: 'none', stroke: p.color, 'stroke-width': 5, 'stroke-linecap': 'round' });
+      }
+    }
+    var pos = polar12(C.x, C.y, p.r, base + stepDeg);
+    svgEl(scene, 'line', { x1: C.x, y1: C.y, x2: pos.x, y2: pos.y, stroke: p.color, 'stroke-width': 2, opacity: .55 });
+    svgEl(scene, 'circle', { cx: pos.x, cy: pos.y, r: 11, fill: p.color, stroke: INK, 'stroke-width': 2.5 });
+    // 标签固定在点的屏幕上方，避免沿径向排列时互相重叠或被圆边裁切
+    mtext(pos.x, pos.y - 17, p.id, 'lab sm halo', { fill: p.color, 'font-size': 22 });
+  });
+  // 中心
+  svgEl(scene, 'circle', { cx: C.x, cy: C.y, r: 9, fill: INK });
+
+  // 右侧说明卡
+  mrect(540, 232, 352, 276, 'answer-bg');
+  var selName = state.topSel === 'all' ? '全部三个点' : ('点 ' + state.topSel);
+  mtext(716, 280, selName, 'kind-name', { 'font-size': 34 });
+  mtext(716, 322, '已转 ' + state.topStep + ' 步（每步 45°）', 't-note', { 'font-size': 22 });
+  var info = state.topSel === 'all'
+    ? ['A、B、C 离中心远近不同；', '旋转一周后，', '它们分别走出大小不同的圆。']
+    : ['这个点到中心的距离不变；', '旋转时它绕中心走过的', '路线是一个圆。'];
+  info.forEach(function (t, i) {
+    mtext(564, 372 + i * 40, t, 't-read', { 'text-anchor': 'start', 'font-size': 22 });
+  });
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 656, '陀螺旋转时，每个点都绕中心转出一个圆；离中心越远，圆越大。', 't-read', 780, 24, { 'text-anchor': 'start' }, 600);
+  fitText(104, 695, '旋转一周，点走过的路线正好是一个圆。', 't-note', 780, 22, { 'text-anchor': 'start' }, 400);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '做一做：水龙头、水车、石磨是旋转；安检传送带是平移。', 't-read', 820, 22, {}, 600);
+  fitText(500, 817, '剪纸图案里还藏着轴对称、平移和旋转。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 108, '点的轨迹是圆', 'kind-name', { 'font-size': 40 });
+  mtext(1270, 168, '绕中心旋转一周', 'kind-sub');
+
+  mtext(1004, 252, '陀螺的秘密', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 190, 'answer-bg');
+  var sec = ['① 中心不动；', '② 每个点到中心的距离不变；', '③ 点走过的路线是圆；', '④ 离中心越远，圆越大。'];
+  sec.forEach(function (t, i) {
+    mtext(1032, 312 + i * 40, t, i === 3 ? 't-note' : 't-read', { 'text-anchor': 'start', 'font-size': i === 3 ? 21 : 22 });
+  });
+
+  mtext(1004, 488, '辨一辨（教材做一做）', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 504, 532, 336, 'answer-bg');
+  mtext(1032, 548, '旋转：', 'attr-k', { 'text-anchor': 'start', fill: ORANGE2, 'font-size': 23 });
+  wrapText('水龙头开关、水车、石磨、风车、钟表指针。', 476, 22, 600).forEach(function (ln, i) {
+    mtext(1032, 582 + i * 33, ln, 't-read', { 'text-anchor': 'start', 'font-size': 22 });
+  });
+  mtext(1032, 688, '平移：', 'attr-k', { 'text-anchor': 'start', fill: GREEN, 'font-size': 23 });
+  wrapText('安检传送带、电梯、缆车、推拉窗。', 476, 22, 600).forEach(function (ln, i) {
+    mtext(1032, 722 + i * 33, ln, 't-read', { 'text-anchor': 'start', 'font-size': 22 });
+  });
+  mtext(1032, 806, '剪纸中能同时找到轴对称、平移和旋转。', 't-note', { 'text-anchor': 'start', 'font-size': 20 });
+}
+
+// ── 调度 ──
+function syncSegs() {
+  function mark(id, idx) {
+    $(id).querySelectorAll('button').forEach(function (b, i) {
+      b.setAttribute('aria-checked', i === idx ? 'true' : 'false');
+    });
+  }
+  mark('scene-seg', state.scene);
+  mark('dir1-seg', state.d1 === 1 ? 0 : 1);
+  mark('dir2-seg', state.d2 === 1 ? 0 : 1);
+  mark('top-seg', { all: 0, A: 1, B: 2, C: 3 }[state.topSel]);
+}
+function draw() {
+  scene.textContent = '';
+  L = { unit: 1, X: function (x) { return x; }, Y: function (y) { return y; } };
+  svg.setAttribute('viewBox', '0 0 1600 880');
+  $('ctrl-s1').hidden = state.scene !== 0;
+  $('ctrl-s2').hidden = state.scene !== 1;
+  $('ctrl-s3').hidden = state.scene !== 2;
+  $('read-main').hidden = false;
+  syncSegs();
+  $('s3-step').disabled = state.topStep >= 8;
+
+  if (state.scene === 0) {
+    $('hint').textContent = '选择方向并转一步，观察中心和叶片方向';
+    $('read-name').textContent = '方向';
+    $('read-v').textContent = state.d1 === 1 ? '顺时针' : '逆时针';
+    $('read-u').textContent = '';
+    render1();
+  } else if (state.scene === 1) {
+    $('hint').textContent = '转动时针，辨认顺时针与逆时针';
+    $('read-name').textContent = '时针指向';
+    $('read-v').textContent = state.h2 === 0 ? '12' : String(state.h2);
+    $('read-u').textContent = ' 时';
+    render2();
+  } else {
+    $('hint').textContent = '选点并转动陀螺，观察点的轨迹';
+    $('read-name').textContent = '已转';
+    $('read-v').textContent = state.topStep;
+    $('read-u').textContent = '/ 8 步';
+    render3();
+  }
+}
+
+toggles($('scene-seg'), function (i) { state.scene = i; draw(); });
+toggles($('dir1-seg'), function (i) { state.d1 = i === 0 ? 1 : -1; draw(); });
+toggles($('dir2-seg'), function (i) { state.d2 = i === 0 ? 1 : -1; draw(); });
+toggles($('top-seg'), function (i) { state.topSel = ['all', 'A', 'B', 'C'][i]; draw(); });
+$('s1-step').addEventListener('click', function () { state.a1 = (state.a1 + state.d1 * 45 + 360) % 360; draw(); });
+$('s1-zero').addEventListener('click', function () { state.a1 = 0; draw(); });
+$('s2-step').addEventListener('click', function () { state.h2 = (state.h2 + state.d2 + 12) % 12; draw(); });
+$('s2-zero').addEventListener('click', function () { state.h2 = 0; draw(); });
+$('s3-step').addEventListener('click', function () { if (state.topStep < 8) state.topStep++; draw(); });
+$('s3-zero').addEventListener('click', function () { state.topStep = 0; draw(); });
+
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>
