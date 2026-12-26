@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拼图形，周长最短 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .t-title { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-note { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-note-strong { font: 600 27px var(--font-sans); fill: var(--text-1); }
+#figure .t-read { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .answer-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .panel-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .kind-name { font: 700 40px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .kind-sub { font: 600 23px var(--font-sans); fill: var(--text-2); text-anchor: middle; }
+#figure .lab { font: 700 23px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .lab.sm { font-size: 20px; font-weight: 600; fill: var(--text-2); }
+#figure .lab.halo { paint-order: stroke; stroke: var(--page, #f3f5f9); stroke-width: 5px; stroke-linejoin: round; }
+#figure .pick-box { fill: #ffffff; stroke: #c6d0e0; stroke-width: 2.5; }
+#figure .pick-box:hover { stroke: var(--brand, #2D55B2); }
+#figure .pick-hit { fill: transparent; cursor: pointer; }
+.bd-controls { gap: 10px; padding-left: 20px; padding-right: 20px; }
+.bd-btn:disabled { opacity: .4; cursor: default; }
+.bd-controls .bd-seg button { min-width: 0; padding: 0 16px; font-size: 22px; }
+.bd-controls .bd-btn { min-width: 0; padding: 0 18px; font-size: 22px; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">拼图形，周长最短</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 3.5</button>
+        <span class="bd-reading" id="read-main" hidden>
+          <span class="bd-reading-name" id="read-name"></span>
+          <span class="bd-reading-value" id="read-v">0</span>
+          <span class="bd-reading-unit" id="read-u"></span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage">
+      <svg id="figure" role="img" aria-label="拼图形周长最短互动课件">
+        <g id="scene"></g>
+      </svg>
+    </main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">①16 张拼法</button>
+        <button type="button">②36 张探究</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s1">
+        <div class="bd-seg" id="fit-seg" role="radiogroup" aria-label="16张拼法">
+          <button type="button" aria-checked="true">1×16</button>
+          <button type="button">2×8</button>
+          <button type="button">4×4</button>
+        </div>
+      </div>
+      <div class="bd-actions" id="ctrl-s2" hidden>
+        <span class="bd-hint" style="font-size:21px">点击上方拼法卡片进行对比</span>
+      </div>
+      <button class="bd-btn" type="button" id="reset"></button>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+var INIT = { scene: 0, fit: 0, pick: 0 };
+var state = JSON.parse(JSON.stringify(INIT));
+
+var svg = $('figure'), scene = $('scene'), L = null;
+var measureCtx = null;
+var FONT_STACK = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+var INK = '#26324a', BLUE = '#2D55B2', GRAY = '#9aa7bd', GREEN = '#1a9e57', ORANGE = '#e08a2b';
+var CELL = '#ffffff', CELL_STROKE = '#a9bbdc';
+
+// 16 张：列 c（长）× 行 r（宽），周长 (c+r)*2，内部重合处数
+var F16 = [
+  { c: 16, r: 1, name: '1×16', p: 34, join: 15, who: '小亮' },
+  { c: 8, r: 2, name: '2×8', p: 20, join: 22, who: '小明' },
+  { c: 4, r: 4, name: '4×4', p: 16, join: 24, who: '小丽' }
+];
+// 36 张因数对
+var F36 = [
+  { c: 36, r: 1, name: '1×36', p: 74 },
+  { c: 18, r: 2, name: '2×18', p: 40 },
+  { c: 12, r: 3, name: '3×12', p: 30 },
+  { c: 9, r: 4, name: '4×9', p: 26 },
+  { c: 6, r: 6, name: '6×6', p: 24 }
+];
+
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  var fs = a['font-size']; delete a['font-size'];
+  var fill = a.fill; delete a.fill;
+  var el = svgEl(parent, 'text', a, cls, str);
+  if (fs !== undefined) el.style.fontSize = fs + 'px';
+  if (fill !== undefined) el.style.fill = fill;
+  return el;
+}
+function mtext(x, y, str, cls, attrs) { return text(scene, x, y, str, cls, attrs); }
+function card(x, y, w, h) { svgEl(scene, 'rect', { x: x, y: y, width: w, height: h, rx: 20 }, 'card-bg'); }
+function mrect(x, y, w, h, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, width: w, height: h, rx: 16 }, attrs || {});
+  return svgEl(scene, 'rect', a, cls || '');
+}
+function measureW(str, fs, weight) {
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  measureCtx.font = (weight || 600) + ' ' + fs + 'px ' + FONT_STACK;
+  return measureCtx.measureText(str).width;
+}
+function wrapText(str, maxW, fs, weight) {
+  var lines = [], cur = '';
+  for (var i = 0; i < str.length; i++) {
+    var test = cur + str[i];
+    if (cur && measureW(test, fs, weight) > maxW) { lines.push(cur); cur = str[i]; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function fitText(x, y, str, cls, maxW, fs, attrs, weight) {
+  var wgt = weight || (cls.indexOf('strong') >= 0 ? 700 : (cls.indexOf('note') >= 0 ? 400 : 600));
+  var f = fs;
+  while (f > 17 && measureW(str, f, wgt) > maxW) f -= 1;
+  return mtext(x, y, str, cls, Object.assign({ 'font-size': f }, attrs || {}));
+}
+function rightCard(kindName, sub) {
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, kindName, 'kind-name', { 'font-size': 38 });
+  mtext(1270, 170, sub, 'kind-sub');
+}
+
+// 画 c 列 r 行方格，返回几何
+function drawGrid(c, r, boxX, boxY, boxW, boxH, topY) {
+  var unit = Math.min(boxW / c, boxH / r);
+  var gw = unit * c, gh = unit * r;
+  var gx = boxX + (boxW - gw) / 2;
+  var gy = topY + (boxH - gh) / 2;
+  for (var rr = 0; rr < r; rr++) {
+    for (var cc = 0; cc < c; cc++) {
+      svgEl(scene, 'rect', {
+        x: gx + cc * unit, y: gy + rr * unit, width: unit, height: unit,
+        fill: CELL, stroke: CELL_STROKE, 'stroke-width': Math.max(1, unit * 0.03)
+      });
+    }
+  }
+  // 外轮廓=周长
+  svgEl(scene, 'rect', {
+    x: gx, y: gy, width: gw, height: gh, fill: 'none',
+    stroke: BLUE, 'stroke-width': Math.max(4, unit * 0.12), 'stroke-linejoin': 'round'
+  });
+  return { gx: gx, gy: gy, gw: gw, gh: gh, unit: unit };
+}
+
+// ── 场景① 16 张 ──
+function render1() {
+  var d = F16[state.fit];
+  card(40, 20, 920, 840);
+  mtext(80, 66, '16 张边长 1 分米的正方形纸', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '选一种拼法，看外围周长怎样变化。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 368, 'panel-bg');
+  mtext(112, 172, d.who + '的拼法：' + d.name, 't-note-strong', { 'text-anchor': 'start' });
+  var g = drawGrid(d.c, d.r, 110, 186, 780, 212, 196);
+  mtext(g.gx + g.gw / 2, g.gy + g.gh + 28, '长 ' + d.c + ' 分米', 'lab halo', { 'font-size': 21, fill: BLUE });
+  mtext(g.gx + g.gw / 2, g.gy + g.gh + 54, '宽 ' + d.r + ' 分米', 'lab halo', { 'font-size': 20, fill: '#5BBF8A' });
+
+  // 算式卡
+  mrect(80, 516, 840, 80, 'answer-bg');
+  mtext(500, 552, '（' + d.c + '＋' + d.r + '）×2＝' + d.p + '（分米）', 't-read', { 'font-size': 29, fill: BLUE });
+  mtext(500, 582, '内部有 ' + d.join + ' 处拼接，重合的边越多，外露的周长越短。', 'lab sm', { 'font-size': 20 });
+
+  // 结论卡
+  mrect(80, 612, 840, 88, 'answer-bg');
+  fitText(104, 650, '越接近正方形，重合的边越多，周长越短。', 't-read', 780, 25, { 'text-anchor': 'start' }, 700);
+  fitText(104, 685, '4×4 拼成正方形时周长最短，是 16 分米。', 't-note', 780, 22, { 'text-anchor': 'start', fill: GREEN }, 600);
+
+  // 回顾卡
+  mrect(80, 716, 840, 132, 'answer-bg');
+  fitText(104, 756, '回顾反思：16＝1×16＝2×8＝4×4，只有这三种拼法。', 't-read', 780, 23, { 'text-anchor': 'start' }, 600);
+  var ls = wrapText('每一处拼接会把两条边藏到图形内部；拼得越方正，内部重合的边越多，围在外圈的边就越少。', 780, 21, 400);
+  ls.forEach(function (ln, i) { mtext(104, 792 + i * 30, ln, 't-note', { 'text-anchor': 'start', 'font-size': 21 }); });
+
+  rightCard('三种拼法对比', '16 张 · 边长 1 分米');
+  mtext(1004, 252, '拼法与周长', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 296, 'answer-bg');
+  mtext(1032, 306, '拼法', 'lab sm', { 'text-anchor': 'start' });
+  mtext(1290, 306, '周长', 'lab sm');
+  mtext(1430, 306, '重合处', 'lab sm');
+  F16.forEach(function (q, i) {
+    var ry = 322 + i * 74;
+    if (i === state.fit) mrect(1016, ry, 508, 62, '', { fill: '#eaf1fd', stroke: 'none', rx: 12 });
+    mtext(1032, ry + 40, q.name, 't-read', { 'text-anchor': 'start', 'font-size': 25, fill: i === state.fit ? BLUE : INK });
+    mtext(1290, ry + 40, q.p + ' 分米', 't-read', { 'font-size': 24, fill: q.p === 16 ? GREEN : INK });
+    mtext(1430, ry + 40, q.join + ' 处', 'lab sm', { 'font-size': 21 });
+  });
+  mtext(1004, 600, '为什么越方正越短？', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 616, 532, 224, 'answer-bg');
+  var rs = wrapText('16 张纸共有 64 条边。拼接处的边藏到内部，不再算周长；4×4 时重合 24 处，藏起的边最多，所以周长只有 16 分米。', 476, 22, 400);
+  rs.forEach(function (ln, i) { mtext(1032, 668 + i * 38, ln, 't-read', { 'text-anchor': 'start', 'font-size': 22 }); });
+}
+
+// ── 场景② 36 张 ──
+function render2() {
+  var d = F36[state.pick];
+  var shortest = state.pick === 4;
+  card(40, 20, 920, 840);
+  mtext(80, 66, '如果用 36 张正方形纸拼呢？', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '点下方拼法卡片，比较周长，找最短的一种。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 368, 'panel-bg');
+  mtext(112, 172, '当前拼法：' + d.name + '（长 ' + d.c + ' 分米，宽 ' + d.r + ' 分米）', 't-note-strong', { 'text-anchor': 'start' });
+  var g = drawGrid(d.c, d.r, 110, 186, 780, 212, 196);
+  mtext(g.gx + g.gw / 2, g.gy + g.gh + 28, '长 ' + d.c + ' 分米', 'lab halo', { 'font-size': 20, fill: BLUE });
+  mtext(g.gx + g.gw / 2, g.gy + g.gh + 54, '宽 ' + d.r + ' 分米', 'lab halo', { 'font-size': 19, fill: '#5BBF8A' });
+
+  // 拼法选择卡
+  var x0 = 96, cw = 152, gap = 12, y = 516, ch = 96;
+  F36.forEach(function (q, i) {
+    var x = x0 + i * (cw + gap);
+    var on = i === state.pick;
+    var isMin = i === 4;
+    var fill = '#ffffff', stroke = '#c6d0e0', sw = 2.5;
+    if (on) { fill = '#eaf1fd'; stroke = BLUE; sw = 3.5; }
+    if (isMin && on) { fill = '#e7f7ee'; stroke = GREEN; }
+    mrect(x, y, cw, ch, 'pick-box', { fill: fill, stroke: stroke, 'stroke-width': sw, rx: 14 });
+    mtext(x + cw / 2, y + 38, q.name, 't-read', { 'font-size': 24, fill: (on && isMin) ? GREEN : INK });
+    mtext(x + cw / 2, y + 72, q.p + ' 分米', 'lab sm', { 'font-size': 20, fill: (on && isMin) ? GREEN : BLUE });
+    svgEl(scene, 'rect', { x: x, y: y, width: cw, height: ch, rx: 14, 'class': 'pick-hit', 'data-pick': i });
+  });
+
+  // 结论卡
+  mrect(80, 632, 840, 88, 'answer-bg');
+  if (shortest) {
+    fitText(104, 670, '6×6 拼成正方形，周长 24 分米，是最短的！', 't-read', 780, 25, { 'text-anchor': 'start', fill: GREEN }, 700);
+    fitText(104, 704, '36＝6×6，长和宽最接近，重合的边最多。', 't-note', 780, 22, { 'text-anchor': 'start' }, 400);
+  } else {
+    fitText(104, 670, d.name + ' 的周长是 ' + d.p + ' 分米，还不是最短。', 't-read', 780, 25, { 'text-anchor': 'start' }, 700);
+    fitText(104, 704, '再点一点更接近正方形的拼法，比较周长。', 't-note', 780, 22, { 'text-anchor': 'start' }, 400);
+  }
+
+  // 规律卡
+  mrect(80, 736, 840, 112, 'answer-bg');
+  fitText(104, 776, '规律：在面积相同（小正方形张数相同）时，长和宽越接近，周长越短。', 't-read', 780, 22, { 'text-anchor': 'start' }, 600);
+  fitText(104, 814, '找最接近正方形的因数对：36 的因数对里 6×6 最接近。', 't-note', 780, 21, { 'text-anchor': 'start' }, 400);
+
+  rightCard('36 张探究', '因数对与周长');
+  mtext(1004, 252, '全部拼法', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 300, 'answer-bg');
+  F36.forEach(function (q, i) {
+    var ry = 286 + i * 54;
+    if (i === state.pick) mrect(1016, ry, 508, 48, '', { fill: i === 4 ? '#e7f7ee' : '#eaf1fd', stroke: 'none', rx: 10 });
+    mtext(1032, ry + 32, q.name, 't-read', { 'text-anchor': 'start', 'font-size': 23, fill: i === 4 ? GREEN : INK });
+    mtext(1430, ry + 32, q.p + ' 分米', 't-read', { 'font-size': 22, fill: i === 4 ? GREEN : INK });
+  });
+  mtext(1004, 604, '发现', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 620, 532, 220, 'answer-bg');
+  var rs2 = wrapText('36＝1×36＝2×18＝3×12＝4×9＝6×6。长与宽的差越小，周长越短；6×6 时差为 0，周长 24 分米最短。', 476, 22, 400);
+  rs2.forEach(function (ln, i) { mtext(1032, 672 + i * 38, ln, 't-read', { 'text-anchor': 'start', 'font-size': 22 }); });
+}
+
+// ── 调度 ──
+function syncSegs() {
+  function mark(id, idx) {
+    $(id).querySelectorAll('button').forEach(function (b, i) {
+      b.setAttribute('aria-checked', i === idx ? 'true' : 'false');
+    });
+  }
+  mark('scene-seg', state.scene);
+  mark('fit-seg', state.fit);
+}
+function draw() {
+  scene.textContent = '';
+  L = { unit: 1, X: function (x) { return x; }, Y: function (y) { return y; } };
+  svg.setAttribute('viewBox', '0 0 1600 880');
+  $('ctrl-s1').hidden = state.scene !== 0;
+  $('ctrl-s2').hidden = state.scene !== 1;
+  $('read-main').hidden = false;
+  syncSegs();
+
+  if (state.scene === 0) {
+    $('hint').textContent = '选择 16 张纸的拼法，对比周长';
+    $('read-name').textContent = '拼法';
+    $('read-v').textContent = F16[state.fit].name;
+    $('read-u').textContent = '周长 ' + F16[state.fit].p + ' 分米';
+    render1();
+  } else {
+    $('hint').textContent = '点击拼法卡片，探究 36 张的最短周长';
+    $('read-name').textContent = '拼法';
+    $('read-v').textContent = F36[state.pick].name;
+    $('read-u').textContent = '周长 ' + F36[state.pick].p + ' 分米';
+    render2();
+  }
+}
+
+toggles($('scene-seg'), function (i) { state.scene = i; draw(); });
+toggles($('fit-seg'), function (i) { state.fit = i; draw(); });
+
+scene.addEventListener('click', function (e) {
+  var hit = e.target.closest ? e.target.closest('[data-pick]') : null;
+  if (!hit) return;
+  state.pick = parseInt(hit.getAttribute('data-pick'), 10);
+  draw();
+});
+
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>
