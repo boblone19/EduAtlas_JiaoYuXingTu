@@ -29,6 +29,8 @@ MAX_AREA = 0.82       # 接近整页的是背景/整页图，不是插图
 EDGE_BAND = 0.34      # 字只压在框边一条带里（占框高不到这个比例）就当图注/条带裁掉
 MID_TEXT = 0.10       # 字穿在图中部时，字面积占比低于它算「字是画面元素」
 MID_CHARS = 20        # 中部文字超过这么多字就当成页面底图，不是插图
+SMALL_H = 0.045       # 行高/页高 低于它算正文字号（正文 0.025、注音 0.012、教材大字 0.06+）
+MIN_SMALL = 6         # 框内正文字号的字超过这么多，就是「文字被烧进了图」（保字口径，见下）
 MIN_STD = 6.0         # 灰度标准差低于它就是纸底纹理/纯色块，不是插图
 TOL = 0.6             # 黑名单坐标容差（pt）
 
@@ -110,22 +112,41 @@ def main(argv):
                 continue
             # 教材 PDF 是「底图 + 文字层」叠出来的，图像对象里可能已经烧进印好的字。
             #   ① 框里没字 → 纯插图，整块留；
-            #   ② 字压在框的顶/底一条带上（图注、生字条带、页脚水印）→ 把带裁掉；
-            #   ③ 字铺满框的中段 → 页面底图，裁出来只会和正文重复，丢掉。
+            #   ② 字只压在框的一条边带上（图注、生字条带、右侧正文列、页脚水印）→ 把带裁掉；
+            #   ③ 字铺在框的中段 → 页面底图/整段文字烧进图，裁出来只会和正文重复，丢掉。
             words = page.get_text("words", clip=clip)
             if words:
-                ch = clip.height
-                band = ch * EDGE_BAND
-                topw = [w for w in words if w[3] <= clip.y0 + band]
-                botw = [w for w in words if w[1] >= clip.y1 - band]
-                midw = [w for w in words if w not in topw and w not in botw]
+                x0, x1 = clip.x0, clip.x1
                 y0, y1 = clip.y0, clip.y1
-                if not midw:            # 字全挤在上下两条边里，中间干净才敢裁
+                # 先按水平方向裁，再按垂直方向裁——两个方向要分开算。
+                # 一上的《月儿弯弯》把正文竖排在插图右侧：那列字既在右带、末尾几个又落在下带，
+                # 一次把四条带都算进去，上下裁剪会互相吃掉（y0 越过 y1），好图被当成空框丢掉。
+                bandx = clip.width * EDGE_BAND
+                leftw = [w for w in words if w[2] <= x0 + bandx]
+                rightw = [w for w in words if w[0] >= x1 - bandx]
+                others = [w for w in words if id(w) not in {id(v) for v in leftw + rightw}]
+                if not others:                     # 字全挤在左右某一侧（或两侧都有）
+                    if leftw:
+                        x0 = max(w[2] for w in leftw) + 22
+                    if rightw:
+                        x1 = min(w[0] for w in rightw) - 22
+                inner = [w for w in words if w[0] >= x0 - 0.5 and w[2] <= x1 + 0.5]
+                band = clip.height * EDGE_BAND
+                topw = [w for w in inner if w[3] <= y0 + band]
+                botw = [w for w in inner if w[1] >= y1 - band]
+                rest = [w for w in inner if id(w) not in {id(v) for v in topw + botw}]
+                if not rest:                       # 留下来的字全在上下两条带里
                     if topw:
                         y0 = max(w[3] for w in topw) + 22
                     if botw:
                         y1 = min(w[1] for w in botw) - 22
-                clip = fitz.Rect(clip.x0, y0, clip.x1, y1)
+                if x0 >= x1 - 10 or y0 >= y1 - 10:  # 裁到没有了
+                    skipped += 1
+                    continue
+                clip = fitz.Rect(x0, y0, x1, y1)
+                # 裁完之后，框里还压着的字还剩哪些
+                midw = [w for w in words if w[0] >= x0 - 0.5 and w[2] <= x1 + 0.5
+                        and w[1] >= y0 - 0.5 and w[3] <= y1 + 0.5]
                 if midw:
                     # 少数插图把大字当画面元素（1.3 那三个孩子身上的「口耳目手足」），
                     # 这种字是几个孤零零的大字；页面底图压过来的是成段正文。
@@ -134,7 +155,15 @@ def main(argv):
                     if nchar > MID_CHARS or ink / max(1.0, (clip.x1 - clip.x0) * clip.height) > MID_TEXT:
                         skipped += 1
                         continue
-                if clip.height < MIN_H:
+                    # 「保字」口径（2026-12-26 用户拍板）：图里已经烧进去的正文/诗句/注释，
+                    # 文本层同样抽得到、正文里已经排了一遍，再留这张图就是同一段字印两次。
+                    # 正文字号的字（不是上面那种画面里的散落大字）只要够一行，就让位给文字，
+                    # 这张图不进正文——要看原版式还有节页底部「对照教材原页」的整页图。
+                    small = [w for w in midw if (w[3] - w[1]) / page.rect.height < SMALL_H]
+                    if sum(len(w[4]) for w in small) >= MIN_SMALL:
+                        skipped += 1
+                        continue
+                if clip.height < MIN_H or (clip.x1 - clip.x0) < MIN_W:
                     skipped += 1
                     continue
                 ratio = ((clip.x1 - clip.x0) * clip.height) / page_area
