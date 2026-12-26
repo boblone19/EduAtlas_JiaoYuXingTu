@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分数的产生和意义 · 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper #q-label { min-width: 92px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .bd-formula { font-size: 30px; font-weight: 800; fill: #0f766e; }
+  .bd-formula-sm { font-size: 21px; font-weight: 800; fill: #0f766e; }
+  .bd-step { font-size: 14.5px; fill: #475569; }
+  .bd-chip rect { fill: #e6f7f4; stroke: #5eead4; stroke-width: 1.5; }
+  .bd-chip text { fill: #0f766e; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .bd-chip.active rect { fill: #0f766e; stroke: #0f766e; }
+  .bd-chip.active text { fill: #fff; }
+  /* 分数图形 */
+  .f-part { stroke: #0f766e; stroke-width: 2; cursor: pointer; }
+  .f-off { fill: #e6f6f3; }
+  .f-on { fill: #5eead4; }
+  .f-paint { stroke: #b45309; stroke-width: 2; cursor: pointer; }
+  .f-paint-off { fill: #f1f5f9; }
+  .f-paint-on { fill: #fcd34d; }
+  .f-wall-cell { fill: #ffffff; stroke: #8fc7bf; stroke-width: 1; }
+  .f-wall-on { fill: #99f6e4; }
+  .f-wall-hit { fill: transparent; cursor: pointer; }
+  .f-tick-hit { fill: transparent; cursor: pointer; }
+  .f-doll { stroke: #b45309; stroke-width: 1.6; }
+  .f-fb-ok { fill: #0f766e; font-weight: 800; }
+  .f-fb-bad { fill: #b45309; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">分</span>
+    <h1>分数的产生和意义</h1>
+    <span class="sub">五年级下册 · 第四单元 · 分数的意义和性质</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 4.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 分数的产生</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 单位“1”与分数单位</button>
+        <button type="button" data-scene="2" aria-pressed="false">③ 练一练</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s1">
+      <span class="ctrl-label">平均分给</span>
+      <div class="seg" id="people-seg">
+        <button type="button" data-people="2" aria-pressed="true">2 人</button>
+        <button type="button" data-people="3" aria-pressed="false">3 人</button>
+        <button type="button" data-people="4" aria-pressed="false">4 人</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s2" hidden>
+      <span class="ctrl-label">整体</span>
+      <div class="seg" id="kind-seg">
+        <button type="button" data-kind="object" aria-pressed="true">一个物体</button>
+        <button type="button" data-kind="unit" aria-pressed="false">计量单位</button>
+        <button type="button" data-kind="group" aria-pressed="false">一些物体</button>
+      </div>
+      <span class="ctrl-label">平均分</span>
+      <div class="seg" id="n-seg"></div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s3" hidden>
+      <div class="stepper">
+        <button type="button" class="btn" id="q-prev">‹ 上一题</button>
+        <span id="q-label">第 1/5 题</span>
+        <button type="button" class="btn" id="q-next">下一题 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="q-action">核对答案</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '分数的产生和意义互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+
+  var INK = '#1f2d3d';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls) { return svgEl('rect', { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' }); }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function chip(x, y, w, label, active, dataAttr, dataVal) {
+    var ca = { class: 'bd-chip' + (active ? ' active' : '') };
+    ca['data-' + dataAttr] = dataVal;
+    var g = svgEl('g', ca);
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: 40, rx: 10 }));
+    g.appendChild(text(x + w / 2, y + 20, label, '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+    return g;
+  }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  // 手绘分式（设计像素坐标）
+  function frac(cx, cy, num, den, fs, color) {
+    var g = svgEl('g', {});
+    var w = Math.max(String(num).length, String(den).length) * fs * 0.62 + fs * 0.5;
+    var col = color || '#0f766e';
+    g.appendChild(svgEl('line', { x1: cx - w / 2, y1: cy, x2: cx + w / 2, y2: cy, stroke: col, 'stroke-width': Math.max(3, fs * 0.08), 'stroke-linecap': 'round' }));
+    g.appendChild(text(cx, cy - fs * 0.52, String(num), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    g.appendChild(text(cx, cy + fs * 0.58, String(den), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    return g;
+  }
+  function piePt(cx, cy, r, theta) {
+    var t = theta * Math.PI / 180;
+    return [cx + r * Math.sin(t), cy - r * Math.cos(t)];
+  }
+  function piePath(cx, cy, r, a0, a1) {
+    var p0 = piePt(cx, cy, r, a0), p1 = piePt(cx, cy, r, a1);
+    var large = (a1 - a0) > 180 ? 1 : 0;
+    return 'M' + cx.toFixed(1) + ',' + cy.toFixed(1) + ' L' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1) +
+      ' A' + r + ',' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + ' Z';
+  }
+  // 等分圆：cls(i) 返回类名，onClick 由事件委托处理；返回 g
+  function drawPie(g, cx, cy, r, n, cls, attr, attrVal) {
+    var a0 = 0;
+    for (var i = 0; i < n; i++) {
+      var a1 = a0 + 360 / n;
+      var at = { d: piePath(cx, cy, r, a0, a1), class: cls(i) };
+      if (attr) at['data-' + attr] = attrVal != null ? attrVal : i;
+      g.appendChild(svgEl('path', at));
+      a0 = a1;
+    }
+  }
+  // 等分横条
+  function drawBar(g, x, y, w, h, n, cls, attr) {
+    var cw = w / n;
+    for (var i = 0; i < n; i++) {
+      var at = { x: x + i * cw, y: y, width: cw + 0.6, height: h, class: cls(i) };
+      if (attr) at['data-' + attr] = i;
+      g.appendChild(svgEl('rect', at));
+    }
+  }
+
+  /* ================= 状态 ================= */
+  function blankPaint() { return [[false, false, false, false], [false, false, false, false, false, false, false, false], [false, false, false, false, false]]; }
+  var INIT = {
+    scene: 0, people: 2,
+    kind: 'object', n: 4, m: 1,
+    quiz: 0, paint: blankPaint(), fb: null,
+    wallN: 6, wallShow: false,
+    axisG: 0, axisTi: 0, axisPick: null, axisOk: false
+  };
+  var state = JSON.parse(JSON.stringify(INIT));
+  var NOPTS = { object: [2, 3, 4, 6, 8], unit: [2, 3, 4, 6, 8], group: [2, 3, 4, 6] };
+  var KIND_NAME = { object: '一个物体', unit: '一个计量单位', group: '一些物体组成的整体' };
+
+  var QUIZ = [
+    { type: 'paint', shape: 'pie', n: 4, target: 3, title: '练一练 1：圆平均分成 4 份，涂出 3/4', hint: '点扇形涂色或取消，涂满 3 份后点「核对答案」。', know: '分母 4 表示平均分成 4 份，分子 3 表示涂了其中 3 份。' },
+    { type: 'paint', shape: 'bar', n: 8, target: 5, title: '练一练 2：长条平均分成 8 份，涂出 5/8', hint: '点格子涂色或取消，涂满 5 格后核对。', know: '5/8 里面有 5 个 1/8，1/8 就是它的分数单位。' },
+    { type: 'paint', shape: 'group', n: 5, target: 2, title: '练一练 3：5 个福娃，涂出其中的 2 个', hint: '把 5 个福娃看作单位“1”，涂出 2 个，就是 2/5。', know: '一些物体组成的整体也能看作单位“1”；平均分成 5 份，每份是 1/5。' },
+    { type: 'wall', title: '练一练 4：分数墙里的分数单位', hint: '点一点分数墙的每一行，再点「显示答案」。', know: '每一行表示把单位“1”平均分成若干份；其中一份就是这一行的分数单位。' },
+    { type: 'axis', title: '练一练 5：在直线上表示分数', hint: '看清 0 到 1 平均分成了几份，点出指定分数。', know: '直线上最小的一格就是分数单位；几分之几就是这样的几个单位。' }
+  ];
+  var AXIS = [
+    { n: 4, targets: [{ i: 2, t: '1/2' }, { i: 1, t: '1/4' }, { i: 3, t: '3/4' }] },
+    { n: 6, targets: [{ i: 2, t: '1/3' }, { i: 4, t: '2/3' }, { i: 5, t: '5/6' }] }
+  ];
+
+  /* ================= 骨架 ================= */
+  function render() {
+    view.textContent = '';
+    if (state.scene === 0) drawS1();
+    else if (state.scene === 1) drawS2();
+    else drawS3();
+    syncControls();
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 66, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 100, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+
+  /* ================= 场景① 分数的产生 ================= */
+  function drawS1() {
+    leftCard('① 分数是怎样产生的', '分物、测量或计算时，往往不能正好得到整数的结果。');
+    var g = view;
+
+    // 分物面板
+    g.appendChild(mrect(80, 128, 840, 318, 16));
+    g.appendChild(text(108, 164, '分一分：把 1 个苹果平均分给 ' + state.people + ' 个同学', 'bd-kicker'));
+    // 左侧大苹果（切 n 份，高亮 1 份）
+    drawPie(g, 232, 300, 96, state.people, function (i) { return 'f-part ' + (i === 0 ? 'f-on' : 'f-off'); });
+    g.appendChild(text(232, 424, '1 个苹果', 'bd-small', { anchor: 'middle' }));
+    g.appendChild(text(372, 306, '→', '', { size: 40, anchor: 'middle', fill: '#94a3b8' }));
+    // 右侧 n 个盘子，每盘 1/n
+    var n = state.people, px0 = 470, pw = 420, gap = 12;
+    var slotW = (pw - gap * (n - 1)) / n;
+    for (var i = 0; i < n; i++) {
+      var px = px0 + i * (slotW + gap) + slotW / 2;
+      g.appendChild(svgEl('ellipse', { cx: px, cy: 286, rx: Math.min(58, slotW / 2 - 6), ry: 40, fill: '#fff', stroke: '#94a3b8', 'stroke-width': 2 }));
+      g.appendChild(frac(px, 286, '1', String(n), n >= 4 ? 34 : 42));
+      g.appendChild(text(px, 356, '第 ' + (i + 1) + ' 人', 'bd-small', { anchor: 'middle' }));
+    }
+    g.appendChild(mrect(104, 384, 792, 46, 10, 'bd-panel'));
+    g.appendChild(text(128, 414, '每人分到这个苹果的 1/' + n + '；月饼、饼干也一样，平均分后每人得到它的 1/' + n + '。', 'bd-text', { size: 15.5 }));
+
+    // 测量面板
+    g.appendChild(mrect(80, 462, 840, 178, 16));
+    g.appendChild(text(108, 498, '量一量：古人用绳子测量石头的长度', 'bd-kicker'));
+    // 石头
+    g.appendChild(svgEl('path', { d: 'M150,596 q-10,-46 40,-52 l150,-6 q52,4 58,44 q4,34 -44,38 l-150,4 q-48,2 -54,-28 Z', fill: '#cbd5e1', stroke: '#94a3b8', 'stroke-width': 2 }));
+    g.appendChild(text(285, 600, '石头', 'bd-small', { anchor: 'middle' }));
+    // 绳子：已量一段（实线+结），剩余不足一段（虚线）
+    g.appendChild(svgEl('line', { x1: 150, y1: 530, x2: 430, y2: 530, stroke: '#b45309', 'stroke-width': 5, 'stroke-linecap': 'round' }));
+    [240, 330, 420].forEach(function (kx) { g.appendChild(svgEl('circle', { cx: kx, cy: 530, r: 6, fill: '#b45309' })); });
+    g.appendChild(svgEl('line', { x1: 430, y1: 530, x2: 540, y2: 530, stroke: '#b45309', 'stroke-width': 5, 'stroke-dasharray': '10 8', 'stroke-linecap': 'round' }));
+    g.appendChild(text(290, 516, '正好 1 段', 'bd-small', { anchor: 'middle', fill: '#b45309' }));
+    g.appendChild(text(486, 516, '不足 1 段', 'bd-small', { anchor: 'middle', fill: '#b45309' }));
+    g.appendChild(text(610, 560, '剩下的不足 1 段，', 'bd-text', { size: 16 }));
+    g.appendChild(text(610, 588, '该怎样记录呢？', 'bd-text', { size: 16, weight: 700 }));
+    g.appendChild(text(610, 616, '于是人们发明了分数。', 'bd-small'));
+
+    // 结论
+    g.appendChild(mrect(80, 656, 840, 164, 16, 'bd-panel'));
+    g.appendChild(text(108, 692, '分数是怎样产生的', 'bd-kicker'));
+    g.appendChild(para(108, 726, '在测量、分物或计算时，往往不能正好得到整数的结果，这时常用分数来表示。例如把 1 个苹果平均分给 2 人，每人得到 1/2 个；用绳子量石头，不足一段的部分也可以用分数表示。', 792, 'bd-text', 16, 28));
+
+    var r = rightCard();
+    r.appendChild(text(1016, 66, '分物时的分数', 'bd-kicker'));
+    r.appendChild(mrect(1016, 84, 508, 196, 16));
+    [['苹果', '平均分成 2 份，每人 1/2 个'], ['月饼', '平均分成 2 份，每人 1/2 个'], ['饼干', '平均分成 2 份，每人 1/2 包']].forEach(function (it, i) {
+      var yy = 128 + i * 52;
+      r.appendChild(svgEl('circle', { cx: 1046, cy: yy - 6, r: 15, fill: ['#fca5a5', '#fcd34d', '#f9a8d4'][i], stroke: '#94a3b8', 'stroke-width': 1.5 }));
+      r.appendChild(text(1074, yy, it[0], 'bd-unit-name', { size: 16, anchor: 'start' }));
+      r.appendChild(text(1140, yy, it[1], 'bd-small', { anchor: 'start' }));
+    });
+
+    r.appendChild(mrect(1016, 296, 508, 176, 16));
+    r.appendChild(frac(1120, 384, '1', '2', 84));
+    r.appendChild(text(1210, 350, '分数线', 'bd-unit-name', { size: 17, anchor: 'start' }));
+    r.appendChild(text(1210, 378, '表示“平均分”', 'bd-small', { anchor: 'start' }));
+    r.appendChild(text(1210, 414, '分母 2：平均分成 2 份', 'bd-small', { anchor: 'start' }));
+    r.appendChild(text(1210, 440, '分子 1：取其中 1 份', 'bd-small', { anchor: 'start' }));
+
+    r.appendChild(mrect(1016, 488, 508, 332, 16, 'bd-panel'));
+    r.appendChild(text(1040, 526, '想一想', 'bd-kicker'));
+    r.appendChild(para(1040, 560, '如果平均分给 3 人、4 人，每人分别得到这个苹果的 1/3、1/4。', 460, 'bd-text', 16, 28));
+    r.appendChild(para(1040, 640, '平均分的份数越多，每一份就越小。', 460, 'bd-text', 16, 28));
+    r.appendChild(para(1040, 720, '分数用来表示：把一个整体平均分以后，其中的一份或几份。', 460, 'bd-text', 16, 28));
+  }
+
+  /* ================= 场景② 单位“1”与分数单位 ================= */
+  function drawObject(g, n, m) {
+    drawPie(g, 392, 306, 128, n, function (i) { return 'f-part ' + (i < m ? 'f-on' : 'f-off'); }, 'part', null);
+    g.appendChild(text(392, 462, '一个圆（单位“1”）', 'bd-small', { anchor: 'middle' }));
+    var lines = [
+      ['平均分成 ' + n + ' 份', 250],
+      ['每份是它的 1/' + n, 298],
+      ['取了其中 ' + m + ' 份', 346],
+      ['涂色部分是 ' + m + '/' + n, 396]
+    ];
+    lines.forEach(function (l, i) {
+      g.appendChild(text(628, l[1], l[0], i === 3 ? 'bd-formula-sm' : 'bd-text', { anchor: 'start', size: i === 3 ? 22 : 17 }));
+    });
+    g.appendChild(text(628, 448, '点一点圆上的扇形，可以改变取的份数。', 'bd-small', { anchor: 'start' }));
+  }
+  function drawUnit(g, n, m) {
+    var x = 150, y = 284, w = 700, h = 66;
+    g.appendChild(text(x, 244, '一条线段长 1 米（一个计量单位，也是单位“1”）', 'bd-text', { size: 16 }));
+    drawBar(g, x, y, w, h, n, function (i) { return 'f-part ' + (i < m ? 'f-on' : 'f-off'); }, 'part');
+    for (var i = 0; i <= n; i++) {
+      var tx = x + w * i / n;
+      g.appendChild(svgEl('line', { x1: tx, y1: y + h, x2: tx, y2: y + h + 10, stroke: '#334155', 'stroke-width': 2 }));
+      g.appendChild(text(tx, y + h + 32, i === 0 ? '0' : (i === n ? '1 m' : i + '/' + n), 'bd-small', { anchor: 'middle', size: 13 }));
+    }
+    g.appendChild(text(x + w / 2, 432, '平均分成 ' + n + ' 份，每份是 1/' + n + ' 米；取 ' + m + ' 份就是 ' + m + '/' + n + ' 米。', 'bd-text', { anchor: 'middle', size: 16 }));
+    g.appendChild(text(x + w / 2, 462, '点一点线段上的格子，可以改变取的份数。', 'bd-small', { anchor: 'middle' }));
+  }
+  function drawGroup(g, n, m) {
+    var total = 12, per = total / n;
+    var bx = 130, by = 188, bw = 740, bh = 244;
+    g.appendChild(text(bx, 172, '一盒糖共 12 颗，把这盒糖看作单位“1”', 'bd-text', { size: 16 }));
+    var gap = 10, gw = (bw - gap * (n - 1)) / n;
+    for (var i = 0; i < n; i++) {
+      var gx = bx + i * (gw + gap);
+      var on = i < m;
+      g.appendChild(svgEl('rect', { x: gx, y: by, width: gw, height: bh, rx: 14, fill: on ? '#ccfbf1' : '#f8fafc', stroke: on ? '#0f766e' : '#cbd5e1', 'stroke-width': on ? 2.5 : 1.5, class: 'f-part', 'data-part': i }));
+      // 组内糖
+      var cols = Math.min(per, n <= 2 ? 6 : 3);
+      var rows = Math.ceil(per / cols);
+      var cr = 15, sx = gx + gw / 2 - ((cols - 1) * 40) / 2, sy = by + 84 - (rows - 1) * 22;
+      for (var k = 0; k < per; k++) {
+        var cx = sx + (k % cols) * 40, cy = sy + Math.floor(k / cols) * 44;
+        g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: cr, fill: on ? '#fbbf24' : '#f9a8d4', stroke: on ? '#b45309' : '#db2777', 'stroke-width': 1.4 }));
+      }
+      g.appendChild(text(gx + gw / 2, by + bh - 38, '第 ' + (i + 1) + ' 份', 'bd-text', { anchor: 'middle', size: 15, weight: 700 }));
+      g.appendChild(text(gx + gw / 2, by + bh - 16, per + ' 颗 · 1/' + n, 'bd-small', { anchor: 'middle', size: 13 }));
+    }
+    g.appendChild(text(bx + bw / 2, 462, '平均分成 ' + n + ' 份，每份 ' + per + ' 颗，是这盒糖的 1/' + n + '；取 ' + m + ' 份就是 ' + m + '/' + n + '。', 'bd-text', { anchor: 'middle', size: 15.5 }));
+  }
+  function drawS2() {
+    leftCard('② 单位“1”和分数单位', '一个物体、一个计量单位，或一些物体组成的整体，都可以看作单位“1”。');
+    var g = view;
+    g.appendChild(mrect(80, 128, 840, 452, 16));
+    if (state.kind === 'object') drawObject(g, state.n, state.m);
+    else if (state.kind === 'unit') drawUnit(g, state.n, state.m);
+    else drawGroup(g, state.n, state.m);
+
+    g.appendChild(mrect(104, 500, 792, 58, 12, 'bd-panel'));
+    g.appendChild(text(128, 536, '把单位“1”平均分成 ' + state.n + ' 份，取其中 ' + state.m + ' 份，用 ' + state.m + '/' + state.n + ' 表示；它的分数单位是 1/' + state.n + '。', 'bd-text', { size: 16 }));
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    g.appendChild(text(108, 638, '关键', 'bd-kicker'));
+    g.appendChild(para(108, 670, '分母表示把单位“1”平均分成的份数，分子表示取了这样的几份；表示其中一份的数叫作分数单位。例如 2/3 的分数单位是 1/3，2/3 里有 2 个 1/3。', 792, 'bd-text', 15.5, 27));
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '教材例子：把一盒粽子平均分成 4 份，每份是这盒粽子的 1/4；3 份是这盒粽子的 3/4。', 'bd-text', { size: 16 }));
+    g.appendChild(text(108, 802, '把一盒月饼平均分成 4 份，3 份是这盒月饼的 3/4。', 'bd-small'));
+
+    var r = rightCard();
+    r.appendChild(text(1016, 66, '什么是单位“1”', 'bd-kicker'));
+    r.appendChild(mrect(1016, 84, 508, 178, 16));
+    r.appendChild(para(1040, 120, '一个物体、一个计量单位，或是一些物体组成的整体，都可以看作一个整体。这个整体可以用自然数 1 来表示，通常把它叫作单位“1”。', 460, 'bd-text', 15.5, 27));
+
+    r.appendChild(text(1016, 286, '分数单位', 'bd-kicker'));
+    r.appendChild(mrect(1016, 304, 508, 212, 16));
+    r.appendChild(frac(1092, 414, state.m, state.n, 72));
+    r.appendChild(text(1182, 372, '分数单位', 'bd-small', { size: 14, anchor: 'start' }));
+    r.appendChild(text(1182, 412, '1/' + state.n, '', { size: 34, weight: 800, fill: '#0f766e', anchor: 'start' }));
+    r.appendChild(text(1182, 452, state.m + '/' + state.n + ' 里有 ' + state.m + ' 个 1/' + state.n, 'bd-small', { size: 14, anchor: 'start' }));
+
+    r.appendChild(text(1016, 540, '一盒糖 12 颗（整体）', 'bd-kicker'));
+    r.appendChild(mrect(1016, 558, 508, 262, 16, 'bd-panel'));
+    var rows = [[2, 6], [3, 4], [4, 3], [6, 2]];
+    rows.forEach(function (rr, i) {
+      var yy = 600 + i * 52;
+      var active = state.kind === 'group' && state.n === rr[0];
+      r.appendChild(mrect(1036, yy - 26, 468, 42, 9, active ? '' : 'bd-panel', active ? { fill: '#ccfbf1', stroke: '#0f766e', 'stroke-width': 1.6 } : {}));
+      r.appendChild(text(1056, yy, '平均分成 ' + rr[0] + ' 份', 'bd-text', { size: 15, anchor: 'start', weight: active ? 800 : 400 }));
+      r.appendChild(text(1290, yy, '每份 ' + rr[1] + ' 颗 = 1/' + rr[0], 'bd-small', { anchor: 'start', size: 14 }));
+    });
+  }
+
+  /* ================= 场景③ 练一练 ================= */
+  function drawPaint(g, q) {
+    var painted = state.paint[state.quiz];
+    var k = painted.filter(Boolean).length;
+    var statColor = k === q.target ? '#0f766e' : '#b45309';
+    if (q.shape === 'pie') {
+      drawPie(g, 500, 292, 124, q.n, function (i) { return 'f-paint ' + (painted[i] ? 'f-paint-on' : 'f-paint-off'); }, 'qpart');
+    } else if (q.shape === 'bar') {
+      drawBar(g, 150, 296, 700, 92, q.n, function (i) { return 'f-paint ' + (painted[i] ? 'f-paint-on' : 'f-paint-off'); }, 'qpart');
+    } else {
+      var total = q.n, slot = 130, x0 = 500 - total * slot / 2 + slot / 2, cy = 296;
+      for (var i = 0; i < total; i++) {
+        var cx = x0 + i * slot, on = painted[i];
+        var dg = svgEl('g', { class: 'f-paint', 'data-qpart': i });
+        dg.appendChild(svgEl('circle', { cx: cx, cy: cy - 34, r: 26, fill: on ? '#fcd34d' : '#f1f5f9', stroke: '#b45309', 'stroke-width': 1.8 }));
+        dg.appendChild(svgEl('path', { d: 'M' + (cx - 34) + ',' + (cy + 44) + ' q0,-40 34,-40 q34,0 34,40 Z', fill: on ? '#fbbf24' : '#f1f5f9', stroke: '#b45309', 'stroke-width': 1.8 }));
+        g.appendChild(dg);
+        g.appendChild(text(cx, cy + 78, '福娃 ' + (i + 1), 'bd-small', { anchor: 'middle' }));
+      }
+    }
+    g.appendChild(text(500, 462, '平均分成 ' + q.n + ' 份，已涂 ' + k + ' 份，涂色部分是 ' + k + '/' + q.n, '', { anchor: 'middle', size: 19, weight: 800, fill: statColor }));
+  }
+  function drawWall(g) {
+    var x0 = 120, w = 780, top = 150, rh = 27, gap = 2;
+    for (var n = 2; n <= 12; n++) {
+      var y = top + (n - 2) * (rh + gap);
+      var cw = w / n;
+      for (var j = 0; j < n; j++) {
+        g.appendChild(svgEl('rect', { x: x0 + j * cw, y: y, width: cw - 1, height: rh, class: 'f-wall-cell' + (state.wallN === n ? ' f-wall-on' : '') }));
+        if (cw > 34) g.appendChild(text(x0 + j * cw + cw / 2 - 0.5, y + rh / 2 + 1, '1/' + n, '', { size: n <= 4 ? 15 : (n <= 8 ? 12.5 : 10.5), anchor: 'middle', baseline: 'central', fill: '#1f2d3d' }));
+      }
+      // 整行透明热区
+      g.appendChild(svgEl('rect', { x: x0, y: y, width: w, height: rh, class: 'f-wall-hit', 'data-wall': n }));
+    }
+    g.appendChild(text(510, 486, '点一行，看看这一行的分数单位。', 'bd-small', { anchor: 'middle' }));
+  }
+  function drawAxis(g) {
+    var ag = AXIS[state.axisG], n = ag.n, tg = ag.targets[state.axisTi];
+    // 组切换 chips
+    g.appendChild(chip(640, 146, 120, '4 等分', state.axisG === 0, 'axisg', 0));
+    g.appendChild(chip(772, 146, 120, '6 等分', state.axisG === 1, 'axisg', 1));
+    g.appendChild(text(120, 176, '请在直线上点出：', 'bd-text', { size: 17, anchor: 'start' }));
+    g.appendChild(frac(280, 168, tg.t.split('/')[0], tg.t.split('/')[1], 40));
+
+    var x0 = 170, x1 = 890, y = 350;
+    g.appendChild(svgEl('line', { x1: x0 - 20, y1: y, x2: x1 + 30, y2: y, stroke: '#334155', 'stroke-width': 2.5 }));
+    g.appendChild(svgEl('path', { d: 'M' + (x1 + 30) + ',' + y + ' l-12,-7 l0,14 Z', fill: '#334155' }));
+    for (var i = 0; i <= n; i++) {
+      var tx = x0 + (x1 - x0) * i / n;
+      g.appendChild(svgEl('line', { x1: tx, y1: y - 8, x2: tx, y2: y + 8, stroke: '#334155', 'stroke-width': 2 }));
+      var lab = i === 0 ? '0' : (i === n ? '1' : i + '/' + n);
+      g.appendChild(text(tx, y + 34, lab, 'bd-small', { anchor: 'middle', size: 14 }));
+      g.appendChild(svgEl('circle', { cx: tx, cy: y, r: 24, class: 'f-tick-hit', 'data-tick': i }));
+    }
+    if (state.axisPick != null) {
+      var px = x0 + (x1 - x0) * state.axisPick / n;
+      g.appendChild(svgEl('circle', { cx: px, cy: y, r: 13, fill: state.axisOk ? '#0f766e' : '#f59e0b', stroke: '#fff', 'stroke-width': 3 }));
+    }
+    g.appendChild(text(530, 452, state.axisOk ? '正确！' + tg.t + ' 就在这个位置。' : '先看 0 到 1 平均分成了几份，再点对应的刻度。', state.axisOk ? 'f-fb-ok' : 'bd-text', { anchor: 'middle', size: 17 }));
+  }
+  function drawS3() {
+    var q = QUIZ[state.quiz];
+    leftCard(q.title, q.hint);
+    var g = view;
+    g.appendChild(mrect(80, 128, 840, 452, 16));
+    if (q.type === 'paint') drawPaint(g, q);
+    else if (q.type === 'wall') drawWall(g);
+    else drawAxis(g);
+
+    // 反馈条
+    var fb = state.fb;
+    var fbText = '', fbCls = 'bd-text';
+    if (q.type === 'paint') {
+      if (fb) { fbText = fb.ok ? '回答正确！涂色部分正好是 ' + q.target + '/' + q.n + '。' : ('现在涂了 ' + fb.k + ' 份，目标是 ' + q.target + '/' + q.n + '，再数一数、改一改。'); fbCls = fb.ok ? 'f-fb-ok' : 'f-fb-bad'; }
+      else fbText = '涂好后点右下角「核对答案」。';
+    } else if (q.type === 'wall') {
+      fbText = state.wallShow ? '5 个 1/6 组成 5/6；3/4 里有 3 个 1/4；8 个 1/8 组成 1；1 里面有 12 个 1/12。' : '点一行观察分数单位，再点「显示答案」核对。';
+      fbCls = state.wallShow ? 'f-fb-ok' : 'bd-text';
+    } else {
+      fbText = state.axisOk ? '这一组完成后，点「下一个分数」继续。' : '点直线上的刻度作答，点对后可进入下一个。';
+    }
+    g.appendChild(mrect(104, 500, 792, 58, 12, 'bd-panel'));
+    g.appendChild(text(128, 536, fbText, fbCls, { size: 16 }));
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    g.appendChild(text(108, 638, '知识点', 'bd-kicker'));
+    g.appendChild(para(108, 670, q.know, 792, 'bd-text', 15.5, 27));
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '做题时先找单位“1”，再看平均分成几份（分母），最后看取了几份（分子）。', 'bd-text', { size: 16 }));
+    g.appendChild(text(108, 802, '分数单位是其中的一份；一个分数里有几个分数单位，就看分子是几。', 'bd-small'));
+
+    var r = rightCard();
+    r.appendChild(text(1016, 66, '练习进度', 'bd-kicker'));
+    for (var i = 0; i < QUIZ.length; i++) {
+      var yy = 100 + i * 56;
+      var active = i === state.quiz;
+      r.appendChild(mrect(1016, yy - 28, 508, 44, 10, active ? '' : 'bd-panel', active ? { fill: '#ccfbf1', stroke: '#0f766e', 'stroke-width': 1.8 } : {}));
+      r.appendChild(text(1038, yy, (i + 1) + '. ' + ['涂色 3/4', '涂色 5/8', '福娃 2/5', '分数墙', '数轴描点'][i], 'bd-text', { size: 15.5, anchor: 'start', weight: active ? 800 : 400, fill: active ? '#0f766e' : '#334155' }));
+    }
+    r.appendChild(mrect(1016, 400, 508, 200, 16));
+    r.appendChild(text(1040, 438, '本节要点', 'bd-kicker'));
+    r.appendChild(para(1040, 472, '· 单位“1”可以是一个物体、一个计量单位，也可以是一些物体。\n· 平均分成 n 份，每份是 1/n。\n· m/n 表示取了 m 份，含 m 个 1/n。', 460, 'bd-text', 15, 27));
+    r.appendChild(mrect(1016, 616, 508, 204, 16, 'bd-panel'));
+    r.appendChild(text(1040, 654, '温馨提示', 'bd-kicker'));
+    r.appendChild(para(1040, 688, '涂色题可以反复修改，答对前不会显示正确涂法；数轴题先判断每格代表几分之一。', 460, 'bd-text', 15, 27));
+  }
+
+  /* ================= 控件同步 ================= */
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    document.getElementById('ctrl-s1').hidden = state.scene !== 0;
+    document.getElementById('ctrl-s2').hidden = state.scene !== 1;
+    document.getElementById('ctrl-s3').hidden = state.scene !== 2;
+
+    document.querySelectorAll('#people-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.people === state.people));
+    });
+    document.querySelectorAll('#kind-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.kind === state.kind));
+    });
+    // 份数 seg 随整体类型重建
+    var nSeg = document.getElementById('n-seg');
+    var opts = NOPTS[state.kind];
+    if (nSeg.dataset.kind !== state.kind) {
+      nSeg.dataset.kind = state.kind;
+      nSeg.innerHTML = '';
+      opts.forEach(function (nv) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.n = nv;
+        b.textContent = nv + ' 份';
+        nSeg.appendChild(b);
+      });
+    }
+    nSeg.querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.n === state.n));
+    });
+
+    // 练习题 stepper
+    document.getElementById('q-label').textContent = '第 ' + (state.quiz + 1) + '/' + QUIZ.length + ' 题';
+    document.getElementById('q-prev').disabled = state.quiz === 0;
+    document.getElementById('q-next').disabled = state.quiz === QUIZ.length - 1;
+    var qa = document.getElementById('q-action');
+    var q = QUIZ[state.quiz];
+    if (q.type === 'paint') { qa.textContent = '核对答案'; qa.disabled = false; }
+    else if (q.type === 'wall') { qa.textContent = state.wallShow ? '收起答案' : '显示答案'; qa.disabled = false; }
+    else { qa.textContent = state.axisOk ? '下一个分数' : '请先点选刻度'; qa.disabled = !state.axisOk; }
+
+    var rd = document.getElementById('readout');
+    if (state.scene === 0) rd.innerHTML = '分物：平均分给 <b>' + state.people + '</b> 人，每人 1/' + state.people;
+    else if (state.scene === 1) rd.innerHTML = KIND_NAME[state.kind] + ' · 平均 ' + state.n + ' 份，取 <b>' + state.m + '</b> 份 = ' + state.m + '/' + state.n;
+    else rd.innerHTML = '练一练 第 <b>' + (state.quiz + 1) + '</b>/' + QUIZ.length + ' 题 · ' + q.title.split('：')[0];
+  }
+
+  /* ================= 事件 ================= */
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('people-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-people]'); if (!b) return;
+    state.people = +b.dataset.people; render();
+  });
+  document.getElementById('kind-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-kind]'); if (!b) return;
+    state.kind = b.dataset.kind;
+    var opts = NOPTS[state.kind];
+    if (opts.indexOf(state.n) < 0) state.n = 4;
+    state.m = 1;
+    render();
+  });
+  document.getElementById('n-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-n]'); if (!b) return;
+    state.n = +b.dataset.n;
+    if (state.m > state.n) state.m = state.n;
+    render();
+  });
+  document.getElementById('q-prev').addEventListener('click', function () {
+    if (state.quiz > 0) { state.quiz--; state.fb = null; render(); }
+  });
+  document.getElementById('q-next').addEventListener('click', function () {
+    if (state.quiz < QUIZ.length - 1) { state.quiz++; state.fb = null; render(); }
+  });
+  document.getElementById('q-action').addEventListener('click', function () {
+    var q = QUIZ[state.quiz];
+    if (q.type === 'paint') {
+      var k = state.paint[state.quiz].filter(Boolean).length;
+      state.fb = { ok: k === q.target, k: k };
+      render();
+    } else if (q.type === 'wall') {
+      state.wallShow = !state.wallShow; render();
+    } else if (q.type === 'axis' && state.axisOk) {
+      var ag = AXIS[state.axisG];
+      state.axisTi = (state.axisTi + 1) % ag.targets.length;
+      state.axisPick = null; state.axisOk = false;
+      render();
+    }
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT));
+    render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    // 场景②：点份
+    var partEl = e.target.closest('[data-part]');
+    if (partEl && state.scene === 1) {
+      var i = +partEl.dataset.part;
+      if (i + 1 === state.m) state.m = Math.max(0, state.m - 1);
+      else state.m = i + 1;
+      render();
+      return;
+    }
+    // 场景③涂色
+    var qp = e.target.closest('[data-qpart]');
+    if (qp && state.scene === 2 && QUIZ[state.quiz].type === 'paint') {
+      var idx = +qp.dataset.qpart;
+      state.paint[state.quiz][idx] = !state.paint[state.quiz][idx];
+      state.fb = null;
+      render();
+      return;
+    }
+    // 分数墙选行
+    var wallEl = e.target.closest('[data-wall]');
+    if (wallEl && state.scene === 2 && QUIZ[state.quiz].type === 'wall') {
+      state.wallN = +wallEl.dataset.wall;
+      render();
+      return;
+    }
+    // 数轴组切换
+    var agEl = e.target.closest('[data-axisg]');
+    if (agEl && state.scene === 2 && QUIZ[state.quiz].type === 'axis') {
+      state.axisG = +agEl.dataset.axisg; state.axisTi = 0; state.axisPick = null; state.axisOk = false;
+      render();
+      return;
+    }
+    // 数轴刻度
+    var tkEl = e.target.closest('[data-tick]');
+    if (tkEl && state.scene === 2 && QUIZ[state.quiz].type === 'axis' && !state.axisOk) {
+      var ti = +tkEl.dataset.tick;
+      state.axisPick = ti;
+      var ag2 = AXIS[state.axisG], tg = ag2.targets[state.axisTi];
+      state.axisOk = (ti === tg.i);
+      render();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.scene < 2) { state.scene++; render(); }
+    if (e.key === 'ArrowLeft' && state.scene > 0) { state.scene--; render(); }
+  });
+
+  render();
+
+  // ?back=../节页.html 时显示返回按钮（站内相对路径）
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略不支持 URLSearchParams 的环境 */ }
+})();
+</script>
+</body>
+</html>
