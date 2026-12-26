@@ -154,6 +154,7 @@ def main() -> None:
     figs += c13a()
     figs += c13b()
     figs += c13c()
+    figs += c13d()
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
@@ -1298,7 +1299,7 @@ def e321b() -> str:
     for yy in (My1, My2):
         s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (Mx, yy, INK13))
     s.append(_mtxt("M", "", Mx + 18, My1 - 8, fs=24))
-    s.append(_mtxt("M", "′", Mx + 22, My2 + 22, fs=24))
+    s.append(_pr13("M", Mx + 22, My2 + 22, 24))
     s.append(_dl13(12, 76, '<tspan font-style="italic">|PA|</tspan>=5.97',
                    '<tspan font-style="italic">|MF</tspan><tspan font-size="14" dy="4">1</tspan>'
                    '<tspan font-size="19" dy="-4">|</tspan>=5.97', gap=84))
@@ -1400,6 +1401,291 @@ def e321f() -> str:
 def c13c():
     return [("s321a.svg", e321a()), ("s321b.svg", e321b()), ("s321c.svg", e321c()),
             ("s321d.svg", e321d()), ("s321e.svg", e321e()), ("s321f.svg", e321f())]
+
+
+# ============================================================ 13.2.2 双曲线的简单几何性质
+
+
+def _vl13(x, y1, y2, color=PINK13, wid=2.2, dash=None):
+    """屏幕竖线。"""
+    d = ' stroke-dasharray="%s"' % dash if dash else ""
+    return ('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%.1f"%s/>'
+            % (x, y1, x, y2, color, wid, d))
+
+
+def _lx13(x1, y1, x2, y2, color=INK13, wid=2.0, dash=None):
+    d = ' stroke-dasharray="%s"' % dash if dash else ""
+    return ('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%.1f"%s/>'
+            % (x1, y1, x2, y2, color, wid, d))
+
+
+def _it(t, fs=21, sub="", sup=""):
+    """一行斜体数学标签（变量斜体，数字正体由调用方拼）。"""
+    out = '<tspan font-style="italic">%s</tspan>' % t
+    if sub:
+        out += '<tspan font-size="%.0f" dy="5">%s</tspan><tspan font-size="%.0f" dy="-5"></tspan>' % (
+            fs * 0.72, sub, fs * 0.72)
+    if sup:
+        out += '<tspan font-size="%.0f" dy="-9">%s</tspan><tspan font-size="%.0f" dy="9"></tspan>' % (
+            fs * 0.72, sup, fs * 0.72)
+    return out
+
+
+def _pr13(base, x, y, fs=20):
+    """带撇的标签（A′、M′）：撇用上标位，不能走下标 tspan。"""
+    return ('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="%d" fill="%s">'
+            '<tspan font-style="italic">%s</tspan><tspan dy="-7" font-size="%d">′</tspan></text>'
+            % (x, y, fs, INK13, base, int(fs * 0.9)))
+
+
+def e322a() -> str:
+    """图 3.2-7：双曲线与直线 x=±a，说明 |x|≥a。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 54.0, 176.0, 172.0
+    a, b = 1.0, 1.02
+    s = [_axes13(3.05, 2.9, ox=False, w=360)]
+    s.append(_hyp13(a, b, BLUE13, wid=2.3, xr=2.62))
+    for sg in (1, -1):
+        s.append(_vl13(p13(sg * a, 0)[0], p13(0, 2.72)[1], p13(0, -2.72)[1]))
+    c = (a * a + b * b) ** 0.5
+    for sg, lab in ((-1, "1"), (1, "2")):
+        px, py = p13(sg * c, 0)
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.6" fill="%s"/>' % (px, py, INK13))
+        s.append(_mtxt("F", lab, px - 24 if sg < 0 else px + 4, py + 32, fs=21))
+    s.append(_mtxt("O", "", CX13 - 20, CY13 + 30, fs=22))
+    s.append('<text x="%.1f" y="42" text-anchor="middle" font-size="20" fill="%s">'
+             '<tspan font-style="italic">x</tspan>=<tspan font-style="italic">a</tspan></text>'
+             % (p13(a, 0)[0], INK13))
+    s.append('<text x="%.1f" y="330" text-anchor="middle" font-size="20" fill="%s">'
+             '<tspan font-style="italic">x</tspan>=−<tspan font-style="italic">a</tspan></text>'
+             % (p13(-a, 0)[0], INK13))
+    return _wrap(360, 344, "".join(s))
+
+def e322b() -> str:
+    """图 3.2-8：顶点 A₁A₂、虚轴端点 B₁B₂ 与 a、b。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 52.0, 182.0, 186.0
+    a, b = 1.0, 0.95
+    s = [_axes13(2.95, 2.9, ox=False, w=366)]
+    s.append(_hyp13(a, b, BLUE13, wid=2.3, xr=2.5))
+    x1, x2 = p13(-a, 0)[0], p13(a, 0)[0]
+    y1, y2 = p13(0, b)[1], p13(0, -b)[1]
+    for yy in (y1, y2):
+        s.append(_lx13(x1, yy, x2, yy, PINK13, 2.0, "7 5"))
+    for xx in (x1, x2):
+        s.append(_vl13(xx, y1, y2, PINK13, 2.0, "7 5"))
+    c = (a * a + b * b) ** 0.5
+    for x, y in ((-a, 0), (a, 0), (0, b), (0, -b), (-c, 0), (c, 0)):
+        px, py = p13(x, y)
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.6" fill="%s"/>' % (px, py, INK13))
+    s.append(_mtxt("A", "1", x1 - 22, y1 - 16, fs=20))
+    s.append(_mtxt("A", "2", x2 + 20, y1 - 22, fs=20))
+    s.append(_mtxt("B", "2", CX13 + 22, y1 - 8, fs=20))
+    s.append(_mtxt("B", "1", CX13 + 24, y2 + 24, fs=20))
+    s.append(_mtxt("F", "1", p13(-c, 0)[0] - 20, y2 + 30, fs=20))
+    s.append(_mtxt("F", "2", p13(c, 0)[0] + 18, y2 + 30, fs=20))
+    s.append(_mtxt("O", "", CX13 - 22, CY13 + 30, fs=22))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="20" fill="%s">'
+             '<tspan font-style="italic">b</tspan></text>' % (CX13 - 20, y1 + 36, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="20" fill="%s">'
+             '<tspan font-style="italic">a</tspan></text>' % (CX13 + 26, CY13 + 30, INK13))
+    return _wrap(366, 364, "".join(s))
+
+def e322c() -> str:
+    """图 3.2-9：x²/9−y²/4=1 的渐近线与矩形，M 到渐近线的距离 d。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 36.0, 214.0, 170.0
+    a, b = 3.0, 2.0
+    s = [_axes13(5.9, 4.1, ox=False, w=440)]
+    x1, x2 = p13(-a, 0)[0], p13(a, 0)[0]
+    y1, y2 = p13(0, b)[1], p13(0, -b)[1]
+    for yy in (y1, y2):
+        s.append(_lx13(x1, yy, x2, yy, BLUE13, 1.9, "8 5"))
+    for xx in (x1, x2):
+        s.append(_vl13(xx, y1, y2, BLUE13, 1.9, "8 5"))
+    k = b / a
+    for sg in (1, -1):
+        s.append(_lx13(p13(-5.7, -sg * k * 5.7)[0], p13(0, -sg * k * 5.7)[1],
+                       p13(5.7, sg * k * 5.7)[0], p13(0, sg * k * 5.7)[1], INK13, 2.0))
+    s.append(_hyp13(a, b, BLUE13, wid=2.3, xr=5.75))
+    # M 在右支，Q 是 M 到渐近线 2x−3y=0 的垂足
+    mx = 4.7
+    my = b * ((mx / a) ** 2 - 1) ** 0.5
+    dd = abs(2 * mx - 3 * my) / 13 ** 0.5
+    nx, ny = 2 / 13 ** 0.5, -3 / 13 ** 0.5
+    qx, qy = mx - dd * nx, my - dd * ny
+    s.append(_lx13(p13(qx, qy)[0], p13(qx, qy)[1], p13(mx, my)[0], p13(mx, my)[1], PINK13, 2.2))
+    for x, y in ((mx, my), (qx, qy)):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.6" fill="%s"/>' % (p13(x, y) + (INK13,)))
+    s.append(_mtxt("M", "", p13(mx, my)[0] + 18, p13(mx, my)[1] + 30, fs=21))
+    s.append(_mtxt("Q", "", p13(qx, qy)[0] + 10, p13(qx, qy)[1] - 14, fs=21))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="21" fill="%s">'
+             '<tspan font-style="italic">d</tspan></text>'
+             % ((p13(qx, qy)[0] + p13(mx, my)[0]) / 2 + 16,
+                (p13(qx, qy)[1] + p13(mx, my)[1]) / 2 - 8, INK13))
+    c = (a * a + b * b) ** 0.5
+    for x, y, bs, sb, dx, dy in ((-a, 0, "A", "1", -6, -14), (a, 0, "A", "2", 20, -14),
+                                 (0, b, "B", "2", 26, -8), (0, -b, "B", "1", 26, 26),
+                                 (-c, 0, "F", "1", -24, 32), (c, 0, "F", "2", 18, 32)):
+        px, py = p13(x, y)
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (px, py, INK13))
+        s.append(_mtxt(bs, sb, px + dx, py + dy, fs=20))
+    s.append(_mtxt("O", "", CX13 - 20, CY13 + 34, fs=22))
+    return _wrap(440, 340, "".join(s))
+
+def e322d2() -> str:
+    """图 3.2-10（2）：冷却塔轴截面示意（单叶双曲面）。"""
+    cx = 90.0
+    top, neck, bot = 52.0, 150.0, 346.0
+    rtop, rneck, rbot = 32.0, 20.0, 68.0
+    s = []
+    for sg in (-1, 1):
+        # 上半段：上口 -> 喉部；下半段：喉部 -> 下口（都按双曲线的「先缓后急」取控制点）
+        s.append('<path d="M%.1f %.1f C%.1f %.1f %.1f %.1f %.1f %.1f" fill="none" stroke="%s" '
+                 'stroke-width="2.2"/>'
+                 % (cx + sg * rtop, top, cx + sg * (rtop + 6), top + 34,
+                    cx + sg * (rneck + 8), neck - 42, cx + sg * rneck, neck, INK13))
+        s.append('<path d="M%.1f %.1f C%.1f %.1f %.1f %.1f %.1f %.1f" fill="none" stroke="%s" '
+                 'stroke-width="2.2"/>'
+                 % (cx + sg * rneck, neck, cx + sg * (rneck + 40), neck + 74,
+                    cx + sg * (rbot - 4), bot - 48, cx + sg * rbot, bot, INK13))
+        # 塔面上的经线（内缩约 8 px 的同形虚线）
+        s.append('<path d="M%.1f %.1f C%.1f %.1f %.1f %.1f %.1f %.1f" fill="none" stroke="%s" '
+                 'stroke-width="1.7" stroke-dasharray="10 7"/>'
+                 % (cx + sg * (rtop - 9), top + 6, cx + sg * (rtop - 5), top + 36,
+                    cx + sg * (rneck - 1), neck - 40, cx + sg * (rneck - 9), neck, BLUE13))
+        s.append('<path d="M%.1f %.1f C%.1f %.1f %.1f %.1f %.1f %.1f" fill="none" stroke="%s" '
+                 'stroke-width="1.7" stroke-dasharray="10 7"/>'
+                 % (cx + sg * (rneck - 9), neck, cx + sg * (rneck + 30), neck + 74,
+                    cx + sg * (rbot - 14), bot - 48, cx + sg * (rbot - 9), bot - 4, BLUE13))
+    for cy, rr, ry, col, wid in ((top, rtop, 9.5, INK13, 2.2), (neck, rneck, 6.5, PINK13, 2.3),
+                                 (bot, rbot, 18.0, INK13, 2.2)):
+        s.append('<path d="M%.1f %.1f A%.1f %.1f 0 0 0 %.1f %.1f" fill="none" stroke="%s" '
+                 'stroke-width="%.1f"/>' % (cx - rr, cy, rr, ry, cx + rr, cy, col, wid))
+        s.append('<path d="M%.1f %.1f A%.1f %.1f 0 0 1 %.1f %.1f" fill="none" stroke="%s" '
+                 'stroke-width="%.1f" stroke-dasharray="9 6"/>'
+                 % (cx - rr, cy, rr, ry, cx + rr, cy, col, wid))
+    s.append(_vl13(cx, top - 14, bot + 12, INK13, 1.7, "12 6 3 6"))
+    return _wrap(180, 272, "".join(s), bg=None)
+
+
+def e322d3() -> str:
+    """图 3.2-10（3）：冷却塔轴截面建系，上口 13、喉部 12、下口 25。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 4.0, 132.0, 80.0
+    a, bb = 12.0, 25.0
+    hh = 5 * bb / 12.0
+    yb = hh - 55.0
+    xc = a * (1 + (hh / bb) ** 2) ** 0.5
+    xb = a * (1 + (yb / bb) ** 2) ** 0.5
+    s = [_axes13(27.0, 7.6, ox=False, w=264)]
+    s.append(_arrow(CX13, p13(0, -47.0)[1], CX13, p13(0, hh + 7.0)[1]))
+    s.append(_hyp13(a, bb, BLUE13, wid=2.3, xr=25.0, n=64))
+    s.append(_lx13(p13(-xc, hh)[0], p13(0, hh)[1], p13(xc, hh)[0], p13(0, hh)[1],
+                   PINK13, 2.0, "8 5"))
+    s.append(_lx13(p13(-xb, yb)[0], p13(0, yb)[1], p13(xb, yb)[0], p13(0, yb)[1],
+                   PINK13, 2.0, "8 5"))
+    pts = [(-a, 0, "A", "′", -24, -14), (a, 0, "A", "", 14, -14),
+           (-xc, hh, "C", "′", -28, 8), (xc, hh, "C", "", 12, 8),
+           (-xb, yb, "B", "′", -28, 20), (xb, yb, "B", "", 12, 20)]
+    for x, y, bs, sb, dx, dy in pts:
+        px, py = p13(x, y)
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.8" fill="%s"/>' % (px, py, INK13))
+        if sb == "′":
+            s.append(_pr13(bs, px + dx, py + dy, 21))
+        else:
+            s.append(_mtxt(bs, sb, px + dx, py + dy, fs=21))
+    s.append(_mtxt("O", "", CX13 - 18, CY13 + 28, fs=20))
+    s.append(_mtxt("12", "", CX13 + 32, CY13 + 30, fs=20))
+    s.append(_mtxt("13", "", CX13 + 24, p13(0, hh)[1] - 10, fs=20))
+    s.append(_mtxt("25", "", CX13 + 24, p13(0, yb)[1] - 10, fs=20))
+    return _wrap(264, 288, "".join(s))
+
+def e322e() -> str:
+    """图 3.2-11：例 5 的轨迹，F(4,0) 与准线 l: x=9/4。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 44.0, 172.0, 182.0
+    a, b = 3.0, 7 ** 0.5
+    s = [_axes13(5.0, 3.4, ox=False, w=420)]
+    s.append(_hyp13(a, b, PINK13, dash="9 6", wid=2.1, xr=5.1))
+    lx = 9 / 4.0
+    s.append(_vl13(p13(lx, 0)[0], p13(0, 3.2)[1], p13(0, -3.2)[1], INK13, 2.2))
+    s.append(_mtxt("l", "", p13(lx, 0)[0] + 14, p13(0, 3.2)[1] + 12, fs=22))
+    mx = 4.6
+    my = b * ((mx / a) ** 2 - 1) ** 0.5
+    mxs, mys = p13(mx, my)
+    hxs, hys = p13(lx, my)
+    fxs, fys = p13(4.0, 0)
+    s.append(_lx13(hxs, hys, mxs, mys, BLUE13, 2.2))
+    s.append(_lx13(mxs, mys, fxs, fys, BLUE13, 2.2))
+    s.append('<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f" fill="none" stroke="%s" stroke-width="1.7"/>'
+             % (hxs + 12, hys, hxs + 12, hys + 12, hxs, hys + 12, INK13))
+    for x, y in ((mx, my), (lx, my), (4.0, 0)):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.8" fill="%s"/>' % (p13(x, y) + (INK13,)))
+    s.append(_mtxt("M", "", mxs + 22, mys + 2, fs=21))
+    s.append(_mtxt("H", "", hxs - 24, hys + 6, fs=21))
+    s.append(_mtxt("F", "", fxs + 10, fys + 34, fs=21))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="21" fill="%s">'
+             '<tspan font-style="italic">d</tspan></text>'
+             % ((hxs + mxs) / 2, hys - 12, INK13))
+    s.append(_mtxt("O", "", CX13 - 22, CY13 + 32, fs=22))
+    return _wrap(420, 356, "".join(s))
+
+def e322f() -> str:
+    """图 3.2-12：过右焦点倾斜角 30° 的直线交双曲线于 A、B。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 45.0, 204.0, 152.0
+    a, b, c = 3 ** 0.5, 6 ** 0.5, 3.0
+    s = [_axes13(4.6, 3.3, ox=False, w=420)]
+    s.append(_hyp13(a, b, BLUE13, wid=2.3, xr=4.55))
+    k = 3 ** 0.5 / 3
+    xA, yA = -3.0, -2 * 3 ** 0.5
+    xB, yB = 9 / 5.0, -2 * 3 ** 0.5 / 5
+    s.append(_lx13(p13(-4.15, k * (-4.15 - 3))[0], p13(0, k * (-4.15 - 3))[1],
+                   p13(4.75, k * (4.75 - 3))[0], p13(0, k * (4.75 - 3))[1], PINK13, 2.2))
+    for x, y in ((xA, yA), (xB, yB), (-c, 0), (c, 0)):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.6" fill="%s"/>' % (p13(x, y) + (INK13,)))
+    s.append(_mtxt("A", "", p13(xA, yA)[0] + 20, p13(xA, yA)[1] + 24, fs=21))
+    s.append(_mtxt("B", "", p13(xB, yB)[0] - 26, p13(xB, yB)[1] + 2, fs=21))
+    s.append(_mtxt("F", "1", p13(-c, 0)[0] - 16, p13(0, 0)[1] + 30, fs=21))
+    s.append(_mtxt("F", "2", p13(c, 0)[0] + 16, p13(0, 0)[1] + 30, fs=21))
+    s.append(_mtxt("O", "", CX13 - 20, CY13 + 28, fs=22))
+    return _wrap(420, 336, "".join(s))
+
+
+def e322g() -> str:
+    """习题 3.2 第 5 题：圆 O 外定点 A，P 在圆上，AP 的垂直平分线 l 交 OP 于 Q。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 72.0, 110.0, 116.0
+    s = ['<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="2.3"/>'
+         % (CX13, CY13, S13, INK13)]
+    P_ = (0.0, 1.0)
+    A_ = (2.4, -1.0)
+    Q_ = (0.0, -1.44)
+    # 垂直平分线 l：y = 1.2(x − 1.2)
+    pts = []
+    for xx in (-0.30, 2.34):
+        pts.append(p13(xx, 1.2 * (xx - 1.2)))
+    s.append(_lx13(pts[0][0], pts[0][1], pts[1][0], pts[1][1], BLUE13, 2.2))
+    # OP 连线（延长到 Q）
+    s.append(_lx13(p13(*P_)[0], p13(*P_)[1], p13(*Q_)[0], p13(*Q_)[1], BLUE13, 2.0))
+    # PA
+    s.append(_lx13(p13(*P_)[0], p13(*P_)[1], p13(*A_)[0], p13(*A_)[1], PINK13, 2.2))
+    for x, y in (P_, A_, Q_, (0.0, 0.0)):
+        s.append('<circle cx="%.1f" cy="%.1f" r="3.8" fill="%s"/>' % (p13(x, y) + (INK13,)))
+    s.append(_mtxt("P", "", p13(*P_)[0] - 6, p13(*P_)[1] - 12, fs=22))
+    s.append(_mtxt("A", "", p13(*A_)[0] + 16, p13(*A_)[1] + 14, fs=22))
+    s.append(_mtxt("Q", "", p13(*Q_)[0] + 18, p13(*Q_)[1] + 6, fs=22))
+    s.append(_mtxt("O", "", CX13 - 24, CY13 - 6, fs=22))
+    s.append(_mtxt("l", "", pts[1][0] - 6, pts[1][1] - 8, fs=22))
+    return _wrap(330, 296, "".join(s))
+
+
+def c13d():
+    return [("s322a.svg", e322a()), ("s322b.svg", e322b()), ("s322c.svg", e322c()),
+            ("s322d2.svg", e322d2()), ("s322d3.svg", e322d3()), ("s322e.svg", e322e()),
+            ("s322f.svg", e322f()), ("s322g.svg", e322g())]
+
 
 
 if __name__ == "__main__":
