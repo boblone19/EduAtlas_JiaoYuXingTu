@@ -114,45 +114,43 @@ button { font-family: inherit; cursor: pointer; }
 .page-head .links a { color: var(--brand); }
 
 /* ==========================================================================
-   册页页头（D-258）：一册一页的所有科目都用这一块
+   册页 / 单元页页头：与节页顶栏（section_page.css 的 .topbar）同一副骨架
    --------------------------------------------------------------------------
-   左边：面包屑 / 科目 + 册次 / 一行说明；右边：统计条 + 错题本。
-   以前语文是 .hero 两栏、物理化学是自己写的 header{}，同一件事六套写法。
+   单行面包屑：品牌粗链接 / 版别·年级灰字 / 分隔 / 当前段；右侧弱化定位。
+   错题入口留在最右。原六格统计条已整体移除。
+   配色取自 math-g3a-1-1.html：品牌 15px/600 #1b1b1f，辅助段 13px #6a6a72，
+   分隔号 #c9c9d0，右侧弱化 12.5px #9a9aa2。
    ========================================================================== */
 .book-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.book-head .in {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 34px 20px 10px;
+  padding: 12px 28px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
 }
-.book-head .bh-main { min-width: 0; }
-.book-head .bh-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.book-head .links { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
-.book-head .links a { color: var(--brand); }
-.book-head h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .5px; font-weight: 700; }
-.book-head h1 em { font-style: normal; color: var(--brand); }
-.book-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 62ch; }
+.book-head .home { font-size: 15px; font-weight: 600; color: #1b1b1f; }
+.book-head .home a { color: inherit; text-decoration: none; }
+.book-head .home a:hover { color: var(--brand); }
+.book-head .book, .book-head .cur { font-size: 13px; color: #6a6a72; }
+.book-head .sep { font-size: 13px; color: #c9c9d0; }
+.book-head .cur a { color: inherit; text-decoration: none; border-bottom: 1px dotted transparent; }
+.book-head .cur a:hover { color: var(--brand); border-bottom-color: var(--brand-line); }
+.book-head .right { margin-left: auto; font-size: 12.5px; color: #9a9aa2; }
+.book-head .bh-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 820px) {
-  .book-head { padding-top: 26px; }
-  .book-head .bh-side { align-items: flex-start; }
+  .book-head .in { gap: 10px; }
+  .book-head .right, .book-head .bh-side { margin-left: 0; }
 }
-
-/* 统计条：一条一个小方块，数字在上、标签在下（语文一直是这么写的） */
-.stats { display: flex; gap: 10px; flex-wrap: wrap; }
-.stat {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  padding: 10px 16px;
-  min-width: 92px;
-  box-shadow: var(--shadow);
-}
-.stat b { display: block; font-size: 22px; line-height: 1.2; }
-.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
 
 /* ==========================================================================
    左栏目录（D-258）：组头可点收拢，组内是条目
@@ -1263,6 +1261,55 @@ p.more { margin: 26px 0 0; font-size: 12.8px; line-height: 2; color: #6d675b; }
 p.more a { color: #b4691f; text-decoration: none; border-bottom: 1px solid rgba(180,105,31,.3); }
 p.more a:hover { border-bottom-color: #b4691f; }
 
+/* —— 首页「按年级看」（D-342）——
+   小学初中一册=一个年级，册卡竖排也找得到；高中是模块册（必修第一册 / 选择性必修
+   第二册），五科的「必修第一册」是同一年在学的，竖排会被拆到五个角上。所以补一层
+   年级横切：一行一个年级，一列一个科目，格子里是册的短标签（上/下、必1/选2）。
+   短标签只是索引，全名在 title 和册页标题里。 */
+.viewbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 26px 0 4px;
+  padding: 9px 14px; background: #fff; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; }
+.viewbar .vb-btn { background: none; border: 0; font: inherit; color: var(--muted); cursor: pointer;
+  padding: 4px 13px; border-radius: 999px; }
+.viewbar .vb-btn:hover { color: var(--ink); }
+.viewbar .vb-btn.on { background: var(--ink); color: #fff; }
+.viewbar .vb-links { margin-left: auto; display: flex; gap: 14px; font-size: 13px; }
+.viewbar .vb-links a { color: #b4691f; border-bottom: 1px solid rgba(180,105,31,.3); }
+.band { margin: 24px 0 0; }
+.band-h { display: flex; align-items: baseline; gap: 12px; margin: 0 0 8px; flex-wrap: wrap; }
+.band-h h2 { font-size: 15px; margin: 0; letter-spacing: 2px; color: var(--muted); font-weight: 600; }
+.band-h span { font-size: 12.5px; color: #a08b6c; }
+table.terms { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff;
+  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 13.5px; }
+table.terms th, table.terms td { padding: 9px 12px; text-align: left; vertical-align: middle;
+  border-bottom: 1px solid #f4ebdc; white-space: nowrap; }
+table.terms thead th { background: var(--paper-2); font-size: 12.5px; color: #6d675b; font-weight: 600; }
+table.terms tbody tr:last-child th, table.terms tbody tr:last-child td { border-bottom: 0; }
+table.terms th.g { width: 92px; font-weight: 700; color: #4a453d; background: #fdfaf3; }
+table.terms .gcol { width: 92px; }
+/* 列宽按内容走（auto），不按屏宽均分：高中只有数学一列时，
+   均分会把那一列拉到 1100px 宽，几个短标签孤零零挂在左边。 */
+table.terms td.na { color: #ded3bf; }
+/* 只有一两列的表（现在的高中）不铺满：铺满会让一个 chip 孤零零挂在一千多像素的格子里 */
+.band.tight table.terms { width: auto; min-width: 560px; }
+table.terms .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px;
+  margin-right: 6px; vertical-align: 1px; }
+.chip { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 10px; border-radius: 7px; min-width: 44px;
+  text-align: center; background: #fff; border: 1px solid var(--line); border-left-width: 3px;
+  font-size: 12.5px; color: #3a352e; }
+.chip:hover { border-color: #c9b995; background: #fffdf7; }
+.s-chn { --sc: #b45309; } .s-math { --sc: #1f4f8b; } .s-en { --sc: #0f766e; }
+.s-phy { --sc: #7c3aed; } .s-chem { --sc: #be123c; } .s-bio { --sc: #15803d; }
+.s-hist { --sc: #a16207; } .s-other { --sc: #8a8275; }
+.chip { border-left-color: var(--sc, #c9b995); }
+.dot { background: var(--sc, #c9b995); }
+.band-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.9; color: #8a8275; }
+.band-note b { color: #8a5a1f; font-weight: 600; }
+@media (max-width: 700px) {
+  table.terms th, table.terms td { padding: 8px 8px; }
+  table.terms th.g { width: 62px; }
+  .chip { min-width: 38px; padding: 2px 7px; }
+}
+
 </style>
 </head>
 <body>
@@ -1275,7 +1322,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
     </div>
     <div class="stats">
       <div class="stat"><b>18</b><span>册</span></div>
-      <div class="stat"><b>145</b><span>单元</span></div>
+      <div class="stat"><b>144</b><span>单元</span></div>
       <div class="stat"><b>661</b><span>课时</span></div>
     </div>
   </div>
@@ -1284,7 +1331,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
     <span class="quick">· 学一学 / 想一想 / 玩一玩 · 每课都能点</span>
   </div>
   <div class="shelf">
-      <a class="book" href="chn-g1a/index.html">
+      <a class="book" href="../prim/chn/chn-g1a/chn-g1a-unit.html">
         <h2>一年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1293,7 +1340,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>100</b>会写字</span>
         </div><div class="flag">辨一辨 53 道同音字题</div>
       </a>
-      <a class="book" href="chn-g1b/index.html">
+      <a class="book" href="../prim/chn/chn-g1b/chn-g1b-unit.html">
         <h2>一年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1302,7 +1349,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>200</b>会写字</span>
         </div><div class="flag">辨一辨 81 道同音字题</div>
       </a>
-      <a class="book" href="chn-g2a/index.html">
+      <a class="book" href="../prim/chn/chn-g2a/chn-g2a-unit.html">
         <h2>二年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1311,7 +1358,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>250</b>会写字</span>
         </div><div class="flag">辨一辨 209 道同音字题</div>
       </a>
-      <a class="book" href="chn-g2b/index.html">
+      <a class="book" href="../prim/chn/chn-g2b/chn-g2b-unit.html">
         <h2>二年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1320,7 +1367,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>250</b>会写字</span>
         </div><div class="flag">辨一辨 225 道同音字题</div>
       </a>
-      <a class="book" href="chn-g3a/index.html">
+      <a class="book" href="../prim/chn/chn-g3a/chn-g3a-unit.html">
         <h2>三年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1329,7 +1376,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>265</b>会写字</span>
         </div><div class="flag">辨一辨 202 道同音字题</div>
       </a>
-      <a class="book" href="chn-g3b/index.html">
+      <a class="book" href="../prim/chn/chn-g3b/chn-g3b-unit.html">
         <h2>三年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1338,7 +1385,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>262</b>会写字</span>
         </div><div class="flag">辨一辨 232 道同音字题</div>
       </a>
-      <a class="book" href="chn-g4a/index.html">
+      <a class="book" href="../prim/chn/chn-g4a/chn-g4a-unit.html">
         <h2>四年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1347,7 +1394,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>250</b>会写字</span>
         </div><div class="flag">辨一辨 179 道同音字题</div>
       </a>
-      <a class="book" href="chn-g4b/index.html">
+      <a class="book" href="../prim/chn/chn-g4b/chn-g4b-unit.html">
         <h2>四年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1356,7 +1403,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>250</b>会写字</span>
         </div><div class="flag">辨一辨 207 道同音字题</div>
       </a>
-      <a class="book" href="chn-g5a/index.html">
+      <a class="book" href="../prim/chn/chn-g5a/chn-g5a-unit.html">
         <h2>五年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1365,7 +1412,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>252</b>会写字</span>
         </div><div class="flag">辨一辨 188 道同音字题</div>
       </a>
-      <a class="book" href="chn-g5b/index.html">
+      <a class="book" href="../prim/chn/chn-g5b/chn-g5b-unit.html">
         <h2>五年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1374,7 +1421,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>238</b>会写字</span>
         </div><div class="flag">辨一辨 139 道同音字题</div>
       </a>
-      <a class="book" href="chn-g6a/index.html">
+      <a class="book" href="../prim/chn/chn-g6a/chn-g6a-unit.html">
         <h2>六年级<em>上册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1383,7 +1430,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>189</b>会写字</span>
         </div><div class="flag">辨一辨 202 道同音字题</div><div class="flag">教材本册没有识字表，会认字为 0 是事实</div>
       </a>
-      <a class="book" href="chn-g6b/index.html">
+      <a class="book" href="../prim/chn/chn-g6b/chn-g6b-unit.html">
         <h2>六年级<em>下册</em></h2>
         <div class="meta">四形态：学一学 · 想一想 · 玩一玩 · 辨一辨</div>
         <div class="nums">
@@ -1397,7 +1444,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
     <span class="quick">· 一单元一页：引导语 · 课文 · 写作 · 整本书阅读</span>
   </div>
   <div class="shelf">
-      <a class="book" href="chn-g7a/index.html">
+      <a class="book" href="../jr/chn/chn-g7a/chn-g7a-unit.html">
         <h2>七年级上册</h2>
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
@@ -1407,7 +1454,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>43</b>条目</span>
         </div>
       </a>
-      <a class="book" href="chn-g7b/index.html">
+      <a class="book" href="../jr/chn/chn-g7b/chn-g7b-unit.html">
         <h2>七年级下册</h2>
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
@@ -1417,7 +1464,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>44</b>条目</span>
         </div>
       </a>
-      <a class="book" href="chn-g8a/index.html">
+      <a class="book" href="../jr/chn/chn-g8a/chn-g8a-unit.html">
         <h2>八年级上册</h2>
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
@@ -1427,7 +1474,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>44</b>条目</span>
         </div>
       </a>
-      <a class="book" href="chn-g8b/index.html">
+      <a class="book" href="../jr/chn/chn-g8b/chn-g8b-unit.html">
         <h2>八年级下册</h2>
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
@@ -1437,7 +1484,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>43</b>条目</span>
         </div>
       </a>
-      <a class="book" href="chn-g9a/index.html">
+      <a class="book" href="../jr/chn/chn-g9a/chn-g9a-unit.html">
         <h2>九年级上册</h2>
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">
@@ -1447,7 +1494,7 @@ p.more a:hover { border-bottom-color: #b4691f; }
           <span><b>37</b>条目</span>
         </div><div class="flag">第六单元源缺（PDF 串页成九下内容）</div>
       </a>
-      <a class="book" href="chn-g9b/index.html">
+      <a class="book" href="../jr/chn/chn-g9b/chn-g9b-unit.html">
         <h2>九年级下册</h2>
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
         <div class="nums">

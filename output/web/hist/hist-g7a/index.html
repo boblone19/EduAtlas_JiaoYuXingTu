@@ -114,45 +114,43 @@ button { font-family: inherit; cursor: pointer; }
 .page-head .links a { color: var(--brand); }
 
 /* ==========================================================================
-   册页页头（D-258）：一册一页的所有科目都用这一块
+   册页 / 单元页页头：与节页顶栏（section_page.css 的 .topbar）同一副骨架
    --------------------------------------------------------------------------
-   左边：面包屑 / 科目 + 册次 / 一行说明；右边：统计条 + 错题本。
-   以前语文是 .hero 两栏、物理化学是自己写的 header{}，同一件事六套写法。
+   单行面包屑：品牌粗链接 / 版别·年级灰字 / 分隔 / 当前段；右侧弱化定位。
+   错题入口留在最右。原六格统计条已整体移除。
+   配色取自 math-g3a-1-1.html：品牌 15px/600 #1b1b1f，辅助段 13px #6a6a72，
+   分隔号 #c9c9d0，右侧弱化 12.5px #9a9aa2。
    ========================================================================== */
 .book-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.book-head .in {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 34px 20px 10px;
+  padding: 12px 28px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
 }
-.book-head .bh-main { min-width: 0; }
-.book-head .bh-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.book-head .links { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
-.book-head .links a { color: var(--brand); }
-.book-head h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .5px; font-weight: 700; }
-.book-head h1 em { font-style: normal; color: var(--brand); }
-.book-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 62ch; }
+.book-head .home { font-size: 15px; font-weight: 600; color: #1b1b1f; }
+.book-head .home a { color: inherit; text-decoration: none; }
+.book-head .home a:hover { color: var(--brand); }
+.book-head .book, .book-head .cur { font-size: 13px; color: #6a6a72; }
+.book-head .sep { font-size: 13px; color: #c9c9d0; }
+.book-head .cur a { color: inherit; text-decoration: none; border-bottom: 1px dotted transparent; }
+.book-head .cur a:hover { color: var(--brand); border-bottom-color: var(--brand-line); }
+.book-head .right { margin-left: auto; font-size: 12.5px; color: #9a9aa2; }
+.book-head .bh-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 820px) {
-  .book-head { padding-top: 26px; }
-  .book-head .bh-side { align-items: flex-start; }
+  .book-head .in { gap: 10px; }
+  .book-head .right, .book-head .bh-side { margin-left: 0; }
 }
-
-/* 统计条：一条一个小方块，数字在上、标签在下（语文一直是这么写的） */
-.stats { display: flex; gap: 10px; flex-wrap: wrap; }
-.stat {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  padding: 10px 16px;
-  min-width: 92px;
-  box-shadow: var(--shadow);
-}
-.stat b { display: block; font-size: 22px; line-height: 1.2; }
-.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
 
 /* ==========================================================================
    左栏目录（D-258）：组头可点收拢，组内是条目
@@ -387,13 +385,12 @@ button { font-family: inherit; cursor: pointer; }
 </head>
 <body class="subj-hist">
 <header class="book-head">
-  <div class="bh-main">
-    <div class="links"><a href="../index.html">← 初中历史六册</a> · <a href="../../index.html">全站首页</a></div>
-    <h1>历史 <em>中国历史 七年级上册</em></h1>
-    <p>史前时期 → 夏商周 → 秦汉 → 三国两晋南北朝　·　人教 2024 统编版</p>
-  </div>
-  <div class="bh-side">
-    <div class="stats" id="stats"></div>
+  <div class="in">
+    <b class="home"><a href="../index.html">历史</a></b>
+    <span class="book">中国历史 七年级上册</span>
+    <span class="sep">/</span>
+    <span class="cur">中国历史 七年级上册</span>
+    <div class="right">史前时期 → 夏商周 → 秦汉 → 三国两晋南北朝　·　人教 2024 统编版</div>
   </div>
 </header>
 <main class="layout">
@@ -405,7 +402,7 @@ button { font-family: inherit; cursor: pointer; }
   子目是把教材课内 13pt 楷体小标题抽出来的，属于<b>教材自己列的小标题</b>，不是我们另写的目标。
   活动课（每册最后一课）单独用暖色角标标出，它没有子目，只有活动步骤。
 </footer>
-<script id="data" type="application/json">{"book_id": "hist-g7a", "title": "义务教育教科书·中国历史 七年级上册", "units": [{"no": 1, "no_cn": "第一单元", "name": "史前时期：原始社会与中华文明的起源", "goals": ["了解元谋人、蓝田人、郧县人、北京人等古人类活动，知道我国是人类起源的重要地区，初步认识考古发掘成果是研究人类起源的重要依据。", "知道河姆渡、半坡等遗址，了解我国史前文化与社会的发展，认识我国是世界上农业起源地之一。"], "page": 2, "printed_end": 19, "lessons": [{"no": 1, "title": "远古时期的人类活动", "kind": "lesson", "page": 4, "printed_end": 8, "subs": ["我国境内的古人类", "北京人", "山顶洞人"]}, {"no": 2, "title": "原始农业与史前社会", "kind": "lesson", "page": 9, "printed_end": 14, "subs": ["农业的起源与定居生活", "河姆渡人与稻作农业", "仰韶文化和大汶口文化"]}, {"no": 3, "title": "中华文明的起源", "kind": "lesson", "page": 15, "printed_end": 19, "subs": ["早期国家和文明的起源", "良渚古城与陶寺古城", "远古的传说"]}], "unit_id": "hist-g7a-u1"}, {"no": 2, "no_cn": "第二单元", "name": "夏商周时期：奴隶制王朝的更替和向封建社会的过渡", "goals": ["知道夏商西周奴隶制王朝的更替，了解西周分封制的作用。", "知道春秋争霸、战国七雄，以及商鞅变法等，了解这一时期的社会变革。"], "page": 20, "printed_end": 49, "lessons": [{"no": 4, "title": "夏商西周王朝的更替", "kind": "lesson", "page": 22, "printed_end": 27, "subs": ["夏朝的建立与“家天下”", "商朝的统治", "西周的兴衰"]}, {"no": 5, "title": "动荡变化中的春秋时期", "kind": "lesson", "page": 28, "printed_end": 32, "subs": ["王室衰微", "诸侯争霸", "春秋时期的经济发展"]}, {"no": 6, "title": "战国时期的社会变革", "kind": "lesson", "page": 33, "printed_end": 38, "subs": ["战国七雄", "商鞅变法", "战国时期的经济发展"]}, {"no": 7, "title": "百家争鸣", "kind": "lesson", "page": 39, "printed_end": 43, "subs": ["老子和《道德经》", "孔子和儒家学说", "百家争鸣"]}, {"no": 8, "title": "夏商周时期的科技与文化", "kind": "lesson", "page": 44, "printed_end": 49, "subs": ["天文、历法和医学", "甲骨文与青铜器", "《诗经》和楚辞"]}], "unit_id": "hist-g7a-u2", "extras": [{"id": "ex.hist-g7a-u2.1", "tag": "考古现场", "title": "甲骨文不是从书上传下来的，是从药材里认出来的", "body": "商代的字刻在龟甲和兽骨上，埋在地下三千多年。直到 1899 年，有人在中药铺的「龙骨」上看到整齐的刻痕，才认出这是商代的文字。甲骨文不是中国最早的文字符号，但它是今天还能读懂的汉字里最早的一批——我们写的「日」「月」「山」，形体和它一脉相承。", "ask": "照着「日」「月」「山」的甲骨文写一遍，说说古人为什么这么画。", "star": 2}]}, {"no": 3, "no_cn": "第三单元", "name": "秦汉时期：统一多民族封建国家的建立和巩固", "goals": ["知道秦朝统一、西汉与东汉的统治，认识统一多民族封建国家建立和巩固的历史意义。", "知道陈胜、吴广起义和黄巾起义，了解其在历史发展中的作用。"], "page": 50, "printed_end": 89, "lessons": [{"no": 9, "title": "秦统一中国", "kind": "lesson", "page": 52, "printed_end": 57, "subs": ["秦灭六国", "建立中央集权制度", "巩固统一的措施"]}, {"no": 10, "title": "秦末农民大起义", "kind": "lesson", "page": 58, "printed_end": 62, "subs": ["秦的暴政", "陈胜、吴广起义", "秦朝的灭亡"]}, {"no": 11, "title": "西汉建立和“文景之治”", "kind": "lesson", "page": 63, "printed_end": 66, "subs": ["楚汉之争与西汉建立", "汉高祖的休养生息政策", "“文景之治”"]}, {"no": 12, "title": "大一统王朝的巩固", "kind": "lesson", "page": 67, "printed_end": 72, "subs": ["削弱地方势力", "加强经济管控", "尊崇儒术", "北击匈奴"]}, {"no": 13, "title": "东汉的兴衰", "kind": "lesson", "page": 73, "printed_end": 77, "subs": ["东汉建立与“光武中兴”", "东汉中后期的政局动荡", "黄巾起义"]}, {"no": 14, "title": "丝绸之路的开通与经营西域", "kind": "lesson", "page": 78, "printed_end": 83, "subs": ["张骞通西域", "丝绸之路", "汉朝对西域的管理"]}, {"no": 15, "title": "秦汉时期的科技与文化", "kind": "lesson", "page": 84, "printed_end": 89, "subs": ["造纸术的发明", "医学、数学与农学的成就", "司马迁与《史记》", "道教和佛教"]}], "unit_id": "hist-g7a-u3", "extras": [{"id": "ex.hist-g7a-u3.1", "tag": "一字之差", "title": "纸不是蔡伦「发明」的，是他改好的", "body": "考古发现西汉时期已经有麻纸（如甘肃放马滩出土的纸），但粗糙、写不了字。东汉蔡伦用树皮、麻头、破布、旧渔网做原料，改进了造纸工艺，纸才便宜、好写、能量产。所以教材写的是「改进造纸术」，不是「发明」——一字之差，差了两百多年。", "ask": "找一张纸巾和一张作业纸，比一比谁更吸墨、谁的纤维更粗，想想原料和工艺差在哪。", "star": 2}]}, {"no": 4, "no_cn": "第四单元", "name": "三国两晋南北朝时期：政权分立与民族交融", "goals": ["知道三国鼎立、西晋统一，以及南北朝时期的政权更迭，理解政权分立下孕育着统一的趋势。", "了解人口迁徙、江南地区的开发，以及北魏孝文帝改革，认识这一时期民族交往交流交融的历史特点及对中华民族发展的意义。"], "page": 90, "printed_end": 129, "lessons": [{"no": 16, "title": "三国鼎立", "kind": "lesson", "page": 92, "printed_end": 97, "subs": ["官渡之战", "赤壁之战", "魏蜀吴的建立及发展"]}, {"no": 17, "title": "西晋的短暂统一和北方各族的内迁", "kind": "lesson", "page": 98, "printed_end": 101, "subs": ["西晋的建立与统一", "八王之乱与西晋灭亡", "北方各族的内迁"]}, {"no": 18, "title": "东晋南朝政治和江南地区开发", "kind": "lesson", "page": 102, "printed_end": 106, "subs": ["东晋的兴亡", "南朝的政治", "江南地区的开发"]}, {"no": 19, "title": "北朝政治和北方民族大交融", "kind": "lesson", "page": 107, "printed_end": 112, "subs": ["淝水之战", "北魏孝文帝改革", "北朝政权更替", "北方地区的民族交融"]}, {"no": 20, "title": "三国两晋南北朝时期的科技与文化", "kind": "lesson", "page": 113, "printed_end": 118, "subs": ["贾思勰和《齐民要术》", "科学家祖冲之", "灿烂的文化"]}, {"no": 21, "title": "活动课 从考古发现看中华文明的起源", "kind": "activity", "page": 119, "printed_end": 129, "subs": []}], "unit_id": "hist-g7a-u4"}], "appendix": [{"name": "中国古代史大事年表（上）", "page": 124}], "stats": {"units": 4, "lessons": 21, "subs": 63, "appendix": 1, "extras": 2}, "_src": "text"}</script>
+<script id="data" type="application/json">{"book_id": "hist-g7a", "title": "义务教育教科书·中国历史 七年级上册", "units": [{"no": 1, "no_cn": "第一单元", "name": "史前时期：原始社会与中华文明的起源", "goals": ["了解元谋人、蓝田人、郧县人、北京人等古人类活动，知道我国是人类起源的重要地区，初步认识考古发掘成果是研究人类起源的重要依据。", "知道河姆渡、半坡等遗址，了解我国史前文化与社会的发展，认识我国是世界上农业起源地之一。"], "page": 2, "printed_end": 19, "lessons": [{"no": 1, "title": "远古时期的人类活动", "kind": "lesson", "page": 4, "printed_end": 8, "subs": ["我国境内的古人类", "北京人", "山顶洞人"]}, {"no": 2, "title": "原始农业与史前社会", "kind": "lesson", "page": 9, "printed_end": 14, "subs": ["农业的起源与定居生活", "河姆渡人与稻作农业", "的繁荣", "仰韶文化和大汶口文化"]}, {"no": 3, "title": "中华文明的起源", "kind": "lesson", "page": 15, "printed_end": 19, "subs": ["早期国家和文明的起源", "良渚古城与陶寺古城", "远古的传说"]}], "unit_id": "hist-g7a-u1"}, {"no": 2, "no_cn": "第二单元", "name": "夏商周时期：奴隶制王朝的更替和向封建社会的过渡", "goals": ["知道夏商西周奴隶制王朝的更替，了解西周分封制的作用。", "知道春秋争霸、战国七雄，以及商鞅变法等，了解这一时期的社会变革。"], "page": 20, "printed_end": 49, "lessons": [{"no": 4, "title": "夏商西周王朝的更替", "kind": "lesson", "page": 22, "printed_end": 27, "subs": ["夏朝的建立与“家天下”", "商朝的统治", "西周的兴衰"]}, {"no": 5, "title": "动荡变化中的春秋时期", "kind": "lesson", "page": 28, "printed_end": 32, "subs": ["王室衰微", "诸侯争霸", "春秋时期的经济发展"]}, {"no": 6, "title": "战国时期的社会变革", "kind": "lesson", "page": 33, "printed_end": 38, "subs": ["战国七雄", "商鞅变法", "战国时期的经济发展"]}, {"no": 7, "title": "百家争鸣", "kind": "lesson", "page": 39, "printed_end": 43, "subs": ["老子和《道德经》", "孔子和儒家学说", "百家争鸣"]}, {"no": 8, "title": "夏商周时期的科技与文化", "kind": "lesson", "page": 44, "printed_end": 49, "subs": ["天文、历法和医学", "甲骨文与青铜器", "《诗经》和楚辞"]}], "unit_id": "hist-g7a-u2", "extras": [{"id": "ex.hist-g7a-u2.1", "tag": "考古现场", "title": "甲骨文不是从书上传下来的，是从药材里认出来的", "body": "商代的字刻在龟甲和兽骨上，埋在地下三千多年。直到 1899 年，有人在中药铺的「龙骨」上看到整齐的刻痕，才认出这是商代的文字。甲骨文不是中国最早的文字符号，但它是今天还能读懂的汉字里最早的一批——我们写的「日」「月」「山」，形体和它一脉相承。", "ask": "照着「日」「月」「山」的甲骨文写一遍，说说古人为什么这么画。", "star": 2}]}, {"no": 3, "no_cn": "第三单元", "name": "秦汉时期：统一多民族封建国家的建立和巩固", "goals": ["知道秦朝统一、西汉与东汉的统治，认识统一多民族封建国家建立和巩固的历史意义。", "知道陈胜、吴广起义和黄巾起义，了解其在历史发展中的作用。"], "page": 50, "printed_end": 89, "lessons": [{"no": 9, "title": "秦统一中国", "kind": "lesson", "page": 52, "printed_end": 57, "subs": ["秦灭六国", "建立中央集权制度", "巩固统一的措施"]}, {"no": 10, "title": "秦末农民大起义", "kind": "lesson", "page": 58, "printed_end": 62, "subs": ["秦的暴政", "陈胜、吴广起义", "秦朝的灭亡"]}, {"no": 11, "title": "西汉建立和“文景之治”", "kind": "lesson", "page": 63, "printed_end": 66, "subs": ["楚汉之争与西汉建立", "汉高祖的休养生息政策", "“文景之治”"]}, {"no": 12, "title": "大一统王朝的巩固", "kind": "lesson", "page": 67, "printed_end": 72, "subs": ["削弱地方势力", "加强经济管控", "尊崇儒术", "北击匈奴"]}, {"no": 13, "title": "东汉的兴衰", "kind": "lesson", "page": 73, "printed_end": 77, "subs": ["东汉建立与“光武中兴”", "东汉中后期的政局动荡", "黄巾起义"]}, {"no": 14, "title": "丝绸之路的开通与经营西域", "kind": "lesson", "page": 78, "printed_end": 83, "subs": ["张骞通西域", "丝绸之路", "汉朝对西域的管理"]}, {"no": 15, "title": "秦汉时期的科技与文化", "kind": "lesson", "page": 84, "printed_end": 89, "subs": ["造纸术的发明", "医学、数学与农学的成就", "司马迁与《史记》", "道教和佛教"]}], "unit_id": "hist-g7a-u3", "extras": [{"id": "ex.hist-g7a-u3.1", "tag": "一字之差", "title": "纸不是蔡伦「发明」的，是他改好的", "body": "考古发现西汉时期已经有麻纸（如甘肃放马滩出土的纸），但粗糙、写不了字。东汉蔡伦用树皮、麻头、破布、旧渔网做原料，改进了造纸工艺，纸才便宜、好写、能量产。所以教材写的是「改进造纸术」，不是「发明」——一字之差，差了两百多年。", "ask": "找一张纸巾和一张作业纸，比一比谁更吸墨、谁的纤维更粗，想想原料和工艺差在哪。", "star": 2}]}, {"no": 4, "no_cn": "第四单元", "name": "三国两晋南北朝时期：政权分立与民族交融", "goals": ["知道三国鼎立、西晋统一，以及南北朝时期的政权更迭，理解政权分立下孕育着统一的趋势。", "了解人口迁徙、江南地区的开发，以及北魏孝文帝改革，认识这一时期民族交往交流交融的历史特点及对中华民族发展的意义。"], "page": 90, "printed_end": 129, "lessons": [{"no": 16, "title": "三国鼎立", "kind": "lesson", "page": 92, "printed_end": 97, "subs": ["官渡之战", "赤壁之战", "魏蜀吴的建立及发展"]}, {"no": 17, "title": "西晋的短暂统一和北方各族的内迁", "kind": "lesson", "page": 98, "printed_end": 101, "subs": ["西晋的建立与统一", "八王之乱与西晋灭亡", "北方各族的内迁"]}, {"no": 18, "title": "东晋南朝政治和江南地区开发", "kind": "lesson", "page": 102, "printed_end": 106, "subs": ["东晋的兴亡", "南朝的政治", "江南地区的开发"]}, {"no": 19, "title": "北朝政治和北方民族大交融", "kind": "lesson", "page": 107, "printed_end": 112, "subs": ["淝水之战", "北魏孝文帝改革", "北朝政权更替", "北方地区的民族交融"]}, {"no": 20, "title": "三国两晋南北朝时期的科技与文化", "kind": "lesson", "page": 113, "printed_end": 118, "subs": ["贾思勰和《齐民要术》", "科学家祖冲之", "灿烂的文化"]}, {"no": 21, "title": "活动课 从考古发现看中华文明的起源", "kind": "activity", "page": 119, "printed_end": 129, "subs": []}], "unit_id": "hist-g7a-u4"}], "appendix": [{"name": "中国古代史大事年表（上）", "page": 124}], "stats": {"units": 4, "lessons": 21, "subs": 64, "appendix": 1, "extras": 2}, "_src": "text"}</script>
 <script>
 /* ==========================================================================
    左栏公共导航 sideNav（D-258）
@@ -689,13 +686,16 @@ window.ExtraCards = (function () {
   var statItems = SCAN ? [['units','单元'],['lessons','课']]
                        : [['units','单元'],['lessons','课'],['subs','子目'],['appendix','附录']];
   /* 统计条与左栏的写法跟语文、物理、化学一致：数字在上面，标签在下面 */
-  statItems.forEach(function(p){
-    var s = el('div','stat');
-    s.appendChild(el('b', null, String(S[p[0]] || 0)));
-    s.appendChild(el('i', null, p[1]));
-    document.getElementById('stats').appendChild(s);
-  });
-  if (SCAN) document.getElementById('stats').appendChild(el('div','stat','<i>扫描版 · 子目未抽</i>'));
+  var statsBox = document.getElementById('stats');
+  if(statsBox){
+    statItems.forEach(function(p){
+      var s = el('div','stat');
+      s.appendChild(el('b', null, String(S[p[0]] || 0)));
+      s.appendChild(el('i', null, p[1]));
+      statsBox.appendChild(s);
+    });
+    if (SCAN) statsBox.appendChild(el('div','stat','<i>扫描版 · 子目未抽</i>'));
+  }
 
   var nav = document.getElementById('nav'), body = document.getElementById('body');
   var units = D.units || [];

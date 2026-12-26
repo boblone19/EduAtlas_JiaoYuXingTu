@@ -114,45 +114,43 @@ button { font-family: inherit; cursor: pointer; }
 .page-head .links a { color: var(--brand); }
 
 /* ==========================================================================
-   册页页头（D-258）：一册一页的所有科目都用这一块
+   册页 / 单元页页头：与节页顶栏（section_page.css 的 .topbar）同一副骨架
    --------------------------------------------------------------------------
-   左边：面包屑 / 科目 + 册次 / 一行说明；右边：统计条 + 错题本。
-   以前语文是 .hero 两栏、物理化学是自己写的 header{}，同一件事六套写法。
+   单行面包屑：品牌粗链接 / 版别·年级灰字 / 分隔 / 当前段；右侧弱化定位。
+   错题入口留在最右。原六格统计条已整体移除。
+   配色取自 math-g3a-1-1.html：品牌 15px/600 #1b1b1f，辅助段 13px #6a6a72，
+   分隔号 #c9c9d0，右侧弱化 12.5px #9a9aa2。
    ========================================================================== */
 .book-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.book-head .in {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 34px 20px 10px;
+  padding: 12px 28px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
 }
-.book-head .bh-main { min-width: 0; }
-.book-head .bh-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.book-head .links { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
-.book-head .links a { color: var(--brand); }
-.book-head h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: .5px; font-weight: 700; }
-.book-head h1 em { font-style: normal; color: var(--brand); }
-.book-head p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 62ch; }
+.book-head .home { font-size: 15px; font-weight: 600; color: #1b1b1f; }
+.book-head .home a { color: inherit; text-decoration: none; }
+.book-head .home a:hover { color: var(--brand); }
+.book-head .book, .book-head .cur { font-size: 13px; color: #6a6a72; }
+.book-head .sep { font-size: 13px; color: #c9c9d0; }
+.book-head .cur a { color: inherit; text-decoration: none; border-bottom: 1px dotted transparent; }
+.book-head .cur a:hover { color: var(--brand); border-bottom-color: var(--brand-line); }
+.book-head .right { margin-left: auto; font-size: 12.5px; color: #9a9aa2; }
+.book-head .bh-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 820px) {
-  .book-head { padding-top: 26px; }
-  .book-head .bh-side { align-items: flex-start; }
+  .book-head .in { gap: 10px; }
+  .book-head .right, .book-head .bh-side { margin-left: 0; }
 }
-
-/* 统计条：一条一个小方块，数字在上、标签在下（语文一直是这么写的） */
-.stats { display: flex; gap: 10px; flex-wrap: wrap; }
-.stat {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  padding: 10px 16px;
-  min-width: 92px;
-  box-shadow: var(--shadow);
-}
-.stat b { display: block; font-size: 22px; line-height: 1.2; }
-.stat i { font-style: normal; font-size: 12px; color: var(--muted); }
 
 /* ==========================================================================
    左栏目录（D-258）：组头可点收拢，组内是条目
@@ -454,7 +452,7 @@ button { font-family: inherit; cursor: pointer; }
   .quiz .tagline{margin-top:12px;font-size:13px;color:var(--dim);min-height:20px}
   .empty{color:var(--dim);font-size:14px}
   footer{max-width:var(--page-max);margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:12px}
-  .wb-slot{display:flex;gap:8px;margin-top:12px}
+  .wb-slot{display:flex;gap:8px;align-items:center}
   .wb-slot button{border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-deep);border-radius:999px;
                   padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}
   @media (max-width:820px){ aside{max-height:34vh} }
@@ -469,14 +467,15 @@ button { font-family: inherit; cursor: pointer; }
 </head>
 <body class="subj-en">
 <header class="book-head">
-  <div class="bh-main">
-    <div class="links"><a href="../index.html">← 英语 13 册</a> · <a href="../../index.html">全站首页</a></div>
-    <h1>英语 <em>五年级下册</em></h1>
-    <p>按单元看课文句子；练一练只有「排序」——这册书末词表只有按字母排的英文，没有中文释义，认词和填空都出不了题，排序只要英文句子，所以能用。</p>
-  </div>
-  <div class="bh-side">
-    <div class="stats" id="chips"></div>
-    <div class="wb-slot" id="wb-slot"></div>
+  <div class="in">
+    <b class="home"><a href="../index.html">英语</a></b>
+    <span class="book">五年级下册</span>
+    <span class="sep">/</span>
+    <span class="cur">英语 五年级下册</span>
+    <div class="right">按单元看课文句子；练一练只有「排序」——这册书末词表只有按字母排的英文，没有中文释义，认词和填空都出不了题，排序只要英文句子，所以能用。</div>
+    <div class="bh-side">
+      <div class="wb-slot" id="wb-slot"></div>
+    </div>
   </div>
 </header>
 <main>
@@ -1273,12 +1272,14 @@ var poolAll = [];
 DATA.units.forEach(function(u){ u.words.forEach(function(w){ if(w.zh) poolAll.push(w); }); });
 
 var chips = document.getElementById('chips');
-var chipRows = [['单元', DATA.units.length], ['课文句子', DATA.stats.sentences]];
-if(DATA.stats.words) chipRows.push(['单词', DATA.stats.words]);   // 没有词表的册不显示「0 单词」
-/* 数字在上、标签在下，跟语文、数学、物理、化学同一套 */
-chipRows.forEach(function(x){
-  var c = el('div','stat'); c.appendChild(el('b', null, String(x[1]))); c.appendChild(el('i', null, x[0])); chips.appendChild(c);
-});
+if(chips){
+  var chipRows = [['单元', DATA.units.length], ['课文句子', DATA.stats.sentences]];
+  if(DATA.stats.words) chipRows.push(['单词', DATA.stats.words]);   // 没有词表的册不显示「0 单词」
+  /* 数字在上、标签在下，跟语文、数学、物理、化学同一套 */
+  chipRows.forEach(function(x){
+    var c = el('div','stat'); c.appendChild(el('b', null, String(x[1]))); c.appendChild(el('i', null, x[0])); chips.appendChild(c);
+  });
+}
 
 var VIEW = 'text';
 var QT = 'word';          // 练一练的题型：认词 / 填空
