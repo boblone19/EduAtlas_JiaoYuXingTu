@@ -533,7 +533,7 @@ def main() -> None:
   </div>
   <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 全部 {search_n} 册</a></div>
   <div class="section-title" id="pri">小学 · 1–6 年级 · <b class="stg-n">{len(BOOKS)}</b> 册
-    <span class="quick">· 学一学 / 想一想 / 玩一玩 · 每课都能点</span>
+    <span class="quick">· <a href="chars.html">字词索引 · 按字查课文</a> · 学一学 / 想一想 / 玩一玩 · 每课都能点</span>
   </div>
   <div class="shelf">
 {cards}
