@@ -191,9 +191,104 @@ def _author_below(lines, i, y):
     return False
 
 
+def split_note_columns(lines):
+    """双栏注释在同一 y 上被并成一行 → 按「跨行复现的栏边界」拆回左右两栏。
+
+    四上 4.2 那一页的注释排成两栏，文本层同一个 y 把左右两栏的 run 收进一行，读出来是
+    「① 本文选自《山海经·北山经》，题目为 ③〔少女〕小女儿。」；三下 2.1、四下 6.1、
+    六上 2.1 同样。D-097 让 note 按条目接串之后，接的仍是这种左右交错的行，越接越乱。
+
+    判据不能只看「行内有多大的空白」——2 字宽左右的空白在词表、表格行、图里的竖排小字
+    都有（上一版就是按 2.2 字宽硬拆，把表格和竖排图注拆成一片碎字，整条撤销）。
+    这里的依据是**栏边界会跨行复现，而且右栏总是从一个圈号或〔〕词条起头**：
+    右栏每行起点 x 恒定（四上 4.2 是 0.561，六上 2.1 是 0.498），左栏的行起点却行行不同。
+    所以先只认「宽空白之后紧接一个圈号/〔」的位置，出现在 ≥3 行上才算栏边界；
+    认到边界之后，再把这一页所有 note 行在「空白 + 落在边界右侧」处拆开——右栏中途
+    换行的行（「树到四川宜宾这一段。」）不是圈号起头，也要一起拆，否则它还粘在左栏末尾。
+    """
+    notes = [ln for ln in (lines or [])
+             if ln.get("runs") and {r.get("k") for r in ln["runs"]} == {"note"}
+             and len(ln["runs"]) >= 2]
+    if not notes:
+        return lines
+    cw = max(((r.get("s") or 0.0) for ln in notes for r in ln["runs"]), default=0.0) * 1.25
+    if cw <= 0:
+        return lines
+    seen = {}
+    for ln in notes:
+        rs = sorted(ln["runs"], key=lambda r: r.get("x", 0.0))
+        for a, b in zip(rs, rs[1:]):
+            if (b.get("x", 0.0) - (a.get("x", 0.0) + a.get("w", 0.0))) >= 1.6 * cw:
+                if not re.match(r"^[①②③④⑤⑥⑦⑧⑨⑩〔【]", (b.get("t") or "").strip()):
+                    continue          # 只有「圈号/〔〕起头的新词条」才是栏的起头
+                key = round(b.get("x", 0.0), 3)
+                seen[key] = seen.get(key, 0) + 1
+    bounds = sorted(x for x, n in seen.items() if n >= 3)
+    if not bounds:
+        return lines
+    notes_id = {id(ln) for ln in notes}
+    out, part_id, nsplit = [], set(), 0
+    for ln in lines:
+        if id(ln) not in notes_id:
+            out.append(ln)
+            continue
+        rs = sorted(ln["runs"], key=lambda r: r.get("x", 0.0))
+        parts, cur = [], [rs[0]]
+        for a, b in zip(rs, rs[1:]):
+            gap = b.get("x", 0.0) - (a.get("x", 0.0) + a.get("w", 0.0))
+            # 落在边界右侧（不是「恰好等于边界」）：右栏自己折行时行首会缩进
+            on_bound = any(b.get("x", 0.0) >= bx - 0.02 for bx in bounds)
+            if gap >= 1.6 * cw and on_bound and "".join(r.get("t") or "" for r in cur).strip():
+                parts.append(cur)
+                cur = [b]
+            else:
+                cur.append(b)
+        parts.append(cur)
+        if len(parts) > 1:
+            nsplit += 1
+        for p in parts:
+            d = dict(ln)
+            d["runs"] = p
+            d["x"] = min(r.get("x", 0.0) for r in p)
+            d["w"] = max(r.get("x", 0.0) + r.get("w", 0.0) for r in p) - d["x"]
+            hh = [r.get("h", 0.0) for r in p if r.get("h")]
+            if hh:
+                d["h"] = sorted(hh)[len(hh) // 2]
+            for k in ("_txt", "_py", "_bubble"):
+                d.pop(k, None)
+            # 拆开后两栏还是「同一 y 左一截、右一截」的行行交错，按 y 排完接串会在两栏之间
+            # 来回跳、永远接不上。这里只记下「第几栏」，由 page_lines 排完 y 之后再按栏重排。
+            d["_col"] = sum(1 for bx in bounds if d["x"] >= bx - 0.02)
+            d["_splitnc"] = True
+            out.append(d)
+            part_id.add(id(d))
+    # 只拆出一两行说明不是「两栏注释」，是碰巧有个圈号落在宽空白后面（图注、表格都这样）
+    if nsplit < 3:
+        return lines
+    # 这一页的注释都是两栏排的：没被拆过的 note 行（单栏的图注、「注释」栏名）也要记下栏号，
+    # 否则它们夹在中间，把「连续一段注释」断成两截，栏序重排就排不整齐。
+    for ln in out:
+        if id(ln) in part_id or id(ln) not in notes_id:
+            continue
+        ln["_col"] = sum(1 for bx in bounds if ln.get("x", 0.0) >= bx - 0.02)
+        ln["_splitnc"] = True
+    return out
+
+
 def page_lines(pg):
     """一页 → 分类后的行列表（去掉页眉、把拼音行并进它下面那行）。"""
-    lines = sorted(pg["lines"], key=lambda l: l.get("y", 0.0))
+    lines = sorted(split_note_columns(pg["lines"]), key=lambda l: l.get("y", 0.0))
+    # 双栏注释拆开后按「先左栏整列、再右栏整列」重排（栏内保持 y 序），接串才接得成一栏
+    i = 0
+    while i < len(lines):
+        if not lines[i].get("_splitnc"):
+            i += 1
+            continue
+        j = i
+        while j < len(lines) and lines[j].get("_splitnc"):
+            j += 1
+        lines[i:j] = sorted(lines[i:j], key=lambda l: (l.get("_col", 0), l.get("y", 0.0)))
+        i = j
     out, i = [], 0
     while i < len(lines):
         ln = lines[i]
@@ -381,6 +476,8 @@ def line_obj(ln):
         kind = "big"
     obj = {"t": t, "segs": segs, "h": h, "x": ln.get("x", 0.0), "w": ln.get("w", 0.0),
            "y": ln.get("y", 0.0), "kind": kind}
+    if "_col" in ln:                 # 双栏注释拆出来的行：第几栏，供 group_rows 重排
+        obj["_col"] = ln["_col"]
     if bubble:
         obj["keep"] = True     # 旁批留在原位，不跟脚注一起挪节末
     if gaps:
@@ -720,7 +817,10 @@ def group_rows(rows):
         # 会被行距判据并进正文段落，读起来像课文里插了一句话。见到圈号就断开。
         if NOTE_START.match(r["t"].strip()):
             flush()
-            blocks.append((r["y"], r["x"], {"kind": "note", "rows": [r]}))
+            # 这里也要接管 note_cur：不接管的话，下一条注释的折行（「交界处。」）会接到
+            # 上一条的末尾去（六上 2.1 的 ②〔逶迤〕后面跟着 ③ 的尾巴）。
+            note_cur = {"kind": "note", "rows": [r]}
+            blocks.append((r["y"], r["x"], note_cur))
             continue
         if is_glyph_row(rows, i):
             flush()
@@ -746,7 +846,26 @@ def group_rows(rows):
     flush()
     flush_verse()
     blocks.sort(key=lambda p: (round(p[0], 3), p[1]))
-    return [b for _, _, b in blocks]
+    out = [b for _, _, b in blocks]
+
+    # 双栏注释拆开后，两栏的行 y 相同，按 (y, x) 排出来仍是「左截、右截、左截、右截」。
+    # 注释最后统一挪到节末注区，那里只按块的先后念，所以把每段连续的这类块按
+    # 「先左栏整列、再右栏整列」重排（栏内保持 y 序），读起来才是 ①②③… 一栏到底。
+    def _colof(b):
+        cols = {r.get("_col") for r in b["rows"]}
+        return cols.pop() if len(cols) == 1 else None
+
+    i = 0
+    while i < len(out):
+        if _colof(out[i]) is None:
+            i += 1
+            continue
+        j = i
+        while j < len(out) and _colof(out[j]) is not None:
+            j += 1
+        out[i:j] = sorted(out[i:j], key=lambda b: (_colof(b), b["rows"][0]["y"]))
+        i = j
+    return out
 
 
 TASK = re.compile(r"^(朗读课文|背诵课文|认识田字格|读一读|说一说|写一写|连一连|看图|和大人一起读|"
@@ -769,6 +888,11 @@ def finish_block(b):
     for r in rows:
         segs.extend(r["segs"])
     kind = b["kind"]
+    if kind == "note":
+        # 页眉页脚的页码（「3」、左右跨页并出来的「33」）在印字层也是 note，会排成一串
+        # 小灰字吊在节末。注释行不可能是纯数字，直接扔掉。
+        if re.fullmatch(r"\d{1,3}", re.sub(r"\s", "", "".join(r["t"] for r in rows))):
+            return None
     if kind in ("work", "author"):
         # 诗题与著者行：两行都短、都不该被生字条判据接管（见 poem_marks）
         return {"kind": kind, "segs": rows[0]["segs"], "t": rows[0]["t"]}
