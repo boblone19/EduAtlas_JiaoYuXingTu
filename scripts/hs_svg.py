@@ -149,11 +149,477 @@ S532 = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="im
 
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
-    for name, txt in (("t831.svg", fig831()), ("s18.svg", S18), ("s532.svg", S532)):
+    figs = [("t831.svg", fig831()), ("s18.svg", S18), ("s532.svg", S532)]
+    figs += c18_all()
+    for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
-        print("%-10s %6.1f KB" % (name, p.stat().st_size / 1024.0))
+        print("%-12s %6.1f KB" % (name, p.stat().st_size / 1024.0))
+
+
+# ================================================================= 第 18 章 · 散点与残差系列
+# 原始观测值全部取自节页正文的表格，不另行构造：
+#   表 8.1-1 成年人年龄与脂肪含量 14 组；表 8.2-1 父亲/儿子身高 14 组（残差见 8.2-2 的表）；
+#   表 8.2-3 胸径/树高 12 组；短跑纪录 1896–1968 共 8 组（含变换后的 x）。
+FATHER = [(174, 176), (170, 176), (173, 170), (169, 170), (182, 185), (172, 176), (180, 178),
+          (172, 174), (168, 170), (166, 168), (182, 178), (173, 172), (164, 165), (180, 182)]
+RESID_F = [1.057, 4.413, -4.104, -0.748, 3.345, 2.735, -1.977, 0.735, 0.091, -0.231,
+           -3.655, -2.104, -1.553, 2.023]
+DBH = [(18.1, 18.8), (20.1, 19.2), (22.2, 21.0), (24.4, 21.0), (26.0, 22.1), (28.3, 22.1),
+       (29.6, 22.4), (32.4, 22.6), (33.7, 23.0), (35.7, 24.3), (38.3, 23.9), (40.2, 24.7)]
+RESID_D = [-0.6, -0.7, 0.6, 0.1, 0.8, 0.2, 0.2, -0.3, -0.2, 0.6, -0.5, -0.2]
+SPRINT = [(1896, 11.80), (1912, 10.60), (1921, 10.40), (1930, 10.30), (1936, 10.20),
+          (1956, 10.10), (1960, 10.00), (1968, 9.95)]
+XFORM = [(0.00, 11.80), (2.83, 10.60), (3.26, 10.40), (3.56, 10.30), (3.71, 10.20),
+         (4.11, 10.10), (4.17, 10.00), (4.29, 9.95)]
+FAT = [(23, 9.5), (27, 17.8), (39, 21.2), (41, 25.9), (45, 27.5), (49, 26.3), (50, 28.2),
+       (53, 29.6), (54, 30.2), (56, 31.4), (57, 30.8), (58, 33.5), (60, 35.2), (61, 34.6)]
+
+W, H = 640, 376
+PX0, PX1, PY0, PY1 = 66, 596, 56, 300   # 绘图区（含浅蓝底）
+
+
+def _scatter(pts, xlim, ylim, xt, yt, xl, yl, lines=(), resid=None, formula=None,
+             color="#e2603c", bg="blue", r=4.2) -> str:
+    """通用散点图：浅蓝绘图区 + 横网格 + 轴箭头 + 可选的直线/残差竖线/公式标注。"""
+    def sx(x):
+        return PX0 + (x - xlim[0]) / float(xlim[1] - xlim[0]) * (PX1 - PX0)
+
+    def sy(y):
+        return PY1 - (y - ylim[0]) / float(ylim[1] - ylim[0]) * (PY1 - PY0)
+
+    grid = "".join('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f"/>' % (PX0, sy(v), PX1, sy(v))
+                   for v in yt)
+    ytxt = "".join('<text x="%d" y="%.1f" text-anchor="end">%s</text>' % (PX0 - 10, sy(v) + 6.5, v)
+                   for v in yt)
+    xtxt = "".join('<text x="%.1f" y="%d" text-anchor="middle">%s</text>' % (sx(v), PY1 + 26, v)
+                   for v in xt)
+
+    dots = "".join('<circle cx="%.1f" cy="%.1f" r="%.1f"/>' % (sx(x), sy(y), r) for x, y in pts)
+
+    seg = []
+    for ln in lines:
+        seg.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%.1f"%s/>'
+                   % (sx(ln[0]), sy(ln[1]), sx(ln[2]), sy(ln[3]), ln[4], ln[5],
+                      ' stroke-dasharray="6 5"' if len(ln) > 6 and ln[6] else ""))
+    resid_svg = ""
+    if resid:
+        b0, b1 = resid
+        resid_svg = "".join(
+            '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#e0483c" stroke-width="1.6"/>'
+            % (sx(x), sy(y), sx(x), sy(b0 + b1 * x)) for x, y in pts)
+    fx = ""
+    if formula:
+        txt, ax, ay = formula
+        fx = ('<text x="%.1f" y="%.1f" font-family="Times New Roman, serif" '
+              'font-style="italic" font-size="17" fill="#111">%s</text>' % (sx(ax), sy(ay), txt))
+
+    panel = ('<rect x="%d" y="%d" width="%d" height="%d" fill="#d8eaf8"/>'
+             % (PX0, PY0, PX1 - PX0, PY1 - PY0)) if bg == "blue" else ""
+    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %(w)d %(h)d" role="img">
+  <rect width="%(w)d" height="%(h)d" fill="#fff"/>
+  %(panel)s
+  <g stroke="#94a3ad" stroke-width="1">%(grid)s</g>
+  <g stroke="#1a1a1a" stroke-width="1.6" fill="none">
+    <line x1="%(PX0)d" y1="%(PY1)d" x2="%(PX0)d" y2="44"/>
+    <line x1="48" y1="%(PY1)d" x2="612" y2="%(PY1)d"/>
+    <path d="M%(PX0)d 52 l-5 10 h10 z" fill="#1a1a1a" stroke="none"/>
+    <path d="M604 %(PY1)d l10 -5 v10 z" fill="#1a1a1a" stroke="none"/>
+  </g>
+  <g font-family="SimSun, 宋体, serif" font-size="19" fill="#1a1a1a">
+    %(ytxt)s
+    %(xtxt)s
+    <text x="%(PX0)d" y="36" font-size="21">%(yl)s</text>
+    <text x="%(xlx).1f" y="%(xly).1f" text-anchor="end" font-size="20"
+          stroke="#fff" stroke-width="3.5" paint-order="stroke">%(xl)s</text>
+  </g>
+  %(resid)s
+  <g fill="%(color)s">%(dots)s</g>
+  %(seg)s
+  %(fx)s
+</svg>
+""" % {"w": W, "h": H, "panel": panel, "grid": grid, "ytxt": ytxt, "xtxt": xtxt,
+       "PX0": PX0, "PY1": PY1, "yl": yl, "xl": xl, "xlx": PX1, "xly": PY1 + 54,
+       "resid": resid_svg,
+       "dots": dots, "seg": "".join(seg), "fx": fx, "color": color}
+
+
+F_XT = [160, 165, 170, 175, 180, 185]
+F_YT = [160, 165, 170, 175, 180, 185, 190]
+D_XT = [15, 20, 25, 30, 35, 40, 45]
+D_YT = [16, 18, 20, 22, 24, 26]
+S_XT = [1890, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970]
+S_YT = [9.5, 10.0, 10.5, 11.0, 11.5, 12.0]
+
+
+def c18_all():
+    """第 18 章 15 张图（散点 / 直线 / 残差），返回 (文件名, svg) 列表。"""
+    out = []
+    out.append(("t811.svg", _scatter(
+        FAT, (14, 66), (0, 42), [15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65], [0, 5, 10, 15, 20, 25, 30, 35, 40],
+        "年龄/岁", "脂肪含量/%", color="#d81b60", bg="white")))
+
+    out.append(("t821.svg", _scatter(FATHER, (160, 186), (160, 191), F_XT, F_YT,
+                                     "父亲身高/cm", "儿子身高/cm")))
+    out.append(("t822.svg", _scatter(FATHER, (160, 186), (160, 191), F_XT, F_YT,
+                                     "父亲身高/cm", "儿子身高/cm",
+                                     lines=[(165, 166, 182, 185, "#1b8fe0", 2.2)])))
+    out.append(("t823.svg", _scatter(FATHER, (160, 186), (160, 191), F_XT, F_YT,
+                                     "父亲身高/cm", "儿子身高/cm",
+                                     lines=[(164, 162, 183, 186, "#1b8fe0", 2.2)])))
+    out.append(("t824.svg", _scatter(FATHER, (160, 186), (160, 191), F_XT, F_YT,
+                                     "父亲身高/cm", "儿子身高/cm",
+                                     lines=[(163, 171, 183, 179, "#1a1a1a", 2.0),
+                                            (164, 167.5, 182.5, 184, "#1b8fe0", 2.2),
+                                            (164, 165.5, 182, 185.5, "#e5007d", 2.2)])))
+    out.append(("t825.svg", _scatter(FATHER, (160, 186), (160, 191), F_XT, F_YT,
+                                     "父亲身高/cm", "儿子身高/cm",
+                                     lines=[(164, 166, 182, 184, "#1b8fe0", 2.2)],
+                                     resid=(28.957, 0.839))))
+    out.append(("t826.svg", _scatter(FATHER, (160, 186), (160, 191), F_XT, F_YT,
+                                     "父亲身高/cm", "儿子身高/cm",
+                                     lines=[(164, 166.5, 182, 181.7, "#1b8fe0", 2.2)],
+                                     formula=("y=0.839x+28.957", 165, 172))))
+    out.append(("t827.svg", _scatter(
+        [(FATHER[i][0], RESID_F[i]) for i in range(len(FATHER))],
+        (160, 186), (-5, 5.4), F_XT, [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5],
+        "父亲身高/cm", "残差/cm")))
+
+    out.append(("t829.svg", _scatter(DBH, (15, 46), (16, 26.6), D_XT, D_YT,
+                                     "胸径/cm", "树高/m")))
+    out.append(("t8210.svg", _scatter(DBH, (15, 46), (16, 26.6), D_XT, D_YT,
+                                      "胸径/cm", "树高/m",
+                                      lines=[(18, 19.3, 41, 25.1, "#1b8fe0", 2.2)],
+                                      formula=("h=0.249 3d+14.84", 29.2, 19.1))))
+    out.append(("t8211.svg", _scatter(
+        [(DBH[i][0], RESID_D[i]) for i in range(len(DBH))],
+        (15, 46), (-1.05, 1.05), D_XT, [-1.0, -0.5, 0.0, 0.5, 1.0],
+        "胸径/cm", "残差/m")))
+
+    out.append(("t8212.svg", _scatter(SPRINT, (1890, 1978), (9.5, 12.1), S_XT, S_YT,
+                                      "年份", "纪录/s", color="#1a1a1a", r=3.6)))
+    out.append(("t8213.svg", _scatter(SPRINT, (1890, 1978), (9.5, 12.1), S_XT, S_YT,
+                                      "年份", "纪录/s", color="#1a1a1a", r=3.6,
+                                      lines=[(1896, 11.42, 1972, 9.92, "#e5007d", 2.0)])))
+    out.append(("t8214.svg", _scatter(XFORM, (-0.2, 5), (9.5, 12.1), [0, 1, 2, 3, 4, 5], S_YT,
+                                      "x", "Y/s", color="#1a1a1a", r=3.6)))
+    out.append(("t8215.svg", _scatter(XFORM, (-0.2, 5), (9.5, 12.1), [0, 1, 2, 3, 4, 5], S_YT,
+                                      "x", "Y/s", color="#1a1a1a", r=3.6,
+                                      lines=[(-0.2, 11.62, 4.4, 9.86, "#e5007d", 2.0)])))
+    out += c18_rest()
+    return out
+
+
+# ------------------------------------------------------------- 子图工具：十字轴 / L 形轴小图
+def _sub(ox, oy, w, h, xlim, ylim, xt, yt, pts, fill="#d81b60", r=3.2, fs=15,
+         panel="#d8eaf8", mode="cross", xl=None, yl=None, num=True, O=True,
+         dot_alpha=None, grid=None, style="math"):
+    """在 (ox,oy,w,h) 区域里画一张小散点图（十字轴或 L 形轴），返回 svg 片段。"""
+    ix0, ix1 = ox + (52 if style == "data" else 40), ox + w - 24
+    iy0, iy1 = oy + 32, oy + h - 26
+
+    def sx(x):
+        return ix0 + (x - xlim[0]) / float(xlim[1] - xlim[0]) * (ix1 - ix0)
+
+    def sy(y):
+        return iy1 - (y - ylim[0]) / float(ylim[1] - ylim[0]) * (iy1 - iy0)
+
+    p = ['<rect x="%d" y="%d" width="%d" height="%d" fill="%s"/>' % (ox, oy, w, h, panel)]
+    if grid:
+        p.append('<g stroke="#94a3ad" stroke-width="1">%s</g>' % "".join(
+            '<line x1="%d" y1="%.1f" x2="%d" y2="%.1f"/>' % (ix0, sy(v), ix1, sy(v)) for v in grid))
+
+    if mode == "cross":
+        cy, cx = sy(0), sx(0)
+        p.append('<g stroke="#1a1a1a" stroke-width="1.5" fill="none">'
+                 '<line x1="%d" y1="%.1f" x2="%d" y2="%.1f"/>'
+                 '<line x1="%.1f" y1="%d" x2="%.1f" y2="%d"/>'
+                 '<path d="M%d %.1f l10 -4.5 v9 z" fill="#1a1a1a" stroke="none"/>'
+                 '<path d="M%.1f %d l-4.5 -10 h9 z" fill="#1a1a1a" stroke="none"/>'
+                 '</g>' % (ix0 - 10, cy, ix1 + 16, cy, cx, iy1 + 10, cx, iy0 - 14,
+                           ix1 + 8, cy, cx, iy0 - 6))
+    else:
+        p.append('<g stroke="#1a1a1a" stroke-width="1.5" fill="none">'
+                 '<line x1="%d" y1="%d" x2="%d" y2="%d"/>'
+                 '<line x1="%d" y1="%d" x2="%d" y2="%d"/>'
+                 '<path d="M%d %d l10 -4.5 v9 z" fill="#1a1a1a" stroke="none"/>'
+                 '<path d="M%d %d l-4.5 -10 h9 z" fill="#1a1a1a" stroke="none"/>'
+                 '</g>' % (ix0, iy1, ix1 + 16, iy1, ix0, iy1, ix0, iy0 - 14,
+                           ix1 + 8, iy1, ix0, iy0 - 6))
+
+    # 刻度 + 数字
+    tk = []
+    for v in xt:
+        if mode == "cross":
+            tk.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>'
+                      % (sx(v), sy(0) - 6, sx(v), sy(0) + 6))
+            if num:
+                tk.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="%d">%s</text>'
+                          % (sx(v), sy(0) + 26, fs, v))
+        else:
+            tk.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d"/>' % (sx(v), iy1, sx(v), iy1 + 7))
+            if num:
+                tk.append('<text x="%.1f" y="%d" text-anchor="middle" font-size="%d">%s</text>'
+                          % (sx(v), iy1 + 26, fs, v))
+    for v in yt:
+        if mode == "cross":
+            tk.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>'
+                      % (sx(0) - 6, sy(v), sx(0) + 6, sy(v)))
+            if num:
+                tk.append('<text x="%.1f" y="%.1f" text-anchor="end" font-size="%d">%s</text>'
+                          % (sx(0) - 10, sy(v) + 5, fs, v))
+        else:
+            tk.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f"/>' % (ix0 - 7, sy(v), ix0, sy(v)))
+            if num:
+                tk.append('<text x="%d" y="%.1f" text-anchor="end" font-size="%d">%s</text>'
+                          % (ix0 - 11, sy(v) + 5, fs, v))
+    p.append('<g stroke="#1a1a1a" stroke-width="1.3">%s</g>' % "".join(
+        s for s in tk if s.startswith("<line")))
+    p.append('<g font-family="SimSun, 宋体, serif" fill="#1a1a1a">%s</g>' % "".join(
+        s for s in tk if s.startswith("<text")))
+
+    if mode == "cross" and O:
+        p.append('<text x="%.1f" y="%.1f" font-family="Times New Roman, serif" font-style="italic"'
+                 ' font-size="%d" fill="#1a1a1a">O</text>' % (sx(0) + 12, sy(0) + 26, fs))
+    if xl:
+        if style == "math":
+            p.append('<text x="%d" y="%.1f" font-family="Times New Roman, serif" font-style="italic"'
+                     ' font-size="%d" fill="#1a1a1a">%s</text>'
+                     % (ix1 + 14, (sy(0) if mode == "cross" else iy1) + 7, fs + 1, xl))
+        else:
+            p.append('<text x="%d" y="%.1f" text-anchor="end" font-family="SimSun, 宋体, serif"'
+                     ' font-size="%d" fill="#1a1a1a" stroke="#fff" stroke-width="3.5"'
+                     ' paint-order="stroke">%s</text>' % (ix1 - 4, iy1 - 20, fs, xl))
+    if yl:
+        if style == "math":
+            p.append('<text x="%.1f" y="%d" text-anchor="end" font-family="Times New Roman, serif"'
+                     ' font-style="italic" font-size="%d" fill="#1a1a1a">%s</text>'
+                     % (sx(0) - 7 if mode == "cross" else ix0 + 2, iy0 - 3, fs + 1, yl))
+        else:
+            p.append('<text transform="translate(%d,%.1f) rotate(-90)" text-anchor="middle"'
+                     ' font-family="SimSun, 宋体, serif" font-size="%d" fill="#1a1a1a">%s</text>'
+                     % (ox + 15, (oy + h) / 2.0, fs, yl))
+
+    dot_svg = []
+    for (x, y) in pts:
+        dot_svg.append('<circle cx="%.1f" cy="%.1f" r="%.1f"/>' % (sx(x), sy(y), r))
+    op = ' fill-opacity="%s"' % dot_alpha if dot_alpha else ""
+    p.append('<g fill="%s"%s>%s</g>' % (fill, op, "".join(dot_svg)))
+    return "".join(p)
+
+
+def _wrap(w, h, body, bg="#fff"):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img">'
+            '<rect width="%d" height="%d" fill="%s"/>%s</svg>' % (w, h, w, h, bg, body))
+
+
+def _cloud(n, xlim, ylim, slope, seed, noise=0.28, lo=None, hi=None):
+    """确定性点云：x 在 [lo,hi] 均匀，y 沿一条直线加噪声（用于"形态示意"类插图）。"""
+    import random
+    rnd = random.Random(seed)
+    lo = xlim[0] + (xlim[1] - xlim[0]) * 0.08 if lo is None else lo
+    hi = xlim[1] - (xlim[1] - xlim[0]) * 0.08 if hi is None else hi
+    m = (ylim[1] - ylim[0]) * 0.05
+    pts = []
+    for i in range(n):
+        x = lo + (hi - lo) * (i + 0.5) / n + rnd.uniform(-0.35, 0.35) * (hi - lo) / n
+        y = (ylim[0] + ylim[1]) / 2.0 + slope * (x - (lo + hi) / 2.0)
+        y += rnd.gauss(0, noise * (ylim[1] - ylim[0]))
+        pts.append((x, max(ylim[0] + m, min(ylim[1] - m, y))))
+    return pts
+
+
+def c18_rest():
+    """第 18 章剩余 12 张：带坐标的示意散点、数据图、曲线拟合图。"""
+    out = []
+
+    # 图 8.1-3：含离群点的散点（点位置按原图读出）
+    out.append(("t813.svg", _wrap(630, 340, _sub(
+        0, 0, 630, 340, (-33, 17), (-21, 12), [-30, -25, -20, -15, -10, -5, 0, 5, 10, 15],
+        [-20, -15, -10, -5, 0, 5, 10],
+        [(-27, -18), (-21.5, -9.5), (-9, -6), (-7.5, -2.5), (-6, 0.3), (-3.5, 0.5), (0.7, 0.3),
+         (3.2, 2.2), (4.8, 2.6), (6.5, 4.2), (7.8, 3.7), (9.5, 6.2), (11.5, 8.0), (13.5, 7.4)],
+        r=4.0, fs=17, xl="x", yl="y"))))
+
+    # 图 8.1-6：居民年收入与 A 商品销售额（表 8.1-2 十个年度）
+    out.append(("t816.svg", _scatter(
+        [(32.2, 25.0), (31.1, 30.0), (32.9, 34.0), (35.8, 37.0), (37.1, 39.0),
+         (38.0, 41.0), (39.0, 42.0), (43.0, 44.0), (44.6, 48.0), (46.0, 51.0)],
+        (29, 50), (20, 56), [30, 35, 40, 45, 50], [20, 25, 30, 35, 40, 45, 50, 55],
+        "居民年收入/亿元", "A 商品销售额/万元", color="#e2603c", bg="white", r=4.0)))
+
+    # 图 8.1-7：体重、臂展分别对身高（表 8.1-3 共 25 人）
+    W25 = [(173, 55), (179, 71), (175, 52), (179, 62), (182, 82), (173, 63), (180, 55),
+           (170, 81), (169, 54), (177, 54), (177, 59), (178, 67), (174, 56), (166, 66),
+           (176, 61), (176, 49), (175, 60), (169, 48), (184, 86), (169, 58), (182, 54),
+           (171, 58), (177, 61), (173, 58), (173, 51)]
+    A25 = [(173, 169), (179, 170), (175, 172), (179, 177), (182, 174), (173, 166), (180, 174),
+           (170, 169), (169, 166), (177, 176), (177, 170), (178, 174), (174, 170), (166, 161),
+           (176, 166), (176, 165), (175, 173), (169, 162), (184, 189), (169, 164), (182, 170),
+           (171, 164), (177, 173), (173, 165), (173, 169)]
+    body = _sub(0, 0, 470, 420, (164, 187), (45, 90), [165, 170, 175, 180, 185], [45, 55, 65, 75, 85],
+                W25, r=3.2, fs=15, xl="身高/cm", yl="体重/kg", mode="L", style="data")
+    body += _sub(490, 0, 470, 420, (164, 187), (158, 192), [165, 170, 175, 180, 185],
+                 [160, 170, 180, 190], A25, r=3.2, fs=15, xl="身高/cm", yl="臂展/cm", mode="L",
+                 style="data")
+    out.append(("t817.svg", _wrap(960, 420, body)))
+
+    # 图 8.1-2：正相关 / 负相关 / 不相关 三小图
+    body = ""
+    for i, (slope, seed) in enumerate(((1.0, 11), (-1.0, 12), (0.0, 13))):
+        body += _sub(i * 333, 0, 333, 300, (0, 14), (0, 14), [0, 2, 4, 6, 8, 10, 12, 14],
+                     [0, 2, 4, 6, 8, 10, 12, 14],
+                     _cloud(13, (0, 14), (0, 14), slope, seed, noise=0.10),
+                     r=3.0, fs=13, mode="L",
+                     xl="x" if i == 2 else None, yl="y" if i == 0 else None)
+        body += ('<text x="%d" y="332" text-anchor="middle" font-family="SimSun, 宋体, serif"'
+                 ' font-size="16" fill="#1a1a1a">（%d）</text>' % (i * 333 + 166, i + 1))
+    out.append(("t812.svg", _wrap(1000, 345, body)))
+
+    # 图 8.1-4：正相关 / 负相关 两小图（十字轴，无刻度数字）
+    body = ""
+    for i, (slope, seed) in enumerate(((0.70, 21), (-0.70, 22))):
+        body += _sub(i * 360, 0, 360, 330, (-5.4, 5.4), (-5.4, 5.4), [-4, -2, 0, 2, 4],
+                     [-4, -2, 0, 2, 4], _cloud(13, (-5, 5), (-5, 5), slope, seed, noise=0.11),
+                     r=3.2, fs=14, num=False, xl="x", yl="y")
+        body += ('<text x="%d" y="362" text-anchor="middle" font-family="SimSun, 宋体, serif"'
+                 ' font-size="16" fill="#1a1a1a">（%d）</text>' % (i * 360 + 180, i + 1))
+    out.append(("t814.svg", _wrap(720, 376, body)))
+
+    # 图 8.1-5：四小图带样本相关系数
+    body = ""
+    conf = [(0.62, 31, "r≈0.97", 0.075), (-0.62, 32, "r≈-0.85", 0.14),
+            (0.20, 33, "r≈0.24", 0.42), (-0.05, 34, "r≈-0.05", 0.46)]
+    for i, (slope, seed, lab, noise) in enumerate(conf):
+        ox, oy = (i % 2) * 430, (i // 2) * 350
+        body += _sub(ox, oy, 420, 310, (-4, 4), (-4, 4), [-3, -2, -1, 0, 1, 2, 3],
+                     [-3, -2, -1, 0, 1, 2, 3],
+                     _cloud(22, (-4, 4), (-4, 4), slope, seed, noise=noise),
+                     r=3.0, fs=13, num=False, panel="#d8eaf8")
+        body += ('<text x="%d" y="%d" text-anchor="middle" font-family="Times New Roman, serif"'
+                 ' font-size="15" fill="#1a1a1a" font-style="italic">%s</text>'
+                 % (ox + 210, oy + 336, lab))
+    out.append(("t815.svg", _wrap(860, 700, body)))
+
+    # 题 8.1 第 1 题：四小图判读
+    shapes = [(0.75, 41, 0.10), (-0.75, 42, 0.10), (0.0, 43, 0.70), (-0.15, 44, 0.40)]
+    body = ""
+    for i, (slope, seed, noise) in enumerate(shapes):
+        ox, oy = (i % 2) * 340, (i // 2) * 300
+        body += _sub(ox, oy, 330, 280, (-3, 2), (-2, 2), [-3, -2, -1, 0, 1, 2], [-2, -1, 0, 1, 2],
+                     _cloud(15, (-3, 2), (-2, 2), slope, seed, noise=noise), r=3.0, fs=13)
+        body += ('<text x="%d" y="%d" text-anchor="middle" font-family="SimSun, 宋体, serif"'
+                 ' font-size="15" fill="#1a1a1a">（%d）</text>' % (ox + 165, oy + 300, i + 1))
+    out.append(("t8x1.svg", _wrap(680, 600, body)))
+
+    # 复习参考题 8 第 2 题：四小图
+    shapes = [(-0.8, 51, 0.09), (-0.75, 52, 0.24), (0.0, 53, 0.62), (0.72, 54, 0.11)]
+    body = ""
+    for i, (slope, seed, noise) in enumerate(shapes):
+        ox, oy = (i % 2) * 340, (i // 2) * 300
+        body += _sub(ox, oy, 330, 280, (0, 10), (0, 10), [0, 2, 4, 6, 8, 10], [0, 2, 4, 6, 8, 10],
+                     _cloud(16, (0, 10), (0, 10), slope, seed, noise=noise), r=3.0, fs=13,
+                     xl="x" if i % 2 else None, yl="y" if i == 0 else None, mode="L")
+        body += ('<text x="%d" y="%d" text-anchor="middle" font-family="SimSun, 宋体, serif"'
+                 ' font-size="15" fill="#1a1a1a">（%d）</text>' % (ox + 165, oy + 300, i + 1))
+    out.append(("t8q2.svg", _wrap(680, 600, body)))
+
+    # 图 8.2-8：残差图的四种典型形态（米色底，无刻度）
+    body = ""
+    p1 = _cloud(45, (0, 10), (-3, 3), 0.0, 61, noise=0.14)
+    p2 = [(x, y * (0.15 + 0.075 * x)) for (x, y) in _cloud(45, (0, 10), (-3, 3), 0.0, 62,
+                                                           noise=0.34)]
+    p3 = [(x, -0.085 * (x - 5) ** 2 + 0.55 * y) for (x, y) in _cloud(45, (0, 10), (-3, 3), 0.0,
+                                                                     63, noise=0.30)]
+    p4 = _cloud(45, (0, 10), (-3, 3), 0.0, 64, noise=0.14) + [(1.6, -2.6), (7.2, 2.7), (9.1, -2.4)]
+    sets = [(p1, "（1）"), (p2, "（2）"), (p3, "（3）"), (p4, "（4）")]
+    for i, (pts, lab) in enumerate(sets):
+        ox, oy = (i % 2) * 430, (i // 2) * 320
+        body += _sub(ox, oy, 420, 300, (0, 10), (-3, 3), [0, 5, 10], [-3, 0, 3], pts,
+                     r=2.4, fs=12, num=False, panel="#f6f1e4", mode="L", style="data",
+                     yl="残差" if i % 2 == 0 else None, xl="观测时间" if i >= 2 else None)
+        body += ('<text x="%d" y="%d" text-anchor="middle" font-family="SimSun, 宋体, serif"'
+                 ' font-size="15" fill="#1a1a1a">%s</text>' % (ox + 210, oy + 322, lab))
+    out.append(("t828.svg", _wrap(860, 680, body)))
+
+    # 复习参考题 8 第 2 题后的残差散点
+    out.append(("r8q2.svg", _wrap(560, 360, _sub(
+        0, 0, 560, 360, (-0.3, 3.3), (-3, 3), [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
+        [-3, -2, -1, 0, 1, 2, 3], _cloud(40, (0, 3.0), (-2.2, 2.2), 0.0, 71, noise=0.30),
+        fill="#f06292", r=2.2, fs=15, mode="cross", dot_alpha="0.55", xl="x", yl="残差"))))
+
+    # 图 8.2-16 / 8.2-17：直线模型与对数模型的比较
+    T20 = [1896, 1912, 1921, 1930, 1936, 1956, 1960, 1968, 1983, 1988,
+           1991, 1991, 1994, 1996, 1999, 2005, 2007, 2008, 2008, 2009]
+    Y20 = [11.80, 10.60, 10.40, 10.30, 10.20, 10.10, 10.00, 9.95, 9.93, 9.92,
+           9.90, 9.86, 9.85, 9.84, 9.79, 9.77, 9.74, 9.72, 9.69, 9.58]
+    n14 = 14
+    mt = sum(T20[:n14]) / float(n14)
+    my = sum(Y20[:n14]) / float(n14)
+    sb = sum((T20[i] - mt) * (Y20[i] - my) for i in range(n14)) / \
+        sum((T20[i] - mt) ** 2 for i in range(n14))
+    sa = my - sb * mt                      # ① 关于 t 的线性经验回归
+
+    def _curve(fn, x0, x1, n=90):
+        return " ".join("%.1f,%.1f" % (mx(xx), myy(fn(xx))) for xx in
+                        [x0 + (x1 - x0) * i / float(n) for i in range(n + 1)])
+
+    ix0, ix1, iy1, iy0 = 70, 600, 300, 56
+
+    def mx(t):
+        return ix0 + (t - 1890) / float(2014 - 1890) * (ix1 - ix0)
+
+    def myy(y):
+        return iy1 - (y - 9.5) / float(12.1 - 9.5) * (iy1 - iy0)
+
+    def _base(extra):
+        s = ['<rect x="%d" y="%d" width="%d" height="%d" fill="#d8eaf8"/>'
+             % (ix0, iy0, ix1 - ix0, iy1 - iy0)]
+        s.append('<g stroke="#94a3ad" stroke-width="1">%s</g>' % "".join(
+            '<line x1="%d" y1="%.1f" x2="%d" y2="%.1f"/>' % (ix0, myy(v), ix1, myy(v))
+            for v in [9.5, 10.0, 10.5, 11.0, 11.5, 12.0]))
+        s.append('<g stroke="#1a1a1a" stroke-width="1.4" fill="none">'
+                 '<line x1="%d" y1="%d" x2="%d" y2="%d"/><line x1="%d" y1="%d" x2="%d" y2="%d"/>'
+                 '<path d="M%d %d l10 -4.5 v9 z" fill="#1a1a1a" stroke="none"/>'
+                 '<path d="M%d %d l-4.5 -10 h9 z" fill="#1a1a1a" stroke="none"/></g>'
+                 % (ix0, iy1, ix1 + 18, iy1, ix0, iy1, ix0, iy0 - 14,
+                    ix1 + 10, iy1, ix0, iy0 - 6))
+        s.append('<g font-family="SimSun, 宋体, serif" font-size="17" fill="#1a1a1a">%s</g>'
+                 % "".join('<text x="%d" y="%.1f" text-anchor="end">%s</text>'
+                           % (ix0 - 8, myy(v) + 6, v) for v in
+                           [9.5, 10.0, 10.5, 11.0, 11.5, 12.0]))
+        s.append('<g font-family="SimSun, 宋体, serif" font-size="17" fill="#1a1a1a">%s</g>'
+                 % "".join('<text x="%.1f" y="%d" text-anchor="middle">%s</text>'
+                           % (mx(v), iy1 + 24, v) for v in
+                           [1890, 1910, 1930, 1950, 1970, 1990, 2010]))
+        s.append('<text x="%d" y="38" font-family="Times New Roman, serif" font-style="italic"'
+                 ' font-size="19" fill="#1a1a1a">Y</text>' % (ix0 + 12))
+        s.append('<text x="%d" y="38" font-family="SimSun, 宋体, serif" font-size="18"'
+                 ' fill="#1a1a1a">/s</text>' % (ix0 + 28))
+        s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif"'
+                 ' font-style="italic" font-size="19" fill="#1a1a1a">t</text>' % (ix1 + 24, iy1 + 24))
+        s.append(extra)
+        return "".join(s)
+
+    red = ('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#e5007d" stroke-width="2"/>'
+           % (mx(1896), myy(sa + sb * 1896), mx(1972), myy(sa + sb * 1972)))
+    blue = ('<polyline points="%s" fill="none" stroke="#1b8fe0" stroke-width="2.6"/>'
+            % _curve(lambda t: -0.4264398 * __import__("math").log(t - 1895) + 11.8012653,
+                     1896, 2010))
+    dots = "".join('<circle cx="%.1f" cy="%.1f" r="3.3"/>' % (mx(T20[i]), myy(Y20[i]))
+                   for i in range(n14))
+    green = "".join('<circle cx="%.1f" cy="%.1f" r="3.3" fill="#1a9e4b"/>'
+                    % (mx(T20[i]), myy(Y20[i])) for i in range(8, 20))
+    black8 = "".join('<circle cx="%.1f" cy="%.1f" r="3.3"/>' % (mx(T20[i]), myy(Y20[i]))
+                     for i in range(8))
+
+    out.append(("t8216.svg", _wrap(640, 340, _base(
+        blue + red + '<g fill="#1a1a1a">' + dots + '</g>'))))
+    out.append(("t8217.svg", _wrap(640, 340, _base(
+        blue + red + '<g fill="#1a1a1a">' + black8 + '</g>' + green))))
+    return out
 
 
 if __name__ == "__main__":
     main()
+

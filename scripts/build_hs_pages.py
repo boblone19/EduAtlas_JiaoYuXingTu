@@ -41918,7 +41918,7 @@ def _body1811b2(blocks):
          "叫做<b>散点图</b>（scatter plot）．")
     raw('<div style="display:flex;gap:16px;align-items:flex-start;margin:1em 0 1.2em">'
         '<figure class="fig" style="width:60%;margin:0">'
-        '<img src="img/t811.png" alt="教材插图">'
+        '<img src="img/t811.svg" alt="教材插图">'
         '<p class="figcap">图 8.1-1</p></figure>'
         '<aside class="note" style="float:none;flex:1;margin:1.4em 0 0">'
         '<p style="text-indent:0;text-align:left;margin:0">利用统计软件画散点图，有些'
@@ -41946,7 +41946,7 @@ def _body1811b2(blocks):
          "直线附近，说明这两个变量具有相关性，但不是线性相关；类似地，图（2）中的散点"
          "落在一条折线附近，这两个变量也具有相关性，但它们既不是正相关，也不是负相关；"
          "图（3）中的散点杂乱无章，无规律可言，看不出这两个变量有什么相关性．")
-    figc("img/t812.png", "图 8.1-2", "width:100%;margin:1em auto 1.4em")
+    figc("img/t812.svg", "图 8.1-2", "width:100%;margin:1em auto 1.4em")
     para("一般地，如果两个变量具有相关性，但不是线性相关，那么我们就称这两个变量"
          "<b>非线性相关</b>或<b>曲线相关</b>．")
 
@@ -41954,7 +41954,7 @@ def _body1811b2(blocks):
     drill("练习")
     item("1．举例说明什么叫相关关系．相关关系与函数关系有什么区别？")
     item("2．根据下面的散点图，推断图中的两个变量是否存在相关性．")
-    figc("img/t8q2.png", "（第 2 题）", "width:100%;margin:.8em auto 1.2em")
+    figc("img/t8q2.svg", "（第 2 题）", "width:100%;margin:.8em auto 1.2em")
     item("3．下表给出了一些地区的鸟的种类数与该地区的海拔高度的数据，鸟的种类数与海拔"
          "高度是否存在相关关系？如果是，那么这种相关关系有什么特点？")
     raw('<div style="margin:.6em 0 1em">'
@@ -42072,13 +42072,13 @@ def _body1812b2(blocks):
     para("利用上述方法处理表 8.1-1 中的数据，得到图 8.1-3．我们发现，这时的散点大多数"
          "分布在第一象限、第三象限，大多数散点的横、纵坐标同号．显然，这样的规律是由"
          "人体脂肪含量与年龄正相关所决定的．")
-    figc("img/t813.png", "图 8.1-3", "width:64%;margin:1em auto 1.4em")
+    figc("img/t813.svg", "图 8.1-3", "width:64%;margin:1em auto 1.4em")
 
     para("一般地，如果变量 " + x + " 和 " + y + " 正相关，那么关于均值平移后的大多数散点"
          "将分布在第一象限、第三象限，对应的成对数据同号的居多，如图 8.1-4（1）所示；"
          "如果变量 " + x + " 和 " + y + " 负相关，那么关于均值平移后的大多数散点将分布在"
          "第二象限、第四象限，对应的成对数据异号的居多，如图 8.1-4（2）所示．")
-    figc("img/t814.png", "图 8.1-4", "width:68%;margin:1em auto 1.4em")
+    figc("img/t814.svg", "图 8.1-4", "width:68%;margin:1em auto 1.4em")
 
     boxraw("think", "思考",
            '<p class="sub" style="text-indent:2em">根据上述分析，你能利用正相关变量和负'
@@ -42207,7 +42207,7 @@ def _body1812b2(blocks):
          "从样本相关系数来看，图（1）中成对样本数据的线性相关程度要比图（2）中强一些；"
          "图（3）和图（4）中的成对样本数据的线性相关程度很弱，其中图（4）中成对样本数据"
          "的线性相关程度极弱．")
-    figc("img/t815.png", "图 8.1-5", "width:92%;margin:1em auto 1.4em")
+    figc("img/t815.svg", "图 8.1-5", "width:92%;margin:1em auto 1.4em")
 
     para("综上可知，两个随机变量的相关性可以通过成对样本数据进行分析，而样本相关系数 "
          "<i>r</i> 可以反映两个随机变量之间的线性相关程度：<i>r</i> 的符号反映了相关关系"
@@ -42267,7 +42267,7 @@ def _body1812b2(blocks):
          "与居民年收入的相关程度和变化趋势的异同．")
     sol("解：", "画出成对样本数据的散点图，如图 8.1-6 所示．从散点图看，A 商品销售额与"
               "居民年收入的样本数据呈现出线性相关关系．")
-    figc("img/t816.png", "图 8.1-6", "width:66%;margin:1em auto 1.4em")
+    figc("img/t816.svg", "图 8.1-6", "width:66%;margin:1em auto 1.4em")
     para("由样本数据计算得样本相关系数 <i>r</i>≈0.95．由此可以推断，A 商品销售额与居民"
          "年收入正线性相关，即 A 商品销售额与居民年收入有相同的变化趋势，且相关程度很强．")
 
@@ -42293,7 +42293,7 @@ def _body1812b2(blocks):
     para("体重与身高、臂展与身高分别具有怎样的相关性？")
     sol("解：", "根据样本数据画出体重与身高、臂展与身高的散点图，分别如图 8.1-7（1）和"
               "（2）所示，两个散点图都呈现出线性相关的特征．")
-    figc("img/t817.png", "图 8.1-7", "width:100%;margin:1em auto 1.4em")
+    figc("img/t817.svg", "图 8.1-7", "width:100%;margin:1em auto 1.4em")
     para("通过计算得到体重与身高、臂展与身高的样本相关系数分别约为 0.34 和 0.78，都为"
          "正线性相关．其中，臂展与身高的相关程度更高．")
 
@@ -42326,7 +42326,7 @@ def _body1812b2(blocks):
     item("1．在以下 4 幅散点图中，推断哪些图中的 " + y + " 和 " + x + " 之间存在相关"
          "关系？其中哪些正相关，哪些负相关？哪些图所对应的成对样本数据呈现出线性相关"
          "关系？哪些图所对应的成对样本数据呈现出非线性相关关系？")
-    figc("img/t8x1.png", "（第 1 题）", "width:88%;margin:.8em auto 1.2em")
+    figc("img/t8x1.svg", "（第 1 题）", "width:88%;margin:.8em auto 1.2em")
 
     sub("综合运用")
     item("2．随机抽取 10 家航空公司，对其最近一年的航班正点率和顾客投诉次数进行调查，"
@@ -42446,7 +42446,7 @@ def _body1821b2(blocks):
           mode="all"))
 
     raw('<figure class="fig" style="float:right;width:54%;margin:.6em 0 1em 1.4em">'
-        '<img src="img/t821.png" alt="教材插图"><p class="figcap">图 8.2-1</p></figure>')
+        '<img src="img/t821.svg" alt="教材插图"><p class="figcap">图 8.2-1</p></figure>')
     para("利用前面表示数据的方法，以横轴表示父亲身高、纵轴表示儿子身高建立直角坐标系，"
          "再将表 8.2-1 中的成对样本数据表示为散点图，如图 8.2-1 所示．可以发现，散点大致"
          "分布在一条从左下角到右上角的直线附近，表明儿子身高和父亲身高线性相关．利用统计"
@@ -42620,15 +42620,15 @@ def _body1822b2(blocks):
 
     raw('<div style="display:flex;gap:3%;justify-content:center;align-items:flex-start;'
         'margin:1.2em 0 .6em">'
-        '<figure class="fig" style="flex:0 0 48%;margin:0"><img src="img/t822.png" '
+        '<figure class="fig" style="flex:0 0 48%;margin:0"><img src="img/t822.svg" '
         'alt="教材插图"><p class="figcap">图 8.2-2</p></figure>'
-        '<figure class="fig" style="flex:0 0 48%;margin:0"><img src="img/t823.png" '
+        '<figure class="fig" style="flex:0 0 48%;margin:0"><img src="img/t823.svg" '
         'alt="教材插图"><p class="figcap">图 8.2-3</p></figure></div>')
 
     para("有的同学可能会想，可以在图中选择这样的两点画直线，使得直线两侧的点的个数基本"
          "相同，把这条直线作为所求直线，如图 8.2-3 所示．")
 
-    figc("img/t824.png", "图 8.2-4", "width:52%;margin:1.2em auto")
+    figc("img/t824.svg", "图 8.2-4", "width:52%;margin:1.2em auto")
 
     para("还有的同学会想，在散点图中多取几对点，确定出几条直线的方程，再分别求出这些"
          "直线的斜率、截距的平均数，将这两个平均数作为所求直线的斜率和截距如图 8.2-4 "
@@ -42639,7 +42639,7 @@ def _body1822b2(blocks):
          "看，各散点与直线最接近”．")
 
     raw('<figure class="fig" style="float:right;width:52%;margin:.4em 0 1em 1.4em">'
-        '<img src="img/t825.png" alt="教材插图"><p class="figcap">图 8.2-5</p></figure>')
+        '<img src="img/t825.svg" alt="教材插图"><p class="figcap">图 8.2-5</p></figure>')
     para("我们通常会想到利用点到直线 <i>y</i>＝<i>bx</i>＋<i>a</i> 的“距离”来刻画散点"
          "与该直线的接近程度，然后用所有“距离”之和刻画所有样本观测数据与该直线的接近"
          "程度．我们设满足一元线性回归模型的两个变量的 <i>n</i> 对样本数据为 ("
@@ -42768,7 +42768,7 @@ def _body1822b2(blocks):
     para("相应的经验回归直线如图 8.2-6 所示．")
 
     raw('<figure class="fig" style="float:left;width:50%;margin:.4em 1.6em 1em 0">'
-        '<img src="img/t826.png" alt="教材插图"><p class="figcap">图 8.2-6</p></figure>')
+        '<img src="img/t826.svg" alt="教材插图"><p class="figcap">图 8.2-6</p></figure>')
     note('<p style="text-indent:0;text-align:left;font-size:.94em;margin:0">利用统计软件'
          '求经验回归模型，有些电子表格软件可以用数据分析中的“回归”分析工具或通过'
          '“添加趋势线”得到；R 软件可以用函数 lm 计算参数的最小二乘估计结果．</p>')
@@ -42829,7 +42829,7 @@ def _body1822b2(blocks):
 
     para("为了使数据更加直观，用父亲身高作为横坐标，残差作为纵坐标，可以画出残差图，如图 "
          "8.2-7 所示．")
-    figc("img/t827.png", "图 8.2-7", "width:50%;margin:1.1em auto")
+    figc("img/t827.svg", "图 8.2-7", "width:50%;margin:1.1em auto")
 
     # ==================================================== 残差分析（p112）
     para("观察表 8.2-2 可以看到，残差有正有负，残差的绝对值最大是 4.413．观察残差的散点图"
@@ -42844,7 +42844,7 @@ def _body1822b2(blocks):
            '你认为哪一个残差满足一元线性回归模型中对随机误差的假定？</p>')
 
     raw('<figure class="fig" style="width:80%;margin:1.2em auto 1.4em">'
-        '<img src="img/t828.png" alt="教材插图">'
+        '<img src="img/t828.svg" alt="教材插图">'
         '<p class="figcap">图 8.2-8</p></figure>')
 
     para("根据一元线性回归模型中对随机误差的假定，残差应是均值为 0、方差为 "
@@ -42902,7 +42902,7 @@ def _body1822b2(blocks):
         "公式（2）计算出 <i>b&#770;</i>，<i>a&#770;</i> 即可．")
     sol("以胸径为横坐标、树高为纵坐标作散点图，得到图 8.2-9．")
     raw('<figure class="fig" style="float:right;width:52%;margin:.2em 0 .8em 1.4em">'
-        '<img src="img/t829.png" alt="教材插图"><p class="figcap">图 8.2-9</p></figure>')
+        '<img src="img/t829.svg" alt="教材插图"><p class="figcap">图 8.2-9</p></figure>')
     raw('<p class="sol">在图 8.2-9 中，散点大致分布在一条从左下角到右上角的直线附近，'
         '表明两个变量线性相关，并且是正相关，因此可以用一元线性回归模型刻画树高与胸径'
         '之间的关系．</p>')
@@ -42913,7 +42913,7 @@ def _body1822b2(blocks):
          "方程为")
     eq("<i>h</i>＝0.249&nbsp;3<i>d</i>＋14.84，")
     para("相应的经验回归直线如图 8.2-10 所示．")
-    figc("img/t8210.png", "图 8.2-10", "width:48%;margin:1.1em auto")
+    figc("img/t8210.svg", "图 8.2-10", "width:48%;margin:1.1em auto")
 
     para("根据经验回归方程，由表 8.2-3 中胸径的数据可以计算出树高的预测值（精确到 0.1）"
          "以及相应的残差，如表 8.2-4 所示．")
@@ -42929,7 +42929,7 @@ def _body1822b2(blocks):
     raw(grid(rows, width="92%", fs=".94em", mode="row"))
 
     para("以胸径为横坐标，残差为纵坐标，作残差图，得到图 8.2-11．")
-    figc("img/t8211.png", "图 8.2-11", "width:50%;margin:1.1em auto")
+    figc("img/t8211.svg", "图 8.2-11", "width:50%;margin:1.1em auto")
     para("观察残差表和残差图，可以看到，残差的绝对值最大是 0.8，所有残差分布在以横轴为"
          "对称轴、宽度小于 2 的带状区域内．可见经验回归方程较好地刻画了树高与胸径的关系，"
          "我们可以根据经验回归方程由胸径预测树高．")
@@ -42949,7 +42949,7 @@ def _body1822b2(blocks):
 
     para("以成对数据中的世界纪录产生年份为横坐标，世界纪录为纵坐标作散点图，得到图 "
          "8.2-12．")
-    figc("img/t8212.png", "图 8.2-12", "width:52%;margin:1.1em auto")
+    figc("img/t8212.svg", "图 8.2-12", "width:52%;margin:1.1em auto")
     para("在图 8.2-12 中，散点看上去大致分布在一条直线附近，似乎可用一元线性回归模型"
          "建立经验回归方程．")
     para("用 " + y + " 表示男子短跑 100&nbsp;m 的世界纪录，<i>t</i> 表示纪录产生的年份，"
@@ -42968,7 +42968,7 @@ def _body1822b2(blocks):
     eq(yh + "<sub>1</sub>＝－0.020&nbsp;337&nbsp;43<i>t</i>＋49.769&nbsp;130&nbsp;31．"
        '<span style="float:right">①</span>')
     para("将经验回归直线叠加到散点图，得到图 8.2-13．")
-    figc("img/t8213.png", "图 8.2-13", "width:52%;margin:1.1em auto")
+    figc("img/t8213.svg", "图 8.2-13", "width:52%;margin:1.1em auto")
 
     # ==================================================== 观察（p116）
     boxraw("explore", "观察",
@@ -43014,7 +43014,7 @@ def _body1822b2(blocks):
          "呈现出很强的线性相关特征．")
 
     # ==================================================== p117
-    figc("img/t8214.png", "图 8.2-14", "width:52%;margin:1.1em auto")
+    figc("img/t8214.svg", "图 8.2-14", "width:52%;margin:1.1em auto")
     para("因此，用一元线性回归模型")
     raw('<div class="eq" style="display:flex;justify-content:center;align-items:stretch">'
         '<svg viewBox="0 0 10 46" preserveAspectRatio="none" '
@@ -43029,7 +43029,7 @@ def _body1822b2(blocks):
     eq(yh + "<sub>2</sub>＝－0.426&nbsp;439&nbsp;8<i>x</i>＋11.801&nbsp;265&nbsp;3，"
        '<span style="float:right">（∗）</span>')
     para("再在图 8.2-14 中画出（∗）式所对应的经验回归直线，得到图 8.2-15．")
-    figc("img/t8215.png", "图 8.2-15", "width:52%;margin:1.1em auto")
+    figc("img/t8215.svg", "图 8.2-15", "width:52%;margin:1.1em auto")
     para("图 8.2-15 表明，经验回归方程（∗）对于表 8.2-6 中的成对数据具有非常好的拟合"
          "精度．将图 8.2-15 与图 8.2-13 进行对比，可以发现 " + x + " 和 " + y
          + " 之间的线性相关程度比原始样本数据的线性相关程度强得多．")
@@ -43042,7 +43042,7 @@ def _body1822b2(blocks):
          "靠近②的图象，表明非线性经验回归方程②对于原始数据的拟合效果远远好于经验回归"
          "方程①．")
 
-    figc("img/t8216.png", "图 8.2-16", "width:56%;margin:1.1em auto")
+    figc("img/t8216.svg", "图 8.2-16", "width:56%;margin:1.1em auto")
     para("下面通过残差来比较这两个经验回归方程对数据刻画的好坏．在表 8.2-5 中，用 "
          "<i>t</i><sub><i>i</i></sub> 表示编号为 <i>i</i> 的年份数据，用 "
          "<i>y</i><sub><i>i</i></sub> 表示编号为 <i>i</i> 的纪录数据，则经验回归方程①和"
@@ -43122,7 +43122,7 @@ def _body1822b2(blocks):
          "的经验回归直线（红色），以及经验回归方程②所对应的经验回归曲线（蓝色），得到图 "
          "8.2-17．显然绿色散点分布在蓝色经验回归曲线的附近，远离红色经验回归直线，表明"
          "经验回归方程②对于新数据的预报效果远远好于①．")
-    figc("img/t8217.png", "图 8.2-17", "width:64%;margin:1.1em auto")
+    figc("img/t8217.svg", "图 8.2-17", "width:64%;margin:1.1em auto")
 
     boxraw("think", "思考",
            '<p class="sub" style="text-indent:2em">在上述问题情境中，男子短跑 100&nbsp;m '
@@ -43980,7 +43980,7 @@ def _sum18(blocks):
        样本相关系数、一元线性回归模型；分类变量 → 2×2 列联表 → 独立性检验），
        按 (120,132,477,223) 整块裁成 img/s18.png；
     ② 「回顾与思考」正文四段，之后「请你带着下面的问题」列 10 问；
-    ③ 复习巩固 1、2 两题各带一张原页图（散点图 img/r8q1.png、残差图 img/r8q2.png），
+    ③ 复习巩固 1、2 两题各带一张原页图（散点图 img/r8q1.png、残差图 img/r8q2.svg），
        第 2 题的模型写成三行方程组（Y＝bx＋a＋e／E(e)＝0／D(e)＝σ²）；
     ④ 综合运用第 6 题三级跳远成绩表按 4 组「年份＋成绩/m」并排（1896—2021，右两列为空），
        第 7 题轮胎表 9 列两行，第 8 题药物列联表；拓广探索第 9 题 31 城平均高温表
@@ -44107,7 +44107,7 @@ def _sum18(blocks):
          D + "(" + e + ")＝<i>σ</i><sup>2</sup>"]) + "</div>")
     item("得到经验回归模型 <i>ŷ</i>＝<i>b̂</i>" + x + "＋<i>â</i>，对应的残差如图"
          "所示．模型误差（　　）．")
-    figc("img/r8q2.png", "（第 2 题）", 64)
+    figc("img/r8q2.svg", "（第 2 题）", 64)
     item("（A）满足一元线性回归模型的所有假设")
     item("（B）不满足一元线性回归模型的 " + E + "(" + e + ")＝0 的假设")
     item("（C）不满足一元线性回归模型的 " + D + "(" + e + ")＝<i>σ</i><sup>2</sup> 的假设")
