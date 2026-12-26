@@ -3848,7 +3848,14 @@ def _reshape_82(blocks):
         return _crop(page, (x0, y0, x1, y1), name, pad=3)
 
     def wof(src, cap_px=810):
-        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+        # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
+        if str(src).endswith(".svg"):
+            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            i = txt.find('viewBox="0 0 ')
+            w = int(txt[i + 13:].split(" ")[0])
+        else:
+            w = Image.open(str(OUT / src)).width
+        return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def band(page, x0, y0, x1, y1, name, cap_text=None, lab=None):
         src = crop(page, x0, y0, x1, y1, name)
@@ -3878,7 +3885,7 @@ def _reshape_82(blocks):
     for i in (1, 2, 3):
         para(i)
 
-    src1 = crop(114, 148, 456, 458, 562, "s82-1.png")
+    src1 = crop(114, 148, 456, 458, 562, "s82-1.webp")
     box(4, ["<p>%s</p>" % esc82(B[4]["inner"][0]["text"]),
             '<figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.2-1"></figure>'
             % (src1, wof(src1)),
@@ -3886,18 +3893,18 @@ def _reshape_82(blocks):
 
     # 第 5 块与第 6 块内层是同一段的上下两半（教材在这里被蓝色说明框劈开），合回一段
     out.append("<p>%s%s</p>" % (esc82(B[5]["text"]), esc82(B[6]["inner"][0]["text"])))
-    side(114, 400, 606, 540, 686, "s82-2.png", "图 8.2-2")
+    side(114, 400, 606, 540, 686, "s82-2.svg", "图 8.2-2")
     para(9)
 
     for i in (10, 11, 12):
         sub(i)
     out.append('<p class="nj">%s</p>' % esc82(B[13]["text"]))
 
-    band(115, 168, 246, 414, 330, "s82-3.png", "图 8.2-3")
+    band(115, 168, 246, 414, 330, "s82-3.svg", "图 8.2-3")
 
     ex(16)
     lead(17, "画法：")
-    band(115, 110, 456, 472, 566, "s82-4.png", None, "（1）%s（2）%s（3）" % (NB * 4, NB * 5))
+    band(115, 110, 456, 472, 566, "s82-4.svg", None, "（1）%s（2）%s（3）" % (NB * 4, NB * 5))
     cap("图 8.2-4")
     step(22, "（2）在图")
     note(23)
@@ -3905,7 +3912,7 @@ def _reshape_82(blocks):
 
     # ── p116 ──────────────────────────────────────────────────────────────
     para(25)
-    band(116, 155, 118, 292, 214, "s82-5.png", "图 8.2-5")
+    band(116, 155, 118, 292, 214, "s82-5.svg", "图 8.2-5")
     aside(27)
 
     drill()
@@ -3925,7 +3932,7 @@ def _reshape_82(blocks):
     ex(38)
     lead(39, "分析：")
     lead(40, "画法：")
-    band(117, 55, 56, 368, 168, "s82-6.png", "图 8.2-6")
+    band(117, 55, 56, 368, 168, "s82-6.svg", "图 8.2-6")
     aside(44)
     step(41)
     step(45)
@@ -3933,12 +3940,12 @@ def _reshape_82(blocks):
 
     ex(47)
     lead(48, "画法：")
-    band(117, 188, 355, 408, 476, "s82-7.png", "图 8.2-7")
+    band(117, 188, 355, 408, 476, "s82-7.svg", "图 8.2-7")
     for i in (51, 52, 53):
         step(i)
     para(54)
-    src8 = crop(117, 126, 661, 218, 740, "s82-8.png")
-    src9 = crop(117, 273, 661, 458, 740, "s82-9.png")
+    src8 = crop(117, 126, 661, 218, 740, "s82-8.svg")
+    src9 = crop(117, 273, 661, 458, 740, "s82-9.svg")
     out.append('<div class="figrow nat">'
                '<div><figure class="fig"><img src="%s" style="width:%dpx" alt="图 8.2-8"></figure>'
                '<p class="figcap">图 8.2-8</p></div>'
@@ -3951,7 +3958,7 @@ def _reshape_82(blocks):
     ex(60)
     lead(61, "分析：")
     lead(62, "画法：")
-    band(118, 168, 264, 436, 405, "s82-10.png", "图 8.2-10")
+    band(118, 168, 264, 436, 405, "s82-10.svg", "图 8.2-10")
 
     drill()
     for i in (66, 67, 68):
@@ -3966,7 +3973,7 @@ def _reshape_82(blocks):
     for i in (82, 83):
         sub(i)
     sub(84)
-    band(119, 385, 195, 517, 356, "s82-x7.png", None, "（第 7 题）")
+    band(119, 385, 195, 517, 356, "s82-x7.svg", None, "（第 7 题）")
     out.append('<p class="grp">拓广探索</p>')
     out.append('<p class="sub">%s</p>' % esc82(B[86]["text"].replace("（第7题）", "")))
     return [{"kind": "raw", "html": "\n".join(out)}]
@@ -4039,7 +4046,14 @@ def _reshape_83(blocks):
         return _crop(page, (x0, y0, x1, y1), name, pad=3)
 
     def wof(src, cap_px=810):
-        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+        # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
+        if str(src).endswith(".svg"):
+            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            i = txt.find('viewBox="0 0 ')
+            w = int(txt[i + 13:].split(" ")[0])
+        else:
+            w = Image.open(str(OUT / src)).width
+        return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def band(page, x0, y0, x1, y1, name, cap_text=None):
         src = crop(page, x0, y0, x1, y1, name)
@@ -4373,7 +4387,14 @@ def _reshape_84(blocks):
         return _crop(page, (x0, y0, x1, y1), name, pad=3)
 
     def wof(src, cap_px=810):
-        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+        # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
+        if str(src).endswith(".svg"):
+            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            i = txt.find('viewBox="0 0 ')
+            w = int(txt[i + 13:].split(" ")[0])
+        else:
+            w = Image.open(str(OUT / src)).width
+        return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
         """把裁图里整片底色换成色块的底色（近底色像素逐点替换）。"""
@@ -4852,7 +4873,14 @@ def _reshape_85(blocks):
         return _crop(page, (x0, y0, x1, y1), name, pad=3)
 
     def wof(src, cap_px=810):
-        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+        # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
+        if str(src).endswith(".svg"):
+            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            i = txt.find('viewBox="0 0 ')
+            w = int(txt[i + 13:].split(" ")[0])
+        else:
+            w = Image.open(str(OUT / src)).width
+        return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
         p = str(OUT / src)
@@ -5412,7 +5440,14 @@ def _reshape_861(blocks):
         return _crop(page, (x0, y0, x1, y1), name, pad=pad)
 
     def wof(src, cap_px=810):
-        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+        # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
+        if str(src).endswith(".svg"):
+            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            i = txt.find('viewBox="0 0 ')
+            w = int(txt[i + 13:].split(" ")[0])
+        else:
+            w = Image.open(str(OUT / src)).width
+        return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
         p = str(OUT / src)
@@ -5658,7 +5693,14 @@ def _reshape_862(blocks):
         return _crop(page, (x0, y0, x1, y1), name, pad=pad)
 
     def wof(src, cap_px=810):
-        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+        # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
+        if str(src).endswith(".svg"):
+            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            i = txt.find('viewBox="0 0 ')
+            w = int(txt[i + 13:].split(" ")[0])
+        else:
+            w = Image.open(str(OUT / src)).width
+        return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
         p = str(OUT / src)
@@ -6087,7 +6129,14 @@ def _reshape_863(blocks):
         return _crop(page, (x0, y0, x1, y1), name, pad=pad)
 
     def wof(src, cap_px=810):
-        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+        # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
+        if str(src).endswith(".svg"):
+            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            i = txt.find('viewBox="0 0 ')
+            w = int(txt[i + 13:].split(" ")[0])
+        else:
+            w = Image.open(str(OUT / src)).width
+        return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
         p = str(OUT / src)
@@ -10131,7 +10180,14 @@ def _sum8(blocks):
         return _crop(page, (x0, y0, x1, y1), name, pad=pad)
 
     def wof(src, cap_px=810):
-        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+        # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
+        if str(src).endswith(".svg"):
+            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            i = txt.find('viewBox="0 0 ')
+            w = int(txt[i + 13:].split(" ")[0])
+        else:
+            w = Image.open(str(OUT / src)).width
+        return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def fig(page, x0, y0, x1, y1, name, cap_text, cap_px=520, pad=8):
         src = crop(page, x0, y0, x1, y1, name, pad)
@@ -23050,7 +23106,14 @@ def _reshape_911(blocks):
         return _crop(page, (x0, y0, x1, y1), name, pad=pad)
 
     def wof(src, cap_px=810):
-        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+        # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
+        if str(src).endswith(".svg"):
+            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            i = txt.find('viewBox="0 0 ')
+            w = int(txt[i + 13:].split(" ")[0])
+        else:
+            w = Image.open(str(OUT / src)).width
+        return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def fig(page, x0, y0, x1, y1, name, cap_text=None, cap_px=640, pad=6, cls=""):
         src = crop(page, x0, y0, x1, y1, name, pad)
@@ -23365,7 +23428,14 @@ def _reshape_912(blocks):
         return _crop(page, (x0, y0, x1, y1), name, pad=pad)
 
     def wof(src, cap_px=810):
-        return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
+        # 矢量图没有 PNG 像素，按 viewBox 宽度算（与位图的「像素宽 ÷3 ×1.62」同口径）
+        if str(src).endswith(".svg"):
+            txt = (OUT / src).read_text(encoding="utf-8", errors="ignore")
+            i = txt.find('viewBox="0 0 ')
+            w = int(txt[i + 13:].split(" ")[0])
+        else:
+            w = Image.open(str(OUT / src)).width
+        return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def fig(page, x0, y0, x1, y1, name, cap_text=None, cap_px=560, pad=6):
         src = crop(page, x0, y0, x1, y1, name, pad)

@@ -904,6 +904,385 @@ def s81p4() -> str:
     return wrap(W, H, "".join(s), "三角形 ABC")
 
 
+# ================================================================== 8.2 立体图形的直观图
+BLUE = "#2aa8e0"      # 教材里的青色坐标轴 / 母线
+
+
+def _ln(a, b, color=INK, lw=LW, dash=None):
+    d = ' stroke-dasharray="%s"' % dash if dash else ""
+    return ('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%.1f"%s/>'
+            % (a[0], a[1], b[0], b[1], color, lw, d))
+
+
+def _pg(pts, color=INK, lw=LW, fill="none", dash=None, close=True):
+    d = ' stroke-dasharray="%s"' % dash if dash else ""
+    tag = "polygon" if close else "polyline"
+    return ('<%s points="%s" fill="%s" stroke="%s" stroke-width="%.1f"%s '
+            'stroke-linejoin="round"/>' % (tag, _fmt(pts), fill, color, lw, d))
+
+
+def _tx(x, y, t, anchor="middle", fs=30, italic=True, font="Times New Roman,serif"):
+    return ('<text x="%.0f" y="%.0f" text-anchor="%s" font-size="%d" font-family="%s"%s '
+            'fill="#111"%s>%s</text>'
+            % (x, y, anchor, fs, font, ' font-style="italic"' if italic else "",
+               ' stroke="#fff" stroke-width="3" paint-order="stroke"', t))
+
+
+def _arc(cx, cy, rx, ry, a0, a1, color=INK, lw=LW, dash=None):
+    """椭圆弧折线拟合（A 命令在两点接近长轴直径时会退化成直线，见 D-523）。"""
+    n = 48
+    pts = []
+    for i in range(n + 1):
+        th = math.radians(a0 + (a1 - a0) * i / n)
+        pts.append((cx + rx * math.cos(th), cy + ry * math.sin(th)))
+    return _pg(pts, color, lw, dash=dash, close=False)
+
+
+def _arr(x, y, ang, color=INK, size=12.0):
+    """指向 ang 度的实心小三角箭头（ang 为屏幕角度，0=右、90=下）。"""
+    a = math.radians(ang)
+    p2 = (x - size * math.cos(a - 0.36), y - size * math.sin(a - 0.36))
+    p3 = (x - size * math.cos(a + 0.36), y - size * math.sin(a + 0.36))
+    return '<polygon points="%s" fill="%s"/>' % (_fmt([(x, y), p2, p3]), color)
+
+
+def s823() -> str:
+    """图 8.2-3：正方形 ABCD 与它的斜二测直观图 A′B′C′D′。
+
+    画布比原 PNG 高 33px（203→236）：原裁图里 D/C 的字母是压在边框上的，
+    fs=30 的斜体字放进 203 高会顶出画布，所以上下各留出字身。
+    """
+    W, H = 656, 236
+    s = []
+    sq = [(30, 210), (210, 210), (210, 30), (30, 30)]
+    s.append(_pg(sq))
+    # 斜二测：横不变 180，纵向减半 → 45° 斜边 90、水平投影 64
+    dst = [(375, 208), (555, 208), (619, 144), (439, 144)]
+    s.append(_pg(dst))
+    for (x, y), t, dx, dy, an in [
+            (sq[0], "A", -12, 12, "end"), (sq[1], "B", 8, 12, "start"),
+            (sq[2], "C", 8, 12, "start"), (sq[3], "D", -12, 12, "end"),
+            (dst[0], "A\u2032", -4, 26, "end"), (dst[1], "B\u2032", 4, 26, "start"),
+            (dst[2], "C\u2032", 6, -2, "start"), (dst[3], "D\u2032", -2, -8, "end")]:
+        s.append(_tx(x + dx, y + dy, t, an))
+    return wrap(W, H, "".join(s), "图 8.2-3 正方形 ABCD 与它的斜二测直观图 A′B′C′D′")
+
+
+def _cyl(x, t, b, rx, ry, s, lw=LW, dash_back=True):
+    """水平放置圆柱的线稿：顶椭圆整圈、底前半实后半虚、两条轮廓母线。"""
+    out = [_arc(x, t, rx, ry, 0, 360, INK, lw),
+           _arc(x, b, rx, ry, 0, 180, INK, lw)]
+    if dash_back:
+        out.append(_arc(x, b, rx, ry, 180, 360, INK, lw, "9 7"))
+    out.append(_ln((x - rx, t), (x - rx, b), INK, lw))
+    out.append(_ln((x + rx, t), (x + rx, b), INK, lw))
+    return "".join(out)
+
+
+def s827() -> str:
+    """图 8.2-7：圆柱的直观图——左图带 x′/x/z 三轴与 A′O′B′、AOB，右图为成品。"""
+    W, H = 589, 353
+    s = []
+    # 左：带轴
+    lx, lrx, lry, lty, lby = 139.0, 71.0, 17.0, 66.0, 292.0
+    s.append(_cyl(lx, lty, lby, lrx, lry, s=0))
+    # x′ 轴过顶面中心、x 轴过底面中心、z 轴即旋转轴
+    s.append(_ln((10, lty), (296, lty), BLUE, 2.4))
+    s.append(_arr(300, lty, 0, BLUE))
+    s.append(_ln((10, lby), (302, lby), BLUE, 2.4))
+    s.append(_arr(306, lby, 0, BLUE))
+    s.append(_ln((lx, 10), (lx, 344), PINK, 2.4))
+    s.append(_arr(lx, 8, -90, PINK))
+    s.append(_tx(320, lty + 30, "x\u2032", "middle"))
+    s.append(_tx(326, lby + 30, "x", "middle"))
+    s.append(_tx(lx - 12, 26, "z", "end"))
+    # 顶面直径 A′B′、底面直径 AB（青虚线）
+    s.append(_ln((lx - lrx, lty), (lx + lrx, lty), BLUE, 2.0, "8 6"))
+    s.append(_ln((lx - lrx, lby), (lx + lrx, lby), BLUE, 2.0, "8 6"))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (lx, lty, INK))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (lx, lby, INK))
+    s.append(_tx(lx - lrx - 8, lty + 26, "A\u2032", "end"))
+    s.append(_tx(lx + 8, lty - 10, "O\u2032", "start"))
+    s.append(_tx(lx + lrx + 8, lty + 26, "B\u2032", "start"))
+    s.append(_tx(lx - lrx - 8, lby + 22, "A", "end"))
+    s.append(_tx(lx + 8, lby + 24, "O", "start"))
+    s.append(_tx(lx + lrx + 8, lby + 22, "B", "start"))
+    # 右：成品
+    rx2, rx3 = 508.5, 75.5
+    ry2, t2, b2 = 17.0, 81.0, 321.0
+    s.append(_cyl(rx2, t2, b2, rx3, ry2, s=0))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (rx2, t2, INK))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (rx2, b2, INK))
+    s.append(_tx(rx2 + 10, t2 + 4, "O\u2032", "start"))
+    s.append(_tx(rx2 + 10, b2 + 4, "O", "start"))
+    return wrap(W, H, "".join(s), "图 8.2-7 圆柱的直观图（斜二测画法）")
+
+
+def s828() -> str:
+    """图 8.2-8：圆锥的直观图 SO（母线青色、轴粉色虚线）。"""
+    W, H = 231, 232
+    s = []
+    sx, sy = 116.0, 34.0
+    ox, oy, rx, ry = 116.0, 200.0, 110.0, 29.0
+    s.append(_ln((sx, sy), (ox - rx, oy), BLUE, 2.6))
+    s.append(_ln((sx, sy), (ox + rx, oy), BLUE, 2.6))
+    s.append(_arc(ox, oy, rx, ry, 0, 180, INK, LW))
+    s.append(_arc(ox, oy, rx, ry, 180, 360, INK, LW, "9 7"))
+    s.append(_ln((sx, sy), (ox, oy), PINK, 2.4, "10 7"))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (ox, oy, INK))
+    s.append(_tx(sx, sy - 8, "S"))
+    s.append(_tx(ox, oy + 26, "O"))
+    return wrap(W, H, "".join(s), "图 8.2-8 圆锥的直观图 SO")
+
+
+def s829() -> str:
+    """图 8.2-9：球的直观图——左只画赤道椭圆，右加一条经线椭圆。"""
+    W, H = 520, 229
+    s = []
+    for cx, attr in ((116.0, "O\u2032"), (404.0, "O")):
+        cy, r = 115.0, 112.0
+        s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" '
+                 'stroke-width="%.1f"/>' % (cx, cy, r, INK, LW))
+        s.append(_arc(cx, cy, r, 30.0, 0, 360, BLUE, 2.4, "10 8"))
+        s.append(_tx(cx - 8, cy + 8, attr, "end"))
+    # 右球的经线（粉色虚线竖椭圆）
+    s.append(_arc(404.0, 115.0, 52.0, 112.0, 0, 360, PINK, 2.2, "9 7"))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (404.0, 115.0, INK))
+    return wrap(W, H, "".join(s), "图 8.2-9 球的直观图：赤道椭圆与经线椭圆")
+
+
+def s82x7() -> str:
+    """习题 8.2 第 7 题：球在圆锥上，三视图（正视图=圆+倒三角，俯视图=同心圆）。"""
+    W, H = 373, 466
+    s = []
+    for cx in (76.0, 296.0):
+        s.append('<circle cx="%.1f" cy="36" r="33" fill="none" stroke="%s" stroke-width="2.6"/>'
+                 % (cx, BLUE))
+        s.append(_pg([(cx - 68, 70), (cx + 68, 70), (cx, 216)]))
+        s.append(_tx(cx, 246, "正视图" if cx < 100 else "侧视图",
+                     font="SimSun,宋体,serif", italic=False))
+    s.append('<circle cx="75" cy="352" r="72" fill="none" stroke="%s" stroke-width="%.1f"/>'
+             % (INK, LW))
+    s.append('<circle cx="75" cy="352" r="33" fill="none" stroke="%s" stroke-width="2.6"/>' % BLUE)
+    s.append(_tx(75, 452, "俯视图", font="SimSun,宋体,serif", italic=False))
+    return wrap(W, H, "".join(s), "习题 8.2 第 7 题 几何体的三视图")
+
+
+def s826() -> str:
+    """图 8.2-6：左为斜二测坐标系下画底面正方形 ABCD，右为长方体的直观图。"""
+    W, H = 892, 311
+    s = []
+    # ── 左：坐标系 + 底面 ABCD 与四条侧棱起笔
+    ox, oy = 52.0, 272.0
+    s.append(_ln((ox, oy), (ox, 12), PINK, 2.6))
+    s.append(_arr(ox, 8, -90, PINK))
+    s.append(_ln((ox, oy), (392, oy), PINK, 2.6))
+    s.append(_arr(396, oy, 0, PINK))
+    s.append(_ln((ox, oy), (192, 150), PINK, 2.6))
+    s.append(_arr(196, 146, -40, PINK))
+    s.append(_tx(ox - 14, 26, "z", "end"))
+    s.append(_tx(388, oy + 34, "x"))
+    s.append(_tx(176, 138, "y"))
+    A = (ox, oy)
+    B = (ox + 256, oy)
+    D = (ox + 64, oy - 62)
+    C = (ox + 320, oy - 62)
+    s.append(_pg([A, B, C, D]))
+    # 四条向上的侧棱（画法示意，length 取原图比例）
+    for p, t, dy in ((A, "A\u2032", 148), (D, "D\u2032", 146), (B, "B\u2032", 146), (C, "C\u2032", 146)):
+        s.append(_ln((p[0], p[1]), (p[0], p[1] - dy)))
+    s.append(_tx(ox - 14, oy - 140, "A\u2032", "end"))
+    s.append(_tx(D[0] - 4, D[1] - 152, "D\u2032", "end"))
+    s.append(_tx(B[0] - 12, B[1] - 160, "B\u2032", "end"))
+    s.append(_tx(C[0] + 10, C[1] - 152, "C\u2032", "start"))
+    s.append(_tx(A[0] + 10, A[1] + 34, "O(A)", "start"))
+    s.append(_tx(D[0] - 10, D[1] + 10, "D", "end"))
+    s.append(_tx(B[0] + 4, B[1] + 30, "B", "start"))
+    s.append(_tx(C[0] + 10, C[1] + 15, "C", "start"))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.6" fill="%s"/>' % (ox, oy - 152, INK))
+
+    # ── 右：长方体 ABCD-A′B′C′D′（虚棱青色）
+    a = (540.0, 287.0)
+    b = (793.0, 287.0)
+    dx, dy = 50.0, -78.0
+    up = 144.0
+    A1 = (a[0], a[1] - up)
+    B1 = (b[0], b[1] - up)
+    D1 = (a[0] + dx, a[1] + dy)
+    C1 = (b[0] + dx, b[1] + dy)
+    Dt = (D1[0], D1[1] - up)
+    Ct = (C1[0], C1[1] - up)
+    # 遮挡棱：A—D、D—D′、D—C
+    s.append(_pg([a, D1], HID, 3.2, dash="9 7", close=False))
+    s.append(_pg([D1, Dt], HID, 3.2, dash="9 7", close=False))
+    s.append(_pg([D1, C1], HID, 3.2, dash="9 7", close=False))
+    # 可见棱
+    for u, v in ((a, b), (b, B1), (B1, A1), (A1, a), (A1, Dt), (Dt, Ct),
+                 (Ct, C1), (C1, b), (B1, Ct), (Ct, Dt)):
+        s.append(_ln(u, v, INK, 3.0))
+    s.append(_tx(a[0] - 14, a[1] + 26, "A", "end"))
+    s.append(_tx(b[0] + 10, b[1] + 26, "B", "start"))
+    s.append(_tx(A1[0] - 14, A1[1] + 6, "A\u2032", "end"))
+    s.append(_tx(B1[0] + 12, B1[1] + 6, "B\u2032", "start"))
+    s.append(_tx(Dt[0] - 2, Dt[1] - 12, "D\u2032", "middle"))
+    s.append(_tx(Ct[0] + 10, Ct[1] - 8, "C\u2032", "start"))
+    s.append(_tx(D1[0] - 4, D1[1] + 6, "D", "end"))
+    s.append(_tx(C1[0] + 10, C1[1] + 14, "C", "start"))
+    return wrap(W, H, "".join(s),
+                "图 8.2-6 斜二测画法：底面正方形 ABCD 与长方体 ABCD-A′B′C′D′ 的直观图")
+
+
+def s8210() -> str:
+    """图 8.2-10：左为圆在 x′/x 轴上的直观图（两个椭圆）与 z 轴上的 P，
+    右为圆锥 SO 被平行于底面的平面截去上部后的圆台。"""
+    W, H = 742, 414
+    s = []
+    # ── 左
+    ox = 180.0
+    s.append(_ln((ox, 8), (ox, 400), PINK, 2.4))
+    s.append(_arr(ox, 6, -90, PINK))
+    s.append(_tx(ox - 14, 24, "z", "end"))
+    for cy, rx, ry, tlab in ((155.0, 115.0, 33.0, "x\u2032"), (300.0, 122.0, 35.0, "x")):
+        s.append(_arc(ox, cy, rx, ry, 0, 360, INK, LW))
+        s.append(_ln((8, cy), (368, cy), BLUE, 2.2))
+        s.append(_arr(372, cy, 0, BLUE))
+        s.append(_tx(358, cy + 30, tlab, "middle"))
+    s.append('<circle cx="%.1f" cy="58" r="3.8" fill="%s"/>' % (150.0, INK))
+    s.append(_tx(166, 66, "P", "start"))
+    s.append(_tx(ox - 92, 182, "A\u2032", "end"))
+    s.append(_tx(ox + 96, 182, "B\u2032", "start"))
+    s.append(_tx(ox - 10, 168, "O\u2032", "end"))
+    s.append(_tx(ox - 100, 330, "A", "end"))
+    s.append(_tx(ox + 104, 330, "B", "start"))
+    s.append(_tx(ox - 10, 322, "O", "end"))
+
+    # ── 右：圆台（上底 rx 105 / 下底 rx 110，顶点 P 在 600,32）
+    px, py = 600.0, 34.0
+    uty, uby = 185.0, 320.0
+    urx, ury = 105.0, 30.0
+    brx, bry = 110.0, 32.0
+    s.append(_ln((px, py), (px - urx, uty), INK, 2.4))
+    s.append(_ln((px, py), (px + urx, uty), INK, 2.4))
+    s.append(_arc(px, uty, urx, ury, 0, 180, INK, LW))          # 上底前半（可见）
+    s.append(_arc(px, uty, urx, ury, 180, 360, BLUE, 2.2))      # 上底后半（在锥内，青色）
+    s.append(_arc(px, uby, brx, bry, 0, 180, INK, LW))
+    s.append(_arc(px, uby, brx, bry, 180, 360, BLUE, 2.2, "9 7"))
+    s.append(_ln((px - urx, uty), (px - brx, uby), INK, 2.4))
+    s.append(_ln((px + urx, uty), (px + brx, uby), INK, 2.4))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (px, uty, INK))
+    s.append('<circle cx="%.1f" cy="%.1f" r="3.4" fill="%s"/>' % (px, uby, INK))
+    s.append(_tx(px, py - 12, "P"))
+    s.append(_tx(px - urx - 12, uty + 6, "A\u2032", "end"))
+    s.append(_tx(px + urx + 12, uty + 6, "B\u2032", "start"))
+    s.append(_tx(px + 10, uty + 14, "O\u2032", "start"))
+    s.append(_tx(px - brx - 12, uby + 8, "A", "end"))
+    s.append(_tx(px + brx + 12, uby + 8, "B", "start"))
+    s.append(_tx(px + 10, uby + 20, "O", "start"))
+    return wrap(W, H, "".join(s),
+                "图 8.2-10 圆的直观图（x′/x 轴上的两个椭圆）与圆台的直观图")
+
+
+def s822() -> str:
+    """图 8.2-2：平行投影示意——青色窗户投到地面上的灰色影区。"""
+    W, H = 389, 220
+    s = []
+    s.append(_pg([(95, 128), (384, 128), (333, 214), (44, 214)], INK, 2.0, "#f0e0ca"))
+    s.append(_pg([(168, 152), (296, 152), (272, 198), (144, 198)], "none", 0.0, "#a7a9ab"))
+    s.append(_pg([(186, 10), (314, 10), (309, 74), (181, 74)], PINK, 2.2, "#aae0f9"))
+    for a, b in (((186, 12), (145, 196)), ((182, 72), (168, 150)),
+                 ((308, 72), (295, 150)), ((313, 12), (271, 196))):
+        s.append(_ln(a, b, PINK, 2.4))
+        ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+        s.append(_arr(b[0], b[1], ang, PINK, 11.0))
+    return wrap(W, H, "".join(s), "图 8.2-2 平行投影：窗户在地面上的投影")
+
+
+def s825() -> str:
+    """图 8.2-5：水平放置的圆画成不同位置、不同大小的椭圆（蓝底八枚）。"""
+    W, H = 383, 279
+    s = ['<rect x="4" y="3" width="375" height="276" fill="#aae0f9" stroke="%s" '
+         'stroke-width="2"/>' % INK]
+    for cx, cy, rx, ry in ((81.5, 92.0, 45.5, 63.0), (178.0, 81.0, 27.0, 50.0),
+                           (249.0, 68.0, 19.0, 37.0), (304.0, 52.5, 13.0, 21.5),
+                           (74.0, 222.5, 13.0, 21.5), (127.0, 218.0, 19.0, 37.0),
+                           (194.5, 211.0, 27.5, 50.0), (279.5, 195.0, 45.5, 63.0)):
+        s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#fff" '
+                 'stroke="%s" stroke-width="2.4"/>' % (cx, cy, rx, ry, PINK))
+    return wrap(W, H, "".join(s), "图 8.2-5 水平放置的圆的直观图")
+
+
+def _obl(p, cx, cy, k=1.0):
+    """斜二测：屏幕增量 (dx,dy) → (dx − dy/2·√2/2, dy/2·√2/2)，再把中心挪到 (cx,cy)。
+
+    纵向减半 = 数学 y 分量乘 0.5，方向转 45°，故两轴系数都是 0.5·sin45°≈0.3536。
+    """
+    dx, dy = p[0] - cx, p[1] - cy
+    f = 0.35355339059 * k
+    return (cx + dx - f * dy, cy + f * dy)
+
+
+def s824() -> str:
+    """图 8.2-4：正六边形 ABCDEF 的斜二测——(1) 原形 (2) 带坐标系的直观图 (3) 成品。"""
+    W, H = 1022, 320
+    s = []
+    R = 96.0
+    o1 = (142.0, 170.0)
+    pts = [(o1[0] + R * math.cos(math.radians(a)), o1[1] + R * math.sin(math.radians(a)))
+           for a in (180, 120, 60, 0, -60, -120)]
+    s.append(_pg(pts))
+    # 坐标系（1）
+    s.append(_ln((4, o1[1]), (300, o1[1]), PINK, 2.4))
+    s.append(_arr(305, o1[1], 0, PINK))
+    s.append(_ln((o1[0], 8), (o1[0], 312), PINK, 2.4))
+    s.append(_arr(o1[0], 5, -90, PINK))
+    s.append(_tx(300, o1[1] + 30, "x"))
+    s.append(_tx(o1[0] + 18, 22, "y"))
+    # M、N（y 轴与上/下边的交点）、O
+    s.append(_tx(pts[5][0] - 8, pts[5][1] - 4, "F", "end"))
+    s.append(_tx(pts[4][0] + 8, pts[4][1] - 4, "E", "start"))
+    s.append(_tx(pts[0][0] - 10, pts[0][1] + 10, "A", "end"))
+    s.append(_tx(pts[1][0] - 8, pts[1][1] + 26, "B", "end"))
+    s.append(_tx(pts[2][0] + 8, pts[2][1] + 26, "C", "start"))
+    s.append(_tx(pts[3][0] + 12, pts[3][1] - 4, "D", "start"))
+    s.append(_tx(o1[0] + 12, pts[5][1] - 2, "M", "start"))
+    s.append(_tx(o1[0] + 12, pts[1][1] + 24, "N", "start"))
+    s.append(_tx(o1[0] - 12, o1[1] + 12, "O", "end"))
+
+    # (2) 斜二测六边形 + x′/y′ 轴
+    o2 = (515.0, 181.0)
+    q = [_obl(p, o1[0], o1[1]) for p in pts]
+    q = [(o2[0] + (p[0] - o1[0]), o2[1] + (p[1] - o1[1])) for p in q]
+    s.append(_pg(q))
+    s.append(_ln((350, o2[1]), (676, o2[1]), PINK, 2.4))
+    s.append(_arr(681, o2[1], 0, PINK))
+    s.append(_ln((432, 268), (596, 88), PINK, 2.4))
+    s.append(_arr(598, 86, -48, PINK))
+    s.append(_tx(670, o2[1] + 30, "x\u2032"))
+    s.append(_tx(592, 78, "y\u2032"))
+    s.append(_tx(q[0][0] - 10, q[0][1] - 6, "A\u2032", "end"))
+    s.append(_tx(q[1][0] - 8, q[1][1] + 24, "B\u2032", "end"))
+    s.append(_tx(q[2][0] + 8, q[2][1] + 24, "C\u2032", "start"))
+    s.append(_tx(q[3][0] + 12, q[3][1] - 6, "D\u2032", "start"))
+    s.append(_tx(q[4][0] + 6, q[4][1] - 8, "E\u2032", "start"))
+    s.append(_tx(q[5][0] - 6, q[5][1] - 8, "F\u2032", "end"))
+    s.append(_tx((q[5][0] + q[4][0]) / 2 + 8, q[5][1] - 6, "M\u2032", "start"))
+    s.append(_tx((q[1][0] + q[2][0]) / 2 - 8, q[1][1] + 24, "N\u2032", "end"))
+    s.append(_tx(o2[0] - 12, o2[1] + 12, "O\u2032", "end"))
+
+    # (3) 成品（同形，略移位）
+    o3 = (875.0, 185.0)
+    r = [(o3[0] + (p[0] - o2[0]), o3[1] + (p[1] - o2[1])) for p in q]
+    s.append(_pg(r))
+    s.append(_tx(r[0][0] - 10, r[0][1] - 6, "A\u2032", "end"))
+    s.append(_tx(r[1][0] - 8, r[1][1] + 24, "B\u2032", "end"))
+    s.append(_tx(r[2][0] + 8, r[2][1] + 24, "C\u2032", "start"))
+    s.append(_tx(r[3][0] + 12, r[3][1] - 4, "D\u2032", "start"))
+    s.append(_tx(r[4][0] + 6, r[4][1] - 10, "E\u2032", "start"))
+    s.append(_tx(r[5][0] - 6, r[5][1] - 10, "F\u2032", "end"))
+    return wrap(W, H, "".join(s),
+                "图 8.2-4 正六边形 ABCDEF 的斜二测：(1) 原形 (2) 画法 (3) 直观图")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
@@ -911,7 +1290,11 @@ def main() -> None:
             ("s81-3.svg", s813()), ("s81-10.svg", s8110()), ("s81-11.svg", s8111()),
             ("s81-12.svg", s8112()), ("s81-13.svg", s8113()), ("s81-15.svg", s8115()),
             ("s81-x1.svg", s81x1()), ("s81-x9.svg", s81x9()), ("s81-p4.svg", s81p4()),
-            ("s81-4.svg", s814())]
+            ("s81-4.svg", s814()),
+            ("s82-3.svg", s823()), ("s82-7.svg", s827()), ("s82-8.svg", s828()),
+            ("s82-9.svg", s829()), ("s82-x7.svg", s82x7()), ("s82-6.svg", s826()),
+            ("s82-10.svg", s8210()), ("s82-2.svg", s822()), ("s82-5.svg", s825()),
+            ("s82-4.svg", s824())]
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
