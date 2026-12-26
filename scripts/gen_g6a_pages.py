@@ -78,10 +78,8 @@ NUM = {1: "一", 2: "二", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: 
 
 def main():
     doc = fitz.open(PDF)
-    img_dir = G5.IMG_ROOT / BOOK  / "img"
+    img_dir = G5.IMG_ROOT / "img"
     img_dir.mkdir(parents=True, exist_ok=True)
-    for f in img_dir.glob("*.png"):
-        f.unlink()
 
     sections, toc = [], []
     cur = "1"

@@ -42,11 +42,31 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "output" / "web"
 
 
-def page_dirs(book: str) -> list[Path]:
-    """一册的页图目录。
+def _stage_subj(book: str):
+    """math-g3a -> ('prim','math')；math-g7a -> ('jr','math')；chn-g3a -> ('prim','chn')。"""
+    if "-g" not in book:
+        return None, None
+    head, _, grade = book.partition("-g")
+    digits = ""
+    for ch in grade:
+        if ch.isdigit():
+            digits += ch
+        else:
+            break
+    if not digits:
+        return None, None
+    stage = "prim" if int(digits) <= 6 else "jr"
+    subj = {"math": "math", "chn": "chn", "en": "en", "en-rm": "en"}.get(head)
+    return stage, subj
 
-    优先扁平口径 `<stage>/<subj>/<book>/img`（img 下直接是图）；
-    该处只有子目录时才回落到旧嵌套口径 `<...>/img/<book>`。prim / jr 两处都找。
+
+def page_dirs(book: str) -> list[Path]:
+    """一册的页图目录，支持三种形态（prim / jr 两处都找）：
+
+    1. 学科级共享 `<stage>/<subj>/img`（小学数 12 册共用，如 prim/math/img）；
+    2. 册内扁平 `<stage>/<subj>/<book>/img`（img 下直接是图）；
+    3. 旧嵌套 `<stage>/<subj>/<book>/img/<book>`（册 img 根无图时回落）。
+    学科级目录不区分册，命中后整目录作为转换范围（转换按文件幂等）。
     """
     out = []
     for stage in ("prim", "jr"):
@@ -58,9 +78,16 @@ def page_dirs(book: str) -> list[Path]:
             if not img.is_dir():
                 continue
             if any(img.glob("*.png")) or any(img.glob("*.webp")):
-                out.append(img)
-            elif (img / book).is_dir():
+                if img not in out:
+                    out.append(img)
+            elif (img / book).is_dir() and (img / book) not in out:
                 out.append(img / book)
+    want_stage, want_subj = _stage_subj(book)
+    if want_stage and want_subj:
+        shared = WEB / want_stage / want_subj / "img"
+        if shared.is_dir() and (any(shared.glob("*.png")) or any(shared.glob("*.webp"))):
+            if shared not in out:
+                out.append(shared)
     return out
 
 

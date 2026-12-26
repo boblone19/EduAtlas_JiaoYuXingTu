@@ -78,10 +78,8 @@ def build_book(book: str):
         raise SystemExit(f"缺 PDF：{book}")
     doc = fitz.open(pdf)
     units = json.loads((DER / book / "units.json").read_text(encoding="utf-8"))["units"]
-    img_dir = IMG_ROOT / book  / "img"
+    img_dir = IMG_ROOT / "img"
     img_dir.mkdir(parents=True, exist_ok=True)
-    for f in img_dir.glob("*.png"):
-        f.unlink()
 
     off = units[0]["pdf_page"] - units[0]["page"]   # 印刷页 = pdf页 - off
     sections, toc = [], []

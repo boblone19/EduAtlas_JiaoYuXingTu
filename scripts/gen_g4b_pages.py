@@ -72,10 +72,8 @@ PLAN = [
 
 def main():
     doc = fitz.open(PDF)
-    img_dir = G.IMG_ROOT / BOOK  / "img"
+    img_dir = G.IMG_ROOT / "img"
     img_dir.mkdir(parents=True, exist_ok=True)
-    for f in img_dir.glob("*.png"):
-        f.unlink()
 
     cn = G.CN["g4b"]
     sections, toc, ci = [], [], 0
