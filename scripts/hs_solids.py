@@ -2723,6 +2723,60 @@ def s8sumq7() -> str:
     return wrap(W, H, "".join(s), "复习参考题 第 7 题 斜棱柱在平面 α 上的投影", bg=None)
 
 
+X2_FRONT = "#d25942"  # 8.3 习题第 2 题：4×4×4 小正方体堆的三面主色（原图为渲染图，取中位色）
+X2_TOP = "#e4785c"
+X2_RIGHT = "#b72930"
+X2_LINE = "#3a1c19"
+
+
+def s83x2() -> str:
+    """习题第 2 题：棱长 4 的正方体由 64 个单位小正方体拼成（三面各 4×4 分格）。
+
+    原图是带高光的 3D 渲染，页面只按 141px 显示，高光在那里根本看不见；
+    按三面中位色平涂 + 分格线重画，分格本身就是这道题要数的信息。
+    前脸 x 6..190 / y 72..255，纵深向量 (64,−66)，三面各 4 等分。
+    """
+    W, H = 262, 264
+    x0, x1, y0, y1 = 6, 190, 72, 255
+    DX, DY = 64, -66
+    N = 4
+    ddx, ddy = DX / float(N), DY / float(N)
+    w, h = (x1 - x0) / float(N), (y1 - y0) / float(N)
+    L = 2.8
+    s = []
+
+    def L4(pts, fill):
+        s.append(_pg(pts, "none", 0, fill))
+
+    # 三面平涂（先填后描）
+    L4([(x0, y0), (x1, y0), (x1 + DX, y0 + DY), (x0 + DX, y0 + DY)], X2_TOP)
+    L4([(x1, y0), (x1 + DX, y0 + DY), (x1 + DX, y1 + DY), (x1, y1)], X2_RIGHT)
+    L4([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], X2_FRONT)
+
+    def ln(a, b):
+        s.append(_ln(a, b, X2_LINE, L))
+
+    # 前脸分格
+    for i in range(1, N):
+        ln((x0 + i * w, y0), (x0 + i * w, y1))
+        ln((x0, y0 + i * h), (x1, y0 + i * h))
+    # 顶面分格：沿纵深方向（横向 4 条）＋沿前棱方向（3 条）
+    for i in range(1, N):
+        ln((x0 + i * w, y0), (x0 + i * w + DX, y0 + DY))
+        ln((x0 + i * ddx, y0 + i * ddy), (x1 + i * ddx, y0 + i * ddy))
+    # 右侧面分格：沿纵深方向（纵向 4 条）＋竖分格（3 条）
+    for i in range(1, N):
+        ln((x1, y0 + i * h), (x1 + DX, y0 + i * h + DY))
+        ln((x1 + i * ddx, y0 + i * ddy), (x1 + i * ddx, y1 + i * ddy))
+    # 外轮廓
+    s.append(_pg([(x0, y0), (x1, y0), (x1 + DX, y0 + DY), (x0 + DX, y0 + DY)],
+                 X2_LINE, L))
+    s.append(_pg([(x1, y0), (x1 + DX, y0 + DY), (x1 + DX, y1 + DY), (x1, y1)],
+                 X2_LINE, L))
+    s.append(_pg([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], X2_LINE, L))
+    return wrap(W, H, "".join(s), "习题第 2 题 4×4×4 小正方体")
+
+
 def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("s81-6.svg", s816()), ("s81-7.svg", s817()), ("s81-5.svg", s815()),
@@ -2739,7 +2793,7 @@ def main() -> None:
             ("s82-9.svg", s829()), ("s82-x7.svg", s82x7()), ("s82-6.svg", s826()),
             ("s82-10.svg", s8210()), ("s82-2.svg", s822()), ("s82-5.svg", s825()),
             ("s82-4.svg", s824()),
-            ("s83-1.svg", s831()), ("s84-3.svg", s843()), ("s84-4.svg", s844()),
+            ("s83-1.svg", s831()), ("s83-x2.svg", s83x2()), ("s84-3.svg", s843()), ("s84-4.svg", s844()),
             ("s84-14.svg", s8414()), ("s84-17.svg", s8417()), ("s84-11.svg", s8411()),
             ("s85-1.svg", s851()), ("s85-12.svg", s8512()),
             ("s85-13.svg", s8513()), ("s85-17.svg", s8517()),
