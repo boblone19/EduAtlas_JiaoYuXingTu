@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轴对称图形 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+/* 轴对称课件补充样式：只使用 base.css 语义变量 */
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#axes-btn[aria-pressed="true"] { background: var(--on-fill); border-color: var(--on-fill); color: #fff; }
+#figure .shape-el { stroke-linejoin: round; stroke-linecap: round; }
+#figure .half-l .shape-el { fill: var(--subject-fill); stroke: var(--subject-line); stroke-width: 4; }
+#figure .half-r .shape-el { fill: var(--surface); stroke: var(--subject-line); stroke-width: 4; }
+#figure .half-r.is-over .shape-el { fill: var(--subject-fill); }
+#figure .judge-shape .shape-el { fill: var(--surface); stroke: var(--subject-line); stroke-width: 4; }
+#figure .shape-el.is-line { fill: none; }
+#figure .hit-btn:focus { outline: none; }
+#figure .hit-btn:focus-visible { outline: 3px solid var(--subject-line); outline-offset: 5px; }
+#figure .axis-line {
+  stroke: var(--observe-line); stroke-width: 4; stroke-dasharray: 16 12;
+  fill: none; stroke-linecap: round;
+}
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .card-bg.is-ok { stroke: var(--cat-3-line); stroke-width: 4; }
+#figure .card-bg.is-bad { stroke: var(--alert-line); stroke-width: 4; }
+#figure .card-no { font: 600 24px var(--font-num); fill: var(--text-2); }
+#figure .t-name { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-state { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-ok { font: 600 25px var(--font-sans); fill: var(--correct-text); }
+#figure .t-bad { font: 600 25px var(--font-sans); fill: var(--alert-line); }
+#figure .t-note { font: 400 28px var(--font-sans); fill: var(--text-1); }
+#figure .t-note-strong { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .t-concl { font: 400 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-concl-strong { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .hit-btn { cursor: pointer; }
+#figure .hit-btn .btn-bg { fill: var(--surface); stroke: var(--subject-line); stroke-width: 3; }
+#figure .hit-btn:hover .btn-bg { stroke: var(--text-1); stroke-width: 4; }
+#figure .hit-btn text {
+  font: 600 26px var(--font-sans); fill: var(--text-1);
+  pointer-events: none; text-anchor: middle; dominant-baseline: central;
+}
+#figure .hit-btn.sel-yes .btn-bg,
+#figure .hit-btn.sel-no .btn-bg { fill: var(--subject-line); stroke: var(--subject-line); }
+#figure .hit-btn.sel-yes text,
+#figure .hit-btn.sel-no text { fill: #fff; }
+#figure .fold-btn .btn-bg { fill: var(--subject-fill); stroke: var(--subject-line); stroke-width: 3; }
+#figure .fold-btn:hover .btn-bg { stroke: var(--text-1); stroke-width: 4; }
+#figure .fold-btn text { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .fold-state { font: 600 26px var(--font-sans); }
+#figure .fold-state.ok { fill: var(--correct-text); }
+#figure .fold-state.idle { fill: var(--text-2); font-weight: 400; }
+#figure .feedback-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .feedback-bg.is-ok { fill: var(--cat-3-fill); stroke: var(--cat-3-line); }
+#figure .feedback-bg.is-bad { fill: var(--alert-fill); stroke: var(--alert-line); }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">轴对称图形</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 1.1</button>
+        <span class="bd-reading" id="read-progress" hidden>
+          <span class="bd-reading-name">已判断</span>
+          <span class="bd-reading-value" id="judged-v">0</span>
+          <span class="bd-reading-unit">/ 8</span>
+          <span class="bd-reading-name" style="margin-left:18px">答对</span>
+          <span class="bd-reading-value" id="correct-v">0</span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage"><svg id="figure" role="img" aria-label="轴对称图形互动课件"><g id="scene"></g></svg></main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">① 折一折</button>
+        <button type="button" aria-checked="false">② 判一判</button>
+      </div>
+      <div class="bd-actions">
+        <button class="bd-btn" type="button" id="axes-btn" aria-pressed="false" hidden>显示全部对称轴</button>
+        <button class="bd-btn" type="button" id="reset"></button>
+      </div>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+// ── 参数表（无拖动量；状态只有场景、折叠进度、判断结果、答案显示开关） ──
+var INIT = {
+  scene: 0,
+  foldT: [0, 0, 0],        // 0 展开 … 1 对折完成（右半绕轴翻到左边）
+  foldTarget: [0, 0, 0],
+  judge: [null, null, null, null, null, null, null, null], // null / true(是) / false(不是)
+  showAll: false
+};
+var state = JSON.parse(JSON.stringify(INIT));
+var RANGES = [[0, 0, 1600, 880], [0, 0, 1600, 880]];
+
+var svg = $('figure'), scene = $('scene');
+var L = null, renderId = 0;
+var foldAnim = [null, null, null];
+var foldRefs = [null, null, null];
+
+// ── 图形库：全部关于 x=0 轴对称，局部坐标 y 向下；draw(g) 画完整图形 ──
+function shapeLeaf(g) {
+  svgEl(g, 'path', { class: 'shape-el', d:
+    'M0,-150 C58,-132 96,-84 96,-24 C96,40 58,92 14,122 L12,158 L-12,158 L-14,122 ' +
+    'C-58,92 -96,40 -96,-24 C-96,-84 -58,-132 0,-150 Z' });
+}
+function shapeButterfly(g) {
+  var d = [
+    'M6,-70 C60,-140 150,-130 158,-58 C164,-6 110,18 18,8 Z',
+    'M-6,-70 C-60,-140 -150,-130 -158,-58 C-164,-6 -110,18 -18,8 Z',
+    'M10,6 C70,10 120,40 104,96 C92,138 40,128 12,78 Z',
+    'M-10,6 C-70,10 -120,40 -104,96 C-92,138 -40,128 -12,78 Z'
+  ];
+  d.forEach(function (p) { svgEl(g, 'path', { class: 'shape-el', d: p }); });
+  svgEl(g, 'ellipse', { class: 'shape-el', cx: 0, cy: 12, rx: 12, ry: 92 });
+  svgEl(g, 'path', { class: 'shape-el is-line', d: 'M-6,-80 C-18,-116 -40,-128 -54,-140' });
+  svgEl(g, 'path', { class: 'shape-el is-line', d: 'M6,-80 C18,-116 40,-128 54,-140' });
+  svgEl(g, 'circle', { class: 'shape-el', cx: -54, cy: -140, r: 7 });
+  svgEl(g, 'circle', { class: 'shape-el', cx: 54, cy: -140, r: 7 });
+}
+function shapeDragonfly(g) {
+  svgEl(g, 'ellipse', { class: 'shape-el', cx: 88, cy: -58, rx: 88, ry: 25, transform: 'rotate(-16 88 -58)' });
+  svgEl(g, 'ellipse', { class: 'shape-el', cx: -88, cy: -58, rx: 88, ry: 25, transform: 'rotate(16 -88 -58)' });
+  svgEl(g, 'ellipse', { class: 'shape-el', cx: 80, cy: 20, rx: 80, ry: 21, transform: 'rotate(12 80 20)' });
+  svgEl(g, 'ellipse', { class: 'shape-el', cx: -80, cy: 20, rx: 80, ry: 21, transform: 'rotate(-12 -80 20)' });
+  svgEl(g, 'rect', { class: 'shape-el', x: -9, y: -88, width: 18, height: 238, rx: 9 });
+  svgEl(g, 'circle', { class: 'shape-el', cx: 0, cy: -104, r: 17 });
+  [-30, 10, 50, 90, 130].forEach(function (y) {
+    svgEl(g, 'line', { class: 'shape-el', x1: -9, y1: y, x2: 9, y2: y, fill: 'none', 'stroke-width': 3 });
+  });
+}
+// 场景二的八个图形（比例按教材 1-1-4 像素测量还原）
+function shapeRect(g) { svgEl(g, 'rect', { class: 'shape-el', x: -100, y: -60, width: 200, height: 120 }); }
+function shapeSquare(g) { svgEl(g, 'rect', { class: 'shape-el', x: -75, y: -75, width: 150, height: 150 }); }
+function shapeScalene(g) { svgEl(g, 'path', { class: 'shape-el', d: 'M-95,76 L95,76 L53,-76 Z' }); }
+function shapeCircle(g) { svgEl(g, 'circle', { class: 'shape-el', cx: 0, cy: 0, r: 80 }); }
+function shapeParallelogram(g) { svgEl(g, 'path', { class: 'shape-el', d: 'M-95,60 L-39,-60 L151,-60 L95,60 Z' }); }
+function shapePentagon(g) {
+  var pts = [];
+  for (var k = 0; k < 5; k++) {
+    var a = (-90 + k * 72) * Math.PI / 180;
+    pts.push((85 * Math.cos(a)).toFixed(1) + ',' + (85 * Math.sin(a)).toFixed(1));
+  }
+  svgEl(g, 'polygon', { class: 'shape-el', points: pts.join(' ') });
+}
+function shapeIso(g) { svgEl(g, 'path', { class: 'shape-el', d: 'M-82,70 L0,-70 L82,70 Z' }); }
+function shapeFlatIso(g) { svgEl(g, 'path', { class: 'shape-el', d: 'M-136,54 L0,-54 L136,54 Z' }); }
+
+// 每个图形的对称轴（局部坐标线段）；null 表示没有
+var FOLD_SHAPES = [
+  { name: '树叶', draw: shapeLeaf, fit: 0.92, axis: [[0, -172, 0, 176]] },
+  { name: '蝴蝶', draw: shapeButterfly, fit: 0.86, axis: [[0, -158, 0, 128]] },
+  { name: '蜻蜓', draw: shapeDragonfly, fit: 0.82, axis: [[0, -132, 0, 162]] }
+];
+var JUDGE_SHAPES = [
+  { name: '长方形', sym: true, count: '2 条', draw: shapeRect, fit: 0.92,
+    axes: [[0, -78, 0, 78], [-118, 0, 118, 0]] },
+  { name: '正方形', sym: true, count: '4 条', draw: shapeSquare, fit: 0.92,
+    axes: [[0, -92, 0, 92], [-92, 0, 92, 0], [-88, -88, 88, 88], [-88, 88, 88, -88]] },
+  { name: '三角形', sym: false, count: '', draw: shapeScalene, fit: 0.92, axes: [] },
+  { name: '圆', sym: true, count: '无数条', draw: shapeCircle, fit: 0.95,
+    axes: [[0, -96, 0, 96], [-96, 0, 96, 0], [-68, -68, 68, 68]] },
+  { name: '平行四边形', sym: false, count: '', draw: shapeParallelogram, fit: 0.88, axes: [] },
+  { name: '正五边形', sym: true, count: '5 条', draw: shapePentagon, fit: 0.95,
+    axes: (function () {
+      var out = [];
+      for (var k = 0; k < 5; k++) {
+        var a = (-90 + k * 72) * Math.PI / 180;
+        out.push([-104 * Math.cos(a), -104 * Math.sin(a), 104 * Math.cos(a), 104 * Math.sin(a)]);
+      }
+      return out;
+    })() },
+  { name: '等腰三角形', sym: true, count: '1 条', draw: shapeIso, fit: 0.95,
+    axes: [[0, -86, 0, 86]] },
+  { name: '等腰三角形', sym: true, count: '1 条', draw: shapeFlatIso, fit: 0.9,
+    axes: [[0, -70, 0, 70]] }
+];
+var HINTS = [
+  '点卡片上的「对折」，看两边怎样完全重合',
+  '先判断是不是轴对称图形，选对后画出对称轴'
+];
+
+// ── 通用 SVG 小部件 ──
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  return svgEl(parent, 'text', a, cls, str);
+}
+function modelRect(parent, x, y, w, h, cls, attrs) {
+  var a = Object.assign({
+    x: L.X(x), y: L.Y(y), width: w * L.unit, height: h * L.unit, rx: 18
+  }, attrs || {});
+  return svgEl(parent, 'rect', a, cls);
+}
+function placeGroup(parent, cx, cy, scale) {
+  var g = svgEl(parent, 'g', { transform: 'translate(' + L.X(cx) + ',' + L.Y(cy) + ') scale(' + scale + ')' });
+  return g;
+}
+function drawAxes(parent, axes) {
+  axes.forEach(function (ln) {
+    svgEl(parent, 'line', {
+      class: 'axis-line', x1: ln[0], y1: ln[1], x2: ln[2], y2: ln[3]
+    });
+  });
+}
+
+// ── 场景一：折一折 ──
+function renderFold() {
+  var CARD_W = 452, CARD_H = 600, X0 = 86, GAP = 36, CY = 252;
+  FOLD_SHAPES.forEach(function (sh, i) {
+    var cx = X0 + CARD_W / 2 + i * (CARD_W + GAP);
+    modelRect(scene, cx - CARD_W / 2, 20, CARD_W, CARD_H, 'card-bg');
+
+    var pg = placeGroup(scene, cx, CY, sh.fit);
+    // 左右裁剪
+    var defs = svgEl(pg, 'defs', {});
+    var clipL = svgEl(defs, 'clipPath', { id: 'clipL-' + i, clipPathUnits: 'userSpaceOnUse' });
+    svgEl(clipL, 'rect', { x: -240, y: -230, width: 240, height: 460 });
+    var clipR = svgEl(defs, 'clipPath', { id: 'clipR-' + i, clipPathUnits: 'userSpaceOnUse' });
+    svgEl(clipR, 'rect', { x: 0, y: -230, width: 240, height: 460 });
+
+    // 固定左半（灰）
+    var leftG = svgEl(pg, 'g', { 'clip-path': 'url(#clipL-' + i + ')' });
+    var leftShape = svgEl(leftG, 'g', { class: 'half-l' });
+    sh.draw(leftShape);
+    // 翻折层：外层按进度切裁剪，内层 scaleX
+    var outer = svgEl(pg, 'g', { 'clip-path': 'url(#clipR-' + i + ')' });
+    var flip = svgEl(outer, 'g', { class: 'half-r' });
+    sh.draw(flip);
+    // 对称轴在最上
+    drawAxes(pg, sh.axis);
+
+    // 名称
+    text(scene, L.X(cx), L.Y(452), sh.name, 't-name');
+    // 状态
+    var st = text(scene, L.X(cx), L.Y(500), '', 'fold-state idle', { id: 'fold-state-' + i });
+    // 对折按钮
+    var btn = svgEl(scene, 'g', { class: 'hit-btn fold-btn', 'data-act': 'fold', 'data-i': i, role: 'button', tabindex: '0' });
+    modelRect(btn, cx - 100, 536, 200, 58, 'btn-bg', { rx: 29 });
+    var bt = text(btn, L.X(cx), L.Y(566), '对折', '', { 'font-size': 28 });
+
+    foldRefs[i] = { flip: flip, outer: outer, state: st, btnText: bt };
+    applyFold(i);
+  });
+
+  // 结论条
+  modelRect(scene, 180, 652, 1240, 196, '', {
+    fill: 'var(--emphasis-fill)', stroke: 'none', rx: 24
+  });
+  text(scene, L.X(800), L.Y(724), '沿一条直线对折，图形两边能完全重合，就是轴对称图形。', 't-concl-strong');
+  text(scene, L.X(800), L.Y(792), '折痕所在的这条直线，叫作对称轴。', 't-concl');
+}
+
+function applyFold(i) {
+  var ref = foldRefs[i];
+  if (!ref) return;
+  var t = state.foldT[i], k = 1 - 2 * t;
+  ref.flip.setAttribute('transform', 'scale(' + k.toFixed(4) + ',1)');
+  ref.outer.setAttribute('clip-path', 'url(#' + (t < 0.5 ? 'clipR-' : 'clipL-') + i + ')');
+  var done = t >= 0.999;
+  // 越过对称轴（t=0.5 时图形坍缩在轴上）后，翻折层改用与左半相同的浅蓝，重合态更饱满
+  ref.flip.classList.toggle('is-over', t >= 0.5);
+  ref.state.textContent = done ? '两边完全重合 ✓' : (t > 0.001 ? '对折中…' : '点一点，沿虚线对折');
+  ref.state.setAttribute('class', 'fold-state ' + (done ? 'ok' : 'idle'));
+  ref.btnText.textContent = state.foldTarget[i] === 1 || done ? '展开' : '对折';
+}
+
+function toggleFold(i) {
+  state.foldTarget[i] = state.foldTarget[i] === 1 ? 0 : 1;
+  // 每张卡片独立补间：按真实时间计算进度，帧率节流后恢复也能直接落到终态
+  if (foldAnim[i]) cancelAnimationFrame(foldAnim[i]);
+  var from = state.foldT[i], to = state.foldTarget[i], t0 = performance.now(), DUR = 750;
+  function frame(now) {
+    var p = Math.min(1, (now - t0) / DUR);
+    var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; // easeInOut
+    state.foldT[i] = p >= 1 ? to : from + (to - from) * e;
+    applyFold(i);
+    foldAnim[i] = p < 1 ? requestAnimationFrame(frame) : null;
+  }
+  foldAnim[i] = requestAnimationFrame(frame);
+}
+
+// ── 场景二：判一判 ──
+function renderJudge() {
+  var CARD_W = 360, CARD_H = 322, X0 = 44, GAP_X = 24, Y0 = 20, GAP_Y = 26;
+  var judged = 0, correct = 0;
+  JUDGE_SHAPES.forEach(function (sh, i) {
+    var col = i % 4, row = Math.floor(i / 4);
+    var x = X0 + col * (CARD_W + GAP_X);
+    var y = Y0 + row * (CARD_H + GAP_Y);
+    var cx = x + CARD_W / 2;
+    var choice = state.judge[i];
+    var isCorrect = choice !== null && choice === sh.sym;
+    if (choice !== null) judged++;
+    if (isCorrect) correct++;
+    var showAxes = state.showAll && sh.sym || (choice === true && sh.sym);
+
+    var cardCls = 'card-bg';
+    if (choice !== null) cardCls += isCorrect ? ' is-ok' : ' is-bad';
+    modelRect(scene, x, y, CARD_W, CARD_H, cardCls);
+
+    // 序号
+    text(scene, L.X(x + 34), L.Y(y + 36), String(i + 1), 'card-no', { 'text-anchor': 'middle' });
+
+    // 图形
+    var pg = placeGroup(scene, cx, y + 128, sh.fit);
+    var shapeG = svgEl(pg, 'g', { class: 'judge-shape' });
+    sh.draw(shapeG);
+    if (showAxes) drawAxes(pg, sh.axes);
+
+    // 结果标签：教师预览或答对后才公布结论；答错只给线索，不提前显示答案
+    var labelY = y + 226;
+    if (state.showAll || (choice !== null && isCorrect)) {
+      if (sh.sym) {
+        text(scene, L.X(cx), L.Y(labelY), sh.name + ' · ' + sh.count + '对称轴', 't-ok');
+      } else {
+        text(scene, L.X(cx), L.Y(labelY), sh.name + ' · 不是轴对称图形', 't-bad');
+      }
+    } else if (choice !== null) {
+      text(scene, L.X(cx), L.Y(labelY), '再想一想，能重合吗？', 't-bad');
+    } else {
+      text(scene, L.X(cx), L.Y(labelY), '想一想，再判断', 't-state');
+    }
+
+    // 两个判断按钮
+    var by = y + 252, bw = 140, bh = 52;
+    var yesCls = 'hit-btn' + (choice === true ? ' sel-yes' : '');
+    var noCls = 'hit-btn' + (choice === false ? ' sel-no' : '');
+    var bYes = svgEl(scene, 'g', { class: yesCls, 'data-act': 'judge', 'data-i': i, 'data-v': '1', role: 'button', tabindex: '0' });
+    modelRect(bYes, cx - bw - 8, by, bw, bh, 'btn-bg', { rx: 26 });
+    text(bYes, L.X(cx - bw / 2 - 8), L.Y(by + bh / 2 + 1), '是轴对称', '', { 'font-size': 25 });
+    var bNo = svgEl(scene, 'g', { class: noCls, 'data-act': 'judge', 'data-i': i, 'data-v': '0', role: 'button', tabindex: '0' });
+    modelRect(bNo, cx + 8, by, bw, bh, 'btn-bg', { rx: 26 });
+    text(bNo, L.X(cx + bw / 2 + 8), L.Y(by + bh / 2 + 1), '不是', '', { 'font-size': 25 });
+  });
+
+  // 底部反馈条
+  var fb = modelRect(scene, 44, 712, 1512, 148, 'feedback-bg', { rx: 20 });
+  var allDone = judged === 8 && correct === 8;
+  var lastBad = state.lastBad;
+  var fbCls = 'feedback-bg';
+  if (allDone) fbCls += ' is-ok';
+  else if (lastBad != null) fbCls += ' is-bad';
+  fb.setAttribute('class', fbCls);
+  var fbTitle, fbBody;
+  if (allDone) {
+    fbTitle = '全部判断正确！';
+    fbBody = '长方形 2 条、正方形 4 条、圆有无数条、正五边形 5 条，两个等腰三角形各 1 条；不等边三角形和平行四边形没有对称轴。';
+  } else if (lastBad != null) {
+    var sh = JUDGE_SHAPES[lastBad];
+    fbTitle = '再想一想：第 ' + (lastBad + 1) + ' 个图形';
+    fbBody = sh.sym
+      ? '沿想象中的直线对折，两边能完全重合吗？轴对称图形对折后，两部分应当完全一样。'
+      : '试着找一条直线，让它两边对折后完全重合；找不到这样的直线，它就不是轴对称图形。';
+  } else {
+    fbTitle = '怎么判断？';
+    fbBody = '先在心里沿一条直线对折图形：两边能完全重合，就是轴对称图形；判断后会画出对称轴。';
+  }
+  text(scene, L.X(84), L.Y(762), fbTitle, 't-note-strong', { 'text-anchor': 'start' });
+  // 反馈正文过长时手动拆两行
+  var lines = wrapCn(fbBody, 46);
+  lines.slice(0, 2).forEach(function (ln, k) {
+    text(scene, L.X(84), L.Y(806 + k * 34), ln, 't-note', { 'text-anchor': 'start' });
+  });
+
+  $('judged-v').textContent = judged;
+  $('correct-v').textContent = correct;
+}
+
+function wrapCn(s, n) {
+  var out = [], cur = '';
+  for (var i = 0; i < s.length; i++) {
+    cur += s[i];
+    if (cur.length >= n) { out.push(cur); cur = ''; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+// ── 场景切换与绘制 ──
+function draw() {
+  renderId++;
+  foldAnim.forEach(function (h) { if (h) cancelAnimationFrame(h); });
+  foldAnim = [null, null, null];
+  foldRefs = [null, null, null];
+  scene.textContent = '';
+  L = fit(svg, RANGES[state.scene], { pad: 24, yUp: false });
+
+  $('hint').textContent = HINTS[state.scene];
+  $('read-progress').hidden = state.scene !== 1;
+  $('axes-btn').hidden = state.scene !== 1;
+  $('axes-btn').setAttribute('aria-pressed', state.showAll ? 'true' : 'false');
+  $('axes-btn').textContent = state.showAll ? '隐藏全部对称轴' : '显示全部对称轴';
+
+  if (state.scene === 0) renderFold();
+  else renderJudge();
+}
+
+// ── 事件委托（svg 不随重绘清空，监听器只绑一次） ──
+svg.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el || !scene.contains(el)) return;
+  var act = el.getAttribute('data-act');
+  var i = Number(el.getAttribute('data-i'));
+  if (act === 'fold') {
+    toggleFold(i);
+  } else if (act === 'judge') {
+    state.judge[i] = el.getAttribute('data-v') === '1';
+    state.lastBad = state.judge[i] === JUDGE_SHAPES[i].sym ? null : i;
+    draw();
+  }
+});
+// 键盘可达：按钮组上 Enter/Space 触发点击
+svg.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  var el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el) return;
+  e.preventDefault();
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+});
+
+toggles($('scene-seg'), function (i) { state.scene = i; draw(); });
+$('axes-btn').addEventListener('click', function () {
+  state.showAll = !state.showAll;
+  draw();
+});
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+// 从教材节页入口进入时带 ?back=<相对节页路径>；只接受站内相对路径，单独打开文件时不显示
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+// 支持 ?scene=judge 直接定位场景（同一课件的不同教学点入口）
+(function initScene() {
+  var p = new URLSearchParams(location.search).get('scene');
+  if (p === 'judge') {
+    state.scene = 1;
+    [].forEach.call($('scene-seg').querySelectorAll('button'), function (b, k) {
+      b.setAttribute('aria-checked', k === 1 ? 'true' : 'false');
+    });
+  }
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>

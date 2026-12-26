@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>长方形和正方形的面积 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+/* 面积课件补充样式：只使用 base.css 语义变量 */
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .t-title { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-note { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-note-strong { font: 600 27px var(--font-sans); fill: var(--text-1); }
+#figure .t-formula { font: 700 42px var(--font-sans); fill: var(--text-1); }
+#figure .t-formula-sub { font: 600 26px var(--font-sans); fill: var(--text-2); }
+#figure .t-read { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .t-read-strong { font: 700 30px var(--font-sans); fill: var(--correct-text); }
+#figure .dim-text { font: 600 25px var(--font-sans); fill: var(--text-1); }
+#figure .dim-line { stroke: var(--guide); stroke-width: 2.5; fill: none; }
+#figure .grid-line { stroke: var(--line); stroke-width: 1.5; }
+#figure .grid-outer { fill: none; stroke: var(--subject-line); stroke-width: 3; }
+#figure .cell-on { fill: var(--subject-fill); }
+#figure .cell-off { fill: var(--surface); }
+#figure .cell-orange { fill: var(--observe-fill); }
+#figure .tbl-head { font: 600 24px var(--font-sans); fill: var(--text-2); }
+#figure .tbl-cell { font: 600 26px var(--font-num); fill: var(--text-1); }
+#figure .tbl-cell.empty { fill: var(--line); font-weight: 400; }
+#figure .tbl-no { font: 600 26px var(--font-sans); fill: var(--text-2); }
+#figure .hit-btn { cursor: pointer; }
+#figure .hit-btn .btn-bg { fill: var(--surface); stroke: var(--subject-line); stroke-width: 3; }
+#figure .hit-btn:hover .btn-bg { stroke: var(--text-1); stroke-width: 4; }
+#figure .hit-btn.primary .btn-bg { fill: var(--subject-fill); }
+#figure .hit-btn text {
+  font: 600 26px var(--font-sans); fill: var(--text-1);
+  pointer-events: none; text-anchor: middle; dominant-baseline: central;
+}
+#figure .hit-btn:focus { outline: none; }
+#figure .hit-btn:focus-visible { outline: 3px solid var(--subject-line); outline-offset: 5px; }
+#figure .answer-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .answer-bg.is-on { fill: var(--cat-3-fill); stroke: var(--cat-3-line); }
+.stepper {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 2px solid var(--fill); border-radius: 999px; padding: 5px 14px;
+}
+.stepper .st-label { font: 600 24px var(--font-sans); color: var(--text-2); margin-right: 2px; }
+.stepper button {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--subject-line);
+  background: var(--surface); color: var(--subject-line);
+  font: 700 30px/1 var(--font-num); cursor: pointer; padding: 0;
+}
+.stepper button:hover { background: var(--subject-fill); }
+.stepper .st-val { min-width: 42px; text-align: center; font: 700 30px var(--font-num); color: var(--text-1); }
+.stepper .st-unit { font: 600 22px var(--font-sans); color: var(--text-2); }
+#ctrl-rect, #ctrl-square { display: flex; align-items: center; gap: 14px; }
+.bd-btn:disabled { opacity: .45; cursor: default; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">长方形和正方形的面积</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 4.4</button>
+        <span class="bd-reading" id="read-main" hidden>
+          <span class="bd-reading-name" id="read-name"></span>
+          <span class="bd-reading-value" id="read-v">0</span>
+          <span class="bd-reading-unit" id="read-u"></span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage">
+      <svg id="figure" role="img" aria-label="长方形和正方形面积互动课件">
+        <defs>
+          <marker id="arrow" markerWidth="11" markerHeight="11" refX="5.5" refY="5.5"
+                  orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+            <path d="M0,0 L11,5.5 L0,11 Z" fill="#7D8C9C"></path>
+          </marker>
+        </defs>
+        <g id="scene"></g>
+      </svg>
+    </main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">① 摆一摆</button>
+        <button type="button" aria-checked="false">② 正方形与练习</button>
+      </div>
+      <div class="bd-actions" id="ctrl-rect">
+        <div class="stepper" id="step-a">
+          <span class="st-label">长</span>
+          <button type="button" id="a-minus" aria-label="长减一">−</button>
+          <span class="st-val" id="a-val">5</span>
+          <button type="button" id="a-plus" aria-label="长加一">+</button>
+          <span class="st-unit">cm</span>
+        </div>
+        <div class="stepper" id="step-b">
+          <span class="st-label">宽</span>
+          <button type="button" id="b-minus" aria-label="宽减一">−</button>
+          <span class="st-val" id="b-val">3</span>
+          <button type="button" id="b-plus" aria-label="宽加一">+</button>
+          <span class="st-unit">cm</span>
+        </div>
+        <button class="bd-btn" type="button" id="lay-btn">逐行铺</button>
+        <button class="bd-btn" type="button" id="fill-btn">铺满</button>
+      </div>
+      <div class="bd-actions" id="ctrl-square" hidden>
+        <div class="stepper" id="step-s">
+          <span class="st-label">边长</span>
+          <button type="button" id="s-minus" aria-label="边长减一">−</button>
+          <span class="st-val" id="s-val">5</span>
+          <button type="button" id="s-plus" aria-label="边长加一">+</button>
+          <span class="st-unit">cm</span>
+        </div>
+        <button class="bd-btn" type="button" id="ex-prev">上一步</button>
+        <button class="bd-btn" type="button" id="ex-next">下一步</button>
+      </div>
+      <button class="bd-btn" type="button" id="reset"></button>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+// ── 参数表 ──
+// 场景一：a 长 1–10 cm（默认5）、b 宽 1–8 cm（默认3）、count 已铺格数、records 最多3条
+// 场景二：s 正方形边长 1–10（默认5）、exStep 剪最大正方形分步 0/1/2
+var INIT = { scene: 0, a: 5, b: 3, count: 15, records: [], s: 5, exStep: 0 };
+var state = JSON.parse(JSON.stringify(INIT));
+var RANGE = [0, 0, 1600, 880];
+var CELL = 64;            // 场景一每格设计像素（1 cm²，全课件恒定）
+var CELL2 = 54;           // 场景二正方形网格格像素
+
+var svg = $('figure'), scene = $('scene');
+var L = null;
+var layRaf = 0;
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  return svgEl(parent, 'text', a, cls, str);
+}
+function card(x, y, w, h) {
+  return svgEl(scene, 'rect', { x: L.X(x), y: L.Y(y), width: w * L.unit, height: h * L.unit, rx: 20 }, 'card-bg');
+}
+// 模型坐标矩形（尺寸按模型单位，stroke 不缩放问题由 fit 的 unit 统一；这里全部用模型坐标）
+function mrect(parent, x, y, w, h, cls, attrs) {
+  var a = Object.assign({
+    x: L.X(x), y: L.Y(y), width: w * L.unit, height: h * L.unit, rx: 14
+  }, attrs || {});
+  return svgEl(parent, 'rect', a, cls);
+}
+function mtext(x, y, str, cls, attrs) {
+  return text(scene, L.X(x), L.Y(y), str, cls, attrs);
+}
+
+// ── 通用方格网：cols×rows，filled 为已铺数量（行优先）；cellFill(r,c) 可覆盖填色 ──
+function drawGrid(g, gx, gy, cols, rows, cell, opts) {
+  opts = opts || {};
+  var total = cols * rows;
+  for (var r = 0; r < rows; r++) {
+    for (var c = 0; c < cols; c++) {
+      var idx = r * cols + c;
+      var fillCls = 'cell-off';
+      if (opts.cellFill) {
+        fillCls = opts.cellFill(r, c, idx);
+      } else if (idx < opts.filled) {
+        fillCls = 'cell-on';
+      }
+      svgEl(g, 'rect', {
+        x: gx + c * cell, y: gy + r * cell, width: cell, height: cell,
+        class: fillCls
+      });
+    }
+  }
+  // 格线合并为 path
+  var d = '';
+  for (var i = 0; i <= cols; i++) {
+    var x = gx + i * cell;
+    d += 'M' + x + ',' + gy + 'V' + (gy + rows * cell);
+  }
+  for (var j = 0; j <= rows; j++) {
+    var y = gy + j * cell;
+    d += 'M' + gx + ',' + y + 'H' + (gx + cols * cell);
+  }
+  svgEl(g, 'path', { d: d, class: 'grid-line', fill: 'none' });
+  svgEl(g, 'rect', {
+    x: gx, y: gy, width: cols * cell, height: rows * cell, class: 'grid-outer'
+  });
+}
+
+// 水平尺寸标注（下方）
+function dimH(x1, x2, y, label) {
+  svgEl(scene, 'line', { x1: L.X(x1), y1: L.Y(y), x2: L.X(x2), y2: L.Y(y), class: 'dim-line', 'marker-start': 'url(#arrow)', 'marker-end': 'url(#arrow)' });
+  mtext((x1 + x2) / 2, y + 30, label, 'dim-text');
+}
+// 垂直尺寸标注（左侧，文字竖排）
+function dimV(x, y1, y2, label) {
+  svgEl(scene, 'line', { x1: L.X(x), y1: L.Y(y1), x2: L.X(x), y2: L.Y(y2), class: 'dim-line', 'marker-start': 'url(#arrow)', 'marker-end': 'url(#arrow)' });
+  var t = mtext(x - 18, (y1 + y2) / 2, label, 'dim-text', {
+    transform: 'rotate(-90 ' + L.X(x - 18) + ' ' + L.Y((y1 + y2) / 2) + ')'
+  });
+  return t;
+}
+
+// ── 场景一：摆一摆 ──
+function renderRect() {
+  card(40, 20, 920, 840);
+  mtext(80, 68, '摆一摆：用 1 平方厘米的正方形铺满', 't-title', { 'text-anchor': 'start' });
+
+  var a = state.a, b = state.b;
+  var W = a * CELL, H = b * CELL;
+  var gx = 500 - W / 2;
+  var gy = 118 + (586 - H) / 2;
+  var pg = svgEl(scene, 'g', {});
+  drawGrid(pg, L.X(gx), L.Y(gy), a, b, CELL * L.unit, { filled: state.count });
+
+  dimH(gx, gx + W, gy + H + 30, '长 ' + a + ' 厘米');
+  dimV(gx - 44, gy, gy + H, '宽 ' + b + ' 厘米');
+
+  // 底部读数条
+  mrect(scene, 80, 748, 840, 88, 'answer-bg', { rx: 16 });
+  if (state.count < a * b) {
+    mtext(500, 784, '每行摆 ' + a + ' 个，摆 ' + b + ' 行', 't-read');
+    mtext(500, 820, '已经铺了 ' + state.count + ' 个，继续铺一铺……', 't-note');
+  } else {
+    mtext(500, 784, '每行 ' + a + ' 个，摆 ' + b + ' 行，一共 ' + a + '×' + b + '＝' + (a * b) + ' 个', 't-read');
+    mtext(500, 820, '面积是 ' + (a * b) + ' 平方厘米', 't-read-strong');
+  }
+
+  // 右卡：公式 + 记录表 + 操作 + 单位说明
+  card(980, 20, 580, 840);
+  mrect(scene, 1004, 44, 532, 118, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  if (a === b) {
+    mtext(1270, 88, '长和宽相等，它是正方形', 't-formula-sub');
+    mtext(1270, 138, '面积 ＝ 边长 × 边长', 't-formula');
+  } else {
+    mtext(1270, 88, '长方形的面积', 't-formula-sub');
+    mtext(1270, 138, '＝ 长 × 宽', 't-formula');
+  }
+
+  mtext(1004, 196, '摆一摆，填一填（最多记录 3 个）', 't-note-strong', { 'text-anchor': 'start' });
+  drawTable(1004, 214, 532);
+
+  // 记录 / 清空按钮
+  var canRecord = state.count === a * b && state.records.length < 3;
+  var bRec = svgEl(scene, 'g', { class: 'hit-btn primary' + (canRecord ? '' : ' is-disabled'), 'data-act': 'record', role: 'button', tabindex: '0', 'aria-disabled': canRecord ? 'false' : 'true' });
+  mrect(bRec, 1004, 470, 256, 58, 'btn-bg', { rx: 29 });
+  text(bRec, L.X(1132), L.Y(500), state.records.length >= 3 ? '表格已记满 3 个' : '记入表格', '', { 'font-size': 26 });
+  var bClr = svgEl(scene, 'g', { class: 'hit-btn', 'data-act': 'clear-rec', role: 'button', tabindex: '0' });
+  mrect(bClr, 1280, 470, 256, 58, 'btn-bg', { rx: 29 });
+  text(bClr, L.X(1408), L.Y(500), '清空表格', '', { 'font-size': 26 });
+
+  mtext(1004, 566, '先把长方形铺满，再点「记入表格」。', 't-note', { 'text-anchor': 'start' });
+  mtext(1004, 600, '换一个长或宽，继续摆一摆、填一填。', 't-note', { 'text-anchor': 'start' });
+
+  // 面积单位示意
+  svgEl(scene, 'rect', { x: L.X(1024), y: L.Y(688), width: 84 * L.unit, height: 84 * L.unit, class: 'cell-on', stroke: 'var(--subject-line)', 'stroke-width': 2.5 });
+  mtext(1066, 736, '1 cm²', 'tbl-cell', { 'font-size': 22 });
+  mtext(1066, 798, '1 厘米', 'dim-text');
+  mtext(1130, 716, '边长 1 厘米的正方形，', 't-note', { 'text-anchor': 'start' });
+  mtext(1130, 752, '面积是 1 平方厘米，', 't-note', { 'text-anchor': 'start' });
+  mtext(1130, 788, '记作 1 cm²。', 't-note', { 'text-anchor': 'start' });
+}
+
+function drawTable(x, y, w) {
+  var cols = [64, 132, 132, 204], hh = 52, rh = 62;
+  var h = hh + 3 * rh;
+  svgEl(scene, 'rect', { x: L.X(x), y: L.Y(y), width: w * L.unit, height: h * L.unit, rx: 10, fill: 'var(--surface)', stroke: 'var(--line)', 'stroke-width': 2 });
+  svgEl(scene, 'rect', { x: L.X(x + 1), y: L.Y(y + 1), width: (w - 2) * L.unit, height: (hh - 1) * L.unit, fill: 'var(--fill)' });
+  // 横线
+  [hh, hh + rh, hh + 2 * rh, hh + 3 * rh].forEach(function (yy) {
+    svgEl(scene, 'line', { x1: L.X(x), y1: L.Y(y + yy), x2: L.X(x + w), y2: L.Y(y + yy), class: 'grid-line' });
+  });
+  // 竖线
+  var cx = x;
+  for (var i = 0; i < cols.length - 1; i++) {
+    cx += cols[i];
+    svgEl(scene, 'line', { x1: L.X(cx), y1: L.Y(y), x2: L.X(cx), y2: L.Y(y + h), class: 'grid-line' });
+  }
+  var heads = ['', '长(cm)', '宽(cm)', '面积(cm²)'];
+  var cx0 = x;
+  heads.forEach(function (hd, i) {
+    var cc = cx0 + cols[i] / 2;
+    if (hd) mtext(cc, y + 34, hd, 'tbl-head');
+    cx0 += cols[i];
+  });
+  var nums = ['①', '②', '③'];
+  for (var r = 0; r < 3; r++) {
+    var ry = y + hh + r * rh;
+    mtext(x + cols[0] / 2, ry + 40, nums[r], 'tbl-no');
+    var rec = state.records[r];
+    var vals = rec ? [rec.a, rec.b, rec.area] : ['—', '—', '—'];
+    var vx = x + cols[0];
+    vals.forEach(function (v, i) {
+      var cc = vx + cols[i + 1] / 2;
+      mtext(cc, ry + 40, String(v), rec ? 'tbl-cell' : 'tbl-cell empty');
+      vx += cols[i + 1];
+    });
+  }
+}
+
+// ── 场景二：正方形 + 剪最大正方形 ──
+function renderSquare() {
+  card(40, 20, 760, 840);
+  mtext(64, 68, '正方形的面积', 't-title', { 'text-anchor': 'start' });
+  var s = state.s;
+  var W = s * CELL2, H = s * CELL2;
+  var gx = 420 - W / 2;
+  var gy = 120 + (580 - H) / 2;
+  drawGrid(scene, L.X(gx), L.Y(gy), s, s, CELL2 * L.unit, { filled: s * s });
+  dimH(gx, gx + W, gy + H + 30, '边长 ' + s + ' 厘米');
+  dimV(gx - 42, gy, gy + H, '边长 ' + s + ' 厘米');
+  mrect(scene, 64, 748, 712, 88, 'answer-bg', { rx: 16 });
+  mtext(420, 784, '正方形是长和宽相等的长方形', 't-read');
+  mtext(420, 820, '面积 ＝ 边长 × 边长 ＝ ' + s + '×' + s + '＝' + (s * s) + ' 平方厘米', 't-read-strong');
+
+  // 右卡：做一做第 1 题
+  card(820, 20, 740, 840);
+  var tx = 844;
+  mtext(tx, 60, '做一做：一张长方形纸长 10 厘米、宽 7 厘米。', 't-note-strong', { 'text-anchor': 'start' });
+  mtext(tx, 100, '(1) 它的面积是多少平方厘米？', 't-note', { 'text-anchor': 'start' });
+  mtext(tx, 136, '(2) 从这张纸上剪下一个最大的正方形，', 't-note', { 'text-anchor': 'start' });
+  mtext(tx, 172, '这个正方形的面积是多少平方厘米？', 't-note', { 'text-anchor': 'start' });
+
+  var cols = 10, rows = 7, cell = 52;
+  var gw = cols * cell, gh = rows * cell;
+  var gx2 = 1190 - gw / 2, gy2 = 214;
+  var step = state.exStep;
+  var fillOf = function (r, c) {
+    if (step === 0) return 'cell-off';
+    if (step === 1) return 'cell-on';
+    return c < 7 ? 'cell-on' : 'cell-orange';
+  };
+  drawGrid(scene, L.X(gx2), L.Y(gy2), cols, rows, cell * L.unit, { cellFill: fillOf });
+  dimH(gx2, gx2 + gw, gy2 + gh + 38, '长 10 厘米');
+  dimV(gx2 - 42, gy2, gy2 + gh, '宽 7 厘米');
+  if (step === 2) {
+    mtext(gx2 + 3.5 * cell, gy2 + gh / 2 - 6, '7×7', 't-read-strong', { 'font-size': 34 });
+    mtext(gx2 + 8.5 * cell, gy2 + gh / 2 - 6, '7×3', 't-read', { 'font-size': 28 });
+    mtext(gx2 + 3.5 * cell, gy2 + gh / 2 + 30, '最大正方形', 't-note', { 'font-size': 22 });
+    mtext(gx2 + 8.5 * cell, gy2 + gh / 2 + 28, '剩下', 't-note', { 'font-size': 22 });
+  }
+
+  // 答案条
+  var ay = 668;
+  mrect(scene, 844, ay, 692, 168, 'answer-bg' + (step > 0 ? ' is-on' : ''), { rx: 16 });
+  if (step === 0) {
+    mtext(1190, ay + 70, '点下方「下一步」，先求长方形的面积。', 't-note-strong');
+    mtext(1190, ay + 112, '再想一想：最大的正方形边长是多少？', 't-note');
+  } else if (step === 1) {
+    mtext(1190, ay + 62, '(1) 10 × 7 ＝ 70（平方厘米）', 't-read-strong', { 'font-size': 32 });
+    mtext(1190, ay + 112, '长方形的面积 ＝ 长 × 宽', 't-note');
+  } else {
+    mtext(1190, ay + 44, '(1) 10 × 7 ＝ 70（平方厘米）', 't-read', { 'font-size': 27 });
+    mtext(1190, ay + 84, '(2) 最大正方形边长是 7 厘米：', 't-note-strong', { 'font-size': 26 });
+    mtext(1190, ay + 122, '7 × 7 ＝ 49（平方厘米）', 't-read-strong', { 'font-size': 30 });
+    mtext(1190, ay + 154, '剩下 7×3＝21 平方厘米，49＋21＝70', 't-note', { 'font-size': 23 });
+  }
+}
+
+// ── 绘制调度 ──
+function draw() {
+  scene.textContent = '';
+  L = fit(svg, RANGE, { pad: 24, yUp: false });
+  $('ctrl-rect').hidden = state.scene !== 0;
+  $('ctrl-square').hidden = state.scene !== 1;
+  $('read-main').hidden = false;
+
+  if (state.scene === 0) {
+    $('hint').textContent = '调一调长和宽，铺满方格，发现面积公式';
+    $('a-val').textContent = state.a;
+    $('b-val').textContent = state.b;
+    if (state.count < state.a * state.b) {
+      $('read-name').textContent = '已铺';
+      $('read-v').textContent = state.count + ' / ' + (state.a * state.b);
+      $('read-u').textContent = '格';
+    } else {
+      $('read-name').textContent = '面积';
+      $('read-v').textContent = state.a * state.b;
+      $('read-u').textContent = '平方厘米';
+    }
+    renderRect();
+  } else {
+    $('hint').textContent = '正方形是长和宽相等的长方形；再看看剪最大正方形';
+    $('s-val').textContent = state.s;
+    $('read-name').textContent = '正方形面积';
+    $('read-v').textContent = state.s * state.s;
+    $('read-u').textContent = '平方厘米';
+    $('ex-prev').disabled = state.exStep === 0;
+    $('ex-next').disabled = state.exStep === 2;
+    $('ex-next').textContent = state.exStep === 1 ? '看最大正方形' : '下一步';
+    renderSquare();
+  }
+}
+
+function stopLay() {
+  if (layRaf) { cancelAnimationFrame(layRaf); layRaf = 0; }
+}
+function playLay() {
+  stopLay();
+  var total = state.a * state.b;
+  if (state.count >= total) state.count = 0;
+  var start = performance.now(), DUR = total * 90;
+  function tick(now) {
+    var p = Math.min(1, (now - start) / DUR);
+    state.count = p >= 1 ? total : Math.floor(p * total);
+    if (p >= 1) { layRaf = 0; } else { layRaf = requestAnimationFrame(tick); }
+    draw();
+  }
+  layRaf = requestAnimationFrame(tick);
+}
+
+// ── 控件事件 ──
+$('a-minus').addEventListener('click', function () { stopLay(); state.a = clamp(state.a - 1, 1, 10); state.count = 0; draw(); });
+$('a-plus').addEventListener('click', function () { stopLay(); state.a = clamp(state.a + 1, 1, 10); state.count = 0; draw(); });
+$('b-minus').addEventListener('click', function () { stopLay(); state.b = clamp(state.b - 1, 1, 8); state.count = 0; draw(); });
+$('b-plus').addEventListener('click', function () { stopLay(); state.b = clamp(state.b + 1, 1, 8); state.count = 0; draw(); });
+$('s-minus').addEventListener('click', function () { state.s = clamp(state.s - 1, 1, 10); draw(); });
+$('s-plus').addEventListener('click', function () { state.s = clamp(state.s + 1, 1, 10); draw(); });
+$('lay-btn').addEventListener('click', playLay);
+$('fill-btn').addEventListener('click', function () { stopLay(); state.count = state.a * state.b; draw(); });
+$('ex-prev').addEventListener('click', function () { state.exStep = Math.max(0, state.exStep - 1); draw(); });
+$('ex-next').addEventListener('click', function () { state.exStep = Math.min(2, state.exStep + 1); draw(); });
+
+svg.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el || !scene.contains(el)) return;
+  var act = el.getAttribute('data-act');
+  if (act === 'record') {
+    if (state.count !== state.a * state.b || state.records.length >= 3) return;
+    state.records.push({ a: state.a, b: state.b, area: state.a * state.b });
+    draw();
+  } else if (act === 'clear-rec') {
+    state.records = [];
+    draw();
+  }
+});
+svg.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  var el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el) return;
+  e.preventDefault();
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+});
+
+toggles($('scene-seg'), function (i) { stopLay(); state.scene = i; draw(); });
+resetButton($('reset'), function () {
+  stopLay();
+  state = JSON.parse(JSON.stringify(INIT));
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+// 从教材节页进入时带 ?back=<相对节页路径>；只接受站内相对路径
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+(function initScene() {
+  var p = new URLSearchParams(location.search).get('scene');
+  if (p === 'square' || p === '2') {
+    state.scene = 1;
+    [].forEach.call($('scene-seg').querySelectorAll('button'), function (b, k) {
+      b.setAttribute('aria-checked', k === 1 ? 'true' : 'false');
+    });
+  }
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>

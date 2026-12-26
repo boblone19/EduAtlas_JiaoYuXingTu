@@ -331,7 +331,8 @@ def sections_toc(book: str, cur_uid: str) -> str:
     for sec in data.get("sections") or []:
         for b in sec.get("blocks") or []:
             if b.get("kind") == "interactive" and b.get("src"):
-                widgets[sec.get("no")] = b
+                # 同节可有多个入口（如同一课件的不同场景），目录胶囊取第一个作为主入口
+                widgets.setdefault(sec.get("no"), b)
     out = []
     for g in data.get("toc") or []:
         em = f'<em>\u3000{_esc(g["em"])}</em>' if g.get("em") else ""
