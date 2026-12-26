@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线段、射线、直线 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+/* 线段、射线、直线课件补充样式：只使用 base.css 语义变量 */
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .t-title { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-note { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-note-strong { font: 600 27px var(--font-sans); fill: var(--text-1); }
+#figure .t-read { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .t-read-strong { font: 700 31px var(--font-sans); fill: var(--correct-text); }
+#figure .answer-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .panel-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .kind-name { font: 700 50px var(--font-sans); fill: var(--text-1); text-anchor: middle; }
+#figure .kind-sub { font: 600 24px var(--font-sans); fill: var(--text-2); text-anchor: middle; }
+#figure .attr-k { font: 600 22px var(--font-sans); fill: var(--text-2); }
+#figure .attr-v { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .tbl-head { font: 700 21px var(--font-sans); fill: var(--text-2); }
+#figure .tbl-cell { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .tbl-cell.on { fill: var(--subject-line); }
+#figure .line-label { font: 700 28px var(--font-num); fill: var(--text-1); text-anchor: middle; }
+#figure .path-name { font: 600 22px var(--font-sans); fill: var(--text-1); }
+#figure .bar-lab { font: 600 21px var(--font-sans); fill: var(--text-1); }
+#figure .bar-tag { font: 700 20px var(--font-sans); }
+#figure .step-txt { font: 400 23px var(--font-sans); fill: var(--text-2); }
+#figure .step-txt.on { font: 700 23px var(--font-sans); fill: var(--subject-line); }
+.bd-controls { gap: 10px; padding-left: 20px; padding-right: 20px; }
+.bd-btn:disabled { opacity: .45; cursor: default; }
+.stepper {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface); border: 2px solid var(--fill); border-radius: 999px; padding: 4px 10px;
+}
+.stepper button {
+  width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--subject-line);
+  background: var(--surface); color: var(--subject-line);
+  font: 700 26px/1 var(--font-num); cursor: pointer; padding: 0;
+}
+.stepper button:hover:not(:disabled) { background: var(--subject-fill); }
+.stepper .st-val { min-width: 150px; text-align: center; font: 700 21px var(--font-sans); color: var(--text-1); }
+.bd-controls .bd-seg button { min-width: 0; padding: 0 14px; font-size: 22px; }
+#s2-seg button, #s3-seg button { padding: 0 13px; }
+.bd-controls .bd-btn { min-width: 0; padding: 0 18px; font-size: 22px; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">线段、射线、直线</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 7.1</button>
+        <span class="bd-reading" id="read-main" hidden>
+          <span class="bd-reading-name" id="read-name"></span>
+          <span class="bd-reading-value" id="read-v">0</span>
+          <span class="bd-reading-unit" id="read-u"></span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage">
+      <svg id="figure" role="img" aria-label="线段射线直线互动课件">
+        <defs>
+          <marker id="arwInk" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#26324a"></path>
+          </marker>
+          <marker id="arwBlue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#2D55B2"></path>
+          </marker>
+        </defs>
+        <g id="scene"></g>
+      </svg>
+    </main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">①认识三种线</button>
+        <button type="button" aria-checked="false">②哪条路最近</button>
+        <button type="button" aria-checked="false">③比一比长短</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s1">
+        <div class="stepper" id="s1-step">
+          <button type="button" id="s1-prev" aria-label="上一步">‹</button>
+          <span class="st-val" id="s1-name">第 1 / 3 步 · 线段</span>
+          <button type="button" id="s1-next" aria-label="下一步">›</button>
+        </div>
+      </div>
+      <div class="bd-actions" id="ctrl-s2" hidden>
+        <div class="bd-seg" id="s2-seg" role="radiogroup" aria-label="选择路线">
+          <button type="button" aria-checked="true">①弧线</button>
+          <button type="button">②线段</button>
+          <button type="button">③折线</button>
+        </div>
+      </div>
+      <div class="bd-actions" id="ctrl-s3" hidden>
+        <div class="bd-seg" id="s3-seg" role="radiogroup" aria-label="选择长短关系">
+          <button type="button" aria-checked="true">AB＜CD</button>
+          <button type="button">AB＝CD</button>
+          <button type="button">AB＞CD</button>
+        </div>
+        <button class="bd-btn" type="button" id="s3-align">叠合对齐</button>
+      </div>
+      <button class="bd-btn" type="button" id="reset"></button>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+// ── 状态 ──
+var INIT = { scene: 0, s1: 0, s2: 1, s3: 0, aligned: false };
+var state = JSON.parse(JSON.stringify(INIT));
+var S1_STEPS = [
+  { name: '线段', ep: '2 个端点', epN: 2, finite: '有限长，可以量出长度',
+    rep: '线段 AB（也可记作 BA）',
+    concl: '一根拉紧的线、绷紧的弦，都可以看作线段。',
+    sub: '线段有两个端点，长度有限，可以用尺子量出长度。',
+    life: '生活中的线段：拉紧的线、绷紧的弦、书本的边。' },
+  { name: '射线', ep: '1 个端点', epN: 1, finite: '向一端无限延伸，不能量长度',
+    rep: '射线 AB（端点 A 写在前面）',
+    concl: '把线段向一端无限延伸，就得到射线。',
+    sub: '射线只有一个端点，另一端无限延伸，不能量出长度。',
+    life: '生活中的射线：手电筒、汽车灯射出的光束。' },
+  { name: '直线', ep: '没有端点', epN: 0, finite: '向两端无限延伸，不能量长度',
+    rep: '直线 AB，或直线 l',
+    concl: '把线段向两端无限延伸，就得到直线。',
+    sub: '直线没有端点，向两端无限延伸，不能量出长度。',
+    life: '生活中的直线：向两端无限延伸的铁轨（理想化）。' }
+];
+// 场景② 路线几何（设计坐标）
+var ROUTE = {
+  P: { x: 190, y: 392 }, Q: { x: 850, y: 392 }, C: { x: 520, y: 150 }, V: { x: 520, y: 520 }
+};
+var S2_PATHS = [
+  { key: 'curve', name: '① 弧线', tag: '较长', kind: 'curve' },
+  { key: 'line',  name: '② 线段', tag: '最短', kind: 'line' },
+  { key: 'bend',   name: '③ 折线', tag: '较长', kind: 'bend' }
+];
+// 场景③ 线段预设（CD 固定 400）
+var CD_LEN = 400;
+var S3_PRESETS = [
+  { key: 'lt', ab: 300, sym: 'AB ＜ CD', rel: 'lt', reason: '点 B 落在点 D 的左边，所以 AB 比 CD 短。' },
+  { key: 'eq', ab: 400, sym: 'AB ＝ CD', rel: 'eq', reason: '点 B 与点 D 重合，所以 AB 与 CD 一样长。' },
+  { key: 'gt', ab: 500, sym: 'AB ＞ CD', rel: 'gt', reason: '点 B 落在点 D 的右边，所以 AB 比 CD 长。' }
+];
+
+var svg = $('figure'), scene = $('scene'), L = null;
+var measureCtx = null;
+var FONT_STACK = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+var INK = '#26324a', BLUE = '#2D55B2', GRAY = '#9aa7bd', GRID = '#d7deea';
+
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  var fs = a['font-size'];
+  delete a['font-size'];
+  var el = svgEl(parent, 'text', a, cls, str);
+  if (fs !== undefined) el.style.fontSize = fs + 'px';
+  return el;
+}
+function mtext(x, y, str, cls, attrs) { return text(scene, x, y, str, cls, attrs); }
+function card(x, y, w, h) {
+  svgEl(scene, 'rect', { x: x, y: y, width: w, height: h, rx: 20 }, 'card-bg');
+}
+function mrect(x, y, w, h, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, width: w, height: h, rx: 16 }, attrs || {});
+  return svgEl(scene, 'rect', a, cls || '');
+}
+function measureW(str, fs, weight) {
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  measureCtx.font = (weight || 600) + ' ' + fs + 'px ' + FONT_STACK;
+  return measureCtx.measureText(str).width;
+}
+function wrapText(str, maxW, fs, weight) {
+  var lines = [], cur = '';
+  for (var i = 0; i < str.length; i++) {
+    var test = cur + str[i];
+    if (cur && measureW(test, fs, weight) > maxW) { lines.push(cur); cur = str[i]; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function weightOf(cls) {
+  if (cls.indexOf('strong') >= 0) return 700;
+  if (cls.indexOf('note') >= 0) return 400;
+  return 600;
+}
+function fitText(x, y, str, cls, maxW, fs, attrs, weight) {
+  var wgt = weight || weightOf(cls);
+  var f = fs;
+  while (f > 17 && measureW(str, f, wgt) > maxW) f -= 1;
+  var a = Object.assign({ 'font-size': f }, attrs || {});
+  return mtext(x, y, str, cls, a);
+}
+function dot(cx, cy, r, fill, stroke, sw) {
+  return svgEl(scene, 'circle', { cx: cx, cy: cy, r: r, fill: fill, stroke: stroke || 'none', 'stroke-width': sw || 0 });
+}
+// 二次贝塞尔采样长度
+function quadLen(p0, c, p1, n) {
+  n = n || 80; var len = 0, px = p0.x, py = p0.y;
+  for (var i = 1; i <= n; i++) {
+    var t = i / n, mt = 1 - t;
+    var x = mt * mt * p0.x + 2 * mt * t * c.x + t * t * p1.x;
+    var y = mt * mt * p0.y + 2 * mt * t * c.y + t * t * p1.y;
+    len += Math.hypot(x - px, y - py); px = x; py = y;
+  }
+  return len;
+}
+function routeLen(kind) {
+  if (kind === 'line') return Math.hypot(ROUTE.Q.x - ROUTE.P.x, ROUTE.Q.y - ROUTE.P.y);
+  if (kind === 'bend') return Math.hypot(ROUTE.V.x - ROUTE.P.x, ROUTE.V.y - ROUTE.P.y) +
+                         Math.hypot(ROUTE.Q.x - ROUTE.V.x, ROUTE.Q.y - ROUTE.V.y);
+  return quadLen(ROUTE.P, ROUTE.C, ROUTE.Q);
+}
+
+// ── 场景① ──
+function render1() {
+  var s = S1_STEPS[state.s1];
+  card(40, 20, 920, 840);
+  mtext(80, 66, '认识线段、射线和直线', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '把线段向一端或两端无限延伸，观察端点个数的变化。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 178, '第 ' + (state.s1 + 1) + ' 种：' + s.name, 't-note-strong', { 'text-anchor': 'start' });
+
+  var y = 392, A = 300, B = 620, L0 = 150, R0 = 850;
+  var blue = BLUE;
+  if (state.s1 === 0) {
+    // 线段
+    svgEl(scene, 'line', { x1: A, y1: y, x2: B, y2: y, stroke: INK, 'stroke-width': 9, 'stroke-linecap': 'round' });
+    dot(A, y, 14, blue); dot(B, y, 14, blue);
+    mtext(A, y + 48, 'A', 'line-label'); mtext(B, y + 48, 'B', 'line-label');
+    mtext((A + B) / 2, y - 34, '线段 AB', 't-read', { 'font-size': 26 });
+    mtext(500, 556, '两个端点，长度有限', 't-note', { 'font-size': 24 });
+  } else if (state.s1 === 1) {
+    // 射线：A 端点，向右过 B 无限延伸
+    svgEl(scene, 'line', { x1: A, y1: y, x2: R0, y2: y, stroke: blue, 'stroke-width': 9,
+      'stroke-linecap': 'round', 'marker-end': 'url(#arwBlue)' });
+    dot(A, y, 14, blue);
+    dot(B, y, 9, '#ffffff', blue, 4);
+    mtext(A, y + 48, 'A（端点）', 'line-label', { 'font-size': 24 });
+    mtext(B, y + 48, 'B', 'line-label');
+    mtext(760, y - 34, '无限延伸', 't-note', { 'font-size': 22, fill: BLUE });
+    mtext(500, 556, '一个端点，另一端无限延伸', 't-note', { 'font-size': 24 });
+  } else {
+    // 直线：两端无限延伸，A、B 只是线上的点
+    svgEl(scene, 'line', { x1: L0, y1: y, x2: R0, y2: y, stroke: blue, 'stroke-width': 9,
+      'stroke-linecap': 'round', 'marker-start': 'url(#arwBlue)', 'marker-end': 'url(#arwBlue)' });
+    dot(A, y, 9, '#ffffff', blue, 4); dot(B, y, 9, '#ffffff', blue, 4);
+    mtext(A, y + 48, 'A', 'line-label'); mtext(B, y + 48, 'B', 'line-label');
+    mtext(180, y - 34, '无限延伸', 't-note', { 'font-size': 22, fill: BLUE });
+    mtext(800, y - 34, '无限延伸', 't-note', { 'font-size': 22, fill: BLUE });
+    mtext(500, 556, '没有端点，向两端无限延伸', 't-note', { 'font-size': 24 });
+  }
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  fitText(104, 658, s.concl, 't-read', 780, 24, { 'text-anchor': 'start' }, 600);
+  fitText(104, 697, s.sub, 't-note', 780, 21, { 'text-anchor': 'start' }, 400);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, s.life, 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '端点个数不同，是区分三种线的关键。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 112, s.name, 'kind-name');
+  mtext(1270, 172, s.ep + ' · ' + (state.s1 === 0 ? '有限长' : '无限长'), 'kind-sub');
+
+  mtext(1004, 252, '特征', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 176, 'answer-bg');
+  var attrs = [
+    ['端点个数', s.ep],
+    ['长度', s.finite],
+    ['表示方法', s.rep]
+  ];
+  attrs.forEach(function (r, i) {
+    var yy = 308 + i * 50;
+    mtext(1032, yy, r[0], 'attr-k', { 'text-anchor': 'start' });
+    fitText(1150, yy, r[1], 'attr-v', 360, 21, { 'text-anchor': 'start' }, 600);
+  });
+
+  mtext(1004, 482, '对比表', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 498, 532, 250, 'answer-bg');
+  mtext(1032, 534, '名称', 'tbl-head', { 'text-anchor': 'start' });
+  mtext(1180, 534, '端点', 'tbl-head');
+  mtext(1330, 534, '能否量长度', 'tbl-head');
+  svgEl(scene, 'line', { x1: 1024, y1: 550, x2: 1516, y2: 550, stroke: GRID, 'stroke-width': 2 });
+  var rows = [
+    { n: '线段', ep: '2 个', len: '能', k: 0 },
+    { n: '射线', ep: '1 个', len: '不能', k: 1 },
+    { n: '直线', ep: '0 个', len: '不能', k: 2 }
+  ];
+  rows.forEach(function (r, i) {
+    var yy = 596 + i * 52;
+    if (r.k === state.s1) {
+      mrect(1016, yy - 30, 508, 44, '', { fill: 'var(--subject-fill)', stroke: 'none', rx: 10 });
+    }
+    mtext(1032, yy, r.n, 'tbl-cell' + (r.k === state.s1 ? ' on' : ''), { 'text-anchor': 'start' });
+    mtext(1180, yy, r.ep, 'tbl-cell' + (r.k === state.s1 ? ' on' : ''));
+    mtext(1330, yy, r.len, 'tbl-cell' + (r.k === state.s1 ? ' on' : ''));
+  });
+
+  mrect(1004, 764, 532, 76, 'answer-bg');
+  mtext(1270, 794, '射线、直线都可以无限延伸，', 't-note', { 'font-size': 21 });
+  mtext(1270, 822, '所以都不能量出长度。', 't-note', { 'font-size': 21 });
+}
+
+// ── 场景② ──
+function pathD(kind) {
+  if (kind === 'line') return 'M' + ROUTE.P.x + ',' + ROUTE.P.y + ' L' + ROUTE.Q.x + ',' + ROUTE.Q.y;
+  if (kind === 'bend') return 'M' + ROUTE.P.x + ',' + ROUTE.P.y + ' L' + ROUTE.V.x + ',' + ROUTE.V.y + ' L' + ROUTE.Q.x + ',' + ROUTE.Q.y;
+  return 'M' + ROUTE.P.x + ',' + ROUTE.P.y + ' Q' + ROUTE.C.x + ',' + ROUTE.C.y + ' ' + ROUTE.Q.x + ',' + ROUTE.Q.y;
+}
+function render2() {
+  var sel = S2_PATHS[state.s2];
+  var lens = S2_PATHS.map(function (p) { return routeLen(p.kind); });
+  var maxLen = Math.max.apply(null, lens);
+  card(40, 20, 920, 840);
+  mtext(80, 66, '哪条路最近', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '李叔叔从家去超市有三条路，点一点图中的路比一比。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+  // 路径（先画未选中，再画选中）
+  S2_PATHS.forEach(function (p, i) {
+    var on = i === state.s2;
+    svgEl(scene, 'path', { d: pathD(p.kind), fill: 'none',
+      stroke: on ? BLUE : '#c2cbda', 'stroke-width': on ? 10 : 7,
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: on ? 1 : 0.85 });
+  });
+  // 透明加宽点击区
+  S2_PATHS.forEach(function (p, i) {
+    svgEl(scene, 'path', { d: pathD(p.kind), fill: 'none', stroke: 'transparent',
+      'stroke-width': 30, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+      'data-path': i, style: 'cursor:pointer;pointer-events:stroke' });
+  });
+  // 端点（家 / 超市）
+  dot(ROUTE.P.x, ROUTE.P.y, 13, INK); dot(ROUTE.Q.x, ROUTE.Q.y, 13, INK);
+  mtext(ROUTE.P.x, ROUTE.P.y + 42, '家', 'line-label', { 'font-size': 25 });
+  mtext(ROUTE.Q.x, ROUTE.Q.y + 42, '超市', 'line-label', { 'font-size': 25 });
+  // 序号徽章
+  var badges = [
+    { x: 520, y: 232, t: '①' }, { x: 520, y: 352, t: '②' }, { x: 520, y: 560, t: '③' }
+  ];
+  badges.forEach(function (b, i) {
+    var on = i === state.s2;
+    dot(b.x, b.y, 22, on ? BLUE : '#ffffff', on ? BLUE : GRAY, 3);
+    mtext(b.x, b.y + 9, b.t, 'line-label', { 'font-size': 24, fill: on ? '#ffffff' : INK });
+  });
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  var concl, sub;
+  if (sel.key === 'line') {
+    concl = '走②直的线段最近：两点间所有连线中，线段最短。';
+    sub = '这条线段的长度，叫作这两点间的距离。';
+  } else if (sel.key === 'curve') {
+    concl = '①是一条弧线，弯曲后比直的线段长。';
+    sub = '把它和②线段比一比：两点之间，线段最短。';
+  } else {
+    concl = '③是折线，绕了一个弯，比直的线段长。';
+    sub = '把它和②线段比一比：两点之间，线段最短。';
+  }
+  fitText(104, 658, concl, 't-read', 780, 24, { 'text-anchor': 'start' }, 600);
+  fitText(104, 697, sub, 't-note', 780, 21, { 'text-anchor': 'start' }, 400);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '李叔叔要从家去超市，走哪条路最近？', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '点击图中的路，或用下方按钮切换。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  mtext(1270, 110, sel.name, 'kind-name', { 'font-size': 44 });
+  mtext(1270, 170, sel.key === 'line' ? '线段 · 最短' : sel.name + ' · 较长', 'kind-sub');
+
+  mtext(1004, 252, '路程比较（按图中长度估算）', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 250, 'answer-bg');
+  S2_PATHS.forEach(function (p, i) {
+    var yy = 322 + i * 72;
+    var on = i === state.s2;
+    mtext(1032, yy + 8, p.name, 'bar-lab', { 'text-anchor': 'start', fill: on ? BLUE : INK });
+    var bw = Math.round(lens[i] / maxLen * 238);
+    mrect(1132, yy - 16, 238, 32, '', { fill: 'var(--fill)', rx: 8 });
+    mrect(1132, yy - 16, bw, 32, '', { fill: on ? BLUE : '#b9c4d6', rx: 8 });
+    mtext(1392, yy + 8, p.tag, 'bar-tag', { 'text-anchor': 'start',
+      fill: p.key === 'line' ? 'var(--correct-text)' : 'var(--text-2)' });
+  });
+
+  mtext(1004, 556, '结论', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 572, 532, 268, 'answer-bg');
+  var cLines = wrapText('两点间所有连线中，线段最短。这条线段的长度叫作两点间的距离。', 476, 24, 600);
+  cLines.forEach(function (ln, i) {
+    mtext(1032, 648 + i * 42, ln, 't-read', { 'text-anchor': 'start', 'font-size': 24 });
+  });
+  svgEl(scene, 'line', { x1: 1032, y1: 738, x2: 1508, y2: 738, stroke: GRID, 'stroke-width': 2 });
+  mtext(1032, 780, '② 直的线段，就是家到超市的距离。', 't-note', { 'text-anchor': 'start', 'font-size': 21 });
+}
+
+// ── 场景③ ──
+function render3() {
+  var pre = S3_PRESETS[state.s3];
+  var aligned = state.aligned;
+  card(40, 20, 920, 840);
+  mtext(80, 66, '比一比：线段的长短', 't-title', { 'text-anchor': 'start' });
+  mtext(80, 104, '用叠合法：把点 A 与点 C 重合，再看端点 B、D 的位置。', 't-note', { 'text-anchor': 'start' });
+
+  mrect(80, 132, 840, 470, 'panel-bg');
+  mtext(112, 178, aligned ? '叠合后：A 与 C 重合，比较 B、D' : '两条线段 AB、CD，先把它们叠在一起。',
+    't-note-strong', { 'text-anchor': 'start' });
+
+  var x0 = 210, yCD = aligned ? 330 : 272, yAB = aligned ? 330 : 452;
+  var dX = x0 + CD_LEN, bX = x0 + pre.ab;
+
+  if (!aligned) {
+    // CD（灰）
+    svgEl(scene, 'line', { x1: x0, y1: yCD, x2: dX, y2: yCD, stroke: GRAY, 'stroke-width': 10, 'stroke-linecap': 'round' });
+    dot(x0, yCD, 12, '#ffffff', GRAY, 4); dot(dX, yCD, 12, GRAY);
+    mtext(x0, yCD - 30, 'C', 'line-label'); mtext(dX, yCD - 30, 'D', 'line-label');
+    mtext((x0 + dX) / 2, yCD - 30, '线段 CD', 't-note', { 'font-size': 22 });
+    // AB（蓝）
+    svgEl(scene, 'line', { x1: x0, y1: yAB, x2: bX, y2: yAB, stroke: BLUE, 'stroke-width': 10, 'stroke-linecap': 'round' });
+    dot(x0, yAB, 12, BLUE); dot(bX, yAB, 12, BLUE);
+    mtext(x0, yAB + 44, 'A', 'line-label'); mtext(bX, yAB + 44, 'B', 'line-label');
+    mtext((x0 + bX) / 2, yAB + 44, '线段 AB', 't-note', { 'font-size': 22, fill: BLUE });
+    mtext(500, 560, '点下方「叠合对齐」，让 AB 移到 CD 上。', 't-note', { 'font-size': 23 });
+  } else {
+    // 底 CD 灰，上 AB 蓝
+    svgEl(scene, 'line', { x1: x0, y1: yCD, x2: dX, y2: yCD, stroke: GRAY, 'stroke-width': 12, 'stroke-linecap': 'round' });
+    svgEl(scene, 'line', { x1: x0, y1: yAB, x2: bX, y2: yAB, stroke: BLUE, 'stroke-width': 7, 'stroke-linecap': 'round' });
+    // 重合端点 A=C
+    dot(x0, yCD, 14, INK);
+    mtext(x0, yCD - 34, 'A＝C', 'line-label', { 'font-size': 25 });
+    // D 与 B
+    if (pre.rel === 'eq') {
+      dot(dX, yCD, 14, INK);
+      mtext(dX, yCD + 48, 'B＝D', 'line-label', { 'font-size': 25 });
+    } else {
+      dot(dX, yCD, 12, GRAY);
+      dot(bX, yAB, 12, BLUE);
+      mtext(dX, yCD + 48, 'D', 'line-label', { fill: '#7c889c' });
+      mtext(bX, yAB + 48, 'B', 'line-label', { fill: BLUE });
+      // 位置关系小括号提示
+      var left = Math.min(bX, dX), right = Math.max(bX, dX);
+      svgEl(scene, 'line', { x1: left, y1: yCD + 78, x2: right, y2: yCD + 78, stroke: 'var(--observe-line)', 'stroke-width': 3 });
+      svgEl(scene, 'line', { x1: left, y1: yCD + 70, x2: left, y2: yCD + 86, stroke: 'var(--observe-line)', 'stroke-width': 3 });
+      svgEl(scene, 'line', { x1: right, y1: yCD + 70, x2: right, y2: yCD + 86, stroke: 'var(--observe-line)', 'stroke-width': 3 });
+      mtext((left + right) / 2, yCD + 112, pre.rel === 'lt' ? 'B 在 D 左边' : 'B 在 D 右边',
+        't-note', { 'font-size': 22, fill: 'var(--observe-line)' });
+    }
+    mtext(500, 560, pre.reason, 't-read', { 'font-size': 24 });
+  }
+
+  mrect(80, 618, 840, 112, 'answer-bg');
+  var c3 = aligned ? pre.sym : '先把端点 A 与 C 重合，再比较 B、D。';
+  var c3sub = aligned ? pre.reason : '叠合后，B 在 D 左边则 AB＜CD，重合则相等，在右边则 AB＞CD。';
+  fitText(104, 658, c3, aligned ? 't-read-strong' : 't-read', 780, 25, { 'text-anchor': 'start' }, 700);
+  fitText(104, 697, c3sub, 't-note', 780, 21, { 'text-anchor': 'start' }, 400);
+
+  mrect(64, 748, 872, 88, 'answer-bg');
+  fitText(500, 783, '比较线段长短的方法：叠合法、尺子量、圆规量。', 't-read', 820, 23, {}, 600);
+  fitText(500, 817, '叠合法最直观：把一个端点对齐，看另一个端点。', 't-note', 820, 21, {}, 400);
+
+  // 右卡
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  if (aligned) {
+    mtext(1270, 112, pre.sym, 'kind-name', { 'font-size': 46 });
+    mtext(1270, 172, pre.rel === 'eq' ? '两条线段一样长' : (pre.rel === 'lt' ? 'AB 比 CD 短' : 'AB 比 CD 长'), 'kind-sub');
+  } else {
+    mtext(1270, 112, '待比较', 'kind-name', { 'font-size': 46 });
+    mtext(1270, 172, '点击「叠合对齐」', 'kind-sub');
+  }
+
+  mtext(1004, 252, '叠合比较法', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 268, 532, 250, 'answer-bg');
+  var steps = ['① 把点 A 与点 C 重合；', '② 让两条线段沿同一方向放好；', '③ 看端点 B 与 D 的位置。'];
+  steps.forEach(function (t, i) {
+    fitText(1032, 322 + i * 62, t, 't-read', 476, 23, { 'text-anchor': 'start' }, 600);
+  });
+
+  mtext(1004, 556, '想一想：三种位置', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 572, 532, 268, 'answer-bg');
+  var think = [
+    { t: 'B 在 D 左边  →  AB ＜ CD', k: 'lt' },
+    { t: 'B 与 D 重合  →  AB ＝ CD', k: 'eq' },
+    { t: 'B 在 D 右边  →  AB ＞ CD', k: 'gt' }
+  ];
+  think.forEach(function (r, i) {
+    var yy = 632 + i * 66;
+    var on = aligned && r.k === pre.rel;
+    if (on) mrect(1016, yy - 32, 508, 48, '', { fill: 'var(--subject-fill)', stroke: 'none', rx: 10 });
+    mtext(1032, yy, r.t, 'tbl-cell' + (on ? ' on' : ''), { 'text-anchor': 'start', 'font-size': 23 });
+  });
+}
+
+// ── 调度 ──
+function syncSegs() {
+  function mark(id, idx) {
+    $(id).querySelectorAll('button').forEach(function (b, i) {
+      b.setAttribute('aria-checked', i === idx ? 'true' : 'false');
+    });
+  }
+  mark('scene-seg', state.scene);
+  mark('s2-seg', state.s2);
+  mark('s3-seg', state.s3);
+}
+function draw() {
+  scene.textContent = '';
+  L = { unit: 1, X: function (x) { return x; }, Y: function (y) { return y; } };
+  svg.setAttribute('viewBox', '0 0 1600 880');
+  $('ctrl-s1').hidden = state.scene !== 0;
+  $('ctrl-s2').hidden = state.scene !== 1;
+  $('ctrl-s3').hidden = state.scene !== 2;
+  $('read-main').hidden = false;
+  syncSegs();
+
+  if (state.scene === 0) {
+    var s = S1_STEPS[state.s1];
+    $('hint').textContent = '用「上一步 / 下一步」看线段怎样延伸成射线、直线';
+    $('read-name').textContent = '端点';
+    $('read-v').textContent = s.epN;
+    $('read-u').textContent = '个';
+    $('s1-name').textContent = '第 ' + (state.s1 + 1) + ' / 3 步 · ' + s.name;
+    $('s1-prev').disabled = state.s1 === 0;
+    $('s1-next').disabled = state.s1 === 2;
+    render1();
+  } else if (state.scene === 1) {
+    var p = S2_PATHS[state.s2];
+    $('hint').textContent = '点图中的路或用按钮切换，比较哪条最短';
+    $('read-name').textContent = '结果';
+    $('read-v').textContent = p.key === 'line' ? '最短' : '较长';
+    $('read-u').textContent = '';
+    render2();
+  } else {
+    var pre = S3_PRESETS[state.s3];
+    $('hint').textContent = '选择一组线段，点「叠合对齐」比较端点位置';
+    $('read-name').textContent = '比较';
+    $('read-v').textContent = state.aligned ? pre.sym.replace(/\s/g, '') : '—';
+    $('read-u').textContent = '';
+    $('s3-align').textContent = state.aligned ? '分开' : '叠合对齐';
+    render3();
+  }
+}
+
+toggles($('scene-seg'), function (i) { state.scene = i; draw(); });
+toggles($('s2-seg'), function (i) { state.s2 = i; draw(); });
+toggles($('s3-seg'), function (i) { state.s3 = i; state.aligned = false; draw(); });
+$('s1-prev').addEventListener('click', function () { if (state.s1 > 0) { state.s1--; draw(); } });
+$('s1-next').addEventListener('click', function () { if (state.s1 < 2) { state.s1++; draw(); } });
+$('s3-align').addEventListener('click', function () { state.aligned = !state.aligned; draw(); });
+
+// 场景② 点图中路径
+svg.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-path]') : null;
+  if (!el || !scene.contains(el)) return;
+  var i = parseInt(el.getAttribute('data-path'), 10);
+  if (!isNaN(i)) { state.s2 = i; draw(); }
+});
+
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>
