@@ -147,6 +147,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -348,6 +355,18 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
   padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
   background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
 .toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 小学数学节页补丁层 —— 必须与 section_page.css 一起内联（通用壳在前，本文件在后，顺序不可颠倒）。
  *
@@ -556,6 +575,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 <div class="box observe"><div class="tag">看图说一说</div>
 <p>35＋32：个位 5＋2＝7，十位 3＋3＝6，得 67。</p><p>35＋37：个位 5＋7＝12，满十向十位进 1，个位写 2，十位 3＋3＋1＝7，得 72。</p><p>写竖式三句话：相同数位要对齐，从个位算起，个位满十向十位进 1。</p><p>进位时写在十位下面的小「1」，算十位时一定要加上。</p>
 </div>
+<a class="widget-card addl-card" href="addl-print.html#addl-math-g1b-10" target="_blank" rel="noopener"><span class="wc-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h7"/></svg></span><span class="wc-main"><span class="wc-title">内容拓展 · 100以内的加法竖式</span><span class="wc-desc">练相同数位对齐、从个位加起、满十进一三条规矩，会一位数加两位数与连加竖式，并给错题找错改正；含随堂笔记、练习与答案。</span></span><span class="wc-cta">打开拓展练习<span aria-hidden="true">↗</span></span></a>
 
 <div class="unit-nav">
   <div class="un-h"><b>本单元 · 100以内的笔算加、减法</b>
