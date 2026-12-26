@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分数的初步认识 · 互动课件</title>
+<style>/*@inline base.css*/</style>
+<style>
+/* 分数课件补充样式：只使用 base.css 语义变量 */
+[hidden] { display: none !important; }
+.bd-back {
+  flex: none; align-self: center; margin-right: 12px; padding: 10px 18px;
+  border-radius: 999px; border: 2px solid var(--fill); background: var(--surface);
+  color: var(--text-1); font: 600 var(--size-l4)/1 var(--font-sans);
+  cursor: pointer; white-space: nowrap;
+}
+.bd-back:hover { border-color: var(--text-1); }
+#figure .card-bg { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#figure .t-title { font: 600 30px var(--font-sans); fill: var(--text-1); }
+#figure .t-note { font: 400 25px var(--font-sans); fill: var(--text-2); }
+#figure .t-note-strong { font: 600 27px var(--font-sans); fill: var(--text-1); }
+#figure .t-formula { font: 700 46px var(--font-sans); fill: var(--text-1); }
+#figure .t-read { font: 600 28px var(--font-sans); fill: var(--text-1); }
+#figure .t-read-strong { font: 700 31px var(--font-sans); fill: var(--correct-text); }
+#figure .dim-text { font: 600 25px var(--font-sans); fill: var(--text-1); }
+#figure .part { cursor: pointer; stroke: var(--subject-line); stroke-width: 3; transition: fill .12s; }
+#figure .part:hover { stroke: var(--text-1); stroke-width: 4.5; }
+#figure .part.sel { fill: var(--subject-fill); }
+#figure .part.off { fill: var(--surface); }
+#figure .part.bad { fill: var(--observe-fill); }
+#figure .part-label {
+  font: 700 30px var(--font-num); fill: var(--text-1);
+  pointer-events: none; text-anchor: middle; dominant-baseline: central;
+}
+#figure .part-label.small { font-size: 21px; }
+#figure .frac-num, #figure .frac-den {
+  font: 700 62px var(--font-num); fill: var(--text-1);
+  text-anchor: middle; dominant-baseline: central;
+}
+#figure .frac-bar { stroke: var(--text-1); stroke-width: 6; stroke-linecap: round; }
+#figure .name-label { font: 600 24px var(--font-sans); fill: var(--text-2); }
+#figure .name-strong { font: 700 27px var(--font-sans); fill: var(--text-1); }
+#figure .cmp-sign {
+  font: 700 110px var(--font-num); fill: var(--correct-text);
+  text-anchor: middle; dominant-baseline: central;
+}
+#figure .cmp-sign.q { fill: var(--text-2); }
+#figure .answer-bg { fill: var(--page); stroke: var(--line); stroke-width: 2; }
+#figure .answer-bg.is-on { fill: var(--cat-3-fill); stroke: var(--cat-3-line); }
+#ctrl-s1, #ctrl-s2, #ctrl-s3 { display: flex; align-items: center; gap: 14px; }
+.bd-btn:disabled { opacity: .45; cursor: default; }
+.stepper {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 2px solid var(--fill); border-radius: 999px; padding: 5px 14px;
+}
+.stepper button {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--subject-line);
+  background: var(--surface); color: var(--subject-line);
+  font: 700 30px/1 var(--font-num); cursor: pointer; padding: 0;
+}
+.stepper button:hover:not(:disabled) { background: var(--subject-fill); }
+.stepper button:disabled { opacity: .4; cursor: default; }
+.stepper .st-val { min-width: 158px; text-align: center; font: 700 27px var(--font-num); color: var(--text-1); }
+#figure .shape-pill { cursor: pointer; }
+#figure .shape-pill .pill-bg { fill: var(--surface); stroke: var(--subject-line); stroke-width: 2.5; }
+#figure .shape-pill:hover .pill-bg { stroke: var(--text-1); stroke-width: 3.5; }
+#figure .shape-pill.on .pill-bg { fill: var(--subject-fill); }
+#figure .shape-pill text {
+  font: 600 24px var(--font-sans); fill: var(--text-1);
+  pointer-events: none; text-anchor: middle; dominant-baseline: central;
+}
+#figure .shape-pill:focus { outline: none; }
+#figure .shape-pill:focus-visible .pill-bg { stroke: var(--text-1); stroke-width: 4; }
+/* 本课件控件组较多，紧凑化切换按钮（覆盖 base.css 的 min-width:128） */
+.bd-controls .bd-seg button { min-width: 0; padding: 0 22px; }
+#n-seg button, #avg-seg button, #n2-seg button { padding: 0 18px; }
+.bd-controls .bd-btn { min-width: 0; padding: 0 22px; }
+#cmp-step .st-val { min-width: 140px; }
+</style>
+</head>
+<body>
+<!--@inline icons.svg-->
+<div class="bd-viewport" id="viewport">
+  <div class="bd-canvas" id="canvas">
+    <header class="bd-titlebar">
+      <h1 class="bd-title" id="title">分数的初步认识</h1>
+      <span class="bd-hint" id="hint"></span>
+      <div class="bd-readings">
+        <button class="bd-back" type="button" id="back-btn" hidden>← 返回教材 8.1</button>
+        <span class="bd-reading" id="read-main" hidden>
+          <span class="bd-reading-name" id="read-name"></span>
+          <span class="bd-reading-value" id="read-v">0</span>
+          <span class="bd-reading-unit" id="read-u"></span>
+        </span>
+      </div>
+    </header>
+    <main class="bd-stage">
+      <svg id="figure" role="img" aria-label="分数的初步认识互动课件">
+        <g id="scene"></g>
+      </svg>
+    </main>
+    <footer class="bd-controls">
+      <div class="bd-seg" id="scene-seg" role="radiogroup" aria-label="场景切换">
+        <button type="button" aria-checked="true">① 分一分</button>
+        <button type="button" aria-checked="false">② 涂一涂</button>
+        <button type="button" aria-checked="false">③ 比一比</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s1">
+        <div class="bd-seg" id="n-seg" role="radiogroup" aria-label="平均分成几份">
+          <button type="button" aria-checked="true">2 份</button>
+          <button type="button" aria-checked="false">4 份</button>
+          <button type="button" aria-checked="false">8 份</button>
+        </div>
+        <div class="bd-seg" id="avg-seg" role="radiogroup" aria-label="是否平均分">
+          <button type="button" aria-checked="true">平均分</button>
+          <button type="button" aria-checked="false">不平均分</button>
+        </div>
+      </div>
+      <div class="bd-actions" id="ctrl-s2" hidden>
+        <div class="bd-seg" id="n2-seg" role="radiogroup" aria-label="平均分成几份">
+          <button type="button" aria-checked="true">4 份</button>
+          <button type="button" aria-checked="false">8 份</button>
+        </div>
+        <button class="bd-btn" type="button" id="fill-toggle">全部涂色</button>
+      </div>
+      <div class="bd-actions" id="ctrl-s3" hidden>
+        <div class="stepper" id="cmp-step">
+          <button type="button" id="cmp-prev" aria-label="上一组">‹</button>
+          <span class="st-val" id="cmp-name">1/2 和 1/4</span>
+          <button type="button" id="cmp-next" aria-label="下一组">›</button>
+        </div>
+        <button class="bd-btn" type="button" id="reveal-btn">揭晓结果</button>
+      </div>
+      <button class="bd-btn" type="button" id="reset"></button>
+    </footer>
+  </div>
+</div>
+<script>/*@inline canvas.js*/</script>
+<script>/*@inline components.js*/</script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+
+// ── 参数表 ──
+// 场景一：shape 0圆饼/1正方形/2长条；n 份数 2/4/8；avg 是否平均分；sel 选中份
+// 场景二：n2 份数 4/8；parts2 每份是否涂色
+// 场景三：cmp 比较组 0/1/2；reveal 是否揭晓
+var INIT = {
+  scene: 0, shape: 0, n: 2, avg: true, sel: 0,
+  n2: 4, parts2: [true, false, false, false],
+  cmp: 0, reveal: false
+};
+var state = JSON.parse(JSON.stringify(INIT));
+var RANGE = [0, 0, 1600, 880];
+var N_OPTS = [2, 4, 8];
+var SHAPE_NAMES = ['圆饼', '正方形', '长条'];
+
+var svg = $('figure'), scene = $('scene'), L = null;
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function text(parent, x, y, str, cls, attrs) {
+  var a = Object.assign({ x: x, y: y, 'text-anchor': 'middle' }, attrs || {});
+  return svgEl(parent, 'text', a, cls, str);
+}
+function mtext(x, y, str, cls, attrs) {
+  return text(scene, L.X(x), L.Y(y), str, cls, attrs);
+}
+function card(x, y, w, h) {
+  svgEl(scene, 'rect', { x: L.X(x), y: L.Y(y), width: w * L.unit, height: h * L.unit, rx: 20 }, 'card-bg');
+}
+function mrect(x, y, w, h, cls, attrs) {
+  var a = Object.assign({
+    x: L.X(x), y: L.Y(y), width: w * L.unit, height: h * L.unit, rx: 16
+  }, attrs || {});
+  return svgEl(scene, 'rect', a, cls);
+}
+function partRect(x, y, w, h, cls) {
+  return svgEl(scene, 'rect', {
+    x: L.X(x), y: L.Y(y), width: w * L.unit, height: h * L.unit, rx: 6,
+    class: 'part ' + cls, 'data-part': ''
+  });
+}
+// 手绘分式（设计坐标）
+function fraction(cx, cy, num, den, fs) {
+  var g = svgEl(scene, 'g', {});
+  var w = Math.max(String(num).length, String(den).length) * fs * 0.66 + fs * 0.5;
+  svgEl(g, 'line', {
+    x1: L.X(cx - w / 2), y1: L.Y(cy), x2: L.X(cx + w / 2), y2: L.Y(cy), class: 'frac-bar'
+  });
+  text(g, L.X(cx), L.Y(cy - fs * 0.52), String(num), 'frac-num', { 'font-size': fs });
+  text(g, L.X(cx), L.Y(cy + fs * 0.58), String(den), 'frac-den', { 'font-size': fs });
+  return g;
+}
+// 圆上点：theta 为从 12 点方向顺时针的角度（度），坐标已转 viewBox
+function piePt(cxV, cyV, rV, theta) {
+  var t = theta * Math.PI / 180;
+  return [cxV + rV * Math.sin(t), cyV - rV * Math.cos(t)];
+}
+// 扇形等分（weights 为各份权重，和为 1）
+function drawPie(cx, cy, r, n, weights, opts) {
+  var cxV = L.X(cx), cyV = L.Y(cy), rV = r * L.unit;
+  var a0 = 0;
+  for (var i = 0; i < n; i++) {
+    var span = weights[i] * 360, a1 = a0 + span;
+    var p0 = piePt(cxV, cyV, rV, a0), p1 = piePt(cxV, cyV, rV, a1);
+    var large = span > 180 ? 1 : 0;
+    var d = 'M' + cxV.toFixed(1) + ',' + cyV.toFixed(1) +
+      ' L' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1) +
+      ' A' + rV.toFixed(1) + ',' + rV.toFixed(1) + ' 0 ' + large + ' 1 ' +
+      p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + ' Z';
+    var path = svgEl(scene, 'path', {
+      d: d, class: 'part ' + opts.cls(i), 'data-part': i,
+      role: 'button', tabindex: '0', 'aria-label': '第 ' + (i + 1) + ' 份'
+    });
+    if (opts.label) {
+      var mid = a0 + span / 2, mp = piePt(cxV, cyV, rV * 0.62, mid);
+      var lab = opts.label(i, span);
+      if (lab) text(scene, mp[0], mp[1], lab, 'part-label' + (n >= 8 ? ' small' : ''), {});
+    }
+    a0 = a1;
+  }
+}
+// 横向条等分（weights 为宽度权重）
+function drawBars(x, y, w, h, n, weights, opts) {
+  var total = weights.reduce(function (a, b) { return a + b; }, 0);
+  var cx = x;
+  for (var i = 0; i < n; i++) {
+    var ww = w * weights[i] / total;
+    var r = partRect(cx, y, ww, h, opts.cls(i));
+    r.setAttribute('data-part', i);
+    r.setAttribute('role', 'button');
+    r.setAttribute('tabindex', '0');
+    r.setAttribute('aria-label', '第 ' + (i + 1) + ' 份');
+    if (opts.label && ww * L.unit > 46) {
+      mtext(cx + ww / 2, y + h / 2 + 2, opts.label(i), 'part-label' + (n >= 8 ? ' small' : ''), {});
+    }
+    cx += ww;
+  }
+}
+function weightsFor(n, avg) {
+  if (avg) return new Array(n).fill(1 / n);
+  var bad = {
+    2: [0.35, 0.65],
+    4: [0.18, 0.24, 0.30, 0.28],
+    8: [0.10, 0.12, 0.14, 0.11, 0.13, 0.12, 0.14, 0.14]
+  };
+  return bad[n] || new Array(n).fill(1 / n);
+}
+
+// ── 场景一：分一分，认识几分之一 ──
+function drawShapePills() {
+  var labels = ['圆饼', '正方形', '长条'];
+  var pw = 104, ph = 46, gap = 10, x0 = 600, y0 = 30;
+  labels.forEach(function (lb, i) {
+    var x = x0 + i * (pw + gap);
+    var g = svgEl(scene, 'g', {
+      class: 'shape-pill' + (state.shape === i ? ' on' : ''),
+      'data-shape': i, role: 'button', tabindex: '0',
+      'aria-label': '整体形状：' + lb
+    });
+    svgEl(g, 'rect', {
+      x: L.X(x), y: L.Y(y0), width: pw * L.unit, height: ph * L.unit, rx: 23, class: 'pill-bg'
+    });
+    text(g, L.X(x + pw / 2), L.Y(y0 + ph / 2 + 1), lb, '', { 'font-size': 23 });
+  });
+}
+function render1() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '分一分：把一个整体平均分', 't-title', { 'text-anchor': 'start' });
+  drawShapePills();
+
+  var n = state.n, w = weightsFor(n, state.avg);
+  var cls1 = function (i) {
+    if (!state.avg) return i === state.sel ? 'sel' : 'bad';
+    return i === state.sel ? 'sel' : 'off';
+  };
+  var label1 = state.avg && n <= 4 ? function () { return '1/' + n; } : null;
+
+  if (state.shape === 0) {
+    drawPie(500, 400, 228, n, w, { cls: cls1, label: label1 });
+  } else if (state.shape === 1) {
+    drawBars(240, 150, 520, 520, n, w, { cls: cls1, label: label1 });
+  } else {
+    drawBars(160, 300, 680, 200, n, w, { cls: cls1, label: label1 });
+  }
+
+  // 底部读数条
+  mrect(64, 748, 872, 88, 'answer-bg', {});
+  if (state.avg) {
+    mtext(500, 783, '把一个整体平均分成 ' + n + ' 份，每份是它的 1/' + n, 't-read');
+    mtext(500, 819, '点一点不同的份，每一份都是这个整体的 1/' + n, 't-note');
+  } else {
+    mtext(500, 783, '每份不一样大，不是平均分', 't-read-strong');
+    mtext(500, 819, '只有平均分，才能用 1/' + n + ' 这样的分数表示', 't-note');
+  }
+
+  // 右卡：分数与各部分名称
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 150, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  if (state.avg) {
+    fraction(1270, 118, '1', String(n), 72);
+  } else {
+    mtext(1270, 104, '不能用分数表示', 't-formula', { 'font-size': 40 });
+    mtext(1270, 158, '因为没有平均分', 't-note-strong');
+  }
+
+  mtext(1004, 252, '分数各部分的名称', 't-note-strong', { 'text-anchor': 'start' });
+  // 名称行
+  var rows = [
+    ['1', '分子', '表示取了其中的 1 份'],
+    ['—', '分数线', '表示平均分'],
+    [String(n), '分母', '表示平均分成的总份数']
+  ];
+  var ry = 300;
+  rows.forEach(function (r) {
+    if (r[0] === '—') {
+      svgEl(scene, 'line', { x1: L.X(1030), y1: L.Y(ry - 12), x2: L.X(1074), y2: L.Y(ry - 12), class: 'frac-bar' });
+    } else {
+      mtext(1052, ry, r[0], 'frac-num', { 'font-size': 40 });
+    }
+    mtext(1120, ry - 6, r[1], 'name-strong', { 'text-anchor': 'start' });
+    mtext(1120, ry + 26, r[2], 'name-label', { 'text-anchor': 'start' });
+    ry += 104;
+  });
+
+  mrect(1004, 636, 532, 196, 'answer-bg', { rx: 16 });
+  mtext(1032, 680, '小提示', 't-note-strong', { 'text-anchor': 'start' });
+  mtext(1032, 724, '· 平均分：每一份同样大。', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 764, '· 分母是几，就平均分成几份；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 800, '  分子是 1，就表示其中的 1 份。', 't-note', { 'text-anchor': 'start' });
+}
+
+// ── 场景二：涂一涂，认识几分之几 ──
+function render2() {
+  card(40, 20, 920, 840);
+  mtext(80, 66, '涂一涂：认识几分之几', 't-title', { 'text-anchor': 'start' });
+
+  var n = state.n2, parts = state.parts2, k = parts.filter(Boolean).length;
+  var cls2 = function (i) { return parts[i] ? 'sel' : 'off'; };
+  drawBars(240, 140, 520, 520, n, new Array(n).fill(1 / n), { cls: cls2, label: null });
+
+  mrect(64, 748, 872, 88, 'answer-bg', {});
+  if (k === 0) {
+    mtext(500, 783, '点一点上面的格子，涂上颜色', 't-read');
+    mtext(500, 819, '平均分成 ' + n + ' 份，涂了几份就是几分之几', 't-note');
+  } else {
+    mtext(500, 783, '平均分成 ' + n + ' 份，涂了 ' + k + ' 份，涂色部分是 ' + k + '/' + n, 't-read');
+    mtext(500, 819, k === 1 ? '涂 1 份，就是它的 1/' + n : k + '/' + n + ' 里面有 ' + k + ' 个 1/' + n, 't-note');
+  }
+
+  card(980, 20, 580, 840);
+  mrect(1004, 44, 532, 170, '', { fill: 'var(--emphasis-fill)', stroke: 'none', rx: 16 });
+  fraction(1270, 130, String(k), String(n), 92);
+
+  mtext(1004, 272, '看一看，说一说', 't-note-strong', { 'text-anchor': 'start' });
+  mrect(1004, 296, 532, 220, 'answer-bg', { rx: 16 });
+  mtext(1032, 344, '分母 ' + n + '：平均分成 ' + n + ' 份', 't-read', { 'text-anchor': 'start', 'font-size': 26 });
+  mtext(1032, 392, '分子 ' + k + '：涂了这样的 ' + k + ' 份', 't-read', { 'text-anchor': 'start', 'font-size': 26 });
+  mtext(1032, 448, k === 0 ? '还没有涂色，是 0/' + n : k + '/' + n + ' 是 ' + k + ' 个 1/' + n + ' 合起来的', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 488, '（1/' + n + ' 是其中的 1 份）', 'name-label', { 'text-anchor': 'start' });
+
+  mrect(1004, 552, 532, 280, 'answer-bg', { rx: 16 });
+  mtext(1032, 598, '动手做', 't-note-strong', { 'text-anchor': 'start' });
+  mtext(1032, 644, '· 点格子可以涂上或取消颜色；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 684, '· 换一换 4 份 / 8 份，再涂一涂；', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 724, '· 试试涂出 2/4、3/4、4/4。', 't-note', { 'text-anchor': 'start' });
+  mtext(1032, 778, '涂满全部 ' + n + ' 份，就是 1 个整体（' + n + '/' + n + '＝1）。', 't-note-strong', { 'text-anchor': 'start', 'font-size': 24 });
+}
+
+// ── 场景三：比一比 ──
+var CMPS = [
+  { label: '1/2 和 1/4', a: { n: 2, k: 1 }, b: { n: 4, k: 1 }, sign: '＞', expr: '1/2 ＞ 1/4',
+    rule: '分子都是 1：分母越大，每一份反而越小。' },
+  { label: '2/4 和 3/4', a: { n: 4, k: 2 }, b: { n: 4, k: 3 }, sign: '＜', expr: '2/4 ＜ 3/4',
+    rule: '分母相同：取的份数越多，分数就越大。' },
+  { label: '1/3 和 1/4', a: { n: 3, k: 1 }, b: { n: 4, k: 1 }, sign: '＞', expr: '1/3 ＞ 1/4',
+    rule: '分子都是 1：平均分的份数越多，每份越小。' }
+];
+function render3() {
+  var c = CMPS[state.cmp];
+  card(40, 20, 700, 700);
+  card(860, 20, 700, 700);
+  mtext(390, 64, 'A', 't-note-strong', { 'font-size': 30 });
+  mtext(1210, 64, 'B', 't-note-strong', { 'font-size': 30 });
+
+  function side(cx, data) {
+    var n = data.n, k = data.k;
+    drawPie(cx, 330, 168, n, new Array(n).fill(1 / n), {
+      cls: function (i) { return i < k ? 'sel' : 'off'; }, label: null
+    });
+    fraction(cx, 596, String(k), String(n), 52);
+  }
+  side(390, c.a);
+  side(1210, c.b);
+
+  // 中间比较符号
+  mtext(800, 360, state.reveal ? c.sign : '？', 'cmp-sign' + (state.reveal ? '' : ' q'), {});
+
+  // 底部结论条
+  mrect(40, 744, 1520, 100, 'answer-bg' + (state.reveal ? ' is-on' : ''), {});
+  if (!state.reveal) {
+    mtext(800, 786, '先观察两个涂色部分的大小，再点「揭晓结果」', 't-read');
+    mtext(800, 824, '两个圆同样大，才可以直接比较', 't-note');
+  } else {
+    mtext(800, 782, c.expr, 't-read-strong', { 'font-size': 36 });
+    mtext(800, 824, c.rule, 't-note', { 'font-size': 25 });
+  }
+}
+
+// ── 绘制调度 ──
+function draw() {
+  scene.textContent = '';
+  L = fit(svg, RANGE, { pad: 24, yUp: false });
+  $('ctrl-s1').hidden = state.scene !== 0;
+  $('ctrl-s2').hidden = state.scene !== 1;
+  $('ctrl-s3').hidden = state.scene !== 2;
+  $('read-main').hidden = false;
+
+  if (state.scene === 0) {
+    $('hint').textContent = '选份数、分一分，点一点每一份';
+    if (state.avg) {
+      $('read-name').textContent = '每份';
+      $('read-v').textContent = '1/' + state.n;
+      $('read-u').textContent = '';
+    } else {
+      $('read-name').textContent = '不是平均分';
+      $('read-v').textContent = '？';
+      $('read-u').textContent = '';
+    }
+    render1();
+  } else if (state.scene === 1) {
+    var k = state.parts2.filter(Boolean).length;
+    $('hint').textContent = '点格子涂色，看看涂了几分之几';
+    $('read-name').textContent = '涂色';
+    $('read-v').textContent = k + '/' + state.n2;
+    $('read-u').textContent = '';
+    $('fill-toggle').textContent = k === state.n2 ? '清空' : '全部涂色';
+    render2();
+  } else {
+    $('hint').textContent = '比一比两个分数的大小';
+    $('read-name').textContent = '比较';
+    $('read-v').textContent = state.reveal ? CMPS[state.cmp].sign : '？';
+    $('read-u').textContent = '';
+    $('cmp-name').textContent = CMPS[state.cmp].label;
+    $('reveal-btn').textContent = state.reveal ? '再看一次' : '揭晓结果';
+    render3();
+  }
+}
+
+function togglePart(i) {
+  if (state.scene === 1) {
+    state.parts2[i] = !state.parts2[i];
+    draw();
+  }
+}
+
+// ── 控件事件 ──
+toggles($('scene-seg'), function (i) { state.scene = i; draw(); });
+toggles($('n-seg'), function (i) { state.n = N_OPTS[i]; state.sel = 0; draw(); });
+toggles($('avg-seg'), function (i) { state.avg = i === 0; state.sel = 0; draw(); });
+toggles($('n2-seg'), function (i) {
+  state.n2 = i === 0 ? 4 : 8;
+  state.parts2 = new Array(state.n2).fill(false);
+  state.parts2[0] = true;
+  draw();
+});
+$('fill-toggle').addEventListener('click', function () {
+  var all = state.parts2.every(Boolean);
+  state.parts2 = new Array(state.n2).fill(!all);
+  draw();
+});
+function stepCmp(d) {
+  state.cmp = (state.cmp + d + CMPS.length) % CMPS.length;
+  state.reveal = false;
+  draw();
+}
+$('cmp-prev').addEventListener('click', function () { stepCmp(-1); });
+$('cmp-next').addEventListener('click', function () { stepCmp(1); });
+$('reveal-btn').addEventListener('click', function () { state.reveal = true; draw(); });
+
+svg.addEventListener('click', function (e) {
+  var shapeEl = e.target.closest ? e.target.closest('[data-shape]') : null;
+  if (shapeEl && scene.contains(shapeEl)) {
+    state.shape = parseInt(shapeEl.getAttribute('data-shape'), 10);
+    state.sel = 0;
+    draw();
+    return;
+  }
+  var el = e.target.closest ? e.target.closest('[data-part]') : null;
+  if (!el || !scene.contains(el)) return;
+  var i = parseInt(el.getAttribute('data-part'), 10);
+  if (isNaN(i)) return;
+  if (state.scene === 0) { state.sel = i; draw(); }
+  else if (state.scene === 1) { togglePart(i); }
+});
+svg.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  var shapeEl = e.target.closest ? e.target.closest('[data-shape]') : null;
+  if (shapeEl && scene.contains(shapeEl)) {
+    e.preventDefault();
+    shapeEl.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    return;
+  }
+  var el = e.target.closest ? e.target.closest('[data-part]') : null;
+  if (!el || !scene.contains(el)) return;
+  e.preventDefault();
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+});
+
+function syncSegs() {
+  var groups = ['scene-seg', 'n-seg', 'avg-seg', 'n2-seg'];
+  groups.forEach(function (id) {
+    var btns = $(id).querySelectorAll('button');
+    btns.forEach(function (b, i) { b.setAttribute('aria-checked', i === 0 ? 'true' : 'false'); });
+  });
+}
+resetButton($('reset'), function () {
+  state = JSON.parse(JSON.stringify(INIT));
+  syncSegs();
+  draw();
+});
+zoomable(document.querySelector('.bd-stage'));
+
+// 从教材节页进入时带 ?back=<相对节页路径>；只接受站内相对路径
+(function initBack() {
+  var p = new URLSearchParams(location.search).get('back');
+  if (!p) return;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) || p.charAt(0) === '/' || p.charAt(0) === '\\' || p.indexOf('//') === 0) return;
+  var btn = $('back-btn');
+  btn.hidden = false;
+  btn.addEventListener('click', function () { location.href = p; });
+})();
+
+fitCanvas($('viewport'), $('canvas'), draw);
+</script>
+</body>
+</html>
