@@ -326,6 +326,17 @@ def line_obj(ln):
 
 NOTE_START = re.compile(r"^[①②③④⑤⑥⑦⑧⑨⑩]")
 
+# 园地栏目名（与 section_page._TX_LABELS 同一份口径）。这类词在文本层就是 4 个互不相同的
+# 汉字、没有标点，正好落在「生字表」那条判据里；不放进来就会被当生字条排成 34px 大字，
+# 教材的栏目骨架反而被放大得比正文还抢眼。判成 note 后由 section_page 排成栏目名样式。
+YARD_LABELS = frozenset("""
+识字加油站 字词句运用 词句段运用 日积月累 书写提示 我的发现 展示台 交流平台
+初试身手 习作例文 口语交际 快乐读书吧 阅读链接 资料袋 拓展活动 和大人一起读
+语文园地 综合性学习 古诗词诵读 识字表 写字表 习作
+""".split())
+
+SENT_PUNCT = re.compile(r"[，。！？；：、…—（）“”‘’《》]")
+
 
 def is_glyphish(t: str) -> bool:
     """整行只有汉字、没有标点、4 字以上 —— 教材把本课生字横排一遍就是这样。
@@ -340,6 +351,43 @@ def is_glyphish(t: str) -> bool:
     # 田字格示范「了了了子子子」也是整行纯汉字，但那是同一个字连排三遍，
     # 不是字表。这里先挡掉，否则它绕过 is_drill 直接变成生字行。
     return not re.search(r"(.)\1\1", s)
+
+
+def is_glyph_row(rows, i):
+    """这一行是不是教材把本课生字横排一遍的「生字条」。
+
+    只在 is_glyphish 之上再加两条，都来自「生字条不长在句子里」这个事实：
+
+    1. **园地栏目名不算**（`YARD_LABELS`）。「识字加油站」「日积月累」也是 4 字纯汉字、
+       字字不同，会被当成生字表放大成 34px；它其实是栏目名，该按小灰字 + 竖条排。
+    2. **紧跟一句带标点的话、且左对齐同一栏 → 不是生字条，是那句话的上半截。**
+       文本层把「乌鸦看见旁边有许多小石」折在上一行、「子，想出办法来了。」折在下一行，
+       上行恰好 11 个互不相同的汉字，就被放大成生字行，句子从中间断开。
+       判据用「下一行有标点」而不是「下一行是不是汉字」：词表、田字格示范排在一起时
+       下一行也没有标点（「星期一星期二…」/「语文语文数学…」），那两类不该动。
+       一年级那几页是短行排版（「乌鸦看见旁」/「边有许多小石」/「子，想出办法」/「来了。」），
+       标点可能落在第三行，所以往下看两行，逐行都要接着（行距、左边界一致）。
+    """
+    r = rows[i]
+    plain = re.sub(r"\s", "", r["t"])
+    if not is_glyphish(plain):
+        return False
+    if plain in YARD_LABELS:
+        return False
+    prev = r
+    for k in range(i + 1, min(i + 3, len(rows))):
+        nxt = rows[k]
+        h = max(prev["h"], nxt["h"]) or 0.03
+        dy = (nxt["y"] - prev["y"]) / h
+        # 下一行只会往左退（段首缩进那行 x 偏右，续行回到栏左），不会更靠右；
+        # 用「x ≤ 本行 x」而不是「x 相差很小」，否则「乌鸦看见旁」（x=0.182，
+        # 是缩进的段首）与它下面 0.079 起的续行会被当成两处不同的东西。
+        if not (0.9 <= dy <= 2.1 and nxt["x"] <= r["x"] + 0.02):
+            break
+        if SENT_PUNCT.search(nxt["t"]):
+            return False
+        prev = nxt
+    return True
 
 
 def group_rows(rows):
@@ -377,9 +425,12 @@ def group_rows(rows):
             blocks.append((cur["rows"][0]["y"], cur["rows"][0]["x"], cur))
             cur = None
 
-    for r in rows:
+    for i, r in enumerate(rows):
         if r.get("keep"):
             continue
+        # 栏目名先改口：它长得像生字表，但该走 note（section_page 会排成栏目名样式）。
+        if re.sub(r"\s", "", r["t"]) in YARD_LABELS:
+            r["kind"] = "note"
         if r["kind"] != "body":
             flush()
             blocks.append((r["y"], r["x"], {"kind": r["kind"], "rows": [r]}))
@@ -390,10 +441,14 @@ def group_rows(rows):
             flush()
             blocks.append((r["y"], r["x"], {"kind": "note", "rows": [r]}))
             continue
-        if is_glyphish(r["t"]):
+        if is_glyph_row(rows, i):
             flush()
             blocks.append((r["y"], r["x"], {"kind": "glyph", "rows": [r]}))
             continue
+        if is_glyphish(r["t"]):
+            # 长得像生字表但其实在句子中间（见 is_glyph_row）：按正文并段，
+            # 还要留个记号，别让 finish_block 里那条块级判据又把它改回生字行。
+            r["_noglyph"] = True
         if cur is None:
             cur = {"kind": "body", "rows": [r]}
             continue
@@ -447,7 +502,10 @@ def finish_block(b):
         # 生字行：一连串互不相同、中间无标点的字（「秋气了树叶黄片从来飞」）——
         # 那是教材把本课生字横排一遍，不是句子，按大字格子排比按正文排读着清楚。
         han = "".join(HAN.findall(plain))
-        if 4 <= len(han) <= 14 and len(set(han)) == len(han) and not PUNCT.findall(plain.replace(" ", "")):
+        # `_noglyph`：group_rows 已经认出「这行是句子前半截」（下一行还接着一句带标点
+        # 的话），别再在这里按「4–14 字、字字不同」把它翻回生字行。
+        if (4 <= len(han) <= 14 and len(set(han)) == len(han) and not PUNCT.findall(plain.replace(" ", ""))
+                and not rows[0].get("_noglyph")):
             return {"kind": "glyph", "segs": segs, "t": "".join(s for s, _ in segs)}
         is_short = all(len(PUNCT.sub("", r["t"])) <= 12 for r in rows)
         xs = [r["x"] for r in rows]
