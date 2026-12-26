@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -749,20 +777,20 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <h1 class="sec"><span class="num">8.5</span>空间直线、平面的平行</h1>
 <div class="sec-meta">必修第二册 · 第八章 立体几何初步 · 教材 第 140–152 页</div>
 <p class="intro">在平面几何的学习中，我们研究过两条直线的位置关系，重点研究了两条直线平行，得到了这种特殊位置关系的性质，以及判定两条直线平行的定理．类似地，空间中直线、平面间的平行关系在生产和生活中有着广泛的应用，也是我们要重点研究的内容．本节我们研究空间中直线、平面的平行关系，重点研究这些平行关系的判定和性质．</p>
-<h2 class="sub"><img src="img/s85-h1.png" style="height:31px;width:auto" alt="小节标题"></h2>
+<h2 class="sub"><img src="img/s85-h1.webp" style="height:31px;width:auto" alt="小节标题"></h2>
 <p>我们知道，在同一平面内，不相交的两条直线是平行直线，并且当两条直线都与第三条直线平行时，这两条直线互相平行．在空间中，是否也有类似的结论？</p>
 <div class="box observe"><div class="tag">观察</div>
-<figure class="fig in"><img src="img/s85-1.png" style="width:185px" alt="教材插图"></figure>
+<figure class="fig in"><img src="img/s85-1.webp" style="width:185px" alt="教材插图"></figure>
 <p class="figcap" style="margin:6px 0&nbsp;14px;text-indent:0">图 8.5-1</p>
 <p>如图8.5-1，在长方体<i>ABCD</i>-<i>A′B′C′D′</i>中，<i>DC</i>∥<i>AB</i>，<i>A′B′</i>∥<i>AB</i>．<i>DC</i>与<i>A′B′</i>平行吗？</p>
 <p>观察你所在的教室，你能找到类似的实例吗？</p>
 </div>
-<div class="figside fit"><figure class="fig"><img src="img/s85-2.png" style="width:280px" alt="教材插图"></figure><p class="figcap">图 8.5-2</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-2.webp" style="width:280px" alt="教材插图"></figure><p class="figcap">图 8.5-2</p></div>
 <p>可以发现，<i>DC</i>∥<i>A′B′</i>．再观察我们所在的教室（图8.5-2），黑板边所在直线<i>AA′</i>和门框所在直线<i>CC′</i>都平行于墙与墙的交线<i>BB′</i>，那么<i>CC′</i>∥<i>AA′</i>．这说明空间中的平行直线具有与平面内的平行直线类似的性质．我们把它作为基本事实．</p>
 <p><b class="kw">基本事实 4</b>　平行于同一条直线的两条直线平行．</p>
 <p>基本事实4表明，空间中平行于同一条直线的所有直线都互相平行．它给出了判断空间两条直线平行的依据．基本事实4表述的性质通常叫做平行线的传递性．</p>
 <div class="example"><p><span class="no">例 1</span><span class="stem">如图8.5-3，空间四边形<i>ABCD</i>中，<i>E</i>，<i>F</i>，<i>G</i>，<i>H</i>分别是边<i>AB</i>，<i>BC</i>，<i>CD</i>，<i>DA</i>的中点．求证：四边形<i>EFGH</i>是平行四边形．</span></p></div>
-<div class="figside fit"><figure class="fig"><img src="img/s85-3.png" style="width:170px" alt="教材插图"></figure><p class="figcap">图 8.5-3</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-3.webp" style="width:170px" alt="教材插图"></figure><p class="figcap">图 8.5-3</p></div>
 <p>分析：要证明四边形<i>EFGH</i>是平行四边形，只需证明它的一组对边平行且相等．而<i>EH</i>，<i>FG</i>分别是△<i>ABD</i>和△<i>CBD</i>的中位线，从而它们都与<i>BD</i>平行且等于<i>BD</i>的一半．应用基本事实4，即可证明<i>EH</i>≐<i>FG</i>．</p>
 <p class="sol">证明：连接<i>BD</i>．</p>
 <p class="sub">∵ <i>EH</i>是△<i>ABD</i>的中位线，</p>
@@ -775,12 +803,12 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>在平面内，如果一个角的两边与另一个角的两边分别对应平行，那么这两个角相等或互补．在空间中，这一结论是否仍然成立呢？</p>
 </div>
 <p>与平面中的情况类似，当空间中两个角的两条边分别对应平行时，这两个角有如图8.5-4所示的两种位置．</p>
-<figure class="fig"><img src="img/s85-4.png" style="width:543px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-4.webp" style="width:543px" alt="教材插图"></figure>
 <p class="subrow"><span>（1）</span><span>（2）</span></p>
 <p class="figcap">图 8.5-4</p>
 <p>对于图8.5-4（1），我们可以构造两个全等三角形，使∠<i>BAC</i>和∠<i>B′A′C′</i>是它们的对应角，从而证明∠<i>BAC</i>=∠<i>B′A′C′</i>．</p>
 <p>如图8.5-5，分别在∠<i>BAC</i>和∠<i>B′A′C′</i>的两边上截取<i>AD</i>，<i>AE</i>和<i>A′D′</i>，<i>A′E′</i>，使得<i>AD</i>=<i>A′D′</i>，<i>AE</i>=<i>A′E′</i>．连接<i>AA′</i>，<i>DD′</i>，<i>EE′</i>，<i>DE</i>，<i>D′E′</i>．</p>
-<div class="figside fit"><figure class="fig"><img src="img/s85-5.png" style="width:224px" alt="教材插图"></figure><p class="figcap">图 8.5-5</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-5.webp" style="width:224px" alt="教材插图"></figure><p class="figcap">图 8.5-5</p></div>
 <p class="sub">∵ <i>AD</i>≐<i>A′D′</i>，∴ 四边形<i>ADD′A′</i>是平行四边形．</p>
 <p class="sub">∴ <i>AA′</i>≐<i>DD′</i>．</p>
 <p class="sub">同理可证　<i>AA′</i>≐<i>EE′</i>．</p>
@@ -794,17 +822,17 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="thm"><b class="kw">定理</b>　如果空间中两个角的两条边分别对应平行，那么这两个角相等或互补．</p>
 <div class="drill"><h2>练习</h2></div>
 <p class="sub">1.如图，把一张矩形纸片对折几次，然后打开，得到的折痕互相平行吗？为什么？</p>
-<figure class="fig"><img src="img/s85-x12.png" style="width:439px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-x12.webp" style="width:439px" alt="教材插图"></figure>
 <p class="sub">2.如图，在长方体<i>ABCD-A′B′C′D′</i>中，与棱<i>AA′</i>平行的棱共有几条？分别是什么？</p>
 <p class="sub">3.如图，<i>AA′</i>，<i>BB′</i>，<i>CC′</i>不共面，且<i>AA′</i>≐<i>BB′</i>，<i>BB′</i>≐<i>CC′</i>．求证：△<i>ABC</i>≌△<i>A′B′C′</i>．</p>
-<figure class="fig"><img src="img/s85-x34.png" style="width:510px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-x34.webp" style="width:510px" alt="教材插图"></figure>
 <p class="sub">4.如图，在四面体<i>A</i>-<i>BCD</i>中，<i>E</i>，<i>F</i>，<i>G</i>分别为<i>AB</i>，<i>AC</i>，<i>AD</i>上的点．若<i>EF</i>∥<i>BC</i>，<i>FG</i>∥<i>CD</i>，则△<i>EFG</i>和△<i>BCD</i>有什么关系？为什么？</p>
-<h2 class="sub"><img src="img/s85-h2.png" style="height:31px;width:auto" alt="小节标题"></h2>
+<h2 class="sub"><img src="img/s85-h2.webp" style="height:31px;width:auto" alt="小节标题"></h2>
 <p>在直线与平面的位置关系中，平行是一种非常重要的关系．它不仅应用广泛，而且是学习平面与平面平行的基础．</p>
 <p>怎样判定直线与平面平行呢？根据定义，判定直线与平面是否平行，只需判定直线与平面有没有公共点．但是，直线是无限延伸的，平面是无限延展的，如何保证直线与平面没有公共点呢？</p>
 <div class="box observe"><div class="tag">观察</div>
 <p>如图8.5-6（1），门扇的两边是平行的．当门扇绕着一边转动时，另一边与墙面有公共点吗？此时门扇转动的一边与墙面平行吗？</p>
-<figure class="fig in"><img src="img/s85-6.png" style="width:599px" alt="教材插图"></figure>
+<figure class="fig in"><img src="img/s85-6.webp" style="width:599px" alt="教材插图"></figure>
 <p class="subrow"><span>（1）</span><span>（2）</span></p>
 <p class="figcap" style="text-indent:0">图 8.5-6</p>
 <p>如图8.5-6（2），将一块矩形硬纸板<i>ABCD</i>平放在桌面上，把这块纸板绕边<i>DC</i>转动．在转动的过程中（<i>AB</i>离开桌面），<i>DC</i>的对边<i>AB</i>与桌面有公共点吗？边<i>AB</i>与桌面平行吗？</p>
@@ -817,7 +845,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="eq"><i>a</i>⊄α，<i>b</i>⊂α，且<i>a</i>∥<i>b</i>⇒<i>a</i>∥α．</p>
 <p>这一定理在现实生活中有许多应用．例如，安装矩形镜子时，为了使镜子的上边框与天花板平行，只需镜子的上边框与天花板和墙面的交线平行，就是应用了这个判定定理．你还能举出其他一些应用实例吗？</p>
 <div class="example"><p><span class="no">例 2</span><span class="stem">求证：空间四边形相邻两边中点的连线平行于经过另外两边的平面．</span></p></div>
-<div class="figside fit"><figure class="fig"><img src="img/s85-7.png" style="width:171px" alt="教材插图"></figure><p class="figcap">图 8.5-7</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-7.webp" style="width:171px" alt="教材插图"></figure><p class="figcap">图 8.5-7</p></div>
 <p>已知：如图8.5-7，空间四边形<i>ABCD</i>中，<i>E</i>，<i>F</i>分别是<i>AB</i>，<i>AD</i>的中点．</p>
 <p>求证：<i>EF</i>∥平面<i>BCD</i>．</p>
 <p class="sol">证明：连接<i>BD</i>．</p>
@@ -828,11 +856,11 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">∴ <i>EF</i>∥平面<i>BCD</i>．</p>
 <p>前面，我们利用平面内的直线与平面外的直线平行，得到了判定平面外的直线与此平面平行的方法，即得到了一条直线与平面平行的充分条件．反过来，如果一条直线与一个平面平行，能推出哪些结论呢？这就是要研究直线与平面平行的性质，也就是研究直线与平面平行的必要条件．</p>
 <p>下面我们研究在直线<i>a</i>平行于平面α的条件下，直线<i>a</i>与平面α内的直线的位置关系．</p>
-<div class="figside fit"><figure class="fig"><img src="img/s85-8.png" style="width:178px" alt="教材插图"></figure><p class="figcap">图 8.5-8</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-8.webp" style="width:178px" alt="教材插图"></figure><p class="figcap">图 8.5-8</p></div>
 <p>如图8.5-8，由定义，如果直线<i>a</i>∥平面α，那么<i>a</i>与α无公共点，即<i>a</i>与α内的任何直线都无公共点．这样，平面α内的直线与平面α外的直线<i>a</i>只能是异面或者平行的关系．那么，在什么条件下，平面α内的直线与直线<i>a</i>平行呢？下面我们来分析一下：</p>
 <p>假设<i>a</i>与α内的直线<i>b</i>平行，那么由基本事实的推论3，过直线<i>a</i>，<i>b</i>有唯一的平面β．这样，我们可以把直线<i>b</i>看作过直线<i>a</i>的平面β与平面α的交线．于是可得如下结论：过直线<i>a</i>的平面β与平面α相交于<i>b</i>，则<i>a</i>∥<i>b</i>．</p>
 <p>下面，我们来证明这一结论．</p>
-<div class="figside fit"><figure class="fig"><img src="img/s85-9.png" style="width:224px" alt="教材插图"></figure><p class="figcap">图 8.5-9</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-9.webp" style="width:224px" alt="教材插图"></figure><p class="figcap">图 8.5-9</p></div>
 <p>如图8.5-9，已知<i>a</i>∥α，<i>a</i>⊂β，α∩β=<i>b</i>．</p>
 <p>求证：<i>a</i>∥<i>b</i>．</p>
 <p class="sol">证明：∵ α∩β=<i>b</i>，</p>
@@ -847,7 +875,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（1）要经过面<i>A′C′</i>内的一点<i>P</i>和棱<i>BC</i>将木料锯开，在木料表面应该怎样画线？</p>
 <p class="sub">（2）所画的线与平面<i>AC</i>是什么位置关系？</p>
 <p>分析：要经过面<i>A′C′</i>内的一点<i>P</i>和棱<i>BC</i>将木料锯开，实际上是经过<i>BC</i>及<i>BC</i>外一点<i>P</i>作截面，也就需要找出所作的截面与相关平面的交线．我们可以依据直线与平面平行的性质定理、基本事实4和推论1画出所需要的线段．</p>
-<figure class="fig"><img src="img/s85-10.png" style="width:481px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-10.webp" style="width:481px" alt="教材插图"></figure>
 <p class="subrow"><span>（1）</span><span>（2）</span></p>
 <p class="figcap">图 8.5-10</p>
 <p class="sol">解：（1）如图8.5-10（2），在平面<i>A′C′</i>内，过点<i>P</i>作直线<i>EF</i>，使<i>EF</i>∥<i>B′C′</i>，并分别交棱<i>A′B′</i>，<i>D′C′</i>于点<i>E</i>，<i>F</i>．连接<i>BE</i>，<i>CF</i>，则<i>EF</i>，<i>BE</i>，<i>CF</i>就是应画的线．</p>
@@ -858,30 +886,30 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（1）与<i>AB</i>平行的平面是<span class="nb">＿＿＿＿；</span></p>
 <p class="sub">（2）与<i>AA′</i>平行的平面是<span class="nb">＿＿＿＿；</span></p>
 <p class="sub">（3）与<i>AD</i>平行的平面是<span class="nb">＿＿＿＿．</span></p>
-<figure class="fig"><img src="img/s85-x56.png" style="width:464px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-x56.webp" style="width:464px" alt="教材插图"></figure>
 <p class="sub">2.如上页图，在正方体<i>ABCD-A₁B₁C₁D₁</i>中，<i>E</i>为<i>DD₁</i>的中点，判断<i>BD₁</i>与平面<i>AEC</i>的位置关系，并说明理由．</p>
 <p class="sub">3.判断下列命题是否正确，正确的在括号内画“√”，错误的画“×”．</p>
 <p class="sub">（1）如果直线<i>a</i>∥<i>b</i>，那么<i>a</i>平行于经过<i>b</i>的任何平面．（　　）</p>
 <p class="sub">（2）如果直线<i>a</i>和平面α满足<i>a</i>∥α，那么<i>a</i>与α内的任何直线平行．（　　）</p>
 <p class="sub">（3）如果直线<i>a</i>，<i>b</i>和平面α满足<i>a</i>∥α，<i>b</i>∥α，那么<i>a</i>∥<i>b</i>．（　　）</p>
-<div class="figside fit"><figure class="fig"><img src="img/s85-x4.png" style="width:156px" alt="教材插图"></figure></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-x4.webp" style="width:156px" alt="教材插图"></figure></div>
 <p class="sub">（4）如果直线<i>a</i>，<i>b</i>和平面α满足<i>a</i>∥<i>b</i>，<i>a</i>∥α，<i>b</i>⊄α，那么<i>b</i>∥α．（　　）</p>
 <p class="sub">4.如图，α∩β=<i>a</i>，<i>b</i>⊂α，<i>c</i>⊂β，<i>b</i>∥<i>c</i>，求证<i>a</i>∥<i>b</i>∥<i>c</i>．</p>
-<h2 class="sub"><img src="img/s85-h3.png" style="height:31px;width:auto" alt="小节标题"></h2>
+<h2 class="sub"><img src="img/s85-h3.webp" style="height:31px;width:auto" alt="小节标题"></h2>
 <p>我们首先讨论平面与平面平行的判定问题．</p>
 <p>类似于研究直线与平面平行的判定，我们自然想到要把平面与平面平行的问题转化为直线与平面平行的问题．根据平面与平面平行的定义，可以发现，因为两个平行平面没有公共点，所以一个平面内的任意一条直线都与另一个平面没有公共点．也就是说，如果两个平面平行，那么一个平面内的任意一条直线都与另一个平面平行．因为这个定义给出了两个平面平行的充要条件，所以可以想到，如果一个平面内的任意一条直线都与另一个平面平行，那么这两个平面一定平行．</p>
 <p>如何判定一个平面内的任意一条直线都平行于另一个平面呢？有没有更简便的方法？</p>
 <div class="box explore"><div class="tag">探究</div>
 <p>根据基本事实的推论2，3，过两条平行直线或两条相交直线，有且只有一个平面．由此可以想到，如果一个平面内有两条平行或相交的直线都与另一个平面平行，是否就能使这两个平面平行？</p>
 <p>我们可以借助以下两个实例进行观察．如图8.5-11（1），<i>a</i>和<i>b</i>分别是矩形硬纸片的两条对边所在直线，它们都和桌面平行，那么硬纸片和桌面平行吗？如图8.5-11（2），<i>c</i>和<i>d</i>分别是三角尺相邻两边所在直线，它们都和桌面平行，那么三角尺和桌面平行吗？</p>
-<figure class="fig in"><img src="img/s85-11.png" style="width:591px" alt="教材插图"></figure>
+<figure class="fig in"><img src="img/s85-11.webp" style="width:591px" alt="教材插图"></figure>
 <p class="subrow"><span>（1）</span><span>（2）</span></p>
 <p class="figcap" style="text-indent:0">图 8.5-11</p>
 </div>
 <p>如果一个平面内有两条平行直线与另一个平面平行，这两个平面不一定平行．我们借助长方体模型来说明．如图8.5-12，在平面<i>A′ADD′</i>内画一条与<i>A′A</i>平行的直线<i>EF</i>，显然<i>A′A</i>与<i>EF</i>都平行于平面<i>D′DCC′</i>，但这两条平行直线所在的平面<i>A′ADD′</i>与平面<i>D′DCC′</i>相交．</p>
 <div class="figrow nat">
-<div class="fc"><figure class="fig"><img src="img/s85-12.png" style="width:186px" alt="教材插图"></figure><p class="figcap">图 8.5-12</p></div>
-<div class="fc"><figure class="fig"><img src="img/s85-13.png" style="width:183px" alt="教材插图"></figure><p class="figcap">图 8.5-13</p></div>
+<div class="fc"><figure class="fig"><img src="img/s85-12.webp" style="width:186px" alt="教材插图"></figure><p class="figcap">图 8.5-12</p></div>
+<div class="fc"><figure class="fig"><img src="img/s85-13.webp" style="width:183px" alt="教材插图"></figure><p class="figcap">图 8.5-13</p></div>
 </div>
 <aside class="note">两条相交直线和两条平行直线都可以确定一个平面．为什么可以利用两条相交直线判定两个平面平行，而不能利用两条平行直线呢？你能从向量的角度解释吗？</aside>
 <p>如果一个平面内有两条相交直线与另一个平面平行，这两个平面是平行的．如图8.5-13的长方体模型中，平面<i>ABCD</i>内两条相交直线<i>AC</i>，<i>BD</i>分别与平面<i>A′B′C′D′</i>内两条相交直线<i>A′C′</i>，<i>B′D′</i>平行．由直线与平面平行的判定定理可知，这两条相交直线<i>AC</i>，<i>BD</i>都与平面<i>A′B′C′D′</i>平行．此时，平面<i>ABCD</i>平行于平面<i>A′B′C′D′</i>．</p>
@@ -890,12 +918,12 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>它可以用符号表示为</p>
 <p class="eq"><i>a</i>⊂β，<i>b</i>⊂β，<i>a</i>∩<i>b</i>=<i>P</i>，<i>a</i>∥α，<i>b</i>∥α⇒β∥α．</p>
 <div class="figrow nat">
-<div class="fc"><figure class="fig"><img src="img/s85-14.png" style="width:201px" alt="教材插图"></figure><p class="figcap">图 8.5-14</p></div>
-<div class="fc"><figure class="fig"><img src="img/s85-15.png" style="width:224px" alt="教材插图"></figure><p class="figcap">图 8.5-15</p></div>
+<div class="fc"><figure class="fig"><img src="img/s85-14.webp" style="width:201px" alt="教材插图"></figure><p class="figcap">图 8.5-14</p></div>
+<div class="fc"><figure class="fig"><img src="img/s85-15.webp" style="width:224px" alt="教材插图"></figure><p class="figcap">图 8.5-15</p></div>
 </div>
 <p>这个定理告诉我们，可以由直线与平面平行判定平面与平面平行．如，工人师傅将水平仪在桌面上交叉放置两次，如果水平仪的气泡两次都在中央，就能判断桌面是水平的，就是应用了这个判定定理．</p>
 <div class="example"><p><span class="no">例 4</span><span class="stem">已知正方体<i>ABCD-A₁B₁C₁D₁</i>（图8.5-16），求证：平面<i>AB₁D₁</i>∥平面<i>BC₁D</i>．</span></p></div>
-<div class="figside fit"><figure class="fig"><img src="img/s85-16.png" style="width:189px" alt="教材插图"></figure><p class="figcap">图 8.5-16</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-16.webp" style="width:189px" alt="教材插图"></figure><p class="figcap">图 8.5-16</p></div>
 <p class="sol">证明：∵ <i>ABCD-A₁B₁C₁D₁</i>为正方体，</p>
 <p class="sub">∴ <i>D₁C₁</i>≐<i>A₁B₁</i>，<i>AB</i>≐<i>A₁B₁</i>．</p>
 <p class="sub">∴ <i>D₁C₁</i>≐<i>AB</i>．</p>
@@ -906,11 +934,11 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">又　<i>D₁A</i>∩<i>D₁B₁</i>=<i>D₁</i>，∴ 平面<i>AB₁D₁</i>∥平面<i>BC₁D</i>．</p>
 <p>下面我们研究平面与平面平行的性质，也就是以平面与平面平行为条件，探究可以推出哪些结论．</p>
 <p>根据已有的研究经验，我们先探究两个平行平面内的直线具有什么位置关系．</p>
-<div class="figside fit"><figure class="fig"><img src="img/s85-17.png" style="width:184px" alt="教材插图"></figure><p class="figcap">图 8.5-17</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-17.webp" style="width:184px" alt="教材插图"></figure><p class="figcap">图 8.5-17</p></div>
 <p>如图8.5-17，借助长方体模型，我们看到，<i>B′D′</i>所在的平面<i>A′C′</i>与平面<i>AC</i>平行，所以<i>B′D′</i>与平面<i>AC</i>没有公共点．也就是说，<i>B′D′</i>与平面<i>AC</i>内的所有直线没有公共点．因此，直线<i>B′D′</i>与平面<i>AC</i>内的所有直线要么是异面直线，要么是平行直线．</p>
 <p>分别位于两个平行平面内的两条直线什么时候平行呢？我们仍然依据基本事实的推论进行分析：如果α∥β，<i>a</i>⊂α，<i>b</i>⊂β，且<i>a</i>∥<i>b</i>，那么过<i>a</i>，<i>b</i>有且只有一个平面γ．这样，我们可以把直线<i>a</i>，<i>b</i>看作平面γ与平面α，β的交线．于是可以猜想：两个平行平面同时与第三个平面相交，所得的两条交线平行．</p>
 <p>下面，我们来证明这个结论．</p>
-<div class="figside fit"><figure class="fig"><img src="img/s85-18.png" style="width:216px" alt="教材插图"></figure><p class="figcap">图 8.5-18</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-18.webp" style="width:216px" alt="教材插图"></figure><p class="figcap">图 8.5-18</p></div>
 <p>如图8.5-18，平面α∥β，平面γ分别与平面α，β相交于直线<i>a</i>，<i>b</i>．</p>
 <p class="sub">∵ α∩γ=<i>a</i>，β∩γ=<i>b</i>，∴ <i>a</i>⊂α，<i>b</i>⊂β．</p>
 <p class="sub">又　α∥β，</p>
@@ -920,7 +948,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>这个定理告诉我们，可以由平面与平面平行得出直线与直线平行．</p>
 <p>如果直线不在两个平行平面内，或者第三个平面不与这两个平面相交，以两个平面平行为条件，你还能得出哪些结论？</p>
 <div class="example"><p><span class="no">例 5</span><span class="stem">求证：夹在两个平行平面间的平行线段相等．</span></p></div>
-<div class="figside fit"><figure class="fig"><img src="img/s85-19.png" style="width:176px" alt="教材插图"></figure><p class="figcap">图 8.5-19</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-19.webp" style="width:176px" alt="教材插图"></figure><p class="figcap">图 8.5-19</p></div>
 <p>如图8.5-19，α∥β，<i>AB</i>∥<i>CD</i>，且<i>A</i>∈α，<i>C</i>∈α，<i>B</i>∈β，<i>D</i>∈β，求证<i>AB</i>=<i>CD</i>．</p>
 <p class="sol">证明：过平行线<i>AB</i>，<i>CD</i>作平面γ，与平面α和β分别相交于<i>AC</i>和<i>BD</i>．</p>
 <p class="sub">∵ α∥β，</p>
@@ -929,7 +957,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">∴ 四边形<i>ABDC</i>是平行四边形．</p>
 <p class="sub">∴ <i>AB</i>=<i>CD</i>．</p>
 <p>从本节的讨论可以看到，由直线与直线平行可以判定直线与平面平行；由直线与平面平行的性质可以得到直线与直线平行；由直线与平面平行可以判定平面与平面平行；由平面与平面平行的定义及性质可以得到直线与平面平行、直线与直线平行．这种直线、平面之间位置关系的相互转化是立体几何中的重要思想方法．</p>
-<figure class="fig"><img src="img/s85-20.png" style="width:649px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-20.webp" style="width:649px" alt="教材插图"></figure>
 <div class="drill"><h2>练习</h2></div>
 <p class="sub">1.判断下列命题是否正确．若正确，则说明理由；若错误，则举出反例．</p>
 <p class="sub">（1）已知平面α，β和直线<i>m</i>，<i>n</i>，若<i>m</i>⊂α，<i>n</i>⊂α，<i>m</i>∥β，<i>n</i>∥β，则α∥β．</p>
@@ -943,7 +971,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（C）直线<i>a</i>⊂α，直线<i>b</i>⊂β，且<i>a</i>∥β，<i>b</i>∥α</p>
 <p class="sub">（D）α内的任何一条直线都与β平行</p>
 <p class="sub">3.如图，在正方体<i>ABCD-A₁B₁C₁D₁</i>中，<i>M</i>，<i>N</i>，<i>E</i>，<i>F</i>分别是棱<i>A₁B₁</i>，<i>A₁D₁</i>，<i>B₁C₁</i>，<i>C₁D₁</i>的中点．求证：平面<i>AMN</i>∥平面<i>DBEF</i>．</p>
-<figure class="fig"><img src="img/s85-x78.png" style="width:493px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-x78.webp" style="width:493px" alt="教材插图"></figure>
 <p class="sub">4.如图，平面α∥β，γ∩α=<i>a</i>，γ∩β=<i>b</i>，<i>c</i>⊂β，<i>c</i>∥<i>b</i>．判断<i>c</i>与<i>a</i>，<i>c</i>与α的位置关系，并说明理由．</p>
 <h1 class="sec mid">习题 8.5</h1>
 <p class="h3num">复习巩固</p>
@@ -956,26 +984,26 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（C）只有一条，且在平面α内　　（D）有无数条，一定在α内</p>
 <p class="sub">2.已知平面α，β和直线<i>a</i>，<i>b</i>，<i>c</i>，且<i>a</i>∥<i>b</i>∥<i>c</i>，<i>a</i>⊂α，<i>b</i>⊂β，<i>c</i>⊂β，则α与β的位置关系是<span class="nb">＿＿＿＿．</span></p>
 <p class="sub">3.如图，在长方体木块<i>ABCD-A₁B₁C₁D₁</i>中，面<i>A₁C₁</i>上有一点<i>P</i>，怎样过点<i>P</i>画一条直线与棱<i>CD</i>平行？</p>
-<figure class="fig"><img src="img/s85-x34b.png" style="width:476px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-x34b.webp" style="width:476px" alt="教材插图"></figure>
 <p class="sub">4.如图，在长方体<i>ABCD-A′B′C′D′</i>中，<i>E</i>，<i>F</i>分别是<i>AB</i>，<i>BC</i>的中点，求证<i>EF</i>∥<i>A′C′</i>．</p>
 <p class="sub">5.如下页图，在四面体<i>D</i>-<i>ABC</i>中，<i>E</i>，<i>F</i>，<i>G</i>分别是<i>AB</i>，<i>BC</i>，<i>CD</i>的中点，求证：</p>
 <p class="sub">（1）<i>BD</i>∥平面<i>EFG</i>；</p>
 <p class="sub">（2）<i>AC</i>∥平面<i>EFG</i>．</p>
-<figure class="fig"><img src="img/s85-x56b.png" style="width:347px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-x56b.webp" style="width:347px" alt="教材插图"></figure>
 <p class="sub">6.如图，<i>a</i>，<i>b</i>是异面直线，画出平面α，使<i>a</i>⊂α，且<i>b</i>∥α，并说明理由．</p>
 <p class="sub">7.如图，α∩β=<i>CD</i>，α∩γ=<i>EF</i>，β∩γ=<i>AB</i>，<i>AB</i>∥α，求证<i>CD</i>∥<i>EF</i>．</p>
-<figure class="fig"><img src="img/s85-x78b.png" style="width:457px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-x78b.webp" style="width:457px" alt="教材插图"></figure>
 <p class="sub">8.如图，直线<i>AA′</i>，<i>BB′</i>，<i>CC′</i>相交于点<i>O</i>，<i>AO</i>=<i>A′O</i>，<i>BO</i>=<i>B′O</i>，<i>CO</i>=<i>C′O</i>，求证：平面<i>ABC</i>∥平面<i>A′B′C′</i>．</p>
 <p class="h3num">综合运用</p>
 <p class="sub">9.如图，<i>E</i>，<i>E′</i>分别为长方体<i>ABCD-A′B′C′D′</i>的棱<i>AD</i>，<i>A′D′</i>的中点，求证∠<i>BEC</i>=∠<i>B′E′C′</i>．</p>
-<figure class="fig"><img src="img/s85-x910.png" style="width:462px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-x910.webp" style="width:462px" alt="教材插图"></figure>
 <p class="sub">10.如图，<i>AB</i>∥α，<i>AC</i>∥<i>BD</i>，<i>C</i>∈α，<i>D</i>∈α，求证<i>AC</i>=<i>BD</i>．</p>
 <p class="sub">11.已知平面外的两条平行直线中的一条平行于这个平面，求证：另一条也平行于这个平面．</p>
 <p class="sub">12.一木块如下页图所示，点<i>P</i>在平面<i>VAC</i>内，过点<i>P</i>将木块锯开，使截面平行于直线<i>VB</i>和<i>AC</i>，在木块表面应该怎样画线？</p>
-<figure class="fig"><img src="img/s85-x1213.png" style="width:427px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-x1213.webp" style="width:427px" alt="教材插图"></figure>
 <p class="sub">13.如图，α∥β∥γ，直线<i>a</i>与<i>b</i>分别交α，β，γ于点<i>A</i>，<i>B</i>，<i>C</i>和点<i>D</i>，<i>E</i>，<i>F</i>，求证<span class="frac"><span class="fn">AB</span><span class="fd">BC</span></span>=<span class="frac"><span class="fn">DE</span><span class="fd">EF</span></span>．</p>
 <p class="h3num">拓广探索</p>
-<div class="figside fit"><figure class="fig"><img src="img/s85-x14.png" style="width:156px" alt="教材插图"></figure></div>
+<div class="figside fit"><figure class="fig"><img src="img/s85-x14.webp" style="width:156px" alt="教材插图"></figure></div>
 <p class="sub">14.如图，<i>a</i>，<i>b</i>是异面直线，<i>a</i>⊂α，<i>a</i>∥β，<i>b</i>⊂β，<i>b</i>∥α，求证α∥β．</p>
 <p class="sub">15.如图，透明塑料制成的长方体容器<i>ABCD-A₁B₁C₁D₁</i>内灌进一些水，固定容器底面一边<i>BC</i>于地面上，再将容器倾斜．随着倾斜度的不同，有下面五个命题：</p>
 <p class="sub">（1）有水的部分始终呈棱柱形；</p>
@@ -984,7 +1012,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（4）棱<i>A₁D₁</i>始终与水面所在平面平行；</p>
 <p class="sub">（5）当容器倾斜如图（3）所示时，<i>BE</i>·<i>BF</i>是定值．</p>
 <p>其中所有正确命题的序号是<span class="nb">＿＿＿＿，</span>为什么？</p>
-<figure class="fig"><img src="img/s85-x15.png" style="width:588px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s85-x15.webp" style="width:588px" alt="教材插图"></figure>
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
 </article></div></body></html>
