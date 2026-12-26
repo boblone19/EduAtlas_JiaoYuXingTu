@@ -3575,6 +3575,11 @@ def _reshape_81(blocks):
 
     def wof(src, cap_px=810):
         # 裁图是 3 倍分辨率；教材正文 10.5pt → 17px，即 1.62 px/pt
+        if str(src).endswith(".svg"):
+            _t = (OUT / src).read_text(encoding="utf-8")
+            _m = re.search(r'viewBox="0 0 ([0-9.]+) ([0-9.]+)"', _t)
+            _w = float(_m.group(1)) if _m else 800.0
+            return min(cap_px, int(round(_w / 3.0 * 1.62)))
         return min(cap_px, int(round(Image.open(str(OUT / src)).width / 3.0 * 1.62)))
 
     def band(page, x0, y0, x1, y1, name, cap_text=None, labels=None):
@@ -3637,7 +3642,7 @@ def _reshape_81(blocks):
     para(18)
     para(19)
 
-    band(106, 60, 357, 545, 428, "s81-6.png", None,
+    band(106, 60, 357, 545, 428, "s81-6.svg", None,
          "（1）%s（2）%s（3）%s（4）" % (NB * 5, NB * 5, NB * 5))
     cap("图 8.1-6")
 

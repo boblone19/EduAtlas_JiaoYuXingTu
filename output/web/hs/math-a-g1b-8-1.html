@@ -148,6 +148,13 @@ p.hint{margin:4px 0 4px 2em;text-indent:0;font-family:KaiTi,"STKaiti",serif;font
   .widget-card .wc-cta{margin-left:66px}}
 @media print{.widget-card{display:none}}
 
+/* 内容拓展（选修打印页）入口卡：与蓝色互动课件区分，沿用拓展纸的金色系 */
+.widget-card.addl-card{border-left-color:#c98a2b;background:#fdf8ee}
+.widget-card.addl-card:hover{border-color:#c98a2b;box-shadow:0 6px 18px rgba(176,138,58,.16)}
+.widget-card.addl-card .wc-ico{background:#f6e8cb;color:#8a5a12}
+.widget-card.addl-card .wc-title{color:#8a5a12}
+.widget-card.addl-card .wc-cta{color:#a9741a}
+
 /* ── 旁注：贴右侧的小卡，不与正文并排抢版心 ─────────────────────────── */
 aside.note{float:right;clear:right;text-align:left;width:196px;margin:4px 0 18px 30px;background:var(--note-soft);
 border:1px solid var(--note-line);border-radius:8px;padding:13px 15px 14px;font-size:14px;line-height:1.85;
@@ -340,6 +347,27 @@ font-size:inherit;font-weight:inherit;line-height:inherit;border-bottom:1px dott
 .toc .grp[open] .ch-mark::before{transform:rotate(90deg)}
 .toc .ubody{display:none}
 .toc .grp[open] .ubody{display:block}
+
+/* 互动课件小标记：仅注册表配了 kind=interactive 块的节，在册页/单元页左栏出现；
+   节页左栏由 section_page.py 另渲染，不带这个 DOM，故不受影响。 */
+.toc .toc-row{display:flex;align-items:flex-start;gap:2px}
+.toc .toc-row>a:first-child{flex:1 1 auto;min-width:0}
+.toc a.toc-widget{flex:0 0 auto;display:inline-flex;align-items:center;margin:6px 4px 0 0;
+  padding:2px 9px;font-size:12px;font-weight:600;line-height:1.6;color:#0a4f92;
+  background:#eaf4fb;border:1px solid #bfe0f4;border-radius:999px;white-space:nowrap}
+.toc a.toc-widget:hover{background:#0b63b6;border-color:#0b63b6;color:#fff}
+
+/* 内容拓展总表入口（册级，单元页/总览页左栏；仅有 addl_lessons.json 的册输出）。
+   金色选修卡，与蓝色「互动」小胶囊区分；节页左栏共用本样式但当前不注入该入口。 */
+.toc a.toc-addl{display:flex;align-items:center;gap:9px;margin:2px 0 12px;padding:9px 11px;
+  border:1px solid #f0dcb4;border-left:3px solid #d39a3c;border-radius:9px;
+  background:#fdf8ee;color:#8a5a12;line-height:1.4}
+.toc a.toc-addl:hover{background:#fbeed2;border-color:#e3c486;color:#6f4709}
+.toc a.toc-addl .ta-ico{flex:0 0 auto;display:inline-flex}
+.toc a.toc-addl .ta-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.toc a.toc-addl .ta-txt b{font-size:13.5px;font-weight:700}
+.toc a.toc-addl .ta-txt em{font-style:normal;font-size:11.5px;color:#b08d3a}
+.toc a.toc-addl .ta-arrow{flex:0 0 auto;font-size:14px}
 
 /* 高中数学节页的专用补丁层 —— 必须与 section_page.css 一起内联，顺序：通用壳在前，本文件在后。
  *
@@ -773,7 +801,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="figcap">图 8.1-5</p>
 <p>棱柱用表示底面各顶点的字母来表示，如图8.1-5中的棱柱记作棱柱<i>ABCDEF</i>-<i>A′B′C′D′E′F′</i>．棱柱的底面可以是三角形、四边形、五边形……，我们把这样的棱柱分别叫做三棱柱、四棱柱、五棱柱……</p>
 <p>在图8.1-4中的长方体中，侧棱和底面给我们以垂直的形象，如同教室里相邻墙面的交线和地面的关系一样．一般地，我们把侧棱垂直于底面的棱柱叫做直棱柱（图8.1-6（1）（3）），侧棱不垂直于底面的棱柱叫做斜棱柱（图8.1-6（2）（4））．底面是正多边形的直棱柱叫做正棱柱（图8.1-6（3））．底面是平行四边形的四棱柱也叫做平行六面体（图8.1-6（4））．</p>
-<figure class="fig"><img src="img/s81-6.png" style="width:573px" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s81-6.svg" style="width:551px" alt="教材插图"></figure>
 <p class="figcap">（1）&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;（2）&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;（3）&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;（4）</p>
 <p class="figcap">图 8.1-6</p>
 <h2 class="sub">2. 棱锥</h2>
