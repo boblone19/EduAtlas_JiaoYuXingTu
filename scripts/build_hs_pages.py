@@ -1205,7 +1205,10 @@ def _crop(page, rect, name, scale=3, pad=6, clean=False):
                       min(im.width, bb[2] + pad), min(im.height, bb[3] + pad)))
     dst = OUT / "img" / name
     dst.parent.mkdir(parents=True, exist_ok=True)
-    im.save(dst)
+    if name.endswith(".webp"):
+        im.save(dst, "WEBP", quality=84, method=6)
+    else:
+        im.save(dst)
     return "img/" + name
 
 
@@ -16986,7 +16989,8 @@ def _reshape_311(blocks):
         raw('<aside class="note"><b>%s</b><p>%s</p></aside>' % (tag, h))
 
     def fig(page, rect, name, cap=None, w=None, float_=False, clean=False):
-        src = _crop(page, rect, name, pad=0, clean=clean)
+        # name 传 .svg 时不再回 PDF 裁图（D-501 的 A 类产路），直接引用生成的矢量图
+        src = "img/" + name if name.endswith(".svg") else _crop(page, rect, name, pad=0, clean=clean)
         body = '<img src="%s" alt="教材插图">' % src
         if cap:
             body += '<p class="figcap">%s</p>' % cap
@@ -17036,7 +17040,7 @@ def _reshape_311(blocks):
             '距离，分别固定在图板的两点 %s，%s（图 3.1-1），套上铅笔，拉紧绳子，移动'
             '笔尖，画出的轨迹是什么曲线？</p>'
             '<p>在这一过程中，移动的笔尖（动点）满足的几何条件是什么？</p>'
-            % (_crop(110, (386, 326, 534, 434), "s311a.png", pad=0), F1, F2))
+            % (_crop(110, (386, 326, 534, 434), "s311a.webp", pad=0), F1, F2))
     para("把细绳的两端拉开一段距离，笔尖移动的过程中，细绳的长度保持不变，即笔尖到"
          "两个定点的距离的和等于常数．")
     para("我们把平面内与两个定点 %s，%s 的距离的和等于常数（大于 |%s%s|）的点的轨迹"
@@ -17052,7 +17056,7 @@ def _reshape_311(blocks):
          "轴，所以我们以经过椭圆两焦点 %s，%s 的直线为 %s 轴，线段 %s%s 的垂直平分线"
          "为 %s 轴，建立平面直角坐标系 %s%s%s，如图 3.1-2 所示．"
          % (F1, F2, X, F1, F2, Y, O_, X, Y))
-    fig(111, (399, 52, 522, 152), "s311b.png", "图 3.1-2", w=30, float_=True)
+    fig(111, (399, 52, 522, 152), "s311b.svg", "图 3.1-2", w=30, float_=True)
     para("设 %s(%s，%s) 是椭圆上任意一点，椭圆的焦距为 2%s（%s&gt;0），那么焦点 %s，"
          "%s 的坐标分别为 (−%s，0)，(%s，0)．根据椭圆的定义，设点 %s 与焦点 %s，%s 的"
          "距离的和等于 2%s．" % (M_, X, Y, c_, c_, F1, F2, c_, c_, M_, F1, F2, a_))
@@ -17095,7 +17099,7 @@ def _reshape_311(blocks):
           '<img src="%s" alt="教材插图"><p class="figcap">图 3.1-3</p></figure>'
           '<p>观察图 3.1-3，你能从中找出表示 %s，%s，√(%s<sup>2</sup>−%s<sup>2</sup>) '
           '的线段吗？</p>'
-          % (_crop(111, (398, 636, 528, 748), "s311c.png", pad=0, clean=True), a_, c_,
+          % ("img/s311c.svg", a_, c_,
              a_, c_))
     para("由图 3.1-3 可知，|%s%s|＝|%s%s|＝%s，|%s%s|＝|%s%s|＝%s，|%s%s|＝"
          "√(%s<sup>2</sup>−%s<sup>2</sup>)．令 %s＝|%s%s|＝√(%s<sup>2</sup>−%s<sup>2</sup>)，"
@@ -17117,7 +17121,7 @@ def _reshape_311(blocks):
           '<img src="%s" alt="教材插图"><p class="figcap">图 3.1-4</p></figure>'
           '<p>如图 3.1-4，如果焦点 %s，%s 在 %s 轴上，且 %s，%s 的坐标分别为 (0，−%s)，'
           '(0，%s)，%s，%s，%s 的意义同上，那么椭圆的方程是什么？</p>'
-          % (_crop(112, (464, 282, 528, 410), "s311d.png", pad=0, clean=True),
+          % ("img/s311d.svg",
              F1, F2, Y, F1, F2, c_, c_, a_, b_, c_))
     para("容易知道，此时椭圆的方程是")
     eq("%s＋%s＝1（%s&gt;%s&gt;0），"
@@ -17151,7 +17155,7 @@ def _reshape_311(blocks):
         "%s%s 的中点得到点 %s 与点 %s 坐标之间的关系式，并由点 %s 的坐标满足圆的方程"
         "得到点 %s 的坐标所满足的方程．"
         % (P_, sq(X) + "+" + sq(Y), P_, M_, M_, P_, D_, M_, P_, P_, M_))
-    fig(113, (410, 51, 522, 164), "s311e.png", "图 3.1-5", w=28, float_=True)
+    fig(113, (410, 51, 522, 164), "s311e.svg", "图 3.1-5", w=28, float_=True)
     sol("设点 %s 的坐标为 (%s，%s)，点 %s 的坐标为 (%s，%s)，则点 %s 的坐标为 "
         "(%s，0)．由点 %s 是线段 %s%s 的中点，得"
         % (M_, X, Y, P_, x0, y0, D_, x0, M_, P_, D_))
@@ -17179,7 +17183,7 @@ def _reshape_311(blocks):
         "分别表示．由直线 %s%s，%s%s 的斜率之积是 %s，可得出 %s，%s 之间的关系式，"
         "进而得到点 %s 的轨迹方程．"
         % (M_, X, Y, A_, M_, B_, M_, X, Y, A_, M_, B_, M_, negfr("4", "9"), X, Y, M_))
-    fig(113, (393, 549, 523, 653), "s311f.png", "图 3.1-6", w=30, float_=True)
+    fig(113, (393, 549, 523, 653), "s311f.svg", "图 3.1-6", w=30, float_=True)
     sol("设点 %s 的坐标为 (%s，%s)，因为点 %s 的坐标是 (−5，0)，所以直线 %s%s 的斜率"
         % (M_, X, Y, A_, A_, M_))
     eq("%s<sub>%s%s</sub>＝%s（%s≠−5）．"
@@ -43980,7 +43984,7 @@ def _sum18(blocks):
        样本相关系数、一元线性回归模型；分类变量 → 2×2 列联表 → 独立性检验），
        按 (120,132,477,223) 整块裁成 img/s18.png；
     ② 「回顾与思考」正文四段，之后「请你带着下面的问题」列 10 问；
-    ③ 复习巩固 1、2 两题各带一张原页图（散点图 img/r8q1.png、残差图 img/r8q2.svg），
+    ③ 复习巩固 1、2 两题各带一张原页图（散点图 img/r8q1.svg、残差图 img/r8q2.svg），
        第 2 题的模型写成三行方程组（Y＝bx＋a＋e／E(e)＝0／D(e)＝σ²）；
     ④ 综合运用第 6 题三级跳远成绩表按 4 组「年份＋成绩/m」并排（1896—2021，右两列为空），
        第 7 题轮胎表 9 列两行，第 8 题药物列联表；拓广探索第 9 题 31 城平均高温表
@@ -44093,7 +44097,7 @@ def _sum18(blocks):
 
     item("1．变量 " + x + " 与 " + y + " 的成对样本数据的散点图如下图所示，据此可以"
          "推断变量 " + x + " 与 " + y + " 之间（　　）．")
-    figc("img/r8q1.png", "（第 1 题）", 64)
+    figc("img/r8q1.svg", "（第 1 题）", 64)
     item("（A）很可能存在负相关")
     item("（B）一定存在正相关")
     item("（C）很可能存在正相关")
@@ -44232,6 +44236,7 @@ if __name__ == "__main__":
     use_book(BOOKS[0])
     if not only:
         print("index ->", index_page().name)
+
 
 
 

@@ -151,6 +151,7 @@ def main() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     figs = [("t831.svg", fig831()), ("s18.svg", S18), ("s532.svg", S532)]
     figs += c18_all()
+    figs += c13a()
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
@@ -409,8 +410,10 @@ def _sub(ox, oy, w, h, xlim, ylim, xt, yt, pts, fill="#d81b60", r=3.2, fs=15,
 
 
 def _wrap(w, h, body, bg="#fff"):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img">'
-            '<rect width="%d" height="%d" fill="%s"/>%s</svg>' % (w, h, w, h, bg, body))
+    # width/height 必须写上：只给 viewBox 时 <img> 没有固有尺寸，页面的
+    # `.fig img{max-width:100%;height:auto}` 会把高度按浏览器默认的 2:1 算，图被压扁。
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img">'
+            '<rect width="%d" height="%d" fill="%s"/>%s</svg>' % (w, h, w, h, w, h, bg, body))
 
 
 def _cloud(n, xlim, ylim, slope, seed, noise=0.28, lo=None, hi=None):
@@ -542,6 +545,13 @@ def c18_rest():
                  ' font-size="15" fill="#1a1a1a">%s</text>' % (ox + 210, oy + 322, lab))
     out.append(("t828.svg", _wrap(860, 680, body)))
 
+    # 复习参考题 8 第 1 题：六点散点（坐标按原图读出）
+    out.append(("r8q1.svg", _wrap(560, 340, _sub(
+        0, 0, 560, 340, (-0.15, 3.35), (-0.3, 8.8), [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
+        [0, 2, 4, 6, 8],
+        [(0.15, 0.3), (0.7, 0.8), (1.3, 2.1), (1.9, 4.7), (2.5, 5.4), (3.1, 7.2)],
+        r=4.0, fs=17, mode="L", xl="x", yl="y"))))
+
     # 复习参考题 8 第 2 题后的残差散点
     out.append(("r8q2.svg", _wrap(560, 360, _sub(
         0, 0, 560, 360, (-0.3, 3.3), (-3, 3), [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
@@ -620,6 +630,197 @@ def c18_rest():
     return out
 
 
+# ================================================================= 第 13 章 · 圆锥曲线（椭圆系列）
+# 教材原图全是示意结构图（本章无数据表可依），几何量按原图重新量取：
+#   图 3.1-2/3（s311b/c）椭圆横纵比约 2:1、几乎撑满版心宽；
+#   图 3.1-4（s311d）为竖放的窄图；图 3.1-5（s311e）圆撑满、内接虚线椭圆；
+#   图 3.1-6（s311f）为虚线椭圆 + 两条玫红弦。
+# 页面按 28%~30% 宽显示（约 230px），故 viewBox 480 宽、字号 19，落到屏上约 9px。
+S13, CX13, CY13 = 85.0, 240.0, 176.0
+BLUE13, PINK13, INK13 = "#1aa3e0", "#e5007d", "#111"
+
+
+def p13(x, y):
+    """数学坐标 → 屏幕坐标（S13 px / 单位）。"""
+    return (CX13 + x * S13, CY13 - y * S13)
+
+
+def _mtxt(base, sub, x, y, anchor="middle", fs=28, fill=INK13):
+    """Times 斜体数学标签；sub 非空时按下标缩小 0.7 倍。白描边保证压在曲线上也清楚。"""
+    head = ('<text x="%.1f" y="%.1f" text-anchor="%s" font-family="Times New Roman, Times, serif" '
+            'font-style="italic" font-size="%d" fill="%s" stroke="#fff" stroke-width="3.6" '
+            'paint-order="stroke" stroke-linejoin="round">%s' % (x, y, anchor, fs, fill, base))
+    if sub:
+        return head + '<tspan font-size="%d" dy="4">%s</tspan></text>' % (int(fs * 0.7), sub)
+    return head + "</text>"
+
+
+def _arrow(x1, y1, x2, y2, wid=1.7, color=INK13):
+    """直线 + 实心三角箭头（朝向 x2,y2）。"""
+    dx, dy = x2 - x1, y2 - y1
+    L = (dx * dx + dy * dy) ** 0.5 or 1.0
+    ux, uy = dx / L, dy / L
+    bx, by = x2 - ux * 11, y2 - uy * 11
+    px, py = -uy, ux
+    return ('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%.1f"/>'
+            '<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f Z" fill="%s"/>'
+            % (x1, y1, bx, by, color, wid,
+               x2, y2, bx + px * 4.8, by + py * 4.8, bx - px * 4.8, by - py * 4.8, color))
+
+
+def _axes13(xm=2.8, ym=2.0, ox=True, w=480):
+    """十字坐标轴：x 轴 −xm..xm、y 轴 −ym..ym，带箭头与斜体 x/y（O 可选）。"""
+    y0 = p13(0, 0)[1]
+    x1 = p13(xm, 0)[0]
+    ytop = p13(0, ym)[1]
+    ybot = p13(0, -ym)[1]
+    s = [_arrow(p13(-xm, 0)[0], y0, x1, y0)]
+    s.append(_arrow(CX13, ybot, CX13, ytop))
+    s.append(_mtxt("x", "", min(x1 + 7, w - 15), y0 + 26, anchor="start"))
+    s.append(_mtxt("y", "", CX13 + 11, ytop + 24, anchor="start"))
+    if ox:
+        s.append(_mtxt("O", "", CX13 - 17, CY13 + 24))
+    return "".join(s)
+
+
+def _ell13(a, b, color=BLUE13, dash=None, wid=2.4):
+    d = ' stroke-dasharray="%s"' % dash if dash else ""
+    return ('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="%s" '
+            'stroke-width="%.1f"%s/>' % (CX13, CY13, a * S13, b * S13, color, wid, d))
+
+
+def _seg13(p, q, color=PINK13, wid=1.9, dash=None):
+    (x1, y1), (x2, y2) = p13(*p), p13(*q)
+    d = ' stroke-dasharray="%s"' % dash if dash else ""
+    return ('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%.1f"%s/>'
+            % (x1, y1, x2, y2, color, wid, d))
+
+
+def _dot13(p, r=3.6, color=INK13):
+    x, y = p13(*p)
+    return '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (x, y, r, color)
+
+
+A13, B13 = 2.45, 1.21          # 横放椭圆标准尺寸（横纵比 ≈ 2:1，同教材原图）
+C13 = (A13 * A13 - B13 * B13) ** 0.5   # ≈ 2.25
+
+
+def e311b() -> str:
+    """图 3.1-2：椭圆上一点 M 与两焦点连线（椭圆定义的图示）。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 85.0, 240.0, 176.0
+    mx = 1.02
+    my = B13 * (1 - (mx / A13) ** 2) ** 0.5
+    s = [_axes13(2.78, 2.0), _ell13(A13, B13)]
+    s.append(_seg13((-C13, 0), (mx, my)))
+    s.append(_seg13((C13, 0), (mx, my)))
+    for p in ((-C13, 0), (C13, 0), (mx, my)):
+        s.append(_dot13(p))
+    x, y = p13(-C13, 0)
+    s.append(_mtxt("F", "1", x - 16, y + 30))
+    x, y = p13(C13, 0)
+    s.append(_mtxt("F", "2", x + 18, y + 30))
+    x, y = p13(mx, my)
+    s.append(_mtxt("M", "", x + 4, y - 10))
+    return _wrap(480, 352, "".join(s))
+
+
+def e311c() -> str:
+    """图 3.1-3：椭圆上顶点 P 与两焦点构成的三角形（|PF₁|+|PF₂|=2a）。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 85.0, 240.0, 176.0
+    s = [_axes13(2.78, 2.0), _ell13(A13, B13)]
+    s.append(_seg13((-C13, 0), (0, B13)))
+    s.append(_seg13((C13, 0), (0, B13)))
+    for p in ((-C13, 0), (C13, 0), (0, B13)):
+        s.append(_dot13(p))
+    x, y = p13(-C13, 0)
+    s.append(_mtxt("F", "1", x - 16, y + 30))
+    x, y = p13(C13, 0)
+    s.append(_mtxt("F", "2", x + 18, y + 30))
+    x, y = p13(0, B13)
+    s.append(_mtxt("P", "", x + 10, y - 8, anchor="start"))
+    return _wrap(480, 352, "".join(s))
+
+
+def e311d() -> str:
+    """图 3.1-4：焦点在 y 轴上的椭圆（竖放窄图）+ 椭圆上一点到两焦点的虚线。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 66.0, 128.0, 214.0
+    a, b = 2.2, 1.2            # a 为竖直半轴
+    c = (a * a - b * b) ** 0.5
+    body = []
+    body.append(_arrow(CX13, p13(0, -2.55)[1], CX13, p13(0, 2.66)[1]))
+    body.append(_arrow(p13(-1.05, 0)[0], CY13, p13(1.86, 0)[0], CY13))
+    body.append(_mtxt("y", "", CX13 + 10, p13(0, 2.66)[1] + 5, anchor="start"))
+    body.append(_mtxt("x", "", p13(1.86, 0)[0] + 7, CY13 + 26, anchor="start"))
+    body.append(_mtxt("O", "", CX13 - 18, CY13 + 24))
+    body.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="%s" '
+                'stroke-width="2.4"/>' % (CX13, CY13, b * S13, a * S13, BLUE13))
+    m = (-b * 0.99, 0.62)
+    for p in ((0, c), (0, -c)):
+        body.append(_seg13(m, p, dash="7 6"))
+    for p in ((0, c), (0, -c), m):
+        body.append(_dot13(p))
+    x, y = p13(0, c)
+    body.append(_mtxt("F", "2", x + 18, y + 7, anchor="start"))
+    x, y = p13(0, -c)
+    body.append(_mtxt("F", "1", x + 18, y + 7, anchor="start"))
+    return _wrap(268, 440, "".join(body))
+
+
+def e311e() -> str:
+    """图 3.1-5：大圆与内接虚线椭圆——小圆上点 P、椭圆上点 M、x 轴上点 D 三点共线且 MD⊥OD。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 82.0, 240.0, 196.0
+    a, b, r = 2.0, 1.56, 2.15
+    xr = 0.95
+    py = (r * r - xr * xr) ** 0.5
+    my = b * (1 - (xr / a) ** 2) ** 0.5
+    s = [_axes13(2.85, 2.22)]
+    s.append(_ell13(a, b, dash="8 7", wid=2.2))
+    s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="2.2"/>'
+             % (CX13, CY13, r * S13, INK13))
+    s.append(_seg13((xr, py), (xr, 0)))
+    for p in ((xr, py), (xr, my), (xr, 0)):
+        s.append(_dot13(p))
+    dx, dy = p13(xr, 0)
+    s.append('<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f" fill="none" stroke="%s" stroke-width="1.6"/>'
+             % (dx + 15, dy, dx + 15, dy - 15, dx, dy - 15, INK13))
+    x, y = p13(xr, py)
+    s.append(_mtxt("P", "", x + 6, y + 8, anchor="start"))
+    x, y = p13(xr, my)
+    s.append(_mtxt("M", "", x + 7, y - 3, anchor="start"))
+    x, y = p13(xr, 0)
+    s.append(_mtxt("D", "", x + 5, y + 28, anchor="start"))
+    return _wrap(480, 404, "".join(s))
+
+
+def e311f() -> str:
+    """图 3.1-6：虚线椭圆内的两条玫红弦（A、B 与 M 为弦上/交点）。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 74.0, 240.0, 190.0
+    a, b = 2.9, 2.0
+    s = [_axes13(3.0, 2.3), _ell13(a, b, dash="8 7", wid=2.2)]
+    A, B = (-2.58, -0.85), (2.42, -1.05)
+    M = (0.85, 0.92)
+    s.append(_seg13((-2.74, -0.94), (2.72, 1.90)))
+    s.append(_seg13((-0.35, 2.28), (2.52, -1.14)))
+    for p in (A, B, M):
+        s.append(_dot13(p, r=3.4))
+    x, y = p13(*A)
+    s.append(_mtxt("A", "", x - 15, y + 28))
+    x, y = p13(*B)
+    s.append(_mtxt("B", "", x + 6, y + 30, anchor="start"))
+    x, y = p13(*M)
+    s.append(_mtxt("M", "", x + 9, y - 7, anchor="start"))
+    return _wrap(480, 380, "".join(s))
+
+
+def c13a():
+    return [("s311b.svg", e311b()), ("s311c.svg", e311c()), ("s311d.svg", e311d()),
+            ("s311e.svg", e311e()), ("s311f.svg", e311f())]
+
+
 if __name__ == "__main__":
     main()
-
