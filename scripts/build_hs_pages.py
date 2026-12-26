@@ -16486,17 +16486,19 @@ def _reshape_1322(blocks):
 
     # ---------------------------------------------- 4. 渐近线
     h3("4. 渐近线")
+    from hs_widgets import w322c, W322C_JS, W322C_PRINT_CSS
     explore('<p>利用信息技术画出双曲线 %s 和两条直线 %s（图 3.2-9）．在双曲线 %s 的'
             '右支上取一点 %s，测量点 %s 的横坐标 %s 以及它到直线 %s 的距离 %s．沿曲线'
             '向右上方拖动点 %s，观察 %s 与 %s 的大小关系，你发现了什么？</p>'
-            '<figure class="fig" style="float:right;width:38%%;margin:.2em 0 .4em .9em">'
-            '<img src="%s" alt="教材插图"><p class="figcap">图 3.2-9</p></figure>'
+            '<figure class="fig" style="float:right;width:46%%;margin:.2em 0 .4em .9em">'
+            '%s<p class="figcap">图 3.2-9（可拖动 M）</p></figure>'
             % (frp(sq(X), "9") + "−" + frp(sq(Y), "4"),
                "%s±%s＝0" % (fr("3", "<i>x</i>"), fr("2", "<i>y</i>")),
                frp(sq(X), "9") + "−" + frp(sq(Y), "4"),
                M_, M_, xM, "%s−%s＝0" % (fr("3", "<i>x</i>"), fr("2", "<i>y</i>")),
-               "<i>d</i>", M_, xM, "<i>d</i>",
-               _crop(128, (336, 74, 552, 214), "s322c.svg", pad=0, clean=True)))
+               "<i>d</i>", M_, xM, "<i>d</i>", w322c()))
+    raw('<style>%s</style>' % W322C_PRINT_CSS)
+    raw('<script>%s</script>' % W322C_JS)
     para("可以发现，点 %s 的横坐标 %s 越来越大，%s 越来越小，但是 %s 始终不等于 0．"
          "实际上，经过两点 %s，%s 作 %s 轴的平行线 %s＝±3，经过两点 %s，%s 作 %s 轴的"
          "平行线 %s＝±2，四条直线围成一个矩形（图 3.2-9），矩形的两条对角线所在直线的"

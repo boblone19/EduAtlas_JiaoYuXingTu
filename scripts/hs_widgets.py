@@ -2,7 +2,8 @@
 """页面内联互动控件（D-501 的 B 类产路：内联 SVG + 原生 JS，默认态与教材原图一致，
 每节最多一张，@media print 冻结控件）。
 
-目前只有 13.3.2 习题第 8 题的拱桥水位：拖动水位，实时给出水面宽度。
+目前有 13.3.2 习题第 8 题的拱桥水位（拖动水位，给出水面宽度）与 13.2.2 图 3.2-9 的
+双曲线渐近线（沿右支拖动 M，看 x_M 变大时 d 变小但不为 0）。
 """
 
 S332 = 22.5          # 每米对应的 SVG 单位
@@ -122,3 +123,151 @@ W332I_JS = r"""
 """
 
 W332I_PRINT_CSS = "@media print{.w332i input{display:none!important}}"
+
+# ---------------------------------------------------------------- 13.2.2 图 3.2-9
+
+S322 = 24.0            # 每个单位对应的 SVG 单位
+CX322, CY322 = 160.0, 110.0
+A322, B322 = 3.0, 2.0  # 双曲线 x²/9 − y²/4 = 1
+
+
+def _hyp322(sign):
+    """双曲线一支（sign=+1 右支、−1 左支）：x = 1.5·√(y²+4)，y 从 −3.9 到 3.9。"""
+    pts = []
+    for i in range(61):
+        y = -3.9 + 7.8 * i / 60.0
+        x = sign * 1.5 * (y * y + 4) ** 0.5
+        pts.append("%s%.1f %.1f" % ("M" if i == 0 else "L", CX322 + S322 * x,
+                                    CY322 - S322 * y))
+    return " ".join(pts)
+
+
+def _mt322(base, sub, x, y, fs=13):
+    if sub:
+        return ('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman,'
+                'serif" font-style="italic" font-size="%d" fill="#111">%s'
+                '<tspan dy="4" font-size="%d">%s</tspan></text>'
+                % (x, y, fs, base, int(fs * 0.72), sub))
+    return ('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman,serif" '
+            'font-style="italic" font-size="%d" fill="#111">%s</text>' % (x, y, fs, base))
+
+
+def w322c() -> str:
+    """13.2.2 图 3.2-9：双曲线与渐近线。拖动 M 沿右支右上走，看 x_M 变大、d 变小但不为 0。"""
+    xm, ym = 4.8, (2.0 / 3.0) * (4.8 ** 2 - 9) ** 0.5          # 默认 M
+    t = (2 * xm - 3 * ym) / 13.0
+    qx, qy = xm - 2 * t, ym + 3 * t
+    mx, my = CX322 + S322 * xm, CY322 - S322 * ym
+    Qx, Qy = CX322 + S322 * qx, CY322 - S322 * qy
+    midx, midy = (mx + Qx) / 2.0, (my + Qy) / 2.0
+    ux, uy = (mx - Qx), (my - Qy)
+    n = (ux * ux + uy * uy) ** 0.5 or 1.0
+    ux, uy = ux / n, uy / n
+    vx, vy = 3 / 13 ** 0.5, -2 / 13 ** 0.5                      # 渐近线方向（屏幕）
+    P0 = (Qx + ux * 5.5, Qy + uy * 5.5)
+    P1 = (P0[0] + vx * 5.5, P0[1] + vy * 5.5)
+    P2 = (Qx + vx * 5.5, Qy + vy * 5.5)
+    d = (2 * xm - 3 * ym) / 13 ** 0.5
+
+    s = ['<div class="w322c">',
+         '<svg viewBox="0 0 320 220" style="width:100%;height:auto;display:block" '
+         'role="img" aria-label="双曲线 x²/9 − y²/4 = 1 与渐近线，M 在右支上，d 为 M 到渐近线的距离">']
+    # 坐标轴
+    s.append('<path d="M22 110 H302 M302 110 l-7 -3.2 v6.4 Z" fill="#111" stroke="#111" '
+             'stroke-width="1.4"/>')
+    s.append('<path d="M160 200 V16 M160 16 l-3.2 -7 h6.4 Z" fill="#111" stroke="#111" '
+             'stroke-width="1.4"/>')
+    s.append(_mt322("x", "", 296, 126))
+    s.append(_mt322("y", "", 172, 26))
+    # 渐近线
+    s.append('<path d="M%.1f %.1f L%.1f %.1f M%.1f %.1f L%.1f %.1f" stroke="#111" '
+             'stroke-width="1.7" fill="none"/>'
+             % (CX322 - S322 * 6.55, CY322 + S322 * 4.37, CX322 + S322 * 6.55,
+                CY322 - S322 * 4.37, CX322 - S322 * 6.55, CY322 - S322 * 4.37,
+                CX322 + S322 * 6.55, CY322 + S322 * 4.37))
+    # 虚线矩形
+    s.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="#111" '
+             'stroke-width="1.3" stroke-dasharray="7 5"/>'
+             % (CX322 - S322 * 3, CY322 - S322 * 2, S322 * 6, S322 * 4))
+    # 双曲线
+    s.append('<path d="%s" fill="none" stroke="#1aa3e0" stroke-width="2.2"/>' % _hyp322(1))
+    s.append('<path d="%s" fill="none" stroke="#1aa3e0" stroke-width="2.2"/>' % _hyp322(-1))
+    # 顶点、虚轴端点、焦点
+    for x, y in ((CX322 - 72, 110), (CX322 + 72, 110), (CX322, 62), (CX322, 158),
+                 (CX322 - 86.5, 110), (CX322 + 86.5, 110)):
+        s.append('<circle cx="%.1f" cy="%.1f" r="2.6" fill="#111"/>' % (x, y))
+    s.append(_mt322("A", "1", CX322 - 66, 92))
+    s.append(_mt322("A", "2", CX322 + 66, 92))
+    s.append(_mt322("B", "2", CX322 + 14, 56))
+    s.append(_mt322("B", "1", CX322 + 14, 174))
+    s.append(_mt322("F", "1", CX322 - 88, 132))
+    s.append(_mt322("F", "2", CX322 + 88, 132))
+    s.append(_mt322("O", "", CX322 + 11, 126))
+    # M、Q、d（这些由脚本改写）
+    s.append('<line id="w322c-qs" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#e5007d" '
+             'stroke-width="1.9"/>' % (Qx, Qy, mx, my))
+    s.append('<path id="w322c-rt" d="M%.1f %.1f L%.1f %.1f L%.1f %.1f" fill="none" '
+             'stroke="#e5007d" stroke-width="1.1"/>' % (P0[0], P0[1], P1[0], P1[1], P2[0], P2[1]))
+    s.append('<circle id="w322c-q" cx="%.1f" cy="%.1f" r="2.4" fill="#e5007d"/>' % (Qx, Qy))
+    s.append(_mt322("Q", "", Qx - 9, Qy - 4))
+    s.append('<circle id="w322c-m" cx="%.1f" cy="%.1f" r="3.4" fill="#e5007d" stroke="#fff" '
+             'stroke-width="1.2"/>' % (mx, my))
+    s.append('<text id="w322c-mlab" x="%.1f" y="%.1f" font-family="Times New Roman,serif" '
+             'font-style="italic" font-size="13" fill="#111">M</text>' % (mx + 8, my + 12))
+    s.append('<text id="w322c-dlab" x="%.1f" y="%.1f" font-family="Times New Roman,serif" '
+             'font-style="italic" font-size="13" fill="#e5007d">d</text>'
+             % (midx + 10, midy - 6))
+    s.append('</svg>')
+    s.append('<div class="w322c-in" style="margin:.3em 0 0;font-size:.85em;color:#333;'
+             'line-height:1.5"><span id="w322c-out">x<sub>M</sub> = %.2f，d = %.2f</span>'
+             '<input id="w322c-rng" type="range" min="0" max="100" step="1" value="52" '
+             'aria-label="点 M 在双曲线右支上的位置" '
+             'style="display:block;width:100%%;margin:.25em 0 0;accent-color:#c2185b">'
+             '<span style="font-size:.92em;color:#777">拖动滑块＝沿曲线拖动 M</span></div>'
+             '</div>' % (xm, d))
+    return "".join(s)
+
+
+W322C_JS = r"""
+(function () {
+  var box = document.querySelector('.w322c');
+  if (!box) return;
+  var S = 24, CX = 160, CY = 110,
+      m = box.querySelector('#w322c-m'), mlab = box.querySelector('#w322c-mlab'),
+      q = box.querySelector('#w322c-q'), qs = box.querySelector('#w322c-qs'),
+      rt = box.querySelector('#w322c-rt'), dlab = box.querySelector('#w322c-dlab'),
+      rng = box.querySelector('#w322c-rng'), out = box.querySelector('#w322c-out');
+  var SQ13 = Math.sqrt(13);
+  function draw(v) {
+    var x = 3.12 + (v / 100) * 3.23,                 // 3.12 .. 6.35
+        y = (2 / 3) * Math.sqrt(x * x - 9),
+        t = (2 * x - 3 * y) / 13,
+        qx = x - 2 * t, qy = y + 3 * t,
+        d = (2 * x - 3 * y) / SQ13,
+        mx = CX + S * x, my = CY - S * y,
+        Qx = CX + S * qx, Qy = CY - S * qy;
+    m.setAttribute('cx', mx.toFixed(1)); m.setAttribute('cy', my.toFixed(1));
+    mlab.setAttribute('x', (mx + 8).toFixed(1)); mlab.setAttribute('y', (my + 12).toFixed(1));
+    q.setAttribute('cx', Qx.toFixed(1)); q.setAttribute('cy', Qy.toFixed(1));
+    qs.setAttribute('x2', mx.toFixed(1)); qs.setAttribute('y2', my.toFixed(1));
+    qs.setAttribute('x1', Qx.toFixed(1)); qs.setAttribute('y1', Qy.toFixed(1));
+    var ux = mx - Qx, uy = my - Qy, n = Math.sqrt(ux * ux + uy * uy) || 1;
+    ux /= n; uy /= n;
+    var vx = 3 / SQ13, vy = -2 / SQ13,
+        p0x = Qx + ux * 5.5, p0y = Qy + uy * 5.5,
+        p1x = p0x + vx * 5.5, p1y = p0y + vy * 5.5,
+        p2x = Qx + vx * 5.5, p2y = Qy + vy * 5.5;
+    rt.setAttribute('d', 'M' + p0x.toFixed(1) + ' ' + p0y.toFixed(1) + ' L' +
+      p1x.toFixed(1) + ' ' + p1y.toFixed(1) + ' L' + p2x.toFixed(1) + ' ' + p2y.toFixed(1));
+    dlab.setAttribute('x', ((mx + Qx) / 2 + 10).toFixed(1));
+    dlab.setAttribute('y', ((my + Qy) / 2 - 6).toFixed(1));
+    out.innerHTML = 'x<sub>M</sub> = ' + x.toFixed(2) + '，d = ' + d.toFixed(2);
+  }
+  rng.addEventListener('input', function () { draw(parseFloat(rng.value)); });
+  draw(parseFloat(rng.value));
+})();
+"""
+
+W322C_PRINT_CSS = "@media print{.w322c input{display:none!important}}"
+
+
