@@ -48,6 +48,7 @@ FILL = re.compile(r"[\u0020\u00a0\u2002\u2003\u2009\u200a]")
 BIG_H = 0.09          # 字高 ≥ 此值 → 教材大字（识字课那一排）
 PY_DY = (0.008, 0.045)   # 拼音行到汉字行的垂直距离
 HEAD_Y = 0.16         # 页眉行只在页面顶部 16% 内
+FOOT_Y = 0.94         # 页脚页码（右下角「51」、左下角「50」）在底部 6% 内
 
 # PDF 里有一部分拼音是图形或丢失的（一上 1.3《口耳目》整页 pinyin run 为 0），
 # 补音范围按册分两档：
@@ -202,6 +203,13 @@ def page_lines(pg):
         if y < HEAD_Y and re.match(r"^[0-9０-９a-zA-Z]+", txt) and len(txt) <= 14:
             i += 1
             continue
+        # 页眉的「阅读」/「阅读11」和页脚页码「50」「51」：它们不跟正文同基线，
+        # 却被跨页续文拼进段落，读出来是「50木桥前，没腿深的水里……」。只有真正跑出
+        # 版心外的（y<0.02 / y>0.96）短行才算带子——三上标题下那行「老屋总也倒」
+        # 也在 y=0.075 的左栏小字里，按 0.16 的页眉带筛就把课文引子删掉了。
+        if (y < 0.02 or y > 0.96) and len(txt) <= 6 and not re.search(r"[，。！？；：、“”‘’…—（）]", txt):
+            i += 1
+            continue
         if set(txt) <= set("①②③④⑤⑥⑦⑧⑨⑩ "):
             i += 1
             continue
@@ -213,6 +221,22 @@ def page_lines(pg):
         ln["_txt"] = txt
         ln.setdefault("_py", None)
         out.append(ln)
+    # 旁批：贴在左右页边的眉批小字（三上「预测」单元整课都是）。它字号比正文小一档、
+    # 行宽窄、贴着栏边。不标出来的话，它会被当成段落的下一行并进正文——
+    # 「…一个小小的声音在它门」+「祥，它应该会答」+「暴风雨，我找不到…」。
+    sizes = [r["s"] for ln in out for r in ln["runs"] if r.get("k") == "text" and r.get("s")]
+    ms = 0.0
+    if sizes:
+        sizes.sort()
+        ms = sizes[len(sizes) // 2]
+    for ln in out:
+        s = max((r.get("s") or 0) for r in ln["runs"]) or 0.0
+        # 页脚的「本文作者××，选作课文时有改动」也是小字贴边，但它是脚注（该去节末），
+        # 不是眉批。按开头认，比按 y 认稳（三上末尾那条眉批爬到 y=0.89 了）。
+        footnote = bool(re.match(r"^本文(作者|是自编|选自|节选|改编)", ln.get("_txt", "")))
+        ln["_bubble"] = bool(ms and s <= ms * 0.9 and ln.get("w", 1) <= 0.24 and not footnote
+                             and 0.05 <= ln.get("y", 0) <= 0.92
+                             and (ln.get("x", 1) <= 0.13 or ln.get("x", 0) >= 0.70))
     return out
 
 
@@ -237,12 +261,16 @@ def line_obj(ln):
         segs.append([buf, None])
     t = "".join(s for s, _ in segs)
     ks = {r.get("k") for r in ln["runs"]}
-    kind = "note" if ks == {"note"} else "body"
+    bubble = bool(ln.get("_bubble"))
+    kind = "note" if (ks == {"note"} or bubble) else "body"
     h = line_h(ln)
     if kind == "body" and h >= BIG_H:
         kind = "big"
-    return {"t": t, "segs": segs, "h": h, "x": ln.get("x", 0.0),
-            "y": ln.get("y", 0.0), "kind": kind}
+    obj = {"t": t, "segs": segs, "h": h, "x": ln.get("x", 0.0), "w": ln.get("w", 0.0),
+           "y": ln.get("y", 0.0), "kind": kind}
+    if bubble:
+        obj["keep"] = True     # 旁批留在原位，不跟脚注一起挪节末
+    return obj
 
 
 NOTE_START = re.compile(r"^[①②③④⑤⑥⑦⑧⑨⑩]")
@@ -264,29 +292,56 @@ def is_glyphish(t: str) -> bool:
 
 
 def group_rows(rows):
-    """把同一页的行分成块：big 行各自成块；正文行按行距与首行缩进并段。"""
-    blocks, cur = [], None
+    """把同一页的行分成块：big 行各自成块；正文行按行距与首行缩进并段。
+
+    旁批（_bubble）不跟正文一起并段，也不能插进正文段落中间：它先按左/右栏各自
+    接成一串，再和正文块按 (y, x) 排回阅读顺序。不这么分的话，旁批会隔着正文行
+    被拆成「图中的老屋」「看上去那么慈」「祥，它应该会答」「应吧！」四块，正文
+    还被切在它们中间。
+    """
+    blocks = []                       # [(y, x, block)]
+    kept = [r for r in rows if r.get("keep")]
+    for left in (True, False):
+        seq = sorted([r for r in kept if (r["x"] < 0.5) == left], key=lambda r: r["y"])
+        cur = None
+        for r in seq:
+            if cur is not None:
+                prev = cur["rows"][-1]
+                h = max(prev["h"], r["h"]) or 0.03
+                # 眉批常居中对齐，折行的行首行尾都不齐，靠「水平投影重叠」认下一行
+                # （「…是怎么来」+「的。」）；拿 x 差比会把它们拆成两块。
+                overlap = (min(prev["x"] + prev.get("w", 0), r["x"] + r.get("w", 0))
+                           - max(prev["x"], r["x"]))
+                if overlap > 0.005 and 0.8 <= (r["y"] - prev["y"]) / h <= 4.0:
+                    cur["rows"].append(r)
+                    continue
+            cur = {"kind": "note", "rows": [r], "keep": True}
+            blocks.append((r["y"], r["x"], cur))
+
+    cur = None
 
     def flush():
         nonlocal cur
         if cur:
-            blocks.append(cur)
+            blocks.append((cur["rows"][0]["y"], cur["rows"][0]["x"], cur))
             cur = None
 
     for r in rows:
+        if r.get("keep"):
+            continue
         if r["kind"] != "body":
             flush()
-            blocks.append({"kind": r["kind"], "rows": [r]})
+            blocks.append((r["y"], r["x"], {"kind": r["kind"], "rows": [r]}))
             continue
         # 脚注（「①本文选自……，有改动。」）在页脚常和正文末行挨得很近，
         # 会被行距判据并进正文段落，读起来像课文里插了一句话。见到圈号就断开。
         if NOTE_START.match(r["t"].strip()):
             flush()
-            blocks.append({"kind": "note", "rows": [r]})
+            blocks.append((r["y"], r["x"], {"kind": "note", "rows": [r]}))
             continue
         if is_glyphish(r["t"]):
             flush()
-            blocks.append({"kind": "glyph", "rows": [r]})
+            blocks.append((r["y"], r["x"], {"kind": "glyph", "rows": [r]}))
             continue
         if cur is None:
             cur = {"kind": "body", "rows": [r]}
@@ -302,7 +357,8 @@ def group_rows(rows):
             flush()
             cur = {"kind": "body", "rows": [r]}
     flush()
-    return blocks
+    blocks.sort(key=lambda p: (round(p[0], 3), p[1]))
+    return [b for _, _, b in blocks]
 
 
 TASK = re.compile(r"^(朗读课文|背诵课文|认识田字格|读一读|说一说|写一写|连一连|看图|和大人一起读|"
@@ -352,7 +408,10 @@ def finish_block(b):
                 "t": "\n".join(r["t"] for r in rows)}
     if kind == "big":
         return {"kind": "big", "segs": rows[0]["segs"], "t": rows[0]["t"]}
-    return {"kind": kind, "segs": segs, "t": "".join(s for s, _ in segs)}
+    d = {"kind": kind, "segs": segs, "t": "".join(s for s, _ in segs)}
+    if rows[0].get("keep"):
+        d["keep"] = True
+    return d
 
 
 def glyph_block(rows, ren_order):
@@ -590,7 +649,10 @@ def tidy_sec(blocks):
         for j in gl:
             if i == j or j in drop or not chars[i]:
                 continue
-            if chars[i] < chars[j]:
+            # 只顶替「同一批字排了两遍」：字集真包含、且多出来的没几个字。
+            # 一下《春夏秋冬》的词卡「夏雨秋霜」也是被「春风吹 夏雨落 秋霜降 冬雪飘」
+            # 真包含的，可那是四个词和四句短语，顶替过来就成了「春风／整串／冬雪」。
+            if chars[i] < chars[j] and len(chars[j]) - len(chars[i]) <= 4:
                 repl[i], _ = j, drop.add(j)
                 break
     out = [blocks[repl[i]] if i in repl else b
@@ -599,7 +661,10 @@ def tidy_sec(blocks):
     # 会认表和写字表会重复出现同一个字，按首次出现去重。
     merged = []
     for b in out:
-        if merged and b["kind"] == "glyph" and merged[-1]["kind"] == "glyph":
+        # 同一页上挨着的两条生字行是同一张表排不下换的行；跨页的就不是了
+        # （一下《春夏秋冬》第 2 页的「春风吹 夏雨落……」会被并进第 3 页的识字表）。
+        if (merged and b["kind"] == "glyph" and merged[-1]["kind"] == "glyph"
+                and b.get("page") == merged[-1].get("page")):
             seen = {s for s, _ in merged[-1]["segs"]}
             add = [[s, p] for s, p in b["segs"] if s not in seen]
             merged[-1]["segs"] += add
@@ -632,7 +697,7 @@ def join_pages(blocks):
     两段在网页上会变成「雷」/「声；……」两个段落，句子被劈成两半。"""
     out, notes = [], []
     for b in blocks:
-        if b["kind"] == "note":
+        if b["kind"] == "note" and not b.get("keep"):
             notes.append(b)
             continue
         if (out and out[-1]["kind"] == "body" and b["kind"] == "body"
@@ -679,9 +744,9 @@ def tidy_section(blocks):
         b["segs"] = segs
         b["t"] = "".join(s for s, _ in segs)
     # 脚注和图注在教材页脚，位置常被夹在两句正文之间（跨页时尤其明显）。
-    # 统一挪到节末，正文才读得连贯。
-    notes = [b for b in blocks if b["kind"] == "note"]
-    return [b for b in blocks if b["kind"] != "note"] + notes
+    # 统一挪到节末，正文才读得连贯。旁批（keep）例外：它的意思就长在它贴的那一段旁边。
+    notes = [b for b in blocks if b["kind"] == "note" and not b.get("keep")]
+    return [b for b in blocks if b["kind"] != "note" or b.get("keep")] + notes
 
 
 def build_section(sec, pages, ren_order=(), marks=(), mode=""):

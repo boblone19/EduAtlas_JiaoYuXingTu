@@ -212,7 +212,10 @@ def build_page(page: pymupdf.Page, pdf_no: int, printed: int | None,
         for row in rows:
             ref = row[0]
             tol = max(3.2, 0.55 * max(ref["size"], r["size"]))
-            if abs(r["y0"] - ref["y0"]) <= tol and 0.6 <= ref["size"] / r["size"] <= 1.7:
+            # 同行要求字号基本一致。旁批是页边小字（0.019）配正文（0.025），放宽到
+            # 0.6~1.7 会把它并进正文行，读出来就是「准备往旁边倒去。图中的老屋“等等」。
+            sr = (ref["size"] / r["size"]) if r["size"] else 1.0
+            if abs(r["y0"] - ref["y0"]) <= tol and 0.85 <= sr <= 1.18:
                 hit = row
                 break
         if hit is None:
