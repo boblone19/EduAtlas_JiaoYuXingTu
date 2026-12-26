@@ -1,0 +1,394 @@
+# 小学英语接入「节页」体系（人教·精通先，湘少后）
+
+口径：小学英语不走 `en/<book>/index.html` 那套老册页（一册一页 + 单元切页签），
+改成和语文、数学一样的节页体系——`data/sections/<book>.json` → `scripts/section_page.py`
+→ `output/web/prim/en/<book>/`，左栏目录、单元页、册桥与另外两科共用一套壳。
+
+## 一、先做哪套书（用户 2026-12-26 定：人教版先，湘少后）
+
+人教版 8 册**不是一条连续年级线**，实测（`raw_material/elementary-school/english/人教版_*.pdf`）：
+
+| 册 | 系列/版次 | 页数 | 页面尺寸(pt) | 带「仅供个人学习使用」水印的页 | 单元数 | 结构 |
+|---|---|---|---|---|---|---|
+| 三上 | 精通 · 2024 修订 | 102 | 521.6×737 | 100 | 6 | Unit → Lesson 1/2/3 + Fun time + Story time |
+| 三下 | 精通 · 2024 修订 | 102 | 521.6×737 | 0（干净） | 6 | 同上 |
+| 四上 | 精通 · 2024 修订 | 102 | 521.6×737 | 100 | 6 | 同上 |
+| 四下 | 精通 · 2024 修订 | 99 | 521.6×737 | 0（干净） | 6 | 同上 |
+| 五上 | 精通 · 2025 修订 | 98 | 521.6×737 | 96 | 6 | 同上 |
+| 六上 | 精通 · 2025 修订 | 98 | 521.6×737 | 96 | 6 | 同上 |
+| 五下 | PEP · 2014 版 | 87 | 521.6×737 | 86 | 6 | Unit → Part A/B/C（My day / My weekend …） |
+| 六下 | PEP · 2014 版 | 78 | 521.6×737 | 77 | 4 | 同上（How tall are you / Last weekend …） |
+
+判据是文本特征，不是文件名：精通 6 册每册都有 6 处 `Questions`、6 处 `Fun time`、`Lesson 1/2/3`；
+五下、六下三样一个没有，单元名是 PEP 旧版主题。
+
+所以：**精通 6 册是一条同构的线，先铺**；五下、六下是 PEP 旧版，结构（Part A/B/C）与课时数
+都不同，**单独标定**，不要和精通混在同一套节号规则里。
+
+湘少版 8 册（`data/derived/en/en-g3a…g6b`，含 Lingling / Anne / Peter / Dino）是另一套：
+1080 → 正文页 533×754pt，印刷页 = PDF − 7，单元内 A–I 九个活动分在 5 页（**一页一节**，见 §二之三）。
+人教 8 册铺完后（2026-12-26）按同一套流水接，第一册 `en-g3a` 三上已落页。
+
+## 二、节怎么切（人教·精通）
+
+教材自己把课时印成 `Lesson 1 / Lesson 2 / Lesson 3`，每课 2 页（A、B 两个栏），
+所以**节 = 课时/栏目，不是页**（这一点与数学「整页还原但一节多页」一致，与湘少「一页一节」不同）：
+
+| 节号 | 内容 | 教材页 |
+|---|---|---|
+| X.1 | Lesson 1（Let's talk + Look, say and chant / Look, listen and number + Let's play） | p2k–p2k+1 |
+| X.2 | Lesson 2 | +2 |
+| X.3 | Lesson 3（Let's read + Let's learn the letters） | +4 |
+| X.r | Fun time（Let's do + Good to know + Self-check） | +6 |
+| X.b | Story time（Let's read + Act out the story） | +8 |
+
+- `X.r` / `X.b` 与语文（语文园地 X.r、快乐读书吧 X.b）、数学（综合实践 X.r）同构；
+  `X.r` 在标题里渲染成 ◆，不占课时号。
+- 单元扉页（含主题句）与 Questions 情境页不属于任何一节，放**单元页**顶部的「单元原页」。
+- 全册课时数：6 单元 × 5 节 + 两个复习单元各 2 节 = **34 节/册**，6 册 204 节（远小于语文 66 册口径的量级）。
+
+### 二之二、节怎么切（人教 PEP 旧版：五下 / 六下）
+
+PEP 2014 旧版没有 Lesson，单元内是 Part A / B / C，每单元 10 页（扉页 2 页 + 正文 8 页）。
+八个正文页正好一页一栏目，于是**一单元 7 节**——把「读写 + 检查」两页并成一节，其余一页一节：
+
+| 节号 | 栏目 | 教材页（以单元首页 s 为基准） |
+|---|---|---|
+| X.1 | Part A · Let's talk（含 Let's try） | s+2 |
+| X.2 | Part A · Let's learn | s+3 |
+| X.3 | Let's spell（语音） | s+4 |
+| X.4 | Part B · Let's talk（含 Let's try） | s+5 |
+| X.5 | Part B · Let's learn | s+6 |
+| X.6 | Read and write + Let's check & Let's wrap it up | s+7、s+8 |
+| X.b | Part C · Story time | s+9 |
+
+- 扉页两页（左：大图 + 单元名 Unit One；右：单元标题 + 学习目标）同样收进**单元页**的「单元原页」。
+- 复习单元 Recycle 1 / Recycle 2 各 4 页，切 **R1.1 / R1.2 / R2.1 / R2.2** 两节一组：
+  R1 前两页是「周末电话 + 家人作息表」（听说），后两页是「悉尼来信 + 诗歌找词」（读写）。
+- 五下全册：6 单元 × 7 节 + 4 节复习 = **46 节**，正文 p2–p69（p70–p80 的 Songs / Words in each unit /
+  Vocabulary / Useful expressions 四个附录不出图）。
+- 注意 toc 组名与 `sections[].chapter` 的写法差异（踩过一次）：左栏组名可以合并成一个 `Recycle`，
+  但每节的 `chapter` 必须写 `Recycle 1` / `Recycle 2`，否则 `gen_section_links.py` 拿 `Recycle`
+  去匹配两个候选单元（-r1 / -r2）会判为「未匹配」，闸门直接报 4 个未匹配节 + toc 没进桥。
+- **footer 写法有一条硬约束（踩过一次，PEP 版特有）**：PEP 大量课时是**单页**，footer 只能写
+  `Let's talk（第 4 页）· Unit 1 My day（教材第 2–11 页）`。`parse_pages()` 已改成按出现顺序取第一个
+  「第 X 页 / 第 X–Y 页」，但**单页那格务必写成「第 N 页」而不是只写 N**：旧版实现先 `findall` 任意范围，
+  会把后面的单元范围 2–11 当成这一节的页码 → 整单元 7 节同页码、`sort_key` 首键全相等、
+  单元页每行都印「教材 p2–11」、`X.b` 还会因 tail rank 排到 `X.1` 前面（2026-12-26 已修，见 §五末）。
+  自检一行：`section_links.json` 里同一单元的 `sections[].pages` 必须各不相同（读写的 [19,20] 除外）。
+
+### 二之三、节怎么切（湘少版：一页一节）
+
+湘少没有 Lesson 也没有 Part，一个单元 5 页装 A–I 九个活动，版式是**固定的一页一栏目**，
+所以**一页一节、一单元 5 节**（与精通「一节两页」、PEP「一页一栏目但并读写」都不同）：
+
+| 节号 | 栏目（U1–U6） | 栏目（U7–U10） | 教材页（以单元首页 s 为基准） |
+|---|---|---|---|
+| X.1 | A Look, Listen and Point + B Look, Listen and Say | 同左 | s |
+| X.2 | C Look, Listen and Learn + D Let's Act | 同左 | s+1 |
+| X.3 | E Listen and Tick / Circle / Number / Match + F Read and Match | E 同类 + **F Let's Learn to Learn** | s+2 |
+| X.4 | G Read and Act | G Read and Act + **H Let's Chant** | s+3 |
+| X.5 | H Let's Chant + I Let's Have Fun | **I Read and Trace + J Let's Have Fun** | s+4 |
+
+- 低段（U1–U6）是 9 个活动摊在 5 页：p1 A+B、p2 C+D、p3 E+F、p4 G、p5 H+I。
+  高段（U7–U10）换版式：p3 的 F 变 `Let's Learn to Learn`，p4 挤进 G+H，p5 是 `I Read and Trace + J Let's Have Fun`。
+  **两种版式的节号含义不变**（都是「第 k 页」），所以切法一套到底。
+- 复习块不叫 Revision / Recycle，教材上是三个「文化 + 评价」连体块，每块 5 页：切成 `R1.1–R1.5` / `R2.1–R2.5` / `R3.1–R3.5`，
+  `chapter` 与 `knowledge_index` 的 `name` 统一写 `Review 1/2/3`（`gen_section_links.py` 整串匹配即可，无前缀可剥）。
+- **单元第 1 页本身就是 X.1**，没有扉页 → 册数据里写 **`unit_opener: 0`**，
+  `build_en_sections_web.py` 的 `n_op` 读到 0 就整块不出「单元原页」（新字段，见 §五）。
+- 三上全册：10 单元 × 5 节 + 3 个 Review × 5 节 = **65 节**，正文 p1–p65；
+  附录 p66–p81（Vocabulary / Word List / Structures / Some Common Animals / Alphabet /
+  Classroom Language / Formative Assessment）**不出图、不设节**，页图范围写 `(1, 65)`。
+
+## 三、页面形态：整页还原 + 台词稿（不重排）
+
+英语正文是「情境漫画 + 气泡台词」，PDF 文字层是交错的（同一页多个气泡的句子前后穿插，
+页上还有几十个矢量图元、若干位图），重排必丢「谁在跟谁说话」。所以：
+
+- 整页图：`img/<book>/p<印刷页>.png`（再由 `webp_pages.py` 转 `.webp`，渲染器自动优先）
+- 文本稿：台词（`box.observe`，说话人加粗）、词句（`box.think`）、练习题干（`box.explore`）、
+  小知识（`box.sum`）、节末一问（`hint`）
+- 字母、chant、歌谣后续可走 `interactive` 块（既有规范，站内自包含 HTML）
+
+## 四、页码与裁切（逐册标定，别跨册套）
+
+- 人教·精通三上：印刷页 = PDF 页 − 5（pdf7 = 第 2 页），裁窗 `(14, 2, 508, 692)`
+  去掉页脚页码与「仅供个人学习使用…」样张水印（水印在 y≈699–733）
+- 人教·精通三下：同版式同偏移，`off=5`、同一裁窗，可直接沿用（水印页为 0，切了也无损）
+- 人教·精通四上：同版式同偏移，`off=5`、同一裁窗（p2–p81，80 张，样张水印实测 y 699–733，同样切掉）
+- 人教·精通四下：同版式同偏移，`off=5`、同一裁窗（p2–p81，80 张）；**全册无水印**（扫全 99 页无「仅供个人学习使用」文本块），切窗只去页脚页码
+- 人教·精通五上：同版式同偏移，`off=5`、同一裁窗（p2–p81，80 张）；水印实测 y 715–733、正文底 ~689，
+  裁窗下沿 692 刚好把页码（699–716）与水印一起切掉
+- 人教·精通六上：同版式同偏移，`off=5`、p2–p81 80 张，但**裁窗下沿单列为 702**（不是 692）：
+  第 44 页 `autumn / winter` 两个词排到 y≈700.7，收到 692 会把 winter 整行切掉；收到 702 既保住这两行，
+  也仍在水印（715–733）与页码字形墨迹之上（页码块 699.4 起，但字形实际更低，702 处无残影，已实测 p44）
+- 湘少三上（2026-12-26 实测）：印刷页 = PDF 页 − 7（pdf8 = 第 1 页），正文页 533×754pt，
+  裁窗 `(0, 2, 533, 726)`——**左 0 右满宽**（湘少的装饰条压到页边，留 14pt 会把色块切掉），
+  下沿 726 是「不切正文」的下限：全册正文文本最底在 p49 的 `rat` 708.5，比页码块（y 703.9–721.4）还低，
+  所以**页码（右下绿叶形）无论怎么切都会留在图内**，与 PEP 五下/六下同口径保留。
+  页码 x483–491 / y703.9–721.4，PDF 无「仅供个人学习使用」水印。页图 `p001–p065` 共 65 张（`dpi_scale 2.0` → 1066×1448）。
+- 湘少另 7 册：版式同（封面 1080×754 + 88 页 533×754、`off=7`），但**正文止页要逐册量**（g5b/g6b 已知正文到 p82、
+  各有一页 541×754）；附录页数也逐册不同，接册时先跑 `struct_xs.py` 再定 `pages`。
+- 五下（PEP 2014）：`off=5`（pdf7 = 第 2 页，与精通同偏移），但页内版式不同——**页码块在 y 677–696.7、
+  正文最底 689.8，两者在同一水平带上，所以这一册无论怎么切都切不掉页码**；裁窗取 `(14, 2, 508, 706)`：
+  下沿 706 让页码墨迹（止于 696.7）留 9pt 呼吸、又在水印块（715 起）之下留 9pt 安全，实测 700/706/712
+  三档目检后定 706（700 太贴，712 会被页码外的装饰图元素顶到边）。**页码保留在图内**是这一册的既定口径。
+- 六下（PEP 2014）：页脚位置与五下同一套，接册时照五下复量一次即可
+
+## 五、已落地的代码
+
+| 文件 | 作用 |
+|---|---|
+| `scripts/gen_en_pages.py` | 整页图：`BOOKS` 里一册一条（pdf / 印刷页偏移 / 裁窗 / 页码范围），产出 `img/<book>/pNNN.png` + `data/derived/en/<book>/page_crops.json` |
+| `data/derived/en/<book>/knowledge_index.json` | 单元语义层：`name / goal / pages / questions / vocab / patterns / points`（桥生成器只认它） |
+| `data/sections/<book>.json` | 内容层：toc + sections（块见上） |
+| `scripts/build_en_sections_web.py` | 生成「一单元一页」的 `uN.html` + 册桥 `<book>-unit.html`，壳/左栏/CSS 全复用 `section_page.py`；`unit_opener` 可配（默认 2 = 扉页两页进「单元原页」，湘少写 0 则整块不出，见 §二之三） |
+| `scripts/section_page.py` | `PATCHES["en.prim"] = "prim_section.css"`（课本规格同小学档，暂不另立补丁） |
+| `scripts/gen_section_links.py` | 新增 `EN_PREFIX = ^Unit\s*\d+\s*`：章名「Unit 1 Greetings」剥前缀后与 KI 的 `Greetings` 精确匹配（否则退化成子串匹配会撞车） |
+| `scripts/build_section_registry.py` | `("en","primary") → en.prim`，账本才能记英语的补丁归口 |
+| `scripts/build_en_web.py` | 英语书架页（`output/web/en/index.html`）：`rm_books()` / `rm_cards()` 出「人教版 · 8 册」一段，卡直连册桥，数字现算；`--prep` 只重出书架与预备页 |
+| `scripts/build_shelf.py` | `book_href()` 的 `en` 分支：有册桥的册走 `prim/en/<book>/<book>-unit.html`，否则老册页（含 `EN_DERIVED` 常量） |
+
+首册整册已铺完（`en-rm-g3a`，8 组 34 节，2026-12-26）：
+`output/web/prim/en/en-rm-g3a/` 下 34 张节页 + 8 张单元页（`en-rm-g3a-u1…u6`、`en-rm-g3a-r1/r2`）
++ 册桥 `en-rm-g3a-unit.html`；页图 p2–p81 共 80 张（PNG 58.7MB → WebP 6.5MB，11%，PNG 未删）；
+`check_section_links.py en-rm-g3a` 通过（8 单元 34 节，0 错 0 警告）。
+
+第二册也已铺完（`en-rm-g3b` 三下，同日）：同样是 8 组 34 节，页图 p2–p81 80 张
+（PNG 45.4MB → WebP 6.1MB，13%，PNG 未删），闸门 0 错 0 警告。
+
+第三册也已铺完（`en-rm-g4a` 四上，同日）：8 组 34 节（U1 Sports / U2 Hobbies / U3 Weather /
+R1 / U4 Fun activities / U5 Animals / U6 My day / R2），`book_label` 为「人教版（精通）· 四年级上册」；
+页图 p2–p81 80 张（PNG 51.1MB → WebP 6.3MB，12%，PNG 未删），34 张节页 + 8 张单元页
+（`en-rm-g4a-u1…u6`、`-r1/-r2`）+ 册桥 `en-rm-g4a-unit.html` 共 43 个 HTML；
+`check_section_links.py en-rm-g4a` 通过（8 单元 34 节，0 错 0 警告），
+toc 34 条 href 与磁盘文件名逐字一致、84 处页图引用缺 0。
+四上第一次出现的教材形态：U6 把「数词 → 加法问答 → 钟点 → 我的一天」串成一条线，
+R2 读写是「天气 + 活动 + 时间」三件套的范文，可直接当册末写作模板。
+
+第四册也已铺完（`en-rm-g4b` 四下，同日）：8 组 34 节（U1 Transport / U2 School subjects /
+U3 After-school activities / R1 / U4 Weekend activities / U5 Special days / U6 Asking for directions / R2）；
+页图 p2–p81 80 张（PNG 56.9MB → WebP 7.1MB，12%，PNG 未删），34 张节页 + 8 张单元页 + 册桥共 43 个 HTML；
+`check_section_links.py en-rm-g4b` 通过（8 单元 34 节，0 错 0 警告），toc 34 条 href 与磁盘逐字一致、
+84 处页图引用缺 0，浏览器抽验 4 页（册桥 / u1 / 1.1 / 6.2）零坏图。
+四下的两处新形态：U6 是全册唯一 there be 单元（Is there a … around here?），
+R2.2 的语音归类把 oo、ow 各再分长短两读，是本册最难的归类题。
+
+第五册也已铺完（`en-rm-g5a` 五上，2025 修订版，同日）：8 组 34 节（U1 Around the world / U2 Jobs /
+U3 Workplaces / R1 / U4 Putting things in order / U5 A tidy house / U6 Be yourself / R2），
+`book_label` 为「人教版（精通）· 五年级上册」；页图 p2–p81 80 张（PNG 54.8MB → WebP 6.9MB，13%，PNG 未删），
+34 张节页 + 8 张单元页（`en-rm-g5a-u1…u6`、`-r1/-r2`）+ 册桥 `en-rm-g5a-unit.html` 共 43 个 HTML；
+`check_section_links.py en-rm-g5a` 通过（8 单元 34 节，0 错 0 警告），toc 34 条 href 与磁盘逐字一致、
+84 处页图引用缺 0。
+五上与四册的差别都在「复习单元」上：R1/R2 不再是低年级那种棋盘游戏，改成
+`R1.1 Listen and play（国家配孩子 + 工作地点 Bingo）` / `R1.2 Read and write（Emma 一家的未来职业意见）`
+与 `R2.1 Listen and play（物主代词 + Lily 一家家务表）` / `R2.2 Read and write（哪吒小传四问）`，
+即**每个复习单元都是「听说游戏 + 读写范文」两条节**，与四上/四下 R1.1 仍是棋盘的形态不同。
+内容层面本册才是语法主战场：U4 形容词性/名词性物主代词成对出现（my–mine、their–theirs），
+U6 第一次把比较级成体系铺开（-er 与 more 两条路），R2.2 的四问正好复脚本册
+「What is he like? / What does he like? / What can he do? / Why …?」这套问法。
+
+第六册也已铺完（`en-rm-g6a` 六上，2025 修订，2026-12-26）：8 组 34 节（U1 Travelling / U2 My feelings /
+U3 Planting and growing / R1 / U4 Seasons / U5 Celebration days / U6 Heroes / R2），
+`book_label` 为「人教版（精通）· 六年级上册」；页图 p2–p81 80 张（PNG 57.9MB → WebP 7.7MB，13%，PNG 未删），
+34 张节页 + 8 张单元页（`en-rm-g6a-u1…u6`、`-r1/-r2`）+ 册桥 `en-rm-g6a-unit.html` 共 43 个 HTML；
+`check_section_links.py en-rm-g6a` 通过（8 单元 34 节，0 错 0 警告），toc 34 条 href 与磁盘逐字一致、
+84 处页图引用缺 0。**至此人教·精通 6 册（三上/三下/四上/四下/五上/六上）全部落页，共 204 节、480 张页图。**
+六上的两个新形态：①六个单元的格言句就是单元主题（The world is a book … / You reap what you sow. /
+Each season has its own beauty. / Don't count the days; make the days count. / Heroes are made, not born.），
+单元页导览可直接用它当一句话目标；②语法两条线并进——U3 序数词（on the fifth day）+ 步骤顺序语
+（First/Second/Third/Fourth/Last），U5 月份与「日号式」日期（on the eighth of March）与
+「第几个星期几式」日期（on the second Sunday of May）两套并存，U6 是 `the first … to do` 结构。
+语音线本册成对：U1 th /θ/ 与 U2 th /ð/ 对照，U3 oi/oy、U4 ch/tch、U5 au/oa、U6 eer/ign，
+R1.2 把 th 的清浊两栏合起来归类，R2.2 把 ch/tch/au/eer/oa/ign 五组一起归类。
+
+**湘少版第一册也已铺完（`en-g3a` 三上，2026-12-26）**：13 组 65 节（10 单元 × 5 + Review 1/2/3 各 5），
+`book_label` 为「湘少版 · 三年级上册」，`unit_opener: 0`；页图 p1–p65 共 65 张
+（PNG 37.9MB → WebP 7.0MB，19%，PNG 未删），裁窗 `(0, 2, 533, 726)`、页码绿叶保留在图内；
+65 张节页 + 13 张单元页（`en-g3a-u1…u10`、`-r1/r2/r3`）+ 册桥 `en-g3a-unit.html` 共 79 个 HTML；
+`check_section_links.py en-g3a` 通过（13 单元 65 节，0 错 0 警告），toc 65 条 href 零缺失、65 处页图引用缺 0。
+接湘少时的四条新经验（其余 7 册照此）：
+
+1. **切节粒度换了**（见 §二之三）：一页一节、一单元 5 节，U1–U6 与 U7–U10 两种版式共用一套节号含义。
+2. **`unit_opener` 要能关**：湘少单元第 1 页就是 X.1，没有扉页；`build_en_sections_web.py` 原来固定吃 2 页，
+   现改成读册数据的 `unit_opener`（默认 2，湘少写 0 → 整块不出）。
+3. **G 栏（Read and Act）的台词必须先看图**：文字层只给散句，不给说话人和格序。三上 1.4 初稿把
+   「Dino 被网罩住 → Tim 掀网救出」写成了「Tim 先自我介绍、Dino 被球砸」；6.4 把发问的 Benny 写成 Tim；
+   7.4（变色龙：树干上 brown、爬上 Dino 背变 green）、8.4（duck→goose→swan 三次改口）、9.4（同一只橘子
+   「I don't like」→「I like … now」）、10.4（长寿面 + 小 Dino 玩偶）都是照图才写对的。
+4. **片段里的引号只准用中文引号**：`en-g3a` 的 U6 第 6.3 节导读曾用 ASCII 双引号收尾，
+   JSON 能写进去但页面会渲染出裸 `"`，与全站口径不符（已改成顿号句式）。
+
+**湘少版第二册也铺完了（`en-g3b` 三下，2026-12-26）**：13 组 65 节，形态与三上完全同构
+（U1–U10 各 5 节 + Review 1/2/3 各 5 节），`book_label`「湘少版 · 三年级下册」、`unit_opener: 0`；
+页图 p1–p65 共 65 张（PNG 36.1MB → WebP 7.1MB，20%，PNG 未删），裁窗沿用 `(0, 2, 533, 726)`；
+65 张节页 + 13 张单元页（`-u1…-u10`、`-r1/r2/r3`）+ 册桥 `en-g3b-unit.html` 共 79 个 HTML；
+`check_section_links.py en-g3b` 0 错 0 警告，`verify.py`：toc 65 href 缺 0、65 处页图引用缺 0、
+PNG 65 / WebP 65 / HTML 79。三下补了两条只有整册跑完才暴露的经验：
+
+1. **单元 `goal` 必须 ≤78 字**：册桥卡片正文取 `goal[:78]` 硬切，超长会切在半句上（三下初稿 U3 末尾切成
+   「……hot / wet /」、U10 切成「……She's a farmer.」），页面没有省略号提示，读者看不出被截。
+   压到 78 字内（R1–R3 也压到 55 字上下），单元页导语仍然读得通。
+2. **活动页（E/F 栏）的 box 要报「选项内容」而不是「选项数量」**：三下的 F 栏是听音打钩、连线、涂色、
+   数方块一类操作页，只写「四组听音」等于没写；改成「1 A 开车的女司机 / B 穿白大褂的护士 / C 讲台前的女老师」
+   这样逐项报，学生不翻页也知道要听什么。
+3. G 栏按格序写台词的教训继续生效：三下逐页看图才写对的有 U2（Tim 举作息表对 17:00 电子钟）、
+   U4（Tim 送睡帽 → 自己 T 恤太小 → 给玩具狗做小 T 恤）、U6（Dino 喝番茄汁皱脸 → 桌上两梨一苹果 → 再榨）、
+   U7（妈妈四步吩咐：报九点 → 刷牙洗脸 → 洗澡 → 上床）、U9（公交上看粉车、大船、急刹 Ouch!）、
+   U10（Dino 连猜送货员/农民/医生三次才问 What is he?）；文字层给不出这些顺序。
+
+**湘少版第三册也铺完了（`en-g4a` 四上，2026-12-26）**：**14 组 67 节**，比三上/三下多一组：
+U1–U10 各 5 节 + Review 1/2/3 各 5 节 + **新增 `Read More` 2 节**（`RM.1`/`RM.2`）。
+`book_label`「湘少版 · 四年级上册」、`unit_opener: 0`；页图 p1–p67 共 67 张
+（PNG 38.7MB → WebP 8.2MB，21%，PNG 未删），裁窗沿用 `(0, 2, 533, 726)`、`dpi_scale 2.0`（1066×1448）；
+67 张节页 + 14 张单元页（`-u1…-u10`、`-r1/r2/r3`、`-rm`）+ 册桥 `en-g4a-unit.html` 共 82 个 HTML；
+`check_section_links.py en-g4a` 报「14 单元 67 节 错误 0 警告 0 闸门通过」，
+`verify.py en-g4a`：toc 67 href 缺 0、67 处页图引用缺 0、PNG 67 / WebP 67 / HTML 82。
+四上与前三册的实质差别（下一册 g4b 要不要沿用，得先 `struct_xs.py` 看）：
+
+1. **正文止页变成 p67**（三上/三下是 p65），p68 起才是单元词表（p68 Unit1-4、p69 Unit5-7、p70 Unit8-10）
+   与附录（p71–74 Page×2、p75–80 空白、p81 单元列表）。照旧口径「p66 起不出图」会**漏掉两页正文**。
+2. **每单元第 4 页变成 F + G 同页**：四上一页一个活动字母，A 首页、B+C、D+E、**F Read and Write + G Read and Act**、
+   H+I 各一页，仍是「一页一节」5 节，但 X.4 那一节要同时写两个栏目。
+3. **多了 `Let's Read More`（Stories from Around the World）两篇长故事**：p66 Big Bird and Little Fish、
+   p67 I Want to Be a Spaceman!。这两页不是附录、有 Activity，所以收进正文当第 14 组：
+   组名 `Read More`（短名，避免左栏把「N 节」挤行），单元页 `en-g4a-rm.html`，
+   实现方式是 `xs_g4a_build.py` 里给 `no == "RM"` 加了专用 uid 分支（`{book}-rm`），
+   `chapter` 直接取组名——`gen_section_links.py` 的整串匹配就能对上 KI 的同名单元（不写「Unit N」前缀）。
+4. 四上 G 栏仍是「按格序写台词」的重灾区，逐页读图才写对的：U1 p4（Dino 黑板乱画被制止 → 转去美术教室）、
+   U2 p6（姐姐拉窗帘问作息 → 妈妈报 7:30）、U3 p11（说饿 → 食堂点菜五幕）、U4 p21（六格：先猜错狮子才是老虎）、
+   U5 p29（Tim 连问跑/跳都说不会 → Dino 反说会飞 → 打乒乓）、U7 p44（红帽从 Dino 头上到小白狗）、
+   U8 p49（影院三错：喊人 → 吃喝出声 → 丢盒子）、U9 p54（恐龙爷奶来访，Dino 抢问卧室在哪）、
+   U10 p59（Dino 举火柴自称 fire man → 被制止）。
+5. E 栏「开放性填空」要标出**可接受答案**：U7.3 的帽子一排里，白色折帽既可写 the nurse's hat 也可写
+   the worker's hat（课本只给 cook's / farmer's 两栏示范），写法上按「职业」而非颜色/材料判定，
+   节页 box 里两者并列写出来，避免学生以为只有一个正确答案。
+6. 四上的 goal 长度同样卡 78 字（三下踩过的坑）：本轮初稿有 6 组超长（u7 94 字最狠），
+   合成后用 `max(len(goal))` 自查再压，最后 14 组全部 ≤78。
+
+**人教·PEP 旧版第一册也已铺完（`en-rm-g5b` 五下，2014 年版，2026-12-26）**：7 组 46 节
+（6 单元 × 7 节 + Recycle 1/2 各 2 节），`book_label` 为「人教版（PEP）· 五年级下册」；
+页图 p2–p69 共 68 张（PNG 53.6MB → WebP 7.0MB，13%，PNG 未删），裁窗 `(14, 2, 508, 706)`、页码保留在图内；
+46 张节页 + 8 张单元页（`en-rm-g5b-u1…u6`、`-r1/-r2`）+ 册桥 `en-rm-g5b-unit.html` 共 55 个 HTML；
+`check_section_links.py en-rm-g5b` 通过（8 单元 46 节，0 错 0 警告），toc 46 条 href 零缺失、
+72 处页图引用缺 0。这册与精通六册的三处实质差别：
+
+1. **节的粒度变细**：精通一节 = 一课时 = 2 页；PEP 一页一栏目，所以 7 节里有 6 节是单页
+   （只有 X.6 读写课吃两页：Read and write + Let's check & wrap it up）。
+2. **单元内多了「语音课」独立成节**（X.3 Let's spell：cl/pl → gr/br → sh/ch → th → ng/nk → wh），
+   六册精通是把字母读音塞进 Lesson 3 的 B 栏，这里给了独立一节，左栏能直接点开练语音。
+3. **复习单元叫 Recycle 而不是 Revision**，内容形态也变了：R1 是「给朋友打电话约周末 + 爸爸的夜班作息表
+   + 悉尼四月来信 +  Stevenson 的 Bed in Summer 找韵词」，R2 是「夏令营听力 + 三十天月份歌 + 照片五问 + 物主代词找朋友」，
+   都是跨单元混练，没有新语言点。
+
+五下的语法主线只有两条，但铺得很开：**时间/日期表达**（at 钟点 → in 月份 → on 具体某日 → 序数词 1st–31st，
+U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 my–mine 全表 + 现在进行时，U5–U6）。
+中国特色内容也集中在这册：生日吃长寿面、中秋月饼、端午粽子、植树节、国庆节。
+
+五下收尾时修掉两个**只在 PEP 版暴露**的显示缺陷（代码已改、整链重跑，闸门复过 0 错 0 警告）：
+
+1. **册桥导语的原页数**：`build_en_sections_web.py` 原来用 `n_pages`（页图引用处计数 = 56）报「N 张教材原页」，
+   而实际出图 68 张（读写课两页一图合并、附录不出图 → 引用数天然小于页数）。新增 `book_pages`
+   （按 `knowledge_index` 单元页码范围求和）并改成 `{book_pages or n_pages}`；`n_pages` 留给单元页 footer。
+2. **单元页「本单元 7 节」的页码与顺序**：`gen_section_links.py` 的 `parse_pages()` 旧实现先抓 footer 里
+   任意「a–b」范围，PEP 单页节的 footer 是「（第 4 页）· …（教材第 2–11 页）」，于是抓到单元范围 2–11，
+   整单元 7 节同页码 → `sort_key` 首键全等 → tail 兜底把 `2.b` 排到 `2.1` 前。两处都改：
+   `parse_pages()` 按出现顺序取第一个「第 X 页 / 第 X–Y 页」；`tail` 改成数字节号恒在字母节号之前
+   （`(1, 字母, n)` vs `(0, "", n)`），字母之间按字母序。修完精通 6 册重跑 `gen_section_links` 数据一字未变
+   （它们 footer 本来就是节范围在前，属同口径）。
+
+三上·三下踩过、已修掉的四个通用缺陷（其余册照抄即可，别再踩）：
+
+- `gen_section_links.py` 的 `sort_key()` 原本 `int(a)`，遇复习单元节号 `R1.1` 直接抛 `ValueError`。
+  改为「剥出数字做次级序 + 非数字前缀排后」，任何 `R1.x / 复1.x` 类节号都能排。
+- `build_en_sections_web.py` 的单元顺序原本 `sorted(units)`，按 unit_id 字母排会把 `r1/r2` 顶到
+  `u1` 前面。改为按 `knowledge_index.json` 的 `units[]` 顺序（教材顺序），再加兜底补漏。
+- 复习单元不是「Unit R1」：`no` 为 `R1/R2` 时标题与册桥卡片只写 `Revision 1`。
+- **toc 里的 href 必须保留节号原样大小写**：节页文件名由 `no.replace('.','-')` 生成，
+  复习节是 `en-rm-g3b-R1-1.html`（大写 R）。手写 toc 时若顺手 `.lower()`，Windows 上照样点得开，
+  部署到区分大小写的静态托管就会 404。三上已回头修正 4 处。
+
+## 六、还没做（按顺序）
+
+1. ~~铺完 G3A 之外的 5 个单元~~ ✅、~~第二册 G3B 整册~~ ✅、~~第三册 G4A 整册~~ ✅、
+   ~~第四册 G4B 整册~~ ✅、~~第五册 G5A 整册~~ ✅、~~第六册 G6A 整册~~ ✅
+   （2026-12-26，**精通 6 册 204 节全部落页**，闸门均 0 错 0 警告）
+2. ~~第五册 G5A~~ ✅、第六册 G6A ✅ → **精通 6 册全部落页**；~~五下 G5B~~ ✅（PEP 旧版第一册，46 节）
+3. ~~六下（PEP 2014，78 页）~~ ✅（2026-12-26）：节号规则沿用五下但没有 Let's spell ——
+   六下正文 8 页是「A talk / A learn / B talk / B learn / Read and write（2 页）/ Let's check & wrap / Story time」，
+   故一单元 7 节 = X.1–X.4 + X.5（读写两页）+ X.6（检查与归纳）+ X.b；
+   末尾 Recycle 是「Mike's happy days」，**Day 1–8 一天一页、Day 8 占 p49–50**，再 + Story time，
+   切 9 节（`R.1`…`R.8`、`R.b`，chapter 统一写 `Recycle`，单复习单元不会撞候选）。
+   全册 4×7 + 9 = **37 节**，页图 p2–p51 共 50 张（PNG 42.9MB → WebP 5.8MB，13%，PNG 未删），
+   裁窗 `(14, 2, 508, 706)`（页码块与五下逐项一致、正文最底 p19 的 694.4，页码保留在图内）。
+   闸门 `check_section_links en-rm-g6b`：5 单元 37 节 0 错 0 警告；`verify.py`：toc 37 href 缺 0、
+   52 处页图引用缺 0、PNG 50 / WebP 50 / HTML 43（37 节页 + 5 单元页 + 册桥）。
+   - 片段文件只有 5 个（`g6b_u1…u4.json` + `g6b_r.json`），合并脚本 `merge_g6b.py`；
+     复习节全在一个 Recycle 单元里，所以没有五下那种「toc 合并、chapter 分开」的问题
+4. **接路由**（2026-12-26 起做，分两半）：
+   - ✅ 已做（不动注册表，先让入口通）：
+     - `scripts/build_en_web.py`：新增 `rm_books()` / `rm_cards()`，英语书架页（`output/web/en/index.html`）
+       顶部先出「小学 · 人教版 · 8 册（精通 6 + PEP 五下/六下）· 节页体系」一段，8 张卡直连各册册桥
+       `../prim/en/<book>/<book>-unit.html`；卡上数字全现算（`section_links.json` 数单元与节、`page_crops.json` 数原页），
+       判据是「派生数据 + 册桥文件都在」，所以以后接湘少同一套、不写死名单。
+       湘少 8 册与初中 5 册两段原样保留在下，标题句改成「湘少版小学 8 册 + 初中 5 册」，页头册数改成现算（8+8+5=21）。
+       重建只需 `python scripts/build_en_web.py --prep`（只重出书架 + 预备页，不动 13 册老册页）。
+     - `scripts/build_shelf.py`：`book_href()` 加 `en` 分支，`en-rm-*` 且有册桥 → `prim/en/<book>/<book>-unit.html`，
+       否则落老册页；新增 `EN_DERIVED` 常量。这一支现在只在注册表登记后才会被走到。
+     - 引用核对：书架 22 个 href/src、8 张册桥各 43（五下 55）条引用全部命中，缺 0。
+   - ✅ 注册表已登记（2026-12-26，用户拍板「要」）：`data/subjects.json` 里 en 新增一张卡
+     `en-rm-pri` / label「小学英语 · 人教版」/ `href: en/index.html#rm` / 8 册 id；
+     `book_names` 补 8 行，写法是「英语 六年级下册（人教 PEP）」这种，精通册标「人教·精通」。
+     册数：71 → 79（小学 32 → 40 册），首页「册」「册已改版」「节课页」「还没换成新版」四处数字全部跟着变。
+   - ✅ 首页跟着改的三处（`scripts/home_guide.py`）：
+     - `_tabs()`：英语不再整科跳过，改成「只把已进节页族的那些册建页签」，页签名「英语·人教」（8 册）：
+       湘少那 8 册还是一册一页，留在 05 其余科目里，两边不混。
+     - `sec_counts()`：英语 toc 的 ch 是 `Unit 1 …` / `Revision 1` / `Recycle`，没有「第 N 单元」，
+       原来会显示「0 单元」；现在英语改数 `section_links.json` 的单元数（复习单元在左栏被合并成一条，数 toc 会少）。
+       页签实测：8 册 · 61 单元 · 287 课时（精通 48 + 五下 8 + 六下 5）。
+     - `sheets`（节课页）加上英语 287：889 → 1176；`new_books` 会因页签自动 +8：24 → **32**；
+       `n_old` = 79 − 32 = **47**（= 湘少 8 + 初中 29 + 高中 10）；05 其余科目表的 skip 改成 `("en-rm-pri",)`。
+   - ✅ 搜一搜纳人教（2026-12-26）：
+     - `scripts/build_search.py` 新增 `en_rm_rows()`：一行一个单元，从 `knowledge_index.json` 取
+       单元目标（→ `th`）、词表（→ `w`，`[[词, 义], …]` 拼成「taller 更高 · …」）、句型 + 节标题（→ `s`）。
+       `u` 只放 `unit_id` 的尾段（`u1`/`r1`），因为要拼成单元页文件名 `<book>-u1.html`；实测 61 行（精通 48 + 五下 8 + 六下 5），
+       61 个深链全部存在、`th/w/s` 无空字段；猜词抽测 taller / shoe / weekend / recycle / goalkeeper 命中都对。
+     - `data/subjects.json` en 下新增 search 分组 `enrm`（label「英语 · 人教版」，order 31，
+       href `prim/en/{b}/{b}-{u}.html`，probe `knowledge_index.json`，data_dir `en`）；
+       browse（按册看）也加一条同 kind 分组，href `en/index.html#rm`，8 张册卡靠 `__BOOKHREF` 直跳册桥（已核到 8 条）。
+     - `web/templates/search.html`：短词规则原来只对 `kind === "en"` 生效（一个字母、the/how 会命中整册），
+       改成 `en` 与 `enrm` 一起管。
+     - 效果：搜一搜 61 → 69 册、9 个搜索分组；`?q=taller` 实测出「英语 · 人教版 2 条」+「英语 1 条」，行尾是册名与 p2–11，摘录带高亮；
+       `?view=books` 里新增「英语 · 人教版 · 8 册」一组（三上（人教·精通）8 单元 … 六下（人教 PEP）5 单元）。
+   - ✅ `scripts/build_shelf.py` 的 `grade_view()`：同一格出现同一科两套书时 chip 只写「上/下」分不清，
+     人教册的 chip 后缀加「·人教」（按册名判断，不写死 id），学年表英语格现在是「上 下 上·人教 下·人教」。
+   - ✅ 引用核对：书架 22 个 href/src、8 张册桥各 43（五下 55）条引用全部命中，缺 0。
+   - ✅ `scripts/check_subjects.py` 的 `check_cards()` 重写（2026-12-26）：原来按 `<a class="book" href>` 抓首页卡片，
+     首页换成指南版后对**所有**科目都报「首页没有这张卡」（常红闸门）。现在正向改成「href 落到真实文件、
+     带 `#锚点` 的锚点也要真在那一页里」（所以 `en/index.html#rm` 能查出来指的就是英语书架页那段人教版），
+     反向只查「像科目卡的链接」（各科 `index.html`、`hs/index.html`、`hs/chn-index.html`）是否漏登记。
+     负例验过三种：坏页 / 坏锚点 / 漏登记都能报出来，基线 `注册表与产物一致` 退出码 0。
+   - ✅ 已定口径（2026-12-26）：**老册页的练习页签弃用**。认词 / 填空 / 排序 / 练习这几块**不并入**新体系，
+     节页体系只做「整页还原 + 台词稿 + 词句盒」，单元页也不再复刻练习入口。
+     老册页在湘少 8 册、初中 5 册接入之前**先留着当查阅页**（它们目前只有这一套页面，删了就断内容）；
+     等那 13 册都进节页体系，再按第 6 条整批删，`search.href` 也在那时一并改指节页。
+5. ~~账本~~ ✅（2026-12-26）：`build_section_registry.py` 两处修好后重跑，`data/section_pages.json`
+   现在记到 79 册 / 有产物 51 / 已知课时 1511 / 已落页 1952，8 张人教册全部「已落页·prim_section.css」：
+   - `sections_of()` 加 fallback：`units.json` 的 `stats.sections` 读不到时改读 `section_links.json` 的 `units{}.sections`（34/46/37 对得上闸门）。
+   - `pages_built()` 正则补大写 `[0-9A-Za-z-]`：英语复习节是 `R-1` / `R1-1`，只认小写会漏页把册判成「进行中」；
+     补后 g3a 43、g5b 55、g6b 43，正好等于各册 HTML 数；数学语文全小写，计数不变（math-g3a 37、chn-g1a 50）。
+6. **清老页**：全仓扫 0 引用后再删 `output/web/en/<book>/index.html`。前提已明确（练习页签弃用、不并入），
+   但**时序**是等湘少 + 初中 13 册进完节页体系，不是现在——现在删等于把 13 册的内容入口一起删掉。
+7. ~~最后再做湘少 8 册~~ 🔄 进行中（2026-12-26 起）：
+   - ✅ 第一册 `en-g3a` 三上整册落页（13 组 65 节，闸门 0 错 0 警告，见 §五末）。
+   - ✅ 第二册 `en-g3b` 三下整册落页（13 组 65 节，闸门 0 错 0 警告，见 §五末）。
+   - ✅ 第三册 `en-g4a` 四上整册落页（**14 组 67 节**，多一组 Read More 两节，闸门 0 错 0 警告，见 §五末）。
+   - 待做：`en-g4b` → `en-g5a/en-g5b` → `en-g6a/en-g6b`，
+     每册先 `struct_xs.py` 量正文止页与活动分布（四上实测：F+G 同页、正文止 p67、p66–67 是 Read More，离 p65 差两页），再照 §四 裁窗。
+     三上/三下是「89 页、正文 p1–p65、p66 起是单元词表 + 字母表不出图」，**四上已打破这条**（正文到 p67），
+     所以**别跨册套**：先 `struct_xs.py` 看清止页再 `gen_en_pages.py`。
+   - 三上落完后还未接的入口：`output/web/en/index.html`（湘少段仍指老册页）、
+     `data/subjects.json`（湘少 8 册仍是 `en` 分组、search 走老 `units.json`）、`section_pages.json` 账本。
+     接法照人教那段（`rm_books()` 的判据是「派生数据 + 册桥都在」，`book_href()` 的 en 分支已能自动认），
+     等 8 册全落页再一次性重建，避免中途反复。

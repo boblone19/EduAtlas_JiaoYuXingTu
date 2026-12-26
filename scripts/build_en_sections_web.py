@@ -1,0 +1,217 @@
+# -*- coding: utf-8 -*-
+"""小学英语：出「一单元一页」的单元页 + 册桥（与节页同一套壳、同一套左栏）。
+
+沿用 `build_chn_jr_web.py` 的做法：不从老册页里抠注入孔，直接读数据生成，
+`shell()` / `toc_for()` / `css_for()` 全部复用 `section_page.py`，所以左栏、顶栏、纸色、
+字号层级与节页逐字一致；节页顶栏的「单元页 ↗」走 `section_page.unit_href()`，它优先认
+`<book>/<uid>.html`，正好命中这里产出的文件名，渲染器一行没改。
+
+英语单元页比语文多三块（都在 knowledge_index.json 里，不在页面里手写）：
+- 单元主题句 `goal`（教材扉页那句格言）
+- `questions`（情境页的 Big Questions）
+- `vocab` / `patterns`（词表与句型，来自 Self-check 与教材词表）
+
+用法：python scripts/build_en_sections_web.py en-rm-g3a
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import section_page as sp  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+DER = ROOT / "data" / "derived" / "en"
+SEC = ROOT / "data" / "sections"
+
+CARD_CSS = """
+<style>
+.uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;margin:0 0 18px;color:var(--ink);font-size:15px;line-height:1.85}
+.uv-intro p{margin:0 0 6px}
+.uv-goal{font-size:16.5px;color:var(--blue);font-weight:600}
+.uv-list{list-style:none;margin:0;padding:0}
+.uv-list li{margin:0 0 8px}
+/* 三格网格而不是 flex：PEP 的节标题很长（「Read and write · Robin likes them all!（含 Let's check
+   & wrap it up）」）而页码那格必须永远完整。flex 下标题的 max-content 会把三等分撑宽、
+   页码被顶出卡片右边框（只露出一半「教材 p14」）；grid 的 minmax(0,1fr) 让标题列先收缩换行。 */
+.uv-list a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;
+  align-items:baseline;text-decoration:none;
+  background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+  color:var(--ink)}
+.uv-list a:hover{border-color:var(--blue);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.06))}
+.uv-list .n{font-variant-numeric:tabular-nums;color:var(--blue);font-weight:700;min-width:2.6em}
+.uv-list .t{font-weight:600;min-width:0}
+.uv-list .p{color:var(--sub);font-size:12.5px;font-variant-numeric:tabular-nums;
+  justify-self:end;white-space:nowrap;text-align:right}
+.uv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.uv-card{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:16px 18px;color:var(--ink)}
+a.uv-card:hover{border-color:var(--blue)}
+.uv-card b{display:block;font-size:16px;margin-bottom:6px;color:var(--blue)}
+.uv-card .d{color:var(--sub);font-size:13.5px;line-height:1.7;margin-bottom:8px}
+.uv-card .m{color:var(--sub);font-size:12.5px;font-variant-numeric:tabular-nums}
+.uv-card.dim{opacity:.62}
+.uv-card .todo{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;
+  background:var(--paper);border:1px solid var(--line);color:var(--sub);font-size:11.5px}
+.uv-vocab{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0}
+.uv-vocab span{background:var(--paper);border:1px solid var(--line);border-radius:999px;
+  padding:3px 10px;font-size:13.5px;color:var(--ink)}
+.uv-vocab i{color:var(--sub);font-style:normal;margin-left:5px}
+.uv-pat{list-style:none;margin:6px 0 0;padding:0}
+.uv-pat li{padding:4px 0 4px 14px;border-left:2px solid var(--line);margin:0 0 6px;
+  color:var(--ink);font-size:14.5px}
+</style>
+"""
+
+
+def esc(s) -> str:
+    return sp.e(str(s or ""))
+
+
+def pages_txt(a, b) -> str:
+    return f"教材 p{a}" + (f"–{b}" if b and b != a else "")
+
+
+def unit_chapter(book: dict, u: dict) -> str:
+    """这一单元在左栏里的组名（`toc[].ch`）。
+
+    单元页要按组名去展开 `<details>`，而组名是「Unit 1 Greetings」这种带序号的全称，
+    不是 knowledge_index 里的裸名 `Greetings`；从 toc 里按节号反查，别自己拼。
+    """
+    nos = {s["no"] for s in u["sections"]}
+    for g in book.get("toc", []):
+        if any(it.get("no") in nos for it in g.get("items", [])):
+            return g["ch"]
+    return u["name"]
+
+
+def build(book_id: str) -> None:
+    book = json.loads((SEC / f"{book_id}.json").read_text(encoding="utf-8"))
+    link = json.loads((DER / book_id / "section_links.json").read_text(encoding="utf-8"))
+    ki = json.loads((DER / book_id / "knowledge_index.json").read_text(encoding="utf-8"))
+    ki_units = {u["unit_id"]: u for u in ki.get("units", [])}
+
+    css = sp.css_for(book.get("patch") or "prim_section.css") + CARD_CSS
+    out_dir = ROOT / book["out_dir"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    units = link.get("units") or {}
+    # 顺序永远取 knowledge_index 的教材顺序：按 unit_id 字母排会把 r1/r2 顶到最前
+    # （"en-rm-g3a-r1" < "en-rm-g3a-u1"），册桥与单元页就都不是书上的顺序了。
+    order = [k["unit_id"] for k in ki.get("units", []) if k["unit_id"] in units]
+    order += [uid for uid in sorted(units) if uid not in order]
+    n_pages = sum(1 for x in book["sections"] for b in x["blocks"] if b.get("kind") == "fig")
+    # 全书原页数按 knowledge_index 的单元页码范围算，不能用 n_pages：
+    # n_pages 只数 section 里引用的 fig，单元页「单元原页」那几张不算在内
+    # （PEP 五下每单元扉页 2 张，n_pages=56 而实有 68 张，写出来就对不上）。
+    book_pages = 0
+    for k in ki.get("units", []):
+        pg = k.get("pages") or {}
+        a, b = pg.get("printed_start"), pg.get("printed_end")
+        if isinstance(a, int) and isinstance(b, int) and b >= a:
+            book_pages += b - a + 1
+
+    for uid in order:
+        u = units[uid]
+        k = ki_units.get(uid, {})
+        # 复习单元（no="R1"）不是「Unit R1」，标题只用单元名。
+        no = str(k.get("no") or "")
+        if no.isdigit():
+            ulabel = f'Unit {no} {u["name"]}'
+        else:
+            ulabel = u["name"]
+        fname = f"{uid}.html"
+        rows = []
+        for s in u["sections"]:
+            extra = pages_txt(*s["pages"]) if s.get("pages") else ""
+            rows.append(
+                f'<li><a href="{s["href"]}"><span class="n">{esc(s["no"])}</span>'
+                f'<span class="t">{esc(s["title"])}</span>'
+                f'<span class="p">{esc(extra)}</span></a></li>')
+
+        head = [f'<p class="uv-goal">{esc(k.get("goal", ""))}</p>'] if k.get("goal") else []
+        qs = k.get("questions") or []
+        if qs:
+            head.append("<p><b>Questions</b>　" + "　".join(esc(q) for q in qs) + "</p>")
+        body = '<div class="uv-intro">' + "".join(head) + "</div>"
+        if k.get("patterns"):
+            pats = "".join(f"<li>{esc(p)}</li>" for p in k["patterns"])
+            body += f'<h2>本单元句型</h2><ul class="uv-pat">{pats}</ul>'
+        if k.get("vocab"):
+            chips = "".join(f"<span>{esc(w)}<i>{esc(z)}</i></span>" for w, z in k["vocab"])
+            body += f'<h2>本单元词表</h2><div class="uv-vocab">{chips}</div>'
+        body += (f'<h2>本单元 {len(rows)} 节</h2><ol class="uv-list">{"".join(rows)}</ol>')
+        # 单元扉页与 Questions 情境页不属于任何一节：放在导览之后，图不丢、又不挡第一屏。
+        # 人教（精通/PEP）每单元开头有 1–2 页扉页，取单元范围头两张；湘少没有单独扉页
+        # （单元第 1 页本身就是 1.1 那一节），册数据里写 unit_opener=0 就整块不出。
+        a = u["pages"]["printed_start"]
+        n_op = int(book.get("unit_opener", 2))
+        opener = [p for p in range(a, a + n_op)
+                  if (out_dir / "img" / book_id / f"p{p:03d}.webp").exists()
+                  or (out_dir / "img" / book_id / f"p{p:03d}.png").exists()]
+        if opener:
+            figs = "".join(sp.fig({"src": f"img/{book_id}/p{p:03d}.png", "w": 100,
+                                   "alt": f"教材第 {p} 页", "cap": f"教材第 {p} 页"}) for p in opener)
+            body += f'<h2>单元原页</h2><div class="uv-openers">{figs}</div>'
+        body += (f'<p class="sec-meta">全册 {len(ki.get("units", []))} 单元 · '
+                 f'{len(book["sections"])} 节已落页 · {n_pages} 张页图 · '
+                 f'<a href="{book_id}-unit.html">回全册总览</a></p>')
+
+        page = sp.shell(
+            home_href=book.get("home_href", "#"), home_label=book["home_label"],
+            book_label=book["book_label"], chapter_label=u["name"],
+            sec_label=u["name"], sec_no="", sec_title=ulabel,
+            meta=f'{book["book_label"]} · {pages_txt(u["pages"]["printed_start"], u["pages"]["printed_end"])}',
+            toc=sp.toc_for(book, fname), body=body,
+            footer=book.get("footer", ""), nav="",
+            chapter_href="",
+        ).replace("@@CSS@@", css)
+        # 单元页不在左栏的「当前节」里，shell 不会展开这一组；这里把本单元的组头展开，
+        # 免得进单元页时左栏只剩一个折叠的组（与语文单元页同样的展开口径）。
+        cl = f'<span class="ch-label">{esc(unit_chapter(book, u))}</span>'
+        page = page.replace(f'<details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span>{cl}',
+                            f'<details class="grp" open><summary class="ch"><span class="ch-mark" aria-hidden="true"></span>{cl}')
+        (out_dir / fname).write_text(page, encoding="utf-8")
+
+    cards = []
+    for k in ki.get("units", []):
+        uid = k["unit_id"]
+        u = units.get(uid)
+        no = str(k.get("no") or "")
+        # 册桥卡片标题：复习单元同样不拼「Unit R1」。
+        title = f'Unit {esc(no)} {esc(k["name"])}' if no.isdigit() else esc(k["name"])
+        lead = (k.get("goal") or "")[:78]
+        m = (f'{len(u["sections"])} 节 · {pages_txt(k["pages"]["printed_start"], k["pages"]["printed_end"])}'
+             if u else f'{pages_txt(k["pages"]["printed_start"], k["pages"]["printed_end"])}'
+                      f'<span class="todo">节页待补</span>')
+        inner = (f'<b>{title}</b>'
+                 f'<div class="d">{esc(lead) or "—"}</div>'
+                 f'<div class="m">{m}</div>')
+        cards.append(f'<a class="uv-card" href="{uid}.html">{inner}</a>' if u
+                     else f'<div class="uv-card dim">{inner}</div>')
+
+    body = (f'<div class="uv-intro"><p>{esc(book["book_label"])}：{len(ki.get("units", []))} 个单元，'
+            f'本册已落 {len(book["sections"])} 节、{book_pages or n_pages} 张教材原页。'
+            f'点单元进单元页看目标、词表与句型，再点节名看教材原页。</p></div>'
+            f'<div class="uv-grid">{"".join(cards)}</div>')
+    fname = f"{book_id}-unit.html"
+    page = sp.shell(
+        home_href=book.get("home_href", "#"), home_label=book["home_label"],
+        book_label=book["book_label"], chapter_label="全册总览",
+        sec_label="全册总览", sec_no="", sec_title="全册总览",
+        meta=f'{book["book_label"]} · {len(ki.get("units", []))} 单元 · {len(book["sections"])} 节',
+        toc=sp.toc_for(book, fname), body=body,
+        footer=book.get("footer", ""), nav="", chapter_href="",
+    ).replace("@@CSS@@", css)
+    (out_dir / fname).write_text(page, encoding="utf-8")
+
+    print(f"{book_id}: 单元页 {len(order)} 张 + 册桥 1 张 → {out_dir.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    for b in sys.argv[1:]:
+        build(b)
