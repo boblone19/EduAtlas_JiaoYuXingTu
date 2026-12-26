@@ -634,6 +634,14 @@ TX_CSS = """
 .tx i.cr{font-style:normal;color:#1f5fbf;border-bottom:2px dotted #a8c3e6;cursor:pointer}
 .tx button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .tx.p-poem{text-indent:0;text-align:center;line-height:2.25;margin:10px 0 22px;font-size:20px}
+/* 古诗的骨架三行：诗题、著者行、诗行。诗题原来被当成生字条排成 34px，著者行
+   「[唐]王维」原来直接并进首句读成「[唐]王维空山不见人」，现在分开排。 */
+.tx.tx-work{text-indent:0;text-align:center;font-size:21px;font-weight:700;letter-spacing:.06em;
+  margin:30px 0 4px;color:#1d2733}
+.tx.tx-author{text-indent:0;text-align:center;font-size:15px;line-height:1.9;margin:0 0 12px;
+  color:#7a8699;letter-spacing:.04em}
+.tx.tx-work + .tx.tx-author{margin-top:-2px}
+.tx.tx-author + .tx.p-poem{margin-top:0}
 .tx.tx-big{text-indent:0;text-align:center;font-size:40px;line-height:1.75;letter-spacing:.1em;
   margin:20px 0 24px}
 .tx.tx-glyph{text-indent:0;text-align:center;font-size:34px;letter-spacing:.34em;margin:16px 0 22px}
@@ -709,7 +717,7 @@ TX_CSS = """
 @media print{
   .orig{display:none!important}
   .tx-wrap{border:0;padding:0;box-shadow:none}
-  .tx,.tx.p-poem,.tx.tx-big,.tx.tx-glyph{break-inside:avoid}
+  .tx,.tx.p-poem,.tx.tx-big,.tx.tx-glyph,.tx.tx-work,.tx.tx-author{break-inside:avoid}
   .tx-cards,.tx-cards .cd-row,.tx-cards .card{break-inside:avoid}
 }
 """
@@ -914,6 +922,12 @@ def tx_html(sec: dict) -> str:
         elif k == "poem":
             body = "<br>".join(segs_html(ln, ren, xie) for ln in b["lines"])
             out.append(f'<p class="tx p-poem">{body}</p>')
+        elif k == "work":
+            # 诗题：原来混在生字条/正文里（「望天门山」被排成 34px，「鹿柴」整块丢失）
+            out.append(f'<p class="tx tx-work">{segs_html(b["segs"], ren, xie)}</p>')
+        elif k == "author":
+            # 著者行「[唐]王维」：原来并进首句，读成「[唐]王维空山不见人」
+            out.append(f'<p class="tx tx-author">{segs_html(b["segs"], ren, xie)}</p>')
         elif k == "note":
             # 教材栏目名（「识字加油站」「日积月累」这类）在文本层里与眉批同形——都是贴边的
             # 小字块，只能靠那 2~6 个字认。整块正好是栏目名就按栏目名排；栏目名后面还粘着

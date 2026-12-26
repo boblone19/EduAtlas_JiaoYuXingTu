@@ -172,6 +172,25 @@ def build_line(ln):
 
 
 # ── 行 → 块 ────────────────────────────────────────────────────────────────
+def _author_below(lines, i, y):
+    """这行下面紧挨着一行「[唐]王维」吗？
+
+    只服务一处：页顶那行短诗题（三上《夏日绝句》、《雪梅》就排在新一页的 y=0.017），
+    它本来和页眉「阅读」「50」同形，被「y<0.02 的短行」那条当带子删掉，
+    于是古诗只剩著者行和诗行、题名全丢。判定要求「下面 0.10 个页高内有著者行」，
+    页眉「阅读」下面接的是课文标题、页码下面接的是正文，都过不了。
+    """
+    for j in range(i + 1, len(lines)):
+        ln = lines[j]
+        dy = ln.get("y", 0) - y
+        if dy > 0.10:
+            return False
+        t = line_text(ln).strip()
+        if t and is_author_row(t):
+            return True
+    return False
+
+
 def page_lines(pg):
     """一页 → 分类后的行列表（去掉页眉、把拼音行并进它下面那行）。"""
     lines = sorted(pg["lines"], key=lambda l: l.get("y", 0.0))
@@ -199,6 +218,18 @@ def page_lines(pg):
             continue
         y, x = ln.get("y", 0.0), ln.get("x", 0.0)
         ks = {r.get("k") for r in ln["runs"]}
+        # 古诗词诵读那 10 页的页顶写「2 送元二使安西」：编号是页眉，后面的题名是诗题。
+        # 整行按页眉删掉，这一首就只剩著者行和诗行，题名没有着落。
+        m_no = re.match(r"^[0-9０-９]+[\s\u2002\u2003]+([\u4e00-\u9fff·•・]{2,12})$", txt)
+        if m_no and y < HEAD_Y and _author_below(lines, i, y):
+            ln = dict(ln)
+            rs = [r for r in ln["runs"]
+                  if not re.fullmatch(r"[0-9０-９\s\u2002\u2003]*", r.get("t") or "")]
+            if rs:
+                ln["runs"] = rs
+                ln["x"] = min(r["x"] for r in rs)
+                ln["w"] = max(r["x"] + r.get("w", 0) for r in rs) - ln["x"]
+                txt = line_text(ln).strip()
         # 页眉：顶部、纯数字/字母开头且很短（「2 金木水火土」「1 天地人」）；角标「①」单独一行
         if y < HEAD_Y and re.match(r"^[0-9０-９a-zA-Z]+", txt) and len(txt) <= 14:
             i += 1
@@ -207,7 +238,8 @@ def page_lines(pg):
         # 却被跨页续文拼进段落，读出来是「50木桥前，没腿深的水里……」。只有真正跑出
         # 版心外的（y<0.02 / y>0.96）短行才算带子——三上标题下那行「老屋总也倒」
         # 也在 y=0.075 的左栏小字里，按 0.16 的页眉带筛就把课文引子删掉了。
-        if (y < 0.02 or y > 0.96) and len(txt) <= 6 and not re.search(r"[，。！？；：、“”‘’…—（）]", txt):
+        if (y < 0.02 or y > 0.96) and len(txt) <= 6 and not re.search(r"[，。！？；：、“”‘’…—（）]", txt) \
+                and not _author_below(lines, i, y):
             i += 1
             continue
         if set(txt) <= set("①②③④⑤⑥⑦⑧⑨⑩ "):
@@ -494,6 +526,101 @@ def is_glyph_row(rows, i):
     return True
 
 
+# ── 古诗页骨架：诗题 / 著者行 / 诗行 ──────────────────────────────────────
+# 「[唐]王维」这类小字著者行是古诗页唯一稳的骨架标记：诗题在它上一行、诗行在它下面。
+# 没有这个标记，三件事同时出错：诗题那 2–7 个互不相同的汉字落进「生字条」判据被放大成
+# 34px（「望天门山」「饮湖上初晴后雨」）；两三个字的诗题（「鹿柴」「咏鹅」）因为
+# 「三字以内碎片」被整块删掉；著者行自己又会被并进首句，读成「[唐]王维空山不见人」。
+DYNASTY = frozenset("先秦 秦 汉 魏 晋 隋 唐 五代 宋 元 明 清 近代 现代 当代".split())
+AUTHOR = re.compile(r"^[\[〔【]\s*([\u4e00-\u9fff]{1,3})\s*[\]〕】]\s*([\u4e00-\u9fff]{2,4})$")
+VERSE_PUNCT = re.compile(r"[，。？！；、]")
+TITLE_EXTRA = "·•・"
+# 诗题里的括注与注释序号：「四时田园杂兴（其二十五）」「观书有感（其二）」「雪梅①」。
+# 这些都不算「诗题里混进了别的字」，先剥掉再数汉字。
+TITLE_NOTE = re.compile(r"（[^（）]{1,8}）|\([^()]{1,8}\)|[①②③④⑤⑥⑦⑧⑨⑩]")
+
+
+def is_author_row(t: str) -> bool:
+    m = AUTHOR.match(_plain(t))
+    return bool(m and m.group(1) in DYNASTY)
+
+
+def work_title(t: str):
+    """这行是不是诗题：2–12 个汉字（允许「·」和「（其一）」这类括注），别的一概不认。"""
+    plain = TITLE_NOTE.sub("", _plain(t))
+    n_han = len(HAN.findall(plain))
+    if not 2 <= n_han <= 12:
+        return None
+    if re.sub(r"[\u4e00-\u9fff%s]" % TITLE_EXTRA, "", plain):
+        return None
+    return plain
+
+
+def poem_marks(rows):
+    """给古诗页的行标角色：诗题 work、著者行 author、诗行 verse。
+
+    只认「[朝代]姓名」这种行，其余页一行都不动。候选行按 **y 排序**取，不按 PDF 行序：
+    文本层里注释栏的行常插在诗题与著者行之间（p84 的「鹿柴」后面紧跟「注释」和
+    「①〔鹿柴〕…」，著者行排在第 7 行），按行序往上找只会撞到注释栏。
+    诗题认「同栏、紧挨上面、2–12 个纯汉字」；诗行认「同栏、行距 0.9–2.2 倍、带标点或
+    5 字以上」，认到第一行不合规就停——宁可少收一行诗，也不把下一首诗的诗题并进来。
+    """
+    for i, r in enumerate(rows):
+        if r.get("keep") or r["kind"] not in ("body", "big") or not is_author_row(r["t"]):
+            continue
+        # 旁批（keep）也要在候选里：词的小序折行常被标成旁批（六下《浣溪沙》
+        # 「溪水西流。」x=0.089、小字、贴左边），不收进来诗就被它截成两截。
+        band = [p for p in rows
+                if p is not r and abs(p["x"] - r["x"]) <= 0.22
+                and HAN.search(_plain(p["t"]))]
+        work = None
+        above = sorted([p for p in band if p["y"] < r["y"] - 0.002], key=lambda p: -p["y"])
+        if above:
+            p = above[0]
+            h = max(p["h"], r["h"]) or 0.03
+            if (p["kind"] in ("body", "big") and 0.6 <= (r["y"] - p["y"]) / h <= 2.6
+                    and work_title(p["t"])):
+                work = p
+        verse, prev, skips = [], r, 0
+        for n in sorted([p for p in band if p["y"] > r["y"] + 0.002], key=lambda p: p["y"]):
+            if len(verse) >= 12:
+                break
+            if n["kind"] != "body":
+                # 词的小序常比正文小一档排（六下《浣溪沙》「游蕲水清泉寺，寺临兰溪，」
+                # 折下来的「溪水西流。」就是小字），当注释跳过，别把词掐成两截。
+                if (n["kind"] == "note" and skips < 2
+                        and not NOTE_START.match(n["t"].strip())):
+                    # 折下来的那一截（六下「溪水西流。」）就是上一句诗的后半截：
+                    # 上一行还停在逗号上、这行小字又占着「下一行」的位置，就接回去。
+                    if verse and re.search(r"[，：；、]$", verse[-1]["t"].rstrip()):
+                        verse[-1]["segs"] = list(verse[-1]["segs"]) + [[s2, p2] for s2, p2 in n["segs"]]
+                        verse[-1]["t"] += n["t"]
+                    skips += 1
+                    prev = n          # 它占着「下一行」的位置，行距要从它往下算
+                    continue
+                break
+            h = max(prev["h"], n["h"]) or 0.03
+            if not 0.9 <= (n["y"] - prev["y"]) / h <= 2.2:
+                break
+            plain = _plain(n["t"])
+            n_han = len(HAN.findall(plain))
+            if n_han < 3:
+                break
+            if not (VERSE_PUNCT.search(plain) or n_han >= 5):
+                break
+            verse.append(n)
+            prev = n
+            skips = 0
+        if not verse:                        # 只有著者行、下面是散文：整页不动
+            continue
+        if work is not None:
+            work["_role"] = "work"
+        r["_role"] = "author"
+        for v in verse:
+            v["_role"] = "verse"
+    return rows
+
+
 def group_rows(rows):
     """把同一页的行分成块：big 行各自成块；正文行按行距与首行缩进并段。
 
@@ -503,6 +630,7 @@ def group_rows(rows):
     还被切在它们中间。
     """
     blocks = []                       # [(y, x, block)]
+    poem_marks(rows)
     kept = [r for r in rows if r.get("keep")]
     for left in (True, False):
         seq = sorted([r for r in kept if (r["x"] < 0.5) == left], key=lambda r: r["y"])
@@ -523,6 +651,7 @@ def group_rows(rows):
 
     cur = None
     note_cur = None
+    verse_cur = None
 
     def flush():
         nonlocal cur
@@ -530,9 +659,32 @@ def group_rows(rows):
             blocks.append((cur["rows"][0]["y"], cur["rows"][0]["x"], cur))
             cur = None
 
+    def flush_verse():
+        # 诗行只在「下一块不是诗」时才收尾：注释栏的行与诗行 y 交错着排，
+        # 见到注释就收尾会把一首诗切成七八块。
+        nonlocal verse_cur
+        if verse_cur:
+            blocks.append((verse_cur["rows"][0]["y"], verse_cur["rows"][0]["x"], verse_cur))
+            verse_cur = None
+
     for i, r in enumerate(rows):
         if r.get("keep"):
             continue
+        role = r.get("_role")
+        if role == "verse":
+            flush()
+            if verse_cur is None:
+                verse_cur = {"kind": "poem", "rows": [r]}
+            else:
+                verse_cur["rows"].append(r)
+            continue
+        if role in ("work", "author"):
+            flush()
+            flush_verse()
+            blocks.append((r["y"], r["x"], {"kind": role, "rows": [r]}))
+            continue
+        if r["kind"] == "body":
+            flush_verse()
         # 栏目名先改口：它长得像生字表，但该走 note（section_page 会排成栏目名样式）。
         if re.sub(r"\s", "", r["t"]) in YARD_LABELS:
             r["kind"] = "note"
@@ -592,6 +744,7 @@ def group_rows(rows):
             flush()
             cur = {"kind": "body", "rows": [r]}
     flush()
+    flush_verse()
     blocks.sort(key=lambda p: (round(p[0], 3), p[1]))
     return [b for _, _, b in blocks]
 
@@ -616,6 +769,9 @@ def finish_block(b):
     for r in rows:
         segs.extend(r["segs"])
     kind = b["kind"]
+    if kind in ("work", "author"):
+        # 诗题与著者行：两行都短、都不该被生字条判据接管（见 poem_marks）
+        return {"kind": kind, "segs": rows[0]["segs"], "t": rows[0]["t"]}
     if kind == "body":
         if TASK.match(rows[0]["t"].strip()):
             return {"kind": "task", "segs": segs, "t": "".join(s for s, _ in segs)}
@@ -644,8 +800,27 @@ def finish_block(b):
         if len(rows) >= 2 and is_short and aligned:
             kind = "poem"
     if kind == "poem":
-        return {"kind": "poem", "lines": [[[s, p] for s, p in r["segs"]] for r in rows],
-                "t": "\n".join(r["t"] for r in rows)}
+        lines, widths = [], []
+        base_x = min(r["x"] for r in rows)
+        # 折行只在**诗行**（poem_marks 认出来的古诗）里接：现代诗、分行排的说明文字
+        # 本来就是一行一句（六上《有的人》「有的人」单独一行），接起来会把结构接坏。
+        verse_rows = any(r.get("_role") == "verse" for r in rows)
+        for r in rows:
+            segs_r = [[s, p] for s, p in r["segs"]]
+            # 教材把长句折行时，上半截落在没有标点的那一行末尾（四下《清平乐·村居》
+            # 「醉里吴音相媚好，白发谁家翁」/「媪？大儿锄豆溪东……」）。折行的后半截
+            # 不能当新的一句诗排，否则诗里凭空多出一行半句话。
+            # 三条同时成立才算折行：上一行还停在半句上、上一行已经排到近满幅（≥0.30，
+            # 约七个字）、这一行又退回到本块的左边界。
+            if (verse_rows and lines and widths[-1] >= 0.30 and r["x"] <= base_x + 0.03
+                    and not re.search(r"[，。！？；：、]$", "".join(s for s, _ in lines[-1]).rstrip())):
+                lines[-1].extend(segs_r)
+                widths[-1] = max(widths[-1], r.get("w") or 0)
+            else:
+                lines.append(segs_r)
+                widths.append(r.get("w") or 0)
+        return {"kind": "poem", "lines": lines,
+                "t": "\n".join("".join(s for s, _ in ln) for ln in lines)}
     if kind == "big":
         return {"kind": "big", "segs": rows[0]["segs"], "t": rows[0]["t"]}
     d = {"kind": kind, "segs": segs, "t": "".join(s for s, _ in segs)}

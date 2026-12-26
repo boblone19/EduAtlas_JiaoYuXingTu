@@ -66,14 +66,17 @@ def fingerprint(rec):
     """
     bs = rec.get("blocks") or []
     body = [block_text(b).strip() for b in bs if b.get("kind") == "body"]
+    # 诗行也是正文：古诗那几节整节的字都在 poem 块里，只数 body 会把它们算成空节
+    verse = [block_text(b).strip() for b in bs if b.get("kind") == "poem"]
     kinds = Counter(b.get("kind") for b in bs)
     short = sum(1 for t in body if len(HAN.findall(t)) <= 5 and not SENT_END.search(t))
     lead = sum(1 for b in bs if b.get("kind") != "fig"
                and LEAD_PUNCT.match(block_text(b).strip()))
-    return {"n": len(bs), "han": sum(len(HAN.findall(t)) for t in body),
+    return {"n": len(bs), "han": sum(len(HAN.findall(t)) for t in body + verse),
             "short": short, "lead": lead,
             "note": kinds.get("note", 0), "glyph": kinds.get("glyph", 0),
-            "fig": kinds.get("fig", 0)}
+            "fig": kinds.get("fig", 0),
+            "work": kinds.get("work", 0), "author": kinds.get("author", 0)}
 
 
 def load_baseline():
