@@ -1211,7 +1211,7 @@ def _save(im, p, q=90):
     if str(p).lower().endswith(".webp"):
         im.save(p, "WEBP", quality=q, method=6)
     else:
-        _save(im, p)
+        im.save(p)
 
 
 def _crop(page, rect, name, scale=3, pad=6, clean=False):
@@ -4926,6 +4926,9 @@ def _reshape_85(blocks):
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
+        if str(src).endswith(".svg"):
+            # 矢量图自带透明底，直接坐进色块容器，不需要刷底色（见 D-529）
+            return src
         p = str(OUT / src)
         im = Image.open(p).convert("RGB")
         px = im.load()
@@ -4948,6 +4951,8 @@ def _reshape_85(blocks):
         return src
 
     def trimtop(src, rgb):
+        if str(src).endswith(".svg"):
+            return src
         q = str(OUT / src)
         im = Image.open(q).convert("RGB")
         px = im.load()
@@ -5023,7 +5028,7 @@ def _reshape_85(blocks):
          "直线平行时，这两条直线互相平行．在空间中，是否也有类似的结论？")
 
     out.append('<div class="box observe"><div class="tag">观察</div>')
-    inband(140, 406, 424, 520, 497, "s85-1.webp", (234, 244, 251), "图 8.5-1", 240)
+    inband(140, 406, 424, 520, 497, "s85-1.svg", (234, 244, 251), "图 8.5-1", 240)
     out.append(f'<p>如图8.5-1，在长方体{it("ABCD")}-{it("A′B′C′D′")}中，'
                f'{it("DC")}∥{it("AB")}，{it("A′B′")}∥{it("AB")}．'
                f'{it("DC")}与{it("A′B′")}平行吗？</p>')
@@ -5160,7 +5165,7 @@ def _reshape_85(blocks):
          "与平面平行的必要条件．")
     para(f"下面我们研究在直线{it('a')}平行于平面α的条件下，直线{it('a')}与平面α内的"
          f"直线的位置关系．")
-    side(144, 398, 384, 515, 452, "s85-8.webp", "图 8.5-8")
+    side(144, 398, 384, 515, 452, "s85-8.svg", "图 8.5-8")
     para(f"如图8.5-8，由定义，如果直线{it('a')}∥平面α，那么{it('a')}与α无公共点，即"
          f"{it('a')}与α内的任何直线都无公共点．这样，平面α内的直线与平面α外的直线"
          f"{it('a')}只能是异面或者平行的关系．那么，在什么条件下，平面α内的直线与直线"
@@ -5170,7 +5175,7 @@ def _reshape_85(blocks):
          f"{it('a')}的平面β与平面α的交线．于是可得如下结论：过直线{it('a')}的平面β与"
          f"平面α相交于{it('b')}，则{it('a')}∥{it('b')}．")
     para("下面，我们来证明这一结论．")
-    side(144, 378, 574, 540, 652, "s85-9.webp", "图 8.5-9")
+    side(144, 378, 574, 540, 652, "s85-9.svg", "图 8.5-9")
     para(f"如图8.5-9，已知{it('a')}∥α，{it('a')}⊂β，α∩β={it('b')}．")
     para(f"求证：{it('a')}∥{it('b')}．")
     sol(f"证明：∵ α∩β={it('b')}，")
@@ -5260,8 +5265,8 @@ def _reshape_85(blocks):
          f"{it('A′A')}平行的直线{it('EF')}，显然{it('A′A')}与{it('EF')}都平行于"
          f"平面{it("D′DCC′")}，但这两条平行直线所在的平面{it("A′ADD′")}与平面"
          f"{it("D′DCC′")}相交．")
-    pair((147, 75, 148, 210, 230, "s85-12.webp", "图 8.5-12"),
-         (147, 228, 148, 362, 230, "s85-13.webp", "图 8.5-13"))
+    pair((147, 75, 148, 210, 230, "s85-12.svg", "图 8.5-12"),
+         (147, 228, 148, 362, 230, "s85-13.svg", "图 8.5-13"))
     note("两条相交直线和两条平行直线都可以确定一个平面．为什么可以利用两条相交直线判定"
          "两个平面平行，而不能利用两条平行直线呢？你能从向量的角度解释吗？")
     para(f"如果一个平面内有两条相交直线与另一个平面平行，这两个平面是平行的．如图"
@@ -5275,7 +5280,7 @@ def _reshape_85(blocks):
     para("它可以用符号表示为")
     eq(f"{it('a')}⊂β，{it('b')}⊂β，{it('a')}∩{it('b')}={it('P')}，{it('a')}∥α，"
        f"{it('b')}∥α⇒β∥α．")
-    pair((147, 120, 492, 255, 583, "s85-14.webp", "图 8.5-14"),
+    pair((147, 120, 492, 255, 583, "s85-14.svg", "图 8.5-14"),
          (147, 308, 474, 465, 583, "s85-15.webp", "图 8.5-15"))
     para("这个定理告诉我们，可以由直线与平面平行判定平面与平面平行．如，工人师傅将水平"
          "仪在桌面上交叉放置两次，如果水平仪的气泡两次都在中央，就能判断桌面是水平的，"
@@ -5300,7 +5305,7 @@ def _reshape_85(blocks):
     para("下面我们研究平面与平面平行的性质，也就是以平面与平面平行为条件，探究可以推出"
          "哪些结论．")
     para("根据已有的研究经验，我们先探究两个平行平面内的直线具有什么位置关系．")
-    side(148, 415, 300, 540, 382, "s85-17.webp", "图 8.5-17")
+    side(148, 415, 300, 540, 382, "s85-17.svg", "图 8.5-17")
     para(f"如图8.5-17，借助长方体模型，我们看到，{it('B′D′')}所在的平面{it('A′C′')}"
          f"与平面{it('AC')}平行，所以{it('B′D′')}与平面{it('AC')}没有公共点．也就是说，"
          f"{it('B′D′')}与平面{it('AC')}内的所有直线没有公共点．因此，直线{it('B′D′')}"
@@ -5327,7 +5332,7 @@ def _reshape_85(blocks):
          "为条件，你还能得出哪些结论？")
     example('<span class="no">例 5</span><span class="stem">求证：夹在两个平行平面间的'
             '平行线段相等．</span>')
-    side(149, 415, 130, 540, 224, "s85-19.webp", "图 8.5-19")
+    side(149, 415, 130, 540, 224, "s85-19.svg", "图 8.5-19")
     para(f"如图8.5-19，α∥β，{it('AB')}∥{it('CD')}，且{it('A')}∈α，{it('C')}∈α，"
          f"{it('B')}∈β，{it('D')}∈β，求证{it('AB')}={it('CD')}．")
     sol(f"证明：过平行线{it('AB')}，{it('CD')}作平面γ，与平面α和β分别相交于"
@@ -5493,6 +5498,9 @@ def _reshape_861(blocks):
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
+        if str(src).endswith(".svg"):
+            # 矢量图自带透明底，直接坐进色块容器，不需要刷底色（见 D-529）
+            return src
         p = str(OUT / src)
         im = Image.open(p).convert("RGB")
         px = im.load()
@@ -5515,6 +5523,8 @@ def _reshape_861(blocks):
         return src
 
     def trimtop(src, rgb):
+        if str(src).endswith(".svg"):
+            return src
         q = str(OUT / src)
         im = Image.open(q).convert("RGB")
         px = im.load()
@@ -5746,6 +5756,9 @@ def _reshape_862(blocks):
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
+        if str(src).endswith(".svg"):
+            # 矢量图自带透明底，直接坐进色块容器，不需要刷底色（见 D-529）
+            return src
         p = str(OUT / src)
         im = Image.open(p).convert("RGB")
         px = im.load()
@@ -5768,6 +5781,8 @@ def _reshape_862(blocks):
         return src
 
     def trimtop(src, rgb):
+        if str(src).endswith(".svg"):
+            return src
         q = str(OUT / src)
         im = Image.open(q).convert("RGB")
         px = im.load()
@@ -6182,6 +6197,9 @@ def _reshape_863(blocks):
         return min(cap_px, int(round(w / 3.0 * 1.62)))
 
     def bgfix(src, rgb):
+        if str(src).endswith(".svg"):
+            # 矢量图自带透明底，直接坐进色块容器，不需要刷底色（见 D-529）
+            return src
         p = str(OUT / src)
         im = Image.open(p).convert("RGB")
         px = im.load()
@@ -6204,6 +6222,8 @@ def _reshape_863(blocks):
         return src
 
     def trimtop(src, rgb):
+        if str(src).endswith(".svg"):
+            return src
         q = str(OUT / src)
         im = Image.open(q).convert("RGB")
         px = im.load()
