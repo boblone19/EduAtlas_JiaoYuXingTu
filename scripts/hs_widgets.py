@@ -7,8 +7,10 @@
 的抛物线定义（沿准线拖动 H，M 随之运动并画出抛物线）、15.1.1 图 5.1-1 的割线
 趋近切线（拖动 P 沿抛物线趋近 P₀，看割线斜率收向切线斜率），以及 4.2 图 4.2-6
 指数函数族、4.4 图 4.4-4 对数函数族（保留教材原图的整族曲线做默认态，滑块扫
-底数 a 高亮当前一条），以及 5.6 例 1 的 y=Asin(ωx+φ) 参数实验台（默认态等同
-图 5.6-7，勾「显示五点」即图 5.6-8，一条组件覆盖两图）。
+底数 a 高亮当前一条），5.6 例 1 的 y=Asin(ωx+φ) 参数实验台（默认态等同
+图 5.6-7，勾「显示五点」即图 5.6-8，一条组件覆盖两图），以及 8.6.2 图 8.6-8 的
+旗杆与影子（斜二测斜视图里拖太阳方位让影子在地面上转，B 处的空间直角标记跟着
+转，说明 AB⊥BC 是空间关系而不是图上量出来的角）。
 """
 
 S332 = 22.5          # 每米对应的 SVG 单位
@@ -1119,6 +1121,119 @@ W8213_JS = r"""
 
 W8213_PRINT_CSS = ("@media print{.w8213 input,.w8213 button{display:none!important}"
                    ".w8213 #w8213-res{display:none!important}}")
+
+
+# ------------------------------------------------------------- 8.6.2 图 8.6-8 旗杆影子
+# 斜二测投影：屏幕 x = OX + (X + 0.45Y)·S，屏幕 y = OY − (Z + 0.32Y)·S
+F86_OX, F86_OY, F86_S = 203.0, 190.0, 62.0
+F86_KX, F86_KY = 0.45, 0.32        # 地面 Y 方向在屏幕上的倾斜系数
+F86_H, F86_L = 2.2, 1.6            # 旗杆高、影长（米）
+F86_GX = (-1.8, 2.2)               # 地面 X 范围
+F86_GY = (-1.8, 1.8)               # 地面 Y 范围
+
+
+def _f86_p(x, y, z):
+    return (F86_OX + (x + F86_KX * y) * F86_S,
+            F86_OY - (z + F86_KY * y) * F86_S)
+
+
+def w86a() -> str:
+    """8.6.2 图 8.6-8：旗杆与影子，拖太阳方位让影子在地面上转，直角标记跟着转。"""
+    s = ['<div class="w86a">',
+         '<svg viewBox="0 0 430 260" style="width:100%;height:auto;display:block" '
+         'role="img" aria-label="直立于地面的旗杆 AB 与它在地面上的影子 BC，'
+         '可改变太阳方位让影子在原地面内转动，B 处的空间直角标记始终存在">']
+    # 地面平行四边形
+    gx0, gx1 = F86_GX
+    gy0, gy1 = F86_GY
+    quad = [_f86_p(gx0, gy0, 0), _f86_p(gx1, gy0, 0),
+            _f86_p(gx1, gy1, 0), _f86_p(gx0, gy1, 0)]
+    s.append('<defs><clipPath id="w86-clip"><polygon points="%s"/></clipPath></defs>'
+             % " ".join("%.1f,%.1f" % p for p in quad))
+    s.append('<polygon points="%s" fill="#eef5fa" stroke="#3a4750" stroke-width="1.4"/>'
+             % " ".join("%.1f,%.1f" % p for p in quad))
+    # 地面淡影（不同时刻，裁在地面内）
+    s.append('<g stroke="#b8c4cc" stroke-width="1.2" clip-path="url(#w86-clip)">')
+    import math as _m
+    for i in range(8):
+        th = i * 45.0
+        c = _f86_p(F86_L * _m.cos(_m.radians(th)),
+                   F86_L * _m.sin(_m.radians(th)), 0)
+        s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>'
+                 % (F86_OX, F86_OY, c[0], c[1]))
+    s.append('</g>')
+    # 当前影子
+    s.append('<line id="w86-cb" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" '
+             'stroke="#1a6f6a" stroke-width="2.1"/>' % (F86_OX, F86_OY, F86_OX + 100, F86_OY))
+    # 旗杆
+    ax, ay = _f86_p(0, 0, F86_H)
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#e5007d" '
+             'stroke-width="2.4"/>' % (F86_OX, F86_OY, ax, ay))
+    # B 处的空间直角标记（由 AB 与 BC 张成）
+    s.append('<polyline id="w86-rt" points="" fill="none" stroke="#c2185b" stroke-width="1.4"/>')
+    # 端点与标签
+    s.append('<circle cx="%.1f" cy="%.1f" r="2.6" fill="#e5007d"/>' % (F86_OX, F86_OY))
+    s.append('<g font-family="Times New Roman,serif" font-size="17" font-style="italic" '
+             'fill="#111" stroke="#fff" stroke-width="2.6" paint-order="stroke">')
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle">A</text>' % (ax, ay - 8))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle">B</text>'
+             % (F86_OX + 2, F86_OY + 20))
+    s.append('<text id="w86-cl" x="0" y="0" text-anchor="middle">C</text>')
+    s.append('</g>')
+    s.append('</svg>')
+
+    s.append('<div class="w86a-in" style="margin:.35em 0 0;font-size:.85em;color:#333;'
+             'line-height:1.65">')
+    s.append('<div id="w86-out" style="text-align:center"></div>')
+    s.append('<label style="display:flex;align-items:center;gap:.5em;margin:.2em 0 0">'
+             '<span style="flex:0 0 auto">\u592a\u9633\u65b9\u4f4d</span>'
+             '<input id="w86-r" type="range" min="0" max="360" step="5" value="20" '
+             'style="flex:1;min-width:0;vertical-align:middle;accent-color:#1a6f6a">'
+             '</label>')
+    s.append('<p style="margin:.3em 0 0;color:#5b6670;font-size:.94em;line-height:1.6">'
+             '\u659c\u89c6\u56fe\u91cc\u8fd9\u4e24\u6761\u7ebf\u770b\u4e0a\u53bb\u4e0d\u4e00'
+             '\u5b9a\u6210\u76f4\u89d2 \u2014\u2014 \u8fd9\u8bf4\u660e\u201c\u5782\u76f4\u201d'
+             '\u662f\u7a7a\u95f4\u4e2d\u7684\u5173\u7cfb\uff1bB \u5904\u7684\u5c0f\u6846\u662f'
+             '\u7531 AB \u4e0e BC \u5f20\u6210\u7684\u76f4\u89d2\u6807\u8bb0\u3002</p>')
+    s.append('</div></div>')
+    return "".join(s)
+
+
+W86A_JS = r"""
+(function () {
+  var OX = 203, OY = 190, S = 62, KX = 0.45, KY = 0.32, H = 2.2, L = 1.6, RT = 0.36;
+  Array.prototype.forEach.call(document.querySelectorAll('.w86a'), function (box) {
+    var cb = box.querySelector('#w86-cb'), rt = box.querySelector('#w86-rt'),
+        cl = box.querySelector('#w86-cl'), out = box.querySelector('#w86-out'),
+        rg = box.querySelector('#w86-r');
+    function P(x, y, z) { return [OX + (x + KX * y) * S, OY - (z + KY * y) * S]; }
+    function draw() {
+      var th = parseFloat(rg.value) * Math.PI / 180,
+          ux = Math.cos(th), uy = Math.sin(th),
+          c = P(L * ux, L * uy, 0),
+          // 直角标记：B → 沿 AB 上行 RT → 再沿 BC 平移 RT → 回到 B 沿 BC 的 RT 处
+          p1 = P(0, 0, RT),
+          p2 = P(RT * ux, RT * uy, RT),
+          p3 = P(RT * ux, RT * uy, 0);
+      cb.setAttribute('x2', c[0].toFixed(1));
+      cb.setAttribute('y2', c[1].toFixed(1));
+      rt.setAttribute('points', [[OX, OY], p1, p2, p3].map(function (q) {
+        return q[0].toFixed(1) + ',' + q[1].toFixed(1);
+      }).join(' '));
+      cl.setAttribute('x', (c[0] + 12 * ux).toFixed(1));
+      cl.setAttribute('y', (c[1] + 14 * uy + 4).toFixed(1));
+      out.innerHTML = '<i>\u03b8</i> = ' + rg.value +
+        '\u00b0\uff1a\u5f71\u5b50\u5728\u5730\u9762\u5185\u7ed5 B \u8f6c\uff0c' +
+        'AB \u4e0e BC \u59cb\u7ec8\u5782\u76f4\uff08\u7a7a\u95f4\u4e2d 90\u00b0\uff09';
+    }
+    rg.addEventListener('input', draw);
+    draw();
+  });
+})();
+"""
+
+W86A_PRINT_CSS = "@media print{.w86a input{display:none!important}}"
+
 
 
 

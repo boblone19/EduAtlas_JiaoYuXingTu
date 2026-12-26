@@ -5773,7 +5773,11 @@ def _reshape_862(blocks):
          "形象．")
 
     box_open("observe", "观察")
-    inband(156, 386, 246, 528, 349, "s86-8.png", BLUE, "图 8.6-8", 240)
+    from hs_widgets import w86a, W86A_JS, W86A_PRINT_CSS
+    out.append('<figure class="fig" style="width:82%;margin:0 auto .1em">' + w86a()
+               + '<p class="figcap">图 8.6-8（可拖动「太阳方位」，看影子在地面上转）</p></figure>')
+    out.append('<style>%s</style>' % W86A_PRINT_CSS)
+    out.append('<script>%s</script>' % W86A_JS)
     out.append(f'<p>如图8.6-8，在阳光下观察直立于地面的旗杆{it("AB")}及它在地面的影子'
                f'{it("BC")}．随着时间的变化，影子{it("BC")}的位置在不断地变化，旗杆所在'
                f'直线{it("AB")}与其影子{it("BC")}所在直线是否保持垂直？</p>')
