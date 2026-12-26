@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>体积和体积单位 · 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  .hint { font-size: 12px; color: #94a3b8; }
+  @media (max-width: 900px) { .titlebar .sub, .hint { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .bd-formula { font-size: 30px; font-weight: 800; fill: #0f766e; }
+  .bd-formula-sm { font-size: 21px; font-weight: 800; fill: #0f766e; }
+  .bd-step { font-size: 14.5px; fill: #475569; }
+  .bd-btn rect { fill: #fff; stroke: #0f766e; stroke-width: 2; cursor: pointer; }
+  .bd-btn text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .bd-btn:hover rect { fill: #ccfbf1; }
+  .bd-chip rect { fill: #e6f7f4; stroke: #5eead4; stroke-width: 1.5; }
+  .bd-chip text { fill: #0f766e; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .bd-chip.active rect { fill: #0f766e; stroke: #0f766e; }
+  .bd-chip.active text { fill: #fff; }
+  .bd-cup { fill: rgba(255,255,255,.55); stroke: #7fa8d8; stroke-width: 4; }
+  .bd-water { fill: #57a8e8; opacity: .62; }
+  .bd-stone { fill: #8a8f98; stroke: #6b7280; stroke-width: 1.5; }
+  .bd-cup-label { font-size: 16px; font-weight: 700; fill: #334155; text-anchor: middle; }
+  .bd-arrow { stroke: #0f766e; stroke-width: 3; fill: none; marker-end: url(#bd-arrow); }
+  .bd-iso-top { fill: #d9f3ee; stroke: #0f766e; stroke-width: 1.4; }
+  .bd-iso-left { fill: #bfe8e1; stroke: #0f766e; stroke-width: 1.4; }
+  .bd-iso-right { fill: #9fd9cf; stroke: #0f766e; stroke-width: 1.4; }
+  .bd-iso-hi { stroke: #f59e0b !important; stroke-width: 3 !important; }
+  .bd-iso-hi-top { fill: #fde68a !important; }
+  .bd-iso-hi-left { fill: #fcd34d !important; }
+  .bd-iso-hi-right { fill: #fbbf24 !important; }
+  .bd-cub-face { stroke: #5b8def; stroke-width: 1.6; }
+  .bd-cub-grid { stroke: #9db8ec; stroke-width: 1; }
+  .bd-dim { stroke: #b45309; stroke-width: 1.6; fill: none; }
+  .bd-dim-text { font-size: 16px; font-weight: 800; fill: #b45309; text-anchor: middle; }
+  .bd-unit-name { font-size: 18px; font-weight: 800; fill: #1f2d3d; }
+  .bd-unit-desc { font-size: 13.5px; fill: #64748b; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">体</span>
+    <h1>体积和体积单位</h1>
+    <span class="sub">五年级下册 · 第三单元 · 长方体和正方体的体积</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 3.3</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 体积是什么</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 单位与数方块</button>
+        <button type="button" data-scene="2" aria-pressed="false">③ 体积公式</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s1">
+      <span class="ctrl-label">石头</span>
+      <div class="seg" id="size-seg">
+        <button type="button" data-size="s" aria-pressed="true">小石块</button>
+        <button type="button" data-size="l" aria-pressed="false">大石块</button>
+      </div>
+      <button type="button" class="btn primary" id="s1-next">下一步</button>
+    </div>
+    <div class="ctrl-group" id="ctrl-s2" hidden>
+      <button type="button" class="btn primary" id="s2-count">数下一个</button>
+      <button type="button" class="btn" id="s2-zero">重新数</button>
+    </div>
+    <div class="ctrl-group" id="ctrl-s3" hidden>
+      <span class="ctrl-label">形体</span>
+      <div class="seg" id="mode-seg">
+        <button type="button" data-mode="box" aria-pressed="true">长方体</button>
+        <button type="button" data-mode="cube" aria-pressed="false">正方体</button>
+      </div>
+    </div>
+    <button type="button" class="btn" id="reset">重置</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '体积互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  // 箭头定义
+  var defs0 = svgEl('defs', {});
+  defs0.appendChild(svgEl('marker', { id: 'bd-arrow', markerWidth: 10, markerHeight: 10, refX: 8, refY: 3, orient: 'auto', markerUnits: 'strokeWidth' }, null,
+    null));
+  // marker 内部 path
+  var marker = defs0.querySelector('#bd-arrow');
+  marker.appendChild(svgEl('path', { d: 'M0,0 L8,3 L0,6 Z', fill: '#0f766e' }));
+  scene.appendChild(defs0);
+
+  var INK = '#1f2d3d';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls) { return svgEl('rect', { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' }); }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function chip(x, y, w, label, active, dataAttr, dataVal) {
+    var ca = { class: 'bd-chip' + (active ? ' active' : '') };
+    ca['data-' + dataAttr] = dataVal;
+    var g = svgEl('g', ca);
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: 40, rx: 10 }));
+    g.appendChild(text(x + w / 2, y + 20, label, '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+    return g;
+  }
+  function svgBtn(x, y, w, h, label, attr, val) {
+    var ba = { class: 'bd-btn' };
+    ba['data-' + attr] = val;
+    var g = svgEl('g', ba);
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 10 }));
+    g.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central' }));
+    return g;
+  }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  /* ---------- 投影 ---------- */
+  // 等轴测（场景②小方块）
+  function isoP(ox, oy, u) {
+    return function (i, j, k) { return [ox + (i - j) * u * 0.866, oy + (i + j) * u * 0.5 - k * u]; };
+  }
+  // 只画暴露的三个可见面（y+、x+、z+），与相邻方块贴合的内部面不画
+  function voxelFaces(g, P, x, y, z, occ, hi) {
+    function has(a, b, c) { return !!occ[a + ',' + b + ',' + c]; }
+    var faces = [];
+    if (!has(x, y + 1, z)) faces.push({ hc: 'left', pts: [P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)] });
+    if (!has(x + 1, y, z)) faces.push({ hc: 'right', pts: [P(x + 1, y, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x + 1, y, z + 1)] });
+    if (!has(x, y, z + 1)) faces.push({ hc: 'top', pts: [P(x, y, z + 1), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)] });
+    faces.forEach(function (f) {
+      var cls = 'bd-iso-' + f.hc + (hi ? ' bd-iso-hi bd-iso-hi-' + f.hc : '');
+      g.appendChild(svgEl('polygon', {
+        points: f.pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '),
+        class: cls
+      }));
+    });
+  }
+  // 斜二测（场景③长方体）
+  function cabP(ox, oy, u) {
+    return function (i, j, k) { return [ox + (i + j * 0.5) * u, oy - k * u - j * 0.5 * u]; };
+  }
+
+  /* ================= 状态 ================= */
+  var INIT = { scene: 0, s1size: 's', s1step: 0, geo: 0, counted: 0, s3mode: 'box', c: 6, r: 5, h: 4, a: 5 };
+  var state = JSON.parse(JSON.stringify(INIT));
+
+  var GEOS = [
+    { name: '图①', vox: (function () { var v = []; for (var x = 0; x < 3; x++) for (var y = 0; y < 2; y++) for (var z = 0; z < 2; z++) v.push([x, y, z]); return v; })() },
+    { name: '图②', vox: (function () { var v = []; for (var x = 0; x < 4; x++) for (var y = 0; y < 2; y++) v.push([x, y, 0]); return v; })() },
+    { name: '图③', vox: [[0,0,0],[1,0,0],[2,0,0],[3,0,0],[0,1,0],[0,0,1],[2,0,1]] },
+    { name: '图④', vox: [[0,0,0],[1,0,0],[2,0,0],[1,1,0],[1,0,1]] }
+  ];
+
+  /* ================= 骨架 ================= */
+  function render() {
+    view.textContent = '';
+    if (state.scene === 0) drawS1();
+    else if (state.scene === 1) drawS2();
+    else drawS3();
+    syncControls();
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 66, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 100, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+
+  /* ================= 场景① ================= */
+  function cupPath(cx, topY, botY, ht, hb) {
+    return 'M' + (cx - ht) + ',' + topY + ' L' + (cx - hb) + ',' + botY +
+      ' L' + (cx + hb) + ',' + botY + ' L' + (cx + ht) + ',' + topY;
+  }
+  function drawCup(g, cx, topY, botY, waterFrac, withStone, stoneSize, clipId) {
+    var ht = 78, hb = 60;
+    var defs = svgEl('defs', {});
+    var clip = svgEl('clipPath', { id: clipId });
+    clip.appendChild(svgEl('path', { d: cupPath(cx, topY, botY, ht, hb) + ' Z' }));
+    defs.appendChild(clip);
+    g.appendChild(defs);
+    g.appendChild(svgEl('path', { d: cupPath(cx, topY, botY, ht, hb) + ' Z', fill: '#f4f9ff' }));
+    if (withStone) {
+      var sr = stoneSize === 'l' ? 42 : 27, sy = botY - sr * 0.7;
+      g.appendChild(svgEl('path', { class: 'bd-stone', d:
+        'M' + (cx - sr) + ',' + sy + ' q' + (sr * 0.2) + ',' + (-sr * 1.1) + ' ' + (sr * 1.05) + ',' + (-sr * 0.95) +
+        ' q' + (sr * 1.1) + ',' + (-sr * 0.1) + ' ' + (sr * 1.0) + ',' + (sr * 0.85) +
+        ' q' + (-sr * 0.2) + ',' + (sr * 0.9) + ' ' + (-sr * 1.1) + ',' + (sr * 0.8) +
+        ' q' + (-sr * 1.0) + ',' + (-sr * 0.05) + ' ' + (-sr * 0.95) + ',' + (-sr * 0.7) + ' Z' }));
+    }
+    if (waterFrac > 0) {
+      var innerH = botY - topY - 14, wy = botY - 7 - waterFrac * innerH;
+      var wg = svgEl('g', { 'clip-path': 'url(#' + clipId + ')' });
+      wg.appendChild(svgEl('rect', { x: cx - ht - 4, y: wy, width: ht * 2 + 8, height: botY - wy + 6, class: 'bd-water' }));
+      wg.appendChild(svgEl('line', { x1: cx - ht, y1: wy, x2: cx + ht, y2: wy, stroke: '#2f8fd6', 'stroke-width': 2 }));
+      g.appendChild(wg);
+    }
+    g.appendChild(svgEl('path', { d: cupPath(cx, topY, botY, ht, hb), class: 'bd-cup', fill: 'none' }));
+  }
+  function drawS1() {
+    leftCard('① 体积是什么：石头占了空间', '做一做“乌鸦喝水”实验：观察放入石头前后，水的变化。');
+    var g = view;
+    g.appendChild(mrect(80, 128, 840, 452, 16));
+    g.appendChild(text(108, 166, '实验观察', 'bd-kicker'));
+    var stepTxt = [
+      '第 1 步：两个同样大的杯子，左杯装满水，右杯是空的。',
+      '第 2 步：把一块石头放进右边的空杯里（石头占了一部分空间）。',
+      '第 3 步：把左杯的水倒入右杯，看看右杯还能装下多少水。'
+    ];
+    g.appendChild(text(108, 196, stepTxt[state.s1step], 'bd-step'));
+
+    var topY = 232, botY = 492;
+    var lf, rf;
+    if (state.s1step === 2) {
+      if (state.s1size === 'l') { lf = 0.36; rf = 0.50; } else { lf = 0.18; rf = 0.66; }
+    } else { lf = 1.0; rf = 0; }
+    var rStone = state.s1step >= 1;
+    drawCup(g, 300, topY, botY, lf, false, null, 'clipL');
+    drawCup(g, 650, topY, botY, rf, rStone, state.s1size, 'clipR');
+    g.appendChild(text(300, 528, state.s1step === 2 ? '左杯：还剩一些水' : '左杯：满杯水', 'bd-cup-label'));
+    g.appendChild(text(650, 528, state.s1step >= 1 ? '右杯：石头 + 水' : '右杯：空杯', 'bd-cup-label'));
+
+    if (state.s1step === 2) {
+      g.appendChild(svgEl('path', { class: 'bd-arrow', d: 'M392,330 L556,330' }));
+      g.appendChild(text(474, 312, '倒入', 'bd-small', { anchor: 'middle' }));
+    } else {
+      g.appendChild(text(474, 372, '→', '', { size: 40, anchor: 'middle', fill: '#94a3b8' }));
+    }
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    var explain;
+    if (state.s1step === 0) explain = ['两个杯子同样大。左杯装满水，右杯空空的。', '想一想：如果把水倒进右杯，会怎样？'];
+    else if (state.s1step === 1) explain = ['石头放进杯子，它要占掉杯子里的一部分空间。', '这部分空间被石头占了，水就不能再待在那里。'];
+    else if (state.s1size === 's') explain = ['小石块占的空间小，右杯里的水面较高，左杯还剩一些水。', '石头占了一部分空间，水就剩下了。'];
+    else explain = ['大石块占的空间大，右杯里的水面更低，左杯剩下的水更多。', '石头越大，占的空间越大，剩下的水越多。'];
+    explain.forEach(function (s, i) { g.appendChild(text(108, 640 + i * 30, s, 'bd-text')); });
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '物体所占空间的大小，叫作物体的体积。', 'bd-formula-sm'));
+    g.appendChild(text(108, 802, '洗衣机、电饭锅、手机，谁的体积最大？谁最小？', 'bd-small'));
+
+    var r = rightCard();
+    r.appendChild(text(1016, 66, '核心概念', 'bd-kicker'));
+    r.appendChild(mrect(1016, 84, 508, 150, 16));
+    r.appendChild(text(1040, 124, '什么是体积？', 'bd-card-title', { size: 19 }));
+    r.appendChild(para(1040, 158, '物体所占空间的大小叫作物体的体积。石头、水、杯子都占有一定的空间。', 460, 'bd-text', 16, 27));
+
+    r.appendChild(text(1016, 282, '比一比：谁占的空间大', 'bd-kicker'));
+    var items = [['洗衣机', 150, '#94a3b8', '体积最大'], ['电饭锅', 96, '#60a5fa', '体积居中'], ['手机', 44, '#f59e0b', '体积最小']];
+    items.forEach(function (it, i) {
+      var yy = 312 + i * 104;
+      r.appendChild(svgEl('rect', { x: 1040, y: yy + 30 - it[1] * 0.28, width: 70, height: it[1] * 0.56, rx: 8, fill: it[2], opacity: .85 }));
+      r.appendChild(text(1130, yy + 44, it[0], 'bd-unit-name'));
+      r.appendChild(text(1130, yy + 70, it[3], 'bd-small'));
+    });
+
+    r.appendChild(mrect(1016, 640, 508, 180, 16, 'bd-panel'));
+    r.appendChild(text(1040, 678, '实验结论', 'bd-kicker'));
+    r.appendChild(para(1040, 712, '石头占了一部分空间，水就剩下了；石头越大，占的空间越大，剩下的水越多。', 460, 'bd-text', 15.5, 27));
+  }
+
+  /* ================= 场景② ================= */
+  function drawUnitCube(g, cx, cy, u) {
+    var P = isoP(cx, cy, u);
+    voxelFaces(g, P, 0, 0, 0, { '0,0,0': true }, false);
+  }
+  function drawS2() {
+    leftCard('② 体积单位与数一数', '常用体积单位：立方厘米 cm³、立方分米 dm³、立方米 m³。');
+    var g = view;
+    g.appendChild(mrect(80, 128, 840, 452, 16));
+
+    GEOS.forEach(function (geo, i) {
+      g.appendChild(chip(104 + i * 200, 148, 184, geo.name + ' · ' + geo.vox.length + ' 个', state.geo === i, 'geo', i));
+    });
+
+    var geo = GEOS[state.geo];
+    var maxX = 0, maxY = 0, maxZ = 0;
+    geo.vox.forEach(function (v) { maxX = Math.max(maxX, v[0] + 1); maxY = Math.max(maxY, v[1] + 1); maxZ = Math.max(maxZ, v[2] + 1); });
+    var factorH = maxZ + (maxX + maxY) / 2, factorW = (maxX + maxY) * 0.866;
+    var u = Math.min(285 / factorH, 780 / factorW, 66);
+    var ox = 490 - (maxX - maxY) * u * 0.433;
+    var oy = 205 + maxZ * u;
+    var P = isoP(ox, oy, u);
+    var occ = {};
+    geo.vox.forEach(function (v) { occ[v[0] + ',' + v[1] + ',' + v[2]] = true; });
+    // 绘制顺序：从远到近（保证遮挡）；计数顺序：先底层(z)、再按行(y)、列(x)，方便分层数
+    var drawOrder = geo.vox.slice().sort(function (a, b) { return (a[0] + a[1] + a[2] * 1.2) - (b[0] + b[1] + b[2] * 1.2); });
+    var countRank = {};
+    geo.vox.slice().sort(function (a, b) { return (a[2] - b[2]) || (a[1] - b[1]) || (a[0] - b[0]); })
+      .forEach(function (v, i) { countRank[v[0] + ',' + v[1] + ',' + v[2]] = i; });
+    drawOrder.forEach(function (v) {
+      var hi = countRank[v[0] + ',' + v[1] + ',' + v[2]] < state.counted;
+      voxelFaces(g, P, v[0], v[1], v[2], occ, hi);
+    });
+
+    var n = geo.vox.length;
+    g.appendChild(mrect(104, 500, 792, 58, 12, 'bd-panel'));
+    if (state.counted === 0) {
+      g.appendChild(text(128, 536, '点下方“数下一个”，或直接数出小正方体的个数。', 'bd-text'));
+    } else if (state.counted < n) {
+      g.appendChild(text(128, 536, '已经数出 ' + state.counted + ' 个，继续数……', 'bd-text'));
+    } else {
+      g.appendChild(text(128, 536, '一共有 ' + n + ' 个棱长 1 cm 的小正方体，体积就是 ' + n + ' cm³。', 'bd-formula-sm'));
+    }
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    g.appendChild(text(108, 638, '怎样数又对又快？', 'bd-kicker'));
+    g.appendChild(para(108, 670, '可以分层数：先数底层有几个，再数上层有几个；也可以按“每行几个、有几行”来数。每个小正方体的体积都是 1 cm³，有几个，体积就是几立方厘米。', 790, 'bd-text', 15.5, 27));
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '棱长 1 cm 的正方体，体积是 1 cm³；棱长 1 dm 的是 1 dm³；棱长 1 m 的是 1 m³。', 'bd-text', { size: 16 }));
+    g.appendChild(text(108, 802, '1 cm³ 大约是指尖的大小，1 dm³ 接近一个粉笔盒，3 根 1 m 木条可围出 1 m³ 的空间。', 'bd-small'));
+
+    var r = rightCard();
+    r.appendChild(text(1016, 66, '认识体积单位', 'bd-kicker'));
+    var units = [
+      { u: 30, name: '1 立方厘米 cm³', d1: '棱长 1 cm 的正方体', d2: '约一个手指尖' },
+      { u: 44, name: '1 立方分米 dm³', d1: '棱长 1 dm 的正方体', d2: '接近一个粉笔盒' },
+      { u: 58, name: '1 立方米 m³', d1: '棱长 1 m 的正方体', d2: '3 根 1 m 木条围出空间' }
+    ];
+    units.forEach(function (un, i) {
+      var cy0 = 92 + i * 232;
+      r.appendChild(mrect(1016, cy0, 508, 214, 16));
+      drawUnitCube(r, 1110, cy0 + 104, un.u);
+      r.appendChild(text(1210, cy0 + 72, un.name, 'bd-unit-name'));
+      r.appendChild(text(1210, cy0 + 106, un.d1, 'bd-unit-desc'));
+      r.appendChild(text(1210, cy0 + 132, un.d2, 'bd-unit-desc'));
+    });
+  }
+
+  /* ================= 场景③ ================= */
+  function drawCuboid(g, P, c, r, h) {
+    function poly(pts, fill) {
+      g.appendChild(svgEl('polygon', { points: pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), fill: fill, class: 'bd-cub-face' }));
+    }
+    var A = P(0,0,0), B = P(c,0,0), C = P(c,r,0), D = P(0,r,0);
+    var E = P(0,0,h), F = P(c,0,h), G = P(c,r,h), H = P(0,r,h);
+    poly([A, B, F, E], '#eaf2ff');
+    poly([B, C, G, F], '#d3e3fd');
+    poly([E, F, G, H], '#f4f8ff');
+    var i, k, j, p1, p2;
+    for (i = 1; i < c; i++) { p1 = P(i,0,0); p2 = P(i,0,h); g.appendChild(svgEl('line', { x1:p1[0], y1:p1[1], x2:p2[0], y2:p2[1], class:'bd-cub-grid' })); }
+    for (k = 1; k < h; k++) { p1 = P(0,0,k); p2 = P(c,0,k); g.appendChild(svgEl('line', { x1:p1[0], y1:p1[1], x2:p2[0], y2:p2[1], class:'bd-cub-grid' })); }
+    for (j = 1; j < r; j++) { p1 = P(c,j,0); p2 = P(c,j,h); g.appendChild(svgEl('line', { x1:p1[0], y1:p1[1], x2:p2[0], y2:p2[1], class:'bd-cub-grid' })); }
+    for (k = 1; k < h; k++) { p1 = P(c,0,k); p2 = P(c,r,k); g.appendChild(svgEl('line', { x1:p1[0], y1:p1[1], x2:p2[0], y2:p2[1], class:'bd-cub-grid' })); }
+    for (i = 1; i < c; i++) { p1 = P(i,0,h); p2 = P(i,r,h); g.appendChild(svgEl('line', { x1:p1[0], y1:p1[1], x2:p2[0], y2:p2[1], class:'bd-cub-grid' })); }
+    for (j = 1; j < r; j++) { p1 = P(0,j,h); p2 = P(c,j,h); g.appendChild(svgEl('line', { x1:p1[0], y1:p1[1], x2:p2[0], y2:p2[1], class:'bd-cub-grid' })); }
+    [[A,B],[B,C],[C,D],[D,A],[E,F],[F,G],[G,H],[H,E],[A,E],[B,F],[C,G],[D,H]].forEach(function (s) {
+      g.appendChild(svgEl('line', { x1:s[0][0], y1:s[0][1], x2:s[1][0], y2:s[1][1], stroke:'#2f6fed', 'stroke-width':2.4 }));
+    });
+    var mc = P(c/2, 0, 0);
+    g.appendChild(svgEl('line', { x1:mc[0]-6, y1:mc[1]+18, x2:mc[0]+6, y2:mc[1]+18, class:'bd-dim' }));
+    g.appendChild(text(mc[0], mc[1] + 40, '长 a = ' + c + ' cm', 'bd-dim-text'));
+    var mh = P(0, 0, h/2);
+    g.appendChild(text(mh[0] - 14, mh[1], '高 h=' + h, 'bd-dim-text', { anchor: 'end' }));
+    var mb = P(c, r/2, 0);
+    g.appendChild(text(mb[0] + 20, mb[1] + 22, '宽 b=' + r, 'bd-dim-text', { anchor: 'start' }));
+  }
+  function dimRow(g, x, y, label, val, dim) {
+    g.appendChild(text(x, y + 22, label, 'bd-unit-name', { size: 17 }));
+    g.appendChild(svgBtn(x + 150, y, 40, 38, '−', 'dim', dim + ':minus'));
+    g.appendChild(text(x + 210, y + 20, String(val), 'bd-formula-sm', { anchor: 'middle' }));
+    g.appendChild(svgBtn(x + 236, y, 40, 38, '＋', 'dim', dim + ':plus'));
+  }
+  function drawS3() {
+    leftCard('③ 长方体的体积怎么算', '用 1 cm³ 的小正方体摆成长方体：每行几个、有几行、摆几层。');
+    var g = view;
+    g.appendChild(mrect(80, 128, 840, 452, 16));
+
+    var isCube = state.s3mode === 'cube';
+    var c = isCube ? state.a : state.c, r = isCube ? state.a : state.r, h = isCube ? state.a : state.h;
+    var factorW = c + r * 0.5, factorH = h + r * 0.5;
+    var u = Math.min(380 / factorW, 308 / factorH, 56);
+    var ox = 130, oy = 498;
+    var P = cabP(ox, oy, u);
+    drawCuboid(g, P, c, r, h);
+
+    g.appendChild(mrect(556, 152, 340, 300, 14));
+    g.appendChild(text(580, 190, isCube ? '正方体棱长' : '调整长、宽、高', 'bd-kicker'));
+    if (isCube) {
+      dimRow(g, 580, 214, '棱长 a', state.a, 'a');
+      g.appendChild(text(580, 300, '长 = 宽 = 高 = a', 'bd-small'));
+    } else {
+      dimRow(g, 580, 210, '长 a', state.c, 'c');
+      dimRow(g, 580, 272, '宽 b', state.r, 'r');
+      dimRow(g, 580, 334, '高 h', state.h, 'h');
+    }
+    var total = c * r * h;
+    g.appendChild(mrect(580, 392, 292, 44, 10, 'bd-panel'));
+    g.appendChild(text(726, 421, '小正方体总数 ' + total + ' 个', 'bd-formula-sm', { anchor: 'middle', size: 19 }));
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    if (isCube) {
+      g.appendChild(text(108, 644, 'V = a · a · a = a³', 'bd-formula'));
+      g.appendChild(para(108, 682, 'a³ 读作“a 的立方”，表示 3 个 a 相乘；本例 a = ' + state.a + '，V = ' + state.a + '³ = ' + total + ' cm³。', 790, 'bd-text', 16, 26));
+    } else {
+      g.appendChild(text(108, 644, 'V = a × b × h = ' + c + ' × ' + r + ' × ' + h + ' = ' + total + ' cm³', 'bd-formula'));
+      g.appendChild(para(108, 682, '每层 ' + (c * r) + ' 个，有 ' + h + ' 层，一共 ' + c + ' × ' + r + ' × ' + h + ' = ' + total + ' 个。', 790, 'bd-text', 16, 26));
+    }
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '长方体（或正方体）的体积 = 底面积 × 高，即 V = S h。', 'bd-formula-sm'));
+    g.appendChild(text(108, 802, '正方体是特殊的长方体；a³ 与 3a 不同，例如 4³ = 64，而 4×3 = 12。', 'bd-small'));
+
+    var rr = rightCard();
+    rr.appendChild(text(1016, 66, '体积公式', 'bd-kicker'));
+    rr.appendChild(mrect(1016, 84, 508, 128, 16));
+    rr.appendChild(text(1040, 124, '长方体', 'bd-unit-name'));
+    rr.appendChild(text(1040, 172, 'V = a b h', 'bd-formula'));
+    rr.appendChild(text(1250, 170, '长 × 宽 × 高', 'bd-small'));
+
+    rr.appendChild(mrect(1016, 228, 508, 128, 16));
+    rr.appendChild(text(1040, 268, '正方体', 'bd-unit-name'));
+    rr.appendChild(text(1040, 316, 'V = a³', 'bd-formula'));
+    rr.appendChild(text(1250, 314, '棱长 × 棱长 × 棱长', 'bd-small'));
+
+    rr.appendChild(mrect(1016, 372, 508, 116, 16));
+    rr.appendChild(text(1040, 410, '统一写法', 'bd-unit-name'));
+    rr.appendChild(text(1040, 456, 'V = S h', 'bd-formula'));
+    rr.appendChild(text(1250, 454, '底面积 × 高', 'bd-small'));
+
+    rr.appendChild(text(1016, 536, '教材例题', 'bd-kicker'));
+    rr.appendChild(mrect(1016, 552, 508, 120, 16, 'bd-panel'));
+    rr.appendChild(text(1040, 590, '保温箱：6×5×4', 'bd-text', { weight: 700 }));
+    rr.appendChild(text(1040, 624, 'V = 6×5×4 = 120 dm³', 'bd-formula-sm'));
+    rr.appendChild(mrect(1016, 688, 508, 120, 16, 'bd-panel'));
+    rr.appendChild(text(1040, 726, '正方体保温箱：棱长 5', 'bd-text', { weight: 700 }));
+    rr.appendChild(text(1040, 760, 'V = 5³ = 5×5×5 = 125 dm³', 'bd-formula-sm'));
+  }
+
+  /* ================= 控件 ================= */
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    document.getElementById('ctrl-s1').hidden = state.scene !== 0;
+    document.getElementById('ctrl-s2').hidden = state.scene !== 1;
+    document.getElementById('ctrl-s3').hidden = state.scene !== 2;
+    document.querySelectorAll('#size-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.size === state.s1size));
+    });
+    document.querySelectorAll('#mode-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === state.s3mode));
+    });
+    var rd = document.getElementById('readout');
+    if (state.scene === 0) rd.innerHTML = '实验：' + ['初始', '放入石头', '倒水'][state.s1step] + ' · ' + (state.s1size === 's' ? '小石块' : '大石块');
+    else if (state.scene === 1) rd.innerHTML = '几何体 ' + GEOS[state.geo].name + ' · 已数 <b>' + state.counted + '</b>/' + GEOS[state.geo].vox.length;
+    else rd.innerHTML = state.s3mode === 'box' ? ('长方体 ' + state.c + '×' + state.r + '×' + state.h + ' = <b>' + (state.c * state.r * state.h) + '</b> cm³') : ('正方体 a=' + state.a + '，a³=<b>' + (state.a * state.a * state.a) + '</b>');
+    document.getElementById('s1-next').textContent = state.s1step >= 2 ? '重新实验' : '下一步';
+    document.getElementById('s2-count').disabled = state.counted >= GEOS[state.geo].vox.length;
+  }
+
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('size-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-size]'); if (!b) return;
+    state.s1size = b.dataset.size; state.s1step = 0; render();
+  });
+  document.getElementById('mode-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-mode]'); if (!b) return;
+    state.s3mode = b.dataset.mode; render();
+  });
+  document.getElementById('s1-next').addEventListener('click', function () {
+    if (state.s1step >= 2) state.s1step = 0; else state.s1step++;
+    render();
+  });
+  document.getElementById('s2-count').addEventListener('click', function () {
+    var n = GEOS[state.geo].vox.length;
+    if (state.counted < n) state.counted++;
+    render();
+  });
+  document.getElementById('s2-zero').addEventListener('click', function () { state.counted = 0; render(); });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT));
+    render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var chipEl = e.target.closest('[data-geo]');
+    if (chipEl) { state.geo = +chipEl.dataset.geo; state.counted = 0; render(); return; }
+    var dimEl = e.target.closest('[data-dim]');
+    if (dimEl) {
+      var parts = dimEl.dataset.dim.split(':'), dim = parts[0], op = parts[1];
+      if (state.s3mode === 'cube') {
+        state.a = clamp(state.a + (op === 'plus' ? 1 : -1), 1, 6);
+      } else {
+        state[dim] = clamp(state[dim] + (op === 'plus' ? 1 : -1), 1, 6);
+      }
+      render();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.scene < 2) { state.scene++; render(); }
+    if (e.key === 'ArrowLeft' && state.scene > 0) { state.scene--; render(); }
+  });
+
+  render();
+
+  // ?back=../节页.html 时显示返回按钮（站内相对路径）
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略不支持 URLSearchParams 的环境 */ }
+})();
+</script>
+</body>
+</html>
