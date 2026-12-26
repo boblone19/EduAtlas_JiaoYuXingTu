@@ -413,8 +413,10 @@ def _sub(ox, oy, w, h, xlim, ylim, xt, yt, pts, fill="#d81b60", r=3.2, fs=15,
 def _wrap(w, h, body, bg="#fff"):
     # width/height 必须写上：只给 viewBox 时 <img> 没有固有尺寸，页面的
     # `.fig img{max-width:100%;height:auto}` 会把高度按浏览器默认的 2:1 算，图被压扁。
+    # bg 传 None/"" 时不画底：浮在带底色提示框里的插图不能糊一块白矩形。
+    rect = ('<rect width="%d" height="%d" fill="%s"/>' % (w, h, bg)) if bg else ""
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img">'
-            '<rect width="%d" height="%d" fill="%s"/>%s</svg>' % (w, h, w, h, w, h, bg, body))
+            '%s%s</svg>' % (w, h, w, h, rect, body))
 
 
 def _cloud(n, xlim, ylim, slope, seed, noise=0.28, lo=None, hi=None):
@@ -865,9 +867,9 @@ def e312b() -> str:
     s = [_axes13(2.78, 2.0), _ell13(a, b)]
     for p in ((-a, 0), (a, 0), (0, b), (0, -b)):
         s.append(_dot13(p))
-    s.append(_mtxt("A", "1", CX13 - a * S13 - 18, CY13 + 30))
-    s.append(_mtxt("A", "2", CX13 + a * S13 + 20, CY13 + 30))
-    s.append(_mtxt("B", "2", CX13 + 18, CY13 - b * S13 - 12))
+    s.append(_mtxt("A", "1", CX13 - a * S13 - 14, CY13 - 12, fs=25))
+    s.append(_mtxt("A", "2", CX13 + a * S13 + 16, CY13 - 12, fs=25))
+    s.append(_mtxt("B", "2", CX13 + 26, CY13 - b * S13 - 12))
     s.append(_mtxt("B", "1", CX13 + 4, CY13 + b * S13 + 32))
     return _wrap(480, 352, "".join(s))
 
@@ -884,7 +886,7 @@ def e312c() -> str:
         return "".join(out)
 
     s = [nest(136, 104, 0.62, 0.62, BLUE13), nest(366, 104, 0.62, 0.40, PINK13)]
-    return _wrap(500, 210, "".join(s))
+    return _wrap(500, 210, "".join(s), bg=None)
 
 
 def e312d() -> str:
@@ -899,19 +901,19 @@ def e312d() -> str:
     s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.5"/>'
              % (cx, cy - 120, cx, cy + 118, INK13))
     s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
-             'font-style="italic" font-size="24" fill="%s" stroke="#cfe4f5" stroke-width="3.4" '
+             'font-style="italic" font-size="25" fill="%s" stroke="#cfe4f5" stroke-width="3.4" '
              'paint-order="stroke">x</text>' % (cx + 136, cy + 26, INK13))
     s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
-             'font-style="italic" font-size="24" fill="%s" stroke="#cfe4f5" stroke-width="3.4" '
+             'font-style="italic" font-size="25" fill="%s" stroke="#cfe4f5" stroke-width="3.4" '
              'paint-order="stroke">y</text>' % (cx + 10, cy - 126, INK13))
     for c, col in pairs:
         b = (a * a - c * c) ** 0.5
         s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="%s" '
                  'stroke-width="2.4"/>' % (cx, cy, a * S, b * S, col))
     s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
-             'font-style="italic" font-size="24" fill="%s" stroke="#cfe4f5" stroke-width="3.4" '
+             'font-style="italic" font-size="25" fill="%s" stroke="#cfe4f5" stroke-width="3.4" '
              'paint-order="stroke">O</text>' % (cx - 20, cy + 30, INK13))
-    def txt(x, y, t, col, fs=23):
+    def txt(x, y, t, col, fs=25):
         return ('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
                 'font-style="italic" font-size="%d" fill="%s">%s</text>' % (x, y, fs, col, t))
 
@@ -937,9 +939,9 @@ def e312e() -> str:
     s = [_axes13(2.55, 1.72, w=352), _ell13(a, b, color=PINK13)]
     for p in ((-a, 0), (a, 0), (0, b), (0, -b)):
         s.append(_dot13(p))
-    s.append(_mtxt("A", "1", CX13 - a * S13 - 16, CY13 + 28, fs=25))
-    s.append(_mtxt("A", "2", CX13 + a * S13 + 18, CY13 + 28, fs=25))
-    s.append(_mtxt("B", "2", CX13 + 16, CY13 - b * S13 - 10, fs=25))
+    s.append(_mtxt("A", "1", CX13 - a * S13 - 12, CY13 - 12, fs=25))
+    s.append(_mtxt("A", "2", CX13 + a * S13 + 14, CY13 - 12, fs=25))
+    s.append(_mtxt("B", "2", CX13 + 26, CY13 - b * S13 - 10, fs=25))
     s.append(_mtxt("B", "1", CX13 + 4, CY13 + b * S13 + 30, fs=25))
     return _wrap(352, 272, "".join(s))
 
@@ -1000,19 +1002,19 @@ def _dot13_point(xy, r=3.8):
 
 def e312h() -> str:
     """图 3.1-13：例 7 的图——椭圆与一束平行直线 l（4x−5y+m=0 的两条位置）。"""
-    S, cx, cy = 26.0, 240.0, 180.0
+    S, cx, cy = 30.0, 240.0, 200.0
     a, b = 5.0, 3.0
 
     def q(x, y):
         return (cx + x * S, cy - y * S)
 
     s = []
-    s.append(_arrow(q(-8.6, 0)[0], cy, q(8.4, 0)[0], cy))
-    s.append(_arrow(cx, q(0, -6.2)[1], cx, q(0, 6.3)[1]))
+    s.append(_arrow(q(-7.9, 0)[0], cy, q(7.9, 0)[0], cy))
+    s.append(_arrow(cx, q(0, -6.3)[1], cx, q(0, 6.4)[1]))
     s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
-             'font-style="italic" font-size="27" fill="%s">x</text>' % (q(8.4, 0)[0] + 2, cy + 28, INK13))
+             'font-style="italic" font-size="27" fill="%s">x</text>' % (q(7.9, 0)[0] + 2, cy + 28, INK13))
     s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
-             'font-style="italic" font-size="27" fill="%s">y</text>' % (cx + 12, q(0, 6.3)[1] + 22, INK13))
+             'font-style="italic" font-size="27" fill="%s">y</text>' % (cx + 12, q(0, 6.4)[1] + 22, INK13))
     s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
              'font-style="italic" font-size="27" fill="%s">O</text>' % (cx - 20, cy + 31, INK13))
     s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="%s" '
@@ -1031,17 +1033,17 @@ def e312h() -> str:
     # m=−33 时截距 −6.6（椭圆下方相离），两线均与椭圆无公共点
     for k, (m, lab) in enumerate([(26.0, "l"), (-33.0, "")]):
         bb = m / 5.0
-        xa, xb = (-3.4, -0.3) if k == 0 else (0.7, 6.5)
+        xa, xb = (-4.6, -0.4) if k == 0 else (1.2, 6.2)
         ya = 0.8 * xa + bb
         yb = 0.8 * xb + bb
         s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.1"/>'
                  % (q(xa, ya)[0], q(xa, ya)[1], q(xb, yb)[0], q(xb, yb)[1], PINK13))
         if lab:
-            lx, ly = q(-2.6, 0.8 * -2.6 + bb)
+            lx, ly = q(-3.5, 0.8 * -3.5 + bb)
             s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
                      'font-style="italic" font-size="27" fill="%s" stroke="#fff" stroke-width="3.6" '
-                     'paint-order="stroke">l</text>' % (lx - 12, ly - 6, INK13))
-    return _wrap(480, 352, "".join(s))
+                     'paint-order="stroke">l</text>' % (lx - 12, ly - 12, INK13))
+    return _wrap(480, 400, "".join(s))
 
 
 def e312i() -> str:
