@@ -152,6 +152,7 @@ def main() -> None:
     figs = [("t831.svg", fig831()), ("s18.svg", S18), ("s532.svg", S532)]
     figs += c18_all()
     figs += c13a()
+    figs += c13b()
     for name, txt in figs:
         p = IMG / name
         p.write_text(txt, encoding="utf-8")
@@ -821,6 +822,334 @@ def c13a():
     return [("s311b.svg", e311b()), ("s311c.svg", e311c()), ("s311d.svg", e311d()),
             ("s311e.svg", e311e()), ("s311f.svg", e311f())]
 
+
+# ================================================================= 第 13 章 · 13.1.2 椭圆的简单几何性质
+# 与 13.1.1 共用 _axes13 / _ell13 / _seg13 / _dot13 / _mtxt，尺寸按原图重新量：
+#   图 3.1-7/8（a-c 的几何意义、顶点）用横放标准椭圆 a=2.45、b=1.21；
+#   图 3.1-12/13（例 6、例 7）是 x²/25+y²/9=1，椭圆 5:3，例 6 的准线 x=25/4 画在右侧；
+#   第 6、9 题是"圆内定点/圆上动点"的轨迹图，圆半径按 1 与 2 归一化。
+
+
+def e312a() -> str:
+    """图 3.1-7：椭圆的外接矩形与 a、b、c 的几何意义（O-B₂-F₂ 直角三角形）。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 85.0, 240.0, 176.0
+    a, b, c = A13, B13, C13
+    s = [_axes13(2.78, 2.0), _ell13(a, b)]
+    x0, x1 = CX13 - a * S13, CX13 + a * S13
+    y0, y1 = CY13 - b * S13, CY13 + b * S13
+    s.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="%s" '
+             'stroke-width="1.6" stroke-dasharray="8 5"/>' % (x0, y0, x1 - x0, y1 - y0, INK13))
+    s.append(_seg13((0, 0), (c, 0), color=PINK13, wid=2.2))
+    s.append(_seg13((0, 0), (0, b), color=PINK13, wid=2.2))
+    s.append(_seg13((c, 0), (0, b), color=PINK13, wid=2.2))
+    for p in ((-c, 0), (c, 0), (0, b), (0, -b)):
+        s.append(_dot13(p))
+    s.append(_mtxt("A", "1", x0 - 14, CY13 - 12))
+    s.append(_mtxt("A", "2", x1 + 16, CY13 - 12))
+    s.append(_mtxt("B", "2", CX13 + 18, y0 - 12))
+    s.append(_mtxt("B", "1", CX13 + 4, y1 + 32))
+    s.append(_mtxt("F", "1", p13(-c, 0)[0] - 16, CY13 + 30))
+    s.append(_mtxt("F", "2", p13(c, 0)[0] + 18, CY13 + 30))
+    s.append(_mtxt("b", "", CX13 - 20, p13(0, b / 2)[1] + 8))
+    s.append(_mtxt("c", "", p13(c / 2, 0)[0], CY13 + 30))
+    s.append(_mtxt("a", "", p13(c / 2, b / 2)[0] + 18, p13(c / 2, b / 2)[1] - 14))
+    return _wrap(480, 352, "".join(s))
+
+
+def e312b() -> str:
+    """图 3.1-8：椭圆的四个顶点 A₁、A₂、B₁、B₂。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 85.0, 240.0, 176.0
+    a, b = A13, B13
+    s = [_axes13(2.78, 2.0), _ell13(a, b)]
+    for p in ((-a, 0), (a, 0), (0, b), (0, -b)):
+        s.append(_dot13(p))
+    s.append(_mtxt("A", "1", CX13 - a * S13 - 18, CY13 + 30))
+    s.append(_mtxt("A", "2", CX13 + a * S13 + 20, CY13 + 30))
+    s.append(_mtxt("B", "2", CX13 + 18, CY13 - b * S13 - 12))
+    s.append(_mtxt("B", "1", CX13 + 4, CY13 + b * S13 + 32))
+    return _wrap(480, 352, "".join(s))
+
+
+def e312c() -> str:
+    """图 3.1-9：左组「同扁平度、大小不同」的一族相似椭圆，右组「更扁」的一族对比。"""
+    def nest(cx, cy, a0, ratio, color, n=5, da=0.16):
+        out = []
+        for i in range(n):
+            a = a0 + i * da
+            out.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" '
+                       'stroke="%s" stroke-width="1.9" opacity="%.2f"/>'
+                       % (cx, cy, a * 62, a * ratio * 62, color, 0.55 + 0.09 * i))
+        return "".join(out)
+
+    s = [nest(136, 104, 0.62, 0.62, BLUE13), nest(366, 104, 0.62, 0.40, PINK13)]
+    return _wrap(500, 210, "".join(s))
+
+
+def e312d() -> str:
+    """图 3.1-10：保持 a=1.81 不变、把 c 从 1.2 调到 1.5，椭圆由「较圆」变「较扁」。"""
+    S = 62.0
+    cx, cy = 352.0, 168.0
+    a = 1.81
+    pairs = [(1.20, BLUE13), (1.50, PINK13)]
+    s = ['<rect x="1" y="1" width="518" height="326" fill="#cfe4f5" stroke="#7f9db4" stroke-width="2"/>']
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.5"/>'
+             % (cx - 130, cy, cx + 132, cy, INK13))
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.5"/>'
+             % (cx, cy - 120, cx, cy + 118, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="24" fill="%s" stroke="#cfe4f5" stroke-width="3.4" '
+             'paint-order="stroke">x</text>' % (cx + 136, cy + 26, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="24" fill="%s" stroke="#cfe4f5" stroke-width="3.4" '
+             'paint-order="stroke">y</text>' % (cx + 10, cy - 126, INK13))
+    for c, col in pairs:
+        b = (a * a - c * c) ** 0.5
+        s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="%s" '
+                 'stroke-width="2.4"/>' % (cx, cy, a * S, b * S, col))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="24" fill="%s" stroke="#cfe4f5" stroke-width="3.4" '
+             'paint-order="stroke">O</text>' % (cx - 20, cy + 30, INK13))
+    def txt(x, y, t, col, fs=23):
+        return ('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
+                'font-style="italic" font-size="%d" fill="%s">%s</text>' % (x, y, fs, col, t))
+
+    # 左侧参数块：两组「c＝…／a＝…／c 比 a＝…」，第三行按教材原图写成竖排分数
+    for gi, (col, cv, av, ev) in enumerate([(BLUE13, "1.2", "1.81", "0.66"),
+                                            (PINK13, "1.5", "1.81", "0.83")]):
+        y = 44 + gi * 150
+        s.append(txt(24, y, "c＝" + cv, col))
+        s.append(txt(24, y + 40, "a＝" + av, col))
+        s.append(txt(24, y + 82, "c", col))
+        s.append('<line x1="22" y1="%.1f" x2="44" y2="%.1f" stroke="%s" stroke-width="1.8"/>'
+                 % (y + 89, y + 89, col))
+        s.append(txt(24, y + 112, "a", col))
+        s.append(txt(52, y + 96, "＝" + ev, col))
+    return _wrap(520, 330, "".join(s))
+
+
+def e312e() -> str:
+    """（第 1 题）椭圆与其四个顶点的玫红示意（细分与图 3.1-8 相同，只是配色）。"""
+    global S13, CX13, CY13
+    S13, CX13, CY13 = 64.0, 176.0, 132.0
+    a, b = 2.3, 1.2
+    s = [_axes13(2.55, 1.72, w=352), _ell13(a, b, color=PINK13)]
+    for p in ((-a, 0), (a, 0), (0, b), (0, -b)):
+        s.append(_dot13(p))
+    s.append(_mtxt("A", "1", CX13 - a * S13 - 16, CY13 + 28, fs=25))
+    s.append(_mtxt("A", "2", CX13 + a * S13 + 18, CY13 + 28, fs=25))
+    s.append(_mtxt("B", "2", CX13 + 16, CY13 - b * S13 - 10, fs=25))
+    s.append(_mtxt("B", "1", CX13 + 4, CY13 + b * S13 + 30, fs=25))
+    return _wrap(352, 272, "".join(s))
+
+
+def e312g() -> str:
+    """图 3.1-12：例 6 的轨迹图——椭圆、右焦点 F(4,0)、准线 l: x=25/4，d 为 M 到 l 的距离。"""
+    S, cx, cy = 36.0, 224.0, 172.0
+    a, b, c = 5.0, 3.0, 4.0
+    lens = 6.25
+
+    def q(x, y):
+        return (cx + x * S, cy - y * S)
+
+    s = []
+    s.append(_arrow(q(-6.3, 0)[0], cy, q(6.5, 0)[0], cy))
+    s.append(_arrow(cx, q(0, -4.0)[1], cx, q(0, 4.1)[1]))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="27" fill="%s">x</text>' % (q(6.5, 0)[0] + 2, cy + 28, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="27" fill="%s">y</text>' % (cx + 10, q(0, 4.1)[1] + 24, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="27" fill="%s">O</text>' % (cx - 20, cy + 31, INK13))
+    s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.4"/>' % (cx, cy, a * S, b * S, INK13))
+    # 准线 l: x = 25/4
+    lx = q(lens, 0)[0]
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.2"/>'
+             % (lx, q(0, -3.6)[1], lx, q(0, 3.9)[1], BLUE13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="27" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">l</text>' % (lx, q(0, 3.9)[1] - 4, INK13))
+    mx, my = 1.5, b * (1 - (1.5 / a) ** 2) ** 0.5
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.9" '
+             'stroke-dasharray="7 5"/>' % (q(mx, my)[0], q(mx, my)[1], lx, q(mx, my)[1], PINK13))
+    s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.9" '
+             'stroke-dasharray="7 5"/>' % (q(mx, my)[0], q(mx, my)[1], q(c, 0)[0], q(c, 0)[1], PINK13))
+    s.append(_dot13_point(q(mx, my)))
+    s.append(_dot13_point(q(c, 0)))
+    s.append(_dot13_point(q(lens, my)))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="27" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">M</text>' % (q(mx, my)[0] + 4, q(mx, my)[1] - 12, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="27" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">F</text>' % (q(c, 0)[0] - 6, q(c, 0)[1] + 34, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="27" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">H</text>' % (lx - 17, q(lens, my)[1] + 27, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="27" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">d</text>' % ((q(mx, my)[0] + lx) / 2, q(mx, my)[1] - 12, INK13))
+    return _wrap(480, 344, "".join(s))
+
+
+def _dot13_point(xy, r=3.8):
+    return '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (xy[0], xy[1], r, INK13)
+
+
+def e312h() -> str:
+    """图 3.1-13：例 7 的图——椭圆与一束平行直线 l（4x−5y+m=0 的两条位置）。"""
+    S, cx, cy = 26.0, 240.0, 180.0
+    a, b = 5.0, 3.0
+
+    def q(x, y):
+        return (cx + x * S, cy - y * S)
+
+    s = []
+    s.append(_arrow(q(-8.6, 0)[0], cy, q(8.4, 0)[0], cy))
+    s.append(_arrow(cx, q(0, -6.2)[1], cx, q(0, 6.3)[1]))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="27" fill="%s">x</text>' % (q(8.4, 0)[0] + 2, cy + 28, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="27" fill="%s">y</text>' % (cx + 12, q(0, 6.3)[1] + 22, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="27" fill="%s">O</text>' % (cx - 20, cy + 31, INK13))
+    s.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="%s" '
+             'stroke-width="2.4"/>' % (cx, cy, a * S, b * S, BLUE13))
+    for p in ((-4, 0), (4, 0)):
+        s.append(_dot13_point(q(*p)))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="25" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">F<tspan font-size="17" dy="4">1</tspan></text>'
+             % (q(-4, 0)[0] - 4, q(-4, 0)[1] + 32, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="25" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">F<tspan font-size="17" dy="4">2</tspan></text>'
+             % (q(4, 0)[0] + 6, q(4, 0)[1] + 32, INK13))
+    # 两条平行直线：y = (4/5)x + m/5，m=26 时截距 5.2（椭圆上方相离，标 l），
+    # m=−33 时截距 −6.6（椭圆下方相离），两线均与椭圆无公共点
+    for k, (m, lab) in enumerate([(26.0, "l"), (-33.0, "")]):
+        bb = m / 5.0
+        xa, xb = (-3.4, -0.3) if k == 0 else (0.7, 6.5)
+        ya = 0.8 * xa + bb
+        yb = 0.8 * xb + bb
+        s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="2.1"/>'
+                 % (q(xa, ya)[0], q(xa, ya)[1], q(xb, yb)[0], q(xb, yb)[1], PINK13))
+        if lab:
+            lx, ly = q(-2.6, 0.8 * -2.6 + bb)
+            s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+                     'font-style="italic" font-size="27" fill="%s" stroke="#fff" stroke-width="3.6" '
+                     'paint-order="stroke">l</text>' % (lx - 12, ly - 6, INK13))
+    return _wrap(480, 352, "".join(s))
+
+
+def e312i() -> str:
+    """（第 6 题）圆 O、圆内定点 A、圆上动点 P，AP 的垂直平分线 l 与半径 OP 交于 Q。"""
+    S, cx, cy = 112.0, 180.0, 150.0
+    r = 1.0
+    P = (0.15, 0.989)
+    A = (0.62, -0.25)
+
+    def q(x, y):
+        return (cx + x * S, cy - y * S)
+
+    # Q = OP 上一点且 |QP| = |QA|（即 AP 垂直平分线与 OP 的交点）
+    dx, dy = A[0] - P[0], A[1] - P[1]
+    mx, my = (P[0] + A[0]) / 2.0, (P[1] + A[1]) / 2.0
+    t = (dx * (P[0] - mx) + dy * (P[1] - my)) / (dx * dx + dy * dy)
+    Q = (P[0] + t * dx, P[1] + t * dy)
+    # AP 垂直平分线方向
+    nx, ny = -dy, dx
+    L = (nx * nx + ny * ny) ** 0.5
+    nx, ny = nx / L, ny / L
+    s = []
+    s.append(_arrow(q(-1.35, 0)[0], cy, q(1.45, 0)[0], cy))
+    s.append(_arrow(cx, q(0, -1.42)[1], cx, q(0, 1.34)[1]))
+    s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="2.3"/>'
+             % (cx, cy, r * S, INK13))
+    s.append(_seg13_screen(q(P[0], P[1]), q(A[0], A[1]), "#1b7fc4", 2.0))
+    s.append(_seg13_screen(q(0.0, 0.0), q(P[0], P[1]), INK13, 2.0))
+    s.append(_seg13_screen(q(mx - nx * 0.9, my - ny * 0.9), q(mx + nx * 0.95, my + ny * 0.95), PINK13, 2.1))
+    for p in (P, A, Q):
+        s.append(_dot13_point(q(*p)))
+    # 直角标记：画在 AP 中点，两边分别沿 AP 与垂直平分线
+    mpx, mpy = q(mx, my)
+    ux, uy = (q(*A)[0] - q(*P)[0]), (q(*A)[1] - q(*P)[1])
+    L2 = (ux * ux + uy * uy) ** 0.5
+    ux, uy = ux / L2, uy / L2
+    wx, wy = -uy, ux
+    kb = 15.0
+    s.append('<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f" fill="none" stroke="%s" stroke-width="1.7"/>'
+             % (mpx + ux * kb, mpy + uy * kb,
+                mpx + ux * kb + wx * kb, mpy + uy * kb + wy * kb,
+                mpx + wx * kb, mpy + wy * kb, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="26" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">P</text>' % (q(*P)[0] + 16, q(*P)[1] - 6, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="26" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">A</text>' % (q(*A)[0] + 18, q(*A)[1] + 6, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="26" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">Q</text>' % (q(*Q)[0] - 18, q(*Q)[1] - 4, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="26" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">O</text>' % (cx - 18, cy + 30, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="26" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">l</text>' % (q(mx + nx * 0.95, my + ny * 0.95)[0] + 4,
+                                                q(mx + nx * 0.95, my + ny * 0.95)[1] - 4, INK13))
+    return _wrap(360, 316, "".join(s))
+
+
+def _seg13_screen(a, b, color=PINK13, wid=2.0, dash=None):
+    d = ' stroke-dasharray="%s"' % dash if dash else ""
+    return ('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%.1f"%s/>'
+            % (a[0], a[1], b[0], b[1], color, wid, d))
+
+
+def e312j() -> str:
+    """（第 9 题）圆 x²+y²=4 上的点 P、垂足 D、DP 延长线上的 M（|DM|:|DP|=3:2）。"""
+    S, cx, cy = 58.0, 176.0, 172.0
+    r = 2.0
+    P = (1.2, 1.6)
+    D = (P[0], 0.0)
+    M = (P[0], P[1] * 1.5)
+
+    def q(x, y):
+        return (cx + x * S, cy - y * S)
+
+    s = []
+    s.append(_arrow(q(-2.55, 0)[0], cy, q(2.7, 0)[0], cy))
+    s.append(_arrow(cx, q(0, -2.35)[1], cx, q(0, 2.4)[1]))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="26" fill="%s">x</text>' % (q(2.7, 0)[0] + 2, cy + 28, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="start" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="26" fill="%s">y</text>' % (cx + 12, q(0, 2.4)[1] + 22, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="26" fill="%s">O</text>' % (cx - 18, cy + 30, INK13))
+    s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="2.3"/>'
+             % (cx, cy, r * S, BLUE13))
+    s.append(_seg13_screen(q(*D), q(*M), PINK13, 2.0))
+    for p in (P, D, M):
+        s.append(_dot13_point(q(*p)))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="26" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">M</text>' % (q(*M)[0] + 17, q(*M)[1] + 4, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="26" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">P</text>' % (q(*P)[0] - 17, q(*P)[1] + 4, INK13))
+    s.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-family="Times New Roman, serif" '
+             'font-style="italic" font-size="26" fill="%s" stroke="#fff" stroke-width="3.6" '
+             'paint-order="stroke">D</text>' % (q(*D)[0] + 5, q(*D)[1] + 30, INK13))
+    return _wrap(352, 330, "".join(s))
+
+
+def c13b():
+    return [("s312a.svg", e312a()), ("s312b.svg", e312b()), ("s312c.svg", e312c()),
+            ("s312d.svg", e312d()), ("s312e.svg", e312e()), ("s312g.svg", e312g()),
+            ("s312h.svg", e312h()), ("s312i.svg", e312i()), ("s312j.svg", e312j())]
 
 if __name__ == "__main__":
     main()

@@ -325,6 +325,13 @@ def sections_toc(book: str, cur_uid: str) -> str:
         return ""
     data = json.loads(p.read_text(encoding="utf-8"))
     s2u = json.loads(link_p.read_text(encoding="utf-8")).get("section_to_unit") or {}
+    # 互动课件入口：注册表 sections[].blocks 里 kind=interactive 的节，
+    # 在册页/单元页左栏该节条目旁加一个直达课件的小标记（节页左栏不走这里）。
+    widgets = {}
+    for sec in data.get("sections") or []:
+        for b in sec.get("blocks") or []:
+            if b.get("kind") == "interactive" and b.get("src"):
+                widgets[sec.get("no")] = b
     out = []
     for g in data.get("toc") or []:
         em = f'<em>\u3000{_esc(g["em"])}</em>' if g.get("em") else ""
@@ -339,8 +346,17 @@ def sections_toc(book: str, cur_uid: str) -> str:
                 f'{label_html}{em}</summary>')
         links = []
         for it in g["items"]:
-            links.append(f'<a href="{_esc(it.get("href") or "#")}">'
-                         f'<span class="n">{_esc(it["no"])}</span>{_esc(it["title"])}</a>')
+            label = f'<span class="n">{_esc(it["no"])}</span>{_esc(it["title"])}'
+            href = _esc(it.get("href") or "#")
+            w = widgets.get(it.get("no"))
+            if w:
+                links.append(
+                    '<span class="toc-row">'
+                    f'<a href="{href}">{label}</a>'
+                    f'<a class="toc-widget" href="{_esc(w["src"])}" target="_blank" rel="noopener" '
+                    f'title="打开互动课件：{_esc(it["title"])}">互动</a></span>')
+            else:
+                links.append(f'<a href="{href}">{label}</a>')
         out.append(f'<details class="grp{" open" if cur else ""}"{" open" if cur else ""}>'
                    f'{head}<div class="ubody">{"".join(links)}</div></details>')
     return '<nav class="toc" id="units">' + "".join(out) + "</nav>"

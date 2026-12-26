@@ -137,6 +137,33 @@ def figrow(d):
     return f'<div class="figrow">{cells}</div>{sub_}'
 
 
+def interactive(d):
+    """互动课件入口卡：课件是同册 interactive/ 目录下的自包含 HTML，新标签打开。
+
+    内容层只给站内相对 src 与文案；src 拒绝协议外链/根路径，避免把远程页面或
+    绝对路径塞进教材站。课件自身离线可用，不依赖这里的任何脚本。
+    """
+    src = (d.get("src") or "").strip()
+    if (not src or re.match(r"^[a-z][a-z0-9+.-]*:", src, re.I)
+            or src.startswith(("//", "/", "\\"))):
+        raise SystemExit(f"interactive 的 src 必须是站内相对路径：{src!r}")
+    title = e(d.get("title", "互动课件"))
+    desc = d.get("desc", "")
+    cta = e(d.get("cta", "打开互动课件"))
+    desc_html = f'<span class="wc-desc">{e(desc)}</span>' if desc else ""
+    icon = ('<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" '
+            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            '<polygon points="12 2 22 8.5 12 15 2 8.5 12 2"/>'
+            '<polyline points="2 15.5 12 22 22 15.5"/></svg>')
+    return (
+        '<a class="widget-card" href="' + html.escape(src, quote=True) + '" '
+        'target="_blank" rel="noopener">'
+        f'<span class="wc-ico">{icon}</span>'
+        f'<span class="wc-main"><span class="wc-title">{title}</span>{desc_html}</span>'
+        f'<span class="wc-cta">{cta}<span aria-hidden="true">↗</span></span></a>'
+    )
+
+
 def note(d):
     return f'<aside class="note"><b>{e(d["b"])}</b>{d["html"]}</aside>'
 
@@ -434,7 +461,7 @@ def raw(d):       return d["html"]
 RENDER = {
     "p": p_, "sub": sub, "h2": h2, "side": sg, "box": box, "concl": concl,
     "example": example, "hint": hint, "sol": sol, "fig": fig, "figrow": figrow,
-    "note": note, "raw": raw,
+    "interactive": interactive, "note": note, "raw": raw,
 }
 
 
