@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分数与除法 · 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper #q-label { min-width: 92px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .bd-formula { font-size: 30px; font-weight: 800; fill: #0f766e; }
+  .bd-formula-sm { font-size: 21px; font-weight: 800; fill: #0f766e; }
+  .bd-chip rect { fill: #e6f7f4; stroke: #5eead4; stroke-width: 1.5; }
+  .bd-chip text { fill: #0f766e; font-size: 15px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .bd-chip.active rect { fill: #0f766e; stroke: #0f766e; }
+  .bd-chip.active text { fill: #fff; }
+  .f-part { stroke: #0f766e; stroke-width: 2; cursor: pointer; }
+  .f-off { fill: #e6f6f3; }
+  .f-on { fill: #5eead4; }
+  .f-dot { stroke: #fff; stroke-width: 1.5; }
+  .f-blank { fill: #fff; stroke: #94a3b8; stroke-width: 2; cursor: pointer; }
+  .f-blank.active { stroke: #0f766e; stroke-width: 3; fill: #f0fdfa; }
+  .f-blank.bad { stroke: #d97706; stroke-width: 3; fill: #fffbeb; }
+  .f-blank.good { stroke: #0f766e; stroke-width: 3; fill: #ccfbf1; }
+  .f-cand { cursor: pointer; }
+  .f-cand rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .f-cand:hover rect { fill: #ccfbf1; }
+  .f-cand text { fill: #0f766e; font-size: 24px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #b45309; stroke-width: 1.8; }
+  .f-opt text { fill: #b45309; font-size: 20px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-fb-ok { fill: #0f766e; font-weight: 800; }
+  .f-fb-bad { fill: #b45309; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">除</span>
+    <h1>分数与除法</h1>
+    <span class="sub">五年级下册 · 第四单元 · 分数的意义和性质</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 4.2</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 分月饼</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 关系与填空</button>
+        <button type="button" data-scene="2" aria-pressed="false">③ 几倍与几分之几</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s1">
+      <span class="ctrl-label">月饼数</span>
+      <div class="seg" id="a-seg">
+        <button type="button" data-a="1" aria-pressed="true">1 个</button>
+        <button type="button" data-a="2" aria-pressed="false">2 个</button>
+        <button type="button" data-a="3" aria-pressed="false">3 个</button>
+      </div>
+      <span class="ctrl-label">分给</span>
+      <div class="seg" id="b-seg">
+        <button type="button" data-b="2" aria-pressed="false">2 人</button>
+        <button type="button" data-b="3" aria-pressed="false">3 人</button>
+        <button type="button" data-b="4" aria-pressed="true">4 人</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s2" hidden>
+      <div class="stepper">
+        <button type="button" class="btn" id="q-prev">‹ 上一题</button>
+        <span id="q-label">第 1/3 题</span>
+        <button type="button" class="btn" id="q-next">下一题 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="q-action">核对答案</button>
+    </div>
+    <div class="ctrl-group" id="ctrl-s3" hidden>
+      <div class="stepper">
+        <button type="button" class="btn" id="r-prev">‹ 上一题</button>
+        <span id="r-label">第 1/3 题</span>
+        <button type="button" class="btn" id="r-next">下一题 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="r-action" hidden>核对答案</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '分数与除法互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    if (extra) for (var k in extra) at[k] = extra[k];
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function chip(x, y, w, label, active, dataAttr, dataVal, fs) {
+    var ca = { class: 'bd-chip' + (active ? ' active' : '') };
+    ca['data-' + dataAttr] = dataVal;
+    var g = svgEl('g', ca);
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: 40, rx: 10 }));
+    g.appendChild(text(x + w / 2, y + 20, label, '', { size: fs || 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+    return g;
+  }
+  function frac(cx, cy, num, den, fs, color) {
+    var g = svgEl('g', {});
+    var w = Math.max(String(num).length, String(den).length) * fs * 0.62 + fs * 0.5;
+    var col = color || '#0f766e';
+    g.appendChild(svgEl('line', { x1: cx - w / 2, y1: cy, x2: cx + w / 2, y2: cy, stroke: col, 'stroke-width': Math.max(3, fs * 0.08), 'stroke-linecap': 'round' }));
+    g.appendChild(text(cx, cy - fs * 0.52, String(num), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    g.appendChild(text(cx, cy + fs * 0.58, String(den), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    return g;
+  }
+  function piePt(cx, cy, r, theta) {
+    var t = theta * Math.PI / 180;
+    return [cx + r * Math.sin(t), cy - r * Math.cos(t)];
+  }
+  function piePath(cx, cy, r, a0, a1) {
+    var p0 = piePt(cx, cy, r, a0), p1 = piePt(cx, cy, r, a1);
+    var large = (a1 - a0) > 180 ? 1 : 0;
+    return 'M' + cx.toFixed(1) + ',' + cy.toFixed(1) + ' L' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1) +
+      ' A' + r + ',' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + ' Z';
+  }
+  function drawPie(g, cx, cy, r, n, cls, attr, attrVal) {
+    var a0 = 0;
+    for (var i = 0; i < n; i++) {
+      var a1 = a0 + 360 / n;
+      var at = { d: piePath(cx, cy, r, a0, a1), class: cls(i) };
+      if (attr) at['data-' + attr] = attrVal != null ? attrVal : i;
+      g.appendChild(svgEl('path', at));
+      a0 = a1;
+    }
+  }
+  function drawBar(g, x, y, w, h, n, cls, attr) {
+    var cw = w / n;
+    for (var i = 0; i < n; i++) {
+      var at = { x: x + i * cw, y: y, width: cw + 0.6, height: h, class: cls(i) };
+      if (attr) at['data-' + attr] = i;
+      g.appendChild(svgEl('rect', at));
+    }
+  }
+  function dots(g, x, y, count, r, step, fill) {
+    for (var i = 0; i < count; i++) {
+      g.appendChild(svgEl('circle', { cx: x + i * step, cy: y, r: r, fill: fill, class: 'f-dot' }));
+    }
+  }
+
+  /* ================= 状态 ================= */
+  var Q2 = [
+    { kind: 'frac', lead: '7 ÷ 13 =', ans: [7, 13], nums: [6, 7, 13, 14], hint: '被除数 7 作分子，除数 13 作分母。' },
+    { kind: 'div', frac: [5, 8], ans: [5, 8], nums: [5, 8, 40, 13], hint: '分子 5 是被除数，分母 8 是除数。' },
+    { kind: 'single', lead: '', tail: '÷ 7 =', frac: [4, 7], ans: [4], nums: [3, 4, 5, 28], hint: '商是 4/7，除数是 7，被除数 = 商 × 除数。' }
+  ];
+  var Q3_OPTS = ['4/9', '9/4', '4/13', '9/13'];
+
+  function blankState(n) { return { blanks: new Array(n).fill(null), active: 0, bad: [] }; }
+  var INIT = {
+    scene: 0, a: 1, b: 4,
+    q2: { idx: 0, st: blankState(2), fb: null },
+    q3: { idx: 0, mode: 0, bag: 2, pick: null, fb: null }
+  };
+  var state = JSON.parse(JSON.stringify(INIT));
+
+  /* ================= 骨架 ================= */
+  function render() {
+    view.textContent = '';
+    if (state.scene === 0) drawS1();
+    else if (state.scene === 1) drawS2();
+    else drawS3();
+    syncControls();
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 66, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 100, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+
+  /* ================= 场景① 分月饼 ================= */
+  function drawS1() {
+    leftCard('① 分月饼：除法的商可以是分数', '把 a 个月饼平均分给 b 人，每人分得 a÷b 个。');
+    var g = view;
+    g.appendChild(mrect(80, 128, 840, 452, 16));
+    g.appendChild(text(108, 164, '把 ' + state.a + ' 个月饼平均分给 ' + state.b + ' 人', 'bd-kicker'));
+
+    var a = state.a, b = state.b;
+    var r = a === 1 ? 102 : (a === 2 ? 86 : 72);
+    var gap = a === 1 ? 0 : (a === 2 ? 30 : 22);
+    var totalW = 2 * r * a + gap * (a - 1);
+    var x0 = 128 + (486 - totalW) / 2 + r;
+    var cy = 300;
+    for (var i = 0; i < a; i++) {
+      var cx = x0 + i * (2 * r + gap);
+      drawPie(g, cx, cy, r, b, function (k) { return 'f-part ' + (k === 0 ? 'f-on' : 'f-off'); }, 'part', null);
+      g.appendChild(text(cx, cy + r + 26, '第 ' + (i + 1) + ' 个月饼', 'bd-small', { anchor: 'middle' }));
+    }
+    // 箭头
+    g.appendChild(text(628, 308, '→', '', { size: 44, anchor: 'middle', fill: '#94a3b8' }));
+    // 每人份额白卡
+    g.appendChild(mrect(652, 206, 252, 208, 16, 'bd-white'));
+    g.appendChild(text(778, 244, '每人得到', 'bd-small', { anchor: 'middle' }));
+    g.appendChild(frac(778, 306, a, b, 62));
+    g.appendChild(text(858, 316, '个', 'bd-text', { size: 18 }));
+    g.appendChild(text(778, 392, a + ' 个 1/' + b, 'bd-formula-sm', { anchor: 'middle', size: 19 }));
+
+    g.appendChild(mrect(104, 500, 792, 58, 12, 'bd-panel'));
+    g.appendChild(text(128, 536, a + ' ÷ ' + b + ' = ' + a + '/' + b + '（个）：每人分得 ' + a + '/' + b + ' 个，也就是 ' + a + ' 个 1/' + b + '。', 'bd-text', { size: 16 }));
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    g.appendChild(text(108, 638, '两种分法，结果相同', 'bd-kicker'));
+    g.appendChild(text(108, 670, '① 逐个分：每次分 1 个，每人从每个月饼得到 1/' + b + '，' + a + ' 个月饼共得到 ' + a + ' 个 1/' + b + '。', 'bd-text', { size: 15.5 }));
+    g.appendChild(text(108, 698, '② 一起分：把 ' + a + ' 个月饼看作整体平均分成 ' + b + ' 份，每人得到 ' + a + ' 个月饼的 1/' + b + '，也是 ' + a + '/' + b + ' 个。', 'bd-text', { size: 15.5 }));
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '教材例 2：1 ÷ 4 = 1/4（个）；例 3：3 ÷ 4 = 3/4（个）。', 'bd-text', { size: 16 }));
+    g.appendChild(text(108, 802, '求每人分得多少个用除法；不能正好分完时，商可以用分数表示。', 'bd-small'));
+
+    var rr = rightCard();
+    rr.appendChild(text(1016, 66, '除法与分数', 'bd-kicker'));
+    rr.appendChild(mrect(1016, 84, 508, 176, 16));
+    rr.appendChild(para(1040, 120, '把一个数量平均分成若干份，求每份是多少，用除法计算。当结果不能用整数表示时，可以用分数表示商。', 460, 'bd-text', 15.5, 27));
+
+    rr.appendChild(mrect(1016, 276, 508, 208, 16));
+    rr.appendChild(text(1040, 312, '分数与除法的关系', 'bd-kicker'));
+    rr.appendChild(text(1040, 392, 'a ÷ b =', '', { size: 34, weight: 800, fill: '#0f766e' }));
+    rr.appendChild(frac(1330, 384, state.a, state.b, 60));
+    rr.appendChild(text(1040, 452, '被除数 ÷ 除数 = 被除数/除数', 'bd-small', { size: 14.5 }));
+
+    rr.appendChild(mrect(1016, 500, 508, 320, 16, 'bd-panel'));
+    rr.appendChild(text(1040, 538, '想一想', 'bd-kicker'));
+    rr.appendChild(para(1040, 572, 'b 表示平均分的份数（人数），不能为 0；分数的分母相当于除数，也不能为 0。', 460, 'bd-text', 15.5, 27));
+    rr.appendChild(para(1040, 660, '例如 3 ÷ 4 表示把 3 平均分成 4 份，每份是 3/4。', 460, 'bd-text', 15.5, 27));
+  }
+
+  /* ================= 场景② 关系与填空 ================= */
+  function drawBlank(g, x, y, w, h, value, active, state2, idx) {
+    var cls = 'f-blank';
+    if (state2.bad.indexOf(idx) >= 0) cls += ' bad';
+    else if (state2.fb === 'ok') cls += ' good';
+    else if (active) cls += ' active';
+    var r = svgEl('rect', { x: x, y: y, width: w, height: h, rx: 10, class: cls, 'data-blank': idx });
+    g.appendChild(r);
+    if (value != null) g.appendChild(text(x + w / 2, y + h / 2 + 2, String(value), '', { size: 30, weight: 800, anchor: 'middle', baseline: 'central', fill: '#0f766e' }));
+    else g.appendChild(text(x + w / 2, y + h / 2 + 2, '?', '', { size: 26, weight: 800, anchor: 'middle', baseline: 'central', fill: '#cbd5e1' }));
+  }
+  function drawS2() {
+    leftCard('② 分数与除法的关系', '被除数 ÷ 除数 = 被除数/除数；a ÷ b = a/b（b ≠ 0）。');
+    var g = view;
+    g.appendChild(mrect(80, 128, 840, 452, 16));
+    var qi = state.q2.idx, q = Q2[qi], st = state.q2.st;
+    g.appendChild(text(108, 166, '填一填 ' + (qi + 1) + ' / 3：' + (q.kind === 'frac' ? '用分数表示商' : (q.kind === 'div' ? '把分数写成除法' : '填出被除数')), 'bd-kicker'));
+
+    if (q.kind === 'frac') {
+      g.appendChild(text(170, 312, q.lead, '', { size: 34, weight: 800, fill: INK }));
+      drawBlank(g, 400, 238, 96, 60, st.blanks[0], st.active === 0, st, 0);
+      g.appendChild(svgEl('line', { x1: 392, y1: 312, x2: 504, y2: 312, stroke: '#0f766e', 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
+      drawBlank(g, 400, 320, 96, 60, st.blanks[1], st.active === 1, st, 1);
+    } else if (q.kind === 'div') {
+      g.appendChild(frac(205, 300, q.frac[0], q.frac[1], 60));
+      g.appendChild(text(286, 312, '=', '', { size: 34, weight: 800, fill: INK }));
+      drawBlank(g, 336, 272, 88, 60, st.blanks[0], st.active === 0, st, 0);
+      g.appendChild(text(452, 312, '÷', '', { size: 34, weight: 800, fill: INK, anchor: 'middle' }));
+      drawBlank(g, 486, 272, 88, 60, st.blanks[1], st.active === 1, st, 1);
+      g.appendChild(text(380, 362, '被除数', 'bd-small', { anchor: 'middle' }));
+      g.appendChild(text(530, 362, '除数', 'bd-small', { anchor: 'middle' }));
+    } else {
+      drawBlank(g, 170, 272, 92, 60, st.blanks[0], st.active === 0, st, 0);
+      g.appendChild(text(282, 312, q.tail, '', { size: 34, weight: 800, fill: INK }));
+      g.appendChild(frac(560, 300, q.frac[0], q.frac[1], 60));
+      g.appendChild(text(216, 362, '被除数', 'bd-small', { anchor: 'middle' }));
+    }
+
+    // 候选数字
+    var nums = q.nums, cw = 92, gap = 18;
+    var total = nums.length * cw + (nums.length - 1) * gap;
+    var cx0 = 500 - total / 2;
+    nums.forEach(function (n, i) {
+      var cg = svgEl('g', { class: 'f-cand', 'data-num': n });
+      cg.appendChild(svgEl('rect', { x: cx0 + i * (cw + gap), y: 414, width: cw, height: 46, rx: 10 }));
+      cg.appendChild(text(cx0 + i * (cw + gap) + cw / 2, 438, String(n), '', { size: 24, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+
+    var fb = state.q2.fb;
+    var fbText = '先点要填的位置，再点下面的数字，填好后点「核对答案」。';
+    var fbCls = 'bd-text';
+    if (fb === 'ok') { fbText = '回答正确！' + q.ans.join(' 与 ') + ' 对应正确。'; fbCls = 'f-fb-ok'; }
+    else if (fb === 'bad') { fbText = '再想一想：' + q.hint; fbCls = 'f-fb-bad'; }
+    g.appendChild(mrect(104, 500, 792, 58, 12, 'bd-panel'));
+    g.appendChild(text(128, 536, fbText, fbCls, { size: 16 }));
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    g.appendChild(text(108, 638, '为什么 b ≠ 0', 'bd-kicker'));
+    g.appendChild(para(108, 670, '除法中除数不能为 0（平均分的份数不能是 0）；分数中分母相当于除数，所以分母也不能为 0。', 792, 'bd-text', 15.5, 27));
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '被除数相当于分子，除数相当于分母，除号相当于分数线。', 'bd-text', { size: 16 }));
+    g.appendChild(text(108, 802, '例如 7÷13 = 7/13，5/8 = 5÷8。', 'bd-small'));
+
+    var rr = rightCard();
+    rr.appendChild(text(1016, 66, '一一对应', 'bd-kicker'));
+    rr.appendChild(mrect(1016, 84, 508, 286, 16));
+    var rows = [['被除数', '分子'], ['除号', '分数线'], ['除数', '分母']];
+    rows.forEach(function (r2, i) {
+      var yy = 150 + i * 78;
+      rr.appendChild(text(1070, yy, r2[0], 'bd-text', { size: 19, weight: 700, anchor: 'start' }));
+      rr.appendChild(text(1230, yy, '→', '', { size: 26, anchor: 'middle', fill: '#0f766e' }));
+      rr.appendChild(text(1300, yy, r2[1], 'bd-formula-sm', { size: 22, anchor: 'start' }));
+      if (i < 2) rr.appendChild(svgEl('line', { x1: 1040, y1: yy + 30, x2: 1492, y2: yy + 30, stroke: '#e2e8f0', 'stroke-width': 1.5 }));
+    });
+
+    rr.appendChild(mrect(1016, 386, 508, 176, 16));
+    rr.appendChild(text(1040, 424, '字母表示', 'bd-kicker'));
+    rr.appendChild(text(1070, 492, 'a ÷ b =', '', { size: 32, weight: 800, fill: '#0f766e' }));
+    rr.appendChild(frac(1330, 486, 'a', 'b', 56));
+    rr.appendChild(text(1420, 498, 'b≠0', 'bd-formula-sm', { size: 20 }));
+
+    rr.appendChild(mrect(1016, 578, 508, 242, 16, 'bd-panel'));
+    rr.appendChild(text(1040, 616, '小提示', 'bd-kicker'));
+    rr.appendChild(para(1040, 650, '分数既可以表示一个数，也可以表示两个数相除的关系。', 460, 'bd-text', 15.5, 27));
+    rr.appendChild(para(1040, 720, '当商是分数时，通常省略「倍」字，直接用几分之几表示。', 460, 'bd-text', 15.5, 27));
+  }
+
+  /* ================= 场景③ 几倍与几分之几 ================= */
+  function drawQ3Ex4(g) {
+    var m = state.q3.mode;
+    g.appendChild(chip(120, 150, 250, '鸡是鸭的几倍', m === 0, 'q3mode', 0, 15));
+    g.appendChild(chip(386, 150, 270, '鹅是鸭的几分之几', m === 1, 'q3mode', 1, 15));
+
+    g.appendChild(text(120, 240, '鹅 7 只', 'bd-text', { size: 16, weight: 700, anchor: 'start' }));
+    dots(g, 235, 234, 7, 12, 28, '#0ea5e9');
+    g.appendChild(text(120, 302, '鸭 10 只', 'bd-text', { size: 16, weight: 700, anchor: 'start' }));
+    dots(g, 235, 296, 10, 12, 28, '#34d399');
+    g.appendChild(svgEl('rect', { x: 217, y: 276, width: 292, height: 40, rx: 8, fill: 'none', stroke: '#0f766e', 'stroke-width': 2, 'stroke-dasharray': '7 5' }));
+    g.appendChild(text(524, 302, '把 10 只鸭看作整体（单位 1）', 'bd-small', { anchor: 'start' }));
+    g.appendChild(text(120, 366, '鸡 20 只', 'bd-text', { size: 16, weight: 700, anchor: 'start' }));
+    dots(g, 235, 360, 20, 10, 24, '#f59e0b');
+
+    if (m === 0) {
+      g.appendChild(text(150, 452, '20 ÷ 10 = 2', '', { size: 36, weight: 800, fill: '#0f766e' }));
+      g.appendChild(text(470, 440, '鸡的只数是鸭的 2 倍。', 'bd-text', { size: 18, weight: 700, anchor: 'start' }));
+      g.appendChild(text(470, 470, '商是整数，用「倍」表示。', 'bd-small', { anchor: 'start' }));
+    } else {
+      g.appendChild(text(150, 452, '7 ÷ 10 =', '', { size: 34, weight: 800, fill: '#0f766e' }));
+      g.appendChild(frac(352, 446, 7, 10, 48));
+      g.appendChild(text(452, 440, '鹅的只数是鸭的 7/10。', 'bd-text', { size: 18, weight: 700, anchor: 'start' }));
+      g.appendChild(text(452, 470, '商是分数，省略「倍」字，直接说几分之几。', 'bd-small', { anchor: 'start' }));
+    }
+  }
+  function drawQ3Elephant(g) {
+    g.appendChild(para(120, 172, '动物园里有大象 9 头，金丝猴 4 只。金丝猴的数量是大象的几分之几？', 760, 'bd-text', 18, 28));
+    g.appendChild(text(120, 262, '大象 9 头', 'bd-text', { size: 16, weight: 700, anchor: 'start' }));
+    dots(g, 235, 256, 9, 13, 30, '#94a3b8');
+    g.appendChild(text(120, 332, '金丝猴 4 只', 'bd-text', { size: 16, weight: 700, anchor: 'start' }));
+    dots(g, 235, 326, 4, 13, 30, '#f59e0b');
+
+    var sel = state.q3.pick;
+    var cw = 124, gap = 24, total = 4 * cw + 3 * gap, x0 = 500 - total / 2, y = 392;
+    Q3_OPTS.forEach(function (op, i) {
+      var cls = 'f-opt';
+      if (sel === i) cls += ' sel';
+      if (state.q3.fb === 'ok' && i === 0) cls += ' good';
+      var og = svgEl('g', { class: cls, 'data-q3opt': i });
+      og.appendChild(svgEl('rect', { x: x0 + i * (cw + gap), y: y, width: cw, height: 50, rx: 11 }));
+      og.appendChild(text(x0 + i * (cw + gap) + cw / 2, y + 26, op, '', { size: 20, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(og);
+    });
+    g.appendChild(text(500, 476, '「大象的只数」是单位 1，作除数。', 'bd-small', { anchor: 'middle' }));
+  }
+  function drawQ3Raisin(g) {
+    g.appendChild(para(120, 172, '1 kg 葡萄干平均装在 2 个袋子里，每袋多少千克？平均装在 3 个袋子里呢？', 760, 'bd-text', 18, 28));
+    g.appendChild(chip(120, 214, 150, '装 2 袋', state.q3.bag === 2, 'bag', 2, 15));
+    g.appendChild(chip(286, 214, 150, '装 3 袋', state.q3.bag === 3, 'bag', 3, 15));
+    var n = state.q3.bag;
+    g.appendChild(text(180, 292, '1 kg', 'bd-small', { anchor: 'start' }));
+    drawBar(g, 180, 302, 640, 78, n, function (i) { return 'f-part ' + (i === 0 ? 'f-on' : 'f-off'); });
+    for (var i = 0; i < n; i++) {
+      var cx = 180 + 640 / n * (i + 0.5);
+      g.appendChild(text(cx, 342, '1/' + n, '', { size: n <= 2 ? 26 : 22, weight: 800, anchor: 'middle', baseline: 'central', fill: '#0f766e' }));
+    }
+    g.appendChild(text(500, 430, '1 ÷ ' + n + ' = 1/' + n + '（kg）', 'bd-formula', { anchor: 'middle', size: 32 }));
+    g.appendChild(text(500, 466, '平均分成 ' + n + ' 份，每份就是 1/' + n + ' 千克。', 'bd-small', { anchor: 'middle' }));
+  }
+  function drawS3() {
+    leftCard('③ 几倍与几分之几', '求一个数是另一个数的几倍或几分之几，以及把一个量平均分，都用除法。');
+    var g = view;
+    g.appendChild(mrect(80, 128, 840, 452, 16));
+    var qi = state.q3.idx;
+    if (qi === 0) drawQ3Ex4(g);
+    else if (qi === 1) drawQ3Elephant(g);
+    else drawQ3Raisin(g);
+
+    var fbText = '', fbCls = 'bd-text';
+    if (qi === 0) {
+      fbText = state.q3.mode === 0 ? '20 ÷ 10 = 2，商是整数，说「2 倍」。' : '7 ÷ 10 = 7/10，商是分数，说「7/10」，省略倍字。';
+    } else if (qi === 1) {
+      if (state.q3.fb === 'ok') { fbText = '正确！4 ÷ 9 = 4/9，金丝猴的数量是大象的 4/9。'; fbCls = 'f-fb-ok'; }
+      else if (state.q3.fb === 'bad') { fbText = '再想一想：求谁是谁的几分之几，用「金丝猴只数 ÷ 大象只数」。'; fbCls = 'f-fb-bad'; }
+      else fbText = '点选一个分数，再点右下角「核对答案」。';
+    } else {
+      fbText = '点图中的「装 2 袋 / 装 3 袋」，观察每份的变化。';
+    }
+    g.appendChild(mrect(104, 500, 792, 58, 12, 'bd-panel'));
+    g.appendChild(text(128, 536, fbText, fbCls, { size: 16 }));
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    g.appendChild(text(108, 638, '回顾与反思', 'bd-kicker'));
+    g.appendChild(para(108, 670, '求「谁是谁的几倍」用除法：商大于或等于 1 时说几倍；商小于 1 时，通常用几分之几表示，并省略「倍」字。', 792, 'bd-text', 15.5, 27));
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '教材例 4：鸡 20 只、鸭 10 只，20÷10=2，鸡是鸭的 2 倍；鹅 7 只，7÷10=7/10。', 'bd-text', { size: 16 }));
+    g.appendChild(text(108, 802, '「是」字后面的量（鸭的只数、大象的头数）是单位 1，作除数。', 'bd-small'));
+
+    var rr = rightCard();
+    rr.appendChild(text(1016, 66, '方法', 'bd-kicker'));
+    rr.appendChild(mrect(1016, 84, 508, 172, 16));
+    rr.appendChild(para(1040, 120, '求一个数是另一个数的几倍或几分之几，都用除法：', 460, 'bd-text', 15.5, 27));
+    rr.appendChild(text(1040, 214, '一个数 ÷ 另一个数', 'bd-formula-sm', { size: 21 }));
+
+    rr.appendChild(mrect(1016, 272, 508, 210, 16));
+    rr.appendChild(text(1040, 310, '例 4 对照', 'bd-kicker'));
+    rr.appendChild(text(1040, 352, '鸡 ÷ 鸭：20 ÷ 10 = 2（倍）', 'bd-text', { size: 16.5, anchor: 'start' }));
+    rr.appendChild(text(1040, 392, '鹅 ÷ 鸭：7 ÷ 10 = 7/10', 'bd-text', { size: 16.5, anchor: 'start' }));
+    rr.appendChild(text(1040, 438, '鸭 10 只是单位 1。', 'bd-small', { anchor: 'start' }));
+
+    rr.appendChild(mrect(1016, 498, 508, 322, 16, 'bd-panel'));
+    rr.appendChild(text(1040, 536, '注意', 'bd-kicker'));
+    rr.appendChild(para(1040, 570, '倍数可以是整数（2 倍），也可以是分数（7/10）；表示分数倍数时通常不写「倍」字。', 460, 'bd-text', 15.5, 27));
+    rr.appendChild(para(1040, 660, '比较两个量时，先确定把谁看作单位 1，再用比较量除以单位 1 的量。', 460, 'bd-text', 15.5, 27));
+  }
+
+  /* ================= 控件同步 ================= */
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    document.getElementById('ctrl-s1').hidden = state.scene !== 0;
+    document.getElementById('ctrl-s2').hidden = state.scene !== 1;
+    document.getElementById('ctrl-s3').hidden = state.scene !== 2;
+
+    document.querySelectorAll('#a-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.a === state.a));
+    });
+    document.querySelectorAll('#b-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.b === state.b));
+    });
+
+    var qi = state.q2.idx;
+    document.getElementById('q-label').textContent = '第 ' + (qi + 1) + '/3 题';
+    document.getElementById('q-prev').disabled = qi === 0;
+    document.getElementById('q-next').disabled = qi === 2;
+    document.getElementById('q-action').textContent = '核对答案';
+
+    var ri = state.q3.idx;
+    document.getElementById('r-label').textContent = '第 ' + (ri + 1) + '/3 题';
+    document.getElementById('r-prev').disabled = ri === 0;
+    document.getElementById('r-next').disabled = ri === 2;
+    document.getElementById('r-action').hidden = !(ri === 1);
+
+    var rd = document.getElementById('readout');
+    if (state.scene === 0) rd.innerHTML = '分月饼：<b>' + state.a + '</b> 个分给 <b>' + state.b + '</b> 人，每人 ' + state.a + '/' + state.b + ' 个';
+    else if (state.scene === 1) rd.innerHTML = '分数与除法：<b>a ÷ b = a/b（b≠0）</b> · 填空第 ' + (qi + 1) + '/3 题';
+    else rd.innerHTML = (ri === 2 ? '平均分装袋 · 第 ' : '几倍与几分之几 · 第 ') + '<b>' + (ri + 1) + '</b>/3 题';
+  }
+
+  function resetQ2(idx) {
+    state.q2.idx = idx;
+    state.q2.st = blankState(Q2[idx].ans.length);
+    state.q2.fb = null;
+  }
+  function resetQ3(idx) {
+    state.q3.idx = idx;
+    state.q3.pick = null;
+    state.q3.fb = null;
+  }
+
+  /* ================= 事件 ================= */
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('a-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    state.a = +b.dataset.a; render();
+  });
+  document.getElementById('b-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-b]'); if (!b) return;
+    state.b = +b.dataset.b; render();
+  });
+  document.getElementById('q-prev').addEventListener('click', function () { if (state.q2.idx > 0) { resetQ2(state.q2.idx - 1); render(); } });
+  document.getElementById('q-next').addEventListener('click', function () { if (state.q2.idx < 2) { resetQ2(state.q2.idx + 1); render(); } });
+  document.getElementById('q-action').addEventListener('click', function () {
+    var q = Q2[state.q2.idx], st = state.q2.st;
+    var bad = [];
+    q.ans.forEach(function (v, i) { if (st.blanks[i] !== v) bad.push(i); });
+    st.bad = bad;
+    state.q2.fb = bad.length ? 'bad' : 'ok';
+    render();
+  });
+  document.getElementById('r-prev').addEventListener('click', function () { if (state.q3.idx > 0) { resetQ3(state.q3.idx - 1); render(); } });
+  document.getElementById('r-next').addEventListener('click', function () { if (state.q3.idx < 2) { resetQ3(state.q3.idx + 1); render(); } });
+  document.getElementById('r-action').addEventListener('click', function () {
+    if (state.q3.idx === 1) {
+      state.q3.fb = (state.q3.pick === 0) ? 'ok' : 'bad';
+      render();
+    }
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT));
+    render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    // 场景② 选空
+    var blankEl = e.target.closest('[data-blank]');
+    if (blankEl && state.scene === 1) {
+      var bi = +blankEl.dataset.blank;
+      state.q2.st.active = bi;
+      state.q2.fb = null; state.q2.st.bad = [];
+      render();
+      return;
+    }
+    // 场景② 候选数字
+    var numEl = e.target.closest('[data-num]');
+    if (numEl && state.scene === 1) {
+      var n = +numEl.dataset.num, st = state.q2.st;
+      st.blanks[st.active] = n;
+      if (st.active < st.blanks.length - 1) st.active++;
+      state.q2.fb = null; state.q2.st.bad = [];
+      render();
+      return;
+    }
+    // 场景③ 例4 模式
+    var modeEl = e.target.closest('[data-q3mode]');
+    if (modeEl && state.scene === 2 && state.q3.idx === 0) {
+      state.q3.mode = +modeEl.dataset.q3mode; render();
+      return;
+    }
+    // 场景③ 大象选项
+    var optEl = e.target.closest('[data-q3opt]');
+    if (optEl && state.scene === 2 && state.q3.idx === 1) {
+      state.q3.pick = +optEl.dataset.q3opt;
+      state.q3.fb = null;
+      render();
+      return;
+    }
+    // 场景③ 葡萄干袋数
+    var bagEl = e.target.closest('[data-bag]');
+    if (bagEl && state.scene === 2 && state.q3.idx === 2) {
+      state.q3.bag = +bagEl.dataset.bag; render();
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.scene < 2) { state.scene++; render(); }
+    if (e.key === 'ArrowLeft' && state.scene > 0) { state.scene--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
