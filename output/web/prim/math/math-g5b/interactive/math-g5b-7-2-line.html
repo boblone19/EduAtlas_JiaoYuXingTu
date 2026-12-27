@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复式折线统计图 · 7.2 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 210px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">折</span>
+    <h1>复式折线统计图 · 对比读图</h1>
+    <span class="sub">五年级下册 · 第七单元 · 教材第 107–109 页（例 2 正文探究；“做一做”与练习不做互动）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 7.2</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 合并复式图</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 读自然增长差</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 单式到复式</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+      <button type="button" class="btn" id="replay-btn">重播本场景</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '复式折线统计图互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb';
+  var BIRTH_C = '#0e9aa7', DEATH_C = '#e8912d', GRID = '#e6eef2';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var out = [], lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+
+  /* ============ 轻量数学行：支持 ^{...} 真上标 ============ */
+  function parseMath(str) {
+    var out = [], re = /\^\{([^}]*)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push({ s: str.slice(last, m.index), sup: false });
+      out.push({ s: m[1], sup: true });
+      last = re.lastIndex;
+    }
+    if (last < str.length) out.push({ s: str.slice(last), sup: false });
+    return out.filter(function (t) { return t.s.length; });
+  }
+  function mathWidth(str, fs) {
+    var w = 0;
+    parseMath(str).forEach(function (tk) { w += tk.sup ? measureW(tk.s, fs * 0.62) : measureW(tk.s, fs); });
+    return w;
+  }
+  function mathLine(g, x, y, str, fs, fill, anchor) {
+    var toks = parseMath(str), total = mathWidth(str, fs);
+    var cx = anchor === 'middle' ? x - total / 2 : x;
+    toks.forEach(function (tk) {
+      if (tk.sup) {
+        var sf = fs * 0.62;
+        g.appendChild(text(cx, y - fs * 0.34, tk.s, '', { size: sf, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, sf);
+      } else {
+        g.appendChild(text(cx, y, tk.s, '', { size: fs, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, fs);
+      }
+    });
+    return total;
+  }
+  function mathLineFit(g, cx, y, str, fs, maxW, fill) {
+    var w = mathWidth(str, fs);
+    if (w > maxW) fs = Math.max(18, fs * maxW / w);
+    return mathLine(g, cx, y, str, fs, fill, 'middle');
+  }
+
+  /* ============ 通用坐标框架 ============ */
+  function makeX(L, R, n) { return function (i) { return L + i * (R - L) / (n - 1); }; }
+  function makeY(T, B, y0, y1) { return function (v) { return B - (v - y0) / (y1 - y0) * (B - T); }; }
+  function chartFrame(g, o) {
+    var x = makeX(o.L, o.R, o.n), y = makeY(o.T, o.B, o.y0, o.y1);
+    (o.ticks || []).forEach(function (tv) {
+      var yy = y(tv.v);
+      g.appendChild(svgEl('line', { x1: o.L, y1: yy, x2: o.R, y2: yy, stroke: o.grid || '#e6edf2', 'stroke-width': 1 }));
+      g.appendChild(text(o.L - 8, yy + 4, tv.label, '', { size: 10.5, anchor: 'end', fill: '#64748b' }));
+    });
+    g.appendChild(svgEl('line', { x1: o.L, y1: o.T - 8, x2: o.L, y2: o.B, stroke: '#334155', 'stroke-width': 1.6 }));
+    g.appendChild(svgEl('polygon', { points: o.L + ',' + (o.T - 14) + ' ' + (o.L - 4.5) + ',' + (o.T - 4) + ' ' + (o.L + 4.5) + ',' + (o.T - 4), fill: '#334155' }));
+    g.appendChild(svgEl('line', { x1: o.L, y1: o.B, x2: o.R + 10, y2: o.B, stroke: '#334155', 'stroke-width': 1.6 }));
+    g.appendChild(svgEl('polygon', { points: (o.R + 16) + ',' + o.B + ' ' + (o.R + 6) + ',' + (o.B - 4.5) + ' ' + (o.R + 6) + ',' + (o.B + 4.5), fill: '#334155' }));
+    o.xlabels.forEach(function (lb, i) {
+      var xx = x(i);
+      if (o.rotate) {
+        var t = text(xx, o.B + 10, lb, '', { size: 10, anchor: 'end', fill: '#475569' });
+        t.setAttribute('transform', 'rotate(-55 ' + xx + ' ' + (o.B + 10) + ')');
+        g.appendChild(t);
+      } else {
+        g.appendChild(text(xx, o.B + 20, lb, '', { size: 11.5, anchor: 'middle', fill: '#475569' }));
+      }
+    });
+    if (o.xName) {
+      g.appendChild(text(o.R + 12, o.B + (o.rotate ? 66 : 40), o.xName, '', { size: 12.5, fill: '#334155' }));
+    }
+    return { x: x, y: y };
+  }
+  function polyPath(pts) {
+    return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+  }
+  function linePts(x, y, arr) { return arr.map(function (v, i) { return [x(i), y(v)]; }); }
+
+  /* ============ 数据：1998—2021 全国出生/死亡人口（24 年，万人，照录教材表） ============ */
+  var YEARS = [1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,
+               2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021];
+  var BIRTH = [1933,1826,1764,1702,1647,1599,1593,1617,1584,1594,1608,1615,
+               1574,1604,1635,1640,1667,1655,1786,1723,1523,1465,1200,1062];
+  var DEATH = [803,805,811,818,821,825,832,849,892,913,935,943,
+               967,960,966,972,977,975,977,986,993,998,996,1014];
+  var P = { L: 120, R: 902, T: 222, B: 492, y0: 0, y1: 2100 };
+  var TICKS = [0,500,1000,1500,2000].map(function (v) { return { v: v, label: String(v) }; });
+
+  function drawLegend(g) {
+    // 右上白底图例（绘图区内）
+    g.appendChild(mrect(694, 212, 204, 28, 9, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0', opacity: 0.92 }));
+    g.appendChild(svgEl('line', { x1: 706, y1: 226, x2: 728, y2: 226, stroke: BIRTH_C, 'stroke-width': 3, 'stroke-linecap': 'round' }));
+    g.appendChild(svgEl('circle', { cx: 717, cy: 226, r: 3.6, fill: BIRTH_C, stroke: '#fff', 'stroke-width': 1 }));
+    g.appendChild(text(734, 230, '出生人口', '', { size: 12.5, weight: 700, fill: '#0f766e' }));
+    g.appendChild(svgEl('line', { x1: 806, y1: 226, x2: 828, y2: 226, stroke: DEATH_C, 'stroke-width': 3, 'stroke-linecap': 'round' }));
+    g.appendChild(svgEl('circle', { cx: 817, cy: 226, r: 3.6, fill: DEATH_C, stroke: '#fff', 'stroke-width': 1 }));
+    g.appendChild(text(834, 230, '死亡人口', '', { size: 12.5, weight: 700, fill: '#b45309' }));
+  }
+  function drawSeries(g, pts, color, w, r) {
+    g.appendChild(svgEl('path', { d: polyPath(pts), fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    pts.forEach(function (p) {
+      g.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: r || 3.2, fill: color, stroke: '#fff', 'stroke-width': 1.1 }));
+    });
+  }
+  function noteCard(g, x, y, w, h, fill, stroke, title, sub, tc) {
+    g.appendChild(mrect(x, y, w, h, 12, 'bd-white', { fill: fill, stroke: stroke }));
+    g.appendChild(text(x + 18, y + 26, title, '', { size: 15, weight: 800, fill: tc || INK }));
+    if (sub) g.appendChild(text(x + 18, y + 50, sub, 'bd-small', { size: 12.5 }));
+  }
+
+  /* ============ 幕①：从两张单式到复式，读趋势 ============ */
+  function drawMergeScene(g, st) {
+    g.appendChild(text(500, 196, '1998—2021 年全国出生人口数和死亡人口数统计图（单位：万人）', '', { size: 14.5, weight: 800, anchor: 'middle', fill: INK }));
+    var fr = chartFrame(g, { L: P.L, R: P.R, T: P.T, B: P.B, y0: P.y0, y1: P.y1, n: YEARS.length, ticks: TICKS, xlabels: YEARS.map(String), rotate: true, xName: '年份', grid: GRID });
+    var x = fr.x, y = fr.y;
+    var pb = linePts(x, y, BIRTH), pd = linePts(x, y, DEATH);
+
+    if (st === 0) {
+      // 只画出生单式
+      drawSeries(g, pb, BIRTH_C, 2.8, 3.4);
+      g.appendChild(text(150, 250, '① 出生人口（单式折线）', '', { size: 14, weight: 800, fill: '#0f766e', halo: true }));
+      noteCard(g, 150, 414, 470, 62, '#f0fdfa', '#99f6e4',
+        '一张图只表示一组数据', '出生人口总体呈下降趋势，2016 年有一次小幅反弹', '#0f766e');
+      g.appendChild(text(500, 556, '死亡人口另有一张单式图；两张图分开，不便于直接比较', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#0e7490' }));
+    }
+    if (st >= 1) {
+      if (st >= 2) {
+        // 两线之间差值带
+        var gapD = polyPath(pb) + ' ' + pd.slice().reverse().map(function (p) { return 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ') + ' Z';
+        g.appendChild(svgEl('path', { d: gapD, fill: BIRTH_C, opacity: 0.10 }));
+      }
+      drawSeries(g, pd, DEATH_C, st === 3 ? 3.4 : 2.7, 3.2);
+      drawSeries(g, pb, BIRTH_C, st === 3 ? 3.4 : 2.7, 3.2);
+      drawLegend(g);
+    }
+    if (st === 1) {
+      noteCard(g, 150, 414, 500, 62, '#f0f9ff', '#bae6fd',
+        '合并成复式折线统计图', '两组数据共用一个坐标系，用不同颜色和图例区分', BLUE);
+      g.appendChild(text(500, 556, '复式折线：便于同时比较出生、死亡两组数据的变化', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#1d4ed8' }));
+    }
+    if (st === 2) {
+      // 1998 差值标注（左，贴轴右置）
+      var b0 = pb[0], d0 = pd[0];
+      g.appendChild(svgEl('line', { x1: b0[0], y1: b0[1], x2: d0[0], y2: d0[1], stroke: '#64748b', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }));
+      g.appendChild(text(b0[0] + 8, (b0[1] + d0[1]) / 2 + 4, '差 1130', '', { size: 12, weight: 800, fill: '#0e7490', halo: true }));
+      // 2021 差值标注（右）
+      var b23 = pb[23], d23 = pd[23];
+      g.appendChild(svgEl('circle', { cx: b23[0], cy: b23[1], r: 5.5, fill: 'none', stroke: RED, 'stroke-width': 2 }));
+      g.appendChild(svgEl('circle', { cx: d23[0], cy: d23[1], r: 5.5, fill: 'none', stroke: RED, 'stroke-width': 2 }));
+      g.appendChild(text(b23[0] - 10, b23[1] - 12, '2021 只差 48', '', { size: 12.5, weight: 800, anchor: 'end', fill: RED, halo: true }));
+      noteCard(g, 150, 414, 520, 62, '#f0fdfa', '#5eead4',
+        '两条线越来越靠近：人口差越来越小', '1998 年相差 1130 万人，2021 年只相差 48 万人', '#0f766e');
+      g.appendChild(text(500, 556, '两线之间的浅色带，表示每年“出生人口 − 死亡人口”的差', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#0e7490' }));
+    }
+    if (st === 3) {
+      // 2016 出生反弹
+      var i16 = 18, p16 = pb[i16];
+      g.appendChild(svgEl('circle', { cx: p16[0], cy: p16[1], r: 8, fill: 'none', stroke: BLUE, 'stroke-width': 2.4 }));
+      g.appendChild(text(p16[0], p16[1] + 24, '2016 出生 1786（小幅回升）', '', { size: 11.5, weight: 800, anchor: 'middle', fill: '#1d4ed8', halo: true }));
+      // 2021 近乎相交
+      var b21 = pb[23], d21 = pd[23];
+      g.appendChild(svgEl('circle', { cx: b21[0], cy: b21[1], r: 6, fill: BIRTH_C, stroke: '#fff', 'stroke-width': 1.6 }));
+      g.appendChild(svgEl('circle', { cx: d21[0], cy: d21[1], r: 6, fill: DEATH_C, stroke: '#fff', 'stroke-width': 1.6 }));
+      g.appendChild(text(b21[0] - 10, b21[1] - 14, '2021：1062 与 1014，差 48', '', { size: 12.5, weight: 800, anchor: 'end', fill: RED, halo: true }));
+      noteCard(g, 150, 414, 540, 62, '#fff7ed', '#fed7aa',
+        '出生总体下降，死亡缓慢上升，两线靠近', '若趋势延续，两者可能进一步接近；趋势推测需结合更多数据', ORANGE);
+      g.appendChild(text(500, 556, '出生人口数减去死亡人口数的差，是人口自然增长数', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#b45309' }));
+    }
+  }
+
+  /* ============ 幕②：选年份读自然增长数 ============ */
+  var GAP_PICK = [0, 18, 23]; // 1998 / 2016 / 2021
+  function drawGapScene(g, st) {
+    g.appendChild(text(500, 196, '出生人口 − 死亡人口 ＝ 人口自然增长数（万人）', '', { size: 15, weight: 800, anchor: 'middle', fill: INK }));
+    var fr = chartFrame(g, { L: P.L, R: P.R, T: P.T, B: P.B, y0: P.y0, y1: P.y1, n: YEARS.length, ticks: TICKS, xlabels: YEARS.map(String), rotate: true, xName: '年份', grid: GRID });
+    var x = fr.x, y = fr.y;
+    var pb = linePts(x, y, BIRTH), pd = linePts(x, y, DEATH);
+    drawSeries(g, pd, DEATH_C, 2.4, 3);
+    drawSeries(g, pb, BIRTH_C, 2.4, 3);
+    drawLegend(g);
+
+    if (st === 0) {
+      g.appendChild(mrect(150, 414, 700, 62, 12, 'bd-white', { fill: '#f8fafc', stroke: '#cbd5e1' }));
+      g.appendChild(text(168, 440, '用「下一步」依次查看 1998、2016、2021 年', '', { size: 14.5, weight: 800, fill: '#475569' }));
+      g.appendChild(text(168, 464, '先在图上找到年份，再读出生、死亡两个数并求差', 'bd-small', { size: 12.5 }));
+      return;
+    }
+    var idx = GAP_PICK[st - 1], yr = YEARS[idx];
+    var p = pb[idx], q = pd[idx];
+    // 竖直参考线
+    g.appendChild(svgEl('line', { x1: p[0], y1: P.T + 6, x2: p[0], y2: P.B, stroke: '#94a3b8', 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }));
+    // 高亮点
+    g.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: 6.5, fill: BIRTH_C, stroke: '#fff', 'stroke-width': 2 }));
+    g.appendChild(svgEl('circle', { cx: q[0], cy: q[1], r: 6.5, fill: DEATH_C, stroke: '#fff', 'stroke-width': 2 }));
+    // 数值标签（首年右置、末年左置，避免贴轴；首年死亡标签放上方避让结论卡）
+    var anchor = idx === 0 ? 'start' : (idx === YEARS.length - 1 ? 'end' : 'middle');
+    var lx = idx === 0 ? p[0] + 9 : (idx === YEARS.length - 1 ? p[0] - 9 : p[0]);
+    g.appendChild(text(lx, p[1] - 11, '出生 ' + BIRTH[idx], '', { size: 12.5, weight: 800, anchor: anchor, fill: '#0f766e', halo: true }));
+    var deathDy = idx === 0 ? -11 : 20;
+    g.appendChild(text(lx, q[1] + deathDy, '死亡 ' + DEATH[idx], '', { size: 12.5, weight: 800, anchor: anchor, fill: '#b45309', halo: true }));
+
+    // 图内左下算式卡（与幕①结论卡同位，避开旋转年份标签）
+    var gap = BIRTH[idx] - DEATH[idx];
+    var barFill = st === 3 ? '#fef2f2' : '#f0fdfa';
+    var barStroke = st === 3 ? '#fca5a5' : '#5eead4';
+    g.appendChild(mrect(150, 414, 700, 62, 12, 'bd-white', { fill: barFill, stroke: barStroke, 'stroke-width': 1.6 }));
+    var formula;
+    if (st === 1) formula = yr + ' 年：' + BIRTH[idx] + ' − ' + DEATH[idx] + ' ＝ 自然增长 ' + gap + '（万人）';
+    else if (st === 2) formula = yr + ' 年：' + BIRTH[idx] + ' − ' + DEATH[idx] + ' ＝ 自然增长 ' + gap + '（万人）· 出生小幅回升';
+    else formula = yr + ' 年：' + BIRTH[idx] + ' − ' + DEATH[idx] + ' ＝ 自然增长 ' + gap + '（万人）· 两线近乎相交';
+    g.appendChild(text(500, 452, formula, '', { size: 14.5, weight: 800, anchor: 'middle', fill: st === 3 ? RED : GREEN }));
+  }
+
+  /* ============ 步骤数据 ============ */
+  var STEPS = [
+    [
+      {
+        title: '从两张单式图到一张复式图',
+        desc: '教材先分别给出 1998—2021 年出生人口、死亡人口的统计表和两张单式折线图。单式折线只表示一组数据；把两组数据画进同一个坐标系，并用不同颜色和图例区分，就得到复式折线统计图。',
+        expr: '单式 ×2 → 复式 ×1',
+        pill: '复式折线：两组数据同图比较',
+        ruleTitle: '为什么要用复式',
+        rule: '两张单式图分开画，比较两组数据的高低和变化不方便；复式折线图共用横轴年份和纵轴数量，靠图例区分两组数据，便于直接对比。',
+        tips: '· 青色＝出生人口　· 橙色＝死亡人口　· 单位：万人'
+      },
+      {
+        title: '读图例：认清两条线各表示什么',
+        desc: '复式折线统计图右上角有图例：青色线表示出生人口，橙色线表示死亡人口。读图先看图例，再沿年份比较两条线的位置和陡缓。',
+        expr: '青线＝出生；橙线＝死亡',
+        pill: '先看图例，再读两条线',
+        ruleTitle: '图例与颜色',
+        rule: '复式图至少有两组数据，必须用不同颜色（或线型、标记）区分，并在图例中说明；同一组数据在各年用同一种颜色。',
+        tips: '· 1998：出生 1933、死亡 803　· 2021：出生 1062、死亡 1014'
+      },
+      {
+        title: '比差距：两条线越来越靠近',
+        desc: '观察两条线之间的距离：1998 年出生比死亡多 1130 万人，到 2021 年只多 48 万人。两线越来越靠近，说明出生人口数和死亡人口数的差越来越小。',
+        expr: '差：1130 → 48（万人）',
+        pill: '两线靠近：人口差越来越小',
+        ruleTitle: '比较间距',
+        rule: '同一坐标系中，两条线在某一年的竖直距离反映两组数据的差；距离缩小表示差变小，距离扩大表示差变大。',
+        tips: '· 1998 差 1130　· 2016 差 809　· 2021 差 48'
+      },
+      {
+        title: '看趋势：出生下降、死亡缓升',
+        desc: '出生人口总体下降（2016 年因政策等因素有一次小幅回升，随后加快下降），死亡人口缓慢上升，两条线逐渐靠近。按这个趋势可以作定性推测，但不能代替后续真实数据。',
+        expr: '出生降 · 死亡升 · 两线靠近',
+        pill: '趋势对比：一降一升，差距收窄',
+        ruleTitle: '趋势与推测',
+        rule: '复式折线既能看每组数据自身的升降，也能看两组数据之间的关系；作趋势推测要说明依据，并保留不确定性。',
+        tips: '· 2016 出生 1786（反弹）　· 2021 出生 1062、死亡 1014'
+      }
+    ],
+    [
+      {
+        title: '自然增长数：出生减死亡',
+        desc: '出生人口数减去死亡人口数的差，叫做人口自然增长数。它表示这一年人口自然增加（或减少）的数量，单位仍是万人。',
+        expr: '自然增长数 ＝ 出生 − 死亡',
+        pill: '出生人口 − 死亡人口 ＝ 自然增长数',
+        ruleTitle: '数量关系',
+        rule: '自然增长数＝出生人口数−死亡人口数；结果为正表示自然增加，为负表示自然减少。本数据各年均为正。',
+        tips: '· 单位：万人　· 1998 年：1933−803＝1130'
+      },
+      {
+        title: '读 1998 年：差距最大的一年',
+        desc: '在横轴找到 1998 年，读出青点出生人口 1933 万人、橙点死亡人口 803 万人，相减得到自然增长数 1130 万人，是这 24 年中差距最大的一年。',
+        expr: '1998：1933 − 803 ＝ 1130',
+        pill: '1998 年自然增长 1130 万人',
+        ruleTitle: '逐年读数',
+        rule: '先在横轴定位年份，再分别读两条线上对应点的纵轴数值，最后按“出生−死亡”计算，注意单位一致。',
+        tips: '· 出生 1933　· 死亡 803　· 差 1130'
+      },
+      {
+        title: '读 2016 年：出生小幅回升',
+        desc: '2016 年出生人口 1786 万人，比前几年略高（当年出生人口有一次小幅反弹）；死亡人口 977 万人，自然增长数为 809 万人。',
+        expr: '2016：1786 − 977 ＝ 809',
+        pill: '2016 年出生反弹，差为 809 万人',
+        ruleTitle: '注意波动',
+        rule: '总体趋势中可能出现个别年份的反向波动，读图时既要看到大趋势，也要留意特殊年份，不能用一条直线概括全部数据。',
+        tips: '· 2015 出生 1655 → 2016 出生 1786　· 差 809'
+      },
+      {
+        title: '读 2021 年：两线近乎相交',
+        desc: '2021 年出生人口 1062 万人、死亡人口 1014 万人，自然增长数只有 48 万人，两条线在图上几乎相交。与 1998 年的 1130 万人相比，自然增长数大幅缩小。',
+        expr: '2021：1062 − 1014 ＝ 48',
+        pill: '2021 年自然增长仅 48 万人',
+        ruleTitle: '对比结论',
+        rule: '把首尾年份的自然增长数对比，能清楚看到人口增长势头的变化；统计图帮助我们从数据中发现趋势、理解社会现象。',
+        tips: '· 1998 差 1130 → 2021 差 48　· 两线近乎相交'
+      }
+    ]
+  ];
+  var QUIZ = [
+    {
+      q: '复式折线统计图中，两条线越来越靠近，主要说明什么？',
+      opts: ['出生人口数与死亡人口数的差越来越小', '出生人口数越来越多', '死亡人口数越来越少'],
+      ans: 0,
+      ok: '正确！两条线的竖直距离就是两组数据的差，越来越靠近表示出生与死亡人口的差越来越小。',
+      bad: '再想一想：线靠近是“差距”缩小；出生人口总体在下降、死亡人口在缓慢上升，别选反。'
+    },
+    {
+      q: '人口自然增长数是怎样计算的？',
+      opts: ['出生人口数 − 死亡人口数', '出生人口数 ＋ 死亡人口数', '死亡人口数 − 出生人口数'],
+      ans: 0,
+      ok: '正确！出生人口减去死亡人口，得到人口自然增长数；本数据各年均为正。',
+      bad: '再想一想：自然增长是“新增出生”减去“死亡”，用减法且顺序是出生在前。'
+    }
+  ];
+  var SCENE_LEAD = [
+    '教材例 2：1998—2021 年全国出生人口数和死亡人口数，怎样对比？',
+    '继续读复式图：用“出生 − 死亡”算人口自然增长数。'
+  ];
+
+  var INIT = { scene: 0, step: [0, 0], pick: [null, null], fb: [null, null], hint: [false, false] };
+  var state = JSON.parse(JSON.stringify(INIT));
+  var LAST = 3;
+
+  /* ============ 选项 ============ */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ============ 左卡 ============ */
+  function drawLeft() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st];
+    var g = leftCard(
+      sc === 0 ? '① 合并复式图：出生与死亡人口' : '② 读差值：人口自然增长数',
+      sc === 0 ? '第 107–108 页 · 例 2（单式 → 复式、对比趋势）' : '第 108 页 · 例 2（出生 − 死亡）'
+    );
+
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    g.appendChild(text(88, 136, SCENE_LEAD[sc], '', { size: 16.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 138, sc === 0 ? '教材第 107–108 页' : '教材第 108 页', '', { size: 13, fill: '#64748b', anchor: 'end' }));
+
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (sc === 0) drawMergeScene(g, st); else drawGapScene(g, st);
+
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 500, 625, data.pill, 19, 720, GREEN);
+
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.5, 23));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ============ 右卡 ============ */
+  function drawRight() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st], q = QUIZ[sc];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '复式折线统计图：对比、差值与概念核对', 'bd-kicker'));
+
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    mathLineFit(rr, 1270, 140, data.expr, 27, 492, GREEN);
+
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14.2, 20));
+
+    var fb = state.fb[sc], pick = state.pick[sc];
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white',
+      fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 376, '概念核对（先点选，再点底部「核对本题」）', 'bd-kicker'));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.3, 20));
+    optCol(rr, 1024, 438, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    var msg = '';
+    if (fb === 'ok') msg = q.ok;
+    else if (fb === 'bad') msg = q.bad;
+    else if (state.hint[sc]) msg = '请先点选上方一个答案，再点「核对本题」。';
+    else msg = '先点选一个答案，再点底部「核对本题」。';
+    rr.appendChild(para(1024, 588, msg, 492, '', 13.2, 19));
+
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-panel'));
+    rr.appendChild(text(1024, 722, '本节边界', 'bd-kicker'));
+    rr.appendChild(para(1024, 748, '本课件只探究教材第 107–108 页例 2 的复式折线。第 108 页“做一做”北京空气优良/重污染天数（2013—2021）与第 109 页练习二十六（GDP、小东身高）均为课堂练习，按统一要求保持静态，不做互动。', 492, 'bd-small', 13.2, 20));
+    rr.appendChild(text(1024, 826, '提示：可用键盘 ← → 分步，切到另一幕继续探究。', 'bd-small', { size: 12.5 }));
+  }
+
+  /* ============ 骨架与控件 ============ */
+  function render() {
+    view.textContent = '';
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    var st = state.step[state.scene];
+    document.getElementById('step-label').textContent = '步骤 ' + (st + 1) + '/4 · ' + STEPS[state.scene][st].title.split('：')[0];
+    document.getElementById('step-prev').disabled = st === 0;
+    document.getElementById('step-next').disabled = st === LAST;
+    var rd = document.getElementById('readout');
+    var sceneName = state.scene === 0 ? '① 合并复式图' : '② 读自然增长差';
+    var quizState = state.fb[state.scene] === 'ok' ? ' · 核对正确 ✓' : state.fb[state.scene] === 'bad' ? ' · 再想一想' : '';
+    rd.innerHTML = sceneName + ' · 步骤 <b>' + (st + 1) + '/4</b>' + quizState;
+  }
+
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('step-prev').addEventListener('click', function () {
+    if (state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+  document.getElementById('step-next').addEventListener('click', function () {
+    if (state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+  });
+  document.getElementById('replay-btn').addEventListener('click', function () {
+    state.step[state.scene] = 0; render();
+  });
+  document.getElementById('check-btn').addEventListener('click', function () {
+    var sc = state.scene, q = QUIZ[sc];
+    if (state.pick[sc] == null) { state.hint[sc] = true; render(); return; }
+    state.hint[sc] = false;
+    state.fb[sc] = state.pick[sc] === q.ans ? 'ok' : 'bad';
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT)); render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-quizopt]');
+    if (el) {
+      var sc = state.scene;
+      state.pick[sc] = +el.dataset.quizopt;
+      state.fb[sc] = null;
+      state.hint[sc] = false;
+      render();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+    if (e.key === 'ArrowLeft' && state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
