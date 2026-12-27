@@ -14139,3 +14139,25 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
   也是初中 5 册唯一入口（`id="jhs"`）。等初中 5 册进节页体系后随七个学科旧册架整批退役。
 - **未动**：`data/subjects.json` 里英语三组的段 href 仍是 `en/index.html#xs|#rm|#jhs`、搜索「英语 · 初中」组 href 仍是
   `en/index.html`（共享注册表混着其他会话改动，留其会话统一改 `index.html#books-en`）。
+
+## D-568 首页扉页收成一条信息带（P3），白区 300 → 207px（2026-12-27）
+
+- **触发**：用户连续两轮问「还想压缩下高度，有什么更好的排版建议」，给出三版草图后只回一个字「p3」——
+  选定 P3：**标题 | 三层体系 | 四个总数 + 星图按钮同一行**，导语落到下一行。
+- **结构**：扉页原来是一条竖排流（kick → h1 → lead → 统计行 → 按钮），P3 改成两层：
+  新增 `<div class="hero-top">` 包住 `h1` + `p.kick` + `div.stats-row`（统计四格 + `.hero-act` 按钮），
+  `display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap`，
+  **h1 在左、统计块被 `space-between` 推到右、按钮贴最右**，三者底线齐；`p.lead` 留在 wrapper 外面按正常块流占满下一行。
+- **踩过的两个坑（都回退）**：① 先试 `grid-template-areas` 两版：`auto auto minmax(0,1fr)` 让 h1 掉到第二行、
+  kick 折成两条；② 改 flex `order:1/2/3` + `.lead{flex:0 0 100%}` 后 1440 下统计块仍跑到 h1/kick **上方**、未底对齐——
+  order 排序与 `flex-basis:100%` 强制换行混在同一条流里，加上一行总宽 ~1128–1170 对容器 ~1184 余量极薄，
+  换行判定不可预期。结论：**这类「一行三段、末段靠右」的版式不要用 order/basis 硬凑，直接加一层 wrapper 用
+  `space-between` 排**，DOM 顺序即视觉顺序。
+- **第二档收尺寸**（让白区从 217 再降到 207）：h1 36→34px、`.hero .in` padding `28/22`→`24/16`、
+  lead 行高 2.02→1.95 且 `max-width` 1120→1140、`.stat b` 25→24px、`.kick` 12.5→12px 且字距 .2em→.14em、`gap` 22→20。
+- **结果**：白区 450（D-565 前）→ 322（D-565）→ 300（D-565 字号补注）→ **约 207px**，导语仍是 3 行（15px/1.95）。
+  窄屏 ≤1080px `.hero-top{display:block}` 回竖排，390 下 h1 → kick → 四个统计（一行排下）→ 星图按钮 → 导语依次落行，无错位。
+- **未动**：四个总数（7 科目 / 79 册 / 62 册已换新版 / 2254 节课页）、kick 三层体系文案、按钮文案、
+  左栏 TOC 四项、右栏四张白卡与 `#books`/`#anatomy` 锚点。
+- **验收**：`build_shelf.py` → 85 KB；`check_home_stats.py`「首页与数据一致」；截图 `E:\Temp\eduatlas-home\v38.png`（1440）、
+  `v38_m.png`（390 iframe）。
