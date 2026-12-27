@@ -15058,3 +15058,10 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 - **提交**：`.gitignore`、`scripts/en_audio_map_jhs.py`（新增）、`scripts/en_audio_build.py`、`scripts/build_en_web.py`、`scripts/home_guide.py`、`scripts/gen_jr_en_pages.py`、`data/derived/en/{en-g7a,en-g7b,en-g8a,en-g8b,en-g9a}/audio_map.json`（新增）、`output/web/en/index.html`、`output/web/index.html`、`output/web/en/<5 册>/index.html`（删）、`output/web/jr/en/**`（131 html + 378 webp 重生成）。
 - **留给后续**：`data/subjects.json`、`data/section_pages.json`、`output/web/search.html`、`scripts/build_search.py`、`data/derived/chn/**`、`output/web/chn/**`、`output/web/math/index.html`、`docs/images/*.png` 是并发线或「首页那批」的未提交改动，本轮一份没碰；`output/web/index.html` 与 `scripts/home_guide.py` 因为「旧壳已删，首页必须同时切链」才随本轮提交，其中首页换壳的其余内容（扉页信息带、页签册表）本就已在那份工作区版本里、能由 `build_shelf.py` 原样重建。
 
+
+## D-612 初中英语音频两处补丁：Starter 单元页要有「本单元音频」、整单元录音标签统一（2026-12-27）
+
+- **Starter 单元页缺音频块**：D-611 之后翻七上 Starter 三册的单元页，发现「本单元音频」整块不出（`en-g7a-S1.html` 命中 0）。原因是 `build_en_sections_web.py` 只在 `no.isdigit()` 时拼 `u{no}` 去查 `audio_map["units"]`，而 Starter 的 `no` 是 `S1/S2/S3`，映射里的 key 是 `s1/s2/s3`，于是传了空串、只剩「本单元页范围内的附录」那条路（Starter 没有附录）→ 0 行 → 不留空块。改成 `no.startswith("S")` → `"s" + no[1:]`、`isdigit()` → `"u" + no`、其余空串。重跑后 `en-g7a-S1.html` / `S2.html` 各出 2 条：`Starter Unit 1` ＋ `Starter Unit 1 单词`。
+- **整单元录音标签**：`section_page.py` 的 `audio_label()` 原来只给 `^Unit\s*\d+$` 加「整单元录音」后缀，初中 Starter 的 label 是 `Starter Unit 1`，落在正则外，于是同一块里出现「Unit 1 整单元录音 / Starter Unit 1 / …单词」三种写法。正则改成 `^(Starter )?Unit\s*\d+$`，五册重渲染后 Starter 统一成「Starter Unit 1 整单元录音」。小学的 `Unit N` 仍匹配同一分支，行为不变（小学页面本轮没重渲染，产物零 diff）。
+- **验收**：`E:\Temp\jhs-en\check_s1_audio.py` 打印 `S1/S2/u1` 三个单元页的按钮与 `data-src`：`en-g7a-s1-unit.m4a`/`s1-vocab`、`u1-unit`/`u1-vocab` 全部对上目录里真实存在的 m4a；378 张 webp 仍 44.4 MB（未再动图）。
+- **提交**：`scripts/build_en_sections_web.py`、`scripts/section_page.py`、`output/web/jr/en/**`（84 课时页 + 42 单元页 + 5 册桥重渲染）。

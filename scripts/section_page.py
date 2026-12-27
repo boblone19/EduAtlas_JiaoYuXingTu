@@ -1424,7 +1424,10 @@ def _fmt_t(s) -> str:
 
 def audio_label(r: dict) -> str:
     lb = r.get("label") or ""
-    if r.get("scope") == "unit" and re.match(r"^Unit\s*\d+$", lb):
+    # 整单元录音加后缀，免得和「单词表」那一行混在一起分不清哪条是整段。
+    # 初中英语的 Starter 单元标签是 `Starter Unit 1`，同样要加。
+    # （`^Unit` 那条链本来只认小学的 `Unit 1`，初中 Starter 用 `Starter Unit 1`。）
+    if r.get("scope") == "unit" and re.match(r"^(Starter )?Unit\s*\d+$", lb):
         return lb + " 整单元录音"
     return lb
 

@@ -221,7 +221,14 @@ def build(book_id: str) -> None:
                                        "alt": f"教材第 {p} 页", "cap": f"教材第 {p} 页"}) for p in opener)
                 body += f'<h2>单元原页</h2><div class="uv-openers">{figs}</div>'
         # 本单元音频：整单元录音 + 单词表 + 本单元页范围内的附录（节页不重复摆单词表/附录）
-        au_rows = unit_audio_rows(amap, f"u{no}" if no.isdigit() else "",
+        # 映射里的 unit key：普通单元 `u1`，Starter 是 `s1`（audio_map.json 由 en_audio_map_jhs.py 写）
+        if no.startswith("S"):
+            au_key = "s" + no[1:]
+        elif no.isdigit():
+            au_key = "u" + no
+        else:
+            au_key = ""
+        au_rows = unit_audio_rows(amap, au_key,
                                   u["pages"]["printed_start"], u["pages"]["printed_end"])
         if au_rows:
             only_unit = all(r.get("scope") == "unit" for r in au_rows)
