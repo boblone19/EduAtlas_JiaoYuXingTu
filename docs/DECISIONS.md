@@ -15713,3 +15713,18 @@ D-655 落初中六册时按 PDF 目录的课号 20→22 跳号判断「缺一课
 已重写，`--all` 18 册 0 错；`check_section_links.py` 六册全过；八上单元页 6 张与册桥
 重出。提交（本地未 push）。
 
+## D-661 英语旧整册页彻底不再生成，音频发布步骤固化（2026-12-28）
+
+英语 28 册全部进了节页体系后，`build_en_web.py` 的 `main()` 仍靠两张硬名单（`JUNIOR`、`HS`）判断该跳过谁，小学 16 册不在名单里，而 `data/sections/<book>.json` 又都在——任何人敲一次不带参数的 `build_en_web.py`，`output/web/en/` 下就会重新冒出 16 个旧整册页目录，把 D-644 退役的壳打回来。这是英语线最后一个「构建会改坏产物」的口子。
+
+- 判据换成 `section_dir(b)`：内容层 JSON 在、且 `output/web/{prim,jr,hs}/en/<book>/` 有一个在，就跳过；不维护名单，将来新落一册也不用改这里。
+- 实测：28 册全部跳过（prim 16 / jr 5 / hs 7），`output/web/en/` 跑前跑后都只有 `prep.html`，无新增目录。
+- 顺手修 `prep.html` 的换行：`write_text` 在 Windows 默认写 CRLF，仓库与其余 1347 页是 LF，于是每次重建都多出 423 行纯换行 diff。加 `newline="\n"` 后重建结果与 HEAD 逐字节相等（20413 B）。
+
+第二件事是音频的发布口径。17 册 857 条音轨约 180 MB，一直不进 git（`.gitignore` 挡 `output/web/{prim,jr}/en/*/audio/`），但「clone 之后要跑什么」只活在人脑里：
+
+- 新增 `scripts/check_en_audio.py`：按 `audio_map.json` 的 `file` 去重后比对册目录实际文件，逐册报「音轨/文件/已落盘」，全齐退出 0、缺册退出 1 并直接打印该跑的重建命令（小学 `en_audio_map.py` + `en_audio_build.py`，初中 `en_audio_map_jhs.py --write` + `en_audio_build.py <book>`）。没有 `audio_map.json` 的 11 册（小学四册下册 + 高中七册）单列「无配套素材」，不算失败，避免和「该有却没落盘」混为一谈。
+- `.gitignore` 补 `/output/web/hs/en/*/audio/`：高中素材还没到，先把路径挡住，免得音轨到手后顺手进库。
+- `README.md`「本地构建」写上这条流程；同时把「网页产物是自包含 HTML」改准——英语等已引同目录层级的 `_base.css`，分发要连它一起带走。
+
+实测：当前工作区 17 册 857 个文件全部落盘、退出 0；把 `en-g9a/audio` 临时改名后脚本报「缺音频 1 册：en-g9a」并打印初中重建命令、退出 1，恢复后回到 0。

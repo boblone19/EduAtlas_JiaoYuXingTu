@@ -291,7 +291,7 @@ def build(book: str) -> None:
 
     out = OUT / book
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(html, encoding="utf-8")
+    (out / "index.html").write_text(html, encoding="utf-8", newline="\n")
     size = (out / "index.html").stat().st_size / 1024
     print(f"{book}: {len(full)} 单元 · {n_sent} 句 · {n_words} 词 · "
           f"{n_cloze} 道填空 · {n_order} 句可排 → {size:.0f} KB")
@@ -309,7 +309,9 @@ def build_prep() -> None:
     # 英语书架页 2026-12-28 退役后，这一页不再回那层旧书架，也不再需要在面包屑里报册数。
     out = OUT / "prep.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(html, encoding="utf-8")
+    # newline="\n"：Windows 上 write_text 默认会写成 CRLF，而仓库与其余 1347 页都是 LF，
+    # 不加这行每次重建 prep.html 都会多出 400 多行纯换行符 diff，把真实改动埋掉。
+    out.write_text(html, encoding="utf-8", newline="\n")
     print(f"1–2 年级家长指南 → {out}  {(out.stat().st_size / 1024):.0f} KB")
 
 
@@ -371,7 +373,26 @@ def shelf_count() -> int:
 # 英语书架页 output/web/en/index.html 已于 2026-12-28 退役（D-644，与数学 D-547、语文 D-610 同法）：
 # 24 册入口统一走首页 index.html#books-en 页签 → 册桥 → 单元页 → 课时页，中间那层册架页不再生成。
 # 原先的 build_shelf() 已删除，不要写回来——它会把这个旧书架页重新写到 output/web/en/index.html。
-# 本文件现在只出两样东西：家长指南 en/prep.html（build_prep）与各册的旧整册页（build，高中/初中已跳）。
+# 28 册（小学 16 / 初中 5 / 高中 7）全部已进节页体系，所以本文件日常只出一件东西：家长指南
+# en/prep.html（build_prep）。旧整册页 output/web/en/<book>/index.html 一律不再生成（D-658）。
+
+SECTION_OUT = [ROOT / "output" / "web" / d / "en" for d in ("prim", "jr", "hs")]
+
+
+def section_dir(b: str) -> Path | None:
+    """该册已进节页体系就返回它的节页目录（prim/en、jr/en、hs/en 之一），否则 None。
+
+    判据只用「内容层 JSON + 节页目录都在」，不维护名单：此前用 JUNIOR / HS 两张硬名单，
+    漏掉了小学 16 册，于是不带参数跑一次 main() 就在 output/web/en/ 下把 16 个旧壳目录写了回来。
+    """
+    if not (SECT / f"{b}.json").exists():
+        return None
+    for base in SECTION_OUT:
+        d = base / b
+        if d.is_dir():
+            return d
+    return None
+
 
 def main() -> None:
     args = sys.argv[1:]
@@ -381,15 +402,9 @@ def main() -> None:
     books = args or sorted(p.name for p in DERIVED.iterdir()
                            if p.is_dir() and not p.name.startswith("_"))   # _renjiao/_new_edition 是预览目录，不是册
     for b in books:
-        # 初中 5 册的整册页（output/web/en/<book>/index.html）已于 2026-12-27 退役（D-606）：
-        # 这 5 册改由 gen_jr_en_pages.py + section_page.py + build_en_sections_web.py 出节页族，
-        # 这里再生成就会把旧壳写回来，所以直接跳过。
-        if b in JUNIOR and (SECT / f"{b}.json").exists():
-            print(f"跳过 {b}：已进节页体系（jr/en/{b}/），旧整册页已退役")
-            continue
-        # 高中册同理：册页在 hs/en/<book>/，这里若按旧逻辑跑一遍会在 output/web/en/<book>/ 写回旧壳。
-        if b in HS and (SECT / f"{b}.json").exists():
-            print(f"跳过 {b}：已进节页体系（hs/en/{b}/），不出旧整册页")
+        d = section_dir(b)
+        if d is not None:
+            print(f"跳过 {b}：已进节页体系（{d.relative_to(ROOT).as_posix()}/），旧整册页已退役")
             continue
         build(b)
     build_prep()

@@ -71,7 +71,7 @@
 
 ## 本地构建
 
-网页产物是自包含 HTML，**日常使用不需要构建**；只有改了数据或模板后才需要重建。
+网页产物是静态 HTML（每册一个目录；英语等学科另引同目录层级的 `_base.css`，分发时把它一起带走），**日常使用不需要构建**；只有改了数据或模板后才需要重建。
 
 ```bash
 pip install -r requirements.txt        # 仅抽取层需要 pymupdf、pypinyin；网页构建只用 Python 标准库
@@ -84,6 +84,7 @@ python scripts/build_all.py --full     # 连拼音表一起（约 3 分钟，仅
 - 只改了星图模板时，可只跑 `python scripts/build_pair.py`（约 20 秒），再跑 `python scripts/check_graph_pages.py` 看 A10 / A11 两行读数。
 - 改完模板或数据后，先跑各册 `build_*_web.py`，最后跑 `build_shelf.py` 与 `build_search.py`（后两者汇总各册数字）；总控已固定该顺序。
 - 首次抽取 / 重抽某学科用 `scripts/extract_*.py`（如 `extract_chinese.py`、`extract_math_junior.py`、`extract_phys_junior.py`），字段契约与提取链路见 [`docs/SPEC.md`](docs/SPEC.md) 第 4、6 节。
+- **英语音频不进 git**：`output/web/{prim,jr,hs}/en/*/audio/` 全在 `.gitignore` 里（17 册 857 条音轨、约 180 MB，随时可从 `raw_material` 重建）。所以刚 clone 的工作区页面能开、图全有，但一条音轨都没有——**发布或打包前先跑 `python scripts/check_en_audio.py`**：全齐退出 0，缺册退出 1 并直接打印该跑的重建命令（小学 `en_audio_map.py` + `en_audio_build.py`，初中 `en_audio_map_jhs.py --write` + `en_audio_build.py <book>`）。高中 7 册与小学 4 册下册本身没有素材，脚本把它们单列为「无配套素材」，不算失败。
 - **要加一科或加一册**：照 [`docs/new-subject-checklist.md`](docs/new-subject-checklist.md) 走——壳层（页头 / 统计条 / 左栏 / 颜色变量）只有一处定义，新增时不该再写一套 CSS；科目与册清单只写 `data/subjects.json` 一处，首页 / 搜索 / 校验全部从它派生。
 
 ## 仓库结构
