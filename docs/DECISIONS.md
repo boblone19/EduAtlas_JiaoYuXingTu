@@ -15010,6 +15010,7 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 - **CSS**（`web/templates/hs_section.css` 末尾 +13 行）：`div.i3d`（flex、gap 14px、`align-items:flex-end`、wrap）、`figure.i3d-f`、`svg{width:100%;max-width:340px}`、`p.i3d-cap`/`p.i3d-tip`、`input[type=range]`（86% 宽、max 300px、`accent-color:#2f7ec4`）、`@media print` 藏掉滑杆与提示文字——打印出来就是默认角度那一帧，版面与原图接近。
 - **目检坑（新增两条）**：① **MuPDF Story 不认由 CSS 类驱动的 SVG 样式**，图形颜色必须写成呈现属性（`fill`/`stroke`/`stroke-width`、虚线 `stroke-dasharray="5 4"`），第一版靠 class 写样式一渲整块变黑；② Story 也不认 flex，两块并排只能逐块单行渲（`E:\Temp\prev856.py` 按页宽分页渲，一次看全两格）。
 - **验收**：`node --check` 通过；把页面里的内联脚本抽出来在 node 假 DOM 里跑，默认态各元素坐标与 Python 写死的值**逐项一致**（`E:\Temp\cmp856b.py`，容差 0.25px，静止的 C/D 顶点标签不参与）；再把滑杆推到 (0,0)/(100,80)/(100,0)/(0,80) 四角（`E:\Temp\cmp856c.py`），所有坐标都在各自 viewBox 内、无 NaN。`gateall_hs.py` = 236 页 / **994 引用（−1）** / 坏图 0 / png 83 / **webp 65（−1）** / svg 846。
+- **顺手修掉的构建缺陷**：`inband` 的 `bgfix`/`trimtop` 每重建一次都对**已入库的同名 webp** 再跑一遍像素处理并 `_save(..., quality=90)` 重存 —— 重存后的抗锯齿边又会被下一轮再刷一次，于是字节每轮都变、画质逐轮掉（本轮重建 8.5 三次，`s85-11.webp` 7626→7562→7590 字节）。改法：`_crop` 命中「同名 webp 已存在、直接复用」时把该路径记进 `_CACHED_IMG`，`bgfix`/`trimtop`/`despeck` 那一支加 `str(src) not in _CACHED_IMG` 前置条件；新裁的图行为不变。改后连跑两次 8.5，`s85-11.webp` 字节零变化。
 - **清图**：`s85-6.webp` 先备份到 `E:\Temp\eduatlas-img-analysis\tabfix-img-backup\`，全站引用归零后删除。
 - **未决**：`s81-1`（十种实物拼贴）与 `s863-25`（铅锤靠墙）维持 WebP 不再动；若后续要给「纸片翻折」做互动，得先在 8.6 找一张有转角连续的示意位图，本轮没有。
 - **提交**：`math-a-g1b-8-5.html`＋`scripts/build_hs_pages.py`＋`web/templates/hs_section.css`＋`output/web/hs/img/s85-6.webp`（删）＋本决策。

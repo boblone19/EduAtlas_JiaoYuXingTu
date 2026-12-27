@@ -2083,6 +2083,11 @@ def _save(im, p, q=90):
         im.save(p)
 
 
+# 命中「同名 webp 已存在、直接复用」的图：它们早就刷过底色／切过顶边，
+# 再跑一遍 bgfix/trimtop 只会按 90 有损重存一次（字节每轮都变、画质逐轮掉）。
+_CACHED_IMG = set()
+
+
 def _crop(page, rect, name, scale=3, pad=6, clean=False):
     """按原页坐标裁一条小图（表格里的数轴、跨页拼起来的连图都走这里）。
 
@@ -2104,6 +2109,7 @@ def _crop(page, rect, name, scale=3, pad=6, clean=False):
     # 想重新取图时把同名 .webp 删掉即可回到原路径。
     _w = "img/" + name.rsplit(".", 1)[0] + ".webp"
     if (OUT / _w).exists():
+        _CACHED_IMG.add(_w)
         return _w
     pm = doc()[page - 1].get_pixmap(clip=fitz.Rect(*rect), matrix=fitz.Matrix(scale, scale))
     im = Image.open(io.BytesIO(pm.tobytes("png"))).convert("RGB")
@@ -5391,7 +5397,7 @@ def _reshape_84(blocks):
 
     def side(page, x0, y0, x1, y1, name, cap_text, rgb=None):
         src = crop(page, x0, y0, x1, y1, name)
-        if rgb:
+        if rgb and str(src) not in _CACHED_IMG:
             bgfix(src, rgb)
         out.append('<div class="figside fit"><figure class="fig">'
                    '<img src="%s" style="width:%dpx" alt="教材插图"></figure>'
@@ -5879,7 +5885,7 @@ def _reshape_85(blocks):
     def inband(page, x0, y0, x1, y1, name, rgb=None, cap_text=None, cap_px=600):
         """色块里的一条图：裁 → 底色换成 CSS 色块底色 → 裁掉顶边阴影条 → 图 + 图注。"""
         src = crop(page, x0, y0, x1, y1, name)
-        if rgb:
+        if rgb and str(src) not in _CACHED_IMG:
             bgfix(src, rgb)
             trimtop(src, rgb)
         out.append('<figure class="fig in"><img src="%s" style="width:%dpx" alt="教材插图">'
@@ -6454,7 +6460,7 @@ def _reshape_861(blocks):
 
     def inband(page, x0, y0, x1, y1, name, rgb=None, cap_text=None, cap_px=600):
         src = crop(page, x0, y0, x1, y1, name)
-        if rgb:
+        if rgb and str(src) not in _CACHED_IMG:
             bgfix(src, rgb)
             trimtop(src, rgb)
         out.append('<figure class="fig in"><img src="%s" style="width:%dpx" alt="教材插图">'
@@ -6740,7 +6746,7 @@ def _reshape_862(blocks):
 
     def inband(page, x0, y0, x1, y1, name, rgb=None, cap_text=None, cap_px=220, pad=18):
         src = crop(page, x0, y0, x1, y1, name, pad)
-        if rgb:
+        if rgb and str(src) not in _CACHED_IMG:
             bgfix(src, rgb)
             trimtop(src, rgb)
             despeck(src, rgb)
@@ -7183,7 +7189,7 @@ def _reshape_863(blocks):
 
     def inband(page, x0, y0, x1, y1, name, rgb=None, cap_text=None, cap_px=220, pad=18):
         src = crop(page, x0, y0, x1, y1, name, pad)
-        if rgb:
+        if rgb and str(src) not in _CACHED_IMG:
             bgfix(src, rgb)
             trimtop(src, rgb)
             despeck(src, rgb)
@@ -7224,7 +7230,7 @@ def _reshape_863(blocks):
 
     def inright(page, x0, y0, x1, y1, name, cap_text, cap_px=230, pad=6, rgb=None):
         src = crop(page, x0, y0, x1, y1, name, pad)
-        if rgb:
+        if rgb and str(src) not in _CACHED_IMG:
             bgfix(src, rgb)
             trimtop(src, rgb)
             despeck(src, rgb)
