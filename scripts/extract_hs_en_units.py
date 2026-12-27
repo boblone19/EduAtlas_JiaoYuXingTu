@@ -137,6 +137,50 @@ def parse_opening(doc, i, no_hint: int | None = None):
 
     skip_head = {"UNIT", "WELCOME", "CONTENTS"}
 
+    def rows_of() -> list[tuple[str, float, float]]:
+        out = []
+        for b in doc[i].get_text("dict")["blocks"]:
+            for l in b.get("lines", []):
+                t = "".join(s["text"] for s in l["spans"]).strip()
+                if t:
+                    out.append((t, max(s["size"] for s in l["spans"]), l["bbox"][1]))
+        return out
+
+    def theme_by_size(rows) -> str:
+        """扉页主题按**字号**取：主题是整页最大的字（51–58 pt），格言 14 pt、页脚 running head 9 pt。
+
+        必修三 U2–U5 的页脚印着一行 `MORALS AND VIRTUES UNIT 2`（9 pt、y≈805），
+        U4/U5 主题下面紧跟扉言（`Mystery creates wonder and`），按行序抓会把页脚或格言黏进名字；
+        按字号取 + 排掉 y>770 的页脚，两处都干净。
+        """
+        cands = []
+        for t, s, y in rows:
+            if s < 26 or y >= 770 or "仅供个人学习" in t or re.match(r"^\d+$", t):
+                continue
+            # 大字行里编号与主题连排（必修二 U2 首行 `UNIT 2 WILDLIFE`，115.8 pt）：
+            # 剥掉 `UNIT n` 前缀只留主题，整行丢掉会把这一单元的名字弄成 "Unit 2 Wildlife"
+            u = re.match(r"^UNIT\s*[1-9]?\b\s*(.*)$", t, re.I)
+            if u:
+                t = u.group(1).strip()
+                if not t:
+                    continue
+            if t.upper() in skip_head:
+                continue
+            cands.append((t, s, y))
+        if not cands:
+            return ""
+        top = max(s for _, s, _ in cands)
+        # 主题会折成好几行、而且各行字号并不一致（必修二 U2：`WILDLIFE` 115.8 pt、
+        # `PROTECTION` 58 pt），所以只按「≥30 pt 的候选 + 纵向相邻」合并，不按相对字号筛
+        grp = sorted((y, t) for t, s, y in cands if s >= 30)
+        out, last_y = [], None
+        for y, t in grp:
+            if last_y is not None and y - last_y > 80:
+                break
+            out.append(t)
+            last_y = y
+        return " ".join(out)
+
     i_unit, no, rest, prefix = -1, None, "", ""
     for k, t in enumerate(ls):
         m = re.match(r"^(?:(.*?)\s+)?UNIT\s*([1-9])?\b\s*(.*)$", t)
@@ -153,6 +197,11 @@ def parse_opening(doc, i, no_hint: int | None = None):
             t = ls[k]
             low = t.lower()
             if re.match(r"^\d+$", t) or "仅供个人学习" in t:
+                k += step
+                continue
+            # 编号行另起（必修三 U2–U5 扉页：`UNIT` 一行、编号一行，主题行下面又印一行
+            # `UNIT 2`）：`UNIT 2` 也是全大写大字行，不排掉会粘成 "Morals and Virtues Unit 2"
+            if re.match(r"^UNIT\s*[1-9]?\s*$", t, re.I):
                 k += step
                 continue
             if t.strip().upper() in skip_head or "in this unit" in low \
@@ -173,19 +222,20 @@ def parse_opening(doc, i, no_hint: int | None = None):
     if i_unit >= 0:
         if no is None:
             no = no_hint if no_hint is not None else 0
-        name_raw = ""
-        if rest and len(rest.split()) >= 2:
-            name_raw = rest                      # 主题名与编号同一行且已完整（必修一 / 选必版）
-        elif rest:
-            parts = [rest] + grab(i_unit + 1, 1)  # `UNIT 2 WILDLIFE` + `PROTECTION`
-            name_raw = " ".join(parts)
-        else:
-            after = grab(i_unit + 1, 1)           # `UNIT` 后另起（必修二 U3/U4）
-            if after:
-                name_raw = " ".join(after)
+        name_raw = theme_by_size(rows_of())   # 字号法优先（必修三页脚 running head / 扉言会捣乱）
+        if not name_raw:
+            if rest and len(rest.split()) >= 2:
+                name_raw = rest                      # 主题名与编号同一行且已完整（必修一 / 选必版）
+            elif rest:
+                parts = [rest] + grab(i_unit + 1, 1)  # `UNIT 2 WILDLIFE` + `PROTECTION`
+                name_raw = " ".join(parts)
             else:
-                before = grab(i_unit - 1, -1)     # 主题在编号上方（必修二 U1）
-                name_raw = " ".join(reversed(before))
+                after = grab(i_unit + 1, 1)           # `UNIT` 后另起（必修二 U3/U4）
+                if after:
+                    name_raw = " ".join(after)
+                else:
+                    before = grab(i_unit - 1, -1)     # 主题在编号上方（必修二 U1）
+                    name_raw = " ".join(reversed(before))
         if not name_raw:
             pool = [t for t in ls if is_caps(t) and t.strip().upper() not in skip_head]
             name_raw = pool[0] if pool else ""
@@ -328,6 +378,14 @@ def parse_vocab(doc):
             cn = (head[hm.start():] + ("；" if cn else "") + cn).strip("；， ")
             head = head[: hm.start()]
         head, cn = tidy(head.lstrip("△").strip(), cn)
+        # 词条里带中引号（必修三 `the Naadam Festival“那达慕”大会`、`Soyuz 11“联盟 11 号”`）：
+        # PDF 把左引号留在词头尾部、右引号留在释义里，拼起来就成了 `the Wenhai Scholarship “` /
+        # `文海”奖学金`。这里把左引号从词头摘掉、在释义前面补回去，成 `“文海”奖学金`。
+        if head.endswith(("“", "＂", '"')):
+            head = head[:-1].rstrip(" ,;")
+            if cn:
+                cn = "“" + cn if "”" in cn else "“" + cn + "”"
+        cn = re.sub(r"(?<=[\u4e00-\u9fff\d”）：])\s+(?=[\u4e00-\u9fff“（])", "", cn)
         if not re.search(r"[A-Za-z]", head):
             continue
         buckets.setdefault(unit or "?", []).append({"w": head, "ipa": "", "pos": "", "cn": cn})
