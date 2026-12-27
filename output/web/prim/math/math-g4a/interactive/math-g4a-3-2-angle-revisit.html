@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>角的再认识互动课件（四上 3.2）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 220px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">角</span>
+    <h1>角的再认识</h1>
+    <span class="sub">四年级上册 · 第二单元 角的度量 · 教材第 29–33 页（探究课；做一做等练习保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 3.2</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap"><div id="stage"></div></main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/5 · 旋转认识五种角</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group"><button type="button" class="btn primary" id="check-btn">核对本题</button></div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '角的再认识互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {}); scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb', PURPLE = '#7c3aed';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str; return t;
+  }
+  function measureW(s, size) { var c = document.createElement('canvas').getContext('2d'); c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif'; return c.measureText(s).width; }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) { var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch; }
+    if (line) out.push(line); return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var g = svgEl('g', {});
+    wrapText(str, maxW, size || 15).forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) { if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';'; else at[k] = extra[k]; }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) { var g = svgEl('g', {}); g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' })); return g; }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title')); if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g); return g;
+  }
+  function rightCard() { var g = card(980, 20, 580, 840); view.appendChild(g); return g; }
+  function ln(g, x1, y1, x2, y2, a) { return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, a || {}))); }
+  function panelTitle(g, s) { g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#0f172a' })); }
+  function polar(cx, cy, r, deg) { var a = deg * Math.PI / 180; return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) }; }
+  function arcPath(cx, cy, r, a0, a1) {
+    var p0 = polar(cx, cy, r, a0), p1 = polar(cx, cy, r, a1), large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+    return 'M' + p0.x.toFixed(1) + ' ' + p0.y.toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + large + ' 0 ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1);
+  }
+
+  function freshState() {
+    return { step: 0, ang: 30, conv: 0, pro: 60, dir: 'r', mstep: 0, mang: 30, dAng: 60, dDir: 'r', dstep: 0, picks: [null,null,null,null,null], fbs: [null,null,null,null,null] };
+  }
+  var state = freshState();
+  var LAST = 4;
+  var STEPS = [
+    { title: '活动 1 · 旋转认识五种角', pill: '一条射线绕端点旋转，形成锐角、直角、钝角、平角、周角', page: '教材第 29 页',
+      desc: '从旋转的角度看，角可以看作一条射线绕着它的端点从一个位置旋转到另一个位置所形成的图形。旋转不到 1/4 周（小于 90°）是锐角；旋转 1/4 周是直角（90°）；超过 1/4 周、不到 1/2 周（90°～180°）是钝角；旋转 1/2 周是平角（180°）；旋转 1 周是周角（360°）。拖动或点选角度，观察角的变化。',
+      tips: '点预设角或用 −5°/+5° 微调，看分类与度数。', expr: '锐 < 直 < 钝 < 平 < 周', ruleTitle: '五种角',
+      rule: '锐角小于 90°；直角等于 90°；钝角大于 90°且小于 180°；平角等于 180°；周角等于 360°。锐角＜直角＜钝角＜平角＜周角。' },
+    { title: '活动 2 · 1° 与角的换算', pill: '圆平均分成 360 份，1 份所对的角是 1°', page: '教材第 31 页',
+      desc: '要准确测量角的大小，要用合适的角作单位。人们将圆平均分成 360 份，其中 1 份所对的角作为度量单位，大小就是 1 度，记作 1°。由此可知：1 周角 = 360°，1 平角 = 1/2 周角 = 180°，1 直角 = 1/4 周角 = 90°，所以 1 周角 = 2 平角 = 4 直角。点“拼一拼”验证换算。',
+      tips: '点“拼一拼”，看几个平角/直角合成一个周角。', expr: '1 周 = 2 平 = 4 直 = 360°', ruleTitle: '角的单位与换算',
+      rule: '1° 是圆的 1/360。1 周角 = 360°，1 平角 = 180°，1 直角 = 90°；1 周角 = 2 平角 = 4 直角。' },
+    { title: '活动 3 · 认识量角器', pill: '半圆平均分成 180 份，中心、0°刻度线、内外两圈刻度', page: '教材第 31 页',
+      desc: '量角器是把半圆平均分成 180 等份制成的。它有一个中心、一条 0°刻度线（直径），还有内圈和外圈两圈刻度：从右边 0°开始逆时针读的是一圈，从左边 0°开始顺时针读的是另一圈。点选角度，观察同一条射线在内、外圈上的读数。',
+      tips: '选择 30°/60°/90°/120°/150°，对照内外圈刻度。', expr: '半圆 180 等份，两圈刻度', ruleTitle: '量角器的构造',
+      rule: '量角器中心是所有刻度线的共同端点；0°刻度线是直径；半圆上有内、外两圈刻度，读数时要分清从哪一侧的 0°开始。' },
+    { title: '活动 4 · 用量角器量角（例 2）', pill: '中心对顶点，0°线对一边，另一条边所对刻度就是度数', page: '教材第 32 页',
+      desc: '量角的步骤：（1）把量角器的中心与角的顶点重合，0°刻度线与角的一条边重合；（2）角的另一条边所对的量角器上的刻度，就是这个角的度数。依次点“①②③”完成 ∠1、∠2 的测量。',
+      tips: '先选 ∠1 或 ∠2，再按 ①②③ 分步对齐、读数。', expr: '两重合，一对准，读刻度', ruleTitle: '量角三步骤',
+      rule: '一靠：中心对顶点；二合：0°刻度线对一条边；三读：另一条边所对刻度。注意 0° 在哪一圈，就读哪一圈。' },
+    { title: '活动 5 · 画指定度数的角（例 3）', pill: '画射线 → 对准刻度点一点 → 过点再画射线', page: '教材第 33 页',
+      desc: '画一个 60° 的角：（1）画一条射线，使量角器中心和射线端点重合、0°刻度线和射线重合；（2）在量角器 60°刻度线的地方画一个点；（3）以射线端点为端点，通过刚画的点再画一条射线。可切换度数与开口方向，观察开口向左的画法。',
+      tips: '选度数和方向，点“画下一步”逐步作图。', expr: '一画射线，二点刻度，三画射线', ruleTitle: '画角三步骤',
+      rule: '先画一条射线并与量角器 0°线重合；在指定度数刻度处点一个点；再从端点过该点画另一条射线，标出度数。' }
+  ];
+  var QUIZ = [
+    { q: '一条射线绕它的端点旋转 1 周，形成的角是？', opts: ['周角', '平角', '直角'], ans: 0, ok: '正确！旋转 1 周是 360°，形成周角。', bad: '旋转 1 周回到原方向，是周角；半周才是平角。' },
+    { q: '1 周角等于多少个直角？', opts: ['4 个', '2 个', '3 个'], ans: 0, ok: '正确！360°÷90°=4，1 周角 = 4 直角。', bad: '1 周角 360°，1 直角 90°，360÷90=4。' },
+    { q: '量角器是把半圆平均分成多少等份制成的？', opts: ['180 份', '360 份', '90 份'], ans: 0, ok: '正确！半圆是 180°，平均分成 180 份，每份 1°。', bad: '圆是 360 份；量角器取半圆，是 180 份。' },
+    { q: '量角时，量角器的中心要与角的什么重合？', opts: ['顶点', '一条边的中点', '角的内部'], ans: 0, ok: '正确！中心必须对准角的顶点，0°线再对齐一条边。', bad: '中心要对准角的顶点，这是“两重合”的第一重合。' },
+    { q: '画 60° 的角时，要在量角器多少度刻度线处点一个点？', opts: ['60°', '90°', '180°'], ans: 0, ok: '正确！在 60°刻度处点一点，再过点画射线。', bad: '画多少度就在对应刻度处点一个点，本题是 60°。' }
+  ];
+
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap), cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls }); cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function uiBtn(g, x, y, w, h, label, attrs, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' });
+    for (var k in attrs) cg.setAttribute(k, attrs[k]);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: opt.rx || 10, fill: opt.fill || GREEN, stroke: opt.stroke || 'none', 'stroke-width': opt.sw || 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: opt.size || 14, weight: 800, anchor: 'middle', baseline: 'central', fill: opt.fg || '#fff' }));
+    g.appendChild(cg); return cg;
+  }
+  function segBtn(g, x, y, w, h, label, ui, v, on, opt) {
+    opt = opt || {};
+    return uiBtn(g, x, y, w, h, label, { 'data-ui': ui, 'data-v': v }, { fill: on ? (opt.onFill || GREEN) : '#fff', fg: on ? '#fff' : '#334155', stroke: on ? (opt.onFill || GREEN) : '#cbd5e1', size: opt.size || 13 });
+  }
+  function classify(a) {
+    if (a >= 360) return { name: '周角', range: '旋转 1 周 = 360°', color: RED };
+    if (a === 180) return { name: '平角', range: '旋转 1/2 周 = 180°', color: PURPLE };
+    if (a === 90) return { name: '直角', range: '旋转 1/4 周 = 90°', color: BLUE };
+    if (a === 0) return { name: '0°', range: '两条射线重合，尚未旋转', color: '#64748b' };
+    if (a < 90) return { name: '锐角', range: '小于 90°（不到 1/4 周）', color: GREEN };
+    if (a < 180) return { name: '钝角', range: '大于 90°、小于 180°', color: ORANGE };
+    return { name: '超过平角', range: '大于 180°、小于 360°；转到 360° 是周角', color: '#64748b' };
+  }
+  function drawAngle(g, cx, cy, R, ang, opt) {
+    opt = opt || {};
+    ln(g, cx, cy, cx + R, cy, { stroke: INK, 'stroke-width': 3.2, 'stroke-linecap': 'round' });
+    if (ang > 0) { var pe = polar(cx, cy, R, ang); ln(g, cx, cy, pe.x, pe.y, { stroke: INK, 'stroke-width': 3.2, 'stroke-linecap': 'round' }); }
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 4.5, fill: INK }));
+    var ar = 50;
+    if (ang >= 360) {
+      g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: ar, fill: 'none', stroke: RED, 'stroke-width': 2.2 }));
+      g.appendChild(text(cx, cy - ar - 12, '旋转 1 周', '', { size: 13, weight: 800, anchor: 'middle', fill: RED }));
+    } else if (ang > 0) {
+      g.appendChild(svgEl('path', { d: arcPath(cx, cy, ar, 0, ang), fill: 'none', stroke: RED, 'stroke-width': 2.2 }));
+      var lp = polar(cx, cy, ar + 22, ang / 2);
+      g.appendChild(text(lp.x, lp.y + 5, ang + '°', '', { size: 16, weight: 800, anchor: 'middle', fill: RED }));
+    }
+  }
+
+  /* S0 五种角 */
+  function drawS0(g) {
+    panelTitle(g, '活动 1：旋转射线，认识五种角（教材 P29）');
+    var cx = 272, cy = 430, R = 140;
+    drawAngle(g, cx, cy, R, state.ang);
+    var info = classify(state.ang);
+    g.appendChild(mrect(500, 224, 400, 196, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(700, 276, info.name, '', { size: 34, weight: 800, anchor: 'middle', fill: info.color }));
+    g.appendChild(text(700, 318, state.ang + '°', '', { size: 26, weight: 800, anchor: 'middle', fill: INK }));
+    g.appendChild(para(520, 352, info.range, 360, '', 14, 22));
+    g.appendChild(mrect(500, 432, 400, 124, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(520, 458, '大小关系（从小到大）', '', { size: 13, weight: 800, fill: GREEN }));
+    g.appendChild(text(700, 500, '锐角 ＜ 直角 ＜ 钝角 ＜ 平角 ＜ 周角', '', { size: 15.5, weight: 800, anchor: 'middle', fill: '#0f766e' }));
+    g.appendChild(text(700, 532, '周角 360° ＞ 平角 180° ＞ 直角 90°', '', { size: 12.5, anchor: 'middle', fill: '#475569' }));
+    var presets = [[30,'锐角 30°'],[90,'直角 90°'],[120,'钝角 120°'],[180,'平角 180°'],[360,'周角 360°']];
+    presets.forEach(function (p, i) { segBtn(g, 88 + i * 80, 512, 74, 32, p[1], 'ang', String(p[0]), state.ang === p[0], { onFill: BLUE, size: 11.5 }); });
+    segBtn(g, 88, 552, 92, 30, '− 5°', 'angstep', '-5', false, { size: 13 });
+    segBtn(g, 188, 552, 92, 30, '+ 5°', 'angstep', '5', false, { size: 13 });
+    g.appendChild(text(300, 572, '也可微调，观察 90°、180° 临界点', '', { size: 12.5, fill: '#64748b' }));
+  }
+
+  /* S1 1° 与换算 */
+  function drawS1(g) {
+    panelTitle(g, '活动 2：1° 有多大，周/平/直怎样换算（教材 P31）');
+    var cx = 232, cy = 392, R = 128;
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: R, fill: '#e0f2fe', stroke: '#0369a1', 'stroke-width': 1.8 }));
+    for (var a = 0; a < 360; a += 10) { var p1 = polar(cx, cy, R, a), p2 = polar(cx, cy, R - 12, a); ln(g, p1.x, p1.y, p2.x, p2.y, { stroke: '#0369a1', 'stroke-width': 1 }); }
+    // 高亮 1° 扇区（0 到 1 度）
+    g.appendChild(svgEl('path', { d: arcPath(cx, cy, R - 2, 0, 1) + ' L' + cx + ' ' + cy + ' Z', fill: RED, opacity: 0.85 }));
+    ln(g, cx, cy, polar(cx, cy, R, 0).x, polar(cx, cy, R, 0).y, { stroke: RED, 'stroke-width': 2 });
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 4, fill: '#0369a1' }));
+    g.appendChild(text(cx + R + 18, cy - 6, '1°', '', { size: 22, weight: 800, fill: RED }));
+    g.appendChild(text(cx, cy + R + 30, '圆平均分成 360 份，每份 1°', '', { size: 13, weight: 700, anchor: 'middle', fill: '#075985' }));
+    g.appendChild(mrect(420, 224, 480, 150, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(440, 250, '三个基本等式', '', { size: 13, weight: 800, fill: BLUE }));
+    g.appendChild(text(440, 284, '1 周角 = 360°', '', { size: 17, weight: 800, fill: INK }));
+    g.appendChild(text(440, 316, '1 平角 = 180°（1/2 周角）', '', { size: 17, weight: 800, fill: INK }));
+    g.appendChild(text(440, 348, '1 直角 = 90°（1/4 周角）', '', { size: 17, weight: 800, fill: INK }));
+    g.appendChild(mrect(420, 388, 480, 168, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(440, 416, '拼一拼：1 周角 =（ ）平角 =（ ）直角', '', { size: 14.5, weight: 800, fill: GREEN }));
+    segBtn(g, 440, 432, 150, 34, '拼 2 个平角', 'conv', '1', state.conv === 1, { onFill: PURPLE, size: 13 });
+    segBtn(g, 604, 432, 150, 34, '拼 4 个直角', 'conv', '2', state.conv === 2, { onFill: BLUE, size: 13 });
+    var msg = state.conv === 1 ? '2 个平角（180°+180°）正好拼成 1 个周角。' : state.conv === 2 ? '4 个直角（90°×4）正好拼成 1 个周角。' : '点上面的按钮，用平角、直角拼出周角。';
+    g.appendChild(para(440, 492, msg, 440, '', 13.5, 22));
+    if (state.conv === 1) {
+      // 两个半圆拼成圆示意
+      g.appendChild(svgEl('path', { d: arcPath(820, 520, 26, 0, 180), fill: '#ede9fe', stroke: PURPLE, 'stroke-width': 1.6 }));
+      g.appendChild(svgEl('path', { d: arcPath(820, 520, 26, 180, 360), fill: '#f5f3ff', stroke: PURPLE, 'stroke-width': 1.6 }));
+    } else if (state.conv === 2) {
+      for (var k = 0; k < 4; k++) g.appendChild(svgEl('path', { d: arcPath(820, 520, 26, k * 90, (k + 1) * 90), fill: k % 2 ? '#dbeafe' : '#eff6ff', stroke: BLUE, 'stroke-width': 1.4 }));
+    }
+  }
+
+  /* 量角器 */
+  function drawProtractor(g, cx, cy, r, hl) {
+    g.appendChild(svgEl('path', { d: arcPath(cx, cy, r, 0, 180) + ' L' + (cx - r) + ' ' + cy + ' Z', fill: '#e0f2fe', 'fill-opacity': 0.5, stroke: '#0369a1', 'stroke-width': 1.8 }));
+    ln(g, cx - r, cy, cx + r, cy, { stroke: '#0369a1', 'stroke-width': 1.8 });
+    for (var a = 0; a <= 180; a++) {
+      var major = a % 10 === 0, mid = a % 5 === 0, r2 = r - (major ? 15 : mid ? 9 : 5);
+      var p1 = polar(cx, cy, r, a), p2 = polar(cx, cy, r2, a);
+      ln(g, p1.x, p1.y, p2.x, p2.y, { stroke: '#0369a1', 'stroke-width': major ? 1.7 : 0.8 });
+      if (major && a > 0 && a < 180) {
+        var po = polar(cx, cy, r - 27, a);
+        g.appendChild(text(po.x, po.y + 3, String(a), '', { size: 9.5, weight: 700, anchor: 'middle', fill: '#075985' }));
+        var pi = polar(cx, cy, r - 44, a);
+        g.appendChild(text(pi.x, pi.y + 3, String(180 - a), '', { size: 8.5, anchor: 'middle', fill: '#0e7490' }));
+      }
+    }
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 4, fill: '#0369a1' }));
+    g.appendChild(text(cx + r - 12, cy + 17, '0', '', { size: 10, weight: 800, anchor: 'middle', fill: '#075985' }));
+    g.appendChild(text(cx - r + 12, cy + 17, '180', '', { size: 10, weight: 800, anchor: 'middle', fill: '#075985' }));
+    if (hl != null) {
+      var hp = polar(cx, cy, r, hl);
+      ln(g, cx, cy, hp.x, hp.y, { stroke: RED, 'stroke-width': 2.8 });
+    }
+  }
+  /* S2 认识量角器 */
+  function drawS2(g) {
+    panelTitle(g, '活动 3：认识量角器（教材 P31）');
+    g.appendChild(text(104, 238, '选一个刻度，看内外两圈读数：', '', { size: 13.5, weight: 800, fill: '#334155' }));
+    [30, 60, 90, 120, 150].forEach(function (a, i) { segBtn(g, 300 + i * 118, 218, 108, 30, a + '°', 'pro', String(a), state.pro === a, { onFill: BLUE, size: 13 }); });
+    g.appendChild(para(104, 272, '量角器把半圆分成 180 等份；中心是刻度线共同端点，直径是 0°刻度线。右圈从右边 0°起算，左圈从左边 0°起算，读的时候要对准起始的 0°。', 792, '', 13.2, 20));
+    drawProtractor(g, 500, 566, 178, state.pro);
+    g.appendChild(mrect(700, 392, 200, 120, 14, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+    g.appendChild(text(800, 420, '当前刻度', '', { size: 12.5, weight: 800, anchor: 'middle', fill: '#b45309' }));
+    g.appendChild(text(800, 456, '外圈 ' + state.pro + '°', '', { size: 19, weight: 800, anchor: 'middle', fill: INK }));
+    g.appendChild(text(800, 486, '内圈 ' + (180 - state.pro) + '°', '', { size: 19, weight: 800, anchor: 'middle', fill: INK }));
+  }
+
+  /* S3 量角 */
+  function drawS3(g) {
+    panelTitle(g, '活动 4：用量角器量 ∠1、∠2（教材 P32 例 2）');
+    var O = { x: 300, y: 548 }, R = 165, ang = state.mang;
+    if (state.mstep >= 1) drawProtractor(g, O.x, O.y, R, state.mstep >= 3 ? ang : null);
+    // 角（始终在最上层）
+    ln(g, O.x, O.y, O.x + R, O.y, { stroke: INK, 'stroke-width': 3.2 });
+    var pe = polar(O.x, O.y, R, ang);
+    ln(g, O.x, O.y, pe.x, pe.y, { stroke: INK, 'stroke-width': 3.2 });
+    g.appendChild(svgEl('circle', { cx: O.x, cy: O.y, r: 4.5, fill: INK }));
+    if (state.mstep >= 2) {
+      ln(g, O.x, O.y, O.x + R + 14, O.y, { stroke: GREEN, 'stroke-width': 4, 'stroke-dasharray': '8 5' });
+      g.appendChild(text(O.x + R + 10, O.y + 26, '0°线与边重合', '', { size: 12.5, weight: 800, fill: GREEN }));
+    }
+    g.appendChild(svgEl('path', { d: arcPath(O.x, O.y, 46, 0, ang), fill: 'none', stroke: RED, 'stroke-width': 2 }));
+    var arcP = polar(O.x, O.y, 86, ang / 2);
+    g.appendChild(text(arcP.x, arcP.y + 4, '∠' + (ang === 30 ? '1' : '2'), '', { size: 15, weight: 800, anchor: 'middle', fill: RED }));
+    // 右侧步骤卡
+    g.appendChild(mrect(520, 224, 380, 332, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    segBtn(g, 540, 240, 160, 32, '量 ∠1（30°）', 'mang', '30', state.mang === 30, { onFill: BLUE, size: 12.5 });
+    segBtn(g, 712, 240, 168, 32, '量 ∠2（72°）', 'mang', '72', state.mang === 72, { onFill: BLUE, size: 12.5 });
+    var steps = ['① 中心与顶点重合', '② 0°刻度线对齐一条边', '③ 读另一条边所对刻度'];
+    steps.forEach(function (s, i) {
+      var on = state.mstep >= i + 1;
+      g.appendChild(mrect(540, 288 + i * 52, 340, 42, 10, 'bd-white', { fill: on ? '#ecfdf5' : '#fff', stroke: on ? '#5eead4' : '#e2e8f0' }));
+      g.appendChild(text(558, 314 + i * 52, (on ? '✓ ' : '○ ') + s, '', { size: 14, weight: 800, fill: on ? GREEN : '#94a3b8' }));
+    });
+    uiBtn(g, 540, 456, 160, 36, state.mstep >= 3 ? '重新量一次' : '下一步 ›', { 'data-ui': 'mnext' }, { fill: ORANGE, size: 14 });
+    segBtn(g, 712, 456, 168, 36, '重置步骤', 'mreset', '1', false, { size: 13.5 });
+    if (state.mstep >= 3) {
+      g.appendChild(mrect(540, 506, 340, 38, 10, 'bd-white', { fill: '#fef3c7', stroke: '#fcd34d' }));
+      g.appendChild(text(710, 531, '∠' + (ang === 30 ? '1' : '2') + ' = ' + ang + '°（读右圈 0°起）', '', { size: 14.5, weight: 800, anchor: 'middle', fill: '#92400e' }));
+    } else {
+      g.appendChild(text(710, 530, '按 ①→②→③ 操作', '', { size: 13, anchor: 'middle', fill: '#94a3b8' }));
+    }
+  }
+
+  /* S4 画角 */
+  function drawS4(g) {
+    panelTitle(g, '活动 5：画一个 ' + state.dAng + '° 的角（教材 P33 例 3）');
+    [60, 75, 105].forEach(function (a, i) { segBtn(g, 88 + i * 120, 214, 108, 32, a + '°', 'dang', String(a), state.dAng === a, { onFill: BLUE, size: 13 }); });
+    segBtn(g, 470, 214, 150, 32, '开口向右', 'ddir', 'r', state.dDir === 'r', { onFill: GREEN, size: 12.5 });
+    segBtn(g, 630, 214, 150, 32, '开口向左', 'ddir', 'l', state.dDir === 'l', { onFill: GREEN, size: 12.5 });
+    var O = { x: 330, y: 548 }, R = 175, base = state.dDir === 'r' ? 0 : 180;
+    var second = state.dDir === 'r' ? state.dAng : 180 - state.dAng;
+    // 第一条射线（dstep>=1）
+    if (state.dstep >= 1) {
+      var bp = polar(O.x, O.y, R, base);
+      ln(g, O.x, O.y, bp.x, bp.y, { stroke: INK, 'stroke-width': 3.2 });
+      g.appendChild(svgEl('circle', { cx: O.x, cy: O.y, r: 4.5, fill: INK }));
+    } else {
+      var pp = polar(O.x, O.y, R, base);
+      ln(g, O.x, O.y, pp.x, pp.y, { stroke: '#cbd5e1', 'stroke-width': 2.4, 'stroke-dasharray': '8 7' });
+      g.appendChild(svgEl('circle', { cx: O.x, cy: O.y, r: 4.5, fill: '#94a3b8' }));
+      g.appendChild(text(O.x, O.y + 28, '端点（点“画下一步”画出射线）', '', { size: 12.5, anchor: 'middle', fill: '#94a3b8' }));
+    }
+    // 刻度点（dstep>=2）
+    if (state.dstep >= 2) {
+      var dp = polar(O.x, O.y, 120, second);
+      g.appendChild(svgEl('circle', { cx: dp.x, cy: dp.y, r: 6, fill: RED, stroke: '#fff', 'stroke-width': 2 }));
+      g.appendChild(text(dp.x + 12, dp.y - 8, state.dAng + '° 刻度处点一点', '', { size: 12.5, weight: 800, fill: RED }));
+      // 淡辅助弧
+      g.appendChild(svgEl('path', { d: arcPath(O.x, O.y, 120, base, second), fill: 'none', stroke: '#fca5a5', 'stroke-width': 1.6, 'stroke-dasharray': '5 5' }));
+    }
+    // 第二条射线（dstep>=3）
+    if (state.dstep >= 3) {
+      var sp = polar(O.x, O.y, R, second);
+      ln(g, O.x, O.y, sp.x, sp.y, { stroke: INK, 'stroke-width': 3.2 });
+      var ap = polar(O.x, O.y, 48, (base + second) / 2);
+      g.appendChild(svgEl('path', { d: arcPath(O.x, O.y, 48, Math.min(base, second), Math.max(base, second)), fill: 'none', stroke: RED, 'stroke-width': 2 }));
+      g.appendChild(text(ap.x, ap.y + 5, state.dAng + '°', '', { size: 16, weight: 800, anchor: 'middle', fill: RED }));
+    }
+    // 右侧步骤
+    g.appendChild(mrect(560, 250, 340, 250, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    var ds = ['画一条射线，0°线与它重合', '在 ' + state.dAng + '° 刻度处点一点', '过该点再画一条射线，标度数'];
+    ds.forEach(function (s, i) {
+      var on = state.dstep >= i + 1;
+      g.appendChild(mrect(578, 268 + i * 62, 304, 50, 10, 'bd-white', { fill: on ? '#ecfdf5' : '#fff', stroke: on ? '#5eead4' : '#e2e8f0' }));
+      g.appendChild(text(596, 299 + i * 62, (on ? '✓ ' : (i + 1) + '. ') + s, '', { size: 13.5, weight: 800, fill: on ? GREEN : '#94a3b8' }));
+    });
+    uiBtn(g, 578, 452, 150, 36, state.dstep >= 3 ? '重新画' : '画下一步 ›', { 'data-ui': 'dnext' }, { fill: ORANGE, size: 14 });
+    segBtn(g, 740, 452, 142, 36, '重置', 'dreset', '1', false, { size: 13.5 });
+    g.appendChild(text(730, 528, state.dDir === 'r' ? '开口向右：从右边 0° 起读' : '开口向左：0°线与向左射线重合，注意换一圈刻度', '', { size: 12.3, anchor: 'middle', fill: '#64748b' }));
+  }
+
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('3.2 角的再认识', '四年级上册 · 第二单元 角的度量 · 教材第 29–33 页（探究课）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawS0(g); else if (state.step === 1) drawS1(g); else if (state.step === 2) drawS2(g); else if (state.step === 3) drawS3(g); else drawS4(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 625, data.expr, '', { size: 18.5, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.3, 22.5));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step], rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    rr.appendChild(text(1270, 142, data.expr, '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 29–33 页新授内容（五种角、1°与换算、量角器、量角、画角）。第 30、32、33 页“做一做”及练习（识别角、读刻度、量角比较、画指定角）保持纸笔，本课件不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
+  }
+  function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
+
+  var stepLabel = document.getElementById('step-label'), prevBtn = document.getElementById('step-prev'), nextBtn = document.getElementById('step-next'), checkBtn = document.getElementById('check-btn'), resetBtn = document.getElementById('reset'), readout = document.getElementById('readout');
+  var STEP_NAMES = ['步骤 1/5 · 旋转认识五种角', '步骤 2/5 · 1°与换算', '步骤 3/5 · 认识量角器', '步骤 4/5 · 用量角器量角', '步骤 5/5 · 画指定角'];
+  function syncControls() { stepLabel.textContent = STEP_NAMES[state.step]; prevBtn.disabled = state.step === 0; nextBtn.disabled = state.step === LAST; readout.textContent = '步骤 ' + (state.step + 1) + '/5 · ' + STEPS[state.step].title; }
+  function gotoStep(i) { state.step = i; render(); }
+  function handleUi(ui, v) {
+    if (ui === 'ang') state.ang = Number(v);
+    else if (ui === 'angstep') { state.ang = Math.max(0, Math.min(360, state.ang + Number(v))); }
+    else if (ui === 'conv') state.conv = Number(v);
+    else if (ui === 'pro') state.pro = Number(v);
+    else if (ui === 'mang') { state.mang = Number(v); state.mstep = 0; }
+    else if (ui === 'mnext') state.mstep = state.mstep >= 3 ? 0 : state.mstep + 1;
+    else if (ui === 'mreset') state.mstep = 0;
+    else if (ui === 'dang') { state.dAng = Number(v); state.dstep = 0; }
+    else if (ui === 'ddir') { state.dDir = v; state.dstep = 0; }
+    else if (ui === 'dnext') state.dstep = state.dstep >= 3 ? 0 : state.dstep + 1;
+    else if (ui === 'dreset') state.dstep = 0;
+    render();
+  }
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) { var i = Number(q.getAttribute('data-quizopt')), si = state.step; state.picks[si] = i; state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad'; render(); return; }
+    var u = e.target.closest('[data-ui]'); if (u) handleUi(u.getAttribute('data-ui'), u.getAttribute('data-v'));
+  });
+  scene.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt]'); if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () { var si = state.step; if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; } state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad'; render(); readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。'; });
+  resetBtn.addEventListener('click', function () { state = freshState(); render(); readout.textContent = '已重置全部状态。'; });
+  document.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1); else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1); });
+  var backBtn = document.getElementById('back-btn');
+  try { var params = new URLSearchParams(location.search), back = params.get('back'); if (back) { backBtn.hidden = false; backBtn.addEventListener('click', function () { location.href = back; }); } } catch (err) {}
+  try { var hm = (location.hash || '').match(/s(\d)/); if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1)); } catch (err) {}
+  render();
+})();
+</script>
+</body>
+</html>
