@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>整理和复习 · 分数的意义和性质 · 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 96px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 20px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .f-fb-ok { fill: #0f766e; font-weight: 800; }
+  .f-fb-bad { fill: #b45309; font-weight: 800; }
+  .kp-node { cursor: pointer; }
+  .kp-node rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.6; }
+  .kp-node text { fill: #334155; font-size: 14.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .kp-node.sel rect { fill: #0f766e; stroke: #0f766e; }
+  .kp-node.sel text { fill: #fff; }
+  .kp-node:hover rect { stroke: #0f766e; }
+  .col-head { fill: #ecfdf5; stroke: #99f6e4; stroke-width: 1.4; }
+  .col-head-txt { fill: #0f766e; font-size: 15.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+  .root-box { fill: #0f766e; }
+  .root-txt { fill: #fff; font-size: 20px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">复</span>
+    <h1>整理和复习 · 分数的意义和性质</h1>
+    <span class="sub">五年级下册 · 第四单元 · 教材第 80–82 页</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 4.10</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 知识网络</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 分类与判断</button>
+        <button type="button" data-scene="2" aria-pressed="false">③ 应用闯关</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s1">
+      <div class="stepper">
+        <button type="button" class="btn" id="kp-prev">‹ 上一个</button>
+        <span id="kp-label">第 1/8 个</span>
+        <button type="button" class="btn" id="kp-next">下一个 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s2" hidden>
+      <div class="seg" id="s2-mode-seg">
+        <button type="button" data-s2mode="classify" aria-pressed="true">分数分类</button>
+        <button type="button" data-s2mode="judge" aria-pressed="false">判断说理</button>
+      </div>
+      <div class="stepper">
+        <button type="button" class="btn" id="q2-prev">‹ 上一题</button>
+        <span id="q2-label">第 1/9 题</span>
+        <button type="button" class="btn" id="q2-next">下一题 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="q2-action">核对答案</button>
+    </div>
+    <div class="ctrl-group" id="ctrl-s3" hidden>
+      <div class="stepper">
+        <button type="button" class="btn" id="q3-prev">‹ 上一题</button>
+        <span id="q3-label">第 1/4 题</span>
+        <button type="button" class="btn" id="q3-next">下一题 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="q3-action">核对答案</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '分数的意义和性质整理复习互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d';
+  var GREEN = '#0f766e', RED = '#dc2626', BLUE = '#2563eb', ORANGE = '#d97706';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function paraLines(str, maxW, size, lh) { return wrapText(str, maxW, size || 15).length * (lh || 24); }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function frac(cx, cy, num, den, fs, color) {
+    var g = svgEl('g', {});
+    var w = Math.max(String(num).length, String(den).length) * fs * 0.62 + fs * 0.5;
+    var col = color || GREEN;
+    g.appendChild(svgEl('line', { x1: cx - w / 2, y1: cy, x2: cx + w / 2, y2: cy, stroke: col, 'stroke-width': Math.max(3, fs * 0.08), 'stroke-linecap': 'round' }));
+    g.appendChild(text(cx, cy - fs * 0.52, String(num), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    g.appendChild(text(cx, cy + fs * 0.58, String(den), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    return g;
+  }
+  function drawOptRow(g, x0, y, opts, cur, fb, ans, attr, optW, optH, gap) {
+    var w = optW || 180, h = optH || 58, gp = gap || 16;
+    opts.forEach(function (v, i) {
+      var bx = x0 + i * (w + gp);
+      var picked = cur === v;
+      var cls = 'f-opt' + (picked ? ' sel' : '');
+      if (fb === 'ok' && picked) cls = 'f-opt good';
+      else if (fb === 'bad') { if (v === ans) cls = 'f-opt good'; else if (picked) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, v);
+      cg.appendChild(svgEl('rect', { x: bx, y: y, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(bx + w / 2, y + h / 2 + 1, String(v), '', { size: 22, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ================= 数据 ================= */
+  // 场景① 知识网络（8 个知识点，按三列）
+  var COLS = [
+    { head: '意义与分类', nodes: [0, 1] },
+    { head: '性质 · 约分 · 通分', nodes: [2, 3, 4] },
+    { head: '互化与应用', nodes: [5, 6, 7] }
+  ];
+  var KP = [
+    { t: '分数的意义与分数单位', pts: ['把单位“1”平均分成若干份，表示这样的一份或几份的数叫做分数；表示其中一份的数叫做分数单位。', '分母是几，分数单位就是几分之一。'], eg: '3/8 表示把单位“1”平均分成 8 份、取其中 3 份，分数单位是 1/8，它有 3 个这样的单位。' },
+    { t: '真分数与假分数', pts: ['分子比分母小的分数叫真分数，真分数小于 1。', '分子比分母大或分子和分母相等的分数叫假分数，假分数大于或等于 1；假分数可以化成整数或带分数。'], eg: '3/8、4/15、5/7 是真分数；18/6=3、25/5=5、13/9、5/3 是假分数。' },
+    { t: '分数的基本性质', pts: ['分数的分子和分母同时乘或者除以相同的数（0 除外），分数的大小不变。', '它是约分和通分的依据。'], eg: '3/8 = 6/16 = 9/24；4/10 的分子分母同时除以 2，得到 2/5。' },
+    { t: '约分', pts: ['把一个分数化成和它相等、但分子和分母都比较小的分数，叫做约分；通常约成最简分数。', '最简分数：分子和分母只有公因数 1。方法是分子分母同时除以它们的最大公因数。'], eg: '4/10 = 2/5；18/6 分子分母同除以 6 得 3；25/5 同除以 5 得 5。' },
+    { t: '通分', pts: ['把异分母分数分别化成和原来分数相等的同分母分数，叫做通分。', '一般用两个分母的最小公倍数作公分母，便于比较大小和计算。'], eg: '比较 3/8 和 5/7：公分母取 56，3/8=21/56，5/7=40/56，所以 3/8 < 5/7。' },
+    { t: '分数与小数的互化', pts: ['小数化分数：看几位小数，写成分母是 10、100、1000…的分数，再约分。', '分数化小数：用分子除以分母；除不尽时按要求“四舍五入”取近似数。'], eg: '0.24 = 24/100 = 6/25；3/4 = 3÷4 = 0.75；2/9 ≈ 0.22。' },
+    { t: '最大公因数与最小公倍数', pts: ['几个数公有的因数叫公因数，其中最大的叫最大公因数；公有的倍数叫公倍数，其中最小的叫最小公倍数。', '两个数成倍数关系时，最大公因数是较小数，最小公倍数是较大数。'], eg: 'GCD(48,54)=6；LCM(8,10)=40；LCM(10,6)=30。' },
+    { t: '用公因数、公倍数解决问题', pts: ['裁成同样大小的正方形（方巾）且没有剩余、求最小边长、求下次同时发生的时刻，通常求最小公倍数。', '分成若干小组、每组人数相同且求每组最多几人，通常求最大公因数。'], eg: '8 cm 与 10 cm 的方巾裁同一块布料，最小边长 LCM=40 cm；48 人与 54 人分组，每组最多 GCD=6 人。' }
+  ];
+
+  // 场景②-A 分数分类（复习题 1，9 个）
+  var CLASSIFY = [
+    { f: [3, 8], ans: '真分数', why: '分子 3 小于分母 8，所以是真分数，真分数小于 1。' },
+    { f: [18, 6], ans: '假分数', why: '分子 18 大于分母 6，是假分数；18/6 = 3，能化成整数。' },
+    { f: [13, 9], ans: '假分数', why: '分子 13 大于分母 9，是假分数，可化成带分数 1又4/9。' },
+    { f: [4, 15], ans: '真分数', why: '4 < 15，是真分数。' },
+    { f: [5, 7], ans: '真分数', why: '5 < 7，是真分数。' },
+    { f: [25, 5], ans: '假分数', why: '分子 25 大于分母 5，是假分数；25/5 = 5。' },
+    { f: [5, 3], ans: '假分数', why: '分子 5 大于分母 3，是假分数，可化成 1又2/3。' },
+    { f: [4, 10], ans: '真分数', why: '4 < 10，仍是真分数；它可以约分成 2/5，但分类看分子与分母的大小。' },
+    { f: [2, 3], ans: '真分数', why: '2 < 3，是真分数。' }
+  ];
+  // 场景②-B 判断说理（练习二十第 2 题，5 个）
+  var JUDGE = [
+    { q: '分数的分母越大，它的分数单位就越小。', ans: '正确', why: '分母越大，单位“1”平均分的份数越多，每一份（分数单位 1/n）就越小。' },
+    { q: '分数都比整数小。', ans: '错误', why: '假分数可以大于或等于整数，例如 5/3 > 1，3/3 = 1。' },
+    { q: '假分数的分子都比分母小。', ans: '错误', why: '假分数的分子大于或等于分母，例如 5/3、6/6。' },
+    { q: '如果 b 是 a 的 2 倍（a、b 为非零自然数），那么 a、b 的最大公因数是 a，最小公倍数是 b。', ans: '正确', why: '两数成倍数关系时，最大公因数是较小数 a，最小公倍数是较大数 b。' },
+    { q: '分子和分母的公因数只有 1 的分数是最简分数。', ans: '正确', why: '这正是最简分数的定义：分子、分母只有公因数 1。' }
+  ];
+
+  // 场景③ 应用闯关（4 题）
+  var APP = [
+    { tag: '复习题 2 · 最小公倍数', q: '一块正方形布料，既可以裁成若干条边长是 8 cm 的方巾，也可以裁成若干条边长是 10 cm 的方巾，且都没有剩余。这块布料的边长至少是多少厘米？',
+      opts: ['40 cm', '20 cm', '80 cm'], ans: '40 cm', why: '边长必须同时是 8 和 10 的倍数，求最小公倍数：8=2³，10=2×5，LCM(8,10)=2³×5=40（cm）。' },
+    { tag: '练习二十第 5 题 · 最大公因数', q: '五年级来了 48 人、六年级来了 54 人，分别分成若干小组，要使两个年级每个小组的人数相同，每组最多多少人？',
+      opts: ['6 人', '9 人', '12 人'], ans: '6 人', why: '每组人数是 48 和 54 的公因数，求最大公因数：48=2⁴×3，54=2×3³，GCD=2×3=6（人）。' },
+    { tag: '练习二十第 8 题 · 最小公倍数', q: '喷泉外层每 10 分钟喷水一次，内层每 6 分钟喷水一次。12:45 同时喷过一次后，下次同时喷水是几时几分？',
+      opts: ['13:15', '13:00', '13:30'], ans: '13:15', why: 'LCM(10,6)=30（分钟），12:45 再过 30 分钟是 13:15。' },
+    { tag: '练习二十第 4 题 · 单位换算', q: '25 cm =（　）m（化成最简分数）',
+      opts: ['1/4 m', '1/25 m', '25/10 m'], ans: '1/4 m', why: '1 m = 100 cm，25 cm = 25/100 m = 1/4 m；25/10 m = 2.5 m，进率用错。' }
+  ];
+
+  function freshRecs(n) { var a = []; for (var i = 0; i < n; i++) a.push({ pick: null, bad: false }); return a; }
+  var INIT = {
+    scene: 0,
+    net: { kp: 0 },
+    s2: { mode: 'classify', idx: 0, cls: freshRecs(CLASSIFY.length), judge: freshRecs(JUDGE.length), fb: null },
+    s3: { idx: 0, recs: freshRecs(APP.length), fb: null }
+  };
+  var state = JSON.parse(JSON.stringify(INIT));
+
+  /* ================= 骨架 ================= */
+  function render() {
+    view.textContent = '';
+    if (state.scene === 0) drawNet();
+    else if (state.scene === 1) drawReview();
+    else drawApply();
+    syncControls();
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 66, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 100, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function feedback(g, txt, cls) {
+    g.appendChild(mrect(80, 580, 840, 54, 12, 'bd-panel'));
+    var lines = wrapText(txt, 792, 15);
+    if (lines.length <= 1) g.appendChild(text(104, 614, lines[0] || '', cls || 'bd-text', { size: 15.5 }));
+    else lines.slice(0, 2).forEach(function (ln, i) { g.appendChild(text(104, 603 + i * 20, ln, cls || 'bd-text', { size: 14.5 })); });
+  }
+  function bottomCards(g, kicker, body, note) {
+    g.appendChild(mrect(80, 646, 840, 108, 14));
+    g.appendChild(text(108, 676, kicker, 'bd-kicker'));
+    g.appendChild(para(108, 704, body, 792, 'bd-text', 15.5, 24));
+    g.appendChild(mrect(80, 766, 840, 72, 14, 'bd-panel'));
+    if (note) g.appendChild(para(108, 796, note, 792, 'bd-text', 14.5, 22));
+  }
+
+  /* ================= 场景① 知识网络 ================= */
+  function drawNet() {
+    leftCard('① 知识网络：本单元主要学了哪些知识', '点击分支节点查看要点与举例，也可用底部「上一个 / 下一个」浏览。');
+    var g = view;
+    // 根节点
+    g.appendChild(svgEl('path', { d: 'M500,166 V176 H210 V184 M500,166 V184 M500,166 V176 H790 V184', stroke: '#cbd5e1', 'stroke-width': 1.6, fill: 'none' }));
+    g.appendChild(mrect(330, 118, 340, 48, 14, 'root-box'));
+    g.appendChild(text(500, 143, '分数的意义和性质', 'root-txt'));
+
+    var colX = [80, 370, 660], colW = 260;
+    COLS.forEach(function (col, ci) {
+      var x = colX[ci];
+      g.appendChild(mrect(x, 184, colW, 38, 11, 'col-head'));
+      g.appendChild(text(x + colW / 2, 204, col.head, 'col-head-txt'));
+      col.nodes.forEach(function (kpIdx, ni) {
+        var y = 232 + ni * 66;
+        var sel = state.net.kp === kpIdx;
+        var ng = svgEl('g', { class: 'kp-node' + (sel ? ' sel' : ''), 'data-kp': kpIdx });
+        ng.appendChild(svgEl('rect', { x: x, y: y, width: colW, height: 56, rx: 12 }));
+        ng.appendChild(text(x + colW / 2, y + 29, KP[kpIdx].t, '', { size: 14.5, weight: 700, anchor: 'middle', baseline: 'central' }));
+        g.appendChild(ng);
+      });
+    });
+
+    // 详情卡
+    var kp = KP[state.net.kp];
+    g.appendChild(mrect(80, 432, 840, 408, 16, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(108, 466, '知识点 ' + (state.net.kp + 1) + ' / 8 · ' + kp.t, '', { size: 18, weight: 800, fill: GREEN }));
+    var cy = 498;
+    kp.pts.forEach(function (p) {
+      var ls = wrapText('· ' + p, 784, 15.5);
+      ls.forEach(function (ln) { g.appendChild(text(108, cy, ln, 'bd-text', { size: 15.5 })); cy += 25; });
+      cy += 5;
+    });
+    // 举例卡（高度按行数）
+    var egLines = wrapText(kp.eg, 744, 15);
+    var egH = 34 + egLines.length * 23 + 16;
+    var egY = Math.min(cy + 8, 824 - egH);
+    g.appendChild(mrect(108, egY, 784, egH, 12, 'bd-white', { fill: '#eff6ff', stroke: '#93c5fd' }));
+    g.appendChild(text(130, egY + 28, '举例', '', { size: 14, weight: 800, fill: BLUE }));
+    egLines.forEach(function (ln, i) { g.appendChild(text(130, egY + 52 + i * 23, ln, 'bd-text', { size: 15 })); });
+
+    drawNetRight();
+  }
+
+  function drawNetRight() {
+    var rr = rightCard();
+    rr.appendChild(text(1016, 60, '复习题 1 · 答案速查', 'bd-kicker'));
+
+    rr.appendChild(mrect(1016, 76, 508, 178, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    rr.appendChild(text(1040, 104, '真分数（5 个）', '', { size: 15.5, weight: 800, fill: GREEN }));
+    rr.appendChild(para(1040, 130, '3/8、4/15、5/7、4/10、2/3', 460, 'bd-text', 15, 24));
+    rr.appendChild(text(1040, 182, '假分数（4 个）', '', { size: 15.5, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1040, 208, '18/6 = 3、13/9、25/5 = 5、5/3', 460, 'bd-text', 15, 24));
+
+    rr.appendChild(mrect(1016, 268, 508, 206, 14));
+    rr.appendChild(text(1040, 296, '第（2）题 · 从小到大排列', 'bd-kicker'));
+    rr.appendChild(para(1040, 324, '4/15 < 3/8 < 4/10 < 2/3 < 5/7 < 13/9 < 5/3 < 18/6 < 25/5', 460, 'bd-text', 14.5, 23));
+    rr.appendChild(text(1040, 430, '先化成小数（或通分）再比较；', 'bd-small', { size: 13.5 }));
+    rr.appendChild(text(1040, 452, '18/6=3、25/5=5 是整数。', 'bd-small', { size: 13.5 }));
+
+    rr.appendChild(mrect(1016, 488, 508, 352, 14, 'bd-panel'));
+    rr.appendChild(text(1040, 516, '复习题 1 的三个问题', 'bd-kicker'));
+    rr.appendChild(text(1040, 548, '（1）分数单位相同吗？', '', { size: 14.5, weight: 800, fill: INK }));
+    rr.appendChild(para(1040, 572, '3/8 的单位是 1/8，5/7 的单位是 1/7，不同；通分成 21/56 和 40/56 后单位相同。', 460, 'bd-text', 14, 22));
+    rr.appendChild(text(1040, 648, '（2）为什么通分？', '', { size: 14.5, weight: 800, fill: INK }));
+    rr.appendChild(para(1040, 672, '统一分数单位，便于比较大小和计算。', 460, 'bd-text', 14, 22));
+    rr.appendChild(text(1040, 724, '（3）为什么约分？', '', { size: 14.5, weight: 800, fill: INK }));
+    rr.appendChild(para(1040, 748, '把分数化成最简形式，便于读写与计算：4/10=2/5，18/6=3，25/5=5。', 460, 'bd-text', 14, 22));
+    rr.appendChild(text(1040, 812, '（约分、通分都依据分数的基本性质。）', 'bd-small', { size: 13 }));
+  }
+
+  /* ================= 场景② 分类与判断 ================= */
+  function drawReview() {
+    var mode = state.s2.mode;
+    if (mode === 'classify') {
+      leftCard('② 分类与判断（一）：把 9 个分数填入相应的框', '复习题 1：分子小于分母是真分数，分子大于或等于分母是假分数。');
+      drawClassify(view);
+      drawClassifyRight();
+    } else {
+      leftCard('② 分类与判断（二）：判断下面的说法是否正确', '练习二十第 2 题：先独立判断，再核对并说一说理由。');
+      drawJudge(view);
+      drawJudgeRight();
+    }
+  }
+
+  function drawClassify(g) {
+    var i = state.s2.idx, q = CLASSIFY[i], rec = state.s2.cls[i], fb = state.s2.fb;
+    g.appendChild(mrect(80, 124, 840, 444, 16));
+    g.appendChild(text(108, 154, '复习题 1 · 第 ' + (i + 1) + ' / ' + CLASSIFY.length + ' 个分数', 'bd-kicker'));
+    g.appendChild(frac(420, 234, q.f[0], q.f[1], 60));
+    g.appendChild(text(420, 320, '它是真分数还是假分数？', 'bd-text', { size: 16, weight: 800, anchor: 'middle' }));
+    drawOptRow(g, 240, 338, ['真分数', '假分数'], rec.pick, fb, q.ans, 'cls', 240, 56, 40);
+
+    g.appendChild(mrect(108, 408, 784, 144, 12, 'bd-white', fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#f8fafc' }));
+    g.appendChild(text(132, 436, fb ? '判断依据' : '想一想', '', { size: 14, weight: 800, fill: fb === 'ok' ? GREEN : ORANGE }));
+    if (fb) g.appendChild(para(132, 462, q.why, 740, 'bd-text', 15, 23));
+    else g.appendChild(para(132, 462, '先点选「真分数」或「假分数」，再点底部「核对答案」。注意：分子等于分母的分数也是假分数。', 740, 'bd-text', 15, 23));
+
+    var fbText, fbCls = 'bd-text';
+    if (fb === 'ok') { fbText = '正确！' + q.why; fbCls = 'f-fb-ok'; }
+    else if (fb === 'bad') { fbText = '再想一想：比较分子与分母的大小。' + q.why; fbCls = 'f-fb-bad'; }
+    else fbText = '逐题分类，完成后可用「下一题」继续。';
+    feedback(g, fbText, fbCls);
+    bottomCards(g, '分类标准',
+      '真分数：分子 < 分母，值小于 1；假分数：分子 ≥ 分母，值大于或等于 1。',
+      '像 18/6、25/5 这样的假分数，分子是分母的倍数，可以化成整数。');
+  }
+
+  function drawClassifyRight() {
+    var rr = rightCard();
+    rr.appendChild(text(1016, 60, '分类答案速查（9 个）', 'bd-kicker'));
+    rr.appendChild(mrect(1016, 76, 508, 250, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    rr.appendChild(text(1040, 106, '真分数（5 个）', '', { size: 16, weight: 800, fill: GREEN }));
+    rr.appendChild(para(1040, 134, '3/8　4/15　5/7　4/10　2/3', 460, 'bd-text', 16, 28));
+    rr.appendChild(text(1040, 220, '假分数（4 个）', '', { size: 16, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1040, 248, '18/6 = 3　13/9　25/5 = 5　5/3', 460, 'bd-text', 16, 28));
+    rr.appendChild(mrect(1016, 342, 508, 220, 14));
+    rr.appendChild(text(1040, 372, '易混提醒', 'bd-kicker'));
+    rr.appendChild(para(1040, 402, '① 4/10 还没约分，但 4 < 10，它仍是真分数；约分不改变分类。', 460, 'bd-text', 14.5, 24));
+    rr.appendChild(para(1040, 470, '② 18/6、25/5 能化成整数，仍是假分数，不能因为结果是整数就归为“整数”。', 460, 'bd-text', 14.5, 24));
+    rr.appendChild(mrect(1016, 578, 508, 262, 14, 'bd-panel'));
+    rr.appendChild(text(1040, 608, '复习题 1（1）（3）', 'bd-kicker'));
+    rr.appendChild(para(1040, 638, '3/8 与 5/7 的分数单位不同（1/8 与 1/7），通分后分别为 21/56、40/56。', 460, 'bd-text', 14.5, 24));
+    rr.appendChild(para(1040, 712, '需要约分的：4/10 = 2/5；18/6 = 3；25/5 = 5。其余各分数分子分母互质，已是最简。', 460, 'bd-text', 14.5, 24));
+  }
+
+  function drawJudge(g) {
+    var i = state.s2.idx, q = JUDGE[i], rec = state.s2.judge[i], fb = state.s2.fb;
+    g.appendChild(mrect(80, 124, 840, 444, 16));
+    g.appendChild(text(108, 156, '练习二十第 2 题 · 第 ' + (i + 1) + ' / ' + JUDGE.length + ' 题', 'bd-kicker'));
+    g.appendChild(para(108, 190, q.q, 784, 'bd-text', 19, 30));
+    drawOptRow(g, 240, 300, ['正确', '错误'], rec.pick, fb, q.ans, 'judge', 240, 60, 40);
+
+    g.appendChild(mrect(108, 382, 784, 170, 12, 'bd-white', fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#f8fafc' }));
+    g.appendChild(text(132, 410, fb ? '说理' : '想一想', '', { size: 14, weight: 800, fill: fb === 'ok' ? GREEN : ORANGE }));
+    if (fb) g.appendChild(para(132, 436, q.why, 740, 'bd-text', 15, 24));
+    else g.appendChild(para(132, 436, '判断后点「核对答案」，再对照右侧的理由；错误的说法要能举出反例。', 740, 'bd-text', 15, 24));
+
+    var fbText, fbCls = 'bd-text';
+    if (fb === 'ok') { fbText = '判断正确！' + q.why; fbCls = 'f-fb-ok'; }
+    else if (fb === 'bad') { fbText = '判断有误，结合右侧理由再想一想。' + q.why; fbCls = 'f-fb-bad'; }
+    else fbText = '先选择「正确」或「错误」，再核对。';
+    feedback(g, fbText, fbCls);
+    bottomCards(g, '判断说理的方法',
+      '抓住概念关键词（分数单位、真/假分数、公因数、倍数关系），错误说法要能举出一个反例。',
+      '例如“分数都比整数小”，举出 5/3 > 1 即可判断为错误。');
+  }
+
+  function drawJudgeRight() {
+    var rr = rightCard();
+    rr.appendChild(text(1016, 60, '5 道判断 · 答案与理由', 'bd-kicker'));
+    var y = 84;
+    JUDGE.forEach(function (q, i) {
+      var head = (i + 1) + '. ' + q.ans;
+      rr.appendChild(mrect(1016, y, 508, 142, 12, 'bd-white', i % 2 ? { fill: '#f8fafc' } : { fill: '#f0fdfa', stroke: '#99f6e4' }));
+      rr.appendChild(text(1038, y + 28, head, '', { size: 15, weight: 800, fill: q.ans === '正确' ? GREEN : ORANGE }));
+      var ls = wrapText(q.why, 464, 13.5);
+      ls.slice(0, 4).forEach(function (ln, j) { rr.appendChild(text(1038, y + 54 + j * 21, ln, 'bd-text', { size: 13.5 })); });
+      y += 154;
+    });
+  }
+
+  /* ================= 场景③ 应用闯关 ================= */
+  function drawApply() {
+    leftCard('③ 综合应用闯关：公倍数、公因数与单位换算', '先独立选择，再核对；右侧有单位换算答案与方法判别。');
+    var i = state.s3.idx, q = APP[i], rec = state.s3.recs[i], fb = state.s3.fb;
+    var g = view;
+    g.appendChild(mrect(80, 124, 840, 444, 16));
+    g.appendChild(text(108, 156, q.tag + ' · 第 ' + (i + 1) + ' / ' + APP.length + ' 题', 'bd-kicker'));
+    g.appendChild(para(108, 190, q.q, 784, 'bd-text', 18, 29));
+    drawOptRow(g, 146, 298, q.opts, rec.pick, fb, q.ans, 'app', 220, 60, 24);
+
+    g.appendChild(mrect(108, 374, 784, 178, 12, 'bd-white', fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#f8fafc' }));
+    g.appendChild(text(132, 402, fb === 'ok' ? '解答' : fb === 'bad' ? '再想一想' : '思路', '', { size: 14, weight: 800, fill: fb === 'ok' ? GREEN : fb === 'bad' ? ORANGE : BLUE }));
+    if (fb) g.appendChild(para(132, 428, q.why, 740, 'bd-text', 15, 24));
+    else g.appendChild(para(132, 428, '先判断该用最大公因数还是最小公倍数，再列式；单位换算要先想进率。选择后点「核对答案」。', 740, 'bd-text', 15, 24));
+
+    var fbText, fbCls = 'bd-text';
+    if (fb === 'ok') { fbText = '回答正确！' + q.why; fbCls = 'f-fb-ok'; }
+    else if (fb === 'bad') { fbText = '再想一想：' + q.why; fbCls = 'f-fb-bad'; }
+    else fbText = '逐题闯关，可点「下一题」。';
+    feedback(g, fbText, fbCls);
+    bottomCards(g, '什么时候用公倍数、公因数？',
+      '“同样大小、没有剩余、最小边长、下次同时”→ 最小公倍数；“分组人数相同、每组最多”→ 最大公因数。',
+      '单位换算：低级单位÷进率，再约成最简分数。');
+    drawApplyRight();
+  }
+
+  function drawApplyRight() {
+    var rr = rightCard();
+    rr.appendChild(text(1016, 60, '练习二十 · 答案速查', 'bd-kicker'));
+
+    rr.appendChild(mrect(1016, 76, 508, 238, 14, 'bd-white', { fill: '#eff6ff', stroke: '#93c5fd' }));
+    rr.appendChild(text(1040, 104, '第 4 题 · 单位换算（分数）', '', { size: 15.5, weight: 800, fill: BLUE }));
+    ['25 cm = 1/4 m', '36 dm² = 9/25 m²', '600 g = 3/5 kg', '750 mL = 3/4 L', '0.28 dm = 7/25 dm', '258 cm³ = 129/500 dm³'].forEach(function (s, i) {
+      rr.appendChild(text(1040, 134 + i * 30, s, 'bd-text', { size: 15 }));
+    });
+
+    rr.appendChild(mrect(1016, 330, 508, 200, 14));
+    rr.appendChild(text(1040, 358, '第 6 题 · 比较大小', 'bd-kicker'));
+    ['5/13 < 8/13（同分母）', '5/7 > 5/11（同分子）', '4/5 < 7/8（32/40 < 35/40）', '2/9 > 1/6（4/18 > 3/18）'].forEach(function (s, i) {
+      rr.appendChild(text(1040, 390 + i * 34, s, 'bd-text', { size: 14.5 }));
+    });
+
+    rr.appendChild(mrect(1016, 546, 508, 294, 14, 'bd-panel'));
+    rr.appendChild(text(1040, 576, '本单元方法网', 'bd-kicker'));
+    rr.appendChild(para(1040, 604, '意义 → 分数单位；分类 → 真分数 / 假分数（可化整数、带分数）。', 460, 'bd-text', 14.5, 23));
+    rr.appendChild(para(1040, 660, '性质 → 约分（最大公因数）、通分（最小公倍数）。', 460, 'bd-text', 14.5, 23));
+    rr.appendChild(para(1040, 706, '互化 → 小数化分数定分母再约分；分数化小数用分子除以分母。', 460, 'bd-text', 14.5, 23));
+    rr.appendChild(para(1040, 752, '应用 → 公因数 / 公倍数解决分组、裁布、同时发生等问题。', 460, 'bd-text', 14.5, 23));
+    rr.appendChild(text(1040, 812, '（完整随堂笔记与练习见本节「内容拓展」卡。）', 'bd-small', { size: 13 }));
+  }
+
+  /* ================= 控件同步 ================= */
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    document.getElementById('ctrl-s1').hidden = state.scene !== 0;
+    document.getElementById('ctrl-s2').hidden = state.scene !== 1;
+    document.getElementById('ctrl-s3').hidden = state.scene !== 2;
+
+    var k = state.net.kp;
+    document.getElementById('kp-label').textContent = '第 ' + (k + 1) + '/' + KP.length + ' 个';
+    document.getElementById('kp-prev').disabled = k === 0;
+    document.getElementById('kp-next').disabled = k === KP.length - 1;
+
+    document.querySelectorAll('#s2-mode-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.s2mode === state.s2.mode));
+    });
+    var n2 = state.s2.mode === 'classify' ? CLASSIFY.length : JUDGE.length;
+    document.getElementById('q2-label').textContent = '第 ' + (state.s2.idx + 1) + '/' + n2 + ' 题';
+    document.getElementById('q2-prev').disabled = state.s2.idx === 0;
+    document.getElementById('q2-next').disabled = state.s2.idx === n2 - 1;
+
+    var i3 = state.s3.idx;
+    document.getElementById('q3-label').textContent = '第 ' + (i3 + 1) + '/' + APP.length + ' 题';
+    document.getElementById('q3-prev').disabled = i3 === 0;
+    document.getElementById('q3-next').disabled = i3 === APP.length - 1;
+
+    var rd = document.getElementById('readout');
+    if (state.scene === 0) rd.innerHTML = '知识网络 · 第 <b>' + (k + 1) + '</b>/' + KP.length + ' 个知识点';
+    else if (state.scene === 1) rd.innerHTML = (state.s2.mode === 'classify' ? '分数分类' : '判断说理') + ' · 第 <b>' + (state.s2.idx + 1) + '</b>/' + n2 + ' 题';
+    else rd.innerHTML = '应用闯关 · 第 <b>' + (i3 + 1) + '</b>/' + APP.length + ' 题';
+  }
+
+  /* ================= 控件事件 ================= */
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('s2-mode-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-s2mode]'); if (!b) return;
+    state.s2.mode = b.dataset.s2mode; state.s2.idx = 0; state.s2.fb = null; render();
+  });
+  document.getElementById('kp-prev').addEventListener('click', function () { if (state.net.kp > 0) { state.net.kp--; render(); } });
+  document.getElementById('kp-next').addEventListener('click', function () { if (state.net.kp < KP.length - 1) { state.net.kp++; render(); } });
+  document.getElementById('q2-prev').addEventListener('click', function () { if (state.s2.idx > 0) { state.s2.idx--; state.s2.fb = null; render(); } });
+  document.getElementById('q2-next').addEventListener('click', function () {
+    var n = state.s2.mode === 'classify' ? CLASSIFY.length : JUDGE.length;
+    if (state.s2.idx < n - 1) { state.s2.idx++; state.s2.fb = null; render(); }
+  });
+  document.getElementById('q3-prev').addEventListener('click', function () { if (state.s3.idx > 0) { state.s3.idx--; state.s3.fb = null; render(); } });
+  document.getElementById('q3-next').addEventListener('click', function () { if (state.s3.idx < APP.length - 1) { state.s3.idx++; state.s3.fb = null; render(); } });
+
+  function currentS2() {
+    return state.s2.mode === 'classify'
+      ? { list: CLASSIFY, recs: state.s2.cls }
+      : { list: JUDGE, recs: state.s2.judge };
+  }
+  function doCheckS2() {
+    var c = currentS2(), i = state.s2.idx, q = c.list[i], rec = c.recs[i];
+    if (rec.pick === null) { state.s2.fb = 'bad'; rec.bad = true; render(); return; }
+    rec.bad = rec.pick !== q.ans;
+    state.s2.fb = rec.bad ? 'bad' : 'ok';
+    render();
+  }
+  function doCheckS3() {
+    var i = state.s3.idx, q = APP[i], rec = state.s3.recs[i];
+    if (rec.pick === null) { state.s3.fb = 'bad'; rec.bad = true; render(); return; }
+    rec.bad = rec.pick !== q.ans;
+    state.s3.fb = rec.bad ? 'bad' : 'ok';
+    render();
+  }
+  document.getElementById('q2-action').addEventListener('click', doCheckS2);
+  document.getElementById('q3-action').addEventListener('click', doCheckS3);
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT));
+    render();
+  });
+
+  /* ================= SVG 内事件委托 ================= */
+  scene.addEventListener('click', function (e) {
+    var el;
+    if ((el = e.target.closest('[data-kp]')) && state.scene === 0) {
+      state.net.kp = +el.dataset.kp; render(); return;
+    }
+    if ((el = e.target.closest('[data-cls]')) && state.scene === 1 && state.s2.mode === 'classify') {
+      var rc = state.s2.cls[state.s2.idx];
+      rc.pick = el.dataset.cls; rc.bad = false; state.s2.fb = null; render(); return;
+    }
+    if ((el = e.target.closest('[data-judge]')) && state.scene === 1 && state.s2.mode === 'judge') {
+      var rj = state.s2.judge[state.s2.idx];
+      rj.pick = el.dataset.judge; rj.bad = false; state.s2.fb = null; render(); return;
+    }
+    if ((el = e.target.closest('[data-app]')) && state.scene === 2) {
+      var ra = state.s3.recs[state.s3.idx];
+      ra.pick = el.dataset.app; ra.bad = false; state.s3.fb = null; render(); return;
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.scene < 2) { state.scene++; render(); }
+    if (e.key === 'ArrowLeft' && state.scene > 0) { state.scene--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
