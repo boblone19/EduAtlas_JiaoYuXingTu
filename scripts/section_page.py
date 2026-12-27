@@ -725,8 +725,14 @@ TX_CSS = """
 .orig[open]>summary::before{transform:rotate(90deg)}
 .orig>summary em{font-style:normal;color:#8b95a7;font-size:12.5px}
 .orig .figs{padding:18px 0 4px}
+/* 节级 no_figs（整页就是一幅画的节）：正文不插图，原页直接摊开当主视图。
+   上方去掉那条分隔线，摘要行退成小字提示；打印时也保留（下面 @media print 覆盖）。 */
+.orig.orig-main{margin:8px 0 0;border-top:0;padding-top:0}
+.orig.orig-main>summary{font-size:12.5px;color:#9fb9dd}
 @media print{
   .orig{display:none!important}
+  .orig.orig-main{display:block!important}
+  .orig.orig-main>summary{display:none}      /* 打印件不要折叠提示，只出图 */
   .tx-wrap{border:0;padding:0;box-shadow:none}
   .tx,.tx.p-poem,.tx.tx-big,.tx.tx-glyph,.tx.tx-work,.tx.tx-author{break-inside:avoid}
 .tx-table-wrap,.tx-table{break-inside:avoid}
@@ -920,6 +926,10 @@ def tx_html(sec: dict) -> str:
                            "page": anchor.get("page"), "y": anchor.get("y")})
     blocks = merge_figs(raw, {p: pages[str(p)] for p in (rec.get("pages") or [])
                               if str(p) in pages})
+    if sec.get("no_figs"):
+        # 节级声明：整页就是一幅画（入学教育、拼音单元的情境图、口语交际），
+        # 正文再插一遍就与下方摊开的原页图重复两次。这类节正文只排字，图交给 orig_figs。
+        blocks = [b for b in blocks if b["kind"] != "_fig"]
     if not blocks:      # 拼音单元这类页没有正文块，但插图还是得露出来
         return ""
     body_han = sum(len(HAN_CH.findall(b.get("t") or "")) for b in blocks
@@ -1002,6 +1012,11 @@ def orig_figs(sec: dict) -> str:
     label = "、".join(pages) if pages else ""
     tip = f'<em>第 {label} 页</em>' if label else ""
     inner = "\n".join(fig(b) for b in figs)
+    if sec.get("no_figs"):
+        # 这类节（整页即一幅画）正文不插图，原页就是主视图：直接摊开，还能收起。
+        return (f'<details class="orig orig-main" open><summary>教材原页{tip}'
+                f'<span style="color:#9fb9dd">（本课以原页为主，点标题可收起）</span></summary>'
+                f'<div class="figs">{inner}</div></details>')
     return (f'<details class="orig"><summary>对照教材原页{tip}'
             f'<span style="color:#9fb9dd">（版式、插图、田字格都在原图里）</span></summary>'
             f'<div class="figs">{inner}</div></details>')

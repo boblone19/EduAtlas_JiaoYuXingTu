@@ -684,6 +684,17 @@ figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
 .tx-terms{text-indent:0;text-align:center;font-size:16px;line-height:2.0;letter-spacing:.04em;
   word-break:break-all;margin:12px 0 18px}
 .tx-terms ruby rt{display:none}
+/* 表格（课程表、笔画名称表、偏旁名称表）。
+   文本层把这些版面按行吐出来，并段后会横向滚成一长串（「语文语文数学语文数学…」）；
+   块里带 rows 的就按真表格排：列宽自适应、窄屏可横向滚动，不拆字。 */
+.tx-table{width:100%;margin:16px 0 20px;border-collapse:collapse;font-size:15.5px;
+  line-height:1.7;background:#fff;table-layout:auto}
+.tx-table td{border:1px solid #e3e8f0;padding:7px 10px;text-align:center;
+  vertical-align:middle;word-break:break-word}
+.tx-table td:first-child{color:#5b6678;background:#f7f9fc;white-space:nowrap}
+.tx-table tr:first-child td{color:#0b63b6;background:#eaf4fb;font-weight:600}
+.tx-table-wrap{overflow-x:auto;margin:16px 0 20px}
+.tx-table-wrap .tx-table{margin:0;min-width:520px}
 /* 正文里的插图（从 PDF 单独抠出来的图像对象）。
    小图不放大——放大只是把低清图糊满屏幕，不如让它按原尺寸待着。 */
 .tx-fig{margin:26px 0;text-align:center;text-indent:0}
@@ -720,10 +731,17 @@ figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
 .orig[open]>summary::before{transform:rotate(90deg)}
 .orig>summary em{font-style:normal;color:#8b95a7;font-size:12.5px}
 .orig .figs{padding:18px 0 4px}
+/* 节级 no_figs（整页就是一幅画的节）：正文不插图，原页直接摊开当主视图。
+   上方去掉那条分隔线，摘要行退成小字提示；打印时也保留（下面 @media print 覆盖）。 */
+.orig.orig-main{margin:8px 0 0;border-top:0;padding-top:0}
+.orig.orig-main>summary{font-size:12.5px;color:#9fb9dd}
 @media print{
   .orig{display:none!important}
+  .orig.orig-main{display:block!important}
+  .orig.orig-main>summary{display:none}      /* 打印件不要折叠提示，只出图 */
   .tx-wrap{border:0;padding:0;box-shadow:none}
   .tx,.tx.p-poem,.tx.tx-big,.tx.tx-glyph,.tx.tx-work,.tx.tx-author{break-inside:avoid}
+.tx-table-wrap,.tx-table{break-inside:avoid}
   .tx-cards,.tx-cards .cd-row,.tx-cards .card{break-inside:avoid}
 }
 </style></head><body>
@@ -736,7 +754,7 @@ figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
 <h1 class="sec"><span class="num">0.2</span>我爱我们的祖国</h1>
 <div class="sec-meta">一年级上册 · 入学教育 · 教材 第 4–5 页</div>
 
-<section class="tx-wrap"><p class="tx tx-glyph"><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>祖<rt>zǔ</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>五<rt>wǔ</rt></ruby><ruby>星<rt>xīng</rt></ruby><ruby>红<rt>hóng</rt></ruby><ruby>旗<rt>qí</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>京<rt>jīng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>安<rt>ān</rt></ruby><ruby>门<rt>mén</rt></ruby></p><p class="tx p-poem"><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>五<rt>wǔ</rt></ruby><ruby>星<rt>xīng</rt></ruby><ruby>红<rt>hóng</rt></ruby><ruby>旗<rt>qí</rt></ruby>。<br><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>京<rt>jīng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>安<rt>ān</rt></ruby><ruby>门<rt>mén</rt></ruby>。</p><figure class="tx-fig"><img src="img/fig-p4-1.webp" alt="教材第 4 页插图" loading="lazy" decoding="async" width="837" height="558"></figure><p class="tx p-poem"><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>长<rt>cháng</rt></ruby><ruby>江<rt>jiāng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>黄<rt>huáng</rt></ruby><ruby>河<rt>hé</rt></ruby>。<br><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>中<rt>zhōng</rt></ruby><ruby>华<rt>huá</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>民<rt>mín</rt></ruby><ruby>共<rt>gòng</rt></ruby><ruby>和<rt>hé</rt></ruby><ruby>国<rt>guó</rt></ruby>。</p><figure class="tx-fig"><img src="img/fig-p5-1.webp" alt="教材第 5 页插图" loading="lazy" decoding="async" width="952" height="626"></figure></section><details class="orig"><summary>对照教材原页<em>第 4、5 页</em><span style="color:#9fb9dd">（版式、插图、田字格都在原图里）</span></summary><div class="figs"><figure class="fig w100 has-tl"><img src="img/chn-g1a-0-2-1.webp" alt="教材第 4 页"><span class="tl" aria-hidden="true"><i data-k="title" data-w="48.93" style="left:23.31%;top:3.48%;width:48.93%;height:5.36%;font-size:6.7cqw"><b>我爱我们的祖国</b></i><i data-k="title" data-w="17.87" style="left:38.55%;top:44.71%;width:17.87%;height:3.58%;font-size:4.47cqw"><b>五星红旗</b></i><i data-k="title" data-w="23.58" style="left:36.28%;top:81.35%;width:23.58%;height:3.58%;font-size:4.47cqw"><b>北京天安门 </b></i><i data-k="title" data-w="31.28" style="left:32.97%;top:90.17%;width:31.28%;height:3.58%;font-size:4.47cqw"><b>我爱五星红旗。</b></i><i data-k="title" data-w="35.74" style="left:32.97%;top:96.42%;width:35.74%;height:3.58%;font-size:4.47cqw"><b>我爱北京天安门。</b></i></span></figure>
+<section class="tx-wrap"><p class="tx tx-glyph"><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>们<rt>men</rt></ruby><ruby>的<rt>de</rt></ruby><ruby>祖<rt>zǔ</rt></ruby><ruby>国<rt>guó</rt></ruby><ruby>五<rt>wǔ</rt></ruby><ruby>星<rt>xīng</rt></ruby><ruby>红<rt>hóng</rt></ruby><ruby>旗<rt>qí</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>京<rt>jīng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>安<rt>ān</rt></ruby><ruby>门<rt>mén</rt></ruby></p><p class="tx p-poem"><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>五<rt>wǔ</rt></ruby><ruby>星<rt>xīng</rt></ruby><ruby>红<rt>hóng</rt></ruby><ruby>旗<rt>qí</rt></ruby>。<br><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>北<rt>běi</rt></ruby><ruby>京<rt>jīng</rt></ruby><ruby>天<rt>tiān</rt></ruby><ruby>安<rt>ān</rt></ruby><ruby>门<rt>mén</rt></ruby>。</p><p class="tx p-poem"><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>长<rt>cháng</rt></ruby><ruby>江<rt>jiāng</rt></ruby>，<ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>黄<rt>huáng</rt></ruby><ruby>河<rt>hé</rt></ruby>。<br><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>中<rt>zhōng</rt></ruby><ruby>华<rt>huá</rt></ruby><ruby>人<rt>rén</rt></ruby><ruby>民<rt>mín</rt></ruby><ruby>共<rt>gòng</rt></ruby><ruby>和<rt>hé</rt></ruby><ruby>国<rt>guó</rt></ruby>。</p></section><details class="orig orig-main" open><summary>教材原页<em>第 4、5 页</em><span style="color:#9fb9dd">（本课以原页为主，点标题可收起）</span></summary><div class="figs"><figure class="fig w100 has-tl"><img src="img/chn-g1a-0-2-1.webp" alt="教材第 4 页"><span class="tl" aria-hidden="true"><i data-k="title" data-w="48.93" style="left:23.31%;top:3.48%;width:48.93%;height:5.36%;font-size:6.7cqw"><b>我爱我们的祖国</b></i><i data-k="title" data-w="17.87" style="left:38.55%;top:44.71%;width:17.87%;height:3.58%;font-size:4.47cqw"><b>五星红旗</b></i><i data-k="title" data-w="23.58" style="left:36.28%;top:81.35%;width:23.58%;height:3.58%;font-size:4.47cqw"><b>北京天安门 </b></i><i data-k="title" data-w="31.28" style="left:32.97%;top:90.17%;width:31.28%;height:3.58%;font-size:4.47cqw"><b>我爱五星红旗。</b></i><i data-k="title" data-w="35.74" style="left:32.97%;top:96.42%;width:35.74%;height:3.58%;font-size:4.47cqw"><b>我爱北京天安门。</b></i></span></figure>
 <p class="figcap">教材第 4 页</p>
 <figure class="fig w100 has-tl"><img src="img/chn-g1a-0-2-2.webp" alt="教材第 5 页"><span class="tl" aria-hidden="true"><i data-k="title" data-w="8.94" style="left:48.09%;top:35.85%;width:8.94%;height:3.58%;font-size:4.47cqw"><b>长江</b></i><i data-k="title" data-w="10.17" style="left:47.47%;top:80.68%;width:10.17%;height:3.58%;font-size:4.47cqw"><b> 黄河</b></i><i data-k="title" data-w="44.68" style="left:31.32%;top:90.20%;width:44.68%;height:3.58%;font-size:4.47cqw"><b>我爱长江，我爱黄河。</b></i><i data-k="title" data-w="44.68" style="left:31.32%;top:96.45%;width:44.68%;height:3.58%;font-size:4.47cqw"><b>我爱中华人民共和国。</b></i></span></figure>
 <p class="figcap">教材第 5 页</p></div></details>
