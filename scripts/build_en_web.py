@@ -299,8 +299,8 @@ def build_prep() -> None:
     """
     tokens = (TPL / "tokens.css").read_text(encoding="utf-8")
     html = (TPL / "prep.html").read_text(encoding="utf-8").replace("{{TOKENS}}", tokens)
-    # 面包屑里的册数随书架现算（原写死「英语 8 册」，湘少并入后是 21 册）
-    html = html.replace("{{N_BOOKS}}", str(shelf_count()))
+    # 面包屑已改指首页英语页签（`../index.html#books-en`，文案「英语 · 全部册」）：
+    # 英语书架页 2026-12-28 退役后，这一页不再回那层旧书架，也不再需要在面包屑里报册数。
     out = OUT / "prep.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
@@ -362,170 +362,15 @@ def shelf_count() -> int:
     return len(xs) + len(rm) + len(JUNIOR) + len(rest)
 
 
-def build_shelf() -> None:
-    """英语书架：小学 8 册 + 初中 5 册两段。做完的册能点进去，没做的册子照实写「素材已有，还没做」。"""
-    done = {}
-    for bid, g, t in ALL_BOOKS:
-        m = DERIVED / bid / "meta.json"
-        if not m.exists():
-            continue
-        d = read_json(m)
-        st = d.get("stats") or d
-        done[bid] = {"units": st.get("units", 0), "sentences": st.get("sentences", 0),
-                     "words": st.get("words", 0)}
-
-    def cards_for(books) -> str:
-        out = []
-        for bid, g, t in books:
-            name = f"{g}{t}"
-            shelf = SECT / f"{bid}.json"
-            # 高中（人教 2019 版）：册页在 hs/en/<book>/，一单元五课时，落点是册桥。
-            if bid in HS and shelf.exists():
-                d = read_json(shelf)
-                secs = d.get("sections") or []
-                n_img = (sum(1 for s in secs for b in (s.get("blocks") or [])
-                             if b.get("kind") == "fig") + len(d.get("openers") or []))
-                out.append(
-                    f'<a class="bcard" href="../hs/en/{bid}/{bid}-unit.html"><h3>英语 {name}</h3>'
-                    f'<div class="rows"><span><b>{len(d.get("toc") or [])}</b> 单元</span>'
-                    f'<span><b>{len(secs)}</b> 课时</span>'
-                    f'<span><b>{n_img}</b> 张教材原页</span></div>'
-                    f'<div class="tag">'
-                    f'{"Welcome Unit · " if any((s.get("no") or "").startswith("W") for s in secs) else ""}'
-                    f'一单元五课时 · 格言与单元目标 · 整页还原</div></a>')
-                continue
-            # 初中 5 册已进节页体系（data/sections/<book>.json）：卡面改成课时口径，
-            # 链接直接落到册桥 ../jr/en/<book>/<book>-unit.html，不再进旧整册页。
-            if bid in JUNIOR and shelf.exists():
-                d = read_json(shelf)
-                secs = d.get("sections") or []
-                n_img = (sum(1 for s in secs for b in (s.get("blocks") or [])
-                             if b.get("kind") == "fig") + len(d.get("openers") or []))
-                out.append(
-                    f'<a class="bcard" href="../jr/en/{bid}/{bid}-unit.html"><h3>英语 {name}</h3>'
-                    f'<div class="rows"><span><b>{len(d.get("toc") or [])}</b> 单元</span>'
-                    f'<span><b>{len(secs)}</b> 课时</span>'
-                    f'<span><b>{n_img}</b> 张教材原页</span></div>'
-                    f'<div class="tag">BIG question · Section A / B · 单元目标与词表 · 整页还原</div></a>')
-                continue
-            if bid in done:
-                d = done[bid]
-                wordbit = (f'<span><b>{d["words"]}</b> 个词</span>' if d["words"]
-                           else '<span>书末无中文词表</span>')
-                tagline = ('课文 · 单词 · 认词 / 填空 / 排序' if d["words"]
-                           else '课文 · 排序')
-                if bid in JUNIOR:
-                    tagline = 'BIG Question · 单元目标 · Section A/B · ' + tagline
-                out.append(
-                    f'<a class="bcard" href="{bid}/index.html"><h3>英语 {name}</h3>'
-                    f'<div class="rows"><span><b>{d["units"]}</b> 单元</span>'
-                    f'<span><b>{d["sentences"]}</b> 句话</span>{wordbit}</div>'
-                    f'<div class="tag">{tagline}</div></a>')
-            elif bid in UNSUPPORTED:
-                out.append(
-                    f'<div class="bcard off"><h3>英语 {name}</h3>'
-                    f'<div class="rows"><span>版式不同，暂未支持</span></div>'
-                    f'<div class="tag">这册没有单元目标页，书末也只有字母序 Word List（没中文），'
-                    f'抽不出可练的词</div></div>')
-            else:
-                out.append(
-                    f'<div class="bcard off"><h3>英语 {name}</h3>'
-                    f'<div class="rows"><span>素材已有，还没做</span></div>'
-                    f'<div class="tag">抽取脚本按册参数化，一册能跑通就能批量</div></div>')
-        return chr(10).join(out)
-
-    pri = [b for b in ALL_BOOKS if b[0] not in JUNIOR and b[0] not in HS]
-    jhs = [b for b in ALL_BOOKS if b[0] in JUNIOR]
-    hss = [b for b in ALL_BOOKS if b[0] in HS]
-    xs = bridge_books("en-g")          # 湘少版 8 册（en-g3a…en-g6b）
-    rm = bridge_books("en-rm-")        # 人教版 8 册（精通 6 + PEP 五下/六下）
-    xs_ids = {x["book"] for x in xs}
-    pri_rest = [b for b in pri if b[0] not in xs_ids]
-    tokens = (TPL / "tokens.css").read_text(encoding="utf-8")
-    html = f"""<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>英语 · 课本学习页</title>
-<style>
-{tokens}
-  *{{box-sizing:border-box}}
-  body{{font-size:15px;line-height:1.65}}
-  header{{padding:32px 16px 4px}}
-  .wrap{{max-width:1000px;margin:0 auto}}
-  header h1{{margin:0 0 6px;font-size:30px}}
-  header h1 em{{font-style:normal;color:var(--brand)}}
-  header p{{margin:0;color:var(--muted);font-size:14px;line-height:1.7}}
-  main{{max-width:1000px;margin:22px auto 48px;padding:0 16px}}
-  .sec{{margin:26px 0 10px;font-size:15px;color:var(--muted);letter-spacing:2px}}
-  .sec b{{color:#c2410c;font-size:17px}}
-  .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}}
-  .bcard{{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
-         padding:18px 20px;text-decoration:none;color:inherit;box-shadow:var(--shadow)}}
-  .bcard:hover{{border-color:var(--brand-line);box-shadow:0 4px 14px rgba(46,42,38,.12)}}
-  .bcard h3{{margin:0 0 8px;font-size:18px}}
-  .rows{{display:flex;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}}
-  .rows b{{color:var(--brand);font-size:17px;margin-right:2px}}
-  .tag{{margin-top:8px;font-size:12px;color:var(--muted)}}
-  .off{{opacity:.62}}
-  .off:hover{{border-color:var(--line);box-shadow:none}}
-  footer{{max-width:1000px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:12px;line-height:1.9}}
-  .entry{{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:999px;
-          background:var(--card);border:1.5px solid var(--brand-line);color:var(--brand);
-          text-decoration:none;font-size:13.5px;box-shadow:var(--shadow)}}
-  .entry:hover{{border-color:var(--brand)}}
-  .crumb{{max-width:1000px;margin:0 auto;padding:18px 16px 0;font-size:13px;color:var(--muted)}}
-  .crumb a{{color:var(--brand);text-decoration:none}}
-  .crumb a:hover{{text-decoration:underline}}
-</style></head>
-<body class="subj-en">
-<div class="crumb"><a href="../index.html">← 全部科目</a> · 英语</div>
-<header><div class="wrap">
-  <h1>英语 <em>{shelf_count()} 册</em></h1>
-  <p>小学、初中、高中都走同一套<b>节页体系</b>：一单元一页、一课一节一页，左栏切换单元，点卡片进册桥。
-     <b>湘少版</b> 8 册与<b>人教版</b>（精通 6 册 + PEP 五下、六下）8 册，共 16 册；初中人教 2024 新版 5 册（无九年级下册）。<br>
-     高中人教 2019 版已落<b>必修第一、二、三册</b>（第一册另含 Welcome Unit）：一单元五课时，按教材板块切。双击就开，不联网。</p>
-  <a class="entry" href="prep.html">1–2 年级还没有课文：每天 20 分钟怎么起步 →</a>
-</div></header>
-<main>
-  <div class="sec" id="xs">小学 · 湘少版 · <b>{len(xs)}</b> 册 <span>· 三上–六下 · 节页体系</span></div>
-  <div class="grid">
-{bridge_cards(xs)}
-  </div>
-
-  <div class="sec" id="rm">小学 · 人教版 · <b>{len(rm)}</b> 册 <span>· 三上–六下（精通 6 册 + PEP 五下/六下）· 节页体系</span></div>
-  <div class="grid">
-{bridge_cards(rm)}
-  </div>
-
-  <div class="sec" id="jhs">初中 · <b>{len(jhs)}</b> 册 <span>· 七上–九上（人教 2024 新版）</span></div>
-  <div class="grid">
-{cards_for(jhs)}
-  </div>
-
-  <div class="sec" id="hs">高中 · <b>{len(hss)}</b> 册 <span>· 必修（人教 2019 版）· 一单元五课时</span></div>
-  <div class="grid">
-{cards_for(hss)}
-  </div>
-</main>
-<footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。
-小学两套 16 册、初中 5 册与高中必修一～三都已切成节页：湘少一页一节（三上–六下 520 节），人教小学按课时切（8 册 287 节），
-初中一单元两课时（Section A / B，五册 84 课时），高中一单元五课时（必修一～三共 16 单元 77 课时，第一册含 Welcome Unit）。
-湘少 8 册与初中 5 册的旧整册页都在 2026-12-27 退役了，书架上只剩节页体系入口；初中 5 册另带配套音频，高中这套没有音频素材。
-初中 5 册的扉页有 BIG Question、单元目标（In this unit, you will）和 Look and share，课文分 Section A / B；
-高中必修的扉页是格言 + In this unit, you will + Questions，另外多了 Project 与 Video Time 两个板块。</footer>
-</body></html>
-"""
-    out = OUT / "index.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(html, encoding="utf-8")
-    print(f"英语书架 → {out}  {(out.stat().st_size / 1024):.0f} KB · 已完成 {len(done)} 册")
-
+# 英语书架页 output/web/en/index.html 已于 2026-12-28 退役（D-644，与数学 D-547、语文 D-610 同法）：
+# 24 册入口统一走首页 index.html#books-en 页签 → 册桥 → 单元页 → 课时页，中间那层册架页不再生成。
+# 原先的 build_shelf() 已删除，不要写回来——它会把这个旧书架页重新写到 output/web/en/index.html。
+# 本文件现在只出两样东西：家长指南 en/prep.html（build_prep）与各册的旧整册页（build，高中/初中已跳）。
 
 def main() -> None:
     args = sys.argv[1:]
-    if args and args[0] == "--prep":      # 只重建书架和预备页，不动已落页的册
+    if args and args[0] == "--prep":      # 只重建家长指南，不动已落页的册
         build_prep()
-        build_shelf()
         return
     books = args or sorted(p.name for p in DERIVED.iterdir()
                            if p.is_dir() and not p.name.startswith("_"))   # _renjiao/_new_edition 是预览目录，不是册
@@ -541,7 +386,6 @@ def main() -> None:
             print(f"跳过 {b}：已进节页体系（hs/en/{b}/），不出旧整册页")
             continue
         build(b)
-    build_shelf()
     build_prep()
 
 

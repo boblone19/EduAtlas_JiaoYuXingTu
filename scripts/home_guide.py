@@ -1263,6 +1263,8 @@ def render(grade_html: str, book_href) -> str:
                          '<li>高中已落<b>必修第一、二、三册</b>（人教 2019 版，第一册另含 Welcome Unit）：一单元五课时，'
                          '按教材板块切——听与说 / 读与思 / 语法与听说 / 读与写 / 评价·项目·视频；'
                          '单元页收的是扉页格言、In this unit, you will 与书末词表，这三册没有音频素材。</li>'
+                         '<li>1–2 年级还没有课文：<a class="lk" href="en/prep.html">每天 20 分钟怎么起步</a>'
+                         '（给一二年级家长的起步指南）。</li>'
                          '</ul>')
         else:
             sub = "%d 册 · %d 单元 · %d 课时" % (n, u, l)

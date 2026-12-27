@@ -15451,3 +15451,16 @@ g5a–g6b 四册，四上、四下两册缺说明文档。用户确认补文档�
 - **验收**：12 册 `build_addl_print.py` 重建（静态校验每册讲数/节组/皮肤/双视图标记齐全，合计 189 节组）；Playwright + 本地 http 实测 g1a `?v=sec`（6 组、封面高 1123）、g4a `?v=sec`（19 组含「未挂课文」，严格教材页顺序）、g1a `?v=sec#addl-g1a-03`（视图 view-sec、标题顶 106、条底 99）、g1a 默认视图（toc-all block / toc-sec none、11 枚讲胶囊）；Edge/Playwright 截图核对两视图封面与题页（方法条浅蓝、田字格淡红、楷体题干）；`section_page.py` 重建 12 册后全站扫描 **3135 页 / 157974 链接 / 0 失效**。
 - **文档**：新增 `docs/addl-print-page.md`（配色对照表、双视图机制、三条入口链路、重建命令、选择器坑与已知溢出）；12 册 `docs/addl-chn-<book>.md` 各追加「打印页两种看法」小节 + 该册「节页 ↔ 教材页 ↔ 这一课的讲」表（节组数按册）。
 - **未做/已知**：20 讲以上的册（g3a 23、g3b 21、g4a 24、g4b/g5a/g6a 22）封面目录在 A4 可用高内装不下，两种看法都会印到第二页——非本轮引入，打印样式只把按课目录行距与字号压紧一档；数学 12 册 addl 页未按新模板重建（视觉不变，产物字节会变），留待数学线统一时再跑。
+
+## D-644 英语书架页退役：24 册入口统一走首页英语页签（2026-12-28）
+
+用户指出「导览页三张册卡属于淘汰的产物，所有的导航应该都指向 index 页面」，并与小学英语/语文口径对齐。照数学 D-547（`output/web/math/` 整目录删）、语文 D-610（`output/web/chn/index.html` 退役）同法处理英语这一层中间书架页。
+
+- **为什么这层是冗余的**：首页 `index.html#books-en` 页签已按小学·人教 / 小学·湘少 / 初中 / 高中四段排出 24 册表（含每册单元·课时·原页计数与说明），点册名直接进册桥 `prim|jr|hs/en/<book>/<book>-unit.html`；而 `output/web/en/index.html` 又把同样 24 册排成 24 张卡，指向同一批册桥，属二段入口。各册单元页、课时页、册桥的面包屑本来就走 `../../../index.html#books-en`（文案「小学英语」/「高中英语」），不经过这层。
+- **删的是什么**：`output/web/en/index.html`（22 KB，24 张册卡）`git rm`；`output/web/en/` 只剩 `prep.html`（1–2 年级家长指南，独立内容页，不是导航层），`enmap.html` 的 2 处一年级上/下格引用它，路径不动。
+- **`build_en_web.py`**：删除 `build_shelf()` 整个函数（原 365–521 行，含内嵌的 24 卡模板与 footer 说明），原位留注释说明退役缘由与「不要写回来」；`main()` 的 `--prep` 分支去掉 `build_shelf()` 调用（现在只重建家长指南），正常分支末尾的 `build_shelf()` 也删掉。`bridge_books()` / `shelf_count()` 留在文件里备查（现无调用点）。
+- **`prep.html` 面包屑改向**：原为 `<a href="index.html">← 英语 24 册</a> · <a href="../index.html">全部科目</a>`，删掉书架页后这条会成死链。改 `web/templates/prep.html` 为 `<a href="../index.html#books-en">← 英语 · 全部册</a> · <a href="../index.html">全部科目</a>`，文案取数学口径「· 全部册」；`build_prep()` 里 `{{N_BOOKS}}` 替换一并去掉（面包屑不再报册数）。
+- **注册表 8 处改指首页**：`data/subjects.json` 的 4 张 cards（`en-pri` / `en-rm-pri` / `en-jhs` / `en-hs`，原 `en/index.html#xs|#rm|#jhs|#hs`）与 4 个 browse 分组（英语·初中 / 人教版 / 湘少版 / 高中，原 `en/index.html`、`#rm`、`#xs`、`#hs`）统一改 `index.html#books-en`（diff 8+/8-）。`build_search.py` 的 `ui` JSON 是这份数据的镜像，重建后 `search.html` 里 4 处 `en/index.html` 引用清零。
+- **家长指南保住入口**：`home_guide.py` 英语页签 notes 末尾加一条「1–2 年级还没有课文：<a class="lk" href="en/prep.html">每天 20 分钟怎么起步</a>（给一二年级家长的起步指南）。」——原先 prep 只有一个入口（书架页上那枚按钮），书架页删掉后必须补到首页。
+- **复验**：`build_en_web.py --prep`（只出 prep）→ `build_shelf.py` → `build_search.py`；`check_subjects.py` 报「7 科目 · 82 册 · 11 个搜索分组 · 注册表与产物一致」（含「每张卡 href 落到真实文件 + 锚点存在」的正向校验，`index.html#books-en` 通过）；`checklinks.py` 首页 116 hrefs / 0 缺失 / 0 锚点缺失 / 无残留占位符；全站 HTML 扫 `en/index.html` 为 **0**；`output/web/en/` 仅 `prep.html`。Edge 无头截图核对首页英语页签（高中三册表 + notes 里 prep 链接）与 prep 页面包屑（「← 英语 · 全部册」）。
+- **遗留**：`output/web/hs`、`phy`、`chem`、`bio`、`hist` 五个学科书架页（每个都是同种旧册架）待同法退役；`enmap.html` 的英语知识地图保留（不属册架层）。
