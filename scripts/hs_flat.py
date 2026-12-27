@@ -59,6 +59,10 @@ FIX = {
 PRIME = "\u2032"
 BAR_IN = {"h738.png"}
 
+# 全角数字/句点 → ASCII（第 9 章 Type3 表格用全角数字排版，位置逐字给好，换窄字形才像原件）
+FW2A = {0xFF10 + i: str(i) for i in range(10)}
+FW2A[0xFF0E] = "."
+
 # 书版字体（FZSSJW/CID）里的全角括号与逗号在 ToUnicode 里是**空格**，位置留着、字没了：
 # 第 7 章 4 个「Z(…)」标注就丢成了「Z₁ 4 3」。这里按原件 origin 逐条补回（坐标实测，
 # 来自 `get_text("rawdict")` 里那几个 9pt 空格 span 的 origin；顺序恒为 ( 、 , 、 ) ）。
@@ -68,6 +72,136 @@ PUNCT = {
     "h714.png": [(245.33, 173.50, "("), (254.59, 173.55, ","), (269.92, 173.50, ")"),
                  (242.84, 77.30, "("), (252.10, 77.38, ","), (265.20, 77.30, ")")],
 }
+
+# 第 9 章统计图整套用的 FZSSJW/FZSYK 系列字体没有可用 ToUnicode：`get_text` 出来的中文
+# 全成了私用区/埃塞俄比亚文一类的乱码，连空格都占着「月/水」这类字的位置。字形本身没坏，
+# 所以改走 `get_texttrace()` 的 gid → 汉字对照表（逐字在 5× 渲染图上核对过原字形）。
+GLYPH = {
+    "FZSSJW--GB1-0-GBK-EUC-H2": {
+        16: "/", 17: "0", 18: "1", 19: "2", 22: "5", 23: "6",
+        721: "严", 727: "中", 854: "优", 1051: "全", 1346: "号", 1705: "均",
+        1849: "天", 2319: "度", 3200: "染", 3489: "气", 3530: "污",
+        4107: "率", 4217: "用", 4227: "电", 4679: "空", 4750: "等",
+        4895: "级", 4920: "组", 5346: "良", 6039: "话", 6159: "质", 6256: "距",
+        6352: "轻", 6448: "通", 6616: "重", 6618: "量", 6862: "间", 7072: "频",
+        8006: "（", 8007: "）",
+        755: "乙", 879: "位", 2289: "平", 2973: "数", 3109: "月", 3113: "服",
+        3235: "校", 3243: "格", 3509: "水", 4119: "环", 4225: "甲", 5947: "规",
+        460: "、", 1132: "分", 1261: "单", 2127: "层", 2290: "年", 2304: "序",
+        2714: "抽", 2761: "指", 3014: "日", 3025: "时", 3120: "期", 3125: "本",
+        3131: "机", 3240: "样", 4773: "简", 6948: "随",
+        5946: "观", 5984: "计", 5996: "议", 6856: "问", 6917: "际", 7077: "题",
+        101: "·",       # kW·h 的中点
+    },
+    "FZFSJW--GB1-0-GBK-EUC-H2": {
+        460: "、", 705: "与", 727: "中", 853: "众", 869: "估", 879: "位",
+        884: "体", 985: "值", 1093: "决", 1102: "准", 1132: "分", 1321: "取",
+        1705: "均", 2052: "实", 2240: "差", 2251: "布", 2289: "平", 2341: "建",
+        2405: "律", 2484: "总", 2714: "抽", 2806: "据", 2973: "数", 2997: "方",
+        3071: "普", 3125: "本", 3165: "极", 3210: "查", 3222: "标", 3240: "样",
+        3646: "测", 4107: "率", 4360: "百", 4362: "的", 4758: "策", 5946: "观",
+        5947: "规", 5984: "计", 5996: "议", 6856: "问", 6917: "际", 7072: "频",
+        7077: "题",
+    },
+    "FZSYK--GBK1-0-GBK-EUC-H2": {6: "%"},
+}
+
+
+def _badch(c):
+    o = ord(c)
+    return o < 32 or o == 0xFFFD or 0x1000 <= o <= 0x1CFF or 0xE000 <= o <= 0xF8FF
+
+
+def _trace_chars(page):
+    """page 的字符级 trace（缓存）：[(x0,y0,x1,y1,font,gid,unicode,ox,oy), ...]。"""
+    key = ("tr", page)
+    if key not in _S:
+        B, d, fitz = _env()
+        out = []
+        for tr in d[page - 1].get_texttrace():
+            for ch in tr["chars"]:
+                bb, org = ch[3], ch[2]
+                out.append((bb[0], bb[1], bb[2], bb[3], tr["font"], ch[1], ch[0], org[0], org[1]))
+        _S[key] = out
+    return _S[key]
+
+
+def _gchar(font, gid, u):
+    """gid → 真字：先查 GLYPH 表；FZSSJW 的 ASCII 段 gid = 码位-31（ToUnicode 不可信）。"""
+    g = (GLYPH.get(font) or {}).get(gid)
+    if g is not None:
+        return g
+    if font.startswith("FZSSJW") and 1 <= gid <= 95:
+        return chr(gid + 31)
+    c = chr(u)
+    return "" if _badch(c) else c
+
+
+def _hit_chars(page, bbox, n, font=None):
+    """按 bbox 取 trace 字符；容差逐级放宽到刚好凑够 n 个。
+
+    判据：字的**左沿**落在 span 框内（右边留一级容差），纵向整字落在框内。不能要求整字被包住
+    —— 这类 CID 字体的字形框常比 span 框宽出半个字（「间」的框起于 span 右沿），
+    那样会漏掉尾字，整段退回乱码。给了 font 时优先只认同字体的字，免得轴名末尾的
+    「t」「min」把字数顶多一个。
+    """
+    x0, y0, x1, y1 = bbox
+    for tol in (0.5, 1.5, 3.0):
+        hit = [q for q in _trace_chars(page)
+               if q[0] >= x0 - tol and q[0] <= x1 + tol
+               and q[1] >= y0 - tol and q[3] <= y1 + tol]
+        if font:
+            same = [q for q in hit if q[4] == font]
+            if len(same) == n:
+                hit = same
+        if len(hit) == n:
+            hit.sort(key=lambda q: (round(q[1], 0), q[0]))
+            return hit
+    return []
+
+
+def _span_glyphs(page, span):
+    """把 span 拆成逐字 [(字, x, y)]；字数与 trace 对不上时返回 []。
+
+    Type3 子集字体（统计图里的表格数字）整串画出来会挤成一团——原 PDF 是逐字定位的，
+    所以这类 span 必须按 trace 里每个字自己的 origin 各写一条 text。
+    """
+    hit = _hit_chars(page, span["bbox"], len(span["text"]), span["font"])
+    if not hit:
+        return []
+    out = []
+    for q in hit:
+        ch = _gchar(q[4], q[5], q[6]).translate(FW2A)
+        if ch:
+            out.append((ch, q[7], q[8]))
+    return out
+
+
+def _span_text(page, span):
+    """把 span 里的坏码位按 gid 查回真字；返回 (新文字, 缺字说明)。
+
+    必须在**已登记字体**上做全量替换，不能只看「坏码位」：这类字体把「月/水/度/污/染」
+    这类字存成真正的空格（u+0020），只换坏码位的话这些字会静默消失。
+    """
+    t = span["text"]
+    tbl = GLYPH.get(span["font"])
+    if tbl is None and not any(_badch(c) for c in t):
+        return t, ""
+    x0, y0, x1, y1 = span["bbox"]
+    hit = _hit_chars(page, span["bbox"], len(t), span["font"])
+    if not hit:
+        return t, ""
+    out, miss = [], []
+    for q in hit:
+        u, gid = q[6], q[5]
+        g = _gchar(q[4], gid, u)
+        if g:
+            out.append(g)
+            continue
+        miss.append("%s/%d" % (q[4].split("--")[0], gid))
+        out.append(chr(u))
+    return "".join(out), ("缺 %s" % ",".join(sorted(set(miss))) if miss else "")
+
 
 SRC = Path(__file__).with_name("build_hs_pages.py")
 
@@ -420,6 +554,9 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
             body.append('<path d="%s" fill="none" stroke="%s" stroke-width="%.2f"%s stroke-linecap="round"/>'
                         % (dd, _hexc(dr.get("color")), dr.get("width") or 1, dash))
     txt, dropped = [], []
+    # 窗口内所有 span 的框：用来判某个字形是不是已经有正常 span 在管，别再补一遍
+    boxes = [fitz.Rect(s["bbox"]) for bl in pg.get_text("dict", clip=win)["blocks"]
+             if bl.get("type") != 1 for ln in bl.get("lines", []) for s in ln["spans"]]
     for bl in pg.get_text("dict", clip=win)["blocks"]:
         if bl.get("type") == 1:
             continue
@@ -431,6 +568,11 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
             seen = [s for s in ln2["spans"] if s["text"].strip()]
             big = [s for s in seen if s["size"] > 14]
             pure = bool(re.fullmatch(r"[\s\u3000（）()0-9０-９．·\ue000-\uf8ff]{1,80}", line_all))
+            if pure and not re.search(r"[（）()]", line_all):
+                pure = False        # 第 9 章统计图里整行数字（「9.0 13.6 14.9 …」）也是「纯」的，
+            #                         但那是数据不是子图编号；没括号一律不走这条分支
+            if pure and len(re.sub(r"[\s\ue000-\uf8ff]", "", line_all)) > 6:
+                pure = False        # 子图编号最多「（1）（2）」六字，再长是数据行
             if (big or pure) and pure and re.search(r"[0-9０-９]", line_all):
                 # 子图编号「（１）」：PK748 造字报出来的 bbox 是实际的 2.7 倍左右，
                 # 拿 f6221a / f6320 两张旧图逐像素量反推（都落在 13.0×7.33pt），
@@ -462,12 +604,47 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
             # 「30°」的度数符号是从宋体里提出来的一枚小字，ToUnicode 报成 c
             deg_tail = bool(re.fullmatch(r"[\d０-９．.]+\s*[cCoO]", line_all.strip(), flags=re.S))
             for sp in ln2["spans"]:
-                t = sp["text"]
+                t, _miss = _span_text(page, sp)
+                if _miss:
+                    print("   缺字 %s: %s %r" % (old, _miss, t))
+                if not t.strip():
+                    # 有些字（第 9 章「优」这类类目标签）span 一个字符都没报，只有 trace 里有字形。
+                    # 但同一颗字常被另一个正常 span 也管着，那种情况补了就成重影，先剔掉。
+                    bx0, by0, bx1, by1 = sp["bbox"]
+                    self_b = fitz.Rect(sp["bbox"])
+                    qs = [q for q in _trace_chars(page)
+                          if bx0 - 1.5 <= q[0] <= bx1 + 1.5
+                          and q[1] >= by0 - 1.5 and q[3] <= by1 + 1.5
+                          and not any(r != self_b and r.contains(fitz.Point(q[7], q[8]))
+                                      for r in boxes)]
+                    if 0 < len(qs) <= 4:
+                        qs.sort(key=lambda q: (round(q[1], 0), q[0]))
+                        t = "".join(_gchar(q[4], q[5], q[6]) for q in qs)
+                        # 只补纯汉字（类目名、轴名）。表格里的数字各有一份正常 span，
+                        # 这里再补一遍就是同位置重描，会显得发糊。
+                        if t.strip() and all("\u4e00" <= ch <= "\u9fff" for ch in t):
+                            print("   补字 %s: %r" % (old, t))
+                        else:
+                            t = ""
                 if not t.strip():
                     continue
                 fs = sp["size"]
+                # 本册的 Type3 子集字体（PK748 系列、E-XX9 系列）bbox 是实际的 2.7 倍，
+                # 报出来的 size 也就跟着虚高：9pt 的表格数字报成 24.5。除以 2.7 折回真字号。
+                type3 = ("PK748" in sp["font"] or bool(re.match(r"^[A-Z]-[A-Z0-9]{2,}", sp["font"])))
+                if type3:
+                    fs = fs / 2.7
                 if fs > 14:
                     dropped.append(t)       # 大号字除了（１）那种编号，都是旁边正文的碎片
+                    continue
+                # 框只切进半个字的情况（上/下行的正文碎片）：跨度只与窗口搭一点边就别收
+                sx0, sy0, sx1, sy1 = sp["bbox"]
+                sw, sh = max(1e-6, sx1 - sx0), max(1e-6, sy1 - sy0)
+                ovx = max(0.0, min(sx1, win.x1) - max(sx0, win.x0)) / sw
+                ovy = max(0.0, min(sy1, win.y1) - max(sy0, win.y0)) / sh
+                # 轴名这类贴着下沿的标签会被窗口压掉一两成的字高，横向整整齐齐、纵向过中线就收
+                if ovx * ovy < 0.7 and not (ovx >= 0.9 and ovy >= 0.5):
+                    dropped.append(t)
                     continue
                 if deg_tail and t.strip() in ("c", "C", "o", "O"):
                     t = t.replace(t.strip(), "°")
@@ -478,6 +655,9 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
                 if not t2.strip():
                     continue
                 t = t2
+                if any(_badch(ch) for ch in t):
+                    dropped.append(t)       # 还查不回来的乱码（多半是没登记 gid）：宁缺勿错
+                    continue
                 fixed = ""
                 for ch, rep in FIX.items():
                     if ch in t:
@@ -490,36 +670,81 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
                 if fixed:
                     print("   修字 %s: %s %r" % (old, fixed, t))
                 cn = any("\u4e00" <= ch <= "\u9fff" for ch in t)
+                # 全角数字/句点折成 ASCII：Type3 表格里「９．０」的齿宽和 Times 的窄数字差一截，
+                # 位置本来就逐字给好了，换成窄字形反而与原书一致
+                if not cn and any("\uff10" <= ch <= "\uff19" or ch == "\uff0e" for ch in t):
+                    t = t.translate(FW2A)
                 # 换成 ASCII 括号/逗号的那种，要用 Times 那套才和原书一致
                 fam = CJK if (cn or ("SS" in sp["font"] and not t.isascii())) else LAT
                 bold = ("Bold" in sp["font"] or sp["font"].endswith("-B") or "PS-B" in sp["font"])
                 # 本册数学字母：向量/点用小写粗斜体（a、b），标量用直立粗体（F、N、P）
                 ital = ("Italic" in sp["font"] or (bold and len(t) == 1 and t.islower())
                         or (len(t) == 1 and "\u03b1" <= t <= "\u03c9"))
+                # 汉字整串（轴名、图例、类目标签）按原 bbox 宽度钉死字距：换字库后字宽略胖，
+                # 不钉的话右邻的「t」「min」会被顶开、和图例叠在一起
+                vert = fam == CJK and (sp["bbox"][3] - sp["bbox"][1]) > 1.6 * fs
+                tlen = ""
+                if fam == CJK and len(t) >= 2 and not type3 and not vert:
+                    bw = sp["bbox"][2] - sp["bbox"][0]
+                    bw = min(bw, win.x1 - sp["origin"][0] - 0.5)   # 别让末字被图片右沿切掉
+                    if bw > 2:
+                        tlen = ' textLength="%.2f" lengthAdjust="spacingAndGlyphs"' % bw
                 if rot:
                     txt.append('<text transform="translate(%.2f,%.2f) rotate(%.2f)" font-size="%.2f"'
-                               ' font-family="%s"%s%s fill="%s">%s</text>'
+                               ' font-family="%s"%s%s%s fill="%s">%s</text>'
                                % (sp["origin"][0], sp["origin"][1], ang, fs, fam,
                                   ' font-style="italic"' if ital else "",
-                                  ' font-weight="bold"' if bold else "",
+                                  ' font-weight="bold"' if bold else "", tlen,
                                   "#%06x" % (sp.get("color") or 0),
                                   t.replace("&", "&amp;").replace("<", "&lt;")))
+                elif (type3 or vert) and len(t) > 1:
+                    # Type3 子集、以及竖排的类目标签：逐字按原 origin 写。
+                    # 前者整串画会挤成一团；后者（「优/良/轻度污染…」）本来就是一个字一行，
+                    # 整串横排会把标签压到相邻类目上。
+                    for ch, gx, gy in (_span_glyphs(page, sp) or []):
+                        txt.append('<text x="%.2f" y="%.2f" font-size="%.2f" font-family="%s"'
+                                   ' fill="#%06x">%s</text>'
+                                   % (gx, gy, fs, fam, sp.get("color") or 0,
+                                      ch.replace("&", "&amp;").replace("<", "&lt;")))
                 else:
-                    txt.append('<text x="%.2f" y="%.2f" font-size="%.2f" font-family="%s"%s%s fill="%s">%s</text>'
+                    txt.append('<text x="%.2f" y="%.2f" font-size="%.2f" font-family="%s"%s%s%s fill="%s">%s</text>'
                                % (sp["origin"][0], sp["origin"][1], fs, fam,
                                   ' font-style="italic"' if ital else "",
-                                  ' font-weight="bold"' if bold else "",
+                                  ' font-weight="bold"' if bold else "", tlen,
                                   "#%06x" % (sp.get("color") or 0),
                                   t.replace("&", "&amp;").replace("<", "&lt;")))
     if dropped and old:
         print("   丢弃文字 %s: %s" % (old, dropped))
+    # 有些字 pymupdf 连 span 都不给（第 9 章「优」），只在 texttrace 里留下字形。
+    # 只补「整个字落在窗口内、字体已登记、能还原成汉字、又没被任何 span 覆盖」的，
+    # 否则会把页面边缘的正文碎片也补回来。
+    covered = [fitz.Rect(s["bbox"]) for bl in pg.get_text("dict", clip=win)["blocks"]
+               if bl.get("type") != 1
+               for ln in bl.get("lines", []) for s in ln["spans"]]
+    for tr in pg.get_texttrace():
+        n3 = ("PK748" in tr["font"] or bool(re.match(r"^[A-Z]-[A-Z0-9]{2,}", tr["font"])))
+        for ch in tr["chars"]:
+            u, gid, org, bb = ch[0], ch[1], ch[2], ch[3]
+            if len(bb) != 4 or not fitz.Rect(bb) in win:
+                continue
+            if any(r.contains(fitz.Point(org)) for r in covered):
+                continue
+            g = _gchar(tr["font"], gid, u)
+            if not g or not ("\u4e00" <= g <= "\u9fff"):
+                continue
+            fs = tr["size"] / 2.7 if n3 else tr["size"]
+            txt.append('<text x="%.2f" y="%.2f" font-size="%.2f" font-family="%s" fill="%s">%s</text>'
+                       % (org[0], org[1], fs, CJK, _hexc(tr.get("color") or (0, 0, 0)), g))
+            print("   补字 %s: %r" % (old, g))
     for px, py, ch in PUNCT.get(old, ()):
         txt.append('<text x="%.2f" y="%.2f" font-size="9" font-family="%s" fill="#231f20">%s</text>'
                    % (px, py, LAT, ch))
+    # 旧位图的取样框是紧贴墨迹的，换字库后首/末字偶尔会探出框外半个字（数据表第一列的
+    #「2.1」就被切掉过）。四周各留 8px 余量兜住，图宽只涨 1% 左右。
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" aria-label="%s">'
            '<rect width="%d" height="%d" fill="#fff"/>'
            '<g transform="translate(%.1f,%.1f) scale(3)">%s%s</g></svg>'
-           % (W, H, label or old, W, H, tx, ty, "".join(body), "".join(txt)))
+           % (W + 16, H + 16, label or old, W + 16, H + 16, tx + 8, ty + 8, "".join(body), "".join(txt)))
     return svg, (W, H), sc
 
 
