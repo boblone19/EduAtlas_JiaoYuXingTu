@@ -92,6 +92,10 @@ GLYPH = {
         3131: "机", 3240: "样", 4773: "简", 6948: "随",
         5946: "观", 5984: "计", 5996: "议", 6856: "问", 6917: "际", 7077: "题",
         101: "·",       # kW·h 的中点
+        # 第 10 章概率树/流程图（8× 渲染逐个核对）：第一枚、第二枚、元件、可能结果、中奖…
+        4740: "第", 695: "一", 772: "二", 3174: "枚", 5033: "罐", 1874: "奖",
+        704: "不", 1339: "可", 5215: "能", 4935: "结", 1035: "元", 840: "件",
+        3175: "果", 3906: "点", 700: "三", 3411: "次", 102: "×",
     },
     "FZFSJW--GB1-0-GBK-EUC-H2": {
         460: "、", 705: "与", 727: "中", 853: "众", 869: "估", 879: "位",
@@ -102,8 +106,17 @@ GLYPH = {
         3646: "测", 4107: "率", 4360: "百", 4362: "的", 4758: "策", 5946: "观",
         5947: "规", 5984: "计", 5996: "议", 6856: "问", 6917: "际", 7072: "频",
         7077: "题",
+        # 第 10 章本章小结的知识结构图（同一批字样，8× 渲染逐个核对）
+        6948: "随", 3131: "机", 4120: "现", 6134: "象", 8010: "，", 6031: "试",
+        7182: "验", 4663: "稳", 2048: "定", 2477: "性", 3381: "模", 2738: "拟",
+        3906: "点", 4679: "空", 6862: "间", 4056: "独", 4705: "立",
+        1779: "基", 6159: "质", 1329: "古", 1063: "典", 1740: "型", 4779: "算",
+        771: "事", 840: "件", 1058: "关", 4871: "系", 6402: "运", 3344: "概",
+        2308: "应", 4217: "用", 5965: "解",
     },
     "FZSYK--GBK1-0-GBK-EUC-H2": {6: "%"},
+    # 第 10 章习题图的分图编号（（1）（2））：数字是这套 SimSun 子集里的私用区字形
+    "SimSun-GBK-EUC-H20000066": {708: "（", 709: "）", 20: "1", 21: "2"},
 }
 
 
@@ -155,9 +168,30 @@ def _hit_chars(page, bbox, n, font=None):
             if len(same) == n:
                 hit = same
         if len(hit) == n:
-            hit.sort(key=lambda q: (round(q[1], 0), q[0]))
+            xs = [q[0] for q in hit]
+            ys = [q[1] for q in hit]
+            if max(xs) - min(xs) >= max(ys) - min(ys):
+                hit.sort(key=lambda q: q[0])        # 横排按 x，竖排按 y
+            else:
+                hit.sort(key=lambda q: q[1])
             return hit
     return []
+
+
+def _chars_in(page, bbox, tol=3.0):
+    """bbox 里能hit到的全部字符（不卡字数），给「span 报的字数与字形数对不上」时兜底。"""
+    x0, y0, x1, y1 = bbox
+    hit = [q for q in _trace_chars(page)
+           if q[0] >= x0 - tol and q[0] <= x1 + tol
+           and q[1] >= y0 - tol and q[3] <= y1 + tol]
+    xs = [q[0] for q in hit]
+    ys = [q[1] for q in hit]
+    if hit:
+        if max(xs) - min(xs) >= max(ys) - min(ys):
+            hit.sort(key=lambda q: q[0])
+        else:
+            hit.sort(key=lambda q: q[1])
+    return hit
 
 
 def _span_glyphs(page, span):
@@ -189,6 +223,12 @@ def _span_text(page, span):
         return t, ""
     x0, y0, x1, y1 = span["bbox"]
     hit = _hit_chars(page, span["bbox"], len(t), span["font"])
+    if not hit:
+        # 有些 span 报的字数比字形数多/少（第 10 章流程图里的「随机事件」报成 4 个字符），
+        # 这时不卡字数，只要求框里的字形都能还原成字
+        alt = _chars_in(page, span["bbox"])
+        if 1 <= len(alt) <= len(t) + 2 and all(_gchar(q[4], q[5], q[6]) for q in alt):
+            hit = alt
     if not hit:
         return t, ""
     out, miss = [], []
@@ -491,8 +531,49 @@ def _pth(items):
     return " ".join(d)
 
 
-def rip(page, rect, pad=6, clean=False, label="", old=""):
+def _grads(hits):
+    """找出「软渐变团」：几十条同心、同形状、颜色微差的填充叠出来的球/椭球。
+
+    第 10 章那几张概率树图的节点球就是这么画的（没有任何剪裁路径），逐条照抄能还原，
+    但一张图 500KB 起。这里把同一中心、成员 ≥12 的那些聚成一团，交给调用方合成一枚
+    SVG radialGradient（外沿取最大那层、中心取最小那层的颜色）。
+
+    返回 [(最大层 dr, 最小层 dr, 成员 id 集合)]。
+    """
+    grp = {}
+    for dr in hits:
+        if dr["type"] not in ("f", "fs") or len(dr["items"]) != 4:
+            continue
+        r = dr["rect"]
+        key = (round((r.x0 + r.x1) / 2.0, 1), round((r.y0 + r.y1) / 2.0, 1))
+        grp.setdefault(key, []).append(dr)
+    out = []
+    for g in grp.values():
+        if len(g) < 12:
+            continue
+        g = sorted(g, key=lambda d: -(d["rect"].width * d["rect"].height))
+        out.append((g[0], g[-1], set(id(x) for x in g)))
+    return out
+
+
+def _radial(dr_out, dr_in, gid):
+    """把一团渐变合成 <radialGradient>：中心取最内层颜色，外沿取最外层颜色。"""
+    r = dr_out["rect"]
+    cx, cy = (r.x0 + r.x1) / 2.0, (r.y0 + r.y1) / 2.0
+    rad = max((r.x1 - r.x0), (r.y1 - r.y0)) / 2.0
+    return ('<radialGradient id="g%d" cx="%.2f" cy="%.2f" r="%.2f" '
+            'gradientUnits="userSpaceOnUse">'
+            '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/>'
+            '</radialGradient>'
+            % (gid, cx, cy, rad, _hexc(dr_in.get("fill")), _hexc(dr_out.get("fill"))))
+
+
+def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
     """把旧图那一框里的矢量与文字原样转成 SVG（viewBox 与旧位图同框同尺寸）。
+
+    `nfill_max` 是「渐变/纹理」判据的填充色种数阈值：默认 12 种判 C。第 10 章那几张
+    树状图的椭球/圆点是用几百条微差色带叠出来的软渐变（同色描边一起画），没有剪裁路径，
+    这种把阈值放开到 400 反而能原样还原，所以由调用方显式放宽。
 
     返回 (svg, (W,H), 窗口分数) 或 None。
     """
@@ -522,12 +603,41 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
     # 渐变/纹理是靠几百条微差色带的填充拼出来的（且依赖剪裁路径，剪裁不在 get_drawings 里），
     # 这种框还原出来会多出一片底色 → 判 C 类，继续用 WebP。
     nfill = len({_hexc(x.get("fill")) for x in hits if x["type"] in ("f", "fs")})
-    if nfill >= 12:
-        return ("C", "渐变/纹理填充（%d 种填充色）" % nfill)
+    defs = []
+    if nfill >= nfill_max:
+        # 例外：同心球/椭球的软渐变（第 10 章概率树的节点）没有剪裁，能合成一枚 radialGradient。
+        gs = _grads(hits)
+        outer = [g[0]["rect"] for g in gs]
+        for i, (dr_out, dr_in, _ids) in enumerate(gs):
+            r = dr_out["rect"]
+            defs.append(_radial(dr_out, dr_in, i))
+            body.append('<path d="%s" fill="url(#g%d)" stroke="none"/>' % (_pth(dr_out["items"]), i))
+            # 外沿那一圈同色描边（0.76pt）也一起画，边缘才不虚
+            body.append('<path d="%s" fill="none" stroke="%s" stroke-width="%.2f"/>'
+                        % (_pth(dr_out["items"]), _hexc(dr_out.get("fill")),
+                           dr_out.get("width") or 0.76))
+        drop = set()
+        for g in gs:
+            drop |= g[2]
+        keep = []
+        for x in hits:
+            if id(x) in drop:
+                continue
+            rr = x["rect"]
+            if any(rr.x0 >= r.x0 - 0.6 and rr.x1 <= r.x1 + 0.6
+                   and rr.y0 >= r.y0 - 0.6 and rr.y1 <= r.y1 + 0.6 for r in outer):
+                continue            # 渐变团里的另一遍同色描边
+            keep.append(x)
+        hits = keep
+        nfill = len({_hexc(x.get("fill")) for x in hits if x["type"] in ("f", "fs")})
+        if nfill >= nfill_max:
+            return ("C", "渐变/纹理填充（%d 种填充色）" % nfill)
     imgs = 0
     for info in pg.get_image_info():
         ib = fitz.Rect(info["bbox"])
         if ib.x1 > win.x0 and ib.x0 < win.x1 and ib.y1 > win.y0 and ib.y0 < win.y1:
+            if ib.get_area() < 0.02 * win.get_area():
+                continue        # 版心边上那几枚 12pt 的隐形小图（印刷标记），不是插图内容
             imgs += 1
     if imgs:
         return ("C", "框内含位图 %d 张" % imgs)
@@ -615,7 +725,8 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
                     qs = [q for q in _trace_chars(page)
                           if bx0 - 1.5 <= q[0] <= bx1 + 1.5
                           and q[1] >= by0 - 1.5 and q[3] <= by1 + 1.5
-                          and not any(r != self_b and r.contains(fitz.Point(q[7], q[8]))
+                          and not any(r != self_b and r.x0 - 1.8 <= q[7] <= r.x1 + 1.8
+                                      and r.y0 - 1.8 <= q[8] <= r.y1 + 1.8
                                       for r in boxes)]
                     if 0 < len(qs) <= 4:
                         qs.sort(key=lambda q: (round(q[1], 0), q[0]))
@@ -687,8 +798,16 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
                 if fam == CJK and len(t) >= 2 and not type3 and not vert:
                     bw = sp["bbox"][2] - sp["bbox"][0]
                     bw = min(bw, win.x1 - sp["origin"][0] - 0.5)   # 别让末字被图片右沿切掉
-                    if bw > 2:
+                    # 报出来的框只有一个字宽却装着两个字的（元件 A 的「元件」），钉死会把两字挤成一坨
+                    if bw > 2 and bw >= 0.75 * len(t) * fs:
                         tlen = ' textLength="%.2f" lengthAdjust="spacingAndGlyphs"' % bw
+                # 「（           ）」这种拿空格撑开的下划线括号：空格的实际字宽比原书窄一截，
+                # 也得按框宽钉死，否则两端括号会挤到一起。只能用 spacing 撑间距，
+                # spacingAndGlyphs 会把两枚括号本身也拉成箭头
+                if not tlen and not type3 and t.count(" ") >= 3:
+                    bw = min(sp["bbox"][2] - sp["bbox"][0], win.x1 - sp["origin"][0] - 0.5)
+                    if bw > 2:
+                        tlen = ' textLength="%.2f" lengthAdjust="spacing"' % bw
                 if rot:
                     txt.append('<text transform="translate(%.2f,%.2f) rotate(%.2f)" font-size="%.2f"'
                                ' font-family="%s"%s%s%s fill="%s">%s</text>'
@@ -742,9 +861,11 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
     # 旧位图的取样框是紧贴墨迹的，换字库后首/末字偶尔会探出框外半个字（数据表第一列的
     #「2.1」就被切掉过）。四周各留 8px 余量兜住，图宽只涨 1% 左右。
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" aria-label="%s">'
-           '<rect width="%d" height="%d" fill="#fff"/>'
+           '<rect width="%d" height="%d" fill="#fff"/>%s'
            '<g transform="translate(%.1f,%.1f) scale(3)">%s%s</g></svg>'
-           % (W + 16, H + 16, label or old, W + 16, H + 16, tx + 8, ty + 8, "".join(body), "".join(txt)))
+           % (W + 16, H + 16, label or old, W + 16, H + 16,
+              "<defs>%s</defs>" % "".join(defs) if defs else "",
+              tx + 8, ty + 8, "".join(body), "".join(txt)))
     return svg, (W, H), sc
 
 
@@ -792,3 +913,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
