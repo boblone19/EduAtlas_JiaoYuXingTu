@@ -834,9 +834,9 @@ document.querySelectorAll(".cc").forEach(function(b){
     b.classList.add("hit"); setTimeout(function(){b.classList.remove("hit")},420);
     speak(c.textContent,0.78); }); });
 /* 文本层单块点读：把块拆到「字」，点哪个字念哪个字，点块内空白念整块。
+   拼音段（a o e、b p m f）同样能点：它的文本是还原后的音节，点字母读字母。
    原页优先的节同一套逻辑：点字模式下照此生效，通读模式下字层不接事件（交给整页）。 */
 document.querySelectorAll("figure.has-tl .tl i").forEach(function(i){
-  if(i.getAttribute("data-k")==="pinyin") return;
   var b=i.querySelector("b"); if(!b) return;
   var w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,null), ns=[], n;
   while((n=w.nextNode())) ns.push(n);
@@ -876,10 +876,16 @@ var plbl=pb?(pb.getAttribute("data-lbl")||"朗读本课"):"朗读本课";
 function plain(el){ var c=el.cloneNode(true);
   c.querySelectorAll("rt").forEach(function(x){ x.remove() });
   return (c.textContent||"").trim(); }
-/* 一张图（= 教材一页）上的字，按 top 排成行，行内按 left 拼句 */
+/* 一张图（= 教材一页）上的字，按 top 排成行，行内按 left 拼句。
+   两条特例：① 多栏版式（语文园地、附录表格）同一水平线上左右两栏的字不能拼成一句，
+   行内遇到大间隙就另起一句；② 拼音页（a o e / b p m f）汉字行几乎为空，
+   这时把拼音段也纳入，否则整页没得读；汉字够多时仍跳过拼音，免得把课文念成「qiu tian 秋天」。 */
 function rowsOf(f){
-  var items=[].slice.call(f.querySelectorAll(".tl i")).filter(function(i){
-    var k=i.getAttribute("data-k"); return k==="text"||k==="title"; });
+  var all=[].slice.call(f.querySelectorAll(".tl i"));
+  var han=all.filter(function(i){ var k=i.getAttribute("data-k"); return k==="text"||k==="title"; });
+  var py=all.filter(function(i){ return i.getAttribute("data-k")==="pinyin"; });
+  var hanN=han.reduce(function(n,i){ var m=(i.textContent||"").match(/[一-鿿]/g); return n+(m?m.length:0); },0);
+  var items=hanN>=4?han:han.concat(py);
   if(!items.length) return [];
   var rows=[];
   items.forEach(function(i){
@@ -890,8 +896,17 @@ function rowsOf(f){
   var out=[];
   rows.forEach(function(r){
     r.items.sort(function(a,b){ return a[0]-b[0] });
-    var txt=r.items.map(function(x){ return x[1].textContent }).join("").trim();
-    if(txt) out.push({t:txt,els:r.items.map(function(x){ return x[1] })}); });
+    /* 栏间切句：相邻两块横向空隙超过页宽 30% 就另起一句（双栏/三栏/表格靠这条断开；
+       诗句里字符之间的大空格通常在 10% 上下，不会被切开） */
+    var segs=[], seg=null, prevR=-1;
+    r.items.forEach(function(p){
+      var el=p[1], l=p[0], w=parseFloat(el.style.width)||0;
+      if(!seg||l-prevR>30){ seg=[]; segs.push(seg); prevR=-1; }
+      seg.push(el); prevR=Math.max(prevR,l+w); });
+    segs.forEach(function(s){
+      var txt=s.map(function(e){ return e.textContent }).join("").trim();
+      if(txt) out.push({t:txt,els:s}); });
+  });
   return out; }
 /* 原页优先的节里没有文字正文块，读的就是叠在整页图上的那层字 */
 function pageFigs(){
