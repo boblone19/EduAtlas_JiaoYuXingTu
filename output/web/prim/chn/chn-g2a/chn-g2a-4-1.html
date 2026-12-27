@@ -929,10 +929,27 @@ function rowsOf(f){
     fs/=h.length;
     return (w1-w0)<2.0 && (rr-l)<75 && l>12 && maxf>0 && fs<maxf*0.9;
   }
+  /* 描红示范不念：拼音页上字号明显小于本页字号的小字母行（四线格里比着写的 c o e），
+     以及同一个字母反复描的一行（a a o o e e）。只认纯字母行，不动汉字行。 */
+  var allf=items.map(function(e){ return F(e,"fontSize") }).filter(function(x){ return x>0 }).sort(function(a,b){ return a-b });
+  var base=med>0?med:(allf.length?allf[Math.floor(allf.length/2)]:0);
+  function isDemo(r){
+    if(hanOf(r).length) return false;
+    var els=r.items.map(function(p){ return p[1] });
+    if(/[一-鿿]/.test(els.map(T).join(""))) return false;
+    var fs=0, n=0;
+    els.forEach(function(e){ var v=F(e,"fontSize"); if(v>0){ fs+=v; n++ } });
+    if(n&&base>0&&fs/n<base*0.6) return true;
+    var one=els.every(function(e){ return T(e).length===1 });
+    if(one&&els.length>=4){ var seen={}; els.forEach(function(e){ seen[T(e)]=1 });
+      if(Object.keys(seen).length<=els.length/2) return true; }
+    return false;
+  }
   var wgTop=1e9;
   rows.forEach(function(r){ if(isPair(r)&&r.t<wgTop) wgTop=r.t });
   function drop(r){
     if(isPair(r)) return true;
+    if(isDemo(r)) return true;
     return wgTop<1e9 && r.t<wgTop && (wgTop-r.t)<=16 && isCard(r);
   }
   var dropT=[];
@@ -950,8 +967,14 @@ function rowsOf(f){
     var n=hanOf(r).reduce(function(a,e){ var m=T(e).match(/[一-鿿]/g); return a+(m?m.length:0) },0);
     tot+=n; if(isDropped(r)) sk+=n; });
   var guard = !(tot>0&&sk/tot>0.7);
+  /* 字表页（识字表、写字表这类整页单字表）：按行念，别把整页接成一条长串 */
+  var oneN=0, puncN=0;
+  han.forEach(function(e){ var t=T(e);
+    if(t.length===1&&!PUNC.test(t)) oneN++;
+    if(PUNC.test(t)) puncN++; });
+  var listPage=han.length>=40&&oneN/han.length>=0.85&&puncN<=Math.max(2,han.length*0.06);
   var out=[];
-  rows.forEach(function(r){
+  rows.forEach(function(r,ri){
     if(guard&&isDropped(r)) return;
     r.items.sort(function(a,b){ return a[0]-b[0] });
     /* 栏间切句：相邻两块横向空隙超过页宽 30% 就另起一句（双栏/三栏/表格靠这条断开；
@@ -964,9 +987,19 @@ function rowsOf(f){
     var multi=segs.length>1;
     segs.forEach(function(s){
       /* 课序号剥掉：「1」这种纯数字块不念（同行还有两个以上汉字才剥，免得吃掉真正的数字） */
+      /* 课序号剥掉：「1」这种纯数字块不念。同行还有两个以上汉字，或者它排在页面顶上两行
+         且这一句里还有别的块（拼音页 a o e 前面那个 1），都按课序号处理 */
       var hN=s.filter(HAN).length;
-      var keep=s.filter(function(e){ return !(hN>=2&&/^[0-9]{1,2}$/.test(T(e))) });
-      var txt=keep.map(function(e){ return e.textContent }).join("").trim();
+      var keep=s.filter(function(e,ei){
+        if(!/^[0-9]{1,2}$/.test(T(e))) return true;
+        if(ei>0) return true;                    /* 只剥行首那一个 */
+        return !(hN>=2||(ri<2&&s.length>=2)); });
+      /* 块直接拼起来时，标点旁常带出空格（「：“ 鲤鱼阿姨」），拼完压掉 */
+      var txt=keep.map(function(e){ return e.textContent }).join("").trim()
+        .replace(/[ 	　]+([，。！？：；、”’」》】）])/g,"$1")
+        .replace(/([“‘「《【（])[ 	　]+/g,"$1")
+        .replace(/([”’」》）】])[ 	　]+/g,"$1")
+        .replace(/\s{2,}/g," ").trim();
       if(!txt) return;
       var l0=1e9, r1=-1, hi=0;
       keep.forEach(function(e){ l0=Math.min(l0,F(e,"left")); r1=Math.max(r1,F(e,"left")+F(e,"width")); hi=Math.max(hi,F(e,"height")) });
@@ -981,7 +1014,7 @@ function rowsOf(f){
   out.forEach(function(s){
     var p=seq[seq.length-1];
     var dl=p?(p.l0-s.l0):0;
-    if(p&&!p.multi&&!s.multi&&dl>-0.5&&dl<12
+    if(p&&!listPage&&!p.multi&&!s.multi&&dl>-0.5&&dl<12
        &&((s.r1-s.l0)-(p.r1-p.l0))<12
        &&(s.top-p.top)<=2.3*Math.max(p.h,1)&&p.t.length+s.t.length<=60){
       p.t+=s.t; p.els=p.els.concat(s.els); p.r1=s.r1; p.top=s.top;
@@ -990,7 +1023,12 @@ function rowsOf(f){
       seq.push({t:s.t, els:s.els, l0:s.l0, r1:s.r1, h:s.h, top:s.top, multi:s.multi});
     }
   });
-  return seq; }
+  /* 只剩一个句号的句子（填空横线把一句切成两块）并回前一句 */
+  var fin=[];
+  seq.forEach(function(s){ var p=fin[fin.length-1];
+    if(p&&/^[，。！？：；、,.!?;:]+$/.test(s.t)){ p.t+=s.t; p.els=p.els.concat(s.els); }
+    else fin.push(s); });
+  return fin; }
 /* 原页优先的节里没有文字正文块，读的就是叠在整页图上的那层字 */
 function pageFigs(){
   return [].slice.call(document.querySelectorAll(".orig-main figure.has-tl")); }
