@@ -555,6 +555,59 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .tbl th,.tbl td{border:1px solid #d8dee6;padding:8px 10px;text-align:center;color:#1b1b1f}
 .tbl th{background:#eef4fb;color:#123a5c;font-weight:600}
 .tbl tr:nth-child(even) td{background:#fafbfd}
+
+/* 节页「本课音频」条 —— 只在本册有 data/derived/en/<book>/audio_map.json 时拼进页面，
+ * 没有配套音频的册（数学、语文、英语 g5b/g6b）产物与以前逐字节一致。
+ *
+ * 形态：标题下一条浅蓝提示卡，上排是分段按钮（人教 A/B/C；湘少只有「整单元录音」一条），
+ * 下排是一条共享播放条。全页只有一个 <audio>，换 src 不叠加，不可能两段一起响。
+ * 色位继承 section_page.css 的 tokens，写死处都带了同名 fallback。
+ */
+
+.sec-audio{margin:16px 0 4px;padding:12px 15px 11px;border-radius:10px;
+  background:var(--tip-soft,#e8f1fa);border:1px solid var(--tip-line,#b9d3e6)}
+
+.sa-head{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
+.sa-t{font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--blue,#0b63b6)}
+.sa-t::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--blue,#0b63b6);margin-right:7px;vertical-align:1px}
+.sa-hint{font-size:12px;color:var(--mute,#9a9aa2)}
+
+.sa-parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sa-p{cursor:pointer;font:inherit;font-size:13.5px;line-height:1.7;padding:1px 12px;
+  border-radius:999px;border:1px solid #cfe2f0;background:#fff;color:#24435c;
+  transition:background .15s,border-color .15s,color .15s;max-width:100%;text-align:left}
+.sa-p:hover{border-color:#8fc0e2;background:#f7fbff}
+.sa-p.on{background:var(--blue,#0b63b6);border-color:var(--blue,#0b63b6);color:#fff}
+.sa-p:focus-visible{outline:2px solid #0b63b6;outline-offset:2px}
+
+.sa-bar{display:flex;align-items:center;gap:10px}
+.sa-play{flex:0 0 34px;width:34px;height:34px;border:0;border-radius:50%;cursor:pointer;
+  background:var(--blue,#0b63b6);color:#fff;font-size:13px;line-height:1;
+  display:grid;place-items:center;padding:0}
+.sa-play:hover{filter:brightness(1.08)}
+.sa-play:focus-visible{outline:2px solid #0b63b6;outline-offset:2px}
+
+.sa-track{position:relative;flex:1;height:6px;border-radius:3px;background:#d5e3ee;
+  cursor:pointer;touch-action:none}
+.sa-track:hover{background:#c7dced}
+.sa-fill{position:absolute;left:0;top:0;height:100%;width:0;border-radius:3px;
+  background:var(--blue,#0b63b6)}
+.sa-time{flex:0 0 auto;font-size:12px;color:#5b6b78;font-variant-numeric:tabular-nums;
+  min-width:74px;text-align:right}
+
+.sa-rate,.sa-loop{font:inherit;font-size:12px;line-height:1.6;padding:2px 9px;cursor:pointer;
+  border-radius:7px;border:1px solid #cfe2f0;background:#fff;color:#24435c}
+.sa-rate:hover,.sa-loop:hover{border-color:#8fc0e2}
+.sa-loop[aria-pressed="true"]{background:var(--green-soft,#e8f2f0);
+  border-color:#9fc8bf;color:var(--green-ink,#1f5d52)}
+
+/* 打好的纸面上不印播放器 */
+@media print{.sec-audio{display:none}}
+@media (max-width:640px){
+  .sa-time{min-width:0}
+  .sa-hint{display:none}
+}
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="../../../index.html#books-en">小学英语</a></b><span>湘少版 · 三年级下册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="en-g3b-r2.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">Review 2<span class="ul-i">单元页 ↗</span></a></span>
@@ -585,6 +638,8 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 </article>
 </div>
 <div class="page-note">Assessment II · D I can do it · Self-Assessment（第 40 页）· Review 2（教材第 36–40 页）</div>
+
+
 
 
 
