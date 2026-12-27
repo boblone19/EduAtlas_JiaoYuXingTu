@@ -295,7 +295,7 @@ def build(book_id: str) -> None:
         pl = (book.get("print_labels") or {}).get("unit")
         if pl:
             page = page.replace("打印本课时", pl)
-        (out_dir / fname).write_text(page, encoding="utf-8")
+        (out_dir / fname).write_text(sp.img_attrs(page, out_dir), encoding="utf-8")
 
     cards = []
     for k in ki.get("units", []):
@@ -338,7 +338,7 @@ def build(book_id: str) -> None:
     pl = (book.get("print_labels") or {}).get("book")
     if pl:
         page = page.replace("打印本课时", pl)
-    (out_dir / fname).write_text(page, encoding="utf-8")
+    (out_dir / fname).write_text(sp.img_attrs(page, out_dir), encoding="utf-8")
 
     print(f"{book_id}: 单元页 {len(order)} 张 + 册桥 1 张 → {out_dir.relative_to(ROOT)}")
 

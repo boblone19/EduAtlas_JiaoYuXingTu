@@ -122,6 +122,45 @@ def _img_html(html: str) -> str:
     return _IMG_SRC_RE.sub(lambda m: m.group(1) + _img(m.group(2)) + m.group(3), html)
 
 
+_IMG_TAG_RE2 = re.compile(r"<img\b([^>]*?)>")
+
+
+def img_attrs(html: str, base_dir) -> str:
+    """给页面里的 <img> 补 width/height 与非首图的 loading="lazy"。
+
+    课时页常是 2–4 张整页教材图，解码前没有尺寸，滚动时版面会跳一截；
+    把实际文件尺寸写进属性、第二张起加 lazy，首屏只求第一张。
+    读不到文件（外链、图缺失、非位图）就只加 loading，不猜尺寸；幂等，重复跑不改第二次。
+    """
+    base = Path(base_dir)
+    seen = {"n": 0}
+
+    def rep(m):
+        attrs = m.group(1)
+        if "loading=" in attrs:
+            return m.group(0)
+        seen["n"] += 1
+        add = []
+        if "width=" not in attrs:
+            src = re.search(r'\bsrc="([^"]+)"', attrs)
+            if src:
+                p = base / src.group(1)
+                try:
+                    from PIL import Image
+                    with Image.open(p) as im:
+                        w, h = im.size
+                    add.append('width="%d" height="%d"' % (w, h))
+                except Exception:
+                    pass
+        if seen["n"] > 1:
+            add.append('loading="lazy"')
+        if not add:
+            return m.group(0)
+        return "<img" + attrs.rstrip() + " " + " ".join(add) + ">"
+
+    return _IMG_TAG_RE2.sub(rep, html)
+
+
 def fig(d):
     """插图。width 三选一，按优先级：wpt（教材原宽，pt）> w（宽度档 70/80/86/92/98）> 不设（满栏）。
 
@@ -1966,6 +2005,10 @@ def build(book: dict, only: str | None = None) -> list[Path]:
             sec_audio=audio_card(sec),
         ).replace("@@CSS@@", css)
         path = out_dir / fname
+        # 英语三学段（prim/en、jr/en、hs/en）的页图写死尺寸、第二张起懒加载；
+        # 语文/数学维持原输出，等它们各自排期再做，不在这里一并改。
+        if "/en/" in str(out_dir).replace("\\", "/"):
+            page = img_attrs(page, out_dir)
         path.write_text(page, encoding="utf-8")
         written.append(path)
     return written
