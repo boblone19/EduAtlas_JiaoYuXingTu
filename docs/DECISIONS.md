@@ -14729,3 +14729,12 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 - **接入**：`data/sections/math-g5b.json` 在三 fig 后、addl 前插 `kind=interactive` 块（blocks index 3，addl 顺延 index 4；indent=1/LF/尾换行/按 src 幂等，round-trip 断言无噪声，46776→47322 B）；`math-g5b-8-1.html` 在唯一 `<p class="figcap">教材第 114 页</p>` 后字节补丁蓝色 `.widget-card`（天平 SVG 图标，按原 CRLF 自适应，不跑 `section_page.py` 重建，44404→45455 B），位置在 P114 图注与既有橙色 addl-card 之间；派生桥 `data/derived/math/math-g5b/section_links.json` 的 8.1 pages 为首末页 [112,114]（非逐页），未改页序无需动。
 - **验收**：`verify_widget_81.py` 20 项 PASS（块顺序 fig×3/interactive/addl、src 精确、入口卡位于 P114 图注后且在 addl-card 与 unit-nav 前、本地引用 0 missing（校验先剥 #fragment 再判文件）、成品 0 img/0 script src/0 外链、派生桥 [112,114]）；Chrome 全新 udd 截 13 态（两幕各 4 步＋答对/答错＋成品首态）目检通过——首轮发现幕①s3 右侧长句溢出图面板、幕①s1 的 3 号瓶与幕②s1 的 {7，8} 被右侧说明卡遮挡，已分别改为右侧说明卡内换行与秤外物品下移到卡片下方，重截复核；8.1 节页 1600 宽全页切片确认入口卡落在 P114 练习图与图注后、橙色拓展卡前、unit-nav 之前。feat 提交 `2eda7617`（4 路径，JSON M、节页 M、源与成品各 A）。
 - **后续**：g5b 互动待办剩 7.3 整理复习（P110–111）与 9.1 总复习（P115–123）仍为整页图占位，是否先做节页语义化（正文＋裁图）再互动属另一条线，未授权勿扩展；习题/addl 一律静态，仅做 SVG/WebP 性能改造。
+
+## D-592 人教 PEP 8 册数据层与产物入库，补齐全站册面（2026-12-27）
+
+- **触发**：音频收尾时提出「人教 6 册 `data/derived/en/en-rm-*` 与 8 册页面至今整目录未跟踪，另 44 册都在库里」，用户答「入库 2」（分两批）。
+- **口径**：人教 PEP 8 册（三上–六下 `en-rm-g3a`…`en-rm-g6b`）按湘少同一口径入库，先数据层、再产物，不混批。
+- **批一 `e5b4b7c9`（data 30 个）**：每册 `section_links.json`（节→页）、`page_crops.json`（裁图坐标）、`knowledge_index.json`（知识点）；有音轨的 6 册另有 `audio_map.json`（371 条，AAC 32k `.m4a`），五下/六下无音轨故无 map。
+- **批二 `f859a0d2`（pages 954 个）**：356 个节页/单元页/册桥 + 598 张 `img/*.webp`（每册 50–80 张，扁平无册名层）；含本轮音频卡渲染结果，`en-rm-g5b`/`en-rm-g6b` 册桥带「本册暂无配套音频」。
+- **未入库**：`audio/*.m4a` 365 条由 `.gitignore` 的 `/output/web/prim/en/*/audio/` 挡住（入库前 `git check-ignore` 抽查确认，候选断言 `/audio/` 与 `raw_material` 命中 0）；`raw_material` 永不入库。
+- **未做**：`output/web/index.html` 与 `search.html` 仍未提交——它们同时挂着别的科目未定稿改动，等那批收口再一并入库，不属英语侧缺口。
