@@ -305,14 +305,34 @@ document.querySelectorAll(".cc").forEach(function(b){
   b.addEventListener("click",function(){ var c=b.querySelector("b"); if(!c) return;
     b.classList.add("hit"); setTimeout(function(){b.classList.remove("hit")},420);
     speak(c.textContent,0.78); }); });
-/* 点读：文本层一段字/一个拼音；已经拉了选区就不读（用户是在选字查词） */
+/* 文本层单块点读：把块拆到「字」，点哪个字念哪个字，点块内空白念整块。
+   原页优先的节同一套逻辑：点字模式下照此生效，通读模式下字层不接事件（交给整页）。 */
+document.querySelectorAll("figure.has-tl .tl i").forEach(function(i){
+  if(i.getAttribute("data-k")==="pinyin") return;
+  var b=i.querySelector("b"); if(!b) return;
+  var w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,null), ns=[], n;
+  while((n=w.nextNode())) ns.push(n);
+  ns.forEach(function(tn){
+    var s=tn.nodeValue||""; if(s.length<2) return;
+    var frag=document.createDocumentFragment();
+    for(var k=0;k<s.length;k++){
+      var c=s.charAt(k);
+      if(!c.trim()){ frag.appendChild(document.createTextNode(c)); continue }
+      var sp=document.createElement("span"); sp.className="ch"; sp.textContent=c; frag.appendChild(sp); }
+    tn.parentNode.replaceChild(frag,tn); });
+});
 document.querySelectorAll("figure.has-tl .tl i").forEach(function(el){
-  el.addEventListener("click",function(){
+  el.addEventListener("click",function(ev){
+    var inOrig=!!el.closest(".orig-main");
+    if(inOrig&&document.body.classList.contains("md-read")) return;  /* 通读模式：交给整页 */
     var sel=""; try{ sel=window.getSelection().toString() }catch(e){}
     if(sel&&sel.length>1) return;
-    var t=(el.textContent||"").trim(); if(!t) return;
-    el.classList.add("hit"); setTimeout(function(){el.classList.remove("hit")},520);
-    speak(t, el.getAttribute("data-k")==="pinyin"?0.7:0.92); }); });
+    var ch=ev.target.closest&&ev.target.closest(".ch");
+    var t=ch?(ch.textContent||"").trim():(el.textContent||"").trim(); if(!t) return;
+    if(inOrig) ev.stopPropagation();      /* 别让这一下冒到整页去念全文 */
+    var hitEl=ch||el; hitEl.classList.add("hit");
+    setTimeout(function(){hitEl.classList.remove("hit")},520);
+    speak(t, ch?0.8:(el.getAttribute("data-k")==="pinyin"?0.7:0.9)); }); });
 /* 点读模式开关（记在 localStorage，翻页不丢） */
 var rb=document.querySelector(".rd-btn");
 if(rb){ var on=false; try{ on=localStorage.getItem("edu_read")==="1" }catch(e){}
@@ -320,54 +340,72 @@ if(rb){ var on=false; try{ on=localStorage.getItem("edu_read")==="1" }catch(e){}
     rb.setAttribute("aria-pressed",v?"true":"false"); rb.textContent=v?"关闭点读":"点读";
     try{ localStorage.setItem("edu_read",v?"1":"0") }catch(e){} };
   set(on); rb.onclick=function(){ set(!document.body.classList.contains("read-on")) }; }
-/* 朗读本课：把文本层的字按「行」拼回去，逐行读，读到哪行点亮哪行 */
-var lines=null, idx=0, playing=false, pb=document.querySelector(".play-btn");
-/* 去掉 <em> 拼音再取文本：否则「朗读本课」会把注音一起念出来 */
+/* 朗读：原页优先的节按「图 = 一页」逐页读；普通节读正文或图上的文本层 */
+var cur=null, idx=0, playing=false, pb=document.querySelector(".play-btn");
+/* 按钮本名随视图走：原页优先的节叫「点读本页」，普通节仍叫「朗读本课」 */
+var plbl=pb?(pb.getAttribute("data-lbl")||"朗读本课"):"朗读本课";
+/* 去掉 <em> 拼音再取文本：否则朗读会把注音一起念出来 */
 function plain(el){ var c=el.cloneNode(true);
   c.querySelectorAll("rt").forEach(function(x){ x.remove() });
   return (c.textContent||"").trim(); }
+/* 一张图（= 教材一页）上的字，按 top 排成行，行内按 left 拼句 */
+function rowsOf(f){
+  var items=[].slice.call(f.querySelectorAll(".tl i")).filter(function(i){
+    var k=i.getAttribute("data-k"); return k==="text"||k==="title"; });
+  if(!items.length) return [];
+  var rows=[];
+  items.forEach(function(i){
+    var t=parseFloat(i.style.top)||0, l=parseFloat(i.style.left)||0, r=null;
+    for(var j=0;j<rows.length;j++){ if(Math.abs(rows[j].t-t)<1.2){ r=rows[j]; break } }
+    if(r) r.items.push([l,i]); else rows.push({t:t,items:[[l,i]]}); });
+  rows.sort(function(a,b){ return a.t-b.t });
+  var out=[];
+  rows.forEach(function(r){
+    r.items.sort(function(a,b){ return a[0]-b[0] });
+    var txt=r.items.map(function(x){ return x[1].textContent }).join("").trim();
+    if(txt) out.push({t:txt,els:r.items.map(function(x){ return x[1] })}); });
+  return out; }
+/* 原页优先的节里没有文字正文块，读的就是叠在整页图上的那层字 */
+function pageFigs(){
+  return [].slice.call(document.querySelectorAll(".orig-main figure.has-tl")); }
 function grab(){
-  /* 有正文区就逐段读正文（比逐行读图上的字自然），没有才退回读文本层 */
-  var ps=[].slice.call(document.querySelectorAll(".tx"));
+  var pf=document.body.classList.contains("pf");
+  var ps=pf?[]:[].slice.call(document.querySelectorAll(".tx"));
   if(ps.length) return ps.map(function(p){ return {t:plain(p), els:[p]} })
                          .filter(function(x){ return x.t; });
   var out=[];
-  document.querySelectorAll("figure.has-tl").forEach(function(f){
-    var items=[].slice.call(f.querySelectorAll(".tl i")).filter(function(i){
-      var k=i.getAttribute("data-k"); return k==="text"||k==="title"; });
-    if(!items.length) return;
-    var rows=[];
-    items.forEach(function(i){
-      var t=parseFloat(i.style.top)||0, l=parseFloat(i.style.left)||0, r=null;
-      for(var j=0;j<rows.length;j++){ if(Math.abs(rows[j].t-t)<1.2){ r=rows[j]; break } }
-      if(r) r.items.push([l,i]); else rows.push({t:t,items:[[l,i]]}); });
-    rows.sort(function(a,b){ return a.t-b.t });
-    rows.forEach(function(r){
-      r.items.sort(function(a,b){ return a[0]-b[0] });
-      var txt=r.items.map(function(x){ return x[1].textContent }).join("").trim();
-      if(txt) out.push({t:txt,els:r.items.map(function(x){ return x[1] })}); }); });
+  (pf?pageFigs():[].slice.call(document.querySelectorAll("figure.has-tl")))
+    .forEach(function(f){ out=out.concat(rowsOf(f)) });
   return out; }
-function mark(i){ if(!lines) return;
-  lines.forEach(function(l,k){ l.els.forEach(function(e){ e.classList.toggle("reading",k===i) }) });
-  var el=lines[i]&&lines[i].els[0];
+function mark(i){ if(!cur) return;
+  cur.forEach(function(l,k){ l.els.forEach(function(e){ e.classList.toggle("reading",k===i) }) });
+  var el=cur[i]&&cur[i].els[0];
   if(el&&el.scrollIntoView) el.scrollIntoView({block:"center",behavior:"smooth"}); }
 function stop(){ playing=false; if(has) speechSynthesis.cancel();
-  if(lines) lines.forEach(function(l){ l.els.forEach(function(e){ e.classList.remove("reading") }) });
-  if(pb){ pb.textContent="朗读本课"; pb.setAttribute("aria-pressed","false") } }
-function play(){
+  if(cur) cur.forEach(function(l){ l.els.forEach(function(e){ e.classList.remove("reading") }) });
+  if(pb){ pb.textContent=plbl; pb.setAttribute("aria-pressed","false") } }
+function playList(arr){
   if(!has){ alert("这个浏览器没有语音合成，换 Edge 或 Chrome 再试"); return; }
   if(playing){ stop(); return; }
-  if(!lines) lines=grab();
-  if(!lines.length) return;
-  idx=0; playing=true; pb.textContent="停止朗读"; pb.setAttribute("aria-pressed","true");
+  if(!arr||!arr.length){ return; }
+  cur=arr; idx=0; playing=true;
+  if(pb){ pb.textContent="停止朗读"; pb.setAttribute("aria-pressed","true") }
   (function next(){
-    if(!playing||idx>=lines.length){ stop(); return; }
+    if(!playing||idx>=cur.length){ stop(); return; }
     mark(idx);
-    var u=new SpeechSynthesisUtterance(lines[idx].t); u.lang="zh-CN"; u.rate=0.9;
+    var u=new SpeechSynthesisUtterance(cur[idx].t); u.lang="zh-CN"; u.rate=0.9;
     u.onend=function(){ if(!playing) return; idx++; setTimeout(next,150) };
     u.onerror=function(){ if(!playing) return; idx++; setTimeout(next,150) };
     speechSynthesis.speak(u); })(); }
-if(pb) pb.onclick=play;
+/* 顶栏按钮：原页视图下连读整课（含每一页），文字视图下念正文 */
+if(pb) pb.onclick=function(){ playList(grab()) };
+/* 原页整页可点（只通读模式生效）：点哪一页就从那一页第一句念到最后一句；正在念时点它=停 */
+document.querySelectorAll(".orig-main figure.fig").forEach(function(f){
+  f.addEventListener("click",function(){
+    if(!document.body.classList.contains("md-read")) return;  /* 点字模式：整页不接管 */
+    if(playing){ stop(); return; }
+    var arr=rowsOf(f);
+    if(arr.length) playList(arr); }); });
 window.addEventListener("beforeunload",function(){ if(has) speechSynthesis.cancel() });
 /* 看图放大：点整页图全屏，滚轮缩放，点空白或 Esc 关 */
 var lb=document.getElementById("lb"), lbImg=lb&&lb.querySelector("img"), z=1;
@@ -378,6 +416,8 @@ function lopen(src,alt){ if(!lb||!lbImg) return; lbImg.alt=alt||""; lbImg.src=sr
   if(lbImg.complete) lset(); else lbImg.onload=lset; }
 function lclose(){ if(!lb) return; lb.classList.remove("on"); document.body.style.overflow=""; }
 document.querySelectorAll("figure.fig img").forEach(function(im){
+  /* 原页优先的节：整页图上的点击是「读这一页」，不弹放大层 */
+  if(im.closest(".orig-main")) return;
   im.addEventListener("click",function(){ lopen(im.currentSrc||im.src, im.alt) }); });
 if(lb){
   lb.addEventListener("click",function(e){ if(e.target===lb) lclose() });
@@ -729,6 +769,40 @@ TX_CSS = """
    上方去掉那条分隔线，摘要行退成小字提示；打印时也保留（下面 @media print 覆盖）。 */
 .orig.orig-main{margin:8px 0 0;border-top:0;padding-top:0}
 .orig.orig-main>summary{font-size:12.5px;color:#9fb9dd}
+/* 原页优先的节（body.pf）：整页图就是正文，不再有第二份文字视图。
+   保底：万一还有文字块，一律不显示（读的是叠在图上的那层字）。 */
+body.pf .tx-wrap{display:none}
+/* 原页优先的节：整页图自己就是正文，不必再挂一条「对照教材原页」的标题行 */
+body.pf .orig.orig-main>summary{display:none}
+/* 标题与图之间默认留着 30(meta)+8(orig)+18(figs) 的空白，原页当正文时这一段太空，
+   收紧到「标题—一行副信息—图」的常规间距；只在本类节生效，别的节页不动。 */
+body.pf .sec-meta{margin-bottom:10px}
+body.pf .orig.orig-main{margin-top:0}
+body.pf .orig-main .figs{padding-top:2px}
+/* 点图上任意一处 = 读这一页的文字（逐句念、念到哪句亮哪句） */
+.orig-main figure.fig{position:relative;cursor:pointer}
+/* 图自己也换成手形：READ_CSS 里 figure.fig img{cursor:zoom-in} 是给正文插图的，这里不放大 */
+.orig-main figure.fig img{cursor:inherit}
+.orig-main figure.fig::after{position:absolute;right:10px;top:10px;
+  font-size:12px;line-height:1;padding:5px 8px;border-radius:999px;color:#1f5fbf;
+  background:rgba(255,255,255,.86);border:1px solid rgba(31,95,191,.28);pointer-events:none}
+/* 两种读法一个开关：点字（默认，点哪个字读哪个字）/ 通读（点哪都念这一页）。
+   只切「谁接鼠标事件」与角标文案，图与文本层本身不动。 */
+body.pf:not(.md-read) .orig-main figure.fig .tl,
+body.pf:not(.md-read) .orig-main figure.fig .tl i{pointer-events:auto}
+body.pf:not(.md-read) .orig-main figure.fig .tl i{cursor:pointer}
+/* 点字模式下整页不接管点击，光标就别装成手形（否则点空白没反应像坏了） */
+body.pf:not(.md-read) .orig-main figure.fig{cursor:default}
+body.pf.md-read .orig-main figure.fig .tl,
+body.pf.md-read .orig-main figure.fig .tl i{pointer-events:none}
+/* 点字模式下扫过字块给一层淡底：告诉人这里能点，而不只是「一张画」 */
+body.pf:not(.md-read) .orig-main figure.fig .tl i:hover{background:rgba(31,95,191,.13);
+  outline:1px dashed rgba(31,95,191,.4);outline-offset:1px}
+body.pf:not(.md-read) .orig-main figure.fig::after{content:"🔊 点字即读"}
+body.pf.md-read .orig-main figure.fig::after{content:"🔊 点图通读"}
+/* 普通节页（图文并排的插图）点单字时的黄底回执；原页优先的节不接单字点击 */
+figure.has-tl .tl i .ch.hit{background:rgba(255,196,0,.6);border-radius:2px}
+@media print{.orig-main figure.fig::after{display:none}}
 @media print{
   .orig{display:none!important}
   .orig.orig-main{display:block!important}
@@ -1013,9 +1087,10 @@ def orig_figs(sec: dict) -> str:
     tip = f'<em>第 {label} 页</em>' if label else ""
     inner = "\n".join(fig(b) for b in figs)
     if sec.get("no_figs"):
-        # 这类节（整页即一幅画）正文不插图，原页就是主视图：直接摊开，还能收起。
-        return (f'<details class="orig orig-main" open><summary>教材原页{tip}'
-                f'<span style="color:#9fb9dd">（本课以原页为主，点标题可收起）</span></summary>'
+        # 这类节（整页即一幅画）正文不插图，原页就是主视图：直接摊开当正文。
+        # 摘要行由 CSS 隐掉（整页就是原页，不必再写一条标题）；
+        # 整页图上的单击 = 读这一页（见 READ_JS），不做放大、不做单字点读。
+        return (f'<details class="orig orig-main" open><summary>教材原页{tip}</summary>'
                 f'<div class="figs">{inner}</div></details>')
     return (f'<details class="orig"><summary>对照教材原页{tip}'
             f'<span style="color:#9fb9dd">（版式、插图、田字格都在原图里）</span></summary>'
@@ -1116,7 +1191,8 @@ def unit_nav(book: dict, sec: dict, out_dir: Path) -> str:
 
 # ── 骨架 ────────────────────────────────────────────────────────────────────
 def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no,
-          sec_title, meta, toc, body, footer="", nav="", chapter_href="") -> str:
+          sec_title, meta, toc, body, footer="", nav="", chapter_href="",
+          view_toggle=False) -> str:
     toc_html = []
     for g in toc:
         em = f'<em>　{e(g["em"])}</em>' if g.get("em") else ""
@@ -1140,22 +1216,33 @@ def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no
     ch_html = (f'<a class="unit-link" href="{chapter_href}"'
                f' title="看本单元的单元目标、知识图谱、跨册来龙去脉">{e(chapter_label)}'
                f'<span class="ul-i">单元页 ↗</span></a>' if chapter_href else e(chapter_label))
-    tl_btn = ('<button class="tl-btn" type="button" aria-pressed="false" '
+    # 「显示文字」是核对字层对齐用的开发态：原页优先的节没有文字块可描，也不给学生出这个按钮
+    tl_btn = ('<button class="tl-btn tl-main" type="button" aria-pressed="false" '
               'title="把这一页的文字描出来，核对文本层与图片是否对齐">显示文字</button>'
-              if _TL["pages"] else "")
-    # 第三层（只有语文册注入）：点读 + 朗读本课 + 看图放大
-    rd_btn = ('<button class="rd-btn tl-btn" type="button" aria-pressed="false" '
-              'title="打开后点图上任意一个字/拼音听读音">点读</button>'
-              '<button class="play-btn tl-btn" type="button" aria-pressed="false" '
-              'title="从第一行起逐行朗读本课，读到哪行点亮哪行">朗读本课</button>'
-              if _READ["on"] else "")
+              if _TL["pages"] and not view_toggle else "")
+    # 第三层（只有语文册注入）：点读开关 + 朗读按钮。_READ 关闭（数学等科目）时一个都不出，
+    # 否则重建数学节页会得到一个没有任何脚本绑定的死「点读」按钮。
+    play_lbl = "朗读整课" if view_toggle else "朗读本课"
+    rd_btn = ""
+    if _READ["on"]:
+        if not view_toggle:      # 原页优先的节不留「点读」开关：图上点字默认就生效
+            rd_btn += ('<button class="rd-btn tl-btn" type="button" aria-pressed="false" '
+                       'title="打开后点图上任意一个字/拼音听读音">点读</button>')
+        rd_btn += (f'<button class="play-btn tl-btn" type="button" aria-pressed="false" '
+                   f'data-lbl="{play_lbl}" title="从第一行起逐行朗读，读到哪行点亮哪行">'
+                   f'{play_lbl}</button>')
+    # 原页优先的节：顶栏只留一个「点字 / 通读」开关（两态切换），原页就是正文，不再有文字视图
+    vw_btn = ""
+    md_btn = ('<button class="tl-btn md-btn" type="button" aria-pressed="false" '
+              'title="点字模式：点哪个字读哪个字；切到通读模式，点图上任意一处念这一页">点字</button>'
+              if view_toggle else "")
     lb_html = ('<div id="lb" role="dialog" aria-label="看图"><img alt="">'
                '<span class="lb-hint">滚轮缩放 · 点空白处或按 Esc 关闭</span></div>'
                if _READ["on"] else "")
     read_js = READ_JS if _READ["on"] else ""
     tx_js = TX_JS if _TX["secs"] else ""
     tl_js = """<script>
-(function(){var b=document.querySelector(".tl-btn");if(!b)return;
+(function(){var b=document.querySelector(".tl-main");if(!b)return;
 function set(v){document.body.classList.toggle("tl-show",v);b.setAttribute("aria-pressed",v?"true":"false");
 b.textContent=v?"隐藏文字":"显示文字";try{localStorage.setItem("edu_tl",v?"1":"0")}catch(e){}}
 var on=false;try{on=localStorage.getItem("edu_tl")==="1"}catch(e){}
@@ -1174,13 +1261,30 @@ if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit);}
 window.addEventListener("resize",function(){fit();});
 })();
 </script>""" if _TL["pages"] else ""
+    vw_js = ""
+    # 点字 / 通读：只切「谁接图上点击」与角标文案，状态记在 localStorage，翻页不丢
+    md_js = """<script>
+(function(){var b=document.querySelector(".md-btn");if(!b)return;
+function set(read){document.body.classList.toggle("md-read",read);
+b.setAttribute("aria-pressed",read?"true":"false");
+b.textContent=read?"通读":"点字";
+b.title=read?"通读模式：点图上任意一处，从这一页第一句念到最后一句"
+            :"点字模式：点哪个字读哪个字，点句内空白读整句";
+try{localStorage.setItem("edu_md",read?"1":"0")}catch(e){}}
+var on=false;try{on=localStorage.getItem("edu_md")==="1"}catch(e){}
+/* 链接里可以直接指定：#tong 进通读、#zi 进点字（分享、验收截图用得上） */
+if(location.hash==="#tong"||location.search.indexOf("md=read")>=0)on=true;
+if(location.hash==="#zi"||location.search.indexOf("md=zi")>=0)on=false;
+set(on);b.onclick=function(){set(!document.body.classList.contains("md-read"));};
+})();
+</script>""" if view_toggle else ""
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(sec_no)} {e(sec_title)} · {e(book_label)} · EduAtlas</title>
-<style>@@CSS@@</style></head><body>
+<style>@@CSS@@</style></head><body{' class="pf"' if view_toggle else ''}>
 <div class="topbar"><div class="in"><b><a href="{home_href}">{e(home_label)}</a></b><span>{e(book_label)}</span>
 <span style="color:#c9c9d0">/</span><span>{ch_html}</span>
-<div class="right">{tl_btn}{rd_btn}<button class="print-btn" type="button" onclick="window.print()">打印本课时</button>{e(sec_label)}</div></div></div>
+<div class="right">{vw_btn}{md_btn}{tl_btn}{rd_btn}<button class="print-btn" type="button" onclick="window.print()">打印本课时</button>{e(sec_label)}</div></div></div>
 <div class="wrap">
 <nav class="toc">{''.join(toc_html)}</nav>
 <article>
@@ -1196,6 +1300,8 @@ window.addEventListener("resize",function(){fit();});
 {tl_js}
 {read_js}
 {tx_js}
+{vw_js}
+{md_js}
 </body></html>
 """
 
@@ -1237,9 +1343,11 @@ def build(book: dict, only: str | None = None) -> list[Path]:
         fname = f'{book["book_id"]}-{sec["no"].replace(".", "-")}.html'
         num = "◆" if sec["no"].endswith(".r") else sec["no"]  # 汇总页不占课时号，与左栏一致
         tx = tx_html(sec)
+        pf = bool(sec.get("no_figs"))
         if tx:
             # 有正文重建数据：文字在前、原页扫图收进「对照教材原页」，字卡照旧在最后
-            body = tx + orig_figs(sec) + char_cards(sec)
+            # 原页优先的节（整页就是一幅画）：原页就是正文，文字正文块不再输出，只留图上字层供点字/通读
+            body = (orig_figs(sec) if pf else tx + orig_figs(sec)) + char_cards(sec)
         else:
             body = _img_html(render_blocks(sec["blocks"])) + char_cards(sec)
         page = shell(
@@ -1253,6 +1361,7 @@ def build(book: dict, only: str | None = None) -> list[Path]:
             footer=sec.get("footer", book.get("footer", "")),
             nav=unit_nav(book, sec, out_dir),
             chapter_href=unit_href(book, sec, out_dir),
+            view_toggle=pf,
         ).replace("@@CSS@@", css)
         path = out_dir / fname
         path.write_text(page, encoding="utf-8")
