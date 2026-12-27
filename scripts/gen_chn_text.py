@@ -814,6 +814,44 @@ def col_seps(lines):
     return out
 
 
+def pull_side_notes(rows):
+    """右栏是注释栏的页：把那一栏整体挪到本页末尾，并让它进节末的注区。
+
+    三上 2.1《古诗三首》的版式是「左栏诗、右栏注释」：右栏从 y=0.18 一直排到 0.34，
+    和左栏诗行同一个 y 段，按 y 排序读出来就是「望洞庭 / 注释 / 庭庭 / [唐]刘禹锡 /
+    湖光秋月… / 里喻指洞庭湖中的君山。」——诗题与著者行被注释劈开，注释又插在诗中间。
+    教材上这一栏就在页面右下方，读者本来就顺着「诗读完再看注」的次序。
+
+    起点要有个**锚**：右栏里有一行就是栏名「注释」（x ≥ 0.5）。没有这个锚的页不动——
+    右页边的眉批（三上预测单元那种）也是「右边一栏、小字」，但它要贴着它批的那一段，
+    不能一起挪走。认到锚之后，把该栏 y 从锚往下、x ≥ 0.5 的 note 行全部挪到页末，
+    并把 `keep` 清掉（它们是注释不是眉批），交给 `tidy_section` 统一收到节末注区。
+    另要求左边确实有一整栏正文（≥3 行、右边界 ≤0.52），通栏正文页不进来。
+    """
+    anchor = [r for r in rows
+              if r.get("kind") == "note" and r.get("x", 0.0) >= 0.5
+              and re.sub(r"\s", "", r["t"]) in ("注释", "注解", "注")]
+    if not anchor:
+        return rows
+    y0 = min(r.get("y", 0.0) for r in anchor)
+    col = [r for r in rows
+           if r.get("kind") == "note" and r.get("x", 0.0) >= 0.5
+           and r.get("y", 0.0) >= y0 - 0.02 and r["t"].strip()]
+    left = [r for r in rows if r.get("kind") in ("body", "big", "verse")
+            and r.get("x", 0.0) <= 0.45
+            and r.get("x", 0.0) + r.get("w", 0.0) <= 0.52]
+    if len(col) < 2 or len(left) < 3:
+        return rows
+    ids = {id(r) for r in col}
+    rest = [r for r in rows if id(r) not in ids]
+    out = []
+    for r in sorted(col, key=lambda r: r.get("y", 0.0)):
+        r = dict(r)
+        r.pop("keep", None)          # 是注释，不是眉批：让 tidy_section 收到节末
+        out.append(r)
+    return rest + out
+
+
 def is_glyph_row(rows, i):
     """这一行是不是教材把本课生字横排一遍的「生字条」。
 
@@ -957,7 +995,7 @@ def poem_marks(rows):
             verse.append(n)
             prev = n
             skips = 0
-        if not verse:                        # 只有著者行、下面是散文：整页不动
+        if len(verse) < 3:                   # 两行「带标点的短句」在文言短句里到处都是
             continue
         if work is not None:
             work["_role"] = "work"
@@ -1822,6 +1860,42 @@ def keep_seps(b):
     return sum(1 for s in items if len(s) >= 2) >= max(2, int(0.8 * len(items)))
 
 
+def tidy_notes(blocks):
+    """注区收尾：去掉栏名「注释」、剥掉粘在注号前的「注释」、清掉注里的制表符与空括号。
+
+    ① 三上 2.1 这种「右栏注释」页每首诗前面印一个小字「注释」，收进节末注区后就成了
+       「注释 / ①〔洞〕… / 注释 / ①〔寒山〕…」，一栏名重复两遍；栏名本身没有信息量
+       （注区就在那儿摆着），紧跟注号时直接去掉。
+    ② 三下 4.1、四下 1.r 这类页把栏名和第一条注排在同一行：`注释①	〔清明〕我国传统…`，
+       读出来前面就多了两个字。剥掉前缀后若只剩栏名，整块丢掉。
+    ③ 注里夹着排版的制表符（`①	〔萧萧〕`）；注音被 `fill_pinyin` 抽走后可能留下空括号
+       （「也叫蛐（）蛐」），一并清掉。
+    """
+    out = []
+    for i, b in enumerate(blocks):
+        if b.get("kind") != "note" or b.get("keep"):
+            out.append(b)
+            continue
+        t = b.get("t") or ""
+        t = t.replace("\t", "").replace("\u3000", "").strip()
+        if re.match(r"^注\s*释(?=[①②③④⑤⑥⑦⑧⑨⑩])", t):
+            t = re.sub(r"^注\s*释", "", t)
+        t = re.sub(r"[（(]\s*[）)]", "", t)
+        if t in ("注释", "注解") or not t:
+            nxt = blocks[i + 1] if i + 1 < len(blocks) else None
+            if (nxt and nxt.get("kind") == "note"
+                    and NOTE_START.match((nxt.get("t") or "").strip())):
+                continue           # 栏名后面紧跟注号：栏名多余
+            if not t:
+                continue
+        if t != b.get("t"):
+            b = dict(b)
+            b["t"] = t
+            b["segs"] = [[t, None]]
+        out.append(b)
+    return out
+
+
 def tidy_section(blocks, marks=frozenset()):
     blocks = tidy_sec(join_pages(blocks), marks)
     for b in blocks:
@@ -1873,7 +1947,7 @@ def tidy_section(blocks, marks=frozenset()):
     # 脚注和图注在教材页脚，位置常被夹在两句正文之间（跨页时尤其明显）。
     # 统一挪到节末，正文才读得连贯。旁批（keep）例外：它的意思就长在它贴的那一段旁边。
     notes = [b for b in blocks if b["kind"] == "note" and not b.get("keep")]
-    return [b for b in blocks if b["kind"] != "note" or b.get("keep")] + notes
+    return tidy_notes([b for b in blocks if b["kind"] != "note" or b.get("keep")] + notes)
 
 
 STROKE_VOCAB = set("横竖撇点捺提折钩弯斜卧")
@@ -1947,6 +2021,7 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
                                "y": round(0.1 + i * 0.01, 3)})
             continue
         rows = [line_obj(ln) for ln in table_marks(col_seps(page_lines(pg)))]
+        rows = pull_side_notes(rows)
         rows = [r for r in rows if r["t"].strip()]
         body = [r for r in rows if r["kind"] == "body"]
         if len(body) >= 3 and all(len(r["t"].strip()) == 1 for r in body):
