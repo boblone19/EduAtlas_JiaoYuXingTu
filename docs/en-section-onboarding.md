@@ -143,7 +143,7 @@ PEP 2014 旧版没有 Lesson，单元内是 Part A / B / C，每单元 10 页（
 | `scripts/gen_en_pages.py` | 整页图：`BOOKS` 里一册一条（pdf / 印刷页偏移 / 裁窗 / 页码范围），产出 `img/<book>/pNNN.png` + `data/derived/en/<book>/page_crops.json` |
 | `data/derived/en/<book>/knowledge_index.json` | 单元语义层：`name / goal / pages / questions / vocab / patterns / points`（桥生成器只认它） |
 | `data/sections/<book>.json` | 内容层：toc + sections（块见上） |
-| `scripts/build_en_sections_web.py` | 生成「一单元一页」的 `uN.html` + 册桥 `<book>-unit.html`，壳/左栏/CSS 全复用 `section_page.py`；`unit_opener` 可配（默认 2 = 扉页两页进「单元原页」，湘少写 0 则整块不出，见 §二之三） |
+| `scripts/build_en_sections_web.py` | 生成「一单元一页」的 `uN.html` + 册桥 `<book>-unit.html`，壳/左栏/CSS 全复用 `section_page.py`；`unit_opener` 可配（默认 2 = 扉页两页进「单元原页」，湘少写 0 则整块不出，见 §二之三）；页图引用走 `page_src()` = 有同名 `.webp` 就用 `.webp`、否则 `.png`（与节页同口径，2026-12-27 修，见 §六 收尾 ③′） |
 | `scripts/section_page.py` | `PATCHES["en.prim"] = "prim_section.css"`（课本规格同小学档，暂不另立补丁） |
 | `scripts/gen_section_links.py` | 新增 `EN_PREFIX = ^Unit\s*\d+\s*`：章名「Unit 1 Greetings」剥前缀后与 KI 的 `Greetings` 精确匹配（否则退化成子串匹配会撞车） |
 | `scripts/build_section_registry.py` | `("en","primary") → en.prim`，账本才能记英语的补丁归口 |
@@ -152,15 +152,15 @@ PEP 2014 旧版没有 Lesson，单元内是 Part A / B / C，每单元 10 页（
 
 首册整册已铺完（`en-rm-g3a`，8 组 34 节，2026-12-26）：
 `output/web/prim/en/en-rm-g3a/` 下 34 张节页 + 8 张单元页（`en-rm-g3a-u1…u6`、`en-rm-g3a-r1/r2`）
-+ 册桥 `en-rm-g3a-unit.html`；页图 p2–p81 共 80 张（PNG 58.7MB → WebP 6.5MB，11%，PNG 未删）；
++ 册桥 `en-rm-g3a-unit.html`；页图 p2–p81 共 80 张（PNG 58.7MB → WebP 6.5MB，11%，PNG 已删净）；
 `check_section_links.py en-rm-g3a` 通过（8 单元 34 节，0 错 0 警告）。
 
 第二册也已铺完（`en-rm-g3b` 三下，同日）：同样是 8 组 34 节，页图 p2–p81 80 张
-（PNG 45.4MB → WebP 6.1MB，13%，PNG 未删），闸门 0 错 0 警告。
+（PNG 45.4MB → WebP 6.1MB，13%，PNG 已删净），闸门 0 错 0 警告。
 
 第三册也已铺完（`en-rm-g4a` 四上，同日）：8 组 34 节（U1 Sports / U2 Hobbies / U3 Weather /
 R1 / U4 Fun activities / U5 Animals / U6 My day / R2），`book_label` 为「人教版（精通）· 四年级上册」；
-页图 p2–p81 80 张（PNG 51.1MB → WebP 6.3MB，12%，PNG 未删），34 张节页 + 8 张单元页
+页图 p2–p81 80 张（PNG 51.1MB → WebP 6.3MB，12%，PNG 已删净），34 张节页 + 8 张单元页
 （`en-rm-g4a-u1…u6`、`-r1/-r2`）+ 册桥 `en-rm-g4a-unit.html` 共 43 个 HTML；
 `check_section_links.py en-rm-g4a` 通过（8 单元 34 节，0 错 0 警告），
 toc 34 条 href 与磁盘文件名逐字一致、84 处页图引用缺 0。
@@ -169,7 +169,7 @@ R2 读写是「天气 + 活动 + 时间」三件套的范文，可直接当册�
 
 第四册也已铺完（`en-rm-g4b` 四下，同日）：8 组 34 节（U1 Transport / U2 School subjects /
 U3 After-school activities / R1 / U4 Weekend activities / U5 Special days / U6 Asking for directions / R2）；
-页图 p2–p81 80 张（PNG 56.9MB → WebP 7.1MB，12%，PNG 未删），34 张节页 + 8 张单元页 + 册桥共 43 个 HTML；
+页图 p2–p81 80 张（PNG 56.9MB → WebP 7.1MB，12%，PNG 已删净），34 张节页 + 8 张单元页 + 册桥共 43 个 HTML；
 `check_section_links.py en-rm-g4b` 通过（8 单元 34 节，0 错 0 警告），toc 34 条 href 与磁盘逐字一致、
 84 处页图引用缺 0，浏览器抽验 4 页（册桥 / u1 / 1.1 / 6.2）零坏图。
 四下的两处新形态：U6 是全册唯一 there be 单元（Is there a … around here?），
@@ -177,7 +177,7 @@ R2.2 的语音归类把 oo、ow 各再分长短两读，是本册最难的归类
 
 第五册也已铺完（`en-rm-g5a` 五上，2025 修订版，同日）：8 组 34 节（U1 Around the world / U2 Jobs /
 U3 Workplaces / R1 / U4 Putting things in order / U5 A tidy house / U6 Be yourself / R2），
-`book_label` 为「人教版（精通）· 五年级上册」；页图 p2–p81 80 张（PNG 54.8MB → WebP 6.9MB，13%，PNG 未删），
+`book_label` 为「人教版（精通）· 五年级上册」；页图 p2–p81 80 张（PNG 54.8MB → WebP 6.9MB，13%，PNG 已删净），
 34 张节页 + 8 张单元页（`en-rm-g5a-u1…u6`、`-r1/-r2`）+ 册桥 `en-rm-g5a-unit.html` 共 43 个 HTML；
 `check_section_links.py en-rm-g5a` 通过（8 单元 34 节，0 错 0 警告），toc 34 条 href 与磁盘逐字一致、
 84 处页图引用缺 0。
@@ -191,7 +191,7 @@ U6 第一次把比较级成体系铺开（-er 与 more 两条路），R2.2 的�
 
 第六册也已铺完（`en-rm-g6a` 六上，2025 修订，2026-12-26）：8 组 34 节（U1 Travelling / U2 My feelings /
 U3 Planting and growing / R1 / U4 Seasons / U5 Celebration days / U6 Heroes / R2），
-`book_label` 为「人教版（精通）· 六年级上册」；页图 p2–p81 80 张（PNG 57.9MB → WebP 7.7MB，13%，PNG 未删），
+`book_label` 为「人教版（精通）· 六年级上册」；页图 p2–p81 80 张（PNG 57.9MB → WebP 7.7MB，13%，PNG 已删净），
 34 张节页 + 8 张单元页（`en-rm-g6a-u1…u6`、`-r1/-r2`）+ 册桥 `en-rm-g6a-unit.html` 共 43 个 HTML；
 `check_section_links.py en-rm-g6a` 通过（8 单元 34 节，0 错 0 警告），toc 34 条 href 与磁盘逐字一致、
 84 处页图引用缺 0。**至此人教·精通 6 册（三上/三下/四上/四下/五上/六上）全部落页，共 204 节、480 张页图。**
@@ -205,7 +205,7 @@ R1.2 把 th 的清浊两栏合起来归类，R2.2 把 ch/tch/au/eer/oa/ign 五�
 
 **湘少版第一册也已铺完（`en-g3a` 三上，2026-12-26）**：13 组 65 节（10 单元 × 5 + Review 1/2/3 各 5），
 `book_label` 为「湘少版 · 三年级上册」，`unit_opener: 0`；页图 p1–p65 共 65 张
-（PNG 37.9MB → WebP 7.0MB，19%，PNG 未删），裁窗 `(0, 2, 533, 726)`、页码绿叶保留在图内；
+（PNG 37.9MB → WebP 7.0MB，19%，PNG 已删净），裁窗 `(0, 2, 533, 726)`、页码绿叶保留在图内；
 65 张节页 + 13 张单元页（`en-g3a-u1…u10`、`-r1/r2/r3`）+ 册桥 `en-g3a-unit.html` 共 79 个 HTML；
 `check_section_links.py en-g3a` 通过（13 单元 65 节，0 错 0 警告），toc 65 条 href 零缺失、65 处页图引用缺 0。
 接湘少时的四条新经验（其余 7 册照此）：
@@ -222,7 +222,7 @@ R1.2 把 th 的清浊两栏合起来归类，R2.2 把 ch/tch/au/eer/oa/ign 五�
 
 **湘少版第二册也铺完了（`en-g3b` 三下，2026-12-26）**：13 组 65 节，形态与三上完全同构
 （U1–U10 各 5 节 + Review 1/2/3 各 5 节），`book_label`「湘少版 · 三年级下册」、`unit_opener: 0`；
-页图 p1–p65 共 65 张（PNG 36.1MB → WebP 7.1MB，20%，PNG 未删），裁窗沿用 `(0, 2, 533, 726)`；
+页图 p1–p65 共 65 张（PNG 36.1MB → WebP 7.1MB，20%，PNG 已删净），裁窗沿用 `(0, 2, 533, 726)`；
 65 张节页 + 13 张单元页（`-u1…-u10`、`-r1/r2/r3`）+ 册桥 `en-g3b-unit.html` 共 79 个 HTML；
 `check_section_links.py en-g3b` 0 错 0 警告，`verify.py`：toc 65 href 缺 0、65 处页图引用缺 0、
 PNG 65 / WebP 65 / HTML 79。三下补了两条只有整册跑完才暴露的经验：
@@ -241,7 +241,7 @@ PNG 65 / WebP 65 / HTML 79。三下补了两条只有整册跑完才暴露的经
 **湘少版第三册也铺完了（`en-g4a` 四上，2026-12-26）**：**14 组 67 节**，比三上/三下多一组：
 U1–U10 各 5 节 + Review 1/2/3 各 5 节 + **新增 `Read More` 2 节**（`RM.1`/`RM.2`）。
 `book_label`「湘少版 · 四年级上册」、`unit_opener: 0`；页图 p1–p67 共 67 张
-（PNG 38.7MB → WebP 8.2MB，21%，PNG 未删），裁窗沿用 `(0, 2, 533, 726)`、`dpi_scale 2.0`（1066×1448）；
+（PNG 38.7MB → WebP 8.2MB，21%，PNG 已删净），裁窗沿用 `(0, 2, 533, 726)`、`dpi_scale 2.0`（1066×1448）；
 67 张节页 + 14 张单元页（`-u1…-u10`、`-r1/r2/r3`、`-rm`）+ 册桥 `en-g4a-unit.html` 共 82 个 HTML；
 `check_section_links.py en-g4a` 报「14 单元 67 节 错误 0 警告 0 闸门通过」，
 `verify.py en-g4a`：toc 67 href 缺 0、67 处页图引用缺 0、PNG 67 / WebP 67 / HTML 82。
@@ -451,7 +451,7 @@ toc 56 href 缺 0、56 处页图引用缺 0、PNG 56 / WebP 56 / HTML 70。四�
 
 **人教·PEP 旧版第一册也已铺完（`en-rm-g5b` 五下，2014 年版，2026-12-26）**：7 组 46 节
 （6 单元 × 7 节 + Recycle 1/2 各 2 节），`book_label` 为「人教版（PEP）· 五年级下册」；
-页图 p2–p69 共 68 张（PNG 53.6MB → WebP 7.0MB，13%，PNG 未删），裁窗 `(14, 2, 508, 706)`、页码保留在图内；
+页图 p2–p69 共 68 张（PNG 53.6MB → WebP 7.0MB，13%，PNG 已删净），裁窗 `(14, 2, 508, 706)`、页码保留在图内；
 46 张节页 + 8 张单元页（`en-rm-g5b-u1…u6`、`-r1/-r2`）+ 册桥 `en-rm-g5b-unit.html` 共 55 个 HTML；
 `check_section_links.py en-rm-g5b` 通过（8 单元 46 节，0 错 0 警告），toc 46 条 href 零缺失、
 72 处页图引用缺 0。这册与精通六册的三处实质差别：
@@ -502,7 +502,7 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
    故一单元 7 节 = X.1–X.4 + X.5（读写两页）+ X.6（检查与归纳）+ X.b；
    末尾 Recycle 是「Mike's happy days」，**Day 1–8 一天一页、Day 8 占 p49–50**，再 + Story time，
    切 9 节（`R.1`…`R.8`、`R.b`，chapter 统一写 `Recycle`，单复习单元不会撞候选）。
-   全册 4×7 + 9 = **37 节**，页图 p2–p51 共 50 张（PNG 42.9MB → WebP 5.8MB，13%，PNG 未删），
+   全册 4×7 + 9 = **37 节**，页图 p2–p51 共 50 张（PNG 42.9MB → WebP 5.8MB，13%，PNG 已删净），
    裁窗 `(14, 2, 508, 706)`（页码块与五下逐项一致、正文最底 p19 的 694.4，页码保留在图内）。
    闸门 `check_section_links en-rm-g6b`：5 单元 37 节 0 错 0 警告；`verify.py`：toc 37 href 缺 0、
    52 处页图引用缺 0、PNG 50 / WebP 50 / HTML 43（37 节页 + 5 单元页 + 册桥）。
@@ -576,6 +576,15 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
      `E:\Temp\eduatlas-en-pilot\png-backup\<book>`，再删；删后复验 en-g6a 82/67/0、en-g6b 70/56/0、en-g5b 84/66/0，
      「HTML / 页图引用 / 缺文件」三项全 0 缺、盘上 PNG 0）。
    - ✅ 收尾 ② 已于 2026-12-27 完成，做法见下面第 8 条。
+   - ✅ 收尾 ③′ 人教 8 册页图 598 张（441.7MB）删净（2026-12-27，与湘少同法；**至此小学英语 16 册 PNG 0**）：
+     前置修复是 `scripts/build_en_sections_web.py` 新增 `page_src()` —— 单元页/册桥的页图 src 原来字面写死
+     `img/<book>/pNNN.png`，而节页那支（`section_page.py`）早已是「有 `.webp` 就用 `.webp`」，两边不同步，
+     所以人教册一删 PNG 就会断「单元原页」那两张扉页。改成同口径后重跑 8 册单元页与册桥
+     （g3a/g3b/g4a/g4b/g5a/g6a 各 8 单元页 + 1 册桥、g5b 8+1、g6b 5+1），16 册整体体检「引用 png 页 0 / 缺文件 0」；
+     再逐册核同名 `.webp` 齐全 + 字节一致（598/598）备份到 `E:\Temp\eduatlas-en-pilot\png-backup\<book>` 后才删，
+     删后各册余 PNG 0 / WebP 80·80·80·80·80·68·80·50，`output/web/prim/en` 全站 PNG 0 / WebP 1118 张 / 112.9MB；
+     `check_section_links.py` 抽 4 册（g3a 8 单元 34 节、g4a 34 节、g5b 8 单元 46 节、g6b 5 单元 37 节）闸门 0 错 0 警告，
+     另截 g3a Unit 1 / g5b Unit 6 两张单元页目检，「单元原页」两图正常显示 WebP 无破图。
    - 仍待做：① 老册页 `output/web/en/<book>/index.html`（湘少 8 + 初中 5）等初中 5 册也进节页体系后再整批删；
      ④ push（main 已累计约 140 个未 push 提交）。
 8. **湘少 8 册接入口**（2026-12-27，照人教那套，一处不落地对齐）：

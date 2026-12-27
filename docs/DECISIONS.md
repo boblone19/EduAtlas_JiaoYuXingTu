@@ -13969,3 +13969,22 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
   在首页里已经**没有任何入口**（`OLD_SEGMENTS` 两条都删了），只被 hs 内部页面的顶栏反向链着——语文 105 处 `<a href="chn-index.html">高中语文</a>`，
   数学同理指 `index.html`。两页的数字（「已拆到节 2 册」「还没开始 3 册」）已过时。要整体退役，得先把 hs 节页顶栏改成指
   `../index.html#books-math` / `#books-chn` 再重建 234 个节页；本轮不动，留给后续。
+
+## D-561 人教小学英语 8 册页图 PNG 删净：单元页页图引用切 `.webp`（2026-12-27）
+
+- **触发**：用户追问「小学英语是不是都做完了」→ 内容层 16 册 807 节（湘少 520 + 人教 287）已全落页，
+  但人教 8 册每张页图留了 PNG + WebP 双份（598 张 / 441.7MB），收尾就是把这批 PNG 按湘少同法清掉。
+- **卡点（先修再删）**：`scripts/build_en_sections_web.py` 生成单元页 `uN.html` 与册桥时，把「单元原页」两张扉页的
+  页图 src 字面写死 `img/<book>/pNNN.png`，而节页那支（`section_page.py`）早已是「有 `.webp` 就用 `.webp`」——
+  两边口径不同步，直接删 PNG 必断图。新增 `page_src(out_dir, book_id, p)`（同名 `.webp` 在就用 `.webp`，否则 `.png`），
+  `sp.fig({"src": page_src(...)})` 替换写死路径，与节页统一。
+- **重跑与验收**：8 册单元页 + 册桥全部重跑（g3a/g3b/g4a/g4b/g5a/g6a 各 8+1、g5b 8+1、g6b 5+1）；
+  16 册体检「引用 png 页 0 / 缺文件 0」；逐册核同名 WebP 齐全 + 字节一致 **598/598** 后备份到
+  `E:\Temp\eduatlas-en-pilot\png-backup\<book>` 再删；删后各册余 PNG 0 / WebP 80·80·80·80·80·68·80·50，
+  `output/web/prim/en` 全站 **PNG 0 / WebP 1118 张 / 112.9MB**（原 421MB 的 PNG 全清）。
+  `check_section_links.py` 抽 4 册（g3a 8 单元 34 节、g4a 34 节、g5b 8 单元 46 节、g6b 5 单元 37 节）0 错 0 警告；
+  截 g3a Unit 1、g5b Unit 6 两张单元页目检，「单元原页」两图正常显示 WebP、无破图。
+- **口径**：小学英语 16 册至此 PNG 0（湘少 520 张 2026-12-27 上午删、人教 598 张同日晚删），
+  页图仍留 `img/<book>/` 册名嵌套（不扁平化，与小学数学的学科共享 `img/` 不同，未动）。
+- **遗留**：`build_en_sections_web.py` 与文档已提交，`output/web/prim/en/en-rm-*` 产物在 git 里一直是未跟踪状态
+  （人教 8 册从未提交，删 PNG 不影响索引）；老册页 `output/web/en/<book>/index.html` 13 个仍保留，等初中 5 册进节页体系后整批删。
