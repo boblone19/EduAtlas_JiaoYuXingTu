@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旋转 · 图形的运动（三） · 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 104px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 20px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .trip-btn { cursor: pointer; }
+  .trip-btn rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.6; }
+  .trip-btn text { fill: #334155; font-size: 16px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .trip-btn.sel rect { fill: #0f766e; stroke: #0f766e; }
+  .trip-btn.sel text { fill: #fff; }
+  .trip-btn:hover rect { stroke: #0f766e; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">旋</span>
+    <h1>旋转 · 图形的运动（三）</h1>
+    <span class="sub">五年级下册 · 第五单元 · 教材第 83–85 页（例 1–例 3 探究）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 5.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 钟表与三要素</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 三角尺转一转</button>
+        <button type="button" data-scene="2" aria-pressed="false">③ 画旋转后的图形</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s1">
+      <span class="ctrl-label">在左侧钟表下方选择行程，再核对填空</span>
+      <button type="button" class="btn primary" id="s1-action">核对本题</button>
+    </div>
+    <div class="ctrl-group" id="ctrl-s2" hidden>
+      <div class="seg" id="s2-dir">
+        <button type="button" data-s2dir="cw" aria-pressed="true">顺时针</button>
+        <button type="button" data-s2dir="ccw" aria-pressed="false">逆时针</button>
+      </div>
+      <button type="button" class="btn primary" id="s2-turn">转 90°</button>
+      <button type="button" class="btn" id="s2-home">回到原位</button>
+    </div>
+    <div class="ctrl-group" id="ctrl-s3" hidden>
+      <div class="seg" id="s3-dir">
+        <button type="button" data-s3dir="cw" aria-pressed="true">顺时针 90°</button>
+        <button type="button" data-s3dir="ccw" aria-pressed="false">逆时针 90°</button>
+      </div>
+      <div class="stepper">
+        <button type="button" class="btn" id="s3-prev">‹ 上一步</button>
+        <span id="s3-label">第 0/4 步 · 观察</span>
+        <button type="button" class="btn" id="s3-next">下一步 ›</button>
+      </div>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '旋转互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', BLUE = '#2563eb', ORANGE = '#d97706';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 66, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 98, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function polar(cx, cy, r, a) {
+    var rad = (a - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+  function arcD(cx, cy, r, a0, a1, cw) {
+    var p0 = polar(cx, cy, r, a0), p1 = polar(cx, cy, r, a1);
+    var large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+    var sweep = cw ? 1 : 0;
+    return 'M ' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' ' + sweep + ' ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1);
+  }
+  function rotPt(x, y, cx, cy, deg) {
+    var r = deg * Math.PI / 180, dx = x - cx, dy = y - cy;
+    return [cx + dx * Math.cos(r) - dy * Math.sin(r), cy + dx * Math.sin(r) + dy * Math.cos(r)];
+  }
+  function drawGrid(g, x0, y0, cols, rows, s) {
+    g.appendChild(mrect(x0 - 1, y0 - 1, cols * s + 2, rows * s + 2, 4, 'bd-white', { fill: '#fbfdff', stroke: '#9db8d6', 'stroke-width': 2 }));
+    for (var i = 0; i <= cols; i++) {
+      g.appendChild(svgEl('line', { x1: x0 + i * s, y1: y0, x2: x0 + i * s, y2: y0 + rows * s, stroke: '#d7e6f5', 'stroke-width': 1 }));
+    }
+    for (var j = 0; j <= rows; j++) {
+      g.appendChild(svgEl('line', { x1: x0, y1: y0 + j * s, x2: x0 + cols * s, y2: y0 + j * s, stroke: '#d7e6f5', 'stroke-width': 1 }));
+    }
+  }
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === v ? ' sel' : '');
+      if (fb === 'ok' && cur === v) cls = 'f-opt good';
+      else if (fb === 'bad') { if (v === ans) cls = 'f-opt good'; else if (cur === v) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, v);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, String(v), '', { size: 20, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function defs() {
+    var d = svgEl('defs', {});
+    [['ar-red', '#dc2626'], ['ar-green', '#0f766e'], ['ar-blue', '#2563eb'], ['ar-gray', '#94a3b8']].forEach(function (p) {
+      var m = svgEl('marker', { id: p[0], markerWidth: 11, markerHeight: 11, refX: 8, refY: 3.2, orient: 'auto', markerUnits: 'strokeWidth' });
+      m.appendChild(svgEl('path', { d: 'M0,0 L8.5,3.2 L0,6.4 Z', fill: p[1] }));
+      d.appendChild(m);
+    });
+    view.appendChild(d);
+  }
+
+  /* ================= 数据 ================= */
+  // 场景① 例1 钟表行程（顺时针，每大格 30°）
+  var TRIPS = [
+    { label: '12 → 1', from: '12', to: '1', a0: 0, a1: 30, deg: 30, known: true,
+      q: '从“12”到“1”，指针绕点 O 按顺时针方向旋转了 30°。' },
+    { label: '1 → 3', from: '1', to: '3', a0: 30, a1: 90, deg: 60, known: false, ans: '3', opts: ['2', '3', '4'],
+      q: '从“1”到“＿＿”，指针绕点 O 按顺时针方向旋转了 60°。' },
+    { label: '3 → 6', from: '3', to: '6', a0: 90, a1: 180, deg: 90, known: false, ans: '90°', opts: ['60°', '90°', '180°'],
+      q: '从“3”到“6”，指针绕点 O 按顺时针方向旋转了 ＿＿。' },
+    { label: '6 → 12', from: '6', to: '12', a0: 180, a1: 360, deg: 180, known: false, ans: '180°', opts: ['90°', '180°', '360°'],
+      q: '从“6”到“12”，指针绕点 O 按顺时针方向旋转了 ＿＿。' }
+  ];
+
+  // 场景③ 作图四步
+  var STEPS = [
+    { t: '定中心 O', d: '旋转时，旋转中心 O 的位置保持不变。' },
+    { t: '找 A 的对应点 A′', d: 'OA′ 垂直于 OA，且 OA′ = OA = 4 格。' },
+    { t: '找 B 的对应点 B′', d: 'OB′ 垂直于 OB，且 OB′ = OB = 3 格。' },
+    { t: '连线成图', d: '连接 A′B′，三角形 A′OB′ 就是旋转后的图形。' }
+  ];
+
+  var INIT = {
+    scene: 0,
+    s1: { trip: 0, pick: [null, null, null, null], fb: [null, null, null, null] },
+    s2: { dir: 'cw', turns: 0 },
+    s3: { dir: 'cw', step: 0 }
+  };
+  var state = JSON.parse(JSON.stringify(INIT));
+
+  /* ================= 骨架 ================= */
+  function render() {
+    view.textContent = '';
+    defs();
+    if (state.scene === 0) drawClock();
+    else if (state.scene === 1) drawTri();
+    else drawDraw();
+    syncControls();
+  }
+
+  /* ================= 场景① 钟表与三要素 ================= */
+  function drawClock() {
+    var g = leftCard('① 钟表指针的旋转：说清三个要素', '例 1：指针绕点 O 转动，钟面上每走一大格是 30°。');
+
+    // 左：钟表
+    var cx = 250, cy = 402, R = 160;
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: R + 14, fill: '#ffffff', stroke: '#d8e1eb', 'stroke-width': 2 }));
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: R, fill: '#fbfdff', stroke: '#94a3b8', 'stroke-width': 2.5 }));
+    for (var i = 0; i < 12; i++) {
+      var a = i * 30;
+      var p1 = polar(cx, cy, R - (i % 3 === 0 ? 16 : 10), a);
+      var p2 = polar(cx, cy, R - 2, a);
+      g.appendChild(svgEl('line', { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], stroke: i % 3 === 0 ? '#334155' : '#94a3b8', 'stroke-width': i % 3 === 0 ? 3.5 : 2 }));
+      var pn = polar(cx, cy, R - 34, a);
+      g.appendChild(text(pn[0], pn[1] + 1, String(i === 0 ? 12 : i), '', { size: i % 3 === 0 ? 19 : 16, weight: 800, anchor: 'middle', baseline: 'central', fill: '#334155' }));
+    }
+    var trip = TRIPS[state.s1.trip];
+    // 旋转轨迹弧
+    if (trip.a1 !== trip.a0) {
+      g.appendChild(svgEl('path', { d: arcD(cx, cy, 82, trip.a0, trip.a1, true), fill: 'none', stroke: RED, 'stroke-width': 3.5, 'marker-end': 'url(#ar-red)', opacity: 0.9 }));
+    }
+    // 指针（随行程角度）
+    var hand = svgEl('g', { id: 's1-hand', transform: 'rotate(' + trip.a1 + ' ' + cx + ' ' + cy + ')' });
+    hand.appendChild(svgEl('line', { x1: cx, y1: cy + 18, x2: cx, y2: cy - 100, stroke: '#1f2937', 'stroke-width': 8, 'stroke-linecap': 'round' }));
+    hand.appendChild(svgEl('polygon', { points: cx + ',' + (cy - 118) + ' ' + (cx - 9) + ',' + (cy - 98) + ' ' + (cx + 9) + ',' + (cy - 98), fill: '#1f2937' }));
+    g.appendChild(hand);
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 10, fill: '#fff', stroke: '#1f2937', 'stroke-width': 4 }));
+    g.appendChild(text(cx - 20, cy + 26, 'O', '', { size: 20, weight: 800, fill: RED, anchor: 'middle', halo: true }));
+
+    // 行程按钮 2×2
+    TRIPS.forEach(function (t, idx) {
+      var bx = 72 + (idx % 2) * 190, by = 586 + Math.floor(idx / 2) * 52;
+      var bg = svgEl('g', { class: 'trip-btn' + (state.s1.trip === idx ? ' sel' : ''), 'data-trip': idx });
+      bg.appendChild(svgEl('rect', { x: bx, y: by, width: 180, height: 44, rx: 11 }));
+      bg.appendChild(text(bx + 90, by + 23, t.label, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(bg);
+    });
+    // 左下提示卡
+    g.appendChild(mrect(72, 698, 372, 130, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(text(94, 728, '怎样算角度？', 'bd-kicker'));
+    g.appendChild(para(94, 754, '钟面一圈 360°，平均分成 12 个大格，每大格 30°。指针转过几个大格，就用 30° 乘几。', 330, 'bd-text', 14.5, 23));
+
+    // 右栏：三要素
+    g.appendChild(mrect(490, 120, 430, 158, 14));
+    g.appendChild(text(514, 148, '旋转三要素', 'bd-kicker'));
+    var elems = [['旋转中心', '绕点 O，位置不变'], ['旋转方向', '顺时针 / 逆时针'], ['旋转角度', '每大格 30°，数格相乘']];
+    elems.forEach(function (e, i) {
+      var yy = 178 + i * 32;
+      g.appendChild(svgEl('circle', { cx: 522, cy: yy - 5, r: 5, fill: GREEN }));
+      g.appendChild(text(536, yy, e[0], '', { size: 15, weight: 800, fill: GREEN }));
+      g.appendChild(text(628, yy, e[1], 'bd-text', { size: 14.5 }));
+    });
+
+    // 当前题卡
+    var i = state.s1.trip, fb = state.s1.fb[i], pick = state.s1.pick[i];
+    g.appendChild(mrect(490, 292, 430, 304, 14, 'bd-white', fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#ffffff' }));
+    g.appendChild(text(514, 322, '例 1 · 第 ' + (i + 1) + ' / 4 个行程', 'bd-kicker'));
+    var qLines = wrapText(trip.q, 382, 16);
+    qLines.forEach(function (ln, k) { g.appendChild(text(514, 352 + k * 24, ln, 'bd-text', { size: 16 })); });
+    if (trip.known) {
+      g.appendChild(mrect(514, 410, 382, 58, 12, 'bd-white', { fill: '#ccfbf1', stroke: '#5eead4' }));
+      g.appendChild(text(705, 440, '教材示范：旋转了 30°', '', { size: 18, weight: 800, fill: GREEN, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(para(514, 498, '这一题已经给出，重点看指针和红色弧线：从 12 到 1 正好 1 个大格。', 382, 'bd-small', 14, 22));
+    } else {
+      optCol(g, 514, 404, 382, trip.opts, pick, fb, trip.ans, 'tripopt', 44, 8);
+      var msg = '';
+      if (fb === 'ok') msg = '正确！' + trip.label + ' 顺时针旋转了 ' + trip.deg + '°。';
+      else if (fb === 'bad') msg = '再数一数转过几个大格，每格 30°。';
+      else msg = '先点选一个答案，再点底部「核对本题」。';
+      g.appendChild(text(514, 572, msg, '', { size: 14, weight: 700, fill: fb === 'ok' ? GREEN : fb === 'bad' ? ORANGE : '#64748b' }));
+    }
+
+    // 道闸做一做
+    g.appendChild(mrect(490, 612, 430, 216, 14, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+    g.appendChild(text(514, 642, '做一做 · 道闸车杆', '', { size: 15, weight: 800, fill: ORANGE }));
+    g.appendChild(para(514, 670, '左侧有车通过：车杆绕点 O₁ 按顺时针方向旋转 90°。', 382, 'bd-text', 14.5, 23));
+    g.appendChild(para(514, 724, '右侧有车通过：车杆绕点 O₂ 按逆时针方向旋转 90°。', 382, 'bd-text', 14.5, 23));
+    g.appendChild(text(514, 792, '旋转中心不同（O₁ / O₂），方向也相反。', 'bd-small', { size: 13.5 }));
+
+    drawClockRight();
+  }
+
+  function drawClockRight() {
+    var rr = rightCard();
+    rr.appendChild(text(1004, 60, '例 1 · 行程角度答案', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 76, 532, 224, 14));
+    TRIPS.forEach(function (t, i) {
+      var top = 120 + i * 44;
+      if (state.s1.trip === i) rr.appendChild(mrect(1012, top - 4, 516, 38, 9, 'bd-white', { fill: '#ccfbf1', stroke: '#5eead4' }));
+      rr.appendChild(text(1030, top + 19, t.label, '', { size: 16, weight: 800, fill: state.s1.trip === i ? GREEN : INK }));
+      rr.appendChild(text(1510, top + 19, t.deg + '°', '', { size: 17, weight: 800, fill: state.s1.trip === i ? GREEN : '#475569', anchor: 'end' }));
+    });
+
+    rr.appendChild(mrect(1004, 316, 532, 252, 14));
+    rr.appendChild(text(1028, 346, '为什么要说清三要素？', 'bd-kicker'));
+    rr.appendChild(para(1028, 376, '只说“转了”还不够：绕哪个点转（中心）、向哪个方向转（方向）、转了多少（角度），三者说清楚，旋转后的位置才能确定。', 484, 'bd-text', 15, 25));
+    rr.appendChild(para(1028, 470, '旋转后，图形的形状和大小都不变，只是位置和方向发生了变化；旋转中心始终不动。', 484, 'bd-text', 15, 25));
+
+    rr.appendChild(mrect(1004, 584, 532, 244, 14, 'bd-panel'));
+    rr.appendChild(text(1028, 614, '生活中的旋转', 'bd-kicker'));
+    rr.appendChild(para(1028, 644, '风车转动、钟表指针走动、道闸车杆起落、摩天轮转动、拧瓶盖，都是物体绕一个点（或一条轴）转动。', 484, 'bd-text', 15, 25));
+    rr.appendChild(text(1028, 742, '想一想：', '', { size: 14.5, weight: 800, fill: GREEN }));
+    rr.appendChild(para(1028, 768, '钟表的分针从 12 走到 6，转了多少度？（180°）', 484, 'bd-text', 14.5, 23));
+    rr.appendChild(para(1028, 806, '从 6 走到 12 呢？同样是 180°。', 484, 'bd-small', 14, 22));
+  }
+
+  /* ================= 场景② 三角尺旋转 ================= */
+  var S2 = { ox: 360, oy: 414, s: 44, la: 4, lb: 5 };
+  function drawTri() {
+    var g = leftCard('② 三角尺绕点 O 旋转 90°', '例 2：每次按同一方向转 90°，观察 O 点和两条直角边的变化。');
+    drawGrid(g, 96, 150, 12, 12, S2.s);
+    var ox = S2.ox, oy = S2.oy, s = S2.s;
+    var A = [ox, oy - S2.la * s], B = [ox + S2.lb * s, oy];
+    // 初始位置虚线轮廓
+    g.appendChild(svgEl('polygon', { points: ox + ',' + oy + ' ' + A[0] + ',' + A[1] + ' ' + B[0] + ',' + B[1], fill: 'none', stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '7 6' }));
+    // 当前旋转角
+    var turns = state.s2.turns, cw = state.s2.dir === 'cw';
+    var angle = cw ? turns * 90 : -turns * 90;
+    // 最近一次旋转轨迹弧
+    if (turns > 0) {
+      var a0 = cw ? (turns - 1) * 90 : -(turns - 1) * 90;
+      var a1 = angle;
+      g.appendChild(svgEl('path', { d: arcD(ox, oy, 118, a0, a1, cw), fill: 'none', stroke: cw ? RED : BLUE, 'stroke-width': 3.5, 'marker-end': cw ? 'url(#ar-red)' : 'url(#ar-blue)' }));
+      var mid = (a0 + a1) / 2, lp = polar(ox, oy, 140, mid);
+      g.appendChild(text(lp[0], lp[1], '90°', '', { size: 17, weight: 800, fill: cw ? RED : BLUE, anchor: 'middle', baseline: 'central' }));
+    }
+    // 当前三角尺（整体绕 O 旋转）
+    var tg = svgEl('g', { id: 's2-tri', transform: 'rotate(' + angle + ' ' + ox + ' ' + oy + ')' });
+    tg.appendChild(svgEl('polygon', { points: ox + ',' + oy + ' ' + A[0] + ',' + A[1] + ' ' + B[0] + ',' + B[1], fill: 'rgba(56,189,248,0.30)', stroke: '#0284c7', 'stroke-width': 3.2, 'stroke-linejoin': 'round' }));
+    // 直角标记（随尺旋转）
+    tg.appendChild(svgEl('path', { d: 'M ' + (ox + 18) + ' ' + oy + ' L ' + (ox + 18) + ' ' + (oy - 18) + ' L ' + ox + ' ' + (oy - 18), fill: 'none', stroke: '#0369a1', 'stroke-width': 2.4 }));
+    g.appendChild(tg);
+    // 端点标签（正立，按旋转后坐标）
+    var Ar = rotPt(A[0], A[1], ox, oy, angle), Br = rotPt(B[0], B[1], ox, oy, angle);
+    g.appendChild(text(Ar[0] - 14, Ar[1] - 12, 'A', '', { size: 20, weight: 800, fill: '#0369a1', anchor: 'middle', halo: true }));
+    g.appendChild(text(Br[0] + 16, Br[1] + 6, 'B', '', { size: 20, weight: 800, fill: '#0369a1', anchor: 'middle', halo: true }));
+    g.appendChild(svgEl('circle', { cx: ox, cy: oy, r: 7.5, fill: RED, stroke: '#fff', 'stroke-width': 2.5 }));
+    g.appendChild(text(ox - 16, oy + 24, 'O', '', { size: 20, weight: 800, fill: RED, anchor: 'middle', halo: true }));
+
+    // 右栏
+    g.appendChild(mrect(650, 150, 270, 128, 14, 'bd-white', { fill: '#eff6ff', stroke: '#93c5fd' }));
+    g.appendChild(text(672, 180, '当前旋转', 'bd-kicker'));
+    var dirTxt = cw ? '顺时针' : '逆时针';
+    g.appendChild(text(672, 222, turns === 0 ? '原位 · 0°' : dirTxt + ' ' + (turns * 90) + '°', '', { size: 26, weight: 800, fill: BLUE }));
+    g.appendChild(text(672, 256, turns === 4 ? '正好转一圈，回到原位' : '已转 ' + turns + ' 次 90°', 'bd-small', { size: 13.5 }));
+
+    g.appendChild(mrect(650, 294, 270, 306, 14));
+    g.appendChild(text(672, 324, '我的发现', 'bd-kicker'));
+    var finds = ['旋转时，点 O 的位置不变。', '两条直角边都绕 O 转了相同的 90°。', '三角尺的形状、大小不变，位置和方向改变。', '连续转 4 次（360°）回到原来的位置。'];
+    finds.forEach(function (f, k) {
+      var yy = 356 + k * 58;
+      g.appendChild(svgEl('circle', { cx: 680, cy: yy - 5, r: 11, fill: GREEN }));
+      g.appendChild(text(680, yy - 4, String(k + 1), '', { size: 13, weight: 800, fill: '#fff', anchor: 'middle', baseline: 'central' }));
+      g.appendChild(para(699, yy, f, 196, 'bd-text', 13.5, 20));
+    });
+
+    g.appendChild(mrect(650, 616, 270, 212, 14, 'bd-panel'));
+    g.appendChild(text(672, 646, '操作提示', 'bd-kicker'));
+    g.appendChild(para(672, 674, '用底部「转 90°」按钮逐次旋转；可切换顺 / 逆时针，或「回到原位」。', 226, 'bd-text', 14, 22));
+    g.appendChild(para(672, 760, '灰色虚线是初始位置，彩色是当前位置。', 226, 'bd-small', 13.5, 21));
+
+    drawTriRight();
+  }
+
+  function drawTriRight() {
+    var rr = rightCard();
+    rr.appendChild(text(1004, 60, '例 2 · 旋转中的不变与变化', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 76, 532, 296, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    rr.appendChild(text(1028, 106, '不变的', '', { size: 16, weight: 800, fill: GREEN }));
+    rr.appendChild(para(1028, 134, '· 旋转中心 O 的位置不变；', 484, 'bd-text', 15, 25));
+    rr.appendChild(para(1028, 184, '· 三角尺的形状、大小不变，两条直角边的长度不变；', 484, 'bd-text', 15, 25));
+    rr.appendChild(para(1028, 234, '· 每条边转过的角度相同，都是 90°。', 484, 'bd-text', 15, 25));
+    rr.appendChild(text(1028, 296, '变化的', '', { size: 16, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1028, 324, '三角尺的位置和朝向发生了变化。', 484, 'bd-text', 15, 25));
+    rr.appendChild(text(1028, 356, '（转 4 次共 360°，回到原位。）', 'bd-small', { size: 13.5 }));
+
+    rr.appendChild(mrect(1004, 388, 532, 206, 14));
+    rr.appendChild(text(1028, 418, '做一做 · 逆时针转一圈', 'bd-kicker'));
+    rr.appendChild(para(1028, 448, '换另一把三角尺，在方格纸上按逆时针方向像上面那样转一圈。', 484, 'bd-text', 15, 25));
+    rr.appendChild(para(1028, 512, '发现相同：O 不动，每条直角边都绕 O 逆时针转 90°，4 次回到原位。可在左侧切换「逆时针」验证。', 484, 'bd-text', 14.5, 24));
+
+    rr.appendChild(mrect(1004, 610, 532, 218, 14, 'bd-panel'));
+    rr.appendChild(text(1028, 640, '对应边的关系', 'bd-kicker'));
+    rr.appendChild(para(1028, 670, '旋转后，原来的直角边 OA 转到 OA′，OB 转到 OB′；OA 与 OA′、OB 与 OB′ 的夹角都等于旋转角 90°。', 484, 'bd-text', 14.5, 24));
+    rr.appendChild(para(1028, 752, '这正是例 3 画旋转图形的依据。', 484, 'bd-small', 14, 22));
+  }
+
+  /* ================= 场景③ 画旋转后的图形 ================= */
+  var S3 = { ox: 316, oy: 414, s: 44, oa: 4, ob: 3 };
+  function drawDraw() {
+    var g = leftCard('③ 画三角形 AOB 旋转 90° 后的图形', '例 3：先定 O，再找 A、B 的对应点 A′、B′，最后连线。');
+    drawGrid(g, 96, 150, 11, 11, S3.s);
+    var ox = S3.ox, oy = S3.oy, s = S3.s;
+    var A = [ox, oy - S3.oa * s], B = [ox + S3.ob * s, oy];
+    var cw = state.s3.dir === 'cw', deg = cw ? 90 : -90;
+    var Ap = rotPt(A[0], A[1], ox, oy, deg), Bp = rotPt(B[0], B[1], ox, oy, deg);
+    var step = state.s3.step;
+
+    // 原三角形
+    g.appendChild(svgEl('polygon', { points: ox + ',' + oy + ' ' + A[0] + ',' + A[1] + ' ' + B[0] + ',' + B[1], fill: 'rgba(2,132,199,0.16)', stroke: '#0284c7', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+    g.appendChild(text(A[0] - 16, A[1] - 12, 'A', '', { size: 20, weight: 800, fill: '#0369a1', anchor: 'middle', halo: true }));
+    var bLabPos = (cw && step >= 2) ? [B[0], B[1] + 28] : [B[0] + 16, B[1] + 6];
+    g.appendChild(text(bLabPos[0], bLabPos[1], 'B', '', { size: 20, weight: 800, fill: '#0369a1', anchor: 'middle', halo: true }));
+    g.appendChild(text(ox - 16, oy + 24, 'O', '', { size: 20, weight: 800, fill: RED, anchor: 'middle', halo: true }));
+    // 原直角标记
+    g.appendChild(svgEl('path', { d: 'M ' + (ox + 16) + ' ' + oy + ' L ' + (ox + 16) + ' ' + (oy - 16) + ' L ' + ox + ' ' + (oy - 16), fill: 'none', stroke: '#0369a1', 'stroke-width': 2.2 }));
+
+    // step1 高亮 O
+    if (step >= 1) {
+      g.appendChild(svgEl('circle', { cx: ox, cy: oy, r: 22, fill: 'none', stroke: RED, 'stroke-width': 2, opacity: 0.35 }));
+      g.appendChild(svgEl('circle', { cx: ox, cy: oy, r: 9, fill: RED, stroke: '#fff', 'stroke-width': 2.5 }));
+    } else {
+      g.appendChild(svgEl('circle', { cx: ox, cy: oy, r: 6, fill: RED, stroke: '#fff', 'stroke-width': 2 }));
+    }
+
+    // step2 A′
+    if (step >= 2) {
+      g.appendChild(svgEl('line', { x1: ox, y1: oy, x2: Ap[0], y2: Ap[1], stroke: GREEN, 'stroke-width': 4.5, 'stroke-linecap': 'round' }));
+      // OA 与 OA′ 夹角弧（cw：上→右，右上；ccw：上→左，左上）+ 直角标记
+      g.appendChild(svgEl('path', { d: arcD(ox, oy, 42, 0, cw ? 90 : -90, cw), fill: 'none', stroke: RED, 'stroke-width': 2.6, 'marker-end': 'url(#ar-red)' }));
+      if (cw) g.appendChild(svgEl('path', { d: 'M ' + ox + ' ' + (oy - 16) + ' L ' + (ox + 16) + ' ' + (oy - 16) + ' L ' + (ox + 16) + ' ' + oy, fill: 'none', stroke: GREEN, 'stroke-width': 2.4 }));
+      else g.appendChild(svgEl('path', { d: 'M ' + ox + ' ' + (oy - 16) + ' L ' + (ox - 16) + ' ' + (oy - 16) + ' L ' + (ox - 16) + ' ' + oy, fill: 'none', stroke: GREEN, 'stroke-width': 2.4 }));
+      // 等距 tick：OA 中点、OA′ 中点
+      tick(g, (ox + A[0]) / 2, (oy + A[1]) / 2, 'v');
+      tick(g, (ox + Ap[0]) / 2, (oy + Ap[1]) / 2, 'h');
+      g.appendChild(svgEl('circle', { cx: Ap[0], cy: Ap[1], r: 8, fill: GREEN, stroke: '#fff', 'stroke-width': 2.5, 'data-pt': 'Aprime' }));
+      g.appendChild(text(Ap[0] + (cw ? 18 : -18), Ap[1] + 6, 'A′', '', { size: 20, weight: 800, fill: GREEN, anchor: 'middle', halo: true }));
+      var lp90 = polar(ox, oy, 66, cw ? 45 : -45);
+      g.appendChild(text(lp90[0], lp90[1], '90°', '', { size: 16, weight: 800, fill: RED, anchor: 'middle', baseline: 'central', halo: true }));
+    }
+
+    // step3 B′
+    if (step >= 3) {
+      g.appendChild(svgEl('line', { x1: ox, y1: oy, x2: Bp[0], y2: Bp[1], stroke: GREEN, 'stroke-width': 4.5, 'stroke-linecap': 'round' }));
+      if (cw) g.appendChild(svgEl('path', { d: 'M ' + (ox + 16) + ' ' + oy + ' L ' + (ox + 16) + ' ' + (oy + 16) + ' L ' + ox + ' ' + (oy + 16), fill: 'none', stroke: GREEN, 'stroke-width': 2.4 }));
+      else g.appendChild(svgEl('path', { d: 'M ' + (ox + 16) + ' ' + oy + ' L ' + (ox + 16) + ' ' + (oy - 16) + ' L ' + ox + ' ' + (oy - 16), fill: 'none', stroke: GREEN, 'stroke-width': 2.4 }));
+      tick(g, (ox + B[0]) / 2, (oy + B[1]) / 2, 'h');
+      tick(g, (ox + Bp[0]) / 2, (oy + Bp[1]) / 2, 'v');
+      g.appendChild(svgEl('circle', { cx: Bp[0], cy: Bp[1], r: 8, fill: GREEN, stroke: '#fff', 'stroke-width': 2.5, 'data-pt': 'Bprime' }));
+      g.appendChild(text(Bp[0] + 16, Bp[1] + (cw ? 24 : -14), 'B′', '', { size: 20, weight: 800, fill: GREEN, anchor: 'middle', halo: true }));
+    }
+
+    // step4 连线
+    if (step >= 4) {
+      g.appendChild(svgEl('polygon', { points: ox + ',' + oy + ' ' + Ap[0] + ',' + Ap[1] + ' ' + Bp[0] + ',' + Bp[1], fill: 'rgba(15,118,110,0.14)', stroke: 'none' }));
+      g.appendChild(svgEl('line', { x1: Ap[0], y1: Ap[1], x2: Bp[0], y2: Bp[1], stroke: GREEN, 'stroke-width': 4.5, 'stroke-linecap': 'round', 'data-edge': 'AprimeBprime' }));
+      g.appendChild(text((Ap[0] + Bp[0]) / 2 + (cw ? 6 : -6), (Ap[1] + Bp[1]) / 2 + (cw ? 22 : -12), 'A′B′', '', { size: 17, weight: 800, fill: GREEN, anchor: 'middle', halo: true }));
+    }
+
+    // 右栏：四步列表
+    var rx = 600, rw = 320;
+    g.appendChild(text(rx, 140, '作图四步法', 'bd-kicker'));
+    STEPS.forEach(function (st, k) {
+      var y = 154 + k * 80;
+      var active = step === k + 1, done = step > k + 1;
+      g.appendChild(mrect(rx, y, rw, 70, 12, 'bd-white', active ? { fill: '#ccfbf1', stroke: '#0f766e', 'stroke-width': 2 } : done ? { fill: '#f0fdfa', stroke: '#99f6e4' } : { fill: '#f8fafc', stroke: '#e2e8f0' }));
+      g.appendChild(svgEl('circle', { cx: rx + 30, cy: y + 35, r: 15, fill: active ? GREEN : done ? '#5eead4' : '#cbd5e1' }));
+      g.appendChild(text(rx + 30, y + 36, done ? '✓' : String(k + 1), '', { size: 15, weight: 800, fill: done && !active ? '#0f766e' : '#fff', anchor: 'middle', baseline: 'central' }));
+      g.appendChild(text(rx + 56, y + 28, st.t, '', { size: 15.5, weight: 800, fill: active ? GREEN : INK }));
+      g.appendChild(para(rx + 56, y + 50, st.d, rw - 72, 'bd-small', 12.8, 17));
+    });
+    // 当前步详解
+    var dy = 486;
+    g.appendChild(mrect(rx, dy, rw, 342, 14, 'bd-panel'));
+    if (step === 0) {
+      g.appendChild(text(rx + 22, dy + 34, '先观察', 'bd-kicker'));
+      g.appendChild(para(rx + 22, dy + 66, '三角形 AOB 中，O 是直角顶点，OA 长 4 格、OB 长 3 格。准备绕点 O 按' + (cw ? '顺时针' : '逆时针') + '方向旋转 90°。', rw - 44, 'bd-text', 14.5, 24));
+      g.appendChild(para(rx + 22, dy + 190, '点底部「下一步」，按四步法完成作图；也可切换方向，对比顺时针与逆时针的不同位置。', rw - 44, 'bd-small', 13.5, 22));
+    } else {
+      var cur = STEPS[step - 1];
+      g.appendChild(text(rx + 22, dy + 34, '第 ' + step + ' 步 · ' + cur.t, 'bd-kicker'));
+      g.appendChild(para(rx + 22, dy + 68, cur.d, rw - 44, 'bd-text', 15, 26));
+      var tips = ['旋转中心 O 是固定不动的点，先把它标清楚。', '对应点与 O 的连线，和原线段互相垂直（夹角 90°），且长度相等。', '注意方向：顺时针时 A′ 在 O 的右侧、B′ 在 O 的下方；逆时针时相反。', '连线后检查：A′B′ 与 AB 长度相等，三角形形状、大小不变。'];
+      g.appendChild(mrect(rx + 18, dy + 150, rw - 36, 172, 12, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+      g.appendChild(text(rx + 36, dy + 180, '提醒', '', { size: 13.5, weight: 800, fill: ORANGE }));
+      g.appendChild(para(rx + 36, dy + 208, tips[step - 1], rw - 72, 'bd-text', 14, 23));
+    }
+
+    drawDrawRight();
+  }
+
+  function tick(g, x, y, orient) {
+    if (orient === 'v') g.appendChild(svgEl('line', { x1: x - 7, y1: y, x2: x + 7, y2: y, stroke: GREEN, 'stroke-width': 2.6, 'stroke-linecap': 'round' }));
+    else g.appendChild(svgEl('line', { x1: x, y1: y - 7, x2: x, y2: y + 7, stroke: GREEN, 'stroke-width': 2.6, 'stroke-linecap': 'round' }));
+  }
+
+  function drawDrawRight() {
+    var rr = rightCard();
+    rr.appendChild(text(1004, 60, '例 3 · 找对应点的三个依据', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 76, 532, 300, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    var items = [
+      ['① 中心不动', '旋转时点 O 的位置不变，所有对应点都绕 O 转动。'],
+      ['② 距离相等', '对应点到 O 的距离相等：OA′ = OA = 4 格，OB′ = OB = 3 格。'],
+      ['③ 夹角 90°', '对应点与 O 的连线互相垂直：OA′⊥OA，OB′⊥OB。']
+    ];
+    items.forEach(function (it, i) {
+      var y = 108 + i * 92;
+      rr.appendChild(text(1028, y, it[0], '', { size: 16, weight: 800, fill: GREEN }));
+      rr.appendChild(para(1028, y + 28, it[1], 484, 'bd-text', 14.5, 23));
+    });
+
+    rr.appendChild(mrect(1004, 392, 532, 206, 14));
+    rr.appendChild(text(1028, 422, '做一做 · 逆时针 90°', 'bd-kicker'));
+    rr.appendChild(para(1028, 452, '在例 3 的方格纸上，画出三角形 AOB 绕点 O 按逆时针方向旋转 90° 后的图形。', 484, 'bd-text', 15, 25));
+    rr.appendChild(para(1028, 520, '把左侧方向切到「逆时针」，用「下一步」对照：A′ 落到 O 的左侧，B′ 落到 O 的上方。', 484, 'bd-text', 14.5, 24));
+
+    rr.appendChild(mrect(1004, 614, 532, 214, 14, 'bd-panel'));
+    rr.appendChild(text(1028, 644, '易错提醒', 'bd-kicker'));
+    rr.appendChild(para(1028, 674, '· 对应点到 O 的格数要数准，不能画长或画短；', 484, 'bd-text', 14.5, 24));
+    rr.appendChild(para(1028, 724, '· 先确定旋转方向，再决定 A′、B′ 落在哪一侧；', 484, 'bd-text', 14.5, 24));
+    rr.appendChild(para(1028, 774, '· 最后连接 A′B′，不要漏画边或标错字母。', 484, 'bd-text', 14.5, 24));
+  }
+
+  /* ================= 控件同步 ================= */
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    document.getElementById('ctrl-s1').hidden = state.scene !== 0;
+    document.getElementById('ctrl-s2').hidden = state.scene !== 1;
+    document.getElementById('ctrl-s3').hidden = state.scene !== 2;
+
+    var t = TRIPS[state.s1.trip];
+    var act = document.getElementById('s1-action');
+    act.disabled = !!t.known;
+    act.textContent = t.known ? '示范题（教材已给出）' : '核对本题';
+
+    document.querySelectorAll('#s2-dir button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.s2dir === state.s2.dir));
+    });
+    document.querySelectorAll('#s3-dir button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.s3dir === state.s3.dir));
+    });
+    document.getElementById('s3-label').textContent = '第 ' + state.s3.step + '/4 步 · ' + (state.s3.step === 0 ? '观察' : STEPS[state.s3.step - 1].t);
+    document.getElementById('s3-prev').disabled = state.s3.step === 0;
+    document.getElementById('s3-next').disabled = state.s3.step === 4;
+
+    var rd = document.getElementById('readout');
+    if (state.scene === 0) rd.innerHTML = '钟表 · 行程 <b>' + t.label + '</b> · 顺时针 ' + t.deg + '°';
+    else if (state.scene === 1) rd.innerHTML = '三角尺 · <b>' + (state.s2.dir === 'cw' ? '顺时针' : '逆时针') + '</b> 已转 ' + (state.s2.turns * 90) + '°';
+    else rd.innerHTML = '作图 · <b>' + (state.s3.dir === 'cw' ? '顺时针' : '逆时针') + '</b> 第 ' + state.s3.step + '/4 步';
+  }
+
+  /* ================= 控件事件 ================= */
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('s1-action').addEventListener('click', function () {
+    var i = state.s1.trip, t = TRIPS[i];
+    if (t.known) return;
+    if (state.s1.pick[i] === null) { state.s1.fb[i] = 'bad'; render(); return; }
+    state.s1.fb[i] = state.s1.pick[i] === t.ans ? 'ok' : 'bad';
+    render();
+  });
+  document.getElementById('s2-dir').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-s2dir]'); if (!b) return;
+    state.s2.dir = b.dataset.s2dir; state.s2.turns = 0; render();
+  });
+  document.getElementById('s2-turn').addEventListener('click', function () {
+    state.s2.turns = state.s2.turns >= 4 ? 0 : state.s2.turns + 1; render();
+  });
+  document.getElementById('s2-home').addEventListener('click', function () { state.s2.turns = 0; render(); });
+  document.getElementById('s3-dir').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-s3dir]'); if (!b) return;
+    state.s3.dir = b.dataset.s3dir; state.s3.step = 0; render();
+  });
+  document.getElementById('s3-prev').addEventListener('click', function () { if (state.s3.step > 0) { state.s3.step--; render(); } });
+  document.getElementById('s3-next').addEventListener('click', function () { if (state.s3.step < 4) { state.s3.step++; render(); } });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT)); render();
+  });
+
+  /* ================= SVG 内事件委托 ================= */
+  scene.addEventListener('click', function (e) {
+    var el;
+    if ((el = e.target.closest('[data-trip]')) && state.scene === 0) {
+      state.s1.trip = +el.dataset.trip; render(); return;
+    }
+    if ((el = e.target.closest('[data-tripopt]')) && state.scene === 0) {
+      var i = state.s1.trip;
+      state.s1.pick[i] = el.dataset.tripopt; state.s1.fb[i] = null; render(); return;
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.scene < 2) { state.scene++; render(); }
+    if (e.key === 'ArrowLeft' && state.scene > 0) { state.scene--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
