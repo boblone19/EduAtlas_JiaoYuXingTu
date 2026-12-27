@@ -132,12 +132,13 @@ def build(book: str) -> None:
             .replace("{{DATA}}", json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")))
 
     subject = book.split("-")[0]
-    # 数学按学段归位到节页体系（与 build_math_web.is_junior/book_dir 同口径）：
-    # 小学 output/web/prim/math/<book>/、初中 output/web/jr/math/<book>/；
-    # 语文/英语等共用本构建器的学科仍走旧 output/web/<subject>/<book>/，产物不变。
-    if subject == "math":
-        stage = "jr" if book.startswith(("math-g7", "math-g8", "math-g9")) else "prim"
-        out = ROOT / "output" / "web" / stage / "math" / book / "addl-print.html"
+    # 进了节页体系的学科按学段归位：小学 output/web/prim/<subject>/<book>/、
+    # 初中 output/web/jr/<subject>/<book>/（与 build_math_web.book_dir 同口径）。
+    # 数学 D-547 之前、语文这次（D-609）——单元页/课文页里的「打印整册」「打印这一讲」
+    # 用的都是同目录裸名 addl-print.html，产物留在旧 output/web/<subject>/<book>/ 就是死链。
+    if subject in ("math", "chn"):
+        stage = "jr" if book.startswith((f"{subject}-g7", f"{subject}-g8", f"{subject}-g9")) else "prim"
+        out = ROOT / "output" / "web" / stage / subject / book / "addl-print.html"
     else:
         out = ROOT / "output" / "web" / subject / book / "addl-print.html"
     out.parent.mkdir(parents=True, exist_ok=True)

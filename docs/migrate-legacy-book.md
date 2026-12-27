@@ -31,7 +31,7 @@
 > - `math-g9b`（九下）：4 章 / 10 节 / 113 页图 / 0 未匹配 / 闸门 0 错 0 警；老 `math/math-g9b/index.html` 已删。
 > - `math-g9b-hn`（九下·湘教版节选）：2 章 / 4 节 / 26 页图 / 0 未匹配 / 闸门 0 错 0 警；只收人教缺的 3.2「直棱柱、圆锥的侧面展开图」与第 4 章「概率」，老 `math/math-g9b-hn/index.html` 已删，`math/index.html` 末尾那条借册说明与 `search.html` 已改指 `jr/math/math-g9b-hn/math-g9b-hn-unit.html`。
 >
-- `chn-g1a`（语文一上）：10 组 / 49 课 / 109 页图 / 闸门 0 错 0 警；落 `output/web/prim/chn/chn-g1a/`，老 `chn/chn-g1a/index.html` 已删（目录只剩 `addl-print.html`）。
+- `chn-g1a`（语文一上）：10 组 / 49 课 / 109 页图 / 闸门 0 错 0 警；落 `output/web/prim/chn/chn-g1a/`，老 `chn/chn-g1a/index.html` 已删，该目录已整体删除（`addl-print.html` 归位到 `prim/chn/chn-g1a/`，D-609）。
   **语文口径**（与数学不同的三处，写进脚本，不再临时判断）：
   1. **一课一页**：语文是「课」为单位，节号取「单元号.课序」（`1.1`…`1.4`），语文园地固定 `X.r`、快乐读书吧 `X.b`、
      入学教育 `0.x`、附录 `9.x`；单元号跟教材单元号走（`第一单元` → `1`），不跟「第几个组」的序号。
@@ -42,7 +42,7 @@
   3. **面包屑与纸色要跟节页同一套**：品牌「小学语文」、版别「人教版 · 一年级上册」、当前项为该单元名；
      节页少一个「1.1」课号，单元页标题用 `#l-title::before` 补上，两页标题口径一致。
 
-- `chn-g1b`（语文一下）：9 单元 / 40 课 / 119 页图 / 闸门 0 错 0 警；落 `output/web/prim/chn/chn-g1b/`，老 `chn/chn-g1b/index.html` 已删（目录只剩 `addl-print.html`）；册卡、门户、`chnmap.html` 均改指 `prim/chn/chn-g1b/chn-g1b-unit.html`。
+- `chn-g1b`（语文一下）：9 单元 / 40 课 / 119 页图 / 闸门 0 错 0 警；落 `output/web/prim/chn/chn-g1b/`，老 `chn/chn-g1b/index.html` 已删，该目录已整体删除（`addl-print.html` 归位到 `prim/chn/chn-g1b/`，D-609）；册卡、门户、`chnmap.html` 均改指 `prim/chn/chn-g1b/chn-g1b-unit.html`。
   **一下补到的两处壳层对齐**（`build_chn_web.py` 的 `UNIT_TOC_SKIN`，后续语文册通用）：
   1. **左栏 `▸` 与 `.ch` 必须整条复位**：老册页 CSS 里 `.ch` 是「生字卡」样式（`display:inline-flex; flex-direction:column`），
      与节页左栏组头共用同一个类名，只压 background/border 不够——组头会变成「◎ 粗蓝大标 + 课数折行」。
@@ -51,8 +51,8 @@
   2. **课号颜色跟着标题走**：`#l-title::before` 里补的课号原为 `#9a9aa2`，节页是整行蓝，改成 `var(--blue)`；
      老册页顶栏的「错题 N 道」气泡（`.wb-slot`）在节页上没有，单元页/册桥统一收掉，两页之间切不再跳。
 
-> **语文 12 册全部完成（`chn-g1a`–`chn-g6b`）**：`output/web/chn/` 下 10 个语文册目录只剩 `addl-print.html`，
-> `index.html` 已清零；产物统一落 `output/web/prim/chn/<book>/`（节页 `<book>-<no>.html`、`uN.html`、`<book>-unit.html`、`img/<book>/`）。
+> **语文 12 册全部完成（`chn-g1a`–`chn-g6b`）**：`output/web/chn/` 下 10 个语文册目录已整体删除（`addl-print.html` 随 D-609 归位；目录内 `index.html` 早已清零），只剩顶层 `index.html`（待退役）与 `chars.html`（字词索引，保留）；
+> 产物统一落 `output/web/prim/chn/<book>/`（节页 `<book>-<no>.html`、`uN.html`、`<book>-unit.html`、`addl-print.html`、扁平 `img/`）。
 >
 > | 册 | 单元 | 课 | 页图 | 闸门 |
 > | --- | --- | --- | --- | --- |

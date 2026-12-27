@@ -900,7 +900,7 @@ extras[]   知识扩展卡（教材之外，标注来源）
 | 项 | 约定 |
 | --- | --- |
 | 数据 | 不新建数据文件，直接用各册 `addl_lessons.json`：`topics[].drills` → 一、写一写（语文）/ 一、算一算（数学）；`topics[].quiz` → 二、选一选 |
-| 构建 | `python scripts/build_addl_print.py <book>` 或 `--all`；读 `data/knowledge/<book>/addl_lessons.json` + `data/derived/<subj>/<book>/meta.json`（拼册名「语文 一年级上册」），出 `output/web/<subj>/<book>/addl-print.html`。语文 8 册 + 数学 12 册同构，一套模板通吃 |
+| 构建 | `python scripts/build_addl_print.py <book>` 或 `--all`；读 `data/knowledge/<book>/addl_lessons.json` + `data/derived/<subj>/<book>/meta.json`（拼册名「语文 一年级上册」），出 `output/web/{prim|jr}/<subj>/<book>/addl-print.html`——已进节页体系的 `math`、`chn` 按学段归位到该册节页目录（与单元页/课文页里的同目录裸名 `addl-print.html` 对齐；数学 D-547、语文 D-609），其余学科（如英语）仍出 `output/web/<subj>/<book>/addl-print.html`。语文 8 册 + 数学 12 册同构，一套模板通吃 |
 | 产物 | 单文件页：工具栏（打印时隐藏，含「印什么」三选一、「连答案一起印」勾选、打印按钮、每讲目录）＋ 封面（册名、共几讲、说明条）＋ 每讲最多三张 A4：**随堂笔记**（这一讲要做到 → 方法 N 条带例 → 容易错的地方 → 往前面学 / 往后面学 → 页脚「我的笔记」虚线横线区）、**题页**（讲名、星级、对应单元与题量、方法提醒、答题区）、**答案页**（每题答案＋一句理由） |
 | 目录行 | 每讲一行＝讲序＋讲名＋**对应教材**＋星级。对应教材取 `unit` →「第 X 单元」，语文再拼 `anchor[0]` 的课名与印刷页「《秋天》p60」；`unit` 为空的（数学「教材里对不上章节 / 思维专项」）写淡灰「教材无此单元」，不空着也不硬编一个单元号。讲页 meta 行同口径 |
 | 入口 | 册级横幅「打印整册 · A4（N 讲：练习纸 / 随堂笔记 / 两样都印）→」；每讲「方法」之后「打印这一讲 · A4（题 + 答案）」→ `addl-print.html#<讲号>`。只在配了内容拓展的册出现。print 页也认 `?m=q|n|b` 预选模式（讲页链接默认练习纸） |
