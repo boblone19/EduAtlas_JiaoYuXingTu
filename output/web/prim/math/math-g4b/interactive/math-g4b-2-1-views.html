@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>观察物体（二）互动课件（四下 2.1）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0e7490; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0e7490; background: #cffafe; border: 1px solid #67e8f9; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0e7490; border-color: #0e7490; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 220px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0e7490; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0e7490; stroke-width: 2; }
+  .f-opt text { fill: #0e7490; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #bbf7d0; stroke: #15803d; }
+  .f-opt.good text { fill: #15803d; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #155e75; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0e7490; stroke-width: 1.8; }
+  .svg-seg text { fill: #0e7490; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0e7490; }
+  .svg-seg.on text { fill: #fff; }
+  .obj-hit { cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">观</span>
+    <h1>观察物体（二）</h1>
+    <span class="sub">四年级下册 · 第二单元 观察物体（二）· 教材第 13–14 页（例 1、例 2 探究；做一做与练习四保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 2.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap"><div id="stage"></div></main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 摆一摆认物体</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group"><button type="button" class="btn primary" id="check-btn">核对本题</button></div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '观察物体（二）互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {}); scene.appendChild(view);
+  var INK = '#1f2d3d', TEAL = '#0e7490', RED = '#dc2626', BLUE = '#1d4ed8', GREEN = '#15803d', GRID = '#dbe4ee';
+  /* 教材立体蓝 */
+  var C_FRONT = '#bfe3f5', C_TOP = '#e6f4fb', C_RIGHT = '#9ccfe8', C_EDGE = '#3f86ab';
+  var V_FILL = '#dbeafe', V_EDGE = '#1d4ed8';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str; return t;
+  }
+  function measureW(s, size) { var c = document.createElement('canvas').getContext('2d'); c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif'; return c.measureText(s).width; }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) { var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch; }
+    if (line) out.push(line); return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var g = svgEl('g', {});
+    wrapText(str, maxW, size || 15).forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) { if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';'; else at[k] = extra[k]; }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) { var g = svgEl('g', {}); g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' })); return g; }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title')); if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g); return g;
+  }
+  function rightCard() { var g = card(980, 20, 580, 840); view.appendChild(g); return g; }
+  function ln(g, x1, y1, x2, y2, a) { return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, a || {}))); }
+  function panelTitle(g, s) { g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#0f172a' })); }
+
+  function freshState() { return { step: 0, sel: 0, picks: [null,null,null,null], fbs: [null,null,null,null] }; }
+  var state = freshState();
+  var LAST = 3;
+  /* 例2：底层横排 3 个，第 4 个叠在左/中/右 */
+  var OBJS = [
+    { up: 0, name: '物体①', pos: '上层在左' },
+    { up: 1, name: '物体②', pos: '上层在中' },
+    { up: 2, name: '物体③', pos: '上层在右' }
+  ];
+  var CX = [205, 480, 755];
+
+  var STEPS = [
+    { title: '活动 1 · 摆一摆，认物体', pill: '底层横排 3 个，第 4 个分别叠在左、中、右', page: '教材第 14 页 例 2',
+      desc: '用 4 个同样的小正方体摆成下面三个物体：底层都是横排的 3 个，第 4 个小正方体分别放在左边、中间、右边那个的上面。三个物体摆法不同，但都只有一排（前后 1 排）、最高 2 层。点一点任意物体可高亮。接下来分别从上面、左面、前面观察，比较看到的形状。',
+      tips: '先看清每个物体上层小正方体的位置（左 / 中 / 右）。', expr: '都是 4 个正方体：底层 3 个 + 上层 1 个', ruleTitle: '观察物体的三个方向',
+      rule: '通常从前面、上面、左面三个方向观察由小正方体搭成的物体；观察时视线要正对被看的面，把看到的正方形按行列画下来。' },
+    { title: '活动 2 · 从上面看', pill: '三个物体的俯视图都是横排 3 个，相同', page: '教材第 14 页 例 2',
+      desc: '从上面往下看，只能看到底层 3 个小正方体的顶面，它们排成一横排；上层的小正方体正好在底层某个的正上方，不会增加俯视图里的格子。所以三个物体从上面看，都是横排的 3 个正方形，图形相同。',
+      tips: '上层方块在正上方，俯视图里不新增格子。', expr: '从上面看：横排 3 个，三个相同', ruleTitle: '俯视图看“占地”',
+      rule: '从上面看，反映物体在水平面上占了哪些位置（几列、几排）；叠在正上方的方块与下方方块重合，不另算一格。' },
+    { title: '活动 3 · 从左面看', pill: '三个物体的左视图都是上下 2 个，相同', page: '教材第 14 页 例 2',
+      desc: '从左面看，左右方向的 3 列被压缩成 1 列；三个物体前后都只有 1 排，而最高都有 2 层，所以看到的都是上下叠放的 2 个正方形（竖排 2 个），图形相同。上层在左、中、右不影响左视图，因为从左面看它们在同一列方向上重合。',
+      tips: '左右 3 列被压缩，只看前后排数与层数。', expr: '从左面看：竖排 2 个，三个相同', ruleTitle: '左视图看“排数与层数”',
+      rule: '从左面看，左右方向被压缩，看到的是前后有几排、每排最高有几层；同一排里不同左右位置的方块会重合。' },
+    { title: '活动 4 · 从前面看', pill: '上层位置不同，前视图分别是 L、T、反 L，不同', page: '教材第 14 页 例 2',
+      desc: '从前面看，能看清左右 3 列和每列的层数：上层在左时，左列 2 层、中右各 1 层，呈 L 形；在上中时，中列 2 层，呈 T 形；在上右时，右列 2 层，呈反 L 形。三个物体从前面看的图形各不相同。结论：这三个物体从上面看、从左面看图形相同，从前面看图形不同。',
+      tips: '比较上层方块在左、中、右，前视图随之不同。', expr: '从前面看：L / T / 反 L，三个不同', ruleTitle: '同一物体，不同方向可能不同',
+      rule: '同一组物体，从不同方向看到的形状可能相同，也可能不同；判断时要分别从前面、上面、左面观察并对照。' }
+  ];
+  var QUIZ = [
+    { q: '例 2 中这三个物体，每个都由几个小正方体摆成？', opts: ['4 个：底层横排 3 个 + 上层 1 个', '3 个：只有横排一层', '5 个：底层 3 个、上层 2 个'], ans: 0, ok: '正确！底层 3 个，第 4 个叠在左/中/右上方。', bad: '数一数：底层 3 个，上面还有 1 个，共 4 个。' },
+    { q: '三个物体从上面看，看到的图形是？', opts: ['都是横排 3 个正方形，相同', '三个图形各不相同', '都是竖排 2 个正方形'], ans: 0, ok: '正确！俯视图只看占地，都是横排 3 个。', bad: '上层方块在底层正上方，俯视图不新增格子。' },
+    { q: '三个物体从左面看，看到的图形是？', opts: ['都是上下 2 个正方形（竖排），相同', '都是横排 3 个正方形', '都只有 1 个正方形'], ans: 0, ok: '正确！前后 1 排、最高 2 层，左视图是竖排 2 个。', bad: '从左面看左右被压缩，看到 1 排 2 层，即竖 2 格。' },
+    { q: '三个物体从前面看，图形情况是？', opts: ['上层位置不同，三个图形不同', '三个图形完全相同', '都看不到上层的方块'], ans: 0, ok: '正确！前视图分别为 L、T、反 L 形。', bad: '从前面能区分上层在左、中、右，所以图形不同。' }
+  ];
+
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap), cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls }); cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function segBtn(g, x, y, w, h, label, ui, v, on, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-seg' + (on ? ' on' : ''), role: 'button', tabindex: '0' });
+    cg.setAttribute('data-ui', ui); if (v != null) cg.setAttribute('data-v', v);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 10, fill: on ? (opt.onFill || TEAL) : '#fff', stroke: on ? (opt.onFill || TEAL) : '#cbd5e1', 'stroke-width': 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: opt.size || 13, weight: 800, anchor: 'middle', baseline: 'central', fill: on ? '#fff' : '#334155' }));
+    g.appendChild(cg); return cg;
+  }
+  function poly(g, pts, fill, stroke, sw) {
+    g.appendChild(svgEl('polygon', { points: pts, fill: fill, stroke: stroke, 'stroke-width': sw || 1.2, 'stroke-linejoin': 'round' }));
+  }
+  /* 斜二测一个正方体，ox,oy 为正面左上角 */
+  function isoCube(g, ox, oy, s, hot) {
+    var dx = s * 0.42, dy = -s * 0.42, edge = hot ? '#0e7490' : C_EDGE, sw = hot ? 2 : 1.2;
+    poly(g, ox + ',' + oy + ' ' + (ox + dx) + ',' + (oy + dy) + ' ' + (ox + s + dx) + ',' + (oy + dy) + ' ' + (ox + s) + ',' + oy, C_TOP, edge, sw);
+    poly(g, (ox + s) + ',' + oy + ' ' + (ox + s + dx) + ',' + (oy + dy) + ' ' + (ox + s + dx) + ',' + (oy + s + dy) + ' ' + (ox + s) + ',' + (oy + s), C_RIGHT, edge, sw);
+    g.appendChild(svgEl('rect', { x: ox, y: oy, width: s, height: s, fill: C_FRONT, stroke: edge, 'stroke-width': sw }));
+  }
+  /* 画一个物体：底层3 + 上层 up，居中于 cx，底座 baselineY */
+  function drawSolid(g, cx, baseY, up, s, hot) {
+    var dx = s * 0.42, totalW = 3 * s + dx, ox = cx - totalW / 2;
+    for (var c = 0; c < 3; c++) isoCube(g, ox + c * s, baseY - s, s, hot);
+    isoCube(g, ox + up * s, baseY - 2 * s, s, hot);
+  }
+  /* 2D 视图矩阵。dir: top/left/front */
+  function viewGrid(dir, up) {
+    if (dir === 'top') return { cols: 3, rows: 1, grid: [[1, 1, 1]] };
+    if (dir === 'left') return { cols: 1, rows: 2, grid: [[1], [1]] };
+    return { cols: 3, rows: 2, grid: [[up === 0 ? 1 : 0, up === 1 ? 1 : 0, up === 2 ? 1 : 0], [1, 1, 1]] };
+  }
+  function drawView(g, cx, cy, dir, up, cell, hot) {
+    var m = viewGrid(dir, up), w = m.cols * cell, h = m.rows * cell, x0 = cx - w / 2, y0 = cy - h / 2;
+    for (var r = 0; r < m.rows; r++) for (var c = 0; c < m.cols; c++) {
+      if (!m.grid[r][c]) continue;
+      g.appendChild(svgEl('rect', { x: x0 + c * cell + 1.5, y: y0 + r * cell + 1.5, width: cell - 3, height: cell - 3, rx: 3, fill: V_FILL, stroke: hot ? TEAL : V_EDGE, 'stroke-width': hot ? 2.4 : 1.6 }));
+    }
+  }
+
+  function columnBack(g, i) {
+    var cx = CX[i], hot = state.sel === i;
+    g.appendChild(mrect(cx - 102, 250, 204, 120, 14, 'bd-white', { fill: hot ? '#ecfeff' : '#f8fafc', stroke: hot ? TEAL : '#e2e8f0', 'stroke-width': hot ? 2 : 1.4 }));
+    var hit = svgEl('rect', { x: cx - 102, y: 250, width: 204, height: 120, rx: 14, fill: 'transparent', class: 'obj-hit' });
+    hit.setAttribute('data-obj', String(i)); g.appendChild(hit);
+    drawSolid(g, cx, 356, OBJS[i].up, 38, hot);
+    g.appendChild(text(cx, 390, OBJS[i].name + ' · ' + OBJS[i].pos, '', { size: 14, weight: 800, anchor: 'middle', fill: hot ? TEAL : '#334155' }));
+  }
+  function dirButtons(g) {
+    var defs = [['从上面看', 0], ['从左面看', 1], ['从前面看', 2]];
+    defs.forEach(function (d, i) {
+      var on = state.step === i + 1;
+      segBtn(g, 88 + i * 168, 212, 156, 32, d[0], 'dir', String(d[1]), on, { size: 13 });
+    });
+    g.appendChild(text(600, 233, '也可直接点上方按钮切换观察方向', '', { size: 12.5, fill: '#64748b' }));
+  }
+  function conclusion(g, lines, fill, stroke, tcolor) {
+    g.appendChild(mrect(88, 516, 824, 56, 12, 'bd-white', { fill: fill, stroke: stroke }));
+    lines.forEach(function (ln, i) { g.appendChild(text(108, 539 + i * 21, ln, '', { size: 13.6, weight: 800, fill: tcolor })); });
+  }
+
+  function drawS0(g) {
+    panelTitle(g, '活动 1：摆一摆，认物体（教材 P14 例 2）');
+    dirButtons(g);
+    for (var i = 0; i < 3; i++) columnBack(g, i);
+    /* 视图占位 */
+    for (var j = 0; j < 3; j++) {
+      var cx = CX[j];
+      g.appendChild(svgEl('rect', { x: cx - 62, y: 408, width: 124, height: 80, rx: 10, fill: 'none', stroke: '#cbd5e1', 'stroke-width': 1.6, 'stroke-dasharray': '6 5' }));
+      g.appendChild(text(cx, 453, '待观察', '', { size: 14, weight: 700, anchor: 'middle', fill: '#94a3b8' }));
+    }
+    conclusion(g, ['三个物体都是 4 个小正方体：底层横排 3 个，第 4 个分别叠在左、中、右的上方。', '点一点上方物体可高亮；下一步依次从上面、左面、前面观察。'], '#f0f9ff', '#bae6fd', '#075985');
+  }
+  function drawDir(g, dirIdx) {
+    panelTitle(g, ['活动 2：从上面看（教材 P14 例 2）', '活动 3：从左面看（教材 P14 例 2）', '活动 4：从前面看（教材 P14 例 2）'][dirIdx]);
+    dirButtons(g);
+    var dir = ['top', 'left', 'front'][dirIdx];
+    for (var i = 0; i < 3; i++) {
+      columnBack(g, i);
+      var hot = state.sel === i;
+      drawView(g, CX[i], 450, dir, OBJS[i].up, dir === 'front' ? 38 : 42, hot);
+      var cap = dir === 'top' ? '横排 3 个' : dir === 'left' ? '竖排 2 个' : ['L 形（左高）', 'T 形（中高）', '反 L 形（右高）'][i];
+      g.appendChild(text(CX[i], 506, cap, '', { size: 13.5, weight: 800, anchor: 'middle', fill: hot ? TEAL : '#475569' }));
+    }
+    if (dirIdx === 0) conclusion(g, ['从上面看：三个物体都是横排 3 个正方形，图形相同。', '上层方块在底层正上方，俯视图不新增格子。'], '#f0fdf4', '#86efac', '#166534');
+    else if (dirIdx === 1) conclusion(g, ['从左面看：三个物体都是上下 2 个正方形（竖排），图形相同。', '左右 3 列被压缩，前后只有 1 排、最高 2 层。'], '#f0fdf4', '#86efac', '#166534');
+    else conclusion(g, ['从前面看：上层在左 / 中 / 右，分别是 L、T、反 L 形，三个图形不同。', '汇总：从上面、左面看相同，从前面看不同。'], '#fff7ed', '#fdba74', '#9a3412');
+  }
+
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('2.1 观察物体（二）', '四年级下册 · 第二单元 · 教材第 13–14 页（例 1、例 2 探究）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawS0(g); else drawDir(g, state.step - 1);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#ecfeff', stroke: '#67e8f9', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 625, data.expr, '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: TEAL }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.3, 22.5));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: TEAL }));
+  }
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step], rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    rr.appendChild(text(1270, 142, data.expr, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: TEAL }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: TEAL }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#ecfeff', stroke: '#a5f3fc' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: TEAL }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 14 页例 2 的三个物体与三视图对比。第 13 页例 1“连一连”由学生摆学具、课堂连线；第 14 页“做一做”（叠到 3 层的三个物体）与第 15–16 页练习四保持课堂纸笔完成，不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
+  }
+  function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
+
+  var stepLabel = document.getElementById('step-label'), prevBtn = document.getElementById('step-prev'), nextBtn = document.getElementById('step-next'), checkBtn = document.getElementById('check-btn'), resetBtn = document.getElementById('reset'), readout = document.getElementById('readout');
+  var STEP_NAMES = ['步骤 1/4 · 摆一摆认物体', '步骤 2/4 · 从上面看', '步骤 3/4 · 从左面看', '步骤 4/4 · 从前面看'];
+  function syncControls() { stepLabel.textContent = STEP_NAMES[state.step]; prevBtn.disabled = state.step === 0; nextBtn.disabled = state.step === LAST; readout.textContent = '步骤 ' + (state.step + 1) + '/4 · ' + STEPS[state.step].title; }
+  function gotoStep(i) { state.step = i; render(); }
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) { var i = Number(q.getAttribute('data-quizopt')), si = state.step; state.picks[si] = i; state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad'; render(); return; }
+    var obj = e.target.closest('[data-obj]');
+    if (obj) { state.sel = Number(obj.getAttribute('data-obj')); render(); return; }
+    var u = e.target.closest('[data-ui]');
+    if (u && u.getAttribute('data-ui') === 'dir') { gotoStep(1 + Number(u.getAttribute('data-v'))); }
+  });
+  scene.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt],[data-obj]'); if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () { var si = state.step; if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; } state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad'; render(); readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。'; });
+  resetBtn.addEventListener('click', function () { state = freshState(); render(); readout.textContent = '已重置全部状态。'; });
+  document.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1); else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1); });
+  var backBtn = document.getElementById('back-btn');
+  try { var params = new URLSearchParams(location.search), back = params.get('back'); if (back) { backBtn.hidden = false; backBtn.addEventListener('click', function () { location.href = back; }); } } catch (err) {}
+  try { var hm = (location.hash || '').match(/s(\d)/); if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1)); } catch (err) {}
+  render();
+})();
+</script>
+</body>
+</html>
