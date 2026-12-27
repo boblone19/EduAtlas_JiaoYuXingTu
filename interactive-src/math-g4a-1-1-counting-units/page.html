@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>亿以内数的认识互动课件（四上 1.1）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 220px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .cell { cursor: pointer; }
+  .cell rect { transition: fill .12s, stroke .12s; }
+  .cell:hover rect { stroke-width: 2.8; }
+  .cell text { pointer-events: none; }
+  .kbd { cursor: pointer; }
+  .kbd rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .kbd text { fill: #0f766e; font-size: 16px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .kbd:hover rect { fill: #ccfbf1; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">数</span>
+    <h1>亿以内数的认识</h1>
+    <span class="sub">四年级上册 · 第一单元 万以上数的认识 · 教材第 3–8 页（探究课；做一做等练习保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 1.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 计数器与十进制</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '亿以内数的认识互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb', PURPLE = '#7c3aed';
+  var LEVEL_GEO = '#f5f3ff', LEVEL_WAN = '#eff6ff', LEVEL_GE = '#ecfdf5';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var out = [], lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function ln(g, x1, y1, x2, y2, attrs) {
+    return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, attrs || {})));
+  }
+  function panelTitle(g, s) {
+    g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#0f172a' }));
+  }
+
+  var UNITS9 = ['亿', '千万', '百万', '十万', '万', '千', '百', '十', '个'];
+  var UNIT_FULL = ['亿位', '千万位', '百万位', '十万位', '万位', '千位', '百位', '十位', '个位'];
+
+  function group4(s) {
+    s = String(s).replace(/^0+(?=\d)/, '');
+    if (s === '0' || s === '') return '0';
+    var out = '', n = s.length;
+    for (var i = 0; i < n; i++) {
+      if (i > 0 && (n - i) % 4 === 0) out += ' ';
+      out += s[i];
+    }
+    return out;
+  }
+
+  /* ================= 状态与步骤 ================= */
+  function freshState() {
+    return {
+      step: 0,
+      unit: 4, digits: [0, 0, 0, 0, 9, 0, 0, 0, 0], carry: '现在是 9 万。点“拨一颗珠”，看万位满 10 后怎样进位。',
+      ex: 0, cell: 3,
+      num: '10030040', showWan: false, showGe: false, showFull: false,
+      wi: 0, wvals: [null, null, null, null, null, null, null, null], wsel: 2, wchecked: false, wmsg: '',
+      picks: [null, null, null, null], fbs: [null, null, null, null]
+    };
+  }
+  var state = freshState();
+  var LAST = 3;
+
+  var STEPS = [
+    {
+      title: '活动 1 · 计数器：满十进一',
+      pill: '10 个一万是十万，相邻两个计数单位之间的进率都是 10',
+      desc: '在计数器上一万一万地数：万位拨到 10 颗珠，就把这 10 颗退去，在十万位拨 1 颗——10 个一万是十万。继续数：10 个十万是一百万，10 个一百万是一千万，10 个一千万是一亿。个（一）、十、百、千、万、十万、百万、千万、亿都是计数单位，每相邻两个单位间的进率都是 10，这就是十进制计数法。',
+      tips: '选一个数数单位，反复点“拨一颗珠”，观察满十进一。',
+      expr: '满十进一，进率都是 10',
+      ruleTitle: '计数单位与十进制',
+      rule: '一（个）、十、百、千、万、十万、百万、千万、亿都是计数单位。10 个一是十，10 个十是一百……10 个一千万是一亿；每相邻两个计数单位之间的进率都是 10。',
+      page: '教材第 3 页'
+    },
+    {
+      title: '活动 2 · 数位顺序表与位值',
+      pill: '同一个数字在不同数位上，表示的大小不同',
+      desc: '计数单位按顺序排列，它们所占的位置叫作数位。从右边起每 4 个数位是一级：个位、十位、百位、千位是个级，万位、十万位、百万位、千万位是万级，亿位等是亿级。以 21893095 为例，数字 8 在十万位上，表示 8 个十万，也就是 800000；点一点表中的数字，说出它表示多少。',
+      tips: '切换三个示例数，点击数字格，看它在哪个数位、表示几个几。',
+      expr: '数位不同，位值不同',
+      ruleTitle: '数位、数级与位值',
+      rule: '数位是计数单位所占的位置，如个位、万位、十万位。从右起每 4 个数位为一级：个级、万级、亿级。某一位上是几，就表示有几个这样的计数单位；是 0 表示这一位一个计数单位也没有。',
+      page: '教材第 3 页'
+    },
+    {
+      title: '活动 3 · 读数：先分级，再读万级和个级',
+      pill: '万级按个级的读法读，再加“万”字；每级末尾的 0 不读',
+      desc: '读数前先分级，从高位到低位一级一级地读。万级的数按照个级的读法来读，再在后面加一个“万”字；每级末尾不管有几个 0 都不读，其他数位上有一个 0 或连续几个 0，都只读一个“零”。点选教材例 1、例 2 中的数，分步读万级、读个级，重点观察 0 的读法。',
+      tips: '选一个数，依次点“读万级 / 读个级 / 完整读法”，对照 0 的规则。',
+      expr: '先分级，万级加“万”，0 按规则读',
+      ruleTitle: '含有两级的数怎么读',
+      rule: '1. 先读万级，再读个级。2. 万级的数按个级读法读，再加“万”字。3. 每级末尾的 0 都不读，其他数位上有一个 0 或连续几个 0，都只读一个零。',
+      page: '教材第 5 页'
+    },
+    {
+      title: '活动 4 · 写数：先写万级，空位写 0',
+      pill: '先写万级再写个级，哪一位上一个也没有就写 0',
+      desc: '写含有两级的数时，先写万级，再写个级；哪个数位上一个单位也没有，就在那个数位上写 0 占位。例如“二十三万零一百八十四”，万级写 23，个级是“零一百八十四”，千位上没有单位要写 0，个级写作 0184，合起来是 230184。选一个中文数，在数位表上逐位填写并检查。',
+      tips: '先点格子选中数位，再点数字键；也可点“填入下一位”自动填，最后检查。',
+      expr: '先万级后个级，空位用 0 占位',
+      ruleTitle: '含有两级的数怎么写',
+      rule: '1. 先写万级，再写个级。2. 哪个数位上一个单位也没有，就在那个数位上写 0。写数时同样可以先分级，用 0 补足个级的四位。',
+      page: '教材第 7 页'
+    }
+  ];
+
+  var QUIZ = [
+    { q: '一万一万地数，10 个一万是多少？',
+      opts: ['十万', '一百万', '一千万'], ans: 0,
+      ok: '正确！10 个一万是十万，万位满十要向十万位进一。',
+      bad: '再想一想：一万、二万……九万，再添一万就是十万。' },
+    { q: '在 21893095 中，数字“8”在十万位上，它表示什么？',
+      opts: ['8 个十万', '8 个万', '8 个百万'], ans: 0,
+      ok: '正确！8 在十万位上，表示 8 个十万，即 800000。',
+      bad: '看数位：从右数第 6 位是十万位，这一位上的 8 表示 8 个十万。' },
+    { q: '10030040 正确的读法是？',
+      opts: ['一千零三万零四十', '一千零三万四十', '一千零零三万零四十'], ans: 0,
+      ok: '正确！万级 1003 读“一千零三万”，个级 0040 读“零四十”，连续的 0 只读一个零。',
+      bad: '注意：每级中间连续几个 0 只读一个“零”，个级开头的 0 也要读出来。' },
+    { q: '“二千零四十万零七百”写作？',
+      opts: ['20400700', '2040700', '2040070'], ans: 0,
+      ok: '正确！万级 2040，个级 0700（千位补 0），合起来 20400700。',
+      bad: '先写万级 2040，再写个级 0700；个级要占满四位，千位没有单位写 0。' }
+  ];
+
+  /* ---------- 通用小部件 ---------- */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function uiBtn(g, x, y, w, h, label, attrs, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' });
+    for (var k in attrs) cg.setAttribute(k, attrs[k]);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: opt.rx || 10,
+      fill: opt.fill || GREEN, stroke: opt.stroke || 'none', 'stroke-width': opt.sw || 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '',
+      { size: opt.size || 14, weight: 800, anchor: 'middle', baseline: 'central', fill: opt.fg || '#ffffff' }));
+    g.appendChild(cg);
+    return cg;
+  }
+  function segBtn(g, x, y, w, h, label, ui, v, on, opt) {
+    opt = opt || {};
+    return uiBtn(g, x, y, w, h, label, { 'data-ui': ui, 'data-v': v },
+      { fill: on ? (opt.onFill || GREEN) : '#ffffff', fg: on ? '#fff' : '#334155',
+        stroke: on ? (opt.onFill || GREEN) : '#cbd5e1', size: opt.size || 13 });
+  }
+
+  /* ---------- S0 计数器 ---------- */
+  function drawS0(g) {
+    panelTitle(g, '活动 1：在计数器上一万一万地数（教材 P3）');
+    // 计数器卡
+    g.appendChild(mrect(88, 214, 560, 312, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(108, 238, '计数器（每档最多 9 颗珠，满 10 向高一位进 1）', '', { size: 13.5, weight: 800, fill: '#334155' }));
+    var x0 = 132, gap = 58, rodTop = 256, rodBot = 462;
+    for (var i = 0; i < 9; i++) {
+      var cx = x0 + i * gap;
+      var active = i === state.unit;
+      ln(g, cx, rodTop, cx, rodBot, { stroke: active ? ORANGE : '#94a3b8', 'stroke-width': active ? 4 : 2.6 });
+      // 珠子（自底向上）
+      var n = state.digits[i];
+      for (var b = 0; b < n; b++) {
+        var cy = rodBot - 8 - b * 18;
+        g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 8.6, fill: active ? ORANGE : RED, stroke: '#ffffff', 'stroke-width': 1.4 }));
+      }
+      g.appendChild(text(cx, 486, UNIT_FULL[i], '', { size: 11.5, weight: active ? 800 : 700, anchor: 'middle', fill: active ? ORANGE : '#64748b' }));
+      if (active) g.appendChild(svgEl('rect', { x: cx - 27, y: 492, width: 54, height: 4, rx: 2, fill: ORANGE }));
+    }
+    g.appendChild(text(368, 516, '当前操作档位：' + UNIT_FULL[state.unit] + '（每次拨 1 个' + UNITS9[state.unit] + '）', '',
+      { size: 12.5, weight: 800, anchor: 'middle', fill: ORANGE }));
+
+    // 右控制卡
+    g.appendChild(mrect(668, 214, 244, 312, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(684, 240, '数数单位', '', { size: 13, weight: 800, fill: '#1f2d3d' }));
+    [['万', 4], ['十万', 3], ['百万', 2], ['千万', 1]].forEach(function (u, k) {
+      var bx = 684 + (k % 2) * 112, by = 250 + Math.floor(k / 2) * 40;
+      segBtn(g, bx, by, 104, 32, u[0], 'unit', String(u[1]), state.unit === u[1], { onFill: BLUE, size: 13 });
+    });
+    uiBtn(g, 684, 340, 216, 40, '拨一颗珠（+1 个' + UNITS9[state.unit] + '）', { 'data-ui': 'countadd' },
+      { fill: ORANGE, size: 14 });
+    segBtn(g, 684, 392, 104, 34, '清零', 'countreset', '1', false, { size: 13 });
+    segBtn(g, 796, 392, 104, 34, '设为 9 ' + UNITS9[state.unit], 'countnine', '1', false, { size: 12.5 });
+    g.appendChild(mrect(684, 438, 216, 74, 12, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+    g.appendChild(para(696, 460, state.carry, 192, '', 12.3, 18));
+
+    // 底部当前数条
+    g.appendChild(mrect(88, 538, 824, 40, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(108, 563, '计数器上的数：', '', { size: 14, weight: 800, fill: '#0f766e' }));
+    var numStr = state.digits.join('');
+    g.appendChild(text(232, 563, group4(numStr), '', { size: 18, weight: 800, fill: INK }));
+    g.appendChild(text(896, 563, '每相邻两个计数单位之间的进率都是 10', '', { size: 13, weight: 800, anchor: 'end', fill: GREEN }));
+  }
+
+  /* ---------- S1 数位顺序表 ---------- */
+  var EXAMPLES = [
+    { n: '21893095', focus: 3 },
+    { n: '10030040', focus: 1 },
+    { n: '3026000', focus: 2 }
+  ];
+  function drawS1(g) {
+    panelTitle(g, '活动 2：数位顺序表与每个数字的含义（教材 P3）');
+    EXAMPLES.forEach(function (ex, i) {
+      segBtn(g, 88 + i * 272, 214, 256, 32, ex.n, 'ex', String(i), state.ex === i, { onFill: BLUE, size: 14 });
+    });
+    var ex = EXAMPLES[state.ex];
+    var pad8 = ex.n.padStart(8, '0');
+    // 表格几何
+    var tx = 160, cw = 80, yLevel = 258, yPos = 290, yDigit = 332;
+    // 行标题列
+    g.appendChild(mrect(88, yLevel, 72, 130, 10, 'bd-white', { fill: '#f1f5f9', stroke: '#e2e8f0' }));
+    g.appendChild(text(124, yLevel + 22, '数级', '', { size: 13, weight: 800, anchor: 'middle', fill: '#475569' }));
+    g.appendChild(text(124, yPos + 27, '数位', '', { size: 13, weight: 800, anchor: 'middle', fill: '#475569' }));
+    g.appendChild(text(124, yDigit + 35, '数字', '', { size: 13, weight: 800, anchor: 'middle', fill: '#475569' }));
+    // 数级底色与合并条
+    var levels = [
+      { c0: 0, span: 1, name: '亿级', fill: LEVEL_GEO },
+      { c0: 1, span: 4, name: '万级', fill: LEVEL_WAN },
+      { c0: 5, span: 4, name: '个级', fill: LEVEL_GE }
+    ];
+    levels.forEach(function (lv) {
+      var x = tx + lv.c0 * cw, w = lv.span * cw;
+      g.appendChild(mrect(x, yLevel, w, 32, 0, 'bd-white', { fill: lv.fill, stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+      g.appendChild(text(x + w / 2, yLevel + 21, lv.name, '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#334155' }));
+    });
+    // 数位行 + 数字行（9 列；col0 亿位，示例数均无亿位，数字留空不可点）
+    for (var c = 0; c < 9; c++) {
+      var x = tx + c * cw;
+      g.appendChild(mrect(x, yPos, cw, 42, 0, 'bd-white', { fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+      g.appendChild(text(x + cw / 2, yPos + 27, UNIT_FULL[c], '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#475569' }));
+      var isDigitCol = c >= 1;
+      var d = isDigitCol ? pad8[c - 1] : '';
+      var selected = state.cell === c;
+      var cellG = svgEl('g', { class: 'cell' + (isDigitCol ? '' : ''), 'data-cell': String(c) });
+      cellG.appendChild(svgEl('rect', { x: x, y: yDigit, width: cw, height: 58, fill: selected ? '#fef3c7' : (isDigitCol ? '#ffffff' : '#f8fafc'),
+        stroke: selected ? '#b45309' : '#cbd5e1', 'stroke-width': selected ? 2.6 : 1.2 }));
+      if (isDigitCol) cellG.appendChild(text(x + cw / 2, yDigit + 38, d, '', { size: 26, weight: 800, anchor: 'middle', fill: selected ? '#92400e' : INK }));
+      else cellG.appendChild(text(x + cw / 2, yDigit + 36, '—', '', { size: 18, anchor: 'middle', fill: '#cbd5e1' }));
+      g.appendChild(cellG);
+    }
+    // 位值说明卡
+    var cc = state.cell, dd = cc >= 1 ? pad8[cc - 1] : '0';
+    var unit = UNITS9[cc];
+    var exp = 8 - cc;
+    var val = Number(dd) * Math.pow(10, exp);
+    g.appendChild(mrect(88, 404, 824, 104, 14, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+    g.appendChild(text(108, 430, '位值含义（点击上方数字格切换）', '', { size: 13, weight: 800, fill: '#b45309' }));
+    if (dd === '0') {
+      g.appendChild(text(108, 462, '这个数位上是 0，表示这一位一个计数单位也没有，起占位作用。', '', { size: 18, weight: 800, fill: '#92400e' }));
+      g.appendChild(text(108, 490, '例如 10030040 中，百万位、十万位、千位、百位、个位上的 0 都在占位。', '', { size: 13.5, fill: '#78350f' }));
+    } else {
+      g.appendChild(text(108, 462, '数字 ' + dd + ' 在' + UNIT_FULL[cc] + '上，表示 ' + dd + ' 个' + unit + '，也就是 ' + group4(String(val)) + '。', '', { size: 18, weight: 800, fill: '#92400e' }));
+      g.appendChild(text(108, 490, '同一个数字，所在的数位不同，它表示的大小就不同。', '', { size: 13.5, fill: '#78350f' }));
+    }
+    // 数级知识条
+    g.appendChild(mrect(88, 520, 824, 52, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(108, 542, '数级：从右边起，每 4 个数位是一级。', '', { size: 13.5, weight: 800, fill: GREEN }));
+    g.appendChild(text(108, 563, '个级：个位、十位、百位、千位；万级：万位、十万位、百万位、千万位；亿级：亿位……', '', { size: 12.8, fill: '#334155' }));
+  }
+
+  /* ---------- S2 读数 ---------- */
+  var READS = [
+    { id: '2496', wan: '', ge: '2496', wanRead: '', geRead: '二千四百九十六', full: '二千四百九十六', note: '这个数只有个级，直接按个级的读法读。' },
+    { id: '24960000', wan: '2496', ge: '0000', wanRead: '二千四百九十六万', geRead: '', full: '二千四百九十六万', note: '个级全是 0；每级末尾的 0 都不读。' },
+    { id: '3080000', wan: '0308', ge: '0000', wanRead: '三百零八万', geRead: '', full: '三百零八万', note: '万级读作 308，中间的 0 要读；个级末尾的 0 不读。' },
+    { id: '40500000', wan: '4050', ge: '0000', wanRead: '四千零五十万', geRead: '', full: '四千零五十万', note: '万级中间的 0 要读出来，个级末尾的 0 不读。' },
+    { id: '54621', wan: '0005', ge: '4621', wanRead: '五万', geRead: '四千六百二十一', full: '五万四千六百二十一', note: '先读万级“五万”，再读个级“四千六百二十一”。' },
+    { id: '6407000', wan: '0640', ge: '7000', wanRead: '六百四十万', geRead: '七千', full: '六百四十万七千', note: '万级末尾（万位）的 0 和个级末尾的 0 都不读。' },
+    { id: '10030040', wan: '1003', ge: '0040', wanRead: '一千零三万', geRead: '零四十', full: '一千零三万零四十', note: '每级中间连续几个 0 都只读一个“零”；个级开头的 0 也要读。' }
+  ];
+  function readById(id) { for (var i = 0; i < READS.length; i++) if (READS[i].id === id) return READS[i]; return READS[6]; }
+  function drawS2(g) {
+    panelTitle(g, '活动 3：分级读数——万级加“万”，注意 0（教材 P5 例 1、例 2）');
+    // 选择按钮：例1 四个，例2 三个
+    g.appendChild(text(88, 234, '例 1', '', { size: 13, weight: 800, fill: BLUE }));
+    READS.slice(0, 4).forEach(function (r, i) {
+      segBtn(g, 132 + i * 190, 216, 180, 30, r.id, 'num', r.id, state.num === r.id, { onFill: BLUE, size: 13.5 });
+    });
+    g.appendChild(text(88, 270, '例 2', '', { size: 13, weight: 800, fill: BLUE }));
+    READS.slice(4).forEach(function (r, i) {
+      segBtn(g, 132 + i * 190, 252, 180, 30, r.id, 'num', r.id, state.num === r.id, { onFill: BLUE, size: 13.5 });
+    });
+    var r = readById(state.num);
+    // 数位表 8 列
+    var tx = 120, cw = 92, yLevel = 292, yPos = 318, yDigit = 348;
+    g.appendChild(mrect(tx, yLevel, 4 * cw, 24, 0, 'bd-white', { fill: LEVEL_WAN, stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+    g.appendChild(mrect(tx + 4 * cw, yLevel, 4 * cw, 24, 0, 'bd-white', { fill: LEVEL_GE, stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+    g.appendChild(text(tx + 2 * cw, yLevel + 17, '万级', '', { size: 12.5, weight: 800, anchor: 'middle', fill: '#1d4ed8' }));
+    g.appendChild(text(tx + 6 * cw, yLevel + 17, '个级', '', { size: 12.5, weight: 800, anchor: 'middle', fill: '#047857' }));
+    var pos8 = ['千万位', '百万位', '十万位', '万位', '千位', '百位', '十位', '个位'];
+    for (var c = 0; c < 8; c++) {
+      var x = tx + c * cw;
+      g.appendChild(mrect(x, yPos, cw, 28, 0, 'bd-white', { fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+      g.appendChild(text(x + cw / 2, yPos + 19, pos8[c], '', { size: 11.5, weight: 700, anchor: 'middle', fill: '#64748b' }));
+      var inWan = c < 4;
+      g.appendChild(mrect(x, yDigit, cw, 52, 0, 'bd-white', { fill: inWan ? '#f8fbff' : '#f6fefb', stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+      var ch = '';
+      if (inWan) {
+        var wstr = r.wan;
+        var firstNz = wstr.search(/[1-9]/);
+        if (wstr && firstNz >= 0 && c >= firstNz) ch = wstr[c];
+      } else {
+        ch = r.ge[c - 4];
+      }
+      g.appendChild(text(x + cw / 2, yDigit + 35, ch, '', { size: 25, weight: 800, anchor: 'middle', fill: INK }));
+    }
+    if (state.showGrade) ln(g, tx + 4 * cw, yLevel - 4, tx + 4 * cw, yDigit + 54, { stroke: RED, 'stroke-width': 2, 'stroke-dasharray': '7 5' });
+    // 读数步骤按钮
+    segBtn(g, 120, 412, 140, 32, '读万级', 'rd', 'wan', state.showWan, { onFill: BLUE, size: 13 });
+    segBtn(g, 272, 412, 140, 32, '读个级', 'rd', 'ge', state.showGe, { onFill: BLUE, size: 13 });
+    segBtn(g, 424, 412, 150, 32, '完整读法', 'rd', 'full', state.showFull, { onFill: GREEN, size: 13 });
+    segBtn(g, 600, 412, 150, 32, state.showGrade ? '隐藏分级线' : '显示分级线', 'grade', '1', state.showGrade, { onFill: '#64748b', size: 12.5 });
+    // 读法卡
+    g.appendChild(mrect(88, 450, 824, 128, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(108, 472, '分步读数', '', { size: 12.5, weight: 800, fill: '#475569' }));
+    g.appendChild(text(108, 494, state.showWan ? ('万级：' + (r.wan || '（无）') + '  →  ' + (r.wanRead || '个级的数，没有万级')) : '万级：（点“读万级”）', '',
+      { size: 13.5, weight: 700, fill: state.showWan ? BLUE : '#94a3b8' }));
+    g.appendChild(text(108, 516, state.showGe ? ('个级：' + r.ge + '  →  ' + (r.geRead || '个级全是 0，不读')) : '个级：（点“读个级”）', '',
+      { size: 13.5, weight: 700, fill: state.showGe ? GREEN : '#94a3b8' }));
+    if (state.showFull || (state.showWan && state.showGe)) {
+      g.appendChild(text(108, 540, '读作：' + r.full, '', { size: 18, weight: 800, fill: GREEN }));
+    } else {
+      g.appendChild(text(108, 540, '读作：（读完万级和个级后，点“完整读法”）', '', { size: 13.5, weight: 700, fill: '#94a3b8' }));
+    }
+    g.appendChild(text(108, 564, '提示：' + r.note, '', { size: 11.8, weight: 700, fill: ORANGE }));
+  }
+
+  /* ---------- S3 写数 ---------- */
+  var WRITES = [
+    { cn: '二十三万零一百八十四', ans: '230184', wan: '23', ge: '0184', hint: '先写万级 23；个级“零一百八十四”千位没有，写 0，个级为 0184。' },
+    { cn: '十万二千三百四十五', ans: '102345', wan: '10', ge: '2345', hint: '万级“十万”写作 10；个级 2345，合起来 102345。' },
+    { cn: '三百零二万六千', ans: '3026000', wan: '302', ge: '6000', hint: '万级 302，中间的 0 要写；个级 6000，末尾空位补 0。' },
+    { cn: '二千零四十万零七百', ans: '20400700', wan: '2040', ge: '0700', hint: '万级 2040；个级“零七百”千位没有写 0，个级 0700。' }
+  ];
+  function drawS3(g) {
+    panelTitle(g, '活动 4：按中文写数，空位用 0 占位（教材 P7 例 3）');
+    WRITES.forEach(function (w, i) {
+      segBtn(g, 88 + i * 204, 214, 196, 40, w.cn, 'wnum', String(i), state.wi === i, { onFill: BLUE, size: 12.3 });
+    });
+    var w = WRITES[state.wi];
+    var len = w.ans.length, first = 8 - len;
+    var tx = 120, cw = 92, yLevel = 272, yPos = 298, yDigit = 328;
+    g.appendChild(mrect(tx, yLevel, 4 * cw, 24, 0, 'bd-white', { fill: LEVEL_WAN, stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+    g.appendChild(mrect(tx + 4 * cw, yLevel, 4 * cw, 24, 0, 'bd-white', { fill: LEVEL_GE, stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+    g.appendChild(text(tx + 2 * cw, yLevel + 17, '万级（先写）', '', { size: 12.5, weight: 800, anchor: 'middle', fill: '#1d4ed8' }));
+    g.appendChild(text(tx + 6 * cw, yLevel + 17, '个级（后写，占满四位）', '', { size: 12.5, weight: 800, anchor: 'middle', fill: '#047857' }));
+    var pos8 = ['千万位', '百万位', '十万位', '万位', '千位', '百位', '十位', '个位'];
+    for (var c = 0; c < 8; c++) {
+      var x = tx + c * cw;
+      g.appendChild(mrect(x, yPos, cw, 26, 0, 'bd-white', { fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+      g.appendChild(text(x + cw / 2, yPos + 18, pos8[c], '', { size: 11, weight: 700, anchor: 'middle', fill: '#64748b' }));
+      var applicable = c >= first;
+      var val = state.wvals[c];
+      var sel = state.wsel === c;
+      var cellG = svgEl('g', { class: applicable ? 'cell' : '', 'data-wcell': String(c) });
+      var fill = !applicable ? '#f1f5f9' : (sel ? '#fef3c7' : '#ffffff');
+      var stroke = sel ? '#b45309' : '#cbd5e1';
+      var sw = sel ? 2.6 : 1.2;
+      if (state.wchecked && applicable) {
+        var expect = w.ans[c - first];
+        var ok = String(val) === expect;
+        fill = ok ? '#d1fae5' : '#fee2e2';
+        stroke = ok ? '#0f766e' : '#dc2626';
+        sw = 2;
+      }
+      cellG.appendChild(svgEl('rect', { x: x, y: yDigit, width: cw, height: 54, fill: fill, stroke: stroke, 'stroke-width': sw }));
+      if (!applicable) cellG.appendChild(text(x + cw / 2, yDigit + 34, '—', '', { size: 17, anchor: 'middle', fill: '#cbd5e1' }));
+      else if (val != null) cellG.appendChild(text(x + cw / 2, yDigit + 37, String(val), '', { size: 25, weight: 800, anchor: 'middle', fill: INK }));
+      else cellG.appendChild(text(x + cw / 2, yDigit + 36, '?', '', { size: 20, weight: 800, anchor: 'middle', fill: '#cbd5e1' }));
+      g.appendChild(cellG);
+    }
+    // 数字键盘
+    for (var d = 0; d <= 9; d++) {
+      var kx = 120 + d * 72;
+      var kg = svgEl('g', { class: 'kbd', 'data-kbd': String(d) });
+      kg.appendChild(svgEl('rect', { x: kx, y: 396, width: 64, height: 36, rx: 9 }));
+      kg.appendChild(text(kx + 32, 415, String(d), '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+      g.appendChild(kg);
+    }
+    segBtn(g, 120, 446, 150, 34, '填入下一位', 'wauto', '1', true, { onFill: ORANGE, size: 13 });
+    segBtn(g, 282, 446, 100, 34, '清空', 'wclear', '1', false, { size: 13 });
+    segBtn(g, 394, 446, 100, 34, '检查', 'wcheck', '1', false, { size: 13 });
+    // 提示/结果卡
+    g.appendChild(mrect(88, 492, 824, 80, 14, 'bd-white', { fill: state.wchecked ? (state.wmsg.indexOf('正确') >= 0 ? '#f0fdfa' : '#fef2f2') : '#f8fafc',
+      stroke: state.wchecked ? (state.wmsg.indexOf('正确') >= 0 ? '#5eead4' : '#fca5a5') : '#e2e8f0' }));
+    g.appendChild(text(108, 516, '写法提示', '', { size: 12.5, weight: 800, fill: '#475569' }));
+    g.appendChild(para(108, 538, w.hint, 784, '', 13.2, 19));
+    if (state.wmsg) g.appendChild(text(896, 516, state.wmsg, '', { size: 13, weight: 800, anchor: 'end',
+      fill: state.wmsg.indexOf('正确') >= 0 ? GREEN : RED }));
+  }
+
+  /* ================= 左卡分发 ================= */
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('1.1 亿以内数的认识', '四年级上册 · 第一单元 万以上数的认识 · 教材第 3–8 页（探究课）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawS0(g);
+    else if (state.step === 1) drawS1(g);
+    else if (state.step === 2) drawS2(g);
+    else drawS3(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 625, data.expr, '', { size: 19, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.5, 23));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ================= 右卡 ================= */
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    rr.appendChild(text(1270, 142, data.expr, '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14.2, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) {
+      var ok = fb === 'ok';
+      var fbGroup = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19);
+      var fbTexts = fbGroup.querySelectorAll('text');
+      for (var fi = 0; fi < fbTexts.length; fi++) fbTexts[fi].setAttribute('fill', ok ? GREEN : RED);
+      rr.appendChild(fbGroup);
+    }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 3、5、7 页新授内容（计数单位与数位、读数法则、写数法则）。第 4、6、8 页“做一做”、第 8 页“你知道吗·1 亿有多大”等在课堂与纸笔完成，本课件不做练习闯关；内容拓展“最大与最小”仍走册内 addl-print。', 492, 'bd-text', 12.6, 18.2));
+  }
+
+  function render() {
+    while (view.firstChild) view.removeChild(view.firstChild);
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+
+  /* ================= 控件 ================= */
+  var stepLabel = document.getElementById('step-label');
+  var prevBtn = document.getElementById('step-prev');
+  var nextBtn = document.getElementById('step-next');
+  var checkBtn = document.getElementById('check-btn');
+  var resetBtn = document.getElementById('reset');
+  var readout = document.getElementById('readout');
+
+  var STEP_NAMES = [
+    '步骤 1/4 · 计数器与十进制', '步骤 2/4 · 数位顺序表与位值',
+    '步骤 3/4 · 读数法则', '步骤 4/4 · 写数法则'
+  ];
+  function syncControls() {
+    stepLabel.textContent = STEP_NAMES[state.step];
+    prevBtn.disabled = (state.step === 0);
+    nextBtn.disabled = (state.step === LAST);
+    readout.textContent = '步骤 ' + (state.step + 1) + '/4 · ' + STEPS[state.step].title;
+  }
+  function gotoStep(i) { state.step = i; render(); }
+
+  function addCount() {
+    var u = state.unit;
+    state.digits[u] += 1;
+    var fromName = UNITS9[u];
+    var carried = false;
+    while (state.digits[u] >= 10 && u > 0) {
+      state.digits[u] = 0;
+      u -= 1;
+      state.digits[u] += 1;
+      carried = true;
+    }
+    if (carried) state.carry = '满十进一：10 个' + fromName + '是 1 个' + UNITS9[u] + '，高一位拨 1 颗珠。';
+    else state.carry = '当前 ' + UNIT_FULL[state.unit] + '有 ' + state.digits[state.unit] + ' 颗珠，再拨 1 颗。';
+  }
+  function resetWrite(wi) {
+    state.wi = wi;
+    var len = WRITES[wi].ans.length;
+    state.wvals = [null, null, null, null, null, null, null, null];
+    state.wsel = 8 - len;
+    state.wchecked = false;
+    state.wmsg = '';
+  }
+  function fillWriteDigit(d) {
+    var w = WRITES[state.wi], first = 8 - w.ans.length;
+    if (state.wsel == null || state.wsel < first) state.wsel = first;
+    state.wvals[state.wsel] = d;
+    state.wchecked = false;
+    state.wmsg = '';
+    var next = state.wsel + 1;
+    if (next < 8 && next >= first) state.wsel = next;
+  }
+  function autoFillOne() {
+    var w = WRITES[state.wi], first = 8 - w.ans.length;
+    var target = -1;
+    for (var c = first; c < 8; c++) if (state.wvals[c] == null) { target = c; break; }
+    if (target < 0) { state.wmsg = '已经填完，请点“检查”。'; return; }
+    state.wsel = target;
+    state.wvals[target] = Number(w.ans[target - first]);
+    state.wchecked = false;
+    state.wmsg = '';
+    if (target + 1 < 8) state.wsel = target + 1;
+  }
+  function checkWrite() {
+    var w = WRITES[state.wi], first = 8 - w.ans.length;
+    var missing = 0, wrong = 0;
+    for (var c = first; c < 8; c++) {
+      if (state.wvals[c] == null) missing++;
+      else if (String(state.wvals[c]) !== w.ans[c - first]) wrong++;
+    }
+    state.wchecked = true;
+    if (missing === 0 && wrong === 0) state.wmsg = '正确！写作 ' + w.ans;
+    else if (missing > 0) state.wmsg = '还有 ' + missing + ' 位没填（注意空位写 0）';
+    else state.wmsg = '有 ' + wrong + ' 位不正确，红色格再改改';
+  }
+
+  function handleUi(ui, v) {
+    if (ui === 'unit') { state.unit = Number(v); state.carry = '已切换到' + UNIT_FULL[state.unit] + '，点“拨一颗珠”开始。'; }
+    else if (ui === 'countadd') { addCount(); }
+    else if (ui === 'countreset') { state.digits = [0, 0, 0, 0, 0, 0, 0, 0, 0]; state.carry = '已清零，从 0 开始一万一万地数。'; }
+    else if (ui === 'countnine') { state.digits = [0, 0, 0, 0, 0, 0, 0, 0, 0]; state.digits[state.unit] = 9; state.carry = '已设为 9 个' + UNITS9[state.unit] + '，再拨 1 颗就满十进一。'; }
+    else if (ui === 'ex') { state.ex = Number(v); state.cell = EXAMPLES[state.ex].focus; }
+    else if (ui === 'num') { state.num = v; state.showWan = false; state.showGe = false; state.showFull = false; }
+    else if (ui === 'rd') {
+      if (v === 'wan') state.showWan = !state.showWan;
+      else if (v === 'ge') state.showGe = !state.showGe;
+      else if (v === 'full') state.showFull = !state.showFull;
+    } else if (ui === 'grade') { state.showGrade = !state.showGrade; }
+    else if (ui === 'wnum') { resetWrite(Number(v)); }
+    else if (ui === 'wauto') { autoFillOne(); }
+    else if (ui === 'wclear') { resetWrite(state.wi); }
+    else if (ui === 'wcheck') { checkWrite(); }
+    render();
+  }
+
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) {
+      var i = Number(q.getAttribute('data-quizopt'));
+      var si = state.step;
+      state.picks[si] = i;
+      state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad';
+      render();
+      return;
+    }
+    var wc = e.target.closest('[data-wcell]');
+    if (wc) {
+      var c = Number(wc.getAttribute('data-wcell'));
+      var w = WRITES[state.wi], first = 8 - w.ans.length;
+      if (c >= first) { state.wsel = c; state.wchecked = false; render(); }
+      return;
+    }
+    var kd = e.target.closest('[data-kbd]');
+    if (kd) { fillWriteDigit(Number(kd.getAttribute('data-kbd'))); render(); return; }
+    var ce = e.target.closest('[data-cell]');
+    if (ce) {
+      var cc = Number(ce.getAttribute('data-cell'));
+      if (cc >= 1) { state.cell = cc; render(); }
+      return;
+    }
+    var u = e.target.closest('[data-ui]');
+    if (u) handleUi(u.getAttribute('data-ui'), u.getAttribute('data-v'));
+  });
+  scene.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt],[data-cell],[data-wcell],[data-kbd]');
+      if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+    }
+  });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () {
+    var si = state.step;
+    if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; }
+    state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad';
+    render();
+    readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。';
+  });
+  resetBtn.addEventListener('click', function () {
+    state = freshState();
+    render();
+    readout.textContent = '已重置全部状态。';
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1);
+    else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1);
+  });
+
+  var backBtn = document.getElementById('back-btn');
+  try {
+    var params = new URLSearchParams(location.search);
+    var back = params.get('back');
+    if (back) {
+      backBtn.hidden = false;
+      backBtn.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 无 URLSearchParams 时隐藏返回 */ }
+
+  try {
+    var hm = (location.hash || '').match(/s(\d)/);
+    if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1));
+  } catch (err) {}
+
+  render();
+})();
+</script>
+</body>
+</html>
