@@ -391,6 +391,9 @@ def _gchar(font, gid, u):
             return "∪"
         if gid == 56:
             return "U"
+        # 选择性必修一第 1 章的撇号（A′B′C′D′）：ToUnicode 报成 U+FFFD，字形是撇
+        if gid == 260:
+            return "\u2032"
     # 第 5 章三角函数图的 π：SymbolMT 子集把 gid1 的 ToUnicode 报成 176（°），
     # 实际字形是圆周率 pai（p176/p211/p217/p239/p244 共 9 处，逐处裁图核对过全是 π）
     if "SymbolMT" in font and gid == 1 and u == 176:
@@ -1191,7 +1194,9 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
                 txs = sp["origin"][0]
                 anchor = ""
                 if len(t) == 1 and (sp["font"].startswith("HYa6gj-GBK-EUC-H2")
-                                    or sp["font"].startswith("AdobeSongStd")):
+                                    or sp["font"].startswith("AdobeSongStd")) \
+                        and t != "\u2032":
+                    # 撇号 A′ 不居中：它的框是从字母右肩起算的，居中会顶出一道缝
                     txs = (sx0 + sx1) / 2.0
                     anchor = ' text-anchor="middle"'
                 if rot:
@@ -1254,8 +1259,13 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
                 continue
             fs = tr["size"] / 2.7 if n3 else tr["size"]
             fam = CJK if "\u4e00" <= g <= "\u9fff" else LAT
+            tx, ty = org[0], org[1]
+            if g == "\u2032":
+                # 撇号在原 PDF 里是华文的窄字形，换 Times 后左边缘bearing偏大，
+                # 落原位会在 A 与 ′ 之间空出一道；贴回字母右肩
+                tx -= 1.6
             txt.append('<text x="%.2f" y="%.2f" font-size="%.2f" font-family="%s" fill="%s">%s</text>'
-                       % (org[0], org[1], fs, fam, _hexc(tr.get("color") or (0, 0, 0)),
+                       % (tx, ty, fs, fam, _hexc(tr.get("color") or (0, 0, 0)),
                           g.replace("&", "&amp;").replace("<", "&lt;")))
             print("   补字 %s: %r" % (old, g))
     for ent in PUNCT.get(old, ()):
