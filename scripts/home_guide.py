@@ -1003,8 +1003,12 @@ def _book_tabs(book_href, subj_block, cards) -> tuple[str, list, list]:
             part.append(tail_notes)
         panels.append('<div class="panel" role="tabpanel" id="pn-%s" aria-labelledby="tb-%s"%s>%s</div>'
                       % (subj, subj, "" if on else " hidden", "".join(part)))
-    html = ('<div class="tabs" role="tablist" aria-label="按科目看册表">%s</div>%s'
-            % ("".join(btns), "".join(panels)))
+    # 深链锚点放在页签条**前面**，不放 panel 里：`#books-chn` 这种地址是给「直接落到这一科」用的，
+    # 落在页签行上，页签条仍在视口里（放 panel 里会被滚出视口，只剩册表，看不出还能切科）。
+    # 一个科一个空锚、都同处一行，不占位；`data/subjects.json` 的卡片与 check_subjects 都查这个 id。
+    anchors = "".join('<a id="books-%s"></a>' % g["subj"] for g in groups)
+    html = ('%s<div class="tabs" role="tablist" aria-label="按科目看册表">%s</div>%s'
+            % (anchors, "".join(btns), "".join(panels)))
     return html, groups, prim_names, jr_names, hs_names
 
 
