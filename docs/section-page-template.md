@@ -592,3 +592,22 @@
 
 **要把下一册也这样做，按 `docs/migrate-legacy-book.md`（迁移操作清单）跑**：那份是步骤 + 命令 + 验收 + 坑，
 本节只留规则与原因。
+
+## 11. 基础样式外链：`_base.css`
+
+一页 33–37KB 的基础样式（`section_page.css` + `section_toc.css` + 学科补丁）原来每页内联一遍。
+现在改为按**学科目录 + 学段**放一份外链文件，节页只留 `<link rel="stylesheet" href="../_base.css">`。
+
+- 开关在内容层：`data/sections/<book>.json` 顶层写 `"ext_css": true`；没写这一条的册产物一个字节都不变。
+- `section_page.py` 的 `build()` 里 `css_base` 落到 `out_dir.parent / "_base.css"`，即
+  `output/web/<prim|jr>/<学科>/_base.css`。同一学段的本科各册共用一份，内容相同（`PATCHES` 同一个补丁）。
+- 内容层专用样式（`TL_CSS` / `READ_CSS` / `MK_CSS` / `TX_CSS`、音频 CSS）仍旧内联在页内 `<style>` 里：
+  它们按册/按节不同，外链反而失效。
+- 代价：单个 html 拷走会掉样式。要单页分发，就把它上一级的 `_base.css` 一起带上。
+
+已接入：小学语文 12 册、小学数学 12 册、初中数学 8 册（含 `math-g9b-hn` 借册）、初中语文 6 册。
+小学英语（`en-*`）、高中数学（`math-a-*`）、高中语文（`chn-a-*`）尚未接入——它们正在并发改造中，
+等那条线收尾后再按同一开关接入。
+
+实测（26 册 969 个 html）：127.0 MB → 109.7 MB，-17.3 MB（-13.6%）；小学数学单页 42.4 KB → 5.5 KB。
+单元页 `*-u*.html`、`addl-print.html` 走的是另一套模板，本轮不动。
