@@ -52,6 +52,17 @@ FIX = {
     "\u1f46": "(",
     "\u1f4a": ",",
     "\u1f47": ")",
+    "\u0102": "\u0100",          # Ă/Ā：7.3-8 共轭复数标注「Z̄Ā」里的 Ā
+}
+
+# 书版字体（FZSSJW/CID）里的全角括号与逗号在 ToUnicode 里是**空格**，位置留着、字没了：
+# 第 7 章 4 个「Z(…)」标注就丢成了「Z₁ 4 3」。这里按原件 origin 逐条补回（坐标实测，
+# 来自 `get_text("rawdict")` 里那几个 9pt 空格 span 的 origin；顺序恒为 ( 、 , 、 ) ）。
+PUNCT = {
+    "f72x1.png": [(251.21, 101.68, "("), (259.60, 102.10, ","), (271.42, 101.68, ")"),
+                  (321.10, 132.10, "("), (330.29, 132.52, ","), (341.31, 132.10, ")")],
+    "h714.png": [(245.33, 173.50, "("), (254.59, 173.55, ","), (269.92, 173.50, ")"),
+                 (242.84, 77.30, "("), (252.10, 77.38, ","), (265.20, 77.30, ")")],
 }
 
 SRC = Path(__file__).with_name("build_hs_pages.py")
@@ -168,14 +179,42 @@ def _env():
 
 def ch6():
     """扫 build_hs_pages.py，取第 6 章每张图的 (page, rect, 旧名, pad, clean, 图注)。"""
-    out, txt = [], SRC.read_text(encoding="utf-8")
-    for ln in txt.split("\n"):
+    before = len(_CALLS)
+    for ln in SRC.read_text(encoding="utf-8").split("\n"):
         m = CALL.search(ln)
         if not m:
             continue
         pg, x0, y0, x1, y1, old, tail = m.groups()
         pad = re.search(r'pad=(\d+)', tail)
         cap = re.match(r',\s*"([^"]*)"', tail)
+        _CALLS.append({"page": int(pg), "rect": (float(x0), float(y0), float(x1), float(y1)),
+                       "old": old, "pad": int(pad.group(1)) if pad else 6,
+                       "clean": "clean=True" in tail,
+                       "cap": cap.group(1) if cap and re.match(r'^(图|（)', cap.group(1)) else "",
+                       "svg": "s" + old[1:].rsplit(".", 1)[0] + ".svg"
+                              if old[0] == "f" else old.rsplit(".", 1)[0] + ".svg"})
+    return _CALLS[before:]
+
+
+def chap(n):
+    """通用版：取第 n 章里 `_side2/_crop(page, (x0,y0,x1,y1), "h<n>xx.png"…)` 这类调用。
+
+    第 6 章那 100 多张是靠 ch6() 的 `[fh]6` 正则攒的；7 章以后的名字是 h7xx，通用化的正则
+    按章号收，免得每章再改一遍常量。
+    """
+    pat = re.compile(r'\((\d{1,3}),\s*\(\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),'
+                     r'\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)\s*\),\s*"([fh]%d[^"]+\.(?:png|webp))"(.*)$'
+                     % n)
+    out = []
+    for ln in SRC.read_text(encoding="utf-8").split("\n"):
+        m = pat.search(ln)
+        if not m:
+            continue
+        pg, x0, y0, x1, y1, old, tail = m.groups()
+        pad = re.search(r'pad=(\d+)', tail)
+        cap = re.match(r',\s*"([^"]*)"', tail)
+        if any(e["old"] == old for e in out):
+            continue
         out.append({"page": int(pg), "rect": (float(x0), float(y0), float(x1), float(y1)),
                     "old": old, "pad": int(pad.group(1)) if pad else 6,
                     "clean": "clean=True" in tail,
@@ -183,6 +222,9 @@ def ch6():
                     "svg": "s" + old[1:].rsplit(".", 1)[0] + ".svg"
                            if old[0] == "f" else old.rsplit(".", 1)[0] + ".svg"})
     return out
+
+
+_CALLS = []
 
 
 # 6.3 练习里那几张（x63q…）和 6.4 的经纬仪照片，也是 _side2 按确定矩形切的，只是名字不带 f/h
@@ -450,6 +492,9 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
                                   t.replace("&", "&amp;").replace("<", "&lt;")))
     if dropped and old:
         print("   丢弃文字 %s: %s" % (old, dropped))
+    for px, py, ch in PUNCT.get(old, ()):
+        txt.append('<text x="%.2f" y="%.2f" font-size="9" font-family="%s" fill="#231f20">%s</text>'
+                   % (px, py, LAT, ch))
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" aria-label="%s">'
            '<rect width="%d" height="%d" fill="#fff"/>'
            '<g transform="translate(%.1f,%.1f) scale(3)">%s%s</g></svg>'
@@ -471,7 +516,10 @@ def main() -> None:
             (IMG / name).write_text(svg, encoding="utf-8")
             print("%-10s %6d B" % (name, len(svg.encode("utf-8"))))
     n = 0
-    todo = [e for e in ch6() if e["old"][0] != "h"] + extra() + figs()
+    if "--ch" in sys.argv:
+        todo = chap(int(sys.argv[sys.argv.index("--ch") + 1]))
+    else:
+        todo = [e for e in ch6() if e["old"][0] != "h"] + extra() + figs()
     for e in todo:
         if only and only not in e["old"]:
             continue

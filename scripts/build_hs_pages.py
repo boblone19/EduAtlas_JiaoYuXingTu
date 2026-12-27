@@ -145,6 +145,23 @@ SVG_SWAP = {
     "x63q1.png": "x63q1.svg",
     "x63q11.png": "x63q11.svg",
     "x63q15.png": "x63q15.svg",
+    "h712.png": "h712.svg",
+    "h713.png": "h713.svg",
+    "h714.png": "h714.svg",
+    "h715.png": "h715.svg",
+    "h71q1.png": "h71q1.svg",
+    "h731.png": "h731.svg",
+    "h732.png": "h732.svg",
+    "h733.png": "h733.svg",
+    "h734.png": "h734.svg",
+    "h735.png": "h735.svg",
+    "h736.png": "h736.svg",
+    "h737.png": "h737.svg",
+    "h738.png": "h738.svg",
+    "h73q9.png": "h73q9.svg",
+    "h73q10.png": "h73q10.svg",
+    "f72x1.png": "s72x1.svg",
+    "f72x2.png": "s72x2.svg",
 }
 
 # ── 册注册表 ────────────────────────────────────────────────────────────────
@@ -458,6 +475,13 @@ SUB_TITLES = {
     "6.4.1": "平面几何中的向量方法",
     "6.4.2": "向量在物理中的应用举例",
     "6.4.3": "余弦定理、正弦定理",
+    # 第 7 章（复数）：同样是书版标题字，名字形如 h711h（＝7.1.1，尾字 h 表示标题条）
+    "7.1.1": "数系的扩充和复数的概念",
+    "7.1.2": "复数的几何意义",
+    "7.2.1": "复数的加、减运算及其几何意义",
+    "7.2.2": "复数的乘、除运算",
+    "7.3.1": "复数的三角表示式",
+    "7.3.2": "复数乘、除运算的三角表示及其几何意义",
 }
 
 
@@ -26104,11 +26128,14 @@ def _h2crop(page, rect, name):
     可选中、可搜索，也省掉 15 张横条图；名字形如 h611（＝6.1.1）时按位拆出编号去查表。
     """
     stem = name.rsplit(".", 1)[0]
+    num = None
     if len(stem) == 4 and stem[0] == "h" and stem[1:].isdigit():
-        num = ".".join(stem[1:])
-        if num in SUB_TITLES:
-            return '<h2 class="sub"><span class="num">%s</span>%s</h2>' % (
-                num, esc(SUB_TITLES[num]))
+        num = ".".join(stem[1:])                     # h611 → 6.1.1
+    elif len(stem) == 5 and stem[0] == "h" and stem[4] == "h" and stem[1:4].isdigit():
+        num = ".".join(stem[1:4])                    # h711h → 7.1.1（尾字 h＝标题条）
+    if num and num in SUB_TITLES:
+        return '<h2 class="sub"><span class="num">%s</span>%s</h2>' % (
+            num, esc(SUB_TITLES[num]))
     src = _crop(page, rect, name, pad=2)
     return '<h2 class="sub"><img class="h2img" src="%s" alt="小节标题"></h2>' % src
 
@@ -31918,7 +31945,7 @@ def _reshape_73(blocks):
 
         # ── p93&nbsp;7.3.2 乘、除运算的三角表示 ────────────────────────────
         if i == 46:
-            raw('<h2 class="sub"><img class="h2img" style="height:36px" src="img/h732h.png" alt="7.3.2 复数乘、除运算的三角表示及其几何意义"></h2>')
+            raw('<h2 class="sub"><span class="num">7.3.2</span>复数乘、除运算的三角表示及其几何意义</h2>')
             continue
         if i == 47:
             para("前面，我们研究了复数代数形式的乘、除运算，下面我们利用复数的三角表示研究"
