@@ -566,6 +566,11 @@ SVG_SWAP = {
     "s14a.png": "s14a.svg",            # 全章知识结构图
     "s14b.png": "s14b.svg",            # 雪花分形 4 阶段
     # 14.1 的 s141b（十个月相照片）判 C；14.sum 的 s14c（渐变球堆）保留位图
+
+    # ── 第 15 章 一元函数的导数及其应用（15.1–15.2.1，p69–80）：这几张走 _crop/tint，
+    #    只在 SVG_SWAP 里换名；15.3 与 15.sum 是手写页，页面直接写 img/xxx.svg
+    "s511b.png": "s511b.svg", "s512c.png": "s512c.svg", "s512d.png": "s512d.svg", "s512e.png": "s512e.svg", "s512f.png": "s512f.svg", "s512g.png": "s512g.svg", "s512q2.png": "s512q2.svg",
+    "s512q5.png": "s512q5.svg", "s512q6.png": "s512q6.svg", "s512q10.png": "s512q10.svg", "s521a.png": "s521a.svg", "s521b.png": "s521b.svg", "s521c.png": "s521c.svg", "s521d.png": "s521d.svg",
 }
 
 # ── 册注册表 ────────────────────────────────────────────────────────────────
@@ -35797,7 +35802,7 @@ def _reshape1511b2(blocks):
     def crop_tint(page, rect, name, tint=None):
         """按页坐标裁一张图；`tint` 是框底色，把图里框底色刷成它（图 5.1-2 用）。"""
         src = _crop(page, rect, name, pad=0)
-        if tint:
+        if tint and not str(src).endswith(".svg"):
             from PIL import Image
             p = _pick(name)
             im = Image.open(p).convert("RGB")
@@ -36161,6 +36166,8 @@ def _reshape1512b2(blocks):
     def tint(page, rect, name, color):
         """裁图后把底色刷成所在框的底色（图 5.1-3 在米黄思考框里）。"""
         src = _crop(page, rect, name, pad=0)
+        if str(src).endswith(".svg"):
+            return src          # 已转矢量：底色由 SVG 自带，不能再拿 PIL 刷
         from PIL import Image
         p = _pick(name)
         im = Image.open(p).convert("RGB")

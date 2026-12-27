@@ -14203,6 +14203,32 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
     2 svg + 1 webp，缺图 0）。9 张旧 webp 零引用，备份到 `E:\Temp\eduatlas-img-analysis\ch14-img-backup\` 后删除。
   - 闸门：236 页 / 1004 引用 / 坏图 0（png 83 / webp 187 / svg 734）。
 
+- **D-585 选择性必修二第 15 章「一元函数的导数及其应用」41 张插图收口：40 张转 SVG，1 张留位图**（2026-12-27）
+  - **范围**：15.1.1 变化率问题（p64–69）、15.1.2 导数的概念及其几何意义（p69–76）、
+    15.2.1 基本初等函数的导数（p77–80）、15.3.1 函数的单调性（p89–94）、
+    15.3.2 函数的极值与最大（小）值（p94–104）、15.sum（p107–109）。15.2.2/15.2.3 两节无插图。
+  - **判类**：`s532o`（第 10 题：绘图软件的网格底 + 参数面板截图）判 C 保留位图；其余 40 张
+    （h–t／v–t 曲线、切线族、y=xᵃ 幂函数族、f′(x) 符号图、极值图、总复习 5 个小图与全章知识结构图）
+    按原矢量转 SVG。
+  - **本章与前几章结构不同**：15.3 与 15.sum 是**手写页**（`_reshape1531b2` 等函数里直接写
+    `img/s531a.png`），源码里既没有页号也没有 rect。为此新增 `E:\Temp\locate.py`（已并入
+    `locate15.py`）：把旧位图当模板，先按节页段做 2×/4× 两档多尺度匹配定位到页与矩形，再登记进
+    `rip11.py` 的 `OVER`。模板采样率与页面光栅不一致，`_window` 认不上，这批一律走「rect + 墨迹 bbox」，
+    pad 4。
+  - **`figc/fig` 的换图不需要 SVG_SWAP**：手写页写的是 `img/xxx.png`，`_retarget()` 按
+    「同名 .webp → .svg → .png」顺序落地，删掉旧 webp 后自动指向 .svg。15.1–15.2.1 那 14 张走
+    `_crop()/tint()`，才补了 14 条 `SVG_SWAP`；同时给 `crop_tint`/`tint` 加 `src.endswith(".svg")`
+    短路，否则它们会拿 PIL 去开 SVG 刷底色而报错。
+  - **`s15a`（第 15 章小结全章知识结构图）整图重排**：原文全是 `FZFSJW--GB1-0-GBK-EUC` 造字乱码、
+    且所有子框文字**竖排**，rip 只落得一两个字符。按 12 个框（含 4 个虚线框：平均速度/瞬时速度/
+    割线斜率/切线斜率，2 个双列框：基本初等函数的导数公式、函数的极值与最大（小）值）+ 框外
+    「抽象」二字，用 `flowfix.py` 的 `spec_15a.json` 逐列重排真字（一列一字，靠 rect 居中竖排）。
+  - **两张位图窗口收紧**：`s532f`（p97）与 `s532m`（p103）的模板框把上方正文行框进来了，重取时
+    y0 下移到 600 / 136。
+  - 接线：15.1.1–15.3.2 与 15.sum 共 8 页重建，逐页核 `<img>` 可落地（40 svg + 1 webp，缺图 0）。
+    40 张旧 webp 零引用，备份到 `E:\Temp\eduatlas-img-analysis\ch15-img-backup\` 后删除。
+  - 闸门：236 页 / 1004 引用 / 坏图 0（png 83 / webp 147 / svg 774）。
+
 - **D-100 双栏注释按栏拆开，纯页码的 note 块直接丢弃**（2026-12-26）
   - **背景**：7 节（三下 2.1、四上 4.2/7.4、四下 6.1、六上 2.1 等）的注释在教材上排成
     左右两栏。`pages_text` 按 y 合行，同一 y 的左右两栏被并成一行，读出来是「①本文选自
@@ -14598,3 +14624,16 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 - **接入**：`data/sections/math-g5b.json` 在 6.r 两个 fig（P102/P103）后插 `kind=interactive` 块（blocks index 2，indent=1/LF/尾换行/按 src 幂等，round-trip 断言无噪声）；`math-g5b-6-r.html` 在唯一 `<p class="figcap">教材第 103 页</p>` 后字节补丁蓝色 `.widget-card`（share-2 节点网络图标，按原 CRLF 自适应，不跑 `section_page.py` 重建，避免 Windows CRLF/模板尾多空行与未提交语文改动）；派生桥 `data/derived/math/math-g5b/section_links.json` 的 6.r pages 仍为 [102,103]，无需改。
 - **验收**：`verify_widget_6r.py` 18 项 PASS（块顺序/src、入口卡位于 P103 图注后、本地引用 0 missing、成品 0 img/0 script src/0 外链、派生桥页码）；Chrome 全新 udd 截 13 态（两幕各 4 步＋答对/答错＋成品首态）目检通过，答错同时红选错误项并青高亮正确项；6-r 节页 1600 宽切片确认入口卡落在 P103 原页后、单元 nav 前。提交 `0c9a5329`（4 路径，纯增量：JSON +7、HTML +1、源与成品各新增）。
 - **后续**：g5b 互动待办剩 7.1/7.2/8.1（7.3、9.1 亦为整页图占位，是否先做节页语义化再互动待定，未授权勿扩展）；习题/练习/addl 一律静态，仅做 SVG/WebP 性能改造。
+
+
+## D-584 小学英语配套音频嵌入：节页板块级 + 单元页附录级，64 kbps 不进 git（2026-12-27）
+
+- **触发**：用户要求「每个课时都有对应音频，怎么嵌入最合适」。素材实测：`raw_material/elementary-school/english/audio_人教版` 550 mp3 / 790 MB、`audio_湘少版` 151 mp3 / 578 MB，**16 册只有 12 册有音频**（缺 PEP 五下/六下 `en-rm-g5b`/`en-rm-g6b` 与湘少 `en-g5b`/`en-g6b`）。
+- **用户三点拍板（2026-12-27）**：① 转 64 kbps；② 同一课多份拷贝按「同组里文件最大且整套齐全」选；③ 音频不进 git，加 ignore。
+- **粒度分治（不强行统一）**：人教到「课时 × 板块」（A/B/C、Revision 的 B/D、`Unit N Vocabulary`）→ 挂节页；湘少到「整单元一条」+ 附录（`Let's Know More`/`Assessment I–III`/`Songs`/`Vocabulary`/`Word List`/`Structures`/`Alphabet`/`Classroom Language`）→ 单元录音进节页（本单元任何一节都能听），附录按印刷页归单元页。
+- **认领口径**：`scripts/en_audio_map.py` 归一化两套命名体例（人教同册常 2–3 套并存、550 文件归一化后仅 403 组内容；湘少 P 版/无 P 版同录音 + `…C.mp3.mp3` 脏名）→ 每册选覆盖 key 最多的体例作主套、主套内同 key 取体积最大、缺的再从副套补；主套只剩「A」「B 2」这类丢板块名的标签时到副套借标签、音频本体仍取主套。落 `data/derived/en/<book>/audio_map.json`，带 `scope`(sec/unit/vocab/apx) 控制能否漂到节页。
+- **转码与落盘**：`scripts/en_audio_build.py`，ffmpeg 用 `imageio-ffmpeg` 自带二进制（`pip install imageio-ffmpeg`，不装系统 ffmpeg）；语音 64 kbps/单声道/22.05 kHz，歌曲类 64 kbps 立体声；落 `output/web/prim/en/<book>/audio/` 扁平、命名 `u1-l1-a.mp3` 式；时长回填 map 且幂等。
+- **入口纪律**：`.gitignore` 加 `/output/web/prim/en/*/audio/`；重建 = `en_audio_map.py` + `en_audio_build.py` 两条命令。
+- **渲染**：`section_page.py` 出 `audio_card()`（h1 下 meta 之后）+ `section_audio.css`，**只在有 `audio_map.json` 的册拼 CSS/JS**，无音频的 4 册产物逐字节不变；`build_en_sections_web.py` 出单元页「本单元音频」。全页只一个 `<audio>`，板块切换显式 `au.load()` 归零；不做句级点读（无时间戳），上限即板块级播放 + 倍速/循环/断点续播。
+- **踩坑**：`build_en_sections_web.py` 的 `CARD_CSS` 自带 `<style>` 包裹，音频 CSS 若拼在其后会被那个 `</style>` 挡在样式表外、整段 CSS 变成页面正文（截图即见）；拼接顺序必须是 `css_for + audio_css + CARD_CSS`。
+- **验收**：12 册 501 条 / 325.9 MB（素材 1.37 GB → 24%）；16 册 996 页中 487 页有音频卡、727 处引用、缺文件 0、每页 `<audio>` ≤ 1；12 册闸门全过；无音频 4 册 `git status` 零改动；Chrome headless 注入点击验播放/时长 16.7s/拖到 8.35s/倍速 0.75/循环/切板块归零全通过。**未提交**，等用户拍板。
