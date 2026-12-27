@@ -582,6 +582,8 @@ def line_obj(ln):
            "y": ln.get("y", 0.0), "kind": kind}
     if "_col" in ln:                 # 双栏注释拆出来的行：第几栏，供 group_rows 重排
         obj["_col"] = ln["_col"]
+    if "_pc" in ln:                  # 整页切栏后这一行属左栏(0)/右栏(1)，见 _split_cols
+        obj["_pc"] = ln["_pc"]
     if ln.get("_trow") is not None:  # 表格里的一行：单元格文字，见 table_marks
         obj["_trow"] = ln["_trow"]
         obj["_tid"] = ln.get("_tid")
@@ -1525,7 +1527,12 @@ def group_rows(rows):
             cur = {"kind": "body", "rows": [r]}
     flush()
     flush_verse()
-    blocks.sort(key=lambda p: (round(p[0], 3), p[1]))
+    # 字表页切过栏的，块按「先左栏整列、再右栏整列」排，否则 5–8 课会跑到 2–4 课前面；
+    # 别的页 _pc 一刀切都是 0，等于还是按 (y, x) 排，一个字节的先后都不变。
+    if _COLS["on"]:
+        blocks.sort(key=lambda p: (p[2]["rows"][0].get("_pc", 0), round(p[0], 3), p[1]))
+    else:
+        blocks.sort(key=lambda p: (round(p[0], 3), p[1]))
     out = [b for _, _, b in blocks]
 
     # 双栏注释拆开后，两栏的行 y 相同，按 (y, x) 排出来仍是「左截、右截、左截、右截」。
@@ -2155,6 +2162,9 @@ def split_serial(b, min_marks=2):
     text = "".join(s for s, _ in segs)
     # 制表符不一定在（有的页数字后面直接跟字），所以锚点认「数字 + 制表符/汉字」
     marks = [m.start() for m in re.finditer(r"(?<![0-9])\d{1,2}(?=[\t\u4e00-\u9fff])", text)]
+    # 紧跟在「年/月/日」后面的数字是日期不是课号（五上 6.3 落款「2022 年 6 月 1 日于问天阁」）。
+    # 只有锚点本身如此才剔掉：一上写字表第 4 课「日火田禾」以「日」起头是字，不是日期。
+    marks = [i for i in marks if text[i - 1:i] not in ("年", "月", "日")]
     if len(marks) < min_marks:
         return [b]
     bounds = ([0] if marks[0] > 0 else []) + marks + [len(text)]
@@ -2162,9 +2172,6 @@ def split_serial(b, min_marks=2):
     # 正文里「3 个人」「2026 年」这种散数字不满足，不会被拆。
     for pt in (text[a:z] for a, z in zip(bounds, bounds[1:])):
         bare = re.sub(r"^\d{1,2}[\t ]*", "", pt)
-        # 落款日期会连着撞上锚点（五上 6.3「2022年6月1日于问天阁」），那不是课号
-        if bare[:1] in ("年", "月", "日"):
-            return [b]
         if re.search(r"[，。！？；：、（）《》“”]", bare) or re.search(r"[A-Za-z]", bare):
             return [b]
         if len(HAN.findall(bare)) > 22:
