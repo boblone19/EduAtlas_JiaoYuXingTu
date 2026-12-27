@@ -295,6 +295,50 @@ def build_prep() -> None:
     print(f"1–2 年级家长指南 → {out}  {(out.stat().st_size / 1024):.0f} KB")
 
 
+def bridge_books(prefix: str) -> list[dict]:
+    """已并入节页体系的册（`en-rm-*` 人教、`en-g*` 湘少）：卡片直连各册册桥。
+
+    判据是「派生数据 + 册桥文件都在」，所以两套书共用同一支，不写死名单；
+    节页体系那一套页面由 section_page.py / build_en_sections_web.py 生成，这里只做入口。
+    """
+    out = []
+    for p in sorted(DERIVED.iterdir()):
+        b = p.name
+        if not b.startswith(prefix):
+            continue
+        sl, ki = p / "section_links.json", p / "knowledge_index.json"
+        bridge = OUT.parent / "prim" / "en" / b / (b + "-unit.html")
+        if not (sl.exists() and ki.exists() and bridge.exists()):
+            continue
+        d, s = read_json(ki), read_json(sl)
+        units = list(s["units"].values())
+        crops = p / "page_crops.json"
+        out.append({
+            "book": b,
+            "volume": d.get("volume") or b,
+            "edition": d.get("edition") or "",
+            "units": len(units),
+            "sections": sum(len(u["sections"]) for u in units),
+            "pages": len(read_json(crops)["pages"]) if crops.exists() else 0,
+            "href": "../prim/en/%s/%s-unit.html" % (b, b),
+        })
+    # 册序按册 id 尾段（g3a…g6b），精通与 PEP 混排也稳定，不另写一张表
+    out.sort(key=lambda x: x["book"][-3:])
+    return out
+
+
+def bridge_cards(books: list[dict]) -> str:
+    out = []
+    for x in books:
+        out.append(
+            f'<a class="bcard" href="{x["href"]}"><h3>英语 {x["volume"]}</h3>'
+            f'<div class="rows"><span><b>{x["units"]}</b> 单元</span>'
+            f'<span><b>{x["sections"]}</b> 节</span>'
+            f'<span><b>{x["pages"]}</b> 张原页</span></div>'
+            f'<div class="tag">{x["edition"]} · 节页 · 单元页 · 册桥</div></a>')
+    return chr(10).join(out)
+
+
 def build_shelf() -> None:
     """英语书架：小学 8 册 + 初中 5 册两段。做完的册能点进去，没做的册子照实写「素材已有，还没做」。"""
     done = {}
@@ -339,6 +383,10 @@ def build_shelf() -> None:
 
     pri = [b for b in ALL_BOOKS if b[0] not in JUNIOR]
     jhs = [b for b in ALL_BOOKS if b[0] in JUNIOR]
+    xs = bridge_books("en-g")          # 湘少版 8 册（en-g3a…en-g6b）
+    rm = bridge_books("en-rm-")        # 人教版 8 册（精通 6 + PEP 五下/六下）
+    xs_ids = {x["book"] for x in xs}
+    pri_rest = [b for b in pri if b[0] not in xs_ids]
     tokens = (TPL / "tokens.css").read_text(encoding="utf-8")
     html = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -374,15 +422,21 @@ def build_shelf() -> None:
 </style></head>
 <body class="subj-en">
 <header><div class="wrap">
-  <h1>英语 <em>13 册</em></h1>
-  <p>小学 8 册 + 初中 5 册都能点开：教材的句子和词表都是抽出来的，双击就开，不联网。
-     五下、六下书末词表没有中文，只做排序题；初中这套是人教 2024 新版，<b>没有九年级下册</b>。</p>
+  <h1>英语 <em>{len(xs) + len(rm) + len(jhs) + len(pri_rest)} 册</em></h1>
+  <p>小学两套书都已并进<b>节页体系</b>：一单元一页、一课一页，左栏切换单元，点卡片进册桥。
+     <b>湘少版</b> 8 册与<b>人教版</b>（精通 6 册 + PEP 五下、六下）8 册，共 16 册。<br>
+     初中 5 册仍是整册页（人教 2024 新版，<b>没有九年级下册</b>）：教材的句子和词表都是抽出来的，双击就开，不联网。</p>
   <a class="entry" href="prep.html">1–2 年级还没有课文：每天 20 分钟怎么起步 →</a>
 </div></header>
 <main>
-  <div class="sec" id="pri">小学 · <b>{len(pri)}</b> 册 <span>· 三上–六下（湘少版）</span></div>
+  <div class="sec" id="xs">小学 · 湘少版 · <b>{len(xs)}</b> 册 <span>· 三上–六下 · 节页体系</span></div>
   <div class="grid">
-{cards_for(pri)}
+{bridge_cards(xs)}
+  </div>
+
+  <div class="sec" id="rm">小学 · 人教版 · <b>{len(rm)}</b> 册 <span>· 三上–六下（精通 6 册 + PEP 五下/六下）· 节页体系</span></div>
+  <div class="grid">
+{bridge_cards(rm)}
   </div>
 
   <div class="sec" id="jhs">初中 · <b>{len(jhs)}</b> 册 <span>· 七上–九上（人教 2024 新版）</span></div>
@@ -391,7 +445,8 @@ def build_shelf() -> None:
   </div>
 </main>
 <footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。
-小学 8 册已全部做完；五下、六下没有单元目标页和带中文的词表，只有句子层做得干净，所以那两册只有认句子和排序。
+小学两套 16 册都已按页切成节页：湘少一页一节（三上–六下 520 节），人教按课时切（8 册 287 节）。
+湘少各册旧整册页仍在 <code>en/&lt;册&gt;/index.html</code>（课文、认词、填空、排序），等初中 5 册也进节页体系后整批退役。
 初中 5 册另多出扉页的 BIG Question、单元目标（In this unit, you will）和 Look and share，课文分 Section A / B；
 八下、九上的书末词表是 A–Z 排序，没有单元小标题，词条靠每条结尾的页码归单元。</footer>
 </body></html>

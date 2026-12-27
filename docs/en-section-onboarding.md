@@ -147,7 +147,7 @@ PEP 2014 旧版没有 Lesson，单元内是 Part A / B / C，每单元 10 页（
 | `scripts/section_page.py` | `PATCHES["en.prim"] = "prim_section.css"`（课本规格同小学档，暂不另立补丁） |
 | `scripts/gen_section_links.py` | 新增 `EN_PREFIX = ^Unit\s*\d+\s*`：章名「Unit 1 Greetings」剥前缀后与 KI 的 `Greetings` 精确匹配（否则退化成子串匹配会撞车） |
 | `scripts/build_section_registry.py` | `("en","primary") → en.prim`，账本才能记英语的补丁归口 |
-| `scripts/build_en_web.py` | 英语书架页（`output/web/en/index.html`）：`rm_books()` / `rm_cards()` 出「人教版 · 8 册」一段，卡直连册桥，数字现算；`--prep` 只重出书架与预备页 |
+| `scripts/build_en_web.py` | 英语书架页（`output/web/en/index.html`）：`bridge_books(prefix)` / `bridge_cards()` 出「小学 · 湘少版 8 册」「小学 · 人教版 8 册」两段，卡直连册桥，数字现算；`--prep` 只重出书架与预备页 |
 | `scripts/build_shelf.py` | `book_href()` 的 `en` 分支：有册桥的册走 `prim/en/<book>/<book>-unit.html`，否则老册页（含 `EN_DERIVED` 常量） |
 
 首册整册已铺完（`en-rm-g3a`，8 组 34 节，2026-12-26）：
@@ -368,7 +368,7 @@ toc 67 href 缺 0、67 处页图引用缺 0（字面已全是 `.webp`，所以�
 
 **湘少版第七册也铺完了（`en-g6a` 六上，2026-12-26）**：**14 组 67 节**
 （U1–U10 各 5 节 + Review 1/2/3 各 5 节 + `Read More` 2 节），`book_label`「湘少版 · 六年级上册」、`unit_opener: 0`；
-页图 p1–p67 共 67 张（PNG 35.3MB → WebP 7.8MB，22%，**PNG 未删**，等拍板）；
+页图 p1–p67 共 67 张（PNG 35.3MB → WebP 7.8MB，22%，**PNG 已删净**，备份在 `E:\Temp\eduatlas-en-pilot\png-backup\en-g6a`；2026-12-27 8 册收官后统一清）；
 裁窗沿用 `(0, 2, 533, 726)`、`dpi_scale 2.0`；67 张节页 + 14 张单元页 + 册桥 `en-g6a-unit.html` 共 **82 个 HTML**；
 `check_section_links.py en-g6a`「14 单元 67 节 错误 0 警告 0 闸门通过」，`verify.py en-g6a`：
 toc 67 href 缺 0、67 处页图引用缺 0、PNG 67 / WebP 67 / HTML 82。本册与五上/五下的差别：
@@ -406,7 +406,7 @@ toc 67 href 缺 0、67 处页图引用缺 0、PNG 67 / WebP 67 / HTML 82。本�
 
 **湘少版第八册（最后一册）也铺完了（`en-g6b` 六下，2026-12-26）**：**13 组 56 节**
 （U1–U9 各 4 节 + Review 1/2/3 各 4 节 + `Read More` 四个故事**八页八节**），`book_label`「湘少版 · 六年级下册」、`unit_opener: 0`；
-页图 p1–p56 共 56 张（PNG 29.8MB → WebP 6.3MB，21%，**PNG 未删**，等拍板）；
+页图 p1–p56 共 56 张（PNG 29.8MB → WebP 6.3MB，21%，**PNG 已删净**，备份在 `E:\Temp\eduatlas-en-pilot\png-backup\en-g6b`；删后复验 HTML 70 / 页图引用 56 / 缺 0 / 引用 .png 0）；
 **裁窗 `(0, 2, 533, 742)`——八册里唯一一册不是 726**（见下第 4 条）、`dpi_scale 2.0` 出 1066×1480；
 56 张节页 + 13 张单元页 + 册桥 `en-g6b-unit.html` 共 **70 个 HTML**；
 `check_section_links.py en-g6b`「13 单元 56 节 错误 0 警告 0 闸门通过」，`verify.py en-g6b`：
@@ -510,7 +510,7 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
      复习节全在一个 Recycle 单元里，所以没有五下那种「toc 合并、chapter 分开」的问题
 4. **接路由**（2026-12-26 起做，分两半）：
    - ✅ 已做（不动注册表，先让入口通）：
-     - `scripts/build_en_web.py`：新增 `rm_books()` / `rm_cards()`，英语书架页（`output/web/en/index.html`）
+     - `scripts/build_en_web.py`：新增 `bridge_books(prefix)` / `bridge_cards()`（当时叫 `rm_books()` / `rm_cards()`，只认人教），英语书架页（`output/web/en/index.html`）
        顶部先出「小学 · 人教版 · 8 册（精通 6 + PEP 五下/六下）· 节页体系」一段，8 张卡直连各册册桥
        `../prim/en/<book>/<book>-unit.html`；卡上数字全现算（`section_links.json` 数单元与节、`page_crops.json` 数原页），
        判据是「派生数据 + 册桥文件都在」，所以以后接湘少同一套、不写死名单。
@@ -569,19 +569,40 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
    - ✅ 第四册 `en-g4b` 四下整册落页（**14 组 67 节**，与四上同构；裁窗沿用但下沿只剩 1.1pt 余量，见 §五末）。
    - ✅ 第五册 `en-g5a` 五上整册落页（**14 组 67 节**；第 5 页栏序改为 H 前 G 后、本册无 I 栏，见 §五末）。
    - ✅ 第六册 `en-g5b` 五下整册落页（**17 组 66 节**；一单元 4 页、Review 各 4 页、正文止 p66，见 §五末；PNG 66 张已删净）。
-   - ✅ 第七册 `en-g6a` 六上整册落页（**14 组 67 节**；每单元首页多目标框、栏目改全名、Review 的 Let's Know More 占两页，见 §五末；PNG 67 张未删）。
+   - ✅ 第七册 `en-g6a` 六上整册落页（**14 组 67 节**；每单元首页多目标框、栏目改全名、Review 的 Let's Know More 占两页，见 §五末；PNG 67 张已删净）。
    - ✅ 第八册 `en-g6b` 六下整册落页（**13 组 56 节**；一单元 4 页、Review 各 4 页、Read More 四故事八节、
-     裁窗 742 唯一一册不同，见 §五末；PNG 56 张未删）。**至此湘少 8 册 520 节全部落页**，闸门均 0 错 0 警告。
-   - 收尾待做（8 册都已完成，进入「接入口」阶段）：
-     ① 老册页 `output/web/en/<book>/index.html`（湘少 8 + 初中 5）等初中 5 册也进节页体系后再整批删；
-     ② `output/web/en/index.html`（湘少段仍指老册页）、`data/subjects.json`、`data/section_pages.json` 三处一次性重建改成指向册桥；
-     ③ 湘少 8 册页图共 520 张（g3a/g3b/g4a/g4b/g5a/g5b 的 397 张已删净，g6a 67 张 + g6b 56 张待拍板）；
-     ④ push（main 已累计约 136 个未 push 提交）。
+     裁窗 742 唯一一册不同，见 §五末；PNG 56 张已删净）。**至此湘少 8 册 520 节全部落页**，闸门均 0 错 0 警告。
+   - ✅ 收尾 ③ 湘少 8 册页图 520 张全部删净（2026-12-27；先逐张核同名 `.webp` 齐全、字节一致后备份到
+     `E:\Temp\eduatlas-en-pilot\png-backup\<book>`，再删；删后复验 en-g6a 82/67/0、en-g6b 70/56/0、en-g5b 84/66/0，
+     「HTML / 页图引用 / 缺文件」三项全 0 缺、盘上 PNG 0）。
+   - ✅ 收尾 ② 已于 2026-12-27 完成，做法见下面第 8 条。
+   - 仍待做：① 老册页 `output/web/en/<book>/index.html`（湘少 8 + 初中 5）等初中 5 册也进节页体系后再整批删；
+     ④ push（main 已累计约 140 个未 push 提交）。
+8. **湘少 8 册接入口**（2026-12-27，照人教那套，一处不落地对齐）：
+   - `scripts/build_en_web.py`：`rm_books()` → `bridge_books(prefix)`、`rm_cards()` → `bridge_cards()`（判据仍是
+     「派生数据 + 册桥文件都在」，`b.startswith(prefix)`）；`build_shelf()` 改成三段 —— `id="xs"`「小学 · 湘少版 · 8 册」
+     + `id="rm"`「小学 · 人教版 · 8 册」+ `id="jhs"`「初中 · 5 册」，页头册数现算 21、导语改「小学两套书都已并进节页体系…共 16 册」。
+     书架 22 条 href/src 核验 0 坏。
+   - `data/subjects.json`：`en-pri` 卡片 label 改「小学英语 · 湘少版」、href 改 `en/index.html#xs`；老 search 分组
+     `kind:"en"` 收缩到初中 5 册（label「英语 · 初中」，foot_label「英语·初中」，note 指向下面两组）；
+     新增 `kind:"enxs"`（label「英语 · 湘少版」，order 32，builder `en_xs_rows`，href `prim/en/{b}/{b}-{u}.html`,
+     probe `knowledge_index.json`）；browse 同步加一条同 kind 分组（href `en/index.html#xs`）。
+   - `scripts/build_search.py`：新增 `en_xs_rows()` —— 与人教同一份 `knowledge_index.json` 口径，直接复用 `en_rm_rows()`。
+     实测湘少 112 行（= 8 册单元数）、`?q=family outing` 命中「英语 · 湘少版 1 条 / Unit 1 A family outing / 英语 六年级下册 · p1–4」。
+   - `web/templates/search.html`：短词规则扩到三个分组（`en` / `enrm` / `enxs`）。
+   - `scripts/home_guide.py`：`new_segments()` 对英语特殊处理 —— 小学段拆两支「小学·湘少」「小学·人教」，各排各的册表
+     （`_stage_of` 判 prim 后按 `en-rm-` 前缀分流）；`OLD_SEGMENTS` 撤掉湘少那条旧段（小学英语不再有「一册一页」残段）；
+     `rm_sections` 统计从 `en-rm-` 扩到 `en-g` + `en-rm-`（湘少 520 节也进「节课页」）；`tab_names` 去重
+     （两段都归「小学英语」，输出只留一个名字）。实测首页 03 英语页签 = 「英语 21 册」，段头「小学·湘少 8 册 · 112 单元 · 520 课时」
+     /「小学·人教 8 册 · 61 单元 · 287 课时」，psub「英语共 21 册：小学·湘少 8 册、小学·人教 8 册已换成一课一节一页；
+     初中 5 册还没换，只能进旧书架」；节课页 1664 → **2184**（+520）。
+   - `scripts/build_shelf.py`：`book_href()` 的 en 分支本来就是「派生数据 + 册桥都在」即走册桥，湘少 8 册无需改代码
+     （实测 en-g3a → `prim/en/en-g3a/en-g3a-unit.html`，en-g7a 仍 `en/en-g7a/index.html`），只更新注释。
+   - `data/section_pages.json` 账本重跑：8 册全部「小学英语 · 湘少版」+ 课时 65/65/67/67/67/66/67/56，79 册 / 已落页 2605。
+   - ⚠️ `scripts/check_subjects.py` 现在会对 `math-pri` / `math-jhs` 的 `index.html#books-math` 报两条「锚点找不到」——
+     那是首页页签实现成 `#books-<subj>` 的 JS 路由（没有 `id="books-math"`），HEAD 上同样如此，属既有假阴性，
+     不在本轮（英语）范围，等首页那条脚本的会话顺手改。
    - 下一册开工时的通用步骤（湘少已全做完，留给初中英语照用）：每册先 `struct_xs.py` 量正文止页与活动分布
      （四上/四下实测：F+G 同页、正文止 p67、p66–67 是 Read More），再照 §四 裁窗。
      三上/三下是「89 页、正文 p1–p65、p66 起是单元词表 + 字母表不出图」，**四上/四下已打破这条**（正文到 p67），
      所以**别跨册套**：先 `struct_xs.py` 看清止页再 `gen_en_pages.py`，`measure_text_bottom.py` 也要看最底那一页，别只看多数页。
-   - 三上落完后还未接的入口：`output/web/en/index.html`（湘少段仍指老册页）、
-     `data/subjects.json`（湘少 8 册仍是 `en` 分组、search 走老 `units.json`）、`section_pages.json` 账本。
-     接法照人教那段（`rm_books()` 的判据是「派生数据 + 册桥都在」，`book_href()` 的 en 分支已能自动认），
-     等 8 册全落页再一次性重建，避免中途反复。

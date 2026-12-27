@@ -13871,3 +13871,39 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
   首页这段不用动；语文高中并入时，`_stage_of` 的 `math-a-` 限制要放开成按注册表前缀判。
 - **校验**：`check_home_stats.py`「首页与数据一致」；`checklinks.py` hrefs 93 / uniq 84 / missing 0 / 锚点齐 / 无残留 token；
   1440 与 390 两档截图核过段头、表头对齐、首节编号与窄屏单列。
+
+## D-558 湘少版小学英语 8 册接入站点入口（2026-12-27）
+
+- **起因**：用户三条指令 —— ①清理（六上/六下 PNG 删掉）；②「和小学英语一样的方式」把湘少 8 册接进站点入口；
+  ③初中英语这一轮不做，以后再说。①已在本轮之前完成（123 张备份后删除，引用复验 0 缺）。
+- **口径**：小学英语跟小学数学、小学语文一样，「一单元一页 + 一课一节一页」才是主入口；
+  两套教材（湘少 8 册 520 节 / 人教 8 册 287 节）都进节页族后，入口的六处（书架页、注册表卡片、账本、
+  首页 03 英语页签、搜一搜、按册看）必须两套并列，且**不写死名单**——判据统一是「派生数据 + 册桥文件都在」。
+- **做法（六处）**：
+  1. `scripts/build_en_web.py`：`rm_books()/rm_cards()` 泛化成 `bridge_books(prefix)/bridge_cards()`；
+     `build_shelf()` 三段 `id="xs"`（湘少 8）/`id="rm"`（人教 8）/`id="jhs"`（初中 5，仍旧册页），
+     页头册数与页脚节数现算，老段 `id="pri"` 撤掉（湘少不再有「一册一页」主入口）。
+  2. `data/subjects.json`：`en-pri` 卡改指 `en/index.html#xs`、label 改「小学英语 · 湘少版」；
+     老 search 分组 `en` 收缩到初中 5 册（label「英语 · 初中」/foot_label「英语·初中」/note 指下面两组）；
+     新增 `enxs`（order 32，builder `en_xs_rows`，href `prim/en/{b}/{b}-{u}.html`，probe `knowledge_index.json`）；
+     browse 同步加「英语 · 湘少版」。
+  3. `scripts/build_search.py`：`en_xs_rows()` 直接复用 `en_rm_rows()`（同一份 `knowledge_index.json` 口径）。
+     湘少 112 行；`?q=family outing` 命中「英语 · 湘少版 1 条 / 英语 六年级下册 · p1–4」。
+  4. `web/templates/search.html`：短词规则从 `en|enrm` 扩到 `en|enrm|enxs`（否则 the/how 会命中整册）。
+  5. `scripts/home_guide.py`：`new_segments()` 把英语小学段拆成「小学·湘少」「小学·人教」两支（`_stage_of` 判 prim
+     后按 `en-rm-` 前缀分流）；`OLD_SEGMENTS` 撤湘少旧段；`rm_sections` 统计扩到 `en-g` + `en-rm-`；
+     `tab_names` 去重（两段都归「小学英语」）。首页 03 英语页签 = 21 册，段头 112 单元/520 课时 + 61 单元/287 课时，
+     节课页 1664 → 2184。
+  6. `data/section_pages.json` 账本重跑：湘少 8 册 label「小学英语 · 湘少版」、课时 65/65/67/67/67/66/67/56。
+- **踩到的坑**：①`nm.replace("·人教","")` 里的间隔号被编辑器写成 ASCII `.`，字符串替换静默不生效，页头出现
+  「小学·湘少英语、小学英语」两个名字——改用 `nm.split(chr(0xB7))[0]` 后消失；②`book_table()` 的数字要对上
+  「8 册 = 8 行」，别拿 `<tr` 总数（含 thead 2 行）当册数；③`check_subjects.py` 对 `math-pri/math-jhs` 的
+  `#books-math` 报锚点缺失是首页页签的既有假阴性（页签实现成 `#books-<subj>` 的 JS 路由，没有 id），HEAD 上同样红，
+  与本轮无关，没动。
+- **提交范围（重要）**：本轮只提交英语自己的四份——`scripts/build_en_web.py`、`output/web/en/index.html`、
+  `docs/en-section-onboarding.md`、本文件。`data/subjects.json`、`data/section_pages.json`、`scripts/build_search.py`、
+  `scripts/home_guide.py`、`scripts/build_shelf.py`、`web/templates/search.html`、`output/web/index.html`、
+  `output/web/search.html` 这八处都带着**别的会话未提交的改动**（首页 03 页签重写、高中段、初中语文分组等），
+  按「不碰他人改动」的规矩留给各自会话提交；湘少接线已在工作区生效，落盘可查。
+- **该推翻的情形**：初中英语 5 册进节页族后，`id="jhs"` 段与 `OLD_SEGMENTS` 里英语那条一起撤，
+  老册页 `output/web/en/<book>/index.html` 13 个整批删；那时 `search.en` 分组可整条删除（初中也走 `knowledge_index.json`）。
