@@ -248,6 +248,19 @@ table.ntab.t45q{width:auto;margin:8px auto}
 table.ntab.t45q th,table.ntab.t45q td{padding:3px 10px;font-size:.95em;text-align:center;
   min-width:62px;white-space:nowrap}
 table.ntab.t45q,table.ntab.t45q th,table.ntab.t45q td{border:1px solid #b9c6d4}
+/* 表格截图搬真 table（D-597）：行首也是表头（首列浅底），多列表要压窄 */
+table.ntab.t45g th{background:#eaf2f8;font-weight:400;vertical-align:middle}
+table.ntab.t45d{font-size:12.5px}
+table.ntab.t45d th,table.ntab.t45d td{padding:3px 4px;min-width:0}
+/* 表 4.2-3 / 4.4-2 性质表（D-597）：首列项目列窄、图象格嵌 SVG、整行文字说明跨两列 */
+table.ntab.tp{width:100%;max-width:420px;table-layout:fixed;margin:6px 0 10px;
+  font-size:13.5px;line-height:1.55}
+table.ntab.tp th,table.ntab.tp td{padding:4px 6px;text-align:center;vertical-align:middle;
+  border:1px solid #b9c6d4}
+table.ntab.tp th{background:#eaf2f8;font-weight:400;white-space:nowrap;overflow:hidden}
+table.ntab.tp th.rowh{width:34px;white-space:normal;padding:4px 2px;line-height:1.15}
+table.ntab.tp td.tl{text-align:left}
+table.ntab.tp img{display:block;margin:1px auto;width:100%;max-width:150px;height:auto}
 
 /* 5.1 批：页边绕排小图、归纳蓝字、特殊角双向填空表 */
 figure.fig.lft{float:left;width:18%;margin:2px 20px 6px 0;clear:none}
