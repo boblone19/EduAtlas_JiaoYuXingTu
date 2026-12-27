@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>喝果汁中的分数 · 6.3 分数加减混合运算 · 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 196px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">汁</span>
+    <h1>喝果汁中的分数 · 混合运算与总量守恒</h1>
+    <span class="sub">五年级下册 · 第六单元 · 教材第 99 页 例 3（正文探究；练习二十五与拓展不做互动）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 6.3</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 杯中变化</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 汇总与检验</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 观察</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+      <button type="button" class="btn" id="replay-btn">重播本场景</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '喝果汁中的分数互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', BLUE = '#2563eb', ORANGE = '#d97706';
+  var LINE = '#334155';
+  var JUICE = '#f0a04b', JUICE_D = '#e07f24', JUICE_L = '#f6c177', WATER = '#8fc7ec', WATER_D = '#5b9bd5';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+
+  /* ============ 分数排版 ============ */
+  function fracW(n, d, fs) {
+    return (Math.max(String(n).length, String(d).length) * 0.62 + 0.5) * fs;
+  }
+  function drawFrac(g, cx, cy, n, d, fs, color) {
+    var w = fracW(n, d, fs), col = color || GREEN;
+    g.appendChild(svgEl('line', { x1: cx - w / 2, y1: cy, x2: cx + w / 2, y2: cy, stroke: col, 'stroke-width': Math.max(3, fs * 0.08), 'stroke-linecap': 'round' }));
+    g.appendChild(text(cx, cy - fs * 0.52, String(n), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    g.appendChild(text(cx, cy + fs * 0.58, String(d), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    return w;
+  }
+  function exprWidth(tokens, fs, gap) {
+    gap = gap == null ? fs * 0.42 : gap;
+    var w = 0;
+    tokens.forEach(function (tk, i) {
+      if (i) w += gap;
+      if (tk.t === 'f') w += fracW(tk.n, tk.d, fs);
+      else w += measureW(tk.s, fs) + fs * 0.18;
+    });
+    return w;
+  }
+  function drawExpr(g, cx, cy, tokens, fs) {
+    var gap = fs * 0.42, total = exprWidth(tokens, fs, gap), x = cx - total / 2;
+    tokens.forEach(function (tk) {
+      if (tk.t === 'f') {
+        var w = fracW(tk.n, tk.d, fs);
+        drawFrac(g, x + w / 2, cy, tk.n, tk.d, fs, tk.c || GREEN);
+        x += w + gap;
+      } else {
+        var w2 = measureW(tk.s, fs) + fs * 0.18;
+        g.appendChild(text(x + w2 / 2, cy + 1, tk.s, '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: tk.c || INK }));
+        x += w2 + gap;
+      }
+    });
+  }
+  function richWidth(parts, fs) {
+    var w = 0;
+    parts.forEach(function (p) {
+      if (p.t === 'f') w += fracW(p.n, p.d, fs) + fs * 0.22;
+      else w += measureW(p.s, fs) + fs * 0.22;
+    });
+    return w;
+  }
+  function richLine(g, x, y, parts, fs) {
+    var cx = x;
+    parts.forEach(function (p) {
+      if (p.t === 'f') {
+        var w = fracW(p.n, p.d, fs);
+        drawFrac(g, cx + w / 2, y, p.n, p.d, fs, p.c || INK);
+        cx += w + fs * 0.22;
+      } else {
+        g.appendChild(text(cx, y + 1, p.s, '', { size: fs, weight: p.w || 700, anchor: 'start', baseline: 'central', fill: p.c || INK }));
+        cx += measureW(p.s, fs) + fs * 0.22;
+      }
+    });
+    return cx - x;
+  }
+  function richLineCenter(g, cx, y, parts, fs) {
+    return richLine(g, cx - richWidth(parts, fs) / 2, y, parts, fs);
+  }
+
+  /* ============ 杯子（j=果汁杯数, w=水杯数，满杯=1；从底向上堆叠） ============ */
+  function drawCup(g, x, y, w, h, j, wtr, opt) {
+    opt = opt || {};
+    var pad = 8, bottom = y + h - pad - 3, IH = h - pad * 2 - 6;
+    var ix = x + pad, iw = w - pad * 2;
+    var jh = Math.max(0, Math.min(1, j)) * IH;
+    var wh = Math.max(0, Math.min(1, wtr)) * IH;
+    if (jh > 0) {
+      g.appendChild(svgEl('rect', { x: ix, y: bottom - jh, width: iw, height: jh, rx: 2, style: 'fill:' + JUICE }));
+    }
+    if (wh > 0) {
+      g.appendChild(svgEl('rect', { x: ix, y: bottom - jh - wh, width: iw, height: wh, rx: 2, style: 'fill:' + WATER }));
+    }
+    // 分层分数标签
+    if (opt.labels) {
+      if (jh >= 34) g.appendChild(text(x + w / 2, bottom - jh / 2 + 1, opt.jLabel || '', '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: '#ffffff' }));
+      if (wh >= 34) g.appendChild(text(x + w / 2, bottom - jh - wh / 2 + 1, opt.wLabel || '', '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: '#155e86' }));
+    }
+    // 杯身（无填充描边，最后画）
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 16, fill: 'none', stroke: '#5b6b7f', 'stroke-width': 3 }));
+    g.appendChild(svgEl('line', { x1: x + 7, y1: y + 13, x2: x + w - 7, y2: y + 13, stroke: '#b6c2d0', 'stroke-width': 2 }));
+    if (opt.emptyText && j === 0 && wtr === 0) {
+      g.appendChild(text(x + w / 2, y + h / 2 + 4, opt.emptyText, '', { size: 14, weight: 700, anchor: 'middle', baseline: 'central', fill: '#9aa7b6' }));
+    }
+  }
+
+  /* ============ 场景①：杯中变化 ============ */
+  var CUP_MAIN = { x: 118, y: 240, w: 150, h: 282 };
+  var CUP_SMALL = { x: 352, y: 312, w: 102, h: 148 };
+  var CUP_STATE = [
+    { j: 1, w: 0, smallJ: 0, smallW: 0, smallTitle: '还没喝', arrow: false, mainLabel: '满杯纯果汁', jl: '1', wl: '' },
+    { j: 0.5, w: 0, smallJ: 0.5, smallW: 0, smallTitle: '第一次喝掉', arrow: true, arrowText: '喝 1/2', mainLabel: '剩 1/2 纯果汁', jl: '1/2', wl: '' },
+    { j: 0.5, w: 0.5, smallJ: 0, smallW: 0.5, smallTitle: '兑入的水', arrow: true, arrowText: '加 1/2 水', mainLabel: '果汁、水各 1/2', jl: '1/2', wl: '1/2' },
+    { j: 0.25, w: 0.25, smallJ: 0.25, smallW: 0.25, smallTitle: '第二次喝掉', arrow: true, arrowText: '喝 1/2', mainLabel: '剩果汁、水各 1/4', jl: '1/4', wl: '1/4' }
+  ];
+  function drawCupScene(g, st) {
+    var s = CUP_STATE[st];
+    g.appendChild(text(CUP_MAIN.x + CUP_MAIN.w / 2, 226, '杯中（满杯＝1 杯）', '', { size: 14.5, weight: 800, anchor: 'middle', fill: INK }));
+    drawCup(g, CUP_MAIN.x, CUP_MAIN.y, CUP_MAIN.w, CUP_MAIN.h, s.j, s.w, { labels: true, jLabel: s.jl, wLabel: s.wl });
+    g.appendChild(text(CUP_MAIN.x + CUP_MAIN.w / 2, 544, s.mainLabel, '', { size: 14, weight: 800, anchor: 'middle', fill: GREEN }));
+
+    g.appendChild(text(CUP_SMALL.x + CUP_SMALL.w / 2, 298, s.smallTitle, '', { size: 13.5, weight: 800, anchor: 'middle', fill: INK }));
+    drawCup(g, CUP_SMALL.x, CUP_SMALL.y, CUP_SMALL.w, CUP_SMALL.h, s.smallJ, s.smallW, {
+      labels: true, jLabel: st === 3 ? '1/4' : (st === 1 ? '1/2' : ''), wLabel: st === 3 ? '1/4' : (st === 2 ? '1/2' : ''),
+      emptyText: st === 0 ? '空杯' : ''
+    });
+
+    if (s.arrow) {
+      g.appendChild(text(312, 360, s.arrowText, '', { size: 13, weight: 800, anchor: 'middle', fill: GREEN }));
+      g.appendChild(text(312, 408, '→', '', { size: 52, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    }
+  }
+
+  /* ============ 场景②：汇总横条 ============ */
+  var BAR_X = 150, BAR_W = 300, BAR_H = 42;
+  function barTrack(g, y) {
+    g.appendChild(svgEl('rect', { x: BAR_X, y: y, width: BAR_W, height: BAR_H, rx: 9, style: 'fill:#f1f5f9;stroke:#cbd5e1;stroke-width:1.4' }));
+  }
+  function barSeg(g, y, frac, fill, label, labelColor, x0) {
+    if (frac <= 0) return;
+    var w = frac * BAR_W, x = BAR_X + (x0 || 0) * BAR_W;
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: BAR_H, rx: 9, style: 'fill:' + fill }));
+    if (w > 46) g.appendChild(text(x + w / 2, y + BAR_H / 2 + 1, label, '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central', fill: labelColor || '#fff' }));
+  }
+  function drawSumScene(g, st) {
+    // 果汁条
+    var juiceTotal = st === 0 ? '1/2' : '3/4';
+    g.appendChild(text(64, 232, '喝掉的纯果汁（杯）', '', { size: 15, weight: 800, fill: INK }));
+    g.appendChild(text(472, 232, '共 ' + juiceTotal, '', { size: 15, weight: 800, anchor: 'end', fill: GREEN }));
+    g.appendChild(text(108, 272, '果汁', '', { size: 14, weight: 800, anchor: 'middle', fill: '#b45309' }));
+    barTrack(g, 246);
+    barSeg(g, 246, 0.5, JUICE_D, '1/2');
+    if (st >= 1) barSeg(g, 246, 0.25, JUICE_L, '1/4', '#7c4a12', 0.5);
+
+    // 水条
+    g.appendChild(text(64, 330, '喝掉的水（杯）', '', { size: 15, weight: 800, fill: INK }));
+    g.appendChild(text(472, 330, st === 0 ? '共 0' : '共 1/4', '', { size: 15, weight: 800, anchor: 'end', fill: GREEN }));
+    g.appendChild(text(108, 370, '水', '', { size: 14, weight: 800, anchor: 'middle', fill: '#1d6fa5' }));
+    barTrack(g, 344);
+    if (st >= 1) barSeg(g, 344, 0.25, WATER_D, '1/4');
+
+    // 合计/检验卡
+    g.appendChild(mrect(64, 414, 416, 128, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4', 'stroke-width': 1.6 }));
+    g.appendChild(text(84, 442, '合计与检验', 'bd-kicker'));
+    var msgs = [
+      '第一次喝的半杯全是纯果汁：果汁 1/2 杯，水 0。',
+      '第二次喝的半杯混合液里：果汁 1/4 杯、水 1/4 杯。',
+      '果汁 1/2＋1/4＝3/4（杯）；水 0＋1/4＝1/4（杯）。',
+      '喝掉 3/4＋1/4＝1 杯，正好两次各半；杯中还剩 1/2 杯。'
+    ];
+    g.appendChild(para(84, 470, msgs[st], 376, 'bd-text', 14.5, 24));
+  }
+
+  /* ============ 步骤数据 ============ */
+  var F = function (n, d, c) { return { t: 'f', n: n, d: d, c: c }; };
+  var O = function (s, c) { return { t: 'o', s: s, c: c }; };
+  var STEPS = [
+    [
+      {
+        title: '开始：一杯纯果汁',
+        desc: '小乐倒了满满一杯纯果汁。把这一整杯看作单位“1”。',
+        expr: [O('1 杯纯果汁')],
+        key: [O('满杯 ＝ 1 杯', GREEN)],
+        count: '杯里一开始只有纯果汁，没有水。',
+        obs: '先看清杯子里有什么：满杯记作 1，果汁是 1 杯。',
+        pill: [O('满杯 = 1 杯', GREEN)],
+        ruleTitle: '题意',
+        rule: '第一次喝半杯后兑满水，再喝半杯；要分清每次喝掉的是纯果汁、水，还是混合液。',
+        tips: ['· 满杯看作单位“1”', '· 重点：第二次喝的是混合液']
+      },
+      {
+        title: '第一次：喝掉半杯纯果汁',
+        desc: '小乐喝了半杯，喝掉的是 1/2 杯纯果汁，杯中还剩 1/2 杯纯果汁。',
+        expr: [F(1, 2), O(' 杯喝掉，剩 '), F(1, 2)],
+        key: [F(1, 2), O(' 喝掉，'), F(1, 2), O(' 剩下')],
+        count: '喝掉 1/2，剩下 1−1/2＝1/2。',
+        obs: '第一次喝的全是纯果汁。',
+        pill: [F(1, 2), O(' 喝掉 · '), F(1, 2), O(' 剩下')],
+        ruleTitle: '第一次',
+        rule: '喝掉的是纯果汁，所以果汁减少 1/2 杯；杯中剩下的也都是纯果汁。',
+        tips: ['· 喝掉 1/2 杯果汁', '· 杯中剩 1/2 杯果汁']
+      },
+      {
+        title: '兑满水：果汁、水各占一半',
+        desc: '往杯里兑满水，加入了 1/2 杯水。这时整杯是 1/2 杯果汁和 1/2 杯水的混合液（图中分层仅为看清成分）。',
+        expr: [F(1, 2), O(' 果汁 ＋ '), F(1, 2), O(' 水 ＝ 1 杯')],
+        key: [F(1, 2), O(' 果汁 ＋ '), F(1, 2), O(' 水')],
+        count: '加入 1/2 杯水后，杯子重新装满。',
+        obs: '兑水后果汁没有增加，只是被水稀释；总量仍是 1 杯。',
+        pill: [F(1, 2), O(' 果汁 ＋ '), F(1, 2), O(' 水')],
+        ruleTitle: '兑满水',
+        rule: '加入 1/2 杯水后，杯中果汁、水各占 1/2；实际二者已均匀混合，分层只是示意。',
+        tips: ['· 加入 1/2 杯水', '· 果汁、水各占 1/2']
+      },
+      {
+        title: '第二次：又喝掉半杯混合液',
+        desc: '又喝了 1/2 杯。这半杯是混合液，其中一半是果汁、一半是水，所以喝掉果汁 1/4 杯、水 1/4 杯；杯中还剩果汁 1/4、水 1/4。',
+        expr: [F(1, 2), O(' 混合液 ＝ '), F(1, 4), O(' 果汁＋'), F(1, 4), O(' 水')],
+        key: [F(1, 2), O(' 的一半 ＝ '), F(1, 4)],
+        count: '半杯的一半是 1/4 杯：果汁、水各喝掉 1/4。',
+        obs: '关键：第二次喝的不是纯果汁，不能直接算成 1/2 杯果汁。',
+        pill: [F(1, 4), O(' 果汁 ＋ '), F(1, 4), O(' 水')],
+        ruleTitle: '第二次',
+        rule: '混合液里果汁、水各占一半；喝掉的半杯中，果汁和水各是 1/4 杯。',
+        tips: ['· 喝掉果汁 1/4、水 1/4', '· 杯中各剩 1/4']
+      }
+    ],
+    [
+      {
+        title: '第一次喝的果汁',
+        desc: '第一次喝的半杯全是纯果汁，记作 1/2 杯。',
+        expr: [F(1, 2), O(' 杯纯果汁')],
+        key: [F(1, 2), O(' 果汁，水 0')],
+        count: '第一次：果汁 1/2 杯，水 0。',
+        obs: '汇总时，把两次喝掉的纯果汁相加。',
+        pill: [F(1, 2), O(' 果汁')],
+        ruleTitle: '汇总思路',
+        rule: '分别统计两次喝掉的果汁和水，再把同类量相加；不要把“喝掉的半杯”都当成果汁。',
+        tips: ['· 第一次：果汁 1/2', '· 水：0']
+      },
+      {
+        title: '第二次喝的果汁和水',
+        desc: '第二次喝的半杯混合液里，有果汁 1/4 杯、水 1/4 杯。',
+        expr: [F(1, 4), O(' 果汁 ＋ '), F(1, 4), O(' 水')],
+        key: [F(1, 4), O(' 果汁 · '), F(1, 4), O(' 水')],
+        count: '第二次：果汁 1/4 杯，水 1/4 杯。',
+        obs: '第二次的 1/4 杯果汁，是半杯混合液的一半。',
+        pill: [F(1, 4), O(' 果汁 · '), F(1, 4), O(' 水')],
+        ruleTitle: '第二次的量',
+        rule: '第二次喝掉的 1/2 杯由果汁、水各 1/4 杯组成。',
+        tips: ['· 果汁 1/4', '· 水 1/4']
+      },
+      {
+        title: '一共喝了多少',
+        desc: '纯果汁：1/2＋1/4＝3/4（杯）；水：0＋1/4＝1/4（杯）。',
+        expr: [F(1, 2), O('＋'), F(1, 4), O('＝'), F(3, 4, GREEN)],
+        key: [F(1, 2), O('＝'), F(2, 4), O('，'), F(2, 4), O('＋'), F(1, 4), O('＝'), F(3, 4, GREEN)],
+        count: '共喝果汁 3/4 杯、水 1/4 杯。',
+        obs: '异分母相加先通分：1/2＝2/4，2/4＋1/4＝3/4。',
+        pill: [F(3, 4), O(' 果汁 · '), F(1, 4), O(' 水')],
+        ruleTitle: '分数加法',
+        rule: '分母不同先通分，化成同分母分数再相加；结果能约分的要约成最简分数。',
+        tips: ['· 果汁 3/4 杯', '· 水 1/4 杯']
+      },
+      {
+        title: '检验：喝掉的正好 1 杯',
+        desc: '两次各喝半杯，共喝 1 杯；3/4＋1/4＝1（杯）。杯中还剩 1/4 果汁和 1/4 水，共 1/2 杯，与“喝掉一半、剩一半”一致。',
+        expr: [F(3, 4), O('＋'), F(1, 4), O('＝1 杯')],
+        key: [F(3, 4), O('＋'), F(1, 4), O('＝1', GREEN)],
+        count: '喝掉 1 杯、剩 1/2 杯；初始 1 杯＋兑入 1/2 水＝1.5 杯，总量守恒。',
+        obs: '用总量守恒检验：喝掉的＋剩下的＝原来的果汁和加入的水。',
+        pill: [O('3/4＋1/4＝1，检验通过', GREEN)],
+        ruleTitle: '回顾与反思',
+        rule: '把喝掉的和剩下的加起来，应等于最初的 1 杯果汁加上兑入的 1/2 杯水。',
+        tips: ['· 喝掉 1 杯，剩 1/2 杯', '· 总量守恒，检验通过']
+      }
+    ]
+  ];
+  var QUIZ = [
+    {
+      q: '第二次喝的半杯混合液里，有多少杯纯果汁？',
+      opts: ['1/4 杯', '1/2 杯', '1/8 杯'],
+      ans: 0,
+      ok: '正确！兑水后果汁、水各占一半；第二次喝的半杯混合液中，一半是果汁，即 1/4 杯果汁，另有 1/4 杯水。',
+      bad: '再看杯子：兑水后整杯里果汁、水各占 1/2；第二次喝的是半杯混合液，其中果汁占这半杯的一半，是 1/4 杯。'
+    },
+    {
+      q: '小乐一共喝了多少杯纯果汁？',
+      opts: ['3/4 杯', '1/2 杯', '1 杯'],
+      ans: 0,
+      ok: '正确！第一次喝 1/2 杯，第二次喝 1/4 杯，1/2＋1/4＝3/4 杯；他还喝了 1/4 杯水。',
+      bad: '第一次喝了 1/2 杯纯果汁；第二次喝的半杯混合液里只有 1/4 杯果汁，合起来是 3/4 杯，不是 1/2 杯。'
+    }
+  ];
+
+  var INIT = { scene: 0, step: [0, 0], pick: [null, null], fb: [null, null], hint: [false, false] };
+  var state = JSON.parse(JSON.stringify(INIT));
+  var LAST = 3;
+
+  /* ============ 选项 ============ */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ============ 左卡 ============ */
+  function drawLeft() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st];
+    var g = leftCard(
+      sc === 0 ? '① 杯中变化：喝果汁、兑水、再喝' : '② 汇总与检验：一共喝了多少',
+      sc === 0 ? '例 3：一杯纯果汁，喝半杯后兑满水，又喝半杯' : '把两次喝掉的果汁和水分别相加，再用总量检验'
+    );
+
+    // 情境条
+    g.appendChild(mrect(64, 110, 872, 54, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    if (sc === 0) {
+      richLine(g, 88, 138, [
+        { t: 'o', s: '一杯纯果汁，喝了 ' }, F(1, 2, ORANGE),
+        { t: 'o', s: ' 后兑满水，又喝了 ' }, F(1, 2, ORANGE), { t: 'o', s: '。', c: INK }
+      ], 18);
+      g.appendChild(text(912, 143, '教材第 99 页', '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    } else {
+      richLine(g, 88, 138, [
+        { t: 'o', s: '一共喝了多少杯纯果汁？多少杯水？', c: INK }
+      ], 18);
+      g.appendChild(text(912, 143, '教材第 99 页', '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    }
+
+    g.appendChild(text(272, 196, sc === 0 ? '每次喝掉的分别是什么？' : '两次喝掉的量怎样合并？', '', {
+      size: 17, weight: 800, fill: GREEN, anchor: 'middle'
+    }));
+
+    if (sc === 0) drawCupScene(g, st); else drawSumScene(g, st);
+
+    // 结论胶囊
+    var pillW = 400, pillX = 272 - pillW / 2;
+    g.appendChild(mrect(pillX, 566, pillW, 44, 22, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    richLineCenter(g, 272, 589, data.pill, 19);
+
+    // 左下图例卡
+    var lg = mrect(64, 622, 420, 218, 14, 'bd-panel');
+    g.appendChild(lg);
+    g.appendChild(text(88, 650, '看图例', 'bd-kicker'));
+    var legends = sc === 0 ? [
+      ['juice', '橙色：纯果汁'],
+      ['water', '蓝色：水'],
+      ['mix', '橙＋蓝：混合液（分层仅示意）'],
+      ['small', '小杯：这一步喝掉或加入的量']
+    ] : [
+      ['juiceD', '深橙：第一次喝的果汁 1/2'],
+      ['juiceL', '浅橙：第二次喝的果汁 1/4'],
+      ['waterD', '蓝色：喝掉的水 1/4'],
+      ['empty', '灰槽：不足 1 杯的部分']
+    ];
+    legends.forEach(function (L, i) {
+      var yy = 684 + i * 38;
+      if (L[0] === 'mix') {
+        g.appendChild(svgEl('rect', { x: 88, y: yy - 13, width: 26, height: 9, rx: 3, style: 'fill:' + JUICE }));
+        g.appendChild(svgEl('rect', { x: 88, y: yy - 4, width: 26, height: 9, rx: 3, style: 'fill:' + WATER }));
+      } else if (L[0] === 'small') {
+        g.appendChild(svgEl('rect', { x: 88, y: yy - 13, width: 26, height: 18, rx: 4, fill: '#fff', stroke: '#5b6b7f', 'stroke-width': 2 }));
+      } else {
+        var col = { juice: JUICE, water: WATER, juiceD: JUICE_D, juiceL: JUICE_L, waterD: WATER_D, empty: '#e2e8f0' }[L[0]];
+        g.appendChild(svgEl('rect', { x: 88, y: yy - 13, width: 26, height: 18, rx: 4, style: 'fill:' + col + ';stroke:#94a3b8;stroke-width:1.2' }));
+      }
+      g.appendChild(text(124, yy + 2, L[1], 'bd-text', { size: 14 }));
+    });
+    g.appendChild(text(88, 824, '用底部「上一步 / 下一步」分步观察。', 'bd-small', { size: 12.5 }));
+
+    // 右侧三卡：步骤 / 关键 / 要点
+    g.appendChild(mrect(508, 176, 428, 220, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(532, 202, '第 ' + (st + 1) + ' / 4 步', 'bd-kicker'));
+    g.appendChild(text(532, 230, data.title, '', { size: 17.5, weight: 800, fill: INK }));
+    g.appendChild(para(532, 258, data.desc, 380, 'bd-text', 14, 22));
+
+    g.appendChild(mrect(508, 408, 428, 180, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(532, 434, '关键量', 'bd-kicker'));
+    drawExpr(g, 722, 486, data.key, 32);
+    g.appendChild(para(532, 530, data.count, 380, '', 14.5, 22));
+
+    g.appendChild(mrect(508, 600, 428, 240, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(text(532, 626, '观察要点', 'bd-kicker'));
+    g.appendChild(para(532, 654, data.obs, 380, 'bd-text', 15, 27));
+    g.appendChild(svgEl('line', { x1: 532, y1: 758, x2: 912, y2: 758, stroke: '#99f6e4', 'stroke-width': 1.4 }));
+    g.appendChild(text(532, 786, data.tips[0], '', { size: 14, weight: 700, fill: GREEN }));
+    g.appendChild(text(532, 814, data.tips[1], '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ============ 右卡 ============ */
+  function drawRight() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st], q = QUIZ[sc];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '例 3 · 喝果汁：分步、算式与概念核对', 'bd-kicker'));
+
+    rr.appendChild(mrect(1004, 70, 532, 140, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 96, '算式', 'bd-small', { size: 12.5, weight: 700 }));
+    drawExpr(rr, 1270, 152, data.expr, 36);
+
+    rr.appendChild(mrect(1004, 222, 532, 118, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    rr.appendChild(text(1024, 248, data.ruleTitle, '', { size: 13, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1024, 274, data.rule, 492, 'bd-text', 14.2, 21));
+
+    var fb = state.fb[sc], pick = state.pick[sc];
+    rr.appendChild(mrect(1004, 352, 532, 330, 14, 'bd-white',
+      fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 378, '概念核对（先点选，再点底部「核对本题」）', 'bd-kicker'));
+    rr.appendChild(para(1024, 404, q.q, 492, 'bd-text', 14.3, 20));
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 40, 8);
+    var msg = '';
+    if (fb === 'ok') msg = q.ok;
+    else if (fb === 'bad') msg = q.bad;
+    else if (state.hint[sc]) msg = '请先点选上方一个答案，再点「核对本题」。';
+    else msg = '先点选一个答案，再点底部「核对本题」。';
+    rr.appendChild(para(1024, 614, msg, 492, '', 13.2, 19));
+
+    rr.appendChild(mrect(1004, 694, 532, 146, 14, 'bd-panel'));
+    rr.appendChild(text(1024, 720, '本节边界', 'bd-kicker'));
+    rr.appendChild(para(1024, 746, '本课件只探究教材例 3（第 99 页）喝果汁问题。第 100 页练习二十五第 6 题（同类喝果汁）与拓展 addl-math-g5b-11 是练习，按统一要求保持静态，不做互动。', 492, 'bd-small', 13.3, 21));
+    rr.appendChild(text(1024, 824, '提示：可用键盘 ← → 分步，切到另一幕继续探究。', 'bd-small', { size: 12.5 }));
+  }
+
+  /* ============ 骨架与控件 ============ */
+  function render() {
+    view.textContent = '';
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    var st = state.step[state.scene];
+    document.getElementById('step-label').textContent = '步骤 ' + (st + 1) + '/4 · ' + STEPS[state.scene][st].title.split('：')[0];
+    document.getElementById('step-prev').disabled = st === 0;
+    document.getElementById('step-next').disabled = st === LAST;
+    var rd = document.getElementById('readout');
+    var sceneName = state.scene === 0 ? '① 杯中变化' : '② 汇总与检验';
+    var quizState = state.fb[state.scene] === 'ok' ? ' · 核对正确 ✓' : state.fb[state.scene] === 'bad' ? ' · 再想一想' : '';
+    rd.innerHTML = sceneName + ' · 步骤 <b>' + (st + 1) + '/4</b>' + quizState;
+  }
+
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('step-prev').addEventListener('click', function () {
+    if (state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+  document.getElementById('step-next').addEventListener('click', function () {
+    if (state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+  });
+  document.getElementById('replay-btn').addEventListener('click', function () {
+    state.step[state.scene] = 0; render();
+  });
+  document.getElementById('check-btn').addEventListener('click', function () {
+    var sc = state.scene, q = QUIZ[sc];
+    if (state.pick[sc] == null) { state.hint[sc] = true; render(); return; }
+    state.hint[sc] = false;
+    state.fb[sc] = state.pick[sc] === q.ans ? 'ok' : 'bad';
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT)); render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-quizopt]');
+    if (el) {
+      var sc = state.scene;
+      state.pick[sc] = +el.dataset.quizopt;
+      state.fb[sc] = null;
+      state.hint[sc] = false;
+      render();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+    if (e.key === 'ArrowLeft' && state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
