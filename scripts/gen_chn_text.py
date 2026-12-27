@@ -319,13 +319,42 @@ def _page_cols(pg):
 def _split_cols(rows, cut):
     """行内按跨栏空隙切成左右两段，各自成为一行，并打 _pc（0 左栏 / 1 右栏）。"""
     out = []
+    # 页级中线在字表页上会算偏（一上 p108 被「汉语拼音｜语文园地六」那行拉左 0.05），
+    # 按中线切会把左栏末字和右栏首字粘成一串（「六七八十8中五风立正」）。
+    # 所以再量一个「右栏第一格」的位置：各行落在中线右边的第一个汉字 run 的 x，
+    # 取出现次数最多的那个（注音层那串拉丁乱码的起点也在这附近，不能取中位数）。
+    starts = []
+    for ln in rows:
+        rs = sorted(ln["runs"], key=lambda r: r["x"])
+        if not rs or rs[-1]["x"] <= cut + 0.05:
+            continue                        # 整行都在左栏
+        cand = [r["x"] for r in rs
+                if r["x"] >= cut - 0.02 and not re.fullmatch(r"[A-Za-z]+", r["t"])]
+        if cand:
+            starts.append(cand[0])
+    tmpl = None
+    if starts:
+        bins = {}
+        for x in starts:
+            bins.setdefault(round(x, 2), []).append(x)
+        key, grp = max(bins.items(), key=lambda kv: (len(kv[1]), -abs(kv[0] - cut)))
+        if len(grp) >= 3:
+            tmpl = sum(grp) / len(grp)
     for ln in rows:
         rs = sorted(ln["runs"], key=lambda r: r["x"])
         if not rs:
             continue
         segs, cur = [], [rs[0]]
         for a, b in zip(rs, rs[1:]):
-            if b["x"] - (a["x"] + a.get("w", 0)) >= 0.08:
+            gap_l, gap_r = a["x"] + a.get("w", 0), b["x"]
+            # 中缝正好落在这一对 run 的空当里，也切：一上写字表「…十」与右栏「8 中五风立正」
+            # 之间只有 0.07 的缝，净空当那道 0.08 的闸认不出来，整行就横跨两栏读成一串。
+            at_cut = gap_l < cut < gap_r and (gap_r - gap_l) >= 0.01
+            # 字表页每栏的字是照格子摆的：到了右栏第一格（上下各行对得齐）就该换段，
+            # 哪怕那个字紧贴着左栏末字、中间一丝缝都没有。
+            on_tmpl = (tmpl is not None and b["x"] >= cut - 0.02
+                       and abs(b["x"] - tmpl) <= 0.008)
+            if gap_r - gap_l >= 0.08 or at_cut or on_tmpl:
                 segs.append(cur)
                 cur = [b]
             else:
@@ -403,7 +432,9 @@ def page_lines(pg):
                 ln["w"] = max(r["x"] + r.get("w", 0) for r in rs) - ln["x"]
                 txt = line_text(ln).strip()
         # 页眉：顶部、纯数字/字母开头且很短（「2 金木水火土」「1 天地人」）；角标「①」单独一行
-        if y < HEAD_Y and re.match(r"^[0-9０-９a-zA-Z]+", txt) and len(txt) <= 14:
+        # 字表页例外：那里顶上的「11 小桥流柳14 冰自行车」是课号 + 生字，正好也短到 14 字，
+        # 按页眉删就把第 11、14 两课的字整行丢掉了。
+        if not _COLS["on"] and y < HEAD_Y and re.match(r"^[0-9０-９a-zA-Z]+", txt) and len(txt) <= 14:
             i += 1
             continue
         # 页眉的「阅读」/「阅读11」和页脚页码「50」「51」：它们不跟正文同基线，
@@ -1375,6 +1406,57 @@ def table_marks(rows):
     return rows
 
 
+def table_blocks(rows):
+    """附录字表页（识字表、写字表）：版面一行一项，不并段。
+
+    「2 一二三上 / 3 口耳目手 / 4 日火田禾」是三个课各自的字，行距和缩进跟正文一模一样，
+    走并段判据必然把它们粘成一条；反过来「语文园地一」这个小标签印在「六 七 八 十」
+    左边同一基线上（y 只差千分之几），又必须并成同一行。所以这里按栏分组后逐行成块，
+    只把「同栏、同 y、在上一条的右边」的两行合成一行（标签 + 它右边那行字）。
+    """
+    kept = []
+    for r in rows:
+        if not r["t"].strip():
+            continue
+        if any("\t" in s for s, _ in r["segs"]):
+            # 课本行号后面的制表符：数据层统一成空格，跟识字表那边一样
+            r = dict(r)
+            r["segs"] = [[s.replace("\t", " "), p] for s, p in r["segs"]]
+            r["t"] = r["t"].replace("\t", " ")
+        kept.append(r)
+    kept.sort(key=lambda r: (r.get("_pc", 0), round(r["y"], 3), r["x"]))
+    # 同一栏里基线只差几个千分之一的行算同一行（「语文园地六」贴「工厂门卫」左边，
+    # 基线差 0.000），先按 y 聚成行组、再在组内按 x 排，标签才排到字前面。
+    lines = []
+    for r in kept:
+        if lines and (r.get("_pc", 0) == lines[-1][0].get("_pc", 0)
+                      and abs(r["y"] - lines[-1][0]["y"]) <= 0.012):
+            lines[-1].append(r)
+        else:
+            lines.append([r])
+    out = []
+    for grp in lines:
+        grp.sort(key=lambda r: r["x"])
+        nrs, has_han = [], False
+        for j, r in enumerate(grp):
+            nr = dict(r)
+            nr["segs"] = [[s.lstrip(), p] for s, p in r["segs"] if s.strip()]
+            if j:                              # 标签在左、字在右，中间隔一个全角空格
+                nr["segs"].insert(0, ["\u3000", None])
+                nr["t"] = "\u3000" + r["t"].strip()
+            else:
+                nr["t"] = r["t"].strip()
+            if r["kind"] != "note":
+                has_han = True
+            nrs.append(nr)
+        for nr in nrs:
+            if not nr["segs"]:
+                nr["segs"] = [[nr["t"], None]]
+        out.append((grp[0]["y"], grp[0]["x"],
+                    {"kind": "terms" if has_han else "note", "rows": nrs}))
+    return [b for _, _, b in out]
+
+
 def group_rows(rows):
     """把同一页的行分成块：big 行各自成块；正文行按行距与首行缩进并段。
 
@@ -1383,6 +1465,8 @@ def group_rows(rows):
     被拆成「图中的老屋」「看上去那么慈」「祥，它应该会答」「应吧！」四块，正文
     还被切在它们中间。
     """
+    if _COLS["on"]:                   # 字表页（识字表/写字表）：一行一项，另有专用排版
+        return table_blocks(rows)
     blocks = []                       # [(y, x, block)]
     poem_marks(rows)
     kept = [r for r in rows if r.get("keep")]
