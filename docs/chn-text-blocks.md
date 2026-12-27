@@ -856,3 +856,18 @@ body class 变成 `pf nr`。字卡区降成纯展示：`<span class="cc">`，不
 验收：8 册 362 节重建，`body class="pf nr"` 全部到位，`speechSynthesis`、`lb(`、`<button class="rd-btn">`
 零残留（只剩 CSS 里的选择器定义）；`check_section_links.py` 闸门通过；截图核三上 1.1、四上 1.1、
 五上 1.1、六上 1.1，圈与字贴合、拼音不挡、图例数字与圈数一致。
+
+
+### D-117：不点读的册只拼静态字卡样式
+
+三–六年级整册都是「原页即正文 + 生字圈」，点读高亮、看图放大、朗读按钮、正文重建层的样式一份也用不上：
+`TX_CSS`（正文重建层，8.7KB）连对应的 HTML 都不输出，`READ_CSS` 里的 `#lb`、`body.read-on`、`.hit/.reading`
+同样是死字节。新增 `READ_CSS_STATIC`（只留 `.chars`/`.cc` 那套字卡样式，`.cc` 的 hover 与 pointer 去掉），
+`build()` 里按「整册都不 no_read」判断拼哪一套，`TX_CSS` 直接不拼。
+
+实测三上 1.1：style 42.8KB → 33.0KB，页面 114.8KB → 105.1KB（-8.5%）；8 册 362 节合计 50.7MB → 47.4MB。
+比预想的省得少，因为基础样式（导航、版心、卡片）占 33KB 是大头——再往下要动就得把这 33KB 抽成外链 css，
+那是全站口径的事，另议。
+
+点读的册（一、二年级各 4 册）判据为 False，仍拼完整 `READ_CSS + TX_CSS`，页面字节不变。
+`check_section_links.py` 闸门通过。

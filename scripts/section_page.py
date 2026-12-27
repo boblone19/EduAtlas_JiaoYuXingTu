@@ -295,6 +295,32 @@ figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
   figure.fig img{cursor:auto}}
 """
 
+
+# ── 不点读的册（三–六年级：原页即正文 + 生字圈）只要字卡的静态样式 ──────────
+# READ_CSS 里点读高亮、看图放大、朗读按钮这一堆这类册一个都用不上，
+# TX_CSS（正文重建层样式，8.7KB）更是连 HTML 都不输出；整册都不点读时只拼这一段。
+READ_CSS_STATIC = """
+/* ===== 本课字卡（只展示，点不动） ===== */
+.chars{margin:44px 0 0;border-top:1px solid #e6e8ee;padding-top:24px}
+.chars-h{margin:0;font-size:16px;color:#1c2430;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.chars-h em{font-style:normal;font-weight:400;font-size:12.5px;color:#8b95a7}
+.cc-h{margin:20px 0 0;font-size:13.5px;color:#4d5867;font-weight:600;display:flex;align-items:baseline;gap:8px}
+.cc-h em{font-style:normal;font-weight:400;font-size:12px;color:#8b95a7}
+.cc-grid{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.cc{position:relative;width:64px;height:64px;padding:0;border:1px solid #cfd8e6;border-radius:6px;
+  background:#fff;cursor:default}
+.cc s{position:absolute;top:5px;left:0;right:0;font-size:10.5px;line-height:1;color:#7c8798;
+  text-decoration:none;text-align:center;font-family:"Microsoft YaHei",sans-serif}
+.cc b{position:absolute;left:0;right:0;bottom:2px;top:16px;display:grid;place-items:center;
+  font:400 28px/1 "Songti SC","Source Han Serif SC",SimSun,serif;color:#1c2430}
+.cc::before,.cc::after{content:"";position:absolute;background:#e3e9f3}
+.cc::before{left:50%;top:14%;bottom:14%;width:1px}
+.cc::after{top:50%;left:14%;right:14%;height:1px}
+.cc-tip{font-size:12.5px;color:#8b95a7;margin:10px 0 0}
+@media print{.chars{display:none!important}}
+"""
+
+
 READ_JS = """<script>
 (function(){
 var has=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
@@ -1574,7 +1600,10 @@ def build(book: dict, only: str | None = None) -> list[Path]:
     _TX["secs"] = load_text_blocks(book["book_id"]) if pages else {}
     _FIG["pages"] = load_page_figs(book["book_id"]) if pages else {}
     if pages:
-        css = css + TL_CSS + READ_CSS + MK_CSS + TX_CSS
+        # 整册都不点读（三–六年级）：点读/看放大/正文重建样式的字节全省掉
+        _all_nr = bool(book["sections"]) and all(x.get("no_read") for x in book["sections"])
+        css = (css + TL_CSS + (READ_CSS_STATIC if _all_nr else READ_CSS) + MK_CSS
+               + ("" if _all_nr else TX_CSS))
     out_dir = ROOT / book.get("out_dir", f"output/web/prim/math/{book['book_id']}")
     out_dir.mkdir(parents=True, exist_ok=True)
     # 图在页面里写成相对本册目录的路径，`_img()` 要按同一处去找同名 .webp
