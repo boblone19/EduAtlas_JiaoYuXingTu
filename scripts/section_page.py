@@ -1382,6 +1382,9 @@ def raw(d):       return d["html"]
 # （scripts/en_audio_map.py 生成、en_audio_build.py 回填时长）。没有该文件的册
 # 一个字节都不变——数学、语文、英语 g5b/g6b 的产物与以前逐字节一致。
 _AU = {"map": None}
+# 单元内最小单位的文案：英语册（人教/湘少）写「课时」——教材单位是 Unit → 课时，
+# 首页册卡也写课时；数学/语文/高中是教材印刷的章·节，保持「节」。build() 开头按册切换。
+_UN = {"w": "节"}
 
 
 def load_audio_map(book_id: str):
@@ -1426,8 +1429,12 @@ def audio_label(r: dict) -> str:
     return lb
 
 
-def audio_html(rows, hint=None, lead="本课音频") -> str:
-    """一条音频卡：上排分段按钮、下排共享播放条。rows 为空返回空串（不留空占位）。"""
+def audio_html(rows, hint=None, lead="本课音频", dock=False) -> str:
+    """一条音频条：上排分段按钮、下排共享播放条。rows 为空返回空串（不留空占位）。
+
+    dock=True（节页专用）时多出一个喇叭按钮，AU_JS 会把整块搬进第一张教材图内，
+    变成贴着课本图的浮层；无 JS 时它退化成标题下那条普通卡，功能不丢。
+    """
     if not rows:
         return ""
     unit = rows[0].get("scope") == "unit"
@@ -1441,8 +1448,19 @@ def audio_html(rows, hint=None, lead="本课音频") -> str:
     tot = _fmt_t(rows[0].get("dur")) if rows[0].get("dur") else "0:00"
     head = ((f'<span class="sa-t">{e(lead)}</span>' if lead else "")
             + f'<span class="sa-hint">{e(hint)}</span>')
-    return (f'<div class="sec-audio" data-audio>'
-            f'<div class="sa-head">{head}</div>'
+    fab = ('<button type="button" class="sa-fab" aria-expanded="false" aria-label="本课音频"'
+           ' title="本课音频：点开播放条">'
+           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"'
+           ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+           '<path d="M4 9.2v5.6h3.6L13 19V5L7.6 9.2H4z"/>'
+           '<path d="M16.4 8.6a4.8 4.8 0 0 1 0 6.8"/>'
+           '<path d="M19 6.2a8.4 8.4 0 0 1 0 11.6"/></svg></button>')
+    dock_attr = ' data-dock="fig"' if dock else ""
+    return (f'<div class="sec-audio" data-audio{dock_attr}>'
+            f'{fab if dock else ""}'
+            f'<div class="sa-panel">'
+            f'<div class="sa-head">{head}'
+            f'<button type="button" class="sa-close" aria-label="收起播放条" title="收起">×</button></div>'
             f'<div class="sa-parts">{parts}</div>'
             f'<div class="sa-bar">'
             f'<button type="button" class="sa-play" aria-label="播放" title="播放 / 暂停">▶</button>'
@@ -1452,13 +1470,14 @@ def audio_html(rows, hint=None, lead="本课音频") -> str:
             f'<button type="button" class="sa-rate" title="切换播放速度">1.0×</button>'
             f'<button type="button" class="sa-loop" aria-pressed="false" title="单段循环">↻</button>'
             f'</div>'
+            f'</div>'
             f'<audio preload="none" src="{e(rows[0]["file"])}"></audio>'
             f'</div>')
 
 
 def audio_card(sec) -> str:
-    """节页标题下那条卡；这一节没有配套音频时返回空串。"""
-    return audio_html(audio_rows(sec))
+    """节页用的那条：有音频时输出贴图浮层（dock），没有配套音频返回空串。"""
+    return audio_html(audio_rows(sec), dock=True)
 
 
 def audio_css() -> str:
@@ -1473,6 +1492,32 @@ var au=box.querySelector('audio'),parts=[].slice.call(box.querySelectorAll('.sa-
     play=box.querySelector('.sa-play'),track=box.querySelector('.sa-track'),
     fill=box.querySelector('.sa-fill'),tm=box.querySelector('.sa-time'),
     rate=box.querySelector('.sa-rate'),loop=box.querySelector('.sa-loop');
+/* ── A 形态：节页把这条搬进第一张教材图，变成贴着课本图的浮层 ──
+   收起时只剩一个喇叭按钮；无 JS 时不动它，页面保持标题下那条完整卡。 */
+(function(){
+  var fig=document.querySelector('article figure.fig'),
+      fab=box.querySelector('.sa-fab'),close=box.querySelector('.sa-close');
+  function open(v){box.classList.toggle('open',v);if(fab)fab.setAttribute('aria-expanded',v?'true':'false')}
+  if(!fig||box.getAttribute('data-dock')!=='fig')return;
+  fig.classList.add('has-audio');
+  fig.appendChild(box);                /* 搬进图内：跟图一起滚，不占正文高度 */
+  box.classList.add('in-fig');
+  if(fab)fab.addEventListener('click',function(){open(!box.classList.contains('open'))});
+  if(close)close.addEventListener('click',function(){open(false)});
+  /* 播放中把图滚出视口：缩成右上角胶囊，点它滚回这张图 */
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      var vis=es[0].isIntersecting;
+      box.classList.toggle('pill',!vis&&!au.paused);
+      if(!vis)open(false);
+    },{threshold:0.2}).observe(fig);
+  }
+  box.addEventListener('click',function(e){
+    if(!box.classList.contains('pill'))return;
+    if(e.target.closest('.sa-play'))return;
+    fig.scrollIntoView({behavior:'smooth',block:'center'});
+  },true);
+})();
 var RATES=[1,0.75,1.25,1.5],RLBL=['1.0×','0.75×','1.25×','1.5×'],ri=0,i=0,MEM='edu_au:';
 function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function cur(){return parts[i]||{dataset:{}}}
@@ -1511,7 +1556,9 @@ parts.forEach(function(b,k){b.addEventListener('click',function(){load(k,true)})
 play.addEventListener('click',function(){
   if(au.paused){load(i,true)}else{au.pause()}
 });
-au.addEventListener('play',icon);au.addEventListener('pause',icon);icon();
+au.addEventListener('play',function(){icon();box.classList.add('playing')});
+au.addEventListener('pause',function(){icon();box.classList.remove('playing');box.classList.remove('pill')});
+icon();
 au.addEventListener('timeupdate',function(){
   paint();
   if(au.duration>0&&au.currentTime>1&&au.currentTime<au.duration-2)mem(cur().dataset.src,au.currentTime);
@@ -1618,13 +1665,13 @@ def unit_nav(book: dict, sec: dict, out_dir: Path) -> str:
         # 只有一个节的单元（如一上「观察物体」）：只留回单元页那一条，不摆一个只有自己的清单
         return f"""
 <div class="unit-nav">
-  <div class="un-h"><b>本单元 · {e(u["name"])}</b><span>教材里这一单元只有这 1 节</span>
+  <div class="un-h"><b>本单元 · {e(u["name"])}</b><span>教材里这一单元只有这 1 {_UN['w']}</span>
     <a class="un-go" href="{href_book}">单元页：目标 / 知识点 / 跨册来龙去脉 →</a></div>
 </div>"""
     return f"""
 <div class="unit-nav">
   <div class="un-h"><b>本单元 · {e(u["name"])}</b>
-    <span>{no_cn + " · " if no_cn else ""}共 {len(u["sections"])} 节</span>
+    <span>{no_cn + " · " if no_cn else ""}共 {len(u["sections"])} {_UN['w']}</span>
     <a class="un-go" href="{href_book}">单元页：目标 / 知识点 / 跨册来龙去脉 →</a></div>
   <ol>{''.join(lis)}</ol>
 </div>"""
@@ -1783,6 +1830,7 @@ def build(book: dict, only: str | None = None) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     # 配套音频：只有 data/derived/en/<book>/audio_map.json 存在才生效（小学英语 12 册），
     # 没有就整块不拼，别的学科页面一个字节都不变
+    _UN["w"] = "课时" if book["book_id"].startswith("en-") else "节"
     _AU["map"] = load_audio_map(book["book_id"])
     if _AU["map"]:
         css_extra = css_extra + "\n" + (TPL / "section_audio.css").read_text(encoding="utf-8")

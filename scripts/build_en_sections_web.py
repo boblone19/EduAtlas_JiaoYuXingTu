@@ -195,7 +195,7 @@ def build(book_id: str) -> None:
         if k.get("vocab"):
             chips = "".join(f"<span>{esc(w)}<i>{esc(z)}</i></span>" for w, z in k["vocab"])
             body += f'<h2>本单元词表</h2><div class="uv-vocab">{chips}</div>'
-        body += (f'<h2>本单元 {len(rows)} 节</h2><ol class="uv-list">{"".join(rows)}</ol>')
+        body += (f'<h2>本单元 {len(rows)} 课时</h2><ol class="uv-list">{"".join(rows)}</ol>')
         # 单元扉页与 Questions 情境页不属于任何一节：放在导览之后，图不丢、又不挡第一屏。
         # 人教（精通/PEP）每单元开头有 1–2 页扉页，取单元范围头两张；湘少没有单独扉页
         # （单元第 1 页本身就是 1.1 那一节），册数据里写 unit_opener=0 就整块不出。
@@ -219,7 +219,7 @@ def build(book_id: str) -> None:
                          hint=("整单元一条录音，含本单元各课时内容" if only_unit
                                else "整单元录音与附录（单词表 / Let's Know More / Assessment / Songs），点一条播放")))
         body += (f'<p class="sec-meta">全册 {len(ki.get("units", []))} 单元 · '
-                 f'{len(book["sections"])} 节已落页 · {n_pages} 张页图 · '
+                 f'{len(book["sections"])} 课时已落页 · {n_pages} 张页图 · '
                  f'<a href="{book_id}-unit.html">回全册总览</a></p>')
 
         page = sp.shell(
@@ -246,9 +246,9 @@ def build(book_id: str) -> None:
         # 册桥卡片标题：复习单元同样不拼「Unit R1」。
         title = f'Unit {esc(no)} {esc(k["name"])}' if no.isdigit() else esc(k["name"])
         lead = (k.get("goal") or "")[:78]
-        m = (f'{len(u["sections"])} 节 · {pages_txt(k["pages"]["printed_start"], k["pages"]["printed_end"])}'
+        m = (f'{len(u["sections"])} 课时 · {pages_txt(k["pages"]["printed_start"], k["pages"]["printed_end"])}'
              if u else f'{pages_txt(k["pages"]["printed_start"], k["pages"]["printed_end"])}'
-                      f'<span class="todo">节页待补</span>')
+                      f'<span class="todo">课时页待补</span>')
         inner = (f'<b>{title}</b>'
                  f'<div class="d">{esc(lead) or "—"}</div>'
                  f'<div class="m">{m}</div>')
@@ -258,17 +258,17 @@ def build(book_id: str) -> None:
     # 本册没有 audio_map（人教 PEP 五下/六下、湘少五下/六下：出版社未随书提供音轨）：
     # 节页与单元页一律不出音频卡、不留空位，只在这一页说一句，免得住打开时以为坏了。
     au_note = ("" if amap else
-               '<p class="uv-none">本册暂无配套音频：出版社未随书提供音轨，节页与单元页不设音频卡。</p>')
+               '<p class="uv-none">本册暂无配套音频：出版社未随书提供音轨，课时页与单元页不设音频条。</p>')
     body = (f'<div class="uv-intro"><p>{esc(book["book_label"])}：{len(ki.get("units", []))} 个单元，'
-            f'本册已落 {len(book["sections"])} 节、{book_pages or n_pages} 张教材原页。'
-            f'点单元进单元页看目标、词表与句型，再点节名看教材原页。</p>{au_note}</div>'
+            f'本册已落 {len(book["sections"])} 课时、{book_pages or n_pages} 张教材原页。'
+            f'点单元进单元页看目标、词表与句型，再点课时名看教材原页。</p>{au_note}</div>'
             f'<div class="uv-grid">{"".join(cards)}</div>')
     fname = f"{book_id}-unit.html"
     page = sp.shell(
         home_href=book.get("home_href", "#"), home_label=book["home_label"],
         book_label=book["book_label"], chapter_label="全册总览",
         sec_label="全册总览", sec_no="", sec_title="全册总览",
-        meta=f'{book["book_label"]} · {len(ki.get("units", []))} 单元 · {len(book["sections"])} 节',
+        meta=f'{book["book_label"]} · {len(ki.get("units", []))} 单元 · {len(book["sections"])} 课时',
         toc=sp.toc_for(book, fname), body=body,
         footer=book.get("footer", ""), nav="", chapter_href="",
     ).replace("@@CSS@@", css)
