@@ -12,7 +12,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 PDF = ROOT / "raw_material/elementary-school/mathematics/人教版_义务教育教科书·数学_三年级上册.pdf"
-IMG = ROOT / "output/web/prim/math/img"
+IMG = ROOT / "output/web/prim/math/math-g3a/img"
 CROPS = ROOT / "data/sections/math-g3a.crops.json"
 ZOOM = 3.2
 OFFSET = 5
