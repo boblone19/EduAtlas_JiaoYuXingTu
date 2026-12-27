@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>组合图形的面积 · 6.4 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 210px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .rv-card { cursor: pointer; }
+  .rv-card rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.6; }
+  .rv-card:hover rect { stroke: #0f766e; }
+  .rv-card.on rect { fill: #f0fdfa; stroke: #0f766e; stroke-width: 2; }
+  .rv-card .rv-q { font-size: 13px; fill: #64748b; font-weight: 700; }
+  .rv-card .rv-a { font-size: 15px; font-weight: 800; fill: #94a3b8; }
+  .rv-card.on .rv-a { fill: #0f766e; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">合</span>
+    <h1>组合图形的面积 · 分割求和与估算</h1>
+    <span class="sub">五年级上册 · 第六单元 多边形的面积 · 教材第 87–88 页（做一做、练习十七与拓展卡保持静态）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 6.4</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 分一分 · 例 4 房子墙</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 估一估 · 例 5 叶子</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 认识组合图形</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+      <button type="button" class="btn" id="replay-btn">重播本场景</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '梯形的面积互动课件' });
+  stage.appendChild(scene);
+  var defs = svgEl('defs', {});
+  var mk = svgEl('marker', { id: 'arr', markerWidth: 11, markerHeight: 11, refX: 5.5, refY: 5.5, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' });
+  mk.appendChild(svgEl('path', { d: 'M0,0 L11,5.5 L0,11 Z', fill: '#94a3b8' }));
+  defs.appendChild(mk);
+  scene.appendChild(defs);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb';
+  var FILL_BLUE = '#dbeafe', STROKE_BLUE = '#2563eb';
+  var FILL_AMBER = '#fef3c7', STROKE_AMBER = '#d97706';
+  var FILL_GREEN = '#d1fae5', STROKE_GREEN = '#0f766e';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var out = [], lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function poly(g, pts, attrs) {
+    return g.appendChild(svgEl('polygon', Object.assign({ points: pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') }, attrs || {})));
+  }
+  function ln(g, x1, y1, x2, y2, attrs) {
+    return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, attrs || {})));
+  }
+  function rmark(g, x, y, s, color) {
+    ln(g, x, y - s, x + s, y - s, { stroke: color, 'stroke-width': 2, fill: 'none' });
+    ln(g, x + s, y - s, x + s, y, { stroke: color, 'stroke-width': 2, fill: 'none' });
+  }
+  function dimH(g, x1, x2, y, label, opt) {
+    opt = opt || {};
+    var c = opt.color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    g.appendChild(text((x1 + x2) / 2, y + 24, label, '', { size: opt.size || 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function dimTop(g, x1, x2, y, label, color) {
+    var c = color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    ln(g, x1, y - 5, x1, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    ln(g, x2, y - 5, x2, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    g.appendChild(text((x1 + x2) / 2, y - 8, label, '', { size: 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function rotText(g, x, y, str, deg, fill, size) {
+    var t = text(x, y, str, '', { size: size || 15, weight: 800, anchor: 'middle', fill: fill || '#475569', halo: true });
+    t.setAttribute('transform', 'rotate(' + deg + ' ' + x + ' ' + y + ')');
+    g.appendChild(t);
+    return t;
+  }
+
+  /* ============ 数学行（支持 ^{...} 上标） ============ */
+  function parseMath(str) {
+    var out = [], re = /\^\{([^}]*)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push({ s: str.slice(last, m.index), sup: false });
+      out.push({ s: m[1], sup: true });
+      last = re.lastIndex;
+    }
+    if (last < str.length) out.push({ s: str.slice(last), sup: false });
+    return out.filter(function (t) { return t.s.length; });
+  }
+  function mathWidth(str, fs) {
+    var w = 0;
+    parseMath(str).forEach(function (tk) { w += tk.sup ? measureW(tk.s, fs * 0.62) : measureW(tk.s, fs); });
+    return w;
+  }
+  function mathLine(g, x, y, str, fs, fill, anchor) {
+    var toks = parseMath(str), total = mathWidth(str, fs);
+    var cx = anchor === 'middle' ? x - total / 2 : x;
+    toks.forEach(function (tk) {
+      if (tk.sup) {
+        var sf = fs * 0.62;
+        g.appendChild(text(cx, y - fs * 0.34, tk.s, '', { size: sf, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, sf);
+      } else {
+        g.appendChild(text(cx, y, tk.s, '', { size: fs, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, fs);
+      }
+    });
+    return total;
+  }
+  function mathLineFit(g, cx, y, str, fs, maxW, fill) {
+    var w = mathWidth(str, fs);
+    if (w > maxW) fs = Math.max(18, fs * maxW / w);
+    return mathLine(g, cx, y, str, fs, fill, 'middle');
+  }
+
+
+
+  /* ============ 分段按钮与播放按钮（6.3 业务段工具，随源内联） ============ */
+  function svgSeg(g, x, y, items, cur, attr) {
+    var w = 112, h = 34, gap = 6;
+    items.forEach(function (it, i) {
+      var xx = x + i * (w + gap);
+      var cg = svgEl('g', { class: 'svg-seg' + (cur === it.v ? ' on' : '') });
+      cg.setAttribute('data-' + attr, it.v);
+      cg.appendChild(svgEl('rect', { x: xx, y: y, width: w, height: h, rx: 9 }));
+      cg.appendChild(text(xx + w / 2, y + h / 2 + 1, it.label, '', {}));
+      g.appendChild(cg);
+    });
+  }
+  function playButton(g, x, y, w, label, act) {
+    var btn = svgEl('g', { class: 'svg-btn', 'data-act': act, role: 'button', tabindex: '0' });
+    btn.appendChild(svgEl('rect', { x: x, y: y, width: w, height: 44, rx: 22, fill: GREEN }));
+    btn.appendChild(text(x + w / 2, y + 23, label, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: '#fff' }));
+    g.appendChild(btn);
+  }
+
+  /* ================= 6.4 组合图形：数据与状态 ================= */
+  var LEAF = [
+    '............',
+    '............',
+    '..PPPFFPP...',
+    '..PFFFFFFPP.',
+    '..PFFFFFFP..',
+    '..PPFFFFP...',
+    '....PPPPP...',
+    '............',
+    '............'
+  ];
+  var PART = [
+    { id: 'flag', name: '少先队队旗', desc: '长方形去掉一个三角形（也可看成两个梯形）。' },
+    { id: 'tangram', name: '七巧板', desc: '由三角形、正方形和平行四边形拼成。' },
+    { id: 'house', name: '房子侧面墙', desc: '正方形加一个三角形；也可分成两个相同的梯形。' },
+    { id: 'kite', name: '风筝', desc: '菱形由两个三角形组成，再加骨架和尾巴。' }
+  ];
+
+  var INIT = { scene: 0, step: [0, 0], pick: [null, null], fb: [null, null], hint: [false, false],
+               part: 'house', leafView: 'all', splitT: 0, playing: false };
+  var state = JSON.parse(JSON.stringify(INIT));
+  var LAST = 3;
+  var playSeq = 0;
+
+  /* ---------- 小图形（s0 认识组合图形） ---------- */
+  function miniFlag(g, x, y, w, h) {
+    poly(g, [[x, y], [x + w, y], [x + w - 20, y + h / 2], [x + w, y + h], [x, y + h]],
+      { fill: '#dc2626', stroke: '#b91c1c', 'stroke-width': 1.6, 'stroke-linejoin': 'round' });
+    g.appendChild(text(x + 24, y + h / 2 + 2, '★', '', { size: 24, fill: '#fde047', anchor: 'middle' }));
+  }
+  function miniTangram(g, x, y, s) {
+    g.appendChild(svgEl('rect', { x: x, y: y, width: s, height: s, fill: '#fff', stroke: '#94a3b8', 'stroke-width': 1.6 }));
+    poly(g, [[x, y], [x + s, y], [x, y + s]], { fill: '#93c5fd', stroke: '#fff', 'stroke-width': 1.4 });
+    poly(g, [[x + s, y], [x + s, y + s], [x, y + s]], { fill: '#86efac', stroke: '#fff', 'stroke-width': 1.4 });
+    poly(g, [[x + s * 0.5, y], [x + s, y], [x + s * 0.5, y + s * 0.5]], { fill: '#fde68a', stroke: '#fff', 'stroke-width': 1.2 });
+    poly(g, [[x + s * 0.5, y + s * 0.5], [x + s, y + s], [x + s * 0.5, y + s]], { fill: '#fca5a5', stroke: '#fff', 'stroke-width': 1.2 });
+    poly(g, [[x, y + s], [x + s * 0.5, y + s * 0.5], [x + s * 0.5, y + s]], { fill: '#c4b5fd', stroke: '#fff', 'stroke-width': 1.2 });
+  }
+  function miniHouse(g, x, y, w, h) {
+    var bx = x + w * 0.18, bw = w * 0.64, top = y + h * 0.42, bot = y + h;
+    g.appendChild(svgEl('rect', { x: bx, y: top, width: bw, height: bot - top, fill: '#bae6fd', stroke: '#0284c7', 'stroke-width': 1.6 }));
+    poly(g, [[bx - 8, top], [bx + bw / 2, y + 4], [bx + bw + 8, top]], { fill: '#fdba74', stroke: '#ea580c', 'stroke-width': 1.6, 'stroke-linejoin': 'round' });
+    g.appendChild(svgEl('rect', { x: bx + bw / 2 - 9, y: top + 12, width: 18, height: 18, fill: '#fff', stroke: '#0284c7', 'stroke-width': 1.4 }));
+  }
+  function miniKite(g, x, y, w, h) {
+    var cx = x + w / 2, cy = y + h * 0.42, rx = w * 0.34, ry = h * 0.4;
+    poly(g, [[cx, cy - ry], [cx + rx, cy], [cx, cy + ry], [cx - rx, cy]],
+      { fill: '#fde68a', stroke: '#d97706', 'stroke-width': 1.6, 'stroke-linejoin': 'round' });
+    ln(g, cx, cy - ry, cx, cy + ry, { stroke: '#b45309', 'stroke-width': 1.2 });
+    ln(g, cx - rx, cy, cx + rx, cy, { stroke: '#b45309', 'stroke-width': 1.2 });
+    g.appendChild(svgEl('path', { d: 'M' + cx + ',' + (cy + ry) + ' q -10,14 2,26 q 10,10 -2,20', fill: 'none', stroke: '#0ea5e9', 'stroke-width': 2 }));
+  }
+
+  function drawIntro(g) {
+    var cw = 392, ch = 158, x0 = 88, y0 = 190, gx = 24, gy = 18;
+    PART.forEach(function (p, i) {
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = x0 + col * (cw + gx), y = y0 + row * (ch + gy);
+      var on = state.part === p.id;
+      var cg = svgEl('g', { class: 'part-card', 'data-part': p.id });
+      cg.appendChild(mrect(x, y, cw, ch, 14, 'bd-white',
+        { fill: on ? '#f0fdfa' : '#ffffff', stroke: on ? '#0f766e' : '#e2e8f0', 'stroke-width': on ? 2.4 : 1.5 }));
+      var ix = x + 16, iy = y + 24, iw = 120, ih = 110;
+      if (p.id === 'flag') miniFlag(cg, ix + 4, iy + 18, iw - 8, 78);
+      else if (p.id === 'tangram') miniTangram(cg, ix + 14, iy + 8, 92);
+      else if (p.id === 'house') miniHouse(cg, ix, iy + 6, iw, 100);
+      else miniKite(cg, ix + 6, iy + 4, iw - 12, 100);
+      cg.appendChild(text(x + 152, y + 40, p.name, '', { size: 16.5, weight: 800, fill: on ? '#0f766e' : INK }));
+      cg.appendChild(para(x + 152, y + 68, p.desc, cw - 168, 'bd-small', 13.2, 20));
+      if (on) cg.appendChild(text(x + cw - 20, y + 28, '✓', '', { size: 18, weight: 800, anchor: 'end', fill: '#0f766e' }));
+      g.appendChild(cg);
+    });
+    var cur = PART.filter(function (p) { return p.id === state.part; })[0];
+    g.appendChild(mrect(88, 536, 808, 40, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(text(492, 562, '点一点上面的图形：组合图形都能分成几个学过的基本图形。当前：' + cur.name,
+      '', { size: 14, weight: 800, anchor: 'middle', fill: '#0f766e' }));
+  }
+
+  /* ---------- 例4 房子墙几何（统一比例 32px/m：正方形 160、屋顶高 64、中轴 224=7m、半底 80=2.5m） ---------- */
+  function houseGeom() {
+    return { BL: [220, 444], BR: [380, 444], EL: [220, 284], ER: [380, 284], T: [300, 220], M: [300, 444] };
+  }
+  function drawHouseBody(g, cut, e) {
+    var H = houseGeom(), BL = H.BL, BR = H.BR, EL = H.EL, ER = H.ER, T = H.T, M = H.M;
+    if (cut === 'h') {
+      var dy = -34 * e;
+      // 下方正方形（不动）
+      poly(g, [BL, BR, ER, EL], { fill: FILL_BLUE, stroke: STROKE_BLUE, 'stroke-width': 2.8, 'stroke-linejoin': 'round' });
+      // 上方三角形（上移分离）
+      var tg = svgEl('g', { transform: 'translate(0,' + dy.toFixed(1) + ')' });
+      poly(tg, [EL, ER, T], { fill: FILL_AMBER, stroke: STROKE_AMBER, 'stroke-width': 2.8, 'stroke-linejoin': 'round' });
+      g.appendChild(tg);
+      if (e < 0.15) {
+        ln(g, EL[0], EL[1], ER[0], ER[1], { stroke: RED, 'stroke-width': 2.4, 'stroke-dasharray': '8 5' });
+        ln(g, T[0], T[1], T[0], EL[1], { stroke: RED, 'stroke-width': 2, 'stroke-dasharray': '6 4' });
+        rmark(g, T[0], EL[1], 10, RED);
+        g.appendChild(text(T[0] + 9, (T[1] + EL[1]) / 2 + 4, '2 m', '', { size: 13.5, weight: 800, fill: RED, halo: true }));
+      }
+      if (e > 0.55) {
+        g.appendChild(text(300, 372, '正方形 5×5', '', { size: 14, weight: 800, anchor: 'middle', fill: '#1e40af', halo: true }));
+        g.appendChild(text(300, 263 + dy, '三角形 5×2÷2', '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#92400e', halo: true }));
+      }
+      dimH(g, BL[0], BR[0], 468, '5 m', { color: BLUE });
+      ln(g, 392, EL[1], 392, BL[1], { stroke: BLUE, 'stroke-width': 1.6, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+      g.appendChild(text(402, 368, '5 m', '', { size: 14, weight: 800, fill: BLUE, halo: true }));
+    } else {
+      var dx = 44 * e;
+      var lg = svgEl('g', { transform: 'translate(' + (-dx).toFixed(1) + ',0)' });
+      poly(lg, [T, EL, BL, M], { fill: FILL_BLUE, stroke: STROKE_BLUE, 'stroke-width': 2.8, 'stroke-linejoin': 'round' });
+      g.appendChild(lg);
+      var rg = svgEl('g', { transform: 'translate(' + dx.toFixed(1) + ',0)' });
+      poly(rg, [T, M, BR, ER], { fill: FILL_GREEN, stroke: STROKE_GREEN, 'stroke-width': 2.8, 'stroke-linejoin': 'round' });
+      g.appendChild(rg);
+      if (e < 0.15) {
+        ln(g, T[0], T[1], M[0], M[1], { stroke: RED, 'stroke-width': 2.4, 'stroke-dasharray': '8 5' });
+        rmark(g, M[0], M[1], 10, RED);
+        g.appendChild(text(T[0] + 10, 350, '中轴切开', '', { size: 13, weight: 800, fill: RED, halo: true }));
+        // 5m / 7m / 2.5m 标注
+        ln(g, 208, EL[1], 208, BL[1], { stroke: BLUE, 'stroke-width': 1.5, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+        g.appendChild(text(198, 368, '5 m', '', { size: 13.5, weight: 800, anchor: 'end', fill: BLUE, halo: true }));
+        g.appendChild(text(309, 246, '7 m', '', { size: 13.5, weight: 800, fill: RED, halo: true }));
+        dimH(g, BL[0], M[0], 468, '2.5 m', { color: '#64748b', size: 12.5 });
+        dimH(g, M[0], BR[0], 468, '2.5 m', { color: '#64748b', size: 12.5 });
+      }
+      if (e > 0.55) {
+        g.appendChild(text(260 - dx, 352, '梯形①', '', { size: 14, weight: 800, anchor: 'middle', fill: '#1e40af', halo: true }));
+        g.appendChild(text(340 + dx, 352, '梯形②', '', { size: 14, weight: 800, anchor: 'middle', fill: '#0f766e', halo: true }));
+      }
+    }
+  }
+
+  function calcCard(g, x, y, w, h, title, lines, note) {
+    g.appendChild(mrect(x, y, w, h, 16, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(x + 22, y + 36, title, '', { size: 17.5, weight: 800, fill: INK }));
+    var yy = y + 84;
+    lines.forEach(function (ln2) {
+      mathLineFit(g, x + w / 2, yy, ln2[0], ln2[1] || 19, w - 44, ln2[2] || INK);
+      yy += ln2[3] || 46;
+    });
+    if (note) g.appendChild(para(x + 22, y + h - 44, note, w - 44, 'bd-small', 13, 19));
+  }
+
+  function drawCutH(g) {
+    drawHouseBody(g, 'h', state.splitT);
+    playButton(g, 190, 506, 220, state.splitT > 0.5 ? '合回完整墙' : '播放分开', 'play-split');
+    calcCard(g, 470, 214, 446, 330, '方法一 · 横切计算（m²）', [
+      ['正方形：5×5＝25', 19, INK],
+      ['三角形：5×2÷2＝5', 19, INK],
+      ['合起来：25＋5＝30', 22, RED, 54]
+    ], '墙的面积是 30 m²。');
+  }
+  function drawCutV(g) {
+    drawHouseBody(g, 'v', state.splitT);
+    playButton(g, 190, 506, 220, state.splitT > 0.5 ? '合回完整墙' : '播放分开', 'play-split');
+    calcCard(g, 470, 214, 446, 330, '方法二 · 竖切计算（m²）', [
+      ['每个梯形：(5＋7)×2.5÷2', 17.5, INK],
+      ['＝15', 20, INK],
+      ['两个：15×2＝30', 22, RED, 54]
+    ], '两条平行边是 5 m 和 7 m，宽（高）2.5 m。');
+  }
+
+  function drawMethod(g) {
+    var cards = [
+      { x: 104, title: '分割法（相加）', c: '#0f766e', fill: '#f0fdfa', stroke: '#5eead4',
+        body: '把组合图形分成几个学过的基本图形，分别求面积，再相加。',
+        eg: '例 4：正方形 25 ＋ 三角形 5 ＝ 30 m²' },
+      { x: 500, title: '添补法（相减）', c: '#b45309', fill: '#fffbeb', stroke: '#fcd34d',
+        body: '先补成一个大的基本图形，再减去补上的部分。',
+        eg: '队旗：长方形面积 − 凹去的三角形面积' }
+    ];
+    cards.forEach(function (c) {
+      g.appendChild(mrect(c.x, 210, 396, 268, 16, 'bd-white', { fill: c.fill, stroke: c.stroke, 'stroke-width': 1.8 }));
+      g.appendChild(text(c.x + 24, 250, c.title, '', { size: 19, weight: 800, fill: c.c }));
+      g.appendChild(para(c.x + 24, 288, c.body, 348, 'bd-text', 15, 24));
+      // 小示意
+      if (c.title.indexOf('分割') >= 0) {
+        g.appendChild(svgEl('rect', { x: c.x + 40, y: 372, width: 120, height: 70, fill: '#dbeafe', stroke: '#2563eb', 'stroke-width': 2 }));
+        poly(g, [[c.x + 160, 372], [c.x + 230, 372], [c.x + 195, 338]], { fill: '#fef3c7', stroke: '#d97706', 'stroke-width': 2 });
+        ln(g, c.x + 160, 372, c.x + 160, 442, { stroke: '#fff', 'stroke-width': 3 });
+        g.appendChild(text(c.x + 200, 430, '＋', '', { size: 26, weight: 800, fill: '#0f766e', anchor: 'middle' }));
+        g.appendChild(text(c.x + 280, 410, '分块相加', '', { size: 14, weight: 800, fill: c.c }));
+      } else {
+        poly(g, [[c.x + 40, 360], [c.x + 230, 360], [c.x + 200, 400], [c.x + 230, 440], [c.x + 40, 440]],
+          { fill: '#fee2e2', stroke: '#dc2626', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+        poly(g, [[c.x + 230, 360], [c.x + 230, 440], [c.x + 200, 400]], { fill: '#fff', stroke: '#dc2626', 'stroke-width': 1.6, 'stroke-dasharray': '5 4' });
+        g.appendChild(text(c.x + 282, 404, '补全再减', '', { size: 14, weight: 800, fill: c.c }));
+      }
+      g.appendChild(text(c.x + 24, 462, c.eg, '', { size: 13.5, weight: 800, fill: INK }));
+    });
+    g.appendChild(mrect(104, 498, 792, 56, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(500, 522, '分割后要找全每一部分的底和高，长度单位统一；练习十七与两张拓展卡保持静态。',
+      '', { size: 14, weight: 700, anchor: 'middle', fill: '#475569' }));
+    g.appendChild(text(500, 544, '例 4 的两种分法结果相同，说明同一组合图形可以有不同算法。',
+      '', { size: 12.5, anchor: 'middle', fill: '#94a3b8' }));
+  }
+
+  /* ---------- 例5 叶子方格 ---------- */
+  var LG = { gx: 92, gy: 214, c: 26, cols: 12, rows: 9 };
+  function leafPath(gx, gy, c) {
+    function X(v) { return gx + v * c; }
+    function Y(v) { return gy + v * c; }
+    return 'M' + X(2.2) + ',' + Y(6.7) +
+      ' C' + X(1.3) + ',' + Y(4.7) + ' ' + X(2.6) + ',' + Y(2.3) + ' ' + X(5.3) + ',' + Y(2.1) +
+      ' C' + X(8.3) + ',' + Y(1.9) + ' ' + X(10.7) + ',' + Y(3.0) + ' ' + X(10.9) + ',' + Y(4.5) +
+      ' C' + X(11.1) + ',' + Y(6.0) + ' ' + X(9.2) + ',' + Y(7.0) + ' ' + X(6.6) + ',' + Y(7.0) +
+      ' C' + X(4.2) + ',' + Y(7.0) + ' ' + X(2.8) + ',' + Y(7.1) + ' ' + X(2.2) + ',' + Y(6.7) + ' Z';
+  }
+  function drawLeafBoard(g, mode) {
+    var gx = LG.gx, gy = LG.gy, c = LG.c, cols = LG.cols, rows = LG.rows;
+    // 格底
+    g.appendChild(svgEl('rect', { x: gx, y: gy, width: cols * c, height: rows * c, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.4 }));
+    for (var r = 0; r < rows; r++) {
+      for (var cc = 0; cc < cols; cc++) {
+        var ch = LEAF[r][cc];
+        if (ch === '.') continue;
+        var fill = null, op = 0.9;
+        if (mode === 'all') fill = ch === 'F' ? '#fde68a' : '#fed7aa';
+        else if (mode === 'full') fill = ch === 'F' ? '#fde68a' : '#f1f5f9';
+        else if (mode === 'part') fill = ch === 'P' ? '#fdba74' : '#f1f5f9';
+        else if (mode === 'half') fill = ch === 'F' ? '#fde68a' : '#fdba74';
+        if (fill) g.appendChild(svgEl('rect', { x: gx + cc * c + 0.5, y: gy + r * c + 0.5, width: c - 1, height: c - 1, fill: fill, opacity: op }));
+      }
+    }
+    // 格线
+    for (var i = 0; i <= cols; i++) ln(g, gx + i * c, gy, gx + i * c, gy + rows * c, { stroke: '#e2e8f0', 'stroke-width': 1 });
+    for (var j = 0; j <= rows; j++) ln(g, gx, gy + j * c, gx + cols * c, gy + j * c, { stroke: '#e2e8f0', 'stroke-width': 1 });
+    // 叶子轮廓与叶脉
+    g.appendChild(svgEl('path', { d: leafPath(gx, gy, c), fill: 'rgba(34,197,94,0.10)', stroke: '#16a34a', 'stroke-width': 2.6, 'stroke-linejoin': 'round' }));
+    g.appendChild(svgEl('path', { d: 'M' + (gx + 2.2 * c) + ',' + (gy + 6.7 * c) + ' L' + (gx + 1.1 * c) + ',' + (gy + 8.1 * c), fill: 'none', stroke: '#15803d', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+  }
+  function legend(g, y) {
+    g.appendChild(svgEl('rect', { x: 96, y: y, width: 16, height: 16, rx: 3, fill: '#fde68a', stroke: '#d97706' }));
+    g.appendChild(text(118, y + 13, '满格', '', { size: 13, fill: '#475569' }));
+    g.appendChild(svgEl('rect', { x: 180, y: y, width: 16, height: 16, rx: 3, fill: '#fdba74', stroke: '#ea580c' }));
+    g.appendChild(text(202, y + 13, '非满格', '', { size: 13, fill: '#475569' }));
+    g.appendChild(text(300, y + 13, '每格 1 cm²', '', { size: 13, weight: 700, fill: '#64748b' }));
+  }
+
+  function drawLeafIntro(g) {
+    drawLeafBoard(g, 'all');
+    var x = 430, y = 214, w = 486;
+    g.appendChild(mrect(x, y, w, 330, 16, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(text(x + 24, y + 40, '阅读理解：叶子的面积', 'bd-kicker'));
+    g.appendChild(para(x + 24, y + 76, '叶子的形状不规则，不能直接用长方形、平行四边形的公式计算。每个小方格的面积是 1 cm²。', w - 48, 'bd-text', 15, 24));
+    g.appendChild(text(x + 24, y + 178, '可以怎样估计？', '', { size: 16, weight: 800, fill: INK }));
+    g.appendChild(mrect(x + 24, y + 196, w - 48, 52, 12, 'bd-white', { fill: '#ffffff', stroke: '#5eead4' }));
+    g.appendChild(text(x + 40, y + 229, '① 数方格：确定面积的范围，再按半格估算。', '', { size: 14.5, weight: 700, fill: '#0f766e' }));
+    g.appendChild(mrect(x + 24, y + 260, w - 48, 52, 12, 'bd-white', { fill: '#ffffff', stroke: '#5eead4' }));
+    g.appendChild(text(x + 40, y + 293, '② 转化：把叶子近似看成已学过的图形。', '', { size: 14.5, weight: 700, fill: '#0f766e' }));
+  }
+
+  function drawCount(g) {
+    svgSeg(g, 430, 184, [{ v: 'all', label: '全部' }, { v: 'full', label: '满格' }, { v: 'part', label: '非满格' }, { v: 'half', label: '半格估算' }], state.leafView, 'leafview');
+    drawLeafBoard(g, state.leafView);
+    legend(g, 466);
+    g.appendChild(text(250, 520, '数格子确定范围，不满一格的不能直接当成整格。', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#64748b' }));
+    // 统计卡
+    var x = 430, y = 226, w = 486, h = 330;
+    g.appendChild(mrect(x, y, w, h, 16, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(x + 24, y + 38, '数方格统计（教材例 5）', 'bd-kicker'));
+    var v = state.leafView;
+    if (v === 'all') {
+      g.appendChild(text(x + 40, y + 92, '满格 18 格', '', { size: 22, weight: 800, fill: '#b45309' }));
+      g.appendChild(text(x + 270, y + 92, '非满格 18 格', '', { size: 22, weight: 800, fill: '#c2410c' }));
+      g.appendChild(mrect(x + 24, y + 120, w - 48, 64, 12, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+      mathLineFit(g, x + w / 2, y + 160, '18 ≤ S ≤ 36（cm^{2}）', 22, w - 80, INK);
+      g.appendChild(para(x + 24, y + 214, '只数满格，面积至少 18 cm²；把非满格都算成一格，最多 36 cm²。', w - 48, 'bd-small', 13.6, 21));
+      g.appendChild(mrect(x + 24, y + 262, w - 48, 48, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+      mathLineFit(g, x + w / 2, y + 293, '不满 1 格按半格：约 27 cm^{2}', 18, w - 80, GREEN);
+    } else if (v === 'full') {
+      g.appendChild(text(x + w / 2, y + 120, '满格 18 格', '', { size: 30, weight: 800, anchor: 'middle', fill: '#b45309' }));
+      g.appendChild(para(x + 40, y + 172, '这些格子被叶子完全覆盖，每格 1 cm²，共 18 cm²。', w - 80, 'bd-text', 15, 24));
+      g.appendChild(mrect(x + 24, y + 236, w - 48, 60, 12, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+      mathLineFit(g, x + w / 2, y + 274, '面积至少是 18 cm^{2}', 21, w - 80, '#b45309');
+    } else if (v === 'part') {
+      g.appendChild(text(x + w / 2, y + 120, '非满格 18 格', '', { size: 30, weight: 800, anchor: 'middle', fill: '#c2410c' }));
+      g.appendChild(para(x + 40, y + 172, '这些格子只被叶子盖住一部分，不能直接按 1 整格计算；可以按半格估算，也可以先确定范围。', w - 80, 'bd-text', 15, 24));
+      g.appendChild(mrect(x + 24, y + 250, w - 48, 60, 12, 'bd-white', { fill: '#fff7ed', stroke: '#fdba74' }));
+      mathLineFit(g, x + w / 2, y + 288, '非满格共 18 格', 21, w - 80, '#c2410c');
+    } else {
+      g.appendChild(text(x + w / 2, y + 118, '不满 1 格按半格算', '', { size: 19, weight: 800, anchor: 'middle', fill: INK }));
+      mathLineFit(g, x + w / 2, y + 176, '18 ＋ 18 ÷ 2', 26, w - 80, INK);
+      mathLineFit(g, x + w / 2, y + 226, '＝ 27（cm^{2}）', 28, w - 80, RED);
+      g.appendChild(para(x + 40, y + 268, '18 个满格算 18；18 个非满格按半格，共 9；叶子面积大约 27 cm²。', w - 80, 'bd-small', 13.6, 21));
+    }
+  }
+
+  function drawTransform(g) {
+    drawLeafBoard(g, 'all');
+    var gx = LG.gx, gy = LG.gy, c = LG.c;
+    // 近似平行四边形：底 5 格、高 6 格
+    var p1 = [gx + 3 * c, gy + 7 * c], p2 = [gx + 8 * c, gy + 7 * c];
+    var p3 = [gx + 9 * c, gy + 1 * c], p4 = [gx + 4 * c, gy + 1 * c];
+    poly(g, [p1, p2, p3, p4], { fill: 'rgba(220,38,38,0.14)', stroke: RED, 'stroke-width': 2.6, 'stroke-dasharray': '9 6', 'stroke-linejoin': 'round' });
+    dimH(g, p1[0], p2[0], gy + 7 * c + 18, '底 5 cm', { color: RED, size: 13.5 });
+    var hx = gx + 10.3 * c;
+    ln(g, hx, gy + 1 * c, hx, gy + 7 * c, { stroke: RED, 'stroke-width': 2, 'stroke-dasharray': '6 4' });
+    rmark(g, hx, gy + 7 * c, 10, RED);
+    g.appendChild(text(hx + 8, gy + 4 * c + 4, '高 6 cm', '', { size: 13.5, weight: 800, fill: RED, halo: true }));
+    var x = 430, y = 214, w = 486, h = 330;
+    g.appendChild(mrect(x, y, w, h, 16, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(x + 24, y + 38, '转化法：近似平行四边形', 'bd-kicker'));
+    mathLineFit(g, x + w / 2, y + 108, 'S ≈ a h', 26, w - 60, GREEN);
+    mathLineFit(g, x + w / 2, y + 162, '＝ 5 × 6', 24, w - 60, INK);
+    mathLineFit(g, x + w / 2, y + 214, '＝ 30（cm^{2}）', 28, w - 60, RED);
+    g.appendChild(mrect(x + 24, y + 244, w - 48, 60, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(para(x + 40, y + 268, '数方格约 27 cm²，转化估算是 30 cm²；方法不同，结果接近，都是对不规则图形的估计。', w - 80, 'bd-small', 13.6, 21));
+  }
+
+  function drawReview(g) {
+    var cards = [
+      { x: 104, t: '数方格', c: '#b45309', d: '满格算整格，非满格按半格或先确定范围；例 5 约 27 cm²，范围 18–36 cm²。' },
+      { x: 500, t: '转化成基本图形', c: '#0f766e', d: '把不规则叶子近似看成平行四边形，用 5×6≈30 cm²；估计允许合理误差。' }
+    ];
+    cards.forEach(function (c) {
+      g.appendChild(mrect(c.x, 210, 396, 210, 16, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+      g.appendChild(text(c.x + 24, 252, c.t, 'bd-kicker'));
+      g.appendChild(para(c.x + 24, 288, c.d, 348, 'bd-text', 15, 25));
+    });
+    g.appendChild(mrect(104, 442, 792, 104, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(500, 474, '本节边界', '', { size: 14, weight: 800, anchor: 'middle', fill: '#475569' }));
+    g.appendChild(para(128, 500, '本课件只探究教材第 87–88 页的组合图形认识、例 4 房子墙与例 5 叶子估计。做一做（找组合图形、估手掌）、第 89–90 页练习十七（菜地、队旗、水池、字母 A、指示牌、七巧板等）以及两张 addl 拓展卡（分割补全法、一半模型）均为练习与拓展，保持静态。', 744, 'bd-small', 13.4, 21));
+  }
+
+  /* ============ 步骤数据 ============ */
+  var STEPS = [
+    [
+      { title: '认识组合图形', desc: '生活中有些图形由几个简单图形组合而成。点一点下面的队旗、七巧板、房子和风筝，看看它们分别由哪些学过的图形组成。',
+        expr: '组合图形 ＝ 几个基本图形', pill: '先看清它由哪些基本图形组成',
+        ruleTitle: '什么是组合图形', rule: '由几个简单的平面图形组合而成的图形叫组合图形。解决面积问题时，常把它分成（或补成）已经会算面积的基本图形。',
+        tips: '· 点击四张图卡　· 房子墙是本节重点' },
+      { title: '例 4：横切（正方形＋三角形）', desc: '房子侧面墙可以看成一个边长 5 m 的正方形和一个底 5 m、高 2 m 的三角形。点「播放分开」观察分割，再分别计算后相加。',
+        expr: '25 ＋ 5 ＝ 30（m²）', pill: '分割法：各部分面积相加',
+        ruleTitle: '横切的道理', rule: '沿正方形和三角形的分界线横切，墙分成正方形与三角形。正方形 5×5＝25 m²，三角形 5×2÷2＝5 m²，合计 30 m²。',
+        tips: '· 播放分开动画　· 三角形别忘了 ÷2' },
+      { title: '例 4：竖切（两个相同梯形）', desc: '沿屋顶中轴竖切，墙分成两个完全一样的梯形。每个梯形平行的两条边是 5 m 和 7 m，宽（高）是 2.5 m。',
+        expr: '15 × 2 ＝ 30（m²）', pill: '同一面墙，两种分法结果相同',
+        ruleTitle: '竖切的道理', rule: '每个梯形 (5＋7)×2.5÷2＝15 m²，两个完全相同的梯形共 15×2＝30 m²。注意把图形转个方向看，5 m 和 7 m 是梯形的两条平行边。',
+        tips: '· 竖切后是两个相同梯形　· 结果仍是 30 m²' },
+      { title: '分割法与添补法', desc: '分割法把组合图形分成基本图形再相加；添补法先补成大图形，再减去补上的部分。无论哪种方法，都要找全各部分的底和高。',
+        expr: '分割求和 · 添补求差', pill: '分法不同，面积不变',
+        ruleTitle: '两种基本策略', rule: '分割法（求和）与添补法（求差）是计算组合图形面积的两种基本思路。例 4 用分割法；队旗这类“缺了一块”的图形常用添补法。',
+        tips: '· 分割求和　· 添补求差' }
+    ],
+    [
+      { title: '例 5：不规则的叶子', desc: '叶子形状不规则，不能直接套公式。每个小方格是 1 cm²，可以数方格确定范围，也可以把它近似看成学过的图形。',
+        expr: '不规则图形 → 估计面积', pill: '先想办法确定范围或转化',
+        ruleTitle: '为什么要估计', rule: '不规则图形的面积常常无法精确计算，实际中用数方格或转化成近似基本图形的方法进行估计，结果是一个大约的数。',
+        tips: '· 每格 1 cm²　· 两种估计思路' },
+      { title: '数方格：满格与非满格', desc: '满格有 18 格，非满格有 18 格。只数满格至少 18 cm²，全部按整格最多 36 cm²；不满 1 格按半格算，约 27 cm²。点上方视图切换查看。',
+        expr: '18 ＋ 18÷2 ＝ 27（cm²）', pill: '范围 18～36 cm²，半格约 27',
+        ruleTitle: '数方格的方法', rule: '先数满格，再数非满格；面积在“满格数”和“满格＋非满格”之间。把非满格按半格估算：满格数＋非满格数÷2。',
+        tips: '· 切换 全部/满格/非满格/半格　· 单位 cm²' },
+      { title: '转化法：近似平行四边形', desc: '把叶子近似看成底 5 cm、高 6 cm 的平行四边形，面积约 5×6＝30 cm²。它与数方格的 27 cm² 接近，都是合理估计。',
+        expr: 'S ≈ 5×6 ＝ 30（cm²）', pill: '转化成已学图形来估计',
+        ruleTitle: '近似与误差', rule: '转化法得到的是近似值。不同方法、不同近似都会带来合理误差，关键是方法正确、数量级合理，并说明这是估计值。',
+        tips: '· 底 5 cm、高 6 cm　· 约 30 cm²' },
+      { title: '回顾反思与边界', desc: '估计不规则图形，可以数方格确定范围并按半格估算，也可以转化成近似的基本图形。做一做、练习十七与拓展卡保持静态。',
+        expr: '数格定范围 · 转化来估计', pill: '估计要说明方法与单位',
+        ruleTitle: '本节边界', rule: '本课件只探究教材第 87–88 页例 4、例 5 与组合图形认识。做一做实践、第 89–90 页练习十七及两张 addl 拓展卡（分割补全、一半模型）保持静态。',
+        tips: '· 练习与拓展保持静态　· 记住两种思路' }
+    ]
+  ];
+  var QUIZ = [
+    { q: '房子侧面墙由边长 5 m 的正方形和底 5 m、高 2 m 的三角形组成，它的面积是多少？',
+      opts: ['30 m²', '25 m²', '35 m²'], ans: 0,
+      ok: '正确！25＋5×2÷2＝25＋5＝30 m²；也可以竖切成两个相同梯形得到同样结果。',
+      bad: '再想一想：只算了正方形的 25 m²，还要加上三角形的面积 5 m²。' },
+    { q: '叶子满格 18 格、非满格 18 格，把不满 1 格按半格算，面积大约是多少？',
+      opts: ['27 cm²', '36 cm²', '18 cm²'], ans: 0,
+      ok: '正确！18＋18÷2＝27 cm²；它在 18～36 cm² 的范围内。',
+      bad: '再想一想：18 个非满格按半格只相当于 9 个整格，不是 18 个整格。' }
+  ];
+  var SCENE_LEAD = [
+    '组合图形怎样求面积？用分割或添补，把它变成学过的基本图形。',
+    '不规则的叶子没有公式，怎样估计它的面积？'
+  ];
+  var SCENE_PAGE = ['教材第 87–88 页', '教材第 88 页'];
+  var SCENE_NAME = ['① 分一分 · 例 4 房子墙', '② 估一估 · 例 5 叶子'];
+
+  /* ============ 选项 ============ */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ============ 左卡 ============ */
+  function drawLeft() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st];
+    var g = leftCard(
+      sc === 0 ? '① 分一分：组合图形与例 4 房子墙' : '② 估一估：例 5 不规则叶子',
+      sc === 0 ? '第 87–88 页 · 认识组合图形、分割与添补' : '第 88 页 · 数方格与转化估计'
+    );
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    g.appendChild(text(88, 140, SCENE_LEAD[sc], '', { size: 16.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, SCENE_PAGE[sc], '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (sc === 0) {
+      if (st === 0) drawIntro(g);
+      else if (st === 1) drawCutH(g);
+      else if (st === 2) drawCutV(g);
+      else drawMethod(g);
+    } else {
+      if (st === 0) drawLeafIntro(g);
+      else if (st === 1) drawCount(g);
+      else if (st === 2) drawTransform(g);
+      else drawReview(g);
+    }
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 500, 625, data.pill, 19, 720, GREEN);
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.5, 23));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ============ 右卡 ============ */
+  function drawRight() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st], q = QUIZ[sc];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '组合图形：分割、估算与核对', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    mathLineFit(rr, 1270, 140, data.expr, 23, 492, GREEN);
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14.2, 20));
+    var fb = state.fb[sc], pick = state.pick[sc];
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white',
+      fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 376, '概念核对（先点选，再点底部「核对本题」）', 'bd-kicker'));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    optCol(rr, 1024, 442, 492, q.opts, pick, fb, q.ans, 'quizopt', 40, 8);
+    var msg = '';
+    if (fb === 'ok') msg = q.ok;
+    else if (fb === 'bad') msg = q.bad;
+    else if (state.hint[sc]) msg = '请先点选上方一个答案，再点「核对本题」。';
+    else msg = '先点选一个答案，再点底部「核对本题」。';
+    rr.appendChild(para(1024, 596, msg, 492, '', 13.2, 19));
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-panel'));
+    rr.appendChild(text(1024, 722, '本节边界', 'bd-kicker'));
+    rr.appendChild(para(1024, 748, '本课件只探究教材第 87–88 页例 4 房子墙与例 5 叶子估计。做一做实践、第 89–90 页练习十七（菜地、队旗、水池、字母 A、指示牌、七巧板等）及两张 addl 拓展卡（分割补全法、一半模型）保持静态。', 492, 'bd-small', 13.2, 20));
+    rr.appendChild(text(1024, 826, '提示：可用键盘 ← → 分步，切到另一幕继续探究。', 'bd-small', { size: 12.5 }));
+  }
+
+  function render() {
+    view.textContent = '';
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    var st = state.step[state.scene];
+    document.getElementById('step-label').textContent = '步骤 ' + (st + 1) + '/4 · ' + STEPS[state.scene][st].title.split('：')[0];
+    document.getElementById('step-prev').disabled = st === 0;
+    document.getElementById('step-next').disabled = st === LAST;
+    var rd = document.getElementById('readout');
+    var quizState = state.fb[state.scene] === 'ok' ? ' · 核对正确 ✓' : state.fb[state.scene] === 'bad' ? ' · 再想一想' : '';
+    rd.innerHTML = SCENE_NAME[state.scene] + ' · 步骤 <b>' + (st + 1) + '/4</b>' + quizState;
+  }
+
+  function stopAnim() { playSeq++; state.playing = false; }
+  function enterStep(sc, st) {
+    if (sc === 0 && (st === 1 || st === 2)) state.splitT = 0;
+  }
+  function playSplit() {
+    var sc = state.scene, st = state.step[sc];
+    if (sc !== 0 || (st !== 1 && st !== 2)) { state.step[sc] = 0; state.splitT = 0; render(); return; }
+    if (state.playing) return;
+    var seq = ++playSeq;
+    state.playing = true;
+    state.splitT = 0;
+    render();
+    var t0 = performance.now(), DUR = 1000;
+    function tick(now) {
+      if (seq !== playSeq) return;
+      var p = Math.min(1, (now - t0) / DUR);
+      var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      state.splitT = e;
+      render();
+      if (p < 1) requestAnimationFrame(tick);
+      else { state.playing = false; state.splitT = 1; render(); }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    stopAnim();
+    state.scene = +b.dataset.scene;
+    enterStep(state.scene, state.step[state.scene]);
+    render();
+  });
+  document.getElementById('step-prev').addEventListener('click', function () {
+    if (state.step[state.scene] > 0) {
+      state.step[state.scene]--;
+      enterStep(state.scene, state.step[state.scene]);
+      render();
+    }
+  });
+  document.getElementById('step-next').addEventListener('click', function () {
+    if (state.step[state.scene] < LAST) {
+      state.step[state.scene]++;
+      enterStep(state.scene, state.step[state.scene]);
+      render();
+    }
+  });
+  document.getElementById('replay-btn').addEventListener('click', playSplit);
+  document.getElementById('check-btn').addEventListener('click', function () {
+    var sc = state.scene, q = QUIZ[sc];
+    if (state.pick[sc] == null) { state.hint[sc] = true; render(); return; }
+    state.hint[sc] = false;
+    state.fb[sc] = state.pick[sc] === q.ans ? 'ok' : 'bad';
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    stopAnim();
+    state = JSON.parse(JSON.stringify(INIT));
+    render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var opt = e.target.closest('[data-quizopt]');
+    if (opt) {
+      var sc = state.scene;
+      state.pick[sc] = +opt.dataset.quizopt;
+      state.fb[sc] = null;
+      state.hint[sc] = false;
+      render();
+      return;
+    }
+    var part = e.target.closest('[data-part]');
+    if (part) { state.part = part.dataset.part; render(); return; }
+    var lv = e.target.closest('[data-leafview]');
+    if (lv) { state.leafView = lv.dataset.leafview; render(); return; }
+    var act = e.target.closest('[data-act]');
+    if (act && act.getAttribute('data-act') === 'play-split') playSplit();
+  });
+  scene.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var act = e.target.closest && e.target.closest('[data-act]');
+    if (act) { e.preventDefault(); act.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.step[state.scene] < LAST) {
+      state.step[state.scene]++; enterStep(state.scene, state.step[state.scene]); render();
+    }
+    if (e.key === 'ArrowLeft' && state.step[state.scene] > 0) {
+      state.step[state.scene]--; enterStep(state.scene, state.step[state.scene]); render();
+    }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+
+})();
+</script>
+</body>
+</html>
