@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>格点多边形的面积 · 6.5 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 210px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .rv-card { cursor: pointer; }
+  .rv-card rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.6; }
+  .rv-card:hover rect { stroke: #0f766e; }
+  .rv-card.on rect { fill: #f0fdfa; stroke: #0f766e; stroke-width: 2; }
+  .rv-card .rv-q { font-size: 13px; fill: #64748b; font-weight: 700; }
+  .rv-card .rv-a { font-size: 15px; font-weight: 800; fill: #94a3b8; }
+  .rv-card.on .rv-a { fill: #0f766e; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">格</span>
+    <h1>格点多边形的面积 · 分割、添补与皮克定理</h1>
+    <span class="sub">五年级上册 · 第六单元 多边形的面积 · 教材第 91 页（* 选学探究；“试一试”表格与 6.6 复习保持静态）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 6.5</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 认格点 · 三种算法</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 数一数 · 验证与自己画</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 认识格点多边形</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '格点多边形的面积互动课件' });
+  stage.appendChild(scene);
+  var defs = svgEl('defs', {});
+  var mk = svgEl('marker', { id: 'arr', markerWidth: 11, markerHeight: 11, refX: 5.5, refY: 5.5, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' });
+  mk.appendChild(svgEl('path', { d: 'M0,0 L11,5.5 L0,11 Z', fill: '#94a3b8' }));
+  defs.appendChild(mk);
+  scene.appendChild(defs);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb';
+  var FILL_BLUE = '#dbeafe', STROKE_BLUE = '#2563eb';
+  var FILL_AMBER = '#fef3c7', STROKE_AMBER = '#d97706';
+  var FILL_GREEN = '#d1fae5', STROKE_GREEN = '#0f766e';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var out = [], lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function poly(g, pts, attrs) {
+    return g.appendChild(svgEl('polygon', Object.assign({ points: pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') }, attrs || {})));
+  }
+  function ln(g, x1, y1, x2, y2, attrs) {
+    return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, attrs || {})));
+  }
+  function rmark(g, x, y, s, color) {
+    ln(g, x, y - s, x + s, y - s, { stroke: color, 'stroke-width': 2, fill: 'none' });
+    ln(g, x + s, y - s, x + s, y, { stroke: color, 'stroke-width': 2, fill: 'none' });
+  }
+  function dimH(g, x1, x2, y, label, opt) {
+    opt = opt || {};
+    var c = opt.color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    g.appendChild(text((x1 + x2) / 2, y + 24, label, '', { size: opt.size || 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function dimTop(g, x1, x2, y, label, color) {
+    var c = color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    ln(g, x1, y - 5, x1, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    ln(g, x2, y - 5, x2, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    g.appendChild(text((x1 + x2) / 2, y - 8, label, '', { size: 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function rotText(g, x, y, str, deg, fill, size) {
+    var t = text(x, y, str, '', { size: size || 15, weight: 800, anchor: 'middle', fill: fill || '#475569', halo: true });
+    t.setAttribute('transform', 'rotate(' + deg + ' ' + x + ' ' + y + ')');
+    g.appendChild(t);
+    return t;
+  }
+
+  /* ============ 数学行（支持 ^{...} 上标） ============ */
+  function parseMath(str) {
+    var out = [], re = /\^\{([^}]*)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push({ s: str.slice(last, m.index), sup: false });
+      out.push({ s: m[1], sup: true });
+      last = re.lastIndex;
+    }
+    if (last < str.length) out.push({ s: str.slice(last), sup: false });
+    return out.filter(function (t) { return t.s.length; });
+  }
+  function mathWidth(str, fs) {
+    var w = 0;
+    parseMath(str).forEach(function (tk) { w += tk.sup ? measureW(tk.s, fs * 0.62) : measureW(tk.s, fs); });
+    return w;
+  }
+  function mathLine(g, x, y, str, fs, fill, anchor) {
+    var toks = parseMath(str), total = mathWidth(str, fs);
+    var cx = anchor === 'middle' ? x - total / 2 : x;
+    toks.forEach(function (tk) {
+      if (tk.sup) {
+        var sf = fs * 0.62;
+        g.appendChild(text(cx, y - fs * 0.34, tk.s, '', { size: sf, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, sf);
+      } else {
+        g.appendChild(text(cx, y, tk.s, '', { size: fs, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, fs);
+      }
+    });
+    return total;
+  }
+  function mathLineFit(g, cx, y, str, fs, maxW, fill) {
+    var w = mathWidth(str, fs);
+    if (w > maxW) fs = Math.max(18, fs * maxW / w);
+    return mathLine(g, cx, y, str, fs, fill, 'middle');
+  }
+
+
+
+
+
+  /* ================= 6.5 格点多边形：几何纯函数（与 Python 核验一致） ================= */
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a; }
+  function shoelace(p) {
+    var s = 0;
+    for (var i = 0; i < p.length; i++) {
+      var a = p[i], b = p[(i + 1) % p.length];
+      s += a[0] * b[1] - a[1] * b[0];
+    }
+    return Math.abs(s) / 2;
+  }
+  function boundaryB(p) {
+    var b = 0;
+    for (var i = 0; i < p.length; i++) {
+      var a = p[i], c = p[(i + 1) % p.length];
+      b += gcd(c[0] - a[0], c[1] - a[1]);
+    }
+    return b;
+  }
+  function onSeg(px, py, a, b) {
+    var cross = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]);
+    if (cross !== 0) return false;
+    return Math.min(a[0], b[0]) <= px && px <= Math.max(a[0], b[0]) &&
+           Math.min(a[1], b[1]) <= py && py <= Math.max(a[1], b[1]);
+  }
+  function pointInside(px, py, p) {
+    var n = p.length;
+    for (var i = 0; i < n; i++) if (onSeg(px, py, p[i], p[(i + 1) % n])) return false;
+    var hit = false, j = n - 1;
+    for (var k = 0; k < n; k++) {
+      var xi = p[k][0], yi = p[k][1], xj = p[j][0], yj = p[j][1];
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) hit = !hit;
+      j = k;
+    }
+    return hit;
+  }
+  function countAB(p) {
+    var xs = p.map(function (q) { return q[0]; }), ys = p.map(function (q) { return q[1]; });
+    var a = 0;
+    for (var x = Math.min.apply(null, xs); x <= Math.max.apply(null, xs); x++)
+      for (var y = Math.min.apply(null, ys); y <= Math.max.apply(null, ys); y++)
+        if (pointInside(x, y, p)) a++;
+    return { a: a, b: boundaryB(p), S: shoelace(p) };
+  }
+  function fmt(n) { return (Math.round(n * 2) / 2).toString(); }
+  function orient(a, b, c) { return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); }
+  function segCross(a, b, c, d) {
+    var o1 = orient(a, b, c), o2 = orient(a, b, d), o3 = orient(c, d, a), o4 = orient(c, d, b);
+    if (o1 === 0 && onSeg(c[0], c[1], a, b)) return true;
+    if (o2 === 0 && onSeg(d[0], d[1], a, b)) return true;
+    if (o3 === 0 && onSeg(a[0], a[1], c, d)) return true;
+    if (o4 === 0 && onSeg(b[0], b[1], c, d)) return true;
+    return (o1 > 0) !== (o2 > 0) && (o3 > 0) !== (o4 > 0);
+  }
+  function selfCross(p) {
+    var n = p.length;
+    for (var i = 0; i < n; i++) {
+      var a = p[i], b = p[(i + 1) % n];
+      for (var j = i + 1; j < n; j++) {
+        if (j === i + 1 || (i === 0 && j === n - 1)) continue; // 相邻边
+        var c = p[j], d = p[(j + 1) % n];
+        if (segCross(a, b, c, d)) return true;
+      }
+    }
+    return false;
+  }
+
+  /* ---------- 教材主例与预设（坐标经 Python 核验：S/a/b 全部满足皮克） ---------- */
+  var MAIN = [[3, 4], [4, 3], [7, 4], [7, 2], [4, 0], [1, 1]];
+  var PRESETS = [
+    { id: 'main', name: '教材六边形', poly: MAIN },
+    { id: 'sq',   name: '正方形 2×2', poly: [[1, 1], [3, 1], [3, 3], [1, 3]] },
+    { id: 'rect', name: '长方形 3×2', poly: [[1, 1], [4, 1], [4, 3], [1, 3]] },
+    { id: 'tri',  name: '直角三角形', poly: [[1, 1], [4, 1], [1, 3]] },
+    { id: 'para', name: '平行四边形', poly: [[1, 1], [4, 1], [5, 3], [2, 3]] },
+    { id: 'trap', name: '梯形 4/2/2', poly: [[1, 1], [5, 1], [4, 3], [2, 3]] }
+  ];
+  var SPLIT = [
+    { name: '①', pts: [[1, 1], [3, 4], [3, 1]], color: '#fde68a', val: 3 },
+    { name: '②', pts: [[3, 4], [4, 3], [4, 1], [3, 1]], color: '#bbf7d0', val: 2.5 },
+    { name: '③', pts: [[1, 1], [4, 0], [4, 1]], color: '#bfdbfe', val: 1.5 },
+    { name: '④', pts: [[7, 4], [7, 2], [4, 0]], color: '#fbcfe8', val: 3 },
+    { name: '⑤', pts: [[7, 4], [4, 0], [4, 3]], color: '#ddd6fe', val: 4.5 }
+  ];
+  var FILLS = [
+    { pts: [[1, 4], [3, 4], [1, 1]], val: 3, where: '左上' },
+    { pts: [[3, 4], [4, 3], [7, 4]], val: 2, where: '顶部凹口' },
+    { pts: [[7, 2], [7, 0], [4, 0]], val: 3, where: '右下' },
+    { pts: [[1, 1], [1, 0], [4, 0]], val: 1.5, where: '左下' }
+  ];
+
+  function freshState() {
+    var table = {};
+    table.main = countAB(MAIN);
+    return { scene: 0, step: [0, 0], pick: [null, null], fb: [null, null], hint: [false, false],
+             preset: 'main', table: table,
+             drawPts: [], drawClosed: false, drawMsg: '依次点格点作为顶点，点第一个点闭合；边不要交叉。' };
+  }
+  var state = freshState();
+  var LAST = 3;
+
+  /* ---------- 通用格点视图 ---------- */
+  function gridMap(ox, oy, c) {
+    return { X: function (x) { return ox + x * c; }, Y: function (y) { return oy - y * c; } };
+  }
+  function centroid(pts) {
+    var x = 0, y = 0;
+    pts.forEach(function (p) { x += p[0]; y += p[1]; });
+    return [x / pts.length, y / pts.length];
+  }
+  function drawGrid(g, o) {
+    var m = gridMap(o.ox, o.oy, o.c), cols = o.cols, rows = o.rows;
+    // 底框
+    if (o.bg !== false) {
+      g.appendChild(svgEl('rect', { x: m.X(0) - o.c * 0.42, y: m.Y(rows - 1) - o.c * 0.42,
+        width: (cols - 1 + 0.84) * o.c, height: (rows - 1 + 0.84) * o.c, rx: 10,
+        fill: '#ffffff', stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    }
+    // 分块/补块填充（在格点与多边形之下）
+    (o.fills || []).forEach(function (f) {
+      poly(g, f.pts.map(function (p) { return [m.X(p[0]), m.Y(p[1])]; }),
+        { fill: f.fill || '#fee2e2', stroke: f.stroke || '#fca5a5', 'stroke-width': 1.4, 'stroke-linejoin': 'round' });
+    });
+    // 外框（添补法）
+    if (o.frame) {
+      var fr = o.frame;
+      g.appendChild(svgEl('rect', { x: m.X(fr[0]), y: m.Y(fr[3]), width: (fr[2] - fr[0]) * o.c,
+        height: (fr[3] - fr[1]) * o.c, fill: 'none', stroke: '#ea580c', 'stroke-width': 2.6 }));
+    }
+    // 多边形淡填充
+    if (o.poly && o.polyFill !== false) {
+      poly(g, o.poly.map(function (p) { return [m.X(p[0]), m.Y(p[1])]; }),
+        { fill: o.polyFill || 'rgba(2,132,199,0.10)', stroke: 'none' });
+    }
+    // 格点
+    var hl = o.hl || null; // {a:Set-ish array, b:array}
+    var aSet = {}, bSet = {};
+    if (hl) { (hl.a || []).forEach(function (p) { aSet[p[0] + ',' + p[1]] = 1; });
+              (hl.b || []).forEach(function (p) { bSet[p[0] + ',' + p[1]] = 1; }); }
+    for (var x = 0; x < cols; x++) {
+      for (var y = 0; y < rows; y++) {
+        var px = m.X(x), py = m.Y(y), key = x + ',' + y;
+        if (aSet[key]) {
+          g.appendChild(svgEl('circle', { cx: px, cy: py, r: 7.5, fill: '#10b981', stroke: '#fff', 'stroke-width': 2 }));
+        } else if (bSet[key]) {
+          g.appendChild(svgEl('circle', { cx: px, cy: py, r: 7.5, fill: '#f59e0b', stroke: '#fff', 'stroke-width': 2 }));
+        } else {
+          g.appendChild(svgEl('circle', { cx: px, cy: py, r: o.dotR || 4, fill: '#1f2937' }));
+        }
+      }
+    }
+    // 分割线
+    (o.lines || []).forEach(function (l) {
+      ln(g, m.X(l.a[0]), m.Y(l.a[1]), m.X(l.b[0]), m.Y(l.b[1]),
+        { stroke: l.color || RED, 'stroke-width': l.w || 2.2, 'stroke-dasharray': l.dash || '8 5' });
+    });
+    // 多边形描边
+    if (o.poly) {
+      poly(g, o.poly.map(function (p) { return [m.X(p[0]), m.Y(p[1])]; }),
+        { fill: 'none', stroke: o.polyStroke || '#0284c7', 'stroke-width': 3, 'stroke-linejoin': 'round' });
+      if (o.vertices !== false) {
+        o.poly.forEach(function (p, i) {
+          var vkey = p[0] + ',' + p[1];
+          if (hl && bSet[vkey]) {
+            // 边界高亮时：橙心（边界格点）外加蓝色环表示多边形顶点
+            g.appendChild(svgEl('circle', { cx: m.X(p[0]), cy: m.Y(p[1]), r: 9.5, fill: 'none', stroke: '#0369a1', 'stroke-width': 2.4 }));
+          } else {
+            g.appendChild(svgEl('circle', { cx: m.X(p[0]), cy: m.Y(p[1]), r: 5.5, fill: '#0369a1', stroke: '#fff', 'stroke-width': 1.6 }));
+          }
+          if (o.vLabel) g.appendChild(text(m.X(p[0]) + 11, m.Y(p[1]) - 9, chr(i), '', { size: 13, weight: 800, fill: '#075985', halo: true }));
+        });
+      }
+    }
+    // 分块编号/面积标签
+    (o.labels || []).forEach(function (lb) {
+      var c = centroid(lb.pts), cx = m.X(c[0]), cy = m.Y(c[1]);
+      if (lb.badge) {
+        g.appendChild(svgEl('circle', { cx: cx, cy: cy - 8, r: 11, fill: '#fff', stroke: lb.color || '#64748b', 'stroke-width': 1.8 }));
+        g.appendChild(text(cx, cy - 3.5, lb.badge, '', { size: 13, weight: 800, anchor: 'middle', fill: lb.color || '#334155' }));
+        g.appendChild(text(cx, cy + 14, lb.val, '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#334155', halo: true }));
+      } else {
+        g.appendChild(text(cx, cy, lb.val, '', { size: lb.size || 15, weight: 800, anchor: 'middle', fill: lb.color || '#991b1b', halo: true }));
+      }
+    });
+    // 交互热区（画板）
+    if (o.interactive) {
+      for (var ix = 0; ix < cols; ix++) {
+        for (var iy = 0; iy < rows; iy++) {
+          var hit = svgEl('circle', { cx: m.X(ix), cy: m.Y(iy), r: o.c * 0.34, fill: 'rgba(0,0,0,0)',
+            style: 'cursor:pointer', 'pointer-events': 'all' });
+          hit.setAttribute('data-gx', ix); hit.setAttribute('data-gy', iy);
+          g.appendChild(hit);
+        }
+      }
+    }
+    return m;
+  }
+  function chr(i) { return String.fromCharCode(65 + i); }
+  function highlightAB(poly) {
+    var ab = countAB(poly), a = [], b = [];
+    var xs = poly.map(function (q) { return q[0]; }), ys = poly.map(function (q) { return q[1]; });
+    for (var x = Math.min.apply(null, xs); x <= Math.max.apply(null, xs); x++)
+      for (var y = Math.min.apply(null, ys); y <= Math.max.apply(null, ys); y++) {
+        if (pointInside(x, y, poly)) a.push([x, y]);
+      }
+    // 边界点：枚举格点，落在任一边上
+    for (var bx = Math.min.apply(null, xs); bx <= Math.max.apply(null, xs); bx++)
+      for (var by = Math.min.apply(null, ys); by <= Math.max.apply(null, ys); by++) {
+        for (var i = 0; i < poly.length; i++) {
+          if (onSeg(bx, by, poly[i], poly[(i + 1) % poly.length])) { b.push([bx, by]); break; }
+        }
+      }
+    return { a: a, b: b, stat: ab };
+  }
+
+  /* ---------- 幕一 s0 概念三栏 ---------- */
+  function drawConcept(g) {
+    var cell = 28, oy = 366, cols = 8, rows = 5;
+    var boxes = [
+      { ox: 100, kind: 'paper', cap: '方格纸' },
+      { ox: 392, kind: 'dots', cap: '格点图' },
+      { ox: 684, kind: 'poly', cap: '格点多边形' }
+    ];
+    boxes.forEach(function (bx) {
+      var m = gridMap(bx.ox, oy, cell);
+      if (bx.kind === 'paper') {
+        g.appendChild(svgEl('rect', { x: m.X(0), y: m.Y(rows - 1), width: (cols - 1) * cell, height: (rows - 1) * cell, fill: '#fff', stroke: '#94a3b8', 'stroke-width': 1.6 }));
+        for (var i = 0; i < cols; i++) ln(g, m.X(i), m.Y(0), m.X(i), m.Y(rows - 1), { stroke: '#cbd5e1', 'stroke-width': 1.2 });
+        for (var j = 0; j < rows; j++) ln(g, m.X(0), m.Y(j), m.X(cols - 1), m.Y(j), { stroke: '#cbd5e1', 'stroke-width': 1.2 });
+      } else {
+        for (var x = 0; x < cols; x++) for (var y = 0; y < rows; y++)
+          g.appendChild(svgEl('circle', { cx: m.X(x), cy: m.Y(y), r: 3.6, fill: '#1f2937' }));
+        if (bx.kind === 'poly') {
+          var mini = [[1, 1], [3, 4], [4, 3], [7, 4], [7, 2], [4, 0]];
+          poly(g, mini.map(function (p) { return [m.X(p[0]), m.Y(p[1])]; }),
+            { fill: 'rgba(2,132,199,0.10)', stroke: '#0284c7', 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
+          mini.forEach(function (p) { g.appendChild(svgEl('circle', { cx: m.X(p[0]), cy: m.Y(p[1]), r: 4.6, fill: '#0369a1' })); });
+        }
+      }
+      g.appendChild(text(bx.ox + (cols - 1) * cell / 2, 402, bx.cap, '', { size: 16, weight: 800, anchor: 'middle', fill: '#334155' }));
+    });
+    // 箭头
+    [330, 622].forEach(function (ax) {
+      ln(g, ax, 312, ax + 44, 312, { stroke: '#0284c7', 'stroke-width': 2.6, 'marker-end': 'url(#arr)' });
+    });
+    g.appendChild(text(352, 292, '擦去线', '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#0369a1' }));
+    g.appendChild(text(352, 338, '只留交点', '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#0369a1' }));
+    g.appendChild(text(644, 292, '以格点为顶点', '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#0369a1' }));
+    g.appendChild(text(644, 338, '画多边形', '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#0369a1' }));
+    // 底部说明卡
+    g.appendChild(mrect(96, 424, 808, 140, 14, 'bd-white', { fill: '#f0f9ff', stroke: '#bae6fd' }));
+    g.appendChild(text(120, 456, '什么是格点多边形？', 'bd-kicker', { fill: '#0369a1' }));
+    g.appendChild(para(120, 484, '把方格纸上的线擦去、只留下交点，就得到格点图；以格点为顶点连成的多边形，叫作格点多边形。', 760, 'bd-text', 14.5, 23));
+    g.appendChild(para(120, 532, '怎样求它的面积？可以用分割法、添补法，还可以用下面要认识的皮克定理。', 760, 'bd-text', 14.5, 23));
+  }
+
+  /* ---------- 幕一 s1 分割法 ---------- */
+  function drawSplit(g) {
+    var labels = SPLIT.map(function (s) { return { pts: s.pts, badge: s.name, val: fmt(s.val), color: '#334155' }; });
+    var fills = SPLIT.map(function (s) { return { pts: s.pts, fill: s.color, stroke: '#ffffff' }; });
+    drawGrid(g, { ox: 118, oy: 556, c: 50, cols: 9, rows: 6, poly: MAIN,
+      fills: fills, labels: labels, vLabel: false,
+      lines: [
+        { a: [3, 4], b: [3, 1] }, { a: [4, 3], b: [4, 0] },
+        { a: [1, 1], b: [4, 1] }, { a: [7, 4], b: [4, 0] }
+      ] });
+    // 右侧计算卡
+    var x = 560, y = 196, w = 344, h = 384;
+    g.appendChild(mrect(x, y, w, h, 16, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(x + 22, y + 34, '分割法：分成 5 块', 'bd-kicker'));
+    var rows = [['① 直角三角形', '3'], ['② 梯形', '2.5'], ['③ 直角三角形', '1.5'],
+               ['④ 三角形', '3'], ['⑤ 三角形', '4.5']];
+    var yy = y + 72;
+    rows.forEach(function (r) {
+      g.appendChild(text(x + 26, yy, r[0], '', { size: 15, fill: '#334155' }));
+      g.appendChild(text(x + w - 30, yy, r[1], '', { size: 16, weight: 800, anchor: 'end', fill: INK }));
+      yy += 34;
+    });
+    g.appendChild(svgEl('line', { x1: x + 24, y1: y + 228, x2: x + w - 24, y2: y + 228, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    mathLineFit(g, x + w / 2, y + 256, '3＋2.5＋1.5＋3＋4.5', 16.5, w - 44, INK);
+    mathLineFit(g, x + w / 2, y + 292, '＝ 14.5', 24, w - 44, RED);
+    g.appendChild(para(x + 22, y + h - 44, '分割后每一块都能看成三角形或梯形，分别求面积再相加。', w - 44, 'bd-small', 12.8, 18));
+  }
+
+  /* ---------- 幕一 s2 添补法 ---------- */
+  function drawFill(g) {
+    var fills = FILLS.map(function (f) { return { pts: f.pts, fill: '#fee2e2', stroke: '#fca5a5' }; });
+    var labels = FILLS.map(function (f) { return { pts: f.pts, val: fmt(f.val), color: '#b91c1c', size: 16 }; });
+    drawGrid(g, { ox: 118, oy: 556, c: 50, cols: 9, rows: 6, poly: MAIN,
+      fills: fills, labels: labels, frame: [1, 0, 7, 4] });
+    var x = 560, y = 196, w = 344, h = 384;
+    g.appendChild(mrect(x, y, w, h, 16, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+    g.appendChild(text(x + 22, y + 34, '添补法：外框减角', 'bd-kicker', { fill: '#b45309' }));
+    mathLineFit(g, x + w / 2, y + 74, '外侧长方形 6×4＝24', 18, w - 44, INK);
+    var rows = [['左上三角形', '3'], ['顶部凹口三角形', '2'], ['右下三角形', '3'], ['左下三角形', '1.5']];
+    var yy = y + 112;
+    rows.forEach(function (r) {
+      g.appendChild(text(x + 26, yy, '减去' + r[0], '', { size: 14.5, fill: '#7c2d12' }));
+      g.appendChild(text(x + w - 30, yy, r[1], '', { size: 15.5, weight: 800, anchor: 'end', fill: '#b91c1c' }));
+      yy += 36;
+    });
+    g.appendChild(svgEl('line', { x1: x + 24, y1: y + 240, x2: x + w - 24, y2: y + 240, stroke: '#fde68a', 'stroke-width': 1.4 }));
+    mathLineFit(g, x + w / 2, y + 268, '24－(3＋2＋3＋1.5)', 16.5, w - 44, INK);
+    mathLineFit(g, x + w / 2, y + 304, '＝ 14.5', 24, w - 44, RED);
+    g.appendChild(para(x + 22, y + h - 44, '先补成外侧长方形，再减去框内多出来的四个三角形。', w - 44, 'bd-small', 12.8, 18));
+  }
+
+  /* ---------- 幕一 s3 皮克定理 ---------- */
+  function drawPick(g) {
+    var hl = highlightAB(MAIN);
+    drawGrid(g, { ox: 118, oy: 556, c: 50, cols: 9, rows: 6, poly: MAIN, hl: hl, vLabel: false });
+    // 图例
+    g.appendChild(svgEl('circle', { cx: 132, cy: 210, r: 7, fill: '#10b981', stroke: '#fff', 'stroke-width': 2 }));
+    g.appendChild(text(146, 215, '内部格点 a＝12', '', { size: 14, weight: 800, fill: '#047857' }));
+    g.appendChild(svgEl('circle', { cx: 330, cy: 210, r: 7, fill: '#f59e0b', stroke: '#fff', 'stroke-width': 2 }));
+    g.appendChild(text(344, 215, '边界格点 b＝7', '', { size: 14, weight: 800, fill: '#b45309' }));
+    var x = 560, y = 196, w = 344, h = 372;
+    g.appendChild(mrect(x, y, w, h, 16, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(x + 22, y + 36, '皮克定理（1899 · 皮克）', 'bd-kicker'));
+    g.appendChild(mrect(x + 22, y + 56, w - 44, 86, 12, 'bd-white', { fill: '#ffffff', stroke: '#99f6e4' }));
+    mathLineFit(g, x + w / 2, y + 108, 'S ＝ a ＋ b÷2 － 1', 22, w - 70, GREEN);
+    g.appendChild(text(x + 26, y + 172, '内部格点 a', '', { size: 15, fill: '#334155' }));
+    g.appendChild(text(x + w - 30, y + 172, '12 个', '', { size: 16, weight: 800, anchor: 'end', fill: '#047857' }));
+    g.appendChild(text(x + 26, y + 206, '边界格点 b', '', { size: 15, fill: '#334155' }));
+    g.appendChild(text(x + w - 30, y + 206, '7 个', '', { size: 16, weight: 800, anchor: 'end', fill: '#b45309' }));
+    g.appendChild(svgEl('line', { x1: x + 24, y1: y + 226, x2: x + w - 24, y2: y + 226, stroke: '#99f6e4', 'stroke-width': 1.4 }));
+    mathLineFit(g, x + w / 2, y + 262, '12 ＋ 7÷2 － 1', 18, w - 44, INK);
+    mathLineFit(g, x + w / 2, y + 300, '＝ 14.5', 26, w - 44, RED);
+    g.appendChild(para(x + 22, y + h - 34, '边界格点包括顶点和边上的格点；结果与分割、添补完全相同。', w - 44, 'bd-small', 12.8, 18));
+  }
+
+  /* ---------- 幕二 s0 数 a、b 示范（2×2 正方形） ---------- */
+  var SQ = [[1, 1], [3, 1], [3, 3], [1, 3]];
+  function drawCount(g) {
+    var hl = highlightAB(SQ);
+    drawGrid(g, { ox: 170, oy: 548, c: 64, cols: 5, rows: 5, poly: SQ, hl: hl, vLabel: false });
+    g.appendChild(text(330, 232, '边长 2 的正方形', '', { size: 15, weight: 800, anchor: 'middle', fill: '#334155' }));
+    var x = 520, y = 200, w = 384, h = 360;
+    g.appendChild(mrect(x, y, w, h, 16, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(x + 24, y + 38, '先数清楚两类格点', 'bd-kicker'));
+    g.appendChild(mrect(x + 24, y + 58, w - 48, 64, 12, 'bd-white', { fill: '#ecfdf5', stroke: '#6ee7b7' }));
+    g.appendChild(text(x + 42, y + 84, '内部格点 a', '', { size: 15, weight: 800, fill: '#047857' }));
+    g.appendChild(text(x + w - 44, y + 90, '1 个（正中间）', '', { size: 16, weight: 800, anchor: 'end', fill: '#047857' }));
+    g.appendChild(mrect(x + 24, y + 134, w - 48, 64, 12, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+    g.appendChild(text(x + 42, y + 160, '边界格点 b', '', { size: 15, weight: 800, fill: '#b45309' }));
+    g.appendChild(text(x + w - 44, y + 166, '8 个（4 顶点＋4 边中点）', '', { size: 15, weight: 800, anchor: 'end', fill: '#b45309' }));
+    mathLineFit(g, x + w / 2, y + 240, 'S ＝ 1 ＋ 8÷2 － 1', 19, w - 48, INK);
+    mathLineFit(g, x + w / 2, y + 282, '＝ 4', 28, w - 48, RED);
+    g.appendChild(para(x + 24, y + 312, '数边界点时，顶点和每条边上的格点都要数，不能漏掉边中间的点。', w - 48, 'bd-small', 13.2, 20));
+  }
+
+  /* ---------- 幕二 s1 预设验证表 ---------- */
+  function drawVerify(g) {
+    // 预设按钮
+    var bw = 130, gap = 6, bx0 = 80, by = 186;
+    PRESETS.forEach(function (p, i) {
+      var x = bx0 + i * (bw + gap), on = state.preset === p.id;
+      var cg = svgEl('g', { class: 'rv-card' + (on ? ' on' : ''), 'data-preset': p.id });
+      cg.appendChild(svgEl('rect', { x: x, y: by, width: bw, height: 34, rx: 9,
+        fill: on ? '#f0fdfa' : '#ffffff', stroke: on ? '#0f766e' : '#cbd5e1', 'stroke-width': on ? 2 : 1.5 }));
+      cg.appendChild(text(x + bw / 2, by + 22, p.name, '', { size: 13.5, weight: 800, anchor: 'middle', fill: on ? '#0f766e' : '#475569' }));
+      g.appendChild(cg);
+    });
+    var cur = PRESETS.filter(function (p) { return p.id === state.preset; })[0];
+    var hl = highlightAB(cur.poly);
+    drawGrid(g, { ox: 118, oy: 556, c: 46, cols: 9, rows: 6, poly: cur.poly, hl: hl, vLabel: false });
+    // 验证表
+    var x = 520, y = 228, w = 384;
+    g.appendChild(mrect(x, y, w, 344, 16, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(x + 22, y + 34, '验证表（点上方图形自动记录）', 'bd-kicker'));
+    var tx = x + 22, tw = w - 44, hy = y + 56;
+    var colsX = [tx + 8, tx + 190, tx + 250, tx + 312];
+    g.appendChild(text(colsX[0], hy, '图形', '', { size: 13, weight: 800, fill: '#64748b' }));
+    g.appendChild(text(colsX[1], hy, 'a 内部', '', { size: 13, weight: 800, fill: '#047857', anchor: 'middle' }));
+    g.appendChild(text(colsX[2], hy, 'b 边界', '', { size: 13, weight: 800, fill: '#b45309', anchor: 'middle' }));
+    g.appendChild(text(colsX[3], hy, 'S', '', { size: 13, weight: 800, fill: '#b91c1c', anchor: 'middle' }));
+    g.appendChild(svgEl('line', { x1: tx, y1: hy + 10, x2: tx + tw, y2: hy + 10, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    PRESETS.forEach(function (p, i) {
+      var ry = hy + 34 + i * 36, rec = state.table[p.id], on = state.preset === p.id;
+      if (on) g.appendChild(svgEl('rect', { x: tx - 6, y: ry - 18, width: tw + 12, height: 30, rx: 7, fill: '#f0fdfa' }));
+      g.appendChild(text(colsX[0], ry + 3, p.name, '', { size: 13.2, weight: on ? 800 : 600, fill: on ? '#0f766e' : '#334155' }));
+      g.appendChild(text(colsX[1], ry + 3, rec ? String(rec.a) : '—', '', { size: 13.5, weight: 800, anchor: 'middle', fill: rec ? '#047857' : '#cbd5e1' }));
+      g.appendChild(text(colsX[2], ry + 3, rec ? String(rec.b) : '—', '', { size: 13.5, weight: 800, anchor: 'middle', fill: rec ? '#b45309' : '#cbd5e1' }));
+      g.appendChild(text(colsX[3], ry + 3, rec ? fmt(rec.S) : '—', '', { size: 13.5, weight: 800, anchor: 'middle', fill: rec ? '#b91c1c' : '#cbd5e1' }));
+    });
+    var rec = state.table[cur.id];
+    g.appendChild(mrect(x + 22, y + 300, w - 44, 32, 9, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    if (rec) mathLineFit(g, x + w / 2, y + 322, 'S＝' + rec.a + '＋' + rec.b + '÷2－1＝' + fmt(rec.S), 14.5, w - 60, GREEN);
+  }
+
+  /* ---------- 幕二 s2 自己画 ---------- */
+  function drawDraw(g) {
+    g.appendChild(text(92, 200, '点格点画多边形：依次点顶点，点第一个点闭合', '', { size: 14.5, weight: 800, fill: '#334155' }));
+    var pts = state.drawPts, closed = state.drawClosed;
+    var hl = null;
+    if (closed && pts.length >= 3) hl = highlightAB(pts);
+    drawGrid(g, { ox: 96, oy: 556, c: 46, cols: 11, rows: 7, poly: pts.length >= 2 ? pts : null,
+      hl: hl, interactive: true, vertices: true, vLabel: false,
+      polyFill: closed ? 'rgba(2,132,199,0.10)' : 'rgba(2,132,199,0.05)' });
+    // 已选顶点序号
+    pts.forEach(function (p, i) {
+      var m = gridMap(96, 556, 46), cx = m.X(p[0]), cy = m.Y(p[1]);
+      g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 6, fill: '#0369a1', stroke: '#fff', 'stroke-width': 1.6 }));
+    });
+    // 右侧控制/统计卡
+    var x = 612, y = 214, w = 300, h = 356;
+    g.appendChild(mrect(x, y, w, h, 16, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(x + 20, y + 34, '画板操作', 'bd-kicker'));
+    var acts = [['undo', '撤销上一点'], ['clear', '清空重画'], ['demo', '填入教材例']];
+    acts.forEach(function (a, i) {
+      var ax = x + 20 + (i % 1) * 0, ay = y + 50 + i * 42;
+      var cg = svgEl('g', { class: 'svg-btn', 'data-drawact': a[0], role: 'button', tabindex: '0' });
+      cg.appendChild(svgEl('rect', { x: x + 20, y: ay, width: w - 40, height: 34, rx: 9, fill: '#0f766e' }));
+      cg.appendChild(text(x + w / 2, ay + 18, a[1], '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central', fill: '#fff' }));
+      g.appendChild(cg);
+    });
+    var sy = y + 190;
+    g.appendChild(svgEl('line', { x1: x + 20, y1: sy - 12, x2: x + w - 20, y2: sy - 12, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    if (closed && pts.length >= 3) {
+      var st = countAB(pts);
+      g.appendChild(text(x + 20, sy + 14, '内部 a＝' + st.a, '', { size: 15, weight: 800, fill: '#047857' }));
+      g.appendChild(text(x + 20, sy + 42, '边界 b＝' + st.b, '', { size: 15, weight: 800, fill: '#b45309' }));
+      mathLineFit(g, x + w / 2, sy + 82, 'S＝' + st.a + '＋' + st.b + '÷2－1', 15.5, w - 40, INK);
+      mathLineFit(g, x + w / 2, sy + 118, '＝ ' + fmt(st.S), 24, w - 40, RED);
+    } else {
+      g.appendChild(text(x + 20, sy + 16, '已选顶点：' + pts.length + ' 个', '', { size: 14.5, weight: 800, fill: '#334155' }));
+      g.appendChild(para(x + 20, sy + 46, state.drawMsg, w - 40, 'bd-small', 13, 20));
+    }
+  }
+
+  /* ---------- 幕二 s3 回顾 ---------- */
+  function drawReview(g) {
+    var cards = [
+      { x: 104, t: '皮克定理', c: '#0f766e', d: '顶点都在格点上的简单多边形，面积 S＝a＋b÷2－1；a 是内部格点数，b 是边界格点数。' },
+      { x: 500, t: '三种算法一致', c: '#b45309', d: '分割法求和、添补法求差、皮克定理数格，算的是同一个面积；教材主例都得到 14.5。' }
+    ];
+    cards.forEach(function (c) {
+      g.appendChild(mrect(c.x, 206, 396, 214, 16, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+      g.appendChild(text(c.x + 24, 248, c.t, 'bd-kicker', { fill: c.c }));
+      g.appendChild(para(c.x + 24, 284, c.d, 348, 'bd-text', 14.5, 24));
+    });
+    g.appendChild(mrect(104, 438, 792, 128, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(500, 468, '本节边界与课堂活动', '', { size: 14, weight: 800, anchor: 'middle', fill: '#475569' }));
+    g.appendChild(para(128, 494, '本页是教材第 91 页的 * 选学探究：认识格点多边形，用分割、添补和皮克定理求面积，并完成“试一试”验证表。', 744, 'bd-small', 13.4, 21));
+    g.appendChild(para(128, 536, '在方格纸上再画几个多边形、填写纸质表格，以及第 92–94 页 6.6 整理和复习，均保持静态，不在本课件内做练习闯关。', 744, 'bd-small', 13.4, 21));
+  }
+
+  /* ============ 步骤数据 ============ */
+  var STEPS = [
+    [
+      { title: '认识格点多边形', desc: '把方格纸的线擦去只留交点，得到格点图；以格点为顶点连成的多边形就是格点多边形。',
+        expr: '顶点都在格点上', pill: '方格纸 → 格点图 → 格点多边形',
+        ruleTitle: '什么是格点多边形', rule: '格点图上的每个交点叫格点；顶点都在格点上的多边形叫格点多边形。它的面积常常是整数或半整数。',
+        tips: '· 看三幅图的变化　· 顶点必须落在格点上' },
+      { title: '分割法求面积', desc: '用辅助线把教材中的六边形分成 5 个三角形或梯形，分别求面积再相加：3＋2.5＋1.5＋3＋4.5＝14.5。',
+        expr: '3＋2.5＋1.5＋3＋4.5＝14.5', pill: '分割成基本图形，面积相加',
+        ruleTitle: '分割法的道理', rule: '用辅助线把多边形切成几个已经会算的三角形、梯形，分别算出面积后求和。分割线连接格点，方便找底和高。',
+        tips: '· ①～⑤ 是五块　· 梯形面积别忘了 ÷2' },
+      { title: '添补法求面积', desc: '先补成外侧 6×4 的长方形（面积 24），再减去四个角上的三角形（共 9.5）：24－9.5＝14.5。',
+        expr: '24－(3＋2＋3＋1.5)＝14.5', pill: '先补成大长方形，再减去角',
+        ruleTitle: '添补法的道理', rule: '把不规则的格点多边形补成一个边在格线上的长方形，用长方形面积减去补上的几个三角形面积。',
+        tips: '· 外框 6×4＝24　· 四个角都要减到' },
+      { title: '皮克定理', desc: '数出内部格点 a＝12、边界格点 b＝7，代入 S＝a＋b÷2－1，得到 12＋3.5－1＝14.5，与前两种方法一致。',
+        expr: 'S＝a＋b÷2－1', pill: '数内部点和边界点即可',
+        ruleTitle: '皮克定理', rule: '1899 年奥地利数学家皮克证明：顶点都在格点上的简单多边形，面积等于内部格点数加上边界格点数的一半，再减 1。',
+        tips: '· a 内部　· b 边界（含顶点）' }
+    ],
+    [
+      { title: '数清 a 和 b', desc: '以边长 2 的正方形为例：内部只有正中间 1 个格点 a＝1；边界有 4 个顶点和 4 个边中点，b＝8。',
+        expr: 'a＝1，b＝8，S＝4', pill: '边界点含顶点和边中点',
+        ruleTitle: '怎样数边界格点', rule: '边界格点包括多边形的所有顶点，以及每条边上落在格点上的点。一条边上的格点数可以用两端坐标差的最大公因数来数。',
+        tips: '· 内部点在多边形里面　· 边界点在边上' },
+      { title: '换几个图形验证', desc: '点上方的图形卡，格点图会高亮内部点（绿）和边界点（橙），右侧验证表自动记录 a、b、S，都符合皮克定理。',
+        expr: '不同图形，同一规律', pill: '点图形卡，看验证表',
+        ruleTitle: '验证表怎么用', rule: '依次选择正方形、长方形、三角形、平行四边形、梯形和教材六边形，记录每组 a、b、S，再用皮克公式核对。',
+        tips: '· 点击六个图形卡　· 表格自动记录' },
+      { title: '自己画一个', desc: '在格点画板上依次点击格点作为顶点，点第一个点闭合，课件自动数出 a、b 并用皮克定理算面积；可撤销、清空或填入教材例。',
+        expr: '点格点 → 闭合 → 自动计算', pill: '画简单多边形，边不要交叉',
+        ruleTitle: '画板操作', rule: '点击格点添加顶点；至少 3 个顶点后点第一个点闭合。边交叉时会提示，可撤销后重画；闭合后实时显示 a、b 和面积。',
+        tips: '· 点第一个点闭合　· 交叉边会被拒绝' },
+      { title: '回顾与边界', desc: '分割、添补和皮克定理得到相同面积。皮克定理只适用于顶点都在格点上的简单多边形；纸质“试一试”和 6.6 复习保持静态。',
+        expr: '分割 · 添补 · 皮克，结果一致', pill: '选学探究，练习不做闯关',
+        ruleTitle: '本节边界', rule: '本课件只探究教材第 91 页的格点多边形与皮克定理。“试一试”的纸上画图填表、第 92–94 页 6.6 整理和复习均保持静态。',
+        tips: '· 皮克定理适用格点简单多边形　· 复习课不互动' }
+    ]
+  ];
+  var QUIZ = [
+    { q: '教材六边形内部格点 a＝12、边界格点 b＝7，用皮克定理算得面积是多少？',
+      opts: ['14.5', '13.5', '15.5'], ans: 0,
+      ok: '正确！12＋7÷2－1＝12＋3.5－1＝14.5，与分割、添补结果一致。',
+      bad: '再想一想：b÷2＝3.5，再算 12＋3.5－1；注意最后要减 1。' },
+    { q: '边长 2 的正方形有内部格点 a＝1、边界格点 b＝8，它的面积是多少？',
+      opts: ['4', '5', '3'], ans: 0,
+      ok: '正确！1＋8÷2－1＝1＋4－1＝4，正好是 2×2。',
+      bad: '再想一想：8÷2＝4，再算 1＋4－1，减 1 不要漏掉。' }
+  ];
+  var SCENE_LEAD = [
+    '格点多边形怎样求面积？分割、添补，或用皮克定理数格点。',
+    '换几个格点多边形数一数、画一画，验证皮克定理。'
+  ];
+  var SCENE_PAGE = ['教材第 91 页', '教材第 91 页 · 试一试'];
+  var SCENE_NAME = ['① 认格点 · 三种算法', '② 数一数 · 验证与自己画'];
+
+  /* ============ 选项 ============ */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ============ 左卡 ============ */
+  function drawLeft() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st];
+    var g = leftCard(
+      sc === 0 ? '① 认格点：概念、分割、添补与皮克定理' : '② 数一数：验证表与自己画',
+      sc === 0 ? '第 91 页 · 格点多边形的三种算法' : '第 91 页 · 试一试（验证与画板）'
+    );
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    g.appendChild(text(88, 140, SCENE_LEAD[sc], '', { size: 16.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, SCENE_PAGE[sc], '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (sc === 0) {
+      if (st === 0) drawConcept(g);
+      else if (st === 1) drawSplit(g);
+      else if (st === 2) drawFill(g);
+      else drawPick(g);
+    } else {
+      if (st === 0) drawCount(g);
+      else if (st === 1) drawVerify(g);
+      else if (st === 2) drawDraw(g);
+      else drawReview(g);
+    }
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 500, 625, data.pill, 19, 720, GREEN);
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.5, 23));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ============ 右卡 ============ */
+  function drawRight() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st], q = QUIZ[sc];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '格点多边形：结论、核对与边界', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    mathLineFit(rr, 1270, 140, data.expr, 22, 492, GREEN);
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14.2, 20));
+    var fb = state.fb[sc], pick = state.pick[sc];
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white',
+      fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 376, '概念核对（先点选，再点底部「核对本题」）', 'bd-kicker'));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    optCol(rr, 1024, 442, 492, q.opts, pick, fb, q.ans, 'quizopt', 40, 8);
+    var msg = '';
+    if (fb === 'ok') msg = q.ok;
+    else if (fb === 'bad') msg = q.bad;
+    else if (state.hint[sc]) msg = '请先点选上方一个答案，再点「核对本题」。';
+    else msg = '先点选一个答案，再点底部「核对本题」。';
+    rr.appendChild(para(1024, 596, msg, 492, '', 13.2, 19));
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-panel'));
+    rr.appendChild(text(1024, 722, '本节边界', 'bd-kicker'));
+    rr.appendChild(para(1024, 748, '本课件只探究教材第 91 页 * 选学内容：格点多边形、分割/添补与皮克定理。“试一试”纸上画图填表、第 92–94 页 6.6 整理和复习保持静态。', 492, 'bd-small', 13.2, 20));
+    rr.appendChild(text(1024, 826, '提示：可用键盘 ← → 分步，切到另一幕继续探究。', 'bd-small', { size: 12.5 }));
+  }
+
+  function render() {
+    view.textContent = '';
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    var st = state.step[state.scene];
+    document.getElementById('step-label').textContent = '步骤 ' + (st + 1) + '/4 · ' + STEPS[state.scene][st].title;
+    document.getElementById('step-prev').disabled = st === 0;
+    document.getElementById('step-next').disabled = st === LAST;
+    var rd = document.getElementById('readout');
+    var quizState = state.fb[state.scene] === 'ok' ? ' · 核对正确 ✓' : state.fb[state.scene] === 'bad' ? ' · 再想一想' : '';
+    rd.innerHTML = SCENE_NAME[state.scene] + ' · 步骤 <b>' + (st + 1) + '/4</b>' + quizState;
+  }
+
+  /* ---------- 画板交互 ---------- */
+  function onGridPoint(gx, gy) {
+    if (state.scene !== 1 || state.step[1] !== 2) return;
+    var pts = state.drawPts;
+    if (state.drawClosed) { state.drawMsg = '已闭合；点「清空重画」开始新的多边形。'; render(); return; }
+    if (pts.length >= 3 && gx === pts[0][0] && gy === pts[0][1]) {
+      if (selfCross(pts)) { state.drawMsg = '闭合边与其他边交叉了，请撤销后调整。'; render(); return; }
+      state.drawClosed = true; state.drawMsg = '已闭合，右侧给出 a、b 与面积。'; render(); return;
+    }
+    var last = pts[pts.length - 1];
+    if (last && last[0] === gx && last[1] === gy) return;
+    if (pts.some(function (p) { return p[0] === gx && p[1] === gy; })) { state.drawMsg = '这个格点已经选过了。'; render(); return; }
+    if (pts.length >= 2) {
+      var a = last, b = [gx, gy];
+      for (var i = 0; i < pts.length - 2; i++) {
+        if (segCross(a, b, pts[i], pts[i + 1])) { state.drawMsg = '这条边会和已有边交叉，换一个格点。'; render(); return; }
+      }
+    }
+    pts.push([gx, gy]);
+    state.drawMsg = pts.length >= 3 ? '继续点顶点，或点第一个点闭合。' : '继续点下一个顶点。';
+    render();
+  }
+  function drawAction(act) {
+    if (act === 'undo') {
+      if (state.drawClosed) state.drawClosed = false;
+      state.drawPts.pop();
+      state.drawMsg = '已撤销上一点。';
+    } else if (act === 'clear') {
+      state.drawPts = []; state.drawClosed = false; state.drawMsg = '依次点格点作为顶点，点第一个点闭合；边不要交叉。';
+    } else if (act === 'demo') {
+      state.drawPts = MAIN.map(function (p) { return p.slice(); });
+      state.drawClosed = true; state.drawMsg = '已填入教材六边形，可撤销后自己改。';
+    }
+    render();
+  }
+
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene;
+    render();
+  });
+  document.getElementById('step-prev').addEventListener('click', function () {
+    if (state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+  document.getElementById('step-next').addEventListener('click', function () {
+    if (state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+  });
+  document.getElementById('check-btn').addEventListener('click', function () {
+    var sc = state.scene, q = QUIZ[sc];
+    if (state.pick[sc] == null) { state.hint[sc] = true; render(); return; }
+    state.hint[sc] = false;
+    state.fb[sc] = state.pick[sc] === q.ans ? 'ok' : 'bad';
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = freshState();
+    render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var opt = e.target.closest('[data-quizopt]');
+    if (opt) {
+      var sc = state.scene;
+      state.pick[sc] = +opt.dataset.quizopt;
+      state.fb[sc] = null; state.hint[sc] = false;
+      render();
+      return;
+    }
+    var preset = e.target.closest('[data-preset]');
+    if (preset) {
+      var id = preset.dataset.preset;
+      state.preset = id;
+      var p = PRESETS.filter(function (q) { return q.id === id; })[0];
+      state.table[id] = countAB(p.poly);
+      render();
+      return;
+    }
+    var act = e.target.closest('[data-drawact]');
+    if (act) { drawAction(act.dataset.drawact); return; }
+    var gp = e.target.closest('[data-gx]');
+    if (gp) { onGridPoint(+gp.dataset.gx, +gp.dataset.gy); return; }
+  });
+  scene.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var act = e.target.closest && e.target.closest('[data-drawact]');
+    if (act) { e.preventDefault(); act.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+    if (e.key === 'ArrowLeft' && state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+
+})();
+</script>
+</body>
+</html>
