@@ -15530,3 +15530,14 @@ g5a–g6b 四册，四上、四下两册缺说明文档。用户确认补文档�
 - **首页零改动**：`build_shelf.py` 重跑后 `output/web/index.html` 无 diff——这四科页签本来就只挂册级链接（`phy/phy-g8a/index.html`，标「↗」），没有学科册架入口，所以退役不掉任何首页链接。搜一搜 `output/web/search.html` 只有 4 处变化（ui JSON 里四科 browse href），逐字段核对确认无其他差异。
 - **复验**：`check_subjects.py` 报「7 科目 · 86 册 · 11 个搜索分组 · 注册表与产物一致」；全站 HTML 扫 `phy|chem|bio|hist/index.html` 引用 **0**；83 处首页链接检查 missing 0 / anchors 缺失 0；自写全站 href-src 存在性核验，四科页面零缺失（仅剩 `_pilot/` 87 与 `prim/` 2 两处既有遗留，与本轮无关）。Edge 截图：首页 `#books-phy` 落到物理页签（三册表 + 「点册名进整册」说明），册页面包屑已回首页。
 - **现状**：全站学科级册架页只剩两处二级目录页 `hs/math/index.html` 与 `hs/chn-index.html`（高中学科内分册目录，非本类），未授权不动；`output/web/{phy,chem,bio,hist}/` 下只余册目录。
+
+## D-650 小学数 12 册教材图由学科级共享目录回迁各册 `img/`（口径反转，2026-12-28）
+
+接 2026-12-26 晚「12 册 1132 张集中 `output/web/prim/math/img/`」口径（提交 `7697db40`，旧记忆 p1_ARGFDhNAwyE）。2026-12-28 用户明确认定集中存放是错误，要求图片随册存放，以 math-g4a 为样板验收后推广其余 11 册。本条覆盖旧共享口径。
+
+- **权威归属盘点（先盘点后移动）**：以 `data/sections/math-<book>.json` 的 fig `src` 清单为权威（不看文件名前缀）。小学 12 册共 **1132 张与 JSON 引用一一对应：0 缺失、0 孤儿、0 跨册共享**；g1a66/g1b63/g2a68/g2b62/**g3a159（全部为 `pNN-*` 无前缀命名）**/g3b53/g4a67/g4b115/g5a120/g5b122/g6a121/g6b116。g3a/g3b 的 7 张阈值保留 PNG（`p86-circles`/`p91-note`/`p91-dots`/`p92-model`、`g3b-2-1-1`/`g3b-2-2-1`、`g1b-3-1-p24`）按磁盘原文件原样搬迁，不转 WebP、不删除。
+- **目录与引用改动**：图片由 `output/web/prim/math/img/` 移到 `output/web/prim/math/<book>/img/`；12 个手写 JSON 的图片 `src` 前缀 `../img/`→`img/`（共 1132 处，JSON 仍记 `.png`，由 `section_page._img()` 按册 `out_dir/img/<name>.webp` 探测，阈值 PNG 回退 `.png`）；册直属 HTML（节页/单元页/addl-print，**不递归 `interactive/` 子目录**，课件全自包含、0 外部位图）同步替换共 1132 处，字节级替换保留原 CRLF/LF。共享 `prim/math/img/` 迁空后删除空目录。
+- **脚本防回退**：`scripts/prim_crop.py` 输出由共享目录改为 `<book>/img/`（按 `book` 参数）；`gen_g1a/g1b/g2a/g2b/g3b_sections.py` 的 `IMG_DIR` 与生成 JSON/HTML 的 `../img/` src 前缀、`fill_g3a_extra_figs.py` 输出一并改到册内，避免重跑出图写回共享目录；`webp_pages.page_dirs()` 本就兼容册内扁平 `img/`（共享形态仅作向后兼容，共享目录消失后自动跳过），逻辑未改。`.auto.json` 是 PDF 抽取中间产物（`section_page.py` 手写 JSON 优先、仅缺手写稿时兜底），不动；初中数学 g7a–g9b（含 g9b-hn）走 `output/web/jr/math/` 旧体系，本次未授权、未动；英语/语文等同理未碰。
+- **校验与目检**：通用 `verify_book_img.py` 12/12 PASS（JSON 合法且无 `../img/`、每个引用有对应 `.webp/.png`、册内文件数与 stem 集合一致、共享目录该册清零、册直属 HTML 的 `<img>` 相对路径全部可解析）；全仓扫描 `output/web` 与 `data` 无 `prim/math/img` 字面量、`output/web/prim/math` 下无 `../img/` 残留。Chrome 无头截图目检 g4a 6.1/1.1（含互动蓝卡与单元导航）与 g3a 3.1（`pNN-*` 命名情境图、直尺/身份证/手势等）及 8-2（阈值 PNG 所在节，文件存在性已校验）均正常。
+- **提交（本地未 push，临时索引 CAS + 路径白名单）**：g4a 样板 `874210d5`（67 张 R100 + JSON/23 HTML）；其余 11 册逐册提交 `9ccd4a13`(g1a)、`1d80f5e0`(g1b)、`4af71c45`(g2a)、`baba7f5a`(g2b)、`ef8c05f9`(g3a)、`0a2bcb51`(g3b)、`049fc400`(g4b)、`606e1502`(g5a)、`54495a4f`(g5b)、`14abd8e3`(g6a)、`1d8bf86b`(g6b)，每册 git 识别为图片 R100 重命名 + JSON/HTML 修改；出图脚本适配 `8259e727`；`docs/remaining-books.md` 现状口径同步为「图随册在 `prim/math/<book>/img/`」。同轮另将互动课件源目录 `interactive-pilots/` 更名 `interactive-src/` 并补 README（`90d367bb`，源/成品双轨关系不变，成品仍在各册 `interactive/`）。
+- **后续**：小学数图片目录以册内 `img/` 为最终口径；若将来恢复学科级共享需用户再次明确。g4a 互动课件按 6.2→1.1/1.2/5.1→7.1/7.2→9.3 顺序继续（见 D-646 后续）。
