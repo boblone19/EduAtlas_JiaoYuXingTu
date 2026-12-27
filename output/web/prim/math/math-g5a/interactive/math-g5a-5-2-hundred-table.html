@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探秘百数表互动课件（五上 5.2）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 210px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .rv-card { cursor: pointer; }
+  .rv-card rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.6; }
+  .rv-card:hover rect { stroke: #0f766e; }
+  .rv-card.on rect { fill: #f0fdfa; stroke: #0f766e; stroke-width: 2; }
+  .rv-card .rv-q { font-size: 13px; fill: #64748b; font-weight: 700; }
+  .rv-card .rv-a { font-size: 15px; font-weight: 800; fill: #94a3b8; }
+  .rv-card.on .rv-a { fill: #0f766e; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">表</span>
+    <h1>探秘百数表 · 田字框里的字母规律</h1>
+    <span class="sub">五年级上册 · 第五单元 用字母表示数 · 教材第 68 页（试一试开放探究；练习与整理复习保持静态）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 5.2</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 圈出田字框</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '探秘百数表互动课件' });
+  stage.appendChild(scene);
+  var defs = svgEl('defs', {});
+  var mk = svgEl('marker', { id: 'arr', markerWidth: 11, markerHeight: 11, refX: 5.5, refY: 5.5, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' });
+  mk.appendChild(svgEl('path', { d: 'M0,0 L11,5.5 L0,11 Z', fill: '#94a3b8' }));
+  defs.appendChild(mk);
+  scene.appendChild(defs);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb';
+  var FILL_BLUE = '#dbeafe', STROKE_BLUE = '#2563eb';
+  var FILL_AMBER = '#fef3c7', STROKE_AMBER = '#d97706';
+  var FILL_GREEN = '#d1fae5', STROKE_GREEN = '#0f766e';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var out = [], lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function poly(g, pts, attrs) {
+    return g.appendChild(svgEl('polygon', Object.assign({ points: pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') }, attrs || {})));
+  }
+  function ln(g, x1, y1, x2, y2, attrs) {
+    return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, attrs || {})));
+  }
+  function rmark(g, x, y, s, color) {
+    ln(g, x, y - s, x + s, y - s, { stroke: color, 'stroke-width': 2, fill: 'none' });
+    ln(g, x + s, y - s, x + s, y, { stroke: color, 'stroke-width': 2, fill: 'none' });
+  }
+  function dimH(g, x1, x2, y, label, opt) {
+    opt = opt || {};
+    var c = opt.color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    g.appendChild(text((x1 + x2) / 2, y + 24, label, '', { size: opt.size || 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function dimTop(g, x1, x2, y, label, color) {
+    var c = color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    ln(g, x1, y - 5, x1, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    ln(g, x2, y - 5, x2, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    g.appendChild(text((x1 + x2) / 2, y - 8, label, '', { size: 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function rotText(g, x, y, str, deg, fill, size) {
+    var t = text(x, y, str, '', { size: size || 15, weight: 800, anchor: 'middle', fill: fill || '#475569', halo: true });
+    t.setAttribute('transform', 'rotate(' + deg + ' ' + x + ' ' + y + ')');
+    g.appendChild(t);
+    return t;
+  }
+
+  /* ============ 数学行（支持 ^{...} 上标） ============ */
+  function parseMath(str) {
+    var out = [], re = /\^\{([^}]*)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push({ s: str.slice(last, m.index), sup: false });
+      out.push({ s: m[1], sup: true });
+      last = re.lastIndex;
+    }
+    if (last < str.length) out.push({ s: str.slice(last), sup: false });
+    return out.filter(function (t) { return t.s.length; });
+  }
+  function mathWidth(str, fs) {
+    var w = 0;
+    parseMath(str).forEach(function (tk) { w += tk.sup ? measureW(tk.s, fs * 0.62) : measureW(tk.s, fs); });
+    return w;
+  }
+  function mathLine(g, x, y, str, fs, fill, anchor) {
+    var toks = parseMath(str), total = mathWidth(str, fs);
+    var cx = anchor === 'middle' ? x - total / 2 : x;
+    toks.forEach(function (tk) {
+      if (tk.sup) {
+        var sf = fs * 0.62;
+        g.appendChild(text(cx, y - fs * 0.34, tk.s, '', { size: sf, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, sf);
+      } else {
+        g.appendChild(text(cx, y, tk.s, '', { size: fs, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, fs);
+      }
+    });
+    return total;
+  }
+  function mathLineFit(g, cx, y, str, fs, maxW, fill) {
+    var w = mathWidth(str, fs);
+    if (w > maxW) fs = Math.max(18, fs * maxW / w);
+    return mathLine(g, cx, y, str, fs, fill, 'middle');
+  }
+
+
+
+
+
+  /* ================= 5.2 探秘百数表（P68） ================= */
+
+  var N = 10, GX = 96, GY = 214, CS = 29;   // 10×10 网格几何（290×290）
+
+  function cellNum(r, c) { return (r - 1) * 10 + c; }   // r,c 为 1-based
+
+  function freshState() {
+    return { step: 0, ar: 1, ac: 1, anchor: 'tl', frame: 'cross', cr: 5, cc: 5,
+             pick: null, fb: null, hint: false };
+  }
+  var state = freshState();
+  var LAST = 3;
+
+  // 田字四格（左上 ar,ac）
+  function tian() {
+    var tl = cellNum(state.ar, state.ac);
+    return { tl: tl, tr: tl + 1, bl: tl + 10, br: tl + 11 };
+  }
+  function diagSums(t) { return { d1: t.tl + t.br, d2: t.tr + t.bl }; }
+
+  // a 表示哪个角时的四格字母表达式与两条对角和（a 为该角实际数）
+  var ANCHOR = {
+    tl: { aVal: function (t) { return t.tl; },
+          cells: [['a', 'a + 1'], ['a + 10', 'a + 11']],
+          d1: 'a + (a + 11) = 2a + 11', d2: '(a + 1) + (a + 10) = 2a + 11' },
+    tr: { aVal: function (t) { return t.tr; },
+          cells: [['a − 1', 'a'], ['a + 9', 'a + 10']],
+          d1: '(a − 1) + (a + 10) = 2a + 9', d2: 'a + (a + 9) = 2a + 9' },
+    bl: { aVal: function (t) { return t.bl; },
+          cells: [['a − 10', 'a − 9'], ['a', 'a + 1']],
+          d1: '(a − 10) + (a + 1) = 2a − 9', d2: '(a − 9) + a = 2a − 9' },
+    br: { aVal: function (t) { return t.br; },
+          cells: [['a − 11', 'a − 10'], ['a − 1', 'a']],
+          d1: '(a − 11) + a = 2a − 11', d2: '(a − 10) + (a − 1) = 2a − 11' }
+  };
+  var ANCHOR_LABEL = { tl: 'a 在左上角', tr: 'a 在右上角', bl: 'a 在左下角', br: 'a 在右下角' };
+
+  var STEPS = [
+    { title: '圈出“田”字形四个数',
+      desc: '在百数表中任意圈出“田”字形的四个数（如 1、2、11、12，或 25、26、35、36）。观察发现：左右两个数相差 1，上下两个数相差 10。点击左侧格子即可移动方框。',
+      expr: '左右差 1，上下差 10', pill: '同一行相邻差 1，同一列相邻差 10',
+      ruleTitle: '百数表的排列规律',
+      rule: '百数表每行 10 个数，从左到右依次加 1；每列从上到下依次加 10。所以田字框中右上比左上大 1、左下比左上大 10、右下比左上大 11。',
+      tips: '点击百数表格子移动田字框，或用教材两个例子快速切换。' },
+    { title: '对角两数之和相等',
+      desc: '把田字框的两条对角线连起来：左上与右下为一组，右上与左下为一组。1+12=13、2+11=13；换 25、26、35、36 得 25+36=61、26+35=61。对角两个数之和相等。',
+      expr: '左上 + 右下 = 右上 + 左下', pill: '田字框两条对角线上的两数之和相等',
+      ruleTitle: '对角和相等',
+      rule: '无论框在哪里，“左上 + 右下”与“右上 + 左下”的和都相等。这是田字框的重要规律，下一步用字母式子说明它为什么成立。',
+      tips: '切换教材例 1、例 2，或点格子自由框选并核对两组和。' },
+    { title: '用字母解释：设 a 表示一个角',
+      desc: '设左上角为 a，则右上 a+1、左下 a+10、右下 a+11；两条对角和分别是 a+(a+11) 与 (a+1)+(a+10)，都等于 2a+11。也可设 a 表示其他角，四格表达式随之改变，但对角和仍然相等。',
+      expr: 'a+(a+11) = (a+1)+(a+10) = 2a+11', pill: '用字母式子说明：对角和相等是必然的',
+      ruleTitle: '字母表示一般规律',
+      rule: '用 a 表示框中任意一个角，其余三数都能用含 a 的式子表示；把两条对角线上的数相加，合并含 a 的项与常数项，两组和必然相同。',
+      tips: '切换 a 在左上、右上、左下、右下，观察字母式与数值验证。' },
+    { title: '试一试：十字框与 3×3 框',
+      desc: '教材“试一试”还要求找出其他规律。框出十字形五个数，设中心为 a，五数之和是 5a；框出 3×3 九个数，九数之和是 9a。同一行三个连续数之和是中间数的 3 倍，同一列也有类似规律。',
+      expr: '十字五数和 = 5a，3×3 九数和 = 9a', pill: '其他框形：框内各数之和是中心数的倍数',
+      ruleTitle: '迁移到其他框形',
+      rule: '十字框中上下、左右的数关于中心对称，相加时相互抵消，五数和等于中心数的 5 倍；3×3 框九数和等于中心数的 9 倍。还可继续探索整行、整列等规律。',
+      tips: '切换十字框 / 3×3 框，点击格子移动中心并验证倍数关系。' }
+  ];
+
+  var QUIZ = [
+    { q: '在百数表中框出“田”字四数，左上角是 25（即 25、26、35、36）。两条对角线上的两个数之和分别是多少？',
+      opts: ['都是 61', '61 和 60', '都是 60'], ans: 0,
+      ok: '正确！25 + 36 = 61，26 + 35 = 61，两条对角和相等。',
+      bad: '再想一想：25 + 36 = 61，26 + 35 = 61，两组和相同。' }
+  ];
+
+  /* ---------- 通用小部件（与 5.1 同源） ---------- */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function uiBtn(g, x, y, w, h, label, attrs, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' });
+    for (var k in attrs) cg.setAttribute(k, attrs[k]);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: opt.rx || 10,
+      fill: opt.fill || GREEN, stroke: opt.stroke || 'none', 'stroke-width': opt.sw || 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '',
+      { size: opt.size || 15, weight: 800, anchor: 'middle', baseline: 'central', fill: opt.fg || '#ffffff' }));
+    g.appendChild(cg);
+    return cg;
+  }
+  function stepBtn(g, x, y, w, h, label, ui, v, opt) {
+    var at = { 'data-ui': ui };
+    if (v != null) at['data-v'] = v;
+    return uiBtn(g, x, y, w, h, label, at, opt);
+  }
+  function panelTitle(g, s) {
+    g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#0f172a' }));
+  }
+
+  /* ---------- 百数表网格 ---------- */
+  function highlightSet(mode) {
+    var set = {};
+    function mark(r, c) { set[r + '_' + c] = 1; }
+    if (mode === 'tian') {
+      mark(state.ar, state.ac); mark(state.ar, state.ac + 1);
+      mark(state.ar + 1, state.ac); mark(state.ar + 1, state.ac + 1);
+    } else if (mode === 'cross') {
+      mark(state.cr, state.cc); mark(state.cr - 1, state.cc); mark(state.cr + 1, state.cc);
+      mark(state.cr, state.cc - 1); mark(state.cr, state.cc + 1);
+    } else {
+      for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) mark(state.cr + dr, state.cc + dc);
+    }
+    return set;
+  }
+  function cellCenter(r, c) {
+    return [GX + (c - 0.5) * CS, GY + (r - 0.5) * CS];
+  }
+  function drawGrid(g, mode, diagonals) {
+    var hl = highlightSet(mode);
+    g.appendChild(svgEl('rect', { x: GX - 3, y: GY - 3, width: CS * N + 6, height: CS * N + 6, rx: 9,
+      fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 1.6 }));
+    for (var r = 1; r <= N; r++) {
+      for (var c = 1; c <= N; c++) {
+        var x = GX + (c - 1) * CS, y = GY + (r - 1) * CS;
+        var on = hl[r + '_' + c];
+        var fill = '#ffffff', tcol = INK, bold = 600;
+        if (on) {
+          bold = 800;
+          if (mode === 'tian') { fill = '#fef08a'; tcol = '#713f12'; }
+          else if (mode === 'cross') {
+            if (r === state.cr && c === state.cc) { fill = '#14b8a6'; tcol = '#ffffff'; }
+            else { fill = '#99f6e4'; tcol = '#134e4a'; }
+          } else {
+            if (r === state.cr && c === state.cc) { fill = '#3b82f6'; tcol = '#ffffff'; }
+            else { fill = '#bfdbfe'; tcol = '#1e3a8a'; }
+          }
+        }
+        var cg = svgEl('g', { class: 'cell', 'data-cell': r + ',' + c, style: 'cursor:pointer' });
+        cg.appendChild(svgEl('rect', { x: x, y: y, width: CS, height: CS, fill: fill,
+          stroke: '#cbd5e1', 'stroke-width': 0.8 }));
+        cg.appendChild(text(x + CS / 2, y + CS / 2 + 1, String(cellNum(r, c)), '',
+          { size: 12.5, weight: bold, anchor: 'middle', baseline: 'central', fill: tcol }));
+        g.appendChild(cg);
+      }
+    }
+    if (mode === 'tian') {
+      var x0 = GX + (state.ac - 1) * CS, y0 = GY + (state.ar - 1) * CS, w2 = 2 * CS;
+      g.appendChild(svgEl('rect', { x: x0 + 1, y: y0 + 1, width: w2 - 2, height: w2 - 2, rx: 3,
+        fill: 'none', stroke: '#2563eb', 'stroke-width': 2.4, 'pointer-events': 'none' }));
+      if (diagonals) {
+        var p1 = cellCenter(state.ar, state.ac), p2 = cellCenter(state.ar + 1, state.ac + 1);
+        var p3 = cellCenter(state.ar, state.ac + 1), p4 = cellCenter(state.ar + 1, state.ac);
+        ln(g, p1[0], p1[1], p2[0], p2[1], { stroke: BLUE, 'stroke-width': 2.2, 'stroke-dasharray': '6 4', 'pointer-events': 'none' });
+        ln(g, p3[0], p3[1], p4[0], p4[1], { stroke: ORANGE, 'stroke-width': 2.2, 'stroke-dasharray': '6 4', 'pointer-events': 'none' });
+      }
+    }
+  }
+  function gridHint(g, lines) {
+    g.appendChild(mrect(96, 512, 290, 68, 12, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(para(112, 536, lines, 260, 'bd-text', 12.8, 18));
+  }
+  function drawExButtons(g, y) {
+    var ex1 = (state.ar === 1 && state.ac === 1);
+    var ex2 = (state.ar === 3 && state.ac === 5);
+    stepBtn(g, 410, y, 245, 38, '例①  1·2 / 11·12', 'ex', '1',
+      { fill: ex1 ? GREEN : '#ffffff', fg: ex1 ? '#fff' : '#334155', stroke: ex1 ? GREEN : '#cbd5e1', size: 14 });
+    stepBtn(g, 667, y, 245, 38, '例②  25·26 / 35·36', 'ex', '2',
+      { fill: ex2 ? GREEN : '#ffffff', fg: ex2 ? '#fff' : '#334155', stroke: ex2 ? GREEN : '#cbd5e1', size: 14 });
+  }
+
+  /* ---------- s0 相邻差 ---------- */
+  function drawTian(g) {
+    panelTitle(g, '圈出“田”字形四个数');
+    drawGrid(g, 'tian', false);
+    gridHint(g, '点击百数表任意格子，可把它作为田字框左上角；点到第 9、10 行/列时会自动收进边界。');
+    g.appendChild(text(410, 224, '教材中的两个例子', '', { size: 14.5, weight: 800, fill: '#334155' }));
+    drawExButtons(g, 234);
+    // 相邻关系卡
+    g.appendChild(mrect(410, 288, 502, 128, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe', 'stroke-width': 1.6 }));
+    g.appendChild(text(430, 318, '左右相邻', '', { size: 14, weight: 800, fill: BLUE }));
+    mathLine(g, 520, 319, '后一个数 = 前一个数 + 1', 16.5, INK, 'start');
+    g.appendChild(svgEl('line', { x1: 430, y1: 334, x2: 892, y2: 334, stroke: '#dbeafe', 'stroke-width': 1.4 }));
+    g.appendChild(text(430, 362, '上下相邻', '', { size: 14, weight: 800, fill: ORANGE }));
+    mathLine(g, 520, 363, '下一个数 = 上一个数 + 10', 16.5, INK, 'start');
+    g.appendChild(text(430, 394, '同一行从左到右 +1；同一列从上到下 +10。', '', { size: 13, weight: 700, fill: '#475569' }));
+    // 当前四数卡
+    var t = tian();
+    g.appendChild(mrect(410, 430, 502, 96, 14, 'bd-white', { fill: '#fefce8', stroke: '#fde68a', 'stroke-width': 1.6 }));
+    g.appendChild(text(430, 458, '当前田字框', '', { size: 13, weight: 800, fill: '#a16207' }));
+    mathLineFit(g, 661, 500, t.tl + '、' + t.tr + '　/　' + t.bl + '、' + t.br, 24, 460, '#713f12');
+  }
+
+  /* ---------- s1 对角和 ---------- */
+  function drawDiag(g) {
+    panelTitle(g, '两条对角线上的数之和');
+    drawGrid(g, 'tian', true);
+    gridHint(g, '蓝色虚线连左上—右下，橙色虚线连右上—左下；点格子可换框。');
+    g.appendChild(text(410, 224, '切换例子或自由框选', '', { size: 14.5, weight: 800, fill: '#334155' }));
+    drawExButtons(g, 234);
+    var t = tian(), s = diagSums(t);
+    g.appendChild(mrect(410, 288, 502, 86, 14, 'bd-white', { fill: '#eff6ff', stroke: '#93c5fd', 'stroke-width': 1.6 }));
+    g.appendChild(text(430, 316, '对角①  左上 + 右下', '', { size: 13.5, weight: 800, fill: BLUE }));
+    mathLineFit(g, 661, 352, t.tl + ' + ' + t.br + ' = ' + s.d1, 24, 460, BLUE);
+    g.appendChild(mrect(410, 384, 502, 86, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fdba74', 'stroke-width': 1.6 }));
+    g.appendChild(text(430, 412, '对角②  右上 + 左下', '', { size: 13.5, weight: 800, fill: ORANGE }));
+    mathLineFit(g, 661, 448, t.tr + ' + ' + t.bl + ' = ' + s.d2, 24, 460, ORANGE);
+    g.appendChild(mrect(410, 480, 502, 70, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 661, 512, s.d1 + ' = ' + s.d2 + '，对角两数之和相等', 21, 460, GREEN);
+    g.appendChild(text(661, 538, '换一个框，这个结论仍然成立', '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#0f766e' }));
+  }
+
+  /* ---------- s2 字母设元 ---------- */
+  function drawLetter(g) {
+    panelTitle(g, '用字母解释：设 a 表示哪个角？');
+    drawGrid(g, 'tian', false);
+    gridHint(g, '切换 a 所在的角：四格的字母式会变，但两条对角和始终相等。');
+    var keys = ['tl', 'tr', 'bl', 'br'];
+    keys.forEach(function (k, i) {
+      var x = 410 + i * 128;
+      var on = state.anchor === k;
+      stepBtn(g, x, 214, 118, 34, ANCHOR_LABEL[k].replace('a 在', ''), 'anchor', k,
+        { fill: on ? GREEN : '#ffffff', fg: on ? '#fff' : '#334155', stroke: on ? GREEN : '#cbd5e1', size: 13.5 });
+    });
+    var t = tian(), A = ANCHOR[state.anchor], aVal = A.aVal(t);
+    var MX = 410, MW = 245, MH = 56, GAP = 12;
+    var pos = [['tl', 0, 0], ['tr', 1, 0], ['bl', 0, 1], ['br', 1, 1]];
+    pos.forEach(function (p) {
+      var k = p[0], cx = MX + p[1] * (MW + GAP), cy = 262 + p[2] * (MH + GAP);
+      var on = state.anchor === k;
+      g.appendChild(mrect(cx, cy, MW, MH, 12, 'bd-white',
+        { fill: on ? '#d1fae5' : '#eff6ff', stroke: on ? '#10b981' : '#bfdbfe', 'stroke-width': on ? 2.2 : 1.4 }));
+      mathLineFit(g, cx + MW / 2, cy + 36, A.cells[p[2]][p[1]], 21, MW - 24, on ? GREEN : '#1e3a8a');
+    });
+    // 对角和字母式
+    g.appendChild(mrect(410, 398, 502, 112, 14, 'bd-white', { fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+    g.appendChild(text(428, 424, '对角①', '', { size: 13, weight: 800, fill: BLUE }));
+    mathLine(g, 478, 425, A.d1, 16.5, INK, 'start');
+    g.appendChild(text(428, 458, '对角②', '', { size: 13, weight: 800, fill: ORANGE }));
+    mathLine(g, 478, 459, A.d2, 16.5, INK, 'start');
+    g.appendChild(svgEl('line', { x1: 428, y1: 474, x2: 894, y2: 474, stroke: '#e2e8f0', 'stroke-width': 1.3 }));
+    g.appendChild(text(428, 498, '两式都化简为同一个 2a 加（减）常数，所以恒相等。', '', { size: 12.8, weight: 700, fill: GREEN }));
+    // 数值验证
+    var s = diagSums(t);
+    g.appendChild(mrect(410, 520, 502, 62, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 661, 546, '代入 a = ' + aVal + '：两对角和都等于 ' + s.d1, 18, 466, GREEN);
+    g.appendChild(text(661, 570, '（另一组和为 ' + s.d2 + '，相同）', '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#0f766e' }));
+  }
+
+  /* ---------- s3 十字 / 3×3 ---------- */
+  function drawOther(g) {
+    panelTitle(g, '试一试：百数表中的其他规律');
+    drawGrid(g, state.frame, false);
+    gridHint(g, '点击格子移动框的中心；十字框与 3×3 框的中心会自动限制在第 2～9 行、列。');
+    var isCross = state.frame === 'cross';
+    stepBtn(g, 410, 214, 245, 36, '十字框（5 个数）', 'frame', 'cross',
+      { fill: isCross ? GREEN : '#ffffff', fg: isCross ? '#fff' : '#334155', stroke: isCross ? GREEN : '#cbd5e1', size: 14.5 });
+    stepBtn(g, 667, 214, 245, 36, '3×3 方框（9 个数）', 'frame', 'sq3',
+      { fill: !isCross ? BLUE : '#ffffff', fg: !isCross ? '#fff' : '#334155', stroke: !isCross ? BLUE : '#cbd5e1', size: 14.5 });
+    // 字母式卡
+    g.appendChild(mrect(410, 262, 502, 172, 14, 'bd-white', { fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+    if (isCross) {
+      g.appendChild(text(430, 290, '十字框：中心为 a', '', { size: 14.5, weight: 800, fill: GREEN }));
+      g.appendChild(para(430, 316, '上 a−10，下 a+10，左 a−1，右 a+1，再加上中心 a。', 462, 'bd-text', 13.8, 20));
+      g.appendChild(mrect(430, 366, 462, 52, 11, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+      mathLineFit(g, 661, 399, '(a−10)+(a+10)+(a−1)+(a+1)+a = 5a', 18, 440, GREEN);
+    } else {
+      g.appendChild(text(430, 290, '3×3 方框：中心为 a', '', { size: 14.5, weight: 800, fill: BLUE }));
+      g.appendChild(para(430, 316, '九格分别是 a−11、a−10、a−9；a−1、a、a+1；a+9、a+10、a+11。', 462, 'bd-text', 13.8, 20));
+      g.appendChild(mrect(430, 366, 462, 52, 11, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+      mathLineFit(g, 661, 399, '九个数相加 = 9a', 20, 440, BLUE);
+    }
+    // 数值验证
+    var a = cellNum(state.cr, state.cc);
+    var sum = isCross ? 5 * a : 9 * a;
+    g.appendChild(mrect(410, 446, 502, 64, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 661, 474, '中心 a = ' + a + ' 时，框内各数之和 = ' + sum, 18, 466, GREEN);
+    g.appendChild(text(661, 498, isCross ? '上下、左右对称抵消，剩下 5 个 a' : '九个数关于中心对称抵消，剩下 9 个 a', '',
+      { size: 12.5, weight: 700, anchor: 'middle', fill: '#0f766e' }));
+    // 行列规律
+    g.appendChild(mrect(410, 520, 502, 62, 14, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d', 'stroke-width': 1.6 }));
+    g.appendChild(para(428, 544, '其他规律：同一行三个连续数之和是中间数的 3 倍；同一列三个连续数之和也等于中间数的 3 倍。', 466, 'bd-text', 12.8, 18));
+  }
+
+  /* ================= 左卡分发 ================= */
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('5.2 探秘百数表 · 田字框里的字母规律', '五年级上册 · 第五单元 用字母表示数 · 教材第 68 页（试一试）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, '教材第 68 页', '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawTian(g);
+    else if (state.step === 1) drawDiag(g);
+    else if (state.step === 2) drawLetter(g);
+    else drawOther(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 500, 625, data.pill, 19, 720, GREEN);
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.5, 23));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ================= 右卡 ================= */
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[0];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '百数表：结论、核对与边界', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    mathLineFit(rr, 1270, 142, data.expr, 21, 492, GREEN);
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14.2, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    optCol(rr, 1024, 452, 492, q.opts, state.pick, state.fb, q.ans, 'quizopt', 38, 8);
+    if (state.fb) {
+      var ok = state.fb === 'ok';
+      var fbGroup = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19);
+      var fbTexts = fbGroup.querySelectorAll('text');
+      for (var fi = 0; fi < fbTexts.length; fi++) fbTexts[fi].setAttribute('fill', ok ? GREEN : RED);
+      rr.appendChild(fbGroup);
+    }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 68 页《探秘百数表》。第 55–67 页 5.1、第 69–71 页整理复习、练习与 addl 均保持静态；本课件不替代教材原页，可点左上角“返回教材 5.2”回到节页。', 492, 'bd-text', 12.8, 18.5));
+  }
+
+  function render() {
+    while (view.firstChild) view.removeChild(view.firstChild);
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+
+  /* ================= 控件 ================= */
+  var stepLabel = document.getElementById('step-label');
+  var prevBtn = document.getElementById('step-prev');
+  var nextBtn = document.getElementById('step-next');
+  var checkBtn = document.getElementById('check-btn');
+  var resetBtn = document.getElementById('reset');
+  var readout = document.getElementById('readout');
+
+  var STEP_NAMES = [
+    '步骤 1/4 · 圈出田字框', '步骤 2/4 · 对角和相等',
+    '步骤 3/4 · 字母解释', '步骤 4/4 · 其他规律'
+  ];
+  function syncControls() {
+    stepLabel.textContent = STEP_NAMES[state.step];
+    prevBtn.disabled = (state.step === 0);
+    nextBtn.disabled = (state.step === LAST);
+    readout.textContent = '步骤 ' + (state.step + 1) + '/4 · ' + STEPS[state.step].title;
+  }
+  function goStep(delta) {
+    var st = state.step + delta;
+    if (st < 0 || st > LAST) return;
+    state.step = st;
+    render();
+  }
+  function handleUi(ui, v) {
+    if (ui === 'ex') {
+      if (v === '1') { state.ar = 1; state.ac = 1; }
+      else { state.ar = 3; state.ac = 5; }
+    } else if (ui === 'anchor') {
+      state.anchor = v;
+    } else if (ui === 'frame') {
+      state.frame = v;
+    }
+    render();
+  }
+
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) {
+      var i = Number(q.getAttribute('data-quizopt'));
+      state.pick = i;
+      state.fb = (i === QUIZ[0].ans) ? 'ok' : 'bad';
+      render();
+      return;
+    }
+    var cell = e.target.closest('[data-cell]');
+    if (cell) {
+      var parts = cell.getAttribute('data-cell').split(',');
+      var r = Number(parts[0]), c = Number(parts[1]);
+      if (state.step < 3) {
+        state.ar = Math.max(1, Math.min(9, r));
+        state.ac = Math.max(1, Math.min(9, c));
+      } else {
+        state.cr = Math.max(2, Math.min(9, r));
+        state.cc = Math.max(2, Math.min(9, c));
+      }
+      render();
+      return;
+    }
+    var u = e.target.closest('[data-ui]');
+    if (u) handleUi(u.getAttribute('data-ui'), u.getAttribute('data-v'));
+  });
+  scene.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt],[data-cell]');
+      if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+    }
+  });
+  prevBtn.addEventListener('click', function () { goStep(-1); });
+  nextBtn.addEventListener('click', function () { goStep(1); });
+  checkBtn.addEventListener('click', function () {
+    if (state.pick == null) { state.hint = true; readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; }
+    state.fb = (state.pick === QUIZ[0].ans) ? 'ok' : 'bad';
+    render();
+  });
+  resetBtn.addEventListener('click', function () {
+    state = freshState();
+    render();
+    readout.textContent = '已重置全部状态。';
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft') goStep(-1);
+    else if (e.key === 'ArrowRight') goStep(1);
+  });
+
+  var backBtn = document.getElementById('back-btn');
+  try {
+    var params = new URLSearchParams(location.search);
+    var back = params.get('back');
+    if (back) {
+      backBtn.hidden = false;
+      backBtn.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 无 URLSearchParams 时隐藏返回 */ }
+
+  render();
+
+})();
+</script>
+</body>
+</html>
