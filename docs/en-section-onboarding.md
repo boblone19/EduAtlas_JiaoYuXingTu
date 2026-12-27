@@ -593,16 +593,22 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
      另截 g3a Unit 1 / g5b Unit 6 两张单元页目检，「单元原页」两图正常显示 WebP 无破图。
    - 仍待做：① 老册页 `output/web/en/<book>/index.html`（湘少 8 + 初中 5）等初中 5 册也进节页体系后再整批删；
      ④ push（main 已累计约 140 个未 push 提交）。
-9. **每个英语页都能回两处**（2026-12-27 补齐，起因是用户点 `en-rm-g3a-2-2.html` 左上角「小学英语」觉得回错了）：
-   - 事实核查：16 册 996 个 HTML（节页 + 单元页 + 册桥）顶栏首级 100% 是 `<a href="../../../en/index.html">小学英语</a>`
-     （`data/sections/en-*.json` 的 `home_href` 16 册一致，`section_page.py` 渲染同一处），全站 `output/web` 里
-     `books-en` 出现 **0 次**、`index.html#books-*` 引用 **0 处** —— 用户看到的 `index.html#books-en` 是旧版页面的缓存/历史，
-     不是当前产物。
-   - 真正的断头路在**书架页**：`en/index.html` 22 条链接里没有一条回整站首页。已按 `prep.html` 同款补 `.crumb`：
-     书架页「← 全部科目 · 英语」→ `../index.html`，`en/prep.html`「← 英语 N 册 · 全部科目」；
-     预备页面包屑原来写死「英语 8 册」，改由 `shelf_count()` 现算（21 册），与书架页头同源（一处口径，别两处各写一套）。
-   - 链路现在闭合：节页/单元页/册桥 →(小学英语) 书架 →(全部科目) 首页；初中册页 `.book-head` 的「英语」也回书架。
-   - 顺带把书架页页脚那句「湘少各册旧整册页仍在…」改成「已于 2026-12-27 退役，只剩初中 5 册是整册页」。
+9. **每个英语页的顶栏都回得去**（2026-12-27 两轮才定口径，起因都是用户点 `en-rm-g3a-2-2.html` 左上角「小学英语」落点不对）：
+   - 口径（与数学 `index.html#books-math` 同一套）：节页 / 单元页 / 册桥顶栏首级「小学英语」→ **整站首页英语页签**
+     `../../../index.html#books-en`，**不回**学科自己的旧册架 `en/index.html`。旧册架是待退役物（D-547 列了七个学科），
+     不该继续当学科入口。
+   - 落库：`data/sections/en-*.json` 16 册 `home_href` = `../../../index.html#books-en`；
+     `section_page.py`（节页）与 `build_en_sections_web.py`（单元页、册桥）渲染同一字段，所以改数据必须**两支一起重跑**
+     （先 `build_en_sections_web.py <book>` 出单元页/册桥，再 `section_page.py <book>` 出节页）。
+     16 册全量重出 807 节页 + 189 单元页/册桥 = 996 个 HTML，统计 996/996 命中、`output/web/prim/en` 下 `en/index.html` 残留 0；
+     闸门抽 en-rm-g3a（8 单元 34 节）、en-g6b（13 单元 56 节）0 错 0 警告。
+   - `#books-en` 已实测可用：首页英语页签 `data-subj="en"`，Edge 直接打开 `file:///…/output/web/index.html#books-en`
+     就翻到英语页签、显示「英语 21 册」册表（人教 8 按年级上下册、湘少 8、初中 5 一行），每格直达 `prim/en/<book>/<book>-unit.html`。
+   - 旧书架页仍留：`en/index.html` 是首页英语 panel「整段书架：小学英语 16 册一页排开」的落点，也是初中 5 册唯一入口（`id="jhs"`）；
+     它自己的 `.crumb`「← 全部科目」→ `../index.html`，`en/prep.html`「← 英语 N 册 · 全部科目」，
+     册数由 `build_en_web.py` 的 `shelf_count()` 现算 21（一处口径，别两处各写一套）。
+     等初中 5 册进节页体系后，随七个学科旧册架整批退役。
+   - 书架页页脚那句「湘少各册旧整册页仍在…」已改成「已于 2026-12-27 退役，只剩初中 5 册是整册页」。
 8. **湘少 8 册接入口**（2026-12-27，照人教那套，一处不落地对齐）：
    - `scripts/build_en_web.py`：`rm_books()` → `bridge_books(prefix)`、`rm_cards()` → `bridge_cards()`（判据仍是
      「派生数据 + 册桥文件都在」，`b.startswith(prefix)`）；`build_shelf()` 改成三段 —— `id="xs"`「小学 · 湘少版 · 8 册」
