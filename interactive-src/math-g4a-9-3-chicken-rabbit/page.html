@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鸡兔同笼互动课件（四上 9.3）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 240px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .cell-hit { cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">笼</span>
+    <h1>鸡兔同笼</h1>
+    <span class="sub">四年级上册 · 第七单元 复习与关联 · 教材第 119–120 页（数学广角方法探究；挑战题保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 9.3</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap"><div id="stage"></div></main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 画图法添脚</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group"><button type="button" class="btn primary" id="check-btn">核对本题</button></div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '鸡兔同笼互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {}); scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb', PURPLE = '#7c3aed', GRID = '#dbe4ee';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str; return t;
+  }
+  function measureW(s, size) { var c = document.createElement('canvas').getContext('2d'); c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif'; return c.measureText(s).width; }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) { var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch; }
+    if (line) out.push(line); return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var g = svgEl('g', {});
+    wrapText(str, maxW, size || 15).forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) { if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';'; else at[k] = extra[k]; }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) { var g = svgEl('g', {}); g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' })); return g; }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title')); if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g); return g;
+  }
+  function rightCard() { var g = card(980, 20, 580, 840); view.appendChild(g); return g; }
+  function ln(g, x1, y1, x2, y2, a) { return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, a || {}))); }
+  function panelTitle(g, s) { g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#0f172a' })); }
+
+  function freshState() {
+    return { step: 0, k: 0, col: 0, leg: 0, cs: 0, picks: [null,null,null,null], fbs: [null,null,null,null] };
+  }
+  var state = freshState();
+  var LAST = 3;
+  var HEADS = 8, FEET = 28;
+  var ANCIENT = { heads: 35, feet: 94 };
+  var STEPS = [
+    { title: '活动 1 · 画图法：先画 8 只鸡，再添脚变兔', pill: '8 个头、28 只脚，脚不够就给鸡添 2 只脚', page: '教材第 119 页 尝试 · 探究',
+      desc: '笼子里有 8 个头、28 只脚。先画出 8 只鸡，每只 2 只脚，一共 16 只脚，比 28 少 12 只。每把 1 只鸡添上 2 只脚，它就变成 1 只兔（头数不变、脚数增加 2）。逐次添脚，直到正好 28 只脚，数一数鸡和兔各有几只。',
+      tips: '点“添脚变兔”，观察脚数每次 +2，直到 28。', expr: '画图法：头数不变，添脚变兔', ruleTitle: '画图法的道理',
+      rule: '先假设全是鸡（或全是兔）画出来，再按脚数差调整：每把 1 只鸡换成兔，脚就增加 2 只。数据较小时，画图直观、不易错。' },
+    { title: '活动 2 · 列表法：有序枚举，发现规律', pill: '鸡从 8 只依次减到 0，兔从 0 只增到 8 只', page: '教材第 120 页 列表',
+      desc: '按顺序列表：鸡 8、7、6……0，兔 0、1、2……8，脚数依次是 16、18、20……每减少 1 只鸡、增加 1 只兔，脚数就增加 2。逐列填写，找到脚数正好是 28 的那一列：鸡 2 只、兔 6 只。也可以直接点表中任意一列查看。',
+      tips: '逐列填写或点列，找脚数 = 28 的组合。', expr: '列表法：有序枚举，每换一只脚 +2', ruleTitle: '列表法的规律',
+      rule: '从 8 鸡 0 兔开始有序列举，不重复、不遗漏。每替换 1 只鸡为兔，脚数增加 4−2=2；用脚数与目标的差除以 2，就能知道要换几只。' },
+    { title: '活动 3 · 抬腿法：解《孙子算经》古题', pill: '35 头、94 足，古人让鸡兔一起抬腿', page: '教材第 120 页 反思',
+      desc: '古题：今有雉兔同笼，上有三十五头，下有九十四足。古人的方法：让鸡抬起 1 只脚、兔抬起 2 只脚，地上还剩 94÷2=47 只脚；这时每只鸡 1 只脚、每只兔 2 只脚，只要有 1 只兔，脚的总数就比头的总数多 1。所以 47−35=12 就是兔的只数，鸡有 35−12=23 只。',
+      tips: '分步点“抬腿”，看 47 与 47−35 的含义。', expr: '抬腿法：脚数减半，再减头数得兔', ruleTitle: '抬腿法的道理',
+      rule: '全体抬一半脚后，鸡剩 1 脚、兔剩 2 脚；脚数比头数多出的部分，恰好每只兔多 1，因此“减半后的脚数 − 头数 = 兔的只数”。' },
+    { title: '活动 4 · 假设法与三种方法对比', pill: '假设全是鸡，用脚数差算出兔的只数', page: '教材第 120 页 反思 · 方法整理',
+      desc: '抬腿法也可以写成假设法：假设 35 只全是鸡，共有 35×2=70 只脚，比实际少 94−70=24 只；每把 1 只鸡换成兔多 2 只脚，所以兔有 24÷2=12 只，鸡有 23 只。切换到“8 头 28 脚”小题，用同样的方法再算一遍。画图、列表、假设（抬腿）三种方法可以互相验证。',
+      tips: '切换两组数据，看假设法算式如何套用。', expr: '假设法：先假设，再按脚差调整', ruleTitle: '三种方法怎样选',
+      rule: '画图法直观，适合数据小；列表法有序、能发现规律；假设法（含抬腿法）列式计算快，适合头脚数较大的古题。结果都可用“头数和、脚数和”验算。' }
+  ];
+  var QUIZ = [
+    { q: '8 个头、28 只脚，鸡和兔各几只？', opts: ['兔 6 只、鸡 2 只', '兔 4 只、鸡 4 只', '兔 2 只、鸡 6 只'], ans: 0, ok: '正确！2 只鸡 4 脚、6 只兔 24 脚，共 28 脚。', bad: '可以从 8 只鸡 16 脚开始，每添一只兔多 2 脚，(28−16)÷2=6 只兔。' },
+    { q: '列表中“鸡 4 只、兔 4 只”时，脚一共有多少只？', opts: ['24 只', '28 只', '20 只'], ans: 0, ok: '正确！4×2+4×4=8+16=24 只脚。', bad: '鸡 4 只共 8 脚，兔 4 只共 16 脚，合起来 24 脚。' },
+    { q: '古题 35 头、94 足，兔有多少只？', opts: ['12 只', '23 只', '13 只'], ans: 0, ok: '正确！94÷2=47，47−35=12，兔 12 只、鸡 23 只。', bad: '抬腿后剩 47 脚，47−35=12 就是兔的只数；23 是鸡。' },
+    { q: '假设 35 只全是鸡，求兔的只数，正确算式是？', opts: ['（94 − 35×2）÷ 2 = 12（只）', '94 ÷ 2 = 47（只）', '35 − 12 = 23（只）'], ans: 0, ok: '正确！先求少的 24 脚，每换一只多 2 脚，得兔 12 只。', bad: '假设全是鸡有 70 脚，少 24 脚；每只兔比鸡多 2 脚，用 24÷2。' }
+  ];
+
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap), cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls }); cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function uiBtn(g, x, y, w, h, label, attrs, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' });
+    for (var k in attrs) cg.setAttribute(k, attrs[k]);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: opt.rx || 10, fill: opt.fill || GREEN, stroke: opt.stroke || 'none', 'stroke-width': opt.sw || 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: opt.size || 14, weight: 800, anchor: 'middle', baseline: 'central', fill: opt.fg || '#fff' }));
+    g.appendChild(cg); return cg;
+  }
+  function segBtn(g, x, y, w, h, label, ui, v, on, opt) {
+    opt = opt || {};
+    return uiBtn(g, x, y, w, h, label, { 'data-ui': ui, 'data-v': v }, { fill: on ? (opt.onFill || GREEN) : '#fff', fg: on ? '#fff' : '#334155', stroke: on ? (opt.onFill || GREEN) : '#cbd5e1', size: opt.size || 13 });
+  }
+
+  /* 简笔鸡/兔：base 为脚底 y */
+  function animal(g, cx, base, rabbit, nextOne) {
+    var bodyY = base - 56, hy = bodyY - 30;
+    var legCol = rabbit ? '#6d28d9' : '#b45309';
+    var legXs = rabbit ? [-15, -5, 5, 15] : [-8, 8];
+    legXs.forEach(function (dx) { ln(g, cx + dx, bodyY + 15, cx + dx, base, { stroke: legCol, 'stroke-width': 4, 'stroke-linecap': 'round' }); });
+    if (nextOne) g.appendChild(svgEl('ellipse', { cx: cx, cy: hy - 6, rx: 34, ry: 46, fill: 'none', stroke: '#f59e0b', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
+    if (rabbit) {
+      g.appendChild(svgEl('ellipse', { cx: cx - 8, cy: hy - 27, rx: 5.5, ry: 17, fill: '#ede9fe', stroke: '#7c3aed', 'stroke-width': 2 }));
+      g.appendChild(svgEl('ellipse', { cx: cx + 8, cy: hy - 27, rx: 5.5, ry: 17, fill: '#ede9fe', stroke: '#7c3aed', 'stroke-width': 2 }));
+    } else {
+      g.appendChild(svgEl('circle', { cx: cx - 4, cy: hy - 20, r: 5, fill: '#ef4444' }));
+      g.appendChild(svgEl('circle', { cx: cx + 4, cy: hy - 20, r: 5, fill: '#ef4444' }));
+    }
+    g.appendChild(svgEl('ellipse', { cx: cx, cy: bodyY, rx: 26, ry: 20, fill: rabbit ? '#ede9fe' : '#fef3c7', stroke: rabbit ? '#7c3aed' : '#d97706', 'stroke-width': 2 }));
+    g.appendChild(svgEl('circle', { cx: cx, cy: hy, r: 19, fill: rabbit ? '#f5f3ff' : '#fffbeb', stroke: rabbit ? '#7c3aed' : '#d97706', 'stroke-width': 2 }));
+    g.appendChild(svgEl('circle', { cx: cx + 6, cy: hy - 3, r: 2.6, fill: '#1f2937' }));
+    if (rabbit) {
+      g.appendChild(svgEl('circle', { cx: cx + 14, cy: hy + 4, r: 2.6, fill: '#f472b6' }));
+    } else {
+      g.appendChild(svgEl('polygon', { points: (cx + 17) + ',' + (hy - 3) + ' ' + (cx + 29) + ',' + (hy + 2) + ' ' + (cx + 17) + ',' + (hy + 7), fill: '#f59e0b', stroke: '#d97706', 'stroke-width': 1 }));
+    }
+  }
+
+  function drawS0(g) {
+    panelTitle(g, '活动 1：画图法添脚（教材 P119，8 头 28 脚）');
+    var done = state.k >= 6;
+    uiBtn(g, 88, 212, 232, 34, done ? '已正好 28 只脚' : '给 1 只鸡添 2 只脚 → 变兔', { 'data-ui': 'addrabbit' }, { fill: done ? '#94a3b8' : ORANGE, size: 13.5 });
+    segBtn(g, 330, 212, 132, 34, '重置为 8 只鸡', 'drawreset', '1', false, { onFill: '#64748b', size: 12.8 });
+    g.appendChild(text(486, 234, '当前：鸡 ' + (8 - state.k) + ' 只、兔 ' + state.k + ' 只，脚 ' + (16 + 2 * state.k) + ' 只（目标 28）', '', { size: 14, weight: 800, fill: '#475569' }));
+    var base = 452, slot = 103;
+    for (var i = 0; i < 8; i++) {
+      var cx = 88 + slot * i + slot / 2;
+      animal(g, cx, base, i < state.k, i === state.k && !done);
+      g.appendChild(text(cx, base + 26, i < state.k ? '兔' : '鸡', '', { size: 14, weight: 800, anchor: 'middle', fill: i < state.k ? PURPLE : '#b45309' }));
+    }
+    g.appendChild(mrect(88, 512, 824, 60, 12, 'bd-white', { fill: done ? '#f0fdfa' : '#fff7ed', stroke: done ? '#5eead4' : '#fdba74' }));
+    var msg = done ? '正好 28 只脚：兔 6 只、鸡 2 只（6×4 + 2×2 = 28）。' :
+      '先画 8 只鸡只有 16 只脚，还差 ' + (28 - (16 + 2 * state.k)) + ' 只；每添 1 只兔增加 2 只脚，继续添。';
+    g.appendChild(text(108, 548, msg, '', { size: 15, weight: 800, fill: done ? GREEN : '#9a3412' }));
+  }
+
+  function drawS1(g) {
+    panelTitle(g, '活动 2：列表法枚举（教材 P120）');
+    uiBtn(g, 88, 212, 176, 34, state.col >= 8 ? '已列完 9 组' : '逐列填下一组', { 'data-ui': 'nextcol' }, { fill: state.col >= 8 ? '#94a3b8' : BLUE, size: 13.5 });
+    segBtn(g, 274, 212, 150, 34, '回到 8 鸡 0 兔', 'colreset', '1', false, { onFill: '#64748b', size: 12.8 });
+    g.appendChild(text(446, 234, '点表格中任意一列也可直接查看；脚数 = 鸡×2 + 兔×4', '', { size: 13.5, weight: 700, fill: '#475569' }));
+    var TX = 150, LW = 58, CW = 82, TOP = 258, RH = 52;
+    var rows = [
+      { name: '鸡', val: function (i) { return 8 - i; }, fill: '#fffbeb', tc: '#b45309' },
+      { name: '兔', val: function (i) { return i; }, fill: '#f5f3ff', tc: '#6d28d9' },
+      { name: '脚', val: function (i) { return 16 + 2 * i; }, fill: '#eff6ff', tc: '#1e40af' }
+    ];
+    g.appendChild(mrect(96, TOP, LW + CW * 9, RH * 3, 8, 'bd-white', { fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 1.6 }));
+    for (var r = 0; r < 3; r++) {
+      var ry = TOP + r * RH;
+      if (r > 0) ln(g, 96, ry, 96 + LW + CW * 9, ry, { stroke: '#cbd5e1', 'stroke-width': 1.2 });
+      g.appendChild(mrect(96, ry, LW, RH, 0, 'bd-white', { fill: '#eef2f7', stroke: 'none' }));
+      g.appendChild(text(96 + LW / 2, ry + RH / 2 + 1, rows[r].name, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: '#334155' }));
+      for (var i = 0; i < 9; i++) {
+        var cx0 = TX + i * CW;
+        var filled = i <= state.col;
+        var isCur = i === state.col;
+        var isAns = i === 6;
+        if (isCur) g.appendChild(mrect(cx0, ry, CW, RH, 0, 'bd-white', { fill: '#fef9c3', stroke: 'none' }));
+        if (r === 2 && filled && isAns) g.appendChild(mrect(cx0, ry, CW, RH, 0, 'bd-white', { fill: '#bbf7d0', stroke: 'none' }));
+        ln(g, cx0, ry, cx0, ry + RH, { stroke: '#cbd5e1', 'stroke-width': 1.1 });
+        var show = (r === 0) || filled;
+        if (show) {
+          var col = (r === 2 && filled && isAns) ? GREEN : rows[r].tc;
+          g.appendChild(text(cx0 + CW / 2, ry + RH / 2 + 1, String(rows[r].val(i)), '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+        } else {
+          g.appendChild(text(cx0 + CW / 2, ry + RH / 2 + 1, '·', '', { size: 16, anchor: 'middle', baseline: 'central', fill: '#cbd5e1' }));
+        }
+      }
+    }
+    /* 列点击热区 */
+    for (var j = 0; j < 9; j++) {
+      var hit = svgEl('rect', { x: TX + j * CW, y: TOP, width: CW, height: RH * 3, fill: 'transparent', class: 'cell-hit' });
+      hit.setAttribute('data-col', String(j)); g.appendChild(hit);
+    }
+    var ci = state.col, feetNow = 16 + 2 * ci;
+    g.appendChild(mrect(88, 446, 824, 114, 12, 'bd-white', { fill: feetNow === 28 ? '#f0fdfa' : '#eff6ff', stroke: feetNow === 28 ? '#5eead4' : '#bfdbfe' }));
+    g.appendChild(text(108, 478, '当前列：鸡 ' + (8 - ci) + ' 只、兔 ' + ci + ' 只，脚 ' + feetNow + ' 只。', '', { size: 16, weight: 800, fill: feetNow === 28 ? GREEN : '#1e40af' }));
+    g.appendChild(text(108, 508, '规律：每减少 1 只鸡、增加 1 只兔，脚数增加 2（4−2=2）。', '', { size: 14, weight: 700, fill: '#334155' }));
+    g.appendChild(text(108, 536, feetNow === 28 ? '找到答案：鸡 2 只、兔 6 只，脚 28 只。' : '脚数还不是 28，继续逐列枚举（或点其他列）。', '', { size: 14, weight: 700, fill: feetNow === 28 ? GREEN : '#64748b' }));
+  }
+
+  function legCard(g, x, idx, title, big, sub, unlocked, accent) {
+    var y = 272, w = 256, h = 214;
+    if (!unlocked) {
+      g.appendChild(mrect(x, y, w, h, 14, 'bd-white', { fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1.6, 'stroke-dasharray': '7 6' }));
+      g.appendChild(text(x + w / 2, y + h / 2 - 6, '？', '', { size: 46, weight: 800, anchor: 'middle', fill: '#cbd5e1' }));
+      g.appendChild(text(x + w / 2, y + h / 2 + 40, '完成上一步后显示', '', { size: 13, anchor: 'middle', fill: '#94a3b8' }));
+      return;
+    }
+    g.appendChild(mrect(x, y, w, h, 14, 'bd-white', { fill: '#ffffff', stroke: accent, 'stroke-width': 1.8 }));
+    g.appendChild(mrect(x, y, w, 40, 14, 'bd-white', { fill: accent, stroke: 'none' }));
+    g.appendChild(svgEl('rect', { x: x, y: y + 26, width: w, height: 14, fill: accent }));
+    g.appendChild(text(x + w / 2, y + 26, title, '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central', fill: '#fff' }));
+    g.appendChild(text(x + w / 2, y + 96, big, '', { size: 30, weight: 800, anchor: 'middle', fill: accent }));
+    para(g, x + 20, y + 132, sub, w - 40, 'bd-text', 13.2, 20);
+  }
+  function drawS2(g) {
+    panelTitle(g, '活动 3：古人抬腿法解古题（教材 P120，35 头 94 足）');
+    var legDone = state.leg >= 2;
+    uiBtn(g, 88, 212, 268, 34, state.leg === 0 ? '下一步：鸡抬 1 脚、兔抬 2 脚' : state.leg === 1 ? '下一步：脚数 − 头数' : '已得到：兔 12 只、鸡 23 只', { 'data-ui': 'legnext' }, { fill: legDone ? '#94a3b8' : GREEN, size: 13.2 });
+    segBtn(g, 366, 212, 120, 34, '重置', 'legreset', '1', false, { onFill: '#64748b', size: 12.8 });
+    g.appendChild(text(510, 234, '古题：今有雉兔同笼，上有三十五头，下有九十四足。', '', { size: 14, weight: 700, fill: '#475569' }));
+    legCard(g, 88, 0, '① 原始情况', '35 头 · 94 脚', '鸡每只 2 脚，兔每只 4 脚；头数是鸡与兔的总只数。', true, '#2563eb');
+    g.appendChild(text(352, 386, '→', '', { size: 30, weight: 800, anchor: 'middle', fill: '#94a3b8' }));
+    legCard(g, 372, 1, '② 全体抬一半脚', '94 ÷ 2 = 47 脚', '鸡抬 1 只后剩 1 脚，兔抬 2 只后剩 2 脚；地上共 47 只脚。', state.leg >= 1, '#0f766e');
+    g.appendChild(text(636, 386, '→', '', { size: 30, weight: 800, anchor: 'middle', fill: '#94a3b8' }));
+    legCard(g, 656, 2, '③ 脚数减头数', '47 − 35 = 12', '每只兔比头多 1 只脚，多出的 12 只脚就是 12 只兔；鸡 35−12=23 只。', state.leg >= 2, '#7c3aed');
+    g.appendChild(mrect(88, 506, 824, 56, 12, 'bd-white', { fill: legDone ? '#f0fdfa' : '#f8fafc', stroke: legDone ? '#5eead4' : '#e2e8f0' }));
+    g.appendChild(text(108, 540, legDone ? '验算：兔 12 只×4 + 鸡 23 只×2 = 48 + 46 = 94 只脚，与题意一致。' : '分步点击上方按钮，看清“47”和“47−35”分别表示什么。', '', { size: 14.5, weight: 800, fill: legDone ? GREEN : '#64748b' }));
+  }
+
+  var CASES = [
+    { name: '古题 35 头 94 足', heads: 35, feet: 94 },
+    { name: '小题 8 头 28 足', heads: 8, feet: 28 }
+  ];
+  function assumeLines(c) {
+    var h = c.heads, f = c.feet, allChicken = h * 2, lack = f - allChicken, rabbit = lack / 2, chicken = h - rabbit;
+    return [
+      '假设 ' + h + ' 只全是鸡，共有 ' + h + ' × 2 = ' + allChicken + '（只脚）',
+      '比实际少：' + f + ' − ' + allChicken + ' = ' + lack + '（只脚）',
+      '每把 1 只鸡换成兔，脚多 4 − 2 = 2（只）',
+      '兔：' + lack + ' ÷ 2 = ' + rabbit + '（只）；鸡：' + h + ' − ' + rabbit + ' = ' + chicken + '（只）',
+      '验算：' + rabbit + ' × 4 + ' + chicken + ' × 2 = ' + (rabbit * 4) + ' + ' + (chicken * 2) + ' = ' + f + '（只脚）✓'
+    ];
+  }
+  function drawS3(g) {
+    panelTitle(g, '活动 4：假设法列式与三种方法对比（教材 P120）');
+    CASES.forEach(function (c, i) { segBtn(g, 88 + i * 200, 212, 190, 34, c.name, 'cs', String(i), state.cs === i, { onFill: PURPLE, size: 13 }); });
+    var lines = assumeLines(CASES[state.cs]);
+    g.appendChild(mrect(88, 256, 824, 190, 14, 'bd-white', { fill: '#faf5ff', stroke: '#ddd6fe' }));
+    lines.forEach(function (ln0, i) {
+      var yy = 288 + i * 33;
+      g.appendChild(svgEl('circle', { cx: 112, cy: yy - 5, r: 11, fill: PURPLE }));
+      g.appendChild(text(112, yy - 4, String(i + 1), '', { size: 12.5, weight: 800, anchor: 'middle', baseline: 'central', fill: '#fff' }));
+      g.appendChild(text(134, yy, ln0, '', { size: 14.6, weight: i === 3 ? 800 : 600, fill: i === 3 ? '#5b21b6' : '#334155' }));
+    });
+    var meth = [
+      { t: '画图法', d: '先画全鸡，再添脚变兔；直观，适合数据小。', c: ORANGE, bg: '#fff7ed', bd: '#fdba74' },
+      { t: '列表法', d: '有序枚举鸡兔只数，发现“换一只脚 +2”。', c: BLUE, bg: '#eff6ff', bd: '#bfdbfe' },
+      { t: '假设 / 抬腿法', d: '先假设全是鸡（或抬腿），按脚差列式，适合大数。', c: GREEN, bg: '#f0fdfa', bd: '#5eead4' }
+    ];
+    meth.forEach(function (m, i) {
+      var x = 88 + i * 280;
+      g.appendChild(mrect(x, 460, 264, 108, 12, 'bd-white', { fill: m.bg, stroke: m.bd }));
+      g.appendChild(text(x + 18, 488, m.t, '', { size: 15.5, weight: 800, fill: m.c }));
+      g.appendChild(para(x + 18, 514, m.d, 228, 'bd-text', 12.8, 19));
+    });
+  }
+
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('9.3 数学广角：鸡兔同笼', '四年级上册 · 第七单元 复习与关联 · 教材第 119–120 页（方法探究课）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawS0(g); else if (state.step === 1) drawS1(g); else if (state.step === 2) drawS2(g); else drawS3(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 625, data.expr, '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.3, 22.5));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step], rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    rr.appendChild(text(1270, 142, data.expr, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 119–120 页正文的画图法、列表法与抬腿（假设）法，以及《孙子算经》35 头 94 足古题。第 120 页“挑战自我·百僧百馍”为拓展题，保持课堂纸笔完成，不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
+  }
+  function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
+
+  var stepLabel = document.getElementById('step-label'), prevBtn = document.getElementById('step-prev'), nextBtn = document.getElementById('step-next'), checkBtn = document.getElementById('check-btn'), resetBtn = document.getElementById('reset'), readout = document.getElementById('readout');
+  var STEP_NAMES = ['步骤 1/4 · 画图法添脚', '步骤 2/4 · 列表枚举', '步骤 3/4 · 抬腿法', '步骤 4/4 · 假设法与对比'];
+  function syncControls() { stepLabel.textContent = STEP_NAMES[state.step]; prevBtn.disabled = state.step === 0; nextBtn.disabled = state.step === LAST; readout.textContent = '步骤 ' + (state.step + 1) + '/4 · ' + STEPS[state.step].title; }
+  function gotoStep(i) { state.step = i; render(); }
+  function handleUi(ui, v) {
+    if (ui === 'addrabbit') { if (state.k < 6) state.k++; }
+    else if (ui === 'drawreset') state.k = 0;
+    else if (ui === 'nextcol') { if (state.col < 8) state.col++; }
+    else if (ui === 'colreset') state.col = 0;
+    else if (ui === 'legnext') { if (state.leg < 2) state.leg++; }
+    else if (ui === 'legreset') state.leg = 0;
+    else if (ui === 'cs') state.cs = Number(v);
+    render();
+  }
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) { var i = Number(q.getAttribute('data-quizopt')), si = state.step; state.picks[si] = i; state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad'; render(); return; }
+    var col = e.target.closest('[data-col]');
+    if (col && state.step === 1) { state.col = Number(col.getAttribute('data-col')); render(); return; }
+    var u = e.target.closest('[data-ui]'); if (u) handleUi(u.getAttribute('data-ui'), u.getAttribute('data-v'));
+  });
+  scene.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt],[data-col]'); if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () { var si = state.step; if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; } state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad'; render(); readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。'; });
+  resetBtn.addEventListener('click', function () { state = freshState(); render(); readout.textContent = '已重置全部状态。'; });
+  document.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1); else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1); });
+  var backBtn = document.getElementById('back-btn');
+  try { var params = new URLSearchParams(location.search), back = params.get('back'); if (back) { backBtn.hidden = false; backBtn.addEventListener('click', function () { location.href = back; }); } } catch (err) {}
+  try { var hm = (location.hash || '').match(/s(\d)/); if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1)); } catch (err) {}
+  render();
+})();
+</script>
+</body>
+</html>
