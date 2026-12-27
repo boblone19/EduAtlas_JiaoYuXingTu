@@ -185,6 +185,44 @@ def ch6():
     return out
 
 
+# 6.3 练习里那几张（x63q…）和 6.4 的经纬仪照片，也是 _side2 按确定矩形切的，只是名字不带 f/h
+CALL_X = re.compile(r'\((\d{1,3}),\s*\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\s*\),\s*'
+                    r'"((?:x6|jyj)[^"]*\.(?:png|webp))"(.*)$')
+
+
+def extra():
+    """第 6 章里不走 f/h 命名的另外几张（练习配图、经纬仪），矩形同样从源码里读。"""
+    out, txt = [], SRC.read_text(encoding="utf-8")
+    for ln in txt.split("\n"):
+        m = CALL_X.search(ln)
+        if not m:
+            continue
+        pg, x0, y0, x1, y1, old, tail = m.groups()
+        pad = re.search(r'pad=(\d+)', tail)
+        cap = re.match(r',\s*"([^"]*)"', tail)
+        out.append({"page": int(pg), "rect": (float(x0), float(y0), float(x1), float(y1)),
+                    "old": old, "pad": int(pad.group(1)) if pad else 6,
+                    "clean": "clean=True" in tail,
+                    "cap": cap.group(1) if cap else "",
+                    "svg": old.rsplit(".", 1)[0] + ".svg"})
+    return out
+
+
+def figs():
+    """6.1 里走 fig_html 的那批：文件名自带页码，矩形交给模板匹配去对，这里只要页码。"""
+    out = []
+    for p in sorted((IMG.parent).glob("math-a-g1b-6-*.html")):
+        for m in re.finditer(r'img/(fig-p(\d+)-(\d+)-(\d+))\.(?:webp|png)', p.read_text(encoding="utf-8")):
+            old = m.group(1) + ".png"
+            if not (IMG / (m.group(1) + ".webp")).exists() and not (IMG / old).exists():
+                continue
+            if any(e["old"] == old for e in out):
+                continue
+            out.append({"page": int(m.group(2)), "rect": (0.0, 0.0, 1.0, 1.0), "old": old,
+                        "pad": 0, "clean": False, "cap": "", "svg": m.group(1) + ".svg"})
+    return out
+
+
 def _page3(page):
     """整页 3× 灰度（缓存）：与旧位图同尺度，用来定位它当年框的是哪一块。"""
     _pg = _S.setdefault("pg", {})
@@ -207,13 +245,13 @@ def _window(page, rect, old, pad=6):
     from pathlib import Path as _P
 
     import numpy as np
+    from PIL import Image
 
     p = _P(IMG) / (old.rsplit(".", 1)[0] + ".webp")
     if not p.exists():
         p = _P(IMG) / old
     if p.exists():
         import cv2
-        from PIL import Image
 
         t = np.array(Image.open(p).convert("L"))
         r2 = cv2.matchTemplate(_page3(page), t, cv2.TM_CCOEFF_NORMED)
@@ -221,6 +259,7 @@ def _window(page, rect, old, pad=6):
         if mx >= 0.9:
             return x, y, t.shape[1], t.shape[0], mx
     # 兜底：墨迹 bbox
+    print("  ! %s 没有旧位图可定位，退回 rect+墨迹 bbox（viewBox 会比原图胖一圈）" % old)
     B, d, fitz = _env()
     r = fitz.Rect(*rect)
     pm = d[page - 1].get_pixmap(clip=r, matrix=fitz.Matrix(3, 3))
@@ -432,9 +471,8 @@ def main() -> None:
             (IMG / name).write_text(svg, encoding="utf-8")
             print("%-10s %6d B" % (name, len(svg.encode("utf-8"))))
     n = 0
-    for e in ch6():
-        if e["old"][0] != "f":
-            continue                     # h6xx 是框体/文字条，先不转（另行判断）
+    todo = [e for e in ch6() if e["old"][0] != "h"] + extra() + figs()
+    for e in todo:
         if only and only not in e["old"]:
             continue
         got = rip(e["page"], e["rect"], e["pad"], e["clean"],

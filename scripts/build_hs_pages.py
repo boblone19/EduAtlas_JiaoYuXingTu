@@ -134,6 +134,17 @@ SVG_SWAP = {
     "f64q2c.png": "s64q2c.svg",     # （第 2 题）
     "f64x12.png": "s64x12.svg",     # （第 12 题）
     "f64x19.png": "s64x19.svg",     # （第 19 题）
+    "fig-p9-130-411.png": "fig-p9-130-411.svg",
+    "fig-p9-309-374.png": "fig-p9-309-374.svg",
+    "fig-p10-418-490.png": "fig-p10-418-490.svg",
+    "fig-p11-410-353.png": "fig-p11-410-353.svg",
+    "fig-p11-399-578.png": "fig-p11-399-578.svg",
+    "fig-p12-142-241.png": "fig-p12-142-241.svg",
+    "fig-p12-302-210.png": "fig-p12-302-210.svg",
+    "fig-p12-418-601.png": "fig-p12-418-601.svg",
+    "x63q1.png": "x63q1.svg",
+    "x63q11.png": "x63q11.svg",
+    "x63q15.png": "x63q15.svg",
 }
 
 # ── 册注册表 ────────────────────────────────────────────────────────────────
@@ -428,10 +439,35 @@ def doc(pdf=None):
     return _DOCS[p]
 
 
+SUB_TITLES = {
+    # 小节标题里「6.1.1」这种编号在文字层，标题词是方正书版标题字（无 ToUnicode，抽出
+    # 全是乱码如 "#$%&'()*+"），所以按编号补一份人工核对过原文的表（2026-12-27 逐条对照
+    # PDF 原位渲染）。表里有的直接出文字标题，没收录的仍退回裁图。
+    "6.1.1": "向量的实际背景与概念",
+    "6.1.2": "向量的几何表示",
+    "6.1.3": "相等向量与共线向量",
+    "6.2.1": "向量的加法运算",
+    "6.2.2": "向量的减法运算",
+    "6.2.3": "向量的数乘运算",
+    "6.2.4": "向量的数量积",
+    "6.3.1": "平面向量基本定理",
+    "6.3.2": "平面向量的正交分解及坐标表示",
+    "6.3.3": "平面向量加、减运算的坐标表示",
+    "6.3.4": "平面向量数乘运算的坐标表示",
+    "6.3.5": "平面向量数量积的坐标表示",
+    "6.4.1": "平面几何中的向量方法",
+    "6.4.2": "向量在物理中的应用举例",
+    "6.4.3": "余弦定理、正弦定理",
+}
+
+
 def h2_html(b) -> str:
     """小节标题：编号在文字层，标题词是方正书版标题字（不可解码），按 bbox 裁成小图补上。"""
     txt = b["text"]
     if NUMBER_ONLY.match(txt) and b.get("bbox"):
+        if txt in SUB_TITLES:
+            return '<h2 class="sub"><span class="num">%s</span>%s</h2>' % (
+                txt, esc(SUB_TITLES[txt]))
         import pymupdf as fitz
         pm = doc()[b["page"] - 1].get_pixmap(clip=fitz.Rect(*b["bbox"]), matrix=fitz.Matrix(3, 3))
         name = "h2-p%d-%s.png" % (b["page"], txt.replace(".", "_"))
@@ -26062,7 +26098,17 @@ def _vb(s):
 
 def _h2crop(page, rect, name):
     """小节标题的标题词是方正书版标题字，文本层只留编号。按原页矩形裁一条整标题
-    （编号 + 标题词都在图里），与必修一 3.1.1 / 3.2.2 同法。"""
+    （编号 + 标题词都在图里），与必修一 3.1.1 / 3.2.2 同法。
+
+    例外：`SUB_TITLES` 里已人工核对过原文的小节（第 6 章 15 条），直接出文字标题——
+    可选中、可搜索，也省掉 15 张横条图；名字形如 h611（＝6.1.1）时按位拆出编号去查表。
+    """
+    stem = name.rsplit(".", 1)[0]
+    if len(stem) == 4 and stem[0] == "h" and stem[1:].isdigit():
+        num = ".".join(stem[1:])
+        if num in SUB_TITLES:
+            return '<h2 class="sub"><span class="num">%s</span>%s</h2>' % (
+                num, esc(SUB_TITLES[num]))
     src = _crop(page, rect, name, pad=2)
     return '<h2 class="sub"><img class="h2img" src="%s" alt="小节标题"></h2>' % src
 

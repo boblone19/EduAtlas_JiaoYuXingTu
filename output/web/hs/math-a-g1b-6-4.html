@@ -777,7 +777,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <h1 class="sec"><span class="num">6.4</span>平面向量的应用</h1>
 <div class="sec-meta">必修第二册 · 第六章 平面向量及其应用 · 教材 第 45–61 页</div>
 <p>前面我们学习了平面向量的概念和运算，并通过平面向量基本定理，把向量的运算化归为实数的运算．本节我们将学习运用向量方法解决平面几何、物理中的问题，感受向量在解决数学和实际问题中的作用．同时我们还将借助向量的运算，探索三角形边长与角度的关系，把解直角三角形问题拓展到解任意三角形问题．</p>
-<h2 class="sub"><img class="h2img" src="img/h641.png" alt="小节标题"></h2>
+<h2 class="sub"><span class="num">6.4.1</span>平面几何中的向量方法</h2>
 <p>由于向量的线性运算和数量积运算具有鲜明的几何背景，平面几何图形的许多性质，如全等、相似、长度、夹角等都可以由向量的线性运算及数量积表示出来，因此平面几何中的许多问题都可用向量运算的方法加以解决．下面通过两个具体实例，说明向量方法在平面几何中的应用．</p>
 <div class="example"><p><span class="no">例 1</span><span class="stem">如图 6.4-1，<i>DE</i> 是△<i>ABC</i> 的中位线，用向量方法证明：<i>DE</i>∥<i>BC</i>，<i>DE</i>=<span class="frac"><span class="fn">1</span><span class="fd">2</span></span><i>BC</i>．</span></p></div>
 <p class="sol">分析：初中证明这个结论时要加辅助线，有一定难度．如果用向量方法证明这个结论，可以取｛<span class="vec"><i>A</i><i>B</i></span>，<span class="vec"><i>A</i><i>C</i></span>｝为基底，用 <span class="vec"><i>A</i><i>B</i></span>，<span class="vec"><i>A</i><i>C</i></span> 表示 <span class="vec"><i>D</i><i>E</i></span>，<span class="vec"><i>B</i><i>C</i></span>，证明 <span class="vec"><i>D</i><i>E</i></span>=<span class="frac"><span class="fn">1</span><span class="fd">2</span></span><span class="vec"><i>B</i><i>C</i></span> 即可．</p>
@@ -807,7 +807,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub" style="padding-left:2em">3．如图，在△<i>ABC</i> 中，点 <i>O</i> 是 <i>BC</i> 的中点，过点 <i>O</i> 的直线分别交直线 <i>AB</i>，<i>AC</i> 于不同的两点 <i>M</i>，<i>N</i>．</p>
 <p class="sub" style="padding-left:2em">设 <span class="vec"><i>A</i><i>B</i></span>=<i>m</i><span class="vec"><i>A</i><i>M</i></span>，<span class="vec"><i>A</i><i>C</i></span>=<i>n</i><span class="vec"><i>A</i><i>N</i></span>，求 <i>m</i>+<i>n</i> 的值．</p>
 <div class="figrow nat"><div><figure class="fig"><img src="img/s64q2.svg" style="width:150px" alt="教材插图"></figure><p class="figcap">（第 2 题）</p></div><div><figure class="fig"><img src="img/s64q3.svg" style="width:220px" alt="教材插图"></figure><p class="figcap">（第 3 题）</p></div></div>
-<h2 class="sub"><img class="h2img" src="img/h642.png" alt="小节标题"></h2>
+<h2 class="sub"><span class="num">6.4.2</span>向量在物理中的应用举例</h2>
 <p>下面，我们再来感受一下向量在物理中的应用．</p>
 <div class="example"><p><span class="no">例 3</span><span class="stem">在日常生活中，我们有这样的经验：两个人共提一个旅行包，两个拉力夹角越大越费力；在单杠上做引体向上运动，两臂的夹角越小越省力．你能从数学的角度解释这种现象吗？</span></p></div>
 <p class="sol">分析：不妨以两人共提旅行包为例，只要研究清楚两个拉力的合力、旅行包所受的重力以及两个拉力的夹角三者之间的关系，就可以获得问题的数学解释．</p>
@@ -838,7 +838,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub" style="padding-left:4em">（1）<b>F</b><sub>3</sub> 的大小；</p>
 <p class="sub" style="padding-left:4em">（2）<b>F</b><sub>3</sub> 与 <b>F</b><sub>1</sub> 夹角的大小．</p>
 <aside class="note"><p>从这里的推导过程，你感受到向量运算的力量了吗？</p></aside>
-<h2 class="sub"><img class="h2img" src="img/h643.png" alt="小节标题"></h2>
+<h2 class="sub"><span class="num">6.4.3</span>余弦定理、正弦定理</h2>
 <p>一个三角形含有各种各样的几何量，例如三边边长、三个内角的度数、面积等，它们之间存在着确定的关系．例如，在初中，我们得到过勾股定理、锐角三角函数，这是直角三角形中的边、角定量关系．对于一般三角形，我们已经定性地研究过三角形的边、角关系，得到了 SSS，SAS，ASA，AAS 等判定三角形全等的方法．这些判定方法表明，给定三角形的三个角、三条边这六个元素中的某些元素，这个三角形就是唯一确定的．那么三角形的其他元素与给定的某些元素有怎样的数量关系？</p>
 <p>下面我们利用向量方法研究这个问题．</p>
 <p class="h3num">1．余弦定理</p>

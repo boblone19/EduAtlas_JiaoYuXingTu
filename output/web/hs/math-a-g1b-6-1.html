@@ -777,13 +777,13 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <h1 class="sec"><span class="num">6.1</span>平面向量的概念</h1>
 <div class="sec-meta">必修第二册 · 第六章 平面向量及其应用 · 教材 第 9–12 页</div>
 <p>我们知道，力、位移、速度等物理量是既有大小、又有方向的量．本节我们将通过对这些量的抽象，形成向量概念及其表示方法；通过研究向量之间的一些特殊关系，初步认识向量的一些特征．</p>
-<h2 class="sub"><img class="h2img" src="img/h611.png" alt="小节标题"></h2>
+<h2 class="sub"><span class="num">6.1.1</span>向量的实际背景与概念</h2>
 <p>在本章引言中，小船位移的大小是 <i>A</i>，<i>B</i> 两地之间的距离 15 n mile，位移的方向是东南方向；小船航行速度的大小是 10 n mile/h，速度的方向是东南方向．又如，物体受到的重力是竖直向下的（图 6.1-1），物体的质量越大，它受到的重力越大；物体在液体中受到的浮力是竖直向上的（图 6.1-2），物体浸在液体中的体积越大，它受到的浮力越大．</p>
-<div class="figrow nat"><div><figure class="fig"><img src="img/fig-p9-130-411.webp" alt="教材插图" style="width:192px"></figure><p class="figcap">图 6.1-1</p></div><div><figure class="fig"><img src="img/fig-p9-309-374.webp" alt="教材插图" style="width:233px"></figure><p class="figcap">图 6.1-2</p></div></div>
+<div class="figrow nat"><div><figure class="fig"><img src="img/fig-p9-130-411.svg" alt="教材插图" style="width:192px"></figure><p class="figcap">图 6.1-1</p></div><div><figure class="fig"><img src="img/fig-p9-309-374.svg" alt="教材插图" style="width:233px"></figure><p class="figcap">图 6.1-2</p></div></div>
 <p>力、位移、速度等有各自的特性，而“既有大小，又有方向”是它们的共同属性．我们知道，从一支笔、一棵树、一本书……中，可以抽象出只有大小的数量“1”．类似地，我们可以对力、位移、速度……这些量进行抽象，形成一种新的量．</p>
 <aside class="note"><b>想一想</b>物理学中常称向量为矢量，数量为标量，你还能举出物理学中的一些向量和数量吗？</aside>
 <p>在数学中，我们把既有大小又有方向的量叫做向量（vector），而把只有大小没有方向的量称为数量，如年龄、身高、长度、面积、体积、质量等都是数量．</p>
-<h2 class="sub"><img class="h2img" src="img/h612.png" alt="小节标题"></h2>
+<h2 class="sub"><span class="num">6.1.2</span>向量的几何表示</h2>
 <p>由于数量可以用实数表示，而实数与数轴上的点一一对应，所以数量可用数轴上的点表示，而且不同的点表示不同的数量．那么，该如何表示向量呢？</p>
 <p>我们仍以位移为例，小船以 <i>A</i> 为起点，<i>B</i> 为终点，我们可以用连接 <i>A</i>，<i>B</i> 两点的线段长度代表小船行进的距离，并在终点 <i>B</i> 处加上箭头表示小船行驶的方向．于是，这条“带有方向的线段”就可以用来表示位移．受此启发，我们可以用带箭头的线段来表示向量，线段按一定比例（标度）画出，它的长短表示向量的大小，箭头的指向表示向量的方向．</p>
 <aside class="note"><b>想一想</b>表示有向线段时，起点一定要写在终点的前面．</aside>
@@ -794,10 +794,10 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>向量 <span class="vec"><i>A</i><i>B</i></span> 的大小称为向量 <span class="vec"><i>A</i><i>B</i></span> 的长度（或称模），记作 |<span class="vec"><i>A</i><i>B</i></span>|．长度为 0 的向量叫做零向量（zero vector），记作 <span class="vb">0</span>．长度等于 1 个单位长度的向量，叫做单位向量（unit vector）．</p>
 <aside class="note"><b>想一想</b>印刷用黑体 <span class="vb">a</span>，书写用 <span class="vec"><i>a</i></span>．</aside>
 <p>向量也可以用字母 <span class="vb">a</span>，<span class="vb">b</span>，<span class="vb">c</span>，…表示．</p>
-<div class="figside fit"><figure class="fig"><img src="img/fig-p10-418-490.webp" alt="教材插图" style="width:152px"></figure><p class="figcap">图 6.1-4</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/fig-p10-418-490.svg" alt="教材插图" style="width:152px"></figure><p class="figcap">图 6.1-4</p></div>
 <div class="example"><p><span class="no">例 1</span><span class="stem">在图 6.1-4 中，分别用向量表示 <i>A</i> 地至 <i>B</i>，<i>C</i> 两地的位移，并根据图中的比例尺，求出 <i>A</i> 地至 <i>B</i>，<i>C</i> 两地的实际距离（精确到 1 km）．</span></p></div>
 <p class="sol"><span class="lead">解：</span><span class="vec"><i>A</i><i>B</i></span> 表示 <i>A</i> 地至 <i>B</i> 地的位移，且 |<span class="vec"><i>A</i><i>B</i></span>|≈<span class="fill"></span>；<span class="vec"><i>A</i><i>C</i></span> 表示 <i>A</i> 地至 <i>C</i> 地的位移，且 |<span class="vec"><i>A</i><i>C</i></span>|≈<span class="fill"></span>．
-<h2 class="sub"><img class="h2img" src="img/h613.png" alt="小节标题"></h2>
+<h2 class="sub"><span class="num">6.1.3</span>相等向量与共线向量</h2>
 <p>下面，我们通过向量之间的关系进一步认识向量．</p>
 <div class="figside fit"><figure class="fig"><img src="img/s61-5.svg" alt="教材插图" style="width:113px"></figure><p class="figcap">图 6.1-5</p></div>
 <p>方向相同或相反的非零向量叫做平行向量（parallel vectors）．如图 6.1-5，用有向线段表示的向量 <span class="vb">a</span> 与 <span class="vb">b</span> 是两个平行向量．向量 <span class="vb">a</span> 与 <span class="vb">b</span> 平行，记作 <span class="vb">a</span>∥<span class="vb">b</span>．</p>
@@ -808,7 +808,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>如图 6.1-7，<span class="vb">a</span>，<span class="vb">b</span>，<span class="vb">c</span> 是一组平行向量，任作一条与 <span class="vb">a</span> 所在直线平行的直线 <i>l</i>，在 <i>l</i> 上任取一点 <i>O</i>，则可在 <i>l</i> 上分别作出 <span class="vec"><i>O</i><i>A</i></span>=<span class="vb">a</span>，<span class="vec"><i>O</i><i>B</i></span>=<span class="vb">b</span>，<span class="vec"><i>O</i><i>C</i></span>=<span class="vb">c</span>．这就是说，任一组平行向量都可以平移到同一条直线上，因此，平行向量也叫做共线向量（collinear vectors）．</p>
 <figure class="fig"><img src="img/s617.svg" alt="图 6.1-7" style="width:410px"></figure>
 <p class="figcap">图 6.1-7</p>
-<div class="figside fit"><figure class="fig"><img src="img/fig-p11-410-353.webp" alt="教材插图" style="width:179px"></figure><p class="figcap">图 6.1-8</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/fig-p11-410-353.svg" alt="教材插图" style="width:179px"></figure><p class="figcap">图 6.1-8</p></div>
 <div class="example"><p><span class="no">例 2</span><span class="stem">如图 6.1-8，设 <i>O</i> 是正六边形 <i>ABCDEF</i> 的中心．</span></p></div>
 <p class="sub">（1）写出图中的共线向量；</p>
 <p class="sub">（2）分别写出图中与 <span class="vec"><i>O</i><i>A</i></span>，<span class="vec"><i>O</i><i>B</i></span>，<span class="vec"><i>O</i><i>C</i></span> 相等的向量．</p>
@@ -818,7 +818,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">1. 下列量中哪些是向量？</p>
 <p class="sub">悬挂物受到的拉力，压强，摩擦力，频率，加速度．</p>
 <p class="sub">2. 画两条有向线段，分别表示一个竖直向下、大小为 18 N 的力和一个水平向左、大小为 28 N 的力．（用 1 cm 长表示 10 N）</p>
-<div class="figside fit"><figure class="fig"><img src="img/fig-p11-399-578.webp" alt="教材插图" style="width:195px"></figure><p class="figcap">（第 3 题）</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/fig-p11-399-578.svg" alt="教材插图" style="width:195px"></figure><p class="figcap">（第 3 题）</p></div>
 <p class="sub">3. 指出图中各向量的长度．（规定小方格的边长为 0.5）</p>
 <p class="sub">4. 将向量用具有同一起点 <i>O</i> 的有向线段表示．</p>
 <p class="sub">（1）当 <span class="vec"><i>O</i><i>M</i></span> 与 <span class="vec"><i>O</i><i>N</i></span> 是相等向量时，判断终点 <i>M</i> 与 <i>N</i> 的位置关系；</p>
@@ -829,7 +829,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（1）|<span class="vec"><i>O</i><i>A</i></span>|=4，点 <i>A</i> 在点 <i>O</i> 正南方向；</p>
 <p class="sub">（2）|<span class="vec"><i>O</i><i>B</i></span>|=2√2，点 <i>B</i> 在点 <i>O</i> 北偏西 45° 方向；</p>
 <p class="sub">（3）|<span class="vec"><i>O</i><i>C</i></span>|=2，点 <i>C</i> 在点 <i>O</i> 南偏西 30° 方向．</p>
-<div class="figrow nat"><div><figure class="fig"><img src="img/fig-p12-142-241.webp" alt="教材插图" style="width:176px"></figure><p class="figcap">（第 1 题）</p></div><div><figure class="fig"><img src="img/fig-p12-302-210.webp" alt="教材插图" style="width:274px"></figure><p class="figcap">（第 2 题）</p></div></div>
+<div class="figrow nat"><div><figure class="fig"><img src="img/fig-p12-142-241.svg" alt="教材插图" style="width:176px"></figure><p class="figcap">（第 1 题）</p></div><div><figure class="fig"><img src="img/fig-p12-302-210.svg" alt="教材插图" style="width:274px"></figure><p class="figcap">（第 2 题）</p></div></div>
 <p class="sub">2. 如图，点 <i>O</i> 是□<i>ABCD</i> 的对角线的交点，且 <span class="vec"><i>O</i><i>A</i></span>=<span class="vb">a</span>，<span class="vec"><i>O</i><i>B</i></span>=<span class="vb">b</span>，<span class="vec"><i>A</i><i>B</i></span>=<span class="vb">c</span>，分别写出□<i>ABCD</i> 和折线 <i>MPQRST</i> 中与 <span class="vb">a</span>，<span class="vb">b</span>，<span class="vb">c</span> 相等的向量．</p>
 <p class="grp">综合运用</p>
 <p class="sub">3. 判断下列结论是否正确（正确的在括号内打“√”，错误的打“×”），并说明理由．</p>
@@ -840,7 +840,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">（5）若用有向线段表示的向量 <span class="vec"><i>A</i><i>M</i></span> 与 <span class="vec"><i>A</i><i>N</i></span> 不相等，则点 <i>M</i> 与 <i>N</i> 不重合．（&nbsp;&nbsp;）</p>
 <p class="sub">（6）海拔、温度、角度都不是向量．（&nbsp;&nbsp;）</p>
 <p class="grp">拓广探索</p>
-<div class="figside fit"><figure class="fig"><img src="img/fig-p12-418-601.webp" alt="教材插图" style="width:173px"></figure><p class="figcap">（第 4 题）</p></div>
+<div class="figside fit"><figure class="fig"><img src="img/fig-p12-418-601.svg" alt="教材插图" style="width:173px"></figure><p class="figcap">（第 4 题）</p></div>
 <p class="sub">4. 如图，在矩形 <i>ABCD</i> 中，<i>AB</i>=2<i>BC</i>=2，<i>M</i>，<i>N</i> 分别为边 <i>AB</i>，<i>CD</i> 的中点，在以 <i>A</i>，<i>B</i>，<i>C</i>，<i>D</i>，<i>M</i>，<i>N</i> 为起点和终点的所有有向线段表示的向量中，相等的向量共有多少对？</p>
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
