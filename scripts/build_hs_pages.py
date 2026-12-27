@@ -455,9 +455,9 @@ def fig863():
         % (_863_IT, _p863(1.16, by * 0.72, bz * 0.72)[0], _p863(1.16, by * 0.72, bz * 0.72)[1] + 5),
         '<text %s x="%.1f" y="%.1f">l</text>' % (_863_IT, _p863(_863HX, 0, 0)[0] + 6,
                                                   _p863(_863HX, 0, 0)[1] - 4),
-        '<text %s x="%.1f" y="%.1f">O</text>' % (_863_IT, _p863(0, 0, 0)[0] - 16,
-                                                  _p863(0, 0, 0)[1] + 14),
-        '<text %s x="%.1f" y="%.1f">O′</text>' % (_863_IT, _p863(o2x, 0, 0)[0] - 22,
+        '<text %s x="%.1f" y="%.1f">O</text>' % (_863_IT, _p863(0, 0, 0)[0] + 8,
+                                                  _p863(0, 0, 0)[1] + 20),
+        '<text %s x="%.1f" y="%.1f">O′</text>' % (_863_IT, _p863(o2x, 0, 0)[0] + 6,
                                                    _p863(o2x, 0, 0)[1] + 14),
         '<text %s x="%.1f" y="%.1f">A</text>' % (_863_IT, _p863(0, 0, -_863R)[0] + 7,
                                                   _p863(0, 0, -_863R)[1] + 14),
@@ -567,8 +567,8 @@ def fig861():
         % (_861_IT, bx1 + 10, by1 - 6),
         '<text id="i861-laba" %s x="%.1f" y="%.1f" text-anchor="start">a′</text>'
         % (_861_IT, _861_AX1 + 6, oy + 9),
-        '<text id="i861-labo" %s x="%.1f" y="%.1f" text-anchor="end">O</text>'
-        % (_861_IT, ox - 12, oy + 26),
+        '<text id="i861-labo" %s x="%.1f" y="%.1f">O</text>'
+        % (_861_IT, ox + 10, oy + 26),
         "</svg>",
         '<p class="i3d-read" id="i861-read">a′ 与 b′ 所成角 = 60.00°</p>',
         '<input type="range" id="i861-r" min="0" max="100" value="%d" step="1" '
@@ -602,7 +602,7 @@ _JS861 = """
     e=el('i861-dot');
     if(e){e.setAttribute('cx',OX.toFixed(1));e.setAttribute('cy',o.toFixed(1));}
     e=el('i861-labo');
-    if(e){e.setAttribute('x',(OX-12).toFixed(1));e.setAttribute('y',(o+26).toFixed(1));}
+    if(e){e.setAttribute('x',(OX+10).toFixed(1));e.setAttribute('y',(o+26).toFixed(1));}
     e=el('i861-laba');
     if(e){e.setAttribute('y',(o+9).toFixed(1));}
     e=el('i861-labb');
