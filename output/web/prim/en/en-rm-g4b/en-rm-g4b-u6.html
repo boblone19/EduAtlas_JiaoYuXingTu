@@ -731,7 +731,7 @@ a.uv-card:hover{border-color:var(--blue)}
 
 <div class="uv-intro"><p class="uv-goal">Better to ask the way than to get lost.</p><p><b>Questions</b>　What can you see in the picture?　Do you know how to ask for directions?</p></div><h2>本单元句型</h2><ul class="uv-pat"><li>Is there a post office around here? — Yes, there is. / No, there isn't.</li><li>Could you please tell me the way to the post office? — Sure.</li><li>Go straight, walk two blocks and turn right. It's on your left.</li><li>It's next to a bookshop. / It's between the zoo and the park.</li></ul><h2>本单元词表</h2><div class="uv-vocab"><span>supermarket<i>超市</i></span><span>post office<i>邮局</i></span><span>restaurant<i>餐馆</i></span><span>zoo<i>动物园</i></span><span>go straight<i>直走</i></span><span>turn left<i>左转</i></span><span>turn right<i>右转</i></span><span>across from<i>在……对面</i></span><span>next to<i>在……旁边</i></span><span>between<i>在……之间</i></span><span>map<i>地图</i></span><span>phone<i>手机</i></span><span>far<i>远的</i></span><span>shop<i>商店</i></span><span>block<i>街区</i></span><span>Excuse me.<i>打扰一下。</i></span></div><h2>本单元 5 课时</h2><ol class="uv-list"><li><a href="en-rm-g4b-6-1.html"><span class="n">6.1</span><span class="t">Lesson 1 · Is there a … around here?</span><span class="p">教材 p68–69</span></a></li><li><a href="en-rm-g4b-6-2.html"><span class="n">6.2</span><span class="t">Lesson 2 · Could you please tell me the way to …?</span><span class="p">教材 p70–71</span></a></li><li><a href="en-rm-g4b-6-3.html"><span class="n">6.3</span><span class="t">Lesson 3 · A note from Mum &amp; 字母 ir/ur</span><span class="p">教材 p72–73</span></a></li><li><a href="en-rm-g4b-6-r.html"><span class="n">6.r</span><span class="t">Fun time · A giving-directions game</span><span class="p">教材 p74–75</span></a></li><li><a href="en-rm-g4b-6-b.html"><span class="n">6.b</span><span class="t">Story time · Tim can't find the bookshop</span><span class="p">教材 p76–77</span></a></li></ol><h2>单元原页</h2><div class="uv-openers"><figure class="fig w100"><img src="img/p066.webp" alt="教材第 66 页"></figure>
 <p class="figcap">教材第 66 页</p><figure class="fig w100"><img src="img/p067.webp" alt="教材第 67 页"></figure>
-<p class="figcap">教材第 67 页</p></div><p class="sec-meta">全册 8 单元 · 34 课时已落页 · 68 张页图 · <a href="en-rm-g4b-unit.html">回全册总览</a></p>
+<p class="figcap">教材第 67 页</p></div><h2>本单元音频</h2><div class="sec-audio" data-audio><div class="sa-panel"><div class="sa-head"><span class="sa-hint">本单元未随书提供整单元录音，点板块听（单词表在最后）</span><button type="button" class="sa-close" aria-label="收起播放条" title="收起">×</button></div><div class="sa-parts"><button type="button" class="sa-p on" data-src="audio/u6-l1-a.m4a" data-dur="32.3">6.1 A Let's talk</button><button type="button" class="sa-p" data-src="audio/u6-l1-b.m4a" data-dur="114.7">6.1 B Look, say and chant</button><button type="button" class="sa-p" data-src="audio/u6-l1-c.m4a" data-dur="50.0">6.1 C Look, listen and tick</button><button type="button" class="sa-p" data-src="audio/u6-l2-a.m4a" data-dur="31.4">6.2 A Let's talk</button><button type="button" class="sa-p" data-src="audio/u6-l2-b.m4a" data-dur="166.2">6.2 B Look, say and sing</button><button type="button" class="sa-p" data-src="audio/u6-l2-c.m4a" data-dur="77.2">6.2 C Look, listen and choose</button><button type="button" class="sa-p" data-src="audio/u6-l3-a.m4a" data-dur="44.2">6.3 A Read and write - 2</button><button type="button" class="sa-p" data-src="audio/u6-l3-b.m4a" data-dur="36.5">6.3 B Let's spell</button><button type="button" class="sa-p" data-src="audio/u6-l3-c.m4a" data-dur="13.3">6.3 C Listen and repeat</button></div><div class="sa-bar"><button type="button" class="sa-play" aria-label="播放" title="播放 / 暂停">▶</button><div class="sa-track" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="sa-fill"></div></div><span class="sa-time">0:00 / 0:32</span><button type="button" class="sa-rate" title="切换播放速度">1.0×</button><button type="button" class="sa-loop" aria-pressed="false" title="单段循环">↻</button></div></div><audio preload="none" src="audio/u6-l1-a.m4a"></audio></div><p class="sec-meta">全册 8 单元 · 34 课时已落页 · 68 张页图 · <a href="en-rm-g4b-unit.html">回全册总览</a></p>
 
 </article>
 </div>
@@ -741,5 +741,106 @@ a.uv-card:hover{border-color:var(--blue)}
 
 
 
-
+<script>
+/* 节页配套音频：全页只有一个 <audio>，分段按钮只换 src；倍速/循环/断点续播按文件记。 */
+(function(){
+var box=document.querySelector('[data-audio]');if(!box)return;
+var au=box.querySelector('audio'),parts=[].slice.call(box.querySelectorAll('.sa-p')),
+    play=box.querySelector('.sa-play'),track=box.querySelector('.sa-track'),
+    fill=box.querySelector('.sa-fill'),tm=box.querySelector('.sa-time'),
+    rate=box.querySelector('.sa-rate'),loop=box.querySelector('.sa-loop');
+/* ── A 形态：节页把这条搬进第一张教材图，变成贴着课本图的浮层 ──
+   收起时只剩一个喇叭按钮；无 JS 时不动它，页面保持标题下那条完整卡。 */
+(function(){
+  var fig=document.querySelector('article figure.fig'),
+      fab=box.querySelector('.sa-fab'),close=box.querySelector('.sa-close');
+  function open(v){box.classList.toggle('open',v);if(fab)fab.setAttribute('aria-expanded',v?'true':'false')}
+  if(!fig||box.getAttribute('data-dock')!=='fig')return;
+  fig.classList.add('has-audio');
+  fig.appendChild(box);                /* 搬进图内：跟图一起滚，不占正文高度 */
+  box.classList.add('in-fig');
+  if(fab)fab.addEventListener('click',function(){open(!box.classList.contains('open'))});
+  if(close)close.addEventListener('click',function(){open(false)});
+  /* 播放中把图滚出视口：缩成右上角胶囊，点它滚回这张图 */
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      var vis=es[0].isIntersecting;
+      box.classList.toggle('pill',!vis&&!au.paused);
+      if(!vis)open(false);
+    },{threshold:0.2}).observe(fig);
+  }
+  box.addEventListener('click',function(e){
+    if(!box.classList.contains('pill'))return;
+    if(e.target.closest('.sa-play'))return;
+    fig.scrollIntoView({behavior:'smooth',block:'center'});
+  },true);
+})();
+var RATES=[1,0.75,1.25,1.5],RLBL=['1.0×','0.75×','1.25×','1.5×'],ri=0,i=0,MEM='edu_au:';
+function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function cur(){return parts[i]||{dataset:{}}}
+function dur(){var d=parseFloat(cur().dataset.dur);return d>0?d:(au.duration||0)}
+function paint(){
+  var d=au.duration||dur();
+  fill.style.width=(d?Math.min(100,au.currentTime/d*100):0)+'%';
+  tm.textContent=fmt(au.currentTime)+' / '+fmt(d);
+  track.setAttribute('aria-valuenow',d?Math.round(au.currentTime/d*100):0);
+}
+function mem(k,v){try{
+  if(v===undefined)return parseFloat(localStorage.getItem(MEM+k))||0;
+  localStorage.setItem(MEM+k,String(v));
+}catch(e){return 0}}
+function icon(){play.textContent=au.paused?'▶':'❚❚';}
+function load(n,autoplay){
+  n=Math.max(0,Math.min(parts.length-1,n));
+  var s=parts[n].dataset.src;
+  if(au.getAttribute('src')!==s){
+    i=n;au.src=s;
+    parts.forEach(function(b,k){b.classList.toggle('on',k===n)});
+    fill.style.width='0%';tm.textContent='0:00 / '+fmt(dur());
+    var p=mem(s);
+    au.load();                       /* 换板块必须显式重载：否则时间停在上一段的位置 */
+    try{au.currentTime=0}catch(e){}
+    au.addEventListener('loadedmetadata',function once(){
+      au.removeEventListener('loadedmetadata',once);
+      if(p>2&&p<(au.duration||0)-3)au.currentTime=p;
+      paint();
+    });
+  }
+  if(autoplay){var pr=au.play();if(pr&&pr.catch)pr.catch(function(){});}
+  paint();
+}
+parts.forEach(function(b,k){b.addEventListener('click',function(){load(k,true)})});
+play.addEventListener('click',function(){
+  if(au.paused){load(i,true)}else{au.pause()}
+});
+au.addEventListener('play',function(){icon();box.classList.add('playing')});
+au.addEventListener('pause',function(){icon();box.classList.remove('playing');box.classList.remove('pill')});
+icon();
+au.addEventListener('timeupdate',function(){
+  paint();
+  if(au.duration>0&&au.currentTime>1&&au.currentTime<au.duration-2)mem(cur().dataset.src,au.currentTime);
+});
+au.addEventListener('ended',function(){
+  mem(cur().dataset.src,0);fill.style.width='0%';paint();icon();
+  if(!au.loop){au.currentTime=0}
+});
+function seek(e){
+  var r=track.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  var p=Math.max(0,Math.min(1,x/r.width)),d=au.duration||dur();
+  if(d){au.currentTime=p*d;paint()}
+}
+track.addEventListener('click',seek);
+track.addEventListener('keydown',function(e){
+  var d=au.duration||dur();if(!d)return;
+  if(e.key==='ArrowRight'){au.currentTime=Math.min(d,au.currentTime+5);paint();e.preventDefault()}
+  if(e.key==='ArrowLeft'){au.currentTime=Math.max(0,au.currentTime-5);paint();e.preventDefault()}
+});
+rate.addEventListener('click',function(){
+  ri=(ri+1)%RATES.length;au.playbackRate=RATES[ri];rate.textContent=RLBL[ri];
+});
+loop.addEventListener('click',function(){
+  au.loop=!au.loop;loop.setAttribute('aria-pressed',au.loop?'true':'false');
+});
+})();
+</script>
 </body></html>
