@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>找次品 · 8.1 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 210px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">秤</span>
+    <h1>找次品 · 天平策略与三分法</h1>
+    <span class="sub">五年级下册 · 第八单元 数学广角 · 教材第 112–114 页（例 1、例 2 正文探究；练习二十七与拓展练习不做互动）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 8.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 3 瓶钙片</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 8 个零件</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 情境与天平</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+      <button type="button" class="btn" id="replay-btn">重播本场景</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '找次品互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb';
+  var BOTTLE_C = '#0e9aa7', PART_C = '#4f46e5';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var out = [], lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+
+  /* ============ 轻量数学行：支持 ^{...} 真上标 ============ */
+  function parseMath(str) {
+    var out = [], re = /\^\{([^}]*)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push({ s: str.slice(last, m.index), sup: false });
+      out.push({ s: m[1], sup: true });
+      last = re.lastIndex;
+    }
+    if (last < str.length) out.push({ s: str.slice(last), sup: false });
+    return out.filter(function (t) { return t.s.length; });
+  }
+  function mathWidth(str, fs) {
+    var w = 0;
+    parseMath(str).forEach(function (tk) { w += tk.sup ? measureW(tk.s, fs * 0.62) : measureW(tk.s, fs); });
+    return w;
+  }
+  function mathLine(g, x, y, str, fs, fill, anchor) {
+    var toks = parseMath(str), total = mathWidth(str, fs);
+    var cx = anchor === 'middle' ? x - total / 2 : x;
+    toks.forEach(function (tk) {
+      if (tk.sup) {
+        var sf = fs * 0.62;
+        g.appendChild(text(cx, y - fs * 0.34, tk.s, '', { size: sf, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, sf);
+      } else {
+        g.appendChild(text(cx, y, tk.s, '', { size: fs, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, fs);
+      }
+    });
+    return total;
+  }
+  function mathLineFit(g, cx, y, str, fs, maxW, fill) {
+    var w = mathWidth(str, fs);
+    if (w > maxW) fs = Math.max(18, fs * maxW / w);
+    return mathLine(g, cx, y, str, fs, fill, 'middle');
+  }
+
+  /* ============ 物品与天平 ============ */
+  function bottle(g, x, baseY, label, opt) {
+    opt = opt || {};
+    var c = opt.color || BOTTLE_C;
+    var gg = svgEl('g', {});
+    gg.appendChild(svgEl('rect', { x: x - 7, y: baseY - 38, width: 14, height: 7, rx: 2, fill: '#94a3b8' }));
+    gg.appendChild(svgEl('rect', { x: x - 13, y: baseY - 32, width: 26, height: 32, rx: 5, fill: '#e6fffb', stroke: c, 'stroke-width': 2 }));
+    gg.appendChild(text(x, baseY - 11, label, '', { size: 13, weight: 800, anchor: 'middle', fill: '#0f766e' }));
+    if (opt.bad) gg.appendChild(svgEl('circle', { cx: x, cy: baseY - 16, r: 21, fill: 'none', stroke: RED, 'stroke-width': 2.2, 'stroke-dasharray': '4 3' }));
+    g.appendChild(gg);
+    return gg;
+  }
+  function part(g, x, cy, label, opt) {
+    opt = opt || {};
+    var r = opt.r || 15, c = opt.color || PART_C;
+    var gg = svgEl('g', {});
+    gg.appendChild(svgEl('circle', { cx: x, cy: cy, r: r, fill: opt.fill || '#eef2ff', stroke: c, 'stroke-width': 2 }));
+    gg.appendChild(text(x, cy + 0.5, label, '', { size: r > 12 ? 13 : 11, weight: 800, anchor: 'middle', baseline: 'central', fill: '#3730a3' }));
+    if (opt.bad) gg.appendChild(svgEl('circle', { cx: x, cy: cy, r: r + 5, fill: 'none', stroke: RED, 'stroke-width': 2.2, 'stroke-dasharray': '4 3' }));
+    g.appendChild(gg);
+    return gg;
+  }
+  // 天平：cx 中心、cy 横梁高度；angle 0 平衡，-7 左重下沉，+7 右重下沉；left/right 为物品描述数组
+  function balance(g, cx, cy, opt) {
+    opt = opt || {};
+    var ang = opt.angle || 0;
+    // 支点与底座（不随梁转）
+    g.appendChild(svgEl('polygon', { points: cx + ',' + (cy + 4) + ' ' + (cx - 17) + ',' + (cy + 46) + ' ' + (cx + 17) + ',' + (cy + 46), fill: '#cbd5e1', stroke: '#64748b', 'stroke-width': 1.6 }));
+    g.appendChild(svgEl('rect', { x: cx - 50, y: cy + 46, width: 100, height: 12, rx: 5, fill: '#94a3b8', stroke: '#64748b', 'stroke-width': 1.4 }));
+    var beam = svgEl('g', { transform: 'rotate(' + ang + ' ' + cx + ' ' + cy + ')' });
+    beam.appendChild(svgEl('line', { x1: cx - 120, y1: cy, x2: cx + 120, y2: cy, stroke: '#475569', 'stroke-width': 6, 'stroke-linecap': 'round' }));
+    beam.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 6, fill: '#334155' }));
+    [-1, 1].forEach(function (side) {
+      var px = cx + side * 104;
+      beam.appendChild(svgEl('line', { x1: px - 30, y1: cy + 2, x2: px - 44, y2: cy + 32, stroke: '#94a3b8', 'stroke-width': 1.5 }));
+      beam.appendChild(svgEl('line', { x1: px + 30, y1: cy + 2, x2: px + 44, y2: cy + 32, stroke: '#94a3b8', 'stroke-width': 1.5 }));
+      beam.appendChild(svgEl('line', { x1: px, y1: cy + 2, x2: px, y2: cy + 32, stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+      // 托盘
+      beam.appendChild(svgEl('path', { d: 'M ' + (px - 54) + ' ' + (cy + 32) + ' Q ' + px + ' ' + (cy + 54) + ' ' + (px + 54) + ' ' + (cy + 32), fill: '#e2e8f0', stroke: '#64748b', 'stroke-width': 2 }));
+      beam.appendChild(svgEl('line', { x1: px - 54, y1: cy + 32, x2: px + 54, y2: cy + 32, stroke: '#64748b', 'stroke-width': 2.2 }));
+      var items = side < 0 ? (opt.left || []) : (opt.right || []);
+      var n = items.length;
+      var gap = n >= 3 ? 30 : 34;
+      var startX = px - (n - 1) * gap / 2;
+      items.forEach(function (it, i) {
+        var ix = startX + i * gap;
+        if (it.kind === 'bottle') bottle(beam, ix, cy + 31, it.label, it.opt || {});
+        else part(beam, ix, cy + 19, it.label, { r: n >= 3 ? 11 : 14, bad: it.bad });
+      });
+    });
+    g.appendChild(beam);
+    if (opt.caption) {
+      g.appendChild(text(cx, cy + 84, opt.caption, '', { size: 13.5, weight: 800, anchor: 'middle', fill: opt.capColor || '#475569' }));
+    }
+    return beam;
+  }
+  function branchCard(g, x, y, w, h, fill, stroke, title, titleColor, lines) {
+    g.appendChild(mrect(x, y, w, h, 14, 'bd-white', { fill: fill, stroke: stroke, 'stroke-width': 1.8 }));
+    g.appendChild(text(x + 20, y + 30, title, '', { size: 16, weight: 800, fill: titleColor }));
+    (lines || []).forEach(function (ln, i) {
+      if (typeof ln === 'string') {
+        g.appendChild(text(x + 20, y + 58 + i * 24, ln, '', { size: 13.5, fill: '#334155' }));
+      } else {
+        g.appendChild(text(x + 20, y + 58 + i * 24, ln.t, '', { size: ln.size || 13.5, weight: ln.weight || 600, fill: ln.fill || '#334155' }));
+      }
+    });
+  }
+
+  /* ============ 幕①：3 瓶钙片（1 次） ============ */
+  function drawBottleScene(g, st) {
+    g.appendChild(text(500, 196, '例 1：3 瓶钙片，其中 1 瓶少了 3 片（较轻），用天平找次品', '', { size: 14.5, weight: 800, anchor: 'middle', fill: INK }));
+
+    if (st === 0) {
+      // 三瓶排列
+      [250, 380, 510].forEach(function (x, i) { bottle(g, x, 430, String(i + 1), i === 2 ? { bad: true } : {}); });
+      g.appendChild(text(380, 470, '3 瓶钙片（1 瓶较轻，图中红圈仅示意“有一瓶”）', '', { size: 13, anchor: 'middle', fill: '#64748b' }));
+      branchCard(g, 610, 250, 300, 170, '#f0fdfa', '#5eead4', '手掂不出来，怎么办？', '#0f766e', [
+        { t: '· 少 3 片，重量差别很小', size: 13.5 },
+        { t: '· 用天平称：两边一样重', size: 13.5 },
+        { t: '  或一边更轻，就能判断', size: 13.5 },
+        { t: '· 目标：至少称几次保证找出', size: 13.5, weight: 800, fill: '#0f766e' }
+      ]);
+      g.appendChild(text(500, 540, '天平有三种状态：平衡、左边轻（左盘翘起）、右边轻（右盘翘起）', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#0e7490' }));
+    }
+
+    if (st === 1) {
+      balance(g, 330, 292, {
+        angle: 0,
+        left: [{ kind: 'bottle', label: '1' }],
+        right: [{ kind: 'bottle', label: '2' }],
+        caption: '第一次称：左盘 1 号、右盘 2 号'
+      });
+      bottle(g, 760, 468, '3');
+      g.appendChild(text(760, 496, '3 号留在秤外，不称', '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#94a3b8' }));
+      branchCard(g, 610, 250, 300, 150, '#f0f9ff', '#bae6fd', '两边各放 1 瓶', '#1d4ed8', [
+        { t: '· 比较 1 号和 2 号的轻重', size: 13.5 },
+        { t: '· 3 号不参与第一次称量', size: 13.5 },
+        { t: '· 一次称量会出现两种结果', size: 13.5, weight: 800, fill: '#1d4ed8' }
+      ]);
+    }
+
+    if (st === 2) {
+      balance(g, 235, 300, {
+        angle: 0,
+        left: [{ kind: 'bottle', label: '1' }],
+        right: [{ kind: 'bottle', label: '2' }],
+        caption: '情况 A：天平平衡'
+      });
+      branchCard(g, 430, 226, 490, 140, '#f0fdf4', '#86efac', '平衡 → 3 号是次品', '#15803d', [
+        { t: '1 号和 2 号一样重，都不是次品；', size: 14 },
+        { t: '少 3 片的那瓶，正是没上秤的 3 号。', size: 14, weight: 700 }
+      ]);
+      branchCard(g, 430, 382, 490, 140, '#fff7ed', '#fdba74', '不平衡 → 轻的一瓶是次品', '#c2410c', [
+        { t: '翘起（位置较高）的一侧更轻，', size: 14 },
+        { t: '那一侧托盘上的瓶子就是次品。', size: 14, weight: 700 },
+        { t: '例如左盘翘起，则 1 号是次品。', size: 13, fill: '#9a3412' }
+      ]);
+    }
+
+    if (st === 3) {
+      // 流程总结
+      g.appendChild(mrect(110, 232, 780, 64, 16, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.8 }));
+      g.appendChild(text(500, 272, '3 瓶钙片：至少称 1 次，就能保证找出次品', '', { size: 22, weight: 800, anchor: 'middle', fill: '#0f766e' }));
+      // 流程节点
+      var ny = 380;
+      g.appendChild(mrect(120, ny - 34, 180, 68, 14, 'bd-white', { fill: '#fff', stroke: '#0f766e', 'stroke-width': 2 }));
+      g.appendChild(text(210, ny - 6, '称 1 号 vs 2 号', '', { size: 15, weight: 800, anchor: 'middle', fill: '#0f766e' }));
+      g.appendChild(text(210, ny + 18, '（各 1 瓶）', '', { size: 12.5, anchor: 'middle', fill: '#64748b' }));
+      g.appendChild(text(330, ny + 6, '→', '', { size: 30, weight: 800, anchor: 'middle', fill: '#94a3b8' }));
+      g.appendChild(mrect(380, ny - 44, 230, 48, 12, 'bd-white', { fill: '#f0fdf4', stroke: '#86efac', 'stroke-width': 1.8 }));
+      g.appendChild(text(495, ny - 14, '平衡 → 3 号', '', { size: 15, weight: 800, anchor: 'middle', fill: '#15803d' }));
+      g.appendChild(mrect(380, ny + 12, 230, 48, 12, 'bd-white', { fill: '#fff7ed', stroke: '#fdba74', 'stroke-width': 1.8 }));
+      g.appendChild(text(495, ny + 42, '不平衡 → 轻的一瓶', '', { size: 15, weight: 800, anchor: 'middle', fill: '#c2410c' }));
+      g.appendChild(mrect(636, 336, 284, 104, 14, 'bd-white', { fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1.6 }));
+      g.appendChild(para(656, 362, '两种结果都能确定，所以称 1 次即可“保证”找出。', 244, 'bd-text', 13.5, 21));
+      g.appendChild(text(500, 500, '“保证”指：无论次品是哪一瓶，按这个方法都一定能找出来', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#0e7490' }));
+    }
+  }
+
+  /* ============ 幕②：8 个零件（三分法，2 次） ============ */
+  function drawPartScene(g, st) {
+    g.appendChild(text(500, 196, '例 2：8 个零件里有 1 个次品（次品重一些），至少称几次能保证找出？', '', { size: 14.5, weight: 800, anchor: 'middle', fill: INK }));
+
+    if (st === 0) {
+      // 8 个零件 2×4
+      var xs = [170, 260, 350, 440];
+      [0, 1].forEach(function (row) {
+        xs.forEach(function (x, col) {
+          var i = row * 4 + col;
+          part(g, x, 300 + row * 80, String(i + 1), { r: 22, bad: i === 6 });
+        });
+      });
+      g.appendChild(text(305, 452, '8 个零件（红圈仅示意其中 1 个偏重）', '', { size: 13, anchor: 'middle', fill: '#64748b' }));
+      branchCard(g, 540, 236, 360, 150, '#eef2ff', '#c7d2fe', '先看教材中的一种分法', '#4338ca', [
+        { t: '分成 4 份：(2，2，2，2)', size: 14, weight: 700 },
+        { t: '先称 2 个对 2 个，再逐步排查，', size: 13.5 },
+        { t: '至少要称 3 次。', size: 13.5, weight: 800, fill: RED }
+      ]);
+      branchCard(g, 540, 402, 360, 120, '#f0fdfa', '#5eead4', '能不能更少？', '#0f766e', [
+        { t: '把零件尽量平均分成 3 份，', size: 14 },
+        { t: '称其中两份，一次锁定范围。', size: 14, weight: 700 }
+      ]);
+    }
+
+    if (st === 1) {
+      // 第一次 3v3，组C 2 个在秤外
+      balance(g, 300, 288, {
+        angle: 0,
+        left: [{ kind: 'part', label: '1' }, { kind: 'part', label: '2' }, { kind: 'part', label: '3' }],
+        right: [{ kind: 'part', label: '4' }, { kind: 'part', label: '5' }, { kind: 'part', label: '6' }],
+        caption: '第一次：(3，3，2)，3 对 3'
+      });
+      part(g, 255, 442, '7', { r: 16 });
+      part(g, 345, 442, '8', { r: 16 });
+      g.appendChild(text(300, 484, '秤外一组 {7，8}，不称', '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#64748b' }));
+      branchCard(g, 620, 250, 290, 170, '#f0f9ff', '#bae6fd', '尽量平均分成 3 份', '#1d4ed8', [
+        { t: '8 = 3 + 3 + 2', size: 15, weight: 800 },
+        { t: '· 称两份数量相同的（3 对 3）', size: 13 },
+        { t: '· 第三份 2 个留在秤外', size: 13 },
+        { t: '· 一次称量把范围缩到 3 个或 2 个', size: 13, weight: 800, fill: '#1d4ed8' }
+      ]);
+    }
+
+    if (st === 2) {
+      // 两大分支
+      branchCard(g, 84, 222, 404, 312, '#f0fdf4', '#86efac', '情况 A：天平平衡', '#15803d', [
+        { t: '次品在秤外的 {7，8} 中。', size: 14, weight: 700 },
+        { t: '第二次：称 7 号 vs 8 号（各 1 个）', size: 13.5 },
+        { t: '· 重的那个就是次品；', size: 13.5 },
+        { t: '· （次品偏重，不必考虑平衡。）', size: 12.5, fill: '#64748b' },
+        { t: '共称 2 次。', size: 15, weight: 800, fill: '#15803d' }
+      ]);
+      // 卡A 内 mini 天平
+      balance(g, 286, 392, { angle: 0, left: [{ kind: 'part', label: '7' }], right: [{ kind: 'part', label: '8' }] });
+      branchCard(g, 512, 222, 404, 312, '#fff7ed', '#fdba74', '情况 B：天平不平衡', '#c2410c', [
+        { t: '次品在重的那 3 个中（设左盘重）。', size: 14, weight: 700 },
+        { t: '第二次：从 {1，2，3} 中取 1 号 vs 2 号', size: 13.5 },
+        { t: '· 平衡 → 3 号是次品；', size: 13.5 },
+        { t: '· 不平衡 → 重的一侧是次品。', size: 13.5 },
+        { t: '共称 2 次。', size: 15, weight: 800, fill: '#c2410c' }
+      ]);
+      balance(g, 714, 392, { angle: -7, left: [{ kind: 'part', label: '1' }], right: [{ kind: 'part', label: '2' }] });
+    }
+
+    if (st === 3) {
+      g.appendChild(mrect(96, 222, 808, 56, 16, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.8 }));
+      g.appendChild(text(500, 258, '8 个零件：至少称 2 次，就能保证找出；9 个分 (3,3,3) 也是 2 次', '', { size: 17, weight: 800, anchor: 'middle', fill: '#0f766e' }));
+      // 规律表
+      var tx = 150, ty = 300, tw = 700, rh = 42;
+      var cols = [280, 210, 210];
+      var heads = ['要辨别的物品数目', '保证至少称的次数', '分组（尽量平均分 3 份）'];
+      var rows = [
+        ['2 ~ 3 个', '1 次', '3 = 1 + 1 + 1'],
+        ['4 ~ 9 个', '2 次', '9 = 3 + 3 + 3'],
+        ['10 ~ 27 个', '3 次', '27 = 9 + 9 + 9'],
+        ['28 ~ 81 个', '4 次', '81 = 27 + 27 + 27']
+      ];
+      g.appendChild(mrect(tx, ty, tw, rh, 0, 'bd-white', { fill: '#ccfbf1', stroke: '#99f6e4' }));
+      var cx0 = tx;
+      heads.forEach(function (h, i) {
+        g.appendChild(text(cx0 + cols[i] / 2, ty + 27, h, '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#0f766e' }));
+        cx0 += cols[i];
+      });
+      rows.forEach(function (r, ri) {
+        var yy = ty + rh * (ri + 1);
+        g.appendChild(mrect(tx, yy, tw, rh, 0, 'bd-white', { fill: ri % 2 ? '#f8fafc' : '#ffffff', stroke: '#e2e8f0', 'stroke-width': 1 }));
+        var cx1 = tx;
+        r.forEach(function (cell, ci) {
+          g.appendChild(text(cx1 + cols[ci] / 2, yy + 27, cell, '', { size: 14, weight: ci === 1 ? 800 : 600, anchor: 'middle', fill: ci === 1 ? '#0f766e' : '#334155' }));
+          cx1 += cols[ci];
+        });
+      });
+      g.appendChild(text(500, 528, '规律：称 n 次，最多能从 3^{n} 个物品中保证找出 1 个次品（已知轻重）', '', { size: 14, weight: 800, anchor: 'middle', fill: '#0e7490' }));
+    }
+  }
+
+  /* ============ 步骤数据 ============ */
+  var STEPS = [
+    [
+      {
+        title: '情境：3 瓶钙片，1 瓶较轻',
+        desc: '有 3 瓶钙片，其中 1 瓶少了 3 片，看作次品。用手掂不出来，可以用天平称。天平两边物品数量相等时，平衡说明一样重；不平衡时，翘起的一侧更轻。',
+        expr: '3 瓶 → 称 1 次',
+        pill: '天平：平衡看剩下，不平衡看轻的',
+        ruleTitle: '天平的三种状态',
+        rule: '两边各放相同数量的物品：平衡表示两边一样重；不平衡时，托盘翘起（位置较高）的一侧更轻，下沉的一侧更重。',
+        tips: '· 次品较轻：轻的一侧翘起　· 3 瓶中只需比较其中 2 瓶'
+      },
+      {
+        title: '第一次称：1 号对 2 号',
+        desc: '在天平左右托盘各放 1 瓶（1 号和 2 号），3 号放在秤外。这样一次称量就能把 3 瓶分成“1、1、1”三份，是找次品的基本思路。',
+        expr: '称 1 vs 2，3 号留秤外',
+        pill: '各放 1 瓶，第三瓶不称',
+        ruleTitle: '为什么只称 2 瓶',
+        rule: '天平一次称量有“平衡、左轻、右轻”三种结果，正好对应 3 个候选瓶；把 3 瓶分成 1、1、1 三份，称其中两份即可一次锁定。',
+        tips: '· 左盘 1 号　· 右盘 2 号　· 秤外 3 号'
+      },
+      {
+        title: '两种结果都要覆盖',
+        desc: '如果天平平衡，1 号、2 号都不是次品，剩下的 3 号就是；如果不平衡，轻的一侧托盘上的瓶子就是次品。两种情况都能在一次称量后确定。',
+        expr: '平衡→3 号；不平衡→轻的',
+        pill: '平衡看秤外，不平衡看轻侧',
+        ruleTitle: '“保证找出”的含义',
+        rule: '“保证”指无论次品是哪一瓶，按同一方法都一定能找出来。因此要把天平平衡与不平衡两种结果都考虑到，并分别给出结论。',
+        tips: '· 平衡：3 号是次品　· 不平衡：翘起一侧的瓶是次品'
+      },
+      {
+        title: '结论：至少 1 次',
+        desc: '3 瓶钙片中找 1 瓶较轻的次品，至少称 1 次就能保证找出。记录时可以用方框代表钙片，画出“称 1 对 2 → 平衡/不平衡”的分支过程。',
+        expr: '至少称 1 次',
+        pill: '3 瓶：1 次保证找出',
+        ruleTitle: '用分支图记录过程',
+        rule: '找次品的过程可以用“天平称量＋分支结果”的图记录：每称一次，就按平衡、不平衡（或左重、右重）分出几种情况，直到锁定次品。',
+        tips: '· 记录：1 与 2 称 → 平衡/不平衡两个分支'
+      }
+    ],
+    [
+      {
+        title: '例 2：8 个零件，1 个偏重',
+        desc: '8 个零件里有 1 个是次品（次品重一些）。教材先给出分成 4 份 (2，2，2，2) 的方法，至少要称 3 次；能不能用更少的次数保证找出？',
+        expr: '8 个：最少几次？',
+        pill: '先比较：4 份法要 3 次',
+        ruleTitle: '“至少几次保证”',
+        rule: '“至少称几次能保证找出次品”是指：在最不利的情况下（次品恰好落在最麻烦的分支），保证找到所需的最少次数。',
+        tips: '· 次品偏重：下沉的一侧更重　· 4 份 (2,2,2,2) 需 3 次'
+      },
+      {
+        title: '最优分法：(3，3，2) 三份',
+        desc: '把 8 个零件尽量平均分成 3 份：3 个、3 个、2 个。第一次称两份各 3 个（1/2/3 对 4/5/6），把 7、8 留在秤外。',
+        expr: '8 = 3 + 3 + 2',
+        pill: '尽量平均分成 3 份，称其中两份',
+        ruleTitle: '三分法的优势',
+        rule: '天平一次有三种结果（平衡、左重、右重），把物品分成 3 份并称其中两份，能一次把候选范围缩小到其中一份；分份尽量平均，才能让最坏情况的数量最少。',
+        tips: '· 左盘 {1,2,3}　· 右盘 {4,5,6}　· 秤外 {7,8}'
+      },
+      {
+        title: '第二次称量，两种分支',
+        desc: '第一次若平衡，次品在秤外 {7,8}，第二次称 7 对 8，重的是；若不平衡，次品在重的 3 个中（设左盘重即 {1,2,3}），第二次从这 3 个中取 1 对 1：平衡则第 3 个是，不平衡则重的是。',
+        expr: '两种情况都只需再称 1 次',
+        pill: '第一次锁定 2 个或 3 个，第二次定次品',
+        ruleTitle: '3 个候选只需 1 次',
+        rule: '3 个物品中找 1 个已知偏重（或偏轻）的次品：取其中 2 个称，平衡则未称的是，不平衡则重（轻）的是，1 次即可。',
+        tips: '· 平衡分支：7 vs 8　· 不平衡分支：重的 3 个中取 2 个称'
+      },
+      {
+        title: '规律：3^{n} 与三分法',
+        desc: '8 个零件按 (3,3,2) 只需 2 次；9 个分成 (3,3,3) 也是 2 次。一般地，称 n 次最多能从 3^{n} 个物品中保证找出 1 个已知轻重的次品：2~3 个 1 次，4~9 个 2 次，10~27 个 3 次。',
+        expr: 'n 次最多辨 3^{n} 个',
+        pill: '尽量平均分 3 份，次数最少',
+        ruleTitle: '为什么是 3^{n}',
+        rule: '每次称量有 3 种结果，n 次称量最多区分 3^{n} 种情况；要保证找出，物品数不能超过 3^{n}，并应尽量平均分成 3 份。',
+        tips: '· 9 个 (3,3,3)：2 次　· 10、11 个：3 次　· 27 个以内：3 次'
+      }
+    ]
+  ];
+  var QUIZ = [
+    {
+      q: '3 瓶钙片中有 1 瓶较轻。第一次称 1 号和 2 号，天平平衡，次品是哪一瓶？',
+      opts: ['3 号瓶', '1 号瓶', '2 号瓶'],
+      ans: 0,
+      ok: '正确！1、2 号一样重都不是次品，没上秤的 3 号就是较轻的那瓶。',
+      bad: '再想一想：天平平衡说明 1 号和 2 号一样重，都不是次品；次品在没称的 3 号。'
+    },
+    {
+      q: '8 个零件中有 1 个偏重，用最优的三分法，至少称几次能保证找出？',
+      opts: ['2 次', '1 次', '3 次'],
+      ans: 0,
+      ok: '正确！按 (3,3,2) 第一次把范围缩到 2 个或 3 个，第二次即可确定，共 2 次。',
+      bad: '再想一想：1 次无法保证（一次称量只有三种结果，覆盖不了 8 个零件）；教材的 4 份法要 3 次，三分法只需 2 次。'
+    }
+  ];
+  var SCENE_LEAD = [
+    '教材例 1：3 瓶钙片，1 瓶少了 3 片，怎样用天平找出来？',
+    '教材例 2：8 个零件，1 个偏重，至少称几次保证找出？'
+  ];
+
+  var INIT = { scene: 0, step: [0, 0], pick: [null, null], fb: [null, null], hint: [false, false] };
+  var state = JSON.parse(JSON.stringify(INIT));
+  var LAST = 3;
+
+  /* ============ 选项 ============ */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ============ 左卡 ============ */
+  function drawLeft() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st];
+    var g = leftCard(
+      sc === 0 ? '① 3 瓶钙片：称一次找次品' : '② 8 个零件：三分法称两次',
+      sc === 0 ? '第 112 页 · 例 1（次品较轻）' : '第 112–113 页 · 例 2（次品较重）'
+    );
+
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    g.appendChild(text(88, 136, SCENE_LEAD[sc], '', { size: 16.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 138, sc === 0 ? '教材第 112 页' : '教材第 112–113 页', '', { size: 13, fill: '#64748b', anchor: 'end' }));
+
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (sc === 0) drawBottleScene(g, st); else drawPartScene(g, st);
+
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 500, 625, data.pill, 19, 720, GREEN);
+
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.5, 23));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ============ 右卡 ============ */
+  function drawRight() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st], q = QUIZ[sc];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '找次品：天平策略、三分法与概念核对', 'bd-kicker'));
+
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    mathLineFit(rr, 1270, 140, data.expr, 27, 492, GREEN);
+
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14.2, 20));
+
+    var fb = state.fb[sc], pick = state.pick[sc];
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white',
+      fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 376, '概念核对（先点选，再点底部「核对本题」）', 'bd-kicker'));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.3, 20));
+    optCol(rr, 1024, 438, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    var msg = '';
+    if (fb === 'ok') msg = q.ok;
+    else if (fb === 'bad') msg = q.bad;
+    else if (state.hint[sc]) msg = '请先点选上方一个答案，再点「核对本题」。';
+    else msg = '先点选一个答案，再点底部「核对本题」。';
+    rr.appendChild(para(1024, 588, msg, 492, '', 13.2, 19));
+
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-panel'));
+    rr.appendChild(text(1024, 722, '本节边界', 'bd-kicker'));
+    rr.appendChild(para(1024, 748, '本课件只探究教材第 112–113 页例 1、例 2。第 114 页练习二十七（5 瓶钙片、28 瓶水、15 盒饼干、12 袋糖果、3 袋白糖不知轻重）与拓展练习 addl-math-g5b-16（2ⁿ−1 通知人数、3ⁿ 规律）均为练习/拓展，按统一要求保持静态，不做互动。', 492, 'bd-small', 13.2, 20));
+    rr.appendChild(text(1024, 826, '提示：可用键盘 ← → 分步，切到另一幕继续探究。', 'bd-small', { size: 12.5 }));
+  }
+
+  /* ============ 骨架与控件 ============ */
+  function render() {
+    view.textContent = '';
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    var st = state.step[state.scene];
+    document.getElementById('step-label').textContent = '步骤 ' + (st + 1) + '/4 · ' + STEPS[state.scene][st].title.split('：')[0];
+    document.getElementById('step-prev').disabled = st === 0;
+    document.getElementById('step-next').disabled = st === LAST;
+    var rd = document.getElementById('readout');
+    var sceneName = state.scene === 0 ? '① 3 瓶钙片' : '② 8 个零件';
+    var quizState = state.fb[state.scene] === 'ok' ? ' · 核对正确 ✓' : state.fb[state.scene] === 'bad' ? ' · 再想一想' : '';
+    rd.innerHTML = sceneName + ' · 步骤 <b>' + (st + 1) + '/4</b>' + quizState;
+  }
+
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('step-prev').addEventListener('click', function () {
+    if (state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+  document.getElementById('step-next').addEventListener('click', function () {
+    if (state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+  });
+  document.getElementById('replay-btn').addEventListener('click', function () {
+    state.step[state.scene] = 0; render();
+  });
+  document.getElementById('check-btn').addEventListener('click', function () {
+    var sc = state.scene, q = QUIZ[sc];
+    if (state.pick[sc] == null) { state.hint[sc] = true; render(); return; }
+    state.hint[sc] = false;
+    state.fb[sc] = state.pick[sc] === q.ans ? 'ok' : 'bad';
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT)); render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-quizopt]');
+    if (el) {
+      var sc = state.scene;
+      state.pick[sc] = +el.dataset.quizopt;
+      state.fb[sc] = null;
+      state.hint[sc] = false;
+      render();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+    if (e.key === 'ArrowLeft' && state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
