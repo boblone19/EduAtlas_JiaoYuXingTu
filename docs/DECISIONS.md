@@ -14572,3 +14572,12 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 - **边界（沿用 D-505 与小学统一口径）**：练习二十五（P100–101，含第 6 题同类喝果汁）与 `addl-math-g5b-11` 保持静态、不做互动；本节仅例 3 一张可动课件。
 - **验收**：`verify_63.py` 页序/nav/引用/图序列全 PASS；接入后 `verify_widget_63.py` 12 项 PASS；Chrome 全新 udd 13 态截图目检（两幕各 4 步＋答对/答错，答错同时红选与青正确项）；6-3 节页 1600 宽切片确认入口卡落在 P99 原页后、练习二十五前，金色 addl 卡与 nav/页脚正常。
 
+## D-582 五下 6.r 综合实践《怎样通知最快》接力倍增互动课件（2026-12-27）
+
+- **触发与范围**：6.r 为第六单元综合实践（教材 P102–103），JSON 仅 P102/P103 两个整页 fig、无正文语义块，节页为整页高清图＋图注；按小学统一口径只做正文探究类互动。本节无 addl；第 8 单元 `addl-math-g5b-16`（打电话与找次品规律拓展）挂在 8.1，保持静态、不做互动。
+- **课件**：slug `math-g5b-6-r-notify`，源 `interactive-pilots/math-g5b-6-r-notify/page.html`，成品 `output/web/prim/math/math-g5b/interactive/math-g5b-6-r-notify.html`（全 SVG、0 位图、0 外链、自包含，1600×880 自研外壳，`?back=../math-g5b-6-r.html`）。两幕各 4 步＋一道概念核对：①逐分钟接力点阵（第 1–4 分钟新接 1/2/4/8 人、累计队员 1/3/7/15 人，当前分钟色框、未来列虚线「？」）；②规律与应用（规律表填到第 5 分钟；真上标公式：第 n 分钟新接 2ⁿ⁻¹ 人、累计 2ⁿ−1 人，均不含队长；应用：15 人 4 分钟、5 分钟最多 31 人、50 人最少 6 分钟，因 2⁵−1=31＜50≤63=2⁶−1，第 6 分钟不必通知满 32 人）。
+- **分组口径**：P102 分 3 组（3 个组长各带 4 人）、分 5 组（5 个组长各带 2 人）教材填空未给标准答案，课件只定性说明「组长要先被逐一通知、仍有等待，分组不是最优」，不写死分组分钟数，以免教参争议；最优方案以 P103「每个队员接到后继续往下通知、人人不空闲」的接力树为准。
+- **实现教训（可复用）**：新增 `parseMath/mathLine/mathLineFit` 支持 `^{...}` 真上标（独立 `<text>` 横向排列，上标缩小并上移）；`mathLineFit(g,...)` 等绘制函数内部已把节点 append 到 g 并返回宽度数字，调用处必须直接调用，禁止再写 `g.appendChild(mathLineFit(...))`——曾在幕② 8 处误包，appendChild 收到数字导致 drawLeft 中途静默中断（Chrome `--enable-logging` 与 `--dump-dom` 均未取到错误，靠页内临时 `window.onerror` 红条定位，修复后已移除）。
+- **接入**：`data/sections/math-g5b.json` 在 6.r 两个 fig（P102/P103）后插 `kind=interactive` 块（blocks index 2，indent=1/LF/尾换行/按 src 幂等，round-trip 断言无噪声）；`math-g5b-6-r.html` 在唯一 `<p class="figcap">教材第 103 页</p>` 后字节补丁蓝色 `.widget-card`（share-2 节点网络图标，按原 CRLF 自适应，不跑 `section_page.py` 重建，避免 Windows CRLF/模板尾多空行与未提交语文改动）；派生桥 `data/derived/math/math-g5b/section_links.json` 的 6.r pages 仍为 [102,103]，无需改。
+- **验收**：`verify_widget_6r.py` 18 项 PASS（块顺序/src、入口卡位于 P103 图注后、本地引用 0 missing、成品 0 img/0 script src/0 外链、派生桥页码）；Chrome 全新 udd 截 13 态（两幕各 4 步＋答对/答错＋成品首态）目检通过，答错同时红选错误项并青高亮正确项；6-r 节页 1600 宽切片确认入口卡落在 P103 原页后、单元 nav 前。提交 `0c9a5329`（4 路径，纯增量：JSON +7、HTML +1、源与成品各新增）。
+- **后续**：g5b 互动待办剩 7.1/7.2/8.1（7.3、9.1 亦为整页图占位，是否先做节页语义化再互动待定，未授权勿扩展）；习题/练习/addl 一律静态，仅做 SVG/WebP 性能改造。
