@@ -73,6 +73,40 @@ PUNCT = {
                  (242.84, 77.30, "("), (252.10, 77.38, ","), (265.20, 77.30, ")")],
 }
 
+# 逐字改写：同一字体名（FZSSJW--GB1-0-GBK-EUC-H2）在不同小节里嵌的是**不同的子集**，
+# gid 编号并不通用，个别字自动还原会串字（p153 图 4.5-5 的「开始」落成了「结」、「ε」
+# 落成了「?」）。这几种只在这一张图里出现，不值得为它另立一整张子集表，就按最终落位坐标
+# 直接改写：{(旧位图, 原 x, 原 y): (新 x, 新文本)}，坐标为 SVG 用户单位（= 旧位图像素）。
+TEXT_FIX = {
+    ("fig-4-5-5.webp", 416.53, 302.72): (407.53, "开始"),
+    ("fig-4-5-5.webp", 407.12, 545.95): (407.12, "结束"),
+    ("fig-4-5-5.webp", 411.58, 359.79): (411.58, "\u03b5"),
+    ("fig-4-5-5.webp", 418.62, 485.14): (418.62, "<\u03b5"),
+}
+
+
+def _textfix(old, txt):
+    """按 TEXT_FIX 改写已排好的 <text>：换字、必要时换坐标与字族。"""
+    s = "".join(txt)
+    for (o, ox, oy), (nx, ns) in TEXT_FIX.items():
+        if o != old:
+            continue
+        pat = re.compile(r'<text x="%.2f" y="%.2f" (?P<at>[^>]*)>[^<]*</text>' % (ox, oy))
+        hit = 0
+        for m in list(pat.finditer(s)):
+            at = m.group("at")
+            fam = CJK if "\u4e00" <= ns[0] <= "\u9fff" else LAT
+            at = re.sub(r'font-family="[^"]*"', 'font-family="%s"' % fam, at)
+            at = re.sub(r'textLength="[^"]*"', 'textLength="%.2f"' % (9.08 * len(ns) * 0.98), at)
+            new = ('<text x="%.2f" y="%.2f" %s>%s</text>'
+                   % (nx, oy, at, ns.replace("&", "&amp;").replace("<", "&lt;")))
+            s = s.replace(m.group(0), new)
+            hit += 1
+        if not hit:
+            print("  ! TEXT_FIX 没命中 %s (%.2f,%.2f)" % (o, ox, oy))
+    return s
+
+
 # 整张图都改成「逐字按 trace 的 origin 落字」的：这些图的文本层里 span 切得稀碎——
 # 一个方框的字被拆成 2–5 个 span，有的 span 报的字数还比字形多（必修一 p40「集合间的
 # 基本关系」= [合间][的][基本关系] 三段），照 span 排会既漏字又重影，逐字落才和原页一致。
@@ -117,6 +151,15 @@ GLYPH = {
         # 第 3 章（p81 小岛/城镇/码头、p86 生产效率与工人数、p108 单价-数量曲线）
         1762: "城", 6810: "镇", 4215: "生", 791: "产", 2957: "效",
         2234: "工", 801: "人", 841: "价",
+        # 第 4 章（p119 两幅折线图的「人次/万次」「年份」；D-573）
+        698: "万", 843: "份",
+        # p153 图 4.5-5 二分法程序框图（输入/输出解/结束）
+        1050: "入", 1123: "出", 1917: "结", 6373: "输",
+    },
+    # 必修一 p121「收入/亿元」与 x/年：书版子集，gid 与 FZFSJW 那套不同，单独登记
+    # （D-573 逐字 16× 放大核对；16 = "/" 仍按码位-31）
+    "FZSSK--GBK1-0-GBK-EUC-H2": {
+        16: "/", 1004: "亿", 1648: "元", 1682: "入", 5025: "年", 6755: "收",
     },
     "FZFSJW--GB1-0-GBK-EUC-H2": {
         460: "、", 705: "与", 727: "中", 853: "众", 869: "估", 879: "位",
@@ -147,6 +190,8 @@ GLYPH = {
         3042: "映", 2097: "射", 2830: "推", 2297: "广", 4829: "类", 3467: "比",
         5135: "联", 4018: "特", 3444: "殊", 1141: "列", 915: "例", 1888: "如",
         1318: "反", 2091: "对", 5960: "角",
+        # 第 4 章本章知识结构图（p165「函数零点与方程的解」「图象、性质」；D-573）
+        6982: "零", 1679: "图",
     },
     # 必修一 Venn 图里的「U」（全集）与「∩」不走这张表：它们按字体前缀在 _gchar 里判
 
@@ -177,7 +222,7 @@ GLYPH = {
     "FZSYK--GBK1-0-GBK-EUC-H2": {6: "%"},
     # 必修一 p45 两条数轴下的 a<b / a>b：这两枚关系符来自一份没登记过的 GBK 宋体子集，
     # 码位报成 U+FFFD，span 文本却是拉丁扩展区的 ġ/ģ，直接落字会画出乱码
-    "AdobeSongStd-Light-GBK-E": {289: "<", 291: ">"},
+    "AdobeSongStd-Light-GBK-E": {289: "<", 291: ">", 269: "(", 270: ")"},
     # 第 10 章习题图的分图编号（（1）（2））：数字是这套 SimSun 子集里的私用区字形
     "SimSun-GBK-EUC-H20000066": {708: "（", 709: "）", 20: "1", 21: "2"},
 }
@@ -910,7 +955,10 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
                 fs = sp["size"]
                 # 本册的 Type3 子集字体（PK748 系列、E-XX9 系列）bbox 是实际的 2.7 倍，
                 # 报出来的 size 也就跟着虚高：9pt 的表格数字报成 24.5。除以 2.7 折回真字号。
-                type3 = ("PK748" in sp["font"] or bool(re.match(r"^[A-Z]-[A-Z0-9]{2,}", sp["font"])))
+                type3 = ("PK748" in sp["font"]
+                         or bool(re.match(r"^[A-Z]-[A-Z0-9]{2,}", sp["font"]))
+                         # 「（第 3 题）」这类小标签走的是 FZSSK-GBK1-0 子集，字号同样虚高
+                         or sp["font"].startswith("FZSSK-GBK1"))
                 if type3:
                     fs = fs / 2.7
                 if fs > 14:
@@ -1000,6 +1048,12 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
                     bw = sp["bbox"][2] - sp["bbox"][0]
                     if bw > 2:
                         tlen = ' textLength="%.2f" lengthAdjust="spacing"' % bw
+                # 「（第 3 题）」的 第/题 走 FZSSK-GBK1-0 子集，报出的字号只有实际的一半，
+                # 落下来的字形比原框窄一截、两字之间空出一道。按原框宽横向铺开（D-573）
+                if not tlen and sp["font"].startswith("FZSSK-GBK1"):
+                    bw = sp["bbox"][2] - sp["bbox"][0]
+                    if bw > 2 and "\u4e00" <= t[0] <= "\u9fff":
+                        tlen = ' textLength="%.2f" lengthAdjust="spacingAndGlyphs"' % bw
                 # 华文那套并/交符号（∪，凡逆序排的转 180° 成 ∩）：字形比原框窄一截，
                 # 按框中线居中，否则 A、B 两边一边贴字一边留空（D-570）
                 txs = sp["origin"][0]
@@ -1075,6 +1129,7 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
     for px, py, ch in PUNCT.get(old, ()):
         txt.append('<text x="%.2f" y="%.2f" font-size="9" font-family="%s" fill="#231f20">%s</text>'
                    % (px, py, LAT, ch))
+    txt = _textfix(old, txt)
     # 旧位图的取样框是紧贴墨迹的，换字库后首/末字偶尔会探出框外半个字（数据表第一列的
     #「2.1」就被切掉过）。四周各留 8px 余量兜住，图宽只涨 1% 左右。
     # 带上 width/height：旧位图是 3 倍 PNG，浏览器按像素 1:1 显示；SVG 不给固有尺寸就会被

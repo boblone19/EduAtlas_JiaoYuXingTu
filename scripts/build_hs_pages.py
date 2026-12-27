@@ -255,6 +255,45 @@ SVG_SWAP = {
     "s3q11a.png": "s3q11a.svg",                 # 复习参考题 3 第 11 题（1）
     "s3q11b.png": "s3q11b.svg",                 # 复习参考题 3 第 11 题（2）
     "s3q13.png": "s3q13.svg",                   # 复习参考题 3 第 13 题：三角形阴影
+
+    # 第 4 章（必修一）指数函数与对数函数 / 函数的应用（二）：30 张 A 类图转矢量，
+    # 12 张表格截图与 1 张栏目卡文字块（fig-4-5-gn）保持 WebP，见 D-573。
+    "fig-4-1-1.png": "fig-4-1-1.svg",           # 图 4.1-1 数轴：5^1.4 … 5^√2 … 5^1.5
+    "fig-4-2-1.png": "fig-4-2-1.svg",           # 图 4.2-1 A 地游客人次折线
+    "fig-4-2-2.png": "fig-4-2-2.svg",           # 图 4.2-2 B 地游客人次（指数曲线）
+    "fig-4-2-3.png": "fig-4-2-3.svg",           # 图 4.2-3 收入 f(t)/g(t) 双曲线
+    "fig-4-2-4.png": "fig-4-2-4.svg",           # 图 4.2-4 y=2^x 的图象
+    "fig-4-2-5.png": "fig-4-2-5.svg",           # 图 4.2-5 y=(1/2)^x 与 y=2^x 对称
+    "fig-4-2-7.png": "fig-4-2-7.svg",           # 图 4.2-7 指数增长（30–80 区间）
+    "p122-p1.png": "p122-p1.svg",               # 练习第 1 题的四个图象
+    "p126-p5.png": "p126-p5.svg",               # 习题 4.2 第 5 题 g(x) 的图象
+    "fig-4-4-1.png": "fig-4-4-1.svg",           # 图 4.4-1 从 (x₀,y₀) 出发的递减曲线
+    "fig-4-4-2.png": "fig-4-4-2.svg",           # 图 4.4-2 y=log₂x 的图象
+    "fig-4-4-3.png": "fig-4-4-3.svg",           # 图 4.4-3 y=log₂x 与 y=log₁/₂x
+    "fig-4-4-5.png": "fig-4-4-5.svg",           # 图 4.4-5 y=x/10 与 y=lg x
+    "fig-4-4-6.png": "fig-4-4-6.svg",           # 图 4.4-6 对数型增长的递增曲线
+    "fig-4-4-7.png": "fig-4-4-7.svg",           # 图 4.4-7 三类函数增长的比较
+    "fig-4-5-1.png": "fig-4-5-1.svg",           # 图 4.5-1 二次函数与 x 轴的交点
+    "fig-4-5-2.png": "fig-4-5-2.svg",           # 图 4.5-2 零点逼近（2.5 / 2.5625）
+    "fig-4-5-3.png": "fig-4-5-3.svg",           # 图 4.5-3 某函数在 0–10 上的图象
+    "fig-4-5-4.png": "fig-4-5-4.svg",           # 图 4.5-4 用二分法求方程近似解的框图
+    "fig-4-5-5.png": "fig-4-5-5.svg",           # 图 4.5-5 二分法程序框图
+    "fig-4-5-6.png": "fig-4-5-6.svg",           # 图 4.5-6 投资回报随年数上升
+    "fig-4-5-7.png": "fig-4-5-7.svg",           # 图 4.5-7 A、B 两方案的收益曲线
+    "fig-4-5-8.png": "fig-4-5-8.svg",           # 图 4.5-8 y=1.002^x、y=5、y=log₂x+1
+    "fig-4-5-9.png": "fig-4-5-9.svg",           # 图 4.5-9 负斜率直线
+    "p146-q2figs.png": "p146-q2figs.svg",       # 习题 4.4 第 2 题小题图组
+    "p146-q3figs.png": "p146-q3figs.svg",       # 习题 4.4 第 3 题小题图组
+    "p147-q4fig.png": "p147-q4fig.svg",         # 习题 4.4 第 4 题三条曲线 ①②③
+    "p147-q6figs.png": "p147-q6figs.svg",       # 习题 4.4 第 6 题小题图组
+    "p151-q1figs.png": "p151-q1figs.svg",       # 习题 4.5 第 1 题小题图组
+    "p162-q1figs.png": "p162-q1figs.svg",       # 复习参考题 4 第 1 题小题图组
+    "p162-q9fig.png": "p162-q9fig.svg",         # 复习参考题 4 第 9 题图象
+    # 4-sum（本章小结与复习参考题 4）
+    "s4a.png": "s4a.svg",                       # 本章知识结构图
+    "s4b.png": "s4b.svg",                       # 复习参考题 4 第 1 题的（1）（2）
+    "s4c.png": "s4c.svg",                       # 复习参考题 4 第 7 题图象
+    "s4d.png": "s4d.svg",                       # 复习参考题 4 第 13 题图象
 }
 
 # ── 册注册表 ────────────────────────────────────────────────────────────────
@@ -587,6 +626,20 @@ SUB_TITLES = {
     "3.1.2": "函数的表示法",
     "3.2.1": "单调性与最大（小）值",
     "3.2.2": "奇偶性",
+    # 第 4 章（必修一）：12 条小节标题条（原裁成 h2-p<页>-4_x_y.png 贴图），
+    # 标题词已逐条在原页裁图上放大核对（D-573）
+    "4.1.1": "n 次方根与分数指数幂",
+    "4.1.2": "无理数指数幂及其运算性质",
+    "4.2.1": "指数函数的概念",
+    "4.2.2": "指数函数的图象和性质",
+    "4.3.1": "对数的概念",
+    "4.3.2": "对数的运算",
+    "4.4.1": "对数函数的概念",
+    "4.4.2": "对数函数的图象和性质",
+    "4.4.3": "不同函数增长的差异",
+    "4.5.1": "函数的零点与方程的解",
+    "4.5.2": "用二分法求方程的近似解",
+    "4.5.3": "函数模型的应用",
 }
 
 # 第 8 章的小节标题走的是「整条裁图」的老办法（h2crop / 手写 img），图里的标题字同样是
@@ -11236,11 +11289,14 @@ def _reshape_42(blocks):
         raw('<div class="fig2">%s</div>' % (a + b))
 
     def fig(name, cap, alt="教材插图"):
+        # A 类插图已转矢量：按 SVG_SWAP 换名，版面（display 宽度）不动（D-573）
+        name = SVG_SWAP.get(name, name)
         return ('<div class="figcell"><figure class="fig"><img src="img/%s" alt="%s"></figure>'
                 '<p class="figcap">%s</p></div>' % (name, alt, cap))
 
     def figin(name, alt="教材插图"):
-        return '<figure class="fig"><img src="img/%s" alt="%s"></figure>' % (name, alt)
+        return '<figure class="fig"><img src="img/%s" alt="%s"></figure>' % (
+            SVG_SWAP.get(name, name), alt)
 
     R = '<i>R</i>'
     x = '<i>x</i>'
@@ -11529,7 +11585,7 @@ def _reshape_42(blocks):
     raw('<table class="ntab t33 t425"><thead><tr><th><i>x</i></th><th>0</th><th>1</th><th>2</th></tr></thead>'
         '<tbody><tr><th><i>f</i>(<i>x</i>)</th><td>3.50</td><td>4.20</td><td>5.04</td></tr></tbody></table>')
     item("（2）函数 <i>g</i>(<i>x</i>) 的图象如下：")
-    raw('<figure class="fig sm"><img src="img/p126-p5.png" alt="第 5 题 g(x) 的图象"></figure>')
+    raw('<figure class="fig sm"><img src="img/p126-p5.svg" alt="第 5 题 g(x) 的图象"></figure>')
     raw('<p class="figcap">（第 5 题）</p>')
     item("6. 比较下列各题中两个值的大小：")
     two("（1）3<sup>0.8</sup>，3<sup>0.7</sup>；", "（2）0.75<sup>-0.1</sup>，0.75<sup>0.1</sup>；")
@@ -11964,7 +12020,7 @@ def _reshape_44(blocks):
         raw(html)
 
     def figin(name, alt):
-        return '<img src="img/%s" alt="%s">' % (name, alt)
+        return '<img src="img/%s" alt="%s">' % (SVG_SWAP.get(name, name), alt)
 
     def figside(name, cap, alt):
         raw('<aside class="figside"><figure class="fig">%s</figure><p class="figcap">%s</p></aside>'
@@ -22963,7 +23019,7 @@ def _reshape_45(blocks):
         raw('<div class="lawbox">%s</div>' % "".join("<p>%s</p>" % r for r in rows))
 
     def figin(name, alt):
-        return f'<img src="img/{name}" alt="{alt}">'
+        return f'<img src="img/{SVG_SWAP.get(name, name)}" alt="{alt}">'
 
     def figside(name, cap, alt):
         raw(f'<aside class="figside"><figure class="fig">{figin(name, alt)}</figure>'
@@ -26289,6 +26345,10 @@ def _h2crop(page, rect, name):
         num = ".".join(stem[1:])                     # h611 → 6.1.1
     elif len(stem) == 5 and stem[0] == "h" and stem[4] == "h" and stem[1:4].isdigit():
         num = ".".join(stem[1:4])                    # h711h → 7.1.1（尾字 h＝标题条）
+    else:
+        m = re.match(r"^h2-p\d+-(\d+(?:_\d+)+)$", stem)   # h2-p123-4_2_2 → 4.2.2
+        if m:
+            num = m.group(1).replace("_", ".")
     if num and num in SUB_TITLES:
         return '<h2 class="sub"><span class="num">%s</span>%s</h2>' % (
             num, esc(SUB_TITLES[num]))
