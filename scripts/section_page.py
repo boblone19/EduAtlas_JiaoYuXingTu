@@ -469,7 +469,7 @@ function rowsOf(f){
         .replace(/[ \t\u3000]+([，。！？：；、”’」》】）])/g,"$1")
         .replace(/([“‘「《【（])[ \t\u3000]+/g,"$1")
         .replace(/([”’」》）】])[ \t\u3000]+/g,"$1")
-        .replace(/\s{2,}/g," ").trim();
+        .replace(/\\s{2,}/g," ").trim();
       if(!txt) return;
       var l0=1e9, r1=-1, hi=0;
       keep.forEach(function(e){ l0=Math.min(l0,F(e,"left")); r1=Math.max(r1,F(e,"left")+F(e,"width")); hi=Math.max(hi,F(e,"height")) });
@@ -568,6 +568,28 @@ if(lb){
 # 课与节的对应只能按「（章，标题）」匹配：lesson 的 `no` 字段全是 null，`lesson_id` 也不在
 # `data/sections/<book>.json` 里；章名要去掉「·识字」「·汉语拼音」这类后缀，标题要去掉空格
 #（教材里是「a o e」，lesson 里常写成「aoe」）。一上 49 节能对上 47 节，剩下两节不出字卡。
+MK_CSS = """
+/* ===== 生字标记：会认（青）· 会写（朱）=====
+   高年级的「原页即正文」节不再点读，改用这一层把本课生字在原文里点出来。
+   标记按字层 bbox 定位（百分比），随图缩放，不改字色、不挡识别。 */
+figure.has-tl .mk{position:absolute;inset:0;pointer-events:none;z-index:3}
+figure.has-tl .mk b{position:absolute;border-radius:2px;box-sizing:border-box}
+figure.has-tl .mk b.r{border:1.6px solid rgba(18,120,120,.92);border-radius:7px}
+figure.has-tl .mk b.w{border:1.6px solid rgba(186,60,34,.92);border-radius:7px}
+.mk-lg{display:flex;gap:18px;align-items:center;font-size:12.5px;color:#5f6b78;margin:0 0 10px}
+.mk-lg span{display:inline-flex;align-items:center}
+.mk-lg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px}
+.mk-lg i.r{border:1.6px solid rgba(18,120,120,.92);border-radius:4px}
+.mk-lg i.w{border:1.6px solid rgba(186,60,34,.92);border-radius:4px}
+/* 不点读的节：图上文字只作可选文本（Ctrl+F 能搜到），光标不再变手型 */
+body.nr figure.has-tl .tl i{cursor:auto}
+.chars.plain .cc{cursor:default}
+.chars.plain .cc:hover{border-color:#cfd8e6;box-shadow:none}
+.chars.plain .cc:active{background:#fff}
+body.nr .orig-main figure.fig::after{display:none!important}
+@media print{.mk-lg{display:none}}
+"""
+
 _READ = {"on": False, "chars": {}}
 
 
@@ -633,7 +655,7 @@ def load_chars(book: dict) -> dict:
     return out
 
 
-def char_cards(sec: dict) -> str:
+def char_cards(sec: dict, plain: bool = False) -> str:
     """字卡区：会认字 / 会写字 两组（教材识字表·写字表口径）；旧数据（整页取字）走「本课字卡」单组。"""
     rec = (_READ["chars"].get(sec.get("no"))
            or _READ["chars"].get((_nc(sec.get("chapter") or ""), _nt(sec.get("title") or "")))
@@ -647,16 +669,23 @@ def char_cards(sec: dict) -> str:
         rows = rec.get(g) or []
         if not rows:
             continue
-        cells = "".join(f'<button class="cc" type="button" title="点一下听读音">'
-                        f'<s>{e(py)}</s><b>{e(ch)}</b></button>' for ch, py in rows[:80])
+        if plain:      # 高年级不点读：字卡只作生字表看，不给按钮样式与光标
+            cells = "".join(f'<span class="cc"><s>{e(py)}</s><b>{e(ch)}</b></span>'
+                            for ch, py in rows[:80])
+        else:
+            cells = "".join(f'<button class="cc" type="button" title="点一下听读音">'
+                            f'<s>{e(py)}</s><b>{e(ch)}</b></button>' for ch, py in rows[:80])
         more = f'<p class="cc-tip">共 {len(rows)} 个字，这里列前 80 个。</p>' if len(rows) > 80 else ""
         parts.append(f'<h3 class="cc-h">{label}<em>{len(rows)} 字</em></h3>'
                      f'<div class="cc-grid">{cells}</div>{more}')
         meta.append(f"{label} {len(rows)}")
     if not parts:
         return ""
-    return (f'<section class="chars"><h2 class="chars-h">本课字卡'
-            f'<em>点字听读音 · {" · ".join(meta)}</em></h2>'
+    head = "本课生字" if plain else "本课字卡"
+    sub = " · ".join(meta) if plain else "点字听读音 · " + " · ".join(meta)
+    cls = "chars plain" if plain else "chars"
+    return (f'<section class="{cls}"><h2 class="chars-h">{head}'
+            f'<em>{sub}</em></h2>'
             + "".join(parts) + '</section>')
 
 
@@ -1207,6 +1236,59 @@ def tx_html(sec: dict) -> str:
     return '<section class="tx-wrap">' + "".join(out) + "</section>"
 
 
+def _mk_of(sec: dict) -> dict:
+    """本课要标的字：{字: "r"（会认）/ "w"（会写）}，两表都收的字按会写算。"""
+    rec = (_READ["chars"].get(sec.get("no"))
+           or _READ["chars"].get((_nc(sec.get("chapter") or ""), _nt(sec.get("title") or "")))
+           or {})
+    if not rec or isinstance(rec, list):
+        return {}
+    out = {c: "r" for c, _ in (rec.get("ren") or [])}
+    for c, _ in (rec.get("xie") or []):
+        out[c] = "w"
+    return out
+
+
+def _mark_layer(alt: str, todo: dict, done: set) -> str:
+    """把本课还没标过的生字，在这一页的字层上按字框描出来。
+
+    一个字只标全课第一次出现的那个位置：标完就算，一页最多十来个色块，
+    不把整段课文涂花。字层多半是逐字块（少数是词，如「摔跤」），
+    块里按字符均分取位。
+    """
+    m = re.search(r"第\s*(\d+)\s*页", alt or "")
+    if not m or not todo:
+        return ""
+    pg = _TL["pages"].get(m.group(1))
+    if not pg:
+        return ""
+    out = []
+    for ln in pg["lines"]:
+        for r in ln["runs"]:
+            if r.get("k") not in ("text", "title"):
+                continue
+            # 裁切框外的碎片（y 为负、或压出页底）不标：这类 run 常是页眉装饰的残留字，
+            # 标上去会和正文里同一个字的首现抢位置，落在图外谁也看不见
+            if r.get("y", 0) < 0 or r.get("y", 0) + r.get("h", 0) > 1.02:
+                continue
+            t = r.get("t") or ""
+            n = len(t)
+            if not n:
+                continue
+            w = r["w"] / n * 100
+            for i, ch in enumerate(t):
+                g = todo.get(ch)
+                if not g or ch in done:
+                    continue
+                done.add(ch)
+                out.append(f'<b class="{g}" style="left:{r["x"] * 100 + w * i:.2f}%;'
+                           f'top:{r["y"] * 100:.2f}%;width:{w:.2f}%;'
+                           f'height:{r["h"] * 100:.2f}%"></b>')
+    if not out:
+        return ""
+    return '<span class="mk" aria-hidden="true">' + "".join(out) + "</span>"
+
+
 def orig_figs(sec: dict) -> str:
     """原页扫描图 → 「对照教材原页」折叠区。图不删，从主体降为可展开的核对件。"""
     figs = [b for b in sec.get("blocks") or [] if b.get("kind") == "fig"]
@@ -1222,10 +1304,36 @@ def orig_figs(sec: dict) -> str:
     inner = "\n".join(fig(b) for b in figs)
     if sec.get("no_figs"):
         # 这类节（整页即一幅画）正文不插图，原页就是主视图：直接摊开当正文。
-        # 摘要行由 CSS 隐掉（整页就是原页，不必再写一条标题）；
-        # 整页图上的单击 = 读这一页（见 READ_JS），不做放大、不做单字点读。
+        # 摘要行由 CSS 隐掉（整页就是原页，不必再写一条标题）。
+        # 语文册在这一层上叠生字标记：会认青、会写朱，一字只标首次出现处。
+        todo = _mk_of(sec)
+        leg = ""
+        if todo:
+            done = set()
+            hs = []
+            for b in figs:
+                mk = _mark_layer(b.get("alt", ""), todo, done)
+                fh = fig(b)
+                if mk:
+                    k = fh.rfind("</figure>")
+                    fh = fh[:k] + mk + fh[k:]
+                hs.append(fh)
+            inner = "\n".join(hs)
+            n_r = sum(1 for c, g in todo.items() if c in done and g == "r")
+            n_w = sum(1 for c, g in todo.items() if c in done and g == "w")
+            left = len(todo) - len(done)
+            if n_r or n_w:
+                # 只有一本书里有哪种表就只写哪种：六上、六下的识字表没进数据层，
+                # 写「会认 0 字」会被读成「本课没有要认的字」，不如不提。
+                ps = []
+                if n_r:
+                    ps.append(f'<span><i class="r"></i>会认 {n_r} 字</span>')
+                if n_w:
+                    ps.append(f'<span><i class="w"></i>会写 {n_w} 字</span>')
+                tail = f'<span>另有 {left} 字未在正文出现</span>' if left else ""
+                leg = '<div class="mk-lg">' + "".join(ps) + tail + '</div>'
         return (f'<details class="orig orig-main" open><summary>教材原页{tip}</summary>'
-                f'<div class="figs">{inner}</div></details>')
+                f'{leg}<div class="figs">{inner}</div></details>')
     return (f'<details class="orig"><summary>对照教材原页{tip}'
             f'<span style="color:#9fb9dd">（版式、插图、田字格都在原图里）</span></summary>'
             f'<div class="figs">{inner}</div></details>')
@@ -1326,7 +1434,7 @@ def unit_nav(book: dict, sec: dict, out_dir: Path) -> str:
 # ── 骨架 ────────────────────────────────────────────────────────────────────
 def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no,
           sec_title, meta, toc, body, footer="", nav="", chapter_href="",
-          view_toggle=False) -> str:
+          view_toggle=False, no_read=False, pf=False) -> str:
     toc_html = []
     for g in toc:
         em = f'<em>　{e(g["em"])}</em>' if g.get("em") else ""
@@ -1353,12 +1461,12 @@ def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no
     # 「显示文字」是核对字层对齐用的开发态：原页优先的节没有文字块可描，也不给学生出这个按钮
     tl_btn = ('<button class="tl-btn tl-main" type="button" aria-pressed="false" '
               'title="把这一页的文字描出来，核对文本层与图片是否对齐">显示文字</button>'
-              if _TL["pages"] and not view_toggle else "")
+              if _TL["pages"] and not view_toggle and not no_read else "")
     # 第三层（只有语文册注入）：点读开关 + 朗读按钮。_READ 关闭（数学等科目）时一个都不出，
     # 否则重建数学节页会得到一个没有任何脚本绑定的死「点读」按钮。
     play_lbl = "朗读整课" if view_toggle else "朗读本课"
     rd_btn = ""
-    if _READ["on"]:
+    if _READ["on"] and not no_read:
         if not view_toggle:      # 原页优先的节不留「点读」开关：图上点字默认就生效
             rd_btn += ('<button class="rd-btn tl-btn" type="button" aria-pressed="false" '
                        'title="打开后点图上任意一个字/拼音听读音">点读</button>')
@@ -1369,12 +1477,12 @@ def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no
     vw_btn = ""
     md_btn = ('<button class="tl-btn md-btn" type="button" aria-pressed="false" '
               'title="点字模式：点哪个字读哪个字；切到通读模式，点图上任意一处念这一页">点字</button>'
-              if view_toggle else "")
+              if view_toggle and not no_read else "")
     lb_html = ('<div id="lb" role="dialog" aria-label="看图"><img alt="">'
                '<span class="lb-hint">滚轮缩放 · 点空白处或按 Esc 关闭</span></div>'
-               if _READ["on"] else "")
-    read_js = READ_JS if _READ["on"] else ""
-    tx_js = TX_JS if _TX["secs"] else ""
+               if _READ["on"] and not no_read else "")
+    read_js = READ_JS if (_READ["on"] and not no_read) else ""
+    tx_js = TX_JS if (_TX["secs"] and not no_read) else ""
     tl_js = """<script>
 (function(){var b=document.querySelector(".tl-main");if(!b)return;
 function set(v){document.body.classList.toggle("tl-show",v);b.setAttribute("aria-pressed",v?"true":"false");
@@ -1411,11 +1519,12 @@ if(location.hash==="#tong"||location.search.indexOf("md=read")>=0)on=true;
 if(location.hash==="#zi"||location.search.indexOf("md=zi")>=0)on=false;
 set(on);b.onclick=function(){set(!document.body.classList.contains("md-read"));};
 })();
-</script>""" if view_toggle else ""
+</script>""" if (view_toggle and not no_read) else ""
+    cls_body = " ".join(x for x in ("pf" if pf else "", "nr" if no_read else "") if x)
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(sec_no)} {e(sec_title)} · {e(book_label)} · EduAtlas</title>
-<style>@@CSS@@</style></head><body{' class="pf"' if view_toggle else ''}>
+<style>@@CSS@@</style></head><body{' class="' + cls_body + '"' if cls_body else ''}>
 <div class="topbar"><div class="in"><b><a href="{home_href}">{e(home_label)}</a></b><span>{e(book_label)}</span>
 <span style="color:#c9c9d0">/</span><span>{ch_html}</span>
 <div class="right">{vw_btn}{md_btn}{tl_btn}{rd_btn}<button class="print-btn" type="button" onclick="window.print()">打印本课时</button>{e(sec_label)}</div></div></div>
@@ -1465,7 +1574,7 @@ def build(book: dict, only: str | None = None) -> list[Path]:
     _TX["secs"] = load_text_blocks(book["book_id"]) if pages else {}
     _FIG["pages"] = load_page_figs(book["book_id"]) if pages else {}
     if pages:
-        css = css + TL_CSS + READ_CSS + TX_CSS
+        css = css + TL_CSS + READ_CSS + MK_CSS + TX_CSS
     out_dir = ROOT / book.get("out_dir", f"output/web/prim/math/{book['book_id']}")
     out_dir.mkdir(parents=True, exist_ok=True)
     # 图在页面里写成相对本册目录的路径，`_img()` 要按同一处去找同名 .webp
@@ -1478,12 +1587,14 @@ def build(book: dict, only: str | None = None) -> list[Path]:
         num = "◆" if sec["no"].endswith(".r") else sec["no"]  # 汇总页不占课时号，与左栏一致
         tx = tx_html(sec)
         pf = bool(sec.get("no_figs"))
+        nr = bool(sec.get("no_read"))
         # 原页优先的节即使没有文字重建数据（拼音页正文就是字母，文字块为空）也走原页分支，
         # 否则会落进「正文直接摆图」的老路：没有字层、没有通读、点字也就不成立。
         if tx or pf:
             # 有正文重建数据：文字在前、原页扫图收进「对照教材原页」，字卡照旧在最后
             # 原页优先的节（整页就是一幅画）：原页就是正文，文字正文块不再输出，只留图上字层供点字/通读
-            body = (orig_figs(sec) if pf else tx + orig_figs(sec)) + char_cards(sec)
+            body = ((orig_figs(sec) if pf else tx + orig_figs(sec))
+                    + char_cards(sec, plain=nr))
         else:
             body = _img_html(render_blocks(sec["blocks"])) + char_cards(sec)
         page = shell(
@@ -1497,7 +1608,7 @@ def build(book: dict, only: str | None = None) -> list[Path]:
             footer=sec.get("footer", book.get("footer", "")),
             nav=unit_nav(book, sec, out_dir),
             chapter_href=unit_href(book, sec, out_dir),
-            view_toggle=pf,
+            view_toggle=pf and not nr, no_read=nr, pf=pf,
         ).replace("@@CSS@@", css)
         path = out_dir / fname
         path.write_text(page, encoding="utf-8")
