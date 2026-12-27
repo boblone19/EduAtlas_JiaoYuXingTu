@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加法模型和乘法模型互动课件（四上 5.1）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 220px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .book { cursor: pointer; }
+  .book rect { transition: stroke .12s, fill .12s; }
+  .book text { pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">模</span>
+    <h1>加法模型和乘法模型</h1>
+    <span class="sub">四年级上册 · 第四单元 · 教材第 58–61 页（探究课；做一做与练习保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 5.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap"><div id="stage"></div></main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 加法模型</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group"><button type="button" class="btn primary" id="check-btn">核对本题</button></div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '加法模型和乘法模型互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {}); scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb', PURPLE = '#7c3aed';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str; return t;
+  }
+  function measureW(s, size) { var c = document.createElement('canvas').getContext('2d'); c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif'; return c.measureText(s).width; }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) { var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch; }
+    if (line) out.push(line); return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var g = svgEl('g', {});
+    wrapText(str, maxW, size || 15).forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) { if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';'; else at[k] = extra[k]; }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) { var g = svgEl('g', {}); g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' })); return g; }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title')); if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g); return g;
+  }
+  function rightCard() { var g = card(980, 20, 580, 840); view.appendChild(g); return g; }
+  function ln(g, x1, y1, x2, y2, a) { return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, a || {}))); }
+  function panelTitle(g, s) { g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#0f172a' })); }
+
+  function freshState() {
+    return { step: 0, q: 'am', inv: 'day', invShow: false, picked: [0, 1, 3], showEnum: false, m3: 0, picks: [null,null,null,null], fbs: [null,null,null,null] };
+  }
+  var state = freshState();
+  var LAST = 3;
+  var STEPS = [
+    { title: '活动 1 · 加法模型：总量 = 分量 + 分量', pill: '把每一部分合起来求总数，就是加法模型', page: '教材第 58 页 例 1',
+      desc: '学校图书馆星期一借阅人数如下表。上午教师 15 人、学生 32 人；下午教师 24 人、学生 50 人。根据表中信息可以提出多个加法问题：上午来了多少人、下午来了多少人、一共来了多少人、教师一共多少人、学生一共多少人。解决这些问题都在把各部分人数加起来，得到数量关系“总量 = 分量 + 分量”。点右侧问题，看表格中哪些部分参与相加。',
+      tips: '依次点 5 个问题，观察高亮的分量与算式。', expr: '总量 = 分量 + 分量', ruleTitle: '加法模型',
+      rule: '求总数，就是把各部分（分量）合起来：总量 = 分量 + 分量。例如上午总人数 = 上午教师 + 上午学生，全天总人数 = 上午总人数 + 下午总人数。' },
+    { title: '活动 2 · 逆运算：分量 = 总量 − 分量', pill: '已知总量和一个分量，用减法求另一个分量', page: '教材第 58 页',
+      desc: '减法是加法的逆运算。如果知道总量和其中一个分量，就可以用“分量 = 总量 − 分量”求出另一个分量。例如全天一共 121 人，上午来了 47 人，下午来多少人？用 121 − 47 = 74（人）。切换情境，看线段图上总量怎样分成两段。',
+      tips: '选情境，点“求另一个分量”，观察线段图与减法算式。', expr: '分量 = 总量 − 分量', ruleTitle: '加法模型的逆运算',
+      rule: '已知总量与一个分量，求另一个分量，用减法：分量 = 总量 − 分量。加法和减法互为逆运算。' },
+    { title: '活动 3 · 例 2：买书选 3 本（枚举与比较）', pill: '从 4 本中选 3 本，看总价是否在 100 元以内', page: '教材第 59–60 页 例 2',
+      desc: '小丽有 100 元，要买 3 本不同的书。4 本书价格分别是 34、21、49、26 元。从 4 本里选 3 本共有 4 种情况，逐组算出总价，再和 100 元比较：超过 100 元不可以，不超过 100 元可以。也可以先算 4 本总价 130 元，再减去不买的那一本。点书卡自由选择 3 本，或展开 4 种选法对照。',
+      tips: '点书卡选/取消（选满 3 本），或展开枚举。', expr: '先求和，再与 100 比较', ruleTitle: '用加法模型解决选择问题',
+      rule: '选 3 本的总价 = 3 本书价格之和；总价 ≤ 100 元才可以买。也可用“4 本总价 − 不买的一本”快速得到 3 本总价。' },
+    { title: '活动 4 · 模型对比：加法与乘法', pill: '不同部分相加用加法；几个同样多的部分用乘法', page: '教材第 58–61 页',
+      desc: '加法模型处理“几个不同的部分合并成总量”，如 47 人 + 74 人 = 121 人、34 + 21 + 26 = 81 元。当几个部分同样多时，可以用乘法简便计算，这就是乘法模型：每份数 × 份数 = 总量，如每盒 6 支铅笔、4 盒共 6 × 4 = 24 支；常见的“单价 × 数量 = 总价”“速度 × 时间 = 路程”都是乘法模型，本单元册内“行程问题”等拓展页继续练习。',
+      tips: '切换两个例子，比较加法与乘法模型。', expr: '加法合不同部分，乘法算相同几份', ruleTitle: '加法模型与乘法模型',
+      rule: '加法：分量 + 分量 = 总量（各部分可以不同）。乘法：每份数 × 份数 = 总量（每份同样多，是相同加数连加的简便运算）。' }
+  ];
+  var QUIZ = [
+    { q: '求“一共来了多少人”，用的数量关系是？', opts: ['总量 = 分量 + 分量', '总量 = 分量 − 分量', '总量 = 每份数 × 份数'], ans: 0, ok: '正确！把上午、下午等各部分人数合起来，用加法模型。', bad: '求总数是把各部分相加，对应“总量 = 分量 + 分量”。' },
+    { q: '已知全天 121 人、上午 47 人，求下午人数用？', opts: ['121 − 47 = 74（人）', '121 + 47 = 168（人）', '121 × 47'], ans: 0, ok: '正确！分量 = 总量 − 分量。', bad: '已知总量和一个分量求另一个，用减法。' },
+    { q: '选 3 本书总价 104 元，小丽带 100 元，结果是？', opts: ['不可以，104 > 100', '可以，104 < 100', '无法判断'], ans: 0, ok: '正确！总价超过 100 元，钱不够。', bad: '104 元大于 100 元，不能买。' },
+    { q: '每盒 6 支铅笔，4 盒一共多少支？用哪种模型？', opts: ['6 × 4 = 24（支），乘法模型', '6 + 4 = 10（支），加法模型', '6 − 4 = 2（支）'], ans: 0, ok: '正确！每份同样多，用每份数 × 份数。', bad: '4 盒每盒都是 6 支，是 4 个 6 相加，用乘法。' }
+  ];
+
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap), cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls }); cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function uiBtn(g, x, y, w, h, label, attrs, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' });
+    for (var k in attrs) cg.setAttribute(k, attrs[k]);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: opt.rx || 10, fill: opt.fill || GREEN, stroke: opt.stroke || 'none', 'stroke-width': opt.sw || 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: opt.size || 14, weight: 800, anchor: 'middle', baseline: 'central', fill: opt.fg || '#fff' }));
+    g.appendChild(cg); return cg;
+  }
+  function segBtn(g, x, y, w, h, label, ui, v, on, opt) {
+    opt = opt || {};
+    return uiBtn(g, x, y, w, h, label, { 'data-ui': ui, 'data-v': v }, { fill: on ? (opt.onFill || GREEN) : '#fff', fg: on ? '#fff' : '#334155', stroke: on ? (opt.onFill || GREEN) : '#cbd5e1', size: opt.size || 13 });
+  }
+
+  /* S0 加法模型表 */
+  var QS = [
+    { id: 'am', label: '上午来了多少人？', cells: ['t-am', 's-am'], formula: '15 + 32 = 47（人）', model: '上午总人数 = 上午教师 + 上午学生' },
+    { id: 'pm', label: '下午来了多少人？', cells: ['t-pm', 's-pm'], formula: '24 + 50 = 74（人）', model: '下午总人数 = 下午教师 + 下午学生' },
+    { id: 'all', label: '一共来了多少人？', cells: ['all-am', 'all-pm'], formula: '47 + 74 = 121（人）', model: '总人数 = 上午总人数 + 下午总人数' },
+    { id: 't', label: '教师一共多少人？', cells: ['t-am', 't-pm'], formula: '15 + 24 = 39（人）', model: '教师总数 = 上午教师 + 下午教师' },
+    { id: 's', label: '学生一共多少人？', cells: ['s-am', 's-pm'], formula: '32 + 50 = 82（人）', model: '学生总数 = 上午学生 + 下午学生' }
+  ];
+  function drawS0(g) {
+    panelTitle(g, '活动 1：图书馆借阅人数（教材 P58 例 1）');
+    var x0 = 104, cw = [120, 130, 130, 130], yH = 226, hH = 34, rh = 42;
+    var heads = ['类别', '上午人数', '下午人数', '合计'];
+    var rows = [
+      { name: '教师', vals: ['15', '24', '39'], ids: ['t-am', 't-pm', 't-tot'] },
+      { name: '学生', vals: ['32', '50', '82'], ids: ['s-am', 's-pm', 's-tot'] },
+      { name: '合计', vals: ['47', '74', '121'], ids: ['all-am', 'all-pm', 'all-tot'] }
+    ];
+    var q = QS.filter(function (x) { return x.id === state.q; })[0];
+    var hl = {}; q.cells.forEach(function (c) { hl[c] = true; });
+    // 表头
+    var cx = x0;
+    heads.forEach(function (hd, i) {
+      g.appendChild(mrect(cx, yH, cw[i], hH, 0, 'bd-white', { fill: '#e2e8f0', stroke: '#94a3b8', 'stroke-width': 1.2 }));
+      g.appendChild(text(cx + cw[i] / 2, yH + 22, hd, '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#334155' }));
+      cx += cw[i];
+    });
+    rows.forEach(function (r, ri) {
+      var y = yH + hH + ri * rh; cx = x0;
+      g.appendChild(mrect(cx, y, cw[0], rh, 0, 'bd-white', { fill: ri === 2 ? '#f1f5f9' : '#fff', stroke: '#94a3b8', 'stroke-width': 1.2 }));
+      g.appendChild(text(cx + cw[0] / 2, y + 27, r.name, '', { size: 14, weight: 800, anchor: 'middle', fill: '#334155' }));
+      cx += cw[0];
+      r.vals.forEach(function (v, ci) {
+        var id = r.ids[ci], hot = hl[id];
+        g.appendChild(mrect(cx, y, cw[ci + 1], rh, 0, 'bd-white', { fill: hot ? '#fef3c7' : (ri === 2 ? '#f8fafc' : '#fff'), stroke: hot ? '#b45309' : '#94a3b8', 'stroke-width': hot ? 2.4 : 1.2 }));
+        g.appendChild(text(cx + cw[ci + 1] / 2, y + 27, v, '', { size: 16, weight: 800, anchor: 'middle', fill: hot ? '#92400e' : INK }));
+        cx += cw[ci + 1];
+      });
+    });
+    // 问题按钮
+    QS.forEach(function (qq, i) {
+      segBtn(g, 648, 222 + i * 35, 256, 30, qq.label, 'q', qq.id, state.q === qq.id, { onFill: BLUE, size: 12.3 });
+    });
+    // 算式卡
+    g.appendChild(mrect(88, 404, 824, 172, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(108, 432, '列式与数量关系', '', { size: 13, weight: 800, fill: GREEN }));
+    g.appendChild(text(108, 478, q.formula, '', { size: 30, weight: 800, fill: INK }));
+    g.appendChild(text(108, 520, q.model, '', { size: 16, weight: 800, fill: '#0f766e' }));
+    g.appendChild(text(108, 552, '把各部分人数合起来求总数，用加法模型。', '', { size: 13.2, fill: '#475569' }));
+  }
+
+  /* S1 逆运算线段图 */
+  var INVS = [
+    { id: 'day', total: 121, known: 47, kLabel: '上午', wLabel: '下午', ans: 74 },
+    { id: 'teacher', total: 39, known: 15, kLabel: '上午教师', wLabel: '下午教师', ans: 24 }
+  ];
+  function drawS1(g) {
+    panelTitle(g, '活动 2：已知总量和一个分量，求另一个分量（教材 P58）');
+    INVS.forEach(function (v, i) { segBtn(g, 88 + i * 220, 214, 204, 34, v.id === 'day' ? '全天人数（121 人）' : '教师人数（39 人）', 'inv', v.id, state.inv === v.id, { onFill: BLUE, size: 13 }); });
+    var v = INVS.filter(function (x) { return x.id === state.inv; })[0];
+    var x = 150, y = 330, W = 620, h = 56, kw = W * v.known / v.total;
+    g.appendChild(text(x, 290, '总量：' + v.total + ' 人', '', { size: 16, weight: 800, fill: INK }));
+    // 已知段
+    g.appendChild(mrect(x, y, kw, h, 8, 'bd-white', { fill: '#bfdbfe', stroke: BLUE, 'stroke-width': 1.6 }));
+    g.appendChild(text(x + kw / 2, y + 35, v.kLabel + ' ' + v.known, '', { size: 15, weight: 800, anchor: 'middle', fill: '#1e40af' }));
+    // 未知段
+    var wx = x + kw, ww = W - kw;
+    g.appendChild(mrect(wx, y, ww, h, 8, 'bd-white', { fill: state.invShow ? '#bbf7d0' : '#f1f5f9', stroke: state.invShow ? GREEN : '#94a3b8', 'stroke-width': 1.6, 'stroke-dasharray': state.invShow ? '0' : '7 5' }));
+    g.appendChild(text(wx + ww / 2, y + 35, state.invShow ? (v.wLabel + ' ' + v.ans) : (v.wLabel + ' ？'), '', { size: 15, weight: 800, anchor: 'middle', fill: state.invShow ? '#166534' : '#94a3b8' }));
+    g.appendChild(text(x + W / 2, y + h + 30, '整条线段表示总量，两段合起来等于总量', '', { size: 12.8, anchor: 'middle', fill: '#64748b' }));
+    uiBtn(g, 88, 420, 180, 40, state.invShow ? '隐藏答案' : '求另一个分量', { 'data-ui': 'invshow' }, { fill: ORANGE, size: 14 });
+    g.appendChild(mrect(88, 478, 824, 98, 14, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+    if (state.invShow) {
+      g.appendChild(text(108, 516, v.total + ' − ' + v.known + ' = ' + v.ans + '（人）', '', { size: 26, weight: 800, fill: '#92400e' }));
+      g.appendChild(text(108, 552, '分量 = 总量 − 分量；减法是加法的逆运算。', '', { size: 14, weight: 700, fill: '#78350f' }));
+    } else {
+      g.appendChild(text(108, 528, '先想：' + v.kLabel + '和' + v.wLabel + '合起来是 ' + v.total + ' 人，求' + v.wLabel + '用减法。', '', { size: 15, weight: 700, fill: '#92400e' }));
+      g.appendChild(text(108, 556, '点“求另一个分量”查看算式。', '', { size: 13, fill: '#a16207' }));
+    }
+  }
+
+  /* S2 买书 */
+  var BOOKS = [
+    { n: '成语故事', p: 34, c: '#7dd3fc' },
+    { n: '长城故事', p: 21, c: '#86efac' },
+    { n: '有趣的数学', p: 49, c: '#fdba74' },
+    { n: '中国丹顶鹤', p: 26, c: '#fde68a' }
+  ];
+  function drawS2(g) {
+    panelTitle(g, '活动 3：小丽买 3 本不同的书（教材 P59–60 例 2）');
+    BOOKS.forEach(function (b, i) {
+      var x = 88 + i * 207, y = 214, w = 195, h = 104, on = state.picked.indexOf(i) >= 0;
+      var cg = svgEl('g', { class: 'book', 'data-book': String(i) });
+      cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 12, fill: on ? '#f0fdfa' : '#fff', stroke: on ? GREEN : '#cbd5e1', 'stroke-width': on ? 2.6 : 1.4 }));
+      cg.appendChild(svgEl('rect', { x: x + 14, y: y + 14, width: 40, height: 56, rx: 5, fill: b.c, stroke: '#94a3b8', 'stroke-width': 1 }));
+      cg.appendChild(text(x + 34, y + 46, '书', '', { size: 15, weight: 800, anchor: 'middle', fill: '#334155' }));
+      cg.appendChild(text(x + 66, y + 38, b.n, '', { size: 14.5, weight: 800, fill: INK }));
+      cg.appendChild(text(x + 66, y + 64, b.p + ' 元', '', { size: 17, weight: 800, fill: RED }));
+      cg.appendChild(text(x + w - 14, y + 24, on ? '✓ 已选' : '点击选择', '', { size: 11.5, weight: 800, anchor: 'end', fill: on ? GREEN : '#94a3b8' }));
+      g.appendChild(cg);
+    });
+    var picked = state.picked.slice().sort(function (a, b) { return a - b; });
+    var sum = picked.reduce(function (s, i) { return s + BOOKS[i].p; }, 0);
+    g.appendChild(mrect(88, 332, 824, 102, 14, 'bd-white', { fill: picked.length === 3 ? (sum <= 100 ? '#f0fdfa' : '#fef2f2') : '#f8fafc', stroke: picked.length === 3 ? (sum <= 100 ? '#5eead4' : '#fca5a5') : '#e2e8f0' }));
+    if (picked.length === 3) {
+      var expr = picked.map(function (i) { return BOOKS[i].p; }).join(' + ');
+      g.appendChild(text(108, 366, '已选 3 本：' + picked.map(function (i) { return BOOKS[i].n; }).join('、'), '', { size: 13.5, weight: 700, fill: '#334155' }));
+      g.appendChild(text(108, 404, expr + ' = ' + sum + '（元）', '', { size: 24, weight: 800, fill: INK }));
+      g.appendChild(text(896, 392, sum <= 100 ? sum + ' < 100，可以买' : sum + ' > 100，不可以', '', { size: 18, weight: 800, anchor: 'end', fill: sum <= 100 ? GREEN : RED }));
+    } else {
+      g.appendChild(text(108, 380, '已选 ' + picked.length + ' 本，请再选 ' + (3 - picked.length) + ' 本（共选 3 本）。', '', { size: 17, weight: 800, fill: '#64748b' }));
+      g.appendChild(text(108, 410, '点上方书卡选择或取消，选满 3 本后自动计算总价并与 100 元比较。', '', { size: 13, fill: '#94a3b8' }));
+    }
+    segBtn(g, 88, 448, 180, 34, state.showEnum ? '收起 4 种选法' : '枚举全部 4 种选法', 'enum', '1', state.showEnum, { onFill: PURPLE, size: 13 });
+    if (state.showEnum) {
+      var combos = [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]];
+      var yy = 492;
+      combos.forEach(function (c) {
+        var s = c.reduce(function (a, i) { return a + BOOKS[i].p; }, 0), ok = s <= 100;
+        g.appendChild(mrect(88, yy - 18, 824, 26, 8, 'bd-white', { fill: ok ? '#f0fdfa' : '#fef2f2', stroke: 'none' }));
+        g.appendChild(text(104, yy, c.map(function (i) { return BOOKS[i].p; }).join(' + ') + ' = ' + s + '（元）', '', { size: 13.5, weight: 700, fill: INK }));
+        g.appendChild(text(896, yy, ok ? s + ' < 100 可以' : s + ' > 100 不可以', '', { size: 13.5, weight: 800, anchor: 'end', fill: ok ? GREEN : RED }));
+        yy += 30;
+      });
+    } else {
+      g.appendChild(text(108, 492, '提示：从 4 本中选 3 本，等价于“去掉 1 本”，共有 4 种情况。', '', { size: 13.2, fill: '#64748b' }));
+      g.appendChild(text(108, 520, '也可先算 4 本总价 34 + 21 + 49 + 26 = 130（元），再减去不买的那一本。', '', { size: 13.2, fill: '#64748b' }));
+    }
+  }
+
+  /* S3 模型对比 */
+  function drawS3(g) {
+    panelTitle(g, '活动 4：加法模型与乘法模型（教材 P58–61）');
+    // 左 加法
+    g.appendChild(mrect(88, 224, 396, 300, 16, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(286, 262, '加法模型', '', { size: 22, weight: 800, anchor: 'middle', fill: BLUE }));
+    g.appendChild(text(286, 300, '分量 + 分量 = 总量', '', { size: 19, weight: 800, anchor: 'middle', fill: INK }));
+    g.appendChild(para(112, 332, '各部分可以不同，把它们合并起来求总数。', 348, '', 14, 22));
+    g.appendChild(mrect(112, 372, 348, 60, 10, 'bd-white', { fill: '#fff', stroke: '#dbeafe' }));
+    g.appendChild(text(286, 409, '47 + 74 = 121（人）', '', { size: 19, weight: 800, anchor: 'middle', fill: BLUE }));
+    g.appendChild(text(286, 470, '例：上午人数 + 下午人数', '', { size: 13.5, anchor: 'middle', fill: '#475569' }));
+    g.appendChild(text(286, 498, '34 + 21 + 26 = 81（元）', '', { size: 15, weight: 700, anchor: 'middle', fill: '#475569' }));
+    // 右 乘法
+    g.appendChild(mrect(504, 224, 396, 300, 16, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(702, 262, '乘法模型', '', { size: 22, weight: 800, anchor: 'middle', fill: GREEN }));
+    g.appendChild(text(702, 300, '每份数 × 份数 = 总量', '', { size: 19, weight: 800, anchor: 'middle', fill: INK }));
+    g.appendChild(para(528, 332, '每份同样多，求几个相同部分的总数，用乘法简便。', 348, '', 14, 22));
+    g.appendChild(mrect(528, 372, 348, 60, 10, 'bd-white', { fill: '#fff', stroke: '#99f6e4' }));
+    g.appendChild(text(702, 409, '6 × 4 = 24（支）', '', { size: 19, weight: 800, anchor: 'middle', fill: GREEN }));
+    g.appendChild(text(702, 470, '例：每盒 6 支，4 盒', '', { size: 13.5, anchor: 'middle', fill: '#475569' }));
+    g.appendChild(text(702, 498, '单价 × 数量 = 总价；速度 × 时间 = 路程', '', { size: 13, weight: 700, anchor: 'middle', fill: '#475569' }));
+    // 切换示例
+    segBtn(g, 88, 540, 180, 34, '加法示例', 'm3', '0', state.m3 === 0, { onFill: BLUE, size: 13 });
+    segBtn(g, 280, 540, 180, 34, '乘法示例', 'm3', '1', state.m3 === 1, { onFill: GREEN, size: 13 });
+    g.appendChild(mrect(476, 540, 424, 34, 10, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(688, 562, state.m3 === 0 ? '不同部分合并 → 加法（如人数、书价）' : '相同几份 → 乘法（如单价数量、速度时间）', '', { size: 13, weight: 700, anchor: 'middle', fill: '#334155' }));
+  }
+
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('5.1 加法模型和乘法模型', '四年级上册 · 第四单元 · 教材第 58–61 页（探究课）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawS0(g); else if (state.step === 1) drawS1(g); else if (state.step === 2) drawS2(g); else drawS3(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 625, data.expr, '', { size: 18.5, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.3, 22.5));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step], rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    rr.appendChild(text(1270, 142, data.expr, '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 58–60 页例 1、例 2 的数量关系与模型思想。第 61 页练习（选购电话、绿地面积、组数、思考题）与“做一做”保持纸笔，不做练习闯关；乘法模型中的单价数量、速度时间问题由册内 addl 行程/相遇/追及拓展页承接。', 492, 'bd-text', 12.6, 18.2));
+  }
+  function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
+
+  var stepLabel = document.getElementById('step-label'), prevBtn = document.getElementById('step-prev'), nextBtn = document.getElementById('step-next'), checkBtn = document.getElementById('check-btn'), resetBtn = document.getElementById('reset'), readout = document.getElementById('readout');
+  var STEP_NAMES = ['步骤 1/4 · 加法模型', '步骤 2/4 · 逆运算', '步骤 3/4 · 买书枚举', '步骤 4/4 · 模型对比'];
+  function syncControls() { stepLabel.textContent = STEP_NAMES[state.step]; prevBtn.disabled = state.step === 0; nextBtn.disabled = state.step === LAST; readout.textContent = '步骤 ' + (state.step + 1) + '/4 · ' + STEPS[state.step].title; }
+  function gotoStep(i) { state.step = i; render(); }
+  function handleUi(ui, v) {
+    if (ui === 'q') state.q = v;
+    else if (ui === 'inv') { state.inv = v; state.invShow = false; }
+    else if (ui === 'invshow') state.invShow = !state.invShow;
+    else if (ui === 'enum') state.showEnum = !state.showEnum;
+    else if (ui === 'm3') state.m3 = Number(v);
+    render();
+  }
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) { var i = Number(q.getAttribute('data-quizopt')), si = state.step; state.picks[si] = i; state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad'; render(); return; }
+    var bk = e.target.closest('[data-book]');
+    if (bk) {
+      var i = Number(bk.getAttribute('data-book')), pos = state.picked.indexOf(i);
+      if (pos >= 0) state.picked.splice(pos, 1);
+      else if (state.picked.length < 3) state.picked.push(i);
+      render(); return;
+    }
+    var u = e.target.closest('[data-ui]'); if (u) handleUi(u.getAttribute('data-ui'), u.getAttribute('data-v'));
+  });
+  scene.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt],[data-book]'); if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () { var si = state.step; if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; } state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad'; render(); readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。'; });
+  resetBtn.addEventListener('click', function () { state = freshState(); render(); readout.textContent = '已重置全部状态。'; });
+  document.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1); else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1); });
+  var backBtn = document.getElementById('back-btn');
+  try { var params = new URLSearchParams(location.search), back = params.get('back'); if (back) { backBtn.hidden = false; backBtn.addEventListener('click', function () { location.href = back; }); } } catch (err) {}
+  try { var hm = (location.hash || '').match(/s(\d)/); if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1)); } catch (err) {}
+  render();
+})();
+</script>
+</body>
+</html>
