@@ -14675,3 +14675,26 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 - **接入**：`data/sections/math-g5b.json` 在三个 fig（P104/P105/P106）后插 `kind=interactive` 块（blocks index 3，indent=1/LF/尾换行/按 src 幂等，round-trip 断言无噪声）；`math-g5b-7-1.html` 在唯一 `<p class="figcap">教材第 106 页</p>` 后字节补丁蓝色 `.widget-card`（折线图 SVG 图标，按原 CRLF 自适应，不跑 `section_page.py` 重建）；派生桥 `data/derived/math/math-g5b/section_links.json` 的 7.1 pages 为首末页 [104,106]（非逐页），未改页序无需动。
 - **验收**：`verify_widget_71.py` 18 项 PASS（块顺序 fig×3/interactive、src 精确、入口卡位于 P106 图注后且在 unit-nav 前、本地引用 0 missing、成品 0 img/0 script src/0 外链、派生桥 [104,106]）；Chrome 全新 udd 截 13 态（两幕各 4 步＋答对/答错＋成品首态）目检通过；7-1 节页 1600 宽全页切片确认入口卡落在 P106 原页后、单元导航前。feat 提交 `bb7f99db`（4 路径，JSON +7 行、HTML +1 行、源与成品各新增）。
 - **后续**：g5b 互动待办剩 7.2 复式折线（P107–109）、8.1 找次品（P112–114，`addl-math-g5b-16` 挂此节保持静态）；7.3 整理复习（P110–111）与 9.1 仍为整页图占位，是否先做节页语义化（正文＋裁图）再互动属另一条线，未授权勿扩展；习题/练习/addl 一律静态，仅做 SVG/WebP 性能改造。
+
+## D-588 小学英语配套音频换 AAC 32 kbps 单声道（`.m4a`），12 册 325.9 MB → 141.9 MB（2026-12-27）
+
+- **触发**：D-584 先按 64 kbps MP3 落地（12 册 501 条 325.9 MB），用户判断「MP3 太大了」，问能否换 Opus 32 kbps 替代。
+- **实测（源用 `raw_material` 原始素材，不从 64k MP3 二次压缩）**：`en-rm-g3a` 一册 58 条 —— 现 64k MP3 26.43 MB、Opus 32k 单声道 11.67 MB（44.1%）、Opus 24k 8.78 MB（33.2%）、AAC 32k 单声道 14.68 MB（55.6%）。按此折算 12 册：Opus 32k ≈144 MB、Opus 24k ≈108 MB、AAC 32k ≈181 MB。**AAC-LC 在 32k 档效率不如 Opus**（帧头开销占比大），但实际全量跑完 AAC 32k 只有 **141.9 MB**（语音静音段让平均码率落到 21–23 kbps），与 Opus 32k 基本持平。
+- **为什么最终没用 Opus**：Ogg 容器 Safari（macOS / iPad / iPhone）不支持，`.opus` 在苹果设备上直接放不出声音；`.m4a` 全平台原生可播。Opus 只在明确「只面向 Chrome/Edge」时才有意义。Opus 在 Chrome `file://` 下已验过：`canPlayType('audio/ogg; codecs=opus')` 返回 `probably`、时长读回 46.61s、`currentTime=20` 拖拽回 20.00、0.75 倍速生效 —— 能力没问题，是兼容性挡下来的。
+- **用户拍板**：选 C 口径（统一 AAC 32k `.m4a` 全平台），码率 32k，不保留 Opus。
+- **改法（编码按目标后缀自动选，换格式只改一处）**：`en_audio_map.py` 加 `EXT = ".m4a"`（`slug_file()` 六处后缀由它决定，换回 `.mp3` 只改这一行）；`en_audio_build.py` 的 `transcode()` 按 `dst.suffix` 分支 —— `.m4a` 用 `-c:a aac -b:a 32k -ac 1 -ar 44100 -movflags +faststart`，`.opus` 用 libopus 32k 单声道 48 kHz VBR，`.mp3` 保留旧 64k 路径（语音 22.05k 单声道 / 歌曲 44.1k 立体声）作回滚；`run()` 的体积统计由 `glob("*.mp3")` 改为按 `.mp3/.m4a/.opus` 过滤。
+- **时长继承的坑**：map 重跑时原先按 `file` 全名继承 `dur`，换容器后后缀变了就全部丢、逼着 build 把 501 条重新 probe。改为按 **`Path(file).stem`** 匹配，mp3→m4a 也照样继承（`en-rm-g3a` 58/58 条 dur 完整保留）。
+- **落盘**：501 条全部重转到 `output/web/prim/en/<book>/audio/*.m4a`（换扩展名后幂等判断必然全量重转，属预期）；分册：人教 6 册 + 湘少 6 册，末两册（`en-rm-g5a` 补 11 条、`en-rm-g6a` 62 条）因首轮命令超时中断后补齐。
+- **验收**：`audio/*.m4a` 501 条 **141.9 MB**（原始素材 1.37 GB 的 10%，比 64k MP3 省 56.5%）；页内 `.mp3` 残留 **0**、487 页引用 m4a、727 处 `data-src`、缺文件 0、每页 `<audio>` ≤ 1；12 册 `check_section_links.py` 全过；Chrome headless 注入点击 `src0=audio/u1-l1-a.m4a`、切板块 `src1=...u1-l1-b.m4a`、拖到 8.35s、0.75 倍速、循环 `aria-pressed=true`、切板块进度归零；无音频 4 册（`en-rm-g5b`/`en-rm-g6b`/`en-g5b`/`en-g6b`）`git diff` 仍为零。
+- **旧 MP3 已删（2026-12-27 用户拍板）**：501 个 64k MP3（325.9 MB）已从 `audio/` 移除，目录只剩 501 个 `.m4a` 合计 141.9 MB；`raw_material` 原始素材 701 个 mp3 完好（重建源，不动）。删后页体检仍 996 页 / 487 卡 / 727 引用 / 缺文件 0，`audio/` 本来就在 `.gitignore` 里，git 侧无改动。
+- **未做 / 待拍板**：本轮所有改动（两个音频脚本、`section_audio.css`、`.gitignore`、12 册 `audio_map.json`、12 册页面、两份 docs）**尚未提交**，与 D-584 的提交清单合并处理。
+- **后续口径**：英语音频容器以 `.m4a` 为准；若要更省体积且明确只跑 Chrome/Edge，把 `EXT` 改 `.opus` 重跑两条命令即可，页面代码不用动。
+
+## D-589 五下 7.2《复式折线统计图》比差距·算自然增长数互动课件（2026-12-27）
+
+- **触发与范围**：7.2（教材 P107–109）JSON 仅 P107/P108/P109 三个整页 fig、无正文语义块。例 2（1998—2021 全国出生/死亡人口，24 年，万人）复式折线与自然增长数属正文探究，做互动；P108 下半「做一做」北京空气优良/重污染天数（2013—2021，9 年，绿/橙复式）与 P109 练习二十六（2012—2021 GDP 十值、小东 0–10 岁身高 11 值及空白网格）均为课堂练习，按小学统一口径保持静态，本节无 addl。
+- **课件**：slug `math-g5b-7-2-line`，源 `interactive-pilots/math-g5b-7-2-line/page.html`，成品 `output/web/prim/math/math-g5b/interactive/math-g5b-7-2-line.html`（全 SVG、0 位图、0 外链、自包含，1600×880 自研外壳，`?back=../math-g5b-7-2.html`）。两幕各 4 步＋一道概念核对：①合并复式——s0 仅出生单式（青）→s1 叠加死亡橙线＋右上白底图例（复式定义）→s2 两线差值带与 1998 差 1130、2021 差 48 标注（两线靠近＝差缩小）→s3 趋势（出生总体下降、2016 反弹 1786 蓝环、2021 出生 1062/死亡 1014 近乎相交；开放定性推测，不写死死亡超过出生的年份）。②读自然增长数——s0 引导→s1/s2/s3 自动选 1998/2016/2021，竖直参考线＋高亮点＋两值标签＋图内算式卡（1933−803=1130、1786−977=809、1062−1014=48）；首年死亡标签上置避让结论卡，末年标签左置贴右边界。两道 quiz 正确项均为第 1 项，答错同时红选错误项并青高亮正确项。
+- **数据口径**：出生/死亡 24 个值照录教材 P107 统计表（万人），不拟合不改写；差值 1130/809/48 经 calculator 核验（另核 2020=204、2018=530、2011=644）。
+- **接入**：`data/sections/math-g5b.json` 在三个 fig（P107/P108/P109）后插 `kind=interactive` 块（blocks index 3，indent=1/LF/尾换行/按 src 幂等，round-trip 断言无噪声，46127→46776 B）；`math-g5b-7-2.html` 在唯一 `<p class="figcap">教材第 109 页</p>` 后字节补丁蓝色 `.widget-card`（复式双线 SVG 图标，按原 CRLF 自适应，不跑 `section_page.py` 重建，43859→45197 B）；派生桥 `data/derived/math/math-g5b/section_links.json` 的 7.2 pages 为首末页 [107,109]（非逐页），未改页序无需动。
+- **验收**：`verify_widget_72.py` 18 项 PASS（块顺序 fig×3/interactive、src 精确、入口卡位于 P109 图注后且在 unit-nav 前、本地引用 0 missing、成品 0 img/0 script src/0 外链、派生桥 [107,109]）；Chrome 全新 udd 截 13 态（两幕各 4 步＋答对/答错＋成品首态）目检通过（首轮幕②底部算式条 y540 与旋转年份标签偏挤，已移至图内左下空白带 y414 并把首年死亡标签上置，重截复核）；7-2 节页 1600 宽全页切片确认入口卡落在 P109 练习图与图注后、单元导航前，7.2 导航高亮 p107–109。feat 提交 `1974c74c`（4 路径，JSON M、HTML M、源与成品各 A）。
+- **后续**：g5b 互动待办剩 8.1 找次品（P112–114，`addl-math-g5b-16` 挂此节保持静态）；7.3 整理复习（P110–111）与 9.1 仍为整页图占位，是否先做节页语义化（正文＋裁图）再互动属另一条线，未授权勿扩展；习题/练习/addl 一律静态，仅做 SVG/WebP 性能改造。
