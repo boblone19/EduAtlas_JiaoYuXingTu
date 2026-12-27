@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用字母表示数·规律篇互动课件（五上 5.1）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 250px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .cell-hit { cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">律</span>
+    <h1>用字母表示数 · 规律篇：拼桌与行程</h1>
+    <span class="sub">五年级上册 · 第五单元 · 教材第 63–64 页例 4–例 5（练习十一与拓展题保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 5.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap"><div id="stage"></div></main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 拼桌数座位</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group"><button type="button" class="btn primary" id="check-btn">核对本题</button></div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '用字母表示数规律篇互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {}); scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb', PURPLE = '#7c3aed';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str; return t;
+  }
+  function measureW(s, size) { var c = document.createElement('canvas').getContext('2d'); c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif'; return c.measureText(s).width; }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) { var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch; }
+    if (line) out.push(line); return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var g = svgEl('g', {});
+    wrapText(str, maxW, size || 15).forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) { if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';'; else at[k] = extra[k]; }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) { var g = svgEl('g', {}); g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' })); return g; }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title')); if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g); return g;
+  }
+  function rightCard() { var g = card(980, 20, 580, 840); view.appendChild(g); return g; }
+  function ln(g, x1, y1, x2, y2, a) { return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, a || {}))); }
+  function panelTitle(g, s) { g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#0f172a' })); }
+
+  function freshState() {
+    return { step: 0, m: 1, col: 0, q2: 0, mv: 15, nv: 52, a: 2, b: 3, way: 0, inv: 0, picks: [null,null,null,null,null], fbs: [null,null,null,null,null] };
+  }
+  var state = freshState();
+  var LAST = 4;
+  var STEPS = [
+    { title: '活动 1 · 拼桌子：数座位，发现每加一张桌多 2 人', pill: '1 张桌坐 4 人，2 张拼起来坐 6 人，3 张坐 8 人……', page: '教材第 63 页 例 4',
+      desc: '把同样的长方形桌子一张接一张拼成一排。每张桌子的上、下各坐 1 人，拼在一起后相邻的两端不能坐人；只有整排桌子的最左、最右两端各坐 1 人。点“加一张桌”，观察：每增加 1 张桌，只在上、下各增加 1 个座位，一共多坐 2 人，两端的 2 个座位始终不变。',
+      tips: '连续加桌，数清“两端 2 人 + 上下每桌 2 人”。', expr: '拼桌规律：n = 2 + 2m', ruleTitle: '座位是怎样数出来的',
+      rule: 'm 张桌排成一排：上、下各 m 个座位，共 2m 个；左右两端各 1 个，共 2 个。所以可坐人数 n = 2m + 2。' },
+    { title: '活动 2 · 列表枚举，归纳字母关系式', pill: '桌子张数 m 与可坐人数 n 逐列对应', page: '教材第 63 页 分析解答',
+      desc: '先列表试试：桌子 1、2、3、4……张时，可坐人数依次是 4、6、8、10……。每增加 1 张桌，可坐人数增加 2。从图上看，左右两端固定可坐 2 人，其他地方每多 1 张桌就多坐 2 人，于是 1 张桌是 2+2×1，2 张桌是 2+2×2，……，m 张桌是 2+2×m，即 n = 2 + 2m。点“逐列填下一组”或直接点表格列。',
+      tips: '逐列填写，观察人数行的相邻差都是 2。', expr: '列表 → 归纳：n = 2 + 2m', ruleTitle: '从具体数到字母式',
+      rule: '列表把 m=1,2,3,… 的结果有序摆出，发现“每 +1 张桌、n+2”；再用字母 m 表示任意张数，把规律写成 n=2+2m。' },
+    { title: '活动 3 · 代入计算：正求 n，逆求 m', pill: 'm=15 时 n 是多少？n=52 时 m 是多少？', page: '教材第 63 页 试一试',
+      desc: '得到 n=2+2m 后可以正向代入：当 m=15 时，n=2+2×15=32（人）。也可以反过来：当 n=52 时，由 2m+2=52，先减 2 得 2m=50，再除以 2 得 m=25（张）。切换“正向 / 逆向”，或点几组数值，看字母式怎样正用、逆用。',
+      tips: '正向把 m 代入；逆向先减 2、再除以 2。', expr: '正用代入，逆用解方程', ruleTitle: '正、逆两种用法',
+      rule: '已知 m 求 n，直接代入 n=2+2m；已知 n 求 m，把式子看成方程：m=(n−2)÷2。结果都要用“桌子张数”和“人数”验算。' },
+    { title: '活动 4 · 火车行程：s = 320(a+b)', pill: '甲—乙用 a 小时，乙—丙用 b 小时，速度 320 km/时', page: '教材第 64 页 例 5',
+      desc: '复兴号平均每小时行驶 320 km，从甲站到乙站用 a 小时，从乙站到丙站用 b 小时。可以先求总时间 (a+b) 小时，总路程 s=320(a+b)；也可以分段求路程再相加：甲到乙 320a km、乙到丙 320b km，s=320a+320b。两种写法相等，正是乘法分配律在字母式中的运用。调节 a、b 并切换思路查看。',
+      tips: '调节 a、b，比较“总时间法”和“分段相加法”。', expr: '320(a+b) = 320a + 320b', ruleTitle: '用字母表示数量关系',
+      rule: '总路程 = 速度 × 总时间 = 320(a+b)；也等于两段路程之和 320a+320b。运用分配律时，字母可以像数一样参与运算。' },
+    { title: '活动 5 · 行程逆用：已知 s 和 a，求 b', pill: 's=2240 km、a=3 小时，先求总时间，再减去 a', page: '教材第 64 页 试一试',
+      desc: '数量关系可以正用，也可以逆用。已知甲到丙的总路程 s 和甲到乙的时间 a，先由 s÷320 求出总时间 a+b，再减去 a 就得到乙到丙的时间 b。教材“试一试”中 s=2240、a=3：2240÷320=7（小时），b=7−3=4（小时），最后代回 s=320(a+b) 验算。',
+      tips: '先除后减求 b，再代回原式验算。', expr: 'b = s ÷ 320 − a', ruleTitle: '字母关系式的逆用',
+      rule: '由 s=320(a+b)，两边先除以 320 得 a+b=s÷320，再减去 a，得 b=s÷320−a；求出后用 320(a+b)=s 验算。' }
+  ];
+  var QUIZ = [
+    { q: '照这样拼，3 张桌子拼成一排可以坐多少人？', opts: ['8 人', '6 人', '10 人'], ans: 0, ok: '正确！n=2+2×3=8（人）。', bad: '两端 2 人，上下每桌 2 人：2+2×3=8。' },
+    { q: '当桌子有 6 张时，可坐人数 n 是多少？', opts: ['14 人', '12 人', '16 人'], ans: 0, ok: '正确！n=2+2×6=14（人）。', bad: '按规律 4、6、8、10、12、14，第 6 列是 14。' },
+    { q: '当可坐人数 n=52 时，需要多少张桌子？', opts: ['25 张', '26 张', '50 张'], ans: 0, ok: '正确！(52−2)÷2=25（张）。', bad: '由 2m+2=52，先减 2 得 50，再除以 2 得 25。' },
+    { q: '火车 a=2 小时、b=3 小时，速度 320 km/时，甲到丙路程是？', opts: ['1600 km', '960 km', '1280 km'], ans: 0, ok: '正确！320×(2+3)=320×5=1600（km）。', bad: '总时间 2+3=5 小时，320×5=1600 km。' },
+    { q: '已知甲到丙 s=2240 km、甲到乙 a=3 小时，乙到丙 b 是多少小时？', opts: ['4 小时', '7 小时', '5 小时'], ans: 0, ok: '正确！2240÷320=7，b=7−3=4（小时）。', bad: '先求总时间 2240÷320=7 小时，再减去 a=3，得 b=4。' }
+  ];
+
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap), cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls }); cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function uiBtn(g, x, y, w, h, label, attrs, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' });
+    for (var k in attrs) cg.setAttribute(k, attrs[k]);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: opt.rx || 10, fill: opt.fill || GREEN, stroke: opt.stroke || 'none', 'stroke-width': opt.sw || 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: opt.size || 14, weight: 800, anchor: 'middle', baseline: 'central', fill: opt.fg || '#fff' }));
+    g.appendChild(cg); return cg;
+  }
+  function segBtn(g, x, y, w, h, label, ui, v, on, opt) {
+    opt = opt || {};
+    return uiBtn(g, x, y, w, h, label, { 'data-ui': ui, 'data-v': v }, { fill: on ? (opt.onFill || GREEN) : '#fff', fg: on ? '#fff' : '#334155', stroke: on ? (opt.onFill || GREEN) : '#cbd5e1', size: opt.size || 13 });
+  }
+  function seat(g, cx, cy, r) {
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: r, fill: '#bfe0f0', stroke: '#5b83b8', 'stroke-width': 1.6 }));
+  }
+
+  /* S0 拼桌 */
+  function drawS0(g) {
+    panelTitle(g, '活动 1：拼桌数座位（教材 P63 例 4）');
+    uiBtn(g, 88, 212, 118, 34, '− 减一张', { 'data-ui': 'mminus' }, { fill: '#64748b', size: 13 });
+    uiBtn(g, 216, 212, 150, 34, '＋ 加一张桌', { 'data-ui': 'mplus' }, { fill: ORANGE, size: 13.5 });
+    segBtn(g, 376, 212, 120, 34, '重置 m=1', 'mreset', '1', false, { onFill: '#64748b', size: 12.8 });
+    g.appendChild(text(520, 234, '当前 ' + state.m + ' 张桌，可坐 ' + (2 + 2 * state.m) + ' 人', '', { size: 14.5, weight: 800, fill: '#475569' }));
+    var m = state.m, areaW = 748, tw = Math.min(82, areaW / m), twTotal = tw * m;
+    var x0 = 88 + (824 - twTotal) / 2, top = 330, th = 56, cy = top + th / 2;
+    var r = Math.max(10, Math.min(15, tw * 0.26));
+    for (var i = 0; i < m; i++) {
+      var x = x0 + i * tw, cx = x + tw / 2;
+      g.appendChild(svgEl('rect', { x: x, y: top, width: tw, height: th, fill: '#f8d7bd', stroke: '#d99a6c', 'stroke-width': 1.6 }));
+      seat(g, cx, top - r - 7, r);
+      seat(g, cx, top + th + r + 7, r);
+    }
+    seat(g, x0 - r - 9, cy, r);
+    seat(g, x0 + twTotal + r + 9, cy, r);
+    g.appendChild(text(x0 + twTotal / 2, top + th + 2 * r + 34, m + ' 张桌排成一排', '', { size: 14, weight: 700, anchor: 'middle', fill: '#9a3412' }));
+    g.appendChild(mrect(88, 500, 824, 72, 12, 'bd-white', { fill: '#fff7ed', stroke: '#fdba74' }));
+    g.appendChild(text(108, 530, 'm = ' + m + ' 张：两端 2 人 ＋ 上下 ' + (2 * m) + ' 人 = ' + (2 + 2 * m) + ' 人。', '', { size: 16, weight: 800, fill: '#9a3412' }));
+    g.appendChild(text(108, 558, '每增加 1 张桌，只在上、下各增加 1 个座位，人数增加 2；两端的 2 个座位不变。', '', { size: 13.6, weight: 700, fill: '#b45309' }));
+  }
+
+  /* S1 列表 */
+  function drawS1(g) {
+    panelTitle(g, '活动 2：列表枚举找规律（教材 P63）');
+    uiBtn(g, 88, 212, 176, 34, state.col >= 5 ? '已列完 6 组' : '逐列填下一组', { 'data-ui': 'colnext' }, { fill: state.col >= 5 ? '#94a3b8' : BLUE, size: 13.5 });
+    segBtn(g, 274, 212, 150, 34, '回到 1 张桌', 'colreset', '1', false, { onFill: '#64748b', size: 12.8 });
+    g.appendChild(text(446, 234, '点表格任意一列可直接查看；人数 n = 2m + 2', '', { size: 13.5, weight: 700, fill: '#475569' }));
+    var TX = 176, LW = 72, CW = 118, TOP = 258, RH = 56;
+    var rows = [
+      { name: '桌子 m', val: function (i) { return i + 1; }, tc: '#9a3412' },
+      { name: '人数 n', val: function (i) { return 2 * (i + 1) + 2; }, tc: '#1e40af' },
+      { name: '比前一列', val: function (i) { return i === 0 ? '—' : '+2'; }, tc: GREEN }
+    ];
+    g.appendChild(mrect(96, TOP, LW + CW * 6, RH * 3, 8, 'bd-white', { fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 1.6 }));
+    for (var r = 0; r < 3; r++) {
+      var ry = TOP + r * RH;
+      if (r > 0) ln(g, 96, ry, 96 + LW + CW * 6, ry, { stroke: '#cbd5e1', 'stroke-width': 1.2 });
+      g.appendChild(mrect(96, ry, LW, RH, 0, 'bd-white', { fill: '#eef2f7', stroke: 'none' }));
+      g.appendChild(text(96 + LW / 2, ry + RH / 2 + 1, rows[r].name, '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central', fill: '#334155' }));
+      for (var i = 0; i < 6; i++) {
+        var cx0 = TX + i * CW, filled = i <= state.col, isCur = i === state.col;
+        if (isCur) g.appendChild(mrect(cx0, ry, CW, RH, 0, 'bd-white', { fill: '#fef9c3', stroke: 'none' }));
+        if (r === 1 && filled && i === 5) g.appendChild(mrect(cx0, ry, CW, RH, 0, 'bd-white', { fill: '#bbf7d0', stroke: 'none' }));
+        ln(g, cx0, ry, cx0, ry + RH, { stroke: '#cbd5e1', 'stroke-width': 1.1 });
+        if (r === 0 || filled) {
+          g.appendChild(text(cx0 + CW / 2, ry + RH / 2 + 1, String(rows[r].val(i)), '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: rows[r].tc }));
+        } else {
+          g.appendChild(text(cx0 + CW / 2, ry + RH / 2 + 1, '·', '', { size: 16, anchor: 'middle', baseline: 'central', fill: '#cbd5e1' }));
+        }
+      }
+    }
+    for (var j = 0; j < 6; j++) {
+      var hit = svgEl('rect', { x: TX + j * CW, y: TOP, width: CW, height: RH * 3, fill: 'transparent', class: 'cell-hit' });
+      hit.setAttribute('data-col', String(j)); g.appendChild(hit);
+    }
+    var cm = state.col + 1, cn = 2 * cm + 2;
+    g.appendChild(mrect(88, 448, 824, 112, 12, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(108, 480, '当前第 ' + cm + ' 列：m = ' + cm + '，n = 2 + 2×' + cm + ' = ' + cn + '（人）。', '', { size: 16, weight: 800, fill: '#1e40af' }));
+    g.appendChild(text(108, 510, '规律：桌子每增加 1 张，人数就增加 2；m 张桌共可坐 n = 2 + 2m 人。', '', { size: 14.2, weight: 700, fill: '#334155' }));
+    g.appendChild(text(108, 538, '这就是从具体的 4、6、8、10…… 归纳出的字母关系式。', '', { size: 13.4, fill: '#64748b' }));
+  }
+
+  /* S2 正逆代入 */
+  function drawS2(g) {
+    panelTitle(g, '活动 3：代入计算（教材 P63 试一试）');
+    segBtn(g, 88, 212, 190, 34, '正向：已知 m 求 n', 'q2mode', '0', state.q2 === 0, { onFill: BLUE, size: 13 });
+    segBtn(g, 288, 212, 190, 34, '逆向：已知 n 求 m', 'q2mode', '1', state.q2 === 1, { onFill: PURPLE, size: 13 });
+    if (state.q2 === 0) {
+      [10, 15, 20].forEach(function (v, i) { segBtn(g, 500 + i * 120, 212, 108, 34, 'm = ' + v, 'mval', String(v), state.mv === v, { onFill: BLUE, size: 13 }); });
+      var m = state.mv, n = 2 + 2 * m;
+      g.appendChild(mrect(88, 266, 824, 196, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+      var lines = [
+        '关系式：n = 2 + 2m',
+        '把 m = ' + m + ' 代入：n = 2 + 2 × ' + m,
+        '= 2 + ' + (2 * m),
+        '= ' + n + '（人）'
+      ];
+      lines.forEach(function (s, i) {
+        g.appendChild(svgEl('circle', { cx: 114, cy: 300 + i * 42 - 5, r: 11, fill: BLUE }));
+        g.appendChild(text(114, 299 + i * 42, String(i + 1), '', { size: 12.5, weight: 800, anchor: 'middle', baseline: 'central', fill: '#fff' }));
+        g.appendChild(text(138, 305 + i * 42, s, '', { size: i === 3 ? 18 : 15.5, weight: i === 3 ? 800 : 600, fill: i === 3 ? '#1e40af' : '#334155' }));
+      });
+      g.appendChild(mrect(88, 478, 824, 82, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+      g.appendChild(text(108, 510, '验算：' + m + ' 张桌，两端 2 人＋上下 ' + (2 * m) + ' 人 = ' + n + ' 人，正确。', '', { size: 14.8, weight: 800, fill: GREEN }));
+      g.appendChild(text(108, 538, '正向代入：把字母 m 换成给定的数，按运算顺序算出 n。', '', { size: 13.4, fill: '#0f766e' }));
+    } else {
+      [32, 52, 62].forEach(function (v, i) { segBtn(g, 500 + i * 120, 212, 108, 34, 'n = ' + v, 'nval', String(v), state.nv === v, { onFill: PURPLE, size: 13 }); });
+      var n2 = state.nv, m2 = (n2 - 2) / 2;
+      g.appendChild(mrect(88, 266, 824, 196, 14, 'bd-white', { fill: '#faf5ff', stroke: '#ddd6fe' }));
+      var lines2 = [
+        '关系式：n = 2 + 2m，已知 n = ' + n2,
+        '先减去两端的 2 人：' + n2 + ' − 2 = ' + (n2 - 2),
+        '上下座位每桌 2 人：' + (n2 - 2) + ' ÷ 2 = ' + m2,
+        '所以 m = ' + m2 + '（张）'
+      ];
+      lines2.forEach(function (s, i) {
+        g.appendChild(svgEl('circle', { cx: 114, cy: 300 + i * 42 - 5, r: 11, fill: PURPLE }));
+        g.appendChild(text(114, 299 + i * 42, String(i + 1), '', { size: 12.5, weight: 800, anchor: 'middle', baseline: 'central', fill: '#fff' }));
+        g.appendChild(text(138, 305 + i * 42, s, '', { size: i === 3 ? 18 : 15.5, weight: i === 3 ? 800 : 600, fill: i === 3 ? '#5b21b6' : '#334155' }));
+      });
+      g.appendChild(mrect(88, 478, 824, 82, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+      g.appendChild(text(108, 510, '验算：' + m2 + ' 张桌可坐 2 + 2×' + m2 + ' = ' + (2 + 2 * m2) + ' 人，与 n=' + n2 + ' 一致。', '', { size: 14.8, weight: 800, fill: GREEN }));
+      g.appendChild(text(108, 538, '逆向求 m：把字母式看成方程，先减 2、再除以 2。', '', { size: 13.4, fill: '#0f766e' }));
+    }
+  }
+
+  /* S3 火车 */
+  function bracket(g, x1, x2, y, label, color, above) {
+    ln(g, x1, y, x2, y, { stroke: color, 'stroke-width': 1.6 });
+    ln(g, x1, y - 6, x1, y + 6, { stroke: color, 'stroke-width': 1.6 });
+    ln(g, x2, y - 6, x2, y + 6, { stroke: color, 'stroke-width': 1.6 });
+    g.appendChild(text((x1 + x2) / 2, above ? y - 10 : y + 22, label, '', { size: 14, weight: 800, anchor: 'middle', fill: color }));
+  }
+  function stepperBtn(g, x, y, w, label, ui, fill) {
+    return uiBtn(g, x, y, w, 32, label, { 'data-ui': ui }, { fill: fill || '#fff', fg: fill ? '#fff' : '#334155', stroke: fill ? 'none' : '#cbd5e1', size: 15 });
+  }
+  function drawS3(g) {
+    panelTitle(g, '活动 4：火车行程与分配律（教材 P64 例 5）');
+    stepperBtn(g, 88, 210, 40, '−', 'aminus');
+    g.appendChild(text(138, 232, 'a = ' + state.a + ' 小时', '', { size: 14.5, weight: 800, fill: '#1e40af' }));
+    stepperBtn(g, 250, 210, 40, '＋', 'aplus', BLUE);
+    stepperBtn(g, 330, 210, 40, '−', 'bminus');
+    g.appendChild(text(380, 232, 'b = ' + state.b + ' 小时', '', { size: 14.5, weight: 800, fill: '#9a3412' }));
+    stepperBtn(g, 492, 210, 40, '＋', 'bplus', ORANGE);
+    segBtn(g, 560, 210, 160, 32, '总时间法', 'way', '0', state.way === 0, { onFill: BLUE, size: 13 });
+    segBtn(g, 730, 210, 160, 32, '分段相加法', 'way', '1', state.way === 1, { onFill: PURPLE, size: 13 });
+
+    var x0 = 150, totalW = 720, unit = totalW / (state.a + state.b), x1 = x0 + state.a * unit, x2 = x0 + totalW, y = 330;
+    bracket(g, x0, x1, 286, 'a 小时', BLUE, true);
+    bracket(g, x1, x2, 286, 'b 小时', ORANGE, true);
+    ln(g, x0, y, x2, y, { stroke: '#0ea5e9', 'stroke-width': 3 });
+    [['甲站', x0], ['乙站', x1], ['丙站', x2]].forEach(function (p) {
+      g.appendChild(svgEl('circle', { cx: p[1], cy: y, r: 6, fill: '#0369a1' }));
+      g.appendChild(text(p[1], y + 30, p[0], '', { size: 15, weight: 800, anchor: 'middle', fill: INK }));
+    });
+    g.appendChild(text((x0 + x1) / 2, y - 12, '320a = ' + (320 * state.a) + ' km', '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#1e40af' }));
+    g.appendChild(text((x1 + x2) / 2, y - 12, '320b = ' + (320 * state.b) + ' km', '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#9a3412' }));
+    bracket(g, x0, x2, 392, 's = 320(a+b) = ' + (320 * (state.a + state.b)) + ' km', '#0f766e', false);
+
+    g.appendChild(mrect(88, 452, 824, 112, 12, 'bd-white', { fill: state.way === 0 ? '#eff6ff' : '#faf5ff', stroke: state.way === 0 ? '#bfdbfe' : '#ddd6fe' }));
+    if (state.way === 0) {
+      g.appendChild(text(108, 484, '思路一：先求总时间，再乘速度', '', { size: 14, weight: 800, fill: BLUE }));
+      g.appendChild(text(108, 514, '总时间 = a + b = ' + state.a + ' + ' + state.b + ' = ' + (state.a + state.b) + '（小时）', '', { size: 15, weight: 700, fill: '#334155' }));
+      g.appendChild(text(108, 544, 's = 320 × (a+b) = 320 × ' + (state.a + state.b) + ' = ' + (320 * (state.a + state.b)) + '（km）', '', { size: 16, weight: 800, fill: '#1e40af' }));
+    } else {
+      g.appendChild(text(108, 484, '思路二：分段求路程，再相加', '', { size: 14, weight: 800, fill: PURPLE }));
+      g.appendChild(text(108, 514, '甲→乙 320a = ' + (320 * state.a) + ' km；乙→丙 320b = ' + (320 * state.b) + ' km', '', { size: 15, weight: 700, fill: '#334155' }));
+      g.appendChild(text(108, 544, 's = 320a + 320b = ' + (320 * state.a) + ' + ' + (320 * state.b) + ' = ' + (320 * (state.a + state.b)) + '（km）', '', { size: 16, weight: 800, fill: '#5b21b6' }));
+    }
+  }
+
+  /* S4 行程逆用 */
+  var INV_CASES = [ { s: 2240, a: 3 }, { s: 1600, a: 2 }, { s: 2560, a: 4 } ];
+  function drawS4(g) {
+    panelTitle(g, '活动 5：行程逆用求 b（教材 P64 试一试）');
+    INV_CASES.forEach(function (c, i) {
+      segBtn(g, 88 + i * 268, 212, 252, 34, 's=' + c.s + '，a=' + c.a + ' 小时', 'invcase', String(i), state.inv === i, { onFill: GREEN, size: 13 });
+    });
+    var c = INV_CASES[state.inv], t = c.s / 320, b = t - c.a;
+    var x0 = 150, totalW = 720, unit = totalW / t, x1 = x0 + c.a * unit, x2 = x0 + totalW, y = 312;
+    bracket(g, x0, x1, 272, 'a = ' + c.a + ' 小时', BLUE, true);
+    bracket(g, x1, x2, 272, 'b = ? 小时', ORANGE, true);
+    ln(g, x0, y, x2, y, { stroke: '#0ea5e9', 'stroke-width': 3 });
+    [['甲站', x0], ['乙站', x1], ['丙站', x2]].forEach(function (p) {
+      g.appendChild(svgEl('circle', { cx: p[1], cy: y, r: 6, fill: '#0369a1' }));
+      g.appendChild(text(p[1], y + 28, p[0], '', { size: 15, weight: 800, anchor: 'middle', fill: INK }));
+    });
+    g.appendChild(text((x0 + x1) / 2, y - 12, '320a = ' + (320 * c.a) + ' km', '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#1e40af' }));
+    g.appendChild(text((x1 + x2) / 2, y - 12, '320b = ' + (320 * b) + ' km', '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#9a3412' }));
+    bracket(g, x0, x2, 372, 's = ' + c.s + ' km（已知）', '#0f766e', false);
+    g.appendChild(mrect(88, 408, 824, 160, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    var rows = [
+      '① 先求总时间：a + b = s ÷ 320 = ' + c.s + ' ÷ 320 = ' + t + '（小时）',
+      '② 再求乙到丙时间：b = ' + t + ' − ' + c.a + ' = ' + b + '（小时）',
+      '③ 验算：320 × (' + c.a + ' + ' + b + ') = 320 × ' + t + ' = ' + c.s + '（km）'
+    ];
+    rows.forEach(function (s, i) { g.appendChild(text(108, 440 + i * 34, s, '', { size: 15.2, weight: i === 1 ? 800 : 600, fill: i === 1 ? '#9a3412' : '#334155' })); });
+    g.appendChild(text(108, 548, '逆用关系式：b = s ÷ 320 − a；求出后必须代回原式验算。', '', { size: 13.6, weight: 800, fill: GREEN }));
+  }
+
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('5.1 用字母表示数 · 规律篇', '五年级上册 · 第五单元 · 教材第 63–64 页例 4–例 5（规律探究）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawS0(g); else if (state.step === 1) drawS1(g); else if (state.step === 2) drawS2(g); else if (state.step === 3) drawS3(g); else drawS4(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 625, data.expr, '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.3, 22.5));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step], rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    rr.appendChild(text(1270, 142, data.expr, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 63 页例 4（拼桌规律）与第 64 页例 5（行程数量关系）。第 60–62 页练习十一、第 65–67 页后续练习与 addl 内容保持课堂纸笔，不做练习闯关；P62 拓展提升（面积与年龄魔术）也不做互动。', 492, 'bd-text', 12.6, 18.2));
+  }
+  function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
+
+  var stepLabel = document.getElementById('step-label'), prevBtn = document.getElementById('step-prev'), nextBtn = document.getElementById('step-next'), checkBtn = document.getElementById('check-btn'), resetBtn = document.getElementById('reset'), readout = document.getElementById('readout');
+  var STEP_NAMES = ['步骤 1/5 · 拼桌数座位', '步骤 2/5 · 列表归纳', '步骤 3/5 · 正逆代入', '步骤 4/5 · 行程与分配律', '步骤 5/5 · 行程逆用'];
+  function syncControls() { stepLabel.textContent = STEP_NAMES[state.step]; prevBtn.disabled = state.step === 0; nextBtn.disabled = state.step === LAST; readout.textContent = '步骤 ' + (state.step + 1) + '/' + STEPS.length + ' · ' + STEPS[state.step].title; }
+  function gotoStep(i) { state.step = i; render(); }
+  function handleUi(ui, v) {
+    if (ui === 'mplus') { if (state.m < 8) state.m++; }
+    else if (ui === 'mminus') { if (state.m > 1) state.m--; }
+    else if (ui === 'mreset') state.m = 1;
+    else if (ui === 'colnext') { if (state.col < 5) state.col++; }
+    else if (ui === 'colreset') state.col = 0;
+    else if (ui === 'q2mode') state.q2 = Number(v);
+    else if (ui === 'mval') state.mv = Number(v);
+    else if (ui === 'nval') state.nv = Number(v);
+    else if (ui === 'aminus') { if (state.a > 1) state.a--; }
+    else if (ui === 'aplus') { if (state.a < 6) state.a++; }
+    else if (ui === 'bminus') { if (state.b > 1) state.b--; }
+    else if (ui === 'bplus') { if (state.b < 6) state.b++; }
+    else if (ui === 'way') state.way = Number(v);
+    else if (ui === 'invcase') state.inv = Number(v);
+    render();
+  }
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) { var i = Number(q.getAttribute('data-quizopt')), si = state.step; state.picks[si] = i; state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad'; render(); return; }
+    var col = e.target.closest('[data-col]');
+    if (col && state.step === 1) { state.col = Number(col.getAttribute('data-col')); render(); return; }
+    var u = e.target.closest('[data-ui]'); if (u) handleUi(u.getAttribute('data-ui'), u.getAttribute('data-v'));
+  });
+  scene.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt],[data-col]'); if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () { var si = state.step; if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; } state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad'; render(); readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。'; });
+  resetBtn.addEventListener('click', function () { state = freshState(); render(); readout.textContent = '已重置全部状态。'; });
+  document.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1); else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1); });
+  var backBtn = document.getElementById('back-btn');
+  try { var params = new URLSearchParams(location.search), back = params.get('back'); if (back) { backBtn.hidden = false; backBtn.addEventListener('click', function () { location.href = back; }); } } catch (err) {}
+  try { var hm = (location.hash || '').match(/s(\d)/); if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1)); } catch (err) {}
+  render();
+})();
+</script>
+</body>
+</html>
