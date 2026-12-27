@@ -772,7 +772,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div class="box explore"><div class="tag">探究</div><p style="text-indent:2em">从 <i>n</i> 个不同元素中取出 <i>m</i> 个元素的排列数 <span class=perm>A<sup><i>m</i></sup><sub><i>n</i></sub></span>（<i>m</i>≤<i>n</i>）是多少？</p></div>
 <p>可以先从特殊情况开始探究，例如求排列数 <span class=perm>A<sup>2</sup><sub><i>n</i></sub></span>．根据前面的求解经验，可以这样考虑：</p>
 <p>假定有排好顺序的两个空位，如图 6.2-3 所示，从 <i>n</i> 个不同元素中取出 2 个元素去填空，一个空位填上一个元素，每一种填法就得到一个排列；反之，任何一种排列总可以由这种填法得到．因此，所有不同填法的种数就是排列数 <span class=perm>A<sup>2</sup><sub><i>n</i></sub></span>．</p>
-<figure class="fig" style="float:right;width:34%;margin:.1em 0 .6em 1.4em"><img src="img/s622a.webp" alt="教材插图"><p class="figcap">图 6.2-3</p></figure>
+<figure class="fig" style="float:right;width:34%;margin:.1em 0 .6em 1.4em"><img src="img/s622a.svg" alt="教材插图"><p class="figcap">图 6.2-3</p></figure>
 <p>现在来计算有多少种填法．完成“填空”这件事可以分为两个步骤完成：</p>
 <p>第 1 步，填第 1 个位置的元素，可以从这 <i>n</i> 个不同元素中任选 1 个，有 <i>n</i> 种选法；</p>
 <p>第 2 步，填第 2 个位置的元素，可以从剩下的（<i>n</i>−1）个元素中任选 1 个，有（<i>n</i>−1）种选法．</p>
@@ -782,7 +782,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="eq" style="text-align:center;margin:.55em 0"><span class=perm>A<sup>3</sup><sub><i>n</i></sub></span>＝<span class=nw><i>n</i>（<i>n</i>−1）（<i>n</i>−2）</span>．</p>
 <p>一般地，求排列数 <span class=perm>A<sup><i>m</i></sup><sub><i>n</i></sub></span> 可以按依次填 <i>m</i> 个空位来考虑：</p>
 <p>假定有排好顺序的 <i>m</i> 个空位，如图 6.2-4 所示，从 <i>n</i> 个不同元素中取出 <i>m</i> 个元素去填空，一个空位填上一个元素，每一种填法就对应一个排列．因此，所有不同填法的种数就是排列数 <span class=perm>A<sup><i>m</i></sup><sub><i>n</i></sub></span>．</p>
-<figure class="fig" style="width:66%;margin:.7em auto .9em"><img src="img/s622b.webp" alt="教材插图"><p class="figcap">图 6.2-4</p></figure>
+<figure class="fig" style="width:66%;margin:.7em auto .9em"><img src="img/s622b.svg" alt="教材插图"><p class="figcap">图 6.2-4</p></figure>
 <p>填空可以分为 <i>m</i> 个步骤完成：</p>
 <p style="margin:.2em 0">第 1 步，从 <i>n</i> 个不同元素中任选 1 个填在第 1 位，有 <i>n</i> 种选法；</p>
 <p style="margin:.2em 0">第 2 步，从剩下的（<i>n</i>−1）个元素中任选 1 个填在第 2 位，有（<i>n</i>−1）种选法；</p>
@@ -817,12 +817,12 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <div style="text-align:center;margin:.85em 0"><span style="display:inline-block;border:1px solid #9dbdd8;background:#f1f7fc;padding:.34em 1.15em;border-radius:2px"><span class=perm>A<sup><i>m</i></sup><sub><i>n</i></sub></span>＝<span class="frac"><span class="fn"><i>n</i>！</span><span class="fd">（<i>n</i>−<i>m</i>）！</span></span>．</span></div>
 <div class="example"><p><span class="no">例 4</span><span class="stem">用 0～9 这 10 个数字，可以组成多少个没有重复数字的三位数？</span></p></div>
 <p class="sol"><span class="lead">分析：</span>在 0～9 这 10 个数字中，因为 0 不能在百位上，而其他 9 个数字可以在任意数位上，因此 0 是一个特殊的元素．一般地，我们可以从特殊元素的位置入手来考虑问题．</p>
-<figure class="fig" style="float:right;width:22%;margin:.1em 0 .6em 1.4em"><img src="img/s622c.webp" alt="教材插图"><p class="figcap">图 6.2-5</p></figure>
+<figure class="fig" style="float:right;width:22%;margin:.1em 0 .6em 1.4em"><img src="img/s622c.svg" alt="教材插图"><p class="figcap">图 6.2-5</p></figure>
 <p class="sol"><span class="lead">解法1：</span>如图 6.2-5 所示，由于三位数的百位上的数字不能是 0，所以可以分两步完成：第 1 步，确定百位上的数字，可以从 1～9 这 9 个数字中取出 1 个，有 <span class=perm>A<sup>1</sup><sub>9</sub></span>种取法；第 2 步，确定十位和个位上的数字，可以从剩下的 9 个数字中取出 2 个，有 <span class=perm>A<sup>2</sup><sub>9</sub></span>种取法．</p>
 <p>根据分步乘法计数原理，所求的三位数的个数为</p>
 <p class="eq" style="text-align:center;margin:.55em 0"><span class=perm>A<sup>1</sup><sub>9</sub></span>×<span class=perm>A<sup>2</sup><sub>9</sub></span>＝<span class=nw>9×9×8＝648</span>．</p>
 <p class="sol"><span class="lead">解法2：</span>如图 6.2-6 所示，符合条件的三位数可以分成三类：第 1 类，每一位数字都不是 0 的三位数，可以从 1～9 这 9 个数字中取出 3 个，有 <span class=perm>A<sup>3</sup><sub>9</sub></span> 种取法；第 2 类，个位上的数字是 0 的三位数，可以从剩下的 9 个数字中取出 2 个放在百位和十位，有 <span class=perm>A<sup>2</sup><sub>9</sub></span>种取法；第 3 类，十位上的数字是 0 的三位数，可以从剩下的 9 个数字中取出 2 个放在百位和个位，有 <span class=perm>A<sup>2</sup><sub>9</sub></span>种取法．</p>
-<figure class="fig" style="width:60%;margin:.7em auto .9em"><img src="img/s622d.webp" alt="教材插图"><p class="figcap">图 6.2-6</p></figure>
+<figure class="fig" style="width:60%;margin:.7em auto .9em"><img src="img/s622d.svg" alt="教材插图"><p class="figcap">图 6.2-6</p></figure>
 <p>根据分类加法计数原理，所求三位数的个数为</p>
 <p class="eq" style="text-align:center;margin:.55em 0"><span class=perm>A<sup>3</sup><sub>9</sub></span>＋<span class=perm>A<sup>2</sup><sub>9</sub></span>＋<span class=perm>A<sup>2</sup><sub>9</sub></span>＝<span class=nw>9×8×7＋9×8＋9×8＝648</span>．</p>
 <p class="sol"><span class="lead">解法3：</span>从 0～9 这 10 个数字中选取 3 个的排列数为 <span class=perm>A<sup class=w>3</sup><sub>10</sub></span>，其中 0 在百位上的排列数为 <span class=perm>A<sup>2</sup><sub>9</sub></span>，它们的差就是用这 10 个数组成的没有重复数字的三位数的个数，即所求三位数的个数为</p>
