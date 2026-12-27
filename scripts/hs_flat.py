@@ -52,8 +52,12 @@ FIX = {
     "\u1f46": "(",
     "\u1f4a": ",",
     "\u1f47": ")",
-    "\u0102": "\u0100",          # Ă/Ā：7.3-8 共轭复数标注「Z̄Ā」里的 Ā
 }
+
+# 同一个坏码位 Ă：第 7 章 7.3-8 的共轭标注里它是 A 上的横杠（Ā），第 8 章所有立体图标注里
+# 它是顶点撇号（A′ B′ D′）。按图名区分——只有 h738 是横杠。
+PRIME = "\u2032"
+BAR_IN = {"h738.png"}
 
 # 书版字体（FZSSJW/CID）里的全角括号与逗号在 ToUnicode 里是**空格**，位置留着、字没了：
 # 第 7 章 4 个「Z(…)」标注就丢成了「Z₁ 4 3」。这里按原件 origin 逐条补回（坐标实测，
@@ -426,18 +430,31 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
                 continue                    # 整行判，别让「６．２」「１６」散片漏回来
             seen = [s for s in ln2["spans"] if s["text"].strip()]
             big = [s for s in seen if s["size"] > 14]
-            if big and re.match(r"^[（）０-９．]+$", line_all.strip()):
-                # 图里的大号全角编号「（１）」：PK748 造字报出来的 bbox 是实际的 2.7 倍左右，
+            pure = bool(re.fullmatch(r"[\s\u3000（）()0-9０-９．·\ue000-\uf8ff]{1,80}", line_all))
+            if (big or pure) and pure and re.search(r"[0-9０-９]", line_all):
+                # 子图编号「（１）」：PK748 造字报出来的 bbox 是实际的 2.7 倍左右，
                 # 拿 f6221a / f6320 两张旧图逐像素量反推（都落在 13.0×7.33pt），
                 # 所以字号取 bbox 高的 0.32、基线取 bbox 底往上 0.30、宽度按每字 13/3 pt 钉死。
-                u = fitz.Rect(min(s["bbox"][0] for s in big), min(s["bbox"][1] for s in big),
-                              max(s["bbox"][2] for s in big), max(s["bbox"][3] for s in big))
-                lfs = 0.32 * u.height       # 见下：PK748 造字的 bbox 虚高约 2.7 倍，量旧图反推
-                nn = len(line_all.strip())
-                txt.append('<text x="%.2f" y="%.2f" font-size="%.2f" font-family="%s"'
-                           ' textLength="%.2f" lengthAdjust="spacingAndGlyphs" fill="#%06x">%s</text>'
-                           % (u.x0, u.y1 - 0.30 * u.height, lfs, CJK, 13.0 * nn / 3.0,
-                              (big[0].get("color") or 0), line_all.strip()))
+                # 一行里常并排好几组（「（１）（２）（３）」中间是大幅字距），按 x 间距拆开各写各的。
+                grp, last_x = [], None
+                for s in sorted(seen, key=lambda z: z["bbox"][0]):
+                    if last_x is not None and s["bbox"][0] - last_x > 6:
+                        grp.append([])
+                    if not grp:
+                        grp.append([])
+                    grp[-1].append(s)
+                    last_x = s["bbox"][2]
+                for g in grp:
+                    gtext = "".join(s["text"] for s in g).strip()
+                    if not gtext:
+                        continue
+                    gh = max(s["bbox"][3] for s in g) - min(s["bbox"][1] for s in g)
+                    nn = len(re.sub(r"[\s\ue000-\uf8ff]", "", gtext))
+                    txt.append('<text x="%.2f" y="%.2f" font-size="%.2f" font-family="%s"'
+                               ' textLength="%.2f" lengthAdjust="spacingAndGlyphs" fill="#%06x">%s</text>'
+                               % (min(s["bbox"][0] for s in g),
+                                  max(s["bbox"][3] for s in g) - 0.34 * gh, 0.45 * gh, CJK,
+                                  5.8 * nn, (g[0].get("color") or 0), gtext))
                 continue
             d = ln2.get("dir", (1, 0))
             ang = math.degrees(math.atan2(d[1], d[0]))
@@ -466,6 +483,10 @@ def rip(page, rect, pad=6, clean=False, label="", old=""):
                     if ch in t:
                         t = t.replace(ch, rep)
                         fixed += "%s→%s" % (ch, rep)
+                if "\u0102" in t:
+                    rep = "\u0100" if old in BAR_IN else PRIME
+                    t = t.replace("\u0102", rep)
+                    fixed += "\\u0102→%s" % rep
                 if fixed:
                     print("   修字 %s: %s %r" % (old, fixed, t))
                 cn = any("\u4e00" <= ch <= "\u9fff" for ch in t)
