@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import html
+import math
 import re
 import sys
 from pathlib import Path
@@ -46,6 +47,185 @@ def tgrid(rows, cls="t45a t45g", nhead=1):
             cells = ("<th>%s</th>" % rw[0]) + "".join("<td>%s</td>" % c2 for c2 in rw[1:])
         body.append("<tr>%s</tr>" % cells)
     return '<table class="ntab %s">%s</table>' % (cls, "".join(body))
+
+# ── 可动示意图（D-607）：图 8.5-6 门扇转动／硬纸板绕 DC 转动 ──────────────
+# 原文两处「观察」都靠「无论转到什么位置，转动的一边总与固定的一边平行」成立，
+# 静态图看不出「始终」。这里换成两根滑杆驱动的 SVG：斜二测（X＝x+0.45z，
+# Y＝−(y+0.315z)，前脸保持真形、深度轴朝右上），默认态由 Python 先算好写进标记，
+# JS 只负责拖动时改写属性——没有 JS 也能看到正确的初始画面，打印时滑杆隐藏。
+# 画法全用 SVG 呈现属性（fill/stroke 直接写属性），MuPDF Story 不认类选择器，
+# 靠 CSS 就没法目检。
+_856KX, _856KY = 0.55, 0.40
+_856W, _856H = 1.0, 2.0                  # 门洞宽、高
+_856B, _856Z, _856LW = 1.15, 0.45, 1.5   # 纸板宽、DC 离桌前沿、DC 长
+_856T0, _856P0 = 45.0, 55.0              # 默认：门开 45°、纸板抬 55°
+_856_WALL = 'fill="#f4efe4" stroke="#b6a893" stroke-width="1.2"'
+_856_HOLE = 'fill="#ded6c7" stroke="#a89a84" stroke-width="1.2"'
+_856_LEAF = 'fill="#fcfcfd" stroke="#7f8792" stroke-width="1.4"'
+_856_HINGE = 'fill="none" stroke="#c2185b" stroke-width="2.8" stroke-linecap="round"'
+_856_VEC = 'stroke="#c2185b" stroke-width="2.8" stroke-linecap="round"'
+_856_ARC = 'fill="none" stroke="#8fa3b5" stroke-width="1.2" stroke-dasharray="5 4"'
+_856_TABLE = 'fill="#dcae72" stroke="#b98a4e" stroke-width="1.2"'
+_856_EDGE = 'fill="#c79a61" stroke="#b98a4e" stroke-width="1.2"'
+_856_CARD = 'fill="#bfe3f2" stroke="#4a90b8" stroke-width="1.4"'
+_856_TXT = 'font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#333"'
+
+
+def _pr856(x, y, z, g):
+    return (g["ox"] + g["s"] * (x + _856KX * z), g["oy"] - g["s"] * (y + _856KY * z))
+
+
+def _s856(x, y, z, g):
+    a = _pr856(x, y, z, g)
+    return "%.1f,%.1f" % a
+
+
+def _poly856(pts, g, style, pid=""):
+    d = ' id="%s"' % pid if pid else ""
+    return '<polygon%s %s points="%s"/>' % (d, style, " ".join(_s856(*p, g) for p in pts))
+
+
+def _line856(a, b, g, style, pid=""):
+    d = ' id="%s"' % pid if pid else ""
+    p, q = _pr856(*a, g), _pr856(*b, g)
+    return ('<line%s %s x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>'
+            % (d, style, p[0], p[1], q[0], q[1]))
+
+
+def _arc856(pts, g, pid):
+    return '<path id="%s" %s d="M%s"/>' % (
+        pid, _856_ARC, " L".join(_s856(*p, g) for p in pts))
+
+
+def _txt856(i, x, y, z, g, dx, dy, s):
+    a = _pr856(x, y, z, g)
+    return ('<text id="%s" %s x="%.1f" y="%.1f">%s</text>'
+            % (i, _856_TXT, a[0] + dx, a[1] + dy, s))
+
+
+def _fit856(pts, w, h, pad=16):
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    s = min((w - 2 * pad) / (max(xs) - min(xs)), (h - 2 * pad) / (max(ys) - min(ys)))
+    return dict(s=s, ox=pad - min(xs) * s, oy=pad - min(ys) * s, w=w, h=h)
+
+
+def _door856(deg):
+    t = math.radians(deg)
+    cx, cz = _856W * math.cos(t), _856W * math.sin(t)
+    pts = [(x, y, 0) for x in (-0.9, 1.9) for y in (0, 2.5)]
+    pts += [(0, 0, 0), (cx, 0, cz), (cx, _856H, cz), (0, _856H, 0)]
+    return pts
+
+
+def _board856(deg):
+    t = math.radians(deg)
+    ay, az = _856B * math.sin(t), _856Z + _856B * math.cos(t)
+    pts = [(x, 0, z) for x in (-0.45, 2.25) for z in (-0.45, 1.75)]
+    pts += [(0, ay, az), (_856LW, ay, az), (_856LW, 0, _856Z), (0, 0, _856Z)]
+    return pts
+
+
+def fig856():
+    """图 8.5-6：门扇转动（1）＋ 硬纸板绕 DC 转动（2），两根滑杆的可动 SVG。"""
+    raw_a = [_pr856(*p, dict(s=1, ox=0, oy=0)) for d in (0, _856T0, 100) for p in _door856(d)]
+    raw_b = [_pr856(*p, dict(s=1, ox=0, oy=0)) for d in (0, _856P0, 80) for p in _board856(d)]
+    GA = _fit856(raw_a, 360, 300)
+    GB = _fit856(raw_b, 330, 220)
+    th, ph = math.radians(_856T0), math.radians(_856P0)
+    cx, cz = _856W * math.cos(th), _856W * math.sin(th)
+    ay, az = _856B * math.sin(ph), _856Z + _856B * math.cos(ph)
+    swing_a = [(_856W * math.cos(th * i / 24), 0.0, _856W * math.sin(th * i / 24))
+               for i in range(25)]
+    swing_b = [(0.0, _856B * math.sin(ph * i / 24), _856Z + _856B * math.cos(ph * i / 24))
+               for i in range(25)]
+    h = [
+        '<div class="i3d i3d-856">',
+        '<figure class="i3d-f">',
+        '<svg viewBox="0 0 360 300" width="360" height="300" role="img" '
+        'aria-label="门扇绕门轴转动，转动的一边始终与墙面平行">',
+        _poly856([(-0.9, 0, 0), (1.9, 0, 0), (1.9, 2.5, 0), (-0.9, 2.5, 0)], GA, _856_WALL),
+        _poly856([(0, 0, 0), (_856W, 0, 0), (_856W, _856H, 0), (0, _856H, 0)], GA, _856_HOLE),
+        _poly856([(0, 0, 0), (cx, 0, cz), (cx, _856H, cz), (0, _856H, 0)], GA, _856_LEAF, "i856-leaf"),
+        _line856((0, 0, 0), (0, _856H, 0), GA, _856_HINGE),
+        _line856((cx, 0, cz), (cx, _856H, cz), GA, _856_VEC, "i856-free"),
+        _arc856(swing_a, GA, "i856-arc"),
+        _txt856("i856-twall", -0.86, 2.3, 0, GA, 3, 0, "墙"),
+        _txt856("i856-thinge", 0, 2.06, 0, GA, 9, -8, "门轴"),
+        "</svg>",
+        '<p class="i3d-cap">（1）</p>',
+        '<input type="range" id="i856-ra" min="0" max="100" value="%d" step="1" '
+        'aria-label="门扇转动角度">' % int(_856T0),
+        '<p class="i3d-tip">拖动滑杆：门扇绕一边转动</p>',
+        "</figure>",
+        '<figure class="i3d-f">',
+        '<svg viewBox="0 0 330 220" width="330" height="220" role="img" '
+        'aria-label="矩形硬纸板绕 DC 转动，对边 AB 始终与桌面平行">',
+        _poly856([(-0.45, 0, -0.45), (2.25, 0, -0.45), (2.25, 0, 1.75), (-0.45, 0, 1.75)],
+                 GB, _856_TABLE),
+        _poly856([(-0.45, 0, -0.45), (2.25, 0, -0.45), (2.25, -0.13, -0.45),
+                  (-0.45, -0.13, -0.45)], GB, _856_EDGE),
+        _line856((0, 0, _856Z), (_856LW, 0, _856Z), GB, _856_HINGE),
+        _poly856([(0, ay, az), (_856LW, ay, az), (_856LW, 0, _856Z), (0, 0, _856Z)],
+                 GB, _856_CARD, "i856-card"),
+        _line856((0, ay, az), (_856LW, ay, az), GB, _856_VEC, "i856-freeb"),
+        _arc856(swing_b, GB, "i856-arcb"),
+        _txt856("i856-la", 0, ay, az, GB, -14, -6, "A"),
+        _txt856("i856-lb", _856LW, ay, az, GB, 7, -6, "B"),
+        _txt856("i856-ld", 0, 0, _856Z, GB, -18, 7, "D"),
+        _txt856("i856-lc", _856LW, 0, _856Z, GB, 7, 9, "C"),
+        "</svg>",
+        '<p class="i3d-cap">（2）</p>',
+        '<input type="range" id="i856-rb" min="0" max="80" value="%d" step="1" '
+        'aria-label="硬纸板抬起角度">' % int(_856P0),
+        '<p class="i3d-tip">拖动滑杆：硬纸板绕边 DC 转动</p>',
+        "</figure>", "</div>",
+        '<p class="figcap" style="text-indent:0">图 8.5-6</p>',
+    ]
+    return "".join(h) + _JS856 % (GA["s"], GA["ox"], GA["oy"], GB["s"], GB["ox"], GB["oy"])
+
+
+_JS856 = """
+<script>
+(function(){
+  var KX=0.55,KY=0.40;
+  var GA={s:%.4f,ox:%.2f,oy:%.2f},GB={s:%.4f,ox:%.2f,oy:%.2f};
+  var W=1,H=2,B=1.15,Z=0.45,LW=1.5;
+  function pr(x,y,z,g){return [g.ox+g.s*(x+KX*z),g.oy-g.s*(y+KY*z)];}
+  function P(a,g){var q=[],i,r;for(i=0;i<a.length;i++){r=pr(a[i][0],a[i][1],a[i][2],g);
+    q.push(r[0].toFixed(1)+','+r[1].toFixed(1));}return q.join(' ');}
+  function el(i){return document.getElementById(i);}
+  function setLine(i,p,q){var e=el(i);if(!e)return;
+    e.setAttribute('x1',p[0].toFixed(1));e.setAttribute('y1',p[1].toFixed(1));
+    e.setAttribute('x2',q[0].toFixed(1));e.setAttribute('y2',q[1].toFixed(1));}
+  function setTxt(i,p,dx,dy){var e=el(i);if(!e)return;
+    e.setAttribute('x',(p[0]+dx).toFixed(1));e.setAttribute('y',(p[1]+dy).toFixed(1));}
+  function arcD(f,n){var d='M',i,q;for(i=0;i<=n;i++){q=f(i);
+    d+=(i?'L':'')+q[0].toFixed(1)+' '+q[1].toFixed(1);}return d;}
+  function door(deg){
+    var t=deg*Math.PI/180,cx=W*Math.cos(t),cz=W*Math.sin(t),e=el('i856-leaf');
+    if(e)e.setAttribute('points',P([[0,0,0],[cx,0,cz],[cx,H,cz],[0,H,0]],GA));
+    setLine('i856-free',pr(cx,0,cz,GA),pr(cx,H,cz,GA));
+    e=el('i856-arc');
+    if(e)e.setAttribute('d',arcD(function(i){
+      return pr(W*Math.cos(t*i/24),0,W*Math.sin(t*i/24),GA);},24));
+  }
+  function board(deg){
+    var t=deg*Math.PI/180,ay=B*Math.sin(t),az=Z+B*Math.cos(t),e=el('i856-card');
+    if(e)e.setAttribute('points',P([[0,ay,az],[LW,ay,az],[LW,0,Z],[0,0,Z]],GB));
+    setLine('i856-freeb',pr(0,ay,az,GB),pr(LW,ay,az,GB));
+    setTxt('i856-la',pr(0,ay,az,GB),-14,-6);
+    setTxt('i856-lb',pr(LW,ay,az,GB),7,-6);
+    e=el('i856-arcb');
+    if(e)e.setAttribute('d',arcD(function(i){
+      return pr(0,B*Math.sin(t*i/24),Z+B*Math.cos(t*i/24),GB);},24));
+  }
+  var a=el('i856-ra'),b=el('i856-rb');
+  if(a){a.addEventListener('input',function(){door(+this.value);});door(+a.value);}
+  if(b){b.addEventListener('input',function(){board(+this.value);});board(+b.value);}
+})();
+</script>
+"""
 
 # ── A 类图换 SVG ────────────────────────────────────────────────────────────
 # 键 = fig_html 里的裁图名（页面 img 的 src 就是它），值 = 同目录下的 SVG。
@@ -5841,9 +6021,9 @@ def _reshape_85(blocks):
     out.append('<div class="box observe"><div class="tag">观察</div>')
     out.append('<p>如图8.5-6（1），门扇的两边是平行的．当门扇绕着一边转动时，另一边与墙面'
                '有公共点吗？此时门扇转动的一边与墙面平行吗？</p>')
-    inband(143, 100, 224, 470, 384, "s85-6.webp", (234, 244, 251), None, 640)
-    subrow(("（1）", "（2）"))
-    out.append('<p class="figcap" style="text-indent:0">图 8.5-6</p>')
+    # 图 8.5-6 原是一张 640px 宽的位图（左右两格：门扇、硬纸板），静态图没法说明
+    # 「无论转到什么位置」；换成两根滑杆驱动的可动 SVG（D-607，生成器见 fig856）。
+    out.append(fig856())
     out.append(f'<p>如图8.5-6（2），将一块矩形硬纸板{it("ABCD")}平放在桌面上，把这块'
                f'纸板绕边{it("DC")}转动．在转动的过程中（{it("AB")}离开桌面），'
                f'{it("DC")}的对边{it("AB")}与桌面有公共点吗？边{it("AB")}与桌面平行吗？'

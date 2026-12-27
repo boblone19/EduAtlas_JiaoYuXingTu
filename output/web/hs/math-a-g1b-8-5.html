@@ -619,6 +619,19 @@ table.ntab.t45q{width:auto;margin:8px auto}
 table.ntab.t45q th,table.ntab.t45q td{padding:3px 10px;font-size:.95em;text-align:center;
   min-width:62px;white-space:nowrap}
 table.ntab.t45q,table.ntab.t45q th,table.ntab.t45q td{border:1px solid #b9c6d4}
+/* 表格截图搬真 table（D-597）：行首也是表头（首列浅底），多列表要压窄 */
+table.ntab.t45g th{background:#eaf2f8;font-weight:400;vertical-align:middle}
+table.ntab.t45d{font-size:12.5px}
+table.ntab.t45d th,table.ntab.t45d td{padding:3px 4px;min-width:0}
+/* 表 4.2-3 / 4.4-2 性质表（D-597）：首列项目列窄、图象格嵌 SVG、整行文字说明跨两列 */
+table.ntab.tp{width:100%;max-width:420px;table-layout:fixed;margin:6px 0 10px;
+  font-size:13.5px;line-height:1.55}
+table.ntab.tp th,table.ntab.tp td{padding:4px 6px;text-align:center;vertical-align:middle;
+  border:1px solid #b9c6d4}
+table.ntab.tp th{background:#eaf2f8;font-weight:400;white-space:nowrap;overflow:hidden}
+table.ntab.tp th.rowh{width:34px;white-space:normal;padding:4px 2px;line-height:1.15}
+table.ntab.tp td.tl{text-align:left}
+table.ntab.tp img{display:block;margin:1px auto;width:100%;max-width:150px;height:auto}
 
 /* 5.1 批：页边绕排小图、归纳蓝字、特殊角双向填空表 */
 figure.fig.lft{float:left;width:18%;margin:2px 20px 6px 0;clear:none}
@@ -724,6 +737,19 @@ span.sys .br{font-size:3.7em;line-height:0;align-self:center;display:flex;align-
 /* 事件的对立（上划线）：行内文字的上划线直接用 text-decoration 画，
    比 .ovl 的 ::after 稳（后者在带下标的组合符号上会左右偏移）。 */
 span.bar{text-decoration:overline;text-decoration-thickness:1px}
+
+/* 可动示意图（D-607）：图 8.5-6 门扇转动／硬纸板绕 DC 转动。
+   图形自身的颜色全部写在 SVG 呈现属性里，这里只管版式与滑杆；打印时藏掉滑杆，
+   留下的是默认角度那一帧，与原图版面接近。 */
+div.i3d{display:flex;gap:14px;justify-content:space-around;align-items:flex-end;
+  flex-wrap:wrap;margin:12px 0 2px}
+div.i3d figure.i3d-f{margin:0;text-align:center;flex:0 0 auto}
+div.i3d svg{display:block;width:100%;max-width:340px;height:auto}
+div.i3d p.i3d-cap{margin:2px 0 0;font-size:.9em;color:#5b6b7b}
+div.i3d p.i3d-tip{margin:4px 0 0;font-size:.82em;color:#6b7a89}
+div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px auto 0;
+  accent-color:#2f7ec4}
+@media print{div.i3d input[type=range],div.i3d p.i3d-tip{display:none}}
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · 必修第二册</span>
 <span style="color:#c9c9d0">/</span><span>第八章 立体几何初步</span>
@@ -832,9 +858,47 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p>怎样判定直线与平面平行呢？根据定义，判定直线与平面是否平行，只需判定直线与平面有没有公共点．但是，直线是无限延伸的，平面是无限延展的，如何保证直线与平面没有公共点呢？</p>
 <div class="box observe"><div class="tag">观察</div>
 <p>如图8.5-6（1），门扇的两边是平行的．当门扇绕着一边转动时，另一边与墙面有公共点吗？此时门扇转动的一边与墙面平行吗？</p>
-<figure class="fig in"><img src="img/s85-6.webp" style="width:599px" alt="教材插图"></figure>
-<p class="subrow"><span>（1）</span><span>（2）</span></p>
-<p class="figcap" style="text-indent:0">图 8.5-6</p>
+<div class="i3d i3d-856"><figure class="i3d-f"><svg viewBox="0 0 360 300" width="360" height="300" role="img" aria-label="门扇绕门轴转动，转动的一边始终与墙面平行"><polygon fill="#f4efe4" stroke="#b6a893" stroke-width="1.2" points="16.0,284.0 316.2,284.0 316.2,16.0 16.0,16.0"/><polygon fill="#ded6c7" stroke="#a89a84" stroke-width="1.2" points="112.5,284.0 219.7,284.0 219.7,69.6 112.5,69.6"/><polygon id="i856-leaf" fill="#fcfcfd" stroke="#7f8792" stroke-width="1.4" points="112.5,284.0 230.0,253.7 230.0,39.3 112.5,69.6"/><line fill="none" stroke="#c2185b" stroke-width="2.8" stroke-linecap="round" x1="112.5" y1="284.0" x2="112.5" y2="69.6"/><line id="i856-free" stroke="#c2185b" stroke-width="2.8" stroke-linecap="round" x1="230.0" y1="253.7" x2="230.0" y2="39.3"/><path id="i856-arc" fill="none" stroke="#8fa3b5" stroke-width="1.2" stroke-dasharray="5 4" d="M219.7,284.0 L221.6,282.6 L223.3,281.2 L224.9,279.8 L226.5,278.4 L227.9,277.0 L229.1,275.6 L230.3,274.3 L231.3,272.9 L232.2,271.6 L232.9,270.2 L233.6,268.9 L234.1,267.6 L234.5,266.3 L234.7,265.0 L234.8,263.8 L234.8,262.6 L234.6,261.4 L234.4,260.2 L234.0,259.0 L233.4,257.9 L232.8,256.8 L232.0,255.7 L231.0,254.7 L230.0,253.7"/><text id="i856-twall" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#333" x="23.3" y="37.4">墙</text><text id="i856-thinge" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#333" x="121.5" y="55.2">门轴</text></svg><p class="i3d-cap">（1）</p><input type="range" id="i856-ra" min="0" max="100" value="45" step="1" aria-label="门扇转动角度"><p class="i3d-tip">拖动滑杆：门扇绕一边转动</p></figure><figure class="i3d-f"><svg viewBox="0 0 330 220" width="330" height="220" role="img" aria-label="矩形硬纸板绕 DC 转动，对边 AB 始终与桌面平行"><polygon fill="#dcae72" stroke="#b98a4e" stroke-width="1.2" points="16.0,135.8 221.8,135.8 314.0,68.8 108.2,68.8"/><polygon fill="#c79a61" stroke="#b98a4e" stroke-width="1.2" points="16.0,135.8 221.8,135.8 221.8,145.7 16.0,145.7"/><line fill="none" stroke="#c2185b" stroke-width="2.8" stroke-linecap="round" x1="88.0" y1="108.4" x2="202.3" y2="108.4"/><polygon id="i856-card" fill="#bfe3f2" stroke="#4a90b8" stroke-width="1.4" points="115.7,16.5 230.0,16.5 202.3,108.4 88.0,108.4"/><line id="i856-freeb" stroke="#c2185b" stroke-width="2.8" stroke-linecap="round" x1="115.7" y1="16.5" x2="230.0" y2="16.5"/><path id="i856-arcb" fill="none" stroke="#8fa3b5" stroke-width="1.2" stroke-dasharray="5 4" d="M136.2,73.3 L136.2,69.9 L136.1,66.5 L135.9,63.1 L135.6,59.8 L135.3,56.6 L134.8,53.5 L134.4,50.5 L133.8,47.6 L133.1,44.7 L132.4,42.0 L131.6,39.4 L130.8,36.8 L129.9,34.4 L128.9,32.1 L127.8,30.0 L126.7,27.9 L125.5,26.0 L124.3,24.3 L123.0,22.6 L121.6,21.1 L120.2,19.7 L118.7,18.5 L117.2,17.4 L115.7,16.5"/><text id="i856-la" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#333" x="101.7" y="10.5">A</text><text id="i856-lb" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#333" x="237.0" y="10.5">B</text><text id="i856-ld" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#333" x="70.0" y="115.4">D</text><text id="i856-lc" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#333" x="209.3" y="117.4">C</text></svg><p class="i3d-cap">（2）</p><input type="range" id="i856-rb" min="0" max="80" value="55" step="1" aria-label="硬纸板抬起角度"><p class="i3d-tip">拖动滑杆：硬纸板绕边 DC 转动</p></figure></div><p class="figcap" style="text-indent:0">图 8.5-6</p>
+<script>
+(function(){
+  var KX=0.55,KY=0.40;
+  var GA={s:107.2000,ox:112.48,oy:284.00},GB={s:76.2148,ox:69.16,oy:122.12};
+  var W=1,H=2,B=1.15,Z=0.45,LW=1.5;
+  function pr(x,y,z,g){return [g.ox+g.s*(x+KX*z),g.oy-g.s*(y+KY*z)];}
+  function P(a,g){var q=[],i,r;for(i=0;i<a.length;i++){r=pr(a[i][0],a[i][1],a[i][2],g);
+    q.push(r[0].toFixed(1)+','+r[1].toFixed(1));}return q.join(' ');}
+  function el(i){return document.getElementById(i);}
+  function setLine(i,p,q){var e=el(i);if(!e)return;
+    e.setAttribute('x1',p[0].toFixed(1));e.setAttribute('y1',p[1].toFixed(1));
+    e.setAttribute('x2',q[0].toFixed(1));e.setAttribute('y2',q[1].toFixed(1));}
+  function setTxt(i,p,dx,dy){var e=el(i);if(!e)return;
+    e.setAttribute('x',(p[0]+dx).toFixed(1));e.setAttribute('y',(p[1]+dy).toFixed(1));}
+  function arcD(f,n){var d='M',i,q;for(i=0;i<=n;i++){q=f(i);
+    d+=(i?'L':'')+q[0].toFixed(1)+' '+q[1].toFixed(1);}return d;}
+  function door(deg){
+    var t=deg*Math.PI/180,cx=W*Math.cos(t),cz=W*Math.sin(t),e=el('i856-leaf');
+    if(e)e.setAttribute('points',P([[0,0,0],[cx,0,cz],[cx,H,cz],[0,H,0]],GA));
+    setLine('i856-free',pr(cx,0,cz,GA),pr(cx,H,cz,GA));
+    e=el('i856-arc');
+    if(e)e.setAttribute('d',arcD(function(i){
+      return pr(W*Math.cos(t*i/24),0,W*Math.sin(t*i/24),GA);},24));
+  }
+  function board(deg){
+    var t=deg*Math.PI/180,ay=B*Math.sin(t),az=Z+B*Math.cos(t),e=el('i856-card');
+    if(e)e.setAttribute('points',P([[0,ay,az],[LW,ay,az],[LW,0,Z],[0,0,Z]],GB));
+    setLine('i856-freeb',pr(0,ay,az,GB),pr(LW,ay,az,GB));
+    setTxt('i856-la',pr(0,ay,az,GB),-14,-6);
+    setTxt('i856-lb',pr(LW,ay,az,GB),7,-6);
+    e=el('i856-arcb');
+    if(e)e.setAttribute('d',arcD(function(i){
+      return pr(0,B*Math.sin(t*i/24),Z+B*Math.cos(t*i/24),GB);},24));
+  }
+  var a=el('i856-ra'),b=el('i856-rb');
+  if(a){a.addEventListener('input',function(){door(+this.value);});door(+a.value);}
+  if(b){b.addEventListener('input',function(){board(+this.value);});board(+b.value);}
+})();
+</script>
+
 <p>如图8.5-6（2），将一块矩形硬纸板<i>ABCD</i>平放在桌面上，把这块纸板绕边<i>DC</i>转动．在转动的过程中（<i>AB</i>离开桌面），<i>DC</i>的对边<i>AB</i>与桌面有公共点吗？边<i>AB</i>与桌面平行吗？</p>
 </div>
 <p>可以发现，无论门扇转动到什么位置，因为转动的一边与固定的一边总是平行的，所以它与墙面是平行的；硬纸板的边<i>AB</i>与<i>DC</i>平行，只要边<i>DC</i>紧贴着桌面，边<i>AB</i>转动时就不可能与桌面有公共点，所以它与桌面平行．</p>
