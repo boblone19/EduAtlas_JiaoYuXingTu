@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>复式条形统计图互动课件（四下 8.2）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 220px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .bar-hit { cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">复</span>
+    <h1>复式条形统计图</h1>
+    <span class="sub">四年级下册 · 第八单元 平均数与条形统计图 · 教材第 91–93 页（例 3 探究；做一做与练习二十三保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 8.2</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap"><div id="stage"></div></main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 两幅单式合成复式</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group"><button type="button" class="btn primary" id="check-btn">核对本题</button></div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '复式条形统计图互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {}); scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb', PURPLE = '#7c3aed', GRID = '#dbe4ee', AXIS = '#94a3b8';
+  /* 教材例3 配色：城镇棕、农村绿 */
+  var TOWN = '#d8c3a5', TOWN_S = '#b08968', TOWN_T = '#7c5a34';
+  var RURAL = '#bfe3a0', RURAL_S = '#7cb342', RURAL_T = '#4d7c0f';
+  /* 生活中的数学：出口蓝、进口浅白 */
+  var EX_C = '#7fc7e8', EX_S = '#3b93c4', IM_C = '#eef4f8', IM_S = '#9fb6c4';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str; return t;
+  }
+  function measureW(s, size) { var c = document.createElement('canvas').getContext('2d'); c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif'; return c.measureText(s).width; }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) { var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch; }
+    if (line) out.push(line); return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var g = svgEl('g', {});
+    wrapText(str, maxW, size || 15).forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) { if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';'; else at[k] = extra[k]; }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) { var g = svgEl('g', {}); g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' })); return g; }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title')); if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g); return g;
+  }
+  function rightCard() { var g = card(980, 20, 580, 840); view.appendChild(g); return g; }
+  function ln(g, x1, y1, x2, y2, a) { return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, a || {}))); }
+  function panelTitle(g, s) { g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#0f172a' })); }
+
+  function freshState() {
+    return { step: 0, merge: false, done: 2, y2: 0, y3: 0, picks: [null,null,null,null], fbs: [null,null,null,null] };
+  }
+  var state = freshState();
+  var LAST = 3;
+  var YEARS = ['1980', '1990', '2000', '2010', '2020'];
+  var TOWN_V = [21, 27, 35, 46, 55];
+  var RURAL_V = [58, 54, 49, 43, 38];
+  var TRADE = [
+    { y: '2017', ex: 153309, im: 124790 }, { y: '2018', ex: 164129, im: 140881 },
+    { y: '2019', ex: 172374, im: 143254 }, { y: '2020', ex: 179279, im: 142936 },
+    { y: '2021', ex: 217287, im: 173634 }
+  ];
+  var STEPS = [
+    { title: '活动 1 · 两幅单式图合成一幅复式图', pill: '同一组年份，城镇与农村两根直条并排，配图例', page: '教材第 91 页 例 3',
+      desc: '某地区城乡人口统计表（单位：万人）：1980—2020 年城镇人口为 21、27、35、46、55，农村人口为 58、54、49、43、38。先分别画成两幅单式条形统计图，比较时要来回看。为便于比较，把两幅图合成一幅复式条形统计图：每个年份画两根直条，棕色表示城镇、绿色表示农村，并用图例说明。点上方按钮切换“两幅单式图 / 一幅复式图”。',
+      tips: '切换单式与复式，观察图例和每组两根直条。', expr: '复式图：每组两根、图例区分、便于比较', ruleTitle: '复式条形统计图的组成',
+      rule: '复式条形统计图用两种（或多种）不同颜色/底纹的直条表示两组数据，必须有图例说明；同一类别（年份）的两根直条并排，便于比较。' },
+    { title: '活动 2 · 补全复式条形统计图', pill: '教材只画了 1980、1990 两组，补画后三年', page: '教材第 91–92 页 例 3',
+      desc: '教材给出的复式图只画了 1980、1990 年两组直条，需要根据统计表补全 2000、2010、2020 年。点“补画下一年”，按纵轴刻度确定直条高度：2000 年城镇 35、农村 49；2010 年城镇 46、农村 43；2020 年城镇 55、农村 38。补全后才能完整比较城乡人口的变化。',
+      tips: '逐次点“补画下一年”，直到 2020 年全部完成。', expr: '补画直条：先找刻度，再定高度', ruleTitle: '怎样补画复式条形图',
+      rule: '先看清图例确定每组两根直条分别表示什么，再按数据在纵轴找到对应高度，画出直条并标上数据；同组两根直条宽窄一致、并排对齐。' },
+    { title: '活动 3 · 读图：城乡人口的变化与相差', pill: '找最多最少，算每年城乡人口相差多少', page: '教材第 92 页 问题（1）—（3）',
+      desc: '读完整的复式图：城镇人口逐年增多，2020 年最多（55 万）、1980 年最少（21 万）；农村人口逐年减少，1980 年最多（58 万）、2020 年最少（38 万）。逐年计算城乡相差：1980 年 58−21=37 万、1990 年 27 万、2000 年 14 万、2010 年 3 万、2020 年 17 万；相差最大是 1980 年，最小是 2010 年。点年份查看。',
+      tips: '点年份或“相差最大/最小”，观察高亮与算式。', expr: '城镇升、农村降；差距先缩小后略升', ruleTitle: '复式图的比较方法',
+      rule: '可横向比较同一年的两组直条（相差），也可纵向比较同一组数据随年份的变化（趋势）。求相差用大数减小数。' },
+    { title: '活动 4 · 生活中的复式图：堆叠式条形图', pill: '进出口总额图把进口、出口叠在同一根柱上', page: '教材第 93 页 生活中的数学',
+      desc: '生活中还有堆叠式复式条形统计图：我国 2017—2021 年货物进出口总额图中，每根柱下段蓝色表示出口额、上段浅色表示进口额，整根柱的高度表示进出口总额。它和分组复式图都用图例区分两组数据，区别是分组式两根柱并排，堆叠式两段上下叠放。点年份查看出口、进口与总额。',
+      tips: '点年份，看堆叠两段与总额。', expr: '分组并排 vs 堆叠上下', ruleTitle: '分组式与堆叠式',
+      rule: '分组复式：同一类别两根柱并排，便于逐项比较；堆叠复式：两组数据上下叠成一根柱，既看各部分又看总量。' }
+  ];
+  var QUIZ = [
+    { q: '复式条形统计图中，区分城镇与农村两组直条主要靠？', opts: ['图例（颜色/底纹说明）', '直条的高矮', '横轴年份'], ans: 0, ok: '正确！图例说明每种颜色代表哪一组。', bad: '不同颜色的含义要靠图例说明。' },
+    { q: '2010 年城镇 46 万人、农村 43 万人，城乡相差多少？', opts: ['46 − 43 = 3（万人）', '46 + 43 = 89（万人）', '46 × 43'], ans: 0, ok: '正确！求相差用减法，得 3 万人。', bad: '求两个数量相差多少用大数减小数。' },
+    { q: '城乡人口相差数量最大的年份是？', opts: ['1980 年（相差 37 万人）', '2010 年（相差 3 万人）', '2020 年（相差 17 万人）'], ans: 0, ok: '正确！1980 年 58−21=37 万，差距最大。', bad: '逐年算差：37、27、14、3、17，最大是 1980 年。' },
+    { q: '进出口图把进口、出口两段叠在同一根柱上，属于？', opts: ['堆叠式复式条形图', '单式条形图', '折线统计图'], ans: 0, ok: '正确！上下叠放的是堆叠式复式条形图。', bad: '两段上下叠成一根柱，是堆叠式复式图。' }
+  ];
+
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap), cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls }); cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function uiBtn(g, x, y, w, h, label, attrs, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' });
+    for (var k in attrs) cg.setAttribute(k, attrs[k]);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: opt.rx || 10, fill: opt.fill || GREEN, stroke: opt.stroke || 'none', 'stroke-width': opt.sw || 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: opt.size || 14, weight: 800, anchor: 'middle', baseline: 'central', fill: opt.fg || '#fff' }));
+    g.appendChild(cg); return cg;
+  }
+  function segBtn(g, x, y, w, h, label, ui, v, on, opt) {
+    opt = opt || {};
+    return uiBtn(g, x, y, w, h, label, { 'data-ui': ui, 'data-v': v }, { fill: on ? (opt.onFill || GREEN) : '#fff', fg: on ? '#fff' : '#334155', stroke: on ? (opt.onFill || GREEN) : '#cbd5e1', size: opt.size || 13 });
+  }
+  function legend(g, x, y, items) {
+    var cx = x;
+    items.forEach(function (it) {
+      g.appendChild(svgEl('rect', { x: cx, y: y - 12, width: 22, height: 14, rx: 3, fill: it.c, stroke: it.s || it.c, 'stroke-width': 1 }));
+      g.appendChild(text(cx + 28, y, it.n, '', { size: 13.5, weight: 700, fill: '#334155' }));
+      cx += 28 + measureW(it.n, 13.5) + 26;
+    });
+  }
+  function axes(g, P, max, step, yTitle) {
+    var H = P.b - P.t;
+    for (var i = 0; i <= Math.round(max / step); i++) {
+      var val = i * step, y = P.b - H * (val / max);
+      ln(g, P.l, y, P.r, y, { stroke: GRID, 'stroke-width': 1 });
+      g.appendChild(text(P.l - 10, y + 4, String(val), '', { size: 11.5, anchor: 'end', fill: '#64748b' }));
+    }
+    ln(g, P.l, P.t - 6, P.l, P.b, { stroke: AXIS, 'stroke-width': 1.6 });
+    ln(g, P.l, P.b, P.r + 8, P.b, { stroke: AXIS, 'stroke-width': 1.6 });
+    if (yTitle) g.appendChild(text(P.l - 4, P.t - 16, yTitle, '', { size: 12.5, weight: 700, fill: '#475569' }));
+  }
+  /* 分组双柱。opts: done(前 n 组显示，其余占位), highlight(索引), clickable */
+  function groupedBar(g, P, opts) {
+    var H = P.b - P.t, max = opts.max, n = YEARS.length, slot = (P.r - P.l) / n, bw = Math.min(34, slot * 0.26), gap = 6;
+    axes(g, P, max, opts.step, opts.yTitle === undefined ? '人口/万人' : opts.yTitle);
+    YEARS.forEach(function (yr, i) {
+      var cx = P.l + slot * i + slot / 2, shown = opts.done == null || i < opts.done;
+      g.appendChild(text(cx, P.b + 24, yr, '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#334155' }));
+      if (!shown) {
+        var phW = bw * 2 + gap;
+        g.appendChild(svgEl('rect', { x: cx - phW / 2, y: P.b - 30, width: phW, height: 30, rx: 4, fill: 'none', stroke: '#cbd5e1', 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }));
+        g.appendChild(text(cx, P.b - 40, '待补', '', { size: 11, anchor: 'middle', fill: '#94a3b8' }));
+        return;
+      }
+      var hot = opts.highlight == null || opts.highlight === i;
+      var tV = TOWN_V[i], rV = RURAL_V[i];
+      var th = H * tV / max, rh = H * rV / max;
+      var x1 = cx - bw - gap / 2, x2 = cx + gap / 2;
+      g.appendChild(svgEl('rect', { x: x1, y: P.b - th, width: bw, height: th, rx: 3, fill: hot ? TOWN : '#e5e7eb', stroke: hot ? TOWN_S : '#cbd5e1', 'stroke-width': hot ? 1.6 : 1 }));
+      g.appendChild(svgEl('rect', { x: x2, y: P.b - rh, width: bw, height: rh, rx: 3, fill: hot ? RURAL : '#e5e7eb', stroke: hot ? RURAL_S : '#cbd5e1', 'stroke-width': hot ? 1.6 : 1 }));
+      g.appendChild(text(x1 + bw / 2, P.b - th - 7, String(tV), '', { size: 12, weight: 800, anchor: 'middle', fill: hot ? TOWN_T : '#9ca3af' }));
+      g.appendChild(text(x2 + bw / 2, P.b - rh - 7, String(rV), '', { size: 12, weight: 800, anchor: 'middle', fill: hot ? RURAL_T : '#9ca3af' }));
+      if (opts.clickable) {
+        var hit = svgEl('rect', { x: P.l + slot * i + 2, y: P.t - 8, width: slot - 4, height: H + 38, fill: 'transparent', class: 'bar-hit' });
+        hit.setAttribute('data-year', String(i)); g.appendChild(hit);
+      }
+    });
+    legend(g, P.r - 190, P.t - 16, [{ n: '城镇', c: TOWN, s: TOWN_S }, { n: '农村', c: RURAL, s: RURAL_S }]);
+  }
+  /* 单系列小图（S0 单式态） */
+  function singleBar(g, P, vals, color, stroke, title) {
+    var H = P.b - P.t, max = 60, n = YEARS.length, slot = (P.r - P.l) / n, bw = Math.min(40, slot * 0.5);
+    axes(g, P, max, 10, '人口/万人');
+    g.appendChild(text((P.l + P.r) / 2, P.t - 34, title, '', { size: 15, weight: 800, anchor: 'middle', fill: INK }));
+    YEARS.forEach(function (yr, i) {
+      var cx = P.l + slot * i + slot / 2, v = vals[i], h = H * v / max;
+      g.appendChild(svgEl('rect', { x: cx - bw / 2, y: P.b - h, width: bw, height: h, rx: 3, fill: color, stroke: stroke, 'stroke-width': 1.4 }));
+      g.appendChild(text(cx, P.b - h - 7, String(v), '', { size: 12.5, weight: 800, anchor: 'middle', fill: INK }));
+      g.appendChild(text(cx, P.b + 22, yr, '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#334155' }));
+    });
+  }
+
+  var PLOT = { l: 168, t: 278, r: 902, b: 478 };
+  function drawS0(g) {
+    panelTitle(g, '活动 1：某地区城乡人口（教材 P91 例 3）');
+    segBtn(g, 88, 214, 168, 32, '两幅单式统计图', 'merge', '0', !state.merge, { onFill: BLUE, size: 13 });
+    segBtn(g, 266, 214, 168, 32, '合成一幅复式图', 'merge', '1', state.merge, { onFill: GREEN, size: 13 });
+    if (!state.merge) {
+      singleBar(g, { l: 120, t: 300, r: 492, b: 470 }, TOWN_V, TOWN, TOWN_S, '城镇人口数统计图');
+      singleBar(g, { l: 560, t: 300, r: 902, b: 470 }, RURAL_V, RURAL, RURAL_S, '农村人口数统计图');
+      g.appendChild(mrect(88, 524, 824, 52, 12, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+      g.appendChild(text(108, 556, '两幅图分别表示城镇、农村，比较同一年的城乡人口要来回对照，不够方便。', '', { size: 14.5, weight: 700, fill: '#1e40af' }));
+    } else {
+      groupedBar(g, PLOT, { max: 60, step: 10, done: 5 });
+      g.appendChild(mrect(88, 524, 824, 52, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+      g.appendChild(text(108, 556, '同一年的两根直条并排，棕=城镇、绿=农村，配合图例，比较更方便。', '', { size: 14.5, weight: 700, fill: '#0f766e' }));
+    }
+  }
+  function drawS1(g) {
+    panelTitle(g, '活动 2：补全复式条形统计图（教材 P91–92）');
+    uiBtn(g, 88, 214, 170, 32, state.done >= 5 ? '已全部补全' : '补画下一年（' + YEARS[state.done] + '）', { 'data-ui': 'fillnext' }, { fill: state.done >= 5 ? '#94a3b8' : ORANGE, size: 13 });
+    segBtn(g, 268, 214, 120, 32, '重置为半成品', 'fillreset', '1', false, { onFill: '#64748b', size: 12.5 });
+    g.appendChild(text(410, 235, '已完成 ' + state.done + ' / 5 个年份组（教材原图给出 1980、1990）', '', { size: 13.5, weight: 700, fill: '#475569' }));
+    groupedBar(g, PLOT, { max: 60, step: 10, done: state.done });
+    g.appendChild(mrect(88, 524, 824, 52, 12, 'bd-white', { fill: '#fff7ed', stroke: '#fdba74' }));
+    var msg = state.done >= 5 ? '五年数据全部补全：城镇逐年升高、农村逐年降低，可进入下一步读图比较。' :
+      '下一组 ' + YEARS[state.done] + '：城镇 ' + TOWN_V[state.done] + ' 万人、农村 ' + RURAL_V[state.done] + ' 万人，按纵轴刻度定高度。';
+    g.appendChild(text(108, 556, msg, '', { size: 14.3, weight: 700, fill: '#9a3412' }));
+  }
+  function drawS2(g) {
+    panelTitle(g, '活动 3：读图比较城乡人口（教材 P92 问题 1—3）');
+    YEARS.forEach(function (yr, i) { segBtn(g, 88 + i * 138, 212, 128, 30, yr, 'y2', String(i), state.y2 === i, { onFill: PURPLE, size: 12.8 }); });
+    segBtn(g, 88, 250, 170, 30, '相差最大 · 1980', 'jump', 'max', false, { onFill: RED, size: 12.3 });
+    segBtn(g, 268, 250, 170, 30, '相差最小 · 2010', 'jump', 'min', false, { onFill: GREEN, size: 12.3 });
+    var P2 = { l: 168, t: 300, r: 902, b: 468 };
+    groupedBar(g, P2, { max: 60, step: 10, done: 5, highlight: state.y2, clickable: true, yTitle: null });
+    g.appendChild(text(902, 270, '单位：万人', '', { size: 12.5, weight: 700, fill: '#64748b', anchor: 'end' }));
+    var i = state.y2, diff = Math.abs(TOWN_V[i] - RURAL_V[i]);
+    g.appendChild(mrect(88, 520, 824, 56, 12, 'bd-white', { fill: '#f5f3ff', stroke: '#ddd6fe' }));
+    g.appendChild(text(108, 544, YEARS[i] + ' 年：城镇 ' + TOWN_V[i] + ' 万、农村 ' + RURAL_V[i] + ' 万，相差 ' + diff + ' 万人。', '', { size: 15.5, weight: 800, fill: '#5b21b6' }));
+    g.appendChild(text(108, 566, '城镇人口逐年增多，农村人口逐年减少；相差最大 1980 年（37 万），最小 2010 年（3 万）。', '', { size: 12.8, fill: '#6d28d9' }));
+  }
+  function drawS3(g) {
+    panelTitle(g, '活动 4：生活中的堆叠式复式条形图（教材 P93）');
+    TRADE.forEach(function (d, i) { segBtn(g, 88 + i * 138, 214, 128, 30, d.y, 'y3', String(i), state.y3 === i, { onFill: BLUE, size: 12.8 }); });
+    var P3 = { l: 178, t: 282, r: 902, b: 470 }, H = P3.b - P3.t, max = 400000;
+    axes(g, P3, max, 50000, '金额/亿元');
+    legend(g, P3.r - 268, P3.t - 16, [{ n: '货物出口额', c: EX_C, s: EX_S }, { n: '货物进口额', c: IM_C, s: IM_S }]);
+    var n = TRADE.length, slot = (P3.r - P3.l) / n, bw = 64;
+    TRADE.forEach(function (d, i) {
+      var cx = P3.l + slot * i + slot / 2, exH = H * d.ex / max, imH = H * d.im / max;
+      var hot = state.y3 === i;
+      g.appendChild(svgEl('rect', { x: cx - bw / 2, y: P3.b - exH, width: bw, height: exH, fill: hot ? EX_C : '#dbe9f2', stroke: hot ? EX_S : '#c3d6e2', 'stroke-width': 1.4 }));
+      g.appendChild(svgEl('rect', { x: cx - bw / 2, y: P3.b - exH - imH, width: bw, height: imH, fill: hot ? IM_C : '#f4f7f9', stroke: hot ? IM_S : '#d3dde4', 'stroke-width': 1.4 }));
+      g.appendChild(text(cx, P3.b - exH / 2 + 3, String(d.ex), '', { size: 9.8, weight: 800, anchor: 'middle', fill: '#0c4a6e' }));
+      g.appendChild(text(cx, P3.b - exH - imH / 2 + 3, String(d.im), '', { size: 9.8, weight: 800, anchor: 'middle', fill: '#475569' }));
+      g.appendChild(text(cx, P3.b + 24, d.y, '', { size: 13, weight: 700, anchor: 'middle', fill: '#334155' }));
+      var hit = svgEl('rect', { x: P3.l + slot * i + 2, y: P3.t - 8, width: slot - 4, height: H + 38, fill: 'transparent', class: 'bar-hit' });
+      hit.setAttribute('data-trade', String(i)); g.appendChild(hit);
+    });
+    var d = TRADE[state.y3], total = d.ex + d.im;
+    g.appendChild(mrect(88, 524, 824, 52, 12, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(108, 556, d.y + ' 年：出口 ' + d.ex.toLocaleString() + ' 亿元、进口 ' + d.im.toLocaleString() + ' 亿元，进出口总额 ' + total.toLocaleString() + ' 亿元。', '', { size: 13.6, weight: 800, fill: '#1e40af' }));
+  }
+
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('8.2 复式条形统计图', '四年级下册 · 第八单元 平均数与条形统计图 · 教材第 91–93 页（例 3 探究）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawS0(g); else if (state.step === 1) drawS1(g); else if (state.step === 2) drawS2(g); else drawS3(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 625, data.expr, '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.3, 22.5));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step], rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    rr.appendChild(text(1270, 142, data.expr, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 91–92 页例 3 的复式图合成、补全与读图，以及第 93 页“生活中的数学”2017—2021 年货物进出口堆叠图。第 93 页“做一做”（喜欢各项运动的男女生人数制图与提问）与第 94–96 页练习二十三保持课堂纸笔完成，不做练习闯关。', 492, 'bd-text', 12.6, 18.2));
+  }
+  function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
+
+  var stepLabel = document.getElementById('step-label'), prevBtn = document.getElementById('step-prev'), nextBtn = document.getElementById('step-next'), checkBtn = document.getElementById('check-btn'), resetBtn = document.getElementById('reset'), readout = document.getElementById('readout');
+  var STEP_NAMES = ['步骤 1/4 · 单式合成复式', '步骤 2/4 · 补全复式图', '步骤 3/4 · 读图比较', '步骤 4/4 · 堆叠式复式图'];
+  function syncControls() { stepLabel.textContent = STEP_NAMES[state.step]; prevBtn.disabled = state.step === 0; nextBtn.disabled = state.step === LAST; readout.textContent = '步骤 ' + (state.step + 1) + '/4 · ' + STEPS[state.step].title; }
+  function gotoStep(i) { state.step = i; render(); }
+  function handleUi(ui, v) {
+    if (ui === 'merge') state.merge = v === '1';
+    else if (ui === 'fillnext') { if (state.done < 5) state.done++; }
+    else if (ui === 'fillreset') state.done = 2;
+    else if (ui === 'y2') state.y2 = Number(v);
+    else if (ui === 'jump') state.y2 = v === 'max' ? 0 : 3;
+    else if (ui === 'y3') state.y3 = Number(v);
+    render();
+  }
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) { var i = Number(q.getAttribute('data-quizopt')), si = state.step; state.picks[si] = i; state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad'; render(); return; }
+    var yr = e.target.closest('[data-year]');
+    if (yr && state.step === 2) { state.y2 = Number(yr.getAttribute('data-year')); render(); return; }
+    var tr = e.target.closest('[data-trade]');
+    if (tr && state.step === 3) { state.y3 = Number(tr.getAttribute('data-trade')); render(); return; }
+    var u = e.target.closest('[data-ui]'); if (u) handleUi(u.getAttribute('data-ui'), u.getAttribute('data-v'));
+  });
+  scene.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt],[data-year],[data-trade]'); if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () { var si = state.step; if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; } state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad'; render(); readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。'; });
+  resetBtn.addEventListener('click', function () { state = freshState(); render(); readout.textContent = '已重置全部状态。'; });
+  document.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1); else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1); });
+  var backBtn = document.getElementById('back-btn');
+  try { var params = new URLSearchParams(location.search), back = params.get('back'); if (back) { backBtn.hidden = false; backBtn.addEventListener('click', function () { location.href = back; }); } } catch (err) {}
+  try { var hm = (location.hash || '').match(/s(\d)/); if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1)); } catch (err) {}
+  render();
+})();
+</script>
+</body>
+</html>
