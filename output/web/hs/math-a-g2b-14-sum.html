@@ -619,6 +619,27 @@ table.ntab.t45q{width:auto;margin:8px auto}
 table.ntab.t45q th,table.ntab.t45q td{padding:3px 10px;font-size:.95em;text-align:center;
   min-width:62px;white-space:nowrap}
 table.ntab.t45q,table.ntab.t45q th,table.ntab.t45q td{border:1px solid #b9c6d4}
+/* 表格截图搬真 table（D-597）：行首也是表头（首列浅底），多列表要压窄 */
+table.ntab.t45g th{background:#eaf2f8;font-weight:400;vertical-align:middle}
+table.ntab.t45d{font-size:12.5px}
+table.ntab.t45d th,table.ntab.t45d td{padding:3px 4px;min-width:0}
+/* 表 4.2-3 / 4.4-2 性质表（D-597）：首列项目列窄、图象格嵌 SVG、整行文字说明跨两列 */
+table.ntab.tp{width:100%;max-width:420px;table-layout:fixed;margin:6px 0 10px;
+  font-size:13.5px;line-height:1.55}
+table.ntab.tp th,table.ntab.tp td{padding:4px 6px;text-align:center;vertical-align:middle;
+  border:1px solid #b9c6d4}
+table.ntab.tp th{background:#eaf2f8;font-weight:400;white-space:nowrap;overflow:hidden}
+table.ntab.tp th.rowh{width:34px;white-space:normal;padding:4px 2px;line-height:1.15}
+table.ntab.tp td.tl{text-align:left}
+table.ntab.tp img{display:block;margin:1px auto;width:100%;max-width:150px;height:auto}
+/* 图 10.1-10 样本空间枚举（D-601）：红/绿两色号码球成对排成 4×3 */
+table.ntab.pairballs{border:0;margin:2px auto 0;background:none}
+table.ntab.pairballs td{border:0;padding:4px 5px;text-align:center;white-space:nowrap}
+table.ntab.pairballs i.b{display:inline-flex;align-items:center;justify-content:center;
+  width:23px;height:23px;margin:0 1px;border-radius:50%;font-style:normal;font-size:12.5px;
+  line-height:1;color:#fff;vertical-align:middle}
+table.ntab.pairballs i.r{background:#e2503c}
+table.ntab.pairballs i.g{background:#1e9e56}
 
 /* 5.1 批：页边绕排小图、归纳蓝字、特殊角双向填空表 */
 figure.fig.lft{float:left;width:18%;margin:2px 20px 6px 0;clear:none}
@@ -810,7 +831,7 @@ span.bar{text-decoration:overline;text-decoration-thickness:1px}
 <p class="sub">相应地，在等比数列｛<i>b</i><sub><i>n</i></sub>｝中，若 <i>b</i><sub>1013</sub>＝1，请你类比推测出对偶的等式，并加以证明．</p>
 <p class="grp">拓广探索</p>
 <p class="sub">14．在 2015 年苏州世乒赛期间，某景点用乒乓球堆成若干堆“正三棱锥”形的装饰品，其中第 1 堆只有 1 层，就一个球；第 2，3，4，…堆最底层（第一层）分别按图中所示方式固定摆放，从第二层开始，每层的小球自然垒放在下一层之上，第 <i>n</i> 堆第 <i>n</i> 层就放一个乒乓球．记第 <i>n</i> 堆的乒乓球总数为 <i>f</i>(<i>n</i>)．</p>
-<figure class="fig sm" style="width:52%;margin:1em auto"><img src="img/s14c.webp" alt="教材插图"><p class="figcap">（第 14 题）</p></figure>
+<figure class="fig sm" style="width:52%;margin:1em auto"><img src="img/s14c-balls.svg" alt="教材插图"><p class="figcap">（第 14 题）</p></figure>
 <p class="sub">（1）求出 <i>f</i>(3)；</p>
 <p class="sub">（2）试归纳出 <i>f</i>(<i>n</i>+1) 与 <i>f</i>(<i>n</i>) 的关系式，并根据你得到的关系式探求 <i>f</i>(<i>n</i>) 的表达式．</p>
 <p class="sub">参考公式：1<sup>2</sup>+2<sup>2</sup>+…+<i>n</i><sup>2</sup>＝<span class="frac"><span class="fn">1</span><span class="fd">6</span></span><i>n</i>(<i>n</i>+1)(2<i>n</i>+1)．</p>
