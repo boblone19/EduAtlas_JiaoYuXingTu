@@ -556,16 +556,23 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .tbl th{background:#eef4fb;color:#123a5c;font-weight:600}
 .tbl tr:nth-child(even) td{background:#fafbfd}
 
-/* 节页「本课音频」条 —— 只在本册有 data/derived/en/<book>/audio_map.json 时拼进页面，
+/* 节页「本课音频」—— 只在本册有 data/derived/en/<book>/audio_map.json 时拼进页面，
  * 没有配套音频的册（数学、语文、英语 g5b/g6b）产物与以前逐字节一致。
  *
- * 形态：标题下一条浅蓝提示卡，上排是分段按钮（人教 A/B/C；湘少只有「整单元录音」一条），
- * 下排是一条共享播放条。全页只有一个 <audio>，换 src 不叠加，不可能两段一起响。
+ * 同一份 DOM 两种形态：
+ *   节页（data-dock="fig"）：AU_JS 把整块搬进第一张教材图 → 收起就是图右下角一个喇叭按钮，
+ *     点开在图内浮出播放条；播放中把图滚出视口，条缩成右上角胶囊，点胶囊滚回那张图。
+ *     无 JS 时退回「标题下一条卡」，功能不丢。
+ *   单元页（无 dock）：仍是标题下一条浅蓝卡，多条音频（整单元 + 词表 + 附录）都摆得下。
+ * 全页只有一个 <audio>，换 src 不叠加，不可能两段一起响。
  * 色位继承 section_page.css 的 tokens，写死处都带了同名 fallback。
  */
 
 .sec-audio{margin:16px 0 4px;padding:12px 15px 11px;border-radius:10px;
   background:var(--tip-soft,#e8f1fa);border:1px solid var(--tip-line,#b9d3e6)}
+
+/* 喇叭与收起按钮只在节页浮层里出现（无 dock 的单元页都不显示） */
+.sa-fab,.sa-close{display:none}
 
 .sa-head{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
 .sa-t{font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--blue,#0b63b6)}
@@ -602,11 +609,75 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .sa-loop[aria-pressed="true"]{background:var(--green-soft,#e8f2f0);
   border-color:#9fc8bf;color:var(--green-ink,#1f5d52)}
 
+/* ── 节页：贴图浮层 ───────────────────────────────────────────────── */
+figure.fig.has-audio{position:relative}
+
+.sec-audio.in-fig{position:absolute;right:10px;bottom:10px;z-index:6;
+  width:auto;margin:0;padding:0;border:0;background:transparent}
+
+.sa-fab{width:40px;height:40px;padding:0;border-radius:50%;cursor:pointer;
+  border:1px solid rgba(255,255,255,.92);background:rgba(255,255,255,.94);
+  color:var(--blue,#0b63b6);display:grid;place-items:center;
+  box-shadow:0 3px 12px rgba(11,99,182,.3);transition:background .15s,transform .15s}
+.sec-audio.in-fig .sa-fab{display:grid}
+.sa-fab svg{width:20px;height:20px;display:block}
+.sa-fab:hover{background:#fff;transform:scale(1.04)}
+.sa-fab:focus-visible{outline:2px solid #0b63b6;outline-offset:3px}
+/* 正在播：外圈呼吸，眼睛不用盯着条子也知道在放 */
+.sec-audio.playing .sa-fab{position:relative}
+.sec-audio.playing .sa-fab::after{content:"";position:absolute;inset:-5px;border-radius:50%;
+  border:2px solid rgba(11,99,182,.55);animation:sa-pulse 1.6s ease-out infinite}
+@keyframes sa-pulse{0%{transform:scale(.86);opacity:.85}70%{transform:scale(1.3);opacity:0}
+  100%{transform:scale(1.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .sec-audio.playing .sa-fab::after{animation:none}
+  .sa-fab:hover{transform:none}
+}
+
+.sec-audio.in-fig .sa-panel{display:none}
+.sec-audio.in-fig.open{padding:11px 13px 10px;border:1px solid #cfe2f0;border-radius:12px;
+  width:min(360px,calc(100% - 20px));background:rgba(255,255,255,.97);
+  box-shadow:0 12px 30px rgba(16,42,64,.18)}
+.sec-audio.in-fig.open .sa-fab{display:none}
+.sec-audio.in-fig.open .sa-panel{display:block}
+.sec-audio.in-fig.open .sa-close{display:grid}
+
+.sa-close{position:absolute;top:3px;right:3px;width:26px;height:26px;padding:0;
+  border:0;border-radius:50%;cursor:pointer;background:transparent;color:#7b8794;
+  font-size:17px;line-height:1;place-items:center}
+.sa-close:hover{background:#eef3f8;color:#24435c}
+.sa-close:focus-visible{outline:2px solid #0b63b6;outline-offset:2px}
+.sec-audio.in-fig.open .sa-head{position:relative;padding-right:26px}
+
+/* 播放中把图滚出视口：缩成右上角胶囊（只留播放、进度、时间）
+   z-index 要高过顶栏 sticky，否则胶囊会被顶栏整条盖住。 */
+.sec-audio.in-fig.pill{position:fixed;top:76px;right:16px;bottom:auto;left:auto;z-index:900;
+  width:min(240px,calc(100vw - 32px));padding:8px 11px;border:1px solid #cfe2f0;
+  border-radius:12px;background:rgba(255,255,255,.97);cursor:pointer;
+  box-shadow:0 8px 22px rgba(16,42,64,.2)}
+.sec-audio.in-fig.pill .sa-fab{display:none}
+.sec-audio.in-fig.pill .sa-panel{display:block}
+.sec-audio.in-fig.pill .sa-head,
+.sec-audio.in-fig.pill .sa-parts,
+.sec-audio.in-fig.pill .sa-rate,
+.sec-audio.in-fig.pill .sa-loop,
+.sec-audio.in-fig.pill .sa-close{display:none}
+.sec-audio.in-fig.pill .sa-time{min-width:0;font-size:11.5px}
+.sec-audio.in-fig.pill .sa-play{flex-basis:28px;width:28px;height:28px;font-size:11px}
+
 /* 打好的纸面上不印播放器 */
 @media print{.sec-audio{display:none}}
+
 @media (max-width:640px){
   .sa-time{min-width:0}
   .sa-hint{display:none}
+  /* 手机上贴图会盖住半张图：改成底部通栏，收起时仍是一个圆钮 */
+  .sec-audio.in-fig{position:fixed;left:10px;right:10px;bottom:10px;top:auto;
+    width:auto;display:flex;justify-content:flex-end}
+  .sec-audio.in-fig .sa-panel{display:none}
+  .sec-audio.in-fig.open{width:auto;max-width:none;display:block}
+  .sec-audio.in-fig.open .sa-panel{display:block}
+  .sec-audio.in-fig.pill{top:auto;bottom:10px;left:auto;width:min(268px,calc(100vw - 20px))}
 }
 </style>
 <style>
@@ -653,12 +724,12 @@ a.uv-card:hover{border-color:var(--blue)}
 <span style="color:#c9c9d0">/</span><span>Review 1</span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>Review 1</div></div></div>
 <div class="wrap">
-<nav class="toc"><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 1 This is our school</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-1-1.html"><span class="n">1.1</span>A Look, Listen and Say</a><a href="en-g4a-1-2.html"><span class="n">1.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-1-3.html"><span class="n">1.3</span>D Listen and Number · E Let's Learn to Learn</a><a href="en-g4a-1-4.html"><span class="n">1.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-1-5.html"><span class="n">1.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 2 What time do you get up?</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-2-1.html"><span class="n">2.1</span>A Look, Listen and Say</a><a href="en-g4a-2-2.html"><span class="n">2.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-2-3.html"><span class="n">2.3</span>D Listen, Write and Match · E Let's Learn to Learn</a><a href="en-g4a-2-4.html"><span class="n">2.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-2-5.html"><span class="n">2.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 3 I like dumplings</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-3-1.html"><span class="n">3.1</span>A Look, Listen and Say</a><a href="en-g4a-3-2.html"><span class="n">3.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-3-3.html"><span class="n">3.3</span>D Listen and Tick · E Let's Learn to Learn</a><a href="en-g4a-3-4.html"><span class="n">3.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-3-5.html"><span class="n">3.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 4 Look at the elephant</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-4-1.html"><span class="n">4.1</span>A Look, Listen and Say</a><a href="en-g4a-4-2.html"><span class="n">4.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-4-3.html"><span class="n">4.3</span>D Listen and Tick · E Let's Learn to Learn</a><a href="en-g4a-4-4.html"><span class="n">4.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-4-5.html"><span class="n">4.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 5 Can you play basketball?</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-5-1.html"><span class="n">5.1</span>A Look, Listen and Say</a><a href="en-g4a-5-2.html"><span class="n">5.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-5-3.html"><span class="n">5.3</span>D Listen and Number · E Let's Learn to Learn</a><a href="en-g4a-5-4.html"><span class="n">5.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-5-5.html"><span class="n">5.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 6 What are those?</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-6-1.html"><span class="n">6.1</span>A Look, Listen and Say</a><a href="en-g4a-6-2.html"><span class="n">6.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-6-3.html"><span class="n">6.3</span>D Listen and Tick · E Let's Learn to Learn</a><a href="en-g4a-6-4.html"><span class="n">6.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-6-5.html"><span class="n">6.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 7 Whose watch is this?</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-7-1.html"><span class="n">7.1</span>A Look, Listen and Say</a><a href="en-g4a-7-2.html"><span class="n">7.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-7-3.html"><span class="n">7.3</span>D Listen and Match · E Let's Learn to Learn</a><a href="en-g4a-7-4.html"><span class="n">7.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-7-5.html"><span class="n">7.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 8 Don't talk in the library</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-8-1.html"><span class="n">8.1</span>A Look, Listen and Say</a><a href="en-g4a-8-2.html"><span class="n">8.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-8-3.html"><span class="n">8.3</span>D Listen and Number · E Let's Learn to Learn</a><a href="en-g4a-8-4.html"><span class="n">8.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-8-5.html"><span class="n">8.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 9 Welcome to my home!</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-9-1.html"><span class="n">9.1</span>A Look, Listen and Say</a><a href="en-g4a-9-2.html"><span class="n">9.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-9-3.html"><span class="n">9.3</span>D Listen and Tick · E Let's Learn to Learn</a><a href="en-g4a-9-4.html"><span class="n">9.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-9-5.html"><span class="n">9.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 10 What's her job?</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-10-1.html"><span class="n">10.1</span>A Look, Listen and Say</a><a href="en-g4a-10-2.html"><span class="n">10.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-10-3.html"><span class="n">10.3</span>D Listen and Tick · E Let's Learn to Learn</a><a href="en-g4a-10-4.html"><span class="n">10.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-10-5.html"><span class="n">10.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp" open><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Review 1</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-R1-1.html"><span class="n">R1.1</span>Let's Know More · School life</a><a href="en-g4a-R1-2.html"><span class="n">R1.2</span>Let's Know More · What do you eat for breakfast?</a><a href="en-g4a-R1-3.html"><span class="n">R1.3</span>Assessment I · A Listen and circle · B Listen and number</a><a href="en-g4a-R1-4.html"><span class="n">R1.4</span>Assessment I · C Read, draw and match · D Read and write</a><a href="en-g4a-R1-5.html"><span class="n">R1.5</span>Assessment I · E I can do it · Self-Assessment</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Review 2</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-R2-1.html"><span class="n">R2.1</span>Let's Know More · Animals</a><a href="en-g4a-R2-2.html"><span class="n">R2.2</span>Let's Know More · Hop! Skip! Jump!</a><a href="en-g4a-R2-3.html"><span class="n">R2.3</span>Assessment II · A Listen and tick · B Listen and number</a><a href="en-g4a-R2-4.html"><span class="n">R2.4</span>Assessment II · C Read and match · D Read and choose</a><a href="en-g4a-R2-5.html"><span class="n">R2.5</span>Assessment II · E I can do it · Self-Assessment</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Review 3</span><em>　5 节</em></summary><div class="ubody"><a href="en-g4a-R3-1.html"><span class="n">R3.1</span>Let's Know More · Rooms</a><a href="en-g4a-R3-2.html"><span class="n">R3.2</span>Let's Know More · Jobs</a><a href="en-g4a-R3-3.html"><span class="n">R3.3</span>Assessment III · A Listen and tick · B Listen and tick or cross</a><a href="en-g4a-R3-4.html"><span class="n">R3.4</span>Assessment III · C Look, read and circle · D Read and write</a><a href="en-g4a-R3-5.html"><span class="n">R3.5</span>Assessment III · E I can do it · Self-Assessment</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Read More</span><em>　2 节</em></summary><div class="ubody"><a href="en-g4a-RM-1.html"><span class="n">RM.1</span>Stories from Around the World · Big Bird and Little Fish</a><a href="en-g4a-RM-2.html"><span class="n">RM.2</span>Stories from Around the World · I Want to Be a Spaceman!</a></div></details></nav>
+<nav class="toc"><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 1 This is our school</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-1-1.html"><span class="n">1.1</span>A Look, Listen and Say</a><a href="en-g4a-1-2.html"><span class="n">1.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-1-3.html"><span class="n">1.3</span>D Listen and Number · E Let's Learn to Learn</a><a href="en-g4a-1-4.html"><span class="n">1.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-1-5.html"><span class="n">1.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 2 What time do you get up?</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-2-1.html"><span class="n">2.1</span>A Look, Listen and Say</a><a href="en-g4a-2-2.html"><span class="n">2.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-2-3.html"><span class="n">2.3</span>D Listen, Write and Match · E Let's Learn to Learn</a><a href="en-g4a-2-4.html"><span class="n">2.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-2-5.html"><span class="n">2.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 3 I like dumplings</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-3-1.html"><span class="n">3.1</span>A Look, Listen and Say</a><a href="en-g4a-3-2.html"><span class="n">3.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-3-3.html"><span class="n">3.3</span>D Listen and Tick · E Let's Learn to Learn</a><a href="en-g4a-3-4.html"><span class="n">3.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-3-5.html"><span class="n">3.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 4 Look at the elephant</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-4-1.html"><span class="n">4.1</span>A Look, Listen and Say</a><a href="en-g4a-4-2.html"><span class="n">4.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-4-3.html"><span class="n">4.3</span>D Listen and Tick · E Let's Learn to Learn</a><a href="en-g4a-4-4.html"><span class="n">4.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-4-5.html"><span class="n">4.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 5 Can you play basketball?</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-5-1.html"><span class="n">5.1</span>A Look, Listen and Say</a><a href="en-g4a-5-2.html"><span class="n">5.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-5-3.html"><span class="n">5.3</span>D Listen and Number · E Let's Learn to Learn</a><a href="en-g4a-5-4.html"><span class="n">5.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-5-5.html"><span class="n">5.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 6 What are those?</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-6-1.html"><span class="n">6.1</span>A Look, Listen and Say</a><a href="en-g4a-6-2.html"><span class="n">6.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-6-3.html"><span class="n">6.3</span>D Listen and Tick · E Let's Learn to Learn</a><a href="en-g4a-6-4.html"><span class="n">6.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-6-5.html"><span class="n">6.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 7 Whose watch is this?</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-7-1.html"><span class="n">7.1</span>A Look, Listen and Say</a><a href="en-g4a-7-2.html"><span class="n">7.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-7-3.html"><span class="n">7.3</span>D Listen and Match · E Let's Learn to Learn</a><a href="en-g4a-7-4.html"><span class="n">7.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-7-5.html"><span class="n">7.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 8 Don't talk in the library</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-8-1.html"><span class="n">8.1</span>A Look, Listen and Say</a><a href="en-g4a-8-2.html"><span class="n">8.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-8-3.html"><span class="n">8.3</span>D Listen and Number · E Let's Learn to Learn</a><a href="en-g4a-8-4.html"><span class="n">8.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-8-5.html"><span class="n">8.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 9 Welcome to my home!</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-9-1.html"><span class="n">9.1</span>A Look, Listen and Say</a><a href="en-g4a-9-2.html"><span class="n">9.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-9-3.html"><span class="n">9.3</span>D Listen and Tick · E Let's Learn to Learn</a><a href="en-g4a-9-4.html"><span class="n">9.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-9-5.html"><span class="n">9.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 10 What's her job?</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-10-1.html"><span class="n">10.1</span>A Look, Listen and Say</a><a href="en-g4a-10-2.html"><span class="n">10.2</span>B Listen and Learn · C Let's Act</a><a href="en-g4a-10-3.html"><span class="n">10.3</span>D Listen and Tick · E Let's Learn to Learn</a><a href="en-g4a-10-4.html"><span class="n">10.4</span>F Read and Act · G Read and Write</a><a href="en-g4a-10-5.html"><span class="n">10.5</span>H Let's Chant · I Let's Have Fun</a></div></details><details class="grp" open><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Review 1</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-R1-1.html"><span class="n">R1.1</span>Let's Know More · School life</a><a href="en-g4a-R1-2.html"><span class="n">R1.2</span>Let's Know More · What do you eat for breakfast?</a><a href="en-g4a-R1-3.html"><span class="n">R1.3</span>Assessment I · A Listen and circle · B Listen and number</a><a href="en-g4a-R1-4.html"><span class="n">R1.4</span>Assessment I · C Read, draw and match · D Read and write</a><a href="en-g4a-R1-5.html"><span class="n">R1.5</span>Assessment I · E I can do it · Self-Assessment</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Review 2</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-R2-1.html"><span class="n">R2.1</span>Let's Know More · Animals</a><a href="en-g4a-R2-2.html"><span class="n">R2.2</span>Let's Know More · Hop! Skip! Jump!</a><a href="en-g4a-R2-3.html"><span class="n">R2.3</span>Assessment II · A Listen and tick · B Listen and number</a><a href="en-g4a-R2-4.html"><span class="n">R2.4</span>Assessment II · C Read and match · D Read and choose</a><a href="en-g4a-R2-5.html"><span class="n">R2.5</span>Assessment II · E I can do it · Self-Assessment</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Review 3</span><em>　5 课时</em></summary><div class="ubody"><a href="en-g4a-R3-1.html"><span class="n">R3.1</span>Let's Know More · Rooms</a><a href="en-g4a-R3-2.html"><span class="n">R3.2</span>Let's Know More · Jobs</a><a href="en-g4a-R3-3.html"><span class="n">R3.3</span>Assessment III · A Listen and tick · B Listen and tick or cross</a><a href="en-g4a-R3-4.html"><span class="n">R3.4</span>Assessment III · C Look, read and circle · D Read and write</a><a href="en-g4a-R3-5.html"><span class="n">R3.5</span>Assessment III · E I can do it · Self-Assessment</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Read More</span><em>　2 课时</em></summary><div class="ubody"><a href="en-g4a-RM-1.html"><span class="n">RM.1</span>Stories from Around the World · Big Bird and Little Fish</a><a href="en-g4a-RM-2.html"><span class="n">RM.2</span>Stories from Around the World · I Want to Be a Spaceman!</a></div></details></nav>
 <article>
 <h1 class="sec"><span class="num"></span>Review 1</h1>
 <div class="sec-meta">湘少版 · 四年级上册 · 教材 p16–20</div>
 
-<div class="uv-intro"><p class="uv-goal">Unit 1–3 复盘：两个文化页讲校园生活与四国早餐，Assessment I 五页测校园、作息、食物三组词句。</p><p><b>Questions</b>　学校里除了上课，还在哪儿做什么？　同样一顿早饭，各国吃什么？</p></div><h2>本单元句型</h2><ul class="uv-pat"><li>We have classes in the classroom.</li><li>We do sports in the gym.</li><li>What do you eat for breakfast? — I have noodles for breakfast.</li><li>I have an egg and some milk too.</li></ul><h2>本单元词表</h2><div class="uv-vocab"><span>reading room<i>阅览室</i></span><span>gym<i>体育馆</i></span><span>sports<i>体育运动</i></span><span>paint<i>涂色；画画</i></span><span>cornflakes<i>玉米片</i></span><span>beans<i>豆子</i></span><span>baozi<i>包子</i></span><span>soya milk<i>豆奶</i></span><span>orange juice<i>橙汁</i></span><span>toast<i>吐司</i></span></div><h2>本单元 5 节</h2><ol class="uv-list"><li><a href="en-g4a-R1-1.html"><span class="n">R1.1</span><span class="t">Let's Know More · School life</span><span class="p">教材 p16</span></a></li><li><a href="en-g4a-R1-2.html"><span class="n">R1.2</span><span class="t">Let's Know More · What do you eat for breakfast?</span><span class="p">教材 p17</span></a></li><li><a href="en-g4a-R1-3.html"><span class="n">R1.3</span><span class="t">Assessment I · A Listen and circle · B Listen and number</span><span class="p">教材 p18</span></a></li><li><a href="en-g4a-R1-4.html"><span class="n">R1.4</span><span class="t">Assessment I · C Read, draw and match · D Read and write</span><span class="p">教材 p19</span></a></li><li><a href="en-g4a-R1-5.html"><span class="n">R1.5</span><span class="t">Assessment I · E I can do it · Self-Assessment</span><span class="p">教材 p20</span></a></li></ol><h2>本单元音频</h2><div class="sec-audio" data-audio><div class="sa-head"><span class="sa-hint">整单元录音与附录（单词表 / Let's Know More / Assessment / Songs），点一条播放</span></div><div class="sa-parts"><button type="button" class="sa-p on" data-src="audio/lkm-school-life.m4a" data-dur="41.2">Let's Know More · School life</button><button type="button" class="sa-p" data-src="audio/lkm-what-do-you-eat-for-breakfast.m4a" data-dur="36.5">Let's Know More · What do you eat for breakfast?</button><button type="button" class="sa-p" data-src="audio/as-assessment-i.m4a" data-dur="236.2">Assessment I</button></div><div class="sa-bar"><button type="button" class="sa-play" aria-label="播放" title="播放 / 暂停">▶</button><div class="sa-track" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="sa-fill"></div></div><span class="sa-time">0:00 / 0:41</span><button type="button" class="sa-rate" title="切换播放速度">1.0×</button><button type="button" class="sa-loop" aria-pressed="false" title="单段循环">↻</button></div><audio preload="none" src="audio/lkm-school-life.m4a"></audio></div><p class="sec-meta">全册 14 单元 · 67 节已落页 · 67 张页图 · <a href="en-g4a-unit.html">回全册总览</a></p>
+<div class="uv-intro"><p class="uv-goal">Unit 1–3 复盘：两个文化页讲校园生活与四国早餐，Assessment I 五页测校园、作息、食物三组词句。</p><p><b>Questions</b>　学校里除了上课，还在哪儿做什么？　同样一顿早饭，各国吃什么？</p></div><h2>本单元句型</h2><ul class="uv-pat"><li>We have classes in the classroom.</li><li>We do sports in the gym.</li><li>What do you eat for breakfast? — I have noodles for breakfast.</li><li>I have an egg and some milk too.</li></ul><h2>本单元词表</h2><div class="uv-vocab"><span>reading room<i>阅览室</i></span><span>gym<i>体育馆</i></span><span>sports<i>体育运动</i></span><span>paint<i>涂色；画画</i></span><span>cornflakes<i>玉米片</i></span><span>beans<i>豆子</i></span><span>baozi<i>包子</i></span><span>soya milk<i>豆奶</i></span><span>orange juice<i>橙汁</i></span><span>toast<i>吐司</i></span></div><h2>本单元 5 课时</h2><ol class="uv-list"><li><a href="en-g4a-R1-1.html"><span class="n">R1.1</span><span class="t">Let's Know More · School life</span><span class="p">教材 p16</span></a></li><li><a href="en-g4a-R1-2.html"><span class="n">R1.2</span><span class="t">Let's Know More · What do you eat for breakfast?</span><span class="p">教材 p17</span></a></li><li><a href="en-g4a-R1-3.html"><span class="n">R1.3</span><span class="t">Assessment I · A Listen and circle · B Listen and number</span><span class="p">教材 p18</span></a></li><li><a href="en-g4a-R1-4.html"><span class="n">R1.4</span><span class="t">Assessment I · C Read, draw and match · D Read and write</span><span class="p">教材 p19</span></a></li><li><a href="en-g4a-R1-5.html"><span class="n">R1.5</span><span class="t">Assessment I · E I can do it · Self-Assessment</span><span class="p">教材 p20</span></a></li></ol><h2>本单元音频</h2><div class="sec-audio" data-audio><div class="sa-panel"><div class="sa-head"><span class="sa-hint">整单元录音与附录（单词表 / Let's Know More / Assessment / Songs），点一条播放</span><button type="button" class="sa-close" aria-label="收起播放条" title="收起">×</button></div><div class="sa-parts"><button type="button" class="sa-p on" data-src="audio/lkm-school-life.m4a" data-dur="41.2">Let's Know More · School life</button><button type="button" class="sa-p" data-src="audio/lkm-what-do-you-eat-for-breakfast.m4a" data-dur="36.5">Let's Know More · What do you eat for breakfast?</button><button type="button" class="sa-p" data-src="audio/as-assessment-i.m4a" data-dur="236.2">Assessment I</button></div><div class="sa-bar"><button type="button" class="sa-play" aria-label="播放" title="播放 / 暂停">▶</button><div class="sa-track" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="sa-fill"></div></div><span class="sa-time">0:00 / 0:41</span><button type="button" class="sa-rate" title="切换播放速度">1.0×</button><button type="button" class="sa-loop" aria-pressed="false" title="单段循环">↻</button></div></div><audio preload="none" src="audio/lkm-school-life.m4a"></audio></div><p class="sec-meta">全册 14 单元 · 67 课时已落页 · 67 张页图 · <a href="en-g4a-unit.html">回全册总览</a></p>
 
 </article>
 </div>
@@ -676,6 +747,32 @@ var au=box.querySelector('audio'),parts=[].slice.call(box.querySelectorAll('.sa-
     play=box.querySelector('.sa-play'),track=box.querySelector('.sa-track'),
     fill=box.querySelector('.sa-fill'),tm=box.querySelector('.sa-time'),
     rate=box.querySelector('.sa-rate'),loop=box.querySelector('.sa-loop');
+/* ── A 形态：节页把这条搬进第一张教材图，变成贴着课本图的浮层 ──
+   收起时只剩一个喇叭按钮；无 JS 时不动它，页面保持标题下那条完整卡。 */
+(function(){
+  var fig=document.querySelector('article figure.fig'),
+      fab=box.querySelector('.sa-fab'),close=box.querySelector('.sa-close');
+  function open(v){box.classList.toggle('open',v);if(fab)fab.setAttribute('aria-expanded',v?'true':'false')}
+  if(!fig||box.getAttribute('data-dock')!=='fig')return;
+  fig.classList.add('has-audio');
+  fig.appendChild(box);                /* 搬进图内：跟图一起滚，不占正文高度 */
+  box.classList.add('in-fig');
+  if(fab)fab.addEventListener('click',function(){open(!box.classList.contains('open'))});
+  if(close)close.addEventListener('click',function(){open(false)});
+  /* 播放中把图滚出视口：缩成右上角胶囊，点它滚回这张图 */
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      var vis=es[0].isIntersecting;
+      box.classList.toggle('pill',!vis&&!au.paused);
+      if(!vis)open(false);
+    },{threshold:0.2}).observe(fig);
+  }
+  box.addEventListener('click',function(e){
+    if(!box.classList.contains('pill'))return;
+    if(e.target.closest('.sa-play'))return;
+    fig.scrollIntoView({behavior:'smooth',block:'center'});
+  },true);
+})();
 var RATES=[1,0.75,1.25,1.5],RLBL=['1.0×','0.75×','1.25×','1.5×'],ri=0,i=0,MEM='edu_au:';
 function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function cur(){return parts[i]||{dataset:{}}}
@@ -714,7 +811,9 @@ parts.forEach(function(b,k){b.addEventListener('click',function(){load(k,true)})
 play.addEventListener('click',function(){
   if(au.paused){load(i,true)}else{au.pause()}
 });
-au.addEventListener('play',icon);au.addEventListener('pause',icon);icon();
+au.addEventListener('play',function(){icon();box.classList.add('playing')});
+au.addEventListener('pause',function(){icon();box.classList.remove('playing');box.classList.remove('pill')});
+icon();
 au.addEventListener('timeupdate',function(){
   paint();
   if(au.duration>0&&au.currentTime>1&&au.currentTime<au.duration-2)mem(cur().dataset.src,au.currentTime);

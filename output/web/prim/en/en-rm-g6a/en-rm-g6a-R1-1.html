@@ -556,16 +556,23 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .tbl th{background:#eef4fb;color:#123a5c;font-weight:600}
 .tbl tr:nth-child(even) td{background:#fafbfd}
 
-/* 节页「本课音频」条 —— 只在本册有 data/derived/en/<book>/audio_map.json 时拼进页面，
+/* 节页「本课音频」—— 只在本册有 data/derived/en/<book>/audio_map.json 时拼进页面，
  * 没有配套音频的册（数学、语文、英语 g5b/g6b）产物与以前逐字节一致。
  *
- * 形态：标题下一条浅蓝提示卡，上排是分段按钮（人教 A/B/C；湘少只有「整单元录音」一条），
- * 下排是一条共享播放条。全页只有一个 <audio>，换 src 不叠加，不可能两段一起响。
+ * 同一份 DOM 两种形态：
+ *   节页（data-dock="fig"）：AU_JS 把整块搬进第一张教材图 → 收起就是图右下角一个喇叭按钮，
+ *     点开在图内浮出播放条；播放中把图滚出视口，条缩成右上角胶囊，点胶囊滚回那张图。
+ *     无 JS 时退回「标题下一条卡」，功能不丢。
+ *   单元页（无 dock）：仍是标题下一条浅蓝卡，多条音频（整单元 + 词表 + 附录）都摆得下。
+ * 全页只有一个 <audio>，换 src 不叠加，不可能两段一起响。
  * 色位继承 section_page.css 的 tokens，写死处都带了同名 fallback。
  */
 
 .sec-audio{margin:16px 0 4px;padding:12px 15px 11px;border-radius:10px;
   background:var(--tip-soft,#e8f1fa);border:1px solid var(--tip-line,#b9d3e6)}
+
+/* 喇叭与收起按钮只在节页浮层里出现（无 dock 的单元页都不显示） */
+.sa-fab,.sa-close{display:none}
 
 .sa-head{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
 .sa-t{font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--blue,#0b63b6)}
@@ -602,22 +609,86 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .sa-loop[aria-pressed="true"]{background:var(--green-soft,#e8f2f0);
   border-color:#9fc8bf;color:var(--green-ink,#1f5d52)}
 
+/* ── 节页：贴图浮层 ───────────────────────────────────────────────── */
+figure.fig.has-audio{position:relative}
+
+.sec-audio.in-fig{position:absolute;right:10px;bottom:10px;z-index:6;
+  width:auto;margin:0;padding:0;border:0;background:transparent}
+
+.sa-fab{width:40px;height:40px;padding:0;border-radius:50%;cursor:pointer;
+  border:1px solid rgba(255,255,255,.92);background:rgba(255,255,255,.94);
+  color:var(--blue,#0b63b6);display:grid;place-items:center;
+  box-shadow:0 3px 12px rgba(11,99,182,.3);transition:background .15s,transform .15s}
+.sec-audio.in-fig .sa-fab{display:grid}
+.sa-fab svg{width:20px;height:20px;display:block}
+.sa-fab:hover{background:#fff;transform:scale(1.04)}
+.sa-fab:focus-visible{outline:2px solid #0b63b6;outline-offset:3px}
+/* 正在播：外圈呼吸，眼睛不用盯着条子也知道在放 */
+.sec-audio.playing .sa-fab{position:relative}
+.sec-audio.playing .sa-fab::after{content:"";position:absolute;inset:-5px;border-radius:50%;
+  border:2px solid rgba(11,99,182,.55);animation:sa-pulse 1.6s ease-out infinite}
+@keyframes sa-pulse{0%{transform:scale(.86);opacity:.85}70%{transform:scale(1.3);opacity:0}
+  100%{transform:scale(1.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .sec-audio.playing .sa-fab::after{animation:none}
+  .sa-fab:hover{transform:none}
+}
+
+.sec-audio.in-fig .sa-panel{display:none}
+.sec-audio.in-fig.open{padding:11px 13px 10px;border:1px solid #cfe2f0;border-radius:12px;
+  width:min(360px,calc(100% - 20px));background:rgba(255,255,255,.97);
+  box-shadow:0 12px 30px rgba(16,42,64,.18)}
+.sec-audio.in-fig.open .sa-fab{display:none}
+.sec-audio.in-fig.open .sa-panel{display:block}
+.sec-audio.in-fig.open .sa-close{display:grid}
+
+.sa-close{position:absolute;top:3px;right:3px;width:26px;height:26px;padding:0;
+  border:0;border-radius:50%;cursor:pointer;background:transparent;color:#7b8794;
+  font-size:17px;line-height:1;place-items:center}
+.sa-close:hover{background:#eef3f8;color:#24435c}
+.sa-close:focus-visible{outline:2px solid #0b63b6;outline-offset:2px}
+.sec-audio.in-fig.open .sa-head{position:relative;padding-right:26px}
+
+/* 播放中把图滚出视口：缩成右上角胶囊（只留播放、进度、时间）
+   z-index 要高过顶栏 sticky，否则胶囊会被顶栏整条盖住。 */
+.sec-audio.in-fig.pill{position:fixed;top:76px;right:16px;bottom:auto;left:auto;z-index:900;
+  width:min(240px,calc(100vw - 32px));padding:8px 11px;border:1px solid #cfe2f0;
+  border-radius:12px;background:rgba(255,255,255,.97);cursor:pointer;
+  box-shadow:0 8px 22px rgba(16,42,64,.2)}
+.sec-audio.in-fig.pill .sa-fab{display:none}
+.sec-audio.in-fig.pill .sa-panel{display:block}
+.sec-audio.in-fig.pill .sa-head,
+.sec-audio.in-fig.pill .sa-parts,
+.sec-audio.in-fig.pill .sa-rate,
+.sec-audio.in-fig.pill .sa-loop,
+.sec-audio.in-fig.pill .sa-close{display:none}
+.sec-audio.in-fig.pill .sa-time{min-width:0;font-size:11.5px}
+.sec-audio.in-fig.pill .sa-play{flex-basis:28px;width:28px;height:28px;font-size:11px}
+
 /* 打好的纸面上不印播放器 */
 @media print{.sec-audio{display:none}}
+
 @media (max-width:640px){
   .sa-time{min-width:0}
   .sa-hint{display:none}
+  /* 手机上贴图会盖住半张图：改成底部通栏，收起时仍是一个圆钮 */
+  .sec-audio.in-fig{position:fixed;left:10px;right:10px;bottom:10px;top:auto;
+    width:auto;display:flex;justify-content:flex-end}
+  .sec-audio.in-fig .sa-panel{display:none}
+  .sec-audio.in-fig.open{width:auto;max-width:none;display:block}
+  .sec-audio.in-fig.open .sa-panel{display:block}
+  .sec-audio.in-fig.pill{top:auto;bottom:10px;left:auto;width:min(268px,calc(100vw - 20px))}
 }
 </style></head><body>
 <div class="topbar"><div class="in"><b><a href="../../../index.html#books-en">小学英语</a></b><span>人教版（精通）· 六年级上册</span>
 <span style="color:#c9c9d0">/</span><span><a class="unit-link" href="en-rm-g6a-r1.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">Revision 1<span class="ul-i">单元页 ↗</span></a></span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>R1.1 Listen and do · 情绪应对与家乡方位</div></div></div>
 <div class="wrap">
-<nav class="toc"><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 1 Travelling</span><em>　5 节</em></summary><div class="ubody"><a href="en-rm-g6a-1-1.html"><span class="n">1.1</span>Lesson 1 · Where did you go during the holiday?</a><a href="en-rm-g6a-1-2.html"><span class="n">1.2</span>Lesson 2 · What did you do there?</a><a href="en-rm-g6a-1-3.html"><span class="n">1.3</span>Lesson 3 · Harry's travel story &amp; 字母 th</a><a href="en-rm-g6a-1-r.html"><span class="n">1.r</span>Fun time · My travel photo book</a><a href="en-rm-g6a-1-b.html"><span class="n">1.b</span>Story time · A VR tour around the world</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 2 My feelings</span><em>　5 节</em></summary><div class="ubody"><a href="en-rm-g6a-2-1.html"><span class="n">2.1</span>Lesson 1 · Why are you so excited?</a><a href="en-rm-g6a-2-2.html"><span class="n">2.2</span>Lesson 2 · I have difficulty …</a><a href="en-rm-g6a-2-3.html"><span class="n">2.3</span>Lesson 3 · Sofia and Xinxin &amp; 字母 th</a><a href="en-rm-g6a-2-r.html"><span class="n">2.r</span>Fun time · Support groups</a><a href="en-rm-g6a-2-b.html"><span class="n">2.b</span>Story time · Haoran learns English</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 3 Planting and growing</span><em>　5 节</em></summary><div class="ubody"><a href="en-rm-g6a-3-1.html"><span class="n">3.1</span>Lesson 1 · How do we plant radishes?</a><a href="en-rm-g6a-3-2.html"><span class="n">3.2</span>Lesson 2 · How many leaves did you see?</a><a href="en-rm-g6a-3-3.html"><span class="n">3.3</span>Lesson 3 · From tadpole to frog &amp; 字母 oi/oy</a><a href="en-rm-g6a-3-r.html"><span class="n">3.r</span>Fun time · A mini book about a plant</a><a href="en-rm-g6a-3-b.html"><span class="n">3.b</span>Story time · Just wait!</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 4 Seasons</span><em>　5 节</em></summary><div class="ubody"><a href="en-rm-g6a-4-1.html"><span class="n">4.1</span>Lesson 1 · What is your favourite season?</a><a href="en-rm-g6a-4-2.html"><span class="n">4.2</span>Lesson 2 · What do you like to do in autumn?</a><a href="en-rm-g6a-4-3.html"><span class="n">4.3</span>Lesson 3 · Four seasons in Beijing &amp; 字母 ch/tch</a><a href="en-rm-g6a-4-r.html"><span class="n">4.r</span>Fun time · Popular activities in each season</a><a href="en-rm-g6a-4-b.html"><span class="n">4.b</span>Story time · Mianmian's four seasons</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 5 Celebration days</span><em>　5 节</em></summary><div class="ubody"><a href="en-rm-g6a-5-1.html"><span class="n">5.1</span>Lesson 1 · When is the Spring Festival?</a><a href="en-rm-g6a-5-2.html"><span class="n">5.2</span>Lesson 2 · When's your birthday?</a><a href="en-rm-g6a-5-3.html"><span class="n">5.3</span>Lesson 3 · Three celebration days &amp; 字母 au/oa</a><a href="en-rm-g6a-5-r.html"><span class="n">5.r</span>Fun time · A celebration day poster</a><a href="en-rm-g6a-5-b.html"><span class="n">5.b</span>Story time · Bear skips the months</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 6 Heroes</span><em>　5 节</em></summary><div class="ubody"><a href="en-rm-g6a-6-1.html"><span class="n">6.1</span>Lesson 1 · Who is your hero?</a><a href="en-rm-g6a-6-2.html"><span class="n">6.2</span>Lesson 2 · Why do you like him?</a><a href="en-rm-g6a-6-3.html"><span class="n">6.3</span>Lesson 3 · Xinxin's two heroes &amp; 字母 eer/ign</a><a href="en-rm-g6a-6-r.html"><span class="n">6.r</span>Fun time · A hero card</a><a href="en-rm-g6a-6-b.html"><span class="n">6.b</span>Story time · Helen Keller</a></div></details><details class="grp open" open><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><a href="en-rm-g6a-r1.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">Revision ↗</a><em>　4 节</em></summary><div class="ubody"><a href="en-rm-g6a-R1-1.html" class="on"><span class="n">R1.1</span>Listen and do · 情绪应对与家乡方位</a><a href="en-rm-g6a-R1-2.html"><span class="n">R1.2</span>Read and write · Jiaming 的生菜日记 &amp; 语音归类</a><a href="en-rm-g6a-R2-1.html"><span class="n">R2.1</span>Listen and play · 节日与季节、名人英雄</a><a href="en-rm-g6a-R2-2.html"><span class="n">R2.2</span>Read and write · 植树节生日的日记 &amp; 语音归类</a></div></details></nav>
+<nav class="toc"><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 1 Travelling</span><em>　5 课时</em></summary><div class="ubody"><a href="en-rm-g6a-1-1.html"><span class="n">1.1</span>Lesson 1 · Where did you go during the holiday?</a><a href="en-rm-g6a-1-2.html"><span class="n">1.2</span>Lesson 2 · What did you do there?</a><a href="en-rm-g6a-1-3.html"><span class="n">1.3</span>Lesson 3 · Harry's travel story &amp; 字母 th</a><a href="en-rm-g6a-1-r.html"><span class="n">1.r</span>Fun time · My travel photo book</a><a href="en-rm-g6a-1-b.html"><span class="n">1.b</span>Story time · A VR tour around the world</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 2 My feelings</span><em>　5 课时</em></summary><div class="ubody"><a href="en-rm-g6a-2-1.html"><span class="n">2.1</span>Lesson 1 · Why are you so excited?</a><a href="en-rm-g6a-2-2.html"><span class="n">2.2</span>Lesson 2 · I have difficulty …</a><a href="en-rm-g6a-2-3.html"><span class="n">2.3</span>Lesson 3 · Sofia and Xinxin &amp; 字母 th</a><a href="en-rm-g6a-2-r.html"><span class="n">2.r</span>Fun time · Support groups</a><a href="en-rm-g6a-2-b.html"><span class="n">2.b</span>Story time · Haoran learns English</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 3 Planting and growing</span><em>　5 课时</em></summary><div class="ubody"><a href="en-rm-g6a-3-1.html"><span class="n">3.1</span>Lesson 1 · How do we plant radishes?</a><a href="en-rm-g6a-3-2.html"><span class="n">3.2</span>Lesson 2 · How many leaves did you see?</a><a href="en-rm-g6a-3-3.html"><span class="n">3.3</span>Lesson 3 · From tadpole to frog &amp; 字母 oi/oy</a><a href="en-rm-g6a-3-r.html"><span class="n">3.r</span>Fun time · A mini book about a plant</a><a href="en-rm-g6a-3-b.html"><span class="n">3.b</span>Story time · Just wait!</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 4 Seasons</span><em>　5 课时</em></summary><div class="ubody"><a href="en-rm-g6a-4-1.html"><span class="n">4.1</span>Lesson 1 · What is your favourite season?</a><a href="en-rm-g6a-4-2.html"><span class="n">4.2</span>Lesson 2 · What do you like to do in autumn?</a><a href="en-rm-g6a-4-3.html"><span class="n">4.3</span>Lesson 3 · Four seasons in Beijing &amp; 字母 ch/tch</a><a href="en-rm-g6a-4-r.html"><span class="n">4.r</span>Fun time · Popular activities in each season</a><a href="en-rm-g6a-4-b.html"><span class="n">4.b</span>Story time · Mianmian's four seasons</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 5 Celebration days</span><em>　5 课时</em></summary><div class="ubody"><a href="en-rm-g6a-5-1.html"><span class="n">5.1</span>Lesson 1 · When is the Spring Festival?</a><a href="en-rm-g6a-5-2.html"><span class="n">5.2</span>Lesson 2 · When's your birthday?</a><a href="en-rm-g6a-5-3.html"><span class="n">5.3</span>Lesson 3 · Three celebration days &amp; 字母 au/oa</a><a href="en-rm-g6a-5-r.html"><span class="n">5.r</span>Fun time · A celebration day poster</a><a href="en-rm-g6a-5-b.html"><span class="n">5.b</span>Story time · Bear skips the months</a></div></details><details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><span class="ch-label">Unit 6 Heroes</span><em>　5 课时</em></summary><div class="ubody"><a href="en-rm-g6a-6-1.html"><span class="n">6.1</span>Lesson 1 · Who is your hero?</a><a href="en-rm-g6a-6-2.html"><span class="n">6.2</span>Lesson 2 · Why do you like him?</a><a href="en-rm-g6a-6-3.html"><span class="n">6.3</span>Lesson 3 · Xinxin's two heroes &amp; 字母 eer/ign</a><a href="en-rm-g6a-6-r.html"><span class="n">6.r</span>Fun time · A hero card</a><a href="en-rm-g6a-6-b.html"><span class="n">6.b</span>Story time · Helen Keller</a></div></details><details class="grp open" open><summary class="ch"><span class="ch-mark" aria-hidden="true"></span><a href="en-rm-g6a-r1.html" title="看本单元的单元目标、知识图谱、跨册来龙去脉">Revision ↗</a><em>　4 课时</em></summary><div class="ubody"><a href="en-rm-g6a-R1-1.html" class="on"><span class="n">R1.1</span>Listen and do · 情绪应对与家乡方位</a><a href="en-rm-g6a-R1-2.html"><span class="n">R1.2</span>Read and write · Jiaming 的生菜日记 &amp; 语音归类</a><a href="en-rm-g6a-R2-1.html"><span class="n">R2.1</span>Listen and play · 节日与季节、名人英雄</a><a href="en-rm-g6a-R2-2.html"><span class="n">R2.2</span>Read and write · 植树节生日的日记 &amp; 语音归类</a></div></details></nav>
 <article>
 <h1 class="sec"><span class="num">R1.1</span>Listen and do · 情绪应对与家乡方位</h1>
 <div class="sec-meta">六年级上册 · Revision 1 · 教材 第 38–39 页</div>
-<div class="sec-audio" data-audio><div class="sa-head"><span class="sa-t">本课音频</span><span class="sa-hint">点板块播放，与教材音轨一一对应</span></div><div class="sa-parts"><button type="button" class="sa-p on" data-src="audio/r1-1-a.m4a" data-dur="71.5">A Listen and do (1)</button><button type="button" class="sa-p" data-src="audio/r1-1-b.m4a" data-dur="58.9">B Listen and do (2)</button></div><div class="sa-bar"><button type="button" class="sa-play" aria-label="播放" title="播放 / 暂停">▶</button><div class="sa-track" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="sa-fill"></div></div><span class="sa-time">0:00 / 1:12</span><button type="button" class="sa-rate" title="切换播放速度">1.0×</button><button type="button" class="sa-loop" aria-pressed="false" title="单段循环">↻</button></div><audio preload="none" src="audio/r1-1-a.m4a"></audio></div>
+<div class="sec-audio" data-audio data-dock="fig"><button type="button" class="sa-fab" aria-expanded="false" aria-label="本课音频" title="本课音频：点开播放条"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.2v5.6h3.6L13 19V5L7.6 9.2H4z"/><path d="M16.4 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M19 6.2a8.4 8.4 0 0 1 0 11.6"/></svg></button><div class="sa-panel"><div class="sa-head"><span class="sa-t">本课音频</span><span class="sa-hint">点板块播放，与教材音轨一一对应</span><button type="button" class="sa-close" aria-label="收起播放条" title="收起">×</button></div><div class="sa-parts"><button type="button" class="sa-p on" data-src="audio/r1-1-a.m4a" data-dur="71.5">A Listen and do (1)</button><button type="button" class="sa-p" data-src="audio/r1-1-b.m4a" data-dur="58.9">B Listen and do (2)</button></div><div class="sa-bar"><button type="button" class="sa-play" aria-label="播放" title="播放 / 暂停">▶</button><div class="sa-track" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="sa-fill"></div></div><span class="sa-time">0:00 / 1:12</span><button type="button" class="sa-rate" title="切换播放速度">1.0×</button><button type="button" class="sa-loop" aria-pressed="false" title="单段循环">↻</button></div></div><audio preload="none" src="audio/r1-1-a.m4a"></audio></div>
 <p>第一个复习单元把 Unit 1–3 串起来：<b>情绪与求助</b>（U2）、<b>出行与方位</b>（U1）、<b>种植</b>（U3）。两页都是听说：A 部分听选应对办法并讨论，B 部分听四座城市补全 Zhang Wen 的假期。</p>
 <figure class="fig w100"><img src="img/p038.webp" alt="教材第 38 页 Revision 1 A"></figure>
 <p class="figcap">教材第 38 页</p>
@@ -640,7 +711,7 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 
 <div class="unit-nav">
   <div class="un-h"><b>本单元 · Revision 1</b>
-    <span>共 2 节</span>
+    <span>共 2 课时</span>
     <a class="un-go" href="en-rm-g6a-r1.html">单元页：目标 / 知识点 / 跨册来龙去脉 →</a></div>
   <ol><li><a href="en-rm-g6a-R1-1.html" class="on"><span class="n">R1.1</span>Listen and do · 情绪应对与家乡方位<em>教材 p38–39</em></a></li><li><a href="en-rm-g6a-R1-2.html"><span class="n">R1.2</span>Read and write · Jiaming 的生菜日记 &amp; 语音归类<em>教材 p40–41</em></a></li></ol>
 </div>
@@ -660,6 +731,32 @@ var au=box.querySelector('audio'),parts=[].slice.call(box.querySelectorAll('.sa-
     play=box.querySelector('.sa-play'),track=box.querySelector('.sa-track'),
     fill=box.querySelector('.sa-fill'),tm=box.querySelector('.sa-time'),
     rate=box.querySelector('.sa-rate'),loop=box.querySelector('.sa-loop');
+/* ── A 形态：节页把这条搬进第一张教材图，变成贴着课本图的浮层 ──
+   收起时只剩一个喇叭按钮；无 JS 时不动它，页面保持标题下那条完整卡。 */
+(function(){
+  var fig=document.querySelector('article figure.fig'),
+      fab=box.querySelector('.sa-fab'),close=box.querySelector('.sa-close');
+  function open(v){box.classList.toggle('open',v);if(fab)fab.setAttribute('aria-expanded',v?'true':'false')}
+  if(!fig||box.getAttribute('data-dock')!=='fig')return;
+  fig.classList.add('has-audio');
+  fig.appendChild(box);                /* 搬进图内：跟图一起滚，不占正文高度 */
+  box.classList.add('in-fig');
+  if(fab)fab.addEventListener('click',function(){open(!box.classList.contains('open'))});
+  if(close)close.addEventListener('click',function(){open(false)});
+  /* 播放中把图滚出视口：缩成右上角胶囊，点它滚回这张图 */
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      var vis=es[0].isIntersecting;
+      box.classList.toggle('pill',!vis&&!au.paused);
+      if(!vis)open(false);
+    },{threshold:0.2}).observe(fig);
+  }
+  box.addEventListener('click',function(e){
+    if(!box.classList.contains('pill'))return;
+    if(e.target.closest('.sa-play'))return;
+    fig.scrollIntoView({behavior:'smooth',block:'center'});
+  },true);
+})();
 var RATES=[1,0.75,1.25,1.5],RLBL=['1.0×','0.75×','1.25×','1.5×'],ri=0,i=0,MEM='edu_au:';
 function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function cur(){return parts[i]||{dataset:{}}}
@@ -698,7 +795,9 @@ parts.forEach(function(b,k){b.addEventListener('click',function(){load(k,true)})
 play.addEventListener('click',function(){
   if(au.paused){load(i,true)}else{au.pause()}
 });
-au.addEventListener('play',icon);au.addEventListener('pause',icon);icon();
+au.addEventListener('play',function(){icon();box.classList.add('playing')});
+au.addEventListener('pause',function(){icon();box.classList.remove('playing');box.classList.remove('pill')});
+icon();
 au.addEventListener('timeupdate',function(){
   paint();
   if(au.duration>0&&au.currentTime>1&&au.currentTime<au.duration-2)mem(cur().dataset.src,au.currentTime);
