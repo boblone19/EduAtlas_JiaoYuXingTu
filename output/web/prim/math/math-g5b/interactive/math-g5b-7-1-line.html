@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>单式折线统计图 · 7.1 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 210px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">折</span>
+    <h1>单式折线统计图 · 读图与绘图</h1>
+    <span class="sub">五年级下册 · 第七单元 · 教材第 104–106 页（例 1、例 2 正文探究；“做一做”练习不做互动）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 7.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 读人口折线</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 画机器人折线</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 条形到折线</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+      <button type="button" class="btn" id="replay-btn">重播本场景</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '单式折线统计图互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb';
+  var POP_C = '#0e9aa7', POP_BAR = '#8fd0d8', ROBOT_C = '#2f9e6e', ROBOT_GRID = '#dcefe4';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var out = [], lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+
+  /* ============ 轻量数学行：支持 ^{...} 真上标 ============ */
+  function parseMath(str) {
+    var out = [], re = /\^\{([^}]*)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push({ s: str.slice(last, m.index), sup: false });
+      out.push({ s: m[1], sup: true });
+      last = re.lastIndex;
+    }
+    if (last < str.length) out.push({ s: str.slice(last), sup: false });
+    return out.filter(function (t) { return t.s.length; });
+  }
+  function mathWidth(str, fs) {
+    var w = 0;
+    parseMath(str).forEach(function (tk) { w += tk.sup ? measureW(tk.s, fs * 0.62) : measureW(tk.s, fs); });
+    return w;
+  }
+  function mathLine(g, x, y, str, fs, fill, anchor) {
+    var toks = parseMath(str), total = mathWidth(str, fs);
+    var cx = anchor === 'middle' ? x - total / 2 : x;
+    toks.forEach(function (tk) {
+      if (tk.sup) {
+        var sf = fs * 0.62;
+        g.appendChild(text(cx, y - fs * 0.34, tk.s, '', { size: sf, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, sf);
+      } else {
+        g.appendChild(text(cx, y, tk.s, '', { size: fs, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, fs);
+      }
+    });
+    return total;
+  }
+  function mathLineFit(g, cx, y, str, fs, maxW, fill) {
+    var w = mathWidth(str, fs);
+    if (w > maxW) fs = Math.max(18, fs * maxW / w);
+    return mathLine(g, cx, y, str, fs, fill, 'middle');
+  }
+
+  /* ============ 通用坐标框架 ============ */
+  function makeX(L, R, n) { return function (i) { return L + i * (R - L) / (n - 1); }; }
+  function makeY(T, B, y0, y1) { return function (v) { return B - (v - y0) / (y1 - y0) * (B - T); }; }
+  function chartFrame(g, o) {
+    var x = makeX(o.L, o.R, o.n), y = makeY(o.T, o.B, o.y0, o.y1);
+    (o.ticks || []).forEach(function (tv) {
+      var yy = y(tv.v);
+      g.appendChild(svgEl('line', { x1: o.L, y1: yy, x2: o.R, y2: yy, stroke: o.grid || '#e6edf2', 'stroke-width': 1 }));
+      g.appendChild(text(o.L - 8, yy + 4, tv.label, '', { size: 10.5, anchor: 'end', fill: '#64748b' }));
+    });
+    // 坐标轴 + 箭头
+    g.appendChild(svgEl('line', { x1: o.L, y1: o.T - 8, x2: o.L, y2: o.B, stroke: '#334155', 'stroke-width': 1.6 }));
+    g.appendChild(svgEl('polygon', { points: o.L + ',' + (o.T - 14) + ' ' + (o.L - 4.5) + ',' + (o.T - 4) + ' ' + (o.L + 4.5) + ',' + (o.T - 4), fill: '#334155' }));
+    g.appendChild(svgEl('line', { x1: o.L, y1: o.B, x2: o.R + 10, y2: o.B, stroke: '#334155', 'stroke-width': 1.6 }));
+    g.appendChild(svgEl('polygon', { points: (o.R + 16) + ',' + o.B + ' ' + (o.R + 6) + ',' + (o.B - 4.5) + ' ' + (o.R + 6) + ',' + (o.B + 4.5), fill: '#334155' }));
+    // x 标签
+    o.xlabels.forEach(function (lb, i) {
+      var xx = x(i);
+      if (o.rotate) {
+        var t = text(xx, o.B + 10, lb, '', { size: 10, anchor: 'end', fill: '#475569' });
+        t.setAttribute('transform', 'rotate(-55 ' + xx + ' ' + (o.B + 10) + ')');
+        g.appendChild(t);
+      } else {
+        g.appendChild(text(xx, o.B + 20, lb, '', { size: 11.5, anchor: 'middle', fill: '#475569' }));
+      }
+    });
+    if (o.xName) {
+      g.appendChild(text(o.R + 12, o.B + (o.rotate ? 66 : 40), o.xName, '', { size: 12.5, fill: '#334155' }));
+    }
+    return { x: x, y: y };
+  }
+  function polyPath(pts) {
+    return pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+  }
+
+  /* ============ 幕①：1998—2021 全国总人口（24 点，万人，原始数据） ============ */
+  var POP = [
+    [1998,124761],[1999,125786],[2000,126743],[2001,127627],[2002,128453],[2003,129227],
+    [2004,129988],[2005,130756],[2006,131448],[2007,132129],[2008,132802],[2009,133450],
+    [2010,134091],[2011,134916],[2012,135922],[2013,136726],[2014,137646],[2015,138326],
+    [2016,139232],[2017,140011],[2018,140541],[2019,141008],[2020,141212],[2021,141260]
+  ];
+  var P1 = { L: 120, R: 902, T: 222, B: 492, y0: 120000, y1: 145000 };
+  function drawPopScene(g, st) {
+    g.appendChild(text(500, 196, '1998—2021 年全国总人口数统计图（单位：万人）', '', { size: 15, weight: 800, anchor: 'middle', fill: INK }));
+    g.appendChild(text(P1.R, 196, '纵轴 120000 以下已截断', '', { size: 10.5, anchor: 'end', fill: '#94a3b8' }));
+    var ticks = [120000,125000,130000,135000,140000,145000].map(function (v) { return { v: v, label: String(v) }; });
+    var fr = chartFrame(g, { L: P1.L, R: P1.R, T: P1.T, B: P1.B, y0: P1.y0, y1: P1.y1, n: POP.length, ticks: ticks, xlabels: POP.map(function (d) { return String(d[0]); }), rotate: true, xName: '年份', grid: '#e6eef2' });
+    var x = fr.x, y = fr.y;
+    var pts = POP.map(function (d, i) { return [x(i), y(d[1])]; });
+
+    // 断轴符号（y 轴底端，0—120000 被截断）
+    g.appendChild(svgEl('path', { d: 'M' + (P1.L - 6) + ',' + (P1.B - 9) + ' L' + (P1.L + 6) + ',' + (P1.B - 3) + ' L' + (P1.L - 6) + ',' + (P1.B + 3) + ' L' + (P1.L + 6) + ',' + (P1.B + 9), fill: 'none', stroke: '#64748b', 'stroke-width': 1.6 }));
+
+    if (st === 0) {
+      // 条形图
+      var step = (P1.R - P1.L) / (POP.length - 1), bw = step * 0.62;
+      POP.forEach(function (d, i) {
+        var xx = x(i), yy = y(d[1]);
+        g.appendChild(svgEl('rect', { x: xx - bw / 2, y: yy, width: bw, height: P1.B - yy, fill: POP_BAR, rx: 1.5 }));
+      });
+      g.appendChild(text(500, 556, '条形统计图：直条高矮表示人口数量，便于比较各年多少', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#0e7490' }));
+    } else {
+      // 折线 + 浅面积
+      var areaD = polyPath(pts) + ' L' + x(POP.length - 1).toFixed(1) + ' ' + P1.B + ' L' + x(0).toFixed(1) + ' ' + P1.B + ' Z';
+      g.appendChild(svgEl('path', { d: areaD, fill: POP_C, opacity: 0.10 }));
+      var lineW = st === 3 ? 3.6 : 2.6;
+      g.appendChild(svgEl('path', { d: polyPath(pts), fill: 'none', stroke: POP_C, 'stroke-width': lineW, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', opacity: st === 2 ? 0.35 : 1 }));
+      if (st !== 2) {
+        pts.forEach(function (p, i) {
+          g.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: st === 1 ? 3.4 : 3, fill: POP_C, stroke: '#fff', 'stroke-width': 1.2 }));
+        });
+      } else {
+        // 聚焦“点”
+        pts.forEach(function (p) {
+          g.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: 5.2, fill: POP_C, stroke: '#fff', 'stroke-width': 1.6 }));
+        });
+        [[0, '124761'], [12, '134091'], [23, '141260']].forEach(function (pair) {
+          var i = pair[0], p = pts[i];
+          g.appendChild(text(p[0], p[1] - 11, pair[1], '', { size: 11.5, weight: 800, anchor: 'middle', fill: '#0e7490', halo: true }));
+        });
+        g.appendChild(mrect(150, 232, 318, 64, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+        g.appendChild(text(168, 258, '点的高低 ＝ 数据的多少', '', { size: 15, weight: 800, fill: GREEN }));
+        g.appendChild(text(168, 282, '点越高，这一年人口越多', 'bd-small', { size: 12.5 }));
+      }
+      if (st === 3) {
+        // 首段、末段增量标注
+        var p0 = pts[0], p1 = pts[1], p22 = pts[22], p23 = pts[23];
+        g.appendChild(svgEl('line', { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: ORANGE, 'stroke-width': 4, 'stroke-linecap': 'round' }));
+        g.appendChild(text((p0[0] + p1[0]) / 2 - 6, (p0[1] + p1[1]) / 2 - 12, '+1025', '', { size: 12.5, weight: 800, anchor: 'middle', fill: ORANGE, halo: true }));
+        g.appendChild(svgEl('line', { x1: p22[0], y1: p22[1], x2: p23[0], y2: p23[1], stroke: RED, 'stroke-width': 4, 'stroke-linecap': 'round' }));
+        g.appendChild(text((p22[0] + p23[0]) / 2 + 2, (p22[1] + p23[1]) / 2 - 12, '+48', '', { size: 12.5, weight: 800, anchor: 'middle', fill: RED, halo: true }));
+        g.appendChild(mrect(150, 232, 352, 64, 12, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+        g.appendChild(text(168, 258, '逐年上升，但增幅越来越小', '', { size: 15, weight: 800, fill: ORANGE }));
+        g.appendChild(text(168, 282, '线段后段越来越平缓', 'bd-small', { size: 12.5 }));
+      }
+      if (st === 1) {
+        g.appendChild(mrect(150, 232, 330, 64, 12, 'bd-white', { fill: '#f0f9ff', stroke: '#bae6fd' }));
+        g.appendChild(text(168, 258, '点表示多少，线表示变化', '', { size: 15, weight: 800, fill: BLUE }));
+        g.appendChild(text(168, 282, '相邻点连线，陡缓看增减快慢', 'bd-small', { size: 12.5 }));
+      }
+    }
+  }
+
+  /* ============ 幕②：2012—2021 机器人参赛队伍（10 点，支，原始数据） ============ */
+  var ROBOT_YEARS = [2012,2013,2014,2015,2016,2017,2018,2019,2020,2021];
+  var ROBOT = [128,123,137,168,175,190,212,203,247,264];
+  var P2 = { L: 120, R: 902, T: 276, B: 512, y0: 0, y1: 300 };
+  function drawDataTable(g) {
+    var x0 = P2.L, x1 = P2.R, y0 = 204, rh = 21, n = ROBOT.length, cw = (x1 - x0) / n;
+    // 年份行 / 数据行
+    g.appendChild(svgEl('rect', { x: x0, y: y0, width: x1 - x0, height: rh * 2, fill: '#ffffff', stroke: '#9ccbb4', 'stroke-width': 1.3 }));
+    g.appendChild(svgEl('rect', { x: x0, y: y0, width: x1 - x0, height: rh, fill: '#e7f5ee' }));
+    g.appendChild(svgEl('line', { x1: x0, y1: y0 + rh, x2: x1, y2: y0 + rh, stroke: '#9ccbb4', 'stroke-width': 1.2 }));
+    for (var i = 0; i <= n; i++) {
+      var xx = x0 + i * cw;
+      g.appendChild(svgEl('line', { x1: xx, y1: y0, x2: xx, y2: y0 + rh * 2, stroke: '#9ccbb4', 'stroke-width': 1 }));
+    }
+    ROBOT_YEARS.forEach(function (yr, i) {
+      var cx = x0 + (i + 0.5) * cw;
+      g.appendChild(text(cx, y0 + rh / 2 + 4, String(yr), '', { size: 11.5, weight: 800, anchor: 'middle', fill: '#276749' }));
+      g.appendChild(text(cx, y0 + rh + rh / 2 + 4, String(ROBOT[i]), '', { size: 12, weight: 700, anchor: 'middle', fill: '#1f2d3d' }));
+    });
+  }
+  function drawRobotScene(g, st) {
+    g.appendChild(text(500, 194, '2012—2021 年某地青少年机器人大赛参赛队伍数统计图（单位：支）', '', { size: 14.5, weight: 800, anchor: 'middle', fill: INK }));
+    drawDataTable(g);
+    var ticks = [0,50,100,150,200,250,300].map(function (v) { return { v: v, label: String(v) }; });
+    var fr = chartFrame(g, { L: P2.L, R: P2.R, T: P2.T, B: P2.B, y0: P2.y0, y1: P2.y1, n: ROBOT.length, ticks: ticks, xlabels: ROBOT_YEARS.map(String), xName: '年份', grid: ROBOT_GRID });
+    var x = fr.x, y = fr.y;
+    var pts = ROBOT.map(function (v, i) { return [x(i), y(v)]; });
+
+    if (st >= 1) {
+      pts.forEach(function (p, i) {
+        g.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: st === 1 ? 5 : 4.2, fill: ROBOT_C, stroke: '#fff', 'stroke-width': 1.5 }));
+        if (st === 1) {
+        var lbAnchor = i === 0 ? 'start' : 'middle';
+        var lbX = i === 0 ? p[0] + 8 : p[0];
+        g.appendChild(text(lbX, p[1] - 10, String(ROBOT[i]), '', { size: 11, weight: 800, anchor: lbAnchor, fill: '#276749', halo: true }));
+      }
+      });
+      if (st === 1) {
+        // 高亮 2021 示例点
+        var last = pts[9];
+        g.appendChild(svgEl('circle', { cx: last[0], cy: last[1], r: 9, fill: 'none', stroke: ORANGE, 'stroke-width': 2.4 }));
+        g.appendChild(mrect(150, 288, 300, 60, 12, 'bd-white', { fill: '#f0fdf4', stroke: '#86efac' }));
+        g.appendChild(text(168, 314, '示例：2021 年 264 支', '', { size: 15, weight: 800, fill: GREEN }));
+        g.appendChild(text(168, 337, '横轴找 2021，纵轴找 264，交点描点', 'bd-small', { size: 12.5 }));
+      }
+    }
+    if (st >= 2) {
+      g.appendChild(svgEl('path', { d: polyPath(pts), fill: 'none', stroke: ROBOT_C, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      pts.forEach(function (p) {
+        g.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: 4.2, fill: ROBOT_C, stroke: '#fff', 'stroke-width': 1.5 }));
+      });
+    }
+    if (st === 3) {
+      // 最大增幅段 2019(index7=203) -> 2020(index8=247)
+      var a = pts[7], b = pts[8];
+      g.appendChild(svgEl('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: RED, 'stroke-width': 5, 'stroke-linecap': 'round' }));
+      g.appendChild(text((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 14, '+44 支', '', { size: 13.5, weight: 800, anchor: 'middle', fill: RED, halo: true }));
+      var lp = pts[9];
+      g.appendChild(text(lp[0] - 4, lp[1] - 12, '最多 264', '', { size: 12.5, weight: 800, anchor: 'end', fill: GREEN, halo: true }));
+      g.appendChild(mrect(150, 288, 356, 88, 12, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+      g.appendChild(text(168, 314, '最多：2021 年 264 支', '', { size: 15, weight: 800, fill: INK }));
+      g.appendChild(text(168, 338, '增加最多：2020 年比 2019 年 +44 支', '', { size: 13.5, weight: 800, fill: ORANGE }));
+      g.appendChild(text(168, 362, '总体上升，2013、2019 年有回落', 'bd-small', { size: 12.5 }));
+    }
+    if (st === 0) {
+      g.appendChild(text(500, 556, '先按统计表在网格中定位，再描点、连线（本步只看空白坐标与数据）', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#2f7d5b' }));
+    }
+  }
+
+  /* ============ 步骤数据 ============ */
+  var STEPS = [
+    [
+      {
+        title: '从条形图到折线图：同一份人口数据',
+        desc: '教材先给出 1998—2021 年全国总人口统计表和条形统计图。条形用直条的高矮表示数量多少；把每个年份的人口数描成点，再用线段依次连接，就得到折线统计图。',
+        expr: '条形图 → 折线图',
+        pill: '同一组数据：条形看多少，折线看变化',
+        ruleTitle: '两种统计图',
+        rule: '条形统计图用直条高低直观呈现数量多少；折线统计图用高低不同的点表示数据，再用点与点的连线看出变化趋势。',
+        tips: '· 1998—2021 共 24 年　· 单位：万人'
+      },
+      {
+        title: '认识折线：点表示多少，线表示变化',
+        desc: '折线图上每个点对应一个年份的人口数，点越高人口越多；把相邻年份的点连起来，线段的上升、下降和陡缓就表示人口的变化。',
+        expr: '点＝数据多少；线＝变化趋势',
+        pill: '点的高低看数量，连线的陡缓看变化',
+        ruleTitle: '点与线',
+        rule: '点表示这一年数据的多少；相邻两点连成的线段表示这一年到下一年的变化，线段越陡，变化越大。',
+        tips: '· 1998 年 124761 万人　· 2021 年 141260 万人'
+      },
+      {
+        title: '读“点”：人口数逐年升高',
+        desc: '沿年份看各个点：从 1998 年的 124761 万人到 2021 年的 141260 万人，点的位置总体不断抬高，说明全国总人口逐年上升。',
+        expr: '124761 → 141260（万人）',
+        pill: '点越来越高：总人口逐年上升',
+        ruleTitle: '读点',
+        rule: '读点先看横轴年份，再看纵轴数值；点的高低直接对应数据大小，不必依赖连线也能比较各年多少。',
+        tips: '· 1998：124761　· 2010：134091　· 2021：141260'
+      },
+      {
+        title: '读“线”：上升，但增幅越来越小',
+        desc: '连线整体向上，但后段越来越平缓：1998→1999 年增加 1025 万人，而 2020→2021 年只增加 48 万人。折线越平缓，说明增长越慢。',
+        expr: '首段 +1025；末年段 +48（万人）',
+        pill: '逐年上升，上升幅度越来越小',
+        ruleTitle: '看趋势',
+        rule: '折线的起伏和陡缓反映变化趋势与快慢。我国总人口仍在增长，但近年折线明显变缓，增长幅度越来越小。',
+        tips: '· 1998→1999：+1025 万人　· 2020→2021：+48 万人'
+      }
+    ],
+    [
+      {
+        title: '例 2：先看统计表，准备绘制',
+        desc: '2012—2021 年某地青少年机器人大赛参赛队伍数如下表（单位：支）。绘制折线统计图时，先画横轴、纵轴和网格，再按年份描点、连线。',
+        expr: '10 个年份 · 单位：支',
+        pill: '先读表：年份与队伍数一一对应',
+        ruleTitle: '绘图步骤',
+        rule: '①定横轴年份与纵轴刻度；②按数据描点；③按年份顺序用线段连接；④标注标题、单位和数据。',
+        tips: '· 2012：128 支　· 2021：264 支'
+      },
+      {
+        title: '描点：按年份和数量确定位置',
+        desc: '在横轴找到年份，在纵轴找到队伍数，两者交点就是该年的点。例如 2021 年 264 支，在横轴 2021 与纵轴 264 的交点描点。',
+        expr: '先定位年份，再定位数量',
+        pill: '描点：一横一纵找交点',
+        ruleTitle: '描点',
+        rule: '每个点都由“年份（横轴）＋数量（纵轴）”唯一确定；描点后可在点旁标注数值，方便读数。',
+        tips: '· 2012：128　· 2015：168　· 2021：264'
+      },
+      {
+        title: '连线：按年份顺序依次连接',
+        desc: '用线段把相邻年份的点按 2012→2021 的顺序连起来，就得到折线统计图。连线不能跳年份，也不能把点按数值大小重排。',
+        expr: '2012 → 2013 → … → 2021',
+        pill: '连线：按年份顺序，不跳点',
+        ruleTitle: '连线',
+        rule: '折线按横轴年份的先后连接；线段上升表示增加，下降表示减少，平缓表示变化小。',
+        tips: '· 上升：队伍增加　· 下降：队伍减少'
+      },
+      {
+        title: '分析：最多的年份与增加最多的年份',
+        desc: '2021 年参赛队伍最多，为 264 支。比较相邻两年的增量：2019 年 203 支、2020 年 247 支，增加 44 支，是增加最多的一年；总体上升，但 2013、2019 年有回落。',
+        expr: '最多 2021：264；增量最大 2020：+44',
+        pill: '最多 2021 年 264 支；增加最多 2020 年 +44 支',
+        ruleTitle: '读图分析',
+        rule: '求“增加最多”要算相邻两年的差，不能只看最高点；2020 年比 2019 年多 44 支，超过其他年份。',
+        tips: '· 2019→2020：203→247，+44 支　· 总体上升、有波动'
+      }
+    ]
+  ];
+  var QUIZ = [
+    {
+      q: '关于折线统计图，下面说法正确的是？',
+      opts: ['点表示数据多少，线表示变化趋势', '点表示变化趋势，线表示数据多少', '点表示年份，线表示人口数'],
+      ans: 0,
+      ok: '正确！高低不同的点表示数据多少，点与点的连线表示数据的变化趋势。',
+      bad: '再想一想：点的高低对应纵轴数量；连线的陡缓才反映变化，别把两者弄反。'
+    },
+    {
+      q: '机器人大赛参赛队伍，哪一年比上一年增加得最多？',
+      opts: ['2020 年（增加 44 支）', '2015 年（增加 31 支）', '2018 年（增加 22 支）'],
+      ans: 0,
+      ok: '正确！2019 年 203 支、2020 年 247 支，增加 44 支，是所有相邻年份中最多的。',
+      bad: '要算相邻两年的差：2020 年 247−203＝44 支；2015 年是 +31、2018 年是 +22，都更小。'
+    }
+  ];
+  var SCENE_LEAD = [
+    '教材例 1：1998—2021 年全国总人口数统计，条形图还能怎样画？',
+    '教材例 2：根据机器人参赛队伍统计表，动手描点、连线并分析。'
+  ];
+
+  var INIT = { scene: 0, step: [0, 0], pick: [null, null], fb: [null, null], hint: [false, false] };
+  var state = JSON.parse(JSON.stringify(INIT));
+  var LAST = 3;
+
+  /* ============ 选项 ============ */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ============ 左卡 ============ */
+  function drawLeft() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st];
+    var g = leftCard(
+      sc === 0 ? '① 读折线图：全国人口的变化' : '② 画折线图：机器人参赛队伍',
+      sc === 0 ? '第 104–105 页 · 例 1（条形 → 折线）' : '第 106 页 · 例 2（描点、连线、分析）'
+    );
+
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    g.appendChild(text(88, 136, SCENE_LEAD[sc], '', { size: 16.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 138, sc === 0 ? '教材第 104–105 页' : '教材第 106 页', '', { size: 13, fill: '#64748b', anchor: 'end' }));
+
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (sc === 0) drawPopScene(g, st); else drawRobotScene(g, st);
+
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 500, 625, data.pill, 19, 720, GREEN);
+
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.5, 23));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ============ 右卡 ============ */
+  function drawRight() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st], q = QUIZ[sc];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '单式折线统计图：分步、算式与概念核对', 'bd-kicker'));
+
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    mathLineFit(rr, 1270, 140, data.expr, 28, 492, GREEN);
+
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14.2, 20));
+
+    var fb = state.fb[sc], pick = state.pick[sc];
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white',
+      fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 376, '概念核对（先点选，再点底部「核对本题」）', 'bd-kicker'));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.3, 20));
+    optCol(rr, 1024, 438, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    var msg = '';
+    if (fb === 'ok') msg = q.ok;
+    else if (fb === 'bad') msg = q.bad;
+    else if (state.hint[sc]) msg = '请先点选上方一个答案，再点「核对本题」。';
+    else msg = '先点选一个答案，再点底部「核对本题」。';
+    rr.appendChild(para(1024, 588, msg, 492, '', 13.2, 19));
+
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-panel'));
+    rr.appendChild(text(1024, 722, '本节边界', 'bd-kicker'));
+    rr.appendChild(para(1024, 748, '本课件只探究教材第 104–106 页例 1、例 2 的正文读图与绘图。第 105 页“做一做”高铁营业里程（2009—2021）属课堂练习，按统一要求保持静态，不做互动。', 492, 'bd-small', 13.2, 20));
+    rr.appendChild(text(1024, 826, '提示：可用键盘 ← → 分步，切到另一幕继续探究。', 'bd-small', { size: 12.5 }));
+  }
+
+  /* ============ 骨架与控件 ============ */
+  function render() {
+    view.textContent = '';
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    var st = state.step[state.scene];
+    document.getElementById('step-label').textContent = '步骤 ' + (st + 1) + '/4 · ' + STEPS[state.scene][st].title.split('：')[0];
+    document.getElementById('step-prev').disabled = st === 0;
+    document.getElementById('step-next').disabled = st === LAST;
+    var rd = document.getElementById('readout');
+    var sceneName = state.scene === 0 ? '① 读人口折线' : '② 画机器人折线';
+    var quizState = state.fb[state.scene] === 'ok' ? ' · 核对正确 ✓' : state.fb[state.scene] === 'bad' ? ' · 再想一想' : '';
+    rd.innerHTML = sceneName + ' · 步骤 <b>' + (st + 1) + '/4</b>' + quizState;
+  }
+
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('step-prev').addEventListener('click', function () {
+    if (state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+  document.getElementById('step-next').addEventListener('click', function () {
+    if (state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+  });
+  document.getElementById('replay-btn').addEventListener('click', function () {
+    state.step[state.scene] = 0; render();
+  });
+  document.getElementById('check-btn').addEventListener('click', function () {
+    var sc = state.scene, q = QUIZ[sc];
+    if (state.pick[sc] == null) { state.hint[sc] = true; render(); return; }
+    state.hint[sc] = false;
+    state.fb[sc] = state.pick[sc] === q.ans ? 'ok' : 'bad';
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT)); render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-quizopt]');
+    if (el) {
+      var sc = state.scene;
+      state.pick[sc] = +el.dataset.quizopt;
+      state.fb[sc] = null;
+      state.hint[sc] = false;
+      render();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+    if (e.key === 'ArrowLeft' && state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
