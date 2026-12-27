@@ -105,16 +105,22 @@ def unit_chapter(book: dict, u: dict) -> str:
     return u["name"]
 
 
-def unit_audio_rows(amap, uid_key: str, a: int, b: int) -> list:
+def unit_audio_rows(amap, uid_key: str, a: int, b: int, secs=None) -> list:
     """本单元该摆的音频：整单元录音 + 单词表 + 落在本单元页范围内的附录
     （Let's Know More / Assessment / Songs / Vocabulary …）。
 
     节页只认「整单元录音」与本节板块；单词表与附录在这里一次性列全，
     否则这些录音转了却没有入口。
+
+    本单元各课时的板块音轨（`sections` 里按节号索引的那些）也一并列进来：
+    八下与九上源素材没有整单元录音，不列的话这一块只剩「单词表」一条，
+    单元级的音频入口等于空的（D-616）。
     """
     if not amap:
         return []
     rows = []
+    order = {"unit": 0, "sec": 1, "vocab": 2, "apx": 3}
+    seq = {str(s.get("no")): i for i, s in enumerate(secs or [])}
 
     def add(r):
         if r and r.get("file") and all(x["file"] != r["file"] for x in rows):
@@ -122,6 +128,9 @@ def unit_audio_rows(amap, uid_key: str, a: int, b: int) -> list:
 
     for r in (amap.get("units") or {}).get(uid_key) or []:
         add(r)
+    for s in secs or []:
+        for r in (amap.get("sections") or {}).get(str(s.get("no"))) or []:
+            add(dict(r, scope="sec", group=s.get("no")))
     for key, v in (amap.get("units") or {}).items():
         if re.match(r"^u\d+$", key):
             continue
@@ -129,7 +138,9 @@ def unit_audio_rows(amap, uid_key: str, a: int, b: int) -> list:
             pg = r.get("page")
             if isinstance(pg, int) and a - 1 <= pg <= b + 1:
                 add(r)
-    rows.sort(key=lambda r: (r.get("page") is None, r.get("page") or 0))
+    rows.sort(key=lambda r: (order.get(r.get("scope") or "", 9),
+                             seq.get(str(r.get("group")), 0),
+                             r.get("page") is None, r.get("page") or 0))
     return rows
 
 
@@ -228,15 +239,20 @@ def build(book_id: str) -> None:
             au_key = "u" + no
         else:
             au_key = ""
-        au_rows = unit_audio_rows(amap, au_key,
-                                  u["pages"]["printed_start"], u["pages"]["printed_end"])
+        au_rows = unit_audio_rows(amap, au_key, u["pages"]["printed_start"],
+                                  u["pages"]["printed_end"], u["sections"])
         if au_rows:
-            only_unit = all(r.get("scope") == "unit" for r in au_rows)
-            body += ('<h2>本单元音频</h2>'
-                     + sp.audio_html(
-                         au_rows, lead="",
-                         hint=("整单元一条录音，含本单元各课时内容" if only_unit
-                               else "整单元录音与附录（单词表 / Let's Know More / Assessment / Songs），点一条播放")))
+            has_unit = any(r.get("scope") == "unit" for r in au_rows)
+            has_sec = any(r.get("scope") == "sec" for r in au_rows)
+            if has_unit and has_sec:
+                hint = "整单元一条录音，也可点板块单独听"
+            elif has_unit:
+                hint = "整单元一条录音，含本单元各课时内容"
+            elif has_sec:
+                hint = "本单元未随书提供整单元录音，点板块听（单词表在最后）"
+            else:
+                hint = "整单元录音与附录（单词表 / Let's Know More / Assessment / Songs），点一条播放"
+            body += '<h2>本单元音频</h2>' + sp.audio_html(au_rows, lead="", hint=hint)
         body += (f'<p class="sec-meta">全册 {len(ki.get("units", []))} 单元 · '
                  f'{len(book["sections"])} 课时已落页 · {n_pages} 张页图 · '
                  f'<a href="{book_id}-unit.html">回全册总览</a></p>')

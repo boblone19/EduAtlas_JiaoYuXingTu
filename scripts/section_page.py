@@ -1384,7 +1384,8 @@ def raw(d):       return d["html"]
 _AU = {"map": None}
 # 单元内最小单位的文案：英语册（人教/湘少）写「课时」——教材单位是 Unit → 课时，
 # 首页册卡也写课时；数学/语文/高中是教材印刷的章·节，保持「节」。build() 开头按册切换。
-_UN = {"w": "节"}
+_UN = {"w": "节",
+       "go": "单元页：目标 / 知识点 / 跨册来龙去脉 →"}
 
 
 def load_audio_map(book_id: str):
@@ -1429,6 +1430,10 @@ def audio_label(r: dict) -> str:
     # （`^Unit` 那条链本来只认小学的 `Unit 1`，初中 Starter 用 `Starter Unit 1`。）
     if r.get("scope") == "unit" and re.match(r"^(Starter )?Unit\s*\d+$", lb):
         return lb + " 整单元录音"
+    # 单元页把本单元各课时的板块音轨也列进来，标签前加节号（1.1 A 1b），
+    # 否则六条「A 1b / A 2a」分不清是哪一课时的；节页自己的按钮没有 group，不受影响。
+    if r.get("group"):
+        return f'{r["group"]} {lb}'
     return lb
 
 
@@ -1609,6 +1614,24 @@ def render_blocks(blocks) -> str:
 
 
 # ── 本单元导航（与册页互链）────────────────────────────────────────────────
+def _unit_of(link: dict, no: str) -> str:
+    """节号 → 单元 id。优先读桥里的 `section_to_unit`，没有就按 units 里的节号反查。
+
+    英语那 21 册的 section_links.json 是早期版本，只写了 `units`、没写
+    `section_to_unit`（数学那边两样都有），于是 unit_href / unit_nav 一直返回空串，
+    课时页的「本单元 · 共 2 课时」整条不出现，课时页只能回首页。桥由
+    gen_section_links.py 生成，这里不再依赖它必须含某个字段。
+    """
+    m = link.get("section_to_unit") or {}
+    if str(no) in m:
+        return m[str(no)]
+    for uid, u in (link.get("units") or {}).items():
+        for s in u.get("sections") or []:
+            if str(s.get("no")) == str(no):
+                return uid
+    return ""
+
+
 def unit_href(book: dict, sec: dict, out_dir: Path) -> str:
     """这一节所属「单元页」的链接；没有桥、或单元页不存在时返回空串。
 
@@ -1620,7 +1643,7 @@ def unit_href(book: dict, sec: dict, out_dir: Path) -> str:
     if not link_p.exists():
         return ""
     link = json.loads(link_p.read_text(encoding="utf-8"))
-    uid = (link.get("section_to_unit") or {}).get(sec["no"])
+    uid = _unit_of(link, sec["no"])
     if not uid:
         return ""
     # 册内页与节页同目录：output/web/prim|jr/math/<book>/（节页、单元页、册桥同册聚拢）
@@ -1648,7 +1671,7 @@ def unit_nav(book: dict, sec: dict, out_dir: Path) -> str:
     if not link_p.exists():
         return ""
     link = json.loads(link_p.read_text(encoding="utf-8"))
-    uid = (link.get("section_to_unit") or {}).get(sec["no"])
+    uid = _unit_of(link, sec["no"])
     u = (link.get("units") or {}).get(uid or "")
     href_book = unit_href(book, sec, out_dir)
     if not u or not href_book:
@@ -1669,13 +1692,13 @@ def unit_nav(book: dict, sec: dict, out_dir: Path) -> str:
         return f"""
 <div class="unit-nav">
   <div class="un-h"><b>本单元 · {e(u["name"])}</b><span>教材里这一单元只有这 1 {_UN['w']}</span>
-    <a class="un-go" href="{href_book}">单元页：目标 / 知识点 / 跨册来龙去脉 →</a></div>
+    <a class="un-go" href="{href_book}">{_UN['go']}</a></div>
 </div>"""
     return f"""
 <div class="unit-nav">
   <div class="un-h"><b>本单元 · {e(u["name"])}</b>
     <span>{no_cn + " · " if no_cn else ""}共 {len(u["sections"])} {_UN['w']}</span>
-    <a class="un-go" href="{href_book}">单元页：目标 / 知识点 / 跨册来龙去脉 →</a></div>
+    <a class="un-go" href="{href_book}">{_UN['go']}</a></div>
   <ol>{''.join(lis)}</ol>
 </div>"""
 
@@ -1834,6 +1857,9 @@ def build(book: dict, only: str | None = None) -> list[Path]:
     # 配套音频：只有 data/derived/en/<book>/audio_map.json 存在才生效（小学英语 12 册），
     # 没有就整块不拼，别的学科页面一个字节都不变
     _UN["w"] = "课时" if book["book_id"].startswith("en-") else "节"
+    if book["book_id"].startswith("en-"):
+        # 英语单元页摆的是单元目标、词表、句型、课时清单与教材原页，没有数学那种「跨册来龙去脉」
+        _UN["go"] = "单元页：目标 / 词表 / 课时清单 →"
     _AU["map"] = load_audio_map(book["book_id"])
     if _AU["map"]:
         css_extra = css_extra + "\n" + (TPL / "section_audio.css").read_text(encoding="utf-8")
