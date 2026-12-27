@@ -13,7 +13,24 @@ from pathlib import Path
 
 from PIL import Image
 
+ROOT = Path(__file__).resolve().parent.parent
 IMG = Path(__file__).resolve().parent.parent / "output" / "web" / "hs" / "img"
+
+# 图跟着册走：每册 <book>/img/。写盘前按图名找它现属的那一册（回迁后一张图只在一册里），
+# 五册都没有就退回 hs/img 并提示人工移入——不按图名猜册号，猜错会把图写进别的册。
+MATH = ROOT / "output" / "web" / "hs" / "math"
+BOOK_IMG = [MATH / b / "img" for b in
+            ("math-a-g1a", "math-a-g1b", "math-a-g2a", "math-a-g2b", "math-a-g2c")]
+
+
+def dst_of(name):
+    """返回这张图应当写入的路径：落在它现属那册的 img/ 下。"""
+    for d in BOOK_IMG:
+        if (d / name).exists():
+            return d / name
+    print("! %s 不在任何册的 img/ 里，先落 hs/img，请人工移入对应册" % name)
+    return IMG / name
+
 
 # 照片/渲染图（C 类）：lossy 80
 PHOTOS = ["s81-1", "s81-p1", "s81-p2", "s81-p3", "s81-14"]
@@ -22,11 +39,11 @@ LINEWORK = ["s81-x2", "s81-x3", "s81-x7"]
 
 
 def conv(name: str, quality: int) -> None:
-    src = IMG / (name + ".png")
+    src = dst_of(name + ".png")
     if not src.exists():
         print("skip(missing) %s" % name)
         return
-    dst = IMG / (name + ".webp")
+    dst = src.with_suffix(".webp")
     im = Image.open(src)
     if im.mode not in ("RGB", "RGBA"):
         im = im.convert("RGBA")

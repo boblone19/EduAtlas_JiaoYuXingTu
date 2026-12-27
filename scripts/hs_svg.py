@@ -16,6 +16,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / "output" / "web" / "hs" / "img"
 
+# 图跟着册走：每册 <book>/img/。写盘前按图名找它现属的那一册（回迁后一张图只在一册里），
+# 五册都没有就退回 hs/img 并提示人工移入——不按图名猜册号，猜错会把图写进别的册。
+MATH = ROOT / "output" / "web" / "hs" / "math"
+BOOK_IMG = [MATH / b / "img" for b in
+            ("math-a-g1a", "math-a-g1b", "math-a-g2a", "math-a-g2b", "math-a-g2c")]
+
+
+def dst_of(name):
+    """返回这张图应当写入的路径：落在它现属那册的 img/ 下。"""
+    for d in BOOK_IMG:
+        if (d / name).exists():
+            return d / name
+    print("! %s 不在任何册的 img/ 里，先落 hs/img，请人工移入对应册" % name)
+    return IMG / name
+
+
 # ---------------------------------------------------------------- 8.3-1 等高堆积条形图
 JIA = 10 / 43.0   # 甲校优秀率（表 8.3-2：10 / 43）
 YI = 7 / 45.0     # 乙校优秀率（表 8.3-2：7 / 45）
@@ -159,7 +175,7 @@ def main() -> None:
     figs += c13f()
     figs += c13g()
     for name, txt in figs:
-        p = IMG / name
+        p = dst_of(name)
         p.write_text(txt, encoding="utf-8")
         print("%-12s %6.1f KB" % (name, p.stat().st_size / 1024.0))
 

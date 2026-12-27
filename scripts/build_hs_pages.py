@@ -29,9 +29,12 @@ ROOT = Path(__file__).resolve().parent.parent
 HS_PDF_DIR = ROOT / "raw_material/senior-high-school/mathematics"
 PDF = HS_PDF_DIR / "人教版_普通高中教科书·数学（A版）必修 第一册.pdf"
 OUT = ROOT / "output/web/hs"
-# 数学自成一套（D-628，对齐 prim/math）：册目录页与五册子目录都在 hs/math/ 下，
-# 图片仍留 hs/img/ —— 高中语文 104 页也在引用它，不能跟着数学走。
+# 数学自成一套（D-628，对齐 prim/math）：册目录页与五册子目录都在 hs/math/ 下。
+# 图跟着册走：每册 <book>/img/，页面里一律写 img/（相对页所在目录）。hs/img/ 只剩
+# 高中语文那 82 张 —— 语文 104 页仍平铺在 hs/ 根、没有册目录，所以没跟着搬。
 MATH = OUT / "math"
+
+_IMG_DIR = None      # 当前册的图目录；use_book() 切册时一起切，读写都走 img_dir()
 
 
 def book_dir(code):
@@ -39,17 +42,27 @@ def book_dir(code):
     return MATH / ("math-a-%s" % code)
 
 
-def _imgfile(src):
-    """页面里的图路径（img/x、../img/x、../../img/x）统一成磁盘上的 OUT/img/x。
+def img_dir():
+    """插图落地目录：当前册的 <book>/img/。未切册（_IMG_DIR 仍为 None）时退回 hs/img。"""
+    return _IMG_DIR or (OUT / "img")
 
-    图片留在 hs/img/ 由数学与语文共用，而数学页比语文页多下沉两层，
-    所以同一张图在两种页里的相对前缀不同；读盘时一律去掉前缀。
+
+def _imgfile(src):
+    """页面里的图路径（img/x、../img/x、../../img/x）→ 当前册 img/ 上的实际文件。
+
+    数学页引用一律写 img/（图就在册内 img/）；个别还没搬进册的退回 hs/img 找，
+    这样语文页（_IMG_DIR 未设，仍走 hs/img）与数学页共用同一套读盘逻辑。
     """
     t = str(src)
     t = re.sub(r"^(?:\.\./)+img/", "", t)
     if t.startswith("img/"):
         t = t[4:]
-    return OUT / "img" / t
+    p = img_dir() / t
+    if not p.exists():
+        alt = OUT / "img" / t
+        if alt.exists():
+            return alt
+    return p
 # 通用壳 + 左栏目录 + 理科补丁：三份必须一起内联，且顺序不可颠倒（通用壳在前）。
 # 左栏目录（section_toc.css）与小学/初中节页共用同一份（D-499）：两边字体、圆角、
 # 当前项白卡、details 折叠都走这一处，高中再抄一套必然漂移。
@@ -1445,10 +1458,12 @@ SUMMARIES = _CUR["summaries"]
 
 
 def use_book(bk):
-    """把全局指针切到某一册。"""
-    global _CUR, CHAPTERS, SECTIONS, SUMMARIES
+    """把全局指针切到某一册（含图目录：图跟着册落 <book>/img/）。"""
+    global _CUR, CHAPTERS, SECTIONS, SUMMARIES, _IMG_DIR
     _CUR = bk
     CHAPTERS, SECTIONS, SUMMARIES = bk["chapters"], bk["sections"], bk["summaries"]
+    _IMG_DIR = book_dir(bk["code"]) / "img"
+    _IMG_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def book_of(sec):
@@ -1585,7 +1600,7 @@ def h2_html(b) -> str:
         import pymupdf as fitz
         pm = doc()[b["page"] - 1].get_pixmap(clip=fitz.Rect(*b["bbox"]), matrix=fitz.Matrix(3, 3))
         name = "h2-p%d-%s.png" % (b["page"], txt.replace(".", "_"))
-        dst = OUT / "img" / name
+        dst = img_dir() / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         pm.save(str(dst))
         return ('<h2 class="sub"><img class="h2img" src="../../img/%s" alt="%s"></h2>'
@@ -1795,7 +1810,7 @@ def fig_html(b, w=None) -> str:
         _CACHED_IMG.add(_w)
         sty = ' style="width:%dpx"' % w if w else ""
         return '<figure class="fig"><img src="%s" alt="教材插图"%s></figure>' % (_w, sty)
-    dst = OUT / "img" / name
+    dst = img_dir() / name
     dst.parent.mkdir(parents=True, exist_ok=True)
     im.save(dst)
     sty = ' style="width:%dpx"' % w if w else ""
@@ -1819,7 +1834,7 @@ def imgline_html(b) -> str:
     pm = doc()[b["page"] - 1].get_pixmap(clip=r, matrix=fitz.Matrix(3, 3))
     im = Image.open(io.BytesIO(pm.tobytes("png"))).convert("RGB")
     name = "cap-p%d-%d.png" % (b["page"], int(x0))
-    dst = OUT / "img" / name
+    dst = img_dir() / name
     dst.parent.mkdir(parents=True, exist_ok=True)
     im.save(dst)
     return '<p class="figcap"><img src="../../img/%s" alt="图注"></p>' % name
@@ -2472,11 +2487,14 @@ def _retarget(html):
     def rep(m):
         pre, base = m.group(1) or "", m.group(2)
         for ext in (".webp", ".svg", ".png"):
-            if (OUT / "img" / (base + ext)).exists():
-                # 原来的相对前缀照旧；裸 img/ 的补成页深两层
+            if (img_dir() / (base + ext)).exists():
+                # 前缀先照旧补，最后统一收成 img/（图随册落在 <book>/img/）
                 return (pre or "../../") + "img/" + base + ext
         return m.group(0)
-    return re.sub(r'(\.\./\.\./)?img/([A-Za-z0-9_\-]+)\.png', rep, html)
+    html = re.sub(r'(\.\./\.\./)?img/([A-Za-z0-9_\-]+)\.png', rep, html)
+    # 图跟着册走：页在 <book>/ 下，引用一律 img/x，不再上跳两层到 hs/img。
+    # 一处收口，覆盖 fig/figc/tworow/_crop/内联 HTML 全部写法（含转义过的 &quot; 形态）。
+    return html.replace("../../img/", "img/")
 
 
 def _pick(name):
@@ -2485,10 +2503,10 @@ def _pick(name):
     s = re.sub(r"^(?:\.\./)+img/", "", s)
     base = s.rsplit(".", 1)[0]
     for ext in (".webp", ".svg", ".png"):
-        p = OUT / "img" / (base + ext)
+        p = img_dir() / (base + ext)
         if p.exists():
             return p
-    raise FileNotFoundError(str(OUT / "img" / s))
+    raise FileNotFoundError(str(img_dir() / s))
 
 
 def _imgw(p):
@@ -2555,7 +2573,7 @@ def _crop(page, rect, name, scale=3, pad=6, clean=False):
     if bb:
         im = im.crop((max(0, bb[0] - pad), max(0, bb[1] - pad),
                       min(im.width, bb[2] + pad), min(im.height, bb[3] + pad)))
-    dst = OUT / "img" / name
+    dst = img_dir() / name
     dst.parent.mkdir(parents=True, exist_ok=True)
     if name.endswith(".webp"):
         im.save(dst, "WEBP", quality=84, method=6)
@@ -10715,7 +10733,7 @@ def _reshape_921(blocks):
         try:
             real = str(_pick(src))
         except Exception:
-            real = str(OUT / "img" / Path(str(src)).name)
+            real = str(img_dir() / Path(str(src)).name)
         if real.endswith(".svg"):
             head = open(real, encoding="utf-8").read(600)
             mm = re.search(r'<svg[^>]*\swidth="([\d.]+)"', head)

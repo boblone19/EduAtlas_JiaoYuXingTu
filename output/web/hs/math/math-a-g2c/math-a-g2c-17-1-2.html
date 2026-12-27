@@ -793,7 +793,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <div class="box think"><div class="tag">思考</div><p style="text-indent:2em">从有 <i>a</i> 个红球和 <i>b</i> 个蓝球的袋子中，每次随机摸出 1 个球，摸出的球不再放回．显然，第 1 次摸到红球的概率为 <span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>a</i></span><span class="fd"><i>a</i>＋<i>b</i></span></span>．那么第 2 次摸到红球的概率是多大？如何计算这个概率呢？</p></div>
 <p>因为抽签具有公平性，所以第 2 次摸到红球的概率也应该是 <span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>a</i></span><span class="fd"><i>a</i>＋<i>b</i></span></span>．但是这个结果并不显然，因为第 2 次摸球的结果受第 1 次摸球结果的影响．下面我们给出严格的推导．</p>
 <p>用 <i>R</i><sub>i</sub> 表示事件“第 <i>i</i> 次摸到红球”，<i>B</i><sub>i</sub> 表示事件“第 <i>i</i> 次摸到蓝球”，<i>i</i>＝1，2．如图 7.1-2 所示，事件 <i>R</i><sub>2</sub> 可按第 1 次可能的摸球结果（红球或蓝球）表示为两个互斥事件的并，即 <i>R</i><sub>2</sub>＝<i>R</i><sub>1</sub><i>R</i><sub>2</sub>∪<i>B</i><sub>1</sub><i>R</i><sub>2</sub>．利用概率的加法公式和乘法公式，得</p>
-<figure class="fig" style="width:47%;float:right;margin:0 0 .6em 1.2em"><img src="../../img/s712a.svg" alt="教材插图"><p class="figcap">图 7.1-2</p></figure>
+<figure class="fig" style="width:47%;float:right;margin:0 0 .6em 1.2em"><img src="img/s712a.svg" alt="教材插图"><p class="figcap">图 7.1-2</p></figure>
 <p class="eq" style="text-align:center">P(<i>R</i><sub>2</sub>)＝P(<i>R</i><sub>1</sub><i>R</i><sub>2</sub>∪<i>B</i><sub>1</sub><i>R</i><sub>2</sub>)＝P(<i>R</i><sub>1</sub><i>R</i><sub>2</sub>)＋P(<i>B</i><sub>1</sub><i>R</i><sub>2</sub>)</p>
 <p class="eq" style="text-align:center">＝P(<i>R</i><sub>1</sub>)P(<i>R</i><sub>2</sub>|<i>R</i><sub>1</sub>)＋P(<i>B</i><sub>1</sub>)P(<i>R</i><sub>2</sub>|<i>B</i><sub>1</sub>)</p>
 <p class="eq" style="text-align:center">＝<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>a</i></span><span class="fd"><i>a</i>＋<i>b</i></span></span>×<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>a</i>−1</span><span class="fd"><i>a</i>＋<i>b</i>−1</span></span>＋<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>b</i></span><span class="fd"><i>a</i>＋<i>b</i></span></span>×<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn"><i>a</i></span><span class="fd"><i>a</i>＋<i>b</i>−1</span></span></p>
@@ -815,7 +815,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="sub">（1）任取一个零件，计算它是次品的概率；</p>
 <p class="sub">（2）如果取到的零件是次品，计算它是第 <i>i</i>（<i>i</i>＝1，2，3）台车床加工的概率．</p>
 <p class="sol"><span class="lead">分析：</span>取到的零件可能来自第 1 台车床，也可能来自第 2 台或第 3 台车床，有 3 种可能．设 <i>B</i>＝“任取一个零件为次品”，<i>A</i><sub><i>i</i></sub>＝“零件为第 <i>i</i> 台车床加工”（<i>i</i>＝1，2，3），如图 7.1-3 所示，可将事件 <i>B</i> 表示为 3 个两两互斥事件的并，利用全概率公式可以计算出事件 <i>B</i> 的概率．</p>
-<figure class="fig" style="width:33%;float:right;margin:-.4em 0 .6em 1.2em"><img src="../../img/s712b.svg" alt="教材插图"><p class="figcap">图 7.1-3</p></figure>
+<figure class="fig" style="width:33%;float:right;margin:-.4em 0 .6em 1.2em"><img src="img/s712b.svg" alt="教材插图"><p class="figcap">图 7.1-3</p></figure>
 <p class="sol"><span class="lead">解：</span>设 <i>B</i>＝“任取一个零件为次品”，<i>A</i><sub><i>i</i></sub>＝“零件为第 <i>i</i> 台车床加工”（<i>i</i>＝1，2，3），则 Ω＝<i>A</i><sub>1</sub>∪<i>A</i><sub>2</sub>∪<i>A</i><sub>3</sub>，且 <i>A</i><sub>1</sub>，<i>A</i><sub>2</sub>，<i>A</i><sub>3</sub> 两两互斥．根据题意得</p>
 <p class="eq" style="text-align:center">P(<i>A</i><sub>1</sub>)＝0.25，P(<i>A</i><sub>2</sub>)＝0.3，P(<i>A</i><sub>3</sub>)＝0.45，</p>
 <p class="eq" style="text-align:center">P(<i>B</i>|<i>A</i><sub>1</sub>)＝0.06，P(<i>B</i>|<i>A</i><sub>2</sub>)＝P(<i>B</i>|<i>A</i><sub>3</sub>)＝0.05．</p>
@@ -837,7 +837,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="sub">（1）分别求接收的信号为 0 和 1 的概率；</p>
 <p class="sub">＊（2）已知接收的信号为 0，求发送的信号是 1 的概率．</p>
 <p class="sol"><span class="lead">分析：</span>设 <i>A</i>＝“发送的信号为 0”，<i>B</i>＝“接收到的信号为 0”，为便于求解，我们可将题目中所包含的各种信息用图 7.1-4 直观表示．</p>
-<figure class="fig" style="width:52%;float:right;margin:0 0 .6em 1.2em"><img src="../../img/s712c.svg" alt="教材插图"><p class="figcap">图 7.1-4</p></figure>
+<figure class="fig" style="width:52%;float:right;margin:0 0 .6em 1.2em"><img src="img/s712c.svg" alt="教材插图"><p class="figcap">图 7.1-4</p></figure>
 <p style="font-size:.86em;color:#666;text-align:right;margin:.2em 0 0">标有 * 号的内容为选学内容，不作考试要求．</p>
 <p class="sol"><span class="lead">解：</span>设 <i>A</i>＝“发送的信号为 0”，<i>B</i>＝“接收到的信号为 0”，则 <span class=ovl><i>A</i></span>＝“发送的信号为 1”，<span class=ovl><i>B</i></span>＝“接收到的信号为 1”，由题意得</p>
 <p class="eq" style="text-align:center">P(<i>A</i>)＝P(<span class=ovl><i>A</i></span>)＝0.5，P(<i>B</i>|<i>A</i>)＝0.9，</p>

@@ -795,11 +795,11 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="sub">（1）如何描述这 100 个样本误差数据的分布？</p>
 <p class="sub">（2）如何构建适当的概率模型刻画误差 <i>X</i> 的分布？</p>
 <p>根据已学的统计知识，可用频率分布直方图描述这组误差数据的分布，如图 7.5-1 所示．频率分布直方图中每个小矩形的面积表示误差落在相应区间内的频率，所有小矩形的面积之和为 1．</p>
-<figure class="fig" style="margin:.5em auto 1em;max-width:54%;float:right;margin-left:26px"><img src="../../img/t751.svg" alt="教材插图"><p class="figcap">图 7.5-1</p></figure>
+<figure class="fig" style="margin:.5em auto 1em;max-width:54%;float:right;margin-left:26px"><img src="img/t751.svg" alt="教材插图"><p class="figcap">图 7.5-1</p></figure>
 <p>观察图形可知：误差观测值有正有负，并大致对称地分布在 <span style="white-space:nowrap"><i>X</i>＝0</span> 的两侧，而且小误差比大误差出现得更频繁．</p>
 <p style="clear:both"></p>
 <p>随着样本数据量越来越大，让分组越来越多，组距越来越小，由频率的稳定性可知，频率分布直方图的轮廓就越来越稳定，接近一条光滑的钟形曲线，如图 7.5-2 所示．</p>
-<div style="display:flex;justify-content:center;align-items:flex-end;gap:44px;margin:16px 0 8px;clear:right"><figure class="fig" style="margin:0"><img src="../../img/t752.svg" alt="教材插图" style="height:196px;width:auto"><p class="figcap">图 7.5-2</p></figure><figure class="fig" style="margin:0"><img src="../../img/t753.svg" alt="教材插图" style="height:196px;width:auto"><p class="figcap">图 7.5-3</p></figure></div>
+<div style="display:flex;justify-content:center;align-items:flex-end;gap:44px;margin:16px 0 8px;clear:right"><figure class="fig" style="margin:0"><img src="img/t752.svg" alt="教材插图" style="height:196px;width:auto"><p class="figcap">图 7.5-2</p></figure><figure class="fig" style="margin:0"><img src="img/t753.svg" alt="教材插图" style="height:196px;width:auto"><p class="figcap">图 7.5-3</p></figure></div>
 <p>根据频率与概率的关系，可用图 7.5-3 中的钟形曲线（曲线与水平轴之间的区域的面积为 1）来描述袋装食盐质量误差的概率分布．例如，任意抽取一袋食盐，误差落在 [−2，−1] 内的概率，可用图中黄色阴影部分的面积表示．</p>
 <p>由函数知识可知，图 7.5-3 中的钟形曲线是一个函数．那么，这个函数是否存在解析式呢？</p>
 <p>答案是肯定的．在数学家的不懈努力下，找到了以下刻画随机误差分布的解析式：</p>
@@ -807,7 +807,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p>其中 <i>μ</i>∈<b>R</b>，<i>σ</i>&gt;0 为参数．</p>
 <p>显然，对任意的 <i>x</i>∈<b>R</b>，f(<i>x</i>)&gt;0，它的图象在 <i>x</i> 轴的上方．可以证明 <i>x</i> 轴和曲线之间的区域的面积为 1．我们称 f(<i>x</i>) 为<b>正态密度函数</b>，称它的图象为<b>正态密度曲线</b>，简称<b>正态曲线</b>，如图 7.5-4 所示．若随机变量 <i>X</i> 的概率分布密度函数为 f(<i>x</i>)，则称随机变量 <i>X</i> 服从<b>正态分布</b>（normal distribution），记为 <span style="white-space:nowrap"><i>X</i>～<i>N</i>(<i>μ</i>，<i>σ</i><sup>2</sup>)</span>．特别地，当 <i>μ</i>＝0，<i>σ</i>＝1 时，称随机变量 <i>X</i> 服从<b>标准正态分布</b>．</p>
 <div style="display:flex;gap:20px;justify-content:center;align-items:flex-start;margin:14px 0 8px;clear:both"><aside class="note" style="float:none;width:min(48%,308px);margin:0"><p style="text-indent:0;text-align:left;font-size:.94em;margin:0">早在 1733 年，法国数学家棣莫弗（A. De Moivre，1667—1754）在研究二项概率的近似计算时，已提出了正态密度函数的形式，但当时只是作为一个数学表达式．直到德国数学家高斯（C. F. Gauss，1777—1855）提出「正态误差」的理论后，正态密度函数才取得「概率分布」的身份．因此，人们也称正态分布为高斯分布．</p></aside><aside class="note" style="float:none;width:min(40%,270px);margin:0"><p style="text-indent:0;text-align:left;font-size:.94em;margin:0">P(<i>X</i>≤<i>x</i>) 只能通过数值积分近似计算，可以查正态分布表或利用计算机软件计算．Excel 中对应的函数为 NORM.DIST．</p></aside></div>
-<figure class="fig" style="margin:.8em auto 1em;max-width:58%"><img src="../../img/t754.svg" alt="教材插图"><p class="figcap">图 7.5-4</p></figure>
+<figure class="fig" style="margin:.8em auto 1em;max-width:58%"><img src="img/t754.svg" alt="教材插图"><p class="figcap">图 7.5-4</p></figure>
 <p style="clear:both"></p>
 <p>若 <i>X</i>～<i>N</i>(<i>μ</i>，<i>σ</i><sup>2</sup>)，则如图 7.5-4 所示，<i>X</i> 取值不超过 <i>x</i> 的概率 P(<i>X</i>≤<i>x</i>) 为图中区域 <i>A</i> 的面积，而 P(<i>a</i>≤<i>X</i>≤<i>b</i>) 为图中区域 <i>B</i> 的面积．</p>
 <p>正态分布在概率和统计中占有重要地位，它广泛存在于自然现象、生产和生活实践之中．在现实生活中，很多随机变量都服从或近似服从正态分布．例如，某些物理量的测量误差，某一地区同年龄人群的身高、体重、肺活量等，一定条件下生长的小麦的株高、穗长、单位面积产量，自动流水线生产的各种产品的质量指标（如零件的尺寸、纤维的纤度、电容器的电容），某地每年 7 月的平均气温、平均湿度、降水量等，一般都近似服从正态分布．</p>
@@ -818,7 +818,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="sub">（3）当|<i>x</i>|无限增大时，曲线无限接近 <i>x</i> 轴．</p>
 <div class="box think"><div class="tag">思考</div><p>一个正态分布由参数 <i>μ</i> 和 <i>σ</i> 完全确定，这两个参数对正态曲线的形状有何影响？它们反映正态分布的哪些特征？</p></div>
 <p>我们知道，函数 <i>y</i>＝f(<i>x</i>−<i>μ</i>) 的图象可由 <i>y</i>＝f(<i>x</i>) 的图象平移得到．因此，在参数 <i>σ</i> 取固定值时，正态曲线的位置由 <i>μ</i> 确定，且随着 <i>μ</i> 的变化而沿 <i>x</i> 轴平移，如图 7.5-5 所示．</p>
-<div style="display:flex;justify-content:center;align-items:flex-end;gap:44px;margin:16px 0 8px;clear:right"><figure class="fig" style="margin:0"><img src="../../img/t755.svg" alt="教材插图" style="height:196px;width:auto"><p class="figcap">图 7.5-5</p></figure><figure class="fig" style="margin:0"><img src="../../img/t756.svg" alt="教材插图" style="height:196px;width:auto"><p class="figcap">图 7.5-6</p></figure></div>
+<div style="display:flex;justify-content:center;align-items:flex-end;gap:44px;margin:16px 0 8px;clear:right"><figure class="fig" style="margin:0"><img src="img/t755.svg" alt="教材插图" style="height:196px;width:auto"><p class="figcap">图 7.5-5</p></figure><figure class="fig" style="margin:0"><img src="img/t756.svg" alt="教材插图" style="height:196px;width:auto"><p class="figcap">图 7.5-6</p></figure></div>
 <p>当 <i>μ</i> 取定值时，因为正态曲线的峰值 <span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn">1</span><span class="fd"><i>σ</i>√<span class="ovl">2<i>π</i></span></span></span> 与 <i>σ</i> 成反比，而且对任意的 <i>σ</i>&gt;0，正态曲线与 <i>x</i> 轴之间的区域的面积总为 1．因此，当 <i>σ</i> 较小时，峰值高，正态曲线「瘦高」，表示随机变量 <i>X</i> 的分布比较集中；当 <i>σ</i> 较大时，峰值低，正态曲线「矮胖」，表示随机变量 <i>X</i> 的分布比较分散，如图 7.5-6 所示．</p>
 <p>观察图 7.5-5 和图 7.5-6 可以发现，参数 <i>μ</i> 反映了正态分布的集中位置，<i>σ</i> 反映了随机变量的分布相对于均值 <i>μ</i> 的离散程度．实际上，我们有</p>
 <p class="eq" style="text-align:center">若 <i>X</i>～<i>N</i>(<i>μ</i>，<i>σ</i><sup>2</sup>)，则 E(<i>X</i>)＝<i>μ</i>，D(<i>X</i>)＝<i>σ</i><sup>2</sup>．</p>
@@ -832,7 +832,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="sol"><span class="lead">解：</span>（1）随机变量 <i>X</i> 的样本均值为 30，样本标准差为 6；随机变量 <i>Y</i> 的样本均值为 34，样本标准差为 2．用样本均值估计参数 <i>μ</i>，用样本标准差估计参数 <i>σ</i>，可以得到</p>
 <p class="eq" style="text-align:center"><i>X</i>～<i>N</i>(30，6<sup>2</sup>)，<i>Y</i>～<i>N</i>(34，2<sup>2</sup>)．</p>
 <p>（2）<i>X</i> 和 <i>Y</i> 的分布密度曲线如图 7.5-7 所示．</p>
-<figure class="fig" style="margin:.5em auto 1em;max-width:46%;float:right;margin-left:26px"><img src="../../img/t757.svg" alt="教材插图"><p class="figcap">图 7.5-7</p></figure>
+<figure class="fig" style="margin:.5em auto 1em;max-width:46%;float:right;margin-left:26px"><img src="img/t757.svg" alt="教材插图"><p class="figcap">图 7.5-7</p></figure>
 <p>（3）应选择在给定时间内不迟到的概率大的交通工具．由图 7.5-7 可知，</p>
 <p class="eq" style="text-align:center">P(<i>X</i>≤38)&lt;P(<i>Y</i>≤38)，P(<i>X</i>≤34)&gt;P(<i>Y</i>≤34)．</p>
 <p style="clear:both">所以，如果有 38&nbsp;min 可用，那么骑自行车不迟到的概率大，应选择骑自行车；如果只有 34&nbsp;min 可用，那么坐公交车不迟到的概率大，应选择坐公交车．</p>
@@ -841,7 +841,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="eq" style="text-align:center;margin:.3em 0">P(<i>μ</i>−2<i>σ</i>≤<i>X</i>≤<i>μ</i>＋2<i>σ</i>)≈0.954 5，</p>
 <p class="eq" style="text-align:center;margin:.3em 0 .8em">P(<i>μ</i>−3<i>σ</i>≤<i>X</i>≤<i>μ</i>＋3<i>σ</i>)≈0.997 3．</p>
 <p>上述结果可用图 7.5-8 表示．</p>
-<figure class="fig" style="margin:.6em auto 1em;max-width:72%"><img src="../../img/t758.svg" alt="教材插图"><p class="figcap">图 7.5-8</p></figure>
+<figure class="fig" style="margin:.6em auto 1em;max-width:72%"><img src="img/t758.svg" alt="教材插图"><p class="figcap">图 7.5-8</p></figure>
 <p>由此可见，尽管正态变量的取值范围是 (−∞，＋∞)，但在一次试验中，<i>X</i> 的取值几乎总是落在区间 [<i>μ</i>−3<i>σ</i>，<i>μ</i>＋3<i>σ</i>] 内，而在此区间以外取值的概率大约只有 0.002 7，通常认为这种情况几乎不可能发生．</p>
 <p>在实际应用中，通常认为服从于正态分布 <i>N</i>(<i>μ</i>，<i>σ</i><sup>2</sup>) 的随机变量 <i>X</i> 只取 [<i>μ</i>−3<i>σ</i>，<i>μ</i>＋3<i>σ</i>] 中的值，这在统计学中称为 <b>3<i>σ</i> 原则</b>．</p>
 <div class="drill"><h2>练习</h2></div>

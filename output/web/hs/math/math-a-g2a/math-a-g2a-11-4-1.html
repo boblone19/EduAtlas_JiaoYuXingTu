@@ -799,34 +799,34 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p>我们知道，点、直线和平面是空间的基本图形，点、线段和平面图形等是组成空间几何体的基本元素．因此，为了用空间向量解决立体几何问题，首先要用向量表示空间中的点、直线和平面．</p>
 <div class="box think"><div class="tag">思考</div><p>如何用向量表示空间中的一个点？</p></div>
 <p>如图 1.4-1，在空间中，我们取一定点 <i>O</i> 作为基点，那么空间中任意一点 <i>P</i> 就可以用向量 <span class="vec"><i>O</i><i>P</i></span> 来表示．我们把向量 <span class="vec"><i>O</i><i>P</i></span> 称为点 <i>P</i> 的位置向量．</p>
-<figure class="fig sm"><img src="../../img/s1141a.svg" alt="教材插图"><p class="figcap">图 1.4-1</p></figure>
+<figure class="fig sm"><img src="img/s1141a.svg" alt="教材插图"><p class="figcap">图 1.4-1</p></figure>
 <div class="box think"><div class="tag">思考</div><p>我们知道，空间中给定一个点 <i>A</i> 和一个方向就能唯一确定一条直线 <i>l</i>．如何用向量表示直线 <i>l</i>？</p></div>
 <p>用向量表示直线 <i>l</i>，就是要利用点 <i>A</i> 和直线 <i>l</i> 的方向向量表示直线上的任意一点．</p>
 <p>如图 1.4-2，<span class="vb">a</span> 是直线 <i>l</i> 的方向向量，在直线 <i>l</i> 上取 <span class="vec"><i>A</i><i>B</i></span><i>=</i><span class="vb">a</span>，设 <i>P</i> 是直线 <i>l</i> 上的任意一点，由向量共线的条件可知，点 <i>P</i> 在直线 <i>l</i> 上的充要条件是存在实数 <i>t</i>，使得</p>
 <p class="eq"><span class="vec"><i>A</i><i>P</i></span><i>=</i><i>t</i><span class="vb">a</span>，即 <span class="vec"><i>A</i><i>P</i></span><i>=</i><i>t</i><span class="vec"><i>A</i><i>B</i></span>．</p>
-<figure class="fig sm"><img src="../../img/s1141b.svg" alt="教材插图"><p class="figcap">图 1.4-2</p></figure>
+<figure class="fig sm"><img src="img/s1141b.svg" alt="教材插图"><p class="figcap">图 1.4-2</p></figure>
 <p>进一步地，如图 1.4-3，取定空间中的任意一点 <i>O</i>，可以得到点 <i>P</i> 在直线 <i>l</i> 上的充要条件是存在实数 <i>t</i>，使</p>
 <p class="eq"><span class="vec"><i>O</i><i>P</i></span><i>=</i><span class="vec"><i>O</i><i>A</i></span><i>+</i><i>t</i><span class="vb">a</span>，　　①</p>
 <p>将 <span class="vec"><i>A</i><i>B</i></span><i>=</i><span class="vb">a</span> 代入①式，得</p>
 <p class="eq"><span class="vec"><i>O</i><i>P</i></span><i>=</i><span class="vec"><i>O</i><i>A</i></span><i>+</i><i>t</i><span class="vec"><i>A</i><i>B</i></span>．　　②</p>
 <p>①式和②式都称为空间直线的向量表示式．由此可知，空间任意直线由直线上一点及直线的方向向量唯一确定．</p>
 <aside class="note">你能证明这个结论吗？</aside>
-<figure class="fig sm"><img src="../../img/s1141c.svg" alt="教材插图"><p class="figcap">图 1.4-3</p></figure>
+<figure class="fig sm"><img src="img/s1141c.svg" alt="教材插图"><p class="figcap">图 1.4-3</p></figure>
 <div class="box think"><div class="tag">思考</div><p>一个定点和两个定方向能否确定一个平面？进一步地，一个定点和一个定方向能否确定一个平面？如果能确定，如何用向量表示这个平面？</p></div>
 <p>我们知道，平面 <i>α</i> 可以由 <i>α</i> 内两条相交直线确定．如图 1.4-4，设两条直线相交于点 <i>O</i>，它们的方向向量分别为 <span class="vb">a</span> 和 <span class="vb">b</span>，<i>P</i> 为平面 <i>α</i> 内任意一点，由平面向量基本定理可知，存在唯一的有序实数对 （<span class="vb">x</span>，<span class="vb">y</span>），使得</p>
 <p class="eq"><span class="vec"><i>O</i><i>P</i></span><i>=</i><span class="vb">x</span><span class="vb">a</span><i>+</i><span class="vb">y</span><span class="vb">b</span>．</p>
 <p>这样，点 <i>O</i> 与向量 <span class="vb">a</span>，<span class="vb">b</span> 不仅可以确定平面 <i>α</i>，还可以具体表示出 <i>α</i> 内的任意一点．这种表示在解决几何问题时有重要作用．</p>
-<div class="fig2"><figure class="fig"><img src="../../img/s1141d.svg" alt="教材插图"><p class="figcap">图 1.4-4</p></figure><figure class="fig"><img src="../../img/s1141e.svg" alt="教材插图"><p class="figcap">图 1.4-5</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s1141d.svg" alt="教材插图"><p class="figcap">图 1.4-4</p></figure><figure class="fig"><img src="img/s1141e.svg" alt="教材插图"><p class="figcap">图 1.4-5</p></figure></div>
 <p>进一步地，如图 1.4-5，取定空间任意一点 <i>O</i>，可以得到，空间一点 <i>P</i> 位于平面 <i>A</i><i>B</i><i>C</i> 内的充要条件是存在实数 <span class="vb">x</span>，<span class="vb">y</span>，使</p>
 <p class="eq"><span class="vec"><i>O</i><i>P</i></span><i>=</i><span class="vec"><i>O</i><i>A</i></span><i>+</i><span class="vb">x</span><span class="vec"><i>A</i><i>B</i></span><i>+</i><span class="vb">y</span><span class="vec"><i>A</i><i>C</i></span>．　　③</p>
 <aside class="note">你能证明这个结论吗？</aside>
 <p>我们把③式称为空间平面 <i>A</i><i>B</i><i>C</i> 的向量表示式．由此可知，空间中任意平面由空间一点及两个不共线向量唯一确定．</p>
 <p>我们知道，给定空间一点 <i>A</i> 和一条直线 <i>l</i>，则过点 <i>A</i> 且垂直于直线 <i>l</i> 的平面是唯一确定的．由此得到启发，我们可以利用点 <i>A</i> 和直线 <i>l</i> 的方向向量来确定平面．</p>
 <p>如图 1.4-6，直线 <i>l</i>⊥<i>α</i>．取直线 <i>l</i> 的方向向量 <span class="vb">a</span>，我们称向量 <span class="vb">a</span> 为平面 <i>α</i> 的法向量（normal vector）．给定一个点 <i>A</i> 和一个向量 <span class="vb">a</span>，那么过点 <i>A</i>，且以向量 <span class="vb">a</span> 为法向量的平面完全确定，可以表示为集合｛<i>P</i>｜<span class="vb">a</span><i>·</i><span class="vec"><i>A</i><i>P</i></span><i>=</i>0｝．</p>
-<figure class="fig sm"><img src="../../img/s1141f.svg" alt="教材插图"><p class="figcap">图 1.4-6</p></figure>
+<figure class="fig sm"><img src="img/s1141f.svg" alt="教材插图"><p class="figcap">图 1.4-6</p></figure>
 <aside class="note">如果另有一条直线 <i>m</i>⊥<i>α</i>，在直线 <i>m</i> 上任取向量 <span class="vb">b</span>，<span class="vb">b</span> 与 <span class="vb">a</span> 有什么关系？</aside>
 <div class="example"><p><span class="no">例 1</span><span class="stem">如图 1.4-7，在长方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，<span class="vec"><i>A</i><i>B</i></span><i>=</i>4，<span class="vec"><i>B</i><i>C</i></span><i>=</i>3，<span class="vec"><i>C</i><i>C</i><sub>1</sub></span><i>=</i>2，<i>M</i> 是 <span class="vec"><i>A</i><i>B</i></span> 的中点．以 <i>D</i> 为原点，<span class="vec"><i>D</i><i>A</i></span>，<span class="vec"><i>D</i><i>C</i></span>，<span class="vec"><i>D</i><i>D</i><sub>1</sub></span> 所在直线分别为 <span class="vb">x</span> 轴、<span class="vb">y</span> 轴、<span class="vb">z</span> 轴，建立如图所示的空间直角坐标系．</span></p></div>
-<figure class="fig md"><img src="../../img/s1141g.svg" alt="教材插图"><p class="figcap">图 1.4-7</p></figure>
+<figure class="fig md"><img src="img/s1141g.svg" alt="教材插图"><p class="figcap">图 1.4-7</p></figure>
 <p class="sub">（1）求平面 <i>B</i><i>C</i>C<sub>1</sub>B<sub>1</sub> 的法向量；</p>
 <p class="sub">（2）求平面 <i>M</i><i>C</i>A<sub>1</sub> 的法向量．</p>
 <p>分析：（1）平面 <i>B</i><i>C</i>C<sub>1</sub>B<sub>1</sub> 与 <span class="vb">y</span> 轴垂直，其法向量可以直接写出；（2）平面 <i>M</i><i>C</i>A<sub>1</sub> 可以看成由 <span class="vec"><i>M</i><i>C</i></span>，<span class="vec"><i>M</i><i>A</i><sub>1</sub></span>，<span class="vec"><i>C</i><i>A</i><sub>1</sub></span> 中的两个向量所确定，运用法向量与它们的垂直关系，可转化为数量积运算求得法向量．</p>
@@ -853,7 +853,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <div class="box think"><div class="tag">思考</div><p>由直线与直线、直线与平面或平面与平面的平行关系，可以得到直线的方向向量、平面的法向量间的什么关系？</p></div>
 <p>如图 1.4-8，设 <i>u</i><sub>1</sub>，<i>u</i><sub>2</sub> 分别是直线 <i>l</i><sub>1</sub>，<i>l</i><sub>2</sub> 的方向向量．由方向向量的定义可知，如果两条直线平行，那么它们的方向向量一定平行；反过来，如果两条直线的方向向量平行，那么这两条直线也平行．所以</p>
 <p class="eq"><i>l</i><sub>1</sub><i>∥</i><i>l</i><sub>2</sub><i>⇔</i><i>u</i><sub>1</sub><i>∥</i><i>u</i><sub>2</sub><i>⇔</i>∃<i>λ</i>∈<b>R</b>，使得 <i>u</i><sub>1</sub><i>=</i><i>λ</i><i>u</i><sub>2</sub>．</p>
-<div class="fig2"><figure class="fig"><img src="../../img/s1141h.svg" alt="教材插图"><p class="figcap">图 1.4-8</p></figure><figure class="fig"><img src="../../img/s1141i.svg" alt="教材插图"><p class="figcap">图 1.4-9</p></figure><figure class="fig"><img src="../../img/s1141j.svg" alt="教材插图"><p class="figcap">图 1.4-10</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s1141h.svg" alt="教材插图"><p class="figcap">图 1.4-8</p></figure><figure class="fig"><img src="img/s1141i.svg" alt="教材插图"><p class="figcap">图 1.4-9</p></figure><figure class="fig"><img src="img/s1141j.svg" alt="教材插图"><p class="figcap">图 1.4-10</p></figure></div>
 <p>类似地，如图 1.4-9，设 <span class="vb">u</span> 是直线 <i>l</i> 的方向向量，<span class="vb">n</span> 是平面 <i>α</i> 的法向量，<i>l</i>⊄<i>α</i> 则</p>
 <p class="eq"><i>l</i><i>∥</i><i>α</i><i>⇔</i><span class="vb">u</span><i>⊥</i><span class="vb">n</span><i>⇔</i><span class="vb">u</span><i>·</i><span class="vb">n</span><i>=</i>0．</p>
 <p>如图 1.4-10，设 <i>n</i><sub>1</sub>，<i>n</i><sub>2</sub> 分别是平面 <i>α</i>，<i>β</i> 的法向量，则</p>
@@ -861,7 +861,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <div class="example"><p><span class="no">例 2</span><span class="stem">证明“平面与平面平行的判定定理”：若一个平面内的两条相交直线与另一个平面平行，则这两个平面平行．</span></p></div>
 <p>已知：如图 1.4-11，<i>a</i>⊂<i>β</i>，<i>b</i>⊂<i>β</i>，<i>a</i>∩<i>b</i><i>=</i><i>P</i>，<i>a</i>∥<i>α</i>，<i>b</i>∥<i>α</i>．求证：<i>α</i>∥<i>β</i>．</p>
 <p>分析：设平面 <i>α</i> 的法向量为 <span class="vb">n</span>，直线 <i>a</i>，<i>b</i> 的方向向量分别为 <span class="vb">u</span>，<span class="vb">v</span>，则由已知条件可得 <span class="vb">n</span><i>·</i><span class="vb">u</span><i>=</i><span class="vb">n</span><i>·</i><span class="vb">v</span><i>=</i>0，由此可以证明 <span class="vb">n</span> 与平面 <i>β</i> 内的任意一个向量垂直，即 <span class="vb">n</span> 也是 <i>β</i> 的法向量．</p>
-<figure class="fig sm"><img src="../../img/s1141k.svg" alt="教材插图"><p class="figcap">图 1.4-11</p></figure>
+<figure class="fig sm"><img src="img/s1141k.svg" alt="教材插图"><p class="figcap">图 1.4-11</p></figure>
 <p class="sol">证明：如图 1.4-11，取平面 <i>α</i> 的法向量 <span class="vb">n</span>，直线 <i>a</i>，<i>b</i> 的方向向量 <span class="vb">u</span>，<span class="vb">v</span>．</p>
 <p>因为 <i>a</i>∥<i>α</i>，<i>b</i>∥<i>α</i>，所以 <span class="vb">n</span><i>·</i><span class="vb">u</span><i>=</i>0，<span class="vb">n</span><i>·</i><span class="vb">v</span><i>=</i>0．</p>
 <p>因为 <i>a</i>⊂<i>β</i>，<i>b</i>⊂<i>β</i>，<i>a</i>∩<i>b</i><i>=</i><i>P</i>，所以对任意点 <i>Q</i>∈<i>β</i>，存在 <span class="vb">x</span>，<span class="vb">y</span>∈<b>R</b>，使得 <span class="vec"><i>P</i><i>Q</i></span><i>=</i><span class="vb">x</span><span class="vb">u</span><i>+</i><span class="vb">y</span><span class="vb">v</span>．</p>
@@ -869,7 +869,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p>所以，向量 <span class="vb">n</span> 也是平面 <i>β</i> 的法向量．故 <i>α</i>∥<i>β</i>．</p>
 <div class="example"><p><span class="no">例 3</span><span class="stem">如图 1.4-12，在长方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，<span class="vec"><i>A</i><i>B</i></span><i>=</i>4，<span class="vec"><i>B</i><i>C</i></span><i>=</i>3，<span class="vec"><i>C</i><i>C</i><sub>1</sub></span><i>=</i>2．线段 <span class="vec"><i>B</i><sub>1</sub><i>C</i></span> 上是否存在点 <i>P</i>，使得 <span class="vec"><i>A</i><sub>1</sub><i>P</i></span>∥平面 <i>A</i><i>C</i>D<sub>1</sub>？</span></p></div>
 <p>分析：根据条件建立适当的空间直角坐标系，那么问题中涉及的点、向量 <span class="vec"><i>B</i><sub>1</sub><i>C</i></span>，<span class="vec"><i>A</i><sub>1</sub><i>P</i></span>，以及平面 <i>A</i><i>C</i>D<sub>1</sub> 的法向量 <span class="vb">n</span> 等都可以用坐标表示．如果点 <i>P</i> 存在，那么就有 <span class="vb">n</span><i>·</i><span class="vec"><i>A</i><sub>1</sub><i>P</i></span><i>=</i>0，由此通过向量的坐标运算可得结果．</p>
-<figure class="fig md"><img src="../../img/s1141l.svg" alt="教材插图"><p class="figcap">图 1.4-12</p></figure>
+<figure class="fig md"><img src="img/s1141l.svg" alt="教材插图"><p class="figcap">图 1.4-12</p></figure>
 <p class="sol">解：以 <i>D</i> 为原点，<span class="vec"><i>D</i><i>A</i></span>，<span class="vec"><i>D</i><i>C</i></span>，<span class="vec"><i>D</i><i>D</i><sub>1</sub></span> 所在直线分别为 <span class="vb">x</span> 轴、<span class="vb">y</span> 轴、<span class="vb">z</span> 轴，建立如图 1.4-12 所示的空间直角坐标系．因为 <i>A</i>，<i>C</i>，D<sub>1</sub> 的坐标分别为 （3，0，0），（0，4，0），（0，0，2），所以</p>
 <p class="eq"><span class="vec"><i>A</i><i>C</i></span><i>=</i>（-3，4，0），<span class="vec"><i>A</i><i>D</i><sub>1</sub></span><i>=</i>（-3，0，2）．</p>
 <p>设 <span class="vb">n</span><i>=</i>（<span class="vb">x</span>，<span class="vb">y</span>，<span class="vb">z</span>） 是平面 <i>A</i><i>C</i>D<sub>1</sub> 的法向量，则 <span class="vb">n</span><i>·</i><span class="vec"><i>A</i><i>C</i></span><i>=</i>0，<span class="vb">n</span><i>·</i><span class="vec"><i>A</i><i>D</i><sub>1</sub></span><i>=</i>0，即</p>
@@ -882,14 +882,14 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <div class="drill"><h2>练习</h2></div>
 <p>1．用向量方法证明“直线与平面平行的判定定理”：若平面外一条直线与此平面内的一条直线平行，则该直线与此平面平行．</p>
 <p>2．如图，在四面体 <i>A</i><i>B</i><i>C</i><i>D</i> 中，<i>E</i> 是 <i>B</i><i>C</i> 的中点．直线 <i>A</i><i>D</i> 上是否存在点 <i>F</i>，使得 <i>A</i><i>E</i>∥<i>C</i><i>F</i>？</p>
-<div class="fig2"><figure class="fig"><img src="../../img/s1141p.svg" alt="教材插图"><p class="figcap">（第 2 题）</p></figure><figure class="fig"><img src="../../img/s1141q.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s1141p.svg" alt="教材插图"><p class="figcap">（第 2 题）</p></figure><figure class="fig"><img src="img/s1141q.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure></div>
 <p>3．如图，在正方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，<i>E</i>，<i>F</i> 分别是面 <i>A</i>B<sub>1</sub>，面 A<sub>1</sub>C<sub>1</sub> 的中心．求证：<i>E</i><i>F</i>∥平面 <i>A</i><i>C</i>D<sub>1</sub>．</p>
 <h2 class="sub"><span class="num">3.</span>空间中直线、平面的垂直</h2>
 <div class="box think"><div class="tag">思考</div><p>类似空间中直线、平面平行的向量表示，在直线与直线、直线与平面、平面与平面的垂直关系中，直线的方向向量、平面的法向量之间有什么关系？</p></div>
 <p>一般地，直线与直线垂直，就是两直线的方向向量垂直；直线与平面垂直，就是直线的方向向量与平面的法向量平行；平面与平面垂直，就是两平面的法向量垂直．</p>
 <p>如图 1.4-13（1），设直线 <i>l</i><sub>1</sub>，<i>l</i><sub>2</sub> 的方向向量分别为 <i>u</i><sub>1</sub>，<i>u</i><sub>2</sub>，则</p>
 <p class="eq"><i>l</i><sub>1</sub><i>⊥</i><i>l</i><sub>2</sub><i>⇔</i><i>u</i><sub>1</sub><i>⊥</i><i>u</i><sub>2</sub><i>⇔</i><i>u</i><sub>1</sub><i>·</i><i>u</i><sub>2</sub><i>=</i>0．</p>
-<figure class="fig"><img src="../../img/s1141m.svg" alt="教材插图"><p class="figcap">图 1.4-13</p></figure>
+<figure class="fig"><img src="img/s1141m.svg" alt="教材插图"><p class="figcap">图 1.4-13</p></figure>
 <p>如图 1.4-13（2），设直线 <i>l</i> 的方向向量为 <span class="vb">u</span>，平面 <i>α</i> 的法向量为 <span class="vb">n</span>，则</p>
 <p class="eq"><i>l</i><i>⊥</i><i>α</i><i>⇔</i><span class="vb">u</span><i>∥</i><span class="vb">n</span><i>⇔</i>∃<i>λ</i>∈<b>R</b>，使得 <span class="vb">u</span><i>=</i><i>λ</i><span class="vb">n</span>．</p>
 <p>如图 1.4-13（3），设平面 <i>α</i>，<i>β</i> 的法向量分别为 <i>n</i><sub>1</sub>，<i>n</i><sub>2</sub>，则</p>
@@ -897,7 +897,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <aside class="note">我们随时随地看到向量运算的作用，你同意“向量是躯体，运算是灵魂”“没有运算的向量只能起路标的作用”的说法吗？</aside>
 <div class="example"><p><span class="no">例 4</span><span class="stem">如图 1.4-14，在平行六面体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，<span class="vec"><i>A</i><i>B</i></span><i>=</i><span class="vec"><i>A</i><i>D</i></span><i>=</i><span class="vec"><i>A</i><i>A</i><sub>1</sub></span><i>=</i>1，∠A<sub>1</sub><i>A</i><i>B</i><i>=</i>∠A<sub>1</sub><i>A</i><i>D</i><i>=</i>∠<i>B</i><i>A</i><i>D</i><i>=</i>60°，求证：直线 A<sub>1</sub><i>C</i>⊥平面 <i>B</i><i>D</i>D<sub>1</sub>B<sub>1</sub>．</span></p></div>
 <p>分析：根据条件，可以｛<span class="vec"><i>A</i><i>B</i></span>，<span class="vec"><i>A</i><i>D</i></span>，<span class="vec"><i>A</i><i>A</i><sub>1</sub></span>｝为基底，并用基向量表示 <span class="vec"><i>A</i><sub>1</sub><i>C</i></span> 和平面 <i>B</i><i>D</i>D<sub>1</sub>B<sub>1</sub>，再通过向量运算证明 <span class="vec"><i>A</i><sub>1</sub><i>C</i></span> 是平面 <i>B</i><i>D</i>D<sub>1</sub>B<sub>1</sub> 的法向量即可．</p>
-<figure class="fig sm"><img src="../../img/s1141n.svg" alt="教材插图"><p class="figcap">图 1.4-14</p></figure>
+<figure class="fig sm"><img src="img/s1141n.svg" alt="教材插图"><p class="figcap">图 1.4-14</p></figure>
 <p>证明：设 <span class="vec"><i>A</i><i>B</i></span><i>=</i><span class="vb">a</span>，<span class="vec"><i>A</i><i>D</i></span><i>=</i><span class="vb">b</span>，<span class="vec"><i>A</i><i>A</i><sub>1</sub></span><i>=</i><span class="vb">c</span>，则｛<span class="vb">a</span>，<span class="vb">b</span>，<span class="vb">c</span>｝为空间的一个基底，且</p>
 <p class="eq"><span class="vec"><i>A</i><sub>1</sub><i>C</i></span><i>=</i><span class="vb">a</span><i>+</i><span class="vb">b</span><i>−</i><span class="vb">c</span>，<span class="vec"><i>B</i><i>D</i></span><i>=</i><span class="vb">b</span><i>−</i><span class="vb">a</span>，<span class="vec"><i>B</i><i>B</i><sub>1</sub></span><i>=</i><span class="vb">c</span>．</p>
 <p>因为 <span class="vec"><i>A</i><i>B</i></span><i>=</i><span class="vec"><i>A</i><i>D</i></span><i>=</i><span class="vec"><i>A</i><i>A</i><sub>1</sub></span><i>=</i>1，∠A<sub>1</sub><i>A</i><i>B</i><i>=</i>∠A<sub>1</sub><i>A</i><i>D</i><i>=</i>∠<i>B</i><i>A</i><i>D</i><i>=</i>60°，所以 <span class="vb">a</span><sup>2</sup><i>=</i><span class="vb">b</span><sup>2</sup><i>=</i><span class="vb">c</span><sup>2</sup><i>=</i>1，<span class="vb">a</span><i>·</i><span class="vb">b</span><i>=</i><span class="vb">b</span><i>·</i><span class="vb">c</span><i>=</i><span class="vb">c</span><i>·</i><span class="vb">a</span><i>=</i><span class="frac"><span class="fn">1</span><span class="fd">2</span></span>．</p>
@@ -907,7 +907,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p>所以 <span class="vec"><i>A</i><sub>1</sub><i>C</i></span> 是平面 <i>B</i><i>D</i>D<sub>1</sub>B<sub>1</sub> 的法向量．</p>
 <p>所以 A<sub>1</sub><i>C</i>⊥平面 <i>B</i><i>D</i>D<sub>1</sub>B<sub>1</sub>．</p>
 <div class="example"><p><span class="no">例 5</span><span class="stem">证明“平面与平面垂直的判定定理”：若一个平面过另一个平面的垂线，则这两个平面垂直．</span></p></div>
-<figure class="fig sm"><img src="../../img/s1141o.svg" alt="教材插图"><p class="figcap">图 1.4-15</p></figure>
+<figure class="fig sm"><img src="img/s1141o.svg" alt="教材插图"><p class="figcap">图 1.4-15</p></figure>
 <p>已知：如图 1.4-15，<i>l</i>⊥<i>α</i>，<i>l</i>⊂<i>β</i>，求证：<i>α</i>⊥<i>β</i>．</p>
 <p class="sol">证明：取直线 <i>l</i> 的方向向量 <span class="vb">u</span>，平面 <i>β</i> 的法向量 <span class="vb">n</span>．</p>
 <p>因为 <i>l</i>⊥<i>α</i>，所以 <span class="vb">u</span> 是平面 <i>α</i> 的法向量．</p>
@@ -918,7 +918,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="sub">（1）若 <i>l</i>∥<i>α</i>，求 <span class="vb">a</span>，<span class="vb">b</span> 的关系式；（2）若 <i>l</i>⊥<i>α</i>，求 <span class="vb">a</span>，<span class="vb">b</span> 的值．</p>
 <p>2．已知正方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 的棱长为 1，以 <i>D</i> 为原点，｛<span class="vec"><i>D</i><i>A</i></span>，<span class="vec"><i>D</i><i>C</i></span>，<span class="vec"><i>D</i><i>D</i><sub>1</sub></span>｝为单位正交基底建立空间直角坐标系．求证：A<sub>1</sub><i>C</i>⊥<i>B</i>C<sub>1</sub>．</p>
 <p>3．如图，在长方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，<span class="vec"><i>A</i><i>B</i></span><i>=</i>2，<span class="vec"><i>B</i><i>C</i></span><i>=</i><span class="vec"><i>C</i><i>C</i><sub>1</sub></span><i>=</i>1，<i>E</i> 是 <i>C</i><i>D</i> 的中点，<i>F</i> 是 <i>B</i><i>C</i> 的中点．求证：平面 <i>E</i><i>A</i>D<sub>1</sub>⊥平面 <i>E</i><i>F</i>D<sub>1</sub>．</p>
-<figure class="fig sm"><img src="../../img/s1141r.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
+<figure class="fig sm"><img src="img/s1141r.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
 <footer class="pilot">内容由教材 PDF 文本层自动抽取（字符级重排 + 上下叠排分式还原 + 三线表还原 + 栏目框按配色识别），
 公式以 Unicode 数学符号直接排版，插图按矢量描边裁切后嵌回原位，小节标题词按原页裁图补字。</footer>
 </article></div></body></html>

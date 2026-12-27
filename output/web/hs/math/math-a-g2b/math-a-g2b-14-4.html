@@ -781,7 +781,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p>在数列的学习过程中，我们已经用归纳的方法得出了一些结论，例如等差数列｛<i>a</i><sub><i>n</i></sub>｝的通项公式 <i>a</i><sub><i>n</i></sub>＝<i>a</i><sub>1</sub>＋(<i>n</i>−1)<i>d</i> 等，但并没有给出严格的数学证明．那么，对于这类与正整数 <i>n</i> 有关的命题，我们怎样证明它对每一个正整数 <i>n</i> 都成立呢？本节我们就来介绍一种重要的证明方法——数学归纳法．</p>
 <div class="box explore"><div class="tag">探究</div>已知数列｛<i>a</i><sub><i>n</i></sub>｝满足 <i>a</i><sub>1</sub>＝1，<i>a</i><sub><i>n</i>+1</sub>＝<span class="frac sm" style="margin:0;vertical-align:middle"><span class="fn">1</span><span class="fd">2−<i>a</i><sub><i>n</i></sub></span></span>（<i>n</i>∈<b>N</b><sup>*</sup>），计算 <i>a</i><sub>2</sub>，<i>a</i><sub>3</sub>，<i>a</i><sub>4</sub>，猜想其通项公式，并证明你的猜想．</div>
 <p>计算可得 <i>a</i><sub>2</sub>＝1，<i>a</i><sub>3</sub>＝1，<i>a</i><sub>4</sub>＝1．再结合 <i>a</i><sub>1</sub>＝1，由此猜想：<i>a</i><sub><i>n</i></sub>＝1（<i>n</i>∈<b>N</b><sup>*</sup>）．如何证明这个猜想呢？我们自然会想到从 <i>n</i>＝5 开始一个个往下验证．一般来说，与正整数 <i>n</i> 有关的命题，当 <i>n</i> 比较小时可以逐个验证，但当 <i>n</i> 较大时，验证起来会很麻烦．特别是证明 <i>n</i> 取所有正整数都成立的命题时，逐一验证是不可能的．因此，我们需要另辟蹊径，寻求一种方法：通过有限个步骤的推理，证明 <i>n</i> 取所有正整数时命题都成立．</p>
-<figure class="fig" style="float:right;width:26%;margin:.2em 0 .4em .9em"><img src="../../img/s44dom.svg" alt="教材插图"></figure>
+<figure class="fig" style="float:right;width:26%;margin:.2em 0 .4em .9em"><img src="img/s44dom.svg" alt="教材插图"></figure>
 <p>我们先从多米诺骨牌游戏说起．码放骨牌时，要保证任意相邻的两块骨牌，若前一块骨牌倒下，则一定导致后一块骨牌倒下．这样，只要推倒第 1 块骨牌，就可导致第 2 块骨牌倒下；而第 2 块骨牌倒下，就可导致第 3 块骨牌倒下；……．总之，不论有多少块骨牌，都能全部倒下．</p>
 <div class="box think"><div class="tag">思考</div>在这个游戏中，能使所有多米诺骨牌全部倒下的条件是什么？</div>
 <p>可以看出，使所有骨牌都能倒下的条件有两个：</p>

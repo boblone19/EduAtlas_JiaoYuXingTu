@@ -798,21 +798,21 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p>下面我们先研究用向量方法求直线 <i>l</i> 外一点 <i>P</i> 到直线 <i>l</i> 的距离．</p>
 <div class="box explore"><div class="tag">探究</div><p>已知直线 <i>l</i> 的单位方向向量为 <span class="vb">u</span>，<i>A</i> 是直线 <i>l</i> 上的定点，<i>P</i> 是直线 <i>l</i> 外一点．如何利用这些条件求点 <i>P</i> 到直线 <i>l</i> 的距离？</p></div>
 <p>如图 1.4-16，向量 <span class="vec"><i>A</i><i>P</i></span> 在直线 <i>l</i> 上的投影向量为 <span class="vec"><i>A</i><i>Q</i></span>，则 △<i>A</i><i>P</i><i>Q</i> 是直角三角形．因为 <i>A</i>，<i>P</i> 都是定点，所以 <span class="vec"><i>A</i><i>P</i></span>，<span class="vec"><i>A</i><i>P</i></span> 与 <span class="vb">u</span> 的夹角 ∠<i>P</i><i>A</i><i>Q</i> 都是确定的．于是可求 <span class="vec"><i>A</i><i>Q</i></span>．再利用勾股定理，可以求出点 <i>P</i> 到直线 <i>l</i> 的距离 <i>P</i><i>Q</i>．</p>
-<figure class="fig sm"><img src="../../img/s1142a.svg" alt="教材插图"><p class="figcap">图 1.4-16</p></figure>
+<figure class="fig sm"><img src="img/s1142a.svg" alt="教材插图"><p class="figcap">图 1.4-16</p></figure>
 <p>设 <span class="vec"><i>A</i><i>P</i></span><i>=</i><span class="vb">a</span>，则向量 <span class="vec"><i>A</i><i>P</i></span> 在直线 <i>l</i> 上的投影向量 <span class="vec"><i>A</i><i>Q</i></span><i>=</i>（<span class="vb">a</span><i>·</i><span class="vb">u</span>）<span class="vb">u</span>．在 Rt△<i>A</i><i>P</i><i>Q</i> 中，由勾股定理，得</p>
 <p class="eq"><i>P</i><i>Q</i><i>=</i>√（|<span class="vec"><i>A</i><i>P</i></span>|<sup>2</sup><i>−</i>|<span class="vec"><i>A</i><i>Q</i></span>|<sup>2</sup>）<i>=</i>√（<span class="vb">a</span><sup>2</sup><i>−</i>（<span class="vb">a</span><i>·</i><span class="vb">u</span>）<sup>2</sup>）．</p>
 <div class="box think"><div class="tag">思考</div><p>类比点到直线的距离的求法，如何求两条平行直线之间的距离？</p></div>
 <p>我们再来看平面 <i>α</i> 外一点 <i>P</i> 到平面 <i>α</i> 的距离问题．</p>
 <p>如图 1.4-17，已知平面 <i>α</i> 的法向量为 <span class="vb">n</span>，<i>A</i> 是平面 <i>α</i> 内的定点，<i>P</i> 是平面 <i>α</i> 外一点．过点 <i>P</i> 作平面 <i>α</i> 的垂线 <i>l</i>，交平面 <i>α</i> 于点 <i>Q</i>，则 <span class="vb">n</span> 是直线 <i>l</i> 的方向向量，且点 <i>P</i> 到平面 <i>α</i> 的距离就是 <span class="vec"><i>A</i><i>P</i></span> 在直线 <i>l</i> 上的投影向量 <span class="vec"><i>Q</i><i>P</i></span> 的长度．因此</p>
 <p class="eq"><i>P</i><i>Q</i><i>=</i><span class="frac"><span class="fn">|<span class="vec"><i>A</i><i>P</i></span><i>·</i><span class="vb">n</span>|</span><span class="fd">|<span class="vb">n</span>|</span></span>．</p>
-<figure class="fig sm"><img src="../../img/s1142b.svg" alt="教材插图"><p class="figcap">图 1.4-17</p></figure>
+<figure class="fig sm"><img src="img/s1142b.svg" alt="教材插图"><p class="figcap">图 1.4-17</p></figure>
 <p>类似地，请同学们研究如何求两个平行平面的距离．</p>
 <div class="example"><p><span class="no">例 6</span><span class="stem">如图 1.4-18，在棱长为 1 的正方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，<i>E</i> 为线段 A<sub>1</sub>B<sub>1</sub> 的中点，<i>F</i> 为线段 <i>A</i><i>B</i> 的中点．</span></p></div>
 <p class="sub">（1）求点 <i>B</i> 到直线 <i>A</i>C<sub>1</sub> 的距离；</p>
 <p class="sub">（2）求直线 <i>F</i><i>C</i> 到平面 <i>A</i><i>E</i>C<sub>1</sub> 的距离．</p>
 <p>分析：根据条件建立空间直角坐标系，用坐标表示相关的点、直线的方向向量和平面的法向量，再利用有关公式，通过坐标运算得出相应的距离．</p>
 <p class="sol">解：以 D<sub>1</sub> 为原点，<span class="vec"><i>D</i><sub>1</sub><i>A</i><sub>1</sub></span>，<span class="vec"><i>D</i><sub>1</sub><i>C</i><sub>1</sub></span>，<span class="vec"><i>D</i><sub>1</sub><i>D</i></span> 所在直线分别为 <span class="vb">x</span> 轴、<span class="vb">y</span> 轴、<span class="vb">z</span> 轴，建立如图 1.4-18 所示的空间直角坐标系，则 <i>A</i>（1，0，1），<i>B</i>（1，1，1），<i>C</i>（0，1，1），C<sub>1</sub>（0，1，0），<i>E</i>（1，½，0），<i>F</i>（1，½，1），所以 <span class="vec"><i>A</i><i>B</i></span><i>=</i>（0，1，0），<span class="vec"><i>A</i><i>C</i><sub>1</sub></span><i>=</i>（-1，1，-1），<span class="vec"><i>A</i><i>E</i></span><i>=</i>（0，½，-1），<span class="vec"><i>E</i><i>C</i><sub>1</sub></span><i>=</i>（-1，½，0），<span class="vec"><i>F</i><i>C</i></span><i>=</i>（-1，½，0），<span class="vec"><i>A</i><i>F</i></span><i>=</i>（0，½，0）．</p>
-<figure class="fig sm"><img src="../../img/s1142c.svg" alt="教材插图"><p class="figcap">图 1.4-18</p></figure>
+<figure class="fig sm"><img src="img/s1142c.svg" alt="教材插图"><p class="figcap">图 1.4-18</p></figure>
 <p class="sub">（1）取 <span class="vb">a</span><i>=</i><span class="vec"><i>A</i><i>B</i></span><i>=</i>（0，1，0），<span class="vb">u</span><i>=</i><span class="frac"><span class="fn">√3</span><span class="fd">3</span></span>（-1，1，-1），则 |<span class="vb">a</span>|<sup>2</sup><i>=</i>1，<span class="vb">a</span><i>·</i><span class="vb">u</span><i>=</i><span class="frac"><span class="fn">√3</span><span class="fd">3</span></span>．</p>
 <p>所以，点 <i>B</i> 到直线 <i>A</i>C<sub>1</sub> 的距离为 √（|<span class="vb">a</span>|<sup>2</sup><i>−</i>（<span class="vb">a</span><i>·</i><span class="vb">u</span>）<sup>2</sup>）<i>=</i>√（1<i>−</i><span class="frac"><span class="fn">1</span><span class="fd">3</span></span>）<i>=</i><span class="frac"><span class="fn">√6</span><span class="fd">3</span></span>．</p>
 <p class="sub">（2）因为 <span class="vec"><i>F</i><i>C</i></span><i>=</i><span class="vec"><i>E</i><i>C</i><sub>1</sub></span><i>=</i>（-1，½，0），所以 <i>F</i><i>C</i>∥<i>E</i>C<sub>1</sub>，所以 <i>F</i><i>C</i>∥平面 <i>A</i><i>E</i>C<sub>1</sub>．所以点 <i>F</i> 到平面 <i>A</i><i>E</i>C<sub>1</sub> 的距离即为直线 <i>F</i><i>C</i> 到平面 <i>A</i><i>E</i>C<sub>1</sub> 的距离．</p>
@@ -837,13 +837,13 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="sub">（2）求直线 <i>F</i>C<sub>1</sub> 到直线 <i>A</i><i>E</i> 的距离；</p>
 <p class="sub">（3）求点 A<sub>1</sub> 到平面 <i>A</i>B<sub>1</sub><i>E</i> 的距离；</p>
 <p class="sub">（4）求直线 <i>F</i>C<sub>1</sub> 到平面 <i>A</i>B<sub>1</sub><i>E</i> 的距离．</p>
-<figure class="fig sm"><img src="../../img/s1142d.svg" alt="教材插图"><p class="figcap">（第 2 题）</p></figure>
+<figure class="fig sm"><img src="img/s1142d.svg" alt="教材插图"><p class="figcap">（第 2 题）</p></figure>
 <p>3．如图，在棱长为 1 的正方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，求平面 A<sub>1</sub><i>D</i><i>B</i> 与平面 D<sub>1</sub><i>C</i>B<sub>1</sub> 的距离．</p>
-<figure class="fig sm"><img src="../../img/s1142e.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
+<figure class="fig sm"><img src="img/s1142e.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
 <p>与距离类似，角度是立体几何中另一个重要的度量．下面我们用向量方法研究直线与直线所成的角、直线与平面所成的角以及平面与平面的夹角，先看下列问题．</p>
 <div class="example"><p><span class="no">例 7</span><span class="stem">如图 1.4-19，在棱长为 1 的正四面体（四个面都是正三角形）<i>A</i><i>B</i><i>C</i><i>D</i> 中，<i>M</i>，<i>N</i> 分别为 <i>B</i><i>C</i>，<i>A</i><i>D</i> 的中点，求直线 <i>A</i><i>M</i> 和 <i>C</i><i>N</i> 夹角的余弦值．</span></p></div>
 <p>分析：求直线 <i>A</i><i>M</i> 和 <i>C</i><i>N</i> 夹角的余弦值，可以转化为求向量 <span class="vec"><i>M</i><i>A</i></span> 与 <span class="vec"><i>C</i><i>N</i></span> 夹角的余弦值．为此需要把向量 <span class="vec"><i>M</i><i>A</i></span>，<span class="vec"><i>C</i><i>N</i></span> 用适当的基底表示出来，进而求得向量 <span class="vec"><i>M</i><i>A</i></span>，<span class="vec"><i>C</i><i>N</i></span> 夹角的余弦值．</p>
-<figure class="fig sm"><img src="../../img/s1142f.svg" alt="教材插图"><p class="figcap">图 1.4-19</p></figure>
+<figure class="fig sm"><img src="img/s1142f.svg" alt="教材插图"><p class="figcap">图 1.4-19</p></figure>
 <p class="sol">解：</p>
 <p class="sub"><b>化为向量问题</b></p>
 <p>如图 1.4-19，以｛<span class="vec"><i>C</i><i>A</i></span>，<span class="vec"><i>C</i><i>B</i></span>，<span class="vec"><i>C</i><i>D</i></span>｝作为基底，则</p>
@@ -861,14 +861,14 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="eq">cos <i>θ</i><i>=</i>|cos〈<span class="vb">u</span>，<span class="vb">v</span>〉|<i>=</i><span class="frac"><span class="fn">|<span class="vb">u</span><i>·</i><span class="vb">v</span>|</span><span class="fd">|<span class="vb">u</span>||<span class="vb">v</span>|</span></span>．</p>
 <p>类似地，直线与平面所成的角，可以转化为直线的方向向量与平面的法向量的夹角．如图 1.4-20，直线 <i>A</i><i>B</i> 与平面 <i>α</i> 相交于点 <i>B</i>，设直线 <i>A</i><i>B</i> 与平面 <i>α</i> 所成的角为 <i>θ</i>，直线 <i>A</i><i>B</i> 的方向向量为 <span class="vb">u</span>，平面 <i>α</i> 的法向量为 <span class="vb">n</span>，则</p>
 <p class="eq">sin <i>θ</i><i>=</i>|cos〈<span class="vb">u</span>，<span class="vb">n</span>〉|<i>=</i><span class="frac"><span class="fn">|<span class="vb">u</span><i>·</i><span class="vb">n</span>|</span><span class="fd">|<span class="vb">u</span>||<span class="vb">n</span>|</span></span>．</p>
-<div class="fig2"><figure class="fig"><img src="../../img/s1142g.svg" alt="教材插图"><p class="figcap">图 1.4-20</p></figure><figure class="fig"><img src="../../img/s1142h.svg" alt="教材插图"><p class="figcap">图 1.4-21</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s1142g.svg" alt="教材插图"><p class="figcap">图 1.4-20</p></figure><figure class="fig"><img src="img/s1142h.svg" alt="教材插图"><p class="figcap">图 1.4-21</p></figure></div>
 <p>如图 1.4-21，平面 <i>α</i> 与平面 <i>β</i> 相交，形成四个二面角，我们把这四个二面角中不大于 90° 的二面角称为平面 <i>α</i> 与平面 <i>β</i> 的夹角．</p>
 <aside class="note">图 1.4-21 中有几个二面角？两个平面的夹角与这两个平面形成的二面角有什么关系？</aside>
 <p>类似于两条异面直线所成的角，若平面 <i>α</i>，<i>β</i> 的法向量分别是 <i>n</i><sub>1</sub> 和 <i>n</i><sub>2</sub>，则平面 <i>α</i> 与平面 <i>β</i> 的夹角即向量 <i>n</i><sub>1</sub> 和 <i>n</i><sub>2</sub> 的夹角或其补角．设平面 <i>α</i> 与平面 <i>β</i> 的夹角为 <i>θ</i>，则</p>
 <p class="eq">cos <i>θ</i><i>=</i>|cos〈<i>n</i><sub>1</sub>，<i>n</i><sub>2</sub>〉|<i>=</i><span class="frac"><span class="fn">|<i>n</i><sub>1</sub><i>·</i><i>n</i><sub>2</sub>|</span><span class="fd">|<i>n</i><sub>1</sub>||<i>n</i><sub>2</sub>|</span></span>．</p>
 <div class="example"><p><span class="no">例 8</span><span class="stem">如图 1.4-22，在直三棱柱 <i>A</i><i>B</i><i>C</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub> 中，<span class="vec"><i>A</i><i>C</i></span><i>=</i><span class="vec"><i>C</i><i>B</i></span><i>=</i>2，<span class="vec"><i>A</i><i>A</i><sub>1</sub></span><i>=</i>3，∠<i>A</i><i>C</i><i>B</i><i>=</i>90°，<i>P</i> 为 <i>B</i><i>C</i> 的中点，点 <i>Q</i>，<i>R</i> 分别在棱 <i>A</i>A<sub>1</sub>，<i>B</i>B<sub>1</sub> 上，A<sub>1</sub><i>Q</i><i>=</i>2<i>A</i><i>Q</i>，<i>B</i><i>R</i><i>=</i>2<i>R</i>B<sub>1</sub>．求平面 <i>P</i><i>Q</i><i>R</i> 与平面 A<sub>1</sub>B<sub>1</sub>C<sub>1</sub> 夹角的余弦值．</span></p></div>
 <p>分析：因为平面 <i>P</i><i>Q</i><i>R</i> 与平面 A<sub>1</sub>B<sub>1</sub>C<sub>1</sub> 的夹角可以转化为平面 <i>P</i><i>Q</i><i>R</i> 与平面 A<sub>1</sub>B<sub>1</sub>C<sub>1</sub> 的法向量的夹角，所以只需要求出这两个平面的法向量的夹角即可．</p>
-<figure class="fig sm"><img src="../../img/s1142i.svg" alt="教材插图"><p class="figcap">图 1.4-22</p></figure>
+<figure class="fig sm"><img src="img/s1142i.svg" alt="教材插图"><p class="figcap">图 1.4-22</p></figure>
 <p class="sol">解：</p>
 <p class="sub"><b>化为向量问题</b></p>
 <p>以 C<sub>1</sub> 为原点，C<sub>1</sub>A<sub>1</sub>，C<sub>1</sub>B<sub>1</sub>，C<sub>1</sub><i>C</i> 所在直线为 <span class="vb">x</span> 轴、<span class="vb">y</span> 轴、<span class="vb">z</span> 轴，建立如图 1.4-22 所示的空间直角坐标系．设平面 A<sub>1</sub>B<sub>1</sub>C<sub>1</sub> 的法向量为 <i>n</i><sub>1</sub>，平面 <i>P</i><i>Q</i><i>R</i> 的法向量为 <i>n</i><sub>2</sub>，则平面 <i>P</i><i>Q</i><i>R</i> 与平面 A<sub>1</sub>B<sub>1</sub>C<sub>1</sub> 的夹角就是 <i>n</i><sub>1</sub> 与 <i>n</i><sub>2</sub> 的夹角或其补角．</p>
@@ -891,17 +891,17 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p>2．<i>P</i><i>A</i>，<i>P</i><i>B</i>，<i>P</i><i>C</i> 是从点 <i>P</i> 出发的三条射线，每两条射线的夹角均为 60°，那么直线 <i>P</i><i>C</i> 与平面 <i>P</i><i>A</i><i>B</i> 所成角的余弦值是（　　）．</p>
 <p class="sub">（A）<span class="frac"><span class="fn">1</span><span class="fd">2</span></span>　　（B）<span class="frac"><span class="fn">√2</span><span class="fd">2</span></span>　　（C）<span class="frac"><span class="fn">√3</span><span class="fd">3</span></span>　　（D）<span class="frac"><span class="fn">√6</span><span class="fd">3</span></span></p>
 <p>3．如图，正三棱柱 <i>A</i><i>B</i><i>C</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub> 的所有棱长都为 2，求平面 <i>A</i>A<sub>1</sub><i>B</i> 与平面 A<sub>1</sub><i>B</i>C<sub>1</sub> 夹角的余弦值．</p>
-<figure class="fig sm"><img src="../../img/s1142j.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
+<figure class="fig sm"><img src="img/s1142j.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
 <p>4．如图，△<i>A</i><i>B</i><i>C</i> 和 △<i>D</i><i>B</i><i>C</i> 所在平面垂直，且 <i>A</i><i>B</i><i>=</i><i>B</i><i>C</i><i>=</i><i>B</i><i>D</i>，∠<i>C</i><i>B</i><i>A</i><i>=</i>∠<i>D</i><i>B</i><i>C</i><i>=</i>120°．求：</p>
 <p class="sub">（1）直线 <i>A</i><i>D</i> 与直线 <i>B</i><i>C</i> 所成角的大小；</p>
-<figure class="fig sm"><img src="../../img/s1142k.svg" alt="教材插图"><p class="figcap">（第 4 题）</p></figure>
+<figure class="fig sm"><img src="img/s1142k.svg" alt="教材插图"><p class="figcap">（第 4 题）</p></figure>
 <p class="sub">（2）直线 <i>A</i><i>D</i> 与平面 <i>B</i><i>C</i><i>D</i> 所成角的大小；</p>
 <p class="sub">（3）平面 <i>A</i><i>B</i><i>D</i> 和平面 <i>B</i><i>D</i><i>C</i> 的夹角的余弦值．</p>
 <div class="example"><p><span class="no">例 9</span><span class="stem">图 1.4-23 为某种礼物降落伞的示意图，其中有 8 根绳子和伞面连接，每根绳子和水平面的垂线的夹角均为 30°．已知礼物的质量为 1 kg，每根绳子的拉力大小相同．求降落伞在匀速下落的过程中每根绳子拉力的大小（重力加速度 <i>g</i> 取 9.8 m/s<sup>2</sup>，精确到 0.01 N）．</span></p></div>
 <p>分析：因为降落伞匀速下落，所以降落伞 8 根绳子拉力的合力的大小等于礼物重力的大小．8 根绳子的拉力在水平面的垂线上的投影向量的和向量与礼物的重力是一对相反向量．</p>
-<figure class="fig sm"><img src="../../img/s1142l.svg" alt="教材插图"><p class="figcap">图 1.4-23</p></figure>
+<figure class="fig sm"><img src="img/s1142l.svg" alt="教材插图"><p class="figcap">图 1.4-23</p></figure>
 <p class="sol">解：如图 1.4-24，设水平面的单位法向量为 <span class="vb">n</span>，其中一根绳子的拉力为 <i>F</i>．因为〈<span class="vb">n</span>，<i>F</i>〉<i>=</i>30°，所以 <i>F</i> 在 <span class="vb">n</span> 上的投影向量为 <span class="frac"><span class="fn">√3</span><span class="fd">2</span></span>|<i>F</i>|<span class="vb">n</span>．所以 8 根绳子拉力的合力</p>
-<figure class="fig sm"><img src="../../img/s1142m.svg" alt="教材插图"><p class="figcap">图 1.4-24</p></figure>
+<figure class="fig sm"><img src="img/s1142m.svg" alt="教材插图"><p class="figcap">图 1.4-24</p></figure>
 <p class="eq"><i>F</i><sub>合</sub><i>=</i>8<i>×</i><span class="frac"><span class="fn">√3</span><span class="fd">2</span></span>|<i>F</i>|<span class="vb">n</span><i>=</i>4√3|<i>F</i>|<span class="vb">n</span>．</p>
 <p>又因为降落伞匀速下落，所以 |<i>F</i><sub>合</sub>|<i>=</i>|<i>G</i><sub>礼物</sub>|<i>=</i>1<i>×</i>9.8<i>=</i>9.8（N）．</p>
 <p>所以</p>
@@ -910,7 +910,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="eq">|<i>F</i>|<i>=</i><span class="frac"><span class="fn">9.8</span><span class="fd">4√3</span></span>≈1.41（N）．</p>
 <div class="example"><p><span class="no">例 10</span><span class="stem">如图 1.4-25，在四棱锥 <i>P</i>-<i>A</i><i>B</i><i>C</i><i>D</i> 中，底面 <i>A</i><i>B</i><i>C</i><i>D</i> 是正方形，侧棱 <i>P</i><i>D</i>⊥底面 <i>A</i><i>B</i><i>C</i><i>D</i>，<i>P</i><i>D</i><i>=</i><i>D</i><i>C</i>，<i>E</i> 是 <i>P</i><i>C</i> 的中点，作 <i>E</i><i>F</i>⊥<i>P</i><i>B</i> 交 <i>P</i><i>B</i> 于点 <i>F</i>．</span></p></div>
 <p class="sub">（1）求证：<i>P</i><i>A</i>∥平面 <i>E</i><i>D</i><i>B</i>；</p>
-<figure class="fig sm"><img src="../../img/s1142n.svg" alt="教材插图"><p class="figcap">图 1.4-25</p></figure>
+<figure class="fig sm"><img src="img/s1142n.svg" alt="教材插图"><p class="figcap">图 1.4-25</p></figure>
 <p class="sub">（2）求证：<i>P</i><i>B</i>⊥平面 <i>E</i><i>F</i><i>D</i>；</p>
 <p class="sub">（3）求平面 <i>C</i><i>P</i><i>B</i> 与平面 <i>P</i><i>B</i><i>D</i> 的夹角的大小．</p>
 <p>分析：本题涉及的问题包括：直线与平面平行和垂直的判定，计算两个平面的夹角．这些问题都可以利用向量方法解决．由于四棱锥的底面是正方形，而且一条侧棱垂直于底面，可以利用这些条件建立适当的空间直角坐标系，用向量及坐标表示问题中的几何元素，进而解决问题．</p>
@@ -918,7 +918,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="sub">（1）证明：连接 <i>A</i><i>C</i>，交 <i>B</i><i>D</i> 于点 <i>G</i>，连接 <i>E</i><i>G</i>．</p>
 <p>依题意得 <i>A</i>（1，0，0），<i>P</i>（0，0，1），<i>E</i>（0，½，½）．</p>
 <p>因为底面 <i>A</i><i>B</i><i>C</i><i>D</i> 是正方形，所以点 <i>G</i> 是它的中心，故点 <i>G</i> 的坐标为 （½，½，0），且 <span class="vec"><i>P</i><i>A</i></span><i>=</i>（1，0，-1），<span class="vec"><i>E</i><i>G</i></span><i>=</i>（½，0，−½）．</p>
-<figure class="fig sm"><img src="../../img/s1142o.svg" alt="教材插图"><p class="figcap">图 1.4-26</p></figure>
+<figure class="fig sm"><img src="img/s1142o.svg" alt="教材插图"><p class="figcap">图 1.4-26</p></figure>
 <p>所以 <span class="vec"><i>P</i><i>A</i></span><i>=</i>2<span class="vec"><i>E</i><i>G</i></span>，即 <i>P</i><i>A</i>∥<i>E</i><i>G</i>．</p>
 <p>而 <i>E</i><i>G</i>⊂平面 <i>E</i><i>D</i><i>B</i>，且 <i>P</i><i>A</i>⊄平面 <i>E</i><i>D</i><i>B</i>，因此 <i>P</i><i>A</i>∥平面 <i>E</i><i>D</i><i>B</i>．</p>
 <p class="sub">（2）证明：依题意得 <i>B</i>（1，1，0），<span class="vec"><i>P</i><i>B</i></span><i>=</i>（1，1，-1）．</p>
@@ -935,48 +935,48 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="eq">cos ∠<i>E</i><i>F</i><i>D</i><i>=</i><span class="frac"><span class="fn"><span class="vec"><i>F</i><i>E</i></span><i>·</i><span class="vec"><i>F</i><i>D</i></span></span><span class="fd">|<span class="vec"><i>F</i><i>E</i></span>||<span class="vec"><i>F</i><i>D</i></span>|</span></span><i>=</i><span class="frac"><span class="fn">（<span class="frac"><span class="fn">−1</span><span class="fd">3</span></span>，<span class="frac"><span class="fn">1</span><span class="fd">6</span></span>，<span class="frac"><span class="fn">−1</span><span class="fd">6</span></span>）<i>·</i>（<span class="frac"><span class="fn">−1</span><span class="fd">3</span></span>，<span class="frac"><span class="fn">−1</span><span class="fd">3</span></span>，<span class="frac"><span class="fn">−2</span><span class="fd">3</span></span>）</span><span class="fd"><span class="frac"><span class="fn">√6</span><span class="fd">6</span></span><i>×</i><span class="frac"><span class="fn">√6</span><span class="fd">3</span></span></span></span><i>=</i><span class="frac"><span class="fn">1</span><span class="fd">2</span></span>．</p>
 <p>所以 ∠<i>E</i><i>F</i><i>D</i><i>=</i>60°，即平面 <i>C</i><i>P</i><i>B</i> 与平面 <i>P</i><i>B</i><i>D</i> 的夹角大小为 60°．</p>
 <p>通过本节的学习，你对立体几何中的向量法是否有了一定的认识？请结合例题就下面的框图谈谈体会．</p>
-<figure class="fig"><img src="../../img/s1142p.svg" alt="教材插图"></figure>
+<figure class="fig"><img src="img/s1142p.svg" alt="教材插图"></figure>
 <p>解决立体几何中的问题，可用三种方法：综合法、向量法、坐标法．你能说出它们各自的特点吗？</p>
 <p>综合法以逻辑推理作为工具解决问题；向量法利用向量的概念及其运算解决问题，如本节的例 7、例 9；坐标法利用数及其运算来解决问题，坐标法经常与向量法结合起来使用，如本节的例 6，例 8，例 10．对于具体的问题，应根据它的条件和所求选择合适的方法．</p>
 <div class="drill"><h2>习题 1.4</h2></div>
 <h3 class="sub">复习巩固</h3>
 <p>1．如图，在三棱锥 <i>A</i>-<i>B</i><i>C</i><i>D</i> 中，<i>E</i> 是 <i>C</i><i>D</i> 的中点，点 <i>F</i> 在 <i>A</i><i>E</i> 上，且 <i>E</i><i>F</i><i>=</i>2<i>F</i><i>A</i>．设 <span class="vec"><i>B</i><i>C</i></span><i>=</i><span class="vb">a</span>，<span class="vec"><i>B</i><i>D</i></span><i>=</i><span class="vb">b</span>，<span class="vec"><i>B</i><i>A</i></span><i>=</i><span class="vb">c</span>，求直线 <i>A</i><i>E</i>，<i>B</i><i>F</i> 的方向向量．</p>
 <p>2．如图，在直三棱柱 <i>A</i><i>B</i><i>C</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub> 中，<i>A</i><i>B</i>⊥<i>A</i><i>C</i>，<i>A</i><i>B</i><i>=</i><i>A</i><i>C</i><i>=</i>1，<i>A</i>A<sub>1</sub><i>=</i>2．以 <i>A</i> 为原点，建立如图所示空间直角坐标系．</p>
-<div class="fig2"><figure class="fig"><img src="../../img/s1142q.svg" alt="教材插图"><p class="figcap">（第 1 题）</p></figure><figure class="fig"><img src="../../img/s1142r.svg" alt="教材插图"><p class="figcap">（第 2 题）</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s1142q.svg" alt="教材插图"><p class="figcap">（第 1 题）</p></figure><figure class="fig"><img src="img/s1142r.svg" alt="教材插图"><p class="figcap">（第 2 题）</p></figure></div>
 <p class="sub">（1）求平面 <i>B</i><i>C</i>C<sub>1</sub>B<sub>1</sub> 的法向量；（2）求平面 A<sub>1</sub><i>B</i><i>C</i> 的法向量．</p>
 <p>3．如图，在平行六面体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，<i>E</i> 是 <i>A</i><i>B</i> 的中点，<i>F</i> 是 C<sub>1</sub>D<sub>1</sub> 的中点．求证：A<sub>1</sub><i>E</i>∥<i>C</i><i>F</i>．</p>
 <p>4．如图，在四面体 <i>A</i><i>B</i><i>C</i><i>D</i> 中，<i>A</i><i>D</i>⊥平面 <i>B</i><i>C</i><i>D</i>，<i>M</i> 是 <i>A</i><i>D</i> 的中点，<i>P</i> 是 <i>B</i><i>M</i> 的中点．点 <i>Q</i> 在线段 <i>A</i><i>C</i> 上，且 <i>A</i><i>Q</i><i>=</i>3<i>Q</i><i>C</i>．求证：<i>P</i><i>Q</i>∥平面 <i>B</i><i>C</i><i>D</i>．</p>
-<div class="fig2"><figure class="fig"><img src="../../img/s1142s.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure><figure class="fig"><img src="../../img/s1142t.svg" alt="教材插图"><p class="figcap">（第 4 题）</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s1142s.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure><figure class="fig"><img src="img/s1142t.svg" alt="教材插图"><p class="figcap">（第 4 题）</p></figure></div>
 <p>5．如图，在正方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，点 <i>E</i> 在 <i>B</i><i>D</i> 上，且 <i>B</i><i>E</i><i>=</i><span class="frac"><span class="fn">1</span><span class="fd">3</span></span><i>B</i><i>D</i>；点 <i>F</i> 在 <i>C</i>B<sub>1</sub> 上，且 <i>C</i><i>F</i><i>=</i><span class="frac"><span class="fn">1</span><span class="fd">3</span></span><i>C</i>B<sub>1</sub>．求证：（1）<i>E</i><i>F</i>⊥<i>B</i><i>D</i>；（2）<i>E</i><i>F</i>⊥<i>C</i>B<sub>1</sub>．</p>
 <p>6．如图，在棱长为 1 的正方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，<i>O</i> 为正方形 A<sub>1</sub><i>A</i><i>B</i>B<sub>1</sub> 的中心，<i>E</i> 为 <i>B</i><i>C</i> 的中点，求点 <i>O</i> 到直线 A<sub>1</sub><i>E</i> 的距离．</p>
-<div class="fig2"><figure class="fig"><img src="../../img/s1142u.svg" alt="教材插图"><p class="figcap">（第 5 题）</p></figure><figure class="fig"><img src="../../img/s1142v.svg" alt="教材插图"><p class="figcap">（第 6 题）</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s1142u.svg" alt="教材插图"><p class="figcap">（第 5 题）</p></figure><figure class="fig"><img src="img/s1142v.svg" alt="教材插图"><p class="figcap">（第 6 题）</p></figure></div>
 <p>7．如图，四面体 <i>O</i><i>A</i><i>B</i><i>C</i> 的所有棱长都是 1，<i>D</i>，<i>E</i> 分别是 <i>O</i><i>A</i>，<i>B</i><i>C</i> 的中点，连接 <i>D</i><i>E</i>．</p>
 <p class="sub">（1）计算 <i>D</i><i>E</i> 的长；</p>
 <p class="sub">（2）求点 <i>O</i> 到平面 <i>A</i><i>B</i><i>C</i> 的距离．</p>
 <p>8．如图，四面体 <i>A</i><i>B</i><i>C</i><i>D</i> 的每条棱长都等于 <i>a</i>，<i>M</i>，<i>N</i> 分别是 <i>A</i><i>B</i>，<i>C</i><i>D</i> 的中点．求证：<i>M</i><i>N</i>⊥<i>A</i><i>B</i>，<i>M</i><i>N</i>⊥<i>C</i><i>D</i>．</p>
-<div class="fig2"><figure class="fig"><img src="../../img/s1142w.svg" alt="教材插图"><p class="figcap">（第 7 题）</p></figure><figure class="fig"><img src="../../img/s1142x.svg" alt="教材插图"><p class="figcap">（第 8 题）</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s1142w.svg" alt="教材插图"><p class="figcap">（第 7 题）</p></figure><figure class="fig"><img src="img/s1142x.svg" alt="教材插图"><p class="figcap">（第 8 题）</p></figure></div>
 <p>9．如图，<i>M</i>，<i>N</i> 分别是正方体 <i>ABCD-A′B′C′D′</i> 的棱 <i>BB′</i> 和 <i>B′C′</i> 的中点，求：</p>
 <p class="sub">（1）<i>M</i><i>N</i> 和 <i>CD′</i> 所成角的大小；（2）<i>M</i><i>N</i> 和 <i>A</i><i>D</i> 所成角的大小．</p>
-<div class="fig2"><figure class="fig"><img src="../../img/s1142y.svg" alt="教材插图"><p class="figcap">（第 9 题）</p></figure><figure class="fig"><img src="../../img/s1142z.svg" alt="教材插图"><p class="figcap">（第 10 题）</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s1142y.svg" alt="教材插图"><p class="figcap">（第 9 题）</p></figure><figure class="fig"><img src="img/s1142z.svg" alt="教材插图"><p class="figcap">（第 10 题）</p></figure></div>
 <p>10．如图，在正方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，<i>E</i>，<i>F</i>，<i>G</i>，<i>H</i>，<i>K</i>，<i>L</i> 分别是 <i>A</i><i>B</i>，<i>B</i>B<sub>1</sub>，B<sub>1</sub>C<sub>1</sub>，C<sub>1</sub>D<sub>1</sub>，D<sub>1</sub><i>D</i>，<i>D</i><i>A</i> 各棱的中点．</p>
 <p class="sub">（1）求证：A<sub>1</sub><i>C</i>⊥平面 <i>E</i><i>F</i><i>G</i><i>H</i><i>K</i><i>L</i>；</p>
 <p class="sub">（2）求 <i>D</i>B<sub>1</sub> 与平面 <i>E</i><i>F</i><i>G</i><i>H</i><i>K</i><i>L</i> 所成角的余弦值．</p>
 <h3 class="sub">综合运用</h3>
 <p>11．如图，在长方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，<i>A</i><i>B</i><i>=</i>2，<i>B</i><i>C</i><i>=</i><i>C</i>C<sub>1</sub><i>=</i>1，<i>E</i> 是 <i>C</i><i>D</i> 的中点．求证：B<sub>1</sub><i>E</i>⊥平面 <i>A</i><i>E</i>D<sub>1</sub>．</p>
 <p>12．如图，在长方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 中，点 <i>E</i>，<i>F</i>，<i>G</i> 分别在棱 A<sub>1</sub><i>A</i>，A<sub>1</sub>B<sub>1</sub>，A<sub>1</sub>D<sub>1</sub> 上，A<sub>1</sub><i>E</i><i>=</i>A<sub>1</sub><i>F</i><i>=</i>A<sub>1</sub><i>G</i><i>=</i>1；点 <i>P</i>，<i>Q</i>，<i>R</i> 分别在棱 <i>C</i>C<sub>1</sub>，<i>C</i><i>D</i>，<i>C</i><i>B</i> 上，<i>C</i><i>P</i><i>=</i><i>C</i><i>Q</i><i>=</i><i>C</i><i>R</i><i>=</i>1．求证：平面 <i>E</i><i>F</i><i>G</i>∥平面 <i>P</i><i>Q</i><i>R</i>．</p>
-<div class="fig2"><figure class="fig"><img src="../../img/s1142aa.svg" alt="教材插图"><p class="figcap">（第 11 题）</p></figure><figure class="fig"><img src="../../img/s1142ab.svg" alt="教材插图"><p class="figcap">（第 12 题）</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s1142aa.svg" alt="教材插图"><p class="figcap">（第 11 题）</p></figure><figure class="fig"><img src="img/s1142ab.svg" alt="教材插图"><p class="figcap">（第 12 题）</p></figure></div>
 <p>13．如图，已知正方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 的棱长为 1，<i>E</i> 为 <i>C</i><i>D</i> 的中点，求点 D<sub>1</sub> 到平面 <i>A</i><i>E</i>C<sub>1</sub> 的距离．</p>
 <p>14．如图，正方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 的棱长为 1，<i>M</i> 是棱 <i>A</i>A<sub>1</sub> 的中点，<i>O</i> 是 <i>B</i>D<sub>1</sub> 的中点．求证：<i>O</i><i>M</i> 分别与异面直线 <i>A</i>A<sub>1</sub>，<i>B</i>D<sub>1</sub> 垂直，并求 <i>O</i><i>M</i> 的长．</p>
-<div class="fig2"><figure class="fig"><img src="../../img/s1142ac.svg" alt="教材插图"><p class="figcap">（第 13 题）</p></figure><figure class="fig"><img src="../../img/s1142ad.svg" alt="教材插图"><p class="figcap">（第 14 题）</p></figure><figure class="fig"><img src="../../img/s1142ae.svg" alt="教材插图"><p class="figcap">（第 15 题）</p></figure></div>
+<div class="fig2"><figure class="fig"><img src="img/s1142ac.svg" alt="教材插图"><p class="figcap">（第 13 题）</p></figure><figure class="fig"><img src="img/s1142ad.svg" alt="教材插图"><p class="figcap">（第 14 题）</p></figure><figure class="fig"><img src="img/s1142ae.svg" alt="教材插图"><p class="figcap">（第 15 题）</p></figure></div>
 <p>15．如图，已知正方体 <i>A</i><i>B</i><i>C</i><i>D</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub>D<sub>1</sub> 的棱长为 1，<i>Q</i> 为 B<sub>1</sub>C<sub>1</sub> 的中点，点 <i>P</i> 在棱 <i>A</i>A<sub>1</sub> 上，<i>A</i><i>P</i><i>∶</i><i>A</i>A<sub>1</sub><i>=</i>1<i>∶</i>3．求平面 <i>A</i><i>B</i><i>C</i><i>D</i> 与平面 <i>B</i><i>Q</i><i>P</i> 夹角的余弦值．</p>
 <h3 class="sub">拓广探索</h3>
 <p>16．如图，在直三棱柱 <i>A</i><i>B</i><i>C</i>-A<sub>1</sub>B<sub>1</sub>C<sub>1</sub> 中，∠<i>B</i><i>A</i><i>C</i><i>=</i>90°，<i>A</i><i>B</i><i>=</i><i>A</i><i>C</i><i>=</i>2，<i>A</i>A<sub>1</sub><i>=</i>3．<i>M</i> 是 <i>A</i><i>B</i> 的中点，<i>N</i> 是 B<sub>1</sub>C<sub>1</sub> 的中点，<i>P</i> 是 <i>B</i>C<sub>1</sub> 与 B<sub>1</sub><i>C</i> 的交点．在线段 A<sub>1</sub><i>N</i> 上是否存在点 <i>Q</i>，使得 <i>P</i><i>Q</i>∥平面 A<sub>1</sub><i>C</i><i>M</i>？</p>
-<figure class="fig sm"><img src="../../img/s1142af.svg" alt="教材插图"><p class="figcap">（第 16 题）</p></figure>
+<figure class="fig sm"><img src="img/s1142af.svg" alt="教材插图"><p class="figcap">（第 16 题）</p></figure>
 <p>17．在空间直角坐标系中，已知向量 <span class="vb">u</span><i>=</i>（<span class="vb">a</span>，<span class="vb">b</span>，<span class="vb">c</span>）（<i>abc</i>≠0），点 <i>P</i><sub>0</sub>（x<sub>0</sub>，y<sub>0</sub>，z<sub>0</sub>），点 <i>P</i>（<span class="vb">x</span>，<span class="vb">y</span>，<span class="vb">z</span>）．</p>
 <p class="sub">（1）若直线 <i>l</i> 经过点 <i>P</i><sub>0</sub>，且以 <span class="vb">u</span> 为方向向量，<i>P</i> 是直线 <i>l</i> 上的任意一点，求证：<span class="frac"><span class="fn">x−x<sub>0</sub></span><span class="fd"><span class="vb">a</span></span></span><i>=</i><span class="frac"><span class="fn">y−y<sub>0</sub></span><span class="fd"><span class="vb">b</span></span></span><i>=</i><span class="frac"><span class="fn">z−z<sub>0</sub></span><span class="fd"><span class="vb">c</span></span></span>；</p>
 <p class="sub">（2）若平面 <i>α</i> 经过点 <i>P</i><sub>0</sub>，且以 <span class="vb">u</span> 为法向量，<i>P</i> 是平面 <i>α</i> 内的任意一点，求证：<span class="vb">a</span>（x−x<sub>0</sub>）<i>+</i><span class="vb">b</span>（y−y<sub>0</sub>）<i>+</i><span class="vb">c</span>（z−z<sub>0</sub>）<i>=</i>0．</p>
 <p>18．在如图所示的试验装置中，两个正方形框架 <i>A</i><i>B</i><i>C</i><i>D</i>，<i>A</i><i>B</i><i>E</i><i>F</i> 的边长都是 1，且它们所在的平面互相垂直．活动弹子 <i>M</i>，<i>N</i> 分别在正方形对角线 <i>A</i><i>C</i> 和 <i>B</i><i>F</i> 上移动，且 <i>C</i><i>M</i> 和 <i>B</i><i>N</i> 的长度保持相等，记 <i>C</i><i>M</i><i>=</i><i>B</i><i>N</i><i>=</i><i>a</i>（0&lt;<i>a</i>&lt;√2）．</p>
-<figure class="fig sm"><img src="../../img/s1142ag.svg" alt="教材插图"><p class="figcap">（第 18 题）</p></figure>
+<figure class="fig sm"><img src="img/s1142ag.svg" alt="教材插图"><p class="figcap">（第 18 题）</p></figure>
 <p class="sub">（1）求 <i>M</i><i>N</i> 的长；</p>
 <p class="sub">（2）<i>a</i> 为何值时，<i>M</i><i>N</i> 的长最小？</p>
 <p class="sub">（3）当 <i>M</i><i>N</i> 的长最小时，求平面 <i>M</i><i>N</i><i>A</i> 与平面 <i>M</i><i>N</i><i>B</i> 夹角的余弦值．</p>

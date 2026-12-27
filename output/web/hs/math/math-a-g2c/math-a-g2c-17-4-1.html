@@ -799,7 +799,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p>在伯努利试验中，我们关注某个事件 <i>A</i> 是否发生，而在 <i>n</i> 重伯努利试验中，我们关注事件 <i>A</i> 发生的次数 <i>X</i>．进一步地，因为 <i>X</i> 是一个离散型随机变量，所以我们实际关心的是它的概率分布列．例如，对产品抽样检验，随机抽取 <i>n</i> 件，我们关心样本中不合格品数的概率分布列．</p>
 <div class="box explore"><div class="tag">探究</div><p style="text-indent:2em">某飞碟运动员每次射击中靶的概率为 0.8．连续 3 次射击，中靶次数 <i>X</i> 的概率分布列是怎样的？</p></div>
 <p>用 <i>A<sub>i</sub></i> 表示“第 <i>i</i> 次射击中靶”（<i>i</i>＝1，2，3），用如图 7.4-1 的树状图表示试验的可能结果．</p>
-<figure class="fig" style="margin:.6em auto 1em;max-width:88%"><img src="../../img/t741.svg" alt="教材插图"><p class="figcap">图 7.4-1</p></figure>
+<figure class="fig" style="margin:.6em auto 1em;max-width:88%"><img src="img/t741.svg" alt="教材插图"><p class="figcap">图 7.4-1</p></figure>
 <p>由分步乘法计数原理，3 次独立重复试验共有 2<sup>3</sup>＝8 种可能结果，它们两两互斥，每个结果都是 3 个相互独立事件的积．由概率的加法公式和乘法公式得</p>
 <p class="eq" style="text-align:center">P(<i>X</i>＝0)＝P(<span class="bar"><i>A</i><sub>1</sub></span><span class="bar"><i>A</i><sub>2</sub></span><span class="bar"><i>A</i><sub>3</sub></span>)＝0.2<sup>3</sup>，</p>
 <p class="eq" style="text-align:center">P(<i>X</i>＝1)＝P(<i>A</i><sub>1</sub><span class="bar"><i>A</i><sub>2</sub></span><span class="bar"><i>A</i><sub>3</sub></span>)＋P(<span class="bar"><i>A</i><sub>1</sub></span><i>A</i><sub>2</sub><span class="bar"><i>A</i><sub>3</sub></span>)＋P(<span class="bar"><i>A</i><sub>1</sub></span><span class="bar"><i>A</i><sub>2</sub></span><i>A</i><sub>3</sub>)＝3×0.8×0.2<sup>2</sup>，</p>
@@ -824,12 +824,12 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p style="margin:.2em 0">（2）正面朝上出现的频率在 [0.4，0.6] 内等价于 4≤<i>X</i>≤6，于是</p>
 <p class="eq" style="text-align:center;white-space:nowrap">P(4≤<i>X</i>≤6)＝<span class="perm">C<sup>4</sup><sub>10</sub></span>×0.5<sup>10</sup>＋<span class="perm">C<sup>5</sup><sub>10</sub></span>×0.5<sup>10</sup>＋<span class="perm">C<sup>6</sup><sub>10</sub></span>×0.5<sup>10</sup>＝<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn">672</span><span class="fd">1 024</span></span>＝<span class="frac" style="font-size:17px;vertical-align:middle"><span class="fn">21</span><span class="fd">32</span></span>．</p>
 <div class="example"><p><span class="no">例 2</span><span class="stem">图 7.4-2 是一块高尔顿板的示意图．在一块木板上钉着若干排相互平行但相互错开的圆柱形小木钉，小木钉之间留有适当的空隙作为通道，前面挡有一块玻璃．将小球从顶端放入，小球下落的过程中，每次碰到小木钉后都等可能地向左或向右落下，最后落入底部的格子中．格子从左到右分别编号为 0，1，2，…，10，用 <i>X</i> 表示小球最后落入格子的号码，求 <i>X</i> 的分布列．</span></p></div>
-<figure class="fig" style="margin:.6em auto 1em;max-width:46%"><img src="../../img/t742.svg" alt="教材插图"><p class="figcap">图 7.4-2</p></figure>
+<figure class="fig" style="margin:.6em auto 1em;max-width:46%"><img src="img/t742.svg" alt="教材插图"><p class="figcap">图 7.4-2</p></figure>
 <p class="sol"><span class="lead">分析：</span>小球落入哪个格子取决于在下落过程中与各小木钉碰撞的结果．设试验为观察小球碰到小木钉后下落的方向，有“向左下落”和“向右下落”两种可能结果，且概率都是 0.5．在下落的过程中，小球共碰撞小木钉 10 次，且每次碰撞后下落方向不受上一次下落方向的影响，因此这是一个 10 重伯努利试验．小球最后落入格子的号码等于向右落下的次数，因此 <i>X</i> 服从二项分布．</p>
 <p class="sol"><span class="lead">解：</span>设 <i>A</i>＝“向右下落”，则 <span class="bar"><i>A</i></span>＝“向左下落”，且 <i>P</i>(<i>A</i>)＝<i>P</i>(<span class="bar"><i>A</i></span>)＝0.5．因为小球最后落入格子的号码 <i>X</i> 等于事件 <i>A</i> 发生的次数，而小球在下落的过程中共碰撞小木钉 10 次，所以 <span style="white-space:nowrap"><i>X</i>～<i>B</i>(10，0.5)</span>．于是，<i>X</i> 的分布列为</p>
 <p class="eq" style="text-align:center">P(<i>X</i>＝<i>k</i>)＝<span class="perm">C<sup><i>k</i></sup><sub>10</sub></span>×0.5<sup>10</sup>，<i>k</i>＝0，1，2，⋯，10．</p>
 <p><i>X</i> 的概率分布图如图 7.4-3 所示．</p>
-<figure class="fig" style="margin:.6em auto 1em;max-width:60%"><img src="../../img/t743.svg" alt="教材插图"><p class="figcap">图 7.4-3</p></figure>
+<figure class="fig" style="margin:.6em auto 1em;max-width:60%"><img src="img/t743.svg" alt="教材插图"><p class="figcap">图 7.4-3</p></figure>
 <div class="example"><p><span class="no">例 3</span><span class="stem">甲、乙两选手进行象棋比赛，如果每局比赛甲获胜的概率为 0.6，乙获胜的概率为 0.4，那么采用 3 局 2 胜制还是采用 5 局 3 胜制对甲更有利？</span></p></div>
 <p class="sol"><span class="lead">分析：</span>判断哪个赛制对甲有利，就是看在哪个赛制中甲最终获胜的概率大．可以把“甲最终获胜”这个事件，按可能的比分情况表示为若干事件的和，再利用各局比赛结果的独立性逐个求概率；也可以假定赛完所有 <i>n</i> 局，把 <i>n</i> 局比赛看成 <i>n</i> 重伯努利试验，利用二项分布求“甲最终获胜”的概率．</p>
 <p class="sol"><span class="lead">解法 1：</span>采用 3 局 2 胜制，甲最终获胜有两种可能的比分 2∶0 或 2∶1，前者是前两局甲连胜，后者是前两局甲、乙各胜一局且第 3 局甲胜．因为每局比赛的结果是独立的，甲最终获胜的概率为</p>

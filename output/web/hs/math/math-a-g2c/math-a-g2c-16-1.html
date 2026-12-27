@@ -814,7 +814,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <div class="box think"><div class="tag">思考</div><p style="text-indent:2em">用前 6 个大写英文字母和 1～9 这 9 个阿拉伯数字，以 A<sub>1</sub>，A<sub>2</sub>，…，A<sub>6</sub>，B<sub>1</sub>，B<sub>2</sub>，… 的方式给教室里的一个座位编号，总共能编出多少个不同的号码？</p></div>
 <p>这里要完成的事情仍然是“给一个座位编号”，但与前一问题的要求不同．在前一问题中，用 26 个英文字母中的任意一个或 10 个阿拉伯数字中的任意一个，都可以给出一个座位号码．但在这个问题中，号码必须由一个英文字母和一个作为下标的阿拉伯数字组成，即得到一个号码要经过先确定一个英文字母，后确定一个阿拉伯数字这样两个步骤．用图 6.1-1 所示的方法可以列出所有可能的号码．</p>
 <aside class="note" style="background:#fdf3e3;border:1px solid #f0dfc0;border-radius:10px"><p>图 6.1-1 是解决计数问题常用的“树状图”．你能用树状图列出所有可能的号码吗？</p></aside>
-<figure class="fig" style="width:56%;margin:1em auto 1.2em"><img src="../../img/s161a.svg" alt="教材插图"><p class="figcap">图 6.1-1</p></figure>
+<figure class="fig" style="width:56%;margin:1em auto 1.2em"><img src="img/s161a.svg" alt="教材插图"><p class="figcap">图 6.1-1</p></figure>
 <p>也可以这样思考：</p>
 <p>由于前 6 个英文字母中的任意一个都能与 9 个数字中的任意一个组成一个号码，而且它们互不相同，因此共有 <span class=nw>6×9＝54</span> 种不同的号码．</p>
 <div class="box explore"><div class="tag">探究</div><p style="text-indent:2em">你能说一说这个问题的特征吗？</p></div>
@@ -846,7 +846,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <div class="example"><p><span class="no">例 4</span><span class="stem">要从甲、乙、丙 3 幅不同的画中选出 2 幅，分别挂在左、右两边墙上的指定位置，共有多少种不同的挂法？</span></p></div>
 <p class="sol"><span class="lead">分析：</span>要完成的一件事是“从 3 幅画中选出 2 幅，并分别挂在左、右两边墙上”，可以分步完成．</p>
 <p class="sol"><span class="lead">解：</span>从 3 幅画中选出 2 幅分别挂在左、右两边墙上，可以分两个步骤完成：第 1 步，从 3 幅画中选 1 幅挂在左边墙上，有 3 种选法；第 2 步，从剩下的2 幅画中选 1 幅挂在右边墙上，有 2 种选法．根据分步乘法计数原理，不同挂法的种数为 <span class=nw><i>N</i>＝3×2＝6</span>．这 6 种挂法如图 6.1-2 所示．</p>
-<figure class="fig" style="width:40%;margin:.8em auto 1.2em"><img src="../../img/s161b.svg" alt="教材插图"><p class="figcap">图 6.1-2</p></figure>
+<figure class="fig" style="width:40%;margin:.8em auto 1.2em"><img src="img/s161b.svg" alt="教材插图"><p class="figcap">图 6.1-2</p></figure>
 <p>分类加法计数原理和分步乘法计数原理，回答的都是有关做一件事的不同方法种数的问题．区别在于：分类加法计数原理针对的是“分类”问题，其中各种方法相互独立，用其中任何一种方法都可以做完这件事；分步乘法计数原理针对的是“分步”问题，各个步骤中的方法互相依存，只有每一个步骤都完成才算做完这件事．</p>
 <div class="example"><p><span class="no">例 5</span><span class="stem">给程序模块命名，需要用 3 个字符，其中首字符要求用字母 A～G 或 U～Z，后两个字符要求用数字 1～9，最多可以给多少个程序模块命名？</span></p></div>
 <p class="sol"><span class="lead">分析：</span>要完成的一件事是“给一个程序模块命名”，可以分三个步骤完成：第 1 步，选首字符；第 2 步，选中间字符；第 3 步，选最后一个字符．而首字符又可以分为两类．</p>
@@ -859,7 +859,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="sub">（2）计算机汉字国标码包含了 6 763 个汉字，一个汉字为一个字符，要对这些汉字进行编码，每个汉字至少要用多少个字节表示？</p>
 <p class="sol"><span class="lead">分析：</span>（1）要完成的一件事是“确定 1 个字节各二进制位上的数字”．由于每个字节有 8 个二进制位，每一位上的数字都有 0，1 两种选择，而且不同的顺序代表不同的字符，因此可以用分步乘法计数原理求解；（2）只要计算出多少个字节所能表示的不同字符不少于 6 763 个即可．</p>
 <p class="sol"><span class="lead">解：</span>（1）用图 6.1-3 表示 1 个字节，每一格代表一位．</p>
-<figure class="fig" style="width:92%;margin:.6em auto 1em"><img src="../../img/s161c.svg" alt="教材插图"><p class="figcap">图 6.1-3</p></figure>
+<figure class="fig" style="width:92%;margin:.6em auto 1em"><img src="img/s161c.svg" alt="教材插图"><p class="figcap">图 6.1-3</p></figure>
 <p>1 个字节共有 8 位，每位上有 2 种选择．根据分步乘法计数原理，1 个字节最多可以表示不同字符的个数是 <span class=nw>2×2×2×2×2×2×2×2＝2<sup>8</sup>＝256</span>．</p>
 <p class="sub">（2）由（1）知，1 个字节所能表示的不同字符不够 6 763 个，我们考虑 2 个字节能够表示多少个字符．前 1 个字节有 256 种不同的表示方法，后 1 个字节也有256 种表示方法．</p>
 <p>根据分步乘法计数原理，2 个字节可以表示不同字符的个数是 <span class=nw>256×256＝65 536</span>．这已经大于汉字国标码包含的汉字个数 6 763．因此要对这些汉字进行编码，每个汉字至少要用 2 个字节表示．</p>
@@ -871,7 +871,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="sub">5．由数字 1，2，3，4，5 可以组成多少个三位数（各位上的数字可以重复）？</p>
 <div class="example"><p><span class="no">例 7</span><span class="stem">计算机编程人员在编写好程序以后需要对程序进行测试．程序员需要知道到底有多少条执行路径（程序从开始到结束的路线），以便知道需要提供多少个测试数据．一般地，一个程序模块由许多子模块组成．图 6.1-4 是一个具有许多执行路径的程序模块，它有多少条执行路径？</span></p></div>
 <p>另外，为了减少测试时间，程序员需要设法减少测试次数．你能帮助程序员设计一个测试方法，以减少测试次数吗？</p>
-<figure class="fig" style="width:44%;margin:.8em auto 1.2em"><img src="../../img/s161d.svg" alt="教材插图"><p class="figcap">图 6.1-4</p></figure>
+<figure class="fig" style="width:44%;margin:.8em auto 1.2em"><img src="img/s161d.svg" alt="教材插图"><p class="figcap">图 6.1-4</p></figure>
 <p class="sol"><span class="lead">分析：</span>整个模块的任意一条执行路径都分两步完成：第 1 步是从开始执行到 A 点；第 2 步是从 A 点执行到结束．而第 1 步可由子模块 1、子模块 2、子模块 3 中任何一个来完成；第 2 步可由子模块 4、子模块 5 中任何一个来完成．因此，分析一条指令在整个模块的执行路径需要用到两个计数原理．</p>
 <p class="sol"><span class="lead">解：</span>由分类加法计数原理，子模块 1、子模块 2、子模块 3 中的子路径条数共为 <span class=nw>18＋45＋28＝91</span>；子模块 4、子模块 5 中的子路径条数共为 <span class=nw>38＋43＝81</span>．</p>
 <p>又由分步乘法计数原理，整个模块的执行路径条数共为 <span class=nw>91×81＝7 371</span>．</p>
@@ -881,7 +881,7 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <aside class="note" style="background:#fdf3e3;border:1px solid #f0dfc0;border-radius:10px"><p>你看出了程序员是如何实现减少测试次数的吗？</p></aside>
 <p>显然，178 与 7 371 的差距是非常大的．</p>
 <div class="example"><p><span class="no">例 8</span><span class="stem">通常，我国民用汽车号牌的编号由两部分组成：第一部分为用汉字表示的省、自治区、直辖市简称和用英文字母表示的发牌机关代号，第二部分为由阿拉伯数字和英文字母组成的序号，如图 6.1-5 所示．</span></p></div>
-<figure class="fig" style="width:58%;margin:.8em auto 1em"><img src="../../img/s161e.svg" alt="教材插图"><p class="figcap">图 6.1-5</p></figure>
+<figure class="fig" style="width:58%;margin:.8em auto 1em"><img src="img/s161e.svg" alt="教材插图"><p class="figcap">图 6.1-5</p></figure>
 <aside class="note" style="background:#f4f2fb;border:1px solid #ded9f0;border-radius:10px"><p>对于省和自治区，发牌机关通常是指其地级市的公安机关交通管理部门，并用英文字母依次编码．例如，河北省石家庄市、唐山市的发牌机关代号分别为 A，B．直辖市的发牌机关代号可备案后依次自行使用．</p></aside>
 <p>其中，序号的编码规则为：</p>
 <p class="sub">（1）由 10 个阿拉伯数字和除 O，I 之外的 24 个英文字母组成；</p>
@@ -914,9 +914,9 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <p class="grp">复习巩固</p>
 <p class="sub">1．一个商店销售某种型号的电视机，其中本地的产品有 4 种，外地的产品有 7 种．要买 1 台这种型号的电视机，有多少种不同的选法？</p>
 <p class="sub">2．如图，从甲地到乙地有 2 条路，从乙地到丁地有 3 条路；从甲地到丙地有 4 条路，从丙地到丁地有 2 条路．从甲地到丁地共有多少条不同的路线？</p>
-<figure class="fig" style="width:30%;margin:.7em auto 1em"><img src="../../img/s161f.svg" alt="教材插图"><p class="figcap">（第 2 题）</p></figure>
+<figure class="fig" style="width:30%;margin:.7em auto 1em"><img src="img/s161f.svg" alt="教材插图"><p class="figcap">（第 2 题）</p></figure>
 <p class="sub">3．如图，要让电路从 A 处到 B 处只有一条支路接通，可有多少条不同的路径？</p>
-<figure class="fig" style="width:34%;margin:.7em auto 1em"><img src="../../img/s161g.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
+<figure class="fig" style="width:34%;margin:.7em auto 1em"><img src="img/s161g.svg" alt="教材插图"><p class="figcap">（第 3 题）</p></figure>
 <p class="sub">4．用 1，5，9，13 中的任意一个数作分子，4，8，12，16 中任意一个数作分母，可构成多少个不同的分数？可构成多少个不同的真分数？</p>
 <p class="sub">5．一个口袋内装有 5 个小球，另一个口袋内装有 6 个小球，所有这些小球的颜色互不相同．从两个袋子中分别取 1 个球，共有多少种不同的取法？</p>
 <p class="sub">6．（1）在平面直角坐标系内，横坐标与纵坐标均在 A＝｛0，1，2，3，4，5｝内取值的不同点共有多少个？</p>
