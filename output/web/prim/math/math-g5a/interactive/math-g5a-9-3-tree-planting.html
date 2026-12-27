@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>植树问题互动课件（五上 9.3）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 210px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .rv-card { cursor: pointer; }
+  .rv-card rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.6; }
+  .rv-card:hover rect { stroke: #0f766e; }
+  .rv-card.on rect { fill: #f0fdfa; stroke: #0f766e; stroke-width: 2; }
+  .rv-card .rv-q { font-size: 13px; fill: #64748b; font-weight: 700; }
+  .rv-card .rv-a { font-size: 15px; font-weight: 800; fill: #94a3b8; }
+  .rv-card.on .rv-a { fill: #0f766e; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">植</span>
+    <h1>数学广角 · 植树问题</h1>
+    <span class="sub">五年级上册 · 第八单元 复习与关联 · 教材第 116–117 页（探究课；挑战题仅作模型演示）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 9.3</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 化繁为简画图检验</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '植树问题互动课件' });
+  stage.appendChild(scene);
+  var defs = svgEl('defs', {});
+  var mk = svgEl('marker', { id: 'arr', markerWidth: 11, markerHeight: 11, refX: 5.5, refY: 5.5, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' });
+  mk.appendChild(svgEl('path', { d: 'M0,0 L11,5.5 L0,11 Z', fill: '#94a3b8' }));
+  defs.appendChild(mk);
+  scene.appendChild(defs);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb';
+  var FILL_BLUE = '#dbeafe', STROKE_BLUE = '#2563eb';
+  var FILL_AMBER = '#fef3c7', STROKE_AMBER = '#d97706';
+  var FILL_GREEN = '#d1fae5', STROKE_GREEN = '#0f766e';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var out = [], lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function poly(g, pts, attrs) {
+    return g.appendChild(svgEl('polygon', Object.assign({ points: pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') }, attrs || {})));
+  }
+  function ln(g, x1, y1, x2, y2, attrs) {
+    return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, attrs || {})));
+  }
+  function rmark(g, x, y, s, color) {
+    ln(g, x, y - s, x + s, y - s, { stroke: color, 'stroke-width': 2, fill: 'none' });
+    ln(g, x + s, y - s, x + s, y, { stroke: color, 'stroke-width': 2, fill: 'none' });
+  }
+  function dimH(g, x1, x2, y, label, opt) {
+    opt = opt || {};
+    var c = opt.color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    g.appendChild(text((x1 + x2) / 2, y + 24, label, '', { size: opt.size || 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function dimTop(g, x1, x2, y, label, color) {
+    var c = color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    ln(g, x1, y - 5, x1, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    ln(g, x2, y - 5, x2, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    g.appendChild(text((x1 + x2) / 2, y - 8, label, '', { size: 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function rotText(g, x, y, str, deg, fill, size) {
+    var t = text(x, y, str, '', { size: size || 15, weight: 800, anchor: 'middle', fill: fill || '#475569', halo: true });
+    t.setAttribute('transform', 'rotate(' + deg + ' ' + x + ' ' + y + ')');
+    g.appendChild(t);
+    return t;
+  }
+
+  /* ============ 数学行（支持 ^{...} 上标） ============ */
+  function parseMath(str) {
+    var out = [], re = /\^\{([^}]*)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push({ s: str.slice(last, m.index), sup: false });
+      out.push({ s: m[1], sup: true });
+      last = re.lastIndex;
+    }
+    if (last < str.length) out.push({ s: str.slice(last), sup: false });
+    return out.filter(function (t) { return t.s.length; });
+  }
+  function mathWidth(str, fs) {
+    var w = 0;
+    parseMath(str).forEach(function (tk) { w += tk.sup ? measureW(tk.s, fs * 0.62) : measureW(tk.s, fs); });
+    return w;
+  }
+  function mathLine(g, x, y, str, fs, fill, anchor) {
+    var toks = parseMath(str), total = mathWidth(str, fs);
+    var cx = anchor === 'middle' ? x - total / 2 : x;
+    toks.forEach(function (tk) {
+      if (tk.sup) {
+        var sf = fs * 0.62;
+        g.appendChild(text(cx, y - fs * 0.34, tk.s, '', { size: sf, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, sf);
+      } else {
+        g.appendChild(text(cx, y, tk.s, '', { size: fs, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, fs);
+      }
+    });
+    return total;
+  }
+  function mathLineFit(g, cx, y, str, fs, maxW, fill) {
+    var w = mathWidth(str, fs);
+    if (w > maxW) fs = Math.max(18, fs * maxW / w);
+    return mathLine(g, cx, y, str, fs, fill, 'middle');
+  }
+
+
+
+
+
+  /* ================= 9.3 植树问题（P116–117） ================= */
+
+  function freshState() {
+    return { step: 0, exLen: 20, mode: 'both', L: 100, D: 5, saw: 3,
+             cC: 120, cD: 10, unroll: false, pick: null, fb: null, hint: false };
+  }
+  var state = freshState();
+  var LAST = 3;
+
+  var MODE = {
+    both: { name: '两端都栽', rel: '棵数 = 段数 + 1', ans100: '21 棵',
+            note: '起点和终点都栽树，树比间隔多 1。' },
+    one:  { name: '一端栽、一端不栽', rel: '棵数 = 段数', ans100: '20 棵',
+            note: '只有一端栽，棵数正好等于段数。' },
+    none: { name: '两端都不栽', rel: '棵数 = 段数 − 1', ans100: '19 棵',
+            note: '两端都留出空位，棵数比段数少 1。' }
+  };
+  var MODE_ORDER = ['both', 'one', 'none'];
+
+  var STEPS = [
+    { title: '化繁为简：先画 20 m、15 m 检验',
+      desc: '100 m 太长，先用 20 m 画图：每隔 5 m 一段，20÷5=4 段，两端都栽要种 4+1=5 棵；再画 15 m：15÷5=3 段，要种 3+1=4 棵。画图发现：两端都栽时，棵数比段数多 1。',
+      expr: '两端都栽：棵数 = 段数 + 1', pill: '先求段数，再按栽法确定棵数',
+      ruleTitle: '为什么要“化繁为简”',
+      rule: '遇到 100 m 这样较长的问题，先从 20 m、15 m 等短距离画图找规律，再把规律推广回 100 m。100÷5=20 算出的是段数，不是棵数。',
+      tips: '切换教材中的 20 m 与 15 m，观察段数和棵数。' },
+    { title: '三种栽法：棵数与段数的关系',
+      desc: '同一条 20 m 的路（4 段），分别按两端都栽、一端栽一端不栽、两端都不栽画图，得到 5、4、3 棵。推广到 100 m（20 段），三种情况分别是 21、20、19 棵。点击表格行可切换栽法。',
+      expr: '两端都栽 +1；一端栽相等；两端都不栽 −1', pill: '栽法不同，棵数与段数的关系不同',
+      ruleTitle: '对应教材 P117 填表',
+      rule: '段数 = 总长 ÷ 间距。两端都栽棵数=段数+1；一端栽一端不栽棵数=段数；两端都不栽棵数=段数−1。',
+      tips: '点击上方选项卡或下方表格行，切换三种栽法。' },
+    { title: '反思：100÷5 算的是段数；锯木头迁移',
+      desc: '100 m 是长度、5 m 是间距，100÷5=20 得到的是段数。小红直接把 20 当棵数，忽略了两端都栽时还要 +1。生活中锯木板也有类似关系：锯 3 次分成 4 段，次数 = 段数 − 1。',
+      expr: '长度 ÷ 间距 = 段数；锯的次数 = 段数 − 1', pill: '分清“段数”和“棵数 / 次数”',
+      ruleTitle: '生活中的植树问题',
+      rule: '锯木头、装路灯、排队、敲钟等问题都可以转化成“点与段”的关系：两端都有点时点比段多 1；两端都没有点时点比段少 1；封闭路线上点与段一一对应。',
+      tips: '调整总长、间距与锯的次数，观察算式变化。' },
+    { title: '封闭图形：圆形池塘',
+      desc: '圆形池塘周长 120 m，每隔 10 m 种一棵。圆是封闭路线，首尾相接，第一棵和最后一棵是同一棵，所以棵数 = 段数 = 120÷10=12（棵）。把圆“剪开拉直”，就相当于一端栽、一端不栽。',
+      expr: '封闭路线：棵数 = 段数 = 周长 ÷ 间距', pill: '封闭图形上，棵数与段数相等',
+      ruleTitle: '把封闭问题转化成直线问题',
+      rule: '圆形、正方形等封闭路线上植树，首尾重合，棵数等于段数，和直线上“一端栽一端不栽”的关系相同。教材挑战②的池塘题就是这一模型。',
+      tips: '切换周长与间距，或点“剪开拉直”观察首尾重合。' }
+  ];
+
+  var QUIZ = [
+    { q: '在长 100 m 的小路一边植树，每隔 5 m 种一棵，两端都要种。一共要种多少棵？',
+      opts: ['20 棵', '21 棵', '19 棵'], ans: 1,
+      ok: '正确！100÷5=20 是段数；两端都栽，棵数 = 段数 + 1 = 21 棵。',
+      bad: '再想一想：100÷5=20 算出的是段数；两端都栽时树比段数多 1，应是 21 棵。' }
+  ];
+
+  /* ---------- 通用小部件（与 5.2 同源） ---------- */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function uiBtn(g, x, y, w, h, label, attrs, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' });
+    for (var k in attrs) cg.setAttribute(k, attrs[k]);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: opt.rx || 10,
+      fill: opt.fill || GREEN, stroke: opt.stroke || 'none', 'stroke-width': opt.sw || 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '',
+      { size: opt.size || 15, weight: 800, anchor: 'middle', baseline: 'central', fill: opt.fg || '#ffffff' }));
+    g.appendChild(cg);
+    return cg;
+  }
+  function stepBtn(g, x, y, w, h, label, ui, v, opt) {
+    var at = { 'data-ui': ui };
+    if (v != null) at['data-v'] = v;
+    return uiBtn(g, x, y, w, h, label, at, opt);
+  }
+  function panelTitle(g, s) {
+    g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#0f172a' }));
+  }
+  function toggleBtn(g, x, y, w, h, label, ui, v, on, opt) {
+    opt = opt || {};
+    return stepBtn(g, x, y, w, h, label, ui, v,
+      { fill: on ? (opt.onFill || GREEN) : '#ffffff', fg: on ? '#fff' : '#334155',
+        stroke: on ? (opt.onFill || GREEN) : '#cbd5e1', size: opt.size || 13.5 });
+  }
+
+  /* ---------- 植树绘图 ---------- */
+  function drawTree(g, cx, baseY, s) {
+    s = s || 1;
+    var trunkH = 12 * s, trunkW = 3.4 * s;
+    g.appendChild(svgEl('rect', { x: cx - trunkW / 2, y: baseY - trunkH, width: trunkW, height: trunkH, rx: 1.2, fill: '#92400e' }));
+    var cy = baseY - trunkH - 9 * s;
+    g.appendChild(svgEl('circle', { cx: cx - 5 * s, cy: cy + 3 * s, r: 7.5 * s, fill: '#22c55e' }));
+    g.appendChild(svgEl('circle', { cx: cx + 5 * s, cy: cy + 3 * s, r: 7.5 * s, fill: '#16a34a' }));
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy - 3 * s, r: 9.5 * s, fill: '#16a34a', stroke: '#15803d', 'stroke-width': 1.1 }));
+  }
+  function drawEmptySlot(g, cx, baseY, s, label) {
+    g.appendChild(svgEl('circle', { cx: cx, cy: baseY - 12 * s, r: 8 * s, fill: '#f8fafc', stroke: '#94a3b8',
+      'stroke-width': 1.5, 'stroke-dasharray': '3 3' }));
+    if (label) g.appendChild(text(cx, baseY - 31 * s, label, '', { size: 11, weight: 700, anchor: 'middle', fill: '#94a3b8' }));
+  }
+  // 水平小路；seg 段，mode=both/one/none；返回各分段点 x
+  function drawRoad(g, x, y, w, seg, mode, opt) {
+    opt = opt || {};
+    var h = 14;
+    g.appendChild(mrect(x, y, w, h, 7, 'bd-white', { fill: '#e2e8f0', stroke: '#94a3b8', 'stroke-width': 1.4 }));
+    function px(i) { return x + w * i / seg; }
+    for (var i = 0; i <= seg; i++) {
+      g.appendChild(svgEl('line', { x1: px(i), y1: y - 3, x2: px(i), y2: y + h + 3, stroke: '#64748b', 'stroke-width': 1.4 }));
+    }
+    if (opt.gapLabel) {
+      for (var j = 0; j < seg; j++) {
+        g.appendChild(text((px(j) + px(j + 1)) / 2, y + h + 17, opt.gapLabel, '',
+          { size: 11.5, weight: 700, anchor: 'middle', fill: '#475569' }));
+      }
+    }
+    var s = opt.treeScale || 1;
+    for (var k = 0; k <= seg; k++) {
+      var plant = mode === 'both' || (mode === 'one' && k < seg) || (mode === 'none' && k > 0 && k < seg);
+      if (plant) drawTree(g, px(k), y + 2, s);
+      else if (k === 0 || k === seg) drawEmptySlot(g, px(k), y + 2, s, opt.slotLabel ? '不栽' : null);
+    }
+    return px;
+  }
+
+  /* ---------- s0 化繁为简 ---------- */
+  function drawS0(g) {
+    panelTitle(g, '化繁为简：先画图检验');
+    toggleBtn(g, 88, 214, 150, 36, '20 m（教材）', 'exLen', '20', state.exLen === 20, { size: 14 });
+    toggleBtn(g, 248, 214, 150, 36, '15 m（教材）', 'exLen', '15', state.exLen === 15, { size: 14 });
+    g.appendChild(text(420, 237, '每隔 5 m 一棵，两端都栽；先看短距离里“段数”和“棵数”的关系。', '',
+      { size: 13.5, weight: 700, fill: '#475569' }));
+
+    var L = state.exLen, seg = L / 5;
+    var rx = 120, rw = 680, ry = 330;
+    drawRoad(g, rx, ry, rw, seg, 'both', { gapLabel: '5 m', treeScale: 1.25 });
+    g.appendChild(text(rx + rw / 2, ry + 52, '全长 ' + L + ' m', '', { size: 13, weight: 800, anchor: 'middle', fill: '#334155' }));
+
+    // 算式两卡
+    g.appendChild(mrect(88, 408, 396, 78, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe', 'stroke-width': 1.6 }));
+    g.appendChild(text(108, 434, '先求段数', '', { size: 13, weight: 800, fill: BLUE }));
+    mathLineFit(g, 286, 466, L + ' ÷ 5 = ' + seg + '（段）', 23, 360, '#1e3a8a');
+    g.appendChild(mrect(504, 408, 408, 78, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    g.appendChild(text(524, 434, '两端都栽：棵数 = 段数 + 1', '', { size: 13, weight: 800, fill: GREEN }));
+    mathLineFit(g, 708, 466, seg + ' + 1 = ' + (seg + 1) + '（棵）', 23, 372, '#0f766e');
+
+    g.appendChild(mrect(88, 500, 824, 60, 14, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d', 'stroke-width': 1.6 }));
+    mathLineFit(g, 500, 526, '发现：两端都栽时，棵数比段数多 1', 19, 780, '#92400e');
+    g.appendChild(text(500, 550, '推广到 100 m：100÷5=20 段，两端都栽要 20+1=21 棵（下一步看三种栽法）', '',
+      { size: 13, weight: 700, anchor: 'middle', fill: '#a16207' }));
+  }
+
+  /* ---------- s1 三种栽法 ---------- */
+  function drawS1(g) {
+    panelTitle(g, '三种栽法：棵数与段数的关系');
+    var tw = 264, tgap = 12;
+    MODE_ORDER.forEach(function (k, i) {
+      var x = 88 + i * (tw + tgap);
+      toggleBtn(g, x, 212, tw, 36, MODE[k].name, 'mode', k, state.mode === k,
+        { onFill: state.mode === k ? BLUE : GREEN, size: 14 });
+    });
+
+    var seg = 4, rx = 120, rw = 680, ry = 292;
+    drawRoad(g, rx, ry, rw, seg, state.mode, { gapLabel: '5 m', treeScale: 1.05, slotLabel: true });
+
+    var M = MODE[state.mode];
+    g.appendChild(mrect(88, 344, 824, 56, 14, 'bd-white', { fill: '#eff6ff', stroke: '#93c5fd', 'stroke-width': 1.6 }));
+    mathLineFit(g, 300, 379, M.rel, 22, 380, BLUE);
+    g.appendChild(svgEl('line', { x1: 520, y1: 356, x2: 520, y2: 388, stroke: '#bfdbfe', 'stroke-width': 1.4 }));
+    mathLineFit(g, 716, 379, '100 m（20 段）→ ' + M.ans100, 21, 380, GREEN);
+
+    // 教材 P117 迷你表（行可点）
+    var tx = 88, ty = 414, wType = 176, wRel = 430, wAns = 218, rh = 40, hh = 28;
+    g.appendChild(mrect(tx, ty, wType + wRel + wAns, hh + rh * 3, 10, 'bd-white', { fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 1.4 }));
+    // 表头
+    g.appendChild(svgEl('rect', { x: tx, y: ty, width: wType + wRel + wAns, height: hh, rx: 10, fill: '#e0f2fe' }));
+    g.appendChild(svgEl('rect', { x: tx, y: ty + hh - 10, width: wType + wRel + wAns, height: 10, fill: '#e0f2fe' }));
+    g.appendChild(text(tx + wType / 2, ty + hh / 2 + 1, '类型', '', { size: 13, weight: 800, anchor: 'middle', baseline: 'central', fill: '#0c4a6e' }));
+    g.appendChild(text(tx + wType + wRel / 2, ty + hh / 2 + 1, '棵数与段数的关系', '', { size: 13, weight: 800, anchor: 'middle', baseline: 'central', fill: '#0c4a6e' }));
+    g.appendChild(text(tx + wType + wRel + wAns / 2, ty + hh / 2 + 1, '100 m 植树棵数', '', { size: 13, weight: 800, anchor: 'middle', baseline: 'central', fill: '#0c4a6e' }));
+    g.appendChild(svgEl('line', { x1: tx + wType, y1: ty, x2: tx + wType, y2: ty + hh + rh * 3, stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+    g.appendChild(svgEl('line', { x1: tx + wType + wRel, y1: ty, x2: tx + wType + wRel, y2: ty + hh + rh * 3, stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+    MODE_ORDER.forEach(function (k, i) {
+      var ry0 = ty + hh + i * rh;
+      if (state.mode === k) g.appendChild(svgEl('rect', { x: tx + 1, y: ry0 + 1, width: wType + wRel + wAns - 2, height: rh - 2, fill: '#dcfce7' }));
+      if (i > 0) g.appendChild(svgEl('line', { x1: tx, y1: ry0, x2: tx + wType + wRel + wAns, y2: ry0, stroke: '#e2e8f0', 'stroke-width': 1.2 }));
+      var row = svgEl('g', { 'data-ui': 'mode', 'data-v': k, style: 'cursor:pointer' });
+      row.appendChild(text(tx + wType / 2, ry0 + rh / 2 + 1, MODE[k].name, '',
+        { size: 13.5, weight: state.mode === k ? 800 : 600, anchor: 'middle', baseline: 'central', fill: state.mode === k ? '#166534' : '#334155' }));
+      row.appendChild(text(tx + wType + 18, ry0 + rh / 2 + 1, MODE[k].rel, '',
+        { size: 14, weight: 700, baseline: 'central', fill: '#1e3a8a' }));
+      row.appendChild(text(tx + wType + wRel + wAns / 2, ry0 + rh / 2 + 1, MODE[k].ans100, '',
+        { size: 15, weight: 800, anchor: 'middle', baseline: 'central', fill: state.mode === k ? GREEN : '#475569' }));
+      g.appendChild(row);
+    });
+    g.appendChild(text(88, 572, M.note, '', { size: 12.8, weight: 700, fill: '#475569' }));
+  }
+
+  /* ---------- s2 段数辨析 + 锯木 ---------- */
+  function drawS2(g) {
+    panelTitle(g, '分清段数与棵数：锯木头迁移');
+    // 上半：段数
+    g.appendChild(text(88, 231, '总长', '', { size: 13, weight: 800, fill: '#475569' }));
+    var Ls = [20, 50, 100], Ds = [5, 10];
+    Ls.forEach(function (v, i) {
+      toggleBtn(g, 128 + i * 84, 212, 78, 30, v + ' m', 'L', String(v), state.L === v, { size: 13 });
+    });
+    g.appendChild(text(398, 231, '间距', '', { size: 13, weight: 800, fill: '#475569' }));
+    Ds.forEach(function (v, i) {
+      toggleBtn(g, 438 + i * 74, 212, 68, 30, v + ' m', 'D', String(v), state.D === v, { size: 13 });
+    });
+
+    var seg = state.L / state.D;
+    g.appendChild(mrect(88, 250, 392, 92, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe', 'stroke-width': 1.6 }));
+    g.appendChild(text(108, 276, '先求段数', '', { size: 13, weight: 800, fill: BLUE }));
+    mathLineFit(g, 284, 312, state.L + ' ÷ ' + state.D + ' = ' + seg + '（段）', 24, 356, '#1e3a8a');
+    g.appendChild(text(284, 334, '段数不是棵数', '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#64748b' }));
+
+    g.appendChild(mrect(496, 250, 416, 92, 14, 'bd-white', { fill: '#fef2f2', stroke: '#fecaca', 'stroke-width': 1.6 }));
+    g.appendChild(text(516, 276, '以 100 m、间距 5 m、两端都栽为例', '', { size: 12.5, weight: 800, fill: RED }));
+    g.appendChild(text(516, 304, '小红：20 棵（把段数当棵数）', '', { size: 14, weight: 700, fill: '#b91c1c' }));
+    g.appendChild(text(516, 330, '正确：20 + 1 = 21 棵', '', { size: 15, weight: 800, fill: GREEN }));
+
+    g.appendChild(svgEl('line', { x1: 88, y1: 360, x2: 912, y2: 360, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+
+    // 下半：锯木头
+    g.appendChild(text(88, 386, '② 生活迁移：锯木头（锯的次数 = 段数 − 1）', '', { size: 14.5, weight: 800, fill: '#0f172a' }));
+    var wx = 110, wy = 430, ww = 430, wh = 30, saw = state.saw, pieces = saw + 1;
+    g.appendChild(mrect(wx, wy, ww, wh, 15, 'bd-white', { fill: '#d6a06a', stroke: '#92400e', 'stroke-width': 1.6 }));
+    for (var i = 1; i <= saw; i++) {
+      var sx = wx + ww * i / pieces;
+      g.appendChild(svgEl('line', { x1: sx, y1: wy - 5, x2: sx, y2: wy + wh + 5, stroke: '#7c2d12', 'stroke-width': 2.6 }));
+      g.appendChild(svgEl('path', { d: 'M' + (sx - 5) + ',' + (wy - 5) + ' L' + sx + ',' + (wy - 13) + ' L' + (sx + 5) + ',' + (wy - 5) + ' Z', fill: '#7c2d12' }));
+    }
+    for (var p = 0; p < pieces; p++) {
+      var pcx = wx + ww * (p + 0.5) / pieces;
+      g.appendChild(text(pcx, wy + wh + 20, '第' + (p + 1) + '段', '', { size: 11.5, weight: 700, anchor: 'middle', fill: '#92400e' }));
+    }
+    g.appendChild(text(wx + ww / 2, wy + wh + 42, '一根木头被锯成 ' + pieces + ' 段', '',
+      { size: 13, weight: 800, anchor: 'middle', fill: '#334155' }));
+
+    // 次数控制
+    g.appendChild(text(580, 418, '锯的次数', '', { size: 13, weight: 800, fill: '#475569' }));
+    for (var n = 1; n <= 5; n++) {
+      toggleBtn(g, 580 + (n - 1) * 60, 428, 52, 32, n + ' 次', 'saw', String(n), state.saw === n, { size: 12.5 });
+    }
+    g.appendChild(mrect(580, 476, 332, 66, 12, 'bd-white', { fill: '#fff7ed', stroke: '#fdba74', 'stroke-width': 1.5 }));
+    mathLineFit(g, 746, 503, '锯 ' + saw + ' 次 → ' + pieces + ' 段', 19, 300, '#9a3412');
+    g.appendChild(text(746, 528, '次数 = 段数 − 1（类似“两端都不栽”）', '', { size: 12.5, weight: 700, anchor: 'middle', fill: '#c2410c' }));
+    g.appendChild(mrect(88, 548, 824, 30, 10, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(text(500, 568, '装路灯、排队、敲钟也都是“点与段”的关系：先数段，再按两端有没有点确定棵数。', '',
+      { size: 12.8, weight: 700, anchor: 'middle', fill: '#0f766e' }));
+  }
+
+  /* ---------- s3 封闭池塘 ---------- */
+  function drawPondCircle(g, cx, cy, r, count) {
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: r, fill: '#dbeafe', stroke: '#3b82f6', 'stroke-width': 2.2 }));
+    g.appendChild(svgEl('path', { d: 'M' + (cx - r * 0.55) + ',' + (cy - r * 0.2) + ' q 14,-10 28,0 t 28,0', fill: 'none', stroke: '#93c5fd', 'stroke-width': 2 }));
+    g.appendChild(svgEl('path', { d: 'M' + (cx - r * 0.5) + ',' + (cy + r * 0.28) + ' q 14,-10 28,0 t 28,0', fill: 'none', stroke: '#93c5fd', 'stroke-width': 2 }));
+    for (var i = 0; i < count; i++) {
+      var ang = -Math.PI / 2 + 2 * Math.PI * i / count;
+      var tx = cx + r * Math.cos(ang), ty = cy + r * Math.sin(ang);
+      g.appendChild(svgEl('circle', { cx: tx, cy: ty, r: 8.5, fill: '#16a34a', stroke: '#15803d', 'stroke-width': 1.2 }));
+      g.appendChild(svgEl('circle', { cx: tx - 2.5, cy: ty - 2.5, r: 2.6, fill: '#86efac' }));
+    }
+    g.appendChild(text(cx, cy - 8, '圆形池塘', '', { size: 15, weight: 800, anchor: 'middle', fill: '#1e3a8a' }));
+    g.appendChild(text(cx, cy + 16, '周长 ' + state.cC + ' m', '', { size: 13, weight: 700, anchor: 'middle', fill: '#1d4ed8' }));
+    g.appendChild(text(cx, cy + 36, '间距 ' + state.cD + ' m', '', { size: 13, weight: 700, anchor: 'middle', fill: '#1d4ed8' }));
+  }
+  function drawS3(g) {
+    panelTitle(g, '封闭图形：圆形池塘植树');
+    var seg = state.cC / state.cD;
+
+    if (!state.unroll) {
+      drawPondCircle(g, 272, 398, 118, seg);
+      g.appendChild(text(272, 540, '沿池塘一周种树，首尾相接', '', { size: 12.8, weight: 700, anchor: 'middle', fill: '#475569' }));
+    } else {
+      g.appendChild(text(88, 232, '把圆“剪开拉直”：首尾是同一棵树', '', { size: 13.5, weight: 800, fill: '#0f172a' }));
+      drawRoad(g, 104, 360, 352, seg, 'one', { gapLabel: '', treeScale: 0.62 });
+      g.appendChild(text(280, 414, '直线上 ' + seg + ' 段、' + seg + ' 棵（右端与起点重合）', '',
+        { size: 12.5, weight: 700, anchor: 'middle', fill: '#475569' }));
+      g.appendChild(mrect(104, 440, 352, 92, 12, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+      g.appendChild(para(120, 464, '封闭路线首尾重合，第一棵和最后一棵是同一棵，所以棵数不 +1，正好等于段数。', 320, 'bd-text', 13, 19));
+    }
+
+    // 右栏控制
+    var presets = [['120', '10', '教材 120 m / 10 m'], ['60', '10', '60 m / 10 m'], ['120', '20', '120 m / 20 m']];
+    presets.forEach(function (p, i) {
+      var on = state.cC === +p[0] && state.cD === +p[1];
+      toggleBtn(g, 480, 214 + i * 40, 432, 34, p[2], 'circ', p[0] + '-' + p[1], on, { size: 13.5 });
+    });
+    toggleBtn(g, 480, 340, 432, 38, state.unroll ? '↩ 还原成圆形池塘' : '✂ 剪开拉直（转化成直线）', 'unroll', '1', state.unroll,
+      { onFill: ORANGE, size: 14 });
+
+    g.appendChild(mrect(480, 392, 432, 86, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 418, '封闭路线：棵数 = 段数', '', { size: 13, weight: 800, fill: GREEN }));
+    mathLineFit(g, 696, 452, state.cC + ' ÷ ' + state.cD + ' = ' + seg + '（棵）', 23, 392, '#0f766e');
+
+    // 挑战①逆向演示
+    g.appendChild(mrect(480, 490, 432, 92, 14, 'bd-white', { fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+    g.appendChild(text(500, 516, '挑战① 逆向：路灯（两端都装 36 盏）', '', { size: 12.8, weight: 800, fill: '#334155' }));
+    g.appendChild(text(500, 542, '段数 = 36 − 1 = 35；路长 = 35 × 20 = 700 m', '', { size: 13.5, weight: 700, fill: '#1e3a8a' }));
+    g.appendChild(text(500, 566, '已知棵数求长度，先减 1 得段数，再乘间距。', '', { size: 12.3, weight: 700, fill: '#64748b' }));
+  }
+
+  /* ================= 左卡分发 ================= */
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('9.3 数学广角 · 植树问题', '五年级上册 · 第八单元 复习与关联 · 教材第 116–117 页（探究课）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, '教材第 116–117 页', '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawS0(g);
+    else if (state.step === 1) drawS1(g);
+    else if (state.step === 2) drawS2(g);
+    else drawS3(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 500, 625, data.pill, 19, 720, GREEN);
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.5, 23));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ================= 右卡 ================= */
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[0];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '植树问题：结论、核对与边界', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    mathLineFit(rr, 1270, 142, data.expr, 20, 492, GREEN);
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14.2, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    optCol(rr, 1024, 452, 492, q.opts, state.pick, state.fb, q.ans, 'quizopt', 38, 8);
+    if (state.fb) {
+      var ok = state.fb === 'ok';
+      var fbGroup = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19);
+      var fbTexts = fbGroup.querySelectorAll('text');
+      for (var fi = 0; fi < fbTexts.length; fi++) fbTexts[fi].setAttribute('fill', ok ? GREEN : RED);
+      rr.appendChild(fbGroup);
+    }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 116–117 页《数学广角：植树问题》。“挑战自我”两道题为习题，只作模型演示、不做练习闯关；9.1 整理复习、9.2 应用提升、9.4 自我评价与各练习保持静态。', 492, 'bd-text', 12.8, 18.5));
+  }
+
+  function render() {
+    while (view.firstChild) view.removeChild(view.firstChild);
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+
+  /* ================= 控件 ================= */
+  var stepLabel = document.getElementById('step-label');
+  var prevBtn = document.getElementById('step-prev');
+  var nextBtn = document.getElementById('step-next');
+  var checkBtn = document.getElementById('check-btn');
+  var resetBtn = document.getElementById('reset');
+  var readout = document.getElementById('readout');
+
+  var STEP_NAMES = [
+    '步骤 1/4 · 化繁为简画图检验', '步骤 2/4 · 三种栽法',
+    '步骤 3/4 · 段数与锯木', '步骤 4/4 · 封闭池塘'
+  ];
+  function syncControls() {
+    stepLabel.textContent = STEP_NAMES[state.step];
+    prevBtn.disabled = (state.step === 0);
+    nextBtn.disabled = (state.step === LAST);
+    readout.textContent = '步骤 ' + (state.step + 1) + '/4 · ' + STEPS[state.step].title;
+  }
+  function goStep(delta) {
+    var st = state.step + delta;
+    if (st < 0 || st > LAST) return;
+    state.step = st;
+    render();
+  }
+  function handleUi(ui, v) {
+    if (ui === 'exLen') state.exLen = Number(v);
+    else if (ui === 'mode') state.mode = v;
+    else if (ui === 'L') state.L = Number(v);
+    else if (ui === 'D') state.D = Number(v);
+    else if (ui === 'saw') state.saw = Number(v);
+    else if (ui === 'circ') { var p = v.split('-'); state.cC = Number(p[0]); state.cD = Number(p[1]); }
+    else if (ui === 'unroll') state.unroll = !state.unroll;
+    render();
+  }
+
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) {
+      var i = Number(q.getAttribute('data-quizopt'));
+      state.pick = i;
+      state.fb = (i === QUIZ[0].ans) ? 'ok' : 'bad';
+      render();
+      return;
+    }
+    var u = e.target.closest('[data-ui]');
+    if (u) handleUi(u.getAttribute('data-ui'), u.getAttribute('data-v'));
+  });
+  scene.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt]');
+      if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+    }
+  });
+  prevBtn.addEventListener('click', function () { goStep(-1); });
+  nextBtn.addEventListener('click', function () { goStep(1); });
+  checkBtn.addEventListener('click', function () {
+    if (state.pick == null) { state.hint = true; readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; }
+    state.fb = (state.pick === QUIZ[0].ans) ? 'ok' : 'bad';
+    render();
+  });
+  resetBtn.addEventListener('click', function () {
+    state = freshState();
+    render();
+    readout.textContent = '已重置全部状态。';
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft') goStep(-1);
+    else if (e.key === 'ArrowRight') goStep(1);
+  });
+
+  var backBtn = document.getElementById('back-btn');
+  try {
+    var params = new URLSearchParams(location.search);
+    var back = params.get('back');
+    if (back) {
+      backBtn.hidden = false;
+      backBtn.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 无 URLSearchParams 时隐藏返回 */ }
+
+  render();
+
+})();
+</script>
+</body>
+</html>
