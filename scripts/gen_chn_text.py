@@ -2072,8 +2072,67 @@ def tidy_notes(blocks):
     return out
 
 
+def split_serial(b, min_marks=2):
+    """识字表、写字表：一页排成两三列，按 y 合行就把几列串成一条了。
+
+    一上 9.1 里读到的是「1\t天地人你我他2\t一二三四五上下3\t口耳目手足站坐…」，
+    顺序是横着跳的。这里按「课号 + 制表符」这个锚点拆回逐课一条，字和拼音一个都不丢；
+    拆出来的块如果原本被认成生字行（glyph），一律降成 terms——附录字表是 16px 小字，
+    不是 34px 课内生字条。
+    """
+    segs = b.get("segs") or []
+    if b.get("kind") not in ("body", "glyph", "terms"):
+        return [b]
+    text = "".join(s for s, _ in segs)
+    # 制表符不一定在（有的页数字后面直接跟字），所以锚点认「数字 + 制表符/汉字」
+    marks = [m.start() for m in re.finditer(r"(?<![0-9])\d{1,2}(?=[\t\u4e00-\u9fff])", text)]
+    if len(marks) < min_marks:
+        return [b]
+    bounds = ([0] if marks[0] > 0 else []) + marks + [len(text)]
+    # 只认字表那种形状：每段都是「课号 + 十来个汉字」，没有标点、没有字母。
+    # 正文里「3 个人」「2026 年」这种散数字不满足，不会被拆。
+    for pt in (text[a:z] for a, z in zip(bounds, bounds[1:])):
+        bare = re.sub(r"^\d{1,2}[\t ]*", "", pt)
+        # 落款日期会连着撞上锚点（五上 6.3「2022年6月1日于问天阁」），那不是课号
+        if bare[:1] in ("年", "月", "日"):
+            return [b]
+        if re.search(r"[，。！？；：、（）《》“”]", bare) or re.search(r"[A-Za-z]", bare):
+            return [b]
+        if len(HAN.findall(bare)) > 22:
+            return [b]
+    spans, pos = [], 0
+    for s, _ in segs:
+        spans.append((pos, pos + len(s))); pos += len(s)
+    out = []
+    for a, z in zip(bounds, bounds[1:]):
+        sub = []
+        for (s0, s1), sg in zip(spans, segs):
+            if s1 <= a or s0 >= z:
+                continue
+            lo, hi = max(a, s0), min(z, s1)
+            sub.append([sg[0][lo - s0:hi - s0]] + list(sg[1:]))
+        sub = [[x[0].replace("\t", " ")] + list(x[1:]) for x in sub]
+        t = "".join(x[0] for x in sub)
+        if not t.strip():
+            continue
+        nb = dict(b); nb["segs"] = sub; nb["t"] = t
+        if nb.get("kind") == "glyph":
+            nb["kind"] = "terms"
+            nb.pop("spread", None)
+        out.append(nb)
+    # 识字表是两列并排，按 y 合行后同一行里是「左列课号…右列课号…」，读起来跳号
+    # （5、8、6、9、7）。同一行内课号不会重复，按课号排一下就是教材顺序。
+    if len(out) > 1 and all(re.match(r"^\d{1,2}", x["t"]) for x in out):
+        nums = [int(re.match(r"^(\d{1,2})", x["t"]).group(1)) for x in out]
+        if len(set(nums)) == len(nums) and nums != sorted(nums):
+            out.sort(key=lambda x: int(re.match(r"^(\d{1,2})", x["t"]).group(1)))
+    return out or [b]
+
+
 def tidy_section(blocks, marks=frozenset()):
     blocks = tidy_sec(join_pages(blocks), marks)
+    # 附录字表页（识字表、写字表）串列的块在这里拆开，后面几步都按拆好的逐课条目走
+    blocks = [x for b in blocks for x in split_serial(b)]
     for b in blocks:
         if b["kind"] != "glyph":
             if b["kind"] == "poem":
@@ -2241,6 +2300,13 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
                 b.pop("lines", None)
         blocks.extend(page_blocks)
     blocks = tidy_section(blocks, marks)
+    # 附录字表页（识字表、写字表、偏旁名称表、笔画名称表）整页都是小字表，
+    # 页里的「生字行」不是课内生字条，别按 34px 大字铺开
+    if re.search(r"(识字表|写字表|偏旁名称表|笔画名称表)", sec.get("title") or ""):
+        for b in blocks:
+            if b.get("kind") == "glyph":
+                b["kind"] = "terms"
+                b.pop("spread", None)
     blocks = _yard_terms(blocks, sec)
     blocks = _spread_terms(blocks, marks)
     blocks = _rstrip_blocks(blocks)

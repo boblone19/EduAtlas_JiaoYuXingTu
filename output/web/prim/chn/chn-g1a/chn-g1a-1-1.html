@@ -622,6 +622,26 @@ figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
 @media print{#lb,.chars,.rd-btn,.play-btn{display:none!important}
   figure.fig img{cursor:auto}}
 
+/* ===== 生字标记：会认（青）· 会写（朱）=====
+   高年级的「原页即正文」节不再点读，改用这一层把本课生字在原文里点出来。
+   标记按字层 bbox 定位（百分比），随图缩放，不改字色、不挡识别。 */
+figure.has-tl .mk{position:absolute;inset:0;pointer-events:none;z-index:3}
+figure.has-tl .mk b{position:absolute;border-radius:2px;box-sizing:border-box}
+figure.has-tl .mk b.r{border:1.6px solid rgba(18,120,120,.92);border-radius:7px}
+figure.has-tl .mk b.w{border:1.6px solid rgba(186,60,34,.92);border-radius:7px}
+.mk-lg{display:flex;gap:18px;align-items:center;font-size:12.5px;color:#5f6b78;margin:0 0 10px}
+.mk-lg span{display:inline-flex;align-items:center}
+.mk-lg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px}
+.mk-lg i.r{border:1.6px solid rgba(18,120,120,.92);border-radius:4px}
+.mk-lg i.w{border:1.6px solid rgba(186,60,34,.92);border-radius:4px}
+/* 不点读的节：图上文字只作可选文本（Ctrl+F 能搜到），光标不再变手型 */
+body.nr figure.has-tl .tl i{cursor:auto}
+.chars.plain .cc{cursor:default}
+.chars.plain .cc:hover{border-color:#cfd8e6;box-shadow:none}
+.chars.plain .cc:active{background:#fff}
+body.nr .orig-main figure.fig::after{display:none!important}
+@media print{.mk-lg{display:none}}
+
 /* ===== 正文区：整页图重建出来的可读文字 ===== */
 .tx-wrap{margin:8px 0 0;padding:28px 34px 22px;background:#fff;border:1px solid #e6e8ee;
   border-radius:12px;box-shadow:0 1px 3px rgba(20,30,50,.04)}
@@ -788,7 +808,7 @@ figure.has-tl .tl i .ch.hit{background:rgba(255,196,0,.6);border-radius:2px}
 <h1 class="sec"><span class="num">1.1</span>天地人</h1>
 <div class="sec-meta">一年级上册 · 第一单元·识字 · 教材 第 8–8 页</div>
 
-<details class="orig orig-main" open><summary>教材原页<em>第 8 页</em></summary><div class="figs"><figure class="fig w100 has-tl"><img src="img/chn-g1a-1-1-1.webp" alt="教材第 8 页"><span class="tl" aria-hidden="true"><i data-k="title" data-w="22.79" style="left:40.98%;top:10.21%;width:22.79%;height:5.36%;font-size:6.7cqw"><b>天地人</b></i><i data-k="title" data-w="2.76" style="left:33.68%;top:10.47%;width:2.76%;height:4.42%;font-size:4.47cqw"><b>1</b></i><i data-k="title" data-w="47.49" style="left:24.03%;top:29.14%;width:47.49%;height:12.26%;font-size:15.32cqw"><b>天地人</b></i><i data-k="title" data-w="47.49" style="left:24.03%;top:48.59%;width:47.49%;height:12.26%;font-size:15.32cqw"><b>你我他</b></i><i data-k="title" data-w="37.98" style="left:28.65%;top:72.71%;width:37.98%;height:3.58%;font-size:4.47cqw"><b>天  地  人  你  我  他</b></i></span></figure>
+<details class="orig orig-main" open><summary>教材原页<em>第 8 页</em></summary><div class="mk-lg"><span><i class="r"></i>会认 6 字</span></div><div class="figs"><figure class="fig w100 has-tl"><img src="img/chn-g1a-1-1-1.webp" alt="教材第 8 页"><span class="tl" aria-hidden="true"><i data-k="title" data-w="22.79" style="left:40.98%;top:10.21%;width:22.79%;height:5.36%;font-size:6.7cqw"><b>天地人</b></i><i data-k="title" data-w="2.76" style="left:33.68%;top:10.47%;width:2.76%;height:4.42%;font-size:4.47cqw"><b>1</b></i><i data-k="title" data-w="47.49" style="left:24.03%;top:29.14%;width:47.49%;height:12.26%;font-size:15.32cqw"><b>天地人</b></i><i data-k="title" data-w="47.49" style="left:24.03%;top:48.59%;width:47.49%;height:12.26%;font-size:15.32cqw"><b>你我他</b></i><i data-k="title" data-w="37.98" style="left:28.65%;top:72.71%;width:37.98%;height:3.58%;font-size:4.47cqw"><b>天  地  人  你  我  他</b></i></span><span class="mk" aria-hidden="true"><b class="r" style="left:40.98%;top:10.21%;width:7.60%;height:5.36%"></b><b class="r" style="left:48.58%;top:10.21%;width:7.60%;height:5.36%"></b><b class="r" style="left:56.17%;top:10.21%;width:7.60%;height:5.36%"></b><b class="r" style="left:24.03%;top:48.59%;width:15.83%;height:12.26%"></b><b class="r" style="left:39.86%;top:48.59%;width:15.83%;height:12.26%"></b><b class="r" style="left:55.69%;top:48.59%;width:15.83%;height:12.26%"></b></span></figure>
 <p class="figcap">教材第 8 页</p></div></details><section class="chars"><h2 class="chars-h">本课字卡<em>点字听读音 · 会认字 6</em></h2><h3 class="cc-h">会认字<em>6 字</em></h3><div class="cc-grid"><button class="cc" type="button" title="点一下听读音"><s>tiān</s><b>天</b></button><button class="cc" type="button" title="点一下听读音"><s>dì</s><b>地</b></button><button class="cc" type="button" title="点一下听读音"><s>rén</s><b>人</b></button><button class="cc" type="button" title="点一下听读音"><s>nǐ</s><b>你</b></button><button class="cc" type="button" title="点一下听读音"><s>wǒ</s><b>我</b></button><button class="cc" type="button" title="点一下听读音"><s>tā</s><b>他</b></button></div></section>
 
 <div class="unit-nav">

@@ -622,6 +622,26 @@ figure.has-tl .tl i.reading{background:rgba(110,185,255,.45)!important}
 @media print{#lb,.chars,.rd-btn,.play-btn{display:none!important}
   figure.fig img{cursor:auto}}
 
+/* ===== 生字标记：会认（青）· 会写（朱）=====
+   高年级的「原页即正文」节不再点读，改用这一层把本课生字在原文里点出来。
+   标记按字层 bbox 定位（百分比），随图缩放，不改字色、不挡识别。 */
+figure.has-tl .mk{position:absolute;inset:0;pointer-events:none;z-index:3}
+figure.has-tl .mk b{position:absolute;border-radius:2px;box-sizing:border-box}
+figure.has-tl .mk b.r{border:1.6px solid rgba(18,120,120,.92);border-radius:7px}
+figure.has-tl .mk b.w{border:1.6px solid rgba(186,60,34,.92);border-radius:7px}
+.mk-lg{display:flex;gap:18px;align-items:center;font-size:12.5px;color:#5f6b78;margin:0 0 10px}
+.mk-lg span{display:inline-flex;align-items:center}
+.mk-lg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px}
+.mk-lg i.r{border:1.6px solid rgba(18,120,120,.92);border-radius:4px}
+.mk-lg i.w{border:1.6px solid rgba(186,60,34,.92);border-radius:4px}
+/* 不点读的节：图上文字只作可选文本（Ctrl+F 能搜到），光标不再变手型 */
+body.nr figure.has-tl .tl i{cursor:auto}
+.chars.plain .cc{cursor:default}
+.chars.plain .cc:hover{border-color:#cfd8e6;box-shadow:none}
+.chars.plain .cc:active{background:#fff}
+body.nr .orig-main figure.fig::after{display:none!important}
+@media print{.mk-lg{display:none}}
+
 /* ===== 正文区：整页图重建出来的可读文字 ===== */
 .tx-wrap{margin:8px 0 0;padding:28px 34px 22px;background:#fff;border:1px solid #e6e8ee;
   border-radius:12px;box-shadow:0 1px 3px rgba(20,30,50,.04)}
