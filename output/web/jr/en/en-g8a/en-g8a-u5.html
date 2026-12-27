@@ -555,6 +555,130 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .tbl th,.tbl td{border:1px solid #d8dee6;padding:8px 10px;text-align:center;color:#1b1b1f}
 .tbl th{background:#eef4fb;color:#123a5c;font-weight:600}
 .tbl tr:nth-child(even) td{background:#fafbfd}
+
+/* 节页「本课音频」—— 只在本册有 data/derived/en/<book>/audio_map.json 时拼进页面，
+ * 没有配套音频的册（数学、语文、英语 g5b/g6b）产物与以前逐字节一致。
+ *
+ * 同一份 DOM 两种形态：
+ *   节页（data-dock="fig"）：AU_JS 把整块搬进第一张教材图 → 收起就是图右下角一个喇叭按钮，
+ *     点开在图内浮出播放条；播放中把图滚出视口，条缩成右上角胶囊，点胶囊滚回那张图。
+ *     无 JS 时退回「标题下一条卡」，功能不丢。
+ *   单元页（无 dock）：仍是标题下一条浅蓝卡，多条音频（整单元 + 词表 + 附录）都摆得下。
+ * 全页只有一个 <audio>，换 src 不叠加，不可能两段一起响。
+ * 色位继承 section_page.css 的 tokens，写死处都带了同名 fallback。
+ */
+
+.sec-audio{margin:16px 0 4px;padding:12px 15px 11px;border-radius:10px;
+  background:var(--tip-soft,#e8f1fa);border:1px solid var(--tip-line,#b9d3e6)}
+
+/* 喇叭与收起按钮只在节页浮层里出现（无 dock 的单元页都不显示） */
+.sa-fab,.sa-close{display:none}
+
+.sa-head{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
+.sa-t{font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--blue,#0b63b6)}
+.sa-t::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--blue,#0b63b6);margin-right:7px;vertical-align:1px}
+.sa-hint{font-size:12px;color:var(--mute,#9a9aa2)}
+
+.sa-parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sa-p{cursor:pointer;font:inherit;font-size:13.5px;line-height:1.7;padding:1px 12px;
+  border-radius:999px;border:1px solid #cfe2f0;background:#fff;color:#24435c;
+  transition:background .15s,border-color .15s,color .15s;max-width:100%;text-align:left}
+.sa-p:hover{border-color:#8fc0e2;background:#f7fbff}
+.sa-p.on{background:var(--blue,#0b63b6);border-color:var(--blue,#0b63b6);color:#fff}
+.sa-p:focus-visible{outline:2px solid #0b63b6;outline-offset:2px}
+
+.sa-bar{display:flex;align-items:center;gap:10px}
+.sa-play{flex:0 0 34px;width:34px;height:34px;border:0;border-radius:50%;cursor:pointer;
+  background:var(--blue,#0b63b6);color:#fff;font-size:13px;line-height:1;
+  display:grid;place-items:center;padding:0}
+.sa-play:hover{filter:brightness(1.08)}
+.sa-play:focus-visible{outline:2px solid #0b63b6;outline-offset:2px}
+
+.sa-track{position:relative;flex:1;height:6px;border-radius:3px;background:#d5e3ee;
+  cursor:pointer;touch-action:none}
+.sa-track:hover{background:#c7dced}
+.sa-fill{position:absolute;left:0;top:0;height:100%;width:0;border-radius:3px;
+  background:var(--blue,#0b63b6)}
+.sa-time{flex:0 0 auto;font-size:12px;color:#5b6b78;font-variant-numeric:tabular-nums;
+  min-width:74px;text-align:right}
+
+.sa-rate,.sa-loop{font:inherit;font-size:12px;line-height:1.6;padding:2px 9px;cursor:pointer;
+  border-radius:7px;border:1px solid #cfe2f0;background:#fff;color:#24435c}
+.sa-rate:hover,.sa-loop:hover{border-color:#8fc0e2}
+.sa-loop[aria-pressed="true"]{background:var(--green-soft,#e8f2f0);
+  border-color:#9fc8bf;color:var(--green-ink,#1f5d52)}
+
+/* ── 节页：贴图浮层 ───────────────────────────────────────────────── */
+figure.fig.has-audio{position:relative}
+
+.sec-audio.in-fig{position:absolute;right:10px;bottom:10px;z-index:6;
+  width:auto;margin:0;padding:0;border:0;background:transparent}
+
+.sa-fab{width:40px;height:40px;padding:0;border-radius:50%;cursor:pointer;
+  border:1px solid rgba(255,255,255,.92);background:rgba(255,255,255,.94);
+  color:var(--blue,#0b63b6);display:grid;place-items:center;
+  box-shadow:0 3px 12px rgba(11,99,182,.3);transition:background .15s,transform .15s}
+.sec-audio.in-fig .sa-fab{display:grid}
+.sa-fab svg{width:20px;height:20px;display:block}
+.sa-fab:hover{background:#fff;transform:scale(1.04)}
+.sa-fab:focus-visible{outline:2px solid #0b63b6;outline-offset:3px}
+/* 正在播：外圈呼吸，眼睛不用盯着条子也知道在放 */
+.sec-audio.playing .sa-fab{position:relative}
+.sec-audio.playing .sa-fab::after{content:"";position:absolute;inset:-5px;border-radius:50%;
+  border:2px solid rgba(11,99,182,.55);animation:sa-pulse 1.6s ease-out infinite}
+@keyframes sa-pulse{0%{transform:scale(.86);opacity:.85}70%{transform:scale(1.3);opacity:0}
+  100%{transform:scale(1.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .sec-audio.playing .sa-fab::after{animation:none}
+  .sa-fab:hover{transform:none}
+}
+
+.sec-audio.in-fig .sa-panel{display:none}
+.sec-audio.in-fig.open{padding:11px 13px 10px;border:1px solid #cfe2f0;border-radius:12px;
+  width:min(360px,calc(100% - 20px));background:rgba(255,255,255,.97);
+  box-shadow:0 12px 30px rgba(16,42,64,.18)}
+.sec-audio.in-fig.open .sa-fab{display:none}
+.sec-audio.in-fig.open .sa-panel{display:block}
+.sec-audio.in-fig.open .sa-close{display:grid}
+
+.sa-close{position:absolute;top:3px;right:3px;width:26px;height:26px;padding:0;
+  border:0;border-radius:50%;cursor:pointer;background:transparent;color:#7b8794;
+  font-size:17px;line-height:1;place-items:center}
+.sa-close:hover{background:#eef3f8;color:#24435c}
+.sa-close:focus-visible{outline:2px solid #0b63b6;outline-offset:2px}
+.sec-audio.in-fig.open .sa-head{position:relative;padding-right:26px}
+
+/* 播放中把图滚出视口：缩成右上角胶囊（只留播放、进度、时间）
+   z-index 要高过顶栏 sticky，否则胶囊会被顶栏整条盖住。 */
+.sec-audio.in-fig.pill{position:fixed;top:76px;right:16px;bottom:auto;left:auto;z-index:900;
+  width:min(240px,calc(100vw - 32px));padding:8px 11px;border:1px solid #cfe2f0;
+  border-radius:12px;background:rgba(255,255,255,.97);cursor:pointer;
+  box-shadow:0 8px 22px rgba(16,42,64,.2)}
+.sec-audio.in-fig.pill .sa-fab{display:none}
+.sec-audio.in-fig.pill .sa-panel{display:block}
+.sec-audio.in-fig.pill .sa-head,
+.sec-audio.in-fig.pill .sa-parts,
+.sec-audio.in-fig.pill .sa-rate,
+.sec-audio.in-fig.pill .sa-loop,
+.sec-audio.in-fig.pill .sa-close{display:none}
+.sec-audio.in-fig.pill .sa-time{min-width:0;font-size:11.5px}
+.sec-audio.in-fig.pill .sa-play{flex-basis:28px;width:28px;height:28px;font-size:11px}
+
+/* 打好的纸面上不印播放器 */
+@media print{.sec-audio{display:none}}
+
+@media (max-width:640px){
+  .sa-time{min-width:0}
+  .sa-hint{display:none}
+  /* 手机上贴图会盖住半张图：改成底部通栏，收起时仍是一个圆钮 */
+  .sec-audio.in-fig{position:fixed;left:10px;right:10px;bottom:10px;top:auto;
+    width:auto;display:flex;justify-content:flex-end}
+  .sec-audio.in-fig .sa-panel{display:none}
+  .sec-audio.in-fig.open{width:auto;max-width:none;display:block}
+  .sec-audio.in-fig.open .sa-panel{display:block}
+  .sec-audio.in-fig.pill{top:auto;bottom:10px;left:auto;width:min(268px,calc(100vw - 20px))}
+}
 </style>
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
@@ -606,7 +730,7 @@ a.uv-card:hover{border-color:var(--blue)}
 <div class="sec-meta">人教版 · 八年级上册 · 教材 p41–50</div>
 
 <div class="uv-intro"><p class="uv-goal">BIG question：Why do we learn to cook?　In this unit you will talk about food and cooking / give cooking instructions / describe a process using adverbs of sequence / use exclamatory sentences to express strong feelings / explore how food and cooking can bring people together.</p><p><b>Questions</b>　Why do we learn to cook?　Who are the people in the photo and what are they doing?　How do you think they feel?　In your family, who usually does the cooking?</p></div><h2>本单元词表</h2><div class="uv-vocab"><span>pepper<i>胡椒粉；菜椒</i></span><span>cut up<i>切碎；剁碎</i></span><span>mix<i>（使）混合；融合；调配n. 混合；混杂；混合料</i></span><span>bake<i>烘焙</i></span><span>oven<i>烤箱；烤炉</i></span><span>pour into<i>将……倒入……</i></span><span>flour<i>面粉</i></span><span>boil<i>煮沸；烧开n. 沸腾；沸点</i></span><span>butter<i>黄油</i></span><span>cheese<i>奶酪；干酪</i></span><span>cut in<i>将……切成……</i></span><span>mash<i>捣烂；捣碎</i></span><span>mashed potatoes<i>土豆泥</i></span><span>stir-fry<i>翻炒；炒；煸</i></span><span>do with<i>处理</i></span><span>bowl<i>碗；钵；盆</i></span><span>heat<i>加热；变热n. 热；温度；炎热天气</i></span><span>oil<i>食用油；石油；燃油</i></span><span>pan<i>平底锅；烤盘</i></span><span>put back<i>将……放回</i></span><span>mix … with …<i>（使）……和……混合</i></span><span>simple<i>简单的；朴素的</i></span><span>ingredient<i>食材；成分</i></span><span>instruction<i>用法说明；操作指南</i></span><span>steamed fish<i>清蒸鱼</i></span><span>sour<i>酸的；有酸味的</i></span><span>hot and sour soup<i>酸辣汤</i></span><span>mess<i>脏乱；凌乱</i></span><span>pretty<i>漂亮的；美丽的adv. 相当；十分；非常</i></span><span>Christmas<i>圣诞节</i></span><span>pancake<i>烙饼；薄饼</i></span><span>dream<i>梦想；梦 做梦；梦见；梦想</i></span><span>university<i>（综合性）大学；高等学府</i></span><span>go boating<i>去划船</i></span><span>memory<i>回忆；记忆</i></span><span>isible<i>看得见的；可见的</i></span><span>along with<i>除……以外（还）；与……同样地</i></span><span>pumpkin<i>南瓜</i></span><span>pie<i>果馅饼；肉馅饼</i></span><span>warm up<i>变暖和；（使）活跃起来；热身</i></span><span>cinnamon<i>肉桂皮；桂皮香料</i></span><span>fill … with …<i>使）充满；（使）填满</i></span><span>sweetness<i>甜；芬芳；愉悦</i></span><span>college<i>学院；大学</i></span><span>host<i>主人；东道主v. 主办；主持（活动）</i></span><span>hostess<i>女主人；女房东</i></span><span>recipe<i>食谱；烹饪法</i></span><span>cream<i>奶油；护肤霜</i></span><span>crust<i>糕饼酥皮；面包皮</i></span><span>mixture<i>混合物；结合体</i></span><span>least<i>最小；最少</i></span><span>at least<i>至少</i></span><span>secret<i>诀窍；秘密adj. 秘密的；隐秘的</i></span><span>according to<i>根据；依照</i></span><span>whenever<i>每当；在任何……的时候</i></span><span>item<i>项目；条</i></span><span>spaghetti<i>意大利细面条</i></span><span>spoon<i>一勺的量；勺</i></span><span>slice<i>薄片；片v. 把……切成薄片；切；割</i></span><span>couple<i>夫妻；情侣；两人</i></span><span>island<i>岛</i></span><span>separate<i>单独的；分开的v. /ˈsepəreɪt/ （使）分开；（使）分离</i></span><span>born<i>出生；出世adj. 天生（有某方面才能）的</i></span><span>one by one<i>逐个地；逐一地</i></span><span>Thanksgiving<i>感恩节</i></span><span>Guoqiao Rice oodles<i>过桥米线</i></span></div><h2>本单元 2 课时</h2><ol class="uv-list"><li><a href="en-g8a-5-1.html"><span class="n">5.1</span><span class="t">Section A</span><span class="p">教材 p42–45</span></a></li><li><a href="en-g8a-5-2.html"><span class="n">5.2</span><span class="t">Section B</span><span class="p">教材 p46–50</span></a></li></ol><h2>单元原页</h2><div class="uv-openers"><figure class="fig w100"><img src="img/en-g8a-u5-0.webp" alt="教材第 41 页"></figure>
-<p class="figcap">教材第 41 页</p></div><p class="sec-meta">全册 8 单元 · 16 课时已落页 · 72 张页图 · <a href="en-g8a-unit.html">回全册总览</a></p>
+<p class="figcap">教材第 41 页</p></div><h2>本单元音频</h2><div class="sec-audio" data-audio><div class="sa-panel"><div class="sa-head"><span class="sa-hint">整单元录音与附录（单词表 / Let's Know More / Assessment / Songs），点一条播放</span><button type="button" class="sa-close" aria-label="收起播放条" title="收起">×</button></div><div class="sa-parts"><button type="button" class="sa-p on" data-src="audio/en-g8a-u5-unit.m4a" data-dur="322.8">Unit 5 整单元录音</button><button type="button" class="sa-p" data-src="audio/en-g8a-u5-vocab.m4a" data-dur="322.8">Unit 5 单词</button></div><div class="sa-bar"><button type="button" class="sa-play" aria-label="播放" title="播放 / 暂停">▶</button><div class="sa-track" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="sa-fill"></div></div><span class="sa-time">0:00 / 5:23</span><button type="button" class="sa-rate" title="切换播放速度">1.0×</button><button type="button" class="sa-loop" aria-pressed="false" title="单段循环">↻</button></div></div><audio preload="none" src="audio/en-g8a-u5-unit.m4a"></audio></div><p class="sec-meta">全册 8 单元 · 16 课时已落页 · 72 张页图 · <a href="en-g8a-unit.html">回全册总览</a></p>
 
 </article>
 </div>
@@ -616,5 +740,106 @@ a.uv-card:hover{border-color:var(--blue)}
 
 
 
-
+<script>
+/* 节页配套音频：全页只有一个 <audio>，分段按钮只换 src；倍速/循环/断点续播按文件记。 */
+(function(){
+var box=document.querySelector('[data-audio]');if(!box)return;
+var au=box.querySelector('audio'),parts=[].slice.call(box.querySelectorAll('.sa-p')),
+    play=box.querySelector('.sa-play'),track=box.querySelector('.sa-track'),
+    fill=box.querySelector('.sa-fill'),tm=box.querySelector('.sa-time'),
+    rate=box.querySelector('.sa-rate'),loop=box.querySelector('.sa-loop');
+/* ── A 形态：节页把这条搬进第一张教材图，变成贴着课本图的浮层 ──
+   收起时只剩一个喇叭按钮；无 JS 时不动它，页面保持标题下那条完整卡。 */
+(function(){
+  var fig=document.querySelector('article figure.fig'),
+      fab=box.querySelector('.sa-fab'),close=box.querySelector('.sa-close');
+  function open(v){box.classList.toggle('open',v);if(fab)fab.setAttribute('aria-expanded',v?'true':'false')}
+  if(!fig||box.getAttribute('data-dock')!=='fig')return;
+  fig.classList.add('has-audio');
+  fig.appendChild(box);                /* 搬进图内：跟图一起滚，不占正文高度 */
+  box.classList.add('in-fig');
+  if(fab)fab.addEventListener('click',function(){open(!box.classList.contains('open'))});
+  if(close)close.addEventListener('click',function(){open(false)});
+  /* 播放中把图滚出视口：缩成右上角胶囊，点它滚回这张图 */
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      var vis=es[0].isIntersecting;
+      box.classList.toggle('pill',!vis&&!au.paused);
+      if(!vis)open(false);
+    },{threshold:0.2}).observe(fig);
+  }
+  box.addEventListener('click',function(e){
+    if(!box.classList.contains('pill'))return;
+    if(e.target.closest('.sa-play'))return;
+    fig.scrollIntoView({behavior:'smooth',block:'center'});
+  },true);
+})();
+var RATES=[1,0.75,1.25,1.5],RLBL=['1.0×','0.75×','1.25×','1.5×'],ri=0,i=0,MEM='edu_au:';
+function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function cur(){return parts[i]||{dataset:{}}}
+function dur(){var d=parseFloat(cur().dataset.dur);return d>0?d:(au.duration||0)}
+function paint(){
+  var d=au.duration||dur();
+  fill.style.width=(d?Math.min(100,au.currentTime/d*100):0)+'%';
+  tm.textContent=fmt(au.currentTime)+' / '+fmt(d);
+  track.setAttribute('aria-valuenow',d?Math.round(au.currentTime/d*100):0);
+}
+function mem(k,v){try{
+  if(v===undefined)return parseFloat(localStorage.getItem(MEM+k))||0;
+  localStorage.setItem(MEM+k,String(v));
+}catch(e){return 0}}
+function icon(){play.textContent=au.paused?'▶':'❚❚';}
+function load(n,autoplay){
+  n=Math.max(0,Math.min(parts.length-1,n));
+  var s=parts[n].dataset.src;
+  if(au.getAttribute('src')!==s){
+    i=n;au.src=s;
+    parts.forEach(function(b,k){b.classList.toggle('on',k===n)});
+    fill.style.width='0%';tm.textContent='0:00 / '+fmt(dur());
+    var p=mem(s);
+    au.load();                       /* 换板块必须显式重载：否则时间停在上一段的位置 */
+    try{au.currentTime=0}catch(e){}
+    au.addEventListener('loadedmetadata',function once(){
+      au.removeEventListener('loadedmetadata',once);
+      if(p>2&&p<(au.duration||0)-3)au.currentTime=p;
+      paint();
+    });
+  }
+  if(autoplay){var pr=au.play();if(pr&&pr.catch)pr.catch(function(){});}
+  paint();
+}
+parts.forEach(function(b,k){b.addEventListener('click',function(){load(k,true)})});
+play.addEventListener('click',function(){
+  if(au.paused){load(i,true)}else{au.pause()}
+});
+au.addEventListener('play',function(){icon();box.classList.add('playing')});
+au.addEventListener('pause',function(){icon();box.classList.remove('playing');box.classList.remove('pill')});
+icon();
+au.addEventListener('timeupdate',function(){
+  paint();
+  if(au.duration>0&&au.currentTime>1&&au.currentTime<au.duration-2)mem(cur().dataset.src,au.currentTime);
+});
+au.addEventListener('ended',function(){
+  mem(cur().dataset.src,0);fill.style.width='0%';paint();icon();
+  if(!au.loop){au.currentTime=0}
+});
+function seek(e){
+  var r=track.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  var p=Math.max(0,Math.min(1,x/r.width)),d=au.duration||dur();
+  if(d){au.currentTime=p*d;paint()}
+}
+track.addEventListener('click',seek);
+track.addEventListener('keydown',function(e){
+  var d=au.duration||dur();if(!d)return;
+  if(e.key==='ArrowRight'){au.currentTime=Math.min(d,au.currentTime+5);paint();e.preventDefault()}
+  if(e.key==='ArrowLeft'){au.currentTime=Math.max(0,au.currentTime-5);paint();e.preventDefault()}
+});
+rate.addEventListener('click',function(){
+  ri=(ri+1)%RATES.length;au.playbackRate=RATES[ri];rate.textContent=RLBL[ri];
+});
+loop.addEventListener('click',function(){
+  au.loop=!au.loop;loop.setAttribute('aria-pressed',au.loop?'true':'false');
+});
+})();
+</script>
 </body></html>

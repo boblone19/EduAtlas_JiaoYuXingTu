@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DERIVED = ROOT / "data" / "derived" / "en"
+SECT = ROOT / "data" / "sections"
 KNOW = ROOT / "data" / "knowledge" / "en"
 TPL = ROOT / "web" / "templates"
 OUT = ROOT / "output" / "web" / "en"
@@ -368,6 +369,21 @@ def build_shelf() -> None:
         out = []
         for bid, g, t in books:
             name = f"{g}{t}"
+            # 初中 5 册已进节页体系（data/sections/<book>.json）：卡面改成课时口径，
+            # 链接直接落到册桥 ../jr/en/<book>/<book>-unit.html，不再进旧整册页。
+            shelf = SECT / f"{bid}.json"
+            if bid in JUNIOR and shelf.exists():
+                d = read_json(shelf)
+                secs = d.get("sections") or []
+                n_img = (sum(1 for s in secs for b in (s.get("blocks") or [])
+                             if b.get("kind") == "fig") + len(d.get("openers") or []))
+                out.append(
+                    f'<a class="bcard" href="../jr/en/{bid}/{bid}-unit.html"><h3>英语 {name}</h3>'
+                    f'<div class="rows"><span><b>{len(d.get("toc") or [])}</b> 单元</span>'
+                    f'<span><b>{len(secs)}</b> 课时</span>'
+                    f'<span><b>{n_img}</b> 张教材原页</span></div>'
+                    f'<div class="tag">BIG question · Section A / B · 单元目标与词表 · 整页还原</div></a>')
+                continue
             if bid in done:
                 d = done[bid]
                 wordbit = (f'<span><b>{d["words"]}</b> 个词</span>' if d["words"]
@@ -462,10 +478,10 @@ def build_shelf() -> None:
   </div>
 </main>
 <footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。
-小学两套 16 册都已按页切成节页：湘少一页一节（三上–六下 520 节），人教按课时切（8 册 287 节）。
-湘少 8 册的旧整册页已于 2026-12-27 退役，书架上只剩节页体系入口；初中 5 册仍是整册页，等它们也进节页体系后一起退役。
-初中 5 册另多出扉页的 BIG Question、单元目标（In this unit, you will）和 Look and share，课文分 Section A / B；
-八下、九上的书末词表是 A–Z 排序，没有单元小标题，词条靠每条结尾的页码归单元。</footer>
+小学两套 16 册与初中 5 册都已切成节页：湘少一页一节（三上–六下 520 节），人教小学按课时切（8 册 287 节），
+初中一单元两课时（Section A / B，五册 84 课时、教材原页整页还原）。
+湘少 8 册与初中 5 册的旧整册页都在 2026-12-27 退役了，书架上只剩节页体系入口；初中 5 册另带配套音频。
+初中 5 册的扉页有 BIG Question、单元目标（In this unit, you will）和 Look and share，课文分 Section A / B。</footer>
 </body></html>
 """
     out = OUT / "index.html"
@@ -476,13 +492,19 @@ def build_shelf() -> None:
 
 def main() -> None:
     args = sys.argv[1:]
-    if args and args[0] == "--prep":      # 只重建书架和预备页，不动 8 册
+    if args and args[0] == "--prep":      # 只重建书架和预备页，不动已落页的册
         build_prep()
         build_shelf()
         return
     books = args or sorted(p.name for p in DERIVED.iterdir()
                            if p.is_dir() and not p.name.startswith("_"))   # _renjiao/_new_edition 是预览目录，不是册
     for b in books:
+        # 初中 5 册的整册页（output/web/en/<book>/index.html）已于 2026-12-27 退役（D-606）：
+        # 这 5 册改由 gen_jr_en_pages.py + section_page.py + build_en_sections_web.py 出节页族，
+        # 这里再生成就会把旧壳写回来，所以直接跳过。
+        if b in JUNIOR and (SECT / f"{b}.json").exists():
+            print(f"跳过 {b}：已进节页体系（jr/en/{b}/），旧整册页已退役")
+            continue
         build(b)
     build_shelf()
     build_prep()

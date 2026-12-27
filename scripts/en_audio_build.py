@@ -26,7 +26,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "raw_material" / "elementary-school" / "english"
+# 小学 12 册的音频素材在 raw_material/elementary-school/english 下，映射表里 source 只写子目录名；
+# 初中英语（en-g7a…en-g9a）的素材在 junior-high-school/english 下，映射表另带 source_root。
+RAW_ELEM = ROOT / "raw_material" / "elementary-school" / "english"
+RAW_ALL = ROOT / "raw_material"
 DERIVED = ROOT / "data" / "derived" / "en"
 SECT = ROOT / "data" / "sections"
 
@@ -88,7 +91,8 @@ def run(book_id: str, force=False, dry=False) -> dict:
     out_dir = ROOT / book.get("out_dir", f"output/web/prim/en/{book_id}")
     adir = out_dir / "audio"
     amap = json.loads(mp.read_text(encoding="utf-8"))
-    src_dir = RAW / amap["source"]
+    src_dir = ((RAW_ALL / amap["source_root"] / amap["source"]) if amap.get("source_root")
+               else (RAW_ELEM / amap["source"]))
 
     made = skipped = 0
     total = 0

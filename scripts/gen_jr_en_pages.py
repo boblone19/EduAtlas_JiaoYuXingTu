@@ -42,8 +42,8 @@ BOOKS = {
                "off": 9, "edition": "人教版"},
 }
 
-ZOOM = 2.4
-QUALITY = 82
+ZOOM = 2.2    # 2.4 倍出图约 116 KB/页，五册 57 MB；降到 2.2 倍 + q80 约 40 MB，纸面字迹看不出差别
+QUALITY = 80
 
 
 def clean(s: str) -> str:
