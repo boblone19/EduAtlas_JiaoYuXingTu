@@ -161,16 +161,25 @@ def build(book_id: str) -> None:
     ki = json.loads((DER / book_id / "knowledge_index.json").read_text(encoding="utf-8"))
     ki_units = {u["unit_id"]: u for u in ki.get("units", [])}
 
+    out_dir = ROOT / book["out_dir"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+
     # 单元页这条拼法不能照搬节页：css_for 只是纯 CSS（没有 <style> 包裹），
     # CARD_CSS 自带独立的一对 <style>…</style>。所以基础样式要自己包一层，
     # 音频样式塞进这一层里；不包的话整段 CSS 会落在 head 里当正文显示。
-    css = "<style>" + sp.css_for(book.get("patch") or "prim_section.css")
+    # 内容层标了 ext_css 的册与节页走同一条路：基础样式写成同目录 ../_base.css，
+    # 页面只引一次（小学 16 册、初中 5 册、高中 7 册各共用一份，浏览器还能跨页缓存）。
+    patch_css = sp.css_for(book.get("patch") or "prim_section.css")
     amap = sp.load_audio_map(book_id)
-    if amap:
-        css += "\n" + sp.audio_css()
-    css += "</style>" + CARD_CSS
-    out_dir = ROOT / book["out_dir"]
-    out_dir.mkdir(parents=True, exist_ok=True)
+    extra = "\n" + sp.audio_css() if amap else ""
+    if book.get("ext_css"):
+        (out_dir.parent / "_base.css").write_text(patch_css, encoding="utf-8")
+        css = '<link rel="stylesheet" href="../_base.css">'
+        if extra:
+            css += f"<style>{extra}</style>"
+    else:
+        css = "<style>" + patch_css + extra + "</style>"
+    css += CARD_CSS
 
     units = link.get("units") or {}
     # 顺序永远取 knowledge_index 的教材顺序：按 unit_id 字母排会把 r1/r2 顶到最前
