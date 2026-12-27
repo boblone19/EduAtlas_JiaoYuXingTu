@@ -752,6 +752,53 @@ def hs_chn_table(books, href_fn) -> str:
             '<tbody>%s</tbody></table>' % "".join(rows))
 
 
+def hs_en_index(book: str) -> dict | None:
+    """高中英语一册的规模：单元 / 课时 / 教材原页（整页还原图 + 扉页）。
+
+    与小学初中英语同一套 sections JSON，单元数取 toc（高中英语的 toc 就是 UNIT 1..5 + Welcome Unit），
+    课时取 sections，原页数 = 节内整页 fig + openers。
+    """
+    f = SECTIONS / f"{book}.json"
+    if not f.exists():
+        return None
+    d = read_json(f)
+    secs = d.get("sections") or []
+    n_img = (sum(1 for s in secs for bl in (s.get("blocks") or []) if bl.get("kind") == "fig")
+             + len(d.get("openers") or []))
+    return {"units": len(d.get("toc") or []), "lessons": len(secs), "imgs": n_img}
+
+
+def hs_en_segline(books) -> str:
+    ds = [d for d in (hs_en_index(b) for b in books) if d]
+    return ("%d 册 · %d 单元 · %d 课时 · %d 张教材原页（点册名进册桥）"
+            % (len(books), sum(d["units"] for d in ds), sum(d["lessons"] for d in ds),
+               sum(d["imgs"] for d in ds)))
+
+
+def hs_en_table(books, href_fn) -> str:
+    """高中英语册表：册 id 是 en-b1 / en-s1，排不进「年级 × 上/下册」，所以也用两列表。
+
+    第一列写「必1 / 选1」（注册表 terms 里的 tag），第二列是这一册的规模，落点是册桥。
+    """
+    rows = []
+    for b in books:
+        d = hs_en_index(b)
+        if not d:
+            continue
+        nm = _NAMES.get(b, b)
+        short = nm.split(" ", 1)[1] if " " in nm else nm
+        t = _REG.term_of(b) if _REG else None
+        tag = (t or {}).get("tag") or short
+        extra = '<i class="tg">含 Welcome Unit</i>' if b.endswith("-b1") else ""
+        rows.append('<tr><th class="g">%s</th><td><a class="bk" href="%s" title="%s">'
+                    '<span class="bk-t">%s</span><span class="bk-m">'
+                    '<span class="num">%d 单元 · %d 课时 · %d 原页</span>%s'
+                    '</span></a></td></tr>'
+                    % (tag, href_fn(b), nm, short, d["units"], d["lessons"], d["imgs"], extra))
+    return ('<table class="books hs"><thead><tr><th class="g">册</th><th>单元 · 课时 · 原页</th>'
+            '</tr></thead><tbody>%s</tbody></table>' % "".join(rows))
+
+
 def book_table(books, href_fn, cell_fn=None) -> str:
     """年级行表（年级 × 上/下册）。`cell_fn` 给格内数字另有来源的册用——
 
@@ -909,6 +956,10 @@ def _stage_of(book: str, book_href) -> str:
     # 所以按册 id 前缀认这两科（语文原话是「并到语文的页签」，见 D-558）。
     if book.startswith(("math-a-", "chn-a-")):
         return "hs"
+    # 高中英语（人教 2019 版，en-b1 起）：册页落在 hs/en/<book>/，与上面两科同一套节页族，
+    # 只是册 id 是 b1（必修一）/ s1（选必一），解析不出 -g<年级><学期>，所以同样按前缀认。
+    if book.startswith(("en-b", "en-s")):
+        return "hs"
     return ""
 
 
@@ -921,7 +972,8 @@ def new_segments(subj: str, book_href) -> list[tuple[str, list[str]]]:
     （用户口径：人教是主用版本，先出现）；两支各排各的册表；初中 5 册也已进 jr/en，排在第三段。
     借册（`-hn`）是为补人教缺页单开的，不进册数口径，这里不列。
     """
-    cand = ([b for b in _NAMES if b.startswith(("en-g", "en-rm-"))] if subj == "en"
+    cand = ([b for b in _NAMES if b.startswith(("en-g", "en-rm-", "en-b", "en-s"))]
+            if subj == "en"
             else [b for b in _NAMES if b.startswith(subj + "-")])
     got: dict[str, list[str]] = {}
     xs: list[str] = []          # 英语小学·湘少
@@ -990,6 +1042,16 @@ def _book_tabs(book_href, subj_block, cards) -> tuple[str, list, list]:
             # 一段就够（语文、英语现在还只有小学）时，段头照样写，说明直接跟在这一段后面；
             # 两段（数学：小学 12 册 + 初中 6 册）时，段头各带各的数字，说明只在该科末尾出一次。
             for nm, bs in segs:
+                if nm == "高中" and subj == "en":
+                    # 高中英语有 sections JSON（单元/课时/原页都能现算），但册 id 是 en-b1/en-s1，
+                    # 排不进 book_table 的「年级 × 上/下册」，所以单出一张两列表（册 | 单元·课时·原页）。
+                    part.append('<h4 class="seg"><b>%s</b><span>%s</span></h4>'
+                                % (nm, hs_en_segline(bs)))
+                    part.append(hs_en_table(bs, book_href))
+                    hs_names.append(nm + g["label"])
+                    if len(segs) == 1:
+                        part.append(subj_block(subj, bs, True, nm)[1])
+                    continue
                 if nm == "高中":
                     # 高中两科都没有 sections JSON（所以不进 subj_block 的单元/课时统计）：
                     # 数学扫磁盘上的节页数章/节，语文读 data/hs/chinese 的册 JSON；
@@ -1181,11 +1243,26 @@ def render(grade_html: str, book_href) -> str:
                      '</ul>' % n)
         elif subj == "en":
             sub = "%d 册 · %d 单元 · %d 课时" % (n, u, l)
-            notes = ('<ul class="notes">'
-                     '<li>三支都已切成课时页：湘少一页一节，人教小学按课时切，初中一单元两课时（Section A / B）。</li>'
-                     '<li>初中 5 册（七上–九上，这套没有九下）的扉页有 BIG Question、单元目标（In this unit, you will）'
-                     '和 Look and share，课文分 Section A / B；每册另带配套音频，贴在教材图右下角播放。</li>'
-                     '</ul>')
+            if seg == "高中":
+                notes = ('<ul class="notes">'
+                         '<li>人教 2019 版高中先落<b>必修第一册</b>（另含 Welcome Unit）：一单元一页、'
+                         '一单元五课时，按教材板块切——听与说 / 读与思 / 语法与听说 / 读与写 / '
+                         '评价·项目·视频（Assessing Your Progress + Project + Video Time）。</li>'
+                         '<li><b>单元页</b>收的是扉页那一套：格言、In this unit, you will 的目标、'
+                         'Questions 与书末词表；教材原页逐页整页还原，图下注印刷页码。</li>'
+                         '<li>这册<b>没有配套音频素材</b>（初中 5 册那套音轨高中没有），页面上不出播放条。</li>'
+                         '</ul>')
+            else:
+                # 一段以上的科目，这段说明落到 panel 末尾、只出一次，所以要把本科各学段都交代到
+                notes = ('<ul class="notes">'
+                         '<li>小学两套与初中 5 册都切成课时页：湘少一页一节，人教小学按课时切，'
+                         '初中一单元两课时（Section A / B）。</li>'
+                         '<li>初中 5 册（七上–九上，这套没有九下）的扉页有 BIG Question、单元目标（In this unit, you will）'
+                         '和 Look and share，课文分 Section A / B；每册另带配套音频，贴在教材图右下角播放。</li>'
+                         '<li>高中先落<b>必修第一册</b>（人教 2019 版，另含 Welcome Unit）：一单元五课时，'
+                         '按教材板块切——听与说 / 读与思 / 语法与听说 / 读与写 / 评价·项目·视频；'
+                         '单元页收的是扉页格言、In this unit, you will 与书末词表，这一册没有音频素材。</li>'
+                         '</ul>')
         else:
             sub = "%d 册 · %d 单元 · %d 课时" % (n, u, l)
             notes = ('<ul class="notes">'
@@ -1217,6 +1294,9 @@ def render(grade_html: str, book_href) -> str:
                     # 语文按「课」计（与小学/初中的课时口径一致，不含活动/整本书/诵读页）
                     ci = hs_chn_index()
                     sheets += sum(ci[b]["lessons"] for b in bs if b in ci)
+                elif g["subj"] == "en":
+                    # 英语高中册有 sections JSON：课时数直接从那儿数，和小学初中同一把尺
+                    sheets += sum(sec_counts(b)[2] for b in bs)
                 else:
                     # 数学一套课一节一页：每个节页都是一个 HTML（含章小结页），直接数磁盘
                     hi = hs_math_index()

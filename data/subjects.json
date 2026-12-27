@@ -80,7 +80,8 @@
   "hist-g8a": "历史 中国历史八年级上册",
   "hist-g8b": "历史 中国历史八年级下册",
   "hist-g9a": "历史 世界历史九年级上册",
-  "hist-g9b": "历史 世界历史九年级下册"
+  "hist-g9b": "历史 世界历史九年级下册",
+  "en-b1": "英语 必修 第一册"
  },
  "terms": {
   "note": "高中模块册没法从册 id 看出年级（必修第一册 / 选择性必修第二册），所以在这里登记年级与短标签，供首页「按年级看」排表。小学初中直接解析册 id 的 -g<年级><a|b|c>，不再重复登记。年级归属按多数学校进度摆放，是软标注，不是抽取结果。",
@@ -134,6 +135,11 @@
     "grade": 3,
     "tag": "选下",
     "module": "选择性必修"
+   },
+   "en-b1": {
+    "grade": 1,
+    "tag": "必1",
+    "module": "必修"
    }
   }
  },
@@ -536,6 +542,15 @@
       "en-g8b",
       "en-g9a"
      ]
+    },
+    {
+     "key": "en-hs",
+     "label": "高中英语",
+     "stage": "senior",
+     "href": "en/index.html#hs",
+     "books": [
+      "en-b1"
+     ]
     }
    ],
    "search": [
@@ -665,6 +680,43 @@
      "probe": "knowledge_index.json",
      "note": "湘少版三上–六下 8 册；一行一个单元，单元目标 + 词表 + 句型 + 节标题，点进单元页",
      "foot_label": "英语（湘少）"
+    },
+    {
+     "kind": "enhs",
+     "label": "英语 · 高中",
+     "color": "#7c5cff",
+     "order": 33,
+     "builder": "en_rows",
+     "books": [
+      "en-b1"
+     ],
+     "href": "hs/en/{b}/{u}.html",
+     "href2": "hs/en/{b}/{u}.html#words",
+     "title": "n",
+     "page": "p",
+     "sub": "th",
+     "fields": [
+      [
+       "n",
+       "n"
+      ],
+      [
+       "k",
+       "th"
+      ],
+      [
+       "w",
+       "w"
+      ],
+      [
+       "s",
+       "s"
+      ]
+     ],
+     "data_dir": "en",
+     "probe": "units.json",
+     "note": "人教 2019 版高中：必修一先落页，单元、单词与扉页格言/目标；英语搜英文，两个字母以内不搜。",
+     "foot_label": "英语·高中"
     }
    ],
    "browse": [
@@ -718,6 +770,17 @@
       "en-g6b"
      ],
      "href": "en/index.html#xs"
+    },
+    {
+     "label": "英语 · 高中",
+     "color": "#7c5cff",
+     "kind": "enhs",
+     "unitLabel": "单元",
+     "order": 33,
+     "books": [
+      "en-b1"
+     ],
+     "href": "en/index.html#hs"
     }
    ]
   },

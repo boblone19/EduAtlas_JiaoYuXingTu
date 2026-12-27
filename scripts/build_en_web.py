@@ -42,6 +42,11 @@ JUNIOR = ["en-g7a", "en-g7b", "en-g8a", "en-g8b", "en-g9a"]
 # 认词和填空都以中文释义为锚，这两册出不了题；改给它们做「排序」——只要英文句子（见 D-054）。
 UNSUPPORTED: set[str] = set()
 
+# 高中（人教 2019 版）：必修 3 册 + 选择性必修 4 册，先落必修第一册（含 Welcome Unit）。
+# 册页落在 hs/en/<book>/，与初中同构；差别在切法——一单元五课时（不是 Section A/B 两课时），
+# 必修版式有 Discovering Useful Structures，选必版式换成 Learning About Language + Using Language。
+HS = {"en-b1": ("必修", "第一册")}
+
 ALL_BOOKS = [
     ("en-g3a", "三年级", "上册"), ("en-g3b", "三年级", "下册"),
     ("en-g4a", "四年级", "上册"), ("en-g4b", "四年级", "下册"),
@@ -50,6 +55,8 @@ ALL_BOOKS = [
     ("en-g7a", "七年级", "上册"), ("en-g7b", "七年级", "下册"),
     ("en-g8a", "八年级", "上册"), ("en-g8b", "八年级", "下册"),
     ("en-g9a", "九年级", "上册"),
+    # 高中（人教 2019 版，必修一先落页；其余册登记进 HS 后再往这里加）
+    ("en-b1", "必修", "第一册"),
 ]
 
 
@@ -369,9 +376,22 @@ def build_shelf() -> None:
         out = []
         for bid, g, t in books:
             name = f"{g}{t}"
+            shelf = SECT / f"{bid}.json"
+            # 高中（人教 2019 版）：册页在 hs/en/<book>/，一单元五课时，落点是册桥。
+            if bid in HS and shelf.exists():
+                d = read_json(shelf)
+                secs = d.get("sections") or []
+                n_img = (sum(1 for s in secs for b in (s.get("blocks") or [])
+                             if b.get("kind") == "fig") + len(d.get("openers") or []))
+                out.append(
+                    f'<a class="bcard" href="../hs/en/{bid}/{bid}-unit.html"><h3>英语 {name}</h3>'
+                    f'<div class="rows"><span><b>{len(d.get("toc") or [])}</b> 单元</span>'
+                    f'<span><b>{len(secs)}</b> 课时</span>'
+                    f'<span><b>{n_img}</b> 张教材原页</span></div>'
+                    f'<div class="tag">Welcome Unit · 一单元五课时 · 格言与单元目标 · 整页还原</div></a>')
+                continue
             # 初中 5 册已进节页体系（data/sections/<book>.json）：卡面改成课时口径，
             # 链接直接落到册桥 ../jr/en/<book>/<book>-unit.html，不再进旧整册页。
-            shelf = SECT / f"{bid}.json"
             if bid in JUNIOR and shelf.exists():
                 d = read_json(shelf)
                 secs = d.get("sections") or []
@@ -410,8 +430,9 @@ def build_shelf() -> None:
                     f'<div class="tag">抽取脚本按册参数化，一册能跑通就能批量</div></div>')
         return chr(10).join(out)
 
-    pri = [b for b in ALL_BOOKS if b[0] not in JUNIOR]
+    pri = [b for b in ALL_BOOKS if b[0] not in JUNIOR and b[0] not in HS]
     jhs = [b for b in ALL_BOOKS if b[0] in JUNIOR]
+    hss = [b for b in ALL_BOOKS if b[0] in HS]
     xs = bridge_books("en-g")          # 湘少版 8 册（en-g3a…en-g6b）
     rm = bridge_books("en-rm-")        # 人教版 8 册（精通 6 + PEP 五下/六下）
     xs_ids = {x["book"] for x in xs}
@@ -456,9 +477,9 @@ def build_shelf() -> None:
 <div class="crumb"><a href="../index.html">← 全部科目</a> · 英语</div>
 <header><div class="wrap">
   <h1>英语 <em>{shelf_count()} 册</em></h1>
-  <p>小学两套书都已并进<b>节页体系</b>：一单元一页、一课一页，左栏切换单元，点卡片进册桥。
-     <b>湘少版</b> 8 册与<b>人教版</b>（精通 6 册 + PEP 五下、六下）8 册，共 16 册。<br>
-     初中 5 册仍是整册页（人教 2024 新版，<b>没有九年级下册</b>）：教材的句子和词表都是抽出来的，双击就开，不联网。</p>
+  <p>小学、初中、高中都走同一套<b>节页体系</b>：一单元一页、一课一节一页，左栏切换单元，点卡片进册桥。
+     <b>湘少版</b> 8 册与<b>人教版</b>（精通 6 册 + PEP 五下、六下）8 册，共 16 册；初中人教 2024 新版 5 册（无九年级下册）。<br>
+     高中人教 2019 版先落<b>必修第一册</b>（另含 Welcome Unit）：一单元五课时，按教材板块切。双击就开，不联网。</p>
   <a class="entry" href="prep.html">1–2 年级还没有课文：每天 20 分钟怎么起步 →</a>
 </div></header>
 <main>
@@ -476,12 +497,18 @@ def build_shelf() -> None:
   <div class="grid">
 {cards_for(jhs)}
   </div>
+
+  <div class="sec" id="hs">高中 · <b>{len(hss)}</b> 册 <span>· 必修第一册（人教 2019 版）· 一单元五课时</span></div>
+  <div class="grid">
+{cards_for(hss)}
+  </div>
 </main>
 <footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。
-小学两套 16 册与初中 5 册都已切成节页：湘少一页一节（三上–六下 520 节），人教小学按课时切（8 册 287 节），
-初中一单元两课时（Section A / B，五册 84 课时、教材原页整页还原）。
-湘少 8 册与初中 5 册的旧整册页都在 2026-12-27 退役了，书架上只剩节页体系入口；初中 5 册另带配套音频。
-初中 5 册的扉页有 BIG Question、单元目标（In this unit, you will）和 Look and share，课文分 Section A / B。</footer>
+小学两套 16 册、初中 5 册与高中必修一都已切成节页：湘少一页一节（三上–六下 520 节），人教小学按课时切（8 册 287 节），
+初中一单元两课时（Section A / B，五册 84 课时），高中一单元五课时（必修一含 Welcome Unit，6 单元 27 课时）。
+湘少 8 册与初中 5 册的旧整册页都在 2026-12-27 退役了，书架上只剩节页体系入口；初中 5 册另带配套音频，高中这套没有音频素材。
+初中 5 册的扉页有 BIG Question、单元目标（In this unit, you will）和 Look and share，课文分 Section A / B；
+高中必修一的扉页是格言 + In this unit, you will + Questions，另外多了 Project 与 Video Time 两个板块。</footer>
 </body></html>
 """
     out = OUT / "index.html"
@@ -504,6 +531,10 @@ def main() -> None:
         # 这里再生成就会把旧壳写回来，所以直接跳过。
         if b in JUNIOR and (SECT / f"{b}.json").exists():
             print(f"跳过 {b}：已进节页体系（jr/en/{b}/），旧整册页已退役")
+            continue
+        # 高中册同理：册页在 hs/en/<book>/，这里若按旧逻辑跑一遍会在 output/web/en/<book>/ 写回旧壳。
+        if b in HS and (SECT / f"{b}.json").exists():
+            print(f"跳过 {b}：已进节页体系（hs/en/{b}/），不出旧整册页")
             continue
         build(b)
     build_shelf()

@@ -187,15 +187,28 @@ def en_rows(book: str) -> list[dict]:
         d = read_json(base / "units" / f"{u['unit_id']}.json")
         words = " · ".join(f"{w['w']} {w.get('zh') or w.get('cn') or ''}".strip()
                            for w in d["words"])
-        sents = " ".join(s["t"] for s in d["sentences"])
-        label = "Starter" if d.get("kind") == "starter" else "Unit"
+        sents = " ".join(s["t"] for s in (d.get("sentences") or []))
+        kind = d.get("kind")
+        if kind == "welcome":
+            n = "Welcome Unit"
+        elif kind == "starter":
+            n = f"Starter {u['no']} {u['name']}"
+        else:
+            n = f"Unit {u['no']} {u['name']}"
+        if not sents:
+            # 高中册（en-b1 起）没有抽课文句子：退到板块原名 + 单元目标，
+            # 搜「Listening and Speaking」或目标里的 summary / natural disasters 照样能落。
+            parts = [l.get("en") or l.get("title") or "" for l in (d.get("lessons") or [])]
+            parts += list(d.get("objectives") or [])
+            sents = " ".join(parts)
         rows.append({
             "b": book,
-            "n": f"{label} {u['no']} {u['name']}",
+            "n": n,
             "u": u["unit_id"],
             "p": [u["pages"]["printed_start"], u["pages"]["printed_end"]],
-            # 初中没有「主题」这一层，退到单元扉页的 BIG Question —— 那是孩子真会搜的一句话
-            "th": clip(d.get("theme") or d.get("big_question") or "", 40),
+            # 初中没有「主题」这一层，退到单元扉页的 BIG Question —— 那是孩子真会搜的一句话；
+            # 高中扉页没有 BIG Question，退到格言（quote）
+            "th": clip(d.get("theme") or d.get("big_question") or d.get("quote") or "", 40),
             "w": clip(words, 300),
             "s": clip(sents, 640),
         })

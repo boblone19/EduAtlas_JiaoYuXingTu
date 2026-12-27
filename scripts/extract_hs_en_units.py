@@ -1,0 +1,330 @@
+# -*- coding: utf-8 -*-
+"""高中英语（人教版 2019）：从 PDF 抽单元元数据 → data/derived/en/<book>/units/*.json。
+
+每单元扉页固定含：`UNIT n 主题名`（全大写）+ 格言与作者（—X）+ `In this unit, you will` 1–4 条
++ `Look and discuss` 1–3 问。Welcome Unit 的顺序不同（格言排在问题之后），解析按「谁在谁前」自适应。
+
+切法（与 gen_hs_en_pages.py 一致）：
+  · required（必修一/二/三）：扉页 ps → 单元页；1.1 ps+1..+2 / 1.2 +3..+4 / 1.3 +5..+6 /
+    1.4 +7..+8 / 1.5 +9..+11。
+  · selective（选择性必修一~四）：1.1 +1..+2 / 1.2 +3..+4 / 1.3 +5..+6 / 1.4 +7..+8 / 1.5 +9..+11。
+  · Welcome Unit（仅必修一，10 页）：W1 +1..+4 / W2 +5..+9。
+
+词表：书末 Vocabulary 附录，按词条右列的单元号 (1)…(5) / (w) 归组。
+
+用法：python scripts/extract_hs_en_units.py en-b1 [en-b2 ...]
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import pymupdf as fitz
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+RAW = ROOT / "raw_material" / "senior-high-school" / "english"
+DER = ROOT / "data" / "derived" / "en"
+
+BOOKS = {
+    "en-b1": {"cn": "必修 第一册", "pdf": "人教版_普通高中教科书·英语必修 第一册.pdf",
+              "layout": "required", "welcome": True},
+    "en-b2": {"cn": "必修 第二册", "pdf": "人教版_普通高中教科书·英语必修 第二册.pdf",
+              "layout": "required", "welcome": False},
+    "en-b3": {"cn": "必修 第三册", "pdf": "人教版_普通高中教科书·英语必修 第三册.pdf",
+              "layout": "required", "welcome": False},
+    "en-s1": {"cn": "选择性必修 第一册", "pdf": "人教版_普通高中教科书·英语选择性必修 第一册.pdf",
+              "layout": "selective", "welcome": False},
+    "en-s2": {"cn": "选择性必修 第二册", "pdf": "人教版_普通高中教科书·英语选择性必修 第二册.pdf",
+              "layout": "selective", "welcome": False},
+    "en-s3": {"cn": "选择性必修 第三册", "pdf": "人教版_普通高中教科书·英语选择性必修 第三册.pdf",
+              "layout": "selective", "welcome": False},
+    "en-s4": {"cn": "选择性必修 第四册", "pdf": "人教版_普通高中教科书·英语选择性必修 第四册.pdf",
+              "layout": "selective", "welcome": False},
+}
+
+LESSON_TITLES = {
+    "required": [
+        ("听与说", "Listening and Speaking"),
+        ("读与思", "Reading and Thinking"),
+        ("语法与听说", "Discovering Useful Structures · Listening and Talking"),
+        ("读与写", "Reading for Writing"),
+        ("评价·项目·视频", "Assessing Your Progress · Project · Video Time"),
+    ],
+    "selective": [
+        ("读与思", "Reading and Thinking"),
+        ("语言学习", "Learning About Language"),
+        ("听与说", "Using Language（Listening and Speaking）"),
+        ("读与写", "Using Language（Reading and Writing）"),
+        ("评价·项目·视频", "Assessing Your Progress · Project · Video Time"),
+    ],
+}
+
+SMALL = {"and", "or", "of", "the", "a", "an", "in", "on", "at", "to", "for", "with", "around",
+         "from", "by", "vs"}
+
+
+def smart_title(s: str) -> str:
+    ws = [w for w in re.split(r"\s+", s.strip()) if w]
+    out = []
+    for i, w in enumerate(ws):
+        if w.lower() in SMALL and i:
+            out.append(w.lower())                # and / around / the 一律小写
+        elif w.isupper() and len(w) <= 3:
+            out.append(w)                        # USA / UK 这类缩写保留
+        else:
+            out.append(w[:1].upper() + w[1:].lower())
+    return " ".join(out)
+
+
+def lines_of(doc, i):
+    return [l.strip() for l in doc[i].get_text("text").splitlines() if l.strip()]
+
+
+def collect(items, first_re, stop_caps=False):
+    """把「1  xxx」编号行与缩进续行合并成完整条目（尾部只去多余标点，问号保留）。
+
+    纯数字行（页脚页码）与版权水印不是正文，不能接到上一条末尾——U3/U4 的问句
+    原来就是被 "35"／"47" 黏上去，`endswith("?")` 判不过，整条被当成非问句丢掉。
+    `stop_caps`：问句块用。上一问已收尾（以 ? 结束）而当前行首字母大写时收工——
+    U4 的问句后面紧跟着扉页格言（"Live to Tell: …"），不拦就会把格言黏进第 2 问。
+    """
+    out = []
+    for t in items:
+        if re.match(first_re, t):
+            out.append(re.sub(r"^\d+\s*", "", t).strip())
+        elif re.match(r"^\d+$", t) or "仅供个人学习" in t or re.match(r"^UNIT\s*\d", t):
+            continue
+        elif re.match(r"^[A-Z0-9\s&'’\-—.,:]{4,}$", t):
+            continue            # 扉页大字主题（TEENAGE / LIFE / NATURAL DISASTERS）不是正文
+        elif out and not t.startswith("—"):
+            if stop_caps and out[-1].rstrip().endswith(("?", "？")) and re.match(r"^[A-Z]", t) \
+                    and not re.match(r"^[A-Z]{2,}\b", t):
+                break
+            out[-1] = (out[-1] + " " + t).strip()
+    return [re.sub(r"\s+", " ", x).strip() for x in out if x.strip()]
+
+
+def parse_opening(doc, i):
+    ls = lines_of(doc, i)
+    head = ls[0]
+    m = re.match(r"UNIT\s*([1-9])\s+(.+)$", head)
+    if m:
+        no, name_raw = int(m.group(1)), m.group(2)
+    elif "WELCOME" in head.upper():
+        no, name_raw = 0, "Welcome"
+    else:
+        return None
+
+    def idx(pred, start=0):
+        for k in range(start, len(ls)):
+            if pred(ls[k]):
+                return k
+        return -1
+
+    i_in = idx(lambda t: "In this unit, you will" in t)
+    i_look = idx(lambda t: t.lower().startswith("look and discuss"))
+    i_au = idx(lambda t: t.startswith("—") or t.startswith("－"))
+    # 引文回扫：全大写行（扉页大字主题）、含问号（上一段 Look and discuss 残行）、
+    # 编号行、head 行都算边界——不排掉会把 "TRAVELLING / AROUND" 或 "think of?" 粘进格言。
+    quote = ""
+    if i_au > 0:
+        j = i_au - 1
+        buf = []
+        while j >= 0 and ls[j] and len(buf) < 4:
+            t = ls[j]
+            if (re.match(r"^(UNIT|WELCOME|\d+$)", t) or re.match(r"^\d+\s", t)
+                    or "In this unit" in t or t.lower().startswith("look and discuss")
+                    or "?" in t or "？" in t
+                    or (len(t) > 3 and re.match(r"^[A-Z0-9\s&'’\-—.,:]+$", t))):
+                break
+            if re.search(r"[A-Za-z]", t):
+                buf.insert(0, t)
+            j -= 1
+        quote = re.sub(r"\s+", " ", " ".join(buf)).strip()
+        au = ls[i_au].lstrip("—－ ").strip()
+        # 作者名会折行（"—United Nations International Strategy / for Disaster Reduction (2016)"），
+        # 下一行以 小写字母或括号 开头就并进来
+        k = i_au + 1
+        extra = []
+        while k < len(ls) and len(extra) < 2 and re.match(r"^[a-z(]", ls[k]):
+            extra.append(ls[k])
+            k += 1
+        if extra:
+            au = au + " " + " ".join(extra)
+        quote = (quote + " — " + au).strip(" —")
+    # 目标：In this unit 之后到 Look and discuss / 作者行 / 页码
+    objs, qs = [], []
+    if i_in >= 0:
+        end = len(ls)
+        for k in (i_look, i_au):
+            if k > i_in:
+                end = min(end, k)
+        objs = collect(ls[i_in + 1: end], r"^\d+\s")
+    if i_look >= 0:
+        end = len(ls)
+        if i_au > i_look:
+            end = i_au
+        qs = collect(ls[i_look + 1: end], r"^\d+\s", stop_caps=True)
+    qs = [q for q in qs if q.rstrip(" .").endswith(("?", "？"))]
+    return {"no": no, "name": smart_title(name_raw), "quote": quote,
+            "objectives": objs, "questions": qs}
+
+
+def parse_vocab(doc):
+    """书末 Vocabulary：右列 (1)…(5)/(w) 归组。返回 {unit_key: [(w, cn)]}"""
+    POS_RE = re.compile(
+        r"\b(?:n|vt|vi|adj|adv|prep|conj|pron|num|abbr|art|det|int|aux)\.(?:\s*&\s*(?:vt|vi|n|adj|adv)\.)*")
+    TAIL = re.compile(r"\((\d|w)\)\s*$")
+    CJK = re.compile(r"[\u4e00-\u9fff]")
+
+    # 词表页：含音标 `xxxx /` 且含汉字，且集中出现在册末
+    vs = []
+    for i in range(doc.page_count):
+        t = doc[i].get_text("text")
+        if "Vocabulary" in t[:60] or "Appendices" in t[:60]:
+            if "/" in t and CJK.search(t):
+                vs.append(i)
+    if not vs:
+        return {}
+    lo, hi = min(vs), max(vs) + 1
+
+    def tidy(head, cn):
+        head = re.sub(r"\(NAmE[^)]*\)", "", head).strip()
+        head = re.sub(r"\s+", " ", head).strip(" ,;")
+        head = head.replace("...", "…").replace("\u3000", " ")
+        return head, cn
+
+    rows, cur = [], None
+    for i in range(lo, hi):
+        for b in doc[i].get_text("dict")["blocks"]:
+            for l in b.get("lines", []):
+                t = "".join(s["text"] for s in l["spans"]).strip()
+                x0 = round(l["bbox"][0], 1)
+                if not t:
+                    continue
+                if TAIL.search(t):
+                    m = TAIL.search(t)
+                    unit, body = m.group(1), t[: m.start()].strip()
+                    if cur is not None:
+                        if body:
+                            cur["t"] += " " + body
+                        rows.append((cur["t"], unit))
+                        cur = None
+                    elif body:
+                        rows.append((body, unit))
+                    continue
+                if x0 < 74:
+                    if cur is not None:
+                        rows.append((cur["t"], None))
+                    if len(t) <= 2 and t.isalpha():
+                        cur = None
+                        continue
+                    cur = {"t": t}
+                elif cur is not None:
+                    cur["t"] += " " + t
+    if cur is not None:
+        rows.append((cur["t"], None))
+
+    buckets = {}
+    for text, unit in rows:
+        t = re.sub(r"/[^/]*/", "", text)          # 音标字形是私用区乱码，整段切掉
+        m = POS_RE.search(t)
+        head = (t[: m.start()] if m else t).strip(" ,;")
+        rest = t[m.start():] if m else ""
+        cs = CJK.search(rest)
+        cn = ""
+        if cs:
+            s0 = cs.start()
+            # 有些释义以括注开头（"n. （尤指西大西洋的）飓风"），从汉字起切会丢掉左括号
+            if s0 > 0 and rest[s0 - 1] in "（(":
+                s0 -= 1
+            cn = re.split(r"\b(?:n|vt|vi|adj|adv|prep)\.", rest[s0:])[0]
+            cn = re.sub(r"\s+", "", cn).strip("；;，, ")
+        hm = CJK.search(head)                     # 短语词头里粘了中文
+        if hm:
+            cn = (head[hm.start():] + ("；" if cn else "") + cn).strip("；， ")
+            head = head[: hm.start()]
+        head, cn = tidy(head.lstrip("△").strip(), cn)
+        if not re.search(r"[A-Za-z]", head):
+            continue
+        buckets.setdefault(unit or "?", []).append({"w": head, "ipa": "", "pos": "", "cn": cn})
+    return buckets
+
+
+def build(book: str) -> None:
+    conf = BOOKS[book]
+    doc = fitz.open(RAW / conf["pdf"])
+    vb = parse_vocab(doc)
+
+    units = []
+    # 扉页：必修一 p7 = Welcome（印刷 1）；其余 p7 = Unit 1（印刷 1）
+    printed_grid = [1]
+    if conf["welcome"]:
+        printed_grid = [1, 11, 23, 35, 47, 59]
+    else:
+        printed_grid = [1 + 12 * k for k in range(5)]
+    off = 7  # 实测：printed + off - 1 = pdf index
+
+    for ps in printed_grid:
+        meta = parse_opening(doc, ps + off - 1)
+        if not meta:
+            print(f"!! printed {ps} 扉页解析失败")
+            continue
+        no = meta["no"]
+        is_welcome = no == 0
+        if is_welcome:
+            pe = 10
+            lessons = [("W1", "听与说 · 读与思", "Listening and Speaking · Reading and Thinking", 2, 5),
+                       ("W2", "语法 · 听说 · 读写 · 词表",
+                        "Discovering Useful Structures · Listening and Talking · Reading for Writing · "
+                        "Building Up Your Vocabulary", 6, 10)]
+            uk, wkey = "wu", "w"
+        else:
+            pe = ps + 11
+            L = LESSON_TITLES[conf["layout"]]
+            spans = [(ps + 1, ps + 2), (ps + 3, ps + 4), (ps + 5, ps + 6),
+                     (ps + 7, ps + 8), (ps + 9, ps + 11)]
+            lessons = [(f"{no}.{i+1}", t[0], t[1], a, b)
+                       for i, (t, (a, b)) in enumerate(zip(L, spans))]
+            uk, wkey = f"u{no}", str(no)
+        words = vb.get(wkey) or []
+        unit = {
+            "unit_id": f"{book}-{uk}",
+            "no": 0 if is_welcome else no,
+            "kind": "welcome" if is_welcome else "unit",
+            "name": meta["name"] if not is_welcome else "Welcome",
+            "quote": meta["quote"],
+            "objectives": meta["objectives"],
+            "questions": meta["questions"],
+            "pages": {"printed_start": ps if not is_welcome else 1, "printed_end": pe},
+            "lessons": [{"no": a, "title": b, "en": c, "pages": [d, e]} for a, b, c, d, e in lessons],
+            "words": words,
+        }
+        units.append(unit)
+        print(f'{unit["unit_id"]:<12} {unit["name"]:<24} p{unit["pages"]["printed_start"]}–{pe} '
+              f'目标{len(unit["objectives"])} 问{len(unit["questions"])} 词{len(words)}')
+
+    out = DER / book / "units"
+    out.mkdir(parents=True, exist_ok=True)
+    for u in units:
+        (out / f'{u["unit_id"]}.json').write_text(
+            json.dumps(u, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    meta = {
+        "book_id": book, "title": f"普通高中教科书·英语 {conf['cn']}",
+        "series": "普通高中教科书（2019 新版）", "volume": conf["cn"],
+        "page_count": doc.page_count, "page_offset": off, "source": conf["pdf"],
+        "edition": "人教版", "layout": conf["layout"], "src_fix": [],
+        "stats": {"units": len(units), "words": sum(len(u["words"]) for u in units)},
+    }
+    (DER / book / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n",
+                                          encoding="utf-8", newline="\n")
+    doc.close()
+    print(f"{book}: {len(units)} 单元 → data/derived/en/{book}/units/")
+
+
+if __name__ == "__main__":
+    for b in sys.argv[1:] or ["en-b1"]:
+        build(b)

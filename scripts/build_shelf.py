@@ -236,9 +236,15 @@ def math_stats(pattern: str = "math-g*") -> dict:
 
 
 def en_stats(junior: bool = False) -> dict:
-    """英语：做完的册才算数。小学 8 册、初中 5 册分开算，首页两张卡各写各的。"""
+    """英语：做完的册才算数。小学 8 册、初中 5 册分开算，首页两张卡各写各的。
+
+    高中册（en-b1 / en-s*，人教 2019 版）两边都不算：它们是节页体系第三支，
+    统计在 home_guide 的「高中」段里，塞进小学或初中那两张卡都会把册数带偏。
+    """
     total = {"books": 0, "units": 0, "sentences": 0, "words": 0}
     for p in sorted((ROOT / "data" / "derived" / "en").glob("*/meta.json")):
+        if p.parent.name.startswith(("en-b", "en-s")):
+            continue
         if (p.parent.name in EN_JUNIOR) != junior:
             continue
         m = read_json(p)
@@ -412,7 +418,8 @@ def book_href(book: str) -> str:
             # 判据是「派生数据 + 册桥文件都在」，所以接一册就自动改一册，不靠写死名单。
             if pre == "en":
                 if (EN_DERIVED / book / "section_links.json").exists():
-                    for seg in ("prim", "jr"):
+                    # 高中英语（en-b1 起）落在 hs/en/<book>/，与小学 prim/、初中 jr/ 同构，一起试
+                    for seg in ("prim", "jr", "hs"):
                         if (OUT / seg / "en" / book / f"{book}-unit.html").exists():
                             return f"{seg}/en/{book}/{book}-unit.html"
             return "%s/%s/index.html" % (pre, book)

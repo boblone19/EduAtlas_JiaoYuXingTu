@@ -31,11 +31,22 @@ SEC = ROOT / "data" / "sections"
 CARD_CSS = """
 <style>
 .uv-intro{background:var(--card);border:1px solid var(--line);border-radius:12px;
-  padding:16px 18px;margin:0 0 18px;color:var(--ink);font-size:15px;line-height:1.85}
+  padding:16px 18px;margin:0 0 18px;color:var(--ink);font-size:15px;line-height:1.85;
+  /* 中文正文默认两端对齐，英文长句（高中单元目标一长串）在 justify 下字距会被拉开成方块，
+     这里的导语一律左对齐；正文卡整体是宋体栈，英文导语改雅黑栈，避免宋体拉丁字形挤在一起 */
+  text-align:left;font-family:"Microsoft YaHei","Segoe UI",sans-serif}
+.uv-intro p{text-align:left}
 .uv-intro p{margin:0 0 6px}
 /* 无音频册在册桥页给一句说明：没材料就不出卡，但老师打开时要能看出「不是坏了」 */
 .uv-none{margin:6px 0 0;color:#7b7f87;font-size:14px}
 .uv-goal{font-size:16.5px;color:var(--blue);font-weight:600}
+/* 高中册：扉页格言（斜体灰）+ 单元目标列表（黑体正文档），不再把两者拼成一段蓝字 */
+.uv-quote{margin:0 0 10px;color:var(--sub);font-size:14.5px;font-style:italic;line-height:1.75;
+  font-family:"Times New Roman",Georgia,serif;text-indent:0}
+.uv-obj-h{margin:0 0 4px;color:var(--ink);font-size:14px;font-weight:600;text-indent:0}
+.uv-obj{list-style:none;margin:0 0 8px;padding:0}
+.uv-obj li{padding:2px 0 2px 16px;position:relative;color:var(--ink);font-size:14.5px;line-height:1.7}
+.uv-obj li::before{content:"·";position:absolute;left:4px;color:var(--blue)}
 .uv-list{list-style:none;margin:0;padding:0}
 .uv-list li{margin:0 0 8px}
 /* 三格网格而不是 flex：PEP 的节标题很长（「Read and write · Robin likes them all!（含 Let's check
@@ -198,7 +209,15 @@ def build(book_id: str) -> None:
                 f'<span class="t">{esc(s["title"])}</span>'
                 f'<span class="p">{esc(extra)}</span></a></li>')
 
-        head = [f'<p class="uv-goal">{esc(k.get("goal", ""))}</p>'] if k.get("goal") else []
+        # 高中册：格言与「In this unit, you will」分开摆（一段长英文在 justify 下会被拉成方块）；
+        # 小学/初中册的 knowledge_index 没有 quote 字段，仍走原来那句 goal。
+        head = []
+        if k.get("quote") and k.get("objectives"):
+            head.append(f'<p class="uv-quote">{esc(k["quote"])}</p>')
+            objs = "".join(f"<li>{esc(o)}</li>" for o in k["objectives"])
+            head.append(f'<p class="uv-obj-h">In this unit, you will</p><ul class="uv-obj">{objs}</ul>')
+        elif k.get("goal"):
+            head.append(f'<p class="uv-goal">{esc(k.get("goal", ""))}</p>')
         qs = k.get("questions") or []
         if qs:
             head.append("<p><b>Questions</b>　" + "　".join(esc(q) for q in qs) + "</p>")
