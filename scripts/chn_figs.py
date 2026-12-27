@@ -174,6 +174,36 @@ def main(argv):
         if not items:
             continue
         items.sort(key=lambda d: (round(d["clip"].y0, 1), d["clip"].x0))
+        # 同一幅插画在 PDF 里常挂着两个图像对象：整块一个，下沿再重复一个窄条
+        # （一上 0.1《我是中国人》整幅 1452px 高，下面又贴一条 221px 的同宽度带），
+        # 或者干脆同 bbox 再嵌一遍。不除就是「大图 + 底下又露一截」的重复。
+        dedup = []
+        for it in items:
+            c = it["clip"]
+            dup = False
+            for k in dedup:
+                d = k["clip"]
+                if (abs(c.x0 - d.x0) <= 3 and abs(c.y0 - d.y0) <= 3
+                        and abs(c.x1 - d.x1) <= 3 and abs(c.y1 - d.y1) <= 3):
+                    dup = True
+                    break
+                # 窄条：几乎同宽（重复的条带常比整幅还宽一两磅）、不到整幅的三分之一高
+                # ——那是重复的下沿，不是画中画。用交叠面积判「落在里面」，不吃几磅的错位。
+                narrow = max(c.width, d.width)
+                short = max(c.height, d.height)
+                small = min(c.width * c.height, d.width * d.height)
+                iw = min(c.x1, d.x1) - max(c.x0, d.x0)
+                ih = min(c.y1, d.y1) - max(c.y0, d.y0)
+                cover = (iw * ih) / small if iw > 0 and ih > 0 else 0.0
+                if (cover >= 0.95 and min(c.height, d.height) <= 0.35 * short
+                        and min(c.width, d.width) >= 0.9 * narrow):
+                    dup = True
+                    break
+            if dup:
+                skipped += 1
+                continue
+            dedup.append(it)
+        items = dedup
         rows = []
         for i, it in enumerate(items, 1):
             clip = it["clip"]
