@@ -15464,3 +15464,16 @@ g5a–g6b 四册，四上、四下两册缺说明文档。用户确认补文档�
 - **家长指南保住入口**：`home_guide.py` 英语页签 notes 末尾加一条「1–2 年级还没有课文：<a class="lk" href="en/prep.html">每天 20 分钟怎么起步</a>（给一二年级家长的起步指南）。」——原先 prep 只有一个入口（书架页上那枚按钮），书架页删掉后必须补到首页。
 - **复验**：`build_en_web.py --prep`（只出 prep）→ `build_shelf.py` → `build_search.py`；`check_subjects.py` 报「7 科目 · 82 册 · 11 个搜索分组 · 注册表与产物一致」（含「每张卡 href 落到真实文件 + 锚点存在」的正向校验，`index.html#books-en` 通过）；`checklinks.py` 首页 116 hrefs / 0 缺失 / 0 锚点缺失 / 无残留占位符；全站 HTML 扫 `en/index.html` 为 **0**；`output/web/en/` 仅 `prep.html`。Edge 无头截图核对首页英语页签（高中三册表 + notes 里 prep 链接）与 prep 页面包屑（「← 英语 · 全部册」）。
 - **遗留**：`output/web/hs`、`phy`、`chem`、`bio`、`hist` 五个学科书架页（每个都是同种旧册架）待同法退役；`enmap.html` 的英语知识地图保留（不属册架层）。
+
+## D-645 高中英语选择性必修第一册整册落页 + 首页/搜一搜同步（2026-12-28）
+
+接 D-638（必修一）、D-641（必修二）、D-642（必修三）。必修三收口后用户先要求「导览页册卡属淘汰产物、所有导航指向 index 页面」（已按 D-644 退役英语书架页），随后「继续下一步」按教材顺序进入选择性必修第一册。
+
+- **selective 版式首次实跑即通过，解析器未再改**：选必一扉页写 `UNIT 1 PEOPLE OF ACHIEVEMENT` 一行混排，D-642 的「按字号取主题 + 剥 `UNIT n` 前缀」规则直接生效，5 个单元一次抽全（People of Achievement / Looking Into the Future / Fascinating Parks / Body Language / Working the Land），目标 4 条、Questions 3/3/3/3/2。切法与必修不同：必修块是听与说 / 读与思 / 语法与听说 / 读与写 / 评价·项目·视频，选必换成 **读与思 / 语言学习（Learning About Language）/ 听与说 / 读与写（Using Language）/ 评价·项目·视频**，页范围同为 `ps+1..+2 / +3..+4 / +5..+6 / +7..+8 / +9..+11`（12 页一单元）。
+- **词表**：179 条（45 / 33 / 36 / 35 / 30）；私用区字符 0、弯引号不配对 0、中文间空格 0（`scan_s.py` 通用扫描，与 en-b3 同口径复查）。个别词头带教材自带的括注（`moustache（especially US mustache）`），按原样保留。
+- **产物**：`output/web/hs/en/en-s1/` 31 个 HTML（25 课时 `en-s1-1-1`…`en-s1-5-5` + 5 单元页 + 册桥 `en-s1-unit.html`）、60 张 WebP（55 正文 + 5 扉页）；`data/sections/en-s1.json`；`data/derived/en/en-s1/`（meta + units/5 + units.json + section_links + knowledge_index）。
+- **验收**：`audit_book.py en-s1` 报「页面 31 · 图 60 · 课时 25 · 单元 5」、问题无、页范围零不符、5 个单元页 `#words` 齐；Edge 截图核对 U1 单元页（Einstein「Try to become not a man of success…」格言斜体、四条目标、Questions 三问、45 条 chips 无方框、课时清单标 p2–3/p4–5/p6–7）与 1.1 读与思（meta「选择性必修 第一册 · Unit 1 · 教材 第 2–3 页（Reading and Thinking）」、屠呦呦正文、页脚印刷 2）。
+- **一处必须同步的开关**：`build_en_web.py` 的 `HS` 表要加 `en-s1`——这个表现在只剩「`main()` 跳过已进节页族的册」一个用途，不加的话跑 `build_en_web.py` 会按旧逻辑在 `output/web/en/en-s1/` 写出整册旧壳。同步加进 `ALL_BOOKS`、注释改「必修第一～三册与选择性必修第一册已落页」。
+- **入口两处**（书架页已退役，不再有第三处）：① `data/subjects.json`——`book_names` 加「英语 选择性必修 第一册」、`terms.books` 记 `{grade:2, tag:选1, module:选择性必修}`（与数学选1／语文选上的年级口径一致），`en-hs` 卡与 `enhs` browse／search 三处 `books` 变 `[en-b1,en-b2,en-b3,en-s1]`，search note 改「必修一～三、选择性必修一已落页」；② `home_guide.py`——英语两处 notes 改「必修第一～三册与选择性必修第一册」并补一句两套版式差别，`hs_en_table` 第一列自动出「选1」。
+- **复验**：`build_en_web.py --prep` → `build_shelf.py` → `build_search.py`；`check_subjects.py` 报「7 科目 · 83 册 · 11 个搜索分组 · 注册表与产物一致」；首页标题 71 册、英语页签「25 册」、高中段「4 册 · 21 单元 · 102 课时 · 250 张教材原页」（必1 带 Welcome Unit，必2/必3/选1 不带）；搜一搜「英语 · 高中」4 册；`prep.html` 重建后零 diff。
+- **遗留**：选择性必修二～四（en-s2…s4）未做，版式与选必一同构，可直接照本册跑；`hs`/`phy`/`chem`/`bio`/`hist` 五个学科书架页仍待按 D-644 同法退役。
