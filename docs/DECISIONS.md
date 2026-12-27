@@ -15574,3 +15574,16 @@ g5a–g6b 四册，四上、四下两册缺说明文档。用户确认补文档�
 - 目检（Edge 无头截图）：g1a 1.1 纯文页、g1b 8.3 图 8.3-1/8.3-2 立体图、g2c 18.3.2 表 8.3-3、语文 `chn-a-g1a-2-4` 袁隆平照片——数学册内 `img/` 与语文 `hs/img` 两条链路都通。
 
 **高中语文为何没跟着搬**：语文 104 页全部平铺在 `output/web/hs/` 根（`chn-a-g1a-1-1.html`…`chn-index.html`），没有册目录，`img/` 就等于 `hs/img`；要落到「每册 img/」得先把语文页组织进 `hs/chn/<book>/`，属目录结构大改，未做。本次只把数学摘出去，语文 82 张原位不动。
+
+## D-653 语文三–六年级页图（fig-p）整体退役（2026-12-28）
+
+接 D-651（底图拉黑时发现页图已无引用）。用户答「要清退」。范围按用户授权只到三年级以上，
+一～二年级同批数据未动。
+
+- **判定依据（四路核完都是 0）**：三–六年级 8 册页面 `img` 全部指向 `chn-<册>-<节>-<序>.webp`（`data/sections` 的块自带）；`output/web/prim/chn` 下 `fig-p` 字面量出现 **0** 次；`data/sections/chn-g3a…g6b.json` 里 `fig-p` **0** 处；除 `chn_figs.py`（唯一生产者）外，`scripts`/`docs` 无任何脚本或文档依赖这批文件名。原因：三–六年级已改「原页即正文」，正文取块、原页整页图当主视图，`tx_html()` / `merge_figs()` 那条插页图的路径不落地。
+- **处理**：删 8 册 `img/fig-p<页>-<序>.webp` 共 **263 张 / 17.1 MB**（三上 42、三下 35、四上 32、四下 39、五上 29、五下 29、六上 24、六下 33）；8 册 `page_figs.json` 的 `pages` 清空为空对象（保留 `{"book","pages"}` 骨架，`section_page.load_page_figs()` 照常返回 `{}`）。
+- **防回退**：`chn_figs.py` 加 `RETIRED = {chn-g3a…chn-g6b}`，`main()` 开头早退并打印「已退役，不要重跑」，注释写明原因与条号——不拦住的话下次谁跑一次 `chn_figs.py chn-g3a` 就把 42 张图抠回来。
+- **校验**：8 册重跑 `section_page.py` 后节页 HTML **零 diff**（反证无引用）；`check_section_links.py chn-g4a / chn-g5b` 均 0 错 0 警；`check_chn_text.py --all` 12 册 0 错 0 警；`chn_figs.py chn-g3a` 实测被哨兵拦下。
+- **保留**：一～二年级 201 张（11.6 MB）**同样零页面引用**——页面 `img` 也全是 `chn-<册>-<节>-<序>`，这批图走的是 `section_page.tx_html()` 旧路径（`merge_figs()` 仍读 `page_figs.json`，但现有页面正文走块渲染，`tx-fig` 没落出来）。本轮未清，待用户拍板；`_fig_blocklist.json` 连同黑名单判定一并保留（是 D-651 的人工结论记录，删了以后无法复核）。
+- **提交**：本轮改动与 D-651 同批路径白名单分块提交，本地未 push。
+
