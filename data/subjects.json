@@ -50,6 +50,14 @@
   "en-g5b": "英语 五年级下册",
   "en-g6a": "英语 六年级上册",
   "en-g6b": "英语 六年级下册",
+  "en-rm-g3a": "英语 三年级上册（人教·精通）",
+  "en-rm-g3b": "英语 三年级下册（人教·精通）",
+  "en-rm-g4a": "英语 四年级上册（人教·精通）",
+  "en-rm-g4b": "英语 四年级下册（人教·精通）",
+  "en-rm-g5a": "英语 五年级上册（人教·精通）",
+  "en-rm-g5b": "英语 五年级下册（人教 PEP）",
+  "en-rm-g6a": "英语 六年级上册（人教·精通）",
+  "en-rm-g6b": "英语 六年级下册（人教 PEP）",
   "en-g7a": "英语 七年级上册",
   "en-g7b": "英语 七年级下册",
   "en-g8a": "英语 八年级上册",
@@ -77,16 +85,56 @@
  "terms": {
   "note": "高中模块册没法从册 id 看出年级（必修第一册 / 选择性必修第二册），所以在这里登记年级与短标签，供首页「按年级看」排表。小学初中直接解析册 id 的 -g<年级><a|b|c>，不再重复登记。年级归属按多数学校进度摆放，是软标注，不是抽取结果。",
   "books": {
-   "math-a-g1a": {"grade": 1, "tag": "必1", "module": "必修"},
-   "math-a-g1b": {"grade": 1, "tag": "必2", "module": "必修"},
-   "math-a-x1": {"grade": 2, "tag": "选1", "module": "选择性必修"},
-   "math-a-x2": {"grade": 2, "tag": "选2", "module": "选择性必修"},
-   "math-a-x3": {"grade": 3, "tag": "选3", "module": "选择性必修"},
-   "chn-a-g1a": {"grade": 1, "tag": "必上", "module": "必修"},
-   "chn-a-g1b": {"grade": 1, "tag": "必下", "module": "必修"},
-   "chn-a-x1": {"grade": 2, "tag": "选上", "module": "选择性必修"},
-   "chn-a-x2": {"grade": 2, "tag": "选中", "module": "选择性必修"},
-   "chn-a-x3": {"grade": 3, "tag": "选下", "module": "选择性必修"}
+   "math-a-g1a": {
+    "grade": 1,
+    "tag": "必1",
+    "module": "必修"
+   },
+   "math-a-g1b": {
+    "grade": 1,
+    "tag": "必2",
+    "module": "必修"
+   },
+   "math-a-x1": {
+    "grade": 2,
+    "tag": "选1",
+    "module": "选择性必修"
+   },
+   "math-a-x2": {
+    "grade": 2,
+    "tag": "选2",
+    "module": "选择性必修"
+   },
+   "math-a-x3": {
+    "grade": 3,
+    "tag": "选3",
+    "module": "选择性必修"
+   },
+   "chn-a-g1a": {
+    "grade": 1,
+    "tag": "必上",
+    "module": "必修"
+   },
+   "chn-a-g1b": {
+    "grade": 1,
+    "tag": "必下",
+    "module": "必修"
+   },
+   "chn-a-x1": {
+    "grade": 2,
+    "tag": "选上",
+    "module": "选择性必修"
+   },
+   "chn-a-x2": {
+    "grade": 2,
+    "tag": "选中",
+    "module": "选择性必修"
+   },
+   "chn-a-x3": {
+    "grade": 3,
+    "tag": "选下",
+    "module": "选择性必修"
+   }
   }
  },
  "subjects": [
@@ -446,9 +494,9 @@
    "cards": [
     {
      "key": "en-pri",
-     "label": "小学英语",
+     "label": "小学英语 · 湘少版",
      "stage": "primary",
-     "href": "en/index.html",
+     "href": "en/index.html#xs",
      "books": [
       "en-g3a",
       "en-g3b",
@@ -458,6 +506,22 @@
       "en-g5b",
       "en-g6a",
       "en-g6b"
+     ]
+    },
+    {
+     "key": "en-rm-pri",
+     "label": "小学英语 · 人教版",
+     "stage": "primary",
+     "href": "en/index.html#rm",
+     "books": [
+      "en-rm-g3a",
+      "en-rm-g3b",
+      "en-rm-g4a",
+      "en-rm-g4b",
+      "en-rm-g5a",
+      "en-rm-g5b",
+      "en-rm-g6a",
+      "en-rm-g6b"
      ]
     },
     {
@@ -477,19 +541,11 @@
    "search": [
     {
      "kind": "en",
-     "label": "英语",
+     "label": "英语 · 初中",
      "color": "#7c5cff",
      "order": 30,
      "builder": "en_rows",
      "books": [
-      "en-g3a",
-      "en-g3b",
-      "en-g4a",
-      "en-g4b",
-      "en-g5a",
-      "en-g5b",
-      "en-g6a",
-      "en-g6b",
       "en-g7a",
       "en-g7b",
       "en-g8a",
@@ -521,17 +577,58 @@
      ],
      "data_dir": "en",
      "probe": "units.json",
-     "note": "单元、单词、课文句子；英语搜英文，两个字母以内不搜，五下、六下没有中文词表只收句子，初中五册多收扉页的 BIG Question",
-     "foot_label": "英语"
-    }
-   ],
-   "browse": [
+     "note": "人教 2024 新版：单元、单词、课文句子与扉页 BIG Question；英语搜英文，两个字母以内不搜。小学两套已改按单元检索，见下面两组。",
+     "foot_label": "英语·初中"
+    },
     {
-     "label": "英语",
+     "kind": "enrm",
+     "label": "英语 · 人教版",
      "color": "#7c5cff",
-     "kind": "en",
-     "unitLabel": "单元",
-     "order": 30,
+     "order": 31,
+     "builder": "en_rm_rows",
+     "books": [
+      "en-rm-g3a",
+      "en-rm-g3b",
+      "en-rm-g4a",
+      "en-rm-g4b",
+      "en-rm-g5a",
+      "en-rm-g5b",
+      "en-rm-g6a",
+      "en-rm-g6b"
+     ],
+     "href": "prim/en/{b}/{b}-{u}.html",
+     "title": "n",
+     "page": "p",
+     "sub": "th",
+     "fields": [
+      [
+       "n",
+       "n"
+      ],
+      [
+       "k",
+       "th"
+      ],
+      [
+       "w",
+       "w"
+      ],
+      [
+       "s",
+       "s"
+      ]
+     ],
+     "data_dir": "en",
+     "probe": "knowledge_index.json",
+     "note": "精通 6 册 + PEP 五下/六下；一行一个单元，词表 + 句型 + 节标题，点进单元页",
+     "foot_label": "英语（人教）"
+    },
+    {
+     "kind": "enxs",
+     "label": "英语 · 湘少版",
+     "color": "#7c5cff",
+     "order": 32,
+     "builder": "en_xs_rows",
      "books": [
       "en-g3a",
       "en-g3b",
@@ -540,7 +637,44 @@
       "en-g5a",
       "en-g5b",
       "en-g6a",
-      "en-g6b",
+      "en-g6b"
+     ],
+     "href": "prim/en/{b}/{b}-{u}.html",
+     "title": "n",
+     "page": "p",
+     "sub": "th",
+     "fields": [
+      [
+       "n",
+       "n"
+      ],
+      [
+       "k",
+       "th"
+      ],
+      [
+       "w",
+       "w"
+      ],
+      [
+       "s",
+       "s"
+      ]
+     ],
+     "data_dir": "en",
+     "probe": "knowledge_index.json",
+     "note": "湘少版三上–六下 8 册；一行一个单元，单元目标 + 词表 + 句型 + 节标题，点进单元页",
+     "foot_label": "英语（湘少）"
+    }
+   ],
+   "browse": [
+    {
+     "label": "英语 · 初中",
+     "color": "#7c5cff",
+     "kind": "en",
+     "unitLabel": "单元",
+     "order": 30,
+     "books": [
       "en-g7a",
       "en-g7b",
       "en-g8a",
@@ -548,6 +682,42 @@
       "en-g9a"
      ],
      "href": "en/index.html"
+    },
+    {
+     "label": "英语 · 人教版",
+     "color": "#7c5cff",
+     "kind": "enrm",
+     "unitLabel": "单元",
+     "order": 31,
+     "books": [
+      "en-rm-g3a",
+      "en-rm-g3b",
+      "en-rm-g4a",
+      "en-rm-g4b",
+      "en-rm-g5a",
+      "en-rm-g5b",
+      "en-rm-g6a",
+      "en-rm-g6b"
+     ],
+     "href": "en/index.html#rm"
+    },
+    {
+     "label": "英语 · 湘少版",
+     "color": "#7c5cff",
+     "kind": "enxs",
+     "unitLabel": "单元",
+     "order": 32,
+     "books": [
+      "en-g3a",
+      "en-g3b",
+      "en-g4a",
+      "en-g4b",
+      "en-g5a",
+      "en-g5b",
+      "en-g6a",
+      "en-g6b"
+     ],
+     "href": "en/index.html#xs"
     }
    ]
   },

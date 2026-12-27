@@ -214,7 +214,8 @@
   }
 
   function score(row, q) {
-    if (row.kind === "en" && enSkip(q)) return 0;
+    // 英语的三个分组（湘少 en / 人教 enrm / 湘少节页 enxs）都受这条短词规则约束，否则 the、how 会命中整册
+    if ((row.kind === "en" || row.kind === "enrm" || row.kind === "enxs") && enSkip(q)) return 0;
     var s = 0;
     row.fields.forEach(function (f) {
       var v = (f[1] || "").toLowerCase();
