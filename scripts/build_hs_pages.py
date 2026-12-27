@@ -2124,7 +2124,7 @@ def build(sec, a, b, title):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%(sec)s %(title)s · 高中数学 人教A版 %(label)s</title>
 <style>%(css)s</style></head><body>
-<div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · %(label)s</span>
+<div class="topbar"><div class="in"><b><a href="../index.html#books-math">数学 · 全部册</a></b><span>人教 A 版 · %(label)s</span>
 <span style="color:#c9c9d0">/</span><span>%(chname)s</span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>%(sec)s %(title)s</div></div></div>
 <div class="wrap">
@@ -25064,7 +25064,7 @@ def build_sum(ch, a, b, title):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%(chname)s %(title)s · 高中数学 人教A版 %(label)s</title>
 <style>%(css)s</style></head><body>
-<div class="topbar"><div class="in"><b><a href="index.html">高中数学</a></b><span>人教 A 版 · %(label)s</span>
+<div class="topbar"><div class="in"><b><a href="../index.html#books-math">数学 · 全部册</a></b><span>人教 A 版 · %(label)s</span>
 <span style="color:#c9c9d0">/</span><span>%(chname)s</span>
 <div class="right"><button class="print-btn" type="button" onclick="window.print()">打印本课时</button>%(title)s</div></div></div>
 <div class="wrap">
@@ -25086,14 +25086,19 @@ def build_sum(ch, a, b, title):
     return dst
 
 
-# 高中数学的册次（人教 A 版必修 + 选择性必修，共 5 册）。学科页按这个顺序列，
-# 只有必修第一册已经拆到节；其余四册等 PDF 进场后再补，页面不写「0 节」这种字样。
+# 高中数学的册次（人教 A 版必修 + 选择性必修，共 5 册）。学科页按这个顺序列。
 HS_BOOKS = [    ("math-a-g1a", "必修 第一册", "集合与常用逻辑用语 · 一元二次函数、方程和不等式"),
     ("math-a-g1b", "必修 第二册", ""),
     ("math-a-x1", "选择性必修 第一册", ""),
     ("math-a-x2", "选择性必修 第二册", ""),
     ("math-a-x3", "选择性必修 第三册", ""),
 ]
+
+# 册 id（math-a-x1）与注册表 code（g2a）、磁盘文件名前缀（math-a-g2a）是三套写法：
+# 学科页要拿注册表的章/节清单，就得先换到 code。漏这一步的后果是选择性必修三册
+# 明明已经建好 131 页，索引页仍把它们挂进「还没开始的册」（D-621 修）。
+HS_PRE = {"math-a-g1a": "g1a", "math-a-g1b": "g1b",
+          "math-a-x1": "g2a", "math-a-x2": "g2b", "math-a-x3": "g2c"}
 
 INDEX_CSS = """
 :root{--ink:#1b1b1f;--sub:#6a6a72;--line:#e3e3e8;--blue:#0b63b6}
@@ -25136,11 +25141,14 @@ def index_page():
     而它们能说的只有一句「PDF 还没进管线」。
     """
     built_books, pending, blocks = 0, [], []
+    n_page = len([f for f in OUT.glob("math-a-*.html")])
+    n_i3d = sum(1 for f in OUT.glob("math-a-*.html") if 'class="i3d' in f.read_text(encoding="utf-8"))
     for bid, bname, chname in HS_BOOKS:
         cells, n_built = [], 0
         # 册的章与节一律从 BOOKS 注册表取，不在这一页另写一份清单：
-        # 一节做完，这一页自动多一张可点的卡。
-        bk = next((x for x in BOOKS if "math-a-" + x["code"] == bid), None)
+        # 一节做完，这一页自动多一张可点的卡。册 id 先按 HS_PRE 换到注册表 code。
+        code = HS_PRE.get(bid, "")
+        bk = next((x for x in BOOKS if x["code"] == code), None)
         if bk:
             for c in bk["chapters"]:
                 secs_c = [s for s in bk["sections"] if s[0].split(".")[0] == c]
@@ -25184,14 +25192,16 @@ def index_page():
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>高中数学 人教A版 · 必修与选择性必修</title>
 <style>%(css)s</style></head><body>
-<div class="topbar"><div class="in"><b>高中数学</b><span>人教 A 版</span>
-<span style="color:#c9c9d0">/</span><span>%(nb)d 册 · 已拆到节 %(nb_built)d 册</span>
+<div class="topbar"><div class="in"><b><a href="../index.html#books-math">数学 · 全部册</a></b><span>人教 A 版</span>
+<span style="color:#c9c9d0">/</span><span>%(nb)d 册 · %(npage)d 页</span>
 <div class="right"><a href="chn-index.html">高中语文 →</a> · <a href="../index.html">← 全站</a></div></div></div>
 <div class="hero"><h1>高中数学<em>人教 A 版 · 必修 + 选择性必修</em></h1>
-<p>按教材册次排。必修第一册 12 节已全部拆完，必修第二册从 6.1 平面向量起逐节推进，一节一页，
-正文按教材原页重排；选择性必修三册的 PDF 还没进管线。册次与年级的对应关系见首页「按年级看」。</p></div>
+<p>五册按教材册次排，一节一页，共 %(npage)d 页。点节名进那一节，正文按教材原页重排；插图按判类，
+结构图与数据图是 SVG，照片、写实渲染与软件界面截图留 WebP。%(n_i3d)d 节带可动示意图（拖滑杆看变化）。
+每张节页顶栏左边的「数学 · 全部册」回首页数学页签。</p></div>
 <div class="main">%(blocks)s</div></body></html>""" % dict(
-        css=INDEX_CSS, nb=len(HS_BOOKS), nb_built=built_books, blocks="\n".join(blocks))
+        css=INDEX_CSS, nb=len(HS_BOOKS), nb_built=built_books, blocks="\n".join(blocks),
+        npage=n_page, n_i3d=n_i3d)
     dst = OUT / "index.html"
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(page, encoding="utf-8")

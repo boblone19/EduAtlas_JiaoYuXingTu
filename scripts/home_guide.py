@@ -674,6 +674,23 @@ def hs_book_table(books, href_fn) -> str:
             '<tbody>%s</tbody></table>' % "".join(rows))
 
 
+def hs_i3d_links() -> list:
+    """高中数学带可动示意图的节：扫页面里的 `class="i3d` 块，节号与节名从 h1 取。
+
+    首页原来只列册数与节数，两处可动件埋在节页正文里、外面翻不到（D-621 补）。
+    """
+    out = []
+    for f in sorted((OUT / "hs").glob("math-a-*.html")):
+        t = f.read_text(encoding="utf-8")
+        if 'class="i3d' not in t:
+            continue
+        m = re.search(r'<h1 class="sec"><span class="num">(.*?)</span>(.+?)</h1>', t, re.S)
+        num = re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else ""
+        nm = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", m.group(2))).strip() if m else ""
+        out.append((f.name, num, nm))
+    return out
+
+
 HS_CHN_DIR = ROOT / "data" / "hs" / "chinese"
 
 
@@ -978,6 +995,18 @@ def _book_tabs(book_href, subj_block, cards) -> tuple[str, list, list]:
                         part.append('<h4 class="seg"><b>%s</b><span>%s</span></h4>'
                                     % (nm, hs_segline(bs)))
                         part.append(hs_book_table(bs, book_href))
+                        # 首页原本只有册与节数：两处可动示意图、整册章节目录页都没有入口（D-621）。
+                        i3d = hs_i3d_links()
+                        if i3d:
+                            lk = "、".join('<a href="hs/%s" style="color:#0b63b6">%s %s</a>'
+                                          % (fn, num, n2) for fn, num, n2 in i3d)
+                            part.append(
+                                '<p style="margin:10px 0 0;font-size:12.5px;line-height:1.9;'
+                                'color:#6a6a72">可动示意图 %d 处（拖滑杆看变化）：%s。'
+                                '整册章节目录见 <a href="hs/index.html" style="color:#0b63b6">'
+                                '高中数学册目录</a>；其余插图已按判类矢量化——结构图与数据图是 '
+                                'SVG，照片、写实渲染与软件界面截图留 WebP。</p>'
+                                % (len(i3d), lk))
                     hs_names.append(nm + g["label"])
                     continue
                 s_txt, notes = subj_block(subj, bs, len(segs) == 1, nm)
