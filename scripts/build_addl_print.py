@@ -15,6 +15,7 @@
     python scripts/build_addl_print.py --all      # 所有配了内容拓展的册
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,6 +24,44 @@ TPL = ROOT / "web" / "templates"
 GRADE_CN = {1: "一", 2: "二", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九"}
 NUM_CN = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十",
           "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十"]
+PR = re.compile(r"第\s*(\d+)\s*(?:[–\-—~]\s*(\d+))?\s*页")
+
+
+def sec_rows(book: str):
+    """语文：把每节的教材页区间列出来（no, title, 起页, 止页, 「第 A–B 页」），供「讲落哪一节」用。"""
+    p = ROOT / "data" / "sections" / f"{book}.json"
+    if not p.exists():
+        return []
+    d = json.loads(read(p))
+    rows = []
+    for s in d.get("sections") or []:
+        m = PR.search(s.get("meta") or "")
+        if not m:
+            continue
+        a = int(m.group(1))
+        e = int(m.group(2) or m.group(1))
+        pages = f"第 {a} 页" if a == e else f"第 {a}–{e} 页"
+        rows.append((s.get("no"), s.get("title") or "", a, e, pages))
+    return rows
+
+
+def sec_of(t: dict, rows):
+    """讲的首个 anchor 页码落在哪一节；同页多节时用课文名消歧，仍不唯一就当没落点。
+
+    与 D-640 给节页挂组卡用的是同一条判据（scripts/add_addl_cards 那版），
+    这里只为目录「按课看」多算一份，不改节页数据。
+    """
+    anc = [x for x in (t.get("anchor") or []) if x.get("page")]
+    if not anc or not rows:
+        return None
+    pg = anc[0]["page"]
+    cand = [r for r in rows if r[2] <= pg <= r[3]]
+    if len(cand) > 1:
+        base = str(anc[0].get("title") or "").split("·")[0]
+        c2 = [r for r in cand
+              if r[1] == base or base.startswith(r[1]) or r[1] in str(anc[0].get("title"))]
+        cand = c2 or cand
+    return cand[0] if len(cand) == 1 else None
 
 
 def read(p: Path) -> str:
@@ -90,9 +129,12 @@ def build(book: str) -> None:
         return
     addl = json.loads(read(src))
     short = book_short(book)
+    subject = book.split("-")[0]
+    rows = sec_rows(book) if subject == "chn" else []
 
     topics = []
     for t in sorted(addl["topics"], key=lambda x: x["no"]):
+        sec = sec_of(t, rows) if rows else None
         topics.append({
             "id": t["id"],
             "no": t["no"],
@@ -100,6 +142,10 @@ def build(book: str) -> None:
             "star": t.get("star", 3),
             "unit_cn": unit_cn(t.get("unit")),
             "anchor_note": anchor_note(t),
+            # 目录「按课看」用：这一讲挂在哪一节（语文才有；教材无对应页时为 null）
+            "sec_no": sec[0] if sec else None,
+            "sec_title": sec[1] if sec else None,
+            "sec_pages": sec[4] if sec else None,
             "points": [point_name(p) for p in t.get("points", []) if point_name(p)],
             # 随堂笔记页（方法页）用的完整内容：目标、方法、易错、接续、讲义页
             "notes": [norm_point(p) for p in t.get("points", [])],
@@ -124,6 +170,9 @@ def build(book: str) -> None:
     }
 
     css = read(TPL / "addl-print.css")
+    # 语文皮肤（配色回到节页那套 + 目录「按课看」）：共享 CSS 之后追加，数学不读这份
+    if subject == "chn":
+        css += "\n" + read(TPL / "addl-print-chn.css")
     html = (read(TPL / "addl_print.html")
             .replace("{{TITLE}}", f"{short} · 内容拓展 练习纸")
             .replace("{{BOOK_SHORT}}", short)
@@ -131,7 +180,6 @@ def build(book: str) -> None:
             .replace("{{CSS}}", css)
             .replace("{{DATA}}", json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")))
 
-    subject = book.split("-")[0]
     # 进了节页体系的学科按学段归位：小学 output/web/prim/<subject>/<book>/、
     # 初中 output/web/jr/<subject>/<book>/（与 build_math_web.book_dir 同口径）。
     # 数学 D-547 之前、语文这次（D-609）——单元页/课文页里的「打印整册」「打印这一讲」

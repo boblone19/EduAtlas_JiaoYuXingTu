@@ -234,7 +234,10 @@ def addl_group(d):
             '<path d="M9 7h7M9 11h7"/></svg>')
     rows = []
     for t in topics:
-        href = html.escape(_safe_internal_src(t.get("src"), "addl_group"), quote=True)
+        # 每讲链接带上 ?v=sec：从节页点进来先看到「按课」那套目录，落点仍是这一讲的锚点
+        base, _, frag = (t.get("src") or "").partition("#")
+        href = html.escape(_safe_internal_src(base, "addl_group") + "?v=sec"
+                           + ("#" + frag if frag else ""), quote=True)
         tip = html.escape(t.get("desc") or "", quote=True)
         rows.append(
             f'<li><a href="{href}" target="_blank" rel="noopener"'

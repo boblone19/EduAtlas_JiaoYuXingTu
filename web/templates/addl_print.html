@@ -75,7 +75,47 @@
   cover.appendChild(el('h1', null, esc(D.book_short) + '<br><span id="cover-kind">通关练习纸</span>'));
   cover.appendChild(el('div', 'sub', '<span id="cover-sub">共 ' + D.topics.length + ' 讲 · 每讲一份题、一份答案 · A4 双面打印即可装订</span>'));
   cover.appendChild(el('div', 'rule'));
-  var toc = el('div', 'toc');
+  /* 目录两种看法：按讲（全量）＝一讲一行；按课＝一节一行，讲挂在自己那篇课文后面。
+     分节信息由 build_addl_print.py 按「讲的首个 anchor 教材页落在哪一节」算好（语文才有）。 */
+  var bySec = [];
+  if (D.topics.some(function(t){ return t.sec_title || t.sec_no; })) {
+    var idx = {}, looseKey = null;
+    D.topics.forEach(function(t){
+      var k = (t.sec_no || '') + '\u0001' + (t.sec_title || '');
+      if (!idx[k]) { idx[k] = { no: t.sec_no || null, title: t.sec_title || null, pages: t.sec_pages || null, items: [] }; bySec.push(idx[k]); }
+      if (!t.sec_no && !t.sec_title) looseKey = k;
+      idx[k].items.push(t);
+    });
+    /* 没落上教材页的讲（四年级上册第五讲）单独排到最后，组名固定 */
+    if (looseKey) {
+      var gl = idx[looseKey], at = bySec.indexOf(gl);
+      if (at >= 0) bySec.splice(at, 1);
+      gl.no = null; gl.title = '未挂课文'; gl.pages = null;
+      bySec.push(gl);
+    }
+    /* 按课视图按教材页顺序排（首讲顺序不等于教材顺序），没落页的组留在最后 */
+    var pnum = function(g){ var m = /(\d+)/.exec(g.pages || ''); return m ? parseInt(m[1], 10) : 99999; };
+    bySec.sort(function(a, b){ var d = pnum(a) - pnum(b); return d || 0; });
+  }
+
+  var tocHead = el('div', 'toc-head');
+  tocHead.appendChild(el('div', 'toc-t', '目录 · 共 ' + D.topics.length + ' 讲'
+    + (bySec.length ? ' · ' + bySec.length + ' 节' : '')));
+  var swBox = null;
+  if (bySec.length) {
+    swBox = el('div', 'toc-switch');
+    [['all', '按讲（全量）'], ['sec', '按课']].forEach(function(p){
+      var b = el('button', null, p[1]);
+      b.type = 'button';
+      b.setAttribute('data-view', p[0]);
+      b.addEventListener('click', function(){ setView(p[0]); });
+      swBox.appendChild(b);
+    });
+    tocHead.appendChild(swBox);
+    cover.appendChild(tocHead);   /* 没有分节数据（数学册）就不插这一行，页面与原来一致 */
+  }
+
+  var tocAll = el('div', 'toc toc-all');
   D.topics.forEach(function(t){
     var row = el('div');
     row.appendChild(el('div', 'n', '第' + cn(t.no) + '讲'));
@@ -84,9 +124,30 @@
     else row.appendChild(el('div', 'u a', '教材无此单元'));
     if (t.anchor_note) row.appendChild(el('div', 'u a', esc(t.anchor_note)));
     row.appendChild(el('div', 's', stars(t.star)));
-    toc.appendChild(row);
+    tocAll.appendChild(row);
   });
-  cover.appendChild(toc);
+  cover.appendChild(tocAll);
+
+  var tocSec = null;
+  if (bySec.length) {
+    tocSec = el('div', 'toc toc-sec');
+    bySec.forEach(function(g){
+      var row = el('div', 'sec');
+      row.appendChild(el('div', 'sn', esc(g.no ? (g.no + ' ' + (g.title || '')) : g.title)));
+      if (g.pages) row.appendChild(el('div', 'sp', esc(g.pages)));
+      var st = el('div', 'st');
+      g.items.forEach(function(t, i){
+        if (i) st.appendChild(el('span', 'dot', '·'));
+        var a = el('a');
+        a.href = '#' + t.id;
+        a.innerHTML = '<span class="sn2">第' + cn(t.no) + '讲</span> ' + esc(t.title);
+        st.appendChild(a);
+      });
+      row.appendChild(st);
+      tocSec.appendChild(row);
+    });
+    cover.appendChild(tocSec);
+  }
   cover.appendChild(el('div', 'note',
     '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；<b>题、答案、方法页的表述都是本项目自己编的</b>，讲义原卷没有搬进来。'
     + '<br><b>默认不印答案</b>：先把题给孩子写，写完勾上「连答案一起印」再印一遍对答案。'
@@ -311,13 +372,39 @@
   });
   window.__addlQFit = { tightened: qTight, total: document.querySelectorAll('.q-sheet').length };
 
-  /* 工具栏目录 */
+  /* 工具栏目录：跟着封面选的那套走——按讲给讲胶囊，按课给「课 + 讲数」胶囊 */
   var tocBar = document.getElementById('toc');
-  D.topics.forEach(function(t){
-    var a = el('a', null, '第' + cn(t.no) + '讲 ' + esc(t.title));
-    a.href = '#' + t.id;
-    tocBar.appendChild(a);
-  });
+  function renderBarToc(){
+    while (tocBar.firstChild) tocBar.removeChild(tocBar.firstChild);
+    if (VIEW === 'sec' && bySec.length) {
+      bySec.forEach(function(g){
+        var a = el('a', null, (g.no ? esc(g.no) + ' ' : '') + esc(g.title || '') + ' <i>' + g.items.length + '</i>');
+        a.href = '#' + g.items[0].id;
+        tocBar.appendChild(a);
+      });
+      return;
+    }
+    D.topics.forEach(function(t){
+      var a = el('a', null, '第' + cn(t.no) + '讲 ' + esc(t.title));
+      a.href = '#' + t.id;
+      tocBar.appendChild(a);
+    });
+  }
+  var VIEW = 'all';
+  function setView(v){
+    VIEW = (v === 'sec' && bySec.length) ? 'sec' : 'all';
+    document.body.classList.remove('view-all', 'view-sec');
+    document.body.classList.add('view-' + VIEW);
+    if (tocAll) tocAll.style.display = (VIEW === 'all') ? '' : 'none';
+    if (tocSec) tocSec.style.display = (VIEW === 'sec') ? '' : 'none';
+    if (swBox) Array.prototype.forEach.call(swBox.children, function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-view') === VIEW ? 'true' : 'false');
+    });
+    renderBarToc();
+  }
+  var wantV = '';
+  try { wantV = new URLSearchParams(location.search).get('v') || ''; } catch (e) { wantV = ''; }
+  setView(wantV === 'sec' ? 'sec' : 'all');
 
   /* 印什么：练习纸 / 随堂笔记 / 两样都印（body class 控制显隐，打印同样生效） */
   var MODE_TEXT = {

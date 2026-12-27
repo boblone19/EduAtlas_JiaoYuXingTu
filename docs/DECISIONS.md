@@ -15434,3 +15434,20 @@ g5a–g6b 四册，四上、四下两册缺说明文档。用户确认补文档�
 - **入口三处**：① `data/subjects.json`——`book_names` 加「英语 必修 第三册」、`terms.books` 记 `{grade:3,tag:必3,module:必修}`，`en-hs` 卡与 `enhs` 的 browse／search 三处 `books` 变 `[en-b1,en-b2,en-b3]`，search note 改「必修一、二、三已落页」（diff 14+/5-）。② `build_en_web.py`——`HS` 与 `ALL_BOOKS` 加 en-b3，注释/导语/footer 改「必修第一、二、三册」「必修一～三共 16 单元 77 课时」。③ `home_guide.py`——英语 notes 两处改「必修第一、二、三册」「这三册没有音频素材」。
 - **重建链与复验**：`build_en_web.py --prep` → `build_shelf.py` → `build_search.py`；`check_subjects.py` 报「7 科目 · 82 册 · 11 个搜索分组 · 注册表与产物一致」；首页 `title` 70 册、英语页签「英语共 24 册」、高中段「3 册 · 16 单元 · 77 课时 · 190 张教材原页」（必1 带 Welcome Unit、必2/必3 不带）；导览页「英语 24 册」+ 高中三卡（6/27/70、5/25/60、5/25/60）；搜一搜「英语 · 高中 16」（6+5+5），索引「72 册 · 11 个分组」。
 - **遗留**：选必一~四（en-s1..s4）未做，其 selective 版式（读与思 / 语言学习 / 听与说 / 读与写 / 评价·项目·视频）与扉页写法尚未实跑；`build_search.py` 自检的 137 条 `math/<book>/index.html?u=…` 死链仍是 D-547 遗留，本线未新增。
+
+## D-643 语文 addl 打印页改节页配色 + 封面目录「按讲/按课」双视图（2026-12-28）
+
+接 D-640（语文 12 册组卡入口）。用户指「addl 相关内容的色调排版和当前风格不匹配」，要求 `addl-print.html` 配色与语文节页一致，且入口既能全量看、也能按所属课时分开看。
+
+- **配色为什么不改 `addl-print.css`**：那份是数学语文共用基线（244 行，`--brand:#b4691f`、星标 `#c98a2a` 等原值散落各段），改一处就波及数学 12 册 121 处打印页观感。做法是另建 `web/templates/addl-print-chn.css`，`build_addl_print.py` 里 `if subject == "chn": css += read(TPL/"addl-print-chn.css")` 追加进 `<style>`——语文皮肤只语文加载，数学产物一字节不变。
+- **配色对齐节页 token**（节页 `section_page.css` :root 与语文共用同一份）：底 `#f6f6f8`（`--paper`）、纸白 `#fff`、主色 `#0b63b6`（`--blue`）、方法条 `#f5f9fc` + 蓝左边框（`--tip-soft` 系）、田字格 `#d3b9b9` 淡红（保留描红语义，只降暖度）、易错点 `#fbf4e4` + `#efdfb4`（`--warm-soft`/`--warm-tag`，全页唯一暖色）、笔记格线/答案横线 `#b9d3e6`/`#e9f1f9`（`--tip-line` 系）、答案字 `#1f5d52` 绿墨（`--green-ink`）、星标 `#3f6d8f`。正文仍楷体（练习纸是给孩子写的），标题/按钮/目录换雅黑——层级靠字体不靠换色系。
+- **双视图形态**：封面目录加一行 `.toc-head`（左「目录 · 共 N 讲 · M 节」，右两枚页签「按讲（全量）」「按课」，`aria-pressed` 标当前），下面两套容器 `.toc-all`（原一讲一行）与 `.toc-sec`（一节一段流式：课名加粗 → 第 A–B 页 → 这一课几讲，讲号靛蓝、讲名虚线下划线可点）。状态落 `<body>` 的 `view-all`/`view-sec`，支持 `?v=sec`；顶部胶囊条 `renderBarToc()` 跟着切（按讲=每讲一枚，按课=「课名 + 讲数」一枚，点第一节讲）；`@media print` 只印当前那套，不会两套叠印。
+- **分组判据**：`build_addl_print.py` 加 `PR` 正则 + `sec_rows(book)`（读 `data/sections/<book>.json` 各节 `meta` 的「第 A–B 页」）+ `sec_of(t, rows)`（讲的首个 `anchor[].page` 落哪个区间 + 课文名前缀消歧），与 D-640 组卡落节同一判据；每讲写 `sec_no/sec_title/sec_pages`。12 册结果 **225 讲 → 189 节组**，与组卡落节数逐册一致（g1a 11→6、g1b 14→11、g2a 14→13、g2b 14→12、g3a 23→19、g3b 21→18、g4a 24→18、g4b 22→20、g5a 22→19、g5b 20→19、g6a 22→19、g6b 18→15）。
+- **按课为什么按教材页排**：初版按讲顺序聚组，一年级上册排成「秋天 → 比尾巴 → 语文园地六 → 语文园地七 → 语文园地一 → 小小的船」，与教材翻页顺序相反；改为按 `sec_pages` 首个页码升序（`pnum()`），顺序回到 1.r(15) → 5.1(60) → 6.r(80) → 7.1(85) → 7.r(90) → 8.1(95)。
+- **落单讲**：初版既建了一个空标题组（讲无 sec 时键相同、出现在中间）又另 push 一个「未挂课文」组，页面上多出一枚只有「1」的胶囊；改为分组后再把该组从原位摘出、置末尾并固定组名「未挂课文」，讲数仍计 1，只有 g4a 第五讲（教材无对应页）走这条。
+- **入口链路**：组卡卡头「整册练习纸」保持裸 `addl-print.html`（默认按讲全量，从头看）；组卡每讲链接由 `#id` 改为 `?v=sec#id`——`section_page.py` 的 `addl_group()` 先 `partition('#')` 拆出基名过 `_safe_internal_src`，再拼 `?v=sec` 与 fragment；12 册 224 讲链接全部改成该形式（225 讲减去 g4a 未落节那一讲）。顶栏 sticky 高 99px，故加 `.lec{scroll-margin-top:106px}`，否则从组卡点进来标题被压在条下（实测 targetTop 106 > barBottom 99）。
+- **CSS 两处选择器坑**：① 共享基线的 `.cover .toc div{display:flex;…;border-bottom:1px dotted}` 特异性 (0,2,1) 压住 `.toc-sec .sec`(0,2,0)，按课每行被重新拆成列、讲名落成浏览器默认蓝下划线；② 提高特异性时写成 `.cover .toc .toc-sec …` 三段后代 **不命中**——`.toc-sec` 元素自身就带 `.toc`，不是它的子元素；必须 `.cover .toc.toc-sec …` 复合类 (0,3,0)。皮肤里 11 处规则统一为后者。
+- **无 sec 数据的册不受影响**：`bySec` 为空（数学册）时不插 `.toc-head`、不建 `.toc-sec`，页面结构与导语、目录行都与改前一致。
+- **验收**：12 册 `build_addl_print.py` 重建（静态校验每册讲数/节组/皮肤/双视图标记齐全，合计 189 节组）；Playwright + 本地 http 实测 g1a `?v=sec`（6 组、封面高 1123）、g4a `?v=sec`（19 组含「未挂课文」，严格教材页顺序）、g1a `?v=sec#addl-g1a-03`（视图 view-sec、标题顶 106、条底 99）、g1a 默认视图（toc-all block / toc-sec none、11 枚讲胶囊）；Edge/Playwright 截图核对两视图封面与题页（方法条浅蓝、田字格淡红、楷体题干）；`section_page.py` 重建 12 册后全站扫描 **3135 页 / 157974 链接 / 0 失效**。
+- **文档**：新增 `docs/addl-print-page.md`（配色对照表、双视图机制、三条入口链路、重建命令、选择器坑与已知溢出）；12 册 `docs/addl-chn-<book>.md` 各追加「打印页两种看法」小节 + 该册「节页 ↔ 教材页 ↔ 这一课的讲」表（节组数按册）。
+- **未做/已知**：20 讲以上的册（g3a 23、g3b 21、g4a 24、g4b/g5a/g6a 22）封面目录在 A4 可用高内装不下，两种看法都会印到第二页——非本轮引入，打印样式只把按课目录行距与字号压紧一档；数学 12 册 addl 页未按新模板重建（视觉不变，产物字节会变），留待数学线统一时再跑。
