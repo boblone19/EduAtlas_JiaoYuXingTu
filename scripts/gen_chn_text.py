@@ -821,10 +821,15 @@ def poem_marks(rows):
     return rows
 
 
-def _table_cells(ln):
-    """一行里的几个单元格：run 之间空白 ≥1.2 字宽就断开（表格列距最窄的约 1.5 字宽）。"""
+def _split_cells(ln):
+    """一行按 run 之间的空白拆格（≥1.2 字宽断开）：不设「至少 3 格」的门槛。
+
+    `_table_cells` 是「这行像不像一排格子」的判据，2 格的行走不到那里；但**表格区域里
+    2 格的行**照样要按列归位——一上 9.3 笔画名称表的「撇｜横折折」两格行就是被老写法
+    退回「整行一格」，才拼出「撇横折折」这种看着像 run 粘连的假格子。
+    """
     rs = sorted(ln["runs"], key=lambda r: r.get("x", 0.0))
-    if len(rs) < 3:
+    if not rs:
         return []
     ss = [r.get("s") or 0.0 for r in rs if r.get("s")]
     cw = (sum(ss) / len(ss) * 1.25) if ss else 0.024
@@ -841,12 +846,20 @@ def _table_cells(ln):
     return out
 
 
+def _table_cells(ln):
+    """一行里的几个单元格：run 之间空白 ≥1.2 字宽就断开（表格列距最窄的约 1.5 字宽）。"""
+    if len(ln["runs"]) < 3:
+        return []
+    c = _split_cells(ln)
+    return c if len(c) >= 3 else []
+
+
 TABLE_PUNCT = re.compile(r"[，。！？（）()]")
 
 
 def _row_cells(ln):
-    """一行拆成 [(起点 x, 文字)]：run 之间空白 ≥1.2 字宽就断开（表格列距最窄约 1.5 字宽）。"""
-    c = _table_cells(ln)
+    """一行拆成 [(起点 x, 文字)]，不要求 ≥3 格（表格区域里 2 格的行也要按列归位）。"""
+    c = _split_cells(ln)
     if c:
         return c
     t = "".join(r.get("t") or "" for r in ln.get("runs") or []).strip()
@@ -1587,12 +1600,15 @@ def tidy_sec(blocks, marks=frozenset()):
     for b in out:
         # 同一页上挨着的两条生字行是同一张表排不下换的行；跨页的就不是了
         # （一下《春夏秋冬》第 2 页的「春风吹 夏雨落……」会被并进第 3 页的识字表）。
-        # 词表行不接：三上园地一那两行成语各是一个整齐的词条行，接起来就读成
-        # 「…提心吊胆面红耳赤…」一句，词条之间连个分隔都没有。
+        # **词表行一律不接**（D-103 之后仍会出事）：三上园地一那两行成语各是一串整齐
+        # 词条，接起来读成「…提心吊胆面红耳赤…」一句；更糟的是紧跟词表的本课生字条，
+        # 去重时会把词表里已有的字当成重复吃掉，尾巴留一串碎字
+        # （二下 3.r「…津酸溜辣乎喷辣辣　乎乎」、五上 7.r「…湘粤蜀沪滇赣闽陕窑皖」）。
+        # 原先那条 `is_glyph_sheet` 分支会把「生字条 + 词表」强行并上，现在去掉：
+        # 生字条与生字条本来就都不是词表，走下面那条判断照样接得上。
         if (merged and b["kind"] == "glyph" and merged[-1]["kind"] == "glyph"
                 and b.get("page") == merged[-1].get("page")
-                and (is_glyph_sheet(b, marks) or is_glyph_sheet(merged[-1], marks)
-                     or not word_list_items(b, 3) and not word_list_items(merged[-1], 3))):
+                and not word_list_items(b, 3) and not word_list_items(merged[-1], 3)):
             seen = {s for s, _ in merged[-1]["segs"]}
             add = [[s, p] for s, p in b["segs"] if s not in seen]
             merged[-1]["segs"] += add
@@ -1645,6 +1661,8 @@ def keep_seps(b):
     一律清空格，四条词就粘成「白色雪白米白奶白」一句；所以这里按「行本身是不是
     一串等长词条」放行：≥3 条、都不过 5 字、八成以上是两字以上。
     """
+    if b.get("keep_fw"):
+        return True  # 整块自己定的词条分隔（笔画名称表：一行的四条可能都是单字）
     if b.get("kind") not in ("note", "terms"):
         return False
     t = b.get("t") or ""
@@ -1712,6 +1730,56 @@ def tidy_section(blocks, marks=frozenset()):
     return [b for b in blocks if b["kind"] != "note" or b.get("keep")] + notes
 
 
+STROKE_VOCAB = set("横竖撇点捺提折钩弯斜卧")
+
+
+def stroke_names(pg):
+    """笔画名称表（一上 9.3）→ 一页报里能读的「笔画名称」列表；不是这种页返回 None。
+
+    这一页看着像张六列表，其实**只有「名称」一列是字**：左右两张小表里的「笔画」格子是
+    画笔画的形状、「例字」格子也印成图形，文本层里根本没有那些字。按行读出来的
+    `撇`（左表名称位）+ `横折折`（右表名称位）就成了「撇横折折」这种假合并，
+    怎么切都不对——不是 run 粘在一起，是中间那两列没有文字。
+
+    能做的、也够用的是：把左右两栏的「名称」按印刷顺序抽出来，按 4 条一行排成词表；
+    笔画形状与例字留给同页的「对照教材原页」。判据卡得很死，认错就等于丢一页正文：
+      · 表头一行里同时有「笔画」「名称」（偏旁名称表是「偏旁」，不进来）；
+      · 表头以下 ≥8 行，每行至少两个格子；
+      · 名称格只用「横竖撇点捺提折钩弯斜卧」这些字，长度 1–4；
+      · 整页除表头外都是这种行（有别的正文就不动）。
+    """
+    lns = [ln for ln in page_lines(pg) if ln.get("runs")]
+    if len(lns) < 9:
+        return None
+    head = _row_cells(lns[0])
+    heads = [re.sub(r"\s", "", c[1]) for c in head]
+    if "笔画" not in heads or "名称" not in heads:
+        return None
+    name_x = [c[0] for c in head if re.sub(r"\s", "", c[1]) == "名称"]
+    if len(name_x) != 2:
+        return None
+    left, right = [], []
+    for ln in lns[1:]:
+        cs = _row_cells(ln)
+        if not cs:
+            return None
+        got = 0
+        for cx0, bucket in ((name_x[0], left), (name_x[1], right)):
+            near = [(abs(cx - cx0), re.sub(r"\s", "", t)) for cx, t in cs if abs(cx - cx0) <= 0.045]
+            if not near:
+                continue
+            t = min(near)[1]
+            if not t or len(t) > 6 or not set(t) <= STROKE_VOCAB:
+                return None
+            bucket.append(t)
+            got += 1
+        if not got:
+            return None
+    if len(left) < 8 or len(right) < 8:
+        return None
+    return left + right
+
+
 def build_section(sec, pages, ren_order=(), marks=(), mode=""):
     blocks, used = [], []
     for n in section_pages(sec):
@@ -1719,6 +1787,19 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
         if not pg:
             continue
         used.append(n)
+        names = stroke_names(pg)
+        if names:
+            for i in range(0, len(names), 4):
+                part = names[i:i + 4]
+                segs = []
+                for j, nm in enumerate(part):
+                    if j:
+                        segs.append(["\u3000", None])
+                    segs.append([nm, None])
+                blocks.append({"kind": "terms", "t": "\u3000".join(part), "segs": segs,
+                               "keep_fw": True, "page": n,
+                               "y": round(0.1 + i * 0.01, 3)})
+            continue
         rows = [line_obj(ln) for ln in table_marks(page_lines(pg))]
         rows = [r for r in rows if r["t"].strip()]
         body = [r for r in rows if r["kind"] == "body"]
