@@ -820,8 +820,45 @@ div.i3d input[type=range]{width:86%;max-width:300px;display:block;margin:4px aut
 <div class="box think side"><div class="tag">?</div>
 <p>∠<i>AOB</i>的大小与点<i>O</i>在<i>l</i>上的位置有关吗？为什么？</p>
 </div>
-<figure class="fig"><img src="img/s863-23.svg" style="width:214px" alt="教材插图"></figure>
-<p class="figcap">图 8.6-23</p>
+<div class="i3d i3d-863"><figure class="i3d-f"><svg viewBox="0 0 480 320" width="480" height="320" role="img" aria-label="二面角的半平面绕棱转动，平面角随二面角一起变化"><polygon points="108.2,250.0 371.8,250.0 311.0,294.2 47.5,294.2" fill="#dceaf7" fill-opacity="0.72" stroke="#7fb6e0" stroke-width="1.5" stroke-linejoin="round"/><polygon id="i863-beta" points="108.2,250.0 371.8,250.0 371.8,139.5 108.2,139.5" fill="#fbe3e8" fill-opacity="0.72" stroke="#d07d92" stroke-width="1.5" stroke-linejoin="round"/><line x1="108.2" y1="250.0" x2="371.8" y2="250.0" stroke="#2b2b33" stroke-width="2.6" stroke-linecap="round"/><line x1="240.0" y1="250.0" x2="179.2" y2="294.2" stroke="#0b63b6" stroke-width="2.2" stroke-linecap="round"/><line id="i863-ob" x1="240.0" y1="250.0" x2="240.0" y2="139.5" stroke="#c2185b" stroke-width="2.2" stroke-linecap="round"/><line x1="167.8" y1="250.0" x2="124.0" y2="281.8" stroke="#9a9aa2" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round"/><line id="i863-ob2" x1="167.8" y1="250.0" x2="167.8" y2="170.4" stroke="#9a9aa2" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round"/><path id="i863-arc" d="M220.4 264.3L220.4 261.9L220.5 259.5L220.7 257.0L221.0 254.6L221.4 252.0L221.9 249.5L222.4 247.0L223.0 244.5L223.7 242.0L224.4 239.6L225.2 237.2L226.1 234.9L227.1 232.6L228.0 230.4L229.1 228.3L230.2 226.2L231.3 224.3L232.5 222.5L233.7 220.8L234.9 219.2L236.2 217.8L237.4 216.5L238.7 215.3L240.0 214.3" fill="none" stroke="#3a3a44" stroke-width="1.7"/><path id="i863-arc2" d="M155.6 258.8L155.6 257.4L155.7 255.9L155.8 254.4L156.0 252.8L156.2 251.3L156.5 249.7L156.8 248.2L157.2 246.6L157.6 245.1L158.1 243.6L158.6 242.1L159.2 240.6L159.7 239.2L160.4 237.8L161.0 236.5L161.7 235.3L162.4 234.1L163.1 233.0L163.8 231.9L164.6 230.9L165.4 230.0L166.2 229.2L167.0 228.5L167.8 227.9" fill="none" stroke="#9a9aa2" stroke-width="1.4"/><circle cx="240.0" cy="250.0" r="3.2" fill="#2b2b33"/><circle cx="167.8" cy="250.0" r="2.6" fill="#9a9aa2"/><text font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#2b2b33" x="292.8" y="288.3">α</text><text id="i863-lab-b" font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#2b2b33" x="338.6" y="175.4">β</text><text font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#2b2b33" x="377.8" y="246.0">l</text><text font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#2b2b33" x="224.0" y="264.0">O</text><text font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#2b2b33" x="145.8" y="264.0">O′</text><text font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#2b2b33" x="186.2" y="308.2">A</text><text id="i863-lab-c" font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#2b2b33" x="248.0" y="143.5">B</text></svg><p class="i3d-read" id="i863-read">二面角 α-l-β = 90°，平面角 ∠AOB = 90°（直二面角：α⊥β）</p><input type="range" id="i863-r" min="0" max="180" value="90" step="1" aria-label="二面角的张开角度"><p class="i3d-tip">拖动滑杆：半平面 β 绕棱 l 转动，二面角与 ∠AOB 一起变；棱上 O′ 处的虚线量出来是同一个角</p></figure><p class="figcap" style="text-indent:0">图 8.6-23</p></div>
+<script>
+(function(){
+  var S=85,OX=240,OY=250,KX=0.55,KY=0.40,R=1.30,HX=1.55,O2=-0.85;
+  function pr(x,y,z){return [OX+S*(x+KX*z),OY-S*(y+KY*z)];}
+  function el(i){return document.getElementById(i);}
+  function pts(a){var s='',i,q;
+    for(i=0;i<a.length;i++){q=pr(a[i][0],a[i][1],a[i][2]);
+      s+=(i?' ':'')+q[0].toFixed(1)+','+q[1].toFixed(1);}return s;}
+  function arc(deg,rad,ox){var t=deg*Math.PI/180,d='',i,a,q;
+    for(i=0;i<=24;i++){a=t*i/24;q=pr(ox,rad*Math.sin(a),-rad*Math.cos(a));
+      d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1);}return d;}
+  function setSeg(i,p,q){var e=el(i);if(!e)return;var a=pr(p[0],p[1],p[2]),b=pr(q[0],q[1],q[2]);
+    e.setAttribute('x1',a[0].toFixed(1));e.setAttribute('y1',a[1].toFixed(1));
+    e.setAttribute('x2',b[0].toFixed(1));e.setAttribute('y2',b[1].toFixed(1));}
+  function draw(deg){
+    var t=deg*Math.PI/180,y=R*Math.sin(t),z=-R*Math.cos(t),e,q,d;
+    e=el('i863-beta');
+    if(e)e.setAttribute('points',pts([[-HX,0,0],[HX,0,0],[HX,y,z],[-HX,y,z]]));
+    setSeg('i863-ob',[0,0,0],[0,y,z]);
+    setSeg('i863-ob2',[O2,0,0],[O2,0.72*y,0.72*z]);
+    e=el('i863-arc');if(e)e.setAttribute('d',arc(deg,0.42,0));
+    e=el('i863-arc2');if(e)e.setAttribute('d',arc(deg,0.26,O2));
+    e=el('i863-lab-b');
+    if(e){q=pr(1.16,0.72*y,0.72*z);e.setAttribute('x',q[0].toFixed(1));
+      e.setAttribute('y',(q[1]+5).toFixed(1));}
+    e=el('i863-lab-c');
+    if(e){q=pr(0,y,z);e.setAttribute('x',(q[0]+8).toFixed(1));
+      e.setAttribute('y',(q[1]+4).toFixed(1));}
+    e=el('i863-read');
+    if(e){d=Math.round(deg);
+      e.textContent='二面角 α-l-β = '+d+'°，平面角 ∠AOB = '+d+'°'+
+        (Math.abs(deg-90)<0.5?'（直二面角：α⊥β）':'');}
+  }
+  var s=el('i863-r');
+  if(s){s.addEventListener('input',function(){draw(+this.value);});draw(+s.value);}
+})();
+</script>
+
 <p>二面角的大小可以用它的平面角来度量，二面角的平面角是多少度，就说这个二面角是多少度．平面角是直角的二面角叫做<b class="kw">直二面角</b>．二面角的平面角α的取值范围是0°≤α≤180°．</p>
 <div class="box observe"><div class="tag">观察</div>
 <p>教室相邻的两个墙面与地面可以构成几个二面角？分别指出构成这些二面角的面、棱、平面角及其度数．</p>

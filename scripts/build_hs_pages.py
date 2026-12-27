@@ -360,6 +360,260 @@ _JS311 = """
 </script>
 """
 
+# ── 可动示意图（D-624）：图 8.6-23 二面角的平面角 ──────────────────────────────
+# 教材在这个位置放了一个思考框：「∠AOB 的大小与点 O 在 l 上的位置有关吗？」静态图
+# 只给了一帧，学生只能记住「无关」。这里让半平面 β 绕棱转动（0°–180°），平面角随动、
+# 读数同步；棱上另画一个 O′ 用虚线量同一个角，两个位置的角一样大——
+# 视角：α 朝观察者（-z），所以 θ=0 时 β 与 α 合上、θ=90 竖直、θ=180 翻到另一侧共面。
+_863HX, _863R = 1.55, 1.30            # 半平面的半宽、沿棱外伸的长度
+_863T0 = 90.0                         # 默认 90°（直二面角）
+_863S, _863OX, _863OY = 85.0, 240.0, 250.0
+_863KX, _863KY = 0.55, 0.40
+_863_EDGE = 'stroke="#2b2b33" stroke-width="2.6" stroke-linecap="round"'
+_863_ALPHA = ('fill="#dceaf7" fill-opacity="0.72" stroke="#7fb6e0" '
+              'stroke-width="1.5" stroke-linejoin="round"')
+_863_BETA = ('fill="#fbe3e8" fill-opacity="0.72" stroke="#d07d92" '
+             'stroke-width="1.5" stroke-linejoin="round"')
+_863_OA = 'stroke="#0b63b6" stroke-width="2.2" stroke-linecap="round"'
+_863_DASH = ('stroke="#9a9aa2" stroke-width="1.4" stroke-dasharray="5 4"'
+             ' stroke-linecap="round"')
+_863_ARC = 'fill="none" stroke="#3a3a44" stroke-width="1.7"'
+_863_ARC2 = 'fill="none" stroke="#9a9aa2" stroke-width="1.4"'
+_863_IT = 'font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#2b2b33"'
+
+
+def _p863(x, y, z):
+    return (_863OX + _863S * (x + _863KX * z), _863OY - _863S * (y + _863KY * z))
+
+
+def _poly863(pts):
+    return " ".join("%.1f,%.1f" % _p863(*q) for q in pts)
+
+
+def _beta863(deg):
+    """半平面 β 的四边形：绕棱（x 轴）转 deg 度，从与 α 共面转到竖直、再到另一侧共面。"""
+    t = math.radians(deg)
+    y, z = _863R * math.sin(t), -_863R * math.cos(t)
+    return [(-_863HX, 0.0, 0.0), (_863HX, 0.0, 0.0),
+            (_863HX, y, z), (-_863HX, y, z)]
+
+
+def _arc863(deg, rad, ox=0.0, n=24):
+    """A-O-B 的圆弧：在垂直于棱的平面内，从 α 方向 (0,0,-1) 扫到 β 方向。"""
+    t = math.radians(deg)
+    out = []
+    for i in range(n + 1):
+        a = t * i / n
+        out.append(_p863(ox, rad * math.sin(a), -rad * math.cos(a)))
+    return "M" + "L".join("%.1f %.1f" % q for q in out)
+
+
+def fig863():
+    """图 8.6-23：拖动滑杆，半平面 β 绕棱转动，二面角与平面角一起变。"""
+    t = math.radians(_863T0)
+    by, bz = _863R * math.sin(t), -_863R * math.cos(t)
+    r2 = _863R * 0.72                     # O′ 那组的射线短一点，别和 OA/OB 撞在一起
+    o2x = -0.85
+    b2y, b2z = r2 * math.sin(t), -r2 * math.cos(t)
+    d = int(round(_863T0))
+    read = "二面角 α-l-β = %d°，平面角 ∠AOB = %d°%s" % (
+        d, d, "（直二面角：α⊥β）" if abs(_863T0 - 90) < 0.5 else "")
+    h = [
+        '<div class="i3d i3d-863">',
+        '<figure class="i3d-f">',
+        '<svg viewBox="0 0 480 320" width="480" height="320" role="img" '
+        'aria-label="二面角的半平面绕棱转动，平面角随二面角一起变化">',
+        # α 半平面（朝观察者，屏幕下方）
+        '<polygon points="%s" %s/>' % (_poly863(
+            [(-_863HX, 0.0, 0.0), (_863HX, 0.0, 0.0),
+             (_863HX, 0.0, -_863R), (-_863HX, 0.0, -_863R)]), _863_ALPHA),
+        # β 半平面（随滑杆转）
+        '<polygon id="i863-beta" points="%s" %s/>' % (_poly863(_beta863(_863T0)), _863_BETA),
+        # 棱 l
+        '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" %s/>'
+        % (_p863(-_863HX, 0, 0) + _p863(_863HX, 0, 0) + (_863_EDGE,)),
+        # O 处的两条射线
+        '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" %s/>'
+        % (_p863(0, 0, 0) + _p863(0, 0, -_863R) + (_863_OA,)),
+        '<line id="i863-ob" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" '
+        'stroke="#c2185b" stroke-width="2.2" stroke-linecap="round"/>'
+        % (_p863(0, 0, 0) + _p863(0, by, bz)),
+        # O′ 处的两组虚线（同一个角，长度短一点）
+        '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" %s/>'
+        % (_p863(o2x, 0, 0) + _p863(o2x, 0, -r2) + (_863_DASH,)),
+        '<line id="i863-ob2" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" %s/>'
+        % (_p863(o2x, 0, 0) + _p863(o2x, b2y, b2z) + (_863_DASH,)),
+        # 两处弧
+        '<path id="i863-arc" d="%s" %s/>' % (_arc863(_863T0, 0.42), _863_ARC),
+        '<path id="i863-arc2" d="%s" %s/>' % (_arc863(_863T0, 0.26, o2x), _863_ARC2),
+        # 点名
+        '<circle cx="%.1f" cy="%.1f" r="3.2" fill="#2b2b33"/>' % _p863(0, 0, 0),
+        '<circle cx="%.1f" cy="%.1f" r="2.6" fill="#9a9aa2"/>' % _p863(o2x, 0, 0),
+        '<text %s x="%.1f" y="%.1f">α</text>' % (_863_IT, _p863(1.16, 0, -0.98)[0],
+                                                  _p863(1.16, 0, -0.98)[1] + 5),
+        '<text id="i863-lab-b" %s x="%.1f" y="%.1f">β</text>'
+        % (_863_IT, _p863(1.16, by * 0.72, bz * 0.72)[0], _p863(1.16, by * 0.72, bz * 0.72)[1] + 5),
+        '<text %s x="%.1f" y="%.1f">l</text>' % (_863_IT, _p863(_863HX, 0, 0)[0] + 6,
+                                                  _p863(_863HX, 0, 0)[1] - 4),
+        '<text %s x="%.1f" y="%.1f">O</text>' % (_863_IT, _p863(0, 0, 0)[0] - 16,
+                                                  _p863(0, 0, 0)[1] + 14),
+        '<text %s x="%.1f" y="%.1f">O′</text>' % (_863_IT, _p863(o2x, 0, 0)[0] - 22,
+                                                   _p863(o2x, 0, 0)[1] + 14),
+        '<text %s x="%.1f" y="%.1f">A</text>' % (_863_IT, _p863(0, 0, -_863R)[0] + 7,
+                                                  _p863(0, 0, -_863R)[1] + 14),
+        '<text id="i863-lab-c" %s x="%.1f" y="%.1f">B</text>'
+        % (_863_IT, _p863(0, by, bz)[0] + 8, _p863(0, by, bz)[1] + 4),
+        "</svg>",
+        '<p class="i3d-read" id="i863-read">%s</p>' % read,
+        '<input type="range" id="i863-r" min="0" max="180" value="%d" step="1" '
+        'aria-label="二面角的张开角度">' % int(_863T0),
+        '<p class="i3d-tip">拖动滑杆：半平面 β 绕棱 l 转动，二面角与 ∠AOB 一起变；'
+        '棱上 O′ 处的虚线量出来是同一个角</p>',
+        "</figure>",
+        '<p class="figcap" style="text-indent:0">图 8.6-23</p>',
+        "</div>",
+    ]
+    return "".join(h) + _JS863
+
+
+_JS863 = """
+<script>
+(function(){
+  var S=85,OX=240,OY=250,KX=0.55,KY=0.40,R=1.30,HX=1.55,O2=-0.85;
+  function pr(x,y,z){return [OX+S*(x+KX*z),OY-S*(y+KY*z)];}
+  function el(i){return document.getElementById(i);}
+  function pts(a){var s='',i,q;
+    for(i=0;i<a.length;i++){q=pr(a[i][0],a[i][1],a[i][2]);
+      s+=(i?' ':'')+q[0].toFixed(1)+','+q[1].toFixed(1);}return s;}
+  function arc(deg,rad,ox){var t=deg*Math.PI/180,d='',i,a,q;
+    for(i=0;i<=24;i++){a=t*i/24;q=pr(ox,rad*Math.sin(a),-rad*Math.cos(a));
+      d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1);}return d;}
+  function setSeg(i,p,q){var e=el(i);if(!e)return;var a=pr(p[0],p[1],p[2]),b=pr(q[0],q[1],q[2]);
+    e.setAttribute('x1',a[0].toFixed(1));e.setAttribute('y1',a[1].toFixed(1));
+    e.setAttribute('x2',b[0].toFixed(1));e.setAttribute('y2',b[1].toFixed(1));}
+  function draw(deg){
+    var t=deg*Math.PI/180,y=R*Math.sin(t),z=-R*Math.cos(t),e,q,d;
+    e=el('i863-beta');
+    if(e)e.setAttribute('points',pts([[-HX,0,0],[HX,0,0],[HX,y,z],[-HX,y,z]]));
+    setSeg('i863-ob',[0,0,0],[0,y,z]);
+    setSeg('i863-ob2',[O2,0,0],[O2,0.72*y,0.72*z]);
+    e=el('i863-arc');if(e)e.setAttribute('d',arc(deg,0.42,0));
+    e=el('i863-arc2');if(e)e.setAttribute('d',arc(deg,0.26,O2));
+    e=el('i863-lab-b');
+    if(e){q=pr(1.16,0.72*y,0.72*z);e.setAttribute('x',q[0].toFixed(1));
+      e.setAttribute('y',(q[1]+5).toFixed(1));}
+    e=el('i863-lab-c');
+    if(e){q=pr(0,y,z);e.setAttribute('x',(q[0]+8).toFixed(1));
+      e.setAttribute('y',(q[1]+4).toFixed(1));}
+    e=el('i863-read');
+    if(e){d=Math.round(deg);
+      e.textContent='二面角 α-l-β = '+d+'°，平面角 ∠AOB = '+d+'°'+
+        (Math.abs(deg-90)<0.5?'（直二面角：α⊥β）':'');}
+  }
+  var s=el('i863-r');
+  if(s){s.addEventListener('input',function(){draw(+this.value);});draw(+s.value);}
+})();
+</script>
+"""
+
+
+# ── 可动示意图（D-624）：图 8.6-2 异面直线所成的角 ────────────────────────────
+# 沿用教材原图的两格布局：左格 a、b 异面，右格过 O 作 a′∥a、b′∥b 并量出所成角。
+# 定义里「经过空间任一点 O」是关键，静态图只给了一个 O；这里让 O 沿竖直方向上下移动，
+# a′、b′ 一起平移、读数恒定 60.00°——「与 O 取在哪里无关」是看着它不动看出来的。
+_861_OX = 498.0                      # 右格里 O 的横坐标
+_861_OY_HI, _861_OY_LO = 86.0, 166.0  # O 的上下限（屏幕 y，越小越高）
+_861_OY0 = 108.0                     # 默认位置，贴近原图
+_861_AX0, _861_AX1 = 437.0, 566.0    # a′ 的两端
+_861_BH, _861_BV = 38.0, 66.0        # b′ 的半长：水平 38、竖直 66 ⇒ 与 a′ 恰成 60°
+_861_IT = ('font-family="Times New Roman,serif" font-style="italic" font-size="27" '
+           'fill="#111"')
+
+
+def fig861():
+    """图 8.6-2：拖动滑杆，O 升降、a′、b′ 一起平移，所成角始终 60°。"""
+    oy = _861_OY0
+    v = int(round((_861_OY_LO - oy) / (_861_OY_LO - _861_OY_HI) * 100))
+    ox = _861_OX
+    bx0, by0 = ox - _861_BH, oy + _861_BV
+    bx1, by1 = ox + _861_BH, oy - _861_BV
+    a_pts = []
+    for i in range(25):
+        a = math.pi / 3.0 * i / 24.0
+        a_pts.append((ox + 40.0 * math.cos(a), oy - 40.0 * math.sin(a)))
+    arc = "M" + "L".join("%.1f %.1f" % q for q in a_pts)
+    h = [
+        '<div class="i3d i3d-861">',
+        '<figure class="i3d-f">',
+        '<svg viewBox="0 0 602 246" width="602" height="246" role="img" '
+        'aria-label="左格 a 与 b 异面，右格过 O 作 a′、b′，点 O 升降时所成角不变">',
+        # ── 左格：a、b 两条异面直线（平面 α 内的 a 与穿过 α 的 b）
+        '<polygon points="105.0,76.0 350.0,74.0 250.0,174.0 4.0,174.0" fill="none" '
+        'stroke="#1a1a1a" stroke-width="2.6" stroke-linejoin="round"/>',
+        '<line x1="108.0" y1="139.0" x2="229.0" y2="138.0" stroke="#1a1a1a" stroke-width="2.6"/>',
+        '<line x1="163.0" y1="8.0" x2="187.0" y2="108.0" stroke="#e6007e" stroke-width="3.0"/>',
+        '<text %s x="58" y="152">α</text>' % _861_IT,
+        '<text %s x="171" y="36">b</text>' % _861_IT,
+        '<text %s x="243" y="140">a</text>' % _861_IT,
+        # ── 右格：过 O 的 a′、b′（随滑杆平移）
+        '<line id="i861-ap" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#1a1a1a" '
+        'stroke-width="2.6"/>' % (_861_AX0, oy, _861_AX1, oy),
+        '<line id="i861-bp" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#e6007e" '
+        'stroke-width="3.0"/>' % (bx0, by0, bx1, by1),
+        '<path id="i861-arc" d="%s" fill="none" stroke="#00a0e9" stroke-width="2.4" '
+        'stroke-linejoin="round"/>' % arc,
+        '<circle id="i861-dot" cx="%.1f" cy="%.1f" r="4.0" fill="#111"/>' % (ox, oy),
+        '<text id="i861-labb" %s x="%.1f" y="%.1f" text-anchor="start">b′</text>'
+        % (_861_IT, bx1 + 10, by1 - 6),
+        '<text id="i861-laba" %s x="%.1f" y="%.1f" text-anchor="start">a′</text>'
+        % (_861_IT, _861_AX1 + 6, oy + 9),
+        '<text id="i861-labo" %s x="%.1f" y="%.1f" text-anchor="end">O</text>'
+        % (_861_IT, ox - 12, oy + 26),
+        "</svg>",
+        '<p class="i3d-read" id="i861-read">a′ 与 b′ 所成角 = 60.00°</p>',
+        '<input type="range" id="i861-r" min="0" max="100" value="%d" step="1" '
+        'aria-label="点 O 在竖直方向上的位置">' % v,
+        '<p class="i3d-tip">拖动滑杆：点 O 升降，a′、b′ 一起平移，所成角始终是 60°</p>',
+        "</figure>",
+        '<p class="figcap" style="text-indent:0">图 8.6-2</p>',
+        "</div>",
+    ]
+    return "".join(h) + _JS861
+
+
+_JS861 = """
+<script>
+(function(){
+  var OX=498,HI=86,LO=166,AX0=437,AX1=566,BH=38,BV=66;
+  function el(i){return document.getElementById(i);}
+  function oy(v){return LO-(LO-HI)*v/100;}
+  function arc(o){var d='',i,a,x,y;
+    for(i=0;i<=24;i++){a=Math.PI/3*i/24;
+      x=OX+40*Math.cos(a);y=o-40*Math.sin(a);
+      d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);}return d;}
+  function draw(v){
+    var o=oy(v),e;
+    e=el('i861-ap');
+    if(e){e.setAttribute('y1',o.toFixed(1));e.setAttribute('y2',o.toFixed(1));}
+    e=el('i861-bp');
+    if(e){e.setAttribute('x1',(OX-BH).toFixed(1));e.setAttribute('y1',(o+BV).toFixed(1));
+      e.setAttribute('x2',(OX+BH).toFixed(1));e.setAttribute('y2',(o-BV).toFixed(1));}
+    e=el('i861-arc');if(e)e.setAttribute('d',arc(o));
+    e=el('i861-dot');
+    if(e){e.setAttribute('cx',OX.toFixed(1));e.setAttribute('cy',o.toFixed(1));}
+    e=el('i861-labo');
+    if(e){e.setAttribute('x',(OX-12).toFixed(1));e.setAttribute('y',(o+26).toFixed(1));}
+    e=el('i861-laba');
+    if(e){e.setAttribute('y',(o+9).toFixed(1));}
+    e=el('i861-labb');
+    if(e){e.setAttribute('y',(o-BV-6).toFixed(1));}
+  }
+  var s=el('i861-r');
+  if(s){s.addEventListener('input',function(){draw(+this.value);});draw(+s.value);}
+})();
+</script>
+"""
+
 # ── A 类图换 SVG ────────────────────────────────────────────────────────────
 # 键 = fig_html 里的裁图名（页面 img 的 src 就是它），值 = 同目录下的 SVG。
 # 表里命中就不裁 PDF 位图，直接发 SVG：viewBox 与换下来的位图同尺寸、显示宽度仍由
@@ -6680,7 +6934,9 @@ def _reshape_861(blocks):
     para(f"如图8.6-2，已知两条异面直线{it('a')}，{it('b')}，经过空间任一点{it('O')}分别"
          f"作直线{it('a′')}∥{it('a')}，{it('b′')}∥{it('b')}，我们把直线{it('a′')}与"
          f"{it('b′')}所成的角叫做异面直线{it('a')}与{it('b')}所成的角（或夹角）．")
-    band(153, 110, 676, 340, 759, "s86-2.svg", "图 8.6-2")
+    # 原为 band(153,110,676,340,759,"s86-2.svg")：定义靠「经过空间任一点 O」立起来，
+    # 静态一帧看不出「O 换到哪里角都一样」，换成 fig861 的单滑杆可动件（D-624）。
+    out.append(fig861())
 
     # ── p154 ──────────────────────────────────────────────────────────────
     para(f"如果两条异面直线所成的角是直角，那么我们就说这两条异面直线互相垂直．直线"
@@ -7446,7 +7702,9 @@ def _reshape_863(blocks):
     box_open("think side", "?")
     para(f"∠{it('AOB')}的大小与点{it('O')}在{it('l')}上的位置有关吗？为什么？")
     box_close()
-    band(163, 148, 610, 280, 684, "s863-23.svg", "图 8.6-23", 240)
+    # 原为 band(163,148,610,280,684,"s863-23.svg",240)：思考框问「∠AOB 与 O 位置有关吗」，
+    # 静态图答不了，换成 fig863 的转动滑杆 + O′ 对照（D-624）。
+    out.append(fig863())
 
     para(f"二面角的大小可以用它的平面角来度量，二面角的平面角是多少度，就说这个二面角是多少度．"
          f"平面角是直角的二面角叫做<b class=\"kw\">直二面角</b>．二面角的平面角α的取值范围是"
