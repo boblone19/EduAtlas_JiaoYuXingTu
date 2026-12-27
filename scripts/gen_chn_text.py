@@ -283,9 +283,78 @@ def split_note_columns(lines):
     return out
 
 
+def _page_cols(pg):
+    """整页是不是双栏排版（附录识字表/写字表、园地里的表格与词表）：是则返回中缝 x。
+
+    判据只看「同一基线上有明显的跨栏空隙」：正文行的字距最大也就 0.02 上下，
+    栏与栏之间会空出 0.10 以上。空隙位置还得在各行之间对得上（方差 <0.04），
+    且这样的行要占全页一半以上 —— 免得把个别用全角空格撑开的行（「……　　　……」）
+    当成栏，把一句话劈成两段。
+    """
+    rows = pg["lines"]
+    if len(rows) < 8:
+        return None
+    gaps = []
+    for ln in rows:
+        rs = sorted(ln["runs"], key=lambda r: r["x"])
+        best, pos = 0.0, None
+        for a, b in zip(rs, rs[1:]):
+            g = b["x"] - (a["x"] + a.get("w", 0))
+            if g > best:
+                best, pos = g, (a["x"] + a.get("w", 0) + b["x"]) / 2
+        if best >= 0.10 and pos is not None:
+            gaps.append(pos)
+    if len(gaps) < 8 or len(gaps) < len(rows) * 0.5:
+        return None
+    ps = sorted(gaps)
+    cut = ps[len(ps) // 2]
+    # 少数行的空隙位置会飘（一上 p108 里「汉语拼音｜语文园地六」那行的小字基线差 0.003，
+    # 中缝算出来偏左 0.07），只要求七成的行对得上，其余各行交给 _split_cols 按 0.08 现切
+    close = [p for p in ps if abs(p - cut) <= 0.06]
+    if len(close) < len(ps) * 0.7:
+        return None
+    return cut
+
+
+def _split_cols(rows, cut):
+    """行内按跨栏空隙切成左右两段，各自成为一行，并打 _pc（0 左栏 / 1 右栏）。"""
+    out = []
+    for ln in rows:
+        rs = sorted(ln["runs"], key=lambda r: r["x"])
+        if not rs:
+            continue
+        segs, cur = [], [rs[0]]
+        for a, b in zip(rs, rs[1:]):
+            if b["x"] - (a["x"] + a.get("w", 0)) >= 0.08:
+                segs.append(cur)
+                cur = [b]
+            else:
+                cur.append(b)
+        segs.append(cur)
+        for sg in segs:
+            n = dict(ln)
+            n["runs"] = sg
+            n["x"] = min(r["x"] for r in sg)
+            n["w"] = max(r["x"] + r.get("w", 0) for r in sg) - n["x"]
+            n["y"] = min(r.get("y", ln.get("y", 0.0)) for r in sg)
+            n["_pc"] = 0 if (n["x"] + n["w"] / 2) < cut else 1
+            out.append(n)
+    return out
+
+
+_COLS = {"on": False}          # 只有附录字表页（识字表/写字表/偏旁表/笔画表）才切栏
+
+
 def page_lines(pg):
     """一页 → 分类后的行列表（去掉页眉、把拼音行并进它下面那行）。"""
-    lines = sorted(split_note_columns(pg["lines"]), key=lambda l: l.get("y", 0.0))
+    cut = _page_cols(pg) if _COLS["on"] else None
+    if cut is None:
+        lines = sorted(split_note_columns(pg["lines"]), key=lambda l: l.get("y", 0.0))
+    else:
+        # 双栏页：切成两栏后「先左栏整列、再右栏整列」，否则「2一二三上5云雨虫山水」
+        # 这种左右栏同基线的一行会被连读成「…上5云雨虫山水」，课号全错位。
+        lines = sorted(split_note_columns(_split_cols(pg["lines"], cut)),
+                       key=lambda l: (l.get("_pc", 0), l.get("_col", 0), l.get("y", 0.0)))
     # 双栏注释拆开后按「先左栏整列、再右栏整列」重排（栏内保持 y 序），接串才接得成一栏
     i = 0
     while i < len(lines):
@@ -2236,6 +2305,12 @@ def stroke_names(pg):
 
 
 def build_section(sec, pages, ren_order=(), marks=(), mode=""):
+    # 切栏只在附录字表页开：这几页是「课号+字串」的并列栏目，不切就会把左右栏连着读。
+    # 正课页虽然也可能排出双栏（二下 1.1 的古诗、二上 2.3 的儿歌），但那是有意的对读排版，
+    # 切开会把一行诗劈成两块，所以那里一律不切。
+    # 偏旁名称表、笔画名称表虽然也是多列，但它们是规矩的三四列表格，靠 table_marks 成表更准；
+    # 切栏会把表头切成「笔画／名称／例字」三条，反而丢了表格结构。
+    _COLS["on"] = bool(re.search(r"识字表|写字表", sec.get("title") or ""))
     blocks, used = [], []
     for n in section_pages(sec):
         pg = pages.get(str(n))
