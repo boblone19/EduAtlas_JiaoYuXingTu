@@ -34,6 +34,12 @@ MIN_SMALL = 6         # 框内正文字号的字超过这么多，就是「文�
 MIN_STD = 6.0         # 灰度标准差低于它就是纸底纹理/纯色块，不是插图
 TOL = 0.6             # 黑名单坐标容差（pt）
 
+# 三–六年级已改「原页即正文」：节页正文取 data/sections 的块，原页整页图当主视图，
+# 页图（fig-p<页>-<序>.webp）没有任何页面引用。2026-12-28 用户拍板清退（263 张 / 17 MB），
+# 不在这份名单里的册（一上～二下）仍走旧路径，改动前先确认谁在引用。
+RETIRED = {"chn-g3a", "chn-g3b", "chn-g4a", "chn-g4b",
+           "chn-g5a", "chn-g5b", "chn-g6a", "chn-g6b"}
+
 
 def is_blank(img) -> bool:
     """几乎纯色的一片（纸底、纯色块）。只拦这一类，浅底花纹边框走黑名单。
@@ -68,6 +74,10 @@ def book_dir(book: str) -> Path:
 
 def main(argv):
     book = argv[1]
+    if book in RETIRED:
+        print(f"{book}: 三–六年级已改「原页即正文」（节级 no_figs），正文插图不再由页图承担，"
+              "fig-p*.webp 已退役——不要重跑，否则会把 263 张图又抠回来（见 DECISIONS D-653）。")
+        return
     only, dry = set(), "--dry" in argv
     if "--pages" in argv:
         only = {int(x) for x in argv[argv.index("--pages") + 1].split(",") if x.strip()}
