@@ -373,6 +373,215 @@ def _split_cols(rows, cut):
 
 _COLS = {"on": False}          # 只有附录字表页（识字表/写字表/偏旁表/笔画表）才切栏
 
+# ── 初中语文（人教 2024，七上–九下）的版面：正文主栏 + 页边旁批 + 页脚双栏注释 ──────────
+# 六册正文页同一套版式：正文主栏 x ∈ [0.03, 0.65]，页边旁批从 x≈0.72 起——
+# 「他们的神情沉稳而安静。」与旁批「"沉稳而安静"，」在 PDF 里是**同一行的两组 run**，
+# 按行读就变成「紧贴在他们身体一"沉稳而安静"，侧的腰鼓」；页脚注释是双栏（缝在 0.49），
+# 左栏 a 注释、右栏 b/c 注释，按行读同样连成一句（「…《你我》等。b〔朗润〕明亮滋润。」）。
+# 所以在行切分之前，先按 run 的 x 把这三栏分开。
+JR_BOOKS = {"chn-g7a", "chn-g7b", "chn-g8a", "chn-g8b", "chn-g9a", "chn-g9b"}
+JR_GAP = 0.05         # 行内 run 间隙：正常字距 0.024–0.028，正文与旁批之间是 0.09 以上
+JR_NOTE_S = 0.016     # 页脚注释字号（正文 0.0187–0.019，注释 0.0141）
+JR_NOTE_Y = 0.84      # 页脚注释区起点
+JR_NOTE_MID = 0.47    # 页脚注释左右两栏的缝（左栏 0.04–0.49、右栏 0.52–0.94）
+JR_ANCHOR_S = 0.013   # 旁批定位字母（a–f 单个小写字母）的字号
+JR_AUTHOR_Y = 0.16    # 著者行只在页首这一带（标题下面）
+JR_AUTHOR_W = 0.14    # 著者行的宽度上限（居中两三个字）
+JR_CLIFF_TOL = 0.05   # 同一页各行的栏缝要落在一条线上，容差
+_JR = {"on": False, "light": False}
+
+
+def jr_is_poem(sec):
+    """这一节是诗词课吗 —— 诗词课不走「正文栏 / 旁批 / 页脚注释」三栏，走古诗骨架。
+
+    初中诗词课把两首以上的诗并排两栏排（诗题、诗句、注释各占一栏），三栏剥离会把诗句
+    和注释搅成「实主义诗歌的代表诗人…老翁时从洛阳回华州…b〔投〕投宿。」这种碎片。
+    判据用标题里的「首」（诗二首、唐诗五首、词四首）与「诵读」（课外古诗词诵读）；
+    「诗歌朗诵」「短文二篇」「散文二篇」不含这两个词，不会误进。
+    """
+    t = sec.get("title") or ""
+    return "首" in t or "诵读" in t
+
+
+def jr_line(ln, runs):
+    """同一行只留其中一部分 run → 新行（x/w 按留下的 run 重算）。"""
+    out = dict(ln)
+    out["runs"] = list(runs)
+    out["x"] = min(r.get("x", 0.0) for r in runs)
+    out["w"] = max(r.get("x", 0.0) + r.get("w", 0.0) for r in runs) - out["x"]
+    return out
+
+
+def jr_strip(pg_no, pg):
+    """初中正文页 → (只剩正文的页, [旁批块, 页脚注释块…])。
+
+    旁批与页脚注释不参与正文合段（它们在教材里是页边批注、页脚注释），单独出 note 块，
+    由页面按小字旁批排；正文合段只在正文栏内做，段落才连得通。
+
+    栏缝**每页重新测**，不能写死一条线：g8b p17 的正文在左（到 x=0.65）、旁批在右（0.72 起），
+    g8b p18/p19 反过来，旁批是左边那条窄栏（0.04–0.26）、正文在右（0.35 起）。写死 0.66 会把
+    后一种页的正文当成旁批切掉一半，读成「好一个安塞腰／好一个安塞腰鼓！鼓！」。
+    测法：行内 run 间隙 ≥ JR_GAP 就算一个栏缝候选，同一页有 2 行以上的候选落在同一条线上
+    （容差 JR_CLIFF_TOL）才认这条线；认不出就整页当单栏，一行不动。
+    """
+    foot, rows, cliffs = [], [], []
+    for ln in pg.get("lines") or []:
+        runs = [r for r in (ln.get("runs") or []) if (r.get("t") or "").strip()]
+        # 页脚页码（「44」这种小号纯数字）混在注释行尾，读成「…那步田地。44」
+        runs = [r for r in runs
+                if not (re.fullmatch(r"\d{1,4}", r.get("t") or "")
+                        and (r.get("s") or 1.0) <= JR_ANCHOR_S)]
+        if not runs:
+            continue
+        txt = "".join(r.get("t") or "" for r in runs).strip()
+        s = max((r.get("s") or 0.0) for r in runs)
+        y = ln.get("y", 0.0)
+        if _JR.get("light"):
+            # 诗词课的注释就贴在诗句右边的页边（不是页脚），字号比诗句小一档：逐 run 拆出来，
+            # 否则读成「观沧海a2018年版）。这是曹操诗《步出」。
+            small = [r for r in runs if (r.get("s") or 0.0) <= JR_NOTE_S]
+            if small:
+                for r in small:
+                    foot.append((0, y, r.get("x", 0.0), r.get("t") or ""))
+                runs = [r for r in runs if (r.get("s") or 0.0) > JR_NOTE_S]
+                if not runs:
+                    continue
+                txt = "".join(r.get("t") or "" for r in runs).strip()
+                s = max((r.get("s") or 0.0) for r in runs)
+        # 旁批定位字母（a–f 单个小写、字号 0.011）是「这条旁批管哪一句」的锚点；
+        # 「444444444」这类是 PDF 的排版残留 —— 都不是正文
+        if re.fullmatch(r"[a-z]{1,3}", txt) and s <= JR_ANCHOR_S:
+            continue
+        if re.fullmatch(r"[0-9]{3,}", txt):
+            continue
+        if s <= JR_NOTE_S:
+            # 小字行在初中正文页里就是注释 —— 页脚双栏（《春》的 ① ② ③）和页边注释
+            # （《从百草园到三味书屋》把整课的词语注释排在正文右栏）用的是同一档字号，
+            # 只认页脚那一带会把右栏几十条注释留在正文里，读成「…似乎确凿只有一些野草；
+            # a〔确凿〕确实。」
+            for r in runs:
+                rx = r.get("x", 0.0)
+                foot.append((0 if rx < JR_NOTE_MID else 1, y, rx, r.get("t") or ""))
+            continue
+        rs = sorted(runs, key=lambda r: r.get("x", 0.0))
+        cut = None
+        for a, b0 in zip(rs, rs[1:]):
+            gap = b0.get("x", 0.0) - (a.get("x", 0.0) + a.get("w", 0.0))
+            if gap >= JR_GAP:
+                cut = ((a.get("x", 0.0) + a.get("w", 0.0)) + b0.get("x", 0.0)) / 2
+                break
+        rows.append((ln, rs, cut))
+        if cut is not None:
+            cliffs.append(cut)
+    # 页首著者行：「1 春」标题下面居中的「朱自清」，短、居中、纯汉字。标题行字号更大
+    # （0.033 对 0.019），用它和「纯汉字」把「1 春」「诗二首」排除。
+    author_txt, author_ln, author_y = None, None, 0.0
+    for ln, rs, _c in ([] if _JR.get("light") else sorted(rows, key=lambda t: t[0].get("y", 0.0))):
+        if ln.get("y", 1.0) > JR_AUTHOR_Y:
+            continue
+        t0 = "".join(r.get("t") or "" for r in rs).strip()
+        s0 = max((r.get("s") or 0.0) for r in rs)
+        if (2 <= len(HAN.findall(t0)) <= 6
+                and not re.sub(r"[\u4e00-\u9fff·]", "", t0)
+                and 0.36 <= ln.get("x", 0.0) <= 0.60
+                and ln.get("w", 1.0) <= JR_AUTHOR_W
+                and 0.016 <= s0 <= 0.021):
+            author_txt, author_ln, author_y = t0, ln, ln.get("y", 0.0)
+            break
+    if author_txt:
+        # 著者画像/照片下面的图注（「朱自清」「史铁生」）和正文排在同一行：把行首这一段摘掉，
+        # 否则读成「…再现场景，朱自清感受大自然的蓬勃生机」「…丰富情感的语史铁生句」。
+        cleaned = []
+        for ln, rs, c in rows:
+            if ln is not author_ln and len(rs) > 1:
+                head, ok = [], False
+                for r in rs:
+                    if not author_txt.startswith("".join(x.get("t") or "" for x in head) + (r.get("t") or "")):
+                        break
+                    head.append(r)
+                    if "".join(x.get("t") or "" for x in head).strip() == author_txt:
+                        ok = True
+                        break
+                if ok and len(head) < len(rs):
+                    gap = rs[len(head)].get("x", 0.0) - (head[-1].get("x", 0.0) + head[-1].get("w", 0.0))
+                    if gap >= 0.02:
+                        rs = rs[len(head):]
+            if rs:
+                cleaned.append((ln, rs, c))
+        rows = cleaned
+    bound = None
+    if cliffs and not _JR.get("light"):
+        # 个别行会多出一个别的空隙（破折号、居中引文），所以不要求所有候选一致，
+        # 只找「最密的一簇」：落在 0.05 窗口里候选最多的那一组，至少 2 行才认。
+        cs = sorted(cliffs)
+        best = []
+        for c in cs:
+            grp = [x for x in cs if c <= x <= c + JR_CLIFF_TOL]
+            if len(grp) > len(best):
+                best = grp
+        if len(best) >= 2:
+            mid = best[len(best) // 2]
+            if 0.22 <= mid <= 0.86:
+                bound = mid
+    main = []
+    marg = []
+    if bound is None:
+        main = [dict(ln, runs=rs) for ln, rs, _c in rows]
+    else:
+        sides = {False: [], True: []}
+        for ln, rs, _c in rows:
+            left = [r for r in rs if (r.get("x", 0.0) + r.get("w", 0.0) / 2) <= bound]
+            right = [r for r in rs if (r.get("x", 0.0) + r.get("w", 0.0) / 2) > bound]
+            for side, part in ((False, left), (True, right)):
+                if part:
+                    sides[side].append((ln, part))
+        char = {k: sum(len("".join(r.get("t") or "" for r in part).strip())
+                       for _l, part in v) for k, v in sides.items()}
+        if (min(char[False], char[True]) / max(char[False], char[True], 1) >= 0.45):
+            # 两栏字数相当 → 是双栏正文（《从百草园到三味书屋》整篇两栏排），不是「正文 + 旁批」。
+            # 这时两栏都要留，且按阅读顺序「左栏整列 → 右栏整列」排，否则两句交错读成
+            # 「课文，看看小时候的他玩些什么，学什么。」这种把两栏各读半句的残句。
+            main = ([jr_line(ln, part) for ln, part in
+                     sorted(sides[False], key=lambda t: t[0].get("y", 0.0))]
+                    + [jr_line(ln, part) for ln, part in
+                       sorted(sides[True], key=lambda t: t[0].get("y", 0.0))])
+        else:
+            # 字数多的那栏是正文，字数少的是旁批
+            main_side = True if char[True] > char[False] else False
+            main = [jr_line(ln, part) for ln, part in sides[main_side]]
+            marg = [(ln.get("y", 0.0), min(r.get("x", 0.0) for r in part),
+                     "".join(r.get("t") or "" for r in part))
+                    for ln, part in sides[not main_side]]
+    main = [ln for ln in main if (ln.get("runs") or [])]
+    out = []
+    if author_txt:
+        out.append({"kind": "author", "t": author_txt, "segs": [[author_txt, None]],
+                    "page": pg_no, "y": round(author_y, 3)})
+    for items in (marg, ):
+        items = [it for it in items if it[2].strip()]
+        if not items:
+            continue
+        items.sort(key=lambda t: (t[0], t[1]))
+        txt = "".join(t for _y, _x, t in items).strip()
+        if txt:
+            out.append({"kind": "note", "t": txt, "segs": [[txt, None]],
+                        "page": pg_no, "y": round(items[0][0], 3), "cl": "marg"})
+    if foot:
+        parts = []
+        for side in (0, 1):
+            items = [it for it in foot if it[0] == side and it[3].strip()]
+            if not items:
+                continue
+            items.sort(key=lambda t: (t[1], t[2]))
+            parts.append("".join(t for _s, _y, _x, t in items))
+        txt = "".join(parts).strip()
+        if txt:
+            allf = sorted(foot, key=lambda t: (t[1], t[2]))
+            out.append({"kind": "note", "t": txt, "segs": [[txt, None]],
+                        "page": pg_no, "y": round(allf[0][1], 3), "cl": "foot"})
+    return dict(pg, lines=main), out
+
+
 
 def page_lines(pg):
     """一页 → 分类后的行列表（去掉页眉、把拼音行并进它下面那行）。"""
@@ -1686,6 +1895,10 @@ def finish_block(b):
         plain = re.sub(r"\s", "", "".join(r["t"] for r in rows))
         only_han = all(HAN.match(c) or PUNCT.match(c) for c in plain)
         if len(plain) <= 3 and only_han and not any(p for r in rows for _, p in r["segs"] if p):
+            if _JR.get("light") and not PUNCT.findall(plain):
+                # 诗词课的题名就三两个字（「观沧海」「卖炭翁」），不是田字格碎片；
+                # 带标点的三字是正文短句（「故事。」），不能算题名
+                return {"kind": "work", "segs": segs, "t": plain}
             return None
         # 生字行：一连串互不相同、中间无标点的字（「秋气了树叶黄片从来飞」）——
         # 那是教材把本课生字横排一遍，不是句子，按大字格子排比按正文排读着清楚。
@@ -2540,6 +2753,10 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
         if not pg:
             continue
         used.append(n)
+        jr_notes = []
+        if _JR["on"]:
+            # 初中：先把正文主栏切出来，旁批与页脚注释单独成块（见 jr_strip）
+            pg, jr_notes = jr_strip(n, pg)
         # 附录两种名称表先认：都是六列表，字形列是画的，通用判据认不出来（见 appendix_table）。
         app = stroke_names_table(pg) or appendix_table(pg, "偏旁")
         if app:
@@ -2576,8 +2793,19 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
             if b.get("kind") != "poem":
                 continue
             lines = b.get("lines") or []
+            if not lines:
+                continue
             ends = [bool(re.search(r"[，。！？；：、…？！”』」）)]$",
                                 "".join(s for s, _ in ln).rstrip())) for ln in lines]
+            if _JR["on"] and sum(ends) * 2 <= len(ends):
+                # 初中正文是单栏折行：一段散文折成七行，行尾大多停在句中（《春》
+                # 「…树上仿佛已经满是／桃儿、杏儿、梨儿。花下／成千成百的蜜蜂嗡嗡地闹…」），
+                # 按「短行、左端齐」会被当成诗。诗句很少有一半以上行停在句中，用它区分。
+                b["kind"] = "body"
+                b["t"] = "".join("".join(s for s, _ in ln) for ln in lines)
+                b["segs"] = [seg for ln in lines for seg in ln]
+                b.pop("lines", None)
+                continue
             if not lines:
                 continue
             cont = (i == 0 and (b.get("y") or 0) < 0.07 and len(lines) <= 3 and not ends[0])
@@ -2590,7 +2818,11 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
                 b["segs"] = [seg for j, ln in enumerate(lines) for seg in
                              ([["\u3000", None]] if (sep and j) else []) + ln]
                 b.pop("lines", None)
+        blocks.extend([b for b in (jr_notes or []) if b.get("kind") == "author"])
         blocks.extend(page_blocks)
+        if jr_notes:
+            # 旁批与页脚注释按 y 落回原位：它们不进正文合段与诗判据，但要占住自己的位置
+            blocks.extend([b for b in jr_notes if b.get("kind") != "author"])
     blocks = tidy_section(blocks, marks)
     # 附录字表页（识字表、写字表、偏旁名称表、笔画名称表）整页都是小字表，
     # 页里的「生字行」不是课内生字条，别按 34px 大字铺开
@@ -2602,6 +2834,11 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
     blocks = _yard_terms(blocks, sec)
     blocks = _spread_terms(blocks, marks)
     blocks = _rstrip_blocks(blocks)
+    if _JR["on"]:
+        blocks = _join_lead_punct(blocks)
+        blocks = _split_exercises(blocks)
+    if _JR["on"] and _JR.get("light"):
+        blocks = _poem_headings(blocks)
     chars = sum(len(re.sub(r"\s", "", b["t"])) for b in blocks)
     han = sum(len(HAN.findall(b["t"])) for b in blocks)
     stat = {"chars": chars, "han": han, "filled": 0}
@@ -2610,6 +2847,91 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
     py = sum(1 for b in blocks for s in _all_segs(b) if s[1])
     stat["pinyin"] = py
     return {"no": sec["no"], "pages": used, "blocks": blocks, "stat": stat}
+
+
+EXER_HEADS = ("思考·探究·积累", "积累拓展", "读读写写", "思考探究")
+EXER_SPLIT = re.compile(r"(?<=[。？！])(?=[一二三四五六七八九十][^\s，。、；：！？])")
+
+
+def _split_exercises(blocks):
+    """初中课后题「思考·探究·积累 一…二…三…」并成一大段 → 栏目名单独一行、每题一段。
+
+    教材里这四五道题是分条排的，文本层把栏目名和题号一起接了进来，读成一整块
+    「…思考·探究·积累一在作者笔下…二课文读起来…三作者把春天比作…」。
+    """
+    out = []
+    for b in blocks:
+        t = b.get("t") or ""
+        head = next((h for h in EXER_HEADS if t.startswith(h)), None)
+        if b.get("kind") != "body" or not head:
+            out.append(b)
+            continue
+        parts = [p.strip() for p in EXER_SPLIT.split(t[len(head):]) if p.strip()]
+        if len(parts) < 2:
+            out.append(b)
+            continue
+        out.append({"kind": "note", "t": head, "segs": [[head, None]], "label": True})
+        for p in parts:
+            out.append({"kind": "body", "t": p, "segs": [[p, None]]})
+    return out
+
+
+LEAD_PUNCT = "，。、；：！？…）】》」』”’"
+
+
+def _poem_headings(blocks):
+    """诗词课的题名：被生字条判据接管的那几行（「次北固山下」「闻王昌龄左迁龙标遥有此寄」）
+    改回题名块，页面按诗题排而不是排成 34px 的生字条。生字条自己带 spread 标记，题名没有。
+    """
+    out = []
+    for b in blocks:
+        if (b.get("kind") == "glyph" and not b.get("spread")
+                and 2 <= len(HAN.findall(b.get("t") or "")) <= 12
+                and not any(s[1] for s in b.get("segs") or [])):
+            b = dict(b, kind="work")
+            b.pop("spread_items", None)
+        if (b.get("kind") == "body" and 2 <= len(HAN.findall(b.get("t") or "")) <= 8
+                and not re.sub(r"[\u4e00-\u9fff·]", "", b.get("t") or "")):
+            # 词牌加题目这种带「·」的题名（「天净沙·秋思」）没被生字条判据接管，
+            # 混在正文里；整块只有汉字和间隔号、又很短，就是题名
+            b = dict(b, kind="work")
+        if (b.get("kind") == "work" and out and out[-1].get("kind") == "work"
+                and 2 <= len(HAN.findall(b.get("t") or "")) <= 4):
+            # 诗题下面紧挨着的两三个字是著者行（「观沧海」下的「曹操」、「次北固山下」下的「王湾」）
+            b = dict(b, kind="author")
+        if b.get("kind") == "body" and out and out[-1].get("kind") == "author":
+            # 著者行后面紧跟的短句串是诗（《天净沙·秋思》《闻王昌龄…》整首排成一行的样子），
+            # 按句号逗号加接过行，排成诗行
+            parts = [p for p in re.split(r"(?<=[。；，])", b.get("t") or "") if p.strip()]
+            if 3 <= len(parts) <= 12 and all(len(HAN.findall(p)) <= 9 for p in parts):
+                b = {"kind": "poem", "lines": [[[p, None]] for p in parts],
+                     "t": "\n".join(parts)}
+        out.append(b)
+    return out
+
+
+def _join_lead_punct(blocks):
+    """以标点开头的正文块并回上一个正文块。
+
+    初中正文页里有「图片把一行逼断」的情形（《从百草园到三味书屋》的正文绕作者像排），
+    栏缝判据把这一行切成两段，后半段就成了「，可用猜读法或暂时跳过去，留待读」这种
+    以逗号开头的孤块，check_chn_text 会判「上一行被切断」。
+    """
+    out = []
+    for b in blocks:
+        t = (b.get("t") or "").lstrip()
+        if b.get("kind") == "body" and t[:1] in LEAD_PUNCT:
+            for i in range(len(out) - 1, -1, -1):
+                p = out[i]
+                if p.get("kind") == "body" and p.get("segs"):
+                    p["segs"] = list(p["segs"]) + list(b.get("segs") or [])
+                    p["t"] = "".join(s for s, _ in p["segs"])
+                    break
+            else:
+                out.append(b)
+            continue
+        out.append(b)
+    return out
 
 
 def _all_segs(b):
@@ -2646,12 +2968,26 @@ def main(argv):
     out = {"book": book, "sections": {}}
     mode = ("all" if book in FULL_PY_BOOKS
             else "mark" if book in MARK_PY_BOOKS else "")
+    _JR["on"] = book in JR_BOOKS      # 初中六册：正文主栏 + 旁批 + 页脚注释三栏分开读
+    _JR["light"] = False
     for sec in data["sections"]:
         if only and sec["no"] != only:
             continue
+        if book in JR_BOOKS:
+            # 诗词课：诗行短、诗题与注释挤在页边，行内空隙判据会把诗切碎，所以不做左右栏切分；
+            # 但页脚注释与旁批坐标字母照样要剥，否则注释直接插进诗句。
+            _JR["on"] = True
+            _JR["light"] = jr_is_poem(sec)
         rec0 = (chars.get("sections") or {}).get(sec["no"]) or {}
-        ren = [r.get("c") for r in (rec0.get("ren") or []) if r.get("c")]
-        xie = [r.get("c") for r in (rec0.get("xie") or []) if r.get("c")]
+        # 初中语文的 chars.json 是不同的形状：该节直接就是字表数组（无会认/会写之分），
+        # 字也是自动注音（src=auto）而不是教材原注音。所以：整条当「会认」用于图上描边与字卡，
+        # 但不给正文注音——初中教材本来不注音，硬加 ruby 是伪造版面。
+        if isinstance(rec0, list):
+            ren = [r.get("c") for r in rec0 if isinstance(r, dict) and r.get("c")]
+            xie = []
+        else:
+            ren = [r.get("c") for r in (rec0.get("ren") or []) if r.get("c")]
+            xie = [r.get("c") for r in (rec0.get("xie") or []) if r.get("c")]
         rec = build_section(sec, pages, ren, marks=set(ren) | set(xie), mode=mode)
         out["sections"][sec["no"]] = rec
         if dump:
@@ -2679,3 +3015,4 @@ def main(argv):
 
 if __name__ == "__main__":
     main(sys.argv)
+

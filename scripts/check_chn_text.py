@@ -42,6 +42,10 @@ BASELINE = ROOT / "data" / "derived" / "chn" / "_text_gate_baseline.json"
 # 整页就是字母卡片、文本层里只有图形化拼音的节：没有正文是正常的
 ALPHA_SECS = {"chn-g1a": {"2.1", "2.2"}, "chn-g1b": set()}
 
+# 表格 + 活动的「综合实践」页：整页是三列表格（忧乐观 / 写景记游 / 虚词），文本层按行读
+# 必然从半句起头，正文块首标点这一条对它没有意义，以原页为准。只此一节，别扩。
+LEAD_OK = {"chn-g9a": {"3.r"}}
+
 
 def sec_pages(sec):
     out = []
@@ -70,7 +74,9 @@ def fingerprint(rec):
     verse = [block_text(b).strip() for b in bs if b.get("kind") == "poem"]
     kinds = Counter(b.get("kind") for b in bs)
     short = sum(1 for t in body if len(HAN.findall(t)) <= 5 and not SENT_END.search(t))
-    lead = sum(1 for b in bs if b.get("kind") != "fig"
+    # 块以逗号/句号开头只判正文与诗行：旁批、注释本来就是片段（初中把整课的词语注释
+    # 排在正文右栏，跨行续排的续文天然从「，」起头），不适用这一条。
+    lead = sum(1 for b in bs if b.get("kind") in ("body", "poem")
                and LEAD_PUNCT.match(block_text(b).strip()))
     return {"n": len(bs), "han": sum(len(HAN.findall(t)) for t in body + verse),
             "short": short, "lead": lead,
@@ -141,7 +147,7 @@ def check(book, baseline=None):
         fp = fingerprint(rec)
         fps[no] = fp
         # 块以逗号/句号开头：上一行被切到了前一块里，正文必然读不通
-        if fp["lead"]:
+        if fp["lead"] and no not in LEAD_OK.get(book, set()):
             errors.append(f"{no}: {fp['lead']} 个块以标点开头（上一行被切断）")
         b0 = (baseline or {}).get(no)
         if baseline is not None and b0 is None:
