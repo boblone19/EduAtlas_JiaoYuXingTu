@@ -1958,18 +1958,26 @@ def build(book: dict, only: str | None = None) -> list[Path]:
         # 英语单元页摆的是单元目标、词表、句型、课时清单与教材原页，没有数学那种「跨册来龙去脉」
         _UN["go"] = "单元页：目标 / 词表 / 课时清单 →"
     _AU["map"] = load_audio_map(book["book_id"])
-    if _AU["map"]:
-        css_extra = css_extra + "\n" + (TPL / "section_audio.css").read_text(encoding="utf-8")
+    # 音频样式 6.8KB：原来每页各内联一份，有声册的课时页共有 700 多页，等于白烧 4.5 MB。
+    # 标了 ext_css 的册（英语 28 册）改成同目录 ../_audio.css 外链，浏览器跨页缓存；
+    # 没标的外链学科（语文数学）本来就没有 audio_map，下面的 else 分支一个字节不变。
+    audio_css_txt = (TPL / "section_audio.css").read_text(encoding="utf-8") if _AU["map"] else ""
     # 基础样式（导航、版心、卡片那 33KB）抽成外链：它按学段是同一份补丁，
     # 12 册每册每页各内联一遍太浪费，浏览器还能对它做一次缓存。
     # 只有内容层里标了 ext_css 的册才走外链，其余学科产物一个字节不变。
     if book.get("ext_css"):
-        (out_dir.parent / "_base.css").write_text(css_base, encoding="utf-8")
+        # 三个外链 CSS 都按 LF 落盘（newline="\n"）：Windows 上不写这一项会出 CRLF，
+        # 与仓库里其余文件不同换行，`git diff` 看不出、交叉平台一比就全是差异。
+        (out_dir.parent / "_base.css").write_text(css_base, encoding="utf-8", newline="\n")
         css = '<link rel="stylesheet" href="../_base.css">'
+        # 无声册（高中 7 册、小学四册下册）不引这一份，省掉 6.8KB
+        if audio_css_txt:
+            (out_dir.parent / "_audio.css").write_text(audio_css_txt, encoding="utf-8", newline="\n")
+            css += '<link rel="stylesheet" href="../_audio.css">'
         if css_extra:
             css += f"<style>{css_extra}</style>"
     else:
-        css = f"<style>{css_base + css_extra}</style>"
+        css = f"<style>{css_base}{css_extra}{audio_css_txt}</style>"
     # 图在页面里写成相对本册目录的路径，`_img()` 要按同一处去找同名 .webp
     _IMG["dir"] = out_dir
     written = []

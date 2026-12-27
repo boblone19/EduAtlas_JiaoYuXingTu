@@ -82,6 +82,20 @@ a.uv-card:hover{border-color:var(--blue)}
 """
 
 
+def card_css_body() -> str:
+    """CARD_CSS 自带一对 <style>…</style>，外链文件要纯 CSS，剥掉那对标签。
+
+    内联那条（未标 ext_css 的学科）仍照原样用带标签的一整段；标了 ext_css 的册
+    写 _card.css 用剥壳版，两处内容必须一致，否则单元页与外链版渲染会分叉。
+    """
+    s = CARD_CSS.strip()
+    if s.startswith("<style>"):
+        s = s[len("<style>"):]
+    if s.endswith("</style>"):
+        s = s[:-len("</style>")]
+    return s.strip()
+
+
 def esc(s) -> str:
     return sp.e(str(s or ""))
 
@@ -171,15 +185,22 @@ def build(book_id: str) -> None:
     # 页面只引一次（小学 16 册、初中 5 册、高中 7 册各共用一份，浏览器还能跨页缓存）。
     patch_css = sp.css_for(book.get("patch") or "prim_section.css")
     amap = sp.load_audio_map(book_id)
-    extra = "\n" + sp.audio_css() if amap else ""
+    audio_txt = sp.audio_css() if amap else ""
+    # 与节页同一口径（D-662）：音频样式与单元卡样式都写成同目录外链，
+    # 有声册才引 _audio.css（无声册省 6.8KB），_card.css 单元页与册桥共引一份。
     if book.get("ext_css"):
-        (out_dir.parent / "_base.css").write_text(patch_css, encoding="utf-8")
+        # 三份外链 CSS 一律按 LF 写盘（newline="\n"），与节页那条路同一口径
+        (out_dir.parent / "_base.css").write_text(patch_css, encoding="utf-8", newline="\n")
         css = '<link rel="stylesheet" href="../_base.css">'
-        if extra:
-            css += f"<style>{extra}</style>"
+        if audio_txt:
+            (out_dir.parent / "_audio.css").write_text(audio_txt, encoding="utf-8", newline="\n")
+            css += '<link rel="stylesheet" href="../_audio.css">'
+        (out_dir.parent / "_card.css").write_text(card_css_body(), encoding="utf-8", newline="\n")
+        css += '<link rel="stylesheet" href="../_card.css">'
     else:
+        extra = "\n" + audio_txt if amap else ""
         css = "<style>" + patch_css + extra + "</style>"
-    css += CARD_CSS
+        css += CARD_CSS
 
     units = link.get("units") or {}
     # 顺序永远取 knowledge_index 的教材顺序：按 unit_id 字母排会把 r1/r2 顶到最前
