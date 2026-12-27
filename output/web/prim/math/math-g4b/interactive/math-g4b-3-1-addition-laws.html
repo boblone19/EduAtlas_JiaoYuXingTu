@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加法运算律互动课件（四下 3.1）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 250px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 14.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .num-card { transition: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">律</span>
+    <h1>加法运算律 · 交换、结合与连减性质</h1>
+    <span class="sub">四年级下册 · 第三单元 · 教材第 17–21 页例 1–例 4（练习五、练习六与“做一做”保持纸笔）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 3.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap"><div id="stage"></div></main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/5 · 加法交换律</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group"><button type="button" class="btn primary" id="check-btn">核对本题</button></div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '加法运算律互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {}); scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb', PURPLE = '#7c3aed';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) { t.setAttribute('text-anchor', opt.anchor); t.style.textAnchor = opt.anchor; }
+    if (opt && opt.baseline) { t.setAttribute('dominant-baseline', opt.baseline); t.style.dominantBaseline = opt.baseline; }
+    t.textContent = str; return t;
+  }
+  function measureW(s, size) { var c = document.createElement('canvas').getContext('2d'); c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif'; return c.measureText(s).width; }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) { var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch; }
+    if (line) out.push(line); return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var g = svgEl('g', {});
+    wrapText(str, maxW, size || 15).forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) { if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';'; else at[k] = extra[k]; }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) { var g = svgEl('g', {}); g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' })); return g; }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title')); if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g); return g;
+  }
+  function rightCard() { var g = card(980, 20, 580, 840); view.appendChild(g); return g; }
+  function ln(g, x1, y1, x2, y2, a) { return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, a || {}))); }
+  function panelTitle(g, s) { g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#0f172a' })); }
+
+  function freshState() {
+    return { step: 0, ex0: 0, swapped: false, way1: 0, s2: 0, way3: 0, net: 0, picks: [null,null,null,null,null], fbs: [null,null,null,null,null] };
+  }
+  var state = freshState();
+  var LAST = 4;
+  var STEPS = [
+    { title: '活动 1 · 加法交换律：交换两个加数，和不变', pill: '上午 40 km、下午 56 km，一天共骑多少千米？', page: '教材第 17 页 例 1',
+      desc: '求一共骑了多少千米，可以列 40+56，也可以列 56+40，两个算式都等于 96。点“交换两个加数”，观察加数位置交换后和不变。再换几组数验证，归纳：两个数相加，交换加数的位置，和不变，这叫作加法交换律，用字母表示为 a+b=b+a。',
+      tips: '交换的是加数位置，和始终不变。', expr: 'a + b = b + a', ruleTitle: '加法交换律',
+      rule: '两个数相加，交换两个加数的位置，和不变。文字：甲数+乙数=乙数+甲数；图形：△+☆=☆+△；字母：a+b=b+a。' },
+    { title: '活动 2 · 加法结合律：先算哪两个，和都一样', pill: '三天骑行 88、104、96 km，怎样算更清楚？', page: '教材第 18 页 例 2',
+      desc: '求三天一共骑了多少千米，可以先算前两天 (88+104)+96，也可以先算后两天 88+(104+96)。两种算法都得 288。比较更多算式后归纳：三个数相加，先把前两个数相加，或者先把后两个数相加，和不变，这叫作加法结合律，字母表示 (a+b)+c=a+(b+c)。',
+      tips: '括号改变运算顺序，但和不变。', expr: '(a + b) + c = a + (b + c)', ruleTitle: '加法结合律',
+      rule: '三个数相加，先把前两个数相加，或先把后两个数相加，和不变。图形：(△+☆)+○=△+(☆+○)；字母：(a+b)+c=a+(b+c)。' },
+    { title: '活动 3 · 凑整简便计算：交换 + 结合一起用', pill: '115 + 132 + 118 + 85，怎样算更快？', page: '教材第 20 页 例 3',
+      desc: '观察四个数：85 和 115 相加正好 200，132 和 118 相加正好 250。先用加法交换律把 85 移到 115 旁边，再用加法结合律分别凑整，最后 200+250=450。点“下一步”看交换、分组、求和三步。',
+      tips: '先找能凑成整百的数，再交换、结合。', expr: '115+132+118+85 = 450', ruleTitle: '运算律让计算更简便',
+      rule: '简便计算常同时使用交换律和结合律：先交换位置把凑整的数放一起，再结合成整百、整千，最后相加。' },
+    { title: '活动 4 · 连减的性质：减去两个数的和', pill: '一本书 234 页，已读 66 页又读 34 页，还剩多少页？', page: '教材第 21 页 例 4',
+      desc: '三种算法都得 134：从左到右 234−66−34；先减 34 再减 66，234−34−66；先把两次读的页数加起来再减，234−(66+34)。比较发现：一个数连续减去两个数，等于减去这两个数的和，也可以交换两个减数的位置，即 a−b−c=a−(b+c)=a−c−b。',
+      tips: '连续减两个数，可减它们的和，也可交换减数。', expr: 'a − b − c = a − (b + c)', ruleTitle: '连减的性质',
+      rule: 'a−b−c=a−(b+c)：减去两个数的和；也有 a−b−c=a−c−b：交换减数位置。注意括号里要变加号。' },
+    { title: '活动 5 · 知识网络：三条规律与凑整思想', pill: '交换律、结合律、连减性质怎样联系？', page: '教材第 17–21 页',
+      desc: '加法交换律解决“位置”问题，加法结合律解决“运算顺序”问题，二者常配合用于凑整简便计算；连减性质则把“连续减去两个数”转化为“减去两个数的和”。点三张卡片查看字母式与用途。',
+      tips: '先判断用哪条规律，再动手简算。', expr: '交换 · 结合 · 连减性质', ruleTitle: '单元知识网络',
+      rule: '交换律 a+b=b+a；结合律 (a+b)+c=a+(b+c)；连减性质 a−b−c=a−(b+c)。它们都让计算更灵活、更简便。' }
+  ];
+  var QUIZ = [
+    { q: '根据例 1，40 + 56 与下面哪个算式相等？', opts: ['56 + 40', '40 − 56', '56 − 40'], ans: 0, ok: '正确！交换加数位置，40+56=56+40=96。', bad: '加法交换律：40+56=56+40，和不变。' },
+    { q: '三天骑行 88+104+96，先算 104+96=200，再算 88+200=？', opts: ['288 km', '280 km', '192 km'], ans: 0, ok: '正确！88+200=288（km），与先算前两天结果相同。', bad: '88+200=288（km）。' },
+    { q: '用凑整法计算 115+132+118+85，结果是？', opts: ['450', '440', '460'], ans: 0, ok: '正确！(115+85)+(132+118)=200+250=450。', bad: '115+85=200，132+118=250，合起来 450。' },
+    { q: '234−66−34 与下面哪个算式相等？', opts: ['234−(66+34)', '234−66+34', '234+66−34'], ans: 0, ok: '正确！连减等于减去两个减数的和：234−(66+34)=134。', bad: 'a−b−c=a−(b+c)，括号里是 66+34。' },
+    { q: '字母式 a−b−c 等于下面哪一个？', opts: ['a−(b+c)', 'a−(b−c)', 'a−b+c'], ans: 0, ok: '正确！连续减去 b、c，等于减去 b 与 c 的和。', bad: '由连减性质：a−b−c=a−(b+c)。' }
+  ];
+
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap), cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls }); cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function uiBtn(g, x, y, w, h, label, attrs, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' });
+    for (var k in attrs) cg.setAttribute(k, attrs[k]);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: opt.rx || 10, fill: opt.fill || GREEN, stroke: opt.stroke || 'none', 'stroke-width': opt.sw || 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '', { size: opt.size || 14, weight: 800, anchor: 'middle', baseline: 'central', fill: opt.fg || '#fff' }));
+    g.appendChild(cg); return cg;
+  }
+  function segBtn(g, x, y, w, h, label, ui, v, on, opt) {
+    opt = opt || {};
+    return uiBtn(g, x, y, w, h, label, { 'data-ui': ui, 'data-v': v }, { fill: on ? (opt.onFill || GREEN) : '#fff', fg: on ? '#fff' : '#334155', stroke: on ? (opt.onFill || GREEN) : '#cbd5e1', size: opt.size || 13 });
+  }
+  function numBox(g, x, y, w, h, val, fill, stroke, tc, size) {
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 12, fill: fill || '#eff6ff', stroke: stroke || BLUE, 'stroke-width': 2 }));
+    g.appendChild(text(x + w / 2, y + h / 2 + 2, String(val), '', { size: size || 30, weight: 800, anchor: 'middle', baseline: 'central', fill: tc || '#1e3a8a' }));
+  }
+
+  var EX0 = [ { a: 40, b: 56, sum: 96 }, { a: 300, b: 600, sum: 900 }, { a: 78, b: 43, sum: 121 } ];
+
+  /* S0 交换律 */
+  function drawS0(g) {
+    panelTitle(g, '活动 1：交换两个加数（教材 P17 例 1）');
+    EX0.forEach(function (c, i) { segBtn(g, 88 + i * 172, 212, 160, 34, c.a + ' + ' + c.b, 'ex0', String(i), state.ex0 === i, { onFill: BLUE, size: 13 }); });
+    uiBtn(g, 620, 212, 180, 34, '⇄ 交换两个加数', { 'data-ui': 'swap' }, { fill: ORANGE, size: 14 });
+    var c = EX0[state.ex0], left = state.swapped ? c.b : c.a, right = state.swapped ? c.a : c.b;
+    var y = 296, w = 140, h = 88;
+    numBox(g, 250, y, w, h, left, '#dbeafe', BLUE, '#1e40af');
+    g.appendChild(text(410, y + h / 2 + 2, '+', '', { size: 34, weight: 800, anchor: 'middle', baseline: 'central', fill: '#475569' }));
+    numBox(g, 430, y, w, h, right, '#dbeafe', BLUE, '#1e40af');
+    g.appendChild(text(590, y + h / 2 + 2, '=', '', { size: 34, weight: 800, anchor: 'middle', baseline: 'central', fill: '#475569' }));
+    numBox(g, 610, y, w, h, c.sum, '#d1fae5', GREEN, '#065f46');
+    g.appendChild(text(500, 414, state.swapped ? (c.b + ' + ' + c.a + ' = ' + c.sum + '，和不变') : (c.a + ' + ' + c.b + ' = ' + c.sum + '，和不变'), '', { size: 16, weight: 800, anchor: 'middle', fill: GREEN }));
+    g.appendChild(mrect(88, 442, 824, 122, 12, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(108, 474, '两个数相加，交换加数的位置，和不变 —— 加法交换律。', '', { size: 16, weight: 800, fill: '#1e40af' }));
+    g.appendChild(text(108, 510, '文字：甲数 + 乙数 = 乙数 + 甲数', '', { size: 14.5, fill: '#334155' }));
+    g.appendChild(text(108, 538, '图形：△ + ☆ = ☆ + △　　字母：a + b = b + a', '', { size: 15, weight: 800, fill: '#0f766e' }));
+  }
+
+  /* S1 结合律 */
+  function drawS1(g) {
+    panelTitle(g, '活动 2：两种运算顺序（教材 P18 例 2）');
+    segBtn(g, 88, 212, 250, 34, '先算前两天 (88+104)+96', 'way1', '0', state.way1 === 0, { onFill: BLUE, size: 12.8 });
+    segBtn(g, 348, 212, 250, 34, '先算后两天 88+(104+96)', 'way1', '1', state.way1 === 1, { onFill: PURPLE, size: 12.8 });
+    var y = 262, w = 120, h = 66, xs = [250, 400, 550];
+    if (state.way1 === 0) g.appendChild(mrect(240, y - 10, 290, h + 20, 14, 'bd-white', { fill: 'none', stroke: BLUE, 'stroke-width': 2.2, 'stroke-dasharray': '7 5' }));
+    else g.appendChild(mrect(390, y - 10, 290, h + 20, 14, 'bd-white', { fill: 'none', stroke: PURPLE, 'stroke-width': 2.2, 'stroke-dasharray': '7 5' }));
+    [88, 104, 96].forEach(function (v, i) { numBox(g, xs[i], y, w, h, v, '#f1f5f9', '#94a3b8', '#1f2937', 28); if (i < 2) g.appendChild(text(xs[i] + w + 15, y + h / 2 + 2, '+', '', { size: 28, weight: 800, anchor: 'middle', baseline: 'central', fill: '#64748b' })); });
+    g.appendChild(mrect(88, 356, 824, 128, 12, 'bd-white', { fill: state.way1 === 0 ? '#eff6ff' : '#faf5ff', stroke: state.way1 === 0 ? '#bfdbfe' : '#ddd6fe' }));
+    if (state.way1 === 0) {
+      g.appendChild(text(108, 390, '① 先算前两天：88 + 104 = 192（km）', '', { size: 16, weight: 700, fill: '#1e40af' }));
+      g.appendChild(text(108, 424, '② 再加上第三天：192 + 96 = 288（km）', '', { size: 16, weight: 700, fill: '#1e40af' }));
+      g.appendChild(text(108, 460, '综合：(88 + 104) + 96 = 192 + 96 = 288', '', { size: 16.5, weight: 800, fill: '#1e3a8a' }));
+    } else {
+      g.appendChild(text(108, 390, '① 先算后两天：104 + 96 = 200（km）', '', { size: 16, weight: 700, fill: '#5b21b6' }));
+      g.appendChild(text(108, 424, '② 再加上第一天：88 + 200 = 288（km）', '', { size: 16, weight: 700, fill: '#5b21b6' }));
+      g.appendChild(text(108, 460, '综合：88 + (104 + 96) = 88 + 200 = 288', '', { size: 16.5, weight: 800, fill: '#4c1d95' }));
+    }
+    g.appendChild(mrect(88, 500, 824, 68, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(108, 528, '两种算法结果相同：(88+104)+96 = 88+(104+96) = 288。', '', { size: 15, weight: 800, fill: GREEN }));
+    g.appendChild(text(108, 554, '加法结合律：(a + b) + c = a + (b + c)。', '', { size: 15.5, weight: 800, fill: '#0f766e' }));
+  }
+
+  /* S2 凑整 */
+  function drawS2(g) {
+    panelTitle(g, '活动 3：交换 + 结合凑整（教材 P20 例 3）');
+    uiBtn(g, 88, 212, 170, 34, state.s2 >= 3 ? '已完成三步' : '下一步 ▸', { 'data-ui': 's2next' }, { fill: state.s2 >= 3 ? '#94a3b8' : ORANGE, size: 13.5 });
+    segBtn(g, 268, 212, 130, 34, '回到原式', 's2reset', '1', false, { onFill: '#64748b', size: 12.8 });
+    g.appendChild(text(420, 234, '步骤 ' + Math.min(state.s2 + 1, 3) + ' / 3：' + ['观察能凑整的数', '交换位置', '结合凑整并求和', '完成'][state.s2], '', { size: 14, weight: 800, fill: '#475569' }));
+    var order = state.s2 === 0 ? [115, 132, 118, 85] : [115, 85, 132, 118];
+    var y = 272, w = 132, h = 74, xs = [150, 322, 494, 666];
+    if (state.s2 >= 2) {
+      g.appendChild(mrect(140, y - 12, 304, h + 24, 14, 'bd-white', { fill: '#d1fae5', stroke: GREEN, 'stroke-width': 2 }));
+      g.appendChild(mrect(484, y - 12, 304, h + 24, 14, 'bd-white', { fill: '#fef3c7', stroke: ORANGE, 'stroke-width': 2 }));
+    }
+    order.forEach(function (v, i) {
+      var grp = state.s2 >= 2 ? (i < 2 ? ['#d1fae5', GREEN, '#065f46'] : ['#fef3c7', ORANGE, '#92400e']) : ['#eff6ff', BLUE, '#1e40af'];
+      numBox(g, xs[i], y, w, h, v, grp[0], grp[1], grp[2], 28);
+      if (i < 3) g.appendChild(text(xs[i] + w + 17, y + h / 2 + 2, '+', '', { size: 26, weight: 800, anchor: 'middle', baseline: 'central', fill: '#64748b' }));
+    });
+    var cards = [
+      '原式：115 + 132 + 118 + 85。观察：115 和 85 凑 200，132 和 118 凑 250。',
+      '第一步 交换：用加法交换律把 85 移到 115 后面：115 + 85 + 132 + 118。',
+      '第二步 结合：用加法结合律分组：(115 + 85) + (132 + 118) = 200 + 250。',
+      '第三步 求和：200 + 250 = 450（km）。交换律和结合律一起使用，计算更简便。'
+    ];
+    g.appendChild(mrect(88, 380, 824, 120, 12, 'bd-white', { fill: '#fff7ed', stroke: '#fdba74' }));
+    g.appendChild(para(108, 412, cards[state.s2], 784, 'bd-text', 16, 26));
+    if (state.s2 >= 2) {
+      g.appendChild(mrect(88, 512, 824, 48, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+      g.appendChild(text(300, 537, '115 + 85 = 200', '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+      g.appendChild(text(640, 537, '132 + 118 = 250', '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central', fill: '#b45309' }));
+    }
+  }
+
+  /* S3 连减性质 */
+  function drawS3(g) {
+    panelTitle(g, '活动 4：三种算法比一比（教材 P21 例 4）');
+    segBtn(g, 88, 212, 250, 34, '① 从左到右', 'way3', '0', state.way3 === 0, { onFill: BLUE, size: 13 });
+    segBtn(g, 348, 212, 250, 34, '② 先减 34（交换）', 'way3', '1', state.way3 === 1, { onFill: PURPLE, size: 13 });
+    segBtn(g, 608, 212, 250, 34, '③ 减去两数的和', 'way3', '2', state.way3 === 2, { onFill: ORANGE, size: 13 });
+    // 页数分段条：234 = 66 + 34 + 134
+    var bx = 120, bw = 760, by = 272, bh = 40, total = 234;
+    var w66 = bw * 66 / total, w34 = bw * 34 / total, wLeft = bw - w66 - w34;
+    g.appendChild(svgEl('rect', { x: bx, y: by, width: w66, height: bh, fill: '#fca5a5', stroke: '#dc2626', 'stroke-width': 1.4 }));
+    g.appendChild(svgEl('rect', { x: bx + w66, y: by, width: w34, height: bh, fill: '#fdba74', stroke: '#ea580c', 'stroke-width': 1.4 }));
+    g.appendChild(svgEl('rect', { x: bx + w66 + w34, y: by, width: wLeft, height: bh, fill: '#bbf7d0', stroke: GREEN, 'stroke-width': 1.4 }));
+    g.appendChild(text(bx + w66 / 2, by + bh / 2 + 1, '66', '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central', fill: '#7f1d1d' }));
+    g.appendChild(text(bx + w66 + w34 / 2, by + bh / 2 + 1, '34', '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central', fill: '#7c2d12' }));
+    g.appendChild(text(bx + w66 + w34 + wLeft / 2, by + bh / 2 + 1, '剩 134 页', '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central', fill: '#065f46' }));
+    g.appendChild(text(bx, by - 10, '一本书 234 页：已读 66 页，又读 34 页', '', { size: 13.5, weight: 700, fill: '#475569' }));
+    var steps = [
+      ['234 − 66 − 34', '= 168 − 34', '= 134（页）'],
+      ['234 − 66 − 34', '= 234 − 34 − 66', '= 200 − 66 = 134（页）'],
+      ['234 − 66 − 34', '= 234 − (66 + 34)', '= 234 − 100 = 134（页）']
+    ][state.way3];
+    var col = [BLUE, PURPLE, ORANGE][state.way3], bg = ['#eff6ff', '#faf5ff', '#fff7ed'][state.way3], bd = ['#bfdbfe', '#ddd6fe', '#fdba74'][state.way3];
+    g.appendChild(mrect(88, 340, 824, 132, 12, 'bd-white', { fill: bg, stroke: bd }));
+    steps.forEach(function (s, i) { g.appendChild(text(112, 378 + i * 34, s, '', { size: i === 2 ? 18 : 16.5, weight: i === 2 ? 800 : 600, fill: i === 2 ? col : '#334155' })); });
+    g.appendChild(mrect(88, 488, 824, 80, 12, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+    g.appendChild(text(108, 520, '连减性质：a − b − c = a − (b + c)', '', { size: 17, weight: 800, fill: GREEN }));
+    g.appendChild(text(108, 550, '也可以交换减数：a − b − c = a − c − b。', '', { size: 14.5, weight: 700, fill: '#0f766e' }));
+  }
+
+  /* S4 知识网络 */
+  var NET = [
+    { name: '加法交换律', formula: 'a + b = b + a', use: '交换两个加数的位置，和不变；常用于把能凑整的数移到一起。', c: BLUE, bg: '#eff6ff', bd: '#bfdbfe' },
+    { name: '加法结合律', formula: '(a + b) + c = a + (b + c)', use: '改变运算顺序，先把能凑整的两个数相加；常与交换律配合。', c: PURPLE, bg: '#faf5ff', bd: '#ddd6fe' },
+    { name: '连减的性质', formula: 'a − b − c = a − (b + c)', use: '连续减去两个数，等于减去它们的和；也可交换两个减数。', c: ORANGE, bg: '#fff7ed', bd: '#fdba74' }
+  ];
+  function drawS4(g) {
+    panelTitle(g, '活动 5：三条规律一张网（点卡片查看）');
+    NET.forEach(function (n, i) {
+      var y = 226 + i * 100, on = state.net === i;
+      var cg = svgEl('g', { class: 'svg-seg' }); cg.setAttribute('data-ui', 'net'); cg.setAttribute('data-v', String(i));
+      cg.appendChild(svgEl('rect', { x: 88, y: y, width: 824, height: 86, rx: 14, fill: on ? n.bg : '#fff', stroke: on ? n.c : '#e2e8f0', 'stroke-width': on ? 2.6 : 1.5 }));
+      cg.appendChild(text(112, y + 32, n.name, '', { size: 17, weight: 800, anchor: 'start', baseline: 'central', fill: n.c }));
+      cg.appendChild(text(112, y + 62, n.formula, '', { size: 18, weight: 800, anchor: 'start', baseline: 'central', fill: INK }));
+      cg.appendChild(text(892, y + 44, on ? '▼' : '▶', '', { size: 15, weight: 800, anchor: 'end', baseline: 'central', fill: n.c }));
+      g.appendChild(cg);
+    });
+    var n = NET[state.net];
+    g.appendChild(mrect(88, 532, 824, 40, 10, 'bd-white', { fill: n.bg, stroke: n.bd }));
+    g.appendChild(text(108, 558, n.use, '', { size: 14, weight: 700, fill: '#334155' }));
+  }
+
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('3.1 加法运算律', '四年级下册 · 第三单元 · 教材第 17–21 页例 1–例 4（规律探究）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, data.page, '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawS0(g); else if (state.step === 1) drawS1(g); else if (state.step === 2) drawS2(g); else if (state.step === 3) drawS3(g); else drawS4(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    g.appendChild(text(500, 625, data.expr, '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.3, 22.5));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[state.step], rr = rightCard();
+    rr.appendChild(text(1004, 58, '结论、核对与范围', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#fff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    rr.appendChild(text(1270, 142, data.expr, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    var pick = state.picks[state.step], fb = state.fbs[state.step];
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    if (fb) { var ok = fb === 'ok'; var fg = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19); var ts = fg.querySelectorAll('text'); for (var i = 0; i < ts.length; i++) ts[i].setAttribute('fill', ok ? GREEN : RED); rr.appendChild(fg); }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 17–21 页例 1–例 4 的正文规律。第 19 页练习五、第 22–23 页练习六及各页“做一做”保持课堂纸笔，不做练习闯关；本课件不替代笔算训练。', 492, 'bd-text', 12.6, 18.2));
+  }
+  function render() { while (view.firstChild) view.removeChild(view.firstChild); drawLeft(); drawRight(); syncControls(); }
+
+  var stepLabel = document.getElementById('step-label'), prevBtn = document.getElementById('step-prev'), nextBtn = document.getElementById('step-next'), checkBtn = document.getElementById('check-btn'), resetBtn = document.getElementById('reset'), readout = document.getElementById('readout');
+  var STEP_NAMES = ['步骤 1/5 · 加法交换律', '步骤 2/5 · 加法结合律', '步骤 3/5 · 凑整简便计算', '步骤 4/5 · 连减的性质', '步骤 5/5 · 知识网络'];
+  function syncControls() { stepLabel.textContent = STEP_NAMES[state.step]; prevBtn.disabled = state.step === 0; nextBtn.disabled = state.step === LAST; readout.textContent = '步骤 ' + (state.step + 1) + '/' + STEPS.length + ' · ' + STEPS[state.step].title; }
+  function gotoStep(i) { state.step = i; render(); }
+  function handleUi(ui, v) {
+    if (ui === 'ex0') { state.ex0 = Number(v); state.swapped = false; }
+    else if (ui === 'swap') state.swapped = !state.swapped;
+    else if (ui === 'way1') state.way1 = Number(v);
+    else if (ui === 's2next') { if (state.s2 < 3) state.s2++; }
+    else if (ui === 's2reset') state.s2 = 0;
+    else if (ui === 'way3') state.way3 = Number(v);
+    else if (ui === 'net') state.net = Number(v);
+    render();
+  }
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) { var i = Number(q.getAttribute('data-quizopt')), si = state.step; state.picks[si] = i; state.fbs[si] = (i === QUIZ[si].ans) ? 'ok' : 'bad'; render(); return; }
+    var u = e.target.closest('[data-ui]'); if (u) handleUi(u.getAttribute('data-ui'), u.getAttribute('data-v'));
+  });
+  scene.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt]'); if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) gotoStep(state.step - 1); });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) gotoStep(state.step + 1); });
+  checkBtn.addEventListener('click', function () { var si = state.step; if (state.picks[si] == null) { readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; } state.fbs[si] = (state.picks[si] === QUIZ[si].ans) ? 'ok' : 'bad'; render(); readout.textContent = state.fbs[si] === 'ok' ? '回答正确，请看右侧解析。' : '再想一想，可重新选择答案。'; });
+  resetBtn.addEventListener('click', function () { state = freshState(); render(); readout.textContent = '已重置全部状态。'; });
+  document.addEventListener('keydown', function (e) { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft' && state.step > 0) gotoStep(state.step - 1); else if (e.key === 'ArrowRight' && state.step < LAST) gotoStep(state.step + 1); });
+  var backBtn = document.getElementById('back-btn');
+  try { var params = new URLSearchParams(location.search), back = params.get('back'); if (back) { backBtn.hidden = false; backBtn.addEventListener('click', function () { location.href = back; }); } } catch (err) {}
+  try { var hm = (location.hash || '').match(/s(\d)/); if (hm) state.step = Math.max(0, Math.min(LAST, parseInt(hm[1], 10) - 1)); } catch (err) {}
+  render();
+})();
+</script>
+</body>
+</html>
