@@ -922,6 +922,8 @@ TITLE_EXTRA = "·•・"
 # 诗题里的括注与注释序号：「四时田园杂兴（其二十五）」「观书有感（其二）」「雪梅①」。
 # 这些都不算「诗题里混进了别的字」，先剥掉再数汉字。
 TITLE_NOTE = re.compile(r"（[^（）]{1,8}）|\([^()]{1,8}\)|[①②③④⑤⑥⑦⑧⑨⑩]")
+# 课后题符号（◇读一读、◎口语交际）和词表里的全角空格：诗行/诗题里都不该出现
+MARK_LINE = re.compile(r"[◇◎★☆◆■□●○\u3000]")
 
 
 def is_author_row(t: str) -> bool:
@@ -1002,7 +1004,134 @@ def poem_marks(rows):
         r["_role"] = "author"
         for v in verse:
             v["_role"] = "verse"
+    _poem_without_author(rows)
     return rows
+
+
+def _poem_without_author(rows):
+    """没有著者行的诗/词：「一排短行 + 上面一行诗题」也要认出骨架。
+
+    六下 1.3《迢迢牵牛星》没有著者行（无名氏），四下 1.r「日积月累」里的《卜算子·咏梅》
+    著者「毛泽东」也没有朝代方括号，两首都拿不到 `[朝代]姓名` 这个锚，结果诗题被排成
+    34px 生字条大字（`迢牵牛星`）、词牌被排成普通正文段（`卜算子·咏梅`）。
+    教材上这类页很好认：**诗行是一个窄栏、一行一句、行行以标点收尾**，和通栏正文
+    （行宽 0.8 上下、句子跨行）在几何上分得开。
+    判据（只在没有锚的页上补，已标过 role 的行不碰）：
+      · 连续 ≥4 行 body、都以「，。！？；」收尾、汉字 4–14、行首 x 差 ≤0.05、行宽 ≤0.56；
+        节与节之间空一行是常态，行距放宽到 3.6 倍但只许跨 2 次（《卜算子·咏梅》上下阕）；
+      · 上面最近的一行 body/big 是 2–12 个纯汉字（无标点）＝诗题，中心与诗行中心差 ≤0.18，
+        字号不小于诗行字号；
+      · 诗题与首诗行之间若夹着一行 ≤4 个汉字、字号更小、居中的行，就当著者行
+        （「毛泽东」就是这么认回来的）；
+      · 反过来，认到的诗题只有 2–4 个汉字（「汉乐府」「叶圣陶」「冯亦同」这种纯人名／
+        机构名）而它上面还有一行合格的题名，就把上面那行当诗题、这行降著者行
+        （《七律·长征》《江南》《长歌行》《瀑布》《和平宣言（节选）》）。
+    """
+    used = set()
+    for i, r in enumerate(rows):
+        if i in used or r.get("_role") or r.get("keep") or r.get("kind") != "body":
+            continue
+        if not VERSE_PUNCT.search(_plain(r["t"])) or not re.search(r"[，。！？；]$", r["t"].strip()):
+            continue
+        verse, prev, blanks = [r], r, 0
+        for j in range(i + 1, len(rows)):
+            if j in used:
+                break
+            n = rows[j]
+            if n.get("_role") or n.get("keep") or n.get("kind") != "body":
+                break
+            h = max(prev.get("h") or 0.03, n.get("h") or 0.03)
+            gap = (n["y"] - prev["y"]) / h
+            if 2.4 < gap <= 4.6 and blanks < 3:      # 阕间空行（词分上下阕、歌词分段）
+                blanks += 1
+            elif not 0.9 <= gap <= 2.4:
+                break
+            if abs(n["x"] - r["x"]) > 0.05 or n.get("w", 0) > 0.66:
+                break
+            plain = _plain(n["t"])
+            if "\u3000" in n["t"] or MARK_LINE.search(n["t"]):
+                break
+            if not (4 <= len(HAN.findall(plain)) <= 18):
+                break
+            if not re.search(r"[，。！？；]$", n["t"].strip()):
+                break
+            verse.append(n)
+            prev = n
+        if len(verse) < 4 or len(verse) > 16:
+            continue
+        mid = (r["x"] + r.get("w", 0) / 2)
+
+        def _up(k, allow_author=True):
+            """往上走：允许先跨过 1–2 行「≤4 汉字、字号更小、居中」的小字（著者行）。"""
+            author, skipped = None, 0
+            while k >= 0 and skipped < 2:
+                c = rows[k]
+                # 著者行常被标成旁批（`keep`：小字、贴边），`keep` 也要认
+                if (allow_author and c.get("kind") == "note" and not c.get("_role")
+                        and 2 <= len(HAN.findall(_plain(c["t"]))) <= 4
+                        and abs((c["x"] + c.get("w", 0) / 2) - mid) <= 0.18
+                        and (c.get("s") or 0) < (r.get("s") or 1)):
+                    author = c
+                    k -= 1
+                    skipped += 1
+                    continue
+                return c, author
+            return None, author
+
+        head, author = _up(i - 1)
+        if head is None or head.get("keep") or head.get("_role") or head.get("kind") not in ("body", "big"):
+            continue
+        if abs((head["x"] + head.get("w", 0) / 2) - mid) > 0.18:
+            continue
+        if (head.get("s") or 0) and (r.get("s") or 0) and head["s"] < r["s"] * 0.95:
+            continue
+        if not work_title(head["t"]) or "\u3000" in head["t"] or MARK_LINE.search(head["t"]):
+            continue
+        if head.get("runs") and len(_split_cells(head)) >= 3:
+            continue                          # 一行三格以上是词表（「跳高 跑步 踢足球」），不是诗题
+        head_i = rows.index(head)
+        # 页顶那一行如果和诗行左边缘齐平，它就是从上一页续下来的诗行，不是诗题
+        # （一下《快乐的节日》第二页顶「它们都说世界上」）；页顶居中的题名照旧认。
+        if head_i == 0 and abs(head["x"] - r["x"]) <= 0.01:
+            continue
+        # 诗题与诗行左齐、中间还空着一整句 → 那行不是这首诗的题（一下《操场上》页顶的
+        # 识字加油站「跳高 跑步 踢足球」）。题名居中的（六下《迢迢牵牛星》，题与首句之间
+        # 隔着注释栏）不受这条限制。
+        _hv = author if author is not None else r
+        _hh = max(head.get("h") or 0.03, _hv.get("h") or 0.03)
+        if abs(head["x"] - r["x"]) <= 0.05 and (_hv["y"] - head["y"]) / _hh > 2.4:
+            continue
+        if author is not None and (r["y"] - author["y"]) / max(author.get("h") or 0.03, r.get("h") or 0.03) > 2.4:
+            continue
+        # 上面紧挨着的一行本身就是诗行（同栏、以标点收尾）→ 这是诗中间的两行，不是新的一首
+        # （《快乐的节日》「它们都说世界上」、《大堰河——我的保姆》「但我深深地知道」）
+        if head_i > 0:
+            pv = rows[head_i - 1]
+            if (not pv.get("_role")
+                    and (abs(pv.get("x", 0) - head["x"]) <= 0.05 or abs(pv.get("x", 0) - r["x"]) <= 0.05)
+                    and re.search(r"[，。！？；]$", pv["t"].strip())):
+                continue
+        # 「诗题」只有 2–4 字且是纯人名 → 真正的是它上面那行（诗题本身常被排成 glyph）
+        if author is None and 2 <= len(HAN.findall(_plain(head["t"]))) <= 4:
+            up, _ = _up(head_i - 1, allow_author=False)
+            if (up is not None and not up.get("keep") and not up.get("_role")
+                    and up.get("kind") in ("body", "big", "glyph")
+                    and abs((up["x"] + up.get("w", 0) / 2) - mid) <= 0.18
+                    and work_title(up["t"]) and not MARK_LINE.search(_plain(up["t"]))
+                    and len(HAN.findall(_plain(up["t"]))) >= 2):
+                if len(HAN.findall(_plain(head["t"]))) == 2:
+                    head["_role"] = "work"   # 两字是这首的小标题（《童年的水墨画》「溪边」）
+                    head = up
+                    author = None
+                else:
+                    author, head = head, up
+        head["_role"] = "work"
+        if author is not None:
+            author.pop("keep", None)     # 认成著者行就不该再按旁批排
+            author["_role"] = "author"
+        for v in verse:
+            v["_role"] = "verse"
+        used.update(range(i, i + len(verse)))
 
 
 def _split_cells(ln):
