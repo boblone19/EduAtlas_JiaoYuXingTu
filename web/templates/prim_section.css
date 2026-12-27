@@ -185,3 +185,33 @@ h3.step3{font-size:16px;font-weight:600;color:#1c4e3c;letter-spacing:.06em;margi
 .tbl th,.tbl td{border:1px solid #d8dee6;padding:8px 10px;text-align:center;color:#1b1b1f}
 .tbl th{background:#eef4fb;color:#123a5c;font-weight:600}
 .tbl tr:nth-child(even) td{background:#fafbfd}
+
+/* ===== 内容拓展组卡（语文节页）=====
+ * 一节课文挂多讲时合并成一张：头部一句「这一课有 N 讲练习纸」，下面每讲一行、各带自己的锚点。
+ * 用靛青 + 纸灰，不用数学那张金色单讲卡（.addl-card）——金色与语文页的纸色/蓝灰卡片撞在一起，
+ * 显得像外来件；整块只用一个靛蓝色系（竖条/图标/整册链接/讲号同族），不再混金色。
+ * 打印时整块隐藏（同 .widget-card）。
+ */
+.addl-group{margin:20px 0 24px;border:1px solid #dbe1e6;border-left:3px solid #2e4b6b;border-radius:4px;
+  background:#fff;overflow:hidden}
+.addl-group .ag-head{display:flex;align-items:center;gap:9px;padding:9px 15px 9px 14px;
+  background:#f4f7fa;border-bottom:1px solid #e4e9ee}
+.addl-group .ag-ico{flex:none;display:flex;color:#2e4b6b;opacity:.9}
+.addl-group .ag-t{font-family:"Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;color:#2b3a48;
+  letter-spacing:.02em}
+.addl-group .ag-all{margin-left:auto;flex:none;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  font-weight:600;color:#2e4b6b;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.addl-group .ag-all:hover{color:#1b3450;text-decoration:underline}
+.addl-group .ag-list{list-style:none;margin:0;padding:0}
+.addl-group .ag-list li+li{border-top:1px dashed #e0e6ec}
+.addl-group .ag-list a{display:flex;align-items:baseline;gap:12px;padding:8px 15px;text-decoration:none;
+  color:#1b1b1f;transition:background .12s ease}
+.addl-group .ag-list a:hover{background:#f4f7fa}
+.addl-group .ag-no{flex:none;min-width:3.4em;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;
+  font-weight:600;color:#2f5a7a;letter-spacing:.03em}
+.addl-group .ag-tt{flex:1 1 auto;font-size:15px;line-height:1.6}
+.addl-group .ag-go{flex:none;font-size:13px;color:#46667d;opacity:.92}
+.addl-group .ag-list a:hover .ag-go{color:#2e4b6b}
+@media (max-width:760px){.addl-group .ag-list a{flex-wrap:wrap;gap:4px 10px;padding:9px 14px}
+  .addl-group .ag-go{margin-left:calc(3.4em + 12px)}}
+@media print{.addl-group{display:none}}

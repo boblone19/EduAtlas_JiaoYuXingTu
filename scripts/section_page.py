@@ -217,6 +217,42 @@ def addl(d):
     )
 
 
+def addl_group(d):
+    """内容拓展组卡（语文）：一节课文挂多讲时合并成一张，行内每讲各带自己的锚点。
+
+    与数学那张金色单讲卡（addl）分开——class 用 .addl-group、样式写在 prim_section.css，
+    数学/英语的 addl 卡一个字节都不受影响。整册页与每讲的 src 都走站内相对路径校验。
+    """
+    src = html.escape(_safe_internal_src(d.get("src") or "addl-print.html", "addl_group"), quote=True)
+    topics = d.get("topics") or []
+    head = e(d.get("title") or f"内容拓展 · 这一课有 {len(topics)} 讲练习纸")
+    cta = e(d.get("cta") or "整册练习纸")
+    icon = ('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
+            'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>'
+            '<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'
+            '<path d="M9 7h7M9 11h7"/></svg>')
+    rows = []
+    for t in topics:
+        href = html.escape(_safe_internal_src(t.get("src"), "addl_group"), quote=True)
+        tip = html.escape(t.get("desc") or "", quote=True)
+        rows.append(
+            f'<li><a href="{href}" target="_blank" rel="noopener"'
+            + (f' title="{tip}"' if tip else "")
+            + f'><span class="ag-no">{e(t.get("label") or "")}</span>'
+            f'<span class="ag-tt">{e(t.get("title") or "")}</span>'
+            '<span class="ag-go">打开<span aria-hidden="true">↗</span></span></a></li>'
+        )
+    return (
+        '<div class="addl-group">'
+        f'<div class="ag-head"><span class="ag-ico">{icon}</span>'
+        f'<span class="ag-t">{head}</span>'
+        f'<a class="ag-all" href="{src}" target="_blank" rel="noopener">'
+        f'{cta}<span aria-hidden="true">↗</span></a></div>'
+        '<ul class="ag-list">' + "".join(rows) + "</ul></div>"
+    )
+
+
 def note(d):
     return f'<aside class="note"><b>{e(d["b"])}</b>{d["html"]}</aside>'
 
@@ -1605,7 +1641,7 @@ loop.addEventListener('click',function(){
 RENDER = {
     "p": p_, "sub": sub, "h2": h2, "side": sg, "box": box, "concl": concl,
     "example": example, "hint": hint, "sol": sol, "fig": fig, "figrow": figrow,
-    "interactive": interactive, "addl": addl, "note": note, "raw": raw,
+    "interactive": interactive, "addl": addl, "addl_group": addl_group, "note": note, "raw": raw,
 }
 
 
@@ -1623,11 +1659,12 @@ def extra_cards(sec: dict) -> str:
     """正文重建分支（语文）里 sec["blocks"] 的位置由 chn_figs 单独插回插图，不走整块渲染；
     但「内容拓展」入口卡、互动卡这类非图块得落在正文末尾、字卡之前，否则永远出不来。
 
-    只取非图块，没配这类块的册返回空串——产物逐字节不变（数学/英语没有文本层，
+    只认 addl / interactive 两类（其余块如低年级的 cards 在文本层册里本来就不渲染，
+    保持原样不动）。没配这类块就返回空串——产物逐字节不变（数学/英语没有文本层，
     走 render_blocks(sec["blocks"]) 的原路，这里对它们无效）。
     """
     blks = [b for b in (sec.get("blocks") or [])
-            if b.get("kind") not in ("fig", "figrow")]
+            if b.get("kind") in ("addl", "addl_group", "interactive")]
     return render_blocks(blks) if blks else ""
 
 
