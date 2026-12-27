@@ -42,10 +42,10 @@ JUNIOR = ["en-g7a", "en-g7b", "en-g8a", "en-g8b", "en-g9a"]
 # 认词和填空都以中文释义为锚，这两册出不了题；改给它们做「排序」——只要英文句子（见 D-054）。
 UNSUPPORTED: set[str] = set()
 
-# 高中（人教 2019 版）：必修 3 册 + 选择性必修 4 册，先落必修第一册（含 Welcome Unit）。
+# 高中（人教 2019 版）：必修 3 册 + 选择性必修 4 册，必修第一、二册已落页（第一册含 Welcome Unit）。
 # 册页落在 hs/en/<book>/，与初中同构；差别在切法——一单元五课时（不是 Section A/B 两课时），
 # 必修版式有 Discovering Useful Structures，选必版式换成 Learning About Language + Using Language。
-HS = {"en-b1": ("必修", "第一册")}
+HS = {"en-b1": ("必修", "第一册"), "en-b2": ("必修", "第二册")}
 
 ALL_BOOKS = [
     ("en-g3a", "三年级", "上册"), ("en-g3b", "三年级", "下册"),
@@ -55,8 +55,9 @@ ALL_BOOKS = [
     ("en-g7a", "七年级", "上册"), ("en-g7b", "七年级", "下册"),
     ("en-g8a", "八年级", "上册"), ("en-g8b", "八年级", "下册"),
     ("en-g9a", "九年级", "上册"),
-    # 高中（人教 2019 版，必修一先落页；其余册登记进 HS 后再往这里加）
+    # 高中（人教 2019 版，必修一、二已落页；其余册登记进 HS 后再往这里加）
     ("en-b1", "必修", "第一册"),
+    ("en-b2", "必修", "第二册"),
 ]
 
 
@@ -388,7 +389,9 @@ def build_shelf() -> None:
                     f'<div class="rows"><span><b>{len(d.get("toc") or [])}</b> 单元</span>'
                     f'<span><b>{len(secs)}</b> 课时</span>'
                     f'<span><b>{n_img}</b> 张教材原页</span></div>'
-                    f'<div class="tag">Welcome Unit · 一单元五课时 · 格言与单元目标 · 整页还原</div></a>')
+                    f'<div class="tag">'
+                    f'{"Welcome Unit · " if any((s.get("no") or "").startswith("W") for s in secs) else ""}'
+                    f'一单元五课时 · 格言与单元目标 · 整页还原</div></a>')
                 continue
             # 初中 5 册已进节页体系（data/sections/<book>.json）：卡面改成课时口径，
             # 链接直接落到册桥 ../jr/en/<book>/<book>-unit.html，不再进旧整册页。
@@ -479,7 +482,7 @@ def build_shelf() -> None:
   <h1>英语 <em>{shelf_count()} 册</em></h1>
   <p>小学、初中、高中都走同一套<b>节页体系</b>：一单元一页、一课一节一页，左栏切换单元，点卡片进册桥。
      <b>湘少版</b> 8 册与<b>人教版</b>（精通 6 册 + PEP 五下、六下）8 册，共 16 册；初中人教 2024 新版 5 册（无九年级下册）。<br>
-     高中人教 2019 版先落<b>必修第一册</b>（另含 Welcome Unit）：一单元五课时，按教材板块切。双击就开，不联网。</p>
+     高中人教 2019 版已落<b>必修第一、二册</b>（第一册另含 Welcome Unit）：一单元五课时，按教材板块切。双击就开，不联网。</p>
   <a class="entry" href="prep.html">1–2 年级还没有课文：每天 20 分钟怎么起步 →</a>
 </div></header>
 <main>
@@ -498,17 +501,17 @@ def build_shelf() -> None:
 {cards_for(jhs)}
   </div>
 
-  <div class="sec" id="hs">高中 · <b>{len(hss)}</b> 册 <span>· 必修第一册（人教 2019 版）· 一单元五课时</span></div>
+  <div class="sec" id="hs">高中 · <b>{len(hss)}</b> 册 <span>· 必修（人教 2019 版）· 一单元五课时</span></div>
   <div class="grid">
 {cards_for(hss)}
   </div>
 </main>
 <footer>英语这套 PDF 有文本层（矢量排版），句子和词表都是从文字里抽的，不是识图。
-小学两套 16 册、初中 5 册与高中必修一都已切成节页：湘少一页一节（三上–六下 520 节），人教小学按课时切（8 册 287 节），
-初中一单元两课时（Section A / B，五册 84 课时），高中一单元五课时（必修一含 Welcome Unit，6 单元 27 课时）。
+小学两套 16 册、初中 5 册与高中必修一、二都已切成节页：湘少一页一节（三上–六下 520 节），人教小学按课时切（8 册 287 节），
+初中一单元两课时（Section A / B，五册 84 课时），高中一单元五课时（必修一、二共 11 单元 52 课时，第一册含 Welcome Unit）。
 湘少 8 册与初中 5 册的旧整册页都在 2026-12-27 退役了，书架上只剩节页体系入口；初中 5 册另带配套音频，高中这套没有音频素材。
 初中 5 册的扉页有 BIG Question、单元目标（In this unit, you will）和 Look and share，课文分 Section A / B；
-高中必修一的扉页是格言 + In this unit, you will + Questions，另外多了 Project 与 Video Time 两个板块。</footer>
+高中必修的扉页是格言 + In this unit, you will + Questions，另外多了 Project 与 Video Time 两个板块。</footer>
 </body></html>
 """
     out = OUT / "index.html"

@@ -765,7 +765,8 @@ def hs_en_index(book: str) -> dict | None:
     secs = d.get("sections") or []
     n_img = (sum(1 for s in secs for bl in (s.get("blocks") or []) if bl.get("kind") == "fig")
              + len(d.get("openers") or []))
-    return {"units": len(d.get("toc") or []), "lessons": len(secs), "imgs": n_img}
+    return {"units": len(d.get("toc") or []), "lessons": len(secs), "imgs": n_img,
+            "wu": any((s.get("no") or "").upper().startswith("W") for s in secs)}
 
 
 def hs_en_segline(books) -> str:
@@ -789,7 +790,7 @@ def hs_en_table(books, href_fn) -> str:
         short = nm.split(" ", 1)[1] if " " in nm else nm
         t = _REG.term_of(b) if _REG else None
         tag = (t or {}).get("tag") or short
-        extra = '<i class="tg">含 Welcome Unit</i>' if b.endswith("-b1") else ""
+        extra = '<i class="tg">含 Welcome Unit</i>' if d.get("wu") else ""
         rows.append('<tr><th class="g">%s</th><td><a class="bk" href="%s" title="%s">'
                     '<span class="bk-t">%s</span><span class="bk-m">'
                     '<span class="num">%d 单元 · %d 课时 · %d 原页</span>%s'
@@ -1245,7 +1246,7 @@ def render(grade_html: str, book_href) -> str:
             sub = "%d 册 · %d 单元 · %d 课时" % (n, u, l)
             if seg == "高中":
                 notes = ('<ul class="notes">'
-                         '<li>人教 2019 版高中先落<b>必修第一册</b>（另含 Welcome Unit）：一单元一页、'
+                         '<li>人教 2019 版高中已落<b>必修第一、二册</b>（第一册另含 Welcome Unit）：一单元一页、'
                          '一单元五课时，按教材板块切——听与说 / 读与思 / 语法与听说 / 读与写 / '
                          '评价·项目·视频（Assessing Your Progress + Project + Video Time）。</li>'
                          '<li><b>单元页</b>收的是扉页那一套：格言、In this unit, you will 的目标、'
@@ -1259,9 +1260,9 @@ def render(grade_html: str, book_href) -> str:
                          '初中一单元两课时（Section A / B）。</li>'
                          '<li>初中 5 册（七上–九上，这套没有九下）的扉页有 BIG Question、单元目标（In this unit, you will）'
                          '和 Look and share，课文分 Section A / B；每册另带配套音频，贴在教材图右下角播放。</li>'
-                         '<li>高中先落<b>必修第一册</b>（人教 2019 版，另含 Welcome Unit）：一单元五课时，'
+                         '<li>高中已落<b>必修第一、二册</b>（人教 2019 版，第一册另含 Welcome Unit）：一单元五课时，'
                          '按教材板块切——听与说 / 读与思 / 语法与听说 / 读与写 / 评价·项目·视频；'
-                         '单元页收的是扉页格言、In this unit, you will 与书末词表，这一册没有音频素材。</li>'
+                         '单元页收的是扉页格言、In this unit, you will 与书末词表，这两册没有音频素材。</li>'
                          '</ul>')
         else:
             sub = "%d 册 · %d 单元 · %d 课时" % (n, u, l)

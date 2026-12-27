@@ -70,8 +70,12 @@ def smart_title(s: str) -> str:
     ws = [w for w in re.split(r"\s+", s.strip()) if w]
     out = []
     for i, w in enumerate(ws):
-        if w.lower() in SMALL and i:
+        lw = w.lower().strip(".,")
+        if lw in SMALL and i:
             out.append(w.lower())                # and / around / the 一律小写
+        elif lw in SMALL:
+            # 开头的 the / a 不做缩写保留（"THE INTERNET" 要成 "The Internet"）
+            out.append(w[:1].upper() + w[1:].lower())
         elif w.isupper() and len(w) <= 3:
             out.append(w)                        # USA / UK 这类缩写保留
         else:
@@ -107,13 +111,85 @@ def collect(items, first_re, stop_caps=False):
     return [re.sub(r"\s+", " ", x).strip() for x in out if x.strip()]
 
 
-def parse_opening(doc, i):
+def parse_opening(doc, i, no_hint: int | None = None):
+    """扉页：格言 / In this unit, you will / Look and discuss / 单元名。
+
+    必修一扉页规整（`UNIT 1 TEENAGE LIFE` 一行在顶），必修二/三与选必版的排版各不一样：
+      · 必修二 U1：格言在最上，主题拆成 `CULTURAL` / `HERITAGE` 两行，`UNIT 1` 压在最下；
+      · 必修二 U3：`3` / `UNIT` / `THE` / `INTERNET`，`UNIT` 后面不带数字；
+      · 必修二 U4：`UNIT` 后是混合大小写两行 `History and` / `traditions`；
+      · 必修二 U5：`MUSIC` 在页首，`5` / `UNIT` 在页脚附近；
+      · 必修三 U1：`FESTIVALS AND CELEBRATIONS UNIT 1` 主题与编号同一行。
+    所以不锁首行：先找含 `UNIT` 的行拿编号，编号缺失时用 `no_hint`（扉页印刷页推得），
+    再按「UNIT 后 → UNIT 前 → 全页首个大写大字行」三级兜底拼主题名。
+    """
     ls = lines_of(doc, i)
-    head = ls[0]
-    m = re.match(r"UNIT\s*([1-9])\s+(.+)$", head)
-    if m:
-        no, name_raw = int(m.group(1)), m.group(2)
-    elif "WELCOME" in head.upper():
+
+    def is_caps(t: str) -> bool:
+        """扉页大字主题行：全大写、有字母、不是页码/水印。"""
+        return (len(t) > 3 and bool(re.search(r"[A-Za-z]", t))
+                and bool(re.match(r"^[A-Z0-9\s&'’\-—.,:]+$", t)))
+
+    def is_titleish(t: str) -> bool:
+        """混合大小写的主题行（`History and` / `traditions`）：短、首字母大写、无句末标点。"""
+        return (0 < len(t) <= 30 and bool(re.match(r"^[A-Z]", t))
+                and not re.search(r"[.?!;:,]\s*$", t) and not t.startswith("—"))
+
+    skip_head = {"UNIT", "WELCOME", "CONTENTS"}
+
+    i_unit, no, rest, prefix = -1, None, "", ""
+    for k, t in enumerate(ls):
+        m = re.match(r"^(?:(.*?)\s+)?UNIT\s*([1-9])?\b\s*(.*)$", t)
+        if m and (m.group(2) or t.strip() == "UNIT" or m.group(1)):
+            prefix = (m.group(1) or "").strip()
+            no = int(m.group(2)) if m.group(2) else None
+            rest = (m.group(3) or "").strip()
+            i_unit = k
+            break
+
+    def grab(start: int, step: int) -> list[str]:
+        got, k = [], start
+        while 0 <= k < len(ls) and len(got) < 3:
+            t = ls[k]
+            low = t.lower()
+            if re.match(r"^\d+$", t) or "仅供个人学习" in t:
+                k += step
+                continue
+            if t.strip().upper() in skip_head or "in this unit" in low \
+                    or low.startswith("look and discuss"):
+                break
+            if is_caps(t) or is_titleish(t):
+                got.append(t)
+                k += step
+                continue
+            # 主题会折行且第二行可能全小写（必修二 U4 的 `History and` / `traditions`）
+            if got and len(t) <= 20 and re.match(r"^[a-z][a-z'’\-]*$", t):
+                got.append(t)
+                k += step
+                continue
+            break
+        return got
+
+    if i_unit >= 0:
+        if no is None:
+            no = no_hint if no_hint is not None else 0
+        name_raw = ""
+        if rest and len(rest.split()) >= 2:
+            name_raw = rest                      # 主题名与编号同一行且已完整（必修一 / 选必版）
+        elif rest:
+            parts = [rest] + grab(i_unit + 1, 1)  # `UNIT 2 WILDLIFE` + `PROTECTION`
+            name_raw = " ".join(parts)
+        else:
+            after = grab(i_unit + 1, 1)           # `UNIT` 后另起（必修二 U3/U4）
+            if after:
+                name_raw = " ".join(after)
+            else:
+                before = grab(i_unit - 1, -1)     # 主题在编号上方（必修二 U1）
+                name_raw = " ".join(reversed(before))
+        if not name_raw:
+            pool = [t for t in ls if is_caps(t) and t.strip().upper() not in skip_head]
+            name_raw = pool[0] if pool else ""
+    elif "WELCOME" in ls[0].upper():
         no, name_raw = 0, "Welcome"
     else:
         return None
@@ -230,7 +306,11 @@ def parse_vocab(doc):
 
     buckets = {}
     for text, unit in rows:
-        t = re.sub(r"/[^/]*/", "", text)          # 音标字形是私用区乱码，整段切掉
+        # 音标字形：必修一用真斜杠裹着（`/ˈkjʊəriəs/`），必修二/是的用 IPA 字体、
+        # 字符码在私用区（`download \uf02f\uf025…`，0xF000+ASCII），连斜杠都是 \uf02f。
+        # 先按私用区整段切掉，再走原来的 /…/ 规则；不切就会把乱码粘进词头与中文释义。
+        t = re.sub(r"[\ue000-\uf8ff]+", " ", text)
+        t = re.sub(r"/[^/]*/", "", t)
         m = POS_RE.search(t)
         head = (t[: m.start()] if m else t).strip(" ,;")
         rest = t[m.start():] if m else ""
@@ -268,10 +348,15 @@ def build(book: str) -> None:
         printed_grid = [1 + 12 * k for k in range(5)]
     off = 7  # 实测：printed + off - 1 = pdf index
 
-    for ps in printed_grid:
-        meta = parse_opening(doc, ps + off - 1)
+    for ps_i, ps in enumerate(printed_grid):
+        # 扉页 `UNIT` 行可能不带编号（必修二 U3/U4/U5），用印刷页位置补：第 1+12k 页就是第 k+1 单元
+        hint = (0 if ps_i == 0 else ps_i) if conf["welcome"] else ps_i + 1
+        meta = parse_opening(doc, ps + off - 1, no_hint=hint)
         if not meta:
             print(f"!! printed {ps} 扉页解析失败")
+            continue
+        if not meta.get("name"):
+            print(f"!! printed {ps} 主题名为空")
             continue
         no = meta["no"]
         is_welcome = no == 0
