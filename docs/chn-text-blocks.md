@@ -987,3 +987,21 @@ D-121 只开了小学语文 12 册的开关。这一轮把同样的 `"ext_css": 
   左栏目录、栏目色、点读角标、原页整页都在。
 - 未接入：小学英语 `en-*`、高中数学 `math-a-*`、高中语文 `chn-a-*`——这三条正在并发改造，
   等它们收尾后按同一开关接入；单元页与 `addl-print.html` 走另一套模板，另议。
+
+### D-124：语文面包屑指回新首页的语文页签
+
+现象：`prim/chn/chn-g1a/u2.html` 顶上「小学语文」点了没反应。查出来 `href="../../chn/index.html"`：
+一是段数少一层（`prim/chn/<book>/` 要三段才回到 `output/web`），解析成 `prim/chn/index.html`；
+二是这一份本来就不该指旧册架——`output/web/chn/index.html` 是待退役的旧书架。
+
+口径统一成新首页的学科页签：`../../../index.html#books-chn`。首页 JS 认 `#books-<subj>`
+（`h === s || h === 'books-' + s`）会把页签直接翻到那一科，与小学数学单元页的
+`#books-math`、小学英语 16 册的 `#books-en` 同一条路。
+
+改了三处：
+- `prim/chn/<book>/` 的 110 个单元页与册桥（`build_chn_web.py` 里那行替换改对外，产物按新口径重写）；
+- `jr/chn/<book>/` 的 41 个单元页与册桥（原来的 `<b><a href="#">初中语文</a></b>`）；
+- 18 册节页 814 个：`data/sections/chn-*.json` 的 `home_href` 由 `#` 改成同一地址后重渲染。
+
+全部 924 处 `index.html` 链接逐个解析，目标文件都存在；语文文本闸门 12 册 0 错误。
+**另记**：数学 19 册的 `home_href` 还是 `#`，点品牌名同样不动，是否同批修待定。

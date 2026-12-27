@@ -162,7 +162,9 @@ def build_book(book: str) -> None:
     # 页内切课指向册桥（index.html 稍后退役）
     h = h.replace("index.html?", f"{book}-unit.html?")
     # 位置从 chn/<book>/ 搬到 prim/chn/<book>/：多一层，回册架要三段
-    h = h.replace('href="../index.html"', 'href="../../chn/index.html"')
+    # 面包屑指新首页的语文页签（`#books-chn` 由首页 JS 认，直接把页签翻到语文），
+    # 不再指 `chn/index.html` 那套旧册架——它待退役，且旧路径的段数也不对。
+    h = h.replace('href="../index.html"', 'href="../../../index.html#books-chn"')
 
     data = json.loads((SEC / f"{book}.json").read_text(encoding="utf-8"))
     # 「一年级上册」这一小截：数据里的版别标签去掉版别头即是
