@@ -374,6 +374,34 @@ def hist_rows(book: str) -> list[dict]:
     return rows
 
 
+def audit_links(specs: list[dict], payload: dict) -> tuple[int, int, list[str]]:
+    """落点自检：册目录整批退役后，注册表里的 href 模板最容易留着旧壳路径。
+
+    教训（D-613）：`output/web/math/` 删掉之后，数学 137 行与初中英语 42 行还指着
+    `<科目>/<册>/index.html?u=`，搜一搜每条命中点开都是 404，而构建过程一路正常、
+    页脚数字也照样漂亮——只有真去点才看得见。这里在构建末尾把每条落点 stat 一遍，
+    死链不为 0 就喊出来（不阻断构建，产物照写）。
+    """
+    total = bad = 0
+    samples: list[str] = []
+    for q in specs:
+        for r in payload.get(q["kind"], []):
+            for key in ("href", "href2"):
+                tpl = q.get(key)
+                if not tpl:
+                    continue
+                href = tpl
+                for k, v in r.items():
+                    if isinstance(v, (str, int)):
+                        href = href.replace("{" + k + "}", str(v))
+                total += 1
+                if "{" in href or not (OUT / href.split("#")[0].split("?")[0]).exists():
+                    bad += 1
+                    if len(samples) < 6:
+                        samples.append(f"{q['kind']} {href}")
+    return total, bad, samples
+
+
 def main() -> None:
     specs = REG.search_specs()
     payload, sizes = {}, []
@@ -447,6 +475,14 @@ def main() -> None:
     print("索引：" + " · ".join(f"{label} {n}" for label, n in sizes)
           + f" · 数据 {len(index_json) / 1024:.0f} KB"
           + f"（{ui['n_books']} 册 · {len(specs)} 个分组）")
+
+    total, bad, samples = audit_links(specs, payload)
+    if bad:
+        print(f"!! 落点自检：{total} 条链接里 {bad} 条指向不存在的页面")
+        for s in samples:
+            print("   ", s)
+    else:
+        print(f"落点自检：{total} 条链接全部命中现有页面")
 
 
 if __name__ == "__main__":
