@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>真分数和假分数 · 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper #p-label { min-width: 92px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .bd-formula { font-size: 30px; font-weight: 800; fill: #0f766e; }
+  .bd-formula-sm { font-size: 21px; font-weight: 800; fill: #0f766e; }
+  .bd-chip rect { fill: #e6f7f4; stroke: #5eead4; stroke-width: 1.5; }
+  .bd-chip text { fill: #0f766e; font-size: 15px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .bd-chip.active rect { fill: #0f766e; stroke: #0f766e; }
+  .bd-chip.active text { fill: #fff; }
+  .bd-chip.warn rect { fill: #fff7ed; stroke: #fdba74; }
+  .bd-chip.warn text { fill: #c2410c; }
+  .bd-chip.warn.active rect { fill: #d97706; stroke: #d97706; }
+  .bd-chip.warn.active text { fill: #fff; }
+  .f-part { stroke: #0f766e; stroke-width: 2; cursor: pointer; }
+  .f-off { fill: #e6f6f3; }
+  .f-on { fill: #5eead4; }
+  .f-blank { fill: #fff; stroke: #94a3b8; stroke-width: 2; cursor: pointer; }
+  .f-blank.active { stroke: #0f766e; stroke-width: 3; fill: #f0fdfa; }
+  .f-blank.bad { stroke: #d97706; stroke-width: 3; fill: #fffbeb; }
+  .f-blank.good { stroke: #0f766e; stroke-width: 3; fill: #ccfbf1; }
+  .f-cand { cursor: pointer; }
+  .f-cand rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .f-cand:hover rect { fill: #ccfbf1; }
+  .f-cand text { fill: #0f766e; font-size: 24px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 22px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .f-fb-ok { fill: #0f766e; font-weight: 800; }
+  .f-fb-bad { fill: #b45309; font-weight: 800; }
+  .axis-dot { stroke: #fff; stroke-width: 2; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">真</span>
+    <h1>真分数和假分数</h1>
+    <span class="sub">五年级下册 · 第四单元 · 分数的意义和性质</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 4.3</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 真分数</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 假分数与带分数</button>
+        <button type="button" data-scene="2" aria-pressed="false">③ 化法与练习</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s1">
+      <span class="ctrl-label">选分数</span>
+      <div class="seg" id="s1-seg">
+        <button type="button" data-s1="0" aria-pressed="true">1/3</button>
+        <button type="button" data-s1="1" aria-pressed="false">3/4</button>
+        <button type="button" data-s1="2" aria-pressed="false">5/6</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s2" hidden>
+      <span class="ctrl-label">选分数</span>
+      <div class="seg" id="s2-seg">
+        <button type="button" data-s2="0" aria-pressed="false">4/3</button>
+        <button type="button" data-s2="1" aria-pressed="false">3/3</button>
+        <button type="button" data-s2="2" aria-pressed="true">7/4</button>
+        <button type="button" data-s2="3" aria-pressed="false">11/5</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-s3" hidden>
+      <div class="stepper">
+        <button type="button" class="btn" id="p-prev">‹ 上一题</button>
+        <span id="p-label">第 1/3 题</span>
+        <button type="button" class="btn" id="p-next">下一题 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="p-action">核对答案</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '真分数和假分数互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d';
+  var GREEN = '#0f766e', ORANGE = '#d97706';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    if (extra) for (var k in extra) at[k] = extra[k];
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function chip(x, y, w, label, active, dataAttr, dataVal, fs, warn) {
+    var ca = { class: 'bd-chip' + (warn ? ' warn' : '') + (active ? ' active' : '') };
+    ca['data-' + dataAttr] = dataVal;
+    var g = svgEl('g', ca);
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: 40, rx: 10 }));
+    g.appendChild(text(x + w / 2, y + 20, label, '', { size: fs || 14.5, weight: 800, anchor: 'middle', baseline: 'central' }));
+    return g;
+  }
+  function frac(cx, cy, num, den, fs, color) {
+    var g = svgEl('g', {});
+    var w = Math.max(String(num).length, String(den).length) * fs * 0.62 + fs * 0.5;
+    var col = color || GREEN;
+    g.appendChild(svgEl('line', { x1: cx - w / 2, y1: cy, x2: cx + w / 2, y2: cy, stroke: col, 'stroke-width': Math.max(3, fs * 0.08), 'stroke-linecap': 'round' }));
+    g.appendChild(text(cx, cy - fs * 0.52, String(num), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    g.appendChild(text(cx, cy + fs * 0.58, String(den), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    return g;
+  }
+  function piePt(cx, cy, r, theta) {
+    var t = theta * Math.PI / 180;
+    return [cx + r * Math.sin(t), cy - r * Math.cos(t)];
+  }
+  function piePath(cx, cy, r, a0, a1) {
+    var p0 = piePt(cx, cy, r, a0), p1 = piePt(cx, cy, r, a1);
+    var large = (a1 - a0) > 180 ? 1 : 0;
+    return 'M' + cx.toFixed(1) + ',' + cy.toFixed(1) + ' L' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1) +
+      ' A' + r + ',' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + ' Z';
+  }
+  function drawPie(g, cx, cy, r, n, cls, attr, offset) {
+    var a0 = 0;
+    for (var i = 0; i < n; i++) {
+      var a1 = a0 + 360 / n;
+      var at = { d: piePath(cx, cy, r, a0, a1), class: cls(i) };
+      if (attr) at['data-' + attr] = (offset || 0) + i;
+      g.appendChild(svgEl('path', at));
+      a0 = a1;
+    }
+  }
+
+  /* ================= 数据与状态 ================= */
+  var T1 = [
+    { n: 3, k: 1 },
+    { n: 4, k: 3 },
+    { n: 6, k: 5 }
+  ];
+  var T2 = [
+    { n: 3, k: 4, c: 2 },
+    { n: 3, k: 3, c: 1 },
+    { n: 4, k: 7, c: 2 },
+    { n: 5, k: 11, c: 3 }
+  ];
+  var Q3 = [
+    { kind: 'mix', f: [7, 3], ans: [2, 1], nums: [1, 2, 3, 4], hint: '7÷3=2……1：商 2 作整数部分，余数 1 作分子，分母 3 不变。' },
+    { kind: 'mix', f: [6, 5], ans: [1, 1], nums: [1, 2, 3], hint: '6÷5=1……1，所以 6/5 = 1 又 1/5。' },
+    { kind: 'int', f: [8, 4], ans: [2], nums: [1, 2, 4], hint: '8÷4=2；分子是分母的倍数时，假分数化成整数。' }
+  ];
+  var P3 = [
+    { type: 'conv', q: 0 }, { type: 'conv', q: 1 }, { type: 'conv', q: 2 },
+    { type: 'axis' },
+    { type: 'judge', j: 0 }, { type: 'judge', j: 1 }, { type: 'judge', j: 2 }
+  ];
+  var AXIS = [
+    { v: 1 / 3, label: '1/3', proper: true },
+    { v: 3 / 3, label: '3/3', proper: false },
+    { v: 5 / 3, label: '5/3', proper: false },
+    { v: 1 / 6, label: '1/6', proper: true },
+    { v: 5 / 6, label: '5/6', proper: true },
+    { v: 7 / 6, label: '7/6', proper: false },
+    { v: 13 / 6, label: '13/6', proper: false }
+  ];
+  var JUDGE = [
+    { q: '我吃了一个西瓜的 5/4。', ans: 0, reason: '5/4 大于 1。把一个西瓜看作单位「1」，最多只能吃 1 个，不可能吃到 5/4 个。' },
+    { q: '爷爷把一块菜地的 3/5 种西红柿，2/5 种茄子，1/5 种辣椒。', ans: 0, reason: '3/5 + 2/5 + 1/5 = 6/5，大于 1，超过了整块菜地，不可能。' },
+    { q: '一块巧克力，我吃了 5/6，表哥吃了 1/6。', ans: 1, reason: '5/6 + 1/6 = 6/6 = 1，刚好吃完整块巧克力，说法正确。' }
+  ];
+
+  function blankState(n) { return { blanks: new Array(n).fill(null), active: 0, bad: [] }; }
+  var INIT = {
+    scene: 0,
+    s1: { idx: 0, paint: {} },
+    s2: { idx: 2, paint: {} },
+    s3: { idx: 0, st: blankState(2), pick: null, fb: null, axis: {} }
+  };
+  var state = JSON.parse(JSON.stringify(INIT));
+
+  /* ================= 骨架 ================= */
+  function render() {
+    view.textContent = '';
+    if (state.scene === 0) drawS1();
+    else if (state.scene === 1) drawS2();
+    else drawS3();
+    syncControls();
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 66, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 100, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function paintCount(paint) { return Object.keys(paint).filter(function (k) { return paint[k]; }).length; }
+  function drawBlank(g, x, y, w, h, value, active, st, fb, idx) {
+    var cls = 'f-blank';
+    if (st.bad.indexOf(idx) >= 0) cls += ' bad';
+    if (fb === 'ok') cls += ' good';
+    else if (active) cls += ' active';
+    var r = svgEl('rect', { x: x, y: y, width: w, height: h, rx: 10, class: cls, 'data-blank': idx });
+    g.appendChild(r);
+    if (value != null) g.appendChild(text(x + w / 2, y + h / 2 + 2, String(value), '', { size: 30, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+    else g.appendChild(text(x + w / 2, y + h / 2 + 2, '?', '', { size: 26, weight: 800, anchor: 'middle', baseline: 'central', fill: '#cbd5e1' }));
+  }
+
+  /* ================= 场景① 真分数 ================= */
+  function drawS1() {
+    leftCard('① 真分数：分子比分母小', '涂色表示 1/3、3/4、5/6，比一比分子、分母与 1 的大小。');
+    var g = view;
+    var d = T1[state.s1.idx];
+    g.appendChild(mrect(80, 128, 840, 452, 16));
+    g.appendChild(text(108, 162, '例 1：分别涂色表示下面的分数（点扇形涂色，再点可取消）', 'bd-kicker'));
+
+    var cx = 262, cy = 322, r = 106;
+    drawPie(g, cx, cy, r, d.n, function (i) {
+      return 'f-part ' + (state.s1.paint[i] ? 'f-on' : 'f-off');
+    }, 's1part', 0);
+    g.appendChild(text(cx, cy + r + 28, '把一个圆看作单位「1」', 'bd-small', { anchor: 'middle' }));
+
+    var m = paintCount(state.s1.paint);
+    g.appendChild(frac(470, 262, d.k, d.n, 62));
+    g.appendChild(text(560, 232, '分子 ' + d.k + ' ＜ 分母 ' + d.n, '', { size: 20, weight: 800, fill: INK }));
+    g.appendChild(text(560, 276, d.k + '/' + d.n + ' ＜ 1', '', { size: 26, weight: 800, fill: GREEN }));
+    g.appendChild(text(560, 322, '分数单位是 1/' + d.n + '，有 ' + d.k + ' 个这样的单位。', 'bd-text', { size: 16 }));
+    g.appendChild(text(560, 358, '已涂 ' + m + ' / ' + d.n + ' 份', 'bd-small', { size: 15 }));
+
+    var fbText, fbCls = 'bd-text';
+    if (m === d.k) { fbText = '涂色正确！' + d.k + '/' + d.n + ' 的分子小于分母，它是真分数，真分数小于 1。'; fbCls = 'f-fb-ok'; }
+    else if (m > d.k) { fbText = '涂多了：目标是 ' + d.k + '/' + d.n + '，应涂 ' + d.k + ' 份，再点一下多余的扇形取消。'; fbCls = 'f-fb-bad'; }
+    else { fbText = '当前涂了 ' + m + ' 份，再涂 ' + (d.k - m) + ' 份就是 ' + d.k + '/' + d.n + '。'; }
+    g.appendChild(mrect(104, 500, 792, 58, 12, 'bd-panel'));
+    g.appendChild(text(128, 536, fbText, fbCls, { size: 16 }));
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    g.appendChild(text(108, 638, '什么是真分数', 'bd-kicker'));
+    g.appendChild(para(108, 670, '分子比分母小的分数叫作真分数。真分数小于 1。例如 1/3、3/4、5/6 都是真分数。', 792, 'bd-text', 16, 27));
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '分数单位由分母决定：分母是几，分数单位就是几分之一。', 'bd-text', { size: 16 }));
+    g.appendChild(text(108, 802, '1/3 的单位是 1/3；3/4 的单位是 1/4；5/6 的单位是 1/6。', 'bd-small'));
+
+    var rr = rightCard();
+    rr.appendChild(text(1016, 66, '比一比', 'bd-kicker'));
+    rr.appendChild(mrect(1016, 84, 508, 196, 16));
+    rr.appendChild(text(1040, 122, '真分数', 'bd-formula-sm', { size: 22 }));
+    rr.appendChild(para(1040, 158, '分子 ＜ 分母，分数值 ＜ 1。', 460, 'bd-text', 16, 28));
+    rr.appendChild(text(1040, 244, '例：1/3、3/4、5/6', 'bd-text', { size: 16 }));
+
+    rr.appendChild(mrect(1016, 296, 508, 252, 16));
+    rr.appendChild(text(1040, 334, '例 1 三个分数', 'bd-kicker'));
+    var rows = [['1/3', '单位 1/3', '1 个'], ['3/4', '单位 1/4', '3 个'], ['5/6', '单位 1/6', '5 个']];
+    rows.forEach(function (r2, i) {
+      var yy = 380 + i * 52;
+      rr.appendChild(text(1070, yy, r2[0], '', { size: 22, weight: 800, fill: GREEN }));
+      rr.appendChild(text(1180, yy, r2[1], 'bd-text', { size: 16 }));
+      rr.appendChild(text(1360, yy, r2[2], 'bd-text', { size: 16 }));
+      if (i < 2) rr.appendChild(svgEl('line', { x1: 1040, y1: yy + 22, x2: 1492, y2: yy + 22, stroke: '#e2e8f0', 'stroke-width': 1.5 }));
+    });
+
+    rr.appendChild(mrect(1016, 564, 508, 256, 16, 'bd-panel'));
+    rr.appendChild(text(1040, 602, '想一想', 'bd-kicker'));
+    rr.appendChild(para(1040, 636, '把一个圆平均分成 n 份，取其中 k 份（k＜n），涂色部分比一个完整的圆少，所以 k/n＜1。', 460, 'bd-text', 15.5, 27));
+    rr.appendChild(para(1040, 736, '真分数的分子一定小于分母，不可能等于或大于分母。', 460, 'bd-text', 15.5, 27));
+  }
+
+  /* ================= 场景② 假分数与带分数 ================= */
+  function mixFrac(g, x, cy, whole, num, den, fs, color) {
+    var col = color || ORANGE;
+    var wText = whole != null ? String(whole).length * fs * 0.62 + 6 : 0;
+    var fw = Math.max(String(num).length, String(den).length) * fs * 0.62 + fs * 0.5;
+    if (whole != null) g.appendChild(text(x, cy + 2, String(whole), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    g.appendChild(frac(x + wText + fw / 2, cy, num, den, fs, col));
+    return wText + fw;
+  }
+  function drawS2() {
+    leftCard('② 假分数与带分数：分子不小于分母', '把一个圆看作单位「1」，涂出 4/3、3/3、7/4、11/5。');
+    var g = view;
+    var d = T2[state.s2.idx];
+    g.appendChild(mrect(80, 128, 840, 452, 16));
+    g.appendChild(text(108, 162, '例 2：涂色表示分数（点扇形涂色，跨圆连续）', 'bd-kicker'));
+
+    var c = d.c, r = c === 1 ? 98 : (c === 2 ? 84 : 70);
+    var gap = c === 3 ? 26 : 34;
+    var totalW = c * 2 * r + (c - 1) * gap;
+    var x0 = 500 - totalW / 2 + r;
+    var cy = 292;
+    for (var i = 0; i < c; i++) {
+      var cx = x0 + i * (2 * r + gap);
+      drawPie(g, cx, cy, r, d.n, function (k) {
+        var gi = i * d.n + k;
+        return 'f-part ' + (state.s2.paint[gi] ? 'f-on' : 'f-off');
+      }, 's2part', i * d.n);
+      g.appendChild(text(cx, cy + r + 24, '第 ' + (i + 1) + ' 个圆（单位 1）', 'bd-small', { anchor: 'middle' }));
+    }
+
+    var m = paintCount(state.s2.paint);
+    var q = Math.floor(d.k / d.n), rem = d.k % d.n;
+    var done = m === d.k;
+    // 结论行
+    if (done) {
+      g.appendChild(frac(180, 448, d.k, d.n, 46, ORANGE));
+      if (rem === 0) {
+        g.appendChild(text(252, 456, '= ' + q + '（整数）', '', { size: 26, weight: 800, fill: ORANGE }));
+        g.appendChild(text(470, 440, '分子是分母的倍数，' + d.k + '/' + d.n + ' 等于整数 ' + q + '。', 'bd-text', { size: 16 }));
+        g.appendChild(text(470, 470, '它也是假分数：分子等于分母时等于 1。', 'bd-small'));
+      } else {
+        var w = mixFrac(g, 250, 448, q, rem, d.n, 44, ORANGE);
+        g.appendChild(text(250 + w + 24, 440, '= ' + q + ' 又 ' + rem + '/' + d.n + '（带分数）', '', { size: 22, weight: 800, fill: ORANGE }));
+        g.appendChild(text(250 + w + 24, 470, d.k + '/' + d.n + ' = ' + (q * d.n) + '/' + d.n + '（就是 ' + q + '）+ ' + rem + '/' + d.n + '。', 'bd-small'));
+      }
+    } else {
+      g.appendChild(frac(180, 448, d.k, d.n, 46, '#94a3b8'));
+      g.appendChild(text(252, 456, '目标 ' + d.k + '/' + d.n + '，已涂 ' + m + ' 份', '', { size: 22, weight: 800, fill: INK }));
+      g.appendChild(text(470, 440, '每个圆平均分成 ' + d.n + ' 份，涂满一个圆就是 ' + d.n + '/' + d.n + ' = 1。', 'bd-text', { size: 16 }));
+      g.appendChild(text(470, 470, '继续点扇形，涂够 ' + d.k + ' 份。', 'bd-small'));
+    }
+
+    var fbText, fbCls = 'bd-text';
+    if (done) {
+      fbText = d.k + '/' + d.n + ' 的分子大于或等于分母，是假分数，假分数大于或等于 1。';
+      fbCls = 'f-fb-ok';
+    } else if (m > d.k) {
+      fbText = '涂多了：应涂 ' + d.k + ' 份，再点多余扇形取消。';
+      fbCls = 'f-fb-bad';
+    } else {
+      fbText = '已涂 ' + m + ' 份，再涂 ' + (d.k - m) + ' 份。';
+    }
+    g.appendChild(mrect(104, 500, 792, 58, 12, 'bd-panel'));
+    g.appendChild(text(128, 536, fbText, fbCls, { size: 16 }));
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    g.appendChild(text(108, 638, '假分数与带分数', 'bd-kicker'));
+    g.appendChild(para(108, 670, '分子大于或等于分母的分数叫作假分数，假分数大于或等于 1。由整数和真分数合成的数叫作带分数，如 2 又 1/5、1 又 3/4。', 792, 'bd-text', 16, 27));
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    g.appendChild(text(108, 772, '教材例 2：11/5 可以看作 10/5（就是 2）和 1/5 合成的数，写作 2 又 1/5。', 'bd-text', { size: 16 }));
+    g.appendChild(text(108, 802, '分子是分母倍数的假分数实际是整数；不是倍数的，可以写成带分数。', 'bd-small'));
+
+    var rr = rightCard();
+    rr.appendChild(text(1016, 66, '分类对照', 'bd-kicker'));
+    rr.appendChild(mrect(1016, 84, 508, 210, 16));
+    rr.appendChild(text(1040, 122, '真分数', '', { size: 19, weight: 800, fill: GREEN }));
+    rr.appendChild(text(1180, 122, '分子 ＜ 分母，＜ 1', 'bd-text', { size: 16 }));
+    rr.appendChild(svgEl('line', { x1: 1040, y1: 146, x2: 1492, y2: 146, stroke: '#e2e8f0', 'stroke-width': 1.5 }));
+    rr.appendChild(text(1040, 186, '假分数', '', { size: 19, weight: 800, fill: ORANGE }));
+    rr.appendChild(text(1180, 186, '分子 ≥ 分母，≥ 1', 'bd-text', { size: 16 }));
+    rr.appendChild(text(1040, 240, '如 3/3 = 1，7/4 ＞ 1，11/5 ＞ 1。', 'bd-small'));
+
+    rr.appendChild(mrect(1016, 310, 508, 252, 16));
+    rr.appendChild(text(1040, 348, '认识带分数', 'bd-kicker'));
+    rr.appendChild(text(1040, 404, '11/5 =', '', { size: 26, weight: 800, fill: INK }));
+    rr.appendChild(frac(1180, 398, 11, 5, 40, ORANGE));
+    rr.appendChild(text(1240, 406, '=', '', { size: 26, weight: 800, fill: INK }));
+    mixFrac(rr, 1278, 398, 2, 1, 5, 40, ORANGE);
+    rr.appendChild(para(1040, 470, '带分数由一个整数和一个真分数合成，读作「几又几分之几」。', 460, 'bd-text', 15.5, 27));
+    rr.appendChild(text(1040, 540, '2 又 1/5 读作：二又五分之一。', 'bd-small'));
+
+    rr.appendChild(mrect(1016, 578, 508, 242, 16, 'bd-panel'));
+    rr.appendChild(text(1040, 616, '两种转化', 'bd-kicker'));
+    rr.appendChild(para(1040, 650, '① 分子是分母的倍数 → 化成整数，如 3/3 = 1、8/4 = 2。', 460, 'bd-text', 15.5, 27));
+    rr.appendChild(para(1040, 724, '② 分子不是分母的倍数 → 化成带分数，如 7/3 = 2 又 1/3。', 460, 'bd-text', 15.5, 27));
+  }
+
+  /* ================= 场景③ 化法与练习 ================= */
+  function drawQ3Convert(g, qi) {
+    var q = Q3[qi], st = state.s3.st;
+    g.appendChild(text(108, 162, '例 3：把假分数化成整数或带分数', 'bd-kicker'));
+    g.appendChild(text(108, 196, '把下面的假分数化成整数或带分数，先填整数部分，再填分子。', 'bd-small', { size: 14.5 }));
+
+    if (q.kind === 'mix') {
+      g.appendChild(frac(170, 306, q.f[0], q.f[1], 58));
+      g.appendChild(text(246, 318, '=', '', { size: 34, weight: 800, fill: INK }));
+      drawBlank(g, 286, 278, 86, 60, st.blanks[0], st.active === 0, st, state.s3.fb, 0);
+      g.appendChild(text(392, 318, '又', '', { size: 26, weight: 800, fill: INK }));
+      drawBlank(g, 430, 256, 86, 56, st.blanks[1], st.active === 1, st, state.s3.fb, 1);
+      g.appendChild(svgEl('line', { x1: 422, y1: 318, x2: 524, y2: 318, stroke: GREEN, 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
+      g.appendChild(text(473, 352, String(q.f[1]), '', { size: 30, weight: 800, anchor: 'middle', fill: GREEN }));
+    } else {
+      g.appendChild(frac(190, 306, q.f[0], q.f[1], 58));
+      g.appendChild(text(266, 318, '=', '', { size: 34, weight: 800, fill: INK }));
+      drawBlank(g, 310, 278, 96, 60, st.blanks[0], st.active === 0, st, state.s3.fb, 0);
+      g.appendChild(text(430, 318, '（整数）', 'bd-text', { size: 18 }));
+    }
+
+    var nums = q.nums, cw = 92, gap = 18;
+    var total = nums.length * cw + (nums.length - 1) * gap;
+    var cx0 = 500 - total / 2;
+    nums.forEach(function (n, i) {
+      var cg = svgEl('g', { class: 'f-cand', 'data-num': n });
+      cg.appendChild(svgEl('rect', { x: cx0 + i * (cw + gap), y: 414, width: cw, height: 46, rx: 10 }));
+      cg.appendChild(text(cx0 + i * (cw + gap) + cw / 2, 438, String(n), '', { size: 24, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function drawQ3Axis(g) {
+    g.appendChild(text(108, 162, '做一做 1：哪些是真分数、哪些是假分数？在直线上表示出来。', 'bd-kicker'));
+    // 分段底色
+    var x0 = 150, unit = 295, yAxis = 330;
+    g.appendChild(mrect(x0, 286, unit, 82, 8, 'bd-panel', { fill: '#ecfdf5', stroke: '#a7f3d0' }));
+    g.appendChild(mrect(x0 + unit, 286, unit * 1.333, 82, 8, 'bd-panel', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    g.appendChild(text(x0 + unit / 2, 278, '真分数段：0 ＜ 分数 ＜ 1', '', { size: 14, weight: 800, anchor: 'middle', fill: GREEN }));
+    g.appendChild(text(x0 + unit + unit * 0.666, 278, '假分数段：分数 ≥ 1', '', { size: 14, weight: 800, anchor: 'middle', fill: ORANGE }));
+    // 轴
+    g.appendChild(svgEl('line', { x1: 138, y1: yAxis, x2: 872, y2: yAxis, stroke: '#475569', 'stroke-width': 2.5 }));
+    g.appendChild(svgEl('path', { d: 'M872,330 L858,323 L858,337 Z', fill: '#475569' }));
+    for (var t = 0; t <= 12; t++) {
+      var x = x0 + unit * t / 6;
+      var major = t % 6 === 0;
+      g.appendChild(svgEl('line', { x1: x, y1: yAxis - (major ? 9 : 5), x2: x, y2: yAxis + (major ? 9 : 5), stroke: '#475569', 'stroke-width': major ? 2.5 : 1.5 }));
+      if (major) g.appendChild(text(x, yAxis + 30, String(t / 6), '', { size: 18, weight: 800, anchor: 'middle', fill: INK }));
+    }
+    // 点
+    AXIS.forEach(function (a, i) {
+      if (!state.s3.axis[i]) return;
+      var x = x0 + unit * a.v;
+      var col = a.proper ? GREEN : ORANGE;
+      g.appendChild(svgEl('circle', { cx: x, cy: yAxis, r: 9, fill: col, class: 'axis-dot' }));
+      g.appendChild(text(x, yAxis + 56, a.label, '', { size: 16, weight: 800, anchor: 'middle', fill: col }));
+    });
+    // 分数 chips
+    var cw = 104, gap = 8, cx = 112, cy = 410;
+    AXIS.forEach(function (a, i) {
+      g.appendChild(chip(cx + i * (cw + gap), cy, cw, a.label, !!state.s3.axis[i], 'axis', i, 15, !a.proper));
+    });
+    g.appendChild(chip(742, 146, 150, allAxis() ? '全部清除' : '全部显示', false, 'axisall', 1, 14));
+  }
+  function allAxis() { return AXIS.every(function (a, i) { return state.s3.axis[i]; }); }
+  function drawQ3Judge(g, ji) {
+    var j = JUDGE[ji];
+    g.appendChild(text(108, 162, '练习十三 2：判断下面的说法是否正确，并说一说理由。', 'bd-kicker'));
+    g.appendChild(para(120, 214, j.q, 760, 'bd-text', 20, 32));
+    var opts = [['✓ 正确', 1], ['✗ 错误', 0]];
+    opts.forEach(function (o, i) {
+      var sel = state.s3.pick === o[1];
+      var cls = 'f-opt' + (sel ? ' sel' : '');
+      if (state.s3.fb === 'ok' && o[1] === j.ans) cls += ' good';
+      if (state.s3.fb === 'bad' && sel) cls += ' bad';
+      var og = svgEl('g', { class: cls, 'data-judge': o[1] });
+      og.appendChild(svgEl('rect', { x: 200 + i * 300, y: 286, width: 240, height: 62, rx: 13 }));
+      og.appendChild(text(320 + i * 300, 318, o[0], '', { size: 24, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(og);
+    });
+    g.appendChild(mrect(104, 380, 792, 104, 12, 'bd-white'));
+    if (state.s3.fb) {
+      g.appendChild(text(128, 414, state.s3.fb === 'ok' ? '判断正确！' : '再想一想。', state.s3.fb === 'ok' ? 'f-fb-ok' : 'f-fb-bad', { size: 17 }));
+      g.appendChild(para(128, 444, j.reason, 744, 'bd-text', 15.5, 25));
+    } else {
+      g.appendChild(text(128, 424, '先点「正确」或「错误」，再点右下角「核对答案」。', 'bd-small', { size: 15 }));
+    }
+  }
+  function drawS3() {
+    leftCard('③ 化法、数轴与判断', '假分数可以化成整数或带分数；真分数、假分数在数轴上分段表示。');
+    var g = view;
+    g.appendChild(mrect(80, 128, 840, 452, 16));
+    var pi = state.s3.idx, P = P3[pi], qi = P.q, ji = P.j;
+    if (P.type === 'conv') drawQ3Convert(g, qi);
+    else if (P.type === 'axis') drawQ3Axis(g);
+    else drawQ3Judge(g, ji);
+
+    var fbText = '', fbCls = 'bd-text';
+    if (P.type === 'conv') {
+      var cq = Q3[qi];
+      if (state.s3.fb === 'ok') {
+        fbText = '正确！' + cq.f[0] + '/' + cq.f[1] + ' = ' + cq.ans[0] + (cq.kind === 'mix' ? ' 又 ' + cq.ans[1] + '/' + cq.f[1] : '') + '。';
+        fbCls = 'f-fb-ok';
+      } else if (state.s3.fb === 'bad') { fbText = '再想一想：' + cq.hint; fbCls = 'f-fb-bad'; }
+      else fbText = '先点要填的位置，再点下面的数字，填好后点「核对答案」。';
+    } else if (P.type === 'axis') {
+      var shown = AXIS.filter(function (a, i) { return state.s3.axis[i]; }).length;
+      var pc = AXIS.filter(function (a, i) { return state.s3.axis[i] && a.proper; }).length;
+      var ic = shown - pc;
+      fbText = '已在数轴上表示 ' + shown + '/7 个分数：真分数 ' + pc + ' 个（0～1 段），假分数 ' + ic + ' 个（≥1 段，含 3/3=1）。';
+    } else {
+      if (state.s3.fb === 'ok') { fbText = '判断正确，理由见上方卡片。'; fbCls = 'f-fb-ok'; }
+      else if (state.s3.fb === 'bad') { fbText = '再想一想：一个整体（单位 1）最多是 1，同分母分数相加不能超过 1。'; fbCls = 'f-fb-bad'; }
+      else fbText = '点「正确 / 错误」后点「核对答案」，再点下一题。';
+    }
+    g.appendChild(mrect(104, 500, 792, 58, 12, 'bd-panel'));
+    g.appendChild(text(128, 536, fbText, fbCls, { size: 16 }));
+
+    g.appendChild(mrect(80, 600, 840, 120, 14));
+    if (P.type === 'conv') {
+      g.appendChild(text(108, 638, '假分数怎样化成整数或带分数', 'bd-kicker'));
+      g.appendChild(para(108, 670, '用分子除以分母：商作带分数的整数部分，余数作分数部分的分子，分母不变；没有余数时化成整数。', 792, 'bd-text', 16, 27));
+    } else if (P.type === 'axis') {
+      g.appendChild(text(108, 638, '数轴上的两段', 'bd-kicker'));
+      g.appendChild(para(108, 670, '表示真分数的点都在 0 与 1 之间（不含 1）；表示假分数的点在 1 处或 1 的右边，3/3 的点正好落在 1 上。', 792, 'bd-text', 16, 27));
+    } else {
+      g.appendChild(text(108, 638, '判断说理的依据', 'bd-kicker'));
+      g.appendChild(para(108, 670, '把一个物体或一个整体看作单位「1」，涂色或吃去的部分不能超过它；同分母分数相加的和不能大于 1。', 792, 'bd-text', 16, 27));
+    }
+
+    g.appendChild(mrect(80, 736, 840, 84, 14, 'bd-panel'));
+    if (P.type === 'conv') {
+      g.appendChild(text(108, 772, '教材例 3：3/3 = 3÷3 = 1；8/4 = 8÷4 = 2；7/3 = 7÷3 = 2……1 = 2 又 1/3。', 'bd-text', { size: 15.5 }));
+      g.appendChild(text(108, 802, '6/5 = 6÷5 = 1……1 = 1 又 1/5。', 'bd-small'));
+    } else if (P.type === 'axis') {
+      g.appendChild(text(108, 772, '做一做 1：真分数 1/3、1/6、5/6；假分数 3/3、5/3、7/6、13/6。', 'bd-text', { size: 16 }));
+      g.appendChild(text(108, 802, '13/6 ≈ 2.17，在 2 的右边。', 'bd-small'));
+    } else {
+      g.appendChild(text(108, 772, '练习十三第 2 题：（1）错，5/4＞1；（2）错，和为 6/5＞1；（3）对，和为 1。', 'bd-text', { size: 15.5 }));
+      g.appendChild(text(108, 802, '注意：假分数可以大于 1，但描述「一个整体」的分配时不能超过单位 1。', 'bd-small'));
+    }
+
+    var rr = rightCard();
+    if (P.type === 'conv') {
+      rr.appendChild(text(1016, 66, '化法步骤', 'bd-kicker'));
+      rr.appendChild(mrect(1016, 84, 508, 250, 16));
+      var steps = [['①', '分子 ÷ 分母'], ['②', '商 → 整数部分'], ['③', '余数 → 新分子，分母不变']];
+      steps.forEach(function (s, i) {
+        var yy = 140 + i * 62;
+        rr.appendChild(text(1044, yy, s[0], '', { size: 24, weight: 800, fill: GREEN }));
+        rr.appendChild(text(1090, yy, s[1], 'bd-text', { size: 17 }));
+      });
+      rr.appendChild(mrect(1016, 350, 508, 200, 16));
+      rr.appendChild(text(1040, 388, '两种结果', 'bd-kicker'));
+      rr.appendChild(para(1040, 422, '没有余数：化成整数，如 8/4 = 2。', 460, 'bd-text', 15.5, 27));
+      rr.appendChild(para(1040, 486, '有余数：化成带分数，如 7/3 = 2 又 1/3。', 460, 'bd-text', 15.5, 27));
+      rr.appendChild(mrect(1016, 566, 508, 254, 16, 'bd-panel'));
+      rr.appendChild(text(1040, 604, '小提示', 'bd-kicker'));
+      rr.appendChild(para(1040, 638, '带分数的分数部分必须是真分数，如 2 又 1/3 不能写成 2 又 4/3。', 460, 'bd-text', 15.5, 27));
+    } else if (P.type === 'axis') {
+      rr.appendChild(text(1016, 66, '分类结果', 'bd-kicker'));
+      rr.appendChild(mrect(1016, 84, 508, 210, 16));
+      rr.appendChild(text(1040, 122, '真分数（3 个）', '', { size: 18, weight: 800, fill: GREEN }));
+      rr.appendChild(text(1040, 162, '1/6、1/3、5/6', 'bd-text', { size: 17 }));
+      rr.appendChild(svgEl('line', { x1: 1040, y1: 186, x2: 1492, y2: 186, stroke: '#e2e8f0', 'stroke-width': 1.5 }));
+      rr.appendChild(text(1040, 222, '假分数（4 个）', '', { size: 18, weight: 800, fill: ORANGE }));
+      rr.appendChild(text(1040, 262, '3/3、7/6、5/3、13/6', 'bd-text', { size: 17 }));
+      rr.appendChild(mrect(1016, 310, 508, 230, 16));
+      rr.appendChild(text(1040, 348, '数轴分段', 'bd-kicker'));
+      rr.appendChild(para(1040, 382, '0～1 之间的点表示真分数；1 及 1 右边的点表示假分数。', 460, 'bd-text', 15.5, 27));
+      rr.appendChild(text(1040, 486, '3/3 = 1，点正好在分界处。', 'bd-small'));
+      rr.appendChild(mrect(1016, 556, 508, 264, 16, 'bd-panel'));
+      rr.appendChild(text(1040, 594, '观察', 'bd-kicker'));
+      rr.appendChild(para(1040, 628, '分母相同的分数，分子越大，点越靠右；分子等于分母时在 1，大于分母时在 1 的右边。', 460, 'bd-text', 15.5, 27));
+    } else {
+      rr.appendChild(text(1016, 66, '判断依据（说法 ' + (ji + 1) + '/3）', 'bd-kicker'));
+      rr.appendChild(mrect(1016, 84, 508, 250, 16));
+      rr.appendChild(text(1040, 122, '单位「1」', 'bd-formula-sm', { size: 20 }));
+      rr.appendChild(para(1040, 158, '一个西瓜、一块菜地、一块巧克力都可以看作单位 1，最多表示 1 个整体。', 460, 'bd-text', 15.5, 27));
+      rr.appendChild(mrect(1016, 350, 508, 200, 16));
+      rr.appendChild(text(1040, 388, '分数相加', 'bd-kicker'));
+      rr.appendChild(para(1040, 422, '同一整体各部分相加，和不能超过 1；和等于 1 时正好分完。', 460, 'bd-text', 15.5, 27));
+      rr.appendChild(mrect(1016, 566, 508, 254, 16, 'bd-panel'));
+      rr.appendChild(text(1040, 604, '本 题', 'bd-kicker'));
+      rr.appendChild(para(1040, 638, '（1）5/4 ＞ 1，错；（2）和为 6/5 ＞ 1，错；（3）和为 1，对。', 460, 'bd-text', 15.5, 27));
+    }
+  }
+
+  /* ================= 控件同步 ================= */
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    document.getElementById('ctrl-s1').hidden = state.scene !== 0;
+    document.getElementById('ctrl-s2').hidden = state.scene !== 1;
+    document.getElementById('ctrl-s3').hidden = state.scene !== 2;
+
+    document.querySelectorAll('#s1-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.s1 === state.s1.idx));
+    });
+    document.querySelectorAll('#s2-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.s2 === state.s2.idx));
+    });
+
+    var pi = state.s3.idx, P = P3[pi];
+    document.getElementById('p-label').textContent = '第 ' + (pi + 1) + '/7 题';
+    document.getElementById('p-prev').disabled = pi === 0;
+    document.getElementById('p-next').disabled = pi === P3.length - 1;
+    document.getElementById('p-action').hidden = P.type === 'axis';
+    document.getElementById('p-action').textContent = '核对答案';
+
+    var rd = document.getElementById('readout');
+    if (state.scene === 0) rd.innerHTML = '真分数：分子 ＜ 分母，<b>小于 1</b> · 例 1/3、3/4、5/6';
+    else if (state.scene === 1) rd.innerHTML = '假分数：分子 ≥ 分母，<b>大于或等于 1</b> · 带分数由整数和真分数合成';
+    else {
+      var tag = P.type === 'conv' ? '化假分数（' + (P.q + 1) + '/3）' : P.type === 'axis' ? '数轴分类' : '判断说理（' + (P.j + 1) + '/3）';
+      rd.innerHTML = tag + ' · 第 <b>' + (pi + 1) + '</b>/7 题';
+    }
+  }
+
+  function resetS3(idx) {
+    state.s3.idx = idx;
+    state.s3.pick = null;
+    state.s3.fb = null;
+    state.s3.bad = [];
+    var P = P3[idx];
+    if (P.type === 'conv') state.s3.st = blankState(Q3[P.q].ans.length);
+  }
+
+  /* ================= 事件 ================= */
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('s1-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-s1]'); if (!b) return;
+    state.s1.idx = +b.dataset.s1; state.s1.paint = {}; render();
+  });
+  document.getElementById('s2-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-s2]'); if (!b) return;
+    state.s2.idx = +b.dataset.s2; state.s2.paint = {}; render();
+  });
+  document.getElementById('p-prev').addEventListener('click', function () { if (state.s3.idx > 0) { resetS3(state.s3.idx - 1); render(); } });
+  document.getElementById('p-next').addEventListener('click', function () { if (state.s3.idx < P3.length - 1) { resetS3(state.s3.idx + 1); render(); } });
+  document.getElementById('p-action').addEventListener('click', function () {
+    var P = P3[state.s3.idx];
+    if (P.type === 'conv') {
+      var q = Q3[P.q], st = state.s3.st, bad = [];
+      q.ans.forEach(function (v, i) { if (st.blanks[i] !== v) bad.push(i); });
+      state.s3.bad = bad;
+      state.s3.fb = bad.length ? 'bad' : 'ok';
+      render();
+    } else if (P.type === 'judge') {
+      var j = JUDGE[P.j];
+      state.s3.fb = (state.s3.pick === j.ans) ? 'ok' : 'bad';
+      render();
+    }
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT));
+    render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var el;
+    if ((el = e.target.closest('[data-s1part]')) && state.scene === 0) {
+      var i1 = +el.dataset.s1part;
+      if (state.s1.paint[i1]) delete state.s1.paint[i1]; else state.s1.paint[i1] = true;
+      render(); return;
+    }
+    if ((el = e.target.closest('[data-s2part]')) && state.scene === 1) {
+      var i2 = +el.dataset.s2part;
+      if (state.s2.paint[i2]) delete state.s2.paint[i2]; else state.s2.paint[i2] = true;
+      render(); return;
+    }
+    if ((el = e.target.closest('[data-blank]')) && state.scene === 2 && P3[state.s3.idx].type === 'conv') {
+      state.s3.st.active = +el.dataset.blank;
+      state.s3.fb = null; state.s3.bad = [];
+      render(); return;
+    }
+    if ((el = e.target.closest('[data-num]')) && state.scene === 2 && P3[state.s3.idx].type === 'conv') {
+      var n = +el.dataset.num, st = state.s3.st;
+      st.blanks[st.active] = n;
+      if (st.active < st.blanks.length - 1) st.active++;
+      state.s3.fb = null; state.s3.bad = [];
+      render(); return;
+    }
+    if ((el = e.target.closest('[data-axis]')) && state.scene === 2 && P3[state.s3.idx].type === 'axis') {
+      var ai = +el.dataset.axis;
+      if (state.s3.axis[ai]) delete state.s3.axis[ai]; else state.s3.axis[ai] = true;
+      render(); return;
+    }
+    if ((el = e.target.closest('[data-axisall]')) && state.scene === 2 && P3[state.s3.idx].type === 'axis') {
+      if (allAxis()) state.s3.axis = {};
+      else AXIS.forEach(function (a, i) { state.s3.axis[i] = true; });
+      render(); return;
+    }
+    if ((el = e.target.closest('[data-judge]')) && state.scene === 2 && P3[state.s3.idx].type === 'judge') {
+      state.s3.pick = +el.dataset.judge;
+      state.s3.fb = null;
+      render(); return;
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.scene < 2) { state.scene++; render(); }
+    if (e.key === 'ArrowLeft' && state.scene > 0) { state.scene--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
