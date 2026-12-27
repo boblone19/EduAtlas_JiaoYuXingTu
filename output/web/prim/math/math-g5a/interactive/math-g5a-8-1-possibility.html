@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可能性互动课件（五上 8.1）</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 210px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .rv-card { cursor: pointer; }
+  .rv-card rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.6; }
+  .rv-card:hover rect { stroke: #0f766e; }
+  .rv-card.on rect { fill: #f0fdfa; stroke: #0f766e; stroke-width: 2; }
+  .rv-card .rv-q { font-size: 13px; fill: #64748b; font-weight: 700; }
+  .rv-card .rv-a { font-size: 15px; font-weight: 800; fill: #94a3b8; }
+  .rv-card.on .rv-a { fill: #0f766e; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">可</span>
+    <h1>可能性</h1>
+    <span class="sub">五年级上册 · 第七单元 可能性 · 教材第 98–101 页例 1–例 3（探究课；练习十九与“掷一掷”保持静态）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 8.1</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 抽签：一定、可能、不可能</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '可能性互动课件' });
+  stage.appendChild(scene);
+  var defs = svgEl('defs', {});
+  var mk = svgEl('marker', { id: 'arr', markerWidth: 11, markerHeight: 11, refX: 5.5, refY: 5.5, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' });
+  mk.appendChild(svgEl('path', { d: 'M0,0 L11,5.5 L0,11 Z', fill: '#94a3b8' }));
+  defs.appendChild(mk);
+  scene.appendChild(defs);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb';
+  var FILL_BLUE = '#dbeafe', STROKE_BLUE = '#2563eb';
+  var FILL_AMBER = '#fef3c7', STROKE_AMBER = '#d97706';
+  var FILL_GREEN = '#d1fae5', STROKE_GREEN = '#0f766e';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var out = [], lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function poly(g, pts, attrs) {
+    return g.appendChild(svgEl('polygon', Object.assign({ points: pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') }, attrs || {})));
+  }
+  function ln(g, x1, y1, x2, y2, attrs) {
+    return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, attrs || {})));
+  }
+  function rmark(g, x, y, s, color) {
+    ln(g, x, y - s, x + s, y - s, { stroke: color, 'stroke-width': 2, fill: 'none' });
+    ln(g, x + s, y - s, x + s, y, { stroke: color, 'stroke-width': 2, fill: 'none' });
+  }
+  function dimH(g, x1, x2, y, label, opt) {
+    opt = opt || {};
+    var c = opt.color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    g.appendChild(text((x1 + x2) / 2, y + 24, label, '', { size: opt.size || 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function dimTop(g, x1, x2, y, label, color) {
+    var c = color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    ln(g, x1, y - 5, x1, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    ln(g, x2, y - 5, x2, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    g.appendChild(text((x1 + x2) / 2, y - 8, label, '', { size: 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function rotText(g, x, y, str, deg, fill, size) {
+    var t = text(x, y, str, '', { size: size || 15, weight: 800, anchor: 'middle', fill: fill || '#475569', halo: true });
+    t.setAttribute('transform', 'rotate(' + deg + ' ' + x + ' ' + y + ')');
+    g.appendChild(t);
+    return t;
+  }
+
+  /* ============ 数学行（支持 ^{...} 上标） ============ */
+  function parseMath(str) {
+    var out = [], re = /\^\{([^}]*)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push({ s: str.slice(last, m.index), sup: false });
+      out.push({ s: m[1], sup: true });
+      last = re.lastIndex;
+    }
+    if (last < str.length) out.push({ s: str.slice(last), sup: false });
+    return out.filter(function (t) { return t.s.length; });
+  }
+  function mathWidth(str, fs) {
+    var w = 0;
+    parseMath(str).forEach(function (tk) { w += tk.sup ? measureW(tk.s, fs * 0.62) : measureW(tk.s, fs); });
+    return w;
+  }
+  function mathLine(g, x, y, str, fs, fill, anchor) {
+    var toks = parseMath(str), total = mathWidth(str, fs);
+    var cx = anchor === 'middle' ? x - total / 2 : x;
+    toks.forEach(function (tk) {
+      if (tk.sup) {
+        var sf = fs * 0.62;
+        g.appendChild(text(cx, y - fs * 0.34, tk.s, '', { size: sf, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, sf);
+      } else {
+        g.appendChild(text(cx, y, tk.s, '', { size: fs, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, fs);
+      }
+    });
+    return total;
+  }
+  function mathLineFit(g, cx, y, str, fs, maxW, fill) {
+    var w = mathWidth(str, fs);
+    if (w > maxW) fs = Math.max(18, fs * maxW / w);
+    return mathLine(g, cx, y, str, fs, fill, 'middle');
+  }
+
+
+
+
+
+  /* ================= 8.1 可能性（P98–101 例1–例3） ================= */
+
+  function freshState() {
+    return { step: 0, draw: 0, ratio: '4-2', trials: 0, red: 0, blue: 0,
+             group: -1, gap: 'near', pick: null, fb: null, hint: false };
+  }
+  var state = freshState();
+  var LAST = 3;
+
+  var PROG = {
+    sing:    { name: '唱歌', c: '#2563eb', bg: '#dbeafe' },
+    dance:   { name: '跳舞', c: '#d97706', bg: '#fef3c7' },
+    recite:  { name: '朗诵', c: '#0f766e', bg: '#d1fae5' }
+  };
+  // 教材剧情：小明先抽走跳舞，小丽再抽走朗诵，小红最后剩唱歌
+  var DRAW_SEQ = ['dance', 'recite', 'sing'];
+  // 桌面初始展示顺序（教材 P98：唱歌、跳舞、朗诵），剩余卡按此顺序过滤
+  var CARD_ORDER = ['sing', 'dance', 'recite'];
+  var DRAW_PERSON = ['小明', '小丽', '小红'];
+  var DRAW_CONCL = [
+    { tag: '三种都有可能', color: BLUE, bg: '#eff6ff', bd: '#bfdbfe',
+      text: '小明第一个抽签：唱歌、跳舞、朗诵三张卡片都倒扣在桌上，他可能抽到其中任意一张。' },
+    { tag: '不可能是跳舞', color: ORANGE, bg: '#fff7ed', bd: '#fed7aa',
+      text: '小明抽到跳舞后，桌上只剩唱歌和朗诵；小丽可能抽到唱歌，也可能抽到朗诵，不可能再抽到跳舞。' },
+    { tag: '只剩一张，一定', color: GREEN, bg: '#f0fdfa', bd: '#5eead4',
+      text: '小丽抽到朗诵后，桌上只剩唱歌一张；小红抽到的结果是确定的，一定是唱歌。' },
+    { tag: '确定事件', color: GREEN, bg: '#f0fdfa', bd: '#5eead4',
+      text: '三人依次抽完：小明跳舞、小丽朗诵、小红唱歌。抽走的卡片不再放回，剩余卡片决定下一位的可能结果。' }
+  ];
+
+  var RATIO = {
+    '4-2': { r: 4, b: 2, label: '4 红 2 蓝（红多）' },
+    '3-3': { r: 3, b: 3, label: '3 红 3 蓝（一样多）' },
+    '2-4': { r: 2, b: 4, label: '2 红 4 蓝（蓝多）' }
+  };
+
+  // 教材 P101 八个小组，每组 20 次
+  var GROUPS = [
+    { g: 1, r: 15, y: 5 }, { g: 2, r: 16, y: 4 }, { g: 3, r: 12, y: 8 }, { g: 4, r: 18, y: 2 },
+    { g: 5, r: 15, y: 5 }, { g: 6, r: 16, y: 4 }, { g: 7, r: 14, y: 6 }, { g: 8, r: 17, y: 3 }
+  ];
+  var SUM_R = 123, SUM_Y = 37;
+
+  var STEPS = [
+    { title: '例1 抽签：一定、可能、不可能',
+      desc: '三张卡片写着唱歌、跳舞、朗诵，倒扣在桌上。按教材剧情依次抽：小明先抽，三种都有可能；小明抽走跳舞后，小丽只能在唱歌、朗诵中选，不可能是跳舞；小丽再抽走朗诵，小红只剩唱歌，结果一定。',
+      expr: '可能 → 不可能 → 一定：剩余卡片决定结果', pill: '先看还剩几张卡片，再判断可能性',
+      ruleTitle: '确定事件与不确定事件',
+      rule: '一定发生、不可能发生的结果是确定的；可能发生也可能不发生的结果是不确定的。抽签时抽走的卡片不放回，剩余卡片越少，可能结果越少，最后一张时结果确定。',
+      tips: '点“按教材剧情抽下一张”，观察桌上剩余卡片和结论变化。' },
+    { title: '例2 摸棋子：频率反映可能性大小',
+      desc: '盒子里红棋多、蓝棋少，每次摸出一个记录颜色后放回摇匀，重复 20 次。教材记录红 17 次、蓝 3 次；自己模拟时，摸的次数越多，红棋出现的频率通常越接近盒中红棋所占的比例。',
+      expr: '数量多 → 摸到的可能性大；频率随重复次数趋稳', pill: '放回摇匀，大量重复，用频率看可能性',
+      ruleTitle: '可能性大小与数量多少',
+      rule: '在总数中所占数量越多，摸到的可能性越大；数量相等时可能性相等。每次摸棋相互独立，小样本会有波动，试验次数越多，频率越接近理论比例。',
+      tips: '切换盒中红蓝数量比，再摸 20 / 100 次，观察频率条变化。' },
+    { title: '例3 八组统计：由数据推测数量',
+      desc: '八个小组各摸 20 次，合计红球 123 次、黄球 37 次。红球出现次数远多于黄球，据此推测盒子里红球可能更多；这是用试验数据进行推测，最终还要打开盒子验证。',
+      expr: '大量数据中次数悬殊 → 可推测数量多少', pill: '汇总八组数据，再作推测',
+      ruleTitle: '用试验数据推测',
+      rule: '当重复试验的次数足够多、两种结果出现次数差距明显时，可以根据频率推测盒中哪种颜色的球可能更多。推测是“可能”，不是百分之百确定，需要打开盒子核实。',
+      tips: '点“合计”或任一组，查看红、黄次数与柱状对比。' },
+    { title: '思辨：次数接近时不能武断',
+      desc: '某小组摸球记录红 129 次、蓝 35 次、黄 36 次。小亮看到黄 36 比蓝 35 多 1 次，就断定黄球比蓝球多——这不正确：35 与 36 非常接近，1 次差异可能只是随机波动；而红 129 远多于蓝、黄，可较有把握地推测红球最多。',
+      expr: '差距小不武断；差距悬殊可推测，仍需验证', pill: '数据接近时，增加试验或打开盒子',
+      ruleTitle: '推断的可靠边界',
+      rule: '次数接近时，不能凭一两次之差断定数量多少；差距悬殊且试验次数较多时，推测更可靠。无论哪种推测，都应通过打开盒子或继续试验来检验。',
+      tips: '切换“蓝黄接近 / 红远多”两种数据，比较判断。' }
+  ];
+
+  var QUIZ = [
+    { q: '三张卡片分别写着唱歌、跳舞、朗诵。小明先抽走“跳舞”，小丽再抽走“朗诵”，最后小红会抽到什么？',
+      opts: ['一定是唱歌', '可能是唱歌', '不可能是唱歌'], ans: 0,
+      ok: '正确！抽走两张后只剩“唱歌”一张，小红一定抽到唱歌，这是确定事件。',
+      bad: '再想一想：跳舞和朗诵都已被抽走，桌上只剩唱歌一张，小红的结果是确定的。' }
+  ];
+
+  /* ---------- 通用小部件（与 9.3 同源） ---------- */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function uiBtn(g, x, y, w, h, label, attrs, opt) {
+    opt = opt || {};
+    var cg = svgEl('g', { class: 'svg-btn', role: 'button', tabindex: '0' });
+    for (var k in attrs) cg.setAttribute(k, attrs[k]);
+    cg.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: opt.rx || 10,
+      fill: opt.fill || GREEN, stroke: opt.stroke || 'none', 'stroke-width': opt.sw || 1.6 }));
+    cg.appendChild(text(x + w / 2, y + h / 2 + 1, label, '',
+      { size: opt.size || 15, weight: 800, anchor: 'middle', baseline: 'central', fill: opt.fg || '#ffffff' }));
+    g.appendChild(cg);
+    return cg;
+  }
+  function stepBtn(g, x, y, w, h, label, ui, v, opt) {
+    var at = { 'data-ui': ui };
+    if (v != null) at['data-v'] = v;
+    return uiBtn(g, x, y, w, h, label, at, opt);
+  }
+  function panelTitle(g, s) {
+    g.appendChild(text(88, 200, s, 'bd-kicker', { size: 16.5, weight: 800, fill: '#0f172a' }));
+  }
+  function toggleBtn(g, x, y, w, h, label, ui, v, on, opt) {
+    opt = opt || {};
+    return stepBtn(g, x, y, w, h, label, ui, v,
+      { fill: on ? (opt.onFill || GREEN) : '#ffffff', fg: on ? '#fff' : '#334155',
+        stroke: on ? (opt.onFill || GREEN) : '#cbd5e1', size: opt.size || 13.5 });
+  }
+  // 节目卡片（浅色底＋彩色边）
+  function progCard(g, cx, cy, w, h, key, big) {
+    var P = PROG[key];
+    g.appendChild(mrect(cx - w / 2, cy - h / 2, w, h, 10, 'bd-white',
+      { fill: P.bg, stroke: P.c, 'stroke-width': 1.8 }));
+    g.appendChild(text(cx, cy + (big ? 2 : 1), P.name, '',
+      { size: big ? 21 : 15, weight: 800, anchor: 'middle', baseline: 'central', fill: P.c }));
+  }
+
+  /* ---------- s0 抽签 ---------- */
+  function drawS0(g) {
+    panelTitle(g, '例1 抽签：三张卡片，依次抽走');
+    // 剧情进度胶囊
+    var steps = ['① 小明先抽', '② 小丽再抽', '③ 小红最后'];
+    steps.forEach(function (s, i) {
+      var x = 88 + i * 278;
+      var done = state.draw > i, cur = state.draw === i && state.draw < 3;
+      var fill = cur ? GREEN : (done ? '#ecfdf5' : '#f8fafc');
+      var stroke = cur ? GREEN : (done ? '#5eead4' : '#e2e8f0');
+      var tc = cur ? '#ffffff' : (done ? '#0f766e' : '#94a3b8');
+      g.appendChild(mrect(x, 212, 262, 34, 17, 'bd-white',
+        { fill: fill, stroke: stroke, 'stroke-width': 1.4 }));
+      g.appendChild(text(x + 131, 230, s, '', { size: 13.5, weight: 800, anchor: 'middle', baseline: 'central', fill: tc }));
+    });
+
+    // 三个人物槽
+    var cxArr = [220, 500, 780];
+    for (var i = 0; i < 3; i++) {
+      var cx = cxArr[i];
+      g.appendChild(text(cx, 272, DRAW_PERSON[i], '', { size: 15, weight: 800, anchor: 'middle', fill: '#334155' }));
+      g.appendChild(mrect(cx - 62, 282, 124, 92, 12, 'bd-white',
+        { fill: '#ffffff', stroke: state.draw > i ? '#94a3b8' : '#cbd5e1', 'stroke-width': 1.6,
+          'stroke-dasharray': state.draw > i ? 'none' : '5 4' }));
+      if (state.draw > i) progCard(g, cx, 328, 104, 64, DRAW_SEQ[i], true);
+      else g.appendChild(text(cx, 330, '？', '', { size: 34, weight: 800, anchor: 'middle', baseline: 'central', fill: '#cbd5e1' }));
+    }
+
+    // 桌上剩余
+    g.appendChild(text(88, 404, '桌上剩余卡片（抽走的不放回）', '', { size: 13.5, weight: 800, fill: '#475569' }));
+    var drawn = DRAW_SEQ.slice(0, state.draw);
+    var remain = CARD_ORDER.filter(function (key) { return drawn.indexOf(key) < 0; });
+    if (remain.length === 0) {
+      g.appendChild(mrect(88, 414, 824, 46, 12, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+      g.appendChild(text(500, 438, '三张卡片都已抽完', '', { size: 14, weight: 700, anchor: 'middle', baseline: 'central', fill: '#94a3b8' }));
+    } else {
+      var rw = 132, gap = 14, totalW = remain.length * rw + (remain.length - 1) * gap;
+      var rx0 = 500 - totalW / 2;
+      remain.forEach(function (key, idx) {
+        progCard(g, rx0 + rw / 2 + idx * (rw + gap), 437, rw, 46, key, false);
+      });
+    }
+
+    // 结论条
+    var C = DRAW_CONCL[state.draw];
+    g.appendChild(mrect(88, 474, 824, 58, 14, 'bd-white', { fill: C.bg, stroke: C.bd, 'stroke-width': 1.6 }));
+    g.appendChild(text(108, 497, C.tag, '', { size: 14.5, weight: 800, fill: C.color }));
+    g.appendChild(para(108, 519, C.text, 790, '', 12.8, 17));
+
+    // 操作按钮
+    if (state.draw < 3) {
+      stepBtn(g, 88, 546, 300, 34, '按教材剧情抽下一张（' + DRAW_PERSON[state.draw] + '）', 'draw', 'next',
+        { fill: GREEN, size: 13.5 });
+    } else {
+      stepBtn(g, 88, 546, 300, 34, '重新演示抽签', 'draw', 'reset', { fill: GREEN, size: 13.5 });
+    }
+    stepBtn(g, 400, 546, 150, 34, '回到初始', 'draw', 'reset',
+      { fill: '#ffffff', fg: '#334155', stroke: '#cbd5e1', size: 13.5 });
+    g.appendChild(text(570, 568, '也可以先和同桌说一说：每一步“可能抽到什么”，再点按钮揭晓。', '',
+      { size: 12.8, weight: 700, fill: '#64748b' }));
+  }
+
+  /* ---------- s1 摸棋频率 ---------- */
+  function drawBox(g, x, y, w, h, r, b) {
+    g.appendChild(mrect(x, y, w, h, 10, 'bd-white', { fill: '#f1f5f9', stroke: '#94a3b8', 'stroke-width': 1.6 }));
+    g.appendChild(svgEl('ellipse', { cx: x + w / 2, cy: y + 9, rx: w * 0.32, ry: 6, fill: '#cbd5e1' }));
+    var total = r + b, dots = [];
+    for (var i = 0; i < r; i++) dots.push('#dc2626');
+    for (var j = 0; j < b; j++) dots.push('#2563eb');
+    var dr = 9, gap = 6, dw = total * dr * 2 + (total - 1) * gap;
+    var dx0 = x + (w - dw) / 2 + dr, dy = y + h - 16;
+    dots.forEach(function (c, idx) {
+      g.appendChild(svgEl('circle', { cx: dx0 + idx * (dr * 2 + gap), cy: dy, r: dr, fill: c, stroke: '#ffffff', 'stroke-width': 1.4 }));
+    });
+  }
+  function drawS1(g) {
+    panelTitle(g, '例2 摸棋子：放回摇匀，重复试验');
+    g.appendChild(text(88, 233, '盒中构成', '', { size: 13, weight: 800, fill: '#475569' }));
+    var rk = ['4-2', '3-3', '2-4'];
+    rk.forEach(function (k, i) {
+      toggleBtn(g, 166 + i * 138, 214, 128, 34, RATIO[k].label, 'ratio', k, state.ratio === k, { size: 12.5 });
+    });
+    drawBox(g, 600, 208, 312, 52, RATIO[state.ratio].r, RATIO[state.ratio].b);
+
+    var acts = [['1', '摸 1 次'], ['20', '摸 20 次'], ['100', '摸 100 次'], ['textbook', '教材 20 次 17∶3'], ['clear', '清空记录']];
+    acts.forEach(function (a, i) {
+      var primary = a[0] === 'textbook';
+      stepBtn(g, 88 + i * 160, 262, 152, 34, a[1], 'trial', a[0],
+        primary ? { fill: ORANGE, size: 12.8 } : { fill: GREEN, size: 13 });
+    });
+
+    var n = state.trials, rp = n ? state.red / n : 0, bp = n ? state.blue / n : 0;
+    // 红卡
+    g.appendChild(mrect(88, 310, 396, 118, 14, 'bd-white', { fill: '#fef2f2', stroke: '#fecaca', 'stroke-width': 1.6 }));
+    g.appendChild(svgEl('circle', { cx: 112, cy: 336, r: 9, fill: '#dc2626' }));
+    g.appendChild(text(128, 341, '红棋子', '', { size: 14, weight: 800, fill: '#991b1b' }));
+    g.appendChild(text(108, 392, String(state.red), '', { size: 40, weight: 800, fill: '#dc2626' }));
+    g.appendChild(text(180, 390, '次', '', { size: 15, weight: 700, fill: '#991b1b' }));
+    g.appendChild(text(468, 388, n ? (rp * 100).toFixed(1) + '%' : '—', '', { size: 24, weight: 800, anchor: 'end', fill: '#dc2626' }));
+    g.appendChild(text(108, 416, '频率 = 红棋次数 ÷ 总次数', '', { size: 12, weight: 700, fill: '#b91c1c' }));
+    // 蓝卡
+    g.appendChild(mrect(500, 310, 412, 118, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe', 'stroke-width': 1.6 }));
+    g.appendChild(svgEl('circle', { cx: 524, cy: 336, r: 9, fill: '#2563eb' }));
+    g.appendChild(text(540, 341, '蓝棋子', '', { size: 14, weight: 800, fill: '#1e3a8a' }));
+    g.appendChild(text(520, 392, String(state.blue), '', { size: 40, weight: 800, fill: '#2563eb' }));
+    g.appendChild(text(592, 390, '次', '', { size: 15, weight: 700, fill: '#1e3a8a' }));
+    g.appendChild(text(896, 388, n ? (bp * 100).toFixed(1) + '%' : '—', '', { size: 24, weight: 800, anchor: 'end', fill: '#2563eb' }));
+    g.appendChild(text(520, 416, '频率 = 蓝棋次数 ÷ 总次数', '', { size: 12, weight: 700, fill: '#1d4ed8' }));
+
+    // 堆叠频率条
+    g.appendChild(text(88, 452, '频率条（共 ' + n + ' 次）', '', { size: 12.8, weight: 800, fill: '#475569' }));
+    g.appendChild(mrect(88, 460, 824, 28, 14, 'bd-white', { fill: '#f1f5f9', stroke: '#e2e8f0' }));
+    if (n > 0) {
+      var rw = 824 * rp;
+      if (rw > 2) g.appendChild(svgEl('rect', { x: 88, y: 460, width: rw, height: 28, rx: 14, fill: '#dc2626' }));
+      if (rw > 2 && 824 - rw > 2) g.appendChild(svgEl('rect', { x: 88 + rw - 14, y: 460, width: 14, height: 28, fill: '#dc2626' }));
+      var bw = 824 * bp;
+      if (bw > 2) g.appendChild(svgEl('rect', { x: 88 + rw, y: 460, width: bw, height: 28, rx: 14, fill: '#2563eb' }));
+      if (bw > 2 && rw > 0) g.appendChild(svgEl('rect', { x: 88 + rw, y: 460, width: 14, height: 28, fill: '#2563eb' }));
+      g.appendChild(text(88 + rw / 2, 479, rw > 70 ? '红 ' + (rp * 100).toFixed(0) + '%' : '', '',
+        { size: 13, weight: 800, anchor: 'middle', baseline: 'central', fill: '#fff' }));
+      g.appendChild(text(88 + rw + bw / 2, 479, bw > 70 ? '蓝 ' + (bp * 100).toFixed(0) + '%' : '', '',
+        { size: 13, weight: 800, anchor: 'middle', baseline: 'central', fill: '#fff' }));
+    }
+
+    g.appendChild(mrect(88, 502, 824, 72, 14, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d', 'stroke-width': 1.6 }));
+    var ratio = RATIO[state.ratio];
+    var tip;
+    if (n === 0) tip = '先点“摸 20 次”或“教材 20 次 17∶3”。每次摸出后放回、摇匀，再摸下一次。';
+    else tip = '盒中 ' + ratio.r + ' 红 ' + ratio.b + ' 蓝，理论上红棋占 ' + (ratio.r / (ratio.r + ratio.b) * 100).toFixed(0) +
+      '%；当前 ' + n + ' 次中红棋占 ' + (rp * 100).toFixed(1) + '%。次数少时会有波动，次数越多越接近理论比例。';
+    g.appendChild(para(108, 528, tip, 784, '', 13.2, 20));
+  }
+
+  /* ---------- s2 八组统计 ---------- */
+  function barChart(g, x0, baseY, chartW, maxV, items, topY) {
+    // items: [{cx, v, color, stroke, label}]；topY 为柱顶绘图区上沿
+    topY = topY || 252;
+    g.appendChild(svgEl('line', { x1: x0, y1: baseY, x2: x0 + chartW, y2: baseY, stroke: '#94a3b8', 'stroke-width': 1.6 }));
+    var plotH = baseY - topY;
+    items.forEach(function (it) {
+      var h = Math.max(2, it.v / maxV * plotH);
+      var y = baseY - h;
+      g.appendChild(svgEl('rect', { x: it.cx - 48, y: y, width: 96, height: h, rx: 8,
+        fill: it.color, stroke: it.stroke || it.color, 'stroke-width': 1.4 }));
+      g.appendChild(text(it.cx, y - 9, String(it.v), '', { size: 19, weight: 800, anchor: 'middle', fill: it.color }));
+      g.appendChild(text(it.cx, baseY + 22, it.label, '', { size: 14, weight: 800, anchor: 'middle', fill: '#334155' }));
+    });
+  }
+  function drawS2(g) {
+    panelTitle(g, '例3 八个小组摸球统计（每组 20 次）');
+    var isSum = state.group < 0;
+    var cur = isSum ? { r: SUM_R, y: SUM_Y, n: 160 } : GROUPS[state.group];
+    var maxV = isSum ? 130 : 20;
+    g.appendChild(text(110, 232, isSum ? '八组合计：共 160 次' : '第 ' + cur.g + ' 组：共 20 次', '',
+      { size: 13.5, weight: 800, fill: '#475569' }));
+    barChart(g, 120, 492, 420, maxV, [
+      { cx: 250, v: cur.r, color: '#dc2626', stroke: '#b91c1c', label: '摸出红球' },
+      { cx: 400, v: cur.y, color: '#facc15', stroke: '#ca8a04', label: '摸出黄球' }
+    ]);
+    g.appendChild(text(330, 540, isSum ? '红球 123 次，黄球 37 次' : '红球 ' + cur.r + ' 次，黄球 ' + cur.y + ' 次', '',
+      { size: 13, weight: 700, anchor: 'middle', fill: '#64748b' }));
+
+    // 右控制
+    toggleBtn(g, 600, 212, 312, 32, '八组合计（红123 / 黄37）', 'group', '-1', isSum, { size: 13 });
+    for (var i = 0; i < 8; i++) {
+      var col = i % 4, row = Math.floor(i / 4);
+      toggleBtn(g, 600 + col * 80, 252 + row * 40, 72, 32, '第' + (i + 1) + '组', 'group', String(i),
+        state.group === i, { size: 12.5 });
+    }
+    g.appendChild(mrect(600, 340, 312, 126, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(620, 368, '当前数据', '', { size: 12.5, weight: 800, fill: '#64748b' }));
+    g.appendChild(text(620, 404, '红 ' + cur.r, '', { size: 24, weight: 800, fill: '#dc2626' }));
+    g.appendChild(text(770, 404, '黄 ' + cur.y, '', { size: 24, weight: 800, fill: '#ca8a04' }));
+    g.appendChild(text(620, 440, '合计 ' + cur.n + ' 次', '', { size: 14, weight: 700, fill: '#475569' }));
+    var ratioTxt = isSum ? ('红约占 ' + (SUM_R / 160 * 100).toFixed(0) + '%，黄约占 ' + (SUM_Y / 160 * 100).toFixed(0) + '%')
+                         : ('该组红 ' + cur.r + ' 次、黄 ' + cur.y + ' 次');
+    g.appendChild(text(620, 460, ratioTxt, '', { size: 12.5, weight: 700, fill: '#334155' }));
+
+    g.appendChild(mrect(600, 478, 312, 98, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    g.appendChild(text(620, 504, '推测', '', { size: 13, weight: 800, fill: GREEN }));
+    g.appendChild(para(620, 526, '红球出现次数远多于黄球，推测盒里红球可能更多；打开盒子验证。', 272, '', 12.8, 18));
+  }
+
+  /* ---------- s3 推断边界 ---------- */
+  function drawS3(g) {
+    panelTitle(g, '思辨：次数接近时，能断定数量吗？');
+    toggleBtn(g, 88, 214, 404, 36, '蓝 35 次 · 黄 36 次（接近）', 'gap', 'near', state.gap === 'near',
+      { onFill: ORANGE, size: 13.5 });
+    toggleBtn(g, 500, 214, 412, 36, '红 129 · 蓝 35 · 黄 36（悬殊）', 'gap', 'far', state.gap === 'far',
+      { onFill: GREEN, size: 13.5 });
+
+    if (state.gap === 'near') {
+      g.appendChild(text(110, 278, '蓝、黄出现次数几乎一样', '', { size: 13.5, weight: 800, fill: '#475569' }));
+      g.appendChild(mrect(424, 262, 116, 28, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fdba74' }));
+      g.appendChild(text(482, 276, '仅差 1 次', '', { size: 13, weight: 800, anchor: 'middle', baseline: 'central', fill: '#c2410c' }));
+      barChart(g, 120, 452, 420, 40, [
+        { cx: 250, v: 35, color: '#2563eb', stroke: '#1d4ed8', label: '蓝球 35' },
+        { cx: 400, v: 36, color: '#facc15', stroke: '#ca8a04', label: '黄球 36' }
+      ], 312);
+
+      g.appendChild(mrect(600, 262, 312, 250, 14, 'bd-white', { fill: '#fef2f2', stroke: '#fecaca', 'stroke-width': 1.6 }));
+      g.appendChild(text(620, 290, '小亮的判断', '', { size: 13, weight: 800, fill: RED }));
+      g.appendChild(para(620, 314, '“黄球 36 次比蓝球 35 次多，所以黄球比蓝球多。”', 272, '', 13.2, 19));
+      g.appendChild(svgEl('line', { x1: 620, y1: 372, x2: 892, y2: 372, stroke: '#fecaca', 'stroke-width': 1.4 }));
+      g.appendChild(text(620, 398, '判断：不正确', '', { size: 15, weight: 800, fill: RED }));
+      g.appendChild(para(620, 422, '35 与 36 太接近，1 次差异可能来自随机波动，不能断定黄球更多；应增加试验次数或打开盒子。', 272, '', 12.8, 18.5));
+    } else {
+      g.appendChild(text(110, 278, '红球次数远超蓝、黄', '', { size: 13.5, weight: 800, fill: '#475569' }));
+      g.appendChild(mrect(424, 262, 116, 28, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4' }));
+      g.appendChild(text(482, 276, '差距明显', '', { size: 13, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+      barChart(g, 110, 452, 440, 130, [
+        { cx: 190, v: 129, color: '#dc2626', stroke: '#b91c1c', label: '红 129' },
+        { cx: 330, v: 35, color: '#2563eb', stroke: '#1d4ed8', label: '蓝 35' },
+        { cx: 470, v: 36, color: '#facc15', stroke: '#ca8a04', label: '黄 36' }
+      ], 312);
+      g.appendChild(mrect(600, 262, 312, 250, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+      g.appendChild(text(620, 290, '可以怎样推测', '', { size: 13, weight: 800, fill: GREEN }));
+      g.appendChild(para(620, 314, '红 129 次，约是蓝、黄的 3.6 倍，差距明显。', 272, '', 13.2, 19));
+      g.appendChild(svgEl('line', { x1: 620, y1: 360, x2: 892, y2: 360, stroke: '#99f6e4', 'stroke-width': 1.4 }));
+      g.appendChild(text(620, 386, '推测：红球最多', '', { size: 15, weight: 800, fill: GREEN }));
+      g.appendChild(para(620, 410, '可较有把握地推测盒中红球最多；但仍是推测，需打开盒子或继续试验核实。蓝、黄次数接近，不能比较二者多少。', 272, '', 12.8, 18.5));
+    }
+
+    g.appendChild(mrect(88, 528, 824, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe', 'stroke-width': 1.6 }));
+    g.appendChild(text(108, 550, '方法：次数接近 → 不凭一两次之差下结论；差距悬殊且次数较多 → 可作推测；最终以打开盒子或更多试验为准。', '',
+      { size: 13, weight: 800, fill: '#1e3a8a' }));
+  }
+
+  /* ================= 左卡分发 ================= */
+  function drawLeft() {
+    var data = STEPS[state.step];
+    var g = leftCard('8.1 可能性', '五年级上册 · 第七单元 可能性 · 教材第 98–101 页例 1–例 3（探究课）');
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    g.appendChild(text(88, 140, data.pill, '', { size: 16.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, '教材第 98–101 页', '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (state.step === 0) drawS0(g);
+    else if (state.step === 1) drawS1(g);
+    else if (state.step === 2) drawS2(g);
+    else drawS3(g);
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 500, 625, data.pill, 19, 720, GREEN);
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.5, 23));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ================= 右卡 ================= */
+  function drawRight() {
+    var data = STEPS[state.step], q = QUIZ[0];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '可能性：结论、核对与边界', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    mathLineFit(rr, 1270, 142, data.expr, 19.5, 492, GREEN);
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14.2, 20));
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    rr.appendChild(text(1024, 378, '当堂核对（本页一题）', '', { size: 13, weight: 800, fill: BLUE }));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    optCol(rr, 1024, 452, 492, q.opts, state.pick, state.fb, q.ans, 'quizopt', 38, 8);
+    if (state.fb) {
+      var ok = state.fb === 'ok';
+      var fbGroup = para(1024, 598, ok ? q.ok : q.bad, 492, '', 13.2, 19);
+      var fbTexts = fbGroup.querySelectorAll('text');
+      for (var fi = 0; fi < fbTexts.length; fi++) fbTexts[fi].setAttribute('fill', ok ? GREEN : RED);
+      rr.appendChild(fbGroup);
+    }
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 722, '范围与边界', '', { size: 13, weight: 800, fill: '#475569' }));
+    rr.appendChild(para(1024, 748, '仅探究教材第 98–101 页例 1–例 3。练习十九（P102–103）、带*实践“掷一掷”（P104）与 addl 拓展练习保持静态，不做练习闯关。', 492, 'bd-text', 12.8, 18.5));
+  }
+
+  function render() {
+    while (view.firstChild) view.removeChild(view.firstChild);
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+
+  /* ================= 控件 ================= */
+  var stepLabel = document.getElementById('step-label');
+  var prevBtn = document.getElementById('step-prev');
+  var nextBtn = document.getElementById('step-next');
+  var checkBtn = document.getElementById('check-btn');
+  var resetBtn = document.getElementById('reset');
+  var readout = document.getElementById('readout');
+
+  var STEP_NAMES = [
+    '步骤 1/4 · 抽签：一定、可能、不可能', '步骤 2/4 · 摸棋频率与可能性',
+    '步骤 3/4 · 八组统计推测', '步骤 4/4 · 推断的可靠边界'
+  ];
+  function syncControls() {
+    stepLabel.textContent = STEP_NAMES[state.step];
+    prevBtn.disabled = (state.step === 0);
+    nextBtn.disabled = (state.step === LAST);
+    readout.textContent = '步骤 ' + (state.step + 1) + '/4 · ' + STEPS[state.step].title;
+  }
+  function resetTrials() { state.trials = 0; state.red = 0; state.blue = 0; }
+  function runTrials(n) {
+    var R = RATIO[state.ratio], tot = R.r + R.b;
+    for (var i = 0; i < n; i++) {
+      if (Math.random() < R.r / tot) state.red++; else state.blue++;
+    }
+    state.trials += n;
+  }
+  function handleUi(ui, v) {
+    if (ui === 'draw') {
+      if (v === 'next' && state.draw < 3) state.draw++;
+      else if (v === 'reset') state.draw = 0;
+    } else if (ui === 'ratio') {
+      state.ratio = v; resetTrials();
+    } else if (ui === 'trial') {
+      if (v === 'clear') resetTrials();
+      else if (v === 'textbook') { resetTrials(); state.red = 17; state.blue = 3; state.trials = 20; }
+      else runTrials(Number(v));
+    } else if (ui === 'group') {
+      state.group = Number(v);
+    } else if (ui === 'gap') {
+      state.gap = v;
+    }
+    render();
+  }
+
+  scene.addEventListener('click', function (e) {
+    var q = e.target.closest('[data-quizopt]');
+    if (q) {
+      var i = Number(q.getAttribute('data-quizopt'));
+      state.pick = i;
+      state.fb = (i === QUIZ[0].ans) ? 'ok' : 'bad';
+      render();
+      return;
+    }
+    var u = e.target.closest('[data-ui]');
+    if (u) handleUi(u.getAttribute('data-ui'), u.getAttribute('data-v'));
+  });
+  scene.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      var u = e.target.closest && e.target.closest('[data-ui],[data-quizopt]');
+      if (u) { e.preventDefault(); u.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+    }
+  });
+  prevBtn.addEventListener('click', function () { if (state.step > 0) { state.step--; render(); } });
+  nextBtn.addEventListener('click', function () { if (state.step < LAST) { state.step++; render(); } });
+  checkBtn.addEventListener('click', function () {
+    if (state.pick == null) { state.hint = true; readout.textContent = '请先在右侧选择一个答案，再点“核对本题”。'; return; }
+    state.fb = (state.pick === QUIZ[0].ans) ? 'ok' : 'bad';
+    render();
+  });
+  resetBtn.addEventListener('click', function () {
+    state = freshState();
+    render();
+    readout.textContent = '已重置全部状态。';
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft' && state.step > 0) { state.step--; render(); }
+    else if (e.key === 'ArrowRight' && state.step < LAST) { state.step++; render(); }
+  });
+
+  var backBtn = document.getElementById('back-btn');
+  try {
+    var params = new URLSearchParams(location.search);
+    var back = params.get('back');
+    if (back) {
+      backBtn.hidden = false;
+      backBtn.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 无 URLSearchParams 时隐藏返回 */ }
+
+  render();
+
+})();
+</script>
+</body>
+</html>
