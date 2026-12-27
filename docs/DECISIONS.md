@@ -15345,3 +15345,15 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
 - **接入**：`data/sections/math-g5a.json` 9.3 由 2 个 fig（P116/P117，src 仍记 `.png`）在 **index2（P117 fig 后）插入 interactive**，最终 3 块 `[fig, fig, interactive]`（indent=1/LF/尾换行/按 src 幂等，round-trip 断言无噪声，40662→41252 B，纯 +7 行）；`math-g5a-9-3.html` 在唯一 `<p class="figcap">教材第 117 页</p>` 后、`<div class="unit-nav">` 前字节补丁蓝色 `.widget-card`（树木线性 SVG 图标，按原 CRLF 自适应，不跑 `section_page.py` 重建，6279→7492 B，纯 +1 行），顺序 P117 图→图注→蓝卡→本单元导航，蓝卡样式复用共享 `output/web/prim/math/_base.css`。派生桥 `data/derived/math/math-g5a/section_links.json` 的 9.3 pages 已为 [116,117]，未改页序无需动。
 - **验收**：`verify_g5a93.py` 21 项 PASS（JSON 3 块顺序与 index2、src/title/cta 精确、两 fig 仍记 .png；HTML 蓝卡唯一且位于 P117 cap 后 unit-nav 前、figure=2、addl-card=0、本地引用 0 missing（先剥 #fragment 再剥 ?query）；成品 0 img/0 script src/0 外链、含 back 逻辑与两端都栽/锯木头/圆形池塘/剪开拉直/路灯/700/`= 段数` 等关键内容；派生桥 [116,117]）；`node --check` 抽取 JS 通过；Chrome 全新 udd 1600×880 截 12 态（s0 两长度、s1 三栽法、s2 默认/自定义、s3 圆塘/两预设/拉直、quiz 对错）拼版逐张目检，首轮发现并修复 4 处缺陷（s1 迷你表表头三列漏 appendChild 不显示、s2 顶部“长度÷间距”标题与总长按钮重叠、s0 与 s1 各有一处说明文字压树冠/树），修复后重截复检无重叠溢出；注入式真实 DOM 点击自测（未选提示、quiz 对错循环、四步导航、20/15m 切换、三种栽法 tab 与表格行点击、L/D/saw 联动、池塘预设与剪开拉直/还原、reset）结果条 SELFTEST OK、无 window.onerror（断言文本范围限定 `#stage`+readout+step-label，排除注入脚本自身字符串避免假阳性）；真实节页 1600×4400 视口截图按蓝底 #eaf4fb 定位（蓝段 y2608–2743 高 135）裁剪，确认 P117 圆池图→图注→蓝卡→单元导航落位正确、无溢出遮挡。feat 提交 `48d182a6`（4 路径：JSON M、节页 M、源与成品各 A，numstat 纯增 7/1/721/721 行零删除，parent `d38feabf`）。
 - **后续**：5.1 规律篇 B（P61–64：省略乘号看图列式、摆小棒 3x+4x=7x、摆餐桌 n=2+2m、复兴号 s=vt）按用户安排留待后续、插入时机待定；9.3 完成后按既定顺序转 8.1 可能性；六个单元整理复习与 9.1/9.2/9.4、练习/习题/addl/实践测量一律静态，仅做 SVG/WebP 性能改造。
+
+## D-636 小学语文 addl 说明文档补 g4a／g4b（2026-12-28）
+
+接 D-631：12 册 addl-print 齐全后盘点，`docs/addl-chn-<book>.md` 只有 g1a–g3b 六册（旧线）与本次新补的
+g5a–g6b 四册，四上、四下两册缺说明文档。用户确认补文档，页面与数据不动。
+
+- **g4a（四上）**：24 讲 / 48 份 / 298 页 / 113418 字；板块 基 7、阅 9、作 8（讲义文件名自带【基／阅／作】标注，照原标签）；211 题（写一写 131 + 选一选 80）；页面 101 KB。第 5 讲「认识设问句并仿写」教材无对应单元，页面照实写「教材没有对应单元」。
+- **g4b（四下）**：22 讲 / 44 份 / 234 页 / 102195 字；板块按讲名判（D-314）：基 6、阅 8、作 8；176 题（110 + 66）；页面 81 KB。五个单元的习作讲与其单元阅读方法讲成对出现，另 1 讲挂 u1、1 讲挂 u4 的园地页。
+- **写法**：照 `docs/addl-chn-g5a.md` 同一骨架——材料来源 → 讲表（讲/板块/讲名/单元/锚点/判分选择）→ 口径 → 现状验收。表与统计由 `data/knowledge/chn-g4a|g4b/addl_lessons.json` 现算，讲义页数与字数取 `data/derived/chn/<book>/addl/source_text.json`（派生目录按旧册口径不入库）。
+- **anchor 口径重申**：`anchor[].lesson` 是逻辑回查名（如 `chn-g4a-u1-l1`），页面上没有该 id，`build_addl_print` 只取首个 anchor 的 title/page 渲染成「《课文》pN」；所以讲与节页的落点不能靠 lesson 名直接拼文件名，需按教材页码对 `data/sections` 的 `meta` 页范围定位（12 册 225 讲中 224 讲可按页唯一落节，仅 g4a 第 5 讲无页面锚点）。
+- **未改**：两册 `addl_lessons.json` 与 `addl-print.html` 一字未动，页面字节不变，无需重建。
+- **未做**：12 册 addl 入口卡仍未接（节页体系无一处 href 到 addl-print.html），另案处理。
