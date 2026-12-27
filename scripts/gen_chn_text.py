@@ -2346,53 +2346,121 @@ def tidy_section(blocks, marks=frozenset()):
 
 
 STROKE_VOCAB = set("横竖撇点捺提折钩弯斜卧")
+STROKE_NAMES = set("""
+横 竖 撇 点 捺 提 横折 横撇 横钩 竖折 竖弯 竖提 竖钩 撇折 撇点 弯钩
+斜钩 卧钩 横折折 横折弯 横折提 横折钩 横斜钩 竖折折 竖折撇 竖弯钩
+横折折折 横折折撇 横折弯钩 横撇弯钩 竖折折钩 横折折折钩
+""".split())
 
 
-def stroke_names(pg):
-    """笔画名称表（一上 9.3）→ 一页报里能读的「笔画名称」列表；不是这种页返回 None。
+def stroke_names_table(pg):
+    """笔画名称表（一上 9.3）→ 六列表；笔画形状列是画的，例字多是红字。
 
-    这一页看着像张六列表，其实**只有「名称」一列是字**：左右两张小表里的「笔画」格子是
-    画笔画的形状、「例字」格子也印成图形，文本层里根本没有那些字。按行读出来的
-    `撇`（左表名称位）+ `横折折`（右表名称位）就成了「撇横折折」这种假合并，
-    怎么切都不对——不是 run 粘在一起，是中间那两列没有文字。
-
-    能做的、也够用的是：把左右两栏的「名称」按印刷顺序抽出来，按 4 条一行排成词表；
-    笔画形状与例字留给同页的「对照教材原页」。判据卡得很死，认错就等于丢一页正文：
-      · 表头一行里同时有「笔画」「名称」（偏旁名称表是「偏旁」，不进来）；
-      · 表头以下 ≥8 行，每行至少两个格子；
-      · 名称格只用「横竖撇点捺提折钩弯斜卧」这些字，长度 1–4；
-      · 整页除表头外都是这种行（有别的正文就不动）。
+    这一页的「名称」格是宽字距排的 1–5 个字：5 字的「横折折折钩」几乎撑满整格，末字
+    「钩」的起点离「例字」列只有 0.03，按列位归位必然把它划到例字格去。名称一共就这
+    32 个，所以改成「先拼行内文字，再用名称表从左贪婪切最长」——「弯钩横折折折钩」切
+    成「弯钩」+「横折折折钩」，剩下的才归例字（一上 9.3 只有第一行的「一」）。
     """
+    want = ["笔画", "名称", "例字", "笔画", "名称", "例字"]
     lns = [ln for ln in page_lines(pg) if ln.get("runs")]
     if len(lns) < 9:
         return None
-    head = _row_cells(lns[0])
-    heads = [re.sub(r"\s", "", c[1]) for c in head]
-    if "笔画" not in heads or "名称" not in heads:
+    head_i = None
+    for i, ln in enumerate(lns):
+        if [re.sub(r"\s", "", t) for _x, t in _row_cells(ln)] == want:
+            head_i = i
+            break
+    if head_i is None:
         return None
-    name_x = [c[0] for c in head if re.sub(r"\s", "", c[1]) == "名称"]
-    if len(name_x) != 2:
-        return None
-    left, right = [], []
-    for ln in lns[1:]:
-        cs = _row_cells(ln)
-        if not cs:
-            return None
-        got = 0
-        for cx0, bucket in ((name_x[0], left), (name_x[1], right)):
-            near = [(abs(cx - cx0), re.sub(r"\s", "", t)) for cx, t in cs if abs(cx - cx0) <= 0.045]
-            if not near:
+    cols = [x for x, _t in _row_cells(lns[head_i])]
+    mid = (cols[2] + cols[3]) / 2          # 左右两张表之间的空白
+    rows = [want]
+    for ln in lns[head_i + 1:]:
+        segs = {"l": [], "r": []}
+        inside = False
+        for r in ln.get("runs") or []:
+            t = re.sub(r"\s", "", r.get("t") or "")
+            if not t:
                 continue
-            t = min(near)[1]
-            if not t or len(t) > 6 or not set(t) <= STROKE_VOCAB:
-                return None
-            bucket.append(t)
-            got += 1
-        if not got:
-            return None
-    if len(left) < 8 or len(right) < 8:
+            x = r.get("x", 0.0)
+            if x < cols[0] - 0.02 or x > cols[-1] + 0.08:
+                inside = False     # 页码、页脚这类落在表外的行不属于这张表
+                break
+            inside = True
+            # 只用列位中点甩掉字形列（形状是画的，偶尔带文字层也不进表）
+            if next((j for j in range(5) if x < (cols[j] + cols[j + 1]) / 2), 5) in (0, 3):
+                continue
+            segs["l" if x < mid else "r"].append((x, t))
+        if not inside:
+            continue
+        row = [""] * 6
+        for side, ki, ke in (("l", 1, 2), ("r", 4, 5)):
+            s = "".join(t for _x, t in sorted(segs[side]))
+            if not s:
+                continue
+            nm = next((s[:L] for L in range(min(5, len(s)), 0, -1) if s[:L] in STROKE_NAMES), "")
+            row[ki], row[ke] = nm, s[len(nm):]
+        if sum(1 for c in row if c) >= 2:
+            rows.append(row)
+    if len(rows) < 9:
         return None
-    return left + right
+    return rows
+
+
+def appendix_table(pg, glyph_head):
+    """附录名称表（笔画名称表 / 常用偏旁名称表）→ 六列表；字形列是画的，留空。
+
+    「笔画名称表」（一上 9.3）和「常用偏旁名称表」（一上 9.4、一下 9.3）是同一个版面：
+    左一张、右一张，各三列「字形｜名称｜例字」，表头一行六格。字形列在 PDF 里是画笔画的
+    形状，文本层没有字；例字多数也印成红字，只有零星几个黑字（一上 9.3 第一行的「一」）。
+    所以别让通用 table_marks 去认：它按「每列至少出现两次」筛列，会把只有表头有字的字形列
+    筛掉，再把表头「偏 旁｜名 称」并成一格「偏 旁名 称」，剩下的名称又按 4 条一行排成散块。
+
+    这里按表头六格定列位，正文逐 run 落到「名称／例字」四格里。判据卡死：
+      · 表头必须正好六格 = glyph_head／名称／例字 ×2；
+      · 表头以下 ≥8 行、每行至少落两格（图形格的空行不算）；
+      · 字形列里出现字一律不收（画出来的字形偶尔带文字层，一上「亠」就是这样）。
+    """
+    want = [glyph_head, "名称", "例字", glyph_head, "名称", "例字"]
+    lns = [ln for ln in page_lines(pg) if ln.get("runs")]
+    if len(lns) < 9:
+        return None
+    head_i = None
+    for i, ln in enumerate(lns):
+        if [re.sub(r"\s", "", t) for _x, t in _row_cells(ln)] == want:
+            head_i = i
+            break
+    if head_i is None:
+        return None
+    cols = [x for x, _t in _row_cells(lns[head_i])]
+    rows = [want]
+    for ln in lns[head_i + 1:]:
+        # 逐 run 归位，不先切格：「名称」格里常是一个宽字距的整串（一下「两点水」w=0.166，
+        # 右边缘直接压到「例字」列上），按格缝切会把它和例字黏成一格「两点水凉减」。
+        # 归位用「本列起点到下一下列起点前」，不能按最近列取——名称格是宽字距，
+        # 「立刀旁」三个 run 从 0.182 排到 0.274，离列位差到 0.05。
+        grid = [""] * 6
+        ok = False
+        for r in ln.get("runs") or []:
+            t = re.sub(r"\s", "", r.get("t") or "")
+            if not t:
+                continue
+            x = r.get("x", 0.0)
+            if x < cols[0] - 0.02 or x > cols[-1] + 0.08:
+                ok = False        # 页码、页脚这类落在表外的行不属于这张表
+                break
+            # 列位分界取相邻列中点：名称格是宽字距左对齐，5 字的「横折折折钩」起点比表头
+            # 「名 称」还靠左 0.02 以上，按「列位 + 容差」归位会把首字丢进字形列。
+            k = next((j for j in range(5) if x < (cols[j] + cols[j + 1]) / 2), 5)
+            if k in (0, 3):
+                continue          # 字形列是画的；偶尔带出文字层（一下「亠」）也不进表
+            grid[k] += t
+            ok = True
+        if ok and sum(1 for c in grid if c) >= 2:
+            rows.append(grid)
+    if len(rows) < 9 or not any(r[3] for r in rows):
+        return None
+    return rows
 
 
 def build_section(sec, pages, ren_order=(), marks=(), mode=""):
@@ -2408,18 +2476,12 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
         if not pg:
             continue
         used.append(n)
-        names = stroke_names(pg)
-        if names:
-            for i in range(0, len(names), 4):
-                part = names[i:i + 4]
-                segs = []
-                for j, nm in enumerate(part):
-                    if j:
-                        segs.append(["\u3000", None])
-                    segs.append([nm, None])
-                blocks.append({"kind": "terms", "t": "\u3000".join(part), "segs": segs,
-                               "keep_fw": True, "page": n,
-                               "y": round(0.1 + i * 0.01, 3)})
+        # 附录两种名称表先认：都是六列表，字形列是画的，通用判据认不出来（见 appendix_table）。
+        app = stroke_names_table(pg) or appendix_table(pg, "偏旁")
+        if app:
+            blocks.append({"kind": "table", "rows": app, "cols": 6,
+                           "t": "\n".join("\u3000".join(c for c in row if c) for row in app),
+                           "keep_fw": True, "page": n, "y": 0.12})
             continue
         rows = [line_obj(ln) for ln in table_marks(col_seps(page_lines(pg)))]
         rows = pull_side_notes(rows)
