@@ -1439,6 +1439,16 @@ def group_rows(rows):
         dy = r["y"] - prev["y"]
         base_x = min(x["x"] for x in cur["rows"])
         indented = (r["x"] - base_x) > 1.5 * h
+        # 跨页续段：上一行停在半句上（没有句末标点）、又排到近满幅（通栏 ≥0.65），
+        # 这一行从下一页的左边界（不缩进，也就是不往右退）接上来，就是同一段的下一截。
+        # 二上 4.3 的「…周围的」/「景物一片朦胧，就像童话中的仙境。」就是这样被拆成两块、
+        # 后半截还被当成居中诗排的。奇偶页版心左右边距不同（0.079 / 0.035），
+        # 所以按「续行不比上一行更靠右」判、不按 x 相等判。
+        if (dy < -0.05 and prev.get("w", 0) >= 0.65 and r.get("w", 0) >= 0.5
+                and r["x"] <= prev["x"] + 0.02
+                and not re.search(r"[。！？；：……”』」）)]$", prev["t"].rstrip())):
+            cur["rows"].append(r)
+            continue
         if 1.0 <= dy / h <= 2.4 and not indented:
             cur["rows"].append(r)
         else:
@@ -1530,7 +1540,11 @@ def finish_block(b):
         is_short = all(len(PUNCT.sub("", r["t"])) <= 12 for r in rows)
         xs = [r["x"] for r in rows]
         aligned = (max(xs) - min(xs)) < 0.02
-        if len(rows) >= 2 and is_short and aligned:
+        # 「◇」「◎」开头的是课后题/口语交际的并列清单，不是诗（二上 3.r「◎按照顺序说。」）。
+        # MARK_LINE 把全角空格也算在内（行内词间隔＝词表），所以先去掉行尾空格再判，
+        # 别让「我学奶奶剪窗花。　」这种行尾空档把一首儿歌挡在诗外。
+        if (len(rows) >= 2 and is_short and aligned
+                and not any(MARK_LINE.search(r["t"].strip()) for r in rows)):
             kind = "poem"
     if kind == "poem":
         lines, widths = [], []
@@ -1556,7 +1570,7 @@ def finish_block(b):
                 "t": "\n".join("".join(s for s, _ in ln) for ln in lines)}
     if kind == "big":
         return {"kind": "big", "segs": rows[0]["segs"], "t": rows[0]["t"]}
-    d = {"kind": kind, "segs": segs, "t": "".join(s for s, _ in segs)}
+    d = {"kind": kind, "segs": segs, "t": "".join(s for s, _ in segs).strip()}
     if kind == "glyph" and rows[0].get("spread"):
         d["spread"] = rows[0]["spread"]
         d["spread_items"] = rows[0].get("spread_items") or []
@@ -1604,6 +1618,39 @@ def split_chars(segs):
         else:
             out.extend([ch, p if p else None] for ch in s)
     return out
+
+
+def _strip_segs(segs):
+    """一串 seg 去掉首尾空白（含全角空格）；返回 (新串, 是否有改动)。"""
+    if not segs:
+        return segs, False
+    out = [[s, p] for s, p in segs]
+    while out and not (out[0][0] or "").strip():
+        out.pop(0)
+    while out and not (out[-1][0] or "").strip():
+        out.pop()
+    if out:
+        out[0][0] = out[0][0].lstrip()
+        out[-1][0] = out[-1][0].rstrip()
+    return out, out != [[s, p] for s, p in segs]
+
+
+def _rstrip_blocks(blocks):
+    """去掉块首块尾的空白（含全角空格）。
+
+    行尾的空档在 PDF 行对象里就是一段 `\u3000`：生字条去重后剩下的碎字
+    （二上园地三「弹钢琴捏泥围滚铁环滑梯图　」）尾巴上就吊着一个，
+    排成 16px 词表时看不见、却把这一行整体往左挤。
+    """
+    for b in blocks:
+        if b.get("t"):
+            b["t"] = b["t"].strip()
+        if b.get("segs"):
+            segs, _ = _strip_segs(b["segs"])
+            b["segs"] = segs
+        if b.get("lines"):
+            b["lines"] = [_strip_segs(ln)[0] for ln in b["lines"]]
+    return blocks
 
 
 def _yard_terms(blocks, sec):
@@ -2167,10 +2214,36 @@ def build_section(sec, pages, ren_order=(), marks=(), mode=""):
                 blk["y"] = round(b.get("_y") if b.get("_y") is not None
                                  else b["rows"][0]["y"], 3)
                 page_blocks.append(blk)
-        blocks.extend(tidy_page(page_blocks))
+        page_blocks = tidy_page(page_blocks)
+        # 「短行、左端齐」只是诗的**必要条件**，还得分清两类假诗：
+        # ① 整块没有一行以标点收尾——那是横排的词语/生字行（拼音单元的「爸爸/妈妈」、
+        #    写字表「田田/四四/白白」、附录识字表「1 天地人你我他」），排成居中诗读不懂；
+        #    带课本行号（\t）的按正文排，其余按小字词表排、行间用全角空格分开。
+        # ② 页顶（y<0.07）只有两三行、首行还停在半个词上——上一页正文续下来的那半句
+        #    （二上 4.3「景物一片朦胧，就像童话中」/「的仙境。」），并回上一段正文。
+        for i, b in enumerate(page_blocks):
+            if b.get("kind") != "poem":
+                continue
+            lines = b.get("lines") or []
+            ends = [bool(re.search(r"[，。！？；：、…？！”』」）)]$",
+                                "".join(s for s, _ in ln).rstrip())) for ln in lines]
+            if not lines:
+                continue
+            cont = (i == 0 and (b.get("y") or 0) < 0.07 and len(lines) <= 3 and not ends[0])
+            if not any(ends) or cont:
+                b["kind"] = "body"
+                sep = ""
+                if not any(ends) and not any("\t" in "".join(s for s, _ in ln) for ln in lines):
+                    b["kind"], sep = "terms", "\u3000"
+                b["t"] = sep.join("".join(s for s, _ in ln).strip() for ln in lines)
+                b["segs"] = [seg for j, ln in enumerate(lines) for seg in
+                             ([["\u3000", None]] if (sep and j) else []) + ln]
+                b.pop("lines", None)
+        blocks.extend(page_blocks)
     blocks = tidy_section(blocks, marks)
     blocks = _yard_terms(blocks, sec)
     blocks = _spread_terms(blocks, marks)
+    blocks = _rstrip_blocks(blocks)
     chars = sum(len(re.sub(r"\s", "", b["t"])) for b in blocks)
     han = sum(len(HAN.findall(b["t"])) for b in blocks)
     stat = {"chars": chars, "han": han, "filled": 0}
