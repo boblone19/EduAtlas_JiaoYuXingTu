@@ -103,6 +103,17 @@ GLYPH = {
         4740: "第", 695: "一", 772: "二", 3174: "枚", 5033: "罐", 1874: "奖",
         704: "不", 1339: "可", 5215: "能", 4935: "结", 1035: "元", 840: "件",
         3175: "果", 3906: "点", 700: "三", 3411: "次", 102: "×",
+        # 必修一第二章小结知识结构图（p63 相等关系/不等式/一元二次方程/函数…）
+        2352: "式", 4654: "程", 1126: "函",
+        # 必修一 p60「解不等式流程图」方框里的中文与全角符号（逐个放大 12–14× 核对）
+        1300: "原", 1233: "化", 734: "为", 720: "两", 724: "个",
+        8009: "＋", 8011: "－", 8026: "＜", 8027: "＝", 8028: "＞",
+        8089: "｛", 8091: "｝", 311: "≠",
+        2098: "将", 2631: "成", 2382: "形", 3557: "没", 3110: "有",
+        3242: "根", 2410: "得", 2635: "或",
+        # p47 绿地/仓库示意图的两个标注、p62 码头与热带风暴中心
+        4975: "绿", 1697: "地", 4490: "码", 1856: "头", 3927: "热", 7091: "风",
+        818: "仓", 2307: "库", 2268: "带", 3090: "暴", 2423: "心",
     },
     "FZFSJW--GB1-0-GBK-EUC-H2": {
         460: "、", 705: "与", 727: "中", 853: "众", 869: "估", 879: "位",
@@ -131,9 +142,18 @@ GLYPH = {
     # 必修一 Venn 图里的「U」（全集）与「∩」不走这张表：它们按字体前缀在 _gchar 里判
 
     "FZSYK--GBK1-0-GBK-EUC-H2": {6: "%"},
+    # 必修一 p45 两条数轴下的 a<b / a>b：这两枚关系符来自一份没登记过的 GBK 宋体子集，
+    # 码位报成 U+FFFD，span 文本却是拉丁扩展区的 ġ/ģ，直接落字会画出乱码
+    "AdobeSongStd-Light-GBK-E": {289: "<", 291: ">"},
     # 第 10 章习题图的分图编号（（1）（2））：数字是这套 SimSun 子集里的私用区字形
     "SimSun-GBK-EUC-H20000066": {708: "（", 709: "）", 20: "1", 21: "2"},
 }
+
+
+# 方正这两套子集（书宋 FZSSJW / 书版 FZFSJW）用的是同一套 gid 顺序：30 个共有的 gid 上零冲突，
+# 所以两张表合成一张查——第 2 章小结的「式/程/函」只在书版那张里登记过，书宋那张也得认。
+_FS_MERGED = dict(GLYPH["FZSSJW--GB1-0-GBK-EUC-H2"])
+_FS_MERGED.update(GLYPH["FZFSJW--GB1-0-GBK-EUC-H2"])
 
 
 def _badch(c):
@@ -160,6 +180,10 @@ def _gchar(font, gid, u):
     g = (GLYPH.get(font) or {}).get(gid)
     if g is not None:
         return g
+    if font.startswith(("FZSSJW", "FZFSJW")):
+        g = _FS_MERGED.get(gid)
+        if g is not None:
+            return g
     if font.startswith("FZSSJW") and 1 <= gid <= 95:
         return chr(gid + 31)
     # 必修一 Venn 图的并/交符号：同一枚「∪」字形被分在好几个华文子集里（ec6/ed7/f01…），
@@ -236,39 +260,99 @@ def _span_glyphs(page, span):
     return out
 
 
-def _span_text(page, span):
-    """把 span 里的坏码位按 gid 查回真字；返回 (新文字, 缺字说明)。
+def _span_text(page, span, skip=None):
+    """把 span 里的坏码位按 gid 查回真字；返回 (新文字, 缺字说明, 用掉的字形)。
 
     必须在**已登记字体**上做全量替换，不能只看「坏码位」：这类字体把「月/水/度/污/染」
     这类字存成真正的空格（u+0020），只换坏码位的话这些字会静默消失。
+
+    skip 是同一行里已被前一个 span 用掉的字形 origin 集合：_hit_chars 的容差会
+    把左邻那个字也圈进来，不去重就会画出「cc＝0」「xx＞x₂」这种重影（D-571）。
     """
     t = span["text"]
     tbl = GLYPH.get(span["font"])
     # 华文那套（必修一 Venn 的 ∪/∩/U）也不在 GLYPH 表里，但它的码位看着「正常」（Ĥ、8），
     # 不先拦住就会原样返回，所以按前缀一并走 trace 还原
     if tbl is None and not span["font"].startswith("HYa6gj-GBK-EUC-H2") \
-            and not any(_badch(c) for c in t):
-        return t, ""
+            and not any(_badch(c) or 0x0100 <= ord(c) <= 0x024F for c in t):
+        # 码位没坏的 span（Times 等的字母数字）也把字形 origin 报上去：相邻那个方正 span
+        # 的容差会伸手把左边的 c 抓走，不去重就画出「c＝0」（D-571）
+        # 但只能报「本 span 真正对应的那几颗」：±0.6 的框会顺手把紧邻的方正字（p60 顶部
+        # 「c＞0」的 ＞）也报成已用，下一 span 就把它当重影剔掉，字直接没了。按码位顺序对上才算。
+        x0, y0, x1, y1 = span["bbox"]
+        boxes = [q for q in _trace_chars(page)
+                 if x0 - 0.6 <= q[7] <= x1 + 0.6 and y0 - 0.6 <= q[8] <= y1 + 0.6]
+        used, k = [], 0
+        for q in boxes:
+            if k < len(t) and isinstance(q[6], int) and q[6] == ord(t[k]):
+                used.append((round(q[7], 1), round(q[8], 1)))
+                k += 1
+        return t, "", used, (x1 - x0)
     x0, y0, x1, y1 = span["bbox"]
     hit = _hit_chars(page, span["bbox"], len(t), span["font"])
     if not hit:
         # 有些 span 报的字数比字形数多/少（第 10 章流程图里的「随机事件」报成 4 个字符），
-        # 这时不卡字数，只要求框里的字形都能还原成字
+        # 这时不卡字数，只要求框里的字形都能还原成字（或只是排版用的空白垫字）
         alt = _chars_in(page, span["bbox"])
-        if 1 <= len(alt) <= len(t) + 2 and all(_gchar(q[4], q[5], q[6]) for q in alt):
+
+        def _okq(q):
+            if _gchar(q[4], q[5], q[6]):
+                return True
+            return (isinstance(q[6], int) and q[6] < 32) \
+                or (q[2] - q[0]) < 0.6 * (span.get("size") or 10)
+
+        if 1 <= len(alt) <= len(t) + 2 and all(_okq(q) for q in alt):
+            if len(alt) > len(t):
+                # 多出来的那颗基本是紧邻右邻 span 的字（它的 origin 正落在本框右沿上）：
+                # 不收，让它归下一个 span 自己画（p63 中间「方程」框被切成两个 span）
+                trimmed = [q for q in alt if q[7] < x1 - 0.2]
+                if trimmed:
+                    alt = trimmed
             hit = alt
+    if hit and skip:
+        h2 = [q for q in hit if (round(q[7], 1), round(q[8], 1)) not in skip]
+        if h2:
+            hit = h2
+    # 容差会把左邻那个字圈进来（「c＝0」的 span 框从 ＝ 起，却把左边 Times 的 c 也抓了），
+    # 圈进来的字 origin 落在框外左侧：一律剔掉（D-571）
+    left = [q for q in hit if q[7] >= x0 - 1.0]
+    if left:
+        hit = left
+    # 一个 span 只装一种字体：凑够字数时混进来的别的字体，是容差越界抓的邻居（「，或x」的
+    # 尾巴 x 其实是下一个 Times span 的），剔掉（D-571）
+    same = [q for q in hit if q[4] == span["font"]]
+    if same and len(same) < len(hit):
+        # 容差越界抓来的邻居只会挂在两端（「，或x」的尾巴 x 归下一个 Times span）；
+        # 夹在中间的异字体字是这一行里真有的（p60「计算Δ＝b²−4ac」的 Δ 在 Symbol 里），
+        # 丢掉它整串就少一位、后面的字还会前移到 Δ 的位置上压着重画
+        i0 = min(i for i, q in enumerate(hit) if q[4] == span["font"])
+        i1 = max(i for i, q in enumerate(hit) if q[4] == span["font"])
+        hit = [q for i, q in enumerate(hit) if q[4] == span["font"] or i0 <= i <= i1]
     if not hit:
-        return t, ""
-    out, miss = [], []
+        return t, "", [], 0.0
+    out, miss, keep = [], [], []
     for q in hit:
         u, gid = q[6], q[5]
         g = _gchar(q[4], gid, u)
         if g:
             out.append(g)
+            keep.append(q)
+            continue
+        if isinstance(u, int) and u < 32:
+            # 码位是控制符、表里又查不到：原书这里是排版用的空白垫字（p63 知识结构图
+            # 第二行行首的 gid 1，只有 4.7pt 宽），丢掉它不能连累同 span 的「方程」
+            continue
+        if (q[2] - q[0]) < 0.6 * (span.get("size") or 10):
+            # 同上，只是这套子集把这枚垫字报成 U+FFFD、宽度只有半个字
             continue
         miss.append("%s/%d" % (q[4].split("--")[0], gid))
         out.append(chr(u))
-    return "".join(out), ("缺 %s" % ",".join(sorted(set(miss))) if miss else "")
+        keep.append(q)
+    used = [(round(q[7], 1), round(q[8], 1)) for q in hit]
+    # 真正落下来的那几颗字所占的横向长度（首字 origin → 末字右沿）：span 框里还夹着空白垫字时，
+    # 按框宽钉字距会把「方程」撑成「方　　程」（p63 知识结构图），必须按实占长度钉
+    ink = (keep[-1][2] - keep[0][7]) if keep else 0.0
+    return "".join(out), ("缺 %s" % ",".join(sorted(set(miss))) if miss else ""), used, ink
 
 
 SRC = Path(__file__).with_name("build_hs_pages.py")
@@ -697,6 +781,9 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
                         % (dd, _hexc(dr.get("color")), dr.get("width") or 1, dash))
     txt, dropped = [], []
     chars_only = old in CHARS_ONLY
+    # 整个窗口共用一份「已被 span 用掉的字形」：同一行常被切成好几个 block，
+    # 按行重置就挡不住跨 block 的重描（D-571）
+    used_chars = set()
     # 窗口内所有 span 的框：用来判某个字形是不是已经有正常 span 在管，别再补一遍
     boxes = [fitz.Rect(s["bbox"]) for bl in pg.get_text("dict", clip=win)["blocks"]
              if bl.get("type") != 1 for ln in bl.get("lines", []) for s in ln["spans"]]
@@ -758,7 +845,8 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
             # 「30°」的度数符号是从宋体里提出来的一枚小字，ToUnicode 报成 c
             deg_tail = bool(re.fullmatch(r"[\d０-９．.]+\s*[cCoO]", line_all.strip(), flags=re.S))
             for sp in ln2["spans"]:
-                t, _miss = _span_text(page, sp)
+                t, _miss, _used, _ink = _span_text(page, sp, used_chars)
+                used_chars.update(_used)
                 if _miss:
                     print("   缺字 %s: %s %r" % (old, _miss, t))
                 if not t.strip():
@@ -842,13 +930,27 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
                 # 汉字整串（轴名、图例、类目标签）按原 bbox 宽度钉死字距：换字库后字宽略胖，
                 # 不钉的话右邻的「t」「min」会被顶开、和图例叠在一起
                 vert = fam == CJK and (sp["bbox"][3] - sp["bbox"][1]) > 1.6 * fs
+                # 一行里夹了别的字体的符号时（p60「计算Δ＝」的 Δ 在 Symbol 里，＝ 的 origin 被
+                # 推到 Δ 后面），整串按平均字距画会把差值摊到每个字缝上，看着像「计 算＝Δ」。
+                # 这种字距不等的 span 改成逐字按真 origin 写。
+                uneven = False
+                if not type3 and not vert and 2 <= len(t) <= 24:
+                    gl = _span_glyphs(page, sp)
+                    if len(gl) == len(t):
+                        gs = [gl[i + 1][1] - gl[i][1] for i in range(len(gl) - 1)]
+                        uneven = (max(gs) - min(gs)) > 0.6
                 tlen = ""
                 if fam == CJK and len(t) >= 2 and not type3 and not vert:
                     bw = sp["bbox"][2] - sp["bbox"][0]
+                    if _ink > 1:
+                        bw = min(bw, _ink)      # 框里夹了空白垫字时按实际字占的长度钉（p63「方程」）
                     bw = min(bw, win.x1 - sp["origin"][0] - 0.5)   # 别让末字被图片右沿切掉
                     # 报出来的框只有一个字宽却装着两个字的（元件 A 的「元件」），钉死会把两字挤成一坨
                     if bw > 2 and bw >= 0.75 * len(t) * fs:
-                        tlen = ' textLength="%.2f" lengthAdjust="spacingAndGlyphs"' % bw
+                        # 框比字宽（行里夹了别的字体的符号，p60「计算Δ＝b²−4ac」的 Δ）：只撑字距、
+                        # 不放大字形，这样 ＝ 仍落在它本来的 origin 上，不会前移压住 Δ
+                        adj = "spacing" if bw > len(t) * fs else "spacingAndGlyphs"
+                        tlen = ' textLength="%.2f" lengthAdjust="%s"' % (bw, adj)
                 # 「（           ）」这种拿空格撑开的下划线括号：空格的实际字宽比原书窄一截，
                 # 也得按框宽钉死，否则两端括号会挤到一起。只能用 spacing 撑间距，
                 # spacingAndGlyphs 会把两枚括号本身也拉成箭头
@@ -866,7 +968,8 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
                 # 按框中线居中，否则 A、B 两边一边贴字一边留空（D-570）
                 txs = sp["origin"][0]
                 anchor = ""
-                if len(t) == 1 and sp["font"].startswith("HYa6gj-GBK-EUC-H2"):
+                if len(t) == 1 and (sp["font"].startswith("HYa6gj-GBK-EUC-H2")
+                                    or sp["font"].startswith("AdobeSongStd")):
                     txs = (sx0 + sx1) / 2.0
                     anchor = ' text-anchor="middle"'
                 if rot:
@@ -877,7 +980,7 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
                                   ' font-weight="bold"' if bold else "", tlen, anchor,
                                   "#%06x" % (sp.get("color") or 0),
                                   t.replace("&", "&amp;").replace("<", "&lt;")))
-                elif (type3 or vert) and len(t) > 1:
+                elif (type3 or vert or uneven) and len(t) > 1:
                     # Type3 子集、以及竖排的类目标签：逐字按原 origin 写。
                     # 前者整串画会挤成一团；后者（「优/良/轻度污染…」）本来就是一个字一行，
                     # 整串横排会把标签压到相邻类目上。
@@ -911,6 +1014,10 @@ def rip(page, rect, pad=6, clean=False, label="", old="", nfill_max=12):
             if len(bb) != 4 or not fitz.Rect(bb) in win:
                 continue
             if any(r.contains(fitz.Point(org)) for r in covered):
+                continue
+            # 同一个字已经被某个 span 用掉（origin 记在 used_chars 里）就别再补一遍：
+            # 框比字窄半格时 contains() 判不到，会补成「等式的性质质」（D-571）
+            if (round(org[0], 1), round(org[1], 1)) in used_chars:
                 continue
             g = _gchar(tr["font"], gid, u)
             if chars_only:

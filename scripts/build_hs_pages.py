@@ -177,6 +177,29 @@ SVG_SWAP = {
     "fig-p29-413-445.png": "fig-p29-413-445.svg",     # 梯形 ABCD 与对角线
     "fig-p40-107-144.png": "fig-p40-107-144.svg",     # 本章知识结构流程图（18 框）
     "fig-p42-423-584.png": "fig-p42-423-584.svg",     # 三角形中线垂足 A/F/E/O/D/B/C
+    # 第 2 章（必修一）：20 张 A 类图转矢量，C 类三张（砖砌水池 fig-p54-401-586、农田航拍
+    # fig-p57-381-258、帐篷 fig-p64-404-444）与红白弦图 fig-p46-440-197（26 种填充色）留 WebP。
+    # 判类与逐张核对见 D-571。
+    "fig-p44-418-578.png": "fig-p44-418-578.svg",     # 直角三角形 CE⊥AB
+    "fig-p45-148-370.png": "fig-p45-148-370.svg",     # 两条数轴：a<b / a>b
+    "fig-p46-432-316.png": "fig-p46-432-316.svg",     # 正方形 ABCD 与 √(a²+b²)
+    "fig-p47-392-93.png": "fig-p47-392-93.svg",       # 绿地与仓库 5m 通道
+    "fig-p48-222-426.png": "fig-p48-222-426.svg",     # 两条数轴上的 b/b+c、a/a+c
+    "fig-p52-430-114.png": "fig-p52-430-114.svg",     # 圆内直径与垂足 D/A/B/C
+    "fig-p58-407-61.png": "fig-p58-407-61.svg",       # y=x²−12x+20 的图象
+    "fig-p58-220-507.png": "fig-p58-220-507.svg",     # 两交点 x₁、x₂
+    "fig-p58-333-506.png": "fig-p58-333-506.svg",     # 重根 x₁=x₂
+    "fig-p58-448-502.png": "fig-p58-448-502.svg",     # 无实根
+    "fig-p59-401-53.png": "fig-p59-401-53.svg",       # y=x²−5x+6 的图象
+    "fig-p59-402-258.png": "fig-p59-402-258.svg",     # y=9x²−6x+1 的图象
+    "fig-p59-161-465.png": "fig-p59-161-465.svg",     # y=x²−2x+3 的图象
+    "fig-p60-100-59.png": "fig-p60-100-59.svg",       # 解一元二次不等式流程图（3 列多层方框）
+    "fig-p61-396-52.png": "fig-p61-396-52.svg",       # y=x²−110x+3000 的图象
+    "fig-p61-384-405.png": "fig-p61-384-405.svg",     # s=v²+9v−7110 的图象
+    "fig-p62-422-594.png": "fig-p62-422-594.svg",     # 码头 45° 与热带风暴中心
+    "fig-p62-457-59.png": "fig-p62-457-59.svg",       # 第 2 题两色方块
+    "fig-p63-135-144.png": "fig-p63-135-144.svg",     # 本章知识结构图（10 框）
+    "fig-p65-405-474.png": "fig-p65-405-474.svg",     # 八边形与四块灰方块
 }
 
 # ── 册注册表 ────────────────────────────────────────────────────────────────
@@ -24341,8 +24364,9 @@ def _reshape_23(blocks):
                 bb = blocks[j]
                 if bb.get("kind") == "figure":
                     b0 = bb["bbox"]
-                    trio.append("img/fig-p%d-%d-%d.png"
-                                % (bb["page"], int(b0[0]), int(b0[1])))
+                    nm = "fig-p%d-%d-%d.png" % (bb["page"], int(b0[0]), int(b0[1]))
+                    # 三张抛物线已转 SVG：表里的 src 也得跟着换，否则表内仍是位图（D-571）
+                    trio.append("img/" + SVG_SWAP.get(nm, nm))
                     quiet.append(dict(bb, silent=True))
                 j += 1
             trio.sort(key=lambda s: int(s.rsplit("-", 2)[-2]))     # Δ>0 → Δ=0 → Δ<0
@@ -24403,7 +24427,7 @@ def _reshape_23(blocks):
                         "mask": [], "silent": True})
             out.append({"kind": "raw", "html": (
                 '<div class="figside"><figure class="fig">'
-                '<img src="img/fig-p62-457-59.png" alt="第 2 题示意图"></figure>'
+                '<img src="img/fig-p62-457-59.svg" alt="第 2 题示意图"></figure>'
                 '<p class="figcap">（第 2 题）</p></div>'
                 '<p class="item">3.某网店销售一批新款削笔器，每个削笔器的最低售价为 15 元．'
                 '若按最低售价销售，每天能卖出 30 个；若一个削笔器的售价每提高 1 元，'
