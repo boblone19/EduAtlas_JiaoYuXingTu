@@ -2445,7 +2445,7 @@ def _sum13(blocks):
          "又是抛物线的焦点，试根据图示尺寸（单位：mm），分别求抛物线和双曲线的方程．"
          % (P_, "<i>O</i><sub>1</sub>", Q_, M_, "<i>O</i><sub>2</sub>", N_,
             F1, F2, F2))
-    fig(151, (160, 539, 438, 650), "s13f.webp", "（第 15 题）", w=56)
+    fig(151, (160, 539, 438, 650), "s13f.svg", "（第 15 题）", w=56)
     item("16．过抛物线 %s＝2%s%s（%s&gt;0）的焦点 %s 作直线与抛物线交于 %s，%s 两点，"
          "以 %s%s 为直径画圆，观察它与抛物线的准线 %s 的关系，你能得到什么结论？相应于"
          "椭圆、双曲线如何？你能证明你的结论吗？"
@@ -10026,7 +10026,20 @@ def _reshape_921(blocks):
         out.append('<p style="font-weight:700;margin:24px 0&nbsp;10px">%s</p>' % name)
 
     def wof(src, cap_px=690):
-        return min(cap_px, int(round(Image.open(str(_pick(src))).width / 3.0 * 1.62)))
+        # 9.2.1a 的配图后来改成了 SVG（_pick 会优先取 .svg），PIL 打不开 → 按 <svg width> / viewBox 换算
+        try:
+            real = str(_pick(src))
+        except Exception:
+            real = str(OUT / "img" / Path(str(src)).name)
+        if real.endswith(".svg"):
+            head = open(real, encoding="utf-8").read(600)
+            mm = re.search(r'<svg[^>]*\swidth="([\d.]+)"', head)
+            mv = re.search(r'viewBox="0 0 ([\d.]+)', head)
+            w0 = float(mm.group(1)) if mm else (float(mv.group(1)) if mv else None)
+            if w0:
+                return min(cap_px, int(round(w0 / 3.0 * 1.62)))
+            return cap_px
+        return min(cap_px, int(round(Image.open(real).width / 3.0 * 1.62)))
 
     def pic(page, rect, name, cap_px=690, gap="10px 0&nbsp;12px", pad=2):
         src = _crop(page, rect, name, 3, pad)
