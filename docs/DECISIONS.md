@@ -15497,3 +15497,25 @@ g5a–g6b 四册，四上、四下两册缺说明文档。用户确认补文档�
 - **顺手修一处贴字**：讲号列在共享基线里是 64px，`第二十四讲` 五个字在打印字号下约 63px、屏幕 14px 下 70px，文字会压到讲名上（第一版 print 里还收窄到 58px，更挤）；语文皮肤统一改 70px，屏幕与打印同一值。
 - **验收**：12 册逐一 `--print-to-pdf` + 读首页文本，按讲视图首页同时含最后一讲、说明条、页脚，**12/12 一页**；按课视图长册 g3a（19 组）、g4b（20 组）、g4a（19 组含「未挂课文」）同样一页；总页数 = 1 封面 + 每讲 2 页（题 + 答案）：四上 49、三上 47、六下 37，无多余空白页。打印首页转图核对：24 行左对齐、讲号与讲名之间留白正常、说明条与页脚同页。
 - **文档**：`docs/addl-print-page.md` 第 5 节由「已知：会印到第二页」改写为「封面收进一页」，含根因、压紧清单、讲号列 70px 与验收数字。
+
+## D-648 高中英语选择性必修二～四整册落页（7 册收官）+ 词表头音标碎片清洗（2026-12-28）
+
+接 D-645（选必一）。用户问「高中英语是不是也做完了」，答复 7 册落 4 册、剩选必二～四，随即要求「要现在跑完剩下的三册」。本轮把 en-s2／en-s3／en-s4 一次跑完，高中英语 7 册全部落页。
+
+- **首抽暴露两个解析缺陷，都改在 `extract_hs_en_units.py`**：
+  - **单元编号全变 1、JSON 互相覆盖**：选必二／三每页顶上多一条 12pt 书眉行（`UNIT 1　PEOPLE OF ACHIEVEMENT`，y≈20.6），行序排在页首，被「全页扫含 UNIT 的行取编号」当成扉页标题取走，5 个单元全落成 `<book>-u1.json`（只留最后一个）。修法：`parse_opening()` 加 `rows_of()` 对齐校验（`aligned = len(rows)==len(ls) and all(r[0]==l ...)`，判这一行是否与整行文本一一对齐）与 `is_running_head(k)`（`y < 30 and size < 20`），编号循环里跳过书眉行。选必一没有书眉，故 D-645 未暴露。
+  - **全大写被当缩写**：原规则「三字母一律按缩写保留」让 `ART`／`SEA Exploration`／`First AID` 原样过。改为模块级 `ABBR` 白名单（`USA UK UN PE IT TV AI VR AR DIY DNA CEO NBA`），只有命中才保留，其余走 `smart_title()`。回归：en-b1／b2／b3／s1 重抽后 `git status` 零 diff，说明既有 5 册单元名不含白名单外缩写。
+- **词表头音标碎片**：截图 s2 U5 抓到 `technique e i k 技术；技艺`。全 7 册扫「词头里 ≥2 个孤立小写字母」，查出 5 类：`technique e i k`（s2-u5）、`a flock fl k of`（s4-u2）、`lever/presume/premier/log/grant/tune … NAmE`（s4 四单元，6 条），以及 **en-b2 两条存量**（`koala k U A:l`、`benefit I I`／`Birmingham ; NAmE r`／`case ke s`／`troll ; NAmE`）。
+  - 第一版清洗规则过激（删所有单字母与无元音短串）误伤 20 余条——`prefer … to …`→`prefer to`、`Sputnik 1`→`Sputnik`、`BCE （= before the Common Era）` 括号被切、`koala` 整条消失，已 `git checkout --` 回滚既有四册数据后重写。
+  - 终版两条：① `HEAD_FIX` 显式表修 `a flock fl k of`→`a flock of`、`case ke s`→`case`、`Birmingham ; NAmE r`→`Birmingham`、`troll ; NAmE`→`troll`；② `scrub_head()` 只从词头**尾部**收碎片（单字母、或 `[A-Za-z]{1,3}:[A-Za-z]*` 音标串、或 `NAmE`），收满 ≥2 个或含冒号或含 `NAmE` 才删。`Sputnik 1`／`Voyager 1`／`prefer … to …`／`p.m.`／`in a league of one's own` 均不受影响。全 7 册终扫真残留 0（扫出的 `p.m.`、`in a league of one's own` 两条是正则误报的正常词条）。
+  - 回归面：重抽后仅 `data/derived/en/en-b2/units/en-b2-u2.json`（koala）、`en-b2-u3.json`（benefit／Birmingham／case／troll）有 diff，词数不变（42／34），逐条核对全是正确修复；b2 的 `units.json`、`knowledge_index.json` 与两页单元页 HTML（`en-b2-u2.html`／`en-b2-u3.html`）同步重出。
+- **一处坑先记下**：`build_en_sections_web.py` 重建后单元页 chips 不动，是因为词表来自 `data/sections/<book>.json` 的生成阶段快照——必须先 `gen_hs_en_pages.py <book>` 重出 sections，再 `build_en_sections_web.py` + `section_page.py`。只跑后两者，页面会停在旧词表上（本次 b2 就踩了，后补跑 gen 才同步）。
+- **三册实数据**（每册 5 单元 · 25 课时 · 12 页一单元，页 1–60）：
+  - en-s2：Science and Scientists／Bridging Cultures／Food and Culture／Journey Across a Vast Land／First Aid，词 35/39/25/35/39＝173；
+  - en-s3：Art／Healthy Lifestyle／Environmental Protection／Adversity and Courage／Poems，词 33/21/23/29/32＝138；
+  - en-s4：Science Fiction／Iconic Attractions／Sea Exploration／Sharing／Launching Your Career，词 36/38/27/27/32＝160。
+  - 页范围恒为 `ps+1..+2 / +3..+4 / +5..+6 / +7..+8 / +9..+11`；三册词表私用区 0／弯引号不配对 0／中文间空格 0。
+- **产物**：每册 `output/web/hs/en/<book>/` 31 个 HTML（25 课时 + 5 单元页 + 册桥 `<book>-unit.html`）、60 张 WebP（55 正文 + 5 扉页，PyMuPDF 2.2 倍 + WebP q80 method6）；`data/sections/en-s2|s3|s4.json`；`data/derived/en/en-s2|s3|s4/`（meta + units/5 + units.json + section_links + knowledge_index）。`audit_book.py` 四册（含 b2）报「页面 31 · 图 60 · 课时 25 · 单元 5」、问题无、页范围零不符。
+- **入口**：`data/subjects.json`——`book_names` 加三册、`terms.books` 记 `en-s2{grade:2,tag:选2}`、`en-s3{grade:3,tag:选3}`、`en-s4{grade:3,tag:选4}`（年级口径同数学选1/选2＝2、选3＝3；`module` 字段沿用 en-s1 既有写法，脚本无读取方）、三处 `books` 变 7 册、search note 改「必修一～三、选择性必修一～四已落页」；`home_guide.py` 英语两处 notes 改「高中 7 册全部落页」。`build_en_web.py` 的 `HS` 表与 `ALL_BOOKS` 补齐三册（`HS` 表只用于 `main()` 跳过已进节页族的册，漏掉会把旧整册壳写回 `output/web/en/`），注释与文件头改「七册全部落页」。
+- **复验**：`build_shelf.py` → `build_search.py` → `check_subjects.py` 报「7 科目 · 86 册 · 11 个搜索分组 · 注册表与产物一致」；首页标题 74 册、英语页签 28 册、高中段「7 册 · 36 单元 · 177 课时 · 430 张教材原页」（必1 带 Welcome Unit，其余不带）；搜一搜「73 册 → 76 册」、索引说明「英语·高中 7 册」。Edge 截图核对 s2 U5（`technique` 干净）、s3 U1（Art）、s4 U3（`Sea Exploration` 大小写修好、`in a league of one's own` 正常）、b2 U2（`koala 树袋熊；考拉`）、首页英语页签 7 行。
+- **收尾口径**：高中英语 7 册（人教 2019 版）全部落页，36 单元 177 课时 430 张原页，无音频素材（这几册原材料里没有音轨）。后续若要配听读音频需另行拍板；`hs`／`phy`／`chem`／`bio`／`hist` 五个学科书架页仍待按 D-644 同法退役（用户尚未授权）。

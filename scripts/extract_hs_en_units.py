@@ -65,8 +65,15 @@ LESSON_TITLES = {
 SMALL = {"and", "or", "of", "the", "a", "an", "in", "on", "at", "to", "for", "with", "around",
          "from", "by", "vs"}
 
+# 主题名里按缩写原样保留的三字母全大写词（不在这张表里的一律走首字母大写：
+# 选必三 U1 `ART`、选必四 U3 `SEA EXPLORATION`、选必二 U5 `FIRST AID` 都是普通词被印成全大写）
+ABBR = {"USA", "UK", "UN", "PE", "IT", "TV", "AI", "VR", "AR", "DIY", "DNA", "CEO", "NBA"}
+
 
 def smart_title(s: str) -> str:
+    """主题名大小写归一。缩写只保留白名单里的，不能「三字母全大写就保留」——
+    选必三 U1 是 `ART`、选必四 U3 是 `SEA EXPLORATION`、选必二 U5 是 `FIRST AID`，
+    一律按缩写处理就会出成 ART / SEA Exploration / First AID。"""
     ws = [w for w in re.split(r"\s+", s.strip()) if w]
     out = []
     for i, w in enumerate(ws):
@@ -76,7 +83,7 @@ def smart_title(s: str) -> str:
         elif lw in SMALL:
             # 开头的 the / a 不做缩写保留（"THE INTERNET" 要成 "The Internet"）
             out.append(w[:1].upper() + w[1:].lower())
-        elif w.isupper() and len(w) <= 3:
+        elif w.isupper() and len(w) <= 3 and w in ABBR:
             out.append(w)                        # USA / UK 这类缩写保留
         else:
             out.append(w[:1].upper() + w[1:].lower())
@@ -182,7 +189,21 @@ def parse_opening(doc, i, no_hint: int | None = None):
         return " ".join(out)
 
     i_unit, no, rest, prefix = -1, None, "", ""
+    # 书眉（页眉 running head）：选必二/三每页顶上印着 12 pt 的一行
+    # `UNIT 1\u2003PEOPLE OF ACHIEVEMENT`（y≈20），而行序靠前，被当成扉页标题时
+    # 五个单元会全取到编号 1、JSON 互相同名覆盖。判据：y<30 且字号 <20 的行不是扉页标题。
+    rows = rows_of()
+    aligned = len(rows) == len(ls) and all(r[0] == l for r, l in zip(rows, ls))
+
+    def is_running_head(k: int) -> bool:
+        if not aligned:
+            return False
+        t, s, y = rows[k]
+        return y < 30 and s < 20
+
     for k, t in enumerate(ls):
+        if is_running_head(k):
+            continue
         m = re.match(r"^(?:(.*?)\s+)?UNIT\s*([1-9])?\b\s*(.*)$", t)
         if m and (m.group(2) or t.strip() == "UNIT" or m.group(1)):
             prefix = (m.group(1) or "").strip()
@@ -317,10 +338,42 @@ def parse_vocab(doc):
         return {}
     lo, hi = min(vs), max(vs) + 1
 
+    # 词头里残留的音标碎片：教材词表是「词条 + 音标 + 词性 + 释义」一行，
+    # 音标若用普通 ASCII 字体（不是私有区那套 IPA 字体）就会漏下来，成 `technique e i k`、
+    # `koala k U A:l`、`benefit I I` 这样。只从**词头尾部**收碎片：
+    #   连续的单字母（或含冒号的音标串），且至少两个，才认定是音标残留——
+    #   `Sputnik 1` / `Voyager 1` 的编号、`prefer … to …` 的省略号、`p.m.` 这类都不动。
+    # 中间插入的碎片（`a flock fl k of`）与单点残渣（`case ke s`）走下面这张显式修补表。
+    HEAD_FIX = {
+        "a flock fl k of": "a flock of",
+        "case ke s": "case",
+        "Birmingham ; NAmE r": "Birmingham",
+        "troll ; NAmE": "troll",
+        "in this sense (in … sense)": "in this sense (in … sense)",
+    }
+
+    def scrub_head(head: str) -> str:
+        toks = [t for t in head.split() if t]
+        n = len(toks)
+        cut = n
+        while cut > 0:
+            t = toks[cut - 1]
+            if (len(t) == 1 and t.isalpha()) or re.fullmatch(r"[A-Za-z]{1,3}:[A-Za-z]*", t) \
+                    or t == "NAmE":
+                cut -= 1
+            else:
+                break
+        dropped = toks[cut:]
+        if len(dropped) >= 2 or any(":" in d for d in dropped) or any(d == "NAmE" for d in dropped):
+            toks = toks[:cut]
+        return " ".join(toks) if toks else head
+
     def tidy(head, cn):
         head = re.sub(r"\(NAmE[^)]*\)", "", head).strip()
         head = re.sub(r"\s+", " ", head).strip(" ,;")
         head = head.replace("...", "…").replace("\u3000", " ")
+        head = HEAD_FIX.get(head, head)
+        head = scrub_head(head)
         return head, cn
 
     rows, cur = [], None
