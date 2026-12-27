@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>异分母分数加、减法 · 先通分再加减 · 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 196px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">通</span>
+    <h1>异分母分数加、减法 · 先通分，再加减</h1>
+    <span class="sub">五年级下册 · 第六单元 · 教材第 93–94 页 例 1（正文探究；「做一做」、练习二十四不做互动）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 6.2</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 加法 1/8＋1/4</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 减法 19/40−3/20</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 观察</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+      <button type="button" class="btn" id="replay-btn">重播本场景</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '异分母分数加减法互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', BLUE = '#2563eb', ORANGE = '#d97706';
+  var LINE = '#334155';
+  var FILL = {
+    white: '#ffffff', pink: '#f6b8d4', yellow: '#fde68a', green: '#93d19e',
+    blue: '#8fbfe6', removed: '#e7e9ee', merge: '#f2a4c6', half: '#f48fb8'
+  };
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+
+  /* ============ 分数排版 ============ */
+  function fracW(n, d, fs) {
+    return (Math.max(String(n).length, String(d).length) * 0.62 + 0.5) * fs;
+  }
+  function drawFrac(g, cx, cy, n, d, fs, color) {
+    var w = fracW(n, d, fs), col = color || GREEN;
+    g.appendChild(svgEl('line', { x1: cx - w / 2, y1: cy, x2: cx + w / 2, y2: cy, stroke: col, 'stroke-width': Math.max(3, fs * 0.08), 'stroke-linecap': 'round' }));
+    g.appendChild(text(cx, cy - fs * 0.52, String(n), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    g.appendChild(text(cx, cy + fs * 0.58, String(d), '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col }));
+    return w;
+  }
+  function exprWidth(tokens, fs, gap) {
+    gap = gap == null ? fs * 0.42 : gap;
+    var w = 0;
+    tokens.forEach(function (tk, i) {
+      if (i) w += gap;
+      if (tk.t === 'f') w += fracW(tk.n, tk.d, fs);
+      else w += measureW(tk.s, fs) + fs * 0.18;
+    });
+    return w;
+  }
+  function drawExpr(g, cx, cy, tokens, fs) {
+    var gap = fs * 0.42, total = exprWidth(tokens, fs, gap), x = cx - total / 2;
+    tokens.forEach(function (tk) {
+      if (tk.t === 'f') {
+        var w = fracW(tk.n, tk.d, fs);
+        drawFrac(g, x + w / 2, cy, tk.n, tk.d, fs, tk.c || GREEN);
+        x += w + gap;
+      } else {
+        var w2 = measureW(tk.s, fs) + fs * 0.18;
+        g.appendChild(text(x + w2 / 2, cy + 1, tk.s, '', { size: fs, weight: 800, anchor: 'middle', baseline: 'central', fill: tk.c || INK }));
+        x += w2 + gap;
+      }
+    });
+  }
+  function richWidth(parts, fs) {
+    var w = 0;
+    parts.forEach(function (p) {
+      if (p.t === 'f') w += fracW(p.n, p.d, fs) + fs * 0.22;
+      else w += measureW(p.s, fs) + fs * 0.22;
+    });
+    return w;
+  }
+  function richLine(g, x, y, parts, fs) {
+    var cx = x;
+    parts.forEach(function (p) {
+      if (p.t === 'f') {
+        var w = fracW(p.n, p.d, fs);
+        drawFrac(g, cx + w / 2, y, p.n, p.d, fs, p.c || INK);
+        cx += w + fs * 0.22;
+      } else {
+        g.appendChild(text(cx, y + 1, p.s, '', { size: fs, weight: p.w || 700, anchor: 'start', baseline: 'central', fill: p.c || INK }));
+        cx += measureW(p.s, fs) + fs * 0.22;
+      }
+    });
+    return cx - x;
+  }
+  function richLineCenter(g, cx, y, parts, fs) {
+    return richLine(g, cx - richWidth(parts, fs) / 2, y, parts, fs);
+  }
+
+  /* ============ 圆（n 等分扇形） ============ */
+  function polar(cx, cy, r, a) {
+    var rad = (a - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+  function sectorD(cx, cy, r, a0, a1) {
+    var p0 = polar(cx, cy, r, a0), p1 = polar(cx, cy, r, a1);
+    var large = (a1 - a0) > 180 ? 1 : 0;
+    return 'M ' + cx + ' ' + cy + ' L ' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) +
+      ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' Z';
+  }
+  function sectorLabelPos(cx, cy, r, i, n, ratio) {
+    var a = (i + 0.5) * 360 / n;
+    return polar(cx, cy, r * (ratio || 0.62), a);
+  }
+  function drawCircleSectors(g, cx, cy, r, n, fills, labelFn) {
+    for (var i = 0; i < n; i++) {
+      g.appendChild(svgEl('path', {
+        d: sectorD(cx, cy, r, i * 360 / n, (i + 1) * 360 / n),
+        fill: FILL[fills[i]] || '#ffffff', stroke: LINE, 'stroke-width': 2, 'stroke-linejoin': 'round'
+      }));
+    }
+    g.appendChild(svgEl('circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: LINE, 'stroke-width': 2.6 }));
+    if (labelFn) labelFn(g);
+  }
+
+  /* ============ 场景①：双圆通分 → 合并圆 ============ */
+  var DUAL = { lx: 172, rx: 380, cy: 372, r: 92 };
+  var MERGE = { cx: 272, cy: 366, r: 132 };
+
+  function drawAddVisual(g, st) {
+    if (st <= 1) {
+      // 左圆：八等分，1 份粉 = 1/8
+      var lf = new Array(8).fill('white'); lf[0] = 'pink';
+      drawCircleSectors(g, DUAL.lx, DUAL.cy, DUAL.r, 8, lf, function (gg) {
+        var p = sectorLabelPos(DUAL.lx, DUAL.cy, DUAL.r, 0, 8);
+        gg.appendChild(text(p[0], p[1] + 1, '1/8', '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central', fill: '#9d3f68' }));
+      });
+      g.appendChild(text(DUAL.lx, 486, '有害垃圾', '', { size: 14.5, weight: 800, anchor: 'middle', fill: INK }));
+      richLineCenter(g, DUAL.lx, 508, [{ t: 'o', s: '占 ' }, { t: 'f', n: 1, d: 8, c: '#9d3f68' }], 16);
+
+      // 右圆：step0 四等分 1/4；step1 八等分，黄占 2 小份 = 2/8
+      if (st === 0) {
+        var rf4 = new Array(4).fill('white'); rf4[0] = 'yellow';
+        drawCircleSectors(g, DUAL.rx, DUAL.cy, DUAL.r, 4, rf4, function (gg) {
+          var p = sectorLabelPos(DUAL.rx, DUAL.cy, DUAL.r, 0, 4);
+          gg.appendChild(text(p[0], p[1] + 1, '1/4', '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: '#92610a' }));
+        });
+        g.appendChild(text(DUAL.rx, 486, '其他垃圾', '', { size: 14.5, weight: 800, anchor: 'middle', fill: INK }));
+        richLineCenter(g, DUAL.rx, 508, [{ t: 'o', s: '占 ' }, { t: 'f', n: 1, d: 4, c: '#92610a' }], 16);
+        g.appendChild(text(276, 384, '＋', '', { size: 46, weight: 800, anchor: 'middle', baseline: 'central', fill: INK }));
+      } else {
+        var rf8 = new Array(8).fill('white'); rf8[0] = 'yellow'; rf8[1] = 'yellow';
+        drawCircleSectors(g, DUAL.rx, DUAL.cy, DUAL.r, 8, rf8, function (gg) {
+          var p = polar(DUAL.rx, DUAL.cy, DUAL.r * 0.62, 45);
+          gg.appendChild(text(p[0], p[1] + 1, '2/8', '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central', fill: '#92610a' }));
+        });
+        g.appendChild(text(DUAL.rx, 486, '其他垃圾', '', { size: 14.5, weight: 800, anchor: 'middle', fill: INK }));
+        richLineCenter(g, DUAL.rx, 508, [
+          { t: 'f', n: 1, d: 4, c: '#92610a' }, { t: 'o', s: ' ＝ ' }, { t: 'f', n: 2, d: 8, c: GREEN }
+        ], 16);
+        g.appendChild(text(276, 356, '通分', '', { size: 14, weight: 800, anchor: 'middle', fill: GREEN }));
+        g.appendChild(text(276, 398, '＝', '', { size: 40, weight: 800, anchor: 'middle', baseline: 'central', fill: GREEN }));
+      }
+    } else {
+      // 合并圆：1 粉 + 2 黄 = 3 份
+      var mf = new Array(8).fill('white'); mf[0] = 'pink'; mf[1] = 'yellow'; mf[2] = 'yellow';
+      if (st === 3) {
+        g.appendChild(svgEl('path', { d: sectorD(MERGE.cx, MERGE.cy, MERGE.r, 0, 135), fill: GREEN, opacity: 0.08 }));
+      }
+      drawCircleSectors(g, MERGE.cx, MERGE.cy, MERGE.r, 8, mf, function (gg) {
+        var p1 = sectorLabelPos(MERGE.cx, MERGE.cy, MERGE.r, 0, 8);
+        gg.appendChild(text(p1[0], p1[1] + 1, '1/8', '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: '#9d3f68' }));
+        var p2 = polar(MERGE.cx, MERGE.cy, MERGE.r * 0.62, 90);
+        gg.appendChild(text(p2[0], p2[1] + 1, '2/8', '', { size: 18, weight: 800, anchor: 'middle', baseline: 'central', fill: '#92610a' }));
+      });
+      if (st === 3) {
+        g.appendChild(svgEl('path', {
+          d: sectorD(MERGE.cx, MERGE.cy, MERGE.r + 3, 0, 135), fill: 'none',
+          stroke: GREEN, 'stroke-width': 5, 'stroke-linejoin': 'round'
+        }));
+      }
+      g.appendChild(text(MERGE.cx, 524, st === 2 ? '1 份粉 ＋ 2 份黄 ＝ 3 份' : '一共 3 份，就是 3/8', '', {
+        size: 15, weight: 800, anchor: 'middle', fill: GREEN
+      }));
+    }
+  }
+
+  /* ============ 场景②：40 格分数条 ============ */
+  var BAR = { x: 72, w: 400 };
+  function drawCells(g, x, y, w, h, n, fills, removedSet) {
+    var gap = n >= 40 ? 1.5 : 2, cw = (w - (n - 1) * gap) / n;
+    for (var i = 0; i < n; i++) {
+      var xx = x + i * (cw + gap);
+      g.appendChild(svgEl('rect', {
+        x: xx, y: y, width: cw, height: h, rx: 3,
+        fill: FILL[fills[i]] || '#ffffff', stroke: '#c3cedb', 'stroke-width': 1.2
+      }));
+      if (removedSet && removedSet.indexOf(i) >= 0) {
+        g.appendChild(svgEl('line', { x1: xx + 2, y1: y + 5, x2: xx + cw - 2, y2: y + h - 5, stroke: '#9aa4b2', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+        g.appendChild(svgEl('line', { x1: xx + cw - 2, y1: y + 5, x2: xx + 2, y2: y + h - 5, stroke: '#9aa4b2', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+      }
+    }
+  }
+  function drawSubVisual(g, st) {
+    // 上条：厨余 19/40
+    richLine(g, BAR.x, 240, [{ t: 'o', s: '厨余垃圾 ', w: 800 }, { t: 'f', n: 19, d: 40, c: '#3f7d4e' }], 16);
+    g.appendChild(text(BAR.x + BAR.w, 240, '每格 1/40', 'bd-small', { size: 12.5, anchor: 'end' }));
+    var up = new Array(40).fill('white'), upRemoved = [];
+    for (var i = 0; i < 19; i++) up[i] = 'green';
+    if (st >= 2) { for (var k = 0; k < 6; k++) { up[k] = 'removed'; upRemoved.push(k); } }
+    drawCells(g, BAR.x, 252, BAR.w, 42, 40, up, upRemoved);
+    g.appendChild(text(BAR.x, 314, st >= 2 ? '从 19 格中去掉 6 格，还剩 13 格' : '厨余垃圾占 19 格（19/40）', 'bd-small', { size: 13.5 }));
+
+    // 下条：可回收 3/20 → 6/40
+    if (st === 0) {
+      richLine(g, BAR.x, 352, [{ t: 'o', s: '可回收物 ', w: 800 }, { t: 'f', n: 3, d: 20, c: '#2f6db0' }], 16);
+      g.appendChild(text(BAR.x + BAR.w, 352, '每格 1/20', 'bd-small', { size: 12.5, anchor: 'end' }));
+      var low20 = new Array(20).fill('white');
+      for (var j = 0; j < 3; j++) low20[j] = 'blue';
+      drawCells(g, BAR.x, 364, BAR.w, 42, 20, low20, null);
+      g.appendChild(text(BAR.x, 426, '可回收物占 3 格（3/20）', 'bd-small', { size: 13.5 }));
+    } else {
+      richLine(g, BAR.x, 352, [
+        { t: 'o', s: '可回收物 ', w: 800 }, { t: 'f', n: 3, d: 20, c: '#2f6db0' },
+        { t: 'o', s: ' ＝ ' }, { t: 'f', n: 6, d: 40, c: GREEN }
+      ], 16);
+      g.appendChild(text(BAR.x + BAR.w, 352, '统一成 1/40', 'bd-small', { size: 12.5, anchor: 'end' }));
+      var low40 = new Array(40).fill('white');
+      for (var m = 0; m < 6; m++) low40[m] = 'blue';
+      drawCells(g, BAR.x, 364, BAR.w, 42, 40, low40, null);
+      g.appendChild(text(BAR.x, 426, '3/20 的每一份再分成 2 小份，就是 6/40', 'bd-small', { size: 13.5 }));
+    }
+
+    // 观察提示卡
+    var msg = [
+      '分母不同，分数单位不同，不能直接相减。',
+      '通分：把 3/20 化成 6/40，单位统一成 1/40。',
+      '19/40 − 6/40：分母不变，19−6＝13，得 13/40。',
+      '13 和 40 只有公因数 1，13/40 已是最简分数。'
+    ][st];
+    g.appendChild(mrect(72, 442, 400, 92, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4', 'stroke-width': 1.6 }));
+    g.appendChild(para(88, 472, msg, 368, 'bd-text', 14.5, 24));
+  }
+
+  /* ============ 步骤数据 ============ */
+  var F = function (n, d, c) { return { t: 'f', n: n, d: d, c: c }; };
+  var O = function (s, c) { return { t: 'o', s: s, c: c }; };
+  var STEPS = [
+    [
+      {
+        title: '观察：两种垃圾各占多少？',
+        desc: '垃圾分类中，有害垃圾占 1/8，其他垃圾占 1/4。求它们共占几分之几，列式 1/8＋1/4。',
+        expr: [F(1, 8), O('＋'), F(1, 4), O('＝'), O('？')],
+        count: '1/8 和 1/4 的分母不同，分数单位也不同。',
+        obs: '1/8 的分数单位是 1/8，1/4 的分数单位是 1/4；每一份大小不同，不能直接相加。',
+        pill: [{ t: 'o', s: '分母不同，先通分', c: GREEN }]
+      },
+      {
+        title: '通分：把 1/4 变成 2/8',
+        desc: '把表示 1/4 的圆再平均分成 8 份，1/4 里有 2 个 1/8，所以 1/4＝2/8。两个分数的单位都统一成 1/8。',
+        expr: [F(1, 4), O('＝'), F(2, 8, GREEN)],
+        count: '1/4 ＝ 2/8（公分母是 8）。',
+        obs: '通分不改变分数的大小，只是把分数单位变小、变统一。',
+        pill: [F(1, 4), O(' ＝ '), F(2, 8, GREEN)]
+      },
+      {
+        title: '相加：1 个 1/8 加 2 个 1/8',
+        desc: '通分后按同分母分数加法计算：1/8＋2/8，分母不变，只把分子相加，得到 3/8。',
+        expr: [F(1, 8), O('＋'), F(2, 8), O('＝'), F(3, 8, GREEN)],
+        count: '1 个 1/8 ＋ 2 个 1/8 ＝ 3 个 1/8。',
+        obs: '分母 8 不变，只把分子 1 和 2 相加：1＋2＝3。',
+        pill: [F(1, 8), O('＋'), F(2, 8), O('＝'), F(3, 8, GREEN)]
+      },
+      {
+        title: '结果：3/8 已是最简分数',
+        desc: '3 和 8 只有公因数 1，3/8 是最简分数，不用再约分。有害垃圾和其他垃圾共占生活垃圾的 3/8。',
+        expr: [F(1, 8), O('＋'), F(1, 4), O('＝'), F(3, 8, GREEN)],
+        count: '1/8＋1/4 ＝ 3/8。',
+        obs: '异分母分数相加，先通分，再按同分母分数加法计算。',
+        pill: [F(1, 8), O('＋'), F(1, 4), O('＝'), F(3, 8, GREEN)]
+      }
+    ],
+    [
+      {
+        title: '问题：可回收物比厨余垃圾少多少？',
+        desc: '可回收物占 3/20，厨余垃圾占 19/40。求它们的差，列式 19/40−3/20。',
+        expr: [F(19, 40), O('−'), F(3, 20), O('＝'), O('？')],
+        count: '19/40 和 3/20 的分母不同，分数单位也不同。',
+        obs: '19/40 的单位是 1/40，3/20 的单位是 1/20，单位不同，不能直接相减。',
+        pill: [{ t: 'o', s: '分母不同，先通分', c: GREEN }]
+      },
+      {
+        title: '通分：把 3/20 变成 6/40',
+        desc: '20 和 40 的最小公倍数是 40。把 3/20 的分子、分母同时乘 2，得到 6/40，分数单位统一成 1/40。',
+        expr: [F(3, 20), O('＝'), F(6, 40, GREEN)],
+        count: '3/20 ＝ 6/40（公分母是 40）。',
+        obs: '分子、分母同时乘 2，分数大小不变；3/20 里有 6 个 1/40。',
+        pill: [F(3, 20), O(' ＝ '), F(6, 40, GREEN)]
+      },
+      {
+        title: '相减：19 个 1/40 去掉 6 个',
+        desc: '19/40−6/40，分母不变，分子相减：19−6＝13，得到 13/40。',
+        expr: [F(19, 40), O('−'), F(6, 40), O('＝'), F(13, 40, GREEN)],
+        count: '19 个 1/40 − 6 个 1/40 ＝ 13 个 1/40。',
+        obs: '分母 40 不变，只把分子 19 和 6 相减。',
+        pill: [F(19, 40), O('−'), F(6, 40), O('＝'), F(13, 40, GREEN)]
+      },
+      {
+        title: '结果：13/40 已是最简分数',
+        desc: '13 和 40 只有公因数 1，13/40 是最简分数。可回收物比厨余垃圾少占生活垃圾总量的 13/40。',
+        expr: [F(19, 40), O('−'), F(3, 20), O('＝'), F(13, 40, GREEN)],
+        count: '19/40 − 3/20 ＝ 13/40。',
+        obs: '异分母分数相减，先通分，再按同分母分数减法计算。',
+        pill: [F(19, 40), O('−'), F(3, 20), O('＝'), F(13, 40, GREEN)]
+      }
+    ]
+  ];
+  var QUIZ = [
+    {
+      q: '计算 1/8＋1/4，下面哪种算法正确？',
+      opts: ['1/8＋2/8＝3/8', '(1＋1)/(8＋4)＝2/12', '1/8＋1/4＝2/8'],
+      ans: 0,
+      ok: '正确！分母不同先通分，把 1/4 化成 2/8，再按同分母相加，得到 3/8。',
+      bad: '再看分数单位：1/8 和 1/4 大小不同，不能把分子、分母分别相加；先把 1/4 通分成 2/8。'
+    },
+    {
+      q: '19/40 − 3/20 等于多少？',
+      opts: ['13/40', '16/20', '16/40'],
+      ans: 0,
+      ok: '正确！3/20＝6/40，19/40−6/40＝13/40；13 与 40 互质，已是最简分数。',
+      bad: '先通分：3/20＝6/40，再用 19−6＝13，分母仍是 40，得到 13/40。'
+    }
+  ];
+
+  var INIT = { scene: 0, step: [0, 0], pick: [null, null], fb: [null, null], hint: [false, false] };
+  var state = JSON.parse(JSON.stringify(INIT));
+  var LAST = 3;
+
+  /* ============ 选项 ============ */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ============ 左卡 ============ */
+  function drawLeft() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st];
+    var g = leftCard(
+      sc === 0 ? '① 异分母分数加法' : '② 异分母分数减法',
+      sc === 0 ? '例 1（1）：有害垃圾和其他垃圾共占几分之几？' : '例 1（2）：可回收物比厨余垃圾少占几分之几？'
+    );
+
+    // 情境条
+    g.appendChild(mrect(64, 110, 872, 54, 14, 'bd-white', { fill: '#eff6ff', stroke: '#bfdbfe' }));
+    if (sc === 0) {
+      richLine(g, 88, 138, [
+        { t: 'o', s: '有害垃圾占 ', c: INK }, F(1, 8, BLUE),
+        { t: 'o', s: '，其他垃圾占 ', c: INK }, F(1, 4, BLUE),
+        { t: 'o', s: '。', c: INK }
+      ], 18);
+      g.appendChild(text(912, 143, '教材第 93 页', '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    } else {
+      richLine(g, 88, 138, [
+        { t: 'o', s: '厨余垃圾占 ', c: INK }, F(19, 40, '#3f7d4e'),
+        { t: 'o', s: '，可回收物占 ', c: INK }, F(3, 20, '#2f6db0'),
+        { t: 'o', s: '。', c: INK }
+      ], 18);
+      g.appendChild(text(912, 143, '教材第 94 页', '', { size: 13, fill: '#64748b', anchor: 'end' }));
+    }
+
+    // 问题
+    g.appendChild(text(272, 196, sc === 0 ? '一共占生活垃圾的几分之几？' : '它们的差占生活垃圾总量的几分之几？', '', {
+      size: 17, weight: 800, fill: GREEN, anchor: 'middle'
+    }));
+
+    if (sc === 0) drawAddVisual(g, st); else drawSubVisual(g, st);
+
+    // 结论胶囊
+    var pillW = 400, pillX = 272 - pillW / 2;
+    g.appendChild(mrect(pillX, 566, pillW, 44, 22, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    richLineCenter(g, 272, 589, data.pill, 19);
+
+    // 左下图例卡
+    var lg = mrect(64, 622, 420, 218, 14, 'bd-panel');
+    g.appendChild(lg);
+    g.appendChild(text(88, 650, '看图例', 'bd-kicker'));
+    var legends = sc === 0 ? [
+      ['pink', '有害垃圾 1/8（1 份）'],
+      ['yellow', '其他垃圾 1/4（通分后 2/8）'],
+      ['outline', '绿框：合并后的 3/8']
+    ] : [
+      ['green', '厨余垃圾 19/40'],
+      ['blue', '可回收物 3/20（通分后 6/40）'],
+      ['removed', '灰叉：减去的 6/40']
+    ];
+    legends.forEach(function (L, i) {
+      var yy = 686 + i * 38;
+      if (L[0] === 'outline') {
+        g.appendChild(svgEl('rect', { x: 88, y: yy - 13, width: 26, height: 18, rx: 4, fill: '#f0fdfa', stroke: GREEN, 'stroke-width': 2.6 }));
+      } else {
+        g.appendChild(svgEl('rect', { x: 88, y: yy - 13, width: 26, height: 18, rx: 4, fill: FILL[L[0]], stroke: '#94a3b8', 'stroke-width': 1.2 }));
+        if (L[0] === 'removed') {
+          g.appendChild(svgEl('line', { x1: 92, y1: yy - 9, x2: 110, y2: yy + 1, stroke: '#9aa4b2', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+          g.appendChild(svgEl('line', { x1: 110, y1: yy - 9, x2: 92, y2: yy + 1, stroke: '#9aa4b2', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+        }
+      }
+      g.appendChild(text(124, yy + 2, L[1], 'bd-text', { size: 14 }));
+    });
+    g.appendChild(text(88, 824, '用底部「上一步 / 下一步」分步观察。', 'bd-small', { size: 12.5 }));
+
+    // 右侧三卡：步骤 / 通分关键 / 要点
+    g.appendChild(mrect(508, 176, 428, 220, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(532, 202, '第 ' + (st + 1) + ' / 4 步', 'bd-kicker'));
+    g.appendChild(text(532, 230, data.title, '', { size: 17.5, weight: 800, fill: INK }));
+    g.appendChild(para(532, 258, data.desc, 380, 'bd-text', 14, 22));
+
+    g.appendChild(mrect(508, 408, 428, 180, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(532, 434, '通分关键 · 统一分数单位', 'bd-kicker'));
+    var keyExpr;
+    if (sc === 0) {
+      keyExpr = st === 0 ? [F(1, 8), O(' ? '), F(1, 4)] : [F(1, 4), O('＝'), F(2, 8, GREEN)];
+    } else {
+      keyExpr = st === 0 ? [F(19, 40), O(' ? '), F(3, 20)] : [F(3, 20), O('＝'), F(6, 40, GREEN)];
+    }
+    drawExpr(g, 722, 486, keyExpr, 34);
+    g.appendChild(para(532, 530, data.count, 380, '', 14.5, 22));
+
+    g.appendChild(mrect(508, 600, 428, 240, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(text(532, 626, '观察要点', 'bd-kicker'));
+    g.appendChild(para(532, 654, data.obs, 380, 'bd-text', 15, 27));
+    g.appendChild(svgEl('line', { x1: 532, y1: 758, x2: 912, y2: 758, stroke: '#99f6e4', 'stroke-width': 1.4 }));
+    g.appendChild(text(532, 786, '· 分母不同 → 先通分，统一单位', '', { size: 14, weight: 700, fill: GREEN }));
+    g.appendChild(text(532, 814, sc === 0 ? '· 相加：分母不变，分子相加' : '· 相减：分母不变，分子相减', '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ============ 右卡 ============ */
+  function drawRight() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st], q = QUIZ[sc];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '例 1 · 算式、法则与概念核对', 'bd-kicker'));
+
+    rr.appendChild(mrect(1004, 70, 532, 140, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 96, '算式', 'bd-small', { size: 12.5, weight: 700 }));
+    drawExpr(rr, 1270, 152, data.expr, 38);
+
+    rr.appendChild(mrect(1004, 222, 532, 118, 14, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+    rr.appendChild(text(1024, 248, '计算法则', '', { size: 13, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1024, 274, '异分母分数相加、减，先通分，化成同分母分数，再按同分母分数加、减法计算；结果能约分的要约成最简分数。', 492, 'bd-text', 14.3, 22));
+
+    var fb = state.fb[sc], pick = state.pick[sc];
+    rr.appendChild(mrect(1004, 352, 532, 330, 14, 'bd-white',
+      fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 378, '概念核对（先点选，再点底部「核对本题」）', 'bd-kicker'));
+    rr.appendChild(para(1024, 404, q.q, 492, 'bd-text', 14.3, 20));
+    optCol(rr, 1024, 452, 492, q.opts, pick, fb, q.ans, 'quizopt', 40, 8);
+    var msg = '';
+    if (fb === 'ok') msg = q.ok;
+    else if (fb === 'bad') msg = q.bad;
+    else if (state.hint[sc]) msg = '请先点选上方一个答案，再点「核对本题」。';
+    else msg = '先点选一个答案，再点底部「核对本题」。';
+    rr.appendChild(para(1024, 614, msg, 492, '', 13.2, 19));
+
+    rr.appendChild(mrect(1004, 694, 532, 146, 14, 'bd-panel'));
+    rr.appendChild(text(1024, 720, '本节边界', 'bd-kicker'));
+    rr.appendChild(para(1024, 746, '本课件只探究教材例 1 的加、减过程（第 93–94 页）。第 93 页「做一做」与第 95–96 页练习二十四是课堂练习，按统一要求保持静态，不做互动。', 492, 'bd-small', 13.3, 21));
+    rr.appendChild(text(1024, 824, '提示：可用键盘 ← → 分步，切到另一情境继续探究。', 'bd-small', { size: 12.5 }));
+  }
+
+  /* ============ 骨架与控件 ============ */
+  function render() {
+    view.textContent = '';
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    var st = state.step[state.scene];
+    document.getElementById('step-label').textContent = '步骤 ' + (st + 1) + '/4 · ' + STEPS[state.scene][st].title.split('：')[0];
+    document.getElementById('step-prev').disabled = st === 0;
+    document.getElementById('step-next').disabled = st === LAST;
+    var rd = document.getElementById('readout');
+    var sceneName = state.scene === 0 ? '加法 1/8＋1/4' : '减法 19/40−3/20';
+    var quizState = state.fb[state.scene] === 'ok' ? ' · 核对正确 ✓' : state.fb[state.scene] === 'bad' ? ' · 再想一想' : '';
+    rd.innerHTML = sceneName + ' · 步骤 <b>' + (st + 1) + '/4</b>' + quizState;
+  }
+
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('step-prev').addEventListener('click', function () {
+    if (state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+  document.getElementById('step-next').addEventListener('click', function () {
+    if (state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+  });
+  document.getElementById('replay-btn').addEventListener('click', function () {
+    state.step[state.scene] = 0; render();
+  });
+  document.getElementById('check-btn').addEventListener('click', function () {
+    var sc = state.scene, q = QUIZ[sc];
+    if (state.pick[sc] == null) { state.hint[sc] = true; render(); return; }
+    state.hint[sc] = false;
+    state.fb[sc] = state.pick[sc] === q.ans ? 'ok' : 'bad';
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT)); render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-quizopt]');
+    if (el) {
+      var sc = state.scene;
+      state.pick[sc] = +el.dataset.quizopt;
+      state.fb[sc] = null;
+      state.hint[sc] = false;
+      render();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+    if (e.key === 'ArrowLeft' && state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
