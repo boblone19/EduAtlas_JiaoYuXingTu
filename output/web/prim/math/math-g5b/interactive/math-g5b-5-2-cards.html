@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图形的欣赏与设计 · 卡片平移旋转 · 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 150px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 19px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .card-hit { cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">赏</span>
+    <h1>图形的欣赏与设计 · 卡片平移与旋转</h1>
+    <span class="sub">五年级下册 · 第五单元 · 教材第 87 页 例 4（正文探究；练习二十一、二十二不做互动）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 5.2</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 找对应 · 标序号</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 说运动 · 平移与旋转</button>
+      </div>
+    </div>
+    <div class="ctrl-group" id="ctrl-m1">
+      <span class="ctrl-label">点击左侧卡片，在右图找到对应位置</span>
+      <button type="button" class="btn primary" id="m-all">全部标出</button>
+      <button type="button" class="btn" id="m-clear">清除</button>
+    </div>
+    <div class="ctrl-group" id="ctrl-m2" hidden>
+      <span class="ctrl-label">卡片</span>
+      <div class="seg" id="m-cardseg">
+        <button type="button" data-card="0" aria-pressed="true">①</button>
+        <button type="button" data-card="1" aria-pressed="false">②</button>
+        <button type="button" data-card="2" aria-pressed="false">③</button>
+        <button type="button" data-card="3" aria-pressed="false">④</button>
+      </div>
+      <div class="stepper">
+        <button type="button" class="btn" id="m-prev">‹ 上一步</button>
+        <span id="m-label">第 0/3 步 · 观察原位</span>
+        <button type="button" class="btn" id="m-next">下一步 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="m-check">核对本题</button>
+      <button type="button" class="btn" id="m-resetcard">本卡重置</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '卡片平移旋转互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', BLUE = '#2563eb', ORANGE = '#d97706';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 66, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 98, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function polar(cx, cy, r, a) {
+    var rad = (a - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+  function arcD(cx, cy, r, a0, a1, cw) {
+    var p0 = polar(cx, cy, r, a0), p1 = polar(cx, cy, r, a1);
+    var large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+    var sweep = cw ? 1 : 0;
+    return 'M ' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' ' + sweep + ' ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1);
+  }
+  function rotPt(x, y, cx, cy, deg) {
+    var r = deg * Math.PI / 180, dx = x - cx, dy = y - cy;
+    return [cx + dx * Math.cos(r) - dy * Math.sin(r), cy + dx * Math.sin(r) + dy * Math.cos(r)];
+  }
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === v ? ' sel' : '');
+      if (fb === 'ok' && cur === v) cls = 'f-opt good';
+      else if (fb === 'bad') { if (v === ans) cls = 'f-opt good'; else if (cur === v) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, v);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, String(v), '', { size: 19, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+  function defs() {
+    var d = svgEl('defs', {});
+    [['ar-red', '#dc2626'], ['ar-green', '#0f766e'], ['ar-blue', '#2563eb'], ['ar-gray', '#94a3b8']].forEach(function (p) {
+      var m = svgEl('marker', { id: p[0], markerWidth: 13, markerHeight: 13, refX: 9, refY: 4, orient: 'auto', markerUnits: 'userSpaceOnUse' });
+      m.appendChild(svgEl('path', { d: 'M0,0 L9,4 L0,8 Z', fill: p[1] }));
+      d.appendChild(m);
+    });
+    view.appendChild(d);
+  }
+
+  /* ================= 网格与卡片数据 ================= */
+  var G = { x0: 96, y0: 150, s: 132, cols: 5, rows: 2 };
+  G.O = [G.x0 + G.s, G.y0 + G.s];
+  function centerOf(cr) { return [G.x0 + (cr[0] + 0.5) * G.s, G.y0 + (cr[1] + 0.5) * G.s]; }
+
+  // orig / tgt 为 [列,行]；final 为到达目标时的朝向角（屏幕坐标，正=顺时针）
+  var CARDS = [
+    {
+      name: '①', orig: [0, 0], tgt: [3, 1], final: 90, kind: '旋转 + 平移',
+      arc: { a0: -45, a1: 45, cw: true, color: RED },
+      phases: [
+        { title: '观察原位', desc: '①号在左上格：两个柿子在左，一只飞鸟在右。' },
+        { title: '绕右下角 O 顺时针转 90°', desc: '右下角顶点就是左 2×2 的中心 O；旋转后卡片转到右上格，方向改变。', rot: 90 },
+        { title: '向右平移 2 格', desc: '沿方格向右移动 2 格，只改变位置，方向不变。', move: [2, 0] },
+        { title: '向下平移 1 格', desc: '再向下移动 1 格，到达右图左下格。', move: [0, 1] }
+      ],
+      quiz: { q: '①号卡片先绕右下角顶点 O 按（　）时针方向旋转 90°，再向右平移 2 格、向下平移 1 格。', opts: ['顺', '逆'], ans: '顺',
+        ok: '正确！①号先顺时针转 90°，再右移 2 格、下移 1 格。', bad: '再看图案朝向：柿子在左、飞鸟在右，顺时针转后才与目标一致。' }
+    },
+    {
+      name: '②', orig: [1, 0], tgt: [4, 1], final: 0, kind: '只平移',
+      arc: null,
+      phases: [
+        { title: '观察原位', desc: '②号在右上格，枝条和柿子的朝向与目标一致，不用旋转。' },
+        { title: '向右平移 3 格', desc: '横向跨过中间的空列，向右移动 3 格。', move: [3, 0] },
+        { title: '向下平移 1 格', desc: '再向下移动 1 格，到达右图右下格。', move: [0, 1] }
+      ],
+      quiz: { q: '②号卡片方向不变，只要向右平移（　）格，再向下平移 1 格。', opts: ['2', '3', '4'], ans: '3',
+        ok: '正确！②号不旋转，向右 3 格、向下 1 格。', bad: '数一数对应点：从右上格到右下格，横向要移动 3 格。' }
+    },
+    {
+      name: '③', orig: [0, 1], tgt: [4, 0], final: 0, kind: '只平移',
+      arc: null,
+      phases: [
+        { title: '观察原位', desc: '③号在左下格，栖鸟和横枝的朝向与目标一致，不用旋转。' },
+        { title: '向右平移 4 格', desc: '一直向右移动 4 格，跨过空列。', move: [4, 0] },
+        { title: '向上平移 1 格', desc: '再向上移动 1 格，到达右图右上格。', move: [0, -1] }
+      ],
+      quiz: { q: '③号卡片方向不变，先向右平移 4 格，再向（　）平移 1 格。', opts: ['上', '下', '左'], ans: '上',
+        ok: '正确！③号向右 4 格、向上 1 格。', bad: '目标③在右上格，比原来的左下格高一行，应向上。' }
+    },
+    {
+      name: '④', orig: [1, 1], tgt: [3, 0], final: -90, kind: '旋转 + 平移',
+      arc: { a0: 135, a1: 45, cw: false, color: BLUE },
+      phases: [
+        { title: '观察原位', desc: '④号在右下格，柿子丛较密、枝干竖直，需要旋转。' },
+        { title: '绕左上角 O 逆时针转 90°', desc: '左上角顶点也是中心 O；逆时针转 90° 后卡片转到右上格。', rot: -90 },
+        { title: '向右平移 2 格', desc: '再向右移动 2 格，到达右图左上格。', move: [2, 0] }
+      ],
+      quiz: { q: '④号卡片先绕左上角顶点 O 按（　）时针方向旋转 90°，再向右平移 2 格。', opts: ['顺', '逆'], ans: '逆',
+        ok: '正确！④号绕左上角 O 逆时针转 90°，再右移 2 格。', bad: '与①号对照：④号要逆时针转，旋转中心是同一个 O。' }
+    }
+  ];
+
+  // 预计算：poses[i] 对应 phases[i] 完成后的中心与朝向（phases[0] 为观察原位，无动作）
+  CARDS.forEach(function (c) {
+    var p0 = centerOf(c.orig);
+    c.poses = [{ cx: p0[0], cy: p0[1], ang: 0 }];
+    for (var i = 1; i < c.phases.length; i++) {
+      var prev = c.poses[i - 1];
+      var cx = prev.cx, cy = prev.cy, ang = prev.ang;
+      var ph = c.phases[i];
+      if (ph.rot) { var p = rotPt(cx, cy, G.O[0], G.O[1], ph.rot); cx = p[0]; cy = p[1]; ang += ph.rot; }
+      if (ph.move) { cx += ph.move[0] * G.s; cy += ph.move[1] * G.s; }
+      c.poses.push({ cx: cx, cy: cy, ang: ang });
+    }
+  });
+
+  var INIT = {
+    scene: 0,
+    match: { sel: null, all: false },
+    move: { card: 0, step: 0, pick: [null, null, null, null], fb: [null, null, null, null], hint: [false, false, false, false] }
+  };
+  var state = JSON.parse(JSON.stringify(INIT));
+
+  /* ================= 卡片图案（全 SVG 示意，非对称可辨朝向） ================= */
+  function persimmon(g, x, y, r) {
+    g.appendChild(svgEl('circle', { cx: x, cy: y, r: r, fill: '#f97316', stroke: '#c2410c', 'stroke-width': 1.2 }));
+    g.appendChild(svgEl('circle', { cx: x - r * 0.28, cy: y - r * 0.3, r: r * 0.26, fill: '#fdba74', opacity: 0.85 }));
+    g.appendChild(svgEl('path', { d: 'M ' + (x - r * 0.34) + ' ' + (y - r * 0.72) + ' L ' + x + ' ' + (y - r * 1.02) + ' L ' + (x + r * 0.34) + ' ' + (y - r * 0.72) + ' Z', fill: '#3f6212' }));
+  }
+  function leaf(g, x, y, rot, sc) {
+    g.appendChild(svgEl('ellipse', { cx: x, cy: y, rx: 5.2 * sc, ry: 2.3 * sc, fill: '#a16207', opacity: 0.85, transform: 'rotate(' + rot + ' ' + x + ' ' + y + ')' }));
+  }
+  function branch(g, d, w) {
+    g.appendChild(svgEl('path', { d: d, fill: 'none', stroke: '#7c4a21', 'stroke-width': w || 4, 'stroke-linecap': 'round' }));
+  }
+  function birdFly(g, x, y, sc) {
+    var b = svgEl('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + sc + ')' });
+    b.appendChild(svgEl('path', { d: 'M-18,3 Q-9,-13 0,-2 Q9,-13 18,3 Q9,-1 0,5 Q-9,-1 -18,3 Z', fill: '#64748b' }));
+    b.appendChild(svgEl('ellipse', { cx: 0, cy: 3, rx: 5, ry: 3.4, fill: '#475569' }));
+    g.appendChild(b);
+  }
+  function birdPerch(g, x, y, sc) {
+    var b = svgEl('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + sc + ')' });
+    b.appendChild(svgEl('polygon', { points: '-9,2 -20,-3 -17,7', fill: '#334155' }));
+    b.appendChild(svgEl('ellipse', { cx: 0, cy: 0, rx: 11, ry: 7.5, fill: '#475569' }));
+    b.appendChild(svgEl('circle', { cx: 9, cy: -6, r: 5, fill: '#334155' }));
+    b.appendChild(svgEl('polygon', { points: '13,-7 20,-5 13,-3', fill: '#d97706' }));
+    b.appendChild(svgEl('circle', { cx: 10.6, cy: -7.2, r: 1.1, fill: '#fff' }));
+    b.appendChild(svgEl('line', { x1: -2, y1: 7, x2: -2, y2: 12, stroke: '#334155', 'stroke-width': 1.6 }));
+    b.appendChild(svgEl('line', { x1: 4, y1: 7, x2: 4, y2: 12, stroke: '#334155', 'stroke-width': 1.6 }));
+    g.appendChild(b);
+  }
+  function cardArt(id, g) {
+    if (id === 0) { // ① 柿在左上，飞鸟在右
+      branch(g, 'M2,16 C20,18 34,26 50,34', 4);
+      leaf(g, 30, 16, -20, 1); leaf(g, 40, 26, 25, 1); leaf(g, 14, 30, 10, 0.9);
+      persimmon(g, 16, 18, 9); persimmon(g, 27, 37, 10); persimmon(g, 11, 39, 7);
+      birdFly(g, 70, 46, 1.05);
+    } else if (id === 1) { // ② 斜枝柿
+      branch(g, 'M8,10 C28,28 52,44 92,72', 4);
+      leaf(g, 24, 20, -30, 1); leaf(g, 58, 38, 20, 1); leaf(g, 74, 58, -15, 1);
+      persimmon(g, 28, 28, 8); persimmon(g, 46, 40, 9); persimmon(g, 64, 54, 8); persimmon(g, 38, 55, 7);
+    } else if (id === 2) { // ③ 横枝栖鸟
+      branch(g, 'M0,80 C28,70 62,74 100,60', 4.5);
+      leaf(g, 30, 72, -10, 1); leaf(g, 80, 64, 15, 1);
+      persimmon(g, 10, 88, 7);
+      birdPerch(g, 58, 56, 1.05);
+    } else { // ④ 密集柿丛、竖干
+      branch(g, 'M30,6 C24,34 32,64 24,96', 7);
+      branch(g, 'M28,30 C44,26 58,24 74,18', 3.5);
+      branch(g, 'M28,52 C46,54 62,60 82,66', 3.5);
+      leaf(g, 40, 16, -20, 1); leaf(g, 70, 30, 20, 1); leaf(g, 48, 60, -10, 1); leaf(g, 74, 84, 25, 1);
+      persimmon(g, 44, 22, 8); persimmon(g, 64, 28, 9); persimmon(g, 80, 17, 7);
+      persimmon(g, 48, 46, 9); persimmon(g, 70, 50, 8); persimmon(g, 85, 61, 8);
+      persimmon(g, 40, 66, 8); persimmon(g, 60, 75, 9); persimmon(g, 79, 81, 7); persimmon(g, 52, 89, 7);
+    }
+  }
+  function badge(parent, x, y, n) {
+    parent.appendChild(svgEl('circle', { cx: x, cy: y, r: 14, fill: '#ffffff', stroke: GREEN, 'stroke-width': 2.4 }));
+    parent.appendChild(text(x, y + 1, n, '', { size: 16, weight: 800, fill: GREEN, anchor: 'middle', baseline: 'central' }));
+  }
+  function drawCard(parent, id, cx, cy, s, ang, opt) {
+    opt = opt || {};
+    var wg = svgEl('g', { transform: 'translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + (ang || 0) + ') translate(' + (-s / 2) + ' ' + (-s / 2) + ')' });
+    var sg = svgEl('g', { transform: 'scale(' + (s / 100) + ')' });
+    sg.appendChild(svgEl('rect', { x: 0, y: 0, width: 100, height: 100, rx: 6, fill: '#f8f1e1', stroke: opt.stroke || '#c9b78c', 'stroke-width': 2.4 }));
+    cardArt(id, sg);
+    wg.appendChild(sg);
+    parent.appendChild(wg);
+    if (opt.sel) parent.appendChild(svgEl('rect', { x: cx - s / 2 - 5, y: cy - s / 2 - 5, width: s + 10, height: s + 10, rx: 11, fill: 'none', stroke: GREEN, 'stroke-width': 3.5 }));
+    if (opt.badge != null) badge(parent, cx + s / 2 - 13, cy + s / 2 - 13, opt.badge);
+  }
+
+  /* ================= 棋盘（5列×2行：左2×2、空1列、右2×2） ================= */
+  function drawBoard(g) {
+    var x0 = G.x0, y0 = G.y0, s = G.s, W = G.cols * s, H = G.rows * s;
+    g.appendChild(mrect(x0 - 1, y0 - 1, W + 2, H + 2, 4, 'bd-white', { fill: '#fbfdff', stroke: '#9db8d6', 'stroke-width': 2 }));
+    // 目标 2×2 淡绿底（c3,c4）
+    g.appendChild(svgEl('rect', { x: x0 + 3 * s, y: y0, width: 2 * s, height: 2 * s, fill: '#d1fae5', opacity: 0.5 }));
+    for (var i = 0; i <= G.cols; i++) {
+      g.appendChild(svgEl('line', { x1: x0 + i * s, y1: y0, x2: x0 + i * s, y2: y0 + H, stroke: '#d7e6f5', 'stroke-width': 1 }));
+    }
+    for (var j = 0; j <= G.rows; j++) {
+      g.appendChild(svgEl('line', { x1: x0, y1: y0 + j * s, x2: x0 + W, y2: y0 + j * s, stroke: '#d7e6f5', 'stroke-width': 1 }));
+    }
+    // 目标区虚线外框
+    g.appendChild(svgEl('rect', { x: x0 + 3 * s - 4, y: y0 - 4, width: 2 * s + 8, height: 2 * s + 8, rx: 8, fill: 'none', stroke: GREEN, 'stroke-width': 2.4, 'stroke-dasharray': '9 7' }));
+    g.appendChild(text(x0 + 3 * s + s, y0 - 12, '右图（目标）', '', { size: 14, weight: 800, fill: GREEN, anchor: 'middle' }));
+    g.appendChild(text(x0 + s, y0 - 12, '左图（原卡片）', '', { size: 14, weight: 800, fill: '#475569', anchor: 'middle' }));
+    // 旋转中心 O（左 2×2 公共顶点）
+    g.appendChild(svgEl('circle', { cx: G.O[0], cy: G.O[1], r: 7, fill: RED, stroke: '#fff', 'stroke-width': 2.4 }));
+    g.appendChild(text(G.O[0] - 15, G.O[1] + 24, 'O', '', { size: 19, weight: 800, fill: RED, anchor: 'middle', halo: true }));
+  }
+  function targetCellCenter(cr) { return centerOf(cr); }
+
+  /* ================= 场景① 找对应 ================= */
+  function drawMatch() {
+    var g = leftCard('① 先在右图找出对应的卡片，标上序号', '例 4：四张卡片通过平移或旋转拼成右图，先找对应位置，再看方向有没有变。');
+    drawBoard(g);
+    var showAll = state.match.all;
+    var sel = state.match.sel;
+
+    // 目标格：已标出则显示最终朝向卡片，否则空虚线 + 问号
+    CARDS.forEach(function (c, i) {
+      var tc = targetCellCenter(c.tgt);
+      var shown = showAll || sel === i;
+      if (shown) {
+        drawCard(g, i, tc[0], tc[1], G.s - 12, c.final, { badge: c.name, stroke: '#0f766e' });
+      } else {
+        g.appendChild(svgEl('rect', { x: tc[0] - G.s / 2 + 8, y: tc[1] - G.s / 2 + 8, width: G.s - 16, height: G.s - 16, rx: 8, fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 2, 'stroke-dasharray': '6 6' }));
+        g.appendChild(text(tc[0], tc[1] + 2, '？', '', { size: 34, weight: 800, fill: '#99f6e4', anchor: 'middle', baseline: 'central' }));
+      }
+    });
+
+    // 原卡片（可点）
+    CARDS.forEach(function (c, i) {
+      var oc = centerOf(c.orig);
+      var hg = svgEl('g', { class: 'card-hit', 'data-matchcard': i });
+      drawCard(hg, i, oc[0], oc[1], G.s - 12, 0, { badge: c.name, sel: sel === i && !showAll });
+      g.appendChild(hg);
+    });
+
+    // 下方：怎么找 + 发现
+    g.appendChild(mrect(80, 446, 840, 148, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(text(104, 476, '怎么找对应？', 'bd-kicker'));
+    g.appendChild(para(104, 504, '1. 先看左图每张卡片上的柿子、枝条和小鸟；', 800, 'bd-text', 14.5, 24));
+    g.appendChild(para(104, 530, '2. 在右图中按图案找到同一张卡片，注意它可能转过方向；', 800, 'bd-text', 14.5, 24));
+    g.appendChild(para(104, 556, '3. 点一点左侧卡片，或用「全部标出」，把序号标到右图对应格。', 800, 'bd-text', 14.5, 24));
+
+    g.appendChild(mrect(80, 610, 410, 210, 14, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+    g.appendChild(text(104, 640, '方向变了 · 需要旋转', '', { size: 15.5, weight: 800, fill: ORANGE }));
+    g.appendChild(para(104, 670, '①号 → 目标左下格', 370, 'bd-text', 15, 26));
+    g.appendChild(para(104, 700, '④号 → 目标左上格', 370, 'bd-text', 15, 26));
+    g.appendChild(para(104, 742, '图案的朝向和原来不同，运动中要先旋转。', 370, 'bd-small', 13.5, 22));
+
+    g.appendChild(mrect(510, 610, 410, 210, 14, 'bd-white', { fill: '#eff6ff', stroke: '#93c5fd' }));
+    g.appendChild(text(534, 640, '方向没变 · 只平移', '', { size: 15.5, weight: 800, fill: BLUE }));
+    g.appendChild(para(534, 670, '②号 → 目标右下格', 370, 'bd-text', 15, 26));
+    g.appendChild(para(534, 700, '③号 → 目标右上格', 370, 'bd-text', 15, 26));
+    g.appendChild(para(534, 742, '图案朝向一致，只要平移到对应位置。', 370, 'bd-small', 13.5, 22));
+
+    drawMatchRight();
+  }
+
+  function drawMatchRight() {
+    var rr = rightCard();
+    rr.appendChild(text(1004, 60, '例 4 · 对应位置与运动方式', 'bd-kicker'));
+    rr.appendChild(mrect(1004, 76, 532, 122, 14));
+    rr.appendChild(para(1028, 106, '先在右图中找出对应的卡片，标上序号；再比较每张卡片的方向有没有发生变化。', 484, 'bd-text', 15, 25));
+    rr.appendChild(para(1028, 166, '点左侧卡片可逐张查看。', 484, 'bd-small', 13.5, 22));
+
+    rr.appendChild(mrect(1004, 212, 532, 306, 14));
+    rr.appendChild(text(1028, 240, '对应关系', 'bd-kicker'));
+    var posName = ['左上 → 左下', '右上 → 右下', '左下 → 右上', '右下 → 左上'];
+    CARDS.forEach(function (c, i) {
+      var top = 256 + i * 62;
+      var active = state.match.all || state.match.sel === i;
+      rr.appendChild(mrect(1024, top, 492, 52, 11, 'bd-white', active ? { fill: '#ccfbf1', stroke: '#5eead4', 'stroke-width': 2 } : { fill: '#f8fafc', stroke: '#e2e8f0' }));
+      rr.appendChild(svgEl('circle', { cx: 1052, cy: top + 26, r: 15, fill: active ? GREEN : '#cbd5e1' }));
+      rr.appendChild(text(1052, top + 27, c.name, '', { size: 16, weight: 800, fill: '#fff', anchor: 'middle', baseline: 'central' }));
+      rr.appendChild(text(1078, top + 32, posName[i], '', { size: 15.5, weight: 800, fill: active ? GREEN : INK }));
+      var tag = c.kind;
+      var tagW = tag === '旋转 + 平移' ? 96 : 64;
+      rr.appendChild(mrect(1408, top + 13, tagW, 26, 13, '', { fill: c.kind === '只平移' ? '#dbeafe' : '#ffedd5', stroke: 'none' }));
+      rr.appendChild(text(1408 + tagW / 2, top + 31, tag, '', { size: 12.5, weight: 800, fill: c.kind === '只平移' ? BLUE : ORANGE, anchor: 'middle', baseline: 'central' }));
+    });
+
+    rr.appendChild(mrect(1004, 534, 532, 306, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    rr.appendChild(text(1028, 564, '回顾与反思', 'bd-kicker'));
+    rr.appendChild(para(1028, 596, '旋转可以改变卡片的方向，平移可以改变卡片的位置。', 484, 'bd-text', 15.5, 27));
+    rr.appendChild(para(1028, 660, '既改变方向又改变位置的卡片，也可以先平移再旋转，顺序不同，结果相同。', 484, 'bd-text', 15, 26));
+    rr.appendChild(mrect(1028, 742, 484, 72, 12, 'bd-white', { fill: '#ffffff', stroke: '#99f6e4' }));
+    rr.appendChild(para(1046, 770, '下一步：到场景②，逐张说出平移的格数和旋转的方向、角度。', 452, 'bd-small', 14, 23));
+  }
+
+  /* ================= 场景② 说运动 ================= */
+  function drawMove() {
+    var g = leftCard('② 逐张说清楚：怎样平移或旋转', '例 4：按「旋转中心 → 方向 → 角度 / 平移方向 → 格数」描述运动过程。');
+    drawBoard(g);
+    var mi = state.move.card, c = CARDS[mi], step = state.move.step;
+
+    // 原位虚影
+    var oc = centerOf(c.orig);
+    g.appendChild(svgEl('rect', { x: oc[0] - G.s / 2 + 6, y: oc[1] - G.s / 2 + 6, width: G.s - 12, height: G.s - 12, rx: 8, fill: 'none', stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '7 6' }));
+
+    // 其他卡片淡显在原位（可点选）
+    CARDS.forEach(function (cc, i) {
+      if (i === mi) return;
+      var o = centerOf(cc.orig);
+      var hg = svgEl('g', { class: 'card-hit', 'data-movecard': i, opacity: 0.3 });
+      drawCard(hg, i, o[0], o[1], G.s - 12, 0, { badge: cc.name });
+      g.appendChild(hg);
+    });
+
+    // 当前卡片（按 pose）
+    var pose = c.poses[step];
+    var curG = svgEl('g', { class: 'card-hit', 'data-movecard': mi, 'data-moving': mi, 'data-step': step });
+    drawCard(curG, mi, pose.cx, pose.cy, G.s - 12, pose.ang, { badge: c.name, sel: true, stroke: '#0f766e' });
+    g.appendChild(curG);
+
+    // 完成对勾
+    if (step === c.phases.length - 1) {
+      var tc = centerOf(c.tgt);
+      var chx = tc[0] + G.s / 2 - 19, chy = tc[1] - G.s / 2 + 19;
+      g.appendChild(svgEl('circle', { cx: chx, cy: chy, r: 15, fill: GREEN, stroke: '#fff', 'stroke-width': 2.5 }));
+      g.appendChild(text(chx, chy + 1, '✓', '', { size: 17, weight: 800, fill: '#fff', anchor: 'middle', baseline: 'central' }));
+    }
+
+    // 顶层轨迹：只显示当前这一步的旋转弧 / 平移箭头（端点缩进卡缘，避免被卡片盖住）
+    var phNow = c.phases[step];
+    if (phNow && phNow.rot && c.arc) {
+      var aa = c.arc;
+      g.appendChild(svgEl('path', { d: arcD(G.O[0], G.O[1], 52, aa.a0, aa.a1, aa.cw), fill: 'none', stroke: aa.color, 'stroke-width': 3.6, 'marker-end': aa.cw ? 'url(#ar-red)' : 'url(#ar-blue)', opacity: 0.96 }));
+      var lp = polar(G.O[0], G.O[1], 76, (aa.a0 + aa.a1) / 2);
+      g.appendChild(text(lp[0], lp[1], '90°', '', { size: 17, weight: 800, fill: aa.color, anchor: 'middle', baseline: 'central', halo: true }));
+    }
+    if (phNow && phNow.move && step >= 1) {
+      var q0 = c.poses[step - 1], q1 = c.poses[step];
+      var ddx = q1.cx - q0.cx, ddy = q1.cy - q0.cy, dlen = Math.sqrt(ddx * ddx + ddy * ddy) || 1;
+      var ux = ddx / dlen, uy = ddy / dlen, inset = 50;
+      var ax0 = q0.cx + ux * inset, ay0 = q0.cy + uy * inset;
+      var ax1 = q1.cx - ux * inset, ay1 = q1.cy - uy * inset;
+      g.appendChild(svgEl('line', { x1: ax0, y1: ay0, x2: ax1, y2: ay1, stroke: '#ffffff', 'stroke-width': 8, 'stroke-linecap': 'round', opacity: 0.78 }));
+      g.appendChild(svgEl('line', { x1: ax0, y1: ay0, x2: ax1, y2: ay1, stroke: BLUE, 'stroke-width': 3.6, 'stroke-dasharray': '11 7', 'stroke-linecap': 'round', 'marker-end': 'url(#ar-blue)' }));
+    }
+
+    // 下方当前动作卡
+    var act = c.phases[step];
+    g.appendChild(mrect(80, 446, 840, 118, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(svgEl('circle', { cx: 118, cy: 505, r: 24, fill: GREEN }));
+    g.appendChild(text(118, 506, c.name, '', { size: 22, weight: 800, fill: '#fff', anchor: 'middle', baseline: 'central' }));
+    g.appendChild(text(156, 486, '第 ' + step + ' / ' + (c.phases.length - 1) + ' 步 · ' + act.title, '', { size: 18, weight: 800, fill: GREEN }));
+    g.appendChild(para(156, 516, act.desc, 744, 'bd-text', 14.5, 23));
+
+    // 图例卡
+    g.appendChild(mrect(80, 580, 840, 240, 14, 'bd-panel'));
+    g.appendChild(text(104, 610, '看图例', 'bd-kicker'));
+    var legends = [
+      ['dash', '灰色虚线框：卡片原来的位置'],
+      ['target', '绿色虚线框：右图目标位置'],
+      ['O', '红点 O：旋转中心（①的右下角 / ④的左上角）'],
+      ['arc', '红 / 蓝弧线：旋转方向与 90°'],
+      ['arrow', '蓝色虚线箭头：平移的方向与格数']
+    ];
+    legends.forEach(function (L, i) {
+      var yy = 640 + i * 34;
+      if (L[0] === 'dash') g.appendChild(svgEl('rect', { x: 106, y: yy - 12, width: 30, height: 20, rx: 4, fill: 'none', stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+      else if (L[0] === 'target') g.appendChild(svgEl('rect', { x: 106, y: yy - 12, width: 30, height: 20, rx: 4, fill: '#d1fae5', stroke: GREEN, 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+      else if (L[0] === 'O') { g.appendChild(svgEl('circle', { cx: 121, cy: yy - 2, r: 7, fill: RED })); g.appendChild(text(134, yy + 4, 'O', '', { size: 14, weight: 800, fill: RED })); }
+      else if (L[0] === 'arc') g.appendChild(svgEl('path', { d: arcD(121, yy - 2, 12, -60, 60, true), fill: 'none', stroke: RED, 'stroke-width': 2.4, 'marker-end': 'url(#ar-red)' }));
+      else g.appendChild(svgEl('line', { x1: 106, y1: yy - 2, x2: 134, y2: yy - 2, stroke: BLUE, 'stroke-width': 2.6, 'stroke-dasharray': '6 4', 'marker-end': 'url(#ar-blue)' }));
+      g.appendChild(text(152, yy + 4, L[1], 'bd-text', { size: 14.5 }));
+    });
+    g.appendChild(mrect(560, 628, 336, 172, 12, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+    g.appendChild(text(580, 658, '一句话总结', '', { size: 14.5, weight: 800, fill: ORANGE }));
+    g.appendChild(para(580, 686, '旋转改变方向，平移改变位置。', 300, 'bd-text', 15, 25));
+    g.appendChild(para(580, 724, '既改方向又改位置的卡片，也可以先平移、再旋转。', 300, 'bd-text', 14, 23));
+    g.appendChild(para(580, 778, '描述时说清：绕哪个点、什么方向、多少度；向哪移、移几格。', 300, 'bd-small', 13, 21));
+
+    drawMoveRight();
+  }
+
+  function drawMoveRight() {
+    var rr = rightCard();
+    var mi = state.move.card, c = CARDS[mi], step = state.move.step;
+    rr.appendChild(text(1004, 60, '例 4 · 运动步骤与核对', 'bd-kicker'));
+
+    // 步骤卡
+    rr.appendChild(mrect(1004, 74, 532, 330, 14));
+    rr.appendChild(text(1028, 100, c.name + '号卡片的运动步骤（' + c.kind + '）', '', { size: 15, weight: 800, fill: GREEN }));
+    c.phases.forEach(function (ph, i) {
+      var top = 112 + i * 70;
+      var active = step === i, done = step > i;
+      rr.appendChild(mrect(1020, top, 500, 62, 11, 'bd-white', active ? { fill: '#ccfbf1', stroke: '#0f766e', 'stroke-width': 2 } : done ? { fill: '#f0fdfa', stroke: '#99f6e4' } : { fill: '#f8fafc', stroke: '#e2e8f0' }));
+      rr.appendChild(svgEl('circle', { cx: 1044, cy: top + 22, r: 13, fill: active ? GREEN : done ? '#5eead4' : '#cbd5e1' }));
+      rr.appendChild(text(1044, top + 23, done ? '✓' : String(i), '', { size: 13.5, weight: 800, fill: done && !active ? '#0f766e' : '#fff', anchor: 'middle', baseline: 'central' }));
+      rr.appendChild(text(1066, top + 22, ph.title, '', { size: 14.5, weight: 800, fill: active ? GREEN : INK }));
+      rr.appendChild(para(1066, top + 42, ph.desc, 442, 'bd-small', 12.6, 16.5));
+    });
+
+    // 核对卡
+    var fb = state.move.fb[mi], pick = state.move.pick[mi];
+    rr.appendChild(mrect(1004, 416, 532, 272, 14, 'bd-white', fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#ffffff' }));
+    rr.appendChild(text(1028, 442, '关键参数核对', 'bd-kicker'));
+    rr.appendChild(para(1028, 468, c.quiz.q, 484, 'bd-text', 14.3, 21));
+    optCol(rr, 1028, 534, 484, c.quiz.opts, pick, fb, c.quiz.ans, 'quizopt', 38, 6);
+    var msg = '';
+    if (fb === 'ok') msg = c.quiz.ok;
+    else if (fb === 'bad') msg = c.quiz.bad;
+    else if (state.move.hint[mi]) msg = '请先点选上方一个答案，再点「核对本题」。';
+    else msg = '先点选一个答案，再点底部「核对本题」。';
+    rr.appendChild(para(1028, 668, msg, 484, '', 13.3, 18));
+
+    // 回顾卡
+    rr.appendChild(mrect(1004, 700, 532, 140, 14, 'bd-panel'));
+    rr.appendChild(text(1028, 728, '回顾与反思', 'bd-kicker'));
+    rr.appendChild(para(1028, 756, '旋转改变方向，平移改变位置；既改方向又改位置，也可以先平移再旋转。', 484, 'bd-text', 14.3, 23));
+    rr.appendChild(para(1028, 812, '本页为教材例 4 探究；练习二十二的图案设计不做互动。', 484, 'bd-small', 12.8, 20));
+  }
+
+  /* ================= 骨架与控件 ================= */
+  function render() {
+    view.textContent = '';
+    defs();
+    if (state.scene === 0) drawMatch();
+    else drawMove();
+    syncControls();
+  }
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    document.getElementById('ctrl-m1').hidden = state.scene !== 0;
+    document.getElementById('ctrl-m2').hidden = state.scene !== 1;
+    document.querySelectorAll('#m-cardseg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.card === state.move.card));
+    });
+    var c = CARDS[state.move.card];
+    document.getElementById('m-label').textContent = '第 ' + state.move.step + '/' + (c.phases.length - 1) + ' 步 · ' + c.phases[state.move.step].title;
+    document.getElementById('m-prev').disabled = state.move.step === 0;
+    document.getElementById('m-next').disabled = state.move.step === c.phases.length - 1;
+    var rd = document.getElementById('readout');
+    if (state.scene === 0) rd.innerHTML = '找对应 · 已标出 <b>' + (state.match.all ? 4 : (state.match.sel === null ? 0 : 1)) + '</b> / 4 张';
+    else rd.innerHTML = '说运动 · <b>' + c.name + '号</b> 第 ' + state.move.step + '/' + (c.phases.length - 1) + ' 步 · ' + c.kind;
+  }
+
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('m-all').addEventListener('click', function () { state.match.all = true; state.match.sel = null; render(); });
+  document.getElementById('m-clear').addEventListener('click', function () { state.match.all = false; state.match.sel = null; render(); });
+  document.getElementById('m-cardseg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-card]'); if (!b) return;
+    state.move.card = +b.dataset.card; state.move.step = 0; render();
+  });
+  document.getElementById('m-prev').addEventListener('click', function () { if (state.move.step > 0) { state.move.step--; render(); } });
+  document.getElementById('m-next').addEventListener('click', function () {
+    var c = CARDS[state.move.card];
+    if (state.move.step < c.phases.length - 1) { state.move.step++; render(); }
+  });
+  document.getElementById('m-resetcard').addEventListener('click', function () { state.move.step = 0; state.move.fb[state.move.card] = null; state.move.hint[state.move.card] = false; render(); });
+  document.getElementById('m-check').addEventListener('click', function () {
+    var k = state.move.card, c = CARDS[k];
+    if (state.move.pick[k] == null) { state.move.hint[k] = true; render(); return; }
+    state.move.hint[k] = false;
+    state.move.fb[k] = state.move.pick[k] === c.quiz.ans ? 'ok' : 'bad';
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT)); render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var el;
+    if ((el = e.target.closest('[data-matchcard]')) && state.scene === 0) {
+      var i = +el.dataset.matchcard;
+      state.match.all = false;
+      state.match.sel = (state.match.sel === i) ? null : i;
+      render(); return;
+    }
+    if ((el = e.target.closest('[data-movecard]')) && state.scene === 1) {
+      var j = +el.dataset.movecard;
+      if (j !== state.move.card) { state.move.card = j; state.move.step = 0; }
+      render(); return;
+    }
+    if ((el = e.target.closest('[data-quizopt]')) && state.scene === 1) {
+      var k = state.move.card;
+      state.move.pick[k] = el.dataset.quizopt;
+      state.move.fb[k] = null;
+      state.move.hint[k] = false;
+      render(); return;
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.scene === 0) { state.scene = 1; render(); }
+    if (e.key === 'ArrowLeft' && state.scene === 1) { state.scene = 0; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
