@@ -4,7 +4,8 @@
 ----------------
 站里已经有两类入口，但都答不了「这个字」的问题：
 
-- 册架 `output/web/chn/index.html`：按册按单元往下走，是「今天教哪一课」的动线。
+- 首页语文页签 `output/web/index.html#books-chn`：按册按单元页往下走，是「今天教哪一课」的动线
+  （旧册架 `output/web/chn/index.html` 已于 D-610 退役）。
 - 全站搜索 `output/web/search.html`：61 册全文检索，答的是「哪本书里有这句话」。
 
 老师真正会问的是第三种：**「霜」这个字，哪几课要求会认、哪几课要求会写、课上读什么音**。
@@ -186,7 +187,7 @@ __CSS__
 </head>
 <body>
 <div class="topbar"><div class="in">
-  <b><a href="index.html">小学语文</a></b>
+  <b><a href="../index.html#books-chn">小学语文</a></b>
   <span>人教版 · 1–6 年级 · 12 册</span>
   <span style="color:#c9c9d0">/</span><span>字词索引</span>
   <div class="right">__NCHAR__ 字 · __NSEC__ 节 ·

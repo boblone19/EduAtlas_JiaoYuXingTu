@@ -13,8 +13,11 @@ D-228：目录和 URL 跟小学语文并进同一个父目录（`chn/chn-g7a` �
 一科一个父目录是 URL 的事，schema 分不分是内容的事，两件事不绑在一起。
 
 输出
-- output/web/chn/<book>/index.html      每册一页（与小学语文册页同目录，不同模板）
-- 册架不在这里写：`output/web/chn/index.html` 由 build_shelf.py 统一生成 18 册
+- `output/web/jr/chn/<book>/` 节页体系（单元页 + 课时页，由 section_page.py 铺开）；
+  本脚本只在还没并进节页体系的册上生成老册页，那 6 册 2026-12-26 已并完，实际全部跳过，
+  只负责把 `output/web/_legacy/_redirects/chn-j/` 的跳转壳刷成新目标。
+- 旧册架 `output/web/chn/index.html` 已于 D-610 退役（入口＝首页语文页签 `index.html#books-chn`），
+  本脚本不再指向它。
 
 用法
     python scripts/build_chn_j_web.py
@@ -89,13 +92,14 @@ def retire_old_dir() -> None:
         # 壳实际落在 _redirects/chn-j/ 下（册页壳还多一层 chn-g7a/），所以到 output/web/ 是 3 或 4 层
         up = "../../../" if sub is None else "../../../../"
         # 初中 6 册 2026-12-26 已并进节页体系、老 `chn/<book>/index.html` 已删，
-        # 壳的目标改指新的册桥 `jr/chn/<book>/<book>-unit.html`（册架壳仍指 chn/index.html#jhs）。
-        target = up + "chn/index.html#jhs" if sub is None else f"{up}jr/chn/{sub}/{sub}-unit.html"
+        # 壳的目标改指新的册桥 `jr/chn/<book>/<book>-unit.html`（D-610 后册架壳改指首页语文页签）。
+        target = up + "index.html#books-chn" if sub is None else f"{up}jr/chn/{sub}/{sub}-unit.html"
         path = os.path.join("output", "web", "_legacy", "_redirects", "chn-j",
                             "index.html" if sub is None else os.path.join(sub, "index.html"))
         write_stub(path, target,
-                   f"初中语文已并进 <b>chn/</b>（{'六册册架' if sub is None else sub}）",
-                   label="chn/index.html" if sub is None else f"jr/chn/{sub}/{sub}-unit.html")
+                   "初中语文已并进首页「语文」页签" if sub is None
+                   else f"初中语文已并进 <b>jr/chn/</b>（{sub}）",
+                   label="首页语文页签" if sub is None else f"jr/chn/{sub}/{sub}-unit.html")
     if OUT_OLD.exists():
         shutil.rmtree(OUT_OLD)
         print(f"删除旧目录 output/web/chn-j/（映射壳存进 _legacy/_redirects/chn-j/）")
@@ -115,7 +119,7 @@ def main() -> None:
             print(f"{book}: 单元 {st['units']} · 课文 {st['lessons']}（自读 {st['self_read']}）"
                   f" · 条目 {st['items']} → output/web/chn/{book}/index.html")
     retire_old_dir()
-    print(f"{n} 册页 → output/web/chn/（册架由 build_shelf.py 统一生成）")
+    print(f"{n} 册老册页 → output/web/chn/（其余册已并入 jr/chn/；册架页已于 D-610 退役）")
 
 
 if __name__ == "__main__":
