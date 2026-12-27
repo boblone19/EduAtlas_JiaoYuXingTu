@@ -464,6 +464,12 @@ def jr_strip(pg_no, pg):
                 foot.append((0 if rx < JR_NOTE_MID else 1, y, rx, r.get("t") or ""))
             continue
         rs = sorted(runs, key=lambda r: r.get("x", 0.0))
+        if txt.startswith("——"):
+            # 课首副标题（「——瞻仰首都人民英雄纪念碑」）：整行留左栏，不参加栏缝切分。
+            # 它居中排、末字会越过页内那条正文/旁批的缝（p117 的缝在 0.685，副标题排到 0.717），
+            # 一切就把「碑」切进旁批，读成「碑联系“巍峨”“雄伟”…」
+            rows.append((dict(ln, _nosplit=True), rs, None))
+            continue
         cut = None
         for a, b0 in zip(rs, rs[1:]):
             gap = b0.get("x", 0.0) - (a.get("x", 0.0) + a.get("w", 0.0))
@@ -530,6 +536,13 @@ def jr_strip(pg_no, pg):
     else:
         sides = {False: [], True: []}
         for ln, rs, _c in rows:
+            if ln.get("_nosplit"):
+                # 课首副标题整行不切，按整体中心归到一侧（不能一律归左：八上 1.4 的旁批
+                # 在本页左侧、正文在右侧，副标题中心偏右，硬归左会掉进旁批里）
+                lo = min(r.get("x", 0.0) for r in rs)
+                hi = max(r.get("x", 0.0) + r.get("w", 0.0) for r in rs)
+                sides[(lo + hi) / 2.0 > bound].append((ln, rs))
+                continue
             left = [r for r in rs if (r.get("x", 0.0) + r.get("w", 0.0) / 2) <= bound]
             right = [r for r in rs if (r.get("x", 0.0) + r.get("w", 0.0) / 2) > bound]
             for side, part in ((False, left), (True, right)):
@@ -2378,7 +2391,13 @@ def join_pages(blocks):
             notes.append(b)
             continue
         if (out and out[-1]["kind"] == "body" and b["kind"] == "body"
-                and not SENT_END.search(out[-1]["t"].rstrip())):
+                and not SENT_END.search(out[-1]["t"].rstrip())
+                    # 课首副标题（「——瞻仰首都人民英雄纪念碑」「——纪念白求恩」这类）不带句末
+                # 标点，按「上一段没结束就接」会被并进正文首句、读成「——瞻仰首都人民英雄
+                # 纪念碑人民英雄纪念碑落成了。」。它在版面上与正文隔着一整行，破折号起首
+                # 就是唯一特征，这里只掐这一种，别的不动
+                and not (out[-1].get("t") or "").lstrip().startswith("——")
+                and not (b.get("t") or "").lstrip().startswith("——")):
             out[-1]["t"] += b["t"]
             out[-1]["segs"] = (out[-1].get("segs") or []) + (b.get("segs") or [])
         else:
