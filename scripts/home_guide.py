@@ -1139,7 +1139,7 @@ def render(grade_html: str, book_href) -> str:
             notes = ('<ul class="notes">'
                      '<li><b>课时按教材篇目算</b>：一篇课文、一次习作、一个语文园地，各算一课。</li>'
                      '<li><b>会认 / 会写</b>是 %d 册按字去重后的合计数，单册字数在节页生字表和字词索引里。</li>'
-                     '<li>按字查课文：<a class="lk" href="chn/chars.html">字词索引</a>（一字一条，回链到那一课）。</li>'
+                     '<li>按字查课文：<a class="lk" href="prim/chn/chars.html">字词索引</a>（一字一条，回链到那一课）。</li>'
                      '</ul>' % n)
         elif subj == "en":
             sub = "%d 册 · %d 单元 · %d 课时" % (n, u, l)
@@ -1328,7 +1328,7 @@ def render(grade_html: str, book_href) -> str:
         <span>随机十道口算 / 选择，本地记成绩，不用登录。</span></a>
       <a class="tool" href="search.html"><b>搜一搜 {search_n} 册</b>
         <span>按字、词、句子找课文，从搜到的位置点回原页。</span></a>
-      <a class="tool" href="chn/chars.html"><b>字词索引</b>
+      <a class="tool" href="prim/chn/chars.html"><b>字词索引</b>
         <span>小学语文一字一条，按字或拼音查册课。</span></a>
       <a class="tool" href="curriculum-std.html"><b>课标对照</b>
         <span>义务教育数学课程标准 2022 的内容要求条目。</span></a>

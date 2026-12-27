@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TPL = ROOT / "web" / "templates"
 DERIVED = ROOT / "data" / "derived" / "chn"
 SECTIONS = ROOT / "data" / "sections"
-OUT = ROOT / "output" / "web" / "chn" / "chars.html"
+OUT = ROOT / "output" / "web" / "prim" / "chn" / "chars.html"
 
 # 小学 12 册，按年级顺序。初中 6 册的 chars.json 是另一套结构（整册 list），不并进来。
 BOOKS = [
@@ -136,7 +136,7 @@ def build_data() -> dict:
             rec = cj.get("sections", {}).get(no)
             if not isinstance(rec, dict):
                 continue
-            href = f"../prim/chn/{bk}/{bk}-{no.replace('.', '-')}.html"
+            href = f"{bk}/{bk}-{no.replace('.', '-')}.html"
             si = len(secs)
             secs.append({"b": bi, "no": no, "t": title.get(no, ""), "h": href})
             for kind, key in ((KIND_REN, "ren"), (KIND_XIE, "xie")):
@@ -187,11 +187,11 @@ __CSS__
 </head>
 <body>
 <div class="topbar"><div class="in">
-  <b><a href="../index.html#books-chn">小学语文</a></b>
+  <b><a href="../../index.html#books-chn">小学语文</a></b>
   <span>人教版 · 1–6 年级 · 12 册</span>
   <span style="color:#c9c9d0">/</span><span>字词索引</span>
   <div class="right">__NCHAR__ 字 · __NSEC__ 节 ·
-    <a href="../search.html">搜一搜</a> · <a href="../index.html">全部科目</a></div>
+    <a href="../../search.html">搜一搜</a> · <a href="../../index.html">全部科目</a></div>
 </div></div>
 
 <div class="ix">
