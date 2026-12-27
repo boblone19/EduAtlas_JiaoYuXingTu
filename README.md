@@ -44,8 +44,8 @@
 | 入口 | 说明 |
 |---|---|
 | [小学 / 初中门户](output/web/index.html) | 分段书架与跨科目入口总览 |
-| [语文书架](output/web/chn/index.html) | 小学 12 册 + 初中 6 册（初中段 `#jhs`） |
-| [数学书架](output/web/math/index.html?seg=prim) | 小学 12 册（`?seg=prim`）；初中 6 册用 `?seg=jhs` |
+| [语文页签](output/web/index.html#books-chn) | 小学 12 册 + 初中 6 册 + 高中 5 册；旧册架 `chn/index.html` 已退役（D-610） |
+| [数学页签](output/web/index.html#books-math) | 小学 12 册 + 初中 6 册；旧册架 `math/index.html` 已退役（D-547） |
 | [英语书架](output/web/en/index.html) | 小学 8 册 + 初中 5 册（初中段 `#jhs`） |
 | [初中物理](output/web/phy/index.html) · [化学](output/web/chem/index.html) · [生物](output/web/bio/index.html) · [历史](output/web/hist/index.html) | 初中四科书架（生物只有七上 1 册样例） |
 | 高中数学（`output/web/hs/`） | 必修 / 选择性必修 5 册，模块册排法；**逐节内容页在建**，暂以目录页为准 |

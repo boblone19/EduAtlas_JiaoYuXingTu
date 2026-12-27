@@ -45,6 +45,59 @@ def clip(s: str, n: int) -> str:
     return s if len(s) <= n else s[:n] + "…"
 
 
+_PUNCT = re.compile(r"[\s·、，。：:；;！!？?…\-—_（）()\[\]【】「」『』\"'“”‘’.,]")
+
+
+def _norm(s: str) -> str:
+    """标题归一化：抹掉空白与中文标点（「a o e」↔「aoe」，「快乐读书吧：读书真快乐」↔「快乐读书吧读书真快乐」）。"""
+    return _PUNCT.sub("", s or "")
+
+
+def chn_suffix(book: str, index: dict) -> tuple[dict, list]:
+    """`lesson_id` → 节页文件名后缀（`1-1` / `1-r` / `9-3`）。
+
+    语文进节页体系后，`knowledge_index` 的 `lesson_id` 仍是内部 id（`chn-g1a-u2-l1`），
+    而节页文件名用的是教材课号（`chn-g1a-1-1.html`）。两者的桥是
+    `data/derived/chn/<book>/section_links.json`：`units[uid].sections[]` 同源，
+    各带 `no` / `href` / `title`。同一单元内先按「标题归一化后相等」配，不行再按
+    「课号尾段」配（`l3` → `3`、`r2` → `r2`、`b1` → `b`）——两册的顺序并不总是一致
+    （一上 u2 的「园地」排在「读书吧」前，七上 u5 的「园地」排在课文前），
+    所以不按位置。都配不上的行退回册级入口，不做半对半错的链接。
+    """
+    p = CHN / book / "section_links.json"
+    if not p.exists():
+        return {}, ["缺 section_links.json"]
+    data = read_json(p)
+    by_uid: dict = {}
+    for uid, u in (data.get("units") or {}).items():
+        for s in u.get("sections") or []:
+            href = s.get("href") or ""
+            if not href.startswith(book + "-") or not href.endswith(".html"):
+                continue
+            by_uid.setdefault(uid, []).append(
+                (s.get("no") or "", s.get("title") or "", href[len(book) + 1: -len(".html")]))
+
+    out, miss = {}, []
+    for item in index.get("lessons", []):
+        lid = item["lesson_id"]
+        cand = by_uid.get(item.get("unit_id") or "") or []
+        want = _norm(item.get("title") or "")
+        hit = next((suf for _no, title, suf in cand if _norm(title) == want), None)
+        if hit is None:
+            tail = lid.rsplit("-", 1)[-1]
+            for probe in (tail, tail.lstrip("l"), tail.rstrip("0123456789")):
+                if not probe:
+                    continue
+                hit = next((suf for no, _t, suf in cand if no.split(".", 1)[-1] == probe), None)
+                if hit:
+                    break
+        if hit:
+            out[lid] = hit
+        else:
+            miss.append(lid)
+    return out, miss
+
+
 def chn_rows(book: str) -> list[dict]:
     base = CHN / book
     index = read_json(base / "knowledge_index.json")
@@ -52,6 +105,16 @@ def chn_rows(book: str) -> list[dict]:
     for u in index["units"]:
         for lid in u.get("lessons", []):
             unit_of[lid] = u.get("name") or ""
+    suffix, miss = chn_suffix(book, index)
+    if miss:
+        print(f"  ! {book}: {len(miss)} 节在 section_links 里对不上节页，这些行链接退回册级（{miss[:3]}…）", file=sys.stderr)
+
+    def page_of(lid: str) -> str:
+        """这一节落在哪个页面文件（`chn-g1a-1-1.html`）；节页缺失就退回册单元页。"""
+        suf = suffix.get(lid)
+        if suf and (OUT / "prim" / "chn" / book / f"{book}-{suf}.html").exists():
+            return f"{book}-{suf}"
+        return f"{book}-unit"
 
     rows = []
     for item in index["lessons"]:
@@ -82,6 +145,9 @@ def chn_rows(book: str) -> list[dict]:
             "t": item["title"],
             "u": unit_of.get(lid, ""),
             "l": lid,
+            # h：落点页面文件名（`chn-g1a-1-1.html`；节对不上时退回 `chn-g1a-unit.html`）。
+            # 搜索结果直接指节页——旧壳 chn/<book>/index.html 已随 D-609/D-610 退役
+            "h": page_of(lid),
             "p": [item["pages"]["printed_start"], item["pages"]["printed_end"]],
             "k": " ".join(chars[:40]),
             "w": " / ".join(words),
@@ -134,6 +200,48 @@ def en_rows(book: str) -> list[dict]:
             "s": clip(sents, 640),
         })
     return rows
+
+
+def en_rm_rows(book: str) -> list[dict]:
+    """人教版小学英语（节页体系那套）：一行一个单元，点进单元页。
+
+    数据源是 `knowledge_index.json`（单元目标 / 词表 / 句型 / 节标题）——这套册没有
+    湘少那种 units.json + units/<uid>.json，所以句子层取「句型 + 节标题」：
+    搜「taller」和搜「Let's talk」都能落到单元上。
+    `u` 只放 unit_id 的尾段（u1 / r1 / u4），因为它要拼成单元页文件名 `<book>-u1.html`。
+    """
+    base = EN / book
+    index = read_json(base / "knowledge_index.json")
+    rows = []
+    for u in index["units"]:
+        vocab = " · ".join(
+            (f"{w[0]} {w[1]}" if isinstance(w, (list, tuple)) and len(w) > 1 else str(w))
+            for w in (u.get("vocab") or []))
+        pats = " ".join(str(p) for p in (u.get("patterns") or []))
+        titles = " · ".join(str(p.get("title")) for p in (u.get("points") or []) if p.get("title"))
+        uid = u["unit_id"]
+        short = uid[len(book) + 1:] if uid.startswith(book + "-") else uid
+        no = u.get("no")
+        name = ("Unit %s %s" % (no, u["name"])) if isinstance(no, int) else str(u["name"])
+        rows.append({
+            "b": book,
+            "n": name,
+            "u": short,
+            "p": [u["pages"]["printed_start"], u["pages"]["printed_end"]],
+            "th": clip(u.get("goal") or "", 40),
+            "w": clip(vocab, 300),
+            "s": clip((pats + "　" + titles).strip(), 640),
+        })
+    return rows
+
+
+def en_xs_rows(book: str) -> list[dict]:
+    """湘少版小学英语（节页体系那套）：口径与人教版完全一致，一行一个单元。
+
+    湘少这套册另有老的 `units.json`（整册页那套句子层），但既然内容入口已改指节页，
+    搜索也统一走 `knowledge_index.json`：搜单元目标、词表、句型、节标题都能落到单元页。
+    """
+    return en_rm_rows(book)
 
 
 def phy_rows(book: str) -> list[dict]:
@@ -230,6 +338,9 @@ def chn_j_rows(book: str) -> list[dict]:
             "b": book,
             "n": u["name"],
             "u": i,
+            # h：落点页面文件名。节页体系是 jr/chn/<book>/u1.html…；九上第六单元源缺、
+            # 没有 u6.html，这一行退回册单元页（D-610）
+            "h": f"u{i + 1}" if (OUT / "jr" / "chn" / book / f"u{i + 1}.html").exists() else f"{book}-unit",
             "p": [u["page"], u.get("printed_end") or u["page"]],
             "s": " ".join(clip(x["title"], 18) for x in lessons[:9]),
             "k": " ".join(clip(s, 14) for s in subs[:10]),

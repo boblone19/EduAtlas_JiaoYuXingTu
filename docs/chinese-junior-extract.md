@@ -59,8 +59,9 @@ D-228 起，初中语文和小学语文**同一个父目录、同一套册号规
   （`kind=ke` 时是课文：`no / title / author / self_read / subs / page`；其余是活动：`kind / name / subs / page`）
 - `data/derived/chn/<book>/meta.json` — 源 PDF、页数、偏移
 - `output/web/chn/<book>/index.html` — 册页（`build_chn_j_web.py`，模板 `web/templates/chn_j.html`）
-- `output/web/chn/index.html` — 18 册册架，由 `build_shelf.py` 统一生成（小学段 `#pri` / 初中段 `#jhs`）；
-  `build_chn_j_web.py` 不再自己写册架，否则会被后跑的书架覆盖
+- ~~`output/web/chn/index.html`~~ — 18 册册架已于 D-610 退役：语文 18 册全部走
+  「首页语文页签 `output/web/index.html#books-chn` → `prim/jr/chn/<book>/<book>-unit.html` → 节页」，
+  `build_shelf.py` 现在只生成首页（不再写册架）
 - 旧地址 `output/web/chn-j/` 已删，映射壳存进 `output/web/_legacy/_redirects/chn-j/`（按 D-154 的规矩，原地址 404）
 
 ## 用法

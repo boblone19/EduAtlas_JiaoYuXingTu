@@ -1,10 +1,12 @@
-"""生成两层入口页：
+"""生成首页指南 output/web/index.html（科目门户）。
 
-- output/web/chn/index.html   语文书架（12 册）
-- output/web/index.html       科目门户（语文 / 数学 / 英语）
+旧的语文册架 `output/web/chn/index.html` 已于 D-610 退役，本脚本不再生成它：
+语文 18 册全部走「首页语文页签（`index.html#books-chn`）→ prim/jr 册单元页 → 节页」。
+册卡与统计那批函数（`card()` / `card_j()` / `chn_j_stats()` …）留在本文件备查，
+`chn_chars()` 仍被 home_guide 复用（会认 / 会写合计数）。
 
-单文件、双击即用；点卡片进某册的 index.html（同目录相对链接，不需要服务器）。
-数据全部来自各册 knowledge_index.json 的 stats，不手写数字。
+单文件、双击即用；首页里的册链接指向各册单元页。数据全部来自各册
+knowledge_index.json 的 stats，不手写数字。
 
 用法
     python scripts/build_shelf.py
@@ -24,6 +26,7 @@ import build_phymap  # noqa: E402
 import subjects as REG  # noqa: E402  D-270：科目 / 册清单的唯一来源
 DERIVED = ROOT / "data" / "derived" / "chn"
 MATH_DERIVED = ROOT / "data" / "derived" / "math"
+EN_DERIVED = ROOT / "data" / "derived" / "en"
 OUT = ROOT / "output" / "web"
 CHN_OUT = OUT / "chn"
 TPL = ROOT / "web" / "templates"
@@ -180,9 +183,10 @@ def card(book: str) -> str:
     forms = "四形态：学一学 · 想一想 · 玩一玩 · 辨一辨" if n_homo else \
             "三形态：学一学 · 想一想 · 玩一玩"
     homo_line = f'<div class="flag">辨一辨 {n_homo} 道同音字题</div>' if n_homo else ""
-    # 已并进节页体系的册（语文一上起）：册卡直达册桥，老 <book>/index.html 退役
+    # 已并进节页体系的册（语文一上起）：册卡直达册桥；老 chn/<book>/index.html 已删，
+    # 桥缺失时退回首页语文页签（D-610 后册架页也没了，不能指 chn/index.html）
     bridge = OUT / "prim" / "chn" / book / f"{book}-unit.html"
-    href = f"../prim/chn/{book}/{book}-unit.html" if bridge.exists() else f"{book}/index.html"
+    href = f"../prim/chn/{book}/{book}-unit.html" if bridge.exists() else "../index.html#books-chn"
     return f"""      <a class="book" href="{href}">
         <h2>{grade}<em>{term}</em></h2>
         <div class="meta">{forms}</div>
@@ -302,10 +306,10 @@ def card_j(book: str) -> str:
     """初中语文的册卡：数字口径是「单元 / 课时 / 篇自读 / 条目」，没有生字表。"""
     st = read_json(DERIVED / book / "outline.json")["stats"]
     flag = '<div class="flag">第六单元源缺（PDF 串页成九下内容）</div>' if book == "chn-g9a" else ""
-    # 已并进节页体系的册（语文一上起）：册卡直达册桥，老 <book>/index.html 退役
+    # 已并进节页体系的册：册卡直达册桥；老 chn/<book>/index.html 已删，桥缺失时退回首页页签
     # 初中语文落在 jr/chn/<book>/，与初中数学同一套分段
     bridge = OUT / "jr" / "chn" / book / f"{book}-unit.html"
-    href = f"../jr/chn/{book}/{book}-unit.html" if bridge.exists() else f"{book}/index.html"
+    href = f"../jr/chn/{book}/{book}-unit.html" if bridge.exists() else "../index.html#books-chn"
     return f"""      <a class="book" href="{href}">
         <h2>{CHN_J_NAME[book]}</h2>
         <div class="meta">一单元一页：引导语 · 课文（教读 / 自读*）· 写作 · 整本书阅读</div>
@@ -402,6 +406,15 @@ def book_href(book: str) -> str:
                 if (DERIVED / book / "section_links.json").exists() and \
                         (OUT / seg / "chn" / book / f"{book}-unit.html").exists():
                     return f"{seg}/chn/{book}/{book}-unit.html"
+            # 英语册同口径：湘少 8 册、人教 8 册（精通 6 + PEP 五下/六下）与初中 5 册
+            # （人教 2024 七上–九上）都已并入节页体系，小学走 prim/en/<book>/、初中走 jr/en/<book>/，
+            # 落点都是册桥 <book>-unit.html。老册页 en/<book>/index.html 对这 21 册全部退役。
+            # 判据是「派生数据 + 册桥文件都在」，所以接一册就自动改一册，不靠写死名单。
+            if pre == "en":
+                if (EN_DERIVED / book / "section_links.json").exists():
+                    for seg in ("prim", "jr"):
+                        if (OUT / seg / "en" / book / f"{book}-unit.html").exists():
+                            return f"{seg}/en/{book}/{book}-unit.html"
             return "%s/%s/index.html" % (pre, book)
     return ""
 
@@ -423,9 +436,12 @@ def grade_view() -> str:
                 if not items:
                     cells.append('<td class="na">·</td>')
                     continue
+                # 同一格里有同一科的两套书（小学英语：湘少 + 人教），chip 只写「上/下」分不出是谁，
+                # 人教那册在标签后缀标出来，靠册名判断，不写死 id
                 inner = "".join(
                     '<a class="chip %s" href="%s" title="%s">%s</a>'
-                    % (SUB_CLS.get(s, "s-other"), book_href(x["book"]), x["name"], x["tag"])
+                    % (SUB_CLS.get(s, "s-other"), book_href(x["book"]),
+                       x["name"], x["tag"] + ("·人教" if "人教" in x["name"] else ""))
                     for x in items)
                 cells.append("<td>%s</td>" % inner)
             body.append('<tr><th class="g">%s</th>%s</tr>'
@@ -447,73 +463,13 @@ def grade_view() -> str:
 
 
 def main() -> None:
-    """两页：语文书架（output/web/chn/index.html）、首页指南（output/web/index.html）。"""
-    cards = "\n".join(card(b) for b in BOOKS)
-    total_lessons = sum(read_json(DERIVED / b / "knowledge_index.json")["stats"]["lessons"] for b in BOOKS)
-    # 小学语文的单元数：一册 8 个左右的「识字/课文/语文园地」单元，从册索引里数，不手写
-    chn_units = sum(len(read_json(DERIVED / b / "knowledge_index.json")["units"]) for b in BOOKS)
-    # D-265：tokens 里的变量与 reset 已经从 style.css 挪走，书架页也要先注入 tokens，
-    # 否则 --paper/--ink 这些变量全空（页面自己那段 :root 只剩 --font）。
-    css = ((TPL / "tokens.css").read_text(encoding="utf-8")
-           + (TPL / "style.css").read_text(encoding="utf-8") + EXTRA_CSS)
-    cj = chn_j_stats()
-    # 「搜一搜 N 册」数的是进索引的册（search.books 并集）。注册表里可能已经有
-    # 还没进索引的册（高中数学），拿 n_books 去写这句会给出搜不到的数。
-    search_n = len(REG.search_books())
-    # D-228：语文一个父目录装 18 册。小学 12 张册卡仍用 card()（课目 / 生字 / 知识点），
-    # 初中 6 张用 card_j()（单元 / 课篇 / 自读 / 条目）——颗粒不同，卡片上的数字也不能抄同一组。
-    cards_j = "\n".join(card_j(b) for b in CHN_J_BOOKS)
+    """只生成首页指南（output/web/index.html）。
 
-    html = f"""<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>语文 · 学习乐园（小学 12 册 + 初中 6 册）</title>
-<style>
-{css}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="hero">
-    <div>
-      <h1>语文 <span>学习乐园</span></h1>
-      <p>一年级到六年级 12 册教材全部按单元接到课时；七到九年级 6 册只做<b>单元结构</b>（人教 2024 统编版）。<br>
-         小学每一课按「学一学」（教材要求）、「想一想」（课文知识树）、「玩一玩」（认字辨调）走，有词语表的册还多一个「辨一辨」；初中一单元一页：扉页引导语 + 课文 + 写作 / 整本书阅读。双击打开就能用，不用联网。</p>
-    </div>
-    <div class="stats">
-      <div class="stat"><b>{len(BOOKS) + len(CHN_J_BOOKS)}</b><span>册</span></div>
-      <div class="stat"><b>{chn_units + cj.get('units', 0)}</b><span>单元</span></div>
-      <div class="stat"><b>{total_lessons + cj.get('lessons', 0)}</b><span>课时</span></div>
-    </div>
-  </div>
-  <div class="section-title"><a href="../index.html">← 全部科目</a> · <a href="../search.html">搜一搜 全部 {search_n} 册</a></div>
-  <div class="section-title" id="pri">小学 · 1–6 年级 · <b class="stg-n">{len(BOOKS)}</b> 册
-    <span class="quick">· <a href="chars.html">字词索引 · 按字查课文</a> · 学一学 / 想一想 / 玩一玩 · 每课都能点</span>
-  </div>
-  <div class="shelf">
-{cards}
-  </div>
-  <div class="section-title" id="jhs">初中 · 7–9 年级 · <b class="stg-n">{len(CHN_J_BOOKS)}</b> 册
-    <span class="quick">· 一单元一页：引导语 · 课文 · 写作 · 整本书阅读</span>
-  </div>
-  <div class="shelf">
-{cards_j}
-  </div>
-  <div class="note-box">
-    初中六册没有统一生字表、没有拼音注音，颗粒是「篇目 + 活动」，所以只摆<b>结构</b>，
-    不另写「这一单元要会」；小学十二册仍是「课时 + 生字表」。同一科的两种颗粒，
-    但目录和地址是同一套：<code>chn/chn-g7a</code> 和 <code>chn/chn-g1a</code> 并排。
-  </div>
-</div>
-</body>
-</html>
-"""
-    CHN_OUT.mkdir(parents=True, exist_ok=True)
-    (CHN_OUT / "index.html").write_text(html, encoding="utf-8")
-    print(f"-> output/web/chn/index.html  {(CHN_OUT / 'index.html').stat().st_size / 1024:.0f} KB")
-    print(f"12 册：{total_lessons} 课时")
+    旧的语文册架 `output/web/chn/index.html` 已于 D-610 退役：语文 18 册全部走
+    「首页语文页签（`index.html#books-chn`）→ prim/jr 册单元页 → 节页」，册架页
+    不再生成。册卡与统计那批辅助函数（`card()` / `card_j()` / `chn_j_stats()` …）
+    留本文件备查，`chn_chars()` 仍被 home_guide 复用（会认/会写合计数）。
+    """
 
     # —— 首页指南（output/web/index.html）——
     # 版式换成节页体系那一套（左栏目录 + 白纸正文卡）；册数、单元、课时、字数这些数字

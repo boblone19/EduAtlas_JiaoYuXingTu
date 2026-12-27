@@ -1,7 +1,8 @@
 # 字词索引（小学语文 12 册）
 
 `output/web/chn/chars.html`，由 `scripts/gen_chn_char_index.py` 生成。
-入口在语文书架 `output/web/chn/index.html` 的小学段标题行（「字词索引 · 按字查课文」）。
+入口在首页语文页签（`output/web/index.html#books-chn`）：小学段标题行的「字词索引 · 按字查课文」
+与页脚工具区的「字词索引」两处；旧语文书架页已于 D-610 退役。
 
 ## 为什么要这一页
 
@@ -9,7 +10,7 @@
 
 | 入口 | 回答的问题 |
 | --- | --- |
-| 语文书架 `chn/index.html` | 今天教哪一课（按册 → 单元 → 课时走） |
+| 首页语文页签 `index.html#books-chn` | 今天教哪一课（按册 → 单元页 → 课时走） |
 | 全站搜索 `search.html` | 哪本书里出现过这个词（61 册全文） |
 | **字词索引 `chn/chars.html`** | **这个字在哪几课要求会认、哪几课要求会写、那几课读什么音** |
 
