@@ -227,6 +227,139 @@ _JS856 = """
 </script>
 """
 
+# ── 可动示意图（D-610）：图 3.1-1 绳画椭圆，拖动笔尖看「两段绳长的和不变」──
+# 探究框问的就是「移动的笔尖（动点）满足什么几何条件」，静态插图给不出「和始终等于
+# 2a」。图板按俯视图画（不画透视、手与铅笔的写实笔杆），椭圆／两焦点／两段拉紧的绳／
+# 笔尖 M 全用矢量；默认角度由 Python 先算好写进标记，没有 JS 也有正确的初始帧，
+# 打印时滑杆隐藏、读数留在默认那一帧。与 D-607 同一条产路（颜色全写呈现属性）。
+_311A, _311B = 2.2, 1.5                       # 半长轴、半短轴（cm）
+_311C = math.sqrt(_311A ** 2 - _311B ** 2)    # 半焦距
+_311S, _311OX, _311OY = 46.0, 170.0, 140.0    # 1 cm = 46 px；椭圆中心落在 (170,140)
+# 板面写成显式常量、不再跟着 S 缩放：S 缩到 46 是为了默认态（笔尖在上顶点）时给笔杆
+# 顶端留出 19 px 余量，否则黄笔杆会顶穿上边界。
+_311BX, _311BY, _311BW, _311BH = 14.0, 18.0, 312.0, 224.0
+# 默认角度取 90°（椭圆上顶点）：M 落在焦轴正上方、两段绳等长，和教材原图的位置一致，
+# 首帧不带 JS 也是「对称、和 = 2a」那一帧；拖一下才变成两段不等长而和不变。
+_311T0 = 90.0                                 # 默认笔尖角度
+_311_BOARD = 'fill="#f8eeda" stroke="#c9ad86" stroke-width="1.6"'
+_311_ELL = 'fill="none" stroke="#c2185b" stroke-width="2.2"'
+_311_ROPE = 'stroke="#dd9526" stroke-width="3.2" stroke-linecap="round"'
+_311_AXIS = 'stroke="#7fb6e0" stroke-width="1.6" stroke-dasharray="7 6"'
+_311_PIN = 'fill="#2f6fb2"'
+_311_PEN_EDGE = 'stroke="#8d6a12" stroke-width="9.6" stroke-linecap="butt"'
+_311_PEN = 'stroke="#f2ca46" stroke-width="6.4" stroke-linecap="butt"'
+_311_LEAD = 'fill="#333b45"'
+_311_TXT = 'font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#333"'
+_311_SM = 'font-family="Times New Roman,serif" font-size="11" fill="#333"'
+
+
+def _p311(deg):
+    t = math.radians(deg)
+    return _311A * math.cos(t), _311B * math.sin(t)
+
+
+def _sc311(x, y):
+    return (_311OX + _311S * x, _311OY - _311S * y)
+
+
+def _pen311(deg, length=34.0):
+    """笔尖 M 处沿椭圆外法线把笔杆画出去（M 是哪一段都在椭圆外侧，不会压住绳）。"""
+    t = math.radians(deg)
+    nx, ny = math.cos(t) / _311A, math.sin(t) / _311B
+    n = math.hypot(nx, ny) or 1.0
+    m = _sc311(*_p311(deg))
+    return m, (m[0] + length * nx / n, m[1] - length * ny / n)
+
+
+def _d311(deg):
+    x, y = _p311(deg)
+    return math.hypot(x + _311C, y), math.hypot(x - _311C, y)
+
+
+def _line311(pid, p, q, style):
+    return ('<line id="%s" %s x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f"/>'
+            % (pid, style, p[0], p[1], q[0], q[1]))
+
+
+def fig311():
+    """图 3.1-1：绳画椭圆——拖动滑杆，笔尖沿椭圆走，两段绳长的和始终是 2a。"""
+    m, pe = _pen311(_311T0)
+    f1, f2 = _sc311(-_311C, 0), _sc311(_311C, 0)
+    x0, y0, bw, bh = _311BX, _311BY, _311BW, _311BH
+    d1, d2 = _d311(_311T0)
+    read = ('|MF₁| = %.2f cm，|MF₂| = %.2f cm，和 = %.2f cm'
+            % (d1, d2, d1 + d2))
+    h = [
+        '<div class="i3d i3d-311">',
+        '<figure class="i3d-f">',
+        '<svg viewBox="0 0 340 250" width="340" height="250" role="img" '
+        'aria-label="笔尖沿椭圆移动，到两焦点的距离之和始终不变">',
+        '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="6" %s/>'
+        % (x0, y0, bw, bh, _311_BOARD),
+        _line311("i311-axis", f1, f2, _311_AXIS),
+        '<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" %s/>'
+        % (_311OX, _311OY, _311A * _311S, _311B * _311S, _311_ELL),
+        _line311("i311-rope1", m, f1, _311_ROPE),
+        _line311("i311-rope2", m, f2, _311_ROPE),
+        '<circle cx="%.1f" cy="%.1f" r="4.2" %s/>' % (f1[0], f1[1], _311_PIN),
+        '<circle cx="%.1f" cy="%.1f" r="4.2" %s/>' % (f2[0], f2[1], _311_PIN),
+        '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#2f6fb2" '
+        'stroke-width="3.2"/>' % (f1[0], f1[1] - 9, f1[0], f1[1] + 9),
+        '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#2f6fb2" '
+        'stroke-width="3.2"/>' % (f2[0], f2[1] - 9, f2[0], f2[1] + 9),
+        _line311("i311-pen0", m, pe, _311_PEN_EDGE),
+        _line311("i311-pen1", m, pe, _311_PEN),
+        '<circle id="i311-lead" cx="%.1f" cy="%.1f" r="3.4" %s/>'
+        % (m[0], m[1], _311_LEAD),
+        '<text id="i311-mlab" %s x="%.1f" y="%.1f">M</text>'
+        % (_311_TXT, m[0] + 12, m[1] + 24),
+        '<text %s x="%.1f" y="%.1f">F</text>' % (_311_TXT, f1[0] - 12, f1[1] + 32),
+        '<text %s x="%.1f" y="%.1f">1</text>' % (_311_SM, f1[0] - 1, f1[1] + 36),
+        '<text %s x="%.1f" y="%.1f">F</text>' % (_311_TXT, f2[0] - 12, f2[1] + 32),
+        '<text %s x="%.1f" y="%.1f">2</text>' % (_311_SM, f2[0] - 1, f2[1] + 36),
+        "</svg>",
+        '<p class="i3d-read" id="i311-read">%s</p>' % read,
+        '<input type="range" id="i311-r" min="0" max="360" value="%d" step="1" '
+        'aria-label="笔尖绕椭圆一周的角度">' % int(_311T0),
+        '<p class="i3d-tip">拖动滑杆：笔尖沿椭圆移动，两段绳长的和始终不变</p>',
+        "</figure>",
+        '<p class="figcap" style="text-indent:0">图 3.1-1</p>',
+        "</div>",
+    ]
+    return "".join(h) + _JS311 % (_311C,)
+
+
+_JS311 = """
+<script>
+(function(){
+  var A=2.2,B=1.5,C=%.6f,S=46,OX=170,OY=140,L=34;
+  function el(i){return document.getElementById(i);}
+  function sc(x,y){return [OX+S*x,OY-S*y];}
+  function pt(deg){var t=deg*Math.PI/180;return sc(A*Math.cos(t),B*Math.sin(t));}
+  function ds(deg){var t=deg*Math.PI/180,x=A*Math.cos(t),y=B*Math.sin(t);
+    return [Math.sqrt((x+C)*(x+C)+y*y),Math.sqrt((x-C)*(x-C)+y*y)];}
+  function setLine(i,p,q){var e=el(i);if(!e)return;
+    e.setAttribute('x1',p[0].toFixed(1));e.setAttribute('y1',p[1].toFixed(1));
+    e.setAttribute('x2',q[0].toFixed(1));e.setAttribute('y2',q[1].toFixed(1));}
+  function draw(deg){
+    var m=pt(deg),f1=sc(-C,0),f2=sc(C,0),t=deg*Math.PI/180
+      ,nx=Math.cos(t)/A,ny=Math.sin(t)/B,n=Math.sqrt(nx*nx+ny*ny)||1
+      ,d=ds(deg),e=el('i311-lead'),r=el('i311-read');
+    setLine('i311-rope1',m,f1);setLine('i311-rope2',m,f2);
+    setLine('i311-pen0',m,[m[0]+L*nx/n,m[1]-L*ny/n]);
+    setLine('i311-pen1',m,[m[0]+L*nx/n,m[1]-L*ny/n]);
+    if(e){e.setAttribute('cx',m[0].toFixed(1));e.setAttribute('cy',m[1].toFixed(1));}
+    e=el('i311-mlab');
+    if(e){e.setAttribute('x',(m[0]+12).toFixed(1));e.setAttribute('y',(m[1]+24).toFixed(1));}
+    if(r){r.textContent='|MF₁| = '+d[0].toFixed(2)+' cm，|MF₂| = '+d[1].toFixed(2)
+      +' cm，和 = '+(d[0]+d[1]).toFixed(2)+' cm';}
+  }
+  var s=el('i311-r');
+  if(s){s.addEventListener('input',function(){draw(+this.value);});draw(+s.value);}
+})();
+</script>
+"""
+
 # ── A 类图换 SVG ────────────────────────────────────────────────────────────
 # 键 = fig_html 里的裁图名（页面 img 的 src 就是它），值 = 同目录下的 SVG。
 # 表里命中就不裁 PDF 位图，直接发 SVG：viewBox 与换下来的位图同尺寸、显示宽度仍由
@@ -18151,14 +18284,12 @@ def _reshape_311(blocks):
         '建立椭圆的方程，从而为研究椭圆的几何性质奠定基础？</p></div>')
 
     # ---------------------------------------------- 探究（教材 105）
-    explore('<figure class="fig" style="float:right;width:30%%;margin:.2em 0 .4em .8em">'
-            '<img src="%s" alt="教材插图"><p class="figcap">图 3.1-1</p></figure>'
-            '<p>取一条定长的细绳，把它的两端都固定在图板的同一点，套上铅笔，拉紧绳子，'
+    explore('<p>取一条定长的细绳，把它的两端都固定在图板的同一点，套上铅笔，拉紧绳子，'
             '移动笔尖，这时笔尖（动点）画出的轨迹是一个圆．如果把细绳的两端拉开一段'
             '距离，分别固定在图板的两点 %s，%s（图 3.1-1），套上铅笔，拉紧绳子，移动'
             '笔尖，画出的轨迹是什么曲线？</p>'
             '<p>在这一过程中，移动的笔尖（动点）满足的几何条件是什么？</p>'
-            % (_crop(110, (386, 326, 534, 434), "s311a.webp", pad=0), F1, F2))
+            % (F1, F2) + fig311())
     para("把细绳的两端拉开一段距离，笔尖移动的过程中，细绳的长度保持不变，即笔尖到"
          "两个定点的距离的和等于常数．")
     para("我们把平面内与两个定点 %s，%s 的距离的和等于常数（大于 |%s%s|）的点的轨迹"
