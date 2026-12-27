@@ -1315,6 +1315,15 @@ def _mark_layer(alt: str, todo: dict, done: set) -> str:
     return '<span class="mk" aria-hidden="true">' + "".join(out) + "</span>"
 
 
+def _is_drill_sec(sec: dict) -> bool:
+    """园地、习作、口语交际、字表这些节不是课文页：整页是词表、田字格练习和表格，
+    字层里同一个字会在练习题、描红格、词表里反复出现，按「首现」描圈只会套住词条、
+    压在格子边甚至落在空白上（二上 7.r 的「饥饿／洗濑」那一页最明显）。这类节不描圈。
+    """
+    t = re.sub(r"^[：:]\s*", "", (sec.get("title") or "").strip())
+    return any(t.startswith(x) for x in _TX_LABEL_ORDER)
+
+
 def orig_figs(sec: dict) -> str:
     """原页扫描图 → 「对照教材原页」折叠区。图不删，从主体降为可展开的核对件。"""
     figs = [b for b in sec.get("blocks") or [] if b.get("kind") == "fig"]
@@ -1332,7 +1341,7 @@ def orig_figs(sec: dict) -> str:
         # 这类节（整页即一幅画）正文不插图，原页就是主视图：直接摊开当正文。
         # 摘要行由 CSS 隐掉（整页就是原页，不必再写一条标题）。
         # 语文册在这一层上叠生字标记：会认青、会写朱，一字只标首次出现处。
-        todo = _mk_of(sec)
+        todo = {} if _is_drill_sec(sec) else _mk_of(sec)
         leg = ""
         if todo:
             done = set()
@@ -1366,6 +1375,160 @@ def orig_figs(sec: dict) -> str:
 
 
 def raw(d):       return d["html"]
+
+
+# ── 配套音频（小学英语）──────────────────────────────────────────────────────
+# 音频条目不在内容层 JSON 里：它由 data/derived/en/<book>/audio_map.json 提供
+# （scripts/en_audio_map.py 生成、en_audio_build.py 回填时长）。没有该文件的册
+# 一个字节都不变——数学、语文、英语 g5b/g6b 的产物与以前逐字节一致。
+_AU = {"map": None}
+
+
+def load_audio_map(book_id: str):
+    p = ROOT / "data" / "derived" / "en" / book_id / "audio_map.json"
+    if not p.exists():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def audio_rows(sec) -> list:
+    """这一节能放的音频：先按节号精确取（人教 A/B/C），没有再退到「整单元录音」（湘少）。
+
+    只有 scope=unit 的条目能漂到节页；单词表/附录（vocab、apx）只在单元页摆，
+    否则没配套音频的 Fun time / Story time 会挂上一条 Unit Vocabulary，看着像有音频。
+    """
+    amap = _AU["map"]
+    if not amap:
+        return []
+    rows = (amap.get("sections") or {}).get(sec.get("no")) or []
+    if rows:
+        return [dict(r, scope="sec") for r in rows]
+    m = re.match(r"^Unit\s*(\d+)\b", sec.get("chapter") or "")
+    if m:
+        rows = (amap.get("units") or {}).get("u" + m.group(1)) or []
+        if rows and all(r.get("scope") == "unit" for r in rows):
+            return [dict(r) for r in rows]
+    return []
+
+
+def _fmt_t(s) -> str:
+    s = max(0, int(round(float(s or 0))))
+    return f"{s // 60}:{s % 60:02d}"
+
+
+def audio_label(r: dict) -> str:
+    lb = r.get("label") or ""
+    if r.get("scope") == "unit" and re.match(r"^Unit\s*\d+$", lb):
+        return lb + " 整单元录音"
+    return lb
+
+
+def audio_card(sec) -> str:
+    """标题下方那条「本课音频」卡；这一节没有配套音频时返回空串（不留空占位）。"""
+    rows = audio_rows(sec)
+    if not rows:
+        return ""
+    unit = rows[0].get("scope") == "unit"
+    parts = "".join(
+        f'<button type="button" class="sa-p{" on" if i == 0 else ""}"'
+        f' data-src="{e(r["file"])}" data-dur="{r.get("dur") or ""}">'
+        f'{e(audio_label(r))}</button>' for i, r in enumerate(rows))
+    hint = ("整单元一条录音，含本单元各课时内容" if unit
+            else "点板块播放，与教材音轨一一对应")
+    tot = _fmt_t(rows[0].get("dur")) if rows[0].get("dur") else "0:00"
+    return (f'<div class="sec-audio" data-audio>'
+            f'<div class="sa-head"><span class="sa-t">本课音频</span>'
+            f'<span class="sa-hint">{e(hint)}</span></div>'
+            f'<div class="sa-parts">{parts}</div>'
+            f'<div class="sa-bar">'
+            f'<button type="button" class="sa-play" aria-label="播放" title="播放 / 暂停">▶</button>'
+            f'<div class="sa-track" role="slider" tabindex="0" aria-label="播放进度"'
+            f' aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="sa-fill"></div></div>'
+            f'<span class="sa-time">0:00 / {tot}</span>'
+            f'<button type="button" class="sa-rate" title="切换播放速度">1.0×</button>'
+            f'<button type="button" class="sa-loop" aria-pressed="false" title="单段循环">↻</button>'
+            f'</div>'
+            f'<audio preload="none" src="{e(rows[0]["file"])}"></audio>'
+            f'</div>')
+
+
+AU_JS = """<script>
+/* 节页配套音频：全页只有一个 <audio>，分段按钮只换 src；倍速/循环/断点续播按文件记。 */
+(function(){
+var box=document.querySelector('[data-audio]');if(!box)return;
+var au=box.querySelector('audio'),parts=[].slice.call(box.querySelectorAll('.sa-p')),
+    play=box.querySelector('.sa-play'),track=box.querySelector('.sa-track'),
+    fill=box.querySelector('.sa-fill'),tm=box.querySelector('.sa-time'),
+    rate=box.querySelector('.sa-rate'),loop=box.querySelector('.sa-loop');
+var RATES=[1,0.75,1.25,1.5],RLBL=['1.0×','0.75×','1.25×','1.5×'],ri=0,i=0,MEM='edu_au:';
+function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function cur(){return parts[i]||{dataset:{}}}
+function dur(){var d=parseFloat(cur().dataset.dur);return d>0?d:(au.duration||0)}
+function paint(){
+  var d=au.duration||dur();
+  fill.style.width=(d?Math.min(100,au.currentTime/d*100):0)+'%';
+  tm.textContent=fmt(au.currentTime)+' / '+fmt(d);
+  track.setAttribute('aria-valuenow',d?Math.round(au.currentTime/d*100):0);
+}
+function mem(k,v){try{
+  if(v===undefined)return parseFloat(localStorage.getItem(MEM+k))||0;
+  localStorage.setItem(MEM+k,String(v));
+}catch(e){return 0}}
+function icon(){play.textContent=au.paused?'▶':'❚❚';}
+function load(n,autoplay){
+  n=Math.max(0,Math.min(parts.length-1,n));
+  var s=parts[n].dataset.src;
+  if(au.getAttribute('src')!==s){
+    i=n;au.src=s;
+    parts.forEach(function(b,k){b.classList.toggle('on',k===n)});
+    fill.style.width='0%';tm.textContent='0:00 / '+fmt(dur());
+    var p=mem(s);
+    au.load();                       /* 换板块必须显式重载：否则时间停在上一段的位置 */
+    try{au.currentTime=0}catch(e){}
+    au.addEventListener('loadedmetadata',function once(){
+      au.removeEventListener('loadedmetadata',once);
+      if(p>2&&p<(au.duration||0)-3)au.currentTime=p;
+      paint();
+    });
+  }
+  if(autoplay){var pr=au.play();if(pr&&pr.catch)pr.catch(function(){});}
+  paint();
+}
+parts.forEach(function(b,k){b.addEventListener('click',function(){load(k,true)})});
+play.addEventListener('click',function(){
+  if(au.paused){load(i,true)}else{au.pause()}
+});
+au.addEventListener('play',icon);au.addEventListener('pause',icon);icon();
+au.addEventListener('timeupdate',function(){
+  paint();
+  if(au.duration>0&&au.currentTime>1&&au.currentTime<au.duration-2)mem(cur().dataset.src,au.currentTime);
+});
+au.addEventListener('ended',function(){
+  mem(cur().dataset.src,0);fill.style.width='0%';paint();icon();
+  if(!au.loop){au.currentTime=0}
+});
+function seek(e){
+  var r=track.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  var p=Math.max(0,Math.min(1,x/r.width)),d=au.duration||dur();
+  if(d){au.currentTime=p*d;paint()}
+}
+track.addEventListener('click',seek);
+track.addEventListener('keydown',function(e){
+  var d=au.duration||dur();if(!d)return;
+  if(e.key==='ArrowRight'){au.currentTime=Math.min(d,au.currentTime+5);paint();e.preventDefault()}
+  if(e.key==='ArrowLeft'){au.currentTime=Math.max(0,au.currentTime-5);paint();e.preventDefault()}
+});
+rate.addEventListener('click',function(){
+  ri=(ri+1)%RATES.length;au.playbackRate=RATES[ri];rate.textContent=RLBL[ri];
+});
+loop.addEventListener('click',function(){
+  au.loop=!au.loop;loop.setAttribute('aria-pressed',au.loop?'true':'false');
+});
+})();
+</script>"""
 
 
 RENDER = {
@@ -1460,7 +1623,7 @@ def unit_nav(book: dict, sec: dict, out_dir: Path) -> str:
 # ── 骨架 ────────────────────────────────────────────────────────────────────
 def shell(*, home_href, home_label, book_label, chapter_label, sec_label, sec_no,
           sec_title, meta, toc, body, footer="", nav="", chapter_href="",
-          view_toggle=False, no_read=False, pf=False) -> str:
+          view_toggle=False, no_read=False, pf=False, sec_audio="") -> str:
     toc_html = []
     for g in toc:
         em = f'<em>　{e(g["em"])}</em>' if g.get("em") else ""
@@ -1559,7 +1722,7 @@ set(on);b.onclick=function(){set(!document.body.classList.contains("md-read"));}
 <article>
 <h1 class="sec"><span class="num">{e(sec_no)}</span>{e(sec_title)}</h1>
 <div class="sec-meta">{e(meta)}</div>
-
+{sec_audio}
 {body}
 {nav}
 </article>
@@ -1570,7 +1733,7 @@ set(on);b.onclick=function(){set(!document.body.classList.contains("md-read"));}
 {read_js}
 {tx_js}
 {vw_js}
-{md_js}
+{md_js}{sec_audio and AU_JS or ""}
 </body></html>
 """
 
@@ -1606,6 +1769,11 @@ def build(book: dict, only: str | None = None) -> list[Path]:
                + ("" if _all_nr else TX_CSS))
     out_dir = ROOT / book.get("out_dir", f"output/web/prim/math/{book['book_id']}")
     out_dir.mkdir(parents=True, exist_ok=True)
+    # 配套音频：只有 data/derived/en/<book>/audio_map.json 存在才生效（小学英语 12 册），
+    # 没有就整块不拼，别的学科页面一个字节都不变
+    _AU["map"] = load_audio_map(book["book_id"])
+    if _AU["map"]:
+        css = css + "\n" + (TPL / "section_audio.css").read_text(encoding="utf-8")
     # 图在页面里写成相对本册目录的路径，`_img()` 要按同一处去找同名 .webp
     _IMG["dir"] = out_dir
     written = []
@@ -1638,6 +1806,7 @@ def build(book: dict, only: str | None = None) -> list[Path]:
             nav=unit_nav(book, sec, out_dir),
             chapter_href=unit_href(book, sec, out_dir),
             view_toggle=pf and not nr, no_read=nr, pf=pf,
+            sec_audio=audio_card(sec),
         ).replace("@@CSS@@", css)
         path = out_dir / fname
         path.write_text(page, encoding="utf-8")
