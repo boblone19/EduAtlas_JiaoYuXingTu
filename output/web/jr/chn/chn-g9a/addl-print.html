@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>九年级上册 · 内容拓展 练习纸</title>
+<style>
+/* 内容拓展 · 练习纸（A4 打印）
+   口径：只印自编的题（drills / quiz），不搬讲义原卷与解析；不进检索、不进首页计数。
+   一讲 = 一页题 + 一页答案；册级另有封面页与目录。 */
+
+:root{
+  --ink:#1f1b16;
+  --ink-2:#4a423a;
+  --muted:#7b726a;
+  --line:#d8d3cb;
+  --line-2:#e8e4dc;
+  --tz:#d9a3a3;
+  --brand:#b4691f;
+  --paper:#fff;
+  --bar:#fbf7ef;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:#f0ece4;
+  color:var(--ink);
+  font-family:"Kaiti SC","KaiTi","STKaiti","楷体","Songti SC",serif;
+  font-size:15px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 屏幕上的工具栏（打印时隐藏） ---------- */
+.bar{
+  position:sticky; top:0; z-index:9;
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px;
+  padding:10px 18px;
+  background:var(--bar);
+  border-bottom:1px solid var(--line);
+  font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:13px;
+}
+.bar .t{font-weight:700;font-size:14px;}
+.bar .sub{color:var(--muted);}
+.bar .grow{flex:1;}
+.bar button{
+  font:inherit; padding:6px 14px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--brand); background:var(--brand); color:#fff;
+}
+.bar label{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);cursor:pointer;}
+.bar .toc{display:flex;flex-wrap:wrap;gap:6px;width:100%;}
+.bar .toc a{
+  color:var(--ink-2);text-decoration:none;border:1px solid var(--line);
+  border-radius:999px;padding:2px 9px;font-size:12px;background:#fff;
+}
+.bar .toc a:hover{border-color:var(--brand);color:var(--brand);}
+
+/* ---------- 纸张 ---------- */
+.sheet{
+  width:210mm; min-height:297mm;
+  margin:16px auto; padding:16mm 15mm 18mm;
+  background:var(--paper);
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+  position:relative;
+}
+
+/* 封面 */
+.cover{display:flex;flex-direction:column;gap:0;}
+.cover .kicker{font-size:12px;letter-spacing:.18em;color:var(--muted);}
+.cover h1{margin:5mm 0 2.5mm;font-size:31px;line-height:1.22;font-weight:700;}
+.cover .sub{font-size:16px;color:var(--ink-2);}
+.cover .rule{height:2px;background:var(--ink);margin:5mm 0 3mm;}
+.cover .toc{font-size:14px;}
+.cover .toc div{display:flex;gap:8px;padding:1.2px 0;border-bottom:1px dotted var(--line);}
+.cover .toc .n{width:64px;color:var(--muted);white-space:nowrap;}
+.cover .toc .u{color:#8f8779;font-size:12.5px;white-space:nowrap;}
+.cover .toc .u.a{color:#b3aa99;}
+.cover .toc .s{margin-left:auto;color:#c98a2a;letter-spacing:.06em;}
+.cover .foot{margin-top:auto;padding-top:3mm;font-size:12px;color:var(--muted);line-height:1.55;}
+.cover .note{
+  margin-top:3.6mm;padding:2.8mm 4.2mm;border:1px solid var(--line-2);background:#fcfaf6;
+  font-size:12.5px;color:var(--ink-2);line-height:1.7;
+}
+
+/* 每讲头 */
+.lec{break-before:auto;page-break-before:auto;}
+.lec > .sheet{break-before:page;page-break-before:always;}
+.lec.first > .sheet:first-child{break-before:auto;page-break-before:auto;}
+.lec-head{display:flex;align-items:baseline;gap:10px;border-bottom:1.5px solid var(--ink);padding-bottom:5px;}
+.lec-head .no{font-size:13px;color:var(--muted);}
+.lec-head h2{margin:0;font-size:23px;font-weight:700;letter-spacing:.02em;}
+.lec-head .star{margin-left:auto;color:#c98a2a;font-size:14px;letter-spacing:.08em;white-space:nowrap;}
+.meta{margin:6px 0 0;font-size:12.5px;color:var(--muted);}
+.method{
+  margin:3mm 0 5mm;padding:3mm 4mm;background:#fcfaf6;border-left:3px solid var(--brand);
+  font-size:13.5px;color:var(--ink-2);
+}
+.part{
+  margin:6mm 0 2mm;font-size:14px;font-weight:700;letter-spacing:.06em;
+  padding-bottom:2px;border-bottom:1px dashed var(--line);
+}
+
+/* 题 */
+.item{margin:3.2mm 0 0;break-inside:avoid;page-break-inside:avoid;}
+.q{display:flex;gap:6px;font-size:16px;}
+.q .n{flex:none;width:1.6em;color:var(--ink-2);}
+.passage{
+  margin:1.5mm 0 2mm 2.2em;padding:2mm 3mm;background:#fbf9f4;
+  border:1px solid var(--line-2);font-size:14.5px;line-height:2;
+}
+/* 田字格：一格 13mm，十字虚线用两层线性渐变画 */
+.tz-box{margin:1.5mm 0 0 2.2em;}
+.tz{display:flex;gap:0;margin:0 0 -1px;}
+.tz:last-child{margin-bottom:0;}
+.tz i{
+  display:block;width:13mm;height:13mm;border:1px solid var(--tz);
+  background:
+    linear-gradient(to right,transparent calc(50% - .5px),var(--tz) calc(50% - .5px),var(--tz) calc(50% + .5px),transparent calc(50% + .5px)),
+    linear-gradient(to bottom,transparent calc(50% - .5px),var(--tz) calc(50% - .5px),var(--tz) calc(50% + .5px),transparent calc(50% + .5px));
+  background-size:100% 100%;
+  margin-left:-1px;
+}
+.tz i:first-child{margin-left:0;}
+/* 数学：一个答题框（列竖式、写算式都在里面），不画田字格 */
+.line-ans{
+  margin:1.6mm 0 0 2.2em;height:12mm;border:1px dashed #cbb894;border-radius:3px;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 5.9mm,#f0ead9 5.9mm,#f0ead9 6mm);
+}
+/* 选一选：选项一行两个，前面留圈选的圈 */
+.opts{
+  display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 8mm;
+  margin:1.5mm 0 0 2.2em;font-size:15px;
+}
+.opts span{display:inline-flex;align-items:center;gap:4px;}
+.opts b{font-weight:400;color:var(--muted);}
+.opts em{
+  font-style:normal;display:inline-block;width:9mm;height:9mm;border:1px solid var(--line);
+  border-radius:50%;flex:none;
+}
+
+/* 答案 */
+.ans{break-before:page;page-break-before:always;}
+.ans h3{margin:0 0 3mm;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:3px;}
+.ans ol{margin:0;padding-left:1.6em;font-size:14px;}
+.ans li{margin:2mm 0;break-inside:avoid;}
+.ans li b{font-weight:700;color:#245c3a;}
+.ans li span{color:var(--ink-2);font-size:13px;}
+body.no-ans .ans{display:none;}
+
+/* 页脚 */
+.foot-line{
+  margin-top:6mm;padding-top:3mm;border-top:1px solid var(--line-2);
+  font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;
+}
+
+/* ---------- 随堂笔记页（方法页） ---------- */
+/* 一讲最多三张纸：笔记 → 题 → 答案。每讲的 .lec 已经分页，第一张不再分页。 */
+.q-sheet{break-before:page;page-break-before:always;}
+.note-sheet{display:flex;flex-direction:column;}
+.kicker2{font-size:11.5px;letter-spacing:.16em;color:var(--muted);margin-bottom:3mm;}
+.note-sec{margin:4mm 0 0;}
+.note-sec h4{
+  margin:0 0 1.6mm;font-size:13.5px;letter-spacing:.04em;color:var(--ink-2);
+  padding-bottom:2px;border-bottom:1px dashed var(--line);
+}
+.note-sec ol,.note-sec ul{margin:0;padding-left:1.5em;font-size:13.5px;line-height:1.75;}
+.note-sec li{margin:.8mm 0;}
+.note-point{margin:3mm 0 0;padding-left:3.6mm;border-left:2px solid var(--brand);}
+.note-point .pn{font-weight:700;font-size:14px;margin-bottom:.8mm;}
+.note-point .pt{font-size:13.5px;line-height:1.75;}
+.note-point ol{font-size:13px;line-height:1.72;}
+.note-point .ex{
+  margin-top:1.2mm;padding:1.2mm 2.6mm;background:#fcfaf6;border:1px solid var(--line-2);
+  font-size:12.5px;color:var(--ink-2);line-height:1.7;
+}
+.note-trap{
+  margin:4mm 0 0;padding:2.6mm 3.6mm;background:#fdf6ea;border-left:3px solid #c98a2a;
+  font-size:13px;line-height:1.75;
+}
+.note-jump{margin:4mm 0 0;font-size:12.5px;color:var(--muted);}
+.my-notes{
+  flex:1 1 auto;min-height:22mm;margin-top:4mm;padding:2mm 4mm;
+  border:1px dashed #cbb894;border-radius:3px;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 7.9mm,#f2ecdd 7.9mm,#f2ecdd 8mm);
+}
+.my-notes .mn-t{font-size:12px;color:var(--muted);}
+
+/* 方法页内容偏多的讲：两级自动收紧（脚本量过内容高才加，只影响那一讲） */
+.note-sheet.d1 .note-sec{margin-top:2.6mm;}
+.note-sheet.d1 .note-sec ol,.note-sheet.d1 .note-sec ul{font-size:12.8px;line-height:1.6;}
+.note-sheet.d1 .note-point{margin-top:2mm;padding-left:3mm;}
+.note-sheet.d1 .note-point .pt{font-size:12.8px;line-height:1.6;}
+.note-sheet.d1 .note-point ol{font-size:12.4px;line-height:1.58;}
+.note-sheet.d1 .note-point .ex{font-size:12px;line-height:1.55;padding:1mm 2.2mm;margin-top:1mm;}
+.note-sheet.d1 .note-trap{margin-top:2.6mm;padding:2mm 3mm;font-size:12.2px;line-height:1.6;}
+.note-sheet.d1 .note-jump{margin-top:2.6mm;font-size:12px;}
+.note-sheet.d1 .my-notes{min-height:16mm;}
+.note-sheet.d2 .note-sec ol,.note-sheet.d2 .note-sec ul,
+.note-sheet.d2 .note-point .pt,
+.note-sheet.d2 .note-point ol{font-size:12px;line-height:1.5;}
+.note-sheet.d2 .note-point .ex{font-size:11.5px;line-height:1.5;}
+.note-sheet.d2 .note-trap{font-size:11.8px;line-height:1.55;}
+.note-sheet.d2 .my-notes{min-height:12mm;}
+.note-sheet.d3 .note-sec{margin-top:1.8mm;}
+.note-sheet.d3 .note-sec h4{margin-bottom:1mm;font-size:12.5px;}
+.note-sheet.d3 .note-sec ol,.note-sheet.d3 .note-sec ul,
+.note-sheet.d3 .note-point .pt,
+.note-sheet.d3 .note-point ol{font-size:11.4px;line-height:1.42;}
+.note-sheet.d3 .note-sec li{margin:0;}
+.note-sheet.d3 .note-point{margin-top:1.4mm;padding-left:2.4mm;}
+.note-sheet.d3 .note-point .pn{font-size:12.5px;margin-bottom:.4mm;}
+.note-sheet.d3 .note-point .ex{font-size:11px;line-height:1.42;padding:.8mm 2mm;margin-top:.8mm;}
+.note-sheet.d3 .note-trap{margin-top:1.8mm;padding:1.6mm 2.6mm;font-size:11.2px;line-height:1.45;}
+.note-sheet.d3 .note-jump{margin-top:1.8mm;font-size:11px;}
+.note-sheet.d3 .my-notes{min-height:8mm;margin-top:2mm;}
+/* 量内容高时先不让「我的笔记」把 flex 余量吃掉 */
+.note-sheet.measuring .my-notes{flex:0 0 auto;}
+.q-sheet.q1 .item{margin-top:2.6mm;}
+.q-sheet.q1 .tz i{height:11.6mm;width:11.6mm;}
+.q-sheet.q1 .line-ans{height:11mm;}
+.q-sheet.q1 .method{margin:2.4mm 0 4mm;padding:2.6mm 3.6mm;}
+.q-sheet.q2 .item{margin-top:2.2mm;}
+.q-sheet.q2 .tz i{height:10.4mm;width:10.4mm;}
+.q-sheet.q2 .line-ans{height:10mm;}
+.q-sheet.q2 .opts{margin-top:1.1mm;gap:.9mm 8mm;}
+.q-sheet.q2 .part{margin-top:4mm;}
+
+/* 印什么：三选一。mode-q 只有题与答案；mode-n 只有笔记；mode-b 三页都印。 */
+body.mode-q .note-sheet{display:none;}
+body.mode-n .q-sheet,body.mode-n .ans{display:none;}
+/* mode-q 把笔记页藏了以后，第 1 讲的题页就是紧跟封面的那张，不能再分页 */
+body.mode-q .lec.first .q-sheet{break-before:auto;page-break-before:auto;}
+.modes{display:inline-flex;align-items:center;gap:10px;}
+.modes label{display:inline-flex;align-items:center;gap:4px;color:var(--ink-2);cursor:pointer;}
+.bar input[disabled]{opacity:.45;}
+
+/* ---------- 打印 ---------- */
+@page{size:A4;margin:14mm 13mm 16mm;}
+@media print{
+  body{background:#fff;font-size:15px;}
+  .bar{display:none;}
+  .sheet{
+    width:auto;min-height:0;margin:0;padding:0;box-shadow:none;
+  }
+  /* 方法页要撑满一页，「我的笔记」才有一整块地方写 */
+  .sheet.note-sheet{min-height:calc(297mm - 30mm);}
+  .cover{min-height:calc(297mm - 30mm);}
+  a{color:inherit;text-decoration:none;}
+}
+
+/* 语文皮肤 · 内容拓展练习纸（2026-12-28，D-641）
+ *
+ * 只覆盖「颜色 / 字体 / 目录的两种看法」，结构与答题区完全沿用 addl-print.css，
+ * 数学页不读本文件（build_addl_print.py 按学科追加）。
+ *
+ * 取色全部来自节页那套 tokens（section_page.css 的 :root，语文节页与数学共用同一份）：
+ *   纸底 --paper #f6f6f8（冷灰）、主蓝 --blue #0b63b6、提示蓝 --tip-soft/#e8f1fa · --tip-line/#b9d3e6、
+ *   绿墨 --green-ink #1f5d52、暖卡 --warm-soft #fbf4e4 · --warm-tag #efdfb4、线 --line #e3e3e8。
+ * 原来的米黄底 + 棕橙品牌色（#b4691f / #c98a2a）与语文节页的纸色、卡片色不是一个色系，故退掉。
+ */
+
+:root{
+  --ink:#1b1b1f;
+  --ink-2:#3f4048;
+  --muted:#6a6a72;
+  --line:#e3e3e8;
+  --line-2:#eef0f2;
+  --tz:#d3b9b9;          /* 田字格：淡红格线是语文练习纸的惯用样式，只把它调淡一档 */
+  --brand:#0b63b6;
+  --paper:#fff;
+  --bar:#f4f6f9;
+}
+body{
+  background:#f6f6f8;
+  font-family:"Kaiti SC","KaiTi","STKaiti","楷体","Songti SC",serif;
+}
+
+/* 标题与控件跟节页一致：雅黑；正文保持楷体（练习纸要像印出来的字帖） */
+.cover .kicker,.cover h1,.lec-head h2,.part,.ans h3,.bar,
+.toc-head,.toc-switch button,.bar .toc a{font-family:"Microsoft YaHei","Segoe UI",system-ui,sans-serif;}
+
+/* 金色退成靛蓝（星级、目录尾的星） */
+.lec-head .star,.cover .toc .s,.toc-sec .star{color:#3f6d8f;}
+
+/* 方法条 / 引文块 / 笔记卡：换成提示蓝 */
+.method{background:#f5f9fc;border-left-color:#0b63b6;}
+.passage{background:#f7f9fb;border-color:#eef0f2;}
+.note-point{border-left-color:#0b63b6;}
+.note-point .ex{background:#f7f9fb;border-color:#eef0f2;}
+
+/* 「容易错的地方」留暖卡（节页里暖色=思考/动手），只把棕橙换成节页的暖卡边 */
+.note-trap{background:#fbf4e4;border-left-color:#efdfb4;color:#5a4a24;}
+
+/* 写字的格线：暖褐虚线 → 提示蓝 */
+.my-notes,.line-ans{border-color:#b9d3e6;}
+.my-notes{
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 7.9mm,#e9f1f9 7.9mm,#e9f1f9 8mm);
+}
+.line-ans{
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 5.9mm,#e9f1f9 5.9mm,#e9f1f9 6mm);
+}
+
+/* 答案里的正解：节页的绿墨 */
+.ans li b{color:#1f5d52;}
+
+/* 封面说明框 / 工具栏按钮 */
+.cover .note{background:#f7f9fb;border-color:#e3e3e8;}
+.bar{border-bottom-color:#e3e3e8;}
+.bar button{background:#0b63b6;border-color:#0b63b6;}
+.bar button:hover{background:#0a58a3;border-color:#0a58a3;}
+.bar .toc a{background:#fff;}
+.bar .toc a:hover{border-color:#0b63b6;color:#0b63b6;}
+
+/* ---------- 目录的两种看法：按讲（全量）/ 按课（每节课的附加内容） ---------- */
+.cover .toc-head{display:flex;align-items:baseline;gap:12px;margin-bottom:1.4mm;}
+.cover .toc-t{font-size:13px;color:#6a6a72;letter-spacing:.03em;}
+.cover .toc-switch{margin-left:auto;display:inline-flex;gap:6px;}
+.cover .toc-switch button{
+  font-size:12.5px;padding:2.5px 12px;border-radius:999px;cursor:pointer;
+  border:1px solid #e3e3e8;background:#fff;color:#3f4048;line-height:1.7;
+}
+.cover .toc-switch button[aria-pressed="true"]{
+  background:#0b63b6;border-color:#0b63b6;color:#fff;
+}
+
+/* 按课：一节一段流式排——课名加粗在前，教材页与讲名跟着走。
+   不用固定列：课文名长短不一（「2.1 一个豆荚里的五粒豆」11 字），列布局会把课名折成两行、把页列挤到第二行去。 */
+/* 注意选择器要压过 `.cover .toc div`（那条是所有目录行的 flex 行样式，两个类 + 元素），
+   所以这里统一写成 `.cover .toc.toc-sec …` 三段类，否则 display/flex 会把它重新拆成列。 */
+.cover .toc.toc-sec .sec{display:block;padding:1.8px 0;border-bottom:1px dotted #e3e3e8;}
+.cover .toc.toc-sec .sn{display:inline;font-weight:700;color:#1b1b1f;border-bottom:none;padding:0;}
+.cover .toc.toc-sec .sn::after{content:' · ';color:#b9b9c0;font-weight:400;}
+.cover .toc.toc-sec .sp{display:inline;color:#8a8f98;font-size:11.5px;border-bottom:none;padding:0;}
+.cover .toc.toc-sec .sp::after{content:' · ';color:#b9b9c0;font-weight:400;}
+.cover .toc.toc-sec .st{display:inline;color:#3f4048;border-bottom:none;padding:0;}
+.cover .toc.toc-sec .st a{color:inherit;text-decoration:none;border-bottom:1px dotted #b9d3e6;}
+.cover .toc.toc-sec .st a:hover{color:#0b63b6;border-bottom-color:#0b63b6;}
+.cover .toc.toc-sec .st .dot{color:#b9b9c0;padding:0 5px;}
+.cover .toc.toc-sec .st a .sn2{color:#2f5a7a;font-weight:700;}
+
+/* 顶部胶囊条：按课时给「课 + 讲数」，按讲时保持原样 */
+.bar .toc-lbl{font-size:12px;color:#6a6a72;align-self:center;}
+.bar .toc a.on{background:#e8f1fa;border-color:#b9d3e6;color:#0b63b6;}
+.bar .toc a i{font-style:normal;color:#8a93a0;font-size:11.5px;margin-left:3px;}
+/* `.cover .toc div` 是 flex + 下边线，按课视图里的 .sec/.sn/.sp/.st 都是 div，
+   上面已按行内文字重排，这里只保证不残留下边线（行线只画在 .sec 上） */
+
+/* 打印：封面只印当前选中的那套目录 */
+@media print{
+  .toc-switch{display:none;}
+  body.view-all .toc-sec{display:none;}
+  body.view-sec .toc-all{display:none;}
+  .toc-sec .st a{border-bottom:none;}
+}
+
+/* 打印：封面整体压紧，让 24 讲的册（四上）也能把目录 + 说明条 + 页脚收进一页。
+   屏幕样式不动，只改打印态——封面是纸件的第一页，翻页处断在说明块之前很难看。 */
+@media print{
+  .cover h1{font-size:27px;margin:3mm 0 2mm;}
+  .cover .sub{font-size:14.5px;}
+  .cover .rule{margin:3.4mm 0 2.4mm;}
+  .cover .toc{font-size:12.5px;}
+  .cover .toc div{padding:0.5px 0;}
+  .cover .toc .u{font-size:11.5px;}
+  .cover .note{font-size:11.5px;line-height:1.5;padding:2mm 3.4mm;margin-top:2.4mm;}
+  .cover .foot{font-size:11px;padding-top:2mm;}
+  .cover .toc.toc-sec .sec{padding:0.6px 0;}
+  .cover .toc.toc-sec .st a{font-size:11.5px;}
+}
+
+/* 顶部工具栏（页头 + 胶囊条）是 sticky、约 99px：从节页组卡带 ?v=sec#讲 跳进来时，
+   标题要落在条下面而不是被压住 */
+.lec{scroll-margin-top:106px;}
+
+/* 讲号列：「第二十四讲」5 个字比共享基线的 64px 宽，旧宽度会让文字压到讲名上。
+   放在文件末尾，屏幕与打印（12.5px）都吃到同一条。 */
+.cover .toc .n{width:70px;}
+
+</style>
+</head>
+<body class="mode-q no-ans">
+
+<div class="bar">
+  <span class="t">九年级上册 · 内容拓展</span>
+  <span class="sub" id="bar-sub">10 讲 · 练习纸（题 + 答案）· A4</span>
+  <span class="grow"></span>
+  <span class="modes" id="modes">
+    <label><input type="radio" name="mode" value="q" checked>练习纸</label>
+    <label><input type="radio" name="mode" value="n">随堂笔记</label>
+    <label><input type="radio" name="mode" value="b">两样都印</label>
+  </span>
+  <label><input type="checkbox" id="ans-toggle"> 连答案一起印</label>
+  <button type="button" id="btn-print">打印 / 存 PDF</button>
+  <div class="toc" id="toc"></div>
+</div>
+
+<div id="sheets"></div>
+
+<script id="data" type="application/json">{"book_id":"chn-g9a","subject":"chn","book_short":"九年级上册","source":{"name":"九年级上册语文 · 课文方法专题（按教材自编）"},"topics":[{"id":"addl-g9a-01","no":1,"title":"诗歌的意象与象征：一只鸟、四张邮票","star":3,"unit_cn":"一","anchor_note":"《我爱这土地》p8","sec_no":"1.3","sec_title":"我爱这土地","sec_pages":"第 8 页","points":["意象：物象＋情感，两样都要有","象征：一个意象贯穿全诗，指向更大的东西"],"notes":[{"name":"意象：物象＋情感，两样都要有","text":"意象不是单纯的物，而是被情感浸过的物。「邮票」本身是纸片，但在《乡愁》里它等于「小时候与母亲的距离」；「海峡」本是水，在那里它等于「与故土的隔绝」。判断一处是不是意象，看它是否承载了情感或意义；只是描写景物的，是物象，不是意象。","steps":["先把诗中的具体物列出来","再问每一样承载了什么情感或关系","能答出情感的那几样，才是意象"],"examples":["《乡愁》四节的意象按时间排：邮票（幼年）、船票（新婚）、坟墓（丧母）、海峡（离乡），越往后越不可跨越。"]},{"name":"象征：一个意象贯穿全诗，指向更大的东西","text":"象征是意象的升级版：一个物不只承载一次情感，而是整首诗都靠它，且它指向抽象的大概念。《我爱这土地》里那只鸟，不只指诗人自己，还指一切为这片土地歌唱、受苦、死去的人；「土地」也不只是一块地，是家园与民族。象征的判断标准：把它换成一个抽象词，全诗还成立。","steps":["找出贯穿全诗的核心意象","问它能不能换成一个抽象词（爱、家园、命运）","能换，且全诗意思不变，就是象征"],"examples":["「然后我死了，连羽毛也腐烂在土地里面」——鸟的死与腐烂，指向「献身」这个抽象概念。"]}],"goals":["能说清意象与象征的区别，并指出一首诗中意象被赋予的含义","能为一首诗找出意象群，并说明它们共同指向什么"],"trap":"两个易错：一是把意象当景物解释（「邮票就是一张邮票」），丢了情感层；二是把象征无限放大（把「土地」说成一切，答题要落到具体：家园、民族、苦难中的祖国）。另外《乡愁》的四节是并列递进，不是递退。","pre":"","later":"","printed":null,"drills":[{"q":"《乡愁》用了哪四个意象？各对应人生的哪个阶段？","a":"邮票（幼年、与母亲的距离）、船票（成年、与新婚妻子）、坟墓（后来、与亡母）、海峡（现在、与大陆故土）。","why":"意象随时序推进，距离越来越不可跨越。","lines":[]},{"q":"「为什么我的眼里常含泪水？因为我对这土地爱得深沉」在诗中起什么作用？","a":"以自问自答直抒胸臆，把前面鸟的歌唱与死收束到「爱」上，是全诗的情感落点。","why":"前面的意象是铺垫，这一句才是点题。","lines":[]},{"q":"《我爱这土地》中「鸟」的象征意义是什么？","a":"象征为这片土地歌唱、受苦、献身的诗人自己，也象征一切深爱祖国的人。","why":"象征要能换成抽象词（爱、献身），且全诗仍成立。","lines":[]},{"q":"意象与物象的区别是什么？","a":"物象是客观的物；意象是被情感浸过、承载了意义的物。判别看它有没有情感／意义层。","why":"「邮票」是物象，「邮票＝与母亲的距离」才是意象。","lines":[]},{"q":"「连羽毛也腐烂在土地里面」这句话表达了什么？","a":"死后也归于土地，表达彻底的归属与献身，比「我爱这土地」更沉。","why":"用具体的腐烂写抽象的爱。","lines":[]},{"q":"为一首诗找意象群时，要注意什么？","a":"看这些意象是否指向同一个方向（同一情感或同一主题），若方向一致，就构成意象群；不一致说明理解跑偏。","why":"意象群共同指向主题。","lines":[]}],"quiz":[{"q":"意象与物象的区别在于？","opts":["意象更美","意象承载了情感或意义","意象更长"],"a":1,"why":"情感层是分界。","lines":[]},{"q":"《乡愁》的四个意象按什么排列？","opts":["空间","人生时序","情感强弱"],"a":1,"why":"幼年—成年—后来—现在。","lines":[]},{"q":"判断象征的标准是？","opts":["出现次数多","能换成抽象词且全诗仍成立","作者说明过"],"a":1,"why":"象征指向抽象概念。","lines":[]},{"q":"《我爱这土地》的情感落点是哪一句？","opts":["假如我是一只鸟","为什么我的眼里常含泪水？因为我对这土地爱得深沉","连羽毛也腐烂在土地里面"],"a":1,"why":"自问自答收束全诗。","lines":[]}]},{"id":"addl-g9a-02","no":2,"title":"尝试创作：分行、断句与一首诗的节奏","star":3,"unit_cn":"一","anchor_note":"《尝试创作》p18","sec_no":"1.r3","sec_title":"尝试创作","sec_pages":"第 18–20 页","points":["分行不是切句，是控制停顿与重量","意象要具体：不写「思念」，写「旧信封」"],"notes":[{"name":"分行不是切句，是控制停顿与重量","text":"把一句话断开，读者会在断处停一下，那一停就把前后两个词压重了。「我看／一阵风／把麦子吹倒」——断在「看」后面，读者会跟着看。分行的三种常见用意：制造停顿、突出某个词、形成视觉上的长短节奏。检验法：把诗合成一段读，如果读起来完全一样，说明分行没起作用。","steps":["先写完整的一句，再把要突出的词单独断出来","读一遍，看断处是否让人停一下","把诗合成一段再读，比较差别"],"examples":["「雪落下来／落在瓦上／落在瓦缝里长出的草上」——三次「落」，分行让落的过程慢下来。"]},{"name":"意象要具体：不写「思念」，写「旧信封」","text":"初学写诗最容易写抽象词（孤独、思念、青春）。改法是换成能看见、能摸到的东西：思念可以是「抽屉里没寄出的旧信封」，孤独可以是「操场上最后一个走的影子」。三个具体意象就能撑起一首短诗，不必多。","steps":["先写下你要写的那种情绪","再列三样与它有关的实物（有颜色、有位置、有动作）","三样各写两行，最后一行点一下情绪"],"examples":["写「等待」：门口那把塑料凳／凳面上有一层灰／我用手指画了一个圈／又擦掉。"]}],"goals":["能说出分行断句在诗里的作用，并据此改一段散文为诗","能为一个情绪选三个具体意象，写成八行以内的小诗"],"trap":"两个坑：一是把散文切行（句子还是散文句，分行无用意）；二是意象太多太杂（一首八行诗塞十个意象，读者记不住）。另外押韵不是必须，硬押会伤意思。","pre":"","later":"","printed":null,"drills":[{"q":"诗的分行有哪三种常见用意？","a":"制造停顿、突出某个词、形成视觉上的长短节奏。","why":"分行是节奏手段，不是排版。","lines":[]},{"q":"把「我在窗前看见雪落在瓦缝里长出的草上」改成分行的三行，并说明断处的作用。","a":"示例：我在窗前／看见雪／落在瓦缝里长出的草上。「看见」后断，让读者的注意力跟着转向雪。","why":"断在动作处，视线才跟着走。","lines":[]},{"q":"把「我很思念外婆」改成三个具体意象。","a":"示例：灶台上那口铁锅、锅底一圈黑、她总用指甲刮一刮；还有窗台上晒着的橘皮。","why":"具体物承载情绪，比抽象词有力。","lines":[]},{"q":"检验分行是否有效的方法是什么？","a":"把诗合成一段读，若读起来与分行时一样，说明分行没起作用。","why":"分行要改变停顿与重量。","lines":[]},{"q":"写诗一定要押韵吗？","a":"不一定。现代诗可以押韵也可以不押，硬押常常伤意思；节奏与意象比韵脚重要。","why":"韵是手段之一，不是门槛。","lines":[]},{"q":"八行小诗里，意象数量多少合适？","a":"两到三个。多了就散，读者抓不住主线。","why":"少而具体，才立得住。","lines":[]}],"quiz":[{"q":"分行的主要作用是？","opts":["好看","控制停顿与重量、突出词","凑行数"],"a":1,"why":"分行属于节奏设计。","lines":[]},{"q":"写诗时最该避免的是？","opts":["用具体意象","堆抽象词","分行"],"a":1,"why":"抽象词不给画面。","lines":[]},{"q":"检验分行是否有效，可以？","opts":["数行数","合成一段读一遍比较","问别人喜不喜欢"],"a":1,"why":"合读无差别说明分行无效。","lines":[]},{"q":"八行小诗的意象数量宜为？","opts":["一到两个","两到三个","越多越好"],"a":1,"why":"少而具体。","lines":[]}]},{"id":"addl-g9a-03","no":3,"title":"驳论：先破后立，把对方的话摆到台面上","star":3,"unit_cn":"二","anchor_note":"《中国人失掉自信力了吗》p30","sec_no":"2.2","sec_title":"中国人失掉自信力了吗","sec_pages":"第 30–32 页","points":["三步：摆靶、拆靶、立自己的","驳论据与驳论点，用的是两种刀"],"notes":[{"name":"三步：摆靶、拆靶、立自己的","text":"第一步把对方的观点与论据原样摆出来，越清楚越好（有人说中国人失掉自信力了，依据是自夸地大物博、希望国联、求神拜佛）。第二步拆：这些依据恰恰说明他们只有「他信力」，没有自信力；而求神拜佛是「发展着自欺力」。第三步立：我们从古以来就有埋头苦干的人、拼命硬干的人、为民请命的人、舍身求法的人——这就是中国的脊梁。","steps":["先引对方观点（有人说……）","再列对方的论据，逐条问「这能推出结论吗」","最后给出自己的正面观点与依据"],"examples":["「有人说作业越多成绩越好。他们的依据是考前一天刷题能提分。但这只说明临时记忆有效，不能推出长期成绩——真正的依据应该是……」"]},{"name":"驳论据与驳论点，用的是两种刀","text":"驳论据：指出对方的事实不成立或不足以支撑结论（「求神拜佛」说明的是自欺，不是自信）。驳论点：直接指出结论错误（即使论据成立，结论也不对）。驳论证：指出论据与结论之间没有必然联系。三种里最有力的是驳论证，因为它不必否认事实，只否认推理。","steps":["先判断对方的毛病在哪一层：事实、结论、还是推理","事实有问题→驳论据；结论有问题→驳论点；推理断裂→驳论证","选最省力的一层下手"],"examples":["「他成绩好是因为聪明」——驳论证：成绩好也可能因为每天多做两套题，聪明不是唯一原因。"]}],"goals":["能说出驳论的三个步骤：摆靶子、驳论据/论点、正面立论","能区分「驳论点」与「驳论据」，并为一个观点写一段驳论"],"trap":"两个易错：一是没摆靶子就开骂（读者不知道你在驳谁）；二是偷换概念（对方说「自信力」，你驳「自尊心」，两回事）。另外《中国人失掉自信力了吗》里「他信力」「自欺力」是鲁迅自造的对比词，读时要认出这是讽刺。","pre":"","later":"","printed":null,"drills":[{"q":"驳论一般有哪三个步骤？","a":"摆出对方观点与论据（摆靶子）—逐层驳倒（拆靶）—正面立论。","why":"先破后立，才有说服力。","lines":[]},{"q":"《中国人失掉自信力了吗》中，鲁迅指出对方失掉的其实是什么？","a":"不是自信力，而是「他信力」（依赖国联、求神拜佛）；并且正在发展「自欺力」。","why":"换掉概念，靶子就拆了。","lines":[]},{"q":"「我们从古以来，就有埋头苦干的人，有拼命硬干的人，有为民请命的人，有舍身求法的人」这一句在文中起什么作用？","a":"正面立论：用四类人证明中国人从未失掉自信力，他们是「中国的脊梁」。","why":"驳完必须有立，文章才站得住。","lines":[]},{"q":"驳论据、驳论点、驳论证，三者有什么区别？","a":"驳论据否认对方的事实；驳论点否认对方的结论；驳论证指出论据推不出结论（推理断裂）。","why":"三层各有各的下手处。","lines":[]},{"q":"《谈骨气》的三个事例分别对应「骨气」的哪一面？","a":"文天祥（富贵不能淫）、穷人不受嗟来之食（贫贱不能移）、闻一多（威武不能屈）。","why":"三例对应孟子三句，是立论的骨架。","lines":[]},{"q":"为「手机让我们的注意力变差」写一句驳论（反驳它）。","a":"示例：手机确实打断注意力，但把注意力变差全归给它不成立——同一批学生在读书时的专注时间也在下降，说明还有别的因素。","why":"驳论证：指出归因不唯一。","lines":[]}],"quiz":[{"q":"驳论的第一步是？","opts":["直接立论","摆出对方观点与论据","举例"],"a":1,"why":"靶子不清，驳得再狠也没用。","lines":[]},{"q":"鲁迅说对方失掉的是？","opts":["自信力","他信力","骨气"],"a":1,"why":"换掉概念，靶子自倒。","lines":[]},{"q":"驳论证指的是？","opts":["否认事实","指出论据推不出结论","否认结论"],"a":1,"why":"攻的是推理链。","lines":[]},{"q":"《谈骨气》属于？","opts":["驳论","立论","说明"],"a":1,"why":"先立观点再用事例支撑。","lines":[]}]},{"id":"addl-g9a-04","no":4,"title":"观点要明确：一句话立论，全文围着它转","star":3,"unit_cn":"二","anchor_note":"《观点要明确》p43","sec_no":"2.r2","sec_title":"观点要明确","sec_pages":"第 43–45 页","points":["明确的观点有三个特征","结构：三段支撑＋一次让步"],"notes":[{"name":"明确的观点有三个特征","text":"一是判断句（是什么、该怎样、为什么），不是话题（关于网络）；二是有立场（可被反对），「有利有弊」不是立场；三是一句话说得完，超过一句说明还没想清。检验法：把观点读给同学听，如果他立刻能想出反驳的话，说明观点明确了。","steps":["先写话题，再写成判断句","检查是否有人会反对——没人反对，说明是废话","压到一句话，去掉「一方面……另一方面」"],"examples":["话题：网络。判断句：中学生上网的主要风险不是信息太少，而是注意力被切碎。"]},{"name":"结构：三段支撑＋一次让步","text":"明确观点后，用三段支撑：第一段讲「是什么」（界定问题），第二段讲「为什么」（原因与证据），第三段讲「怎么办」（具体做法）。中间插一次让步（「有人说……这话有一半道理，但……」），文章就显得讲理。结尾重申观点，不要换新话题。","steps":["是什么段：把观点里的关键词界定清楚","为什么段：给两个证据（数据、事例）","怎么办段：给可执行的做法","让步句放在第二段与第三段之间"],"examples":["「创造宣言」的结构就是把一句话拆成几个「处处/天天/人人」来证明，段段不离开这句。"]}],"goals":["能判断一句话是不是明确的观点，并把模糊话题改成判断句","能为一个观点排出「三段支撑＋一次让步」的结构"],"trap":"三个坑：观点模糊（有利有弊、值得深思）；观点太大（要谈整个教育）；观点与材料两张皮（说要练字，例子全在讲读书）。另外「我觉得」「我认为」用一次即可，满篇都是反而虚。","pre":"","later":"","printed":null,"drills":[{"q":"「网络有利有弊」为什么不算明确的观点？","a":"它把两种可能并列摆着，没有立场，读者无法据此判断你主张什么；没人能反对它，也就没有论证的必要。","why":"观点必须有立场、可被反对。","lines":[]},{"q":"把「关于校服」改成一个明确观点。","a":"示例：校服的意义不在统一好看，而在抹掉穿戴上的比较。","why":"判断句＋立场＋一句话。","lines":[]},{"q":"明确观点的三个特征是什么？","a":"是判断句、有立场（可被反对）、一句话说得完。","why":"三条都能自检。","lines":[]},{"q":"议论文里的「让步」句起什么作用？","a":"先承认对方合理处，再转折，显得讲理，也堵住读者心里的反驳。","why":"让步不是软弱，是策略。","lines":[]},{"q":"「我认为我觉得在我看来」连用三次有什么问题？","a":"语气虚、占字数，也显得不确定；观点句一次「我认为」足够，其余直接陈述。","why":"观点要硬，语气不必反复铺垫。","lines":[]},{"q":"观点与材料两张皮是什么表现？举例。","a":"观点是「要多练字」，材料却全在讲读书的好处，例子不支撑观点。改法：换例子，或改观点。","why":"材料必须落在观点上。","lines":[]}],"quiz":[{"q":"明确的观点应该是？","opts":["话题","有立场的判断句","两方面的并列"],"a":1,"why":"没立场就没论证。","lines":[]},{"q":"检验观点是否明确，可以？","opts":["数句子长短","看别人能否立刻反驳","看有没有引用"],"a":1,"why":"能反驳说明有立场。","lines":[]},{"q":"议论文中的让步句作用是？","opts":["示弱","承认合理处再转折，显得讲理","凑字数"],"a":1,"why":"让步是策略。","lines":[]},{"q":"「材料与观点两张皮」的改法是？","opts":["加长文章","换例子或改观点","多加形容词"],"a":1,"why":"材料必须支撑观点。","lines":[]}]},{"id":"addl-g9a-05","no":5,"title":"《岳阳楼记》：景、情、志三段推进","star":3,"unit_cn":"三","anchor_note":"《岳阳楼记》p50","sec_no":"3.1","sec_title":"岳阳楼记","sec_pages":"第 50–52 页","points":["三个领起词，划出三层景与情","末段翻案：不以物喜，不以己悲"],"notes":[{"name":"三个领起词，划出三层景与情","text":"「予观夫巴陵胜状」总写洞庭全景（衔远山、吞长江、浩浩汤汤）；「若夫霪雨霏霏」领起悲景（阴风怒号、浊浪排空、日星隐曜），引出「去国怀乡，忧谗畏讥」的悲情；「至若春和景明」领起喜景（波澜不惊、上下天光、一碧万顷），引出「心旷神怡，宠辱偕忘」的喜情。两个「若夫/至若」是对照的结构标记。","steps":["先标出所有领起词：予观夫、若夫、至若、嗟夫","看每段写的是景还是情，景与情是否对应","最后看「嗟夫」之后如何转折"],"examples":["「霪雨霏霏」段末落在「悲」，「春和景明」段末落在「喜」——景是引子，情是落点。"]},{"name":"末段翻案：不以物喜，不以己悲","text":"前两段把「迁客骚人」的悲喜写足，末段一句「予尝求古仁人之心，或异二者之为」把前面全翻了：古仁人不因外物与个人得失而悲喜，所以「先天下之忧而忧，后天下之乐而乐」。这是全文的志，也是范仲淹借作记表明的自我期许。结构上叫「翻案」——先把常情写透，再给出更高的境界。","steps":["先确认前两段的悲喜是「常人之情」","再找转折句「或异二者之为」","最后看新的标准是什么（不以物喜、不以己悲；先忧后乐）"],"examples":["写「登山」也可以这样翻案：先写登顶的快意与下山的失落，再写真正值得记的不是顶，是路上那一段喘息。"]}],"goals":["能说出全文四层结构，并指出「若夫」「至若」「嗟夫」三个领起词的作用","能翻译「不以物喜，不以己悲」「先天下之忧而忧，后天下之乐而乐」并说出其思想"],"trap":"「予观夫巴陵胜状」的胜状是胜景、好景色；「去国怀乡」的去国是离开国都；「宠辱偕忘」的偕是一起；「微斯人，吾谁与归」的微是没有（假如没有）；「或异二者之为」的为是表现、作为。","pre":"","later":"","printed":null,"drills":[{"q":"《岳阳楼记》的四层结构是什么？","a":"叙事（重修岳阳楼与作记缘由）—写景（洞庭全景）—抒情（悲、喜两段）—言志（不以物喜，不以己悲；先忧后乐）。","why":"由事入景，由景入情，由情入志。","lines":[]},{"q":"「若夫」「至若」在文中起什么作用？","a":"两个领起词分别引出悲景与喜景，形成对照结构，也标出段落层次。","why":"领起词是文言分层的外在标记。","lines":[]},{"q":"翻译「不以物喜，不以己悲」。","a":"不因外物的好坏和自己的得失而或喜或悲。","why":"「以」是因，「物」指外物境遇。","lines":[]},{"q":"「先天下之忧而忧，后天下之乐而乐」表达了什么思想？","a":"以天下为己任，忧在天下人之先，乐在天下人之后——把个人得失放在天下之后。","why":"这是全文的志，也是范仲淹的自期。","lines":[]},{"q":"「微斯人，吾谁与归」是什么意思？表达了什么？","a":"假如没有这样的人，我同谁一道呢？表达对古仁人的向往与自身的孤独自勉。","why":"「微」是没有（假如没有），不是微小。","lines":[]},{"q":"前两段把悲喜写足，末段却否定它们，这种写法叫什么？作用是什么？","a":"翻案（先立常情再翻出新境）。先让读者认同常人之情，再给出更高境界，落差使「先忧后乐」更有分量。","why":"翻案要靠前面的铺足。","lines":[]}],"quiz":[{"q":"「去国怀乡」的「去国」意思是？","opts":["离开国家","离开国都","到外国去"],"a":1,"why":"国指国都。","lines":[]},{"q":"「不以物喜」的「以」意思是？","opts":["用","因为","以为"],"a":1,"why":"因果之「因」。","lines":[]},{"q":"文中「若夫」「至若」引出的是？","opts":["两段叙事","悲景与喜景两段","两个人物"],"a":1,"why":"两段对照。","lines":[]},{"q":"「微斯人，吾谁与归」中的「微」意思是？","opts":["微小","假如没有","轻微"],"a":1,"why":"表假设的否定。","lines":[]}]},{"id":"addl-g9a-06","no":6,"title":"两座亭，两种看世界的方式","star":3,"unit_cn":"三","anchor_note":"《醉翁亭记》p53","sec_no":"3.2","sec_title":"醉翁亭记","sec_pages":"第 53–55 页","points":["醉翁之乐：在众乐之中","湖心之痴：在无人之处"],"notes":[{"name":"醉翁之乐：在众乐之中","text":"《醉翁亭记》通篇写「乐」：山水之乐、四时之乐、滁人游之乐、宾客宴之乐、禽鸟之乐，最后一层是「太守之乐其乐」——以别人的快乐为快乐。全文用了大量「也」字收句，读起来舒缓自得；「醉翁之意不在酒，在乎山水之间也」一句把「醉」解成「寄」，乐不在酒，在人。","steps":["先数「乐」字出现的段落，看乐分几层","再看每层的对象：山水、四时、百姓、宾客、禽鸟","最后看「太守之乐其乐」如何把前面全收住"],"examples":["「人知从太守游而乐，而不知太守之乐其乐也」——乐的最高层是「以他人之乐为乐」。"]},{"name":"湖心之痴：在无人之处","text":"《湖心亭看雪》只有百来字，写的是「独往」：大雪三日，湖中人鸟声俱绝，他偏要夜里划船去看。写景用极简的量词：长堤一痕、湖心亭一点、余舟一芥、舟中人两三粒——把大景缩成小点，人更小。结尾舟子说「莫说相公痴，更有痴似相公者」，一个「痴」字定了全篇。","steps":["先看时间与环境：大雪三日、是日更定（夜里）","再看写法：全用「一痕、一点、一芥、两三粒」这类极小的量词","最后看结尾的「痴」字如何点题"],"examples":["「天与云与山与水，上下一白」——三个「与」把天、云、山、水连成一片白，空间感立刻出来。"]}],"goals":["能说出两篇文章各自的「乐」与「痴」指什么，并比较两种情怀","能解释「醉翁之意不在酒」「雾凇沆砀」「惟长堤一痕」等句的意思与写法"],"trap":"「醉翁之意不在酒」的意是意趣、情趣，不是「意思」；「有亭翼然临于泉上者」的翼然是像鸟张开翅膀；「雾凇沆砀」指白气弥漫；「余强饮三大白而别」的白是酒杯（大白＝大杯）；「相公」是对士人的尊称。","pre":"","later":"","printed":null,"drills":[{"q":"《醉翁亭记》中「太守之乐其乐」是什么意思？","a":"太守以众人的快乐为自己的快乐（乐其乐：把他们的乐当作自己的乐）。","why":"这是全文「乐」的最高层。","lines":[]},{"q":"「醉翁之意不在酒，在乎山水之间也」中的「意」怎么讲？","a":"意趣、情趣——醉翁的情趣不在酒上，而在山水之间。","why":"「意」不是「意思」，是指寄情之处。","lines":[]},{"q":"《湖心亭看雪》用「一痕、一点、一芥、两三粒」写景，好处是什么？","a":"用极小的量词写极大的雪湖，天地之大与人之渺小同时出来，画面极简而清冷。","why":"小量词造出大空间。","lines":[]},{"q":"「莫说相公痴，更有痴似相公者」中「痴」指什么？","a":"指不顾寒冷、夜里独往看雪的执意与雅兴——一种超乎常情的癖好。","why":"痴是赞语，不是贬义。","lines":[]},{"q":"两篇文章的「乐」与「痴」有什么不同？","a":"《醉翁亭记》的乐在人群中，是与民同乐；《湖心亭看雪》的痴在无人处，是独与天地相对的清兴。","why":"一个向人，一个向己。","lines":[]},{"q":"「天与云与山与水，上下一白」连用三个「与」，效果是什么？","a":"把天、云、山、水连成一片，界限消融，读者眼前只剩一整个白，空间感与清寂感同时到位。","why":"连词在这里是造境手段。","lines":[]}],"quiz":[{"q":"「醉翁之意不在酒」的「意」意思是？","opts":["意思","意趣、情趣","意见"],"a":1,"why":"指寄情之处。","lines":[]},{"q":"《湖心亭看雪》的「痴」是？","opts":["贬义，说人傻","赞语，指超乎常情的雅兴","指喝醉"],"a":1,"why":"舟子的话带笑意与佩服。","lines":[]},{"q":"「一痕、一点、一芥、两三粒」的作用是？","opts":["写数量","以极小的量词写极大的雪湖，显人之渺小","凑字数"],"a":1,"why":"小量词造大空间。","lines":[]},{"q":"两篇的乐与痴分别指向？","opts":["都指向个人","一个向人群，一个向天地","都指向山水"],"a":1,"why":"同乐与独往，气质不同。","lines":[]}]},{"id":"addl-g9a-07","no":7,"title":"《故乡》：两组对比与一个结尾","star":3,"unit_cn":"四","anchor_note":"《故乡》p68","sec_no":"4.1","sec_title":"故乡","sec_pages":"第 68–77 页","points":["对比：同一个人，两个时候","结尾：希望不是现成的路"],"notes":[{"name":"对比：同一个人，两个时候","text":"少年闰土：紫色的圆脸、项带银圈、手捏钢叉、能讲雪地捕鸟与海边拾贝；中年闰土：脸色灰黄、皱纹、肿得通红的眼睛、手像松树皮、开口叫「老爷」。同一个人的两副样子，不用一句议论，生活如何把人磨平就写出来了。杨二嫂也一样：从前是「豆腐西施」，如今是细脚伶仃的圆规、顺手拿走手套。","steps":["先列出对比的对象与两个时间点","再看每个时间点的外貌、语言、动作各是什么","最后问：这些变化说明了什么（生活、等级、人心的隔膜）"],"examples":["「他站住了，脸上现出欢喜和凄凉的神情；动着嘴唇，却没有作声。他的态度终于恭敬起来了，分明的叫道：‘老爷！……’」——一声「老爷」写出隔膜。"]},{"name":"结尾：希望不是现成的路","text":"「希望是本无所谓有，无所谓无的。这正如地上的路；其实地上本没有路，走的人多了，也便成了路。」意思是：希望不会凭空存在，要靠人一步步走出来；不行动，希望就等于没有。这一句把前面的沉重转成一点向前的力量，但并没有给出光明的结论——路是「走」出来的，不是许诺的。","steps":["先看前半句：希望本身无所谓有或无","再看比喻：路是人走出来的","最后落到行动：希望要靠做，不靠等"],"examples":["同样的意思可以用在「成绩」上：进步本来没有，练的人多了、练的日子久了，也便有了。"]}],"goals":["能列出文中三组对比，并说出每组对比的作用","能解释结尾「希望是本无所谓有，无所谓无的……也便成了路」的含义"],"trap":"三个易错：一是把「我」当鲁迅本人（小说叙述者不等于作者）；二是把结尾读成「未来一定美好」（原文只给了「走」这个条件）；三是忽略杨二嫂这条线（她与闰土一富一贫，共同构成故乡的衰落）。","pre":"","later":"","printed":null,"drills":[{"q":"文中写了哪三组主要对比？","a":"少年闰土与中年闰土；从前的「豆腐西施」与如今的杨二嫂；记忆中的故乡与眼前的故乡。","why":"对比是本文的结构主干。","lines":[]},{"q":"中年闰土叫「我」「老爷」，这一声说明了什么？","a":"说明等级观念与生活重压已经隔开了两个人，童年的亲密不再；也写出「我」的悲哀。","why":"一声称呼就是一道墙。","lines":[]},{"q":"结尾「走的人多了，也便成了路」是什么意思？","a":"希望不会现成存在，要靠人一步步实践出来；不行动，希望就等于没有。","why":"结尾给的是条件，不是许诺。","lines":[]},{"q":"杨二嫂这个人物有什么作用？","a":"她与闰土一贫一刁，共同写出故乡的衰落与人心的变形；也让「我」的失望更具体。","why":"两条人物线互为补充。","lines":[]},{"q":"小说的「我」和作者鲁迅是同一个人吗？","a":"不等同。小说里的「我」是叙述者，取材于作者经历但经过虚构与重组。","why":"读小说要分清叙述者与作者。","lines":[]},{"q":"写一段「同一个人两个时候」的对比，三句以内。","a":"示例：小学时他跑得快，鞋带总散；去年在街口遇见，他骑着电动车，鞋是新的，人没抬头。","why":"两副样子并置，变化自己显形。","lines":[]}],"quiz":[{"q":"《故乡》的结构主干是？","opts":["时间顺序","对比","插叙"],"a":1,"why":"人物与景物前后对照。","lines":[]},{"q":"中年闰土叫「老爷」说明？","opts":["他很有礼貌","等级与生活隔开了两人","他忘了童年"],"a":1,"why":"称呼即隔膜。","lines":[]},{"q":"结尾「路」的比喻强调？","opts":["未来一定美好","希望要靠人走出来","路很难走"],"a":1,"why":"给的是条件。","lines":[]},{"q":"小说中的「我」与作者的关系是？","opts":["同一人","叙述者，取材但经虚构","毫无关系"],"a":1,"why":"叙述者≠作者。","lines":[]}]},{"id":"addl-g9a-08","no":8,"title":"学写小小说：一个转折、一个细节、一个结尾","star":3,"unit_cn":"四","anchor_note":"《学写小小说》p105","sec_no":"4.r2","sec_title":"学写小小说","sec_pages":"第 105–107 页","points":["转折要「意料之外、情理之中」","结尾要留白，不要解释"],"notes":[{"name":"转折要「意料之外、情理之中」","text":"《我的叔叔于勒》前半把于勒写成全家的希望（有钱、要回来），后半在船上认出他是个卖牡蛎的穷老人。转折之所以成立，是因为前文早埋了伏笔：家里穷、于勒曾被送走、父亲对他的态度随信件变化。没有伏笔的转折是硬拐弯。","steps":["先定转折点（谁在什么时候发现什么）","再往前找两个伏笔（细节或对话）","检查：读者回头看能否找到线索"],"examples":["写「竞赛」：一直以为对手是隔壁班的学霸，最后一刻发现报名表上写的是自己的名字。"]},{"name":"结尾要留白，不要解释","text":"《我的叔叔于勒》结尾，一家人改乘另一条船回来，此后再没见过于勒。没有一句议论，读者自己知道那个家庭的选择有多冷。小小说结尾最忌总结（「这件事让我明白……」）；把最后一笔停在一个动作或一个物件上，余味最长。","steps":["删掉结尾所有解释与感慨","换成一个动作、一个物件、一句对话","确认读者能否自己读出意思"],"examples":["「他把那半截铅笔放回原处，笔尖朝着自己。」——不解释，但关系与心情都在里面。"]}],"goals":["能说出小小说「转折—细节—结尾」三要素，并指出范文的转折位置","能设计一个「意料之外、情理之中」的转折，并用一个细节伏笔铺垫"],"trap":"三个坑：转折无伏笔（硬拐）；细节太满（一千字塞十件事）；结尾急于解释（把读者当不懂）。另外小小说的人物不宜多，三四个足够。","pre":"","later":"","printed":null,"drills":[{"q":"小小说一般靠哪三样立住？","a":"一个转折、一个关键细节（伏笔）、一个留白的结尾。","why":"短篇靠结构经济。","lines":[]},{"q":"《我的叔叔于勒》的转折点在哪？前文有哪些伏笔？","a":"转折在船上认出卖牡蛎的老人就是于勒。伏笔：家境拮据、于勒曾被送去美洲、父亲读信时的态度变化。","why":"转折要能回看找到线索。","lines":[]},{"q":"小说结尾为什么不宜加议论？","a":"议论会把读者的判断抢走，余味尽失；把最后一笔落在动作或物件上，读者自己会读出意思。","why":"留白比总结有力。","lines":[]},{"q":"为「意外的重逢」设计一个转折，并给一个伏笔。","a":"示例：转折——多年不见的同学在旧书店遇见，他已是店主；伏笔——书页里夹着当年我们共用的那张借书卡。","why":"伏笔放在前文，转折才不硬。","lines":[]},{"q":"一千字的小小说，人物几位合适？","a":"三到四位。多了没篇幅展开，读者也记不住。","why":"短篇要经济。","lines":[]},{"q":"为上面的故事写一句留白式结尾。","a":"示例：他把借书卡翻过来，背面是我的名字，日期是十年前的今天。","why":"用物件收尾，不解释。","lines":[]}],"quiz":[{"q":"小小说转折成立的前提是？","opts":["越突然越好","前文有伏笔，情理之中","字数够长"],"a":1,"why":"无伏笔即硬拐。","lines":[]},{"q":"小小说结尾最好？","opts":["总结道理","留白，落在动作或物件上","抒情"],"a":1,"why":"留白有余味。","lines":[]},{"q":"《我的叔叔于勒》的结构是？","opts":["盼—遇—避","起—承—转","回忆—现实—回忆"],"a":0,"why":"希望—认出—躲避。","lines":[]},{"q":"小小说人物数量宜？","opts":["越多越好","三到四位","一位"],"a":1,"why":"短篇要经济。","lines":[]}]},{"id":"addl-g9a-09","no":9,"title":"《怀疑与学问》：两层论证与引用的接法","star":3,"unit_cn":"五","anchor_note":"《怀疑与学问》p115","sec_no":"5.2","sec_title":"怀疑与学问","sec_pages":"第 115–117 页","points":["两层论证：消极与积极","引用要「接得住」：名言之后必须有一句自己的话"],"notes":[{"name":"两层论证：消极与积极","text":"本文的第二层分法很值得学：怀疑在消极方面能「辨伪去妄」（不被传说与书本骗），在积极方面能「建设新学说、启迪新发明」（因为有疑才去研究）。两层不重复，一层管「破」，一层管「立」。写议论时也可以用这种分法：一件事的坏处与好处、防守与进攻、短期与长期。","steps":["先找中心论点（学者先要会疑）","再看分论点有几层，各管什么","检查两层是否重复，能否合并"],"examples":["「阅读」也可以这样分层：消极方面不被劣质信息带偏，积极方面借别人的经验扩大自己的世界。"]},{"name":"引用要「接得住」：名言之后必须有一句自己的话","text":"文中有两处引用：「尽信书则不如无书」（孟子）与笛卡儿「我怀疑，所以我存在」式的怀疑论。引用之后，作者都紧跟一句解释，把名言接到自己的论点上。学生常犯的毛病是引完就走，读者不知道引它干什么。规则：引用一句，解释一句。","steps":["选一句与论点直接相关的名言","引完立刻用一句话解释它在本文里的意思","再补一个例子或一层推理"],"examples":["引「尽信书则不如无书」，接一句：「意思是不加判断地信书，比不读书更坏。」"]}],"goals":["能复述本文的论点与两层论证，并说出引用的两处名言各证明什么","能为一篇议论文排出「层进式」的三段结构（是什么—为什么—怎么办）"],"trap":"两个易错：一是把「怀疑」理解成「怀疑一切、不信任何东西」（文中指向的是有根据的质疑）；二是引用堆砌（一段引三句名言，没有自己的话），论证反而空。","pre":"","later":"","printed":null,"drills":[{"q":"《怀疑与学问》的中心论点是什么？","a":"学者先要会疑（做学问首先要善于怀疑）。","why":"开篇即立，全篇围绕它。","lines":[]},{"q":"文中把怀疑的作用分成哪两层？","a":"消极方面：辨伪去妄，不被传说与书本蒙蔽；积极方面：建设新学说、启迪新发明。","why":"一层管破，一层管立。","lines":[]},{"q":"「尽信书则不如无书」是谁说的？在文中证明什么？","a":"孟子。证明不加判断地迷信书本，比不读书更坏，所以要怀疑。","why":"引用后紧跟解释，才接得上论点。","lines":[]},{"q":"引用名言之后必须做什么？","a":"用一句话解释它在本文里的意思，把它接到自己的论点上，必要时再补例子。","why":"引完就走，读者不知所指。","lines":[]},{"q":"「层进式」结构一般按什么顺序？","a":"是什么（界定）—为什么（原因与证据）—怎么办（做法），层层深入。","why":"层进比并列更有推进感。","lines":[]},{"q":"「怀疑一切」与本文主张的怀疑有什么不同？","a":"本文主张有根据的质疑（以事实与推理为依据）；「怀疑一切」是无根据的否定，连依据也否定，无法做学问。","why":"怀疑要有依据。","lines":[]}],"quiz":[{"q":"本文的中心论点是？","opts":["读书无用","学者先要会疑","怀疑一切"],"a":1,"why":"开篇立论。","lines":[]},{"q":"怀疑的「积极方面」指？","opts":["辨伪去妄","建设新学说、启迪新发明","不信任何人"],"a":1,"why":"消极破，积极立。","lines":[]},{"q":"引用名言后应该？","opts":["直接结束","用一句话解释并接到论点上","再引三句"],"a":1,"why":"引用要接得住。","lines":[]},{"q":"层进式结构的一般顺序是？","opts":["是什么—为什么—怎么办","总—分—总","正—反—合"],"a":0,"why":"层层深入。","lines":[]}]},{"id":"addl-g9a-10","no":10,"title":"论证要合理：论据与论点必须对得上","star":3,"unit_cn":"五","anchor_note":"《论证要合理》p127","sec_no":"5.r2","sec_title":"论证要合理","sec_pages":"第 127–129 页","points":["论据匹配：例子必须落在论点的关键词上","三类常见推理错误"],"notes":[{"name":"论据匹配：例子必须落在论点的关键词上","text":"论点是「坚持比天赋重要」，例子就该是「练了很久才成功」的事；如果例子是「他一次就做成」，那就支持了反面。检验法：把论点与例子并排写，问一句「这个例子证明的是不是这句论点」。答不上就换例子。","steps":["圈出论点里的关键词（坚持、比、天赋）","给例子标出它证明的点","两点不一致就换例子，不要硬凑"],"examples":["论点「读书要有选择」，例子「他读了三百本小说，作文还是差」——这个例子其实证明「读得多未必有用」，需调整表述才接得上。"]},{"name":"三类常见推理错误","text":"以偏概全：用一两个例子推出全部（我班两个同学这样，所以全校都这样）。因果倒置：把结果当原因（成绩好所以他努力——也许是因为努力才成绩好）。类比不当：拿不可比的两件事类比（管理班级像管理公司）。三种错误都能用一句话点破：样本够不够、因果对不对、两者可比不可比。","steps":["先看样本：几个例子，能否代表整体","再看因果：谁是因、谁是果，有没有第三因素","最后看类比：两者在关键点上是否相同"],"examples":["「他每天背书所以成绩好」可能是因果倒置：也许是因为成绩好、有信心，才愿意每天背。"]}],"goals":["能判断一个论据是否支持给定论点，并说明理由","能指出「以偏概全、因果倒置、类比不当」三类常见推理错误"],"trap":"两个易错：一是论据太多太杂（一段三个例子各一句，反而没有一个站得住）；二是用「名人名言」代替推理（名言只是论据，还要说明它为什么支持你的论点）。","pre":"","later":"","printed":null,"drills":[{"q":"判断论据是否支持论点，最快的检验是什么？","a":"把论点与例子并排，问「这个例子证明的是不是这句论点」；不一致就换例子。","why":"关键词要对得上。","lines":[]},{"q":"「我班两个同学沉迷手机成绩下降，所以全校学生都该禁用手机」犯了什么错误？","a":"以偏概全：样本只有两个人，推不出全校结论。","why":"样本不足，结论过宽。","lines":[]},{"q":"「他成绩好，所以他一定很努力」可能有什么问题？","a":"可能因果倒置：也许努力是因、成绩是果；也可能有第三因素（基础好、方法对）。","why":"因果方向要核实。","lines":[]},{"q":"「管理班级就像管理公司」这个类比有什么问题？","a":"类比不当：班级与公司在目标、成员关系、激励方式上关键点不同，不能直接类推。","why":"类比要在关键点上可比。","lines":[]},{"q":"论点是「预习能提高听课效率」，请给一个匹配的论据。","a":"示例：同一节课，课前看过课本的同学能直接跟上老师的推导，没看的同学前半节还在认名词。","why":"例子要落在「提高效率」上，且可比。","lines":[]},{"q":"引用名言之后还差一步什么？","a":"说明这句名言为什么支持你的论点（解释＋接续），否则名言只是装饰。","why":"名言是论据，不是论证。","lines":[]}],"quiz":[{"q":"论据匹配的核心是？","opts":["例子够新奇","例子证明的点与论点一致","例子够长"],"a":1,"why":"关键词要对上。","lines":[]},{"q":"「两个同学这样，所以全校都这样」属于？","opts":["以偏概全","因果倒置","类比不当"],"a":0,"why":"样本不足。","lines":[]},{"q":"「管理班级像管理公司」属于？","opts":["以偏概全","因果倒置","类比不当"],"a":2,"why":"关键点不可比。","lines":[]},{"q":"引用名言后必须？","opts":["直接结束","解释它为何支持论点","再引一句"],"a":1,"why":"名言是论据，要接论证。","lines":[]}]}]}</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var CN1 = ['','一','二','三','四','五','六','七','八','九'];
+  // 讲号中文：1—99（24 讲、40 讲都能对上，不会出现 undefined）
+  function cn(n){
+    n = n | 0;
+    if (n <= 0) return String(n);
+    if (n < 10) return CN1[n];
+    if (n === 10) return '十';
+    if (n < 20) return '十' + CN1[n - 10];
+    var t = Math.floor(n / 10), r = n % 10;
+    return CN1[t] + '十' + (r ? CN1[r] : '');
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function stars(n){ n = Math.max(0, Math.min(5, n|0)); return '★'.repeat(n) + '☆'.repeat(5 - n); }
+  function el(tag, cls, html){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function tz(n){
+    /* 一格 13mm，一行 12 格。答案长过 12 格就自动多给一行（最多两行），
+       低年级最长的那道「一片片叶子从树上落下来」正好两行写完。 */
+    var rows = Math.min(2, Math.max(1, Math.ceil((n || 0) / 12)));
+    var box = el('div', 'tz-box');
+    for (var r = 0; r < rows; r++) {
+      var d = el('div', 'tz');
+      for (var i = 0; i < 12; i++) d.appendChild(el('i'));
+      box.appendChild(d);
+    }
+    return box;
+  }
+  /* 答题区：语文给田字格（写字要占格），数学给一个答题框（列竖式、写算式都够） */
+  function ansArea(expect){
+    if (D.subject === 'math') return el('div', 'line-ans');
+    return tz((expect || '').length);
+  }
+
+  var host = document.getElementById('sheets');
+
+  /* 封面 */
+  var cover = el('div', 'sheet cover');
+  cover.appendChild(el('div', 'kicker', '内容拓展 · 选修（非课本内容）'));
+  cover.appendChild(el('h1', null, esc(D.book_short) + '<br><span id="cover-kind">通关练习纸</span>'));
+  cover.appendChild(el('div', 'sub', '<span id="cover-sub">共 ' + D.topics.length + ' 讲 · 每讲一份题、一份答案 · A4 双面打印即可装订</span>'));
+  cover.appendChild(el('div', 'rule'));
+  /* 目录两种看法：按讲（全量）＝一讲一行；按课＝一节一行，讲挂在自己那篇课文后面。
+     分节信息由 build_addl_print.py 按「讲的首个 anchor 教材页落在哪一节」算好（语文才有）。 */
+  var bySec = [];
+  if (D.topics.some(function(t){ return t.sec_title || t.sec_no; })) {
+    var idx = {}, looseKey = null;
+    D.topics.forEach(function(t){
+      var k = (t.sec_no || '') + '\u0001' + (t.sec_title || '');
+      if (!idx[k]) { idx[k] = { no: t.sec_no || null, title: t.sec_title || null, pages: t.sec_pages || null, items: [] }; bySec.push(idx[k]); }
+      if (!t.sec_no && !t.sec_title) looseKey = k;
+      idx[k].items.push(t);
+    });
+    /* 没落上教材页的讲（四年级上册第五讲）单独排到最后，组名固定 */
+    if (looseKey) {
+      var gl = idx[looseKey], at = bySec.indexOf(gl);
+      if (at >= 0) bySec.splice(at, 1);
+      gl.no = null; gl.title = '未挂课文'; gl.pages = null;
+      bySec.push(gl);
+    }
+    /* 按课视图按教材页顺序排（首讲顺序不等于教材顺序），没落页的组留在最后 */
+    var pnum = function(g){ var m = /(\d+)/.exec(g.pages || ''); return m ? parseInt(m[1], 10) : 99999; };
+    bySec.sort(function(a, b){ var d = pnum(a) - pnum(b); return d || 0; });
+  }
+
+  var tocHead = el('div', 'toc-head');
+  tocHead.appendChild(el('div', 'toc-t', '目录 · 共 ' + D.topics.length + ' 讲'
+    + (bySec.length ? ' · ' + bySec.length + ' 节' : '')));
+  var swBox = null;
+  if (bySec.length) {
+    swBox = el('div', 'toc-switch');
+    [['all', '按讲（全量）'], ['sec', '按课']].forEach(function(p){
+      var b = el('button', null, p[1]);
+      b.type = 'button';
+      b.setAttribute('data-view', p[0]);
+      b.addEventListener('click', function(){ setView(p[0]); });
+      swBox.appendChild(b);
+    });
+    tocHead.appendChild(swBox);
+    cover.appendChild(tocHead);   /* 没有分节数据（数学册）就不插这一行，页面与原来一致 */
+  }
+
+  var tocAll = el('div', 'toc toc-all');
+  D.topics.forEach(function(t){
+    var row = el('div');
+    row.appendChild(el('div', 'n', '第' + cn(t.no) + '讲'));
+    row.appendChild(el('div', null, esc(t.title)));
+    if (t.unit_cn) row.appendChild(el('div', 'u', '第' + t.unit_cn + '单元'));
+    else row.appendChild(el('div', 'u a', '教材无此单元'));
+    if (t.anchor_note) row.appendChild(el('div', 'u a', esc(t.anchor_note)));
+    row.appendChild(el('div', 's', stars(t.star)));
+    tocAll.appendChild(row);
+  });
+  cover.appendChild(tocAll);
+
+  var tocSec = null;
+  if (bySec.length) {
+    tocSec = el('div', 'toc toc-sec');
+    bySec.forEach(function(g){
+      var row = el('div', 'sec');
+      row.appendChild(el('div', 'sn', esc(g.no ? (g.no + ' ' + (g.title || '')) : g.title)));
+      if (g.pages) row.appendChild(el('div', 'sp', esc(g.pages)));
+      var st = el('div', 'st');
+      g.items.forEach(function(t, i){
+        if (i) st.appendChild(el('span', 'dot', '·'));
+        var a = el('a');
+        a.href = '#' + t.id;
+        a.innerHTML = '<span class="sn2">第' + cn(t.no) + '讲</span> ' + esc(t.title);
+        st.appendChild(a);
+      });
+      row.appendChild(st);
+      tocSec.appendChild(row);
+    });
+    cover.appendChild(tocSec);
+  }
+  cover.appendChild(el('div', 'note',
+    '<b>这些不是教材内容。</b>方法整理自' + esc(D.source.name) + '；<b>题、答案、方法页的表述都是本项目自己编的</b>，讲义原卷没有搬进来。'
+    + '<br><b>默认不印答案</b>：先把题给孩子写，写完勾上「连答案一起印」再印一遍对答案。'
+    + '<br>要连方法一起印，上面切到「随堂笔记」或「两样都印」；答错的题回册页那一讲的「练一练」再判一次，会进错题本。'));
+  cover.appendChild(el('div', 'foot',
+    '对应册页：' + esc(D.book_short) + ' → 左栏「内容拓展 · 选修（非课本内容）」　·　不计课时、不进检索、不进首页计数'));
+  host.appendChild(cover);
+
+  /* 每讲：随堂笔记页（方法）→ 题页 → 答案页 */
+  D.topics.forEach(function(t, idx){
+    var lec = el('div', 'lec' + (idx === 0 ? ' first' : ''));
+    lec.id = t.id;
+
+    /* ---------- 随堂笔记页 ---------- */
+    var note = el('div', 'sheet note-sheet');
+    note.appendChild(el('div', 'kicker2', '内容拓展 · 选修（非课本内容） · 随堂笔记'));
+    var nh = el('div', 'lec-head');
+    nh.appendChild(el('span', 'no', '第' + cn(t.no) + '讲'));
+    nh.appendChild(el('h2', null, esc(t.title)));
+    nh.appendChild(el('span', 'star', stars(t.star)));
+    note.appendChild(nh);
+
+    var nmeta = [];
+    nmeta.push(t.unit_cn
+      ? ('对应教材：第' + t.unit_cn + '单元' + (t.anchor_note ? ' · ' + t.anchor_note : ''))
+      : '对应教材：—（教材没有对应单元）');
+    if (t.printed) nmeta.push('讲义 p' + t.printed);
+    nmeta.push('难度 ' + t.star + ' / 5');
+    note.appendChild(el('p', 'meta', esc(nmeta.join(' · '))));
+
+    if (t.goals && t.goals.length) {
+      var g = el('div', 'note-sec');
+      g.appendChild(el('h4', null, '这一讲要做到'));
+      var gol = el('ol');
+      t.goals.forEach(function(x){ gol.appendChild(el('li', null, esc(x))); });
+      g.appendChild(gol);
+      note.appendChild(g);
+    }
+
+    if (t.notes && t.notes.length) {
+      var ms = el('div', 'note-sec');
+      ms.appendChild(el('h4', null, '方法 · ' + t.notes.length + ' 条 · 讲的是「怎么做」'));
+      t.notes.forEach(function(p){
+        var box = el('div', 'note-point');
+        if (p.name) box.appendChild(el('div', 'pn', esc(p.name)));
+        if (p.text) box.appendChild(el('div', 'pt', esc(p.text)));
+        if (p.steps && p.steps.length) {
+          var ol = el('ol');
+          p.steps.forEach(function(st){ ol.appendChild(el('li', null, esc(st))); });
+          box.appendChild(ol);
+        }
+        if (p.examples && p.examples.length) {
+          p.examples.forEach(function(ex){
+            box.appendChild(el('div', 'ex', '例：' + esc(ex)));
+          });
+        }
+        ms.appendChild(box);
+      });
+      note.appendChild(ms);
+    }
+
+    if (t.trap) {
+      note.appendChild(el('div', 'note-trap', '<b>容易错的地方　</b>' + esc(t.trap)));
+    }
+
+    var jumps = [];
+    if (t.pre) jumps.push('往前面学：' + t.pre);
+    if (t.later) jumps.push('往后面学：' + t.later);
+    if (jumps.length) note.appendChild(el('p', 'note-jump', esc(jumps.join('　·　'))));
+
+    var mn = el('div', 'my-notes');
+    mn.appendChild(el('div', 'mn-t', '我的笔记（课堂上记在这里）'));
+    note.appendChild(mn);
+
+    var nf = el('div', 'foot-line');
+    nf.appendChild(el('span', null, esc(D.book_short) + ' · 内容拓展 · 第' + cn(t.no) + '讲 随堂笔记'));
+    nf.appendChild(el('span', null, '姓名／日期：＿＿＿＿＿＿'));
+    note.appendChild(nf);
+
+    lec.appendChild(note);
+
+    /* ---------- 题页 ---------- */
+    var qs = el('div', 'sheet q-sheet');
+    var head = el('div', 'lec-head');
+    head.appendChild(el('span', 'no', '第' + cn(t.no) + '讲'));
+    head.appendChild(el('h2', null, esc(t.title)));
+    head.appendChild(el('span', 'star', stars(t.star)));
+    qs.appendChild(head);
+
+    var meta = [];
+    if (t.unit_cn) meta.push('对应教材：第' + t.unit_cn + '单元' + (t.anchor_note ? ' · ' + t.anchor_note : ''));
+    else meta.push('对应教材：—（教材没有对应单元）');
+    meta.push('难度 ' + t.star + ' / 5');
+    meta.push('题 ' + (t.drills.length + t.quiz.length) + ' 道');
+    qs.appendChild(el('p', 'meta', esc(meta.join(' · '))));
+
+    if (t.points && t.points.length) {
+      qs.appendChild(el('div', 'method', '<b>方法提醒：</b>' + t.points.map(function(p){ return esc(p); }).join(' · ')));
+    }
+
+    /* 一、写一写（drills）：语文是写字、加标点；数学是算一算 */
+    qs.appendChild(el('div', 'part', D.subject === 'math' ? '一、算一算' : '一、写一写'));
+    t.drills.forEach(function(d, i){
+      var it = el('div', 'item');
+      var q = el('div', 'q');
+      q.appendChild(el('span', 'n', (i + 1) + '.'));
+      var body = el('div', null, esc(d.q));
+      if (d.lines && d.lines.length) {
+        var ps = el('div', 'passage');
+        d.lines.forEach(function(l){ ps.appendChild(el('div', null, esc(l))); });
+        body.appendChild(ps);
+      }
+      q.appendChild(body);
+      it.appendChild(q);
+      it.appendChild(ansArea(d.a));
+      qs.appendChild(it);
+    });
+
+    /* 二、选一选（quiz） */
+    if (t.quiz && t.quiz.length) {
+      qs.appendChild(el('div', 'part', '二、选一选（把对的圈起来）'));
+      t.quiz.forEach(function(qq, i){
+        var it = el('div', 'item');
+        var q = el('div', 'q');
+        q.appendChild(el('span', 'n', (i + 1) + '.'));
+        var body = el('div', null, esc(qq.q));
+        if (qq.lines && qq.lines.length) {
+          var ps = el('div', 'passage');
+          qq.lines.forEach(function(l){ ps.appendChild(el('div', null, esc(l))); });
+          body.appendChild(ps);
+        }
+        q.appendChild(body);
+        it.appendChild(q);
+        if (qq.opts && qq.opts.length) {
+          var opts = el('div', 'opts');
+          qq.opts.forEach(function(o, k){
+            var sp = el('span');
+            sp.appendChild(el('b', null, 'ABCD'[k]));
+            sp.appendChild(el('em'));
+            sp.appendChild(document.createTextNode(esc(o)));
+            opts.appendChild(sp);
+          });
+          it.appendChild(opts);
+        }
+        qs.appendChild(it);
+      });
+    }
+
+    var fl = el('div', 'foot-line');
+    fl.appendChild(el('span', null, esc(D.book_short) + ' · 内容拓展 · 第' + cn(t.no) + '讲 ' + esc(t.title)));
+    fl.appendChild(el('span', null, '姓名／日期：＿＿＿＿＿＿'));
+    qs.appendChild(fl);
+
+    lec.appendChild(qs);
+
+    /* ---------- 答案页 ---------- */
+    var ans = el('div', 'sheet ans');
+    ans.appendChild(el('h3', null, '第' + cn(t.no) + '讲　' + esc(t.title) + '　参考答案'));
+    var ol = el('ol');
+    t.drills.forEach(function(d){
+      var li = el('li');
+      li.appendChild(el('b', null, esc(d.a)));
+      if (d.why) li.appendChild(el('span', null, '　' + esc(d.why)));
+      ol.appendChild(li);
+    });
+    t.quiz.forEach(function(qq){
+      var li = el('li');
+      var letter = qq.opts ? ('ABCD'[qq.a] || '') : '';
+      li.appendChild(el('b', null, letter + '　' + esc(qq.opts ? qq.opts[qq.a] : '')));
+      if (qq.why) li.appendChild(el('span', null, '　' + esc(qq.why)));
+      ol.appendChild(li);
+    });
+    ans.appendChild(ol);
+    var af = el('div', 'foot-line');
+    af.appendChild(el('span', null, '答案与题目同为本项目自编，供家长核对'));
+    af.appendChild(el('span', null, esc(D.book_short)));
+    ans.appendChild(af);
+
+    lec.appendChild(ans);
+    host.appendChild(lec);
+  });
+
+  /* 方法页一讲必须只占一页：内容偏多的讲自动收紧字号（d1/d2），只影响那一讲。
+     打印可用高 267mm ≈ 1005px，量的是"内容本身有多高"，与纸张 min-height 无关。 */
+  var NOTE_LIMIT = 1000;
+  function contentH(note){
+    note.classList.add('measuring');
+    var s = 0;
+    for (var i = 0; i < note.children.length; i++) {
+      var c = note.children[i], cs = getComputedStyle(c);
+      s += c.getBoundingClientRect().height + parseFloat(cs.marginTop||0) + parseFloat(cs.marginBottom||0);
+    }
+    note.classList.remove('measuring');
+    return s;
+  }
+  var tightened = 0;
+  /* 测量前先临时切到"都显示"，否则默认 mode-q 会把方法页 display:none，量出来全是 0 */
+  var _savedBody = document.body.className;
+  document.body.classList.remove('mode-q', 'mode-n');
+  document.body.classList.add('mode-b');
+  Array.prototype.forEach.call(document.querySelectorAll('.note-sheet'), function(n){
+    if (contentH(n) <= NOTE_LIMIT) return;
+    n.classList.add('d1');
+    if (contentH(n) <= NOTE_LIMIT) { tightened++; return; }
+    n.classList.add('d2');
+    if (contentH(n) <= NOTE_LIMIT) { tightened++; return; }
+    n.classList.add('d3');
+    tightened++;
+  });
+  document.body.className = _savedBody;
+  window.__addlNoteFit = { tightened: tightened, total: document.querySelectorAll('.note-sheet').length };
+
+  /* 题页只处理「本来能一页、只差一点」的讲（超出不超过 12%）；语文整讲两页的不动 */
+  var Q_LIMIT = 985, qTight = 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.q-sheet'), function(n){
+    var h = contentH(n);
+    if (h <= Q_LIMIT || h > Q_LIMIT * 1.12) return;
+    n.classList.add('q1');
+    if (contentH(n) <= Q_LIMIT) { qTight++; return; }
+    n.classList.add('q2');
+    qTight++;
+  });
+  window.__addlQFit = { tightened: qTight, total: document.querySelectorAll('.q-sheet').length };
+
+  /* 工具栏目录：跟着封面选的那套走——按讲给讲胶囊，按课给「课 + 讲数」胶囊 */
+  var tocBar = document.getElementById('toc');
+  function renderBarToc(){
+    while (tocBar.firstChild) tocBar.removeChild(tocBar.firstChild);
+    if (VIEW === 'sec' && bySec.length) {
+      bySec.forEach(function(g){
+        var a = el('a', null, (g.no ? esc(g.no) + ' ' : '') + esc(g.title || '') + ' <i>' + g.items.length + '</i>');
+        a.href = '#' + g.items[0].id;
+        tocBar.appendChild(a);
+      });
+      return;
+    }
+    D.topics.forEach(function(t){
+      var a = el('a', null, '第' + cn(t.no) + '讲 ' + esc(t.title));
+      a.href = '#' + t.id;
+      tocBar.appendChild(a);
+    });
+  }
+  var VIEW = 'all';
+  function setView(v){
+    VIEW = (v === 'sec' && bySec.length) ? 'sec' : 'all';
+    document.body.classList.remove('view-all', 'view-sec');
+    document.body.classList.add('view-' + VIEW);
+    if (tocAll) tocAll.style.display = (VIEW === 'all') ? '' : 'none';
+    if (tocSec) tocSec.style.display = (VIEW === 'sec') ? '' : 'none';
+    if (swBox) Array.prototype.forEach.call(swBox.children, function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-view') === VIEW ? 'true' : 'false');
+    });
+    renderBarToc();
+  }
+  var wantV = '';
+  try { wantV = new URLSearchParams(location.search).get('v') || ''; } catch (e) { wantV = ''; }
+  setView(wantV === 'sec' ? 'sec' : 'all');
+
+  /* 印什么：练习纸 / 随堂笔记 / 两样都印（body class 控制显隐，打印同样生效） */
+  var MODE_TEXT = {
+    q: { sub: ' 讲 · 练习纸（题 + 答案）· A4',
+         kind: '通关练习纸',
+         cover: ' 讲 · 每讲一份题、一份答案 · A4 双面打印即可装订' },
+    n: { sub: ' 讲 · 随堂笔记（方法 + 我的笔记）· A4',
+         kind: '随堂笔记',
+         cover: ' 讲 · 每讲一页方法，页脚留一块「我的笔记」 · A4' },
+    b: { sub: ' 讲 · 笔记 + 练习纸（题 + 答案）· A4',
+         kind: '随堂笔记 + 通关练习纸',
+         cover: ' 讲 · 每讲先看方法，再做题，最后对答案 · A4 双面打印即可装订' }
+  };
+  function applyMode(v){
+    if (!MODE_TEXT[v]) v = 'q';
+    document.body.classList.remove('mode-q', 'mode-n', 'mode-b');
+    document.body.classList.add('mode-' + v);
+    var mt = MODE_TEXT[v];
+    document.getElementById('bar-sub').textContent = D.topics.length + mt.sub;
+    document.getElementById('cover-kind').textContent = mt.kind;
+    document.getElementById('cover-sub').textContent = '共' + D.topics.length + mt.cover;
+    var tg = document.getElementById('ans-toggle');
+    tg.disabled = (v === 'n');
+    /* 切模式时答案按该模式的默认给：练习纸不印答案（写完再单独印）、两样都印带上答案 */
+    if (v === 'q') tg.checked = false;
+    else if (v === 'b') tg.checked = true;
+    document.body.classList.toggle('no-ans', !tg.checked);
+  }
+  var radios = document.querySelectorAll('input[name="mode"]');
+  Array.prototype.forEach.call(radios, function(r){
+    r.addEventListener('change', function(){ if (r.checked) applyMode(r.value); });
+  });
+  var want = '';
+  try { want = new URLSearchParams(location.search).get('m') || ''; } catch (e) { want = ''; }
+  if (MODE_TEXT[want]) {
+    Array.prototype.forEach.call(radios, function(r){ r.checked = (r.value === want); });
+  }
+  var checked = document.querySelector('input[name="mode"]:checked');
+  applyMode(checked ? checked.value : 'q');
+
+  document.getElementById('btn-print').addEventListener('click', function(){ window.print(); });
+  var tg2 = document.getElementById('ans-toggle');
+  tg2.addEventListener('change', function(){ document.body.classList.toggle('no-ans', !tg2.checked); });
+  if (location.hash) {
+    var target = document.getElementById(location.hash.slice(1));
+    /* 讲的外层 .lec 里第一张是「随堂笔记」，默认「练习纸」视图下它是 display:none，
+       直接 scrollIntoView 会落到隐藏元素的位置、停在页间空白。按当前视图挑一张可见的纸定位。 */
+    if (target) {
+      var pick = document.body.classList.contains('mode-n') ? '.note-sheet' : '.q-sheet';
+      var vis = target.querySelector(pick) || target;
+      vis.scrollIntoView();
+    }
+  }
+})();
+</script>
+</body>
+</html>
