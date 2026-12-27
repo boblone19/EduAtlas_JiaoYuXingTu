@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怎样通知最快 · 6.r 综合实践 · 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 210px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">讯</span>
+    <h1>怎样通知最快 · 倍增规律与最优方案</h1>
+    <span class="sub">五年级下册 · 第六单元综合实践 · 教材第 102–103 页（正文探究；拓展 addl-math-g5b-16 不做互动）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 6.r</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 逐分钟接力</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 规律与应用</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 第 1 分钟</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+      <button type="button" class="btn" id="replay-btn">重播本场景</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '怎样通知最快互动课件' });
+  stage.appendChild(scene);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb';
+  var MCOL = ['#0ea5e9', '#f59e0b', '#ea580c', '#dc2626'];
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+
+  /* ============ 轻量数学行：支持 ^{...} 真上标 ============ */
+  function parseMath(str) {
+    var out = [], re = /\^\{([^}]*)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push({ s: str.slice(last, m.index), sup: false });
+      out.push({ s: m[1], sup: true });
+      last = re.lastIndex;
+    }
+    if (last < str.length) out.push({ s: str.slice(last), sup: false });
+    return out.filter(function (t) { return t.s.length; });
+  }
+  function mathWidth(str, fs) {
+    var w = 0;
+    parseMath(str).forEach(function (tk) { w += tk.sup ? measureW(tk.s, fs * 0.62) : measureW(tk.s, fs); });
+    return w;
+  }
+  function mathLine(g, x, y, str, fs, fill, anchor) {
+    var toks = parseMath(str), total = mathWidth(str, fs);
+    var cx = anchor === 'middle' ? x - total / 2 : x;
+    toks.forEach(function (tk) {
+      if (tk.sup) {
+        var sf = fs * 0.62;
+        g.appendChild(text(cx, y - fs * 0.34, tk.s, '', { size: sf, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, sf);
+      } else {
+        g.appendChild(text(cx, y, tk.s, '', { size: fs, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, fs);
+      }
+    });
+    return total;
+  }
+  function mathLineFit(g, cx, y, str, fs, maxW, fill) {
+    var w = mathWidth(str, fs);
+    if (w > maxW) fs = Math.max(18, fs * maxW / w);
+    return mathLine(g, cx, y, str, fs, fill, 'middle');
+  }
+
+  /* ============ 场景①：逐分钟接力点阵 ============ */
+  var COLS = [188, 396, 604, 812];
+  var COL_W = 172, COL_Y = 190, COL_H = 356;
+  var MIN = [
+    { n: 1, add: 1, total: 1, know: 1 },
+    { n: 2, add: 2, total: 3, know: 2 },
+    { n: 3, add: 4, total: 7, know: 4 },
+    { n: 4, add: 8, total: 15, know: 8 }
+  ];
+  var NOTE1 = [
+    '第 1 分钟开始时只有队长 1 人知道消息，队长通知 1 名新队员。',
+    '第 2 分钟开始时共有 2 人知道（队长＋第 1 名队员），每人通知 1 人，新接 2 人。',
+    '第 3 分钟开始时共有 4 人知道，新接 4 人；累计 1＋2＋4＝7 人。',
+    '第 4 分钟开始时共有 8 人知道，新接 8 人；累计 7＋8＝15 人，正好通知完。'
+  ];
+  function drawDots(g, cx, topY, k, color, n) {
+    var cfg = {
+      1: { c: 1, r: 26, gap: 0 }, 2: { c: 2, r: 22, gap: 12 },
+      4: { c: 2, r: 18, gap: 12 }, 8: { c: 4, r: 13, gap: 10 }
+    }[k];
+    var cols = cfg.c, rows = Math.ceil(k / cols), r = cfg.r, gap = cfg.gap;
+    var w = cols * 2 * r + (cols - 1) * gap, h = rows * 2 * r + (rows - 1) * gap;
+    var x0 = cx - w / 2 + r, y0 = topY + (132 - h) / 2 + r;
+    for (var i = 0; i < k; i++) {
+      var rr = Math.floor(i / cols), cc = i % cols;
+      var x = x0 + cc * (2 * r + gap), y = y0 + rr * (2 * r + gap);
+      g.appendChild(svgEl('circle', { cx: x, cy: y, r: r, style: 'fill:' + color + ';stroke:#ffffff;stroke-width:2' }));
+      g.appendChild(text(x, y + 1, String(n), '', { size: Math.round(r * 0.95), weight: 800, anchor: 'middle', baseline: 'central', fill: '#fff' }));
+    }
+  }
+  function drawNotifyScene(g, st) {
+    // 列间箭头
+    for (var a = 0; a < 3; a++) {
+      g.appendChild(text((COLS[a] + COLS[a + 1]) / 2, 300, '›', '', { size: 36, weight: 800, anchor: 'middle', baseline: 'central', fill: '#94a3b8' }));
+    }
+    MIN.forEach(function (d, i) {
+      var cx = COLS[i], x = cx - COL_W / 2;
+      var state = i < st ? 'done' : (i === st ? 'cur' : 'future');
+      var boxFill = state === 'future' ? '#f8fafc' : '#ffffff';
+      var boxStroke = state === 'cur' ? MCOL[i] : '#e2e8f0';
+      var sw = state === 'cur' ? 2.6 : 1.5;
+      var dash = state === 'future' ? '6 5' : '';
+      g.appendChild(mrect(x, COL_Y, COL_W, COL_H, 14, 'bd-white', {
+        fill: boxFill, stroke: boxStroke, 'stroke-width': sw, 'stroke-dasharray': dash
+      }));
+      // 分钟胶囊
+      var capFill = state === 'future' ? '#e2e8f0' : MCOL[i];
+      g.appendChild(mrect(cx - 54, 206, 108, 30, 15, 'bd-white', { fill: capFill, stroke: capFill }));
+      g.appendChild(text(cx, 222, '第 ' + d.n + ' 分钟', '', {
+        size: 14.5, weight: 800, anchor: 'middle', baseline: 'central',
+        fill: state === 'future' ? '#94a3b8' : '#fff'
+      }));
+      if (state === 'future') {
+        g.appendChild(text(cx, 318, '？', '', { size: 42, weight: 800, anchor: 'middle', baseline: 'central', fill: '#cbd5e1' }));
+        g.appendChild(text(cx, 360, '待揭晓', 'bd-small', { size: 12.5, anchor: 'middle', fill: '#b6c2d0' }));
+        g.appendChild(text(cx, 424, '＋— 人', '', { size: 20, weight: 800, anchor: 'middle', fill: '#cbd5e1' }));
+        g.appendChild(text(cx, 488, '— 人', '', { size: 23, weight: 800, anchor: 'middle', fill: '#cbd5e1' }));
+      } else {
+        drawDots(g, cx, 250, d.add, MCOL[i], d.n);
+        g.appendChild(text(cx, 404, '新接到', 'bd-small', { size: 12.5, anchor: 'middle' }));
+        g.appendChild(text(cx, 430, '＋' + d.add + ' 人', '', { size: 22, weight: 800, anchor: 'middle', fill: MCOL[i] }));
+        g.appendChild(svgEl('line', { x1: cx - 60, y1: 446, x2: cx + 60, y2: 446, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+        g.appendChild(text(cx, 466, '累计队员', 'bd-small', { size: 12.5, anchor: 'middle' }));
+        g.appendChild(text(cx, 494, d.total + ' 人', '', { size: 25, weight: 800, anchor: 'middle', fill: INK }));
+        g.appendChild(text(cx, 522, '开始时知道 ' + d.know + ' 人', 'bd-small', { size: 12, anchor: 'middle', fill: '#64748b' }));
+      }
+    });
+    g.appendChild(text(500, 572, NOTE1[st], '', { size: 14.5, weight: 700, anchor: 'middle', fill: GREEN }));
+  }
+
+  /* ============ 场景②：规律表 + 应用 ============ */
+  var TBL_X = 88, TBL_Y = 196, HEAD_H = 46, ROW_H = 56, HEAD_W = 180, CW = 107;
+  var TBL_COLS = ['1', '2', '3', '4', '5', '…'];
+  var ROWS = [
+    { label: '第几分钟', vals: ['1', '2', '3', '4', '5', '…'], head: true },
+    { label: '新接到的队员数', vals: ['1', '2', '4', '8', '16', '…'] },
+    { label: '接到通知的队员总数', vals: ['1', '3', '7', '15', '31', '…'] }
+  ];
+  function cell(g, x, y, w, h, fill, stroke) {
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, fill: fill, stroke: stroke || '#cbd5e1', 'stroke-width': 1.3 }));
+  }
+  function drawTableScene(g, st) {
+    // 表格
+    ROWS.forEach(function (row, ri) {
+      var y = TBL_Y + (ri === 0 ? 0 : HEAD_H + (ri - 1) * ROW_H);
+      var h = ri === 0 ? HEAD_H : ROW_H;
+      // 行头
+      cell(g, TBL_X, y, HEAD_W, h, ri === 0 ? '#e0f2fe' : '#f1f5f9');
+      g.appendChild(text(TBL_X + HEAD_W / 2, y + h / 2 + 1, row.label, '', {
+        size: ri === 0 ? 15 : 14.5, weight: 800, anchor: 'middle', baseline: 'central', fill: '#334155'
+      }));
+      row.vals.forEach(function (v, ci) {
+        var x = TBL_X + HEAD_W + ci * CW;
+        var isHead = ri === 0;
+        var revealed = isHead || ci <= 2 || (ci === 3 || ci === 4) && st >= 1 || ci === 5;
+        var fill = isHead ? '#e0f2fe' : (revealed ? '#ffffff' : '#f8fafc');
+        cell(g, x, y, CW, h, fill);
+        var show = v;
+        var col = INK, fs = 20;
+        if (!revealed) { show = '？'; col = '#cbd5e1'; }
+        if (ci === 5 && !isHead) { col = '#94a3b8'; }
+        g.appendChild(text(x + CW / 2, y + h / 2 + 1, show, '', {
+          size: isHead ? 16 : fs, weight: 800, anchor: 'middle', baseline: 'central', fill: col
+        }));
+      });
+    });
+
+    // 下方结论区
+    if (st === 0) {
+      g.appendChild(mrect(88, 372, 824, 184, 14, 'bd-white', { fill: '#f0f9ff', stroke: '#bae6fd' }));
+      g.appendChild(text(112, 404, '想一想：第 4 分钟新接到多少人？', 'bd-kicker', { fill: BLUE }));
+      g.appendChild(para(112, 434, '第 3 分钟结束时，共有 7 名队员接到通知。第 4 分钟开始时，队长和这 7 名队员都可以通知，一共 8 人同时各通知 1 名新队员。', 776, 'bd-text', 15, 25));
+      mathLineFit(g, 500, 528, '开始时 8 人知道  →  新接 8 人，累计 15 人', 21, 760, BLUE);
+    } else if (st === 1) {
+      g.appendChild(mrect(88, 372, 824, 184, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+      g.appendChild(text(112, 404, '新接人数每分钟翻一番', 'bd-kicker'));
+      mathLineFit(g, 500, 452, '新接到：1 → 2 → 4 → 8 → 16', 27, 760, GREEN);
+      mathLineFit(g, 500, 506, '累计总数：1 → 3 → 7 → 15 → 31', 27, 760, INK);
+      g.appendChild(text(500, 544, '第 4 分钟累计 15 人，第 5 分钟累计 31 人。', '', { size: 14.5, weight: 700, anchor: 'middle', fill: GREEN }));
+    } else if (st === 2) {
+      g.appendChild(mrect(88, 372, 824, 92, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+      g.appendChild(text(112, 400, '规律（不含队长）', 'bd-kicker'));
+      mathLineFit(g, 500, 442, '第 n 分钟：新接 2^{n−1} 人；累计队员 2^{n}−1 人', 24, 776, GREEN);
+      g.appendChild(mrect(88, 476, 824, 80, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+      g.appendChild(text(112, 504, '问题（1）15 名队员要多久？', '', { size: 14.5, weight: 800, fill: ORANGE }));
+      mathLineFit(g, 500, 540, '2^{4}−1＝15，第 4 分钟正好通知完全体', 23, 776, INK);
+    } else {
+      g.appendChild(mrect(88, 372, 404, 184, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+      g.appendChild(text(112, 402, '问题（2）5 分钟最多通知多少人？', '', { size: 14.5, weight: 800, fill: INK }));
+      mathLineFit(g, 290, 452, '2^{5}−1＝31（人）', 26, 360, GREEN);
+      g.appendChild(para(112, 492, '第 5 分钟结束时，最多有 31 名队员接到通知。', 356, 'bd-small', 14, 22));
+      g.appendChild(mrect(508, 372, 404, 184, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+      g.appendChild(text(532, 402, '问题（3）50 名队员最少几分钟？', '', { size: 14.5, weight: 800, fill: INK }));
+      mathLineFit(g, 710, 446, '31 ＜ 50 ≤ 63', 24, 360, ORANGE);
+      mathLineFit(g, 710, 492, '2^{5}−1＝31，2^{6}−1＝63', 19, 360, INK);
+      g.appendChild(text(710, 534, '最少 6 分钟', '', { size: 22, weight: 800, anchor: 'middle', fill: GREEN }));
+    }
+  }
+
+  /* ============ 步骤数据 ============ */
+  var STEPS = [
+    [
+      {
+        title: '第 1 分钟：队长通知第 1 名队员',
+        desc: '队长先通知 1 名队员。这一分钟里只有队长 1 人知道任务，所以新接到通知的队员是 1 人，累计 1 人。',
+        expr: '知道 1 人 → 新接 1 人',
+        pill: '第 1 分钟：新接到 1 人，累计 1 人',
+        ruleTitle: '第 1 分钟',
+        rule: '开始时只有队长知道；队长每分钟只能通知 1 名队员。被通知的队员从下一分钟起，也可以帮忙继续通知。',
+        tips: '· 新接 1 人　· 累计 1 人'
+      },
+      {
+        title: '第 2 分钟：2 人同时通知，新接 2 人',
+        desc: '第 2 分钟开始时，队长和第 1 名队员都知道了，共 2 人同时通知，每人通知 1 名新队员。这一分钟新接 2 人，累计 1＋2＝3 人。',
+        expr: '1＋2＝3（人）',
+        pill: '新接 2 人，累计 3 人',
+        ruleTitle: '接力开始',
+        rule: '接到通知的队员不必等所有人通知完，下一分钟就可以继续通知别人；知道消息的人数由此开始翻倍。',
+        tips: '· 通知者 2 人　· 新接 2 人　· 累计 3 人'
+      },
+      {
+        title: '第 3 分钟：4 人同时通知，新接 4 人',
+        desc: '第 3 分钟开始时共有 4 人知道（队长＋3 名队员），他们同时通知，新接 4 人；累计 1＋2＋4＝7 人。',
+        expr: '1＋2＋4＝7（人）',
+        pill: '新接 4 人，累计 7 人',
+        ruleTitle: '人数翻倍',
+        rule: '每过一分钟，知道消息的人比上一分钟结束时多一倍；新接到的人数也按 1、2、4 翻倍增长。',
+        tips: '· 通知者 4 人　· 新接 4 人　· 累计 7 人'
+      },
+      {
+        title: '第 4 分钟：8 人同时通知，正好 15 人',
+        desc: '第 4 分钟开始时共有 8 人知道，新接 8 人；累计 7＋8＝15 人，正好把 15 名队员全部通知完，只用 4 分钟。',
+        expr: '7＋8＝15（人）',
+        pill: '1＋2＋4＋8＝15（人），4 分钟通知完',
+        ruleTitle: '最快方案',
+        rule: '一个一个通知要 15 分钟；让每个接到通知的人都继续通知、所有人都不空闲，是最快的方案。分组时组长要先被逐一通知，仍有等待。',
+        tips: '· 新接 8 人　· 累计 15 人　· 用时 4 分钟'
+      }
+    ],
+    [
+      {
+        title: '填表（一）：先看前 3 分钟',
+        desc: '教材表格已给出前 3 分钟：新接到的队员数是 1、2、4，接到通知的队员总数是 1、3、7。照“人人接力”的规则，继续推第 4、5 分钟。',
+        expr: '新接 1、2、4　累计 1、3、7',
+        pill: '前 3 分钟：新接 1、2、4；累计 1、3、7',
+        ruleTitle: '填表',
+        rule: '“新接到”是这一分钟刚知道的人数；“总数”是到这一分钟结束时所有接到通知的队员，两个概念不要混淆。',
+        tips: '· 新接：1、2、4　· 累计：1、3、7'
+      },
+      {
+        title: '填表（二）：推出第 4、5 分钟',
+        desc: '第 4 分钟新接 8 人、累计 15 人；第 5 分钟新接 16 人、累计 31 人。新接人数每分钟翻一番：1→2→4→8→16。',
+        expr: '新接 8、16　累计 15、31',
+        pill: '第 4 分钟累计 15 人，第 5 分钟累计 31 人',
+        ruleTitle: '累加',
+        rule: '累计人数是前面所有分钟新接人数之和：第 4 分钟 1＋2＋4＋8＝15，第 5 分钟再加 16，得到 31。',
+        tips: '· 新接：…8、16　· 累计：15、31'
+      },
+      {
+        title: '找规律：倍增公式与第（1）题',
+        desc: '第 n 分钟新接到的人数是 2 的 n−1 次方；到第 n 分钟结束，累计队员数是 2 的 n 次方减 1（不含队长）。15 名队员时 2⁴−1＝15，第 4 分钟正好通知完。',
+        expr: '累计＝2^{n}−1',
+        pill: '第 n 分钟累计队员 2^{n}−1 人',
+        ruleTitle: '规律',
+        rule: '第 1 分钟累计 1＝2¹−1，第 2 分钟 3＝2²−1，第 3 分钟 7＝2³−1；每多一分钟，最多能通知的队员数翻倍后再减 1。',
+        tips: '· 新接人数逐分钟翻倍　· 累计＝2 的 n 次方−1'
+      },
+      {
+        title: '应用：5 分钟 31 人，50 人要 6 分钟',
+        desc: '第（2）题：5 分钟最多通知 2⁵−1＝31 人。第（3）题：50 名队员时 2⁵−1＝31＜50，而 2⁶−1＝63≥50，所以最少 6 分钟；第 6 分钟不必通知满 32 人。',
+        expr: '2^{5}−1＝31；2^{6}−1＝63',
+        pill: '5 分钟 31 人；50 人最少 6 分钟',
+        ruleTitle: '解决问题',
+        rule: '先找“刚好够”的分钟：累计 31 人还不够 50，下一分钟最多 63 人、已经超过 50，因此最少需要 6 分钟。',
+        tips: '· 5 分钟：31 人　· 50 人：6 分钟'
+      }
+    ]
+  ];
+  var QUIZ = [
+    {
+      q: '第 3 分钟结束时，一共有多少名队员接到通知？',
+      opts: ['7 名', '4 名', '8 名'],
+      ans: 0,
+      ok: '正确！第 3 分钟新接到 4 名，把前 3 分钟的 1＋2＋4 合起来，累计是 7 名队员。',
+      bad: '再看表格：4 是第 3 分钟“新接到”的人数；求“一共”要把 1＋2＋4 加起来，是 7 名。'
+    },
+    {
+      q: '50 名队员按最优方式通知，最少需要几分钟？',
+      opts: ['6 分钟', '5 分钟', '7 分钟'],
+      ans: 0,
+      ok: '正确！5 分钟最多通知 31 人，还不够 50；6 分钟最多 63 人，所以最少要 6 分钟。',
+      bad: '5 分钟最多 2⁵−1＝31 人，小于 50；要到 6 分钟，2⁶−1＝63 人才够。'
+    }
+  ];
+  var SCENE_LEAD = [
+    '队长要通知 15 名队员，每分钟只能一对一通知 1 人；一个一个通知要 15 分钟。',
+    '人人都不空闲时，新接到的人数每分钟翻一番，这里藏着什么规律？'
+  ];
+
+  var INIT = { scene: 0, step: [0, 0], pick: [null, null], fb: [null, null], hint: [false, false] };
+  var state = JSON.parse(JSON.stringify(INIT));
+  var LAST = 3;
+
+  /* ============ 选项 ============ */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 17, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ============ 左卡 ============ */
+  function drawLeft() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st];
+    var g = leftCard(
+      sc === 0 ? '① 逐分钟接力：每个人都继续通知' : '② 找规律：倍增公式与应用',
+      sc === 0 ? '第 102–103 页 · 最优通知方案' : '填表发现 2 的 n 次方减 1，解决 15、31、50 人问题'
+    );
+
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    g.appendChild(text(88, 136, SCENE_LEAD[sc], '', { size: 16.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 138, sc === 0 ? '教材第 102 页' : '教材第 103 页', '', { size: 13, fill: '#64748b', anchor: 'end' }));
+
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (sc === 0) drawNotifyScene(g, st); else drawTableScene(g, st);
+
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 500, 625, data.pill, 19, 720, GREEN);
+
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.5, 23));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ============ 右卡 ============ */
+  function drawRight() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st], q = QUIZ[sc];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '怎样通知最快：分步、算式与概念核对', 'bd-kicker'));
+
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '算式', 'bd-small', { size: 12.5, weight: 700 }));
+    mathLineFit(rr, 1270, 140, data.expr, 32, 492, GREEN);
+
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14.2, 20));
+
+    var fb = state.fb[sc], pick = state.pick[sc];
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white',
+      fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 376, '概念核对（先点选，再点底部「核对本题」）', 'bd-kicker'));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.3, 20));
+    optCol(rr, 1024, 438, 492, q.opts, pick, fb, q.ans, 'quizopt', 38, 8);
+    var msg = '';
+    if (fb === 'ok') msg = q.ok;
+    else if (fb === 'bad') msg = q.bad;
+    else if (state.hint[sc]) msg = '请先点选上方一个答案，再点「核对本题」。';
+    else msg = '先点选一个答案，再点底部「核对本题」。';
+    rr.appendChild(para(1024, 588, msg, 492, '', 13.2, 19));
+
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-panel'));
+    rr.appendChild(text(1024, 722, '本节边界', 'bd-kicker'));
+    rr.appendChild(para(1024, 748, '本课件只探究教材第 102–103 页“怎样通知最快”的正文规律。第 8 单元拓展 addl-math-g5b-16（打电话与找次品）及讨论、练习按统一要求保持静态，不做互动。', 492, 'bd-small', 13.2, 20));
+    rr.appendChild(text(1024, 826, '提示：可用键盘 ← → 分步，切到另一幕继续探究。', 'bd-small', { size: 12.5 }));
+  }
+
+  /* ============ 骨架与控件 ============ */
+  function render() {
+    view.textContent = '';
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    var st = state.step[state.scene];
+    document.getElementById('step-label').textContent = '步骤 ' + (st + 1) + '/4 · ' + STEPS[state.scene][st].title.split('：')[0];
+    document.getElementById('step-prev').disabled = st === 0;
+    document.getElementById('step-next').disabled = st === LAST;
+    var rd = document.getElementById('readout');
+    var sceneName = state.scene === 0 ? '① 逐分钟接力' : '② 规律与应用';
+    var quizState = state.fb[state.scene] === 'ok' ? ' · 核对正确 ✓' : state.fb[state.scene] === 'bad' ? ' · 再想一想' : '';
+    rd.innerHTML = sceneName + ' · 步骤 <b>' + (st + 1) + '/4</b>' + quizState;
+  }
+
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    state.scene = +b.dataset.scene; render();
+  });
+  document.getElementById('step-prev').addEventListener('click', function () {
+    if (state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+  document.getElementById('step-next').addEventListener('click', function () {
+    if (state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+  });
+  document.getElementById('replay-btn').addEventListener('click', function () {
+    state.step[state.scene] = 0; render();
+  });
+  document.getElementById('check-btn').addEventListener('click', function () {
+    var sc = state.scene, q = QUIZ[sc];
+    if (state.pick[sc] == null) { state.hint[sc] = true; render(); return; }
+    state.hint[sc] = false;
+    state.fb[sc] = state.pick[sc] === q.ans ? 'ok' : 'bad';
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = JSON.parse(JSON.stringify(INIT)); render();
+  });
+
+  scene.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-quizopt]');
+    if (el) {
+      var sc = state.scene;
+      state.pick[sc] = +el.dataset.quizopt;
+      state.fb[sc] = null;
+      state.hint[sc] = false;
+      render();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.step[state.scene] < LAST) { state.step[state.scene]++; render(); }
+    if (e.key === 'ArrowLeft' && state.step[state.scene] > 0) { state.step[state.scene]--; render(); }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
