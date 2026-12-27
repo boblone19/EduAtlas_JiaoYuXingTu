@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>梯形的面积 · 6.3 互动课件</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #eef3f8; }
+  body { font-family: "Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; color: #243447; }
+  [hidden] { display: none !important; }
+  #app { width: 100vw; height: 100vh; display: grid; grid-template-rows: 56px 1fr auto; }
+  .titlebar { display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #fff; border-bottom: 1px solid #d8e1eb; }
+  .titlebar .mark { width: 30px; height: 30px; border-radius: 8px; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .titlebar h1 { font-size: 17px; margin: 0; font-weight: 800; }
+  .titlebar .sub { font-size: 12px; color: #64748b; }
+  .titlebar .spacer { flex: 1; }
+  .titlebar .tag { font-size: 12px; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 999px; }
+  #stage-wrap { position: relative; min-height: 0; overflow: hidden; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: radial-gradient(circle at 30% 10%, #f8fafc 0, #eaf1f8 70%); }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  .controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-top: 1px solid #d8e1eb; }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .ctrl-label { font-size: 13px; color: #475569; font-weight: 700; }
+  .seg { display: inline-flex; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #516173; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #0f766e; color: #fff; box-shadow: 0 1px 3px rgba(15,118,110,.35); }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: #0f766e; border-color: #0f766e; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; border: 1px solid #d5dee8; border-radius: 10px; padding: 3px; }
+  .stepper span { min-width: 210px; text-align: center; font-size: 13px; font-weight: 800; color: #334155; }
+  .readout { margin-left: auto; font-size: 13px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 7px 12px; border-radius: 9px; }
+  .readout b { color: #0f766e; }
+  @media (max-width: 900px) { .titlebar .sub { display: none; } .readout { margin-left: 0; } }
+  @media print { .controls { display: none !important; } #app { grid-template-rows: 56px 1fr; } }
+
+  .bd-card { fill: #fff; stroke: #d8e1eb; stroke-width: 1.5; }
+  .bd-card-title { font-size: 21px; font-weight: 800; fill: #1f2d3d; }
+  .bd-card-sub { font-size: 14px; fill: #64748b; }
+  .bd-panel { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-white { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+  .bd-kicker { font-size: 13px; font-weight: 800; fill: #0f766e; letter-spacing: 1px; }
+  .bd-text { font-size: 15px; fill: #334155; }
+  .bd-small { font-size: 13px; fill: #64748b; }
+  .f-opt { cursor: pointer; }
+  .f-opt rect { fill: #fff; stroke: #0f766e; stroke-width: 2; }
+  .f-opt text { fill: #0f766e; font-size: 17px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .f-opt.sel rect { fill: #fcd34d; stroke: #b45309; }
+  .f-opt.sel text { fill: #92400e; }
+  .f-opt.good rect { fill: #5eead4; stroke: #0f766e; }
+  .f-opt.good text { fill: #0f766e; }
+  .f-opt.bad rect { fill: #fee2e2; stroke: #dc2626; }
+  .f-opt.bad text { fill: #dc2626; }
+  .svg-btn { cursor: pointer; }
+  .svg-btn rect { transition: fill .15s; }
+  .svg-btn:hover rect { fill: #115e59; }
+  .svg-btn text { pointer-events: none; }
+  .svg-seg { cursor: pointer; }
+  .svg-seg rect { fill: #fff; stroke: #0f766e; stroke-width: 1.8; }
+  .svg-seg text { fill: #0f766e; font-size: 13.5px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .svg-seg.on rect { fill: #0f766e; }
+  .svg-seg.on text { fill: #fff; }
+  .rv-card { cursor: pointer; }
+  .rv-card rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.6; }
+  .rv-card:hover rect { stroke: #0f766e; }
+  .rv-card.on rect { fill: #f0fdfa; stroke: #0f766e; stroke-width: 2; }
+  .rv-card .rv-q { font-size: 13px; fill: #64748b; font-weight: 700; }
+  .rv-card .rv-a { font-size: 15px; font-weight: 800; fill: #94a3b8; }
+  .rv-card.on .rv-a { fill: #0f766e; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <span class="mark">梯</span>
+    <h1>梯形的面积 · 拼合转化与 S＝(a＋b)h÷2</h1>
+    <span class="sub">五年级上册 · 第六单元 多边形的面积 · 教材第 83–84 页（做一做②与练习十六保持静态）</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="back-btn" hidden>← 返回教材 6.3</button>
+    <span class="tag">全 SVG 互动 · 可直接投影</span>
+  </header>
+  <main id="stage-wrap">
+    <div id="stage"></div>
+  </main>
+  <footer class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">场景</span>
+      <div class="seg" id="scene-seg">
+        <button type="button" data-scene="0" aria-pressed="true">① 拼一拼 · 推公式</button>
+        <button type="button" data-scene="1" aria-pressed="false">② 用公式 · 例 3 与验证</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="stepper">
+        <button type="button" class="btn" id="step-prev">‹ 上一步</button>
+        <span id="step-label">步骤 1/4 · 认识梯形</span>
+        <button type="button" class="btn" id="step-next">下一步 ›</button>
+      </div>
+      <button type="button" class="btn primary" id="check-btn">核对本题</button>
+      <button type="button" class="btn" id="replay-btn">重播本场景</button>
+    </div>
+    <button type="button" class="btn" id="reset">重置全部</button>
+    <span class="readout" id="readout">准备开始</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var stage = document.getElementById('stage');
+
+  function svgEl(tag, attrs, cls, text) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (cls) e.setAttribute('class', cls);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var scene = svgEl('svg', { viewBox: '0 0 1600 880', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': '梯形的面积互动课件' });
+  stage.appendChild(scene);
+  var defs = svgEl('defs', {});
+  var mk = svgEl('marker', { id: 'arr', markerWidth: 11, markerHeight: 11, refX: 5.5, refY: 5.5, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' });
+  mk.appendChild(svgEl('path', { d: 'M0,0 L11,5.5 L0,11 Z', fill: '#94a3b8' }));
+  defs.appendChild(mk);
+  scene.appendChild(defs);
+  var view = svgEl('g', {});
+  scene.appendChild(view);
+
+  var INK = '#1f2d3d', GREEN = '#0f766e', RED = '#dc2626', ORANGE = '#d97706', BLUE = '#2563eb';
+  var FILL_BLUE = '#dbeafe', STROKE_BLUE = '#2563eb';
+  var FILL_AMBER = '#fef3c7', STROKE_AMBER = '#d97706';
+  var FILL_GREEN = '#d1fae5', STROKE_GREEN = '#0f766e';
+
+  function text(x, y, str, cls, opt) {
+    var t = svgEl('text', { x: x, y: y, class: cls || 'bd-text' });
+    if (opt && opt.size) t.style.fontSize = opt.size + 'px';
+    if (opt && opt.weight) t.style.fontWeight = opt.weight;
+    if (opt && opt.fill) t.style.fill = opt.fill;
+    if (opt && opt.anchor) t.setAttribute('text-anchor', opt.anchor);
+    if (opt && opt.baseline) t.setAttribute('dominant-baseline', opt.baseline);
+    if (opt && opt.halo) {
+      t.setAttribute('stroke', '#ffffff');
+      t.setAttribute('stroke-width', '4');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('stroke-linejoin', 'round');
+    }
+    t.textContent = str;
+    return t;
+  }
+  function measureW(s, size) {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = (size || 15) + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+    return c.measureText(s).width;
+  }
+  var NO_LINE_START = '，。、；：！？）】》」』.,;:!?)]}';
+  function wrapText(str, maxW, size) {
+    var out = [], line = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\n') { out.push(line); line = ''; continue; }
+      if (measureW(line + ch, size) > maxW && line && NO_LINE_START.indexOf(ch) < 0) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function para(x, y, str, maxW, cls, size, lh) {
+    var out = [], lines = wrapText(str, maxW, size || 15);
+    var g = svgEl('g', {});
+    lines.forEach(function (ln, i) { g.appendChild(text(x, y + i * (lh || 24), ln, cls, { size: size || 15 })); });
+    return g;
+  }
+  function mrect(x, y, w, h, rx, cls, extra) {
+    var at = { x: x, y: y, width: w, height: h, rx: rx || 14, class: cls || 'bd-panel' };
+    var style = '';
+    if (extra) for (var k in extra) {
+      if (k === 'fill' || k === 'stroke' || k === 'stroke-width' || k === 'opacity' || k === 'stroke-dasharray') style += k + ':' + extra[k] + ';';
+      else at[k] = extra[k];
+    }
+    if (style) at.style = style;
+    return svgEl('rect', at);
+  }
+  function card(x, y, w, h) {
+    var g = svgEl('g', {});
+    g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 18, class: 'bd-card' }));
+    return g;
+  }
+  function leftCard(title, sub) {
+    var g = card(40, 20, 920, 840);
+    g.appendChild(text(80, 64, title, 'bd-card-title'));
+    if (sub) g.appendChild(text(80, 94, sub, 'bd-card-sub'));
+    view.appendChild(g);
+    return g;
+  }
+  function rightCard() {
+    var g = card(980, 20, 580, 840);
+    view.appendChild(g);
+    return g;
+  }
+  function poly(g, pts, attrs) {
+    return g.appendChild(svgEl('polygon', Object.assign({ points: pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') }, attrs || {})));
+  }
+  function ln(g, x1, y1, x2, y2, attrs) {
+    return g.appendChild(svgEl('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2 }, attrs || {})));
+  }
+  function rmark(g, x, y, s, color) {
+    ln(g, x, y - s, x + s, y - s, { stroke: color, 'stroke-width': 2, fill: 'none' });
+    ln(g, x + s, y - s, x + s, y, { stroke: color, 'stroke-width': 2, fill: 'none' });
+  }
+  function dimH(g, x1, x2, y, label, opt) {
+    opt = opt || {};
+    var c = opt.color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    g.appendChild(text((x1 + x2) / 2, y + 24, label, '', { size: opt.size || 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function dimTop(g, x1, x2, y, label, color) {
+    var c = color || '#94a3b8';
+    ln(g, x1, y, x2, y, { stroke: c, 'stroke-width': 1.8, 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+    ln(g, x1, y - 5, x1, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    ln(g, x2, y - 5, x2, y + 5, { stroke: c, 'stroke-width': 1.8 });
+    g.appendChild(text((x1 + x2) / 2, y - 8, label, '', { size: 15, weight: 800, anchor: 'middle', fill: c }));
+  }
+  function rotText(g, x, y, str, deg, fill, size) {
+    var t = text(x, y, str, '', { size: size || 15, weight: 800, anchor: 'middle', fill: fill || '#475569', halo: true });
+    t.setAttribute('transform', 'rotate(' + deg + ' ' + x + ' ' + y + ')');
+    g.appendChild(t);
+    return t;
+  }
+
+  /* ============ 数学行（支持 ^{...} 上标） ============ */
+  function parseMath(str) {
+    var out = [], re = /\^\{([^}]*)\}/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      if (m.index > last) out.push({ s: str.slice(last, m.index), sup: false });
+      out.push({ s: m[1], sup: true });
+      last = re.lastIndex;
+    }
+    if (last < str.length) out.push({ s: str.slice(last), sup: false });
+    return out.filter(function (t) { return t.s.length; });
+  }
+  function mathWidth(str, fs) {
+    var w = 0;
+    parseMath(str).forEach(function (tk) { w += tk.sup ? measureW(tk.s, fs * 0.62) : measureW(tk.s, fs); });
+    return w;
+  }
+  function mathLine(g, x, y, str, fs, fill, anchor) {
+    var toks = parseMath(str), total = mathWidth(str, fs);
+    var cx = anchor === 'middle' ? x - total / 2 : x;
+    toks.forEach(function (tk) {
+      if (tk.sup) {
+        var sf = fs * 0.62;
+        g.appendChild(text(cx, y - fs * 0.34, tk.s, '', { size: sf, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, sf);
+      } else {
+        g.appendChild(text(cx, y, tk.s, '', { size: fs, weight: 800, fill: fill || INK }));
+        cx += measureW(tk.s, fs);
+      }
+    });
+    return total;
+  }
+  function mathLineFit(g, cx, y, str, fs, maxW, fill) {
+    var w = mathWidth(str, fs);
+    if (w > maxW) fs = Math.max(18, fs * maxW / w);
+    return mathLine(g, cx, y, str, fs, fill, 'middle');
+  }
+
+  /* ============ 梯形几何（等腰 / 直角） ============ */
+  function trapGeom(type) {
+    var A, B, C, D;
+    if (type === 'right') {
+      A = [210, 285]; B = [430, 285]; C = [520, 460]; D = [210, 460];
+    } else {
+      A = [250, 285]; B = [430, 285]; C = [520, 460]; D = [160, 460];
+    }
+    var M = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2];
+    var Ap = [B[0] + C[0] - A[0], B[1] + C[1] - A[1]]; // A 绕 BC 中点旋转 180°
+    var Dp = [B[0] + C[0] - D[0], B[1] + C[1] - D[1]]; // D 的像
+    var E = [A[0], D[1]]; // 高垂足（下底所在水平线）
+    return { A: A, B: B, C: C, D: D, M: M, Ap: Ap, Dp: Dp, E: E };
+  }
+
+  function drawTrapBody(g, gm, opt) {
+    opt = opt || {};
+    poly(g, [gm.A, gm.B, gm.C, gm.D], { fill: opt.fill || FILL_BLUE, stroke: opt.stroke || STROKE_BLUE, 'stroke-width': 2.8, 'stroke-linejoin': 'round' });
+  }
+
+  /* ============ 幕① s0：各部分名称与高 ============ */
+  function drawName(g) {
+    var gm = trapGeom(state.trapType);
+    var A = gm.A, B = gm.B, C = gm.C, D = gm.D, E = gm.E;
+    // 类型切换
+    svgSeg(g, 690, 184, [{ v: 'iso', label: '等腰梯形' }, { v: 'right', label: '直角梯形' }], state.trapType, 'traptype');
+    drawTrapBody(g, gm);
+    // 上底 / 下底
+    dimTop(g, A[0], B[0], A[1] - 16, '上底 a', BLUE);
+    dimH(g, D[0], C[0], D[1] + 28, '下底 b', { color: BLUE });
+    // 高
+    ln(g, A[0], A[1], E[0], E[1], { stroke: RED, 'stroke-width': 2.4, 'stroke-dasharray': '7 5' });
+    rmark(g, E[0], E[1], 12, RED);
+    g.appendChild(text(E[0] - 10, (A[1] + E[1]) / 2 + 5, '高 h', '', { size: 15, weight: 800, anchor: 'end', fill: RED, halo: true }));
+    // 腰
+    if (state.trapType === 'right') {
+      g.appendChild(text((B[0] + C[0]) / 2 + 22, (B[1] + C[1]) / 2, '腰', '', { size: 14, weight: 800, anchor: 'middle', fill: '#475569', halo: true }));
+      g.appendChild(text((A[0] + D[0]) / 2 - 4, (A[1] + D[1]) / 2 - 12, '垂直的腰就是高', '', { size: 13.5, weight: 800, anchor: 'middle', fill: RED, halo: true }));
+    } else {
+      g.appendChild(text((A[0] + D[0]) / 2 - 16, (A[1] + D[1]) / 2, '腰', '', { size: 14, weight: 800, anchor: 'middle', fill: '#475569', halo: true }));
+      g.appendChild(text((B[0] + C[0]) / 2 + 18, (B[1] + C[1]) / 2, '腰', '', { size: 14, weight: 800, anchor: 'middle', fill: '#475569', halo: true }));
+    }
+    // 右侧说明卡（固定行位，避免正文与底部提示条重叠）
+    var x = 560, y = 228, w = 352;
+    g.appendChild(mrect(x, y, w, 330, 16, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(text(x + 22, y + 34, '梯形的各部分', 'bd-kicker'));
+    g.appendChild(text(x + 22, y + 68, '上底、下底', '', { size: 15.5, weight: 800, fill: '#0f766e' }));
+    g.appendChild(para(x + 22, y + 90, '互相平行的两条边，短的叫上底 a，长的叫下底 b。', w - 44, 'bd-small', 13.4, 20));
+    g.appendChild(text(x + 22, y + 138, '腰', '', { size: 15.5, weight: 800, fill: '#0f766e' }));
+    g.appendChild(text(x + 22, y + 160, '不平行的两条边。', '', { size: 13.4, fill: '#64748b' }));
+    g.appendChild(text(x + 22, y + 208, '高', '', { size: 15.5, weight: 800, fill: '#0f766e' }));
+    g.appendChild(text(x + 22, y + 230, '两底之间的垂线段，有无数条高。', '', { size: 13.4, fill: '#64748b' }));
+    g.appendChild(mrect(x + 22, y + 258, w - 44, 46, 11, 'bd-white', { fill: '#ffffff', stroke: '#5eead4' }));
+    g.appendChild(text(x + w / 2, y + 287, state.trapType === 'right' ? '直角梯形：垂直于底的腰就是高' : '斜腰不是高，高要画成垂线段', '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#0f766e' }));
+  }
+
+  /* ============ 幕① s1：两个相同梯形拼平行四边形 ============ */
+  function drawMerge(g, opt) {
+    opt = opt || {};
+    var gm = trapGeom(state.trapType);
+    var A = gm.A, B = gm.B, C = gm.C, D = gm.D, M = gm.M, Ap = gm.Ap, Dp = gm.Dp, E = gm.E;
+    var t = opt.t == null ? 1 : opt.t;
+    var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    var dx = (1 - e) * 210;
+    if (t > 0.9) poly(g, [D, Ap, Dp, A], { fill: 'rgba(15,118,110,0.06)', stroke: 'none' });
+    poly(g, [A, B, C, D], { fill: FILL_BLUE, stroke: STROKE_BLUE, 'stroke-width': 2.8, 'stroke-linejoin': 'round' });
+    var tg = svgEl('g', { transform: 'translate(' + dx.toFixed(1) + ',0) rotate(' + (180 * e).toFixed(1) + ' ' + M[0] + ' ' + M[1] + ')' });
+    if (t < 0.98) poly(tg, [A, B, C, D], { fill: 'none', stroke: '#ffffff', 'stroke-width': 7, 'stroke-linejoin': 'round' });
+    poly(tg, [A, B, C, D], { fill: FILL_AMBER, stroke: STROKE_AMBER, 'stroke-width': 2.8, 'stroke-linejoin': 'round' });
+    g.appendChild(tg);
+    ln(g, B[0], B[1], C[0], C[1], { stroke: '#b45309', 'stroke-width': 2, 'stroke-dasharray': '6 5', opacity: 0.7 });
+    if (t > 0.98) {
+      poly(g, [D, Ap, Dp, A], { fill: 'none', stroke: STROKE_GREEN, 'stroke-width': 3.4, 'stroke-linejoin': 'round' });
+      dimH(g, D[0], Ap[0], 488, '底 a＋b', { color: GREEN });
+      ln(g, A[0], A[1], E[0], E[1], { stroke: RED, 'stroke-width': 2.4, 'stroke-dasharray': '7 5' });
+      rmark(g, E[0], E[1], 12, RED);
+      g.appendChild(text(E[0] - 10, (A[1] + E[1]) / 2 + 5, '高 h', '', { size: 15, weight: 800, anchor: 'end', fill: RED, halo: true }));
+      var c1 = [(A[0] + B[0] + C[0] + D[0]) / 4, (A[1] + B[1] + C[1] + D[1]) / 4 + 4];
+      var c2 = [(Ap[0] + B[0] + C[0] + Dp[0]) / 4, (Ap[1] + B[1] + C[1] + Dp[1]) / 4 + 4];
+      g.appendChild(text(c1[0], c1[1], '梯形 ①', '', { size: 14, weight: 800, anchor: 'middle', fill: '#1e40af', halo: true }));
+      g.appendChild(text(c2[0], c2[1], '梯形 ②', '', { size: 14, weight: 800, anchor: 'middle', fill: '#92400e', halo: true }));
+    } else {
+      g.appendChild(text((D[0] + Ap[0]) / 2, 216, '两个完全一样的梯形', '', { size: 15, weight: 800, anchor: 'middle', fill: '#475569' }));
+    }
+  }
+
+  function svgSeg(g, x, y, items, cur, attr) {
+    var w = 112, h = 34, gap = 6;
+    items.forEach(function (it, i) {
+      var xx = x + i * (w + gap);
+      var cg = svgEl('g', { class: 'svg-seg' + (cur === it.v ? ' on' : '') });
+      cg.setAttribute('data-' + attr, it.v);
+      cg.appendChild(svgEl('rect', { x: xx, y: y, width: w, height: h, rx: 9 }));
+      cg.appendChild(text(xx + w / 2, y + h / 2 + 1, it.label, '', {}));
+      g.appendChild(cg);
+    });
+  }
+  function playButton(g, x, y, w, label, act) {
+    var btn = svgEl('g', { class: 'svg-btn', 'data-act': act, role: 'button', tabindex: '0' });
+    btn.appendChild(svgEl('rect', { x: x, y: y, width: w, height: 44, rx: 22, fill: GREEN }));
+    btn.appendChild(text(x + w / 2, y + 23, label, '', { size: 16, weight: 800, anchor: 'middle', baseline: 'central', fill: '#fff' }));
+    g.appendChild(btn);
+  }
+
+  function drawMergeStage(g) {
+    svgSeg(g, 690, 184, [{ v: 'iso', label: '等腰梯形' }, { v: 'right', label: '直角梯形' }], state.trapType, 'traptype');
+    drawMerge(g, { t: state.mergeT });
+    playButton(g, 380, 524, 200, '重播拼合过程', 'play-merge');
+  }
+
+  /* ============ 幕① s2：对应关系 + 公式 ============ */
+  function drawRelate(g) {
+    // 左：mini 拼合
+    var D = [110, 430], C = [310, 430], A = [170, 300], B = [290, 300];
+    var Ap = [430, 430], Dp = [490, 300];
+    g.appendChild(text(300, 252, '两个完全相同的梯形', '', { size: 15, weight: 800, anchor: 'middle', fill: '#475569' }));
+    poly(g, [A, B, C, D], { fill: FILL_BLUE, stroke: STROKE_BLUE, 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
+    poly(g, [Ap, C, B, Dp], { fill: FILL_AMBER, stroke: STROKE_AMBER, 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
+    poly(g, [D, Ap, Dp, A], { fill: 'none', stroke: STROKE_GREEN, 'stroke-width': 3, 'stroke-linejoin': 'round' });
+    dimH(g, D[0], Ap[0], 452, '底 a＋b', { color: GREEN });
+    ln(g, A[0], A[1], A[0], D[1], { stroke: RED, 'stroke-width': 2.2, 'stroke-dasharray': '7 5' });
+    rmark(g, A[0], D[1], 11, RED);
+    g.appendChild(text(A[0] - 9, (A[1] + D[1]) / 2, '高 h', '', { size: 14, weight: 800, anchor: 'end', fill: RED, halo: true }));
+    g.appendChild(text(200, 372, '梯形①', '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#1e40af', halo: true }));
+    g.appendChild(text(392, 372, '梯形②', '', { size: 13.5, weight: 800, anchor: 'middle', fill: '#92400e', halo: true }));
+    // 右：关系卡
+    var x = 580, y = 214, w = 332;
+    g.appendChild(mrect(x, y, w, 336, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(text(x + 18, y + 32, '拼出的平行四边形', 'bd-kicker'));
+    var rows = [
+      ['底', '＝ 上底 a ＋ 下底 b', GREEN],
+      ['高', '＝ 梯形的高 h', GREEN],
+      ['面积', '＝ (a＋b) × h', INK],
+      ['一个梯形', '＝ (a＋b) h ÷ 2', RED]
+    ];
+    rows.forEach(function (r, i) {
+      var yy = y + 70 + i * 64;
+      g.appendChild(text(x + 18, yy, r[0], '', { size: 14, fill: '#475569' }));
+      g.appendChild(text(x + 18, yy + 27, r[1], '', { size: 17, weight: 800, fill: r[2] }));
+      if (i < rows.length - 1) ln(g, x + 16, yy + 42, x + w - 16, yy + 42, { stroke: '#ccfbf1', 'stroke-width': 1.4 });
+    });
+  }
+
+  /* ============ 幕① s3：参数实验室 ============ */
+  var SLIDERS = {
+    pa: { min: 2, max: 8, x0: 628, x1: 888, label: '上底 a' },
+    pb: { min: 4, max: 12, x0: 628, x1: 888, label: '下底 b' },
+    ph: { min: 2, max: 8, x0: 628, x1: 888, label: '高 h' }
+  };
+  function fmtNum(v) { return (Math.round(v * 10) / 10).toString(); }
+  function drawLab(g) {
+    var pa = state.pa, pb = state.pb, ph = state.ph;
+    var kx = 30, ky = 28, cx = 300, yBot = 470;
+    var bpx = pb * kx, apx = pa * kx, hpx = ph * ky;
+    var D = [cx - bpx / 2, yBot], C = [cx + bpx / 2, yBot];
+    var A = [cx - apx / 2, yBot - hpx], B = [cx + apx / 2, yBot - hpx];
+    poly(g, [A, B, C, D], { fill: FILL_BLUE, stroke: STROKE_BLUE, 'stroke-width': 2.8, 'stroke-linejoin': 'round' });
+    dimTop(g, A[0], B[0], A[1] - 14, 'a＝' + pa + ' cm', BLUE);
+    dimH(g, D[0], C[0], yBot + 24, 'b＝' + pb + ' cm', { color: BLUE });
+    ln(g, A[0], A[1], A[0], yBot, { stroke: RED, 'stroke-width': 2.2, 'stroke-dasharray': '7 5' });
+    rmark(g, A[0], yBot, 11, RED);
+    g.appendChild(text(A[0] - 9, (A[1] + yBot) / 2, 'h＝' + ph, '', { size: 14, weight: 800, anchor: 'end', fill: RED, halo: true }));
+    g.appendChild(text(300, 548, '拖动右侧滑块，梯形与面积实时变化', '', { size: 13.5, weight: 700, anchor: 'middle', fill: '#64748b' }));
+    // 右卡
+    var x = 600, y = 210, w = 316;
+    g.appendChild(mrect(x, y, w, 352, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(x + 18, y + 28, '参数实验室（cm）', 'bd-kicker'));
+    var area = (pa + pb) * ph / 2;
+    mathLineFit(g, x + w / 2, y + 66, '(a＋b)×h÷2', 18, w - 36, '#475569');
+    g.appendChild(text(x + w / 2, y + 104, '＝ ' + fmtNum(area) + ' cm²', '', { size: 27, weight: 800, anchor: 'middle', fill: GREEN }));
+    var keys = ['pa', 'pb', 'ph'];
+    var ys = [344, 420, 496];
+    keys.forEach(function (key, i) { drawSlider(g, key, ys[i]); });
+  }
+  function drawSlider(g, key, y) {
+    var cfg = SLIDERS[key], val = state[key];
+    var ratio = (val - cfg.min) / (cfg.max - cfg.min);
+    var px = cfg.x0 + (cfg.x1 - cfg.x0) * ratio;
+    g.appendChild(text(cfg.x0, y, cfg.label, '', { size: 14, weight: 800, fill: '#334155' }));
+    g.appendChild(text(cfg.x1, y, fmtNum(val) + ' cm', '', { size: 14, weight: 800, anchor: 'end', fill: GREEN }));
+    ln(g, cfg.x0, y + 22, cfg.x1, y + 22, { stroke: '#dbe3ec', 'stroke-width': 9, 'stroke-linecap': 'round' });
+    ln(g, cfg.x0, y + 22, px, y + 22, { stroke: ORANGE, 'stroke-width': 9, 'stroke-linecap': 'round' });
+    g.appendChild(svgEl('circle', { cx: px, cy: y + 22, r: 12, fill: '#fff', stroke: ORANGE, 'stroke-width': 4 }));
+    g.appendChild(svgEl('rect', { x: cfg.x0 - 14, y: y + 8, width: (cfg.x1 - cfg.x0) + 28, height: 28, fill: '#ffffff', 'fill-opacity': '0', 'data-slider': key, style: 'cursor:pointer' }));
+  }
+
+  /* ============ 幕② s0：例 3 三峡大坝 ============ */
+  function drawExample3(g) {
+    var A = [180, 300], B = [330, 300], C = [520, 470], D = [180, 470];
+    poly(g, [A, B, C, D], { fill: FILL_BLUE, stroke: STROKE_BLUE, 'stroke-width': 2.8, 'stroke-linejoin': 'round' });
+    // 垂直高（左腰）
+    ln(g, A[0], A[1], D[0], D[1], { stroke: RED, 'stroke-width': 3 });
+    rmark(g, D[0], D[1], 13, RED);
+    dimTop(g, A[0], B[0], A[1] - 16, '36 m', BLUE);
+    dimH(g, D[0], C[0], D[1] + 26, '120 m', { color: BLUE });
+    g.appendChild(text(A[0] - 12, (A[1] + D[1]) / 2, '135 m', '', { size: 15, weight: 800, anchor: 'end', fill: RED, halo: true }));
+    g.appendChild(text(350, 250, '三峡大坝横截面（示意）', '', { size: 14, weight: 700, anchor: 'middle', fill: '#64748b' }));
+    // 算式卡
+    var x = 560, y = 216, w = 356;
+    g.appendChild(mrect(x, y, w, 330, 16, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(x + 22, y + 38, '例 3　三峡大坝的面积', '', { size: 18, weight: 800, fill: INK }));
+    g.appendChild(text(x + 22, y + 68, '上底 36 m，下底 120 m，高 135 m', '', { size: 14.5, fill: '#475569' }));
+    mathLineFit(g, x + w / 2, y + 122, 'S ＝ (a＋b) h ÷ 2', 23, w - 44, GREEN);
+    mathLineFit(g, x + w / 2, y + 176, '＝ (36＋120) × 135 ÷ 2', 20, w - 44, INK);
+    mathLineFit(g, x + w / 2, y + 226, '＝ 156 × 135 ÷ 2', 20, w - 44, INK);
+    mathLineFit(g, x + w / 2, y + 276, '＝ 10530（m^{2}）', 26, w - 44, RED);
+    g.appendChild(text(x + 22, y + 312, '直角梯形中，垂直于底的腰就是高。', '', { size: 13.5, weight: 700, fill: '#b45309' }));
+  }
+
+  /* ============ 幕② s1：方格纸验证 + 做一做① ============ */
+  function drawGrid(g) {
+    var gx = 104, gy = 238, c = 28, cols = 15, rows = 6;
+    // 网格
+    for (var i = 0; i <= cols; i++) ln(g, gx + i * c, gy, gx + i * c, gy + rows * c, { stroke: '#e2e8f0', 'stroke-width': 1 });
+    for (var j = 0; j <= rows; j++) ln(g, gx, gy + j * c, gx + cols * c, gy + j * c, { stroke: '#e2e8f0', 'stroke-width': 1 });
+    g.appendChild(svgEl('rect', { x: gx, y: gy, width: cols * c, height: rows * c, fill: 'none', stroke: '#cbd5e1', 'stroke-width': 1.4 }));
+    // 梯形 a=4 b=8 h=4（格）
+    var D = [gx, gy + 4 * c], C = [gx + 8 * c, gy + 4 * c];
+    var A = [gx + 2 * c, gy], B = [gx + 6 * c, gy];
+    var Ap = [gx + 12 * c, gy + 4 * c], Dp = [gx + 14 * c, gy];
+    poly(g, [A, B, C, D], { fill: 'rgba(37,99,235,0.28)', stroke: STROKE_BLUE, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+    poly(g, [Ap, C, B, Dp], { fill: 'rgba(217,119,6,0.30)', stroke: STROKE_AMBER, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+    poly(g, [D, Ap, Dp, A], { fill: 'none', stroke: STROKE_GREEN, 'stroke-width': 3, 'stroke-linejoin': 'round' });
+    // 底 12 格
+    dimH(g, D[0], Ap[0], gy + 4 * c + 20, '底 12 格 ＝ 12 cm', { color: GREEN, size: 13.5 });
+    ln(g, A[0], A[1], A[0], D[1], { stroke: RED, 'stroke-width': 2, 'stroke-dasharray': '6 4' });
+    rmark(g, A[0], D[1], 10, RED);
+    g.appendChild(text(A[0] - 8, (A[1] + D[1]) / 2, '4 cm', '', { size: 13, weight: 800, anchor: 'end', fill: RED, halo: true }));
+    // 结论
+    g.appendChild(text(104, 478, '每格 1 cm²：拼成的平行四边形 12×4＝48 cm²', '', { size: 14.5, weight: 700, fill: INK }));
+    g.appendChild(text(104, 506, '一个梯形是它的一半：48÷2＝24 cm²', '', { size: 14.5, weight: 800, fill: GREEN }));
+    g.appendChild(text(104, 540, '（对应教材第 84 页“做一做①”）', '', { size: 12.5, fill: '#94a3b8' }));
+    // 右卡：点击填空
+    var x = 596, y = 210, w = 320;
+    g.appendChild(mrect(x, y, w, 356, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(x + 18, y + 28, '做一做① · 点击核对', 'bd-kicker'));
+    var items = [
+      ['平行四边形的底 ＝', '上底 ＋ 下底（a＋b）'],
+      ['平行四边形的高 ＝', '梯形的高 h'],
+      ['平行四边形的面积 ＝', '梯形面积的 2 倍']
+    ];
+    items.forEach(function (it, i) {
+      var cy = y + 46 + i * 92;
+      var on = state.reveal[i];
+      var cg = svgEl('g', { class: 'rv-card' + (on ? ' on' : ''), 'data-reveal': String(i) });
+      cg.appendChild(svgEl('rect', { x: x + 16, y: cy, width: w - 32, height: 80, rx: 12 }));
+      cg.appendChild(text(x + 32, cy + 28, it[0], 'rv-q'));
+      cg.appendChild(text(x + 32, cy + 58, on ? it[1] : '点击显示答案', 'rv-a'));
+      g.appendChild(cg);
+    });
+    g.appendChild(text(x + 18, y + 340, '点一点每张卡片，核对拼合后的关系。', '', { size: 12.5, fill: '#94a3b8' }));
+  }
+
+  /* ============ 幕② s2：错例诊断 ============ */
+  function drawErr(g) {
+    // 错例①
+    var x1 = 64, y1 = 214, w1 = 500;
+    g.appendChild(mrect(x1, y1, w1, 160, 14, 'bd-white', { fill: '#fef2f2', stroke: '#fca5a5' }));
+    g.appendChild(text(x1 + 20, y1 + 34, '错例①　漏除以 2', '', { size: 16.5, weight: 800, fill: RED }));
+    mathLineFit(g, x1 + w1 / 2, y1 + 82, '(36＋120) × 135 ＝ 21060（m^{2}）', 20, w1 - 40, RED);
+    g.appendChild(para(x1 + 20, y1 + 112, '21060 m² 是两个梯形拼成的平行四边形面积；一个梯形要再除以 2，正确为 10530 m²。', w1 - 40, 'bd-small', 13.4, 20));
+    // 错例②
+    var x2 = 64, y2 = 390, w2 = 500;
+    g.appendChild(mrect(x2, y2, w2, 172, 14, 'bd-white', { fill: '#fffbeb', stroke: '#fcd34d' }));
+    g.appendChild(text(x2 + 20, y2 + 34, '错例②　把腰当成高', '', { size: 16.5, weight: 800, fill: '#b45309' }));
+    // 小等腰梯形
+    var qA = [150, 430], qB = [230, 430], qC = [268, 520], qD = [112, 520];
+    poly(g, [qA, qB, qC, qD], { fill: '#fef3c7', stroke: STROKE_AMBER, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+    ln(g, qA[0], qA[1], qA[0], qD[1], { stroke: RED, 'stroke-width': 2.2, 'stroke-dasharray': '6 4' });
+    rmark(g, qA[0], qD[1], 10, RED);
+    g.appendChild(text(180, 470, '腰', '', { size: 13, weight: 800, fill: '#b45309', halo: true }));
+    g.appendChild(text(150, 540, '斜腰不是高', '', { size: 12.5, weight: 700, anchor: 'middle', fill: RED }));
+    g.appendChild(para(292, 440, '等腰梯形的腰是斜线，不能直接当高；高是两底之间的垂线段。只有直角梯形中垂直于底的腰才是高。', 252, 'bd-small', 13.4, 21));
+    // 右卡：检验方法
+    var x = 588, y = 214, w = 328;
+    g.appendChild(mrect(x, y, w, 348, 14, 'bd-white', { fill: '#f0fdfa', stroke: '#99f6e4' }));
+    g.appendChild(text(x + 18, y + 32, '检验方法', 'bd-kicker'));
+    var tips = [
+      '1. 用两个完全相同的梯形拼一拼，应得到一个平行四边形。',
+      '2. (a＋b) 是上底与下底之和，先算括号里的加法。',
+      '3. 乘高之后别忘了 ÷2，面积单位是 m² 或 cm²。'
+    ];
+    var ty = y + 66;
+    tips.forEach(function (t) { g.appendChild(para(x + 18, ty, t, w - 36, 'bd-text', 14, 22)); ty += 78; });
+    g.appendChild(mrect(x + 18, y + 286, w - 36, 44, 11, 'bd-white', { fill: '#ffffff', stroke: '#5eead4' }));
+    mathLineFit(g, x + w / 2, y + 315, 'S ＝ (a＋b) h ÷ 2', 19, w - 60, GREEN);
+  }
+
+  /* ============ 幕② s3：小结与边界 ============ */
+  function drawSummary(g) {
+    g.appendChild(mrect(110, 200, 780, 92, 16, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.8 }));
+    g.appendChild(text(500, 238, '梯形的面积 ＝（上底＋下底）× 高 ÷ 2', '', { size: 22, weight: 800, anchor: 'middle', fill: INK }));
+    mathLineFit(g, 500, 276, 'S ＝ (a＋b) h ÷ 2', 30, 520, GREEN);
+    var cards = [
+      ['拼合转化', '两个完全相同的梯形拼成平行四边形，它的底是 a＋b、高是 h。'],
+      ['对应高', '高是两底之间的垂线段，不是斜腰；直角梯形垂直的腰就是高。'],
+      ['计算要点', '先求两底之和，再乘高，最后除以 2，注意面积单位。']
+    ];
+    cards.forEach(function (c, i) {
+      var x = 110 + i * 266, y = 316, w = 252, h = 150;
+      g.appendChild(mrect(x, y, w, h, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+      g.appendChild(text(x + 18, y + 36, c[0], 'bd-kicker'));
+      g.appendChild(para(x + 18, y + 68, c[1], w - 36, 'bd-text', 14, 22));
+    });
+    g.appendChild(mrect(110, 486, 780, 60, 14, 'bd-white', { fill: '#f8fafc', stroke: '#e2e8f0' }));
+    g.appendChild(text(500, 512, '做一做②测量题、练习十六第 1–10 题（水渠、玻璃、花坛、圆木堆、方格画图等）保持静态。', '', { size: 14, weight: 700, anchor: 'middle', fill: '#475569' }));
+    g.appendChild(text(500, 534, '其中圆木堆“(顶层＋底层)×层数÷2”是同一公式在生活中的应用，在练习中静态呈现。', '', { size: 12.5, anchor: 'middle', fill: '#94a3b8' }));
+  }
+
+  /* ============ 步骤数据 ============ */
+  var STEPS = [
+    [
+      {
+        title: '认识梯形的各部分',
+        desc: '梯形有互相平行的上底、下底和不平行的两条腰。从上底一点向下底作垂线段就是高；梯形有无数条高，斜腰不是高。',
+        expr: '上底 a · 下底 b · 高 h',
+        pill: '高是两底之间的垂线段，不是腰',
+        ruleTitle: '梯形的高',
+        rule: '高是上底和下底之间的垂线段。可以从上底任意一点向下底画垂线，所以梯形有无数条高；直角梯形中垂直于底的那条腰就是高。',
+        tips: '· 可切换等腰 / 直角梯形　· 红色虚线是高'
+      },
+      {
+        title: '拼一拼：两个相同梯形',
+        desc: '选择等腰或直角梯形，点「重播拼合过程」：把第二个完全相同的梯形旋转 180°，沿一条腰与第一个拼成平行四边形。',
+        expr: '两个相同梯形 → 平行四边形',
+        pill: '拼合后：底＝a＋b，高＝h',
+        ruleTitle: '为什么要“完全相同”',
+        rule: '只有两个完全相同（形状、大小都一样）的梯形，才能沿对应腰严丝合缝地拼成平行四边形；直角梯形还能拼成长方形。',
+        tips: '· 可切换等腰 / 直角　· 点按钮看重播'
+      },
+      {
+        title: '找对应关系，推导公式',
+        desc: '拼成的平行四边形的底等于上底与下底之和 a＋b，高等于梯形的高 h，面积是 (a＋b)h；一个梯形是它的一半。',
+        expr: 'S ＝ (a＋b) h ÷ 2',
+        pill: '底＝a＋b，高＝h，梯形占一半',
+        ruleTitle: '除以 2 的道理',
+        rule: '两个完全相同的梯形拼成一个平行四边形，所以一个梯形的面积是平行四边形面积的一半，即（上底＋下底）×高÷2。',
+        tips: '· 平行四边形面积 (a＋b)h　· 一个梯形再 ÷2'
+      },
+      {
+        title: '参数实验室',
+        desc: '拖动右侧滑块改变上底 a、下底 b 和高 h，梯形与面积实时变化。注意高始终与底对应，面积随两底之和与高变化。',
+        expr: 'S ＝ (a＋b) h ÷ 2',
+        pill: '先求两底之和，再乘高，最后 ÷2',
+        ruleTitle: '对应与单位',
+        rule: '公式中的高必须是两底之间的垂线段，不能用斜腰代替；长度单位要统一，面积单位是平方厘米或平方米。',
+        tips: '· 拖动三个滑块　· 观察面积读数'
+      }
+    ],
+    [
+      {
+        title: '例 3：三峡大坝横截面',
+        desc: '大坝横截面是直角梯形，上底 36 m、下底 120 m、高 135 m。代入公式：(36＋120)×135÷2＝10530 m²。',
+        expr: '(36＋120)×135÷2＝10530',
+        pill: 'S＝(a＋b)h÷2＝10530 m²',
+        ruleTitle: '代入计算',
+        rule: '先算两底之和 36＋120＝156，再乘高 135 得 21060，最后除以 2 得 10530 m²；不要漏掉除以 2。',
+        tips: '· 上底 36 m　· 下底 120 m　· 高 135 m'
+      },
+      {
+        title: '方格纸验证与填空',
+        desc: '每格 1 cm²。两个梯形拼成底 12 cm、高 4 cm 的平行四边形，面积 48 cm²，一个梯形是 24 cm²。点右侧卡片核对“做一做①”的三个关系。',
+        expr: '48 ÷ 2 ＝ 24（cm²）',
+        pill: '底＝a＋b，高＝h，面积是 2 倍',
+        ruleTitle: '拼合关系再确认',
+        rule: '拼成的平行四边形底是 a＋b、高是 h，面积是梯形的 2 倍；所以梯形面积等于 (a＋b)h÷2。',
+        tips: '· 点击右侧三张卡片　· 方格每格 1 cm²'
+      },
+      {
+        title: '常见错误诊断',
+        desc: '漏除以 2 会得到 21060 m²（这是两个梯形拼成的平行四边形面积）；把等腰梯形的斜腰当成高也会算错，高必须是垂线段。',
+        expr: '21060 是平行四边形面积',
+        pill: '别漏 ÷2，别把腰当高',
+        ruleTitle: '常见错误',
+        rule: '可以用“两个完全相同的梯形拼成平行四边形”检验是否漏 ÷2；画高时用直角符号确认垂线段，直角梯形垂直的腰才是高。',
+        tips: '· 漏 ÷2 得 2 倍面积　· 斜腰不是高'
+      },
+      {
+        title: '小结与边界',
+        desc: '梯形面积＝（上底＋下底）×高÷2。做一做②测量题、练习十六第 1–10 题（含圆木堆）为练习与实践，保持静态。',
+        expr: 'S ＝ (a＋b) h ÷ 2',
+        pill: '拼合、对应高、除以 2',
+        ruleTitle: '本节边界',
+        rule: '本课件只探究教材第 83–84 页的公式推导、例 3 与“做一做①”。做一做②测量、第 85–86 页练习十六（含水渠、玻璃、花坛、圆木堆与方格画图）保持静态。',
+        tips: '· 公式 S＝(a＋b)h÷2　· 练习保持静态'
+      }
+    ]
+  ];
+  var QUIZ = [
+    {
+      q: '两个完全相同的梯形拼成一个平行四边形，这个平行四边形的底等于什么？',
+      opts: ['上底与下底之和（a＋b）', '梯形的上底 a', '梯形的下底 b'],
+      ans: 0,
+      ok: '正确！拼合后平行四边形的底是上底与下底之和 a＋b，高等于梯形的高，面积是一个梯形的 2 倍。',
+      bad: '再想一想：拼合时上底和下底首尾相接，合起来是 a＋b，并没有只等于其中一条底。'
+    },
+    {
+      q: '三峡大坝横截面是梯形，上底 36 m、下底 120 m、高 135 m，它的面积是多少？',
+      opts: ['10530 m²', '21060 m²', '15600 m²'],
+      ans: 0,
+      ok: '正确！(36＋120)×135÷2＝156×135÷2＝10530 m²，注意最后要除以 2。',
+      bad: '再想一想：21060 是 (36＋120)×135 的结果，那是两个梯形拼成的平行四边形面积，还要除以 2。'
+    }
+  ];
+  var SCENE_LEAD = [
+    '梯形的面积和什么有关？怎样用学过的方法推导公式？',
+    '用公式解决例 3，并用方格纸验证拼合关系。'
+  ];
+  var SCENE_PAGE = ['教材第 83–84 页', '教材第 84 页'];
+  var SCENE_NAME = ['① 拼一拼 · 推公式', '② 用公式 · 例 3 与验证'];
+
+  var INIT = { scene: 0, step: [0, 0], pick: [null, null], fb: [null, null], hint: [false, false], trapType: 'iso', mergeT: 1, playing: false, pa: 4, pb: 8, ph: 4, reveal: [false, false, false] };
+  var state = JSON.parse(JSON.stringify(INIT));
+  var LAST = 3;
+  var dragKey = null;
+  var playSeq = 0;
+
+  /* ============ 选项 ============ */
+  function optCol(g, x, y, w, opts, cur, fb, ans, attr, h, gap) {
+    opts.forEach(function (v, i) {
+      var yy = y + i * (h + gap);
+      var cls = 'f-opt' + (cur === i ? ' sel' : '');
+      if (fb === 'ok' && cur === i) cls = 'f-opt good';
+      else if (fb === 'bad') { if (i === ans) cls = 'f-opt good'; else if (cur === i) cls = 'f-opt bad'; }
+      var cg = svgEl('g', { class: cls });
+      cg.setAttribute('data-' + attr, i);
+      cg.appendChild(svgEl('rect', { x: x, y: yy, width: w, height: h, rx: 12 }));
+      cg.appendChild(text(x + w / 2, yy + h / 2 + 1, v, '', { size: 15, weight: 800, anchor: 'middle', baseline: 'central' }));
+      g.appendChild(cg);
+    });
+  }
+
+  /* ============ 左卡 ============ */
+  function drawLeft() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st];
+    var g = leftCard(
+      sc === 0 ? '① 拼一拼：两个相同梯形推公式' : '② 用公式：例 3 与方格验证',
+      sc === 0 ? '第 83–84 页 · 名称、拼合与对应关系' : '第 84 页 · 三峡大坝例 3 与做一做①'
+    );
+    g.appendChild(mrect(64, 108, 872, 52, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    g.appendChild(text(88, 140, SCENE_LEAD[sc], '', { size: 16.5, weight: 700, fill: INK }));
+    g.appendChild(text(912, 140, SCENE_PAGE[sc], '', { size: 13, fill: '#64748b', anchor: 'end' }));
+
+    g.appendChild(mrect(64, 172, 872, 416, 16, 'bd-panel'));
+    if (sc === 0) {
+      if (st === 0) drawName(g);
+      else if (st === 1) drawMergeStage(g);
+      else if (st === 2) drawRelate(g);
+      else drawLab(g);
+    } else {
+      if (st === 0) drawExample3(g);
+      else if (st === 1) drawGrid(g);
+      else if (st === 2) drawErr(g);
+      else drawSummary(g);
+    }
+
+    g.appendChild(mrect(120, 600, 760, 46, 23, 'bd-white', { fill: '#f0fdfa', stroke: '#5eead4', 'stroke-width': 1.6 }));
+    mathLineFit(g, 500, 625, data.pill, 19, 720, GREEN);
+
+    g.appendChild(mrect(64, 660, 872, 180, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    g.appendChild(text(88, 688, data.title, 'bd-kicker'));
+    g.appendChild(para(88, 716, data.desc, 824, 'bd-text', 14.5, 23));
+    g.appendChild(svgEl('line', { x1: 88, y1: 798, x2: 912, y2: 798, stroke: '#e2e8f0', 'stroke-width': 1.4 }));
+    g.appendChild(text(88, 824, data.tips, '', { size: 14, weight: 700, fill: GREEN }));
+  }
+
+  /* ============ 右卡 ============ */
+  function drawRight() {
+    var sc = state.scene, st = state.step[sc], data = STEPS[sc][st], q = QUIZ[sc];
+    var rr = rightCard();
+    rr.appendChild(text(1004, 58, '梯形面积：拼合、公式与核对', 'bd-kicker'));
+
+    rr.appendChild(mrect(1004, 68, 532, 112, 14, 'bd-white', { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 92, '关键结论', 'bd-small', { size: 12.5, weight: 700 }));
+    mathLineFit(rr, 1270, 140, data.expr, 24, 492, GREEN);
+
+    rr.appendChild(mrect(1004, 190, 532, 150, 14, 'bd-white', { fill: '#fff7ed', stroke: '#fed7aa' }));
+    rr.appendChild(text(1024, 216, data.ruleTitle, '', { size: 13, weight: 800, fill: ORANGE }));
+    rr.appendChild(para(1024, 242, data.rule, 492, 'bd-text', 14.2, 20));
+
+    var fb = state.fb[sc], pick = state.pick[sc];
+    rr.appendChild(mrect(1004, 350, 532, 336, 14, 'bd-white',
+      fb === 'ok' ? { fill: '#f0fdfa', stroke: '#5eead4' } : fb === 'bad' ? { fill: '#fffbeb', stroke: '#fcd34d' } : { fill: '#ffffff', stroke: '#e2e8f0' }));
+    rr.appendChild(text(1024, 376, '概念核对（先点选，再点底部「核对本题」）', 'bd-kicker'));
+    rr.appendChild(para(1024, 402, q.q, 492, 'bd-text', 14.2, 20));
+    optCol(rr, 1024, 442, 492, q.opts, pick, fb, q.ans, 'quizopt', 40, 8);
+    var msg = '';
+    if (fb === 'ok') msg = q.ok;
+    else if (fb === 'bad') msg = q.bad;
+    else if (state.hint[sc]) msg = '请先点选上方一个答案，再点「核对本题」。';
+    else msg = '先点选一个答案，再点底部「核对本题」。';
+    rr.appendChild(para(1024, 596, msg, 492, '', 13.2, 19));
+
+    rr.appendChild(mrect(1004, 696, 532, 144, 14, 'bd-panel'));
+    rr.appendChild(text(1024, 722, '本节边界', 'bd-kicker'));
+    rr.appendChild(para(1024, 748, '本课件只探究教材第 83–84 页公式推导、例 3 与“做一做①”。做一做②测量、第 85–86 页练习十六（含水渠、玻璃、花坛、圆木堆与方格画图）为练习与实践，保持静态。', 492, 'bd-small', 13.2, 20));
+    rr.appendChild(text(1024, 826, '提示：可用键盘 ← → 分步，切到另一幕继续探究。', 'bd-small', { size: 12.5 }));
+  }
+
+  /* ============ 骨架与控件 ============ */
+  function render() {
+    view.textContent = '';
+    drawLeft();
+    drawRight();
+    syncControls();
+  }
+  function syncControls() {
+    document.querySelectorAll('#scene-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.scene === state.scene));
+    });
+    var st = state.step[state.scene];
+    document.getElementById('step-label').textContent = '步骤 ' + (st + 1) + '/4 · ' + STEPS[state.scene][st].title.split('：')[0];
+    document.getElementById('step-prev').disabled = st === 0;
+    document.getElementById('step-next').disabled = st === LAST;
+    var rd = document.getElementById('readout');
+    var quizState = state.fb[state.scene] === 'ok' ? ' · 核对正确 ✓' : state.fb[state.scene] === 'bad' ? ' · 再想一想' : '';
+    rd.innerHTML = SCENE_NAME[state.scene] + ' · 步骤 <b>' + (st + 1) + '/4</b>' + quizState;
+  }
+
+  function stopAnim() { playSeq++; state.playing = false; }
+  function enterStep(sc, st) {
+    if (sc === 0 && st === 1) state.mergeT = 1;
+  }
+
+  document.getElementById('scene-seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scene]'); if (!b) return;
+    stopAnim();
+    state.scene = +b.dataset.scene;
+    enterStep(state.scene, state.step[state.scene]);
+    render();
+  });
+  document.getElementById('step-prev').addEventListener('click', function () {
+    if (state.step[state.scene] > 0) {
+      state.step[state.scene]--;
+      enterStep(state.scene, state.step[state.scene]);
+      render();
+    }
+  });
+  document.getElementById('step-next').addEventListener('click', function () {
+    if (state.step[state.scene] < LAST) {
+      state.step[state.scene]++;
+      enterStep(state.scene, state.step[state.scene]);
+      render();
+    }
+  });
+  document.getElementById('replay-btn').addEventListener('click', function () {
+    stopAnim();
+    state.step[state.scene] = 0;
+    if (state.scene === 0) state.mergeT = 1;
+    render();
+  });
+  document.getElementById('check-btn').addEventListener('click', function () {
+    var sc = state.scene, q = QUIZ[sc];
+    if (state.pick[sc] == null) { state.hint[sc] = true; render(); return; }
+    state.hint[sc] = false;
+    state.fb[sc] = state.pick[sc] === q.ans ? 'ok' : 'bad';
+    render();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    stopAnim();
+    state = JSON.parse(JSON.stringify(INIT));
+    render();
+  });
+
+  /* ============ SVG 内交互：选项 / 播放 / 类型 / 填空 / 滑块 ============ */
+  function toSvg(e) {
+    var pt = scene.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    var ctm = scene.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    var p = pt.matrixTransform(ctm.inverse());
+    return { x: p.x, y: p.y };
+  }
+  function sliderValue(key, x) {
+    var cfg = SLIDERS[key];
+    var ratio = (x - cfg.x0) / (cfg.x1 - cfg.x0);
+    ratio = Math.max(0, Math.min(1, ratio));
+    var step = 1;
+    var v = cfg.min + ratio * (cfg.max - cfg.min);
+    v = Math.round(v / step) * step;
+    return Math.max(cfg.min, Math.min(cfg.max, v));
+  }
+  scene.addEventListener('pointerdown', function (e) {
+    var sl = e.target.closest && e.target.closest('[data-slider]');
+    if (sl) {
+      dragKey = sl.getAttribute('data-slider');
+      var p = toSvg(e);
+      state[dragKey] = sliderValue(dragKey, p.x);
+      render();
+      try { scene.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (dragKey) {
+      var p = toSvg(e);
+      state[dragKey] = sliderValue(dragKey, p.x);
+      render();
+    }
+  });
+  window.addEventListener('pointerup', function () { dragKey = null; });
+
+  function playMerge() {
+    if (state.playing) return;
+    var seq = ++playSeq;
+    state.playing = true;
+    state.mergeT = 0;
+    render();
+    var t0 = performance.now(), DUR = 1100;
+    function tick(now) {
+      if (seq !== playSeq) return;
+      var p = Math.min(1, (now - t0) / DUR);
+      var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      state.mergeT = e;
+      render();
+      if (p < 1) requestAnimationFrame(tick);
+      else { state.playing = false; state.mergeT = 1; render(); }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  scene.addEventListener('click', function (e) {
+    var opt = e.target.closest('[data-quizopt]');
+    if (opt) {
+      var sc = state.scene;
+      state.pick[sc] = +opt.dataset.quizopt;
+      state.fb[sc] = null;
+      state.hint[sc] = false;
+      render();
+      return;
+    }
+    var ty = e.target.closest('[data-traptype]');
+    if (ty) { state.trapType = ty.dataset.traptype; state.mergeT = 1; render(); return; }
+    var rv = e.target.closest('[data-reveal]');
+    if (rv) {
+      var ri = +rv.dataset.reveal;
+      state.reveal[ri] = !state.reveal[ri];
+      render();
+      return;
+    }
+    var act = e.target.closest('[data-act]');
+    if (act && act.getAttribute('data-act') === 'play-merge') playMerge();
+  });
+  scene.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var act = e.target.closest && e.target.closest('[data-act]');
+    if (act) { e.preventDefault(); act.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && state.step[state.scene] < LAST) {
+      state.step[state.scene]++; enterStep(state.scene, state.step[state.scene]); render();
+    }
+    if (e.key === 'ArrowLeft' && state.step[state.scene] > 0) {
+      state.step[state.scene]--; enterStep(state.scene, state.step[state.scene]); render();
+    }
+  });
+
+  render();
+
+  try {
+    var back = new URLSearchParams(location.search).get('back');
+    if (back) {
+      var bb = document.getElementById('back-btn');
+      bb.hidden = false;
+      bb.addEventListener('click', function () { location.href = back; });
+    }
+  } catch (err) { /* 忽略 */ }
+})();
+</script>
+</body>
+</html>
