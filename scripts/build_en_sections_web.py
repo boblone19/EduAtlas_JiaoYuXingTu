@@ -169,9 +169,12 @@ def build(book_id: str) -> None:
     for uid in order:
         u = units[uid]
         k = ki_units.get(uid, {})
-        # 复习单元（no="R1"）不是「Unit R1」，标题只用单元名。
+        # 复习单元（no="R1"）不是「Unit R1」，标题只用单元名；初中英语的 Starter Unit
+        # 记作 no="S1"，标题要还原成「Starter Unit 1 Hello!」。
         no = str(k.get("no") or "")
-        if no.isdigit():
+        if no.startswith("S") and no[1:].isdigit():
+            ulabel = f'Starter Unit {no[1:]} {u["name"]}'
+        elif no.isdigit():
             ulabel = f'Unit {no} {u["name"]}'
         else:
             ulabel = u["name"]
@@ -199,15 +202,24 @@ def build(book_id: str) -> None:
         # 单元扉页与 Questions 情境页不属于任何一节：放在导览之后，图不丢、又不挡第一屏。
         # 人教（精通/PEP）每单元开头有 1–2 页扉页，取单元范围头两张；湘少没有单独扉页
         # （单元第 1 页本身就是 1.1 那一节），册数据里写 unit_opener=0 就整块不出。
-        a = u["pages"]["printed_start"]
-        n_op = int(book.get("unit_opener", 2))
-        opener = [p for p in range(a, a + n_op)
-                  if (out_dir / "img" / f"p{p:03d}.webp").exists()
-                  or (out_dir / "img" / f"p{p:03d}.png").exists()]
-        if opener:
-            figs = "".join(sp.fig({"src": page_src(out_dir, book_id, p), "w": 100,
-                                   "alt": f"教材第 {p} 页", "cap": f"教材第 {p} 页"}) for p in opener)
+        # 初中英语（人教 2024 新版）的页图是整页还原、文件名带册与单元前缀，不是 `p019.webp`，
+        # 扉页就从册数据自带的那张取（book["openers"]，由 scripts/gen_jr_en_pages.py 生成）；
+        # 小学那几册没有这个字段，仍按「单元头两张 pNNN」的老口径找。
+        op_map = {o["unit_id"]: o for o in (book.get("openers") or [])}
+        if uid in op_map:
+            o = op_map[uid]
+            figs = sp.fig({"src": o["src"], "w": 100, "alt": o["alt"], "cap": o["alt"]})
             body += f'<h2>单元原页</h2><div class="uv-openers">{figs}</div>'
+        else:
+            a = u["pages"]["printed_start"]
+            n_op = int(book.get("unit_opener", 2))
+            opener = [p for p in range(a, a + n_op)
+                      if (out_dir / "img" / f"p{p:03d}.webp").exists()
+                      or (out_dir / "img" / f"p{p:03d}.png").exists()]
+            if opener:
+                figs = "".join(sp.fig({"src": page_src(out_dir, book_id, p), "w": 100,
+                                       "alt": f"教材第 {p} 页", "cap": f"教材第 {p} 页"}) for p in opener)
+                body += f'<h2>单元原页</h2><div class="uv-openers">{figs}</div>'
         # 本单元音频：整单元录音 + 单词表 + 本单元页范围内的附录（节页不重复摆单词表/附录）
         au_rows = unit_audio_rows(amap, f"u{no}" if no.isdigit() else "",
                                   u["pages"]["printed_start"], u["pages"]["printed_end"])
@@ -236,6 +248,10 @@ def build(book_id: str) -> None:
         cl = f'<span class="ch-label">{esc(unit_chapter(book, u))}</span>'
         page = page.replace(f'<details class="grp"><summary class="ch"><span class="ch-mark" aria-hidden="true"></span>{cl}',
                             f'<details class="grp" open><summary class="ch"><span class="ch-mark" aria-hidden="true"></span>{cl}')
+        # 右上打印按钮在壳里写死「打印本课时」，这一页不是课时
+        pl = (book.get("print_labels") or {}).get("unit")
+        if pl:
+            page = page.replace("打印本课时", pl)
         (out_dir / fname).write_text(page, encoding="utf-8")
 
     cards = []
@@ -244,8 +260,12 @@ def build(book_id: str) -> None:
         u = units.get(uid)
         no = str(k.get("no") or "")
         # 册桥卡片标题：复习单元同样不拼「Unit R1」。
-        title = f'Unit {esc(no)} {esc(k["name"])}' if no.isdigit() else esc(k["name"])
-        lead = (k.get("goal") or "")[:78]
+        title = (f'Unit {esc(no)} {esc(k["name"])}' if no.isdigit()
+                 else f'Starter Unit {esc(no[1:])} {esc(k["name"])}' if no.startswith("S")
+                 else esc(k["name"]))
+        # 卡片那行小字只放一句：用 lead（BIG question 原句），别拿整段 goal 硬切 78 字，
+        # 切出来会停在半句话上（「…you will introduces yours」）。
+        lead = k.get("lead") or (k.get("goal") or "")[:78]
         m = (f'{len(u["sections"])} 课时 · {pages_txt(k["pages"]["printed_start"], k["pages"]["printed_end"])}'
              if u else f'{pages_txt(k["pages"]["printed_start"], k["pages"]["printed_end"])}'
                       f'<span class="todo">课时页待补</span>')
@@ -261,7 +281,7 @@ def build(book_id: str) -> None:
                '<p class="uv-none">本册暂无配套音频：出版社未随书提供音轨，课时页与单元页不设音频条。</p>')
     body = (f'<div class="uv-intro"><p>{esc(book["book_label"])}：{len(ki.get("units", []))} 个单元，'
             f'本册已落 {len(book["sections"])} 课时、{book_pages or n_pages} 张教材原页。'
-            f'点单元进单元页看目标、词表与句型，再点课时名看教材原页。</p>{au_note}</div>'
+            f'点单元进单元页看单元目标、词表与课时清单，再点课时名看教材原页。</p>{au_note}</div>'
             f'<div class="uv-grid">{"".join(cards)}</div>')
     fname = f"{book_id}-unit.html"
     page = sp.shell(
@@ -272,6 +292,9 @@ def build(book_id: str) -> None:
         toc=sp.toc_for(book, fname), body=body,
         footer=book.get("footer", ""), nav="", chapter_href="",
     ).replace("@@CSS@@", css)
+    pl = (book.get("print_labels") or {}).get("book")
+    if pl:
+        page = page.replace("打印本课时", pl)
     (out_dir / fname).write_text(page, encoding="utf-8")
 
     print(f"{book_id}: 单元页 {len(order)} 张 + 册桥 1 张 → {out_dir.relative_to(ROOT)}")

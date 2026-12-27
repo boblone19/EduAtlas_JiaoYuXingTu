@@ -14952,3 +14952,50 @@ D-556 留下的两类位图这一轮清了：剩下 12 张图（8 张 `fig-p*`�
     重画出来是另一张图，不是同一张图。
 - **未决**：8.6-10 纸片翻折、8.5-6 门扇转动、8.1-1 旋转体生成这三张纯 3D 图，仍待定是否走
   `interactive-teaching` 做成 3D 互动课件（D-501 B 类互动分支），在拍板前继续留 WebP。
+
+## D-605 初中英语五册落页：一单元两课时（Section A / Section B）+ 整页还原（2026-12-27）
+
+- **切法（教材没有节号，按 Section 切）**：人教 2024 新版每单元只有 `Section A` / `Section B`
+  两个板块，没有小节课时号，所以一单元就是**二课时**——Section A 一节、Section B 一节，
+  课时号记作 `1.1`/`1.2`（Starter Unit 记 `S1.1`/`S1.2`，左栏按 Starter 单独分组）。
+  - Unit 8 页（七上 Unit 1–7、七下全册）：扉页 1 页 → 单元页「单元原页」；A＝扉页 +1 起 4 页；
+    B＝Section B 首页起 3 页，末页含 `Project` 与 `Reflecting`（八上/八下/九上末页还带
+    `Vocabulary in Use` 归在 B 前），一律算 B 这一课时的末页，不另拆。
+  - Unit 10 页（八上 8 单元、八下 8 单元、九上 8 单元）：A 4 页、B 5 页（多出
+    `Vocabulary in Use` 那一页）。
+  - Starter Unit 6 页（七上 3 个）：**没有独立扉页**——第 1 页上半是 `STARTER UNIT 1` 徽标、
+    下半直接就是 `SECTION A 1a`，所以 A＝第 1–3 页、B＝第 4–6 页（末页 Project，如
+    `Learn how to use a dictionary`），单元页不出「单元原页」。
+  - 依据：派生 `data/derived/en/<book>/units/*.json` 里的 `pages`/`section_pages`（b 为 None
+    的 Starter 走上面的 3+3 规则），并逐单元渲染拼图目检过版面。
+- **页偏移（必须用 9，不能用派生数据里的 8）**：用页脚文本反推（页脚形如 `You and Me 19`、
+  `Hello!\n1`、`UNIT 1 26`，位于 y≈704–717，其下是「仅供个人学习使用…」水印），五册
+  众数**全部是 9**（g7a 100 次、g7b 98、g8a 112、g8b 137、g9a 123）。`meta.page_offset` 写的是
+  8，照它渲染整册会错位一页（第一次渲染 p19–26 拿到的是 Starter Unit 3 的 Project 页）。
+  → 换算 `pdf_index = printed + 9 - 1`。
+- **新脚本 `scripts/gen_jr_en_pages.py`**（`python scripts/gen_jr_en_pages.py en-g7a …`）：
+  一次跑完四件事——① 按切法出 `data/sections/<book>.json`（`subject_stage="en.jhs"`、
+  `out_dir="output/web/jr/en/<book>"`、`unit_opener=0`，扉页另存 `openers[]`、
+  `print_labels={"unit":"打印本单元","book":"打印本册"}`）；② 整页 WebP（PyMuPDF 2.4 倍渲染
+  → PIL `quality=82, method=6`，**不裁页脚**，页码与「仅供个人使用」水印留在图内，与小学英语
+  同口径）；③ 派生 `data/derived/en/<book>/section_links.json`（单元→课时映射）；
+  ④ 派生 `knowledge_index.json`（goal＝`In this unit you will` 原句、lead＝BIG question、
+  questions＝BIG question + Look and share 三问、vocab＝`words[]`）。
+  文本清洗两处：撇号后断词空格（`We' re`）与全角撇号 `’` 统一成 ASCII `'`；问句只截到第一个
+  问号并切掉「仅供个人学习」水印（否则册桥卡片小字会写成「…your school? My School 35 仅供个人
+  学习使用…」）。
+- **`scripts/build_en_sections_web.py` 三处通用化（对小学 16 册零影响，未重跑）**：
+  ① 单元原页优先读 `book["openers"]`（初中页图是整页还原、文件名带册与单元前缀，不是
+  `p019.webp`）；② 册桥卡片标题认 `no="S1"` → 还原成「Starter Unit 1 Hello!」，卡片小字改用
+  `lead` 字段，不再把整段 goal 硬切 78 字（会停在半句上）；③ 右上打印按钮文案按
+  `book["print_labels"]` 换成「打印本单元 / 打印本册」。
+- **量**：5 册 **84 课时 / 131 页**（20+16+16+16+16 课时 + 42 单元页 + 5 册桥）、
+  **378 张页图 + 39 张扉页**，`output/web/jr/en/` 合计 57.3 MB；闸门逐册核对「教材页覆盖」全部
+  「缺 无 / 越界 无 / 扉页重复 无」（g7a 74 页＝课时内 67＋扉页 7，八上/八下/九上各 80＝72＋8）。
+- **目录口径**：初中英语统一 `output/web/jr/en/<book>/`（与 jr/math 同构），图放学科册目录下的
+  扁平 `img/`（不套册名层），文件名 `en-g7a-u1-1-1.webp` 带册与单元前缀，跨册零重名。
+- **未做（下一步）**：① `output/web/en/index.html` 的初中 5 张册卡仍指旧壳 `en-<book>/index.html`，
+  注册表 `en-jhs` 的 href 仍指学科导览页，尚未切到新页；② 五个旧壳
+  `output/web/en/en-g7a…en-g9a/index.html` 未退役；③ 初中英语**无音轨素材**
+  （`raw_material/junior-high-school/english/` 下 0 个音频文件），册桥已按「本册暂无配套音频」
+  处理，节页不出音频条；若后续补音轨，直接复用 D-594 的悬浮条机制（`section_audio.css`）。
