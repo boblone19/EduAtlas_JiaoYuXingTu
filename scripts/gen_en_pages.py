@@ -201,7 +201,7 @@ def render(book_id: str, first: int | None = None, last: int | None = None) -> N
     a, b = cfg["pages"]
     if first is not None:
         a, b = first, (last if last is not None else first)
-    out_dir = OUT / "prim" / "en" / book_id / "img" / book_id
+    out_dir = OUT / "prim" / "en" / book_id / "img"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     m = pymupdf.Matrix(cfg["dpi_scale"], cfg["dpi_scale"])

@@ -83,10 +83,10 @@ def page_src(out_dir, book_id: str, p: int) -> str:
     结果湘少删 PNG 后单元页靠 `.png` 断过一次（单元扉页那两张），人教册也因此一直
     留着 598 张 PNG（421MB）。这里跟节页同口径，删 PNG 才安全。
     """
-    d = out_dir / "img" / book_id
+    d = out_dir / "img"
     if (d / f"p{p:03d}.webp").exists():
-        return f"img/{book_id}/p{p:03d}.webp"
-    return f"img/{book_id}/p{p:03d}.png"
+        return f"img/p{p:03d}.webp"
+    return f"img/p{p:03d}.png"
 
 
 def unit_chapter(book: dict, u: dict) -> str:
@@ -164,8 +164,8 @@ def build(book_id: str) -> None:
         a = u["pages"]["printed_start"]
         n_op = int(book.get("unit_opener", 2))
         opener = [p for p in range(a, a + n_op)
-                  if (out_dir / "img" / book_id / f"p{p:03d}.webp").exists()
-                  or (out_dir / "img" / book_id / f"p{p:03d}.png").exists()]
+                  if (out_dir / "img" / f"p{p:03d}.webp").exists()
+                  or (out_dir / "img" / f"p{p:03d}.png").exists()]
         if opener:
             figs = "".join(sp.fig({"src": page_src(out_dir, book_id, p), "w": 100,
                                    "alt": f"教材第 {p} 页", "cap": f"教材第 {p} 页"}) for p in opener)

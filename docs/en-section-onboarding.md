@@ -106,7 +106,8 @@ PEP 2014 旧版没有 Lesson，单元内是 Part A / B / C，每单元 10 页（
 英语正文是「情境漫画 + 气泡台词」，PDF 文字层是交错的（同一页多个气泡的句子前后穿插，
 页上还有几十个矢量图元、若干位图），重排必丢「谁在跟谁说话」。所以：
 
-- 整页图：`img/<book>/p<印刷页>.png`（再由 `webp_pages.py` 转 `.webp`，渲染器自动优先）
+- 整页图：`img/p<印刷页>.png`（册目录下的 `img/` 直接放图，**不再套一层册名目录**；
+  再由 `webp_pages.py` 转 `.webp`，渲染器自动优先）
 - 文本稿：台词（`box.observe`，说话人加粗）、词句（`box.think`）、练习题干（`box.explore`）、
   小知识（`box.sum`）、节末一问（`hint`）
 - 字母、chant、歌谣后续可走 `interactive` 块（既有规范，站内自包含 HTML）
@@ -140,7 +141,7 @@ PEP 2014 旧版没有 Lesson，单元内是 Part A / B / C，每单元 10 页（
 
 | 文件 | 作用 |
 |---|---|
-| `scripts/gen_en_pages.py` | 整页图：`BOOKS` 里一册一条（pdf / 印刷页偏移 / 裁窗 / 页码范围），产出 `img/<book>/pNNN.png` + `data/derived/en/<book>/page_crops.json` |
+| `scripts/gen_en_pages.py` | 整页图：`BOOKS` 里一册一条（pdf / 印刷页偏移 / 裁窗 / 页码范围），产出 `img/pNNN.png`（册目录下 `img/` 扁平放图）+ `data/derived/en/<book>/page_crops.json` |
 | `data/derived/en/<book>/knowledge_index.json` | 单元语义层：`name / goal / pages / questions / vocab / patterns / points`（桥生成器只认它） |
 | `data/sections/<book>.json` | 内容层：toc + sections（块见上） |
 | `scripts/build_en_sections_web.py` | 生成「一单元一页」的 `uN.html` + 册桥 `<book>-unit.html`，壳/左栏/CSS 全复用 `section_page.py`；`unit_opener` 可配（默认 2 = 扉页两页进「单元原页」，湘少写 0 则整块不出，见 §二之三）；页图引用走 `page_src()` = 有同名 `.webp` 就用 `.webp`、否则 `.png`（与节页同口径，2026-12-27 修，见 §六 收尾 ③′） |
@@ -591,6 +592,13 @@ U1–U4 一路递进）与**「谁的 / 正在做」**（名词性物主代词 m
      删后各册余 PNG 0 / WebP 80·80·80·80·80·68·80·50，`output/web/prim/en` 全站 PNG 0 / WebP 1118 张 / 112.9MB；
      `check_section_links.py` 抽 4 册（g3a 8 单元 34 节、g4a 34 节、g5b 8 单元 46 节、g6b 5 单元 37 节）闸门 0 错 0 警告，
      另截 g3a Unit 1 / g5b Unit 6 两张单元页目检，「单元原页」两图正常显示 WebP 无破图。
+   - ✅ 收尾 ③″ 页图目录扁平化（2026-12-27，用户报「`en-rm-g3a/img` 下还套着一个 `en-rm-g3a`，图应直接在 `img` 下」）：
+     16 册 1118 张（湘少 520 + 人教 598）从 `<book>/img/<book>/pNNN.*` 移到 `<book>/img/pNNN.*`，册内 `img/` 直放图、无子目录；
+     `data/sections/en-*.json` 里 `src` 的 `img/<book>/` 前缀一并去掉（共 846 处），两支生成器同改：
+     `build_en_sections_web.py` 的 `page_src()` / 单元扉页存在性检查去掉 `book_id` 层，`gen_en_pages.py` 落盘目录改 `img/`；
+     `webp_pages.py` 的 `page_dirs()` 本来就认「册内扁平」形态，无需改（实测 en-g3a / en-rm-g3a 都解析到 `<book>/img`）。
+     重跑 16 册两支后体检：引用 1148 处、形态异常 0、缺图 0、图合计 1118、各册 `img` 下子目录 0；
+     闸门 en-rm-g3a（8 单元 34 节）、en-g5b（17 单元 66 节）0 错 0 警告，单元页与节页截图目检图正常。
    - 仍待做：① 老册页 `output/web/en/<book>/index.html`（湘少 8 + 初中 5）等初中 5 册也进节页体系后再整批删；
      ④ push（main 已累计约 140 个未 push 提交）。
 9. **每个英语页的顶栏都回得去**（2026-12-27 两轮才定口径，起因都是用户点 `en-rm-g3a-2-2.html` 左上角「小学英语」落点不对）：
