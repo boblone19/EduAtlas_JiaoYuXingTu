@@ -34,10 +34,12 @@ MIN_SMALL = 6         # 框内正文字号的字超过这么多，就是「文�
 MIN_STD = 6.0         # 灰度标准差低于它就是纸底纹理/纯色块，不是插图
 TOL = 0.6             # 黑名单坐标容差（pt）
 
-# 三–六年级已改「原页即正文」：节页正文取 data/sections 的块，原页整页图当主视图，
-# 页图（fig-p<页>-<序>.webp）没有任何页面引用。2026-12-28 用户拍板清退（263 张 / 17 MB），
-# 不在这份名单里的册（一上～二下）仍走旧路径，改动前先确认谁在引用。
-RETIRED = {"chn-g3a", "chn-g3b", "chn-g4a", "chn-g4b",
+# 18 册全部改「原页即正文」：节页正文取 data/sections 的块，原页整页图当主视图，
+# 页图（fig-p<页>-<序>.webp）没有任何页面引用。2026-12-28 用户拍板分两批清退：
+# 三–六年级 263 张 / 17 MB（D-653）、一～二年级 201 张 / 11.5 MB（D-656）。
+# 名单已满 18 册，盘上一张 fig-p 都不剩；下面的抠图逻辑只剩历史意义，别再跑。
+RETIRED = {"chn-g1a", "chn-g1b", "chn-g2a", "chn-g2b",
+           "chn-g3a", "chn-g3b", "chn-g4a", "chn-g4b",
            "chn-g5a", "chn-g5b", "chn-g6a", "chn-g6b"}
 
 
@@ -75,8 +77,8 @@ def book_dir(book: str) -> Path:
 def main(argv):
     book = argv[1]
     if book in RETIRED:
-        print(f"{book}: 三–六年级已改「原页即正文」（节级 no_figs），正文插图不再由页图承担，"
-              "fig-p*.webp 已退役——不要重跑，否则会把 263 张图又抠回来（见 DECISIONS D-653）。")
+        print(f"{book}: 语文全 18 册已改「原页即正文」（节级 no_figs），正文插图不再由页图承担，"
+              "fig-p*.webp 已全部退役——不要重跑，否则会把图又抠回来（见 D-653 / D-656）。")
         return
     only, dry = set(), "--dry" in argv
     if "--pages" in argv:
